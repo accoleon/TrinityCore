@@ -39,6 +39,7 @@
 #include "Timer.h"
 #include <algorithm>
 #include <cmath>
+#include <tuple>
 
 namespace
 {
@@ -303,9 +304,10 @@ bool BotWayOrders::Owns(Player* bot)
             return false;
         Unit const* const chased = ChaseTarget(bot);
         member.Errand = errand;
-        member.GoalX = way.back().X;
-        member.GoalY = way.back().Y;
-        member.GoalZ = way.back().Z;
+        // A steered walk is given in legs: its goal is where it leads, not the end of the leg under way.
+        std::tie(member.GoalX, member.GoalY, member.GoalZ) = std::tie(way.back().X, way.back().Y, way.back().Z);
+        if (!chased)
+            BotSteer::GetWalkTarget(bot->GetGUID(), bot->movespline->FinalDestination(), member.GoalX, member.GoalY, member.GoalZ);
         member.Target = chased ? chased->GetGUID() : ObjectGuid::Empty;
         member.Walk = chased ? "chase" : "point";
     }

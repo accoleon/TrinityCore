@@ -20,6 +20,7 @@
 #include "BotDungeonMgrInternal.h"
 #include "BotDungeonRoute.h"
 #include "BotOrderEmit.h"
+#include "BotPatrolOrders.h"
 #include "BotShelterPlan.h"
 #include "CellImpl.h"
 #include "Creature.h"
@@ -229,6 +230,33 @@ namespace
             }
         }
         return outIndex >= 0;
+    }
+
+    /// The shelter the tank walks on to while the hazard would meet its way to \a target: the one nearest the target that it reaches in
+    /// time, waking nothing (`BotShelterPlan::WalksOn`); -1 for none.
+    int32 ShelterOnWay(Player* tank, BotShelterState const& state, Run const& run, Unit const* target, float& outYd)
+    {
+        BotShelterPlan::IdleReach const idle = IdleOf(tank, run);
+        float const hereYd = tank->GetExactDist2d(target);
+        int32 best = -1;
+        float bestYd = 0.0f;
+        for (std::size_t i = 0; i < state.shelters.size(); ++i)
+        {
+            BotShelterEllipse const& e = state.shelters[i];
+            float const leftYd = target->GetExactDist2d(e.X, e.Y);
+            if ((best >= 0 && leftYd >= bestYd) || hereYd - leftYd < BotShelterPlan::WALK_ON_MIN_YD || tank->GetExactDist2d(e.X, e.Y) > SEARCH_YD)
+                continue;
+            float yd = 0.0f;
+            std::vector<BotShelterPlan::Point> points;
+            if (!PathYd(tank, e.X, e.Y, GroundZ(tank, e.X, e.Y, tank->GetPositionZ()), yd, nullptr, &points)
+                || !BotShelterPlan::WalksOn(WalkMs(tank, yd), SLACK_MS, state.msUntilWind, hereYd - leftYd)
+                || BotShelterPlan::Draws(idle, { e.X, e.Y }, points) || BotPatrolOrders::WalkMeets(tank, run, e.X, e.Y))
+                continue;
+            best = int32(i);
+            bestYd = leftYd;
+            outYd = yd;
+        }
+        return best;
     }
 
     /// \a member's slot in its group (0..), for the spread of the spots round a shelter's centre.
@@ -1086,11 +1114,18 @@ bool BotShelterOrders::LeaveHolds(Player* bot, uint32 now, Unit* pullTarget)
     if (!ReadState(bot->GetMap(), state) || !state.Reaches(bot->GetAreaId(), bot->GetPositionX()))
         return false;
     if (party.Seek)
+    {
+        party.WalkOn = false;
         return true;
+    }
 
     int32 const current = ShelterAt(state.shelters, bot->GetPositionX(), bot->GetPositionY(), 0.0f);
     if (current < 0)
     {
+        // Between the shelter it left and the one it walks on to.
+        if (party.WalkOn && party.WalkOnCycle == state.cycle && !bot->IsInCombat())
+            return true;
+        party.WalkOn = false;
         party.GateLogged = -1;
         return false;
     }
@@ -1144,6 +1179,21 @@ bool BotShelterOrders::LeaveHolds(Player* bot, uint32 now, Unit* pullTarget)
         hold = leave.Hold;
         why = leave.Why;
     }
+    party.WalkOn = false;
+    int32 on = -1;
+    float onWayYd = 0.0f;
+    if (hold && pull && state.phase == BotShelterState::Phase::Calm && neededMs <= calmMs && !bot->IsInCombat())
+        on = ShelterOnWay(bot, state, run, pullTarget, onWayYd);
+    if (on >= 0)
+    {
+        BotShelterEllipse const& e = state.shelters[on];
+        party.WalkOn = true;
+        party.WalkOnCycle = state.cycle;
+        party.WalkOnX = e.X;
+        party.WalkOnY = e.Y;
+        party.WalkOnZ = GroundZ(bot, e.X, e.Y, bot->GetPositionZ());
+        why = "walks_on";
+    }
 
     if (party.GateLogged != int32(hold) || (hold && getMSTimeDiff(party.GateLogMs, now) >= RELOG_MS))
     {
@@ -1155,6 +1205,8 @@ bool BotShelterOrders::LeaveHolds(Player* bot, uint32 now, Unit* pullTarget)
             .Int("from", current).UInt("from_order", fromOrder).Int("to", to)
             .UInt("to_order", to >= 0 ? state.shelters[to].Order : 0).Real("path_yd", yd).UInt("needed_ms", neededMs)
             .UInt("calm_ms", calmMs);
+        if (on >= 0)
+            ev.UInt("on_order", state.shelters[on].Order).Real("on_yd", onWayYd);
         if (pull)
             ev.UInt("entry", pullTarget->GetEntry()).Str("name", pullTarget->GetName());
         ev.Emit();
@@ -1164,4 +1216,15 @@ bool BotShelterOrders::LeaveHolds(Player* bot, uint32 now, Unit* pullTarget)
 
     party.GateHold = hold;
     return hold;
+}
+
+bool BotShelterOrders::WalkOnSpot(Player* bot, float& x, float& y, float& z)
+{
+    PartyRef const ref(bot);
+    if (!ref || ref->Seek || !ref->WalkOn || bot->GetExactDist2d(ref->WalkOnX, ref->WalkOnY) <= ON_SPOT_YD)
+        return false;
+    x = ref->WalkOnX;
+    y = ref->WalkOnY;
+    z = ref->WalkOnZ;
+    return true;
 }

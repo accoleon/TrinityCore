@@ -622,3 +622,14 @@ TEST_CASE("Shelter plan: a melee member strikes from inside the shelter", "[bots
     REQUIRE(beside.has_value());
     REQUIRE(Clear({ Ground(0.0f, -8.0f, 3.0f) }, *beside, SPOT_CLEARANCE_YD));
 }
+
+TEST_CASE("BotShelterPlan: the tank walks on to a shelter nearer to its pack while the hazard would meet the whole way", "[bots][shelter]")
+{
+    // The whole way takes longer than the calm that is left, the shelter on it does not.
+    REQUIRE(BotShelterPlan::Leave(23800, 37000, 18600).Hold);
+    REQUIRE(BotShelterPlan::WalksOn(10000, 3000, 18600, 70.0f));
+    REQUIRE(BotShelterPlan::WalksOn(15600, 3000, 18600, 70.0f));
+    REQUIRE_FALSE(BotShelterPlan::WalksOn(15601, 3000, 18600, 70.0f));
+    // A shelter that is hardly nearer is not worth the walk.
+    REQUIRE_FALSE(BotShelterPlan::WalksOn(2000, 3000, 18600, 19.0f));
+}

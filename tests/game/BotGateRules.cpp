@@ -205,22 +205,45 @@ TEST_CASE("BotGateRules: the gate leads the walk once no pull of the route is le
 
 TEST_CASE("BotGateRules: a guarded spawn has the longer way, but not from a gather that is drawn", "[bots][gate]")
 {
-    REQUIRE(DetourBound(false, true, 40.0f, 120.0f) == 120.0f);
-    REQUIRE(DetourBound(false, false, 40.0f, 120.0f) == 40.0f);
-    REQUIRE(DetourBound(true, true, 40.0f, 120.0f) == 40.0f);
-    REQUIRE(DetourBound(true, false, 40.0f, 120.0f) == 40.0f);
+    REQUIRE(DetourBound(false, true, false, 40.0f, 120.0f, 90.0f) == 120.0f);
+    REQUIRE(DetourBound(false, false, false, 40.0f, 120.0f, 90.0f) == 40.0f);
+    REQUIRE(DetourBound(true, true, false, 40.0f, 120.0f, 90.0f) == 40.0f);
+    REQUIRE(DetourBound(true, false, false, 40.0f, 120.0f, 90.0f) == 40.0f);
 
     // At the pyre nothing is drawn yet and the rally point is the puller: the way to a guarded bush and back is taken.
     Site bush{ 4297.0f, -4982.3f, Part::Gathers, { true } };
-    bush.MaxDetourYd = DetourBound(false, false, 40.0f, 120.0f);
+    bush.MaxDetourYd = DetourBound(false, false, false, 40.0f, 120.0f, 90.0f);
     REQUIRE(ShareOut({ { 4341.0f, -4941.0f } }, { bush }, 4339.5f, -4942.7f, 6, 0, 40.0f).empty());
-    bush.MaxDetourYd = DetourBound(false, true, 40.0f, 120.0f);
+    bush.MaxDetourYd = DetourBound(false, true, false, 40.0f, 120.0f, 90.0f);
     REQUIRE(ShareOut({ { 4341.0f, -4941.0f } }, { bush }, 4339.5f, -4942.7f, 6, 0, 40.0f).size() == 1);
 
     // From the first gather's stand nobody walks the 51 yd to the bush; a member still on its way from the pyre takes it.
-    bush.MaxDetourYd = DetourBound(true, true, 40.0f, 120.0f);
+    bush.MaxDetourYd = DetourBound(true, true, false, 40.0f, 120.0f, 90.0f);
     REQUIRE(ShareOut({ { 4303.0f, -5033.0f } }, { bush }, 4303.0f, -5033.0f, 6, 0, 40.0f).empty());
     REQUIRE(ShareOut({ { 4341.0f, -4941.0f } }, { bush }, 4303.0f, -5033.0f, 6, 0, 40.0f).size() == 1);
+}
+
+TEST_CASE("BotGateRules: between two pulls a spawn passed by is fetched over a longer way", "[bots][gate]")
+{
+    REQUIRE(DetourBound(false, false, true, 40.0f, 120.0f, 90.0f) == 90.0f);
+    REQUIRE(DetourBound(false, true, true, 40.0f, 120.0f, 90.0f) == 120.0f);
+    // The member is due at the stand of a gather that is drawn.
+    REQUIRE(DetourBound(true, false, true, 40.0f, 120.0f, 90.0f) == 40.0f);
+
+    // A party that stands 43 yd from a spawn: the way there and back.
+    Site barrel{ 43.0f, 0.0f, Part::Gathers, { true } };
+    barrel.MaxDetourYd = DetourBound(false, false, true, 40.0f, 120.0f, 90.0f);
+    REQUIRE(ShareOut({ { 0.0f, 0.0f } }, { barrel }, 0.0f, 0.0f, 1, 0, 40.0f).size() == 1);
+    barrel.X = 60.0f;
+    REQUIRE(ShareOut({ { 0.0f, 0.0f } }, { barrel }, 0.0f, 0.0f, 1, 0, 40.0f).empty());
+}
+
+TEST_CASE("BotGateRules: the puller leaves its spawn to a member that is there sooner", "[bots][gate]")
+{
+    REQUIRE(LeavesToMember(60.0f, 10.0f, 16.0f));
+    REQUIRE(LeavesToMember(26.0f, 10.0f, 16.0f));
+    REQUIRE_FALSE(LeavesToMember(25.0f, 10.0f, 16.0f));
+    REQUIRE_FALSE(LeavesToMember(10.0f, 60.0f, 16.0f));
 }
 
 TEST_CASE("BotGateRules: a member on its way to a use turns back when its party fights the route's pull", "[bots][gate]")

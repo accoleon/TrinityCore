@@ -198,11 +198,22 @@ namespace BotGateRules
     }
 
     /// The yards an errand may walk more than its party while the route's pulls lead. A spawn whose guard is up (\a guarded) has
-    /// the longer bound \a guardYd: a guard that is not held or beaten to it takes what the spawn gives. While a gather is drawn
-    /// (\a drawing) every spawn has the short one: the member is due at the stand.
-    constexpr float DetourBound(bool drawing, bool guarded, float routeYd, float guardYd)
+    /// the longer bound \a guardYd: a guard that is not held or beaten to it takes what the spawn gives. Between two pulls
+    /// (\a between) a member has the time for \a betweenYd: a spawn passed by is fetched later, while the whole party waits. While a
+    /// gather is drawn (\a drawing) every spawn has the short one: the member is due at the stand.
+    constexpr float DetourBound(bool drawing, bool guarded, bool between, float routeYd, float guardYd, float betweenYd)
     {
-        return guarded && !drawing ? guardYd : routeYd;
+        if (drawing)
+            return routeYd;
+        float const freeYd = between && betweenYd > routeYd ? betweenYd : routeYd;
+        return guarded && guardYd > freeYd ? guardYd : freeYd;
+    }
+
+    /// Whether the puller leaves the spawn it walks to (\a pullerYd) to a free member \a memberYd from it: the member is there
+    /// \a marginYd of walk sooner.
+    constexpr bool LeavesToMember(float pullerYd, float memberYd, float marginYd)
+    {
+        return memberYd + marginYd <= pullerYd;
     }
 
     /// Whether a member on its way to a use turns back to its party while the route's pulls lead: during a draw once the way over

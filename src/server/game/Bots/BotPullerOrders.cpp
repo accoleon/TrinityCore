@@ -50,6 +50,17 @@ namespace
     /// The reach the next boss's live creature is searched in round the puller.
     constexpr float BOT_DUNGEON_NEXT_BOSS_SEARCH_YD = 400.0f;
 
+    /// The tank `BotShelterOrders::LeaveHolds` holds walks on to the shelter nearer to its pack. False: it stands.
+    bool WalksToShelter(Player* tank, bool movementOverridden)
+    {
+        float x = 0.0f, y = 0.0f, z = 0.0f;
+        if (movementOverridden || !BotShelterOrders::WalkOnSpot(tank, x, y, z))
+            return false;
+        if (BotAI::MayMoveBot(tank, MoveOwner::Run, "dungeon_shelter_on"))
+            BotSteer::MoveTo(tank, x, y, z, "dungeon_shelter_on");
+        return true;
+    }
+
     /// The counts as a JSON object, `{"max_engaged":12,...}`.
     std::string PullRefusalJson(std::map<std::string, uint32> const& counts)
     {
@@ -783,7 +794,8 @@ std::optional<bool> BotPullerOrders::PullerGuideWalk(BotInstanceController& cont
     if (BotShelterOrders::LeaveHolds(bot, now, nullptr))
     {
         run.Walk.GuideProgressMs = now;
-        sBotDungeonMgr->HoldAnchor(bot, movementOverridden);
+        if (!WalksToShelter(bot, movementOverridden))
+            sBotDungeonMgr->HoldAnchor(bot, movementOverridden);
         return false;
     }
 
@@ -873,7 +885,8 @@ bool BotPullerOrders::PullerCommit(BotInstanceController& controller, Player* bo
     {
         if (run.Guided)
             run.Walk.GuideProgressMs = now;
-        sBotDungeonMgr->HoldAnchor(bot, movementOverridden);
+        if (!WalksToShelter(bot, movementOverridden))
+            sBotDungeonMgr->HoldAnchor(bot, movementOverridden);
         return false;
     }
 

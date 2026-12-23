@@ -168,6 +168,15 @@ namespace BotDungeonPrepRules
         return fightSec >= 0.0 && double(manaPct) - double(HEALER_FIGHT_MANA_PCT_S) * fightSec >= double(HEALER_RESERVE_PCT);
     }
 
+    /// Whether a healer below its `ready` line still lasts the next pull of a keystone run: no hold begins for it. A hold that has
+    /// begun for one that does not last goes on to the `ready` line.
+    constexpr double PULL_FIGHT_SEC = 120.0;
+    constexpr float PULL_HEALER_HEALTH_PCT = 80.0f;
+    constexpr bool HealerPullsOn(bool keystone, bool holding, float manaPct, float healthPct)
+    {
+        return keystone && !holding && healthPct >= PULL_HEALER_HEALTH_PCT && HealerLasts(manaPct, PULL_FIGHT_SEC);
+    }
+
     /// Whether \a brought creatures may join a fight with \a living ones. A creature strikes as hard with
     /// little health as with all of it, so each counts whole. Members die in larger fights that the projection expects them to live through.
     constexpr std::size_t OVERLAP_MAX_CREATURES = 11;

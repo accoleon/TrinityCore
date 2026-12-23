@@ -80,6 +80,9 @@ namespace
     // gathers only this near it; the time a use itself may take; a wait with nothing to use before the gate is given up.
     constexpr uint32 GATE_SHARE_MS = 500;
     constexpr float GATE_ROUTE_DETOUR_YD = 40.0f;
+    // The way off the party's own between two pulls, and how much nearer a free member stands to the puller's spawn to take it.
+    constexpr float GATE_BETWEEN_DETOUR_YD = 90.0f;
+    constexpr float GATE_LEAVE_YD = 16.0f;
     constexpr float GATE_WAKES_YD = 60.0f;
     // The way to a guarded spawn and back from a party that near.
     constexpr float GATE_GUARD_DETOUR_YD = 2.0f * GATE_WAKES_YD;
@@ -656,7 +659,8 @@ BotGateRules::MemberState BotGateOrders::StateOf(BotInstanceController& controll
     state.RealPlayer = BotIds::IsRealPlayer(member) || !controller.HasMember(member->GetGUID());
     state.Alive = member->IsAlive();
     state.Fighting = !FreeForUse(run, member);
-    state.Controlled = member->HasUnitState(UNIT_STATE_LOST_CONTROL);
+    // Its own leap or charge is no loss of control.
+    state.Controlled = member->HasUnitState(UNIT_STATE_CONTROLLED | UNIT_STATE_POSSESSED);
     state.Busy = BotCrossOrders::IsCrossing(member) || member->GetVehicle()
         || (run.Chain.ChainGathering && run.Chain.Tagger == member->GetGUID());
     for (Order const& order : std::as_const(controller.OrderBoard()).Of(OrderKind::Boon))
@@ -766,12 +770,6 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
         party.Chosen = 0;
         party.BestMs = 0;
     }
-    Wanted wanted = WantedOf(controller, party, run, gate, map, true);
-    if (leads && !carries && wanted.Spends && FightsAhead(controller, party, puller, run, gate))
-        wanted.Spends = 0;
-    if (!wanted.Gathers && !wanted.Spends)
-        return;
-
     std::vector<uint32> forms;
     if (run.Gates.BoonLacking || run.Gates.BoonActive)
         forms.push_back(run.Gates.BoonPick.FormSpell);
@@ -792,6 +790,33 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
             uint8(healer ? 2 : !forms.empty() && forms.front() && member->HasSpell(forms.front()) ? 1 : 0) });
     }
     if (helpers.empty())
+        return;
+
+    // The spawn the puller walks to is a free member's that is there sooner: the puller takes the next, or waits where they are spent.
+    if (auto const mine = std::find_if(party.Spawns.begin(), party.Spawns.end(), [&](GateSpawn const& sp) { return sp.Key == party.Chosen; });
+        leads && party.Chosen && now >= party.SettleMs && mine != party.Spawns.end() && gate.Uses[mine->UseIdx].Part != Part::Any
+        && !party.NoErrand.count(mine->Key))
+    {
+        float const pullerYd = puller->GetExactDist2d(mine->X, mine->Y);
+        auto const taker = std::find_if(helpers.begin(), helpers.end(), [&](BotGateRules::Helper const& helper)
+        {
+            return (helper.Rank != 2 || gate.Uses[mine->UseIdx].Part == Part::Spends)
+                && BotGateRules::LeavesToMember(pullerYd, std::hypot(mine->X - helper.X, mine->Y - helper.Y), GATE_LEAVE_YD)
+                && !BotDungeonRoute::ApproachCost(helper.X, helper.Y, mine->X, mine->Y, threats());
+        });
+        if (taker != helpers.end())
+        {
+            RunRow("gate", "left", puller, run.Group, run.InstanceId).UInt("boss", gate.BossEntry).UInt("spawn", mine->Key & SPAWN_ID_MASK)
+                .Real("puller_yd", pullerYd).Real("member_yd", std::hypot(mine->X - taker->X, mine->Y - taker->Y)).Emit();
+            party.Chosen = 0;
+            party.BestMs = 0;
+        }
+    }
+
+    Wanted wanted = WantedOf(controller, party, run, gate, map, true);
+    if (leads && !carries && wanted.Spends && FightsAhead(controller, party, puller, run, gate))
+        wanted.Spends = 0;
+    if (!wanted.Gathers && !wanted.Spends)
         return;
 
     // A guard is held by the member that uses its spawn: one of the free ones.
@@ -853,7 +878,8 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
             || BotGateRules::GuardStepOf(guard != nullptr, held, who.has_value(), leads, fits) == BotGateRules::GuardStep::Wait)
             continue;
         BotGateRules::Site site;
-        site.MaxDetourYd = leads ? 0.0f : BotGateRules::DetourBound(run.Chain.ChainGathering, guard != nullptr, GATE_ROUTE_DETOUR_YD, GATE_GUARD_DETOUR_YD);
+        site.MaxDetourYd = leads ? 0.0f : BotGateRules::DetourBound(drawing, guard != nullptr, !pullerFights,
+            GATE_ROUTE_DETOUR_YD, GATE_GUARD_DETOUR_YD, GATE_BETWEEN_DETOUR_YD);
         site.X = sp.X;
         site.Y = sp.Y;
         site.Of = use.Part;
@@ -1466,6 +1492,9 @@ bool BotGateOrders::Execute(BotInstanceController& controller, Player* bot, Run&
 
     if (BotGateRules::LossOf(StateOf(controller, run, bot)) != BotGateRules::Loss::None)
         return false;
+    // A leap or charge under way ends before the walk goes on.
+    if (bot->HasUnitState(UNIT_STATE_JUMPING | UNIT_STATE_CHARGING))
+        return true;
     if (order->Gate.TryMs && getMSTimeDiff(order->Gate.TryMs, now) < GATE_TRY_MS)
         return true;
     order->Gate.TryMs = now ? now : 1;

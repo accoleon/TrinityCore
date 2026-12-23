@@ -82,6 +82,10 @@ public:
         ObjectGuid GateTarget;
         uint32 GateLogMs = 0;
         int32 GateLogged = -1;
+        /// The shelter nearer to its pack the tank walks on to while the hazard would meet the whole way (`WalkOnSpot`).
+        bool WalkOn = false;
+        uint32 WalkOnCycle = 0;
+        float WalkOnX = 0.0f, WalkOnY = 0.0f, WalkOnZ = 0.0f;
     };
 
     /// The lane's state on one instance, by the run's group. A party's entry is dropped with its run.
@@ -126,6 +130,8 @@ public:
     /// next shelter along the path, or a pull of \a pullTarget and the walk on to the shelter nearest it - would not end before the next
     /// hazard starts. Writes a throttled `Dungeon.shelter.leave` row with the time budget.
     static bool LeaveHolds(Player* bot, uint32 now, Unit* pullTarget);
+    /// Where the tank `LeaveHolds` holds goes meanwhile: the shelter nearer to its pack. False when it stands where it is.
+    static bool WalkOnSpot(Player* bot, float& x, float& y, float& z);
     /// Whether the hazard would meet the tank on its way to \a target and on to the shelter nearest it, from wherever it stands:
     /// the pull brought to a fight waits for the next calm. False without a hazard cycle in the tank's area.
     /// \a stayMs: how long the tank stands at the target before the walk on.

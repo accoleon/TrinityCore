@@ -1,0 +1,54 @@
+aa     0-13     13 s walk  10 start                             0 yd
+aa   103-124    21 s walk  20 6:far                           165 yd
+aa   188-205    17 s walk   7 8:patrol                         85 yd
+aa   319-401    82 s walk  28 0:none_left                       0 yd
+aa   594-616    22 s walk  22 after boss                        0 yd
+aa   714-741    27 s walk  27 16:far                          166 yd
+aa   826-836    10 s walk   3 19:far                          157 yd
+aa   986-1022   36 s walk   0 23:wind                          84 yd
+aa  1190-1226   36 s walk  10 28:wind                         110 yd
+aa  1255-1265   10 s walk   9 29:wind                          90 yd
+aa  1310-1336   26 s walk  14 0:none_left                       0 yd
+aa  1531-1568   37 s walk  30 after boss                        0 yd
+aa  1637-1658   21 s walk  14 0:passage                         0 yd
+aa  1805-1832   27 s walk  20 0:none_left                       0 yd
+aa by last rule [('0:none_left', 135), ('after boss', 59), ('23:wind', 36), ('28:wind', 36), ('16:far', 27), ('6:far', 21), ('0:passage', 21), ('8:patrol', 17), ('start', 13), ('19:far', 10), ('29:wind', 10)] 
+ aa far, freed by a limit of {175: 58, 210: 58, 280: 58}
+ca     0-11     11 s walk   8 start                             0 yd
+ca   179-204    25 s walk   7 11:far                          169 yd
+ca   261-270     9 s walk   5 11:party_spikes                  85 yd
+ca   343-413    70 s walk  38 0:none_left                       0 yd
+ca   581-605    24 s walk   8 after boss                        0 yd
+ca   639-677    38 s walk  38 16:far                          273 yd
+ca   751-773    22 s walk  13 18:far                          137 yd
+ca  1072-1116   44 s walk  11 21:far                          121 yd
+ca  1219-1228    9 s walk   9 21:projection                   110 yd
+ca  1248-1267   19 s walk  13 4294967295:boss_way               0 yd
+ca  1433-1452   19 s walk  15 after boss                        0 yd
+ca  1515-1528   13 s walk  11 25:far                          137 yd
+ca  1622-1636   14 s walk  11 27:far                          125 yd
+ca  1746-1767   21 s walk  11 4294967295:boss_way               0 yd
+ca  1855-1860    5 s walk   1 4294967295:boss_way               0 yd
+ca by last rule [('0:none_left', 70), ('4294967295:boss_way', 45), ('21:far', 44), ('after boss', 43), ('16:far', 38), ('11:far', 25), ('18:far', 22), ('27:far', 14), ('25:far', 13), ('start', 11), ('11:party_spikes', 9), ('21:projection', 9)] 
+ ca far, freed by a limit of {175: 118, 210: 118, 280: 156, 150: 93, 130: 58}
+cb     0-11     11 s walk   8 start                             0 yd
+cb   167-188    21 s walk  21 11:far                          159 yd
+cb   293-315    22 s walk  14 13:far                          174 yd
+cb   363-370     7 s walk   6 0:none_left                       0 yd
+cb   416-432    16 s walk   8 0:none_left                       0 yd
+cb   465-533    68 s walk  22 0:none_left                       0 yd
+cb   691-725    34 s walk  20 after boss                        0 yd
+cb   815-827    12 s walk  11 18:healer_mana                  119 yd
+cb  1007-1025   18 s walk   6 20:wind                          93 yd
+cb  1059-1105   46 s walk  16 21:far                          123 yd
+cb  1247-1276   29 s walk  14 21:wind                         101 yd
+cb  1302-1317   15 s walk  12 4294967295:boss_way               0 yd
+cb  1491-1515   24 s walk  16 after boss                        0 yd
+cb  1570-1583   13 s walk  12 25:far                          130 yd
+cb  1652-1658    6 s walk   5 27:far                          124 yd
+cb  1700-1710   10 s walk   8 -                                 0 yd
+cb  1753-1759    6 s walk   4 27:projection                    50 yd
+cb  1826-1866   40 s walk   0 4294967295:boss_way               0 yd
+cb  1951-1957    6 s walk   1 4294967295:boss_way               0 yd
+cb by last rule [('0:none_left', 91), ('4294967295:boss_way', 61), ('after boss', 58), ('21:far', 46), ('21:wind', 29), ('13:far', 22), ('11:far', 21), ('20:wind', 18), ('25:far', 13), ('18:healer_mana', 12), ('start', 11), ('-', 10), ('27:far', 6), ('27:projection', 6)] 
+ cb far, freed by a limit of {175: 108, 210: 108, 280: 108, 130: 65, 150: 65}

@@ -117,6 +117,8 @@ namespace
     constexpr float WALK_SEARCH_SLACK_YD = 40.0f;
     /// A waypoint is reached within this.
     constexpr float WALK_ARRIVE_YD = 3.0f;
+    /// The end of a way the puller draws from is reached within this.
+    constexpr float FAR_END_YD = 0.75f;
     /// A leg's navmesh walk longer than this many times its straight line (plus a margin) is no way round.
     constexpr float LEG_STRETCH = 1.6f;
     constexpr float LEG_MARGIN_YD = 8.0f;
@@ -2109,7 +2111,9 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
         else if (!gather && order && order->State == OrderState::Fired)
             done = "opened";
         else if (order && order->Walk.ArrivedMs && getMSTimeDiff(order->Walk.ArrivedMs, now)
-            >= (fighting && (tank->IsWithinMeleeRange(target) || EndsFar(leg, target, tank)) ? LEG_FIGHTING_MS : BOT_DUNGEON_CHAIN_TARGET_MS))
+            >= ((fighting && (tank->IsWithinMeleeRange(target) || EndsFar(leg, target, tank)))
+                // A taunt that is ready and not cast from a far end has no sight of the creature: waiting changes nothing.
+                || (gather && EndsFar(leg, target, tank) && TauntReachYd(tank, 0.0f) > 0.0f) ? LEG_FIGHTING_MS : BOT_DUNGEON_CHAIN_TARGET_MS))
             done = "no_join", state = OrderState::Missed, reason = Reason::NoOutcome;
         else if (order && !order->Walk.ArrivedMs && !order->Walk.Hold && getMSTimeDiff(order->IssuedMs, now) >= std::max(LEG_WALK_MS, order->Walk.BoundMs))
             done = "walk_timeout", state = OrderState::Expired, reason = Reason::Deadline;
@@ -4467,6 +4471,15 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
     {
         if (!order->Walk.ArrivedMs)
             order->Walk.ArrivedMs = now ? now : 1;
+        // The way was planned to a point that sees the creature: without sight from where the last waypoint counted as reached, the
+        // puller takes the rest of the way.
+        if (BotPullApproach::WalkPoint const* const end = order->Walk.Waypoints.empty() ? nullptr : &order->Walk.Waypoints.back();
+            end && !movementOverridden && tank->GetExactDist2d(end->X, end->Y) > FAR_END_YD && !tank->IsWithinLOSInMap(target))
+        {
+            if (!tank->isMoving() && BotAI::MayMoveBot(tank, MoveOwner::Run, "pull_draw"))
+                motion->MovePoint(0, end->X, end->Y, end->Z);
+            return finish(true);
+        }
         if (!movementOverridden && tank->isMoving() && BotAI::MayMoveBot(tank, MoveOwner::Run, "pull_draw"))
         {
             motion->MoveIdle();

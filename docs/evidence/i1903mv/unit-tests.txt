@@ -1,0 +1,65 @@
+ok   BotGateRules: a gate is given up, reached or short
+ok   BotGateRules: a gap between two evaluations moves the clocks and drops an old choice
+ok   BotGateRules: the stall clock restarts on a gain and gives the spawn up at its bound
+ok   BotGateRules: the nearest member uses the spawn, the puller a held one last
+ok   BotGateRules: a spawn is given up on a lasting refusal or its last try
+ok   BotGateRules: an executed use lands on its effect and is missed without one
+ok   BotGateRules: no more spawns are given out than the gate needs
+ok   BotGateRules: who may hold a use of its own
+ok   BotGateRules: two members never get the same spawn, the healer comes last
+ok   BotGateRules: an errand needs a clear way and a short detour
+ok   BotGateRules: the spawns on the way to the rally point come first
+ok   BotGateRules: an errand's bound follows its walk
+ok   BotGateRules: the gate leads the walk once no pull of the route is left before its boss
+ok   BotGateRules: a guarded spawn has the longer way, but not from a gather that is drawn
+ok   BotGateRules: between two pulls a spawn passed by is fetched over a longer way
+ok   BotGateRules: the puller leaves its spawn to a member that is there sooner
+ok   BotGateRules: a member on its way to a use turns back when its party fights the route's pull
+ok   BotGateRules: the carried pack is gathered once the uses left need it drawn
+ok   BotGateRules: the puller gathers before it spends and leaves the carried pack's spawn to its gather
+ok   BotGateRules: the quickest trip wins over the free spawn far away
+ok   BotGateRules: creatures near one another are one fight
+ok   BotGateRules: the spending uses wait for a fight the gathering ones need
+ok   BotGateRules: a member nothing attacks is free while the puller holds the carried pack
+ok   BotGateRules: a spawn given up is open again later, each time later
+ok   BotGateRules: a gate fails only when no unused spawn is left
+25 cases, 123 checks, 0 failed
+ok   BotDungeonPrepRules: a dry healer short on mana is not held for
+ok   BotDungeonPrepRules: the keystone waits for a healer to drink to full
+ok   BotDungeonPrepRules: a short stack of drinks is topped up once
+ok   BotDungeonPrepRules: the keystone waits for buffs, then consumables, then full health and mana
+ok   BotDungeonPrepRules: consumables wait until the party is buffed
+ok   BotDungeonPrepRules: a gathered member drinks to full mana first, then eats to full health
+ok   BotDungeonPrepRules: a boon's user meets the use first, then stands nearest
+ok   BotDungeonPrepRules: a bounded hold holds until its bound, once something is pending
+ok   BotDungeonPrepRules: a take walks, uses, waits for the item and gives up
+ok   BotDungeonPrepRules: a party waits for each healer, a raid for more than half of them
+ok   BotDungeonPrepRules: the gather hold's clock and bounds
+ok   BotDungeonPrepRules: the human leash waits, announces, and leaves only a player that never moved
+ok   BotDungeonPrepRules: a keystone run does not stand to loot once nobody fights
+ok   BotDungeonPrepRules: the puller leaves what is left of a dying pack
+ok   BotDungeonPrepRules: the next pull is asked for beside a fight the tank holds
+ok   BotDungeonPrepRules: only a creature the puller can take off a member keeps it
+ok   BotDungeonPrepRules: the creatures of the pack nobody has drawn are let go as the puller leaves the fight
+ok   BotDungeonPrepRules: the healers' mana and the creatures bound a fight of two packs
+ok   BotDungeonPrepRules: a healer that lasts the next pull does not hold it
+ok   BotDungeonPrepRules: a pull brought to a fight joins it, or the fight is the party's again
+ok   BotDungeonPrepRules: a member beside the puller is with it without sight
+ok   BotDungeonPrepRules: a creature's health loss is smoothed over its samples
+ok   BotDungeonPrepRules: a boon's user leaves so that its cast ends as the puller arrives
+ok   BotDungeonPrepRules: a gather's stand boon is used as soon as the user's walk is clear
+ok   BotDungeonPrepRules: a gather's boon is used from the stand or from the wait point beside it
+ok   BotDungeonPrepRules: a boon's use broken by a hit ends at once
+ok   BotDungeonPrepRules: a stand's boon not begun when the fight there begins ends
+ok   BotDungeonPrepRules: a boon away from the puller is fetched by one member
+ok   BotDungeonPrepRules: a waypoint is behind a puller nearer the next one than the leg is long
+ok   BotDungeonPrepRules: whether the next route pull may come to a fight
+ok   BotDungeonPrepRules: how long the last creatures may live on before a boss that starts by a script
+ok   BotDungeonPrepRules: the pack that comes with a pull
+ok   BotDungeonPrepRules: two packs become one
+ok   A gather stops at the run's bound of creatures
+ok   BotDungeonPrepRules: the start area's edge on the way out
+35 cases, 201 checks, 0 failed
+ok   BotShelterPlan: the tank leaves a shelter when it reaches the pack's own shelter before the hazard
+ok   BotShelterPlan: the tank walks on to a shelter nearer to its pack while the hazard would meet the whole way
+2 cases, 10 checks, 0 failed

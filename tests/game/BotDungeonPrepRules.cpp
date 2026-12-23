@@ -275,6 +275,17 @@ TEST_CASE("BotDungeonPrepRules: the healers' mana and the creatures bound a figh
     REQUIRE_FALSE(OverlapSizeHolds(7, 5));
 }
 
+TEST_CASE("BotDungeonPrepRules: a healer that lasts the next pull does not hold it", "[bots][dungeonprep]")
+{
+    REQUIRE(HealerPullsOn(true, false, 92.0f, 100.0f));
+    REQUIRE(HealerPullsOn(true, false, 70.0f, 80.0f));
+    REQUIRE_FALSE(HealerPullsOn(true, false, 60.0f, 100.0f));
+    REQUIRE_FALSE(HealerPullsOn(true, false, 92.0f, 79.0f));
+    // One that began to drink drinks to its `ready` line, and outside a keystone run that line decides alone.
+    REQUIRE_FALSE(HealerPullsOn(true, true, 92.0f, 100.0f));
+    REQUIRE_FALSE(HealerPullsOn(false, false, 92.0f, 100.0f));
+}
+
 TEST_CASE("BotDungeonPrepRules: a pull brought to a fight joins it, or the fight is the party's again", "[bots][dungeonprep]")
 {
     REQUIRE(OverlapOf(false, false, false, 3999, 4000, 45000) == Overlap::Goes);

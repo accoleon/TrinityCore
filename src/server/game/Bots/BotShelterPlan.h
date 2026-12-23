@@ -96,6 +96,14 @@ namespace BotShelterPlan
         return {};
     }
 
+    /// While the way to a pack would meet the hazard (`Leave`: wind_first), the tank walks on to a shelter nearer to the pack: it is
+    /// there \a slackMs before the hazard and \a gainYd of the way is behind it.
+    constexpr float WALK_ON_MIN_YD = 20.0f;
+    constexpr bool WalksOn(uint32 walkMs, uint32 slackMs, uint32 untilHazardMs, float gainYd)
+    {
+        return gainYd >= WALK_ON_MIN_YD && walkMs + slackMs <= untilHazardMs;
+    }
+
     /// What a member at the edge of the hazard's area waits for while nobody is in it. The hazard's cycle starts with the first
     /// one that enters, seconds before the hazard and farther from the first shelter than that: a member that enters alone stands
     /// in all of it without a healer.

@@ -1223,6 +1223,7 @@ bool BotPrepOrders::HealersHold(BotInstanceController& controller, Player* bot, 
     // Only between fights: any member in combat (a pack still on the party, a patrol) ends the question.
     std::vector<Player*> waiting;
     std::vector<Player*> dry;
+    std::vector<Player*> lasts;
     std::size_t healers = 0;
     for (GroupReference const& reference : group->GetMembers())
     {
@@ -1248,6 +1249,12 @@ bool BotPrepOrders::HealersHold(BotInstanceController& controller, Player* bot, 
                 dry.push_back(member);
                 continue;
             }
+            if (BotDungeonPrepRules::HealerPullsOn(run.PullRoute.KeyLevel != 0, party.HealerHoldSinceMs != 0,
+                member->GetMaxPower(POWER_MANA) > 0 ? member->GetPowerPct(POWER_MANA) : 100.0f, member->GetHealthPct()))
+            {
+                lasts.push_back(member);
+                continue;
+            }
             waiting.push_back(member);
         }
     }
@@ -1259,6 +1266,13 @@ bool BotPrepOrders::HealersHold(BotInstanceController& controller, Player* bot, 
             who += Trinity::StringFormat("{}{} {:.0f}% mana", who.empty() ? "" : ", ", member->GetName(), member->GetPowerPct(POWER_MANA));
         RunRow("pull", "healer_hold", bot, run.Group, run.InstanceId).Str("result", "not_held").Str("why", "no_drink")
             .UInt("pull_n", run.Pulls).Str("healers", who).Emit();
+    }
+
+    if (!lasts.empty() && party.HealerLastsLoggedPull != run.Pulls)
+    {
+        party.HealerLastsLoggedPull = run.Pulls;
+        RunRow("pull", "healer_hold", bot, run.Group, run.InstanceId).Str("result", "not_held").Str("why", "lasts").UInt("pull_n", run.Pulls)
+            .Real("mana_pct", lasts.front()->GetPowerPct(POWER_MANA)).Real("hp_pct", lasts.front()->GetHealthPct()).Emit();
     }
 
     // A raid's healers cover one another: the raid waits only while most of them are not ready, a party for each.
