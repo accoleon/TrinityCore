@@ -1,0 +1,31 @@
+logs
+   (1, 'alone') 7 mean 0.84 under half 14% over .9 71%
+   (2, 'alone') 2 mean 0.75 under half 0% over .9 50%
+   (3, 'alone') 1 mean 0.58 under half 0% over .9 0%
+   (4, 'alone') 1 mean 0.67 under half 0% over .9 0%
+   (5, 'alone') 1 mean 0.60 under half 0% over .9 0%
+   (6, 'alone') 1 mean 0.40 under half 100% over .9 0%
+   (0, 'overlap') 108 mean 0.96 under half 1% over .9 90%
+   (1, 'overlap') 117 mean 0.96 under half 1% over .9 92%
+   (2, 'overlap') 73 mean 0.97 under half 0% over .9 95%
+   (3, 'overlap') 38 mean 0.97 under half 0% over .9 92%
+   (4, 'overlap') 17 mean 0.91 under half 6% over .9 82%
+   (5, 'overlap') 9 mean 0.83 under half 22% over .9 78%
+   (6, 'overlap') 5 mean 0.96 under half 0% over .9 80%
+ours
+   (0, 'alone') 79 mean 0.87 under half 5% over .9 68%
+   (1, 'alone') 71 mean 0.86 under half 7% over .9 72%
+   (2, 'alone') 38 mean 0.80 under half 13% over .9 68%
+   (3, 'alone') 28 mean 0.77 under half 21% over .9 64%
+   (4, 'alone') 24 mean 0.75 under half 21% over .9 62%
+   (5, 'alone') 8 mean 0.81 under half 12% over .9 75%
+   (6, 'alone') 5 mean 0.83 under half 20% over .9 80%
+   (7, 'alone') 10 mean 0.87 under half 10% over .9 70%
+   (0, 'overlap') 696 mean 0.91 under half 5% over .9 81%
+   (1, 'overlap') 543 mean 0.89 under half 8% over .9 80%
+   (2, 'overlap') 355 mean 0.90 under half 8% over .9 82%
+   (3, 'overlap') 204 mean 0.91 under half 6% over .9 83%
+   (4, 'overlap') 139 mean 0.92 under half 6% over .9 84%
+   (5, 'overlap') 38 mean 0.98 under half 0% over .9 97%
+   (6, 'overlap') 18 mean 0.95 under half 0% over .9 83%
+   (7, 'overlap') 34 mean 0.84 under half 12% over .9 62%

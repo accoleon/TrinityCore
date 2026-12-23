@@ -1,0 +1,4 @@
+rotation files parsed: strategy rows 54, shared 19, targeting 6; empower rules needing spell data (not checked offline): 2; rows with an interrupt rule 34
+/src/tests/game/BotWayRules.cpp:223: FAILED:
+test cases:   1144 |   1143 passed | 1 failed
+assertions: 753105 | 753104 passed | 1 failed

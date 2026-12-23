@@ -78,7 +78,12 @@ public:
     /// fighting the party stand within \a yd yards of the puller or of \a bot's own target (`BotStandOpener::Stacked`); true
     /// otherwise (no chained gather, or the stand ended: the pack collapsed or the stand's bound passed). The rotations hold
     /// their burst cooldowns on it, as the reference players hold them until most of the gathered pack stands together.
+    /// False at any time while \a bot is off the pack (`OffPack`).
     static bool PackStacked(Player* bot, float yd, float pct);
+    /// The rotation gate `off_pack(yd)`: a damage dealer of a dungeon party stands and aims away from the pack its living tank fights
+    /// (an escort of a caster, a walk back): fewer than half as many of the tank's creatures stand within \a yd yards of its
+    /// target (a melee one: or of itself) as round the tank (`BotStandOpener::OffPack`). False on an encounter boss.
+    static bool OffPack(Player* bot, float yd);
     /// While \a bot draws a chained gather toward a `Party` stand (`PullGatherPhase` 1): the milliseconds its walk to the
     /// stand spot still takes at its run speed (the creatures chasing it reach it only after it stops); 0 otherwise.
     static uint32 StandWalkMs(Player* bot);

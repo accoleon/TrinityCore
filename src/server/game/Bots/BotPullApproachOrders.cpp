@@ -3030,10 +3030,45 @@ void BotPullApproachOrders::PartyApproach(Player* bot, Run& run, uint32 now)
         .Real("seconds", run.Chain.ChainStartMs ? getMSTimeDiff(run.Chain.ChainStartMs, now) / 1000.0 : 0.0).Emit();
 }
 
+bool BotPullApproachOrders::OffPack(Player* bot, float yd)
+{
+    if (!bot || !bot->IsInWorld() || !bot->GetGroup() || bot->GetGroup()->isRaidGroup() || !bot->GetMap()->IsDungeon())
+        return false;
+    Unit const* const victim = bot->GetVictim();
+    if (Creature const* const boss = victim ? victim->ToCreature() : nullptr; boss && BotDungeonDetail::IsEncounterBoss(boss))
+        return false;
+    Player* tank = nullptr;
+    for (GroupReference const& itr : bot->GetGroup()->GetMembers())
+        if (Player* const member = itr.GetSource(); member && member->IsInMap(bot) && member->IsAlive() && sBotLfgMgr->IsPartyTank(member))
+        {
+            tank = member;
+            break;
+        }
+    if (!tank || tank == bot || sBotRotationMgr->IsPartyHealer(bot))
+        return false;
+    bool const melee = BotAI::ResolveCombatPosture(bot) == BotAI::CombatPosture::Melee;
+    uint32 atTank = 0, atBot = 0, atVictim = 0;
+    for (auto const& [guid, reference] : tank->GetCombatManager().GetPvECombatRefs())
+    {
+        Creature const* const creature = reference->GetOther(tank)->ToCreature();
+        if (!creature || !creature->IsAlive() || creature->IsControlledByPlayer() || !bot->IsValidAttackTarget(creature))
+            continue;
+        if (tank->GetExactDist2d(creature) <= yd)
+            ++atTank;
+        if (melee && bot->GetExactDist2d(creature) <= yd)
+            ++atBot;
+        if (victim && victim->GetExactDist2d(creature) <= yd)
+            ++atVictim;
+    }
+    return BotStandOpener::OffPack(atTank, std::max(atBot, atVictim));
+}
+
 bool BotPullApproachOrders::PackStacked(Player* bot, float yd, float pct)
 {
     if (!bot || !bot->IsInWorld() || !bot->GetGroup())
         return true;
+    if (OffPack(bot, yd))
+        return false;
 
     BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
     if (!entry)

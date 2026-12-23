@@ -44,6 +44,16 @@ namespace BotStandOpener
         return !melee || targetInReach || tankYd <= yd;
     }
 
+    /// From this many creatures round the puller on, a member away from them holds its burst.
+    inline constexpr uint32 OFF_PACK_MIN = 5;
+
+    /// Whether the asking member is off the pack: \a atTank of the creatures the puller fights stand round the puller, and the member's own
+    /// area abilities (round itself or its target) strike less than half as many (\a atMember).
+    inline bool OffPack(uint32 atTank, uint32 atMember)
+    {
+        return atTank >= OFF_PACK_MIN && atMember * 2 < atTank;
+    }
+
     /// Whether a melee member at the stand waits for a creature instead of walking out to it: it runs to the puller
     /// (\a attacksTank, \a moving) and is still \a yd yards (its own reach taken off) from it, beyond \a stackYd.
     inline bool WaitsForCreature(bool attacksTank, bool moving, float yd, float stackYd)

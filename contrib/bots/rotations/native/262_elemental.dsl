@@ -84,15 +84,25 @@ when knows(470411) and ready(470411) and victim and in_combat and target_enemies
 when knows(188443) and ready(188443) and in_combat and target_enemies_within(10) >= 3 and has_aura(191634) and max_power(11) - power(11) > 45 -> cast 188443
 # Ascendance 114050 at a boss, and at a pack that stands together; held for a far larger stand seconds away (`burst_waits`).
 # The +24 reference (nMqTCFLx9XH31vG6#14) casts 13 in 30 minutes, at its stands and its bosses.
-when knows(114050) and ready(114050) and in_combat and victim and not has_aura(1219480) and not burst_waits(114050) and (boss_fight or (target_enemies_within(10) >= 3 and pack_stacked(8, 60))) -> cast 114050
+# In a keystone `boss_fight` holds for every creature (ten times the shaman's health), so the encounter is asked for there and a pack is
+# five or more: the reference has none on fewer than six.
+when knows(114050) and ready(114050) and in_combat and victim and not has_aura(1219480) and not burst_waits(114050) and (encounter_in_progress or (boss_fight and not keystone_running) or ((target_enemies_within(10) >= 5 or (target_enemies_within(10) >= 3 and not keystone_running)) and pack_stacked(8, 60))) -> cast 114050
 # The spenders: Earthquake (462620 at the target, 61882 at a place) from five targets, Elemental Blast at three and four: it also
 # leaves one of its haste, mastery or critical strike buffs on the shaman.
+# It is aimed at the enemy with the most others in its 8 yd, whichever the shaman's target is (an escorted caster, a creature on its
+# way in); while the tank draws a gather, and in an encounter, it stays on the target.
+when knows(462620) and ready(462620) and in_combat and affordable(462620) and pull_gather != 1 and not encounter_in_progress and enemy_cluster_count(8, 37) >= 5 -> cast 462620 enemy_cluster(8, 37)
 when knows(462620) and ready(462620) and in_combat and affordable(462620) and target_enemies_within(10) >= 3 and (target_enemies_within(10) >= 5 or not knows(117014)) -> cast 462620
 when knows(61882) and ready(61882) and in_combat and affordable(61882) and target_enemies_within(10) >= 3 and (target_enemies_within(10) >= 5 or not knows(117014)) -> cast 61882
 when knows(117014) and ready(117014) and in_combat and affordable(117014) and target_enemies_within(10) >= 3 and target_enemies_within(10) <= 4 -> cast 117014
 # Purging Flames' Lava Burst strikes every enemy with the shaman's Flame Shock.
 when knows(51505) and ready(51505) and in_combat and target_enemies_within(10) >= 3 and has_aura(1259491) and (has_aura(77762) or cd_remaining(470057) < 2000) -> cast 51505
 when knows(188443) and ready(188443) and in_combat and target_enemies_within(10) >= 3 -> cast 188443
+# A target that stands alone is no reason to leave the pack out: Voltaic Blaze, Purging Flames' Lava Burst and Chain Lightning go to the
+# pack as Earthquake does.
+when knows(1259471) and knows(470411) and ready(470411) and in_combat and not has_aura(260734) and pull_gather != 1 and not encounter_in_progress and enemy_cluster_count(8, 37) >= 5 -> cast 470411 enemy_cluster(8, 37)
+when knows(51505) and ready(51505) and in_combat and has_aura(1259491) and (has_aura(77762) or cd_remaining(470057) < 2000) and pull_gather != 1 and not encounter_in_progress and enemy_cluster_count(8, 37) >= 5 -> cast 51505 enemy_cluster(8, 37)
+when knows(188443) and ready(188443) and in_combat and pull_gather != 1 and not encounter_in_progress and enemy_cluster_count(8, 37) >= 5 -> cast 188443 enemy_cluster(8, 37)
 # One and two targets.
 when knows(470411) and ready(470411) and victim and in_combat and not has_aura(260734) and (target_aura_remaining(188389) <= 5400 or (knows(1259471) and target_enemies_within(10) >= 2)) -> cast 470411 victim
 # The Maelstrom spenders go out free, under Master of the Elements (the buff a Lava Burst leaves) or near the Maelstrom cap; otherwise

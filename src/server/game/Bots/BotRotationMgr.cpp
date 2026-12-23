@@ -1092,6 +1092,8 @@ namespace BotRotationDsl
         // the first seconds of a boss pulled with a carried pack, false while the gather is drawn, true outside a chained
         // gather and once the stand ended (`BotPullApproachOrders::PackStacked`).
         { "pack_stacked",            G_PackStacked,          false, 2 },
+        // `off_pack(yd)`: the pack the tank fights stands away from the bot and its target (`BotPullApproachOrders::OffPack`).
+        { "off_pack",                G_OffPack,              false, 1 },
         // The party's enemies cast about as fast as its interrupts come back (`BotRotationMgr::InterruptsShort`).
         { "interrupts_short",        G_InterruptsShort,      false },
         { "carries",                 G_Carries,              false, 1 },
@@ -3829,6 +3831,8 @@ namespace BotRotationDsl
                         return Value::Num(1);
                     return Value::Num(BotPullApproachOrders::PackStacked(bot, float(EvalNumber(*node.Args[0], ctx, element)),
                         float(EvalNumber(*node.Args[1], ctx, element))) ? 1 : 0);
+                case G_OffPack:
+                    return Value::Num(BotPullApproachOrders::OffPack(bot, node.Args.empty() ? 8.0f : float(EvalNumber(*node.Args[0], ctx, element))) ? 1 : 0);
                 case G_Carries:
                 {
                     if (node.Args.empty())

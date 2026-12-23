@@ -1,0 +1,31 @@
+Rogue-Subtlety windows 172 idle spans 110 s 125 share 15%
+  53.4 s   6.2% of the time  28  hazard walk
+  19.6 s   2.3% of the time  19  target dropped
+  19.5 s   2.3% of the time  11  not_cast out_of_range
+  18.9 s   2.2% of the time  36  other
+   9.3 s   1.1% of the time   9  shelter
+   3.4 s   0.4% of the time   4  kick
+   1.3 s   0.2% of the time   3  chain/carry
+Warrior-Arms windows 172 idle spans 172 s 223 share 26%
+  83.9 s   9.8% of the time  51  hazard walk
+  49.9 s   5.8% of the time  25  not_cast out_of_range
+  33.7 s   3.9% of the time  47  other
+  20.2 s   2.4% of the time  19  target dropped
+  10.4 s   1.2% of the time   8  shelter
+   9.1 s   1.1% of the time  10  kick
+   8.3 s   1.0% of the time   6  threat hold
+   6.5 s   0.8% of the time   5  chain/carry
+   0.6 s   0.1% of the time   1  not_cast out_of_sight
+Shaman-Elemental windows 172 idle spans 154 s 159 share 19%
+  41.9 s   4.9% of the time  62  other
+  28.2 s   3.3% of the time  26  target dropped
+  19.8 s   2.3% of the time  24  hazard walk
+  16.6 s   1.9% of the time   3  not_cast out_of_range
+  15.6 s   1.8% of the time   3  not_cast stand_walk
+  10.6 s   1.2% of the time   7  shelter
+   8.0 s   0.9% of the time  11  threat hold
+   5.8 s   0.7% of the time   7  hazard cancels cast
+   5.0 s   0.6% of the time   3  not_cast out_of_sight
+   4.0 s   0.5% of the time   4  kick
+   3.4 s   0.4% of the time   3  chain/carry
+   0.4 s   0.1% of the time   1  not_cast impact_due

@@ -69,6 +69,9 @@ GATES: dict[str, tuple[str, int]] = {
     # The run's chained gather's pack stands stacked: (yards, percent) of the creatures fighting the party round its puller or the bot's own target;
     # false while the gather is drawn, true outside one and once the stand ended (BotDungeonMgr::PullPackStacked).
     "pack_stacked": ("bool", 2),
+    # The pack the party's tank fights (five creatures or more within Args[0] yd of it) stands away from the bot: fewer than half as many
+    # stand within Args[0] yd of its target or, for a melee bot, of itself (BotPullApproachOrders::OffPack).
+    "off_pack": ("bool", 1),
     # The enemies of the bot's party cast about as fast as its interrupts come back: stuns are kept for the controller's stop
     # orders (BotRotationMgr::InterruptsShort).
     "interrupts_short": ("bool", 0),

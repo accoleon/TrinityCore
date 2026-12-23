@@ -31,6 +31,18 @@ TEST_CASE("Stand opener: the pack counts as stacked round the puller or the memb
     CHECK(Stacked(0, 0, 0, 70.0f));
 }
 
+TEST_CASE("Stand opener: a member away from the pack holds its burst", "[botstandopener]")
+{
+    using BotStandOpener::OffPack;
+    // An escort at one caster while fourteen stand on the tank.
+    CHECK(OffPack(14, 1));
+    CHECK(OffPack(14, 6));
+    CHECK_FALSE(OffPack(14, 7));
+    // Few creatures on the tank are no pack to come back to.
+    CHECK_FALSE(OffPack(4, 1));
+    CHECK_FALSE(OffPack(0, 0));
+}
+
 TEST_CASE("Stand opener: a melee member waits for a creature that runs to the puller", "[botstandopener]")
 {
     using BotStandOpener::WaitsForCreature;
