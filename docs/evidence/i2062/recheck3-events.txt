@@ -1,0 +1,77 @@
+## Sxanna 79105
++0s quest.staged {}
++0s interact.talk {"step": 71, "objective": 445483, "entry": 222425, "kind": "gossip_hello_proxy", "result": "credited"}
++0s quest.objective {"step": 71, "objective": 445483, "object": 3454, "from": 0, "to": 1, "required": 10}
++0s step.bound {"step": 71, "objective": 1, "kind": "complete"}
++59s step.bound {"step": 72, "entry": 222424, "kind": "wait_respawn", "budget_ms": 30000}
++81s quest.problem {"step": 72, "reason": "objective_unhandled", "detail": "PROGRESS_BAR objective 445482 is not full: the core computes it from the objectives flagged PART_OF_PROGRESS_BAR"}
++81s hold.kept {"reason": "step_relog"}
+mechanic_skip/spawnless_objective/interacting rows: 0
+## Sxberta 79105
++0s quest.staged {}
++0s interact.talk {"step": 71, "objective": 445483, "entry": 222425, "kind": "gossip_hello_proxy", "result": "credited"}
++0s quest.objective {"step": 71, "objective": 445483, "object": 3454, "from": 0, "to": 1, "required": 10}
++0s step.bound {"step": 71, "objective": 1, "kind": "complete"}
++52s interact.talk {"step": 72, "objective": 445483, "entry": 222424, "kind": "gossip_hello_proxy", "result": "credited"}
++53s quest.objective {"step": 72, "objective": 445483, "object": 3454, "from": 1, "to": 2, "required": 10}
++53s step.bound {"step": 72, "objective": 1, "kind": "complete"}
++102s interact.talk {"step": 73, "objective": 445483, "entry": 222426, "kind": "gossip_hello_proxy", "result": "credited"}
++102s quest.objective {"step": 73, "objective": 445483, "object": 3454, "from": 2, "to": 3, "required": 10}
++102s step.bound {"step": 73, "objective": 1, "kind": "complete"}
++159s interact.talk {"step": 74, "objective": 445483, "entry": 222474, "kind": "gossip_hello_proxy", "result": "credited"}
++159s quest.objective {"step": 74, "objective": 445483, "object": 3454, "from": 3, "to": 4, "required": 10}
++159s step.bound {"step": 74, "objective": 1, "kind": "complete"}
++211s interact.talk {"step": 75, "objective": 445483, "entry": 222446, "kind": "gossip_hello_proxy", "result": "credited"}
++211s quest.objective {"step": 75, "objective": 445483, "object": 3454, "from": 4, "to": 5, "required": 10}
++211s step.bound {"step": 75, "objective": 1, "kind": "complete"}
++254s interact.talk {"step": 76, "objective": 445483, "entry": 222447, "kind": "gossip_hello_proxy", "result": "credited"}
++255s quest.objective {"step": 76, "objective": 445483, "object": 3454, "from": 5, "to": 6, "required": 10}
++255s step.bound {"step": 76, "objective": 1, "kind": "complete"}
++294s interact.talk {"step": 77, "objective": 445483, "entry": 222445, "kind": "gossip_hello_proxy", "result": "credited"}
++294s quest.objective {"step": 77, "objective": 445483, "object": 3454, "from": 6, "to": 7, "required": 10}
++294s step.bound {"step": 77, "objective": 1, "kind": "complete"}
++327s interact.talk {"step": 78, "objective": 445483, "entry": 222473, "kind": "gossip_hello_proxy", "result": "credited"}
++327s quest.objective {"step": 78, "objective": 445483, "object": 3454, "from": 7, "to": 8, "required": 10}
++327s step.bound {"step": 78, "objective": 1, "kind": "complete"}
++361s interact.talk {"step": 79, "objective": 445483, "entry": 222433, "kind": "gossip_hello_proxy", "result": "credited"}
++361s quest.objective {"step": 79, "objective": 445483, "object": 3454, "from": 8, "to": 9, "required": 10}
++361s step.bound {"step": 79, "objective": 1, "kind": "complete"}
++409s interact.talk {"step": 80, "objective": 445483, "entry": 222449, "kind": "gossip_hello_proxy", "result": "credited"}
++410s quest.objective {"step": 80, "objective": 445483, "object": 3454, "from": 9, "to": 10, "required": 10}
++410s step.bound {"step": 80, "objective": 1, "kind": "complete"}
++456s quest.objectives_done {"step": 81}
++456s step.bound {"step": 81, "objective": 2, "kind": "complete"}
++493s quest.turned_in {"step": 83, "entry": 223256, "to": "npc"}
+mechanic_skip/spawnless_objective/interacting rows: 0
+## Sxcato 27964
++0s quest.staged {}
++0s step.bound {"step": 40, "objective": 1, "kind": "complete"}
++96s interact.use {"entry": 206573, "result": "report_use"}
++96s loot.looted {"entry": 206573, "item": 62806, "name": "Dark Ember"}
++96s quest.objective {"step": 43, "objective": 256405, "object": 62806, "from": 0, "to": 1, "required": 1}
++96s quest.objectives_done {"step": 43}
++106s quest.turned_in {"step": 45, "entry": 47266, "to": "npc"}
++680s hold.kept {"reason": "step_relog"}
+mechanic_skip/spawnless_objective/interacting rows: 0
+## Sxdora 27964
++0s quest.staged {}
++0s step.bound {"step": 40, "objective": 1, "kind": "complete"}
++97s interact.use {"entry": 206573, "result": "report_use"}
++97s loot.looted {"entry": 206573, "item": 62806, "name": "Dark Ember"}
++97s quest.objective {"step": 43, "objective": 256405, "object": 62806, "from": 0, "to": 1, "required": 1}
++97s quest.objectives_done {"step": 43}
++128s quest.turned_in {"step": 45, "entry": 47266, "to": "npc"}
++383s hold.kept {"reason": "step_relog"}
+mechanic_skip/spawnless_objective/interacting rows: 0
+## Sxelsa 86737
++0s quest.staged {}
++15s quest.objective {"step": 281, "objective": 459146, "object": 239973, "from": 0, "to": 1, "required": 1}
++15s quest.objectives_done {"step": 281}
++16s quest.turned_in {"step": 285, "entry": 236739, "to": "npc"}
+mechanic_skip/spawnless_objective/interacting rows: 0
+## Sxfrida 86737
++0s quest.staged {}
++12s quest.objective {"step": 281, "objective": 459146, "object": 239973, "from": 0, "to": 1, "required": 1}
++12s quest.objectives_done {"step": 281}
++13s quest.turned_in {"step": 285, "entry": 236739, "to": "npc"}
+mechanic_skip/spawnless_objective/interacting rows: 0
