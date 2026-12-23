@@ -1,0 +1,156 @@
+== Zagate 90749
+12-23 11:32:27.267 7823 Guide.quest.objective bot 362 10 {"step":11,"quest":90749,"objective":461487,"objective_type":19,"object":36644,"from":0,"to":1,"required":0}
+12-23 11:32:27.267 7824 Guide.quest.objectives_done bot 362 10 {"step":11,"quest":90749}
+12-23 11:32:27.773 7875 Guide.quest.turned_in bot 534 {"step":13,"quest":90749,"quest_level":83,"to":"npc","entry":236485,"xp":6100,"reward_item":0}
+== Zadrum 86711
+12-23 11:32:30.805 8085 Guide.quest.objective bot 361 {"step":17,"quest":86711,"objective":464132,"objective_type":2,"object":568036,"from":0,"to":1,"required":1}
+12-23 11:32:32.063 8190 Guide.quest.objective bot 361 {"step":17,"quest":86711,"objective":463894,"objective_type":0,"object":249581,"from":0,"to":1,"required":3}
+12-23 11:32:37.650 8640 Guide.quest.objective bot 546 {"step":18,"quest":86711,"objective":464133,"objective_type":2,"object":568842,"from":0,"to":1,"required":1}
+12-23 11:35:37.814 13457 Guide.quest.problem bot 546 {"step":18,"quest":86711,"reason":"objective_no_credit","problem_type":"quest","detail":"objective total 3 after 180000 ms; credit arrives but too slowly: ob...
+12-23 11:35:37.814 13458 Guide.step.failed bot 546 {"guide":"Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Zul'Aman (Story Only)","step":18,"zygor_step":10,"action":"click","quest_id":86711,"reason":"ob...
+== Zashade 86868
+12-23 11:32:50.068 9258 Guide.quest.objective bot 363 {"step":20,"quest":86868,"objective":461625,"objective_type":0,"object":244740,"from":0,"to":1,"required":10}
+12-23 11:33:04.975 9858 Guide.quest.objective bot 363 {"step":20,"quest":86868,"objective":461625,"objective_type":0,"object":244740,"from":1,"to":2,"required":10}
+12-23 11:33:07.508 9988 Guide.quest.objective bot 363 {"step":20,"quest":86868,"objective":461625,"objective_type":0,"object":244740,"from":2,"to":3,"required":10}
+12-23 11:33:10.029 10110 Guide.quest.objective bot 363 {"step":20,"quest":86868,"objective":461625,"objective_type":0,"object":244740,"from":3,"to":4,"required":10}
+12-23 11:33:12.558 10204 Guide.quest.objective bot 363 {"step":20,"quest":86868,"objective":461625,"objective_type":0,"object":244740,"from":4,"to":5,"required":10}
+12-23 11:33:13.572 10226 Guide.quest.objective bot 363 {"step":20,"quest":86868,"objective":461625,"objective_type":0,"object":244740,"from":5,"to":6,"required":10}
+12-23 11:33:15.582 10303 Guide.quest.objective bot 363 {"step":20,"quest":86868,"objective":461625,"objective_type":0,"object":244740,"from":6,"to":7,"required":10}
+12-23 11:33:17.353 10356 Guide.quest.objective bot 363 {"step":20,"quest":86868,"objective":461625,"objective_type":0,"object":244740,"from":7,"to":8,"required":10}
+12-23 11:33:17.607 10367 Guide.quest.objective bot 363 {"step":20,"quest":86868,"objective":461625,"objective_type":0,"object":244740,"from":8,"to":9,"required":10}
+12-23 11:33:18.877 10414 Guide.quest.objective bot 363 {"step":20,"quest":86868,"objective":461625,"objective_type":0,"object":244740,"from":9,"to":10,"required":10}
+12-23 11:33:18.877 10415 Guide.quest.objectives_done bot 363 {"step":20,"quest":86868}
+12-23 11:33:24.953 10609 Guide.quest.objective bot 625 81 {"step":21,"quest":86868,"objective":458739,"objective_type":19,"object":37619,"from":0,"to":1,"required":0}
+12-23 11:33:25.708 10684 Guide.quest.turned_in bot 634 {"step":22,"quest":86868,"quest_level":83,"to":"npc","entry":236570,"xp":12150,"reward_item":0}
+== Zaworth 86717
+12-23 11:31:02.126 5684 Guide.quest.objective bot 364 {"step":39,"quest":86717,"objective":458858,"objective_type":0,"object":236578,"from":0,"to":1,"required":20}
+12-23 11:32:29.276 7982 Guide.quest.objective bot 364 {"step":39,"quest":86717,"objective":458858,"objective_type":0,"object":236578,"from":1,"to":2,"required":20}
+12-23 11:32:30.795 8080 Guide.quest.objective bot 364 {"step":39,"quest":86717,"objective":458865,"objective_type":0,"object":236576,"from":0,"to":1,"required":20}
+12-23 11:32:31.809 8158 Guide.quest.objective bot 364 {"step":39,"quest":86717,"objective":458857,"objective_type":0,"object":236581,"from":0,"to":1,"required":20}
+12-23 11:32:32.570 8237 Guide.quest.objective bot 364 {"step":39,"quest":86717,"objective":458865,"objective_type":0,"object":236576,"from":1,"to":2,"required":20}
+12-23 11:32:34.854 8429 Guide.quest.objective bot 364 {"step":39,"quest":86717,"objective":458858,"objective_type":0,"object":236578,"from":2,"to":3,"required":20}
+12-23 11:32:36.626 8604 Guide.quest.objective bot 364 {"step":39,"quest":86717,"objective":458858,"objective_type":0,"object":236578,"from":3,"to":4,"required":20}
+12-23 11:32:47.515 9121 Guide.quest.objective bot 364 64 {"step":39,"quest":86717,"objective":458858,"objective_type":0,"object":236578,"from":4,"to":5,"required":20}
+12-23 11:32:52.818 9358 Guide.quest.objective bot 364 64 {"step":39,"quest":86717,"objective":458865,"objective_type":0,"object":236576,"from":2,"to":3,"required":20}
+12-23 11:32:54.330 9397 Guide.quest.objective bot 364 64 {"step":39,"quest":86717,"objective":458858,"objective_type":0,"object":236578,"from":5,"to":6,"required":20}
+12-23 11:32:55.846 9449 Guide.quest.objective bot 364 64 {"step":39,"quest":86717,"objective":458858,"objective_type":0,"object":236578,"from":6,"to":7,"required":20}
+12-23 11:32:58.621 9606 Guide.quest.objective bot 364 64 {"step":39,"quest":86717,"objective":458865,"objective_type":0,"object":236576,"from":3,"to":4,"required":20}
+12-23 11:33:02.663 9722 Guide.quest.objective bot 364 64 {"step":39,"quest":86717,"objective":458865,"objective_type":0,"object":236576,"from":4,"to":5,"required":20}
+12-23 11:33:07.468 9981 Guide.quest.objective bot 364 64 {"step":39,"quest":86717,"objective":458858,"objective_type":0,"object":236578,"from":7,"to":8,"required":20}
+12-23 11:33:17.877 10387 Guide.quest.objective bot 364 64 {"step":39,"quest":86717,"objective":458858,"objective_type":0,"object":236578,"from":8,"to":9,"required":20}
+12-23 11:33:24.702 10599 Guide.quest.objective bot 364 64 {"step":39,"quest":86717,"objective":458856,"objective_type":0,"object":236579,"from":0,"to":1,"required":13}
+12-23 11:33:49.013 11432 Guide.quest.objective bot 364 64 {"step":39,"quest":86717,"objective":458865,"objective_type":0,"object":236576,"from":5,"to":6,"required":20}
+12-23 11:33:53.427 11598 Guide.quest.objective bot 364 64 {"step":39,"quest":86717,"objective":458865,"objective_type":0,"object":236576,"from":6,"to":7,"required":20}
+12-23 11:33:59.502 11773 Guide.quest.objective bot 364 64 {"step":39,"quest":86717,"objective":458865,"objective_type":0,"object":236576,"from":7,"to":8,"required":20}
+12-23 11:34:00.515 11847 Guide.quest.objective bot 364 64 {"step":39,"quest":86717,"objective":458865,"objective_type":0,"object":236576,"from":8,"to":9,"required":20}
+12-23 11:34:00.515 11848 Guide.quest.objectives_done bot 364 64 {"step":39,"quest":86717}
+12-23 11:34:12.146 12075 Guide.quest.turned_in bot 679 {"step":42,"quest":86717,"quest_level":83,"to":"npc","entry":236522,"xp":12150,"reward_item":0}
+== Zaelder 86719
+12-23 11:31:08.706 6100 Guide.quest.objective bot 366 {"step":30,"quest":86719,"objective":458882,"objective_type":0,"object":236590,"from":0,"to":1,"required":1}
+12-23 11:31:41.115 7089 Guide.quest.objective bot 405 {"step":31,"quest":86719,"objective":458883,"objective_type":0,"object":236591,"from":0,"to":1,"required":1}
+12-23 11:31:55.315 7234 Guide.quest.objective bot 494 {"step":32,"quest":86719,"objective":458884,"objective_type":0,"object":237301,"from":0,"to":1,"required":1}
+12-23 11:32:32.061 8182 Guide.quest.objective bot 497 {"step":33,"quest":86719,"objective":462017,"objective_type":2,"object":506504,"from":0,"to":1,"required":2}
+12-23 11:32:33.075 8271 Guide.quest.objective bot 545 {"step":34,"quest":86719,"objective":462017,"objective_type":2,"object":506504,"from":1,"to":2,"required":2}
+12-23 11:32:35.616 8502 Guide.quest.objective bot {"step":36,"quest":86719,"objective":461615,"objective_type":1,"object":237768,"from":0,"to":1,"required":1}
+12-23 11:32:35.616 8503 Guide.quest.objectives_done bot {"step":36,"quest":86719}
+12-23 11:32:35.871 8528 Guide.quest.turned_in bot 559 {"step":38,"quest":86719,"quest_level":83,"to":"npc","entry":236522,"xp":12150,"reward_item":0}
+== Zaheart 86723
+12-23 11:31:23.465 6717 Guide.quest.objective bot 458 {"step":82,"quest":86723,"objective":459834,"objective_type":0,"object":252125,"from":0,"to":1,"required":1}
+12-23 11:31:23.465 6718 Guide.quest.objectives_done bot 458 {"step":82,"quest":86723}
+12-23 11:31:23.717 6736 Guide.quest.turned_in bot 478 {"step":85,"quest":86723,"quest_level":83,"to":"npc","entry":236659,"xp":6100,"reward_item":0}
+== Zaheart 86722
+12-23 11:31:06.986 5970 Guide.quest.turned_in bot 388 {"step":78,"quest":86722,"quest_level":83,"to":"npc","entry":236602,"xp":6100,"reward_item":0}
+== Zameet 86723
+12-23 11:31:12.992 6317 Guide.quest.objective bot 367 {"step":82,"quest":86723,"objective":459834,"objective_type":0,"object":252125,"from":0,"to":1,"required":1}
+12-23 11:31:12.992 6318 Guide.quest.objectives_done bot 367 {"step":82,"quest":86723}
+12-23 11:31:13.246 6335 Guide.quest.turned_in bot 446 {"step":85,"quest":86723,"quest_level":83,"to":"npc","entry":236659,"xp":6100,"reward_item":0}
+== Zashad 86652
+12-23 11:32:29.458 7998 Guide.quest.objective bot 370 {"step":87,"quest":86652,"objective":462077,"objective_type":2,"object":547694,"from":0,"to":1,"required":1}
+12-23 11:32:39.868 8730 Guide.quest.objective bot 541 {"step":88,"quest":86652,"objective":461647,"objective_type":0,"object":245589,"from":0,"to":1,"required":1}
+12-23 11:32:50.259 9269 Guide.quest.objective bot 567 {"step":89,"quest":86652,"objective":464157,"objective_type":0,"object":244562,"from":0,"to":1,"required":1}
+12-23 11:33:02.903 9733 Guide.quest.objective bot 601 {"step":90,"quest":86652,"objective":458877,"objective_type":0,"object":244479,"from":0,"to":1,"required":1}
+12-23 11:33:02.903 9734 Guide.quest.objectives_done bot 601 {"step":90,"quest":86652}
+12-23 11:33:03.408 9767 Guide.quest.turned_in bot 609 {"step":93,"quest":86652,"quest_level":83,"to":"npc","entry":236126,"xp":9150,"reward_item":0}
+== Zapath 86653
+12-23 11:31:08.218 6068 Guide.quest.objective bot 368 13 {"step":95,"quest":86653,"objective":464247,"objective_type":0,"object":236140,"from":0,"to":1,"required":1}
+12-23 11:31:08.218 6069 Guide.quest.objectives_done bot 368 13 {"step":95,"quest":86653}
+12-23 11:31:09.490 6171 Guide.quest.turned_in bot 407 {"step":97,"quest":86653,"quest_level":83,"to":"npc","entry":236140,"xp":1500,"reward_item":0}
+== Zaguile 92084
+12-23 11:30:59.334 5542 Guide.quest.objective bot 369 {"step":158,"quest":92084,"objective":464123,"objective_type":0,"object":245781,"from":0,"to":1,"required":1}
+12-23 11:30:59.334 5543 Guide.quest.objectives_done bot 369 {"step":158,"quest":92084}
+12-23 11:31:00.100 5592 Guide.quest.turned_in bot 385 {"step":161,"quest":92084,"quest_level":83,"to":"npc","entry":236155,"xp":12150,"reward_item":0}
+== Zaguile 86661
+12-23 11:31:25.847 6803 Guide.quest.objective bot 387 {"step":163,"quest":86661,"objective":461682,"objective_type":0,"object":244590,"from":0,"to":1,"required":1}
+12-23 11:31:25.847 6804 Guide.quest.objectives_done bot 387 {"step":163,"quest":86661}
+12-23 11:31:34.747 6987 Guide.quest.turned_in bot 484 {"step":166,"quest":86661,"quest_level":83,"to":"npc","entry":244592,"xp":1500,"reward_item":0}
+== Zacoal 86661
+12-23 11:31:45.857 7157 Guide.step.failed bot 372 {"guide":"Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Zul'Aman (Story Only)","step":163,"zygor_step":93,"action":"talk","quest_id":86661,"reason":"wa...
+== Zaember 86663
+12-23 11:31:07.518 6004 Guide.quest.objective bot 371 {"step":176,"quest":86663,"objective":465060,"objective_type":0,"object":252204,"from":0,"to":1,"required":1}
+12-23 11:32:29.478 8012 Guide.quest.objective bot 395 20 {"step":177,"quest":86663,"objective":461888,"objective_type":0,"object":236168,"from":0,"to":1,"required":15}
+12-23 11:32:31.488 8134 Guide.quest.objective bot 395 20 {"step":177,"quest":86663,"objective":461888,"objective_type":0,"object":236168,"from":1,"to":2,"required":15}
+12-23 11:32:33.275 8297 Guide.quest.objective bot 395 20 {"step":177,"quest":86663,"objective":461888,"objective_type":0,"object":236168,"from":2,"to":3,"required":15}
+12-23 11:32:36.306 8572 Guide.quest.objective bot 395 20 {"step":177,"quest":86663,"objective":461887,"objective_type":0,"object":236169,"from":0,"to":1,"required":10}
+12-23 11:32:39.094 8704 Guide.quest.objective bot 395 20 {"step":177,"quest":86663,"objective":461887,"objective_type":0,"object":236169,"from":1,"to":2,"required":10}
+12-23 11:32:41.353 8774 Guide.quest.objective bot 395 20 {"step":177,"quest":86663,"objective":461888,"objective_type":0,"object":236168,"from":3,"to":4,"required":15}
+12-23 11:32:43.111 8851 Guide.quest.objective bot 395 20 {"step":177,"quest":86663,"objective":461888,"objective_type":0,"object":236168,"from":4,"to":5,"required":15}
+12-23 11:32:51.424 9319 Guide.quest.objective bot 395 20 {"step":177,"quest":86663,"objective":461887,"objective_type":0,"object":236169,"from":2,"to":3,"required":10}
+12-23 11:33:07.569 9999 Guide.quest.objective bot 395 20 {"step":177,"quest":86663,"objective":461888,"objective_type":0,"object":236168,"from":5,"to":6,"required":15}
+12-23 11:33:11.370 10156 Guide.quest.objective bot 395 20 {"step":177,"quest":86663,"objective":461887,"objective_type":0,"object":236169,"from":3,"to":4,"required":10}
+12-23 11:33:48.321 11403 Guide.quest.objective bot 395 {"step":177,"quest":86663,"objective":461887,"objective_type":0,"object":236169,"from":4,"to":5,"required":10}
+12-23 11:33:49.083 11439 Guide.quest.objective bot 395 {"step":177,"quest":86663,"objective":461888,"objective_type":0,"object":236168,"from":6,"to":7,"required":15}
+12-23 11:33:57.698 11710 Guide.quest.objective bot 395 {"step":177,"quest":86663,"objective":462200,"objective_type":0,"object":245806,"from":0,"to":1,"required":1}
+12-23 11:33:57.698 11711 Guide.quest.objective bot 395 {"step":177,"quest":86663,"objective":461887,"objective_type":0,"object":236169,"from":5,"to":6,"required":10}
+12-23 11:34:28.879 12360 Guide.quest.objective bot {"step":179,"quest":86663,"objective":459917,"objective_type":0,"object":245872,"from":0,"to":1,"required":1}
+12-23 11:34:28.879 12361 Guide.quest.objectives_done bot {"step":179,"quest":86663}
+12-23 11:34:29.131 12372 Guide.quest.turned_in bot 696 {"step":180,"quest":86663,"quest_level":83,"to":"npc","entry":236162,"xp":12150,"reward_item":0}
+== Zabear 86682
+12-23 11:31:08.536 6090 Guide.quest.objective bot 373 {"step":211,"quest":86682,"objective":462158,"objective_type":0,"object":245672,"from":0,"to":1,"required":1}
+12-23 11:31:08.536 6091 Guide.quest.objectives_done bot 373 {"step":211,"quest":86682}
+12-23 11:31:08.788 6123 Guide.quest.turned_in bot 408 {"step":214,"quest":86682,"quest_level":83,"to":"npc","entry":240215,"xp":12150,"reward_item":0}
+== Zahash 86683
+12-23 11:31:09.561 6177 Guide.quest.objective bot 374 14 {"step":225,"quest":86683,"objective":462100,"objective_type":0,"object":245606,"from":0,"to":1,"required":1}
+12-23 11:31:20.720 6616 Guide.quest.objective bot 418 {"step":226,"quest":86683,"objective":459730,"objective_type":0,"object":240934,"from":0,"to":1,"required":1}
+12-23 11:31:20.720 6617 Guide.quest.objectives_done bot 418 {"step":226,"quest":86683}
+12-23 11:31:23.012 6678 Guide.quest.turned_in bot 471 {"step":229,"quest":86683,"quest_level":83,"to":"npc","entry":240216,"xp":1500,"reward_item":0}
+== Zbflame 90772
+12-23 11:31:06.741 5954 Guide.quest.objective bot 376 {"step":194,"quest":90772,"objective":461522,"objective_type":0,"object":245858,"from":0,"to":1,"required":1}
+12-23 11:31:06.741 5955 Guide.quest.objectives_done bot 376 {"step":194,"quest":90772}
+12-23 11:31:07.499 5994 Guide.quest.turned_in bot 392 {"step":197,"quest":90772,"quest_level":83,"to":"npc","entry":236162,"xp":1500,"reward_item":0}
+== Zbbridge 91062
+12-23 11:31:09.975 6202 Guide.quest.objective bot 375 {"step":265,"quest":91062,"objective":462114,"objective_type":0,"object":245643,"from":0,"to":1,"required":1}
+12-23 11:31:09.975 6203 Guide.quest.objectives_done bot 375 {"step":265,"quest":91062}
+12-23 11:31:23.413 6702 Guide.quest.turned_in bot 473 {"step":267,"quest":91062,"quest_level":83,"to":"npc","entry":241308,"xp":1500,"reward_item":0}
+== Zbedge 86684
+12-23 11:31:06.638 5936 Guide.quest.objective bot 377 {"step":231,"quest":86684,"objective":462099,"objective_type":0,"object":245600,"from":0,"to":1,"required":1}
+12-23 11:31:06.638 5937 Guide.quest.objectives_done bot 377 {"step":231,"quest":86684}
+12-23 11:31:08.667 6098 Guide.quest.turned_in bot 391 {"step":233,"quest":86684,"quest_level":83,"to":"npc","entry":240033,"xp":1500,"reward_item":0}
+== Zbseal 93433
+12-23 11:31:20.619 6593 Guide.quest.objective bot 378 {"step":744,"quest":93433,"objective":466569,"objective_type":0,"object":255463,"from":0,"to":1,"required":1}
+12-23 11:32:03.700 7347 Guide.quest.objective bot 469 {"step":746,"quest":93433,"objective":466568,"objective_type":0,"object":255465,"from":0,"to":1,"required":1}
+12-23 11:32:16.372 7653 Guide.quest.objective bot 508 {"step":748,"quest":93433,"objective":466567,"objective_type":0,"object":255466,"from":0,"to":1,"required":1}
+12-23 11:32:28.261 7893 Guide.quest.objective bot 529 {"step":750,"quest":93433,"objective":466570,"objective_type":0,"object":255464,"from":0,"to":1,"required":1}
+12-23 11:32:28.261 7894 Guide.quest.objectives_done bot 529 {"step":750,"quest":93433}
+12-23 11:32:41.625 8785 Guide.quest.turned_in bot 566 {"step":755,"quest":93433,"quest_level":83,"to":"npc","entry":254827,"xp":12150,"reward_item":0}
+== Zbvenom 91405
+12-23 11:31:09.017 6131 Guide.quest.objective bot 379 {"step":470,"quest":91405,"objective":462821,"objective_type":0,"object":244591,"from":0,"to":1,"required":1}
+12-23 11:31:33.702 6916 Guide.quest.objective bot 411 {"step":472,"quest":91405,"objective":462911,"objective_type":0,"object":247201,"from":0,"to":1,"required":1}
+12-23 11:31:55.184 7226 Guide.quest.objective bot 485 {"step":474,"quest":91405,"objective":465940,"objective_type":0,"object":253604,"from":0,"to":1,"required":1}
+12-23 11:31:55.184 7227 Guide.quest.objectives_done bot 485 {"step":474,"quest":91405}
+12-23 11:31:56.960 7265 Guide.quest.turned_in bot 498 {"step":476,"quest":91405,"quest_level":83,"to":"npc","entry":247014,"xp":9150,"reward_item":0}
+== Zbvenom 91408
+12-23 11:32:07.625 7400 Guide.quest.objective bot 500 46 {"step":478,"quest":91408,"objective":462930,"objective_type":19,"object":38607,"from":0,"to":1,"required":0}
+12-23 11:32:44.651 8952 Guide.quest.objective bot 511 {"step":479,"quest":91408,"objective":462989,"objective_type":0,"object":247254,"from":0,"to":1,"required":1}
+12-23 11:32:44.651 8953 Guide.quest.objectives_done bot 511 {"step":479,"quest":91408}
+12-23 11:32:57.804 9555 Guide.quest.turned_in bot 603 {"step":482,"quest":91408,"quest_level":83,"to":"npc","entry":247251,"xp":12150,"reward_item":0}
+== Zbtriangle 89233
+12-23 11:31:08.216 6061 Guide.quest.objective bot 380 {"step":222,"quest":89233,"objective":463895,"objective_type":0,"object":249288,"from":0,"to":1,"required":1}
+12-23 11:31:08.216 6062 Guide.quest.objectives_done bot 380 {"step":222,"quest":89233}
+12-23 11:31:08.478 6083 Guide.quest.turned_in bot 403 {"step":224,"quest":89233,"quest_level":83,"to":"npc","entry":240975,"xp":6100,"reward_item":0}
+== Zbchild 93179
+12-23 11:31:10.599 6246 Guide.quest.objective bot 382 {"step":549,"quest":93179,"objective":467366,"objective_type":0,"object":257909,"from":0,"to":1,"required":1}
+12-23 11:31:10.599 6247 Guide.quest.objectives_done bot 382 {"step":549,"quest":93179}
+12-23 11:31:10.852 6259 Guide.quest.turned_in bot 432 {"step":551,"quest":93179,"quest_level":83,"to":"npc","entry":254719,"xp":6100,"reward_item":0}
+== Zbpermit 90481
+12-23 11:31:07.658 6016 Guide.quest.objective bot 383 {"step":462,"quest":90481,"objective":460893,"objective_type":0,"object":242473,"from":0,"to":1,"required":1}
+12-23 11:31:07.658 6017 Guide.quest.objectives_done bot 383 {"step":462,"quest":90481}
