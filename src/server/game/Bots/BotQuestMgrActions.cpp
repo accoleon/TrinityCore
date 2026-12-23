@@ -1729,7 +1729,24 @@ namespace
                         return true;
                     }
 
-        return FindIncompleteItemObjective(bot, step.QuestId, itemId);
+        if (!FindIncompleteItemObjective(bot, step.QuestId, itemId))
+            return false;
+
+        // An `objective` row naming its own open MONSTER objective does not hunt an ITEM objective sequenced behind an
+        // open one: the item can be looted early (a quest's item drop list allows it) but credits nothing then, and the
+        // row's own credit would never be tried.
+        if (step.Action == BotGuideAction::Objective && step.ObjectiveIndex >= 1)
+            if (Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId))
+                if (QuestObjective const* own = GetGuideQuestObjective(quest, step.ObjectiveIndex);
+                    own && own->Type == QUEST_OBJECTIVE_MONSTER && bot->GetQuestObjectiveData(*own) < own->Amount)
+                    for (QuestObjective const& objective : quest->GetObjectives())
+                        if (objective.Type == QUEST_OBJECTIVE_ITEM && uint32(objective.ObjectID) == itemId
+                            && !bot->IsQuestObjectiveCompletable(step.QuestId, objective.ID))
+                        {
+                            itemId = 0;
+                            return false;
+                        }
+        return true;
     }
 
     /// "1357 'Captain Sanders' Treasure Map'" (id, then name) for the diagnostics. An item

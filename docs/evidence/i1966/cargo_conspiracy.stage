@@ -1,0 +1,21 @@
+defaults
+  level 81
+  goal questing
+
+bot Cargopal human male paladin retribution
+  gear provision dps normal
+  quest 87392 held
+  at 0 7328.5 -4278.1 83.4
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 168
+
+bot Cargomag gnome female mage frost
+  gear provision dps normal
+  quest 87392 held
+  at 0 7328.5 -4278.1 83.4
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 168
+
+bot Cargowar dwarf male warrior fury
+  gear provision dps normal
+  quest 87392 held
+  at 0 7328.5 -4278.1 83.4
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 168
