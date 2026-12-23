@@ -1,7 +1,7 @@
 // replay.cpp IN.txt x PART: the recorded +24 pulls of The Hoardmonger (replay_in.py), planned on from every bellow after the first with what the
 // recorded party had left then, through the real PlanFight, PlanGuards, PlanSequence and PlanRaidTurns, wired as the bot code wires them.
 // -DOLD_RULE: the base's worth of the party shield; -DFIGHT: the length of the fight the plan expects (ms). PART 0-3: a quarter of the starts.
-// Derived from docs/evidence/i1903qp/readers/replay.cpp (slice/i1903qp). Out: what stands on whom at each bellow; SUM next: the members with
+// Out: what stands on whom at each bellow; SUM next: the members with
 // nothing at the bellow planned for, later: at those after it (EH Elemental and Holy, AS Arms and Subtlety).
 #include "BotCooldownPlanner.h"
 #include "BotExternalPlanner.h"
