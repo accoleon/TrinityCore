@@ -1102,6 +1102,7 @@ bool BotQuestMgr::TickOpenStep(QuestTick& tick)
         // The island recovery is once per visit of a step; a step entered again (a rewind, a stage) has it again.
         state.IslandRecoverStep = UINT32_MAX;
         state.KillSpawnWaitStep = UINT32_MAX;
+        state.ClickChoice.Clear();
         state.UnreachableSkipStep = UINT32_MAX;
         state.UnreachableSkipped.clear();
         state.ObjectiveReachCache.clear();

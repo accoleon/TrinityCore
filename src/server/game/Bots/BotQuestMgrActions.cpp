@@ -6033,22 +6033,79 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
     {
         state.UsedClickQuest = questId;
         state.UsedClicks.clear();
+        state.ClickChoice.Clear();
     }
     auto usedClick = [&state](Creature const* c) { return std::ranges::find(state.UsedClicks, c->GetGUID()) != state.UsedClicks.end(); };
-    Creature* npc = bot->FindNearestCreature(step.NpcId, BOT_NPC_SEARCH_RANGE, true);
-    if (npc && (!npc->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK) || usedClick(npc)))
+    // A spell click the creature offers this bot: its flag, its click row's user type and the row's conditions.
+    auto offersClick = [bot](Creature* c)
     {
-        // The nearest one is already carried (its spell-click flag is gone) or credited nothing for this bot before:
-        // take the nearest one still clickable.
-        std::list<Creature*> all;
-        bot->GetCreatureListWithEntryInGrid(all, step.NpcId, BOT_NPC_SEARCH_RANGE);
-        Creature* clickable = nullptr;
-        for (Creature* c : all)
-            if (c->IsAlive() && c->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK) && bot->InSamePhase(c) && !usedClick(c)
-                && (!clickable || bot->GetExactDist2d(c) < bot->GetExactDist2d(clickable)))
-                clickable = c;
-        if (clickable)
-            npc = clickable;
+        if (!c->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK))
+            return false;
+        for (auto const& [entry, info] : sObjectMgr->GetSpellClickInfoMapBounds(c->GetEntry()))
+            if (info.IsFitToRequirements(bot, c)
+                && sConditionMgr->IsObjectMeetingSpellClickConditions(c->GetEntry(), info.spellId, bot, c))
+                return true;
+        return false;
+    };
+    auto clickable = [&](Creature* c)
+    {
+        return c->IsAlive() && bot->InSamePhase(c) && !usedClick(c) && !bot->IsValidAttackTarget(c) && offersClick(c);
+    };
+    // The water is read in the bot's phase shift: a creature's own one lacks the terrain swap of the bot's quest phase, and
+    // reads the dry terrain that swap replaces.
+    auto submerged = [bot](Creature const* c)
+    {
+        return c->GetPositionZ() < bot->GetPositionZ() - 2.0f
+            && (bot->GetMap()->GetLiquidStatus(bot->GetPhaseShift(), c->GetPositionX(), c->GetPositionY(), c->GetPositionZ(), {},
+                nullptr, c->GetCollisionHeight()) & (LIQUID_MAP_IN_WATER | LIQUID_MAP_UNDER_WATER));
+    };
+
+    // The chosen creature stays the step's target while the bot can click it and walk to it: the nearest one changes along
+    // the way to it.
+    Creature* chosen = state.ClickChoice.IsEmpty() ? nullptr : ObjectAccessor::GetCreature(*bot, state.ClickChoice);
+    if (chosen && (chosen->GetEntry() != step.NpcId || !clickable(chosen)))
+        chosen = nullptr;
+    Creature* npc = chosen && WalkableObjective(bot, state, chosen) ? chosen : nullptr;
+    if (!npc)
+    {
+        npc = bot->FindNearestCreature(step.NpcId, BOT_NPC_SEARCH_RANGE, true);
+        std::vector<Creature*> candidates;
+        if (npc && sObjectMgr->GetSpellClickInfoMapBounds(step.NpcId).begin() != sObjectMgr->GetSpellClickInfoMapBounds(step.NpcId).end())
+        {
+            std::list<Creature*> all;
+            bot->GetCreatureListWithEntryInGrid(all, step.NpcId, BOT_NPC_SEARCH_RANGE);
+            std::ranges::copy_if(all, std::back_inserter(candidates), clickable);
+            std::ranges::sort(candidates, {}, [bot](Creature const* c) { return bot->GetExactDist(c); });
+        }
+        if (!candidates.empty())
+        {
+            // The nearest one the navmesh path reaches, else the nearest one a walk is not known to miss. With none of
+            // those the earlier choice stays.
+            Creature* reached = nullptr;
+            Creature* walkable = nullptr;
+            for (Creature* c : candidates)
+            {
+                if (!WalkableObjective(bot, state, c))
+                    continue;
+                if (!walkable)
+                    walkable = c;
+                if (candidates.size() == 1)
+                    break;
+                PathGenerator path(bot);
+                path.CalculatePath(c->GetPositionX(), c->GetPositionY(), c->GetPositionZ(), false);
+                if (path.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE | PATHFIND_SHORTCUT) || path.GetPath().empty())
+                    continue;
+                // A creature under water is clicked from above it.
+                G3D::Vector3 const& end = path.GetPath().back();
+                if ((submerged(c) ? c->GetExactDist2d(end.x, end.y) : c->GetExactDist(end.x, end.y, end.z)) <= BOT_INTERACT_RANGE)
+                {
+                    reached = c;
+                    break;
+                }
+            }
+            npc = reached ? reached : walkable ? walkable : chosen ? chosen : candidates.front();
+            state.ClickChoice = npc->GetGUID();
+        }
     }
     // The nearest one a walk does not reach (held unreachable, or its walk was refused) gives way to the nearest one it
     // does; with none left it stays, and its walk goes to the routed stall recovery.
@@ -6071,12 +6128,7 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
     }
 
     // The client's right-click on a spellclick NPC (CMSG_SPELL_CLICK -> Unit::HandleSpellClick).
-    bool spellClick = false;
-    if (npc->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK))
-        for (auto const& [entry, info] : sObjectMgr->GetSpellClickInfoMapBounds(npc->GetEntry()))
-            if (info.IsFitToRequirements(bot, npc)
-                && sConditionMgr->IsObjectMeetingSpellClickConditions(npc->GetEntry(), info.spellId, bot, npc))
-                spellClick = true;
+    bool const spellClick = offersClick(npc);
 
     // A gossip NPC scripted in C++ (its AI's OnGossipSelect) lists no SmartAI option to match: a client's player reads
     // the menu and picks an option, following its submenus.
@@ -6104,9 +6156,9 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
         return false;
     }
 
-    // An NPC well below the bot (the drowning watchmen lie metres under the surface the bot stands or swims on): the
-    // click has no height limit, so the bot only has to be above it.
-    bool const npcSubmerged = spellClick && npc->GetPositionZ() < bot->GetPositionZ() - 2.0f;
+    // An NPC under water well below the bot is clicked from above it: the bot only has to be over it. One on dry ground
+    // below the bot is walked to where it stands.
+    bool const npcSubmerged = spellClick && submerged(npc);
     bool const overSubmerged = npcSubmerged && bot->GetPositionZ() > npc->GetPositionZ()
         && bot->GetExactDist2d(npc) <= BOT_INTERACT_RANGE;
     if (!overSubmerged && bot->GetDistance(npc) > BOT_INTERACT_RANGE)
@@ -6137,20 +6189,26 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
         if (bot->IsNonMeleeSpellCast(false) || bot->GetVehicle())
             return true;
 
+        if (HoldForLanding(bot, state))
+            return true;    // no dismount in the air: wait for the landing
+        if (bot->isMoving())
+        {
+            bot->StopMoving();
+            return true;    // a cast time spell is refused to a moving caster: the click goes out from a standstill next tick
+        }
         state.LastPaidGossipMs = now;
         ++state.PaidGossipAttempts;
         int32 const before = GetQuestObjectiveTotal(bot, questId);
         // The click's cast (Unit::HandleSpellClick's seat -1 path) carries no trigger flags: a mounted bot is refused
         // SPELL_FAILED_NOT_MOUNTED, as on a quest-vehicle ride click.
-        if (HoldForLanding(bot, state))
-            return true;    // no dismount in the air: wait for the landing
         if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
             BotTravelMgr::Dismount(bot);
         npc->HandleSpellClick(bot);
         state.LastInteractNpcId = npc->GetEntry();
         {
             int32 const afterClick = GetQuestObjectiveTotal(bot, questId);
-            InteractEv("click", bot, state, npc->GetEntry(), npc->GetGUID(), questId, afterClick != before ? "credited" : "credits_nothing")
+            InteractEv("click", bot, state, npc->GetEntry(), npc->GetGUID(), questId,
+                afterClick != before ? "credited" : bot->IsNonMeleeSpellCast(false) ? "casting" : "credits_nothing")
                 .Str("kind", "spell_click").Int("total_from", before).Int("total_to", afterClick).Emit();
             // A click can land later (a spell's credit): one with no credit yet is not retried on the same creature
             // when another is clickable, and a credited creature is passed over for the next.

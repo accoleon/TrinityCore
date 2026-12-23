@@ -919,6 +919,9 @@ private:
         // Spell-click creatures whose click credited nothing for UsedClickQuest (a creature that credits once per player).
         std::vector<ObjectGuid> UsedClicks;
         uint32 UsedClickQuest = 0;
+        // The spell-click creature CreditNpcGossipObjective chose among the clickable ones: the step's walk target until it
+        // is clicked or no longer clickable or walkable. Cleared when a step opens and with UsedClicks.
+        ObjectGuid ClickChoice;
         // Allow Multi-Interact goobers this bot used for UsedGooberQuest's GAMEOBJECT objective (a goober a player
         // uses once: the core's per-player state of a spawn that never despawns lapses at the next update).
         std::vector<ObjectGuid> UsedGoobers;

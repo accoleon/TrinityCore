@@ -1,0 +1,14 @@
+# Three independent questing bots at the pit, on the spell-click row with both quests held.
+defaults
+  level 75
+  gear provision dps normal
+  quests rewarded 82797
+  quest 82798 held
+  quest 82799 held
+  at 2552 1586.4 -2405.7 -27.3
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 264
+  goal questing
+
+bot Cocoonwar human male warrior fury
+bot Cocoonmag human female mage frost
+bot Cocoonpri dwarf female priest holy
