@@ -1,7 +1,7 @@
 db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name IN ('Carter','Gregory') AND r.quest=86693" == 2
 db "SELECT COUNT(*) FROM character_bot_route r JOIN characters c ON c.guid=r.guid WHERE c.name IN ('Carter','Gregory') AND r.step>263" == 2
 db "SELECT COUNT(*) FROM bot_stopped s JOIN characters c ON c.guid=s.guid WHERE c.name IN ('Carter','Gregory')" == 0
-db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_24_43_world_zulaman_celebration_gossip.sql'" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_24_81_world_zulaman_celebration_gossip.sql'" == 1
 db world "SELECT COUNT(*) FROM creature WHERE guid=99897200 AND id=241306" == 1
 db world "SELECT COUNT(*) FROM creature WHERE id=249653" == 1
 log DBErrors.log "241306|249653|134131|16777326|99897200|MenuID 39521|Menu 39521" == 0

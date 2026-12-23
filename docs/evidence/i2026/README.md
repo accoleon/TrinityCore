@@ -1,9 +1,9 @@
 # Zul'Aman village celebration gossip
 
 Scope: quest 86693 "De Legend of de Hash'ey", Zygor step 145 (talk, creature 241306, gossip option 134131) to the turn-in
-at step 146. Migration `sql/updates/world/master/2026_12_24_43_world_zulaman_celebration_gossip.sql`.
+at step 146. Migration `sql/updates/world/master/2026_12_24_81_world_zulaman_celebration_gossip.sql`.
 
-One wave, two level 83 Retribution paladins (Carter, Gregory) staged by `celebration.stage`:
+The run applied the migration under the id 2026_12_24_43; the rebased file has the same content. One wave, two level 83 Retribution paladins (Carter, Gregory) staged by `celebration.stage`:
 
 - both picked option 134131 on 241306 (`picked_by` = `step_gossip_id`);
 - both got objectives 462112 (spell 1226965, cast by the invoker) and 464154 (SmartAI kill credit 249642);
