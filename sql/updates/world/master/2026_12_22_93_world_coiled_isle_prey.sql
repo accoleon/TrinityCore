@@ -14,7 +14,8 @@ ON DUPLICATE KEY UPDATE `PrevQuestID` = VALUES(`PrevQuestID`);
 
 -- Creatures: hostile ones, scripts, scaling to the isle's level (ContentTuning 5381, the quests')
 UPDATE `creature_template` SET `faction` = 14 WHERE `entry` IN (258928,261372,261375,261377,261732,261795,261796,262353,262439);
-UPDATE `creature_template` SET `Classification` = 1, `ScriptName` = 'npc_ralkala' WHERE `entry` = 258928;
+-- 258928 takes the control immunities most bosses have (estimate); her Chain Lightning stays interruptible
+UPDATE `creature_template` SET `Classification` = 1, `CreatureImmunitiesId` = -173, `ScriptName` = 'npc_ralkala' WHERE `entry` = 258928;
 UPDATE `creature_template` SET `ScriptName` = 'npc_coiled_isle_ambusher' WHERE `entry` IN (261795,261796,262439);
 UPDATE `creature_template` SET `ScriptName` = 'npc_coiled_isle_toxic_snare' WHERE `entry` = 261732;
 UPDATE `creature_template` SET `ScriptName` = 'npc_ralkala_earth_tomb' WHERE `entry` = 262353;

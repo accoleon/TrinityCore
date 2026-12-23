@@ -1,0 +1,25 @@
+# Check 7, first half: Preyana (staged by client-a.stage) plays Prey: Anguish Island 96466, Something for Astalor 96474 and
+# Out of Our Depth 96525 and takes A Ghostly Nightmare 96503. J is INTERACTTARGET, SoftTargetInteract is 3.
+wth-char Preyana
+expect 'eval C_CVar.SetCVar("SoftTargetInteract","3") C_CVar.SetCVar("autoLootDefault","1") return {a=SetBinding("J","INTERACTTARGET")}' 'results[0].a' == true
+type .go xyz 8556.5 -4923.7 44.8 0 2.16
+sleep 4
+type /target Astalor Bloodsworn
+key j
+sleep 2
+expect 'eval for i=1,GetNumAvailableQuests() do if GetAvailableTitle(i)=="Prey: Anguish Island" then SelectAvailableQuest(i) end end return {n=GetNumAvailableQuests()}' 'results[0].n' >= 1
+sleep 2
+expect 'eval local q=GetQuestID() AcceptQuest() return {q=q}' 'results[0].q' == 96466
+sleep 2
+expect questlog '[questID=96466].objectives[1].finished' == false
+shot 96466-accepted
+# The portal in the sanctum, from its own floor
+type .go xyz 8513.9 -4929.6 26.6 0 3.64
+sleep 4
+type /target Portal to the Coiled Isle
+key j
+sleep 8
+expect 'eval local x,y=UnitPosition("player") return {x=math.floor(x),z=GetZoneText()}' 'results[0].x' <= 5950
+sleep 3
+expect questlog '[questID=96466].objectives' ~= 'Locate'
+shot isle-arrival

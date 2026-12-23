@@ -1,4 +1,4 @@
-# Two parties of five at two Haunted Braziers of the Coiled Isle, and one bot at Astalor's Sanctum for the questline (item 1378)
+# Two parties of five at two Haunted Braziers of the Coiled Isle (item 1378)
 defaults
   level 90
   goal none
@@ -66,8 +66,3 @@ bot Islbwarr Human Male Warrior Fury
   at 0 5062.59 -9717.46 252.26
 
 party Islbtank,Islbheal,Islbmage,Islbhunt,Islbwarr
-
-bot Islquest Human Male Paladin Retribution
-  gear provision dps mythic
-  quests rewarded 96004 93024
-  at 0 8550 -4922 44.8

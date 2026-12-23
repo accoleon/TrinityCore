@@ -72,28 +72,11 @@ namespace Creatures
 }
 
 static constexpr uint32 ItemOssifiedRelic = 274422;
-static constexpr uint32 ZoneCoiledIsle = 16365;
 
 static bool IsCursed(Player const* player)
 {
     return player->HasAura(Spells::CurseOfTheIsle);
 }
-
-// 1302988 - Prey: Curse of the Isle ends with the player's stay on the isle
-class player_coiled_isle_prey : public PlayerScript
-{
-public:
-    player_coiled_isle_prey() : PlayerScript("player_coiled_isle_prey") { }
-
-    void OnUpdateZone(Player* player, uint32 newZone, uint32 /*newArea*/) override
-    {
-        if (newZone == ZoneCoiledIsle || !IsCursed(player))
-            return;
-
-        player->RemoveAurasDueToSpell(Spells::CurseOfTheIsle);
-        TC_LOG_INFO("scripts.prey", "Coiled Isle: {} left the isle (zone {}), curse removed", player->GetName(), newZone);
-    }
-};
 
 // 266481 - Image of Astalor Bloodsworn
 struct npc_image_of_astalor_coiled_isle : public ScriptedAI
@@ -473,8 +456,8 @@ struct npc_ralkala : public ScriptedAI
 
     void JustDied(Unit* /*killer*/) override
     {
-        TC_LOG_INFO("scripts.prey", "Ral'kala {}: killed after {} s, {} contributors", me->GetGUID().ToString(),
-            duration_cast<Seconds>(GameTime::Now() - _engaged).count(), _contributors.size());
+        TC_LOG_INFO("scripts.prey", "Ral'kala {}: killed after {:.1f} s, {} contributors", me->GetGUID().ToString(), SecondsEngaged(),
+            _contributors.size());
         RewardContributors();
         EndFight();
     }
@@ -516,7 +499,7 @@ struct npc_ralkala : public ScriptedAI
                 _events.Repeat(Cycle);
                 break;
             case EVENT_FIRE_BARRAGE:
-                TC_LOG_INFO("scripts.prey", "Ral'kala {}: cast {}", me->GetGUID().ToString(), Spells::FireBarrageLava);
+                TC_LOG_INFO("scripts.prey", "Ral'kala {}: {:.1f} s, cast {}", me->GetGUID().ToString(), SecondsEngaged(), Spells::FireBarrageLava);
                 me->HandleEmoteCommand(EMOTE_ONESHOT_SPELL_CAST_OMNI);
                 _orbs = 0;
                 _events.ScheduleEvent(EVENT_FIRE_BARRAGE_ORB, FireBarrageCastTime);
@@ -550,8 +533,11 @@ private:
     void Cast(Unit* target, uint32 spellId)
     {
         SpellCastResult const result = DoCast(target, spellId);
-        TC_LOG_INFO("scripts.prey", "Ral'kala {}: cast {} on {}, result {}", me->GetGUID().ToString(), spellId, target->GetName(), uint32(result));
+        TC_LOG_INFO("scripts.prey", "Ral'kala {}: {:.1f} s, cast {} on {}, result {}", me->GetGUID().ToString(), SecondsEngaged(), spellId,
+            target->GetName(), uint32(result));
     }
+
+    double SecondsEngaged() const { return duration_cast<FloatSeconds>(GameTime::Now() - _engaged).count(); }
 
     // The loot and the kill credit go to those who burned a relic in this brazier, whoever dealt the damage.
     void RewardContributors()
@@ -608,7 +594,8 @@ private:
                 me->CastSpell(player, Spells::FireBarrageLava, true);
             else
                 player->RemoveAurasDueToSpell(Spells::FireBarrageLava, me->GetGUID());
-            TC_LOG_INFO("scripts.prey", "Ral'kala {}: {} {} the lava", me->GetGUID().ToString(), player->GetName(), inPool ? "enters" : "leaves");
+            TC_LOG_INFO("scripts.prey", "Ral'kala {}: {:.1f} s, {} {} the lava", me->GetGUID().ToString(), SecondsEngaged(), player->GetName(),
+                inPool ? "enters" : "leaves");
         }
     }
 
@@ -669,7 +656,10 @@ struct npc_ralkala_earth_tomb : public ScriptedAI
     void JustDied(Unit* /*killer*/) override
     {
         if (Player* player = ObjectAccessor::GetPlayer(*me, _entombed))
+        {
             player->RemoveAurasDueToSpell(Spells::EarthTomb);
+            TC_LOG_INFO("scripts.prey", "Earth Tomb of {} destroyed", player->GetName());
+        }
     }
 
     void UpdateAI(uint32 /*diff*/) override { }
@@ -762,9 +752,6 @@ class spell_ralkala_call_snakes : public SpellScript
 void AddSC_coiled_isle_prey()
 {
     using namespace Scripts::QuelThalas::CoiledIslePrey;
-
-    // Player
-    new player_coiled_isle_prey();
 
     // Creatures
     RegisterCreatureAI(npc_image_of_astalor_coiled_isle);

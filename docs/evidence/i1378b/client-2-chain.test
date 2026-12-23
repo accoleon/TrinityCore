@@ -1,0 +1,16 @@
+# Check 7, second part: Ethrandil's quests, the rock, the portal home and A Ghostly Nightmare taken from Astalor.
+wth-char Preyana
+type .go xyz 5952.2 -12076.0 139.5 0 2.74
+sleep 4
+type /target Sanctum Attendant Ethrandil
+key j
+sleep 2
+expect 'eval if QuestFrameGreetingPanel:IsShown() then SelectActiveQuest(1) end return {g=GetNumActiveQuests()}' 'results[0].g' >= 0
+sleep 2
+expect 'eval CompleteQuest() return {q=GetQuestID()}' 'results[0].q' == 96466
+sleep 2
+expect 'eval GetQuestReward(1) return {q=GetQuestID()}' 'results[0].q' == 96466
+sleep 3
+expect 'eval return {d=C_QuestLog.IsQuestFlaggedCompleted(96466),q=GetQuestID()}' 'results[0].d' == true
+expect 'eval if not QuestFrame:IsShown() then return {q=0} end if QuestFrameGreetingPanel:IsShown() then SelectAvailableQuest(1) end return {q=1}' 'results[0].q' >= 0
+sleep 1

@@ -1,0 +1,35 @@
+# Checks 1 and 4, first donor: Preybela (client-b.stage) accepts the curse and burns 50 relics in each of two braziers.
+wth-char Preybela
+expect 'eval C_CVar.SetCVar("SoftTargetInteract","3") C_CVar.SetCVar("autoLootDefault","1") return {a=SetBinding("J","INTERACTTARGET")}' 'results[0].a' == true
+type .go xyz 5934.0 -12071.6 138.4 0 5.8
+sleep 6
+type /target Image of Astalor Bloodsworn
+key j
+sleep 2
+expect 'eval C_GossipInfo.SelectOption(140339) return {ok=true}' 'results[0].ok' == true
+sleep 2
+assert-log 'Coiled Isle: Preybela accepted the curse' == 1
+type .additem 274422 100
+sleep 1
+type .go xyz 6132.9 -12916.2 0.6 0 0
+sleep 7
+type /target Haunted Brazier
+key j
+sleep 2
+expect 'eval return {p=UnitPower("target"),m=UnitPowerMax("target"),t=UnitName("target"),n=#C_GossipInfo.GetOptions()}' 'results[0].n' == 4
+shot brazier-1-menu
+expect 'eval for _,o in ipairs(C_GossipInfo.GetOptions()) do if o.name:find("Stupendous") then C_GossipInfo.SelectOption(o.gossipOptionID) end end return {ok=true}' 'results[0].ok' == true
+sleep 2
+assert-log 'Preybela offered 50 relics, 50/100 from 1 players' == 1
+expect 'eval return {n=C_Item.GetItemCount(274422)}' 'results[0].n' == 50
+shot brazier-1-half
+type .go xyz 5048.3 -9721.5 252.1 0 0
+sleep 7
+type /target Haunted Brazier
+key j
+sleep 2
+expect 'eval for _,o in ipairs(C_GossipInfo.GetOptions()) do if o.name:find("Stupendous") then C_GossipInfo.SelectOption(o.gossipOptionID) end end return {ok=true}' 'results[0].ok' == true
+sleep 2
+assert-log 'Preybela offered 50 relics, 50/100 from 1 players' == 2
+expect 'eval return {n=C_Item.GetItemCount(274422)}' 'results[0].n' == 0
+shot brazier-2-half

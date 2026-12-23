@@ -1,0 +1,36 @@
+# Checks 4 to 6: Preyana gives the second 50 at brazier 1 and Ral'kala comes; Preyana leaves once the party has her, gives the
+# second 50 at brazier 2 and stays there for the credit and the loot. Preyana is in no party. The client writes a combat log.
+wth-char Preyana
+expect 'eval C_CVar.SetCVar("SoftTargetInteract","3") C_CVar.SetCVar("advancedCombatLogging","1") return {a=SetBinding("J","INTERACTTARGET"),l=LoggingCombat(true)}' 'results[0].a' == true
+type .go xyz 5934.0 -12071.6 138.4 0 5.8
+sleep 9
+type /target Image of Astalor Bloodsworn
+key j
+sleep 2
+expect 'eval C_GossipInfo.SelectOption(140339) return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {a=C_UnitAuras.GetPlayerAuraBySpellID(1302988)~=nil}' 'results[0].a' == true
+type .additem 274422 93
+type .go xyz 6132.9 -12916.2 0.6 0 0
+sleep 7
+expect 'eval return {n=C_Item.GetItemCount(274422)}' 'results[0].n' == 100
+type /target Haunted Brazier
+key j
+sleep 2
+shot brazier-1-menu-second-donor
+expect 'eval for _,o in ipairs(C_GossipInfo.GetOptions()) do if o.name:find("Stupendous") then C_GossipInfo.SelectOption(o.gossipOptionID) end end return {ok=true}' 'results[0].ok' == true
+sleep 2
+shot brazier-1-full
+assert-log 'Preyana offered 50 relics, 100/100 from 2 players' == 1
+wait-log "Ral'kala .*: engaged by" 1 30
+sleep 4
+shot ralkala-1
+type .go xyz 5048.3 -9721.5 252.1 0 0
+sleep 7
+type /target Haunted Brazier
+key j
+sleep 2
+expect 'eval for _,o in ipairs(C_GossipInfo.GetOptions()) do if o.name:find("Stupendous") then C_GossipInfo.SelectOption(o.gossipOptionID) end end return {ok=true}' 'results[0].ok' == true
+wait-log "Ral'kala .*: engaged by" 2 30
+sleep 3
+shot ralkala-2

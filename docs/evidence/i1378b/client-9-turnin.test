@@ -1,0 +1,23 @@
+# Checks 1 and 7: the portal takes Preyana off the isle and the curse ends there; A Ghostly Nightmare is rewarded by Astalor.
+wth-char Preyana
+expect 'eval return {c=C_QuestLog.IsComplete(96503),a=C_UnitAuras.GetPlayerAuraBySpellID(1302988)~=nil}' 'results[0].a' == true
+type .go xyz 5949.8 -12066.9 139.6 0 4.71
+sleep 8
+type "/target Portal to Astalor's Sanctum"
+key j
+sleep 9
+assert-log 'Coiled Isle: Preyana left the isle' == 1
+expect 'eval return {a=C_UnitAuras.GetPlayerAuraBySpellID(1302988)~=nil}' 'results[0].a' == false
+type .go xyz 8556.5 -4923.7 44.8 0 2.16
+sleep 5
+type /target Astalor Bloodsworn
+key j
+sleep 2
+expect 'eval for i=1,GetNumActiveQuests() do if GetActiveTitle(i)=="Prey: A Ghostly Nightmare" then SelectActiveQuest(i) end end return {n=1}' 'results[0].n' == 1
+sleep 2
+expect 'eval CompleteQuest() return {q=GetQuestID()}' 'results[0].q' == 96503
+sleep 2
+expect 'eval GetQuestReward(1) return {q=1}' 'results[0].q' == 1
+sleep 3
+expect 'eval return {d=C_QuestLog.IsQuestFlaggedCompleted(96503)}' 'results[0].d' == true
+shot 96503-rewarded

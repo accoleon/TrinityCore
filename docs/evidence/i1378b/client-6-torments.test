@@ -1,0 +1,14 @@
+# Check 2: Preyana, cursed, lets a Dustscale Cobra hit her until Pack Ambush (1286825) and Toxic Snare (1286731) have struck,
+# then kills what is there; Corpse Snakes (1297434) follow from a corpse.
+wth-char Preyana
+type .go xyz 6188 -12863 1.2 0 3.14
+wait-log 'Coiled Isle: torment 1286731 on Preyana' 1 240
+shot torment-snare
+wait-log 'Coiled Isle: torment 1286825 on Preyana' 1 400
+sleep 1
+shot torment-pack
+type "/targetenemy"
+type "/startattack"
+wait-log 'Coiled Isle: torment 1297434 on Preyana' 1 240
+sleep 2
+shot torment-corpse-snakes

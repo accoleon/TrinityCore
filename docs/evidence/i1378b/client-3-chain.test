@@ -1,0 +1,65 @@
+# Check 7, third part: Something for Astalor (the rock), Out of Our Depth (the portal home), then 96503 from Astalor.
+wth-char Preyana
+type /target Sanctum Attendant Ethrandil
+key j
+sleep 2
+expect 'eval if QuestFrameGreetingPanel:IsShown() then SelectAvailableQuest(1) end return {n=1}' 'results[0].n' == 1
+sleep 2
+expect 'eval local q=GetQuestID() AcceptQuest() return {q=q}' 'results[0].q' == 96474
+sleep 2
+expect 'eval return {l=C_QuestLog.IsOnQuest(96474)}' 'results[0].l' == true
+type /cleartarget
+type .go xyz 5936.7 -12074.4 138.4 0 2.98
+sleep 5
+expect 'eval return {s=UnitName("softinteract")}' 'results[0].s' == 'Ossified Rock'
+key j
+sleep 3
+expect 'eval return {c=C_QuestLog.IsComplete(96474)}' 'results[0].c' == true
+type .go xyz 5952.2 -12076.0 139.5 0 2.74
+sleep 4
+type /target Sanctum Attendant Ethrandil
+key j
+sleep 2
+expect 'eval if QuestFrameGreetingPanel:IsShown() then SelectActiveQuest(1) end return {n=1}' 'results[0].n' == 1
+sleep 2
+expect 'eval CompleteQuest() return {q=GetQuestID()}' 'results[0].q' == 96474
+sleep 2
+expect 'eval GetQuestReward(1) return {q=1}' 'results[0].q' == 1
+sleep 3
+expect 'eval return {d=C_QuestLog.IsQuestFlaggedCompleted(96474)}' 'results[0].d' == true
+type /target Sanctum Attendant Ethrandil
+key j
+sleep 2
+expect 'eval if QuestFrameGreetingPanel:IsShown() then SelectAvailableQuest(1) end return {n=1}' 'results[0].n' == 1
+sleep 2
+expect 'eval local q=GetQuestID() AcceptQuest() return {q=q}' 'results[0].q' == 96525
+sleep 2
+# The portal home
+type .go xyz 5949.8 -12066.9 139.6 0 4.71
+sleep 4
+type "/target Portal to Astalor's Sanctum"
+key j
+sleep 9
+expect 'eval local x=UnitPosition("player") return {x=math.floor(x)}' 'results[0].x' >= 8500
+expect 'eval return {c=C_QuestLog.IsComplete(96525)}' 'results[0].c' == true
+type .go xyz 8556.5 -4923.7 44.8 0 2.16
+sleep 4
+type /target Astalor Bloodsworn
+key j
+sleep 2
+expect 'eval for i=1,GetNumActiveQuests() do if GetActiveTitle(i)=="Prey: Out of Our Depth" then SelectActiveQuest(i) end end return {n=1}' 'results[0].n' == 1
+sleep 2
+expect 'eval CompleteQuest() return {q=GetQuestID()}' 'results[0].q' == 96525
+sleep 2
+expect 'eval GetQuestReward(1) return {q=1}' 'results[0].q' == 1
+sleep 3
+expect 'eval return {d=C_QuestLog.IsQuestFlaggedCompleted(96525)}' 'results[0].d' == true
+type /target Astalor Bloodsworn
+key j
+sleep 2
+expect 'eval for i=1,GetNumAvailableQuests() do if GetAvailableTitle(i)=="Prey: A Ghostly Nightmare" then SelectAvailableQuest(i) end end return {n=1}' 'results[0].n' == 1
+sleep 2
+expect 'eval local q=GetQuestID() AcceptQuest() return {q=q}' 'results[0].q' == 96503
+sleep 2
+expect 'eval return {l=C_QuestLog.IsOnQuest(96503)}' 'results[0].l' == true
+shot 96503-accepted

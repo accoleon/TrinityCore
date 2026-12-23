@@ -1,0 +1,25 @@
+# Check 3, second half: the relic refused before is there for the cursed character; three relics are looted with no .additem.
+wth-char Preyana
+type /cleartarget
+type .go xyz 6183.49 -13027.82 1.52 0 0
+sleep 8
+expect 'eval return {s=UnitName("softinteract") or "none"}' 'results[0].s' == 'Ossified Relic'
+shot relic-cursed
+key j
+sleep 5
+expect 'eval return {n=C_Item.GetItemCount(274422)}' 'results[0].n' >= 2
+type .go xyz 5683.52 -12456.64 62.19 0 0
+sleep 8
+expect 'eval return {s=UnitName("softinteract") or "none"}' 'results[0].s' == 'Ossified Relic'
+# relic 2
+key j
+sleep 5
+expect 'eval return {n=C_Item.GetItemCount(274422)}' 'results[0].n' >= 4
+type .go xyz 5326.41 -12545.80 24.60 0 0
+sleep 8
+expect 'eval return {s=UnitName("softinteract") or "none"}' 'results[0].s' == 'Ossified Relic'
+# relic 3
+key j
+sleep 5
+expect 'eval return {n=C_Item.GetItemCount(274422)}' 'results[0].n' >= 6
+expect questlog '[questID=96503].objectives[2].numFulfilled' >= 6
