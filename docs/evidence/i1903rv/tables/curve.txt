@@ -1,0 +1,101 @@
+log24 keys 1
+   1 alive   111 s  party  0.48 M/s  Bloo   53 Holy   30 Arms  132 Elem   99 Subt  163
+   2 alive   103 s  party  0.76 M/s  Bloo  147 Holy   53 Arms  248 Elem  174 Subt  139
+   3 alive    25 s  party  1.07 M/s  Bloo  155 Holy   43 Arms  347 Elem  242 Subt  282
+   4 alive    50 s  party  1.38 M/s  Bloo  248 Holy   45 Arms  451 Elem  369 Subt  267
+   5 alive   188 s  party  1.35 M/s  Bloo  233 Holy   85 Arms  316 Elem  367 Subt  346
+   6 alive    58 s  party  1.43 M/s  Bloo  281 Holy   46 Arms  377 Elem  477 Subt  253
+   7 alive    63 s  party  3.50 M/s  Bloo  781 Holy  129 Arms  851 Elem  679 Subt 1055
+   8 alive    59 s  party  3.01 M/s  Bloo  569 Holy  155 Arms  865 Elem  625 Subt  792
+   9 alive    60 s  party  2.63 M/s  Bloo  499 Holy  161 Arms  572 Elem  497 Subt  901
+  10 alive    29 s  party  3.47 M/s  Bloo  708 Holy  183 Arms  746 Elem  716 Subt 1119
+  11 alive    88 s  party  3.63 M/s  Bloo  534 Holy  170 Arms  887 Elem 1082 Subt  955
+  12 alive    16 s  party  2.22 M/s  Bloo  370 Holy  131 Arms  568 Elem  545 Subt  609
+  13 alive    26 s  party  5.42 M/s  Bloo  822 Holy  291 Arms 1119 Elem 1366 Subt 1821
+  14 alive    20 s  party  6.76 M/s  Bloo 1192 Holy  531 Arms 1242 Elem 1847 Subt 1946
+  15 alive    35 s  party  6.81 M/s  Bloo 1127 Holy  512 Arms 1453 Elem 1687 Subt 2031
+  16 alive    26 s  party  5.94 M/s  Bloo  922 Holy  356 Arms 1728 Elem 1628 Subt 1307
+log21 keys 1
+   1 alive   121 s  party  0.49 M/s  Bloo   73 Holy   44 Arms  133 Elem  116 Subt  120
+   2 alive    57 s  party  0.55 M/s  Bloo  106 Holy   32 Arms  204 Elem   99 Subt  110
+   3 alive    32 s  party  0.66 M/s  Bloo   99 Holy   40 Arms  277 Elem  115 Subt  127
+   4 alive    17 s  party  1.48 M/s  Bloo  142 Holy   70 Arms  322 Elem  454 Subt  492
+   5 alive    38 s  party  0.61 M/s  Bloo  140 Holy   26 Arms  161 Elem  165 Subt  122
+   6 alive    73 s  party  0.77 M/s  Bloo  118 Holy   35 Arms  221 Elem  291 Subt  101
+   7 alive    35 s  party  2.79 M/s  Bloo  306 Holy   99 Arms  613 Elem  917 Subt  851
+   8 alive    97 s  party  2.99 M/s  Bloo  422 Holy   82 Arms  588 Elem  665 Subt 1229
+   9 alive    20 s  party  3.24 M/s  Bloo  462 Holy   90 Arms  616 Elem  899 Subt 1178
+  10 alive     6 s  party  3.23 M/s  Bloo  538 Holy   49 Arms  533 Elem  511 Subt 1598
+  11 alive    33 s  party  2.36 M/s  Bloo  298 Holy   80 Arms  571 Elem  723 Subt  687
+  12 alive    29 s  party  3.73 M/s  Bloo  533 Holy  179 Arms  821 Elem  812 Subt 1389
+  13 alive    35 s  party  3.82 M/s  Bloo  522 Holy  120 Arms 1012 Elem  878 Subt 1290
+  14 alive    23 s  party  5.11 M/s  Bloo  527 Holy  215 Arms 1103 Elem 1326 Subt 1938
+  15 alive    16 s  party  1.50 M/s  Bloo  215 Holy   88 Arms  405 Elem  477 Subt  312
+  16 alive    96 s  party  5.30 M/s  Bloo  802 Holy  330 Arms 1169 Elem 1315 Subt 1688
+rg20 keys 4
+   1 alive   183 s  party  0.48 M/s  curve  0.85  ratio 0.57  Bloo   59 Holy   43 Arms  124 Elem  120 Subt  137
+   2 alive   112 s  party  0.63 M/s  curve  1.24  ratio 0.51  Bloo  124 Holy   48 Arms  186 Elem  139 Subt  132
+   3 alive    53 s  party  0.88 M/s  curve  1.62  ratio 0.54  Bloo  185 Holy   62 Arms  227 Elem  223 Subt  181
+   4 alive    77 s  party  1.25 M/s  curve  1.90  ratio 0.66  Bloo  264 Holy   86 Arms  297 Elem  311 Subt  295
+   5 alive   138 s  party  1.67 M/s  curve  2.17  ratio 0.77  Bloo  275 Holy  109 Arms  360 Elem  442 Subt  480
+   6 alive    40 s  party  1.91 M/s  curve  2.53  ratio 0.76  Bloo  361 Holy  102 Arms  434 Elem  534 Subt  483
+   7 alive    18 s  party  2.21 M/s  curve  2.71  ratio 0.82  Bloo  463 Holy  175 Arms  528 Elem  498 Subt  548
+   8 alive    50 s  party  2.58 M/s  curve  2.88  ratio 0.90  Bloo  534 Holy  148 Arms  602 Elem  682 Subt  616
+   9 alive    35 s  party  2.17 M/s  curve  3.12  ratio 0.70  Bloo  312 Holy  117 Arms  573 Elem  526 Subt  638
+  10 alive    30 s  party  2.49 M/s  curve  3.42  ratio 0.73  Bloo  361 Holy  149 Arms  688 Elem  572 Subt  722
+  11 alive    29 s  party  2.66 M/s  curve  3.58  ratio 0.74  Bloo  436 Holy  165 Arms  612 Elem  672 Subt  774
+  12 alive    37 s  party  3.85 M/s  curve  3.66  ratio 1.05  Bloo  639 Holy  204 Arms  826 Elem  968 Subt 1211
+  13 alive    32 s  party  4.83 M/s  curve  3.68  ratio 1.31  Bloo  981 Holy  224 Arms  679 Elem 1402 Subt 1548
+  14 alive    33 s  party  3.46 M/s  curve  4.13  ratio 0.84  Bloo  846 Holy  225 Arms  653 Elem  947 Subt  790
+  15 alive    25 s  party  3.75 M/s  curve  4.27  ratio 0.88  Bloo  725 Holy  286 Arms  863 Elem 1177 Subt  701
+  16 alive    76 s  party  2.83 M/s  curve  4.74  ratio 0.60  Bloo  575 Holy  135 Arms  546 Elem  719 Subt  851
+rg24 keys 4
+   1 alive   367 s  party  0.53 M/s  curve  0.75  ratio 0.70  Bloo   73 Holy   48 Arms  140 Elem  125 Subt  144
+   2 alive   230 s  party  0.73 M/s  curve  1.18  ratio 0.62  Bloo  132 Holy   57 Arms  225 Elem  149 Subt  168
+   3 alive   303 s  party  1.08 M/s  curve  1.54  ratio 0.70  Bloo  205 Holy   70 Arms  300 Elem  236 Subt  265
+   4 alive   154 s  party  1.08 M/s  curve  1.86  ratio 0.58  Bloo  194 Holy   56 Arms  313 Elem  265 Subt  251
+   5 alive   235 s  party  1.72 M/s  curve  2.16  ratio 0.80  Bloo  277 Holy   94 Arms  434 Elem  521 Subt  397
+   6 alive    97 s  party  1.75 M/s  curve  2.41  ratio 0.73  Bloo  309 Holy   84 Arms  413 Elem  502 Subt  445
+   7 alive    52 s  party  2.46 M/s  curve  2.66  ratio 0.93  Bloo  482 Holy  141 Arms  532 Elem  610 Subt  698
+   8 alive    57 s  party  2.21 M/s  curve  2.91  ratio 0.76  Bloo  326 Holy  118 Arms  525 Elem  629 Subt  611
+   9 alive    50 s  party  2.59 M/s  curve  3.09  ratio 0.84  Bloo  459 Holy  142 Arms  633 Elem  776 Subt  579
+  10 alive   109 s  party  3.65 M/s  curve  3.39  ratio 1.08  Bloo  534 Holy  225 Arms  780 Elem 1051 Subt 1061
+  11 alive    36 s  party  3.09 M/s  curve  3.65  ratio 0.85  Bloo  456 Holy  195 Arms  840 Elem  942 Subt  663
+  12 alive    55 s  party  3.77 M/s  curve  3.51  ratio 1.07  Bloo  614 Holy  217 Arms  976 Elem  892 Subt 1076
+  13 alive    33 s  party  4.56 M/s  curve  3.67  ratio 1.24  Bloo  613 Holy  213 Arms 1100 Elem 1134 Subt 1499
+  14 alive    10 s  party  4.55 M/s  curve  4.27  ratio 1.07  Bloo  843 Holy  274 Arms 1179 Elem 1194 Subt 1061
+  15 alive    11 s  party  3.22 M/s  curve  4.60  ratio 0.70  Bloo  338 Holy   94 Arms  760 Elem  876 Subt 1153
+  16 alive     1 s  party  3.95 M/s  curve  4.99  ratio 0.79  Bloo 1205 Holy  440 Arms 1496 Elem  455 Subt  355
+qz24 keys 4
+   1 alive   319 s  party  0.50 M/s  curve  0.77  ratio 0.65  Bloo   76 Holy   37 Arms  131 Elem  116 Subt  143
+   2 alive   192 s  party  0.72 M/s  curve  1.25  ratio 0.58  Bloo  140 Holy   50 Arms  213 Elem  154 Subt  163
+   3 alive   235 s  party  1.12 M/s  curve  1.61  ratio 0.69  Bloo  218 Holy   67 Arms  322 Elem  237 Subt  277
+   4 alive    98 s  party  1.29 M/s  curve  1.92  ratio 0.67  Bloo  260 Holy   83 Arms  385 Elem  286 Subt  274
+   5 alive   243 s  party  1.75 M/s  curve  2.23  ratio 0.79  Bloo  263 Holy   97 Arms  421 Elem  510 Subt  459
+   6 alive   108 s  party  2.19 M/s  curve  2.50  ratio 0.88  Bloo  324 Holy  124 Arms  538 Elem  565 Subt  639
+   7 alive    74 s  party  2.29 M/s  curve  2.76  ratio 0.83  Bloo  418 Holy  129 Arms  554 Elem  688 Subt  500
+   8 alive    56 s  party  2.32 M/s  curve  3.06  ratio 0.76  Bloo  279 Holy  107 Arms  554 Elem  664 Subt  721
+   9 alive    58 s  party  2.66 M/s  curve  3.15  ratio 0.84  Bloo  379 Holy  152 Arms  652 Elem  750 Subt  728
+  10 alive    95 s  party  3.56 M/s  curve  3.42  ratio 1.04  Bloo  559 Holy  219 Arms  866 Elem 1028 Subt  892
+  11 alive    72 s  party  2.92 M/s  curve  3.68  ratio 0.79  Bloo  543 Holy  163 Arms  590 Elem  817 Subt  803
+  12 alive    43 s  party  3.47 M/s  curve  3.45  ratio 1.01  Bloo  726 Holy  201 Arms  865 Elem 1026 Subt  652
+  13 alive    32 s  party  4.31 M/s  curve  3.62  ratio 1.19  Bloo  687 Holy  153 Arms  933 Elem  940 Subt 1595
+  14 alive    12 s  party  3.52 M/s  curve  4.34  ratio 0.81  Bloo  626 Holy  239 Arms  690 Elem 1151 Subt  811
+  15 alive     5 s  party  4.22 M/s  curve  4.31  ratio 0.98  Bloo  599 Holy  195 Arms  919 Elem 1269 Subt 1236
+  16 alive     2 s  party  1.50 M/s  curve  4.88  ratio 0.31  Bloo  532 Holy   61 Arms   48 Elem  354 Subt  502
+rgba d1 seed 517k last fit (1.3869075193759535, 0.7036738523771155, '1:1.27/120 2:2.56/120 3:2.86/120 4:3.25/67 5:4.17/120 6:4.73/107 7:6.13/34 8:5.57/41 9:7.53/31 10:8.45/97 11:6.48/19 12:7.63/75 13:5.96/8 14:5.36/1 15:8.06/4 16:6.95/2 ')
+rgbc d1 seed 517k last fit (1.3607009507466048, 0.7118310281711359, '1:1.40/120 2:2.48/120 3:2.48/120 4:2.96/56 5:3.81/120 6:4.63/120 7:6.49/30 8:8.61/35 9:7.26/42 10:8.48/52 11:7.11/37 12:7.58/58 13:9.82/36 14:8.96/7 15:8.68/3 ')
+rgbd d1 seed 517k last fit (1.3762298464198117, 0.6676793737269118, '1:1.36/120 2:2.52/120 3:2.49/120 4:2.93/120 5:4.00/120 6:4.74/120 7:5.68/20 8:3.70/38 9:4.94/30 10:8.16/96 11:7.45/26 12:6.77/24 13:9.72/25 14:7.94/13 ')
+rgaa d1 seed 517k last fit (1.6214406175007898, 0.5298725065660927, '1:1.43/120 2:2.52/50 3:3.14/58 4:2.94/51 5:3.93/79 6:5.14/59 7:4.80/20 8:5.45/42 9:7.17/5 10:5.95/47 11:6.31/17 12:7.62/33 13:9.38/19 14:5.39/33 15:5.81/25 16:3.83/35 17:5.49/16 18:5.91/3 19:11.84/20 20:4.06/2 21:2.61/3 ')
+rgad d1 seed 517k last fit (1.5069838912014717, 0.6011544153925407, '1:1.48/120 2:1.78/66 3:2.66/65 4:3.35/93 5:4.53/82 6:5.15/67 7:5.59/33 8:6.91/33 9:7.12/15 10:6.25/32 11:7.37/26 12:8.35/23 13:8.91/42 14:7.48/10 15:6.32/6 16:5.25/81 ')
+rgab d1 seed 517k last fit (1.6160207451831285, 0.6021645643062237, '1:1.74/120 2:2.05/32 3:2.31/42 4:3.19/61 5:4.13/74 6:5.47/59 7:5.51/26 8:3.30/13 9:6.36/27 10:7.92/26 11:7.94/17 12:9.75/27 13:10.28/18 14:7.40/16 15:8.75/22 16:4.68/6 17:14.43/4 19:9.69/16 20:2.73/1 21:3.67/4 ')
+rgac d1 seed 517k last fit (1.5559045402857656, 0.6027136128828778, '1:1.52/120 2:2.15/99 3:2.45/52 4:5.20/79 5:3.66/120 6:5.34/65 7:5.85/10 8:3.47/24 9:5.34/26 10:6.57/26 11:7.45/10 12:7.92/37 13:8.54/23 14:7.96/28 15:8.09/12 16:9.35/6 17:5.45/8 18:7.15/9 19:5.42/5 ')
+rgbb d1 seed 517k last fit (1.4602786945649342, 0.6381116766968303, '1:1.31/120 2:2.67/120 3:2.59/120 4:3.37/120 5:4.04/120 6:4.93/120 7:6.06/73 8:4.25/39 9:5.21/28 10:7.60/73 11:10.78/9 12:4.37/23 13:6.76/22 15:5.64/2 ')
+qzac d1 seed 517k last fit (1.4975159087623404, 0.6103136003167804, '1:1.71/120 2:2.23/96 3:2.28/120 4:2.91/70 5:3.82/96 6:5.14/77 7:6.27/15 8:4.81/24 9:9.44/9 10:6.01/36 11:9.06/6 12:10.21/27 13:7.19/44 14:8.84/23 15:6.24/18 ')
+qzba d1 seed 517k last fit (1.4588047655686769, 0.6690263787914061, '1:1.26/120 2:2.60/120 3:3.06/120 4:4.00/120 5:4.21/120 6:4.68/120 7:5.03/31 8:5.57/20 9:5.15/24 10:7.17/105 11:7.10/29 12:7.50/39 13:8.64/25 14:3.11/1 ')
+qzaa d1 seed 517k last fit (1.375287083020361, 0.6734174339669857, '1:1.38/120 2:1.84/69 3:2.66/65 4:3.45/50 5:4.18/68 6:4.82/50 7:5.12/23 8:6.34/54 9:6.36/24 10:7.67/22 11:7.24/11 12:8.69/29 13:9.41/5 14:8.97/13 15:6.77/48 16:10.14/8 17:6.71/7 ')
+qzab d1 seed 517k last fit (1.571750050393932, 0.6098022140681156, '1:1.66/120 2:2.12/120 3:2.45/51 4:3.95/65 5:4.85/71 6:4.76/74 7:5.16/14 8:5.87/29 9:6.02/37 10:5.48/53 11:9.96/6 12:8.39/29 13:9.47/24 14:7.47/30 15:5.71/11 ')
+qzbb d1 seed 517k last fit (1.3520533258714171, 0.7559689848423199, '1:1.30/120 2:1.94/120 3:3.21/120 4:4.05/55 5:4.44/120 6:6.92/120 7:6.13/48 8:6.23/27 9:6.00/26 10:7.75/56 11:8.02/120 12:7.88/36 13:7.67/13 14:7.49/4 15:8.92/4 ')
+qzad d1 seed 517k last fit (1.6412386269632528, 0.5815842531471518, '1:1.46/120 2:3.04/82 3:2.91/93 4:3.67/87 5:4.03/118 6:5.04/61 7:5.82/17 8:3.43/22 9:7.31/17 10:7.84/37 11:7.25/18 12:7.82/2 13:10.10/23 14:5.32/6 15:4.72/15 16:5.95/11 17:9.72/25 19:8.36/1 20:2.17/2 21:8.57/3 ')
+qzbd d1 seed 517k last fit (1.4873830314954974, 0.6618143188402662, '1:1.32/120 2:3.19/120 3:2.49/120 4:3.60/67 5:4.00/120 6:4.95/120 7:5.50/86 8:4.39/24 9:6.94/70 10:7.55/94 11:5.88/13 12:7.79/44 13:9.09/15 ')
+qzbc d1 seed 517k last fit (1.2926179735819907, 0.7251342639204581, '1:1.34/120 2:1.81/120 3:2.78/120 4:3.51/61 5:4.35/120 6:4.70/120 7:7.22/33 8:5.66/65 9:6.52/16 10:7.25/57 11:8.40/19 12:6.29/16 13:8.24/40 14:8.36/2 15:7.80/7 ')

@@ -80,8 +80,8 @@ namespace
     constexpr double MAX_AOE_EXP = 1.0;
     constexpr double MIN_DAMAGE_MULT = 0.2;
     constexpr double MAX_DAMAGE_MULT = 3.0;
-    // A sample counts toward the curve when STACK_SHARE of the creatures fighting stand within STACK_YD (plus their reach) of
-    // the tank; the draw ends at the first such sample with STACK_SHARE of the decision's living creatures fighting.
+    // The samples count toward the curve from the first with STACK_SHARE of the creatures fighting within STACK_YD (plus their reach) of
+    // the tank until another creature joins (`ShowsStand`); the draw ends at the first such sample with STACK_SHARE of the decision's living creatures fighting.
     constexpr float STACK_YD = 8.0f;
     constexpr double STACK_SHARE = 0.8;
     constexpr double SEED_DRAW_SEC = 13.0;
@@ -1182,12 +1182,12 @@ bool BotGatherCapacity::FitsBeside(BotInstanceController& controller, Player* ta
     if (either)
     {
         either->Chance = proj.Chance;
-        if (!fighting.empty() && proj.Killed && proj.Min >= 0.0 && !proj.PartySpikes)
+        if (!fighting.empty() && proj.Killed && proj.Deaths > 0.0 && proj.Min >= 0.0 && !proj.PartySpikes)
         {
-            double const apart = DeathsAlone(party.Fit, tank, members, { targets.begin() + std::ptrdiff_t(brought.size()), targets.end() }, d1, false, true)
-                + DeathsAlone(party.Fit, tank, members, brought, d1, false, false);
-            either->Added = AddedChance(DeathsOf(proj.Chance), apart);
-            if (TakesTogether(DeathsOf(proj.Chance), proj.TankDeaths, apart, drawn.MaxChance * drawn.Scale, drawn.Scale))
+            double const fought = DeathsAlone(party.Fit, tank, members, { targets.begin() + std::ptrdiff_t(brought.size()), targets.end() }, d1, false, true);
+            double const later = DeathsAlone(party.Fit, tank, members, brought, d1, false, false);
+            either->Added = AddedChance(DeathsOf(proj.Chance), fought + later);
+            if (TakesTogether(DeathsOf(proj.Chance), proj.TankDeaths, fought + later, std::max(fought, later), drawn.MaxChance * drawn.Scale, drawn.Scale))
                 proj.Min = -1.0;
         }
     }
@@ -1701,6 +1701,7 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
         }
         Position const* const fightAt = standPos ? &place : nullptr;
         std::vector<PatrolJoin> joined;
+        std::vector<Target> const packs = targets;
         FightProj const proj = beside.empty() ? ProjectWithPatrols(drawn, tank, run, members, targets, takenCreatures, fightAt, keyLevel, otherPerTank,
             seedPerHealth, d1, lust, joined) : ProjectBeside(drawn, tank, run, members, beside, targets, takenCreatures, fightAt, keyLevel, otherPerTank,
             seedPerHealth, d1, lust, joined);
@@ -1713,11 +1714,28 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
             return false;
         }
         bool const pass = proj.Killed && proj.Min < 0.0;
+        double const limit = drawn.MaxChance * drawn.Scale;
+        // A gather past the limit because of a pack that passes it alone, which the party fights either way. A fight that is lost once every patrol
+        // joins has no part of the tank's to judge (`Deaths` 0), so it is no such gather.
+        bool together = false;
+        if (!pass && !first && !subset && beside.empty() && proj.Killed && proj.Deaths > 0.0 && !proj.PartySpikes && DeathChance(proj.TankDeaths) <= limit)
+        {
+            double apart = 0.0, worst = 0.0;
+            for (uint32 const number : taken)
+            {
+                std::vector<Target> pack;
+                std::copy_if(packs.begin(), packs.end(), std::back_inserter(pack), [&](Target const& target) { return target.Pack == number + 1; });
+                double const alone = DeathsAlone(fit, tank, members, std::move(pack), d1, lust, false);
+                apart += alone;
+                worst = std::max(worst, alone);
+            }
+            together = GathersPastLimit(DeathsOf(proj.Chance), proj.TankDeaths, apart, worst, limit, drawn.Scale);
+        }
         char a[16], b[16];
         candidates << targets.size() + likely << (joined.empty() ? "" : "p") << ':' << Fmt(proj.KillSec, a, sizeof(a)) << '/' << Fmt(proj.Min, b, sizeof(b))
             << (proj.Min >= 0.0 && !proj.Members.empty() ? std::string(1, proj.Members[proj.Weakest].Role) : std::string())
-            << '/' << uint32(std::lround(proj.Chance * 100.0)) << '%' << (proj.PartySpikes ? "spikes" : "") << (pass ? "+" : "-") << ' ';
-        if (first || pass)
+            << '/' << uint32(std::lround(proj.Chance * 100.0)) << '%' << (proj.PartySpikes ? "spikes" : "") << (pass ? "+" : together ? "=" : "-") << ' ';
+        if (first || pass || together)
         {
             chosenSet = taken;
             chosenProj = proj;
@@ -1728,16 +1746,16 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
             for (PatrolJoin const& join : joined)
                 chosenExpected.push_back({ join.Patrol->GetGUID(), join.Chance, join.ReturnMs / 1000.0f, join.Together });
             creaturesAt = uint32(takenCreatures.size() + likely);
-            reason = first && !pass ? "forced" : taken.size() == order.size() ? "full" : subset ? "subset" : "capacity";
+            reason = together ? "together" : first && !pass ? "forced" : taken.size() == order.size() ? "full" : subset ? "subset" : "capacity";
         }
-        if (!pass && !first)
+        if (!pass && !first && !together)
         {
             char const role = proj.Members.empty() ? '-' : std::max_element(proj.Members.begin(), proj.Members.end(), [](MemberProj const& x, MemberProj const& y) { return x.Chance < y.Chance; })->Role;
-            refusal = proj.Killed ? Trinity::StringFormat("chance_{}%_over_{}%_{}", std::lround(proj.Chance * 100.0), std::lround(drawn.MaxChance * drawn.Scale * 100.0),
+            refusal = proj.Killed ? Trinity::StringFormat("chance_{}%_over_{}%_{}", std::lround(proj.Chance * 100.0), std::lround(limit * 100.0),
                 role == 't' ? "tank" : role == 'h' ? "healer" : "damage") : std::string("not_killed");
             return false;
         }
-        return pass;
+        return pass || together;
     };
     for (std::size_t p = 0; p <= order.size(); ++p)
     {
@@ -1934,7 +1952,7 @@ void BotGatherCapacity::Learn(Party& party, Player* tank, BotDungeonMgr::Run& ru
         double const damage = s.Removed / seconds;
         double const partyPct = s.PartyPctSum / s.Samples;
 
-        // The curve: each stacked count's measured damage over the seed.
+        // The curve: the measured damage of the stands at each count over the seed.
         for (uint32 k = 1; k <= CURVE_MAX; ++k)
             if (s.StackSec[k] > 0.0 && s.StackSeed[k] > 0.0)
             {
@@ -2344,8 +2362,10 @@ void BotGatherCapacity::Sample(Party& party, Player* tank, BotDungeonMgr::Run& r
         s.PartyPctSum += counted ? partyPct / counted : 0.0;
         s.TankPctSum += tankPct;
         s.TankMinPct = std::min(s.TankMinPct, tankPct);
-        // A stacked second counts toward the curve at its creature count.
-        if (!tankDead && double(near) >= STACK_SHARE * double(fighting.size()))
+        // A second of the stand counts toward the curve at its creature count.
+        s.Stands = !tankDead && ShowsStand(s.Stands, double(near) >= STACK_SHARE * double(fighting.size()), fighting.size(), s.Fighting);
+        s.Fighting = fighting.size();
+        if (s.Stands)
         {
             uint32 const k = std::min<uint32>(uint32(fighting.size()), CURVE_MAX);
             double const seed = SeedDamage(members, nullptr) * RunningOverCurve(members, tank);
@@ -2358,7 +2378,11 @@ void BotGatherCapacity::Sample(Party& party, Player* tank, BotDungeonMgr::Run& r
         }
     }
     else
+    {
         ++s.Empty;
+        s.Stands = false;
+        s.Fighting = 0;
+    }
 
     if (d.Open)
     {

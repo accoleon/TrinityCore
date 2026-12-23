@@ -1,0 +1,28 @@
+== log +24 seconds a key {1: 111, 2: 103, 3: 25, 4: 50, 5: 188} total 477 full rate M/s {1: 0.61, 2: 0.86, 3: 1.15, 4: 1.6, 5: 2.24}
+   Blood     dead 0 s lost (0 s in it) | ground 0 s lost (0 s in it) | drawing 0 s lost (0 s in it) | far 0 s lost (0 s in it) | idle 2 s lost (14 s in it) | full k/s [54, 150, 155, 248, 246]
+   Holy      dead 0 s lost (0 s in it) | ground 0 s lost (0 s in it) | drawing 0 s lost (0 s in it) | far 4 s lost (77 s in it) | idle 1 s lost (14 s in it) | full k/s [35, 62, 47, 49, 120]
+   Arms      dead 0 s lost (0 s in it) | ground 0 s lost (0 s in it) | drawing 0 s lost (0 s in it) | far 36 s lost (165 s in it) | idle 1 s lost (6 s in it) | full k/s [182, 272, 377, 556, 568]
+   Elemental dead 0 s lost (0 s in it) | ground 0 s lost (0 s in it) | drawing 0 s lost (0 s in it) | far 17 s lost (75 s in it) | idle 8 s lost (32 s in it) | full k/s [113, 194, 263, 410, 588]
+   Subtlety  dead 0 s lost (0 s in it) | ground 0 s lost (0 s in it) | drawing 0 s lost (0 s in it) | far 48 s lost (165 s in it) | idle 3 s lost (12 s in it) | full k/s [226, 182, 307, 340, 723]
+   party     dead 0 | ground 0 | drawing 0 | far 105 | idle 15
+== log +21 seconds a key {1: 121, 2: 57, 3: 32, 4: 17, 5: 38} total 265 full rate M/s {1: 0.61, 2: 0.72, 3: 1.24, 4: 1.64, 5: 1.33}
+   Blood     dead 0 s lost (0 s in it) | ground 0 s lost (0 s in it) | drawing 0 s lost (0 s in it) | far 0 s lost (0 s in it) | idle 1 s lost (7 s in it) | full k/s [76, 106, 102, 142, 140]
+   Holy      dead 0 s lost (0 s in it) | ground 0 s lost (0 s in it) | drawing 0 s lost (0 s in it) | far 5 s lost (73 s in it) | idle 0 s lost (3 s in it) | full k/s [54, 39, 83, 74, 75]
+   Arms      dead 0 s lost (0 s in it) | ground 0 s lost (0 s in it) | drawing 0 s lost (0 s in it) | far 26 s lost (92 s in it) | idle 1 s lost (5 s in it) | full k/s [169, 291, 525, 391, 398]
+   Elemental dead 0 s lost (0 s in it) | ground 0 s lost (0 s in it) | drawing 0 s lost (0 s in it) | far 15 s lost (65 s in it) | idle 2 s lost (7 s in it) | full k/s [137, 131, 245, 482, 368]
+   Subtlety  dead 0 s lost (0 s in it) | ground 0 s lost (0 s in it) | drawing 0 s lost (0 s in it) | far 24 s lost (109 s in it) | idle 2 s lost (6 s in it) | full k/s [178, 153, 281, 555, 351]
+   party     dead 0 | ground 0 | drawing 0 | far 70 | idle 6
+== ours +24 seconds a key {1: 367, 2: 230, 3: 303, 4: 154, 5: 234} total 1289 full rate M/s {1: 0.63, 2: 0.92, 3: 1.33, 4: 1.54, 5: 2.23}
+   Blood     dead 0 s lost (0 s in it) | ground 2 s lost (85 s in it) | drawing 6 s lost (72 s in it) | far 0 s lost (0 s in it) | idle 5 s lost (40 s in it) | full k/s [80, 143, 214, 222, 295]
+   Holy      dead 0 s lost (0 s in it) | ground 3 s lost (99 s in it) | drawing 3 s lost (68 s in it) | far 4 s lost (72 s in it) | idle 2 s lost (31 s in it) | full k/s [55, 66, 79, 72, 116]
+   Arms      dead 18 s lost (62 s in it) | ground 8 s lost (95 s in it) | drawing 11 s lost (69 s in it) | far 53 s lost (245 s in it) | idle 3 s lost (54 s in it) | full k/s [174, 273, 419, 487, 593]
+   Elemental dead 18 s lost (81 s in it) | ground 1 s lost (67 s in it) | drawing 6 s lost (68 s in it) | far 25 s lost (119 s in it) | idle 11 s lost (56 s in it) | full k/s [146, 206, 284, 373, 653]
+   Subtlety  dead 12 s lost (48 s in it) | ground 11 s lost (92 s in it) | drawing 11 s lost (70 s in it) | far 45 s lost (235 s in it) | idle 5 s lost (16 s in it) | full k/s [179, 229, 334, 387, 578]
+   party     dead 49 | ground 26 | drawing 39 | far 126 | idle 26
+== ours +20 seconds a key {1: 183, 2: 111, 3: 53, 4: 77, 5: 138} total 562 full rate M/s {1: 0.67, 2: 0.92, 3: 1.18, 4: 1.74, 5: 2.67}
+   Blood     dead 0 s lost (0 s in it) | ground 1 s lost (39 s in it) | drawing 7 s lost (80 s in it) | far 0 s lost (0 s in it) | idle 5 s lost (39 s in it) | full k/s [77, 143, 224, 293, 325]
+   Holy      dead 0 s lost (0 s in it) | ground 2 s lost (52 s in it) | drawing 5 s lost (73 s in it) | far 3 s lost (41 s in it) | idle 2 s lost (25 s in it) | full k/s [57, 65, 78, 115, 164]
+   Arms      dead 8 s lost (24 s in it) | ground 4 s lost (48 s in it) | drawing 16 s lost (76 s in it) | far 32 s lost (144 s in it) | idle 2 s lost (24 s in it) | full k/s [187, 313, 329, 509, 645]
+   Elemental dead 6 s lost (24 s in it) | ground 1 s lost (42 s in it) | drawing 9 s lost (73 s in it) | far 15 s lost (69 s in it) | idle 8 s lost (37 s in it) | full k/s [159, 229, 288, 401, 627]
+   Subtlety  dead 0 s lost (0 s in it) | ground 7 s lost (50 s in it) | drawing 16 s lost (76 s in it) | far 25 s lost (137 s in it) | idle 2 s lost (8 s in it) | full k/s [190, 170, 266, 422, 907]
+   party     dead 13 | ground 14 | drawing 53 | far 75 | idle 19

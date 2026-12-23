@@ -1064,18 +1064,60 @@ TEST_CASE("BotGatherProjection: packs that are fought either way are taken toget
     CHECK(DeathChance(DeathsOf(0.3)) == Catch::Approx(0.3));
     CHECK(std::isinf(DeathsOf(1.0)));
     double const limit = OVERLAP_MAX_DEATH_CHANCE;
+    auto const takes = [&](double with, double tank, double fought, double later, double scale)
+    {
+        return TakesTogether(DeathsOf(with), DeathsOf(tank), DeathsOf(fought) + DeathsOf(later), DeathsOf(std::max(fought, later)), limit * scale, scale);
+    };
     // The danger is one pack's own: over the limit together, and no less on its own.
-    CHECK(TakesTogether(DeathsOf(0.33), 0.04, DeathsOf(0.32), limit, 1.0));
+    CHECK(takes(0.33, 0.04, 0.32, 0.0, 1.0));
     // The one fight adds it.
-    CHECK_FALSE(TakesTogether(DeathsOf(0.33), 0.04, DeathsOf(0.15), limit, 1.0));
-    // The tank's own part, and a whole that no comparison excuses.
-    CHECK_FALSE(TakesTogether(DeathsOf(0.33), DeathsOf(0.21), DeathsOf(0.33), limit, 1.0));
-    CHECK_FALSE(TakesTogether(DeathsOf(0.36), 0.04, DeathsOf(0.36), limit, 1.0));
+    CHECK_FALSE(takes(0.33, 0.04, 0.15, 0.0, 1.0));
+    // The tank's own part.
+    CHECK_FALSE(takes(0.33, 0.21, 0.33, 0.0, 1.0));
+    // Two fights the party comes through do not become one past the bound of the whole.
+    CHECK_FALSE(takes(0.40, 0.04, 0.24, 0.24, 1.0));
+    // A pack that passes that bound alone is fought past it either way.
+    CHECK(takes(0.60, 0.04, 0.08, 0.58, 1.0));
+    CHECK(takes(0.60, 0.04, 0.58, 0.08, 1.0));
+    CHECK_FALSE(takes(0.70, 0.04, 0.08, 0.58, 1.0));
+    CHECK_FALSE(takes(0.60, 0.21, 0.08, 0.58, 1.0));
     // Packs that are death apart are not taken together either.
-    double const never = std::numeric_limits<double>::infinity();
-    CHECK_FALSE(TakesTogether(never, 0.04, never, limit, 1.0));
-    // A wipe narrows the bounds with the limit.
-    CHECK_FALSE(TakesTogether(DeathsOf(0.33), 0.04, DeathsOf(0.32), limit * 0.8, 0.8));
+    CHECK_FALSE(takes(1.0, 0.04, 1.0, 0.0, 1.0));
+    // A wipe narrows what the one fight may add and the bound of the whole.
+    CHECK(takes(0.345, 0.04, 0.315, 0.0, 1.0));
+    CHECK_FALSE(takes(0.345, 0.04, 0.315, 0.0, 0.8));
+    CHECK(takes(0.30, 0.04, 0.15, 0.17, 1.0));
+    CHECK_FALSE(takes(0.30, 0.04, 0.15, 0.17, 0.8));
+}
+
+TEST_CASE("BotGatherProjection: a gather past the limit is taken for a pack that passes it alone", "[bots][gather]")
+{
+    double const limit = MAX_DEATH_CHANCE;
+    auto const takes = [&](double with, double tank, double one, double two)
+    {
+        return GathersPastLimit(DeathsOf(with), DeathsOf(tank), DeathsOf(one) + DeathsOf(two), DeathsOf(std::max(one, two)), limit, 1.0);
+    };
+    CHECK(takes(0.30, 0.05, 0.29, 0.02));
+    CHECK(takes(0.45, 0.05, 0.42, 0.02));
+    // Each of the packs holds the limit: the gather is cut, whatever they add up to.
+    CHECK_FALSE(takes(0.30, 0.05, 0.20, 0.20));
+    // The gather adds a danger of its own, to the party or to the tank.
+    CHECK_FALSE(takes(0.45, 0.05, 0.29, 0.02));
+    CHECK_FALSE(takes(0.30, 0.26, 0.29, 0.02));
+}
+
+TEST_CASE("BotGatherProjection: the seconds of a stand teach the curve until another creature joins", "[bots][gather]")
+{
+    // On their way to the tank, then on it, then with a caster that stays behind, then with fewer alive.
+    CHECK_FALSE(ShowsStand(false, false, 5, 5));
+    CHECK(ShowsStand(false, true, 5, 5));
+    CHECK(ShowsStand(true, false, 5, 5));
+    CHECK(ShowsStand(true, false, 2, 5));
+    // Another joins: its way is a draw until it stands on the tank too.
+    CHECK_FALSE(ShowsStand(true, false, 6, 5));
+    CHECK_FALSE(ShowsStand(false, false, 6, 6));
+    CHECK(ShowsStand(true, true, 6, 5));
+    CHECK_FALSE(ShowsStand(true, true, 0, 1));
 }
 
 TEST_CASE("BotGatherProjection: the creature that drains the members beside the tank is struck until it is dead", "[bots][gather]")

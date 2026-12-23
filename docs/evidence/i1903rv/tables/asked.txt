@@ -1,0 +1,38 @@
+('not_asked', 'recovery', '') 147
+('refused', 'shelter', '') 98
+('overlap', '', '') 74
+('walk_on', '', '') 57
+('refused', 'member_health', '') 44
+('not_asked', 'gathers', '') 41
+('refused', 'fought_short', '') 16
+('refused', 'tank_health', '') 7
+('too_heavy', '', '') 5
+('not_asked', 'no_pack', '') 5
+('refused', 'jailer', '') 4
+('not_asked', 'run_ends', '') 4
+('refused', 'tank_health,member_health', '') 4
+('refused', 'off_tank', '') 3
+('refused', 'nobody_fights,fought_short', '') 2
+('refused', 'raid_buff', '') 2
+('refused', 'nobody_fights', '') 1
+('joined', '', 'walk') 1
+('dead', '', '') 1
+('refused', 'off_tank,fought_short', '') 1
+('fight_long', '', '') 1
+('refused', 'tank_health,fought_short', '') 0
+('refused', 'tank_health,member_health,off_tank', '') 0
+('refused', 'tank_health,off_tank', '') 0
+('not_asked', 'walks_to_pull', '') 0
+('refused', 'member_health,off_tank', '') 0
+('walk_on', '') {"group": "Party-0-000000000005", "instance_id": 5, "result": "walk_on", "pull_n": 2, "route_pull": 0, "boss": false, "within_s": 4, "beside": 0, "beside_yd": 0, "proj_kill_s": -1, "healer_mana_pct": 95.59919738769531, "healer_mana_need": 0, "creatures": 2, "let_go": 0, "health": 3079004, "death_s": 3.519466749008324, "chance": -1, "added_chance": -1, "tank_hp_pct": 100, "lowest_hp_pct": 100}
+('refused', 'nobody_fights') {"group": "Party-0-000000000005", "instance_id": 5, "result": "refused", "why": "nobody_fights", "pull_n": 3, "creatures": 0, "beside": 0, "beside_yd": 0, "proj_kill_s": -1, "proj_survival_s": -1, "chance": -1, "added_chance": -1, "healer_mana_pct": 100, "healer_mana_need": 0, "tank_hp_pct": 100, "lowest_hp_pct": 99.92745971679688, "off_tank": 0, "not_fighting": 5}
+('overlap', '') {"group": "Party-0-000000000005", "instance_id": 5, "result": "overlap", "pull_n": 3, "route_pull": 7, "boss": false, "within_s": 4, "beside": 4, "beside_yd": 54.0889892578125, "proj_kill_s": 154, "healer_mana_pct": 99.90239715576172, "healer_mana_need": 0, "creatures": 5, "let_go": 0, "health": 55563515, "death_s": 341.54010964676723, "chance": 0.30623129852362874, "added_chance": 0, "tank_hp_pct": 100, "lowest_hp_pct": 100}
+('refused', 'member_health') {"group": "Party-0-000000000005", "instance_id": 5, "result": "refused", "why": "member_health", "pull_n": 4, "creatures": 2, "beside": 0, "beside_yd": 0, "proj_kill_s": -1, "proj_survival_s": -1, "chance": -1, "added_chance": -1, "healer_mana_pct": 100, "healer_mana_need": 0, "tank_hp_pct": 100, "lowest_hp_pct": 51.48725509643555, "off_tank": 0, "not_fighting": 0}
+('not_asked', 'no_pack') {"group": "Party-0-000000000005", "instance_id": 5, "result": "not_asked", "why": "no_pack", "pull_n": 9}
+('not_asked', 'gathers') {"group": "Party-0-000000000005", "instance_id": 5, "result": "not_asked", "why": "gathers", "pull_n": 10}
+('refused', 'shelter') {"group": "Party-0-000000000005", "instance_id": 5, "result": "refused", "why": "shelter", "pull_n": 11, "creatures": 3, "beside": 0, "beside_yd": 0, "proj_kill_s": -1, "proj_survival_s": -1, "chance": -1, "added_chance": -1, "healer_mana_pct": 100, "healer_mana_need": 0, "tank_hp_pct": 100, "lowest_hp_pct": 81.99566650390625, "off_tank": 0, "not_fighting": 0}
+('refused', 'tank_health') {"group": "Party-0-000000000005", "instance_id": 5, "result": "refused", "why": "tank_health", "pull_n": 11, "creatures": 3, "beside": 0, "beside_yd": 0, "proj_kill_s": -1, "proj_survival_s": -1, "chance": -1, "added_chance": -1, "healer_mana_pct": 99.65679931640625, "healer_mana_need": 0, "tank_hp_pct": 69.18854522705078, "lowest_hp_pct": 85.30410766601562, "off_tank": 0, "not_fighting": 0}
+('refused', 'fought_short') {"group": "Party-0-000000000005", "instance_id": 5, "result": "refused", "why": "fought_short", "pull_n": 12, "creatures": 2, "beside": 0, "beside_yd": 0, "proj_kill_s": -1, "proj_survival_s": -1, "chance": -1, "added_chance": -1, "healer_mana_pct": 99.68240356445312, "healer_mana_need": 0, "tank_hp_pct": 99.48433685302734, "lowest_hp_pct": 99.69750213623047, "off_tank": 0, "not_fighting": 3}
+('dead', '') {"group": "Party-0-000000000005", "instance_id": 5, "result": "dead", "pull_n": 15, "creatures": 1, "route_pull": 0, "seconds": 4.528, "held_by": "", "tank_hp_pct": 100.00000762939453}
+('not_asked', 'recovery') {"group": "Party-0-000000000005", "instance_id": 5, "result": "not_asked", "why": "recovery", "pull_n": 15}
+('refused', 'tank_health,member_health') {"group": "Party-0-000000000005", "instance_id": 5, "result": "refused", "why": "tank_health,member_health", "pull_n": 15, "creatures": 2, "beside": 0, "beside_yd": 0, "proj_kill_s": -1, "proj_survival_s": -1, "chance": -1, "added_chance": -1, "healer_mana_pct": 100, "healer_mana_need": 0, "tank_hp_pct": 67.80913543701172, "lowest_hp_pct": 56.99714660644531, "off_tank": 0, "not_fighting": 0}

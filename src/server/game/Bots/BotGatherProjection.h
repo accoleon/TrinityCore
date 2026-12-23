@@ -67,7 +67,7 @@ namespace BotGatherProjection
     // A pull brought to a fight has less to gain: it saves the last creatures' seconds, which a wipe costs several times over.
     constexpr double OVERLAP_MAX_DEATH_CHANCE = 0.20;
     // Packs of the route are fought either way. Together they are taken past the limit of one fight while together they add no more than this to
-    // the chances of each on its own, and the chance of the whole stays under BESIDE_WHOLE_CHANCE (`TakesTogether`).
+    // the chances of each on its own, and the chance of the whole stays under BESIDE_WHOLE_CHANCE unless one of them passes that alone (`TakesTogether`).
     constexpr double BESIDE_ADDED_CHANCE = 0.05;
     constexpr double BESIDE_WHOLE_CHANCE = 0.35;
     // The share of the whole fight's hits a second a creature deals the tank from its entry in combat to the stand, measured over the draws of
@@ -559,12 +559,30 @@ namespace BotGatherProjection
     inline double DeathsOf(double chance) { return chance < 1.0 ? -std::log1p(-chance) : std::numeric_limits<double>::infinity(); }
 
     /// Whether packs of the route are fought as one fight that \a limit alone refuses: \a with, the chances of a death added up over that fight,
-    /// \a tank the tank's part of them, and \a apart, those of each pack's own fight added up. What counts is what the one fight adds. \a scale:
-    /// of the bounds, what a wipe left of them; it is in \a limit already.
-    inline bool TakesTogether(double with, double tank, double apart, double limit, double scale)
+    /// \a tank the tank's part of them, \a apart, those of each pack's own fight added up, and \a worst, those of the most dangerous of these. What
+    /// counts is what the one fight adds. The bound on the whole keeps two fights the party comes through from becoming one it may not: a pack that
+    /// passes the bound alone is fought past it either way, and to leave the others for later only makes the way longer. \a scale: of the bounds,
+    /// what a wipe left of them; it is in \a limit already.
+    inline bool TakesTogether(double with, double tank, double apart, double worst, double limit, double scale)
     {
+        double const whole = BESIDE_WHOLE_CHANCE * scale;
         return std::isfinite(with) && AddedChance(with, apart) <= BESIDE_ADDED_CHANCE * scale && DeathChance(tank) <= limit
-            && DeathChance(with) <= BESIDE_WHOLE_CHANCE * scale;
+            && (DeathChance(with) <= whole || DeathChance(worst) > whole);
+    }
+
+    /// Whether a gather past the \a limit is taken all the same: one of its packs passes the limit alone (\a worst), so the party fights past it
+    /// whichever way the route is cut, and the gather adds next to nothing (`TakesTogether`). A gather of packs that each hold the limit is cut.
+    inline bool GathersPastLimit(double with, double tank, double apart, double worst, double limit, double scale)
+    {
+        return DeathChance(worst) > limit && TakesTogether(with, tank, apart, worst, limit, scale);
+    }
+
+    /// Whether a second of a fight shows what the party deals to \a fighting creatures: from the first in which they stand on the tank (\a stacked)
+    /// until another joins (\a before: how many fought a second ago). The seconds in between count wherever the creatures are: casters that stay
+    /// behind and members on their way to them are part of what a stand of so many gives. \a stood: the second before showed it.
+    constexpr bool ShowsStand(bool stood, bool stacked, std::size_t fighting, std::size_t before)
+    {
+        return fighting && (stacked || (stood && fighting <= before));
     }
 
     /// The chance a second that \a body, one of \a others members beside the tank or the tank, dies while it loses \a loss health a second with

@@ -60,7 +60,7 @@ class Unit;
 /// Learning: every fight (a segment: the first creature fighting the party to the last, or the tank's death) is sampled once a
 /// second: the damage every member takes per source creature entry (`NoteIncoming`, a summon credited to its summoner), the
 /// creatures of each entry fighting, the members' health lost and healing received (`BotHealPredict`), the creatures' health
-/// lost by stacked count. At its end (`Bot.Dungeon.GatherLearn` 0: the rows stay as they were loaded) the entry rows (shared by every party, written back as `source` = 'learned'), the
+/// lost by the count of the stand. At its end (`Bot.Dungeon.GatherLearn` 0: the rows stay as they were loaded) the entry rows (shared by every party, written back as `source` = 'learned'), the
 /// party's reach shares, healing, shares and curve move toward what was seen.
 ///
 /// The entry rows are every party's. What depends on who fights has rows of its own: the tank's by its specialization and key level
@@ -78,9 +78,9 @@ public:
     struct Model
     {
         bool Seeded = false;
-        double DamageMult = 1.0;        // M: the party's stacked damage on one creature over its seeded projection
-        double AoeExp = 0.6;            // a: the exponent of its damage over the stacked creature count
-        std::array<double, CURVE_MAX + 1> CurveDamage = { };   // per stacked count: the measured damage over the seed
+        double DamageMult = 1.0;        // M: the party's damage in a stand on one creature over its seeded projection
+        double AoeExp = 0.6;            // a: the exponent of its damage over the creature count of the stand
+        std::array<double, CURVE_MAX + 1> CurveDamage = { };   // per count of a stand: the measured damage over the seed
         std::array<double, CURVE_MAX + 1> CurveSec = { };
         double DrawSec = 0.0;           // from the first creature fighting to a gather of several packs stacked on the tank
         double DrawWeight = 0.0;
@@ -136,6 +136,8 @@ public:
         std::map<ObjectGuid, uint64> LastHealth;   // bot-state: owner Segment
         std::map<uint32, EntryAcc> Entries;
         std::map<ObjectGuid, MemberAcc> Members;   // bot-state: owner Segment
+        bool Stands = false;            // the last sample was one of a stand (`BotGatherProjection::ShowsStand`),
+        std::size_t Fighting = 0;       // with this many creatures
         std::array<double, CURVE_MAX + 1> StackRemoved = { };
         std::array<double, CURVE_MAX + 1> StackSec = { };
         std::array<double, CURVE_MAX + 1> StackSeed = { };
