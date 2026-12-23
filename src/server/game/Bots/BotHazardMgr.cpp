@@ -2470,6 +2470,11 @@ bool BotHazard::IsLastingGround(Hazard const& hazard)
         && (hazard.HasPoint ? hazard.LandsAtMs != 0 : hazard.Source->IsAreaTrigger() || hazard.Source->IsDynObject());
 }
 
+bool BotHazard::IsStandingPool(Hazard const& hazard)
+{
+    return IsLastingGround(hazard) && !hazard.HasPoint && !hazard.Moving && !hazard.LandsAtMs && !hazard.StrikesAtMs && !hazard.CastEndsAtMs;
+}
+
 bool BotHazard::GroundAt(Player const* bot, std::vector<Hazard> const& hazards, float x, float y)
 {
     return std::any_of(hazards.begin(), hazards.end(), [&](Hazard const& hazard)

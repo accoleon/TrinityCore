@@ -427,6 +427,23 @@ namespace BotHazard
     // spot edge, so a bot that arrives a little short of its chosen spot (the path's end on the navmesh)
     // still ends it.
     constexpr float COMBAT_RELEASE_MARGIN = 1.5f;
+
+    /// What the escape from a pool (`IsStandingPool`) does once the bot has come to its spot.
+    enum class SpotStand : uint8
+    {
+        Walks,      // it has not come there, or still moves: the release margin decides
+        Ends,       // it stands past the edge an escape starts at: over, however short of the spot the walk ended
+        Short       // it stands inside that edge: the walk to this spot ends too near the pool, another one is chosen
+    };
+
+    /// \a arrived: the bot counts as on its spot. \a clearYd: how far it stands off the pool's edge. The walk may end short of the spot (the
+    /// navmesh's edge, the arrival radius), between the trigger and the release margin, where the pool alone would hold it until it fades.
+    /// An escape that `Ends` does not start again while the bot stands: it starts at COMBAT_TRIGGER_MARGIN and nearer.
+    constexpr SpotStand StandAtSpot(bool arrived, bool moving, float clearYd)
+    {
+        return !arrived || moving ? SpotStand::Walks : clearYd > COMBAT_TRIGGER_MARGIN ? SpotStand::Ends : SpotStand::Short;
+    }
+
     // How far the shared scan reaches past a bot's own search range around the first asker, so the whole
     // party (spread over a room) reads one scan.
     constexpr float SHARED_SCAN_SPREAD = 30.0f;
@@ -659,6 +676,8 @@ namespace BotHazard
 
     /// Whether \a hazard is a circle on the ground that stays (an area trigger or a dynamic object) or an announced impact.
     bool IsLastingGround(Hazard const& hazard);
+    /// Whether \a hazard is a pool that lies still and ticks until it fades: a lasting ground area with no strike or landing announced.
+    bool IsStandingPool(Hazard const& hazard);
     /// Whether \a hazard is an announced impact's circle (`NotePendingImpact`): ground a walk goes round until it lands.
     bool IsImpactGround(Hazard const& hazard);
 

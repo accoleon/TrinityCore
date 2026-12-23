@@ -902,16 +902,27 @@ bool BotBoonOrders::Execute(BotInstanceController& controller, Player* bot, Run&
             .UInt("use_entry", boon.Entry).UInt("spawn", order->Boon.SpawnId).UInt("aura", boon.Aura).UInt("order_id", order->Id);
         return ev;
     };
+    // Whether the walk keeps the feet: one that found no way through lasting ground lets the user fight on, and asks again.
     auto const walk = [&](float x, float y, float z)
     {
         if (movementOverridden)
-            return;
+            return true;
+        float wx = x, wy = y, wz = z;
+        BotCarryOrders::WaypointRound(bot, x, y, z, wx, wy, wz, "dungeon_boon_use");
+        uint32 const holdMaxMs = bot->IsInCombat() ? BotAI::GROUND_HOLD_FIGHT_MS : BotAI::GROUND_HOLD_MAX_MS;
+        BotGroundWalk::GroundLeg const leg = ai ? ai->WalkPastGround(wx, wy, wz, "dungeon_boon_use", holdMaxMs) : BotGroundWalk::GroundLeg::Clear;
+        if (ai && BotGroundWalk::GivesUp(leg, ai->HeldAtGroundMs(getMSTime()), holdMaxMs))
+            return false;
         if (ai)
             ai->ClaimMove(MoveOwner::Run, "dungeon_boon_use", getMSTime() + BOON_WALK_MS);
-        float wx = x, wy = y, wz = z;
-        if (!ai || !ai->LegRoundGround(wx, wy, wz))
-            BotCarryOrders::WaypointRound(bot, x, y, z, wx, wy, wz, "dungeon_boon_use");
+        if (leg == BotGroundWalk::GroundLeg::Hold)
+        {
+            if (bot->isMoving())
+                bot->StopMoving();
+            return true;
+        }
         BotSteer::MoveTo(bot, wx, wy, wz, "dungeon_boon_use");
+        return true;
     };
 
     // In the fight the escape takes the user out of ground its use lies in, and the order would send it back.
@@ -953,10 +964,7 @@ bool BotBoonOrders::Execute(BotInstanceController& controller, Player* bot, Run&
         // The user takes the boon's form at the spawn (its own rotation may leave the form on the walk there).
         float const yd = std::hypot(spawn.X - bot->GetPositionX(), spawn.Y - bot->GetPositionY());
         if (yd > BOON_FORM_YARDS)
-        {
-            walk(spawn.X, spawn.Y, spawn.Z);
-            return finish(true);
-        }
+            return finish(walk(spawn.X, spawn.Y, spawn.Z));
         if (bot->HasUnitState(UNIT_STATE_CASTING))
             return finish(true);
         SpellCastResult const r = bot->CastSpell(bot, boon.FormSpell, CastSpellExtraArgs(TRIGGERED_NONE));
@@ -966,10 +974,7 @@ bool BotBoonOrders::Execute(BotInstanceController& controller, Player* bot, Run&
 
     // The use spell reaches a few yards: the user walks up to the creature first.
     if (live && bot->GetExactDist2d(live) > BOON_USE_YARDS)
-    {
-        walk(live->GetPositionX(), live->GetPositionY(), live->GetPositionZ());
-        return finish(true);
-    }
+        return finish(walk(live->GetPositionX(), live->GetPositionY(), live->GetPositionZ()));
     if (bot->isMoving())
     {
         bot->StopMoving();

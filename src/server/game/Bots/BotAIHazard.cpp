@@ -947,6 +947,14 @@ bool BotAI::UpdateCombatHazardAvoidance()
         }
     }
 
+    // A bot that stands on its spot beside a pool has left it, or needs another spot.
+    auto const standAtSpot = [this](BotHazard::Hazard const& hazard)
+    {
+        return BotHazard::IsStandingPool(hazard)
+            ? BotHazard::StandAtSpot(_hazardHasMove && _hazardArrived, me->isMoving(), BotHazard::GetHazardDistance(me, hazard) - hazard.Radius)
+            : BotHazard::SpotStand::Walks;
+    };
+
     while (!candidates.empty())
     {
         float clearance = 0.0f;
@@ -956,12 +964,12 @@ bool BotAI::UpdateCombatHazardAvoidance()
         // bot's current position (see above): a ground effect holds it until the bot is outside radius +
         // COMBAT_RELEASE_MARGIN, between the edge it *starts* at (radius + COMBAT_TRIGGER_MARGIN) and the
         // edge a chosen spot honours (radius + COMBAT_SPOT_CLEARANCE) - so a bot on the edge cannot flicker
-        // between "clear" and a new episode, and a bot that arrives a little short of its spot still ends it.
+        // between "clear" and a new episode. A bot that stands on its spot beside a pool has ended it already (`StandAtSpot`).
         if (!candidate && _hazardAvoidActive && !_hazardSource.IsEmpty())
         {
             for (BotHazard::Hazard const& hazard : candidates)
             {
-                if (hazard.SameAs(_hazardSource, _hazardSpot)
+                if (hazard.SameAs(_hazardSource, _hazardSpot) && standAtSpot(hazard) != BotHazard::SpotStand::Ends
                     && (BotHazard::IsCastArea(hazard) || BotHazard::StillThreatens(me, hazard, _hazardSpotClearance > 0.0f ? BotHazard::CLOSE_RELEASE_MARGIN : BotHazard::COMBAT_RELEASE_MARGIN)))
                 {
                     candidate = &hazard;
@@ -975,6 +983,17 @@ bool BotAI::UpdateCombatHazardAvoidance()
 
         ObjectGuid const source = candidate->Source->GetGUID();
         uint32 const spot = candidate->Spot;
+
+        // The shelter from an instance hazard is kept however near the pool lies.
+        if (_hazardAvoidActive && !rooted && _hazardKind != BotHazard::EscapeKind::Shelter && candidate->SameAs(_hazardSource, _hazardSpot)
+            && standAtSpot(*candidate) == BotHazard::SpotStand::Short)
+        {
+            _hazardBlockedSpots.push_back({ _hazardMoveX, _hazardMoveY, nowMs });
+            _hazardHasMove = false;
+            BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "spot_short").Str("source", BotHazard::GetSourceName(*candidate))
+                .UInt("spell_id", candidate->SpellId).Real("spot_x", _hazardMoveX).Real("spot_y", _hazardMoveY)
+                .Real("clear_yd", clearance).UInt("blocked", uint32(_hazardBlockedSpots.size())).Emit();
+        }
 
         // A member ordered into shelter from an instance hazard (`BotShelterOrders`) leaves a ground hazard straight to that
         // order's goal: the controller chose it out of every hazard, so the escape and the shelter walk are one walk.

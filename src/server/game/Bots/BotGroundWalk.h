@@ -109,6 +109,12 @@ namespace BotGroundWalk
         return hasRound ? GroundLeg::Round : heldMs < holdMaxMs || !crossable ? GroundLeg::Hold : GroundLeg::Cross;
     }
 
+    /// Whether a walk that waits at a rim gives the feet back: it has waited its longest and the ground does not end within reach on its way.
+    constexpr bool GivesUp(GroundLeg leg, uint32 heldMs, uint32 holdMaxMs)
+    {
+        return leg == GroundLeg::Hold && heldMs >= holdMaxMs;
+    }
+
     /// What a member asks its movement abilities for while it moves.
     enum class FlightAsk : uint8
     {

@@ -1613,6 +1613,31 @@ Creature* BotAI::OrderedWeakener() const
     return creature;
 }
 
+bool BotAI::WalkToStrike(float x, float y, float z, Position const& goal, bool walking, char const* caller)
+{
+    MotionMaster* const motion = me->GetMotionMaster();
+    uint32 const now = getMSTime();
+    _strikeGroundMs = now;
+    BotGroundWalk::GroundLeg const leg = WalkPastGround(x, y, z, caller, GROUND_HOLD_FIGHT_MS);
+    if (leg == BotGroundWalk::GroundLeg::Hold)
+    {
+        if (walking)
+        {
+            motion->MoveIdle();
+            me->StopMoving();
+        }
+        return !BotGroundWalk::GivesUp(leg, HeldAtGroundMs(now), GROUND_HOLD_FIGHT_MS);
+    }
+    // The walk under way ends there: a new one would only stop it.
+    constexpr float SameEndYd = 1.0f;
+    bool const same = walking && me->movespline->Initialized() && !me->movespline->Finalized()
+        && std::hypot(me->movespline->FinalDestination().x - x, me->movespline->FinalDestination().y - y) <= SameEndYd;
+    if (!same)
+        motion->MovePoint(0, x, y, z);
+    _escortGoal = goal;
+    return true;
+}
+
 bool BotAI::UpdateOrderedWalk()
 {
     Creature* const target = me->IsAlive() && !sBotLfgMgr->IsPartyTank(me) && !sBotRotationMgr->IsPartyHealer(me) ? OrderedWeakener() : nullptr;
@@ -1678,7 +1703,8 @@ bool BotAI::UpdateOrderedWalk()
         halt();
         return true;
     }
-    if ((!walking || !_strikeWalking || _escortGoal.GetExactDist2d(target) > 2.0f) && !me->IsMovementPreventedByCasting()
+    if ((!walking || !_strikeWalking || _escortGoal.GetExactDist2d(target) > 2.0f || getMSTimeDiff(_strikeGroundMs, getMSTime()) >= STRIKE_GROUND_ASK_MS)
+        && !me->IsMovementPreventedByCasting()
         && MayMoveBot(me, MoveOwner::Kick, "strike_walk"))
     {
         float x = 0.0f, y = 0.0f, z = 0.0f;
@@ -1688,9 +1714,8 @@ bool BotAI::UpdateOrderedWalk()
             _escortNoWay = target->GetGUID();
             return false;
         }
-        LegRoundGround(x, y, z);
-        motion->MovePoint(0, x, y, z);
-        _escortGoal = target->GetPosition();
+        if (!WalkToStrike(x, y, z, target->GetPosition(), walking, "strike_walk"))
+            return false;
         if (!_strikeWalking)
             BotEvent("Combat", "target", "strike_walk").Bot(me).Str("target", target->GetName()).UInt("entry", target->GetEntry())
                 .UInt("order", _targetOrder.Id).Real("target_yd", me->GetExactDist2d(target)).Bool("gather", view.Held).Emit();
@@ -1768,7 +1793,8 @@ bool BotAI::UpdateCasterEscort()
             }
             return true;
         }
-        if ((!walking || _escortGoal.GetExactDist2d(goal) > 2.0f) && !me->IsMovementPreventedByCasting() && MayMoveBot(me, MoveOwner::Kick, "escort"))
+        if ((!walking || _escortGoal.GetExactDist2d(goal) > 2.0f || getMSTimeDiff(_strikeGroundMs, getMSTime()) >= STRIKE_GROUND_ASK_MS)
+            && !me->IsMovementPreventedByCasting() && MayMoveBot(me, MoveOwner::Kick, "escort"))
         {
             float x = 0.0f, y = 0.0f, z = 0.0f;
             if (BotFloor::StepBeside(me, lead ? static_cast<Unit const*>(tank) : caster, std::max(0.5f, stopYd - 0.5f), x, y, z))
@@ -1778,9 +1804,8 @@ bool BotAI::UpdateCasterEscort()
                 return false;
             }
             // Straight through a lasting ground area the avoidance would halt it at the rim, tick after tick.
-            LegRoundGround(x, y, z);
-            motion->MovePoint(0, x, y, z);
-            _escortGoal = goal;
+            if (!WalkToStrike(x, y, z, goal, walking, "escort"))
+                return false;
         }
         return true;
     }

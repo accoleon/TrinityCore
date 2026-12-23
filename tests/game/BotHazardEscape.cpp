@@ -1215,3 +1215,30 @@ TEST_CASE("Escape chooser: the spots with a clear way come first, each part in i
     REQUIRE((spots[0].X == 1.0f && spots[1].X == 3.0f && spots[2].X == 0.0f && spots[3].X == 2.0f));
     REQUIRE((scores == std::vector<float>{ 1.0f, 3.0f, 0.0f, 2.0f }));
 }
+
+TEST_CASE("Escape: a bot that stands on its spot beside a pool has left it, short of the spot as well", "[bothazard]")
+{
+    using BotHazard::SpotStand;
+    using BotHazard::StandAtSpot;
+    // The walk ended 0.6 yd short of a spot 2 yd clear of the pool: past the trigger, inside the release margin.
+    CHECK(StandAtSpot(true, false, 1.4f) == SpotStand::Ends);
+    // On the way, or still moving, the release margin decides.
+    CHECK(StandAtSpot(false, false, 1.4f) == SpotStand::Walks);
+    CHECK(StandAtSpot(true, true, 1.4f) == SpotStand::Walks);
+    // Where the walk ends inside the trigger the escape would begin again at once: another spot.
+    CHECK(StandAtSpot(true, false, BotHazard::COMBAT_TRIGGER_MARGIN) == SpotStand::Short);
+    CHECK(StandAtSpot(true, false, 0.4f) == SpotStand::Short);
+    // An escape starts at the trigger and nearer: where one ends none starts.
+    for (float clearYd = 0.0f; clearYd <= 2.0f; clearYd += 0.05f)
+        CHECK((StandAtSpot(true, false, clearYd) == SpotStand::Ends) == (clearYd > BotHazard::COMBAT_TRIGGER_MARGIN));
+}
+
+TEST_CASE("Hazards: only a pool that lies still ends its escape at the spot", "[bothazard]")
+{
+    // Without a source no hazard is ground; each of these keeps its own end.
+    BotHazard::Hazard hazard;
+    CHECK_FALSE(BotHazard::IsStandingPool(hazard));
+    hazard.HasPoint = true;
+    hazard.LandsAtMs = 5000;
+    CHECK_FALSE(BotHazard::IsStandingPool(hazard));
+}

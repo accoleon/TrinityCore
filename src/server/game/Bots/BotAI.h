@@ -915,9 +915,8 @@ private:
 public:
     /// The longest a walk waits at the rim of lasting ground for a way round it.
     static constexpr uint32 GROUND_HOLD_MAX_MS = 5000;
-    /// The next leg of a walk to (\a x, \a y) in a dungeon fight that goes round the lasting ground areas on the straight line:
-    /// true with (\a x, \a y, \a z) moved to the leg's end, false when the straight line is as good.
-    bool LegRoundGround(float& x, float& y, float& z) const;
+    /// The same in a fight, on the way to a creature it strikes or a use: a member that waits there does nothing for the party.
+    static constexpr uint32 GROUND_HOLD_FIGHT_MS = 1500;
     /// Whether a walk to (\a x, \a y) ends in lasting ground, or so near it that an escape starts there.
     bool InLastingGround(float x, float y) const;
     /// How a way round lasting ground is planned: on the floor of the boss fight the bot is in (`BotEncounter::ArenaRule`), if it has one.
@@ -926,8 +925,9 @@ public:
     /// `Round` moves (\a x, \a y, \a z) to the leg's end, `Hold` keeps the member at the rim, `Cross` goes straight through while the
     /// escape lets it (`UpdateCombatHazardAvoidance`), after \a holdMaxMs at the rim. Without it the escape and the walk lead the member out and in again every tick.
     BotGroundWalk::GroundLeg WalkPastGround(float& x, float& y, float& z, char const* caller, uint32 holdMaxMs = GROUND_HOLD_MAX_MS);
-    /// Whether a walk of the bot waits at the rim of lasting ground at \a now (`WalkPastGround`: `Hold`).
+    /// Whether a walk of the bot waits at the rim of lasting ground at \a now (`WalkPastGround`: `Hold`), and for how long it has.
     bool WaitsAtGround(uint32 now) const { return _groundLeg.HoldMs && getMSTimeDiff(_groundLeg.HoldSeenMs, now) <= GROUND_HOLD_GAP_MS; }
+    uint32 HeldAtGroundMs(uint32 now) const { return WaitsAtGround(now) ? getMSTimeDiff(_groundLeg.HoldMs, now) : 0; }
 private:
     /// A member sent to step on one of the encounter's intercept adds walks onto it; true while that owns the bot's
     /// movement.
@@ -1136,6 +1136,11 @@ private:
     /// Carries out an accepted focus order on the creature of `OrderedWeakener`: from the wait point, the stand or anywhere in a fight on trash
     /// the damage dealer walks until it has sight and reach (`BotStrikeWalk::Next`). It owns the movement; false: its other rules move it.
     bool UpdateOrderedWalk();
+    /// The walk of an ordered dealer to (\a x, \a y, \a z) beside \a goal, round lasting ground on its path or up to its rim. Asked again
+    /// every STRIKE_GROUND_ASK_MS on the way: ground farther along and new ground are seen then. False: no way through for now, its other rules move it.
+    bool WalkToStrike(float x, float y, float z, Position const& goal, bool walking, char const* caller);
+    static constexpr uint32 STRIKE_GROUND_ASK_MS = 500;
+    uint32 _strikeGroundMs = 0;     // when the walk last asked
     bool _strikeWalking = false;    // the last tick's answer of `UpdateOrderedWalk`
     /// The damage this bot and its pets dealt in the current fight, since `_fightDamageSinceMs`, and per unit since the
     /// unit's first hit (the target order's outcome).

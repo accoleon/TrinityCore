@@ -1119,27 +1119,6 @@ bool BotAI::InLastingGround(float x, float y) const
     return BotGroundWalk::Covered(x, y, ground);
 }
 
-bool BotAI::LegRoundGround(float& x, float& y, float& z) const
-{
-    if (!me->IsInCombat() || !me->GetMap()->IsDungeon())
-        return false;
-    std::vector<BotGroundWalk::Disk> const ground = LastingGround(nullptr);
-    if (ground.empty())
-        return false;
-    // An escape starts COMBAT_TRIGGER_MARGIN from an area's edge, so the way keeps that far off it.
-    BotGroundWalk::Step const leg = BotGroundWalk::WalkRound(me->GetPositionX(), me->GetPositionY(), x, y, ground, { BotHazard::CLOSE_RELEASE_MARGIN }, FloorWay());
-    if (!leg.Around || leg.InsideYd >= leg.StraightInsideYd || me->GetExactDist2d(leg.X, leg.Y) < 0.5f)
-        return false;
-    float legZ = me->GetPositionZ();
-    me->UpdateAllowedPositionZ(leg.X, leg.Y, legZ);
-    if (std::fabs(legZ - me->GetPositionZ()) > 3.0f)
-        return false;
-    x = leg.X;
-    y = leg.Y;
-    z = legZ;
-    return true;
-}
-
 BotGroundWalk::GroundLeg BotAI::WalkPastGround(float& x, float& y, float& z, char const* caller, uint32 holdMaxMs)
 {
     using BotGroundWalk::GroundLeg;

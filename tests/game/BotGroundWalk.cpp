@@ -375,3 +375,14 @@ TEST_CASE("The way to a leg's end that bends into the ground is no way round it"
     CHECK(PathClear({ { 4329.0f, -5027.7f } }, pool));
     CHECK(PathClear({ { 4329.0f, -5027.7f }, { 4322.9f, -5034.8f } }, {}));
 }
+
+TEST_CASE("A walk with no way through lasting ground gives the feet back after its wait", "[BotGroundWalk]")
+{
+    CHECK_FALSE(GivesUp(GroundLeg::Hold, 0, 1500));
+    CHECK_FALSE(GivesUp(GroundLeg::Hold, 1499, 1500));
+    CHECK(GivesUp(GroundLeg::Hold, 1500, 1500));
+    // Ground that ends within reach is crossed at that moment, not given up at.
+    CHECK_FALSE(GivesUp(AtGround(false, 1500, 1500, true), 1500, 1500));
+    CHECK(GivesUp(AtGround(false, 1500, 1500, false), 1500, 1500));
+    CHECK_FALSE(GivesUp(GroundLeg::Round, 9000, 1500));
+}
