@@ -207,6 +207,7 @@ void AddSC_silverpine_forest();
 void AddSC_stormwind_city();
 //void AddSC_swamp_of_sorrows();
 void AddSC_tirisfal_glades();
+void AddSC_zone_scarlet_halls_arators_journey();
 void AddSC_tol_barad();
 void AddSC_undercity();
 //void AddSC_western_plaguelands();
@@ -423,6 +424,7 @@ void AddEasternKingdomsScripts()
     AddSC_stormwind_city();
     //AddSC_swamp_of_sorrows();
     AddSC_tirisfal_glades();
+    AddSC_zone_scarlet_halls_arators_journey();
     AddSC_tol_barad();
     AddSC_undercity();
     //AddSC_western_plaguelands();
