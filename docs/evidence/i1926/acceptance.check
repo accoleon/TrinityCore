@@ -1,0 +1,5 @@
+db world "SELECT COUNT(*) FROM creature WHERE guid IN (99482461,99482471,99482472) AND ABS(position_z-28.4707)<0.01" == 3
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_22_91_world_quest_giver_platform_height.sql'" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid=92 AND quest=89200" == 1
+db "SELECT COUNT(*) FROM character_queststatus WHERE guid=92 AND quest=89201" == 1
+db "SELECT COUNT(*) FROM bot_stopped WHERE guid=92 AND quest_id=89200" == 0
