@@ -130,6 +130,7 @@ private:
 
         Position Spot;                          // the hunting spot
         bool HasSpot = false;
+        uint32 RoomSearches = 0;                // left of the search for a spot traps fit around
         ObjectGuid Object;                      // the hunt object the bot goes to
         uint32 ObjectMs = 0;                    // the time spent on it, fights and rests not counted
         uint32 ObjectUses = 0;
@@ -163,7 +164,7 @@ private:
     Prey::HuntObject const* SelectObject(Player* bot, State& state, std::vector<Prey::HuntObject> const& objects) const;
     /// Walks to \a object and uses it. False while it is on the way or the use is not due.
     bool ReachAndUse(Player* bot, State& state, Prey::HuntObject const& object, uint32 now);
-    bool PickSpot(Player* bot, State& state, WorldLocation const& crystal) const;
+    bool PickSpot(Player* bot, State& state, Prey::HuntTarget const& target) const;
 
     mutable std::mutex _entriesMutex;
     // bot-state: teardown BotPreyMgr::StopBot

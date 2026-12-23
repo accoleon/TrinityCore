@@ -50,7 +50,8 @@ namespace
     constexpr float CRYSTAL_ARRIVAL_YD = 8.0f;
     constexpr float HUNTING_GROUND_YD = 300.0f;         // the hunt is played this close around the crystal point
     constexpr float SPOT_MIN_YD = 40.0f;                // another hunting spot lies this far ...
-    constexpr float SPOT_MAX_YD = 120.0f;               // ... to this far from the bot
+    constexpr float SPOT_MAX_YD = 250.0f;               // ... to this far from the bot
+    constexpr float SPOT_CRYSTAL_YD = 250.0f;           // and no farther than this from the crystal point
     constexpr float SPOT_ARRIVAL_YD = 10.0f;
     constexpr float TRAP_STAND_YD = 3.0f;               // a trap springs within 1.5 yd
     constexpr float AT_FEET_YD = 1.5f;
@@ -64,6 +65,10 @@ namespace
     constexpr uint32 OBJECT_LIMIT_MS = 45 * IN_MILLISECONDS;
     constexpr uint32 OBJECT_USE_RETRY_MS = 4 * IN_MILLISECONDS;     // the longest use is a 2 s cast
     constexpr uint32 SPOT_IDLE_MS = 90 * IN_MILLISECONDS;           // no progress for this long: another spot
+    constexpr uint32 SPOT_CANDIDATES = 10;                          // looked at in one update
+    constexpr uint32 ROOM_SEARCHES = 12;                            // updates the search on arrival lasts at most
+    constexpr uint32 ROOM_TRIES = 20;                               // of the server's placement test, one a second in a hunt
+    constexpr uint32 ROOM_ENOUGH = 3;
     constexpr uint32 MAX_OBJECT_USES = 5;
     constexpr uint32 MAX_FIGHTS_LOST = 3;
     constexpr uint32 MAX_TRAVEL_FAILURES = 3;
@@ -75,6 +80,19 @@ namespace
     };
 
     char const* ObjectName(HuntObject const& object) { return OBJECT_NAMES[size_t(object.Type)]; }
+
+    // Whether the server's placement test finds room for a trap around a place at least passes times
+    bool HasRoom(Player const* bot, Position const& place, HuntTarget const& target, uint32 passes)
+    {
+        HuntValues const& values = sPreyHuntMgr->GetValues(target);
+        for (uint32 i = 0; i < ROOM_TRIES && passes; ++i)
+        {
+            Position trap;
+            if (PreyHuntMgr::TryPlace(bot, place, values, trap) == PlaceRefusal::None)
+                --passes;
+        }
+        return !passes;
+    }
 
     bool Before(uint32 now, uint32 untilMs) { return untilMs && int32(untilMs - now) > 0; }
 
@@ -366,6 +384,7 @@ void BotPreyMgr::Enter(Player* bot, State& state, Phase phase, char const* why, 
         state.Spot = bot->GetPosition();
         state.HasSpot = true;
         state.ProgressMs = now;
+        state.RoomSearches = ROOM_SEARCHES;
     }
 }
 
@@ -687,7 +706,23 @@ void BotPreyMgr::DoHunting(Player* bot, State& state, HuntStatus const& status, 
         return;
     }
 
-    if (now - state.ProgressMs >= SPOT_IDLE_MS && PickSpot(bot, state, status.Target->Crystal))
+    // A crystal point in a narrow hollow has no room for traps: the hunt is played on the nearest ground that has.
+    if (state.RoomSearches && !bot->IsInCombat())
+    {
+        if (state.RoomSearches == ROOM_SEARCHES && HasRoom(bot, bot->GetPosition(), *status.Target, 1))
+            state.RoomSearches = 0;
+        else if (PickSpot(bot, state, *status.Target))
+        {
+            state.RoomSearches = 0;
+            state.ProgressMs = now;
+            BotEvent("Prey", "spot", "no_room").Bot(bot).Real("dist_yd", bot->GetExactDist(state.Spot)).Real("x", state.Spot.GetPositionX())
+                .Real("y", state.Spot.GetPositionY()).Real("z", state.Spot.GetPositionZ()).Emit();
+        }
+        else if (!--state.RoomSearches)
+            BotEvent("Prey", "spot", "none").Bot(bot).Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY()).Real("z", bot->GetPositionZ()).Emit();
+    }
+
+    if (now - state.ProgressMs >= SPOT_IDLE_MS && PickSpot(bot, state, *status.Target))
     {
         BotEvent("Prey", "spot", "moved").Bot(bot).UInt("idle_ms", now - state.ProgressMs).UInt("progress", state.Progress)
             .Real("x", state.Spot.GetPositionX()).Real("y", state.Spot.GetPositionY()).Real("z", state.Spot.GetPositionZ()).Emit();
@@ -699,24 +734,29 @@ void BotPreyMgr::DoHunting(Player* bot, State& state, HuntStatus const& status, 
         state.HasSpot = false;      // reached: the bot stays where its next fights lead it
 }
 
-// Another spot on ground the bot can walk to, still around the crystal point.
-bool BotPreyMgr::PickSpot(Player* bot, State& state, WorldLocation const& crystal) const
+// Another spot on ground the bot can walk to with room for traps, still around the crystal point: the nearest of those looked at.
+bool BotPreyMgr::PickSpot(Player* bot, State& state, HuntTarget const& target) const
 {
-    for (uint32 i = 0; i < 10; ++i)
+    std::multimap<float, Position> candidates;
+    for (uint32 i = 0; i < SPOT_CANDIDATES; ++i)
     {
         float const angle = frand(0.0f, 2.0f * float(M_PI));
         float const distance = frand(SPOT_MIN_YD, SPOT_MAX_YD);
         float const x = bot->GetPositionX() + distance * std::cos(angle);
         float const y = bot->GetPositionY() + distance * std::sin(angle);
-        float const z = bot->GetMap()->GetHeight(bot->GetPhaseShift(), x, y, bot->GetPositionZ() + 30.0f, true, 80.0f);
-        if (z <= INVALID_HEIGHT || crystal.GetExactDist2d(x, y) > HUNTING_GROUND_YD / 2.0f)
-            continue;
+        float const z = bot->GetMap()->GetHeight(bot->GetPhaseShift(), x, y, bot->GetPositionZ() + 50.0f, true, 120.0f);
+        if (z > INVALID_HEIGHT && target.Crystal.GetExactDist2d(x, y) <= SPOT_CRYSTAL_YD)
+            candidates.emplace(distance, Position(x, y, z));
+    }
 
+    for (auto const& [distance, place] : candidates)
+    {
         PathGenerator path(bot);
-        if (!path.CalculatePath(x, y, z) || path.GetPathType() != PATHFIND_NORMAL || path.GetPathLength() > 2.0f * SPOT_MAX_YD)
+        if (!path.CalculatePath(place.GetPositionX(), place.GetPositionY(), place.GetPositionZ()) || path.GetPathType() != PATHFIND_NORMAL
+            || path.GetPathLength() > 2.0f * SPOT_MAX_YD || !HasRoom(bot, place, target, ROOM_ENOUGH))
             continue;
 
-        state.Spot.Relocate(x, y, z);
+        state.Spot = place;
         state.HasSpot = true;
         return true;
     }
