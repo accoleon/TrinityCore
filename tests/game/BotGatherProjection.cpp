@@ -649,7 +649,7 @@ TEST_CASE("BotGatherProjection: Simulate and Step walk one clock", "[bots][gathe
 TEST_CASE("BotGatherProjection: only the brought creatures hit the tank at the draw's share", "[bots][gather]")
 {
     // A tank whose loss is answered: its chance is that of the scatter, and until the stand the square of the share.
-    auto const deaths = [](bool isDrawn)
+    auto const deaths = [](bool isDrawn, double share = DRAW_TANK_SHARE)
     {
         Fight fight = Of(1.0e9, 0.6, 1.0e6);
         fight.DrawSec = 30.0;
@@ -658,6 +658,7 @@ TEST_CASE("BotGatherProjection: only the brought creatures hit the tank at the d
         Target kept = { 1.0, 2, 0.0, 0.0, 0.0 };
         target.ArriveSec = kept.ArriveSec = 0.0;
         std::vector<Body> bodies = { { true, 1000.0, 1000.0, 1.0, 1.0, { 1.0, 1.0, 0.0, 0.0, 0.0, 1.0 } } };
+        bodies[0].Kit.DrawShare = share;
         if (!isDrawn)
             target.Health = 1.0e12;
         fight.D1 = isDrawn ? 1.0e9 : 1.0;
@@ -668,6 +669,8 @@ TEST_CASE("BotGatherProjection: only the brought creatures hit the tank at the d
     };
     CHECK(deaths(false) == Catch::Approx(TANK_DEATHS * 0.5 * 0.01).epsilon(0.15));
     CHECK(deaths(true) == Catch::Approx(TANK_DEATHS * 0.5 * 0.01 * DRAW_TANK_SHARE * DRAW_TANK_SHARE).epsilon(0.3));
+    // A tank that defers its damage pays less of it on the walk.
+    CHECK(deaths(true, DRAW_DEFERRED_SHARE) == Catch::Approx(TANK_DEATHS * 0.5 * 0.01 * DRAW_DEFERRED_SHARE * DRAW_DEFERRED_SHARE).epsilon(0.3));
 }
 
 TEST_CASE("BotGatherProjection: a pack brought to a running fight starts from the health the members have", "[bots][gather]")

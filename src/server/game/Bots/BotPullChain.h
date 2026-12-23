@@ -48,6 +48,9 @@ namespace BotPullChain
         /// The chained pull being gathered (`bot_dungeon_pull_chain`): the tank walks to each of its spawns that is not
         /// fighting the party yet while the members wait at the stop point (where the pull opened); 0 = none.
         uint32 ChainId = 0;
+        /// The guide's chain, or the carried boss's, the gather is of: \a ChainId, but of a pull brought to a fight, whose \a ChainId is its own, the
+        /// chain the pull is a part of (0: of none). The capacity lane's choice and \a ChainsDone hold this one.
+        uint32 GuideChain = 0;
         bool ChainGathering = false;
         uint32 ChainStartMs = 0;
         /// When the gather's first creature fought the party (0: none yet), and what the jail waits had taken by then.

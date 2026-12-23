@@ -109,7 +109,7 @@ public:
     };
 
     // EnragedSec: CreatureSec, each second times what an enrage makes of the creature's damage; TankSec: the same with a drawn creature's
-    // seconds until the stand at DRAW_TANK_SHARE; Spike: the most one of
+    // seconds until the stand at its tank's `TankKit::DrawShare`; Spike: the most one of
     // its creatures alone took from a member other than the tank within SPIKE_SEC
     struct EntryAcc { double Tank = 0.0; double Other = 0.0; double CreatureSec = 0.0; double EnragedSec = 0.0; double TankSec = 0.0; double Spike = 0.0; };
     struct MemberAcc { double Raw = 0.0; double Casts = 0.0; double Lost = 0.0; double Heal = 0.0; double SelfHeal = 0.0; double OwnHeal = 0.0; float MinPct = 100.0f; bool Died = false; };

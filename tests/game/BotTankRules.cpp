@@ -178,10 +178,23 @@ TEST_CASE("Gather: the taunt and the pull are kept for loose creatures while the
 
 TEST_CASE("Gather: the puller runs into the pack it struck, not where a step nearer wakes others", "[bottankrules]")
 {
-    REQUIRE(RunsIn(DrawWith::Strike, false));
-    REQUIRE(RunsIn(DrawWith::Area, false));
-    REQUIRE_FALSE(RunsIn(DrawWith::Strike, true));
-    REQUIRE_FALSE(RunsIn(DrawWith::Tool, false));
+    REQUIRE(RunsIn(DrawWith::Strike, false, true));
+    REQUIRE(RunsIn(DrawWith::Area, false, true));
+    REQUIRE_FALSE(RunsIn(DrawWith::Strike, true, true));
+    REQUIRE_FALSE(RunsIn(DrawWith::Tool, false, true));
+    // A tank whose walk has no area strike holds the pack from its strike's range.
+    REQUIRE_FALSE(RunsIn(DrawWith::Strike, false, false));
+}
+
+TEST_CASE("Gather: the taunt draws where the ranged strike comes back too late", "[bottankrules]")
+{
+    // Avenger's Shield with 12 s left, 28 yd to the pack.
+    REQUIRE(StrikeComesLate(12.0f, 28.0f, 8.4f));
+    REQUIRE(DrawsWith({ .HasStrike = true, .StrikeAway = true }) == DrawWith::Tool);
+    // A strike that is back on the way keeps the taunt, and a ready one is cast.
+    REQUIRE_FALSE(StrikeComesLate(2.0f, 28.0f, 8.4f));
+    REQUIRE_FALSE(StrikeComesLate(0.0f, 0.0f, 8.4f));
+    REQUIRE(DrawsWith({ .InArea = 3, .HasStrike = true, .StrikeAway = true }) == DrawWith::Area);
 }
 
 TEST_CASE("Gather: the ground strike of the draw is back at the stand", "[bottankrules]")

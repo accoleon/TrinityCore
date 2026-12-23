@@ -271,7 +271,7 @@ namespace BotPullApproach
     inline constexpr unsigned STAYS_CREATURES = 6;
     inline constexpr float STAYS_YD = 50.0f;
 
-    /// Whether a gather on its way through its chain only adds one near pack to the fight it is in: \a fighting creatures live, every creature
+    /// Whether a gather on its way through its chain only adds one near pack to the fight it is in: \a fighting creatures of any pull live, every creature
     /// still to draw is of the route pull brought there (\a onePull) and the farthest stands \a farYd away. The puller then draws it and holds
     /// its place: a stand at the place of the last draw takes the whole fight there, off the members' ground areas and out of their sight. A
     /// chain with a stand of its own (\a ownStand) is fought at that.

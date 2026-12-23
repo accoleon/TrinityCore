@@ -8849,6 +8849,10 @@ void Unit::Dismount()
         RemoveVehicleKit();
     }
 
+    // A mount without a speed aura leaves nothing that updates the player's speed on foot
+    if (GetTypeId() == TYPEID_PLAYER)
+        UpdateSpeed(MOVE_RUN);
+
     RemoveAurasWithInterruptFlags(SpellAuraInterruptFlags::Dismount);
 
     // only resummon old pet if the player is already added to a map

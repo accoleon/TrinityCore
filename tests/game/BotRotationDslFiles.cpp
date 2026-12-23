@@ -261,7 +261,7 @@ TEST_CASE("Blood strikes every pack of a gather walk before Bone Shield and keep
         // Heart Strike of the builder and filler rows: on the walk only with a full set of Runes coming back.
         if (action == "cast 206930 victim" && row.find("has_aura(") == std::string::npos)
             CHECK((row.find("pull_gather != 1 or power(5) >= 4") != std::string::npos || row.find("victim and pull_gather != 1 and") != std::string::npos));
-        if (action.rfind("cast 55233", 0) == 0 && row.find("stand_in_ms >= 0 and stand_in_ms <= 3000") != std::string::npos)
+        if (action.rfind("cast 55233", 0) == 0 && row.find("stand_in_ms >= 0 and stand_in_ms <= 1500") != std::string::npos)
         {
             // The hold for a boss's deadly hit stands above it.
             CHECK(row.find("tank_hit_ms(50) >= 25000") != std::string::npos);

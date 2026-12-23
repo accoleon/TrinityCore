@@ -63,20 +63,27 @@ namespace BotTankRules
         uint32 InArea = 0;          // waiting creatures of the pack a ready ground strike hits (0: not ready, or it is kept)
         bool HasStrike = false;     // the class has a ranged strike for the walk that reaches as far as the taunt
         bool StrikeReady = false;   // it is ready, paid for, in range and in sight
+        bool StrikeAway = false;    // it cools down for longer than the puller needs to the pack (`StrikeComesLate`)
         bool FromAfar = false;      // the puller goes no nearer: the way ends out of the creature's notice, or the stand is behind it
     };
+    /// Whether a strike that is back in \a remainingSec comes after the puller has run the \a yd to the pack.
+    constexpr bool StrikeComesLate(float remainingSec, float yd, float ydPerSec)
+    {
+        return remainingSec > yd / std::max(1.0f, ydPerSec);
+    }
     /// The strikes come first and the puller runs on into the pack. The taunt and the pull are left for the creatures that go for a
-    /// member, but where the puller goes no nearer or its class has no such strike.
+    /// member, but where the puller goes no nearer, its class has no such strike or the strike of this pack would come too late.
     constexpr DrawWith DrawsWith(DrawChoice const& choice)
     {
         if (choice.InArea >= AREA_DRAW_MIN)
             return DrawWith::Area;
         if (choice.StrikeReady)
             return DrawWith::Strike;
-        return choice.FromAfar || !choice.HasStrike ? DrawWith::Tool : DrawWith::None;
+        return choice.FromAfar || !choice.HasStrike || choice.StrikeAway ? DrawWith::Tool : DrawWith::None;
     }
-    /// Whether the puller runs on into the pack it drew: its area strikes meet the pack's other creatures there.
-    constexpr bool RunsIn(DrawWith with, bool fromAfar) { return !fromAfar && (with == DrawWith::Area || with == DrawWith::Strike); }
+    /// Whether the puller runs on into the pack it drew: its area strikes meet the pack's other creatures there. One without an area strike for
+    /// the walk (\a hasSweep) would stand among creatures it holds no threat on: it stays at the range of its strike.
+    constexpr bool RunsIn(DrawWith with, bool fromAfar, bool hasSweep) { return !fromAfar && hasSweep && (with == DrawWith::Area || with == DrawWith::Strike); }
     /// Whether a strike of \a strikeYd does what a taunt of \a tauntYd does for a draw: nearly the same reach.
     constexpr float STRIKE_REACH_SLACK_YD = 2.0f;
     constexpr bool ReachesLikeTaunt(float strikeYd, float tauntYd)

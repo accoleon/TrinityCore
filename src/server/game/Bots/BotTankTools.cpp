@@ -121,8 +121,9 @@ namespace
 
 namespace
 {
-    /// The first ability of \a kind the tank knows among its rotation's rules for a gather walk, and its range.
-    BotTankTools::Tag FirstOfGather(Player* tank, BotRotationDsl::ActionKind kind)
+    /// The first ability of \a kind the tank knows among its rotation's rules for a gather walk, and its range: one at an enemy, or one without
+    /// a target (\a untargeted).
+    BotTankTools::Tag FirstOfGather(Player* tank, BotRotationDsl::ActionKind kind, bool untargeted = false)
     {
         BotTankTools::Tag tag;
         BotRotationDsl::Program const* const program = tank
@@ -132,8 +133,9 @@ namespace
         for (BotRotationDsl::Rule const& rule : program->Rules())
         {
             BotRotationDsl::Action const& action = rule.Action;
-            if (action.Kind != kind || !action.SpellId
-                || (action.Target != BotRotationDsl::TargetKind::Victim && !action.TargetExpr) || !tank->HasSpell(action.SpellId)
+            bool const atEnemy = action.Target == BotRotationDsl::TargetKind::Victim || action.TargetExpr;
+            if (action.Kind != kind || !action.SpellId || !tank->HasSpell(action.SpellId)
+                || (untargeted ? atEnemy || action.Target != BotRotationDsl::TargetKind::None : !atEnemy)
                 || !NeedsGatherWalk(rule.Guard))
                 continue;
             SpellInfo const* const info = sSpellMgr->GetSpellInfo(action.SpellId, DIFFICULTY_NONE);
@@ -157,6 +159,11 @@ BotTankTools::Tag BotTankTools::GatherArea(Player* tank)
     return FirstOfGather(tank, BotRotationDsl::ActionKind::CastAt);
 }
 
+bool BotTankTools::HasGatherSweep(Player* tank)
+{
+    return FirstOfGather(tank, BotRotationDsl::ActionKind::Cast, true).Spell || GatherArea(tank).Spell;
+}
+
 bool BotTankTools::CanCast(Player* tank, uint32 spell)
 {
     SpellInfo const* const info = spell ? sSpellMgr->GetSpellInfo(spell, tank->GetMap()->GetDifficultyID()) : nullptr;
@@ -167,6 +174,16 @@ float BotTankTools::RecoverySec(Player* tank, uint32 spell)
 {
     SpellInfo const* const info = spell ? sSpellMgr->GetSpellInfo(spell, tank->GetMap()->GetDifficultyID()) : nullptr;
     return info ? RecoveryMs(tank, info) / 1000.0f : 0.0f;
+}
+
+float BotTankTools::RemainingSec(Player* tank, uint32 spell)
+{
+    SpellInfo const* const info = spell ? sSpellMgr->GetSpellInfo(spell, tank->GetMap()->GetDifficultyID()) : nullptr;
+    if (!info)
+        return 0.0f;
+    SpellHistory* const history = tank->GetSpellHistory();
+    int64 const charge = info->ChargeCategoryId ? int64(history->GetNextChargeRemaining(info->ChargeCategoryId).count()) : 0;
+    return float(std::max({ int64(0), int64(history->GetRemainingCooldown(info).count()), charge })) / 1000.0f;
 }
 
 uint32 BotTankTools::ReadyPull(Player* tank, Creature const* creature, bool cooldown)

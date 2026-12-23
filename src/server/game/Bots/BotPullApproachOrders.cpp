@@ -1166,6 +1166,8 @@ namespace
                 choice.HasStrike = strike.Spell && BotTankRules::ReachesLikeTaunt(strike.RangeYd, info ? info->GetMaxRange(false, tank) : 0.0f);
                 choice.StrikeReady = choice.HasStrike && BotTankTools::CanCast(tank, strike.Spell)
                     && tank->IsWithinDistInMap(target, std::max(0.0f, strike.RangeYd - DRAW_SLACK_YD)) && tank->IsWithinLOSInMap(target);
+                choice.StrikeAway = choice.HasStrike && BotTankRules::StrikeComesLate(BotTankTools::RemainingSec(tank, strike.Spell), tank->GetExactDist2d(target),
+                    BotPaceOrders::FootSpeed(tank));
                 choice.FromAfar = fromAfar;
                 centre = area.Spell ? AreaDraw(tank, run, leg, area, choice.InArea) : nullptr;
                 spell = strike.Spell;
@@ -1207,7 +1209,7 @@ namespace
             .UInt("leg", run.Pull.WalkLegIdx).UInt("spell", spell).Str("with", !strikes ? "tool" : with == BotTankRules::DrawWith::Area ? "area" : "strike")
             .Bool("moving", tank->isMoving()).Real("distance", yd).Real("wait_yd", tank->GetExactDist2d(GatherWait(run)))
             .Real("tank_hp_pct", tank->GetHealthPct()).Real("seconds", getMSTimeDiff(run.Chain.ChainStartMs, getMSTime()) / 1000.0).Emit();
-        return !cast ? Drew::No : BotTankRules::RunsIn(with, fromAfar) ? Drew::RunsIn : Drew::Stays;
+        return !cast ? Drew::No : BotTankRules::RunsIn(with, fromAfar, BotTankTools::HasGatherSweep(tank)) ? Drew::RunsIn : Drew::Stays;
     }
 
     /// On the walk back to a `Party` stand the puller puts its ground strike on the stand just before it is there: the pack behind it is struck as it closes.
@@ -2224,7 +2226,10 @@ void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* 
         uint32 fighting = 0, waiting = 0;
         bool onePull = true;
         float farYd = 0.0f;
-        for (ObjectGuid const& guid : run.Pack)
+        // The fight before the pull is no part of the committed pack, but for what the chain holds of it.
+        std::set<ObjectGuid> all(run.Pull.Leftover);
+        all.insert(run.Pack.begin(), run.Pack.end());
+        for (ObjectGuid const& guid : all)
         {
             Creature const* const creature = ObjectAccessor::GetCreature(*tank, guid);
             if (!creature || !creature->IsAlive())
@@ -2234,6 +2239,8 @@ void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* 
                 ++fighting;
                 continue;
             }
+            if (std::find(run.Pack.begin(), run.Pack.end(), guid) == run.Pack.end())
+                continue;
             BotDungeonRoute::Pull const* const pull = route->PullOfSpawn(creature->GetSpawnId());
             ++waiting;
             onePull = onePull && pull && pull->Number == run.Pull.OverlapPull;
@@ -2242,6 +2249,7 @@ void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* 
         return BotPullApproach::FightStays(fighting, waiting && onePull, farYd, sBotDungeonMgr->ChainStandOf(run.MapId, chain).Kind == BotDungeonMgr::ChainStandKind::Party);
     }();
     bool const brings = head && !carryBoss && BotPullApproach::BringsToFight(gathersMore && !stays, run.Pull.OverlapPull != 0, !run.Pull.OverlapBoss.IsEmpty(), !run.Pull.Leftover.empty());
+    uint32 const guideChain = chain;
     if (brings)
     {
         chain = BESIDE_CHAIN_BIT | run.Pull.OverlapPull;
@@ -2464,6 +2472,7 @@ void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* 
             });
 
         run.Chain.ChainId = chain;
+        run.Chain.GuideChain = guideChain;
         run.Chain.ChainGathering = true;
         run.Chain.ChainFighting = false;
         run.Chain.ChainStartMs = now ? now : 1;
@@ -2810,7 +2819,7 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
             run.Chain.ChainSkipped.insert(leg.Members.begin(), leg.Members.end());
             // What the way was closed to is no part of a chain that is done: the next commit on it gathers what is left.
             if (std::string_view(done) == "no_way" && run.Pull.WalkCarryBoss.IsEmpty())
-                run.Chain.ChainsDone.erase(run.Chain.ChainId);
+                run.Chain.ChainsDone.erase(run.Chain.GuideChain);
             RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "skip").Str("why", done).UInt("chain", run.Chain.ChainId)
                 .UInt("entry", target->GetEntry()).Str("name", target->GetName()).UInt("spawn_id", uint32(target->GetSpawnId()))
                 .UInt("members", leg.Members.size()).Real("distance", tank->GetExactDist(target)).Emit();
@@ -3164,7 +3173,7 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
                 BotForcesOrders::TakeWay(controller, run, tank, others, target, false, taken, fits, why);
                 // Nothing of the gather is drawn: its chain stays open, and the way's pack is gathered with what fits beside it.
                 if (gather)
-                    run.Chain.ChainsDone.erase(run.Chain.ChainId);
+                    run.Chain.ChainsDone.erase(run.Chain.GuideChain);
                 EndPlan(board, tank, run, now, "way_pull", OrderState::Cancelled, Reason::OtherOrder, "way_pull");
                 BotPullerOrders::LetGo(controller, run, OrderState::Cancelled, Reason::OtherOrder, now);
                 return;

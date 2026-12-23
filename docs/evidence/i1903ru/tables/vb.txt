@@ -1,0 +1,9 @@
+logs 72 length {14: 79} last first blow after the stand p50/75/90 3.5 7.5 9.6 hardest 5 s begin p25/50/75 2.0 5.0 8.0
+   hardest 5 s covered {('3 s before', 10): 0.35, ('3 s before', 14): 0.62, ('at the stand', 10): 0.47, ('at the stand', 14): 0.82, ('2 s after', 10): 0.54, ('2 s after', 14): 0.79} share of the hits from 3 s before to 15 s after covered {('3 s before', 10): 0.52, ('3 s before', 14): 0.78, ('at the stand', 10): 0.6, ('at the stand', 14): 0.83, ('2 s after', 10): 0.61, ('2 s after', 14): 0.79}
+ours 42 length {} last first blow after the stand p50/75/90 2.8 8.6 10.6 hardest 5 s begin p25/50/75 -0.5 7.0 8.5
+   hardest 5 s covered {('3 s before', 10): 0.43, ('3 s before', 14): 0.48, ('at the stand', 10): 0.31, ('at the stand', 14): 0.64, ('2 s after', 10): 0.31, ('2 s after', 14): 0.67} share of the hits from 3 s before to 15 s after covered {('3 s before', 10): 0.51, ('3 s before', 14): 0.73, ('at the stand', 10): 0.51, ('at the stand', 14): 0.78, ('2 s after', 10): 0.55, ('2 s after', 14): 0.74}
+start against the stand: hardest 5 s covered, hits covered of those from 3 s before to 15 s after, for a 14 s aura
+logs 72 -4: 0.56/0.71 | -3: 0.62/0.78 | -2: 0.75/0.79 | -1.5: 0.79/0.81 | -1: 0.82/0.81 | -0.5: 0.81/0.82 | 0: 0.82/0.83 | 1: 0.85/0.85 | 2: 0.79/0.79 | 3: 0.74/0.72
+ours 42 -4: 0.48/0.66 | -3: 0.48/0.73 | -2: 0.64/0.77 | -1.5: 0.71/0.79 | -1: 0.69/0.81 | -0.5: 0.67/0.81 | 0: 0.64/0.78 | 1: 0.71/0.80 | 2: 0.67/0.74 | 3: 0.60/0.68
+ours party stand 8 -4: 0.25/0.62 | -3: 0.25/0.70 | -2: 0.38/0.70 | -1.5: 0.62/0.75 | -1: 0.38/0.78 | -0.5: 0.38/0.76 | 0: 0.50/0.72 | 1: 0.75/0.75 | 2: 0.75/0.74 | 3: 0.75/0.73
+[]

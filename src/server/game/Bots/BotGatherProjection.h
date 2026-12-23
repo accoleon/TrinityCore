@@ -70,9 +70,11 @@ namespace BotGatherProjection
     // the chances of each on its own, and the chance of the whole stays under BESIDE_WHOLE_CHANCE (`TakesTogether`).
     constexpr double BESIDE_ADDED_CHANCE = 0.05;
     constexpr double BESIDE_WHOLE_CHANCE = 0.35;
-    // The share of the stand's loss the tank takes from the creatures it draws until the stand: they run after it, and its
-    // Stagger pays out later.
-    constexpr double DRAW_TANK_SHARE = 0.35;
+    // The share of the whole fight's hits a second a creature deals the tank from its entry in combat to the stand, measured over the draws of
+    // recorded gathers: it runs to a tank that comes to meet it, strikes, and falls behind. A tank that defers its damage (Stagger) pays most of
+    // that out after the stand.
+    constexpr double DRAW_TANK_SHARE = 0.85;
+    constexpr double DRAW_DEFERRED_SHARE = 0.35;
     // The own healing (Leech, talents, the healer's spells on itself) of the members beside the tank follows the damage the party deals, not
     // the loss it answers: together it is OWN_OTHER of the damage on one creature times the damage over that to the OWN_OTHER_EXP,
     // overhealing included (at full health it is lost). Until the stand it gives DRAW_OWN_SHARE of the stand's. The tank's is its `TankKit`'s.
@@ -145,7 +147,7 @@ namespace BotGatherProjection
     struct Shield { double FirstSec = 0.0; double RepeatSec = 0.0; double HoldSec = 0.0; double Amount = 0.0; };
 
     /// One creature of a projected fight: its health, its raw damage a second on the tank and on the other members, the
-    /// spike it takes from one member alone (unhealed: what decides whom the party strikes first), the second after the first creature fights at which it is in the fight (0 = drawn first), and whether the tank draws it. A drawn creature hits the tank at DRAW_TANK_SHARE and the
+    /// spike it takes from one member alone (unhealed: what decides whom the party strikes first), the second after the first creature fights at which it is in the fight (0 = drawn first), and whether the tank draws it. A drawn creature hits the tank at `TankKit::DrawShare` and the
     /// party strikes it at DRAW_DAMAGE_SHARE until the stand; one the party already fights is in reach from its arrival at its full rates. Its rates hold no
     /// damage of its interruptible casts: \a Casts are walked one by one (`CastClock`). \a MaxHealth bounds what a heal gives back. \a Summons: the health the party has to
     /// deal with besides its own (what a summoned creature hits for is in its summoner's rates). \a PartySpike: its spike when one of its casts
@@ -490,6 +492,7 @@ namespace BotGatherProjection
         double HealHealth = 0.0;    // and of its maximum health a second (a heal on a cooldown)
         double Spread = 0.0;        // the deviation over 5 s of one creature's part of its loss less the healing, over that part's mean
         double ReachSlope = 0.0;    // `ReachAt`'s growth over the damage a second (after armor) in units of its maximum health; 0: none
+        double DrawShare = DRAW_TANK_SHARE;     // of the rows' damage, what the creatures it draws deal it until the stand (no part of the row)
 
         /// The factor on Reach while \a rows damage a second comes to a tank of \a maxHealth: its shields and its deferral take a part that grows
         /// less than the damage does, so more of a heavy fight reaches its health than of a light one. Reach is that of the mean fight.
@@ -607,7 +610,7 @@ namespace BotGatherProjection
     }
 
     /// Steps \a fight for its members: each creature alive
-    /// and arrived hits the members at its rates (`Target::Drawn`: the tank at DRAW_TANK_SHARE of them until the stand). A member's
+    /// and arrived hits the members at its rates (`Target::Drawn`: the tank at its kit's `DrawShare` of them until the stand). A member's
     /// own healing answers its loss first: `OwnHealing` of the damage on the creatures in reach, and DRAW_OWN_SHARE of what the
     /// drawn ones add to it at the stand. The rest is the need the healing answers, and what it misses empties the members' pools in
     /// proportion to their need; capacity to spare fills them in proportion to the health they miss. The members' `DeathsPerSec` add up over
@@ -618,6 +621,8 @@ namespace BotGatherProjection
         int first = -1;
         double deaths = 0.0;
         std::size_t const others = std::max<std::size_t>(1, std::count_if(bodies.begin(), bodies.end(), [](Body const& b) { return !b.Tank; }));
+        auto const drawer = std::find_if(bodies.begin(), bodies.end(), [](Body const& b) { return b.Tank; });
+        double const drawShare = drawer != bodies.end() ? drawer->Kit.DrawShare : DRAW_TANK_SHARE;
         std::vector<double> need(bodies.size()), loss(bodies.size()), own(bodies.size()), reached(bodies.size());
         SimResult const result = Walk(fight, std::move(targets), LethalSpike(bodies),
             [&](double t, std::vector<Target> const& creatures, std::size_t alive, std::size_t reach, double pace, CastClock const& casts)
@@ -628,7 +633,7 @@ namespace BotGatherProjection
             {
                 if (target.Health <= 0.0 || target.ArriveSec > t)
                     continue;
-                double const tank = target.Tank * target.Enraged() * (draws && target.Drawn ? DRAW_TANK_SHARE : 1.0), other = target.Other * target.Enraged();
+                double const tank = target.Tank * target.Enraged() * (draws && target.Drawn ? drawShare : 1.0), other = target.Other * target.Enraged();
                 tankRate += tank;
                 otherRate += other;
                 tankSquares += tank * tank;

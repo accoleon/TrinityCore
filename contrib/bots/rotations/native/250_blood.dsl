@@ -46,10 +46,10 @@ when in_combat and knows(48792) and self_deadly and (tank_hit_ms(50) < 0 or self
 when in_combat and knows(55233) and self_deadly and (tank_hit_ms(50) < 0 or tank_hit_ms(50) >= 25000 or self_hp_pct <= 40) and not has_aura(48792) and not has_aura(55233) and ready(55233) -> cast 55233
 # 4. Defensives: Icebound Fortitude 48792 never on top of Vampiric Blood 55233; Vampiric Blood whenever
 #    it is ready and enemies stand at the tank (Red Thirst returns it after some 30 sec; SimulationCraft and the logged +24 player, 1.7 casts a
-#    minute), on the gather walk only when hurt or in the last 3 s before the stand (`stand_in_ms`); Death Strike 49998 as the heal. While deaths to come within 25 s bring the enemies on it
+#    minute), on the gather walk only when hurt or in the last 1.5 s before the stand (`stand_in_ms`); Death Strike 49998 as the heal. While deaths to come within 25 s bring the enemies on it
 #    enrages worth two more creatures (`enrage_surge_ms(200)`), Vampiric Blood is kept for the stacks unless health is at 40 percent.
 when in_combat and knows(48792) and self_hp_pct <= 35 and not has_aura(55233) and ready(48792) -> cast 48792
-when in_combat and knows(55233) and (tank_hit_ms(50) < 0 or tank_hit_ms(50) >= 25000 or self_hp_pct <= 40) and ((attackers >= 1 and pull_gather != 1) or (attackers >= 4 and stand_in_ms >= 0 and stand_in_ms <= 3000) or self_hp_pct <= 60) and not has_aura(55233) and not has_aura(48792) and ready(55233) and (self_hp_pct <= 40 or enrage_surge_ms(200) <= 0 or enrage_surge_ms(200) >= 25000) -> cast 55233
+when in_combat and knows(55233) and (tank_hit_ms(50) < 0 or tank_hit_ms(50) >= 25000 or self_hp_pct <= 40) and ((attackers >= 1 and pull_gather != 1) or (attackers >= 4 and stand_in_ms >= 0 and stand_in_ms <= 1500) or self_hp_pct <= 60) and not has_aura(55233) and not has_aura(48792) and ready(55233) and (self_hp_pct <= 40 or enrage_surge_ms(200) <= 0 or enrage_surge_ms(200) >= 25000) -> cast 55233
 # Anti-Magic Shell 48707 (it returns Runic Power for what it absorbs) and Lichborne 49039 (leech) nearly on cooldown while the pack is on the tank, Death Pact 48743
 # at half health: the logged +24 player casts them 18, 18 and 7 times in 30 minutes, at 60-100, 64-100 and 32-65 percent health.
 # A boss cast that is not physical and takes half the tank's health or more (`magic_tank_hit_ms`) gets Anti-Magic Shell instead: kept for it, cast just before it.

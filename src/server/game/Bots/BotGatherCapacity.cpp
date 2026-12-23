@@ -393,6 +393,7 @@ namespace
             fit.TankReachWeight = SEED_REACH_SEC;
             fit.TankOwnWeight = SEED_REACH_SEC;
         }
+        fit.Tank.DrawShare = BotTankTools::DefersDamage(tank) ? DRAW_DEFERRED_SHARE : DRAW_TANK_SHARE;
         Player* const healer = HealerOf(Members(tank), tank);
         // A dead healer keeps its place: only another one changes the rows.
         if (uint32 const spec = SpecOf(healer); !fit.PartyHealWeight || (healer && fit.HealerSpec != spec))
@@ -2266,13 +2267,13 @@ void BotGatherCapacity::Sample(Party& party, Player* tank, BotDungeonMgr::Run& r
         {
             double const creatureSec = double(guids.size()) * TRACK_MS / 1000.0;
             s.Entries[entry].CreatureSec += creatureSec;
-            // As in the projection: what the tank draws reaches it at DRAW_TANK_SHARE until the stand, the fight beside it in full.
+            // As in the projection: what the tank draws reaches it at its kit's `DrawShare` until the stand, the fight beside it in full.
             bool const draws = d.Open && d.FirstFightMs && !d.StackedMs;
             for (ObjectGuid const& guid : guids)
             {
                 double const sec = Enraged(tank->GetMap()->GetCreature(guid)) * TRACK_MS / 1000.0;
                 s.Entries[entry].EnragedSec += sec;
-                s.Entries[entry].TankSec += draws && !d.Beside.count(guid) ? sec * DRAW_TANK_SHARE : sec;
+                s.Entries[entry].TankSec += draws && !d.Beside.count(guid) ? sec * party.Fit.Tank.DrawShare : sec;
             }
         }
 
@@ -2380,7 +2381,7 @@ void BotGatherCapacity::Sample(Party& party, Player* tank, BotDungeonMgr::Run& r
             if (!alive)
             {
                 double const seconds = getMSTimeDiff(d.FirstFightMs, now) / 1000.0;
-                double const standSec = run.Chain.StandAtMs && run.Chain.ChainId == d.Chain ? getMSTimeDiff(run.Chain.StandAtMs, now) / 1000.0 : -1.0;
+                double const standSec = run.Chain.StandAtMs && run.Chain.GuideChain == d.Chain ? getMSTimeDiff(run.Chain.StandAtMs, now) / 1000.0 : -1.0;
                 bool clean = true;
                 std::ostringstream seen;
                 for (MemberProj const& p : d.Proj)
