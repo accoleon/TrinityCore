@@ -182,3 +182,8 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 
 -- Alonsus Faol outside the chapel gives Scarlet Power (86842): he is its quest giver.
 UPDATE `creature_template` SET `npcflag` = `npcflag` | 2 WHERE `entry` = 237601;
+
+-- The three quests are given one after another.
+INSERT IGNORE INTO `quest_template_addon` (`ID`) VALUES (86842);
+UPDATE `quest_template_addon` SET `PrevQuestID` = 86840 WHERE `ID` = 86841;
+UPDATE `quest_template_addon` SET `PrevQuestID` = 86841 WHERE `ID` = 86842;
