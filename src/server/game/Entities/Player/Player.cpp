@@ -17035,6 +17035,11 @@ bool Player::IsQuestInteractionDeniedBySummon(Creature const* creature) const
 
 void Player::DespawnPrivateSummons()
 {
+    // A private vehicle the player rides is left first. Despawned under its rider, the passenger's removal despawns it
+    // again while it uninstalls, and the vehicle kit is deleted while its seats are still being walked.
+    if (Unit const* vehicle = GetVehicleBase(); vehicle && _privateSummons.count(vehicle->GetGUID()))
+        ExitVehicle();
+
     GuidUnorderedSet summons = std::move(_privateSummons);
     _privateSummons.clear();
     for (ObjectGuid const& guid : summons)
