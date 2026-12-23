@@ -2479,8 +2479,8 @@ void BotQuestMgr::DoBoundTalk(Player* bot, State& state, BotGuideStep const& ste
 
     // The row's own objective nothing in the world data credits (a client-side mechanic: a skill track window, a dragon
     // glyph, a trait learned in the client's UI) is credited at the row's point.
-    // An objective the row's NPC spell click credits is left to that click until BOUND_TALK_MAX_UNCREDITED clicks in
-    // a row credited nothing; then the skip takes it.
+    // An objective the row's NPC spell click or gossip option credits is left to that interaction until
+    // BOUND_TALK_MAX_UNCREDITED tries in a row credited nothing; then the skip takes it.
     bool clickCredits = false;
     if (step.NpcId && step.QuestId && step.ObjectiveIndex >= 1
         && sObjectMgr->GetSpellClickInfoMapBounds(step.NpcId).begin() != sObjectMgr->GetSpellClickInfoMapBounds(step.NpcId).end())
@@ -2488,8 +2488,14 @@ void BotQuestMgr::DoBoundTalk(Player* bot, State& state, BotGuideStep const& ste
             clickCredits = own->Type == QUEST_OBJECTIVE_MONSTER && uint32(own->ObjectID) != step.NpcId
                 && ((GetCreatureSpawnPoints(uint32(own->ObjectID)).empty() && SpellClickCanCreditEntry(step.NpcId, uint32(own->ObjectID)))
                     || SpellClickCreditsEntry(step.NpcId, uint32(own->ObjectID)));
+    bool gossipCredits = false;
+    if (step.NpcId && step.QuestId && step.ObjectiveIndex >= 1 && state.PaidGossipAttempts < BOUND_TALK_MAX_UNCREDITED)
+        if (QuestObjective const* own = GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex))
+            gossipCredits = own->Type == QUEST_OBJECTIVE_MONSTER && uint32(own->ObjectID) != step.NpcId
+                && GossipSelectSpellCreditsEntry(step.NpcId, uint32(own->ObjectID))
+                && bot->FindNearestCreature(step.NpcId, BOT_NPC_SEARCH_RANGE);
     bool const clickTriesLeft = state.BoundTalkTryStep != state.Step || state.BoundTalkTries < BOUND_TALK_MAX_UNCREDITED;
-    if ((!clickCredits || !clickTriesLeft) && MechanicSkipRowObjective(bot, state, step))
+    if (((!clickCredits && !gossipCredits) || !clickTriesLeft) && MechanicSkipRowObjective(bot, state, step))
         return;
 
     // An interaction that leaves the quest's objective total unchanged is counted; past BOUND_TALK_MAX_UNCREDITED of
@@ -2614,6 +2620,11 @@ void BotQuestMgr::DoBoundTalk(Player* bot, State& state, BotGuideStep const& ste
         // No objective names the NPC: its SmartAI gossip option starts what credits the quest (a spar).
         if (!needsInteraction && questId && CreditStepQuestSmartGossip(bot, state, step, questId))
             return;
+
+        // The crediting gossip cannot be picked (the NPC is busy, away from home or offers no option): a stall, so the
+        // quiet window retries count it and the mechanic skip takes the row after BOUND_TALK_MAX_UNCREDITED of them.
+        if (gossipCredits)
+            state.ObjectiveCreditStalled = true;
 
         // The row's NPC offers no crediting option, but a same-name creature at the row's point does: that creature is
         // the one the row means.

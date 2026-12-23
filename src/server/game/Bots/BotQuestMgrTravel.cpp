@@ -2356,6 +2356,46 @@ namespace BotQuestDetail
         return false;
     }
 
+    bool GossipSelectSpellCreditsEntry(uint32 npcEntry, uint32 creditEntry)
+    {
+        CreatureTemplate const* creatureTemplate = sObjectMgr->GetCreatureTemplate(npcEntry);
+        if (!creatureTemplate || creatureTemplate->AIName != "SmartAI")
+            return false;
+        SmartAIEventList const events = sSmartScriptMgr->GetScript(int32(npcEntry), SMART_SCRIPT_TYPE_CREATURE);
+        auto const credits = [creditEntry](SmartScriptHolder const& holder)
+        {
+            switch (holder.action.type)
+            {
+                case SMART_ACTION_CAST:
+                case SMART_ACTION_SELF_CAST:
+                case SMART_ACTION_INVOKER_CAST:
+                    return SpellCreditsEntry(holder.action.cast.spell, creditEntry);
+                case SMART_ACTION_CROSS_CAST:
+                    return SpellCreditsEntry(holder.action.crossCast.spell, creditEntry);
+                default:
+                    return false;
+            }
+        };
+        for (SmartScriptHolder const& holder : events)
+        {
+            if (holder.event.type != SMART_EVENT_GOSSIP_SELECT)
+                continue;
+            if (credits(holder))
+                return true;
+            uint32 link = holder.link;
+            for (uint32 hop = 0; link && hop < 8; ++hop)
+            {
+                auto const next = std::ranges::find_if(events, [link](SmartScriptHolder const& h) { return h.event_id == link; });
+                if (next == events.end())
+                    break;
+                if (credits(*next))
+                    return true;
+                link = next->link;
+            }
+        }
+        return false;
+    }
+
     /// True when \a spellId credits \a entry: a KILL_CREDIT/KILL_CREDIT2 effect naming it, its own or one of the
     /// spell its TRIGGER_SPELL/FORCE_CAST/FORCE_CAST_2 effects cast (a gameobject's use spell that makes its user
     /// cast the credit spell), two levels deep; or the SmartAI spell-hit credit of a creature the spell's target
