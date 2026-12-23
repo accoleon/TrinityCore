@@ -1,0 +1,2 @@
+db "SELECT COUNT(*) FROM character_queststatus_objectives o JOIN characters c ON c.guid=o.guid WHERE c.name IN ('Cocoonwar','Cocoonmag','Cocoonpri') AND o.quest=82799 AND o.data=6" == 3
+db "SELECT COUNT(*) FROM bot_stopped b JOIN characters c ON c.guid=b.guid WHERE c.name IN ('Cocoonwar','Cocoonmag','Cocoonpri')" == 0

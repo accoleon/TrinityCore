@@ -1,0 +1,30 @@
+nav-links report mode: 6 route pair(s), cap 74 polygons, tolerance 7y, mmaps /home/accoleon/wowmidnight/data/mmaps
+nothing was written: no DB, no file, no mmap change
+
+map 2552  FOLLOWABLE      NORMAL           pit to 1571/-55.9
+    from (  1586.400, -2405.700,   -27.300) -> tile(9,6)#3764 dheight 1.626
+    to   (  1571.130, -2452.540,   -55.886) -> tile(9,6)#3349 dheight 0.95
+    corridor found in 17 polygons (cap 74)
+map 2552  FOLLOWABLE      NORMAL           low cave (bot leg z) to 1571/-55.9
+    from (  1609.000, -2465.000,   -51.300) -> tile(9,7)#93 dheight 1.068
+    to   (  1571.130, -2452.540,   -55.886) -> tile(9,6)#3349 dheight 0.95
+    corridor found in 7 polygons (cap 74)
+map 2552  FOLLOWABLE      NORMAL           1575/-52 worker to 1571/-55.9
+    from (  1575.160, -2479.800,   -52.070) -> tile(9,6)#3262 dheight 0.259
+    to   (  1571.130, -2452.540,   -55.886) -> tile(9,6)#3349 dheight 0.95
+    corridor found in 5 polygons (cap 74)
+map 2552  FOLLOWABLE      NORMAL           pit to 1611/-15
+    from (  1586.400, -2405.700,   -27.300) -> tile(9,6)#3764 dheight 1.626
+    to   (  1611.510, -2447.950,   -14.966) -> tile(9,7)#118 dheight 0.218
+    corridor found in 11 polygons (cap 74)
+map 2552  FOLLOWABLE      NORMAL           pit to 1576/-33
+    from (  1586.400, -2405.700,   -27.300) -> tile(9,6)#3764 dheight 1.626
+    to   (  1576.910, -2384.380,   -32.974) -> tile(9,6)#3382 dheight 0.832
+    corridor found in 7 polygons (cap 74)
+map 2552  FOLLOWABLE      NORMAL           pit to 1550/-25.7
+    from (  1586.400, -2405.700,   -27.300) -> tile(9,6)#3764 dheight 1.626
+    to   (  1550.840, -2421.770,   -25.729) -> tile(9,6)#3000 dheight 0.985
+    corridor found in 6 polygons (cap 74)
+
+summary: FOLLOWABLE=6
+cost: tiles loaded 2, portal edges unresolved 0, portal edges matched by fallback direction 0
