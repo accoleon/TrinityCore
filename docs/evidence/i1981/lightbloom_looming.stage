@@ -1,0 +1,31 @@
+defaults
+  level 81
+  goal questing
+
+bot Bloompal human male paladin retribution
+  gear provision dps normal
+  quests rewarded 86740
+  quest 86741 held
+  at 0 7290 -4249 84.5
+  route "Leveling Guides\Midnight (80-90)\Story Campaigns\Eversong Woods (Story Only)" step 24
+
+bot Bloommag gnome female mage frost
+  gear provision dps normal
+  quests rewarded 86740
+  quest 86741 held
+  at 0 7290 -4249 84.5
+  route "Leveling Guides\Midnight (80-90)\Story Campaigns\Eversong Woods (Story Only)" step 24
+
+bot Bloomwar dwarf male warrior fury
+  gear provision dps normal
+  quests rewarded 86740
+  quest 86741 held
+  at 0 7290 -4249 84.5
+  route "Leveling Guides\Midnight (80-90)\Story Campaigns\Eversong Woods (Story Only)" step 24
+
+bot Bloomhun nightelf female hunter beastmastery
+  gear provision dps normal
+  quests rewarded 86740
+  quest 86741 held
+  at 0 7290 -4249 84.5
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 186

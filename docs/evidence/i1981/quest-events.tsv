@@ -1,0 +1,43 @@
+id	guid	utc	event	payload
+1463	95	2026-12-23 12:11:13	quest.staged	{"quest":86741,"verb":"add","status":3}
+1492	95	2026-12-23 12:11:13	cursor.staged	{"guide":"Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Eversong Woods (Story Only)","step":37,"step_order":24,"cleared_stop":false,"restage":false}
+1528	95	2026-12-23 12:11:14	interact.gossip	{"step":37,"entry":236743,"guid":"Creature-0-1-0-0-236743-00000001A2","quest":86741,"result":"credited","kind":"bound_step","menu":912046737,"option":0,"gossip_option_id":133725,"picked_by":"step_gossip_id","option_text":"Let's follow the trail you found.","submenu_picks":0,"last_menu":0,"last_gossip_option_id":0,"last_option_text":"","total_from":0,"total_to":1,"attempt":1,"attempts_max":12}
+1565	95	2026-12-23 12:11:14	quest.objective	{"step":37,"quest":86741,"objective":461601,"objective_type":0,"object":240539,"from":0,"to":1,"required":1}
+1566	95	2026-12-23 12:11:14	step.bound	{"step":37,"kind":"complete","guide":"Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Eversong Woods (Story Only)","quest":86741,"objective":1,"action":"talk","group_first":37,"group_end":38}
+1674	95	2026-12-23 12:11:33	quest.objective	{"step":39,"quest":86741,"objective":459491,"objective_type":19,"object":36898,"from":0,"to":1,"required":0}
+1696	95	2026-12-23 12:11:38	quest.objective	{"step":40,"quest":86741,"objective":461603,"objective_type":19,"object":36899,"from":0,"to":1,"required":0}
+1697	95	2026-12-23 12:11:38	quest.objective	{"step":40,"quest":86741,"objective":461604,"objective_type":0,"object":244261,"from":0,"to":1,"required":1}
+2251	95	2026-12-23 12:13:14	quest.objective	{"step":42,"quest":86741,"objective":461618,"objective_type":0,"object":244383,"from":0,"to":1,"required":1}
+2273	95	2026-12-23 12:13:18	quest.objective	{"step":43,"quest":86741,"objective":461599,"objective_type":0,"object":240555,"from":0,"to":1,"required":1}
+2274	95	2026-12-23 12:13:18	quest.objectives_done	{"step":43,"quest":86741}
+2283	95	2026-12-23 12:13:18	quest.turned_in	{"step":45,"quest":86741,"quest_level":81,"to":"npc","entry":236903,"xp":11900,"reward_item":0}
+1530	96	2026-12-23 12:11:14	quest.staged	{"quest":86741,"verb":"add","status":3}
+1579	96	2026-12-23 12:11:14	cursor.staged	{"guide":"Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Eversong Woods (Story Only)","step":37,"step_order":24,"cleared_stop":false,"restage":false}
+1596	96	2026-12-23 12:11:14	interact.gossip	{"step":37,"entry":236743,"guid":"Creature-0-1-0-0-236743-00000001A2","quest":86741,"result":"credited","kind":"bound_step","menu":912046737,"option":0,"gossip_option_id":133725,"picked_by":"step_gossip_id","option_text":"Let's follow the trail you found.","submenu_picks":0,"last_menu":0,"last_gossip_option_id":0,"last_option_text":"","total_from":0,"total_to":1,"attempt":1,"attempts_max":12}
+1614	96	2026-12-23 12:11:14	quest.objective	{"step":37,"quest":86741,"objective":461601,"objective_type":0,"object":240539,"from":0,"to":1,"required":1}
+1615	96	2026-12-23 12:11:14	step.bound	{"step":37,"kind":"complete","guide":"Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Eversong Woods (Story Only)","quest":86741,"objective":1,"action":"talk","group_first":37,"group_end":38}
+1762	96	2026-12-23 12:11:42	quest.objective	{"step":39,"quest":86741,"objective":459491,"objective_type":19,"object":36898,"from":0,"to":1,"required":0}
+1807	96	2026-12-23 12:11:47	quest.objective	{"step":40,"quest":86741,"objective":461603,"objective_type":19,"object":36899,"from":0,"to":1,"required":0}
+1808	96	2026-12-23 12:11:47	quest.objective	{"step":40,"quest":86741,"objective":461604,"objective_type":0,"object":244261,"from":0,"to":1,"required":1}
+2146	96	2026-12-23 12:12:38	quest.objective	{"step":42,"quest":86741,"objective":461618,"objective_type":0,"object":244383,"from":0,"to":1,"required":1}
+2155	96	2026-12-23 12:12:39	quest.objective	{"step":43,"quest":86741,"objective":461599,"objective_type":0,"object":240555,"from":0,"to":1,"required":1}
+2156	96	2026-12-23 12:12:39	quest.objectives_done	{"step":43,"quest":86741}
+2164	96	2026-12-23 12:12:39	quest.turned_in	{"step":45,"quest":86741,"quest_level":81,"to":"npc","entry":236903,"xp":11900,"reward_item":0}
+1531	97	2026-12-23 12:11:14	quest.staged	{"quest":86741,"verb":"add","status":3}
+1582	97	2026-12-23 12:11:14	cursor.staged	{"guide":"Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Eversong Woods (Story Only)","step":37,"step_order":24,"cleared_stop":false,"restage":false}
+1589	97	2026-12-23 12:11:14	interact.gossip	{"step":37,"entry":236743,"guid":"Creature-0-1-0-0-236743-00000001A2","quest":86741,"result":"credited","kind":"bound_step","menu":912046737,"option":0,"gossip_option_id":133725,"picked_by":"step_gossip_id","option_text":"Let's follow the trail you found.","submenu_picks":0,"last_menu":0,"last_gossip_option_id":0,"last_option_text":"","total_from":0,"total_to":1,"attempt":1,"attempts_max":12}
+1602	97	2026-12-23 12:11:14	quest.objective	{"step":37,"quest":86741,"objective":461601,"objective_type":0,"object":240539,"from":0,"to":1,"required":1}
+1603	97	2026-12-23 12:11:14	step.bound	{"step":37,"kind":"complete","guide":"Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Eversong Woods (Story Only)","quest":86741,"objective":1,"action":"talk","group_first":37,"group_end":38}
+1685	97	2026-12-23 12:11:34	quest.objective	{"step":39,"quest":86741,"objective":459491,"objective_type":19,"object":36898,"from":0,"to":1,"required":0}
+1710	97	2026-12-23 12:11:38	quest.objective	{"step":40,"quest":86741,"objective":461603,"objective_type":19,"object":36899,"from":0,"to":1,"required":0}
+1711	97	2026-12-23 12:11:38	quest.objective	{"step":40,"quest":86741,"objective":461604,"objective_type":0,"object":244261,"from":0,"to":1,"required":1}
+1916	97	2026-12-23 12:11:56	quest.objective	{"step":42,"quest":86741,"objective":461618,"objective_type":0,"object":244383,"from":0,"to":1,"required":1}
+1957	97	2026-12-23 12:12:00	quest.objective	{"step":43,"quest":86741,"objective":461599,"objective_type":0,"object":240555,"from":0,"to":1,"required":1}
+1958	97	2026-12-23 12:12:00	quest.objectives_done	{"step":43,"quest":86741}
+1967	97	2026-12-23 12:12:01	quest.turned_in	{"step":45,"quest":86741,"quest_level":81,"to":"npc","entry":236903,"xp":11900,"reward_item":0}
+1560	98	2026-12-23 12:11:14	quest.staged	{"quest":86741,"verb":"add","status":3}
+1592	98	2026-12-23 12:11:14	cursor.staged	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":320,"step_order":186,"cleared_stop":false,"restage":false}
+1600	98	2026-12-23 12:11:14	interact.gossip	{"step":320,"entry":236743,"guid":"Creature-0-1-0-0-236743-00000001A2","quest":86741,"result":"credited","kind":"bound_step","menu":912046737,"option":0,"gossip_option_id":133725,"picked_by":"step_gossip_id","option_text":"Let's follow the trail you found.","submenu_picks":0,"last_menu":0,"last_gossip_option_id":0,"last_option_text":"","total_from":0,"total_to":1,"attempt":1,"attempts_max":12}
+1626	98	2026-12-23 12:11:14	quest.objective	{"step":320,"quest":86741,"objective":461601,"objective_type":0,"object":240539,"from":0,"to":1,"required":1}
+1627	98	2026-12-23 12:11:14	step.bound	{"step":320,"kind":"complete","guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","quest":86741,"objective":1,"action":"talk","group_first":320,"group_end":321}
+1724	98	2026-12-23 12:11:39	quest.objective	{"step":328,"quest":86741,"objective":459491,"objective_type":19,"object":36898,"from":0,"to":1,"required":0}
