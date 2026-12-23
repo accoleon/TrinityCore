@@ -1058,7 +1058,8 @@ bool Unit::HasBreakableByDamageCrowdControlAura(Unit const* excludeCasterChannel
 
     if (victim->GetTypeId() != TYPEID_PLAYER && (!victim->IsControlledByPlayer() || victim->IsVehicle()))
     {
-        victim->ToCreature()->SetTappedBy(attacker);
+        if (attacker) // an aura whose caster is gone does not untap
+            victim->ToCreature()->SetTappedBy(attacker);
 
         if (!attacker || attacker->IsControlledByPlayer())
             victim->ToCreature()->LowerPlayerDamageReq(health < damageTaken ?  health : damageTaken);
@@ -12312,6 +12313,11 @@ void Unit::SetMeleeAnimKitId(uint16 animKitId)
                 sScriptMgr->OnPlayerKilledByCreature(killerCre, killed);
         }
     }
+
+    // a pet's blow or the last tick of a despawned caster's aura is the kill of the owner or of the first tapper
+    if (creature && (!attacker || !attacker->IsPlayer()))
+        if (Player* killerPlr = player ? player : tappers.empty() ? nullptr : tappers.front())
+            sScriptMgr->OnCreatureKill(killerPlr, creature);
 }
 
 void Unit::SetControlled(bool apply, UnitState state)
