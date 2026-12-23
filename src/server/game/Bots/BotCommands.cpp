@@ -89,6 +89,7 @@ EndScriptData */
 #include "PathGenerator.h"
 #include "PhasingHandler.h"
 #include "Player.h"
+#include "PreyHuntMgr.h"
 #include "MMapManager.h"
 #include "DetourNavMeshQuery.h"
 #include "DetourCommon.h"
@@ -696,6 +697,8 @@ public:
             { "dummies", HandleBotsDummiesCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             // The console's `.damage` for a HEALTH_PCT staging - an enemy near a bot set to a health percent.
             { "enemyhp", HandleBotsEnemyHpCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
+            // `.bots prey <bot> status|table|accept <quest>|use|complete`: one step of a Prey hunt, done by the bot as a client does it.
+            { "prey", HandleBotsPreyCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "open", HandleBotsOpenCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "combat", HandleBotsCombatCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             // The party enemy ability timeline.
@@ -2107,6 +2110,107 @@ public:
             handler->SetSentErrorMessage(true);
         }
         return bot;
+    }
+
+    // .bots prey <bot> status|table|accept <quest>|use|complete - a Prey hunt's steps through PreyHuntMgr: the bot opens the
+    // Hunt Table beside it, accepts a target from it, uses its nearest hunt object in reach (a click, or an attack on a
+    // hostile one) and turns the hunt in from the quest log. `status` prints the hunt and the bot's own objects.
+    static bool HandleBotsPreyCommand(ChatHandler* handler, std::string_view botName, std::string_view action, Optional<uint32> questId)
+    {
+        static constexpr std::array<char const*, 9> ObjectNames =
+        {
+            "CoalescingAnguish", "CoalescedAnguish", "Trap", "Remnant", "Ambusher", "AmbushTrail", "WoundedPrey", "Crystal", "Target"
+        };
+        static constexpr uint32 NPC_HUNT_TABLE = 245824;
+
+        Player* bot = FindStagedBot(handler, botName);
+        if (!bot)
+            return false;
+
+        auto fail = [&](std::string const& message)
+        {
+            handler->SendSysMessage(message);
+            handler->SetSentErrorMessage(true);
+            return false;
+        };
+
+        if (action == "status")
+        {
+            Optional<Prey::HuntStatus> const status = sPreyHuntMgr->GetHuntStatus(bot);
+            if (!status)
+            {
+                handler->SendSysMessage(Trinity::StringFormat("prey {}: no hunt, at table {}", bot->GetName(), sPreyHuntMgr->IsAtHuntTable(bot) ? 1 : 0));
+                return true;
+            }
+            handler->SendSysMessage(Trinity::StringFormat("prey {}: quest {} stage {} progress {}/{} in zone {} ambushed {} combat {} alive {} hp {:.0f} crystal {:.1f} {:.1f} {:.1f}",
+                bot->GetName(), status->Target->QuestId, uint32(status->Stage), status->Progress, status->MaxProgress, sPreyHuntMgr->IsInHuntZone(bot) ? 1 : 0,
+                sPreyHuntMgr->IsAmbushed(bot) ? 1 : 0, bot->IsInCombat() ? 1 : 0, bot->IsAlive() ? 1 : 0, bot->GetHealthPct(),
+                status->Target->Crystal.GetPositionX(), status->Target->Crystal.GetPositionY(), status->Target->Crystal.GetPositionZ()));
+            for (Prey::HuntObject const& object : sPreyHuntMgr->GetHuntObjects(bot))
+                handler->SendSysMessage(Trinity::StringFormat("object {} {:.1f} {:.1f} {:.1f} dist {:.1f} {}", ObjectNames[size_t(object.Type)], object.Pos.GetPositionX(),
+                    object.Pos.GetPositionY(), object.Pos.GetPositionZ(), bot->GetExactDist(object.Pos), object.Guid.ToString()));
+            return true;
+        }
+
+        if (action == "table")
+        {
+            Creature* table = bot->FindNearestCreature(NPC_HUNT_TABLE, 10.0f);
+            if (!table || !table->AI()->OnGossipHello(bot) || !sPreyHuntMgr->IsAtHuntTable(bot))
+                return fail(Trinity::StringFormat("prey {}: no Hunt Table in reach", bot->GetName()));
+            handler->SendSysMessage(Trinity::StringFormat("prey {}: at the Hunt Table", bot->GetName()));
+            return true;
+        }
+
+        if (action == "accept" && questId)
+        {
+            bool const accepted = sPreyHuntMgr->AcceptHunt(bot, *questId);
+            TC_LOG_INFO("server.prey", "Prey hunt: {} asks for quest {} at table {}: {}", bot->GetName(), *questId, sPreyHuntMgr->IsAtHuntTable(bot) ? 1 : 0, accepted ? "accepted" : "refused");
+            handler->SendSysMessage(Trinity::StringFormat("prey {}: quest {} {}", bot->GetName(), *questId, accepted ? "accepted" : "refused"));
+            return true;
+        }
+
+        if (action == "complete")
+        {
+            bool const completed = sPreyHuntMgr->CompleteHunt(bot);
+            handler->SendSysMessage(Trinity::StringFormat("prey {}: {}", bot->GetName(), completed ? "turned in" : "nothing to turn in"));
+            return true;
+        }
+
+        if (action == "use")
+        {
+            std::vector<Prey::HuntObject> objects = sPreyHuntMgr->GetHuntObjects(bot);
+            std::ranges::sort(objects, {}, [bot](Prey::HuntObject const& object) { return bot->GetExactDist(object.Pos); });
+            for (Prey::HuntObject const& object : objects)
+            {
+                if (object.Type == Prey::ObjectType::AmbushTrail)
+                    continue;
+
+                if (object.Type == Prey::ObjectType::Remnant)
+                {
+                    GameObject* go = ObjectAccessor::GetGameObject(*bot, object.Guid);
+                    if (!go || !go->IsWithinDistInMap(bot, INTERACTION_DISTANCE))
+                        continue;
+                    go->Use(bot);
+                }
+                else
+                {
+                    Creature* creature = ObjectAccessor::GetCreature(*bot, object.Guid);
+                    if (!creature)
+                        continue;
+                    if (creature->IsHostileTo(bot))
+                        bot->Attack(creature, true);
+                    else if (creature->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK) && creature->IsWithinDistInMap(bot, creature->GetCombatReach() + 4.0f))
+                        creature->HandleSpellClick(bot);
+                    else
+                        continue;
+                }
+                handler->SendSysMessage(Trinity::StringFormat("prey {}: used {}", bot->GetName(), ObjectNames[size_t(object.Type)]));
+                return true;
+            }
+            return fail(Trinity::StringFormat("prey {}: no hunt object in reach", bot->GetName()));
+        }
+
+        return fail("Usage: .bots prey <bot> status|table|accept <quest>|use|complete");
     }
 
     static Quest const* FindStagedQuest(ChatHandler* handler, uint32 questId)

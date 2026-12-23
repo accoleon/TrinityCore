@@ -1,0 +1,25 @@
+# Four level 90 hunters beside the Hunt Table in Astalor's Sanctum (Silvermoon City): one for the client, three bots.
+defaults
+  level 90
+  goal none
+  quests rewarded 90806 92926 92945 93043 93086
+  at 0 8551.5 -4924.5 25.6
+
+bot Preycam human male paladin retribution
+  gear provision dps mplus 2
+  .bots cast Preycam 1271434
+
+bot Preytank human male warrior protection
+  gear provision tank mplus 2
+  .bots cast Preytank 1271434
+
+bot Preyheal human female priest holy
+  gear provision healer mplus 2
+  .bots cast Preyheal 1271434
+
+bot Preydps human male mage frost
+  gear provision dps mplus 2
+  .bots cast Preydps 1271434
+
+party Preycam
+  camera Preycam manual

@@ -20,6 +20,7 @@
 #include "DB2Stores.h"
 #include "ObjectMgr.h"
 #include "Player.h"
+#include "PreyHuntMgr.h"
 
 void WorldSession::HandleCheckIsAdventureMapPoiValid(WorldPackets::AdventureMap::CheckIsAdventureMapPoiValid& checkIsAdventureMapPoiValid)
 {
@@ -63,6 +64,9 @@ void WorldSession::HandleAdventureMapStartQuest(WorldPackets::AdventureMap::Adve
     });
 
     if (itr == sAdventureMapPOIStore.end())
+        return;
+
+    if (sPreyHuntMgr->IsHuntQuest(quest->GetQuestId()) && !sPreyHuntMgr->CanAcceptHunt(_player, quest->GetQuestId()))
         return;
 
     if (_player->CanTakeQuest(quest, true))

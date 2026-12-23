@@ -1,0 +1,1143 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+
+#include "PreyHuntMgr.h"
+#include "AdventureMapPackets.h"
+#include "Creature.h"
+#include "CreatureAI.h"
+#include "DB2Stores.h"
+#include "DatabaseEnv.h"
+#include "GameObject.h"
+#include "GameTime.h"
+#include "GossipDef.h"
+#include "Log.h"
+#include "Map.h"
+#include "NPCPackets.h"
+#include "ObjectAccessor.h"
+#include "ObjectMgr.h"
+#include "PathGenerator.h"
+#include "PhasingHandler.h"
+#include "Player.h"
+#include "QuestDef.h"
+#include "Random.h"
+#include "TemporarySummon.h"
+#include "Timer.h"
+#include "World.h"
+#include "WorldSession.h"
+#include "WorldStateMgr.h"
+#include <algorithm>
+#include <mutex>
+
+using namespace Prey;
+
+namespace
+{
+enum PreyDataElements : uint32
+{
+    ELEMENT_TARGET          = 137,
+    ELEMENT_DIFFICULTY      = 140,
+    ELEMENT_ZONE            = 141,
+    ELEMENT_PROGRESS        = 143,
+    ELEMENT_STAGE           = 144,
+    ELEMENT_MAX_PROGRESS    = 462
+};
+
+enum PreySpells : uint32
+{
+    SPELL_RESET_DATA                = 1240631,
+    SPELL_ON_THE_HUNT               = 1241102,
+    SPELL_HUNT_YOUR_PREY_CREDIT     = 1241319,
+    SPELL_AMBUSH_BLOCKER            = 1241566,
+    SPELL_ACTIVE_AMBUSH             = 1241561,
+    SPELL_FALLBACK                  = 1241601,
+    SPELL_MAP_VALIDATION            = 1241863,
+    SPELL_DISARM_TRAP               = 1242005,
+    SPELL_ASTALORS_CHALLENGE        = 1248063,
+    SPELL_PERSONAL_PHASE            = 1248794,
+    SPELL_FINAL_STRIKE              = 1259096,
+    SPELL_AMBUSH                    = 1259781,
+    SPELL_RECOVERING_STRENGTH       = 1260245,
+    SPELL_RIPOSTE                   = 1260432,
+    SPELL_PERSONAL_PHASE_CLEANUP    = 1269688,
+    SPELL_EMPOWER_ANGUISH           = 1270993,
+    SPELL_KILL_CLEANUP              = 1272851,
+    SPELL_ACTIVE_HUNT               = 1277861,
+    SPELL_AMBUSH_ALERT              = 1282933
+};
+
+enum PreyCreatures : uint32
+{
+    CREDIT_TRAP_DISARMED            = 248877,
+    CREDIT_TARGET_SELECTED          = 250486,
+    CREDIT_TARGET_SLAIN             = 253450,
+    NPC_COALESCING_ANGUISH          = 257203,
+    NPC_COALESCED_ANGUISH           = 257205,
+    NPC_AMBUSH_TRAIL                = 271689
+};
+
+constexpr uint32 GO_REMNANT_OF_ANGUISH = 555631;
+constexpr uint32 ITEM_DISARMED_TRAP = 255825;
+constexpr uint32 CURRENCY_REMNANT_OF_ANGUISH = 3392;
+constexpr uint32 PHASE_PREY_PERSONAL = 27237;
+constexpr int32 GOSSIP_NPC_OPTION_HUNT_TABLE = 59105;
+
+constexpr int32 WORLD_STATE_OFFER_BASE = 28969;
+constexpr uint8 WORLD_STATE_OFFER_COUNT = 30;
+constexpr uint8 MAX_DIFFICULTY = 3;
+
+constexpr Milliseconds UPDATE_INTERVAL = 500ms;
+constexpr Milliseconds AMBUSH_DURATION = 60s;
+constexpr Milliseconds FALLBACK_DURATION = 2s;
+constexpr Milliseconds TRAIL_DURATION = 65s;
+constexpr Milliseconds WOUNDED_DURATION = 30s;
+constexpr Milliseconds REMNANT_DURATION = 300s;
+constexpr Milliseconds OBJECT_DURATION = 10min;
+constexpr Milliseconds TARGET_DELAY = 3s;
+constexpr float HUNT_TABLE_RANGE = 10.0f;
+constexpr float OBJECT_LOSE_DISTANCE = 200.0f;
+constexpr float CRYSTAL_SPAWN_DISTANCE = 120.0f;
+constexpr float TARGET_LEASH_DISTANCE = 100.0f;
+constexpr float TRAP_SPRING_DISTANCE = 1.5f;
+constexpr float TRAIL_REACH_DISTANCE = 4.0f;
+constexpr float AMBUSH_FLEE_HEALTH_PCT = 50.0f;
+
+constexpr std::array<char const*, size_t(Activity::Max)> ActivityNames =
+{
+    "rare kill", "treasure", "world quest", "coalescing anguish", "trap disarmed", "remnant of anguish", "ambush survived", "riposte"
+};
+
+uint32 GetElement(Player const* player, uint32 element)
+{
+    std::variant<int64, float> value = player->GetDataElementCharacter(element);
+    if (int64 const* intValue = std::get_if<int64>(&value))
+        return uint32(*intValue);
+    return 0;
+}
+
+void SetElement(Player* player, uint32 element, uint32 value)
+{
+    player->SetDataElementCharacter(element, int64(value));
+}
+
+bool IsPreyObjectDespawned(Player const* player, HuntObject const& object)
+{
+    if (object.Type == ObjectType::Remnant)
+        return !ObjectAccessor::GetGameObject(*player, object.Guid);
+    return !ObjectAccessor::GetCreature(*player, object.Guid);
+}
+
+void Despawn(Player* player, HuntObject const& object, Milliseconds delay = 0ms)
+{
+    if (object.Type == ObjectType::Remnant)
+    {
+        if (GameObject* go = ObjectAccessor::GetGameObject(*player, object.Guid))
+            go->DespawnOrUnsummon(delay);
+    }
+    else if (Creature* creature = ObjectAccessor::GetCreature(*player, object.Guid))
+        creature->DespawnOrUnsummon(delay);
+}
+}
+
+struct PreyHuntMgr::Hunt
+{
+    HuntTarget const* Target = nullptr;
+    std::vector<HuntObject> Objects;
+    GuidUnorderedSet OpenedChests;
+    TimePoint NextObject = TimePoint::min();
+    TimePoint NextAmbushRoll = TimePoint::min();
+    TimePoint AmbushEnd = TimePoint::min();
+    TimePoint TargetSpawn = TimePoint::max();
+    bool AmbusherFlees = false;
+    bool Scheduled = false;
+
+    HuntObject* Find(ObjectType type)
+    {
+        auto itr = std::ranges::find(Objects, type, &HuntObject::Type);
+        return itr != Objects.end() ? &*itr : nullptr;
+    }
+
+    HuntObject const* Find(ObjectGuid guid) const
+    {
+        auto itr = std::ranges::find(Objects, guid, &HuntObject::Guid);
+        return itr != Objects.end() ? &*itr : nullptr;
+    }
+
+    void Forget(ObjectGuid guid)
+    {
+        std::erase_if(Objects, [guid](HuntObject const& object) { return object.Guid == guid; });
+    }
+
+    Creature* Summon(Player* player, ObjectType type, uint32 entry, Position const& pos, TempSummonType despawnType, Milliseconds duration)
+    {
+        TempSummon* summon = player->SummonCreature(entry, pos, despawnType, duration, 0, 0, player->GetGUID());
+        if (summon)
+            Objects.push_back({ .Type = type, .Guid = summon->GetGUID(), .Pos = pos });
+        else
+            TC_LOG_ERROR("server.prey", "Prey hunt: creature {} of {}'s hunt could not be summoned at {}", entry, player->GetName(), pos.ToString());
+        return summon;
+    }
+};
+
+class PreyHuntMgr::UpdateEvent : public BasicEvent
+{
+public:
+    UpdateEvent(Player* player, std::shared_ptr<Hunt> hunt) : _player(player), _hunt(std::move(hunt)) { }
+
+    bool Execute(uint64 /*e_time*/, uint32 /*p_time*/) override
+    {
+        // a hunt that ended, or that a new one replaced, stops here
+        if (sPreyHuntMgr->GetHunt(_player) != _hunt)
+            return true;
+
+        if (_player->IsInWorld() && !_player->IsBeingTeleported())
+            sPreyHuntMgr->Update(_player, *_hunt);
+
+        _player->m_Events.AddEvent(this, _player->m_Events.CalculateTime(UPDATE_INTERVAL));
+        return false;
+    }
+
+    void Abort(uint64 /*e_time*/) override
+    {
+        _hunt->Scheduled = false;
+    }
+
+private:
+    Player* _player;
+    std::shared_ptr<Hunt> _hunt;
+};
+
+PreyHuntMgr::PreyHuntMgr() = default;
+PreyHuntMgr::~PreyHuntMgr() = default;
+
+PreyHuntMgr* PreyHuntMgr::Instance()
+{
+    static PreyHuntMgr instance;
+    return &instance;
+}
+
+void PreyHuntMgr::LoadFromDB()
+{
+    uint32 oldMSTime = getMSTime();
+
+    _zones.clear();
+    _targets.clear();
+    _values.clear();
+    _questIds.clear();
+
+    if (QueryResult result = WorldDatabase.Query("SELECT Zone, MapID, AreaID FROM prey_hunt_zone"))
+    {
+        do
+        {
+            Field* fields = result->Fetch();
+            HuntZone zone;
+            zone.Zone = fields[0].GetUInt8();
+            zone.MapId = fields[1].GetUInt32();
+            zone.AreaId = fields[2].GetUInt32();
+            if (!zone.Zone || !sMapStore.LookupEntry(zone.MapId) || !sAreaTableStore.LookupEntry(zone.AreaId))
+            {
+                TC_LOG_ERROR("sql.sql", "Table `prey_hunt_zone` has zone {} with map {} or area {} that does not exist, skipped", zone.Zone, zone.MapId, zone.AreaId);
+                continue;
+            }
+            _zones.push_back(zone);
+        } while (result->NextRow());
+    }
+
+    //                                                          0           1         2           3              4           5         6            7                  8                 9                10
+    if (QueryResult result = WorldDatabase.Query("SELECT Difficulty, MaxProgress, RareKill, Treasure, WorldQuest, CoalescingAnguish, TrapDisarmed, RemnantOfAnguish, AmbushSurvived, Riposte, AmbushLost, "
+    //         11            12                13          14                  15           16              17                 18                 19
+        "AmbushChance, TrapAmbushChance, TrapDamage, DisarmedTrapChance, ObjectCount, ObjectInterval, ObjectMinDistance, ObjectMaxDistance, RemnantCurrency FROM prey_hunt_value"))
+    {
+        do
+        {
+            Field* fields = result->Fetch();
+            HuntValues values;
+            values.MaxProgress = fields[1].GetUInt16();
+            for (size_t i = 0; i < values.Progress.size(); ++i)
+                values.Progress[i] = fields[2 + i].GetUInt16();
+            values.AmbushLost = fields[10].GetUInt16();
+            values.AmbushChance = fields[11].GetFloat();
+            values.TrapAmbushChance = fields[12].GetFloat();
+            values.TrapDamage = fields[13].GetFloat();
+            values.DisarmedTrapChance = fields[14].GetFloat();
+            values.ObjectCount = fields[15].GetUInt8();
+            values.ObjectInterval = Seconds(fields[16].GetUInt16());
+            values.ObjectMinDistance = fields[17].GetFloat();
+            values.ObjectMaxDistance = fields[18].GetFloat();
+            values.RemnantCurrency = fields[19].GetUInt16();
+            if (!values.MaxProgress)
+            {
+                TC_LOG_ERROR("sql.sql", "Table `prey_hunt_value` has difficulty {} with MaxProgress 0, skipped", fields[0].GetUInt8());
+                continue;
+            }
+            _values[fields[0].GetUInt8()] = values;
+        } while (result->NextRow());
+    }
+
+    //                                                     0       1     2           3            4         5         6         7             8            9              10
+    if (QueryResult result = WorldDatabase.Query("SELECT QuestID, Zone, Difficulty, TargetIndex, CrystalX, CrystalY, CrystalZ, CrystalEntry, TargetEntry, AmbusherEntry, TrapEntry FROM prey_hunt_target ORDER BY TargetIndex"))
+    {
+        do
+        {
+            Field* fields = result->Fetch();
+            HuntTarget target;
+            target.QuestId = fields[0].GetUInt32();
+            target.Zone = fields[1].GetUInt8();
+            target.Difficulty = HuntDifficulty(fields[2].GetUInt8());
+            target.TargetIndex = fields[3].GetUInt8();
+            target.CrystalEntry = fields[7].GetUInt32();
+            target.TargetEntry = fields[8].GetUInt32();
+            target.AmbusherEntry = fields[9].GetUInt32();
+            target.TrapEntry = fields[10].GetUInt32();
+
+            HuntZone const* zone = GetZone(target.Zone);
+            bool valid = zone && _values.contains(uint8(target.Difficulty)) && sObjectMgr->GetQuestTemplate(target.QuestId)
+                && target.TargetIndex && target.TargetIndex <= WORLD_STATE_OFFER_COUNT;
+            for (uint32 entry : { target.CrystalEntry, target.TargetEntry, target.AmbusherEntry, target.TrapEntry })
+                valid = valid && sObjectMgr->GetCreatureTemplate(entry);
+            if (!valid)
+            {
+                TC_LOG_ERROR("sql.sql", "Table `prey_hunt_target` has quest {} zone {} with an unknown quest, zone, difficulty, target index or creature, skipped", target.QuestId, target.Zone);
+                continue;
+            }
+
+            target.Crystal = WorldLocation(zone->MapId, fields[4].GetFloat(), fields[5].GetFloat(), fields[6].GetFloat());
+            _questIds.insert(target.QuestId);
+            _targets.push_back(target);
+        } while (result->NextRow());
+    }
+
+    TC_LOG_INFO("server.loading", ">> Loaded {} Prey hunt targets in {} ms", _targets.size(), GetMSTimeDiffToNow(oldMSTime));
+}
+
+void PreyHuntMgr::UpdateOffers()
+{
+    // The table offers one target per zone and difficulty. They change with the daily reset, an estimate: no source
+    // gives the period.
+    uint32 const period = uint32(sWorld->GetNextDailyQuestsResetTime() / DAY);
+
+    std::array<int32, WORLD_STATE_OFFER_COUNT> offers = { };
+    for (HuntZone const& zone : _zones)
+    {
+        for (uint8 difficulty = 1; difficulty <= MAX_DIFFICULTY; ++difficulty)
+        {
+            std::vector<HuntTarget const*> candidates;
+            for (HuntTarget const& target : _targets)
+                if (target.Zone == zone.Zone && uint8(target.Difficulty) == difficulty && !offers[target.TargetIndex - 1])
+                    candidates.push_back(&target);
+
+            if (!candidates.empty())
+                offers[candidates[period % candidates.size()]->TargetIndex - 1] = 3 * (zone.Zone - 1) + difficulty;
+        }
+    }
+
+    for (size_t i = 0; i < offers.size(); ++i)
+        WorldStateMgr::SetValue(WORLD_STATE_OFFER_BASE + int32(i) + 1, offers[i], false, nullptr);
+}
+
+bool PreyHuntMgr::OpenHuntTable(Player* player, Creature* table)
+{
+    if (!player->IsAlive() || !player->IsWithinDistInMap(table, HUNT_TABLE_RANGE))
+        return false;
+
+    player->CastSpell(player, SPELL_MAP_VALIDATION, true);
+    player->PlayerTalkClass->GetInteractionData().StartInteraction(table->GetGUID(), PlayerInteractionType::AdventureMap);
+
+    WorldPackets::NPC::GossipOptionNPCInteraction npcInteraction;
+    npcInteraction.GossipGUID = table->GetGUID();
+    npcInteraction.GossipNpcOptionID = GOSSIP_NPC_OPTION_HUNT_TABLE;
+    player->SendDirectMessage(npcInteraction.Write());
+
+    TC_LOG_INFO("server.prey", "Prey hunt: {} opened the Hunt Table", player->GetName());
+    return true;
+}
+
+bool PreyHuntMgr::IsAtHuntTable(Player const* player) const
+{
+    return player->HasAura(SPELL_MAP_VALIDATION);
+}
+
+bool PreyHuntMgr::UpdateHuntTable(Player* player, Creature const* table)
+{
+    if (player->PlayerTalkClass->GetInteractionData().IsInteractingWith(table->GetGUID(), PlayerInteractionType::AdventureMap)
+        && player->IsWithinDistInMap(table, HUNT_TABLE_RANGE))
+        return true;
+
+    player->RemoveAurasDueToSpell(SPELL_MAP_VALIDATION);
+    TC_LOG_INFO("server.prey", "Prey hunt: {} left the Hunt Table", player->GetName());
+    return false;
+}
+
+std::vector<HuntTarget const*> PreyHuntMgr::GetOffers() const
+{
+    std::vector<HuntTarget const*> offers;
+    for (HuntTarget const& target : _targets)
+        if (WorldStateMgr::GetValue(WORLD_STATE_OFFER_BASE + target.TargetIndex, nullptr) == 3 * (target.Zone - 1) + int32(target.Difficulty))
+            offers.push_back(&target);
+    return offers;
+}
+
+bool PreyHuntMgr::CanAcceptHunt(Player const* player, uint32 questId) const
+{
+    if (!IsAtHuntTable(player) || GetActiveTarget(player))
+        return false;
+
+    return std::ranges::any_of(GetOffers(), [questId](HuntTarget const* target) { return target->QuestId == questId; });
+}
+
+bool PreyHuntMgr::AcceptHunt(Player* player, uint32 questId)
+{
+    WorldPackets::AdventureMap::AdventureMapStartQuest startQuest{ WorldPacket(CMSG_ADVENTURE_MAP_START_QUEST) };
+    startQuest.QuestID = questId;
+    player->GetSession()->HandleAdventureMapStartQuest(startQuest);
+
+    HuntTarget const* target = GetActiveTarget(player);
+    return target && target->QuestId == questId;
+}
+
+HuntTarget const* PreyHuntMgr::GetActiveTarget(Player const* player) const
+{
+    uint32 const targetIndex = GetElement(player, ELEMENT_TARGET);
+    if (!targetIndex)
+        return nullptr;
+
+    uint32 const difficulty = GetElement(player, ELEMENT_DIFFICULTY);
+    uint32 const zone = GetElement(player, ELEMENT_ZONE);
+    auto itr = std::ranges::find_if(_targets, [=](HuntTarget const& target)
+    {
+        return target.TargetIndex == targetIndex && uint32(target.Difficulty) == difficulty && target.Zone == zone;
+    });
+    return itr != _targets.end() ? &*itr : nullptr;
+}
+
+Optional<HuntStatus> PreyHuntMgr::GetHuntStatus(Player const* player) const
+{
+    HuntTarget const* target = GetActiveTarget(player);
+    if (!target)
+        return {};
+
+    HuntStatus status;
+    status.Target = target;
+    status.Zone = GetZone(target->Zone);
+    status.Progress = GetElement(player, ELEMENT_PROGRESS);
+    status.MaxProgress = GetElement(player, ELEMENT_MAX_PROGRESS);
+    if (player->GetQuestStatus(target->QuestId) == QUEST_STATUS_COMPLETE)
+        status.Stage = Stage::Slain;
+    else if (GetElement(player, ELEMENT_STAGE) == uint32(Stage::Revealed))
+        status.Stage = Stage::Revealed;
+    else
+        status.Stage = Stage::Hunting;
+    return status;
+}
+
+std::vector<HuntObject> PreyHuntMgr::GetHuntObjects(Player const* player) const
+{
+    std::vector<HuntObject> objects;
+    if (std::shared_ptr<Hunt> hunt = GetHunt(player))
+    {
+        objects = hunt->Objects;
+        for (HuntObject& object : objects)
+            if (Creature const* creature = object.Type != ObjectType::Remnant ? ObjectAccessor::GetCreature(*player, object.Guid) : nullptr)
+                object.Pos = creature->GetPosition();
+    }
+    return objects;
+}
+
+bool PreyHuntMgr::IsInHuntZone(Player const* player) const
+{
+    HuntTarget const* target = GetActiveTarget(player);
+    HuntZone const* zone = target ? GetZone(target->Zone) : nullptr;
+    return zone && player->GetMapId() == zone->MapId && DB2Manager::IsInArea(player->GetAreaId(), zone->AreaId);
+}
+
+bool PreyHuntMgr::IsAmbushed(Player const* player) const
+{
+    std::shared_ptr<Hunt> hunt = GetHunt(player);
+    return hunt && hunt->Find(ObjectType::Ambusher);
+}
+
+bool PreyHuntMgr::CompleteHunt(Player* player)
+{
+    HuntTarget const* target = GetActiveTarget(player);
+    Quest const* quest = target ? sObjectMgr->GetQuestTemplate(target->QuestId) : nullptr;
+    if (!quest || player->GetQuestStatus(target->QuestId) != QUEST_STATUS_COMPLETE || !player->CanRewardQuest(quest, false))
+        return false;
+
+    player->RewardQuest(quest, LootItemType::Item, 0, player);
+    return true;
+}
+
+void PreyHuntMgr::OnQuestStatusChange(Player* player, uint32 questId)
+{
+    if (!IsHuntQuest(questId))
+    {
+        Quest const* quest = GetHunt(player) ? sObjectMgr->GetQuestTemplate(questId) : nullptr;
+        if (quest && quest->IsWorldQuest() && player->GetQuestStatus(questId) == QUEST_STATUS_REWARDED && IsInHuntZone(player))
+            if (std::shared_ptr<Hunt> hunt = GetHunt(player))
+                AddProgress(player, *hunt, Activity::WorldQuest);
+        return;
+    }
+
+    HuntTarget const* active = GetActiveTarget(player);
+    if (active && active->QuestId != questId)
+        return;
+
+    if (player->FindQuestSlot(questId) < MAX_QUEST_LOG_SIZE)
+    {
+        if (active)
+            return;
+
+        auto isAccepted = [questId](HuntTarget const* target) { return target->QuestId == questId; };
+        std::vector<HuntTarget const*> const offers = GetOffers();
+        if (auto itr = std::ranges::find_if(offers, isAccepted); itr != offers.end())
+            StartHunt(player, **itr);
+        else
+            TC_LOG_ERROR("server.prey", "Prey hunt: {} took quest {}, which the Hunt Table does not offer; no hunt started", player->GetName(), questId);
+        return;
+    }
+
+    if (!active)
+        return;
+
+    bool const rewarded = player->IsQuestRewarded(questId) || !player->SatisfyQuestWeek(sObjectMgr->GetQuestTemplate(questId), false);
+    ResetHunt(player);
+
+    TC_LOG_INFO("server.prey", "Prey hunt: {} {} quest {}, the hunt's state is reset", player->GetName(), rewarded ? "turned in" : "dropped", questId);
+}
+
+void PreyHuntMgr::OnLogin(Player* player)
+{
+    player->RemoveAurasDueToSpell(SPELL_MAP_VALIDATION);
+
+    if (!GetElement(player, ELEMENT_TARGET))
+        return;
+
+    HuntTarget const* target = GetActiveTarget(player);
+    if (!target || player->FindQuestSlot(target->QuestId) >= MAX_QUEST_LOG_SIZE)
+    {
+        TC_LOG_INFO("server.prey", "Prey hunt: {} no longer has the quest of its hunt, the hunt's state is reset", player->GetName());
+        ResetHunt(player);
+        return;
+    }
+
+    ResumeHunt(player);
+}
+
+void PreyHuntMgr::OnLogout(Player* player)
+{
+    std::shared_ptr<Hunt> hunt;
+    {
+        std::unique_lock lock(_huntsLock);
+        auto itr = _hunts.find(player->GetGUID());
+        if (itr == _hunts.end())
+            return;
+        hunt = std::move(itr->second);
+        _hunts.erase(itr);
+    }
+    if (player->IsInWorld())
+        RemoveObjects(player, *hunt);
+}
+
+void PreyHuntMgr::OnCreatureKill(Player* killer, Creature* killed)
+{
+    CreatureClassifications const classification = killed->GetCreatureClassification();
+    if (classification != CreatureClassifications::Rare && classification != CreatureClassifications::RareElite)
+        return;
+
+    auto credit = [&](Player* player)
+    {
+        std::shared_ptr<Hunt> hunt = GetHunt(player);
+        if (hunt && player->IsAtGroupRewardDistance(killed) && IsInHuntZone(player))
+            AddProgress(player, *hunt, Activity::RareKill);
+    };
+
+    if (!killed->GetTapList().contains(killer->GetGUID()))
+        credit(killer);
+    for (ObjectGuid const& guid : killed->GetTapList())
+        if (Player* player = ObjectAccessor::GetPlayer(*killed, guid))
+            credit(player);
+}
+
+void PreyHuntMgr::OnChestOpened(Player* player, GameObject const* chest)
+{
+    std::shared_ptr<Hunt> hunt = GetHunt(player);
+    if (!hunt || chest->GetGoType() != GAMEOBJECT_TYPE_CHEST || chest->GetGOInfo()->chest.questID || !IsInHuntZone(player))
+        return;
+
+    // an ore vein or a herb is a chest behind a profession lock
+    if (LockEntry const* lock = sLockStore.LookupEntry(chest->GetGOInfo()->GetLockId()))
+        for (size_t i = 0; i < lock->Type.size(); ++i)
+            if (lock->Type[i] == LOCK_KEY_SKILL && SkillByLockType(LockType(lock->Index[i])) != SKILL_NONE)
+                return;
+
+    if (hunt->OpenedChests.insert(chest->GetGUID()).second)
+        AddProgress(player, *hunt, Activity::Treasure);
+}
+
+void PreyHuntMgr::OnObjectUsed(Player* player, Creature* creature, uint32 spellId)
+{
+    std::shared_ptr<Hunt> hunt = GetHunt(player);
+    HuntObject const* found = hunt ? hunt->Find(creature->GetGUID()) : nullptr;
+    if (!found)
+        return;
+
+    HuntObject const object = *found;
+    switch (object.Type)
+    {
+        case ObjectType::CoalescingAnguish:
+            if (spellId != SPELL_EMPOWER_ANGUISH)
+                return;
+            hunt->Forget(object.Guid);
+            if (Creature* add = hunt->Summon(player, ObjectType::CoalescedAnguish, NPC_COALESCED_ANGUISH, creature->GetPosition(), TEMPSUMMON_TIMED_DESPAWN_OUT_OF_COMBAT, 60s))
+            {
+                add->SetFaction(FACTION_MONSTER);
+                add->EngageWithTarget(player);
+            }
+            creature->DespawnOrUnsummon();
+            break;
+        case ObjectType::Trap:
+            if (spellId != SPELL_DISARM_TRAP)
+                return;
+            hunt->Forget(object.Guid);
+            creature->DespawnOrUnsummon();
+            player->KilledMonsterCredit(CREDIT_TRAP_DISARMED);
+            if (roll_chance(GetValues(*hunt->Target).DisarmedTrapChance))
+                player->AddItem(ITEM_DISARMED_TRAP, 1);
+            AddProgress(player, *hunt, Activity::TrapDisarmed);
+            if (roll_chance(GetValues(*hunt->Target).TrapAmbushChance))
+                StartAmbush(player, *hunt, "trap");
+            break;
+        case ObjectType::WoundedPrey:
+            if (spellId != SPELL_RIPOSTE)
+                return;
+            hunt->Forget(object.Guid);
+            creature->RemoveNpcFlag(UNIT_NPC_FLAG_SPELLCLICK);
+            creature->CastSpell(creature, SPELL_FALLBACK);
+            creature->DespawnOrUnsummon(FALLBACK_DURATION);
+            AddProgress(player, *hunt, Activity::Riposte);
+            break;
+        case ObjectType::Crystal:
+            if (spellId != SPELL_ASTALORS_CHALLENGE || hunt->Find(ObjectType::Target) || hunt->TargetSpawn != TimePoint::max())
+                return;
+            creature->RemoveNpcFlag(UNIT_NPC_FLAG_SPELLCLICK);
+            hunt->TargetSpawn = GameTime::Now() + TARGET_DELAY;
+            TC_LOG_INFO("server.prey", "Prey hunt: {} used the crystal, target {} comes in {} s", player->GetName(), hunt->Target->TargetEntry, Seconds(3s).count());
+            break;
+        default:
+            break;
+    }
+}
+
+void PreyHuntMgr::OnRemnantUsed(Player* player, GameObject* remnant)
+{
+    std::shared_ptr<Hunt> hunt = GetHunt(player);
+    if (!hunt || !hunt->Find(remnant->GetGUID()))
+        return;
+
+    hunt->Forget(remnant->GetGUID());
+    remnant->DespawnOrUnsummon();
+    if (uint32 amount = GetValues(*hunt->Target).RemnantCurrency)
+        player->AddCurrency(CURRENCY_REMNANT_OF_ANGUISH, amount, CurrencyGainSource::Loot);
+    AddProgress(player, *hunt, Activity::RemnantOfAnguish);
+}
+
+bool PreyHuntMgr::OnAmbusherDamaged(Creature* ambusher, uint32& damage)
+{
+    Player* player = ObjectAccessor::GetPlayer(*ambusher, ambusher->GetPrivateObjectOwner());
+    std::shared_ptr<Hunt> hunt = player ? GetHunt(player) : nullptr;
+    HuntObject const* object = hunt ? hunt->Find(ambusher->GetGUID()) : nullptr;
+    if (!object || object->Type != ObjectType::Ambusher)
+        return false;
+
+    if (hunt->AmbusherFlees)
+    {
+        damage = 0;
+        return true;
+    }
+
+    uint64 const threshold = ambusher->CountPctFromMaxHealth(AMBUSH_FLEE_HEALTH_PCT);
+    if (ambusher->GetHealth() > threshold + damage)
+        return false;
+
+    damage = ambusher->GetHealth() > threshold ? uint32(ambusher->GetHealth() - threshold) : 0;
+
+    // the next update of the hunt runs the escape, outside the damage event
+    hunt->AmbusherFlees = true;
+    hunt->AmbushEnd = GameTime::Now() + FALLBACK_DURATION;
+    return true;
+}
+
+std::shared_ptr<PreyHuntMgr::Hunt> PreyHuntMgr::GetHunt(Player const* player) const
+{
+    std::shared_lock lock(_huntsLock);
+    auto itr = _hunts.find(player->GetGUID());
+    return itr != _hunts.end() ? itr->second : nullptr;
+}
+
+HuntValues const& PreyHuntMgr::GetValues(HuntTarget const& target) const
+{
+    return _values.at(uint8(target.Difficulty));
+}
+
+HuntZone const* PreyHuntMgr::GetZone(uint8 zone) const
+{
+    auto itr = std::ranges::find(_zones, zone, &HuntZone::Zone);
+    return itr != _zones.end() ? &*itr : nullptr;
+}
+
+void PreyHuntMgr::StartHunt(Player* player, HuntTarget const& target)
+{
+    SetElement(player, ELEMENT_TARGET, target.TargetIndex);
+    SetElement(player, ELEMENT_DIFFICULTY, uint32(target.Difficulty));
+    SetElement(player, ELEMENT_ZONE, target.Zone);
+    SetElement(player, ELEMENT_PROGRESS, 0);
+    SetElement(player, ELEMENT_MAX_PROGRESS, GetValues(target).MaxProgress);
+    SetElement(player, ELEMENT_STAGE, uint32(Stage::Hunting));
+    player->KilledMonsterCredit(CREDIT_TARGET_SELECTED);
+
+    TC_LOG_INFO("server.prey", "Prey hunt: {} accepted quest {} (target {}, zone {}, difficulty {}), progress 0/{}", player->GetName(), target.QuestId,
+        target.TargetIndex, target.Zone, uint32(target.Difficulty), GetValues(target).MaxProgress);
+    ResumeHunt(player);
+}
+
+void PreyHuntMgr::ResumeHunt(Player* player)
+{
+    std::shared_ptr<Hunt> hunt = std::make_shared<Hunt>();
+    hunt->Target = GetActiveTarget(player);
+    {
+        std::unique_lock lock(_huntsLock);
+        _hunts[player->GetGUID()] = hunt;
+    }
+
+    if (Optional<HuntStatus> status = GetHuntStatus(player))
+        TC_LOG_INFO("server.prey", "Prey hunt: {} hunts quest {}, stage {}, progress {}/{}", player->GetName(), hunt->Target->QuestId,
+            uint32(status->Stage), status->Progress, status->MaxProgress);
+    Schedule(player, hunt);
+}
+
+void PreyHuntMgr::Schedule(Player* player, std::shared_ptr<Hunt> const& hunt) const
+{
+    if (hunt->Scheduled)
+        return;
+
+    hunt->Scheduled = true;
+    player->m_Events.AddEventAtOffset(new UpdateEvent(player, hunt), UPDATE_INTERVAL);
+}
+
+void PreyHuntMgr::ResetHunt(Player* player)
+{
+    std::shared_ptr<Hunt> hunt;
+    {
+        std::unique_lock lock(_huntsLock);
+        if (auto itr = _hunts.find(player->GetGUID()); itr != _hunts.end())
+        {
+            hunt = std::move(itr->second);
+            _hunts.erase(itr);
+        }
+    }
+    if (hunt && player->IsInWorld())
+        RemoveObjects(player, *hunt);
+
+    player->CastSpell(player, SPELL_RESET_DATA, true);
+    for (uint32 spellId : { SPELL_ACTIVE_HUNT, SPELL_ON_THE_HUNT, SPELL_FINAL_STRIKE, SPELL_PERSONAL_PHASE, SPELL_AMBUSH_BLOCKER, SPELL_ACTIVE_AMBUSH })
+        player->RemoveAurasDueToSpell(spellId);
+    if (player->IsInWorld())
+        PhasingHandler::OnConditionChange(player);
+}
+
+void PreyHuntMgr::RemoveObjects(Player* player, Hunt& hunt) const
+{
+    for (HuntObject const& object : hunt.Objects)
+        Despawn(player, object);
+    hunt.Objects.clear();
+}
+
+void PreyHuntMgr::AddProgress(Player* player, Hunt& hunt, Activity activity)
+{
+    if (GetElement(player, ELEMENT_STAGE) != uint32(Stage::Hunting))
+        return;
+
+    if (uint32 amount = GetValues(*hunt.Target).Progress[size_t(activity)])
+        SetProgress(player, hunt, GetElement(player, ELEMENT_PROGRESS) + amount, ActivityNames[size_t(activity)]);
+}
+
+void PreyHuntMgr::SetProgress(Player* player, Hunt& hunt, uint32 progress, std::string_view cause)
+{
+    uint32 const maxProgress = GetElement(player, ELEMENT_MAX_PROGRESS);
+    progress = std::min(progress, maxProgress);
+    SetElement(player, ELEMENT_PROGRESS, progress);
+    TC_LOG_INFO("server.prey", "Prey hunt: {} progress {}/{} ({})", player->GetName(), progress, maxProgress, cause);
+
+    if (progress >= maxProgress)
+        Reveal(player, hunt);
+}
+
+void PreyHuntMgr::Reveal(Player* player, Hunt& hunt)
+{
+    SetElement(player, ELEMENT_STAGE, uint32(Stage::Revealed));
+    RemoveObjects(player, hunt);
+    hunt.AmbusherFlees = false;
+    player->RemoveAurasDueToSpell(SPELL_ACTIVE_AMBUSH);
+    player->CastSpell(player, SPELL_HUNT_YOUR_PREY_CREDIT, true);
+
+    TC_LOG_INFO("server.prey", "Prey hunt: {} revealed its target, crystal at {}", player->GetName(), hunt.Target->Crystal.ToString());
+}
+
+void PreyHuntMgr::Update(Player* player, Hunt& hunt)
+{
+    Optional<HuntStatus> const status = GetHuntStatus(player);
+    if (!status)
+        return;
+
+    std::erase_if(hunt.Objects, [player](HuntObject const& object) { return IsPreyObjectDespawned(player, object); });
+
+    if (status->Stage == Stage::Slain)
+        return;
+
+    if (player->IsAlive())
+    {
+        for (uint32 spellId : { SPELL_ACTIVE_HUNT, SPELL_ON_THE_HUNT })
+            if (!player->HasAura(spellId))
+                player->CastSpell(player, spellId, true);
+
+        if (status->Stage == Stage::Revealed)
+        {
+            // Final Strike brings phase 169 in before the personal phase, which alone would hide the unphased world
+            if (!player->HasAura(SPELL_FINAL_STRIKE))
+            {
+                player->CastSpell(player, SPELL_FINAL_STRIKE, true);
+                PhasingHandler::OnConditionChange(player);
+            }
+            if (!player->HasAura(SPELL_PERSONAL_PHASE))
+                player->CastSpell(player, SPELL_PERSONAL_PHASE, true);
+        }
+    }
+
+    if (status->Stage == Stage::Revealed)
+        UpdateFinalFight(player, hunt);
+    else
+        UpdateHunting(player, hunt);
+}
+
+void PreyHuntMgr::UpdateHunting(Player* player, Hunt& hunt)
+{
+    // an ambush runs to its end even when the hunter leaves the zone or dies
+    UpdateAmbush(player, hunt);
+
+    if (HuntObject const* add = hunt.Find(ObjectType::CoalescedAnguish))
+    {
+        Creature const* creature = ObjectAccessor::GetCreature(*player, add->Guid);
+        if (creature && !creature->IsAlive())
+        {
+            hunt.Forget(creature->GetGUID());
+            AddProgress(player, hunt, Activity::CoalescingAnguish);
+        }
+    }
+
+    // full progress above ends this part of the hunt
+    if (!player->IsAlive() || !IsInHuntZone(player) || GetElement(player, ELEMENT_STAGE) != uint32(Stage::Hunting))
+        return;
+
+    std::vector<HuntObject> const objects = hunt.Objects;
+    for (HuntObject const& object : objects)
+    {
+        if (object.Type == ObjectType::Trap && !player->IsMounted() && player->IsWithinDist3d(&object.Pos, TRAP_SPRING_DISTANCE))
+            SpringTrap(player, hunt, object.Guid);
+        else if (object.Type == ObjectType::AmbushTrail && player->IsWithinDist3d(&object.Pos, TRAIL_REACH_DISTANCE))
+        {
+            Despawn(player, object);
+            hunt.Forget(object.Guid);
+            if (Creature* prey = hunt.Summon(player, ObjectType::WoundedPrey, hunt.Target->AmbusherEntry, object.Pos, TEMPSUMMON_TIMED_DESPAWN, WOUNDED_DURATION))
+            {
+                prey->SetReactState(REACT_PASSIVE);
+                prey->SetFaction(FACTION_FRIENDLY);
+                prey->SetImmuneToAll(true);
+                prey->SetNpcFlag(UNIT_NPC_FLAG_SPELLCLICK);
+                prey->CastSpell(prey, SPELL_RECOVERING_STRENGTH, true);
+                TC_LOG_INFO("server.prey", "Prey hunt: {} found the wounded prey, open to a Riposte", player->GetName());
+            }
+        }
+        else if ((object.Type == ObjectType::Trap || object.Type == ObjectType::CoalescingAnguish) && !player->IsWithinDist3d(&object.Pos, OBJECT_LOSE_DISTANCE))
+        {
+            Despawn(player, object);
+            hunt.Forget(object.Guid);
+        }
+    }
+
+    TimePoint const now = GameTime::Now();
+    if (now >= hunt.NextAmbushRoll)
+    {
+        hunt.NextAmbushRoll = now + 1s;
+        if (player->IsInCombat() && !player->HasAura(SPELL_AMBUSH_BLOCKER) && roll_chance(GetValues(*hunt.Target).AmbushChance))
+            StartAmbush(player, hunt, "combat");
+    }
+
+    if (now >= hunt.NextObject)
+        SpawnActivity(player, hunt);
+}
+
+void PreyHuntMgr::SpringTrap(Player* player, Hunt& hunt, ObjectGuid trapGuid)
+{
+    HuntObject const* found = hunt.Find(trapGuid);
+    if (!found)
+        return;
+
+    HuntObject const trap = *found;
+    Despawn(player, trap);
+    hunt.Forget(trapGuid);
+
+    // a trap never kills: the hazard's damage has no source
+    HuntValues const& values = GetValues(*hunt.Target);
+    uint64 const damage = std::min(player->CountPctFromMaxHealth(values.TrapDamage), player->GetHealth() - 1);
+    TC_LOG_INFO("server.prey", "Prey hunt: {} walked into a trap, {} damage", player->GetName(), damage);
+    if (damage)
+        Unit::DealDamage(player, player, uint32(damage), nullptr, SELF_DAMAGE, SPELL_SCHOOL_MASK_SHADOW, nullptr, false);
+
+    SpawnRemnant(player, hunt, trap.Pos);
+    if (roll_chance(values.TrapAmbushChance))
+        StartAmbush(player, hunt, "trap");
+}
+
+void PreyHuntMgr::SpawnRemnant(Player* player, Hunt& hunt, Position const& pos) const
+{
+    if (GameObject* remnant = player->SummonGameObject(GO_REMNANT_OF_ANGUISH, pos, QuaternionData::fromEulerAnglesZYX(pos.GetOrientation(), 0.0f, 0.0f),
+        duration_cast<Seconds>(REMNANT_DURATION), GO_SUMMON_TIMED_DESPAWN, player->GetGUID()))
+        hunt.Objects.push_back({ .Type = ObjectType::Remnant, .Guid = remnant->GetGUID(), .Pos = pos });
+}
+
+void PreyHuntMgr::StartAmbush(Player* player, Hunt& hunt, std::string_view cause)
+{
+    if (GetElement(player, ELEMENT_STAGE) != uint32(Stage::Hunting) || player->HasAura(SPELL_AMBUSH_BLOCKER) || hunt.Find(ObjectType::Ambusher))
+        return;
+
+    Position const pos = player->GetFirstCollisionPosition(12.0f, frand(0.0f, float(2 * M_PI)));
+    Creature* ambusher = hunt.Summon(player, ObjectType::Ambusher, hunt.Target->AmbusherEntry, pos, TEMPSUMMON_TIMED_DESPAWN, AMBUSH_DURATION + 10s);
+    if (!ambusher)
+        return;
+
+    // the blocker takes the active ambush off, so it goes first
+    player->CastSpell(player, SPELL_AMBUSH_BLOCKER, true);
+    player->CastSpell(player, SPELL_ACTIVE_AMBUSH, true);
+    player->CastSpell(player, SPELL_AMBUSH_ALERT, true);
+
+    hunt.AmbusherFlees = false;
+    hunt.AmbushEnd = GameTime::Now() + AMBUSH_DURATION;
+    ambusher->SetFaction(FACTION_MONSTER);
+    ambusher->SetFacingToObject(player);
+    ambusher->CastSpell(ambusher, SPELL_AMBUSH, true);
+    ambusher->TextEmote("Ambushed!", player, true);
+    ambusher->EngageWithTarget(player);
+
+    TC_LOG_INFO("server.prey", "Prey hunt: {} is ambushed by {} ({}), level {}, health {}", player->GetName(), ambusher->GetEntry(), cause,
+        ambusher->GetLevel(), ambusher->GetMaxHealth());
+}
+
+void PreyHuntMgr::UpdateAmbush(Player* player, Hunt& hunt)
+{
+    HuntObject const* found = hunt.Find(ObjectType::Ambusher);
+    if (!found)
+        return;
+
+    HuntObject const object = *found;
+    Creature* ambusher = ObjectAccessor::GetCreature(*player, object.Guid);
+    if (!ambusher)
+        return;
+
+    auto endAmbush = [&](Milliseconds despawnDelay)
+    {
+        hunt.Forget(object.Guid);
+        hunt.AmbusherFlees = false;
+        ambusher->DespawnOrUnsummon(despawnDelay);
+        player->RemoveAurasDueToSpell(SPELL_ACTIVE_AMBUSH);
+    };
+
+    TimePoint const now = GameTime::Now();
+    if (hunt.AmbusherFlees)
+    {
+        if (!ambusher->IsImmuneToAll())
+        {
+            TC_LOG_INFO("server.prey", "Prey hunt: the ambusher of {} flees at {:.1f}% health", player->GetName(), ambusher->GetHealthPct());
+            ambusher->InterruptNonMeleeSpells(false);
+            ambusher->SetReactState(REACT_PASSIVE);
+            ambusher->AttackStop();
+            ambusher->SetImmuneToAll(true, false);
+            ambusher->StopMoving();
+            ambusher->CastSpell(ambusher, SPELL_FALLBACK);
+        }
+
+        if (now < hunt.AmbushEnd)
+            return;
+
+        Position const pos = ambusher->GetPosition();
+        endAmbush(0ms);
+        SpawnRemnant(player, hunt, pos);
+        Position const trail = player->GetFirstCollisionPosition(frand(15.0f, 25.0f), frand(0.0f, float(2 * M_PI)));
+        if (Creature* cloud = hunt.Summon(player, ObjectType::AmbushTrail, NPC_AMBUSH_TRAIL, trail, TEMPSUMMON_TIMED_DESPAWN, TRAIL_DURATION))
+            cloud->SetImmuneToAll(true);
+        AddProgress(player, hunt, Activity::AmbushSurvived);
+        return;
+    }
+
+    if (!player->IsAlive())
+    {
+        endAmbush(0ms);
+        uint32 const progress = GetElement(player, ELEMENT_PROGRESS);
+        SetProgress(player, hunt, progress - std::min(progress, GetValues(*hunt.Target).AmbushLost), "ambush lost");
+        return;
+    }
+
+    if (now >= hunt.AmbushEnd)
+    {
+        TC_LOG_INFO("server.prey", "Prey hunt: the ambusher of {} gave up", player->GetName());
+        endAmbush(0ms);
+    }
+}
+
+void PreyHuntMgr::SpawnActivity(Player* player, Hunt& hunt)
+{
+    HuntValues const& values = GetValues(*hunt.Target);
+    TimePoint const now = GameTime::Now();
+
+    uint32 const crystals = std::ranges::count(hunt.Objects, ObjectType::CoalescingAnguish, &HuntObject::Type);
+    uint32 const traps = std::ranges::count(hunt.Objects, ObjectType::Trap, &HuntObject::Type);
+    if (crystals + traps >= values.ObjectCount || player->IsFlying() || player->IsInFlight() || player->GetTransport())
+    {
+        hunt.NextObject = now + 2s;
+        return;
+    }
+
+    Map* map = player->GetMap();
+    float const angle = frand(0.0f, float(2 * M_PI));
+    float const distance = frand(values.ObjectMinDistance, values.ObjectMaxDistance);
+    float const x = player->GetPositionX() + distance * std::cos(angle);
+    float const y = player->GetPositionY() + distance * std::sin(angle);
+    float const z = map->GetHeight(player->GetPhaseShift(), x, y, player->GetPositionZ() + 20.0f, true, 60.0f);
+
+    // one try per update until a point the hunter can walk to comes up
+    hunt.NextObject = now + 1s;
+    if (z <= INVALID_HEIGHT || map->IsInWater(player->GetPhaseShift(), x, y, z))
+        return;
+
+    PathGenerator path(player);
+    if (!path.CalculatePath(x, y, z) || path.GetPathType() != PATHFIND_NORMAL || path.GetPathLength() > 2.0f * values.ObjectMaxDistance)
+        return;
+
+    bool const isCrystal = crystals <= traps;
+    if (hunt.Summon(player, isCrystal ? ObjectType::CoalescingAnguish : ObjectType::Trap, isCrystal ? uint32(NPC_COALESCING_ANGUISH) : hunt.Target->TrapEntry,
+        Position(x, y, z, frand(0.0f, float(2 * M_PI))), TEMPSUMMON_TIMED_DESPAWN, OBJECT_DURATION))
+        hunt.NextObject = now + values.ObjectInterval;
+}
+
+void PreyHuntMgr::UpdateFinalFight(Player* player, Hunt& hunt)
+{
+    // the crystal and the target stand in the hunter's personal phase only
+    auto summon = [&](ObjectType type, uint32 entry, Position const& pos, TempSummonType despawnType, Milliseconds duration)
+    {
+        Creature* creature = hunt.Summon(player, type, entry, pos, despawnType, duration);
+        if (creature)
+        {
+            PhasingHandler::InitDbPhaseShift(creature->GetPhaseShift(), 0, PHASE_PREY_PERSONAL, 0);
+            PhasingHandler::InitDbPersonalOwnership(creature->GetPhaseShift(), player->GetGUID());
+            creature->UpdateObjectVisibility();
+        }
+        return creature;
+    };
+
+    HuntObject const* crystalObject = hunt.Find(ObjectType::Crystal);
+    Creature* crystal = crystalObject ? ObjectAccessor::GetCreature(*player, crystalObject->Guid) : nullptr;
+
+    auto endFight = [&](Creature* target)
+    {
+        hunt.TargetSpawn = TimePoint::max();
+        if (target)
+        {
+            hunt.Forget(target->GetGUID());
+            target->DespawnOrUnsummon();
+        }
+        if (crystal)
+            crystal->SetNpcFlag(UNIT_NPC_FLAG_SPELLCLICK);
+    };
+
+    if (HuntObject const* targetObject = hunt.Find(ObjectType::Target))
+    {
+        Creature* target = ObjectAccessor::GetCreature(*player, targetObject->Guid);
+        if (!target)
+            return;
+
+        if (!target->IsAlive())
+        {
+            hunt.Forget(target->GetGUID());
+            hunt.TargetSpawn = TimePoint::max();
+            if (crystal)
+            {
+                hunt.Forget(crystal->GetGUID());
+                crystal->DespawnOrUnsummon(5s);
+            }
+            TC_LOG_INFO("server.prey", "Prey hunt: {} killed its target {}", player->GetName(), target->GetEntry());
+            player->KilledMonsterCredit(CREDIT_TARGET_SLAIN);
+            player->CastSpell(player, SPELL_KILL_CLEANUP, true);
+            return;
+        }
+
+        if (!player->IsAlive() || target->IsInEvadeMode() || !player->IsWithinDist(target, TARGET_LEASH_DISTANCE))
+        {
+            TC_LOG_INFO("server.prey", "Prey hunt: {} lost the fight with its target, the crystal can be used again", player->GetName());
+            endFight(target);
+        }
+        return;
+    }
+
+    if (hunt.TargetSpawn != TimePoint::max())
+    {
+        if (!crystal || !player->IsAlive())
+        {
+            endFight(nullptr);
+            return;
+        }
+
+        if (GameTime::Now() < hunt.TargetSpawn)
+            return;
+
+        hunt.TargetSpawn = TimePoint::max();
+        Position const pos = crystal->GetFirstCollisionPosition(6.0f, crystal->GetRelativeAngle(player) + float(M_PI));
+        if (Creature* target = summon(ObjectType::Target, hunt.Target->TargetEntry, pos, TEMPSUMMON_TIMED_DESPAWN_OUT_OF_COMBAT, 120s))
+        {
+            target->SetFaction(FACTION_MONSTER);
+            target->SetFacingToObject(player);
+            target->EngageWithTarget(player);
+            TC_LOG_INFO("server.prey", "Prey hunt: target {} of {} appears, level {}, health {}", target->GetEntry(), player->GetName(), target->GetLevel(), target->GetMaxHealth());
+        }
+        else
+            endFight(nullptr);
+        return;
+    }
+
+    WorldLocation const& point = hunt.Target->Crystal;
+    if (!crystal)
+    {
+        if (player->GetMapId() != point.GetMapId() || !player->IsWithinDist2d(&point, CRYSTAL_SPAWN_DISTANCE))
+            return;
+
+        Position pos = point;
+        float const ground = player->GetMap()->GetHeight(player->GetPhaseShift(), pos.GetPositionX(), pos.GetPositionY(), pos.GetPositionZ() + 5.0f, true, 30.0f);
+        if (ground > INVALID_HEIGHT)
+            pos.m_positionZ = ground;
+        summon(ObjectType::Crystal, hunt.Target->CrystalEntry, pos, TEMPSUMMON_TIMED_DESPAWN, 30min);
+    }
+    else if (!crystal->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK))
+        endFight(nullptr);      // the target despawned before it was killed
+}

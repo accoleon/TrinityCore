@@ -42,6 +42,9 @@ void AddSC_den_of_nalorakk();
 void AddSC_boss_the_venomous_abyss();
 void AddSC_instance_the_venomous_abyss();
 
+// Prey
+void AddSC_quel_thalas_prey_hunt();
+
 // The name of this function should match:
 // void Add${NameOfDirectory}Scripts()
 void AddQuelThalasScripts()
@@ -72,4 +75,7 @@ void AddQuelThalasScripts()
     // The Venomous Abyss
     AddSC_boss_the_venomous_abyss();
     AddSC_instance_the_venomous_abyss();
+
+    // Prey
+    AddSC_quel_thalas_prey_hunt();
 }

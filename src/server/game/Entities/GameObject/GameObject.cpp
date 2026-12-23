@@ -49,6 +49,7 @@
 #include "OutdoorPvPMgr.h"
 #include "PhasingHandler.h"
 #include "PoolMgr.h"
+#include "PreyHuntMgr.h"
 #include "QueryPackets.h"
 #include "SpellAuras.h"
 #include "SpellMgr.h"
@@ -2689,6 +2690,8 @@ void GameObject::Use(Unit* user, bool ignoreCastInProgress /*= false*/)
             Player* player = user->ToPlayer();
             if (!player)
                 return;
+
+            sPreyHuntMgr->OnChestOpened(player, this);
 
             GameObjectTemplate const* info = GetGOInfo();
             if (!m_loot && info->GetLootId())

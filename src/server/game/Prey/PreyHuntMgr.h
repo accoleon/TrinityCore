@@ -1,0 +1,228 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef TRINITYCORE_PREY_HUNT_MGR_H
+#define TRINITYCORE_PREY_HUNT_MGR_H
+
+#include "Define.h"
+#include "Duration.h"
+#include "ObjectGuid.h"
+#include "Optional.h"
+#include "Position.h"
+#include <array>
+#include <memory>
+#include <shared_mutex>
+#include <string_view>
+#include <unordered_map>
+#include <unordered_set>
+#include <vector>
+
+class Creature;
+class GameObject;
+class Player;
+class Quest;
+
+// A Prey hunt: a target taken at the Hunt Table, lured out by activities in its zone and killed at its crystal.
+// The state of a hunt is the hunter's character data elements, which the client's crystal and the PlayerConditions
+// read and the core saves; this manager keeps only the objects that stand in the world for a hunter.
+namespace Prey
+{
+enum class HuntDifficulty : uint8
+{
+    Normal      = 1,
+    Hard        = 2,
+    Nightmare   = 3
+};
+
+enum class Stage : uint8
+{
+    None        = 0,
+    Hunting     = 1,    // the crystal fills
+    Revealed    = 2,    // the target waits at its crystal
+    Slain       = 3     // the quest can be turned in
+};
+
+enum class Activity : uint8
+{
+    RareKill,
+    Treasure,
+    WorldQuest,
+    CoalescingAnguish,
+    TrapDisarmed,
+    RemnantOfAnguish,
+    AmbushSurvived,
+    Riposte,
+    Max
+};
+
+enum class ObjectType : uint8
+{
+    CoalescingAnguish,  // creature: spellclick (Empower Anguish) summons CoalescedAnguish
+    CoalescedAnguish,   // creature: kill it
+    Trap,               // creature: spellclick (Attempting to Disarm Trap); walking into it springs it
+    Remnant,            // gameobject: open it
+    Ambusher,           // creature: survive it, it flees at half its health
+    AmbushTrail,        // creature: walk into it, the wounded prey appears
+    WoundedPrey,        // creature: spellclick (Riposte)
+    Crystal,            // creature: spellclick (Astalor's Challenge) starts the final fight
+    Target              // creature: kill it
+};
+
+struct HuntZone
+{
+    uint8 Zone = 0;
+    uint32 MapId = 0;
+    uint32 AreaId = 0;
+};
+
+struct HuntTarget
+{
+    uint32 QuestId = 0;
+    uint8 Zone = 0;
+    HuntDifficulty Difficulty = HuntDifficulty::Normal;
+    uint8 TargetIndex = 0;
+    WorldLocation Crystal;
+    uint32 CrystalEntry = 0;
+    uint32 TargetEntry = 0;
+    uint32 AmbusherEntry = 0;
+    uint32 TrapEntry = 0;
+};
+
+struct HuntValues
+{
+    uint32 MaxProgress = 0;
+    std::array<uint32, size_t(Activity::Max)> Progress = { };
+    uint32 AmbushLost = 0;
+    float AmbushChance = 0.0f;
+    float TrapAmbushChance = 0.0f;
+    float TrapDamage = 0.0f;
+    float DisarmedTrapChance = 0.0f;
+    uint32 ObjectCount = 0;
+    Seconds ObjectInterval = 0s;
+    float ObjectMinDistance = 0.0f;
+    float ObjectMaxDistance = 0.0f;
+    uint32 RemnantCurrency = 0;
+};
+
+// What a hunter's hunt looks like at one moment
+struct HuntStatus
+{
+    HuntTarget const* Target = nullptr;
+    HuntZone const* Zone = nullptr;
+    Prey::Stage Stage = Prey::Stage::None;
+    uint32 Progress = 0;
+    uint32 MaxProgress = 0;
+};
+
+struct HuntObject
+{
+    ObjectType Type = ObjectType::CoalescingAnguish;
+    ObjectGuid Guid;
+    Position Pos;
+};
+}
+
+class TC_GAME_API PreyHuntMgr
+{
+    PreyHuntMgr();
+    ~PreyHuntMgr();
+
+public:
+    PreyHuntMgr(PreyHuntMgr const&) = delete;
+    PreyHuntMgr(PreyHuntMgr&&) = delete;
+    PreyHuntMgr& operator=(PreyHuntMgr const&) = delete;
+    PreyHuntMgr& operator=(PreyHuntMgr&&) = delete;
+
+    static PreyHuntMgr* Instance();
+
+    void LoadFromDB();
+    // Writes the Hunt Table's offers of the current rotation period into their world states
+    void UpdateOffers();
+
+    // Hunt Table
+    bool OpenHuntTable(Player* player, Creature* table);
+    bool IsAtHuntTable(Player const* player) const;
+    // False once the player closed the map or walked away; the validation aura is then gone
+    bool UpdateHuntTable(Player* player, Creature const* table);
+    std::vector<Prey::HuntTarget const*> GetOffers() const;
+    // Checked for every hunt quest taken from the adventure map: a limit on the number of hunts belongs here
+    bool CanAcceptHunt(Player const* player, uint32 questId) const;
+    // What the client's CMSG_ADVENTURE_MAP_START_QUEST does; refused away from the table
+    bool AcceptHunt(Player* player, uint32 questId);
+
+    // The hunter's own hunt. The thread that updates the hunter calls these.
+    bool HasActiveHunt(Player const* player) const { return GetActiveTarget(player) != nullptr; }
+    Prey::HuntTarget const* GetActiveTarget(Player const* player) const;
+    Optional<Prey::HuntStatus> GetHuntStatus(Player const* player) const;
+    std::vector<Prey::HuntObject> GetHuntObjects(Player const* player) const;
+    bool IsInHuntZone(Player const* player) const;
+    bool IsAmbushed(Player const* player) const;
+
+    // Turns a slain target's quest in, as the quest log's "Click to complete quest" does
+    bool CompleteHunt(Player* player);
+
+    // Events of the hunt
+    bool IsHuntQuest(uint32 questId) const { return _questIds.contains(questId); }
+    void OnQuestStatusChange(Player* player, uint32 questId);
+    void OnLogin(Player* player);
+    void OnLogout(Player* player);
+    void OnCreatureKill(Player* killer, Creature* killed);
+    void OnChestOpened(Player* player, GameObject const* chest);
+    void OnObjectUsed(Player* player, Creature* object, uint32 spellId);
+    void OnRemnantUsed(Player* player, GameObject* remnant);
+    // An ambusher at half its health flees instead of dying: takes the damage below the threshold away. True when it flees.
+    bool OnAmbusherDamaged(Creature* ambusher, uint32& damage);
+
+private:
+    struct Hunt;
+    class UpdateEvent;
+
+    std::shared_ptr<Hunt> GetHunt(Player const* player) const;
+    Prey::HuntValues const& GetValues(Prey::HuntTarget const& target) const;
+    Prey::HuntZone const* GetZone(uint8 zone) const;
+
+    void StartHunt(Player* player, Prey::HuntTarget const& target);
+    void ResumeHunt(Player* player);
+    void ResetHunt(Player* player);
+    void Schedule(Player* player, std::shared_ptr<Hunt> const& hunt) const;
+    void RemoveObjects(Player* player, Hunt& hunt) const;
+
+    void AddProgress(Player* player, Hunt& hunt, Prey::Activity activity);
+    void SetProgress(Player* player, Hunt& hunt, uint32 progress, std::string_view cause);
+    void Reveal(Player* player, Hunt& hunt);
+
+    void Update(Player* player, Hunt& hunt);
+    void UpdateHunting(Player* player, Hunt& hunt);
+    void UpdateAmbush(Player* player, Hunt& hunt);
+    void UpdateFinalFight(Player* player, Hunt& hunt);
+    void SpawnActivity(Player* player, Hunt& hunt);
+    void SpawnRemnant(Player* player, Hunt& hunt, Position const& pos) const;
+    void SpringTrap(Player* player, Hunt& hunt, ObjectGuid trapGuid);
+    void StartAmbush(Player* player, Hunt& hunt, std::string_view cause);
+
+    std::vector<Prey::HuntZone> _zones;
+    std::vector<Prey::HuntTarget> _targets;
+    std::unordered_map<uint8, Prey::HuntValues> _values;
+    std::unordered_set<uint32> _questIds;
+
+    mutable std::shared_mutex _huntsLock;
+    std::unordered_map<ObjectGuid, std::shared_ptr<Hunt>> _hunts;
+};
+
+#define sPreyHuntMgr PreyHuntMgr::Instance()
+
+#endif // TRINITYCORE_PREY_HUNT_MGR_H
