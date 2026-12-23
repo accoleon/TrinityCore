@@ -34,6 +34,7 @@
 #include "MovementGenerator.h"
 #include "MovementPackets.h"
 #include "ObjectAccessor.h"
+#include "PhasingHandler.h"
 #include "Player.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
@@ -241,6 +242,10 @@ void WorldSession::HandleMoveWorldportAck()
 
     player->ResetMap();
     player->SetMap(newMap);
+    // A seamless teleport sends no initial packets, which is where the old map's terrain swaps are replaced otherwise:
+    // with them the position resolves to an area of the old map.
+    if (seamlessTeleport)
+        PhasingHandler::OnMapChange(player);
     player->UpdatePositionData();
 
     WorldPackets::Movement::ResumeToken resumeToken;
