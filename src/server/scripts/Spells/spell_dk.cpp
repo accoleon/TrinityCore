@@ -513,7 +513,7 @@ class spell_dk_blood_boil : public SpellScript
         if (!IsEcho())
             return;
         Unit* caster = GetCaster();
-        if (caster->HasAura(SPELL_HEMOSTASIS_TALENT))
+        if (caster->HasAura(SPELL_HEMOSTASIS_TALENT) && BloodDeathKnightRules::HemostasisStacks(_echoHits++))
             caster->CastSpell(caster, SPELL_DK_HEMOSTASIS, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
         if (GetHitDamage() > 0)
             RuneWeaponsRepeat(caster, GetSpell(), GetHitUnit(), GetHitDamage());
@@ -548,6 +548,7 @@ class spell_dk_blood_boil : public SpellScript
     static constexpr uint32 SPELL_BOILING_POINT = 1265968;
     static constexpr uint32 SPELL_BOILING_POINT_ECHO = 1265982;
     bool _empowered = false;
+    uint32 _echoHits = 0;
 
     void Register() override
     {
@@ -557,6 +558,31 @@ class spell_dk_blood_boil : public SpellScript
         AfterCast += SpellCastFn(spell_dk_blood_boil::HandleBoilingPoint);
         CalcDamage += SpellCalcDamageFn(spell_dk_blood_boil::CalcEchoDamage);
     }
+};
+
+// 273946 - Hemostasis: procs on every enemy Blood Boil hits; the first ones of a cast give the stacks.
+class spell_dk_hemostasis : public AuraScript
+{
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Spell const* spell = eventInfo.GetProcSpell();
+        if (!spell)
+            return false;
+        if (spell->m_castId != _castId)
+        {
+            _castId = spell->m_castId;
+            _hits = 0;
+        }
+        return BloodDeathKnightRules::HemostasisStacks(_hits++);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_dk_hemostasis::CheckProc);
+    }
+
+    ObjectGuid _castId;
+    uint32 _hits = 0;
 };
 
 // 1267044 - Blood Bond
@@ -759,6 +785,14 @@ static uint32 CountDancingRuneWeapons(Unit const* owner)
         if (controlled->GetEntry() == NPC_DK_DANCING_RUNE_WEAPON && controlled->IsAlive())
             ++count;
     return count;
+}
+
+// A rune weapon that leaves takes its stack of 1264407 along; the last one's ends with the buff's duration.
+static void DancingRuneWeaponLeaves(Unit* owner)
+{
+    uint32 const left = CountDancingRuneWeapons(owner);
+    if (Aura* dance = owner->GetAura(1264407); dance && left && left < dance->GetStackAmount())
+        dance->SetStackAmount(uint8(left));
 }
 
 static void DancingRuneWeaponBuffs(Unit* target, int32 duration)
@@ -982,12 +1016,12 @@ static void RuneWeaponsRepeat(Unit* caster, Spell* spell, Unit* struck, double h
 }
 
 // 1264351 - Dance of Midnight (rank 3): "When you consume a Rune you have a chance to call a Dancing Rune Weapon to your aid." The chance is
-// not in the spell data; SimulationCraft uses 12.5% per Rune spent. Rolled once per Rune a cast actually pays (a free Heart Strike or a
-// Crimson Scourge Death and Decay pays none); proc on cast successful (spell_proc).
+// not in the spell data; SimulationCraft uses 12.5%, rolled once per cast of an ability that costs Runes, however many it costs and also when a
+// buff makes it free, which the logged weapons agree with. Proc on cast successful (spell_proc).
 class spell_dk_dance_of_midnight_summon : public AuraScript
 {
     static constexpr uint32 SPELL_DANCE_OF_MIDNIGHT_SUMMON = 1264353;
-    static constexpr float CHANCE_PER_RUNE = 12.5f;
+    static constexpr float CHANCE_PER_CAST = 12.5f;
 
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
@@ -999,26 +1033,23 @@ class spell_dk_dance_of_midnight_summon : public AuraScript
         Spell const* spell = eventInfo.GetProcSpell();
         if (!spell || spell->IsTriggered())
             return false;
-        _runes = spell->GetPowerTypeCostAmount(POWER_RUNES).value_or(0);
-        return _runes > 0;
+        return std::ranges::any_of(spell->GetSpellInfo()->PowerCosts, [](SpellPowerEntry const* cost)
+        {
+            return cost && cost->PowerType == POWER_RUNES && cost->ManaCost > 0;
+        }) && roll_chance(CHANCE_PER_CAST);
     }
 
     void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
     {
         PreventDefaultAction();
         Unit* target = GetTarget();
-        for (int32 i = 0; i < _runes; ++i)
-        {
-            if (!roll_chance(CHANCE_PER_RUNE))
-                continue;
-            // one weapon of the talent at a time: the new one takes the place of the last
-            for (Unit* weapon : DancingRuneWeapons(target, SPELL_DANCE_OF_MIDNIGHT_SUMMON))
-                if (TempSummon* summon = weapon->ToTempSummon())
-                    summon->UnSummon();
-            target->CastSpell(target, SPELL_DANCE_OF_MIDNIGHT_SUMMON, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
-            DancingRuneWeaponBuffs(target, sSpellMgr->AssertSpellInfo(SPELL_DANCE_OF_MIDNIGHT_SUMMON, DIFFICULTY_NONE)->GetDuration());
-            TC_LOG_DEBUG("spells.dk", "Dance of Midnight: {} summoned a rune weapon ({} rune(s) spent by {})", target->GetName(), _runes, eventInfo.GetSpellInfo()->Id);
-        }
+        // one weapon of the talent at a time: the new one takes the place of the last
+        for (Unit* weapon : DancingRuneWeapons(target, SPELL_DANCE_OF_MIDNIGHT_SUMMON))
+            if (TempSummon* summon = weapon->ToTempSummon())
+                summon->UnSummon();
+        target->CastSpell(target, SPELL_DANCE_OF_MIDNIGHT_SUMMON, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+        DancingRuneWeaponBuffs(target, sSpellMgr->AssertSpellInfo(SPELL_DANCE_OF_MIDNIGHT_SUMMON, DIFFICULTY_NONE)->GetDuration());
+        TC_LOG_DEBUG("spells.dk", "Dance of Midnight: {} summoned a rune weapon ({})", target->GetName(), eventInfo.GetSpellInfo()->Id);
     }
 
     void Register() override
@@ -1026,8 +1057,6 @@ class spell_dk_dance_of_midnight_summon : public AuraScript
         DoCheckProc += AuraCheckProcFn(spell_dk_dance_of_midnight_summon::CheckProc);
         OnEffectProc += AuraEffectProcFn(spell_dk_dance_of_midnight_summon::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
     }
-
-    int32 _runes = 0;
 };
 
 // 1264506 - Dance of Midnight (rank 1): while Dancing Rune Weapon 81256 is up, a parried attack grants 1264568 (the next Heart Strike is
@@ -5624,6 +5653,12 @@ struct npc_dk_dancing_rune_weapon : public ScriptedAI
 
     void MoveInLineOfSight(Unit* /*who*/) override { }
 
+    void OnDespawn() override
+    {
+        if (Unit* owner = spell_dk_lord_of_the_dead_impl::SummonOwner(me); owner && owner->IsInWorld())
+            DancingRuneWeaponLeaves(owner);
+    }
+
     void UpdateAI(uint32 /*diff*/) override
     {
         using namespace spell_dk_lord_of_the_dead_impl;
@@ -5960,6 +5995,7 @@ void AddSC_deathknight_spell_scripts()
     RegisterSpellScript(spell_dk_crimson_scourge);
     RegisterSpellScript(spell_dk_dancing_rune_weapon);
     RegisterSpellScript(spell_dk_dance_of_midnight_summon);
+    RegisterSpellScript(spell_dk_hemostasis);
     RegisterSpellScript(spell_dk_dance_of_midnight_parry);
     RegisterSpellScript(spell_dk_dark_simulacrum);
     RegisterSpellScript(spell_dk_dark_simulacrum_buff);

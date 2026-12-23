@@ -1,0 +1,54 @@
+== The tank's gather: casts per category, walk speed, first damage to the stand
+source: reference nMqTCFLx9XH31vG6#14 DeathKnight-Blood: Casts/Friendlies 17.6-35 s; positions from every cached page with resources; gather 1: begin 17.6 s, stand 35 s (detected); window 32-64 s
+source: ours no runs 3: the tank's rotation, cooldown, walk (move_ability ok), kick, item and chain (draw, tag_cast, ring) casts, the same spell within 0.35 s once; event x/y; chain begin to stand (no stand: to the wipe, the tank's death or begin + 60 s); 4 parties
+source: categories: the tool's spec table (present), DB2 spell effects for the rest; speed = distance per second between position samples, seconds under 40 yd/s
+headline: walk speed ref yd/s 10.00; walk speed ours yd/s 7.08; mitigation/control ref /s 0.06; mitigation/control ours /s 0.07
+
+-- Casts per second of the gather by category (reference 17.4 s; ours 109 party-s over 4 parties)
+category            reference /s  ours /s  ratio
+tag/damage                  0.46     0.51   1.12
+mobility                    0.11     0.06   0.56
+mitigation/control          0.06     0.07   1.28
+other                       0.00     0.07      -
+
+-- Walk
+term                              reference  ours (median)  ratio
+tank speed median yd/s                10.00           7.08   0.71
+gather length s (begin to stand)       17.4           29.1   1.67
+first damage to stand s                   -           23.3      -
+tank health % at the stand                -           42.9      -
+
+-- Casts per second by spell
+spell               category            reference /s  ours /s  ours per party
+Blood Boil          tag/damage                  0.11     0.18            5.00
+Death's Caress      tag/damage                  0.11     0.12            3.25
+Death's Advance     mobility                    0.11     0.06            1.75
+Marrowrend          tag/damage                  0.11     0.06            1.75
+Heart Strike        tag/damage                  0.06     0.02            0.50
+Vampiric Blood      mitigation/control          0.06     0.01            0.25
+Death Strike        tag/damage                  0.06     0.01            0.25
+Dark Command        tag/damage                  0.00     0.06            1.75
+Death Grip          tag/damage                  0.00     0.06            1.50
+Icebound Fortitude  mitigation/control          0.00     0.04            1.00
+Raise Dead          other                       0.00     0.04            1.00
+Stoneform           other                       0.00     0.03            0.75
+Gorefiend's Grasp   mitigation/control          0.00     0.02            0.50
+Mind Freeze         mitigation/control          0.00     0.01            0.25
+Death Pact          other                       0.00     0.01            0.25
+
+-- Reference cast timeline (fight s)
+t     spell            category
+21.6  Death's Caress   tag/damage
+21.9  Death's Advance  mobility
+22.6  Marrowrend       tag/damage
+23.6  Blood Boil       tag/damage
+28.2  Heart Strike     tag/damage
+29.2  Blood Boil       tag/damage
+30.2  Death Strike     tag/damage
+31.4  Death's Caress   tag/damage
+33.8  Marrowrend       tag/damage
+34.2  Vampiric Blood   mitigation/control
+34.7  Death's Advance  mobility
+35.2  Blood Boil       tag/damage
+36.2  Heart Strike     tag/damage
+

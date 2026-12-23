@@ -51,6 +51,8 @@ when in_combat and knows(48707) and attackers >= 1 and pull_gather != 1 and self
 when in_combat and knows(49039) and attackers >= 1 and pull_gather != 1 and self_hp_pct <= 90 and not has_aura(49039) and ready(49039) -> cast 49039
 when in_combat and knows(48743) and self_hp_pct <= 50 and not has_aura(48743) and ready(48743) -> cast 48743
 when victim and knows(49998) and self_hp_pct <= 60 and ready(49998) and affordable(49998) -> cast 49998 victim
+# With the victim out of reach (the walk to the next creatures, a victim running in) Death Strike goes to the creatures that follow.
+when in_combat and victim_distance > 5 and knows(49998) and self_hp_pct <= 60 and enemy_cluster_count(5, 7) >= 1 and ready(49998) and affordable(49998) -> cast 49998 enemy_cluster(5, 7)
 
 # 5. Short cooldowns: Dancing Rune Weapon 49028, Raise Dead 46585, Reaper's Mark 439843, Consumption 1263824
 #    (not while the Dancing Rune Weapon buff 81256 is up: rank III is cast after it ends).
@@ -92,6 +94,11 @@ when victim and knows(195182) and aura_stacks(1310372) >= 10 and ready(195182) a
 # The gather walk (pull_gather 1): Death's Caress tags the next creatures at range, Blood Boil on
 # cooldown. Dancing Rune Weapon, Vampiric Blood and Death and Decay wait for the stand, as the logged +24 player holds them.
 when in_combat and pull_gather == 1 and knows(195292) and enemy_cluster_count(8, 30, 1) >= 1 and ready(195292) and affordable(195292) -> cast 195292 enemy_cluster(8, 30, 1)
+when in_combat and pull_gather == 1 and knows(50842) and enemy_cluster_count(10, 10, 1) >= 1 and ready(50842) -> cast 50842
+# With the victim out of reach the strikes go to the creatures that follow: the logged +24 player lands 29 Death, Heart and Vampiric Strikes and
+# Marrowrends a minute while moving faster than 4 yards a second.
+when in_combat and victim_distance > 5 and knows(49998) and max_power(6) - power(6) < 400 and enemy_cluster_count(5, 7) >= 1 and ready(49998) and affordable(49998) -> cast 49998 enemy_cluster(5, 7)
+when in_combat and victim_distance > 5 and knows(206930) and (power(5) >= 2 or has_aura(433899)) and enemy_cluster_count(5, 7) >= 1 and ready(206930) and affordable(206930) -> cast 206930 enemy_cluster(5, 7)
 when in_combat and pull_gather == 1 and knows(50842) and enemies_within(10) >= 1 and ready(50842) -> cast 50842
 
 # 7. Ranged opener: Death's Caress 195292, Death Coil 47541 (30 Runic Power) before it is learned.
