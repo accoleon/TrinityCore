@@ -23,3 +23,19 @@ the nets' health; Fresh Blood's despawn after a click; the Venom Shroud aura; 15
   ordinary kill.
 - Lines of the ambushers 268756 to 268759: the Janoa, Kursak, Batani and Kadani videos show only "Ambushed!" at the ambushes
   found; the target speaks in the final fight. No line was added.
+
+## Results
+
+All five world quests were finished and turned in by a questing bot. The bots filled the bar with ambushers and nets only; no bot
+clicked Fresh Blood, so its click, the grenade and its 2 % are not tested.
+
+| Hard hunt | zone | seconds, table to turn-in | seconds travelling |
+|---|---|---|---|
+| 91240 Hunteve, hunter | Coiled Isle | 449 | 176 |
+| 91240 Hisle, paladin | Coiled Isle | 363 | 175 |
+| 91226 Hrock, druid, moved crystal point | Coiled Isle | 396 | 165 |
+| 91234 Hwar, warrior | Zul'Aman | 388 | 160 |
+| 91242 Hlok, warlock | Voidstorm | 522 | 112 |
+
+A 91226 hunt at the old crystal point (Hdru) stood 7 minutes on a rock without progress; it went on once it was teleported 19 yd
+north, so its time is not counted. One kill on the isle left a Coalescing Anguish (Hunteve, +7).
