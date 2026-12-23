@@ -20,6 +20,9 @@
 // Silvermoon
 void AddSC_silvermoon_city_midnight();
 
+// Prey unlock quests
+void AddSC_quel_thalas_prey_unlock();
+
 // Quel'Danas
 void AddSC_quel_danas_intro();
 
@@ -45,6 +48,9 @@ void AddQuelThalasScripts()
 {
     // Silvermoon
     AddSC_silvermoon_city_midnight();
+
+    // Prey unlock quests
+    AddSC_quel_thalas_prey_unlock();
 
     // Quel'Danas
     AddSC_quel_danas_intro();

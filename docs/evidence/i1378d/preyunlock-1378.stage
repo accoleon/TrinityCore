@@ -1,0 +1,11 @@
+# Item 1378 (slice i1378d): three hunters for the Prey unlock chain, at Astalor in Silvermoon.
+defaults
+  level 90
+  goal none
+  gear provision dps heroic
+  quests rewarded 90806
+  at creature 246231
+
+bot Preyar human male warrior arms
+bot Preymag human female mage frost
+bot Preyhun bloodelf male hunter beastmastery

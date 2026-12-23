@@ -1,0 +1,99 @@
+## refused before 95114 is rewarded (at 246231)
+preyprobe Preyar accept quest 92926: status 0 rewarded 0 element188 0 objectives
+preyprobe Preymag accept quest 92926: status 0 rewarded 0 element188 0 objectives
+preyprobe Preyhun accept quest 92926: status 0 rewarded 0 element188 0 objectives
+## 95114
+preyprobe Preyar accept quest 95114: status 1 rewarded 0 element188 0 objectives
+preyprobe Preymag accept quest 95114: status 1 rewarded 0 element188 0 objectives
+preyprobe Preyhun accept quest 95114: status 1 rewarded 0 element188 0 objectives
+preyprobe Preyar turnin quest 95114: status 6 rewarded 1 element188 0 objectives
+preyprobe Preymag turnin quest 95114: status 6 rewarded 1 element188 0 objectives
+preyprobe Preyhun turnin quest 95114: status 6 rewarded 1 element188 0 objectives
+## 92926
+preyprobe Preyar accept quest 92926: status 1 rewarded 0 element188 0 objectives 40187=0 40189=0
+preyprobe Preymag accept quest 92926: status 1 rewarded 0 element188 0 objectives 40187=0 40189=0
+preyprobe Preyhun accept quest 92926: status 1 rewarded 0 element188 0 objectives 40187=0 40189=0
+## 92945 refused before 92926 is rewarded
+preyprobe Preyar accept quest 92945: status 0 rewarded 0 element188 0 objectives
+preyprobe Preymag accept quest 92945: status 0 rewarded 0 element188 0 objectives
+preyprobe Preyhun accept quest 92945: status 0 rewarded 0 element188 0 objectives
+preyprobe Preyar turnin quest 92926: status 6 rewarded 1 element188 0 objectives
+preyprobe Preymag turnin quest 92926: status 6 rewarded 1 element188 0 objectives
+preyprobe Preyhun turnin quest 92926: status 6 rewarded 1 element188 0 objectives
+## 93043 refused before 92945 is rewarded
+preyprobe Preyar accept quest 93043: status 0 rewarded 0 element188 0 objectives
+preyprobe Preymag accept quest 93043: status 0 rewarded 0 element188 0 objectives
+preyprobe Preyhun accept quest 93043: status 0 rewarded 0 element188 0 objectives
+## 92945
+preyprobe Preyar accept quest 92945: status 3 rewarded 0 element188 0 objectives 602732=0 253611=0 253530=0 253531=0 253532=0
+preyprobe Preymag accept quest 92945: status 3 rewarded 0 element188 0 objectives 602732=0 253611=0 253530=0 253531=0 253532=0
+preyprobe Preyhun accept quest 92945: status 3 rewarded 0 element188 0 objectives 602732=0 253611=0 253530=0 253531=0 253532=0
+open 'Crystalline Vessel' entry 602732 spawn 99837801: go state 1 lock 0 loot state 1, used it (no lock spell)
+open 'Crystalline Vessel' entry 602732 spawn 99837801: go state 1 lock 0 loot state 1, used it (no lock spell)
+open 'Crystalline Vessel' entry 602732 spawn 99837801: go state 1 lock 0 loot state 1, used it (no lock spell)
+preyprobe Preyar status quest 92945: status 3 rewarded 0 element188 0 objectives 602732=1 253611=0 253530=0 253531=0 253532=0
+preyprobe Preymag status quest 92945: status 3 rewarded 0 element188 0 objectives 602732=1 253611=0 253530=0 253531=0 253532=0
+preyprobe Preyhun status quest 92945: status 3 rewarded 0 element188 0 objectives 602732=1 253611=0 253530=0 253531=0 253532=0
+open 'Confiscated Trap' entry 587078 spawn 99837802: go state 1 lock 4234 loot state 1, cast lock spell 1259477 at it: result 0
+open 'Confiscated Trap' entry 587078 spawn 99837802: go state 1 lock 4234 loot state 1, cast lock spell 1259477 at it: result 0
+open 'Confiscated Trap' entry 587078 spawn 99837802: go state 1 lock 4234 loot state 1, cast lock spell 1259477 at it: result 0
+preyprobe Preyar status quest 92945: status 3 rewarded 0 element188 0 objectives 602732=1 253611=1 253530=0 253531=0 253532=0
+preyprobe Preymag status quest 92945: status 3 rewarded 0 element188 0 objectives 602732=1 253611=1 253530=0 253531=0 253532=0
+preyprobe Preyhun status quest 92945: status 3 rewarded 0 element188 0 objectives 602732=1 253611=1 253530=0 253531=0 253532=0
+open 'Confiscated Trap' entry 584755 spawn 99837803: go state 1 lock 4229 loot state 1, cast lock spell 1259286 at it: result 0
+open 'Confiscated Trap' entry 584755 spawn 99837803: go state 0 lock 4229 loot state 2, cast lock spell 1259286 at it: result 0
+open 'Confiscated Trap' entry 584755 spawn 99837803: go state 0 lock 4229 loot state 2, cast lock spell 1259286 at it: result 0
+preyprobe Preyar status quest 92945: status 3 rewarded 0 element188 0 objectives 602732=1 253611=1 253530=1 253531=0 253532=0
+preyprobe Preymag status quest 92945: status 3 rewarded 0 element188 0 objectives 602732=1 253611=1 253530=1 253531=0 253532=0
+preyprobe Preyhun status quest 92945: status 3 rewarded 0 element188 0 objectives 602732=1 253611=1 253530=1 253531=0 253532=0
+open 'Remnant of Anguish' entry 584775 spawn 99837804: go state 1 lock 4027 loot state 1, cast lock spell 1226498 at it: result 0
+open 'Remnant of Anguish' entry 584775 spawn 99837804: go state 0 lock 4027 loot state 2, cast lock spell 1226498 at it: result 0
+open 'Remnant of Anguish' entry 584775 spawn 99837804: go state 0 lock 4027 loot state 2, cast lock spell 1226498 at it: result 0
+preyprobe Preyar status quest 92945: status 3 rewarded 0 element188 0 objectives 602732=1 253611=1 253530=1 253531=1 253532=0
+preyprobe Preymag status quest 92945: status 3 rewarded 0 element188 0 objectives 602732=1 253611=1 253530=1 253531=1 253532=0
+preyprobe Preyhun status quest 92945: status 3 rewarded 0 element188 0 objectives 602732=1 253611=1 253530=1 253531=1 253532=0
+open 'Coalescing Anguish' entry 584756 spawn 99837805: go state 1 lock 3584 loot state 1, cast lock spell 407514 at it: result 0
+open 'Coalescing Anguish' entry 584756 spawn 99837805: go state 0 lock 3584 loot state 2, cast lock spell 407514 at it: result 0
+open 'Coalescing Anguish' entry 584756 spawn 99837805: go state 0 lock 3584 loot state 2, cast lock spell 407514 at it: result 0
+preyprobe Preyar status quest 92945: status 1 rewarded 0 element188 0 objectives 602732=1 253611=1 253530=1 253531=1 253532=1
+preyprobe Preymag status quest 92945: status 1 rewarded 0 element188 0 objectives 602732=1 253611=1 253530=1 253531=1 253532=1
+preyprobe Preyhun status quest 92945: status 1 rewarded 0 element188 0 objectives 602732=1 253611=1 253530=1 253531=1 253532=1
+## 93086 refused before 93043 is rewarded
+preyprobe Preyar turnin quest 92945: status 6 rewarded 1 element188 0 objectives
+preyprobe Preymag turnin quest 92945: status 6 rewarded 1 element188 0 objectives
+preyprobe Preyhun turnin quest 92945: status 6 rewarded 1 element188 0 objectives
+preyprobe Preyar accept quest 93086: status 0 rewarded 0 element188 0 objectives
+preyprobe Preymag accept quest 93086: status 0 rewarded 0 element188 0 objectives
+preyprobe Preyhun accept quest 93086: status 0 rewarded 0 element188 0 objectives
+## 93043
+preyprobe Preyar accept quest 93043: status 3 rewarded 0 element188 0 objectives 584776=0 253598=0
+preyprobe Preymag accept quest 93043: status 3 rewarded 0 element188 0 objectives 584776=0 253598=0
+preyprobe Preyhun accept quest 93043: status 3 rewarded 0 element188 0 objectives 584776=0 253598=0
+open 'Bloodsworn Cage' entry 584776 spawn 99837806: go state 1 lock 0 loot state 1, used it (no lock spell)
+open 'Bloodsworn Cage' entry 584776 spawn 99837806: go state 0 lock 0 loot state 2, used it (no lock spell)
+open 'Bloodsworn Cage' entry 584776 spawn 99837806: go state 0 lock 0 loot state 2, used it (no lock spell)
+preyprobe Preyar status quest 93043: status 1 rewarded 0 element188 0 objectives 584776=1 253598=1
+preyprobe Preymag status quest 93043: status 1 rewarded 0 element188 0 objectives 584776=1 253598=1
+preyprobe Preyhun status quest 93043: status 1 rewarded 0 element188 0 objectives 584776=1 253598=1
+## after the fight
+preyprobe Preyar status quest 93043: status 1 rewarded 0 element188 0 objectives 584776=1 253598=1
+preyprobe Preymag status quest 93043: status 1 rewarded 0 element188 0 objectives 584776=1 253598=1
+preyprobe Preyhun status quest 93043: status 1 rewarded 0 element188 0 objectives 584776=1 253598=1
+preyprobe Preyar turnin quest 93043: status 6 rewarded 1 element188 0 objectives
+preyprobe Preymag turnin quest 93043: status 6 rewarded 1 element188 0 objectives
+preyprobe Preyhun turnin quest 93043: status 6 rewarded 1 element188 0 objectives
+## 93086
+preyprobe Preyar accept quest 93086: status 1 rewarded 0 element188 0 objectives
+preyprobe Preymag accept quest 93086: status 1 rewarded 0 element188 0 objectives
+preyprobe Preyhun accept quest 93086: status 1 rewarded 0 element188 0 objectives
+## 92177 refused before 93086 is rewarded (at 246231)
+preyprobe Preyar accept quest 92177: status 0 rewarded 0 element188 0 objectives
+preyprobe Preymag accept quest 92177: status 0 rewarded 0 element188 0 objectives
+preyprobe Preyhun accept quest 92177: status 0 rewarded 0 element188 0 objectives
+preyprobe Preyar turnin quest 93086: status 6 rewarded 1 element188 1 objectives
+preyprobe Preymag turnin quest 93086: status 6 rewarded 1 element188 1 objectives
+preyprobe Preyhun turnin quest 93086: status 6 rewarded 1 element188 1 objectives
+## 92177
+preyprobe Preyar accept quest 92177: status 3 rewarded 0 element188 1 objectives 250486=0 222533=0 222535=0 250639=0
+preyprobe Preymag accept quest 92177: status 3 rewarded 0 element188 1 objectives 250486=0 222533=0 222535=0 250639=0
+preyprobe Preyhun accept quest 92177: status 3 rewarded 0 element188 1 objectives 250486=0 222533=0 222535=0 250639=0

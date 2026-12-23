@@ -1,0 +1,10 @@
+PASS  2  db  3 == 3  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  3  db  3 == 3  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  4  db  3 == 3  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  5  db  3 == 3  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  6  db  3 == 3  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  7  db  3 == 3  SELECT COUNT(*) FROM character_queststatus s JOIN characters
+PASS  8  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_12_22_92_world
+PASS  9  db  1 >= 1  SELECT COUNT(*) FROM battlenet_account_player_data_element W
+PASS  10  log  0 == 0  go_prey_unlock|npc_prey_captured|998378[0-9][0-9].*(602732|5
+check: 9 passed, 0 failed
