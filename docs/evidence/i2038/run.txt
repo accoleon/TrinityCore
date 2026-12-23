@@ -1,0 +1,81 @@
+# guid 100 = Codexae, 101 = Codexaf; times PST; build b3a9a3545bf
+## bots-events rows (guide quest turned_in / accepted / objective / problem)
+100|2026-12-23 10:59:04|Guide|quest|objective|{"step":186,"quest":86997,"objective":457695,"objective_type":1,"object":235808,"from":0,"to":1,"required":9}
+100|2026-12-23 10:59:05|Guide|quest|objective|{"step":186,"quest":86997,"objective":457695,"objective_type":1,"object":235808,"from":1,"to":2,"required":9}
+100|2026-12-23 10:59:22|Guide|quest|objective|{"step":186,"quest":86997,"objective":457695,"objective_type":1,"object":235808,"from":2,"to":3,"required":9}
+100|2026-12-23 10:59:34|Guide|quest|objective|{"step":186,"quest":86997,"objective":457695,"objective_type":1,"object":235808,"from":3,"to":4,"required":9}
+100|2026-12-23 10:59:36|Guide|quest|objective|{"step":186,"quest":86997,"objective":457695,"objective_type":1,"object":235808,"from":4,"to":5,"required":9}
+100|2026-12-23 10:59:41|Guide|quest|objective|{"step":186,"quest":86997,"objective":457695,"objective_type":1,"object":235808,"from":5,"to":6,"required":9}
+100|2026-12-23 10:59:58|Guide|quest|objective|{"step":186,"quest":86997,"objective":457695,"objective_type":1,"object":235808,"from":6,"to":7,"required":9}
+100|2026-12-23 10:59:59|Guide|quest|objective|{"step":186,"quest":86997,"objective":457695,"objective_type":1,"object":235808,"from":7,"to":8,"required":9}
+100|2026-12-23 11:01:38|Guide|quest|objective|{"step":187,"quest":86997,"objective":457695,"objective_type":1,"object":235808,"from":8,"to":9,"required":9}
+100|2026-12-23 11:01:38|Guide|quest|objectives_done|{"step":187,"quest":86997}
+100|2026-12-23 11:01:44|Guide|quest|turned_in|{"step":189,"quest":86997,"quest_level":80,"to":"npc","entry":237904,"xp":11750,"reward_item":0}
+100|2026-12-23 11:01:44|Guide|quest|accepted|{"step":190,"quest":86998,"quest_level":80,"from":"npc","entry":237904,"giver_guid":"Creature-0-1-0-0-237904-0000000001"}
+100|2026-12-23 11:02:04|Guide|quest|objective|{"step":191,"quest":86998,"objective":457698,"objective_type":0,"object":237887,"from":0,"to":1,"required":6}
+100|2026-12-23 11:02:19|Guide|quest|objective|{"step":191,"quest":86998,"objective":457698,"objective_type":0,"object":237887,"from":1,"to":2,"required":6}
+100|2026-12-23 11:02:33|Guide|quest|objective|{"step":191,"quest":86998,"objective":457698,"objective_type":0,"object":237887,"from":2,"to":3,"required":6}
+100|2026-12-23 11:02:47|Guide|quest|objective|{"step":191,"quest":86998,"objective":457698,"objective_type":0,"object":237887,"from":3,"to":4,"required":6}
+100|2026-12-23 11:03:01|Guide|quest|objective|{"step":191,"quest":86998,"objective":457698,"objective_type":0,"object":237887,"from":4,"to":5,"required":6}
+100|2026-12-23 11:03:15|Guide|quest|objective|{"step":191,"quest":86998,"objective":457698,"objective_type":0,"object":237887,"from":5,"to":6,"required":6}
+100|2026-12-23 11:03:15|Guide|quest|objectives_done|{"step":191,"quest":86998}
+100|2026-12-23 11:03:20|Guide|quest|turned_in|{"step":193,"quest":86998,"quest_level":80,"to":"npc","entry":237905,"xp":11750,"reward_item":0}
+100|2026-12-23 11:03:21|Guide|quest|accepted|{"step":194,"quest":87002,"quest_level":80,"from":"npc","entry":237905,"giver_guid":"Creature-0-1-0-0-237905-0000000002"}
+100|2026-12-23 11:04:50|Guide|quest|objective|{"step":195,"quest":87002,"objective":457704,"objective_type":0,"object":237910,"from":0,"to":1,"required":1}
+100|2026-12-23 11:04:50|Guide|quest|objectives_done|{"step":195,"quest":87002}
+100|2026-12-23 11:05:00|Guide|quest|turned_in|{"step":197,"quest":87002,"quest_level":80,"to":"npc","entry":237907,"xp":14700,"reward_item":0}
+101|2026-12-23 10:58:59|Guide|quest|objective|{"step":186,"quest":86997,"objective":457695,"objective_type":1,"object":235808,"from":0,"to":1,"required":9}
+101|2026-12-23 10:59:18|Guide|quest|objective|{"step":186,"quest":86997,"objective":457695,"objective_type":1,"object":235808,"from":1,"to":2,"required":9}
+101|2026-12-23 10:59:28|Guide|quest|objective|{"step":186,"quest":86997,"objective":457695,"objective_type":1,"object":235808,"from":2,"to":3,"required":9}
+101|2026-12-23 10:59:30|Guide|quest|objective|{"step":186,"quest":86997,"objective":457695,"objective_type":1,"object":235808,"from":3,"to":4,"required":9}
+101|2026-12-23 10:59:35|Guide|quest|objective|{"step":186,"quest":86997,"objective":457695,"objective_type":1,"object":235808,"from":4,"to":5,"required":9}
+101|2026-12-23 10:59:51|Guide|quest|objective|{"step":186,"quest":86997,"objective":457695,"objective_type":1,"object":235808,"from":5,"to":6,"required":9}
+101|2026-12-23 10:59:53|Guide|quest|objective|{"step":186,"quest":86997,"objective":457695,"objective_type":1,"object":235808,"from":6,"to":7,"required":9}
+101|2026-12-23 11:00:28|Guide|quest|objective|{"step":186,"quest":86997,"objective":457695,"objective_type":1,"object":235808,"from":7,"to":8,"required":9}
+101|2026-12-23 11:01:01|Guide|quest|objective|{"step":186,"quest":86997,"objective":457695,"objective_type":1,"object":235808,"from":8,"to":9,"required":9}
+101|2026-12-23 11:01:01|Guide|quest|objectives_done|{"step":186,"quest":86997}
+101|2026-12-23 11:01:12|Guide|quest|turned_in|{"step":189,"quest":86997,"quest_level":80,"to":"npc","entry":237904,"xp":11750,"reward_item":0}
+101|2026-12-23 11:01:12|Guide|quest|accepted|{"step":190,"quest":86998,"quest_level":80,"from":"npc","entry":237904,"giver_guid":"Creature-0-1-0-0-237904-0000000001"}
+101|2026-12-23 11:01:33|Guide|quest|objective|{"step":191,"quest":86998,"objective":457698,"objective_type":0,"object":237887,"from":0,"to":1,"required":6}
+101|2026-12-23 11:01:47|Guide|quest|objective|{"step":191,"quest":86998,"objective":457698,"objective_type":0,"object":237887,"from":1,"to":2,"required":6}
+101|2026-12-23 11:02:05|Guide|quest|objective|{"step":191,"quest":86998,"objective":457698,"objective_type":0,"object":237887,"from":2,"to":3,"required":6}
+101|2026-12-23 11:02:18|Guide|quest|objective|{"step":191,"quest":86998,"objective":457698,"objective_type":0,"object":237887,"from":3,"to":4,"required":6}
+101|2026-12-23 11:02:32|Guide|quest|objective|{"step":191,"quest":86998,"objective":457698,"objective_type":0,"object":237887,"from":4,"to":5,"required":6}
+101|2026-12-23 11:02:46|Guide|quest|objective|{"step":191,"quest":86998,"objective":457698,"objective_type":0,"object":237887,"from":5,"to":6,"required":6}
+101|2026-12-23 11:02:46|Guide|quest|objectives_done|{"step":191,"quest":86998}
+101|2026-12-23 11:02:55|Guide|quest|turned_in|{"step":193,"quest":86998,"quest_level":80,"to":"npc","entry":237905,"xp":11750,"reward_item":0}
+101|2026-12-23 11:02:55|Guide|quest|accepted|{"step":194,"quest":87002,"quest_level":80,"from":"npc","entry":237905,"giver_guid":"Creature-0-1-0-0-237905-0000000002"}
+101|2026-12-23 11:03:40|Guide|quest|objective|{"step":195,"quest":87002,"objective":457704,"objective_type":0,"object":237910,"from":0,"to":1,"required":1}
+101|2026-12-23 11:03:40|Guide|quest|objectives_done|{"step":195,"quest":87002}
+101|2026-12-23 11:03:50|Guide|quest|turned_in|{"step":197,"quest":87002,"quest_level":80,"to":"npc","entry":237907,"xp":14700,"reward_item":0}
+## spar picks
+100|2026-12-23 11:01:54|237890|Creature-0-1-0-0-237890-0000000009|credits_nothing
+100|2026-12-23 11:02:14|237890|Creature-0-1-0-0-237890-0000000009|credits_nothing
+100|2026-12-23 11:02:29|237890|Creature-0-1-0-0-237890-0000000009|credits_nothing
+100|2026-12-23 11:02:43|237890|Creature-0-1-0-0-237890-0000000009|credits_nothing
+100|2026-12-23 11:02:57|237890|Creature-0-1-0-0-237890-0000000009|credits_nothing
+100|2026-12-23 11:03:11|237890|Creature-0-1-0-0-237890-0000000009|credits_nothing
+101|2026-12-23 11:01:22|237890|Creature-0-1-0-0-237890-0000000009|credits_nothing
+101|2026-12-23 11:01:43|237890|Creature-0-1-0-0-237890-0000000009|credits_nothing
+101|2026-12-23 11:02:03|238113|Creature-0-1-0-0-238113-0000000008|credits_nothing
+101|2026-12-23 11:02:15|238113|Creature-0-1-0-0-238113-0000000008|credits_nothing
+101|2026-12-23 11:02:28|238113|Creature-0-1-0-0-238113-0000000008|credits_nothing
+101|2026-12-23 11:02:42|238113|Creature-0-1-0-0-238113-0000000008|credits_nothing
+## character_queststatus_rewarded after saveall
+name	guid	quest
+Codexae	100	79573
+Codexae	100	86997
+Codexae	100	86998
+Codexae	100	87002
+Codexaf	101	79573
+Codexaf	101	86997
+Codexaf	101	86998
+Codexaf	101	87002
+## DBErrors.log lines naming the entries, guids, menu or loot id
+0	237885|237890|238112|238113|237912|237904|237905|516363|57100|999?9898[0-9]{3}|99898[0-9]{3}|235808
+## item 235808 loot by source
+100|gameobject|516363|5
+101|gameobject|516363|6
+## 86997 item count
+100|8|9|2026-12-23 11:01:38
+101|8|9|2026-12-23 11:01:01
