@@ -1,4 +1,4 @@
-db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_25_01_world_quest_condition.sql' AND state='RELEASED'" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_24_82_world_quest_condition.sql' AND state='RELEASED'" == 1
 log Server.log "Loaded 263 world quests of 112 world states, .* 260 with a condition" == 1
 log Server.log "Wqguided .*entered the area of quest 96591 without meeting its condition" >= 1
 db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Wqguided' AND r.quest=96591" == 0
