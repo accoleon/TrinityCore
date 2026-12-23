@@ -2076,13 +2076,13 @@ bool BotTravelMgr::FindFlightGate(Player* bot, G3D::Vector3 const& covered, G3D:
 
 bool BotTravelMgr::LaunchWalk(Player const* bot, float x, float y, float& lx, float& ly, float& lz) const
 {
+    Optional<BotTravelState::FlightLeg> const& flight = StateFor(bot).Flight;
     LaunchState const launch = GetLaunchState(bot, x, y);
-    if (launch == LaunchState::None || launch == LaunchState::Expired)
+    if (!flight || launch == LaunchState::None || launch == LaunchState::Expired)
         return false;
-    BotTravelState::FlightLeg const& leg = *StateFor(bot).Flight;
-    lx = leg.LaunchX;
-    ly = leg.LaunchY;
-    lz = leg.LaunchZ;
+    lx = flight->LaunchX;
+    ly = flight->LaunchY;
+    lz = flight->LaunchZ;
     return true;
 }
 
