@@ -1,0 +1,8 @@
+# 86717 and 86868 turned in by the staged bots
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid = r.guid WHERE c.name = 'Zaworth' AND r.quest = 86717" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid = r.guid WHERE c.name = 'Zaworthb' AND r.quest = 86717" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid = r.guid WHERE c.name = 'Zaworthc' AND r.quest = 86717" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid = r.guid WHERE c.name = 'Zaworthd' AND r.quest = 86717" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid = r.guid WHERE c.name = 'Zashade' AND r.quest = 86868" == 1
+# 86717 copies never stopped on a hop
+db "SELECT COUNT(*) FROM bot_stopped s JOIN characters c ON c.guid = s.guid WHERE c.name LIKE 'Zawo%' OR c.name = 'Zashade'" == 0

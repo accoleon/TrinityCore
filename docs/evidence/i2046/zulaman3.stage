@@ -1,0 +1,31 @@
+# Zul'Aman verification: four 86717 copies sharing the mobs, and 91839 at level 90.
+defaults
+  level 83
+  gear provision dps
+  goal questing
+
+bot Zaworth human male paladin retribution
+  quest 86717 held
+  at 0 5290 -6350 195.7
+  route "Leveling Guides\Midnight (80-90)\Story Campaigns\Zul'Aman (Story Only)" step 24
+
+bot Zaworthb human male paladin retribution
+  quest 86717 held
+  at 0 5290 -6350 195.7
+  route "Leveling Guides\Midnight (80-90)\Story Campaigns\Zul'Aman (Story Only)" step 24
+
+bot Zaworthc human male paladin retribution
+  quest 86717 held
+  at 0 5290 -6350 195.7
+  route "Leveling Guides\Midnight (80-90)\Story Campaigns\Zul'Aman (Story Only)" step 24
+
+bot Zaworthd human male paladin retribution
+  quest 86717 held
+  at 0 5290 -6350 195.7
+  route "Leveling Guides\Midnight (80-90)\Story Campaigns\Zul'Aman (Story Only)" step 24
+
+bot Zbsacrif human male paladin retribution
+  level 90
+  quest 91839 held
+  at 0 6790 -6960 217.1
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 473

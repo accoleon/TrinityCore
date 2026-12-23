@@ -1,5 +1,5 @@
 # The migrations are applied by the updater
-db world "SELECT COUNT(*) FROM updates WHERE name LIKE '2026\_12\_25\_1%zulaman%'" == 3
+db world "SELECT COUNT(*) FROM updates WHERE name LIKE '2026\_12\_26\_1%zulaman%'" == 3
 # Kill and rescue targets: spawns, hostility, level scaling
 db world "SELECT COUNT(DISTINCT id) FROM creature WHERE id IN (236168,236169,236576,236578,236579,236580,236581,244740,245196)" == 9
 db world "SELECT COUNT(*) FROM creature_template WHERE entry IN (236168,236169,236576,236578,236579,236580,236581,244740) AND faction = 14" == 8

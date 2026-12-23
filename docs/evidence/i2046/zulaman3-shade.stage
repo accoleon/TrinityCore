@@ -1,0 +1,10 @@
+# 86868 in its own wave, staged after the 86717 copies turned in (same Invading Shadows).
+defaults
+  level 83
+  gear provision dps
+  goal questing
+
+bot Zashade human male paladin retribution
+  quest 86868 held
+  at 0 5051 -6200 161.4
+  route "Leveling Guides\Midnight (80-90)\Story Campaigns\Zul'Aman (Story Only)" step 12
