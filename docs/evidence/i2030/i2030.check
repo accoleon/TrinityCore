@@ -1,0 +1,4 @@
+# The staged bot of the second run (guid 96), after saveall.
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid=96 AND quest=90837" == 1
+db world "SELECT COUNT(*) FROM gameobject WHERE guid=99700021 AND id=539772 AND ABS(position_z-72.07)<0.1" == 1
+log Bots.log "Vaelorinb.*island_recovery" == 0

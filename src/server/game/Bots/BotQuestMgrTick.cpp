@@ -99,6 +99,23 @@ namespace
         return !go->IsAtInteractDistance(Position(go->GetPositionX(), go->GetPositionY(), floor), go->GetInteractionDistance());
     }
 
+    /// True when a flight-capable \a bot has no walk to \a go, which stands on a navmesh island of its own (a terrace). The
+    /// search's answer is kept on the trip and asked again every CLICK_ISLAND_RETRY_MS.
+    bool ClickOffIsland(Player* bot, GameObject const* go, BotTravelTrip& trip)
+    {
+        constexpr uint32 CLICK_ISLAND_RETRY_MS = 5000;
+        if (go->IsWithinDistInMap(bot) || !BotTravelMgr::CanFlyByTravel(bot))
+            return false;
+        uint32 const now = getMSTime();
+        if (trip.ClickPick != go->GetGUID() || getMSTimeDiff(trip.ClickPickMs, now) >= CLICK_ISLAND_RETRY_MS)
+        {
+            trip.ClickPick = go->GetGUID();
+            trip.ClickPickMs = now;
+            trip.ClickPickOffIsland = BotTravelMgr::PointOffIsland(bot, go->GetPositionX(), go->GetPositionY(), go->GetPositionZ());
+        }
+        return trip.ClickPickOffIsland;
+    }
+
     // How many already-satisfied steps the cursor may seek past in one tick. A
     // route the bot has finished is skipped in a few ticks instead of a walk to
     // every step; the bound keeps one tick's work small. It covers a whole
@@ -2040,7 +2057,7 @@ bool BotQuestMgr::TickStepTravel(QuestTick& tick)
         if (ObjectGuid const planned = BotTargetMgr::ApproachPick(state.Layer, TargetHintKey(state, &step)); planned.IsGameObject())
             if (GameObject const* pick = ObjectAccessor::GetGameObject(*bot, planned); pick && pick->isSpawned()
                 && !pick->IsInvisibleDueToDespawn(bot) && bot->GetDistance(pick) <= BOT_CLICK_PICK_TRIP_END_YD
-                && !WalkCannotReachClick(bot, pick))
+                && !WalkCannotReachClick(bot, pick) && (step.NoTravel || step.ForceWalk || !ClickOffIsland(bot, pick, state.Trip)))
             {
                 CloseTripEvent(bot, state, "arrived", Trinity::StringFormat("click object {} (entry {}) chosen by the approach at {:.1f} yd",
                     pick->GetName(), pick->GetEntry(), bot->GetDistance(pick)));

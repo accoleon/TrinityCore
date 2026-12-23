@@ -3865,6 +3865,12 @@ void BotTravelMgr::ClearTrip(BotTravelTrip& trip, BotTravelHost& host)
     trip.WalkZTryMs = 0;
     trip.WalkZTries = 0;
     trip.Island = BotTravelTrip::IslandRecovery();
+    trip.ClickPick.Clear();
+}
+
+bool BotTravelMgr::PointOffIsland(Player* bot, float x, float y, float z)
+{
+    return SearchIsland(bot, x, y, z, /*reload*/ false, /*fromPoint*/ true, ISLAND_QUICK_NODES).R.OffIsland();
 }
 
 void BotTravelMgr::StartTrip(Player* bot, BotTravelTrip& trip, BotTravelHost& host, char const* site, WorldLocation const& dest,

@@ -485,6 +485,9 @@ public:
     /// FLOOR_YD below, and no polygon lies within FLOOR_YD of its height (a beam, a shelf). An imprecise z over open
     /// floor has no geometry at its height and is not one.
     static bool PointHeldAloft(Player const* bot, float x, float y, float z);
+    /// The point lies on a navmesh island of its own that no walk joins to the bot (a terrace): searched from the point on a
+    /// small node budget. False when that search is not decisive.
+    static bool PointOffIsland(Player* bot, float x, float y, float z);
 
     /// The line probe TryFlyTo flies, shared with the air price: samples the ground
     /// every 25 yd, refuses on a no-fly area, on cruise - start z > 400 and on a vmap block.
@@ -673,6 +676,10 @@ struct BotTravelTrip
     uint32 LiquidFlights = 0;               // crossings flown on this hop (capped at ROUTED_LIQUID_FLIGHTS)
     bool FlyToSet = false;
     float FlyToX = 0.0f, FlyToY = 0.0f, FlyToZ = 0.0f;
+    // Whether the click object the approach chose is off the bot's navmesh island (PointOffIsland), and when it was asked.
+    ObjectGuid ClickPick;
+    uint32 ClickPickMs = 0;
+    bool ClickPickOffIsland = false;
     BotTravelMgr::PlanHop EdgeHop;
     // A walk hop stalled on a navmesh island the hop's destination is not on; the recovery in flight. Phase 0
     // none, 1 the Hearthstone cast (the trip holds the bot still until it lands), 2 a graveyard/homebind teleport settling.
