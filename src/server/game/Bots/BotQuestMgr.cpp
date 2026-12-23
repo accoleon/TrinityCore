@@ -1927,6 +1927,8 @@ void BotQuestMgr::Advance(Player* bot, State& state)
 
 bool BotQuestMgr::IsBoundStepDone(Player* bot, BotGuideStep const& step) const
 {
+    if (step.KillGivesNoItem)
+        return true;
     // A `click` row on a chest that sources a short item objective of its quest is done by the chest's item, not
     // by the objective count a kill's credit of the same objective can reach first.
     if (step.Action == BotGuideAction::Click && step.GameObjectId && step.QuestId

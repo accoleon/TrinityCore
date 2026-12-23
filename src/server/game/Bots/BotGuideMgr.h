@@ -199,6 +199,9 @@ struct BotGuideStep
     /// (`bot_guide_step.bound`). It is done only when its complete condition holds (or its quest is
     /// finished), and the bound rows of one step (same Order, consecutive) loop until then.
     bool Bound = false;
+    /// A bound kill row whose own ITEM objective is looted only from spawned gameobjects, with a click or collect row of
+    /// the same objective in its Zygor step: the kill gives nothing, so the row is done from the start (IsBoundStepDone).
+    bool KillGivesNoItem = false;
     bool HasComplete = false;                           // at least one `complete` condition row
     /// The spawntimesecs of the bound action's target (`bot_guide_step.respawn_s`, 0 = none/unknown):
     /// a bound row with no living target waits up to 1.5x this for a respawn.

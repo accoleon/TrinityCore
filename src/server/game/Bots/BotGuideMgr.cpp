@@ -1508,6 +1508,26 @@ void BotGuideMgr::LoadRouteSteps(BotGuideRoute& route, uint8 faction)
                     step.LaterItemIds.push_back(itemId);
         }
 
+        for (BotGuideStep& step : route.Steps)
+        {
+            if (!step.Bound || step.Action != BotGuideAction::Kill || !step.QuestId || step.ObjectiveIndex < 1)
+                continue;
+            if (std::ranges::none_of(route.Steps, [&step](BotGuideStep const& other)
+                {
+                    return other.Order == step.Order && other.QuestId == step.QuestId && other.ObjectiveIndex == step.ObjectiveIndex
+                        && ((other.Action == BotGuideAction::Click && other.GameObjectId)
+                            || (other.Action == BotGuideAction::Collect && other.ItemId));
+                }))
+                continue;
+            Quest const* const quest = sObjectMgr->GetQuestTemplate(step.QuestId);
+            QuestObjective const* const own = quest ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
+            if (!own || own->Type != QUEST_OBJECTIVE_ITEM || own->ObjectID <= 0
+                || !BotQuestDetail::GetItemSourceCreatures(uint32(own->ObjectID)).empty())
+                continue;
+            step.KillGivesNoItem = std::ranges::any_of(BotQuestDetail::GetItemSourceGameObjects(uint32(own->ObjectID)),
+                [](uint32 entry) { return BotQuestDetail::GetPhasedSpawnInfo("gameobject", entry).Spawns != 0; });
+        }
+
         LoadRouteJumps(route);
 
         // The guide's map: the most frequent map_id among the steps. A canonical guide

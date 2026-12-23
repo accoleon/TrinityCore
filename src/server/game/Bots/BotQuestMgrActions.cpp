@@ -4627,16 +4627,27 @@ namespace
     /// Whether the creature entry's SmartAI gossip hello gives the kill credit \a id, or with \a item the item \a id
     /// (directly or along the hello row's link chain). With \a bot and \a creature, only a hello row whose SMART_EVENT
     /// conditions the bot meets on that creature counts.
-    bool GossipHelloGives(uint32 entry, uint32 id, bool item, Player const* bot, Creature const* creature)
+    bool GossipHelloGives(uint32 entry, uint32 id, QuestObjectiveType type, Player const* bot, Creature const* creature)
     {
         CreatureTemplate const* creatureTemplate = sObjectMgr->GetCreatureTemplate(entry);
         if (!creatureTemplate || creatureTemplate->AIName != "SmartAI" || !(creatureTemplate->npcflag & UNIT_NPC_FLAG_GOSSIP))
             return false;
         SmartAIEventList events = sSmartScriptMgr->GetScript(int32(entry), SMART_SCRIPT_TYPE_CREATURE);
-        auto credits = [id, item](SmartScriptHolder const& holder)
+        auto credits = [id, type](SmartScriptHolder const& holder)
         {
-            return item ? holder.action.type == SMART_ACTION_ADD_ITEM && holder.action.item.entry == id
-                : holder.action.type == SMART_ACTION_CALL_KILLEDMONSTER && holder.action.killedMonster.creature == id;
+            if (type == QUEST_OBJECTIVE_ITEM)
+                return holder.action.type == SMART_ACTION_ADD_ITEM && holder.action.item.entry == id;
+            if (type == QUEST_OBJECTIVE_KILL_WITH_LABEL)
+            {
+                SpellInfo const* const spell = holder.action.type == SMART_ACTION_INVOKER_CAST
+                    ? sSpellMgr->GetSpellInfo(holder.action.cast.spell, DIFFICULTY_NONE) : nullptr;
+                return spell && std::ranges::any_of(spell->GetEffects(), [id](SpellEffectInfo const& effect)
+                {
+                    return (effect.IsEffect(SPELL_EFFECT_KILL_CREDIT_LABEL_1) || effect.IsEffect(SPELL_EFFECT_KILL_CREDIT_LABEL_2))
+                        && uint32(effect.MiscValue) == id;
+                });
+            }
+            return holder.action.type == SMART_ACTION_CALL_KILLEDMONSTER && holder.action.killedMonster.creature == id;
         };
         for (SmartScriptHolder const& holder : events)
         {
@@ -4663,7 +4674,7 @@ namespace
 
     bool GossipHelloCreditsEntry(uint32 entry, uint32 creditEntry, Player const* bot = nullptr, Creature const* creature = nullptr)
     {
-        return GossipHelloGives(entry, creditEntry, false, bot, creature);
+        return GossipHelloGives(entry, creditEntry, QUEST_OBJECTIVE_MONSTER, bot, creature);
     }
 
     // The threats whose aggro reach (BotAggroMap::CoversPoint) covers a friendly creature the bot would walk up to.
@@ -4754,15 +4765,17 @@ bool BotQuestMgr::CreditGossipHelloProxyObjective(Player* bot, State& state, Bot
     Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId);
     QuestObjective const* objective = quest ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
     // A MONSTER objective is credited by a hello that gives its kill credit, an ITEM objective by a hello that adds
-    // its item.
-    if (!objective || (objective->Type != QUEST_OBJECTIVE_MONSTER && objective->Type != QUEST_OBJECTIVE_ITEM) || objective->ObjectID <= 0
+    // its item, a KILL_WITH_LABEL objective by a hello whose spell gives the label's credit.
+    if (!objective || (objective->Type != QUEST_OBJECTIVE_MONSTER && objective->Type != QUEST_OBJECTIVE_ITEM
+            && objective->Type != QUEST_OBJECTIVE_KILL_WITH_LABEL) || objective->ObjectID <= 0
         || bot->IsQuestObjectiveComplete(step.QuestId, objective->ID) || !bot->IsQuestObjectiveCompletable(step.QuestId, objective->ID))
         return false;
     bool const itemObjective = objective->Type == QUEST_OBJECTIVE_ITEM;
     uint32 const creditEntry = uint32(objective->ObjectID);
-    auto const gives = [creditEntry, itemObjective](uint32 entry, Player const* player = nullptr, Creature const* creature = nullptr)
+    bool const labelObjective = objective->Type == QUEST_OBJECTIVE_KILL_WITH_LABEL;
+    auto const gives = [creditEntry, type = QuestObjectiveType(objective->Type)](uint32 entry, Player const* player = nullptr, Creature const* creature = nullptr)
     {
-        return GossipHelloGives(entry, creditEntry, itemObjective, player, creature);
+        return GossipHelloGives(entry, creditEntry, type, player, creature);
     };
 
     // A row whose NPC's hello gives the credit takes any crediting creature; a row whose NPC does not (Zygor names a
@@ -4785,7 +4798,8 @@ bool BotQuestMgr::CreditGossipHelloProxyObjective(Player* bot, State& state, Bot
     if (rowCredits)
         entries.push_back(step.NpcId);
     auto const& index = itemObjective ? GetSaiItemIndex() : GetSaiCreditIndex();
-    if (auto const sources = index.find(creditEntry); sources != index.end())
+    // A label is no creature entry: its row's own NPC is the only one asked.
+    if (auto const sources = index.find(creditEntry); !labelObjective && sources != index.end())
         for (SaiCreditSource const& source : sources->second)
             if (source.first == SMART_SCRIPT_TYPE_CREATURE && source.second > 0 && uint32(source.second) != step.NpcId
                 && gives(uint32(source.second)))
