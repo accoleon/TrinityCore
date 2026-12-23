@@ -1,0 +1,17 @@
+# Silvermoon City <-> Eversong Woods walk link: one bot per direction
+defaults
+  level 81
+  spec retribution
+  gear provision dps normal
+  quests rewarded 90821
+  goal questing
+
+# forward: Silvermoon City to Kyltus Bloodburn
+bot Lumenhald human paladin
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 101
+  at 0 9288.4 -4239.0 4.7
+
+# reverse: Kyltus Bloodburn to Silvermoon City
+bot Lumenback human paladin
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 100
+  at 0 9248.6 -3869.97 38.6

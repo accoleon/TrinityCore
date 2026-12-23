@@ -1,0 +1,9 @@
+# reverse window: Kyltus Bloodburn to Silvermoon City; step_order 100 turns 90821 in, so the quest is held complete
+bot Lumenreturn human paladin
+  level 81
+  spec retribution
+  gear provision dps normal
+  quest 90821 complete
+  goal questing
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 100
+  at 0 9248.6 -3869.97 38.6
