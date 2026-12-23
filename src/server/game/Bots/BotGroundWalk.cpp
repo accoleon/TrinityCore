@@ -241,6 +241,14 @@ namespace BotGroundWalk
         return meets;
     }
 
+    bool PathClear(std::vector<std::pair<float, float>> const& path, std::vector<Disk> const& disks)
+    {
+        for (std::size_t i = 1; i < path.size(); ++i)
+            if (InsideYards(path[i - 1].first, path[i - 1].second, path[i].first, path[i].second, disks) > 0.0f)
+                return false;
+        return true;
+    }
+
     float ThrowLowYards(Throw const& knock, float x, float y, std::vector<Disk> const& disks, ThrowConfig const& config)
     {
         float const yd = std::hypot(x - knock.X, y - knock.Y);

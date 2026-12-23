@@ -1,0 +1,85 @@
+qr aa 198-237 39s chain=2147725460 n=8 from=(4167,-5167) walked=257 far=77 pack=8 {'detour': 3, 'blocked': 1}
+qr aa 934-945 11s chain=1250 n=4 from=(4478,-5468) walked=66 far=58 pack=6 {'detour': 6}
+qr aa 949-984 35s chain=1250 n=7 from=(4473,-5408) walked=59 far=48 pack=7 {'jail_wait': 1}
+qr aa 1397-1416 19s chain=1300 n=5 from=(4640,-4915) walked=124 far=64 pack=6 {'detour': 3}
+qr ab 219-280 60s chain=2147725460 n=8 from=(4142,-5130) walked=201 far=115 pack=8 {'detour': 1, 'blocked': 1}
+qr ab 789-806 16s chain=1250 n=4 from=(4500,-5534) walked=138 far=100 pack=3 {'detour': 5, 'blocked': 1, 'jail_leave': 1, 'skip': 1}
+qr ab 853-857 4s chain=1250 n=4 from=(4464,-5387) walked=16 far=11 pack=6 {}
+qr ab 1004-1004 0s chain=1250 n=3 from=(4479,-5356) walked=0 far=0 pack=2 {'jail_leave': 1, 'skip': 1}
+qr ab 1287-1304 17s chain=1300 n=5 from=(4640,-4915) walked=112 far=71 pack=6 {'detour': 3}
+qr ab 1425-1433 9s chain=1320 n=4 from=(4851,-4859) walked=25 far=11 pack=6 {}
+qr ac 175-223 48s chain=2147725460 n=8 from=(4144,-5144) walked=325 far=118 pack=10 {'detour': 6, 'blocked': 1}
+qr ac 796-841 45s chain=1250 n=7 from=(4457,-5457) walked=146 far=87 pack=8 {'detour': 3, 'jail_wait': 1}
+qr ac 1215-1232 17s chain=1300 n=5 from=(4641,-4915) walked=99 far=67 pack=6 {'detour': 3}
+qr ac 1328-1341 12s chain=1320 n=7 from=(4850,-4859) walked=46 far=31 pack=9 {}
+qr ad 173-231 58s chain=2147725460 n=8 from=(4153,-5156) walked=265 far=107 pack=10 {'detour': 1, 'blocked': 1}
+qr ad 799-814 16s chain=1250 n=4 from=(4478,-5472) walked=93 far=65 pack=6 {'detour': 1}
+qr ad 833-840 8s chain=1250 n=7 from=(4469,-5395) walked=36 far=25 pack=8 {}
+qr ad 1218-1235 17s chain=1300 n=5 from=(4640,-4915) walked=111 far=87 pack=7 {'detour': 3}
+qr ad 1332-1338 6s chain=1320 n=4 from=(4849,-4863) walked=25 far=19 pack=6 {}
+qr ba 1390-1397 7s chain=1250 n=4 from=(4498,-5534) walked=57 far=53 pack=1 {'detour': 2, 'blocked': 1, 'taken_along': 1, 'jail_leave': 2, 'skip': 2}
+qr ba 1506-1522 16s chain=1250 n=4 from=(4445,-5469) walked=101 far=75 pack=4 {'detour': 3}
+qr ba 1707-1719 12s chain=1250 n=2 from=(4487,-5345) walked=26 far=21 pack=2 {}
+qr ba 2698-2707 9s chain=1320 n=4 from=(4852,-4861) walked=35 far=8 pack=6 {}
+qr bb 309-386 77s chain=2147725460 n=8 from=(4233,-5199) walked=305 far=102 pack=12 {'detour': 3, 'blocked': 3}
+qr bb 583-634 52s chain=2147725460 n=4 from=(4267,-5183) walked=346 far=134 pack=4 {'detour': 5, 'blocked': 2}
+qr bb 1448-1460 12s chain=1250 n=4 from=(4455,-5459) walked=88 far=60 pack=12 {'detour': 3}
+qr bb 2484-2496 12s chain=1320 n=4 from=(4821,-4862) walked=54 far=39 pack=6 {}
+qr bc 1284-1284 0s chain=1250 n=4 from=(4458,-5456) walked=0 far=0 pack=1 {'jail_leave': 2, 'skip': 2}
+qr bc 1284-1284 0s chain=1250 n=4 from=(4458,-5456) walked=0 far=0 pack=1 {'jail_leave': 2, 'skip': 2}
+qr bc 1284-1284 0s chain=1250 n=4 from=(4458,-5456) walked=0 far=0 pack=1 {'jail_leave': 2, 'skip': 2}
+qr bc 1285-1285 0s chain=1250 n=4 from=(4458,-5456) walked=0 far=0 pack=1 {'jail_leave': 2, 'skip': 2}
+qr bc 1285-1285 0s chain=1250 n=4 from=(4458,-5456) walked=0 far=0 pack=1 {'jail_leave': 2, 'skip': 2}
+qr bc 1285-1285 0s chain=1250 n=4 from=(4458,-5456) walked=0 far=0 pack=1 {'jail_leave': 2, 'skip': 2}
+qr bc 1285-1286 0s chain=1250 n=4 from=(4458,-5456) walked=0 far=0 pack=1 {'jail_leave': 2, 'skip': 2}
+qr bc 1286-1286 0s chain=1250 n=4 from=(4458,-5456) walked=0 far=0 pack=1 {'jail_leave': 2, 'skip': 2}
+qr bc 1286-1286 0s chain=1250 n=4 from=(4458,-5456) walked=0 far=0 pack=1 {'jail_leave': 2, 'skip': 2}
+qr bc 1286-1287 0s chain=1250 n=4 from=(4458,-5456) walked=0 far=0 pack=1 {'jail_leave': 2, 'skip': 2}
+qr bc 1287-1287 0s chain=1250 n=4 from=(4458,-5456) walked=0 far=0 pack=0 {'jail_leave': 2, 'skip': 2}
+qr bc 1287-1301 14s chain=1250 n=4 from=(4458,-5456) walked=72 far=55 pack=4 {'detour': 5}
+qr bc 1338-1350 12s chain=1250 n=5 from=(4469,-5395) walked=49 far=25 pack=5 {}
+qr bc 1493-1505 11s chain=1250 n=2 from=(4487,-5344) walked=25 far=20 pack=2 {}
+qr bc 2119-2125 6s chain=1320 n=4 from=(4830,-4866) walked=46 far=42 pack=6 {}
+qr bd 295-331 35s chain=2147725460 n=8 from=(4127,-5125) walked=261 far=129 pack=11 {'detour': 1, 'blocked': 1}
+qr bd 475-521 47s chain=2147725460 n=4 from=(4264,-5185) walked=278 far=108 pack=7 {'detour': 1, 'blocked': 2}
+qr bd 684-713 29s chain=2147725460 n=4 from=(4192,-5076) walked=188 far=130 pack=6 {'detour': 1, 'blocked': 1}
+qr bd 1744-1753 9s chain=1250 n=4 from=(4469,-5394) walked=37 far=28 pack=4 {}
+qr bd 2519-2530 11s chain=1320 n=4 from=(4852,-4857) walked=43 far=16 pack=6 {}
+qz aa 257-271 14s chain=2147725460 n=8 from=(4232,-5200) walked=81 far=40 pack=12 {'detour': 1, 'blocked': 2}
+qz aa 855-900 44s chain=1250 n=5 from=(4493,-5530) walked=187 far=158 pack=5 {'detour': 1, 'jail_wait': 1}
+qz aa 1325-1338 13s chain=1300 n=5 from=(4641,-4915) walked=99 far=70 pack=6 {'detour': 3}
+qz aa 1417-1423 6s chain=1320 n=8 from=(4848,-4859) walked=31 far=20 pack=10 {}
+qz ab 163-199 35s chain=2147725460 n=8 from=(4149,-5142) walked=204 far=101 pack=11 {'detour': 4, 'blocked': 1}
+qz ab 733-746 13s chain=1160 n=3 from=(4498,-5534) walked=54 far=23 pack=10 {'detour': 1, 'blocked': 1}
+qz ab 781-822 41s chain=1250 n=4 from=(4498,-5534) walked=262 far=80 pack=6 {'detour': 9, 'blocked': 3, 'taken_along': 2, 'jail_wait': 1, 'jail_leave': 1, 'skip': 1}
+qz ab 913-954 41s chain=1250 n=5 from=(4530,-5527) walked=260 far=171 pack=5 {'detour': 5, 'jail_wait': 1}
+qz ab 983-994 11s chain=1250 n=4 from=(4489,-5346) walked=25 far=20 pack=4 {}
+qz ab 1316-1332 17s chain=1300 n=5 from=(4641,-4915) walked=108 far=65 pack=6 {'detour': 3}
+qz ab 1416-1423 7s chain=1320 n=8 from=(4845,-4861) walked=25 far=20 pack=10 {}
+qz ac 193-233 40s chain=2147725460 n=8 from=(4143,-5152) walked=285 far=102 pack=5 {'detour': 2, 'blocked': 2, 'skip': 1}
+qz ac 820-841 21s chain=1250 n=4 from=(4477,-5502) walked=76 far=62 pack=10 {'jail_wait': 1, 'jail_leave': 1, 'skip': 1}
+qz ac 863-887 25s chain=1250 n=4 from=(4455,-5457) walked=67 far=49 pack=6 {'jail_wait': 1}
+qz ac 913-920 8s chain=1250 n=5 from=(4469,-5395) walked=36 far=25 pack=5 {}
+qz ac 973-987 14s chain=1250 n=3 from=(4478,-5381) walked=69 far=56 pack=3 {}
+qz ac 1330-1347 17s chain=1300 n=5 from=(4640,-4915) walked=100 far=69 pack=6 {'detour': 3}
+qz ac 1422-1429 8s chain=1320 n=8 from=(4845,-4862) walked=27 far=15 pack=10 {}
+qz ad 207-255 49s chain=2147725460 n=8 from=(4219,-5180) walked=328 far=93 pack=9 {'detour': 2, 'blocked': 3}
+qz ad 878-899 21s chain=1250 n=4 from=(4499,-5532) walked=133 far=119 pack=4 {'detour': 8}
+qz ad 929-941 13s chain=1250 n=4 from=(4469,-5395) walked=43 far=24 pack=4 {}
+qz ad 1328-1344 16s chain=1300 n=5 from=(4641,-4915) walked=107 far=65 pack=6 {'detour': 3}
+qz ad 1421-1428 7s chain=1320 n=8 from=(4849,-4861) walked=26 far=13 pack=10 {}
+qz ba 261-299 38s chain=2147725460 n=8 from=(4165,-5164) walked=246 far=91 pack=10 {'detour': 1, 'blocked': 1}
+qz ba 1197-1231 34s chain=1250 n=4 from=(4500,-5533) walked=154 far=129 pack=4 {'detour': 6, 'blocked': 1}
+qz ba 2052-2067 15s chain=1320 n=5 from=(4817,-4868) walked=86 far=43 pack=7 {}
+qz bb 278-292 13s chain=2147725460 n=8 from=(4235,-5199) walked=42 far=17 pack=11 {'detour': 2, 'blocked': 1}
+qz bb 1214-1221 8s chain=1250 n=4 from=(4450,-5458) walked=33 far=20 pack=3 {'jail_leave': 1, 'skip': 1}
+qz bb 1241-1252 10s chain=1250 n=4 from=(4458,-5458) walked=69 far=48 pack=4 {}
+qz bb 1300-1360 60s chain=1250 n=5 from=(4458,-5457) walked=113 far=93 pack=5 {'detour': 2, 'jail_wait': 1}
+qz bb 1456-1473 17s chain=1250 n=2 from=(4470,-5395) walked=72 far=72 pack=2 {}
+qz bb 2178-2190 13s chain=1320 n=4 from=(4851,-4860) walked=31 far=31 pack=6 {}
+qz bc 1473-1481 8s chain=1250 n=5 from=(4469,-5393) walked=40 far=30 pack=5 {}
+qz bc 2352-2362 10s chain=1320 n=4 from=(4846,-4855) walked=45 far=14 pack=5 {}
+qz bd 316-351 35s chain=2147725460 n=8 from=(4172,-5156) walked=251 far=78 pack=9 {'detour': 3, 'blocked': 2}
+qz bd 1385-1415 30s chain=1230 n=7 from=(4498,-5534) walked=95 far=87 pack=7 {'detour': 2}
+qz bd 1453-1459 6s chain=1250 n=4 from=(4497,-5422) walked=27 far=15 pack=5 {}
+qz bd 2346-2358 12s chain=1320 n=4 from=(4837,-4860) walked=51 far=23 pack=6 {}

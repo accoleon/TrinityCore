@@ -913,15 +913,19 @@ private:
     /// wanders within a few yards or stands still. None for any other hazard.
     std::optional<BotGroundWalk::Disk> TouchArea(BotHazard::Hazard const& hazard) const;
 public:
+    /// The longest a walk waits at the rim of lasting ground for a way round it.
+    static constexpr uint32 GROUND_HOLD_MAX_MS = 5000;
     /// The next leg of a walk to (\a x, \a y) in a dungeon fight that goes round the lasting ground areas on the straight line:
     /// true with (\a x, \a y, \a z) moved to the leg's end, false when the straight line is as good.
     bool LegRoundGround(float& x, float& y, float& z) const;
+    /// Whether a walk to (\a x, \a y) ends in lasting ground, or so near it that an escape starts there.
+    bool InLastingGround(float x, float y) const;
     /// How a way round lasting ground is planned: on the floor of the boss fight the bot is in (`BotEncounter::ArenaRule`), if it has one.
     BotGroundWalk::Config FloorWay() const;
     /// What a walk to (\a x, \a y, \a z) in a dungeon does about the lasting ground its walked path meets next, in a fight or out of one:
     /// `Round` moves (\a x, \a y, \a z) to the leg's end, `Hold` keeps the member at the rim, `Cross` goes straight through while the
-    /// escape lets it (`UpdateCombatHazardAvoidance`). Without it the escape and the walk lead the member out and in again every tick.
-    BotGroundWalk::GroundLeg WalkPastGround(float& x, float& y, float& z, char const* caller);
+    /// escape lets it (`UpdateCombatHazardAvoidance`), after \a holdMaxMs at the rim. Without it the escape and the walk lead the member out and in again every tick.
+    BotGroundWalk::GroundLeg WalkPastGround(float& x, float& y, float& z, char const* caller, uint32 holdMaxMs = GROUND_HOLD_MAX_MS);
     /// Whether a walk of the bot waits at the rim of lasting ground at \a now (`WalkPastGround`: `Hold`).
     bool WaitsAtGround(uint32 now) const { return _groundLeg.HoldMs && getMSTimeDiff(_groundLeg.HoldSeenMs, now) <= GROUND_HOLD_GAP_MS; }
 private:

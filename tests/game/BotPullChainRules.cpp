@@ -370,3 +370,14 @@ TEST_CASE("BotPullChainRules: a member lets a creature that runs to the tank com
     REQUIRE_FALSE(ChargeWaits(false, true, 17.0f));     // it stands out there and will not come
     REQUIRE_FALSE(ChargeWaits(true, false, 17.0f));     // it runs at a member: that one is stopped, not waited for
 }
+
+TEST_CASE("BotPullChainRules: a member's next trail point is one that lasting ground leaves free", "[bots][pullchain]")
+{
+    using BotPullChainRules::DryTrailPoint;
+    auto const covers = [](uint32 from, uint32 to) { return [=](uint32 i) { return i >= from && i <= to; }; };
+    CHECK(DryTrailPoint(4, 9, covers(20, 30)) == 4);
+    CHECK(DryTrailPoint(4, 9, covers(3, 6)) == 7);
+    CHECK(DryTrailPoint(4, 9, covers(6, 7)) == 4);
+    CHECK(DryTrailPoint(4, 9, covers(4, 9)) == 4);    // all of them: the walk crosses after its hold
+    STATIC_REQUIRE(BotPullChainRules::GROUND_HOLD_MS < 5000);
+}

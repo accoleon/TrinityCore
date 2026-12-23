@@ -364,3 +364,14 @@ TEST_CASE("Off a boss fight's floor no way round is cheaper than one through the
     CHECK(on.InsideYd > 0.0f);
     CHECK(on.WayYd < past.WayYd);
 }
+
+TEST_CASE("The way to a leg's end that bends into the ground is no way round it", "[BotGroundWalk]")
+{
+    std::vector<Disk> const pool{ { 4324.0f, -5027.7f, 3.75f } };
+    // The straight line to the leg's end keeps out; the walked one turns at a boulder's corner beside the pool.
+    CHECK(InsideYards(4329.0f, -5027.7f, 4328.5f, -5034.0f, pool) == 0.0f);
+    CHECK_FALSE(PathClear({ { 4329.0f, -5027.7f }, { 4327.7f, -5027.7f }, { 4322.9f, -5034.8f } }, pool));
+    CHECK(PathClear({ { 4329.0f, -5027.7f }, { 4329.0f, -5022.0f }, { 4320.0f, -5022.0f } }, pool));
+    CHECK(PathClear({ { 4329.0f, -5027.7f } }, pool));
+    CHECK(PathClear({ { 4329.0f, -5027.7f }, { 4322.9f, -5034.8f } }, {}));
+}

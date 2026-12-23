@@ -192,6 +192,20 @@ namespace BotPullChainRules
         return k == last && yardsOf(k) < WALK_STEP_YD ? count : k;
     }
 
+    /// The trail point the member goes to from \a next on (up to \a last) while lasting ground covers it (\a covered): the first one out of
+    /// it, for a walk that ends in such ground stops at its rim for as long as the ground lasts. \a next when the ground covers them all.
+    template<typename Covered>
+    constexpr uint32 DryTrailPoint(uint32 next, uint32 last, Covered&& covered)
+    {
+        for (uint32 i = next; i <= last; ++i)
+            if (!covered(i))
+                return i;
+        return next;
+    }
+    /// How long a member waits at the rim of lasting ground that closes its way behind the puller before it crosses: the puller is a second's
+    /// walk further every second, and one that stays is out of the healer's reach, or is the healer.
+    constexpr uint32 GROUND_HOLD_MS = 1500;
+
     /// Whether the member's next step begins now: it does not walk (\a walking), or the step under way ends in \a leftYd and the next one,
     /// \a nextYd from it, goes on beyond. A step begun only once the last one ended stops the member at every trail point.
     constexpr float STEP_JOIN_YD = 4.0f;

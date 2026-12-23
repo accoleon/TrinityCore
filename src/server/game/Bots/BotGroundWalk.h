@@ -89,6 +89,10 @@ namespace BotGroundWalk
     /// \a clearYd out of every area. A path that ends inside an area has no exit.
     PathMeets FirstGround(std::vector<std::pair<float, float>> const& path, std::vector<Disk> const& disks, float lookYd, float clearYd);
 
+    /// Whether the walked \a path (its corners, the walker first) stays out of every area: the way to a point may lead round a wall into one
+    /// that the straight line to it misses.
+    bool PathClear(std::vector<std::pair<float, float>> const& path, std::vector<Disk> const& disks);
+
     /// What a walk does about lasting ground on its way.
     enum class GroundLeg : uint8
     {

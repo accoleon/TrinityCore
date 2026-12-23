@@ -329,6 +329,10 @@ TEST_CASE("BotGateRules: a member nothing attacks is free while the puller holds
     REQUIRE_FALSE(FreeInFight(true, false, false));
     REQUIRE(FreeInFight(true, true, false));
     REQUIRE_FALSE(FreeInFight(true, true, true));
+    // A sessile caster that turns to a member on its way stays behind; one that runs after it is fought first.
+    REQUIRE_FALSE(HoldsUser(true, true));
+    REQUIRE(HoldsUser(true, false));
+    REQUIRE_FALSE(HoldsUser(false, false));
 }
 
 TEST_CASE("BotGateRules: a spawn given up is open again later, each time later", "[bots][gate]")

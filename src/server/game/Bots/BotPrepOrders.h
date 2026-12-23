@@ -303,7 +303,8 @@ public:
     /// (`Run::PullState::OverlapPull`) are a fight for it, what only dies out is not.
     static bool FightsForErrand(BotDungeonMgr::Run const& run, Player const* member);
     /// Whether \a tank's party takes \a boss beside the creatures it is \a fighting: the projection of both says so (`BotGatherCapacity::FitsBoss`,
-    /// \a killSec: until those creatures are dead) and none of them summons creatures that are killed first (`BotCarryRules::BeginsBeside`).
+    /// \a killSec: until those creatures are dead) and none of them goes on to summon creatures that are killed first
+    /// (`BotCarryRules::BeginsBeside`).
     /// One `Group.pull.leftover` `too_heavy` row for each boss it does not take.
     static bool BossHolds(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, Creature const* boss, std::vector<Creature*> const& fighting,
         double& killSec, double* chance = nullptr);

@@ -411,8 +411,11 @@ namespace BotGateRules
         return gathers > free + carried;
     }
 
+    /// Whether a creature that attacks a member on its way to a use holds it: a \a sessile one stays where it is, and the walk leaves it.
+    constexpr bool HoldsUser(bool alive, bool sessile) { return alive && !sessile; }
+
     /// Whether a member is free for a use: it fights nothing but what is left of the last pack, or the puller holds the pack
-    /// carried into the gate's boss (\a carries) and no creature attacks the member.
+    /// carried into the gate's boss (\a carries) and no creature that holds it (`HoldsUser`) attacks the member.
     constexpr bool FreeInFight(bool fights, bool carries, bool attacked)
     {
         return !fights || (carries && !attacked);

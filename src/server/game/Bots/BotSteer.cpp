@@ -3349,6 +3349,8 @@ struct SteerPlan : SteerRun
         st.AirLand = false;
         ++st.Legs;
 
+        float const loopYd = CutLoops(legPath);
+
         // The leg is kept out of a teleport trigger it would cross by accident (AvoidTeleportTriggers): the Deadmines'
         // exit trigger 119 lies 8 yd from where a bot enters the instance. A leg with no side clear stops before the shape.
         uint32 avoidedTrigger = 0, avoidMoved = 0;
@@ -3458,7 +3460,7 @@ struct SteerPlan : SteerRun
                 .Real("x", bx).Real("y", by).Real("z", bz).Emit();
 
         if (events)
-            BotEvent("Travel", "steer", "leg").Bot(bot).Str("caller", caller).Str("surface_leg", surfaceLeg).UInt("surface_added", surfaceAdded)
+            BotEvent("Travel", "steer", "leg").Bot(bot).Str("caller", caller).Str("surface_leg", surfaceLeg).UInt("surface_added", surfaceAdded).Real("loop_yd", loopYd)
                 .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z)
                 .Real("leg_x", px).Real("leg_y", py).Real("leg_z", pz)
                 .Int("turn_deg", turn).UInt("leg", st.Legs).Bool("far", far).Real("d2", d2)
@@ -4138,6 +4140,34 @@ namespace
         }
         return std::numeric_limits<float>::quiet_NaN();
     }
+}
+
+float BotSteer::CutLoops(Movement::PointsArray& path)
+{
+    auto const lengthOf = [](Movement::PointsArray const& points)
+    {
+        float yd = 0.0f;
+        for (std::size_t i = 1; i < points.size(); ++i)
+            yd += (points[i] - points[i - 1]).length();
+        return yd;
+    };
+    Movement::PointsArray out;
+    for (std::size_t i = 0; i < path.size(); ++i)
+    {
+        out.push_back(path[i]);
+        for (std::size_t j = path.size() - 1; j > i; --j)
+            if ((path[j] - path[i]).length() <= PATH_SAME_YD)
+            {
+                i = j;
+                break;
+            }
+    }
+    if (out.size() < 2 || out.size() == path.size())
+        return 0.0f;
+    out.back() = path.back();
+    float const cut = lengthOf(path) - lengthOf(out);
+    path = std::move(out);
+    return cut;
 }
 
 uint32 BotSteer::BuildSurfacePath(Map* map, PhaseShift const& ps, Movement::PointsArray const& path, Movement::PointsArray& out)

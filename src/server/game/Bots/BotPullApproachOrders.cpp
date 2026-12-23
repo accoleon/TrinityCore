@@ -4493,6 +4493,16 @@ namespace
     /// The spells of one mechanic lie within this many ids of each other and share its name.
     constexpr uint32 JAIL_SPELL_IDS = 10;
 
+    /// Whether \a spell summons a kill-first creature of the guide of \a mapId.
+    bool SpellSummonsKillFirst(uint32 mapId, uint32 spell)
+    {
+        SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE);
+        return info && std::any_of(info->GetEffects().begin(), info->GetEffects().end(), [mapId](SpellEffectInfo const& effect)
+            {
+                return effect.IsEffect(SPELL_EFFECT_SUMMON) && effect.MiscValue > 0 && BotInstanceController::IsKillFirst(mapId, uint32(effect.MiscValue));
+            });
+    }
+
     /// What `SummonsKillFirst` and `FirstSummonSec` read of a creature entry once.
     struct Summoner
     {
@@ -4510,15 +4520,7 @@ namespace
             if (auto const found = byEntry.find(key); found != byEntry.end())
                 return found->second;
         }
-        auto const summonsKillFirst = [&](uint32 spell)
-        {
-            SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE);
-            return info && std::any_of(info->GetEffects().begin(), info->GetEffects().end(), [&](SpellEffectInfo const& effect)
-                {
-                    return effect.IsEffect(SPELL_EFFECT_SUMMON) && effect.MiscValue > 0
-                        && BotInstanceController::IsKillFirst(creature->GetMapId(), uint32(effect.MiscValue));
-                });
-        };
+        auto const summonsKillFirst = [creature](uint32 spell) { return SpellSummonsKillFirst(creature->GetMapId(), spell); };
         Summoner out;
         for (uint32 const spell : creature->m_spells)
             if (spell && summonsKillFirst(spell))
@@ -4547,6 +4549,22 @@ bool BotPullApproachOrders::SummonsKillFirst(Creature const* creature)
 float BotPullApproachOrders::FirstSummonSec(Creature const* creature)
 {
     return SummonerOf(creature).FirstSec;
+}
+
+int32 BotPullApproachOrders::NextSummonMs(Creature const* creature)
+{
+    if (Spell const* const spell = creature->GetCurrentSpell(CURRENT_GENERIC_SPELL); spell && SpellSummonsKillFirst(creature->GetMapId(), spell->GetSpellInfo()->Id))
+        return 0;
+    SmartAI const* const ai = dynamic_cast<SmartAI const*>(creature->AI());
+    if (!ai)
+        return -1;
+    int32 next = -1;
+    for (SmartScriptHolder const& holder : const_cast<SmartAI*>(ai)->GetScript()->GetEvents())
+        if (holder.GetEventType() == SMART_EVENT_UPDATE_IC && holder.GetActionType() == SMART_ACTION_CAST && holder.action.cast.spell
+            && SpellSummonsKillFirst(creature->GetMapId(), holder.action.cast.spell))
+            if (int32 const ms = int32(holder.timer); next < 0 || ms < next)
+                next = ms;
+    return next;
 }
 
 float BotPullApproachOrders::StackArrivalSec(BotInstanceController& controller, Player* tank, Creature const* creature, float cleaveYd)

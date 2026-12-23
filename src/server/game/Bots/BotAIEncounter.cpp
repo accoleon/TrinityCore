@@ -1111,6 +1111,14 @@ BotGroundWalk::Config BotAI::FloorWay() const
     return way;
 }
 
+bool BotAI::InLastingGround(float x, float y) const
+{
+    std::vector<BotGroundWalk::Disk> ground = LastingGround(nullptr);
+    for (BotGroundWalk::Disk& disk : ground)
+        disk.Radius += BotHazard::CLOSE_RELEASE_MARGIN;
+    return BotGroundWalk::Covered(x, y, ground);
+}
+
 bool BotAI::LegRoundGround(float& x, float& y, float& z) const
 {
     if (!me->IsInCombat() || !me->GetMap()->IsDungeon())
@@ -1132,13 +1140,12 @@ bool BotAI::LegRoundGround(float& x, float& y, float& z) const
     return true;
 }
 
-BotGroundWalk::GroundLeg BotAI::WalkPastGround(float& x, float& y, float& z, char const* caller)
+BotGroundWalk::GroundLeg BotAI::WalkPastGround(float& x, float& y, float& z, char const* caller, uint32 holdMaxMs)
 {
     using BotGroundWalk::GroundLeg;
     constexpr float LookYd = 20.0f;             // ground farther along the path is met on a later leg
     constexpr float LegReachedYd = 1.0f;
     constexpr uint32 LegKeepMs = 3000;
-    constexpr uint32 HoldMaxMs = 5000;
     constexpr float CrossMaxYd = 20.0f;
     constexpr float DetourShare = 1.5f;         // a leg whose own path is this much longer than its line leads round a wall
     constexpr uint32 LogMs = 2000;
@@ -1170,12 +1177,16 @@ BotGroundWalk::GroundLeg BotAI::WalkPastGround(float& x, float& y, float& z, cha
     PathGenerator path(me);
     if (!path.CalculatePath(x, y, z, false) || (path.GetPathType() & PATHFIND_NOPATH))
         return GroundLeg::Clear;
-    std::vector<std::pair<float, float>> points;
-    points.reserve(path.GetPath().size() + 1);
-    points.emplace_back(mx, my);
-    for (G3D::Vector3 const& point : path.GetPath())
-        points.emplace_back(point.x, point.y);
-    BotGroundWalk::PathMeets const meets = BotGroundWalk::FirstGround(points, rim, LookYd, BotHazard::CLOSE_RELEASE_MARGIN - BotHazard::COMBAT_TRIGGER_MARGIN);
+    auto const cornersOf = [mx, my](PathGenerator const& walked)
+    {
+        std::vector<std::pair<float, float>> points;
+        points.reserve(walked.GetPath().size() + 1);
+        points.emplace_back(mx, my);
+        for (G3D::Vector3 const& point : walked.GetPath())
+            points.emplace_back(point.x, point.y);
+        return points;
+    };
+    BotGroundWalk::PathMeets const meets = BotGroundWalk::FirstGround(cornersOf(path), rim, LookYd, BotHazard::CLOSE_RELEASE_MARGIN - BotHazard::COMBAT_TRIGGER_MARGIN);
     if (!meets.Meets)
         return GroundLeg::Clear;
 
@@ -1193,7 +1204,7 @@ BotGroundWalk::GroundLeg BotAI::WalkPastGround(float& x, float& y, float& z, cha
             PathGenerator own(me);
             if (std::fabs(legZ - me->GetPositionZ()) <= std::max(3.0f, legYd * 0.5f) && own.CalculatePath(leg.X, leg.Y, legZ, false)
                 && !(own.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE | PATHFIND_SHORTCUT))
-                && own.GetPathLength() <= legYd * DetourShare + 1.0f)
+                && own.GetPathLength() <= legYd * DetourShare + 1.0f && BotGroundWalk::PathClear(cornersOf(own), rim))
             {
                 hasRound = true;
                 x = leg.X;
@@ -1219,7 +1230,7 @@ BotGroundWalk::GroundLeg BotAI::WalkPastGround(float& x, float& y, float& z, cha
         _groundLeg.HoldSeenMs = now;
     }
     float const exitYd = meets.HasExit ? std::hypot(meets.X - mx, meets.Y - my) : -1.0f;
-    GroundLeg const answer = BotGroundWalk::AtGround(hasRound, _groundLeg.HoldMs ? getMSTimeDiff(_groundLeg.HoldMs, now) : 0, HoldMaxMs,
+    GroundLeg const answer = BotGroundWalk::AtGround(hasRound, _groundLeg.HoldMs ? getMSTimeDiff(_groundLeg.HoldMs, now) : 0, holdMaxMs,
         meets.HasExit && exitYd <= CrossMaxYd);
     if (answer == GroundLeg::Cross)
     {

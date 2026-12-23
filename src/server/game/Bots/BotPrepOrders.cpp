@@ -254,12 +254,26 @@ bool BotPrepOrders::BossHolds(BotInstanceController& controller, Player* tank, R
         *chance = fit.Chance;
     bool const summoner = std::any_of(fighting.begin(), fighting.end(),
         [](Creature const* creature) { return creature->IsAlive() && BotPullApproachOrders::SummonsKillFirst(creature); });
-    if (BotCarryRules::BeginsBeside(fit.Fits, summoner, fit.Chance))
+    int32 nextMs = -1;
+    bool summoned = false, timed = true;
+    if (summoner)
+        for (Creature const* const creature : fighting)
+        {
+            if (!creature->IsAlive())
+                continue;
+            summoned = summoned || BotInstanceController::IsKillFirst(creature->GetMapId(), creature->GetEntry());
+            if (!BotPullApproachOrders::SummonsKillFirst(creature))
+                continue;
+            int32 const ms = BotPullApproachOrders::NextSummonMs(creature);
+            timed = timed && ms >= 0;
+            nextMs = nextMs < 0 ? ms : std::min(nextMs, ms);
+        }
+    if (BotCarryRules::BeginsBeside(fit.Fits, summoner, fit.Chance, BotCarryRules::SummonsNoMore(summoned, timed ? nextMs : -1, fit.KillSec)))
         return true;
     if (PartyOf(controller, run).OverlapTooHeavy.insert(boss->GetGUID()).second)
         RunRow("pull", "leftover", tank, run.Group, run.InstanceId).Str("result", "too_heavy").UInt("boss", boss->GetEntry())
             .UInt("key_level", key).UInt("creatures", uint32(fighting.size())).Real("proj_kill_s", fit.KillSec).Real("chance", fit.Chance)
-            .Real("tank_chance", fit.TankChance).Real("added_chance", fit.Added).Bool("summoner", summoner).Emit();
+            .Real("tank_chance", fit.TankChance).Real("added_chance", fit.Added).Bool("summoner", summoner).Int("next_summon_ms", nextMs).Emit();
     return false;
 }
 

@@ -676,7 +676,13 @@ std::vector<Position> BotGateOrders::PullsLeft(BotInstanceController& controller
 
 bool BotGateOrders::FreeForUse(Run const& run, Player const* member)
 {
-    return BotGateRules::FreeInFight(BotPrepOrders::FightsForErrand(run, member), !run.Carry.Opening.empty() || run.Gates.WalkFight, !member->getAttackers().empty());
+    Unit::AttackerSet const& attackers = member->getAttackers();
+    bool const attacked = std::any_of(attackers.begin(), attackers.end(), [](Unit const* attacker)
+    {
+        Creature const* const creature = attacker->ToCreature();
+        return BotGateRules::HoldsUser(attacker->IsAlive(), creature && creature->IsSessile());
+    });
+    return BotGateRules::FreeInFight(BotPrepOrders::FightsForErrand(run, member), !run.Carry.Opening.empty() || run.Gates.WalkFight, attacked);
 }
 
 BotGateRules::MemberState BotGateOrders::StateOf(BotInstanceController& controller, Run const& run, Player* member)

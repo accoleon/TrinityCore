@@ -942,17 +942,21 @@ void BotPullChainOrders::WalkToWait(Player* bot, Run const& run, Position const&
                 && Rules::AtStandSpot(wait.GetExactDist2d(MemberStandOf(run))) && !Rules::HasWay(own->second.OwnYd, false, bot->GetExactDist2d(wait));
             uint32 const along = noWay ? std::min(newest - 1, Rules::NextTrailPoint(newest, newest - 1, 0.0f, 0.0f,
                 [&](uint32 i) { return bot->GetExactDist(trail[i]); })) : next;
-            Position const& step = ownWay ? own->second.Step : along < newest ? trail[along] : wait;
+            BotAI* const ai = dynamic_cast<BotAI*>(bot->GetAI());
+            uint32 const dry = !ownWay && along < last && ai && bot->IsInCombat()
+                ? Rules::DryTrailPoint(along, last, [&](uint32 i) { return ai->InLastingGround(trail[i].GetPositionX(), trail[i].GetPositionY()); }) : along;
+            Position const& step = ownWay ? own->second.Step : dry < newest ? trail[dry] : wait;
             bool const walking = active == POINT_MOTION_TYPE && bot->isMoving();
             float const leftYd = walking && !bot->movespline->Finalized()
                 ? bot->GetExactDist2d(bot->movespline->FinalDestination().x, bot->movespline->FinalDestination().y) : 0.0f;
             if (Rules::BeginsStep(walking, leftYd, bot->GetExactDist2d(step)) && BotAI::MayMoveBot(bot, MoveOwner::Run, "chain_wait"))
             {
-                // The escape from a pool on the straight line would take the member back, and the walk would lead it in again.
+                // The escape from a pool on the walked way would take the member back, and the walk would lead it in again.
                 float x = step.GetPositionX(), y = step.GetPositionY(), z = step.GetPositionZ();
-                if (BotAI const* const ai = dynamic_cast<BotAI const*>(bot->GetAI()))
-                    ai->LegRoundGround(x, y, z);
-                motion->MovePoint(0, x, y, z, true);
+                if (!ai || !bot->IsInCombat() || ai->WalkPastGround(x, y, z, "chain_wait", Rules::GROUND_HOLD_MS) != BotGroundWalk::GroundLeg::Hold)
+                    motion->MovePoint(0, x, y, z, true);
+                else if (bot->isMoving())
+                    bot->StopMoving();
             }
             break;
         }

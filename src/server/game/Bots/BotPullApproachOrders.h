@@ -167,6 +167,8 @@ public:
     static BotPullApproach::RoundWay FloorRound(Player* walker, BotPullApproach::Point to, std::vector<BotPullApproach::Threat> const& disks);
     /// The seconds into its fight at which \a creature's SmartAI first summons such a creature at the earliest; 0 when not timed.
     static float FirstSummonSec(Creature const* creature);
+    /// Ms until \a creature, in its fight, may summon the next such creature: 0 while it casts, by its SmartAI timers; -1 when they do not tell.
+    static int32 NextSummonMs(Creature const* creature);
     /// The point nearest the \a centres, in order, on rings round each (from \a minYd), on ground and in the centre's sight,
     /// that no creature outside the run's pack reaches with its aggro radius plus the party's spread; \a blocker: the
     /// refused points' nearest creature with the largest margin. With a \a watch no patrol of it comes near the point either and

@@ -195,6 +195,11 @@ namespace BotSteer
     constexpr float SURFACE_PATH_REACH_YD = 2.0f;
     TC_GAME_API uint32 BuildSurfacePath(Map* map, PhaseShift const& phaseShift, Movement::PointsArray const& path, Movement::PointsArray& out);
 
+    /// Cuts from a walked \a path what comes back to a point it was at (within PATH_SAME_YD): a navmesh path can run to and fro between two
+    /// points before it goes on. The first and the last point stay. Returns the yards cut.
+    constexpr float PATH_SAME_YD = 0.5f;
+    TC_GAME_API float CutLoops(Movement::PointsArray& path);
+
     /// The z a bot's walking spline position is stored at, the way a client's collision puts its feet on the
     /// surface every frame. Unit::UpdateSplinePosition stores the straight-line point between two spline points as the
     /// bot's position, with no collision and no step-up, so on a stair it runs under or over the treads. The snapped z
