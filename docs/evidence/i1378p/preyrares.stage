@@ -1,0 +1,38 @@
+# Four pairs of level 90 bots beside the Hunt Table, one pair per hunt zone: the first of a pair hunts, the second stands by.
+defaults
+  level 90
+  goal none
+  quests rewarded 90806 92926 92945 93043 93086
+  at 0 8551.5 -4924.5 25.6
+
+bot Eversha human male paladin retribution
+  gear provision dps mplus 10
+  .bots cast Eversha 1271434
+
+bot Evershb human male warrior fury
+  gear provision dps mplus 10
+  .bots cast Evershb 1271434
+
+bot Zulsha human male hunter beastmastery
+  gear provision dps mplus 10
+  .bots cast Zulsha 1271434
+
+bot Zulshb human female mage frost
+  gear provision dps mplus 10
+  .bots cast Zulshb 1271434
+
+bot Harasha human female paladin retribution
+  gear provision dps mplus 10
+  .bots cast Harasha 1271434
+
+bot Harashb human female warrior arms
+  gear provision dps mplus 10
+  .bots cast Harashb 1271434
+
+bot Voidsha human male warlock destruction
+  gear provision dps mplus 10
+  .bots cast Voidsha 1271434
+
+bot Voidshb human female rogue outlaw
+  gear provision dps mplus 10
+  .bots cast Voidshb 1271434
