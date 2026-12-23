@@ -1,0 +1,22 @@
+# Six Havoc bots and an Arms and an Outlaw bot as control: a, b, c, d, w, r at one training dummy, e and f in five.
+defaults
+  level 90
+  gear provision dps mplus 10
+  goal none
+
+bot Havdhaa bloodelf female demonhunter havoc
+  at 1 -2040 -700 -39.9
+bot Havdhab bloodelf male demonhunter havoc
+  at 1 -2040 -790 -5
+bot Havdhac nightelf female demonhunter havoc
+  at 1 -2119.3 -793.9 -8.9
+bot Havdhad nightelf male demonhunter havoc
+  at 1 -2120 -880 -5.7
+bot Havdhae bloodelf female demonhunter havoc
+  at 1 -2199.3 -793.9 -6.3
+bot Havdhaf nightelf male demonhunter havoc
+  at 1 -2200 -880 -5
+bot Havwaa orc male warrior arms
+  at 1 -9068.17 -3731.34 10.2785
+bot Havroa orc male rogue outlaw
+  at 1 -9313.34 -3520.34 8.96597

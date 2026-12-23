@@ -1,0 +1,22 @@
+# As dummies.stage with newly created Havoc bots: the gear preset keeps the pieces a bot already carries.
+defaults
+  level 90
+  gear provision dps mplus 10
+  goal none
+
+bot Havdnaa bloodelf female demonhunter havoc
+  at 1 -2040 -700 -39.9
+bot Havdnab bloodelf male demonhunter havoc
+  at 1 -2040 -790 -5
+bot Havdnac nightelf female demonhunter havoc
+  at 1 -2119.3 -793.9 -8.9
+bot Havdnad nightelf male demonhunter havoc
+  at 1 -2120 -880 -5.7
+bot Havdnae bloodelf female demonhunter havoc
+  at 1 -2199.3 -793.9 -6.3
+bot Havdnaf nightelf male demonhunter havoc
+  at 1 -2200 -880 -5
+bot Havwaa orc male warrior arms
+  at 1 -9068.17 -3731.34 10.2785
+bot Havroa orc male rogue outlaw
+  at 1 -9313.34 -3520.34 8.96597

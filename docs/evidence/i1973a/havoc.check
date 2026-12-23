@@ -1,0 +1,6 @@
+db world "SELECT COUNT(*) FROM updates WHERE name = '2026_12_23_80_world_havoc_talent_spells.sql'" == 1
+db characters "SELECT COUNT(*) FROM updates WHERE name = '2026_12_23_81_characters_bot_gear_havoc_stat_weights.sql'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_dh_havoc_strike','spell_dh_chaotic_disposition','spell_dh_chaos_brand','spell_dh_art_of_the_glaive','spell_dh_soulscar','spell_dh_wounded_quarry')" == 28
+db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId IN (388106,388108,442290,442502,442806) AND AttributesMask = 2" == 5
+log DBErrors.log "spell_dh_" == 0
+log DBErrors.log "SpellPhaseMask. value defined, but it will not be used for the defined .ProcFlags. value: 107 " == 1
