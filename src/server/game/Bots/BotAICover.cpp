@@ -373,14 +373,16 @@ bool BotAI::UpdateEncounterCover()
 bool BotAI::UpdateTankCoverStand(Creature* boss, BotEncounter::Policy const& policy)
 {
     // What the fight leaves on the floor decides where the boss is held: the widest lane for the cover's leap and the throw, round
-    // the boss or a few yards on. A drop still carried counts where its bearer takes it, so the way begins before it lands.
-    constexpr float LEAP_ROOM_YD = 5.0f;     // from the tank to the far edge of melee reach
+    // the boss or a few yards on. A drop still carried counts where its bearer takes it, so the way begins before it lands. A guide's
+    // spot (`tank_at`) comes first: the tank leads the boss to its place while the order says so, and holds it from the bearing nearest
+    // the guide's side whose lane is clear; the widest lane is for a place that has none.
     constexpr float LANE_YD = 20.0f;         // from the boss to where the throw ends
     constexpr float LEAD_YD = 8.0f;          // the tank leads the boss this far at most for one stand
     constexpr float ENOUGH_YD = 9.0f;        // room beside the lane past which more is worth nothing
+    constexpr float NEED_YD = 2.0f;          // room a lane at the guide's place has
     constexpr float BETTER_YD = 2.0f;        // the stand held is left for one with this much more room
+    constexpr float MOVED_YD = 2.0f;         // the boss this far from where a held stand was chosen: it is chosen again
     constexpr float FLOOR_MARGIN_YD = 5.0f;
-    constexpr float LED_YD = 2.0f;           // the boss this near its place is there
     constexpr float ARRIVED_YD = 1.0f;
     constexpr uint32 LONG_CAST_MS = 60000;   // a channel: no lead before it ends
     std::vector<BotEncounter::CoverReach> reaches;
@@ -408,7 +410,11 @@ bool BotAI::UpdateTankCoverStand(Creature* boss, BotEncounter::Policy const& pol
                 reaches.push_back(reach);
             }
         }
-    if (reaches.empty())
+    std::optional<BotOrder::Order> spot;
+    if (BotControllerRef const controller = BotControllerRef::OfObject(me))
+        spot = BotTankOrders::OpenOf(*controller, me->GetGUID(), BotOrder::TankRole::At);
+    bool const guided = spot && spot->Target == boss->GetGUID() && spot->Tank.HasPlace;
+    if (reaches.empty() && !guided)
     {
         _hasCoverStand = false;
         return false;
@@ -419,10 +425,35 @@ bool BotAI::UpdateTankCoverStand(Creature* boss, BotEncounter::Policy const& pol
 
     float const bossX = boss->GetPositionX();
     float const bossY = boss->GetPositionY();
-    float const standYd = BotEncounter::CoverTankYd(me->GetMeleeRange(boss), LEAP_ROOM_YD);
+    float const standYd = BotEncounter::CoverTankYd(me->GetMeleeRange(boss), BotEncounter::CoverLeapRoomYd);
     float const pullYd = me->GetMeleeRange(boss);
     bool const held = _hasCoverStand && _coverStandBoss == boss->GetGUID();
-    if (!held || places != _coverStandReaches)
+    bool chosen = false;
+    if (guided)
+    {
+        bool const walks = spot->Tank.Walks;
+        // A held stand stays while the order and the boss do and its lane keeps its room.
+        bool const same = held && _coverStandGuided && _coverStand.Straight == walks
+            && std::hypot(_coverStand.BossX - (walks ? spot->Tank.PlaceX : bossX), _coverStand.BossY - (walks ? spot->Tank.PlaceY : bossY)) <= MOVED_YD
+            && BotEncounter::CoverLaneRoom(_coverStand.BossX, _coverStand.BossY, _coverStand.Bearing, standYd, LANE_YD, reaches) >= NEED_YD;
+        BotEncounter::CoverStand stand = _coverStand;
+        chosen = same || BotEncounter::CoverStandAt(walks ? spot->Tank.PlaceX : bossX, walks ? spot->Tank.PlaceY : bossY, spot->Tank.Side, standYd,
+            LANE_YD, policy.Arena.X, policy.Arena.Y, policy.Arena.Radius - FLOOR_MARGIN_YD, NEED_YD, reaches, stand);
+        if (chosen && !same)
+        {
+            stand.Straight = walks;
+            _hasCoverStand = true;
+            _coverStandBoss = boss->GetGUID();
+            _coverStand = stand;
+            _coverStandReaches = places;
+            BotEvent("Combat", "encounter", "stand").Bot(me).Str("kind", "tank_cover_guide").UInt("encounter", policy.DungeonEncounterId)
+                .UInt("order_id", spot->Id).Bool("walks", walks).Real("boss_hp_pct", boss->GetHealthPct()).Real("boss_x", bossX).Real("boss_y", bossY)
+                .Real("to_x", stand.BossX).Real("to_y", stand.BossY).Real("spot_x", spot->Tank.X).Real("spot_y", spot->Tank.Y)
+                .Real("spot_yd", me->GetExactDist2d(spot->Tank.X, spot->Tank.Y)).Real("side", spot->Tank.Side).Real("bearing", stand.Bearing)
+                .Real("clear_yd", stand.ClearYd).UInt("reaches", uint32(reaches.size())).Emit();
+        }
+    }
+    if (bool const wasGuided = std::exchange(_coverStandGuided, guided && chosen); !chosen && (!held || wasGuided || places != _coverStandReaches))
     {
         BotEncounter::CoverStand stand;
         if (!BotEncounter::ChooseCoverStand(bossX, bossY, me->GetPositionX(), me->GetPositionY(), standYd, pullYd, LANE_YD, LEAD_YD,
@@ -433,7 +464,7 @@ bool BotAI::UpdateTankCoverStand(Creature* boss, BotEncounter::Policy const& pol
         }
         _coverStandReaches = std::move(places);
         float const heldClear = held ? BotEncounter::LaneClearYd(_coverStand.BossX, _coverStand.BossY, _coverStand.Bearing, LANE_YD, reaches) : -1000.0f;
-        if (std::min(stand.ClearYd, ENOUGH_YD) > std::min(heldClear, ENOUGH_YD) + BETTER_YD)
+        if (!held || wasGuided || std::min(stand.ClearYd, ENOUGH_YD) > std::min(heldClear, ENOUGH_YD) + BETTER_YD)
         {
             _hasCoverStand = true;
             _coverStandBoss = boss->GetGUID();
@@ -448,7 +479,7 @@ bool BotAI::UpdateTankCoverStand(Creature* boss, BotEncounter::Policy const& pol
 
     float x = 0.0f;
     float y = 0.0f;
-    BotEncounter::CoverStandSpot(_coverStand, bossX, bossY, standYd, pullYd, LED_YD, x, y);
+    BotEncounter::CoverStandSpot(_coverStand, bossX, bossY, standYd, pullYd, BotEncounter::CoverLedYd, x, y);
     // A boss that casts stays where it is: the tank takes its place round it, and goes ahead in time to be there as the cast ends. One
     // that is held to its place is not led.
     if (boss->HasUnitState(UNIT_STATE_CASTING | UNIT_STATE_ROOT))
@@ -460,7 +491,7 @@ bool BotAI::UpdateTankCoverStand(Creature* boss, BotEncounter::Policy const& pol
             BotEncounter::CoverStand place = _coverStand;
             place.BossX = bossX;
             place.BossY = bossY;
-            BotEncounter::CoverStandSpot(place, bossX, bossY, standYd, pullYd, LED_YD, x, y);
+            BotEncounter::CoverStandSpot(place, bossX, bossY, standYd, pullYd, BotEncounter::CoverLedYd, x, y);
         }
     }
     if (me->GetExactDist2d(x, y) > ARRIVED_YD)
@@ -471,6 +502,10 @@ bool BotAI::UpdateTankCoverStand(Creature* boss, BotEncounter::Policy const& pol
         EncounterMoveTo(x, y, EncounterSpotFloor(me, x, y), "tank_cover_stand");
         return true;
     }
+    if (guided && !spot->Tank.Walks && spot->State == BotOrder::OrderState::Accepted
+        && boss->GetExactDist2d(spot->Tank.PlaceX, spot->Tank.PlaceY) <= BotEncounter::CoverLedYd)
+        if (BotControllerRef const controller = BotControllerRef::OfObject(me))
+            BotTankOrders::Fire(*controller, spot->Id, me->GetMap());
     if (me->isMoving())
         me->StopMoving();
     FaceForAction(me, boss);
@@ -484,11 +519,9 @@ bool BotAI::UpdateTankCoverHold(Unit* target)
     // the members' slots on the floor. It stands well inside its own reach, so the members on a cover that lands past it still
     // reach the boss, and with no still creature's reach (an Echo of Nalorakk) on the lane behind it: the cast's end throws the
     // members on the cover straight back along it.
-    constexpr float LEAP_ROOM_YD = 5.0f;         // from the tank to the far edge of melee reach
     constexpr float HOLD_TOLERANCE_YD = 1.0f;    // a clear lane is kept through a drift this small
     constexpr float TURN_TOLERANCE_YD = 0.25f;   // ... a blocked one is left at once: a yard at the tank is three at the lane's end
     constexpr float LANE_MARGIN_YD = 2.0f;       // room beside the lane a turn looks for first
-    constexpr float SPOT_NEAR_YD = 8.0f;         // from the guide's spot (`tank_at`): the tank's place round the boss lies within it
     constexpr float SIDE_TOLERANCE = 0.7f;       // radians either side of the bearing from the boss to that side
     constexpr float LANE_TOLERANCE = float(M_PI); // ... when no lane inside that is clear
     constexpr float LANE_YD = 16.0f;             // the lane behind the tank: the cover's leap and the throw
@@ -504,13 +537,8 @@ bool BotAI::UpdateTankCoverHold(Unit* target)
         return true;
     if (boss->isMoving())
         return false;
-    // The guide's spot for the boss comes first while it is far: the boss follows its tank there, and the side is chosen round it.
-    if (BotControllerRef const controller = BotControllerRef::OfObject(me))
-        if (std::optional<BotOrder::Order> const spot = BotTankOrders::OpenOf(*controller, me->GetGUID(), BotOrder::TankRole::At);
-            spot && spot->Target == boss->GetGUID() && me->GetExactDist2d(spot->Tank.X, spot->Tank.Y) > SPOT_NEAR_YD)
-            return false;
     float const centreYd = std::hypot(policy->Arena.X - boss->GetPositionX(), policy->Arena.Y - boss->GetPositionY());
-    float const standYd = BotEncounter::CoverTankYd(me->GetMeleeRange(boss), LEAP_ROOM_YD);
+    float const standYd = BotEncounter::CoverTankYd(me->GetMeleeRange(boss), BotEncounter::CoverLeapRoomYd);
     bool const near = me->GetExactDist2d(boss) <= standYd + HOLD_TOLERANCE_YD;
     float const tankBearing = std::atan2(me->GetPositionY() - boss->GetPositionY(), me->GetPositionX() - boss->GetPositionX());
     std::vector<BotEncounter::CoverReach> reaches;

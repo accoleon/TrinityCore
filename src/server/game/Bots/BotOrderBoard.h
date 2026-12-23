@@ -248,8 +248,13 @@ namespace BotOrder
         uint8 FromStacks = 0;           // a taunt: the swap aura's stacks `From` carries for the boss
         std::string Why;                // a taunt: stacks | one_boss_each | held (a boss with no tank of the party) | opening
         float CloseYd = 0.0f;           // a taunt of a boss that holds its ground: from inside its melee reach less this
-        float X = 0.0f;                 // a soak's impact or a home's spot
+        float X = 0.0f;                 // a soak's impact, or the spot of a home or a guide's `tank_at`
         float Y = 0.0f;
+        bool HasPlace = false;          // a `tank_at` spot under a cover rule: where the boss stands with its tank there, the side
+        float PlaceX = 0.0f;            // the tank holds it from, and whether the tank leads it there now (`BotEncounter::CoverWalks`)
+        float PlaceY = 0.0f;
+        float Side = 0.0f;
+        bool Walks = false;
         float Radius = 0.0f;            // a soak: the impact's radius, and the share of it the tank stands within
         float Share = 0.5f;
         uint32 Wall = 0;                // a soak a member takes in a dead tank's place: the defensive it presses for it

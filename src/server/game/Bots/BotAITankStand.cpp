@@ -374,7 +374,7 @@ bool BotAI::UpdateTankAtOrder()
     }
     _cleaveSpot.Has = false;
     MotionMaster* const motion = me->GetMotionMaster();
-    // Under a cover rule the tank's place round the boss (`UpdateTankCoverHold`) is the finer one: near the spot it stays there.
+    // Under a cover rule `UpdateTankCoverHold` places the tank; one that casts and cannot be placed stays where it is near the spot.
     BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(me);
     float const arrivedYd = policy && !policy->Covers.empty() && policy->Arena.Radius > 0.0f ? 8.0f : 1.5f;
     if (!rooted && !inHazard && away > arrivedYd)

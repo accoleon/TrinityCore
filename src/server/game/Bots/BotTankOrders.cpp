@@ -45,7 +45,9 @@
 #include "SpellMgr.h"
 #include "Timer.h"
 #include <algorithm>
+#include <limits>
 #include <set>
+#include <tuple>
 
 namespace
 {
@@ -189,6 +191,37 @@ namespace
     constexpr float GROUND_STEP_ARRIVE_YD = 1.5f;
     constexpr uint32 GROUND_STEP_MAX_MS = 4000;
     constexpr uint32 GROUND_STEP_GAP_MS = 6000;
+}
+
+namespace
+{
+    /// Under a cover rule the tank's spot also says where the boss stands and which side its tank holds it from. The boss is led there
+    /// between two covered casts; for the cast itself the tank holds it where it is.
+    void PlanCoverWalk(BotOrder::TankFields& tankAt, BotEncounter::Policy const& policy, Player const* tank, Creature* boss)
+    {
+        float const pullYd = tank->GetMeleeRange(boss);
+        float const standYd = BotEncounter::CoverTankYd(pullYd, BotEncounter::CoverLeapRoomYd);
+        tankAt.HasPlace = true;
+        tankAt.Side = BotEncounter::CoverSide(boss->GetPositionX(), boss->GetPositionY(), policy.Arena.X, policy.Arena.Y, tank->GetPositionX(),
+            tank->GetPositionY(), BotEncounter::CoverWalk(policy.TankAts, boss->GetEntry()));
+        std::tie(tankAt.PlaceX, tankAt.PlaceY) = BotEncounter::CoverPlace(tankAt.X, tankAt.Y, tankAt.Side, standYd);
+
+        BotEncounter::CoverLead lead;
+        lead.BossYd = boss->GetExactDist2d(tankAt.PlaceX, tankAt.PlaceY);
+        auto const [pullX, pullY] = BotEncounter::CoverPullSpot(tankAt.PlaceX, tankAt.PlaceY, boss->GetPositionX(), boss->GetPositionY(), pullYd);
+        lead.TankYd = tank->GetExactDist2d(pullX, pullY);
+        lead.StepInYd = pullYd - standYd;
+        lead.TankSpeed = tank->GetSpeed(MOVE_RUN);
+        lead.BossSpeed = boss->GetSpeed(MOVE_RUN);
+        if (Spell const* const cast = boss->GetCurrentSpell(CURRENT_GENERIC_SPELL); cast && cast->getState() == SPELL_STATE_PREPARING)
+            lead.BossWaitSec = float(std::max(cast->GetTimer(), 0)) / 1000.0f;
+        float dueSec = std::numeric_limits<float>::max();
+        for (BotTankAt::CastDue const& due : BotTankOrders::CastsDue(boss))
+            if (std::any_of(policy.Covers.begin(), policy.Covers.end(), [&](BotEncounter::CoverRule const& rule)
+                { return rule.CasterEntry == boss->GetEntry() && rule.CastSpell == due.Spell; }))
+                dueSec = std::min(dueSec, float(due.InMs) / 1000.0f);
+        tankAt.Walks = BotEncounter::CoverWalks(tankAt.Walks, boss->HasUnitState(UNIT_STATE_ROOT), lead, dueSec);
+    }
 }
 
 namespace BotTankOrders
@@ -673,20 +706,25 @@ namespace BotTankOrders
                     bool open = false;
                     for (Order const& order : board.Of(OrderKind::Tank))
                         open = open || (BotOrder::IsOpen(order.State) && IsTank(order, TankRole::At) && order.Target == boss->GetGUID());
-                    if (open)
-                        continue;
-                    Order order;
-                    order.Bot = tank->GetGUID();
-                    order.BotName = tank->GetName();
-                    order.Party = groupGuid;
-                    order.Target = boss->GetGUID();
-                    order.TargetEntry = boss->GetEntry();
-                    order.Spell = rule->CastSpell;
-                    order.Tank.Role = TankRole::At;
-                    order.Tank.BossName = boss->GetName();
-                    order.Tank.X = rule->X;
-                    order.Tank.Y = rule->Y;
-                    issue(std::move(order));
+                    if (!open)
+                    {
+                        Order order;
+                        order.Bot = tank->GetGUID();
+                        order.BotName = tank->GetName();
+                        order.Party = groupGuid;
+                        order.Target = boss->GetGUID();
+                        order.TargetEntry = boss->GetEntry();
+                        order.Spell = rule->CastSpell;
+                        order.Tank.Role = TankRole::At;
+                        order.Tank.BossName = boss->GetName();
+                        order.Tank.X = rule->X;
+                        order.Tank.Y = rule->Y;
+                        issue(std::move(order));
+                    }
+                    if (!policy->Covers.empty() && policy->Arena.Radius > 0.0f)
+                        for (Order& order : board.Of(OrderKind::Tank))
+                            if (BotOrder::IsOpen(order.State) && IsTank(order, TankRole::At) && order.Target == boss->GetGUID())
+                                PlanCoverWalk(order.Tank, *policy, tank, boss);
                 }
             }
 

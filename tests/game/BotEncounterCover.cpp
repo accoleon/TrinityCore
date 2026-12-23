@@ -328,3 +328,206 @@ TEST_CASE("BotEncounter cover: the throw's flight keeps off a still creature's r
     std::vector<BotEncounter::CoverReach> const row = { { 20.0f, -12.0f, 5.0f }, { 20.0f, -4.0f, 5.0f }, { 20.0f, 4.0f, 5.0f }, { 20.0f, 12.0f, 5.0f } };
     REQUIRE_FALSE(BotEncounter::CoverThrowSpot(13.0f, 0.0f, 0.0f, 0.0f, 2.5f, 4.0f, 0.61f, 100.0f, 11.0f, 0.5f, 11.5f, 0.0f, row, x, y));
 }
+
+namespace
+{
+    // Nalorakk's fight: his reach, his floor, the guide's spots, the spawn he is pulled at.
+    constexpr float MeleeYd = 10.9f;
+    constexpr float FloorX = 4992.0f;
+    constexpr float FloorY = -4850.0f;
+    constexpr float LaneYd = 20.0f;
+    std::vector<BotTankAt::Rule> const NalorakkSpots = { { 1, 5006.5f, -4835.0f, 100.0f, 78.0f }, { 1, 4996.5f, -4843.0f, 78.0f, 62.0f },
+        { 1, 4991.5f, -4849.5f, 62.0f, 45.0f }, { 1, 4985.5f, -4854.0f, 45.0f, 25.0f }, { 1, 4980.5f, -4857.0f, 25.0f, 0.0f } };
+
+    struct Walker
+    {
+        float X;
+        float Y;
+        void Toward(float x, float y, float yd)
+        {
+            float const left = std::hypot(x - X, y - Y);
+            if (left <= yd)
+            {
+                X = x;
+                Y = y;
+                return;
+            }
+            X += (x - X) / left * yd;
+            Y += (y - Y) / left * yd;
+        }
+    };
+}
+
+TEST_CASE("BotEncounter cover: a walk to the guide's place begins with time for it and ends for the covered cast", "[BotEncounter]")
+{
+    BotEncounter::CoverLead lead{ 12.0f, 18.0f, 5.0f, 7.0f, 8.0f, 0.0f };
+    float const sec = BotEncounter::CoverLeadSec(lead);
+    REQUIRE(sec > 3.0f);
+    REQUIRE(sec < 4.0f);
+    REQUIRE(BotEncounter::CoverWalks(false, false, lead, 4.0f));
+    REQUIRE_FALSE(BotEncounter::CoverWalks(false, false, lead, 3.0f));
+    REQUIRE_FALSE(BotEncounter::CoverWalks(false, true, lead, 60.0f));
+    // The boss's cast comes first; the tank's own way runs beside it.
+    lead.BossWaitSec = 3.0f;
+    REQUIRE(BotEncounter::CoverLeadSec(lead) == Catch::Approx(0.3f + 3.0f + 1.5f + 5.0f / 7.0f));
+    // Under way it goes on past the time it was begun with, until the tank has to step in.
+    REQUIRE(BotEncounter::CoverWalks(true, false, lead, 2.0f));
+    REQUIRE_FALSE(BotEncounter::CoverWalks(true, false, lead, 0.9f));
+    REQUIRE_FALSE(BotEncounter::CoverWalks(true, false, lead, 0.0f));
+    // Near its place the boss is there: no second walk for a yard or two.
+    lead.BossYd = 3.0f;
+    REQUIRE_FALSE(BotEncounter::CoverWalks(false, false, lead, 60.0f));
+    REQUIRE(BotEncounter::CoverWalks(true, false, lead, 60.0f));
+    lead.BossYd = 1.9f;
+    REQUIRE_FALSE(BotEncounter::CoverWalks(true, false, lead, 60.0f));
+}
+
+TEST_CASE("BotEncounter cover: at the guide's place the tank stands on its spot, or turns to the nearest clear lane", "[BotEncounter]")
+{
+    using namespace BotEncounter;
+    float const west = float(M_PI);
+    auto const [placeX, placeY] = CoverPlace(10.0f, 0.0f, west, 6.0f);
+    REQUIRE(placeX == Catch::Approx(16.0f));
+    CoverStand stand;
+    REQUIRE(CoverStandAt(placeX, placeY, west, 6.0f, 20.0f, 0.0f, 0.0f, 40.0f, 2.0f, {}, stand));
+    stand.Straight = true;
+    float x = 0.0f;
+    float y = 0.0f;
+    // The boss 10 yd north of its place: the tank past the place on the boss's way, then on the guide's spot.
+    CoverStandSpot(stand, 16.0f, 10.0f, 6.0f, 11.0f, CoverLedYd, x, y);
+    REQUIRE(x == Catch::Approx(16.0f).margin(0.01f));
+    REQUIRE(y == Catch::Approx(-11.0f).margin(0.01f));
+    CoverStandSpot(stand, 16.0f, 0.0f, 6.0f, 11.0f, CoverLedYd, x, y);
+    REQUIRE(x == Catch::Approx(10.0f).margin(0.01f));
+    REQUIRE(y == Catch::Approx(0.0f).margin(0.01f));
+    // One in the lane turns it, no farther than it has to; a ring of them leaves none.
+    std::vector<CoverReach> const inLane = { { 2.0f, 0.0f, 3.0f } };
+    REQUIRE(CoverStandAt(placeX, placeY, west, 6.0f, 20.0f, 0.0f, 0.0f, 40.0f, 2.0f, inLane, stand));
+    REQUIRE(CoverLaneRoom(placeX, placeY, stand.Bearing, 6.0f, 20.0f, inLane) >= 2.0f);
+    REQUIRE(std::fabs(std::remainder(stand.Bearing - west, 2.0f * float(M_PI))) < 0.6f);
+    std::vector<CoverReach> ring;
+    for (uint32 i = 0; i < 12; ++i)
+        ring.push_back({ placeX + 10.0f * std::cos(float(i) * 0.5236f), placeY + 10.0f * std::sin(float(i) * 0.5236f), 3.0f });
+    REQUIRE_FALSE(CoverStandAt(placeX, placeY, west, 6.0f, 20.0f, 0.0f, 0.0f, 40.0f, 2.0f, ring, stand));
+}
+
+TEST_CASE("BotEncounter cover: Nalorakk is led along the wall and back over the floor as in the logged kills", "[BotEncounter]")
+{
+    using namespace BotEncounter;
+    // His median place by health band in the logged kills that take him to the north-east wall, and a kill of 230 s.
+    struct Band { float From; float To; float X; float Y; };
+    std::vector<Band> const logged = { { 97.0f, 78.0f, 5011.0f, -4831.0f }, { 74.0f, 62.0f, 5001.0f, -4839.0f }, { 58.0f, 45.0f, 4996.0f, -4846.0f },
+        { 41.0f, 25.0f, 4990.0f, -4850.0f }, { 21.0f, 0.0f, 4985.0f, -4853.0f } };
+    constexpr float KillSec = 230.0f;
+    constexpr float Tick = 0.1f;
+    constexpr float TankSpeed = 7.0f;
+    constexpr float BossSpeed = 8.0f;
+    float const standYd = CoverTankYd(MeleeYd, CoverLeapRoomYd);
+    float const side = CoverSide(0.0f, 0.0f, FloorX, FloorY, 0.0f, 0.0f, CoverWalk(NalorakkSpots, 1));
+    Walker boss{ 5016.0f, -4846.0f };
+    Walker tank{ 4996.0f, -4851.0f };
+    bool walks = false;
+    uint32 begun = 0;
+    float onslaughtOffYd = 0.0f;
+    std::vector<CoverReach> echoes;
+    for (float t = 0.0f; t < KillSec; t += Tick)
+    {
+        // The Mythic cycle: Maul 5 (4 s), Onslaught 13 (7 s and 3 s of hits), Slam 23 (5 s), the same from 30, Fury 54 to 70.
+        float const c = std::fmod(t, 65.0f);
+        bool const late = t >= 65.0f && c < 5.0f;
+        auto const within = [&](float from, float sec) { return c >= from && c < from + sec; };
+        float castLeft = 0.0f;
+        for (float const maul : { 5.0f, 30.0f })
+            if (within(maul, 4.0f))
+                castLeft = maul + 4.0f - c;
+        bool const onslaught = within(13.0f, 10.0f) || within(38.0f, 10.0f);
+        bool const slam = within(23.0f, 5.0f) || within(48.0f, 5.0f);
+        bool const fury = c >= 54.0f || late;
+        float const due = onslaught ? 0.0f : c < 13.0f ? 13.0f - c : c < 38.0f ? 38.0f - c : 78.0f - c;
+        for (float const maul : { 9.0f, 34.0f })
+            if (within(maul, Tick * 0.99f))
+                for (float const turn : { -0.7f, 0.0f, 0.7f })
+                    echoes.push_back({ boss.X - std::cos(side + turn) * 14.0f, boss.Y - std::sin(side + turn) * 14.0f, 3.0f });
+
+        float const healthPct = 100.0f - 99.0f * t / KillSec;
+        BotTankAt::Rule const* const rule = BotTankAt::Pick(NalorakkSpots, 1, healthPct, {});
+        REQUIRE(rule);
+        auto const [placeX, placeY] = CoverPlace(rule->X, rule->Y, side, standYd);
+        auto const [pullX, pullY] = CoverPullSpot(placeX, placeY, boss.X, boss.Y, MeleeYd);
+        CoverLead lead{ std::hypot(placeX - boss.X, placeY - boss.Y), std::hypot(pullX - tank.X, pullY - tank.Y), MeleeYd - standYd, TankSpeed, BossSpeed, castLeft };
+        bool const now = CoverWalks(walks, onslaught || fury, lead, due);
+        begun += now && !walks;
+        walks = now;
+        CoverStand stand;
+        REQUIRE(CoverStandAt(walks ? placeX : boss.X, walks ? placeY : boss.Y, side, standYd, LaneYd, FloorX, FloorY, 40.0f, 2.0f, echoes, stand));
+        // What the walk leaves behind never turns the tank from the guide's side.
+        CHECK(std::fabs(stand.Bearing - side) < 0.01f);
+        stand.Straight = walks;
+        float x = 0.0f;
+        float y = 0.0f;
+        CoverStandSpot(stand, boss.X, boss.Y, standYd, MeleeYd, CoverLedYd, x, y);
+        if (castLeft > 0.0f && !CoverLeadStarts(std::hypot(x - tank.X, y - tank.Y), TankSpeed, uint32(castLeft * 1000.0f)))
+        {
+            stand.BossX = boss.X;
+            stand.BossY = boss.Y;
+            CoverStandSpot(stand, boss.X, boss.Y, standYd, MeleeYd, CoverLedYd, x, y);
+        }
+        if (!onslaught && !slam && !fury)
+            tank.Toward(x, y, TankSpeed * Tick);
+        // He follows a tank out of his reach until it is well inside it.
+        static bool chases = false;
+        float const apart = std::hypot(tank.X - boss.X, tank.Y - boss.Y);
+        chases = !onslaught && !slam && !fury && castLeft <= 0.0f && apart > (chases ? 10.1f : MeleeYd);
+        if (chases)
+            boss.Toward(tank.X, tank.Y, std::min(BossSpeed * Tick, apart - 10.0f));
+        if (within(13.0f, Tick * 0.99f) || within(38.0f, Tick * 0.99f))
+            onslaughtOffYd = std::max(onslaughtOffYd, std::fabs(std::hypot(tank.X - boss.X, tank.Y - boss.Y) - standYd));
+        for (Band const& band : logged)
+            if (t > 6.0f && healthPct <= band.From && healthPct > band.To && !walks && !slam && !onslaught)
+            {
+                INFO("t " << t << " health " << healthPct << " boss " << boss.X << ' ' << boss.Y);
+                CHECK(std::hypot(boss.X - band.X, boss.Y - band.Y) < 9.0f);
+            }
+    }
+    // One walk for each of the guide's spots, one of them cut short by the Fury and taken up after it, and none under way as the covered
+    // cast starts.
+    CHECK(begun >= NalorakkSpots.size());
+    CHECK(begun <= NalorakkSpots.size() + 1);
+    CHECK(onslaughtOffYd < 1.5f);
+    CHECK(std::hypot(boss.X - 4985.0f, boss.Y + 4853.0f) < 4.0f);
+}
+
+TEST_CASE("BotEncounter cover: at each of the guide's places a lane is clear of the Echoes as they lay in two logged kills", "[BotEncounter]")
+{
+    using namespace BotEncounter;
+    // Each Echoing Maul: his health, and where the three marked players stood as their marks ended.
+    struct Maul { float HealthPct; std::vector<std::pair<float, float>> Echoes; };
+    std::vector<std::vector<Maul>> const kills = {
+        { { 99, { { 4984, -4819 }, { 5016, -4826 }, { 5003, -4821 } } }, { 82, { { 4994, -4826 }, { 4967, -4821 }, { 5012, -4835 } } },
+            { 70, { { 4977, -4820 }, { 5009, -4845 }, { 5003, -4831 } } }, { 64, { { 5000, -4840 }, { 4956, -4823 }, { 4985, -4830 } } },
+            { 42, { { 4967, -4824 }, { 5004, -4866 }, { 5003, -4852 } } }, { 32, { { 4957, -4834 }, { 4991, -4839 }, { 4994, -4865 } } },
+            { 20, { { 4962, -4847 }, { 4982, -4863 }, { 4991, -4856 } } } },
+        { { 99, { { 5014, -4819 }, { 4982, -4823 }, { 5021, -4827 } } }, { 86, { { 4974, -4821 }, { 5002, -4824 }, { 5015, -4837 } } },
+            { 70, { { 4998, -4835 }, { 4965, -4822 }, { 5008, -4845 } } }, { 61, { { 4985, -4835 }, { 4956, -4831 }, { 5017, -4846 } } },
+            { 41, { { 5002, -4854 }, { 5007, -4835 }, { 4991, -4865 } } }, { 31, { { 4995, -4845 }, { 4982, -4844 }, { 4973, -4821 } } },
+            { 19, { { 4981, -4867 }, { 4985, -4819 }, { 4960, -4859 } } } } };
+    constexpr float EchoReach = 3.0f;       // a player's centre this near an Echo's is struck
+    float const standYd = CoverTankYd(MeleeYd, CoverLeapRoomYd);
+    float const side = CoverSide(0.0f, 0.0f, FloorX, FloorY, 0.0f, 0.0f, CoverWalk(NalorakkSpots, 1));
+    for (std::vector<Maul> const& kill : kills)
+        for (std::size_t i = 0; i < kill.size(); ++i)
+        {
+            // Two Mauls a cycle; an Echo is gone after its second Fury.
+            std::vector<CoverReach> echoes;
+            for (std::size_t j = i / 2 ? (i / 2 - 1) * 2 : 0; j <= i; ++j)
+                for (auto const& [x, y] : kill[j].Echoes)
+                    echoes.push_back({ x, y, EchoReach });
+            BotTankAt::Rule const* const rule = BotTankAt::Pick(NalorakkSpots, 1, kill[i].HealthPct - 2.0f, {});
+            REQUIRE(rule);
+            auto const [placeX, placeY] = CoverPlace(rule->X, rule->Y, side, standYd);
+            CoverStand stand;
+            INFO("Maul " << i << " at " << kill[i].HealthPct);
+            CHECK(CoverStandAt(placeX, placeY, side, standYd, LaneYd, FloorX, FloorY, 40.0f, 2.0f, echoes, stand));
+            CHECK(std::fabs(std::remainder(stand.Bearing - side, 2.0f * float(M_PI))) < 1.0f);
+        }
+}

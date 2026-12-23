@@ -1,0 +1,21 @@
+aa {'Sha/Onsl': '3.1M', 'HPal/Onsl': '2.8M', 'War/Maul': '2.3M', 'War/Onsl': '2.3M', 'War/Slash': '2.1M', 'Sha/Maul': '2.0M', 'Rog/Onsl': '1.8M', 'Rog/Maul': '1.7M', 'HPal/Maul': '1.4M', 'TDK/Fury': '1.3M', 'TDK/0Nalorakk': '0.9M', 'TDK/Slam': '0.5M', 'HPal/6940Nalorakk': '0.1M', 'Sha/1292299Gougloraa': '0.0M'}
+ab {'HPal/Maul': '3.8M', 'Sha/Onsl': '3.7M', 'HPal/Onsl': '3.2M', 'War/Onsl': '2.7M', 'War/Maul': '2.3M', 'TDK/Fury': '1.9M', 'Sha/Maul': '1.7M', 'Rog/Onsl': '1.4M', 'TDK/Slam': '1.0M', 'TDK/0Nalorakk': '0.8M', 'Rog/Maul': '0.8M', 'Rog/Fury': '0.2M', 'TDK/Onsl': '0.2M', 'HPal/6940Nalorakk': '0.1M'}
+ad {'HPal/Maul': '3.8M', 'Sha/Onsl': '3.2M', 'HPal/Onsl': '2.5M', 'War/Onsl': '2.5M', 'Sha/Maul': '2.4M', 'TDK/Fury': '2.3M', 'War/Maul': '1.2M', 'Rog/Maul': '1.1M', 'Rog/Onsl': '1.1M', 'Rog/Fury': '0.3M', 'HPal/6940Nalorakk': '0.2M', 'TDK/0Nalorakk': '0.1M', 'Sha/1292299Gouglorad': '0.0M', 'TDK/Onsl': '0.0M'}
+('0Nalorakk', 'TDK') 32 orig 354641 dmg 0 own 0 abs 45874 maxhp 1767414
+('1292299Gougloraa', 'Sha') 24 orig 1914 dmg 580 own 0 abs 1233 maxhp 1132234
+('1292299Gouglorab', 'Sha') 36 orig 1903 dmg 0 own 0 abs 1636 maxhp 1044640
+('1292299Gouglorad', 'Sha') 36 orig 1699 dmg 0 own 0 abs 1690 maxhp 1044640
+('6940Nalorakk', 'HPal') 6 orig 71381 dmg 71381 own 0 abs 0 maxhp 965330
+('Fury', 'TDK') 54 orig 257432 dmg 54619 own 0 abs 168525 maxhp 2328763
+('Maul', 'HPal') 14 orig 669689 dmg 611854 own 0 abs 22384 maxhp 965330
+('Maul', 'Rog') 14 orig 383373 dmg 262347 own 0 abs 129303 maxhp 909820
+('Maul', 'Sha') 11 orig 665573 dmg 598536 own 0 abs 55815 maxhp 1044640
+('Maul', 'War') 15 orig 523752 dmg 389987 own 78562 abs 105441 maxhp 1000300
+('Onsl', 'HPal') 48 orig 232155 dmg 195896 own 0 abs 22500 maxhp 966400
+('Onsl', 'Rog') 48 orig 125369 dmg 95188 own 0 abs 41680 maxhp 910480
+('Onsl', 'Sha') 48 orig 253768 dmg 228298 own 0 abs 12491 maxhp 1044640
+('Onsl', 'TDK') 48 orig 233629 dmg 0 own 190237 abs 233373 maxhp 1778046
+('Onsl', 'War') 48 orig 211151 dmg 175287 own 30635 abs 34573 maxhp 1000300
+('Slam', 'TDK') 16 orig 863656 dmg 0 own 600993 abs 789160 maxhp 2310790
+('Slash', 'War') 4 orig 572532 dmg 510318 own 0 abs 6276 maxhp 1000300
+{('aa', 'TDK'): (0.82, 1, '0Nalorakk'), ('aa', 'Sha'): (0.36, 23, 'Onsl'), ('aa', 'War'): (0.0, 170, 'Slash'), ('aa', 'Rog'): (0.49, 88, 'Onsl'), ('aa', 'HPal'): (0.19, 99, 'Maul'), ('ab', 'TDK'): (0.78, 133, 'Fury'), ('ab', 'Sha'): (0.41, 34, 'Maul'), ('ab', 'War'): (0.51, 178, 'Onsl'), ('ab', 'HPal'): (0.24, 164, 'Maul'), ('ab', 'Rog'): (0.65, 9, 'Maul'), ('ad', 'TDK'): (0.61, 135, 'Fury'), ('ad', 'Sha'): (0.36, 74, 'Maul'), ('ad', 'HPal'): (0.28, 23, '6940Nalorakk'), ('ad', 'Rog'): (0.63, 9, 'Maul'), ('ad', 'War'): (0.51, 74, 'Maul')}

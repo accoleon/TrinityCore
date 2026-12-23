@@ -1,0 +1,90 @@
+# bots walkcheck / navpath in the empty Mythic copy (map 2825, grids loaded), z -23.4; a ray that is not ok names the floor's edge
+map 2825 grids 1 differences file's first point       (4999.0,-4852.0)->(5014.0,-4822.0) ok 
+3 place 4996.0 -4845.7 gen : type=1 points=3 polys=2 end=(4991.5,-4849.5,-23.4) last=(4991.5,-4849.5,-23.4) nav=2825 sp=4,5#3644:f1a11/0.1 ep=4,5#3307:f1a11/0.1 np=2 last=4,5#3307:f1a11 pts=3/7
+2 place 5001.0 -4839.2 gen : type=1 points=4 polys=1 end=(4996.5,-4843.0,-23.4) last=(4996.5,-4843.0,-23.4) nav=2825 sp=4,5#3644:f1a11/0.1 ep=4,5#3644:f1a11/0.1 np=0 last=0 pts=4/74 st=point_ok
+5 place 4985.0 -4853.2 gen : type=1 points=6 polys=2 end=(4980.5,-4857.0,-23.4) last=(4980.5,-4857.0,-23.4) nav=2825 sp=4,5#3644:f1a11/0.1 ep=4,5#3307:f1a11/0.1 np=2 last=4,5#3307:f1a11 pts=6/7
+1 place 5011.0 -4831.2 gen : type=1 points=6 polys=2 end=(5006.5,-4835.0,-23.4) last=(5006.5,-4835.0,-23.4) nav=2825 sp=4,5#3644:f1a11/0.1 ep=4,5#3647:f1a11/0.1 np=2 last=4,5#3647:f1a11 pts=6/7
+map 2825 grids 1 line1 boss to its place              (5016.0,-4846.0)->(5011.0,-4831.2) ok 
+map 2825 grids 1 line1 pull spot to the guide spot    (5007.5,-4820.9)->(5006.5,-4835.0) ok 
+map 2825 grids 1 line1 ray 0                          (5011.0,-4831.2)->(5051.0,-4831.2) step_up at (5025.0,-4831.2) after 14 yd
+map 2825 grids 1 line1 ray 135                        (5011.0,-4831.2)->(4982.7,-4802.9) step_up at (4996.5,-4816.7) after 21 yd
+map 2825 grids 1 line1 ray 180                        (5011.0,-4831.2)->(4971.0,-4831.2) ok 
+map 2825 grids 1 line1 ray 225                        (5011.0,-4831.2)->(4982.7,-4859.5) ok 
+map 2825 grids 1 line1 ray 270                        (5011.0,-4831.2)->(5011.0,-4871.2) ok 
+map 2825 grids 1 line1 ray 315                        (5011.0,-4831.2)->(5039.3,-4859.5) step_up at (5027.3,-4847.5) after 23 yd
+map 2825 grids 1 line1 ray 45                         (5011.0,-4831.2)->(5039.3,-4802.9) step_up at (5024.1,-4818.1) after 19 yd
+map 2825 grids 1 line1 ray 90                         (5011.0,-4831.2)->(5011.0,-4791.2) step_up at (5011.0,-4815.2) after 16 yd
+map 2825 grids 1 line1 tank to its pull spot          (4996.0,-4851.0)->(5007.5,-4820.9) ok 
+map 2825 grids 1 line1 the throw's end                (5006.5,-4835.0)->(4996.2,-4843.7) ok 
+map 2825 grids 1 line2 boss to its place              (5011.0,-4831.2)->(5001.0,-4839.2) ok 
+map 2825 grids 1 line2 pull spot to the guide spot    (4992.5,-4846.0)->(4996.5,-4843.0) ok 
+map 2825 grids 1 line2 ray 0                          (5001.0,-4839.2)->(5041.0,-4839.2) step_up at (5026.0,-4839.2) after 25 yd
+map 2825 grids 1 line2 ray 135                        (5001.0,-4839.2)->(4972.7,-4810.9) step_up at (4980.5,-4818.7) after 29 yd
+map 2825 grids 1 line2 ray 180                        (5001.0,-4839.2)->(4961.0,-4839.2) ok 
+map 2825 grids 1 line2 ray 225                        (5001.0,-4839.2)->(4972.7,-4867.5) ok 
+map 2825 grids 1 line2 ray 270                        (5001.0,-4839.2)->(5001.0,-4879.2) ok 
+map 2825 grids 1 line2 ray 315                        (5001.0,-4839.2)->(5029.3,-4867.5) ok 
+map 2825 grids 1 line2 ray 45                         (5001.0,-4839.2)->(5029.3,-4810.9) step_up at (5023.6,-4816.6) after 32 yd
+map 2825 grids 1 line2 ray 90                         (5001.0,-4839.2)->(5001.0,-4799.2) step_up at (5001.0,-4816.7) after 22 yd
+map 2825 grids 1 line2 tank to its pull spot          (5006.5,-4835.0)->(4992.5,-4846.0) ok 
+map 2825 grids 1 line2 the throw's end                (4996.5,-4843.0)->(4986.2,-4851.7) ok 
+map 2825 grids 1 line3 boss to its place              (5001.0,-4839.2)->(4996.0,-4845.7) ok 
+map 2825 grids 1 line3 pull spot to the guide spot    (4989.4,-4854.3)->(4991.5,-4849.5) ok 
+map 2825 grids 1 line3 ray 0                          (4996.0,-4845.7)->(5036.0,-4845.7) step_up at (5026.5,-4845.7) after 30 yd
+map 2825 grids 1 line3 ray 135                        (4996.0,-4845.7)->(4967.7,-4817.4) step_up at (4970.2,-4819.9) after 36 yd
+map 2825 grids 1 line3 ray 180                        (4996.0,-4845.7)->(4956.0,-4845.7) knee_hit at (4957.0,-4845.7) after 39 yd
+map 2825 grids 1 line3 ray 225                        (4996.0,-4845.7)->(4967.7,-4874.0) ok 
+map 2825 grids 1 line3 ray 270                        (4996.0,-4845.7)->(4996.0,-4885.7) step_up at (4996.0,-4880.2) after 34 yd
+map 2825 grids 1 line3 ray 315                        (4996.0,-4845.7)->(5024.3,-4874.0) ok 
+map 2825 grids 1 line3 ray 45                         (4996.0,-4845.7)->(5024.3,-4817.4) step_up at (5023.9,-4817.8) after 39 yd
+map 2825 grids 1 line3 ray 90                         (4996.0,-4845.7)->(4996.0,-4805.7) step_up at (4996.0,-4817.2) after 28 yd
+map 2825 grids 1 line3 tank to its pull spot          (4996.5,-4843.0)->(4989.4,-4854.3) ok 
+map 2825 grids 1 line3 the throw's end                (4991.5,-4849.5)->(4981.2,-4858.2) ok 
+map 2825 grids 1 line4 boss to its place              (4996.0,-4845.7)->(4990.0,-4850.2) ok 
+map 2825 grids 1 line4 pull spot to the guide spot    (4981.3,-4856.7)->(4985.5,-4854.0) ok 
+map 2825 grids 1 line4 ray 0                          (4990.0,-4850.2)->(5030.0,-4850.2) step_up at (5027.0,-4850.2) after 37 yd
+map 2825 grids 1 line4 ray 135                        (4990.0,-4850.2)->(4961.7,-4821.9) ok 
+map 2825 grids 1 line4 ray 180                        (4990.0,-4850.2)->(4950.0,-4850.2) ok 
+map 2825 grids 1 line4 ray 225                        (4990.0,-4850.2)->(4961.7,-4878.5) ok 
+map 2825 grids 1 line4 ray 270                        (4990.0,-4850.2)->(4990.0,-4890.2) step_up at (4990.0,-4881.2) after 31 yd
+map 2825 grids 1 line4 ray 315                        (4990.0,-4850.2)->(5018.3,-4878.5) ok 
+map 2825 grids 1 line4 ray 45                         (4990.0,-4850.2)->(5018.3,-4821.9) ok 
+map 2825 grids 1 line4 ray 90                         (4990.0,-4850.2)->(4990.0,-4810.2) step_up at (4990.0,-4818.2) after 32 yd
+map 2825 grids 1 line4 tank to its pull spot          (4991.5,-4849.5)->(4981.3,-4856.7) ok 
+map 2825 grids 1 line4 the throw's end                (4985.5,-4854.0)->(4975.2,-4862.7) ok 
+map 2825 grids 1 line5 boss to its place              (4990.0,-4850.2)->(4985.0,-4853.2) ok 
+map 2825 grids 1 line5 pull spot to the guide spot    (4975.7,-4858.8)->(4980.5,-4857.0) ok 
+map 2825 grids 1 line5 ray 0                          (4985.0,-4853.2)->(5025.0,-4853.2) ok 
+map 2825 grids 1 line5 ray 135                        (4985.0,-4853.2)->(4956.7,-4824.9) ok 
+map 2825 grids 1 line5 ray 180                        (4985.0,-4853.2)->(4945.0,-4853.2) above_ground at (4948.5,-4853.2) after 36 yd
+map 2825 grids 1 line5 ray 225                        (4985.0,-4853.2)->(4956.7,-4881.5) step_up at (4960.3,-4877.9) after 35 yd
+map 2825 grids 1 line5 ray 270                        (4985.0,-4853.2)->(4985.0,-4893.2) step_up at (4985.0,-4881.7) after 28 yd
+map 2825 grids 1 line5 ray 315                        (4985.0,-4853.2)->(5013.3,-4881.5) step_up at (5010.8,-4879.0) after 36 yd
+map 2825 grids 1 line5 ray 45                         (4985.0,-4853.2)->(5013.3,-4824.9) ok 
+map 2825 grids 1 line5 ray 90                         (4985.0,-4853.2)->(4985.0,-4813.2) step_up at (4985.0,-4818.7) after 34 yd
+map 2825 grids 1 line5 tank to its pull spot          (4985.5,-4854.0)->(4975.7,-4858.8) ok 
+map 2825 grids 1 line5 the throw's end                (4980.5,-4857.0)->(4970.2,-4865.7) ok 
+map 2825 grids 1 ray25                                (5010.0,-4833.0)->(5055.0,-4833.0) step_up at (5025.0,-4833.0) after 15 yd
+map 2825 grids 1 ray26                                (5010.0,-4833.0)->(5053.5,-4821.4) step_up at (5025.0,-4829.0) after 16 yd
+map 2825 grids 1 ray27                                (5010.0,-4833.0)->(5049.0,-4810.5) step_up at (5024.3,-4824.8) after 16 yd
+map 2825 grids 1 ray28                                (5010.0,-4833.0)->(5041.8,-4801.2) step_up at (5024.1,-4818.9) after 20 yd
+map 2825 grids 1 ray29                                (5010.0,-4833.0)->(5032.5,-4794.0) step_up at (5021.2,-4813.5) after 22 yd
+map 2825 grids 1 ray30                                (5010.0,-4833.0)->(5021.6,-4789.5) step_up at (5015.0,-4814.2) after 19 yd
+map 2825 grids 1 ray31                                (5010.0,-4833.0)->(5010.0,-4788.0) step_up at (5010.0,-4815.0) after 18 yd
+map 2825 grids 1 ray32                                (5010.0,-4833.0)->(4998.4,-4789.5) step_up at (5005.5,-4816.1) after 17 yd
+map 2825 grids 1 ray33                                (5010.0,-4833.0)->(4987.5,-4794.0) step_up at (5000.5,-4816.5) after 19 yd
+map 2825 grids 1 ray34                                (5010.0,-4833.0)->(4978.2,-4801.2) step_up at (4994.1,-4817.1) after 22 yd
+map 2825 grids 1 ray35                                (5010.0,-4833.0)->(4971.0,-4810.5) step_up at (4984.0,-4818.0) after 30 yd
+map 2825 grids 1 ray36                                (5010.0,-4833.0)->(4966.5,-4821.4) ok 
+map 2825 grids 1 ray37                                (5010.0,-4833.0)->(4965.0,-4833.0) ok 
+map 2825 grids 1 ray38                                (5010.0,-4833.0)->(4966.5,-4844.6) ok 
+map 2825 grids 1 ray39                                (5010.0,-4833.0)->(4971.0,-4855.5) ok 
+map 2825 grids 1 ray40                                (5010.0,-4833.0)->(4978.2,-4864.8) ok 
+map 2825 grids 1 ray41                                (5010.0,-4833.0)->(4987.5,-4872.0) ok 
+map 2825 grids 1 ray42                                (5010.0,-4833.0)->(4998.4,-4876.5) ok 
+map 2825 grids 1 ray43                                (5010.0,-4833.0)->(5010.0,-4878.0) ok 
+map 2825 grids 1 ray44                                (5010.0,-4833.0)->(5021.6,-4876.5) ok 
+map 2825 grids 1 ray45                                (5010.0,-4833.0)->(5032.5,-4872.0) step_up at (5029.7,-4867.2) after 39 yd
+map 2825 grids 1 ray46                                (5010.0,-4833.0)->(5041.8,-4864.8) step_up at (5027.7,-4850.7) after 25 yd
+map 2825 grids 1 ray47                                (5010.0,-4833.0)->(5049.0,-4855.5) step_up at (5026.9,-4842.7) after 19 yd
+map 2825 grids 1 ray48                                (5010.0,-4833.0)->(5053.5,-4844.6) step_up at (5025.9,-4837.3) after 16 yd

@@ -1525,6 +1525,7 @@ private:
     bool _coverArrivedLogged = false;
     bool _hasCoverStand = false;               // the tank's stand for the cover (`UpdateTankCoverHold`)
     BotEncounter::CoverStand _coverStand;
+    bool _coverStandGuided = false;            // ... at the guide's spot (`tank_at`) rather than where the lane is widest
     ObjectGuid _coverStandBoss;
     std::vector<std::pair<float, float>> _coverStandReaches;    // ... the reaches it was chosen for
     uint32 _coverReachLogMs = 0;            // when the last "left an Echo first" line was written

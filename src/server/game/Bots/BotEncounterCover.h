@@ -22,6 +22,7 @@
 #include "Define.h"
 #include <algorithm>
 #include <cmath>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -36,6 +37,9 @@ namespace BotEncounter
     /// How far a tank stands from a boss whose cover lands past the tank: `roomYd` inside its melee reach, so the members on
     /// the cover still reach the boss.
     inline float CoverTankYd(float meleeYd, float roomYd) { return std::max(meleeYd - roomYd, 2.0f); }
+
+    constexpr float CoverLeapRoomYd = 5.0f;      // from the tank to the far edge of its melee reach, where the cover lands
+    constexpr float CoverLedYd = 2.0f;           // the boss this near its place is there
 
     constexpr float CoverCentreNearYd = 6.0f;    // the boss this near the centre has no side to hold it from
 
@@ -115,7 +119,85 @@ namespace BotEncounter
         float BossY = 0.0f;
         float Bearing = 0.0f;
         float ClearYd = 0.0f;
+        bool Straight = false;      // the boss is led straight to its place from where it stands, whatever the bearing it is then held on
     };
+
+    /// Where the boss stands once its tank, `standYd` from it on the bearing `side`, is at the guide's spot (`tank_at`).
+    inline std::pair<float, float> CoverPlace(float spotX, float spotY, float side, float standYd)
+    {
+        return { spotX - std::cos(side) * standYd, spotY - std::sin(side) * standYd };
+    }
+
+    /// The tank's spot while it leads the boss from (\a bossX, \a bossY) straight to its place: `pullYd` past the place.
+    inline std::pair<float, float> CoverPullSpot(float placeX, float placeY, float bossX, float bossY, float pullYd)
+    {
+        float const bearing = std::atan2(placeY - bossY, placeX - bossX);
+        return { placeX + std::cos(bearing) * pullYd, placeY + std::sin(bearing) * pullYd };
+    }
+
+    /// One walk of a boss to its place, for `CoverLeadSec`.
+    struct CoverLead
+    {
+        float BossYd = 0.0f;        // the boss to its place
+        float TankYd = 0.0f;        // the tank to its spot past the place
+        float StepInYd = 0.0f;      // from there back to where it holds the boss
+        float TankSpeed = 7.0f;     // yd/s
+        float BossSpeed = 7.0f;
+        float BossWaitSec = 0.0f;   // the rest of the boss's cast: it walks no sooner
+    };
+
+    /// Until the boss is at its place and the tank where it holds it.
+    inline float CoverLeadSec(CoverLead const& lead)
+    {
+        constexpr float ReactionSec = 0.3f;
+        float const tankSpeed = std::max(lead.TankSpeed, 1.0f);
+        // The boss follows once the tank has left its reach: as far as the tank steps in again.
+        float const bossSec = std::max(lead.BossWaitSec, lead.StepInYd / tankSpeed) + lead.BossYd / std::max(lead.BossSpeed, 1.0f);
+        return ReactionSec + std::max(bossSec, lead.TankYd / tankSpeed) + lead.StepInYd / tankSpeed;
+    }
+
+    /// Whether the tank leads its boss to the guide's place now, \a walks when it did a moment ago. The walk begins with the boss well off
+    /// its place and time for all of it before the covered cast starts (\a dueSec), and ends at the place, or while there is still
+    /// time to step in to the boss for that cast.
+    inline bool CoverWalks(bool walks, bool rooted, CoverLead const& lead, float dueSec)
+    {
+        constexpr float BeginYd = 4.0f;
+        constexpr float SpareSec = 0.3f;
+        if (rooted)
+            return false;
+        if (!walks)
+            return lead.BossYd > BeginYd && CoverLeadSec(lead) <= dueSec;
+        return lead.BossYd > CoverLedYd && lead.StepInYd / std::max(lead.TankSpeed, 1.0f) + SpareSec <= dueSec;
+    }
+
+    /// The room beside the lane along `bearing` from the tank, `standYd` from the boss at (x, y), to its end `laneYd` from the boss: what lies
+    /// between the boss and its tank is in nobody's way.
+    inline float CoverLaneRoom(float x, float y, float bearing, float standYd, float laneYd, std::vector<CoverReach> const& reaches)
+    {
+        return LaneClearYd(x + std::cos(bearing) * standYd, y + std::sin(bearing) * standYd, bearing, laneYd - standYd, reaches);
+    }
+
+    /// The stand at a given place of the boss: the bearing nearest `side`, up to a right angle off it, whose lane ends on the floor and keeps
+    /// `needYd` from every reach (`CoverLaneRoom`). False when there is none.
+    inline bool CoverStandAt(float placeX, float placeY, float side, float standYd, float laneYd, float centreX, float centreY, float floorYd, float needYd,
+        std::vector<CoverReach> const& reaches, CoverStand& stand)
+    {
+        constexpr uint32 Steps = 9;
+        constexpr float StepRad = float(M_PI) / 18.0f;
+        for (uint32 step = 0; step <= Steps; ++step)
+            for (float const sign : { 1.0f, -1.0f })
+            {
+                float const bearing = side + sign * StepRad * float(step);
+                if (std::hypot(placeX + std::cos(bearing) * laneYd - centreX, placeY + std::sin(bearing) * laneYd - centreY) > floorYd)
+                    continue;
+                float const clear = CoverLaneRoom(placeX, placeY, bearing, standYd, laneYd, reaches);
+                if (clear < needYd)
+                    continue;
+                stand = { placeX, placeY, bearing, clear };
+                return true;
+            }
+        return false;
+    }
 
     /// The stand with the widest lane among every bearing from the boss, the boss where it is or led on along that bearing by up to `leadYd`,
     /// whose lane ends on the floor: a boss led on that way faces along its lane from the first step. Room past `enoughYd` counts for
@@ -153,13 +235,18 @@ namespace BotEncounter
         return found;
     }
 
-    /// Where the tank goes for `stand`: `pullYd` past the boss's new place along the lane while the boss is still more than `ledYd` short of
-    /// it, else `standYd` from the boss.
+    /// Where the tank goes for `stand`: `pullYd` past the boss's new place along the lane (a `Straight` one: along the boss's way there) while
+    /// the boss is still more than `ledYd` short of it, else `standYd` from the boss.
     inline void CoverStandSpot(CoverStand const& stand, float bossX, float bossY, float standYd, float pullYd, float ledYd, float& x, float& y)
     {
+        if (stand.Straight && std::hypot(stand.BossX - bossX, stand.BossY - bossY) > ledYd)
+        {
+            std::tie(x, y) = CoverPullSpot(stand.BossX, stand.BossY, bossX, bossY, pullYd);
+            return;
+        }
         float const dirX = std::cos(stand.Bearing);
         float const dirY = std::sin(stand.Bearing);
-        bool const lead = (stand.BossX - bossX) * dirX + (stand.BossY - bossY) * dirY > ledYd;
+        bool const lead = !stand.Straight && (stand.BossX - bossX) * dirX + (stand.BossY - bossY) * dirY > ledYd;
         x = (lead ? stand.BossX : bossX) + dirX * (lead ? pullYd : standYd);
         y = (lead ? stand.BossY : bossY) + dirY * (lead ? pullYd : standYd);
     }
