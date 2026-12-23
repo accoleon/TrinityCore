@@ -47,7 +47,7 @@ namespace BotGatherProjection
     // their mean, each creature's on its own. A pool below POOL_FLOOR of its maximum counts as POOL_FLOOR of it. Fitted by maximum likelihood
     // to the first deaths of recorded gathers of two groups; a haste, a major or a group cooldown that is ready took nothing more from the
     // chance than the faster kill does.
-    constexpr double OTHER_DEATHS = 12.0;
+    constexpr double OTHER_DEATHS = 14.0;
     constexpr double TANK_DEATHS = 1.6;
     constexpr double POOL_FLOOR = 0.5;
     // The projected healing is a mean, so an empty projected pool is not a death; a pool this many maximums below empty is: the members
