@@ -1,0 +1,36 @@
+defaults
+  level 78
+  gear provision dps normal
+  goal questing
+
+bot Dorncloud human warrior arms
+  .bots quest Dorncloud add 82681
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 484
+
+bot Dorneel human paladin retribution
+  .bots quest Dorneel add 82682
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 486
+
+bot Dorngorloc human hunter beastmastery
+  .bots quest Dorngorloc add 79725
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 494
+
+bot Dornshiny human deathknight frost
+  .bots quest Dornshiny add 79727
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 498
+
+bot Dornorb human mage frost
+  .bots quest Dornorb add 79728
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 501
+
+bot Dornproto human warlock affliction
+  .bots quest Dornproto add 83087
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 509
+
+bot Dornhoney human rogue outlaw
+  .bots quest Dornhoney add 78756
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 404
+
+bot Dorndeeps human monk windwalker
+  .bots quest Dorndeeps add 78900
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\The Ringing Deeps (Full Zone)" step 29

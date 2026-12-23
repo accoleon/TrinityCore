@@ -162,8 +162,8 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `Diffic
 
 -- Titan Emitter (quest 83087): using it casts the emitter's spell (the use credit) and summons Manifested Protocol.
 DELETE FROM `gameobject_template` WHERE `entry` = 99204701;
-INSERT INTO `gameobject_template` (`entry`, `type`, `displayId`, `name`, `size`, `Data1`, `Data3`, `Data10`, `AIName`, `VerifiedBuild`) VALUES
-(99204701, 10, 76100, 'Titan Emitter', 1, 83087, 3000, 457580, 'SmartGameObjectAI', 0);
+INSERT INTO `gameobject_template` (`entry`, `type`, `displayId`, `name`, `size`, `Data1`, `Data3`, `Data10`, `Data23`, `AIName`, `VerifiedBuild`) VALUES
+(99204701, 10, 76100, 'Titan Emitter', 1, 83087, 3000, 457580, 1, 'SmartGameObjectAI', 0);
 DELETE FROM `gameobject` WHERE `guid` = 99700000;
 INSERT INTO `gameobject` (`guid`, `id`, `map`, `spawnDifficulties`, `position_x`, `position_y`, `position_z`, `rotation3`, `spawntimesecs`, `animprogress`, `state`) VALUES
 (99700000, 99204701, 2552, '0', 3815.76, -2423.26, 562.5, 1, 120, 255, 1);

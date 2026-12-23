@@ -182,9 +182,9 @@ def main():
     px, py, pz, po = PROTOCOL_POS
     out += ["", "-- Titan Emitter (quest 83087): using it casts the emitter's spell (the use credit) and summons Manifested Protocol.",
             f"DELETE FROM `gameobject_template` WHERE `entry` = {EMITTER_GO};",
-            "INSERT INTO `gameobject_template` (`entry`, `type`, `displayId`, `name`, `size`, `Data1`, `Data3`, `Data10`, `AIName`, "
+            "INSERT INTO `gameobject_template` (`entry`, `type`, `displayId`, `name`, `size`, `Data1`, `Data3`, `Data10`, `Data23`, `AIName`, "
             "`VerifiedBuild`) VALUES",
-            f"({EMITTER_GO}, 10, {EMITTER_DISPLAY}, 'Titan Emitter', 1, {EMITTER_QUEST}, 3000, {EMITTER_SPELL}, "
+            f"({EMITTER_GO}, 10, {EMITTER_DISPLAY}, 'Titan Emitter', 1, {EMITTER_QUEST}, 3000, {EMITTER_SPELL}, 1, "
             "'SmartGameObjectAI', 0);",
             f"DELETE FROM `gameobject` WHERE `guid` = {base};",
             "INSERT INTO `gameobject` (`guid`, `id`, `map`, `spawnDifficulties`, `position_x`, `position_y`, `position_z`, "
