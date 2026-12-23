@@ -51,3 +51,45 @@
 2026-12-23 08:44:51	Wyrmada	step.done	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":247,"zygor_step":141,"ms":464303}
 2026-12-23 08:44:51	Wyrmada	step.open	{"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","step":249,"zygor_step":142,"action":"talk","quest_id":0,"objective":-1,"npc_id":250888,"npc_name":"Solwin Brightstitch","gameobject_id":0,"item_id":0,"from_step":247,"step_map":0,"step_x":7931.2099609375,"step_y":-4274.509765625}
 2026-12-23 08:46:28	Wyrmada	executor.trip_close	{"trip_no":1,"outcome":"hop_failed","detail":"from map 0 (7930, -4262, 33) to map 0 (7930, -4262): walk hop 1/1 'walk' to (7930, -4262, 29) made no progress for 45 s (4 yd left, path)","ms":97399,"hops_done":0,"hops":1,"replans":0}
+2026-12-23 08:53:36	Giverada	quest.staged	{"quest":91388,"verb":"add","status":3}
+2026-12-23 08:53:36	Giverada	quest.staged	{"quest":91388,"verb":"complete","status":1}
+2026-12-23 08:53:36	Giverbel	quest.staged	{"quest":91388,"verb":"add","status":3}
+2026-12-23 08:53:36	Giverbel	quest.staged	{"quest":91388,"verb":"complete","status":1}
+2026-12-23 08:53:36	Givercor	quest.staged	{"quest":91388,"verb":"add","status":3}
+2026-12-23 08:53:36	Givercor	quest.staged	{"quest":91388,"verb":"complete","status":1}
+2026-12-23 08:53:40	Giverada	quest.turned_in	{"step":250,"quest":91388,"quest_level":81,"to":"npc","entry":250888,"xp":11900,"reward_item":0}
+2026-12-23 08:53:40	Givercor	quest.turned_in	{"step":250,"quest":91388,"quest_level":81,"to":"npc","entry":250888,"xp":11900,"reward_item":0}
+2026-12-23 08:53:43	Giverbel	quest.turned_in	{"step":250,"quest":91388,"quest_level":81,"to":"npc","entry":250888,"xp":11900,"reward_item":0}
+2026-12-23 08:53:44	Wyrmadab	quest.staged	{"quest":91388,"verb":"add","status":3}
+2026-12-23 08:53:44	Wyrmbelb	quest.staged	{"quest":91388,"verb":"add","status":3}
+2026-12-23 08:53:44	Wyrmcorb	quest.staged	{"quest":91388,"verb":"add","status":3}
+2026-12-23 08:53:50	Wyrmcorb	quest.objective	{"step":247,"quest":91388,"objective":464497,"objective_type":1,"object":251521,"from":0,"to":1,"required":8}
+2026-12-23 08:53:59	Wyrmcorb	quest.objective	{"step":247,"quest":91388,"objective":464497,"objective_type":1,"object":251521,"from":1,"to":2,"required":8}
+2026-12-23 08:54:11	Wyrmcorb	quest.objective	{"step":247,"quest":91388,"objective":464497,"objective_type":1,"object":251521,"from":2,"to":3,"required":8}
+2026-12-23 08:54:18	Wyrmbelb	quest.objective	{"step":247,"quest":91388,"objective":464497,"objective_type":1,"object":251521,"from":0,"to":1,"required":8}
+2026-12-23 08:54:19	Wyrmcorb	quest.objective	{"step":247,"quest":91388,"objective":464497,"objective_type":1,"object":251521,"from":3,"to":4,"required":8}
+2026-12-23 08:54:40	Wyrmbelb	quest.objective	{"step":247,"quest":91388,"objective":464497,"objective_type":1,"object":251521,"from":1,"to":2,"required":8}
+2026-12-23 08:56:01	Wyrmbelb	quest.objective	{"step":247,"quest":91388,"objective":464497,"objective_type":1,"object":251521,"from":2,"to":3,"required":8}
+2026-12-23 08:56:10	Wyrmadab	quest.objective	{"step":248,"quest":91388,"objective":464497,"objective_type":1,"object":251521,"from":0,"to":1,"required":8}
+2026-12-23 08:56:16	Wyrmbelb	quest.objective	{"step":247,"quest":91388,"objective":464497,"objective_type":1,"object":251521,"from":3,"to":4,"required":8}
+2026-12-23 08:56:16	Wyrmcorb	quest.objective	{"step":247,"quest":91388,"objective":464497,"objective_type":1,"object":251521,"from":4,"to":5,"required":8}
+2026-12-23 08:56:32	Wyrmcorb	quest.objective	{"step":247,"quest":91388,"objective":464497,"objective_type":1,"object":251521,"from":5,"to":6,"required":8}
+2026-12-23 08:56:35	Wyrmadab	quest.objective	{"step":248,"quest":91388,"objective":464497,"objective_type":1,"object":251521,"from":1,"to":2,"required":8}
+2026-12-23 08:56:40	Wyrmbelb	quest.objective	{"step":247,"quest":91388,"objective":464497,"objective_type":1,"object":251521,"from":4,"to":5,"required":8}
+2026-12-23 08:56:45	Wyrmcorb	quest.objective	{"step":247,"quest":91388,"objective":464497,"objective_type":1,"object":251521,"from":6,"to":7,"required":8}
+2026-12-23 08:56:45	Wyrmbelb	quest.objective	{"step":247,"quest":91388,"objective":464497,"objective_type":1,"object":251521,"from":5,"to":6,"required":8}
+2026-12-23 08:58:11	Wyrmbelb	quest.objective	{"step":247,"quest":91388,"objective":464497,"objective_type":1,"object":251521,"from":6,"to":7,"required":8}
+2026-12-23 08:58:19	Wyrmadab	quest.objective	{"step":248,"quest":91388,"objective":464497,"objective_type":1,"object":251521,"from":2,"to":3,"required":8}
+2026-12-23 08:58:23	Wyrmbelb	quest.objective	{"step":247,"quest":91388,"objective":464497,"objective_type":1,"object":251521,"from":7,"to":8,"required":8}
+2026-12-23 08:58:23	Wyrmbelb	quest.objectives_done	{"step":247,"quest":91388}
+2026-12-23 08:58:23	Wyrmcorb	quest.objective	{"step":248,"quest":91388,"objective":464497,"objective_type":1,"object":251521,"from":7,"to":8,"required":8}
+2026-12-23 08:58:23	Wyrmcorb	quest.objectives_done	{"step":248,"quest":91388}
+2026-12-23 08:58:27	Wyrmbelb	quest.turned_in	{"step":250,"quest":91388,"quest_level":81,"to":"npc","entry":250888,"xp":11900,"reward_item":0}
+2026-12-23 08:58:28	Wyrmcorb	quest.turned_in	{"step":250,"quest":91388,"quest_level":81,"to":"npc","entry":250888,"xp":11900,"reward_item":0}
+2026-12-23 08:58:45	Wyrmadab	quest.objective	{"step":248,"quest":91388,"objective":464497,"objective_type":1,"object":251521,"from":3,"to":4,"required":8}
+2026-12-23 08:58:53	Wyrmadab	quest.objective	{"step":248,"quest":91388,"objective":464497,"objective_type":1,"object":251521,"from":4,"to":5,"required":8}
+2026-12-23 08:59:27	Wyrmadab	quest.objective	{"step":248,"quest":91388,"objective":464497,"objective_type":1,"object":251521,"from":5,"to":6,"required":8}
+2026-12-23 09:00:19	Wyrmadab	quest.objective	{"step":248,"quest":91388,"objective":464497,"objective_type":1,"object":251521,"from":6,"to":7,"required":8}
+2026-12-23 09:00:30	Wyrmadab	quest.objective	{"step":248,"quest":91388,"objective":464497,"objective_type":1,"object":251521,"from":7,"to":8,"required":8}
+2026-12-23 09:00:30	Wyrmadab	quest.objectives_done	{"step":248,"quest":91388}
+2026-12-23 09:00:36	Wyrmadab	quest.turned_in	{"step":250,"quest":91388,"quest_level":81,"to":"npc","entry":250888,"xp":11900,"reward_item":0}
