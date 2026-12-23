@@ -890,14 +890,14 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         }
 
         // A charge or leap is not started while the bot walks out of an encounter cast aimed at it, carries a carried aura's
-        // area to its drop or waits on the drop for the aura to end, or escapes a hazard: a Charge back to its victim undoes
-        // the walk.
+        // area to its drop or waits on the drop for the aura to end, escapes a hazard, or waits at the edge of harmful ground
+        // for its victim to come out: a Charge back to its victim undoes the walk.
         if (movesCaster && !orderedGrave)
             if (BotAI const* const walker = dynamic_cast<BotAI const*>(bot->GetAI()))
             {
                 float dropX = 0.0f;
                 float dropY = 0.0f;
-                if (walker->IsEncounterWalkingOut() || walker->IsHazardEscaping() || walker->GetCarriedSpot(dropX, dropY))
+                if (walker->IsEncounterWalkingOut() || walker->IsHazardEscaping() || walker->IsChaseHeldAtGround() || walker->GetCarriedSpot(dropX, dropY))
                 {
                     noteBlocked("walking_out", castId, rule.Line);
                     continue;

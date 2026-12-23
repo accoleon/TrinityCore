@@ -1,0 +1,25 @@
+# Melee bots on goal prey against Consul Nebulor (246510), whose Gravity Well leaves a 6 yd area under the bot.
+defaults
+  level 90
+  quests rewarded 90806 92926 92945 93043 93086
+  gear provision dps heroic
+  at 0 8628 -4921 18.71
+  goal prey
+
+bot Wellha bloodelf female demonhunter havoc
+  .bots cast Wellha 1271434
+
+bot Wellhb bloodelf male demonhunter havoc
+  .bots cast Wellhb 1271434
+
+bot Wellhc nightelf female demonhunter havoc
+  .bots cast Wellhc 1271434
+
+bot Wellhd nightelf male demonhunter havoc
+  .bots cast Wellhd 1271434
+
+bot Wellpa human male paladin retribution
+  .bots cast Wellpa 1271434
+
+bot Wellwa orc male warrior arms
+  .bots cast Wellwa 1271434

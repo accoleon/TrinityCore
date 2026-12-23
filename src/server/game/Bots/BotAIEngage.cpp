@@ -627,8 +627,6 @@ bool BotAI::WouldMoveBot(Player const* bot, MoveOwner asker)
 
 bool BotAI::HoldsChaseAtGround(Unit* target, float standOff, char const* caller)
 {
-    constexpr uint32 HoldMaxMs = 10000;         // a target that does not come is chased all the same
-    constexpr uint32 HoldGapMs = 1000;          // a chase that did not ask for this long waits anew
     if (me->GetMap()->IsDungeon())
         return false;
     // The escape's walk ends before the chase goes on.
@@ -653,19 +651,26 @@ bool BotAI::HoldsChaseAtGround(Unit* target, float standOff, char const* caller)
         return false;
 
     uint32 const now = getMSTime();
-    if (!_groundLeg.HoldMs || getMSTimeDiff(_groundLeg.HoldSeenMs, now) > HoldGapMs)
+    if (!_groundLeg.HoldMs || getMSTimeDiff(_groundLeg.HoldSeenMs, now) > CHASE_HOLD_GAP_MS)
     {
         _groundLeg.HoldMs = now ? now : 1;
         BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "chase_hold").Str("caller", caller).UInt("entry", target->GetEntry())
             .UInt("areas", uint32(ground.size())).Real("target_yd", targetYd).Real("reach_yd", reachYd).Emit();
     }
     _groundLeg.HoldSeenMs = now;
-    if (getMSTimeDiff(_groundLeg.HoldMs, now) >= HoldMaxMs)
+    if (getMSTimeDiff(_groundLeg.HoldMs, now) >= CHASE_HOLD_MAX_MS)
         return false;
     MotionMaster* const motion = me->GetMotionMaster();
     if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE)
         motion->Remove(CHASE_MOTION_TYPE);
     return true;
+}
+
+bool BotAI::IsChaseHeldAtGround() const
+{
+    uint32 const now = getMSTime();
+    return _groundLeg.HoldMs && !me->GetMap()->IsDungeon() && getMSTimeDiff(_groundLeg.HoldSeenMs, now) <= CHASE_HOLD_GAP_MS
+        && getMSTimeDiff(_groundLeg.HoldMs, now) < CHASE_HOLD_MAX_MS;
 }
 
 void BotAI::ChaseForEngage(Player* bot, Unit* target, float standOff, MoveOwner asker, char const* caller)

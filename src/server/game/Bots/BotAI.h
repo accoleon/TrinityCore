@@ -300,6 +300,9 @@ public:
     static void ChaseForEngage(Player* bot, Unit* target, float standOff, MoveOwner asker = MoveOwner::Assist,
         char const* caller = "chase_for_engage");
 
+    /// Whether the engage chase of an open-world fight waits at the edge of harmful ground (`HoldsChaseAtGround`).
+    bool IsChaseHeldAtGround() const;
+
     /// The movement owner. `ClaimMove` takes the bot's feet for \a owner until \a untilMs (re-claimed every tick
     /// the mechanic lasts) unless a higher owner holds them; `ReleaseMove` gives them back when \a owner holds them.
     /// `MayMove` is false while a higher owner holds a live claim: the caller skips its move
@@ -1279,6 +1282,8 @@ private:
     /// Whether the engage chase of an open-world fight waits: a hazard escape has the bot's feet, or the way into melee reach of a
     /// target that fights the bot leads into lasting harmful ground. The target comes out to the bot.
     bool HoldsChaseAtGround(Unit* target, float standOff, char const* caller);
+    static constexpr uint32 CHASE_HOLD_MAX_MS = 10000;  // a target that does not come is chased all the same
+    static constexpr uint32 CHASE_HOLD_GAP_MS = 1000;   // a chase that did not ask for this long waits anew
     /// A bot whose move would carry it into an area at a point as it strikes stands where it is until the strike has landed, whichever
     /// layer moved it. Asked while no hazard threatens the bot.
     bool UpdateStrikeHold(std::vector<BotHazard::Hazard> const& hazards);
