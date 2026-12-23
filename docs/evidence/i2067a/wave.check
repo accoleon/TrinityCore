@@ -1,0 +1,5 @@
+# Four bots from First, The Shells to Second, The Fuel in one wave.
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name IN ('Nvzygale','Nvzyghoe','Nvrxpale','Nvrxphoe') AND r.quest IN (86530,86531,86537,86538)" == 16
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Nvclient' AND r.quest IN (86530,86531,86537,86538)" == 4
+log DBErrors.log "9991[0-9][0-9][0-9][0-9]" == 0
+log DBErrors.log "Entry (235388|235394|235647|235710|236093|236857|236859|236860|236864|237886|238581|238588|239465|241040|241041|529752|521829|523393|523395) " == 0

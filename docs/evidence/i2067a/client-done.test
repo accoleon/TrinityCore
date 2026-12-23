@@ -1,0 +1,8 @@
+# The client's own quest log after Nvclient played First, The Shells to Second, The Fuel: each quest is turned in.
+wth-char Nvclient
+expect 'eval return {a=C_QuestLog.IsQuestFlaggedCompleted(86528)}' 'results[0].a' == true
+expect 'eval return {a=C_QuestLog.IsQuestFlaggedCompleted(86530)}' 'results[0].a' == true
+expect 'eval return {a=C_QuestLog.IsQuestFlaggedCompleted(86531)}' 'results[0].a' == true
+expect 'eval return {a=C_QuestLog.IsQuestFlaggedCompleted(86537)}' 'results[0].a' == true
+expect 'eval return {a=C_QuestLog.IsQuestFlaggedCompleted(86538)}' 'results[0].a' == true
+shot quests-done
