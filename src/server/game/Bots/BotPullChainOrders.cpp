@@ -40,6 +40,7 @@
 #include "SpellHistory.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
+#include "TemporarySummon.h"
 #include <algorithm>
 #include <cmath>
 
@@ -58,6 +59,8 @@ namespace
     constexpr uint32 KEEP_MS = 10000;
     /// How long the members go on to the place the puller leads the fight to off a patrol's walk (`State::PatrolSpot`).
     constexpr uint32 PATROL_SPOT_KEEP_MS = 10000;
+    /// A ranged member strikes the prison of its puller, and a healer heals it, from this near.
+    constexpr float PRISON_REACH_YD = 25.0f;
 
     /// A tagger's ranged pulls, the preferred first: Pistol Shot (the rogue draws packs alone and brings them back under
     /// Sprint, Feint and Evasion; the +24 reference party's tagger is its Outlaw), Heroic Throw, Moonfire (Lunar
@@ -857,6 +860,20 @@ bool BotPullChainOrders::WaitsForDraw(Player const* bot)
             ClockOf(*entry, getMSTime()), entry->Pull.WalkRegroup);
 }
 
+Player* BotPullChainOrders::ImprisonedPuller(Player const* bot, Run const& run)
+{
+    Player* const tank = run.Tank == bot->GetGUID() ? nullptr : ObjectAccessor::GetPlayer(*bot, run.Tank);
+    return tank && tank->IsAlive() && BotPullApproachOrders::Imprisoned(tank) ? tank : nullptr;
+}
+
+bool BotPullChainOrders::HoldsPuller(Player const* bot, Creature const* creature)
+{
+    BotRunRef const entry = RunHere(bot);
+    TempSummon const* const summon = creature->ToTempSummon();
+    Player const* const tank = entry && summon ? ImprisonedPuller(bot, *entry) : nullptr;
+    return tank && summon->GetSummonerGUID() == tank->GetGUID();
+}
+
 bool BotPullChainOrders::OwnsMovement(Player* bot)
 {
     if (!OnDungeonMap(bot) || !bot->IsInWorld() || !bot->IsAlive())
@@ -871,7 +888,7 @@ bool BotPullChainOrders::OwnsMovement(Player* bot)
     if (!Rules::OwnsMember(PhaseOf(run), run.Tank == bot->GetGUID(), run.Pack.empty(), ClockOf(run, now),
         run.Pull.WalkRegroup || run.Pull.WalkCollapseMs))
     {
-        if (Position place; BotBossFloorOrders::Holds(bot, run, place))
+        if (Position place; !ImprisonedPuller(bot, run) && BotBossFloorOrders::Holds(bot, run, place))
         {
             WalkToWait(bot, run, place);
             return true;
@@ -890,7 +907,14 @@ bool BotPullChainOrders::OwnsMovement(Player* bot)
     bool const tagger = run.Chain.Tagger == bot->GetGUID();
     if (tagger && TagStep(controller, bot, run))
         return true;
-    Position const wait = MemberWaitOf(bot, run);
+    // A puller in a prison brings no pack to the stand: the members come to it, near enough to strike the prison or to heal.
+    Position wait = MemberWaitOf(bot, run);
+    Player const* const puller = ImprisonedPuller(bot, run);
+    if (puller)
+    {
+        bool const melee = BotAI::ResolveCombatPosture(bot) == BotAI::CombatPosture::Melee;
+        wait = !melee && bot->GetExactDist2d(puller) <= PRISON_REACH_YD && bot->IsWithinLOSInMap(puller) ? bot->GetPosition() : puller->GetPosition();
+    }
     float const waitYd = bot->GetExactDist2d(wait);
     Order& order = Ask(controller, bot, run, ChainStep::Wait, now);
     order.Chain.X = wait.GetPositionX();
@@ -900,7 +924,7 @@ bool BotPullChainOrders::OwnsMovement(Player* bot)
     // A melee member fighting a creature of the party's fight within the fight reach of the wait point: its combat
     // posture places it (UpdateChainGatherAssist).
     if (Unit* const victim = bot->GetVictim(); victim && BotAI::ResolveCombatPosture(bot) == BotAI::CombatPosture::Melee
-        && FightReach(bot, victim))
+        && (puller ? victim->ToCreature() && HoldsPuller(bot, victim->ToCreature()) && bot->IsWithinMeleeRange(victim) : FightReach(bot, victim)))
         return true;
     WalkToWait(bot, run, wait);
     return true;

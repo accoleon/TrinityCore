@@ -1562,10 +1562,7 @@ namespace
             Player const* const member = reference.GetSource();
             if (!member || !member->IsAlive() || member->GetMap() != tank->GetMap())
                 continue;
-            for (AuraType const type : { SPELL_AURA_MOD_ROOT, SPELL_AURA_MOD_ROOT_2 })
-                for (AuraEffect const* const effect : member->GetAuraEffectsByType(type))
-                    view.Prisoned = view.Prisoned || std::any_of(effect->GetSpellInfo()->GetEffects().begin(), effect->GetSpellInfo()->GetEffects().end(),
-                        [](SpellEffectInfo const& spellEffect) { return spellEffect.ApplyAuraName == SPELL_AURA_LINKED_SUMMON; });
+            view.Prisoned = view.Prisoned || BotPullApproachOrders::Imprisoned(member);
             for (auto const& [guid, combat] : member->GetCombatManager().GetPvECombatRefs())
                 if (Creature const* const creature = combat->GetOther(member)->ToCreature(); creature && creature->IsAlive() && BotPullApproachOrders::Jails(creature))
                     jailers.insert(creature);
@@ -5104,6 +5101,16 @@ int32 BotPullApproachOrders::PrisonLandsMs(Creature const* jailer)
                 if (int32 const ms = int32(holder.timer + info->CalcCastTime()); next < 0 || ms < next)
                     next = ms;
     return next;
+}
+
+bool BotPullApproachOrders::Imprisoned(Player const* member)
+{
+    for (AuraType const type : { SPELL_AURA_MOD_ROOT, SPELL_AURA_MOD_ROOT_2 })
+        for (AuraEffect const* const effect : member->GetAuraEffectsByType(type))
+            if (std::any_of(effect->GetSpellInfo()->GetEffects().begin(), effect->GetSpellInfo()->GetEffects().end(),
+                [](SpellEffectInfo const& spellEffect) { return spellEffect.ApplyAuraName == SPELL_AURA_LINKED_SUMMON; }))
+                return true;
+    return false;
 }
 
 bool BotPullApproachOrders::JailerKeeps(Player* tank, Creature* head, float yd)

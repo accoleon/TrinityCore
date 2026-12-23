@@ -121,6 +121,8 @@ public:
     /// cast), roots its target and summons a creature on it (Glacial Tomb 1241463, 1241464 of Avatar of Determination); read once
     /// per entry. Or it did so before on this server (`NoteJailer`).
     static bool Jails(Creature const* creature);
+    /// Whether a prison holds \a member: a root whose spell summons the creature that has to die for it to end.
+    static bool Imprisoned(Player const* member);
     /// \a prison holds \a prisoner: the creature that cast the root on it is noted as one that imprisons members (by map and entry).
     static void NoteJailer(Player const* prisoner, Creature const* prison);
 

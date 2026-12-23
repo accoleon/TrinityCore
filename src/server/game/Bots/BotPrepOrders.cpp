@@ -357,6 +357,9 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
         answer.HealerManaNeed = BotDungeonPrepRules::BossManaNeed(BotGatherCapacity::DemandOf(controller, tank, run, candidate, fighting));
         bossWhy = left.HealerManaPct < answer.HealerManaNeed ? "boss_healer" : !BossPullable(tank, run, candidate) ? "boss_closed"
             : DoorParts(tank, candidate, fighting) ? "boss_door" : !BossHolds(controller, tank, run, candidate, fighting, answer.KillSec, &answer.Chance) ? "boss_projection" : "";
+        // The puller goes to no boss from a jailer's fight, and its party stays with it.
+        if (!*bossWhy && BotPullApproachOrders::JailerKeeps(tank, nullptr, tank->GetExactDist2d(candidate)))
+            bossWhy = "jailer";
         // Asked last: the members go to the boss's floor from the first question on.
         if (!*bossWhy)
             switch (BotBossFloorOrders::Ask(tank, run, candidate, getMSTime()))

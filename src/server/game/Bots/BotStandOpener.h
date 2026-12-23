@@ -70,9 +70,10 @@ namespace BotStandOpener
 
     /// Whether a member at the stand goes for the creature its order names instead of its own pick: the stand has begun (\a stands), the
     /// order is to strike (\a focus) a creature the party kills first (\a killFirst), which casts where it was summoned until it dies.
-    inline bool TakesOrder(bool stands, bool focus, bool killFirst)
+    /// One that holds the puller (\a holdsPuller) is struck during the draw too: the pack comes to no stand before it is dead.
+    inline bool TakesOrder(bool stands, bool focus, bool killFirst, bool holdsPuller)
     {
-        return stands && focus && killFirst;
+        return (stands || holdsPuller) && focus && killFirst;
     }
 
     /// The tank's threat on a creature, percent of the creature's maximum health, from which the tank has struck it (aggro by

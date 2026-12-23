@@ -1535,7 +1535,8 @@ void BotAI::UpdateChainGatherAssist()
         || (posture == CombatPosture::Melee ? !me->IsWithinMeleeRange(ordered) && !BotPullChainOrders::FightReach(me, ordered)
                                             : me->GetDistance(ordered) > reach)
         || !BotStandOpener::TakesOrder(sBotDungeonMgr->PullGatherPhase(me) == 2,
-            BotOrder::TargetRole(_targetOrder.Role) == BotOrder::TargetRole::Focus, BotInstanceController::IsKillFirst(me->GetMapId(), ordered->GetEntry()))))
+            BotOrder::TargetRole(_targetOrder.Role) == BotOrder::TargetRole::Focus, BotInstanceController::IsKillFirst(me->GetMapId(), ordered->GetEntry()),
+            BotPullChainOrders::HoldsPuller(me, ordered))))
         ordered = nullptr;
     if (ordered && target != ordered)
     {

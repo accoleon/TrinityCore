@@ -76,12 +76,15 @@ TEST_CASE("Stand opener: a melee member's cooldowns wait until its cleave reache
 TEST_CASE("Stand opener: a member at the stand goes for the kill-first creature it is ordered on", "[botstandopener]")
 {
     using BotStandOpener::TakesOrder;
-    CHECK(TakesOrder(true, true, true));
+    CHECK(TakesOrder(true, true, true, false));
     // While the puller still draws, the member keeps what attacks the party.
-    CHECK_FALSE(TakesOrder(false, true, true));
+    CHECK_FALSE(TakesOrder(false, true, true, false));
     // A guard or an escort has its own walk; any other creature comes to the stack.
-    CHECK_FALSE(TakesOrder(true, false, true));
-    CHECK_FALSE(TakesOrder(true, true, false));
+    CHECK_FALSE(TakesOrder(true, false, true, false));
+    CHECK_FALSE(TakesOrder(true, true, false, false));
+    // The prison on the puller is broken wherever the gather is.
+    CHECK(TakesOrder(false, true, true, true));
+    CHECK_FALSE(TakesOrder(false, false, true, true));
 }
 
 TEST_CASE("Stand opener: a member opens on a pack creature once the tank has it", "[botstandopener]")

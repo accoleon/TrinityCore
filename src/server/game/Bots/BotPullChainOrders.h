@@ -58,6 +58,8 @@ public:
     static bool OwnsMovement(Player* bot);
     /// Whether the gather holds \a bot at its wait point while the puller still draws (`OwnsMovement` before the stand), read without moving it.
     static bool WaitsForDraw(Player const* bot);
+    /// Whether \a creature is the prison that holds the puller of \a bot's run: the members leave the wait point to break it.
+    static bool HoldsPuller(Player const* bot, Creature const* creature);
     /// Whether \a creature, fighting \a bot's party during its chained gather, stands within the members' fight reach of
     /// \a bot's wait point (`BotPullChainRules::FIGHT_YD`) and \a bot is there as well: a melee member fights it there, and one still
     /// on its way walks on.
@@ -122,6 +124,8 @@ public:
     static BotPullChainRules::GatherClock ClockOf(Run const& run, uint32 now);
 
 private:
+    /// The puller of \a run while a prison holds it; null for itself.
+    static Player* ImprisonedPuller(Player const* bot, Run const& run);
     /// Whether \a bot, a creature on it, goes to the puller (`BotPullChainRules::GoesToPuller`); the point it walks to first is kept
     /// in the run (`State::MemberWay::PullerStep`).
     static bool ToPuller(Player* bot, Run& run);
