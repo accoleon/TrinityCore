@@ -218,7 +218,9 @@ namespace
             InstanceScript const* const script = boss ? boss->GetInstanceScript() : nullptr;
             bool const soon = boss && !boss->IsInCombat() && script && BotCarryRules::ComesSoon(script->GetBotBossAttackableInMs(boss));
             bool ready = pullable || soon || carry.Opening.count(entry);
-            if (ready && !run.Wipe && !carry.Weighed.count(entry) && isNext(entry))
+            // Weighed once its pack is the party's next pull, also while the party still fights: a pack not taken beside the boss is
+            // an ordinary pull then, free to be brought to that fight.
+            if (boss && (ready || !boss->IsInCombat()) && !run.Wipe && !carry.Weighed.count(entry) && isNext(entry))
             {
                 carry.Weighed.insert(entry);
                 if (!TakesPack(controller, run, tank, boss, route))
