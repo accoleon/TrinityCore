@@ -28,6 +28,7 @@
 #include "LootMgr.h"
 #include "ObjectMgr.h"
 #include "Player.h"
+#include "QueryPackets.h"
 #include "QuestDef.h"
 #include "Random.h"
 #include "ReputationMgr.h"
@@ -298,6 +299,54 @@ int32 PreyRewardMgr::GetJourneyRank(Player const* player) const
     return player->GetReputationMgr().GetRenownLevel(sFactionStore.LookupEntry(Prey::FACTION_PREYHUNTERS_JOURNEY));
 }
 
+PreyRewardMgr::HuntReward PreyRewardMgr::GetHuntReward(DifficultyReward const& reward, uint32 hunt, uint32 huntOfDifficulty) const
+{
+    HuntReward huntReward;
+    huntReward.ContainerItem = huntOfDifficulty <= reward.WeeklyChests ? reward.ChestItem : reward.SackItem;
+    huntReward.ContainerContext = hunt <= WEEKLY_ITEM_CONTAINERS ? ItemContext::Quest_Bonus_Loot : ItemContext::Quest_Reward;
+    huntReward.Currencies = reward.Currencies;
+
+    JourneyStep const* journey = nullptr;
+    for (JourneyStep const& step : _journey)
+        if (step.FromHunt <= hunt)
+            journey = &step;
+
+    if (journey)
+        huntReward.Currencies.push_back(journey->Reward);
+
+    // a journey point is 100 of its currency
+    for (CurrencyReward& currency : huntReward.Currencies)
+        currency.Amount *= sCurrencyTypesStore.AssertEntry(currency.CurrencyId)->GetScaler();
+
+    return huntReward;
+}
+
+void PreyRewardMgr::FillRewardPreview(Player const* player, Quest const* quest, uint32 treasurePickerId, WorldPackets::Query::TreasurePickerPick& treasure) const
+{
+    auto itr = _difficulties.find(GetHuntDifficulty(quest->GetQuestId()));
+    if (itr == _difficulties.end())
+        return;
+
+    // The client asks for each picker of the quest and lists all answers together: the lowest one carries the whole reward
+    std::vector<int32> const& pickers = quest->GetTreasurePickerId();
+    if (pickers.empty() || uint32(*std::ranges::min_element(pickers)) != treasurePickerId)
+        return;
+
+    PlayerPreyRewards const* weekly = player->GetPreyRewards();
+    HuntReward const reward = GetHuntReward(itr->second, weekly->GetWeeklyHunts() + 1, weekly->GetWeeklyHunts(itr->first) + 1);
+
+    WorldPackets::Query::TreasurePickItem& container = treasure.ItemPicks.emplace_back();
+    container.Item.ItemID = reward.ContainerItem;
+    container.Quantity = 1;
+
+    for (CurrencyReward const& currency : reward.Currencies)
+    {
+        WorldPackets::Query::TreasurePickCurrency& pick = treasure.CurrencyPicks.emplace_back();
+        pick.CurrencyID = currency.CurrencyId;
+        pick.Quantity = currency.Amount;
+    }
+}
+
 void PreyRewardMgr::OnQuestRewarded(Player* player, Quest const* quest) const
 {
     uint8 difficulty = GetHuntDifficulty(quest->GetQuestId());
@@ -311,8 +360,9 @@ void PreyRewardMgr::OnQuestRewarded(Player* player, Quest const* quest) const
     uint32 hunt = weekly->GetWeeklyHunts();
     uint32 huntOfDifficulty = weekly->GetWeeklyHunts(difficulty);
 
-    uint32 containerId = huntOfDifficulty <= reward.WeeklyChests ? reward.ChestItem : reward.SackItem;
-    ItemContext context = hunt <= WEEKLY_ITEM_CONTAINERS ? ItemContext::Quest_Bonus_Loot : ItemContext::Quest_Reward;
+    HuntReward const huntReward = GetHuntReward(reward, hunt, huntOfDifficulty);
+    uint32 containerId = huntReward.ContainerItem;
+    ItemContext context = huntReward.ContainerContext;
     ItemPosCountVec dest;
     if (player->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, containerId, 1) == EQUIP_ERR_OK)
     {
@@ -325,24 +375,15 @@ void PreyRewardMgr::OnQuestRewarded(Player* player, Quest const* quest) const
     TC_LOG_INFO("server.preyrewards", "PreyRewards: {} turned in quest {} (difficulty {}): hunt {} of the week, {} of the difficulty, container {}",
         player->GetName(), quest->GetQuestId(), difficulty, hunt, huntOfDifficulty, containerId);
 
-    auto giveCurrency = [&](CurrencyReward const& currency)
+    for (CurrencyReward const& currency : huntReward.Currencies)
     {
-        // a journey point is 100 of its currency
-        player->AddCurrency(currency.CurrencyId, currency.Amount * sCurrencyTypesStore.AssertEntry(currency.CurrencyId)->GetScaler(), CurrencyGainSource::QuestReward);
-        TC_LOG_INFO("server.preyrewards", "PreyRewards: {} currency {} +{}, now {}", player->GetName(), currency.CurrencyId, currency.Amount, player->GetCurrencyQuantity(currency.CurrencyId));
-    };
+        player->AddCurrency(currency.CurrencyId, currency.Amount, CurrencyGainSource::QuestReward);
+        TC_LOG_INFO("server.preyrewards", "PreyRewards: {} currency {} +{}, now {}", player->GetName(), currency.CurrencyId,
+            currency.Amount / sCurrencyTypesStore.AssertEntry(currency.CurrencyId)->GetScaler(), player->GetCurrencyQuantity(currency.CurrencyId));
+    }
 
-    for (CurrencyReward const& currency : reward.Currencies)
-        giveCurrency(currency);
-
-    JourneyStep const* journey = nullptr;
-    for (JourneyStep const& step : _journey)
-        if (step.FromHunt <= hunt)
-            journey = &step;
-
-    if (journey)
+    if (!_journey.empty())
     {
-        giveCurrency(journey->Reward);
         FactionEntry const* faction = sFactionStore.LookupEntry(Prey::FACTION_PREYHUNTERS_JOURNEY);
         TC_LOG_INFO("server.preyrewards", "PreyRewards: {} Preyhunter's Journey rank {}, {} toward the next", player->GetName(), GetJourneyRank(player), player->GetReputationMgr().GetReputation(faction));
     }

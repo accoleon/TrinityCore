@@ -1,0 +1,13 @@
+# Item 1378 (slice i1378i): the client character of the reward preview, the vendors, the chest and the tomb.
+defaults
+  level 90
+  goal none
+
+bot Preytwo human female paladin protection
+  gear provision tank mythic
+  quests rewarded 90806 92926 92945 93043 93086 96004 96466 96474 96525 96532
+  cast 1271434
+  at 0 8541.0 -4900.5 46.93
+
+party Preytwo
+  camera Preytwo manual

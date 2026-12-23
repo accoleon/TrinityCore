@@ -29,6 +29,13 @@ class Player;
 class Quest;
 struct Loot;
 
+namespace WorldPackets::Query
+{
+struct TreasurePickerPick;
+}
+
+enum class ItemContext : uint8;
+
 namespace Prey
 {
 // prey_reward_difficulty.Difficulty
@@ -74,6 +81,8 @@ public:
     int32 GetJourneyRank(Player const* player) const;
 
     void OnQuestRewarded(Player* player, Quest const* quest) const;
+    // What this player's next turn-in of the hunt gives, for the quest window; nothing for any other quest
+    void FillRewardPreview(Player const* player, Quest const* quest, uint32 treasurePickerId, WorldPackets::Query::TreasurePickerPick& treasure) const;
     // Adds the piece of equipment and the weekly item of an opened chest or sack; its gold, currency and materials are
     // item_template_addon and item_loot_template rows
     void AddContainerLoot(Player const* player, Item const* container, Loot& loot) const;
@@ -97,6 +106,13 @@ private:
         std::vector<CurrencyReward> Currencies;
     };
 
+    struct HuntReward
+    {
+        uint32 ContainerItem = 0;
+        ItemContext ContainerContext = {};
+        std::vector<CurrencyReward> Currencies;             // Amount in the currency's own units
+    };
+
     struct Container
     {
         int32 BonusListId = 0;
@@ -110,6 +126,8 @@ private:
         uint32 FromHunt = 0;
         CurrencyReward Reward;
     };
+
+    HuntReward GetHuntReward(DifficultyReward const& reward, uint32 hunt, uint32 huntOfDifficulty) const;
 
     std::unordered_map<uint32, uint8> _hunts;               // quest -> difficulty
     std::unordered_map<uint8, DifficultyReward> _difficulties;

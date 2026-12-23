@@ -1,0 +1,24 @@
+# Item 1378 (slice i1378i): the client character of the unlock chain, and three bots on the Coiled Isle (graveyard, tomb).
+defaults
+  level 90
+  goal none
+
+bot Preyone human female paladin protection
+  gear provision tank mythic
+  at 0 8442.0 -4672.0 38.94
+
+party Preyone
+  camera Preyone manual
+
+bot Preygava human male paladin protection
+  gear provision tank mythic
+  quests rewarded 96004 96466 96474 96525 96532
+  at 0 6784.25 -11972.0 151.1
+
+bot Preygavb human male warrior arms
+  gear provision dps mythic
+  at 0 6839.8 -13090.0 8.5
+
+bot Preygavc human female mage frost
+  gear provision dps mythic
+  at 0 5054.2 -9490.0 199.2

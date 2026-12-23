@@ -28,6 +28,7 @@ void AddSC_quel_danas_intro();
 
 // Coiled Isle
 void AddSC_coiled_isle_prey();
+void AddSC_coiled_isle_prey_tomb();
 
 // Harandar
 void AddSC_harandar_chapter_1_of_caves_and_cradles();
@@ -64,6 +65,7 @@ void AddQuelThalasScripts()
 
     // Coiled Isle
     AddSC_coiled_isle_prey();
+    AddSC_coiled_isle_prey_tomb();
 
     // Harandar
     AddSC_harandar_chapter_1_of_caves_and_cradles();

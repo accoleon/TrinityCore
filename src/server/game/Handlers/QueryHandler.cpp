@@ -28,6 +28,7 @@
 #include "ObjectAccessor.h"
 #include "ObjectMgr.h"
 #include "Player.h"
+#include "PreyRewards.h"
 #include "QueryPackets.h"
 #include "RealmList.h"
 #include "TerrainMgr.h"
@@ -357,7 +358,8 @@ void WorldSession::HandleQueryTreasurePicker(WorldPackets::Query::QueryTreasureP
     treasurePickerResponse.QuestID = queryTreasurePicker.QuestID;
     treasurePickerResponse.TreasurePickerID = queryTreasurePicker.TreasurePickerID;
 
-    // TODO: Missing treasure picker implementation
+    // TODO: Missing treasure picker implementation, only the Prey hunts have their rewards
+    sPreyRewardMgr->FillRewardPreview(_player, questInfo, queryTreasurePicker.TreasurePickerID, treasurePickerResponse.Treasure);
 
     SendPacket(treasurePickerResponse.Write());
 }
