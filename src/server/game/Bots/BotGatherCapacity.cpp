@@ -1182,6 +1182,37 @@ BotGatherCapacity::BossFit BotGatherCapacity::FitsBoss(BotInstanceController& co
     return out;
 }
 
+BotDungeonPrepRules::BossDemand BotGatherCapacity::DemandOf(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run,
+    Creature const* boss, std::vector<Creature*> const& pack)
+{
+    /// The least share of the projected damage on one creature a party keeps up over a whole boss: its cooldowns run out, it moves and it breaks off.
+    static constexpr double BOSS_DAMAGE_SHARE = 0.7;
+    BotDungeonPrepRules::BossDemand demand;
+    Party& party = controller.GatherCapacity().Parties[run.Group];
+    uint32 const key = run.PullRoute.KeyLevel ? run.PullRoute.KeyLevel : 2;
+    SeedModel(party.Fit, tank, key);
+    std::vector<Player*> const members = Members(tank);
+    double const d1 = SeedDamage(members, nullptr) * party.Fit.DamageMult;
+    double pool = 0.0, onTank = 0.0, onOthers = 0.0;
+    for (Player const* const member : members)
+        pool += double(member->GetMaxHealth());
+    if (d1 <= 0.0 || pool <= 0.0 || !LookupIncoming(boss->GetEntry(), key, onTank, onOthers))
+        return demand;
+    demand.LoadPctS = 100.0 * (onTank + onOthers) / pool;
+    demand.Sec = double(boss->GetHealth()) / (d1 * BOSS_DAMAGE_SHARE);
+    double health = 0.0;
+    std::size_t living = 0;
+    for (Creature const* const creature : pack)
+        if (creature && creature->IsAlive())
+        {
+            health += double(creature->GetHealth()) + AbsorbOf(creature);
+            ++living;
+        }
+    if (living)
+        demand.PackSec = health / (d1 * std::pow(double(living), party.Fit.AoeExp));
+    return demand;
+}
+
 bool BotGatherCapacity::FitsCalled(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run, uint32 entry, double arriveSec,
     uint32 now, double& killSec, double& survSec)
 {

@@ -1,0 +1,26 @@
+aa +20 The Hoardm load  7.4 %/s sec 187 (was 187) need alone  52  took  14 COVERED
+      refused  -61.6 s at 64 % beside 7 (pack 5 s): need 54 -> TAKES; the overlap came 51.8 s later
+      refused  -60.1 s at 67 % beside 7 (pack 5 s): need 54 -> TAKES; the overlap came 50.3 s later
+      refused  -55.6 s at 71 % beside 8 (pack 5 s): need 54 -> TAKES; the overlap came 45.7 s later
+      refused  -43.0 s at 65 % beside 8 (pack 5 s): need 54 -> TAKES; the overlap came 33.2 s later
+      refused  -41.5 s at 66 % beside 8 (pack 5 s): need 54 -> TAKES; the overlap came 31.7 s later
+aa +20 Sentinel o load  4.0 %/s sec 214 (was 169) need alone  46  took  10 COVERED
+      refused  -46.8 s at 82 % beside 6 (pack 35 s): need 59 -> TAKES; the overlap came 7.5 s later
+aa +20 Nalorakk   load  5.2 %/s sec 199 (was 175) need alone  45  took  15 COVERED
+ad +20 The Hoardm load  7.4 %/s sec 187 (was 185) need alone  52  took  13 COVERED
+ad +20 Sentinel o load  4.0 %/s sec 223 (was 196) need alone  47  took  11 COVERED
+ad +20 Nalorakk   load  5.2 %/s sec 244 (was 175) need alone  49  took  15 COVERED
+ba +24 The Hoardm load 10.8 %/s sec 329 (was 255) need alone  85  took  70 the fixed line
+ba +24 Sentinel o load  5.8 %/s sec 312 (was 311) need alone  56  took  13 COVERED
+ab +20 The Hoardm load  7.4 %/s sec 225 (was 198) need alone  57  took  25 COVERED
+ab +20 Sentinel o load  4.0 %/s sec 225 (was 181) need alone  48  took   9 COVERED
+ab +20 Nalorakk   load  5.2 %/s sec 206 (was 191) need alone  46  took  10 COVERED
+ac +20 The Hoardm load  7.4 %/s sec 224 (was 186) need alone  57  took  24 COVERED
+ac +20 Sentinel o load  4.0 %/s sec 213 (was 198) need alone  46  took   9 COVERED
+bd +24 The Hoardm load 10.9 %/s sec 306 (was 288) need alone  85  took  68 the fixed line
+bd +24 The Hoardm load 10.9 %/s sec 306 (was 244) need alone  85  took  89 the fixed line
+bd +24 The Hoardm load 10.9 %/s sec 306 (was 219) need alone  85  took  46 the fixed line
+bb +24 The Hoardm load 10.4 %/s sec 302 (was 278) need alone  85  took  81 the fixed line
+      refused  -49.7 s at 78 % beside 6 (pack 40 s): need 85 -> refuses; the overlap came 8.0 s later
+bc +24 The Hoardm load 10.9 %/s sec 355 (was 264) need alone  85  took  77 the fixed line
+bc +24 Sentinel o load  5.9 %/s sec 386 (was 289) need alone  64  took   9 COVERED

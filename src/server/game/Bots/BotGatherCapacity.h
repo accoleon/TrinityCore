@@ -19,6 +19,7 @@
 #define TRINITYCORE_BOT_GATHER_CAPACITY_H
 
 #include "BotDungeonMgr.h"
+#include "BotDungeonPrepRules.h"
 #include "BotGatherProjection.h"
 #include "Define.h"
 #include "ObjectGuid.h"
@@ -252,6 +253,10 @@ public:
     /// \a ahead: the pack is not fought yet, and the members are projected at their full health.
     static BossFit FitsBoss(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run, std::vector<Creature*> const& pack,
         Creature const* boss, double arriveSec, bool ahead);
+    /// What \a boss asks of the healers of \a tank's party at the run's key: its row's damage against the members' health, its health and that of
+    /// the living \a pack against the party's damage. Without a row, or before the party's damage is known, all 0.
+    static BotDungeonPrepRules::BossDemand DemandOf(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run,
+        Creature const* boss, std::vector<Creature*> const& pack);
     /// Whether \a tank's party lives through the fight it is in or draws now (the open decision's living creatures and what fights
     /// the party) with a creature of \a entry, not on the map yet, that joins it in \a arriveSec, at the
     /// stand while a gather is drawn, from the health the members have.

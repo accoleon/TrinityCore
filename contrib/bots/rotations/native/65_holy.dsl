@@ -147,6 +147,10 @@ when group_members >= 3 and group_members < 10 and knows(432459) and knows(12412
 # Hand of Divinity 414273 (two casts with each Avenging Wrath) makes Holy Light instant and cheaper: spent on a hurt member before it runs out, after the Infusion
 # of Light that the last one granted.
 when group_members < 10 and knows(82326) and ready(82326) and in_combat and has_aura(414273) and target_projected_hp_pct < 90 and (not knows(432459) or not has_aura(54149) or target_projected_hp_pct < 60) -> cast 82326 party_member
+# Holy Light begun ahead of a known strike: nobody is hurt, Infusion of Light is away, and a cast takes 30 percent or more of a member's health before the
+# heal's 1.3 s bar ends, so it lands on the health just lost and its Infusion of Light follows at once, as the logged
+# players begin it.
+when group_members >= 3 and group_members < 10 and knows(432459) and knows(82326) and ready(82326) and in_combat and self_mana_pct >= 50 and not has_aura(54149) and group_lowest_hp_pct >= 90 -> cast 82326 first(party_members, alive and distance <= 40 and incoming_pct(1200) >= 30)
 # Infusion of Light 54149 empowers the next Flash of Light or Judgment, whichever comes first. The logged player spends it on Flash of Light (lowest member
 # at 61, 75 and 88 percent, quartiles; 197 casts beside 179 Judgments), so Judgment waits while a member is hurt, and below
 # 60 percent it gives its global cooldown to the heals (3.0 a minute at 50-75, 2.2 at 35-50, 7 to 9 above). At 5 Holy Power the spender comes first.

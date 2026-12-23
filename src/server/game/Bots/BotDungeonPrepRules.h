@@ -215,10 +215,37 @@ namespace BotDungeonPrepRules
         return keystone && !drinks && healthPct >= PULL_HEALER_HEALTH_PCT && HealerLasts(manaPct, PULL_FIGHT_SEC);
     }
 
-    /// Whether the healers begin a boss beside the last creatures of a fight: the least \a manaPct a healer needs for a boss's whole fight. Its
-    /// `ready` line is for a healer that can sit down to drink.
+    /// What a boss asks of the healers, for `BossManaNeed`: 0 where nothing is known.
+    struct BossDemand
+    {
+        double LoadPctS = 0.0;          // the damage the boss deals the party a second, in percent of the members' health together
+        double Sec = 0.0;               // the boss's fight
+        double PackSec = 0.0;           // what is left of the pack that comes along
+    };
+
+    /// The most mana a healer has fallen by a second between a boss's first strike and any later moment of it, by \a loadPctS: a boss below
+    /// BOSS_LOAD_PCT_S is healed on the mana that comes back meanwhile, each percent above it costs BOSS_LOAD_MANA_PCT_S more.
+    constexpr double BOSS_MANA_PCT_S = 0.10;
+    constexpr double BOSS_LOAD_PCT_S = 6.8;
+    constexpr double BOSS_LOAD_MANA_PCT_S = 0.07;
+    constexpr double BossManaPctS(double loadPctS)
+    {
+        return BOSS_MANA_PCT_S + std::max(0.0, loadPctS - BOSS_LOAD_PCT_S) * BOSS_LOAD_MANA_PCT_S;
+    }
+
+    /// The mana a healer begins a boss with beside the last creatures of a fight: what the boss's fight and the rest of the pack are expected
+    /// to cost over HEALER_RESERVE_PCT. Never more than BOSS_HEALER_MANA_PCT, which also stands where the demand is not known: a healer in
+    /// a fight gains little above it, and its `ready` line is for one that can sit down to drink.
     constexpr float BOSS_HEALER_MANA_PCT = 85.0f;
-    constexpr bool HealerTakesBoss(float manaPct) { return manaPct >= BOSS_HEALER_MANA_PCT; }
+    constexpr float BossManaNeed(BossDemand const& demand)
+    {
+        if (demand.LoadPctS <= 0.0 || demand.Sec <= 0.0)
+            return BOSS_HEALER_MANA_PCT;
+        double const need = double(HEALER_RESERVE_PCT) + BossManaPctS(demand.LoadPctS) * demand.Sec
+            + double(HEALER_FIGHT_MANA_PCT_S) * std::max(0.0, demand.PackSec);
+        return std::min(BOSS_HEALER_MANA_PCT, float(need));
+    }
+    constexpr bool HealerTakesBoss(float manaPct, BossDemand const& demand) { return manaPct >= BossManaNeed(demand); }
 
     /// Whether \a brought creatures may join a fight with \a living ones. A creature strikes as hard with
     /// little health as with all of it, so each counts whole. Up to this many the projection judges the fight as it judges a gather

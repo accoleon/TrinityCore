@@ -1,0 +1,61 @@
+26968381 {'timestamp': 9585456, 'type': 'damage', 'sourceID': 8, 'targetID': 311, 'targetInstance': 5, 'abilityGameID': 433808, 'fight': 14, 'buffs': '460822.1229746.1235057.1264426.1271545.1307910.', 'hitType': 1, 'amount': 7865, 'unmitigatedAmount': 7865, 'isAoE': False, 'resourceActor': 2, 'classResources': [{'amount': 0, 'max': 0, 'type': 1}], 'hitPoints': 26518558, 'maxHitPoints': 27165502, 'attackPower': 0, 'spellPower': 0, 'armor': 1470, 'absorb': 0, 'x': 515145, 'y': 431985, 'facing': -647, 'mapID': 2514, 'versatility': 0, 'avoidance': 0, 'itemLevel': 90}
+== 26968381 198 spends; per stack, in thousands (non-crit damage hits only)
+    1 enemies   63 spends  hit/stack    19.5  sum/stack    19.5  heal/stack    12.7 members 1.4
+    2 enemies   24 spends  hit/stack     9.9  sum/stack    19.8  heal/stack    14.6 members 1.0
+    3 enemies   11 spends  hit/stack     6.8  sum/stack    20.3  heal/stack    13.0 members 2.2
+    4 enemies   18 spends  hit/stack     4.9  sum/stack    19.6  heal/stack    13.8 members 1.6
+    5 enemies   19 spends  hit/stack     4.3  sum/stack    21.5  heal/stack    13.5 members 1.2
+    6 enemies    9 spends  hit/stack     3.6  sum/stack    21.3  heal/stack    14.6 members 1.9
+    7 enemies    9 spends  hit/stack     3.2  sum/stack    22.3  heal/stack    13.2 members 1.6
+    8 enemies   12 spends  hit/stack     2.6  sum/stack    21.0  heal/stack    12.7 members 1.3
+    9 enemies    5 spends  hit/stack     2.5  sum/stack    22.3  heal/stack    14.2 members 1.6
+   10 enemies    5 spends  hit/stack     2.0  sum/stack    20.1  heal/stack    13.8 members 2.0
+   11 enemies    5 spends  hit/stack     1.8  sum/stack    20.0  heal/stack    12.2 members 2.0
+   12 enemies   18 spends  hit/stack     1.7  sum/stack    23.1  heal/stack    14.0 members 1.9
+  every spend (enemies, stacks, median hit k, median heal k): [(5, 1, 8, 0), (15, 3, 6, 49), (15, 3, 5, 57), (13, 3, 6, 53), (13, 3, 6, 55), (13, 2, 4, 29), (10, 1, 2, 16), (12, 1, 4, 38), (11, 1, 2, 12), (10, 1, 2, 16), (2, 3, 41, 46), (10, 2, 4, 23), (8, 1, 2, 11), (2, 4, 38, 58), (9, 3, 7, 51), (5, 4, 18, 0), (5, 2, 9, 45), (5, 2, 8, 26), (5, 1, 8, 0), (4, 6, 25, 0), (2, 2, 21, 0), (2, 3, 31, 36), (1, 2, 40, 28), (3, 2, 13, 26), (4, 1, 5, 14), (6, 1, 4, 16), (4, 5, 30, 81), (4, 2, 12, 28), (3, 1, 7, 12), (4, 2, 10, 38), (4, 5, 24, 54), (3, 4, 32, 57), (4, 1, 5, 11), (4, 2, 10, 22), (5, 5, 4, 11), (2, 4, 58, 68), (2, 3, 35, 44), (2, 2, 22, 26), (2, 2, 28, 0), (2, 4, 38, 45), (2, 3, 29, 0), (2, 1, 10, 0), (1, 6, 98, 59), (1, 3, 60, 41), (1, 8, 98, 58), (1, 2, 40, 27), (1, 4, 106, 63), (3, 4, 13, 25), (15, 3, 6, 56), (11, 6, 10, 73), (11, 5, 9, 57), (10, 2, 4, 28), (11, 2, 4, 27), (8, 5, 13, 64), (8, 3, 8, 35), (3, 4, 33, 68), (6, 3, 10, 0), (9, 1, 2, 13), (4, 1, 5, 0), (6, 3, 7, 28), (9, 1, 2, 11), (12, 3, 6, 41), (14, 1, 2, 14), (15, 2, 3, 26), (15, 3, 5, 38), (16, 3, 4, 40), (16, 1, 1, 14), (16, 2, 4, 35), (16, 1, 1, 12), (16, 1, 1, 12)]
+22980036 {'timestamp': 21352768, 'type': 'damage', 'sourceID': 401, 'targetID': 36, 'targetInstance': 1, 'abilityGameID': 433808, 'fight': 29, 'buffs': '31884.32182.432502.460822.1229746.1235057.1241410.1264426.1271436.1271545.1287771.1295132.1295147.1307910.1317581.', 'hitType': 1, 'amount': 2878, 'unmitigatedAmount': 2878, 'isAoE': False, 'resourceActor': 2, 'classResources': [{'amount': 0, 'max': 0, 'type': 1}], 'hitPoints': 3684232, 'maxHitPoints': 4903800, 'attackPower': 0, 'spellPower': 0, 'armor': 1470, 'absorb': 0, 'x': 510467, 'y': 431582, 'facing': -178, 'mapID': 2514, 'versatility': 0, 'avoidance': 0, 'itemLevel': 90}
+== 22980036 145 spends; per stack, in thousands (non-crit damage hits only)
+    1 enemies   62 spends  hit/stack    20.4  sum/stack    20.4  heal/stack    12.4 members 0.6
+    2 enemies   14 spends  hit/stack     9.7  sum/stack    19.5  heal/stack    13.1 members 0.5
+    3 enemies    8 spends  hit/stack     6.4  sum/stack    19.3  heal/stack    12.7 members 1.2
+    4 enemies    6 spends  hit/stack     4.8  sum/stack    19.3  heal/stack     5.7 members 0.2
+    5 enemies    6 spends  hit/stack     4.3  sum/stack    21.4  heal/stack    13.7 members 0.3
+    6 enemies   11 spends  hit/stack     3.4  sum/stack    20.2  heal/stack    16.8 members 0.5
+    7 enemies    7 spends  hit/stack     2.9  sum/stack    20.3  heal/stack    13.1 members 1.0
+8 none 4
+10 none 2
+11 none 3
+12 none 22
+  every spend (enemies, stacks, median hit k, median heal k): [(18, 2, 3, 0), (19, 1, 1, 0), (10, 1, 2, 0), (14, 2, 4, 0), (14, 3, 7, 0), (10, 3, 8, 0), (12, 3, 5, 0), (2, 1, 10, 0), (2, 2, 19, 0), (1, 2, 58, 0), (11, 3, 7, 0), (8, 2, 6, 0), (8, 2, 5, 0), (6, 2, 7, 0), (6, 2, 6, 0), (1, 1, 19, 0), (6, 2, 7, 0), (5, 2, 8, 0), (3, 0, 8, 0), (1, 2, 46, 0), (1, 1, 24, 0), (1, 5, 99, 0), (1, 6, 60, 0), (1, 4, 103, 0), (1, 2, 41, 0), (1, 2, 44, 0), (1, 6, 118, 0), (1, 8, 101, 0), (1, 2, 39, 0), (1, 1, 40, 0), (15, 2, 3, 0), (13, 2, 4, 0), (11, 3, 6, 0), (11, 1, 4, 0), (12, 3, 5, 0), (12, 2, 3, 0), (1, 2, 42, 0), (5, 3, 12, 0), (4, 2, 10, 0), (14, 6, 1, 0), (17, 1, 1, 0), (6, 4, 3, 0), (17, 1, 1, 0), (24, 1, 1, 0), (13, 1, 2, 0), (18, 1, 1, 0), (19, 1, 1, 0), (23, 4, 4, 0), (21, 2, 2, 0), (19, 1, 1, 0), (19, 1, 1, 0), (19, 2, 3, 0), (16, 1, 1, 0), (7, 2, 9, 0), (6, 3, 10, 0), (3, 3, 20, 0), (3, 1, 7, 0), (1, 2, 41, 0), (1, 1, 21, 0), (1, 1, 21, 0), (1, 1, 21, 0), (1, 1, 19, 0), (2, 1, 10, 0), (1, 1, 47, 0), (8, 1, 2, 0), (6, 1, 7, 0), (7, 2, 6, 0), (5, 1, 4, 0), (4, 1, 5, 0), (4, 2, 10, 0)]
+== ours 971 spends; per stack, in thousands (non-crit damage hits only)
+    1 enemies  460 spends  hit/stack    14.9  sum/stack    14.9  heal/stack    14.0 members 3.0
+    2 enemies  105 spends  hit/stack     7.7  sum/stack    15.3  heal/stack    14.8 members 3.0
+    3 enemies   93 spends  hit/stack     5.0  sum/stack    15.0  heal/stack    14.2 members 3.0
+    4 enemies   60 spends  hit/stack     3.9  sum/stack    15.4  heal/stack    14.2 members 3.0
+    5 enemies   52 spends  hit/stack     2.8  sum/stack    13.9  heal/stack    13.0 members 2.9
+    6 enemies   32 spends  hit/stack     1.9  sum/stack    11.5  heal/stack    10.2 members 3.0
+    7 enemies   25 spends  hit/stack     2.2  sum/stack    15.0  heal/stack    15.3 members 3.0
+    8 enemies   19 spends  hit/stack     1.7  sum/stack    13.9  heal/stack    12.5 members 3.0
+    9 enemies   20 spends  hit/stack     1.4  sum/stack    13.0  heal/stack    11.5 members 3.0
+   10 enemies   39 spends  hit/stack     1.4  sum/stack    14.3  heal/stack    13.8 members 3.0
+   11 enemies   16 spends  hit/stack     1.5  sum/stack    16.3  heal/stack    14.1 members 3.0
+   12 enemies   50 spends  hit/stack     1.2  sum/stack    15.3  heal/stack    13.7 members 3.0
+== a single enemy, by counted stacks: the summed damage in thousands (quartiles), heal
+   26968381 1 stacks 61 damage [19.4, 19.6, 20.5, 22.7, 41.2] heal [11.2, 11.7, 13.4, 15.7, 23.4]
+   26968381 2 stacks 54 damage [37.2, 38.5, 40.0, 45.5, 58.2] heal [22.6, 24.5, 27.2, 31.2, 40.7]
+   26968381 3 stacks 40 damage [55.7, 57.9, 64.7, 69.7, 82.7] heal [31.6, 36.3, 41.3, 46.7, 53.2]
+   26968381 4 stacks 22 damage [18.7, 38.6, 88.8, 97.8, 105.9] heal [11.8, 45.0, 57.2, 60.8, 67.7]
+   26968381 5 stacks 9 damage [20.0, 93.2, 96.1, 102.7, 122.4] heal [11.3, 54.1, 56.8, 63.7, 81.0]
+   26968381 6 stacks 9 damage [19.7, 94.2, 100.5, 115.1, 128.9] heal [13.1, 57.8, 66.8, 95.2, 97.6]
+   22980036 1 stacks 57 damage [19.2, 19.5, 20.7, 23.5, 27.6] heal [11.2, 11.3, 12.5, 14.4, 16.3]
+   22980036 2 stacks 55 damage [37.3, 38.9, 41.7, 46.8, 53.5] heal [21.1, 23.3, 27.9, 35.8, 42.1]
+   22980036 3 stacks 16 damage [57.0, 59.5, 65.5, 77.7, 83.3] heal [27.4, 36.0, 39.2, 53.6, 53.6]
+   22980036 4 stacks 7 damage [18.7, 20.2, 78.9, 101.7, 102.8] heal [58.2, 58.2, 58.2, 58.2, 58.2]
+   22980036 5 stacks 2 damage [95.3, 95.3, 98.6, 98.6, 98.6] heal [62.2, 62.2, 62.2, 62.2, 62.2]
+   22980036 6 stacks 4 damage [20.5, 59.8, 100.3, 118.3, 118.3] heal -
+   ours 1 stacks 203 damage [22.1, 22.6, 23.3, 24.3, 26.2] heal [19.9, 20.6, 21.3, 22.6, 24.8]
+   ours 2 stacks 222 damage [22.4, 23.3, 28.2, 46.5, 48.3] heal [20.1, 21.2, 27.9, 42.4, 44.6]
+   ours 3 stacks 155 damage [22.4, 23.3, 44.9, 48.0, 68.8] heal [20.3, 21.7, 40.5, 44.5, 62.1]
+   ours 4 stacks 119 damage [22.8, 24.3, 46.3, 70.3, 82.0] heal [20.5, 23.3, 42.8, 63.3, 76.3]
+   ours 5 stacks 51 damage [23.8, 45.7, 66.9, 88.8, 98.9] heal [37.0, 41.6, 61.8, 80.8, 94.1]
+   ours 6 stacks 36 damage [24.2, 46.6, 88.7, 100.9, 122.1] heal [21.1, 44.1, 79.4, 95.2, 112.8]

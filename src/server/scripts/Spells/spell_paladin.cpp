@@ -368,7 +368,7 @@ namespace Paladin1169
     }
 
     // Divine Guidance: the paladin's next Consecration (a hand cast or Righteous Judgment's) spends the 460822 stacks, deals
-    // stacks x <holy> split across the enemies standing in it, and heals up to e2 allies for e4 percent of the damage.
+    // stacks x <holy> split across the enemies standing in it, and heals up to e2 allies for a share of the undivided damage.
     void ConsumeDivineGuidance(Unit* paladin, WorldObject* center)
     {
         Aura* stacks = paladin->GetAura(SPELL_DIVINE_GUIDANCE_STACKS);
@@ -383,10 +383,10 @@ namespace Paladin1169
         if (!coefficient || !maxAllies || !healPct)
             return;
 
-        // $holy = ($SP * 433106s1 / 10) * (1 + versatility) * (1 + 137029s1 / 100): versatility rides the damage pipeline
+        // $holy = ($SP * 433106s1 / 10) * (1 + versatility) * (1 + 137029s1 / 100): versatility and the passive ride the damage and the
+        // heal pipeline (137029's spell modifiers match both spells)
         int32 const spellPower = paladin->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY);
-        Optional<int32> const holyPassive = TalentAmount(paladin, SPELL_HOLY_PALADIN_PASSIVE, EFFECT_0);
-        int32 const perStack = int32(float(spellPower) * float(*coefficient) / 10.0f * (1.0f + float(holyPassive.value_or(0)) / 100.0f));
+        int32 const perStack = int32(float(spellPower) * float(*coefficient) / 10.0f);
         int32 const total = perStack * count;
 
         struct EnemyCheck
@@ -410,7 +410,9 @@ namespace Paladin1169
         for (Unit* enemy : enemies)
             paladin->CastSpell(enemy, SPELL_DIVINE_GUIDANCE_DAMAGE, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellMod(SPELLVALUE_BASE_POINT0, share));
 
-        int32 const heal = CalculatePct(total, *healPct);
+        // The logged heal of a member is 0.567 of the damage of the same spend, neither critical: 0.632 of e4 before the modifiers of both
+        // spells. No client data holds this share.
+        int32 const heal = int32(CalculatePct(float(total), *healPct) * 0.632f);
         paladin->CastSpell(paladin, SPELL_DIVINE_GUIDANCE_HEAL, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
             .AddSpellMod(SPELLVALUE_BASE_POINT0, heal).AddSpellMod(SPELLVALUE_MAX_TARGETS, *maxAllies));
     }

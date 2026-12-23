@@ -535,10 +535,34 @@ TEST_CASE("BotDungeonPrepRules: the start area's edge on the way out", "[bots][k
 TEST_CASE("Prep rules: healers below their ready line begin a boss beside a fight with the mana for it", "[botprep]")
 {
     using namespace BotDungeonPrepRules;
-    CHECK(HealerTakesBoss(100.0f));
-    CHECK(HealerTakesBoss(90.0f));
-    CHECK(HealerTakesBoss(85.0f));
-    CHECK_FALSE(HealerTakesBoss(84.0f));
+    // nothing known of the boss: the fixed line
+    CHECK(BossManaNeed({}) == BOSS_HEALER_MANA_PCT);
+    CHECK(HealerTakesBoss(85.0f, {}));
+    CHECK_FALSE(HealerTakesBoss(84.0f, {}));
+    CHECK(BossManaNeed({ 7.3, 0.0, 0.0 }) == BOSS_HEALER_MANA_PCT);
+    // The Hoardmonger at +20 with 27 s of its pack left: about 60 percent
+    BossDemand const hoard20{ 7.3, 187.0, 27.0 };
+    CHECK(BossManaNeed(hoard20) > 55.0f);
+    CHECK(BossManaNeed(hoard20) < 65.0f);
+    CHECK(HealerTakesBoss(66.0f, hoard20));
+    // at +24 the fight costs more than any reserve leaves: the fixed line is the most that is asked
+    CHECK(BossManaNeed({ 10.7, 255.0, 0.0 }) == BOSS_HEALER_MANA_PCT);
+    CHECK_FALSE(HealerTakesBoss(78.0f, { 10.7, 255.0, 0.0 }));
+    // a boss healed on the mana that comes back
+    CHECK(HealerTakesBoss(50.0f, { 5.8, 215.0, 0.0 }));
+    CHECK_FALSE(HealerTakesBoss(40.0f, { 5.8, 215.0, 0.0 }));
+}
+
+TEST_CASE("Prep rules: the mana a boss costs a second covers the measured fights", "[botprep]")
+{
+    using namespace BotDungeonPrepRules;
+    // the boss's damage a second in percent of the party's health, and the most mana the healer was below its first strike's, a second
+    struct { double Load, ManaPctS; } const fights[] = {
+        { 10.7, 0.27 }, { 10.7, 0.29 }, { 10.7, 0.29 }, { 10.7, 0.24 }, { 10.7, 0.37 }, { 10.7, 0.21 }, { 7.3, 0.07 }, { 7.3, 0.07 }, { 7.3, 0.13 },
+        { 7.3, 0.13 }, { 5.8, 0.04 }, { 5.8, 0.03 }, { 5.1, 0.09 }, { 5.1, 0.08 }, { 5.1, 0.05 }, { 4.0, 0.06 }, { 4.0, 0.05 },
+        { 10.1, 0.26 }, { 7.8, 0.16 }, { 7.1, 0.09 }, { 5.5, 0.04 } };
+    for (auto const& fight : fights)
+        CHECK(BossManaPctS(fight.Load) >= fight.ManaPctS);
 }
 
 TEST_CASE("Prep rules: the last creatures of a fight are walked away from towards a pull too far to be brought to it", "[botprep]")

@@ -1,0 +1,24 @@
+  26968381       next  60 s: n 180 median 10 p90 27 p97 48 most 48 | mana below 70: n 25 most 15 | lowest mana 27
+  26968381       next 120 s: n 144 median 10 p90 48 p97 48 most 48 | mana below 70: n 18 most 15 | lowest mana 27
+     health pool {'DeathKnight-Blood': 2214391.0, 'Warrior-Arms': 997860.0, 'Paladin-Holy': 964040.0, 'Shaman-Elemental': 1042000.0, 'Rogue-Subtlety': 909600} sum 6127891.0
+  22980036       next  60 s: n 143 median 10 p90 19 p97 21 most 22 | mana below 70: n 0 most 0 | lowest mana 68
+  22980036       next 120 s: n 109 median 15 p90 22 p97 22 most 24 | mana below 70: n 0 most 0 | lowest mana 68
+     health pool {'DeathKnight-Blood': 2208240.0, 'Shaman-Elemental': 997500.0, 'Rogue-Subtlety': 861880, 'Warrior-Arms': 951380, 'Paladin-Holy': 923880.0} sum 5942880.0
+  aa +20         next  60 s: n 233 median 9 p90 18 p97 27 most 35 | mana below 70: n 1 most 5 | lowest mana 62
+  aa +20         next 120 s: n 216 median 10 p90 15 p97 36 most 36 | mana below 70: n 0 most 0 | lowest mana 62
+  ad +20         next  60 s: n 271 median 8 p90 15 p97 22 most 35 | mana below 70: n 1 most 0 | lowest mana 65
+  ad +20         next 120 s: n 239 median 9 p90 18 p97 34 most 35 | mana below 70: n 1 most 0 | lowest mana 65
+  ba +24         next  60 s: n 353 median 11 p90 32 p97 78 most 80 | mana below 70: n 45 most 28 | lowest mana 20
+  ba +24         next 120 s: n 321 median 18 p90 58 p97 79 most 80 | mana below 70: n 45 most 37 | lowest mana 20
+  ab +20         next  60 s: n 236 median 9 p90 17 p97 21 most 23 | mana below 70: n 0 most 0 | lowest mana 75
+  ab +20         next 120 s: n 204 median 9 p90 21 p97 23 most 23 | mana below 70: n 0 most 0 | lowest mana 75
+  ac +20         next  60 s: n 360 median 9 p90 19 p97 27 most 28 | mana below 70: n 0 most 0 | lowest mana 67
+  ac +20         next 120 s: n 355 median 14 p90 20 p97 28 most 33 | mana below 70: n 0 most 0 | lowest mana 67
+  bd +24         next  60 s: n 141 median 9 p90 17 p97 21 most 30 | mana below 70: n 0 most 0 | lowest mana 11
+  bd +24         next 120 s: n 117 median 12 p90 25 p97 30 most 30 | mana below 70: n 0 most 0 | lowest mana 11
+  bb +24         next  60 s: n 243 median 9 p90 22 p97 30 most 33 | mana below 70: n 3 most 9 | lowest mana 19
+  bb +24         next 120 s: n 253 median 11 p90 32 p97 36 most 42 | mana below 70: n 5 most 9 | lowest mana 19
+  bc +24         next  60 s: n 353 median 9 p90 22 p97 40 most 55 | mana below 70: n 18 most 38 | lowest mana 23
+  bc +24         next 120 s: n 323 median 11 p90 29 p97 63 most 71 | mana below 70: n 17 most 38 | lowest mana 23
+ours health pool {'aa': 5717018.0, 'ad': 5715716.0, 'ba': 5785089.5, 'ab': 5721665.0, 'ac': 5718546.0, 'bd': 5703045.0, 'bb': 5996235.0, 'bc': 5721380.0}
+{"group":"Party-0-000000000004","instance_id":4,"result":"decide","chain":1010,"seq":1,"key_level":20,"candidates":"2:29.0/inf/0%+ 5p:73.0/inf/6%+ 9p:56.5/inf/6%+ 13p:69.5/inf/14%+ 16p:83.5/inf/21%+ ","chosen":16,"beside":0,"ceiling":15,"gather_max":0,"pulls_taken":5,"pulls_total":5,"route_pulls":"1.0,2.0,3.0,4.0,5.0","reason":"full","forced":false,"proj_kill_s":83.5,"proj_summoned":3,"proj_draw_s":14.017364025115967,"proj_survival_s":-1,"proj_death_chance":0.21247293868658038,"max_death_chance":0.25,"weakest":"","members":"Tethouad:d:49k:inf:6% Gouglorad:d:49k:inf:5% Gelveinad:d:49k:inf:5% Braevad:h:49k:inf:6% Kedrelad:t:196k:inf:5% ","proj_inflow":394160.18567328464,"proj_damage":6163819.7214853475,"d1":1033473.0686825002,"damage_mult":2,"aoe_exp":0.45,"tank_reach":0.2199999988079071,"other_reach":0.6499999761581421,"party_heal":241200,"heal_need":0,"tank_self":0.65,"other_self":0.45,"tank_heal_taken":0.2800000011920929,"tank_heal_dealt":0.019999999552965164,"tank_heal_health":0,"tank_raw":0.550000011920929,"tank_spread":1.149999976158142,"other_spread":1.2200000286102295,"tank_spec":250,"healer_spec":65,"refused":"","other_own":1,"oom_s":575.0443808327284,"scale":1,"rows_known":15,"rows_unknown":0,"lust":true,"burst_ready":1,"group_ready":1,"seed_damage":"Tethouad:40k/spec Gouglorad:239k/spec Gelveinad:153k/spec Braevad:16k/spec Kedrelad:67k/spec ","plan":"none","patrols":"11000504:245855:19:80","casts_begun":26,"casts_finished":4.299999999999999,"casts_healed":21356418.08000002}

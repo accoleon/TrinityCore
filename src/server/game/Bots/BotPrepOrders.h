@@ -473,6 +473,7 @@ private:
         double KillSec = -1.0;          // the projected kill of both
         double SurvSec = -1.0;          // the second the chance of a death passes what the party lives with in that projection (-1: it does not)
         ObjectGuid Boss;                // the boss that comes, empty for a pack
+        float HealerManaNeed = 0.0f;    // the mana the healers begin that boss with (`BotDungeonPrepRules::BossManaNeed`)
         bool Far = false;               // that pack stands too far to be brought to the fight
         std::string Why;                // `route pull:reason` for each one refused, comma separated
     };

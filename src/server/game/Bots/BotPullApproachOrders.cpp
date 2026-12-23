@@ -1488,7 +1488,13 @@ void BotPullApproachOrders::Collapse(BotOrder::Board& board, Player* tank, Run& 
         bool const pullable = boss->IsAlive() && !boss->IsInCombat() && !boss->IsImmuneToPC() && !boss->HasUnitFlag(UNIT_FLAG_NON_ATTACKABLE)
             && !boss->HasUnitFlag(UNIT_FLAG_UNINTERACTIBLE) && !(script && script->GetBotBossAttackableInMs(boss));
         float const mana = BotPrepOrders::HealerManaFloor(tank, run, healer);
-        goesOn = BotCarryRules::GoesOnToBoss(pullable, loose, BotDungeonPrepRules::HealerTakesBoss(mana),
+        std::vector<Creature*> pack;
+        for (ObjectGuid const& guid : run.Pack)
+            if (Creature* const creature = ObjectAccessor::GetCreature(*tank, guid); creature && creature != boss)
+                pack.push_back(creature);
+        BotControllerRef const controller = BotControllerRef::OfObject(tank);
+        BotDungeonPrepRules::BossDemand const demand = controller ? BotGatherCapacity::DemandOf(*controller, tank, run, boss, pack) : BotDungeonPrepRules::BossDemand();
+        goesOn = BotCarryRules::GoesOnToBoss(pullable, loose, BotDungeonPrepRules::HealerTakesBoss(mana, demand),
             !BotPullApproach::StopsDraw(tank->GetHealthPct(), -1.0f));
     }
     if (!fresh && !stacked && !goesOn && spent < COLLAPSE_MS)

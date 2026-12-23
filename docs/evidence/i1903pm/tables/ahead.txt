@@ -1,0 +1,28 @@
+== 26968381 casts with a bar 294 stopped 8 without a bar {'Flash of Light': 111, 'Holy Light': 25}
+  Flash of Light: 197, bar 0.00 s; health at the begin (quartiles) [72, 95, 100] at the landing [52, 68, 82]; overheal 28 %
+     begun at 90 % or more: 114; struck for 15 % or more before the landing: 0; overheal of those begun at 90 %: 38
+  Holy Light: 97, bar 1.30 s; health at the begin (quartiles) [64, 82, 100] at the landing [55, 76, 99]; overheal 40 %
+     begun at 90 % or more: 43; struck for 15 % or more before the landing: 12; overheal of those begun at 90 %: 62
+         439 healer [100, 46, 54, 35] [('Spoiled Supplies', 520008)] lowest other member 97
+         1043 dps [100, 77, 24, 18] [('Frozen Tempest', 236862)] lowest other member 56
+         1283 dps [100, 39, 63, 0] [('Primal Echo', 627433)] lowest other member 80
+         1329 dps [100, 37, 63, 0] [('Primal Echo', 631072)] lowest other member 59
+         1416 dps [100, 63, 40, 0] [('Primal Echo', 396152)] lowest other member 100
+         1455 dps [100, 54, 48, 40] [('Volatile Flames', 476690)] lowest other member 100
+         1516 healer [100, 77, 70, 0] [('Volatile Flames', 785621)] lowest other member 100
+         1550 dps [100, 100, 87, 0] [('Volatile Flames', 870872)] lowest other member 96
+         1661 dps [100, 26, 80, 0] [('Echoing Maul', 794482)] lowest other member 94
+         1672 dps [100, 74, 28, 61] [('Overwhelming Onslaught', 277986)] lowest other member 94
+         1737 dps [100, 76, 26, 67] [('Overwhelming Onslaught', 260296)] lowest other member 100
+         1762 dps [100, 100, 33, 100] [('Overwhelming Onslaught', 333412)] lowest other member 99
+  stopped: [(70, 'Holy Light', 0.7, 'Holy Shock'), (278, 'Holy Light', 0.4, 'Word of Glory'), (336, 'Holy Light', 0.5, 'Word of Glory'), (479, 'Holy Light', 0.8, 'Word of Glory'), (1039, 'Holy Light', 1.6, 'Flash of Light'), (1229, 'Holy Light', 1.0, 'Holy Bulwark'), (1461, 'Holy Light', 0.8, 'Word of Glory'), (1778, 'Holy Light', 1.8, 'Holy Light')]
+== 22980036 casts with a bar 219 stopped 2 without a bar {'Holy Light': 16, 'Flash of Light': 96}
+  Flash of Light: 161, bar 0.00 s; health at the begin (quartiles) [59, 71, 88] at the landing [52, 65, 74]; overheal 6 %
+     begun at 90 % or more: 37; struck for 15 % or more before the landing: 0; overheal of those begun at 90 %: 23
+  Holy Light: 58, bar 1.30 s; health at the begin (quartiles) [57, 74, 88] at the landing [47, 62, 80]; overheal 6 %
+     begun at 90 % or more: 14; struck for 15 % or more before the landing: 4; overheal of those begun at 90 %: 8
+         398 dps [100, 63, 35, 0] [('Spoiled Supplies', 348558)] lowest other member 100
+         532 tank [99, 86, 64, 0] [('Melee', 639438)] lowest other member 100
+         1127 dps [100, 14, 95, 0] [('Lightning Bolt', 565181)] lowest other member 95
+         1185 dps [100, 64, 38, 0] [('Primal Echo', 376958)] lowest other member 100
+  stopped: [(335, 'Holy Light', 1.8, 'Flash of Light'), (1384, 'Holy Light', 4.6, 'Word of Glory')]
