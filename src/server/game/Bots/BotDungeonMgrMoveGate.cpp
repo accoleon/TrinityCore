@@ -665,7 +665,14 @@ namespace
         if (share < BotStandOpener::HEAVY_BLOW_SHARE)
             return false;
         uint32 const now = getMSTime();
-        auto const [since, fresh] = run.Gates.LeftToTankMs.try_emplace(creature->GetGUID(), now);
+        // A creature that went home and is fought again is left to the tank anew.
+        constexpr uint32 FOUGHT_AGAIN_MS = 60000;
+        auto [since, fresh] = run.Gates.LeftToTankMs.try_emplace(creature->GetGUID(), now);
+        if (getMSTimeDiff(since->second, now) > FOUGHT_AGAIN_MS)
+        {
+            since->second = now;
+            fresh = true;
+        }
         bool const leaves = BotStandOpener::LeavesToTank(true, threatPct, share, getMSTimeDiff(since->second, now));
         if (fresh && leaves)
             BotEvent("Combat", "target", "left_to_tank").Bot(bot).Str("target", creature->GetName()).UInt("entry", creature->GetEntry())

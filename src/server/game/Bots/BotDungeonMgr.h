@@ -786,7 +786,7 @@ private:
             struct ProcHold { ObjectGuid Target; uint32 TestMs = 0; bool Allowed = true; BotAreaReach::Hold Hold; };
             std::map<ObjectGuid, ProcHold> ProcHolds;   // bot-state: owner Run
             /// When a member first left a heavy hitter to the tank's first strike (`BotStandOpener::LeavesToTank`).
-            std::map<ObjectGuid, uint32> LeftToTankMs;
+            std::map<ObjectGuid, uint32> LeftToTankMs;   // bot-state: owner Run
             /// Creatures a member's or a member's pet's spell opened on outside the pack (one
             /// `Group.pull.area_hit` row each, for the run).
             std::set<ObjectGuid> OpenHitSeen;   // bot-state: owner Run
