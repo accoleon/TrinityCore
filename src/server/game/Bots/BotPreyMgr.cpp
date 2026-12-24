@@ -552,8 +552,7 @@ void BotPreyMgr::Enter(Player* bot, State& state, Phase phase, char const* why, 
         state.SpotLookMs = 0;
         state.ProgressMs = now;
         state.RoomSearches = ROOM_SEARCHES;
-        state.RoomPasses = 1;
-        state.RoomPlace = state.Spot;
+        state.RoomSpot.reset();
     }
 }
 
@@ -990,9 +989,14 @@ bool BotPreyMgr::ReachAndUse(Player* bot, State& state, HuntObject const& object
             state.ObjectStand = FindStand(bot, object, go ? static_cast<WorldObject*>(go) : creature);
         if (!state.ObjectStand)
             SkipObject(bot, state, object, "no_stand");
-        // in the stand and still without a use: the object's own place is the last one to try
         else if (sBotQuestMgr->GoalWalk(bot, *state.ObjectStand, 0.5f))
-            state.ObjectStand = object.Pos;
+        {
+            // in the stand and still without a use: the object's own place is the last one to try
+            if (IsInHarmfulLiquid(bot, object.Pos))
+                SkipObject(bot, state, object, "in_liquid");
+            else
+                state.ObjectStand = object.Pos;
+        }
         return false;
     }
 
@@ -1047,11 +1051,12 @@ void BotPreyMgr::DoHunting(Player* bot, State& state, HuntStatus const& status, 
     // A crystal point in a narrow hollow has no room for traps: the hunt is played on the nearest ground that has.
     if (state.RoomSearches && !state.WorldQuest && !bot->IsInCombat())
     {
-        if (state.RoomSearches == ROOM_SEARCHES && HasRoom(bot, bot->GetPosition(), *status.Target, state.RoomPasses))
+        if (state.RoomSearches == ROOM_SEARCHES && HasRoom(bot, bot->GetPosition(), *status.Target, 1))
             state.RoomSearches = 0;
         else if (PickSpot(bot, state, *status.Target))
         {
             state.RoomSearches = 0;
+            state.RoomSpot = state.Spot;
             state.ProgressMs = now;
             BotEvent("Prey", "spot", "no_room").Bot(bot).Real("dist_yd", bot->GetExactDist(state.Spot)).Real("x", state.Spot.GetPositionX())
                 .Real("y", state.Spot.GetPositionY()).Real("z", state.Spot.GetPositionZ()).Emit();
@@ -1083,7 +1088,7 @@ void BotPreyMgr::DoHunting(Player* bot, State& state, HuntStatus const& status, 
 }
 
 // The target layer found no enemy around the spot: the spot moves to the nearest one on the hunting ground, and is kept until the
-// bot is there or that enemy is gone.
+// bot is there or that enemy is gone. With no enemy left it moves back from the ground's edge.
 void BotPreyMgr::PickEnemySpot(Player* bot, State& state, HuntTarget const& target, uint32 now) const
 {
     if (!state.SpotEnemy.IsEmpty())
@@ -1102,13 +1107,15 @@ void BotPreyMgr::PickEnemySpot(Player* bot, State& state, HuntTarget const& targ
     Creature const* enemy = sBotQuestMgr->GoalGrindEnemy(bot, GroundPoint(state, target), HUNTING_GROUND_YD);
     if (!enemy)
     {
-        // only traps are left to wait for: where the enemies led the bot may have little room for them
-        if (bot->GetExactDist2d(state.RoomPlace) >= SPOT_MIN_YD)
-        {
-            state.RoomSearches = ROOM_SEARCHES;
-            state.RoomPasses = ROOM_ENOUGH;
-            state.RoomPlace = bot->GetPosition();
-        }
+        // Only traps are left to wait for, and they come around the bot: from the ground's edge it goes back to where all of them
+        // lie on the ground.
+        Position const home = state.RoomSpot ? *state.RoomSpot : GroundOf(bot, GroundPoint(state, target)).GetPosition();
+        if (bot->GetExactDist2d(home) <= HUNTING_GROUND_YD - sPreyHuntMgr->GetValues(target).ObjectMaxDistance)
+            return;
+        state.Spot = home;
+        state.HasSpot = true;
+        BotEvent("Prey", "spot", "back").Bot(bot).Real("dist_yd", bot->GetExactDist(home)).Real("x", home.GetPositionX())
+            .Real("y", home.GetPositionY()).Real("z", home.GetPositionZ()).Emit();
         return;
     }
 

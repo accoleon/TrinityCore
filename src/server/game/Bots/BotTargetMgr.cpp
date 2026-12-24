@@ -566,8 +566,7 @@ namespace
                 if (WorthFighting(_bot, c, IsObjectiveEntry(c->GetEntry()), above, &_hints.EventActors))
                     creatures.push_back(c);
             }
-            // Nothing leads a grind to one creature rather than another: one without a way to it is none. A bot in a fight
-            // pulls nothing, so its walks are not looked at.
+            // A grind goes to any creature around, so one without a walk to it is left out. In a fight the grind pulls none.
             if (grind && !_bot->IsInCombat())
                 creatures = WalkableNearest(_bot, std::move(creatures), _state, _now);
 

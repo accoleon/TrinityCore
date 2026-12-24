@@ -141,8 +141,7 @@ private:
         ObjectGuid SpotEnemy;                   // the enemy the spot was chosen for
         uint32 SpotLookMs = 0;                  // when the next look for one is due
         uint32 RoomSearches = 0;                // left of the search for a spot traps fit around
-        uint32 RoomPasses = 0;                  // the placement tests the bot's place has to pass to be one
-        Position RoomPlace;                     // where the bot last asked
+        Optional<Position> RoomSpot;            // the spot it found, unset when the hunting ground's own point has room
         ObjectGuid Object;                      // the hunt object the bot goes to
         uint32 ObjectMs = 0;                    // the time spent on it, fights and rests not counted
         uint32 ObjectUses = 0;
