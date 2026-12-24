@@ -383,6 +383,20 @@ namespace BotTargetPlan
             _state.Summoners[party] = std::move(enemies);
     }
 
+    bool Lane::IsRaging(ObjectGuid party, ObjectGuid enemy) const
+    {
+        auto const itr = _state.Raging.find(party);
+        return itr != _state.Raging.end() && std::find(itr->second.begin(), itr->second.end(), enemy) != itr->second.end();
+    }
+
+    void Lane::SetRaging(ObjectGuid party, std::vector<ObjectGuid> enemies)
+    {
+        if (enemies.empty())
+            _state.Raging.erase(party);
+        else
+            _state.Raging[party] = std::move(enemies);
+    }
+
     std::map<ObjectGuid, std::string>& Lane::NoEscort()
     {
         return _state.NoEscort;

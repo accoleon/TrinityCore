@@ -35,6 +35,7 @@
 #include "SpellInfo.h"
 #include "SpellMgr.h"
 #include <algorithm>
+#include <map>
 
 using namespace BotRotationDetail;
 
@@ -219,6 +220,25 @@ std::vector<BotEnrageRules::DeathEnrage> BotRotationMgr::DeathEnrages(uint32 ent
             out.push_back(std::move(enrage));
             break;
         }
+    }
+    return out;
+}
+
+std::vector<double> BotRotationMgr::DeathRages(std::vector<Creature*> const& creatures) const
+{
+    std::vector<double> out(creatures.size(), 0.0);
+    std::map<uint32, std::vector<BotEnrageRules::DeathEnrage>> gives;
+    for (Creature const* const creature : creatures)
+        if (auto const [itr, fresh] = gives.try_emplace(creature->GetEntry()); fresh)
+            itr->second = DeathEnrages(creature->GetEntry());
+    for (std::size_t i = 0; i < creatures.size(); ++i)
+    {
+        for (Creature const* const giver : creatures)
+            if (giver != creatures[i] && giver->IsAlive())
+                for (BotEnrageRules::DeathEnrage const& enrage : gives[giver->GetEntry()])
+                    if (enrage.Strengthens(creatures[i]->GetEntry()) && creatures[i]->GetExactDist(giver) <= enrage.RadiusYd)
+                        out[i] += enrage.Bonus;
+        out[i] += EnrageStacks(creatures[i]) * EnrageBonus(creatures[i]);
     }
     return out;
 }

@@ -1625,11 +1625,26 @@ void BotAI::UpdateChainGatherAssist()
         UpdateCombatPosture(target, ResolveInstanceTank(target));
 }
 
+namespace
+{
+    // The rank of an enemy the deaths of others enrage (`BotAI::IsRaging`).
+    constexpr uint32 RAGING_RANK = 3;
+
+    /// Whether \a creature is struck before \a other of the same \a rank: the one with more health, so that alike enemies fall together; of two that rage
+    /// the one with less, whose death ends the enrage.
+    bool GoesBefore(uint32 rank, Unit const* creature, Unit const* other)
+    {
+        return rank == RAGING_RANK ? creature->GetHealth() < other->GetHealth() : creature->GetHealth() > other->GetHealth();
+    }
+}
+
 uint32 BotAI::StrikeRank(Unit const* creature, Group const* group) const
 {
     // The summoner the party strikes early goes first, as the controller's focus order has it (`BotPriorityEnemy::Summoners`).
     if (IsEarlySummoner(creature))
-        return 3;
+        return 4;
+    if (IsRaging(creature))
+        return RAGING_RANK;
     return BotGatherCapacity::TakesWholePool(creature, group) ? 2 : sBotRotationMgr->OverrunCaster(me, creature) ? 1 : 0;
 }
 
@@ -1660,7 +1675,7 @@ Unit* BotAI::ChainFocusPick(std::function<bool(Unit*)> const& usable) const
                 continue;
             bool const out = outside(attacker);
             uint32 const rank = StrikeRank(attacker, group);
-            if (best && (out > bestOutside || (out == bestOutside && (rank < bestRank || (rank == bestRank && attacker->GetHealth() <= best->GetHealth())))))
+            if (best && (out > bestOutside || (out == bestOutside && (rank < bestRank || (rank == bestRank && !GoesBefore(rank, attacker, best))))))
                 continue;
             if (!usable(attacker))
                 continue;
@@ -1679,7 +1694,7 @@ bool BotAI::ChainHealthSwitch(Unit const* target, Unit const* pick) const
     uint32 const targetRank = StrikeRank(target, me->GetGroup());
     if (uint32 const pickRank = StrikeRank(pick, me->GetGroup()); pickRank != targetRank)
         return pickRank > targetRank;
-    return double(pick->GetHealth()) > double(target->GetHealth()) * ChainFocusHealthRatio;
+    return targetRank != RAGING_RANK && double(pick->GetHealth()) > double(target->GetHealth()) * ChainFocusHealthRatio;
 }
 
 Player* BotAI::PackFocusTank() const
@@ -1718,7 +1733,7 @@ Unit* BotAI::PackFocusPick(Player const* tank, std::function<bool(Unit*)> const&
             if (!attacker || attacker->GetExactDist2d(tank) - attacker->GetCombatReach() > ChainStackYards)
                 continue;
             uint32 const rank = StrikeRank(attacker, me->GetGroup());
-            if (best && (rank < bestRank || (rank == bestRank && attacker->GetHealth() <= best->GetHealth())))
+            if (best && (rank < bestRank || (rank == bestRank && !GoesBefore(rank, attacker, best))))
                 continue;
             if (!usable(attacker))
                 continue;

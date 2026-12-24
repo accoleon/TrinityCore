@@ -1212,6 +1212,9 @@ public:
     double AssignedDispelLossPct(Player* bot) const;
     /// The enrage a creature of \a entry gives the creatures round it when it dies (its SmartAI's cast on death).
     std::vector<BotEnrageRules::DeathEnrage> DeathEnrages(uint32 entry) const;
+    /// The share of its damage that the enrages a dispel takes off add to each of \a creatures: those it carries and those the deaths of the
+    /// others will give it.
+    std::vector<double> DeathRages(std::vector<Creature*> const& creatures) const;
     /// What the living \a members take an enrage off with (`enrage_target` rows).
     std::vector<BotEnrageRules::Remover> EnrageRemovers(std::vector<Player*> const& members) const;
     /// The enemy \a bot's \a spell takes the enrage off now, as the party's removals are shared out (`BotEnrageRules::Assign`); null: none is

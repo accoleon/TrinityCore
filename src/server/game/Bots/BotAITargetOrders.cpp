@@ -308,6 +308,7 @@ namespace
         double const memberHealth = others ? health / double(others) : 0.0;
         ObjectGuid const ender = BotShelterOrders::EnderOf(tank->GetMap());
         std::vector<BotPriorityEnemy::Enemy> enemies;
+        std::vector<double> const rages = sBotRotationMgr->DeathRages(creatures);
         for (Creature* const creature : creatures)
         {
             Ward const ward = WardOf(creature);
@@ -331,6 +332,7 @@ namespace
                 if (cast.HealShare > 0.0 && cast.RepeatSec > 0.0)
                     enemy.HealPerSec += cast.HealShare / cast.RepeatSec;
             enemy.Ends = creature->GetGUID() == ender;
+            enemy.Rage = rages[enemies.size()];
             enemy.Ward = ward.Left;
             enemy.WardRenewSec = ward.RenewSec;
             if (BotPullApproachOrders::SummonsKillFirst(creature))
@@ -1133,6 +1135,12 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
         for (Creature const* const summoner : summoners)
             early.push_back(summoner->GetGUID());
         standLane.SetSummoners(groupGuid, std::move(early));
+        std::vector<ObjectGuid> raging;
+        std::vector<double> const rages = sBotRotationMgr->DeathRages(fighters);
+        for (std::size_t i = 0; i < fighters.size(); ++i)
+            if (rages[i] >= BotPriorityEnemy::RAGE_FIRST)
+                raging.push_back(fighters[i]->GetGUID());
+        standLane.SetRaging(groupGuid, std::move(raging));
         // The stand's priority enemy, from the stand on: while the tank draws a gather the members strike what the wait point allows, and a
         // fight left over from the last pull keeps its targets.
         Creature* priorityEnemy = nullptr;
@@ -1716,6 +1724,15 @@ bool BotAI::IsEarlySummoner(Unit const* creature) const
         return false;
     BotControllerRef const controller = BotControllerRef::OfObject(me);
     return controller && controller->TargetLane().IsSummoner(group->GetGUID(), summoner->GetGUID());
+}
+
+bool BotAI::IsRaging(Unit const* creature) const
+{
+    Group const* const group = me->GetGroup();
+    if (!creature || !group)
+        return false;
+    BotControllerRef const controller = BotControllerRef::OfObject(me);
+    return controller && controller->TargetLane().IsRaging(group->GetGUID(), creature->GetGUID());
 }
 
 bool BotAI::EscortsCaster(ObjectGuid caster) const

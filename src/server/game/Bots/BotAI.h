@@ -155,6 +155,9 @@ public:
     bool EscortsCaster(ObjectGuid caster) const;
     /// Whether \a creature is a summoner this bot's party strikes early, as the controller's last plan has it (`BotPriorityEnemy::Summoners`).
     bool IsEarlySummoner(Unit const* creature) const;
+    /// Whether the deaths of others enrage \a creature so much that this bot's party strikes it first (`BotPriorityEnemy::RAGE_FIRST`), as the
+    /// controller's last plan has it.
+    bool IsRaging(Unit const* creature) const;
     /// Whether the last tick's movement was the caster escort's (`UpdateCasterEscort`), not a walk to a wait point.
     bool Escorting() const { return _escorting; }
     /// Whether the last tick's movement was the walk to the creature its target order names (`UpdateOrderedWalk`).

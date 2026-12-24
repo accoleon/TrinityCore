@@ -246,3 +246,28 @@ TEST_CASE("Priority enemy: a ward the area damage does not break before it is re
     REQUIRE(Pick({ rumbler(4.9e6, 9.0), rumbler(4.9e6, 4.0), avatar }, 0, 0.0, 4.0e5) == 1);
     REQUIRE(Pick({ Totemcaller(), rumbler(4.9e6, 9.0), avatar }, 0, 1.2e6, 4.0e5) == 1);
 }
+
+TEST_CASE("Priority enemy: one that the deaths of others enrage is struck to its death before them", "[botpriority]")
+{
+    auto const stand = [](double matriarch, double rage)
+    {
+        std::vector<Enemy> enemies = { Matriarch(matriarch), Mystic(), Gatherer() };
+        enemies.front().Rage = rage;
+        for (int i = 0; i < 4; ++i)
+            enemies.push_back(Of(6.5e6, 37504, 0));     // Curious Yearlings: half of its damage more for each that dies
+        return enemies;
+    };
+    // Half dead, another is worth more than a Matriarch that nothing enrages; with four Yearlings alive the Matriarch stays the target.
+    CHECK(Pick(stand(10e6, 0.0), -1) != 0);
+    CHECK(Pick(stand(10e6, 2.0), -1) == 0);
+    CHECK(Pick(stand(10e6, 2.0), 1) == 0);
+    // One after the other: the one struck now, else the one nearer its death.
+    std::vector<Enemy> two = stand(20e6, 2.0);
+    two.push_back(two.front());
+    two.back().Health = 12e6;
+    CHECK(Pick(two, -1) == int(two.size()) - 1);
+    CHECK(Pick(two, 0) == 0);
+    // A Spirit of Hunger goes before both.
+    two.push_back(Hungry());
+    CHECK(Struck(two, 0) == int(two.size()) - 1);
+}

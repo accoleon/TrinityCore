@@ -35,6 +35,9 @@
 /// hazard that sends the party into shelter comes before every other, beside a single other enemy too. The constants are fitted
 /// to the targets of the damage dealers of stored Mythic Keystone runs at +20 to +25.
 ///
+/// An enemy that the deaths of others enrage (a Territorial Matriarch by each Curious Yearling) costs its damage with the enrage it carries and gets from
+/// those that live still (`Rage`): it is struck to its death before them, while the cleave reaches them.
+///
 /// An enemy that heals the others makes the party deal that damage again: the seconds this takes cost what all of the enemies cost in them (`HealCost`).
 /// An enemy that summons kill-first creatures costs what its next summons do until the area damage of the stand has them dead (`SummonCost`): much
 /// when a summon outlives its first cast on the whole party (a Spirit of Hunger's Starvation Effigy), next to nothing when the area damage kills it
@@ -57,6 +60,9 @@ namespace BotPriorityEnemy
     // An enemy whose summons cost this much a second is a summoner to the rest of the party's orders: the tank strikes it too, and it is struck on its way
     // to the stack. The summons that need strikes of their own cost several times this, those the area damage kills a tenth of it.
     constexpr double SUMMONER_COST = 0.03;
+    // An enemy whose enrages, those it carries and those coming to it, add this share of its damage and more comes before the others in a member's own
+    // pick too, and one such enemy after the other.
+    constexpr double RAGE_FIRST = 0.5;
     // Fewer enemies than this have no cleave to leave the rest to.
     constexpr std::size_t MIN_ENEMIES = 3;
     // A kill-first creature is to be dead before a cast ends although it lives `CAST_LIFE_SPREAD` times as long as counted, and the dealers'
@@ -98,6 +104,7 @@ namespace BotPriorityEnemy
         double Ward = 0.0;              // what is left of a shield on it that strikes the party until it breaks (Rumbling Ward)
         double WardRenewSec = 0.0;      // until it puts the shield up again, whole
         std::vector<Summon> Summons = {};
+        double Rage = 0.0;              // the share of its damage added by the enrages on it and by those the deaths of the living will give it
     };
 
     /// Whether the area damage \a areaPerSec leaves the ward of \a enemy standing until the next one takes its place: it would never break, and strike
@@ -118,7 +125,7 @@ namespace BotPriorityEnemy
     inline double Cost(Enemy const& enemy, double mostHealth)
     {
         double const share = mostHealth > 0.0 ? enemy.Health / mostHealth : 0.0;
-        return enemy.HarmPerSec + SECOND_COST * share * share + (!enemy.Caster ? 0.0 : enemy.Overrun ? OVERRUN_COST : CASTER_COST);
+        return enemy.HarmPerSec * (1.0 + enemy.Rage) + SECOND_COST * share * share + (!enemy.Caster ? 0.0 : enemy.Overrun ? OVERRUN_COST : CASTER_COST);
     }
 
     /// What a second of \a enemy's life costs by its heals: \a health, the maximum health of all it heals, \a partyPerSec, the damage a second the
@@ -221,9 +228,23 @@ namespace BotPriorityEnemy
         return worth;
     }
 
+    /// The enemy the deaths of others enrage that is struck now: \a held while it is one, else the one with the least health; -1: none.
+    inline int RagingPick(std::vector<Enemy> const& enemies, int held)
+    {
+        auto const rages = [&](int i) { return enemies[std::size_t(i)].Rage >= RAGE_FIRST; };
+        if (held >= 0 && held < int(enemies.size()) && rages(held))
+            return held;
+        int best = -1;
+        for (int i = 0; i < int(enemies.size()); ++i)
+            if (rages(i) && (best < 0 || enemies[std::size_t(i)].Health < enemies[std::size_t(best)].Health))
+                best = i;
+        return best;
+    }
+
     /// The index of the enemy to strike, \a held being the one struck now (-1: none); -1 below `MIN_ENEMIES`. \a partyPerSec: `Worth`'s. However few
     /// the enemies are, one that `Ends` the hazard and then one whose ward stays (`WardStays` at \a areaPerSec, the damage a second each enemy
-    /// takes; the one soonest renewed) come before the others.
+    /// takes; the one soonest renewed) come before the others. Of three and more one that the deaths of others enrage comes next (`RagingPick`), unless a
+    /// summoner is among them (`Summoners`).
     inline int Pick(std::vector<Enemy> const& enemies, int held, double partyPerSec = 0.0, double areaPerSec = 0.0)
     {
         bool const ends = std::any_of(enemies.begin(), enemies.end(), [](Enemy const& enemy) { return enemy.Ends; });
@@ -238,6 +259,13 @@ namespace BotPriorityEnemy
         }
         if (enemies.size() < MIN_ENEMIES && !ends)
             return -1;
+        if (!ends)
+            if (int const raging = RagingPick(enemies, held); raging >= 0)
+            {
+                std::vector<bool> const summoners = Summoners(enemies, partyPerSec);
+                if (std::find(summoners.begin(), summoners.end(), true) == summoners.end())
+                    return raging;
+            }
         std::vector<double> worth = Worth(enemies, partyPerSec);
         if (ends)
             for (std::size_t i = 0; i < enemies.size(); ++i)

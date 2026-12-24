@@ -420,6 +420,7 @@ namespace BotTargetPlan
         std::map<uint64, Unhit> UnhitOrders;            // the accepted orders without a hit, by order id
         std::map<ObjectGuid, ObjectGuid> Priority;      // bot-state: owner State - party -> its stand's priority enemy
         std::map<ObjectGuid, std::vector<ObjectGuid>> Summoners;    // bot-state: owner State - party -> the summoners it strikes early
+        std::map<ObjectGuid, std::vector<ObjectGuid>> Raging;       // bot-state: owner State - party -> the enemies the deaths of others enrage
         std::map<ObjectGuid, std::string> NoEscort;     // bot-state: owner State - a caster off the stack no member can go to -> why, as last written
     };
 
@@ -456,6 +457,9 @@ namespace BotTargetPlan
         /// Whether \a enemy is one of the summoners \a party strikes early (`BotPriorityEnemy::Summoners`) since the last plan, and those from this one on.
         bool IsSummoner(ObjectGuid party, ObjectGuid enemy) const;
         void SetSummoners(ObjectGuid party, std::vector<ObjectGuid> enemies);
+        /// Whether \a enemy is one of those \a party strikes first for the enrages it carries or gets (`BotPriorityEnemy::RAGE_FIRST`), and those from this plan on.
+        bool IsRaging(ObjectGuid party, ObjectGuid enemy) const;
+        void SetRaging(ObjectGuid party, std::vector<ObjectGuid> enemies);
         std::map<ObjectGuid, std::string>& NoEscort();
         /// Whether the last plan covered \a party.
         bool Planned(ObjectGuid party) const;
