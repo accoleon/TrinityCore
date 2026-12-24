@@ -664,6 +664,7 @@ namespace BotLustPlan
         bool BurstSettles = false;      // the pack does not stand yet: a major cooldown waits for it
         bool BurstCloses = false;       // its creatures are on their way to the tank's place: a shorter one waits too
         uint32 BurstStandMs = 0;        // when a gather last stood
+        uint32 BurstJoinMs = 0;         // since when the pack that stands is on its way to its boss (0: it is not)
         uint32 BurstRestMs = 0;         // since when the cooldowns wait for the rest of the gather the party fights (0: they do not)
         double BurstNow = 0.0;          // the fight now over a major cooldown's window, and the fights ahead measured the same way
         std::vector<BotLustSchedule::Fight> BurstLater;     // bot-state: owner ScheduleState

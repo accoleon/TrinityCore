@@ -131,6 +131,7 @@ namespace
         std::vector<BotLustSchedule::Pull> pulls;
         std::vector<double> carried;
         std::set<uint32> added;
+        bool joins = false;
         auto const addBoss = [&](uint32 entry)
         {
             if (std::find(bosses.begin(), bosses.end(), entry) != bosses.end() && added.insert(entry).second)
@@ -142,9 +143,11 @@ namespace
                 auto const health = bossHealth.find(entry);
                 boss.Health.push_back(health != bossHealth.end() ? health->second : 0.0);
                 boss.Health.insert(boss.Health.end(), carried.begin(), carried.end());
+                boss.Joins = joins && pulls.empty();
                 pulls.push_back(std::move(boss));
             }
             carried.clear();
+            joins = false;
         };
 
         if (BotDungeonRoute::Route const* const route = run.PullRoute.Route.get())
@@ -156,6 +159,9 @@ namespace
                 if (section && routed.BossEntry != section)
                     addBoss(section);
                 section = routed.BossEntry;
+                uint32 const into = BotDungeonRoute::CarriedInto(routed, run.PullRoute.KeyLevel);
+                auto const ready = into ? run.Carry.Ready.find(into) : run.Carry.Ready.end();
+                bool const brought = ready != run.Carry.Ready.end() && !ready->second.IsEmpty();
                 BotLustSchedule::Pull pull;
                 pull.Number = routed.Number;
                 pull.WalkYd = PULL_WALK_YD;
@@ -176,13 +182,18 @@ namespace
                                 pull.X = it->second->GetPositionX();
                                 pull.Y = it->second->GetPositionY();
                             }
+                            else if (it->second->IsAlive() && brought)
+                            {
+                                joins = true;
+                                carried.push_back(double(it->second->GetHealth()));
+                            }
                     pull.Named = pull.Named || BotInstanceController::KeystoneLustPull(run.MapId, run.PullRoute.RouteId, spawn) != 0;
                     if (!pull.Gather)
                         pull.Gather = sBotDungeonMgr->PullChainOf(run.MapId, run.PullRoute.RouteId, spawn);
                 }
                 if (pull.Health.empty())
                     continue;
-                if (BotDungeonRoute::CarriedInto(routed, run.PullRoute.KeyLevel))
+                if (into)
                 {
                     carried.insert(carried.end(), pull.Health.begin(), pull.Health.end());
                     continue;
@@ -265,6 +276,7 @@ Creature const* BotLustOrders::Update(BotInstanceController& controller, Map* ma
         state.BurstCloses = false;
         state.BurstStandMs = 0;
         state.BurstRestMs = 0;
+        state.BurstJoinMs = 0;
         state.BurstNow = 0.0;
         state.BurstLater.clear();
         state.JoinedMs = now;
@@ -335,6 +347,16 @@ Creature const* BotLustOrders::Update(BotInstanceController& controller, Map* ma
         if (double(getMSTimeDiff(state.BurstRestMs, now)) < config.BurstRestMaxSec * 1000.0)
             state.BurstLater.insert(state.BurstLater.begin(), rest);
     }
+    // The pack is brought to its boss: the cooldowns wait for him, no longer than his opening can take.
+    if (state.BurstLater.empty() || !state.BurstLater.front().Joins)
+        state.BurstJoinMs = 0;
+    else
+    {
+        if (!state.BurstJoinMs)
+            state.BurstJoinMs = now ? now : 1;
+        if (double(getMSTimeDiff(state.BurstJoinMs, now)) >= config.BurstJoinMaxSec * 1000.0)
+            state.BurstLater.front().Joins = false;
+    }
     if (auto const gathered = std::find_if(state.BurstLater.begin(), state.BurstLater.end(), IsGather); gathered != state.BurstLater.end())
         if (auto const pull = std::find_if(ahead.begin(), ahead.end(), [&](BotLustSchedule::Pull const& one) { return one.Number == gathered->Pull; }); pull != ahead.end())
         {
@@ -355,7 +377,7 @@ Creature const* BotLustOrders::Update(BotInstanceController& controller, Map* ma
         BotEvent("Combat", "controller", "burst_schedule").Bot(tank).By("framework").UInt("party", group->GetGUID().GetCounter())
             .Str("result", burstWaits ? "hold" : "cast").Int("potion_kept", potionKept ? 1 : 0).UInt("creatures", fight.Creatures)
             .Int("boss", boss ? 1 : 0).Real("fight_s", fight.Sec).Real("worth", state.BurstNow).UInt("next_pull", front.Pull)
-            .UInt("next_creatures", front.Creatures).Bool("rest", state.BurstRestMs != 0).Real("next_in_s", state.BurstLater.empty() ? -1.0 : front.InSec)
+            .UInt("next_creatures", front.Creatures).Bool("rest", state.BurstRestMs != 0).Bool("joins", front.Joins).Real("next_in_s", state.BurstLater.empty() ? -1.0 : front.InSec)
             .Real("next_worth", front.Worth).Emit();
     }
     if (readyInSec < 0.0)

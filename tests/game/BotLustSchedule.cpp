@@ -206,6 +206,22 @@ TEST_CASE("BotLustSchedule: a major cooldown leaves a fight's last creatures for
     CHECK(BurstWaits(false, false, worth(dying), ahead({ 1e6 }, { Boss(1) }), 90.0, C));
 }
 
+TEST_CASE("BotLustSchedule: the cooldowns wait for the boss the pack is brought to", "[BotLustSchedule]")
+{
+    Pull boss = Boss(1);
+    std::vector<Fight> const apart = Fights({ boss }, P(), 60.0, C);
+    CHECK_FALSE(BurstWaits(false, false, 4.0, apart, 90.0, C));
+    boss.Joins = true;
+    std::vector<Fight> const joined = Fights({ boss, Pack(2, 0, 4) }, P(), 60.0, C);
+    REQUIRE(joined.size() == 2);
+    CHECK(joined[0].Joins);
+    CHECK_FALSE(joined[1].Joins);
+    CHECK(joined[0].InSec == Catch::Approx(apart[0].InSec - 60.0));
+    CHECK(BurstWaits(false, false, 4.0, joined, 90.0, C));
+    // One that is back before the boss is there is used now.
+    CHECK_FALSE(BurstWaits(false, false, 4.0, joined, joined[0].InSec, C));
+}
+
 TEST_CASE("BotLustSchedule: the cooldowns wait for the rest of the gather the party fights", "[BotLustSchedule]")
 {
     Config const burst = BurstConfig(C);

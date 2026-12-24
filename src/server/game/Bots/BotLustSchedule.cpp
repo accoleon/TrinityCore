@@ -113,7 +113,10 @@ namespace BotLustSchedule
             Pull const& head = pulls[i];
             if (head.Boss || !head.Gather)
             {
+                if (head.Joins)
+                    at = std::max(0.0, at - freeInSec);
                 add(head.Number, head.Health, head.WalkYd, head.Boss, head.Forced, head.Named);
+                fights.back().Joins = head.Joins;
                 ++i;
                 continue;
             }
@@ -283,6 +286,8 @@ namespace BotLustSchedule
             return cooldownSec >= (closes ? config.BurstCloseSec : config.BurstSettleSec);
         return std::any_of(later.begin(), later.end(), [&](Fight const& fight)
         {
+            if (fight.Joins)
+                return fight.InSec < cooldownSec;
             bool const gather = !fight.Boss && fight.Creatures >= config.BurstGatherCreatures;
             return fight.InSec <= (gather ? config.BurstGatherLookSec : config.BurstLookSec) && fight.InSec < cooldownSec
                 && fight.Worth * (1.0 - fight.InSec / cooldownSec) > (gather ? config.BurstGatherMargin : config.BurstMargin) * nowWorth;

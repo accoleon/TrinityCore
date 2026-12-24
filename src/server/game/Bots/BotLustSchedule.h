@@ -65,6 +65,7 @@ namespace BotLustSchedule
         double BurstRestSec = 8.0;      // from the tank's walk to the rest of the gather it fights until that stands with the pack
         double BurstRestGrow = 1.35;    // the rest is waited for when the pack is worth this many times as much with it
         double BurstRestMaxSec = 20.0;  // and no longer than this
+        double BurstJoinMaxSec = 30.0;  // the same for the boss the pack is brought to
         double LustBonus = 0.3;
         double HasteBossWorth = 0.5;    // `BossWorth` and `WorthExp` when the raid haste itself is weighed (`HasteConfig`)
         double HasteWorthExp = 0.65;
@@ -92,6 +93,7 @@ namespace BotLustSchedule
         bool Forced = false;
         bool Named = false;
         float X = 0.0f, Y = 0.0f;       // where one of its creatures stands
+        bool Joins = false;             // a boss the creatures the party fights now are brought to: its fight does not wait for their deaths
     };
 
     /// One fight: its stand's time from now, how long it lasts from there, its creatures and its worth.
@@ -104,6 +106,7 @@ namespace BotLustSchedule
         bool Boss = false;
         double Worth = 0.0;
         bool Named = false;             // one of its pulls is a haste pull of the guide
+        bool Joins = false;             // a boss the creatures the party fights now are brought to
     };
 
     struct Decision
@@ -152,7 +155,8 @@ namespace BotLustSchedule
     /// Whether a ready major cooldown of \a cooldownSec stays out of the fight now, worth \a nowWorth over the cooldown's window,
     /// for one of \a later (measured with `BurstConfig`): waiting costs its share of the cooldown. While the pack does not stand
     /// yet (\a settles) a long one waits for the stand; a shorter one is used, the seconds until then cost more of it than the stand gives,
-    /// but for the last of them, when the creatures of the gather are on their way to the tank's place (\a closes).
+    /// but for the last of them, when the creatures of the gather are on their way to the tank's place (\a closes). One that is not back by
+    /// then waits for the boss the pack is brought to (`Joins`), whatever the pack is worth: it fights on beside him.
     TC_GAME_API bool BurstWaits(bool settles, bool closes, double nowWorth, std::vector<Fight> const& later, double cooldownSec, Config const& config);
 }
 
