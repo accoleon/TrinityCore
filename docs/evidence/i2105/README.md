@@ -104,3 +104,24 @@ Mkgatx 92864 {584495: '4/5'}    | objective_no_credit objective total 4 after 18
 Mkgaux 93181 {}    | objective_no_credit objective total 0 after 30000 ms in place
 Mkgavx 93734 {}    | objective_no_credit objective total 0 after 180000 ms in place
 ```
+
+## Floors and faction
+
+`floors.stage` on 82a6786a1167, one bot per quest, read after 10 minutes:
+```
+Mogaax 91376 {247243: '7/10'}    
+Mogabx 91359 {246886: '6/6'} turned_in   
+Mogacx 91363 {246372: '10/10'}    
+Mogadx 87256 {235912: '15/15'} turned_in   
+Mogaex 90827 {243598: '8/8'} turned_in   
+Mogafx 90485 {251075: '1/1', 241615: '1/1', 251272: '1/1', 242824: '1/1', 241614: '1/1'} turned_in   
+Mogagx 90569 {242226: '6/6'} turned_in   
+Mogahx 89334 {239083: '1/1', 243189: '1/1', 243188: '1/1'} turned_in   
+Mogaix 89506 {241998: '2/2', 239480: '3/3'} turned_in   
+Mogajx 92939 {260363: '5/6'}    
+Mogalx 93093 {256672: '35/35'} turned_in   
+Mogamx 91558 {251902: '10/10'} turned_in  deaths2 
+Moganx 92604 {256692: '50/50'} turned_in   
+Mogaox 88987 {238964: '6/6'} turned_in   
+Drumone 42622 {138198: '2/4', 138199: '2/4'}   deaths4 
+```

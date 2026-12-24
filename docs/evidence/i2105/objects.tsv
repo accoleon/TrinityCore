@@ -13,7 +13,7 @@ quest	title	kind	item	spawns	points	detail
 88988	The Artisan's Apprentice	gameobject	241621	2	wowhead	needs 1, 2 point(s), 0 dropped
 88988	The Artisan's Apprentice	gameobject	241671	2	wowhead	needs 1, 2 point(s), 0 dropped
 89034	Burning Bitterblooms	gameobject	525659	24	wowhead	needs 6, 10 point(s), 1 dropped
-89199	A Small Task	gameobject	242051	6	wowhead	needs 4, 7 point(s), 1 dropped
+89199	A Small Task	gameobject	242051	7	wowhead	needs 4, 7 point(s), 0 dropped
 89205	Cutting a Key	gameobject	531507	1	wowhead	needs 1, 1 point(s), 0 dropped
 89206	Break and Enter	gameobject	527392	6	wowhead	needs 6, 3 point(s), 0 dropped
 89560	A Quiet Farewell	gameobject	619406	1	wowhead	needs 1, 1 point(s), 0 dropped
@@ -25,8 +25,8 @@ quest	title	kind	item	spawns	points	detail
 90534	The Home of the Haranir	gameobject	242699	1	guide	needs 1, 1 point(s), 0 dropped
 90535	Leave Your Mark	gameobject	255779	1	guide	needs 1, 1 point(s), 0 dropped
 90782	The Nethersent	gameobject	537190	1	guide	needs 1, 1 point(s), 0 dropped
-90852	Techno-Magnetic Pulse	gameobject	246096	0	guide	needs 3, 5 point(s), 5 dropped
-90852	Techno-Magnetic Pulse	gameobject	245813	0	guide	needs 1, 1 point(s), 1 dropped
+90852	Techno-Magnetic Pulse	gameobject	246096	3	guide	needs 3, 5 point(s), 2 dropped
+90852	Techno-Magnetic Pulse	gameobject	245813	0	guide	already spawned
 90872	Drenched In It	gameobject	541696	1	guide	needs 1, 1 point(s), 0 dropped
 90875	Across Worlds	gameobject	544373	1	guide	needs 1, 1 point(s), 0 dropped
 91292	A Test of the Arcane	gameobject	245256	6	wowhead	needs 4, 2 point(s), 0 dropped
@@ -81,7 +81,7 @@ quest	title	kind	item	spawns	points	detail
 92736	Light Stroll	gameobject	257301	0	none	no point
 92864	Drift Them Away	gameobject	584495	12	guide	needs 5, 2 point(s), 0 dropped
 93095	Bitter Fury	gameobject	254253	2	wowhead	needs 1, 2 point(s), 0 dropped
-93178	A Quiet Walk Interrupted	gameobject	616491	0	wowhead	needs 1, 2 point(s), 2 dropped
+93178	A Quiet Walk Interrupted	gameobject	616491	2	wowhead	needs 1, 2 point(s), 0 dropped
 93178	A Quiet Walk Interrupted	gameobject	625577	2	wowhead	needs 1, 2 point(s), 0 dropped
 93178	A Quiet Walk Interrupted	gameobject	625642	1	wowhead	needs 1, 1 point(s), 0 dropped
 93181	Temple and a Teapot	gameobject	616629	1	wowhead	needs 1, 1 point(s), 0 dropped
