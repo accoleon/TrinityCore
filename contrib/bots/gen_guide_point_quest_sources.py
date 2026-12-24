@@ -160,9 +160,11 @@ def main():
         spots = list(places(base, want, RING_YD[kind]))
         stands = guide[q, o, m] if objects and 1 < need and len(guide[q, o, m]) < need else []
         for p in stands:   # a bot clicks an object once and looks for the next near the guide's point
-            short = need + 1 - sum(math.dist(p, s) <= GUIDE_YD for s in spots)
-            if short > 0:
-                spots += list(places([p], short + 1, RING_YD[kind]))[1:]
+            for ring in places([p], MAX_SOURCES, RING_YD[kind]):
+                if sum(math.dist(p, s) <= GUIDE_YD for s in spots) > need:
+                    break
+                if all(math.dist(ring, s) >= 4 for s in spots):
+                    spots.append(ring)
         for x, y in spots:
             if any(math.dist((x, y), k[:2]) < (4 if kind == "gameobject" else 14) for k in kept):
                 continue
