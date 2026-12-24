@@ -232,6 +232,8 @@ namespace BotLustSchedule
     {
         config.BossWorth = config.HasteBossWorth;
         config.WorthExp = config.HasteWorthExp;
+        // One use in ten minutes: any later fight that is worth more gets it.
+        config.HoldMargin = 1.0;
         return config;
     }
 
