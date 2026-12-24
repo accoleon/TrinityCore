@@ -196,3 +196,9 @@ Kilcgx 93180 {257953: '1/1', 258013: '1/1', 257946: '6/6', 257945: '4/4', 265341
 Slice i2105e, build aedc42413deb. Bots in LiquidType 952 (Harandar) and 1225 (Zul'Aman): no environmental damage. Quest 91381
 turned in without a death (three deaths in lava before). Control in LiquidType 7 (Slow Magma): 32 lava ticks, 3 deaths. The
 navmesh tiles report their former magma polygons as water (`magma polys that are water N` in Server.log).
+
+## Vendor items behind talk steps, and floors under a sky shell (vendors.stage)
+
+Slice i2105f, about four minutes. Bought their item: 40520 (132247), 92023 (three items), 66223, 79714, 12649. Turned in: 92023,
+66223, 94677. 94677 stopped before at a point resolved to the terrain under its floor (`rule single`, z 1284.43); it now resolves to
+z 1290.05 (`rule quest-poi-floor`). Not fixed here: 79176 gets no credit, the vendor of 43514 refuses the sale (BuyResult 12).

@@ -1,0 +1,73 @@
+# item 2105: vendor items behind talk steps, and a point with two floors (94677)
+defaults
+  goal questing
+
+bot Vengax human male paladin retribution 34
+  gear provision dps
+  money 20000000
+  quest 40520 held
+  at 1220 4057.21 4320.37 675.603
+  route "RestedXP Speed Leveling\a) Highmountain Speedrun Midnight" step 122
+
+bot Vengbx human male paladin retribution 10
+  gear provision dps
+  money 20000000
+  quest 384 held
+  at 0 -5596.21 -504.132 400.714
+  route "RestedXP Speed Leveling\ac) Dwarf & Gnome Dun Morogh" step 16
+
+bot Vengcx human male paladin retribution 85
+  gear provision dps
+  money 20000000
+  quest 92023 held
+  at 0 5218.44 -2946.5 98.1068
+  route "RestedXP Midnight\a) Flowers for Amalthea" step 7
+
+bot Vengdx human male paladin retribution 75
+  gear provision dps
+  money 20000000
+  quest 79176 held
+  at 2552 2613.85 -2479.07 224.033
+  route "RestedXP Miscellaneous\a) Earthen Unlock 1" step 386
+
+bot Vengex human male paladin retribution 65
+  gear provision dps
+  money 20000000
+  quest 66223 held
+  at 2444 -4332.95 4339.63 10.5063
+  route "RestedXP Speed Leveling\a) The Azure Span Midnight" step 279
+
+bot Vengfx human male paladin retribution 75
+  gear provision dps
+  money 20000000
+  quest 79714 held
+  at 2601 -1483.71 -1659.23 -1442.14
+  route "RestedXP Speed Leveling\a) Azjkahet Adventure Mode" step 120
+
+bot Venggx human male paladin retribution 35
+  gear provision dps
+  money 20000000
+  quest 43514 held
+  at 1220 634.655 6679.66 54.3407
+  route "Leveling Guides\Legion (10-70)\Balance of Power Questline" step 13
+
+bot Venghx human male paladin retribution 32
+  gear provision dps
+  money 20000000
+  quest 29627 held
+  at 870 2549.12 -1454.12 406.21
+  route "RestedXP Speed Leveling\a) Tian Monastery" step 40
+
+bot Vengix human male paladin retribution 35
+  gear provision dps
+  money 20000000
+  quest 12649 held
+  at 571 5211.84 -1302.07 242.486
+  route "Leveling Guides\Wrath of the Lich King (10-70)\Zul'Drak (20-70)" step 28
+
+bot Vengjx human male paladin retribution 87
+  gear provision dps
+  money 20000000
+  quest 94677 held
+  at 2694 -750.65 1202.76 1286.27
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Harandar (Full Zone)" step 307
