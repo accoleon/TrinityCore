@@ -3451,7 +3451,10 @@ bool BotGuideMgr::PreferStepCreatureFloor(Player* bot, BotGuideStep const& step,
     if (!best)
         return false;
 
-    bool const atSpawn = best->Named && best->Yd <= INTERACTION_DISTANCE;
+    // An `accept` row of an adventure map quest has no starter to name: the creature at its point is the map object the
+    // quest is taken at, and the bot stands on its floor.
+    bool const atMapObject = step.Action == BotGuideAction::Accept && step.QuestId && HasAdventureMapStarter(step.QuestId);
+    bool const atSpawn = (best->Named || atMapObject) && best->Yd <= INTERACTION_DISTANCE;
     if (namedAtPointOnly && !atSpawn)
         return false;
     float const sx = atSpawn ? best->X : step.WorldX;
