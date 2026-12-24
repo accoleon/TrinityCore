@@ -3852,10 +3852,167 @@ bool BotQuestMgr::FishStepSpell(Player* bot, State& state, BotGuideStep const& s
     return true;
 }
 
+/// A `cast` step whose spell opens a lock on a gameobject opens the object at the step's point, as a player does:
+/// walk to the point, pick the nearest usable object around it whose lock the bot opens with the same lock type
+/// as the step's spell, walk into its interact range and cast that lock spell at it; then take the loot view it
+/// opens. No point on the bot's map, no such object, a point or object the walks do not reach, and casts that are
+/// refused or interrupted OPEN_MAX_TRIES times skip the step (false with \a failure set).
+bool BotQuestMgr::OpenStepObject(Player* bot, State& state, BotGuideStep const& step, uint32 questId, int32 lockType,
+    std::string& failure)
+{
+    constexpr uint32 OPEN_MAX_WALKS = 3;
+    constexpr uint32 OPEN_MAX_TRIES = 3;
+    constexpr float OPEN_POINT_RANGE = 5.0f;
+    constexpr float OPEN_HEIGHT_RANGE = 10.0f;
+    constexpr float OPEN_WALK_RANGE = 4.0f;
+    constexpr float OPEN_SEARCH_RANGE = 30.0f;
+
+    auto const skip = [&](std::string reason)
+    {
+        failure = std::move(reason);
+        BOT_QUEST_DIAG(bot, state, failure);
+        return false;
+    };
+
+    // The cast sent: it has landed when the object answers with a loot view or a change of its state.
+    if (state.OpenCastMs)
+    {
+        if (bot->IsNonMeleeSpellCast(false))
+            return true;
+        state.OpenCastMs = 0;
+        GameObject* go = ObjectAccessor::GetGameObject(*bot, state.OpenObject);
+        bool const view = go && bot->GetLootGUID() == go->GetGUID();
+        bool const landed = !go || view || !go->isSpawned() || go->IsInvisibleDueToDespawn(bot)
+            || uint32(go->getLootState()) != state.OpenLootState || uint32(go->GetGoState()) != state.OpenGoState
+            || uint32(go->GetGoStateFor(bot->GetGUID())) != state.OpenViewerGoState;
+        if (!landed)
+        {
+            InteractEv("cast", bot, state, go->GetEntry(), go->GetGUID(), questId, "cast_interrupted")
+                .UInt("spell", step.SpellId).UInt("gameobject", go->GetEntry()).UInt("try", state.OpenTries)
+                .Bool("in_combat", bot->IsInCombat()).Emit();
+            return true;
+        }
+
+        uint32 const entry = state.OpenObject.GetEntry();
+        std::string outcome = "used";
+        if (view)
+        {
+            bool const took = sBotLootMgr->OpenGameObject(bot, go, outcome);
+            BotEvent("Items", "loot", took ? "looted" : "empty").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId)
+                .Str("from", "gameobject").UInt("entry", entry).UInt("guid", go->GetGUID().GetCounter())
+                .Str("name", go->GetName()).UInt("quest", questId).Str("via", "lock_key").Str("outcome", outcome).Emit();
+        }
+        InteractEv("cast", bot, state, entry, state.OpenObject, questId, "opened")
+            .UInt("spell", step.SpellId).UInt("gameobject", entry).Str("outcome", outcome).Emit();
+        Advance(bot, state);
+        return true;
+    }
+
+    float x = 0.0f, y = 0.0f, z = 0.0f;
+    if (!step.HasCoordinate() || (step.HasMapId && step.MapId != bot->GetMapId())
+        || !sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z))
+        return skip("open spell " + std::to_string(step.SpellId) + ": the step has no point on this map");
+
+    auto const usable = [&](GameObject* go) -> SpellInfo const*
+    {
+        if (!go->isSpawned() || !go->InSamePhase(bot) || go->IsInvisibleDueToDespawn(bot)
+            || !BotLootMgr::ChestOpenableBy(bot, go)
+            || (go->GetGoType() == GAMEOBJECT_TYPE_GOOBER && go->HasConditionalInteraction() && !go->CanActivateForPlayer(bot)))
+            return nullptr;
+        SpellInfo const* lockSpell = go->GetSpellForLock(bot);
+        if (!lockSpell || std::ranges::none_of(lockSpell->GetEffects(), [lockType](SpellEffectInfo const& effect)
+            {
+                return effect.Effect == SPELL_EFFECT_OPEN_LOCK && effect.MiscValue == lockType;
+            }))
+            return nullptr;
+        return lockSpell;
+    };
+
+    GameObject* go = ObjectAccessor::GetGameObject(*bot, state.OpenObject);
+    if (!go || !usable(go))
+    {
+        // Objects are picked from the step's point, so the bot stands there first.
+        if (bot->GetExactDist2d(x, y) > OPEN_POINT_RANGE)
+        {
+            if (bot->isMoving() && !bot->movespline->Finalized())
+                return true;
+            if (state.OpenWalks >= OPEN_MAX_WALKS)
+                return skip(Trinity::StringFormat("open spell {}: the bot did not reach the step's point; {:.1f} yd away",
+                    step.SpellId, bot->GetExactDist2d(x, y)));
+            ++state.OpenWalks;
+            WalkToTarget(bot, state, x, y, z);
+            return true;
+        }
+
+        std::list<GameObject*> objects;
+        bot->GetGameObjectListWithEntryInGrid(objects, 0, OPEN_SEARCH_RANGE);
+        go = nullptr;
+        for (GameObject* candidate : objects)
+            if (candidate->GetExactDist2d(x, y) <= OPEN_POINT_RANGE
+                && std::fabs(candidate->GetPositionZ() - bot->GetPositionZ()) <= OPEN_HEIGHT_RANGE && usable(candidate)
+                && (!go || candidate->GetExactDist2d(x, y) < go->GetExactDist2d(x, y)))
+                go = candidate;
+        if (!go)
+            return skip("open spell " + std::to_string(step.SpellId) + ": no object to open at the step's point");
+        state.OpenObject = go->GetGUID();
+        state.OpenWalks = 0;
+    }
+
+    SpellInfo const* lockSpell = usable(go);
+    if (!go->IsAtInteractDistance(bot) && bot->GetExactDist(go) > CONTACT_DISTANCE)
+    {
+        if (bot->isMoving() && !bot->movespline->Finalized())
+            return true;
+        if (state.OpenWalks < OPEN_MAX_WALKS)
+        {
+            ++state.OpenWalks;
+            if (bot->GetDistance(go) > OPEN_WALK_RANGE)
+                WalkToTarget(bot, state, go->GetPositionX(), go->GetPositionY(), go->GetPositionZ());
+            else
+                MoveToArriving(bot, state, go->GetPositionX(), go->GetPositionY(), go->GetPositionZ(), CONTACT_DISTANCE);
+            return true;
+        }
+        // A display box the walks cannot deliver the bot into: the cast is tried from here, and its refusal skips.
+    }
+
+    if (bot->isMoving() || !bot->movespline->Finalized())
+    {
+        bot->StopMoving();
+        return true;
+    }
+    if (HoldForLanding(bot, state))
+        return true;
+    if ((bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED)) && !lockSpell->HasAttribute(SPELL_ATTR0_ALLOW_WHILE_MOUNTED))
+        BotTravelMgr::Dismount(bot);
+    if (bot->HasUnitState(UNIT_STATE_CASTING) || !bot->GetSpellHistory()->IsReady(lockSpell)
+        || bot->GetSpellHistory()->HasGlobalCooldown(lockSpell))
+        return true;
+
+    if (state.OpenTries >= OPEN_MAX_TRIES)
+        return skip("open spell " + std::to_string(step.SpellId) + ": " + std::to_string(state.OpenTries)
+            + " casts at gameobject " + std::to_string(go->GetEntry()) + " did not open it");
+    ++state.OpenTries;
+    state.OpenLootState = uint32(go->getLootState());
+    state.OpenGoState = uint32(go->GetGoState());
+    state.OpenViewerGoState = uint32(go->GetGoStateFor(bot->GetGUID()));
+    SpellCastResult const result = bot->CastSpell(go, lockSpell->Id, CastSpellExtraArgs());
+    InteractEv("cast", bot, state, go->GetEntry(), go->GetGUID(), questId, result == SPELL_CAST_OK ? "cast" : "cast_refused")
+        .UInt("spell", lockSpell->Id).UInt("step_spell", step.SpellId).UInt("gameobject", go->GetEntry())
+        .Int("cast_result", int32(result)).UInt("try", state.OpenTries).Emit();
+    if (result == SPELL_CAST_OK)
+    {
+        BotReportGameObjectUse(bot, go);
+        state.OpenCastMs = getMSTime();
+        RefreshStepBudget(state, state.OpenCastMs);
+    }
+    return true;
+}
+
 /// A `cast` step casts the spell it names. A spell that only opens a trade-skill window
 /// (SPELL_EFFECT_TRADE_SKILL: Runeforging 53428) stands for using that window, which a bot has none of: it
 /// casts one known ability of the same skill line instead - an item-enchant one (a rune) on the equipped
-/// main-hand. A spell focus the cast needs (the Runeforge) is walked to first; with none, the step's point.
+/// main-hand. A spell focus the cast needs (the Runeforge) is walked to first; with none, the step's point. A spell
+/// that opens a lock on a gameobject opens the object at the step's point (OpenStepObject).
 /// The step advances once the quest's objective total rises (or at once when no quest is open).
 /// Returns true while the step is acting. False with \a failure set is a soft failure (spell not known, no
 /// known item-enchant ability, no credit): the caller skips the step. \a castError is also set when
@@ -3891,6 +4048,13 @@ bool BotQuestMgr::CastStepSpell(Player* bot, State& state, BotGuideStep const& s
     if (SpellInfo const* fishing = sSpellMgr->GetSpellInfo(step.SpellId, DIFFICULTY_NONE);
         fishing && IsFishingCast(fishing) && bot->HasSpell(step.SpellId))
         return FishStepSpell(bot, state, step, questId, fishing, failure, castError);
+
+    // An open-lock spell aimed at a gameobject is cast at the object, whatever the latest quest's state.
+    if (SpellInfo const* opening = sSpellMgr->GetSpellInfo(step.SpellId, DIFFICULTY_NONE);
+        opening && bot->HasSpell(step.SpellId))
+        for (SpellEffectInfo const& effect : opening->GetEffects())
+            if (effect.Effect == SPELL_EFFECT_OPEN_LOCK && effect.TargetA.GetTarget() == TARGET_GAMEOBJECT_TARGET)
+                return OpenStepObject(bot, state, step, questId, effect.MiscValue, failure);
 
     if (questId && !questOpen)
         return false;

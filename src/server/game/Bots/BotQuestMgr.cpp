@@ -1826,6 +1826,10 @@ void BotQuestMgr::ResetStepInteraction(State& state)
     state.GoUseEntry = 0;
     state.CastBefore = -1;
     state.CastSpell = 0;
+    state.OpenObject.Clear();
+    state.OpenCastMs = 0;
+    state.OpenTries = 0;
+    state.OpenWalks = 0;
     state.DiagStepIndex = UINT32_MAX;
     state.DiagReason.clear();
     state.DiagEnteredStep = UINT32_MAX;
@@ -2049,6 +2053,10 @@ void BotQuestMgr::NextBoundRow(Player* bot, State& state)
     state.GoUseEntry = 0;
     state.CastBefore = -1;
     state.CastSpell = 0;
+    state.OpenObject.Clear();
+    state.OpenCastMs = 0;
+    state.OpenTries = 0;
+    state.OpenWalks = 0;
     state.DiagStepIndex = UINT32_MAX;
     state.DiagReason.clear();
     state.DiagEnteredStep = UINT32_MAX;

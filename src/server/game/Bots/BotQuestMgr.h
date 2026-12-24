@@ -1230,6 +1230,15 @@ private:
         int32 CastBefore = -1;
         uint32 CastSpell = 0;
         uint32 CastMs = 0;
+        /// A `cast` step's open-lock cast (OpenStepObject): the object picked, when the cast in flight was sent
+        /// (0 = none), the casts made and walks started, and the object's states before the cast.
+        ObjectGuid OpenObject;
+        uint32 OpenCastMs = 0;
+        uint32 OpenTries = 0;
+        uint32 OpenWalks = 0;
+        uint32 OpenLootState = 0;
+        uint32 OpenGoState = 0;
+        uint32 OpenViewerGoState = 0;
         /// A `cast` step's fishing loop (FishStepSpell), keyed by the step's open time: the standing spot and
         /// the bearing to open water chosen for it, the casts made, the casts since the objective last rose, the
         /// objective count at that rise and the bobbers already used.
@@ -2695,6 +2704,7 @@ private:
     // the quest is not open). `castError` is set when the core rejected the cast (a SpellCastResult
     // error); a failure without it is soft and the caller skips the step.
     bool CastStepSpell(Player* bot, State& state, BotGuideStep const& step, uint32 questId, std::string& failure, bool& castError);
+    bool OpenStepObject(Player* bot, State& state, BotGuideStep const& step, uint32 questId, int32 lockType, std::string& failure);
     bool FishStepSpell(Player* bot, State& state, BotGuideStep const& step, uint32 questId, SpellInfo const* fishingCast, std::string& failure, bool& castError);
 
     /// A `use` step whose quest has no objective to aim the item at - it completes on a
