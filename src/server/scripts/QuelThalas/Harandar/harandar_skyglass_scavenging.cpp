@@ -182,7 +182,7 @@ private:
                 continue;
 
             if (!player->HasAura(_kind->ButtonAura))
-                me->CastSpell(player, _kind->ButtonAura, true);
+                player->CastSpell(player, _kind->ButtonAura, true);    // the spell targets its caster
 
             // The offer expires on its own when the pile stops refreshing it.
             if (Aura* aura = player->GetAura(_kind->ButtonAura))
