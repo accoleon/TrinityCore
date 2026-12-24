@@ -14,9 +14,10 @@ UPDATE `creature_template` SET `faction`=14 WHERE `entry` IN (240981, 240983, 24
 
 DELETE FROM `creature_template_difficulty` WHERE `Entry` IN (240981, 240983, 240991);
 INSERT INTO `creature_template_difficulty` (`Entry`, `DifficultyID`, `ContentTuningID`, `HealthScalingExpansion`, `HealthModifier`, `DamageModifier`, `CreatureDifficultyID`, `TypeFlags`) VALUES
-(240981, 0, 6413, 11, 1.2, 0.1, 320216, 2147483720),
 (240983, 0, 6413, 11, 0.9, 0.1, 320218, 0),
 (240991, 0, 6413, 11, 0.9, 0.1, 320226, 0);
+INSERT INTO `creature_template_difficulty` (`Entry`, `DifficultyID`, `ContentTuningID`, `HealthScalingExpansion`, `HealthModifier`, `DamageModifier`, `CreatureDifficultyID`, `TypeFlags`, `GoldMax`, `GoldMin`, `LootID`) VALUES
+(240981, 0, 6413, 11, 1.2, 0.1, 320216, 2147483720, 22878, 15252, 240981);
 
 DELETE FROM `creature_template_gossip` WHERE `CreatureID` IN (236716, 236903);
 INSERT INTO `creature_template_gossip` (`CreatureID`, `MenuID`, `VerifiedBuild`) VALUES

@@ -103,8 +103,9 @@ INSERT INTO `creature_template_difficulty` (`Entry`, `DifficultyID`, `ContentTun
 (242513, 0, 6413, 11, 0.15, 1, 0.1, 321840, 0),
 (243958, 0, 6413, 11, 0.12, 1, 0.1, 323384, 0),
 (243960, 0, 6413, 11, 0.06, 0.4, 0.1, 323386, 4104),
-(244042, 0, 6413, 11, 0.06, 0.4, 0.1, 323468, 4104),
-(244060, 0, 6413, 11, 0.15, 1, 0.1, 323486, 1);
+(244042, 0, 6413, 11, 0.06, 0.4, 0.1, 323468, 4104);
+INSERT INTO `creature_template_difficulty` (`Entry`, `DifficultyID`, `ContentTuningID`, `HealthScalingExpansion`, `HealthModifier`, `ManaModifier`, `DamageModifier`, `CreatureDifficultyID`, `TypeFlags`, `LootID`, `SkinLootID`) VALUES
+(244060, 0, 6413, 11, 0.15, 1, 0.1, 323486, 1, 244060, 244060);
 
 DELETE FROM `gameobject` WHERE `guid` IN (99870000, 99870001, 99870002, 99870003, 99870004);
 INSERT INTO `gameobject` (`guid`, `id`, `position_x`, `position_y`, `position_z`, `orientation`, `rotation2`, `rotation3`, `spawntimesecs`, `animprogress`, `state`) VALUES

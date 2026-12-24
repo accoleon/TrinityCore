@@ -27,8 +27,8 @@ UPDATE `creature_template` SET `faction`=35, `unit_flags`=33554944, `AIName`='Sm
 UPDATE `creature_template` SET `faction`=14, `BaseAttackTime`=2000 WHERE `entry`=244434;
 
 DELETE FROM `creature_template_difficulty` WHERE `Entry`=244434;
-INSERT INTO `creature_template_difficulty` (`Entry`, `DifficultyID`, `ContentTuningID`, `HealthScalingExpansion`, `HealthModifier`, `DamageModifier`, `CreatureDifficultyID`, `TypeFlags`, `LootID`) VALUES
-(244434, 0, 6413, 11, 0.3, 0.1, 323779, 2147483720, 244434);
+INSERT INTO `creature_template_difficulty` (`Entry`, `DifficultyID`, `ContentTuningID`, `HealthScalingExpansion`, `HealthModifier`, `DamageModifier`, `CreatureDifficultyID`, `TypeFlags`, `LootID`, `GoldMax`, `GoldMin`) VALUES
+(244434, 0, 6413, 11, 0.3, 0.1, 323779, 2147483720, 244434, 23113, 15408);
 
 DELETE FROM `smart_scripts` WHERE `entryorguid`=244433 AND `source_type`=0;
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_param1`, `event_param2`, `event_param5`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param5`, `target_type`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES

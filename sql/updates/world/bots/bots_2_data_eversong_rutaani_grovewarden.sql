@@ -8,5 +8,5 @@ INSERT INTO `creature` (`guid`, `id`, `position_x`, `position_y`, `position_z`, 
 UPDATE `creature_template` SET `faction`=14, `BaseAttackTime`=2000 WHERE `entry`=237394;
 
 DELETE FROM `creature_template_difficulty` WHERE `Entry`=237394;
-INSERT INTO `creature_template_difficulty` (`Entry`, `DifficultyID`, `ContentTuningID`, `HealthScalingExpansion`, `HealthModifier`, `CreatureDifficultyID`, `TypeFlags`, `LootID`) VALUES
-(237394, 0, 3085, 11, 4, 316332, 2147483720, 237394);
+INSERT INTO `creature_template_difficulty` (`Entry`, `DifficultyID`, `ContentTuningID`, `HealthScalingExpansion`, `HealthModifier`, `CreatureDifficultyID`, `TypeFlags`, `LootID`, `GoldMax`, `GoldMin`) VALUES
+(237394, 0, 3085, 11, 4, 316332, 2147483720, 237394, 23746, 15831);

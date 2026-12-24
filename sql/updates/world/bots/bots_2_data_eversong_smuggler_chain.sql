@@ -126,13 +126,14 @@ UPDATE `creature_template` SET `faction`=14 WHERE `entry` IN (239459, 239519, 23
 
 DELETE FROM `creature_template_difficulty` WHERE `Entry` IN (239459, 239519, 239521, 239547, 239549, 241592, 241909);
 INSERT INTO `creature_template_difficulty` (`Entry`, `DifficultyID`, `ContentTuningID`, `HealthScalingExpansion`, `HealthModifier`, `ManaModifier`, `DamageModifier`, `CreatureDifficultyID`, `TypeFlags`, `LootID`) VALUES
-(239459, 0, 6413, 11, 0.45, 1.2, 0.1, 318601, 2147483720, 0),
-(239519, 0, 6413, 11, 0.15, 1, 0.1, 318661, 0, 239519),
-(239521, 0, 6413, 11, 0.15, 1, 0.1, 318663, 0, 239521),
 (239547, 0, 6413, 11, 0.15, 1, 0.1, 318689, 0, 239547),
 (239549, 0, 6413, 11, 0.15, 1, 0.1, 318691, 0, 239549),
-(241592, 0, 6413, 11, 0.15, 1, 0.1, 320852, 0, 241592),
 (241909, 0, 6413, 11, 0.15, 1, 0.1, 321182, 0, 241909);
+INSERT INTO `creature_template_difficulty` (`Entry`, `DifficultyID`, `ContentTuningID`, `HealthScalingExpansion`, `HealthModifier`, `ManaModifier`, `DamageModifier`, `CreatureDifficultyID`, `TypeFlags`, `LootID`, `GoldMax`, `GoldMin`, `StaticFlags1`) VALUES
+(239459, 0, 6413, 11, 0.45, 1.2, 0.1, 318601, 2147483720, 239459, 24568, 16379, 0),
+(239519, 0, 6413, 11, 0.15, 1, 0.1, 318661, 0, 239519, 23217, 15478, 0),
+(239521, 0, 6413, 11, 0.15, 1, 0.1, 318663, 0, 239521, 23238, 15492, 0),
+(241592, 0, 6413, 11, 0.15, 1, 0.1, 320852, 0, 241592, 23732, 15821, 268435456);
 
 DELETE FROM `gameobject` WHERE `guid` IN (99872000, 99872001, 99872002, 99872003, 99872004, 99872005, 99872006, 99872007, 99872008, 99872009, 99872010, 99872011, 99872012, 99872013, 99872014, 99872015, 99872016, 99872017, 99872018, 99872019, 99872020, 99872021, 99872022, 99872023);
 INSERT INTO `gameobject` (`guid`, `id`, `position_x`, `position_y`, `position_z`, `orientation`, `rotation2`, `rotation3`, `spawntimesecs`, `animprogress`, `state`) VALUES

@@ -27,10 +27,11 @@ UPDATE `creature_template` SET `faction`=7 WHERE `entry` IN (242520, 242521, 242
 
 DELETE FROM `creature_template_difficulty` WHERE `Entry` IN (240416, 242520, 242521, 242604);
 INSERT INTO `creature_template_difficulty` (`Entry`, `DifficultyID`, `ContentTuningID`, `HealthScalingExpansion`, `HealthModifier`, `CreatureDifficultyID`, `TypeFlags`, `LootID`) VALUES
-(240416, 0, 3321, 11, 3, 319614, 2147483720, 0),
 (242520, 0, 3321, 11, 0.4, 321847, 1, 242520),
 (242521, 0, 3321, 11, 1, 321848, 1, 242521),
 (242604, 0, 3321, 11, 0.5, 322010, 1, 242604);
+INSERT INTO `creature_template_difficulty` (`Entry`, `DifficultyID`, `ContentTuningID`, `HealthScalingExpansion`, `HealthModifier`, `CreatureDifficultyID`, `TypeFlags`, `LootID`, `SkinLootID`) VALUES
+(240416, 0, 3321, 11, 3, 319614, 2147483720, 240416, 240416);
 
 DELETE FROM `gameobject` WHERE `guid`=99858001;
 INSERT INTO `gameobject` (`guid`, `id`, `position_x`, `position_y`, `position_z`, `orientation`, `rotation2`, `rotation3`, `spawntimesecs`, `animprogress`, `state`) VALUES
