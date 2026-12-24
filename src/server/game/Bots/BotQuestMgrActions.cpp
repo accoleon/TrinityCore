@@ -10753,16 +10753,16 @@ BotQuestMgr::BuyResult BotQuestMgr::BuyCore(Player* bot, State& state, BotGuideS
     float const py = havePoint ? y : bot->GetPositionY();
     float const pz = havePoint ? z : bot->GetPositionZ();
 
-    constexpr float VENDOR_RANGE = 30.0f;
+    // The guide's point can be a stop on the way to the vendor: the vendor in sight nearest the point is the one meant.
     Creature* vendor = nullptr;
-    std::list<Creature*> nearby;
     {
+        std::list<Creature*> nearby;
         FindCreatureOptions opts;
         opts.CreatureId = vendorEntry;
         opts.IsAlive = FindCreatureAliveState::Alive;
         bot->GetCreatureListWithOptionsInGrid(nearby, 250.0f, opts);
         for (Creature* c : nearby)
-            if (c->GetExactDist(px, py, pz) <= VENDOR_RANGE && (!vendor || c->GetExactDist(px, py, pz) < vendor->GetExactDist(px, py, pz)))
+            if (!vendor || c->GetExactDist(px, py, pz) < vendor->GetExactDist(px, py, pz))
                 vendor = c;
     }
 
@@ -10774,12 +10774,7 @@ BotQuestMgr::BuyResult BotQuestMgr::BuyCore(Player* bot, State& state, BotGuideS
             WalkToTarget(bot, state, x, y, z);
             return BuyResult::Walking;
         }
-        // The guide's point can be a stop on the way: the vendor in sight of it is the one meant.
-        for (Creature* c : nearby)
-            if (!vendor || bot->GetExactDist(c) < bot->GetExactDist(vendor))
-                vendor = c;
-        if (!vendor)
-            return skip("no_vendor");
+        return skip("no_vendor");
     }
 
     if (bot->GetDistance(vendor) > BOT_INTERACT_RANGE)

@@ -3549,6 +3549,31 @@ namespace
         return first;
     }
 
+    /// The height of the quest POI point on \a mapId at the step's point, a point of the step's own objective first.
+    std::optional<float> QuestPoiPointHeight(BotGuideStep const& step, uint32 mapId)
+    {
+        constexpr float SAME_POINT_YD = 2.0f;
+        QuestPOIData const* poi = sObjectMgr->GetQuestPOIData(step.QuestId);
+        if (!poi)
+            return {};
+        std::optional<float> first;
+        for (QuestPOIBlobData const& blob : poi->Blobs)
+        {
+            if (blob.MapID != int32(mapId))
+                continue;
+            for (QuestPOIBlobPoint const& point : blob.Points)
+            {
+                if (!point.Z || std::hypot(float(point.X) - step.WorldX, float(point.Y) - step.WorldY) > SAME_POINT_YD)
+                    continue;
+                if (blob.ObjectiveIndex == int32(step.ObjectiveIndex) - 1)
+                    return float(point.Z);
+                if (!first)
+                    first = float(point.Z);
+            }
+        }
+        return first;
+    }
+
     /// The floor of \a floors at the height the client's quest data records for the step's point. False without such a
     /// height, or with no floor at it.
     bool PreferQuestPoiFloor(BotGuideStep const& step, uint32 mapId, std::vector<float> const& floors, float& z)
@@ -3556,7 +3581,9 @@ namespace
         constexpr float SAME_FLOOR_YD = 3.0f;
         if (floors.empty() || !step.QuestId)
             return false;
-        std::optional<float> const poiZ = QuestPoiHeight(step, mapId);
+        std::optional<float> poiZ = QuestPoiPointHeight(step, mapId);
+        if (!poiZ)
+            poiZ = QuestPoiHeight(step, mapId);
         if (!poiZ)
             return false;
         float const nearest = std::ranges::min(floors, {}, [&poiZ](float floor) { return std::fabs(floor - *poiZ); });
