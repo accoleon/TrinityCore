@@ -1,0 +1,54 @@
+The raw windows of this set are archived outside the tree under `$RUNTIME_ROOT/evidence/i2066b/`. The logs are of the boot the passing client run was played on; the client screenshots carry their local time in the name.
+
+| archive path | md5 | bytes |
+|---|---|---|
+| `evidence/i2066b/bots-events.sqlite.zst` | `42d7c81ed79afb0404144866edcec9d6` | 3560073 |
+| `evidence/i2066b/Bots.log.zst` | `1ddf39c6d32c95f7d128d60c364bd8c8` | 2513 |
+| `evidence/i2066b/client/20261223-185911-start.png` | `3b1fda73255f82c0629c66a221edf462` | 1165509 |
+| `evidence/i2066b/client/20261223-185948-t1.png` | `7af242b2e71999631c5d3bc4e97e23e7` | 1333878 |
+| `evidence/i2066b/client/20261223-190013-naynar-gossip.png` | `b42ea6579b0d0baed0c107a767388444` | 1375343 |
+| `evidence/i2066b/client/20261223-190047-yinaa.png` | `fe3ea33895351ddcfae51cd9a2593e32` | 1181535 |
+| `evidence/i2066b/client/20261223-190115-doecha-fail.png` | `a1b51ced8cdba30175ebbf5e7331a568` | 1327587 |
+| `evidence/i2066b/client/20261223-190145-gps.png` | `d40da2cd716c64776230fd5244b90b0e` | 1322240 |
+| `evidence/i2066b/client/20261223-190217-gps2.png` | `2a354129a24626a79ba54752e742b06e` | 1325968 |
+| `evidence/i2066b/client/20261223-190648-naynar-gossip.png` | `84b49dc0683db3c3d5c3778da8fe0e2b` | 1371621 |
+| `evidence/i2066b/client/20261223-190722-yinaa.png` | `debdf6766e6aa8046f6b5bb2a9b699b9` | 1180255 |
+| `evidence/i2066b/client/20261223-190743-doecha.png` | `8e45e6f7f52dec129d8ff133f1958f1a` | 1330742 |
+| `evidence/i2066b/client/20261223-190813-kup.png` | `651abc658d66dcaf97def318844eee4c` | 1323346 |
+| `evidence/i2066b/client/20261223-190905-kupaal.png` | `1f1f171c34801a39ea6ced7afb617e2d` | 1316688 |
+| `evidence/i2066b/client/20261223-190947-o1.png` | `1a4c2f63b2c22780ab7c19edd1ca118e` | 1303836 |
+| `evidence/i2066b/client/20261223-191030-rift-cave.png` | `eb05ebea2a39b9e5727255cd0b610501` | 987713 |
+| `evidence/i2066b/client/20261223-191206-har-alnor-orweyna.png` | `5c165c50f15da0fee80e5c189c53dcd0` | 1217169 |
+| `evidence/i2066b/client/20261223-191320-rutaani.png` | `ba80d2c66d1c6da65512195b4d753b4c` | 1131569 |
+| `evidence/i2066b/client/20261223-191325-applying-alndust.png` | `2aff6a9169225070b1e3da78a96d6890` | 1136053 |
+| `evidence/i2066b/client/20261223-191344-rutaani-healed.png` | `b1ab0f8baab6d2af88575afccd493bac` | 1275760 |
+| `evidence/i2066b/client/20261223-191648-naynar-gossip.png` | `7a7968320db0845fe0bb59339c1d2dc7` | 1374878 |
+| `evidence/i2066b/client/20261223-191722-yinaa.png` | `629dcbdf18ed09aeccb32f44b69572b0` | 1180149 |
+| `evidence/i2066b/client/20261223-191742-doecha.png` | `fb0c5d37551222be8a36c4190cb96ab2` | 1331518 |
+| `evidence/i2066b/client/20261223-192119-naynar-gossip.png` | `3c7e030e6241942fb9c42f67960c24b5` | 1370961 |
+| `evidence/i2066b/client/20261223-192153-yinaa.png` | `7df5fb607ac8b1fa934af02ffe9416c1` | 1179485 |
+| `evidence/i2066b/client/20261223-192213-doecha.png` | `8ed8c235ba386cefb856e5076655aa4d` | 1330994 |
+| `evidence/i2066b/client/20261223-192253-kupaal.png` | `6d891f508e6f8f12dfa63bd46767bb71` | 1316367 |
+| `evidence/i2066b/client/20261223-192325-rift-cave.png` | `0ce599489b3eb4333030a8d4216ac897` | 986635 |
+| `evidence/i2066b/client/20261223-192657-naynar-gossip.png` | `fa420ca482a7b112c5ebcb98b17c3fb0` | 1366407 |
+| `evidence/i2066b/client/20261223-192730-yinaa.png` | `3d721ff2fcda87622a2aa7f083759470` | 1182973 |
+| `evidence/i2066b/client/20261223-192750-doecha.png` | `09487712c688df32a8eb85817240b91f` | 1332450 |
+| `evidence/i2066b/client/20261223-192831-kupaal.png` | `4a424b5fcc11afc9cb51d423964662a9` | 1316615 |
+| `evidence/i2066b/client/20261223-192903-rift-cave.png` | `6850103569935a46956d15c306c818f2` | 987023 |
+| `evidence/i2066b/client/20261223-193059-har-alnor-orweyna.png` | `c04425513a213618a10f944aab832b12` | 1224303 |
+| `evidence/i2066b/client/20261223-193212-rutaani.png` | `3b15862680c6cda8746a78dfd65c439c` | 1120411 |
+| `evidence/i2066b/client/20261223-193218-applying-alndust.png` | `68b9ea955b7a077cee07df05e242e025` | 1126947 |
+| `evidence/i2066b/client/20261223-193238-rutaani-healed.png` | `6f9c729da6cce8a15b66a3bb4e235210` | 1267210 |
+| `evidence/i2066b/client/client-three-quests-20261224T025910Z.wth.log` | `96e9986a890236b26d2f29c43cab2d33` | 1221 |
+| `evidence/i2066b/client/client-three-quests-20261224T025923Z.wth.log` | `872105e88dbb6e9d26b55176f494775c` | 5082 |
+| `evidence/i2066b/client/client-three-quests-20261224T030558Z.wth.log` | `c77aa8208e51d163e5b20000c5b87e3e` | 5473 |
+| `evidence/i2066b/client/client-three-quests-20261224T031552Z.wth.log` | `b92263262a162661902b758583d23a79` | 6889 |
+| `evidence/i2066b/client/client-three-quests-20261224T032023Z.wth.log` | `70f4ffd706757491fc8a557032594a62` | 10840 |
+| `evidence/i2066b/client/client-three-quests-20261224T032601Z.wth.log` | `e5da442c4db40bb1fd260116de39823f` | 17343 |
+| `evidence/i2066b/client/client-three-quests-f.out` | `ee85439a9dca509116fee92f5c575b90` | 30069 |
+| `evidence/i2066b/client/i2066b_rest-20261224T030844Z.wth.log` | `9bb4fa1a169276a51e233fc024871fc7` | 1679 |
+| `evidence/i2066b/client/i2066b_rest-20261224T030928Z.wth.log` | `009662cd4b113db8b69dc1df5507e486` | 313 |
+| `evidence/i2066b/client/i2066b_rest-20261224T030956Z.wth.log` | `48dc3aa567b34aba1b90cca96403af58` | 3765 |
+| `evidence/i2066b/client/i2066b_rest-20261224T031124Z.wth.log` | `4fccab6665c3dd595cc4cf83f6938d72` | 6903 |
+| `evidence/i2066b/DBErrors.log.zst` | `e709b839074c0b69b673b6bc10582118` | 51420 |
+| `evidence/i2066b/Server.log.zst` | `14908edfee4968d46fe9c7b11471ed4e` | 147164 |

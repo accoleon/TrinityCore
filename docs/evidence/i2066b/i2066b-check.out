@@ -1,0 +1,7 @@
+PASS  2  db  9 == 9  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  3  db  4 == 4  SELECT COUNT(*) FROM creature WHERE id IN (240404,240407,255
+PASS  4  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='bots_2_data_haranda
+PASS  5  db  0 == 0  SELECT COUNT(*) FROM bot_guide_step WHERE source='rxp' AND q
+FAIL  6  log  1 == 0  2372(34|84|95)|237(325|356|393|860)|2404(04|07)|24(1045|1070
+check: 4 passed, 1 failed
+exit=1
