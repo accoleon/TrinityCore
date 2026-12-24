@@ -70,11 +70,11 @@ UPDATE `creature_template` SET `faction`=14 WHERE `entry` IN (235560, 235561, 23
 UPDATE `creature_template` SET `faction`=14, `unit_flags`=256, `AIName`='SmartAI' WHERE `entry`=246317;
 
 DELETE FROM `creature_template_difficulty` WHERE `Entry` IN (235560, 235561, 235563, 235564);
-INSERT INTO `creature_template_difficulty` (`Entry`, `DifficultyID`, `ContentTuningID`, `HealthScalingExpansion`, `HealthModifier`, `CreatureDifficultyID`, `LootID`) VALUES
-(235560, 0, 2718, 11, 2, 314343, 235560),
-(235561, 0, 2718, 11, 1, 314344, 235561),
-(235563, 0, 2718, 11, 1, 314346, 235563),
-(235564, 0, 2718, 11, 0.3, 314347, 235564);
+INSERT INTO `creature_template_difficulty` (`Entry`, `DifficultyID`, `ContentTuningID`, `HealthScalingExpansion`, `HealthModifier`, `CreatureDifficultyID`, `LootID`, `SkinLootID`) VALUES
+(235560, 0, 2718, 11, 2, 314343, 235560, 0),
+(235561, 0, 2718, 11, 1, 314344, 235561, 0),
+(235563, 0, 2718, 11, 1, 314346, 235563, 235563),
+(235564, 0, 2718, 11, 0.3, 314347, 235564, 0);
 
 DELETE FROM `gameobject` WHERE `guid` IN (99475523, 99475524, 99475525, 99475526, 99475527, 99475528, 99475529, 99475530, 99475531, 99475532, 99475533, 99475534, 99475535, 99475536, 99475537, 99475539, 99475540, 99475541, 99475542, 99475549, 99475550, 99475551, 99475552, 99475553, 99475554, 99475555, 99475556, 99475557, 99475560, 99475561, 99475562, 99475563, 99475564, 99475565, 99475567);
 INSERT INTO `gameobject` (`guid`, `id`, `map`, `position_x`, `position_y`, `position_z`, `rotation3`, `spawntimesecs`, `animprogress`, `state`) VALUES
@@ -138,3 +138,6 @@ DELETE FROM `smart_scripts` WHERE `source_type`=0 AND `entryorguid` IN (240573, 
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `action_type`, `action_param1`, `target_type`, `target_param2`, `comment`) VALUES
 (240573, 0, 0, 0, 1, 1000, 1000, 1000, 1000, 0, 33, 240573, 17, 12, 'Silver Landing - Every second out of combat - Kill credit to the players within 12 yards'),
 (246317, 0, 0, 0, 10, 2, 40, 1000, 1000, 1, 144, 0, 1, 0, 'Void-Breach Pylon - Player in sight with 5 sentinels activated - Becomes attackable');
+
+-- The hostile creatures among these with a spawn in Voidstorm
+UPDATE `creature_template` SET `AIName` = 'SmartAI' WHERE `entry` IN (235560,235564);

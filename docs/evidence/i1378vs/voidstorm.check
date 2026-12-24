@@ -1,0 +1,6 @@
+# the creature file as the server holds it
+db world "SELECT COUNT(*) FROM creature WHERE guid BETWEEN 99950001 AND 99959999" > 300
+db world "SELECT COUNT(*) FROM creature c JOIN creature_template t ON t.entry=c.id WHERE c.guid BETWEEN 99950001 AND 99959999 AND t.faction NOT IN (14,16,7,190)" == 0
+db world "SELECT COUNT(*) FROM creature c JOIN creature_template_difficulty d ON d.Entry=c.id AND d.DifficultyID=0 WHERE c.guid BETWEEN 99950001 AND 99959999 AND d.ContentTuningID=0" == 0
+db world "SELECT COUNT(*) FROM updates WHERE name LIKE '%bots_2_data_voidstorm_creatures.sql'" == 1
+log DBErrors.log "9995[0-9]{4}" == 0

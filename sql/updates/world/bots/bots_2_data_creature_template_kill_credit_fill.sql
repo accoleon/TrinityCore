@@ -584,7 +584,8 @@ UPDATE `creature_template` SET `KillCredit1`=240661, `faction`=35 WHERE `entry`=
 UPDATE `creature_template` SET `KillCredit1`=241837, `faction`=35 WHERE `entry`=237996;
 UPDATE `creature_template` SET `KillCredit1`=246532, `faction`=35 WHERE `entry`=238063;
 UPDATE `creature_template` SET `KillCredit1`=237993, `faction`=35 WHERE `entry`=238090;
-UPDATE `creature_template` SET `KillCredit1`=238399, `faction`=35 WHERE `entry` IN (239374, 239409, 240463, 240519);
+UPDATE `creature_template` SET `KillCredit1`=238399 WHERE `entry` IN (239374,239409,240463);
+UPDATE `creature_template` SET `KillCredit1`=238399, `faction`=35 WHERE `entry` IN (240519);
 UPDATE `creature_template` SET `KillCredit1`=248408, `faction`=35 WHERE `entry`=239623;
 UPDATE `creature_template` SET `KillCredit1`=240559, `faction`=35 WHERE `entry`=239724;
 UPDATE `creature_template` SET `KillCredit1`=242722, `faction`=35, `npcflag`=2 WHERE `entry`=239828;
@@ -596,7 +597,7 @@ UPDATE `creature_template` SET `KillCredit1`=240354, `faction`=14 WHERE `entry`=
 UPDATE `creature_template` SET `KillCredit1`=240535, `faction`=35 WHERE `entry`=240532;
 UPDATE `creature_template` SET `KillCredit1`=236630, `faction`=35 WHERE `entry`=240538;
 UPDATE `creature_template` SET `KillCredit1`=250843, `faction`=14 WHERE `entry` IN (240645, 240647);
-UPDATE `creature_template` SET `KillCredit1`=243888, `faction`=35 WHERE `entry`=240736;
+UPDATE `creature_template` SET `KillCredit1`=243888 WHERE `entry` IN (240736);
 UPDATE `creature_template` SET `KillCredit1`=246650, `faction`=35 WHERE `entry`=241176;
 UPDATE `creature_template` SET `KillCredit1`=240870, `faction`=35 WHERE `entry`=241231;
 UPDATE `creature_template` SET `KillCredit1`=245648, `faction`=35 WHERE `entry`=241537;
@@ -619,7 +620,7 @@ UPDATE `creature_template` SET `KillCredit1`=243326, `faction`=35 WHERE `entry`=
 UPDATE `creature_template` SET `KillCredit2`=254520, `faction`=35 WHERE `entry`=244776;
 UPDATE `creature_template` SET `KillCredit1`=242144 WHERE `entry` IN (244857,244858);
 UPDATE `creature_template` SET `KillCredit1`=253506, `faction`=35 WHERE `entry`=244965;
-UPDATE `creature_template` SET `KillCredit1`=254520, `faction`=35 WHERE `entry` IN (244987, 244990, 249250);
+UPDATE `creature_template` SET `KillCredit1`=254520 WHERE `entry` IN (244987,244990,249250);
 UPDATE `creature_template` SET `KillCredit1`=247257, `faction`=35 WHERE `entry`=245104;
 UPDATE `creature_template` SET `KillCredit1`=245114 WHERE `entry`=245114;
 UPDATE `creature_template` SET `KillCredit1`=248639, `faction`=35 WHERE `entry`=245695;
@@ -641,7 +642,7 @@ UPDATE `creature_template` SET `KillCredit1`=248065, `faction`=35 WHERE `entry`=
 UPDATE `creature_template` SET `KillCredit1`=248066, `faction`=35 WHERE `entry`=248059;
 UPDATE `creature_template` SET `KillCredit1`=120365, `faction`=35 WHERE `entry`=248660;
 UPDATE `creature_template` SET `KillCredit1`=248882, `faction`=35 WHERE `entry`=248926;
-UPDATE `creature_template` SET `KillCredit1`=249381, `faction`=35 WHERE `entry` IN (248938, 248940, 248943);
+UPDATE `creature_template` SET `KillCredit1`=249381 WHERE `entry` IN (248938,248940,248943);
 UPDATE `creature_template` SET `KillCredit1`=249115, `faction`=35 WHERE `entry`=249083;
 UPDATE `creature_template` SET `KillCredit1`=245642, `faction`=35, `npcflag`=2 WHERE `entry`=249653;
 UPDATE `creature_template` SET `KillCredit1`=248064, `faction`=35 WHERE `entry`=249872;
@@ -689,3 +690,8 @@ UPDATE `creature_template` SET `KillCredit1`=106650, `faction`=35 WHERE `entry` 
 -- Midnight talk: gossip and SmartAI of the NPCs above (gen_quest_talk_credits.py).
 UPDATE `creature_template` SET `npcflag` = `npcflag` | 1 WHERE `entry` IN (235392, 235653, 235725, 236610, 237787, 239724, 240538, 242099, 243907, 244469, 244470, 244471, 248058, 248059, 251715);
 UPDATE `creature_template` SET `AIName` = 'SmartAI' WHERE `entry` IN (235392, 235653, 235725, 236610, 237787, 239724, 240538, 242099, 243907, 244469, 244470, 244471, 248058, 248059, 251715);
+
+-- The hostile creatures among these with a spawn in Voidstorm
+UPDATE `creature_template` SET `AIName` = 'SmartAI', `faction` = 14 WHERE `entry` IN (239374,239409,240463,243796,243797,244945,244946,244987,244990,248938,248940,249250);
+UPDATE `creature_template` SET `faction` = 14 WHERE `entry` IN (240736,248943);
+UPDATE `creature_template` SET `AIName` = 'SmartAI', `Classification` = 1, `faction` = 14 WHERE `entry` IN (244776);
