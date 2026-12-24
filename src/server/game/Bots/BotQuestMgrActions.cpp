@@ -35,6 +35,7 @@
 #include "CellImpl.h"
 #include "ChatPackets.h"
 #include "ConditionMgr.h"
+#include "ConversationDataStore.h"
 #include "CriteriaHandler.h"
 #include "Creature.h"
 #include "DatabaseEnv.h"
@@ -6966,9 +6967,16 @@ bool BotQuestMgr::CastOverrideSpellForObjective(Player* bot, State& state, BotGu
             SpellInfo const* spellInfo = spellId ? sSpellMgr->GetSpellInfo(spellId, bot->GetMap()->GetDifficultyID()) : nullptr;
             if (!spellInfo)
                 continue;
+            // A button that only plays a conversation names no credit: the conversation's script grants it once its lines
+            // are spoken. The one objective open while the bot holds such a button is what the button is for.
+            bool const conversationButton = open.size() == 1 && std::ranges::any_of(spellInfo->GetEffects(), [](SpellEffectInfo const& effect)
+            {
+                return (effect.IsEffect(SPELL_EFFECT_CREATE_CONVERSATION) || effect.IsEffect(SPELL_EFFECT_CREATE_PRIVATE_CONVERSATION))
+                    && sConversationDataStore->GetConversationTemplate(effect.MiscValue);
+            });
             for (QuestObjective const* objective : open)
             {
-                if (!SpellChainCreditsCreature(spellInfo, uint32(objective->ObjectID), bot->GetMap()->GetDifficultyID()))
+                if (!conversationButton && !SpellChainCreditsCreature(spellInfo, uint32(objective->ObjectID), bot->GetMap()->GetDifficultyID()))
                     continue;
 
                 // once per credit: the same spell for the same objective is not cast again while it may still land
