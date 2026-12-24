@@ -27,6 +27,7 @@
 class Map;
 class ObjectGuid;
 class Player;
+class PathGenerator;
 class PhaseShift;
 class Unit;
 class dtNavMeshQuery;
@@ -128,6 +129,15 @@ namespace BotSteer
     /// snapped to 46.57) - takes the standable surface found from 3 yd over the polygon, else the polygon's height.
     /// Returns the number of points lifted.
     TC_GAME_API uint32 LiftSnappedPathPoints(Map* map, PhaseShift const& phaseShift, Movement::PointsArray& pts);
+    /// A path counts as reaching a point when its last point lies this close to it (the navmesh end).
+    constexpr float WALK_END_YD = 5.0f;
+    /// The length of \a path when it is a complete walk to \a to, else infinite: not PATHFIND_NORMAL (INCOMPLETE, NOPATH),
+    /// cut at the point limit (PATHFIND_SHORT), or ending more than WALK_END_YD from it.
+    TC_GAME_API float CompleteWalkYards(PathGenerator const& path, G3D::Vector3 const& to);
+    /// The shortest walk from the bot to \a to over one authored open-world link the steering crosses (`walk`, `drop`), of
+    /// those whose near mouth it considers from here: the walk to the near mouth, the crossing, and the walk from the far
+    /// mouth, both walks complete. Infinite without one; no path is asked when no link is in reach.
+    TC_GAME_API float LinkWalkYards(Player const* bot, G3D::Vector3 const& to);
     /// Drop the bot's steering state (target, leg, blocked back-off): its next MoveTo plans afresh. A walk that something
     /// else ended (a carried ride) must not be taken for the one still running toward the same target.
     TC_GAME_API void Forget(ObjectGuid guid);

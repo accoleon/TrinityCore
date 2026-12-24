@@ -57,6 +57,7 @@
 #include <atomic>
 #include <cmath>
 #include <map>
+#include <memory>
 #include <mutex>
 #include <vector>
 #include <string>
@@ -495,6 +496,32 @@ namespace
         return link.Kind == "drop" || link.Kind == "teleport";
     }
 
+    // A link as the bot crosses it: from the near mouth to the far one.
+    struct NavLinkMouth
+    {
+        BotNavLinks::Link const* Link;
+        float Nx, Ny, Nz, Fx, Fy, Fz;
+    };
+
+    // The crossings of the open-world \a links the bot may take toward (x, y, z): a near mouth within reach of the bot, from
+    // either side of a two-way link, from A only of a one-way one.
+    std::vector<NavLinkMouth> NavLinkMouths(Player const* bot, BotNavLinks::Links const& links, float x, float y, float z)
+    {
+        std::vector<NavLinkMouth> mouths;
+        for (BotNavLinks::Link const& link : links)
+        {
+            if (link.Kind != "walk" && link.Kind != "drop" && link.Kind != "teleport")
+                continue;
+            float const nearYd = bot->GetExactDist(link.Ax, link.Ay, link.Az);
+            if (nearYd <= NAV_LINK_CONSIDER_YD || (OneWayNavLink(link) && nearYd <= NAV_LINK_ONE_WAY_CONSIDER_YD
+                && G3D::Vector3(link.Bx - x, link.By - y, link.Bz - z).length() <= NAV_LINK_ONE_WAY_CONSIDER_YD))
+                mouths.push_back({ &link, link.Ax, link.Ay, link.Az, link.Bx, link.By, link.Bz });
+            if (link.Bidirectional && !OneWayNavLink(link) && bot->GetExactDist(link.Bx, link.By, link.Bz) <= NAV_LINK_CONSIDER_YD)
+                mouths.push_back({ &link, link.Bx, link.By, link.Bz, link.Ax, link.Ay, link.Az });
+        }
+        return mouths;
+    }
+
     // The point stopYd (along the path) before a path's end; its start when the path is shorter.
     G3D::Vector3 PathPointShortOfEnd(Movement::PointsArray const& pts, float stopYd)
     {
@@ -732,34 +759,14 @@ namespace
         // far mouth. The approach stops short of the pad, the hop walks the navmesh onto it, and the teleport crosses.
         if (bot->GetMap()->Instanceable())
             return false;
-        std::vector<BotNavLinks::Link> links = BotNavLinks::Copy(bot->GetMapId());
-        links.erase(std::remove_if(links.begin(), links.end(),
-            [](BotNavLinks::Link const& link) { return link.Kind != "walk" && link.Kind != "drop" && link.Kind != "teleport"; }),
-            links.end());
-        if (links.empty())
+        std::shared_ptr<BotNavLinks::Links const> const links = BotNavLinks::Of(bot->GetMapId());
+        std::vector<NavLinkMouth> const mouths = NavLinkMouths(bot, *links, x, y, z);
+        if (mouths.empty())
             return false;
 
         float const bx = bot->GetPositionX();
         float const by = bot->GetPositionY();
         float const bz = bot->GetPositionZ();
-
-        struct Mouth
-        {
-            BotNavLinks::Link const* Link;
-            float Nx, Ny, Nz, Fx, Fy, Fz;
-        };
-        std::vector<Mouth> mouths;
-        for (BotNavLinks::Link const& link : links)
-        {
-            float const nearYd = bot->GetExactDist(link.Ax, link.Ay, link.Az);
-            if (nearYd <= NAV_LINK_CONSIDER_YD || (OneWayNavLink(link) && nearYd <= NAV_LINK_ONE_WAY_CONSIDER_YD
-                && G3D::Vector3(link.Bx - x, link.By - y, link.Bz - z).length() <= NAV_LINK_ONE_WAY_CONSIDER_YD))
-                mouths.push_back({ &link, link.Ax, link.Ay, link.Az, link.Bx, link.By, link.Bz });
-            if (link.Bidirectional && !OneWayNavLink(link) && bot->GetExactDist(link.Bx, link.By, link.Bz) <= NAV_LINK_CONSIDER_YD)
-                mouths.push_back({ &link, link.Bx, link.By, link.Bz, link.Ax, link.Ay, link.Az });
-        }
-        if (mouths.empty())
-            return false;
 
         // A link helps when its far side's path ends closer to the target than the bot stands now (the gain measure, BotGap).
         float const botGap = BotGap(bot, x, y, z);
@@ -813,7 +820,7 @@ namespace
         }
 
         bool found = false;
-        for (Mouth const& m : mouths)
+        for (NavLinkMouth const& m : mouths)
         {
             if (m.Link->Id == cooldownLink)
                 continue;
@@ -4454,6 +4461,49 @@ void BotSteer::KeepOnSurface(Player* bot)
         w.Casting = bot->HasUnitState(UNIT_STATE_CASTING);
     }
     OpenSurfaceWindows.store(SurfaceWindows.size(), std::memory_order_relaxed);
+}
+
+float BotSteer::CompleteWalkYards(PathGenerator const& path, G3D::Vector3 const& to)
+{
+    uint32 const type = uint32(path.GetPathType());
+    Movement::PointsArray const& pts = path.GetPath();
+    if (!(type & PATHFIND_NORMAL) || (type & (PATHFIND_SHORT | PATHFIND_NOPATH | PATHFIND_INCOMPLETE)) || pts.size() < 2
+        || (pts.back() - to).length() > WALK_END_YD)
+        return std::numeric_limits<float>::infinity();
+    return path.GetPathLength();
+}
+
+float BotSteer::LinkWalkYards(Player const* bot, G3D::Vector3 const& to)
+{
+    float best = std::numeric_limits<float>::infinity();
+    if (bot->GetMap()->Instanceable() || bot->GetTransport() || bot->GetVehicle() || bot->IsFlying() || bot->IsInWater())
+        return best;
+    std::shared_ptr<BotNavLinks::Links const> const links = BotNavLinks::Of(bot->GetMapId());
+    G3D::Vector3 const from(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+    for (NavLinkMouth const& m : NavLinkMouths(bot, *links, to.x, to.y, to.z))
+    {
+        if (m.Link->Kind == "teleport")
+            continue;
+        G3D::Vector3 const nearMouth(m.Nx, m.Ny, m.Nz), farMouth(m.Fx, m.Fy, m.Fz);
+        // In the mouth the crossing starts where the bot stands; before it, at the mouth.
+        bool const inMouth = (nearMouth - from).length() <= m.Link->Radius;
+        float yards = inMouth ? (farMouth - from).length() : (farMouth - nearMouth).length();
+        // A walk is never shorter than the straight line.
+        if (yards + (inMouth ? 0.0f : (nearMouth - from).length()) + (to - farMouth).length() >= best)
+            continue;
+        if (!inMouth)
+        {
+            PathGenerator toMouth(bot);
+            toMouth.CalculatePath(m.Nx, m.Ny, m.Nz, false);
+            yards += CompleteWalkYards(toMouth, nearMouth);
+            if (!std::isfinite(yards))
+                continue;
+        }
+        PathGenerator farSide(bot);
+        farSide.CalculatePath(m.Fx, m.Fy, m.Fz, to.x, to.y, to.z, false);
+        best = std::min(best, yards + CompleteWalkYards(farSide, to));
+    }
+    return best;
 }
 
 void BotSteer::Forget(ObjectGuid guid)

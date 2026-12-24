@@ -9,6 +9,7 @@
 #include "BotPerf.h"
 #include "BotQuestMgr.h"
 #include "BotRotationMgr.h"
+#include "BotSteer.h"
 #include "BotTravelMgr.h"
 #include "CellImpl.h"
 #include "Creature.h"
@@ -192,14 +193,12 @@ namespace
     // A cached walk distance is reused while neither end moved this far and it is this young.
     constexpr float WALK_CACHE_MOVE_YD = 5.0f;
     constexpr uint32 WALK_CACHE_MS = 3000;
-    // A path counts as reaching the creature when its last point lies this close to it (the navmesh end).
-    constexpr float WALK_END_YD = 5.0f;
     constexpr size_t WALK_CACHE_MAX = 64;
 
     /// The navmesh walk distance from the bot to \a unit, in the yards `GetDistance` counts (the two
-    /// combat reaches off), so a walk is never shorter than the straight line. Infinite when no complete path
-    /// reaches it: not PATHFIND_NORMAL (INCOMPLETE, NOPATH), cut at the point limit (PATHFIND_SHORT), or ending
-    /// more than WALK_END_YD from it. A NORMAL | NOT_USING_PATH answer (a swimming or flying bot, a map without
+    /// combat reaches off), so a walk is never shorter than the straight line. Without a complete path
+    /// (BotSteer::CompleteWalkYards) it is the walk over an authored link the steering crosses (BotSteer::LinkWalkYards),
+    /// infinite when there is none. A NORMAL | NOT_USING_PATH answer (a swimming or flying bot, a map without
     /// mmaps) is the straight line the movement itself takes.
     float WalkDistance(Player* bot, Unit* unit, BotTargetState& state, uint32 now)
     {
@@ -223,14 +222,14 @@ namespace
         }
         ++state.WalkQueries;
 
-        float yd = std::numeric_limits<float>::infinity();
+        G3D::Vector3 const to(ux, uy, uz);
         PathGenerator path(bot);
         path.CalculatePath(ux, uy, uz, false);
-        uint32 const type = uint32(path.GetPathType());
-        Movement::PointsArray const& pts = path.GetPath();
-        if ((type & PATHFIND_NORMAL) && !(type & (PATHFIND_SHORT | PATHFIND_NOPATH | PATHFIND_INCOMPLETE)) && pts.size() >= 2
-            && (pts.back() - G3D::Vector3(ux, uy, uz)).length() <= WALK_END_YD)
-            yd = std::max(path.GetPathLength() - bot->GetCombatReach() - unit->GetCombatReach(), bot->GetDistance(unit));
+        float yd = BotSteer::CompleteWalkYards(path, to);
+        if (!std::isfinite(yd))
+            yd = BotSteer::LinkWalkYards(bot, to);
+        if (std::isfinite(yd))
+            yd = std::max(yd - bot->GetCombatReach() - unit->GetCombatReach(), bot->GetDistance(unit));
 
         if (state.WalkCache.size() >= WALK_CACHE_MAX)
         {
