@@ -14,29 +14,36 @@ SKIP = {
          | {246605, 252788, 271689, 261346, 261349, 268430, 268431, 268752, 268753, 268754, 268755},
  'other zones': {239569},
  'quest vision': {253502, 253503, 253504, 253505, 253507, 254389, 253536, 253630, 253563},
- 'event': {257947, 258262, 258250, 258344, 258345, 258355, 258356, 258473, 254641},
+ 'event': {257947, 258262, 258250, 258344, 258345, 258355, 258356, 258473, 262279, 264851, 264967, 265263, 269526},
  'egg or object': {254653, 257855, 257859, 257919, 259601, 261748, 268969, 268977, 268980, 263858, 265023, 265328, 262739},
- 'summoned': {270767, 270768, 268973, 268979, 268981}}
-SWIM = {257288, 257289, 257906, 263385, 263393, 265331, 265339, 270233, 270254, 268049}
+ 'summoned': {261820, 261864, 270767, 270768, 268973, 268979, 268981}}
+SWIM = {257288, 257289, 257299, 257906, 258254, 260257, 263385, 263393, 265331, 265339}
 # spell: (kind, spell to cast). V victim, B caster's bolt, S self, R random enemy, H self at low health, P aura it always has
 AB = {1238293:'V',1302769:'V',1307116:'V',1302646:'S',1295537:'P',322743:'S',1303496:'V',1290534:'R',1295920:'V',1303103:'V',1295097:'V',
  1307129:'H',358447:'V',1258667:'V',1286056:'H',1301688:'H',163671:'H',1302856:'V',1290643:'S',1307092:'S',258179:'V',167012:'H',
  262145:'V',329308:'V',325386:'B',1292005:'R',1295388:'S',1300038:'B',1302525:'B',427028:'V',1295737:'V',294741:'V',1295396:'V',1232369:'B',
  1302765:'B',1239732:'B',1311494:'B',1247154:'P',1307133:'S',427024:'P',1295274:'V',1307110:'V',1295399:'H',1295741:'P',1300706:'V',444998:'S',
  1300713:'S',1295092:'V',1298212:'S',1297620:'V',1299187:'V',1299188:'S',1291483:'R',1297622:'V',1270895:'P',1291721:'V',444985:'V',1302693:'R',
- 1300393:'V',1302841:'V',1302813:'V',1302936:'V',1307138:'R',417737:'B',401361:'V',418119:'V',1297596:'B',1297602:'V',1307091:'S'}
+ 1300393:'V',1302841:'V',1302813:'V',1302936:'V',1307138:'R',417737:'B',401361:'V',418119:'V',1297596:'B',1297602:'V',1307091:'S',
+ 445407:'R',1299966:'V',1284965:'S',1287930:'S',1307088:'V',1299067:'V',1307165:'V',1307124:'V',1309741:'V',1302872:'V',1307194:'V',1283402:'V',472323:'V',
+ 1298891:'B',1307204:'V',373477:'V',1296013:'V',1297615:'V',1298878:'V',1302778:'S',1307109:'S',1307119:'V',1257504:'V',1266492:'H',443111:'B',
+ 1257774:'B',1239450:'V',1307143:'R',1307078:'V',443510:'V',445236:'V',1270556:'V',1257104:'V',377900:'V',1307099:'V',1307164:'S',1257609:'V',
+ 1265527:'V',1295940:'V',1295710:'V',1302843:'V',1307185:'V',470700:'V'}
 ALIAS = {1302867: 1302856}
 rnd = random.Random(2512)
+FLOORS = json.load(open('floors.json')) if os.path.exists('floors.json') else {}
 def q(s): return "'" + s.replace("'", "''") + "'"
 def world(x, y): return 8600 - y * 8200 / 150, -7300 - x * 82.0
 
-def floors(x, y): return [l[0] for l in geo.layers(x, y) if (l[2], l[3]) in reach and l[0] < 330]
 def candidates(x, y):
-    t = geo.terrain(x, y)
-    return [h for h in floors(x, y) if t is None or h > t - 4]
+    """walkable floors at a point: on or over the ground (no tree top), else inside the hill under it; not under deep water"""
+    t = geo.terrain(x, y); w = water(x, y); L = [(l[0], (l[2], l[3]) in reach) for l in geo.layers(x, y)]
+    L = [(h, r) for h, r in L if not (w is not None and t is not None and w - t > 1.2 and h < w + 1)]
+    if t is None: return [h for h, r in L if r]
+    return ([h for h, r in L if r and t - 4 < h < t + 170] or [h for h, r in L if abs(h - t) < 3] or [h for h, r in L if r and h <= t - 4])
 def water(x, y):
     l = geo.liquid(x, y); return l[0] if l and l[0] > -500 else None
-def spot(x, y, swim, zref):
+def spot(x, y, swim, zref, slope=1.8):
     """nearest standing place within 10 yd: (x, y, z) or None"""
     for r in (0, 2, 4, 6, 8, 10):
         for k in range(1 if r == 0 else 8):
@@ -47,9 +54,8 @@ def spot(x, y, swim, zref):
             c = candidates(px, py)
             if not c: continue
             z = min(c, key=lambda h: abs(h - zref)) if zref is not None else min(c)
-            if w is not None and w - (t if t is not None else z) > 1.2 and z < w + 1: continue
             ring = [candidates(px + 1.5 * math.cos(b), py + 1.5 * math.sin(b)) for b in (0, 1.57, 3.14, 4.71)]
-            if any(not n or min(abs(h - z) for h in n) > 1.8 for n in ring): continue
+            if any(not n or min(abs(h - z) for h in n) > slope for n in ring): continue
             return px, py, z, w
     return None
 
@@ -63,9 +69,10 @@ for i in sorted(npcs):
     if why or not p: stats.append((i, name, n.get('classification'), 0, 0, why or 'page not read')); continue
     src = sorted({c for a, u, cnt, co in p['map'] if u == 2512 for c in co}); cls = n.get('classification') or 0
     pts = [world(*c) for c in src]
-    single = cls in (2, 4) or len(pts) <= 4 and i in {253480, 253756, 253757, 253760, 254469, 255505, 257299}
+    single = cls in (2, 4) or len(pts) <= 4 and i in {253480, 253756, 253757, 253760, 254469, 255505, 257299, 254641, 258684, 258788, 261139, 261789, 263682, 263683, 263694, 263695, 263696, 263720, 263723, 263377, 265233, 265335, 266109}
     if not pts: stats.append((i, name, cls, 0, 0, 'no point in the zone')); continue
     # one creature seen many times: points closer than the spacing are one spawn
+    if len(pts) <= 3 and not p['drops'] and not cls and i != 254641: stats.append((i, name, cls, len(src), 0, 'three places or fewer and never looted: a quest or event brings it')); continue
     space = 25 if cls == 1 else 14
     if single:
         c = (sum(a for a, b in pts) / len(pts), sum(b for a, b in pts) / len(pts)); order = sorted(range(len(pts)), key=lambda k: math.dist(c, pts[k]))
@@ -78,6 +85,7 @@ for i in sorted(npcs):
         if any(math.dist((x, y), (a[0], a[1])) < space for a in kept): continue
         near = [min(candidates(*o)) for o in pts if o != (x, y) and math.dist(o, (x, y)) < 150 and len(candidates(*o)) == 1]
         s = spot(x, y, i in SWIM, sorted(near)[len(near) // 2] if near else None)
+        if not s and single: s = spot(x, y, False, None, 4)
         if not s: dropped.append((i, name, src[k], 'no dry level ground within 10 yd' if i not in SWIM else 'no deep water within 10 yd')); continue
         px, py, pz, w = s; tries = 0
         while any(math.dist((px, py), u[:2]) < 3.5 for u in used) and tries < 12:
@@ -85,11 +93,16 @@ for i in sorted(npcs):
             if s2: px, py, pz = s2[:3]
         t = geo.terrain(px, py)
         if i not in SWIM and t is not None and abs(t - pz) < 2.5: pz = t  # the navmesh only approximates the ground
+        sf = FLOORS.get('%.2f %.2f' % (px, py))  # the server's own surfaces, asked where terrain and navmesh differ
+        if sf and i not in SWIM:
+            ok = [h for h, room in sf['floors'] if room and abs(h - pz) < 4]
+            if not ok: dropped.append((i, name, src[k], 'no server floor within 4 yd of %.1f' % pz)); continue
+            pz = min(ok, key=lambda h: abs(h - pz))
         used.append((px, py)); kept.append((px, py, pz, src[k]))
     human = n.get('type') in (7, 6); 
     for px, py, pz, c in kept:
         wander = 0 if single and human else 12 if i in SWIM else (4 if rnd.random() < .5 else 0) if human else 8
-        rows.append((GUID + len(rows), i, px, py, pz + (0 if i in SWIM else 0.1), rnd.uniform(0, 6.28), 1800 if cls in (2, 4) else 300, wander, name, c))
+        rows.append((GUID + len(rows), i, px, py, pz, rnd.uniform(0, 6.28), 1800 if cls in (2, 4) else 300, wander, name, c))
     stats.append((i, name, cls, len(src), len(kept), ''))
 ids = sorted({r[1] for r in rows}); L = ','.join(map(str, ids))
 existing = {(int(a), int(b)) for a, b, *_ in (l.split('\t') for l in open(LOOT).read().split('\n')[1:] if l)}

@@ -1,0 +1,7 @@
+# the migration as the server holds it
+db world "SELECT COUNT(*) FROM creature WHERE guid BETWEEN 99920001 AND 99923000" > 1500
+db world "SELECT COUNT(DISTINCT id) FROM creature WHERE guid BETWEEN 99920001 AND 99923000" > 150
+db world "SELECT COUNT(*) FROM creature c JOIN creature_template t ON t.entry=c.id WHERE c.guid BETWEEN 99920001 AND 99923000 AND t.faction<>14" == 0
+db world "SELECT COUNT(*) FROM creature c JOIN creature_template_difficulty d ON d.Entry=c.id AND d.DifficultyID=0 WHERE c.guid BETWEEN 99920001 AND 99923000 AND d.ContentTuningID<>5381" == 0
+db world "SELECT COUNT(*) FROM updates WHERE name LIKE '%world_coiled_isle_creatures.sql'" == 1
+log DBErrors.log "9992[0-3][0-9]{3}" == 0
