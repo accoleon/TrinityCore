@@ -4229,6 +4229,8 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (98804, 0, 101, 0, 64, 0, 100, 0, 0, 0, 0, 0, 33, 98947, 0, 0, 0, NULL, 7, 0, 0, NULL, 0, 0, 0, 0, 'On player opened gossip - Gossip player: Give kill credit Kill Credit - Oathstone Chat (190899)'),
 (98804, 0, 105, 0, 64, 0, 100, 0, 0, 0, 0, 0, 41, 1, 20, 0, 0, NULL, 1, 0, 0, NULL, 0, 0, 0, 0, 'On player opened gossip - Gossip player: Give kill credit Kill Credit - Oathstone Chat (190899)'),
 (98825, 0, 3, 0, 64, 0, 100, 0, 0, 0, 0, 0, 33, 98825, 0, 0, 0, NULL, 7, 0, 0, NULL, 0, 0, 0, 0, 'On player opened gossip - Gossip player: Give kill credit Kill Credit - Oathstone Chat (190899)'),
+(98825, 0, 100, 101, 62, 0, 100, 0, 99980001, 0, 0, 0, 72, 0, 0, 0, 0, NULL, 7, 0, 0, NULL, 0, 0, 0, 0, 'Spiritwalker Ebonhorn - On gossip option selected - Close gossip'),
+(98825, 0, 101, 0, 61, 0, 100, 0, 0, 0, 0, 0, 62, 1515, 0, 0, 0, NULL, 7, 0, 0, NULL, 4026.05, -5444.71, 116.79, 1.8, 'Spiritwalker Ebonhorn - Linked - Teleport into the story of Huln (map 1515)'),
 (99093, 0, 2, 0, 64, 0, 100, 0, 0, 0, 0, 0, 33, 99235, 0, 0, 0, NULL, 7, 0, 0, NULL, 0, 0, 0, 0, 'On player opened gossip - Gossip player: Give kill credit Kill Credit - Oathstone Chat (190899)'),
 (99153, 0, 3, 0, 64, 0, 100, 0, 0, 0, 0, 0, 33, 99153, 0, 0, 0, NULL, 7, 0, 0, NULL, 0, 0, 0, 0, 'On player opened gossip - Gossip player: Give kill credit Kill Credit - Oathstone Chat (190899)'),
 (99173, 0, 100, 0, 64, 0, 100, 0, 0, 0, 0, 0, 33, 99173, 0, 0, 0, NULL, 7, 0, 0, NULL, 0, 0, 0, 0, 'On player opened gossip - Gossip player: Give kill credit Kill Credit - Oathstone Chat (190899)'),
