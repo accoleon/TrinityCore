@@ -1,0 +1,11 @@
+db world "SELECT COUNT(*) FROM creature_template WHERE entry=97341 AND npcflag=16777216 AND unit_flags=768 AND unit_flags2=16384 AND AIName='SmartAI'" == 1
+db world "SELECT COUNT(*) FROM npc_spellclick_spells WHERE npc_entry=97341 AND spell_id=192535" == 1
+db world "SELECT COUNT(*) FROM conditions WHERE SourceTypeOrReferenceId=18 AND SourceGroup=97341 AND ConditionValue1=40216" == 1
+db world "SELECT COUNT(*) FROM smart_scripts WHERE source_type=0 AND event_type=6 AND action_type=11 AND action_param1 IN (196679,196680) AND entryorguid IN (94149,94151,94198,96146,99481,99571)" == 6
+db world "SELECT COUNT(*) FROM smart_scripts WHERE source_type=0 AND entryorguid=94238" == 0
+db world "SELECT npcflag & 3 FROM creature_template WHERE entry=94238" == 0
+db world "SELECT COUNT(*) FROM quest_template_addon WHERE ID=40216 AND ScriptName='quest_a_hunter_at_heart'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName='spell_hunting_skill_credit'" == 7
+log DBErrors.log "quest_a_hunter_at_heart|spell_hunting_skill_credit" == 0
+log DBErrors.log "Entry (94149|94151|94198|94238|96146|97341|99481|99571) " == 0
+log DBErrors.log "(creature|Creature|NpcEntry|npc_entry)[^0-9]{0,12}(94238|96146|97341|99481|99571)\b" == 0

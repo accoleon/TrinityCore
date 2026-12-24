@@ -1,0 +1,13 @@
+PASS  1  db  1 == 1  SELECT COUNT(*) FROM creature_template WHERE entry=97341 AND
+PASS  2  db  1 == 1  SELECT COUNT(*) FROM npc_spellclick_spells WHERE npc_entry=9
+PASS  3  db  1 == 1  SELECT COUNT(*) FROM conditions WHERE SourceTypeOrReferenceI
+PASS  4  db  6 == 6  SELECT COUNT(*) FROM smart_scripts WHERE source_type=0 AND e
+PASS  5  db  0 == 0  SELECT COUNT(*) FROM smart_scripts WHERE source_type=0 AND e
+PASS  6  db  0 == 0  SELECT npcflag & 3 FROM creature_template WHERE entry=94238
+PASS  7  db  1 == 1  SELECT COUNT(*) FROM quest_template_addon WHERE ID=40216 AND
+PASS  8  db  7 == 7  SELECT COUNT(*) FROM spell_script_names WHERE ScriptName='sp
+PASS  9  log  0 == 0  quest_a_hunter_at_heart|spell_hunting_skill_credit
+PASS  10  log  0 == 0  Entry (94149|94151|94198|94238|96146|97341|99481|99571) 
+PASS  11  log  0 == 0  (creature|Creature|NpcEntry|npc_entry)[^0-9]{0,12}(94238|961
+check: 11 passed, 0 failed
+verdict: ok

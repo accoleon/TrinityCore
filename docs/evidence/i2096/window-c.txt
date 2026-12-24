@@ -1,0 +1,6 @@
+17034:INFO WTH reply req=9 player=Trapper ok=1 json={"classification":"normal","exists":true,"guid":"Creature-0-52516-1220-7079596-97341-1437FEEA22","health":"<secret>","healthMax":"<secret>","isPlayer":false,"level":28,"name":"Poorly Set Trap","reaction":4}
+17045:INFO WTH reply req=13 player=Trapper ok=1 json={"results":[{"e":["UNIT_SPELLCAST_SUCCEEDED player Cast-3-16493-1220-11637799-192535-BE040A12E7 192535 CastBar-BF242BAE171C6B0B"],"f":0}]}
+17048:INFO WTH reply req=15 player=Trapper ok=1 json={"action":"cleartarget","exists":false,"isSelf":false,"secure":true}
+17051:INFO WTH reply req=17 player=Trapper ok=1 json={"classification":"normal","exists":true,"guid":"Creature-0-25807-1220-16405228-97341-B70593C6E8","health":"<secret>","healthMax":"<secret>","isPlayer":false,"level":28,"name":"Poorly Set Trap","reaction":4}
+
+Trapper objective rows for 40216 (saveall), before the interact: objective 1 = 1 only; after: objective 0 (97441 x38) = 4, objective 1 = 1.
