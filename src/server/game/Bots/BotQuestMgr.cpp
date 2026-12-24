@@ -2383,8 +2383,8 @@ void BotQuestMgr::ClearHuntPoints(State& state)
 
 namespace
 {
-    /// The spawns, in the bot's phases and within reach of (\a x, \a y), of the creatures the kill rows [\a first, \a end) name,
-    /// nearest first.
+    /// The spawns, in the bot's phases and within reach of (\a x, \a y), of the creatures the kill rows [\a first, \a end) name
+    /// or their progress bar counts, nearest first.
     void AddSpawnHuntSpots(Player* bot, std::vector<BotGuideStep> const& steps, uint32 first, uint32 end, float x, float y,
         std::function<void(float, float, float)> const& add)
     {
@@ -2394,7 +2394,12 @@ namespace
         {
             if (steps[row].Action != BotGuideAction::Kill && steps[row].Action != BotGuideAction::Mob)
                 continue;
-            for (uint32 entry : steps[row].NpcEntries())
+            // A row that names no creature id hunts what fills the progress bar its objective is or belongs to.
+            std::vector<uint32> entries = steps[row].NpcEntries();
+            if (entries.empty() && steps[row].QuestId)
+                AddProgressBarKillTargets(bot, steps[row].QuestId, GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(steps[row].QuestId),
+                    steps[row].ObjectiveIndex), entries);
+            for (uint32 entry : entries)
                 for (BotCreatureSpawnPoint const& spawn : GetCreatureSpawnPoints(entry))
                 {
                     float const d = std::hypot(spawn.X - x, spawn.Y - y);

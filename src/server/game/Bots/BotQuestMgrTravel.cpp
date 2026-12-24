@@ -226,7 +226,8 @@ namespace BotQuestDetail
             || step.ObjectiveIndex < 1 || !step.HasCoordinate() || (step.HasMapId && step.MapId != bot->GetMapId())
             || bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_INCOMPLETE)
             return false;
-        QuestObjective const* const own = GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex);
+        Quest const* const quest = sObjectMgr->GetQuestTemplate(step.QuestId);
+        QuestObjective const* const own = GetGuideQuestObjective(quest, step.ObjectiveIndex);
         if (!own || own->Type != QUEST_OBJECTIVE_MONSTER || own->ObjectID <= 0 || bot->GetQuestObjectiveData(*own) >= own->Amount
             || !SpellClickIsTheCredit(uint32(own->ObjectID)))
             return false;
@@ -236,6 +237,13 @@ namespace BotQuestDetail
         {
             if (clickEntry == uint32(own->ObjectID))
                 return false;
+            // A creature that is also an objective of its own, already counted, is not clicked again.
+            if (std::ranges::any_of(quest->Objectives, [&](QuestObjective const& objective)
+                {
+                    return objective.Type == QUEST_OBJECTIVE_MONSTER && objective.ObjectID == int32(clickEntry)
+                        && bot->GetQuestObjectiveData(objective) >= objective.Amount;
+                }))
+                continue;
             for (BotCreatureSpawnPoint const& spawn : GetCreatureSpawnPoints(clickEntry))
             {
                 if (IsSpawnNearStepPoint(step, spawn.Map, spawn.X, spawn.Y))
@@ -2610,7 +2618,10 @@ namespace BotQuestDetail
     bool SpellClickIsTheCredit(uint32 creditEntry)
     {
         return GetSpellClickCreditIndex().contains(creditEntry)
-            && std::ranges::all_of(GetKillCreditCreatures(creditEntry), [creditEntry](uint32 killer) { return killer == creditEntry; });
+            && std::ranges::all_of(GetKillCreditCreatures(creditEntry), [creditEntry](uint32 killer)
+            {
+                return killer == creditEntry || SpellClickCreditsEntry(killer, creditEntry);
+            });
     }
 
     bool SpellClickCreditsEntry(uint32 clickNpc, uint32 creditEntry)

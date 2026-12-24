@@ -2140,10 +2140,10 @@ namespace
         });
         return targets;
     }
+}
 
-    /// The creatures whose deaths fill \a questId's progress bar when \a objective is that bar or one of its parts:
-    /// for every PART_OF_PROGRESS_BAR MONSTER objective with a share of the bar and still below its Amount, the creatures crediting it, appended to
-    /// \a targets after what is already there. A guide row names one creature of the bar; the bar fills from any of them.
+namespace BotQuestDetail
+{
     void AddProgressBarKillTargets(Player* bot, uint32 questId, QuestObjective const* objective, std::vector<uint32>& targets)
     {
         if (!bot || !questId || !objective)
@@ -2165,7 +2165,10 @@ namespace
                     targets.push_back(entry);
         }
     }
+}
 
+namespace
+{
     /// The gameobjects whose use fills \a questId's progress bar when \a objective is that bar or one of its parts: for
     /// every PART_OF_PROGRESS_BAR objective still below its Amount, the object of a GAMEOBJECT part and the loot sources
     /// of an ITEM part's item, appended to \a targets after what is already there. A guide row names one object of the

@@ -277,6 +277,10 @@ namespace BotQuestDetail
     /// Part of BuildCreatureIndexes: the creatures a spell summons as the caster's own.
     void BuildOwnedSummonIndex();
     std::vector<uint32> const& GetKillCreditCreatures(uint32 creditEntry);
+    /// The creatures whose deaths fill \a questId's progress bar when \a objective is that bar or one of its parts:
+    /// for every PART_OF_PROGRESS_BAR MONSTER objective with a share of the bar and still below its Amount, the creatures crediting it, appended to
+    /// \a targets after what is already there. A guide row names one creature of the bar; the bar fills from any of them.
+    void AddProgressBarKillTargets(Player* bot, uint32 questId, QuestObjective const* objective, std::vector<uint32>& targets);
 
     /// The rule behind both the ledger detail and the quest-item path: an incomplete MONSTER
     /// objective whose creature entry has no spawn anywhere *and* which no `creature_template`
@@ -309,7 +313,7 @@ namespace BotQuestDetail
     /// Credit entry -> the (spellclick creature entry, click spell) pairs whose click gives it: by the spell's
     /// kill-credit effect, or by the clicked creature's own SmartAI on the click or on the spell's hit.
     std::unordered_map<uint32, std::vector<std::pair<uint32, uint32>>> const& GetSpellClickCreditIndex();
-    /// True when a spell click gives \a creditEntry's credit and no other creature's death does.
+    /// True when a spell click gives \a creditEntry's credit and every creature whose death would give it is one to click for it.
     bool LaterRowHoldsObjective(BotGuideRoute const& route, uint32 index, BotGuideStep const& step);
     bool SpellClickIsTheCredit(uint32 creditEntry);
 
