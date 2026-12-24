@@ -650,14 +650,16 @@ bool BotQuestMgr::StageAtStep(Player* bot, std::string const& key, uint32 stepOr
         return false;
     }
 
-    // Refuse a stage that leaves no quest step with work for the bot. A step whose `only`
+    // Refuse a stage that leaves neither a quest step nor an unmet `ding` gate with work for the bot. A step whose `only`
     // condition excludes the bot is skipped at entry (cond only=false), so it is no work either.
     {
         bool anyWork = false;
         for (size_t i = at; i < route->Steps.size() && !anyWork; ++i)
         {
             BotGuideStep const& st = route->Steps[i];
-            if (st.QuestId && BoundRowApplies(bot, st) && !IsStepSatisfied(bot, st, st.QuestId))
+            if (((st.QuestId && !IsStepSatisfied(bot, st, st.QuestId))
+                    || (st.Action == BotGuideAction::Ding && bot->GetLevel() < st.DingLevel))
+                && BoundRowApplies(bot, st))
                 anyWork = true;
         }
         if (!anyWork)
