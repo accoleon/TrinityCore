@@ -125,6 +125,8 @@ public:
     /// Whether \a bot, sheltered while the party seeks, stays in its shelter under \a hazard for now: a creature's cast at an area whose
     /// strike is farther off than the walk out of it (`BotShelterPlan::StaysUnder`).
     static bool StaysUnder(Player* bot, BotHazard::Hazard const& hazard);
+    /// Whether the hazard is on or comes within EXPOSED_MS while \a bot stands in its area outside every shelter.
+    static bool Exposed(Player* bot);
     /// Whether the hazard is on, or starts before \a bot could still wait and reach its shelter in time: its walk then goes on into
     /// a pack nobody has pulled.
     static bool EntersNow(Player* bot);

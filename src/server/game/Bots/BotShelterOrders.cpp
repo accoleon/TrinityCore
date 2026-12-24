@@ -64,6 +64,7 @@ namespace
     constexpr float OPEN_TOGETHER_YD = 40.0f;  // the party is together at the edge of an area nobody is in: in the healer's reach
     constexpr std::size_t LEAVE_SHELTERS = 3; // the shelters nearest a pack that are path-tested as the fight's shelter
     constexpr float INSIDE_MARGIN_YD = 1.0f; // a member this far inside the rim has arrived
+    constexpr uint32 EXPOSED_MS = 15000;    // the hazard this near: time to break a prison and to walk to a shelter
     using BotShelterPlan::ON_SPOT_YD;       // or this near its spot
     constexpr uint32 PRISON_WALK_MAX_MS = 6000;  // a longer walk to a shelter does not start the seek for a prison earlier
     constexpr uint32 PRISON_LOOK_MS = BotShelterPlan::PRISON_HELD_MS + PRISON_WALK_MAX_MS + BotShelterPlan::PRISON_SPARE_MS;
@@ -505,8 +506,11 @@ namespace
     {
         bool const isTank = run.Tank == bot->GetGUID();
         BotShelterPlan::IdleReach const idle = IdleOf(bot, run);
-        // A member whose spot a hazard took looks for another part of the same shelter first.
-        bool const moved = replaced && !replaced->Shelter.Wait && Stands(replaced->Shelter, state);
+        // A member whose spot a hazard took looks for another part of the same shelter first, one on its way to another shelter than the
+        // tank's for the tank's.
+        Order const* const lead = isTank ? nullptr : OpenOf(board, run.Tank);
+        bool const again = replaced && !replaced->Shelter.Wait && Stands(replaced->Shelter, state);
+        bool const moved = again && (replaced->Shelter.Arrived || !lead || lead->Shelter.Wait || lead->Shelter.Index == replaced->Shelter.Index);
         int32 index = moved ? replaced->Shelter.Index
             : ShelterAt(state.shelters, bot->GetPositionX(), bot->GetPositionY(), INSIDE_MARGIN_YD);
         float yd = 0.0f;
@@ -524,6 +528,11 @@ namespace
                     via = "tank";
                 }
             }
+        if (index < 0 && again)
+        {
+            index = replaced->Shelter.Index;
+            via = "hazard";
+        }
         if (index < 0)
         {
             index = NearestByPath(bot, state, idle, [](BotShelterEllipse const&) { return true; }, yd);
@@ -634,6 +643,21 @@ namespace
             .UInt("order_id", issued.Id).UInt("replaces", issued.Replaces).Emit();
     }
 
+    /// Whether \a bot, on its way to the shelter of \a f, looks again for the tank's: the tank's order leads to another one, and \a bot gets
+    /// there before the hazard. Asked every WAIT_PLAN_MS.
+    bool JoinsTank(BotOrder::Board& board, Player* bot, Run const& run, BotShelterState const& state, BotOrder::ShelterFields& f, uint32 now)
+    {
+        if (run.Tank == bot->GetGUID() || f.Arrived || !state.msUntilWind || getMSTimeDiff(f.PlanMs, now) < WAIT_PLAN_MS)
+            return false;
+        Order const* const tankOrder = OpenOf(board, run.Tank);
+        if (!tankOrder || tankOrder->Shelter.Wait || tankOrder->Shelter.Index == f.Index || std::size_t(tankOrder->Shelter.Index) >= state.shelters.size())
+            return false;
+        f.PlanMs = now;
+        BotShelterEllipse const& e = state.shelters[tankOrder->Shelter.Index];
+        float yd = 0.0f;
+        return PathYd(bot, e.X, e.Y, GroundZ(bot, e.X, e.Y, bot->GetPositionZ()), yd) && WalkMs(bot, yd) <= state.msUntilWind;
+    }
+
     /// Checks \a bot's open shelter order against the hazards round it: a spot or walk a hazard took is replaced, a waiting
     /// member gets a shelter once one is hazard-free.
     void Recheck(BotOrder::Board& board, Player* bot, Run const& run, BotShelterState const& state, uint64 id, uint32 now)
@@ -662,13 +686,15 @@ namespace
         goal.HasLeg = f.HasLeg;
         goal.Leg = { f.LegX, f.LegY };
         goal.Side = f.Side;
-        if (stands && BotShelterPlan::Keep(view, goal))
+        bool const keeps = stands && BotShelterPlan::Keep(view, goal);
+        if (keeps)
         {
             SetLeg(bot, goal, f);
-            return;
+            if (!JoinsTank(board, bot, run, state, f, now))
+                return;
         }
         std::optional<Order> next = Pick(board, bot, run, state, now, order);
-        if (!next)
+        if (!next || (keeps && (next->Shelter.Wait || next->Shelter.Index == f.Index)))
             return;
         board.SetState(*order, OrderState::Cancelled, stands ? Reason::Hazard : Reason::NeedGone, now);
         Issue(board, bot, run, state, std::move(*next), now);
@@ -1248,6 +1274,14 @@ ObjectGuid BotShelterOrders::ShelterEffect(Player* bot)
     if (!order || order->Shelter.Wait || !ReadState(bot->GetMap(), party.RunOf(), state) || std::size_t(order->Shelter.Index) >= state.shelters.size())
         return ObjectGuid::Empty;
     return state.shelters[order->Shelter.Index].Effect;
+}
+
+bool BotShelterOrders::Exposed(Player* bot)
+{
+    PartyRef const ref(bot);
+    BotShelterState state;
+    return ref && ReadState(bot->GetMap(), ref.RunOf(), state) && state.msUntilWind <= EXPOSED_MS && state.Reaches(bot->GetAreaId(), bot->GetPositionX())
+        && ShelterAt(state.shelters, bot->GetPositionX(), bot->GetPositionY(), 0.0f) < 0;
 }
 
 bool BotShelterOrders::WindMeets(Player* tank, Unit* target, uint32 stayMs /*= 0*/, float reachYd /*= 0.0f*/)

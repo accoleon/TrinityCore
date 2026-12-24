@@ -542,7 +542,7 @@ namespace BotOrder
         float LegZ = 0.0f;
         int32 Side = 0;                 // the side round the hazard the waypoint lies on
         uint32 Hazards = 0;             // the hazard shapes round the member when the order was given
-        uint32 PlanMs = 0;              // when the controller last looked for a shelter for a waiting member
+        uint32 PlanMs = 0;              // when the controller last looked for another shelter for a member that waits or walks to one apart from the tank's
         float WalkX = 0.0f;             // the point the member was last sent to (the executor's)
         float WalkY = 0.0f;
     };
