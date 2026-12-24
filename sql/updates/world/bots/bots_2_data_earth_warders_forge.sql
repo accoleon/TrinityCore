@@ -18,4 +18,5 @@ INSERT INTO `gameobject` (`guid`, `id`, `map`, `position_x`, `position_y`, `posi
 
 DELETE FROM `gameobject_loot_template` WHERE `Entry`=110902;
 INSERT INTO `gameobject_loot_template` (`Entry`, `ItemType`, `Item`, `QuestRequired`, `MaxCount`, `Comment`) VALUES
+(110902, 0, 191659, 1, 1, 'Cindershard Coal'),
 (110902, 0, 192548, 1, 2, 'Cindershard Coal');

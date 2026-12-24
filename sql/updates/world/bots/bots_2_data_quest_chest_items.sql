@@ -3,8 +3,8 @@
 DELETE FROM `gameobject_loot_template` WHERE (`Entry`, `ItemType`, `Item`) IN (
     (1853, 0, 59145), (9819, 0, 49207), (9820, 0, 49207), (9676, 0, 49207), (28398, 0, 52483), (49566, 0, 102491),
     (56754, 0, 118617), (56755, 0, 118618), (56756, 0, 118619), (65904, 0, 136791), (65905, 0, 136792), (65906, 0, 136793),
-    (66866, 0, 138394), (71309, 0, 143836), (79218, 0, 155856), (110417, 0, 191138), (110902, 0, 191659),
-    (120965, 0, 211863), (417136, 0, 223896), (417138, 0, 223896), (136462, 0, 256685));
+    (66866, 0, 138394), (71309, 0, 143836), (79218, 0, 155856), (110417, 0, 191138),
+    (120965, 0, 211863), (136462, 0, 256685));
 INSERT INTO `gameobject_loot_template` (`Entry`, `ItemType`, `Item`, `Chance`, `QuestRequired`, `LootMode`, `GroupId`, `MinCount`, `MaxCount`, `Comment`) VALUES
 (1853, 0, 59145, 100, 1, 1, 0, 1, 1, 'Bloodsail Orders'),
 (9819, 0, 49207, 100, 1, 1, 0, 1, 1, 'Azsharite Formation'),
@@ -22,10 +22,7 @@ INSERT INTO `gameobject_loot_template` (`Entry`, `ItemType`, `Item`, `Chance`, `
 (71309, 0, 143836, 100, 1, 1, 0, 1, 1, 'Tri-Disc of Fire'),
 (79218, 0, 155856, 100, 1, 1, 0, 1, 1, 'Weathered Supply Crate'),
 (110417, 0, 191138, 100, 1, 1, 0, 1, 1, 'Clinging Gustbloom'),
-(110902, 0, 191659, 100, 1, 1, 0, 1, 1, 'Cindershard Coal'),
 (120965, 0, 211863, 100, 1, 1, 0, 1, 1, 'Sizzling Magma Core'),
-(417136, 0, 223896, 100, 1, 1, 0, 1, 1, 'Intriguing Scrap'),
-(417138, 0, 223896, 100, 1, 1, 0, 1, 1, 'Intriguing Scrap'),
 (136462, 0, 256685, 100, 1, 1, 0, 1, 1, 'Fallen Hunter');
 
 -- Fallen Hunter (quest 93094, six of item 256685): the six points of the RestedXP guide, on the navmesh.
