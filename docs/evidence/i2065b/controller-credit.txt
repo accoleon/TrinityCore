@@ -1,0 +1,15 @@
+     src       quest  n  bots
+-------------  -----  -  ----
+mechanic_skip  86655  6     6
+mechanic_skip  90818  6     2
+mechanic_skip  90819  2     2
+mechanic_skip  92869  2     2
+mechanic_skip  92870  2     2
+mechanic_skip  93051  4     2
+         ev                   kind          quest  entry   outcome   n    credit
+---------------------  -------------------  -----  ------  -------  ----  ------
+Guide.interact.gossip  bound_step           86723  236659              6       1
+Guide.interact.talk    interacting          92450  251258           2045       0
+Guide.interact.use     spawnless_objective  86721  536906             48       1
+Guide.interact.use     spawnless_objective  86721  536910             12       1
+Guide.interact.use     spawnless_objective  89199  527222              1       1

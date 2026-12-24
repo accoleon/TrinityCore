@@ -1,4 +1,4 @@
-# Ziclient played the four quests with clicks and fights; the client's own quest log answers.
+# Ziclient, the client character of an earlier run of atalaman-end.stage, played the four quests with clicks and fights; its own quest log answers.
 expect 'eval return UnitName("player")' 'results[0]' == Ziclient
 expect 'eval return C_QuestLog.IsQuestFlaggedCompleted(86721)' 'results[0]' == true
 expect 'eval return C_QuestLog.IsQuestFlaggedCompleted(86712)' 'results[0]' == true

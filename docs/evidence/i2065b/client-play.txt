@@ -1,0 +1,44 @@
+WTH reply req=10 player=Zhclient ok=1 json={"results":[{"g":false,"id":86721,"n":false,"q":true}]}
+WTH reply req=13 player=Zhclient ok=1 json={"results":[["Zul'jan: I swear to de ancestors I will throw you over my shoulder and carry you if you don't leave now.","Loa Speaker Kinduru: Hah! That's what I used to tell you when you were a child!","Zul'jan: Zul'jan groans with frustration."]]}
+WTH reply req=76 player=Zhclient ok=1 json={"results":[{"86712":[false,false,{}],"86721":[true,false,[0]],"86722":[false,false,{}],"86723":[false,false,{}]}]}
+WTH reply req=103 player=Zhclient ok=1 json={"results":[{"86712":[false,false,[0]],"86721":[true,false,[1]],"86722":[false,false,{}],"86723":[false,false,[0]]}]}
+WTH reply req=9 player=Ziclient ok=1 json={"results":[{"g":false,"id":86721,"n":false,"q":true}]}
+WTH reply req=18 player=Ziclient ok=1 json={"results":[{"86712":[false,false,{}],"86721":[true,false,[1]],"86722":[false,false,{}],"86723":[false,false,{}]}]}
+WTH reply req=24 player=Ziclient ok=1 json={"results":[{"86712":[false,false,[0]],"86721":[true,false,[2]],"86722":[false,false,{}],"86723":[false,false,[0]]}]}
+WTH reply req=30 player=Ziclient ok=1 json={"results":[{"86712":[false,false,[0]],"86721":[true,false,[3]],"86722":[false,false,{}],"86723":[false,false,[0]]}]}
+WTH reply req=36 player=Ziclient ok=1 json={"results":[{"86712":[false,false,[0]],"86721":[true,false,[4,0]],"86722":[false,false,{}],"86723":[false,false,[0]]}]}
+WTH reply req=37 player=Ziclient ok=1 json={"results":[["Zul'jan: I swear to de ancestors I will throw you over my shoulder and carry you if you don't leave now."]]}
+WTH reply req=38 player=Ziclient ok=1 json={"results":[["Zul'jan: I swear to de ancestors I will throw you over my shoulder and carry you if you don't leave now."]]}
+WTH reply req=44 player=Ziclient ok=1 json={"results":[["Zul'jan: Gokinye! Help me put this fire out--now!"]]}
+WTH reply req=49 player=Ziclient ok=1 json={"results":[{"86712":[false,false,[0]],"86721":[true,false,[4,1]],"86722":[false,false,{}],"86723":[false,false,[0]]}]}
+WTH reply req=53 player=Ziclient ok=1 json={"results":[{"g":false,"id":86721,"n":false,"q":true}]}
+WTH reply req=55 player=Ziclient ok=1 json={"results":[{"86712":[false,false,[0]],"86721":[false,true,[0]],"86722":[false,false,{}],"86723":[false,false,[0]]}]}
+WTH reply req=59 player=Ziclient ok=1 json={"results":[{"g":false,"id":86712,"n":false,"q":true}]}
+WTH reply req=61 player=Ziclient ok=1 json={"results":[["Benvis Bladespatter: You no gettin' to Mor'duun! You be a corpse present to Xal'atath instead!","Zul'jarra: Lightwood or no, our people need rescuin', Jan. Take de elf and look for survivors.","Zul'jan: Fine. Paladin, take de weapons. Arm any Amani you find."]]}
+WTH reply req=62 player=Ziclient ok=1 json={"results":[{"86712":[true,false,[0]],"86721":[false,true,[0]],"86722":[false,false,{}],"86723":[false,false,[0]]}]}
+WTH reply req=67 player=Ziclient ok=1 json={"results":[{"86712":[true,false,[1]],"86721":[false,true,[0]],"86722":[false,false,{}],"86723":[false,false,[0]]}]}
+WTH reply req=81 player=Ziclient ok=1 json={"results":[{"86712":[true,false,[1]],"86721":[false,true,[0]],"86722":[false,false,{}],"86723":[false,false,[0]]}]}
+WTH reply req=106 player=Ziclient ok=1 json={"results":[{"86712":[true,false,[2]],"86721":[false,true,[0]],"86722":[false,false,{}],"86723":[false,false,[0]]}]}
+WTH reply req=123 player=Ziclient ok=1 json={"results":[{"86712":[true,false,[3]],"86721":[false,true,[0]],"86722":[false,false,{}],"86723":[false,false,[0]]}]}
+WTH reply req=129 player=Ziclient ok=1 json={"results":[{"86712":[true,false,[3]],"86721":[false,true,[0]],"86722":[false,false,{}],"86723":[false,false,[0]]}]}
+WTH reply req=154 player=Ziclient ok=1 json={"results":[{"86712":[true,false,[4]],"86721":[false,true,[0]],"86722":[false,false,{}],"86723":[false,false,[0]]}]}
+WTH reply req=179 player=Ziclient ok=1 json={"results":[{"86712":[true,false,[5]],"86721":[false,true,[0]],"86722":[false,false,{}],"86723":[false,false,[0]]}]}
+WTH reply req=204 player=Ziclient ok=1 json={"results":[{"86712":[true,false,[6]],"86721":[false,true,[0]],"86722":[false,false,{}],"86723":[false,false,[0]]}]}
+WTH reply req=218 player=Ziclient ok=1 json={"results":[{"86712":[true,false,[6]],"86721":[false,true,[0]],"86722":[false,false,{}],"86723":[false,false,[0]]}]}
+WTH reply req=224 player=Ziclient ok=1 json={"results":[{"86712":[true,false,[7]],"86721":[false,true,[0]],"86722":[false,false,{}],"86723":[false,false,[0]]}]}
+WTH reply req=230 player=Ziclient ok=1 json={"results":[{"86712":[true,false,[8]],"86721":[false,true,[0]],"86722":[false,false,{}],"86723":[false,false,[0]]}]}
+WTH reply req=248 player=Ziclient ok=1 json={"results":[{"g":false,"id":86712,"n":false,"q":true}]}
+WTH reply req=250 player=Ziclient ok=1 json={"results":[{"86712":[false,true,[0]],"86721":[false,true,[0]],"86722":[false,false,{}],"86723":[false,false,[0]]}]}
+WTH reply req=257 player=Ziclient ok=1 json={"results":[["Lady Liadrin: If we help eliminate the Twilight's Blade, the need for lightwood, and the raids into Eversong, will end.","Zul'jarra: We can end de threat inside and outside our gates. If you really want to join our fight, then come with me."]]}
+WTH reply req=258 player=Ziclient ok=1 json={"results":[{"86712":[false,true,[0]],"86721":[false,true,[0]],"86722":[true,false,{}],"86723":[false,false,[0]]}]}
+WTH reply req=264 player=Ziclient ok=1 json={"results":[["Zul'jarra: For your own safety, I suggest you keep your blade sheathed and stay close to me in Amani'Zar."]]}
+WTH reply req=271 player=Ziclient ok=1 json={"results":[{"86712":[false,true,[0]],"86721":[false,true,[0]],"86722":[false,true,{}],"86723":[false,false,[0]]}]}
+WTH reply req=276 player=Ziclient ok=1 json={"results":[["Zul'jarra: For your own safety, I suggest you keep your blade sheathed and stay close to me in Amani'Zar.","Zul'jarra: Come with me. De leaders of de forest tribes have gathered to discuss our war plan."]]}
+WTH reply req=277 player=Ziclient ok=1 json={"results":[{"86712":[false,true,[0]],"86721":[false,true,[0]],"86722":[false,true,{}],"86723":[true,false,[0]]}]}
+WTH reply req=293 player=Ziclient ok=1 json={"results":[{"86712":[false,true,[0]],"86721":[false,true,[0]],"86722":[false,true,{}],"86723":[true,false,[1]]}]}
+WTH reply req=295 player=Ziclient ok=1 json={"results":[["Zul'jarra: Atal'Aman has fallen.","Zul'jan: No thanks to all of you!","Kul'amara the Fierce: We are under attack. De Vilebranch--","Zul'jarra: No time for barin' our tusks. We need a plan. Torundo?","Torundo the Grizzled: Not many Amani made it back here.","Lilaju: De Revantusk also suffered heavy losses.","Tak'lejo: I have sent out a call to my people. We will see.","Lady Liadrin: Forgive me...","Lady Liadrin: But what about the loa? Can you not call upon them to aid you?","Torundo the Grizzled: De loa? Dey abandoned us long ago.","Zul'jan: We never needed them. We can rely on our own strength!","Zul'jarra: I ask again for your assistance. We've got to make a stand.","Zul'jarra: Make ready what you can."]]}
+WTH reply req=301 player=Ziclient ok=1 json={"results":[{"86712":[false,true,[0]],"86721":[false,true,[0]],"86722":[false,true,{}],"86723":[false,true,[0]]}]}
+WTH reply req=10 player=Zkclient ok=1 json={"results":[["Zul'jarra: Torundo, hold here until Zul'jan fires, den leave with de survivors in de confusion.","Torundo the Grizzled: We will fly on de winds of Akil'zon--like in de olden days."]]}
+WTH reply req=11 player=Zkclient ok=1 json={"results":[[[86715,true],[86712,true],[86718,true]]]}
+WTH reply req=15 player=Zkclient ok=1 json={"results":[{"g":false,"id":86712,"n":false,"q":true}]}
+WTH reply req=51 player=Zlclient ok=1 json={"results":[{"86712":[true,false,[8]],"86721":[false,true,{}],"86722":[false,false,{}],"86723":[false,false,{}]}]}

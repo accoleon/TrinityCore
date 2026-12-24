@@ -1,0 +1,4 @@
+PASS  2  db  16 == 16  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  3  log  0 == 0  9993[0-9][0-9][0-9][0-9]
+PASS  4  log  0 == 0  (Entry|entry|Creature|CreatureId|Quest|SourceEntry|Id):? ?(2
+check: 3 passed, 0 failed
