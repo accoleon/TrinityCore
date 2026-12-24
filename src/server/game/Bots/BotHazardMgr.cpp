@@ -3515,5 +3515,5 @@ bool BotHazard::HeldInStrike(Player* bot)
         if (BotRootBreak::Due(true, int32(strikesAtMs - now), ImpactLeadMs(bot, hazard), rootLeftMs))
             return true;
     }
-    return false;
+    return BotShelterOrders::HeldOutside(bot, rootLeftMs);
 }

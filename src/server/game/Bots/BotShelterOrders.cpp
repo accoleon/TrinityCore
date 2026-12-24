@@ -24,6 +24,7 @@
 #include "BotOutputModel.h"
 #include "BotPatrolOrders.h"
 #include "BotPullApproachOrders.h"
+#include "BotRootBreak.h"
 #include "BotShelterPlan.h"
 #include "CellImpl.h"
 #include "Creature.h"
@@ -68,6 +69,7 @@ namespace
     using BotShelterPlan::ON_SPOT_YD;       // or this near its spot
     constexpr uint32 PRISON_WALK_MAX_MS = 6000;  // a longer walk to a shelter does not start the seek for a prison earlier
     constexpr uint32 PRISON_LOOK_MS = BotShelterPlan::PRISON_HELD_MS + PRISON_WALK_MAX_MS + BotShelterPlan::PRISON_SPARE_MS;
+    constexpr uint32 FREES_HOLD_MS = 700;   // a member breaking a prison first is asked again every tick; its shelter order takes over this long after the last
     constexpr uint32 ENTER_SLACK_MS = 1000; // a member waiting before a pack on the way to its shelter goes in this long before it must
 
     char const* PhaseName(BotShelterState::Phase phase)
@@ -365,8 +367,14 @@ namespace
         BotShelterOrders::Party* operator->() const { return _party; }
         BotShelterOrders::Party& operator*() const { return *_party; }
         Run const& RunOf() const { return *_run; }
-        /// Whether the party seeks shelter and \a bot stands in the hazard's area.
-        bool Seeks(Player const* bot) const { return _party && _party->Active && _party->Seek && bot->GetAreaId() == _party->AreaId && bot->GetPositionX() >= _party->FromX; }
+        /// Whether the party seeks shelter and \a bot stands in the hazard's area; not while \a bot breaks a prison first.
+        bool Seeks(Player const* bot) const { return SeeksAtAll(bot) && !Frees(bot->GetGUID()); }
+        bool Frees(ObjectGuid bot) const
+        {
+            auto const it = _party->Members.find(bot);
+            return it != _party->Members.end() && it->second.FreesMs && getMSTimeDiff(it->second.FreesMs, getMSTime()) < FREES_HOLD_MS;
+        }
+        bool SeeksAtAll(Player const* bot) const { return _party && _party->Active && _party->Seek && bot->GetAreaId() == _party->AreaId && bot->GetPositionX() >= _party->FromX; }
         Order const* OrderOf(ObjectGuid bot) const { return OpenOf(_run.Controller()->OrderBoard(), bot); }
 
     private:
@@ -1171,6 +1179,53 @@ bool BotShelterOrders::OwnsMovement(Player* bot)
     // A member with no reachable shelter keeps following the tank.
     auto const it = party->Members.find(bot->GetGUID());
     return it == party->Members.end() || !it->second.None;
+}
+
+bool BotShelterOrders::Shelters(Player* bot)
+{
+    if (OwnsMovement(bot))
+        return true;
+    PartyRef const party(bot);
+    return party && bot->IsAlive() && party.SeeksAtAll(bot) && party.Frees(bot->GetGUID());
+}
+
+bool BotShelterOrders::TimeToFree(Player* bot, Unit const* prison, double ratePerSec)
+{
+    PartyRef const party(bot);
+    BotShelterState state;
+    if (!prison || !party || !bot->IsAlive() || !party.SeeksAtAll(bot) || party.RunOf().Tank == bot->GetGUID()
+        || !ReadState(bot->GetMap(), party.RunOf(), state) || state.phase == BotShelterState::Phase::Wind)
+        return false;
+    Order const* const order = party.OrderOf(bot->GetGUID());
+    if (!order || !order->Shelter.HasSpot)
+        return false;
+    return BotShelterPlan::FreesFirst(WalkMs(bot, bot->GetExactDist2d(prison)), double(prison->GetHealth()), ratePerSec,
+        WalkMs(bot, prison->GetExactDist2d(order->Shelter.X, order->Shelter.Y)), state.msUntilWind);
+}
+
+void BotShelterOrders::Frees(Player* bot)
+{
+    PartyRef const party(bot);
+    if (!party || !party.SeeksAtAll(bot))
+        return;
+    uint32 const now = getMSTime();
+    bool const fresh = !party.Frees(bot->GetGUID());
+    party->Members[bot->GetGUID()].FreesMs = now ? now : 1;
+    BotShelterState state;
+    if (fresh && ReadState(bot->GetMap(), party.RunOf(), state))
+        ShelterRow("frees", bot, party.RunOf(), state).Str("result", "prison_first").Emit();
+}
+
+bool BotShelterOrders::HeldOutside(Player* bot, int32 rootLeftMs)
+{
+    PartyRef const party(bot);
+    BotShelterState state;
+    if (!party || !bot->IsAlive() || !party.SeeksAtAll(bot) || !ReadState(bot->GetMap(), party.RunOf(), state)
+        || ShelterAt(state.shelters, bot->GetPositionX(), bot->GetPositionY(), 0.0f) >= 0)
+        return false;
+    Order const* const order = party.OrderOf(bot->GetGUID());
+    return order && order->Shelter.HasSpot && BotRootBreak::DueForShelter(state.phase == BotShelterState::Phase::Wind, state.msUntilWind,
+        WalkMs(bot, bot->GetExactDist2d(order->Shelter.X, order->Shelter.Y)), rootLeftMs);
 }
 
 bool BotShelterOrders::HoldsMember(Player* bot)

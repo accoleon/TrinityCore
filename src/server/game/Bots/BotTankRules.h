@@ -65,16 +65,22 @@ namespace BotTankRules
         bool StrikeReady = false;   // it is ready, paid for, in range and in sight
         bool StrikeAway = false;    // it cools down for longer than the puller needs to the pack (`StrikeComesLate`)
         bool FromAfar = false;      // the puller goes no nearer: the way ends out of the creature's notice, or the stand is behind it
+        bool Apart = false;         // a creature that fights only when it is hit stands beside this one: the walk goes on until the taunt or the pull reaches
     };
+    /// The area procs of a strike reach a creature this near the one struck.
+    constexpr float APART_YD = 12.0f;
     /// Whether a strike that is back in \a remainingSec comes after the puller has run the \a yd to the pack.
     constexpr bool StrikeComesLate(float remainingSec, float yd, float ydPerSec)
     {
         return remainingSec > yd / std::max(1.0f, ydPerSec);
     }
     /// The strikes come first and the puller runs on into the pack. The taunt and the pull are left for the creatures that go for a
-    /// member, but where the puller goes no nearer, its class has no such strike or the strike of this pack would come too late.
+    /// member, but where the puller goes no nearer, its class has no such strike, the strike of this pack would come too late, or the strike and
+    /// its procs would bring a creature that stays behind unless it is hit (\a Apart).
     constexpr DrawWith DrawsWith(DrawChoice const& choice)
     {
+        if (choice.Apart)
+            return DrawWith::Tool;
         if (choice.InArea >= AREA_DRAW_MIN)
             return DrawWith::Area;
         if (choice.StrikeReady)

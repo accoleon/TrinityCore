@@ -480,6 +480,9 @@ namespace
                     nearestYd = yd;
                 }
             }
+            // The fetch under way ends with its own spawn: another one is judged by its distance and the walk there.
+            if (!pick && fetching)
+                continue;
             if (!pick)
                 pick = nearest;
             if (!pick)

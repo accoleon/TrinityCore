@@ -1,0 +1,59 @@
+--- dungeon_guides/den-of-nalorakk.guide	2026-12-23 23:19:18.475820404 -0800
++++ /home/accoleon/wowmidnight/stacks/active/i1903cc/scratch/guides/den-of-nalorakk.guide	2026-12-23 23:55:29.791140709 -0800
+@@ -154,7 +154,7 @@
+ # The valley and Enduring Winter trash pulls.
+ pull 51 spawn 12195021,12195003,12195005,12195008,12195009,12195011,12195013,12195028,12195027,12195006,12195007,12195010,12195012,12195016,12195020,12195004,12195015,12195017,12195019,12195089,12195090 | reference pull 5: Curious Yearling x8, Earthwhisper Tender x3, Keen-Eyed Striker x2, Territorial Matriarch x3, Thornclaw Gatherer x5; 21 spawns, centre (4241, -5473), span 83 yd, link 40 yd
+ pull 52 spawn 11000501,11000532,11000519,11000537,11000517 | reference pull 5: Curious Yearling x3, Territorial Matriarch x2;  5 spawns, centre (4161, -4998), span 13 yd, link 40 yd
+-pull 61 spawn 12195022,12195023,12195024,12195031,12195034,12195035,12195032,12195033,12195041,12195042,12195043,12195039,12195040,12195047,12195049,12195048 | reference pull 6: Curious Yearling x6, Frostfang x5, Keen-Eyed Striker x1, Terra Rumbler x1, Territorial Matriarch x3; 16 spawns, centre (4301, -5620), span 98 yd, link 40 yd
++pull 61 spawn 12195022,12195031,12195034,12195035,12195032,12195033,12195041,12195039,12195040,12195047,12195049,12195048 | reference pull 6: Curious Yearling x2, Frostfang x5, Keen-Eyed Striker x1, Terra Rumbler x1, Territorial Matriarch x3; 12 spawns, centre (4301, -5620), span 98 yd, link 40 yd
+ pull 62 spawn 12195053,12195055,12195054,12195050 | reference pull 6: Frostfang x1, Terra Rumbler x3;  4 spawns, centre (4421, -5577), span 62 yd, link 40 yd
+ pull 71 spawn 12195067,12195066,12195068,12195069,12195064,12195062,12195063 | reference pull 7: Frostfang x3, Glacial Revenant x3, Terra Rumbler x1;  7 spawns, centre (4468, -5470), span 63 yd, link 40 yd
+ pull 72 spawn 12195052,12195056,12195057,12195058 | reference pull 7: Frigid Mauler x2, Glacial Revenant x1, Terra Rumbler x1;  4 spawns, centre (4424, -5518), span 31 yd, link 40 yd
+@@ -164,7 +164,7 @@
+ route keystone 15 spawn 11000566 | reference first hit 326-326 s, 7 forces: Earthwhisper Tender x1
+ route keystone 16 spawn 12195014,12195089,12195090,12195017,12195015,12195009,12195016,12195013,12195020,12195021,12195019,12195012,12195010,12195008,12195011 | reference first hit 520-530 s, 67 forces: Curious Yearling x4, Earthwhisper Tender x2, Keen-Eyed Striker x1, Territorial Matriarch x2, Thornclaw Gatherer x6
+ route keystone 17 spawn 12195027,12195028 | reference first hit 574-574 s, 14 forces: Earthwhisper Tender x1, Keen-Eyed Striker x1
+-route keystone 18 spawn 12195041,12195042,12195043,12195047,12195049,12195048 | reference first hit 651-653 s, 23 forces: Curious Yearling x2, Frostfang x3, Territorial Matriarch x1
++route keystone 18 spawn 12195041,12195047,12195049,12195048 | reference first hit 651-653 s, 23 forces: Frostfang x3, Territorial Matriarch x1
+ route keystone 19 spawn 12195050,12195051 | reference first hit 656-656 s, 10 forces: Frostfang x2
+ route keystone 20 spawn 12195052,12195057,12195056,12195058,12195065,12195059,12195061,12195060,12195091,12195092 | reference first hit 660-680 s, 93 forces: Avatar of Determination x1, Frigid Mauler x4, Frostfang x3, Glacial Revenant x1, Terra Rumbler x1
+ # The reference's second Bloodlust (679.7 s, after Sated ends) is on this Avatar of Determination pull; its third, at
+@@ -176,7 +176,7 @@
+ # The references that fight it leave route pulls 23 and 25 (40 forces) instead.
+ pull 1100 of blood spawn 12195014,12195003,12195006,12195005,12195004,12195007,12195089,12195090,12195020,12195019,12195021,12195015,12195016,12195017,12195028,12195027 | route blood pulls 10-15
+ stand chain 1100 tank | the tank stands at (4246, -5452) from 534 to 631 s
+-pull 1160 of blood spawn 12195022,12195023,12195024,12195031,12195032,12195033,12195035,12195034,12195041,12195042,12195043,12195049,12195047,12195048,12195051,12195050,12195052,12195057,12195058,12195056,12195070,12195069 | route blood pulls 16-22
++pull 1160 of blood spawn 12195022,12195031,12195032,12195033,12195035,12195034,12195041,12195049,12195047,12195048,12195051,12195050,12195052,12195057,12195058,12195056,12195070,12195069 | route blood pulls 16-22
+ stand chain 1160 tank | the tank walks east through the packs and stands at (4424, -5508) from 677 to 768 s
+ pull 1230 of blood spawn 12195060,12195059,12195061,12195092,12195091,12195064,12195062,12195063 | route blood pulls 23 and 24
+ stand chain 1230 tank | the tank stands at (4458, -5457) from 777 to 832 s
+@@ -189,9 +189,9 @@
+ route keystone/blood 13 spawn 12195020,12195019,12195021 | reference first hit 535-536 s, 17 forces: Earthwhisper Tender x1, Thornclaw Gatherer x2
+ route keystone/blood 14 spawn 12195015,12195016,12195017 | reference first hit 538-539 s, 19 forces: Earthwhisper Tender x1, Keen-Eyed Striker x1, Thornclaw Gatherer x1
+ route keystone/blood 15 spawn 12195028,12195027 | reference first hit 538-594 s, 14 forces: Earthwhisper Tender x1, Keen-Eyed Striker x1
+-route keystone/blood 16 spawn 12195022,12195023,12195024 | reference first hit 644 s, 8 forces: Curious Yearling x2, Territorial Matriarch x1 (the two Curious Yearlings are linked, not in the log)
++route keystone/blood 16 spawn 12195022 | reference first hit 644 s, 8 forces: Territorial Matriarch x1 (her two Curious Yearlings stay at their spawns)
+ route keystone/blood 17 spawn 12195031,12195032,12195033,12195035,12195034 | reference first hit 651-653 s, 18 forces: Curious Yearling x2, Frostfang x2, Territorial Matriarch x1 (one Curious Yearling is linked)
+-route keystone/blood 18 spawn 12195041,12195042,12195043 | reference first hit 654 s, 8 forces: Curious Yearling x2, Territorial Matriarch x1 (the two Curious Yearlings are linked)
++route keystone/blood 18 spawn 12195041 | reference first hit 654 s, 8 forces: Territorial Matriarch x1 (her two Curious Yearlings stay at their spawns)
+ route keystone/blood 19 spawn 12195049,12195047,12195048 | reference first hit 662 s, 15 forces: Frostfang x3
+ route keystone/blood 20 spawn 12195051,12195050 | reference first hit 671 s, 10 forces: Frostfang x2
+ route keystone/blood 21 spawn 12195052,12195057,12195058,12195056 | reference first hit 676-679 s, 32 forces: Frigid Mauler x2, Glacial Revenant x1, Terra Rumbler x1
+@@ -206,7 +206,7 @@
+ lust route blood/21 | the reference Heroism at 685 s
+ pull 2120 of wide spawn 12195089,12195090,12195014,12195003,12195006,12195005,12195004,12195007,12195015,12195016,12195017,12195028,12195027,12195020,12195019,12195021 | route wide pulls 12-17
+ stand chain 2120 tank | the reference stands at (4237, -5475)
+-pull 2170 of wide spawn 12195031,12195032,12195033,12195035,12195034,12195041,12195042,12195043,12195049,12195047,12195048,12195051,12195050,12195052,12195057,12195058,12195056,12195065,12195060,12195059,12195061,12195092,12195091,12195070,12195069 | route wide pulls 18-25
++pull 2170 of wide spawn 12195031,12195032,12195033,12195035,12195034,12195041,12195049,12195047,12195048,12195051,12195050,12195052,12195057,12195058,12195056,12195065,12195060,12195059,12195061,12195092,12195091,12195070,12195069 | route wide pulls 18-25
+ stand chain 2170 tank | the snow field as one gather
+ pull 2250 of wide spawn 12195071,12195072,12195078,12195077,12195085,12195086,12195084,12195087 | route wide pulls 26-29
+ stand chain 2250 tank | the ridge as one gather: the reference stands at (4514, -5305)
+@@ -218,7 +218,7 @@
+ route keystone/wide 16 spawn 12195028,12195027 | reference first hit 528 s, 14 forces: Earthwhisper Tender x1, Keen-Eyed Striker x1
+ route keystone/wide 17 spawn 12195020,12195019,12195021 | reference first hit 534 s, 17 forces: Earthwhisper Tender x1, Thornclaw Gatherer x2
+ route keystone/wide 18 spawn 12195031,12195032,12195033,12195035,12195034 | reference first hit 615 s, 18 forces: Curious Yearling x2, Frostfang x2, Territorial Matriarch x1
+-route keystone/wide 19 spawn 12195041,12195042,12195043 | reference first hit 620 s, 8 forces: Curious Yearling x2, Territorial Matriarch x1
++route keystone/wide 19 spawn 12195041 | reference first hit 620 s, 8 forces: Territorial Matriarch x1 (her two Curious Yearlings stay at their spawns)
+ route keystone/wide 20 spawn 12195049,12195047,12195048 | reference first hit 627 s, 15 forces: Frostfang x3
+ route keystone/wide 21 spawn 12195051,12195050 | reference first hit 633 s, 10 forces: Frostfang x2
+ route keystone/wide 22 spawn 12195052,12195057,12195058,12195056 | reference first hit 640 s, 32 forces: Frigid Mauler x2, Glacial Revenant x1, Terra Rumbler x1

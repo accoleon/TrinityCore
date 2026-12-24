@@ -50,6 +50,7 @@ public:
     {
         bool None = false;          // no shelter is reachable: the member follows as usual
         bool HoldLogged = false;    // the member's row as the hazard starts is written
+        uint32 FreesMs = 0;         // when it last was on its way to break a member's prison first, getMSTime() (`Frees`)
     };
 
     /// One member's wait at the edge of the hazard's area (`Execute`).
@@ -119,6 +120,16 @@ public:
     /// Whether \a bot is walking into its shelter or holding there. The follow layer (`BotAI::UpdateInstanceParty`) and the
     /// spacing step-aside yield while this holds; the party assist does not.
     static bool OwnsMovement(Player* bot);
+    /// `OwnsMovement`, also while \a bot breaks a prison first (`Frees`).
+    static bool Shelters(Player* bot);
+    /// Whether \a bot, a damage dealer dealing \a ratePerSec, breaks \a prison and is in its shelter before the hazard comes
+    /// (`BotShelterPlan::FreesFirst`). False when the party does not seek shelter.
+    static bool TimeToFree(Player* bot, Unit const* prison, double ratePerSec);
+    /// \a bot is on its way to break a prison: until FREES_HOLD_MS after the last call its shelter order leaves its movement to its fight.
+    static void Frees(Player* bot);
+    /// Whether a root of \a rootLeftMs (-1: it has no end) keeps \a bot out of the shelter it has a spot in when the hazard comes, or while it is
+    /// there (`BotRootBreak::DueForShelter`).
+    static bool HeldOutside(Player* bot, int32 rootLeftMs);
     /// Whether \a bot, a member other than the tank, has a spot in a shelter while the party seeks: the shelter order alone moves it, to
     /// the spot and there until the hazard has passed. The pull chain's waits and the strafe for a cast yield to it.
     static bool HoldsMember(Player* bot);

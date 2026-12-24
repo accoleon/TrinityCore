@@ -311,7 +311,7 @@ namespace BotTargetPlan
         {
             for (Reach const& reach : dealer.Reaches)
                 if (reach.Enemy == enemy)
-                    return dealer.Held && !reach.FromSpot ? nullptr : &reach;
+                    return dealer.Held && !reach.FromSpot && !reach.Frees ? nullptr : &reach;
             return nullptr;
         }
     }
@@ -671,6 +671,15 @@ namespace BotTargetPlan
                     give(*best, *caster, TargetRole::Escort, uint8(round + 1), 0, 0.0f);
                     ++escorting;
                 }
+            // A rooted dealer beside a prison breaks it, its own among them.
+            auto const breaksPrison = [&](Dealer const& dealer)
+            {
+                return dealer.Rooted && std::any_of(party.Enemies.begin(), party.Enemies.end(), [&](Enemy const& enemy)
+                {
+                    Reach const* const reach = enemy.Prison && enemy.Health ? ReachOf(dealer, enemy.Guid) : nullptr;
+                    return reach && reach->FromSpot && !Refused(lane, dealer.Bot, enemy.Guid, now);
+                });
+            };
             for (Enemy const* caster : guards)
             {
                 if (guarding >= maxGuards)
@@ -692,7 +701,7 @@ namespace BotTargetPlan
                 float bestYd = 0.0f;
                 for (Dealer const* dealer : free)
                 {
-                    if (dealer->Ranged || !dealer->Kicks || taken.count(dealer->Bot) || shared.count(dealer->Bot) || Refused(lane, dealer->Bot, caster->Guid, now)
+                    if (dealer->Ranged || !dealer->Kicks || taken.count(dealer->Bot) || shared.count(dealer->Bot) || breaksPrison(*dealer) || Refused(lane, dealer->Bot, caster->Guid, now)
                         || (!caster->Handler.IsEmpty() && dealer->Bot != caster->Handler))
                         continue;
                     Reach const* const reach = ReachOf(*dealer, caster->Guid);

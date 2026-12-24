@@ -3,6 +3,7 @@
 #include "MythicPlusMgr.h"
 #include "BotConfig.h"
 #include "BotCrossOrders.h"
+#include "ChallengeModeRun.h"
 #include "BotGearMgr.h"
 #include "BotLfgMgr.h"
 #include "BotGuideMgr.h"
@@ -1470,6 +1471,16 @@ namespace
     }
 }
 
+bool BotStageMgr::StageKeystone(BotStageAction const& action) const
+{
+    return action.Instance && _run && std::ranges::any_of(_run->Plan.Actions, [&](BotStageAction const& other)
+    {
+        MapChallengeModeEntry const* const mode = other.Verb == "keystone" && !other.Ids.empty()
+            ? sMapChallengeModeStore.LookupEntry(uint32(other.Ids[0])) : nullptr;
+        return mode && mode->MapID == action.InstanceMap && std::ranges::find(action.Members, other.Lane) != action.Members.end();
+    });
+}
+
 bool BotStageMgr::StepClear(Lane& lane, BotStageAction const& action, uint32 /*tickMs*/)
 {
     // The tick's own time can precede the moment the action began in the same update.
@@ -1480,7 +1491,7 @@ bool BotStageMgr::StepClear(Lane& lane, BotStageAction const& action, uint32 /*t
         // An `instance` group whose leader stands in the instance is the stage's run from here on: registered, it
         // is driven there with no LFG state.
         std::string registered;
-        if (a.Instance && result != Result::Timeout)
+        if (a.Instance && result != Result::Timeout && lane.ClearStage != 4)
             if (Player* lead = ObjectAccessor::FindConnectedPlayerByName(a.Members.front()); lead && lead->GetMapId() == a.InstanceMap)
                 if (Group* group = lead->GetGroup())
                 {
@@ -1509,13 +1520,43 @@ bool BotStageMgr::StepClear(Lane& lane, BotStageAction const& action, uint32 /*t
         return instance && instance->GetInstanceScript() && (!mapId || map->GetId() == mapId);
     };
 
+    if (lane.ClearStage == 4)
+    {
+        lane.WaitingOn = "the keystone run's clock";
+        ChallengeModeRun const* const challenge = onInstance(leader, a.InstanceMap) ? leader->GetMap()->ToInstanceMap()->GetChallengeModeRun() : nullptr;
+        if (!challenge || challenge->GetState() != ChallengeModeRunState::Running)
+            return false;
+        // The placement refuses a member on a nav link's crossing or a teleport.
+        lane.WaitingOn = "every member to stand on the instance map";
+        for (Player* member : OnlineMembers(a))
+            if (member->GetMap() != leader->GetMap() || !member->IsInWorld() || member->IsBeingTeleported() || BotCrossOrders::IsCrossing(member))
+                return false;
+        std::string placed;
+        bool const ok = StageAfterBoss(leader, a.Cleared.back(), placed);
+        return finish(ok ? Result::Ok : Result::Fail, Trinity::StringFormat("; keystone +{} running, {}", challenge->GetLevel(), placed));
+    }
+
     if (lane.ClearStage == 1)
     {
         lane.WaitingOn = "the leader to enter the instance";
-        if (!onInstance(leader, a.InstanceMap))
-            return false;
-        // The others follow into the leader's instance by id: a plain map teleport would mint a second copy.
         WorldSafeLocsEntry const* entrance = sObjectMgr->GetMapEntranceTrigger(a.InstanceMap);
+        if (!onInstance(leader, a.InstanceMap))
+        {
+            // A leader that was on a flight path goes in once it has landed.
+            if (entrance && leader->IsInWorld() && !leader->IsBeingTeleported() && !leader->IsInFlight() && leader->GetMapId() != a.InstanceMap)
+                leader->TeleportTo(entrance->Loc);
+            return false;
+        }
+        // The others follow into the leader's instance by id: a plain map teleport would mint a second copy.
+        bool landing = false;
+        for (Player* member : OnlineMembers(a))
+        {
+            if (member->IsInFlight())
+                member->FinishTaxiFlight();
+            landing |= member->IsInFlight() || member->IsBeingTeleported();
+        }
+        if (landing)
+            return false;
         for (Player* member : OnlineMembers(a))
             if (member != leader && entrance)
                 member->TeleportTo(entrance->Loc, TELE_TO_NONE, leader->GetInstanceId());
@@ -1537,6 +1578,17 @@ bool BotStageMgr::StepClear(Lane& lane, BotStageAction const& action, uint32 /*t
         }
         if (a.Cleared.empty())
             return finish(Result::Ok, Trinity::StringFormat("; {} members on map {} instance {}", a.Members.size(), leader->GetMapId(), leader->GetInstanceId()));
+
+        // A keystone run begins with every boss alive: the run is registered here, its key goes in, and the bosses die when its clock runs.
+        if (Group const* const group = StageKeystone(a) ? leader->GetGroup() : nullptr)
+        {
+            sBotLfgMgr->RegisterStagedGroup(group->GetGUID(), a.InstanceMap,
+                Trinity::StringFormat("instance {} difficulty {}", a.InstanceMap, uint32(a.InstanceDifficulty)));
+            lane.ClearReply += Trinity::StringFormat("; group {} registered as a staged run", group->GetGUID().ToString());
+            lane.ClearStage = 4;
+            lane.ClearSinceMs = nowMs;
+            return false;
+        }
 
         // The group stands at the entrance it would have walked from: its members take the entrance's quests there
         // before they are placed past the cleared bosses.
@@ -2699,7 +2751,11 @@ void BotStageMgr::Execute(BotStageAction const& action, Lane& lane)
                         group->SetRaidDifficultyID(Difficulty(action.InstanceDifficulty));
                     else
                         group->SetDungeonDifficultyID(Difficulty(action.InstanceDifficulty));
-                    leader->TeleportTo(entrance->Loc);
+                    // The end of a flight path takes the member to its last node: the flight ends first, and the lane sends the leader on after it.
+                    if (leader->IsInFlight())
+                        leader->FinishTaxiFlight();
+                    else
+                        leader->TeleportTo(entrance->Loc);
                     lane.ClearReply += Trinity::StringFormat("; difficulty {}, leader sent to the entrance of map {} ({:.1f} {:.1f} {:.1f})", uint32(action.InstanceDifficulty),
                         action.InstanceMap, entrance->Loc.GetPositionX(), entrance->Loc.GetPositionY(), entrance->Loc.GetPositionZ());
                     lane.ClearStage = 1;

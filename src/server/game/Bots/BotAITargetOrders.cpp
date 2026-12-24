@@ -259,19 +259,22 @@ namespace
     /// What is left of a shield \a creature put on itself whose aura strikes the party until it breaks, and the seconds until its SmartAI puts it up again
     /// (0: it does not).
     struct Ward { double Left = 0.0; double RenewSec = 0.0; };
+    /// Whether \a info is such a shield: it absorbs and strikes again and again.
+    bool IsStrikingWard(SpellInfo const* info)
+    {
+        return info && info->HasAura(SPELL_AURA_SCHOOL_ABSORB) && std::any_of(info->GetEffects().begin(), info->GetEffects().end(), [](SpellEffectInfo const& other)
+        {
+            SpellInfo const* const pulse = other.IsAura(SPELL_AURA_PERIODIC_TRIGGER_SPELL) ? sSpellMgr->GetSpellInfo(other.TriggerSpell, DIFFICULTY_NONE) : nullptr;
+            return pulse && pulse->HasEffect(SPELL_EFFECT_SCHOOL_DAMAGE);
+        });
+    }
+
     Ward WardOf(Creature const* creature)
     {
         for (AuraEffect const* const effect : creature->GetAuraEffectsByType(SPELL_AURA_SCHOOL_ABSORB))
         {
-            if (effect->GetAmount() <= 0 || effect->GetCasterGUID() != creature->GetGUID())
-                continue;
             SpellInfo const* const info = effect->GetSpellInfo();
-            bool const strikes = std::any_of(info->GetEffects().begin(), info->GetEffects().end(), [](SpellEffectInfo const& other)
-            {
-                SpellInfo const* const pulse = other.IsAura(SPELL_AURA_PERIODIC_TRIGGER_SPELL) ? sSpellMgr->GetSpellInfo(other.TriggerSpell, DIFFICULTY_NONE) : nullptr;
-                return pulse && pulse->HasEffect(SPELL_EFFECT_SCHOOL_DAMAGE);
-            });
-            if (!strikes)
+            if (effect->GetAmount() <= 0 || effect->GetCasterGUID() != creature->GetGUID() || !IsStrikingWard(info))
                 continue;
             Ward ward;
             ward.Left = double(effect->GetAmount());
@@ -1503,7 +1506,7 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                 if (BotRecoveryOrders::Owns(member) || BotBoonOrders::HoldsBot(member) || BotGateOrders::HoldsBot(member)
                     || BotHoldOrders::HoldsBot(member) || BotPassageOrders::HoldsBot(member))
                     dealer.CanAct = false;
-                dealer.Held = dealer.Rooted || BotShelterOrders::OwnsMovement(member);
+                dealer.Held = dealer.Rooted || BotShelterOrders::Shelters(member);
                 waits = dealer.Role == BotTargetPlan::MemberRole::Dealer && BotPullChainOrders::WaitsForDraw(member);
             }
             {
@@ -1560,7 +1563,9 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                     if (!fromSpot && dealer.Role == BotTargetPlan::MemberRole::Dealer && walkedTo.count(unit->GetGUID()))
                         strikeWalkYd = dealer.Ranged ? BotStrikeWalk::WalkYd(yd - unit->GetCombatReach(), reachYd, [&](float walkedYd) { return SeesAfter(member, unit, walkedYd); })
                             : std::max(0.0f, yd - unit->GetCombatReach() - reachYd);
-                    dealer.Reaches.push_back({ unit->GetGUID(), yd, fromSpot, kickWalkYd, strikeWalkYd });
+                    bool const frees = dealer.Held && !dealer.Rooted && !fromSpot && dealer.Role == BotTargetPlan::MemberRole::Dealer && prison(unit)
+                        && BotShelterOrders::TimeToFree(member, unit, dealer.RatePerSec);
+                    dealer.Reaches.push_back({ unit->GetGUID(), yd, fromSpot, kickWalkYd, strikeWalkYd, frees });
                 }
             party.Dealers.push_back(std::move(dealer));
         }
@@ -1708,6 +1713,13 @@ Unit* BotAI::RunTargetOrder()
         return nullptr;
     }
     _targetOrder.Accepted = true;
+    // An order under way may outlive its target.
+    if (target && target->IsAlive() && !hold && !escort && BotInstanceController::IsKillFirst(me->GetMapId(), target->GetEntry()) && !sBotLfgMgr->IsPartyTank(me)
+        && ResolveCombatPosture(me) != CombatPosture::Healer && !me->HasUnitState(UNIT_STATE_ROOT)
+        && (ResolveCombatPosture(me) == CombatPosture::Melee || me->GetDistance(target) > PostureReach(me, CombatPosture::Ranged) - 1.0f || !me->IsWithinLOSInMap(target))
+        && target->IsSummon() && target->ToTempSummon()->GetSummonerGUID().IsPlayer() && target->ToTempSummon()->GetSummonerGUID() != me->GetGUID()
+        && BotShelterOrders::TimeToFree(me, target, FightDamageRate()))
+        BotShelterOrders::Frees(me);
     return hold ? nullptr : target;
 }
 

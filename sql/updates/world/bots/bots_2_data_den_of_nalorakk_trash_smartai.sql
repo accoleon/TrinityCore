@@ -19,3 +19,17 @@ UPDATE `creature_template` SET `faction`=35, `AIName`='SmartAI' WHERE `entry`=24
 DELETE FROM `smart_scripts` WHERE `entryorguid`=241809 AND `source_type`=0;
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `action_type`, `action_param1`, `action_param2`, `target_type`, `comment`) VALUES
 (241809, 0, 0, 0, 6, 11, 1238053, 2, 1, 'Curious Yearling - On Death - Cast \'Mother\'s Wrath\' (mythic+ logs n 480 casts/480 units; mdt,db2,wcl,wowhead)');
+
+-- The Curious Yearlings of the snow field's first and third Territorial Matriarch (12195022, 12195041) are not linked to her: most logged keys
+-- at high levels fight her while they stay at their spawns. They fight only when they are hit.
+-- A creature with rows of its own spawn runs none of its entry's, so Mother's Wrath is repeated here.
+DELETE FROM `smart_scripts` WHERE `entryorguid` IN (-12195023, -12195024, -12195042, -12195043) AND `source_type`=0;
+INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `action_type`, `action_param1`, `action_param2`, `target_type`, `comment`) VALUES
+(-12195023, 0, 0, 0, 6, 11, 1238053, 2, 1, 'Curious Yearling - On Death - Cast \'Mother\'s Wrath\''),
+(-12195023, 0, 1, 0, 25, 8, 1, 0, 1, 'Curious Yearling - On Reset - Set Reactstate Defensive'),
+(-12195024, 0, 0, 0, 6, 11, 1238053, 2, 1, 'Curious Yearling - On Death - Cast \'Mother\'s Wrath\''),
+(-12195024, 0, 1, 0, 25, 8, 1, 0, 1, 'Curious Yearling - On Reset - Set Reactstate Defensive'),
+(-12195042, 0, 0, 0, 6, 11, 1238053, 2, 1, 'Curious Yearling - On Death - Cast \'Mother\'s Wrath\''),
+(-12195042, 0, 1, 0, 25, 8, 1, 0, 1, 'Curious Yearling - On Reset - Set Reactstate Defensive'),
+(-12195043, 0, 0, 0, 6, 11, 1238053, 2, 1, 'Curious Yearling - On Death - Cast \'Mother\'s Wrath\''),
+(-12195043, 0, 1, 0, 25, 8, 1, 0, 1, 'Curious Yearling - On Reset - Set Reactstate Defensive');

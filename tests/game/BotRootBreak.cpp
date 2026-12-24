@@ -40,3 +40,18 @@ TEST_CASE("Root break: a root that ends in time by itself keeps the cooldown", "
     REQUIRE(BotRootBreak::Due(true, 2400, 2000, 500));
     REQUIRE(BotRootBreak::Due(true, 2400, 2000, -1));
 }
+
+TEST_CASE("Root break: a member rooted outside its shelter", "[BotRootBreak]")
+{
+    using BotRootBreak::DueForShelter;
+    // Eight seconds before the hazard the party still breaks the prison itself.
+    REQUIRE_FALSE(DueForShelter(false, 8000, 2000, 10000));
+    // The walk has to begin.
+    REQUIRE(DueForShelter(false, 3500, 2000, 10000));
+    REQUIRE(DueForShelter(false, 3500, 2000, -1));
+    // The root ends in time by itself.
+    REQUIRE_FALSE(DueForShelter(false, 3500, 2000, 400));
+    // Under the hazard every root but the last moment of one is ended.
+    REQUIRE(DueForShelter(true, 0, 2000, 5000));
+    REQUIRE_FALSE(DueForShelter(true, 0, 2000, 1500));
+}

@@ -171,6 +171,8 @@ TEST_CASE("Gather: the taunt and the pull are kept for loose creatures while the
     REQUIRE(DrawsWith({ .HasStrike = true, .FromAfar = true }) == DrawWith::Tool);
     // A tank with a short tag or none draws with its taunt.
     REQUIRE(DrawsWith({}) == DrawWith::Tool);
+    // Beside a creature that stays behind unless it is hit nothing is struck.
+    REQUIRE(DrawsWith({ .InArea = 3, .HasStrike = true, .StrikeReady = true, .Apart = true }) == DrawWith::Tool);
     REQUIRE(ReachesLikeTaunt(30.0f, 30.0f));
     REQUIRE_FALSE(ReachesLikeTaunt(15.0f, 30.0f));
     REQUIRE_FALSE(ReachesLikeTaunt(0.0f, 0.0f));

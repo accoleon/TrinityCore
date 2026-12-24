@@ -878,3 +878,16 @@ TEST_CASE("BotShelterPlan: a gather is fought before the hazard's reach while th
     REQUIRE_FALSE(StandsBeforeReach(false, true, false, true));
     REQUIRE_FALSE(StandsBeforeReach(false, true, true, false));
 }
+
+TEST_CASE("Shelter: a damage dealer breaks a prison first when it is in shelter before the hazard all the same", "[botshelter]")
+{
+    using BotShelterPlan::FreesFirst;
+    // 30 yd to the prison with 0.6M health left, 30 yd back, 8.2 s before the wind.
+    REQUIRE(FreesFirst(2600, 600000.0, 900000.0, 2600, 8200));
+    // A whole one, or one on foot at the usual pace, takes too long.
+    REQUIRE_FALSE(FreesFirst(2600, 1400000.0, 900000.0, 2600, 8200));
+    REQUIRE_FALSE(FreesFirst(4300, 600000.0, 900000.0, 4300, 8200));
+    // During the wind, and for a dealer whose damage is not known.
+    REQUIRE_FALSE(FreesFirst(0, 100000.0, 900000.0, 0, 0));
+    REQUIRE_FALSE(FreesFirst(1000, 600000.0, 0.0, 1000, 8200));
+}

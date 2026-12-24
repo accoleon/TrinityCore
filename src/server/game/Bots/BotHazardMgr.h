@@ -870,7 +870,7 @@ namespace BotHazard
     /// What is left of the longest enemy root on `bot` in ms: 0 with none, -1 for one without an end.
     int32 EnemyRootLeftMs(Player const* bot);
     /// Whether an enemy root holds `bot` in a creature's running cast area or a pending impact and has to end now for its walk to
-    /// leave in time (`BotRootBreak::Due`).
+    /// leave in time (`BotRootBreak::Due`), or keeps it out of its shelter as the shelter's hazard comes (`BotShelterOrders::HeldOutside`).
     bool HeldInStrike(Player* bot);
 
     /// A boss script's frontal strike shown while it winds up (a scripted cone the spell data does not carry): a front

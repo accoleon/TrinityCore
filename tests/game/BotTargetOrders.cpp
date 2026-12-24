@@ -1807,3 +1807,26 @@ TEST_CASE("BotTargetPlan: the healer's prison is broken after the tank's and bef
     std::vector<Order> const plan = f.PlanAndCommit(fight);
     REQUIRE(CountOn(plan, healerPrison, BotOrder::TargetRole::Focus) == 3);
 }
+
+TEST_CASE("BotTargetPlan: a dealer on its way into shelter breaks a prison first when there is time", "[BotTargetOrders]")
+{
+    ObjectGuid const prison = Guid(931);
+    auto const planned = [&](bool frees)
+    {
+        std::vector<Enemy> prisons = { MakeEnemy(prison, 246591, UnitKind::Priority, PrisonRank(false, true, 0, false, true), 600000) };
+        prisons[0].Prison = true;
+        Dealer dealer = MakeDealer(1, false, 900000.0f, {});
+        Reach reach{ prison, 28.0f, false };
+        reach.Frees = frees;
+        dealer.Reaches = { reach };
+        dealer.Held = true;
+        Snapshot fight = Fight(prisons, { dealer });
+        fight.Parties[0].Encounter = 0;
+        fight.Parties[0].Trash = true;
+        fight.Parties[0].Fighting = 7;
+        Fixture f;
+        return CountOn(f.PlanAndCommit(fight), prison, BotOrder::TargetRole::Focus);
+    };
+    REQUIRE(planned(true) == 1);
+    REQUIRE(planned(false) == 0);
+}

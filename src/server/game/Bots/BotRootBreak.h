@@ -37,6 +37,17 @@ namespace BotRootBreak
             return false;
         return rootLeftMs < 0 || rootLeftMs + int32(walkMs) > strikeInMs;
     }
+
+    /// The freeing spell is another member's: a cast it has just begun comes first.
+    constexpr uint32 HELPER_MS = 1000;
+    /// Whether the root of a member outside its shelter has to end now: the hazard comes in \a untilHazardMs, the walk to the shelter takes
+    /// \a walkMs. While the hazard is \a here every second outside costs health: any root longer than the cast to end it is ended.
+    inline bool DueForShelter(bool here, uint32 untilHazardMs, uint32 walkMs, int32 rootLeftMs)
+    {
+        if (here)
+            return rootLeftMs < 0 || rootLeftMs > int32(HELPER_MS + REACTION_MS);
+        return Due(true, int32(untilHazardMs), walkMs + HELPER_MS, rootLeftMs);
+    }
 }
 
 #endif // TRINITYCORE_BOT_ROOT_BREAK_H

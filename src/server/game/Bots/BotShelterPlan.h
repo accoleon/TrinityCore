@@ -160,6 +160,17 @@ namespace BotShelterPlan
             && uint32(landMs) <= walkMs + PRISON_SPARE_MS;
     }
 
+    /// Whether a damage dealer breaks a member's prison before it goes into shelter: the walk to it (\a walkMs), the strikes (its \a health at
+    /// \a ratePerSec, the dealer's damage on all enemies, of which the prison gets PRISON_RATE_SHARE) and the walk from there to its shelter
+    /// (\a backMs) end PRISON_FREE_SPARE_MS before the hazard. The member it frees has about the same walk.
+    constexpr double PRISON_RATE_SHARE = 0.5;
+    constexpr uint32 PRISON_FREE_SPARE_MS = 1000;
+    constexpr bool FreesFirst(uint32 walkMs, double health, double ratePerSec, uint32 backMs, uint32 untilHazardMs)
+    {
+        return ratePerSec > 0.0 && double(walkMs) + health / (ratePerSec * PRISON_RATE_SHARE) * 1000.0 + double(backMs) + double(PRISON_FREE_SPARE_MS)
+            <= double(untilHazardMs);
+    }
+
     /// Whether the creature whose death ends the hazard is dead before the next one starts (\a untilHazardMs).
     constexpr bool EndsBefore(double deathSec, uint32 untilHazardMs)
     {

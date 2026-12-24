@@ -1145,6 +1145,18 @@ namespace
         return best;
     }
 
+    /// Whether a creature that fights only when it is hit stands beside \a target, in reach of what a strike at that one sets off.
+    bool StaysUnlessHit(Player const* tank, Creature const* target)
+    {
+        std::list<Creature*> round;
+        target->GetCreatureListWithOptionsInGrid(round, BotTankRules::APART_YD, FindCreatureOptions());
+        return std::any_of(round.begin(), round.end(), [tank, target](Creature const* other)
+        {
+            return other != target && other->IsAlive() && !other->IsInCombat() && other->HasReactState(REACT_DEFENSIVE) && other->GetSpawnId()
+                && !other->IsCritter() && tank->IsValidAttackTarget(other);
+        });
+    }
+
     /// Whether and how a pack was drawn from the walk.
     enum class Drew : uint8 { No, Stays, RunsIn };
 
@@ -1175,6 +1187,7 @@ namespace
                 choice.StrikeAway = choice.HasStrike && BotTankRules::StrikeComesLate(BotTankTools::RemainingSec(tank, strike.Spell), tank->GetExactDist2d(target),
                     BotPaceOrders::FootSpeed(tank));
                 choice.FromAfar = fromAfar;
+                choice.Apart = StaysUnlessHit(tank, target);
                 centre = area.Spell ? AreaDraw(tank, run, leg, area, choice.InArea) : nullptr;
                 spell = strike.Spell;
             }

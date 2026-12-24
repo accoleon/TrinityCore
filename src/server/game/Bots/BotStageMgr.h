@@ -110,7 +110,8 @@ struct BotStageAction
     bool Travel = false;
     uint32 InstanceMap = 0;
     uint8 InstanceDifficulty = 0;
-    /// Group: `cleared <DungeonEncounter id>[,...]` - those bosses are done once the group is on the instance map.
+    /// Group: `cleared <DungeonEncounter id>[,...]` - those bosses are done once the group is on the instance map; with a keystone of the map
+    /// on a member, once the keystone run's clock runs.
     std::vector<uint32> Cleared;
     /// Group: `worldstate <id> <value>` - a per-map world state set on the group's instance map once it is there.
     bool HasWorldState = false;
@@ -233,7 +234,8 @@ private:
         bool Aborted = false;           // the create failed: the lane's other lines are skipped
         /// A Group action with `instance` or `cleared` waits for the group to stand on the instance map and clears
         /// its bosses there. Stage: 1 the leader enters, 2 the members are on the map (then the bosses are cleared),
-        /// 3 the members reach the placement.
+        /// 3 the members reach the placement, 4 a group with a keystone of the map (`StageKeystone`) starts its run, and stands past the
+        /// bosses once the key runs (`StageAfterBoss`).
         bool Clearing = false;
         uint8 ClearStage = 0;
         uint32 ClearSinceMs = 0;
@@ -326,6 +328,8 @@ private:
     /// The group of a `instance`/`cleared` block: advances `lane.ClearStage` and reports the action when it ends;
     /// false while it waits.
     bool StepClear(Lane& lane, BotStageAction const& action, uint32 nowMs);
+    /// Whether a member of the group block \a action is given a keystone of the block's instance map by the stage file's `keystone` line.
+    bool StageKeystone(BotStageAction const& action) const;
     /// Kills (else sets DONE) each listed encounter on the leader's instance map, in order; names each in `reply`.
     /// Then clears the trash on the way to the next boss (`ClearPathTrash`) and sets the lane's placement.
     /// Without \a pathTrash the way stays as it is and the party's place is the last cleared boss's.
