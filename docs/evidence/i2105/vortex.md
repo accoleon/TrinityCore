@@ -21,3 +21,5 @@ Worxbuy|21:08:17|bought||40520|
 Worxbuy|21:09:56|turned_in|40520||
 Worxbuy|21:12:00|failed||39983|no_route
 ```
+
+Worxaa's 92948 stop: three bots took turns at one Akintunde (120 s respawn) and the third waited past the 240 s step budget.
