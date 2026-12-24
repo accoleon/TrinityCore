@@ -16,6 +16,7 @@
  */
 
 #include "BotOrderEmit.h"
+#include "BotBurstPlan.h"
 #include "BotEventLog.h"
 #include <cmath>
 #include "Map.h"
@@ -152,6 +153,12 @@ namespace BotOrder
                         .Int("fire_in_ms", order.Lust.FireAtMs ? Diff(order.Lust.FireAtMs, order.StateMs) : 0)
                         .Int("fired_from_pull_ms", order.Lust.FiredMs && order.Lust.PullMs ? Diff(order.Lust.FiredMs, order.Lust.PullMs) : -1)
                         .UInt("buffed", order.Lust.Buffed).UInt("candidates", order.Lust.Candidates);
+                    break;
+                case OrderKind::Burst:
+                    event.UInt("window", order.Burst.Window).UInt("window_step", order.Burst.Step)
+                        .Str("action", BotBurstPlan::ActionName(BotBurstPlan::Action(order.Burst.Action))).UInt("offset_ms", order.Burst.OffsetMs)
+                        .Int("from_window_ms", Diff(order.StateMs, order.Burst.StartMs)).Int("late_ms", Diff(order.StateMs, order.Burst.FireAtMs))
+                        .Str("held", order.Burst.Held).Bool("own_cast", order.Burst.Own).Bool("again", order.Burst.Again);
                     break;
                 case OrderKind::Keystone:
                     event.Str("step", KeystoneStepName(order.Key.Step)).Str("detail", order.Key.Detail).UInt("tries", order.Key.Tries);

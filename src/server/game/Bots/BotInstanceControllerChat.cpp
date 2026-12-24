@@ -136,6 +136,7 @@ namespace
             case OrderKind::Forces:         return "Enemy forces";
             case OrderKind::PullChain:      return "Pull chain";
             case OrderKind::Passage:        return "Passage";
+            case OrderKind::Burst:          return "Burst";
         }
         return "Order";
     }
@@ -349,6 +350,8 @@ std::optional<BotOrderChat::Item> BotInstanceController::Describe(BotOrder::Chan
             // The party sees the control on the creature.
         case OrderKind::Passage:
             // The party sees the walk.
+        case OrderKind::Burst:
+            // The party sees the casts.
         case OrderKind::Cross:
             // The party sees the walk and the hop.
             return std::nullopt;

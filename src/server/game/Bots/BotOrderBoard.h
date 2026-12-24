@@ -40,7 +40,7 @@
 /// does not matter; no rule compares the times of two kinds that sit on different clocks.
 namespace BotOrder
 {
-    enum class OrderKind : uint8 { Kick, Tactic, GroupCooldown, External, Dispel, Soak, WalkOut, Stand, Spread, Stack, Target, Tank, BattleRes, Defensive, Lust, Keystone, Boon, PullWalk, Recovery, Prep, Gate, Shelter, Cross, Hold, Pull, Forces, PullChain, Passage };
+    enum class OrderKind : uint8 { Kick, Tactic, GroupCooldown, External, Dispel, Soak, WalkOut, Stand, Spread, Stack, Target, Tank, BattleRes, Defensive, Lust, Keystone, Boon, PullWalk, Recovery, Prep, Gate, Shelter, Cross, Hold, Pull, Forces, PullChain, Passage, Burst };
 
     /// Issued -> Accepted | Refused -> Fired -> Landed | Missed | Expired, plus Cancelled.
     enum class OrderState : uint8 { Issued, Accepted, Refused, Fired, Landed, Missed, Expired, Cancelled };
@@ -626,6 +626,23 @@ namespace BotOrder
         float NearestYd = -1.0f;        // the nearest the member came to a creature it passed
     };
 
+    /// The fields of a burst order (`BotBurstOrders`): one step of the member's presses in a window of the route's burst plan. The order's
+    /// `Spell` is the cooldown pressed, 0 for a potion or a trinket until it is used. Times are `getMSTime()`.
+    struct BurstFields
+    {
+        uint32 Window = 0;              // the window's number in the plan
+        uint32 Step = 0;                // the step's number in the window
+        uint8 Action = 0;               // `BotBurstPlan::Action`
+        uint32 OffsetMs = 0;            // the plan's moment, from the window's start
+        uint32 StartMs = 0;             // the window's start
+        uint32 FireAtMs = 0;            // fire no earlier
+        uint32 DeadlineMs = 0;          // tried until then
+        uint32 FiredMs = 0;
+        bool Own = false;               // the rotation pressed it, not the order
+        bool Again = false;             // a window opened again after a wipe or a death
+        std::string Held;               // what stopped the last try
+    };
+
     struct Order
     {
         uint64 Id = 0;                  // one sequence for every kind
@@ -673,6 +690,7 @@ namespace BotOrder
         HoldFields Hold;
         ChainFields Chain;
         PassageFields Passage;
+        BurstFields Burst;
     };
 
     /// One state change, as the order stood after it.
@@ -736,7 +754,7 @@ namespace BotOrder
     /// \a own: such a bot is busy for the planner of \a own. Kick orders (interrupts, off the global cooldown), soak,
     /// walk-out, stand, spread and stack orders (where the bot stands, not what it casts), dungeon gate orders, target orders (what the bot
     /// damages between its other actions), defensive orders (the bot's own defensive, off the global cooldown) and the
-    /// keystone, boon, pull-walk, recovery, preparation, shelter, crossing, pull chain and passage orders neither make a bot busy nor are blocked by this rule.
+    /// keystone, boon, pull-walk, recovery, preparation, shelter, crossing, pull chain, passage and burst orders neither make a bot busy nor are blocked by this rule.
     bool BusyForOtherKind(Board const& board, ObjectGuid bot, OrderKind own);
 
     /// Whether a tactic stun order covers the kick of a cast on \a caster that must be fired by \a deadlineMs: a stun

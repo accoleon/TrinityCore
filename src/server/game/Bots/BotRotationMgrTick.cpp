@@ -638,6 +638,9 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     uint32& nextAction = state.NextActionMs;
     if (now < nextAction)
         return;
+    // The party's burst plan comes before the rows.
+    if (RunBurstOrders(bot))
+        return;
     BotPerf::CountActed(BotPerf::Id::RotationResolve);
     resolveScope.Stop();
     BotPerf::Scope preDslScope(BotPerf::Id::RotationPreDsl);

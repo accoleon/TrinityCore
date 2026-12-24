@@ -669,6 +669,9 @@ namespace BotLustPlan
         double BurstNow = 0.0;          // the fight now over a major cooldown's window, and the fights ahead measured the same way
         std::vector<BotLustSchedule::Fight> BurstLater;     // bot-state: owner ScheduleState
         float GatherX = 0.0f, GatherY = 0.0f;   // where the first gather of `BurstLater` stands
+        bool Stands = false;            // what fights the party stands with the tank (not on its way to him)
+        std::vector<BotLustSchedule::Fight> Ahead;          // bot-state: owner ScheduleState - the fights ahead over whole gathers, as of AheadMs
+        uint32 AheadMs = 0;
         uint32 LoggedBurst = UINT32_MAX;
         uint32 LoggedAnswer = UINT32_MAX;
         uint32 LoggedNext = 0;

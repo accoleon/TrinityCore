@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotBurstOrders.h"
 #include "BotRotationMgr.h"
 #include "BotAfterTankOrders.h"
 #include "BotConfig.h"
@@ -203,6 +204,7 @@ void BotRotationMgr::PlanResourceOrders(BotInstanceController& controller, Map* 
     PlanLooseStops(controller, map);
     PlanBattleResOrders(controller, map);
     PlanDefensiveOrders(controller, map);
+    BotBurstOrders::Plan(controller, map);
     PlanLustOrders(controller, map);
     BotOrder::EmitChanges(controller.OrderBoard(), map);
 }
@@ -1101,6 +1103,8 @@ uint64 BotRotationMgr::FireDefensiveOrder(Player* bot, SpellInfo const* info)
     Group const* const group = bot->GetGroup();
     if (!group || !info)
         return 0;
+    // A cooldown the burst plan names too is spent on the bot's life: its step has nothing left to press.
+    BotBurstOrders::NotePress(bot, BotBurstPlan::Action::Spell, info->Id, true);
     BotControllerRef const controller = BotControllerRef::OfObject(bot);
     if (!controller)
         return 0;
@@ -1174,7 +1178,9 @@ void BotRotationMgr::PlanLustOrders(BotInstanceController& controller, Map* map)
             if (!group)
                 continue;
             auto const planned = controller.PullPlanBoard().Parties.find(groupGuid);
-            if (planned != controller.PullPlanBoard().Parties.end() && planned->second.Has && planned->second.Engaged)
+            bool const bossPull = planned != controller.PullPlanBoard().Parties.end() && planned->second.Has && planned->second.Engaged;
+            // A burst plan names the haste's moment at a boss too, in place of the pull plan's entry.
+            if (bossPull && !BotBurstOrders::HasteDue(controller, groupGuid))
             {
                 BotLustOrders::Update(controller, map, group, true, snapshot.NowMs);
                 pulls.erase(groupGuid);
@@ -1199,7 +1205,7 @@ void BotRotationMgr::PlanLustOrders(BotInstanceController& controller, Map* map)
                 pull = BotLustPlan::KeystonePull();
                 pull.PullMs = snapshot.NowMs;
             }
-            Creature const* const victim = BotLustOrders::Update(controller, map, group, false, snapshot.NowMs);
+            Creature const* const victim = BotLustOrders::Update(controller, map, group, bossPull, snapshot.NowMs);
             if (pull.Victim.IsEmpty())
             {
                 bool const sated = std::any_of(members.begin(), members.end(), [](Player const* member) { return member->IsAlive() && IsSated(member); });
@@ -1375,6 +1381,91 @@ void BotRotationMgr::RunLustOrders(Player* bot)
     else if (SkipLogOnce(bot, 0xF0000060u | (due->Spell & 0xFFFF)))
         BotEvent("Combat", "rotation", "lust_order").Bot(bot).Str("what", "refused").UInt("spell", due->Spell)
             .UInt("order_id", due->Id).UInt("result", uint32(result)).Emit();
+}
+
+namespace
+{
+    /// The one-rule program of a burst step, parsed once and kept for the server's life.
+    BotRotationDsl::Program const* BurstProgram(BotBurstPlan::Action what, uint32 spell)
+    {
+        static std::mutex mutex;
+        static std::map<std::pair<BotBurstPlan::Action, uint32>, std::unique_ptr<BotRotationDsl::Program>> programs;
+        std::lock_guard<std::mutex> lock(mutex);
+        std::unique_ptr<BotRotationDsl::Program>& slot = programs[{ what, spell }];
+        if (!slot)
+        {
+            slot = std::make_unique<BotRotationDsl::Program>();
+            std::string const text = what == BotBurstPlan::Action::DamagePotion ? "when in_combat -> use_item damage_potion"
+                : what == BotBurstPlan::Action::Trinket ? "when in_combat -> use_trinket"
+                : Trinity::StringFormat("when knows({0}) and ready({0}) and affordable({0}) -> cast {0}", spell);
+            std::string error;
+            if (!BotRotationDsl::Parse(text, *slot, error))
+            {
+                TC_LOG_ERROR("misc", "BotRotationMgr: burst program '{}' does not parse: {}", text, error);
+                slot = std::make_unique<BotRotationDsl::Program>();
+            }
+        }
+        return slot->Empty() ? nullptr : slot.get();
+    }
+
+    /// Whether an enemy that fights \a bot's party is in the reach of its strikes.
+    bool EnemyInReach(Player* bot, bool ranged)
+    {
+        for (auto const& [guid, reference] : bot->GetCombatManager().GetPvECombatRefs())
+            if (Unit const* const enemy = reference->GetOther(bot); enemy && enemy->IsAlive() && enemy->IsCreature()
+                && (ranged ? bot->IsWithinDistInMap(enemy, BOT_LUST_REACH_YD) : bot->IsWithinMeleeRange(enemy)))
+                return true;
+        return false;
+    }
+}
+
+bool BotRotationMgr::RunBurstOrders(Player* bot)
+{
+    if (!bot->IsAlive() || !bot->IsInCombat())
+        return false;
+    std::vector<BotBurstOrders::Press> const presses = BotBurstOrders::DueOf(bot);
+    if (presses.empty())
+        return false;
+    // Combo points a finisher waits for, and no longer than this: the step's worth is mostly its moment.
+    constexpr uint32 POINTS_WAIT_MS = 4000;
+    bool const ranged = BotAI::ResolveCombatPosture(bot) == BotAI::CombatPosture::Ranged;
+    for (BotBurstOrders::Press const& press : presses)
+    {
+        if (!CanAct(bot))
+        {
+            BotBurstOrders::NoteHeld(bot, press.Id, "stunned");
+            return false;
+        }
+        if (!EnemyInReach(bot, ranged))
+        {
+            BotBurstOrders::NoteHeld(bot, press.Id, "no_enemy_in_reach");
+            return false;
+        }
+        if (press.What == BotBurstPlan::Action::Spell)
+        {
+            SpellInfo const* const info = sSpellMgr->GetSpellInfo(press.Spell, DIFFICULTY_NONE);
+            if (!info)
+                continue;
+            std::vector<SpellPowerCost> const costs = info->CalcPowerCost(bot, info->GetSchoolMask());
+            if (press.LateMs < POINTS_WAIT_MS && bot->GetPower(POWER_COMBO_POINTS) + 1 < bot->GetMaxPower(POWER_COMBO_POINTS)
+                && std::any_of(costs.begin(), costs.end(), [](SpellPowerCost const& cost) { return cost.Power == POWER_COMBO_POINTS; }))
+            {
+                BotBurstOrders::NoteHeld(bot, press.Id, "combo_points");
+                continue;
+            }
+        }
+        BotRotationDsl::Program const* const program = BurstProgram(press.What, press.Spell);
+        if (!program)
+            continue;
+        BotRotationState& state = StateFor(bot);
+        state.BurstStep = true;
+        bool const pressed = RunDslRotation(bot, *program, false);
+        state.BurstStep = false;
+        if (pressed)
+            return true;
+        BotBurstOrders::NoteHeld(bot, press.Id, state.IdleWhy.empty() ? "not_ready" : state.IdleWhy);
+    }
+    return false;
 }
 
 bool BotRotationMgr::LustOrderHolds(Player* bot) const

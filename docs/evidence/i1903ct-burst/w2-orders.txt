@@ -1,0 +1,116 @@
+key 1 inst 1 deaths None None: haste [32] | 31s w1 opened, 126s w1 fight_over, 149s w2 opened, 169s w3 opened, 231s w2 fight_over, 231s w3 fight_over, 291s w4 opened, 311s w5 opened, 376s w6 opened, 414s w7 opened
+key 2 inst 4 deaths None None: haste [32] | 31s w1 opened, 117s w1 fight_over, 130s w2 opened, 150s w3 opened, 266s w4 opened, 286s w5 opened, 351s w6 opened, 389s w7 opened, 423s w8 opened
+key 3 inst 5 deaths None None: haste [36] | 36s w1 opened, 122s w2 opened, 142s w3 opened, 258s w4 opened, 278s w5 opened, 343s w6 opened, 381s w7 opened, 415s w8 opened
+key 4 inst 7 deaths None None: haste [37] | 36s w1 opened, 145s w1 fight_over, 156s w2 opened, 177s w3 opened, 242s w2 fight_over, 242s w3 fight_over, 297s w4 opened, 317s w5 opened, 382s w6 opened, 420s w7 opened
+key 5 inst 2 deaths None None: haste [34] | 33s w1 opened, 137s w2 opened, 157s w3 opened, 360s w4 opened, 380s w5 opened
+key 6 inst 8 deaths None None: haste [42] | 41s w1 opened, 124s w1 fight_over, 151s w2 opened, 171s w3 opened, 244s w2 fight_over, 244s w3 fight_over, 301s w4 opened, 321s w5 opened, 386s w6 opened, 424s w7 opened
+key 7 inst 3 deaths None None: haste [29] | 28s w1 opened, 123s w2 opened, 143s w3 opened, 209s w1 fight_over, 209s w2 fight_over, 209s w3 fight_over, 281s w4 opened, 302s w5 opened, 367s w6 opened, 405s w7 opened
+key 8 inst 6 deaths None None: haste [30] | 29s w1 opened, 117s w1 fight_over, 130s w2 opened, 150s w3 opened, 229s w2 fight_over, 229s w3 fight_over
+w1  Holy      1 trinket                +  0.0s fired 1/8 own 0 late med   2.9 worst   2.9 {'refused/cooldown/': 7}
+w1  Holy      2 Avenging Wrath         +  2.7s fired 4/8 own 0 late med   1.1 worst   4.1 {'refused/cooldown/': 4}
+w1  Holy      3 potion                 +  2.7s fired 8/8 own 0 late med   0.2 worst   7.7 
+w1  Holy      4 Holy Bulwark           + 12.5s fired 8/8 own 2 late med   0.7 worst   4.2 
+w1  Arms      1 potion                 +  0.0s fired 7/9 own 0 late med   0.3 worst   3.6 {'expired/range/no_enemy_in_reach': 1, 'expired/cooldown/not_ready': 1}
+w1  Arms      2 Colossus Smash         +  4.8s fired 8/8 own 0 late med   0.6 worst   6.4 
+w1  Arms      3 Avatar                 +  5.1s fired 8/8 own 0 late med   0.3 worst   6.1 
+w1  Arms      4 Bladestorm             +  5.7s fired 8/8 own 0 late med   0.7 worst   8.2 
+w1  Blood     1 potion                 +  1.5s fired 8/8 own 0 late med   0.1 worst   0.2 
+w1  Blood     2 trinket                +  1.7s fired 8/8 own 0 late med   0.1 worst   0.2 
+w1  Blood     3 Dancing Rune Weapon    +  1.8s fired 8/8 own 2 late med   0.3 worst   0.7 
+w1  Blood     4 Raise Dead             + 12.1s fired 8/8 own 0 late med   0.1 worst   0.1 
+w1  Subtlety  1 Goremaw's Bite         +  3.8s fired 8/8 own 0 late med   4.0 worst   8.1 
+w1  Subtlety  2 potion                 +  5.5s fired 8/8 own 0 late med   2.3 worst   6.4 
+w1  Subtlety  3 Shadow Blades          +  5.9s fired 8/8 own 0 late med   1.9 worst   6.0 
+w1  Subtlety  4 trinket                +  5.9s fired 8/8 own 0 late med   2.0 worst   6.0 
+w1  Subtlety  5 Shadow Dance           +  6.1s fired 8/8 own 0 late med   1.8 worst   5.8 
+w1  Subtlety  6 Secret Technique       +  8.1s fired 8/8 own 0 late med   2.5 worst   5.6 
+w1  Elemental 1 haste                  +  0.8s fired 8/8 own 0 late med   0.3 worst   0.5 
+w1  Elemental 2 Stormkeeper            +  2.0s fired 8/8 own 0 late med   0.8 worst   5.4 
+w1  Elemental 3 Ascendance             +  2.1s fired 8/8 own 0 late med   2.0 worst   6.1 
+w1  Elemental 4 Ancestral Swiftness    +  2.1s fired 8/8 own 0 late med   2.0 worst   6.2 
+w1  Elemental 5 potion                 +  2.6s fired 8/8 own 0 late med   1.5 worst   5.7 
+w2  Holy      1 Avenging Wrath         +  5.2s fired 8/8 own 1 late med   0.1 worst   1.4 
+w2  Holy      2 Holy Bulwark           +  9.8s fired 5/8 own 0 late med   0.5 worst   1.1 {'refused/cooldown/': 3}
+w2  Arms      1 Colossus Smash         +  5.6s fired 6/9 own 0 late med   2.4 worst   7.8 {'expired/range/no_enemy_in_reach': 2, 'cancelled/window_closed/casting_disabled': 1}
+w2  Arms      2 Avatar                 +  6.1s fired 5/8 own 0 late med   2.8 worst   8.4 {'refused/cooldown/': 2, 'expired/range/no_enemy_in_reach': 1}
+w2  Arms      3 Bladestorm             +  6.7s fired 6/8 own 0 late med   4.3 worst  10.2 {'expired/deadline/not_ready': 1, 'expired/range/no_enemy_in_reach': 1}
+w2  Blood     1 trinket                +  5.7s fired 8/8 own 0 late med   0.0 worst   0.2 
+w2  Blood     2 Dancing Rune Weapon    +  6.1s fired 8/8 own 6 late med  -1.0 worst   0.6 
+w2  Subtlety  1 Goremaw's Bite         +  7.5s fired 6/8 own 0 late med   0.5 worst   3.8 {'expired/range/no_enemy_in_reach': 2}
+w2  Subtlety  2 Shadow Blades          +  8.8s fired 5/8 own 0 late med   0.1 worst   2.5 {'expired/range/no_enemy_in_reach': 3}
+w2  Subtlety  3 trinket                +  8.8s fired 8/11 own 0 late med   0.1 worst   2.5 {'expired/range/no_enemy_in_reach': 3}
+w2  Subtlety  4 Shadow Dance           +  8.8s fired 5/8 own 0 late med   0.1 worst   2.5 {'cancelled/window_closed/': 3}
+w2  Subtlety  5 Secret Technique       +  9.0s fired 5/8 own 0 late med   0.3 worst   3.3 {'cancelled/window_closed/': 3}
+w2  Elemental 1 Stormkeeper            +  0.0s fired 3/8 own 0 late med   5.8 worst   7.6 {'refused/cooldown/': 3, 'expired/range/no_enemy_in_reach': 2}
+w2  Elemental 2 Ancestral Swiftness    +  8.1s fired 7/8 own 0 late med   0.2 worst   6.1 {'refused/cooldown/': 1}
+w3  Holy      1 trinket                + 10.1s fired 1/8 own 1 late med  -0.4 worst  -0.4 {'refused/cooldown/not_ready': 4, 'refused/cooldown/': 3}
+w3  Holy      2 Holy Bulwark           + 25.0s fired 6/8 own 0 late med   1.5 worst   6.2 {'refused/cooldown/': 2}
+w3  Arms      1 Bladestorm             +  3.5s fired 4/8 own 0 late med   5.3 worst   7.6 {'refused/cooldown/': 4}
+w3  Arms      2 Colossus Smash         + 20.5s fired 8/8 own 0 late med   3.8 worst   5.7 
+w3  Subtlety  1 Shadow Dance           +  0.0s fired 8/9 own 0 late med   0.3 worst   5.4 {'expired/range/no_enemy_in_reach': 1}
+w3  Subtlety  2 Secret Technique       +  8.2s fired 8/8 own 0 late med   0.6 worst   2.8 
+w3  Subtlety  3 Goremaw's Bite         + 33.3s fired 8/8 own 0 late med   0.7 worst   3.8 
+w3  Elemental 1 Stormkeeper            + 14.0s fired 5/8 own 0 late med   0.6 worst   0.8 {'refused/cooldown/': 3}
+w3  Elemental 2 Ascendance             + 14.5s fired 8/8 own 0 late med   1.2 worst   4.1 
+w3  Elemental 3 Ancestral Swiftness    + 18.5s fired 8/8 own 0 late med   1.4 worst   7.0 
+w4  Holy      1 Holy Bulwark           +  2.3s fired 3/7 own 0 late med   1.4 worst   2.7 {'refused/cooldown/': 4}
+w4  Holy      2 Avenging Wrath         +  5.3s fired 7/7 own 0 late med   0.1 worst   0.2 
+w4  Arms      1 Colossus Smash         +  0.9s fired 5/7 own 0 late med   0.3 worst   1.5 {'refused/cooldown/': 2}
+w4  Arms      2 Avatar                 +  1.3s fired 6/7 own 0 late med   0.4 worst   1.6 {'refused/cooldown/': 1}
+w4  Arms      3 Bladestorm             +  3.2s fired 5/7 own 0 late med   0.4 worst   4.7 {'refused/cooldown/': 1, 'expired/deadline/not_ready': 1}
+w4  Blood     1 Dancing Rune Weapon    +  1.2s fired 6/7 own 0 late med   0.8 worst   1.0 {'refused/cooldown/': 1}
+w4  Blood     2 trinket                +  1.2s fired 7/7 own 0 late med   0.8 worst   1.0 
+w4  Subtlety  1 Goremaw's Bite         +  1.3s fired 7/7 own 0 late med   1.0 worst   3.7 
+w4  Subtlety  2 Shadow Blades          +  2.2s fired 7/7 own 0 late med   0.2 worst   6.8 
+w4  Subtlety  3 trinket                +  2.2s fired 7/7 own 0 late med   0.2 worst   2.8 
+w4  Subtlety  4 Shadow Dance           +  2.3s fired 7/7 own 0 late med   0.2 worst   2.7 
+w4  Subtlety  5 Secret Technique       +  2.4s fired 4/7 own 0 late med   4.0 worst   6.1 {'refused/cooldown/': 2, 'expired/deadline/out_of_range': 1}
+w4  Elemental 1 Stormkeeper            +  0.0s fired 5/7 own 0 late med   2.1 worst   5.6 {'expired/deadline/moving': 1, 'refused/cooldown/': 1}
+w4  Elemental 2 Ancestral Swiftness    +  0.0s fired 5/7 own 0 late med   3.2 worst   8.1 {'refused/cooldown/': 2}
+w5  Holy      1 Holy Bulwark           + 11.6s fired 5/7 own 0 late med   0.7 worst   0.9 {'refused/cooldown/': 2}
+w5  Holy      2 trinket                + 25.3s fired 2/7 own 1 late med  -2.2 worst   0.0 {'refused/cooldown/not_ready': 3, 'refused/cooldown/': 2}
+w5  Arms      1 Bladestorm             +  0.2s fired 4/7 own 0 late med   1.0 worst   1.9 {'expired/deadline/not_ready': 2, 'refused/cooldown/': 1}
+w5  Arms      2 Colossus Smash         + 16.4s fired 7/7 own 0 late med   0.7 worst   3.2 
+w5  Blood     1 Raise Dead             + 12.6s fired 7/7 own 0 late med   2.0 worst   4.6 
+w5  Subtlety  1 Shadow Dance           +  8.6s fired 7/7 own 0 late med   0.5 worst   6.5 
+w5  Subtlety  2 Secret Technique       +  8.9s fired 7/7 own 0 late med   0.8 worst   5.5 
+w5  Subtlety  3 Goremaw's Bite         + 26.4s fired 7/7 own 0 late med   1.7 worst   3.6 
+w5  Elemental 1 Stormkeeper            + 23.1s fired 6/7 own 0 late med   1.0 worst   2.1 {'refused/cooldown/': 1}
+w5  Elemental 2 Ascendance             + 23.3s fired 7/7 own 0 late med   0.8 worst   2.6 
+w5  Elemental 3 Ancestral Swiftness    + 23.3s fired 7/7 own 0 late med   1.4 worst   2.6 
+w6  Holy      1 Avenging Wrath         + 12.3s fired 6/6 own 2 late med   0.4 worst   3.1 
+w6  Holy      2 Holy Bulwark           + 20.4s fired 6/6 own 6 late med  -2.4 worst  -0.4 
+w6  Arms      1 Colossus Smash         + 16.0s fired 6/6 own 0 late med   1.1 worst   3.8 
+w6  Arms      2 Bladestorm             + 18.3s fired 6/6 own 0 late med   1.7 worst   6.0 
+w6  Blood     1 trinket                +  7.6s fired 6/6 own 0 late med   0.1 worst   0.8 
+w6  Blood     2 Dancing Rune Weapon    +  7.7s fired 6/6 own 1 late med   0.4 worst   2.3 
+w6  Blood     3 potion                 + 15.8s fired 6/6 own 0 late med   0.1 worst   3.8 
+w6  Subtlety  1 Goremaw's Bite         +  9.8s fired 6/6 own 0 late med   0.6 worst   1.0 
+w6  Subtlety  2 Shadow Blades          + 10.6s fired 6/6 own 0 late med   0.2 worst   3.6 
+w6  Subtlety  3 trinket                + 10.6s fired 6/6 own 0 late med   0.1 worst   0.2 
+w6  Subtlety  4 Shadow Dance           + 10.7s fired 6/6 own 0 late med   0.2 worst   0.2 
+w6  Subtlety  5 Secret Technique       + 10.8s fired 6/6 own 0 late med   1.0 worst   7.1 
+w6  Subtlety  6 potion                 + 20.7s fired 6/6 own 0 late med   0.1 worst   0.2 
+w6  Elemental 1 Stormkeeper            +  0.3s fired 5/6 own 0 late med   1.2 worst   4.7 {'refused/cooldown/': 1}
+w6  Elemental 2 Ancestral Swiftness    + 20.5s fired 6/6 own 0 late med   2.8 worst   4.8 
+w7  Holy      1 Holy Bulwark           + 22.7s fired 4/6 own 2 late med  -0.4 worst   0.3 {'accepted//': 2}
+w7  Arms      1 potion                 +  0.9s fired 6/6 own 0 late med   0.1 worst   0.2 
+w7  Arms      2 Colossus Smash         +  9.6s fired 5/6 own 0 late med   1.7 worst   5.8 {'accepted//': 1}
+w7  Arms      3 Avatar                 +  9.9s fired 5/6 own 0 late med   0.8 worst   1.6 {'accepted//': 1}
+w7  Arms      4 Bladestorm             + 19.1s fired 3/6 own 0 late med   0.6 worst   0.7 {'refused/cooldown/': 1, 'accepted//': 2}
+w7  Blood     1 Raise Dead             + 31.2s fired 2/6 own 0 late med   1.3 worst   2.5 {'accepted//': 4}
+w7  Subtlety  1 Shadow Dance           +  8.5s fired 5/6 own 0 late med   0.7 worst   3.5 {'accepted//': 1}
+w7  Subtlety  2 Secret Technique       +  8.7s fired 6/6 own 0 late med   3.3 worst   6.9 
+w7  Subtlety  3 Goremaw's Bite         + 18.9s fired 4/6 own 0 late med   0.5 worst   0.8 {'accepted//': 2}
+w7  Elemental 1 Stormkeeper            + 10.5s fired 5/6 own 0 late med   0.8 worst   1.2 {'accepted//': 1}
+w7  Elemental 2 Ancestral Swiftness    + 12.8s fired 4/6 own 0 late med   3.2 worst   5.8 {'accepted//': 2}
+w7  Elemental 3 potion                 + 13.5s fired 5/6 own 0 late med   1.1 worst   3.1 {'accepted//': 1}
+w8  Holy      1 Holy Bulwark           +  0.7s fired 2/2 own 0 late med   3.2 worst   5.5 
+w8  Holy      2 trinket                + 10.4s fired 0/2 own 0 late med   nan worst   nan {'refused/cooldown/not_ready': 1, 'refused/cooldown/': 1}
+w8  Arms      1 Colossus Smash         +  7.5s fired 2/2 own 0 late med   2.1 worst   3.1 
+w8  Arms      2 Bladestorm             + 11.0s fired 1/2 own 0 late med   0.8 worst   0.8 {'refused/cooldown/': 1}
+w8  Subtlety  1 Secret Technique       + 10.6s fired 1/2 own 0 late med   4.9 worst   4.9 {'accepted//': 1}
+w8  Elemental 1 Stormkeeper            + 13.7s fired 1/2 own 0 late med   2.2 worst   2.2 {'accepted//': 1}
+w8  Elemental 2 Ancestral Swiftness    + 16.6s fired 1/2 own 0 late med   0.4 worst   0.4 {'accepted//': 1}
+w8  Elemental 3 Ascendance             + 16.8s fired 1/2 own 0 late med   0.2 worst   0.2 {'accepted//': 1}
+all: fired 620/735, late median 0.7 s, within 2 s 73%

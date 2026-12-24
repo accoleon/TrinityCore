@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotBurstOrders.h"
 #include "BotMgrInternal.h"
 #include "BotInstanceLog.h"
 #include "BotAfterTankOrders.h"
@@ -376,6 +377,8 @@ void BotMgr::Initialize()
     BotInstanceController::LoadCarryKill();
     // The guides' keystone lust route pulls (`bot_dungeon_lust`), ordered by each instance controller's lust lane.
     BotInstanceController::LoadKeystoneLust();
+    // The keystone routes' burst plans (`bot_dungeon_burst`), ordered by each instance controller's burst lane.
+    BotBurstOrders::Load();
     // The guides' named keystone routes (`bot_dungeon_route`), one of which a party follows by its tank's specialization.
     BotInstanceController::LoadNamedRoutes();
     // The encounter policies of the guides (`bot_encounter`); `.bots encounter reload` re-runs this at runtime.

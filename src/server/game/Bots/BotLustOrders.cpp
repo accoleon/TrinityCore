@@ -16,6 +16,7 @@
  */
 
 #include "BotLustOrders.h"
+#include "BotBurstOrders.h"
 #include "BotDungeonMgr.h"
 #include "BotDungeonMgrInternal.h"
 #include "BotEventLog.h"
@@ -37,6 +38,7 @@
 #include "Timer.h"
 #include <algorithm>
 #include <map>
+#include <optional>
 #include <set>
 
 namespace
@@ -281,14 +283,23 @@ Creature const* BotLustOrders::Update(BotInstanceController& controller, Map* ma
         state.BurstLater.clear();
         state.JoinedMs = now;
         state.Fighting.clear();
+        state.Stands = false;
     }
     state.FightMs = now ? now : 1;
     for (ObjectGuid const& guid : fighting)
         if (!state.Fighting.count(guid))
             state.JoinedMs = now;
     state.Fighting = fighting;
+    // On a route whose burst plan names the haste's moments, the plan answers in the schedule's place.
+    std::optional<bool> const planned = BotBurstOrders::HasteDue(controller, group->GetGUID());
+    if (planned)
+    {
+        state.Hold = !*planned;
+        state.Granted = *planned;
+    }
+    Creature const* const plannedVictim = planned && *planned ? victim : nullptr;
     if (state.EvalMs && getMSTimeDiff(state.EvalMs, now) < EVAL_MS)
-        return nullptr;
+        return plannedVictim;
     state.EvalMs = now ? now : 1;
 
     double const readyInSec = ReadyInSec(members);
@@ -298,12 +309,13 @@ Creature const* BotLustOrders::Update(BotInstanceController& controller, Map* ma
     if (stands && state.BurstSettles)
         state.BurstStandMs = !boss && fighting.size() >= BotLustSchedule::Config().BurstGatherCreatures ? std::max(now, 1u) : 0;
     state.BurstSettles = !stands && !boss;
+    state.Stands = stands;
     state.BurstCloses = state.BurstSettles && (!drawing || run->Pull.WalkRegroup || run->Pull.WalkLegIdx + 1 >= run->Pull.WalkLegs.size());
     if (!stands)
     {
         // The haste is answered for at the stand and the pack is worth most there: the potion waits for that answer.
         state.PotionWaits = state.BurstSettles || readyInSec == 0.0;
-        return nullptr;
+        return plannedVictim;
     }
 
     BotLustSchedule::Config const config;
@@ -367,6 +379,8 @@ Creature const* BotLustOrders::Update(BotInstanceController& controller, Map* ma
     BotLustSchedule::Party whole = next;
     whole.Taken = 0;
     std::vector<BotLustSchedule::Fight> const wholeLater = BotLustSchedule::Fights(ahead, whole, fight.Sec, config);
+    state.Ahead = wholeLater;
+    state.AheadMs = now ? now : 1;
     // The named pull of the gather the party fights: once the cooldowns wait no more for the rest of it, this stand is the haste's.
     bool const restWaits = state.BurstRestMs && double(getMSTimeDiff(state.BurstRestMs, now)) < config.BurstRestMaxSec * 1000.0;
     bool const namedNow = named || (!restWaits && BotLustSchedule::NamedAhead(gather, ahead));
@@ -382,6 +396,11 @@ Creature const* BotLustOrders::Update(BotInstanceController& controller, Map* ma
             .Int("boss", boss ? 1 : 0).Real("fight_s", fight.Sec).Real("worth", state.BurstNow).UInt("next_pull", front.Pull)
             .UInt("next_creatures", front.Creatures).Bool("rest", state.BurstRestMs != 0).Bool("joins", front.Joins).Real("next_in_s", state.BurstLater.empty() ? -1.0 : front.InSec)
             .Real("next_worth", front.Worth).Emit();
+    }
+    if (planned)
+    {
+        state.PotionWaits = potionKept;
+        return plannedVictim;
     }
     if (readyInSec < 0.0)
     {
@@ -437,6 +456,8 @@ bool BotLustOrders::Grants(BotInstanceController& controller, ObjectGuid group)
 
 bool BotLustOrders::PotionWaits(Player const* bot)
 {
+    if (std::optional<bool> const planned = BotBurstOrders::Holds(bot, BotBurstPlan::Action::DamagePotion, 0))
+        return *planned;
     Group const* const group = bot->GetGroup();
     BotControllerRef const controller = group ? BotControllerRef::OfObject(bot) : BotControllerRef();
     if (!controller)
@@ -447,6 +468,8 @@ bool BotLustOrders::PotionWaits(Player const* bot)
 
 bool BotLustOrders::BurstWaits(Player const* bot, uint32 spell)
 {
+    if (std::optional<bool> const planned = BotBurstOrders::Holds(bot, spell ? BotBurstPlan::Action::Spell : BotBurstPlan::Action::Trinket, spell))
+        return *planned;
     Group const* const group = bot->GetGroup();
     BotControllerRef const controller = group ? BotControllerRef::OfObject(bot) : BotControllerRef();
     if (!controller)

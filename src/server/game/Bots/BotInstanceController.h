@@ -18,6 +18,7 @@
 #ifndef TRINITYCORE_BOT_INSTANCE_CONTROLLER_H
 #define TRINITYCORE_BOT_INSTANCE_CONTROLLER_H
 
+#include "BotBurstOrders.h"
 #include "BotCooldownPlanner.h"
 #include "BotAfterTankOrders.h"
 #include "BotDropPlan.h"
@@ -445,6 +446,7 @@ struct BotResourceBoard
     BotBattleResPlan::State BattleRes;
     BotDefensivePlan::State Defensive;
     BotLustPlan::State Lust;
+    BotBurstOrders::State Burst;
     /// When the controller last planned them (`BotRotationMgr::PlanResourceOrders`), getMSTime().
     uint32 LastPlanMs = 0;
 };

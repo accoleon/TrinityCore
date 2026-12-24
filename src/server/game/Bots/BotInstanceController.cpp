@@ -560,6 +560,7 @@ void BotInstanceController::EndRun(Run& run, std::string const& why, Player* by)
     _crossState.Parties.erase(groupGuid);
     _resourceBoard.Lust.Schedules.erase(groupGuid);
     _resourceBoard.Lust.KeystonePulls.erase(groupGuid);
+    _resourceBoard.Burst.Parties.erase(groupGuid);
     registry.UnindexGroup(groupGuid, _instanceId);
 
     // A group a stage file formed is the stage's only until its run ends.

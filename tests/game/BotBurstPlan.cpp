@@ -1,0 +1,297 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "tc_catch2.h"
+
+#include "BotBurstPlan.h"
+
+using namespace BotBurstPlan;
+
+namespace
+{
+    constexpr Config CONFIG;
+    constexpr uint32 ROGUE = 261;
+    constexpr uint32 BLADES = 121471;
+    constexpr uint32 BOSS = 241812;
+
+    Plan Example()
+    {
+        Plan plan;
+        plan.Windows.push_back({ 1, Anchor::Stand, 4, 0, { { ROGUE, 1, Action::Spell, BLADES, 2000 }, { ROGUE, 2, Action::DamagePotion, 0, 3000 } } });
+        plan.Windows.push_back({ 2, Anchor::Stand, 7, 0, { { ROGUE, 1, Action::Spell, BLADES, 3000 } } });
+        plan.Windows.push_back({ 3, Anchor::Boss, BOSS, 0, { { ROGUE, 1, Action::Spell, BLADES, 2000 } } });
+        plan.Windows.push_back({ 4, Anchor::Boss, BOSS, 92000, { { ROGUE, 1, Action::Spell, BLADES, 3000 } } });
+        plan.Windows.push_back({ 5, Anchor::Stand, 14, 0, { { ROGUE, 1, Action::Spell, BLADES, 0 } } });
+        return plan;
+    }
+
+    Facts Fight(uint32 nowMs)
+    {
+        Facts facts;
+        facts.NowMs = nowMs;
+        facts.Fighting = true;
+        return facts;
+    }
+
+    bool Is(std::vector<Change> const& changes, std::size_t at, std::size_t window, Event what)
+    {
+        return at < changes.size() && changes[at].Window == window && changes[at].What == what;
+    }
+}
+
+TEST_CASE("BotBurstPlan: a window opens with its anchor's stand", "[BotBurstPlan]")
+{
+    Plan const plan = Example();
+    std::vector<Progress> progress;
+    REQUIRE(Advance(plan, progress, Fight(1000), CONFIG).empty());
+
+    Facts facts = Fight(5000);
+    facts.Stands[4] = 4500;
+    std::vector<Change> const changes = Advance(plan, progress, facts, CONFIG);
+    REQUIRE(changes.size() == 1);
+    REQUIRE(Is(changes, 0, 0, Event::Opened));
+    REQUIRE(progress[0].StartMs == 4500);
+    REQUIRE(Advance(plan, progress, facts, CONFIG).empty());
+}
+
+TEST_CASE("BotBurstPlan: a later anchor passes the windows before it", "[BotBurstPlan]")
+{
+    Plan const plan = Example();
+    std::vector<Progress> progress;
+    Facts facts = Fight(5000);
+    facts.Stands[7] = 5000;
+    std::vector<Change> const changes = Advance(plan, progress, facts, CONFIG);
+    REQUIRE(changes.size() == 2);
+    REQUIRE(Is(changes, 0, 0, Event::Passed));
+    REQUIRE(Is(changes, 1, 1, Event::Opened));
+}
+
+TEST_CASE("BotBurstPlan: a boss's windows run from his first blow and end with him", "[BotBurstPlan]")
+{
+    Plan const plan = Example();
+    std::vector<Progress> progress;
+    Facts facts = Fight(10000);
+    facts.Bosses[BOSS] = 10000;
+    std::vector<Change> changes = Advance(plan, progress, facts, CONFIG);
+    REQUIRE(Is(changes, changes.size() - 1, 2, Event::Opened));
+    REQUIRE(progress[3].At == Phase::Anchored);
+
+    facts.NowMs = 101999;
+    REQUIRE(Advance(plan, progress, facts, CONFIG).empty());
+
+    SECTION("he lives")
+    {
+        facts.NowMs = 102000;
+        changes = Advance(plan, progress, facts, CONFIG);
+        REQUIRE(changes.size() == 1);
+        REQUIRE(Is(changes, 0, 3, Event::Opened));
+        REQUIRE(progress[3].StartMs == 102000);
+    }
+    SECTION("he dies before it")
+    {
+        facts.Killed.insert(BOSS);
+        facts.NowMs = 102000;
+        changes = Advance(plan, progress, facts, CONFIG);
+        REQUIRE(changes.size() == 2);
+        REQUIRE(Is(changes, 0, 2, Event::BossDead));
+        REQUIRE(Is(changes, 1, 3, Event::BossDead));
+        REQUIRE(progress[4].At == Phase::Ahead);
+    }
+}
+
+TEST_CASE("BotBurstPlan: a wipe gives the window back", "[BotBurstPlan]")
+{
+    Plan const plan = Example();
+    std::vector<Progress> progress;
+    Facts facts = Fight(5000);
+
+    SECTION("a stand's opens at the next stand, whichever that is")
+    {
+        facts.Stands[4] = 5000;
+        Advance(plan, progress, facts, CONFIG);
+        Facts wipe = Fight(9000);
+        wipe.Wiped = true;
+        std::vector<Change> changes = Advance(plan, progress, wipe, CONFIG);
+        REQUIRE(changes.size() == 1);
+        REQUIRE(Is(changes, 0, 0, Event::Again));
+
+        Facts next = Fight(60000);
+        next.Stands[5] = 60000;
+        changes = Advance(plan, progress, next, CONFIG);
+        REQUIRE(changes.size() == 1);
+        REQUIRE(Is(changes, 0, 0, Event::Opened));
+        REQUIRE(progress[0].Openings == 2);
+    }
+    SECTION("a boss's open with his next first blow")
+    {
+        facts.Bosses[BOSS] = 5000;
+        Advance(plan, progress, facts, CONFIG);
+        Facts wipe = Fight(9000);
+        wipe.Wiped = true;
+        Advance(plan, progress, wipe, CONFIG);
+        REQUIRE(progress[2].At == Phase::Ahead);
+        REQUIRE(progress[3].At == Phase::Ahead);
+
+        facts.NowMs = 80000;
+        facts.Bosses[BOSS] = 80000;
+        std::vector<Change> const changes = Advance(plan, progress, facts, CONFIG);
+        REQUIRE(Is(changes, changes.size() - 1, 2, Event::Opened));
+        REQUIRE(progress[3].AnchoredMs == 80000);
+    }
+}
+
+TEST_CASE("BotBurstPlan: an open window ends with its fight", "[BotBurstPlan]")
+{
+    Plan const plan = Example();
+    std::vector<Progress> progress;
+    Facts facts = Fight(5000);
+    facts.Stands[4] = 5000;
+    Advance(plan, progress, facts, CONFIG);
+    facts = Fight(30000);
+    facts.Fighting = false;
+    std::vector<Change> const changes = Advance(plan, progress, facts, CONFIG);
+    REQUIRE(changes.size() == 1);
+    REQUIRE(Is(changes, 0, 0, Event::FightOver));
+}
+
+TEST_CASE("BotBurstPlan: a cooldown is kept only when it would not be back", "[BotBurstPlan]")
+{
+    Step const step{ ROGUE, 1, Action::Spell, BLADES, 3000 };
+    Cooldown blades{ 90.0, 1, 1, 0.0 };
+    REQUIRE(Keeps(step, 60.0, blades, CONFIG));
+    REQUIRE(Keeps(step, 82.0, blades, CONFIG));
+    REQUIRE_FALSE(Keeps(step, 83.0, blades, CONFIG));       // back within the tries of its step
+
+    // Two uses: the second one serves the window. The last one does when the charge on its way is back.
+    REQUIRE_FALSE(Keeps(step, 5.0, { 40.0, 2, 2, 0.0 }, CONFIG));
+    REQUIRE(Keeps(step, 5.0, { 40.0, 2, 1, 20.0 }, CONFIG));
+    REQUIRE_FALSE(Keeps(step, 18.0, { 40.0, 2, 1, 20.0 }, CONFIG));
+}
+
+TEST_CASE("BotBurstPlan: the time to a window", "[BotBurstPlan]")
+{
+    Plan const plan = Example();
+    Progress progress;
+    REQUIRE(StartsInSec(plan.Windows[0], progress, -1.0, 0) == 0.0);
+    REQUIRE(StartsInSec(plan.Windows[3], progress, 100.0, 0) == Approx(192.0));
+    progress.At = Phase::Anchored;
+    progress.AnchoredMs = 10000;
+    REQUIRE(StartsInSec(plan.Windows[3], progress, -1.0, 50000) == Approx(52.0));
+}
+
+TEST_CASE("BotBurstPlan: a step waits for the spell before it", "[BotBurstPlan]")
+{
+    std::vector<Pending> const pending =
+    {
+        { 1, Action::DamagePotion, 0, 1000, 9000 },
+        { 2, Action::Spell, 426591, 1200, 9200 },
+        { 3, Action::Spell, BLADES, 1500, 9500 }
+    };
+    REQUIRE(Due(pending, 500, CONFIG).empty());
+    std::vector<Pending const*> const due = Due(pending, 2000, CONFIG);
+    REQUIRE(due.size() == 2);
+    REQUIRE(due[0]->Id == 1);
+    REQUIRE(due[1]->Id == 2);
+
+    // A spell on cooldown is left out and holds nobody up.
+    std::vector<Pending> away = pending;
+    away[1].ReadyInMs = 5000;
+    std::vector<Pending const*> const without = Due(away, 2000, CONFIG);
+    REQUIRE(without.size() == 2);
+    REQUIRE(without[1]->Id == 3);
+    away[1].ReadyInMs = CONFIG.SoonMs;
+    REQUIRE(Due(away, 2000, CONFIG)[1]->Id == 2);
+
+    REQUIRE(DeadlineOf(1000, 0, CONFIG) == 1000 + CONFIG.TryMs);
+    REQUIRE(DeadlineOf(1000, 8500, CONFIG) == 8500 + CONFIG.AfterMs);
+}
+
+TEST_CASE("BotBurstPlan: a part of a gather is its stand once the party waits no more for the rest", "[BotBurstPlan]")
+{
+    // The gather holds the route pulls 1 to 5, the window hangs on 4, and only 1 and 2 were drawn.
+    Standing standing;
+    standing.Fighting = { 1, 2 };
+    standing.Gather = { 1, 2, 3, 4, 5 };
+    standing.RestMaxMs = 20000;
+    REQUIRE(StandingPulls(standing).empty());
+
+    standing.Stands = true;
+    standing.RestMs = 19999;
+    REQUIRE(StandingPulls(standing) == std::set<uint32>{ 1, 2 });
+    standing.RestMs = 20000;
+    REQUIRE(StandingPulls(standing) == standing.Gather);
+    standing.RestMs = 0;
+    REQUIRE(StandingPulls(standing) == standing.Gather);
+
+    Plan const plan = Example();
+    std::vector<Progress> progress;
+    Facts facts = Fight(30000);
+    for (uint32 const pull : StandingPulls(standing))
+        (standing.Fighting.count(pull) ? facts.Stands : facts.Parts)[pull] = 30000;
+    std::vector<Change> const changes = Advance(plan, progress, facts, CONFIG);
+    REQUIRE(changes.size() == 1);
+    REQUIRE(Is(changes, 0, 0, Event::Opened));
+
+    // The pull itself in the fight at a held stand opens it at once.
+    standing.Stands = false;
+    standing.Held = true;
+    standing.Fighting = { 4 };
+    REQUIRE(StandingPulls(standing) == std::set<uint32>{ 4 });
+}
+
+TEST_CASE("BotBurstPlan: two pulls of a gather have a window each", "[BotBurstPlan]")
+{
+    Plan plan;
+    plan.Windows.push_back({ 1, Anchor::Stand, 21, 0, { { ROGUE, 1, Action::Spell, BLADES, 0 } } });
+    plan.Windows.push_back({ 2, Anchor::Stand, 21, 17000, { { ROGUE, 1, Action::Spell, 185313, 0 } } });
+    plan.Windows.push_back({ 3, Anchor::Stand, 23, 0, { { ROGUE, 1, Action::Spell, BLADES, 0 } } });
+    plan.Windows.push_back({ 4, Anchor::Stand, 24, 70000, { { ROGUE, 1, Action::Spell, BLADES, 0 } } });
+    std::vector<Progress> progress;
+    Facts facts = Fight(1000);
+
+    SECTION("they stand together: the first one's is the stand's")
+    {
+        facts.Stands = { { 21, 1000 }, { 23, 1000 }, { 24, 1000 } };
+        std::vector<Change> const changes = Advance(plan, progress, facts, CONFIG);
+        REQUIRE(changes.size() == 2);
+        REQUIRE(Is(changes, 0, 2, Event::Passed));
+        REQUIRE(Is(changes, 1, 0, Event::Opened));
+        REQUIRE(progress[1].At == Phase::Anchored);
+        REQUIRE(progress[3].At == Phase::Anchored);
+    }
+    SECTION("the second comes later: its window waits for it")
+    {
+        facts.Stands[20] = 1000;
+        facts.Parts = { { 21, 1000 }, { 23, 1000 } };
+        std::vector<Change> changes = Advance(plan, progress, facts, CONFIG);
+        REQUIRE(changes.size() == 1);
+        REQUIRE(Is(changes, 0, 0, Event::Opened));
+        REQUIRE(progress[2].At == Phase::Ahead);
+
+        facts.NowMs = 18000;
+        changes = Advance(plan, progress, facts, CONFIG);
+        REQUIRE(changes.size() == 1);
+        REQUIRE(Is(changes, 0, 1, Event::Opened));      // while the first one is still open
+        REQUIRE(progress[0].At == Phase::Open);
+
+        facts.NowMs = 90000;
+        facts.Stands[23] = 90000;
+        changes = Advance(plan, progress, facts, CONFIG);
+        REQUIRE(changes.size() == 1);
+        REQUIRE(Is(changes, 0, 2, Event::Opened));
+    }
+}

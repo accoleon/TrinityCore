@@ -16,6 +16,7 @@
  */
 // BotRotationMgr: the rotation DSL walk (RunDslRotation), derived spells and the conjure log.
 
+#include "BotBurstOrders.h"
 #include "BotRotationMgr.h"
 #include "BotConfig.h"
 #include "BotPerf.h"
@@ -502,7 +503,7 @@ namespace
 bool BotRotationMgr::UsePreStartPotion(Player* bot)
 {
     BotRotationDsl::Program const* const program = ResolveRotationCached(bot, StateFor(bot)).Program;
-    if (!program)
+    if (!program || BotBurstOrders::Holds(bot, BotBurstPlan::Action::DamagePotion, 0).value_or(false))
         return false;
     BotRotationDsl::Context ctx(bot, bot->GetVictim(), *this);
     for (BotRotationDsl::Rule const& rule : program->Rules())
@@ -621,6 +622,9 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         {
             BotConsumables::Category const category = BotConsumables::Category(action.ItemCategory);
             uint32 itemEntry = 0, itemSpell = 0;
+            bool const damagePotion = category == BotConsumables::Category::DamagePotion;
+            if (damagePotion && !idleState.BurstStep && BotBurstOrders::Holds(bot, BotBurstPlan::Action::DamagePotion, 0).value_or(false))
+                continue;
             // A damage potion another rule of the rotation names (the pre-key one) is left to that rule while the bot
             // carries a second kind.
             BotConsumables::Choice choice{ .Prefer = action.ItemSpell };
@@ -632,6 +636,8 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             if (BotConsumables::Use(bot, category, bot->IsInCombat(), itemEntry, itemSpell, choice) != BotConsumables::UseResult::Used)
                 continue;
             sBotQuestMgr->NoteConsumable(bot, category, itemSpell);
+            if (damagePotion)
+                BotBurstOrders::NotePress(bot, BotBurstPlan::Action::DamagePotion, itemSpell, !idleState.BurstStep);
             return true;
         }
 
@@ -642,10 +648,13 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         {
             if (sittingToRecover)
                 continue;
+            if (!idleState.BurstStep && BotBurstOrders::Holds(bot, BotBurstPlan::Action::Trinket, 0).value_or(false))
+                continue;
             uint32 itemEntry = 0, itemSpell = 0;
             if (BotConsumables::UseTrinket(bot, ctx.UnitFor(BotRotationDsl::TargetKind::Victim), itemEntry, itemSpell)
                 != BotConsumables::UseResult::Used)
                 continue;
+            BotBurstOrders::NotePress(bot, BotBurstPlan::Action::Trinket, itemSpell, !idleState.BurstStep);
             if (debug)
                 FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "use_trinket").Str("strategy", strategyName)
                     .UInt("item", itemEntry).UInt("spell", itemSpell).UInt("line", rule.Line).Emit();
@@ -1137,6 +1146,15 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             noteBlocked("tactic_hold", castId, rule.Line);
             continue;
         }
+        // A cooldown the party's burst plan names is kept for its window. A row that spends it on a life reads the plan itself
+        // (`burst_waits`) beside the danger it answers.
+        if (!idleState.BurstStep && !(rule.Guard && ExprReferencesGate(*rule.Guard, BotRotationDsl::G_BurstWaits)
+                && (ExprReferencesGate(*rule.Guard, BotRotationDsl::G_SelfDeadly) || ExprReferencesGate(*rule.Guard, BotRotationDsl::G_GroupLowestHpPct)))
+            && BotBurstOrders::Holds(bot, BotBurstPlan::Action::Spell, spellId).value_or(false))
+        {
+            noteBlocked("burst_plan", castId, rule.Line);
+            continue;
+        }
         if (!bot->GetSpellHistory()->IsReady(castInfo))
         {
             if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 1u))
@@ -1377,6 +1395,16 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             noteBlocked("defensive_cost", castId, rule.Line);
             continue;
         }
+        // ... and so does what the next step of the party's burst plan costs.
+        if (uint32 const kept = idleState.BurstStep || castInfo->IsPositive() ? 0 : BotBurstOrders::LeftShort(bot, castInfo))
+        {
+            if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 31u))
+                FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "burst_cost")
+                    .Str("strategy", strategyName).Str("spell", gateSpell).UInt("step_spell", kept).Str("site", BOT_ROTATION_SITE)
+                    .UInt("line", rule.Line).Emit();
+            noteBlocked("burst_cost", castId, rule.Line);
+            continue;
+        }
 
         // Capture the enemy cast instance this rule is aimed
         // at *before* the kick lands - an instant interrupt clears the victim's cast inside the
@@ -1558,6 +1586,8 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 .Str("row", action.TargetExpr && ExprReferencesGate(*action.TargetExpr, BotRotationDsl::G_AssignedDispelTarget) ? "assigned" : "own")
                 .UInt("order_id", orderId).Emit();
         }
+        if (result == SPELL_CAST_OK)
+            BotBurstOrders::NotePress(bot, BotBurstPlan::Action::Spell, spellId, !idleState.BurstStep);
         if (result == SPELL_CAST_OK && rule.Guard)
         {
             // A row that reads the projection's gates takes its claim and reports it.

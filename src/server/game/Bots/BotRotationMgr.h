@@ -349,6 +349,8 @@ struct BotRotationState
     /// the opening rule, and for a grave cast the gates that spare the bot a hit, let it through.
     uint32 OrderedCast = 0;
     bool OrderedGrave = false;
+    /// This walk presses a step of the party's burst plan (`BotRotationMgr::RunBurstOrders`).
+    bool BurstStep = false;
     uint32 IdleSpell = 0;
     uint32 IdleLine = 0;
     std::string IdleEmittedWhy;
@@ -1201,6 +1203,8 @@ public:
     /// The executor, every engaged tick: \a bot acknowledges its lust order (or refuses it with the reason) and casts it
     /// once the pull plan's moment has come.
     void RunLustOrders(Player* bot);
+    /// The executor of \a bot's burst orders, before its rotation's rows: the due step of its party's burst plan. True when it pressed one.
+    bool RunBurstOrders(Player* bot);
     /// Whether the rotation's own lust rows wait for \a bot's party's lust order (`lust_caster` reads false): the party's
     /// pull plan holds a lust entry not yet spent whose window is open, or a lust order of the party is open.
     bool LustOrderHolds(Player* bot) const;

@@ -45,6 +45,7 @@ public:
     /// Whether the schedule of \a group gives the fight now the haste. A haste that comes off its cooldown in a fight waits for the
     /// schedule's answer: `Holds` only says that a ready one is kept.
     static bool Grants(BotInstanceController& controller, ObjectGuid group);
+    /// On a route with a burst plan the plan answers for the presses it names (`BotBurstOrders::Holds`), here and in `BurstWaits`.
     /// Whether \a bot keeps its damage potion for the haste its party has planned, or for a better fight close ahead.
     static bool PotionWaits(Player const* bot);
     /// Whether \a bot keeps a ready major cooldown for its party's stand: the pack does not stand yet, or a later one is

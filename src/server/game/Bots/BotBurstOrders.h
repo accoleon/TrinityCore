@@ -1,0 +1,110 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef TRINITYCORE_BOT_BURST_ORDERS_H
+#define TRINITYCORE_BOT_BURST_ORDERS_H
+
+#include "BotBurstPlan.h"
+#include "ObjectGuid.h"
+#include <map>
+#include <memory>
+#include <optional>
+#include <set>
+#include <string>
+#include <vector>
+
+class BotInstanceController;
+class Map;
+class Player;
+class SpellInfo;
+
+/// The burst lane of the instance's order board: a party on a keystone route with a burst plan (`bot_dungeon_burst`, `BotBurstPlan`) presses
+/// its major cooldowns, damage potions, on-use trinkets and raid haste in the plan's windows, one order a member and step
+/// (`BotOrder::OrderKind::Burst`), in the plan's order and at its times.
+///
+/// The controller's tick (`Plan`) opens the windows as their anchors happen, issues the orders and closes the ones that ran out. The
+/// member's rotation tick tries its due steps before its own rows (`BotRotationMgr::RunBurstOrders`); the raid haste goes out through the lust
+/// lane (`HasteDue`, read by `BotLustOrders`). What the next window needs is kept from the rotation's rows (`Holds`); a row that spends it on
+/// a member's life still casts it, and the order then takes that cast as its own. A press the plan does not name is the rotation's as before.
+class TC_GAME_API BotBurstOrders
+{
+public:
+    /// How one press of one member has come back so far.
+    struct Recovery
+    {
+        uint32 SinceMs = 0;             // it has been away since then (0: it is ready)
+        double LastSec = 0.0;           // how long it was away the last two times
+        double BeforeSec = 0.0;
+    };
+
+    struct PartyState
+    {
+        uint32 MapId = 0;
+        uint32 RouteId = 0;
+        std::shared_ptr<BotBurstPlan::Plan const> Plan;
+        std::vector<BotBurstPlan::Progress> Progress;           // bot-state: owner PartyState
+        std::map<uint32, uint32> Stands;                        // bot-state: owner PartyState - the route pulls that stand -> since when
+        std::map<uint32, uint32> Parts;                         // bot-state: owner PartyState - the pulls away or dead while their gather stands
+        std::set<uint32> Fighting;                              // bot-state: owner PartyState - the route pulls in the fight
+        std::map<uint32, uint32> Bosses;                        // bot-state: owner PartyState - the bosses in the fight -> their first blow
+        std::map<uint32, double> AnchorInSec;                   // bot-state: owner PartyState - the windows ahead -> their anchor's projected time
+        uint32 ProjectedMs = 0;                                 // when that was read
+        uint32 FightMs = 0;                                     // a creature last fought the party
+        bool Wiped = false;
+        std::map<std::pair<ObjectGuid, std::pair<uint8, uint32>>, Recovery> Recoveries;     // bot-state: owner PartyState - (member, press)
+        /// The steps a member lost: to its death, ordered again at the next stand no window opens at, or because it was still on its way
+        /// (true), ordered again as it reaches the fight of the same window.
+        std::map<std::pair<ObjectGuid, std::pair<uint32, uint32>>, bool> Missed;             // bot-state: owner PartyState - (member, (window, step))
+        uint32 MissedStandMs = 0;                               // the stand they were last ordered at
+    };
+
+    struct State
+    {
+        std::map<ObjectGuid, PartyState> Parties;               // bot-state: owner State
+    };
+
+    /// (Re)load `characters.bot_dungeon_burst`; at world init and by `.bots navlinks reload`. Swapped whole.
+    static void Load(bool reload = false);
+
+    /// The controller's tick, before the lust lane's.
+    static void Plan(BotInstanceController& controller, Map* map);
+
+    /// Whether the plan of \a group's route names the moments of its raid haste, and whether one is due now; nothing without such a plan.
+    static std::optional<bool> HasteDue(BotInstanceController& controller, ObjectGuid group);
+    /// Whether \a bot's press \a what (\a spell for a cooldown) is kept from its rotation, for an order it has or for a window ahead;
+    /// nothing when its party's plan does not name the press for its specialization.
+    static std::optional<bool> Holds(Player const* bot, BotBurstPlan::Action what, uint32 spell);
+    /// The planned spell \a cast would leave \a bot without the resource for while its order is near or due; 0: none.
+    static uint32 LeftShort(Player const* bot, SpellInfo const* cast);
+
+    /// One step \a bot tries now.
+    struct Press
+    {
+        uint64 Id = 0;
+        BotBurstPlan::Action What = BotBurstPlan::Action::Spell;
+        uint32 Spell = 0;
+        uint32 LateMs = 0;
+        bool Stand = false;             // the window hangs on a stand: the pack may still be on its way
+    };
+    static std::vector<Press> DueOf(Player const* bot);
+    /// What stopped \a bot's try of the order \a id.
+    static void NoteHeld(Player const* bot, uint64 id, std::string held);
+    /// \a bot has pressed \a what: its open order for it is fired. \a own: a row of its rotation did it.
+    static void NotePress(Player const* bot, BotBurstPlan::Action what, uint32 spell, bool own);
+};
+
+#endif // TRINITYCORE_BOT_BURST_ORDERS_H

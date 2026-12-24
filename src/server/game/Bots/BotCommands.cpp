@@ -23,6 +23,7 @@ Category: commandscripts
 EndScriptData */
 
 #include "GameTables.h"
+#include "BotBurstOrders.h"
 #include "BotConfig.h"
 #include "ItemBonusMgr.h"
 #include "StringConvert.h"
@@ -3213,6 +3214,7 @@ public:
             BotInstanceController::LoadFocus(true);
             BotInstanceController::LoadCarryKill(true);
             BotInstanceController::LoadKeystoneLust(true);
+            BotBurstOrders::Load(true);
             BotInstanceController::LoadNamedRoutes(true);
         }
 

@@ -1,0 +1,26 @@
+w1: distinct steps due 420, fired 341; by late_ms median 0.7 s, within 2 s 80%; from the window median 0.7 s, within 2 s 80%; within 2 s of ALL due 65%
+   step kinds with median within 2 s: 65 of 72; never fired: 1
+   w1: due 189 fired 165 median 0.3 s, within 2 s 82%  over 2 s: 
+   w2: due 120 fired 90 median 1.7 s, within 2 s 61%  over 2 s: 261/1 2.3, 261/5 2.6, 71/1 5.0, 71/2 7.0, 71/3 8.6
+   w3: due 90 fired 65 median 0.5 s, within 2 s 97%  over 2 s: 
+   w4: due 14 fired 14 median 0.6 s, within 2 s 100%  over 2 s: 
+   w5: due 7 fired 7 median 1.4 s, within 2 s 86%  over 2 s: 262/2 2.4
+w2: distinct steps due 729, fired 620; by late_ms median 0.7 s, within 2 s 73%; from the window median 0.7 s, within 2 s 72%; within 2 s of ALL due 61%
+   step kinds with median within 2 s: 83 of 107; never fired: 1
+   w1: due 184 fired 172 median 0.8 s, within 2 s 68%  over 2 s: 261/1 4.0, 261/2 2.3, 261/6 2.5, 65/1 2.9
+   w2: due 112 fired 85 median 0.4 s, within 2 s 71%  over 2 s: 262/1 5.8, 71/1 2.4, 71/2 2.8, 71/3 4.3
+   w3: due 80 fired 64 median 1.0 s, within 2 s 67%  over 2 s: 71/1 5.3, 71/2 3.8
+   w4: due 98 fired 81 median 0.8 s, within 2 s 77%  over 2 s: 261/5 4.0, 262/1 2.1, 262/2 3.2
+   w5: due 77 fired 66 median 0.9 s, within 2 s 74%  over 2 s: 250/1 2.0, 65/2 -2.2
+   w6: due 90 fired 89 median 0.2 s, within 2 s 76%  over 2 s: 262/2 2.8, 65/2 -2.4
+   w7: due 72 fired 54 median 0.8 s, within 2 s 80%  over 2 s: 261/2 3.3, 262/2 3.2
+   w8: due 16 fired 9 median 1.1 s, within 2 s 56%  over 2 s: 261/1 4.9, 262/1 2.2, 65/1 3.2, 71/1 2.1
+w3: distinct steps due 500, fired 362; by late_ms median 0.6 s, within 2 s 83%; from the window median 0.6 s, within 2 s 74%; within 2 s of ALL due 54%
+   step kinds with median within 2 s: 61 of 91; never fired: 12
+   w10: due 136 fired 129 median 1.9 s, within 2 s 53%  over 2 s: 261/1 19.4, 261/2 18.7, 261/3 18.7, 261/4 18.6, 261/5 19.4, 71/3 2.3
+   w11: due 168 fired 94 median 0.2 s, within 2 s 89%  over 2 s: 250/2 6.7, 250/3 7.1, 65/2 5.3
+   w12: due 64 fired 54 median 0.5 s, within 2 s 83%  over 2 s: 71/1 3.9
+   w13: due 13 fired 10 median 2.0 s, within 2 s 50%  over 2 s: 261/1 6.6, 261/2 6.0, 261/3 6.0, 262/1 5.6, 65/2 3.2
+   w14: due 45 fired 21 median 0.7 s, within 2 s 62%  over 2 s: 261/2 6.3, 262/3 3.6
+   w15: due 56 fired 38 median 0.1 s, within 2 s 100%  over 2 s: 
+   w16: due 18 fired 16 median 0.2 s, within 2 s 94%  over 2 s: 262/2 4.8
