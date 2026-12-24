@@ -42,10 +42,10 @@ namespace BotPullJail
     constexpr float BESIDE_YD = 30.0f;
     /// A further creature this near is drawn from where the puller stands.
     constexpr float DRAW_YD = 28.0f;
-    /// The farthest creature the puller walks on to once the jailer fights: a longer walk ends as the first prison lands, with
+    /// The farthest creature the puller walks on to in one go once the jailer fights: a longer walk ends as the first prison lands, with
     /// the party still on its way.
     constexpr float WALK_ON_YD = 40.0f;
-    /// A pull beside the jailer's fight (`View::Beside`) may lie farther away: the puller stands still this long before a prison lands,
+    /// A creature the puller brings to the jailer's fight (`View::Beside`) may lie farther away: the puller stands still this long before a prison lands,
     /// for its party to close up on it, and until the prisons are broken.
     constexpr uint32 PRISON_STAND_MS = 2500;
     /// What such a stand and the breaking of the prisons add to the walk.
@@ -89,7 +89,7 @@ namespace BotPullJail
         bool JailerFights = false;  // a jailer fights the party already
         float LegYd = 0.0f;         // the puller's distance to the nearest creature of the leg
         bool HazardMeets = false;   // an instance hazard would meet the puller on the way
-        bool Beside = false;        // the leg is of a pull fetched beside the jailer's fight
+        bool Beside = false;        // the leg's creatures are brought to the jailer's fight: a further leg of its gather or the next pull, no boss
         bool UnderWay = false;      // the puller is on a leg beyond WALK_ON_YD it has gone on to
         int32 PrisonMs = -1;        // to the landing of the next prison (below 0: not known)
         bool Prisoned = false;      // a prison holds a member

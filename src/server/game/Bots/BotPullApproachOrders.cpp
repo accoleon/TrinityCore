@@ -1607,7 +1607,7 @@ namespace
         bool const fights = BotPullApproachOrders::JailerFights(tank);
         view.JailerFights = BotPullJail::Holds(fights, fights && JailersLeft(tank, run), run.Pull.OverlapPull != 0);
         view.Waiting = jail.Wait == BotPullJail::Wait::Party;
-        view.Beside = run.Pull.OverlapPull != 0 && run.Pull.OverlapBoss.IsEmpty();
+        view.Beside = run.Pull.OverlapBoss.IsEmpty();
         view.UnderWay = jail.UnderWay == leg.Target;
         BotPullJail::Wait const before = jail.Wait;
         if (jail.Leg != leg.Target)

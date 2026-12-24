@@ -155,7 +155,7 @@ TEST_CASE("BotPullJail: a far pull is left when the next prison is not known, th
     view.PartyMs = FOLLOW_MS;
     CHECK(Decide(view) == Wait::Leave);
     view = Beside();
-    view.Beside = false;                    // a further leg of the jailer's own gather
+    view.Beside = false;                    // a boss is fetched
     CHECK(Decide(view) == Wait::Leave);
 }
 
