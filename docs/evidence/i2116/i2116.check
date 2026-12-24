@@ -1,0 +1,7 @@
+# Bot Gatestall (nothing to grind): campaign guide left at the level gate, the Eversong Woods guide resumed and worked.
+db "SELECT COUNT(*) FROM bot_route_history WHERE name='Gatestall' AND route_key LIKE '%Story Campaigns_%Midnight Intro & Campaign (Story Only)' AND exit_reason='level_gate'" == 1
+db "SELECT COUNT(*) FROM bot_route_history h JOIN characters c ON c.guid=h.guid WHERE c.name='Gatestall' AND h.exit_reason IN ('reselect','park','next_chain')" == 0
+db "SELECT COUNT(*) FROM character_bot_route r JOIN characters c ON c.guid=r.guid WHERE c.name='Gatestall' AND r.guide_key LIKE '%Eversong Woods (Full Zone)'" == 1
+db "SELECT COUNT(*) FROM bot_stopped s JOIN characters c ON c.guid=s.guid WHERE c.name LIKE 'Gate%'" == 0
+db "SELECT COUNT(*) FROM bot_problematic_quests WHERE reason='level_grind_failed' AND last_seen >= '2026-12-24 03:00:00'" == 0
+db "SELECT (SELECT COUNT(*) FROM character_queststatus q JOIN characters c ON c.guid=q.guid WHERE c.name='Gatestall') + (SELECT GREATEST(COUNT(*),183)-183 FROM character_queststatus_rewarded q JOIN characters c ON c.guid=q.guid WHERE c.name='Gatestall')" >= 1
