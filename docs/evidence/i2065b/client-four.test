@@ -1,0 +1,7 @@
+# Ziclient played the four quests with clicks and fights; the client's own quest log answers.
+expect 'eval return UnitName("player")' 'results[0]' == Ziclient
+expect 'eval return C_QuestLog.IsQuestFlaggedCompleted(86721)' 'results[0]' == true
+expect 'eval return C_QuestLog.IsQuestFlaggedCompleted(86712)' 'results[0]' == true
+expect 'eval return C_QuestLog.IsQuestFlaggedCompleted(86722)' 'results[0]' == true
+expect 'eval return C_QuestLog.IsQuestFlaggedCompleted(86723)' 'results[0]' == true
+shot four-done

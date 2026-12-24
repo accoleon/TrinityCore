@@ -1,0 +1,24 @@
+=== test stacks/active/i2065b/tree/docs/evidence/i2065b/client-four.test (slice i2065b) ===
++ /home/accoleon/wowmidnight/stack.sh db --batch i2065b 'USE `characters`; SELECT name FROM characters WHERE online=1 AND account=1'
++ /home/accoleon/wowmidnight/tools/observe/observe i2065b console '.wth eval Ziclient return UnitName("player")'
++ /home/accoleon/wowmidnight/tools/observe/observe i2065b wait --grep 'WTH reply req=303 player=Ziclient ' --from boot --timeout 30 --interval 0.5 --lines 1
+  ok expect 'eval return UnitName("player")' results[0] == Ziclient (req=303 -> 'Ziclient')
++ /home/accoleon/wowmidnight/tools/observe/observe i2065b console '.wth eval Ziclient return C_QuestLog.IsQuestFlaggedCompleted(86721)'
++ /home/accoleon/wowmidnight/tools/observe/observe i2065b wait --grep 'WTH reply req=304 player=Ziclient ' --from boot --timeout 30 --interval 0.5 --lines 1
+  ok expect 'eval return C_QuestLog.IsQuestFlaggedCompleted(86721)' results[0] == true (req=304 -> 'true')
++ /home/accoleon/wowmidnight/tools/observe/observe i2065b console '.wth eval Ziclient return C_QuestLog.IsQuestFlaggedCompleted(86712)'
++ /home/accoleon/wowmidnight/tools/observe/observe i2065b wait --grep 'WTH reply req=305 player=Ziclient ' --from boot --timeout 30 --interval 0.5 --lines 1
+  ok expect 'eval return C_QuestLog.IsQuestFlaggedCompleted(86712)' results[0] == true (req=305 -> 'true')
++ /home/accoleon/wowmidnight/tools/observe/observe i2065b console '.wth eval Ziclient return C_QuestLog.IsQuestFlaggedCompleted(86722)'
++ /home/accoleon/wowmidnight/tools/observe/observe i2065b wait --grep 'WTH reply req=306 player=Ziclient ' --from boot --timeout 30 --interval 0.5 --lines 1
+  ok expect 'eval return C_QuestLog.IsQuestFlaggedCompleted(86722)' results[0] == true (req=306 -> 'true')
++ /home/accoleon/wowmidnight/tools/observe/observe i2065b console '.wth eval Ziclient return C_QuestLog.IsQuestFlaggedCompleted(86723)'
++ /home/accoleon/wowmidnight/tools/observe/observe i2065b wait --grep 'WTH reply req=307 player=Ziclient ' --from boot --timeout 30 --interval 0.5 --lines 1
+  ok expect 'eval return C_QuestLog.IsQuestFlaggedCompleted(86723)' results[0] == true (req=307 -> 'true')
++ /home/accoleon/wowmidnight/client.sh i2065b shot --name four-done
+  geometry : undecorated and exactly 1280x720 at 0,0 - coordinates are exact
+warning: this client was launched WITH the harness (launch-mode says harness=on): its overlay is a 1180x300 box anchored TOPLEFT at the TOOLTIP strata, over the LFG ready dialog - this shot may not be usable as evidence; relaunch with: ./client.sh i2065b launch --no-harness
+/home/accoleon/wowmidnight/stacks/active/i2065b/client-evidence/20261223-183624-four-done.png  (1280x720 1.55491MB)
+
+ok test stacks/active/i2065b/tree/docs/evidence/i2065b/client-four.test: 12 command(s)
+evidence: /home/accoleon/wowmidnight/stacks/active/i2065b/client-evidence/client-four-20261224T023617Z.wth.log

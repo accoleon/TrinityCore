@@ -34,7 +34,7 @@ INSERT INTO `npc_spellclick_spells` (`npc_entry`, `spell_id`, `cast_flags`, `use
 -- A Demoralized Defender kneels unarmed until the player offers a weapon, a spell click with a cast.
 UPDATE `creature_template` SET `npcflag` = 16777216, `unit_flags` = `unit_flags` | 512, `AIName` = 'SmartAI' WHERE `entry` = 236518;
 DELETE FROM `creature_template_addon` WHERE `entry` = 236518;
-INSERT INTO `creature_template_addon` (`entry`, `StandState`) VALUES (236518, 8);
+INSERT INTO `creature_template_addon` (`entry`, `StandState`, `SheathState`) VALUES (236518, 8, 1);
 DELETE FROM `npc_spellclick_spells` WHERE `npc_entry` = 236518;
 INSERT INTO `npc_spellclick_spells` (`npc_entry`, `spell_id`, `cast_flags`, `user_type`) VALUES (236518, 1223258, 1, 0);
 
@@ -168,8 +168,8 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry
 (22, 1, 99880021, 12, 0, 47, 0, 86721, 8, 0, 0, 'The huge pile - Everything We Worked For is in progress'),
 (22, 1, 99880021, 12, 0, 48, 0, 459162, 0, 4, 0, 'The huge pile - the four small fires are out'),
 (22, 1, 99880022, 12, 0, 47, 0, 86712, 2, 0, 0, 'Altar of Malacrass - The Amani Stand Strong is ready to turn in'),
-(22, 1, 99880022, 12, 0, 47, 0, 86715, 2, 0, 0, 'Altar of Malacrass - Rituals Cut Short is ready to turn in'),
-(22, 1, 99880022, 12, 0, 47, 0, 86718, 2, 0, 0, 'Altar of Malacrass - Twilight Bled is ready to turn in'),
+(22, 1, 99880022, 12, 0, 47, 0, 86715, 66, 0, 0, 'Altar of Malacrass - Rituals Cut Short is done'),
+(22, 1, 99880022, 12, 0, 47, 0, 86718, 66, 0, 0, 'Altar of Malacrass - Twilight Bled is done'),
 (22, 1, 99880023, 12, 0, 47, 0, 86722, 10, 0, 0, 'Amani''Zar Village - Heart of the Amani is taken'),
 (22, 1, 99880024, 12, 0, 47, 0, 86723, 8, 0, 0, 'Zari Lodge - Isolation is in progress');
 
@@ -422,7 +422,6 @@ INSERT INTO `creature` (`guid`, `id`, `map`, `spawnDifficulties`, `equipment_id`
 (99930116, 236518, 0, '0', 0, 4857.00, -6450.00, 182.49, 0.90, 30, 0, NULL, 0),
 (99930117, 236518, 0, '0', 0, 4989.00, -6371.00, 181.42, 4.40, 30, 0, NULL, 0),
 (99930118, 236518, 0, '0', 0, 4821.00, -6372.00, 197.36, 2.20, 30, 0, NULL, 0),
-(99930119, 236518, 0, '0', 0, 4820.00, -6388.00, 198.02, 5.80, 30, 0, NULL, 0),
 (99930131, 258731, 0, '0', 1, 4388.90, -7740.30, 195.38, 1.56, 300, 0, NULL, 0),
 (99930132, 258691, 0, '0', 0, 4383.00, -7738.00, 195.70, 0.64, 300, 0, NULL, 0),
 (99930133, 258689, 0, '0', 0, 4385.60, -7738.30, 195.28, 0.95, 300, 0, NULL, 0),
