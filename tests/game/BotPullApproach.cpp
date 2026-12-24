@@ -642,6 +642,35 @@ TEST_CASE("BotPullApproach: creatures that join a gather end its draw when the f
     REQUIRE_FALSE(StopsForJoined(3, 3, -1.0, 0.25));
 }
 
+TEST_CASE("BotPullApproach: a gather nothing is drawn of ends where its puller meets another creature", "[bots][BotPullApproach]")
+{
+    REQUIRE(JoinedEndsGather(true, false));
+    // With creatures drawn the puller brings them to its stand; a creature the party takes along ends nothing.
+    REQUIRE_FALSE(JoinedEndsGather(true, true));
+    REQUIRE_FALSE(JoinedEndsGather(false, false));
+}
+
+TEST_CASE("BotPullApproach: drawn creatures that run to the puller close no way", "[bots][BotPullApproach]")
+{
+    // A passage 16 yd wide with the drawn pack in it, on its way to the puller: none round it, a straight one once it is left out.
+    Point const from{ 0.0f, 0.0f };
+    Point const to{ 60.0f, 0.0f };
+    FloorStep const passage = [](Point, Floor const& at, Point end, Floor& out)
+    {
+        out = at;
+        return std::fabs(end.second) <= 8.0f;
+    };
+    RoundConfig const config;
+    std::vector<Threat> const drawn{ { 25.0f, -5.0f, 8.4f, 1 }, { 25.0f, 5.0f, 8.4f, 2 } };
+    bool const round = Round(from, 0.0f, to, drawn, passage, config).Found;
+    REQUIRE_FALSE(round);
+    REQUIRE(WalksPastDrawn(round, drawn.size()));
+    REQUIRE(Round(from, 0.0f, to, {}, passage, config).Found);
+    // A way round them is taken, and without drawn creatures ahead there is nothing to leave out.
+    REQUIRE_FALSE(WalksPastDrawn(true, drawn.size()));
+    REQUIRE_FALSE(WalksPastDrawn(false, 0));
+}
+
 TEST_CASE("BotPullApproach: the puller's pet stays with it until the gather stands", "[bots][BotPullApproach]")
 {
     REQUIRE(PetStaysWithPuller(true, false, true));

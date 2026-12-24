@@ -93,7 +93,7 @@ public:
         /// The hazard cycle (0: none) before which the tank walks out of the hazard's reach to its pack, and where it leaves it (`WalksOut`).
         uint32 OutCycle = 0;
         float OutX = 0.0f, OutY = 0.0f;
-        /// The last answer of `LegEntersTooLate`.
+        /// The last answer of `LegEntersTooLate` or, with no `LegTarget`, of `WalkEntersTooLate`.
         uint32 LegEvalMs = 0;
         ObjectGuid LegTarget;
         bool LegLate = false;
@@ -150,9 +150,9 @@ public:
     static bool GatherSpot(Player* tank, Position& spot, bool& inTime);
     /// Whether the hazard interrupts the draw of \a tank's gather, and where the tank waits it out (`BotShelterPlan::PausesDraw`). \a trail: the way
     /// it walked, the newest point last. \a next: the creature of the current leg, null when that one is drawn. \a waits: it waits already.
-    /// \a heldMs: the gather's waits.
+    /// \a heldMs: the gather's waits. \a stand: nothing is left to draw, and the tank walks there with what it drew.
     static BotShelterPlan::DrawPause DrawPauses(Player* tank, bool fights, bool legsLeft, Unit* next, float reachYd, std::vector<Position> const& trail,
-        bool waits, uint32 heldMs, uint32 now, Position& spot);
+        bool waits, uint32 heldMs, uint32 now, Position& spot, Position const* stand = nullptr);
     /// The shelter spot of \a member, a non-tank member, while it fights \a target: true with the spot when the member
     /// stands there (every ranged member and healer; a melee member whose target stands outside the shelter or in a ground
     /// hazard). False leaves the member's posture in charge.
@@ -178,6 +178,8 @@ public:
     /// Whether \a tank, outside the hazard's reach, would enter it on the way to \a target too late to reach a shelter before the hazard
     /// (`BotShelterPlan::EntersTooLate`). Asked again every EVAL_MS.
     static bool LegEntersTooLate(Player* tank, Unit* target, float reachYd, uint32 now);
+    /// The same for its walk to its stand \a to.
+    static bool WalkEntersTooLate(Player* tank, Position const& to, uint32 now);
     /// The one of \a fighting whose death ends the hazard for good (`BotShelterState::ender`), and the time until the hazard comes again;
     /// null when none is.
     static Creature* EnderAmong(Player* tank, std::vector<Creature*> const& fighting, uint32& untilHazardMs);

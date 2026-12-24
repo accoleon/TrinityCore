@@ -1,0 +1,99 @@
+==== n1, to 420 s of the clock
+key 1 first hit 151 s; joins [0, 0, 13, 13, 13, 17, 17, 35, 38, 38, 38, 98, 98, 98]
+   most alive 15 at +38; joined by +20 7, by +55 11; first gather (17) 80 % dead +112, dead +205; tank lowest (60 s) 38 %; deaths [] wipes 0; wind ticks 0 (tank 0); forces 300 s 305, 420 s 388
+   M/s per 10 s 1.22 0.31 3.06 1.49 2.83 4.95 5.02 4.74 5.51 3.89 1.15 2.73 1.83 3.78 2.9
+   [(17.1, 'pause', 'steps_back'), (27.5, 'pause_end', 'passed'), (37.6, 'regroup', None), (40.9, 'stand', None)]
+key 2 first hit 140 s; joins [0, 0, 12, 12, 12, 16, 16, 34, 39, 39, 39]
+   most alive 16 at +39; joined by +20 7, by +55 11; first gather (17) 80 % dead +108, dead +132; tank lowest (60 s) 54 %; deaths [] wipes 0; wind ticks 0 (tank 0); forces 300 s 312, 420 s 402
+   M/s per 10 s 1.08 0.77 4.03 1.76 3.66 5.76 4.56 4.45 3.75 2.78 1.0 1.85 0.63 0.52 1.73
+   [(16.1, 'pause', 'steps_back'), (26.9, 'pause_end', 'passed'), (39.4, 'regroup', None), (41.3, 'stand', None)]
+key 3 first hit 130 s; joins [0, 0, 13, 13, 13, 16, 16, 36, 42, 42, 42]
+   most alive 17 at +42; joined by +20 7, by +55 11; first gather (17) 80 % dead +111, dead +163; tank lowest (60 s) 48 %; deaths [] wipes 0; wind ticks 0 (tank 0); forces 300 s 312, 420 s 388
+   M/s per 10 s 0.62 1.09 3.51 2.36 3.3 6.09 4.57 3.19 4.0 2.96 2.06 1.64 2.83 0.71 1.32
+   [(17.2, 'pause', 'hazard_edge'), (28.4, 'pause_end', 'passed'), (41.8, 'regroup', None), (43.6, 'stand', None)]
+key 4 first hit 136 s; joins [0, 0, 10, 10, 10, 14, 14, 34, 39, 39, 39]
+   most alive 15 at +39; joined by +20 7, by +55 11; first gather (17) 80 % dead +109, dead +228; tank lowest (60 s) 52 %; deaths [] wipes 0; wind ticks 0 (tank 0); forces 300 s 305, 420 s 402
+   M/s per 10 s 1.4 1.55 3.25 1.97 2.77 4.33 5.53 3.8 2.91 3.55 1.69 1.71 0.94 0.83 1.2
+   [(14.8, 'pause', 'hazard_edge'), (28.1, 'pause_end', 'passed'), (40.1, 'regroup', None), (42.9, 'stand', None)]
+key 5 first hit 142 s; joins [0, 0, 17, 17, 17, 23, 23, 37, 40, 40, 40]
+   most alive 15 at +40; joined by +20 5, by +55 11; first gather (15) 80 % dead +132, dead +236; tank lowest (60 s) 64 %; deaths [(194, 'Goug')] wipes 0; wind ticks 0 (tank 0); forces 300 s 297, 420 s 384
+   M/s per 10 s 0.28 0.49 1.13 1.87 1.44 5.36 5.01 2.7 4.24 5.22 2.21 2.16 2.76 1.81 0.63
+   [(23.5, 'pause', 'steps_back'), (31.4, 'pause_end', 'passed'), (41.2, 'regroup', None), (46.5, 'stand', None)]
+key 6 first hit 146 s; joins [0, 0, 14, 14, 14, 18, 18, 35, 39, 39, 39]
+   most alive 17 at +39; joined by +20 7, by +55 11; first gather (17) 80 % dead +113, dead +186; tank lowest (60 s) 51 %; deaths [] wipes 0; wind ticks 0 (tank 0); forces 300 s 305, 420 s 402
+   M/s per 10 s 0.25 1.25 3.22 1.9 3.17 5.54 5.28 3.77 2.93 3.24 2.26 1.96 0.87 1.09 1.95
+   [(18.8, 'pause', 'steps_back'), (28.4, 'pause_end', 'passed'), (39.2, 'regroup', None), (42.7, 'stand', None)]
+key 7 first hit 140 s; joins [0, 0, 13, 13, 13, 16, 16, 33, 37, 37, 37, 99, 99, 99]
+   most alive 16 at +37; joined by +20 7, by +55 11; first gather (17) 80 % dead +132, dead +201; tank lowest (60 s) 27 %; deaths [(152, 'Goug')] wipes 0; wind ticks 0 (tank 0); forces 300 s 305, 420 s 384
+   M/s per 10 s 0.29 1.48 3.71 1.79 4.61 6.12 3.58 2.86 3.1 3.12 1.22 2.48 4.55 3.29 3.6
+   [(17.4, 'pause', 'steps_back'), (27.8, 'pause_end', 'passed'), (37.8, 'regroup', None), (40.7, 'stand', None)]
+key 8 first hit 141 s; joins [0, 0, 15, 16, 16, 22, 22, 35, 38, 38, 38, 99, 99, 99]
+   most alive 17 at +38; joined by +20 5, by +55 11; first gather (17) 80 % dead +118, dead +279; tank lowest (60 s) 33 %; deaths [(143, 'Teth'), (183, 'Brae'), (192, 'Goug')] wipes 0; wind ticks 0 (tank 0); forces 300 s 305, 420 s 344
+   M/s per 10 s 0.31 1.57 2.26 1.68 2.29 4.78 4.85 5.96 4.34 3.58 2.11 3.13 2.18 2.21 1.41
+   [(21.9, 'pause', 'steps_back'), (30.0, 'pause_end', 'passed'), (38.5, 'regroup', None), (42.2, 'stand', None)]
+==== n2, to 420 s of the clock
+key 1 first hit 141 s; joins [0, 0, 16, 16, 16, 19, 19, 38, 43, 43, 43]
+   most alive 16 at +43; joined by +20 7, by +55 11; first gather (16) 80 % dead +124, dead +187; tank lowest (60 s) 73 %; deaths [] wipes 0; wind ticks 0 (tank 0); forces 300 s 305, 420 s 373
+   M/s per 10 s 0.13 0.35 1.9 1.6 1.55 3.96 5.04 3.95 3.99 5.28 2.79 2.15 1.58 0.66 2.26
+   [(19.7, 'pause', 'steps_back'), (30.8, 'pause_end', 'passed'), (43.3, 'regroup', None), (45.9, 'stand', None)]
+key 2 first hit 134 s; joins [0, 0, 14, 14, 14, 16, 16, 36, 40, 40, 40]
+   most alive 17 at +40; joined by +20 7, by +55 11; first gather (17) 80 % dead +111, dead +179; tank lowest (60 s) 67 %; deaths [] wipes 0; wind ticks 0 (tank 0); forces 300 s 300, 420 s 368
+   M/s per 10 s 0.09 1.08 3.09 2.11 2.0 4.99 5.82 4.99 3.76 3.66 2.69 1.43 3.81 2.27 3.26
+   [(17.5, 'pause', 'hazard_edge'), (29.7, 'pause_end', 'passed'), (41.4, 'regroup', None), (44.8, 'stand', None)]
+key 3 first hit 134 s; joins [0, 0, 11, 11, 11, 15, 15, 33, 39, 39, 39, 40, 40, 40]
+   most alive 20 at +40; joined by +20 7, by +55 14; first gather (20) 80 % dead +122, dead +152; tank lowest (60 s) 56 %; deaths [] wipes 0; wind ticks 0 (tank 0); forces 300 s 327, 420 s 373
+   M/s per 10 s 0.85 0.9 2.51 1.74 3.83 7.23 5.55 3.57 4.55 3.8 3.09 2.9 1.71 1.15 1.92
+   [(16.1, 'pause', 'steps_back'), (26.7, 'pause_end', 'passed'), (42.0, 'regroup', None), (42.9, 'stand', None)]
+key 4 first hit 135 s; joins [0, 0, 16, 16, 16, 18, 18, 41, 42, 42, 42]
+   most alive 15 at +42; joined by +20 7, by +55 11; first gather (17) 80 % dead +126, dead +176; tank lowest (60 s) 34 %; deaths [] wipes 0; wind ticks 0 (tank 0); forces 300 s 305, 420 s 402
+   M/s per 10 s 1.57 1.47 3.01 2.74 1.78 4.03 5.13 3.56 3.59 3.13 1.75 1.63 2.95 3.35 4.19
+   [(18.9, 'pause', 'hazard_edge'), (32.1, 'pause_end', 'passed'), (44.0, 'regroup', None), (46.5, 'stand', None)]
+key 5 first hit 138 s; joins [0, 0, 12, 12, 12, 15, 15, 34, 38, 38, 38]
+   most alive 17 at +38; joined by +20 7, by +55 11; first gather (17) 80 % dead +112, dead +133; tank lowest (60 s) 57 %; deaths [] wipes 0; wind ticks 0 (tank 0); forces 300 s 312, 420 s 402
+   M/s per 10 s 0.72 1.12 4.46 1.5 4.27 5.19 4.77 3.58 3.62 2.6 1.71 1.65 0.82 1.1 2.15
+   [(15.7, 'pause', 'hazard_edge'), (27.1, 'pause_end', 'passed'), (38.0, 'regroup', None), (41.0, 'stand', None)]
+key 6 first hit 133 s; joins [0, 0, 11, 11, 11, 20, 20, 34, 39, 39, 39, 40, 40, 40]
+   most alive 18 at +40; joined by +20 5, by +55 14; first gather (18) 80 % dead +119, dead +131; tank lowest (60 s) 55 %; deaths [] wipes 0; wind ticks 0 (tank 0); forces 300 s 322, 420 s 373
+   M/s per 10 s 0.62 0.99 2.51 0.88 2.8 7.46 6.17 4.88 5.01 3.94 3.31 2.16 1.19 0.26 2.18
+   [(20.7, 'pause', 'steps_back'), (28.3, 'pause_end', 'passed'), (42.0, 'regroup', None), (44.6, 'stand', None)]
+key 7 first hit 137 s; joins [0, 0, 9, 9, 9, 15, 15, 35, 38, 38, 38]
+   most alive 15 at +38; joined by +20 7, by +55 11; first gather (17) 80 % dead +102, dead +175; tank lowest (60 s) 58 %; deaths [(18, 'Brae'), (236, 'Gelv'), (264, 'Teth')] wipes 0; wind ticks 0 (tank 0); forces 300 s 305, 420 s 345
+   M/s per 10 s 1.42 0.72 3.07 1.87 5.09 6.24 4.5 2.89 3.95 3.17 1.79 0.91 1.27 1.34 4.21
+   [(15.3, 'pause', 'steps_back'), (27.5, 'pause_end', 'passed'), (38.9, 'regroup', None), (42.9, 'stand', None)]
+key 8 first hit 138 s; joins [0, 0, 10, 10, 10, 18, 18, 35, 36, 36, 36]
+   most alive 14 at +36; joined by +20 7, by +55 11; first gather (17) 80 % dead +121, dead +166; tank lowest (60 s) 54 %; deaths [] wipes 0; wind ticks 0 (tank 0); forces 300 s 310, 420 s 402
+   M/s per 10 s 1.32 1.69 3.26 2.01 2.49 4.84 4.64 4.56 3.88 2.85 1.94 1.62 4.62 2.98 2.54
+   [(18.5, 'pause', 'steps_back'), (29.3, 'pause_end', 'passed'), (36.8, 'regroup', None), (40.3, 'stand', None)]
+==== n3, to 420 s of the clock
+key 1 first hit 126 s; joins [0, 0, 13, 13, 13, 17, 17, 36, 42, 42, 42, 43, 43, 43]
+   most alive 19 at +43; joined by +20 7, by +55 14; first gather (20) 80 % dead +127, dead +158; tank lowest (60 s) 53 %; deaths [] wipes 0; wind ticks 0 (tank 0); forces 300 s 327, 420 s 373
+   M/s per 10 s 1.31 0.65 2.86 1.8 2.69 5.01 7.05 4.27 3.59 3.77 3.63 2.52 2.99 0.95 1.79
+   [(17.9, 'pause', 'steps_back'), (28.5, 'pause_end', 'passed'), (43.5, 'regroup', None), (44.1, 'stand', None)]
+key 2 first hit 134 s; joins [0, 0, 14, 14, 14, 18, 18, 38, 40, 40, 40]
+   most alive 16 at +40; joined by +20 7, by +55 11; first gather (17) 80 % dead +113, dead +129; tank lowest (60 s) 39 %; deaths [] wipes 0; wind ticks 0 (tank 0); forces 300 s 312, 420 s 402
+   M/s per 10 s 0.08 1.21 2.54 3.18 3.12 6.29 4.8 2.51 4.38 3.11 2.26 2.27 0.48 0.69 3.73
+   [(18.8, 'pause', 'steps_back'), (28.9, 'pause_end', 'passed'), (40.7, 'regroup', None), (43.8, 'stand', None)]
+key 3 first hit 134 s; joins [0, 0, 13, 13, 13, 17, 17, 36, 41, 41, 41, 43, 43, 43]
+   most alive 18 at +43; joined by +20 7, by +55 14; first gather (21) 80 % dead +126, dead +168; tank lowest (60 s) 47 %; deaths [] wipes 0; wind ticks 0 (tank 0); forces 300 s 320, 420 s 373
+   M/s per 10 s 1.03 1.0 2.91 1.94 3.65 7.19 5.19 2.63 4.04 3.16 3.23 3.63 2.36 1.04 1.93
+   [(17.8, 'pause', 'steps_back'), (28.0, 'pause_end', 'passed'), (43.5, 'stand', None)]
+key 4 first hit 143 s; joins [0, 0, 14, 14, 14, 17, 18, 35, 36, 36, 36, 44, 44, 44]
+   most alive 18 at +44; joined by +20 7, by +55 14; first gather (20) 80 % dead +125, dead +168; tank lowest (60 s) 45 %; deaths [] wipes 0; wind ticks 0 (tank 0); forces 300 s 320, 420 s 402
+   M/s per 10 s 0.83 0.83 2.82 2.33 2.73 7.64 5.59 4.97 3.19 3.45 3.46 2.28 2.23 0.5 1.7
+   [(18.7, 'pause', 'steps_back'), (29.4, 'pause_end', 'passed'), (45.0, 'regroup', None), (45.9, 'stand', None)]
+key 5 first hit 134 s; joins [0, 0, 11, 11, 11, 19, 19, 33, 37, 37, 37]
+   most alive 16 at +37; joined by +20 7, by +55 11; first gather (17) 80 % dead +122, dead +136; tank lowest (60 s) 61 %; deaths [] wipes 0; wind ticks 2 (tank 2); forces 300 s 345, 420 s 402
+   M/s per 10 s 0.3 1.13 1.87 2.33 3.03 7.47 3.47 4.05 3.88 2.93 2.21 2.87 4.31 2.31 3.23
+   [(19.4, 'pause', 'steps_back'), (28.5, 'pause_end', 'passed'), (38.0, 'regroup', None), (40.8, 'stand', None)]
+key 6 first hit 147 s; joins [0, 0, 11, 11, 11, 19, 19, 35, 41, 41, 41, 43, 43, 43]
+   most alive 18 at +43; joined by +20 7, by +55 14; first gather (20) 80 % dead +125, dead +142; tank lowest (60 s) 35 %; deaths [] wipes 0; wind ticks 0 (tank 0); forces 300 s 327, 420 s 388
+   M/s per 10 s 0.4 1.77 2.96 2.22 2.33 5.95 5.39 4.6 4.02 3.17 3.38 3.48 2.66 0.81 0.12
+   [(19.4, 'pause', 'hazard_edge'), (30.6, 'pause_end', 'passed'), (44.3, 'regroup', None), (45.2, 'stand', None)]
+key 7 first hit 137 s; joins [0, 0, 11, 11, 11, 16, 16, 34, 36, 36, 36, 41, 41, 41]
+   most alive 18 at +41; joined by +20 7, by +55 14; first gather (20) 80 % dead +122, dead +153; tank lowest (60 s) 49 %; deaths [(281, 'Gelv')] wipes 0; wind ticks 0 (tank 0); forces 300 s 323, 420 s 346
+   M/s per 10 s 1.0 0.83 3.34 1.43 2.76 5.14 6.11 5.52 3.8 3.92 3.34 3.07 1.58 1.78 1.87
+   [(16.8, 'pause', 'steps_back'), (28.1, 'pause_end', 'passed'), (42.8, 'regroup', None), (43.5, 'stand', None)]
+key 8 first hit 147 s; joins [0, 0, 12, 12, 12, 15, 15, 34, 40, 40, 40]
+   most alive 17 at +40; joined by +20 7, by +55 11; first gather (17) 80 % dead +109, dead +213; tank lowest (60 s) 55 %; deaths [] wipes 0; wind ticks 0 (tank 0); forces 300 s 300, 420 s 368
+   M/s per 10 s 0.49 0.93 3.12 1.73 3.53 7.13 5.14 3.65 4.1 3.1 1.57 1.16 1.51 3.05 1.67
+   [(15.8, 'pause', 'hazard_edge'), (27.1, 'pause_end', 'passed'), (40.4, 'regroup', None), (42.2, 'stand', None)]

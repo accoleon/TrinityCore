@@ -224,6 +224,9 @@ namespace BotPullApproach
     {
         return joined > 0 && undrawn > 0 && chance > limit;
     }
+    /// Whether that ends the gather where the puller stands, to be decided again beside what joined: nothing of it is drawn yet (\a drew), and
+    /// the walk to its stand leads through the packs it leaves out.
+    constexpr bool JoinedEndsGather(bool stops, bool drew) { return stops && !drew; }
 
     /// Whether the puller's own pet stays with it: while it draws a gather and brings it to the stand (\a gathers, \a stands: not there yet). A pet
     /// beside a drawn creature runs with it past packs the puller keeps clear of, and they turn on it.
@@ -343,6 +346,10 @@ namespace BotPullApproach
 
     /// What is left of a way's margin where the pathfinder's walk strays from the searched line.
     constexpr float KeptMargin(float marginYd) { return marginYd / 2.0f; }
+
+    /// Whether the puller looks for the way to a leg without the \a drawn creatures ahead of it, which it goes round where there is room (\a found):
+    /// they run to it and are behind it a moment later, so they close no way.
+    constexpr bool WalksPastDrawn(bool found, std::size_t drawn) { return !found && drawn > 0; }
 
     /// What the puller does about the creatures that close every way to a leg's creature.
     enum class ClosedWay : uint8

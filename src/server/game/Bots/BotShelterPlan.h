@@ -328,6 +328,10 @@ namespace BotShelterPlan
         return edge ? DrawPause::Edge : DrawPause::Shelter;
     }
 
+    /// The same for the walk to the stand once nothing is left to draw: a shelter it reaches becomes the stand (`SeekInGather`), so only a wait
+    /// outside the reach is taken.
+    constexpr DrawPause PausesWalk(DrawPause pause) { return pause == DrawPause::Shelter ? DrawPause::None : pause; }
+
     /// Whether a member in the hazard's reach goes out of it to the puller, which waits there with the creatures it drew (\a pullerOutside),
     /// instead of into its shelter: it does not reach that in time (\a shelterMs), and the way out (\a outMs) is shorter.
     constexpr bool WaitsWithPuller(bool pullerOutside, uint32 shelterMs, uint32 outMs, uint32 untilHazardMs)

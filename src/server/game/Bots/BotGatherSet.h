@@ -19,9 +19,12 @@
 #define TRINITYCORE_BOT_GATHER_SET_H
 
 #include "Define.h"
+#include <cmath>
 #include <cstddef>
 #include <functional>
+#include <limits>
 #include <set>
+#include <utility>
 #include <vector>
 
 /// Which packs of a route's gather are taken together when not all of them can be. The packs are numbered in route order. The prefix of the
@@ -32,6 +35,35 @@ namespace BotGatherSet
 
     // Each asked set is one projection of a fight.
     constexpr std::size_t MAX_ASKED = 8;
+
+    using Place = std::pair<float, float>;
+    /// The packs of one pull (each the places of its creatures) in the order a walk from \a at takes them: the nearest first, then the nearest to
+    /// that one. \a at is where the walk stands after the last. Ranked from the puller, which decides far off, a pack behind another would come first.
+    inline std::vector<std::size_t> InWalkOrder(std::vector<std::vector<Place>> const& packs, Place& at)
+    {
+        std::vector<std::size_t> order;
+        std::vector<bool> walked(packs.size(), false);
+        while (order.size() < packs.size())
+        {
+            std::size_t next = packs.size();
+            float least = std::numeric_limits<float>::max();
+            Place there = at;
+            for (std::size_t i = 0; i < packs.size(); ++i)
+                for (Place const& place : packs[i])
+                    if (float const yd = std::hypot(place.first - at.first, place.second - at.second); !walked[i] && yd < least)
+                    {
+                        least = yd;
+                        next = i;
+                        there = place;
+                    }
+            if (next == packs.size())
+                break;
+            walked[next] = true;
+            order.push_back(next);
+            at = there;
+        }
+        return order;
+    }
 
     struct Question
     {

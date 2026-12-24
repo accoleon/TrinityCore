@@ -117,3 +117,22 @@ TEST_CASE("BotGatherSet: a pack left out behind the stand costs the walk back to
     question.Worth[4] = 9;
     CHECK(Best(question, { 0 }, { 0, 1, 2, 3 }, { 0, 1, 2, 3, 4 }) == Packs{ 0, 1, 3, 4 });
 }
+
+TEST_CASE("BotGatherSet: the packs of a pull rank along the walk, not from where the puller decides", "[bots][gather]")
+{
+    using BotGatherSet::InWalkOrder;
+    using BotGatherSet::Place;
+    // The snow field's last pull: the patrolling Avatar, three Frostfangs, two Frigid Maulers.
+    std::vector<std::vector<Place>> const packs{ { { 4478.2f, -5497.8f } }, { { 4475.8f, -5519.9f }, { 4481.1f, -5523.3f }, { 4478.2f, -5521.6f } },
+        { { 4500.8f, -5537.2f }, { 4504.2f, -5540.9f } } };
+    // From the pack before it the Frostfangs come first, though the Avatar is nearer to the puller in the valley.
+    Place at{ 4439.7f, -5520.3f };
+    REQUIRE(InWalkOrder(packs, at) == std::vector<std::size_t>{ 1, 0, 2 });
+    REQUIRE(at == Place{ 4500.8f, -5537.2f });
+    Place valley{ 4231.0f, -5454.0f };
+    REQUIRE(InWalkOrder(packs, valley).front() == 0);
+    // Without packs the walk stays where it is.
+    Place none{ 1.0f, 2.0f };
+    REQUIRE(InWalkOrder({}, none).empty());
+    REQUIRE(none == Place{ 1.0f, 2.0f });
+}

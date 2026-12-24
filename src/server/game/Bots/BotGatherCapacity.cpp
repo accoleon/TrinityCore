@@ -1481,7 +1481,7 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
     float const linkYd = std::max(LINK_MIN_YD, sWorld->getFloatConfig(CONFIG_CREATURE_FAMILY_ASSISTANCE_RADIUS));
     // The chain's living creatures grouped by route pull (spawns off the route last), each route pull split into its packs:
     // creatures of one formation, or within the assistance radius of each other, are one pack. A unit's key is its route
-    // pull times UNIT_SLOTS plus its pack's rank by distance from the puller, so the keys run in route order.
+    // pull times UNIT_SLOTS plus its pack's rank on the walk from the pull before, so the keys run in the order they are drawn.
     std::map<uint32, std::vector<Creature*>> pullCreatures;
     for (uint64 const spawn : spawns)
     {
@@ -1494,6 +1494,7 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
     }
     std::map<uint32, std::vector<Creature*>> byPull;
     std::map<uint64, uint32> pullOfSpawn;
+    BotGatherSet::Place walkedTo(tank->GetPositionX(), tank->GetPositionY());
     for (auto const& [number, creatures] : pullCreatures)
     {
         std::vector<std::size_t> root(creatures.size());
@@ -1512,19 +1513,20 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
         std::map<std::size_t, std::vector<Creature*>> packs;
         for (std::size_t i = 0; i < creatures.size(); ++i)
             packs[find(i)].push_back(creatures[i]);
-        std::vector<std::pair<float, std::vector<Creature*>>> ranked;
+        std::vector<std::vector<Creature*>> packed;
+        std::vector<std::vector<BotGatherSet::Place>> places;
         for (auto& [r, pack] : packs)
         {
-            float nearest = std::numeric_limits<float>::max();
+            places.emplace_back();
             for (Creature const* const creature : pack)
-                nearest = std::min(nearest, tank->GetExactDist2d(creature));
-            ranked.emplace_back(nearest, std::move(pack));
+                places.back().emplace_back(creature->GetPositionX(), creature->GetPositionY());
+            packed.push_back(std::move(pack));
         }
-        std::sort(ranked.begin(), ranked.end(), [](auto const& a, auto const& b) { return a.first < b.first; });
+        std::vector<std::size_t> const ranked = BotGatherSet::InWalkOrder(places, walkedTo);
         for (std::size_t k = 0; k < ranked.size() && k < UNIT_SLOTS; ++k)
         {
             uint32 const key = number * UNIT_SLOTS + uint32(k);
-            for (Creature* const creature : ranked[k].second)
+            for (Creature* const creature : packed[ranked[k]])
             {
                 byPull[key].push_back(creature);
                 pullOfSpawn[creature->GetSpawnId()] = key;

@@ -1300,7 +1300,7 @@ bool BotShelterOrders::GatherSpot(Player* tank, Position& spot, bool& inTime)
 }
 
 BotShelterPlan::DrawPause BotShelterOrders::DrawPauses(Player* tank, bool fights, bool legsLeft, Unit* next, float reachYd, std::vector<Position> const& trail,
-    bool waits, uint32 heldMs, uint32 now, Position& spot)
+    bool waits, uint32 heldMs, uint32 now, Position& spot, Position const* stand /*= nullptr*/)
 {
     using BotShelterPlan::DrawPause;
     PartyRef const party(tank);
@@ -1318,7 +1318,7 @@ BotShelterPlan::DrawPause BotShelterOrders::DrawPauses(Player* tank, bool fights
     Position shelter, edge;
     view.Seeks = view.InReach ? party.Seeks(tank) : party->Seek;
     if (!view.InReach)
-        view.TooLate = next && LegEntersTooLate(tank, next, reachYd, now);
+        view.TooLate = next ? LegEntersTooLate(tank, next, reachYd, now) : stand && WalkEntersTooLate(tank, *stand, now);
     auto const clear = [&](Position const& at)
     {
         return !state.Reaches(tank->GetMap()->GetAreaId(tank->GetPhaseShift(), at), at.GetPositionX() + EDGE_CLEAR_YD);
@@ -1478,6 +1478,29 @@ bool BotShelterOrders::LegEntersTooLate(Player* tank, Unit* target, float reachY
     party.LegEvalMs = now ? now : 1;
     party.LegTarget = target->GetGUID();
     party.LegLate = WindMeets(tank, target, 0, reachYd);
+    return party.LegLate;
+}
+
+bool BotShelterOrders::WalkEntersTooLate(Player* tank, Position const& to, uint32 now)
+{
+    PartyRef const ref(tank);
+    if (!ref || !ref->Active || (tank->GetAreaId() == ref->AreaId && tank->GetPositionX() >= ref->FromX))
+        return false;
+    Party& party = *ref;
+    if (party.LegEvalMs && party.LegTarget.IsEmpty() && getMSTimeDiff(party.LegEvalMs, now) < EVAL_MS)
+        return party.LegLate;
+    party.LegEvalMs = now ? now : 1;
+    party.LegTarget.Clear();
+    party.LegLate = false;
+    BotShelterState state;
+    float yd = 0.0f;
+    if (!ReadState(tank->GetMap(), ref.RunOf(), state) || !state.Reaches(tank->GetMap()->GetAreaId(tank->GetPhaseShift(), to), to.GetPositionX())
+        || !PathYd(tank, to.GetPositionX(), to.GetPositionY(), to.GetPositionZ(), yd))
+        return false;
+    float onYd = yd;
+    int32 shelter = -1;
+    bool const sheltered = ShelterYdFrom(tank, state, IdleOf(tank, ref.RunOf()), to.GetPositionX(), to.GetPositionY(), to.GetPositionZ(), onYd, shelter);
+    party.LegLate = BotShelterPlan::EntersTooLate(true, WalkMs(tank, yd + (sheltered ? std::min(onYd, yd) : yd)) + SLACK_MS, CalmMs(state), state.msUntilWind);
     return party.LegLate;
 }
 

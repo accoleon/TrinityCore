@@ -75,7 +75,7 @@ SET @s := IF(@c = 0, 'ALTER TABLE `bot_dungeon_pull_chain` ADD COLUMN `route` IN
 PREPARE stmt FROM @s;
 EXECUTE stmt;
 DEALLOCATE PREPARE stmt;
--- Den of Nalorakk (instance map 2825): dungeon_guides/den-of-nalorakk.guide sha256 2307c0f38e65077afce233186c2d293e7c680d3003286c06925f843043381499
+-- Den of Nalorakk (instance map 2825): dungeon_guides/den-of-nalorakk.guide sha256 cf4dda87b144c67edbeae716b14fe260196aeb6dad9f6b95008de5fb2d12059b
 DELETE FROM bot_guide_step_path WHERE step_id >= 1002825000 AND step_id < 1002826000;
 DELETE FROM bot_guide_step WHERE id >= 1002825000 AND id < 1002826000;
 DELETE FROM bot_dungeon_guide WHERE instance_map = 2825;
@@ -162,8 +162,7 @@ INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUE
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,2010,2,0,0,0,'','the tank stands by its last pack');
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,2080,2,0,0,0,'','the tank stands by the Spirit of Hunger');
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,1100,2,0,0,0,'','the tank stands at (4246, -5452) from 534 to 631 s');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,1160,2,0,0,0,'','the tank walks east through the packs and stands at (4424, -5508) from 677 to 768 s');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,1230,2,0,0,0,'','the tank stands at (4458, -5457) from 777 to 832 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,1160,2,0,0,0,'','the snow field as one gather: five of six logged tanks fight it near (4500, -5540) from 54 s after the first hit; the party stands where the tank ends its draw, clear of the patrols');
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,1250,2,0,0,0,'','the tank stands at (4517, -5303) from 843 to 940 s');
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,2120,2,0,0,0,'','the reference stands at (4237, -5475)');
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,2170,2,0,0,0,'','the snow field as one gather');
@@ -376,15 +375,12 @@ INSERT INTO `bot_dungeon_pull_chain` (`map_id`, `route`, `chain`, `ordinal`, `sp
 (2825, 1, 1160, 12, 12195057, 241872),
 (2825, 1, 1160, 13, 12195058, 241876),
 (2825, 1, 1160, 14, 12195056, 241911),
-(2825, 1, 1230, 0, 12195060, 241874),
-(2825, 1, 1230, 1, 12195059, 241874),
-(2825, 1, 1230, 2, 12195061, 241874),
-(2825, 1, 1230, 3, 12195092, 241872),
-(2825, 1, 1230, 4, 12195091, 241872),
-(2825, 1, 1230, 5, 12195065, 241869),
-(2825, 1, 1230, 6, 12195064, 241874),
-(2825, 1, 1230, 7, 12195062, 241874),
-(2825, 1, 1230, 8, 12195063, 241874),
+(2825, 1, 1160, 15, 12195060, 241874),
+(2825, 1, 1160, 16, 12195059, 241874),
+(2825, 1, 1160, 17, 12195061, 241874),
+(2825, 1, 1160, 18, 12195092, 241872),
+(2825, 1, 1160, 19, 12195091, 241872),
+(2825, 1, 1160, 20, 12195065, 241869),
 (2825, 1, 1250, 0, 12195071, 241872),
 (2825, 1, 1250, 1, 12195072, 241872),
 (2825, 1, 1250, 2, 12195078, 241874),

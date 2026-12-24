@@ -936,6 +936,15 @@ TEST_CASE("BotShelterPlan: a hazard interrupts a gather's draw and the draw goes
     REQUIRE(PausesDraw(view) == DrawPause::None);
 }
 
+TEST_CASE("BotShelterPlan: the walk to the stand waits outside the hazard and never for a shelter", "[bots][shelter]")
+{
+    REQUIRE(PausesWalk(DrawPause::Here) == DrawPause::Here);
+    REQUIRE(PausesWalk(DrawPause::Edge) == DrawPause::Edge);
+    REQUIRE(PausesWalk(DrawPause::None) == DrawPause::None);
+    // A shelter it reaches in time becomes its stand.
+    REQUIRE(PausesWalk(DrawPause::Shelter) == DrawPause::None);
+}
+
 TEST_CASE("Shelter: a member too far from its shelter waits beside a puller outside the hazard's reach", "[botshelter]")
 {
     using BotShelterPlan::WaitsWithPuller;
