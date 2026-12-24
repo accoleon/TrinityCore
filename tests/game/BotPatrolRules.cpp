@@ -271,6 +271,15 @@ TEST_CASE("BotPatrolRules: the chance to join where no place is clear", "[bots][
     CHECK(NearestOf({ { 10.0f, 0.0f, 0.0f } }, 0.0f, 0.0f, 0.0f, 60.0f, [](TrackPoint const&) { return false; }).Yd == -1.0f);
 }
 
+TEST_CASE("BotPatrolRules: a patrol whose walk meets the gather's is no likely joiner", "[bots][patrol]")
+{
+    CHECK(JoinChance(0.0f) == 0.0f);
+    CHECK(JoinChance(1.0f) == FORECAST_JOINS);
+    CHECK_FALSE(LikelyJoins(JoinChance(1.0f)));
+    CHECK(LikelyJoins(0.5f));
+    CHECK_FALSE(LikelyJoins(0.49f));
+}
+
 TEST_CASE("BotPatrolRules: what a fight does about a patrol that comes to it", "[bots][patrol]")
 {
     CHECK(AnswerOf(-1.0f, false, false) == FightAnswer::Stays);

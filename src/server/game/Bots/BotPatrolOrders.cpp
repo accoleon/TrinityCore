@@ -546,7 +546,7 @@ std::vector<PatrolJoin> BotPatrolOrders::Joiners(Player* tank, BotDungeonMgr::Ru
                         coming = { chance, std::max(0.0f, nearest.Sec - course.LeadYd / std::max(1.0f, tank->GetSpeed(MOVE_RUN))) };
                 }
                 if (coming.Chance > 0.0f)
-                    out.push_back({ creature, uint32(coming.Sec * 1000.0f), yd, coming.Chance, uint32(out.size()) });
+                    out.push_back({ creature, uint32(coming.Sec * 1000.0f), yd, BotPatrolRules::JoinChance(coming.Chance), uint32(out.size()) });
                 continue;
             }
         standing.push_back(creature);

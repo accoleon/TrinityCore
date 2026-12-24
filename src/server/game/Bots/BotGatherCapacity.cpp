@@ -963,7 +963,7 @@ namespace
     }
 
     /// The projection of \a targets with the creatures of \a joined (their targets \a extra) that come or do not: its chance is the mean over who
-    /// comes, each with its own chance; its kill is that of the fight with every one of them. \a alone: the projection without them.
+    /// comes, each with its own chance; its kill and its deaths are those of the fight with the likely ones. \a alone: the projection without them.
     FightProj ProjectExpected(Model const& fit, Player* tank, std::vector<Player*> const& members, std::vector<Target> const& targets, std::vector<PatrolJoin> const& joined,
         std::vector<Target> const& extra, FightProj const& alone, double d1, bool lust, bool poolsNow)
     {
@@ -983,7 +983,11 @@ namespace
                     all.push_back(extra[i]);
             return all.size() == targets.size() ? alone : ProjectFight(fit, tank, members, std::move(all), d1, lust, poolsNow);
         };
-        FightProj out = with(std::vector<bool>(groups.size(), true));
+        // The fight itself, its deaths and its length, is the one with those that come rather than not; the others are in the chance of a death.
+        std::vector<bool> likely;
+        for (BotGatherProjection::Joining const& group : groups)
+            likely.push_back(BotPatrolRules::LikelyJoins(float(group.Chance)));
+        FightProj out = with(likely);
         out.Chance = BotGatherProjection::ExpectedChance(groups, [&](std::vector<bool> const& comes)
         {
             FightProj const proj = with(comes);
@@ -1026,7 +1030,7 @@ namespace
     /// The creatures of \a joined that come rather than not.
     std::size_t LikelyJoiners(std::vector<PatrolJoin> const& joined)
     {
-        return std::size_t(std::count_if(joined.begin(), joined.end(), [](PatrolJoin const& join) { return join.Chance >= 0.5f; }));
+        return std::size_t(std::count_if(joined.begin(), joined.end(), [](PatrolJoin const& join) { return BotPatrolRules::LikelyJoins(join.Chance); }));
     }
 
     /// `ProjectWithPatrols` of the \a targets of \a pack brought to the creatures the party is \a fighting. These are in reach
@@ -1728,8 +1732,8 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
         }
         bool const pass = proj.Killed && proj.Min < 0.0;
         double const limit = drawn.MaxChance * drawn.Scale;
-        // A gather past the limit because of a pack that passes it alone, which the party fights either way, or one that saves more than its danger costs. A fight that is lost once every patrol
-        // joins has no part of the tank's to judge (`Deaths` 0), so it is no such gather. Beside a fight that runs, that fight is one of the parts.
+        // A gather past the limit because of a pack that passes it alone, which the party fights either way, or one that saves more than its danger costs. A fight that is lost with the likely
+        // joiners has no part of the tank's to judge (`Deaths` 0), so it is no such gather. Beside a fight that runs, that fight is one of the parts.
         bool together = false, worth = false;
         if (!pass && !first && !subset && proj.Killed && proj.Deaths > 0.0 && !proj.PartySpikes)
         {

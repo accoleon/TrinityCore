@@ -165,6 +165,15 @@ namespace BotPatrolRules
         return reachYd <= noticeYd ? (yd <= noticeYd ? 1.0f : 0.0f) : std::clamp((reachYd - yd) / (reachYd - noticeYd), 0.0f, 1.0f);
     }
 
+    /// The part of the patrols forecast to meet a gather that join its fight: the party holds for one on its way, and the tank moves the
+    /// fight off a walk that comes near (`MovesFight`), which the forecast's course does not hold.
+    constexpr float FORECAST_JOINS = 0.25f;
+    constexpr float JoinChance(float meets) { return meets * FORECAST_JOINS; }
+
+    /// The chance from which a creature that may join counts as one that does.
+    constexpr float LIKELY_CHANCE = 0.5f;
+    constexpr bool LikelyJoins(float chance) { return chance >= LIKELY_CHANCE; }
+
     /// Whether a step of the tank at its stand is taken as to the patrols: \a hereSec and \a thereSec, when one first notices the fight where it
     /// stands and where the step ends (-1: none does). No step leads to a place a patrol comes to; where it already stands in such
     /// a place a step leads to one reached later, out of a ground area (\a leaves) also to one reached no sooner.
