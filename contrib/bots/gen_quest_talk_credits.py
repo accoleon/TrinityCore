@@ -44,6 +44,7 @@ ARRIVAL_YD = 20
 STAY_YD = 30
 STAY_MS = 10000
 TAG = "Quest talk - "
+CREDIT_NAME = "Quest talk credit"   # template of a credit creature the world has none for
 # Quests whose talk row does more than give a credit: it starts a dungeon run or a fight.
 SKIP_QUESTS = {91958: "the option enters a dungeon", 93096: "the option turns the NPC hostile",
                93051: "the option starts a fight", 86692: "the option starts a boss fight we do not have",
@@ -260,6 +261,14 @@ def main():
            f"DELETE FROM `creature` WHERE `guid` BETWEEN {GUID_BASE} AND {GUID_LAST};"]
     if out_c:
         out.append(insert("creature", out_c, C_COLS))
+    # SmartAIMgr drops a credit action whose creature has no template.
+    credits = ", ".join(sorted({s["action_param1"] for s in out_smart if s["action_type"] == str(CREDIT)}, key=int))
+    have = {r["entry"] for r in ours(a.stack, f"SELECT entry FROM creature_template WHERE entry IN ({credits}) AND name <> '{CREDIT_NAME}'")}
+    bare = [c for c in credits.split(", ") if c not in have]
+    if bare:
+        out += ["", f"DELETE FROM `creature_template` WHERE `entry` IN ({', '.join(bare)});",
+                "INSERT INTO `creature_template` (`entry`, `name`, `faction`, `unit_class`, `type`) VALUES\n"
+                + ",\n".join(f"({c}, '{CREDIT_NAME}', 35, 1, 10)" for c in bare) + ";"]
     out += ["", *flags(free), ""]
     if texts:
         out.append(f"DELETE FROM `npc_text` WHERE `ID` IN ({', '.join(map(str, texts.values()))});")
