@@ -1,4 +1,4 @@
--- Scarlet Power (86842), Light Miswielded (86843) and Light Repurposed (86844): Arator at Light's Hope, the way through the Scarlet
+-- Scarlet Power (86842), Light Miswielded (86843), Light Repurposed (86844) and Infusion of Hope (92136): Arator at Light's Hope, the way through the Scarlet
 -- Monastery, the Scarlet Crusade of the Scarlet Halls (map 2857) and the dialogue. The order of the lines and the places of the
 -- fights are those of a retail video; the texts and their chains are the client's ConversationLine rows. A conversation id is the
 -- id of its first line + 900000: the client data holds no conversation ids for these lines.
@@ -88,9 +88,7 @@ DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 22 AND `SourceEntry` 
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionValue1`, `ConditionValue2`, `NegativeCondition`, `Comment`) VALUES
 (22, 2, 99880015, 12, 0, 47, 86842, 10, 0, 'Portal leads to map 2857 if Scarlet Power is in progress or complete'),
 (22, 2, 99880015, 12, 1, 47, 86842, 64, 0, 'Portal leads to map 2857 if Scarlet Power is rewarded'),
-(22, 2, 99880015, 12, 1, 47, 86843, 64, 1, 'Portal leads to map 2857 if Light Miswielded is not rewarded'),
-(22, 2, 99880015, 12, 2, 47, 86842, 64, 0, 'Portal leads to map 2857 if Scarlet Power is rewarded'),
-(22, 2, 99880015, 12, 2, 47, 86844, 64, 1, 'Portal leads to map 2857 if Light Repurposed is not rewarded');
+(22, 2, 99880015, 12, 1, 47, 92136, 64, 1, 'Portal leads to map 2857 if Infusion of Hope is not rewarded');
 
 -- The portal: a player of these quests is credited and led to map 2857 by the areatrigger above, and the script of the client's
 -- trigger keeps that player out of the dungeon; everybody else goes to the dungeon.
@@ -240,7 +238,52 @@ INSERT INTO `quest_objectives_completion_effect` (`ObjectiveID`,`ConversationID`
 (459458,982151,0,0),
 (459460,991425,0,0);
 
--- Both quests of the Scarlet Halls follow Scarlet Power.
-INSERT IGNORE INTO `quest_template_addon` (`ID`) VALUES (86843), (86844);
+-- Both quests of the Scarlet Halls follow Scarlet Power, and Infusion of Hope follows both of them.
+INSERT IGNORE INTO `quest_template_addon` (`ID`) VALUES (86843), (86844), (92136);
 UPDATE `quest_template_addon` SET `ScriptName` = 'SmartQuest' WHERE `ID` = 86843;
-UPDATE `quest_template_addon` SET `PrevQuestID` = 86842 WHERE `ID` IN (86843, 86844);
+UPDATE `quest_template_addon` SET `PrevQuestID` = 86842, `NextQuestID` = 92136, `ExclusiveGroup` = -86843 WHERE `ID` IN (86843, 86844);
+UPDATE `quest_template_addon` SET `ScriptName` = 'SmartQuest' WHERE `ID` = 92136;
+
+-- Infusion of Hope: Arator and Faol talk when it is accepted.
+DELETE FROM `smart_scripts` WHERE `entryorguid` = 92136 AND `source_type` = 5;
+INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `action_type`, `action_param1`, `action_param2`, `target_type`, `target_param1`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
+(92136, 5, 0, 0, 47, 0, 100, 0, 0, 0, 0, 0, 143, 984940, 0, 7, 0, 0, 0, 0, 0, 'Infusion of Hope - On accepted - Create conversation');
+DELETE FROM `conversation_template` WHERE `Id` = 984940;
+INSERT INTO `conversation_template` (`Id`,`FirstLineId`,`TextureKitId`,`Flags`,`ScriptName`,`VerifiedBuild`) VALUES
+(984940,84940,0,0,'',0);
+DELETE FROM `conversation_line_template` WHERE `Id` IN (84940, 84941);
+INSERT INTO `conversation_line_template` (`Id`,`UiCameraID`,`ActorIdx`,`Flags`,`ChatType`,`VerifiedBuild`) VALUES
+(84940,0,0,0,0,0),
+(84941,0,1,0,0,0);
+DELETE FROM `conversation_actors` WHERE `ConversationId` = 984940;
+INSERT INTO `conversation_actors` (`ConversationId`,`ConversationActorId`,`ConversationActorGuid`,`Idx`,`CreatureId`,`CreatureDisplayInfoId`,`NoActorObject`,`ActivePlayerObject`,`VerifiedBuild`) VALUES
+(984940,0,0,0,241255,124777,0,0,0),
+(984940,0,0,1,237601,141282,0,0,0);
+
+-- Faol's gossip option opens the portal; its text and option are those of a retail video, the option id that of the guides.
+UPDATE `creature_template` SET `faction` = 35, `npcflag` = 3, `ScriptName` = 'npc_alonsus_faol_scarlet_halls' WHERE `entry` = 237602;
+DELETE FROM `npc_text` WHERE `ID` = 924286353;
+INSERT INTO `npc_text` (`ID`, `Probability0`, `BroadcastTextID0`) VALUES (924286353, 1, 286353);
+DELETE FROM `gossip_menu` WHERE `MenuID` = 924286353;
+INSERT INTO `gossip_menu` (`MenuID`, `TextID`) VALUES (924286353, 924286353);
+DELETE FROM `gossip_menu_option` WHERE `MenuID` = 924286353;
+INSERT INTO `gossip_menu_option` (`MenuID`, `GossipOptionID`, `OptionID`, `OptionNpc`, `OptionText`, `Flags`) VALUES
+(924286353, 132903, 0, 0, '<Tell Alonsus you are ready to return to Silvermoon.>', 1);
+DELETE FROM `creature_template_gossip` WHERE `CreatureID` = 237602;
+INSERT INTO `creature_template_gossip` (`CreatureID`, `MenuID`) VALUES (237602, 924286353);
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 15 AND `SourceGroup` = 924286353;
+INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `NegativeCondition`, `Comment`) VALUES
+(15, 924286353, 0, 0, 47, 92136, 8, 0, 0, 'Faol - Gossip option if Infusion of Hope is in progress'),
+(15, 924286353, 0, 0, 48, 464270, 0, 0, 0, 'Faol - Gossip option if the portal is not yet open');
+
+-- The portal (Borrowed Portal) credits the way to Silvermoon and leads beside Faol there. A player sees it once it has been
+-- opened for that player and until the quest is rewarded. The landing spot is an estimate.
+DELETE FROM `gameobject` WHERE `guid` = 99402100;
+INSERT INTO `gameobject` (`guid`, `id`, `map`, `spawnDifficulties`, `position_x`, `position_y`, `position_z`, `orientation`, `rotation0`, `rotation1`, `rotation2`, `rotation3`, `spawntimesecs`, `animprogress`, `state`) VALUES
+(99402100, 554586, 2857, '0', 1257.00, 541.40, 12.82, 4.71, 0, 0, 0.7071068, -0.7071068, 120, 255, 1);
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 32 AND `SourceGroup` = 8 AND `SourceEntry` = 554586;
+INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `NegativeCondition`, `Comment`) VALUES
+(32, 8, 554586, 0, 48, 464270, 0, 1, 0, 'Borrowed Portal visible once it is opened for the player');
+DELETE FROM `spell_target_position` WHERE `ID` = 1250422;
+INSERT INTO `spell_target_position` (`ID`, `EffectIndex`, `OrderIndex`, `MapID`, `PositionX`, `PositionY`, `PositionZ`, `Orientation`) VALUES
+(1250422, 0, 0, 0, 10775.90, -4613.20, 35.40, 4.16);

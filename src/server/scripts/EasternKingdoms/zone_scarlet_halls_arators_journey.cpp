@@ -25,6 +25,7 @@
 #include "ObjectAccessor.h"
 #include "Player.h"
 #include "ScriptedCreature.h"
+#include "ScriptedGossip.h"
 #include "TaskScheduler.h"
 #include "TemporarySummon.h"
 
@@ -37,6 +38,7 @@ namespace Scripts::EasternKingdoms::ScarletHallsAratorsJourney
         static constexpr uint32 ScarletPower = 86842;
         static constexpr uint32 LightMiswielded = 86843;
         static constexpr uint32 LightRepurposed = 86844;
+        static constexpr uint32 InfusionOfHope = 92136;
     }
 
     namespace Creatures
@@ -44,6 +46,13 @@ namespace Scripts::EasternKingdoms::ScarletHallsAratorsJourney
         static constexpr uint32 AratorCompanion = 241390;
         static constexpr uint32 CreditEnterScarletHalls = 248044;
         static constexpr uint32 CreditAelyseDefeated = 246379;
+        static constexpr uint32 AlonsusFaol = 237602;
+        static constexpr uint32 CreditPortalCreated = 246427;
+    }
+
+    namespace Gossip
+    {
+        static constexpr uint32 FaolPortalMenu = 924286353;
     }
 
     namespace Items
@@ -69,7 +78,8 @@ namespace Scripts::EasternKingdoms::ScarletHallsAratorsJourney
     static bool HasCompanion(Player const* player)
     {
         return player->GetMapId() == MapScarletHalls
-            && (IsQuestTaken(player, Quests::LightMiswielded) || IsQuestTaken(player, Quests::LightRepurposed));
+            && (IsQuestTaken(player, Quests::LightMiswielded) || IsQuestTaken(player, Quests::LightRepurposed)
+                || IsQuestTaken(player, Quests::InfusionOfHope));
     }
 
     // The quests of the Scarlet Halls are still ahead of the player
@@ -78,8 +88,7 @@ namespace Scripts::EasternKingdoms::ScarletHallsAratorsJourney
         if (IsQuestTaken(player, Quests::ScarletPower))
             return true;
 
-        return player->GetQuestRewardStatus(Quests::ScarletPower)
-            && (!player->GetQuestRewardStatus(Quests::LightMiswielded) || !player->GetQuestRewardStatus(Quests::LightRepurposed));
+        return player->GetQuestRewardStatus(Quests::ScarletPower) && !player->GetQuestRewardStatus(Quests::InfusionOfHope);
     }
 
     static void SummonCompanion(Player* player)
@@ -129,7 +138,7 @@ public:
 
     void OnQuestStatusChange(Player* player, uint32 questId) override
     {
-        if (questId == Quests::LightMiswielded || questId == Quests::LightRepurposed)
+        if (questId == Quests::LightMiswielded || questId == Quests::LightRepurposed || questId == Quests::InfusionOfHope)
             SummonCompanion(player);
     }
 };
@@ -216,6 +225,47 @@ private:
     }
 
     Milliseconds _checkTimer = 0ms;
+};
+
+// 237602 - Alonsus Faol, who opens the portal to Silvermoon for the player that asks for it
+struct npc_alonsus_faol_scarlet_halls : public ScriptedAI
+{
+    npc_alonsus_faol_scarlet_halls(Creature* creature) : ScriptedAI(creature) { }
+
+    bool OnGossipSelect(Player* player, uint32 menuId, uint32 /*gossipListId*/) override
+    {
+        if (menuId != Gossip::FaolPortalMenu)
+            return false;
+
+        CloseGossipMenuFor(player);
+        if (player->GetQuestStatus(Quests::InfusionOfHope) != QUEST_STATUS_INCOMPLETE)
+            return true;
+
+        player->KilledMonsterCredit(Creatures::AlonsusFaol);
+        me->SetEmoteState(EMOTE_STATE_SPELL_CHANNEL_OMNI);
+
+        // The portal stands for the player once its objective is credited
+        _scheduler.Schedule(3s, [this, playerGuid = player->GetGUID()](TaskContext /*task*/)
+        {
+            me->SetEmoteState(EMOTE_ONESHOT_NONE);
+
+            Player* target = ObjectAccessor::GetPlayer(*me, playerGuid);
+            if (!target || target->GetQuestStatus(Quests::InfusionOfHope) != QUEST_STATUS_INCOMPLETE)
+                return;
+
+            target->KilledMonsterCredit(Creatures::CreditPortalCreated);
+            target->UpdateVisibilityForPlayer();
+        });
+        return true;
+    }
+
+    void UpdateAI(uint32 diff) override
+    {
+        _scheduler.Update(diff);
+    }
+
+private:
+    TaskScheduler _scheduler;
 };
 
 // 237803 - Champion Aelyse
@@ -352,4 +402,5 @@ void AddSC_zone_scarlet_halls_arators_journey()
     new player_scarlet_halls_arator();
     RegisterCreatureAI(npc_arator_scarlet_halls);
     RegisterCreatureAI(npc_champion_aelyse);
+    RegisterCreatureAI(npc_alonsus_faol_scarlet_halls);
 }

@@ -1623,7 +1623,9 @@ namespace
         {
             GameObjectTemplate const* info = go->GetGOInfo();
             if (!info || !go->isSpawned() || !go->InSamePhase(bot) || go->GetExactDist2d(x, y) > range
-                || IsOppositeFactionPortal(bot, go) || !credits(info) || !BotLootMgr::ChestOpenableBy(bot, go))
+                || IsOppositeFactionPortal(bot, go) || !credits(info) || !BotLootMgr::ChestOpenableBy(bot, go)
+                // An object hidden from the player by its visibility conditions (a portal not yet opened) cannot be clicked
+                || !sConditionMgr->IsObjectMeetingVisibilityByObjectIdConditions(go, bot))
                 continue;
             if (std::ranges::find(used, go->GetGUID()) != used.end())
                 continue;
