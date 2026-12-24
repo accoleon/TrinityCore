@@ -256,6 +256,19 @@ namespace BotDungeonPrepRules
         return living + brought <= OVERLAP_MAX_CREATURES;
     }
 
+    /// Whether the puller leaves the creatures it has fought for a pull \a yd away. The reference tanks go once those are dead or all but dead and
+    /// fall to the damage dealt to the next pack: \a foughtHealth is what is left of them, in whole creatures, and nine in ten of their long pulls
+    /// begin with OVERLAP_FOUGHT_HEALTH or less. A creature in the fight for less than OVERLAP_FOUGHT_MS is of the gather still being drawn and is not
+    /// counted. With more left it goes when the tank's great defensive cooldown is back, \a cooldownSec from now (below 0: none), by the time the
+    /// next pack is at the stack, \a arriveSec from now. A pull up to OVERLAP_NEAR_YD away leaves nobody.
+    constexpr uint32 OVERLAP_FOUGHT_MS = 25000;
+    constexpr double OVERLAP_FOUGHT_HEALTH = 2.5;
+    constexpr float OVERLAP_NEAR_YD = 40.0f;
+    constexpr bool FoughtHolds(double foughtHealth, float yd, float cooldownSec, double arriveSec)
+    {
+        return yd <= OVERLAP_NEAR_YD || foughtHealth <= OVERLAP_FOUGHT_HEALTH || (cooldownSec >= 0.0f && double(cooldownSec) <= arriveSec);
+    }
+
     /// Whether a gather of \a taken creatures, beside \a fightingHealth of whole creatures still fought, stays within the
     /// run's bound of \a maxCreatures (0: no bound).
     constexpr bool GatherSizeHolds(float fightingHealth, std::size_t taken, uint32 maxCreatures)

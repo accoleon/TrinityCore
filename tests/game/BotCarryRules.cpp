@@ -165,6 +165,11 @@ TEST_CASE("Carry rules: a boss is begun beside a summoner that dies before it su
     CHECK_FALSE(SummonsNoMore(true, 17000, 10.0));   // one it summoned is killed first
     CHECK_FALSE(SummonsNoMore(false, -1, 10.0));     // no timer tells when
     CHECK_FALSE(SummonsNoMore(false, 17000, -1.0));  // no projected end
+    CHECK(LeavesSummoner(false, false, -1, -1.0, -1.0));       // nobody summons
+    CHECK(LeavesSummoner(true, false, 17000, 60.0, 10.0));     // back before the next summon
+    CHECK_FALSE(LeavesSummoner(true, false, 17000, 60.0, 27.0));
+    CHECK_FALSE(LeavesSummoner(true, true, 24000, 60.0, 10.0)); // what it summoned lives
+    CHECK_FALSE(LeavesSummoner(false, true, -1, 5.0, 10.0));
     CHECK(BeginsBeside(true, true, 0.03, true));
     CHECK_FALSE(BeginsBeside(true, true, 0.03, false));
     CHECK_FALSE(BeginsBeside(true, true, 0.09, true));

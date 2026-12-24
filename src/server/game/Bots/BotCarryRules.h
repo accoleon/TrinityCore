@@ -110,6 +110,15 @@ namespace BotCarryRules
         return !summoned && nextMs >= 0 && killSec >= 0.0 && (killSec + SUMMON_SPARE_SEC) * 1000.0 <= double(nextMs);
     }
 
+    /// Whether the puller leaves a fight for \a awaySec: what a summoner in it (\a summoner) summons stands where it appears, and out of the party's reach
+    /// it lives on. It leaves when nothing summoned lives (\a summoned) and it is back before the next summon, \a nextMs from now (below 0: not
+    /// known), or the summoners are dead by then (`SummonsNoMore`).
+    constexpr bool LeavesSummoner(bool summoner, bool summoned, int nextMs, double killSec, double awaySec)
+    {
+        return (!summoner && !summoned) || SummonsNoMore(summoned, nextMs, killSec)
+            || (!summoned && nextMs >= 0 && awaySec >= 0.0 && awaySec * 1000.0 <= double(nextMs));
+    }
+
     /// The walk left to the boss from where its pack is fought until the boss can be pulled (the Mythic+ logs: 40 to 52 yd, the
     /// damage dealers strike the pack there while a member spends the gate's last uses).
     constexpr float STAND_YD = 45.0f;

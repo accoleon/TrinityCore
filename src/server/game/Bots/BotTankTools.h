@@ -47,6 +47,9 @@ namespace BotTankTools
     float RecoverySec(Player* tank, uint32 spell);
     /// The seconds until \a tank has \a spell back: its cooldown, or its next charge with none banked. 0 when it is ready.
     float RemainingSec(Player* tank, uint32 spell);
+    /// The seconds until \a tank has the first of its specialization's great defensive cooldowns back (Dancing Rune Weapon, Lichborne, Incarnation,
+    /// Berserk, Shield Wall, Metamorphosis ...); below 0 when it knows none.
+    float GreatCooldownSec(Player* tank);
 
     /// The class ability of \a bot that taunts: the one that carries `SPELL_EFFECT_ATTACK_ME` itself, else the one whose only effect is
     /// a script's dummy on a target and whose name a taunting spell shares (the script casts that spell). 0 when it knows none.

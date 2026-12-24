@@ -2286,6 +2286,7 @@ namespace RogueSubtlety
     static constexpr uint32 FadeToNothing = 386237;
     static constexpr uint32 ShadowDanceStance = 185422;
     static constexpr uint32 PlannedExecution = 382508;
+    static constexpr uint32 WarningSigns = 426555;
 
     static constexpr Milliseconds CloneDelay = 200ms;
     static constexpr Milliseconds FinisherCloneDelay = 400ms;
@@ -3960,6 +3961,14 @@ class spell_rog_shadow_dance : public AuraScript
                 script->Clear();
     }
 
+    // Effect 7 is the attack speed of Warning Signs.
+    void CalcWarningSigns(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool const& /*canBeRecalculated*/) const
+    {
+        Unit const* rogue = GetCaster();
+        if (!rogue || !rogue->HasAura(RogueSubtlety::WarningSigns))
+            amount = 0;
+    }
+
     // Effect 8 is the critical strike damage of Planned Execution.
     void CalcPlannedExecution(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool const& /*canBeRecalculated*/) const
     {
@@ -4004,6 +4013,7 @@ class spell_rog_shadow_dance : public AuraScript
     void Register() override
     {
         AfterEffectApply += AuraEffectApplyFn(spell_rog_shadow_dance::HandleApply, EFFECT_1, SPELL_AURA_ANY, AURA_EFFECT_HANDLE_REAL_OR_REAPPLY_MASK);
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_rog_shadow_dance::CalcWarningSigns, EFFECT_7, SPELL_AURA_ANY);
         DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_rog_shadow_dance::CalcPlannedExecution, EFFECT_8, SPELL_AURA_ADD_PCT_MODIFIER);
         AfterEffectRemove += AuraEffectRemoveFn(spell_rog_shadow_dance::HandleRemove, EFFECT_1, SPELL_AURA_ANY, AURA_EFFECT_HANDLE_REAL);
     }
