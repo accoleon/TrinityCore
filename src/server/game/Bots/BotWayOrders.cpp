@@ -950,7 +950,7 @@ bool BotWayOrders::LeadsSummon(Unit* summon, Unit* owner, Movement::PointsArray&
     std::vector<Position> trail{ bot->GetPosition() };
     for (std::array<float, 3> const& p : walked)
         trail.emplace_back(p[0], p[1], p[2]);
-    std::vector<Body> const passed = PassedBodies(bodies, trail);
+    std::vector<Body> const passed = PassedBodies(bodies, trail, false);
     BotWayRules::Step const to{ way.back().x, way.back().y, way.back().z };
     for (std::size_t const pick : BotWayRules::WalkedPicks(walked, { summon->GetPositionX(), summon->GetPositionY(), summon->GetPositionZ() }, 0))
     {
