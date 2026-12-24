@@ -138,6 +138,7 @@ if NEW:
     w("DELETE FROM `creature_template` WHERE `entry` IN (%s);\nINSERT INTO `creature_template` (`entry`,`name`,`type`,`Classification`,`unit_class`) VALUES\n%s;\n" % (N, ',\n'.join(T)))
     w("DELETE FROM `creature_template_difficulty` WHERE `Entry` IN (%s);\nINSERT INTO `creature_template_difficulty` (`Entry`,`DifficultyID`,`ContentTuningID`,`HealthScalingExpansion`,`HealthModifier`) VALUES\n%s;\n" % (N, ',\n'.join(D)))
     w("DELETE FROM `creature_template_model` WHERE `CreatureID` IN (%s);\nINSERT INTO `creature_template_model` (`CreatureID`,`Idx`,`CreatureDisplayID`,`DisplayScale`,`Probability`) VALUES\n%s;\n\n" % (N, ',\n'.join(M)))
+w(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'quest-item-rows.sql')).read() + '\n')
 w("UPDATE `creature_template` SET `faction` = 14 WHERE `entry` IN (%s);\n" % L)
 for c, t in ((1, 'elite'), (2, 'rare elite'), (4, 'rare')):
     e = [i for i in ids if (npcs[i].get('classification') or 0) == c]

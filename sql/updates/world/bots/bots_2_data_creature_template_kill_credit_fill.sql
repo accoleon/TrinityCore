@@ -670,7 +670,7 @@ UPDATE `creature_template` SET `KillCredit1`=256585, `faction`=35 WHERE `entry`=
 UPDATE `creature_template` SET `KillCredit1`=256586, `faction`=35 WHERE `entry`=256583;
 UPDATE `creature_template` SET `KillCredit1`=257488, `faction`=35 WHERE `entry`=257275;
 UPDATE `creature_template` SET `KillCredit1`=248000, `faction`=35 WHERE `entry`=258122;
-UPDATE `creature_template` SET `KillCredit1`=259557, `faction`=35 WHERE `entry`=258684;
+UPDATE `creature_template` SET `KillCredit1`=259557 WHERE `entry`=258684;
 UPDATE `creature_template` SET `KillCredit1`=245858, `faction`=35 WHERE `entry`=258693;
 UPDATE `creature_template` SET `KillCredit1`=242130, `faction`=35 WHERE `entry`=260519;
 UPDATE `creature_template` SET `KillCredit1`=261945, `faction`=35 WHERE `entry` IN (261376, 261389);
