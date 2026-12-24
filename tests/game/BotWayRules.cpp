@@ -369,6 +369,16 @@ TEST_CASE("Way: a member behind the puller passes a creature where the puller pa
     CHECK(PassedRadius(21.5f, 16.5f, 60.0f) == Catch::Approx(21.5f));
 }
 
+TEST_CASE("Way: a member behind the puller keeps the wider berth round a creature on no pull", "[botway]")
+{
+    // reach 16.5, margin 2, berth 3 more: the puller's own line at 19 is not the member's
+    CHECK(FollowedRadius(21.5f, 3.0f, 2.0f, 19.0f, false) == Catch::Approx(21.5f));
+    // with no way round it goes where the puller went, never inside the reach
+    CHECK(FollowedRadius(21.5f, 3.0f, 2.0f, 19.0f, true) == Catch::Approx(18.5f));
+    CHECK(FollowedRadius(21.5f, 3.0f, 2.0f, 10.0f, true) == Catch::Approx(17.0f));
+    CHECK(FollowedRadius(21.5f, 3.0f, 2.0f, 60.0f, true) == Catch::Approx(18.5f));
+}
+
 TEST_CASE("Way: a member with no way round a creature on no pull passes it at the margin round any other", "[botway]")
 {
     constexpr float AGGRO = 16.5f, EXTRA = 3.0f;

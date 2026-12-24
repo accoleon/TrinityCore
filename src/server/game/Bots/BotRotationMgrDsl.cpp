@@ -245,6 +245,11 @@ namespace
     constexpr uint32 SPELL_FEROCIOUS_BITE = 22568;
     constexpr uint32 SPELL_RAVAGE = 441591;
     constexpr uint32 SPELL_RAMPANT_FEROCITY = 391709;
+    constexpr uint32 SPELL_JUDGMENT_HOLY = 275773;
+    constexpr uint32 SPELL_HAMMER_OF_WRATH_HOLY = 1241413;
+    constexpr uint32 SPELL_RIGHTEOUS_JUDGMENT = 414113;
+    constexpr uint32 SPELL_CONSECRATION = 26573;
+    constexpr uint32 SPELL_CONSECRATION_DAMAGE = 81297;
     constexpr float RAMPANT_FEROCITY_YD = 8.0f;
     constexpr uint32 SPELL_RAKE = 1822;
     constexpr uint32 SPELL_DOUBLE_CLAWED_RAKE = 391700;
@@ -1262,6 +1267,20 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             // Double-Clawed Rake 391700 with Rake.
             float const scriptRadius = (castInfo->Id == SPELL_FEROCIOUS_BITE || castInfo->Id == SPELL_RAVAGE) && bot->HasAura(SPELL_RAMPANT_FEROCITY)
                 ? RAMPANT_FEROCITY_YD : castInfo->Id == SPELL_RAKE && bot->HasAura(SPELL_DOUBLE_CLAWED_RAKE) ? DOUBLE_CLAWED_RAKE_YD : 0.0f;
+            // Righteous Judgment 414113: Judgment and Hammer of Wrath lay a Consecration where the target stands, which strikes there for
+            // its whole duration.
+            if ((castInfo->Id == SPELL_JUDGMENT_HOLY || castInfo->Id == SPELL_HAMMER_OF_WRATH_HOLY) && castTarget != bot && bot->HasSpell(SPELL_RIGHTEOUS_JUDGMENT))
+            {
+                bool centred = false;
+                SpellInfo const* const strike = sSpellMgr->GetSpellInfo(SPELL_CONSECRATION_DAMAGE, bot->GetMap()->GetDifficultyID());
+                float const groundRadius = strike ? BotDungeonMgr::EnemyAreaRadius(strike, bot, centred) : 0.0f;
+                if (groundRadius > 0.0f && !sBotDungeonMgr->AreaOpenAllowed(bot, castTarget->GetPositionX(), castTarget->GetPositionY(),
+                        castTarget->GetPositionZ(), groundRadius, "rotation_area", SPELL_CONSECRATION, true, nullptr, nullptr, BotAreaReach::INSTANT_MARGIN_YD))
+                {
+                    noteBlocked("only_tank_opens", castId, rule.Line);
+                    continue;
+                }
+            }
             if (scriptRadius > 0.0f && castTarget != bot
                 && !sBotDungeonMgr->AreaOpenAllowed(bot, castTarget->GetPositionX(), castTarget->GetPositionY(), castTarget->GetPositionZ(),
                     scriptRadius, "rotation_area", castInfo->Id, true, nullptr, nullptr, BotAreaReach::INSTANT_MARGIN_YD))

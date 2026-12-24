@@ -20,7 +20,7 @@ DELETE FROM `spell_proc` WHERE `SpellId`=1296605;
 INSERT INTO `spell_proc` (`SpellId`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `Chance`) VALUES
 (1296605, 65552, 7, 1, 100);
 
-DELETE FROM `spell_script_names` WHERE `spell_id` IN (102543, 106951, 1258209, 1258210, 1296605, 1298023, 1301619, 1310082, 1310208);
+DELETE FROM `spell_script_names` WHERE `spell_id` IN (102543, 106951, 1258209, 1258210, 1296605, 1298023, 1301619, 1310082, 1310088, 1310208, 1310209);
 DELETE FROM `spell_script_names` WHERE (`spell_id`, `ScriptName`) IN ((115181, 'spell_monk_brewmaster_12_1_2pc_breath_of_fire'), (121253, 'spell_monk_brewmaster_12_1_2pc_keg_smash'));
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (102543, 'spell_dru_feral_12_1_2pc_cooldown'),

@@ -184,9 +184,10 @@ bool BotPrepOrders::PartyGathered(BotInstanceController& controller, Player* bot
 
         ++outMembers;
 
-        // A member away for the party's boon or a dungeon gate's spawn (`Gates.Away`) comes back by itself: neither the walk
-        // nor the pull waits.
-        if (member->IsAlive() && run.Gates.Away.count(member->GetGUID()))
+        // A member away for the party's boon or a dungeon gate's spawn (`Gates.Away`) comes back by itself: the walk does not wait, and a
+        // keyed run's pull only for one that is not beside the puller.
+        if (member->IsAlive() && run.Gates.Away.count(member->GetGUID())
+            && !BotDungeonPrepRules::PullWaitsForFetcher(run.PullRoute.KeyLevel != 0, !walk, bot->GetExactDist2d(member), BotDungeonPrepRules::FETCH_YARDS))
             continue;
 
         // The walk's question - a living bot member that stands somewhere. A member on the floor, a real

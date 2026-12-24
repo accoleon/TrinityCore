@@ -62,6 +62,11 @@ namespace BotPassageRules
     /// Damage without an end of its own (a tank's deferred damage, which ends when its pool is empty).
     constexpr uint32 HURTS_OPEN = std::numeric_limits<uint32>::max();
 
+    /// The dungeon's own hazard is waited out for at most this long, apart from the bound of the gathering: a hazard's cycle and the walk back.
+    constexpr uint32 HAZARD_WAIT_MS = 90000;
+    /// The means takes effect within this once everybody stands at the start.
+    constexpr uint32 TAKE_NEEDS_MS = 2000;
+
     /// Whether the party waits, \a waitedMs so far, for damage on a member that has \a leftMs to run (0: none). Damage that outlasts the bound
     /// is not waited for at all.
     constexpr bool WaitsForHurt(uint32 leftMs, uint32 waitedMs)
@@ -112,6 +117,21 @@ namespace BotPassageRules
         return yd;
     }
     inline float LengthOf(std::vector<Point> const& way) { return way.empty() ? 0.0f : YardsTo(way, way.size() - 1); }
+
+    /// The point of \a way at which a concealment is laid that lasts \a lastsMs: the first from which it outlasts the rest of the walk at \a speed,
+    /// when the way up to there is clear of \a passed. The party walks to it uncovered. 0 (the start) when none is, too.
+    inline std::size_t CoverFrom(std::vector<Point> const& way, std::vector<Passed> const& passed, float speed, uint32 lastsMs)
+    {
+        for (std::size_t from = 0; from + 1 < way.size(); ++from)
+        {
+            std::vector<Point> const open(way.begin(), way.begin() + from + 1);
+            if (from && !WayClear(open, passed))
+                return 0;
+            if ((LengthOf(way) - YardsTo(way, from)) / speed * 1000.0f + float(CONCEAL_RESERVE_MS) <= float(lastsMs))
+                return from;
+        }
+        return 0;
+    }
 
     /// How far along \a way a member at (\a x, \a y) on its walk to the point \a next is.
     inline float ProgressOf(std::vector<Point> const& way, std::size_t next, float x, float y)
@@ -196,6 +216,23 @@ namespace BotPassageRules
         return "none";
     }
 
+    /// Whether the creatures of a passage that ended with \a result are pulled: they stand on the party's only way and nothing woke them. Those on
+    /// none of the route's pulls (\a onPull: false) are left alone whatever became of the passage.
+    constexpr bool BecomesPull(Result result, bool onPull)
+    {
+        return onPull && (result == Result::TooLong || result == Result::Unconcealed || result == Result::NoMeans);
+    }
+
+    /// Whether the passage is behind the party, or given up, once it ended with \a result in the step \a at. After a death the recovery comes first
+    /// and it is still ahead; so it is when a fight broke up the gathering and no creature of the passage is in it (\a awake).
+    constexpr bool EndsForGood(Result result, Step at, bool awake)
+    {
+        return result != Result::Died && !(result == Result::Woken && at == Step::Gather && !awake);
+    }
+
+    /// Whether a party that walks without its means any more (\a over) is exposed: not on a way that is clear of the creatures (\a clear).
+    constexpr bool WalksExposed(bool over, bool clear) { return over && !clear; }
+
     /// The party as a step of the passage reads it.
     struct Reading
     {
@@ -208,6 +245,8 @@ namespace BotPassageRules
         bool Dead = false;              // a member died since the passage began
         uint32 Members = 0;
         uint32 Placed = 0;              // the members at the start (gather) or at the end (walk)
+        bool Hazard = false;            // at the start: the dungeon's hazard comes before the party is through
+        uint32 HazardMs = 0;            // the time of this step it waited for that
         bool Unsettled = false;         // at the start: a member is still damaged, and the party waits (`WaitsForHurt`)
         bool Taken = false;             // the means took effect: every member is concealed, the creature is held
         bool Exposed = false;           // walking: the concealment or the hold is over
@@ -223,9 +262,11 @@ namespace BotPassageRules
         switch (now.At)
         {
             case Step::Gather:
+                if (now.Hazard)
+                    return now.HazardMs >= HAZARD_WAIT_MS ? Result::TooLong : Result::Going;
                 if (now.Members && now.Placed == now.Members && !now.Unsettled)
                     return Result::Next;
-                return now.StepMs >= GATHER_MS ? Result::TooLong : Result::Going;
+                return now.StepMs - std::min(now.StepMs, now.HazardMs) >= GATHER_MS ? Result::TooLong : Result::Going;
             case Step::Take:
                 if (now.With == Means::Walk || now.Taken)
                     return Result::Next;

@@ -155,6 +155,14 @@ namespace BotWayRules
         return std::min(radius, std::max(reachYd + PASSED_YD, passedYd - PASSED_YD));
     }
 
+    /// The radius of a standing creature on no pull for a member that goes with the puller of a draw: the wider berth \a radius, on whichever line the
+    /// puller passed it, for a member's summons stand and walk yards beside it. Only a member that found no way at it (\a narrow) passes as
+    /// near as the puller did (`PassedRadius` without the berth's \a extraYd).
+    inline float FollowedRadius(float radius, float extraYd, float marginYd, float passedYd, bool narrow)
+    {
+        return narrow ? PassedRadius(radius - extraYd, radius - extraYd - marginYd, passedYd) : radius;
+    }
+
     /// A member with no way round a creature on no pull passes it at its reach and the margin round any other for this long: the wider berth is
     /// for a walk that has the room.
     constexpr uint32 NARROW_MS = 10000;

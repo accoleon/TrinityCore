@@ -1,0 +1,49 @@
+195a196
+> route keystone/blood 16 spawn 12195003,12195006,12195005,12195004,12195007 | 8 forces: Curious Yearling x4, Territorial Matriarch x1; four of six +24 logs pull her here; she stands for the three Frostfangs 12195062, 12195063 and 12195064 (15 forces), which stand on the walk of the two Glacial Revenants
+202d202
+< route keystone/blood 24 spawn 12195064,12195062,12195063 | reference first hit 777-778 s, 15 forces: Frostfang x3
+276c276
+< # route blood before kill 246404 (Nalorakk): 195 forces; route total 734 of 729
+---
+> # route blood before kill 246404 (Nalorakk): 195 forces; route total 729 of 729
+288a289
+> passage keystone/blood 3 before 25 spawn 12195069,12195070,12195062,12195063,12195064 way 4478 -5511 98.3 way 4481 -5490 97.3 way 4488 -5468 98.4 way 4493 -5448 98.6 way 4497 -5430 94.5 by conceal 114018 by walk | five of six +24 logs leave the snow field under Shroud of Concealment at 755-827 s; the way keeps 21 yd and more from the walk of the two Glacial Revenants
+403c404
+< corridor keystone/blood 6 to 6 4255.3 -5187.0 99.8 5.0
+---
+> corridor keystone/blood 6 to 6 4256.0 -5192.0 99.8 5.0
+440c441
+< corridor keystone/blood 8 drag 13 4234.3 -5182.9 98.7 5.0
+---
+> corridor keystone/blood 8 drag 13 4231.0 -5187.0 98.7 5.0
+560,577c561,565
+< corridor keystone/blood 24 to 0 4500.0 -5540.0 100.0 12.0
+< corridor keystone/blood 24 to 1 4489.0 -5535.0 99.5 6.0
+< corridor keystone/blood 24 to 2 4480.0 -5528.5 99.0 5.0
+< corridor keystone/blood 24 to 3 4468.9 -5521.6 98.7 3.0
+< corridor keystone/blood 24 to 4 4468.1 -5511.3 98.4 9.0
+< corridor keystone/blood 24 to 5 4461.1 -5498.8 97.6 3.0
+< corridor keystone/blood 24 to 6 4454.2 -5486.2 97.2 3.0
+< corridor keystone/blood 24 to 7 4452.5 -5477.6 96.2 3.0
+< corridor keystone/blood 24 to 8 4450.9 -5469.1 95.5 3.0
+< corridor keystone/blood 24 drag 0 4450.9 -5469.1 95.5 3.0
+< corridor keystone/blood 24 drag 1 4458.0 -5456.9 96.8 12.0
+< corridor keystone/blood 24 stand 0 4458.0 -5456.9 96.8 5.0
+< corridor keystone/blood 25 to 0 4458.0 -5456.9 96.8 12.0
+< corridor keystone/blood 25 to 1 4466.8 -5450.4 99.1 10.1
+< corridor keystone/blood 25 to 2 4469.4 -5453.5 98.4 6.6
+< corridor keystone/blood 25 to 3 4474.1 -5440.6 99.4 8.9
+< corridor keystone/blood 25 to 4 4478.8 -5427.6 94.7 11.4
+< corridor keystone/blood 25 to 5 4483.5 -5414.7 90.8 8.7
+---
+> corridor keystone/blood 25 to 0 4478.0 -5511.0 98.3 3.0
+> corridor keystone/blood 25 to 1 4481.0 -5490.0 97.3 3.0
+> corridor keystone/blood 25 to 2 4488.0 -5468.0 98.4 3.0
+> corridor keystone/blood 25 to 3 4493.0 -5448.0 98.6 3.0
+> corridor keystone/blood 25 to 4 4497.0 -5430.0 94.5 3.0
+719c707
+< avoid keystone/blood 19.7 spawn 11000593 | 6 logs leave it alone
+---
+> avoid keystone/blood 24.0 spawn 11000593 | 6 logs leave it alone
+722d709
+< avoid keystone/blood 24.1 spawn 12195003,12195004,12195005,12195006,12195007 | 2 logs leave it alone

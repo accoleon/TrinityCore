@@ -1,0 +1,24 @@
+key 1 to 426 s | deaths [] | spirits [(229, 113)] | errands 17 back 2
+    [(7, 1010), (32, 'gathered', 15), (93, 1060), (119, 'gathered', 9), (157, 'gathered', 5), (217, 'carry'), (248, 'gathered', 5)]
+    [(217, 'draw', 'no_wait_avoids', -1), (228, 'back', 'no_wait_avoids', -1)]
+key 2 to 426 s | deaths [(193, 'Holy'), (193, 'Sub'), (225, 'Arms'), (225, 'T'), (227, 'Ele'), (229, 'Holy')] | spirits [(229, 178), (200, 178), (229, 281)] | errands 9 back 0
+    [(7, 1010), (46, 'gathered', 17), (150, 1060), (188, 'gathered', 13), (290, 'gathered', 6)]
+    [(262, 'draw', 'no_wait_avoids', -1)]
+key 3 to 426 s | deaths [(250, 'Sub')] | spirits [(229, 122)] | errands 18 back 1
+    [(7, 1010), (36, 'gathered', 15), (101, 1060), (152, 'gathered', 9), (218, 'carry'), (250, 'gathered', 5)]
+    [(218, 'draw', 'no_wait_avoids', -1), (228, 'back', 'no_wait_avoids', -1)]
+key 4 to 426 s | deaths [(267, 'Arms')] | spirits [(229, 130)] | errands 12 back 0
+    [(7, 1010), (36, 'gathered', 15), (112, 1060), (128, 1060), (160, 'gathered', 9), (220, 'carry'), (249, 'gathered', 5)]
+    [(220, 'draw', 'no_wait_avoids', -1), (230, 'back', 'no_wait_avoids', -1)]
+key 5 to 426 s | deaths [] | spirits [(229, 125)] | errands 13 back 0
+    [(7, 1010), (37, 'gathered', 15), (100, 1060), (130, 'gathered', 9), (225, 'carry'), (272, 'gathered', 5)]
+    [(233, 'draw', 'holds', 11)]
+key 6 to 426 s | deaths [] | spirits [(229, 121), (200, 280)] | errands 17 back 0
+    [(7, 1010), (36, 'gathered', 15), (97, 1060), (131, 'gathered', 10), (236, 'carry'), (269, 'gathered', 5)]
+    []
+key 7 to 426 s | deaths [] | spirits [(229, 123)] | errands 12 back 0
+    [(7, 1010), (39, 'gathered', 15), (97, 1060), (153, 'gathered', 9), (210, 'carry'), (250, 'gathered', 5)]
+    [(210, 'draw', 'no_wait_avoids', -1), (227, 'back', 'no_wait_avoids', -1)]
+key 8 to 426 s | deaths [(222, 'Ele'), (222, 'Sub'), (248, 'Holy'), (255, 'T'), (257, 'Arms')] | spirits [(200, 117), (229, 129)] | errands 8 back 1
+    [(7, 1010), (37, 'gathered', 15), (103, 1060), (160, 'gathered', 12)]
+    []

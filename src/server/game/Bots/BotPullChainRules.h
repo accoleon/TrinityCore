@@ -153,6 +153,8 @@ namespace BotPullChainRules
     constexpr bool LooksForShortWay(float trailYd, float straightYd) { return trailYd >= FOLLOW_SHORT_YD && trailYd - straightYd >= FOLLOW_SAVES_YD; }
     /// One this far from it spends a speed spell on the way.
     constexpr float FOLLOW_SPEED_YD = 15.0f;
+    /// Members that wait apart from the puller's draw leave for the stand this much sooner than they need: ahead of the pack it brings past them.
+    constexpr float APART_LEAD_SEC = 3.0f;
     /// Where the member goes on: behind the puller, also on its walk to the stand while the puller is the nearer one to it (\a pullerStandYd,
     /// \a memberStandYd) and has not reached it (\a stands). A puller that comes back past its members is met at the stand.
     constexpr bool GoesWithPuller(bool followSet, bool regroups, bool stands, float pullerStandYd, float memberStandYd)

@@ -2,10 +2,11 @@
 -- bots keep such a spell off a creature under the party's crowd control and off creatures nobody has pulled
 -- (BotDungeonMgr::EnemyAreaRadius, ProcOpenAllowed). A row with needs_aura counts while the caster has that aura.
 
-DELETE FROM `bot_spell_strike_area` WHERE (`spell_id`, `needs_aura`) IN ((13877, 0), (13877, 381878), (1291718, 1291718), (1310082, 1310082), (1310208, 1310208));
+DELETE FROM `bot_spell_strike_area` WHERE (`spell_id`, `needs_aura`) IN ((13877, 0), (26573, 0), (13877, 381878), (1291718, 1291718), (1310082, 1310082), (1310208, 1310208));
 INSERT INTO `bot_spell_strike_area` (`spell_id`, `strike_spell_id`, `needs_aura`, `comment`) VALUES
 (13877, 331850, 0, 'Blade Flurry (spell_rog_blade_flurry_cast)'),
 (13877, 429951, 381878, 'Blade Flurry with Deft Maneuvers (spell_rog_blade_flurry_cast)'),
+(26573, 81297, 0, 'Consecration (areatrigger_pal_consecration)'),
 (1291718, 1306639, 1291718, 'Venomfang: Venomfang Burst (spell_item_venomfang_debuff)'),
 (1310082, 1310088, 1310082, 'Call the Swarm: Acidbrood Scourge (spell_item_midnight_aoe_damage_proc)'),
 (1310208, 1310209, 1310208, 'Void Eruption (spell_item_midnight_aoe_damage_proc)');

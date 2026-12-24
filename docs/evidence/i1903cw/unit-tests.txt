@@ -1,0 +1,6 @@
+g++ -std=c++20 of tests/game/<file>.cpp against a Catch2 amalgamation, outside the engine build (BotGateRules without its BotTravelMgr/MoveOwner cases)
+t_BotPatrolRules: All tests passed (301 assertions in 28 test cases)
+t_way: All tests passed (160 assertions in 24 test cases)
+t_BotDungeonPrepRules: All tests passed (343 assertions in 47 test cases)
+t_BotGateRules: All tests passed (138 assertions in 27 test cases)
+t_pass: All tests passed (67 assertions in 10 test cases)

@@ -82,7 +82,14 @@ public:
         bool BacksFound = false;
         Position BacksFrom;
         Position BacksTo;
+        /// The ways from where the tank waits to the draw's place, round the patrols' walk and past parts of it, looked for once the tank's own way is not free.
+        std::vector<std::vector<BotPatrolRules::TrackPoint>> Outs;
+        bool OutsFound = false;
+        Position OutsFrom;
+        Position OutsTo;
     };
+    /// Chooses where the members wait while \a tank fetches the pack at the end of the way \a pass holds (`Run::ChainState::PartyPlace`), once for a draw.
+    static void PlaceParty(Player* tank, BotDungeonMgr::Run& run, Pass const& pass);
     struct State
     {
         std::map<ObjectGuid, Pass> Passes;   // bot-state: owner State - group -> its puller's walk
@@ -90,6 +97,7 @@ public:
         std::map<ObjectGuid, Pass> Backs;    // bot-state: owner State - group -> its wait with the pack drawn (`BackHolds`)
         std::map<ObjectGuid, Pass> RunBacks; // bot-state: owner State - member -> its wait on a run back (`RunBackAnswer`)
         std::map<ObjectGuid, std::map<ObjectGuid, Stand>> Stands;   // bot-state: owner State - group -> member -> its stand
+        std::map<ObjectGuid, std::vector<BotPatrolRules::TrackPoint>> Walks;    // bot-state: owner State - patrol -> its whole walk (`OverWalk`)
     };
 
     /// The waypoint patrols within `BOT_DUNGEON_ROAM_SEARCH_YARDS` of the point whose path reaches it with \a extraYd more
@@ -124,6 +132,8 @@ public:
     /// The first second of \a watch at which a patrol comes too near a stand at (\a x, \a y, \a z) in sight of it, that patrol
     /// in \a by; -1 when none does. \a notices: near enough to notice the members, not the wider reach a stand is chosen with.
     static float ReachedAt(Player* tank, StandWatch const& watch, float x, float y, float z, Creature** by = nullptr, bool notices = false);
+    /// \a watch with each patrol's reach the nearer one within which it notices the members.
+    static StandWatch Noticing(StandWatch watch);
     /// Where a pull is fought: \a place, or the nearest clear point to it when a patrol outside the pull comes there before the projected end.
     struct FightPlace
     {
@@ -137,7 +147,7 @@ public:
         uint32 Tested = 0;
     };
     /// The place of the fight of the creatures \a own (and the run's pack), the first of \a places that no patrol comes to or that has a clear point
-    /// near it: the gather's plan and its projection both take it from here. The first is kept when none has.
+    /// near it, else one from which no patrol notices a member: the gather's plan and its projection both take it from here. The first is kept when none has.
     static FightPlace PlaceOf(Player* tank, BotDungeonMgr::Run const& run, std::vector<Position> const& places, std::vector<ObjectGuid> const& own, bool walks,
         double fightSec);
     /// Where a gather of \a pack (in its order) without a stand of its own is fought: at its last pack, else back at the one before it, and so
@@ -150,8 +160,14 @@ public:
     /// The same on the way to the first draw, from where the tank is now, until something of the pull is drawn or a member fights
     /// (`BotPatrolRules::DrawWaits`): a gather's and a single pull's. \a ahead: the waypoints left before the leg's creature. One bound for both.
     /// A pack brought back to a `Party` stand is looked at in time: the way to the draw, the draw, and the ways back (`BotPatrolRules::FetchDelay`),
-    /// with a wait of at most `FETCH_WAIT_MS`.
-    static bool DrawHolds(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, std::vector<Position> const& ahead, uint32 now);
+    /// with a wait of at most `FETCH_WAIT_MS`. \a taken receives the way to the draw's place that is walked instead of \a ahead (empty: \a ahead is).
+    static bool DrawHolds(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, std::vector<Position> const& ahead, uint32 now,
+        std::vector<Position>& taken);
+    /// The ways back from \a from that `BackHolds` judged, for `BotPullApproachOrders` to take one of.
+    static std::vector<std::vector<BotPatrolRules::TrackPoint>> BacksOf(BotInstanceController& controller, BotDungeonMgr::Run const& run, Position const& from);
+    /// The patrol nobody fights, no part of the pack of \a run, whose whole walk leads within \a radius of (\a x, \a y) on its height: ground laid
+    /// there strikes it as it comes by. Null when none does.
+    static Creature* OverWalk(BotInstanceController& controller, Player* member, BotDungeonMgr::Run const& run, float x, float y, float z, float radius);
     /// Whether the tank, with the pack drawn on it, stands where it drew it this tick: a patrol would meet it on every way back to the stand, and
     /// after at most `BACK_WAIT_MS` one is free.
     static bool BackHolds(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, uint32 now);

@@ -1,0 +1,3 @@
+engine test build (cmake -DBUILD_TESTING=ON in the slice's build directory, CPATH=/src/dep/sqlite, target tests), code of 713fbcc3a45
+tests "[bots]": All tests passed (4336 assertions in 410 test cases)
+tests "[patrol]": All tests passed (310 assertions in 29 test cases)

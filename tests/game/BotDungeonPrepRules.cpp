@@ -505,6 +505,12 @@ TEST_CASE("BotDungeonPrepRules: a boon away from the puller is fetched by one me
     REQUIRE(FetcherAway(false, 300.0f, 40.0f, 20000, 90000));
     REQUIRE_FALSE(FetcherAway(false, 35.0f, 40.0f, 20000, 90000));
     REQUIRE_FALSE(FetcherAway(false, 300.0f, 40.0f, 90000, 90000));
+
+    // A keyed run's pull waits for it unless it is beside the puller; the walk and a run without a key do not.
+    REQUIRE(PullWaitsForFetcher(true, true, 160.0f, 40.0f));
+    REQUIRE_FALSE(PullWaitsForFetcher(true, true, 35.0f, 40.0f));
+    REQUIRE_FALSE(PullWaitsForFetcher(true, false, 160.0f, 40.0f));
+    REQUIRE_FALSE(PullWaitsForFetcher(false, true, 160.0f, 40.0f));
 }
 
 TEST_CASE("BotDungeonPrepRules: a waypoint is behind a puller nearer the next one than the leg is long", "[bots][dungeonprep]")

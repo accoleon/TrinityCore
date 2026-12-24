@@ -175,8 +175,9 @@ namespace
         return way.Bodies;
     }
 
-    /// \a bodies for a member that goes with the puller of a draw: where the puller passed by unnoticed the member does (`BotWayRules::PassedRadius`).
-    std::vector<Body> PassedBodies(std::vector<Body> bodies, std::vector<Position> const& trail)
+    /// \a bodies for a member that goes with the puller of a draw: where the puller passed by unnoticed the member does (`BotWayRules::PassedRadius`),
+    /// round a creature on no pull at the wider berth first (`BotWayRules::FollowedRadius`).
+    std::vector<Body> PassedBodies(std::vector<Body> bodies, std::vector<Position> const& trail, bool narrow)
     {
         for (Body& body : bodies)
         {
@@ -186,9 +187,8 @@ namespace
             // The trail's first point is the gather's stop, where the puller need not have stood.
             for (std::size_t i = 1; i < trail.size(); ++i)
                 passedYd = std::min(passedYd, trail[i].GetExactDist2d(body.Places[0].X, body.Places[0].Y));
-            // The wider berth round a creature on no pull is not kept either: the walk behind the puller is the party's way past it.
-            body.Radius -= body.Unplanned ? BotCorridorRules::UNPLANNED_MARGIN_YD : 0.0f;
-            body.Radius = BotWayRules::PassedRadius(body.Radius, body.Radius - body.Margin(), passedYd);
+            body.Radius = body.Unplanned ? BotWayRules::FollowedRadius(body.Radius, BotCorridorRules::UNPLANNED_MARGIN_YD, body.Margin(), passedYd, narrow)
+                : BotWayRules::PassedRadius(body.Radius, body.Radius - body.Margin(), passedYd);
         }
         return bodies;
     }
@@ -491,6 +491,9 @@ bool BotWayOrders::Owns(Player* bot)
         NoteWalked(run.Way, tank);
     Member& member = run.Way.Members[bot->GetGUID()];
     bool const own = member.SinceMs != 0;
+    // Under a passage's concealment the creatures beside the way do not notice the member: it keeps to the way.
+    if (BotPassageOrders::CastUncovers(bot))
+        return own ? Release(bot, run, member, "concealed") : false;
     if (bot->HasUnitState(UNIT_STATE_ROOT | UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING | UNIT_STATE_JUMPING | UNIT_STATE_CHARGING)
         || bot->IsFalling() || bot->GetTransport() || bot->GetVehicle())
         return own ? Release(bot, run, member, "moved") : false;
@@ -506,7 +509,7 @@ bool BotWayOrders::Owns(Player* bot)
     {
         member.OutTestMs = now;
         std::vector<Body> const& round = Bodies(bot, run, now);
-        if (WalksOut(*entry.Controller(), bot, run, member, followed ? PassedBodies(round, *followed)
+        if (WalksOut(*entry.Controller(), bot, run, member, followed ? PassedBodies(round, *followed, PassesNarrow(member, now))
             : PassesNarrow(member, now) ? BotWayRules::Narrowed(round, BotCorridorRules::UNPLANNED_MARGIN_YD) : round, now, walking, errand != 0))
             return true;
         if (own && !member.SinceMs)
@@ -581,9 +584,9 @@ bool BotWayOrders::Owns(Player* bot)
         if (!own && !goal && LeadsAlongCorridor(bot, run, member, others, errand, now))
             return true;
     }
-    bool const narrow = !puller && !followed && PassesNarrow(member, now);
+    bool const narrow = !puller && PassesNarrow(member, now);
     if (followed)
-        others = PassedBodies(unpulled, *followed);
+        others = PassedBodies(unpulled, *followed, narrow);
     else if (narrow)
         others = BotWayRules::Narrowed(unpulled, BotCorridorRules::UNPLANNED_MARGIN_YD);
     std::vector<Body> const& bodies = puller || followed || narrow ? others : unpulled;
@@ -725,7 +728,7 @@ bool BotWayOrders::Owns(Player* bot)
             return walk("trail", (*it)[0], (*it)[1], z, BotWayRules::MARGIN_YD);
     }
     // Nor does the tank's trail lead past it at the wider berth: the walk is issued again and looked at with the nearer one.
-    if (!puller && !followed && !narrow && blocker.Unplanned && !blocker.Walks() && first.AtYd <= BotWayRules::HOLD_YD)
+    if (!puller && !narrow && blocker.Unplanned && !blocker.Walks() && first.AtYd <= BotWayRules::HOLD_YD)
     {
         member.NarrowMs = now ? now : 1;
         return Release(bot, run, member, "narrow", &blocker);

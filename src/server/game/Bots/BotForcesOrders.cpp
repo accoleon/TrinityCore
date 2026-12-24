@@ -764,6 +764,12 @@ void BotForcesOrders::Add(BotInstanceController& controller, Party& party, Surve
             refuse(own, forces, "unreachable");
             continue;
         }
+        // The route's passage goes past them: fetched for their forces, they would be fought where the party left them behind.
+        if (std::any_of(own.begin(), own.end(), [&](Creature const* creature) { return BotPassageOrders::LeadsPast(run, creature); }))
+        {
+            refuse(own, forces, "passage");
+            continue;
+        }
         if ((planned && !linked) || std::any_of(own.begin(), own.end(), [&](Creature const* creature) { return BotCarryOrders::Waits(run, creature); }))
         {
             refuse(own, forces, "beside_carried");

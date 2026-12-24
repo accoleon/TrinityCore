@@ -26,10 +26,14 @@
 #include "BotIds.h"
 #include "BotInstanceController.h"
 #include "BotOrderEmit.h"
+#include "BotPatrolRules.h"
 #include "BotPrepOrders.h"
+#include "BotPullApproachOrders.h"
 #include "BotRotationMgr.h"
+#include "BotShelterOrders.h"
 #include "BotSteer.h"
 #include "Creature.h"
+#include "CreatureGroups.h"
 #include "DatabaseEnv.h"
 #include "Group.h"
 #include "Map.h"
@@ -161,12 +165,37 @@ namespace
         return uint32(std::max<int64>(0, duration_cast<Milliseconds>(member->GetSpellHistory()->GetRemainingCooldown(info)).count()));
     }
 
-    uint32 WalkMs(std::vector<Player*> const& members, Passage const& passage)
+    float SpeedOf(std::vector<Player*> const& members)
     {
         float speed = 7.0f;
         for (Player const* const member : members)
             speed = std::min(speed, member->GetSpeed(MOVE_RUN));
-        return uint32(BotPassageRules::LengthOf(passage.Way) / std::max(1.0f, speed) * 1000.0f);
+        return std::max(1.0f, speed);
+    }
+
+    /// The party's walk from the way's point \a from to its end.
+    uint32 WalkMs(std::vector<Player*> const& members, Passage const& passage, std::size_t from = 0)
+    {
+        return uint32((BotPassageRules::LengthOf(passage.Way) - BotPassageRules::YardsTo(passage.Way, from)) / SpeedOf(members) * 1000.0f);
+    }
+
+    /// The places at which \a passed would notice \a tank: where each stands, for one that walks its whole walk.
+    std::vector<BotPassageRules::Passed> ReachesOf(Player* tank, std::vector<Creature*> const& passed)
+    {
+        constexpr float WALK_SEC = 120.0f, STEP_YD = 3.0f, MARGIN_YD = 1.5f;
+        std::vector<BotPassageRules::Passed> reaches;
+        for (Creature* const creature : passed)
+        {
+            float const radius = AggroRadius(creature, tank) + MARGIN_YD;
+            reaches.push_back({ creature->GetPositionX(), creature->GetPositionY(), radius });
+            // One that keeps a place in another's formation walks beside it.
+            CreatureGroup* const formation = creature->GetFormation();
+            Creature* const leader = formation && formation->GetLeader() ? formation->GetLeader() : creature;
+            if (uint32 const path = PatrolPathOf(leader))
+                for (BotPatrolRules::TrackPoint const& at : BotPatrolRules::Spread(PatrolTrackOf(leader, path, WALK_SEC), STEP_YD))
+                    reaches.push_back({ at.X, at.Y, radius + (leader != creature ? leader->GetExactDist2d(creature) : 0.0f) });
+        }
+        return reaches;
     }
 
     /// Whether the party is still before \a passage: nearer to its first point than to its last.
@@ -196,6 +225,17 @@ namespace
             if (passage.Id == party.Due && Open(tank, party, passage))
                 return passage.Way.front();
         return {};
+    }
+
+    /// Whether one of \a passage's creatures is on a pull of the run's route other than the one it leads to, which is the party's next thing.
+    bool OnPull(Run const& run, Passage const& passage)
+    {
+        return run.PullRoute.Route && std::any_of(passage.Spawns.begin(), passage.Spawns.end(),
+            [&](uint64 spawn)
+            {
+                BotDungeonRoute::Pull const* const pull = run.PullRoute.Route->PullOfSpawn(spawn);
+                return pull && pull->Number != passage.BeforePull;
+            });
     }
 
     BotEvent Row(char const* type, Player const* bot, Run const& run, Passage const& passage)
@@ -274,6 +314,16 @@ bool BotPassageOrders::OpenBefore(BotInstanceController& controller, Player* tan
         if (passage.BeforePull == pull && Open(tank, PartyOf(controller, run), passage) && AllBots(tank))
             return true;
     return false;
+}
+
+bool BotPassageOrders::LeadsPast(Run const& run, Creature const* creature)
+{
+    std::vector<Passage> const passages = PassagesOf(run);
+    return std::any_of(passages.begin(), passages.end(), [&](Passage const& passage)
+    {
+        std::vector<Creature*> const passed = PassedOf(creature->GetMap(), passage);
+        return std::find(passed.begin(), passed.end(), creature) != passed.end();
+    });
 }
 
 void BotPassageOrders::Cut(BotInstanceController& controller, Player* tank, Run const& run, BotDungeonRoute::Route const& route,
@@ -380,7 +430,7 @@ void BotPassageOrders::Plan(BotInstanceController& controller, Map* map)
         bool const rested = party.HeldSinceMs && getMSTimeDiff(party.HeldSinceMs, now) >= REST_WAIT_MS;
         bool const ready = members.size() == tank->GetGroup()->GetMembersCount() && std::all_of(members.begin(), members.end(), [&](Player* member)
         {
-            return member->IsAlive() && !member->IsInCombat() && !BotCrossOrders::IsCrossing(member) && !member->IsBeingTeleported()
+            return member->IsAlive() && !member->IsInCombat() && !BotPullApproachOrders::Imprisoned(member) && !BotCrossOrders::IsCrossing(member) && !member->IsBeingTeleported()
                 && member->GetExactDist(from.X, from.Y, from.Z) <= START_YD
                 && (rested || (member->GetHealthPct() >= REST_HEALTH_PCT
                     && (!sBotRotationMgr->IsPartyHealer(member) || member->GetPowerPct(POWER_MANA) >= REST_MANA_PCT)));
@@ -406,13 +456,9 @@ void BotPassageOrders::Begin(BotInstanceController& controller, Player* tank, Ru
         return;
     BotOrder::Board& board = controller.OrderBoard();
     std::vector<Player*> const members = MembersOf(tank);
-    Point const& from = passage.Way.front();
     for (std::size_t i = 0; i < members.size(); ++i)
     {
         MemberWalk& walk = party.Now.Members[members[i]->GetGUID()];
-        float const angle = 2.0f * float(M_PI) * float(i) / float(members.size());
-        walk.SpotX = from.X + SPOT_YD * std::cos(angle);
-        walk.SpotY = from.Y + SPOT_YD * std::sin(angle);
         Order order;
         order.Kind = OrderKind::Passage;
         order.Bot = members[i]->GetGUID();
@@ -423,6 +469,18 @@ void BotPassageOrders::Begin(BotInstanceController& controller, Player* tank, Ru
         Order& issued = board.Issue(std::move(order), now);
         walk.OrderId = issued.Id;
         board.SetState(issued, OrderState::Accepted, Reason::None, now);
+    }
+    Place(party.Now, 0);
+}
+
+void BotPassageOrders::Place(Active& active, std::size_t point)
+{
+    std::size_t i = 0;
+    for (auto& [guid, walk] : active.Members)
+    {
+        float const angle = 2.0f * float(M_PI) * float(i++) / float(active.Members.size());
+        walk.SpotX = active.Of.Way[point].X + SPOT_YD * std::cos(angle);
+        walk.SpotY = active.Of.Way[point].Y + SPOT_YD * std::sin(angle);
     }
 }
 
@@ -435,6 +493,7 @@ bool BotPassageOrders::Choose(BotInstanceController& controller, Player* tank, R
     uint32 const walkMs = WalkMs(members, active.Of);
     std::vector<BotPassageRules::Offer> offers;
     std::vector<ObjectGuid> casters;
+    std::vector<std::size_t> covers;
     std::string answers;
     for (std::size_t i = 0; i < active.Of.Means.size(); ++i)
     {
@@ -444,6 +503,7 @@ bool BotPassageOrders::Choose(BotInstanceController& controller, Player* tank, R
         offer.Tried = active.Tried.count(i) != 0;
         offer.WalkMs = walkMs;
         ObjectGuid caster;
+        std::size_t cover = 0;
         std::vector<BotPassageRules::Passed> awake;
         Creature* held = nullptr;
         for (Creature* const creature : passed)
@@ -462,6 +522,9 @@ bool BotPassageOrders::Choose(BotInstanceController& controller, Player* tank, R
                         offer.ReadyMs = ReadyMs(member, info);
                         offer.LastsMs = uint32(std::max(0, info->GetMaxDuration()));
                     }
+            if (!caster.IsEmpty() && walkMs + BotPassageRules::CONCEAL_RESERVE_MS > offer.LastsMs)
+                cover = BotPassageRules::CoverFrom(active.Of.Way, ReachesOf(tank, passed), SpeedOf(members), offer.LastsMs);
+            offer.WalkMs = WalkMs(members, active.Of, cover);
         }
         else if (row.Kind == Means::Hold && held && !offer.Tried)
         {
@@ -474,6 +537,7 @@ bool BotPassageOrders::Choose(BotInstanceController& controller, Player* tank, R
         answers += Trinity::StringFormat("{}{}:{}", answers.empty() ? "" : " ", BotPassageRules::MeansName(row.Kind), *miss ? miss : "ok");
         offers.push_back(offer);
         casters.push_back(caster);
+        covers.push_back(cover);
     }
     std::size_t const pick = BotPassageRules::PickMeans(offers);
     bool const found = pick < offers.size();
@@ -481,9 +545,11 @@ bool BotPassageOrders::Choose(BotInstanceController& controller, Player* tank, R
     active.Caster = found ? casters[pick] : ObjectGuid::Empty;
     active.Held = ObjectGuid::Empty;
     active.Cast = active.Turned = false;
+    active.From = found ? covers[pick] : 0;
+    active.Nears = false;
     Player const* const caster = active.Caster.IsEmpty() ? nullptr : ObjectAccessor::GetPlayer(tank->GetMap(), active.Caster);
     Row("means", caster ? caster : tank, run, active.Of).Str("means", found ? BotPassageRules::MeansName(offers[pick].Kind) : "pull").Str("offers", answers)
-        .UInt("walk_ms", walkMs).UInt("ready_ms", found ? offers[pick].ReadyMs : 0).UInt("lasts_ms", found ? offers[pick].LastsMs : 0)
+        .UInt("walk_ms", walkMs).UInt("from", active.From).UInt("ready_ms", found ? offers[pick].ReadyMs : 0).UInt("lasts_ms", found ? offers[pick].LastsMs : 0)
         .UInt("passed", passed.size()).Emit();
     return found;
 }
@@ -503,7 +569,7 @@ void BotPassageOrders::Advance(BotInstanceController& controller, Player* tank, 
     reading.At = active.At;
     reading.With = means.Kind;
     reading.StepMs = getMSTimeDiff(active.StepMs, now);
-    reading.WalkMs = WalkMs(members, active.Of);
+    reading.WalkMs = WalkMs(members, active.Of, active.At == Step::Gather ? 0 : active.From);
     reading.Awake = std::any_of(passed.begin(), passed.end(), [](Creature const* creature) { return creature->IsInCombat(); });
     reading.Members = uint32(active.Members.size());
     bool concealed = true;
@@ -531,7 +597,18 @@ void BotPassageOrders::Advance(BotInstanceController& controller, Player* tank, 
 
     if (active.At == Step::Gather)
     {
-        if (reading.Placed < reading.Members)
+        std::vector<Position> way;
+        for (Point const& point : active.Of.Way)
+            way.emplace_back(point.X, point.Y, point.Z);
+        reading.Hazard = !active.Nears && !BotShelterOrders::CalmHolds(tank, way, reading.WalkMs + (means.Kind == Means::Walk ? 0 : BotPassageRules::TAKE_NEEDS_MS));
+        if (reading.Hazard)
+            active.HazardMs += getMSTimeDiff(active.TickMs ? active.TickMs : active.StepMs, now);
+        active.TickMs = now;
+        reading.HazardMs = active.HazardMs;
+        if (reading.Hazard && !active.HazardWaits)
+            Row("hazard", tank, run, active.Of).UInt("ms", getMSTimeDiff(active.SinceMs, now)).UInt("walk_ms", reading.WalkMs).Emit();
+        active.HazardWaits = active.HazardWaits || reading.Hazard;
+        if (reading.Hazard || reading.Placed < reading.Members)
             active.PlacedMs = 0;
         else if (!active.PlacedMs)
             active.PlacedMs = std::max<uint32>(1, now);
@@ -550,6 +627,13 @@ void BotPassageOrders::Advance(BotInstanceController& controller, Player* tank, 
     {
         reading.Taken = active.Cast && concealed;
         reading.Exposed = !caster || !caster->HasAura(means.Spell);
+        if (active.At == Step::Walk && reading.Exposed)
+        {
+            std::vector<BotPassageRules::Passed> awake;
+            for (Creature* const creature : passed)
+                awake.push_back({ creature->GetPositionX(), creature->GetPositionY(), AggroRadius(creature, tank) });
+            reading.Exposed = BotPassageRules::WalksExposed(true, BotPassageRules::WayClear(active.Of.Way, awake));
+        }
     }
     else if (active.At != Step::Gather && means.Kind == Means::Hold)
     {
@@ -566,8 +650,22 @@ void BotPassageOrders::Advance(BotInstanceController& controller, Player* tank, 
     Result const result = BotPassageRules::Judge(reading);
     if (result == Result::Going)
         return;
+    if (result == Result::Next && active.At == Step::Gather && active.From && !active.Nears)
+    {
+        // Everybody is at the start and the calm holds the walk: on to where the means takes effect.
+        active.Nears = true;
+        active.StepMs = now;
+        active.PlacedMs = 0;
+        active.HazardMs = 0;
+        Place(active, active.From);
+        Row("step", tank, run, active.Of).Str("step", "near").UInt("from", active.From).UInt("ms", getMSTimeDiff(active.SinceMs, now)).Emit();
+        return;
+    }
     if (result == Result::Next)
     {
+        if (active.At == Step::Gather)
+            for (auto& [guid, walk] : active.Members)
+                walk.Next = active.From + 1;
         active.At = active.At == Step::Gather ? Step::Take : Step::Walk;
         active.StepMs = now;
         if (active.At == Step::Take && means.Kind == Means::Hold)
@@ -584,7 +682,7 @@ void BotPassageOrders::Advance(BotInstanceController& controller, Player* tank, 
         active.Cast = active.Cast || means.Kind == Means::Hold;
         Row("step", tank, run, active.Of).Str("step", BotPassageRules::StepName(active.At)).Str("means", BotPassageRules::MeansName(means.Kind))
             .UInt("members", reading.Members).UInt("ms", getMSTimeDiff(active.SinceMs, now)).UInt("walk_ms", reading.WalkMs).Real("way_yd", wayYd)
-            .UInt("placed_ms", active.PlacedMs ? getMSTimeDiff(active.PlacedMs, now) : 0).Emit();
+            .UInt("placed_ms", active.PlacedMs ? getMSTimeDiff(active.PlacedMs, now) : 0).UInt("hazard_ms", active.HazardMs).Emit();
         return;
     }
     // The means did not take effect and nothing woke: the next one is tried from the start point.
@@ -596,6 +694,10 @@ void BotPassageOrders::Advance(BotInstanceController& controller, Player* tank, 
             active.At = Step::Gather;
             active.StepMs = now;
             active.PlacedMs = 0;
+            active.HazardMs = active.TickMs = 0;
+            for (auto& [guid, walk] : active.Members)
+                walk.Next = 1;
+            Place(active, 0);
             return;
         }
     }
@@ -615,13 +717,11 @@ void BotPassageOrders::End(BotInstanceController& controller, Player* tank, Run&
         party.Concealer = active.Caster;
         party.ConcealSpell = active.Of.Means[active.Means].Spell;
     }
-    // After a death the party's recovery comes first; the passage is still before it.
-    if (result != Result::Died)
-        party.Over.insert(active.Of.Id);
-
     std::vector<Creature*> const passed = PassedOf(tank->GetMap(), active.Of);
+    if (BotPassageRules::EndsForGood(result, active.At, std::any_of(passed.begin(), passed.end(), [](Creature const* creature) { return creature->IsInCombat(); })))
+        party.Over.insert(active.Of.Id);
     char const* pull = "";
-    if (result == Result::TooLong || result == Result::Unconcealed || result == Result::NoMeans)
+    if (BotPassageRules::BecomesPull(result, OnPull(run, active.Of)))
     {
         // The pack stands on the only way: it becomes a pull of the run before the one the passage led to. Refused (it waits for a boss
         // it is carried into), the pull walk ends that carry when it finds the way closed.
@@ -692,6 +792,13 @@ void BotPassageOrders::Uncover(Player* tank, Run const& run, Party& party)
     }
     party.Concealer = ObjectGuid::Empty;
     party.ConcealSpell = 0;
+}
+
+bool BotPassageOrders::Underway(BotInstanceController& controller, Run const& run)
+{
+    auto const& parties = controller.PassageState().Parties;
+    auto const party = parties.find(run.Group);
+    return party != parties.end() && party->second.Walks && (party->second.Now.Nears || party->second.Now.At != Step::Gather);
 }
 
 bool BotPassageOrders::HoldsBot(Player const* bot)
@@ -808,9 +915,17 @@ bool BotPassageOrders::Execute(BotInstanceController& controller, Player* bot, R
     std::vector<Point> const& way = active.Of.Way;
     if (active.At != Step::Walk)
     {
+        // From the start to where the means takes effect: point by point along the way.
+        if (active.Nears && walk.Next < active.From)
+            walk.Next = BotPassageRules::NextOf(way, walk.Next, bot->GetPositionX(), bot->GetPositionY());
+        if (active.Nears && walk.Next < active.From)
+        {
+            BotSteer::MoveTo(bot, way[walk.Next].X, way[walk.Next].Y, way[walk.Next].Z, "passage");
+            return true;
+        }
         if (bot->GetExactDist2d(walk.SpotX, walk.SpotY) > AT_SPOT_YD)
         {
-            BotSteer::MoveTo(bot, walk.SpotX, walk.SpotY, way.front().Z, "passage");
+            BotSteer::MoveTo(bot, walk.SpotX, walk.SpotY, way[active.Nears ? active.From : 0].Z, "passage");
             return true;
         }
         stand();

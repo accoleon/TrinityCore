@@ -1,0 +1,155 @@
+key 1 to 777 s forces None/None
+  deaths [(222, 'Arms'), (229, 'Arms'), (651, 'Ele')]
+   0 chain {'result': 'begin', 'chain': 1100, 'pack': 9}
+   34 chain {'result': 'gathered', 'chain': 1100, 'pack': 9}
+   50 chain {'result': 'gathered', 'chain': 1073741835, 'pack': 15}
+   83 chain {'result': 'begin', 'chain': 1100, 'pack': 11}
+   85 chain {'result': 'gathered', 'chain': 1073741839, 'pack': 13}
+   88 chain {'result': 'begin', 'chain': 1100, 'pack': 15}
+   91 chain {'result': 'gathered', 'chain': 1073741840, 'pack': 17}
+   146 chain {'result': 'begin', 'chain': 1160, 'pack': 18}
+   302 chain {'result': 'begin', 'chain': 1160, 'pack': 17}
+   354 chain {'result': 'gathered', 'chain': 1160, 'pack': 17}
+   449 means {'passage': 3, 'means': 'conceal', 'offers': 'conceal:ok'}
+   453 result {'result': 'woken', 'passage': 3, 'means': 'conceal', 'step': 'gather', 'ms': 4816, 'awake': 0, 'pull': ''}
+   520 means {'passage': 3, 'means': 'conceal', 'offers': 'conceal:ok'}
+   552 step {'passage': 3, 'means': 'conceal', 'step': 'take', 'ms': 32770}
+   553 cast {'result': 0, 'passage': 3, 'ms': 32979, 'spell': 114018}
+   553 step {'passage': 3, 'means': 'conceal', 'step': 'walk', 'ms': 33071}
+   567 result {'result': 'passed', 'passage': 3, 'means': 'conceal', 'step': 'walk', 'ms': 47098, 'awake': 0, 'pull': ''}
+   572 chain {'result': 'begin', 'chain': 1250, 'pack': 7}
+   608 chain {'result': 'gathered', 'chain': 1250, 'pack': 7}
+key 2 to 716 s forces None/None
+  deaths [(110, 'Arms'), (110, 'T'), (111, 'Ele'), (112, 'Holy'), (112, 'Sub'), (486, 'Sub')]
+   0 chain {'result': 'begin', 'chain': 1100, 'pack': 9}
+   33 chain {'result': 'gathered', 'chain': 1100, 'pack': 9}
+   48 chain {'result': 'gathered', 'chain': 1073741835, 'pack': 15}
+   82 chain {'result': 'begin', 'chain': 1100, 'pack': 11}
+   86 chain {'result': 'gathered', 'chain': 1073741839, 'pack': 13}
+   92 chain {'result': 'begin', 'chain': 1100, 'pack': 16}
+   97 chain {'result': 'gathered', 'chain': 1073741840, 'pack': 18}
+   206 chain {'result': 'gathered', 'chain': 1073741835, 'pack': 3}
+   210 chain {'result': 'gathered', 'chain': 1073741836, 'pack': 5}
+   221 chain {'result': 'gathered', 'chain': 1073741837, 'pack': 7}
+   229 chain {'result': 'gathered', 'chain': 1073741839, 'pack': 9}
+   235 chain {'result': 'gathered', 'chain': 1073741840, 'pack': 14}
+   293 chain {'result': 'begin', 'chain': 1160, 'pack': 12}
+   343 chain {'result': 'begin', 'chain': 1160, 'pack': 15}
+   443 chain {'result': 'begin', 'chain': 1160, 'pack': 6}
+   458 chain {'result': 'gathered', 'chain': 1160, 'pack': 6}
+   644 means {'passage': 3, 'means': 'conceal', 'offers': 'conceal:ok'}
+   650 step {'passage': 3, 'means': 'conceal', 'step': 'take', 'ms': 5914}
+   650 cast {'result': 0, 'passage': 3, 'ms': 6126, 'spell': 114018}
+   650 step {'passage': 3, 'means': 'conceal', 'step': 'walk', 'ms': 6217}
+   665 result {'result': 'passed', 'passage': 3, 'means': 'conceal', 'step': 'walk', 'ms': 20639, 'awake': 0, 'pull': ''}
+   665 chain {'result': 'begin', 'chain': 1250, 'pack': 7}
+   704 chain {'result': 'gathered', 'chain': 1250, 'pack': 7}
+key 3 to 665 s forces None/None
+  deaths []
+   0 chain {'result': 'begin', 'chain': 1100, 'pack': 9}
+   34 chain {'result': 'gathered', 'chain': 1100, 'pack': 9}
+   45 chain {'result': 'gathered', 'chain': 1073741835, 'pack': 15}
+   96 chain {'result': 'begin', 'chain': 1100, 'pack': 11}
+   97 chain {'result': 'gathered', 'chain': 1073741839, 'pack': 13}
+   102 chain {'result': 'begin', 'chain': 1100, 'pack': 16}
+   106 chain {'result': 'gathered', 'chain': 1073741840, 'pack': 18}
+   153 chain {'result': 'begin', 'chain': 1160, 'pack': 18}
+   298 chain {'result': 'begin', 'chain': 1160, 'pack': 7}
+   307 chain {'result': 'gathered', 'chain': 1160, 'pack': 7}
+   397 means {'passage': 3, 'means': 'conceal', 'offers': 'conceal:ok'}
+   404 result {'result': 'woken', 'passage': 3, 'means': 'conceal', 'step': 'gather', 'ms': 6288, 'awake': 0, 'pull': ''}
+   497 means {'passage': 3, 'means': 'conceal', 'offers': 'conceal:ok'}
+   504 step {'passage': 3, 'means': 'conceal', 'step': 'take', 'ms': 6109}
+   504 cast {'result': 0, 'passage': 3, 'ms': 6324, 'spell': 114018}
+   504 step {'passage': 3, 'means': 'conceal', 'step': 'walk', 'ms': 6423}
+   519 result {'result': 'woken', 'passage': 3, 'means': 'conceal', 'step': 'walk', 'ms': 21384, 'awake': 2, 'pull': ''}
+   524 chain {'result': 'begin', 'chain': 1250, 'pack': 7}
+   559 chain {'result': 'gathered', 'chain': 1250, 'pack': 7}
+   JOIN 640 Glacial Revenant 4476 -5421 ended None None
+   JOIN 640 Glacial Revenant 4480 -5421 ended None None
+key 4 to 614 s forces None/None
+  deaths [(189, 'Arms'), (232, 'Arms'), (531, 'Sub'), (537, 'T'), (538, 'Arms'), (538, 'Ele'), (539, 'Holy')]
+   0 chain {'result': 'begin', 'chain': 1100, 'pack': 9}
+   31 chain {'result': 'gathered', 'chain': 1100, 'pack': 9}
+   61 chain {'result': 'gathered', 'chain': 1073741835, 'pack': 15}
+   75 chain {'result': 'begin', 'chain': 1100, 'pack': 11}
+   75 chain {'result': 'gathered', 'chain': 1073741839, 'pack': 13}
+   80 chain {'result': 'begin', 'chain': 1100, 'pack': 16}
+   82 chain {'result': 'gathered', 'chain': 1073741840, 'pack': 18}
+   157 chain {'result': 'begin', 'chain': 1160, 'pack': 18}
+   330 chain {'result': 'begin', 'chain': 1160, 'pack': 8}
+   357 chain {'result': 'gathered', 'chain': 1160, 'pack': 8}
+   455 means {'passage': 3, 'means': 'conceal', 'offers': 'conceal:ok'}
+   458 result {'result': 'woken', 'passage': 3, 'means': 'conceal', 'step': 'gather', 'ms': 2991, 'awake': 2, 'pull': ''}
+   463 chain {'result': 'begin', 'chain': 1250, 'pack': 7}
+   484 chain {'result': 'gathered', 'chain': 1250, 'pack': 12}
+   613 means {'passage': 3, 'means': 'conceal', 'offers': 'conceal:ok'}
+   JOIN 458 Glacial Revenant 4455 -5483 ended 539 evaded
+   JOIN 458 Glacial Revenant 4459 -5485 ended 539 evaded
+   JOIN 472 Frostfang 4460 -5458 ended 539 evaded
+   JOIN 472 Frostfang 4456 -5461 ended 539 evaded
+   JOIN 472 Frostfang 4453 -5457 ended 539 evaded
+key 5 to 562 s forces None/None
+  deaths [(190, 'Arms'), (225, 'T'), (254, 'Arms')]
+   0 chain {'result': 'begin', 'chain': 1100, 'pack': 9}
+   33 chain {'result': 'gathered', 'chain': 1100, 'pack': 9}
+   63 chain {'result': 'gathered', 'chain': 1073741835, 'pack': 15}
+   92 chain {'result': 'begin', 'chain': 1100, 'pack': 11}
+   92 chain {'result': 'gathered', 'chain': 1073741839, 'pack': 13}
+   97 chain {'result': 'begin', 'chain': 1100, 'pack': 16}
+   100 chain {'result': 'gathered', 'chain': 1073741840, 'pack': 18}
+   154 chain {'result': 'begin', 'chain': 1160, 'pack': 18}
+   222 chain {'result': 'gathered', 'chain': 1160, 'pack': 21}
+   348 chain {'result': 'begin', 'chain': 1160, 'pack': 6}
+   379 chain {'result': 'gathered', 'chain': 1160, 'pack': 8}
+   419 chain {'result': 'begin', 'chain': 1160, 'pack': 9}
+key 6 to 511 s forces None/None
+  deaths [(106, 'T'), (107, 'Arms'), (107, 'Ele'), (108, 'Holy'), (109, 'Sub')]
+   0 chain {'result': 'begin', 'chain': 1100, 'pack': 9}
+   28 chain {'result': 'gathered', 'chain': 1100, 'pack': 9}
+   35 chain {'result': 'gathered', 'chain': 1073741835, 'pack': 15}
+   82 chain {'result': 'begin', 'chain': 1100, 'pack': 11}
+   87 chain {'result': 'gathered', 'chain': 1100, 'pack': 13}
+   88 chain {'result': 'begin', 'chain': 1100, 'pack': 15}
+   95 chain {'result': 'gathered', 'chain': 1100, 'pack': 17}
+   149 chain {'result': 'gathered', 'chain': 1073741835, 'pack': 3}
+   158 chain {'result': 'gathered', 'chain': 1073741836, 'pack': 5}
+   163 chain {'result': 'gathered', 'chain': 1073741837, 'pack': 7}
+   170 chain {'result': 'gathered', 'chain': 1073741839, 'pack': 9}
+   177 chain {'result': 'gathered', 'chain': 1073741840, 'pack': 14}
+   241 chain {'result': 'begin', 'chain': 1160, 'pack': 12}
+   298 chain {'result': 'gathered', 'chain': 1160, 'pack': 14}
+   333 chain {'result': 'begin', 'chain': 1160, 'pack': 10}
+   342 chain {'result': 'begin', 'chain': 1160, 'pack': 8}
+   352 chain {'result': 'gathered', 'chain': 1160, 'pack': 8}
+   404 chain {'result': 'gathered', 'chain': 1073742825, 'pack': 3}
+key 7 to 459 s forces None/None
+  deaths []
+   0 chain {'result': 'begin', 'chain': 1100, 'pack': 9}
+   31 chain {'result': 'gathered', 'chain': 1100, 'pack': 9}
+   45 chain {'result': 'gathered', 'chain': 1073741835, 'pack': 15}
+   77 chain {'result': 'begin', 'chain': 1100, 'pack': 11}
+   78 chain {'result': 'gathered', 'chain': 1073741839, 'pack': 13}
+   91 chain {'result': 'begin', 'chain': 1100, 'pack': 16}
+   96 chain {'result': 'gathered', 'chain': 1100, 'pack': 17}
+   153 chain {'result': 'begin', 'chain': 1160, 'pack': 15}
+   223 chain {'result': 'gathered', 'chain': 1160, 'pack': 15}
+   264 chain {'result': 'begin', 'chain': 1160, 'pack': 13}
+   279 chain {'result': 'gathered', 'chain': 1160, 'pack': 13}
+   382 means {'passage': 3, 'means': 'conceal', 'offers': 'conceal:ok'}
+   386 result {'result': 'woken', 'passage': 3, 'means': 'conceal', 'step': 'gather', 'ms': 4113, 'awake': 0, 'pull': ''}
+   454 means {'passage': 3, 'means': 'conceal', 'offers': 'conceal:ok'}
+key 8 to 406 s forces None/None
+  deaths []
+   0 chain {'result': 'begin', 'chain': 1100, 'pack': 9}
+   31 chain {'result': 'gathered', 'chain': 1100, 'pack': 9}
+   39 chain {'result': 'gathered', 'chain': 1073741835, 'pack': 15}
+   89 chain {'result': 'begin', 'chain': 1100, 'pack': 11}
+   90 chain {'result': 'gathered', 'chain': 1073741839, 'pack': 13}
+   94 chain {'result': 'begin', 'chain': 1100, 'pack': 16}
+   99 chain {'result': 'gathered', 'chain': 1073741840, 'pack': 18}
+   149 chain {'result': 'begin', 'chain': 1160, 'pack': 15}
+   218 chain {'result': 'gathered', 'chain': 1160, 'pack': 16}
+   264 chain {'result': 'begin', 'chain': 1160, 'pack': 15}
+   273 chain {'result': 'gathered', 'chain': 1160, 'pack': 15}
+   403 means {'passage': 3, 'means': 'conceal', 'offers': 'conceal:ok'}

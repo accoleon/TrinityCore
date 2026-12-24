@@ -249,6 +249,8 @@ public:
     /// (a patrol walks on; one that stands is let go, else the member never attacks). \a strikes: the attack deals damage. The tank is held only
     /// for an attack from afar (`BotAreaReach::HoldsTank`).
     bool ProcOpenAllowed(Player* bot, Unit* target, bool strikes = true);
+    /// The largest radius of a worn proc's strike round its target among the members of \a member's party on its map; 0 without one.
+    static float WornProcYd(Player const* member);
     /// Whether \a spell's enemy areas all strike in the tick it is cast (instant, no projectile, area trigger, periodic trigger or script
     /// that takes their targets): `BotAreaReach::MarginYd`.
     static bool AreaStrikesAtOnce(SpellInfo const* spell);
@@ -608,6 +610,7 @@ private:
             std::vector<WalkLeg> WalkLegs;   // bot-state: owner Run
             uint32 WalkLegIdx = 0;
             uint64 WalkOrder = 0;           // the open pull-walk order of the current leg (0: none)
+            bool WalkTimed = false;         // its way was chosen by where the patrols will be (`BotPatrolOrders::DrawHolds`), not by where they are
             uint32 WalkHoldSinceMs = 0;     // the current leg has had no way round since then (0: it has one)
             /// The puller's wait before the leg of a creature that imprisons members (`BotPullJail`).
             struct JailState

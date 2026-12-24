@@ -1,0 +1,14 @@
+Engine test build (wow-i1903db-builder, BUILD_TESTING=ON) at 25e13f63e08:
+Filters: [patrol]
+Randomness seeded to: 3711300650
+===============================================================================
+All tests passed (327 assertions in 31 test cases)
+
+Filters: [bots]
+Randomness seeded to: 2466971611
+===============================================================================
+All tests passed (4371 assertions in 415 test cases)
+
+
+tools/tidy/tidy gate --base f6ac967ff4c --tip 25e13f63e08:
+tidy: 10 of 10 TU(s) compared in 51 s, 0 checked at the base: 0 new, 34 existing, 0 suppressed

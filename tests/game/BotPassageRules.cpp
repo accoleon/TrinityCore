@@ -68,6 +68,18 @@ TEST_CASE("BotPassageRules: a way is clear while every leg stays outside the cre
     REQUIRE(WayClear(Way, {}));
 }
 
+TEST_CASE("BotPassageRules: a concealment too short for the way is laid where it lasts to its end", "[bots][passage]")
+{
+    // 60 yd at 7 a second and the reserve: 10.6 s; 7.7 s from the second point, 6.3 s from the third.
+    CHECK(CoverFrom(Way, {}, 7.0f, 15000) == 0);
+    CHECK(CoverFrom(Way, {}, 7.0f, 8000) == 1);
+    CHECK(CoverFrom(Way, {}, 7.0f, 6500) == 2);
+    // A creature on the uncovered part: it stays at the start, which is too short.
+    CHECK(CoverFrom(Way, { { 10.0f, -10.0f, 16.5f } }, 7.0f, 8000) == 0);
+    CHECK(CoverFrom(Way, { { 45.0f, 20.0f, 16.5f } }, 7.0f, 8000) == 1);
+    CHECK(CoverFrom(Way, {}, 7.0f, 3000) == 0);
+}
+
 TEST_CASE("BotPassageRules: a member's progress runs along the way and its next point only advances", "[bots][passage]")
 {
     REQUIRE(LengthOf(Way) == Approx(60.0f));
@@ -173,4 +185,58 @@ TEST_CASE("BotPassageRules: the party waits at the start for damage that would u
     REQUIRE(Judge(placed) == Result::TooLong);
     placed.Unsettled = false;
     REQUIRE(Judge(placed) == Result::Next);
+}
+
+TEST_CASE("BotPassageRules: the party waits a hazard out at the start, by a bound of its own", "[bots][passage]")
+{
+    Reading placed = Of(Step::Gather, Means::Conceal, 5);
+    placed.Hazard = true;
+    CHECK(Judge(placed) == Result::Going);
+    // Longer than the gathering may last.
+    placed.StepMs = placed.HazardMs = GATHER_MS + 10000;
+    CHECK(Judge(placed) == Result::Going);
+    placed.StepMs = placed.HazardMs = HAZARD_WAIT_MS;
+    CHECK(Judge(placed) == Result::TooLong);
+    placed.Hazard = false;
+    CHECK(Judge(placed) == Result::Next);
+    // Its time is none of the gathering's.
+    Reading late = Of(Step::Gather, Means::Conceal, 4);
+    late.HazardMs = 50000;
+    late.StepMs = 50000 + GATHER_MS - 1;
+    CHECK(Judge(late) == Result::Going);
+    late.StepMs = 50000 + GATHER_MS;
+    CHECK(Judge(late) == Result::TooLong);
+}
+
+TEST_CASE("BotPassageRules: a gathering broken up by another fight leaves the passage ahead", "[bots][passage]")
+{
+    CHECK_FALSE(EndsForGood(Result::Woken, Step::Gather, false));
+    CHECK(EndsForGood(Result::Woken, Step::Gather, true));
+    CHECK(EndsForGood(Result::Woken, Step::Walk, false));
+    CHECK_FALSE(EndsForGood(Result::Died, Step::Walk, true));
+    CHECK(EndsForGood(Result::Passed, Step::Walk, false));
+    CHECK(EndsForGood(Result::TooLong, Step::Gather, false));
+}
+
+TEST_CASE("BotPassageRules: creatures on no pull are never pulled for a passage that failed", "[bots][passage]")
+{
+    REQUIRE(BecomesPull(Result::TooLong, true));
+    REQUIRE(BecomesPull(Result::Unconcealed, true));
+    REQUIRE(BecomesPull(Result::NoMeans, true));
+    REQUIRE_FALSE(BecomesPull(Result::Woken, true));
+    REQUIRE_FALSE(BecomesPull(Result::Passed, true));
+    for (Result const result : { Result::TooLong, Result::Unconcealed, Result::NoMeans })
+        REQUIRE_FALSE(BecomesPull(result, false));
+}
+
+TEST_CASE("BotPassageRules: a party on a clear way walks on without its concealment", "[bots][passage]")
+{
+    REQUIRE(WalksExposed(true, false));
+    REQUIRE_FALSE(WalksExposed(true, true));
+    REQUIRE_FALSE(WalksExposed(false, false));
+    // The way east of a pair that walks between two places stays outside its reach wherever on its walk it is.
+    std::vector<Point> const way{ { 4478.0f, -5511.0f }, { 4481.0f, -5490.0f }, { 4488.0f, -5468.0f }, { 4493.0f, -5448.0f }, { 4497.0f, -5430.0f } };
+    for (Passed const& at : std::vector<Passed>{ { 4453.5f, -5487.0f, 18.5f }, { 4458.0f, -5487.0f, 18.5f }, { 4462.0f, -5468.0f, 18.5f },
+        { 4466.5f, -5460.0f, 18.5f }, { 4472.6f, -5436.0f, 18.5f }, { 4475.5f, -5419.0f, 18.5f } })
+        REQUIRE(WayClear(way, { at }));
 }

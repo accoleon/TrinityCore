@@ -6030,6 +6030,8 @@ struct npc_sha_ancestor : public ScriptedAI
     void IsSummonedBy(WorldObject* summoner) override
     {
         me->SetReactState(REACT_PASSIVE);
+        // Nothing can attack it: a creature it is led past does not notice it.
+        me->SetUninteractible(true);
         if (Unit* owner = summoner->ToUnit())
         {
             me->GetMotionMaster()->MoveFollow(owner, PET_FOLLOW_DIST, me->GetFollowAngle());

@@ -39,7 +39,7 @@ class Player;
 /// of the way, the creatures passed and the means in the order they are tried). The puller takes no pull past an open passage (`Cut`);
 /// once it is the next thing on the route the party gathers at the way's first point out of combat, one member's means takes effect, and
 /// everybody walks the way at one pace. Meanwhile no member attacks, casts or follows (`HoldsBot`). When no means serves or one fails, the
-/// next is tried and at last the pack is given to the puller (`BotForcesOrders::TakeWay`).
+/// next is tried and at last the pack is given to the puller (`BotForcesOrders::TakeWay`), unless its creatures are on no pull of the route.
 class TC_GAME_API BotPassageOrders
 {
 public:
@@ -77,6 +77,8 @@ public:
     static bool WalksToDue(BotInstanceController& controller, Player* tank, Run const& run);
     /// Whether a passage before the route pull \a pull is still open.
     static bool OpenBefore(BotInstanceController& controller, Player* tank, Run const& run, uint32 pull);
+    /// Whether a passage of \a run's route leads past \a creature, before or behind the party.
+    static bool LeadsPast(Run const& run, Creature const* creature);
     /// Whether the next thing of the party is a passage near \a tank: the puller stands until the lane walks it.
     static bool HoldsPuller(BotInstanceController& controller, Player* tank, Run const& run, uint32 now);
 
@@ -86,6 +88,8 @@ public:
     static bool Execute(BotInstanceController& controller, Player* bot, Run const& run, uint32 now, bool movementOverridden);
     /// Whether \a bot is on a passage: it does not attack, cast or follow.
     static bool HoldsBot(Player const* bot);
+    /// Whether the party of \a run is on its way: past the start, where it waited for the calm that holds the walk.
+    static bool Underway(BotInstanceController& controller, Run const& run);
     /// Whether \a bot's passage lays a concealment or walks under it: a cast of its own would take it off.
     static bool CastUncovers(Player const* bot);
 
@@ -114,6 +118,11 @@ public:
         std::set<std::size_t> Tried;
         uint32 PlacedMs = 0;            // everybody stands at the start since then
         bool Settles = false;           // the wait for a member's damage is in the log
+        uint32 HazardMs = 0;            // the gathering's time spent waiting for the dungeon's hazard to pass
+        uint32 TickMs = 0;              // when that was last counted
+        bool HazardWaits = false;       // the wait is in the log
+        std::size_t From = 0;           // the way's point at which the means takes effect
+        bool Nears = false;             // the party has gathered at the start and walks to that point
         std::map<ObjectGuid, MemberWalk> Members;   // bot-state: owner Active
         std::map<ObjectGuid, ReactStates> Summons;  // bot-state: owner Active - the members' summons made passive, and what they were
     };
@@ -139,6 +148,8 @@ private:
     static void QuietSummons(Player* bot, Active& active);
     static void ReleaseSummons(Map* map, Active& active);
     static void Turn(Player* bot, Run const& run, Active& active, uint32 now);
+    /// Every member's place round \a point of the way: the start, or where the means takes effect.
+    static void Place(Active& active, std::size_t point);
     static void Begin(BotInstanceController& controller, Player* tank, Run const& run, Party& party, Passage const& passage, uint32 now);
     static bool Choose(BotInstanceController& controller, Player* tank, Run const& run, Party& party, uint32 now);
     static void Advance(BotInstanceController& controller, Player* tank, Run& run, Party& party, uint32 now);

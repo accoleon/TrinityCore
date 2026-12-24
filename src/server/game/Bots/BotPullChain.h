@@ -77,6 +77,15 @@ namespace BotPullChain
         uint32 FollowIdx = 0;
         uint32 FollowMs = 0;
         uint64 FollowHeldBy = 0;     // what kept the members' point far behind the puller when a row was last written: a spawn, 1 for ground, 0 nothing
+        /// Where the members wait while the puller fetches a pack beside a patrol's walk, off the whole of that walk, and the draw it was chosen for
+        /// (`BotPatrolOrders::PlaceParty`); of this gather only while PartyPlaceSet. The puller goes alone, or with \a Escort, a melee damage
+        /// dealer that no patrol meets either; one that left it does not go again.
+        Position PartyPlace;
+        Position PartyPlaceDraw;
+        bool PartyPlaceAsked = false;
+        bool PartyPlaceSet = false;
+        ObjectGuid Escort;
+        bool EscortLeft = false;
         /// Each member's wait (`BotPullChainOrders::MemberWaitOf`): which point it was last (a row is written when it changes), and its
         /// own way to the stand off the tank's trail, in yards (negative: it takes the trail), looked at \a WayMs.
         enum class MemberAt : uint8 { None, WaitPoint, Stays, Stand, Follows };

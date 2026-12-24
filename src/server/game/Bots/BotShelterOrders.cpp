@@ -22,6 +22,7 @@
 #include "BotDungeonRoute.h"
 #include "BotOrderEmit.h"
 #include "BotOutputModel.h"
+#include "BotPassageOrders.h"
 #include "BotPatrolOrders.h"
 #include "BotPullApproachOrders.h"
 #include "BotRootBreak.h"
@@ -72,6 +73,7 @@ namespace
     constexpr uint32 PRISON_WALK_MAX_MS = 6000;  // a longer walk to a shelter does not start the seek for a prison earlier
     constexpr uint32 PRISON_LOOK_MS = BotShelterPlan::PRISON_HELD_MS + PRISON_WALK_MAX_MS + BotShelterPlan::PRISON_SPARE_MS;
     constexpr uint32 FREES_HOLD_MS = 700;   // a member breaking a prison first is asked again every tick; its shelter order takes over this long after the last
+    constexpr uint32 AWAY_LEAD_MS = 10000;  // the lead of a party at the end of a walk that led it away from its shelter
     constexpr uint32 ENTER_SLACK_MS = 1000; // a member waiting before a pack on the way to its shelter goes in this long before it must
 
     char const* PhaseName(BotShelterState::Phase phase)
@@ -835,7 +837,8 @@ namespace
             }
         }
 
-        uint32 const lead = std::max(party.LeadMs, MIN_LEAD_MS);
+        // A party on its way past creatures began that walk in a calm that holds it: nobody turns back on it.
+        uint32 const lead = BotPassageOrders::Underway(controller, run) ? 0 : std::max(party.LeadMs, MIN_LEAD_MS);
         bool const seek = state.phase != BotShelterState::Phase::Calm || state.msUntilWind <= lead;
 
         // The run's phase: the seek starts for a cycle once and ends when that cycle's hazard has passed.
@@ -1465,6 +1468,16 @@ bool BotShelterOrders::WindMeets(Player* tank, Unit* target, uint32 stayMs /*= 0
     uint32 const neededMs = WalkMs(tank, yd) + PullSlackMs(state, to) + stayMs;
     return inReach ? BotShelterPlan::Leave(neededMs, CalmMs(state), state.msUntilWind).Hold
         : BotShelterPlan::EntersTooLate(turnInReach, neededMs, CalmMs(state), state.msUntilWind);
+}
+
+bool BotShelterOrders::CalmHolds(Player* tank, std::vector<Position> const& way, uint32 neededMs)
+{
+    PartyRef const ref(tank);
+    BotShelterState state;
+    if (!ref || !ReadState(tank->GetMap(), ref.RunOf(), state) || std::none_of(way.begin(), way.end(), [&](Position const& at)
+        { return state.Reaches(tank->GetMap()->GetAreaId(tank->GetPhaseShift(), at), at.GetPositionX()); }))
+        return true;
+    return !ref->Seek && !BotShelterPlan::Leave(neededMs + AWAY_LEAD_MS, CalmMs(state), state.msUntilWind).Hold;
 }
 
 bool BotShelterOrders::LegEntersTooLate(Player* tank, Unit* target, float reachYd, uint32 now)

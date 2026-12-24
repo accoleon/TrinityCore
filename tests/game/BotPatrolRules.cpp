@@ -490,7 +490,10 @@ TEST_CASE("BotPatrolRules: a tank that brings a pack back is met where the patro
     // Out of its sight it does not come.
     CHECK_FALSE(PassingOf(fetch, { crosses }, 10.0f, 0.0f, [](TrackPoint const&, TrackPoint const&) { return false; }).Met());
 
-    CHECK(PickBack({ -3.0f, 0.5f, 9.0f }) == 1);
+    // A way that only just clears a patrol gives way to one with room, and is taken where none has it.
+    CHECK(PickBack({ -3.0f, 0.5f, 9.0f }) == 2);
+    CHECK(PickBack({ BACK_WANTS_YD, 40.0f }) == 0);
+    CHECK(PickBack({ -3.0f, 0.5f, -1.0f }) == 1);
     CHECK(PickBack({ -3.0f, -0.5f, -2.0f }) == 1);
     CHECK(PickBack({}) == 0);
 
@@ -522,6 +525,99 @@ TEST_CASE("BotPatrolRules: a fetch waits for the first second one of its ways ba
     Patrol const near{ { { -30.0f, -40.0f, 0.0f }, { 90.0f, -40.0f, 30.0f } }, 16.0f, 24.0f };
     CHECK(FetchDelay({ { {}, 0.0f, straight.Back } }, { near }, { 10.0f }, 40, sees) > 0);
     CHECK(FetchDelay({}, { crosses }, { 10.0f }, 40, sees) == -1);
+}
+
+TEST_CASE("BotPatrolRules: a fetch no wait frees begins as its patrol is farthest", "[bots][patrol]")
+{
+    auto const sees = [](TrackPoint const&, TrackPoint const&) { return true; };
+    Fetch const straight{ WayOf({ { 0.0f, 0.0f }, { 40.0f, 0.0f } }), 4.0f, WayOf({ { 40.0f, 0.0f }, { 0.0f, 0.0f }, { 0.0f, -60.0f } }) };
+    Patrol const crosses{ { { -60.0f, -40.0f, 0.0f }, { 60.0f, -40.0f, 30.0f } }, 16.0f, 24.0f };
+    // Too short a bound to let it go by: the wait still passes it farther off than setting out at once.
+    uint32 const wait = FetchFarthest({ straight }, { crosses }, 10.0f, 9, sees);
+    CHECK(wait <= 9);
+    CHECK(PassingOf(straight, { crosses }, 10.0f, float(wait), sees).ClearYd >= PassingOf(straight, { crosses }, 10.0f, 0.0f, sees).ClearYd);
+    // One that stands there is as near after every wait: the tank goes at once.
+    CHECK(FetchFarthest({ straight }, { { { { 0.0f, -40.0f, 0.0f } }, 16.0f, 24.0f } }, 10.0f, 15, sees) == 0);
+    CHECK(FetchFarthest({}, { crosses }, 10.0f, 15, sees) == 0);
+    // It walks to the tank's own place: no wait past the second it comes there.
+    Patrol const comes{ { { 0.0f, -40.0f, 0.0f }, { 0.0f, 0.0f, 10.0f }, { 0.0f, 90.0f, 32.0f } }, 16.0f, 24.0f };
+    CHECK(FetchFarthest({ straight }, { comes }, 10.0f, 30, sees) < 7);
+}
+
+TEST_CASE("BotPatrolRules: the party waits off a patrol's whole walk while its tank fetches a pack beside it", "[bots][patrol]")
+{
+    auto const clear = [](TrackPoint const&) { return true; };
+    // It stands at the far end of its walk now; the walk leads past the draw.
+    Patrol const walks{ { { 0.0f, 100.0f, 0.0f }, { 0.0f, 0.0f, 40.0f }, { 30.0f, -20.0f, 55.0f } }, 16.0f, 24.0f };
+    CHECK(WalkYd(walks.Track, { 10.0f, 50.0f }) == Catch::Approx(10.0f));
+    CHECK(WalkYd(walks.Track, { 0.0f, 130.0f }) == Catch::Approx(30.0f));
+    CHECK(OnWalk({ walks }, { 24.0f, 50.0f }));
+    CHECK_FALSE(OnWalk({ walks }, { 25.0f, 50.0f }));
+
+    // Out onto the walk.
+    std::vector<TrackPoint> const out = WayOf({ { 60.0f, -40.0f }, { 5.0f, 60.0f } });
+    TrackPoint const off{ 60.0f, -40.0f };
+    // Where it is, when that is off the walk and clear.
+    WaitPlace const stays = PartyPlace(off, {}, out, { walks }, clear);
+    REQUIRE(stays.Set);
+    CHECK(stays.At.X == off.X);
+    // From a place on the walk: on the way back, the nearest to the draw that only such places part from the stand.
+    TrackPoint const on{ 0.0f, 20.0f };
+    std::vector<TrackPoint> const back = WayOf({ { 5.0f, 60.0f }, { -60.0f, 60.0f }, { -60.0f, 0.0f } });
+    WaitPlace const goes = PartyPlace(on, { back }, out, { walks }, clear);
+    REQUIRE(goes.Set);
+    CHECK_FALSE(OnWalk({ walks }, goes.At));
+    CHECK(goes.At.Y == 60.0f);
+    CHECK(goes.At.X >= -30.0f);
+    // A place that is not clear parts the ones before it from the stand.
+    WaitPlace const parted = PartyPlace(on, { back }, out, { walks }, [](TrackPoint const& at) { return at.X < -40.0f; });
+    REQUIRE(parted.Set);
+    CHECK(parted.At.X < -40.0f);
+    // A way that ends on the walk leaves no place; the next one does.
+    std::vector<TrackPoint> const ends = WayOf({ { 5.0f, 60.0f }, { -60.0f, 60.0f }, { 0.0f, 0.0f } });
+    CHECK_FALSE(PartyPlace(on, { ends }, out, { walks }, clear).Set);
+    CHECK(PartyPlace(on, { ends, back }, out, { walks }, clear).Set);
+    // The way out and one way back keep off every walk: the party goes along. It waits when only the draw's place is off it.
+    std::vector<TrackPoint> const aside = WayOf({ { 60.0f, -40.0f }, { 90.0f, 60.0f } });
+    CHECK_FALSE(PartyPlace(off, { back, WayOf({ { 90.0f, 60.0f }, { 90.0f, -40.0f } }) }, aside, { walks }, clear).Set);
+    CHECK(PartyPlace(off, { back }, aside, { walks }, clear).Set);
+    CHECK(PartyPlace(off, {}, WayOf({ { 60.0f, -40.0f }, { 5.0f, 60.0f }, { -90.0f, 60.0f } }), { walks }, clear).Set);
+    CHECK_FALSE(PartyPlace(off, { back }, out, {}, clear).Set);
+}
+
+TEST_CASE("BotPatrolRules: the pack at the tank's heels and the member with it keep clear of a patrol too", "[bots][patrol]")
+{
+    auto const sees = [](TrackPoint const&, TrackPoint const&) { return true; };
+    std::vector<TrackPoint> const out = WayOf({ { 0.0f, 0.0f }, { 40.0f, 0.0f } });
+    std::vector<TrackPoint> const back = WayOf({ { 40.0f, 0.0f }, { 0.0f, 0.0f }, { 0.0f, -60.0f } });
+    // It comes to where the tank passed a second ago.
+    Patrol comes{ { { 40.0f, 40.0f, 0.0f }, { 40.0f, 14.0f, 7.0f }, { 40.0f, 40.0f, 14.0f } }, 13.0f, 21.0f, 15.0f };
+    Fetch fetch{ out, 2.0f, back };
+    CHECK_FALSE(PassingOf(fetch, { comes }, 10.0f, 0.0f, sees).Met());
+    fetch.PackYd = 10.0f;
+    CHECK(PassingOf(fetch, { comes }, 10.0f, 0.0f, sees).Met());
+    comes.PackReach = 0.0f;
+    CHECK_FALSE(PassingOf(fetch, { comes }, 10.0f, 0.0f, sees).Met());
+    CHECK_FALSE(fetch.Returns(5.0f, 10.0f));
+    CHECK(fetch.Returns(6.0f, 10.0f));
+    // Behind the tank as it sets out.
+    Patrol const behind{ { { 0.0f, 40.0f, 0.0f }, { 0.0f, 12.0f, 1.5f }, { 0.0f, 90.0f, 4.0f } }, 16.0f, 24.0f };
+    Fetch const alone{ out, 2.0f, {} };
+    Fetch escorted = alone;
+    escorted.EscortYd = 14.0f;
+    CHECK(PassingOf(escorted, { behind }, 10.0f, 0.0f, sees).ClearYd <= PassingOf(alone, { behind }, 10.0f, 0.0f, sees).ClearYd);
+}
+
+TEST_CASE("BotPatrolRules: a fetch names the way that is free", "[bots][patrol]")
+{
+    auto const sees = [](TrackPoint const&, TrackPoint const&) { return true; };
+    std::vector<TrackPoint> const out = WayOf({ { 0.0f, 0.0f }, { 40.0f, 0.0f } });
+    Patrol const crosses{ { { -60.0f, -40.0f, 0.0f }, { 60.0f, -40.0f, 30.0f } }, 16.0f, 24.0f };
+    Fetch const straight{ out, 4.0f, WayOf({ { 40.0f, 0.0f }, { 0.0f, 0.0f }, { 0.0f, -60.0f } }) };
+    Fetch const round{ out, 4.0f, WayOf({ { 40.0f, 0.0f }, { 100.0f, -10.0f }, { 100.0f, -60.0f } }) };
+    std::size_t walked = 9;
+    CHECK(FetchDelay({ straight, round }, { crosses }, { 10.0f }, 40, sees, &walked) == 0);
+    CHECK(walked == 1);
 }
 
 TEST_CASE("BotPatrolRules: a fetch's way ends where the creature is drawn from", "[bots][patrol]")

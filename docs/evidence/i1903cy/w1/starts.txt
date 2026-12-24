@@ -1,0 +1,24 @@
+key 1 to 336 s | deaths [] | spirits [(229, 113)] | errands 17 back 4
+    [(7, 1010), (35, 'gathered', 15), (90, 1060), (118, 'gathered', 10), (203, 'carry'), (260, 'gathered', 5)]
+    [(204, 'draw', 'holds', 1), (205, 'draw', 'goes', 0), (206, 'draw', 'holds', 5), (206, 'draw', 'goes', 0)]
+key 2 to 336 s | deaths [] | spirits [(229, 129)] | errands 17 back 0
+    [(7, 1010), (34, 'gathered', 15), (105, 1060), (136, 'gathered', 10), (314, 'carry')]
+    []
+key 3 to 336 s | deaths [] | spirits [(229, 126), (200, 234)] | errands 14 back 0
+    [(7, 1010), (44, 'gathered', 15), (100, 1060), (134, 'gathered', 10)]
+    [(100, 'draw', 'no_wait_avoids', -1)]
+key 4 to 336 s | deaths [] | spirits [(229, 116)] | errands 14 back 1
+    [(7, 1010), (38, 'gathered', 15), (99, 1060), (142, 'gathered', 9), (233, 'carry'), (272, 'gathered', 5)]
+    [(233, 'draw', 'holds', 13)]
+key 5 to 336 s | deaths [] | spirits [(229, 128)] | errands 14 back 4
+    [(7, 1010), (36, 'gathered', 15), (107, 1060), (135, 'gathered', 10), (207, 'carry'), (261, 'gathered', 5)]
+    []
+key 6 to 336 s | deaths [] | spirits [(229, 120)] | errands 15 back 5
+    [(7, 1010), (36, 'gathered', 15), (100, 1060), (150, 'gathered', 10), (214, 'carry'), (269, 'gathered', 5)]
+    [(214, 'draw', 'holds', 5), (218, 'draw', 'goes', 0), (219, 'draw', 'holds', 2), (224, 'draw', 'goes', 0), (226, 'draw', 'holds', 1), (226, 'draw', 'goes', 0)]
+key 7 to 336 s | deaths [(296, 'Arms')] | spirits [(229, 122), (187, 231)] | errands 16 back 3
+    [(7, 1010), (31, 'gathered', 15), (99, 1060), (118, 1060), (129, 'gathered', 10), (205, 'carry'), (247, 'gathered', 7)]
+    []
+key 8 to 336 s | deaths [(211, 'Arms')] | spirits [(229, 120), (187, 198)] | errands 17 back 3
+    [(7, 1010), (41, 'gathered', 15), (103, 1060), (127, 'gathered', 10), (259, 'carry'), (291, 'gathered', 7)]
+    []

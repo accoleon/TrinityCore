@@ -317,6 +317,7 @@ namespace BotPatrolRules
         std::vector<TrackPoint> Track;
         float WalkReach = 0.0f;
         float StandReach = 0.0f;
+        float PackReach = 0.0f;     // how near it may come to a creature the party strikes (a strike round that one hits it); 0: not asked
     };
     template <class Sees>
     int32 GatherDelay(GatherCourse const& course, std::vector<Patrol> const& patrols, std::initializer_list<float> paces, uint32 maxSec, Sees&& sees)
@@ -388,6 +389,8 @@ namespace BotPatrolRules
         std::vector<TrackPoint> Out;
         float DrawSec = 0.0f;
         std::vector<TrackPoint> Back;
+        float PackYd = 0.0f;        // how far behind the tank the last of the pack runs on the way back
+        float EscortYd = 0.0f;      // how far behind it the member walks that goes with it (0: it goes alone)
 
         float Seconds(float pace) const
         {
@@ -401,10 +404,13 @@ namespace BotPatrolRules
                 return PlaceAt(Out, sec * pace);
             return PlaceAt(Back, std::max(0.0f, sec - outSec - DrawSec) * pace);
         }
+        /// Whether the tank is on the way back \a sec after it set out.
+        bool Returns(float sec, float pace) const { return !Back.empty() && sec >= (Out.empty() ? 0.0f : Out.back().Sec / pace) + DrawSec; }
     };
 
-    /// How a tank that stands \a delaySec and then walks \a fetch at \a pace passes \a patrols where they \a sees it: `ClearYd` the least yards it
-    /// has outside the reach of one (negative: inside), the patrol `By`; `MeetSec` the first second, counted from now, inside one's (-1: never).
+    /// How a tank that stands \a delaySec and then walks \a fetch at \a pace passes \a patrols where they \a sees it: `ClearYd` the least yards it, the
+    /// pack at its heels and its escort have outside the reach of one (negative: inside), the patrol `By`; `MeetSec` the first second, counted from
+    /// now, inside one's (-1: never). \a untilMet: the search ends there.
     struct Passing
     {
         float ClearYd = std::numeric_limits<float>::max();
@@ -413,7 +419,7 @@ namespace BotPatrolRules
         bool Met() const { return MeetSec >= 0.0f; }
     };
     template <class Sees>
-    Passing PassingOf(Fetch const& fetch, std::vector<Patrol> const& patrols, float pace, float delaySec, Sees&& sees)
+    Passing PassingOf(Fetch const& fetch, std::vector<Patrol> const& patrols, float pace, float delaySec, Sees&& sees, bool untilMet = false)
     {
         constexpr float STEP_SEC = 0.5f;
         constexpr float LOOK_YD = 15.0f;        // sight is asked only this near a reach
@@ -424,18 +430,40 @@ namespace BotPatrolRules
         for (float sec = 0.0f; sec <= seconds; sec += STEP_SEC)
         {
             TrackPoint const tank = fetch.PlaceOf(sec, pace);
+            float const packSec = sec - fetch.PackYd / pace;
+            bool const packFollows = fetch.PackYd > 0.0f && fetch.Returns(packSec, pace);
+            float const escortSec = sec - fetch.EscortYd / pace;
+            bool const escorted = fetch.EscortYd > 0.0f && escortSec >= 0.0f;
+            TrackPoint const pack = packFollows ? fetch.PlaceOf(packSec, pace) : tank;
+            TrackPoint const escort = escorted ? fetch.PlaceOf(escortSec, pace) : tank;
             for (std::size_t i = 0; i < patrols.size(); ++i)
             {
-                if (patrols[i].Track.empty())
+                Patrol const& patrol = patrols[i];
+                if (patrol.Track.empty())
                     continue;
-                TrackPoint const at = PlaceAt(patrols[i].Track, delaySec + sec);
-                float const clear = std::hypot(at.X - tank.X, at.Y - tank.Y) - patrols[i].WalkReach;
-                if (clear >= out.ClearYd || (clear <= LOOK_YD && !sees(at, tank)))
+                TrackPoint const at = PlaceAt(patrol.Track, delaySec + sec);
+                TrackPoint nearest = tank;
+                float clear = std::hypot(at.X - tank.X, at.Y - tank.Y) - patrol.WalkReach;
+                auto const also = [&](TrackPoint const& place, float reach)
+                {
+                    if (float const yd = std::hypot(at.X - place.X, at.Y - place.Y) - reach; yd < clear)
+                    {
+                        clear = yd;
+                        nearest = place;
+                    }
+                };
+                if (packFollows && patrol.PackReach > 0.0f)
+                    also(pack, patrol.PackReach);
+                if (escorted)
+                    also(escort, patrol.WalkReach);
+                if (clear >= out.ClearYd || (clear <= LOOK_YD && !sees(at, nearest)))
                     continue;
                 out.ClearYd = clear;
                 out.By = i;
                 if (clear <= 0.0f && !out.Met())
                     out.MeetSec = delaySec + sec;
+                if (untilMet && out.Met())
+                    return out;
             }
         }
         return out;
@@ -443,9 +471,10 @@ namespace BotPatrolRules
 
     /// How many seconds a tank waits where it stands before it fetches a pack, so that at each of \a paces one of the ways back leads it past
     /// every patrol (\a fetches: the same walk with each of them): 0 when it need not wait, -1 when no wait up to \a maxSec helps or a
-    /// patrol comes to the place it waits at first.
+    /// patrol comes to the place it waits at first. \a walked receives which of \a fetches is free then.
     template <class Sees>
-    int32 FetchDelay(std::vector<Fetch> const& fetches, std::vector<Patrol> const& patrols, std::initializer_list<float> paces, uint32 maxSec, Sees&& sees)
+    int32 FetchDelay(std::vector<Fetch> const& fetches, std::vector<Patrol> const& patrols, std::initializer_list<float> paces, uint32 maxSec, Sees&& sees,
+        std::size_t* walked = nullptr)
     {
         if (fetches.empty())
             return -1;
@@ -458,13 +487,110 @@ namespace BotPatrolRules
                     return !patrol.Track.empty() && std::hypot(at.X - here.X, at.Y - here.Y) <= patrol.WalkReach && sees(at, here);
                 }))
                 return -1;
-            if (std::any_of(fetches.begin(), fetches.end(), [&](Fetch const& fetch)
+            auto const free = std::find_if(fetches.begin(), fetches.end(), [&](Fetch const& fetch)
                 {
-                    return std::all_of(paces.begin(), paces.end(), [&](float pace) { return !PassingOf(fetch, patrols, pace, float(sec), sees).Met(); });
-                }))
+                    return std::all_of(paces.begin(), paces.end(), [&](float pace) { return !PassingOf(fetch, patrols, pace, float(sec), sees, true).Met(); });
+                });
+            if (free != fetches.end())
+            {
+                if (walked)
+                    *walked = std::size_t(free - fetches.begin());
                 return int32(sec);
+            }
         }
         return -1;
+    }
+
+    /// The wait of a fetch that no wait leads past every patrol: the one up to \a maxSec whose way passes farthest from them, a longer one only for
+    /// `BETTER_YD` more, and none that lets a patrol come to the place the tank waits at.
+    template <class Sees>
+    uint32 FetchFarthest(std::vector<Fetch> const& fetches, std::vector<Patrol> const& patrols, float pace, uint32 maxSec, Sees&& sees)
+    {
+        constexpr float BETTER_YD = 2.0f;
+        if (fetches.empty())
+            return 0;
+        TrackPoint const here = fetches.front().Out.empty() ? fetches.front().PlaceOf(0.0f, 1.0f) : fetches.front().Out.front();
+        uint32 best = 0;
+        float bestYd = std::numeric_limits<float>::lowest();
+        for (uint32 sec = 0; sec <= maxSec; ++sec)
+        {
+            if (sec && std::any_of(patrols.begin(), patrols.end(), [&](Patrol const& patrol)
+                {
+                    TrackPoint const at = PlaceAt(patrol.Track, float(sec));
+                    return !patrol.Track.empty() && std::hypot(at.X - here.X, at.Y - here.Y) <= patrol.WalkReach && sees(at, here);
+                }))
+                break;
+            float farthest = std::numeric_limits<float>::lowest();
+            for (Fetch const& fetch : fetches)
+                farthest = std::max(farthest, PassingOf(fetch, patrols, pace, float(sec), sees).ClearYd);
+            if (farthest >= bestYd + BETTER_YD || !sec)
+            {
+                best = sec;
+                bestYd = farthest;
+            }
+        }
+        return best;
+    }
+
+    /// How near the whole walk \a track of a patrol leads to \a at, wherever on it the patrol is now.
+    inline float WalkYd(std::vector<TrackPoint> const& track, TrackPoint const& at)
+    {
+        float nearest = std::numeric_limits<float>::max();
+        for (std::size_t i = 0; i < track.size(); ++i)
+        {
+            TrackPoint const& a = track[i];
+            TrackPoint const& b = track[i + 1 < track.size() ? i + 1 : i];
+            float const dx = b.X - a.X, dy = b.Y - a.Y;
+            float const long2 = dx * dx + dy * dy;
+            float const share = long2 > 0.0f ? std::clamp(((at.X - a.X) * dx + (at.Y - a.Y) * dy) / long2, 0.0f, 1.0f) : 0.0f;
+            nearest = std::min(nearest, std::hypot(a.X + share * dx - at.X, a.Y + share * dy - at.Y));
+        }
+        return nearest;
+    }
+
+    /// Whether \a at lies in the reach of a patrol (its `StandReach`) at some time of its whole walk.
+    inline bool OnWalk(std::vector<Patrol> const& patrols, TrackPoint const& at)
+    {
+        return std::any_of(patrols.begin(), patrols.end(), [&](Patrol const& patrol) { return WalkYd(patrol.Track, at) <= patrol.StandReach; });
+    }
+
+    /// Whether \a way comes onto the walk of one of \a patrols.
+    inline bool CrossesWalk(std::vector<Patrol> const& patrols, std::vector<TrackPoint> const& way)
+    {
+        std::vector<TrackPoint> const points = Spread(way, 5.0f);
+        return std::any_of(points.begin(), points.end(), [&](TrackPoint const& at) { return OnWalk(patrols, at); });
+    }
+
+    /// Where the party waits while its tank fetches a pack by \a out across a patrol's walk. \a here, where it is as the tank sets out, when no patrol
+    /// comes there on its whole walk and it is \a clear; else on the first of \a backs (the ways from the draw to the stand) that leaves such a
+    /// place: the one nearest the draw with nothing but such places between it and the stand, so that the pack comes to the party from the draw's
+    /// side and the party is ahead of it. Not set when there is none, and when \a out and one of \a backs keep off every walk: the party goes with
+    /// the tank then.
+    struct WaitPlace
+    {
+        bool Set = false;
+        TrackPoint At;
+    };
+    template <class Clear>
+    WaitPlace PartyPlace(TrackPoint const& here, std::vector<std::vector<TrackPoint>> const& backs, std::vector<TrackPoint> const& out,
+        std::vector<Patrol> const& patrols, Clear&& clear)
+    {
+        constexpr float STEP_YD = 5.0f;
+        if (!CrossesWalk(patrols, out) && !std::all_of(backs.begin(), backs.end(), [&](std::vector<TrackPoint> const& back) { return CrossesWalk(patrols, back); }))
+            return {};
+        auto const free = [&](TrackPoint const& at) { return !OnWalk(patrols, at) && clear(at); };
+        if (free(here))
+            return { true, here };
+        for (std::vector<TrackPoint> const& back : backs)
+        {
+            WaitPlace place;
+            std::vector<TrackPoint> const points = Spread(back, STEP_YD);
+            for (std::size_t i = points.size(); i-- > 0 && free(points[i]);)
+                place = { true, points[i] };
+            if (place.Set)
+                return place;
+        }
+        return {};
     }
 
     /// Whether a fetch planned to begin at \a from is still the one a tank at \a at waits for: it \a holds and has not left the place.
@@ -474,14 +600,16 @@ namespace BotPatrolRules
         return holds && std::hypot(from.X - at.X, from.Y - at.Y) <= MOVED_YD;
     }
 
-    /// The way back a tank takes among those that leave \a clearYd, listed the preferred first: the first outside every patrol's reach, else the one
-    /// that passes farthest from them. The vector's size for an empty list.
+    /// The way back a tank takes among those that leave \a clearYd, listed the preferred first: the first that passes every patrol `BACK_WANTS_YD`
+    /// outside its reach (the pack on the tank changes its pace, and its members walk beside it), else the one that passes farthest from them.
+    /// The vector's size for an empty list.
+    constexpr float BACK_WANTS_YD = 5.0f;
     inline std::size_t PickBack(std::vector<float> const& clearYd)
     {
         std::size_t best = clearYd.size();
         for (std::size_t i = 0; i < clearYd.size(); ++i)
         {
-            if (clearYd[i] > 0.0f)
+            if (clearYd[i] >= BACK_WANTS_YD)
                 return i;
             if (best == clearYd.size() || clearYd[i] > clearYd[best])
                 best = i;

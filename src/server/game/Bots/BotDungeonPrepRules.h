@@ -691,6 +691,10 @@ namespace BotDungeonPrepRules
         return fetching || (yd > backYd && closedMs < returnMs);
     }
 
+    /// Whether a party waits with its next pull for a member away on an errand: in a keyed run (\a keyed) before the pull (\a pulls), not on the
+    /// walk to it, while the member is farther than \a besideYd from the puller (\a yd).
+    constexpr bool PullWaitsForFetcher(bool keyed, bool pulls, float yd, float besideYd) { return keyed && pulls && yd > besideYd; }
+
     /// Whether a puller has walked past the waypoint before the next one: it stands no farther from the next waypoint, as
     /// the crow flies (\a yd) and by its walked path (\a pathYd), than the leg between the two is long (\a legYd; the path
     /// may bend by a quarter of it).

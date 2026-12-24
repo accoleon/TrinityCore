@@ -17,6 +17,7 @@
 
 #include "BotAssistRules.h"
 #include "BotCrossOrders.h"
+#include "BotPatrolOrders.h"
 #include "BotPullApproachOrders.h"
 #include "BotPullChainOrders.h"
 #include "BotDungeonMgrInternal.h"
@@ -684,6 +685,18 @@ namespace
     }
 }
 
+namespace
+{
+    /// Whether \a spell lays an area on the ground that stays there for a time.
+    bool LaysGround(SpellInfo const* spell)
+    {
+        return spell && spell->GetDuration() > 0 && std::any_of(spell->GetEffects().begin(), spell->GetEffects().end(), [](SpellEffectInfo const& effect)
+        {
+            return effect.IsEffect(SPELL_EFFECT_CREATE_AREATRIGGER) || effect.IsEffect(SPELL_EFFECT_PERSISTENT_AREA_AURA);
+        });
+    }
+}
+
 bool BotDungeonMgr::AreaOpenAllowed(Player* bot, float x, float y, float z, float radius, char const* kind, uint32 spellId, bool log,
     Unit* caster, Unit* explicitTarget, float margin, float walkYd)
 {
@@ -773,6 +786,9 @@ bool BotDungeonMgr::AreaOpenAllowed(Player* bot, float x, float y, float z, floa
         hit = creature;
         break;
     }
+    // Ground that lasts lies there still as a patrol comes by: none within reach of the whole walk of one the party does not fight.
+    if (!hit && LaysGround(sSpellMgr->GetSpellInfo(spellId, bot->GetMap()->GetDifficultyID())))
+        hit = BotPatrolOrders::OverWalk(*entry.Controller(), bot, run, x, y, z, radius + BotAreaReach::INSTANT_MARGIN_YD);
     if (!hit)
         return true;
     if (!log)
@@ -808,6 +824,24 @@ namespace
             tank->GetExactDist2d(creature) - creature->GetCombatReach(),
             100.0f * threat / float(std::max<uint64>(creature->GetMaxHealth(), 1)));
     }
+}
+
+float BotDungeonMgr::WornProcYd(Player const* member)
+{
+    float radius = 0.0f;
+    Group const* const group = member->GetGroup();
+    if (!group)
+        return radius;
+    for (GroupReference const& reference : group->GetMembers())
+        if (Player* const wearer = reference.GetSource(); wearer && wearer->IsInWorld() && wearer->GetMap() == member->GetMap())
+            for (auto const& [aura, spell] : g_procStrikes)
+                if (wearer->HasAura(aura))
+                {
+                    bool casterCentered = false;
+                    if (float const yd = EnemyAreaRadius(sSpellMgr->GetSpellInfo(spell, member->GetMap()->GetDifficultyID()), wearer, casterCentered); !casterCentered)
+                        radius = std::max(radius, yd);
+                }
+    return radius;
 }
 
 bool BotDungeonMgr::ProcOpenAllowed(Player* bot, Unit* target, bool strikes)
