@@ -33,6 +33,7 @@
 #include "BotEncounter.h"
 #include "BotInstanceController.h"
 #include "BotLfgMgr.h"
+#include "BotLustOrders.h"
 #include "BotMgr.h"
 #include "BotOrderEmit.h"
 #include "BotGatherCapacity.h"
@@ -1196,6 +1197,7 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
         party.AddShield = policy && policy->BossShieldAura != 0;
         party.Trash = !policy && !carryBoss;
         party.HasPriority = priorityEnemy != nullptr;
+        party.Burst = party.Trash && BotLustOrders::BurstOn(controller, groupGuid, snapshot.NowMs);
         party.Summoner = priorityEnemy && standLane.IsSummoner(groupGuid, priorityEnemy->GetGUID());
         std::vector<Creature const*> fought;
         auto const cleaveOf = [&](Creature const* target)

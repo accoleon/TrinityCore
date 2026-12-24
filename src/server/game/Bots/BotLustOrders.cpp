@@ -46,13 +46,19 @@ namespace
     constexpr uint32 LUST_EXHAUSTION[] = { 57724, 57723, 80354, 390435, 264689, 95809 };
 
     constexpr uint32 EVAL_MS = 1000;
-    // The party's pack stands: this share of the creatures fighting it is within STAND_YD of the tank, or no creature
-    // joined the fight for SETTLE_MS.
+    // The party's pack stands: this share of the creatures fighting it and of their health is within STAND_YD of the tank, or no
+    // creature joined the fight for SETTLE_MS.
     constexpr double STAND_SHARE = 0.7;
     constexpr float STAND_YD = 20.0f;
     constexpr uint32 SETTLE_MS = 8000;
     // Out of combat this long, the next fight is a new one: what the last one was held at no longer counts.
     constexpr uint32 FIGHT_GAP_MS = 6000;
+    // A projected gather this late is not coming as projected.
+    constexpr double GATHER_LATE_SEC = 30.0;
+    bool IsGather(BotLustSchedule::Fight const& fight)
+    {
+        return !fight.Boss && fight.Creatures >= BotLustSchedule::Config().BurstGatherCreatures;
+    }
     // The walk to a route pull and to a boss, in the schedule's yards.
     constexpr double PULL_WALK_YD = 40.0;
     constexpr double BOSS_WALK_YD = 100.0;
@@ -165,7 +171,11 @@ namespace
                     else
                         for (auto it = range.first; it != range.second; ++it)
                             if (it->second->IsAlive() && !BotDungeonMgr::FightsParty(it->second, group))
+                            {
                                 pull.Health.push_back(double(it->second->GetHealth()));
+                                pull.X = it->second->GetPositionX();
+                                pull.Y = it->second->GetPositionY();
+                            }
                     pull.Named = pull.Named || BotInstanceController::KeystoneLustPull(run.MapId, run.PullRoute.RouteId, spawn) != 0;
                     if (!pull.Gather)
                         pull.Gather = sBotDungeonMgr->PullChainOf(run.MapId, run.PullRoute.RouteId, spawn);
@@ -215,7 +225,8 @@ Creature const* BotLustOrders::Update(BotInstanceController& controller, Map* ma
     std::set<uint32> bossesNow;
     std::vector<double> health;
     Creature const* victim = nullptr;
-    uint32 near = 0;
+    uint32 near = 0, gather = 0;
+    double nearHealth = 0.0, allHealth = 0.0;
     bool boss = false, named = false;
     for (Player* const member : members)
         for (auto const& [guid, reference] : member->GetCombatManager().GetPvECombatRefs())
@@ -225,6 +236,9 @@ Creature const* BotLustOrders::Update(BotInstanceController& controller, Map* ma
             if (!creature || !creature->IsAlive() || creature->IsControlledByPlayer() || !fighting.insert(guid).second)
                 continue;
             health.push_back(double(creature->GetHealth()));
+            allHealth += health.back();
+            if (!gather && creature->GetSpawnId())
+                gather = sBotDungeonMgr->PullChainOf(run->MapId, run->PullRoute.RouteId, creature->GetSpawnId());
             // A boss missed here is worth one creature, and its own health counts as a boss fight still ahead.
             if (BotDungeonDetail::IsEncounterBoss(creature))
             {
@@ -235,6 +249,7 @@ Creature const* BotLustOrders::Update(BotInstanceController& controller, Map* ma
             if (tank && tank->IsWithinDistInMap(creature, STAND_YD))
             {
                 ++near;
+                nearHealth += health.back();
                 if (!victim || creature->GetMaxHealth() > victim->GetMaxHealth())
                     victim = creature;
             }
@@ -247,6 +262,9 @@ Creature const* BotLustOrders::Update(BotInstanceController& controller, Map* ma
         state.Hold = false;
         state.Granted = false;
         state.BurstSettles = !boss && !bossPull;
+        state.BurstCloses = false;
+        state.BurstStandMs = 0;
+        state.BurstRestMs = 0;
         state.BurstNow = 0.0;
         state.BurstLater.clear();
         state.JoinedMs = now;
@@ -263,8 +281,12 @@ Creature const* BotLustOrders::Update(BotInstanceController& controller, Map* ma
 
     double const readyInSec = ReadyInSec(members);
     bool const drawing = run->Chain.ChainId && run->Chain.ChainGathering && !run->Chain.StandAtMs && !run->Pull.WalkCollapseMs;
-    bool const stands = bossPull || (!drawing && (double(near) >= STAND_SHARE * double(fighting.size()) || getMSTimeDiff(state.JoinedMs, now) >= SETTLE_MS));
+    bool const stands = bossPull || (!drawing && ((double(near) >= STAND_SHARE * double(fighting.size()) && nearHealth >= STAND_SHARE * allHealth)
+        || getMSTimeDiff(state.JoinedMs, now) >= SETTLE_MS));
+    if (stands && state.BurstSettles)
+        state.BurstStandMs = !boss && fighting.size() >= BotLustSchedule::Config().BurstGatherCreatures ? std::max(now, 1u) : 0;
     state.BurstSettles = !stands && !boss;
+    state.BurstCloses = state.BurstSettles && (!drawing || run->Pull.WalkRegroup || run->Pull.WalkLegIdx + 1 >= run->Pull.WalkLegs.size());
     if (!stands)
     {
         // The haste is answered for at the stand and the pack is worth most there: the potion waits for that answer.
@@ -302,8 +324,25 @@ Creature const* BotLustOrders::Update(BotInstanceController& controller, Map* ma
     state.BurstLater.clear();
     if (!boss)
         state.BurstLater = BotLustSchedule::Fights(ahead, next, fight.Sec, burst);
+    // The tank stands with a part of its gather and goes for the rest: the cooldowns wait until all of it stands.
+    BotLustSchedule::Fight const rest = boss || bossPull ? BotLustSchedule::Fight() : BotLustSchedule::RestOf(gather, health, forced, named, ahead, next, burst);
+    if (!rest.Creatures || rest.Worth < config.BurstRestGrow * state.BurstNow)
+        state.BurstRestMs = 0;
+    else
+    {
+        if (!state.BurstRestMs)
+            state.BurstRestMs = now ? now : 1;
+        if (double(getMSTimeDiff(state.BurstRestMs, now)) < config.BurstRestMaxSec * 1000.0)
+            state.BurstLater.insert(state.BurstLater.begin(), rest);
+    }
+    if (auto const gathered = std::find_if(state.BurstLater.begin(), state.BurstLater.end(), IsGather); gathered != state.BurstLater.end())
+        if (auto const pull = std::find_if(ahead.begin(), ahead.end(), [&](BotLustSchedule::Pull const& one) { return one.Number == gathered->Pull; }); pull != ahead.end())
+        {
+            state.GatherX = pull->X;
+            state.GatherY = pull->Y;
+        }
     bool const potionKept = !boss && BotLustSchedule::PotionKept(fight.Worth, BotLustSchedule::Fights(ahead, next, fight.Sec, config), config);
-    bool const burstWaits = BotLustSchedule::BurstWaits(false, state.BurstNow, state.BurstLater, DEFAULT_BURST_SEC, config);
+    bool const burstWaits = BotLustSchedule::BurstWaits(false, false, state.BurstNow, state.BurstLater, DEFAULT_BURST_SEC, config);
     if (uint32 const answer = (burstWaits ? 1 : 0) | (potionKept ? 2 : 0); answer != state.LoggedBurst && tank)
     {
         state.LoggedBurst = answer;
@@ -311,7 +350,7 @@ Creature const* BotLustOrders::Update(BotInstanceController& controller, Map* ma
         BotEvent("Combat", "controller", "burst_schedule").Bot(tank).By("framework").UInt("party", group->GetGUID().GetCounter())
             .Str("result", burstWaits ? "hold" : "cast").Int("potion_kept", potionKept ? 1 : 0).UInt("creatures", fight.Creatures)
             .Int("boss", boss ? 1 : 0).Real("fight_s", fight.Sec).Real("worth", state.BurstNow).UInt("next_pull", front.Pull)
-            .UInt("next_creatures", front.Creatures).Real("next_in_s", state.BurstLater.empty() ? -1.0 : front.InSec)
+            .UInt("next_creatures", front.Creatures).Bool("rest", state.BurstRestMs != 0).Real("next_in_s", state.BurstLater.empty() ? -1.0 : front.InSec)
             .Real("next_worth", front.Worth).Emit();
     }
     if (readyInSec < 0.0)
@@ -384,5 +423,33 @@ bool BotLustOrders::BurstWaits(Player const* bot, uint32 spell)
     if (it == controller->ResourceBoard().Lust.Schedules.end())
         return false;
     SpellInfo const* const info = spell ? sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE) : nullptr;
-    return BotLustSchedule::BurstWaits(it->second.BurstSettles, it->second.BurstNow, it->second.BurstLater, info ? CooldownSec(info, bot) : DEFAULT_BURST_SEC, {});
+    return BotLustSchedule::BurstWaits(it->second.BurstSettles, it->second.BurstCloses, it->second.BurstNow, it->second.BurstLater, info ? CooldownSec(info, bot) : DEFAULT_BURST_SEC, {});
+}
+
+bool BotLustOrders::BurstOn(BotInstanceController& controller, ObjectGuid group, uint32 now)
+{
+    auto const it = controller.ResourceBoard().Lust.Schedules.find(group);
+    if (it == controller.ResourceBoard().Lust.Schedules.end() || !it->second.FightMs || getMSTimeDiff(it->second.FightMs, now) > FIGHT_GAP_MS)
+        return false;
+    BotLustPlan::ScheduleState const& state = it->second;
+    BotLustSchedule::Config const config;
+    if (state.BurstCloses)
+        return state.Fighting.size() >= config.BurstGatherCreatures;
+    return state.BurstStandMs && double(getMSTimeDiff(state.BurstStandMs, now)) < config.BurstWindowSec * 1000.0;
+}
+
+double BotLustOrders::GatherInSec(BotInstanceController& controller, ObjectGuid group, uint32 now, float& x, float& y)
+{
+    auto const it = controller.ResourceBoard().Lust.Schedules.find(group);
+    if (it == controller.ResourceBoard().Lust.Schedules.end() || !it->second.EvalMs)
+        return -1.0;
+    double const sinceSec = double(getMSTimeDiff(it->second.EvalMs, now)) / 1000.0;
+    for (BotLustSchedule::Fight const& fight : it->second.BurstLater)
+        if (IsGather(fight))
+        {
+            x = it->second.GatherX;
+            y = it->second.GatherY;
+            return sinceSec > fight.InSec + GATHER_LATE_SEC ? -1.0 : std::max(0.0, fight.InSec - sinceSec);
+        }
+    return -1.0;
 }

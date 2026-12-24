@@ -86,6 +86,10 @@ namespace
     // The way off the party's own between two pulls, and how much nearer a free member stands to the puller's spawn to take it.
     constexpr float GATE_BETWEEN_DETOUR_YD = 90.0f;
     constexpr float GATE_LEAVE_YD = 16.0f;
+    // A gather stands this long after its draw began, and a member's use on the way takes this long: later than that the stand is struck
+    // without it.
+    constexpr double GATE_DRAW_SEC = 30.0;
+    constexpr double GATE_USE_SEC = 3.0;
     // How much longer than the straight one a member's way round a creature may be.
     constexpr float GATE_ROUND_YD = 40.0f;
     constexpr float GATE_WAKES_YD = 60.0f;
@@ -776,6 +780,14 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
         rallyY = pullsLeft.front().GetPositionY();
     }
 
+    // The seconds the gather has been drawn; a member's trip over a spawn ends before the stand.
+    double const drawnSec = getMSTimeDiff(run.Chain.ChainStartMs, now) / 1000.0;
+    auto const inTime = [&](Player const* member, float x, float y)
+    {
+        return leads || !drawing || BotGateRules::AtStandInTime(member->GetExactDist2d(x, y) + std::hypot(rallyX - x, rallyY - y),
+            BotPaceOrders::FootSpeed(member), GATE_USE_SEC, drawnSec, GATE_DRAW_SEC);
+    };
+
     // The route's gather is drawn or fought: a member that is not as good as at its spawn turns back.
     if (!leads && (drawing || pullerFights))
         for (Order& order : board.Of(OrderKind::Gate))
@@ -787,7 +799,8 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
                     site.Y = order.Gate.Y;
                     float const detourYd = BotGateRules::DetourOf(member->GetPositionX(), member->GetPositionY(), site, rallyX, rallyY);
                     float const leftYd = member->GetExactDist2d(order.Gate.X, order.Gate.Y);
-                    if (!BotGateRules::TurnsBack(drawing, pullerFights, detourYd, GATE_ROUTE_DETOUR_YD, leftYd, GATE_ARRIVE_YARDS))
+                    if (!BotGateRules::TurnsBack(drawing, pullerFights, detourYd, GATE_ROUTE_DETOUR_YD, leftYd, GATE_ARRIVE_YARDS)
+                        && (leftYd <= GATE_ARRIVE_YARDS || inTime(member, order.Gate.X, order.Gate.Y)))
                         continue;
                     board.SetState(order, OrderState::Cancelled, Reason::NeedGone, now);
                     if (BotAI* const ai = dynamic_cast<BotAI*>(member->GetAI()))
@@ -931,12 +944,15 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
         site.X = sp.X;
         site.Y = sp.Y;
         site.Of = use.Part;
-        for (BotGateRules::Helper const& helper : helpers)
-            site.Clear.push_back((leads || BotGateRules::DetourOf(helper.X, helper.Y, site, rallyX, rallyY) <= site.MaxDetourYd)
+        for (std::size_t h = 0; h < helpers.size(); ++h)
+        {
+            BotGateRules::Helper const& helper = helpers[h];
+            site.Clear.push_back(inTime(members[h], sp.X, sp.Y) && (leads || BotGateRules::DetourOf(helper.X, helper.Y, site, rallyX, rallyY) <= site.MaxDetourYd)
                 && (helper.Rank != 2 || use.Part == Part::Spends || pullerYd <= BotDungeonPrepRules::FETCH_YARDS)
                 && BotGateRules::ClearWay(helper.X, helper.Y, sp.X, sp.Y, threats(), roundYd)
                 && (BotGateRules::ClearWay(sp.X, sp.Y, rallyX, rallyY, threats(), roundYd)
                     || BotGateRules::ClearWay(sp.X, sp.Y, puller->GetPositionX(), puller->GetPositionY(), threats(), roundYd)));
+        }
         if (hold.Guard)
             for (std::size_t h = 0; h < members.size(); ++h)
                 if (members[h]->GetGUID() != hold.Who.Member)

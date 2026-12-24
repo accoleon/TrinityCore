@@ -494,6 +494,10 @@ TEST_CASE("BotDungeonPrepRules: a boon away from the puller is fetched by one me
     REQUIRE(BoonWorthFetch(93.0f));
     REQUIRE_FALSE(BoonWorthFetch(113.0f));
     REQUIRE_FALSE(BoonWorthFetch(440.0f));
+    // The one that fetches it is back before the next gather stands.
+    REQUIRE(BoonBackForGather(60.0f, 60.0f, 7.0f, 30.0));
+    REQUIRE_FALSE(BoonBackForGather(60.0f, 150.0f, 7.0f, 30.0));
+    REQUIRE(BoonBackForGather(90.0f, 90.0f, 7.0f, -1.0));
 
     // Away while its order is open, wherever it stands; then until it is back or the return time is over.
     REQUIRE(FetcherAway(true, 5.0f, 40.0f, 0, 90000));

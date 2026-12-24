@@ -173,22 +173,61 @@ TEST_CASE("BotLustSchedule: a major cooldown leaves a fight's last creatures for
     std::vector<double> const dying(2, 4e6);
     std::vector<Fight> const nine = ahead(dying, { Pack(2, 0, 9) });
     REQUIRE(nine.front().InSec < C.BurstLookSec);
-    CHECK(BurstWaits(false, worth(dying), nine, 90.0, C));
-    CHECK(BurstWaits(false, worth(dying), nine, 120.0, C));
-    CHECK_FALSE(BurstWaits(false, worth(dying), nine, 30.0, C));
+    CHECK(BurstWaits(false, false, worth(dying), nine, 90.0, C));
+    CHECK(BurstWaits(false, false, worth(dying), nine, 120.0, C));
+    CHECK_FALSE(BurstWaits(false, false, worth(dying), nine, 30.0, C));
 
     // The same two with a minute to live: the stand is too far away to wait for.
     std::vector<double> const fresh(2, 26e6);
-    CHECK_FALSE(BurstWaits(false, worth(fresh), ahead(fresh, { Pack(2, 0, 9) }), 90.0, C));
+    CHECK_FALSE(BurstWaits(false, false, worth(fresh), ahead(fresh, { Pack(2, 0, 9) }), 90.0, C));
     // A pack as large as the next one takes its cooldowns, and so does the last fight of a run.
     std::vector<double> const pack(9, 26e6);
-    CHECK_FALSE(BurstWaits(false, worth(pack), ahead(pack, { Pack(2, 0, 9) }), 90.0, C));
-    CHECK_FALSE(BurstWaits(false, worth(dying), {}, 90.0, C));
+    CHECK_FALSE(BurstWaits(false, false, worth(pack), ahead(pack, { Pack(2, 0, 9) }), 90.0, C));
+    CHECK_FALSE(BurstWaits(false, false, worth(dying), {}, 90.0, C));
     // While the puller still draws the pack a long cooldown waits for it to stand, a short one does not.
-    CHECK(BurstWaits(true, worth(pack), {}, 90.0, C));
-    CHECK_FALSE(BurstWaits(true, worth(pack), {}, 60.0, C));
+    CHECK(BurstWaits(true, false, worth(pack), {}, 90.0, C));
+    CHECK_FALSE(BurstWaits(true, false, worth(pack), {}, 60.0, C));
     // A better stand behind a small pull counts too, a boss with it.
-    CHECK(BurstWaits(false, worth(dying), ahead({ 1e6 }, { Boss(1) }), 90.0, C));
+    CHECK(BurstWaits(false, false, worth(dying), ahead({ 1e6 }, { Boss(1) }), 90.0, C));
+}
+
+TEST_CASE("BotLustSchedule: the cooldowns wait for the rest of the gather the party fights", "[BotLustSchedule]")
+{
+    Config const burst = BurstConfig(C);
+    std::vector<double> const part(5, 26e6);
+    std::vector<Pull> const pulls = { Pack(7, 60, 6), Pack(8, 80, 6) };
+    Fight const rest = RestOf(60, part, false, false, pulls, P(), burst);
+    CHECK(rest.Creatures == 11);
+    CHECK(rest.Pull == 7);
+    CHECK(rest.InSec < 20.0);
+    double const now = Worth(part, P(), false, false, false, burst);
+    CHECK(rest.Worth > C.BurstRestGrow * now);
+    CHECK(BurstWaits(false, false, now, { rest }, 90.0, C));
+    // A weight the fight now has counts for it with its rest too.
+    CHECK(RestOf(60, part, true, true, pulls, P(), burst).Worth > C.BurstRestGrow * Worth(part, P(), false, true, true, burst));
+    // No pull of the gather is left, and a pull of no gather: nothing to wait for.
+    CHECK(RestOf(50, part, false, false, pulls, P(), burst).Creatures == 0);
+    CHECK(RestOf(0, part, false, false, pulls, P(), burst).Creatures == 0);
+}
+
+TEST_CASE("BotLustSchedule: shorter cooldowns wait only while the gather closes on its stand", "[BotLustSchedule]")
+{
+    CHECK(BurstWaits(true, true, 1.0, {}, 60.0, C));
+    CHECK(BurstWaits(true, true, 1.0, {}, 45.0, C));
+    CHECK_FALSE(BurstWaits(true, true, 1.0, {}, 15.0, C));
+    CHECK_FALSE(BurstWaits(true, false, 1.0, {}, 45.0, C));
+}
+
+TEST_CASE("BotLustSchedule: a gather is waited for from further away and for less than a pull", "[BotLustSchedule]")
+{
+    Fight gather;
+    gather.InSec = 50.0;
+    gather.Creatures = 9;
+    gather.Worth = 2.7;
+    CHECK(BurstWaits(false, false, 0.9, { gather }, 120.0, C));
+    CHECK_FALSE(BurstWaits(false, false, 3.4, { gather }, 120.0, C));
+    gather.Creatures = 3;
+    CHECK_FALSE(BurstWaits(false, false, 0.9, { gather }, 120.0, C));
 }
 
 TEST_CASE("BotLustSchedule: what a wipe cost does not move the next stand away", "[BotLustSchedule]")
@@ -196,8 +235,8 @@ TEST_CASE("BotLustSchedule: what a wipe cost does not move the next stand away",
     Config const burst = BurstConfig(C);
     std::vector<double> const dying(2, 4e6);
     double const now = Worth(dying, P(), false, false, false, burst), sec = KillSec(dying, P(), burst);
-    CHECK(BurstWaits(false, now, Fights({ Pack(2, 0, 9) }, P(), sec, burst), 90.0, C));
-    CHECK_FALSE(BurstWaits(false, now, Fights({ Pack(2, 0, 9) }, P(0, 5.0), sec, burst), 90.0, C));
+    CHECK(BurstWaits(false, false, now, Fights({ Pack(2, 0, 9) }, P(), sec, burst), 90.0, C));
+    CHECK_FALSE(BurstWaits(false, false, now, Fights({ Pack(2, 0, 9) }, P(0, 5.0), sec, burst), 90.0, C));
 }
 
 TEST_CASE("BotLustSchedule: the potion waits for a better fight close ahead", "[BotLustSchedule]")

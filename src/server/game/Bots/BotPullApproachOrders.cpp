@@ -4099,13 +4099,15 @@ namespace
 
     template <typename Clear>
     bool StandSpotSafe(Player* tank, Clear const& clear, Player const* healer, std::vector<BotHazard::Hazard> const& hazards,
-        float x, float y, float& z, StandRefusals* why = nullptr)
+        float x, float y, float& z, StandRefusals* why = nullptr, Creature const* beside = nullptr)
     {
         StandRefusals none;
         StandRefusals& out = why ? *why : none;
-        z = tank->GetPositionZ();
+        // A spot beside a creature the tank walks to in steps is on that creature's floor and in its sight; a step is on the tank's.
+        WorldObject const* const from = beside ? static_cast<WorldObject const*>(beside) : tank;
+        z = from->GetPositionZ();
         tank->UpdateAllowedPositionZ(x, y, z);
-        if (std::fabs(z - tank->GetPositionZ()) > 2.5f || !tank->IsWithinLOS(x, y, z + 1.0f))
+        if (std::fabs(z - from->GetPositionZ()) > 2.5f || !from->IsWithinLOS(x, y, z + 1.0f))
         {
             ++out.Ground;
             return false;
@@ -4779,11 +4781,11 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
         bool const immobile = std::string_view(state.AnchorWhy) == "immobile";
         float z = 0.0f;
         bool spotSafe = StandSpotSafe(tank, clear, stepHealer, hazards, state.StackPoint.GetPositionX(), state.StackPoint.GetPositionY(), z,
-            &refused);
+            &refused, immobile ? anchor : nullptr);
         if (!spotSafe && immobile)
             for (BotPullApproach::Point const& spot : BotPullApproach::StackSpots({ tank->GetPositionX(), tank->GetPositionY() },
                 { anchor->GetPositionX(), anchor->GetPositionY() }, { std::begin(STAND_STACK_REACHES_YD), std::end(STAND_STACK_REACHES_YD) }))
-                if (StandSpotSafe(tank, clear, stepHealer, hazards, spot.first, spot.second, z, &refused))
+                if (StandSpotSafe(tank, clear, stepHealer, hazards, spot.first, spot.second, z, &refused, anchor))
                 {
                     state.StackPoint.Relocate(spot.first, spot.second, z);
                     row("stack_spot", anchor, spot.first, spot.second);

@@ -644,6 +644,13 @@ namespace BotDungeonPrepRules
     /// without that member for the walk there and back, which costs more than the boon's aura gives.
     inline constexpr float FETCH_MAX_YARDS = 100.0f;
     constexpr bool BoonWorthFetch(float yd) { return yd <= FETCH_MAX_YARDS; }
+    /// Whether the member that would fetch it, \a yd away, is at the next gather, \a onYd from the boon, when that stands in \a gatherInSec
+    /// (negative: none is ahead): a dealer that is not costs the party the stand's strikes.
+    inline constexpr float FETCH_USE_SEC = 5.0f;
+    constexpr bool BoonBackForGather(float yd, float onYd, float runYdS, double gatherInSec)
+    {
+        return gatherInSec < 0.0 || runYdS <= 0.0f || double((yd + onYd) / runYdS + FETCH_USE_SEC) <= gatherInSec;
+    }
 
     /// Whether a member uses a guide boon it passes while the puller draws the gather to its stand: the run follows a route
     /// (\a onRoute), the puller gathers and has no stand yet (\a draws), nothing attacks the member (\a attacked), and the spawn is within

@@ -224,6 +224,13 @@ namespace BotGateRules
         return guarded && guardYd > freeYd ? guardYd : freeYd;
     }
 
+    /// Whether a member whose way over a spawn to the rally point is \a tripYd long, the use of \a useSec included, is there when the gather stands:
+    /// that was begun \a drawnSec ago and is drawn in \a drawSec.
+    constexpr bool AtStandInTime(float tripYd, float runYdS, double useSec, double drawnSec, double drawSec)
+    {
+        return runYdS > 0.0f && double(tripYd / runYdS) + useSec <= drawSec - drawnSec;
+    }
+
     /// Whether the puller leaves the spawn it walks to (\a pullerYd) to a free member \a memberYd from it: the member is there
     /// \a marginYd of walk sooner.
     constexpr bool LeavesToMember(float pullerYd, float memberYd, float marginYd)

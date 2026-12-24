@@ -1,0 +1,170 @@
+== lq13
+  aa h0 167 spirit_life 96 pack80 77 pack 96 peak10 4.69 d0_30 3.09 d0_60 2.56 on_spirit 0.18 on_effigy 0.06
+     row -20.. 0.3 0.5 2.5 4.3 2.5 1.8 1.8 2.4 1.7 1.2 | Asce +4 AvWr +50 Avat +15 Blst +16 CSm +15 DRW +1 SecT +10 ShBl +9 Stmk +4 VampB +12
+  ab h0 166 spirit_life 81 pack80 75 pack 81 peak10 2.94 d0_30 2.21 d0_60 2.55 on_spirit 0.21 on_effigy 0.07
+     row -20.. 0.2 0.9 2.7 2.1 1.9 1.9 3.1 3.7 2.0 0.7 | Asce +18 AvWr +43 Avat +0 Blst +4 CSm +0 DRW -4 SecT +48 ShBl +47 Stmk +3 VampB +17
+  ac h0 175 spirit_life 112 pack80 60 pack 112 peak10 4.04 d0_30 3.24 d0_60 2.85 on_spirit 0.23 on_effigy 0.06
+     row -20.. 0.0 1.4 2.5 3.7 3.4 2.5 2.5 2.3 0.4 0.1 | Asce +10 AvWr +36 Avat +11 Blst +12 CSm +11 DRW -5 SecT -4 ShBl +12 Stmk -15 VampB +17
+  ad h0 174 spirit_life 70 pack80 56 pack 70 peak10 3.02 d0_30 1.98 d0_60 1.97 on_spirit 0.30 on_effigy 0.09
+     row -20.. 0.6 2.7 1.5 2.1 2.3 2.2 2.0 1.6 1.2 0.0 | Asce +2 AvWr +37 Avat -9 Blst -8 CSm -9 DRW -10 SecT -10 ShBl +10 Stmk -5 VampB +4
+  ba h0 164 spirit_life 92 pack80 70 pack 92 peak10 2.83 d0_30 2.03 d0_60 2.14 on_spirit 0.23 on_effigy 0.08
+     row -20.. 0.3 2.3 2.1 1.5 2.5 2.2 2.1 2.4 1.7 0.8 | Asce +18 AvWr +50 Avat +25 Blst +4 CSm -9 DRW -11 SecT +9 ShBl -10 Stmk +7 VampB +10
+  bb h0 166 spirit_life 76 pack80 73 pack 78 peak10 3.27 d0_30 2.27 d0_60 2.37 on_spirit 0.25 on_effigy 0.06
+     row -20.. 0.3 2.8 1.9 1.7 3.2 2.7 2.8 1.9 1.0 0.8 | Asce -8 AvWr -9 Avat +5 Blst +15 CSm +5 DRW -10 SecT -4 ShBl +22 Stmk +5 VampB +4
+  bc h0 162 spirit_life 75 pack80 75 pack 76 peak10 3.24 d0_30 2.74 d0_60 2.53 on_spirit 0.24 on_effigy 0.05
+     row -20.. 0.2 0.7 2.9 2.5 2.8 2.4 2.2 2.3 1.8 1.1 | Asce +25 AvWr +49 Avat -2 Blst -1 CSm -2 DRW +49 SecT +4 ShBl +3 Stmk +24 VampB +5
+  bd h0 176 spirit_life 125 pack80 111 pack 125 peak10 2.12 d0_30 1.45 d0_60 1.69 on_spirit 0.15 on_effigy 0.10
+     row -20.. 0.0 0.5 2.1 0.9 1.3 2.0 1.7 2.0 1.7 1.7 | Asce +6 AvWr +40 Avat -0 Blst +4 CSm -1 DRW +41 SecT -36 ShBl -37 Stmk +6 VampB +14
+  mean  h0 168.85 spirit_life 90.83 pack80 74.69 pack 91.11 peak10 3.27 d0_30 2.38 d0_60 2.33 on_spirit 0.22 on_effigy 0.07
+  mean row 0.23 1.46 2.29 2.35 2.49 2.22 2.28 2.36 1.44 0.80
+  Asce: within -4..+6 s of h0 in 3 of 8, median +8, not cast 0
+  AvWr: within -4..+6 s of h0 in 0 of 8, median +41, not cast 0
+  Avat: within -4..+6 s of h0 in 4 of 8, median +3, not cast 0
+  Blst: within -4..+6 s of h0 in 4 of 8, median +4, not cast 0
+  CSm: within -4..+6 s of h0 in 4 of 8, median -0, not cast 0
+  DRW: within -4..+6 s of h0 in 2 of 8, median -4, not cast 0
+  SecT: within -4..+6 s of h0 in 3 of 8, median -0, not cast 0
+  ShBl: within -4..+6 s of h0 in 1 of 8, median +10, not cast 0
+  Stmk: within -4..+6 s of h0 in 4 of 8, median +5, not cast 0
+  VampB: within -4..+6 s of h0 in 3 of 8, median +11, not cast 0
+== w1
+  aa h0 173 spirit_life 74 pack80 64 pack 74 peak10 4.69 d0_30 3.23 d0_60 2.80 on_spirit 0.21 on_effigy 0.05
+     row -20.. 0.1 0.9 2.9 4.0 2.7 1.9 2.0 3.2 1.4 0.2 | Asce +7 AvWr -1 Avat +10 Blst +6 CSm -17 DRW +0 SecT -4 ShBl +11 Stmk +5 VampB +17
+  ab h0 183 spirit_life 69 pack80 62 pack 69 peak10 4.62 d0_30 3.47 d0_60 2.91 on_spirit 0.23 on_effigy 0.06
+     row -20.. 0.2 1.2 4.3 3.3 2.8 2.2 2.8 2.1 0.7 0.0 | Asce +0 AvWr -10 Avat +1 Blst +2 CSm +0 DRW -10 SecT +4 ShBl +1 Stmk +0 VampB +9
+  ac h0 161 spirit_life 76 pack80 73 pack 77 peak10 4.95 d0_30 3.09 d0_60 2.62 on_spirit 0.21 on_effigy 0.06
+     row -20.. 0.0 0.1 2.8 4.2 2.2 2.1 2.2 2.1 1.7 1.5 | Asce +5 AvWr -0 Avat +2 Blst +5 CSm +2 DRW +1 SecT +7 ShBl +6 Stmk -22 VampB +13
+  ad h0 176 spirit_life 85 pack80 57 pack 85 peak10 3.73 d0_30 2.99 d0_60 2.68 on_spirit 0.22 on_effigy 0.06
+     row -20.. 0.3 1.9 3.0 2.6 3.4 3.0 2.1 2.0 0.6 0.4 | Asce -7 AvWr +35 Avat -8 Blst -7 CSm -8 DRW -9 SecT -1 ShBl +18 Stmk +6 VampB +10
+  ba h0 180 spirit_life 74 pack80 63 pack 74 peak10 3.13 d0_30 2.47 d0_60 2.64 on_spirit 0.23 on_effigy 0.06
+     row -20.. 0.3 1.8 2.6 2.6 2.2 2.3 3.5 2.5 0.9 0.3 | Asce -1 AvWr +31 Avat +6 Blst +7 CSm +6 DRW +37 SecT -9 ShBl +5 Stmk -1 VampB +5
+  bb h0 90 spirit_life 23 pack80 17.49 pack 17.49 peak10 3.89 d0_30 3.23 d0_60 2.54 on_spirit 0.06 on_effigy 0.02
+     row -20.. 5.0 2.9 3.1 3.7 2.8 2.4 1.9 1.3 0.7 0.8 | Asce none AvWr +33 Avat +8 Blst -5 CSm +7 DRW +33 SecT -5 ShBl none Stmk -16 VampB -9
+  bc h0 168 spirit_life 102 pack80 96 pack 102 peak10 3.95 d0_30 2.59 d0_60 2.15 on_spirit 0.19 on_effigy 0.07
+     row -20.. 0.1 0.1 2.4 3.6 1.8 1.4 1.7 2.0 1.8 1.8 | Asce +9 AvWr -1 Avat +4 Blst +5 CSm +4 DRW +1 SecT -30 ShBl none Stmk +7 VampB +5
+  bd h0 189 spirit_life 81 pack80 80 pack 92 peak10 2.95 d0_30 1.65 d0_60 2.17 on_spirit 0.25 on_effigy 0.06
+     row -20.. 0.2 1.0 0.7 1.6 2.6 2.7 2.6 2.8 2.1 1.6 | Asce +10 AvWr +24 Avat +19 Blst +20 CSm +19 DRW +27 SecT +37 ShBl +36 Stmk +10 VampB +15
+  mean  h0 165.02 spirit_life 73.03 pack80 64.11 pack 73.81 peak10 3.99 d0_30 2.84 d0_60 2.56 on_spirit 0.20 on_effigy 0.06
+  mean row 0.78 1.24 2.74 3.20 2.59 2.25 2.35 2.26 1.22 0.82
+  Asce: within -4..+6 s of h0 in 3 of 8, median +5, not cast 1
+  AvWr: within -4..+6 s of h0 in 3 of 8, median +12, not cast 0
+  Avat: within -4..+6 s of h0 in 4 of 8, median +5, not cast 0
+  Blst: within -4..+6 s of h0 in 4 of 8, median +5, not cast 0
+  CSm: within -4..+6 s of h0 in 4 of 8, median +3, not cast 0
+  DRW: within -4..+6 s of h0 in 3 of 8, median +1, not cast 0
+  SecT: within -4..+6 s of h0 in 3 of 8, median -3, not cast 0
+  ShBl: within -4..+6 s of h0 in 2 of 8, median +9, not cast 2
+  Stmk: within -4..+6 s of h0 in 4 of 8, median +3, not cast 0
+  VampB: within -4..+6 s of h0 in 2 of 8, median +10, not cast 0
+== w2
+  ca h0 171 spirit_life 99 pack80 86 pack 102 peak10 3.19 d0_30 2.20 d0_60 1.84 on_spirit 0.20 on_effigy 0.08
+     row -20.. 0.3 1.3 2.0 1.6 3.0 1.1 1.4 1.9 2.3 2.3 | Asce -3 AvWr -9 Avat none Blst +49 CSm +33 DRW -2 SecT +22 ShBl +21 Stmk -7 VampB -3
+  cb h0 178 spirit_life 84 pack80 66 pack 84 peak10 2.06 d0_30 1.58 d0_60 1.30 on_spirit 0.43 on_effigy 0.12
+     row -20.. 0.7 1.5 1.2 1.7 1.8 1.1 0.9 1.1 1.0 0.4 | Asce none AvWr +14 Avat +14 Blst +16 CSm +14 DRW +13 SecT -13 ShBl +17 Stmk +15 VampB +7
+  cc h0 180 spirit_life 83 pack80 75 pack 83 peak10 4.69 d0_30 2.96 d0_60 3.02 on_spirit 0.19 on_effigy 0.07
+     row -20.. 0.0 0.7 1.3 4.3 3.3 2.8 3.9 2.6 1.8 1.4 | Asce +9 AvWr +35 Avat +16 Blst +11 CSm +2 DRW +41 SecT -9 ShBl +12 Stmk +0 VampB +11
+  cd h0 168 spirit_life 70 pack80 70 pack 80 peak10 4.38 d0_30 3.40 d0_60 2.65 on_spirit 0.24 on_effigy 0.07
+     row -20.. 0.0 1.0 3.2 4.0 3.0 1.9 1.6 2.2 1.6 0.6 | Asce +7 AvWr -8 Avat +4 Blst +6 CSm +3 DRW +1 SecT -4 ShBl +16 Stmk +6 VampB -2
+  da h0 172 spirit_life 77 pack80 74 pack 85 peak10 4.16 d0_30 2.80 d0_60 2.70 on_spirit 0.23 on_effigy 0.05
+     row -20.. 0.0 0.5 2.8 3.7 1.9 2.1 3.3 2.4 1.2 0.9 | Asce +20 AvWr +41 Avat +6 Blst +7 CSm +6 DRW +40 SecT +6 ShBl +5 Stmk +5 VampB +6
+  db h0 173 spirit_life 70 pack80 70 pack 82 peak10 3.51 d0_30 2.79 d0_60 2.76 on_spirit 0.22 on_effigy 0.06
+     row -20.. 0.0 0.1 2.8 2.9 2.7 2.9 2.6 2.7 1.9 0.5 | Asce +19 AvWr -1 Avat +12 Blst +12 CSm +5 DRW -1 SecT +2 ShBl +2 Stmk +13 VampB +9
+  dc h0 171 spirit_life 77 pack80 74 pack 77 peak10 4.44 d0_30 3.12 d0_60 2.64 on_spirit 0.21 on_effigy 0.06
+     row -20.. 0.1 0.3 4.0 3.4 1.9 1.7 2.2 2.6 2.0 0.9 | Asce +5 AvWr -0 Avat +5 Blst +7 CSm +4 DRW +0 SecT +1 ShBl +1 Stmk +5 VampB +8
+  dd h0 183 spirit_life 77 pack80 77 pack 80 peak10 2.84 d0_30 2.23 d0_60 2.65 on_spirit 0.22 on_effigy 0.05
+     row -20.. 0.1 0.6 2.1 1.8 2.8 2.0 4.0 3.3 1.7 1.2 | Asce +4 AvWr +34 Avat +13 Blst +8 CSm +6 DRW +35 SecT +3 ShBl +40 Stmk +4 VampB +4
+  mean  h0 174.50 spirit_life 79.69 pack80 74.12 pack 84.11 peak10 3.66 d0_30 2.64 d0_60 2.44 on_spirit 0.24 on_effigy 0.07
+  mean row 0.16 0.75 2.42 2.93 2.55 1.93 2.49 2.34 1.67 1.03
+  Asce: within -4..+6 s of h0 in 3 of 8, median +7, not cast 1
+  AvWr: within -4..+6 s of h0 in 2 of 8, median +7, not cast 0
+  Avat: within -4..+6 s of h0 in 3 of 8, median +12, not cast 1
+  Blst: within -4..+6 s of h0 in 0 of 8, median +9, not cast 0
+  CSm: within -4..+6 s of h0 in 6 of 8, median +6, not cast 0
+  DRW: within -4..+6 s of h0 in 4 of 8, median +7, not cast 0
+  SecT: within -4..+6 s of h0 in 4 of 8, median +2, not cast 0
+  ShBl: within -4..+6 s of h0 in 3 of 8, median +14, not cast 0
+  Stmk: within -4..+6 s of h0 in 4 of 8, median +5, not cast 0
+  VampB: within -4..+6 s of h0 in 4 of 8, median +6, not cast 0
+== w3
+  ea h0 178 spirit_life 80 pack80 77 pack 85 peak10 3.44 d0_30 2.46 d0_60 2.35 on_spirit 0.22 on_effigy 0.07
+     row -20.. 0.0 0.3 2.9 1.8 2.7 1.9 2.9 1.9 2.8 1.7 | Asce +32 AvWr +36 Avat +4 Blst +5 CSm +4 DRW +40 SecT +9 ShBl +8 Stmk +20 VampB +10
+  eb h0 173 spirit_life 81 pack80 71 pack 81 peak10 5.10 d0_30 3.34 d0_60 2.64 on_spirit 0.22 on_effigy 0.05
+     row -20.. 0.1 0.7 5.1 2.7 2.2 1.9 2.2 1.6 1.8 0.6 | Asce +10 AvWr -1 Avat +0 Blst +5 CSm +3 DRW -0 SecT +3 ShBl +2 Stmk +2 VampB +10
+  ec h0 174 spirit_life 70 pack80 63 pack 70 peak10 3.78 d0_30 2.60 d0_60 2.72 on_spirit 0.23 on_effigy 0.05
+     row -20.. 0.9 1.2 1.4 3.1 3.2 2.7 2.9 2.9 1.1 0.0 | Asce +21 AvWr +40 Avat +3 Blst +4 CSm -13 DRW +41 SecT -8 ShBl +14 Stmk +8 VampB +9
+  ed h0 174 spirit_life 74 pack80 68 pack 74 peak10 5.43 d0_30 3.60 d0_60 2.74 on_spirit 0.22 on_effigy 0.06
+     row -20.. 0.0 1.3 5.2 3.4 2.2 1.8 2.2 1.6 1.0 0.4 | Asce +1 AvWr -3 Avat +1 Blst +3 CSm +1 DRW -1 SecT +5 ShBl +1 Stmk +1 VampB +9
+  fa h0 158 spirit_life 69 pack80 67 pack 69 peak10 4.40 d0_30 3.50 d0_60 2.75 on_spirit 0.24 on_effigy 0.06
+     row -20.. 0.1 1.5 4.0 3.4 3.1 2.2 2.0 1.8 1.1 0.0 | Asce +10 AvWr -3 Avat +3 Blst +5 CSm +1 DRW -3 SecT -5 ShBl +14 Stmk +1 VampB +9
+  fb h0 181 spirit_life 78 pack80 74 pack 80 peak10 3.28 d0_30 2.12 d0_60 2.57 on_spirit 0.21 on_effigy 0.06
+     row -20.. 0.1 0.9 2.0 1.6 2.8 3.1 3.8 2.2 1.8 0.9 | Asce +17 AvWr +33 Avat +2 Blst +3 CSm +2 DRW none SecT -26 ShBl +28 Stmk +1 VampB +8
+  fc h0 166 spirit_life 70 pack80 66 pack 77 peak10 4.34 d0_30 3.34 d0_60 2.80 on_spirit 0.24 on_effigy 0.05
+     row -20.. 0.2 0.8 3.1 3.6 3.3 2.0 2.6 2.2 1.2 0.5 | Asce +13 AvWr +1 Avat +14 Blst +16 CSm +14 DRW +2 SecT +5 ShBl +4 Stmk +5 VampB +17
+  fd h0 167 spirit_life 83 pack80 71 pack 83 peak10 4.60 d0_30 3.09 d0_60 2.69 on_spirit 0.20 on_effigy 0.06
+     row -20.. 0.3 0.6 3.6 3.4 2.3 2.2 2.8 1.9 1.6 0.7 | Asce +6 AvWr +1 Avat +2 Blst +5 CSm +4 DRW +1 SecT -4 ShBl +28 Stmk +6 VampB -13
+  mean  h0 171.30 spirit_life 75.83 pack80 69.72 pack 77.36 peak10 4.30 d0_30 3.01 d0_60 2.66 on_spirit 0.22 on_effigy 0.06
+  mean row 0.22 0.90 3.42 2.87 2.73 2.23 2.68 2.02 1.55 0.60
+  Asce: within -4..+6 s of h0 in 2 of 8, median +12, not cast 0
+  AvWr: within -4..+6 s of h0 in 5 of 8, median +1, not cast 0
+  Avat: within -4..+6 s of h0 in 7 of 8, median +2, not cast 0
+  Blst: within -4..+6 s of h0 in 7 of 8, median +5, not cast 0
+  CSm: within -4..+6 s of h0 in 6 of 8, median +3, not cast 0
+  DRW: within -4..+6 s of h0 in 5 of 8, median +1, not cast 1
+  SecT: within -4..+6 s of h0 in 3 of 8, median -1, not cast 0
+  ShBl: within -4..+6 s of h0 in 3 of 8, median +11, not cast 0
+  Stmk: within -4..+6 s of h0 in 6 of 8, median +4, not cast 0
+  VampB: within -4..+6 s of h0 in 0 of 8, median +9, not cast 0
+== w1 minus lq13: difference of the means, the share of random splits with one as large
+  spirit_life  -17.80  p 0.111
+  pack80       -10.58  p 0.320
+  pack         -17.30  p 0.146
+  peak10       +0.72  p 0.083
+  d0_30        +0.46  p 0.142
+  d0_60        +0.23  p 0.181
+  on_spirit    -0.02  p 0.429
+  on_effigy    -0.01  p 0.099
+== w2 minus lq13: difference of the means, the share of random splits with one as large
+  spirit_life  -11.15  p 0.170
+  pack80       -0.56  p 0.951
+  pack         -7.00  p 0.364
+  peak10       +0.39  p 0.367
+  d0_30        +0.26  p 0.394
+  d0_60        +0.11  p 0.648
+  on_spirit    +0.02  p 0.649
+  on_effigy    -0.00  p 0.924
+== w3 minus lq13: difference of the means, the share of random splits with one as large
+  spirit_life  -15.01  p 0.048
+  pack80       -4.97  p 0.533
+  pack         -13.76  p 0.068
+  peak10       +1.03  p 0.021
+  d0_30        +0.63  p 0.048
+  d0_60        +0.33  p 0.035
+  on_spirit    -0.00  p 0.890
+  on_effigy    -0.01  p 0.076
+== w2 minus w1: difference of the means, the share of random splits with one as large
+  spirit_life  +6.65  p 0.537
+  pack80       +10.02  p 0.274
+  pack         +10.30  p 0.331
+  peak10       -0.33  p 0.433
+  d0_30        -0.20  p 0.497
+  d0_60        -0.12  p 0.625
+  on_spirit    +0.04  p 0.348
+  on_effigy    +0.01  p 0.178
+== w3 minus w1: difference of the means, the share of random splits with one as large
+  spirit_life  +2.79  p 0.808
+  pack80       +5.62  p 0.577
+  pack         +3.55  p 0.818
+  peak10       +0.31  p 0.419
+  d0_30        +0.17  p 0.568
+  d0_60        +0.09  p 0.395
+  on_spirit    +0.02  p 0.457
+  on_effigy    +0.00  p 0.822
+== w3 minus w2: difference of the means, the share of random splits with one as large
+  spirit_life  -3.86  p 0.354
+  pack80       -4.40  p 0.118
+  pack         -6.75  p 0.058
+  peak10       +0.64  p 0.153
+  d0_30        +0.37  p 0.211
+  d0_60        +0.21  p 0.379
+  on_spirit    -0.02  p 0.725
+  on_effigy    -0.01  p 0.169

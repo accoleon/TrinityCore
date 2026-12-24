@@ -437,6 +437,25 @@ namespace
     }
 }
 
+TEST_CASE("Lust orders: a keystone trash pull's lust is due when its schedule answers", "[botlust]")
+{
+    LustFixture f;
+    BotLustPlan::KeystonePull pull;
+    pull.PullMs = Pull;
+    CHECK_FALSE(pull.Over(60000, 10000));
+    pull.Victim = Boss;
+    pull.QualifiedMs = 20000;
+    BotLustPlan::Party party = LustParty(true, Healer, Bloodlust);
+    party.EntryAtMs = pull.AtMs();
+    party.EntryEndMs = pull.EndMs(10000);
+    std::vector<BotOrder::Order> const orders = PlanL(f, LustSnapshot(Pull + 20000, party));
+    REQUIRE(orders.size() == 1);
+    CHECK(orders[0].Lust.FireAtMs == Pull + 20000);
+    CHECK(orders[0].Lust.DeadlineMs == Pull + 30000);
+    CHECK_FALSE(pull.Over(30000, 10000));
+    CHECK(pull.Over(30001, 10000));
+}
+
 TEST_CASE("Lust orders: one order at the pull for the plan's member, fired at the moment and landed by the aura", "[botlust]")
 {
     LustFixture f;

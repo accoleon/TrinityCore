@@ -58,6 +58,13 @@ namespace BotLustSchedule
         double BurstSettleSec = 75.0;   // a major cooldown of this length or more waits until the pack stands
         double BurstLookSec = 45.0;     // a major cooldown is kept for a stand at most this far away
         double BurstMargin = 1.25;      // what the later stand must be worth more, its time being a projection
+        uint32 BurstGatherCreatures = 6;    // a stand of this many is a gather: the whole party's cooldowns meet there, so one is kept for it
+        double BurstGatherLookSec = 75.0;   // from further away and for less
+        double BurstGatherMargin = 0.65;
+        double BurstCloseSec = 20.0;    // while the pack closes on its stand a cooldown of this length or more waits too
+        double BurstRestSec = 8.0;      // from the tank's walk to the rest of the gather it fights until that stands with the pack
+        double BurstRestGrow = 1.35;    // the rest is waited for when the pack is worth this many times as much with it
+        double BurstRestMaxSec = 20.0;  // and no longer than this
         double LustBonus = 0.3;
         double HasteBossWorth = 0.5;    // `BossWorth` and `WorthExp` when the raid haste itself is weighed (`HasteConfig`)
         double HasteWorthExp = 0.65;
@@ -84,6 +91,7 @@ namespace BotLustSchedule
         bool Boss = false;
         bool Forced = false;
         bool Named = false;
+        float X = 0.0f, Y = 0.0f;       // where one of its creatures stands
     };
 
     /// One fight: its stand's time from now, how long it lasts from there, its creatures and its worth.
@@ -113,6 +121,10 @@ namespace BotLustSchedule
     TC_GAME_API double Worth(std::vector<double> health, Party const& party, bool boss, bool forced, bool named, Config const& config);
     /// The fights \a pulls make, the first one's walk starting \a freeInSec from now.
     TC_GAME_API std::vector<Fight> Fights(std::vector<Pull> const& pulls, Party const& party, double freeInSec, Config const& config);
+    /// The rest of the gather \a gather the party fights with creatures of \a health: the pulls of it that lead \a pulls, brought to the
+    /// pack as it stands. The fight now is \a forced and \a named, and so is the one with its rest. No creatures: nothing is left of it.
+    TC_GAME_API Fight RestOf(uint32 gather, std::vector<double> health, bool forced, bool named, std::vector<Pull> const& pulls, Party const& party,
+        Config const& config);
     /// The projected time of the whole of \a pulls taken in whole gathers at pace 1.
     TC_GAME_API double RouteSec(std::vector<Pull> const& pulls, Party party, Config const& config);
     /// The party's pace: \a elapsedSec since its route was projected at \a startSec, \a leftSec of it still ahead.
@@ -134,8 +146,9 @@ namespace BotLustSchedule
     TC_GAME_API Config BurstConfig(Config config);
     /// Whether a ready major cooldown of \a cooldownSec stays out of the fight now, worth \a nowWorth over the cooldown's window,
     /// for one of \a later (measured with `BurstConfig`): waiting costs its share of the cooldown. While the pack does not stand
-    /// yet (\a settles) a long one waits for the stand; a shorter one is used, the seconds until then cost more of it than the stand gives.
-    TC_GAME_API bool BurstWaits(bool settles, double nowWorth, std::vector<Fight> const& later, double cooldownSec, Config const& config);
+    /// yet (\a settles) a long one waits for the stand; a shorter one is used, the seconds until then cost more of it than the stand gives,
+    /// but for the last of them, when the creatures of the gather are on their way to the tank's place (\a closes).
+    TC_GAME_API bool BurstWaits(bool settles, bool closes, double nowWorth, std::vector<Fight> const& later, double cooldownSec, Config const& config);
 }
 
 #endif // TRINITYCORE_BOT_LUST_SCHEDULE_H

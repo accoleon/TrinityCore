@@ -329,9 +329,11 @@ namespace BotTargetPlan
     }
 
     bool WorthWalk(Enemy const& enemy, float walkSec, float killSec, float waitSec, float arrivalSec, uint32 fighting, float partyShare,
-        Config const& config)
+        bool burst, Config const& config)
     {
-        float const lostSec = arrivalSec >= 0.0f ? std::min(2.0f * walkSec, arrivalSec) : 2.0f * walkSec;
+        float const onTarget = std::min(config.FocusEnemies / float(std::max(fighting, 1u)), 1.0f);
+        float const awaySec = 2.0f * walkSec + (burst ? killSec * (1.0f - onTarget) : 0.0f);
+        float const lostSec = arrivalSec >= 0.0f ? std::min(awaySec, arrivalSec) : awaySec;
         float const lossPct = lostSec * config.FightLossPctPerEnemySec * float(std::max(fighting, 1u)) * partyShare;
         return CastHarmPct(enemy, walkSec + killSec) + lossPct
             < CastHarmPct(enemy, waitSec + std::min(walkSec, config.StackWalkSec) + killSec);
@@ -525,6 +527,15 @@ namespace BotTargetPlan
             for (Dealer const* dealer : free)
                 killRate += rateOf(*dealer);
             float const strikes = std::min(config.FocusEnemies / float(std::max(party.Fighting, 1u)), 1.0f);
+            // While the party bursts on its gather a creature away from the stack is left to a ranged dealer that strikes it from its place.
+            auto const meleeKept = [&](Dealer const& dealer, Enemy const& enemy)
+            {
+                return party.Trash && party.Burst && enemy.Away && !dealer.Ranged && std::any_of(free.begin(), free.end(), [&](Dealer const* other)
+                {
+                    Reach const* const reach = other->Ranged ? ReachOf(*other, enemy.Guid) : nullptr;
+                    return reach && !other->Held && !Refused(lane, other->Bot, enemy.Guid, now);
+                });
+            };
             // The damage a second a dealer moves to the enemy it is sent to.
             auto const moved = [&](Dealer const& dealer)
             {
@@ -559,9 +570,11 @@ namespace BotTargetPlan
                     bool const walks = enemy.Away && !reach->FromSpot;
                     float const walkSec = walks ? reach->WalkToStrikeYd() / config.RunYdPerSec : 0.0f;
                     bool const comes = enemy.StackArrivalSec >= 0.0f;
+                    if (walks && meleeKept(*dealer, enemy))
+                        continue;
                     if (walks && (killRate <= 0.0f || (comes && enemy.StackArrivalSec <= walkSec)
                         || !WorthWalk(enemy, walkSec, float(enemy.Health) / (killRate * strikes), comes ? enemy.StackArrivalSec : config.AwayWaitSec,
-                            enemy.StackArrivalSec, party.Fighting, rateOf(*dealer) / killRate, config)))
+                            enemy.StackArrivalSec, party.Fighting, rateOf(*dealer) / killRate, party.Burst, config)))
                         continue;
                     candidates.push_back({ dealer, rate, walkSec });
                 }
@@ -948,7 +961,7 @@ namespace BotTargetPlan
                             beforeSec += killSec;
                         continue;
                     }
-                    if (!open(*enemy) || enemy->SecondCastSec > 0.0f || enemy->CastLossPct <= 0.0f || killSec <= 0.0f)
+                    if (!open(*enemy) || enemy->SecondCastSec > 0.0f || enemy->CastLossPct <= 0.0f || killSec <= 0.0f || meleeKept(dealer, *enemy))
                         continue;
                     // A dealer sent to it stays on it.
                     if (Order const* const held = lane.OpenOrderOf(dealer.Bot); held && held->Target == enemy->Guid && held->Party == party.Guid)
@@ -958,7 +971,7 @@ namespace BotTargetPlan
                     if (walkSec > config.FarWalkSec && strikersOf(enemy->Guid, dealer.Bot) >= config.FarStrikers)
                         continue;
                     if (WorthWalk(*enemy, walkSec, killSec, waitSec, enemy->StackArrivalSec,
-                            party.Fighting, 1.0f, config))
+                            party.Fighting, 1.0f, party.Burst, config))
                         return enemy;
                 }
                 return first;

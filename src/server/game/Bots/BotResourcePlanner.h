@@ -608,6 +608,13 @@ namespace BotLustPlan
         ObjectGuid Bot;                 // the member that casts the lust
         std::string BotName;
         uint32 Spell = 0;
+
+        /// The lust's moment and the end of its window, from the pull: the schedule's answer comes at the stand, so it is cast at once.
+        /// The moment of a boss pull's plan (`BotPullPlan::LustMomentMs`) is no part of it.
+        uint32 AtMs() const { return QualifiedMs; }
+        uint32 EndMs(uint32 windowMs) const { return QualifiedMs + windowMs; }
+        /// Whether that window has passed \a sinceMs after the pull.
+        bool Over(uint32 sinceMs, uint32 windowMs) const { return !Victim.IsEmpty() && sinceMs > EndMs(windowMs); }
     };
 
     /// What `BotLustOrders` keeps of one party's schedule (`BotLustSchedule`) between its evaluations.
@@ -625,8 +632,12 @@ namespace BotLustPlan
         bool Granted = true;            // the last answer gives the fight now the haste, or nobody has one to give
         bool PotionWaits = false;
         bool BurstSettles = false;      // the pack does not stand yet: a major cooldown waits for it
+        bool BurstCloses = false;       // its creatures are on their way to the tank's place: a shorter one waits too
+        uint32 BurstStandMs = 0;        // when a gather last stood
+        uint32 BurstRestMs = 0;         // since when the cooldowns wait for the rest of the gather the party fights (0: they do not)
         double BurstNow = 0.0;          // the fight now over a major cooldown's window, and the fights ahead measured the same way
         std::vector<BotLustSchedule::Fight> BurstLater;     // bot-state: owner ScheduleState
+        float GatherX = 0.0f, GatherY = 0.0f;   // where the first gather of `BurstLater` stands
         uint32 LoggedBurst = UINT32_MAX;
         uint32 LoggedAnswer = UINT32_MAX;
         uint32 LoggedNext = 0;

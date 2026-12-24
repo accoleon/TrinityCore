@@ -1111,7 +1111,7 @@ void BotRotationMgr::PlanLustOrders(BotInstanceController& controller, Map* map)
             if (fresh)
                 pull.PullMs = snapshot.NowMs;
             // A fight that outlasts its lust (or an order nobody cast) is asked again once the haste is off the party.
-            if (!pull.Victim.IsEmpty() && snapshot.NowMs - pull.PullMs > pull.QualifiedMs + BotPullPlan::LustMomentMs + BotPullPlan::LustWindowMs
+            if (pull.Over(snapshot.NowMs - pull.PullMs, BotPullPlan::LustWindowMs)
                 && std::none_of(members.begin(), members.end(), [](Player const* member)
                     { return std::any_of(std::begin(BOT_LUST_AURAS), std::end(BOT_LUST_AURAS), [member](uint32 aura) { return member->HasAura(aura); }); }))
             {
@@ -1170,8 +1170,8 @@ void BotRotationMgr::PlanLustOrders(BotInstanceController& controller, Map* map)
             if (!pull.Bot.IsEmpty())
             {
                 party.EntryId = 1;
-                party.EntryAtMs = pull.QualifiedMs + BotPullPlan::LustMomentMs;
-                party.EntryEndMs = party.EntryAtMs + BotPullPlan::LustWindowMs;
+                party.EntryAtMs = pull.AtMs();
+                party.EntryEndMs = pull.EndMs(BotPullPlan::LustWindowMs);
                 party.Bot = pull.Bot;
                 party.BotName = pull.BotName;
                 party.Spell = pull.Spell;

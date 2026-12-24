@@ -25,6 +25,13 @@
 
 using namespace BotGateRules;
 
+TEST_CASE("BotGateRules: a member uses a spawn while a gather is drawn only when it is at the stand in time", "[BotGateRules]")
+{
+    REQUIRE(BotGateRules::AtStandInTime(100.0f, 7.0f, 3.0, 5.0, 30.0));
+    REQUIRE_FALSE(BotGateRules::AtStandInTime(100.0f, 7.0f, 3.0, 20.0, 30.0));
+    REQUIRE_FALSE(BotGateRules::AtStandInTime(190.0f, 7.0f, 3.0, 5.0, 30.0));
+}
+
 TEST_CASE("BotGateRules: a gate is given up, reached or short", "[bots][gate]")
 {
     REQUIRE(StandOf(false, 0, 1) == Stand::Short);

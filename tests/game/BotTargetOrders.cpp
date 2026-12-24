@@ -1231,6 +1231,26 @@ TEST_CASE("Target planner: a kill-first creature away from the stack is worth a 
     REQUIRE(CountOn(whole.PlanAndCommit(AwayFight(20.0f, 40000000, -1.0f, Now, 18)), AwayEffigy, BotOrder::TargetRole::Focus) == 0);
 }
 
+TEST_CASE("Target planner: while the party bursts no melee dealer leaves the stack for a creature a ranged one reaches", "[bottarget]")
+{
+    auto const burst = [](bool ranged)
+    {
+        Snapshot snapshot = AwayFight(12.0f, 40000000, -1.0f);
+        snapshot.Parties[0].Burst = true;
+        snapshot.Parties[0].Dealers[2].Ranged = ranged;
+        return snapshot;
+    };
+    Fixture f;
+    std::vector<Order> const plan = f.PlanAndCommit(burst(true));
+    for (Order const& order : plan)
+        if (order.Target == AwayEffigy)
+            REQUIRE(order.Bot == Guid(3));
+    REQUIRE(CountOn(plan, AwayEffigy, BotOrder::TargetRole::Focus) == 1);
+    // No ranged dealer: the melee go as at any other time.
+    Fixture none;
+    REQUIRE(CountOn(none.PlanAndCommit(burst(false)), AwayEffigy, BotOrder::TargetRole::Focus) >= 1);
+}
+
 namespace
 {
     ObjectGuid const StackEffigy = Guid(803);

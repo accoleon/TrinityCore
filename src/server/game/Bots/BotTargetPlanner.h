@@ -189,6 +189,8 @@ namespace BotTargetPlan
         bool Trash = false;             // no encounter: the enemies are the guide's kill-first creatures fighting the party
                                         // (priority adds by their place in the guide); the healers are not ordered
         bool HasPriority = false;       // Trash: the stand's priority enemy is among Enemies
+        bool Burst = false;             // Trash: a gather stands and is struck with the major cooldowns (`BotLustOrders::BurstOn`): a
+                                        // kill-first creature away from it is a ranged dealer's, no melee dealer leaves the stack for it
         bool Summoner = false;          // Trash: that enemy summons kill-first creatures that cost the party much (`BotPriorityEnemy::Summoners`)
         uint32 Fighting = 0;            // Trash: every enemy fighting the party, the ones not in Enemies too
         uint64 FightingHealth = 0;      // Trash: their health together (0: not known, an escort's worth is not weighed)
@@ -256,11 +258,12 @@ namespace BotTargetPlan
         return auraSec >= periodSec ? std::max<uint32>(limit, 1) : 1;
     }
     /// Whether a dealer walks \a walkSec to \a enemy, away from the stack, now, to have it dead \a killSec later: the health its casts
-    /// take until then, and what the damage missing from the stack costs by lengthening the fight with \a fighting enemies, against
+    /// take until then, and what the damage missing from the stack costs by lengthening the fight with \a fighting enemies (the walk's, and
+    /// while the party bursts (\a burst) the area damage of the seconds it strikes there), against
     /// its casts when it is killed after \a waitSec. \a arrivalSec: until the tank brings the stack to it (negative: never), the
     /// walk back is saved then. \a partyShare: the share of the party's damage that walks, 1 when every dealer goes.
     bool WorthWalk(Enemy const& enemy, float walkSec, float killSec, float waitSec, float arrivalSec, uint32 fighting, float partyShare,
-        Config const& config);
+        bool burst, Config const& config);
 
     /// What the strategy choice reads (see `ChooseStrategy`). Percentages are of a member's maximum health.
     /// The raid's health over a projected fight, every quantity a share of a member's maximum health (the raid's mean

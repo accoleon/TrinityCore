@@ -27,6 +27,7 @@
 #include "BotHazardMgr.h"
 #include "BotIds.h"
 #include "BotInstanceController.h"
+#include "BotLustOrders.h"
 #include "BotKeystoneOrders.h"
 #include "BotOrderEmit.h"
 #include "BotPaceOrders.h"
@@ -540,14 +541,21 @@ namespace
                             spawns.push_back(&sp);
                     std::sort(spawns.begin(), spawns.end(), [fetcher](GateSpawn const* a, GateSpawn const* b)
                         { return fetcher->GetExactDist2dSq(a->X, a->Y) < fetcher->GetExactDist2dSq(b->X, b->Y); });
+                    float gatherX = 0.0f, gatherY = 0.0f;
+                    double const gatherInSec = BotLustOrders::GatherInSec(controller, run.Group, now, gatherX, gatherY);
                     for (GateSpawn const* const sp : spawns)
                     {
-                        if (!BotDungeonPrepRules::BoonWorthFetch(fetcher->GetExactDist2d(sp->X, sp->Y)))
+                        float const fetchYd = fetcher->GetExactDist2d(sp->X, sp->Y);
+                        // It is judged again once that gather is over.
+                        if (!BotDungeonPrepRules::BoonBackForGather(fetchYd, std::hypot(sp->X - gatherX, sp->Y - gatherY),
+                            fetcher->GetSpeed(MOVE_RUN), gatherInSec))
+                            break;
+                        if (!BotDungeonPrepRules::BoonWorthFetch(fetchYd))
                         {
                             if (run.Gates.BoonFarLogged.insert(sp->Key).second)
                                 BoonRow("skip", puller, run).UInt("boss", boon.BossEntry).UInt("use_entry", boon.Entry).UInt("aura", boon.Aura)
                                     .UInt("spawn", sp->Key & 0xFFFFFFFFFFFFFFull).Str("reason", "far").Str("walker", fetcher->GetName())
-                                    .Real("yd", fetcher->GetExactDist2d(sp->X, sp->Y)).Emit();
+                                    .Real("yd", fetchYd).Emit();
                             break;
                         }
                         Unit const* const guard = BotPullApproachOrders::WalkGuard(fetcher, sp->X, sp->Y, sp->Z);

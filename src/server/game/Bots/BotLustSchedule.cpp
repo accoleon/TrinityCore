@@ -243,14 +243,43 @@ namespace BotLustSchedule
         return config;
     }
 
-    bool BurstWaits(bool settles, double nowWorth, std::vector<Fight> const& later, double cooldownSec, Config const& config)
+    Fight RestOf(uint32 gather, std::vector<double> health, bool forced, bool named, std::vector<Pull> const& pulls, Party const& party,
+        Config const& config)
+    {
+        Fight rest;
+        if (!gather || health.empty())
+            return rest;
+        double walkYd = 0.0;
+        std::size_t const fighting = health.size();
+        for (Pull const& pull : pulls)
+        {
+            if (pull.Boss || pull.Gather != gather)
+                break;
+            if (!rest.Pull)
+                rest.Pull = pull.Number;
+            walkYd += pull.WalkYd;
+            forced = forced || pull.Forced;
+            named = named || pull.Named;
+            health.insert(health.end(), pull.Health.begin(), pull.Health.end());
+        }
+        if (health.size() == fighting)
+            return Fight();
+        rest.InSec = config.BurstRestSec + walkYd / std::max(0.1, config.WalkYdPerSec);
+        rest.Creatures = uint32(health.size());
+        rest.Sec = KillSec(health, party, config);
+        rest.Worth = Worth(std::move(health), party, false, forced, named, config);
+        return rest;
+    }
+
+    bool BurstWaits(bool settles, bool closes, double nowWorth, std::vector<Fight> const& later, double cooldownSec, Config const& config)
     {
         if (settles)
-            return cooldownSec >= config.BurstSettleSec;
+            return cooldownSec >= (closes ? config.BurstCloseSec : config.BurstSettleSec);
         return std::any_of(later.begin(), later.end(), [&](Fight const& fight)
         {
-            return fight.InSec <= config.BurstLookSec && fight.InSec < cooldownSec
-                && fight.Worth * (1.0 - fight.InSec / cooldownSec) > config.BurstMargin * nowWorth;
+            bool const gather = !fight.Boss && fight.Creatures >= config.BurstGatherCreatures;
+            return fight.InSec <= (gather ? config.BurstGatherLookSec : config.BurstLookSec) && fight.InSec < cooldownSec
+                && fight.Worth * (1.0 - fight.InSec / cooldownSec) > (gather ? config.BurstGatherMargin : config.BurstMargin) * nowWorth;
         });
     }
 }

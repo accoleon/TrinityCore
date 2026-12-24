@@ -1,0 +1,72 @@
+== lq13 gate uses from 130 s to h0+10: 21 | lust from h0: []
+  Brae AvengingWrath: [-9, 36, 37, 40, 43, 49, 50, 50] median 41.5
+  Brae arrival from h0: [-6, -6, -6, -6, -5, -5, -3, -3] median -5.5
+  Gelv Avatar: [-9, -2, 0, 0, 5, 11, 15, 25] median 2.5
+  Gelv Bladestorm: [-8, -1, 4, 4, 4, 12, 15, 16] median 4.0
+  Gelv ColossusSmash: [-9, -9, -2, -1, 0, 5, 11, 15] median -0.5
+  Gelv arrival from h0: [-6, -6, -6, -6, -6, -5, -3, -1] median -6.0
+  Goug Ascendance: [-8, 2, 4, 4, 10, 18, 18, 25] median 7.0
+  Goug Stormkeeper: [-5, 3, 4, 4, 5, 7, 22, 24] median 4.5
+  Goug arrival from h0: [-6, -6, -6, -5, -2, -2, -1, 2] median -3.5
+  Kedr DRW: [-12, -10, -10, -5, -4, 1, 41, 49] median -4.5
+  Kedr arrival from h0: [-6, -6, -6, -5, -5, -4, -2, 2] median -5.0
+  Teth SecretTech: [-10, -10, -4, -4, 1, 10, 48] median -4
+  Teth ShadowBlades: [-10, 0, 9, 10, 12, 22, 47] median 10
+  Teth arrival from h0: [-6, -6, -6, -5, -5, -1, 3, 99] median -5.0
+  damage 0-30 s of members there by h0+6, M/s: {'Teth': (0.74, 7), 'Goug': (0.58, 8), 'Gelv': (0.6, 8), 'Brae': (0.14, 8), 'Kedr': (0.4, 8)}
+  s from the last Goremaw's Bite to Shadow Blades: [6, 0, 16, 0, 0, 30, 30, 0]
+  Arms cooldowns with fewer than half of the living fought creatures within 10 yd: [('ColossusSmash', 0, 6, 5), ('Avatar', 0, 6, 5)] of 32
+== w1 gate uses from 130 s to h0+10: 20 | lust from h0: []
+  Brae AvengingWrath: [-10, -1, -1, 0, 22, 23, 24, 35] median 11.0
+  Brae arrival from h0: [-6, -6, -6, -6, -6, -3, 0, 9] median -6.0
+  Gelv Avatar: [-8, -2, 1, 1, 1, 2, 2, 8] median 1.0
+  Gelv Bladestorm: [-7, 2, 2, 2, 3, 3, 5, 6] median 2.5
+  Gelv ColossusSmash: [-8, -2, 0, 1, 1, 2, 2, 19] median 1.0
+  Gelv arrival from h0: [-6, -6, -5, 0, 2, 3, 5, 19] median 1.0
+  Goug Ascendance: [-7, -1, 0, 4, 9, 10] median 2.0
+  Goug Stormkeeper: [-1, 0, 3, 4, 6, 7, 10, 15] median 5.0
+  Goug arrival from h0: [-6, -6, -6, -6, -5, 1, 3, 22] median -5.5
+  Kedr DRW: [-10, -9, 0, 1, 1, 23, 27, 37] median 1.0
+  Kedr arrival from h0: [-6, -6, -6, -6, -6, -6, -6, -6] median -6.0
+  Teth SecretTech: [-9, -4, -1, 4, 4, 5, 7] median 4
+  Teth ShadowBlades: [1, 4, 5, 6, 11, 18] median 5.5
+  Teth arrival from h0: [-6, -6, -6, -4, -3, 3, 31, 99] median -3.5
+  damage 0-30 s of members there by h0+6, M/s: {'Teth': (0.97, 6), 'Goug': (0.77, 7), 'Gelv': (0.68, 7), 'Brae': (0.2, 7), 'Kedr': (0.49, 8)}
+  s from the last Goremaw's Bite to Shadow Blades: [15, 0, 29, 0, 27, 4]
+  Arms cooldowns with fewer than half of the living fought creatures within 10 yd: [('ColossusSmash', 0, 2, -17), ('Bladestorm', 0, 5, 26), ('ColossusSmash', 4, 11, 0), ('Avatar', 4, 11, 1), ('Bladestorm', 4, 11, 2)] of 34
+== w2 gate uses from 130 s to h0+10: 20 | lust from h0: []
+  Brae AvengingWrath: [-11, -9, 0, 14, 27, 34, 41] median 14
+  Brae arrival from h0: [-6, -6, -1, 0, 4, 9, 9, 47] median 2.0
+  Gelv Avatar: [1, 4, 4, 5, 6, 6, 14] median 5
+  Gelv Bladestorm: [-2, 1, 1, 2, 6, 6, 7, 16] median 4.0
+  Gelv ColossusSmash: [-8, -5, -1, 3, 4, 6, 14] median 3
+  Gelv arrival from h0: [-6, -3, -1, 1, 8, 11, 11, 51] median 4.5
+  Goug Ascendance: [-8, -3, 4, 4, 7, 9, 20] median 4
+  Goug Stormkeeper: [-7, 0, 4, 4, 5, 6, 22] median 4
+  Goug arrival from h0: [-6, -6, -6, -3, -2, 2, 27, 37] median -2.5
+  Kedr DRW: [-2, -1, 0, 1, 13, 35, 40, 41] median 7.0
+  Kedr arrival from h0: [-6, -6, -6, -6, -6, -6, -6, -4] median -6.0
+  Teth SecretTech: [-9, -4, 1, 2, 2, 3, 18, 19] median 2.0
+  Teth ShadowBlades: [1, 1, 1, 12, 16, 17, 19, 40] median 14.0
+  Teth arrival from h0: [-6, -6, -6, -5, -4, 1, 3, 4] median -4.5
+  damage 0-30 s of members there by h0+6, M/s: {'Teth': (0.91, 8), 'Goug': (0.71, 6), 'Kedr': (0.46, 8), 'Gelv': (0.68, 4), 'Brae': (0.13, 5)}
+  s from the last Goremaw's Bite to Shadow Blades: [0, 0, 0, 0, 32, 0, 27, 38]
+  Arms cooldowns with fewer than half of the living fought creatures within 10 yd: [('ColossusSmash', 0, 10, 2), ('ColossusSmash', 0, 10, 5), ('Bladestorm', 3, 10, 7), ('ColossusSmash', 0, 11, 6)] of 26
+== w3 gate uses from 130 s to h0+10: 18 | lust from h0: []
+  Brae AvengingWrath: [-3, -3, -1, 1, 1, 33, 36, 40] median 1.0
+  Brae arrival from h0: [-6, -6, -6, -6, -5, -5, -4, 0] median -5.5
+  Gelv Avatar: [0, 1, 2, 2, 3, 3, 4, 14] median 2.5
+  Gelv Bladestorm: [3, 3, 4, 5, 5, 5, 5, 16] median 5.0
+  Gelv ColossusSmash: [1, 1, 2, 3, 4, 4, 14, 23] median 3.5
+  Gelv arrival from h0: [-6, -6, -6, -6, -6, -6, -4, -2] median -6.0
+  Goug Ascendance: [-2, 1, 6, 10, 10, 13, 17, 21] median 10.0
+  Goug Stormkeeper: [1, 1, 1, 2, 5, 6, 8] median 2
+  Goug arrival from h0: [-6, -6, -6, -4, -3, -1, -1, 34] median -3.5
+  Kedr DRW: [-3, -1, 0, 1, 2, 40, 41] median 1
+  Kedr arrival from h0: [-6, -6, -6, -6, -6, -6, -5, -3] median -6.0
+  Teth SecretTech: [-8, -5, -4, 3, 5, 5, 7, 28] median 4.0
+  Teth ShadowBlades: [1, 2, 4, 6, 14, 14, 28, 28] median 10.0
+  Teth arrival from h0: [-6, -6, -5, -4, -3, -2, 0, 2] median -3.5
+  damage 0-30 s of members there by h0+6, M/s: {'Teth': (0.95, 8), 'Gelv': (0.75, 8), 'Brae': (0.17, 8), 'Kedr': (0.44, 8), 'Goug': (0.76, 7)}
+  s from the last Goremaw's Bite to Shadow Blades: [0, 0, 0, 0, 0, 27, 0, 0]
+  Arms cooldowns with fewer than half of the living fought creatures within 10 yd: [] of 31
