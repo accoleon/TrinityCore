@@ -1,0 +1,4 @@
+# The bots of both guides turn in the four quests (8 rows), and so does the client's character Infusion of Hope.
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c USING(guid) WHERE c.name IN ('Iqzpal','Iqrwar') AND r.quest IN (86842,86843,86844,92136)" == 8
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c USING(guid) WHERE c.name='Iqcwar' AND r.quest=92136" == 1
+log DBErrors.log "2378(01|02|03)|2377(72|82|83)|237602|238033|241255|241311|241390|554586|1250422|464270|984940|924286353|132903|994021|9988001[345]|924125500|8684[234]|92136|scarlet_halls|faol" == 0

@@ -1,0 +1,74 @@
+# Infusion of Hope (92136) at a client: accept from Faol, the gossip option, the portal, the turn-in in Silvermoon.
+console revive Iqcwar
+sleep 3
+type .cheat god on
+# The character walks the Halls in short teleports (the client loads no floor after a far one) to stand beside Faol.
+type .go xyz 1067.8 509.6 3 2857 5
+sleep 14
+type .go xyz 1137 446 3.6 2857
+sleep 5
+type .go xyz 1172 447 13.3 2857
+sleep 5
+type .go xyz 1180 509 13.2 2857
+sleep 5
+type .go xyz 1188 542 13.2 2857
+sleep 5
+type .go xyz 1222 549 13.4 2857
+sleep 5
+type .go xyz 1241 548 13.2 2857
+sleep 5
+type .go xyz 1254.5 543.5 13.3 2857 5.5
+sleep 8
+console saveall
+wait-db "SELECT position_z > 5 FROM characters WHERE name='Iqcwar'" == 1 20
+console .wth eval Iqcwar WthRoleOverlay:Hide() SetCVar("nameplateShowEnemies",0) return 1
+expect 'eval return {z=GetZoneText(),q=C_QuestLog.IsOnQuest(92136),r=C_QuestLog.IsQuestFlaggedCompleted(86844)}' 'results[0].r' == true
+expect 'eval SetBinding("F","INTERACTTARGET") SetCVar("SoftTargetInteract",3) SetCVar("autointeract",0) return {b=GetBindingAction("F")}' 'results[0].b' == 'INTERACTTARGET'
+console .wth do Iqcwar target Alonsus Faol
+sleep 2
+key f
+sleep 3
+shot faol-offer
+expect 'eval local t={} for _,q in ipairs(C_GossipInfo.GetAvailableQuests()) do t[#t+1]=q.questID end return {g=t,d=GetQuestID()}' '$ok' == 1
+console .wth eval Iqcwar if QuestFrame:IsShown() then return GetQuestID() end C_GossipInfo.SelectAvailableQuest(92136) return 1
+sleep 3
+shot quest-detail
+console .wth eval Iqcwar AcceptQuest() return 1
+sleep 3
+expect 'eval return {q=C_QuestLog.IsOnQuest(92136)}' 'results[0].q' == true
+sleep 8
+shot accepted-lines
+console .wth eval Iqcwar CloseQuest() C_GossipInfo.CloseGossip() return 1
+console .wth do Iqcwar target Alonsus Faol
+sleep 2
+key f
+sleep 3
+shot faol-gossip
+expect 'eval local o=C_GossipInfo.GetOptions() return {n=#o,id=o[1] and o[1].gossipOptionID,t=o[1] and o[1].name}' 'results[0].id' == 132903
+console .wth eval Iqcwar C_GossipInfo.SelectOption(132903) return 1
+sleep 1
+shot faol-casting
+sleep 6
+expect 'eval local o=C_QuestLog.GetQuestObjectives(92136) return {a=o[1].finished,b=o[#o].finished,n=#o}' 'results[0].a' == true
+console .wth do Iqcwar cleartarget
+console .wth eval Iqcwar CameraZoomIn(30) return 1
+sleep 3
+shot portal
+expect 'eval return {n=UnitName("softinteract") or "none"}' 'results[0].n' == 'Borrowed Portal'
+key f
+sleep 25
+shot arrival
+expect 'eval return {m=C_Map.GetBestMapForUnit("player"),z=GetZoneText(),c=C_QuestLog.IsComplete(92136)}' 'results[0].c' == true
+console .wth do Iqcwar target Alonsus Faol
+sleep 2
+key f
+sleep 3
+shot turnin
+# The quest's row in the gossip window, then the Complete Quest button.
+click 90 229
+sleep 3
+click 75 560
+sleep 3
+expect 'eval return {d=C_QuestLog.IsQuestFlaggedCompleted(92136)}' 'results[0].d' == true
+shot turned-in
+expect 'eval local t={} for _,q in ipairs(C_GossipInfo.GetAvailableQuests()) do t[#t+1]=q.questID end return {n=#t,a=t[1] or 0,d=GetQuestID()}' '$ok' == 1

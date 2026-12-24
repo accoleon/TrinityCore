@@ -1,0 +1,22 @@
+# Two bots 650 to 700 yd from a |notravel row of another guide whose point lies in a cave: Floaret Grotto (Abundance) and
+# Sor'theril Barrow Den (Emerald Dream Campaign).
+bot Iqnabu human male paladin retribution
+  level 90
+  gear provision dps mplus 10
+  at 2694 -118 -2063 1174.1
+  quest 94361 held 1 1
+  skill 762 300/300
+  spells 376777
+  goal questing
+  route "Leveling Guides\Midnight (80-90)\Extra Storylines\Abundance" step 22
+
+bot Iqnden human male paladin retribution
+  level 90
+  gear provision dps mplus 10
+  at 2548 1 6941 143.5
+  quest 76433 held
+  quest 76434 held
+  skill 762 300/300
+  spells 376777
+  goal questing
+  route "Leveling Guides\Dragonflight (10-70)\Emerald Dream Campaign" step 34
