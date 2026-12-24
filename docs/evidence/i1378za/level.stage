@@ -1,0 +1,28 @@
+# Level 82 bots, each beside its own lone spawn of a common new creature: warrior and mage at Spiritpaw Warrior, Gnarldin Clubfist and Amani Mauler.
+defaults
+  level 82
+  goal none
+
+bot Zspiriwar human male warrior fury
+  gear provision dps
+  at 0 3272.1 -6613.1 337.0 3.14
+
+bot Zspirimag human female mage frost
+  gear provision dps
+  at 0 3347.7 -6819.9 320.6 4.71
+
+bot Zgnarwar human male warrior fury
+  gear provision dps
+  at 0 4064.0 -8301.3 225.0 0.79
+
+bot Zgnarmag human female mage frost
+  gear provision dps
+  at 0 4035.9 -8421.0 213.6 3.14
+
+bot Zmaulwar human male warrior fury
+  gear provision dps
+  at 0 4087.5 -6361.5 303.6 1.57
+
+bot Zmaulmag human female mage frost
+  gear provision dps
+  at 0 4027.6 -6401.6 305.0 3.92
