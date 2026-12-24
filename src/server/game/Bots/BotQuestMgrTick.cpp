@@ -704,6 +704,20 @@ bool BotQuestMgr::TickMovieOrFlight(QuestTick& tick)
         return true;
     }
 
+    // A clicked creature's teleport lands some time after its spell hit, with no cast, aura or teleport state on the bot
+    // until then: a trip begun in between would run on at the destination.
+    if (state.ClickTeleportUntilMs)
+    {
+        if (int32(state.ClickTeleportUntilMs - now) > 0 && !bot->IsInCombat() && bot->GetMapId() == state.ClickTeleportFrom.GetMapId()
+            && bot->GetExactDist(state.ClickTeleportFrom) < 5.0f)
+        {
+            RefreshStepBudget(state, now);
+            state.RestExit = "click teleport";
+            return true;
+        }
+        state.ClickTeleportUntilMs = 0;
+    }
+
     // A spell- or script-driven flight (a MoveJump from a spring or a jump-charge, a knockback's arc: an
     // EFFECT_MOTION_TYPE generator at MOTION_PRIORITY_HIGHEST) is a spline a client flies to its end without input.
     // A step that moves, mounts or stops the bot now ends the flight where it stands (StopMoving finalizes the

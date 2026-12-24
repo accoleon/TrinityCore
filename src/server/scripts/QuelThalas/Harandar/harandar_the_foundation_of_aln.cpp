@@ -32,6 +32,7 @@ namespace Scripts::QuelThalas::Harandar::FoundationOfAln
 {
 // 1226916 - Placing
 // 1226993, 1226996 - Syncing
+// 1236150 - Culling
 // These spells hit only their caster, so the clicked creature's script never sees them. The nearest creature that offers the caster
 // this spell on a click is the clicked one: its script gets the spell's hit. This runs before the spell's own kill credit, after which
 // the creature offers the click no longer.
@@ -80,8 +81,8 @@ class spell_harandar_click_object : public SpellScript
     }
 };
 
-// 979557, 979607, 979855, 979870, 979871, 979935, 979942, 979960, 979961, 979966, 979968, 980270, 980399, 980739, 981741, 981746, 981759, 982020,
-// 982096, 982147, 982591, 985571, 985615, 985636, 985673 - Conversation
+// 979557, 979583, 979586, 979607, 979608, 979855, 979870, 979871, 979935, 979942, 979960, 979961, 979966, 979968, 980270, 980399, 980682,
+// 980739, 981741, 981746, 981759, 982020, 982096, 982147, 982591, 985571, 985615, 985636, 985673 - Conversation
 // The nearest creature the player sees that looks like an actor speaks that actor's lines itself. An actor nobody stands for keeps
 // its creature template from the database.
 class conversation_harandar_foundation_of_aln : public ConversationAI

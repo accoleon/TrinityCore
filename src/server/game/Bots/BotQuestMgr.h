@@ -896,6 +896,8 @@ private:
         uint32 SpellClickMs = 0;
         ObjectGuid SpellClickWalkGuid;          // the spell-click target the bot is on its way to, and since when
         uint32 SpellClickWalkMs = 0;
+        WorldLocation ClickTeleportFrom;        // where the bot clicked a creature whose spell teleports with a delay, and until when it waits there
+        uint32 ClickTeleportUntilMs = 0;
         uint32 SpellClickRouteMs = 0;           // when a route to a spell-click target on another floor was last planned
         uint32 UncreditableWaitStep = UINT32_MAX;   // the kill row whose never spawned creature is waited for, and since when
         uint32 UncreditableWaitMs = 0;
@@ -1821,6 +1823,9 @@ private:
     static bool InSpellClickReach(Player const* bot, State const& state, Creature const* creature);
     /// Counts a click of \a guid that credited nothing at once (cleared by a credit).
     static void NoteSpellClick(State& state, ObjectGuid const& guid, bool credited);
+    /// After a click on a creature of \a entry: when its click spell teleports some time after it hits, the route holds
+    /// until the bot has left the spot or that time is over (TickMovieOrFlight).
+    static void NoteClickTeleport(Player* bot, State& state, uint32 entry);
     /// A bound row with no living target: try the group's other rows once, then hold at the
     /// row's point (`walkToPoint`; else the caller's own search walk is the hold) and wait for a
     /// respawn, logged once per wait. False only when the caller is to do its own hold walk.
@@ -2666,7 +2671,8 @@ private:
     /// bot is at the point.
     Creature* FindPointGossipNpc(Player* bot, State& state, BotGuideStep const& step);
     /// An objective step of a quest with an open MONSTER objective that the click of a spell-clickable creature the bot
-    /// sees credits, by the click spell's effect or script or by the creature's own SmartAI (GetSpellClickCreditIndex):
+    /// sees credits, by the click spell's effect or script or by the creature's own SmartAI (GetSpellClickCreditIndex), or with
+    /// the step's own open TALKTO objective naming that creature:
     /// walk to it and click it. True while it walks/clicks.
     bool CreditSpellClickObjective(Player* bot, State& state, BotGuideStep const& step);
     /// The nearest creature of \a entries the bot sees that offers it a spell click (a fitting `npc_spellclick_spells`

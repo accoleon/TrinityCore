@@ -54,7 +54,8 @@ DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_harandar_click_obje
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (1226916, 'spell_harandar_click_object'),
 (1226993, 'spell_harandar_click_object'),
-(1226996, 'spell_harandar_click_object');
+(1226996, 'spell_harandar_click_object'),
+(1236150, 'spell_harandar_click_object');
 
 -- The leap of Aln-Touched Frenzy ends in its claws.
 DELETE FROM `jump_charge_params` WHERE `id` = 1604;

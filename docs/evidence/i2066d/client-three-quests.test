@@ -1,0 +1,684 @@
+# The client character Marchclig (frenzied-march.stage, --suffix g) plays The Frenzied March, Cull and Burn and Stem the Tides. NPCs, portalways and
+# corpses are used with the INTERACTTARGET key (bound to F11 here), the rootway with a right-click of the mouse; the fights are the client's own
+# Single-Button Assistant on bar key 3. Travel between the quest points is .go xyz; every credit is the server's.
+wth-char Marchclig
+type "/wth overlay off"
+expect 'eval SetBinding("F11","INTERACTTARGET") SetCVar("SoftTargetInteract",3) SetCVar("autoLootDefault",1) return {b=GetBindingKey("INTERACTTARGET")}' 'results[0].b' != ''
+expect 'eval QA=function(q) for i=1,GetNumActiveQuests() do if GetActiveQuestID(i)==q then SelectActiveQuest(i) end end C_GossipInfo.SelectActiveQuest(q) end return {ok=true}' 'results[0].ok' == true
+expect 'eval QN=function(q) for i=1,GetNumAvailableQuests() do if select(5,GetAvailableQuestInfo(i))==q then SelectAvailableQuest(i) end end C_GossipInfo.SelectAvailableQuest(q) end return {ok=true}' 'results[0].ok' == true
+expect 'eval N=function(q) local o=C_QuestLog.GetQuestObjectives(q) return o and o[1] and o[1].numFulfilled or -1 end return {ok=true}' 'results[0].ok' == true
+expect 'eval ClearCursor() C_Spell.PickupSpell(C_AssistedCombat.GetActionSpell()) PlaceAction(3) ClearCursor() return {a=HasAction(3)}' 'results[0].a' == true
+# ---- 86883 The Frenzied March: accept from Orweyna, take the rootway with a right-click on it
+type "/target Orweyna"
+key F11
+sleep 2
+expect 'eval if GetQuestID()~=86883 then QN(86883) end return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {q=GetQuestID()}' 'results[0].q' == 86883
+expect 'eval AcceptQuest() return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {n=N(86883)}' 'results[0].n' == 0
+type "/cleartarget"
+type ".go xyz -268.0 -462.0 934.3 2694 2.85"
+sleep 5
+shot rootway
+click 640 235 right
+sleep 12
+shot lightbloom-lashra
+expect 'eval local y,x,_,m=UnitPosition("player") return {x=x,y=y,m=m}' 'results[0].m' == 0
+expect 'eval return {n=N(86883)}' 'results[0].n' == 1
+type "/target Orweyna"
+key F11
+sleep 2
+expect 'eval if GetQuestID()~=86883 then QA(86883) end return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {q=GetQuestID()}' 'results[0].q' == 86883
+expect 'eval GetQuestReward(1) return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {c=C_QuestLog.IsQuestFlaggedCompleted(86883)}' 'results[0].c' == true
+# ---- 86884 Cull and Burn, 86885 Stem the Tides
+type "/target Orweyna"
+key F11
+sleep 2
+expect 'eval if GetQuestID()~=86884 then QN(86884) end return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {q=GetQuestID()}' 'results[0].q' == 86884
+expect 'eval AcceptQuest() return {ok=true}' 'results[0].ok' == true
+sleep 2
+type "/target Halduron"
+key F11
+sleep 2
+expect 'eval if GetQuestID()~=86885 then QN(86885) end return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {q=GetQuestID()}' 'results[0].q' == 86885
+expect 'eval AcceptQuest() return {ok=true}' 'results[0].ok' == true
+sleep 3
+shot both-taken
+type ".cheat god on"
+# ---- the portalways: more are visited than the quest asks for, another player may have just burnt one
+type "/cleartarget"
+type ".go xyz 6451 -5638 214.5 0 1.57"
+sleep 4
+shot portalway
+type "/target Lightfrenzy Portalway"
+key F11
+sleep 4
+shot portalway-burning
+expect 'eval return {n=N(86885)}' 'results[0].n' >= 1
+type "/cleartarget"
+type ".go xyz 6403 -5613 206.5 0 1.57"
+sleep 4
+type "/target Lightfrenzy Portalway"
+key F11
+sleep 4
+type "/cleartarget"
+type ".go xyz 6345 -5637 214.2 0 1.57"
+sleep 4
+type "/target Lightfrenzy Portalway"
+key F11
+sleep 4
+type "/cleartarget"
+type ".go xyz 6397.7 -5569 195 0 1.57"
+sleep 4
+type "/target Lightfrenzy Portalway"
+key F11
+sleep 4
+type "/cleartarget"
+type ".go xyz 6404.6 -5534 188.8 0 1.57"
+sleep 4
+type "/target Lightfrenzy Portalway"
+key F11
+sleep 4
+type "/cleartarget"
+type ".go xyz 6399 -5672 219 0 1.57"
+sleep 4
+type "/target Lightfrenzy Portalway"
+key F11
+sleep 4
+type "/cleartarget"
+type ".go xyz 6451 -5638 214.5 0 1.57"
+sleep 4
+type "/target Lightfrenzy Portalway"
+key F11
+sleep 4
+expect 'eval return {n=N(86885)}' 'results[0].n' == 5
+shot portalways-done
+# ---- the rootbones: two fights and their corpses at each stop
+type "/cleartarget"
+type ".go xyz 6410 -5604 207.4 0 1.57"
+sleep 4
+type "/targetenemy"
+key F11
+sleep 1.5
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+shot fight
+type "/cleartarget"
+key F11
+sleep 2
+key F11
+sleep 1.5
+type "/targetenemy"
+key F11
+sleep 1.5
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+type "/cleartarget"
+key F11
+sleep 2
+key F11
+sleep 1.5
+type "/cleartarget"
+type ".go xyz 6385 -5640 210.4 0 1.57"
+sleep 4
+type "/targetenemy"
+key F11
+sleep 1.5
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+type "/cleartarget"
+key F11
+sleep 2
+key F11
+sleep 1.5
+type "/targetenemy"
+key F11
+sleep 1.5
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+type "/cleartarget"
+key F11
+sleep 2
+key F11
+sleep 1.5
+type "/cleartarget"
+type ".go xyz 6448 -5604 210.3 0 1.57"
+sleep 4
+type "/targetenemy"
+key F11
+sleep 1.5
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+type "/cleartarget"
+key F11
+sleep 2
+key F11
+sleep 1.5
+type "/targetenemy"
+key F11
+sleep 1.5
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+type "/cleartarget"
+key F11
+sleep 2
+key F11
+sleep 1.5
+type "/cleartarget"
+type ".go xyz 6423 -5641 213.8 0 1.57"
+sleep 4
+type "/targetenemy"
+key F11
+sleep 1.5
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+type "/cleartarget"
+key F11
+sleep 2
+key F11
+sleep 1.5
+type "/targetenemy"
+key F11
+sleep 1.5
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+type "/cleartarget"
+key F11
+sleep 2
+key F11
+sleep 1.5
+type "/cleartarget"
+type ".go xyz 6395 -5655 214.6 0 1.57"
+sleep 4
+type "/targetenemy"
+key F11
+sleep 1.5
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+type "/cleartarget"
+key F11
+sleep 2
+key F11
+sleep 1.5
+type "/targetenemy"
+key F11
+sleep 1.5
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+type "/cleartarget"
+key F11
+sleep 2
+key F11
+sleep 1.5
+type "/cleartarget"
+type ".go xyz 6360 -5604 202.5 0 1.57"
+sleep 4
+type "/targetenemy"
+key F11
+sleep 1.5
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+type "/cleartarget"
+key F11
+sleep 2
+key F11
+sleep 1.5
+type "/targetenemy"
+key F11
+sleep 1.5
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+type "/cleartarget"
+key F11
+sleep 2
+key F11
+sleep 1.5
+type "/cleartarget"
+type ".go xyz 6385 -5585 197.8 0 1.57"
+sleep 4
+type "/targetenemy"
+key F11
+sleep 1.5
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+type "/cleartarget"
+key F11
+sleep 2
+key F11
+sleep 1.5
+type "/targetenemy"
+key F11
+sleep 1.5
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+type "/cleartarget"
+key F11
+sleep 2
+key F11
+sleep 1.5
+type "/cleartarget"
+type ".go xyz 6410 -5604 207.4 0 1.57"
+sleep 4
+type "/targetenemy"
+key F11
+sleep 1.5
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+type "/cleartarget"
+key F11
+sleep 2
+key F11
+sleep 1.5
+type "/targetenemy"
+key F11
+sleep 1.5
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+type "/cleartarget"
+key F11
+sleep 2
+key F11
+sleep 1.5
+type "/cleartarget"
+type ".go xyz 6385 -5640 210.4 0 1.57"
+sleep 4
+type "/targetenemy"
+key F11
+sleep 1.5
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+type "/cleartarget"
+key F11
+sleep 2
+key F11
+sleep 1.5
+type "/targetenemy"
+key F11
+sleep 1.5
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+type "/cleartarget"
+key F11
+sleep 2
+key F11
+sleep 1.5
+type "/cleartarget"
+type ".go xyz 6448 -5604 210.3 0 1.57"
+sleep 4
+type "/targetenemy"
+key F11
+sleep 1.5
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+type "/cleartarget"
+key F11
+sleep 2
+key F11
+sleep 1.5
+type "/targetenemy"
+key F11
+sleep 1.5
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+type "/cleartarget"
+key F11
+sleep 2
+key F11
+sleep 1.5
+type "/cleartarget"
+type ".go xyz 6423 -5641 213.8 0 1.57"
+sleep 4
+type "/targetenemy"
+key F11
+sleep 1.5
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+type "/cleartarget"
+key F11
+sleep 2
+key F11
+sleep 1.5
+type "/targetenemy"
+key F11
+sleep 1.5
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+type "/cleartarget"
+key F11
+sleep 2
+key F11
+sleep 1.5
+type "/cleartarget"
+type ".go xyz 6395 -5655 214.6 0 1.57"
+sleep 4
+type "/targetenemy"
+key F11
+sleep 1.5
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+type "/cleartarget"
+key F11
+sleep 2
+key F11
+sleep 1.5
+type "/targetenemy"
+key F11
+sleep 1.5
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+type "/cleartarget"
+key F11
+sleep 2
+key F11
+sleep 1.5
+type "/cleartarget"
+type ".go xyz 6360 -5604 202.5 0 1.57"
+sleep 4
+type "/targetenemy"
+key F11
+sleep 1.5
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+type "/cleartarget"
+key F11
+sleep 2
+key F11
+sleep 1.5
+type "/targetenemy"
+key F11
+sleep 1.5
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+type "/cleartarget"
+key F11
+sleep 2
+key F11
+sleep 1.5
+type "/cleartarget"
+type ".go xyz 6385 -5585 197.8 0 1.57"
+sleep 4
+type "/targetenemy"
+key F11
+sleep 1.5
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+type "/cleartarget"
+key F11
+sleep 2
+key F11
+sleep 1.5
+type "/targetenemy"
+key F11
+sleep 1.5
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+key 3
+sleep 1.4
+type "/cleartarget"
+key F11
+sleep 2
+key F11
+sleep 1.5
+expect 'eval return {n=N(86884)}' 'results[0].n' == 10
+# ---- back to the camp
+type "/cleartarget"
+type ".go xyz 6427 -5709 252.8 0 4.8"
+sleep 4
+shot camp-return
+type "/target Orweyna"
+key F11
+sleep 2
+expect 'eval if GetQuestID()~=86884 then QA(86884) end return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {q=GetQuestID()}' 'results[0].q' == 86884
+expect 'eval if QuestFrameProgressPanel:IsVisible() then CompleteQuest() end return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval GetQuestReward(1) return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {c=C_QuestLog.IsQuestFlaggedCompleted(86884)}' 'results[0].c' == true
+type "/target Halduron"
+key F11
+sleep 2
+expect 'eval if GetQuestID()~=86885 then QA(86885) end return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {q=GetQuestID()}' 'results[0].q' == 86885
+expect 'eval if QuestFrameProgressPanel:IsVisible() then CompleteQuest() end return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval GetQuestReward(1) return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {c=C_QuestLog.IsQuestFlaggedCompleted(86885)}' 'results[0].c' == true
+type ".cheat god off"
+sleep 2
+shot all-done

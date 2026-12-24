@@ -3489,6 +3489,7 @@ bool BotGuideMgr::PreferStepCreatureFloor(Player* bot, BotGuideStep const& step,
         return false;
     std::vector<uint32> named = step.NpcEntries();
     bool namedAtPointOnly = false;
+    uint32 talkTo = 0;
     switch (step.Action)
     {
         case BotGuideAction::Talk:
@@ -3498,6 +3499,13 @@ bool BotGuideMgr::PreferStepCreatureFloor(Player* bot, BotGuideStep const& step,
                 break;
             [[fallthrough]];    // a credit nothing spawns
         case BotGuideAction::Objective:
+            // The creature the row's own objective is to talk to names the floor of the point beside it.
+            if (step.QuestId && step.ObjectiveIndex >= 1)
+                if (QuestObjective const* own = GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex);
+                    own && own->Type == QUEST_OBJECTIVE_TALKTO && own->ObjectID > 0)
+                    talkTo = uint32(own->ObjectID);
+            if (talkTo)
+                named.push_back(talkTo);
             // An objective of arriving somewhere ends beside the quest's ender: only that creature names the floor.
             if (step.QuestId)
                 for (auto const& [q, e] : sObjectMgr->GetCreatureQuestInvolvedRelationReverseBounds(step.QuestId))
@@ -3559,7 +3567,7 @@ bool BotGuideMgr::PreferStepCreatureFloor(Player* bot, BotGuideStep const& step,
     // quest is taken at, and the bot stands on its floor.
     bool const atMapObject = step.Action == BotGuideAction::Accept && step.QuestId && HasAdventureMapStarter(step.QuestId);
     bool const atSpawn = (best->Named || atMapObject) && best->Yd <= INTERACTION_DISTANCE;
-    if (namedAtPointOnly && !atSpawn)
+    if (namedAtPointOnly && !atSpawn && (!talkTo || best->Entry != talkTo))
         return false;
     float const sx = atSpawn ? best->X : step.WorldX;
     float const sy = atSpawn ? best->Y : step.WorldY;

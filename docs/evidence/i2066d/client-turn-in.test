@@ -1,0 +1,31 @@
+# The last part of client-three-quests.test on its own: Marchclig, with ten rootbones and five portalways done, turns both quests in.
+wth-char Marchclig
+type "/cleartarget"
+type ".go xyz 6427 -5709 252.8 0 4.8"
+sleep 4
+shot camp-return
+type "/target Orweyna"
+key F11
+sleep 2
+expect 'eval if GetQuestID()~=86884 then QA(86884) end return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {q=GetQuestID()}' 'results[0].q' == 86884
+expect 'eval if QuestFrameProgressPanel:IsVisible() then CompleteQuest() end return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval GetQuestReward(1) return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {c=C_QuestLog.IsQuestFlaggedCompleted(86884)}' 'results[0].c' == true
+type "/target Halduron"
+key F11
+sleep 2
+expect 'eval if GetQuestID()~=86885 then QA(86885) end return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {q=GetQuestID()}' 'results[0].q' == 86885
+expect 'eval if QuestFrameProgressPanel:IsVisible() then CompleteQuest() end return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval GetQuestReward(1) return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {c=C_QuestLog.IsQuestFlaggedCompleted(86885)}' 'results[0].c' == true
+type ".cheat god off"
+sleep 2
+shot all-done

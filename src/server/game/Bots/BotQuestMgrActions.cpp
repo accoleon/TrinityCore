@@ -6528,13 +6528,15 @@ bool BotQuestMgr::CreditSpellClickObjective(Player* bot, State& state, BotGuideS
     if (slot >= MAX_QUEST_LOG_SIZE)
         return false;
 
-    // The open MONSTER objectives, the step's own (objective_index is 1-based in the guide) first.
+    // The open MONSTER objectives, the step's own (objective_index is 1-based in the guide) first; a TALKTO objective only when
+    // it is the step's own: its click can carry the bot away from the rest of the quest.
     std::vector<QuestObjective const*> open;
     // The guide's index is the objective's position in GetObjectives() (loaded in Order), not its StorageIndex.
     QuestObjective const* stepObjective = step.ObjectiveIndex > 0 && size_t(step.ObjectiveIndex) <= quest->GetObjectives().size()
         ? &quest->GetObjectives()[step.ObjectiveIndex - 1] : nullptr;
     for (QuestObjective const& objective : quest->Objectives)
-        if (objective.Type == QUEST_OBJECTIVE_MONSTER && objective.ObjectID > 0 && !bot->IsQuestObjectiveComplete(slot, quest, objective))
+        if ((objective.Type == QUEST_OBJECTIVE_MONSTER || (objective.Type == QUEST_OBJECTIVE_TALKTO && &objective == stepObjective))
+            && objective.ObjectID > 0 && !bot->IsQuestObjectiveComplete(slot, quest, objective))
         {
             if (&objective == stepObjective)
                 open.insert(open.begin(), &objective);
@@ -6567,6 +6569,12 @@ bool BotQuestMgr::CreditSpellClickObjective(Player* bot, State& state, BotGuideS
                 continue;
             for (QuestObjective const* objective : open)
             {
+                // Any spell click handled on the creature a TALKTO objective names credits it (Unit::HandleSpellClick).
+                if (objective->Type == QUEST_OBJECTIVE_TALKTO)
+                {
+                    credits |= uint32(objective->ObjectID) == c->GetEntry();
+                    continue;
+                }
                 if (auto const itr = spellCredits.find(uint32(objective->ObjectID)); itr != spellCredits.end()
                     && std::find(itr->second.begin(), itr->second.end(), info.spellId) != itr->second.end())
                     credits = true;
@@ -6612,6 +6620,7 @@ bool BotQuestMgr::CreditSpellClickObjective(Player* bot, State& state, BotGuideS
     if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
         BotTravelMgr::Dismount(bot);
     best->HandleSpellClick(bot);
+    NoteClickTeleport(bot, state, best->GetEntry());
     state.LastInteractNpcId = best->GetEntry();
     int32 const after = GetQuestObjectiveTotal(bot, step.QuestId);
     NoteSpellClick(state, best->GetGUID(), after != before);
@@ -6725,6 +6734,7 @@ bool BotQuestMgr::SpellClickStepCreature(Player* bot, State& state, BotGuideStep
     ++state.PaidGossipAttempts;
     int32 const before = GetQuestObjectiveTotal(bot, step.QuestId);
     best->HandleSpellClick(bot);
+    NoteClickTeleport(bot, state, best->GetEntry());
     state.LastInteractNpcId = best->GetEntry();
     NoteSpellClick(state, best->GetGUID(), bot->IsNonMeleeSpellCast(false) || GetQuestObjectiveTotal(bot, step.QuestId) != before);
     InteractEv("click", bot, state, best->GetEntry(), best->GetGUID(), step.QuestId,
@@ -7562,6 +7572,7 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
         if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
             BotTravelMgr::Dismount(bot);
         npc->HandleSpellClick(bot);
+        NoteClickTeleport(bot, state, npc->GetEntry());
         state.LastInteractNpcId = npc->GetEntry();
         if (Spell const* cast = bot->GetCurrentSpell(CURRENT_GENERIC_SPELL))
         {

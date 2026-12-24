@@ -1,0 +1,6 @@
+# The three quests of the bots and of the client character of frenzied-march.stage (run with --suffix), and the rows the world loads.
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c USING(guid) WHERE c.name IN ('Marchzelf','Marchrestf','Marchclig') AND r.quest IN (86883,86884,86885)" == 9
+db world "SELECT COUNT(*) FROM updates WHERE name='bots_2_data_harandar_frenzied_march.sql'" == 1
+db world "SELECT COUNT(*) FROM creature WHERE id=244828" == 12
+db world "SELECT COUNT(*) FROM creature WHERE id=241900" == 2
+log DBErrors.log "237361|237465|241742|241900|244380|244828|244775|250363|999106[12]|99910531|1234985|1236150|8688[345]|980682|97958[36]|979608|16777379|10244775|frenzied|eversong_rootway" == 0

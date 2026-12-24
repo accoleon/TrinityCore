@@ -2740,6 +2740,20 @@ bool BotQuestMgr::InSpellClickReach(Player const* bot, State const& state, Creat
     return bot->GetDistance(creature) <= BOT_INTERACT_RANGE;
 }
 
+void BotQuestMgr::NoteClickTeleport(Player* bot, State& state, uint32 entry)
+{
+    constexpr uint32 LANDING_MARGIN_MS = 1000;
+    for (auto const& [clickEntry, info] : sObjectMgr->GetSpellClickInfoMapBounds(entry))
+        if (SpellInfo const* spell = sSpellMgr->GetSpellInfo(info.spellId, bot->GetMap()->GetDifficultyID()))
+            for (SpellEffectInfo const& effect : spell->GetEffects())
+                if (effect.IsEffect(SPELL_EFFECT_TELEPORT_WITH_SPELL_VISUAL_KIT_LOADING_SCREEN))
+                {
+                    state.ClickTeleportFrom = bot->GetWorldLocation();
+                    state.ClickTeleportUntilMs = (getMSTime() + spell->CalcCastTime() + uint32(std::max(effect.MiscValue, 0)) + LANDING_MARGIN_MS) | 1u;
+                    return;
+                }
+}
+
 void BotQuestMgr::NoteSpellClick(State& state, ObjectGuid const& guid, bool credited)
 {
     // Another creature than the one clicked in vain starts its own count of attempts.
