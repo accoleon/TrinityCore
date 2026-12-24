@@ -624,14 +624,6 @@ bool BotQuestMgr::TickTeleportAndTrace(QuestTick& tick)
             .UInt("mm_type", uint32(bot->GetMotionMaster()->GetCurrentMovementGeneratorType())).Emit();
     }
     CheckRestEnd(bot, state, now);
-    // A used object's delayed teleport leaves the bot at its old position, not yet teleporting: a route planned from
-    // there finds no way to a step beyond the landing and stops the bot.
-    if (state.DelayedTeleportUntilMs)
-    {
-        if (int32(state.DelayedTeleportUntilMs - now) > 0 && bot->IsAlive() && !bot->IsInCombat())
-            return true;
-        state.DelayedTeleportUntilMs = 0;
-    }
     return false;
 }
 
@@ -704,18 +696,19 @@ bool BotQuestMgr::TickMovieOrFlight(QuestTick& tick)
         return true;
     }
 
-    // A clicked creature's teleport lands some time after its spell hit, with no cast, aura or teleport state on the bot
-    // until then: a trip begun in between would run on at the destination.
-    if (state.ClickTeleportUntilMs)
+    // The delayed teleport of a used object or a clicked creature lands some time after its spell hit, with no cast, aura or
+    // teleport state on the bot until then: a route planned in between starts at the old position, where it finds no way or
+    // runs on at the destination.
+    if (state.DelayedTeleportUntilMs)
     {
-        if (int32(state.ClickTeleportUntilMs - now) > 0 && !bot->IsInCombat() && bot->GetMapId() == state.ClickTeleportFrom.GetMapId()
-            && bot->GetExactDist(state.ClickTeleportFrom) < 5.0f)
+        if (int32(state.DelayedTeleportUntilMs - now) > 0 && !bot->IsInCombat() && bot->GetMapId() == state.DelayedTeleportFrom.GetMapId()
+            && bot->GetExactDist(state.DelayedTeleportFrom) < 5.0f)
         {
             RefreshStepBudget(state, now);
-            state.RestExit = "click teleport";
+            state.RestExit = "delayed teleport";
             return true;
         }
-        state.ClickTeleportUntilMs = 0;
+        state.DelayedTeleportUntilMs = 0;
     }
 
     // A spell- or script-driven flight (a MoveJump from a spring or a jump-charge, a knockback's arc: an

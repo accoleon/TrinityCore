@@ -5,11 +5,14 @@
 -- Sources: the quest map points (the rootway, seven of the portalways), quest videos that show the player's coordinates (the landing
 -- point, the other portalways). Estimates: orientations, the points of Halduron Brightwing in The Den and of Lieutenant Valria, the
 -- time a portalway burns and its respawn time, the radius of the dialogue's area.
-DELETE FROM `quest_template_addon` WHERE `ID` IN (86883, 86884, 86885);
+-- Expeditious Retreat and A Last Resort need both quests of the exclusive group.
+DELETE FROM `quest_template_addon` WHERE `ID` IN (86883, 86884, 86885, 86887, 86891);
 INSERT INTO `quest_template_addon` (`ID`, `PrevQuestID`, `ExclusiveGroup`) VALUES
 (86883, 86890, 0),
 (86884, 86883, -86884),
-(86885, 86883, -86884);
+(86885, 86883, -86884),
+(86887, 86884, 0),
+(86891, 86884, 0);
 
 UPDATE `creature_template` SET `AIName` = 'SmartAI' WHERE `entry` IN (237361, 237465, 241742);
 UPDATE `creature_template` SET `npcflag` = 16777216, `unit_flags` = 768, `AIName` = 'SmartAI' WHERE `entry` = 244828;

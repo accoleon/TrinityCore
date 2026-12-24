@@ -92,7 +92,7 @@ public:
     /// The attempt, trip and guide step an event for this bot belongs to (0, 0, -1 = none).
     void EventSpanOf(ObjectGuid guid, uint64& attempt, uint64& trip, int64& step) const;
 
-    /// Holds the bot's route until the delayed teleport (spell effect 15) of the gameobject it just used has started.
+    /// Holds the bot's route until the delayed teleport (spell effect 15) of the gameobject it just used has landed.
     void HoldForDelayedTeleport(Player const* bot, GameObject const* go);
 
     /// Whether the target layer ran for this bot just now - while it does it owns the
@@ -896,8 +896,8 @@ private:
         uint32 SpellClickMs = 0;
         ObjectGuid SpellClickWalkGuid;          // the spell-click target the bot is on its way to, and since when
         uint32 SpellClickWalkMs = 0;
-        WorldLocation ClickTeleportFrom;        // where the bot clicked a creature whose spell teleports with a delay, and until when it waits there
-        uint32 ClickTeleportUntilMs = 0;
+        WorldLocation DelayedTeleportFrom;      // where the bot used an object or creature whose spell teleports with a delay, and until when it waits there
+        uint32 DelayedTeleportUntilMs = 0;
         uint32 SpellClickRouteMs = 0;           // when a route to a spell-click target on another floor was last planned
         uint32 UncreditableWaitStep = UINT32_MAX;   // the kill row whose never spawned creature is waited for, and since when
         uint32 UncreditableWaitMs = 0;
@@ -1244,8 +1244,6 @@ private:
         int32 GoUseBefore = -1;
         uint32 GoUseEntry = 0;
         uint32 GoUseMs = 0;
-        /// When the hold for a used object's delayed teleport ends (0 = none).
-        uint32 DelayedTeleportUntilMs = 0;
         /// A `cast` step's cast in flight - the quest's objective total before it (-1 = none),
         /// the spell actually cast (the step's spell, or the recipe a trade-skill spell stands for), when.
         int32 CastBefore = -1;
@@ -1823,9 +1821,11 @@ private:
     static bool InSpellClickReach(Player const* bot, State const& state, Creature const* creature);
     /// Counts a click of \a guid that credited nothing at once (cleared by a credit).
     static void NoteSpellClick(State& state, ObjectGuid const& guid, bool credited);
-    /// After a click on a creature of \a entry: when its click spell teleports some time after it hits, the route holds
-    /// until the bot has left the spot or that time is over (TickMovieOrFlight).
-    static void NoteClickTeleport(Player* bot, State& state, uint32 entry);
+    /// When \a spellId, just cast on the bot, teleports some time after it hits, the route holds until the bot has left
+    /// the spot or that time is over (TickMovieOrFlight). @return whether it does.
+    static bool NoteDelayedTeleport(Player const* bot, State& state, uint32 spellId);
+    /// The same for the click spells of a creature of \a entry the bot just clicked.
+    static void NoteClickTeleport(Player const* bot, State& state, uint32 entry);
     /// A bound row with no living target: try the group's other rows once, then hold at the
     /// row's point (`walkToPoint`; else the caller's own search walk is the hold) and wait for a
     /// respawn, logged once per wait. False only when the caller is to do its own hold walk.

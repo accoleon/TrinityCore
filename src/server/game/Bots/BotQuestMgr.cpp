@@ -105,18 +105,11 @@ void BotReportGameObjectUse(Player* bot, GameObject const* go)
 
 void BotQuestMgr::HoldForDelayedTeleport(Player const* bot, GameObject const* go)
 {
-    // One world update past the effect's own delay.
-    constexpr uint32 TELEPORT_START_MARGIN_MS = 500;
     GameObjectTemplate const* const info = go->GetGOInfo();
-    uint32 const spellId = info->type == GAMEOBJECT_TYPE_GOOBER ? info->goober.spell
-        : info->type == GAMEOBJECT_TYPE_SPELLCASTER ? info->spellCaster.spell : 0;
-    SpellInfo const* const spell = spellId ? sSpellMgr->GetSpellInfo(spellId, bot->GetMap()->GetDifficultyID()) : nullptr;
-    State* const state = spell ? FindState(bot->GetGUID()) : nullptr;
-    if (!state)
-        return;
-    for (SpellEffectInfo const& effect : spell->GetEffects())
-        if (effect.IsEffect(SPELL_EFFECT_TELEPORT_WITH_SPELL_VISUAL_KIT_LOADING_SCREEN))
-            state->DelayedTeleportUntilMs = getMSTime() + uint32(std::max(effect.MiscValue, 0)) + TELEPORT_START_MARGIN_MS;
+    if (uint32 const spellId = info->type == GAMEOBJECT_TYPE_GOOBER ? info->goober.spell
+        : info->type == GAMEOBJECT_TYPE_SPELLCASTER ? info->spellCaster.spell : 0)
+        if (State* const state = FindState(bot->GetGUID()))
+            NoteDelayedTeleport(bot, *state, spellId);
 }
 
 std::vector<uint32> ParseBotIdList(std::string const& text)
@@ -2740,18 +2733,27 @@ bool BotQuestMgr::InSpellClickReach(Player const* bot, State const& state, Creat
     return bot->GetDistance(creature) <= BOT_INTERACT_RANGE;
 }
 
-void BotQuestMgr::NoteClickTeleport(Player* bot, State& state, uint32 entry)
+bool BotQuestMgr::NoteDelayedTeleport(Player const* bot, State& state, uint32 spellId)
 {
     constexpr uint32 LANDING_MARGIN_MS = 1000;
+    SpellInfo const* const spell = sSpellMgr->GetSpellInfo(spellId, bot->GetMap()->GetDifficultyID());
+    if (!spell)
+        return false;
+    for (SpellEffectInfo const& effect : spell->GetEffects())
+        if (effect.IsEffect(SPELL_EFFECT_TELEPORT_WITH_SPELL_VISUAL_KIT_LOADING_SCREEN))
+        {
+            state.DelayedTeleportFrom = bot->GetWorldLocation();
+            state.DelayedTeleportUntilMs = (getMSTime() + spell->CalcCastTime() + uint32(std::max(effect.MiscValue, 0)) + LANDING_MARGIN_MS) | 1u;
+            return true;
+        }
+    return false;
+}
+
+void BotQuestMgr::NoteClickTeleport(Player const* bot, State& state, uint32 entry)
+{
     for (auto const& [clickEntry, info] : sObjectMgr->GetSpellClickInfoMapBounds(entry))
-        if (SpellInfo const* spell = sSpellMgr->GetSpellInfo(info.spellId, bot->GetMap()->GetDifficultyID()))
-            for (SpellEffectInfo const& effect : spell->GetEffects())
-                if (effect.IsEffect(SPELL_EFFECT_TELEPORT_WITH_SPELL_VISUAL_KIT_LOADING_SCREEN))
-                {
-                    state.ClickTeleportFrom = bot->GetWorldLocation();
-                    state.ClickTeleportUntilMs = (getMSTime() + spell->CalcCastTime() + uint32(std::max(effect.MiscValue, 0)) + LANDING_MARGIN_MS) | 1u;
-                    return;
-                }
+        if (NoteDelayedTeleport(bot, state, info.spellId))
+            return;
 }
 
 void BotQuestMgr::NoteSpellClick(State& state, ObjectGuid const& guid, bool credited)
