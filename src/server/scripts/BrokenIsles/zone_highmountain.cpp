@@ -38,7 +38,7 @@ enum HunterAtHeart
     SPELL_EXPERT_LEVEL_UP          = 195713
 };
 
-// 40216 - A Hunter at Heart
+// Quest: A Hunter at Heart
 // Each "Hunting Skill" counter follows the level objective it belongs to; a full counter gives that level's credit
 // through the level's credit spell.
 class quest_a_hunter_at_heart : public QuestScript
@@ -80,8 +80,7 @@ public:
     }
 };
 
-// 196679, 196680, 212840, 192535 - Hunting Skill credit
-// 196761, 192396, 195713 - level up credit
+// The Hunting Skill and level up credit spells.
 // The credit effect counts its base points (at least 1) for the player it hits. A creature's cast (on its death)
 // counts them for every player who tapped it and their group members near it.
 class spell_hunting_skill_credit : public SpellScript
