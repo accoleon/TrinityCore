@@ -1422,6 +1422,14 @@ bool BotQuestMgr::TickObjectiveWatch(QuestTick& tick)
         {
             state.ProgressData = progress;
             state.LastObjectiveCreditMs = now;
+            // The credit of a spell click made with a cast time lands here, a few ticks after the click.
+            constexpr uint32 CLICK_CAST_CREDIT_MS = 3000;
+            if (state.SpellClickCastQuest == watchedQuest && getMSTimeDiff(state.SpellClickCastMs, now) < CLICK_CAST_CREDIT_MS)
+            {
+                InteractEv("click", bot, state, state.SpellClickCastEntry, state.SpellClickCastGuid, watchedQuest, "credited")
+                    .Str("kind", "spell_click").Int("total_to", GetQuestObjectiveTotal(bot, watchedQuest)).Emit();
+                state.SpellClickCastQuest = 0;
+            }
             // A credit ends a bound row's wait/idle state (the next wait is a new one).
             state.BoundWaitStep = UINT32_MAX;
             state.BoundWrapGroup = UINT32_MAX;

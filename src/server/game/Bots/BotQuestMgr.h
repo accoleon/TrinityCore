@@ -1067,6 +1067,12 @@ private:
         uint32 OverrideCastSpell = 0;
         uint32 OverrideCastObjective = 0;
         uint32 OverrideCastMs = 0;
+        // A spell click whose cast was still running when it was made: its credit is recorded when the quest's
+        // objective total grows (0 = none).
+        uint32 SpellClickCastQuest = 0;
+        uint32 SpellClickCastEntry = 0;
+        ObjectGuid SpellClickCastGuid;
+        uint32 SpellClickCastMs = 0;
         // CreditStepQuestSmartGossip, CreditSpellClickObjective: the quest's objective total at the last pick or click; one after the total grew
         // starts the attempt count over (the cap counts picks that credited nothing). -1 = none yet. Cleared by Advance.
         int32 StepGossipTotal = -1;

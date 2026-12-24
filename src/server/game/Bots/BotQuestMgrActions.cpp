@@ -69,9 +69,11 @@
 #include "Spell.h"
 #include "SceneMgr.h"
 #include "SpellAuraEffects.h"
+#include "SpellHistory.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
 #include "StringFormat.h"
+#include "TemporarySummon.h"
 #include "Util.h"
 #include "Timer.h"
 #include "WorldPacket.h"
@@ -6613,7 +6615,16 @@ bool BotQuestMgr::CreditSpellClickObjective(Player* bot, State& state, BotGuideS
     state.LastInteractNpcId = best->GetEntry();
     int32 const after = GetQuestObjectiveTotal(bot, step.QuestId);
     NoteSpellClick(state, best->GetGUID(), after != before);
-    InteractEv("click", bot, state, best->GetEntry(), best->GetGUID(), step.QuestId, after != before ? "credited" : "credits_nothing")
+    bool const casting = after == before && bot->IsNonMeleeSpellCast(false);
+    if (casting)
+    {
+        state.SpellClickCastQuest = step.QuestId;
+        state.SpellClickCastEntry = best->GetEntry();
+        state.SpellClickCastGuid = best->GetGUID();
+        state.SpellClickCastMs = now;
+    }
+    InteractEv("click", bot, state, best->GetEntry(), best->GetGUID(), step.QuestId,
+        after != before ? "credited" : (casting ? "casting" : "credits_nothing"))
         .Str("kind", "spell_click").Int("total_from", before).Int("total_to", after).Emit();
     return true;    // the credit may land on a later tick; retried up to the attempt cap
 }
@@ -6752,6 +6763,51 @@ namespace
                 default:
                     break;
             }
+        }
+        return false;
+    }
+
+    /// The creature a SUMMON effect of \a spellInfo summons, 0 without one.
+    uint32 SpellSummonedEntry(SpellInfo const* spellInfo)
+    {
+        if (spellInfo)
+            for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+                if (effect.Effect == SPELL_EFFECT_SUMMON && effect.MiscValue > 0)
+                    return uint32(effect.MiscValue);
+        return 0;
+    }
+
+    /// An objective that fills a share of a progress bar by creature credit.
+    bool IsBarCreaturePart(QuestObjective const& objective)
+    {
+        return objective.Type == QUEST_OBJECTIVE_MONSTER && objective.ObjectID > 0 && objective.StorageIndex >= 0
+            && (objective.Flags & QUEST_OBJECTIVE_FLAG_PART_OF_PROGRESS_BAR) && objective.ProgressBarWeight > 0.0f;
+    }
+
+    /// Whether the world has a source for an open part of \a questId's progress bar that comes and goes: a spawned
+    /// creature whose spell click credits it, or a hostile creature with no spawn, which a script summons.
+    bool WorldHasBarPartSource(Player* bot, uint32 questId)
+    {
+        Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+        if (!quest)
+            return false;
+        auto const& clickCredits = GetSpellClickCreditIndex();
+        for (QuestObjective const& part : quest->GetObjectives())
+        {
+            if (!IsBarCreaturePart(part) || bot->GetQuestObjectiveData(part) >= part.Amount)
+                continue;
+            uint32 const entry = uint32(part.ObjectID);
+            if (auto const click = clickCredits.find(entry); click != clickCredits.end()
+                && std::ranges::any_of(click->second, [](auto const& source) { return CreatureEntryIsSpawned(source.first); }))
+                return true;
+            if (CreatureEntryIsSpawned(entry))
+                continue;
+            CreatureTemplate const* info = sObjectMgr->GetCreatureTemplate(entry);
+            FactionTemplateEntry const* mine = bot->GetFactionTemplateEntry();
+            FactionTemplateEntry const* theirs = info ? sFactionTemplateStore.LookupEntry(info->faction) : nullptr;
+            if (mine && theirs && theirs->IsHostileTo(mine)
+                && !(info->unit_flags & (UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_IMMUNE_TO_PC | UNIT_FLAG_UNINTERACTIBLE)))
+                return true;
         }
         return false;
     }
@@ -6936,6 +6992,18 @@ bool BotQuestMgr::CastOverrideSpellForObjective(Player* bot, State& state, BotGu
     if (open.empty())
         return false;
 
+    // While a progress bar and creature parts of it are open, a button that summons a creature is a source of their
+    // credit: what it summons starts the event that gives it.
+    QuestObjective const* barPart = nullptr;
+    if (std::ranges::any_of(quest->Objectives, [&](QuestObjective const& objective)
+        { return objective.Type == QUEST_OBJECTIVE_PROGRESS_BAR && !bot->IsQuestObjectiveComplete(slot, quest, objective); }))
+        for (QuestObjective const* objective : open)
+            if (IsBarCreaturePart(*objective))
+            {
+                barPart = objective;
+                break;
+            }
+
     uint32 const now = getMSTime();
     bool const castThisQuest = state.OverrideCastQuest == step.QuestId && state.OverrideCastMs;
 
@@ -6945,7 +7013,10 @@ bool BotQuestMgr::CastOverrideSpellForObjective(Player* bot, State& state, BotGu
     {
         uint32 const since = getMSTimeDiff(state.OverrideCastMs, now);
         bool const scene = bot->GetSceneMgr().GetActiveSceneCount() > 0;
-        if (bot->HasUnitState(UNIT_STATE_CASTING) || scene || since < BOT_OVERRIDE_CAST_SETTLE_MS)
+        // What a summon button started may attack the bot: a fight ends the wait.
+        bool const summonAttacked = barPart && bot->IsInCombat()
+            && SpellSummonedEntry(sSpellMgr->GetSpellInfo(state.OverrideCastSpell, bot->GetMap()->GetDifficultyID()));
+        if (bot->HasUnitState(UNIT_STATE_CASTING) || scene || (since < BOT_OVERRIDE_CAST_SETTLE_MS && !summonAttacked))
         {
             if (bot->isMoving())
                 bot->StopMoving();
@@ -6974,46 +7045,64 @@ bool BotQuestMgr::CastOverrideSpellForObjective(Player* bot, State& state, BotGu
                 return (effect.IsEffect(SPELL_EFFECT_CREATE_CONVERSATION) || effect.IsEffect(SPELL_EFFECT_CREATE_PRIVATE_CONVERSATION))
                     && sConversationDataStore->GetConversationTemplate(effect.MiscValue);
             });
-            for (QuestObjective const* objective : open)
-            {
-                if (!conversationButton && !SpellChainCreditsCreature(spellInfo, uint32(objective->ObjectID), bot->GetMap()->GetDifficultyID()))
-                    continue;
-
-                // once per credit: the same spell for the same objective is not cast again while it may still land
-                if (castThisQuest && state.OverrideCastSpell == spellId && state.OverrideCastObjective == objective->ID
-                    && getMSTimeDiff(state.OverrideCastMs, now) < BOT_OVERRIDE_CAST_RETRY_MS)
+            QuestObjective const* objective = nullptr;
+            for (QuestObjective const* candidate : open)
+                if (conversationButton || SpellChainCreditsCreature(spellInfo, uint32(candidate->ObjectID), bot->GetMap()->GetDifficultyID()))
                 {
-                    BOT_QUEST_DIAG(bot, state, "extra action button cast made, its credit has not landed yet",
-                        Trinity::StringFormat("spell {} objective {}", spellId, objective->ID));
-                    return true;
+                    objective = candidate;
+                    break;
                 }
-                if (bot->HasUnitState(UNIT_STATE_CASTING))
+            if (!objective)
+            {
+                uint32 const summoned = barPart ? SpellSummonedEntry(spellInfo) : 0;
+                if (!summoned || bot->IsInCombat() || !bot->GetSpellHistory()->IsReady(spellInfo))
+                    continue;
+                // The summoned creature of an earlier press is still at work.
+                std::list<Creature*> summons;
+                bot->GetCreatureListWithEntryInGrid(summons, summoned, BOT_CREATURE_SEARCH_RANGE);
+                if (std::ranges::any_of(summons, [bot](Creature* creature)
+                    {
+                        TempSummon const* summon = creature->ToTempSummon();
+                        return creature->IsAlive() && summon && summon->GetSummonerGUID() == bot->GetGUID();
+                    }))
                     return true;
-                if (HoldForLanding(bot, state))
-                    return true;
-                if (bot->IsInCombat() && !spellInfo->CanBeUsedInCombat(bot) && EndDistantFight(bot, state, step.QuestId))
-                    return true;
-                if (bot->isMoving())
-                    bot->StopMoving();
-                if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
-                    BotTravelMgr::Dismount(bot);
+                objective = barPart;
+            }
 
-                int32 const before = GetQuestObjectiveTotal(bot, step.QuestId);
-                SpellCastResult const result = bot->CastSpell(bot, spellId, CastSpellExtraArgs(TRIGGERED_NONE));
-                state.OverrideCastQuest = step.QuestId;
-                state.OverrideCastSpell = spellId;
-                state.OverrideCastObjective = objective->ID;
-                state.OverrideCastMs = now;
-                int32 const after = GetQuestObjectiveTotal(bot, step.QuestId);
-                InteractEv("cast", bot, state, uint32(objective->ObjectID), ObjectGuid::Empty, step.QuestId,
-                    result == SPELL_CAST_OK ? (after != before ? "credited" : "cast") : "cast_failed")
-                    .Str("kind", "override_spell").UInt("spell", spellId).UInt("override", uint32(aurEff->GetMiscValue()))
-                    .UInt("aura", aurEff->GetId()).UInt("objective", objective->ID).Int("cast_result", int32(result)).Emit();
-                BOT_QUEST_DIAG(bot, state, "cast the extra action button's spell for the objective",
-                    Trinity::StringFormat("spell {} (override {} from aura {}) objective {} result {}", spellId,
-                        aurEff->GetMiscValue(), aurEff->GetId(), objective->ID, uint32(result)));
+            // once per credit: the same spell for the same objective is not cast again while it may still land
+            if (castThisQuest && state.OverrideCastSpell == spellId && state.OverrideCastObjective == objective->ID
+                && getMSTimeDiff(state.OverrideCastMs, now) < BOT_OVERRIDE_CAST_RETRY_MS)
+            {
+                BOT_QUEST_DIAG(bot, state, "extra action button cast made, its credit has not landed yet",
+                    Trinity::StringFormat("spell {} objective {}", spellId, objective->ID));
                 return true;
             }
+            if (bot->HasUnitState(UNIT_STATE_CASTING))
+                return true;
+            if (HoldForLanding(bot, state))
+                return true;
+            if (bot->IsInCombat() && !spellInfo->CanBeUsedInCombat(bot) && EndDistantFight(bot, state, step.QuestId))
+                return true;
+            if (bot->isMoving())
+                bot->StopMoving();
+            if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+                BotTravelMgr::Dismount(bot);
+
+            int32 const before = GetQuestObjectiveTotal(bot, step.QuestId);
+            SpellCastResult const result = bot->CastSpell(bot, spellId, CastSpellExtraArgs(TRIGGERED_NONE));
+            state.OverrideCastQuest = step.QuestId;
+            state.OverrideCastSpell = spellId;
+            state.OverrideCastObjective = objective->ID;
+            state.OverrideCastMs = now;
+            int32 const after = GetQuestObjectiveTotal(bot, step.QuestId);
+            InteractEv("cast", bot, state, uint32(objective->ObjectID), ObjectGuid::Empty, step.QuestId,
+                result == SPELL_CAST_OK ? (after != before ? "credited" : "cast") : "cast_failed")
+                .Str("kind", "override_spell").UInt("spell", spellId).UInt("override", uint32(aurEff->GetMiscValue()))
+                .UInt("aura", aurEff->GetId()).UInt("objective", objective->ID).Int("cast_result", int32(result)).Emit();
+            BOT_QUEST_DIAG(bot, state, "cast the extra action button's spell for the objective",
+                Trinity::StringFormat("spell {} (override {} from aura {}) objective {} result {}", spellId,
+                    aurEff->GetMiscValue(), aurEff->GetId(), objective->ID, uint32(result)));
+            return true;
         }
     }
 
@@ -9040,6 +9129,36 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
             && ReboardQuestVehicle(bot, state, step, questId))
             return;
     }
+
+    // A row whose objective is a progress bar (or a part of one) with no creature of it to fight near: a creature
+    // whose spell click credits an open part is clicked. When the bar's creatures have no spawn and nothing is there to
+    // act on just now, the row waits at its point for its sources to come back, within its interaction budget.
+    if (questId && step.QuestId == questId && step.ObjectiveIndex >= 1)
+        if (Quest const* const barQuest = sObjectMgr->GetQuestTemplate(questId))
+            if (QuestObjective const* const own = GetGuideQuestObjective(barQuest, step.ObjectiveIndex);
+                own && (own->Type == QUEST_OBJECTIVE_PROGRESS_BAR || (own->Flags & QUEST_OBJECTIVE_FLAG_PART_OF_PROGRESS_BAR))
+                && std::ranges::none_of(CreaturesOfEntries(bot, candidates, BOT_CREATURE_SEARCH_RANGE), [&](Creature* creature)
+                    { return BotTargetMgr::IsFightable(bot, creature, &state.LayerHints.EventActors, &candidates); }))
+            {
+                if (!bot->IsInCombat() && CreditSpellClickObjective(bot, state, step))
+                    return;
+                if (std::ranges::all_of(candidates, [](uint32 entry) { return GetCreatureSpawnPoints(entry).empty(); })
+                    && WorldHasBarPartSource(bot, questId))
+                {
+                    if (step.Bound)
+                    {
+                        HoldBoundRow(bot, state, step, questId, 0, /*walkToPoint*/ true);
+                        return;
+                    }
+                    float x = 0.0f, y = 0.0f, z = 0.0f;
+                    if (step.HasCoordinate() && sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z)
+                        && (DryStandPoint(bot, state, x, y, z), true) && bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
+                        WalkToTarget(bot, state, x, y, z);
+                    else
+                        BOT_QUEST_DIAG(bot, state, "waiting for a source of quest " + std::to_string(questId) + "'s progress bar");
+                    return;
+                }
+            }
 
     if (candidates.empty() && step.Bound && questId)
     {
