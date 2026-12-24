@@ -37,6 +37,17 @@ enum Quests
     QUEST_SHOW_US_YOUR_WORTH = 86717
 };
 
+enum Creatures
+{
+    NPC_CREDIT_LIGHTWOOD_FIRE      = 253333,
+    NPC_CREDIT_HUGE_LIGHTWOOD_FIRE = 253334
+};
+
+enum GameObjects
+{
+    GO_HUGE_LIGHTWOOD_PILE = 536910
+};
+
 enum Spells
 {
     SPELL_CONVERSATION_FINISHED = 1277538
@@ -68,6 +79,27 @@ struct go_atalaman_twilight_breakable : public GameObjectAI
         }, 1s);
 
         return false;
+    }
+};
+
+// 536906 - Lightwood Pile
+// 536910 - Huge Lightwood Pile
+// The credit names the pile, which the object's own credit spell does not: the spawn tracking of the pile then counts it once for the
+// player and shows it to that player without its flames.
+struct go_atalaman_lightwood_pile : public GameObjectAI
+{
+    using GameObjectAI::GameObjectAI;
+
+    bool OnGossipHello(Player* player) override
+    {
+        GameObjectData const* data = me->GetGameObjectData();
+        if (!data || !data->spawnTrackingData)
+            return false;
+
+        if (player->GetSpawnTrackingStateByObjectives(data->spawnTrackingData->SpawnTrackingId, data->spawnTrackingQuestObjectives) == SpawnTrackingState::Active)
+            player->KilledMonsterCredit(me->GetEntry() == GO_HUGE_LIGHTWOOD_PILE ? NPC_CREDIT_HUGE_LIGHTWOOD_FIRE : NPC_CREDIT_LIGHTWOOD_FIRE, me->GetGUID());
+
+        return true;
     }
 };
 
@@ -103,6 +135,7 @@ void AddSC_zone_zulaman_midnight()
 {
     using namespace Scripts::QuelThalas::ZulAman;
 
+    RegisterGameObjectAI(go_atalaman_lightwood_pile);
     RegisterGameObjectAI(go_atalaman_twilight_breakable);
     RegisterConversationAI(conversation_atalaman_council);
 }

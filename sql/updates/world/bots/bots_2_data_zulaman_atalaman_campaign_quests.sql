@@ -435,7 +435,7 @@ INSERT INTO `creature` (`guid`, `id`, `map`, `spawnDifficulties`, `equipment_id`
 UPDATE `gameobject_template` SET `ScriptName` = 'go_atalaman_twilight_breakable' WHERE `entry` IN (506539, 506541);
 
 -- The banners and weapon racks a player breaks, back after a minute (an estimate), and two more of the belongings to search.
--- The burning lightwood piles lie at the points of the quest's own objectives; a pile is out for the player who stamped on its fire alone.
+-- The burning lightwood piles lie at the points of the quest's own objectives.
 DELETE FROM `gameobject` WHERE `guid` BETWEEN 99930000 AND 99930099;
 INSERT INTO `gameobject` (`guid`, `id`, `map`, `spawnDifficulties`, `position_x`, `position_y`, `position_z`, `orientation`, `rotation2`, `rotation3`, `spawntimesecs`, `animprogress`, `state`) VALUES
 (99930000, 506541, 0, '0', 5273.60, -6303.60, 195.79, 2.82, 0.9871001, 0.1601043, 60, 255, 1),
@@ -468,3 +468,45 @@ INSERT INTO `gameobject` (`guid`, `id`, `map`, `spawnDifficulties`, `position_x`
 (99930027, 536906, 0, '0', 4841.00, -6222.00, 224.13, 2.00, 0.8414710, 0.5403023, 60, 255, 1),
 (99930028, 536906, 0, '0', 4756.00, -6133.00, 185.94, 0.80, 0.3894183, 0.9210610, 60, 255, 1),
 (99930029, 536910, 0, '0', 4713.00, -6206.00, 184.65, 5.60, 0.3349882, -0.9422223, 60, 255, 1);
+
+-- Each pile is tracked for its own player: it burns until that player has stamped on it and lies without flames from then on. The
+-- tracking id of the huge pile is the one the quest's map marker names; the ids of the others and the flame visual are our own choice.
+UPDATE `gameobject_template` SET `ScriptName` = 'go_atalaman_lightwood_pile' WHERE `entry` IN (536906, 536910);
+DELETE FROM `spawn_tracking_template` WHERE `SpawnTrackingId` IN (99930025, 99930026, 99930027, 99930028, 2805370);
+INSERT INTO `spawn_tracking_template` (`SpawnTrackingId`, `MapId`) VALUES
+(99930025, 0),
+(99930026, 0),
+(99930027, 0),
+(99930028, 0),
+(2805370, 0);
+DELETE FROM `spawn_tracking_quest_objective` WHERE `SpawnTrackingId` IN (99930025, 99930026, 99930027, 99930028, 2805370);
+INSERT INTO `spawn_tracking_quest_objective` (`SpawnTrackingId`, `QuestObjectiveId`) VALUES
+(99930025, 459162),
+(99930026, 459162),
+(99930027, 459162),
+(99930028, 459162),
+(2805370, 461558);
+DELETE FROM `spawn_tracking` WHERE `SpawnTrackingId` IN (99930025, 99930026, 99930027, 99930028, 2805370);
+INSERT INTO `spawn_tracking` (`SpawnTrackingId`, `SpawnType`, `SpawnId`, `QuestObjectiveIds`) VALUES
+(99930025, 1, 99930025, '459162'),
+(99930026, 1, 99930026, '459162'),
+(99930027, 1, 99930027, '459162'),
+(99930028, 1, 99930028, '459162'),
+(2805370, 1, 99930029, '461558');
+DELETE FROM `spawn_tracking_state` WHERE `SpawnType` = 1 AND `SpawnId` BETWEEN 99930025 AND 99930029;
+INSERT INTO `spawn_tracking_state` (`SpawnType`, `SpawnId`, `State`, `Visible`, `StateSpellVisualId`) VALUES
+(1, 99930025, 0, 1, 82053),
+(1, 99930025, 1, 1, 82053),
+(1, 99930025, 2, 1, NULL),
+(1, 99930026, 0, 1, 82053),
+(1, 99930026, 1, 1, 82053),
+(1, 99930026, 2, 1, NULL),
+(1, 99930027, 0, 1, 82053),
+(1, 99930027, 1, 1, 82053),
+(1, 99930027, 2, 1, NULL),
+(1, 99930028, 0, 1, 82053),
+(1, 99930028, 1, 1, 82053),
+(1, 99930028, 2, 1, NULL),
+(1, 99930029, 0, 1, 82053),
+(1, 99930029, 1, 1, 82053),
+(1, 99930029, 2, 1, NULL);
