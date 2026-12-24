@@ -3888,7 +3888,15 @@ float BotSteer::NextSurfaceDown(Map* map, PhaseShift const& phaseShift, float x,
         return map->GetHeight(phaseShift, x, y, from, true, 2.0f * MAX_HEIGHT);
     if (from - h <= SEARCH_YD)
         return h;
-    // Only the terrain answers from past the search depth. Up through what lies on it to the surface with standing room.
+    // Only the terrain answers from past the search depth: a model floor deeper than that (a building far under a zone's
+    // sky shell) is found by searching on from the depth reached.
+    for (float top = from - SEARCH_YD; top > h + SURFACE_EPS_YD; top -= SEARCH_YD)
+    {
+        float const model = map->GetHeight(phaseShift, x, y, top, true, SEARCH_YD);
+        if (model > h + SURFACE_EPS_YD && top - model <= SEARCH_YD)
+            return model;
+    }
+    // Up through what lies on the terrain to the surface with standing room.
     for (uint32 i = 0; i < MAX_LAYERS && !HasHeadroom(map, phaseShift, x, y, h); ++i)
     {
         float const over = map->GetHeight(phaseShift, x, y, h + SURFACE_HEADROOM_YD, true, SURFACE_HEADROOM_YD);
