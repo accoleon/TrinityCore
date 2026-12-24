@@ -1369,6 +1369,16 @@ bool BotQuestMgr::TickBindStep(QuestTick& tick)
     // this lets DoUse resolve the objective to use the item on.
     if (step.QuestId)
         state.CurrentQuest = step.QuestId;
+
+    // A use row with nothing left to use its item for hands the cursor to the rows of its group that are still open,
+    // before it walks to its point or its own short interaction budget runs against the group's shared clock.
+    if (IsBoundUseRowSpent(bot, step))
+    {
+        uint32 const before = state.Step;
+        NextBoundRow(bot, state);
+        if (state.Step != before)
+            return true;
+    }
     return false;
 }
 
@@ -2159,16 +2169,6 @@ bool BotQuestMgr::TickStepGates(QuestTick& tick)
     {
         AdvancePastBoundGroup(bot, state);
         return true;
-    }
-
-    // A use row with nothing left to use its item for hands the cursor to the rows of its group that are still open,
-    // before it walks to its point or its own short interaction budget runs against the group's shared clock.
-    if (IsBoundUseRowSpent(bot, step))
-    {
-        uint32 const before = state.Step;
-        NextBoundRow(bot, state);
-        if (state.Step != before)
-            return true;
     }
 
     // A step whose *targets* the core resolves above this bot is refused here,

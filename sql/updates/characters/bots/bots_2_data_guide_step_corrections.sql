@@ -183,3 +183,8 @@ UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 100520, `spell_id` = N
 WHERE `source` = 'rxp' AND `action` = 'cast' AND `quest_id` = 42104 AND `spell_id` = 210891;
 
 DELETE p FROM `bot_guide_step_point` p LEFT JOIN `bot_guide_step` s ON s.`id` = p.`step_id` WHERE s.`id` IS NULL;
+
+-- The RestedXP rows of the talk with Flight Master Doecha carry the point of the slope that leads down to her, over which the ground a
+-- walk can end on lies 25 yd higher. They take the place she stands at.
+UPDATE `bot_guide_step` SET `map_id` = 2694, `area_id` = 15355, `loc_uimap` = 2413, `x` = 54.20, `y` = 53.23, `world_x` = -160.03, `world_y` = -517.88
+WHERE `source` = 'rxp' AND `quest_id` = 86864 AND `action` = 'kill' AND `npc_id` = 255056;

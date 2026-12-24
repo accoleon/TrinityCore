@@ -1,0 +1,144 @@
+# The client character Denclif (watch-the-den.stage, --suffix f) plays Watch the Den, In Search of the Problem and Can We Heal This?.
+# NPCs are targeted with /target and used with the INTERACTTARGET key (bound to F11 here); the quest frame and the gossip are answered
+# through the client's own quest and gossip API. Travel between the quest points is .go xyz; every credit is the server's.
+wth-char Denclif
+type "/wth overlay off"
+expect 'eval SetBinding("F11","INTERACTTARGET") SetCVar("SoftTargetInteract",3) return {b=GetBindingKey("INTERACTTARGET")}' 'results[0].b' != ''
+expect 'eval WTHX={} WF=WF or CreateFrame("Frame") WF:SetScript("OnEvent",function(_,e,t,n) WTHX[#WTHX+1]=n..": "..t end) return {ok=true}' 'results[0].ok' == true
+expect 'eval WF:RegisterEvent("CHAT_MSG_MONSTER_SAY") return {ok=true}' 'results[0].ok' == true
+expect 'eval WHEARD=function(s) for _,l in ipairs(WTHX) do if l:find(s,1,true) then return true end end return false end return {ok=true}' 'results[0].ok' == true
+# The quest list of an NPC with several quests: pick the quest by its id.
+expect 'eval QA=function(q) for i=1,GetNumActiveQuests() do if GetActiveQuestID(i)==q then SelectActiveQuest(i) end end C_GossipInfo.SelectActiveQuest(q) end return {ok=true}' 'results[0].ok' == true
+expect 'eval QN=function(q) for i=1,GetNumAvailableQuests() do if select(5,GetAvailableQuestInfo(i))==q then SelectAvailableQuest(i) end end C_GossipInfo.SelectAvailableQuest(q) end return {ok=true}' 'results[0].ok' == true
+# ---- 86864 Watch the Den
+type ".go xyz -163.0 -279.0 904.0 2694"
+sleep 3
+type "/target Orweyna"
+key F11
+sleep 2
+expect 'eval if GetQuestID()~=86864 then QN(86864) end return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {q=GetQuestID()}' 'results[0].q' == 86864
+expect 'eval AcceptQuest() return {ok=true}' 'results[0].ok' == true
+sleep 9
+expect 'eval return {h=WHEARD("Orweyna: The elders will not sacrifice") and WHEARD("Orweyna: Ask around the Den")}' 'results[0].h' == true
+type ".go xyz -36.0 -281.5 989.8 2694"
+sleep 4
+type "/target Naynar"
+key F11
+sleep 2
+expect 'eval local r=0 for _,o in ipairs(C_GossipInfo.GetOptions()) do if o.gossipOptionID==132852 then r=o.gossipOptionID end end return {id=r}' 'results[0].id' == 132852
+shot naynar-gossip
+expect 'eval C_GossipInfo.SelectOption(132852) return {ok=true}' 'results[0].ok' == true
+sleep 11
+expect 'eval return {h=WHEARD("Ruia: You would have us spare Alndust") and WHEARD("Ruia: She of all people")}' 'results[0].h' == true
+type ".go xyz -278.0 -275.0 1005.0 2694"
+sleep 4
+type "/target Yinaa"
+key F11
+sleep 2
+expect 'eval C_GossipInfo.SelectOption(132851) return {ok=true}' 'results[0].ok' == true
+sleep 3
+expect 'eval return {h=WHEARD("Yinaa: Our traditions exist for a reason")}' 'results[0].h' == true
+shot yinaa
+type ".go xyz -162.0 -520.0 906.5 2694"
+sleep 4
+type "/target Doecha"
+key F11
+sleep 2
+expect 'eval C_GossipInfo.SelectOption(133777) return {ok=true}' 'results[0].ok' == true
+sleep 3
+expect 'eval return {h=WHEARD("Doecha: I wish to help Orweyna")}' 'results[0].h' == true
+shot doecha
+type ".go xyz -283.0 -529.0 997.0 2694"
+sleep 4
+sleep 10
+expect 'eval return {h=WHEARD("Ku\39paal: Orweyna, I beg you") and WHEARD("Ku\39paal: Those who walk the rift")}' 'results[0].h' == true
+type "/target Ku'paal"
+key F11
+sleep 2
+expect 'eval C_GossipInfo.SelectOption(132858) return {ok=true}' 'results[0].ok' == true
+sleep 12
+expect 'eval return {h=WHEARD("Ku\39paal: When the goddess was torn") and WHEARD("Ku\39paal: Her screams of anguish")}' 'results[0].h' == true
+shot kupaal
+expect questlog '[questID=86864].isComplete' == true
+# Two Orweynas of other quests stand near the one of this line in three places: the character walks up to hers.
+type ".go xyz -287.4 -532.0 998.0 2694"
+sleep 3
+type "/target Orweyna"
+key F11
+sleep 2
+expect 'eval if GetQuestID()~=86864 then QA(86864) end return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {q=GetQuestID()}' 'results[0].q' == 86864
+expect 'eval GetQuestReward(1) return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {c=C_QuestLog.IsQuestFlaggedCompleted(86864)}' 'results[0].c' == true
+# ---- 86865 In Search of the Problem
+type ".go xyz -340.6 -1206.4 700.0 2694"
+sleep 4
+shot rift-cave
+type "/target Orweyna"
+key F11
+sleep 2
+expect 'eval if GetQuestID()~=86865 then QN(86865) end return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {q=GetQuestID()}' 'results[0].q' == 86865
+expect 'eval AcceptQuest() return {ok=true}' 'results[0].ok' == true
+sleep 6
+expect 'eval return {h=WHEARD("Orweyna: Thank you Amarakk")}' 'results[0].h' == true
+key F11
+sleep 3
+expect 'eval return {h=WHEARD("Orweyna: To think I ever accused you")}' 'results[0].h' == true
+expect questlog '[questID=86865].isComplete' == true
+sleep 50
+expect 'eval return {h=WHEARD("Amarakk: But we serve her, all the same") and WHEARD("Orweyna: I do, now")}' 'results[0].h' == true
+type ".go xyz -749.5 1202.0 1287.0 2694"
+sleep 4
+sleep 9
+expect 'eval return {h=WHEARD("Hannan: It came from above")}' 'results[0].h' == true
+type "/target Byarc"
+key F11
+sleep 2
+expect 'eval if GetQuestID()~=86865 then QA(86865) end return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {q=GetQuestID()}' 'results[0].q' == 86865
+expect 'eval GetQuestReward(1) return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {c=C_QuestLog.IsQuestFlaggedCompleted(86865)}' 'results[0].c' == true
+# ---- 86866 Can We Heal This?
+type "/target Orweyna"
+key F11
+sleep 2
+shot har-alnor-orweyna
+expect 'eval if GetQuestID()~=86866 then QN(86866) end return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {q=GetQuestID()}' 'results[0].q' == 86866
+expect 'eval AcceptQuest() return {ok=true}' 'results[0].ok' == true
+sleep 50
+expect 'eval return {h=WHEARD("Hannan: Orweyna, it is good to see you back") and WHEARD("Orweyna: And I was never alone")}' 'results[0].h' == true
+expect 'eval local r=false for _,o in ipairs(C_QuestLog.GetQuestObjectives(86866)) do if o.text:find("Hannan") then r=o.finished end end return {f=r}' 'results[0].f' == true
+type ".go xyz -561.5 1159.0 1278.5 2694 0.75"
+sleep 4
+sleep 5
+expect 'eval return {h=WHEARD("Afflicted Rutaani: The Light... BURNS")}' 'results[0].h' == true
+shot rutaani
+type "/target Afflicted Rutaani"
+key F11
+sleep 1
+shot applying-alndust
+sleep 9
+expect 'eval return {h=WHEARD("Afflicted Rutaani: This one awakens") and WHEARD("Orweyna: It works! At last")}' 'results[0].h' == true
+expect questlog '[questID=86866].isComplete' == true
+type ".go xyz -573.0 1157.9 1279.2 2694"
+sleep 3
+shot rutaani-healed
+type "/target Orweyna"
+key F11
+sleep 2
+expect 'eval if GetQuestID()~=86866 then QA(86866) end return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {q=GetQuestID()}' 'results[0].q' == 86866
+expect 'eval GetQuestReward(1) return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {a=C_QuestLog.IsQuestFlaggedCompleted(86864),b=C_QuestLog.IsQuestFlaggedCompleted(86865),c=C_QuestLog.IsQuestFlaggedCompleted(86866)}' 'results[0].c' == true

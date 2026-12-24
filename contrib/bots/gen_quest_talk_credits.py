@@ -53,6 +53,8 @@ SKIP_QUESTS = {91958: "the option enters a dungeon", 93096: "the option turns th
                                "another required objective of the quest has no source")}
 # NPC -> BroadcastText.db2 id of its gossip text; others greet with GREETING.
 TEXTS = {236590: 283675}
+# NPC -> z of the floor the client stands it on, where the navmesh surface lies under it: a spawn below that floor falls out of reach.
+FLOOR_Z = {255056: 906.05}
 # (quest, credit creature) -> (NPC the player reaches, optional `stay` credit creature)
 ARRIVALS = {
     (86653, 236140): (236140, 245697),
@@ -201,7 +203,7 @@ def main():
                 ok = p and math.dist((x, y), (float(p["X"]), float(p["Y"]))) <= SPAWN_YD
                 o, ref = "0", float(p["Z"]) if ok else None
                 note = f"guide point of row {r['id']}, z near " + (f"POI {ref:g}" if ok else "the only surface")
-            z = surface(meshes, m, x, y, ref)
+            z = FLOOR_Z.get(int(entry)) or surface(meshes, m, x, y, ref)
             if z is None:
                 for q in npcs[entry]:
                     report.append(f"skip\t{q['quest_id']}\t{entry}\t{tpl[entry]['name']}\t{q['gossip_option_id']}\tno navmesh surface near z {ref}")
