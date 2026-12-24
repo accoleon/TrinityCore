@@ -1,0 +1,3 @@
+db "SELECT count(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE r.quest=39134 AND c.name IN ('Wrathcaveb','Wrathfullb')" == 2
+db "SELECT count(*) FROM bot_nav_link WHERE map_id=1220 AND kind='walk' AND bidirectional=1 AND verified=1 AND created_by='slice-i2115'" == 1
+db "SELECT count(*) FROM updates WHERE name='bots_2_data_bot_nav_link.sql'" == 1
