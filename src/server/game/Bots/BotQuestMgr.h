@@ -453,6 +453,10 @@ private:
         /// The current route was entered through the route-end transition (Zygor `next` chain or a
         /// step's `|next` jump), not selected; persisted with the cursor (`character_bot_route.chained`).
         bool RouteChained = false;
+        /// Guides left at a level gate (`LeaveRouteForLevel`) while the bot was level `LevelGateLevel`; a selection
+        /// at that gate excludes them.
+        std::vector<std::string> LevelGatedRoutes;
+        uint8 LevelGateLevel = 0;
         /// The level the current route's band was last checked at (`LeaveRouteOutOfBand`); 0 until the first check.
         uint8 BandCheckLevel = 0;
         uint32 JumpCount = 0;       // jumps taken since the route was entered (MAX_ROUTE_JUMPS)
@@ -3235,6 +3239,11 @@ private:
     /// (`ResumeRouteCursor`), when its map has no exit. True when the route was left.
     bool LeaveRouteOutOfBand(Player* bot, State& state, uint32 now);
 
+    /// The level grind of a `ding` step failed: the bot of the questing or leveling goal leaves the route (exit reason
+    /// `level_gate`, not finished) for the selection's next guide, entered at its start without the catch-up. Guides
+    /// left this way are excluded until the bot's level changes. False when no other guide is selectable.
+    bool LeaveRouteForLevel(Player* bot, State& state, BotGuideStep const& step, std::string const& detail);
+
     /// The step cannot be completed (any give-up trigger). The first failure of
     /// the cursor's step relogs the bot to retry that same step once (`StepAttempts` = 1,
     /// persisted with the cursor); the second writes the `bot_stopped` row, logs
@@ -3254,9 +3263,10 @@ private:
 
     /// Grind creatures that give the bot XP and are at most its level, near the
     /// step's point (the bot's position without one), until \a done says the gate is
-    /// met. Writes a `level_grind` ledger row when it ends; no killable mob within
-    /// `Bot.Questing.GrindRadius` or `Bot.Questing.GrindBudget` minutes spent stops the
-    /// bot (`level_grind_failed`). \a gate names the goal in the row ("ding 12",
+    /// met. Writes a `level_grind` ledger row when it ends. With no killable mob within
+    /// `Bot.Questing.GrindRadius` or `Bot.Questing.GrindBudget` minutes spent, a `ding`
+    /// step leaves the route (`LeaveRouteForLevel`); otherwise, and when no other guide is
+    /// selectable, the step fails (`level_grind_failed`). \a gate names the goal in the row ("ding 12",
     /// "target level 20"). Returns true while the grind owns the tick.
     bool Grind(Player* bot, State& state, BotGuideStep const& step, uint32 questId, bool done,
         std::string const& gate);

@@ -74,6 +74,10 @@ namespace BotQuestDetail
     }
     BotEvent GuideEvBot(char const* feature, char const* type, Player const* bot);
 
+    // Upper bound on the guide transitions of one bot, so a malformed chain
+    // cannot loop forever.
+    constexpr uint32 MAX_ROUTE_TRANSITIONS = 50;
+
     // Stop this close to an NPC before interacting. Must stay below
     // INTERACTION_DISTANCE (5.0) so the core accepts the interaction.
     constexpr float BOT_INTERACT_RANGE = 4.0f;

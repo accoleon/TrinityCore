@@ -1037,6 +1037,8 @@ bool BotQuestMgr::Grind(Player* bot, State& state, BotGuideStep const& step, uin
     if (minutes >= float(budgetMin))
     {
         std::string const detail = describe(Trinity::StringFormat("; Bot.Questing.GrindBudget = {} min spent", budgetMin).c_str());
+        if (step.Action == BotGuideAction::Ding && LeaveRouteForLevel(bot, state, step, detail))
+            return true;
         RecordProblem(bot, state, questId, PROBLEM_LEVEL_GRIND_FAILED, detail);
         FailStep(bot, state, questId, PROBLEM_LEVEL_GRIND_FAILED, detail);
         return true;
@@ -1058,6 +1060,8 @@ bool BotQuestMgr::Grind(Player* bot, State& state, BotGuideStep const& step, uin
         std::string const detail = describe(Trinity::StringFormat(
             "; no killable mob (gives XP, level <= {}) within Bot.Questing.GrindRadius = {:.0f} yd for {} s",
             uint32(bot->GetLevel()), radius, GRIND_NO_MOB_GRACE_MS / IN_MILLISECONDS).c_str());
+        if (step.Action == BotGuideAction::Ding && LeaveRouteForLevel(bot, state, step, detail))
+            return true;
         RecordProblem(bot, state, questId, PROBLEM_LEVEL_GRIND_FAILED, detail);
         FailStep(bot, state, questId, PROBLEM_LEVEL_GRIND_FAILED, detail);
         return true;

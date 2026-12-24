@@ -130,10 +130,6 @@ namespace
     // is back before the next accept needs one.
     constexpr uint32 LOG_SWEEP_INTERVAL_MS = 10000;
 
-    // Upper bound on Zygor `next` guide transitions, so a malformed chain
-    // cannot loop forever.
-    constexpr uint32 MAX_ROUTE_TRANSITIONS = 50;
-
     // How often a hold that is still going is repeated in the log. A bot inside
     // an instance can hold for as long as the group is in there, so only the
     // hold's beginning (and its end) is an INFO line; this is the DEBUG reminder.
