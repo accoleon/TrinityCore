@@ -1,0 +1,107 @@
+== before the file (scratch copy of characters)
++-----------+--------------+------------+-----------+
+| all_steps | turnin_39774 | talk_42104 | cast_left |
++-----------+--------------+------------+-----------+
+|    459138 |            3 |          0 |        12 |
++-----------+--------------+------------+-----------+
++--------+
+| points |
++--------+
+| 128001 |
++--------+
++--------+---------------------------------------------------+------------+
+| id     | guide                                             | step_order |
++--------+---------------------------------------------------+------------+
+|   1915 | RestedXP Speed Leveling\a) Mucksnout Den Midnight |         10 |
+| 156819 | RestedXP Legion Remix\a) Mucksnout Den            |         10 |
+| 334667 | Leveling Guides\Legion (10-70)\Highmountain       |        200 |
++--------+---------------------------------------------------+------------+
++------------------------------------+------------+
+| Table                              | Checksum   |
++------------------------------------+------------+
+| i2100_scratch.bot_guide_step       |   90278270 |
+| i2100_scratch.bot_guide_step_point |  223313775 |
+| i2100_scratch.bot_condition        | 2162870365 |
++------------------------------------+------------+
+== after the first run
++-----------+--------------+------------+-----------+
+| all_steps | turnin_39774 | talk_42104 | cast_left |
++-----------+--------------+------------+-----------+
+|    459148 |           13 |         12 |         0 |
++-----------+--------------+------------+-----------+
++--------+
+| points |
++--------+
+| 128001 |
++--------+
++-----------+------------------------------------------------------------------+------------+
+| id        | guide                                                            | step_order |
++-----------+------------------------------------------------------------------+------------+
+|      1915 | RestedXP Speed Leveling\a) Mucksnout Den Midnight                |         10 |
+|    156819 | RestedXP Legion Remix\a) Mucksnout Den                           |         10 |
+|    334667 | Leveling Guides\Legion (10-70)\Highmountain                      |        200 |
+| 900006174 | RestedXP Speed Leveling\a) Highmountain Speedrun Midnight Horde  |         78 |
+| 900007737 | RestedXP Speed Leveling\a) Highmountain Speedrun Midnight        |         77 |
+| 900010947 | RestedXP Speed Leveling\bd) Highmountain Speedrun Midnight 1 (A) |         77 |
+| 900014046 | RestedXP Midnight\bd) Highmountain Speedrun Midnight 1 (A) 2     |         77 |
+| 900016950 | RestedXP Speed Leveling\bb) Horde Highmountain                   |         78 |
+| 900020040 | RestedXP Midnight\bb) Horde Highmountain 2                       |         78 |
+| 900148634 | RestedXP Legion Remix\ac) Highmountain Lorerunner 1              |         76 |
+| 900159875 | RestedXP Legion Remix\cc) Highmountain Speedrun 2 A              |         77 |
+| 900163526 | RestedXP Speed Leveling\cc) Highmountain Speedrun                |         77 |
+| 900165271 | RestedXP Speed Leveling\dc) Highmountain Speedrun                |         77 |
++-----------+------------------------------------------------------------------+------------+
++------------------------------------+------------+
+| Table                              | Checksum   |
++------------------------------------+------------+
+| i2100_scratch.bot_guide_step       |  728587320 |
+| i2100_scratch.bot_guide_step_point |  223313775 |
+| i2100_scratch.bot_condition        | 2162870365 |
++------------------------------------+------------+
+== after the second run
++-----------+--------------+------------+-----------+
+| all_steps | turnin_39774 | talk_42104 | cast_left |
++-----------+--------------+------------+-----------+
+|    459148 |           13 |         12 |         0 |
++-----------+--------------+------------+-----------+
++--------+
+| points |
++--------+
+| 128001 |
++--------+
++-----------+------------------------------------------------------------------+------------+
+| id        | guide                                                            | step_order |
++-----------+------------------------------------------------------------------+------------+
+|      1915 | RestedXP Speed Leveling\a) Mucksnout Den Midnight                |         10 |
+|    156819 | RestedXP Legion Remix\a) Mucksnout Den                           |         10 |
+|    334667 | Leveling Guides\Legion (10-70)\Highmountain                      |        200 |
+| 900006174 | RestedXP Speed Leveling\a) Highmountain Speedrun Midnight Horde  |         78 |
+| 900007737 | RestedXP Speed Leveling\a) Highmountain Speedrun Midnight        |         77 |
+| 900010947 | RestedXP Speed Leveling\bd) Highmountain Speedrun Midnight 1 (A) |         77 |
+| 900014046 | RestedXP Midnight\bd) Highmountain Speedrun Midnight 1 (A) 2     |         77 |
+| 900016950 | RestedXP Speed Leveling\bb) Horde Highmountain                   |         78 |
+| 900020040 | RestedXP Midnight\bb) Horde Highmountain 2                       |         78 |
+| 900148634 | RestedXP Legion Remix\ac) Highmountain Lorerunner 1              |         76 |
+| 900159875 | RestedXP Legion Remix\cc) Highmountain Speedrun 2 A              |         77 |
+| 900163526 | RestedXP Speed Leveling\cc) Highmountain Speedrun                |         77 |
+| 900165271 | RestedXP Speed Leveling\dc) Highmountain Speedrun                |         77 |
++-----------+------------------------------------------------------------------+------------+
++------------------------------------+------------+
+| Table                              | Checksum   |
++------------------------------------+------------+
+| i2100_scratch.bot_guide_step       |  728587320 |
+| i2100_scratch.bot_guide_step_point |  223313775 |
+| i2100_scratch.bot_condition        | 2162870365 |
++------------------------------------+------------+
+== the two guides with their own turn-in row, scratch after two runs against characters before the change
++----------------+---+
+| what           | n |
++----------------+---+
+| differing_rows | 0 |
++----------------+---+
++---------------------------------------------------+--------------+-------------+-----------------------------------------------------------------+
+| guide                                             | rows_scratch | rows_before | rows_39774                                                      |
++---------------------------------------------------+--------------+-------------+-----------------------------------------------------------------+
+| RestedXP Legion Remix\a) Mucksnout Den            |           18 |          18 | accept:156815,kill:156816,kill:156817,kill:156818,turnin:156819 |
+| RestedXP Speed Leveling\a) Mucksnout Den Midnight |           18 |          18 | accept:1911,kill:1912,kill:1913,kill:1914,turnin:1915           |
++---------------------------------------------------+--------------+-------------+-----------------------------------------------------------------+

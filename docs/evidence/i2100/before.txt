@@ -1,0 +1,32 @@
++------------------------------------------------------------------+-------------+----------------------------------------------------------------------------+
+| guide                                                            | turnin_rows | rows_of_39774                                                              |
++------------------------------------------------------------------+-------------+----------------------------------------------------------------------------+
+| RestedXP Legion Remix\a) Mucksnout Den                           |           1 | accept:6:156815 kill:7:156816 kill:8:156817 kill:9:156818 turnin:10:156819 |
+| RestedXP Legion Remix\ac) Highmountain Lorerunner 1              |           0 | accept:73:148631 kill:74:148632 kill:75:148633 kill:76:148634              |
+| RestedXP Legion Remix\cc) Highmountain Speedrun 2 A              |           0 | accept:74:159872 kill:75:159873 kill:76:159874 kill:77:159875              |
+| RestedXP Midnight\bb) Horde Highmountain 2                       |           0 | accept:75:20037 kill:76:20038 kill:77:20039 kill:78:20040                  |
+| RestedXP Midnight\bd) Highmountain Speedrun Midnight 1 (A) 2     |           0 | accept:74:14043 kill:75:14044 kill:76:14045 kill:77:14046                  |
+| RestedXP Speed Leveling\a) Highmountain Speedrun Midnight        |           0 | accept:74:7734 kill:75:7735 kill:76:7736 kill:77:7737                      |
+| RestedXP Speed Leveling\a) Highmountain Speedrun Midnight Horde  |           0 | accept:75:6171 kill:76:6172 kill:77:6173 kill:78:6174                      |
+| RestedXP Speed Leveling\a) Mucksnout Den Midnight                |           1 | accept:6:1911 kill:7:1912 kill:8:1913 kill:9:1914 turnin:10:1915           |
+| RestedXP Speed Leveling\bb) Horde Highmountain                   |           0 | accept:75:16947 kill:76:16948 kill:77:16949 kill:78:16950                  |
+| RestedXP Speed Leveling\bd) Highmountain Speedrun Midnight 1 (A) |           0 | accept:74:10944 kill:75:10945 kill:76:10946 kill:77:10947                  |
+| RestedXP Speed Leveling\cc) Highmountain Speedrun                |           0 | accept:74:163523 kill:75:163524 kill:76:163525 kill:77:163526              |
+| RestedXP Speed Leveling\dc) Highmountain Speedrun                |           0 | accept:74:165268 kill:75:165269 kill:76:165270 kill:77:165271              |
++------------------------------------------------------------------+-------------+----------------------------------------------------------------------------+
++------------------------------------------------------------------+--------+------------+--------+--------+----------+-----------------+---------------+-------+-----------+--------+
+| guide                                                            | id     | step_order | action | npc_id | spell_id | objective_index | complete_cond | bound | respawn_s | points |
++------------------------------------------------------------------+--------+------------+--------+--------+----------+-----------------+---------------+-------+-----------+--------+
+| RestedXP Legion Remix\a) Riverbend                               | 157331 |          3 | cast   |   NULL |   210891 |               1 |    1408716325 |     1 |       300 |      3 |
+| RestedXP Legion Remix\ac) Highmountain Lorerunner 1              | 148654 |         89 | cast   |   NULL |   210891 |               1 |    1408716325 |     1 |       300 |      3 |
+| RestedXP Legion Remix\cc) Highmountain Speedrun 2 A              | 159895 |         90 | cast   |   NULL |   210891 |               1 |    1408716325 |     1 |       300 |      3 |
+| RestedXP Midnight\bb) Horde Highmountain 2                       |  20060 |         91 | cast   |   NULL |   210891 |               1 |    1408716325 |     1 |       300 |      3 |
+| RestedXP Midnight\bd) Highmountain Speedrun Midnight 1 (A) 2     |  14066 |         90 | cast   |   NULL |   210891 |               1 |    1408716325 |     1 |       300 |      3 |
+| RestedXP Speed Leveling\a) Highmountain Speedrun Midnight        |   7757 |         90 | cast   |   NULL |   210891 |               1 |    1408716325 |     1 |       300 |      3 |
+| RestedXP Speed Leveling\a) Highmountain Speedrun Midnight Horde  |   6194 |         91 | cast   |   NULL |   210891 |               1 |    1408716325 |     1 |       300 |      3 |
+| RestedXP Speed Leveling\a) Riverbend Midnight                    |    380 |          2 | cast   |   NULL |   210891 |               1 |    1408716325 |     1 |       300 |      3 |
+| RestedXP Speed Leveling\bb) Horde Highmountain                   |  16970 |         91 | cast   |   NULL |   210891 |               1 |    1408716325 |     1 |       300 |      3 |
+| RestedXP Speed Leveling\bd) Highmountain Speedrun Midnight 1 (A) |  10967 |         90 | cast   |   NULL |   210891 |               1 |    1408716325 |     1 |       300 |      3 |
+| RestedXP Speed Leveling\cc) Highmountain Speedrun                | 163546 |         90 | cast   |   NULL |   210891 |               1 |    1408716325 |     1 |       300 |      3 |
+| RestedXP Speed Leveling\dc) Highmountain Speedrun                | 165291 |         90 | cast   |   NULL |   210891 |               1 |    1408716325 |     1 |       300 |      3 |
++------------------------------------------------------------------+--------+------------+--------+--------+----------+-----------------+---------------+-------+-----------+--------+

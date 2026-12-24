@@ -1,0 +1,15 @@
+# item 2100: the Demon Detainment turn-in row and The Underking Comes talk row
+defaults
+  goal questing
+
+bot Demdet human female priest shadow 30
+  gear provision dps
+  quests rewarded 39764 39773
+  at 1220 4904 4936 693.7
+  route "RestedXP Midnight\bd) Highmountain Speedrun Midnight 1 (A) 2" step 74
+
+bot Jalewalk human male priest shadow 30
+  gear provision dps
+  quests rewarded 39498
+  at 1220 3583.6 4835.8 700.41
+  route "RestedXP Midnight\bd) Highmountain Speedrun Midnight 1 (A) 2" step 89
