@@ -5541,6 +5541,9 @@ bool BotQuestMgr::RewindToQuestObjectives(Player* bot, State& state, uint32 ques
                 case BotGuideAction::Target:
                     objectiveLeg = candidate.Bound;
                     break;
+                case BotGuideAction::Buy:
+                    objectiveLeg = candidate.ObjectiveIndex >= 1;
+                    break;
                 default:
                     break;
             }
