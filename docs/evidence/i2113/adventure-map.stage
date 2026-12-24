@@ -1,0 +1,11 @@
+# Two questing bots at the Silvermoon Scouting Map accept step; the second is below the map row's content tuning level.
+defaults
+  gear provision
+  quests rewarded 86650 91062
+  at 0 8457.0 -4610.6 48.3
+  goal questing
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Midnight Intro & Campaign (Full Zone)" step 92
+
+bot Mapwardena Human Warrior Arms 84
+
+bot Mapwardenb Human Warrior Arms 82
