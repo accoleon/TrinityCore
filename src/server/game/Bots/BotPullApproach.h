@@ -210,6 +210,13 @@ namespace BotPullApproach
     {
         return healthPct < (summonerYd >= 0.0f && summonerYd <= STOP_LAST_YD ? STOP_LAST_PCT : STOP_PCT);
     }
+    /// Whether that ends the draw now: the health has been below `STOP_PCT` for \a lowMs. Two hits of a pack on the run take half of it, and the
+    /// puller's own heals and the healer's answer them; health that does not come back in `STOP_HOLD_MS`, or falls below `STOP_LAST_PCT`, does.
+    constexpr uint32 STOP_HOLD_MS = 1500;
+    constexpr bool EndsDraw(float healthPct, float summonerYd, uint32 lowMs)
+    {
+        return StopsDraw(healthPct, summonerYd) && (healthPct < STOP_LAST_PCT || lowMs >= STOP_HOLD_MS);
+    }
 
     /// Whether the puller stops drawing because \a joined creatures that are no part of the gather fight along: \a chance, of a death in the fight of
     /// all that fights and the \a undrawn creatures still to draw, is past \a limit. Drawing nobody more is all it can still do about them.

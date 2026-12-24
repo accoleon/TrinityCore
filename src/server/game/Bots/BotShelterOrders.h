@@ -20,6 +20,7 @@
 
 #include "BotDungeonMgr.h"
 #include "BotHazardMgr.h"
+#include "BotShelterPlan.h"
 #include "Define.h"
 #include "ObjectGuid.h"
 #include <map>
@@ -147,6 +148,11 @@ public:
     /// the fight of a creature (`BotShelterEllipse::Opener`).
     /// \a inTime: whether the tank is there in time (`BotShelterPlan::GatherInTime`).
     static bool GatherSpot(Player* tank, Position& spot, bool& inTime);
+    /// Whether the hazard interrupts the draw of \a tank's gather, and where the tank waits it out (`BotShelterPlan::PausesDraw`). \a trail: the way
+    /// it walked, the newest point last. \a next: the creature of the current leg, null when that one is drawn. \a waits: it waits already.
+    /// \a heldMs: the gather's waits.
+    static BotShelterPlan::DrawPause DrawPauses(Player* tank, bool fights, bool legsLeft, Unit* next, float reachYd, std::vector<Position> const& trail,
+        bool waits, uint32 heldMs, uint32 now, Position& spot);
     /// The shelter spot of \a member, a non-tank member, while it fights \a target: true with the spot when the member
     /// stands there (every ranged member and healer; a melee member whose target stands outside the shelter or in a ground
     /// hazard). False leaves the member's posture in charge.

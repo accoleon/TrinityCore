@@ -214,6 +214,9 @@ private:
     static uint32 FindChain(Player* tank, BotDungeonMgr::Run& run, std::vector<uint64>& spawns);
     static void MakePlan(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, uint32 now);
     static void Advance(BotInstanceController& controller, BotOrder::Board& board, Player* tank, BotDungeonMgr::Run& run, uint32 now);
+    /// Whether an instance hazard interrupts the draw (`BotShelterOrders::DrawPauses`): the puller waits it out with what it drew
+    /// (`BotPullJail::Wait::Cover`) and goes on with the legs left.
+    static bool PausesInGather(BotOrder::Board& board, Player* tank, BotDungeonMgr::Run& run, uint32 now);
     /// Carries out what the party's seek for shelter changes in the gather in progress (`BotShelterPlan::SeekInGather`): true when the gather ended.
     static bool SeeksInGather(BotOrder::Board& board, Player* tank, BotDungeonMgr::Run& run, uint32 now);
     /// Whether the puller of a `Tank` stand, its last pack drawn, brings the gather away from where it stands: a creature that is no part of

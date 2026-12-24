@@ -835,6 +835,7 @@ namespace
         run.Pull.WalkCheckMs = 0;
         run.Pull.WalkRoundMs = 0;
         run.Pull.Jail = {};
+        run.Pull.WalkLowMs = 0;
         run.Pull.WalkSecureSinceMs = 0;
         run.Pull.WalkSecureSpentMs = 0;
         run.Pull.WalkSecureLeg = 0;
@@ -1831,13 +1832,14 @@ namespace
     }
 
     /// The puller while it waits before a jailer's leg: in its shelter when the party seeks one (the gather otherwise keeps the
-    /// puller out of the posture's shelter walk), else where it stands, on the creatures it drew.
+    /// puller out of the posture's shelter walk), else where it stands, on the creatures it drew. A draw a hazard interrupts has its own place.
     bool JailStand(Player* tank, Run& run, uint32 now, bool movementOverridden)
     {
         if (movementOverridden)
             return true;
-        float x = 0.0f, y = 0.0f, z = 0.0f;
-        if (BotShelterOrders::TankSpot(tank, x, y, z) && tank->GetExactDist2d(x, y) > 1.5f)
+        bool const cover = run.Pull.Jail.Wait == BotPullJail::Wait::Cover;
+        float x = run.Pull.Jail.CoverPos.GetPositionX(), y = run.Pull.Jail.CoverPos.GetPositionY(), z = run.Pull.Jail.CoverPos.GetPositionZ();
+        if ((cover || BotShelterOrders::TankSpot(tank, x, y, z)) && tank->GetExactDist2d(x, y) > 1.5f)
         {
             MotionMaster* const motion = tank->GetMotionMaster();
             if ((motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != POINT_MOTION_TYPE || !tank->isMoving())
@@ -2986,6 +2988,62 @@ bool BotPullApproachOrders::LeavesFight(Player* tank)
     return entry->Pull.LeaveWalkMs && getMSTimeDiff(entry->Pull.LeaveWalkMs, now) < LEAVE_WALK_MS;
 }
 
+bool BotPullApproachOrders::PausesInGather(BotOrder::Board& board, Player* tank, Run& run, uint32 now)
+{
+    using BotShelterPlan::DrawPause;
+    auto& jail = run.Pull.Jail;
+    bool const paused = jail.Wait == BotPullJail::Wait::Cover;
+    DrawPause pause = DrawPause::None;
+    Position spot;
+    if (run.Pull.WalkCarryBoss.IsEmpty() && !run.Pull.WalkRegroup && run.Pull.WalkLegIdx < run.Pull.WalkLegs.size() && tank->IsInCombat())
+    {
+        auto const undrawn = [&](ObjectGuid const& guid) -> Creature*
+        {
+            Creature* const creature = ObjectAccessor::GetCreature(*tank, guid);
+            return creature && creature->IsAlive() && !run.Chain.ChainSkipped.count(guid) && !BotDungeonMgr::FightsParty(creature, tank->GetGroup()) ? creature : nullptr;
+        };
+        bool const left = std::any_of(run.Pull.WalkLegs.begin() + run.Pull.WalkLegIdx, run.Pull.WalkLegs.end(),
+            [&](WalkLeg const& leg) { return undrawn(leg.Target) != nullptr; });
+        pause = BotShelterOrders::DrawPauses(tank, BotPrepOrders::FightsBesidesLeftover(run, tank), left, undrawn(run.Pull.WalkLegs[run.Pull.WalkLegIdx].Target),
+            BotTankTools::GatherTag(tank).RangeYd, run.Chain.ChainTrail, paused, jail.HeldMs, now, spot);
+    }
+    if (paused)
+        jail.HeldMs += jail.TickMs ? getMSTimeDiff(jail.TickMs, now) : 0;
+    if (pause == DrawPause::None && !paused)
+        return false;
+    jail.TickMs = now;
+    if (paused != (pause != DrawPause::None))
+        RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", paused ? "pause_end" : "pause").Str("why", pause == DrawPause::Shelter ? "shelter"
+            : pause == DrawPause::Edge ? "steps_back" : pause == DrawPause::Here ? "hazard_edge" : "passed").UInt("chain", run.Chain.ChainId)
+            .UInt("leg", run.Pull.WalkLegIdx).UInt("legs", run.Pull.WalkLegs.size()).Real("spot_yd", tank->GetExactDist2d(spot)).UInt("held_ms", jail.HeldMs)
+            .Real("tank_hp_pct", tank->GetHealthPct()).Real("seconds", getMSTimeDiff(run.Chain.ChainStartMs, now) / 1000.0).Emit();
+    if (pause == DrawPause::None)
+    {
+        jail.Wait = BotPullJail::Wait::None;
+        return false;
+    }
+    if (!paused)
+    {
+        // The leg's way is planned anew from where the wait ends.
+        CloseOrder(board, run, OrderState::Cancelled, Reason::OtherOrder, now);
+        WalkLeg& leg = run.Pull.WalkLegs[run.Pull.WalkLegIdx];
+        leg.Waypoints.clear();
+        leg.ReachYd = 0.0f;
+        run.Pull.WalkHoldSinceMs = 0;
+        run.Pull.WalkCheckMs = 0;
+        jail.Wait = BotPullJail::Wait::Cover;
+        if (tank->isMoving() && BotAI::MayMoveBot(tank, MoveOwner::Run, "pull_draw_pause"))
+        {
+            tank->GetMotionMaster()->MoveIdle();
+            tank->StopMoving();
+        }
+    }
+    // Outside the reach it keeps the place it stopped at or stepped back to.
+    if (!paused || pause != DrawPause::Here)
+        jail.CoverPos = spot;
+    return true;
+}
+
 bool BotPullApproachOrders::SeeksInGather(BotOrder::Board& board, Player* tank, Run& run, uint32 now)
 {
     // A pack carried to a boss closes at the boss, and a puller nothing attacks walks to its shelter by its own order.
@@ -3047,8 +3105,13 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
             run.Chain.ContactMs = now ? now : 1;
             run.Chain.ContactHeldMs = run.Pull.Jail.HeldMs;
         }
+        if (!BotPullApproach::StopsDraw(tank->GetHealthPct(), -1.0f))
+            run.Pull.WalkLowMs = 0;
+        else if (!run.Pull.WalkLowMs)
+            run.Pull.WalkLowMs = now ? now : 1;
+        uint32 const lowMs = run.Pull.WalkLowMs ? getMSTimeDiff(run.Pull.WalkLowMs, now) : 0;
         char const* const stop = BotPullChainRules::GatherSpent(BotPullChainOrders::ClockOf(run, now)) ? "timeout"
-            : BotPullApproach::StopsDraw(tank->GetHealthPct(), summonerYd) ? "tank_health"
+            : BotPullApproach::EndsDraw(tank->GetHealthPct(), summonerYd, lowMs) ? "tank_health"
             : StopsForJoined(controller, tank, run, now) ? "joined" : nullptr;
         if (stop && !run.Pull.WalkRegroup && run.Pull.WalkLegIdx < run.Pull.WalkLegs.size())
         {
@@ -3062,7 +3125,7 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
         }
         // Its health would stop the drawing but for the summoner: that one is next, and the rest is left once it is drawn.
         else if (!run.Pull.WalkRegroup && summonerLeg != run.Pull.WalkLegIdx && summonerLeg < run.Pull.WalkLegs.size()
-            && BotPullApproach::StopsDraw(tank->GetHealthPct(), -1.0f))
+            && BotPullApproach::EndsDraw(tank->GetHealthPct(), -1.0f, lowMs))
         {
             RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "summoner_next").UInt("chain", run.Chain.ChainId)
                 .UInt("leg", run.Pull.WalkLegIdx).UInt("summoner_leg", uint32(summonerLeg)).UInt("legs", run.Pull.WalkLegs.size())
@@ -3071,7 +3134,7 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
             auto const first = run.Pull.WalkLegs.begin() + run.Pull.WalkLegIdx, leg = run.Pull.WalkLegs.begin() + summonerLeg;
             std::rotate(first, leg, leg + 1);
         }
-        if (SeeksInGather(board, tank, run, now))
+        if (PausesInGather(board, tank, run, now) || SeeksInGather(board, tank, run, now))
             return;
     }
     else if (BringsBoss(run))

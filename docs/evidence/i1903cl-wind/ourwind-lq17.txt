@@ -1,0 +1,546 @@
+== lq17 key 1 t0 736 joins [0, 0, 17, 18, 18, 24, 24, 30, 84, 84, 84, 90, 91, 91, 103, 103, 103, 109, 109]
+     -0.0 draw  cast_result=0 entry=241809 name=Curious Yearling spawn_id=12195035 leg=0 spell=43265 with=area moving=True distance=29.9 wait_yd=118.3 tank_hp_pct=100
+     +0.1 target  entry=241808 name=Territorial Matriarch spawn_id=12195041 order=1 distance=65.6 waypoints_n=5 hold=False
+     +6.7 draw  cast_result=0 entry=241808 name=Territorial Matriarch spawn_id=12195041 leg=1 spell=49576 with=tool moving=True distance=44.7 wait_yd=110.9 tank_hp_pct=100
+     +7.6 target  entry=241874 name=Frostfang spawn_id=12195047 order=2 distance=75.7 waypoints_n=4 hold=False
+     +8.8 party_approach  x=4261.1 y=-5590.2 stand_yd=184.0 tank_yd=19.0 trail_idx=71 own_left=3 drawn=6 drawn_keep_yd=12
+     +9.8 party_approach  x=4264.2 y=-5590.2 stand_yd=181.4 tank_yd=22.3 trail_idx=72 own_left=3 drawn=6 drawn_keep_yd=12
+    +10.3 party_approach  x=4267.2 y=-5590.0 stand_yd=178.6 tank_yd=22.6 trail_idx=73 own_left=3 drawn=6 drawn_keep_yd=12
+    +11.3 party_approach  x=4271.1 y=-5596.8 stand_yd=178.2 tank_yd=26.9 trail_idx=76 own_left=3 drawn=6 drawn_keep_yd=12
+    +12.3 party_approach  x=4274.1 y=-5597.1 stand_yd=175.7 tank_yd=31.6 trail_idx=77 own_left=3 drawn=6 drawn_keep_yd=12
+    +12.8 party_approach  x=4277.1 y=-5596.4 stand_yd=172.8 tank_yd=32.5 trail_idx=78 own_left=3 drawn=6 drawn_keep_yd=12
+    +13.8 party_approach  x=4279.8 y=-5595.0 stand_yd=169.8 tank_yd=37.2 trail_idx=79 own_left=3 drawn=6 drawn_keep_yd=12
+    +14.8 party_approach  x=4311.9 y=-5589.6 stand_yd=139.7 tank_yd=12.0 trail_idx=90 own_left=3 drawn=6 drawn_keep_yd=12
+    +15.3 party_approach  x=4314.9 y=-5589.1 stand_yd=137.0 tank_yd=12.0 trail_idx=91 own_left=3 drawn=6 drawn_keep_yd=12
+    +15.8 party_approach  x=4317.9 y=-5588.6 stand_yd=134.2 tank_yd=12.4 trail_idx=92 own_left=3 drawn=6 drawn_keep_yd=12
+    +16.3 party_approach  x=4320.9 y=-5588.9 stand_yd=131.9 tank_yd=13.0 trail_idx=93 own_left=3 drawn=6 drawn_keep_yd=12
+    +16.8 party_approach  x=4323.9 y=-5589.2 stand_yd=129.7 tank_yd=14.0 trail_idx=94 own_left=3 drawn=6 drawn_keep_yd=12
+    +17.2 draw  cast_result=0 entry=241874 name=Frostfang spawn_id=12195047 leg=2 spell=195292 with=strike moving=True distance=31.9 wait_yd=17.1 tank_hp_pct=100
+    +17.3 party_approach  x=4328.2 y=-5593.1 stand_yd=128.8 tank_yd=12.8 trail_idx=96 own_left=3 drawn=7 drawn_keep_yd=12
+    +17.8 party_approach  x=4329.9 y=-5595.7 stand_yd=129.2 tank_yd=13.6 trail_idx=97 own_left=3 drawn=7 drawn_keep_yd=12
+    +18.0 joined  leg=2 joined=2 fighting=11 undrawn=6 chance=0.3 proj_kill_s=82 stops=False
+    +18.3 shelter seek warning wind 4000
+    +18.3 party_approach  x=4330.4 y=-5598.7 stand_yd=130.8 tank_yd=12.9 trail_idx=98 own_left=3 drawn=9 drawn_keep_yd=12
+    +18.8 party_approach  x=4330.1 y=-5601.7 stand_yd=133.1 tank_yd=13.5 trail_idx=99 own_left=3 drawn=9 drawn_keep_yd=12
+    +18.9 target  entry=241874 name=Frostfang spawn_id=12195051 order=3 distance=55.0 waypoints_n=0 hold=False
+    +19.3 party_approach  x=4330.2 y=-5604.8 stand_yd=135.1 tank_yd=12.5 trail_idx=100 own_left=3 drawn=9 drawn_keep_yd=12
+    +19.9 party_approach  x=4330.5 y=-5607.8 stand_yd=137.0 tank_yd=13.5 trail_idx=101 own_left=3 drawn=9 drawn_keep_yd=12
+    +20.9 party_approach  x=4332.6 y=-5609.9 stand_yd=137.1 tank_yd=18.2 trail_idx=102 own_left=3 drawn=9 drawn_keep_yd=12
+    +21.4 party_approach  x=4337.3 y=-5613.7 stand_yd=136.8 tank_yd=18.5 trail_idx=104 own_left=3 drawn=9 drawn_keep_yd=12
+    +21.9 party_approach  x=4340.1 y=-5612.5 stand_yd=134.0 tank_yd=19.4 trail_idx=105 own_left=3 drawn=9 drawn_keep_yd=12
+    +22.4 party_approach  x=4345.7 y=-5610.2 stand_yd=128.6 tank_yd=17.3 trail_idx=107 own_left=3 drawn=9 drawn_keep_yd=12
+    +22.9 party_approach  x=4348.5 y=-5609.0 stand_yd=126.0 tank_yd=18.1 trail_idx=108 own_left=3 drawn=9 drawn_keep_yd=12
+    +23.4 party_approach  x=4351.3 y=-5607.8 stand_yd=123.3 tank_yd=19.0 trail_idx=109 own_left=3 drawn=9 drawn_keep_yd=12
+    +23.9 party_approach  x=4356.9 y=-5605.5 stand_yd=118.0 tank_yd=16.9 trail_idx=111 own_left=3 drawn=9 drawn_keep_yd=12
+    +24.0 draw  cast_result=0 entry=241874 name=Frostfang spawn_id=12195051 leg=3 spell=195292 with=strike moving=True distance=15.0 wait_yd=17.6 tank_hp_pct=69.8
+    +24.4 target  entry=241872 name=Frigid Mauler spawn_id=12195052 order=4 distance=75.1 waypoints_n=4 hold=False
+    +24.4 party_approach  x=4359.7 y=-5604.3 stand_yd=115.4 tank_yd=17.8 trail_idx=112 own_left=3 drawn=11 drawn_keep_yd=12
+    +24.5 stop tank_health leg=4 legs=6 tank_hp_pct=36.6 wait_yd=17.9
+    +24.5 regroup  wait_yd=100.2 wait_x=4427.0 wait_y=-5510.5 waypoints_n=2 way_found=True
+    +28.8 stop shelter leg=6 legs=6 stands=False shelter_yd=33.3 tank_hp_pct=97.0
+    +28.8 regroup  wait_yd=33.3 wait_x=4402.7 wait_y=-5531.5 waypoints_n=1 way_found=True
+    +29.8 stand_area  spell=43265 cast_result=0 following=11 stand_s=2.1 tank_hp_pct=93.6
+    +29.8 stand_clear  x=4402.7 y=-5531.5 tank_yd=23.4 tank_hp_pct=93.6
+    +30.8 stand_area  spell=43265 cast_result=0 following=13 stand_s=1.1 tank_hp_pct=98.8
+    +32.2 stand  kind=party members_yd=1.3 wait_x=4402.7 wait_y=-5531.5 x=4402.3 y=-5532.7 fighting=12 tank_hp_pct=96.8
+    +32.2 collapse_begin  fighting=12 near=0 far_yd=157.1 far_entry=241874 tank_hp_pct=96.8
+    +33.6 shelter calm calm wind 38665
+    +40.2 collapse_bound  fighting=12 near=7 far_yd=148.0 far_entry=241809 stand_ms=8029 turns=0 tank_hp_pct=100
+    +40.2 shelter  pull_n=9 pack=14 alive=14 dropped=3 joined=2 skipped=0 tank_hp_pct=100 stop_yd=173.4 wait_yd=9.3 trail=118 wait_idx=112
+    +66.5 shelter seek calm wind 5770
+    +68.5 shelter seek warning wind 3762
+    +83.5 shelter calm calm wind 38694
+    +83.7 goes_there  route_pull=21 creatures=3 beside=9
+    +83.7 stand_patrol  kind=tank from_x=4435.7 from_y=-5515.5 x=4431.4 y=-5513 moved_yd=5.0 patrol_sec=36.5 until_sec=37.3 spawn_id=12195065 tested=6
+    +83.7 stand_plan  kind=party x=4431.4 y=-5513 stand_yd=32.8 fight_x=4431.4 fight_y=-5513 clear=True patrol_sec=36.5 tags=0 tagger=
+    +83.7 target  entry=241872 name=Frigid Mauler spawn_id=12195057 order=0 distance=35.5 waypoints_n=2 hold=False
+    +84.4 draw  cast_result=0 entry=241872 name=Frigid Mauler spawn_id=12195057 leg=0 spell=56222 with=tool moving=False distance=32.5 wait_yd=5.2 tank_hp_pct=100
+    +85.5 regroup  wait_yd=27.0 wait_x=4431.4 wait_y=-5513 waypoints_n=1 way_found=True
+    +85.5 stand_clear  x=4431.4 y=-5513 tank_yd=26.9 tank_hp_pct=74.2
+    +85.9 stand_area  spell=43265 cast_result=0 following=11 stand_s=2.0 tank_hp_pct=75.3
+    +86.8 stand_area  spell=43265 cast_result=0 following=12 stand_s=1.1 tank_hp_pct=100
+    +87.3 stand  kind=party members_yd=6.9 wait_x=4431.4 wait_y=-5513 x=4425.9 y=-5517.3 fighting=3 tank_hp_pct=100
+    +87.3 collapse_begin  fighting=3 near=2 far_yd=8.7 far_entry=241911 tank_hp_pct=100
+    +87.5 collapsed  fighting=3 near=3 far_yd=0 far_entry=0 stand_ms=203 turns=0 tank_hp_pct=100
+    +87.5 gathered  pull_n=10 pack=12 alive=12 dropped=0 joined=9 skipped=0 tank_hp_pct=100 stop_yd=26.7 wait_yd=6.2 trail=3 wait_idx=0
+    +88.7 begin  spawns=9 living=9 added=6 pack=9 tank_hp_pct=89.2 x=4427.9 y=-5515.4
+    +88.7 stand_patrol  kind=tank from_x=4460.1 from_y=-5458 x=4500.8 y=-5537.2 moved_yd=89.1 patrol_sec=27.9 until_sec=157.8 spawn_id=12195070 tested=45
+    +88.7 stand_plan  kind=party x=4500.8 y=-5537.2 stand_yd=76.1 fight_x=4500.8 fight_y=-5537.2 clear=True patrol_sec=27.9 tags=0 tagger=
+    +88.7 target  entry=241874 name=Frostfang spawn_id=12195059 order=0 distance=48.2 waypoints_n=0 hold=False
+    +90.2 party_approach  x=4430.9 y=-5515.7 stand_yd=73.1 tank_yd=13.4 trail_idx=1 own_left=2 drawn=1 drawn_keep_yd=12
+    +90.7 party_approach  x=4437.0 y=-5516.3 stand_yd=67.1 tank_yd=12.8 trail_idx=3 own_left=2 drawn=1 drawn_keep_yd=12
+    +91.2 party_approach  x=4443.2 y=-5516.8 stand_yd=61.1 tank_yd=12.1 trail_idx=5 own_left=2 drawn=3 drawn_keep_yd=12
+    +91.7 party_approach  x=4446.3 y=-5517.1 stand_yd=58.1 tank_yd=14.6 trail_idx=6 own_left=2 drawn=3 drawn_keep_yd=12
+    +91.7 target  entry=241869 name=Avatar of Determination spawn_id=12195065 order=1 distance=69.6 waypoints_n=1 hold=False
+    +92.7 party_approach  x=4452.4 y=-5517.7 stand_yd=52.2 tank_yd=14.6 trail_idx=8 own_left=2 drawn=3 drawn_keep_yd=12
+    +93.7 party_approach  x=4461.6 y=-5517.7 stand_yd=43.8 tank_yd=19.2 trail_idx=11 own_left=2 drawn=3 drawn_keep_yd=12
+    +94.6 jail_wait party entry=241869 name=Avatar of Determination spawn_id=12195065 leg=1 leg_jails=True jailer_fights=False leg_yd=37.1 dealers=3 near=0 close=0 party_ms=0 held_ms=0 under_way=False prison_ms=-1 prisoned=False tank_hp
+   +0:(4246,-5598) 100% n2   +6:(4263,-5590) 100% n2   +12:(4301,-5591) 100% n2   +18:(4331,-5609) 100% n5   +24:(4372,-5599) 70% n5   +30:(4397,-5555) 94% n8   +36:(4398,-5531) 100% n8   +42:(4395,-5527) 100% n8   +48:(4395,-5527) 100% n8   +54:(4397,-5525) 100% n8   +60:(4404,-5523) 100% n8   +66:(4404,-5523) 100% n8   +72:(4403,-5530) 90% n8   +78:(4403,-5530) 88% n8   +84:(4404,-5531) 100% n8   +90:(4440,-5517) 100% n11   +96:(4469,-5492) 100% n14
+== lq17 key 2 t0 893 joins [0, 0, 14, 14, 14, 16, 16, 85, 87, 87, 87, 149, 149, 149]
+     -0.0 draw  cast_result=0 entry=241809 name=Curious Yearling spawn_id=12195035 leg=0 spell=43265 with=area moving=True distance=27.7 wait_yd=47.6 tank_hp_pct=100
+     +0.0 target  entry=241808 name=Territorial Matriarch spawn_id=12195041 order=1 distance=65.9 waypoints_n=4 hold=False
+     +2.1 target  entry=241808 name=Territorial Matriarch spawn_id=12195041 order=1 distance=55.0 waypoints_n=6 hold=False
+     +2.4 party_approach  x=4251.0 y=-5609.7 stand_yd=202.0 tank_yd=13.7 trail_idx=47 own_left=3 drawn=5 drawn_keep_yd=12
+     +2.9 party_approach  x=4253.3 y=-5611.7 stand_yd=201.1 tank_yd=14.4 trail_idx=48 own_left=3 drawn=5 drawn_keep_yd=12
+     +3.4 party_approach  x=4255.4 y=-5613.8 stand_yd=200.3 tank_yd=15.0 trail_idx=49 own_left=3 drawn=5 drawn_keep_yd=12
+     +4.0 target  entry=241808 name=Territorial Matriarch spawn_id=12195041 order=1 distance=50.1 waypoints_n=2 hold=False
+     +4.4 party_approach  x=4257.9 y=-5615.6 stand_yd=199.2 tank_yd=18.3 trail_idx=50 own_left=3 drawn=5 drawn_keep_yd=12
+     +5.4 party_approach  x=4260.5 y=-5617.2 stand_yd=197.8 tank_yd=21.7 trail_idx=51 own_left=3 drawn=5 drawn_keep_yd=12
+     +5.6 draw  cast_result=0 entry=241808 name=Territorial Matriarch spawn_id=12195041 leg=1 spell=49576 with=tool moving=True distance=36.5 wait_yd=22.8 tank_hp_pct=100.0
+     +5.9 party_approach  x=4262.6 y=-5619.4 stand_yd=197.2 tank_yd=19.2 trail_idx=52 own_left=3 drawn=6 drawn_keep_yd=12
+     +6.1 target  entry=241874 name=Frostfang spawn_id=12195047 order=2 distance=58.3 waypoints_n=5 hold=False
+     +8.0 party_approach  x=4264.8 y=-5621.5 stand_yd=196.6 tank_yd=28.0 trail_idx=53 own_left=3 drawn=6 drawn_keep_yd=12
+     +8.5 party_approach  x=4269.1 y=-5625.7 stand_yd=195.5 tank_yd=32.8 trail_idx=55 own_left=3 drawn=6 drawn_keep_yd=12
+     +9.0 party_approach  x=4275.0 y=-5625.8 stand_yd=190.9 tank_yd=34.3 trail_idx=57 own_left=3 drawn=6 drawn_keep_yd=12
+     +9.5 party_approach  x=4278.0 y=-5625.3 stand_yd=188.1 tank_yd=37.1 trail_idx=58 own_left=3 drawn=6 drawn_keep_yd=12
+    +10.0 party_approach  x=4279.7 y=-5621.2 stand_yd=184.2 tank_yd=36.9 trail_idx=60 own_left=3 drawn=6 drawn_keep_yd=12
+    +10.2 joined  leg=2 joined=2 fighting=8 undrawn=9 chance=0.4 proj_kill_s=91 stops=False
+    +10.5 party_approach  x=4281.2 y=-5618.5 stand_yd=181.5 tank_yd=38.7 trail_idx=61 own_left=3 drawn=6 drawn_keep_yd=12
+    +11.0 party_approach  x=4282.8 y=-5615.9 stand_yd=178.6 tank_yd=40.6 trail_idx=62 own_left=3 drawn=6 drawn_keep_yd=12
+    +11.5 party_approach  x=4284.4 y=-5613.3 stand_yd=175.8 tank_yd=41.8 trail_idx=63 own_left=3 drawn=6 drawn_keep_yd=12
+    +12.0 party_approach  x=4286.1 y=-5607.5 stand_yd=171.1 tank_yd=40.6 trail_idx=65 own_left=3 drawn=6 drawn_keep_yd=12
+    +12.5 party_approach  x=4290.3 y=-5603.1 stand_yd=165.1 tank_yd=38.9 trail_idx=67 own_left=3 drawn=6 drawn_keep_yd=12
+    +13.0 party_approach  x=4292.4 y=-5600.8 stand_yd=162.1 tank_yd=40.4 trail_idx=68 own_left=3 drawn=6 drawn_keep_yd=12
+    +13.5 party_approach  x=4296.4 y=-5596.3 stand_yd=156.3 tank_yd=37.7 trail_idx=70 own_left=3 drawn=6 drawn_keep_yd=12
+    +13.7 shelter seek warning wind 4000
+    +13.8 draw  cast_result=0 entry=241874 name=Frostfang spawn_id=12195047 leg=2 spell=43265 with=area moving=True distance=29.9 wait_yd=38.9 tank_hp_pct=99.7
+    +13.8 target  entry=241874 name=Frostfang spawn_id=12195051 order=3 distance=55.5 waypoints_n=0 hold=False
+    +14.0 party_approach  x=4299.2 y=-5595.1 stand_yd=153.3 tank_yd=38.3 trail_idx=71 own_left=3 drawn=9 drawn_keep_yd=12
+    +14.5 party_approach  x=4302.1 y=-5594.3 stand_yd=150.4 tank_yd=40.4 trail_idx=72 own_left=3 drawn=9 drawn_keep_yd=12
+    +15.0 party_approach  x=4307.9 y=-5592.5 stand_yd=144.7 tank_yd=40.1 trail_idx=74 own_left=3 drawn=9 drawn_keep_yd=12
+    +15.5 party_approach  x=4310.9 y=-5591.6 stand_yd=141.7 tank_yd=41.0 trail_idx=75 own_left=3 drawn=9 drawn_keep_yd=12
+    +16.0 party_approach  x=4313.7 y=-5590.7 stand_yd=138.8 tank_yd=41.9 trail_idx=76 own_left=3 drawn=9 drawn_keep_yd=12
+    +16.3 draw  cast_result=0 entry=241874 name=Frostfang spawn_id=12195051 leg=3 spell=56222 with=tool moving=True distance=31.8 wait_yd=44.0 tank_hp_pct=100
+    +16.5 party_approach  x=4316.6 y=-5589.8 stand_yd=135.9 tank_yd=41.6 trail_idx=77 own_left=3 drawn=11 drawn_keep_yd=12
+    +17.0 party_approach  x=4322.2 y=-5592.1 stand_yd=132.8 tank_yd=31.7 trail_idx=79 own_left=3 drawn=11 drawn_keep_yd=12
+    +17.3 target  entry=241872 name=Frigid Mauler spawn_id=12195052 order=4 distance=93.2 waypoints_n=0 hold=False
+    +17.4 stop hazard_edge leg=4 legs=6 stands=False shelter_yd=0 tank_hp_pct=82.5
+    +17.4 stand  kind=party members_yd=0 wait_x=4350.7 wait_y=-5599.2 x=4350.7 y=-5599.2 fighting=11 tank_hp_pct=82.5
+    +17.4 collapse_begin  fighting=11 near=6 far_yd=25.2 far_entry=241874 tank_hp_pct=82.5
+    +18.4 collapsed  fighting=11 near=9 far_yd=15.0 far_entry=241874 stand_ms=914 turns=0 tank_hp_pct=100
+    +18.4 shelter  pull_n=12 pack=13 alive=13 dropped=4 joined=2 skipped=0 tank_hp_pct=100 stop_yd=167.6 wait_yd=1.9 trail=96 wait_idx=79
+    +29.0 shelter calm calm wind 38676
+    +61.6 shelter seek calm wind 6000
+    +63.7 shelter seek warning wind 3992
+    +79.0 shelter calm calm wind 38669
+    +79.4 begin  spawns=15 living=9 added=8 pack=9 tank_hp_pct=100 x=4349.4 y=-5592.4
+    +79.4 stand_patrol  kind=tank from_x=4435.7 from_y=-5515.5 x=4427.0 y=-5510.5 moved_yd=10.0 patrol_sec=38.6 until_sec=102.0 spawn_id=12195065 tested=18
+    +79.4 stand_plan  kind=party x=4427.0 y=-5510.5 stand_yd=112.8 fight_x=4427.0 fight_y=-5510.5 clear=True patrol_sec=38.6 tags=0 tagger=
+    +79.4 target  entry=241872 name=Frigid Mauler spawn_id=12195052 order=3 distance=89.1 waypoints_n=0 hold=False
+    +82.9 party_approach  x=4367.2 y=-5575.5 stand_yd=88.3 tank_yd=12.8 trail_idx=8 own_left=3 drawn=1 drawn_keep_yd=12
+    +83.4 party_approach  x=4371.8 y=-5571.4 stand_yd=82.2 tank_yd=12.0 trail_idx=10 own_left=3 drawn=1 drawn_keep_yd=12
+    +83.9 party_approach  x=4374.1 y=-5569.4 stand_yd=79.2 tank_yd=14.1 trail_idx=11 own_left=3 drawn=1 drawn_keep_yd=12
+    +84.4 party_approach  x=4378.7 y=-5565.4 stand_yd=73.1 tank_yd=13.2 trail_idx=13 own_left=3 drawn=1 drawn_keep_yd=12
+    +84.5 draw  cast_result=0 entry=241872 name=Frigid Mauler spawn_id=12195052 leg=3 spell=56222 with=tool moving=True distance=32.9 wait_yd=14.1 tank_hp_pct=100
+    +84.5 target  entry=241872 name=Frigid Mauler spawn_id=12195057 order=4 distance=62.0 waypoints_n=2 hold=False
+    +84.9 party_approach  x=4383.3 y=-5561.3 stand_yd=67.0 tank_yd=12.3 trail_idx=15 own_left=3 drawn=1 drawn_keep_yd=12
+    +85.4 target  entry=241872 name=Frigid Mauler spawn_id=12195057 order=4 distance=52.7 waypoints_n=3 hold=False
+    +85.4 party_approach  x=4385.6 y=-5559.3 stand_yd=64.0 tank_yd=14.6 trail_idx=16 own_left=3 drawn=1 drawn_keep_yd=12
+    +85.7 target  entry=241872 name=Frigid Mauler spawn_id=12195057 order=4 distance=50.1 waypoints_n=1 hold=False
+    +86.4 party_approach  x=4391.5 y=-5552.4 stand_yd=55.0 tank_yd=13.8 trail_idx=19 own_left=3 drawn=1 drawn_keep_yd=12
+    +86.9 party_approach  x=4393.0 y=-5549.8 stand_yd=52.0 tank_yd=16.6 trail_idx=20 own_left=3 drawn=1 drawn_keep_yd=12
+    +87.1 draw  cast_result=0 entry=241872 name=Frigid Mauler spawn_id=12195057 leg=4 spell=49576 with=tool moving=False distance=41.1 wait_yd=17.7 tank_hp_pct=100
+    +87.6 regroup  wait_yd=40.7 wait_x=4427.0 wait_y=-5510.5 waypoints_n=1 way_found=True
+    +87.6 stand_clear  x=4427.0 y=-5510.5 tank_yd=40.7 tank_hp_pct=100
+    +89.5 stand_area  spell=43265 cast_result=0 following=4 stand_s=1.8 tank_hp_pct=97.5
+    +90.8 stand  kind=party members_yd=7.2 wait_x=4427.0 wait_y=-5510.5 x=4424.2 y=-5517.1 fighting=4 tank_hp_pct=94.0
+    +90.8 collapse_begin  fighting=4 near=1 far_yd=17.0 far_entry=241872 tank_hp_pct=94.0
+    +92.8 collapsed  fighting=4 near=4 far_yd=0 far_entry=0 stand_ms=1967 turns=0 tank_hp_pct=100.0
+    +92.8 gathered  pull_n=13 pack=9 alive=4 dropped=0 joined=0 skipped=0 tank_hp_pct=100.0 stop_yd=104.9 wait_yd=8.0 trail=27 wait_idx=20
+   +0:(4246,-5603) 100% n2   +6:(4283,-5622) 100% n2   +12:(4321,-5591) 100% n2   +18:(4351,-5599) 82% n7   +24:(4349,-5596) 100% n7   +30:(4349,-5596) 99% n7   +36:(4349,-5593) 100% n7   +42:(4349,-5592) 100% n7   +48:(4349,-5592) 100% n7   +54:(4349,-5592) 100% n7   +60:(4349,-5592) 100% n7   +66:(4349,-5592) 100% n7   +72:(4349,-5592) 100% n6   +78:(4349,-5592) 98% n5   +84:(4382,-5562) 100% n0   +90:(4419,-5529) 81% n4   +96:(4419,-5515) 100% n4
+== lq17 key 3 t0 811 joins [0, 0, 15, 15, 15, 20, 20, 26, 37, 37, 37, 142, 142, 142]
+     -0.0 draw  cast_result=0 entry=241809 name=Curious Yearling spawn_id=12195035 leg=0 spell=43265 with=area moving=True distance=29.9 wait_yd=74.4 tank_hp_pct=100
+     +0.1 target  entry=241808 name=Territorial Matriarch spawn_id=12195041 order=1 distance=65.4 waypoints_n=5 hold=False
+     +2.2 target  entry=241808 name=Territorial Matriarch spawn_id=12195041 order=1 distance=58.3 waypoints_n=6 hold=False
+     +3.8 target  entry=241808 name=Territorial Matriarch spawn_id=12195041 order=1 distance=51.7 waypoints_n=3 hold=False
+     +5.5 draw  cast_result=0 entry=241808 name=Territorial Matriarch spawn_id=12195041 leg=1 spell=49576 with=tool moving=True distance=39.5 wait_yd=105.9 tank_hp_pct=100
+     +6.1 target  entry=241874 name=Frostfang spawn_id=12195047 order=2 distance=59.5 waypoints_n=5 hold=False
+     +9.2 party_approach  x=4280.6 y=-5624.8 stand_yd=185.7 tank_yd=30.1 trail_idx=72 own_left=3 drawn=6 drawn_keep_yd=12
+     +9.7 party_approach  x=4279.2 y=-5621.1 stand_yd=184.7 tank_yd=32.6 trail_idx=74 own_left=3 drawn=6 drawn_keep_yd=12
+    +10.2 party_approach  x=4281.8 y=-5615.6 stand_yd=179.3 tank_yd=31.3 trail_idx=76 own_left=3 drawn=6 drawn_keep_yd=12
+    +10.7 party_approach  x=4283.2 y=-5612.9 stand_yd=176.6 tank_yd=31.4 trail_idx=77 own_left=3 drawn=6 drawn_keep_yd=12
+    +11.2 party_approach  x=4285.5 y=-5610.9 stand_yd=173.5 tank_yd=32.0 trail_idx=78 own_left=3 drawn=6 drawn_keep_yd=12
+    +11.7 party_approach  x=4287.4 y=-5608.5 stand_yd=170.6 tank_yd=33.4 trail_idx=79 own_left=3 drawn=6 drawn_keep_yd=12
+    +12.2 party_approach  x=4289.2 y=-5606.0 stand_yd=167.7 tank_yd=35.0 trail_idx=80 own_left=3 drawn=6 drawn_keep_yd=12
+    +12.7 party_approach  x=4291.1 y=-5603.7 stand_yd=164.8 tank_yd=36.3 trail_idx=81 own_left=3 drawn=6 drawn_keep_yd=12
+    +13.2 party_approach  x=4293.0 y=-5601.4 stand_yd=161.9 tank_yd=35.9 trail_idx=82 own_left=3 drawn=6 drawn_keep_yd=12
+    +13.7 party_approach  x=4295.0 y=-5599.1 stand_yd=159.0 tank_yd=36.4 trail_idx=83 own_left=3 drawn=6 drawn_keep_yd=12
+    +14.2 party_approach  x=4296.2 y=-5596.3 stand_yd=156.4 tank_yd=37.7 trail_idx=84 own_left=3 drawn=6 drawn_keep_yd=12
+    +14.2 shelter seek warning wind 4000
+    +14.6 joined  leg=2 joined=2 fighting=8 undrawn=9 chance=0.4 proj_kill_s=89.5 stops=False
+    +14.7 party_approach  x=4297.5 y=-5593.6 stand_yd=153.9 tank_yd=38.2 trail_idx=85 own_left=3 drawn=6 drawn_keep_yd=12
+    +15.0 draw  cast_result=0 entry=241874 name=Frostfang spawn_id=12195047 leg=2 spell=56222 with=tool moving=True distance=31.8 wait_yd=39.0 tank_hp_pct=91.3
+    +15.2 target  entry=241874 name=Frostfang spawn_id=12195051 order=3 distance=54.1 waypoints_n=0 hold=False
+    +15.2 party_approach  x=4298.9 y=-5590.8 stand_yd=151.3 tank_yd=39.4 trail_idx=86 own_left=3 drawn=9 drawn_keep_yd=12
+    +15.7 party_approach  x=4301.9 y=-5590.5 stand_yd=148.5 tank_yd=39.9 trail_idx=87 own_left=3 drawn=9 drawn_keep_yd=12
+    +16.2 party_approach  x=4307.9 y=-5589.9 stand_yd=143.1 tank_yd=37.8 trail_idx=89 own_left=3 drawn=9 drawn_keep_yd=12
+    +16.7 party_approach  x=4310.9 y=-5589.5 stand_yd=140.5 tank_yd=38.3 trail_idx=90 own_left=3 drawn=9 drawn_keep_yd=12
+    +17.2 party_approach  x=4313.9 y=-5589.2 stand_yd=137.8 tank_yd=38.9 trail_idx=91 own_left=3 drawn=9 drawn_keep_yd=12
+    +17.7 party_approach  x=4316.9 y=-5588.7 stand_yd=135.1 tank_yd=39.5 trail_idx=92 own_left=3 drawn=9 drawn_keep_yd=12
+    +18.2 party_approach  x=4322.9 y=-5588.3 stand_yd=130.0 tank_yd=37.3 trail_idx=94 own_left=3 drawn=9 drawn_keep_yd=12
+    +18.7 party_approach  x=4325.6 y=-5589.9 stand_yd=128.8 tank_yd=37.6 trail_idx=95 own_left=3 drawn=9 drawn_keep_yd=12
+    +19.2 party_approach  x=4327.6 y=-5592.1 stand_yd=128.7 tank_yd=38.8 trail_idx=96 own_left=3 drawn=9 drawn_keep_yd=12
+    +19.8 party_approach  x=4334.9 y=-5604.8 stand_yd=131.8 tank_yd=35.8 trail_idx=101 own_left=3 drawn=9 drawn_keep_yd=12
+    +20.3 party_approach  x=4337.9 y=-5605.0 stand_yd=129.9 tank_yd=37.0 trail_idx=102 own_left=3 drawn=9 drawn_keep_yd=12
+    +20.5 target  entry=241872 name=Frigid Mauler spawn_id=12195052 order=4 distance=74.0 waypoints_n=1 hold=False
+    +20.8 party_approach  x=4340.9 y=-5604.3 stand_yd=127.4 tank_yd=36.8 trail_idx=103 own_left=3 drawn=11 drawn_keep_yd=12
+    +21.3 party_approach  x=4343.8 y=-5603.5 stand_yd=124.8 tank_yd=35.7 trail_idx=104 own_left=3 drawn=11 drawn_keep_yd=12
+    +21.8 party_approach  x=4349.7 y=-5602.1 stand_yd=119.9 tank_yd=32.4 trail_idx=106 own_left=3 drawn=11 drawn_keep_yd=12
+    +22.3 party_approach  x=4352.7 y=-5601.4 stand_yd=117.4 tank_yd=32.9 trail_idx=107 own_left=3 drawn=11 drawn_keep_yd=12
+    +22.8 party_approach  x=4355.6 y=-5600.6 stand_yd=115.0 tank_yd=34.1 trail_idx=108 own_left=3 drawn=11 drawn_keep_yd=12
+    +23.1 stop tank_health leg=4 legs=6 tank_hp_pct=37.7 wait_yd=36.6
+    +23.1 regroup  wait_yd=79.4 wait_x=4427.0 wait_y=-5510.5 waypoints_n=3 way_found=True
+    +25.3 stop shelter leg=6 legs=6 stands=False shelter_yd=33.5 tank_hp_pct=89.4
+    +25.3 regroup  wait_yd=33.5 wait_x=4402.7 wait_y=-5531.5 waypoints_n=1 way_found=True
+    +26.2 stand_area  spell=43265 cast_result=0 following=13 stand_s=2.1 tank_hp_pct=93.8
+    +26.2 stand_clear  x=4402.7 y=-5531.5 tank_yd=24.5 tank_hp_pct=93.8
+    +27.2 stand_area  spell=43265 cast_result=0 following=14 stand_s=1.2 tank_hp_pct=87.2
+    +28.4 stand  kind=party members_yd=1.4 wait_x=4402.7 wait_y=-5531.5 x=4402.3 y=-5532.9 fighting=12 tank_hp_pct=87.3
+    +28.4 collapse_begin  fighting=12 near=0 far_yd=33.3 far_entry=241874 tank_hp_pct=87.3
+    +29.5 shelter calm calm wind 38677
+    +31.5 collapsed  fighting=12 near=10 far_yd=13.5 far_entry=241874 stand_ms=3045 turns=0 tank_hp_pct=100
+    +31.5 shelter  pull_n=9 pack=14 alive=14 dropped=3 joined=2 skipped=0 tank_hp_pct=100 stop_yd=182.0 wait_yd=2.5 trail=122 wait_idx=108
+    +36.3 goes_there  route_pull=21 creatures=3 beside=14
+    +36.3 stand_patrol  kind=tank from_x=4435.7 from_y=-5515.5 x=4427.0 y=-5510.5 moved_yd=10.0 patrol_sec=22.5 until_sec=94.4 spawn_id=12195065 tested=18
+    +36.3 stand_plan  kind=party x=4427.0 y=-5510.5 stand_yd=29.5 fight_x=4427.0 fight_y=-5510.5 clear=True patrol_sec=22.5 tags=0 tagger=
+    +36.3 target  entry=241872 name=Frigid Mauler spawn_id=12195057 order=0 distance=35.8 waypoints_n=0 hold=False
+    +36.8 draw  cast_result=0 entry=241872 name=Frigid Mauler spawn_id=12195057 leg=0 spell=56222 with=tool moving=False distance=32.4 wait_yd=3.7 tank_hp_pct=100
+    +37.4 regroup  wait_yd=28.8 wait_x=4427.0 wait_y=-5510.5 waypoints_n=3 way_found=True
+    +37.6 stand_clear  x=4427.0 y=-5510.5 tank_yd=27.5 tank_hp_pct=100
+    +42.0 stand_area  spell=43265 cast_result=0 following=17 stand_s=1.3 tank_hp_pct=100
+    +42.4 stand  kind=party members_yd=7.8 wait_x=4427.0 wait_y=-5510.5 x=4421.8 y=-5516.3 fighting=3 tank_hp_pct=100
+    +42.4 collapsed  fighting=3 near=3 far_yd=0 far_entry=0 stand_ms=0 turns=0 tank_hp_pct=100
+    +42.4 gathered  pull_n=10 pack=17 alive=17 dropped=0 joined=14 skipped=0 tank_hp_pct=100 stop_yd=22.3 wait_yd=7.8 trail=3 wait_idx=0
+    +62.3 shelter seek calm wind 5976
+    +64.2 shelter seek warning wind 3970
+    +79.6 shelter calm calm wind 38647
+   +0:(4247,-5598) 100% n2   +6:(4281,-5625) 100% n2   +12:(4314,-5589) 85% n2   +18:(4354,-5601) 95% n5   +24:(4386,-5574) 71% n7   +30:(4402,-5534) 90% n8   +36:(4401,-5524) 100% n8   +42:(4419,-5520) 100% n11   +48:(4428,-5509) 100% n11   +54:(4419,-5508) 92% n11   +60:(4413,-5514) 99% n11   +66:(4422,-5508) 93% n11   +72:(4422,-5508) 100% n11   +78:(4422,-5508) 96% n11   +84:(4422,-5508) 100% n11   +90:(4422,-5508) 100% n11   +96:(4422,-5508) 100% n10
+== lq17 key 4 t0 756 joins [0, 0, 13, 13, 13, 15, 15, 83, 86, 86, 86, 131, 131, 131, 141, 141, 142, 142, 142, 142, 142]
+     -0.0 draw  cast_result=0 entry=241809 name=Curious Yearling spawn_id=12195035 leg=0 spell=43265 with=area moving=True distance=29.9 wait_yd=59.0 tank_hp_pct=100
+     +0.1 target  entry=241808 name=Territorial Matriarch spawn_id=12195041 order=1 distance=65.3 waypoints_n=6 hold=False
+     +3.9 draw  cast_result=0 entry=241808 name=Territorial Matriarch spawn_id=12195041 leg=1 spell=49576 with=tool moving=True distance=44.7 wait_yd=93.3 tank_hp_pct=100
+     +4.5 target  entry=241874 name=Frostfang spawn_id=12195047 order=2 distance=63.1 waypoints_n=5 hold=False
+     +7.4 party_approach  x=4274.2 y=-5624.2 stand_yd=190.5 tank_yd=29.6 trail_idx=58 own_left=3 drawn=6 drawn_keep_yd=12
+     +7.9 party_approach  x=4276.0 y=-5621.7 stand_yd=187.6 tank_yd=32.0 trail_idx=59 own_left=3 drawn=6 drawn_keep_yd=12
+     +8.4 party_approach  x=4278.0 y=-5619.4 stand_yd=184.6 tank_yd=34.0 trail_idx=60 own_left=3 drawn=6 drawn_keep_yd=12
+     +8.9 party_approach  x=4280.1 y=-5617.2 stand_yd=181.6 tank_yd=36.0 trail_idx=61 own_left=3 drawn=6 drawn_keep_yd=12
+     +9.4 party_approach  x=4282.1 y=-5615.0 stand_yd=178.6 tank_yd=37.2 trail_idx=62 own_left=3 drawn=6 drawn_keep_yd=12
+     +9.9 party_approach  x=4284.1 y=-5612.7 stand_yd=175.7 tank_yd=39.0 trail_idx=63 own_left=3 drawn=6 drawn_keep_yd=12
+    +10.4 party_approach  x=4286.0 y=-5607.2 stand_yd=171.0 tank_yd=39.2 trail_idx=65 own_left=3 drawn=6 drawn_keep_yd=12
+    +10.9 party_approach  x=4288.2 y=-5605.1 stand_yd=168.0 tank_yd=40.6 trail_idx=66 own_left=3 drawn=6 drawn_keep_yd=12
+    +11.4 party_approach  x=4290.5 y=-5603.1 stand_yd=165.0 tank_yd=39.4 trail_idx=67 own_left=3 drawn=6 drawn_keep_yd=12
+    +11.9 party_approach  x=4292.8 y=-5601.1 stand_yd=162.0 tank_yd=39.5 trail_idx=68 own_left=3 drawn=6 drawn_keep_yd=12
+    +12.2 shelter seek warning wind 4000
+    +12.4 party_approach  x=4297.3 y=-5597.2 stand_yd=156.1 tank_yd=37.2 trail_idx=70 own_left=3 drawn=6 drawn_keep_yd=12
+    +12.8 draw  cast_result=0 entry=241874 name=Frostfang spawn_id=12195047 leg=2 spell=43265 with=area moving=True distance=29.9 wait_yd=38.8 tank_hp_pct=100
+    +12.9 target  entry=241874 name=Frostfang spawn_id=12195051 order=3 distance=54.5 waypoints_n=0 hold=False
+    +12.9 party_approach  x=4299.5 y=-5595.2 stand_yd=153.1 tank_yd=37.8 trail_idx=71 own_left=3 drawn=9 drawn_keep_yd=12
+    +13.4 party_approach  x=4304.3 y=-5591.5 stand_yd=147.0 tank_yd=39.1 trail_idx=73 own_left=3 drawn=9 drawn_keep_yd=12
+    +13.9 party_approach  x=4307.3 y=-5591.0 stand_yd=144.2 tank_yd=41.1 trail_idx=74 own_left=3 drawn=9 drawn_keep_yd=12
+    +14.4 party_approach  x=4310.3 y=-5590.5 stand_yd=141.5 tank_yd=43.1 trail_idx=75 own_left=3 drawn=9 drawn_keep_yd=12
+    +14.9 party_approach  x=4313.3 y=-5589.9 stand_yd=138.7 tank_yd=44.0 trail_idx=76 own_left=3 drawn=9 drawn_keep_yd=12
+    +15.1 draw  cast_result=0 entry=241874 name=Frostfang spawn_id=12195051 leg=3 spell=56222 with=tool moving=True distance=31.9 wait_yd=44.9 tank_hp_pct=99.7
+    +15.4 party_approach  x=4316.3 y=-5589.3 stand_yd=136.0 tank_yd=40.3 trail_idx=77 own_left=3 drawn=11 drawn_keep_yd=12
+    +15.7 target  entry=241872 name=Frigid Mauler spawn_id=12195052 order=4 distance=92.1 waypoints_n=0 hold=False
+    +15.8 stop hazard_edge leg=4 legs=6 stands=False shelter_yd=0 tank_hp_pct=100
+    +15.8 stand  kind=party members_yd=0 wait_x=4353.3 wait_y=-5600.3 x=4353.3 y=-5600.3 fighting=11 tank_hp_pct=100
+    +15.8 collapse_begin  fighting=11 near=2 far_yd=27.4 far_entry=241874 tank_hp_pct=100
+    +17.4 collapsed  fighting=11 near=9 far_yd=13.8 far_entry=241809 stand_ms=1628 turns=0 tank_hp_pct=89.2
+    +17.4 shelter  pull_n=10 pack=11 alive=11 dropped=4 joined=0 skipped=0 tank_hp_pct=89.2 stop_yd=157.5 wait_yd=2.6 trail=94 wait_idx=77
+    +27.5 shelter calm calm wind 38681
+    +60.3 shelter seek calm wind 5791
+    +62.4 shelter seek warning wind 3780
+    +77.5 shelter calm calm wind 38718
+    +77.8 begin  spawns=15 living=10 added=9 pack=10 tank_hp_pct=100 x=4357.7 y=-5596.4
+    +77.8 stand_patrol  kind=tank from_x=4435.7 from_y=-5515.5 x=4427.0 y=-5510.5 moved_yd=10.0 patrol_sec=40.2 until_sec=115.7 spawn_id=12195065 tested=18
+    +77.8 stand_plan  kind=party x=4427.0 y=-5510.5 stand_yd=110.4 fight_x=4427.0 fight_y=-5510.5 clear=True patrol_sec=40.2 tags=0 tagger=
+    +77.8 target  entry=241872 name=Frigid Mauler spawn_id=12195052 order=4 distance=85.9 waypoints_n=0 hold=False
+    +80.3 party_approach  x=4365.9 y=-5587.3 stand_yd=98.2 tank_yd=14.7 trail_idx=4 own_left=3 drawn=0 drawn_keep_yd=12
+    +80.8 party_approach  x=4370.0 y=-5582.8 stand_yd=92.1 tank_yd=13.9 trail_idx=6 own_left=3 drawn=0 drawn_keep_yd=12
+    +81.3 party_approach  x=4374.1 y=-5578.3 stand_yd=86.0 tank_yd=13.2 trail_idx=8 own_left=3 drawn=0 drawn_keep_yd=12
+    +81.8 party_approach  x=4378.2 y=-5573.7 stand_yd=79.9 tank_yd=12.4 trail_idx=10 own_left=3 drawn=0 drawn_keep_yd=12
+    +82.3 party_approach  x=4380.3 y=-5571.4 stand_yd=76.8 tank_yd=14.4 trail_idx=11 own_left=3 drawn=0 drawn_keep_yd=12
+    +82.7 draw  cast_result=0 entry=241872 name=Frigid Mauler spawn_id=12195052 leg=4 spell=56222 with=tool moving=True distance=32.4 wait_yd=17.8 tank_hp_pct=100.0
+    +82.7 target  entry=241872 name=Frigid Mauler spawn_id=12195057 order=5 distance=60.7 waypoints_n=2 hold=False
+    +82.8 party_approach  x=4384.4 y=-5566.9 stand_yd=70.7 tank_yd=13.5 trail_idx=13 own_left=3 drawn=1 drawn_keep_yd=12
+    +83.3 target  entry=241872 name=Frigid Mauler spawn_id=12195057 order=5 distance=54.5 waypoints_n=3 hold=False
+    +83.3 party_approach  x=4388.5 y=-5562.3 stand_yd=64.6 tank_yd=12.7 trail_idx=15 own_left=3 drawn=1 drawn_keep_yd=12
+    +83.6 target  entry=241872 name=Frigid Mauler spawn_id=12195057 order=5 distance=51.6 waypoints_n=3 hold=False
+    +83.8 party_approach  x=4392.6 y=-5557.8 stand_yd=58.5 tank_yd=12.1 trail_idx=17 own_left=3 drawn=1 drawn_keep_yd=12
+    +84.3 party_approach  x=4394.0 y=-5555.0 stand_yd=55.4 tank_yd=14.2 trail_idx=18 own_left=3 drawn=1 drawn_keep_yd=12
+    +85.3 party_approach  x=4396.3 y=-5549.3 stand_yd=49.5 tank_yd=18.4 trail_idx=20 own_left=3 drawn=1 drawn_keep_yd=12
+    +86.1 draw  cast_result=0 entry=241872 name=Frigid Mauler spawn_id=12195057 leg=5 spell=49576 with=tool moving=False distance=29.6 wait_yd=23.4 tank_hp_pct=100
+    +86.8 regroup  wait_yd=30.5 wait_x=4427.0 wait_y=-5510.5 waypoints_n=1 way_found=True
+    +86.8 stand_clear  x=4427.0 y=-5510.5 tank_yd=30.5 tank_hp_pct=100
+    +87.6 stand_area  spell=43265 cast_result=0 following=4 stand_s=2.1 tank_hp_pct=100
+    +88.5 stand_area  spell=43265 cast_result=0 following=4 stand_s=1.2 tank_hp_pct=100
+    +89.2 stand  kind=party members_yd=7.5 wait_x=4427.0 wait_y=-5510.5 x=4422.2 y=-5516.2 fighting=4 tank_hp_pct=100
+    +89.2 collapse_begin  fighting=4 near=1 far_yd=13.7 far_entry=241872 tank_hp_pct=100
+   +0:(4247,-5598) 100% n2   +6:(4283,-5614) 100% n2   +12:(4331,-5597) 100% n2   +18:(4354,-5598) 83% n7   +24:(4358,-5596) 100% n7   +30:(4358,-5596) 99% n7   +36:(4358,-5596) 100% n7   +42:(4358,-5596) 100% n7   +48:(4358,-5596) 100% n7   +54:(4358,-5596) 100% n7   +60:(4358,-5596) 90% n7   +66:(4358,-5596) 97% n7   +72:(4358,-5596) 100% n7   +78:(4358,-5596) 100% n5   +84:(4397,-5547) 100% n1   +90:(4423,-5515) 100% n4   +96:(4413,-5513) 100% n4
+== lq17 key 5 t0 903 joins [0, 0, 14, 15, 15, 23, 23, 28, 80, 80, 80, 86, 86, 86]
+     -0.0 draw  cast_result=0 entry=241809 name=Curious Yearling spawn_id=12195035 leg=0 spell=43265 with=area moving=True distance=30.0 wait_yd=117.9 tank_hp_pct=99.7
+     +0.1 target  entry=241808 name=Territorial Matriarch spawn_id=12195041 order=1 distance=65.3 waypoints_n=6 hold=False
+     +5.0 draw  cast_result=0 entry=241808 name=Territorial Matriarch spawn_id=12195041 leg=1 spell=49576 with=tool moving=True distance=44.6 wait_yd=148.6 tank_hp_pct=100
+     +5.4 target  entry=241874 name=Frostfang spawn_id=12195047 order=2 distance=63.6 waypoints_n=4 hold=False
+     +9.8 party_approach  x=4279.3 y=-5617.8 stand_yd=182.6 tank_yd=36.1 trail_idx=75 own_left=3 drawn=6 drawn_keep_yd=12
+    +10.3 party_approach  x=4283.3 y=-5613.4 stand_yd=176.7 tank_yd=33.3 trail_idx=77 own_left=3 drawn=6 drawn_keep_yd=12
+    +10.8 party_approach  x=4285.4 y=-5611.2 stand_yd=173.8 tank_yd=34.1 trail_idx=78 own_left=3 drawn=6 drawn_keep_yd=12
+    +11.3 party_approach  x=4287.2 y=-5608.7 stand_yd=170.8 tank_yd=35.3 trail_idx=79 own_left=3 drawn=6 drawn_keep_yd=12
+    +11.8 party_approach  x=4290.5 y=-5603.5 stand_yd=165.2 tank_yd=34.6 trail_idx=81 own_left=3 drawn=6 drawn_keep_yd=12
+    +12.3 party_approach  x=4292.1 y=-5601.0 stand_yd=162.4 tank_yd=36.8 trail_idx=82 own_left=3 drawn=6 drawn_keep_yd=12
+    +12.8 party_approach  x=4293.8 y=-5598.4 stand_yd=159.6 tank_yd=36.6 trail_idx=83 own_left=3 drawn=6 drawn_keep_yd=12
+    +13.3 party_approach  x=4295.5 y=-5595.9 stand_yd=156.8 tank_yd=37.7 trail_idx=84 own_left=3 drawn=6 drawn_keep_yd=12
+    +13.7 shelter seek warning wind 4000
+    +13.8 party_approach  x=4298.8 y=-5590.8 stand_yd=151.3 tank_yd=36.7 trail_idx=86 own_left=3 drawn=6 drawn_keep_yd=12
+    +14.1 draw  cast_result=0 entry=241874 name=Frostfang spawn_id=12195047 leg=2 spell=195292 with=strike moving=True distance=31.9 wait_yd=37.7 tank_hp_pct=100
+    +14.3 party_approach  x=4301.3 y=-5589.1 stand_yd=148.3 tank_yd=37.2 trail_idx=87 own_left=3 drawn=7 drawn_keep_yd=12
+    +14.8 party_approach  x=4307.3 y=-5589.3 stand_yd=143.3 tank_yd=34.5 trail_idx=89 own_left=3 drawn=9 drawn_keep_yd=12
+    +15.3 party_approach  x=4310.3 y=-5589.4 stand_yd=140.9 tank_yd=35.0 trail_idx=90 own_left=3 drawn=9 drawn_keep_yd=12
+    +15.8 party_approach  x=4316.3 y=-5589.2 stand_yd=135.8 tank_yd=34.6 trail_idx=92 own_left=3 drawn=9 drawn_keep_yd=12
+    +15.9 joined  leg=2 joined=1 fighting=10 undrawn=6 chance=0.4 proj_kill_s=88 stops=False
+    +16.1 target  entry=241874 name=Frostfang spawn_id=12195051 order=3 distance=58.3 waypoints_n=0 hold=False
+    +16.3 party_approach  x=4319.3 y=-5589.0 stand_yd=133.3 tank_yd=35.6 trail_idx=93 own_left=3 drawn=9 drawn_keep_yd=12
+    +17.3 party_approach  x=4322.4 y=-5589.1 stand_yd=130.9 tank_yd=34.1 trail_idx=94 own_left=3 drawn=9 drawn_keep_yd=12
+    +17.8 party_approach  x=4325.5 y=-5589.3 stand_yd=128.6 tank_yd=32.6 trail_idx=95 own_left=3 drawn=9 drawn_keep_yd=12
+    +18.3 party_approach  x=4329.9 y=-5593.4 stand_yd=127.7 tank_yd=27.8 trail_idx=97 own_left=3 drawn=9 drawn_keep_yd=12
+    +18.8 party_approach  x=4331.7 y=-5595.8 stand_yd=127.9 tank_yd=26.5 trail_idx=98 own_left=3 drawn=9 drawn_keep_yd=12
+    +19.0 stop tank_health leg=3 legs=6 tank_hp_pct=41.9 wait_yd=27.1
+    +19.0 regroup  wait_yd=122.5 wait_x=4427.0 wait_y=-5510.5 waypoints_n=4 way_found=True
+    +27.5 stop shelter leg=6 legs=6 stands=False shelter_yd=32.7 tank_hp_pct=75.3
+    +27.5 regroup  wait_yd=32.7 wait_x=4402.7 wait_y=-5531.5 waypoints_n=1 way_found=True
+    +27.9 stand_area  spell=43265 cast_result=0 following=12 stand_s=2.6 tank_hp_pct=73.2
+    +28.0 stand_clear  x=4402.7 y=-5531.5 tank_yd=28.5 tank_hp_pct=73.2
+    +28.9 stand_area  spell=43265 cast_result=0 following=13 stand_s=1.7 tank_hp_pct=66.3
+    +29.0 shelter calm calm wind 38685
+    +30.5 stand  kind=party members_yd=1.9 wait_x=4402.7 wait_y=-5531.5 x=4402.2 y=-5533.3 fighting=12 tank_hp_pct=100
+    +30.5 collapse_begin  fighting=12 near=2 far_yd=105.7 far_entry=241808 tank_hp_pct=100
+    +57.6 collapsed  fighting=12 near=12 far_yd=0 far_entry=0 stand_ms=27095 turns=0 tank_hp_pct=100
+    +57.6 shelter  pull_n=11 pack=12 alive=12 dropped=3 joined=0 skipped=0 tank_hp_pct=100 stop_yd=186.3 wait_yd=7.9 trail=114 wait_idx=98
+    +62.0 shelter seek calm wind 5757
+    +63.7 shelter seek warning wind 3999
+    +79.0 shelter calm calm wind 38678
+    +79.2 goes_there  route_pull=21 creatures=3 beside=9
+    +79.2 stand_patrol  kind=tank from_x=4435.7 from_y=-5515.5 x=4427.0 y=-5510.5 moved_yd=10.0 patrol_sec=38.5 until_sec=46.6 spawn_id=12195065 tested=18
+    +79.2 stand_plan  kind=party x=4427.0 y=-5510.5 stand_yd=30.8 fight_x=4427.0 fight_y=-5510.5 clear=True patrol_sec=38.5 tags=0 tagger=
+    +79.2 target  entry=241872 name=Frigid Mauler spawn_id=12195057 order=0 distance=35.5 waypoints_n=1 hold=False
+    +79.9 draw  cast_result=0 entry=241872 name=Frigid Mauler spawn_id=12195057 leg=0 spell=56222 with=tool moving=False distance=32.4 wait_yd=4.5 tank_hp_pct=100
+    +82.6 regroup  wait_yd=18.5 wait_x=4427.0 wait_y=-5510.5 waypoints_n=1 way_found=True
+    +82.6 stand_clear  x=4427.0 y=-5510.5 tank_yd=18.4 tank_hp_pct=100
+    +83.5 stand_area  spell=43265 cast_result=0 following=11 stand_s=0.8 tank_hp_pct=100
+    +83.6 stand  kind=party members_yd=7.4 wait_x=4427.0 wait_y=-5510.5 x=4422.7 y=-5516.5 fighting=3 tank_hp_pct=100
+    +83.6 collapsed  fighting=3 near=3 far_yd=0 far_entry=0 stand_ms=0 turns=0 tank_hp_pct=100
+    +83.6 gathered  pull_n=12 pack=12 alive=12 dropped=0 joined=9 skipped=0 tank_hp_pct=100 stop_yd=23.7 wait_yd=7.4 trail=6 wait_idx=0
+    +84.2 begin  spawns=4 living=4 added=1 pack=4 tank_hp_pct=100 x=4423.4 y=-5514.9
+    +84.2 stand_plan  kind=tank x=0 y=0 stand_yd=7069.7 fight_x=4475.8 fight_y=-5519.9 clear=True patrol_sec=-1 tags=0 tagger=
+    +84.2 target  entry=241874 name=Frostfang spawn_id=12195059 order=0 distance=52.7 waypoints_n=1 hold=False
+    +86.4 draw  cast_result=0 entry=241874 name=Frostfang spawn_id=12195059 leg=0 spell=43265 with=area moving=True distance=29.9 wait_yd=14.6 tank_hp_pct=100
+    +86.5 target  entry=241869 name=Avatar of Determination spawn_id=12195065 order=1 distance=64.6 waypoints_n=1 hold=False
+    +89.9 jail_wait party entry=241869 name=Avatar of Determination spawn_id=12195065 leg=1 leg_jails=True jailer_fights=False leg_yd=37.3 dealers=3 near=1 close=0 party_ms=0 held_ms=0 under_way=False prison_ms=-1 prisoned=False tank_hp
+    +94.8 jail_go none entry=241869 name=Avatar of Determination spawn_id=12195065 leg=1 leg_jails=True jailer_fights=False leg_yd=31.1 dealers=3 near=2 close=1 party_ms=4919 held_ms=4919 under_way=False prison_ms=-1 prisoned=False t
+    +94.8 target  entry=241869 name=Avatar of Determination spawn_id=12195065 order=1 distance=31.1 waypoints_n=2 hold=False
+    +95.9 draw  cast_result=0 entry=241869 name=Avatar of Determination spawn_id=12195065 leg=1 spell=195292 with=strike moving=True distance=21.7 wait_yd=16.8 tank_hp_pct=100
+    +96.4 stand_moved  entry=241874 spawn_id=12195063 creature_yd=20.7 from_x=4469.6 from_y=-5476.4 x=4469.6 y=-5486.4 spot_yd=10 planned=False patrol_clear=False tested=83 tank_hp_pct=96.6
+    +96.4 regroup  wait_yd=10 wait_x=4469.6 wait_y=-5486.4 waypoints_n=1 way_found=True
+    +96.5 stand_clear  x=4469.6 y=-5486.4 tank_yd=10.1 tank_hp_pct=96.6
+    +97.6 stand  kind=party members_yd=1.5 wait_x=4469.6 wait_y=-5486.4 x=4469.6 y=-5484.8 fighting=4 tank_hp_pct=100
+    +97.6 collapse_begin  fighting=4 near=3 far_yd=15.5 far_entry=241869 tank_hp_pct=100
+   +0:(4247,-5599) 100% n2   +6:(4276,-5621) 100% n2   +12:(4323,-5589) 100% n2   +18:(4347,-5614) 54% n5   +24:(4383,-5581) 100% n7   +30:(4400,-5539) 99% n8   +36:(4400,-5525) 100% n8   +42:(4405,-5524) 100% n8   +48:(4405,-5524) 100% n8   +54:(4404,-5524) 100% n8   +60:(4404,-5524) 100% n8   +66:(4403,-5530) 82% n8   +72:(4403,-5530) 78% n8   +78:(4403,-5530) 100% n7   +84:(4423,-5516) 100% n10   +90:(4464,-5486) 100% n13   +96:(4467,-5480) 100% n13
+== lq17 key 6 t0 1213 joins [0, 0, 19, 19, 62, 62, 62, 88, 92, 92, 92]
+     -2.9 party_approach  x=4231.8 y=-5565.7 stand_yd=202.9 tank_yd=14.7 trail_idx=27 own_left=3 drawn=0 drawn_keep_yd=12
+     -2.4 party_approach  x=4231.3 y=-5571.7 stand_yd=205.1 tank_yd=12.9 trail_idx=29 own_left=3 drawn=0 drawn_keep_yd=12
+     -1.9 party_approach  x=4231.3 y=-5574.7 stand_yd=206.0 tank_yd=13.8 trail_idx=30 own_left=3 drawn=0 drawn_keep_yd=12
+     -1.4 party_approach  x=4233.3 y=-5577.0 stand_yd=204.8 tank_yd=14.4 trail_idx=31 own_left=3 drawn=0 drawn_keep_yd=12
+     -0.9 party_approach  x=4235.3 y=-5579.3 stand_yd=203.7 tank_yd=14.9 trail_idx=32 own_left=3 drawn=0 drawn_keep_yd=12
+     -0.4 party_approach  x=4239.1 y=-5584.1 stand_yd=201.8 tank_yd=12.5 trail_idx=34 own_left=3 drawn=0 drawn_keep_yd=12
+     +0.0 draw  cast_result=0 entry=241874 name=Frostfang spawn_id=12195032 leg=0 spell=49576 with=tool moving=True distance=36.4 wait_yd=15.0 tank_hp_pct=100.0
+     +0.2 party_approach  x=4240.9 y=-5586.5 stand_yd=201.0 tank_yd=12.1 trail_idx=35 own_left=3 drawn=5 drawn_keep_yd=12
+     +1.1 joined  leg=0 joined=1 fighting=6 undrawn=10 chance=0.4 proj_kill_s=94.5 stops=False
+     +2.4 defer  entry=241808 name=Territorial Matriarch spawn_id=12195041 leg=1 members=0
+     +2.6 defer  entry=241874 name=Frostfang spawn_id=12195047 leg=1 members=2
+     +2.7 target  entry=241874 name=Frostfang spawn_id=12195051 order=1 distance=145.1 waypoints_n=0 hold=False
+     +3.0 target  entry=241874 name=Frostfang spawn_id=12195051 order=1 distance=143.9 waypoints_n=3 hold=False
+     +6.7 party_approach  x=4241.6 y=-5583.3 stand_yd=199.2 tank_yd=36.4 trail_idx=44 own_left=3 drawn=5 drawn_keep_yd=25
+     +7.2 party_approach  x=4242.8 y=-5586.0 stand_yd=199.1 tank_yd=34.3 trail_idx=45 own_left=3 drawn=5 drawn_keep_yd=25
+     +7.7 party_approach  x=4245.1 y=-5591.7 stand_yd=199.3 tank_yd=30.3 trail_idx=47 own_left=3 drawn=5 drawn_keep_yd=25
+     +9.7 party_approach  x=4246.1 y=-5594.6 stand_yd=199.5 tank_yd=39.3 trail_idx=48 own_left=3 drawn=5 drawn_keep_yd=25
+    +11.0 draw  cast_result=0 entry=241808 name=Territorial Matriarch spawn_id=12195041 leg=1 spell=56222 with=tool moving=True distance=20.2 wait_yd=49.4 tank_hp_pct=100.0
+    +16.0 shelter seek warning wind 4000
+    +18.8 party_approach  x=4288.5 y=-5597.5 stand_yd=163.6 tank_yd=68.5 trail_idx=68 own_left=3 drawn=7 drawn_keep_yd=25
+    +19.0 draw  cast_result=0 entry=241874 name=Frostfang spawn_id=12195051 leg=1 spell=56222 with=tool moving=True distance=29.6 wait_yd=70.5 tank_hp_pct=100
+    +19.3 party_approach  x=4293.2 y=-5593.7 stand_yd=157.6 tank_yd=64.4 trail_idx=70 own_left=3 drawn=8 drawn_keep_yd=25
+    +19.8 party_approach  x=4295.5 y=-5591.7 stand_yd=154.6 tank_yd=58.2 trail_idx=71 own_left=3 drawn=8 drawn_keep_yd=25
+    +20.8 party_approach  x=4297.7 y=-5589.6 stand_yd=151.7 tank_yd=49.1 trail_idx=72 own_left=3 drawn=8 drawn_keep_yd=25
+    +20.8 target  entry=241872 name=Frigid Mauler spawn_id=12195052 order=2 distance=91.3 waypoints_n=0 hold=False
+    +20.9 stop hazard_edge leg=2 legs=6 stands=False shelter_yd=0 tank_hp_pct=100
+    +20.9 stand  kind=party members_yd=0 wait_x=4346.9 wait_y=-5592.1 x=4346.9 y=-5592.1 fighting=8 tank_hp_pct=100
+    +20.9 collapse_begin  fighting=8 near=1 far_yd=82.8 far_entry=241808 tank_hp_pct=100
+    +29.0 collapse_bound  fighting=8 near=6 far_yd=55.2 far_entry=241808 stand_ms=8092 turns=0 tank_hp_pct=100
+    +29.0 shelter  pull_n=12 pack=9 alive=9 dropped=7 joined=1 skipped=0 tank_hp_pct=100 stop_yd=173.0 wait_yd=9.5 trail=98 wait_idx=72
+    +31.3 shelter calm calm wind 38665
+    +59.4 begin  spawns=15 living=13 added=10 pack=13 tank_hp_pct=100 x=4351.3 y=-5583.5
+    +59.4 stand_patrol  kind=tank from_x=4435.7 from_y=-5515.5 x=4427.0 y=-5510.5 moved_yd=10.0 patrol_sec=61.7 until_sec=121.2 spawn_id=12195065 tested=18
+    +59.4 stand_plan  kind=party x=4427.0 y=-5510.5 stand_yd=105.2 fight_x=4427.0 fight_y=-5510.5 clear=True patrol_sec=61.7 tags=0 tagger=
+    +59.4 target  entry=241874 name=Frostfang spawn_id=12195047 order=2 distance=55.4 waypoints_n=0 hold=False
+    +61.9 draw  cast_result=0 entry=241874 name=Frostfang spawn_id=12195047 leg=2 spell=43265 with=area moving=True distance=28.5 wait_yd=26.8 tank_hp_pct=100
+    +62.0 target  entry=241872 name=Frigid Mauler spawn_id=12195052 order=4 distance=104.9 waypoints_n=1 hold=False
+    +62.1 stop hazard_edge leg=4 legs=6 stands=False shelter_yd=0 tank_hp_pct=100
+    +62.1 stand  kind=party members_yd=0 wait_x=4344.5 wait_y=-5609.8 x=4344.5 y=-5609.8 fighting=9 tank_hp_pct=100
+    +62.1 collapse_begin  fighting=9 near=0 far_yd=31.3 far_entry=241874 tank_hp_pct=100
+    +64.2 shelter seek calm wind 5755
+    +65.9 collapsed  fighting=9 near=8 far_yd=8.1 far_entry=241874 stand_ms=3860 turns=0 tank_hp_pct=77.1
+    +65.9 shelter  pull_n=13 pack=9 alive=9 dropped=4 joined=0 skipped=0 tank_hp_pct=77.1 stop_yd=24.3 wait_yd=7.2 trail=10 wait_idx=0
+    +66.0 shelter seek warning wind 3994
+    +81.3 shelter calm calm wind 38665
+    +81.5 begin  spawns=15 living=9 added=8 pack=9 tank_hp_pct=100 x=4338.8 y=-5603.0
+    +81.5 stand_patrol  kind=tank from_x=4435.7 from_y=-5515.5 x=4427.0 y=-5510.5 moved_yd=10.0 patrol_sec=38.4 until_sec=101.2 spawn_id=12195065 tested=18
+    +81.5 stand_plan  kind=party x=4427.0 y=-5510.5 stand_yd=127.8 fight_x=4427.0 fight_y=-5510.5 clear=True patrol_sec=38.4 tags=0 tagger=
+    +81.5 target  entry=241872 name=Frigid Mauler spawn_id=12195052 order=3 distance=103.9 waypoints_n=0 hold=False
+    +85.5 party_approach  x=4361.4 y=-5582.4 stand_yd=97.4 tank_yd=12.6 trail_idx=10 own_left=3 drawn=5 drawn_keep_yd=12
+    +86.0 party_approach  x=4363.6 y=-5580.4 stand_yd=94.4 tank_yd=15.0 trail_idx=11 own_left=3 drawn=5 drawn_keep_yd=12
+    +86.6 party_approach  x=4368.1 y=-5576.3 stand_yd=88.3 tank_yd=14.4 trail_idx=13 own_left=3 drawn=5 drawn_keep_yd=12
+    +87.1 party_approach  x=4372.6 y=-5572.2 stand_yd=82.3 tank_yd=13.6 trail_idx=15 own_left=3 drawn=5 drawn_keep_yd=12
+    +87.6 party_approach  x=4377.1 y=-5568.0 stand_yd=76.2 tank_yd=12.6 trail_idx=17 own_left=3 drawn=5 drawn_keep_yd=12
+    +88.0 draw  cast_result=0 entry=241872 name=Frigid Mauler spawn_id=12195052 leg=3 spell=56222 with=tool moving=True distance=32.4 wait_yd=17.6 tank_hp_pct=100
+    +88.1 party_approach  x=4379.3 y=-5566.0 stand_yd=73.2 tank_yd=14.7 trail_idx=18 own_left=3 drawn=6 drawn_keep_yd=12
+    +88.1 target  entry=241872 name=Frigid Mauler spawn_id=12195057 order=4 distance=61.5 waypoints_n=3 hold=False
+    +88.4 target  entry=241872 name=Frigid Mauler spawn_id=12195057 order=4 distance=58.9 waypoints_n=3 hold=False
+    +88.6 party_approach  x=4383.8 y=-5561.8 stand_yd=67.1 tank_yd=12.4 trail_idx=20 own_left=3 drawn=5 drawn_keep_yd=12
+    +88.7 target  entry=241872 name=Frigid Mauler spawn_id=12195057 order=4 distance=56.0 waypoints_n=3 hold=False
+    +89.0 target  entry=241872 name=Frigid Mauler spawn_id=12195057 order=4 distance=53.0 waypoints_n=3 hold=False
+    +89.1 party_approach  x=4386.1 y=-5559.8 stand_yd=64.1 tank_yd=14.3 trail_idx=21 own_left=3 drawn=5 drawn_keep_yd=12
+    +89.3 target  entry=241872 name=Frigid Mauler spawn_id=12195057 order=4 distance=50.1 waypoints_n=4 hold=False
+    +89.6 party_approach  x=4388.4 y=-5557.7 stand_yd=61.0 tank_yd=14.4 trail_idx=22 own_left=3 drawn=5 drawn_keep_yd=12
+    +90.6 party_approach  x=4393.3 y=-5554.1 stand_yd=55.1 tank_yd=16.0 trail_idx=24 own_left=3 drawn=5 drawn_keep_yd=12
+    +91.6 party_approach  x=4398.6 y=-5551.0 stand_yd=49.5 tank_yd=19.1 trail_idx=26 own_left=3 drawn=5 drawn_keep_yd=12
+    +92.5 draw  cast_result=0 entry=241872 name=Frigid Mauler spawn_id=12195057 leg=4 spell=49576 with=tool moving=False distance=29.6 wait_yd=23.3 tank_hp_pct=100
+    +93.9 regroup  wait_yd=35.6 wait_x=4427.0 wait_y=-5510.5 waypoints_n=2 way_found=True
+    +93.9 stand_clear  x=4427.0 y=-5510.5 tank_yd=35.7 tank_hp_pct=100
+    +95.3 stand_area  spell=43265 cast_result=0 following=7 stand_s=2.0 tank_hp_pct=95.0
+    +96.2 stand_area  spell=43265 cast_result=0 following=8 stand_s=1.1 tank_hp_pct=94.9
+    +96.8 stand  kind=party members_yd=7.7 wait_x=4427.0 wait_y=-5510.5 x=4424.3 y=-5517.7 fighting=8 tank_hp_pct=98.1
+    +96.8 collapse_begin  fighting=8 near=1 far_yd=53.7 far_entry=241874 tank_hp_pct=98.1
+   +0:(4245,-5595) 100% n2   +6:(4251,-5609) 80% n2   +12:(4300,-5587) 100% n2   +18:(4348,-5585) 100% n2   +24:(4346,-5597) 74% n4   +30:(4352,-5600) 100% n4   +36:(4356,-5591) 100% n4   +42:(4356,-5589) 100% n4   +48:(4351,-5584) 100% n4   +54:(4351,-5584) 100% n4   +60:(4351,-5586) 100% n4   +66:(4340,-5605) 83% n7   +72:(4339,-5603) 100% n7   +78:(4339,-5603) 100% n6   +84:(4356,-5587) 100% n4   +90:(4399,-5547) 100% n4   +96:(4416,-5526) 95% n7
+== lq17 key 7 t0 823 joins [0, 0, 15, 15, 15, 18, 18, 26, 35, 35, 35, 137, 137, 137, 146, 146, 146, 146, 146]
+     -0.0 draw  cast_result=0 entry=241809 name=Curious Yearling spawn_id=12195035 leg=0 spell=43265 with=area moving=True distance=30.0 wait_yd=118.2 tank_hp_pct=100
+     +0.1 target  entry=241808 name=Territorial Matriarch spawn_id=12195041 order=1 distance=65.6 waypoints_n=8 hold=False
+     +2.5 target  entry=241808 name=Territorial Matriarch spawn_id=12195041 order=1 distance=56.4 waypoints_n=3 hold=False
+     +5.4 draw  cast_result=0 entry=241808 name=Territorial Matriarch spawn_id=12195041 leg=1 spell=49576 with=tool moving=True distance=43.3 wait_yd=148.9 tank_hp_pct=100
+     +6.0 target  entry=241874 name=Frostfang spawn_id=12195047 order=2 distance=62.1 waypoints_n=6 hold=False
+    +10.2 party_approach  x=4278.1 y=-5619.5 stand_yd=184.5 tank_yd=33.8 trail_idx=69 own_left=3 drawn=6 drawn_keep_yd=12
+    +10.7 party_approach  x=4281.3 y=-5614.2 stand_yd=178.9 tank_yd=32.4 trail_idx=71 own_left=3 drawn=6 drawn_keep_yd=12
+    +11.2 party_approach  x=4283.7 y=-5612.4 stand_yd=175.9 tank_yd=34.0 trail_idx=72 own_left=3 drawn=6 drawn_keep_yd=12
+    +11.7 party_approach  x=4286.0 y=-5610.5 stand_yd=172.9 tank_yd=35.6 trail_idx=73 own_left=3 drawn=6 drawn_keep_yd=12
+    +12.2 party_approach  x=4287.8 y=-5608.0 stand_yd=170.0 tank_yd=37.0 trail_idx=74 own_left=3 drawn=6 drawn_keep_yd=12
+    +12.6 joined  leg=2 joined=2 fighting=8 undrawn=9 chance=0.4 proj_kill_s=82.5 stops=False
+    +12.7 party_approach  x=4291.1 y=-5603.0 stand_yd=164.4 tank_yd=35.3 trail_idx=76 own_left=3 drawn=6 drawn_keep_yd=12
+    +13.2 party_approach  x=4294.5 y=-5597.9 stand_yd=158.8 tank_yd=34.4 trail_idx=78 own_left=3 drawn=6 drawn_keep_yd=12
+    +13.7 party_approach  x=4297.1 y=-5596.2 stand_yd=155.7 tank_yd=36.1 trail_idx=79 own_left=3 drawn=6 drawn_keep_yd=12
+    +14.0 shelter seek warning wind 4000
+    +14.2 party_approach  x=4299.9 y=-5595.3 stand_yd=152.8 tank_yd=35.1 trail_idx=80 own_left=3 drawn=6 drawn_keep_yd=12
+    +14.7 party_approach  x=4302.8 y=-5594.3 stand_yd=149.9 tank_yd=34.1 trail_idx=81 own_left=3 drawn=6 drawn_keep_yd=12
+    +14.8 draw  cast_result=0 entry=241874 name=Frostfang spawn_id=12195047 leg=2 spell=43265 with=area moving=True distance=30.0 wait_yd=34.4 tank_hp_pct=100
+    +14.8 target  entry=241874 name=Frostfang spawn_id=12195051 order=3 distance=54.4 waypoints_n=0 hold=False
+    +15.2 party_approach  x=4308.5 y=-5592.2 stand_yd=144.0 tank_yd=32.3 trail_idx=83 own_left=3 drawn=9 drawn_keep_yd=12
+    +15.7 party_approach  x=4311.3 y=-5591.1 stand_yd=141.1 tank_yd=33.2 trail_idx=84 own_left=3 drawn=9 drawn_keep_yd=12
+    +16.2 party_approach  x=4314.3 y=-5590.4 stand_yd=138.2 tank_yd=33.8 trail_idx=85 own_left=3 drawn=9 drawn_keep_yd=12
+    +16.7 party_approach  x=4320.3 y=-5590.3 stand_yd=133.3 tank_yd=31.4 trail_idx=87 own_left=3 drawn=9 drawn_keep_yd=12
+    +17.2 party_approach  x=4323.2 y=-5591.3 stand_yd=131.5 tank_yd=31.6 trail_idx=88 own_left=3 drawn=9 drawn_keep_yd=12
+    +17.7 party_approach  x=4325.7 y=-5593.1 stand_yd=130.8 tank_yd=32.3 trail_idx=89 own_left=3 drawn=9 drawn_keep_yd=12
+    +17.8 draw  cast_result=0 entry=241874 name=Frostfang spawn_id=12195051 leg=3 spell=195292 with=strike moving=True distance=30.8 wait_yd=32.8 tank_hp_pct=100
+    +18.2 party_approach  x=4328.2 y=-5594.8 stand_yd=130.0 tank_yd=33.2 trail_idx=90 own_left=3 drawn=10 drawn_keep_yd=12
+    +18.7 party_approach  x=4333.2 y=-5598.2 stand_yd=128.4 tank_yd=31.8 trail_idx=92 own_left=3 drawn=11 drawn_keep_yd=12
+    +19.2 party_approach  x=4336.7 y=-5606.3 stand_yd=131.7 tank_yd=33.4 trail_idx=95 own_left=3 drawn=11 drawn_keep_yd=12
+    +19.6 target  entry=241872 name=Frigid Mauler spawn_id=12195052 order=4 distance=77.2 waypoints_n=0 hold=False
+    +19.7 party_approach  x=4339.7 y=-5605.5 stand_yd=129.1 tank_yd=34.0 trail_idx=96 own_left=3 drawn=11 drawn_keep_yd=12
+    +20.2 party_approach  x=4345.5 y=-5604.0 stand_yd=124.0 tank_yd=31.4 trail_idx=98 own_left=3 drawn=11 drawn_keep_yd=12
+    +20.7 party_approach  x=4348.5 y=-5603.2 stand_yd=121.5 tank_yd=32.0 trail_idx=99 own_left=3 drawn=11 drawn_keep_yd=12
+    +21.2 party_approach  x=4351.4 y=-5602.4 stand_yd=119.0 tank_yd=32.7 trail_idx=100 own_left=3 drawn=11 drawn_keep_yd=12
+    +21.6 stop tank_health leg=4 legs=6 tank_hp_pct=34.2 wait_yd=35.2
+    +21.6 regroup  wait_yd=86.4 wait_x=4427.0 wait_y=-5510.5 waypoints_n=1 way_found=True
+    +25.7 stop shelter leg=6 legs=6 stands=False shelter_yd=24.8 tank_hp_pct=100
+    +25.7 regroup  wait_yd=24.8 wait_x=4402.7 wait_y=-5531.5 waypoints_n=1 way_found=True
+    +26.4 stand_area  spell=43265 cast_result=0 following=13 stand_s=2.3 tank_hp_pct=93.3
+    +26.4 stand_clear  x=4402.7 y=-5531.5 tank_yd=19.0 tank_hp_pct=96.9
+    +27.3 stand_area  spell=43265 cast_result=0 following=14 stand_s=1.0 tank_hp_pct=95.6
+    +28.3 stand  kind=party members_yd=1.3 wait_x=4402.7 wait_y=-5531.5 x=4402.5 y=-5532.8 fighting=12 tank_hp_pct=100
+    +28.3 collapse_begin  fighting=12 near=3 far_yd=36.5 far_entry=241874 tank_hp_pct=100
+    +29.4 shelter calm calm wind 38645
+    +31.3 collapsed  fighting=12 near=10 far_yd=20.2 far_entry=241874 stand_ms=2984 turns=0 tank_hp_pct=100
+    +31.3 shelter  pull_n=10 pack=14 alive=14 dropped=3 joined=2 skipped=0 tank_hp_pct=100 stop_yd=175.3 wait_yd=2.9 trail=113 wait_idx=100
+    +34.8 brings_one  moved_yd=0 route_pull=21 creatures=3 beside=14 x=4405.9 y=-5524.8
+    +34.8 stand_plan  kind=party x=4405.9 y=-5524.8 stand_yd=0 fight_x=4405.9 fight_y=-5524.8 clear=True patrol_sec=-1 tags=0 tagger=
+    +34.8 target  entry=241872 name=Frigid Mauler spawn_id=12195057 order=0 distance=31.3 waypoints_n=0 hold=False
+    +34.8 draw  cast_result=0 entry=241872 name=Frigid Mauler spawn_id=12195057 leg=0 spell=56222 with=tool moving=False distance=31.3 wait_yd=0.0 tank_hp_pct=100
+    +37.0 regroup  wait_yd=11.5 wait_x=4405.9 wait_y=-5524.8 waypoints_n=1 way_found=True
+    +37.6 stand  kind=party members_yd=7.3 wait_x=4405.9 wait_y=-5524.8 x=4413.1 y=-5524.1 fighting=3 tank_hp_pct=100
+    +37.6 collapse_begin  fighting=3 near=2 far_yd=11.8 far_entry=241876 tank_hp_pct=100
+    +62.0 shelter seek calm wind 5975
+    +62.1 stop shelter leg=1 legs=1 stands=True shelter_yd=16.1 tank_hp_pct=100
+    +62.1 shelter  pull_n=11 pack=13 alive=13 dropped=0 joined=10 skipped=0 tank_hp_pct=100 stop_yd=15.8 wait_yd=15.8 trail=4 wait_idx=0
+    +64.0 shelter seek warning wind 3967
+    +79.4 shelter calm calm wind 38644
+   +0:(4246,-5598) 100% n2   +6:(4278,-5627) 100% n2   +12:(4315,-5590) 100% n2   +18:(4356,-5601) 100% n5   +24:(4390,-5570) 93% n7   +30:(4403,-5532) 100% n8   +36:(4406,-5525) 100% n11   +42:(4418,-5522) 100% n11   +48:(4422,-5522) 64% n11   +54:(4422,-5522) 100% n11   +60:(4422,-5522) 100% n11   +66:(4423,-5508) 100% n11   +72:(4423,-5508) 94% n11   +78:(4423,-5508) 100% n11   +84:(4423,-5508) 100% n11   +90:(4423,-5508) 100% n11   +96:(4423,-5508) 79% n11
+== lq17 key 8 t0 713 joins [0, 0, 12, 12, 12, 15, 15, 83, 86, 86, 86, 144, 144, 144]
+     -0.0 draw  cast_result=0 entry=241809 name=Curious Yearling spawn_id=12195035 leg=0 spell=43265 with=area moving=True distance=27.7 wait_yd=80.8 tank_hp_pct=99.7
+     +0.1 target  entry=241808 name=Territorial Matriarch spawn_id=12195041 order=1 distance=65.4 waypoints_n=6 hold=False
+     +2.8 target  entry=241808 name=Territorial Matriarch spawn_id=12195041 order=1 distance=50.1 waypoints_n=3 hold=False
+     +3.9 draw  cast_result=0 entry=241808 name=Territorial Matriarch spawn_id=12195041 leg=1 spell=49576 with=tool moving=True distance=41.6 wait_yd=108.3 tank_hp_pct=100
+     +4.4 target  entry=241874 name=Frostfang spawn_id=12195047 order=2 distance=59.3 waypoints_n=5 hold=False
+     +8.1 party_approach  x=4279.2 y=-5621.7 stand_yd=184.9 tank_yd=36.5 trail_idx=71 own_left=3 drawn=6 drawn_keep_yd=12
+     +8.6 party_approach  x=4280.9 y=-5619.0 stand_yd=182.1 tank_yd=37.5 trail_idx=72 own_left=3 drawn=6 drawn_keep_yd=12
+     +9.1 party_approach  x=4282.6 y=-5616.6 stand_yd=179.2 tank_yd=38.7 trail_idx=73 own_left=3 drawn=6 drawn_keep_yd=12
+     +9.7 party_approach  x=4284.1 y=-5614.0 stand_yd=176.4 tank_yd=40.3 trail_idx=74 own_left=3 drawn=6 drawn_keep_yd=12
+    +10.2 party_approach  x=4285.7 y=-5611.4 stand_yd=173.6 tank_yd=42.4 trail_idx=75 own_left=3 drawn=6 drawn_keep_yd=12
+    +10.7 party_approach  x=4287.6 y=-5608.9 stand_yd=170.7 tank_yd=43.6 trail_idx=76 own_left=3 drawn=6 drawn_keep_yd=12
+    +11.2 party_approach  x=4289.5 y=-5606.6 stand_yd=167.7 tank_yd=42.0 trail_idx=77 own_left=3 drawn=6 drawn_keep_yd=12
+    +11.7 party_approach  x=4291.4 y=-5604.3 stand_yd=164.9 tank_yd=41.8 trail_idx=78 own_left=3 drawn=6 drawn_keep_yd=12
+    +12.0 shelter seek warning wind 4000
+    +12.2 party_approach  x=4295.4 y=-5599.4 stand_yd=158.9 tank_yd=39.3 trail_idx=80 own_left=3 drawn=6 drawn_keep_yd=12
+    +12.5 draw  cast_result=0 entry=241874 name=Frostfang spawn_id=12195047 leg=2 spell=43265 with=area moving=True distance=30.0 wait_yd=40.0 tank_hp_pct=100
+    +12.5 target  entry=241874 name=Frostfang spawn_id=12195051 order=3 distance=54.7 waypoints_n=0 hold=False
+    +12.7 party_approach  x=4297.3 y=-5597.1 stand_yd=156.0 tank_yd=40.0 trail_idx=81 own_left=3 drawn=9 drawn_keep_yd=12
+    +13.2 party_approach  x=4301.1 y=-5592.5 stand_yd=150.3 tank_yd=42.5 trail_idx=83 own_left=3 drawn=9 drawn_keep_yd=12
+    +13.7 party_approach  x=4304.1 y=-5591.8 stand_yd=147.4 tank_yd=44.6 trail_idx=84 own_left=3 drawn=9 drawn_keep_yd=12
+    +14.2 party_approach  x=4307.1 y=-5591.4 stand_yd=144.7 tank_yd=46.8 trail_idx=85 own_left=3 drawn=9 drawn_keep_yd=12
+    +14.4 joined  leg=3 joined=2 fighting=11 undrawn=6 chance=0.4 proj_kill_s=84 stops=False
+    +14.5 draw  cast_result=0 entry=241874 name=Frostfang spawn_id=12195051 leg=3 spell=56222 with=tool moving=True distance=31.9 wait_yd=50.5 tank_hp_pct=100
+    +15.2 target  entry=241872 name=Frigid Mauler spawn_id=12195052 order=4 distance=92.7 waypoints_n=0 hold=False
+    +15.2 party_approach  x=4310.1 y=-5590.9 stand_yd=141.9 tank_yd=42.4 trail_idx=86 own_left=3 drawn=11 drawn_keep_yd=12
+    +15.3 stop hazard_edge leg=4 legs=6 stands=False shelter_yd=0 tank_hp_pct=100
+    +15.3 stand  kind=party members_yd=0 wait_x=4351.9 wait_y=-5599.6 x=4351.9 y=-5599.6 fighting=11 tank_hp_pct=100
+    +15.3 collapse_begin  fighting=11 near=2 far_yd=28.7 far_entry=241874 tank_hp_pct=100
+    +17.9 collapsed  fighting=11 near=9 far_yd=13.2 far_entry=241808 stand_ms=2621 turns=0 tank_hp_pct=83.7
+    +17.9 shelter  pull_n=9 pack=13 alive=13 dropped=4 joined=2 skipped=0 tank_hp_pct=83.7 stop_yd=174.8 wait_yd=5.5 trail=107 wait_idx=86
+    +27.3 shelter calm calm wind 38665
+    +60.0 shelter seek calm wind 5999
+    +62.0 shelter seek warning wind 3989
+    +77.4 shelter calm calm wind 38666
+    +77.5 begin  spawns=15 living=8 added=7 pack=8 tank_hp_pct=93.2 x=4360.0 y=-5604.3
+    +77.5 stand_patrol  kind=tank from_x=4435.7 from_y=-5515.5 x=4427.0 y=-5510.5 moved_yd=10.0 patrol_sec=40.0 until_sec=103.2 spawn_id=12195065 tested=18
+    +77.5 stand_plan  kind=party x=4427.0 y=-5510.5 stand_yd=115.3 fight_x=4427.0 fight_y=-5510.5 clear=True patrol_sec=40.0 tags=0 tagger=
+    +77.5 target  entry=241872 name=Frigid Mauler spawn_id=12195052 order=3 distance=90.0 waypoints_n=0 hold=False
+    +79.0 party_approach  x=4361.9 y=-5601.9 stand_yd=112.3 tank_yd=13.5 trail_idx=1 own_left=3 drawn=0 drawn_keep_yd=12
+    +79.5 party_approach  x=4365.6 y=-5597.0 stand_yd=106.1 tank_yd=12.7 trail_idx=3 own_left=3 drawn=0 drawn_keep_yd=12
+    +80.0 party_approach  x=4367.5 y=-5594.5 stand_yd=103.0 tank_yd=15.0 trail_idx=4 own_left=3 drawn=0 drawn_keep_yd=12
+    +80.5 party_approach  x=4371.3 y=-5589.7 stand_yd=96.9 tank_yd=14.3 trail_idx=6 own_left=3 drawn=0 drawn_keep_yd=12
+    +81.0 party_approach  x=4374.9 y=-5584.9 stand_yd=90.8 tank_yd=13.5 trail_idx=8 own_left=3 drawn=0 drawn_keep_yd=12
+    +81.5 party_approach  x=4378.6 y=-5580.1 stand_yd=84.7 tank_yd=12.8 trail_idx=10 own_left=3 drawn=0 drawn_keep_yd=12
+    +82.0 party_approach  x=4380.5 y=-5577.6 stand_yd=81.6 tank_yd=15.0 trail_idx=11 own_left=3 drawn=0 drawn_keep_yd=12
+    +82.5 party_approach  x=4384.3 y=-5572.7 stand_yd=75.5 tank_yd=14.1 trail_idx=13 own_left=3 drawn=0 drawn_keep_yd=12
+    +82.7 draw  cast_result=0 entry=241872 name=Frigid Mauler spawn_id=12195052 leg=3 spell=56222 with=tool moving=True distance=32.4 wait_yd=16.3 tank_hp_pct=100
+    +82.8 target  entry=241872 name=Frigid Mauler spawn_id=12195057 order=4 distance=60.7 waypoints_n=2 hold=False
+    +83.0 party_approach  x=4387.9 y=-5567.9 stand_yd=69.5 tank_yd=13.4 trail_idx=15 own_left=3 drawn=1 drawn_keep_yd=12
+    +83.1 target  entry=241872 name=Frigid Mauler spawn_id=12195057 order=4 distance=57.4 waypoints_n=2 hold=False
+    +83.4 target  entry=241872 name=Frigid Mauler spawn_id=12195057 order=4 distance=54.1 waypoints_n=2 hold=False
+    +83.5 party_approach  x=4391.7 y=-5563.1 stand_yd=63.4 tank_yd=12.6 trail_idx=17 own_left=3 drawn=1 drawn_keep_yd=12
+    +83.7 target  entry=241872 name=Frigid Mauler spawn_id=12195057 order=4 distance=51.0 waypoints_n=3 hold=False
+    +84.0 target  entry=241872 name=Frigid Mauler spawn_id=12195057 order=4 distance=49.1 waypoints_n=3 hold=False
+    +84.0 party_approach  x=4393.5 y=-5560.7 stand_yd=60.4 tank_yd=13.2 trail_idx=18 own_left=3 drawn=1 drawn_keep_yd=12
+    +84.5 party_approach  x=4395.6 y=-5558.4 stand_yd=57.3 tank_yd=13.3 trail_idx=19 own_left=3 drawn=1 drawn_keep_yd=12
+    +85.6 draw  cast_result=0 entry=241872 name=Frigid Mauler spawn_id=12195057 leg=4 spell=49576 with=tool moving=False distance=39.4 wait_yd=23.1 tank_hp_pct=100
+    +86.3 regroup  wait_yd=32.0 wait_x=4427.0 wait_y=-5510.5 waypoints_n=2 way_found=True
+    +86.3 stand_clear  x=4427.0 y=-5510.5 tank_yd=32.0 tank_hp_pct=100
+    +87.0 stand_area  spell=43265 cast_result=0 following=4 stand_s=2.3 tank_hp_pct=100
+    +88.8 stand  kind=party members_yd=7.2 wait_x=4427.0 wait_y=-5510.5 x=4422.4 y=-5516.0 fighting=4 tank_hp_pct=100
+    +88.8 collapse_begin  fighting=4 near=2 far_yd=10.0 far_entry=241872 tank_hp_pct=100
+   +0:(4245,-5603) 100% n2   +6:(4285,-5613) 95% n2   +12:(4333,-5598) 100% n2   +18:(4352,-5595) 84% n7   +24:(4352,-5590) 100% n7   +30:(4360,-5595) 100% n7   +36:(4361,-5603) 100% n7   +42:(4360,-5604) 92% n7   +48:(4360,-5604) 100% n7   +54:(4360,-5604) 96% n7   +60:(4360,-5604) 100% n7   +66:(4360,-5604) 100% n7   +72:(4360,-5604) 100% n6   +78:(4361,-5603) 97% n1   +84:(4402,-5554) 100% n1   +90:(4421,-5515) 100% n4   +96:(4418,-5514) 100% n4

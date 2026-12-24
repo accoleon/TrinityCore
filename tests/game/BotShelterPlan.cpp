@@ -879,6 +879,75 @@ TEST_CASE("BotShelterPlan: a gather is fought before the hazard's reach while th
     REQUIRE_FALSE(StandsBeforeReach(false, true, true, false));
 }
 
+TEST_CASE("BotShelterPlan: a hazard interrupts a gather's draw and the draw goes on after it", "[bots][shelter]")
+{
+    DrawView view;
+    view.Fights = true;
+    view.LegsLeft = true;
+    view.UntilHazardMs = 4000;
+    view.UntilCalmMs = 15200;
+    // Outside the reach the puller waits while the next leg enters it too late, and goes on when it does not.
+    REQUIRE(PausesDraw(view) == DrawPause::None);
+    view.TooLate = true;
+    REQUIRE(PausesDraw(view) == DrawPause::Here);
+    // A wait goes on outside the reach while the party seeks shelter, also after a step back out of it, unless the leg leads elsewhere.
+    view.TooLate = false;
+    view.Waits = true;
+    REQUIRE(PausesDraw(view) == DrawPause::None);
+    view.Seeks = true;
+    REQUIRE(PausesDraw(view) == DrawPause::Here);
+    view.LegOutside = true;
+    REQUIRE(PausesDraw(view) == DrawPause::None);
+    view = DrawView{ .Fights = true, .LegsLeft = true, .TooLate = true, .UntilHazardMs = 4000, .UntilCalmMs = 15200 };
+    // Inside: the shelter it reaches in time, though the edge is nearer.
+    view.InReach = true;
+    REQUIRE(PausesDraw(view) == DrawPause::None);
+    view.Seeks = true;
+    view.ShelterMs = 6500;
+    view.EdgeMs = 1000;
+    REQUIRE(PausesDraw(view) == DrawPause::Shelter);
+    // The shelter lies too far: a few steps back lead out of the reach.
+    view.ShelterMs = 9000;
+    REQUIRE(PausesDraw(view) == DrawPause::Edge);
+    view.EdgeMs = 10000;
+    REQUIRE(PausesDraw(view) == DrawPause::Shelter);
+    // The hazard is over before it is anywhere: it goes on.
+    view.UntilHazardMs = 0;
+    view.UntilCalmMs = 5000;
+    REQUIRE(PausesDraw(view) == DrawPause::None);
+    view.EdgeMs = NO_WAY_MS;
+    view.ShelterMs = NO_WAY_MS;
+    view.UntilCalmMs = 11000;
+    REQUIRE(PausesDraw(view) == DrawPause::None);
+    // Nothing drawn, nothing left to draw, or waited long enough.
+    view.EdgeMs = 1000;
+    REQUIRE(PausesDraw(view) == DrawPause::Edge);
+    // The next creature is drawn from outside the reach: no wait, the way to it leads out.
+    view.LegOutside = true;
+    REQUIRE(PausesDraw(view) == DrawPause::None);
+    view.LegOutside = false;
+    view.Fights = false;
+    REQUIRE(PausesDraw(view) == DrawPause::None);
+    view.Fights = true;
+    view.LegsLeft = false;
+    REQUIRE(PausesDraw(view) == DrawPause::None);
+    view.LegsLeft = true;
+    view.HeldMs = DRAW_PAUSE_MAX_MS;
+    REQUIRE(PausesDraw(view) == DrawPause::None);
+}
+
+TEST_CASE("Shelter: a member too far from its shelter waits beside a puller outside the hazard's reach", "[botshelter]")
+{
+    using BotShelterPlan::WaitsWithPuller;
+    // 80 yd to the shelter with the hazard on, a few yards back to the puller.
+    REQUIRE(WaitsWithPuller(true, 11000, 1500, 0));
+    // The shelter is reached in time, or lies nearer than the puller.
+    REQUIRE_FALSE(WaitsWithPuller(true, 6500, 1500, 4000));
+    REQUIRE_FALSE(WaitsWithPuller(true, 5000, 6000, 0));
+    // The puller stands in the reach itself, or does not wait.
+    REQUIRE_FALSE(WaitsWithPuller(false, 11000, 1500, 0));
+}
+
 TEST_CASE("Shelter: a damage dealer breaks a prison first when it is in shelter before the hazard all the same", "[botshelter]")
 {
     using BotShelterPlan::FreesFirst;

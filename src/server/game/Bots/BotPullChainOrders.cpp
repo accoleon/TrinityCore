@@ -284,6 +284,12 @@ Position BotPullChainOrders::MemberWaitOf(Player* bot, Run& run)
         return run.Chain.MemberWait[bot->GetGUID()].PullerStep;
     if (run.Chain.PatrolSpotMs && run.Chain.StandKind != BotPullChain::StandKind::Party && getMSTimeDiff(run.Chain.PatrolSpotMs, getMSTime()) < PATROL_SPOT_KEEP_MS)
         return run.Chain.PatrolSpot;
+    // The puller waits out a hazard with what it drew: the members strike it there.
+    if (run.Pull.Jail.Wait == BotPullJail::Wait::Cover)
+    {
+        run.Chain.MemberWait[bot->GetGUID()].At = BotPullChain::State::MemberAt::WaitPoint;
+        return run.Pull.Jail.CoverPos;
+    }
     Position const wait = WaitOf(run);
     Position const* const floor = BotBossFloorOrders::GatherPlace(run);
     Position const& stand = MemberStandOf(run);

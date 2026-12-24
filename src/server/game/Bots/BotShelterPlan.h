@@ -283,6 +283,58 @@ namespace BotShelterPlan
     /// is not drawn yet (\a legLeft), and the way there enters the reach too late (\a tooLate).
     constexpr bool StandsBeforeReach(bool inReach, bool fights, bool legLeft, bool tooLate) { return !inReach && fights && legLeft && tooLate; }
 
+    /// A hazard that meets a gather's draw interrupts it: the puller waits it out with the creatures it drew, the members strike them there, and
+    /// the draw goes on with the legs left once the hazard has passed.
+    enum class DrawPause : uint8
+    {
+        None,       // the draw goes on
+        Here,       // outside the hazard's reach the puller stands where it is
+        Shelter,    // it goes to its shelter
+        Edge        // it goes back the way it came, out of the hazard's reach
+    };
+    constexpr uint32 NO_WAY_MS = 0xFFFFFFFF;
+    /// The longest a gather's draw waits in all: the seek and the hazard, twice.
+    constexpr uint32 DRAW_PAUSE_MAX_MS = 35000;
+    struct DrawView
+    {
+        bool InReach = false;               // the puller stands in the hazard's reach
+        bool Seeks = false;                 // the party seeks shelter: the hazard is on or near
+        bool Fights = false;                // drawn creatures fight it
+        bool LegsLeft = false;              // creatures of the gather are not drawn yet
+        bool TooLate = false;               // outside the reach: the next leg enters it too late (`EntersTooLate`)
+        bool Waits = false;                 // the draw waits already
+        bool LegOutside = false;            // the next leg's creature is drawn from outside the reach
+        uint32 HeldMs = 0;                  // the gather's waits so far
+        uint32 UntilHazardMs = 0;           // 0 while it is on
+        uint32 UntilCalmMs = 0;             // until the coming or current hazard ends
+        uint32 ShelterMs = NO_WAY_MS;       // the walk to the puller's shelter
+        uint32 EdgeMs = NO_WAY_MS;          // the walk back out of the reach
+    };
+    /// Outside the reach a wait lasts as long as the seek. Inside, a shelter reached in time comes first: it lies on the way on. Else the puller takes the nearer way out of the hazard, unless the hazard ends
+    /// before it is there.
+    constexpr DrawPause PausesDraw(DrawView const& view)
+    {
+        if (!view.Fights || !view.LegsLeft || view.HeldMs >= DRAW_PAUSE_MAX_MS)
+            return DrawPause::None;
+        if (!view.InReach)
+            return view.TooLate || (view.Waits && view.Seeks && !view.LegOutside) ? DrawPause::Here : DrawPause::None;
+        if (!view.Seeks || view.LegOutside)
+            return DrawPause::None;
+        if (view.ShelterMs != NO_WAY_MS && GatherInTime(view.ShelterMs, view.UntilHazardMs))
+            return DrawPause::Shelter;
+        bool const edge = view.EdgeMs <= view.ShelterMs;
+        if ((edge ? view.EdgeMs : view.ShelterMs) >= view.UntilCalmMs)
+            return DrawPause::None;
+        return edge ? DrawPause::Edge : DrawPause::Shelter;
+    }
+
+    /// Whether a member in the hazard's reach goes out of it to the puller, which waits there with the creatures it drew (\a pullerOutside),
+    /// instead of into its shelter: it does not reach that in time (\a shelterMs), and the way out (\a outMs) is shorter.
+    constexpr bool WaitsWithPuller(bool pullerOutside, uint32 shelterMs, uint32 outMs, uint32 untilHazardMs)
+    {
+        return pullerOutside && !GatherInTime(shelterMs, untilHazardMs) && outMs < shelterMs;
+    }
+
     /// While the way to a pack would meet the hazard (`Leave`: wind_first), the tank walks on to a shelter nearer to the pack: it is
     /// there \a slackMs before the hazard and \a gainYd of the way is behind it.
     constexpr float WALK_ON_MIN_YD = 20.0f;

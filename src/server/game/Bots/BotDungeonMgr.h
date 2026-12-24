@@ -620,8 +620,10 @@ private:
                 uint32 HeldMs = 0;          // all waits of the gather: its bound does not count them
                 uint32 HazardCheckMs = 0;
                 bool HazardMeets = false;
+                Position CoverPos;          // where the puller waits out an instance hazard (`Wait::Cover`)
             };
             JailState Jail;
+            uint32 WalkLowMs = 0;           // the puller's health is below what ends a draw since then (0: it is not)
             uint32 WalkCheckMs = 0;         // the controller's last check of the current leg's way
             uint32 WalkJoinedMs = 0;        // the last look for creatures no part of the gather that fight along
             std::size_t WalkJoined = 0;     // how many of them the fight was last projected with

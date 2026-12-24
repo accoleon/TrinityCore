@@ -616,6 +616,20 @@ TEST_CASE("BotPullApproach: a gather's draw stops on the puller's health, later 
     REQUIRE(StopsDraw(40.0f, 90.0f));
 }
 
+TEST_CASE("BotPullApproach: a short fall of the puller's health does not end its draw", "[bots][BotPullApproach]")
+{
+    // Two hits of a pack on the run, healed within the next second.
+    REQUIRE_FALSE(EndsDraw(34.0f, -1.0f, 0));
+    REQUIRE_FALSE(EndsDraw(42.0f, -1.0f, STOP_HOLD_MS - 1));
+    REQUIRE(EndsDraw(42.0f, -1.0f, STOP_HOLD_MS));
+    // Near death it ends at once, and with health to spare never.
+    REQUIRE(EndsDraw(24.0f, -1.0f, 0));
+    REQUIRE_FALSE(EndsDraw(46.0f, -1.0f, 60000));
+    // The summoner is drawn on low health as before.
+    REQUIRE_FALSE(EndsDraw(37.6f, 40.7f, 5000));
+    REQUIRE(EndsDraw(20.0f, 30.0f, 0));
+}
+
 TEST_CASE("BotPullApproach: creatures that join a gather end its draw when the fight with the rest of it is not lived through", "[bots][BotPullApproach]")
 {
     // Three Keen-Eyed Strikers beside The Hoardmonger's gather at +24 with its second pack still to draw, and a Spirit of Hunger with them.

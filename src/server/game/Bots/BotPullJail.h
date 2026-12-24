@@ -66,7 +66,8 @@ namespace BotPullJail
         Hazard,     // an instance hazard would come before the party stands together at the jailer: each member shelters where it is
         Party,      // too few damage dealers are near
         Prison,     // a prison is about to land or holds a member: it is broken with the party together
-        Leave       // the further creature is left to a later pull
+        Leave,      // the further creature is left to a later pull
+        Cover       // an instance hazard interrupts the draw: the puller waits it out with what it drew (`BotShelterPlan::PausesDraw`); no answer of `Decide`
     };
 
     inline char const* WaitName(Wait wait)
@@ -78,6 +79,7 @@ namespace BotPullJail
             case Wait::Party:  return "party";
             case Wait::Prison: return "prison";
             case Wait::Leave:  return "leave";
+            case Wait::Cover:  return "cover";
         }
         return "?";
     }

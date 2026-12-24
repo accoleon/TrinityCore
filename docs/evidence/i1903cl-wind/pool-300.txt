@@ -1,0 +1,30 @@
+to 300 s: ['w4'] 8 keys; ['w1', 'w2', 'w3'] 24 keys
+n20        mean     4.38 ->     4.92  median     5.0 ->     5.0  range 2..7 -> 2..7  chance 0.451
+n50        mean     9.50 ->    10.08  median    11.0 ->    11.0  range 5..11 -> 3..13  chance 0.573
+max        mean    13.88 ->    14.83  median    13.5 ->    15.0  range 11..17 -> 9..17  chance 0.361
+first_n    mean    14.75 ->    15.50  median    15.0 ->    16.5  range 11..17 -> 9..19  chance 0.534
+first80    mean   111.38 ->   119.67  median   117.5 ->   125.0  range 79..131 -> 82..148  chance 0.269
+first      mean   132.88 ->   143.17  median   138.0 ->   148.0  range 87..177 -> 88..170  chance 0.305
+dmg150     mean     2.56 ->     2.48  median     2.5 ->     2.5  range 2.24..2.98 -> 1.77..2.77  chance 0.443
+tanklow60  mean    53.00 ->    54.50  median    55.0 ->    56.5  range 35..69 -> 19..88  chance 0.830
+ndeaths    mean     0.00 ->     0.12  median     0.0 ->     0.0  range 0..0 -> 0..1  chance 0.557
+tankdeaths mean     0.00 ->     0.00  median     0.0 ->     0.0  range 0..0 -> 0..0  chance 1.000
+wipes      mean     0.00 ->     0.00  median     0.0 ->     0.0  range 0..0 -> 0..0  chance 1.000
+wind       mean    13.38 ->     4.42  median    16.0 ->     0.0  range 0..27 -> 0..20  chance 0.012
+windtank   mean     5.25 ->     0.75  median     7.5 ->     0.0  range 0..9 -> 0..5  chance 0.001
+f300       mean   301.38 ->   301.62  median   304.0 ->   305.0  range 289..312 -> 264..313  chance 0.976
+to 300 s: ['w4'] 8 keys; ['w2', 'w3'] 16 keys
+n20        mean     4.38 ->     4.75  median     5.0 ->     5.0  range 2..7 -> 2..7  chance 0.707
+n50        mean     9.50 ->    10.00  median    11.0 ->    11.0  range 5..11 -> 3..11  chance 0.640
+max        mean    13.88 ->    14.81  median    13.5 ->    15.5  range 11..17 -> 9..17  chance 0.427
+first_n    mean    14.75 ->    15.50  median    15.0 ->    17.0  range 11..17 -> 9..17  chance 0.548
+first80    mean   111.38 ->   117.56  median   117.5 ->   119.0  range 79..131 -> 85..146  chance 0.419
+first      mean   132.88 ->   142.06  median   138.0 ->   147.5  range 87..177 -> 90..170  chance 0.393
+dmg150     mean     2.56 ->     2.45  median     2.5 ->     2.5  range 2.24..2.98 -> 1.77..2.76  chance 0.335
+tanklow60  mean    53.00 ->    56.69  median    55.0 ->    59.0  range 35..69 -> 19..88  chance 0.612
+ndeaths    mean     0.00 ->     0.19  median     0.0 ->     0.0  range 0..0 -> 0..1  chance 0.526
+tankdeaths mean     0.00 ->     0.00  median     0.0 ->     0.0  range 0..0 -> 0..0  chance 1.000
+wipes      mean     0.00 ->     0.00  median     0.0 ->     0.0  range 0..0 -> 0..0  chance 1.000
+wind       mean    13.38 ->     5.25  median    16.0 ->     0.0  range 0..27 -> 0..20  chance 0.063
+windtank   mean     5.25 ->     0.81  median     7.5 ->     0.0  range 0..9 -> 0..5  chance 0.002
+f300       mean   301.38 ->   304.31  median   304.0 ->   305.0  range 289..312 -> 269..313  chance 0.593
