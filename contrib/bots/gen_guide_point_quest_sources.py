@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Generate the world SQL that gives quest items a source at the guides' own map points.
+"""Generate the world SQL that gives quest objectives a source at the guides' own map points.
 
-Input: the findings of `tools/quest-audit/quest-audit check ... --json`. Two kinds are handled:
+Input: the findings of `tools/quest-audit/quest-audit check ... --json`. --sources items handles two kinds:
   chest_no_loot         a chest gameobject_questitem names, without a loot row or a spawn: a quest-only loot row under the
                         chest's loot id (chestPersonalLoot, chestLoot, else its entry as chestLoot) and spawns;
   item_source_no_spawn  the creatures whose loot gives the item have no spawn: spawns, faction 14 where the template
                         carries the friendly placeholder 35, and ZONE_TUNING where it has no content tuning.
+--sources objects handles one:
+  target_no_spawn       an unspawned goober (gameobject type 10) whose click credits the objective: spawns.
 
 Points: Wowhead's (spawn-scout's page cache, never fetched here), else the world points of every guide row of the same quest
 and objective. Points are approximate: a few yards for Wowhead's and the guides'. An objective that needs more sources than it
@@ -58,11 +60,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--stack", required=True)
     ap.add_argument("--findings", required=True)
+    ap.add_argument("--sources", choices=("items", "objects"), default="items")
     ap.add_argument("--maps", required=True)
     ap.add_argument("--guid-base", type=int, required=True)
     ap.add_argument("--guid-last", type=int, required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--templates-out", required=True, help="the creature_template and _difficulty statements")
+    ap.add_argument("--templates-out", default="/dev/null", help="the creature_template and _difficulty statements")
     ap.add_argument("--report", required=True)
     ap.add_argument("--skip-quests", default="")
     ap.add_argument("--max-dz", type=float, default=25.0)
@@ -70,8 +73,15 @@ def main():
     maps = [int(m) for m in a.maps.split(",")]
     skip = {int(q) for q in a.skip_quests.split(",") if q}
 
-    work = {}
-    for f in json.loads(Path(a.findings).read_text())["findings"]:
+    work, objects = {}, a.sources == "objects"
+    wanted = json.loads(Path(a.findings).read_text())["findings"]
+    if objects:
+        goobers = {int(r["entry"]) for r in ours(a.stack, "SELECT entry FROM gameobject_template WHERE type = 10")}
+        for f in wanted:
+            ents = [int(e) for e in re.findall(r"gameobject (\d+)", f["evidence"]) if int(e) in goobers]
+            if f["blocks"] and f["quest"] not in skip and f["kind"] == "target_no_spawn" and ents:
+                work[f["quest"], f["objective_index"], f["object_id"]] = ("gameobject", list(dict.fromkeys(ents)), f["title"])
+    for f in [] if objects else wanted:
         if f["blocks"] and f["quest"] not in skip and (f["kind"] == "chest_no_loot"
                                                        or f["level"] == "certain" and f["kind"] == "item_source_no_spawn"):
             kind = "gameobject" if f["kind"] == "chest_no_loot" else "creature"
@@ -79,7 +89,7 @@ def main():
             work[f["quest"], f["objective_index"], f["object_id"]] = (kind, list(dict.fromkeys(ents)), f["title"])
     quests = ",".join(str(q) for q in sorted({k[0] for k in work}))
     amount = {(int(r["QuestID"]), int(r["ObjectID"])): int(r["Amount"]) for r in ours(
-        a.stack, f"SELECT QuestID, ObjectID, Amount FROM quest_objectives WHERE Type = 1 AND QuestID IN ({quests})")}
+        a.stack, f"SELECT QuestID, ObjectID, Amount FROM quest_objectives WHERE Type {'<> 1' if objects else '= 1'} AND QuestID IN ({quests})")}
     guide = collections.defaultdict(list)
     for r in ours(a.stack, "SELECT DISTINCT quest_id q, objective_index o, map_id m, ROUND(world_x, 1) x, ROUND(world_y, 1) y "
                            f"FROM characters.bot_guide_step WHERE quest_id IN ({quests}) AND world_x IS NOT NULL "
@@ -89,9 +99,9 @@ def main():
     gos = sorted({e for k, es, _ in work.values() if k == "gameobject" for e in es})
     crs = sorted({e for k, es, _ in work.values() if k == "creature" for e in es})
     chest = {int(r["entry"]): r for r in ours(
-        a.stack, "SELECT entry, Data1, Data30 FROM gameobject_template WHERE type = 3 AND entry IN (%s)" % ",".join(map(str, gos)))}
+        a.stack, "SELECT entry, Data1, Data30 FROM gameobject_template WHERE type = 3 AND entry IN (%s)" % ",".join(map(str, gos or [0])))}
     mine = f"guid NOT BETWEEN {a.guid_base} AND {a.guid_last}"
-    spawned = {k: {int(r["id"]) for r in ours(a.stack, f"SELECT DISTINCT id FROM {k} WHERE {mine} AND id IN (%s)" % ",".join(map(str, es)))}
+    spawned = {k: {int(r["id"]) for r in ours(a.stack, f"SELECT DISTINCT id FROM {k} WHERE {mine} AND id IN (%s)" % ",".join(map(str, es or [0])))}
                for k, es in (("gameobject", gos), ("creature", crs))}
     near, service = {}, {}
     for m in maps:
@@ -122,7 +132,7 @@ def main():
     guid = {"gameobject": a.guid_base, "creature": a.guid_base}
     for (q, o, item), (kind, ents, title) in sorted(work.items()):
         need = amount.get((q, item), 1)
-        if kind == "gameobject":
+        if kind == "gameobject" and not objects:
             for e in ents:
                 c = chest[e]
                 lid = int(c["Data30"]) or int(c["Data1"])
@@ -173,17 +183,21 @@ def main():
         spawned[kind].update(ents_new[:len(kept)])
         report.append(f"{q}\t{title}\t{kind}\t{item}\t{len(kept)}\t{src}\tneeds {need}, {len(base)} point(s), {dropped} dropped")
 
-    out = ["-- Quest item sources of the Midnight zone guides: chests with their loot rows and item-dropping creatures, at the map",
-           "-- points of Wowhead and the guides, z from the navmesh.",
-           "-- Generated by contrib/bots/gen_guide_point_quest_sources.py.", ""]
-    if chest_ids:
-        out.append("UPDATE `gameobject_template` SET `Data1` = `entry` WHERE `entry` IN (%s);" % ", ".join(map(str, sorted(chest_ids))))
-    out.append("DELETE FROM `gameobject_loot_template` WHERE (`Entry`, `ItemType`, `Item`) IN (%s);"
-               % ", ".join(f"({e}, 0, {i})" for e, i in sorted(loot)))
-    out.append(insert("gameobject_loot_template", [dict(Entry=str(e), ItemType="0", Item=str(i), Chance="100", QuestRequired="1", LootMode="1",
-                                                        GroupId="0", MinCount="1", MaxCount="1") for e, i in sorted(loot)],
-                      ["Entry", "ItemType", "Item", "Chance", "QuestRequired", "LootMode", "GroupId", "MinCount", "MaxCount"]))
-    for kind in ("gameobject", "creature"):
+    if objects:
+        out = ["-- Clickable quest objects of the Midnight zone guides, at the map points of Wowhead and the guides, z from the navmesh.",
+               "-- Generated by contrib/bots/gen_guide_point_quest_sources.py --sources objects.", ""]
+    else:
+        out = ["-- Quest item sources of the Midnight zone guides: chests with their loot rows and item-dropping creatures, at the map",
+               "-- points of Wowhead and the guides, z from the navmesh.",
+               "-- Generated by contrib/bots/gen_guide_point_quest_sources.py.", ""]
+        if chest_ids:
+            out.append("UPDATE `gameobject_template` SET `Data1` = `entry` WHERE `entry` IN (%s);" % ", ".join(map(str, sorted(chest_ids))))
+        out.append("DELETE FROM `gameobject_loot_template` WHERE (`Entry`, `ItemType`, `Item`) IN (%s);"
+                   % ", ".join(f"({e}, 0, {i})" for e, i in sorted(loot)))
+        out.append(insert("gameobject_loot_template", [dict(Entry=str(e), ItemType="0", Item=str(i), Chance="100", QuestRequired="1", LootMode="1",
+                                                            GroupId="0", MinCount="1", MaxCount="1") for e, i in sorted(loot)],
+                          ["Entry", "ItemType", "Item", "Chance", "QuestRequired", "LootMode", "GroupId", "MinCount", "MaxCount"]))
+    for kind in ("gameobject",) if objects else ("gameobject", "creature"):
         out.append(f"DELETE FROM `{kind}` WHERE `guid` BETWEEN {a.guid_base} AND {a.guid_last};")
         if rows[kind]:
             out.append(insert(kind, rows[kind], list(rows[kind][0])))
@@ -193,7 +207,8 @@ def main():
                f"UPDATE `creature_template_difficulty` SET `ContentTuningID` = {ZONE_TUNING} WHERE `Entry` IN ({ids}) "
                "AND `DifficultyID` = 0 AND `ContentTuningID` = 0;"]
     Path(a.out).write_text("\n".join(out) + "\n")
-    Path(a.templates_out).write_text("\n".join(tpl_sql) + "\n")
+    if not objects:
+        Path(a.templates_out).write_text("\n".join(tpl_sql) + "\n")
     Path(a.report).write_text("quest\ttitle\tkind\titem\tspawns\tpoints\tdetail\n" + "\n".join(report) + "\n")
 
 
