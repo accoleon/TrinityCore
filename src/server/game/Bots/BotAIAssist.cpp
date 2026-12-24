@@ -20,6 +20,7 @@
 #include "ChallengeModeRun.h"
 #include "BotEncounterBoss.h"
 #include "BotGatherCapacity.h"
+#include "BotPickUpRules.h"
 #include "BotPullApproachOrders.h"
 #include "BotStandOpener.h"
 
@@ -443,6 +444,22 @@ BotAI::AssistPick BotAI::ResolveMemberPrison()
     return pick;
 }
 
+Creature* BotAI::OwnPrison() const
+{
+    if (!BotPullApproachOrders::Imprisoned(me))
+        return nullptr;
+    auto const holdsMe = [this](Unit* unit)
+    {
+        Creature* const creature = unit ? unit->ToCreature() : nullptr;
+        TempSummon const* const summon = creature && creature->IsAlive() ? creature->ToTempSummon() : nullptr;
+        return summon && summon->GetSummonerGUID() == me->GetGUID() && !creature->IsControlledByPlayer();
+    };
+    std::vector<Unit*> found;
+    Trinity::UnitListSearcher searcher(me->GetPhaseShift(), found, holdsMe);
+    Cell::VisitAllObjects(me->GetPositionX(), me->GetPositionY(), me->GetMap(), searcher, BOT_MEMBER_PRISON_SEARCH_YARDS);
+    return found.empty() ? nullptr : found.front()->ToCreature();
+}
+
 BotAssistRules::IdleView BotAI::IdleViewOf(Unit* unit) const
 {
     BotAssistRules::IdleView view;
@@ -487,10 +504,15 @@ Player* BotAI::LooseVictim(Player* bot, Unit* mob)
         return nullptr;
 
     // Another party tank holding the mob is the party's tanking, not a loose mob.
-    if (sBotLfgMgr->IsPartyTank(member))
-        return nullptr;
+    return BotPickUpRules::IsLoose(true, sBotLfgMgr->IsPartyTank(member), PrisonerIn(mob, group) != nullptr) ? member : nullptr;
+}
 
-    return member;
+Player* BotAI::PrisonerIn(Unit const* unit, Group const* group)
+{
+    TempSummon const* const summon = unit && unit->IsAlive() && !unit->IsControlledByPlayer() ? unit->ToTempSummon() : nullptr;
+    Player* const summoner = summon ? ObjectAccessor::GetPlayer(*unit, summon->GetSummonerGUID()) : nullptr;
+    return summoner && group && summoner->GetGroup() == group && summoner->IsAlive()
+        && (summoner->HasAuraType(SPELL_AURA_MOD_ROOT) || summoner->HasAuraType(SPELL_AURA_MOD_ROOT_2)) ? summoner : nullptr;
 }
 
 std::vector<Unit*> BotAI::PartyFightEnemies(Player* bot)
@@ -1865,6 +1887,16 @@ bool BotAI::SetAsideTarget(Unit* target, char const* why)
     return true;
 }
 
+void BotAI::NotePrisonPick(Creature const* prison, char const* pick)
+{
+    if (_prisonPick.first == prison->GetGUID() && _prisonPick.second == pick)
+        return;
+    _prisonPick = { prison->GetGUID(), pick };
+    BotEvent("Combat", "target", "prison_pick").Bot(me).Str("pick", pick).UInt("prison_guid", prison->GetGUID().GetCounter())
+        .UInt("entry", prison->GetEntry()).Real("yd", me->GetDistance(prison)).Bool("melee", me->IsWithinMeleeRange(prison))
+        .Bool("los", me->IsWithinLOSInMap(prison)).UInt("health", prison->GetHealth()).Emit();
+}
+
 bool BotAI::StrikeFromHeldSpot(Player* anchor, bool reachOnly, Unit const* passOver)
 {
     Group* const group = me->GetGroup();
@@ -1882,19 +1914,31 @@ bool BotAI::StrikeFromHeldSpot(Player* anchor, bool reachOnly, Unit const* passO
     float const reach = PostureReach(me, posture);
     std::vector<Unit*> enemies;
     std::vector<BotAssistRules::HeldSpotView> views;
+    // A member its prison keeps in a strike breaks it, or the other member's prison the controller sends it to: neither attacks anyone.
+    Creature* const prison = _hazardAvoidActive ? OwnPrison() : nullptr;
+    Creature const* const orderedUnit = prison && _targetOrder.Accepted ? ObjectAccessor::GetCreature(*me, _targetOrder.Target) : nullptr;
+    bool const breaksOwn = prison && !(orderedUnit && orderedUnit->GetEntry() == prison->GetEntry() && orderedUnit->IsAlive());
     auto const consider = [&](Unit* unit)
     {
         if (!unit || unit == passOver || BotAssistRules::EscapePassesOver(_hazardAvoidActive, unit->GetGUID() == _hazardSource, unit->GetGUID() == _assistTarget))
             return;
-        if (std::find(enemies.begin(), enemies.end(), unit) != enemies.end() || !IsAssistTargetInReach(unit) || !IsPartyFighting(unit)
-            || CarriesNoDamageMark(unit) || (_targetOrder.Accepted && BotOrder::TargetRole(_targetOrder.Role) == BotOrder::TargetRole::Hold
-                && _targetOrder.Target == unit->GetGUID()))
+        if (std::find(enemies.begin(), enemies.end(), unit) != enemies.end())
             return;
+        char const* const refused = !IsAssistTargetInReach(unit) ? "not_in_reach" : !IsPartyFighting(unit) ? "not_fighting"
+            : CarriesNoDamageMark(unit) ? "mark" : _targetOrder.Accepted && BotOrder::TargetRole(_targetOrder.Role) == BotOrder::TargetRole::Hold
+                && _targetOrder.Target == unit->GetGUID() ? "hold_order" : nullptr;
+        if (refused)
+        {
+            if (unit == prison)
+                NotePrisonPick(prison, refused);
+            return;
+        }
         enemies.push_back(unit);
         views.push_back({ (posture == CombatPosture::Melee ? me->IsWithinMeleeRange(unit) : me->GetDistance(unit) <= reach) && me->IsWithinLOSInMap(unit),
             _targetOrder.Accepted && _targetOrder.Target == unit->GetGUID(), BotInstanceController::FocusRank(unit->GetMapId(), unit->GetEntry()) >= 0,
-            _assistTarget == unit->GetGUID(), unit->GetHealth() });
+            _assistTarget == unit->GetGUID(), breaksOwn && unit == prison, unit->GetHealth() });
     };
+    consider(prison);
     if (_targetOrder.Accepted)
         consider(ObjectAccessor::GetUnit(*me, _targetOrder.Target));
     if (!_assistTarget.IsEmpty())
@@ -1906,10 +1950,26 @@ bool BotAI::StrikeFromHeldSpot(Player* anchor, bool reachOnly, Unit const* passO
 
     int32 const index = BotAssistRules::HeldSpotPick(views);
     if (index < 0 || (reachOnly && !views[index].InReach))
+    {
+        if (prison && std::find(enemies.begin(), enemies.end(), prison) != enemies.end())
+            NotePrisonPick(prison, "out_of_strike");
         return false;
+    }
     Unit* const target = enemies[index];
-    if (!sBotDungeonMgr->OpenAllowed(me, target, "assist") || AssistHoldsForThreat(target, anchor))
+    if (!sBotDungeonMgr->OpenAllowed(me, target, "assist"))
+    {
+        if (prison)
+            NotePrisonPick(prison, "not_open");
         return false;
+    }
+    if (AssistHoldsForThreat(target, anchor))
+    {
+        if (prison)
+            NotePrisonPick(prison, "threat_hold");
+        return false;
+    }
+    if (prison)
+        NotePrisonPick(prison, target == prison ? "own" : "other");
     if (_assistTarget != target->GetGUID())
     {
         StopPartyAssist(Trinity::StringFormat("'{}' (entry {}) is in reach of the held spot", target->GetName(), target->GetEntry()).c_str());

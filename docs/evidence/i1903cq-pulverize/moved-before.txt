@@ -1,0 +1,11 @@
+{'moves': 392, 'still': 1766}
+casts beside a move, the most frequent: [(49576, 392), (197835, 283), (56222, 264), (845, 220), (49998, 210), (319175, 205), (188443, 185), (462620, 181), (50842, 169), (1966, 167), (415091, 160), (281000, 154), (7384, 129), (206930, 100)]
+dps     moved off  tombs   66 mean stand 5.3 s, late 12 (18 %), hit 8, dead 7
+dps     still      tombs  306 mean stand 4.1 s, late 15 (5 %), hit 8, dead 4
+healer  moved off  tombs   33 mean stand 4.6 s, late 0 (0 %), hit 0, dead 0
+healer  still      tombs  121 mean stand 4.3 s, late 5 (4 %), hit 3, dead 1
+tank    moved off  tombs   17 mean stand 3.5 s, late 0 (0 %), hit 1, dead 0
+tank    still      tombs  140 mean stand 3.8 s, late 6 (4 %), hit 5, dead 0
+damage dealers, moved less still: broken too late +0.133, chance 0.0024 (moved or not dealt at random inside each key)
+damage dealers, moved less still: member dead +0.093, chance 0.0042 (moved or not dealt at random inside each key)
+damage dealers, moved less still: stand s +1.237, chance 0.0020 (moved or not dealt at random inside each key)

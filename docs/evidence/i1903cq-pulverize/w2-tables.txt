@@ -1,0 +1,36 @@
+keys 8 Pulverize casts landed 30 hits 2 on the tank 0 on members tombed within 10 s 2 deadly 2 deaths 7 stay_for_prison 15
+tombs 202 with a strike within 10.0 s: 76 inside its reach: 70
+no strike        dps     stood s n 68 median 4.6 p75 6.3 p90 8.2
+no strike        healer  stood s n 26 median 4.1 p75 5.8 p90 6.7
+no strike        tank    stood s n 24 median 4.1 p75 4.8 p90 5.5
+strike, outside  dps     stood s n 6 median 9.8 p75 9.9 p90 11.6
+strike, outside  healer  stood s n 0
+strike, outside  tank    stood s n 0
+strike, inside   dps     stood s n 37 median 4.3 p75 5.3 p90 6.0
+strike, inside   healer  stood s n 16 median 4.3 p75 4.8 p90 5.7
+strike, inside   tank    stood s n 15 median 4.7 p75 5.4 p90 5.7
+strike s after the tomb came: n 70 median 7.9 p75 8.0 p90 9.3
+inside dps     39 freed with time to walk out 37 (95 %) hit 2; hit though in time 0; yd to Avatar n 39 median 4.0 p75 5.9 p90 12.7
+inside healer  16 freed with time to walk out 16 (100 %) hit 0; hit though in time 0; yd to Avatar n 16 median 4.8 p75 6.6 p90 7.2
+inside tank    15 freed with time to walk out 13 (87 %) hit 0; hit though in time 0; yd to Avatar n 15 median 5.7 p75 6.2 p90 6.4
+from the tomb's end to outside: n 70 median 1.5 p75 2.3 p90 3.5
+{'key': 1, 't': 395.2, 'name': 'Gougloraa', 'spec': 262, 'role': 'dps', 'end': 10.4, 'died': True, 'land': 8.0, 'yd': 9.6, 'need': 1.1, 'spare': -3.5, 'hit': 133, 'killed': True, 'out': 0.2} /w2.sqlite
+{'key': 1, 't': 395.2, 'name': 'Tethouaa', 'spec': 261, 'role': 'dps', 'end': 45.2, 'died': True, 'land': 8.0, 'yd': 4.1, 'need': 1.8, 'spare': -39.1, 'hit': 106, 'killed': True, 'out': 0.4} /w2.sqlite
+before the cast                  rooted s 133 casts 118 a second 0.89 {262: 0.82, 71: 0.94, 261: 0.9}
+in the cast, no escape begun     rooted s 9 casts 5 a second 0.57 {261: 0.45}
+escape begun, still rooted       rooted s 26 casts 12 a second 0.46 {262: 0.39, 261: 0.69}
+stay_for_prison
+   7 ('free', 'not hit')
+   1 ('rooted itself', 'hit DEAD')
+   7 ('rooted itself', 'not hit')
+hits
+   1 ('dps', 'rooted at the hit', '', 'DEAD')
+   1 ('dps', 'rooted at the hit', 'stayed', 'DEAD')
+defensives of the members hit
+   2 ('dps', 'none', 'DEAD')
+k/w2 1 403 Teth dps 106% KILLED held at the hit (45.2, 8.0) yd -5.8:4 -5.3:4 -4.8:4 -4.3:4 -3.8:4 -3.3:4 -2.8:4 -2.3:4 -1.8:4 -1.3:4 -0.8:4 -0.3:4 0.2:4 | (-4.0, 'carried', 'Cryo Surge') (-2.2, 'order', 'Feint', 'refused', 'cooldown') (-2.1, 'carried', 'Cryo Surge') (-2.0, 'carried', 'Cryo Surge') (-1.8, 'carried', 'Cryo Surge') (-1.7, 'carried', 'Cryo Surge') (-1.5, 'carried', 'Cryo Surge') (-1.1, 'carried_end') (-1.1, 'ground', 'Pulverize', -1, 12.557952880859375, False)
+k/w2 1 403 Goug dps 133% KILLED held at the hit (10.4, 8.0) yd -5.8:10 -5.3:10 -4.8:10 -4.3:10 -3.8:10 -3.3:10 -2.8:10 -2.3:10 -1.8:10 -1.3:10 -0.8:10 -0.3:10 0.2:10 | (-4.0, 'stay_for_prison', 3990, 15.03166389465332) (-2.9, 'ground', 'Pulverize', -1, 15.03166389465332, False)
+1 ('held at the hit', 'dps', '', 'KILLED')
+1 ('held at the hit', 'dps', 'stayed', 'KILLED')
+  no target: key 2 Gelveinab 492 stood 117.955 strike 7.832 hit 0 [(-4.0, 'other', 5.1, False, True)]
+w2.sqlite seconds by target entry {246591: 22.5, 241869: 0.5, 'none': 3.5} picks {'other': 14, 'own': 26}

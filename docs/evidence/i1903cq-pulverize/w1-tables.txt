@@ -1,0 +1,58 @@
+keys 8 Pulverize casts landed 33 hits 8 on the tank 2 on members tombed within 10 s 8 deadly 5 deaths 6 stay_for_prison 22
+tombs 192 with a strike within 10.0 s: 86 inside its reach: 82
+no strike        dps     stood s n 60 median 4.6 p75 6.7 p90 8.6
+no strike        healer  stood s n 24 median 4.1 p75 5.8 p90 6.4
+no strike        tank    stood s n 21 median 3.6 p75 5.8 p90 6.8
+strike, outside  dps     stood s n 3 median 11.3 p75 11.3 p90 11.3
+strike, outside  healer  stood s n 0
+strike, outside  tank    stood s n 1 median 4.7 p75 4.7 p90 4.7
+strike, inside   dps     stood s n 43 median 4.7 p75 5.4 p90 5.9
+strike, inside   healer  stood s n 18 median 4.9 p75 5.6 p90 6.3
+strike, inside   tank    stood s n 16 median 5.2 p75 5.8 p90 6.1
+strike s after the tomb came: n 82 median 8.0 p75 8.2 p90 8.7
+inside dps     48 freed with time to walk out 42 (88 %) hit 5; hit though in time 0; yd to Avatar n 48 median 6.0 p75 6.9 p90 10.8
+inside healer  18 freed with time to walk out 16 (89 %) hit 1; hit though in time 0; yd to Avatar n 18 median 6.1 p75 7.0 p90 8.4
+inside tank    16 freed with time to walk out 14 (88 %) hit 2; hit though in time 1; yd to Avatar n 16 median 5.7 p75 6.1 p90 6.4
+from the tomb's end to outside: n 82 median 1.5 p75 2.5 p90 3.5
+{'key': 2, 't': 380.3, 'name': 'Braevab', 'spec': 65, 'role': 'healer', 'end': 8.0, 'died': False, 'land': 7.9, 'yd': 5.6, 'need': 1.6, 'spare': -1.8, 'hit': 88, 'killed': False, 'out': 17.5} /w1.sqlite
+{'key': 2, 't': 440.3, 'name': 'Kedrelab', 'spec': 250, 'role': 'tank', 'end': 5.3, 'died': False, 'land': 7.8, 'yd': 5.9, 'need': 1.6, 'spare': 0.9, 'hit': 36, 'killed': False, 'out': 6.7} /w1.sqlite
+{'key': 4, 't': 401.0, 'name': 'Tethouad', 'spec': 261, 'role': 'dps', 'end': 7.2, 'died': True, 'land': 7.4, 'yd': 6.4, 'need': 1.5, 'spare': -1.4, 'hit': 135, 'killed': True, 'out': 2.6} /w1.sqlite
+{'key': 5, 't': 389.3, 'name': 'Gelveinba', 'spec': 71, 'role': 'dps', 'end': 7.7, 'died': True, 'land': 7.9, 'yd': 6.2, 'need': 1.5, 'spare': -1.4, 'hit': 152, 'killed': True, 'out': 17.8} /w1.sqlite
+{'key': 6, 't': 400.1, 'name': 'Gelveinbb', 'spec': 71, 'role': 'dps', 'end': 10.3, 'died': True, 'land': 8.1, 'yd': 6.0, 'need': 1.6, 'spare': -3.8, 'hit': 153, 'killed': True, 'out': 0.3} /w1.sqlite
+{'key': 7, 't': 397.0, 'name': 'Kedrelbc', 'spec': 250, 'role': 'tank', 'end': 11.9, 'died': False, 'land': 7.7, 'yd': 6.9, 'need': 1.4, 'spare': -5.6, 'hit': 24, 'killed': False, 'out': 0.7} /w1.sqlite
+{'key': 7, 't': 397.0, 'name': 'Tethoubc', 'spec': 261, 'role': 'dps', 'end': 11.7, 'died': True, 'land': 7.7, 'yd': 12.8, 'need': 0.6, 'spare': -4.6, 'hit': 83, 'killed': True, 'out': 1.9} /w1.sqlite
+{'key': 8, 't': 343.3, 'name': 'Gouglorbd', 'spec': 262, 'role': 'dps', 'end': 11.2, 'died': True, 'land': 8.0, 'yd': 12.8, 'need': 0.6, 'spare': -3.9, 'hit': 121, 'killed': True, 'out': 1.1} /w1.sqlite
+before the cast                  rooted s 176 casts 125 a second 0.71 {262: 0.65, 71: 0.68, 261: 0.8}
+in the cast, no escape begun     rooted s 16 casts 11 a second 0.71 {262: 0.51, 71: 1.03, 261: 0.79}
+escape begun, still rooted       rooted s 38 casts 25 a second 0.65 {262: 0.68, 71: 0.65, 261: 0.65}
+stay_for_prison
+   5 ('free', 'not hit')
+   2 ('rooted itself', 'hit DEAD')
+   15 ('rooted itself', 'not hit')
+hits
+   1 ('dps', 'freed <1.5 s before', 'stayed', 'DEAD')
+   3 ('dps', 'rooted at the hit', '', 'DEAD')
+   1 ('dps', 'rooted at the hit', 'stayed', 'DEAD')
+   1 ('healer', 'rooted at the hit', '', '')
+   1 ('tank', 'freed 1.5-4 s before', '', '')
+   1 ('tank', 'rooted at the hit', '', '')
+defensives of the members hit
+   1 ('dps', 'defensive 0-6 s before', 'DEAD')
+   4 ('dps', 'none', 'DEAD')
+   1 ('healer', 'none', '')
+   2 ('tank', 'none', '')
+k/w1 2 388 Brae healer 88%  held at the hit (8.0, 7.9) yd -5.9:6 -5.4:6 -4.9:6 -4.4:6 -3.9:6 -3.4:6 -2.9:6 -2.4:6 -1.9:6 -1.4:6 -0.9:6 -0.3:6 0.1:6 | (-4.0, 'ground', 'Pulverize', -1, 12.488697052001953, False) (0.0, 'strike_landed') (0.0, 'clear')
+k/w1 2 448 Kedr tank 36%  in time (5.3, 7.8) yd -5.7:8 -4.0:6 -3.7:6 -2.5:6 -2.1:6 -1.7:7 -1.2:11 -0.5:11 -0.2:12 | (-3.8, 'ground', 'Pulverize', -1, 12.964682579040527, False) (-2.5, 'root_ended') (0.0, 'strike_landed') (0.0, 'clear')
+k/w1 4 408 Teth dps 135% KILLED freed too late (7.2, 7.4) yd -5.9:6 -5.4:6 -4.9:6 -4.4:6 -3.8:6 -3.4:6 -2.9:6 -2.3:6 -1.9:6 -1.4:6 -0.9:6 -0.4:6 0.1:7 | (-4.0, 'ground', 'Pulverize', -1, 12.229704856872559, False) (-0.0, 'root_ended')
+k/w1 5 397 Gelv dps 152% KILLED freed too late (7.7, 7.9) yd -5.8:6 -5.3:6 -4.8:6 -4.3:6 -3.8:6 -3.3:6 -2.8:6 -2.3:6 -1.8:6 -1.3:6 -0.8:6 -0.3:6 0.2:10 | (-4.0, 'stay_for_prison', 3985, 12.555139541625977) (-3.7, 'ground', 'Pulverize', -1, 12.555139541625977, False) (-0.2, 'root_ended')
+k/w1 6 408 Gelv dps 153% KILLED held at the hit (10.3, 8.1) yd -5.9:6 -5.4:6 -4.9:6 -4.4:6 -3.9:6 -3.4:6 -2.9:6 -2.4:6 -1.9:6 -1.4:6 -0.9:6 -0.4:6 0.1:6 | (-4.0, 'stay_for_prison', 3990, 12.042779922485352) (-2.2, 'ground', 'Pulverize', -1, 12.042779922485352, False)
+k/w1 7 405 Kedr tank 24%  held at the hit (11.9, 7.7) yd -5.6:7 -5.1:7 -4.6:7 -4.1:7 -3.6:7 -3.1:7 -2.6:7 -2.1:7 -1.6:7 -1.1:7 -0.6:7 -0.1:7 | (-4.0, 'ground', 'Pulverize', -1, 9.06740951538086, False) (0.0, 'strike_landed') (0.0, 'clear')
+k/w1 7 405 Teth dps 83% KILLED held at the hit (11.7, 7.7) yd -5.6:13 -5.1:13 -4.6:13 -4.1:13 -3.6:13 -3.1:13 -2.6:13 -2.1:13 -1.6:13 -1.1:13 -0.6:13 -0.1:13 | (-4.0, 'ground', 'Pulverize', -1, 15.597946166992188, False)
+k/w1 8 351 Goug dps 121% KILLED held at the hit (11.2, 8.0) yd -5.6:13 -5.1:13 -4.6:13 -4.1:13 -3.6:13 -3.1:13 -2.6:13 -2.1:13 -1.6:13 -1.1:13 -0.6:13 -0.1:13 | (-4.0, 'ground', 'Pulverize', -1, 5.159234046936035, False)
+1 ('freed too late', 'dps', '', 'KILLED')
+1 ('freed too late', 'dps', 'stayed', 'KILLED')
+2 ('held at the hit', 'dps', '', 'KILLED')
+1 ('held at the hit', 'dps', 'stayed', 'KILLED')
+1 ('held at the hit', 'healer', '', '')
+1 ('held at the hit', 'tank', '', '')
+1 ('in time', 'tank', '', '')

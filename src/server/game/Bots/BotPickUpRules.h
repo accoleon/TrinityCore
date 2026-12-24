@@ -39,6 +39,10 @@ namespace BotPickUpRules
         float TankYd = 0.0f;
     };
 
+    /// Whether a creature is loose from the tank: it is on another member (\a onMember) that is no tank (\a onTank). The prison round a rooted
+    /// member (\a prison) names whoever strikes it and hits nobody: a taunt brings nothing, and a pull takes it out of the reach of the member in it.
+    constexpr bool IsLoose(bool onMember, bool onTank, bool prison) { return onMember && !onTank && !prison; }
+
     inline float SwingSec(Loose const& loose)
     {
         return std::max(0.0f, loose.VictimGapYd) / std::max(1.0f, loose.SpeedYdSec);

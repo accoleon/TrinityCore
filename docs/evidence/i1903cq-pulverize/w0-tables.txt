@@ -1,0 +1,27 @@
+keys 8 Pulverize casts landed 30 hits 1 on the tank 0 on members tombed within 10 s 1 deadly 1 deaths 10 stay_for_prison 14
+tombs 208 with a strike within 10.0 s: 79 inside its reach: 73
+no strike        dps     stood s n 74 median 5.3 p75 6.8 p90 7.5
+no strike        healer  stood s n 25 median 5.5 p75 6.9 p90 8.0
+no strike        tank    stood s n 29 median 5.1 p75 6.1 p90 7.0
+strike, outside  dps     stood s n 6 median 8.0 p75 9.5 p90 9.8
+strike, outside  healer  stood s n 0
+strike, outside  tank    stood s n 0
+strike, inside   dps     stood s n 39 median 3.6 p75 4.6 p90 5.3
+strike, inside   healer  stood s n 16 median 4.6 p75 5.3 p90 6.0
+strike, inside   tank    stood s n 17 median 4.1 p75 4.6 p90 5.3
+strike s after the tomb came: n 73 median 8.0 p75 8.7 p90 9.4
+inside dps     40 freed with time to walk out 39 (98 %) hit 1; hit though in time 0; yd to Avatar n 40 median 5.6 p75 7.4 p90 10.4
+inside healer  16 freed with time to walk out 15 (94 %) hit 0; hit though in time 0; yd to Avatar n 16 median 5.0 p75 9.3 p90 10.8
+inside tank    17 freed with time to walk out 17 (100 %) hit 0; hit though in time 0; yd to Avatar n 17 median 5.6 p75 6.1 p90 6.5
+from the tomb's end to outside: n 73 median 1.8 p75 2.9 p90 3.8
+{'key': 2, 't': 351.3, 'name': 'Tethouab', 'spec': 261, 'role': 'dps', 'end': 7.6, 'died': True, 'land': 7.8, 'yd': 5.9, 'need': 1.6, 'spare': -1.4, 'hit': 165, 'killed': True, 'out': 31.4} /w0.sqlite
+before the cast                  rooted s 135 casts 112 a second 0.83 {262: 0.7, 71: 0.98, 261: 0.87}
+escape begun, still rooted       rooted s 14 casts 6 a second 0.44 {262: 0.19, 261: 0.62}
+in the cast, no escape begun     rooted s 5 casts 3 a second 0.64 {262: 0.65}
+stay_for_prison
+   8 ('free', 'not hit')
+   6 ('rooted itself', 'not hit')
+hits
+   1 ('dps', 'freed <1.5 s before', '', 'DEAD')
+defensives of the members hit
+   1 ('dps', 'none', 'DEAD')

@@ -122,3 +122,12 @@ TEST_CASE("Pick up: the ranged strike goes to a creature that shoots, then to th
     CHECK(StrikesFirst({ .Shoots = true, .TankYd = 12.0f }, { .Shoots = true, .TankYd = 25.0f }));
     CHECK_FALSE(StrikesFirst({ .Shoots = false, .TankYd = 12.0f }, { .Shoots = false, .TankYd = 12.0f }));
 }
+
+TEST_CASE("Loose creatures: the prison round a member is not loose, whoever strikes it", "[botpickup]")
+{
+    using BotPickUpRules::IsLoose;
+    CHECK(IsLoose(true, false, false));
+    CHECK_FALSE(IsLoose(true, false, true));
+    CHECK_FALSE(IsLoose(true, true, false));
+    CHECK_FALSE(IsLoose(false, false, false));
+}

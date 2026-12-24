@@ -107,6 +107,12 @@ TEST_CASE("BotAssistRules: a member whose place is held strikes what it reaches 
     CHECK(HeldSpotPick({ core, named }) == 1);
     core.Ordered = true;
     CHECK(HeldSpotPick({ core, named }) == 0);
+    // The prison that keeps it in a strike goes before all of them, within reach.
+    HeldSpotView prison;
+    prison.Frees = true;
+    CHECK(HeldSpotPick({ core, named, prison }) == 0);
+    prison.InReach = true;
+    CHECK(HeldSpotPick({ core, named, prison }) == 2);
 }
 
 TEST_CASE("BotAssistRules: a damage dealer waits for the tank's first strike on a pack that ran at the tank", "[bots][assist]")

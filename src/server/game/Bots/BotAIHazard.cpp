@@ -1677,8 +1677,8 @@ bool BotAI::UpdateCombatHazardAvoidance()
     // or when it kills the hazard's own source (the escape point still goes out below; the
     // generator waits INTERRUPTED and launches the tick the cast ends), otherwise interrupt only
     // that slot - move-allowed casts and auto-repeat shots are left alone.
-    // A bot already standing on its spot moves nowhere, so its cast is not in the way.
-    if (!arrivedAtSpot && me->IsMovementPreventedByCasting())
+    // A bot already standing on its spot moves nowhere, so its cast is not in the way; nor does a rooted one until its root ends.
+    if (!arrivedAtSpot && !rooted && me->IsMovementPreventedByCasting())
     {
         constexpr int32 HAZARD_CAST_GRACE_MS = 500;
         constexpr float HAZARD_SOURCE_LOW_HP_PCT = 20.0f;

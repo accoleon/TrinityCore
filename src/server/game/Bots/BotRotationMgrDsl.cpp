@@ -1072,11 +1072,12 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // While the in-instance hazard escape is under way, a spell that would hold the
         // bot in place does not start - the escape cancelled the last one, and a new one would
         // stop the point move again before it launches (MotionMaster runs before the AI tick). While it is urgent nothing goes out.
+        // A rooted bot walks nowhere yet: it casts, and the escape cancels the cast when the root ends.
         if (BotAI const* const ai = dynamic_cast<BotAI const*>(bot->GetAI());
             ai && ((ai->IsHazardEscapeUrgent() && (!orderedCast || movesCaster)
                 && !BotDefensivePlan::GoesOnEscape(BotAI::CastHoldsInPlace(bot, castInfo), movesCaster, castTarget == bot,
                     BotRotationDetail::DefensiveShare(castId), castInfo->CheckShapeshift(bot->GetShapeshiftForm()) != SPELL_CAST_OK))
-                || (ai->IsHazardEscaping() && BotAI::CastHoldsInPlace(bot, castInfo))))
+                || (ai->IsHazardEscaping() && !bot->HasUnitState(UNIT_STATE_ROOT) && BotAI::CastHoldsInPlace(bot, castInfo))))
         {
             if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 7u))
                 FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "hazard_escape")

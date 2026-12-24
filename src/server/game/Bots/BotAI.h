@@ -773,6 +773,11 @@ private:
     /// rooted member of the party (`BOT_MEMBER_PRISON_SEARCH_YARDS` around the member). The last step of
     /// `ResolvePartyAssistTarget`, so it picks the prison out of combat too.
     AssistPick ResolveMemberPrison();
+    /// The living hostile summon that holds this bot in a root (`BotPullApproachOrders::Imprisoned`); null: none.
+    Creature* OwnPrison() const;
+    /// Writes what the pick of a member whose escape waits for its root made of its own prison (`StrikeFromHeldSpot`), once per change.
+    void NotePrisonPick(Creature const* prison, char const* pick);
+    std::pair<ObjectGuid, std::string> _prisonPick;
     /// `unit` as the rules for a creature that attacks nobody read it (`BotAssistRules`).
     BotAssistRules::IdleView IdleViewOf(Unit* unit) const;
     /// The threat read the tank's pick line carries: "tank threat X of top Y ('Z', P%)".
@@ -802,6 +807,8 @@ public:
     /// current victim is, or nullptr: the "loose" test the tank view and the rotation's
     /// `untaunted` target, `target_loose` and `loose_enemies` gates share.
     static Player* LooseVictim(Player* bot, Unit* mob);
+    /// The rooted member of \a group that summoned the hostile \a unit round itself (a prison the party breaks); null: none.
+    static Player* PrisonerIn(Unit const* unit, Group const* group);
     /// Every alive enemy of \a bot's party fight: the owners of every member's
     /// `GetThreatenedByMeList()` plus every member's attackers, on the bot's map.
     static std::vector<Unit*> PartyFightEnemies(Player* bot);
