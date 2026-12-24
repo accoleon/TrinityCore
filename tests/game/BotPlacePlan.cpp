@@ -116,7 +116,7 @@ TEST_CASE("Places: a danger that does not count for a member moves it nowhere, a
 TEST_CASE("Places: the walk ends before the strike, on the nearer side", "[botplace]")
 {
     Party party = Fight();
-    // 12 yd round the pack in 2 s: at 7 yd/s a member runs 12.6 yd. The melee stand 4 yd from its centre, 9.5 yd from its edge.
+    // 12 yd round the pack in 2 s: a member at 7 yd/s covers 12.6 yd. The melee stand 4 yd from its centre, 9.5 yd from its edge.
     party.Dangers.push_back(Ground(0.0f, 0.0f, 12.0f, 2.0f));
     std::vector<Place> const places = Assign(party, Rules, Open);
     for (std::size_t const melee : { 2, 3 })
