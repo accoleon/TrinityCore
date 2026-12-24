@@ -1550,8 +1550,9 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
     // A piece with no open sky and no link onto it is flooded once more for a mouth under a high overhang (a cave's ledge
     // behind a waterfall, a rock arch far over it): there a model more than OPEN_SKY_YD over the floor is no roof, and the
     // polygon is a landing only with a clear level line from it out to open sky (CoverGates), so a high-ceilinged cavern
-    // stays cut off. At most OVERHANG_GATE_CHECKS polygons are asked for that line.
-    constexpr uint32 OVERHANG_GATE_CHECKS = 16;
+    // stays cut off. The line's headings are fixed: the answer does not depend on where the bot is. At most
+    // OVERHANG_GATE_CHECKS polygons are asked for that line.
+    constexpr uint32 OVERHANG_GATE_CHECKS = 64;
     constexpr int FLOOD_POLYS = 512;
     constexpr float WIDE_FLOOD_YD = 600.0f;
     constexpr int WIDE_FLOOD_POLYS = 8192;
@@ -1656,7 +1657,7 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
                 if (overhang)
                 {
                     std::string gateTally;
-                    if (gateChecks >= OVERHANG_GATE_CHECKS || (++gateChecks, CoverGates(map, ps, G3D::Vector3(px, py, top), approach,
+                    if (gateChecks >= OVERHANG_GATE_CHECKS || (++gateChecks, CoverGates(map, ps, G3D::Vector3(px, py, top), 0.0f,
                         std::max(bot->GetCollisionHeight(), 2.0f), gateTally).empty()))
                     {
                         ++fNoGate;

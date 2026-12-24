@@ -1,6 +1,7 @@
 # Three questing paladins on the guide's cave step, one at the spot the walk stops under the falls.
 template Falls
   level 86
+  gear provision dps
   quest 91088 complete
   route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Harandar (Full Zone)" step 252
   goal questing
