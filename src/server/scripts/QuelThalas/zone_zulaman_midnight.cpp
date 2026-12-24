@@ -265,9 +265,13 @@ struct npc_zulaman_ani : public ScriptedAI
                 me->GetMotionMaster()->MovePoint(Ani::POINT_COOK, Ani::CookPos);
                 break;
             case Ani::ACTION_JUMP:
-                me->GetMotionMaster()->MovePoint(Ani::POINT_EDGE, Ani::EdgePos, false);
+                // She takes the place of the spawn the player saw and is only faded in after a moment: she runs once she is seen.
+                _scheduler.Schedule(1500ms, [this](TaskContext const& /*task*/)
+                {
+                    me->GetMotionMaster()->MovePoint(Ani::POINT_EDGE, Ani::EdgePos, false);
+                });
                 // The jump is over by its time, wherever the fall ends.
-                _scheduler.Schedule(6s, [this](TaskContext const& /*task*/)
+                _scheduler.Schedule(6500ms, [this](TaskContext const& /*task*/)
                 {
                     if (Player* player = GetPlayer())
                         player->CastSpell(player, SPELL_CREDIT_JUMP_OBSERVED, true);
@@ -308,7 +312,7 @@ struct npc_zulaman_ani : public ScriptedAI
                         if (!conversation->Start())
                             delete conversation;
                     }
-                me->GetMotionMaster()->MoveJump(Ani::POINT_POOL, Ani::PoolPos, 16.0f, 4.0f);
+                me->GetMotionMaster()->MoveJump(Ani::POINT_POOL, Ani::PoolPos, 14.0f, 6.0f);
                 break;
             case Ani::POINT_WATERFALL:
             case Ani::POINT_HOME:

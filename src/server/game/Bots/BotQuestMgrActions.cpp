@@ -8769,8 +8769,8 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
         }
 
         // An extra action button the bot holds (an OVERRIDE_SPELLS aura's spell) whose spell chain credits an open kill
-        // objective of the row's quest is pressed instead of fighting the creature, and before the
-        // row is judged to have no source for its credit.
+        // objective of the row's quest is pressed instead of fighting the creature, and before the row is judged to have
+        // no source for its credit.
         if (step.QuestId == questId && CastOverrideSpellForObjective(bot, state, step))
             return;
 
