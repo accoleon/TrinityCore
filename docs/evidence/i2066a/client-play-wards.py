@@ -1,4 +1,4 @@
-# Three wards of 86861, one click each. The character name in cl.py is Wardclik for this play.
+# Three wards of 86861, one click each. The character name in cl.py is Wardclim for this play.
 from cl import *
 for _ in range(20):
     if ev('return C_Spell and SetBinding and 1 or 0')==1: break

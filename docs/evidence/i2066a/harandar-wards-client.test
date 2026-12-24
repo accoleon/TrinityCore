@@ -1,5 +1,5 @@
-# The staged client character Wardclik (harandar-wards.stage, --suffix k) placed the three wards of 86861 one by one: each click counted
+# The staged client character Wardclim (harandar-wards.stage, --suffix m) placed the three wards of 86861 one by one: each click counted
 # one ward, and the client says that the quest is ready for its turn-in.
-wth-char Wardclik
+wth-char Wardclim
 expect 'eval return {d=C_QuestLog.IsComplete(86861)}' 'results[0].d' == true
 expect 'eval return {n=C_QuestLog.GetQuestObjectives(86861)[1].numFulfilled}' 'results[0].n' == 3

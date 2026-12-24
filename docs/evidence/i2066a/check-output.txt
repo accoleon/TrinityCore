@@ -1,0 +1,58 @@
+# observe i2066a check harandar-rift.check, build c955dcfe1066
+PASS  3  db  12 == 12  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  4  db  8 == 8  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+FAIL  5  db  9 == 12  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+FAIL  6  db  3 == 4  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  7  db  9 == 9  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  8  db  20 == 20  SELECT COUNT(*) FROM creature WHERE guid BETWEEN 99910501 AN
+PASS  9  log  0 == 0  2376(05|06|58|68|81|84)|24(0469|0899|1070|1214|1220|1280|131
+PASS  10  db  8 == 8  SELECT COUNT(*) FROM creature_template WHERE faction = 14 AN
+check: 6 passed, 2 failed
+
+# telemetry: rows of the final bots (119-122 Rift*e, 140-143 Ward*m) on 86851-86862, by run, action, kind and result
+5|click|86855|spell_click|casting|11
+5|click|86855|spell_click|credits_nothing|12
+5|click|86856|spell_click|credits_nothing|4
+5|click|86857|spell_click|credits_nothing|8
+5|click|86861|spell_click|credits_nothing|6
+5|use|86860|quest_item_self|used|2
+7|click|86861|spell_click|credits_nothing|12
+7|use|86860|quest_item_self|used|3
+7|use|86862|gameobject_objective|credited|2
+
+# rows naming mechanic_skip, and rows of kind interacting
+0|0
+
+# turn-ins: run, bot, time, quest
+5|119|2026-12-23 17:30:56|86855
+5|119|2026-12-23 17:30:56|86851
+5|119|2026-12-23 17:30:59|86856
+5|119|2026-12-23 17:31:50|86857
+5|119|2026-12-23 17:33:58|86858
+5|120|2026-12-23 17:28:56|86855
+5|120|2026-12-23 17:28:56|86851
+5|120|2026-12-23 17:28:59|86856
+5|120|2026-12-23 17:29:50|86857
+5|120|2026-12-23 17:31:34|86858
+5|121|2026-12-23 17:31:11|86851
+5|121|2026-12-23 17:31:11|86855
+5|121|2026-12-23 17:31:13|86856
+5|121|2026-12-23 17:32:05|86857
+5|121|2026-12-23 17:34:56|86858
+5|122|2026-12-23 17:27:21|86851
+5|122|2026-12-23 17:27:21|86855
+5|122|2026-12-23 17:27:24|86856
+5|122|2026-12-23 17:28:21|86857
+5|122|2026-12-23 17:30:07|86858
+7|140|2026-12-23 17:55:18|86859
+7|140|2026-12-23 17:55:19|86860
+7|140|2026-12-23 17:55:19|86861
+7|140|2026-12-23 17:56:10|86862
+7|141|2026-12-23 17:50:19|86859
+7|141|2026-12-23 17:50:20|86860
+7|141|2026-12-23 17:50:20|86861
+7|141|2026-12-23 17:51:05|86862
+7|143|2026-12-23 17:51:24|86860
+7|143|2026-12-23 17:51:33|86861
+7|143|2026-12-23 17:51:45|86859
+7|143|2026-12-23 17:52:51|86862
