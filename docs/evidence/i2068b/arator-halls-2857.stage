@@ -1,5 +1,5 @@
 # Light Miswielded (86843) and Light Repurposed (86844) alone: two bots of the Zygor guide at the entrance of the Scarlet Halls.
-bot Inzpal human male paladin retribution
+bot Iozpal human male paladin retribution
   level 90
   gear provision dps mplus 10
   at 2857 1067 513 3
@@ -9,7 +9,7 @@ bot Inzpal human male paladin retribution
   goal questing
   route "Leveling Guides\Midnight (80-90)\Story Campaigns\Arator's Journey (Story Only)" step 32
 
-bot Inzwar orc male warrior arms
+bot Iozwar orc male warrior arms
   level 90
   gear provision dps mplus 10
   at 2857 1067 513 3

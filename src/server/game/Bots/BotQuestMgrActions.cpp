@@ -9256,6 +9256,12 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
                 return;
             }
         }
+        // No player can click it (a defeated creature that yields): the row waits for its script or for the next spawn.
+        if (questId && target->IsUninteractible())
+        {
+            HoldBoundRow(bot, state, step, questId, target->GetEntry(), /*walkToPoint*/ false);
+            return;
+        }
         if (questId && !IsQuestObjectiveCreature(questId, target->GetEntry())
             && !IsQuestStarterCreature(questId, target->GetEntry())
             && !IsQuestEnderCreature(questId, target->GetEntry()))

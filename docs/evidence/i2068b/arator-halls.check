@@ -1,5 +1,5 @@
-# Both bots of the Zygor guide turn in the three quests, and so does the client's character.
-db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c USING(guid) WHERE c.name IN ('Imzpal','Imzwar') AND r.quest IN (86842,86843,86844)" == 6
+# The bots of both guides turn in the three quests, and so does the client's character.
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c USING(guid) WHERE c.name IN ('Ipzpal','Iprwar') AND r.quest IN (86842,86843,86844)" == 6
 db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c USING(guid) WHERE c.name='Ihcpal' AND r.quest IN (86842,86843,86844)" == 3
 db world "SELECT COUNT(*) FROM creature WHERE guid BETWEEN 99402100 AND 99402140" == 37
 log Server.log "scarlet_halls|Aelyse.*error" == 0
