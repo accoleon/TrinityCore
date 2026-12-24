@@ -4,8 +4,7 @@
 -- id of its first line + 900000: the client data holds no conversation ids for these lines.
 
 -- Arator at Light's Hope and Alonsus Faol inside the Monastery. Arator stands there from the end of Relics of Paladins Past to the
--- end of Scarlet Power, and the
--- Arator at the entrance of the Scarlet Halls gives way to the companion once Light Miswielded or Light Repurposed is taken (estimate).
+-- end of Scarlet Power, and the Arator at the entrance of the Scarlet Halls gives way to the companion once Light Miswielded or Light Repurposed is taken (estimate).
 DELETE FROM `creature` WHERE `guid` BETWEEN 99402100 AND 99402140;
 INSERT INTO `creature` (`guid`, `id`, `map`, `spawnDifficulties`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `MovementType`) VALUES
 (99402139, 241255, 0, '0', 2263.20, -5265.80, 80.50, 0.6, 120, 0, 0),
@@ -103,7 +102,7 @@ UPDATE `creature_template` SET `faction` = 67, `AIName` = 'SmartAI' WHERE `entry
 UPDATE `creature_template` SET `faction` = 7, `AIName` = 'SmartAI' WHERE `entry` = 237772;
 UPDATE `creature_template` SET `faction` = 67, `AIName` = '', `ScriptName` = 'npc_champion_aelyse' WHERE `entry` = 237803;
 UPDATE `creature_template` SET `ScriptName` = 'npc_arator_scarlet_halls' WHERE `entry` = 241390;
-UPDATE `creature_template_difficulty` SET `ContentTuningID` = 3088 WHERE `Entry` IN (237801, 237802, 237782, 237772, 237783, 237803, 238033, 241390) AND `ContentTuningID` IN (0, 2718);
+UPDATE `creature_template_difficulty` SET `ContentTuningID` = 3088 WHERE `Entry` IN (237801, 237802, 237782, 237772, 241390) AND `ContentTuningID` IN (0, 2718);
 
 -- The barks are read from a retail video; the chance to say one is an estimate.
 DELETE FROM `creature_text` WHERE `CreatureID` IN (237801, 237802, 237782);
@@ -243,5 +242,5 @@ INSERT INTO `quest_objectives_completion_effect` (`ObjectiveID`,`ConversationID`
 
 -- Both quests of the Scarlet Halls follow Scarlet Power.
 INSERT IGNORE INTO `quest_template_addon` (`ID`) VALUES (86843), (86844);
-UPDATE `quest_template_addon` SET `ScriptName` = 'SmartQuest' WHERE `ID` IN (86842, 86843);
+UPDATE `quest_template_addon` SET `ScriptName` = 'SmartQuest' WHERE `ID` = 86843;
 UPDATE `quest_template_addon` SET `PrevQuestID` = 86842 WHERE `ID` IN (86843, 86844);

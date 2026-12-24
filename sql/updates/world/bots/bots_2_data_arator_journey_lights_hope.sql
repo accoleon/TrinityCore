@@ -185,7 +185,7 @@ DELETE FROM `quest_template_addon` WHERE `ID` IN (86840, 86841, 86842);
 INSERT INTO `quest_template_addon` (`ID`, `PrevQuestID`, `ScriptName`) VALUES
 (86840, 0, 'SmartQuest'),
 (86841, 86840, 'SmartQuest'),
-(86842, 86841, '');
+(86842, 86841, 'SmartQuest');
 
 DELETE FROM `smart_scripts` WHERE (`entryorguid`, `source_type`) IN ((86840, 5), (86841, 5), (99880010, 12), (99880011, 12), (99880012, 12));
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `action_type`, `action_param1`, `target_type`, `comment`) VALUES
