@@ -347,7 +347,8 @@ namespace BotQuestDetail
     }
     bool MonsterObjectiveIsUndeliverable(Player* bot, QuestObjective const& objective);
     /// The spawned NPC whose gossip brings \a objective's creature: the creature has a script and stands nowhere in the
-    /// world, and the same quest has a talk objective at a spawned NPC with a scripted gossip. 0 when there is none.
+    /// world, and the same quest has a talk objective at a spawned NPC with a scripted gossip; or the quest has a kill
+    /// objective at a spawned NPC whose SmartAI summons the creature from a gossip option. 0 when there is none.
     uint32 SummoningTalkNpc(QuestObjective const& objective);
     /// What the gossip options of \a npcEntry ask for: item id -> the fewest any option takes (its CONDITION_ITEM). Empty for
     /// a talk that costs nothing.

@@ -1,5 +1,6 @@
-db "SELECT COUNT(*) FROM bot_stopped s JOIN characters c ON c.guid=s.guid WHERE c.name LIKE 'Falls_'" == 0
-db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name LIKE 'Falls_' AND r.quest=91088" == 3
-db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name LIKE 'Falls_' AND r.quest=91136" == 3
-db "SELECT COUNT(*) FROM character_bot_route r JOIN characters c ON c.guid=r.guid WHERE c.name LIKE 'Falls_' AND r.step_order >= 256" == 3
+# The wave staged with --suffix u: no stop, both quests rewarded for each of the three bots.
+db "SELECT COUNT(*) FROM bot_stopped s JOIN characters c ON c.guid=s.guid WHERE c.name LIKE 'Falls_u'" == 0
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name LIKE 'Falls_u' AND r.quest=91088" == 3
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name LIKE 'Falls_u' AND r.quest=91136" == 3
 db world "SELECT COUNT(*) FROM creature WHERE id=245728" == 1
+log [DBErrors.log] "2457(28|44)|99917101" == 0

@@ -2808,16 +2808,55 @@ namespace BotQuestDetail
         return credited.contains(entry);
     }
 
+    /// The creatures \a npcEntry's SmartAI summons when one of its gossip options is picked: the summon actions of the
+    /// gossip event and of the rows linked to it. Cached per entry for the process lifetime.
+    std::vector<uint32> const& GossipSummons(uint32 npcEntry)
+    {
+        constexpr uint32 MAX_LINKS = 32;
+        static std::unordered_map<uint32, std::vector<uint32>> cache;
+        static std::mutex cacheMutex;
+        std::lock_guard<std::mutex> lock(cacheMutex);
+        auto const [itr, added] = cache.try_emplace(npcEntry);
+        if (!added)
+            return itr->second;
+        SmartAIEventList const events = sSmartScriptMgr->GetScript(int32(npcEntry), SMART_SCRIPT_TYPE_CREATURE);
+        for (SmartScriptHolder const& first : events)
+        {
+            if (first.event.type != SMART_EVENT_GOSSIP_SELECT)
+                continue;
+            SmartScriptHolder const* row = &first;
+            for (uint32 hop = 0; row && hop < MAX_LINKS; ++hop)
+            {
+                if (row->action.type == SMART_ACTION_SUMMON_CREATURE)
+                    itr->second.push_back(row->action.summonCreature.creature);
+                auto const next = row->link ? std::ranges::find(events, row->link, &SmartScriptHolder::event_id) : events.end();
+                row = next == events.end() ? nullptr : &*next;
+            }
+        }
+        return itr->second;
+    }
+
     uint32 SummoningTalkNpc(QuestObjective const& objective)
     {
         if (objective.Type != QUEST_OBJECTIVE_MONSTER || objective.ObjectID <= 0 || CreatureEntryIsSpawned(uint32(objective.ObjectID)))
             return 0;
         CreatureTemplate const* const summoned = sObjectMgr->GetCreatureTemplate(uint32(objective.ObjectID));
         Quest const* const quest = sObjectMgr->GetQuestTemplate(objective.QuestID);
-        if (!summoned || !summoned->ScriptID || !quest)
+        if (!summoned || !quest)
             return 0;
         for (QuestObjective const& talk : quest->GetObjectives())
         {
+            // A talk credited as a kill of the NPC, whose SmartAI names the creature it summons.
+            if (talk.Type == QUEST_OBJECTIVE_MONSTER && talk.ObjectID > 0 && talk.ID != objective.ID
+                && CreatureEntryIsSpawned(uint32(talk.ObjectID)))
+            {
+                CreatureTemplate const* const talker = sObjectMgr->GetCreatureTemplate(uint32(talk.ObjectID));
+                if (talker && talker->AIName == "SmartAI" && (talker->npcflag & UNIT_NPC_FLAG_GOSSIP)
+                    && std::ranges::contains(GossipSummons(talker->Entry), uint32(objective.ObjectID)))
+                    return talker->Entry;
+            }
+            if (!summoned->ScriptID)
+                continue;
             if (talk.Type != QUEST_OBJECTIVE_TALKTO || talk.ObjectID <= 0 || !CreatureEntryIsSpawned(uint32(talk.ObjectID)))
                 continue;
             CreatureTemplate const* const npc = sObjectMgr->GetCreatureTemplate(uint32(talk.ObjectID));
