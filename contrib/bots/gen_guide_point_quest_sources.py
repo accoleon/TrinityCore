@@ -11,7 +11,8 @@ Points: Wowhead's (spawn-scout's page cache, never fetched here), else the world
 and objective. Points are approximate: a few yards for Wowhead's and the guides'. An objective that needs more sources than it
 has points gets a ring of them around each point. The z is the navmesh layer nearest the closest existing spawn's height;
 a place without navmesh, or more than --max-dz from that height (twice that for an objective's only point), is dropped.
-An objective that needs one item gets no ring. An entry we already spawn gets no spawn.
+An objective that needs one item gets no ring. A creature closer than
+SERVICE_YD to a quest giver, vendor, flight master or innkeeper is dropped. An entry we already spawn gets no spawn.
 
 Usage (spawn-scout needs click):
   uv run --with click python3 gen_guide_point_quest_sources.py --stack live --findings F.json --maps 0,2694,2771
@@ -32,6 +33,8 @@ from nav_height import NavHeight  # noqa: E402
 
 RING_YD = {"gameobject": 7.0, "creature": 20.0}   # creatures farther apart than they help each other
 ZONE_TUNING = 3321   # ContentTuning of the Midnight zones: level 80 to 90, the level of the player
+SERVICE_FLAGS = 2 | 128 | 8192 | 65536   # quest giver, vendor, flight master, innkeeper
+SERVICE_YD = 25.0
 SPARE = 1.5          # sources per needed item
 MAX_SOURCES = 24     # spawns of one objective at most
 
@@ -90,10 +93,13 @@ def main():
     mine = f"guid NOT BETWEEN {a.guid_base} AND {a.guid_last}"
     spawned = {k: {int(r["id"]) for r in ours(a.stack, f"SELECT DISTINCT id FROM {k} WHERE {mine} AND id IN (%s)" % ",".join(map(str, es)))}
                for k, es in (("gameobject", gos), ("creature", crs))}
-    near = {}
+    near, service = {}, {}
     for m in maps:
         near[m] = [(float(r["x"]), float(r["y"]), float(r["z"])) for r in ours(a.stack, " UNION ALL ".join(
             f"SELECT position_x x, position_y y, position_z z FROM {t} WHERE map = {m} AND {mine}" for t in ("creature", "gameobject")))]
+        service[m] = [(float(r["x"]), float(r["y"])) for r in ours(
+            a.stack, "SELECT c.position_x x, c.position_y y FROM creature c JOIN creature_template t ON t.entry = c.id "
+                     f"WHERE c.map = {m} AND c.{mine} AND (t.npcflag & {SERVICE_FLAGS}) <> 0")]
     scout = load_scout()
     index = scout.load_uimap_index()
     nav = {m: NavHeight(m) for m in maps}
@@ -140,6 +146,9 @@ def main():
         for x, y in places(base, want, RING_YD[kind]):
             if any(math.dist((x, y), k[:2]) < (4 if kind == "gameobject" else 14) for k in kept):
                 continue
+            if kind == "creature" and any(math.dist((x, y), n) < SERVICE_YD for n in service[m]):
+                dropped += 1
+                continue
             hint = min(near[m], key=lambda n: math.dist(n[:2], (x, y)))
             z = nav[m].height(x, y, hint[2])
             if z is None or abs(z - hint[2]) > a.max_dz * (1 if kept or len(base) > 1 else 2):
@@ -162,7 +171,7 @@ def main():
             if guid[kind] > a.guid_last:
                 sys.exit("guid range overflow")
         spawned[kind].update(ents_new[:len(kept)])
-        report.append(f"{q}\t{title}\t{kind}\t{item}\t{len(kept)}\t{src}\tneeds {need}, {len(base)} point(s), {dropped} off the navmesh")
+        report.append(f"{q}\t{title}\t{kind}\t{item}\t{len(kept)}\t{src}\tneeds {need}, {len(base)} point(s), {dropped} dropped")
 
     out = ["-- Quest item sources of the Midnight zone guides: chests with their loot rows and item-dropping creatures, at the map",
            "-- points of Wowhead and the guides, z from the navmesh.",
