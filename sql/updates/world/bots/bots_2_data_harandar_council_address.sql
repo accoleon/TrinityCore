@@ -1,6 +1,5 @@
 -- A talk objective counted on a credit creature: the speaker's gossip option is offered while the quest is
--- taken and not complete. Choosing it closes the gossip and gives the hidden optional credit first and the
--- required credit last, so the quest completes after both.
+-- taken and not complete. Choosing it closes the gossip and gives the objective's credit.
 
 DELETE FROM `creature` WHERE `guid` IN (99931001);
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `MovementType`) VALUES
@@ -21,8 +20,8 @@ INSERT INTO `creature_template_gossip` (`CreatureID`, `MenuID`) VALUES
 (250363, 40350);
 
 DELETE FROM `gossip_menu_option` WHERE `MenuID`=40350 AND `OptionID`=0;
-INSERT INTO `gossip_menu_option` (`MenuID`, `GossipOptionID`, `OptionID`, `OptionNpc`, `OptionText`, `OptionBroadcastTextID`, `ActionMenuID`) VALUES
-(40350, 135501, 0, 0, 'I am ready.', 35320, 0);
+INSERT INTO `gossip_menu_option` (`MenuID`, `GossipOptionID`, `OptionID`, `OptionNpc`, `OptionText`, `OptionBroadcastTextID`, `Flags`, `ActionMenuID`) VALUES
+(40350, 135501, 0, 0, 'I am ready.', 35320, 5, 0);
 
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=15 AND `SourceGroup`=40350 AND `SourceEntry`=0;
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `ConditionStringValue1`, `Comment`) VALUES
@@ -31,5 +30,4 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry
 DELETE FROM `smart_scripts` WHERE `entryorguid`=250363 AND `source_type`=0;
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_param1`, `event_param2`, `action_type`, `action_param1`, `target_type`, `comment`) VALUES
 (250363, 0, 0, 1, 62, 40350, 0, 72, 0, 7, 'Halduron Brightwing - On gossip option selected - close gossip'),
-(250363, 0, 1, 2, 61, 0, 0, 33, 240972, 7, 'Halduron Brightwing - Linked - hidden optional credit to the invoker'),
-(250363, 0, 2, 0, 61, 0, 0, 33, 241742, 7, 'Halduron Brightwing - Linked - required credit to the invoker');
+(250363, 0, 1, 0, 61, 0, 0, 33, 241742, 7, 'Halduron Brightwing - Linked - quest credit to the invoker');
