@@ -4635,16 +4635,15 @@ bool BotQuestMgr::HuntsUnusedGooberSpawns(Player const* bot, State const& state,
         && FindUnusedGooberSpawn(bot, state, step.GameObjectId, spawn);
 }
 
-GameObject* BotQuestMgr::FindUnspentGoober(Player* bot, State const& state, uint32 entry)
+bool BotQuestMgr::HasUnspentGooberAt(Player* bot, State const& state, uint32 entry, Position const& spawn)
 {
     std::list<GameObject*> candidates;
     bot->GetGameObjectListWithEntryInGrid(candidates, entry, BOT_GAMEOBJECT_SEARCH_RANGE);
-    GameObject* nearest = nullptr;
-    for (GameObject* candidate : candidates)
-        if (candidate->isSpawned() && bot->InSamePhase(candidate) && !candidate->IsInvisibleDueToDespawn(bot)
-            && !IsSpentGoober(bot, state, candidate) && (!nearest || bot->GetDistance(candidate) < bot->GetDistance(nearest)))
-            nearest = candidate;
-    return nearest;
+    return std::ranges::any_of(candidates, [&](GameObject* candidate)
+    {
+        return candidate->GetExactDist(spawn) <= GOOBER_SPOT_MATCH_YD && candidate->isSpawned() && bot->InSamePhase(candidate)
+            && !candidate->IsInvisibleDueToDespawn(bot) && !IsSpentGoober(bot, state, candidate);
+    });
 }
 
 bool BotQuestMgr::WalkToUnusedGooberSpawn(Player* bot, State& state, uint32 questId, uint32 entry)
@@ -4661,7 +4660,8 @@ bool BotQuestMgr::WalkToUnusedGooberSpawn(Player* bot, State& state, uint32 ques
             { return at.GetExactDist(spot) <= GOOBER_SPOT_MATCH_YD; });
     };
     bool walking = state.NextGooberSpawnStep == state.Step && !visited(state.NextGooberSpawn);
-    if (walking && bot->GetExactDist(state.NextGooberSpawn) <= GOOBER_SPAWN_VISIT_YD)
+    if (walking && bot->GetExactDist(state.NextGooberSpawn) <= GOOBER_SPAWN_VISIT_YD
+        && !HasUnspentGooberAt(bot, state, entry, state.NextGooberSpawn))
     {
         state.UsedGooberSpots.push_back(state.NextGooberSpawn);
         walking = false;
@@ -11202,6 +11202,10 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
                 go = each;
     }
 
+    // After the first use the walk goes spawn by spawn: the nearest unused one, kept while others come into range.
+    if (!go && usesOncePerSpawn && WalkToUnusedGooberSpawn(bot, state, step.QuestId, step.GameObjectId))
+        return;
+
     // The approach lane planner's pick among the step's objects (the one with the cheapest way in, the one whose way
     // the target layer clears) is the one walked to and clicked.
     if (!go)
@@ -11211,16 +11215,7 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
                 go = pick;
 
     if (!go)
-    {
         go = bot->FindNearestGameObject(step.GameObjectId, BOT_GAMEOBJECT_SEARCH_RANGE, true);
-        if (usesOncePerSpawn && (!go || spentGoober(go)))
-        {
-            if (GameObject* unspent = FindUnspentGoober(bot, state, step.GameObjectId))
-                go = unspent;
-            else if (WalkToUnusedGooberSpawn(bot, state, step.QuestId, step.GameObjectId))
-                return;
-        }
-    }
 
     // A chest this step entry already emptied is not walked back to: the nearest unspent source of the item it was
     // looted for becomes the destination, and is held.

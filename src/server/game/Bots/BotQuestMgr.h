@@ -1764,9 +1764,10 @@ private:
     // A `click` row that has used a goober of its entry, with its objective open and an unused spawn left: the row's
     // work is at the spawns, not at its guide point.
     static bool HuntsUnusedGooberSpawns(Player const* bot, State const& state, BotGuideStep const& step);
-    // The nearest usable goober of `entry` in search range that is not spent for this bot.
-    static GameObject* FindUnspentGoober(Player* bot, State const& state, uint32 entry);
-    // Walks to the next unused spawn of `entry`. False with nothing used yet, or with no unused spawn left.
+    // A usable goober of `entry` at `spawn`, in search range and not spent for this bot.
+    static bool HasUnspentGooberAt(Player* bot, State const& state, uint32 entry, Position const& spawn);
+    // Walks to the nearest unused spawn of `entry` and keeps to it until it is used or visited. False with nothing used
+    // yet, or with no unused spawn left.
     bool WalkToUnusedGooberSpawn(Player* bot, State& state, uint32 questId, uint32 entry);
     /// The creature \a guid was spell-clicked in vain several times and is left alone for a while.
     static bool SpellClickIsSpent(State const& state, ObjectGuid const& guid);
