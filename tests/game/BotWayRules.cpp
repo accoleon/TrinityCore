@@ -284,10 +284,14 @@ TEST_CASE("Way: the puller is led on the walks no plan of its own keeps clear", 
 {
     CHECK(LeadsPuller({ .Chases = true }));
     CHECK(LeadsPuller({ .ToGate = true }));
+    CHECK(LeadsPuller({ .Rests = true }));
+    CHECK_FALSE(LeadsPuller({ .Planned = true, .Rests = true }));
     CHECK_FALSE(LeadsPuller({}));
     CHECK_FALSE(LeadsPuller({ .Planned = true, .Chases = true }));
     CHECK_FALSE(LeadsPuller({ .Attacked = true, .Chases = true }));
-    CHECK_FALSE(LeadsPuller({ .Attacked = true, .ToGate = true }));
+    CHECK_FALSE(LeadsPuller({ .Attacked = true, .Rests = true }));
+    CHECK(LeadsPuller({ .Attacked = true, .ToGate = true }));
+    CHECK_FALSE(LeadsPuller({ .Planned = true, .Attacked = true, .ToGate = true }));
 }
 
 TEST_CASE("Way: the chase past a creature beside the pull meets it and has a way round", "[botway]")

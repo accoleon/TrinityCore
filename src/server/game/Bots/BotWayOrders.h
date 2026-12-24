@@ -28,14 +28,18 @@ class Player;
 /// whatever layer issued it (the follow, a chase, a kick's step-in, an errand, the regroup, the shelter), that comes within the
 /// aggro radius of a creature nobody has pulled - a patrol's where it will be by then - is led round it; where no way round
 /// exists the member takes the tank's own trail, else it stands until the tank has pulled the creature or it has walked by,
-/// `BotWayRules::HOLD_MAX_MS` at most. Before a creature that stands it goes back to the tank's walk and up it. The hazard escapes and the encounter's moves outrank it.
+/// `BotWayRules::HOLD_MAX_MS` at most. Before a creature that is on no pull of a route with a corridor it stands until a way exists. Before a creature that stands it goes back to the tank's walk and up it. The hazard escapes and the encounter's moves outrank it.
 /// The puller itself is led on the walks no plan of its own keeps clear (`BotWayRules::LeadsPuller`): a chase of a creature that does not fight
-/// yet and the walk to a gate's spawn. It waits for a patrol only; a creature that stands where no way round exists is walked past.
+/// yet and the walk to a gate's spawn. It waits for a patrol only; a creature that stands where no way round exists is walked past, except one the corridor keeps it from.
 class TC_GAME_API BotWayOrders
 {
 public:
     /// \a bot's tick (`BotAI::UpdateInstanceParty`, after the mechanics). True while the lane owns the bot's movement.
     static bool Owns(Player* bot);
+    /// Whether a patrol holds a living member of \a run's party back, or a member steps back from one now.
+    static bool HeldByPatrol(Player* tank, BotDungeonMgr::Run const& run);
+    /// Whether the puller \a tank of \a run stands and waits for such a member (`BotCorridorRules::WaitsForMembers`).
+    static bool WaitsForMembers(Player* tank, BotDungeonMgr::Run& run);
     /// Whether the lane walks \a member of \a run now.
     static bool Leads(BotDungeonMgr::Run const& run, ObjectGuid member);
     /// Whether the lane keeps \a bot standing in a pocket between creatures that stand: the search over the floor found no way out. False for

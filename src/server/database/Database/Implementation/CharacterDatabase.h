@@ -854,6 +854,8 @@ enum CharacterDatabaseStatements : uint32
     // Bots (local): the guide's chained gather stands (`bot_dungeon_chain_stand`).
     CHAR_SEL_BOT_DUNGEON_CHAIN_STANDS,
     CHAR_SEL_BOT_DUNGEON_ROUTE_PULLS,
+    CHAR_SEL_BOT_DUNGEON_CORRIDOR,
+    CHAR_SEL_BOT_DUNGEON_AVOID,
     // Bots (local): the guides' named routes of a map's difficulty (`bot_dungeon_route`).
     CHAR_SEL_BOT_DUNGEON_ROUTES,
     CHAR_SEL_BOT_DUNGEON_ROUTE_NEEDS,

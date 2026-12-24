@@ -548,6 +548,30 @@ bool BotRecoveryOrders::PlanRun(BotInstanceController& controller, InstanceMap* 
             .UInt("route_points", uint32(rec.Route.size())).Emit();
     }
 
+    // Nobody is down any more and the fight is over: the party re-forms where its tank stands, and who still runs back comes there. The place
+    // of the death may lie beside a pack that waits, and the party has gone on from it.
+    if (!dead.empty())
+        rec.AtTank = false;
+    else if (rec.HasPoint && !rec.Wipe && !rec.AtTank && !partyInCombat && tank && tank->IsAlive() && !rec.Released.count(tank->GetGUID()))
+    {
+        rec.AtTank = true;
+        rec.X = tank->GetPositionX();
+        rec.Y = tank->GetPositionY();
+        rec.Z = tank->GetPositionZ();
+        rec.RouteGoal = uint32(BotRecoveryRules::NearestIndex(rec.Route, rec.X, rec.Y, rec.Z));
+        for (Player* const member : living)
+            if (Order* const order = OpenOf(board, member->GetGUID()); order && (order->Recovery.Step == RecoveryStep::RunBack || order->Recovery.Step == RecoveryStep::Regroup))
+            {
+                order->Recovery.X = rec.X;
+                order->Recovery.Y = rec.Y;
+                order->Recovery.Z = rec.Z;
+                order->Recovery.RouteGoal = rec.RouteGoal;
+                order->Recovery.BestMs = 0;
+            }
+        RecoveryRow("point", tank, run).Str("why", "tank").Str("anchor", tank->GetName()).Real("x", rec.X).Real("y", rec.Y).Real("z", rec.Z)
+            .UInt("route_goal", rec.RouteGoal).UInt("route_points", uint32(rec.Route.size())).Emit();
+    }
+
     // The dead: each corpse's call.
     InstanceScript* const script = map->GetInstanceScript();
     bool const encounter = script && script->IsEncounterInProgress();

@@ -129,9 +129,11 @@ namespace BotHoldRules
 
     /// Two controls this close to each other stand at the same time: the longer one is taken.
     constexpr uint32 SAME_TIME_MS = 500;
+    /// A control that needs its target out of combat starts no fight with it: it may stand this much later than one that does.
+    constexpr uint32 CALM_LATER_MS = 2000;
 
     /// The index of the candidate that holds the creature, `candidates.size()` for none: the first rank that has one, the
-    /// one that stands first, the longer one among equals.
+    /// one that stands first, the one that starts no fight and then the longer one among equals.
     inline std::size_t Pick(std::vector<Candidate> const& candidates, Quarry const& quarry, Purpose const& purpose)
     {
         std::size_t best = candidates.size();
@@ -153,6 +155,12 @@ namespace BotHoldRules
                 continue;
             }
             uint32 const lands = LandsMs(of), other = LandsMs(than);
+            if (of.CalmTarget != than.CalmTarget && lands < other + CALM_LATER_MS && other < lands + CALM_LATER_MS)
+            {
+                if (of.CalmTarget)
+                    best = i;
+                continue;
+            }
             if (lands + SAME_TIME_MS < other || (lands < other + SAME_TIME_MS && of.HoldMs > than.HoldMs))
                 best = i;
         }

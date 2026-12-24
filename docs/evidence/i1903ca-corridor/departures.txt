@@ -1,0 +1,40 @@
+== w1 (reason, second, x-4000, y+5000, seconds out)
+Kedrelbd {'no_way': 3, 'fight': 1, 'unplanned': 1} [('no_way', 20, 334, -53, 11), ('no_way', 36, 337, -149, 5), ('unplanned', 121, 301, -163, 3), ('no_way', 253, 115, -132, 24)]
+Kedrelab {'no_way': 2, 'unplanned': 2, 'fight': 3} [('no_way', 22, 334, -53, 6), ('no_way', 31, 335, -116, 3), ('unplanned', 40, 339, -156, 22), ('unplanned', 158, 302, -149, 4)]
+Kedrelba {'no_way': 3, 'unplanned': 2, 'fight': 5} [('no_way', 26, 340, -110, 4), ('unplanned', 41, 341, -160, 4), ('unplanned', 254, 114, -127, 52), ('no_way', 321, 188, -85, 3), ('no_way', 324, 186, -70, 3)]
+Kedrelbb {'no_way': 1, 'regroup': 1, 'errand': 1} [('no_way', 26, 340, -111, 5), ('errand', 318, 219, -168, 39)]
+Kedrelbc {'no_way': 3, 'fight': 1, 'unplanned': 1, 'errand': 1} [('no_way', 24, 339, -109, 4), ('no_way', 34, 336, -147, 19), ('unplanned', 151, 154, -166, 80), ('errand', 242, 220, -168, 97), ('no_way', 346, 181, -140, 9)]
+Kedrelac {'no_way': 2, 'unplanned': 1, 'fight': 1, 'errand': 1} [('no_way', 24, 340, -112, 4), ('no_way', 31, 340, -156, 130), ('unplanned', 179, 299, -159, 3), ('errand', 320, 217, -168, 'open')]
+Kedrelad {'no_way': 2, 'fight': 2, 'unplanned': 2} [('no_way', 25, 340, -111, 4), ('unplanned', 191, 155, -165, 4), ('no_way', 207, 114, -131, 96), ('unplanned', 317, 190, -67, 3)]
+Kedrelaa {'no_way': 2, 'fight': 1, 'errand': 2} [('no_way', 25, 340, -110, 4), ('no_way', 37, 336, -136, 100), ('errand', 312, 155, -85, 80), ('errand', 398, 183, -125, 'open')]
+{'no_way': 18, 'fight': 14, 'unplanned': 9, 'regroup': 1, 'errand': 5}
+== w2 (reason, second, x-4000, y+5000, seconds out)
+Kedrelac {'no_way': 1, 'fight': 2} [('no_way', 33, 338, -114, 10)]
+Kedrelba {'no_way': 3, 'fight': 3} [('no_way', 32, 337, -151, 10), ('no_way', 132, 154, -165, 117), ('no_way', 253, 181, -115, 7)]
+Kedrelab {'no_way': 3, 'fight': 4, 'unplanned': 1} [('no_way', 24, 332, -116, 2), ('unplanned', 113, 299, -156, 3), ('no_way', 135, 156, -164, 12), ('no_way', 246, 182, -146, 10)]
+Kedrelad {'fight': 3, 'unplanned': 1, 'no_way': 2} [('unplanned', 101, 300, -161, 3), ('no_way', 126, 159, -165, 7), ('no_way', 247, 183, -125, 9)]
+Kedrelbd {'fight': 3, 'no_way': 1} [('no_way', 292, 232, -203, 8)]
+Kedrelaa {'no_way': 1, 'errand': 1, 'fight': 1} [('no_way', 126, 154, -165, 41), ('errand', 224, 230, -171, 88)]
+Kedrelbb {'fight': 1, 'unplanned': 1, 'no_way': 1} [('unplanned', 146, 300, -160, 2), ('no_way', 261, 182, -143, 14)]
+Kedrelbc {'fight': 3, 'no_way': 2} [('no_way', 129, 160, -168, 10), ('no_way', 245, 182, -125, 8)]
+{'no_way': 14, 'fight': 20, 'unplanned': 3, 'errand': 1}
+== w3 (reason, second, x-4000, y+5000, seconds out)
+Kedrelba {'no_way': 2, 'fight': 4} [('no_way', 41, 333, -117, 8), ('no_way', 255, 185, -127, 8)]
+Kedrelbd {'no_way': 2, 'fight': 4} [('no_way', 26, 332, -117, 2), ('no_way', 30, 337, -132, 10)]
+Kedrelab {'fight': 1} []
+Kedrelaa {'fight': 4, 'no_way': 1} [('no_way', 274, 181, -123, 13)]
+Kedrelac {'fight': 3, 'unplanned': 1, 'errand': 2} [('unplanned', 103, 299, -157, 4), ('errand', 251, 180, -117, 7), ('errand', 401, 244, -179, 8)]
+Kedrelad {'no_way': 2, 'unplanned': 1, 'fight': 3} [('no_way', 27, 335, -119, 2), ('unplanned', 93, 301, -154, 4), ('no_way', 244, 183, -127, 9)]
+Kedrelbb {'regroup': 1, 'fight': 3, 'unplanned': 1, 'no_way': 1} [('unplanned', 304, 300, -160, 4), ('no_way', 420, 183, -147, 'open')]
+Kedrelbc {'fight': 5} []
+{'no_way': 8, 'fight': 27, 'unplanned': 3, 'errand': 2, 'regroup': 1}
+== w4 (reason, second, x-4000, y+5000, seconds out)
+Kedrelab {'fight': 5} []
+Kedrelaa {'no_way': 2, 'fight': 2} [('no_way', 39, 340, -156, 75), ('no_way', 256, 177, -114, 18)]
+Kedrelac {'fight': 6, 'unplanned': 1, 'no_way': 1} [('unplanned', 150, 298, -158, 3), ('no_way', 257, 178, -114, 7)]
+Kedrelad {'fight': 5, 'no_way': 1} [('no_way', 283, 182, -117, 7)]
+Kedrelbb {'unplanned': 1, 'fight': 3, 'no_way': 1} [('unplanned', 153, 299, -161, 2), ('no_way', 262, 179, -111, 6)]
+Kedrelbc {'fight': 5, 'no_way': 1} [('no_way', 246, 181, -143, 9)]
+Kedrelbd {'fight': 3, 'unplanned': 1, 'no_way': 1} [('unplanned', 117, 301, -151, 7), ('no_way', 270, 188, -90, 9)]
+Kedrelba {'regroup': 1, 'errand': 1} [('errand', 302, 226, -170, 60)]
+{'fight': 29, 'no_way': 7, 'unplanned': 3, 'regroup': 1, 'errand': 1}

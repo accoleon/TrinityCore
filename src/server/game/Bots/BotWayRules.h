@@ -124,11 +124,13 @@ namespace BotWayRules
         bool Attacked = false;      // a creature is on it
         bool Chases = false;        // to a creature that does not fight yet
         bool ToGate = false;        // to a spawn the party uses
+        bool Rests = false;         // between two pulls: a walk to the party's regroup, or back from it
     };
-    /// Whether the lane leads the puller as it leads a member: on a walk no plan of its own keeps clear, with nothing on it that needs its moves.
+    /// Whether the lane leads the puller as it leads a member: on a walk no plan of its own keeps clear, with nothing on it that
+    /// needs its moves; the walk to a spawn the party uses goes on with a pack behind it, and is led all the same.
     constexpr bool LeadsPuller(PullerView const& puller)
     {
-        return !puller.Planned && !puller.Attacked && (puller.Chases || puller.ToGate);
+        return !puller.Planned && (puller.ToGate || (!puller.Attacked && (puller.Chases || puller.Rests)));
     }
 
     /// A creature nobody has pulled: its aggro radius with the margin and its walk from now on (one point when it stands).
@@ -137,6 +139,9 @@ namespace BotWayRules
         uint64 Id = 0;
         float Radius = 0.0f;
         Track Places;
+        float KeepYd = 0.0f;                    // the puller keeps this far from it (its radius at least)
+        bool Unplanned = false;                 // on no pull of a route with a corridor
+        bool Kept = false;                      // the corridor's table names the yards kept from it
 
         bool Walks() const { return Places.size() > 1; }
         float Margin() const { return Walks() ? PATROL_MARGIN_YD : MARGIN_YD; }

@@ -216,6 +216,7 @@ void BotDungeonMgr::LoadPullChains(bool reload)
         .UInt("rows", rows).Emit();
     LoadChainStands(reload);
     LoadRoutes(reload);
+    LoadCorridors(reload);
 }
 
 void BotDungeonMgr::LoadChainStands(bool reload)
@@ -317,6 +318,55 @@ void BotDungeonMgr::LoadRoutes(bool reload)
     }
     BotEvent("Debug", "startup", "route_pulls").By(reload ? "gm" : "framework").Str("phase", reload ? "reload" : "startup")
         .UInt("rows", read).UInt("dropped", dropped).UInt("routes", routes).Emit();
+}
+
+void BotDungeonMgr::LoadCorridors(bool reload)
+{
+    std::vector<BotCorridorRules::Row> rows;
+    std::vector<BotCorridorRules::AvoidRow> avoid;
+    uint32 dropped = 0;
+    if (PreparedQueryResult result = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_DUNGEON_CORRIDOR)))
+        do
+        {
+            Field* const fields = result->Fetch();
+            BotCorridorRules::Row row;
+            row.MapId = fields[0].GetUInt16();
+            row.Route = fields[1].GetUInt32();
+            row.Pull = fields[2].GetUInt32();
+            bool const known = BotCorridorRules::KindOf(fields[3].GetStringView(), row.Is);
+            row.Idx = fields[4].GetUInt32();
+            row.X = fields[5].GetFloat();
+            row.Y = fields[6].GetFloat();
+            row.Z = fields[7].GetFloat();
+            row.HalfWidth = fields[8].GetFloat();
+            if (known)
+                rows.push_back(row);
+            else
+                ++dropped;
+        } while (result->NextRow());
+    if (PreparedQueryResult result = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_DUNGEON_AVOID)))
+        do
+        {
+            Field* const fields = result->Fetch();
+            avoid.push_back({ fields[0].GetUInt16(), fields[1].GetUInt32(), fields[2].GetUInt64(), fields[3].GetFloat() });
+        } while (result->NextRow());
+
+    uint32 const read = uint32(rows.size()), avoids = uint32(avoid.size());
+    BotCorridorRules::Corridors fresh = BotCorridorRules::Build(std::move(rows), avoid);
+    uint32 const corridors = uint32(fresh.size());
+    {
+        std::lock_guard<std::recursive_mutex> tablesLock(_guideTablesMutex);
+        _corridors.swap(fresh);
+    }
+    BotEvent("Debug", "startup", "route_corridors").By(reload ? "gm" : "framework").Str("phase", reload ? "reload" : "startup")
+        .UInt("rows", read).UInt("dropped", dropped).UInt("avoid", avoids).UInt("corridors", corridors).Emit();
+}
+
+std::shared_ptr<BotCorridorRules::Corridor const> BotDungeonMgr::CorridorOf(uint32 mapId, uint32 route)
+{
+    std::lock_guard<std::recursive_mutex> tablesLock(_guideTablesMutex);
+    auto const it = _corridors.find({ mapId, route });
+    return it == _corridors.end() ? nullptr : it->second;
 }
 
 std::vector<uint64> BotDungeonMgr::RoutePullSpawnsOfBoss(uint32 mapId, uint32 difficulty, uint32 route, uint32 bossEntry)

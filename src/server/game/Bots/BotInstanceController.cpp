@@ -24,6 +24,7 @@
 #include "BotKeystoneOrders.h"
 #include "BotPaceOrders.h"
 #include "BotRecoveryOrders.h"
+#include "BotRouteView.h"
 #include "BotCombatMetrics.h"
 #include "BotLfgMgr.h"
 #include "BotMgr.h"
@@ -732,6 +733,7 @@ void BotInstanceController::Update(InstanceMap* map, uint32 /*diff*/)
     {
         _recoveryLastPlanMs = now;
         BotRecoveryOrders::Plan(*this, map);
+        BotRouteView::Plan(*this, map);
     }
     if (map && getMSTimeDiff(_prepState.LastPlanMs, now) >= BOT_INSTANCE_PREP_PLAN_INTERVAL_MS)
     {

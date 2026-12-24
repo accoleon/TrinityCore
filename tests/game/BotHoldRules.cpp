@@ -117,6 +117,9 @@ TEST_CASE("BotHoldRules: the damage dealer that stands first holds, then the hea
     REQUIRE(Pick({}, Calm, Berries) == 0);
     // Nobody can: the size, for the fight instead.
     REQUIRE(Pick({ Sap(10.0f) }, Quarry{ true, false }, Berries) == 1);
+    // One that starts no fight with the creature, a little later; not one much later.
+    REQUIRE(Pick({ Imprison(20.0f), Sap(20.0f) }, Calm, Berries) == 1);
+    REQUIRE(Pick({ Imprison(20.0f), Sap(60.0f) }, Calm, Berries) == 0);
     // At the same time, the longer control.
     Candidate brief = Imprison(20.0f);
     brief.HoldMs = 30000;

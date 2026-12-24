@@ -20,6 +20,7 @@
 
 #include "BotAreaReach.h"
 #include "BotCarryRules.h"
+#include "BotCorridorRules.h"
 #include "BotDungeonRoute.h"
 #include "BotPatrolRules.h"
 #include "BotPullDensity.h"
@@ -389,6 +390,10 @@ public:
     void LoadPullChains(bool reload = false);
     /// (Re)load `characters.bot_dungeon_route_pull`: the pull routes by map and difficulty (with the pull chains).
     void LoadRoutes(bool reload = false);
+    /// (Re)load `characters.bot_dungeon_corridor` and `bot_dungeon_avoid`.
+    void LoadCorridors(bool reload = false);
+    /// The corridor of a route, null when it has none.
+    std::shared_ptr<BotCorridorRules::Corridor const> CorridorOf(uint32 mapId, uint32 route);
     /// A chained gather's stand (`bot_dungeon_chain_stand`, the guide's `stand chain` lines).
     using ChainStandKind = BotPullChain::StandKind;
     using ChainStand = BotPullChain::Stand;
@@ -685,6 +690,34 @@ private:
         };
         PullRouteState PullRoute;
 
+        /// The one view of the route the lanes that lead the tank read (`BotRouteView`).
+        struct RouteViewState
+        {
+            enum class Place : uint8 { ThisPull, OtherPull, Unplanned };
+            /// A living creature of the instance: its place in the route and the yards the corridor's table keeps from it (0: its aggro radius).
+            struct Stander
+            {
+                ObjectGuid Guid;
+                uint64 Spawn = 0;
+                Place In = Place::Unplanned;
+                float KeepYd = 0.0f;
+            };
+            std::vector<Stander> Standers;                          // bot-state: owner Run
+            uint32 ReadMs = 0;
+            bool Resolved = false;                                  // `Way` was looked up for `RouteId`
+            uint32 RouteId = 0;
+            std::shared_ptr<BotCorridorRules::Corridor const> Way;
+            std::vector<BotCorridorRules::Stretch> Whole;           // bot-state: owner Run - every stretch of it
+            uint32 NoWayMs = 0;                                     // the last walk that found no free way inside
+            uint32 PatrolMs = 0;                                    // the puller waits since then for a patrol that shuts the corridor
+            uint32 MembersMs = 0;                                   // it waits since then for members a patrol holds
+            uint32 LedMs = 0;                                       // the last search for a way between two pulls
+            bool Entered = false;                                   // the tank has stood in it
+            bool Left = false;
+            uint32 LeftMs = 0;
+        };
+        RouteViewState RouteView;
+
         /// The carry lane's decisions (`BotCarryOrders`, route pulls carried into a boss's pull: `route ... into BOSS`),
         /// read by the pickers, the pull walk, the target lane and the members.
         struct CarryState
@@ -925,6 +958,7 @@ private:
             float Y = 0.0f;
             float Z = 0.0f;
             uint32 RouteGoal = 0;           // the route point of the regroup (the route's size: none)
+            bool AtTank = false;            // nobody is down any more: the point is where the tank stood then
             uint32 GatheredMs = 0;          // every member stood at the point since then (0: not yet)
             uint32 CombatEndMs = 0;         // the living party left combat then (0: in combat, or never seen)
             uint8 Resume = 0xFF;            // the last resume state written (`BotRecoveryRules::Resume`)
@@ -1017,6 +1051,8 @@ private:
             bool Out = false;               // it leaves the reach of a creature that waits
             uint32 OutMs = 0;               // when it last began to
             uint32 OutTestMs = 0;
+            uint32 CorridorMs = 0;      // the last search for a way along the corridor
+            bool ByPatrol = false;      // it holds for a patrol
         };
         struct WayState
         {
@@ -1563,6 +1599,7 @@ private:
     friend class BotBoonOrders;
     friend class BotFloorOrders;
     friend class BotWayOrders;
+    friend class BotRouteView;
     friend class BotGateOrders;
     friend class BotHoldOrders;
     friend class BotPassageOrders;
@@ -1604,6 +1641,7 @@ private:
     std::map<uint32, std::map<uint32, ChainStand>> _chainStands;
     /// The pull routes by (map, difficulty, route id); swapped whole on reload, under `_guideTablesMutex`.
     BotDungeonRoute::Routes _routes;
+    BotCorridorRules::Corridors _corridors;
     /// Guards the guide tables above (swapped on reload, read from map update threads).
     mutable std::recursive_mutex _guideTablesMutex;
 

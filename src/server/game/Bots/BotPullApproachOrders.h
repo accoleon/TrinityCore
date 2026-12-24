@@ -166,6 +166,9 @@ public:
     /// The seconds until \a tank, the puller of \a run's gather, stands at its `Party` stand: over the creatures it has still to draw and
     /// back (`BotPullApproach::DrawSec`), on the walk back its way left.
     static float PullerStandSec(Player* tank, BotDungeonMgr::Run const& run);
+    /// The way of \a walker to \a to inside the run's corridor round \a disks, up to the pull after the run's last one; not found where there is none.
+    static BotPullApproach::RoundWay CorridorRound(Player* walker, BotDungeonMgr::Run& run, BotPullApproach::WalkPoint const& to,
+        std::vector<BotPullApproach::Threat> const& disks);
     /// \a walker's way over the floor from where it stands to \a to round every disk (`BotPullApproach::Round`), with a member's limits
     /// (`BotWayRules::FloorSearch`).
     static BotPullApproach::RoundWay FloorRound(Player* walker, BotPullApproach::Point to, std::vector<BotPullApproach::Threat> const& disks);

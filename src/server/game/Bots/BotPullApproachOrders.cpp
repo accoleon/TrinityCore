@@ -34,6 +34,8 @@
 #include "BotOrderEmit.h"
 #include "BotPullApproach.h"
 #include "BotPullChainOrders.h"
+#include "BotRouteView.h"
+#include "BotWayOrders.h"
 #include "BotPullChainRules.h"
 #include "BotPullerOrders.h"
 #include "BotRotationMgr.h"
@@ -171,6 +173,12 @@ namespace
     /// The chain id of a single route pull brought to a fight: this bit and the pull's number.
     constexpr uint32 BESIDE_CHAIN_BIT = 0x40000000u;
 
+    /// A creature not fighting that walks (it may walk off the way); a drawn creature chasing the puller is not waited for.
+    bool Roams(Creature const* creature)
+    {
+        return !creature->IsInCombat() && (creature->isMoving() || creature->GetDefaultMovementType() != IDLE_MOTION_TYPE);
+    }
+
     /// The creatures a walk must not wake, read from the world: alive, aggressive, not fighting, not in the run's pack,
     /// within \a reach of (\a cx, \a cy) and between the floor heights \a zLo and \a zHi. A creature on the move is a
     /// threat where it stands and where its current move ends (a patrol's next node).
@@ -192,20 +200,23 @@ namespace
         }
     };
 
-    WalkWorld ReadThreats(Player* tank, Run const& run, float cx, float cy, float reach, float zLo, float zHi, float margin,
+    WalkWorld ReadThreats(Player* tank, Run& run, float cx, float cy, float reach, float zLo, float zHi, float margin,
         std::vector<ObjectGuid> const* later = nullptr, Creature const* legTarget = nullptr)
     {
         WalkWorld world;
         world.MarginYd = margin;
-        for (auto const& [spawnId, creature] : tank->GetMap()->GetCreatureBySpawnIdStore())
+        for (Run::RouteViewState::Stander const& stander : BotRouteView::Standers(tank, run))
         {
-            if (!creature || !creature->IsInWorld() || !creature->IsAlive() || creature->IsInCombat()
+            uint64 const spawnId = stander.Spawn;
+            Creature* const creature = BotRouteView::CreatureOf(tank, stander);
+            if (!creature || creature->IsInCombat()
                 || !creature->HasReactState(REACT_AGGRESSIVE) || creature->GetExactDist2d(cx, cy) > reach
                 || creature->GetPositionZ() < zLo - WALK_HEIGHT_YD || creature->GetPositionZ() > zHi + WALK_HEIGHT_YD
                 || !IsFightableHostile(tank, creature))
                 continue;
             bool const moves = creature->isMoving() && !creature->movespline->Finalized();
-            float const own = AggroRadius(creature, tank);
+            // A standing creature the corridor keeps the tank from: the yards kept cover the pack behind the tank and the area damage on it.
+            float const own = std::max(AggroRadius(creature, tank), Roams(creature) ? 0.0f : stander.KeepYd - margin);
             float const radius = own + margin + (moves ? BotWayRules::PATROL_MARGIN_YD - BotWayRules::MARGIN_YD : 0.0f);
             // The pull's own creatures are drawn on purpose, except a later leg's creature away from this leg's: the walk
             // goes round it so it is not woken before its turn (one standing beside this leg's creature comes with it).
@@ -228,7 +239,7 @@ namespace
     }
 
     /// The threats of a walk from \a from to every creature of \a legs from \a first on.
-    WalkWorld WalkThreats(Player* tank, Run const& run, G3D::Vector3 const& from, std::vector<WalkLeg> const& legs, std::size_t first,
+    WalkWorld WalkThreats(Player* tank, Run& run, G3D::Vector3 const& from, std::vector<WalkLeg> const& legs, std::size_t first,
         float margin)
     {
         float minX = from.x, maxX = from.x, minY = from.y, maxY = from.y, zLo = from.z, zHi = from.z;
@@ -335,12 +346,6 @@ namespace
         bool Roamer = false;                            // no way round, and a creature in the way walks (it may walk off)
         std::string Tried;                              // per side why it was refused
     };
-
-    /// A creature not fighting that walks (it may walk off the way); a drawn creature chasing the puller is not waited for.
-    bool Roams(Creature const* creature)
-    {
-        return !creature->IsInCombat() && (creature->isMoving() || creature->GetDefaultMovementType() != IDLE_MOTION_TYPE);
-    }
 
     LegWay PlanLeg(Player* tank, G3D::Vector3 const& from, G3D::Vector3 const& to, WalkWorld const& world)
     {
@@ -463,6 +468,109 @@ namespace
             end.Z = height;
             return true;
         };
+    }
+
+    /// How far from \a target a walk to it may end: it notices the puller there. 0 for a boss and a passive creature.
+    float NoticedYd(Player* tank, Creature* target)
+    {
+        return target->HasReactState(REACT_AGGRESSIVE) && !IsEncounterBoss(target) ? AggroRadius(target, tank) - NOTICED_YD : 0.0f;
+    }
+
+    /// The way from \a from to \a to inside the run's corridor up to route pull \a pull (`BotRouteView::StretchesTo`), round the creatures of
+    /// \a threats. Not found, and nothing tried, where the run has no corridor or the walk sets out far from it.
+    LegWay CorridorWay(Player* tank, Run& run, G3D::Vector3 const& from, G3D::Vector3 const& to, std::vector<BotPullApproach::Threat> const& threats, uint32 pull,
+        float reachYd = 0.0f)
+    {
+        LegWay way;
+        // A member goes back the way the party came, from wherever it stands; the tank is led to its next pull.
+        bool const member = run.Tank != tank->GetGUID();
+        std::vector<BotCorridorRules::Stretch> const wide = member ? BotRouteView::StretchesCome(run) : BotRouteView::StretchesTo(run, pull);
+        if (wide.empty() || (!member && BotCorridorRules::OutsideYd(wide, from.x, from.y) > BotCorridorRules::JOIN_YD))
+            return way;
+        BotPerf::Scope const scope(BotPerf::Id::PullWay);
+        BotPullApproach::FloorStep const floor = NavStep(tank);
+        BotPullApproach::RoundConfig config = BotWayRules::FloorSearch();
+        config.ReachYd = reachYd;
+        config.Sees = [&](BotPullApproach::Point at, BotPullApproach::Floor const& ground)
+        {
+            return tank->GetMap()->isInLineOfSight(tank->GetPhaseShift(), at.first, at.second, ground.Z + 2.0f, to.x, to.y, to.z + 2.0f,
+                LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing);
+        };
+        std::vector<BotCorridorRules::Stretch> const line = BotCorridorRules::Line(wide);
+        for (auto const& [stretches, slackYd] : { std::pair(&line, 0.0f), std::pair(&wide, BotCorridorRules::SLACK_YD) })
+        {
+            BotPullApproach::FloorStep const step = [&, stretches = stretches, slackYd = slackYd](BotPullApproach::Point a, BotPullApproach::Floor const& at,
+                BotPullApproach::Point b, BotPullApproach::Floor& end)
+            {
+                return BotCorridorRules::StepStays(*stretches, a.first, a.second, b.first, b.second, to.x, to.y, slackYd) && floor(a, at, b, end);
+            };
+            BotPullApproach::RoundWay const round = BotPullApproach::Round({ from.x, from.y }, from.z, { to.x, to.y }, threats, step, config);
+            if (!round.Found)
+                continue;
+            way.Found = true;
+            way.Waypoints = round.Waypoints;
+            way.Length = round.Length;
+            way.Tried = slackYd > 0.0f ? "corridor" : "corridor line";
+            return way;
+        }
+        way.Tried = "corridor none";
+        return way;
+    }
+
+    /// The puller's way to \a to on its pull \a pull: inside the corridor where it is free there, else `PlanLeg`'s. While a patrol alone shuts
+    /// the corridor the puller waits for it (`PATROL_WAIT_MS`), and \a waits says so.
+    LegWay RouteWay(Player* tank, Run& run, G3D::Vector3 const& from, G3D::Vector3 const& to, WalkWorld const& world, uint32 pull, bool* waits = nullptr,
+        float noticedYd = 0.0f, float* reachYd = nullptr)
+    {
+        BotPullApproach::Point const a{ from.x, from.y }, b{ to.x, to.y };
+        LegWay inside = CorridorWay(tank, run, from, to, BotPullApproach::Eased(world.Threats, world.Aggro, a, b), pull);
+        // To the creature itself, else to where it notices the puller: another one may stand beside it.
+        if (!inside.Found && !inside.Tried.empty() && noticedYd > 0.0f && reachYd)
+            if (LegWay near = CorridorWay(tank, run, from, to, BotPullApproach::Eased(world.Threats, world.Aggro, a, b), pull, noticedYd); near.Found)
+            {
+                inside = std::move(near);
+                *reachYd = noticedYd;
+            }
+        if (inside.Found)
+        {
+            if (waits)
+                run.RouteView.PatrolMs = 0;
+            return inside;
+        }
+        if (inside.Tried.empty())
+            return PlanLeg(tank, from, to, world);
+        uint32 const now = getMSTime();
+        if (waits && (!run.RouteView.PatrolMs || getMSTimeDiff(run.RouteView.PatrolMs, now) < BotCorridorRules::PATROL_WAIT_MS))
+        {
+            std::vector<BotPullApproach::Threat> standing;
+            std::vector<float> aggro;
+            for (std::size_t i = 0; i < world.Threats.size(); ++i)
+                if (!Roams(world.Creatures[i]))
+                {
+                    standing.push_back(world.Threats[i]);
+                    aggro.push_back(world.Aggro[i]);
+                }
+            if (standing.size() < world.Threats.size() && CorridorWay(tank, run, from, to, BotPullApproach::Eased(standing, aggro, a, b), pull).Found)
+            {
+                if (!run.RouteView.PatrolMs)
+                    run.RouteView.PatrolMs = now ? now : 1;
+                *waits = true;
+                inside.Roamer = true;
+                inside.Tried = "corridor shut by a patrol";
+                return inside;
+            }
+        }
+        run.RouteView.NoWayMs = now ? now : 1;
+        LegWay way = PlanLeg(tank, from, to, world);
+        way.Tried = Trinity::StringFormat("{}{}{}", inside.Tried, way.Tried.empty() ? "" : "; ", way.Tried);
+        return way;
+    }
+
+    /// The number of the route pull \a spawn is on, 0 for none.
+    uint32 PullNumberOf(Run const& run, uint64 spawn)
+    {
+        BotDungeonRoute::Pull const* const pull = run.PullRoute.Route ? run.PullRoute.Route->PullOfSpawn(spawn) : nullptr;
+        return pull ? pull->Number : 0;
     }
 
     /// A gather leg's creature within the puller's taunt range (less this) and in its sight is drawn from where the puller
@@ -598,9 +706,7 @@ namespace
     /// `RoundTo` for a leg's creature: the walk may end where it notices the puller, a boss and a passive creature apart.
     FloorWay RoundLeg(Player* tank, G3D::Vector3 const& from, Creature* target, WalkWorld const& world, float marginYd, float tauntYd)
     {
-        bool const notices = target->HasReactState(REACT_AGGRESSIVE) && !IsEncounterBoss(target);
-        return RoundTo(tank, from, { target->GetPositionX(), target->GetPositionY(), target->GetPositionZ() },
-            notices ? AggroRadius(target, tank) - NOTICED_YD : 0.0f, world, marginYd, tauntYd);
+        return RoundTo(tank, from, { target->GetPositionX(), target->GetPositionY(), target->GetPositionZ() }, NoticedYd(tank, target), world, marginYd, tauntYd);
     }
 
     /// Creatures that close every way to a gather's leg join the gather, with the packs they call, when the party lives through them beside
@@ -758,7 +864,7 @@ namespace
     }
 
     /// Whether the walk of \a tank to the point (\a x, \a y, \a z) enters the aggro radius of a waiting creature that is no part of its pull.
-    bool WayWakes(Player* tank, Run const& run, float x, float y, float z)
+    bool WayWakes(Player* tank, Run& run, float x, float y, float z)
     {
         float const midX = (tank->GetPositionX() + x) / 2.0f, midY = (tank->GetPositionY() + y) / 2.0f;
         WalkWorld const world = ReadThreats(tank, run, midX, midY, tank->GetExactDist2d(x, y) / 2.0f + WALK_SEARCH_SLACK_YD,
@@ -775,7 +881,7 @@ namespace
     }
 
     /// Ends a chase of the puller whose way wakes a creature that is no part of its pull: the chased creature comes to it instead.
-    void EndWakingChase(Player* tank, Run const& run)
+    void EndWakingChase(Player* tank, Run& run)
     {
         MotionMaster* const motion = tank->GetMotionMaster();
         if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != CHASE_MOTION_TYPE)
@@ -830,7 +936,7 @@ namespace
 
     /// The drawn creature beside the puller that attacks another member and that it holds least (the smallest lead of the
     /// puller's threat over any other member's); nullptr when every one attacks the puller. \a unheld counts the others.
-    Creature* LeastHeld(Player* tank, Run const& run, uint32& unheld, float& worstLead)
+    Creature* LeastHeld(Player* tank, Run& run, uint32& unheld, float& worstLead)
     {
         unheld = 0;
         worstLead = SECURE_LEAD;
@@ -1377,7 +1483,8 @@ bool BotPullApproachOrders::WayRound(Player* tank, Run& run, Creature* target, s
 
     state.WayHead = target->GetGUID();
     state.WayMs = now ? now : 1;
-    LegWay way = PlanLeg(tank, from, to, world);
+    float reachYd = 0.0f;
+    LegWay way = RouteWay(tank, run, from, to, world, PullNumberOf(run, target->GetSpawnId()), nullptr, NoticedYd(tank, target), &reachYd);
     if (!way.Found)
         way = RoundLeg(tank, from, target, world, WALK_MARGIN_YD, 0.0f).Way;
     state.WayFound = way.Found;
@@ -1406,6 +1513,17 @@ BotPullApproach::RoundWay BotPullApproachOrders::FloorRound(Player* walker, BotP
     if (way.Found)
         BotPerf::CountActed(BotPerf::Id::FloorRound);
     return way;
+}
+
+BotPullApproach::RoundWay BotPullApproachOrders::CorridorRound(Player* walker, BotDungeonMgr::Run& run, BotPullApproach::WalkPoint const& to,
+    std::vector<BotPullApproach::Threat> const& disks)
+{
+    LegWay const way = CorridorWay(walker, run, { walker->GetPositionX(), walker->GetPositionY(), walker->GetPositionZ() }, { to.X, to.Y, to.Z }, disks, 0);
+    BotPullApproach::RoundWay round;
+    round.Found = way.Found;
+    round.Waypoints = way.Waypoints;
+    round.Length = way.Length;
+    return round;
 }
 
 bool BotPullApproachOrders::StandsAtPack(Player* tank, Run& run, Creature const* head)
@@ -2623,7 +2741,8 @@ void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* 
             order += Trinity::StringFormat("+{}", leg.Members.size());
         if (route)
         {
-            LegWay const way = PlanLeg(tank, from, G3D::Vector3(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ()), world);
+            LegWay const way = RouteWay(tank, run, from, G3D::Vector3(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ()), world,
+                PullNumberOf(run, leg.Spawn));
             leg.Waypoints = way.Waypoints;
             detours += way.Waypoints.empty() ? 0 : 1;
             blocked += way.Found ? 0 : 1;
@@ -3014,17 +3133,32 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
             for (std::size_t i = 0; i < wide.Threats.size(); ++i)
                 if (Roams(wide.Creatures[i]))
                     wide.Threats[i].Radius -= WALK_BACK_MARGIN_YD - WALK_MARGIN_YD;
+            // Inside the corridor first, as wide of the creatures beside it as it allows.
+            LegWay inside;
+            for (float const margin : { WALK_BACK_MARGINS_YD[0], WALK_BACK_MARGINS_YD[1], WALK_BACK_MARGINS_YD[2], WALK_MARGIN_YD })
+            {
+                inside = CorridorWay(tank, run, from, to, BotPullApproach::Eased(wide.Within(margin), wide.Aggro, { from.x, from.y }, { to.x, to.y }),
+                    run.PullRoute.LastPull);
+                if (inside.Found || inside.Tried.empty())
+                    break;
+            }
             FloorWay apart;
             for (float const margin : WALK_BACK_MARGINS_YD)
             {
+                if (inside.Found)
+                    break;
                 apart = RoundTo(tank, from, to, 0.0f, wide, margin, 0.0f);
                 if (apart.Way.Found && apart.MarginYd > WALK_MARGIN_YD)
                     break;
             }
             WalkWorld const world = ReadThreats(tank, run, (from.x + to.x) / 2.0f, (from.y + to.y) / 2.0f,
                 waitYd / 2.0f + WALK_SEARCH_SLACK_YD, std::min(from.z, to.z), std::max(from.z, to.z), WALK_MARGIN_YD);
-            way = PlanLeg(tank, from, to, world);
-            if (apart.Way.Found && apart.MarginYd > WALK_MARGIN_YD
+            if (!inside.Found && !inside.Tried.empty())
+                run.RouteView.NoWayMs = now ? now : 1;
+            way = inside.Found ? inside : PlanLeg(tank, from, to, world);
+            if (inside.Found)
+                way.Tried = inside.Tried;
+            else if (apart.Way.Found && apart.MarginYd > WALK_MARGIN_YD
                 && (!way.Found || apart.Way.Length <= std::max(waitYd, way.Length) * WALK_BACK_LONGER))
                 way = apart.Way;
             else if (!way.Found)
@@ -3134,10 +3268,15 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
                 return;
             G3D::Vector3 const at(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
             world.Threats = BotPullApproach::Eased(std::move(world.Threats), world.Aggro, { from.x, from.y }, to);
-            way = PlanLeg(tank, from, at, world);
+            bool waits = false;
             leg.MarginYd = -1.0f;
             leg.ReachYd = 0.0f;
-            if (!way.Found)
+            // A drawn pack does not beat on a puller that waits for a patrol.
+            way = RouteWay(tank, run, from, at, world, PullNumberOf(run, leg.Spawn), BotPrepOrders::FightsBesidesLeftover(run, tank) ? nullptr : &waits,
+                NoticedYd(tank, target), &leg.ReachYd);
+            if (waits)
+                run.Pull.WalkRoundMs = now ? now : 1;
+            else if (!way.Found)
             {
                 run.Pull.WalkRoundMs = now ? now : 1;
                 round = RoundLeg(tank, from, target, world, marginYd,
@@ -3154,6 +3293,16 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
             }
             replan = true;
         }
+    }
+    // Nothing is drawn yet and a patrol holds a member back: the puller stands until the party can come with it.
+    if (route && !run.Pull.WalkLegIdx && !BotPrepOrders::FightsBesidesLeftover(run, tank) && BotWayOrders::WaitsForMembers(tank, run))
+    {
+        way = LegWay();
+        round = FloorWay();
+        way.Roamer = true;
+        way.Tried = "a patrol holds a member";
+        run.Pull.WalkRoundMs = now ? now : 1;
+        replan = true;
     }
     if (order && !replan)
         return;
