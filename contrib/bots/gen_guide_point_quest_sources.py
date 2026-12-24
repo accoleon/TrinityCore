@@ -37,6 +37,7 @@ RING_YD = {"gameobject": 7.0, "creature": 20.0}   # creatures farther apart than
 ZONE_TUNING = 3321   # ContentTuning of the Midnight zones: level 80 to 90, the level of the player
 SERVICE_FLAGS = 2 | 128 | 8192 | 65536   # quest giver, vendor, flight master, innkeeper
 SERVICE_YD = 25.0
+GUIDE_YD = 60.0
 SPARE = 1.5          # sources per needed item
 MAX_SOURCES = 24     # spawns of one objective at most
 
@@ -88,8 +89,11 @@ def main():
             ents = [int(e) for k, e in re.findall(r"(gameobject|creature) (\d+)", f["evidence"]) if k == kind]
             work[f["quest"], f["objective_index"], f["object_id"]] = (kind, list(dict.fromkeys(ents)), f["title"])
     quests = ",".join(str(q) for q in sorted({k[0] for k in work}))
-    amount = {(int(r["QuestID"]), int(r["ObjectID"])): int(r["Amount"]) for r in ours(
-        a.stack, f"SELECT QuestID, ObjectID, Amount FROM quest_objectives WHERE Type {'<> 1' if objects else '= 1'} AND QuestID IN ({quests})")}
+    amount = collections.Counter()
+    for r in ours(
+        a.stack, f"SELECT QuestID, ObjectID, Amount FROM quest_objectives WHERE Type {'<> 1' if objects else '= 1'} AND QuestID IN ({quests})"):
+        key = int(r["QuestID"]), int(r["ObjectID"])
+        amount[key] = max(amount[key], int(r["Amount"]))
     guide = collections.defaultdict(list)
     for r in ours(a.stack, "SELECT DISTINCT quest_id q, objective_index o, map_id m, ROUND(world_x, 1) x, ROUND(world_y, 1) y "
                            f"FROM characters.bot_guide_step WHERE quest_id IN ({quests}) AND world_x IS NOT NULL "
@@ -131,7 +135,7 @@ def main():
     loot, chest_ids, templates, report = {}, set(), set(), []
     guid = {"gameobject": a.guid_base, "creature": a.guid_base}
     for (q, o, item), (kind, ents, title) in sorted(work.items()):
-        need = amount.get((q, item), 1)
+        need = amount[q, item] or 1
         if kind == "gameobject" and not objects:
             for e in ents:
                 c = chest[e]
@@ -153,7 +157,13 @@ def main():
                 base.append(p)
         if want == 1 and src == "guide":
             base = base[:1]
-        for x, y in places(base, want, RING_YD[kind]):
+        spots = list(places(base, want, RING_YD[kind]))
+        stands = guide[q, o, m] if objects and 1 < need and len(guide[q, o, m]) < need else []
+        for p in stands:   # a bot clicks an object once and looks for the next near the guide's point
+            short = need + 1 - sum(math.dist(p, s) <= GUIDE_YD for s in spots)
+            if short > 0:
+                spots += list(places([p], short + 1, RING_YD[kind]))[1:]
+        for x, y in spots:
             if any(math.dist((x, y), k[:2]) < (4 if kind == "gameobject" else 14) for k in kept):
                 continue
             if kind == "creature" and any(math.dist((x, y), n) < SERVICE_YD for n in service[m]):
