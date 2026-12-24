@@ -1942,8 +1942,9 @@ private:
     /// one in, goes on to the nearest spawn of a creature starter on the bot's map. True while the row is sent there: the
     /// trip (ResolveTravelTarget) and the row's own walk both end at that spawn until the row is left or entered again.
     bool SendToAcceptStarterSpawn(Player* bot, State& state, BotGuideStep const& step);
-    /// Holds the current `accept` row to its creature starter's spawn when the navmesh walks there and the spawn stands
-    /// near the bot, or near a row point the navmesh does not walk to. True when this call set the hold.
+    /// Holds the current `accept` row to its creature starter's spawn when the spawn stands near the bot and the navmesh
+    /// walks there, or when the row's point took its height from that starter standing elsewhere. True when this call set
+    /// the hold.
     bool HoldWalkableAcceptStarter(Player* bot, State& state, BotGuideStep const& step);
     /// Is the current row sent to its creature starter's spawn on the bot's map?
     static bool AcceptStarterSpawnHolds(Player const* bot, State const& state);

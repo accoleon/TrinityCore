@@ -3369,9 +3369,8 @@ void BotGuideMgr::BuildSpawnIndexes()
 /// floor is left to the other rules. Without this, a point on a tower's balcony resolves to the floor the navmesh walks
 /// to from the bot, or the floor nearest the bot's height when no walk reaches any: the ground far under the balcony,
 /// which no flight lands on and no walk reaches.
-bool BotGuideMgr::PreferStepCreatureFloor(Player* bot, BotGuideStep const& step, float& x, float& y, float& z) const
+bool BotGuideMgr::PreferStepCreatureFloor(Player* bot, BotGuideStep const& step, float& x, float& y, float& z, uint32* floorCreatureOut) const
 {
-    constexpr float STEP_CREATURE_YD = 80.0f;
     constexpr float POINT_CREATURE_YD = 5.0f;
     constexpr float SPAWN_FLOOR_YD = 8.0f;
     constexpr float SPAWN_FEET_YD = 1.5f;
@@ -3428,7 +3427,7 @@ bool BotGuideMgr::PreferStepCreatureFloor(Player* bot, BotGuideStep const& step,
             bool const isNamed = std::find(named.begin(), named.end(), spawn.Id) != named.end();
             if (yd > (isNamed ? STEP_CREATURE_YD : POINT_CREATURE_YD))
                 continue;
-            built.push_back({ spawn.X, spawn.Y, spawn.Z, yd, isNamed, spawn.PhaseUseFlags, spawn.PhaseId, spawn.PhaseGroup });
+            built.push_back({ spawn.X, spawn.Y, spawn.Z, yd, isNamed, spawn.PhaseUseFlags, spawn.PhaseId, spawn.PhaseGroup, spawn.Id });
         }
         std::lock_guard<std::mutex> lock(_snapMutex);
         spawns = &_stepCreatureCache.try_emplace(key, std::move(built)).first->second;
@@ -3475,6 +3474,8 @@ bool BotGuideMgr::PreferStepCreatureFloor(Player* bot, BotGuideStep const& step,
     x = sx;
     y = sy;
     z = floor;
+    if (floorCreatureOut)
+        *floorCreatureOut = best->Entry;
     LogFloorChoice(bot, step, x, y, all, "step-creature", z);
     return true;
 }
@@ -3521,11 +3522,14 @@ namespace
     }
 }
 
-bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float& x, float& y, float& z, char const** ruleOut) const
+bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float& x, float& y, float& z, char const** ruleOut,
+    uint32* floorCreatureOut) const
 {
     BotPerf::Scope const perfScope(BotPerf::Id::QuestResolveCoord);
     if (ruleOut)
         *ruleOut = "none";
+    if (floorCreatureOut)
+        *floorCreatureOut = 0;
     if (!bot || !bot->GetMap() || !step.HasCoordinate())
         return false;
 
@@ -3552,7 +3556,7 @@ bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float
     }
 
     // Rule 0b: a step naming creatures stands on the floor of its creature spawned near the point.
-    if (PreferStepCreatureFloor(bot, step, x, y, z))
+    if (PreferStepCreatureFloor(bot, step, x, y, z, floorCreatureOut))
     {
         if (ruleOut)
             *ruleOut = "step-creature";

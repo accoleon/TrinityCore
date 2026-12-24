@@ -95,10 +95,35 @@ bot Kaisbtwo Human Female Priest Shadow 29 from Kaisa
   quest 39764 held
   at 1220 4755.17 4748.12 685.08
   route "RestedXP Midnight\bd) Highmountain Speedrun Midnight 1 (A) 2" step 68
-  goal none
+  goal questing
 
 bot Kaiscone Human Female Priest Shadow 29 from Kaisa
   quest 39764 held
   at 1220 4889.42 4933.67 693.31
+  route "RestedXP Midnight\bd) Highmountain Speedrun Midnight 1 (A) 2" step 68
+  goal questing
+
+bot Kaisfa Human Female Priest Shadow 29 from Kaisa
+  at 1220 4653.50 4716.90 680.60
+  route "RestedXP Midnight\bd) Highmountain Speedrun Midnight 1 (A) 2" step 68
+  goal questing
+
+bot Kaisfb Human Female Priest Shadow 29 from Kaisa
+  at 1220 4117.82 4465.77 661.77
+  route "RestedXP Midnight\bd) Highmountain Speedrun Midnight 1 (A) 2" step 68
+  goal questing
+
+bot Kaisfc Human Female Priest Shadow 29 from Kaisa
+  at 1220 4117.82 4465.77 661.77
+  route "RestedXP Midnight\bd) Highmountain Speedrun Midnight 1 (A) 2" step 68
+  goal questing
+
+bot Kaisfd Human Female Priest Shadow 29 from Kaisa
+  at 1220 3948.84 4360.28 756.67
+  route "RestedXP Midnight\bd) Highmountain Speedrun Midnight 1 (A) 2" step 68
+  goal questing
+
+bot Kaisfe Human Female Priest Shadow 29 from Kaisa
+  at 1220 3948.84 4360.28 756.67
   route "RestedXP Midnight\bd) Highmountain Speedrun Midnight 1 (A) 2" step 68
   goal questing

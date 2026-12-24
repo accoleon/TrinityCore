@@ -707,7 +707,11 @@ public:
     /// Resolve a step's compiled world coordinate (world_x/world_y) on the bot's current map;
     /// the height is sampled from the terrain. Returns false when the coordinate cannot be resolved.
     /// \a ruleOut, when given, is the floor rule that chose z (`single`, `walkable`, `fallback-ground`, `snap`, ...).
-    bool ResolveCoordinate(Player* bot, BotGuideStep const& step, float& x, float& y, float& z, char const** ruleOut = nullptr) const;
+    /// \a floorCreatureOut, when given, is the entry of the creature whose spawn lent z under `step-creature`, else 0.
+    bool ResolveCoordinate(Player* bot, BotGuideStep const& step, float& x, float& y, float& z, char const** ruleOut = nullptr,
+        uint32* floorCreatureOut = nullptr) const;
+    /// How far (2D) from a step's point the step's creature can spawn and still name the point's floor.
+    static constexpr float STEP_CREATURE_YD = 80.0f;
     /// The floor at (\a x, \a y) over the full height range (every floor ProbeFloors finds; of them the ones
     /// with a navmesh polygon when any has one) nearest \a refZ. False when no floor is found.
     bool NearestFloorAt(Player* bot, float x, float y, float refZ, float& z) const;
@@ -747,7 +751,7 @@ public:
     /// A step naming creatures (talk, accept, turnin, kill) whose point has several floors: the floor nearest the
     /// height of the step's creature spawned near the point, else of a creature spawned at the point; the spawn's own
     /// position when it is the step's creature within interact reach of the point. False when no such spawn names a floor.
-    bool PreferStepCreatureFloor(Player* bot, BotGuideStep const& step, float& x, float& y, float& z) const;
+    bool PreferStepCreatureFloor(Player* bot, BotGuideStep const& step, float& x, float& y, float& z, uint32* floorCreatureOut) const;
     /// Diagnostic: the floors at a step point, their UiMap and path, and the z chosen (rate-limited per bot+step).
     void LogFloorChoice(Player* bot, BotGuideStep const& step, float x, float y, std::vector<BotGuideFloorProbe> const& all,
         char const* rule, float chosenZ) const;
@@ -1051,7 +1055,7 @@ private:
     mutable std::unordered_map<BotGuideStep const*, SnapResult> _floorTargetCache;
     /// A creature spawn PreferStepCreatureFloor weighs for a step: \a Named when it is the step's creature, \a Yd its
     /// horizontal distance from the step's point.
-    struct StepCreatureSpawn { float X = 0.0f, Y = 0.0f, Z = 0.0f, Yd = 0.0f; bool Named = false; uint8 PhaseUseFlags = 0; uint32 PhaseId = 0, PhaseGroup = 0; };
+    struct StepCreatureSpawn { float X = 0.0f, Y = 0.0f, Z = 0.0f, Yd = 0.0f; bool Named = false; uint8 PhaseUseFlags = 0; uint32 PhaseId = 0, PhaseGroup = 0, Entry = 0; };
     /// (step, the bot's map) -> the step's spawn list on that map; node-based so a stored list stays where it is.
     mutable std::map<std::pair<BotGuideStep const*, uint32>, std::vector<StepCreatureSpawn>> _stepCreatureCache;
     /// The step's answer of TargetMeshFloors; one that is not \a Final (a search ended at its caps or at an unloaded tile) is asked again.
