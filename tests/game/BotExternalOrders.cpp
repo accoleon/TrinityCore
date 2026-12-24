@@ -572,6 +572,12 @@ TEST_CASE("External orders: a caster its own hit kills takes over no other membe
     snapshot.Members[0].PlannedBot = Paladin;
     snapshot.Members[0].PlannedSpell = Sacrifice;
     CHECK(Fight().Tick(snapshot).empty());
+    // Nor when the hit is one the caster outlives without the damage it would take over.
+    snapshot.Agents[0].Falls = false;
+    CHECK(Fight().Tick(snapshot).size() == 1);
+    snapshot.Agents[0].Externals[0].Effects = { { Hurt, 60.0f, true, true } };
+    CHECK(Fight().Tick(snapshot).empty());
+    snapshot.Agents[0].Falls = true;
     // One that hands it nothing goes out.
     snapshot.Agents[0].Externals = { WindowExternal(Protection, 240000, PhysicalSchool, false) };
     snapshot.Members[0].PlannedSpell = Protection;
@@ -593,8 +599,9 @@ TEST_CASE("Raid damage windows: a member with nothing goes before one behind a s
     REQUIRE(uses.size() == 2);
     CHECK(uses[0].LandMs == Now + 80000);
     CHECK(uses[1].LandMs == Now + 200000);
-    // with nothing else to answer the shielded one gets it, also from a caster behind the same shield
-    CHECK(PlanRaidTurns(agents, { guarded(40000, { Paladin, Hurt }) }, Now, 500).size() == 1);
+    // with nothing else to answer the shielded one gets it, but not from a caster with no more than that shield for its own hit
+    CHECK(PlanRaidTurns(agents, { guarded(40000, { Hurt }) }, Now, 500).size() == 1);
+    CHECK(PlanRaidTurns(agents, { guarded(40000, { Paladin, Hurt }) }, Now, 500).empty());
     // the guarded use keeps the cooldown from the open one
     CHECK(PlanRaidTurns(agents, { guarded(40000, { Hurt }), TurnAt(80000, { Hurt }) }, Now, 500).size() == 1);
 }

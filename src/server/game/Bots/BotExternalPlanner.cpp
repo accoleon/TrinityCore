@@ -301,7 +301,7 @@ namespace BotExternalPlan
                 RaidTurn const& turn = turns[i];
                 if (!(external.SchoolMask & turn.SchoolMask))
                     return nullptr;
-                if (external.Redirects && std::any_of(open[i].Members.begin(), open[i].Members.end(), [&](RaidTurn::Open const& member) { return member.Member == agent.Bot && !member.Guarded; }))
+                if (external.Redirects && std::any_of(open[i].Members.begin(), open[i].Members.end(), [&](RaidTurn::Open const& member) { return member.Member == agent.Bot; }))
                     return nullptr;
                 RaidTurn::Open const* best = nullptr;
                 for (RaidTurn::Open const& member : turn.Members)
@@ -523,7 +523,7 @@ namespace BotExternalPlan
                     if (effect && !answers && effect->AfterPct <= member->ProjectedPct + 1.0f)
                         continue;
                     // The caster meets its own hit first, whatever its external was planned or asked for.
-                    if ((external.Redirects && agent.Falls) || (!planned && effect && effect->CasterFalls))
+                    if ((external.Redirects && agent.Falls) || (effect && effect->CasterFalls))
                     {
                         casterFalls = true;
                         continue;
