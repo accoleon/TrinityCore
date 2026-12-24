@@ -1,0 +1,116 @@
+== w0
+   2149s |the controller's focus order #                                             {'Tomb': '955', 'Terra': '674', 'Avatar': '392', 'Mauler': '121', 'Revenant': '4', 'Frostfang': '2'}
+   1265s chain_pull|chain_most_health                                                {'Avatar': '995', 'Terra': '173', 'Mauler': '86', 'Revenant': '9', 'Frostfang': '1', 'The Winter Squall': '1'}
+    445s held_spot|held_spot                                                         {'Terra': '145', 'Mauler': '119', 'Frostfang': '78', 'Tomb': '59', 'Avatar': '20', 'Revenant': '12'}
+    313s chain_gather|chain_gather                                                   {'Avatar': '122', 'Mauler': '92', 'Frostfang': '55', 'Terra': '31', 'The Winter Squall': '8', 'Revenant': '5'}
+    102s chain_gather|the controller's focus order #                                 {'Tomb': '102'}
+     40s |the anchor's victim                                                        {'Mauler': '40'}
+     29s |the controller's escort order #                                            {'Mauler': '29'}
+     24s |the controller's guard order #                                             {'Mauler': '24'}
+     22s |it carries the party's Skull mark                                          {'Terra': '11', 'Avatar': '11'}
+      1s |a party member's victim                                                    {'Tomb': '1'}
+      0s |it holds party member 'Gouglorbb' (a hostile summon of the r               {'Tomb': '0'}
+      0s |it holds party member 'Braevbb' (a hostile summon of the roo               {'Tomb': '0'}
+Tetho 1503 {'Avatar': '36%', 'Tomb': '25%', 'Terra': '24%', 'Mauler': '12%', 'Frostfang': '3%', 'Revenant': '1%', 'Territorial Matriarch': '0%'}
+Gelve 1458 {'Avatar': '35%', 'Tomb': '26%', 'Terra': '21%', 'Mauler': '12%', 'Frostfang': '4%', 'Revenant': '1%', 'The Winter Squall': '0%'}
+Gougl 1429 {'Avatar': '35%', 'Terra': '26%', 'Tomb': '26%', 'Mauler': '10%', 'Frostfang': '2%', 'Revenant': '1%', 'The Winter Squall': '0%'}
+Avatar left because:
+   268 it switches to 'Glacial Tomb' 
+   41 it switches to 'Terra Rumbler' 
+   11 'Glacial Tomb'  is in reach of the held spot
+   8 it switches to 'Frigid Mauler' 
+   8 'Frigid Mauler'  is in reach of the held spot
+   6 it stands outside the stack on the tank; 'Terra Rumbler'  is in it
+   5 'Frostfang'  is in reach of the held spot
+   5 'Frigid Mauler'  has far more health left
+   4 'Terra Rumbler'  is in reach of the held spot
+   4 it is out of the reach of the chained pull's wait point (not open)
+   3 the bot stands out of its sight and sees another enemy of the fight
+   3 it left the assist's reach (leash, map or no longer attackable)
+   2 it is out of the reach of the chained pull's wait point (out of reach)
+   2 it brings a caster into the stack
+   1 it is out of the reach of the chained pull's wait point (out of sight)
+   1 it stands outside the stack on the tank; 'The Winter Squall'  is in it
+   1 the controller's focus order 285
+   1 the controller's focus order 286
+   1 the controller's focus order 291
+   1 it stands outside the stack on the tank; 'Glacial Revenant'  is in it
+   1 the controller's focus order 564
+   1 the controller's focus order 565
+== w1
+   2517s |the controller's focus order #                                             {'Tomb': '1181', 'Avatar': '669', 'Terra': '552', 'Mauler': '95', 'Frostfang': '15', 'Revenant': '4'}
+   1588s chain_pull|chain_most_health                                                {'Avatar': '1450', 'Terra': '53', 'Mauler': '44', 'Revenant': '35', 'Frostfang': '6'}
+    419s held_spot|held_spot                                                         {'Mauler': '163', 'Avatar': '88', 'Terra': '81', 'Revenant': '44', 'Tomb': '30', 'Frostfang': '7'}
+    392s chain_gather|chain_gather                                                   {'Avatar': '197', 'Frostfang': '82', 'Mauler': '70', 'Revenant': '35', 'Terra': '9'}
+    114s |the anchor's victim                                                        {'Terra': '92', 'Mauler': '22'}
+     65s |it carries the party's Skull mark                                          {'Mauler': '28', 'Revenant': '20', 'Avatar': '12', 'Frostfang': '4', 'Territorial Matriarch': '1'}
+     65s chain_gather|the controller's focus order #                                 {'Tomb': '65'}
+     48s |the controller's escort order #                                            {'Mauler': '48'}
+     33s |the controller's guard order #                                             {'Mauler': '33'}
+     23s |pack_most_health                                                           {'Avatar': '19', 'Mauler': '4'}
+      5s |a party member's victim                                                    {'Terra': '5'}
+      4s |it is attacking the anchor                                                 {'Mauler': '4'}
+Tetho 1734 {'Avatar': '48%', 'Tomb': '24%', 'Terra': '12%', 'Mauler': '9%', 'Revenant': '4%', 'Frostfang': '3%', 'Territorial Matriarch': '0%'}
+Gelve 1747 {'Avatar': '47%', 'Tomb': '25%', 'Terra': '14%', 'Mauler': '11%', 'Revenant': '2%', 'Frostfang': '2%', 'Territorial Matriarch': '0%'}
+Gougl 1792 {'Avatar': '44%', 'Tomb': '24%', 'Terra': '19%', 'Mauler': '9%', 'Frostfang': '2%', 'Revenant': '2%'}
+Avatar left because:
+   317 it switches to 'Glacial Tomb' 
+   22 it switches to 'Terra Rumbler' 
+   19 'Terra Rumbler'  is in reach of the held spot
+   14 'Frigid Mauler'  is in reach of the held spot
+   13 it switches to 'Frigid Mauler' 
+   13 'Glacial Tomb'  is in reach of the held spot
+   8 it stands outside the stack on the tank; 'Terra Rumbler'  is in it
+   7 it is out of the reach of the chained pull's wait point (not open)
+   4 'Glacial Revenant'  is in reach of the held spot
+   4 it is out of the reach of the chained pull's wait point (it is let come)
+   4 it stands outside the stack on the tank; 'Glacial Revenant'  is in it
+   4 it stands outside the stack on the tank; 'Frigid Mauler'  is in it
+   4 it brings a caster into the stack
+   3 it left the assist's reach (leash, map or no longer attackable)
+   3 it stands outside the stack on the tank; 'Frostfang'  is in it
+   3 the bot stands out of its sight and sees another enemy of the fight
+   3 it is out of the reach of the chained pull's wait point (not drawn yet)
+   2 the controller's focus order 267
+   2 the controller's focus order 242
+   2 'Frostfang'  is in reach of the held spot
+   1 the controller's focus order 227
+   1 the controller's focus order 234
+== w2
+   2105s |the controller's focus order #                                             {'Avatar': '1116', 'Tomb': '769', 'Terra': '172', 'Mauler': '28', '?': '10', 'Frostfang': '9'}
+   1261s chain_pull|chain_most_health                                                {'Avatar': '1214', 'Terra': '34', 'Mauler': '11', 'Revenant': '2'}
+    381s held_spot|held_spot                                                         {'Mauler': '159', 'Tomb': '72', 'Terra': '68', 'Avatar': '60', 'Frostfang': '14', 'Revenant': '7'}
+    317s chain_gather|chain_gather                                                   {'Avatar': '121', 'Mauler': '100', 'Frostfang': '79', 'Terra': '13', 'Territorial Matriarch': '4'}
+    187s chain_gather|the controller's focus order #                                 {'Tomb': '187'}
+     93s |it carries the party's Skull mark                                          {'Frostfang': '32', 'Terra': '30', 'Revenant': '17', 'Mauler': '15'}
+     46s |the controller's guard order #                                             {'Mauler': '46'}
+     35s |the controller's escort order #                                            {'Mauler': '35'}
+     28s |pack_most_health                                                           {'Avatar': '26', 'Mauler': '2'}
+     10s |it holds party member 'Braevbc' (a hostile summon of the roo               {'Tomb': '10'}
+     10s |a party member's victim                                                    {'Tomb': '10'}
+Gougl 1517 {'Avatar': '53%', 'Tomb': '28%', 'Terra': '10%', 'Mauler': '7%', 'Frostfang': '2%', 'Revenant': '0%'}
+Tetho 1523 {'Avatar': '58%', 'Tomb': '22%', 'Mauler': '10%', 'Terra': '6%', 'Frostfang': '3%', 'Revenant': '1%', 'Territorial Matriarch': '0%'}
+Gelve 1431 {'Avatar': '59%', 'Tomb': '21%', 'Mauler': '10%', 'Terra': '5%', 'Frostfang': '3%', 'Revenant': '1%', '?': '1%'}
+Avatar left because:
+   182 it switches to 'Glacial Tomb' 
+   24 'Glacial Tomb'  is in reach of the held spot
+   11 it switches to 'Terra Rumbler' 
+   11 it switches to 'Frigid Mauler' 
+   9 'Terra Rumbler'  is in reach of the held spot
+   8 'Frigid Mauler'  is in reach of the held spot
+   6 it is out of the reach of the chained pull's wait point (not open)
+   4 it stands outside the stack on the tank; 'Terra Rumbler'  is in it
+   4 it switches to 'Frostfang' 
+   2 it is out of the reach of the chained pull's wait point (it is let come)
+   2 it brings a caster into the stack
+   2 the controller's focus order 394
+   2 the controller's focus order 396
+   2 the controller's focus order 376
+   2 the controller's focus order 386
+   2 it left the assist's reach (leash, map or no longer attackable)
+   1 'Glacial Revenant'  is in reach of the held spot
+   1 the controller's focus order 230
+   1 the controller's focus order 232
+   1 it stands outside the stack on the tank; 'Frigid Mauler'  is in it
+   1 it died
+   1 the controller's focus order 348

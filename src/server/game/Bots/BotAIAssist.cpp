@@ -1627,14 +1627,18 @@ void BotAI::UpdateChainGatherAssist()
 
 namespace
 {
-    // The rank of an enemy the deaths of others enrage (`BotAI::IsRaging`).
+    // The rank of an enemy the guide names (`BotInstanceController::FocusRank`), and of one the deaths of others enrage (`BotAI::IsRaging`).
+    constexpr uint32 FOCUS_RANK = 4;
     constexpr uint32 RAGING_RANK = 3;
 
-    /// Whether \a creature is struck before \a other of the same \a rank: the one with more health, so that alike enemies fall together; of two that rage
-    /// the one with less, whose death ends the enrage.
+    /// Whether an enemy of \a rank is struck until it is dead.
+    constexpr bool StruckToDeath(uint32 rank) { return rank == FOCUS_RANK || rank == RAGING_RANK; }
+
+    /// Whether \a creature is struck before \a other of the same \a rank: the one with more health, so that alike enemies fall together; of two that are
+    /// struck until they are dead the one with less.
     bool GoesBefore(uint32 rank, Unit const* creature, Unit const* other)
     {
-        return rank == RAGING_RANK ? creature->GetHealth() < other->GetHealth() : creature->GetHealth() > other->GetHealth();
+        return StruckToDeath(rank) ? creature->GetHealth() < other->GetHealth() : creature->GetHealth() > other->GetHealth();
     }
 }
 
@@ -1642,7 +1646,9 @@ uint32 BotAI::StrikeRank(Unit const* creature, Group const* group) const
 {
     // The summoner the party strikes early goes first, as the controller's focus order has it (`BotPriorityEnemy::Summoners`).
     if (IsEarlySummoner(creature))
-        return 4;
+        return 5;
+    if (BotInstanceController::FocusRank(creature->GetMapId(), creature->GetEntry()) >= 0)
+        return FOCUS_RANK;
     if (IsRaging(creature))
         return RAGING_RANK;
     return BotGatherCapacity::TakesWholePool(creature, group) ? 2 : sBotRotationMgr->OverrunCaster(me, creature) ? 1 : 0;
@@ -1694,7 +1700,7 @@ bool BotAI::ChainHealthSwitch(Unit const* target, Unit const* pick) const
     uint32 const targetRank = StrikeRank(target, me->GetGroup());
     if (uint32 const pickRank = StrikeRank(pick, me->GetGroup()); pickRank != targetRank)
         return pickRank > targetRank;
-    return targetRank != RAGING_RANK && double(pick->GetHealth()) > double(target->GetHealth()) * ChainFocusHealthRatio;
+    return !StruckToDeath(targetRank) && double(pick->GetHealth()) > double(target->GetHealth()) * ChainFocusHealthRatio;
 }
 
 Player* BotAI::PackFocusTank() const
@@ -1886,7 +1892,8 @@ bool BotAI::StrikeFromHeldSpot(Player* anchor, bool reachOnly, Unit const* passO
             return;
         enemies.push_back(unit);
         views.push_back({ (posture == CombatPosture::Melee ? me->IsWithinMeleeRange(unit) : me->GetDistance(unit) <= reach) && me->IsWithinLOSInMap(unit),
-            _targetOrder.Accepted && _targetOrder.Target == unit->GetGUID(), _assistTarget == unit->GetGUID(), unit->GetHealth() });
+            _targetOrder.Accepted && _targetOrder.Target == unit->GetGUID(), BotInstanceController::FocusRank(unit->GetMapId(), unit->GetEntry()) >= 0,
+            _assistTarget == unit->GetGUID(), unit->GetHealth() });
     };
     if (_targetOrder.Accepted)
         consider(ObjectAccessor::GetUnit(*me, _targetOrder.Target));

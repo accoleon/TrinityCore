@@ -337,6 +337,7 @@ namespace
                     enemy.HealPerSec += cast.HealShare / cast.RepeatSec;
             enemy.Ends = creature->GetGUID() == ender;
             enemy.Rage = rages[enemies.size()];
+            enemy.Focus = BotInstanceController::FocusRank(creature->GetMapId(), creature->GetEntry());
             enemy.Ward = ward.Left;
             enemy.WardRenewSec = ward.RenewSec;
             if (BotPullApproachOrders::SummonsKillFirst(creature))
@@ -382,7 +383,10 @@ namespace
                     continue;
                 if (BotDungeonDetail::IsEncounterBoss(creature))
                     return nullptr;
-                float const stackYd = std::find(summoners.begin(), summoners.end(), creature) != summoners.end() ? StandSummonerYards : StandCleaveYards;
+                // The one the guide names is kept while the tank steps along the pack.
+                bool const kept = creature->GetGUID() == held && BotInstanceController::FocusRank(creature->GetMapId(), creature->GetEntry()) >= 0;
+                float const stackYd = std::find(summoners.begin(), summoners.end(), creature) != summoners.end() ? StandSummonerYards
+                    : StandCleaveYards + (kept ? StandCleaveSlackYards : 0.0f);
                 if (tank->GetExactDist2d(creature) - creature->GetCombatReach() <= stackYd && !Contains(killFirst, creature->GetEntry())
                     && tank->IsValidAttackTarget(creature) && !creature->HasBreakableByDamageCrowdControlAura()
                     && !creature->IsImmunedToDamage(SPELL_SCHOOL_MASK_ALL) && std::find(stack.begin(), stack.end(), creature) == stack.end())
@@ -1317,9 +1321,12 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                         float const stackYd = StandCleaveYards + (standLane.HasOpen(creature->GetGUID(), BotOrder::TargetRole::Focus) ? StandCleaveSlackYards : 0.0f);
                         bool const away = !held && standTank && standTank->GetExactDist2d(creature) - creature->GetCombatReach() > stackYd;
                         int32 const shared = away ? int32(killFirst.size() + 1 + rank) : int32(rank);
-                        addEnemy(creature, BotTargetPlan::UnitKind::Priority, held ? BotTargetPlan::PrisonRank(
-                            sBotLfgMgr->IsPartyTank(held), BotAI::ResolveCombatPosture(held) == BotAI::CombatPosture::Healer, shared,
-                            BotHazard::LandsInCastArea(held, held->GetPositionX(), held->GetPositionY()), BotShelterOrders::Exposed(held)) : shared);
+                        bool const tankHeld = held && sBotLfgMgr->IsPartyTank(held);
+                        bool const healerHeld = held && BotAI::ResolveCombatPosture(held) == BotAI::CombatPosture::Healer;
+                        bool const inStrike = held && BotHazard::LandsInCastArea(held, held->GetPositionX(), held->GetPositionY());
+                        bool const exposed = held && BotShelterOrders::Exposed(held);
+                        addEnemy(creature, BotTargetPlan::UnitKind::Priority,
+                            held ? BotTargetPlan::PrisonRank(tankHeld, healerHeld, shared, inStrike, exposed) : shared);
                         if (BotTargetPlan::Enemy& enemy = party.Enemies.back(); enemy.Guid == creature->GetGUID())
                         {
                             RepeatedLoss const loss = RepeatedLossOf(creature);
@@ -1338,6 +1345,19 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                                 BotTargetPlan::Watched const watched = standLane.Watch(creature->GetGUID(), creature->GetHealth(), snapshot.NowMs);
                                 bool const first = float(snapshot.NowMs - watched.SinceMs) / 1000.0f < loss.FirstSec;
                                 enemy.SecondCastSec = std::max(0.1f, enemy.NextCastSec + (first ? loss.PeriodSec : 0.0f));
+                                enemy.AreaPerSec = areaPerSec;
+                                if (watched.AtMs != watched.SinceMs)
+                                    enemy.OwnPerSec = watched.LossPerSec;
+                                enemy.WatchedSec = float(watched.AtMs - watched.SinceMs) / 1000.0f;
+                            }
+                            // Every dealer strikes the prison of a member that stands in a strike under way or outside a shelter.
+                            if (priorityEnemy && held && !inStrike && !exposed)
+                            {
+                                BotTargetPlan::Watched const watched = standLane.Watch(creature->GetGUID(), creature->GetHealth(), snapshot.NowMs);
+                                Creature const* const jailer = BotPullApproachOrders::JailerOf(held);
+                                int32 const strikesMs = jailer ? BotPullApproachOrders::JailerStrikesMs(jailer) : -1;
+                                enemy.SecondCastSec = BotTargetPlan::PrisonDueSec(float(snapshot.NowMs - watched.SinceMs) / 1000.0f,
+                                    strikesMs < 0 ? -1.0f : float(strikesMs) / 1000.0f, tankHeld || healerHeld);
                                 enemy.AreaPerSec = areaPerSec;
                                 if (watched.AtMs != watched.SinceMs)
                                     enemy.OwnPerSec = watched.LossPerSec;

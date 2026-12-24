@@ -23,6 +23,13 @@ CREATE TABLE IF NOT EXISTS `bot_dungeon_kill_first` (
   `comment` VARCHAR(255) NOT NULL DEFAULT '',
   PRIMARY KEY (`map_id`, `entry`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='Bots: trash the damage dealers kill first (dungeon guide)';
+CREATE TABLE IF NOT EXISTS `bot_dungeon_focus` (
+  `map_id` INT UNSIGNED NOT NULL,
+  `idx` INT UNSIGNED NOT NULL COMMENT 'the priority: the lowest first',
+  `entry` INT UNSIGNED NOT NULL COMMENT 'the creature the damage dealers stay on until it is dead while it stands in the pack they fight',
+  `comment` VARCHAR(255) NOT NULL DEFAULT '',
+  PRIMARY KEY (`map_id`, `entry`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='Bots: the creatures of a pack the damage dealers stay on (dungeon guide)';
 CREATE TABLE IF NOT EXISTS `bot_dungeon_carry_kill` (
   `map_id` INT UNSIGNED NOT NULL,
   `boss_entry` INT UNSIGNED NOT NULL COMMENT 'the boss the creatures are carried into',
@@ -68,7 +75,7 @@ SET @s := IF(@c = 0, 'ALTER TABLE `bot_dungeon_pull_chain` ADD COLUMN `route` IN
 PREPARE stmt FROM @s;
 EXECUTE stmt;
 DEALLOCATE PREPARE stmt;
--- Den of Nalorakk (instance map 2825): dungeon_guides/den-of-nalorakk.guide sha256 77f4114c1fa8997ceb77f0b02bba37cf47a23ac1d8df65dda218b11610604063
+-- Den of Nalorakk (instance map 2825): dungeon_guides/den-of-nalorakk.guide sha256 2307c0f38e65077afce233186c2d293e7c680d3003286c06925f843043381499
 DELETE FROM bot_guide_step_path WHERE step_id >= 1002825000 AND step_id < 1002826000;
 DELETE FROM bot_guide_step WHERE id >= 1002825000 AND id < 1002826000;
 DELETE FROM bot_dungeon_guide WHERE instance_map = 2825;
@@ -77,6 +84,7 @@ DELETE FROM bot_nav_link WHERE map_id = 2825 AND kind = 'use';
 DELETE FROM bot_dungeon_gate WHERE map_id = 2825;
 DELETE FROM bot_dungeon_boon WHERE map_id = 2825;
 DELETE FROM bot_dungeon_kill_first WHERE map_id = 2825;
+DELETE FROM bot_dungeon_focus WHERE map_id = 2825;
 DELETE FROM bot_dungeon_lust WHERE map_id = 2825;
 DELETE FROM bot_dungeon_carry_kill WHERE map_id = 2825;
 DELETE FROM bot_dungeon_chain_stand WHERE map_id = 2825;
@@ -140,6 +148,8 @@ INSERT INTO bot_dungeon_kill_first (map_id,idx,entry,comment) VALUES (2825,1,272
 INSERT INTO bot_dungeon_kill_first (map_id,idx,entry,comment) VALUES (2825,2,248666,'Magma Totem (Ruthless Totemcaller 1246820, Bonded Beasttamer 1246847): retail 1.4-3.7 s');
 INSERT INTO bot_dungeon_kill_first (map_id,idx,entry,comment) VALUES (2825,3,246591,'Glacial Tomb (Avatar of Determination 1241463): encases a member until destroyed; retail 1.7-6.4 s');
 INSERT INTO bot_dungeon_kill_first (map_id,idx,entry,comment) VALUES (2825,4,244759,'Fractured Shivercore (Sentinel of Winter 1235783): Winter''s Shroud (4 s cast) back to back until killed; retail 5-16 s');
+INSERT INTO bot_dungeon_focus (map_id,idx,entry,comment) VALUES (2825,0,241869,'Avatar of Determination: against each creature it stands with 68-100 % of the casts on either are on it, in every log (Terra Rumbler 82-99 %, Frigid Mauler 72-94 %)');
+INSERT INTO bot_dungeon_focus (map_id,idx,entry,comment) VALUES (2825,1,245146,'Grizzled Warbringer: 70-100 % against Bonded Beasttamer, Loyal Saberfang, Stormbound Mystic and Ruthless Totemcaller, in every log');
 INSERT INTO bot_dungeon_carry_kill (map_id,boss_entry,idx,entry,comment) VALUES (2825,241812,0,241809,'the order for a dealer that does not reach the boss; the others strike The Hoardmonger and the carried creatures die to the cleave in the order of their health: Curious Yearlings 2-22 s into the boss fight, the Earthwhisper Tender at 40-94 s (+21..+25), t');
 INSERT INTO bot_dungeon_carry_kill (map_id,boss_entry,idx,entry,comment) VALUES (2825,241812,1,241814,'the order for a dealer that does not reach the boss; the others strike The Hoardmonger and the carried creatures die to the cleave in the order of their health: Curious Yearlings 2-22 s into the boss fight, the Earthwhisper Tender at 40-94 s (+21..+25), t');
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,12,1,4303,-5033,100.3,'11000510,11000513,11000527,11000506,11000522','first gather: the party''s spot on route pulls 6/8, the Outlaw tags route pulls 1 and 4');
@@ -486,6 +496,7 @@ DELETE FROM bot_nav_link WHERE map_id = 1001 AND kind = 'use';
 DELETE FROM bot_dungeon_gate WHERE map_id = 1001;
 DELETE FROM bot_dungeon_boon WHERE map_id = 1001;
 DELETE FROM bot_dungeon_kill_first WHERE map_id = 1001;
+DELETE FROM bot_dungeon_focus WHERE map_id = 1001;
 DELETE FROM bot_dungeon_lust WHERE map_id = 1001;
 DELETE FROM bot_dungeon_carry_kill WHERE map_id = 1001;
 DELETE FROM bot_dungeon_chain_stand WHERE map_id = 1001;
@@ -534,6 +545,7 @@ DELETE FROM bot_nav_link WHERE map_id = 3004 AND kind = 'use';
 DELETE FROM bot_dungeon_gate WHERE map_id = 3004;
 DELETE FROM bot_dungeon_boon WHERE map_id = 3004;
 DELETE FROM bot_dungeon_kill_first WHERE map_id = 3004;
+DELETE FROM bot_dungeon_focus WHERE map_id = 3004;
 DELETE FROM bot_dungeon_lust WHERE map_id = 3004;
 DELETE FROM bot_dungeon_carry_kill WHERE map_id = 3004;
 DELETE FROM bot_dungeon_chain_stand WHERE map_id = 3004;

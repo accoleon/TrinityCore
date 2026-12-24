@@ -1025,6 +1025,7 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     // `.bots navlinks list` and carries no behaviour (`jump`/`walk`/`drop`/`climb`).
     PrepareStatement(CHAR_SEL_BOT_NAV_LINKS, "SELECT id, map_id, from_x, from_y, from_z, to_x, to_y, to_z, radius, bidirectional, kind, use_type, use_entry, gossip_menu_id, gossip_option_id FROM bot_nav_link WHERE verified = 1", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_DUNGEON_KILL_FIRST, "SELECT map_id, entry FROM bot_dungeon_kill_first ORDER BY map_id, idx", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_SEL_BOT_DUNGEON_FOCUS, "SELECT map_id, entry FROM bot_dungeon_focus ORDER BY map_id, idx", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_DUNGEON_CARRY_KILL, "SELECT map_id, boss_entry, entry FROM bot_dungeon_carry_kill ORDER BY map_id, boss_entry, idx", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_DUNGEON_LUST, "SELECT l.map_id, l.pull, r.spawn_id, l.route FROM bot_dungeon_lust l JOIN bot_dungeon_route_pull r ON r.map_id = l.map_id AND r.difficulty_id = l.difficulty_id AND r.route = l.route AND r.pull = l.pull", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_DUNGEON_GATES, "SELECT map_id, boss_entry, use_type, use_entry, gossip_menu_id, gossip_option_id, ws_id, ws_value FROM bot_dungeon_gate", CONNECTION_SYNCH);

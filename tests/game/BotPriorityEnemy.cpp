@@ -271,3 +271,45 @@ TEST_CASE("Priority enemy: one that the deaths of others enrage is struck to its
     two.push_back(Hungry());
     CHECK(Struck(two, 0) == int(two.size()) - 1);
 }
+
+TEST_CASE("Priority enemy: one the guide names is struck until it is dead", "[botpriority]")
+{
+    // An Avatar of Determination nearly dead beside two Terra Rumblers at full health.
+    auto const stand = [](double avatar, int focus)
+    {
+        std::vector<Enemy> enemies = { Of(avatar, 150000, 0), Of(24.4e6, 90000, 60000), Of(24.4e6, 90000, 60000) };
+        enemies.front().Focus = focus;
+        return enemies;
+    };
+    CHECK(Struck(stand(3e6, -1), 0) != 0);
+    CHECK(Struck(stand(3e6, 0), 0) == 0);
+    CHECK(Struck(stand(3e6, 0), 1) == 0);           // it joins: the dealers turn to it
+    // Beside a single other enemy, and alone.
+    CHECK(Pick({ Of(3e6, 1, 0), Of(24e6, 1, 0) }, -1) == -1);
+    std::vector<Enemy> two = stand(3e6, 0);
+    two.pop_back();
+    CHECK(Pick(two, 1) == 0);
+    two.pop_back();
+    CHECK(Pick(two, -1) == 0);
+    // Before one that the deaths of others enrage; after one that ends the hazard, and after a summoner.
+    std::vector<Enemy> many = stand(20e6, 0);
+    many[1].Rage = 2.0;
+    CHECK(Struck(many, 1) == 0);
+    many[2].Ends = true;
+    CHECK(Struck(many, 0) == 2);
+    many[2].Ends = false;
+    many.push_back(Hungry());
+    CHECK(Struck(many, 0) != 0);
+}
+
+TEST_CASE("Priority enemy: of several the guide names the first by its place, of alike ones the held", "[botpriority]")
+{
+    std::vector<Enemy> enemies = { Of(20e6, 1, 0), Of(10e6, 1, 0), Of(5e6, 1, 0), Of(1e6, 1, 0) };
+    CHECK(FocusPick(enemies, 0) == -1);
+    enemies[0].Focus = enemies[1].Focus = 0;
+    enemies[2].Focus = 1;
+    CHECK(FocusPick(enemies, -1) == 1);             // the less health
+    CHECK(FocusPick(enemies, 0) == 0);
+    CHECK(FocusPick(enemies, 1) == 1);
+    CHECK(FocusPick(enemies, 2) == 1);              // a later place gives way
+}

@@ -1850,3 +1850,53 @@ TEST_CASE("BotTargetPlan: a dealer on its way into shelter breaks a prison first
     REQUIRE(planned(true) == 1);
     REQUIRE(planned(false) == 0);
 }
+
+TEST_CASE("BotTargetPlan: a prison gets the dealers the area damage is short of", "[BotTargetOrders]")
+{
+    // Broken within the hold time, or before the caster's next strike when that is sooner; overdue at once.
+    REQUIRE(PrisonDueSec(0.0f, -1.0f, false) == PRISON_HOLD_SEC);
+    REQUIRE(PrisonDueSec(0.0f, -1.0f, true) == NEEDED_PRISON_HOLD_SEC);
+    REQUIRE(PrisonDueSec(1.0f, 10.0f, false) == PRISON_HOLD_SEC - 1.0f);
+    REQUIRE(PrisonDueSec(1.0f, 2.5f, false) == 2.5f);
+    REQUIRE(PrisonDueSec(9.0f, 5.0f, true) == 0.1f);
+
+    ObjectGuid const prison = Guid(941);
+    ObjectGuid const avatar = Guid(942);
+    auto const planned = [&](uint64 health, float areaPerSec, float dueSec, float watchedSec, float ownPerSec, bool rooted = false, bool avatarNear = true)
+    {
+        Enemy tomb = MakeEnemy(prison, 246591, UnitKind::Priority, 3, health);
+        tomb.Prison = true;
+        tomb.SecondCastSec = dueSec;
+        tomb.AreaPerSec = areaPerSec;
+        tomb.WatchedSec = watchedSec;
+        tomb.OwnPerSec = ownPerSec;
+        std::vector<Dealer> dealers;
+        for (uint64 low : { 1, 2, 3 })
+        {
+            dealers.push_back(MakeDealer(low, false, 900000.0f, {}));
+            dealers.back().Reaches = { { prison, 2.0f, true }, { avatar, 5.0f, avatarNear } };
+            dealers.back().Rooted = dealers.back().Held = rooted;
+        }
+        Snapshot fight = Fight({ tomb, MakeEnemy(avatar, 241869, UnitKind::Priority, 5, 50000000) }, dealers);
+        fight.Parties[0].Encounter = 0;
+        fight.Parties[0].Trash = true;
+        fight.Parties[0].HasPriority = true;
+        fight.Parties[0].Fighting = 6;
+        Fixture f;
+        std::vector<Order> const plan = f.PlanAndCommit(fight);
+        REQUIRE(CountOn(plan, prison, BotOrder::TargetRole::Focus) + CountOn(plan, avatar, BotOrder::TargetRole::Focus) == 3);
+        return CountOn(plan, prison, BotOrder::TargetRole::Focus);
+    };
+    // The area damage breaks it in time: nobody turns to it.
+    REQUIRE(planned(1358000, 400000.0f, 6.0f, 0.0f, -1.0f) == 0);
+    // It is short: one goes, and more once the prison's own loss says how much is missing.
+    REQUIRE(planned(1358000, 50000.0f, 6.0f, 0.0f, -1.0f) == 1);
+    REQUIRE(planned(1300000, 50000.0f, 3.0f, 3.0f, 20000.0f) == 3);
+    // Overdue: all.
+    REQUIRE(planned(900000, 50000.0f, 0.1f, 6.5f, 70000.0f) == 3);
+    // Its member needs it broken at once.
+    REQUIRE(planned(1358000, 400000.0f, 0.0f, 0.0f, -1.0f) == 3);
+    // Held in prisons themselves they strike the other enemy from their place, and the prison when they reach nothing else.
+    REQUIRE(planned(1358000, 400000.0f, 6.0f, 0.0f, -1.0f, true) == 0);
+    REQUIRE(planned(1358000, 400000.0f, 6.0f, 0.0f, -1.0f, true, false) == 3);
+}

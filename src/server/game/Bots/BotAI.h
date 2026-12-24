@@ -644,7 +644,8 @@ private:
     /// strikes on its largest creature: the pack dies together and leaves no single creature to finish alone. A creature whose
     /// spike alone takes a member's whole health (`BotGatherCapacity::TakesWholePool`) goes first until it is dead.
     Unit* ChainFocusPick(std::function<bool(Unit*)> const& usable) const;
-    /// Which creatures \a group strikes before those with more health: 2 = its spike alone takes a member's whole health, 1 = a caster
+    /// Which creatures \a group strikes before those with more health: 5 = an early summoner, 4 = one the guide names (a `focus` line), 3 = one the
+    /// deaths of others enrage, 2 = its spike alone takes a member's whole health, 1 = a caster
     /// while more casts begin than the party can answer (`BotRotationMgr::OverrunCaster`), 0 = no other.
     uint32 StrikeRank(Unit const* creature, Group const* group) const;
     /// From a chained gather's stand on (`BotPullChainOrders::StackAnchor`): when \a target stands more than

@@ -531,6 +531,10 @@ public:
     /// The creature entries the damage dealers of this instance's parties kill first while one fights them, in priority
     /// order (the guide's `kill_first` lines; empty: none). The target lane plans them (`BotAI::PlanTargetOrders`).
     std::vector<uint32> KillFirstEntries() const;
+    /// (Re)load `characters.bot_dungeon_focus` (the guides' `focus` lines); at world init and by `.bots navlinks reload`. Swapped whole.
+    static void LoadFocus(bool reload = false);
+    /// The place of \a entry among the creatures of map \a mapId the damage dealers stay on until they are dead, the first one 0; -1: not one.
+    static int32 FocusRank(uint32 mapId, uint32 entry);
     /// (Re)load `characters.bot_dungeon_carry_kill` (the guides' `carry_kill` lines); at world init and by
     /// `.bots navlinks reload`. Swapped whole.
     static void LoadCarryKill(bool reload = false);

@@ -793,6 +793,46 @@ void BotInstanceController::LoadKillFirst(bool reload)
 
 namespace
 {
+    std::shared_mutex FocusLock;
+    std::map<uint32, std::vector<uint32>> FocusByMap;   // guarded by FocusLock
+}
+
+void BotInstanceController::LoadFocus(bool reload)
+{
+    std::map<uint32, std::vector<uint32>> fresh;
+    uint32 rows = 0;
+    if (PreparedQueryResult result = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_DUNGEON_FOCUS)))
+    {
+        do
+        {
+            Field* const fields = result->Fetch();
+            fresh[fields[0].GetUInt32()].push_back(fields[1].GetUInt32());
+            ++rows;
+        } while (result->NextRow());
+    }
+    std::size_t const maps = fresh.size();
+    {
+        std::unique_lock<std::shared_mutex> guard(FocusLock);
+        FocusByMap.swap(fresh);
+    }
+    BotEvent ev("Debug", "startup", "focus");
+    ev.Str("phase", reload ? "reload" : "startup").UInt("rows", rows).UInt("maps", maps);
+    ev.By(reload ? "gm" : "framework");
+    ev.Emit();
+}
+
+int32 BotInstanceController::FocusRank(uint32 mapId, uint32 entry)
+{
+    std::shared_lock<std::shared_mutex> guard(FocusLock);
+    auto const itr = FocusByMap.find(mapId);
+    if (itr == FocusByMap.end())
+        return -1;
+    auto const at = std::find(itr->second.begin(), itr->second.end(), entry);
+    return at == itr->second.end() ? -1 : int32(at - itr->second.begin());
+}
+
+namespace
+{
     std::shared_mutex CarryKillLock;
     std::map<std::pair<uint32, uint32>, std::vector<uint32>> CarryKillByBoss;   // (map, boss entry), guarded by CarryKillLock
 }

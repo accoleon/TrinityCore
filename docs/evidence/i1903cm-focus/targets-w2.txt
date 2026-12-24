@@ -1,0 +1,188 @@
+== What each spec casts by the number of creatures in the fight, and what a cast deals there
+source: reference nMqTCFLx9XH31vG6#14: Casts and DamageDone/Friendlies, fight 0-1830.49 s
+source: ours w2 runs 3: every cast and Combat.damage.done; 8 parties, run
+source: creatures = those the other four strike within 2 s of the cast; share = of the spec's listed casts at that number; listed = damages, and cast 0.5 times a minute or more by either side
+
+-- DeathKnight-Blood: share of the casts by creatures in the fight, reference / ours
+ability               1            2            3-4          5-6          7-9          10+
+Death Strike          0.25 / 0.24  0.25 / 0.27  0.28 / 0.26  0.29 / 0.30  0.26 / 0.30  0.28 / 0.33
+Heart Strike          0.23 / 0.22  0.24 / 0.19  0.18 / 0.23  0.19 / 0.20  0.21 / 0.18  0.20 / 0.23
+Vampiric Strike       0.13 / 0.17  0.13 / 0.16  0.16 / 0.14  0.16 / 0.11  0.17 / 0.18  0.18 / 0.15
+Infliction of Sorrow  0.13 / 0.00  0.13 / 0.00  0.16 / 0.00  0.16 / 0.00  0.17 / 0.00  0.18 / 0.00
+Blood Boil            0.14 / 0.19  0.11 / 0.20  0.09 / 0.20  0.09 / 0.20  0.08 / 0.18  0.07 / 0.15
+Death and Decay       0.07 / 0.08  0.07 / 0.06  0.07 / 0.08  0.06 / 0.09  0.07 / 0.06  0.06 / 0.07
+Marrowrend            0.03 / 0.04  0.04 / 0.05  0.04 / 0.05  0.03 / 0.04  0.03 / 0.05  0.03 / 0.05
+Death's Caress        0.03 / 0.08  0.03 / 0.07  0.02 / 0.03  0.02 / 0.06  0.01 / 0.03  0.00 / 0.02
+
+-- DeathKnight-Blood: damage a cast by creatures in the fight, reference / ours
+ability               1           2            3-4          5-6          7-9          10+
+Death Strike          151k / 81k  216k / 163k  340k / 233k  304k / 210k  514k / 246k  467k / 258k
+Heart Strike          25k / 26k   56k / 71k    120k / 153k  182k / 272k  274k / 259k  252k / 314k
+Vampiric Strike       36k / 37k   76k / 74k    118k / 145k  258k / 224k  520k / 332k  465k / 338k
+Infliction of Sorrow  18k / -     30k / -      49k / -      63k / -      91k / -      89k / -
+Blood Boil            47k / 35k   93k / 70k    209k / 163k  389k / 239k  923k / 476k  1679k / 915k
+Death and Decay       23k / 27k   49k / 33k    78k / 61k    102k / 85k   203k / 159k  314k / 254k
+Marrowrend            17k / 14k   23k / 21k    24k / 17k    22k / 26k    37k / 19k    26k / 21k
+Death's Caress        5k / 4k     4k / 5k      7k / 5k      4k / 7k      - / 8k       - / 7k
+
+-- Paladin-Holy: share of the casts by creatures in the fight, reference / ours
+ability                  1            2            3-4          5-6          7-9          10+
+Shield of the Righteous  0.40 / 0.51  0.48 / 0.45  0.41 / 0.47  0.41 / 0.41  0.41 / 0.42  0.53 / 0.46
+Judgment                 0.25 / 0.25  0.25 / 0.21  0.26 / 0.20  0.23 / 0.21  0.21 / 0.22  0.20 / 0.24
+Holy Shock               0.26 / 0.15  0.20 / 0.19  0.23 / 0.24  0.27 / 0.24  0.24 / 0.21  0.15 / 0.22
+Hammer of Wrath          0.06 / 0.06  0.04 / 0.09  0.05 / 0.05  0.05 / 0.08  0.08 / 0.09  0.08 / 0.05
+Sacred Weapon            0.03 / 0.03  0.03 / 0.06  0.05 / 0.03  0.04 / 0.05  0.06 / 0.05  0.04 / 0.04
+
+-- Paladin-Holy: damage a cast by creatures in the fight, reference / ours
+ability                  1           2            3-4          5-6          7-9          10+
+Shield of the Righteous  32k / 23k   47k / 52k    66k / 86k    138k / 116k  217k / 193k  338k / 312k
+Judgment                 47k / 36k   47k / 48k    39k / 48k    51k / 46k    45k / 59k    53k / 67k
+Holy Shock               20k / 14k   22k / 24k    22k / 26k    20k / 29k    25k / 27k    22k / 25k
+Hammer of Wrath          129k / 57k  111k / 111k  108k / 125k  138k / 141k  119k / 135k  107k / 151k
+Sacred Weapon            108k / 95k  - / 168k     138k / 378k  411k / 580k  384k / 777k  813k / 829k
+
+-- Rogue-Subtlety: share of the casts by creatures in the fight, reference / ours
+ability           1            2            3-4          5-6          7-9          10+
+Shuriken Storm    0.00 / 0.00  0.01 / 0.00  0.15 / 0.32  0.32 / 0.40  0.47 / 0.44  0.48 / 0.44
+Eviscerate        0.35 / 0.40  0.30 / 0.44  0.31 / 0.29  0.12 / 0.11  0.02 / 0.03  0.03 / 0.02
+Backstab          0.27 / 0.34  0.34 / 0.27  0.14 / 0.05  0.14 / 0.04  0.06 / 0.02  0.06 / 0.02
+Black Powder      0.01 / 0.00  0.03 / 0.00  0.07 / 0.14  0.16 / 0.32  0.32 / 0.40  0.26 / 0.39
+Shadowstrike      0.21 / 0.17  0.16 / 0.17  0.19 / 0.10  0.11 / 0.03  0.02 / 0.01  0.01 / 0.00
+Secret Technique  0.13 / 0.07  0.14 / 0.06  0.10 / 0.06  0.11 / 0.07  0.07 / 0.06  0.11 / 0.07
+Goremaw's Bite    0.03 / 0.00  0.02 / 0.01  0.03 / 0.01  0.03 / 0.01  0.02 / 0.02  0.03 / 0.02
+Shadow Blades     0.01 / 0.00  0.01 / 0.01  0.01 / 0.01  0.02 / 0.01  0.01 / 0.01  0.02 / 0.02
+Shuriken Toss     0.00 / 0.01  0.00 / 0.04  0.00 / 0.02  0.00 / 0.02  0.00 / 0.01  0.00 / 0.01
+
+-- Rogue-Subtlety: damage a cast by creatures in the fight, reference / ours
+ability           1            2            3-4          5-6           7-9            10+
+Shuriken Storm    - / -        - / -        49k / 67k    61k / 106k    113k / 159k    154k / 246k
+Eviscerate        86k / 53k    82k / 87k    81k / 68k    85k / 73k     55k / 72k      56k / 70k
+Backstab          27k / 25k    26k / 34k    24k / 29k    27k / 26k     20k / 25k      21k / 30k
+Black Powder      - / -        70k / -      118k / 137k  268k / 196k   429k / 309k    607k / 465k
+Shadowstrike      113k / 100k  112k / 125k  118k / 98k   95k / 164k    66k / 101k     - / -
+Secret Technique  190k / 223k  328k / 506k  500k / 855k  695k / 1096k  1056k / 1509k  1457k / 2657k
+Goremaw's Bite    145k / -     - / -        344k / 353k  415k / -      - / 351k       469k / 498k
+Shadow Blades     - / -        - / -        - / 1349k    - / -         - / 3337k      5188k / 4970k
+Shuriken Toss     - / -        - / 3k       - / 2k       - / 3k        - / 3k         - / 2k
+
+-- Shaman-Elemental: share of the casts by creatures in the fight, reference / ours
+ability          1            2            3-4          5-6          7-9          10+
+Chain Lightning  0.00 / 0.00  0.20 / 0.25  0.34 / 0.41  0.34 / 0.35  0.36 / 0.32  0.33 / 0.34
+Lava Burst       0.31 / 0.33  0.32 / 0.37  0.26 / 0.25  0.19 / 0.18  0.16 / 0.18  0.15 / 0.16
+Earthquake       0.00 / 0.00  0.00 / 0.00  0.02 / 0.00  0.15 / 0.23  0.31 / 0.33  0.38 / 0.34
+Voltaic Blaze    0.10 / 0.15  0.13 / 0.19  0.15 / 0.16  0.16 / 0.16  0.16 / 0.16  0.15 / 0.15
+Lightning Bolt   0.41 / 0.42  0.16 / 0.06  0.03 / 0.01  0.01 / 0.03  0.00 / 0.01  0.00 / 0.00
+Elemental Blast  0.17 / 0.09  0.18 / 0.13  0.19 / 0.16  0.15 / 0.06  0.01 / 0.01  0.00 / 0.00
+
+-- Shaman-Elemental: damage a cast by creatures in the fight, reference / ours
+ability          1            2            3-4          5-6          7-9          10+
+Chain Lightning  - / -        109k / 173k  278k / 221k  511k / 404k  514k / 718k  720k / 690k
+Lava Burst       240k / 122k  252k / 204k  376k / 424k  758k / 408k  822k / 679k  1037k / 773k
+Earthquake       - / -        - / -        - / -        660k / 598k  837k / 826k  1562k / 1396k
+Voltaic Blaze    75k / 58k    143k / 140k  236k / 218k  352k / 325k  450k / 420k  474k / 448k
+Lightning Bolt   68k / 52k    83k / 47k    49k / -      - / 51k      - / 67k      - / -
+Elemental Blast  403k / 388k  307k / 436k  383k / 347k  347k / 415k  - / 359k     - / 371k
+
+-- Warrior-Arms: share of the casts by creatures in the fight, reference / ours
+ability           1            2            3-4          5-6          7-9          10+
+Mortal Strike     0.31 / 0.18  0.29 / 0.17  0.22 / 0.11  0.27 / 0.07  0.26 / 0.09  0.28 / 0.08
+Execute           0.29 / 0.34  0.24 / 0.36  0.19 / 0.24  0.19 / 0.25  0.20 / 0.20  0.20 / 0.23
+Cleave            0.03 / 0.05  0.09 / 0.09  0.20 / 0.27  0.25 / 0.25  0.23 / 0.28  0.22 / 0.29
+Overpower         0.14 / 0.17  0.14 / 0.15  0.16 / 0.20  0.16 / 0.20  0.17 / 0.20  0.17 / 0.21
+Heroic Strike     0.11 / 0.15  0.10 / 0.13  0.05 / 0.03  0.01 / 0.02  0.00 / 0.01  0.00 / 0.01
+Bladestorm        0.03 / 0.01  0.03 / 0.02  0.03 / 0.03  0.04 / 0.04  0.05 / 0.06  0.05 / 0.05
+Charge            0.03 / 0.00  0.04 / 0.03  0.08 / 0.04  0.02 / 0.06  0.02 / 0.05  0.02 / 0.03
+Colossus Smash    0.03 / 0.03  0.03 / 0.03  0.03 / 0.03  0.02 / 0.03  0.04 / 0.03  0.03 / 0.04
+Slam              0.01 / 0.03  0.01 / 0.00  0.02 / 0.01  0.01 / 0.02  0.01 / 0.02  0.01 / 0.01
+Spell Reflection  0.01 / 0.02  0.02 / 0.02  0.02 / 0.01  0.00 / 0.02  0.01 / 0.03  0.01 / 0.04
+Heroic Leap       0.00 / 0.03  0.00 / 0.00  0.00 / 0.03  0.02 / 0.03  0.00 / 0.02  0.01 / 0.01
+
+-- Warrior-Arms: damage a cast by creatures in the fight, reference / ours
+ability           1            2            3-4            5-6            7-9            10+
+Mortal Strike     118k / 105k  170k / 264k  154k / 248k    141k / 312k    151k / 382k    140k / 444k
+Execute           131k / 101k  208k / 181k  211k / 242k    253k / 227k    273k / 234k    325k / 263k
+Cleave            40k / 29k    124k / 67k   202k / 161k    264k / 212k    430k / 283k    556k / 412k
+Overpower         131k / 99k   268k / 202k  203k / 200k    179k / 164k    256k / 193k    281k / 210k
+Heroic Strike     127k / 121k  282k / 204k  193k / 325k    - / 205k       - / 314k       - / 612k
+Bladestorm        518k / -     851k / 649k  1301k / 1107k  2264k / 1985k  3246k / 2406k  4608k / 3903k
+Charge            1k / -       1k / 2k      1k / 1k        1k / 1k        - / 2k         - / 2k
+Colossus Smash    28k / 22k    65k / 41k    99k / 92k      164k / 143k    189k / 226k    274k / 299k
+Slam              93k / 43k    - / -        - / -          - / 223k       - / 297k       - / 337k
+Spell Reflection  - / 0k       486k / 0k    - / -          - / 0k         - / 0k         - / 0k
+Heroic Leap       - / 1k       - / -        - / 2k         - / 5k         - / 6k         - / 14k
+
+-- the dealers' targeted casts on a creature's entry while it lives beside another, % per log and ours  [an even split: its share of the living creatures]
+creature                        26968381  26976463  27177711  27217303  27263458  26582959  even split  ours  even split, ours
+Nalorakk 246404                       96        78        74        97        95        98          26     -                 -
+The Hoardmonger 241812                97        74        71        95        95        93          28     -                 -
+The Winter Squall 250478              90        39        36        90        89        91           9    94                50
+Grizzled Warbringer 245146            91        63        65        79        76        79          30     -                 -
+Sentinel of Winter 244100             60        73        70        83        79        84          29    70                15
+Spirit of Hunger 245855               84        49        47        85        77        70          10     -                 -
+Volatile Totem 272074                 69        75        69        39        39        68          56     -                 -
+Loa Speaker Nanea 244889              70        63        70        65        70        55          44     -                 -
+Avatar of Determination 241869        64        41        42        73        66        68          11    67                18
+Earthwhisper Tender 241814            38        27        30        21        25        30          18    51                22
+Fractured Shivercore 244759           49        15        15        21        28        18          40    93                25
+Terra Rumbler 241911                  20        17        17        16         9        14          14    31                19
+Territorial Matriarch 241808          17        15        16        26         8         4          20    39                18
+Frigid Mauler 241872                  24        20        18         6        11        10          27    19                24
+Stormbound Mystic 245139               8        19        16        13        12        11          20     -                 -
+Starvation Effigy 245567              15         5         9         4        25        22           9     -                 -
+Keen-Eyed Striker 241816               4        17        12         6        11        29          20    12                17
+Thornclaw Gatherer 241813             13        20        22         5         6        10          41     7                50
+Ruthless Totemcaller 245143            0        13        10         3         9         5          25     -                 -
+Curious Yearling 241809               12        11        13         1         2         1          26     5                26
+Frostfang 241874                       2        18        20         1         4         4          44     9                47
+Magma Totem 248666                    45         4         4         3         5         2          17     -                 -
+Glacial Revenant 241876                8         4         4         1         2         2           8     5                18
+Bonded Beasttamer 245145               1         7        11         1         3         0          36     -                 -
+Glacial Tomb 246591                    0        12        12         1         0         1          26    43                33
+Loyal Saberfang 245190                 1         8        14         0         0         0          25     -                 -
+
+-- pairs the logs agree on: of the casts on either while both live, % on the first (casts); 3 logs or more, each 10 points off an even split
+aimed at                        beside                        26968381   26976463  27177711  27217303   27263458   26582959   ours
+Avatar of Determination 241869  Curious Yearling 241809               -         -  86 (35)           -  100 (28)   100 (38)           -
+Avatar of Determination 241869  Frigid Mauler 241872          94 (113)   72 (215)  73 (226)  94 (302)   86 (147)   89 (266)   86 (1626)
+Avatar of Determination 241869  Frostfang 241874              96 (47)    68 (223)  72 (228)  98 (229)   98 (119)   96 (207)   94 (1403)
+Avatar of Determination 241869  Glacial Revenant 241876       100 (66)   91 (169)  90 (184)  99 (245)   97 (127)   97 (201)   98 (966)
+Avatar of Determination 241869  Glacial Tomb 246591           100 (25)   83 (71)   75 (81)   100 (107)  100 (52)   97 (76)    53 (1060)
+Avatar of Determination 241869  Terra Rumbler 241911          98 (113)   82 (187)  89 (186)  99 (303)   93 (170)   98 (240)   92 (1594)
+Avatar of Determination 241869  Territorial Matriarch 241808          -  95 (61)   98 (81)   88 (174)   97 (78)    98 (123)   94 (48)
+Earthwhisper Tender 241814      Curious Yearling 241809       98 (46)    78 (144)  74 (153)  100 (72)   94 (62)    98 (117)   97 (113)
+Earthwhisper Tender 241814      Keen-Eyed Striker 241816      96 (174)   61 (228)  76 (195)  84 (90)    80 (119)   66 (283)   81 (1142)
+Fractured Shivercore 244759     Terra Rumbler 241911                  -  66 (53)   70 (23)   100 (38)   91 (44)    100 (28)           -
+Frigid Mauler 241872            Curious Yearling 241809               -  94 (17)   71 (28)   100 (14)           -  96 (27)    97 (122)
+Frigid Mauler 241872            Glacial Revenant 241876       67 (24)    82 (121)  84 (143)  90 (30)    83 (24)    81 (42)    78 (445)
+Grizzled Warbringer 245146      Bonded Beasttamer 245145      98 (173)   98 (207)  88 (224)  99 (174)   94 (108)   99 (211)           -
+Grizzled Warbringer 245146      Loyal Saberfang 245190        98 (145)   88 (107)  85 (108)  100 (102)  100 (49)   100 (121)          -
+Grizzled Warbringer 245146      Ruthless Totemcaller 245143   99 (193)   79 (142)  84 (135)  97 (150)   96 (73)    95 (162)           -
+Grizzled Warbringer 245146      Stormbound Mystic 245139      92 (146)   70 (182)  75 (151)  82 (209)   79 (86)    85 (149)           -
+Loa Speaker Nanea 244889        Bonded Beasttamer 245145              -  92 (73)   100 (52)          -  93 (15)    100 (32)           -
+Nalorakk 246404                 Bonded Beasttamer 245145      100 (221)  88 (425)  84 (477)  100 (456)  98 (333)   100 (538)          -
+Nalorakk 246404                 Loyal Saberfang 245190        100 (174)  91 (252)  84 (243)  100 (248)  100 (186)  99 (165)           -
+Nalorakk 246404                 Stormbound Mystic 245139      94 (181)   87 (247)  89 (229)  96 (326)   95 (249)   94 (173)           -
+Sentinel of Winter 244100       Frigid Mauler 241872          92 (100)   81 (263)  86 (245)  97 (172)   95 (172)   94 (216)   99 (75)
+Sentinel of Winter 244100       Frostfang 241874              98 (54)    87 (218)  78 (189)  100 (117)  99 (141)   100 (154)  96 (77)
+Sentinel of Winter 244100       Terra Rumbler 241911          100 (47)   90 (280)  89 (285)  97 (105)   98 (245)   97 (223)           -
+Spirit of Hunger 245855         Curious Yearling 241809       100 (24)   80 (74)   78 (67)   100 (134)  100 (46)   100 (99)           -
+Spirit of Hunger 245855         Earthwhisper Tender 241814    93 (75)    78 (171)  76 (159)  91 (217)   86 (112)   85 (214)           -
+Spirit of Hunger 245855         Keen-Eyed Striker 241816              -  83 (66)   87 (55)   100 (77)   100 (47)   100 (71)           -
+Spirit of Hunger 245855         Starvation Effigy 245567      84 (32)    88 (43)   82 (49)   95 (81)    74 (38)    75 (77)            -
+Spirit of Hunger 245855         Territorial Matriarch 241808  95 (78)    82 (162)  80 (151)  95 (208)   95 (114)   92 (197)           -
+Spirit of Hunger 245855         Thornclaw Gatherer 241813     100 (74)   77 (173)  75 (161)  100 (197)  99 (109)   95 (190)           -
+Stormbound Mystic 245139        Bonded Beasttamer 245145      100 (28)   79 (136)  64 (140)  94 (82)    96 (45)    95 (40)            -
+Stormbound Mystic 245139        Magma Totem 248666                    -  87 (46)   81 (21)   80 (10)    82 (28)    94 (18)            -
+Stormbound Mystic 245139        Ruthless Totemcaller 245143   100 (17)   67 (91)   67 (73)   78 (27)    75 (40)    82 (33)            -
+Terra Rumbler 241911            Glacial Revenant 241876       77 (104)   82 (121)  77 (102)  90 (31)    80 (20)    87 (61)    89 (1164)
+Territorial Matriarch 241808    Glacial Revenant 241876       89 (57)    68 (25)   63 (27)   94 (47)            -          -  99 (118)
+The Hoardmonger 241812          Curious Yearling 241809       100 (48)   100 (16)  85 (34)   100 (23)   100 (40)   100 (12)           -
+The Hoardmonger 241812          Earthwhisper Tender 241814    97 (153)   79 (173)  76 (153)  94 (168)   94 (202)   93 (273)           -
+The Hoardmonger 241812          Territorial Matriarch 241808  99 (359)   90 (267)  87 (258)  100 (209)  100 (226)  99 (182)           -
+The Hoardmonger 241812          Thornclaw Gatherer 241813     99 (169)   85 (395)  84 (340)  100 (188)  100 (225)  99 (180)           -
+The Winter Squall 250478        Frigid Mauler 241872          96 (54)    74 (39)   90 (41)   97 (62)    91 (44)    94 (64)            -
+The Winter Squall 250478        Frostfang 241874              100 (52)   60 (48)   63 (59)   100 (60)   100 (40)   100 (60)           -
+The Winter Squall 250478        Glacial Revenant 241876       100 (52)   100 (29)  82 (45)   100 (60)   100 (40)   100 (60)           -
+The Winter Squall 250478        Glacial Tomb 246591           100 (21)   100 (11)         -  100 (13)   100 (13)   100 (37)           -
+The Winter Squall 250478        Terra Rumbler 241911          100 (52)   94 (31)   90 (41)   100 (60)   100 (40)   100 (60)   94 (119)
+

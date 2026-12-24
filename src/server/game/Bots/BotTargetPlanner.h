@@ -115,7 +115,7 @@ namespace BotTargetPlan
         float CastPeriodSec = 0.0f;     // the time from one finished cast to the next
         float NextCastSec = 0.0f;       // until the next one finishes
         uint32 CastMaxStacks = 1;       // how many finished casts are on a member at once
-        float SecondCastSec = 0.0f;     // beside a priority enemy: until the second cast it finishes, or the next after that (0: every
+        float SecondCastSec = 0.0f;     // beside a priority enemy: until the second cast it finishes, or the next after that; a prison: `PrisonDueSec` (0: every
                                         // dealer strikes it, or away from the stack goes by `WorthWalk` alone)
         float AreaPerSec = 0.0f;        // the health a creature of the stack loses a second to the party's area damage
         float OwnPerSec = -1.0f;        // the health this one loses a second, the dealers on it included (negative: not measured yet)
@@ -139,6 +139,19 @@ namespace BotTargetPlan
     constexpr int32 PrisonRank(bool tank, bool healer, int32 shared, bool inStrike = false, bool exposed = false)
     {
         return (tank ? -2 : healer ? -1 : shared) + (inStrike ? STRIKE_PRISON_RANK : 0) + (exposed ? EXPOSED_PRISON_RANK : 0);
+    }
+
+    /// The seconds within which the party's damage is to break a prison \a heldSec after it came, whose member neither stands in a strike under way nor
+    /// outside a shelter: before \a strikeSec, when its caster's next strike lands (negative: not known), and by `PRISON_HOLD_SEC`, for the tank and
+    /// the healer (\a needed) by `NEEDED_PRISON_HOLD_SEC`. The area damage of the stack counts, and only the dealers it is short of turn to the
+    /// prison (`Enemy::SecondCastSec`). In stored runs at +19 to +25 the dealers strike the caster whoever is held, half of the prisons stand 5 to
+    /// 6.3 s and nine of ten 9.3 s or less.
+    constexpr float PRISON_HOLD_SEC = 8.0f;
+    constexpr float NEEDED_PRISON_HOLD_SEC = 6.0f;
+    constexpr float PrisonDueSec(float heldSec, float strikeSec, bool needed)
+    {
+        float const holdSec = (needed ? NEEDED_PRISON_HOLD_SEC : PRISON_HOLD_SEC) - heldSec;
+        return std::max(0.1f, strikeSec >= 0.0f ? std::min(strikeSec, holdSec) : holdSec);
     }
 
     /// One enemy a dealer reaches, and how.

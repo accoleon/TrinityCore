@@ -126,6 +126,11 @@ public:
     /// \a prison holds \a prisoner: the creature that cast the root on it is noted as one that imprisons members (by map and entry).
     static void NoteJailer(Player const* prisoner, Creature const* prison);
 
+    /// The creature whose root with a prison holds \a prisoner; null: none.
+    static Creature* JailerOf(Player const* prisoner);
+    /// Ms until the next hostile cast of \a jailer that is no prison ends, by its SmartAI timers; -1 when they tell none.
+    static int32 JailerStrikesMs(Creature const* jailer);
+
     /// The creature \a cast summons round each member it imprisons (a prison the party breaks); 0 for another cast.
     static uint32 PrisonEntry(SpellInfo const* cast);
     /// Whether a creature that imprisons members fights \a bot's party. The healer then stands `JailHealerReach` from the tank: its

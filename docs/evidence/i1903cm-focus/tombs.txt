@@ -1,0 +1,33 @@
+w0.sqlite {'dps': ('n', 135, 'median', 3.0, 'p90', 5.0, 'max', 15.0, '>7.5', 8), 'healer': ('n', 48, 'median', 3.0, 'p90', 5.0, 'max', 11.0, '>7.5', 2), 'tank': ('n', 51, 'median', 1.0, 'p90', 5.0, 'max', 9.0, '>7.5', 1)}
+   [(15.0, 'Gouglorbc', 283), (11.0, 'Gouglorbb', 336), (11.0, 'Braevba', 367), (9.0, 'Tethoubc', 322), (9.0, 'Tethoubc', 283), (9.0, 'Kedrelbd', 346), (9.0, 'Gouglorbd', 326), (9.0, 'Gouglorba', 328), (9.0, 'Gouglorad', 321), (9.0, 'Gelveinba', 367), (9.0, 'Braevbc', 364)]
+w1.sqlite {'dps': ('n', 107, 'median', 3.0, 'p90', 7.0, 'max', 16.8, '>7.5', 10), 'healer': ('n', 37, 'median', 3.0, 'p90', 5.0, 'max', 15.0, '>7.5', 1), 'tank': ('n', 44, 'median', 1.0, 'p90', 5.0, 'max', 15.0, '>7.5', 4)}
+   [(16.8, 'Tethouac', 303), (15.0, 'Kedrelad', 362), (15.0, 'Braevac', 404), (13.0, 'Gouglorad', 325), (13.0, 'Gouglorac', 303), (13.0, 'Gelveinac', 404), (11.0, 'Kedrelad', 325), (9.0, 'Kedrelac', 412), (9.0, 'Kedrelaa', 252), (9.0, 'Gouglorba', 367), (9.0, 'Gouglorad', 288), (9.0, 'Gouglorac', 382), (9.0, 'Gouglorac', 362), (9.0, 'Gouglorac', 345), (9.0, 'Gelveinac', 303)]
+w2.sqlite {'dps': ('n', 112, 'median', 3.0, 'p90', 7.0, 'max', 27.0, '>7.5', 8), 'healer': ('n', 42, 'median', 3.0, 'p90', 5.0, 'max', 13.0, '>7.5', 2), 'tank': ('n', 48, 'median', 3.0, 'p90', 5.0, 'max', 7.0, '>7.5', 0)}
+   [(27.0, 'Gouglorac', 248), (15.0, 'Gougloraa', 302), (13.0, 'Braevaa', 337), (11.0, 'Gouglorbb', 408), (11.0, 'Braevaa', 320), (9.0, 'Tethouba', 293), (9.0, 'Gouglorab', 289), (9.0, 'Gougloraa', 337), (9.0, 'Gelveinba', 373), (9.0, 'Gelveinba', 293)]
+w0
+dps tombs 172 stood s median 3.5 p90 6.0 dealers sent {0: 63, 1: 28, 2: 30, 3: 51} dealer seconds a tomb 3.0
+healer tombs 63 stood s median 4.0 p90 6.0 dealers sent {0: 12, 1: 13, 2: 12, 3: 26} dealer seconds a tomb 4.8
+tank tombs 70 stood s median 3.0 p90 5.0 dealers sent {0: 1, 1: 9, 2: 27, 3: 33} dealer seconds a tomb 7.0
+w1
+dps tombs 203 stood s median 4.0 p90 7.0 dealers sent {0: 67, 1: 67, 2: 32, 3: 37} dealer seconds a tomb 3.7
+tank tombs 70 stood s median 3.0 p90 7.0 dealers sent {0: 3, 1: 15, 2: 18, 3: 34} dealer seconds a tomb 6.5
+healer tombs 68 stood s median 4.0 p90 7.0 dealers sent {0: 25, 1: 27, 2: 8, 3: 8} dealer seconds a tomb 2.8
+w2
+dps tombs 178 stood s median 4.0 p90 8.0 dealers sent {0: 65, 1: 60, 2: 22, 3: 31} dealer seconds a tomb 3.7
+tank tombs 72 stood s median 4.0 p90 6.0 dealers sent {0: 22, 1: 29, 2: 6, 3: 15} dealer seconds a tomb 3.6
+healer tombs 68 stood s median 4.0 p90 8.0 dealers sent {0: 37, 1: 15, 2: 10, 3: 6} dealer seconds a tomb 2.5
+w0 against w2
+dps stood s [3.1, 3.2, 3.4, 4.3, 3.7, 4.4, 6.7, 3.9] 4.1 [4.1, 5.8, 5.2, 3.4, 4.5, 4.6, 4.6, 3.8] 4.5 chance 0.388
+dps dealer s [3.0, 2.5, 2.3, 3.7, 2.1, 3.9, 3.4, 4.4] 3.2 [2.8, 4.5, 5.0, 2.4, 3.7, 3.7, 4.2, 3.5] 3.7 chance 0.199
+tank stood s [2.4, 2.7, 3.9, 2.9, 3.1, 1.0, 3.6, 6.0] 3.2 [3.6, 4.0, 3.6, 3.6, 3.3, 4.0, 5.0, 4.0] 3.9 chance 0.229
+tank dealer s [6.4, 7.5, 8.7, 7.4, 8.0, 2.6, 6.9, 4.5] 6.5 [4.4, 3.6, 2.6, 4.6, 2.6, 4.1, 3.5, 1.0] 3.3 chance 0.003
+healer stood s [3.2, 3.2, 4.3, 4.2, 4.6, 3.8, 5.6, 3.6] 4.1 [5.2, 6.2, 3.9, 3.3, 4.2, 4.0, 4.5, 4.0] 4.4 chance 0.438
+healer dealer s [4.1, 2.8, 3.0, 4.1, 8.3, 6.0, 4.8, 6.0] 4.9 [4.2, 1.1, 1.8, 2.1, 2.5, 1.3, 3.8, 2.6] 2.4 chance 0.004
+w0.sqlite tombs 305 standing past the hold time 23 (8 %) tomb seconds past it 44 of 1133
+w1.sqlite tombs 341 standing past the hold time 35 (10 %) tomb seconds past it 86 of 1336
+w2.sqlite tombs 318 standing past the hold time 38 (12 %) tomb seconds past it 117 of 1391
+
+logs (1241464 ticks)
+dps 104 median 2.9945000000000164 p90 5.0049999999999955
+tank 42 median 3.003500000000031 p90 6.998000000000047
+healer 33 median 3.007000000000062 p90 6.999000000000024

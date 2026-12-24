@@ -5503,22 +5503,44 @@ bool BotPullApproachOrders::Jails(Creature const* creature)
     return jails;
 }
 
-void BotPullApproachOrders::NoteJailer(Player const* prisoner, Creature const* prison)
+Creature* BotPullApproachOrders::JailerOf(Player const* prisoner)
 {
     for (AuraType const type : { SPELL_AURA_MOD_ROOT, SPELL_AURA_MOD_ROOT_2 })
         for (AuraEffect const* const effect : prisoner->GetAuraEffectsByType(type))
         {
             Unit* const caster = effect->GetCaster();
-            Creature const* const jailer = caster ? caster->ToCreature() : nullptr;
-            if (!jailer || jailer == prison || jailer->IsControlledByPlayer())
+            Creature* const jailer = caster ? caster->ToCreature() : nullptr;
+            if (!jailer || jailer->IsControlledByPlayer())
                 continue;
             // The root that summons the prison, not another one the member stands in (a net).
-            if (std::none_of(effect->GetSpellInfo()->GetEffects().begin(), effect->GetSpellInfo()->GetEffects().end(), [](SpellEffectInfo const& spellEffect)
+            if (std::any_of(effect->GetSpellInfo()->GetEffects().begin(), effect->GetSpellInfo()->GetEffects().end(), [](SpellEffectInfo const& spellEffect)
                 { return spellEffect.ApplyAuraName == SPELL_AURA_LINKED_SUMMON; }))
-                continue;
-            std::lock_guard<std::mutex> guard(JailersLock);
-            Jailers.insert(JailerKey(jailer));
+                return jailer;
         }
+    return nullptr;
+}
+
+void BotPullApproachOrders::NoteJailer(Player const* prisoner, Creature const* prison)
+{
+    Creature const* const jailer = JailerOf(prisoner);
+    if (!jailer || jailer == prison)
+        return;
+    std::lock_guard<std::mutex> guard(JailersLock);
+    Jailers.insert(JailerKey(jailer));
+}
+
+int32 BotPullApproachOrders::JailerStrikesMs(Creature const* jailer)
+{
+    SmartAI const* const ai = dynamic_cast<SmartAI const*>(jailer->AI());
+    if (!ai)
+        return -1;
+    int32 next = -1;
+    for (SmartScriptHolder const& holder : const_cast<SmartAI*>(ai)->GetScript()->GetEvents())
+        if (holder.GetEventType() == SMART_EVENT_UPDATE_IC && holder.GetActionType() == SMART_ACTION_CAST)
+            if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(holder.action.cast.spell, DIFFICULTY_NONE); info && !info->IsPositive() && !JailSpellOf(info))
+                if (int32 const ms = int32(holder.timer + info->CalcCastTime()); next < 0 || ms < next)
+                    next = ms;
+    return next;
 }
 
 bool BotPullApproachOrders::JailerFights(Player* bot)

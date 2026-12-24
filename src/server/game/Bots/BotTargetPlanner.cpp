@@ -935,12 +935,19 @@ namespace BotTargetPlan
                     return nullptr;
                 }
                 auto const share = shared.find(dealer.Bot);
-                // A rooted dealer breaks a prison it reaches, by rank (the tank's first), before one it cannot walk to.
-                if (dealer.Rooted)
+                // A rooted dealer breaks a prison it reaches, by rank (the tank's first), before one it cannot walk to. Those left to the area
+                // damage come after every other enemy it reaches.
+                auto const prisonBeside = [&](bool left) -> Enemy const*
+                {
                     for (Enemy const* enemy : ranked)
-                        if (Reach const* const reach = enemy->Prison ? ReachOf(dealer, enemy->Guid) : nullptr; reach && reach->FromSpot
-                            && !Refused(lane, dealer.Bot, enemy->Guid, now))
+                        if (Reach const* const reach = enemy->Prison && left == (enemy->SecondCastSec > 0.0f) ? ReachOf(dealer, enemy->Guid) : nullptr;
+                            reach && reach->FromSpot && !Refused(lane, dealer.Bot, enemy->Guid, now))
                             return enemy;
+                    return nullptr;
+                };
+                if (dealer.Rooted)
+                    if (Enemy const* const beside = prisonBeside(false))
+                        return beside;
                 Enemy const* first = nullptr;
                 for (Enemy const* enemy : ranked)
                     if (share != shared.end() ? enemy->Guid == share->second : enemy->SecondCastSec <= 0.0f && open(*enemy))
@@ -948,6 +955,8 @@ namespace BotTargetPlan
                         first = enemy;
                         break;
                     }
+                if (!first && dealer.Rooted)
+                    first = prisonBeside(true);
                 if (!first || share != shared.end() || first->Away || first->CastLossPct > 0.0f)
                     return first;
                 float const focusRate = freeRate * std::min(config.FocusEnemies / float(std::max(party.Fighting, 1u)), 1.0f);

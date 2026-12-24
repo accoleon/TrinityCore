@@ -98,6 +98,15 @@ TEST_CASE("BotAssistRules: a member whose place is held strikes what it reaches 
     CHECK(HeldSpotPick({ core, boss }) == -1);
     core.Held = true;
     CHECK(HeldSpotPick({ core, boss }) == 0);
+    // One the guide names goes before the one it strikes, not before the ordered one, and only within reach.
+    HeldSpotView named;
+    named.Focus = true;
+    named.Health = 10;
+    CHECK(HeldSpotPick({ core, named }) == 0);
+    named.InReach = core.InReach = true;
+    CHECK(HeldSpotPick({ core, named }) == 1);
+    core.Ordered = true;
+    CHECK(HeldSpotPick({ core, named }) == 0);
 }
 
 TEST_CASE("BotAssistRules: a damage dealer waits for the tank's first strike on a pack that ran at the tank", "[bots][assist]")

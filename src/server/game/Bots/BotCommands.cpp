@@ -3210,6 +3210,7 @@ public:
             BotNavLinks::Load(true);
             sBotDungeonMgr->LoadDungeonBoons(true);
             BotInstanceController::LoadKillFirst(true);
+            BotInstanceController::LoadFocus(true);
             BotInstanceController::LoadCarryKill(true);
             BotInstanceController::LoadKeystoneLust(true);
             BotInstanceController::LoadNamedRoutes(true);

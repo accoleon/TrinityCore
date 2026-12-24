@@ -38,6 +38,9 @@
 /// An enemy that the deaths of others enrage (a Territorial Matriarch by each Curious Yearling) costs its damage with the enrage it carries and gets from
 /// those that live still (`Rage`): it is struck to its death before them, while the cleave reaches them.
 ///
+/// An enemy the dungeon's guide names (`Focus`, a `focus` line) is struck from the moment it stands in the stack until it is dead, beside a single other
+/// enemy too: after one that ends the hazard and while no summoner is among them, before one that the deaths of others enrage.
+///
 /// An enemy that heals the others makes the party deal that damage again: the seconds this takes cost what all of the enemies cost in them (`HealCost`).
 /// An enemy that summons kill-first creatures costs what its next summons do until the area damage of the stand has them dead (`SummonCost`): much
 /// when a summon outlives its first cast on the whole party (a Spirit of Hunger's Starvation Effigy), next to nothing when the area damage kills it
@@ -104,6 +107,7 @@ namespace BotPriorityEnemy
         double Ward = 0.0;              // what is left of a shield on it that strikes the party until it breaks (Rumbling Ward)
         double WardRenewSec = 0.0;      // until it puts the shield up again, whole
         std::vector<Summon> Summons = {};
+        int Focus = -1;                 // its place among the creatures the guide names, the first one 0 (-1: not named)
         double Rage = 0.0;              // the share of its damage added by the enrages on it and by those the deaths of the living will give it
     };
 
@@ -241,14 +245,39 @@ namespace BotPriorityEnemy
         return best;
     }
 
+    /// The enemy the guide names that is struck now: the first by its place, of alike ones \a held, else the one with the least health; -1: none.
+    inline int FocusPick(std::vector<Enemy> const& enemies, int held)
+    {
+        int best = -1;
+        for (int i = 0; i < int(enemies.size()); ++i)
+        {
+            Enemy const& enemy = enemies[std::size_t(i)];
+            if (enemy.Focus < 0)
+                continue;
+            if (best < 0 || enemy.Focus < enemies[std::size_t(best)].Focus || (enemy.Focus == enemies[std::size_t(best)].Focus && best != held
+                && (i == held || enemy.Health < enemies[std::size_t(best)].Health)))
+                best = i;
+        }
+        return best;
+    }
+
     /// The index of the enemy to strike, \a held being the one struck now (-1: none); -1 below `MIN_ENEMIES`. \a partyPerSec: `Worth`'s. However few
     /// the enemies are, one that `Ends` the hazard comes before the others, and of two one whose ward stays (`WardStays` at \a areaPerSec, the damage
     /// a second each enemy takes; the one soonest renewed). In a pack a ward counts by the damage it deals, as every other enemy does: the dealers of the
-    /// stored runs strike the Avatar of Determination while a Rumbling Ward stands. Of three and more one that the deaths of others enrage comes next
+    /// stored runs strike the Avatar of Determination while a Rumbling Ward stands. Next comes one the guide names (`FocusPick`), however few the enemies
+    /// are, unless a summoner is among them. Of three and more one that the deaths of others enrage comes next
     /// (`RagingPick`), unless a summoner is among them (`Summoners`).
     inline int Pick(std::vector<Enemy> const& enemies, int held, double partyPerSec = 0.0, double areaPerSec = 0.0)
     {
         bool const ends = std::any_of(enemies.begin(), enemies.end(), [](Enemy const& enemy) { return enemy.Ends; });
+        auto const summoned = [&]()
+        {
+            std::vector<bool> const summoners = Summoners(enemies, partyPerSec);
+            return std::find(summoners.begin(), summoners.end(), true) != summoners.end();
+        };
+        if (!ends)
+            if (int const named = FocusPick(enemies, held); named >= 0 && !summoned())
+                return named;
         if (areaPerSec > 0.0 && !ends && enemies.size() < MIN_ENEMIES)
         {
             int ward = -1;
@@ -261,12 +290,8 @@ namespace BotPriorityEnemy
         if (enemies.size() < MIN_ENEMIES && !ends)
             return -1;
         if (!ends)
-            if (int const raging = RagingPick(enemies, held); raging >= 0)
-            {
-                std::vector<bool> const summoners = Summoners(enemies, partyPerSec);
-                if (std::find(summoners.begin(), summoners.end(), true) == summoners.end())
-                    return raging;
-            }
+            if (int const raging = RagingPick(enemies, held); raging >= 0 && !summoned())
+                return raging;
         std::vector<double> worth = Worth(enemies, partyPerSec);
         if (ends)
             for (std::size_t i = 0; i < enemies.size(); ++i)
