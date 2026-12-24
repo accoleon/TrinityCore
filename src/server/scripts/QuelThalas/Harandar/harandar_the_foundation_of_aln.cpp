@@ -20,10 +20,12 @@
 #include "ConversationAI.h"
 #include "Creature.h"
 #include "CreatureAI.h"
+#include "ObjectAccessor.h"
 #include "ObjectMgr.h"
 #include "Player.h"
 #include "ScriptMgr.h"
 #include "SpellScript.h"
+#include "TaskScheduler.h"
 #include <list>
 
 namespace Scripts::QuelThalas::Harandar::FoundationOfAln
@@ -78,7 +80,8 @@ class spell_harandar_click_object : public SpellScript
     }
 };
 
-// 979855, 979870, 979871, 979935, 979942, 979960, 979961, 980270, 980739, 982020, 982096, 982591, 985615, 985636 - Conversation
+// 979557, 979607, 979855, 979870, 979871, 979935, 979942, 979960, 979961, 979966, 979968, 980270, 980399, 980739, 981741, 981746, 981759, 982020,
+// 982096, 982147, 982591, 985571, 985615, 985636, 985673 - Conversation
 // The nearest creature the player sees that looks like an actor speaks that actor's lines itself. An actor nobody stands for keeps
 // its creature template from the database.
 class conversation_harandar_foundation_of_aln : public ConversationAI
@@ -117,6 +120,33 @@ public:
         }
     }
 };
+
+// 985637 - Conversation: Hannan and Orweyna at Har'alnor
+// The player who hears it to its last line has stayed and listened.
+class conversation_harandar_listen_to_hannan : public conversation_harandar_foundation_of_aln
+{
+public:
+    using conversation_harandar_foundation_of_aln::conversation_harandar_foundation_of_aln;
+
+    static constexpr uint32 KillCreditTalkToHannan = 259101;
+
+    void OnStart() override
+    {
+        _scheduler.Schedule(conversation->GetLastLineEndTime(conversation->GetPrivateObjectOwnerLocale()), [this](TaskContext const& /*task*/)
+        {
+            if (Player* listener = ObjectAccessor::GetPlayer(*conversation, conversation->GetPrivateObjectOwner()))
+                listener->KilledMonsterCredit(KillCreditTalkToHannan);
+        });
+    }
+
+    void OnUpdate(uint32 diff) override
+    {
+        _scheduler.Update(diff);
+    }
+
+private:
+    TaskScheduler _scheduler;
+};
 }
 
 void AddSC_harandar_the_foundation_of_aln()
@@ -124,5 +154,6 @@ void AddSC_harandar_the_foundation_of_aln()
     using namespace Scripts::QuelThalas::Harandar::FoundationOfAln;
 
     RegisterConversationAI(conversation_harandar_foundation_of_aln);
+    RegisterConversationAI(conversation_harandar_listen_to_hannan);
     RegisterSpellScript(spell_harandar_click_object);
 }

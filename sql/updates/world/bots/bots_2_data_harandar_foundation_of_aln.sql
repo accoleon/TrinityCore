@@ -108,6 +108,7 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `Diffic
 (237284, 0, 1, 0, '', 19, 0, 100, 0, 86861, 0, 0, 0, 0, '', 143, 979961, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Amarakk - On quest 86861 accepted - conversation'),
 (237284, 0, 2, 0, '', 19, 0, 100, 0, 86862, 0, 0, 0, 0, '', 143, 980739, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Amarakk - On quest 86862 accepted - conversation'),
 (237284, 0, 3, 0, '', 20, 0, 100, 0, 86862, 0, 0, 0, 0, '', 143, 985636, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Amarakk - On quest 86862 rewarded - conversation'),
+(237284, 0, 5, 0, '', 19, 0, 100, 0, 86865, 0, 0, 0, 0, '', 143, 979966, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Amarakk - On quest 86865 accepted - conversation'),
 (237284, 0, 4, 0, '', 10, 0, 100, 0, 1, 20, 60000, 60000, 1, '', 1, 0, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Amarakk - A player with quest 86858 complete within 20 yd - say line 0'),
 (240469, 0, 0, 1, '', 8, 0, 100, 1, 1226636, 0, 0, 0, 0, '', 33, 241210, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Wounded Defender - On Applying Salve hit - credit to the invoker, once per spawn'),
 (240469, 0, 1, 2, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 83, 16777216, 0, 0, 0, 0, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Wounded Defender - Linked - no further spell click'),
