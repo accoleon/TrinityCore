@@ -26,6 +26,9 @@ void AddSC_quel_thalas_prey_unlock();
 // Voidstorm
 void AddSC_zone_voidstorm();
 
+// Zul'Aman
+void AddSC_zone_zulaman_midnight();
+
 // Quel'Danas
 void AddSC_quel_danas_intro();
 
@@ -67,6 +70,9 @@ void AddQuelThalasScripts()
 
     // Voidstorm
     AddSC_zone_voidstorm();
+
+    // Zul'Aman
+    AddSC_zone_zulaman_midnight();
 
     // Quel'Danas
     AddSC_quel_danas_intro();

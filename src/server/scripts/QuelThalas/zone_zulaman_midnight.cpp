@@ -1,0 +1,65 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "EventProcessor.h"
+#include "GameObject.h"
+#include "GameObjectAI.h"
+#include "Map.h"
+#include "ObjectAccessor.h"
+#include "Player.h"
+#include "QuestDef.h"
+#include "ScriptMgr.h"
+
+using namespace std::chrono_literals;
+
+namespace Scripts::QuelThalas::ZulAman
+{
+enum Quests
+{
+    QUEST_SHOW_US_YOUR_WORTH = 86717
+};
+
+// 506541 - Twilight Banner
+// 506539 - Weapon Rack
+// The object breaks for the player who used it and is gone for that player alone until its respawn time has passed.
+struct go_atalaman_twilight_breakable : public GameObjectAI
+{
+    using GameObjectAI::GameObjectAI;
+
+    bool OnGossipHello(Player* player) override
+    {
+        if (player->GetQuestStatus(QUEST_SHOW_US_YOUR_WORTH) != QUEST_STATUS_INCOMPLETE)
+            return false;
+
+        // The use that follows credits the object and shows it broken; the wait leaves time to see that.
+        me->m_Events.AddEventAtOffset([go = me, guid = player->GetGUID()]
+        {
+            if (Player* user = ObjectAccessor::GetPlayer(*go, guid))
+                go->DespawnForPlayer(user, Seconds(go->GetRespawnDelay()));
+        }, 1s);
+
+        return false;
+    }
+};
+}
+
+void AddSC_zone_zulaman_midnight()
+{
+    using namespace Scripts::QuelThalas::ZulAman;
+
+    RegisterGameObjectAI(go_atalaman_twilight_breakable);
+}
