@@ -27,7 +27,7 @@ INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `position_x`, `position_y
 (99910322, 241646, 2694, 15355, -653.105, -1403.81, 705.035, 4.016, 300, 0, 0),
 (99910323, 241646, 2694, 15355, -542.05, -1418.96, 710.049, 4.016, 300, 0, 0);
 
-UPDATE `creature_template` SET `faction`=14 WHERE `entry` IN (237605, 237606, 241646);
+UPDATE `creature_template` SET `faction`=14, `AIName`='SmartAI' WHERE `entry` IN (237605, 237606, 241646);
 
 DELETE FROM `creature_template_difficulty` WHERE `Entry` IN (237605, 237606, 241646);
 INSERT INTO `creature_template_difficulty` (`Entry`, `DifficultyID`, `ContentTuningID`, `HealthScalingExpansion`, `HealthModifier`, `DamageModifier`, `CreatureDifficultyID`, `LootID`, `StaticFlags1`) VALUES

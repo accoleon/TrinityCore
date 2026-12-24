@@ -1,0 +1,12 @@
+# The client character Riftclib after the play of client-play-1.py, client-play-2.py and client-play-3.py: its own client says that every quest is turned in.
+wth-char Riftclib
+expect 'eval return {d=C_QuestLog.IsQuestFlaggedCompleted(86855)}' 'results[0].d' == true
+expect 'eval return {d=C_QuestLog.IsQuestFlaggedCompleted(86851)}' 'results[0].d' == true
+expect 'eval return {d=C_QuestLog.IsQuestFlaggedCompleted(86856)}' 'results[0].d' == true
+expect 'eval return {d=C_QuestLog.IsQuestFlaggedCompleted(86857)}' 'results[0].d' == true
+expect 'eval return {d=C_QuestLog.IsQuestFlaggedCompleted(86858)}' 'results[0].d' == true
+expect 'eval return {d=C_QuestLog.IsQuestFlaggedCompleted(86859)}' 'results[0].d' == true
+expect 'eval return {d=C_QuestLog.IsQuestFlaggedCompleted(86860)}' 'results[0].d' == true
+expect 'eval return {d=C_QuestLog.IsQuestFlaggedCompleted(86861)}' 'results[0].d' == true
+expect 'eval return {d=C_QuestLog.IsQuestFlaggedCompleted(86862)}' 'results[0].d' == true
+expect 'eval return {n=C_QuestLog.IsOnQuest(86862)}' 'results[0].n' == false

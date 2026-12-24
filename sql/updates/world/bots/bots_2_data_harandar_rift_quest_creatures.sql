@@ -3,6 +3,8 @@
 -- The one creature of the cave is the target of every player on its quest, so it is back within a minute.
 
 UPDATE `creature_template` SET `faction` = 14 WHERE `entry` = 241639;
+UPDATE `creature_template` SET `AIName` = 'SmartAI' WHERE `entry` IN (237658, 237681, 237684);
+UPDATE `creature_template` SET `Classification` = 1 WHERE `entry` = 237658;
 UPDATE `creature_template_difficulty` SET `ContentTuningID` = 4283, `DamageModifier` = 0.1, `StaticFlags1` = 268435456 WHERE `Entry` IN (237658, 237681, 237684, 241639) AND `DifficultyID` = 0;
 UPDATE `creature_template_difficulty` SET `HealthModifier` = 1.05 WHERE `Entry` = 237658 AND `DifficultyID` = 0;
 UPDATE `creature_template_difficulty` SET `HealthModifier` = 0.3 WHERE `Entry` = 237681 AND `DifficultyID` = 0;

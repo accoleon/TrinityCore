@@ -439,8 +439,6 @@ INSERT INTO `quest_template_addon` (`ID`, `ProvidedItemCount`) VALUES
 (86805, 1),
 (86824, 1),
 (86838, 1),
-(86855, 1),
-(86860, 1),
 (86914, 1),
 (86939, 1),
 (87284, 1),
@@ -577,5 +575,8 @@ INSERT INTO `quest_template_addon` (`ID`, `ProvidedItemCount`) VALUES
 (97616, 1),
 (98473, 1),
 (98474, 1);
+INSERT INTO `quest_template_addon` (`ID`, `PrevQuestID`, `ExclusiveGroup`, `ProvidedItemCount`) VALUES
+(86855, 86836, -86851, 1),
+(86860, 86858, -86859, 1);
 UPDATE `quest_template_addon` SET `ProvidedItemCount`=1 WHERE `ID` IN (14204, 36262, 36310, 47949, 56034, 59941, 88719);
 UPDATE `quest_template_addon` SET `ProvidedItemCount`=0 WHERE `ID` IN (66253, 66323, 66390, 66420);
