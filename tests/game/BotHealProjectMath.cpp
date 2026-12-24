@@ -239,3 +239,15 @@ TEST_CASE("Between two hits of one cast a member is healed, beside what it was h
     // hurt when it begins, healed until then
     CHECK(AfterWindow(500000.0f, 1000000.0f, 100000.0f, 2000, 0.0f, 300000.0f, 0) == Approx(400000.0f));
 }
+
+TEST_CASE("The hardest roll of a hit on a member: the shared mean with nothing of its own, then what it takes itself", "[BotHealProjectMath]")
+{
+    CHECK(HardestRoll(500.0f, { }) == Approx(575.0f));
+    // one hit of its own counts a third
+    CHECK(HardestRoll(500.0f, { 560.0f }) == Approx(520.0f * 1.15f));
+    // a member that takes more than the others is read higher, one that takes less lower
+    CHECK(HardestRoll(500.0f, { 580.0f, 600.0f, 620.0f, 600.0f }) > 640.0f);
+    CHECK(HardestRoll(500.0f, { 430.0f, 440.0f, 450.0f, 440.0f }) < 540.0f);
+    // never under what it has taken
+    CHECK(HardestRoll(500.0f, { 700.0f }) == Approx(700.0f));
+}

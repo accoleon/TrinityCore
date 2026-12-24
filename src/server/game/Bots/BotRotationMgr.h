@@ -1189,6 +1189,9 @@ public:
     /// The executor, every engaged tick: \a bot acknowledges its defensive orders and casts the accepted one whose fire
     /// time has come.
     void RunDefensiveOrders(Player* bot);
+    /// Every engaged tick, casting or not, in a party: \a bot answers a hit at random members that would kill it at the health it has left
+    /// (`BotDefensivePlan::AnswerThrow`). A tank's own orders answer its hits.
+    void AnswerThrows(Player* bot);
     /// Whether \a bot's `self_deadly` rows wait for its defensive order (`BotDefensivePlan::Lane::Holds`).
     bool DefensiveOrderHolds(Player* bot) const;
     /// The defensive the bot is ordered to fire that \a cast would leave it without the resource for (`BotDefensivePlan::LeavesCost`); 0: none.
@@ -1384,8 +1387,10 @@ public:
     /// \a lookAheadMs: the look-ahead (0 = `Bot.Heal.PredictMs`); \a listCasts: \a out receives each cast (the heal line).
     float ProjectedHealthPct(Player const* bot, Unit* member, HealProjection* out = nullptr, uint32 lookAheadMs = 0,
         bool listCasts = true) const;
-    /// The hardest single hit of a cast at random members landing on \a member within \a horizonMs if it is drawn, % of its maximum
-    /// health before absorbs (the timeline's predicted casts split over the members); 0 with none.
+    /// The hits at random members that land on \a member within \a horizonMs if it is drawn (the timeline's predicted casts split over the
+    /// members), and what already flies at it, as one hit.
+    std::vector<BotDefensivePlan::ThrowRisk> ThrowRisksOf(Unit* member, uint32 horizonMs) const;
+    /// The hardest of them, % of the member's maximum health after the absorbs that stand; 0 with none.
     float RandomHitPct(Unit* member, uint32 horizonMs) const;
     /// The party gate `party_incoming_pct(ms)`: the sum over \a bot's alive party members on its map of each one's projected
     /// health loss within \a lookAheadMs (`HealProjection::LossPct`, % of that member's maximum health).

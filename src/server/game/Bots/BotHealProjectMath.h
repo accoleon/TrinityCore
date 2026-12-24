@@ -236,6 +236,25 @@ namespace BotHealProjectMath
         return nowPct - std::max(0.0f, nowPct - projectedPct) * part <= HEAL_ROOM_PCT;
     }
 
+    /// A hit rolls this much above its mean at most, nearly always.
+    constexpr float HIT_ROLL_SPREAD = 1.15f;
+    /// The hits of the shared mean a member's own few are weighed against.
+    constexpr float HIT_SHARED_WEIGHT = 2.0f;
+
+    /// The hardest a hit is expected to land on one member: \a shared is its mean over everybody it struck, \a own what it last dealt this
+    /// member (its armor and Versatility are in them).
+    inline float HardestRoll(float shared, std::vector<float> const& own)
+    {
+        float sum = shared * HIT_SHARED_WEIGHT;
+        float largest = 0.0f;
+        for (float const hit : own)
+        {
+            sum += hit;
+            largest = std::max(largest, hit);
+        }
+        return std::max(largest, sum / (HIT_SHARED_WEIGHT + float(own.size())) * HIT_ROLL_SPREAD);
+    }
+
     /// Whether the next hit of \a hitPct (% of maximum health, on the health scale), if it falls on a member at \a nowPct, kills it.
     inline bool NextHitKills(float nowPct, float hitPct)
     {

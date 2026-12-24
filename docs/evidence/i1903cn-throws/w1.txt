@@ -1,0 +1,19 @@
+channels 48 | member-channels by throws {0: 30, 1: 71, 2: 54, 3: 34} | median lowest health % {1: 56, 2: 46, 3: 39} | killed 1 | absorbed % {'Brae': 28, 'Goug': 8, 'Teth': 20, 'Gelv': 7}
+size without a defensive p10/median/p90 {'Brae': (54, 62, 68), 'Goug': (47, 52, 58), 'Gelv': (42, 49, 56), 'Teth': (44, 49, 55)}
+exposed (member, volley): 13 in 48 channels = 0.27 a channel; with no defensive standing and something ready 4
+  Brae 7 standing 3 | potion ready 2 own ready 1 either 3 | hit 6 killed 1 [((), 6), ((498,), 1)]
+  Goug 3 standing 0 | potion ready 3 own ready 1 either 3 | hit 3 killed 0 [((), 2), ((198103,), 1)]
+  Teth 3 standing 2 | potion ready 1 own ready 0 either 1 | hit 2 killed 0 [((), 3)]
+{'db': 'n/w1', 'kid': 1, 'n': 'Brae', 'at': 573, 'v': 3, 'h': 60, 'pot': (False, 27), 'ready': [], 'stand': [], 'hit': 1, 'killed': True, 'atrel': True}
+{'db': 'n/w1', 'kid': 1, 'n': 'Goug', 'at': 573, 'v': 3, 'h': 45, 'pot': (True, None), 'ready': [], 'stand': [], 'hit': 1, 'killed': False, 'atrel': True}
+{'db': 'n/w1', 'kid': 3, 'n': 'Goug', 'at': 360, 'v': 2, 'h': 49, 'pot': (True, None), 'ready': [198103], 'stand': [], 'hit': 1, 'killed': False, 'atrel': True}
+{'db': 'n/w1', 'kid': 3, 'n': 'Brae', 'at': 443, 'v': 3, 'h': 65, 'pot': (False, 27), 'ready': [], 'stand': [], 'hit': 1, 'killed': False, 'atrel': True}
+{'db': 'n/w1', 'kid': 3, 'n': 'Brae', 'at': 521, 'v': 2, 'h': 67, 'pot': (False, 105), 'ready': [498], 'stand': [], 'hit': 1, 'killed': False, 'atrel': True}
+{'db': 'n/w1', 'kid': 4, 'n': 'Goug', 'at': 345, 'v': 3, 'h': 48, 'pot': (True, None), 'ready': [], 'stand': [], 'hit': 1, 'killed': False, 'atrel': True}
+{'db': 'n/w1', 'kid': 5, 'n': 'Brae', 'at': 435, 'v': 3, 'h': 31, 'pot': (False, 72), 'ready': [], 'stand': [], 'hit': 1, 'killed': False, 'atrel': True}
+{'db': 'n/w1', 'kid': 5, 'n': 'Teth', 'at': 511, 'v': 1, 'h': 35, 'pot': (True, None), 'ready': [], 'stand': [1966], 'hit': 1, 'killed': False, 'atrel': True}
+{'db': 'n/w1', 'kid': 5, 'n': 'Teth', 'at': 513, 'v': 2, 'h': 40, 'pot': (False, 2), 'ready': [], 'stand': [1966], 'hit': 1, 'killed': False, 'atrel': True}
+{'db': 'n/w1', 'kid': 5, 'n': 'Teth', 'at': 516, 'v': 3, 'h': 9, 'pot': (False, 4), 'ready': [], 'stand': [], 'hit': 0, 'killed': False, 'atrel': True}
+{'db': 'n/w1', 'kid': 6, 'n': 'Brae', 'at': 321, 'v': 3, 'h': 38, 'pot': (False, 0), 'ready': [], 'stand': [498], 'hit': 1, 'killed': False, 'atrel': True}
+{'db': 'n/w1', 'kid': 7, 'n': 'Brae', 'at': 362, 'v': 3, 'h': 65, 'pot': (True, None), 'ready': [], 'stand': [498], 'hit': 0, 'killed': False, 'atrel': True}
+{'db': 'n/w1', 'kid': 8, 'n': 'Brae', 'at': 312, 'v': 2, 'h': 37, 'pot': (True, None), 'ready': [], 'stand': [498], 'hit': 1, 'killed': False, 'atrel': True}

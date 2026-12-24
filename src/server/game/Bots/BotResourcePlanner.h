@@ -371,6 +371,36 @@ namespace BotDefensivePlan
     /// maximum health; 0 with none.
     float MarkedHitPct(std::vector<DeclaredHit> const& hits, uint32 withinMs, bool physical = false);
 
+    /// A hit at members picked at random that a member may take: one that flies at it, or one that is still to be thrown.
+    struct ThrowRisk
+    {
+        uint32 Spell = 0;
+        uint32 LaunchMs = 0;            // until it is thrown: a share is taken off it as it leaves
+        uint32 LandMs = 0;              // until it lands: absorbs, immunities and health count then
+        bool Thrown = false;            // it flies at the member
+        float Chance = 1.0f;            // that this member is drawn
+        float Pct = 0.0f;               // the hardest it is expected to land, % of the member's maximum health, before absorbs
+        float AbsorbPct = 0.0f;         // what stands against its school
+
+        bool Kills(float healthPct) const { return Pct > 0.0f && Pct - AbsorbPct >= healthPct; }
+    };
+
+    /// What the member itself does about a hit that kills it.
+    struct ThrowAnswer
+    {
+        uint32 Spell = 0;               // one of its defensives
+        bool Potion = false;            // else its health potion
+    };
+
+    /// A defensive goes up this long before a throw leaves that draws the member at `LEAST_DRAWN_CHANCE` or more: until then the healer
+    /// may raise the member.
+    constexpr uint32 THROW_ANSWER_MS = 500;
+
+    /// The member's answer at \a healthPct to \a risk: nothing while it outlives the hit; before the throw the ready defensive that leaves it alive,
+    /// the one that is back soonest first; once the throw flies at it only an immunity or more health still counts, then the potion. One that
+    /// answers area hits or swings alone, or that leaves the hit deadly, is not spent.
+    ThrowAnswer AnswerThrow(ThrowRisk const& risk, float healthPct, std::vector<Defensive> const& defensives);
+
     /// Milliseconds until the first of \a hits that is or can be aimed at the member; -1 with none.
     int32 NextRandomHitMs(std::vector<DeclaredHit> const& hits);
 

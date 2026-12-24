@@ -18,6 +18,7 @@
 #include "BotRotationMgr.h"
 #include "BotAfterTankOrders.h"
 #include "BotConfig.h"
+#include "BotConsumables.h"
 #include "BotDungeonMgr.h"
 #include "BotAI.h"
 #include "BotEventLog.h"
@@ -32,6 +33,7 @@
 #include "BotMgr.h"
 #include "BotOrderEmit.h"
 #include "BotPullPlan.h"
+#include "BotQuestMgr.h"
 #include "BotResourcePlanner.h"
 #include "BotShelterPlan.h"
 #include "BotTankOrders.h"
@@ -984,6 +986,85 @@ void BotRotationMgr::RunDefensiveOrders(Player* bot)
     else if (SkipLogOnce(bot, 0xF0000050u | (due->Spell & 0xFFFF)))
         BotEvent("Combat", "rotation", "defensive_order").Bot(bot).Str("what", "refused").UInt("spell", due->Spell)
             .UInt("order_id", due->Id).UInt("result", uint32(result)).Emit();
+}
+
+void BotRotationMgr::AnswerThrows(Player* bot)
+{
+    constexpr uint32 LookMs = 2000;
+    constexpr uint32 PartyMembers = 5;
+    Group const* const group = bot->GetGroup();
+    if (!group || group->GetMembersCount() > PartyMembers || !bot->IsAlive() || !bot->IsInCombat() || !CanAct(bot) || sBotLfgMgr->IsPartyTank(bot))
+        return;
+    float const healthPct = bot->GetHealthPct();
+    std::vector<BotDefensivePlan::ThrowRisk> risks = ThrowRisksOf(bot, LookMs);
+    std::erase_if(risks, [&](BotDefensivePlan::ThrowRisk const& risk)
+    {
+        return !risk.Kills(healthPct) || (!risk.Thrown && risk.LaunchMs > BotDefensivePlan::THROW_ANSWER_MS);
+    });
+    if (risks.empty())
+        return;
+    BotRotationDsl::Program const* const program = RotationProgramOf(bot);
+    if (!program)
+        return;
+
+    uint32 const now = GameTime::GetGameTimeMS();
+    uint32 castLeftMs = 0;
+    for (CurrentSpellTypes const slot : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
+        if (Spell const* const current = bot->GetCurrentSpell(slot))
+            castLeftMs = std::max(castLeftMs, uint32(std::max<int32>(0, current->GetTimer())));
+    std::vector<BotDefensivePlan::Defensive> defensives = OwnDefensivesOf(bot, SelfDeadlySpellsOf(*program), now);
+    std::erase_if(defensives, [&](BotDefensivePlan::Defensive const& defensive)
+    {
+        SpellInfo const* const info = sSpellMgr->GetSpellInfo(defensive.Spell, DIFFICULTY_NONE);
+        return !info || bot->GetSpellHistory()->HasGlobalCooldown(info);
+    });
+
+    for (BotDefensivePlan::ThrowRisk const& risk : risks)
+    {
+        SpellInfo const* const hit = sSpellMgr->GetSpellInfo(risk.Spell, bot->GetMap()->GetDifficultyID());
+        std::vector<BotDefensivePlan::Defensive> able = defensives;
+        if (hit && hit->HasAttribute(SPELL_ATTR0_NO_IMMUNITIES))
+            std::erase_if(able, [](BotDefensivePlan::Defensive const& defensive) { return defensive.Share >= 1.0f; });
+        if (hit && hit->GetSchoolMask() == SPELL_SCHOOL_MASK_NORMAL)
+            std::erase_if(able, [](BotDefensivePlan::Defensive const& defensive) { return ProtectsFromMagicOnly(defensive.Spell); });
+        BotDefensivePlan::ThrowAnswer const answer = BotDefensivePlan::AnswerThrow(risk, healthPct, able);
+        // Its own cast goes on when it ends in time; what breaks it is a use that has to come before.
+        uint32 const dueMs = now + (risk.Thrown ? risk.LandMs : risk.LaunchMs);
+        bool const breaks = castLeftMs && BotDefensivePlan::BreaksOwnCast(castLeftMs, dueMs, now, BotDefensivePlan::Config().MinLeadMs);
+        char const* done = nullptr;
+        uint32 spell = answer.Spell;
+        if (answer.Spell)
+        {
+            BotCastSiteScope const castSite(BotCastSite::Rotation);
+            SpellCastResult result = bot->CastSpell(bot, answer.Spell);
+            if (result == SPELL_FAILED_SPELL_IN_PROGRESS && breaks)
+            {
+                bot->InterruptNonMeleeSpells(false);
+                result = bot->CastSpell(bot, answer.Spell);
+            }
+            if (result == SPELL_CAST_OK)
+            {
+                done = "defensive";
+                OnTimelineDefensiveCast(bot, sSpellMgr->GetSpellInfo(answer.Spell, DIFFICULTY_NONE));
+            }
+        }
+        else if (answer.Potion && (!castLeftMs || breaks))
+            for (BotConsumables::Category const category : { BotConsumables::Category::Healthstone, BotConsumables::Category::HealPotion })
+            {
+                uint32 item = 0;
+                if (!done && BotConsumables::Use(bot, category, true, item, spell) == BotConsumables::UseResult::Used)
+                {
+                    sBotQuestMgr->NoteConsumable(bot, category, spell);
+                    done = BotConsumables::Name(category);
+                }
+            }
+        if (done || sBotTimeline->Throttle(Trinity::StringFormat("throw:{}", bot->GetGUID().GetCounter()), now, 1000))
+            BotEvent("Combat", "rotation", "throw_answer").Bot(bot).Str("what", done ? done : "none").UInt("spell", done ? spell : 0)
+                .UInt("driver_spell", risk.Spell).Bool("thrown", risk.Thrown).UInt("launch_in_ms", risk.LaunchMs).UInt("land_in_ms", risk.LandMs)
+                .Real("hit_pct", risk.Pct).Real("absorb_pct", risk.AbsorbPct).Real("hp_pct", healthPct).UInt("cast_left_ms", castLeftMs).Emit();
+        if (done)
+            return;
+    }
 }
 
 bool BotRotationMgr::DefensiveOrderHolds(Player* bot) const

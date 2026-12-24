@@ -19,6 +19,7 @@
 #include "BotConfig.h"
 #include "BotEventLog.h"
 #include "BotHealPredict.h"
+#include "BotHealProjectMath.h"
 #include "BotTakenDamage.h"
 #include "BotGatherCapacity.h"
 #include "BotLfgMgr.h"
@@ -48,6 +49,7 @@ namespace
     // average stops being the plain mean (each new hit then weighs 1/20).
     constexpr uint32 LEARNED_FLUSH_MS = 60 * IN_MILLISECONDS;
     constexpr uint32 LEARNED_WINDOW_HITS = 20;
+    constexpr std::size_t OWN_HITS_KEPT = 8;
 
     // Whether the keystone's damage factor of the attacker is the one its hit was dealt at. Challenger's Might goes with the
     // creature's death, while a hit in flight keeps the factor of its launch.
@@ -114,6 +116,13 @@ void BotHealPredict::OnEnemySpellHit(Unit const* attacker, Unit const* victim, S
     BotLearnedDamage const hit = BotLearnedDamage::FromHit(unreduced, ChallengeModeRun::GetDamageFactor(attacker),
         ChallengeModeRun::IsDamageScaled(spell, false));
     LearnedKey const key(attacker->GetEntry(), spell->Id, uint8(attacker->GetMap()->GetDifficultyID()));
+    {
+        std::lock_guard<std::mutex> ownLock(_lock);
+        std::vector<float>& own = _ownHits[victim->GetGUID()][{ attacker->GetEntry(), spell->Id }];
+        if (own.size() >= OWN_HITS_KEPT)
+            own.erase(own.begin());
+        own.push_back(float(hit.Total));
+    }
     std::unique_lock<std::shared_mutex> lock(_learnedLock);
     LearnedRow& row = _learned[key];
     ++row.Hits;
@@ -803,13 +812,54 @@ void BotHealPredict::Forget(ObjectGuid guid)
 {
     std::lock_guard<std::mutex> lock(_lock);
     _entries.erase(guid);
+    _ownHits.erase(guid);
+    _thrown.erase(guid);
 }
 
 std::size_t BotHealPredict::CountBotState(ObjectGuid guid, std::size_t& kept) const
 {
     kept = 0;
     std::lock_guard<std::mutex> lock(_lock);
-    return _entries.count(guid);
+    return _entries.count(guid) + _ownHits.count(guid) + _thrown.count(guid);
+}
+
+float BotHealPredict::HardestRollShare(ObjectGuid member, uint32 entry, uint32 spellId, uint8 difficulty) const
+{
+    float shared = 0.0f;
+    {
+        std::shared_lock<std::shared_mutex> lock(_learnedLock);
+        if (auto const row = _learned.find(LearnedKey(entry, spellId, difficulty)); row != _learned.end() && row->second.Hits)
+            shared = float(row->second.Average.Total);
+    }
+    if (shared <= 0.0f)
+        return BotHealProjectMath::HIT_ROLL_SPREAD;
+    std::lock_guard<std::mutex> lock(_lock);
+    if (auto const hits = _ownHits.find(member); hits != _ownHits.end())
+        if (auto const own = hits->second.find({ entry, spellId }); own != hits->second.end())
+            return BotHealProjectMath::HardestRoll(shared, own->second) / shared;
+    return BotHealProjectMath::HIT_ROLL_SPREAD;
+}
+
+void BotHealPredict::NoteThrown(Unit const* caster, Unit const* member, SpellInfo const* spell, uint32 flightMs)
+{
+    if (!IsIncomingEnabled() || !caster || !member || !spell || !caster->IsCreature() || caster->IsControlledByPlayer() || !member->IsPlayer())
+        return;
+    uint32 const now = GameTime::GetGameTimeMS();
+    float const share = float(BotTakenDamage::ShareNow(member, caster, BotTakenDamage::KindOf(spell, SPELL_DIRECT_DAMAGE)));
+    std::lock_guard<std::mutex> lock(_lock);
+    std::vector<Thrown>& thrown = _thrown[member->GetGUID()];
+    std::erase_if(thrown, [now](Thrown const& other) { return int32(other.LandMs - now) <= 0; });
+    thrown.push_back({ caster->GetGUID(), spell->Id, now + flightMs, share });
+}
+
+std::vector<BotHealPredict::Thrown> BotHealPredict::ThrownAt(ObjectGuid member) const
+{
+    uint32 const now = GameTime::GetGameTimeMS();
+    std::vector<Thrown> out;
+    std::lock_guard<std::mutex> lock(_lock);
+    if (auto const thrown = _thrown.find(member); thrown != _thrown.end())
+        std::ranges::copy_if(thrown->second, std::back_inserter(out), [now](Thrown const& hit) { return int32(hit.LandMs - now) > 0; });
+    return out;
 }
 
 BotHealPredict::Window BotHealPredict::Read(ObjectGuid guid) const

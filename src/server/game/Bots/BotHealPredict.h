@@ -150,6 +150,22 @@ public:
     void OnEnemySpellHit(Unit const* attacker, Unit const* victim, SpellInfo const* spell, uint64 amount);
     /// The learned average per hit and the hit count; false while the key was never seen.
     bool Learned(uint32 entry, uint32 spellId, uint8 difficulty, double factor, float& average, uint32& hits) const;
+    /// The hardest hit of \a entry's \a spellId expected on \a member over the learned average (`BotHealProjectMath::HardestRoll`): a factor
+    /// on any reading of that average.
+    float HardestRollShare(ObjectGuid member, uint32 entry, uint32 spellId, uint8 difficulty) const;
+
+    /// A creature's spell on its way to a player.
+    struct Thrown
+    {
+        ObjectGuid Caster;
+        uint32 Spell = 0;
+        uint32 LandMs = 0;              // game time
+        float Share = 1.0f;             // what the member's passing damage taken auras left of it: they count as it is launched
+    };
+    /// \a spell of \a caster left for \a member and lands in \a flightMs.
+    void NoteThrown(Unit const* caster, Unit const* member, SpellInfo const* spell, uint32 flightMs);
+    /// What flies at \a member now.
+    std::vector<Thrown> ThrownAt(ObjectGuid member) const;
     /// Every damage an engaged creature does a player through `Unit::DealDamage` (direct,
     /// periodic tick, melee), credited to its cast instance: a periodic tick to the aura's spell, a
     /// triggered spell's hit to the cast that triggered it, a melee swing to spell id 0. A cast instance
@@ -268,6 +284,9 @@ private:
     uint32 _predictMs = 0;
     mutable std::mutex _lock;
     std::unordered_map<ObjectGuid, Entry> _entries;   // bot-state: teardown BotHealPredict::Forget
+    // What each player was last dealt per creature entry and spell, at a damage factor of 1 and before its passing damage taken auras.
+    std::unordered_map<ObjectGuid, std::map<std::pair<uint32, uint32>, std::vector<float>>> _ownHits;   // bot-state: teardown BotHealPredict::Forget; under _lock
+    std::unordered_map<ObjectGuid, std::vector<Thrown>> _thrown;    // bot-state: teardown BotHealPredict::Forget; under _lock
 
     // The learned store. Written from the map threads (`DealDamage`), read by every
     // healer's rotation tick and flushed from the world thread: one shared_mutex, a write holds

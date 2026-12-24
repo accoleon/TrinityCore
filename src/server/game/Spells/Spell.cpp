@@ -4111,6 +4111,12 @@ void Spell::_cast(bool skipCheck)
         m_immediateHandled = false;
         SetDelayStart(0);
 
+        // A creature's spell on its way to a player: the bots see it fly.
+        if (m_caster->IsCreature() && m_caster->GetMap()->IsDungeon())
+            for (TargetInfo const& target : m_UniqueTargetInfo)
+                if (target.TimeDelay && target.MissCondition == SPELL_MISS_NONE && target.TargetGUID.IsPlayer())
+                    sBotHealPredict->NoteThrown(m_caster->ToUnit(), ObjectAccessor::GetUnit(*m_caster, target.TargetGUID), m_spellInfo, uint32(target.TimeDelay));
+
         if (Unit* unitCaster = m_caster->ToUnit())
             if (unitCaster->HasUnitState(UNIT_STATE_CASTING) && !unitCaster->IsNonMeleeSpellCast(false, false, true, false, true, true))
                 unitCaster->ClearUnitState(UNIT_STATE_CASTING);

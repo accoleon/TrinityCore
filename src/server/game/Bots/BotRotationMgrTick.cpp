@@ -445,6 +445,7 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             // and a defensive order whose hit is due is cast.
             RunBattleResOrders(bot);
             RunDefensiveOrders(bot);
+            AnswerThrows(bot);
             // While no tank stands, and in a raised member's first seconds: its own defensive or its threat drop.
             BotAfterTankOrders::Act(bot);
             // Every tick, casting or not: the lust order is acknowledged, and cast once the pull plan's moment has come.

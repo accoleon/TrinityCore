@@ -94,26 +94,6 @@ namespace
         return recovery ? recovery : BOT_COOLDOWN_DEFAULT_RECOVERY_MS;
     }
 
-    /// Whether a group cooldown protects from magic alone: every damage aura of its protection leaves physical damage as it is.
-    bool ProtectsFromMagicOnly(uint32 spell)
-    {
-        // The aura its area gives the members inside.
-        constexpr uint32 AntiMagicZone = 51052, AntiMagicZoneAura = 145629;
-        SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell == AntiMagicZone ? AntiMagicZoneAura : BotDefensiveAura::Of(spell), DIFFICULTY_NONE);
-        if (!info)
-            return false;
-        bool magic = false;
-        for (SpellEffectInfo const& effect : info->GetEffects())
-            if ((effect.IsAura(SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN) && effect.CalcValue() < 0) || effect.IsAura(SPELL_AURA_SCHOOL_ABSORB)
-                || effect.IsAura(SPELL_AURA_SCHOOL_IMMUNITY))
-            {
-                if (effect.MiscValue & SPELL_SCHOOL_MASK_NORMAL)
-                    return false;
-                magic = true;
-            }
-        return magic;
-    }
-
     /// Whether \a order answers a hit that kills one marked member (`BotCooldownBoard::MarkedHits`).
     bool AnswersMarked(BotCooldownBoard const& board, BotCooldownPlan::Order const& order)
     {
@@ -800,6 +780,25 @@ std::vector<BotDefensivePlan::FightUse> BotRotationDetail::FightPlanOf(Player* m
                 defensive.Share = 0.0f;
     return BotDefensivePlan::PlanFight(std::move(bursts), own, nowMs, BOT_DEFENSIVE_READY_LEAD_MS, std::move(raidWindows),
         TakesFormForPartyHit(member), firstMs);
+}
+
+bool BotRotationDetail::ProtectsFromMagicOnly(uint32 spell)
+{
+    // The aura its area gives the members inside.
+    constexpr uint32 AntiMagicZone = 51052, AntiMagicZoneAura = 145629;
+    SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell == AntiMagicZone ? AntiMagicZoneAura : BotDefensiveAura::Of(spell), DIFFICULTY_NONE);
+    if (!info)
+        return false;
+    bool magic = false;
+    for (SpellEffectInfo const& effect : info->GetEffects())
+        if ((effect.IsAura(SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN) && effect.CalcValue() < 0) || effect.IsAura(SPELL_AURA_SCHOOL_ABSORB)
+            || effect.IsAura(SPELL_AURA_SCHOOL_IMMUNITY))
+        {
+            if (effect.MiscValue & SPELL_SCHOOL_MASK_NORMAL)
+                return false;
+            magic = true;
+        }
+    return magic;
 }
 
 float BotRotationDetail::DefensiveShare(uint32 spell)

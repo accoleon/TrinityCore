@@ -753,6 +753,27 @@ namespace BotDefensivePlan
         return pct;
     }
 
+    ThrowAnswer AnswerThrow(ThrowRisk const& risk, float healthPct, std::vector<Defensive> const& defensives)
+    {
+        ThrowAnswer answer;
+        if (!risk.Kills(healthPct) || (!risk.Thrown && (risk.LaunchMs > THROW_ANSWER_MS || risk.Chance < LEAST_DRAWN_CHANCE)))
+            return answer;
+        uint32 recovery = 0;
+        for (Defensive const& defensive : defensives)
+        {
+            if (defensive.ReadyInMs || defensive.StandsUntilMs || !defensive.SpellHits || defensive.Share <= 0.0f
+                || (risk.Thrown && defensive.Share < 1.0f && !defensive.MoreHealth)
+                || risk.Pct * (1.0f - defensive.Share) - risk.AbsorbPct >= healthPct)
+                continue;
+            if (answer.Spell && defensive.RecoveryMs >= recovery)
+                continue;
+            answer.Spell = defensive.Spell;
+            recovery = defensive.RecoveryMs;
+        }
+        answer.Potion = !answer.Spell && risk.Thrown;
+        return answer;
+    }
+
     int32 NextRandomHitMs(std::vector<DeclaredHit> const& hits)
     {
         int32 next = -1;

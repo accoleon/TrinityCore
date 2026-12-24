@@ -361,6 +361,8 @@ namespace BotRotationDetail
         std::vector<BotDefensivePlan::Defensive> const& defensives, uint32 nowMs);
     /// The share of the damage the aura of the defensive \a spell takes away.
     float DefensiveShare(uint32 spell);
+    /// Whether a defensive or group cooldown protects from magic alone: every damage aura of its protection leaves physical damage as it is.
+    bool ProtectsFromMagicOnly(uint32 spell);
     /// Whether the aura of \a info answers a spell aimed at its bearer: false for one that only avoids area damage or melee swings.
     bool AnswersSpellHits(SpellInfo const* info);
     /// The share of a member's hits that takes its health (applied / (applied + absorbed)), per school kind: a physical hit's (melee,

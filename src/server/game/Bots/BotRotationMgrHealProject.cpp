@@ -1592,25 +1592,73 @@ float BotRotationMgr::HitHealthPct(Unit* caster, uint32 spellId, Player* member)
         * (info->GetSchoolMask() & SPELL_SCHOOL_MASK_NORMAL ? physical : other);
 }
 
-float BotRotationMgr::RandomHitPct(Unit* member, uint32 horizonMs) const
+std::vector<BotDefensivePlan::ThrowRisk> BotRotationMgr::ThrowRisksOf(Unit* member, uint32 horizonMs) const
 {
+    std::vector<BotDefensivePlan::ThrowRisk> out;
     if (!sBotTimeline->IsEnabled() || !member->IsPlayer())
-        return 0.0f;
+        return out;
+    float const maxHealth = float(std::max<uint64>(1, member->GetMaxHealth()));
+    uint8 const difficulty = uint8(member->GetMap()->GetDifficultyID());
+    uint32 const now = GameTime::GetGameTimeMS();
+    auto const absorbPct = [&](SpellInfo const* info)
+    {
+        return StandingAbsorb(member, info ? info->GetSchoolMask() : uint32(SPELL_SCHOOL_MASK_ALL)) * 100.0f / maxHealth;
+    };
+
+    BotDefensivePlan::ThrowRisk flying;
+    for (BotHealPredict::Thrown const& thrown : sBotHealPredict->ThrownAt(member->GetGUID()))
+    {
+        SpellInfo const* const info = sSpellMgr->GetSpellInfo(thrown.Spell, Difficulty(difficulty));
+        Unit* const caster = ObjectAccessor::GetUnit(*member, thrown.Caster);
+        uint32 const landMs = thrown.LandMs - now;
+        if (!info || !caster || landMs > horizonMs)
+            continue;
+        bool learned = false;
+        float const damage = UnreducedHitDamage(caster, info, member, nullptr, learned) * thrown.Share
+            * sBotHealPredict->HardestRollShare(member->GetGUID(), caster->GetEntry(), info->Id, difficulty);
+        if (damage <= 0.0f)
+            continue;
+        flying.Pct += damage * 100.0f / maxHealth;
+        flying.LandMs = flying.Thrown ? std::min(flying.LandMs, landMs) : landMs;
+        flying.AbsorbPct = flying.Thrown ? std::min(flying.AbsorbPct, absorbPct(info)) : absorbPct(info);
+        flying.Spell = info->Id;
+        flying.Thrown = true;
+    }
+    if (flying.Thrown)
+        out.push_back(flying);
+
     BotTimeline::ListPtr const list = AcquireTimeline(member);
     if (!list)
-        return 0.0f;
-    uint32 const age = GameTime::GetGameTimeMS() - list->BuiltMs;
-    float hardest = 0.0f;
+        return out;
+    uint32 const age = now - list->BuiltMs;
     for (BotTimeline::Entry const& entry : list->Entries)
     {
         if (!entry.SpellId || IsCastBarSource(entry) || entry.Chance < 100)
             continue;
         for (BotTimeline::Target const& target : entry.Targets)
             if (target.Member == member->GetGUID() && target.SplitOver > 1 && target.Share > 0.0f && target.Share < 1.0f
-                && target.ImpactMs >= age && target.ImpactMs - age <= horizonMs)
-                hardest = std::max(hardest, (target.HitDamage > 0.0f ? target.HitDamage : target.HitAt(0)) / target.Share);
+                && target.ImpactMs >= age && target.ImpactMs - age <= horizonMs && target.LaunchMs >= age)
+            {
+                BotDefensivePlan::ThrowRisk risk;
+                risk.Spell = entry.SpellId;
+                risk.LaunchMs = target.LaunchMs - age;
+                risk.LandMs = target.ImpactMs - age;
+                risk.Chance = target.Share;
+                risk.Pct = (target.HitDamage > 0.0f ? target.HitDamage : target.HitAt(0)) / target.Share * 100.0f / maxHealth
+                    * sBotHealPredict->HardestRollShare(member->GetGUID(), entry.CasterEntry, entry.SpellId, difficulty);
+                risk.AbsorbPct = absorbPct(sSpellMgr->GetSpellInfo(entry.SpellId, Difficulty(difficulty)));
+                out.push_back(risk);
+            }
     }
-    return hardest * 100.0f / float(std::max<uint64>(1, member->GetMaxHealth()));
+    return out;
+}
+
+float BotRotationMgr::RandomHitPct(Unit* member, uint32 horizonMs) const
+{
+    float hardest = 0.0f;
+    for (BotDefensivePlan::ThrowRisk const& risk : ThrowRisksOf(member, horizonMs))
+        hardest = std::max(hardest, risk.Pct - risk.AbsorbPct);
+    return hardest;
 }
 
 float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealProjection* out, uint32 lookAheadMsArg, bool listCasts) const
@@ -1782,8 +1830,8 @@ float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealPr
                     ready.Pct, loss);
         }
         projected = std::clamp(nowPct - loss + healGain, 0.0f, 100.0f);
-        // The expected share of a hit at random members says nothing of a member that hit kills: it is healed first.
-        randomHitPct = RandomHitPct(member, lookAheadMs) * std::clamp(shareOther, 0.0f, 1.0f);
+        // The expected share of a hit at random members says nothing of a member that hit kills, nor is one in flight in it: it is healed first.
+        randomHitPct = RandomHitPct(member, lookAheadMs);
         if (BotHealProjectMath::NextHitKills(nowPct, randomHitPct))
             projected = 0.0f;
         // A raid damage window that nothing answers for the member: it is healed up before it lands.

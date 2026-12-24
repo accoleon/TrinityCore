@@ -1377,3 +1377,43 @@ TEST_CASE("Battle res orders: a raiser walks to a corpse nobody reaches", "[botb
     CHECK_FALSE(WalksToCorpse({ .Raiser = Role::Damage, .Yd = 25.0f, .FightLeftSec = 15.0f }));
     CHECK(WalksToCorpse({ .Raiser = Role::Damage, .UnderWay = true, .Yd = 25.0f, .FightLeftSec = 15.0f }));
 }
+
+TEST_CASE("A hit at random members: a member it kills answers it, before the throw by a defensive, after it by what still counts", "[botdefensive]")
+{
+    using namespace BotDefensivePlan;
+    constexpr uint32 Astral = 108271, Wall = 498, Bubble = 642, Feint = 1966;
+    Defensive const wall{ .Spell = Wall, .RecoveryMs = 42000, .Share = 0.2f };
+    Defensive const astral{ .Spell = Astral, .RecoveryMs = 90000, .Share = 0.4f };
+    Defensive const bubble{ .Spell = Bubble, .RecoveryMs = 210000, .Share = 1.0f };
+    ThrowRisk ahead{ .Spell = 1, .LaunchMs = 400, .LandMs = 1200, .Pct = 60.0f };
+    ThrowRisk flying{ .Spell = 1, .LandMs = 900, .Thrown = true, .Pct = 60.0f };
+
+    // it outlives the hit: nothing is spent
+    CHECK(AnswerThrow(ahead, 61.0f, { wall, astral, bubble }).Spell == 0);
+    CHECK_FALSE(AnswerThrow(flying, 61.0f, { }).Potion);
+    ahead.AbsorbPct = 10.0f;
+    CHECK(AnswerThrow(ahead, 51.0f, { astral }).Spell == 0);
+    ahead.AbsorbPct = 0.0f;
+
+    // the soonest back of those that leave it alive, and not before the healer has had its time
+    CHECK(AnswerThrow(ahead, 50.0f, { bubble, astral, wall }).Spell == Wall);
+    CHECK(AnswerThrow(ahead, 45.0f, { bubble, astral, wall }).Spell == Astral);
+    CHECK(AnswerThrow(ahead, 30.0f, { bubble, astral, wall }).Spell == Bubble);
+    ahead.Chance = 0.2f;
+    CHECK(AnswerThrow(ahead, 50.0f, { astral }).Spell == 0);
+    ahead.Chance = 0.6f;
+    ahead.LaunchMs = 1500;
+    CHECK(AnswerThrow(ahead, 50.0f, { astral }).Spell == 0);
+    ahead.LaunchMs = 400;
+
+    // on cooldown, standing already, or against area hits alone: none, and the potion waits for the throw
+    CHECK(AnswerThrow(ahead, 50.0f, { Defensive{ .Spell = Astral, .ReadyInMs = 100, .Share = 0.4f } }).Spell == 0);
+    CHECK(AnswerThrow(ahead, 50.0f, { Defensive{ .Spell = Astral, .StandsUntilMs = 5, .Share = 0.4f } }).Spell == 0);
+    CHECK(AnswerThrow(ahead, 50.0f, { Defensive{ .Spell = Feint, .Share = 0.4f, .SpellHits = false } }).Spell == 0);
+    CHECK_FALSE(AnswerThrow(ahead, 50.0f, { }).Potion);
+
+    // a share comes too late for a throw in flight: an immunity, more health, else the potion
+    CHECK(AnswerThrow(flying, 50.0f, { astral, wall }).Potion);
+    CHECK(AnswerThrow(flying, 50.0f, { astral, bubble }).Spell == Bubble);
+    CHECK(AnswerThrow(flying, 55.0f, { Defensive{ .Spell = 198103, .RecoveryMs = 300000, .Share = 0.13f, .MoreHealth = true } }).Spell == 198103);
+}
