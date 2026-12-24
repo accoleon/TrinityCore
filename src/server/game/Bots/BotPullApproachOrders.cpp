@@ -108,6 +108,10 @@ namespace
     /// The last yards of the walk back to the stand, looked over for lasting ground areas: Keg Smash's reach, the puller still
     /// draws the creatures beside the members from there.
     constexpr float WALK_BACK_GROUND_YD = 15.0f;
+    /// The puller that walks back to the stand with the pack behind it keeps this far outside the aggro radius of what stands beside the way, where
+    /// such a way is not much longer: the reach of its area damage and of the pack's spread. The logged tanks keep it.
+    constexpr float WALK_BACK_MARGIN_YD = 12.0f;
+    constexpr float WALK_BACK_LONGER = 1.5f;
     /// The least margin a way round keeps when none is found with the walk's own: between two packs that stand close.
     constexpr float ROUND_MARGIN_YD = 1.0f;
     constexpr float ROUND_SPARE_YD = 0.75f;
@@ -2988,10 +2992,16 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
         LegWay way;
         if (BotPullerOrders::RunRoute(tank, run))
         {
+            WalkWorld const wide = ReadThreats(tank, run, (from.x + to.x) / 2.0f, (from.y + to.y) / 2.0f,
+                waitYd / 2.0f + WALK_SEARCH_SLACK_YD, std::min(from.z, to.z), std::max(from.z, to.z), WALK_BACK_MARGIN_YD);
+            FloorWay const apart = RoundTo(tank, from, to, 0.0f, wide, WALK_BACK_MARGIN_YD, 0.0f);
             WalkWorld const world = ReadThreats(tank, run, (from.x + to.x) / 2.0f, (from.y + to.y) / 2.0f,
                 waitYd / 2.0f + WALK_SEARCH_SLACK_YD, std::min(from.z, to.z), std::max(from.z, to.z), WALK_MARGIN_YD);
             way = PlanLeg(tank, from, to, world);
-            if (!way.Found)
+            if (apart.Way.Found && apart.MarginYd > WALK_MARGIN_YD
+                && (!way.Found || apart.Way.Length <= std::max(waitYd, way.Length) * WALK_BACK_LONGER))
+                way = apart.Way;
+            else if (!way.Found)
             {
                 std::string const sides = way.Tried;
                 way = RoundTo(tank, from, to, 0.0f, world, WALK_MARGIN_YD, 0.0f).Way;
