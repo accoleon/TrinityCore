@@ -3,8 +3,7 @@
 
 -- Each quest has one giver and one ender. Zul'jarra and Zul'jan at the Altar of Malacrass open the chapter, Zul'jan on Talonstrike Terrace
 -- takes both quests and gives the next, and the three heroes in Ragemaw Terrace send the player back to the altar.
-DELETE FROM `creature_queststarter` WHERE (`id`, `quest`) IN ((236522, 86717), (236588, 86719));
-DELETE FROM `creature_questender` WHERE (`id`, `quest`) IN ((236522, 86716), (236558, 86717), (236541, 86718), (236542, 86715), (236570, 86715));
+DELETE FROM `creature_questender` WHERE (`id`, `quest`) IN ((236522, 86716), (236558, 86717), (236542, 86715));
 
 -- The order: both quests of the altar follow Amani Clarion Call (86711) and open Armed by Light together, which opens the two quests of
 -- Firewing Terrace. In the storyline Everything We Worked For (86721) stands beside Armed by Light and is not asked for here.
@@ -16,27 +15,14 @@ INSERT INTO `quest_template_addon` (`ID`, `PrevQuestID`, `NextQuestID`, `Exclusi
 (86718, 86716, 0, 0, 'SmartQuest'),
 (86715, 86716, 0, 0, '');
 
--- The givers stand at the points the client's quest data names; the altar holds each hero once at the start of the chapter.
-UPDATE `creature` SET `position_x` = 4719, `position_y` = -6205, `position_z` = 184.42 WHERE `guid` = 99482250 AND `id` = 236540;
-UPDATE `creature` SET `position_x` = 4724, `position_y` = -6210, `position_z` = 184.55 WHERE `guid` = 99482251 AND `id` = 236541;
-UPDATE `creature` SET `position_x` = 4719, `position_y` = -6213, `position_z` = 184.73 WHERE `guid` = 99482252 AND `id` = 236542;
-UPDATE `creature` SET `position_x` = 5036, `position_y` = -6569, `position_z` = 218.66 WHERE `guid` = 99482253 AND `id` = 236559;
-DELETE FROM `creature` WHERE (`guid`, `id`) IN ((99482254, 236559), (99482258, 236570), (99482259, 236570), (99482263, 236588), (99482265, 236588));
--- Loa Speaker Kinduru stands on the terrace's floor.
-UPDATE `creature` SET `position_z` = 255.80 WHERE `guid` = 99886002 AND `id` = 237301;
-
 -- The Twilight's Blade attacks. Levels are those of the zone's other cultists; health and damage are their scale of the client's values.
 UPDATE `creature_template` SET `faction` = 14, `BaseAttackTime` = 2000, `AIName` = 'SmartAI' WHERE `entry` IN (236519, 236546, 236550, 236562, 244744);
-UPDATE `creature_template` SET `AIName` = 'SmartAI' WHERE `entry` IN (236576, 236578, 236579, 236580, 236581);
-UPDATE `creature_template_difficulty` SET `ContentTuningID` = 4283, `HealthModifier` = 0.15, `DamageModifier` = 0.1 WHERE `DifficultyID` = 0 AND `Entry` IN (236519, 236546, 236550);
-UPDATE `creature_template_difficulty` SET `ContentTuningID` = 4283, `HealthModifier` = 0.3, `DamageModifier` = 0.1 WHERE `DifficultyID` = 0 AND `Entry` = 244744;
+UPDATE `creature_template_difficulty` SET `ContentTuningID` = 4283, `HealthModifier` = 0.15, `DamageModifier` = 0.1 WHERE `DifficultyID` = 0 AND `Entry` IN (236546, 236550);
 UPDATE `creature_template_difficulty` SET `ContentTuningID` = 4283, `HealthModifier` = 0.6, `DamageModifier` = 0.2 WHERE `DifficultyID` = 0 AND `Entry` = 236562;
 
 -- An Injured Amani is evacuated by a spell click with a cast.
-UPDATE `creature_template` SET `npcflag` = (`npcflag` & ~1) | 16777216, `unit_flags` = `unit_flags` | 512, `RegenHealth` = 0, `AIName` = 'SmartAI' WHERE `entry` = 245196;
 DELETE FROM `creature_template_addon` WHERE `entry` = 245196;
 INSERT INTO `creature_template_addon` (`entry`, `auras`) VALUES (245196, '1237385');
-UPDATE `creature` SET `curHealthPct` = 35 WHERE `id` = 245196 AND `guid` BETWEEN 99887058 AND 99887070;
 DELETE FROM `npc_spellclick_spells` WHERE `npc_entry` = 245196;
 INSERT INTO `npc_spellclick_spells` (`npc_entry`, `spell_id`, `cast_flags`, `user_type`) VALUES (245196, 250404, 1, 0);
 
@@ -47,16 +33,10 @@ INSERT INTO `npc_text` (`ID`, `Probability0`, `BroadcastTextID0`, `VerifiedBuild
 (10237301, 1, 283682, 0),
 (99237301, 1, 291166, 0),
 (99237302, 1, 291172, 0);
-DELETE FROM `gossip_menu` WHERE `MenuID` IN (10236591, 10237301, 99237301, 99237302);
+DELETE FROM `gossip_menu` WHERE `MenuID` IN (99237301, 99237302);
 INSERT INTO `gossip_menu` (`MenuID`, `TextID`, `VerifiedBuild`) VALUES
-(10236591, 10236591, 0),
-(10237301, 10237301, 0),
 (99237301, 99237301, 0),
 (99237302, 99237302, 0);
-DELETE FROM `gossip_menu_option` WHERE `MenuID` = 10237301 AND `OptionID` IN (1, 2);
-INSERT INTO `gossip_menu_option` (`MenuID`, `GossipOptionID`, `OptionID`, `OptionNpc`, `OptionText`, `Flags`, `ActionMenuID`, `VerifiedBuild`) VALUES
-(10237301, 99237301, 1, 0, 'Who are Akil''zon and Halazzi?', 0, 99237301, 0),
-(10237301, 99237302, 2, 0, 'Why is your staff important?', 0, 99237302, 0);
 
 -- What is said on the terraces.
 DELETE FROM `creature_text` WHERE `CreatureID` IN (236546, 236550, 236562, 245196);
@@ -77,8 +57,8 @@ INSERT INTO `creature_text` (`CreatureID`, `GroupID`, `ID`, `Text`, `Type`, `Lan
 (236562, 0, 0, 'You no gettin'' to Mor''duun! You be a corpse present to Xal''atath instead!', 14, 0, 100, 0, 0, 0, 0, 0, 'Benvis Bladespatter');
 
 -- Abilities as listed for each creature (Wowhead) and seen in retail videos; their timers are estimates.
-DELETE FROM `smart_scripts` WHERE `source_type` = 0 AND `entryorguid` IN (236519, 236546, 236550, 236562, 236576, 236578, 236579, 236580, 236581, 244744, 245196);
-DELETE FROM `smart_scripts` WHERE (`source_type` = 0 AND `entryorguid` IN (236590, 236591, 237301) AND `id` = 10) OR (`source_type` = 5 AND `entryorguid` IN (86717, 86718)) OR (`source_type` = 12 AND `entryorguid` = 99880020);
+DELETE FROM `smart_scripts` WHERE `source_type` = 0 AND `entryorguid` IN (236519, 236546, 236550, 236562, 236576, 236578, 236579, 236580, 236581, 244744);
+DELETE FROM `smart_scripts` WHERE (`source_type` = 5 AND `entryorguid` IN (86717, 86718)) OR (`source_type` = 12 AND `entryorguid` = 99880020);
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `Difficulties`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `event_param_string`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `action_param7`, `action_param_string`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_param_string`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
 (236546, 0, 0, 0, '', 0, 0, 100, 0, 0, 500, 3500, 4700, 0, '', 11, 443111, 64, 0, 0, 0, 0, 0, NULL, 2, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Twilight Ritualist - In Combat - Cast ''Shadow Bolt'''),
 (236580, 0, 0, 0, '', 0, 0, 100, 0, 0, 500, 3500, 4700, 0, '', 11, 443111, 64, 0, 0, 0, 0, 0, NULL, 2, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Twilight Acolyte - In Combat - Cast ''Shadow Bolt'''),
@@ -100,20 +80,12 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `Diffic
 (236550, 0, 3, 0, '', 4, 0, 25, 0, 0, 0, 0, 0, 0, '', 1, 0, 0, 0, 0, 0, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Twilight Trollbreaker - On Aggro - Talk'),
 (236550, 0, 4, 0, '', 6, 0, 25, 0, 0, 0, 0, 0, 0, '', 1, 1, 0, 0, 0, 0, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Twilight Trollbreaker - On Death - Talk'),
 (236546, 0, 5, 0, '', 1, 0, 100, 0, 15000, 60000, 90000, 180000, 0, '', 1, 2, 0, 0, 0, 0, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Twilight Ritualist - Out of Combat - Talk'),
-(245196, 0, 0, 1, '', 8, 0, 100, 0, 250404, 0, 0, 0, 0, '', 33, 245196, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Injured Amani - On Spellhit ''Evacuating'' - Quest credit'),
-(245196, 0, 1, 2, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 1, 0, 0, 0, 0, 0, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Injured Amani - On link - Talk'),
-(245196, 0, 2, 3, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 83, 16777216, 0, 0, 0, 0, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Injured Amani - On link - Remove the spell click'),
-(245196, 0, 3, 0, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 41, 5000, 30, 0, 0, 0, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Injured Amani - On link - Despawn, respawn in half a minute'),
-(245196, 0, 4, 0, '', 11, 0, 100, 0, 0, 0, 0, 0, 0, '', 82, 16777216, 0, 0, 0, 0, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Injured Amani - On Respawn - Add the spell click'),
-(236590, 0, 10, 0, '', 62, 0, 100, 0, 10236590, 0, 0, 0, 0, '', 143, 978617, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Elder Doru - On gossip option 0 - Start ''I hope Zul''jan brought more lightwood back'''),
-(236591, 0, 10, 0, '', 62, 0, 100, 0, 10236591, 0, 0, 0, 0, '', 143, 978618, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Torundo the Grizzled - On gossip option 0 - Start ''Thanks for clearing de way'''),
-(237301, 0, 10, 0, '', 62, 0, 100, 0, 10237301, 0, 0, 0, 0, '', 143, 978619, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Loa Speaker Kinduru - On gossip option 0 - Start ''I need my staff'''),
 (86717, 5, 0, 0, '', 47, 0, 100, 0, 0, 0, 0, 0, 0, '', 143, 978598, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Show Us Your Worth - On accepted - Liadrin, Zul''jarra and Zul''jan speak'),
 (86717, 5, 1, 0, '', 49, 0, 100, 0, 0, 0, 0, 0, 0, '', 143, 982620, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Show Us Your Worth - On completion - Mor''duun speaks'),
 (86718, 5, 0, 0, '', 49, 0, 100, 0, 0, 0, 0, 0, 0, '', 143, 982621, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Twilight Bled - On completion - Mor''duun speaks'),
 (99880020, 12, 0, 0, '', 46, 0, 100, 0, 0, 0, 0, 0, 0, '', 143, 982357, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Important Amani, Talonstrike Terrace - On unit enter - Zul''jan speaks to his uncle');
 
-DELETE FROM `conditions` WHERE (`SourceTypeOrReferenceId` = 22 AND ((`SourceId` = 0 AND `SourceEntry` = 245196) OR (`SourceId` = 12 AND `SourceEntry` = 99880020))) OR (`SourceTypeOrReferenceId` = 18 AND `SourceGroup` = 245196);
+DELETE FROM `conditions` WHERE (`SourceTypeOrReferenceId` = 22 AND `SourceId` = 12 AND `SourceEntry` = 99880020) OR (`SourceTypeOrReferenceId` = 18 AND `SourceGroup` = 245196);
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `NegativeCondition`, `Comment`) VALUES
 (18, 245196, 250404, 0, 0, 47, 0, 86717, 8, 0, 0, 'Injured Amani - Evacuating while Show Us Your Worth is in progress'),
 (22, 1, 99880020, 12, 0, 48, 0, 458882, 0, 1, 0, 'Talonstrike Terrace - Elder Doru was told to evacuate'),
@@ -132,8 +104,8 @@ INSERT INTO `areatrigger` (`SpawnId`, `AreaTriggerCreatePropertiesId`, `IsCustom
 (99880020, 99880020, 1, 0, '0', 5326, -6114, 255.80, 0, 'SmartAreaTriggerAI', 'Important Amani - near Loa Speaker Kinduru');
 
 -- The dialogue. The texts and their chains are the client's ConversationLine rows; a conversation id is the id of its first line + 900000,
--- as the client data holds no conversation ids for these lines. Lady Liadrin's portrait camera is the one her other lines use; 119 is
--- the common one of humanoid speakers.
+-- as the client data holds no conversation ids for these lines. Lady Liadrin's portrait camera is the one her other lines use; 119 frames
+-- the head of Zul'jarra and Elder Doru, 1117 those of Zul'jan, Torundo and Kinduru.
 DELETE FROM `conversation_template` WHERE `Id` IN (978598, 978617, 978618, 978619, 982357, 982359, 982360, 982620, 982621, 984643);
 DELETE FROM `conversation_actors` WHERE `ConversationId` IN (978598, 978617, 978618, 978619, 982357, 982359, 982360, 982620, 982621, 984643);
 DELETE FROM `conversation_line_template` WHERE `Id` IN (78598, 78599, 84221, 78617, 78618, 82817, 78619, 81533, 82357, 82358, 82359, 82360, 82620, 82621, 84643);
@@ -151,16 +123,16 @@ INSERT INTO `conversation_template` (`Id`, `FirstLineId`, `TextureKitId`, `Flags
 INSERT INTO `conversation_line_template` (`Id`, `UiCameraID`, `ActorIdx`, `Flags`, `ChatType`, `VerifiedBuild`) VALUES
 (78598, 1894, 0, 0, 0, 0),
 (78599, 119, 1, 0, 0, 0),
-(84221, 119, 2, 0, 0, 0),
+(84221, 1117, 2, 0, 0, 0),
 (78617, 119, 0, 0, 0, 0),
-(78618, 119, 0, 0, 0, 0),
-(82817, 119, 0, 0, 0, 0),
-(78619, 119, 0, 0, 0, 0),
-(81533, 119, 1, 0, 0, 0),
-(82357, 119, 0, 0, 0, 0),
-(82358, 119, 1, 0, 0, 0),
-(82359, 119, 0, 0, 0, 0),
-(82360, 119, 0, 0, 0, 0),
+(78618, 1117, 0, 0, 0, 0),
+(82817, 1117, 0, 0, 0, 0),
+(78619, 1117, 0, 0, 0, 0),
+(81533, 1117, 1, 0, 0, 0),
+(82357, 1117, 0, 0, 0, 0),
+(82358, 1117, 1, 0, 0, 0),
+(82359, 1117, 0, 0, 0, 0),
+(82360, 1117, 0, 0, 0, 0),
 (82620, 119, 0, 0, 1, 0),
 (82621, 119, 0, 0, 1, 0),
 (84643, 119, 0, 0, 1, 0);
@@ -188,8 +160,7 @@ INSERT INTO `quest_objectives_completion_effect` (`ObjectiveID`, `ConversationID
 (461615, 982359, 0, 0);
 
 -- Spawns: points seen in the area (Wowhead) and the quest's own point for Benvis Bladespatter; heights are the ground's. Facings,
--- wandering and respawn times are estimates. The cultists already standing on Swiftclaw Terrace return as fast.
-UPDATE `creature` SET `spawntimesecs` = 120 WHERE `guid` BETWEEN 99887021 AND 99887057 AND `id` IN (236576, 236578, 236579, 236580, 236581);
+-- wandering and respawn times are estimates.
 DELETE FROM `creature` WHERE `guid` BETWEEN 99930000 AND 99930199;
 INSERT INTO `creature` (`guid`, `id`, `map`, `spawnDifficulties`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `curHealthPct`, `MovementType`) VALUES
 (99930000, 236581, 0, '0', 1, 5224.50, -6386.50, 181.66, 2.03, 120, 4, NULL, 1),

@@ -36,7 +36,7 @@ DELETE FROM `creature` WHERE `guid` IN (99886000, 99886001, 99886002, 99886003, 
 INSERT INTO `creature` (`guid`, `id`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`) VALUES
 (99886000, 236590, 1, 5331.55, -6636.17, 181.322, 0, 300),
 (99886001, 236591, 1, 5283.17, -6405.86, 194.933, 0, 300),
-(99886002, 237301, 0, 5325.11, -6116.74, 257.138, 0, 300),
+(99886002, 237301, 0, 5325.11, -6116.74, 255.8, 0, 300),
 (99886003, 244479, 1, 4219.37, -7559.1, 168.006, 5.51658, 300),
 (99886004, 244562, 1, 4418.54, -7577.93, 164.439, 1.87435, 300),
 (99886005, 245512, 0, 7206.91, -8574.01, 144.552, 0, 300),
@@ -88,9 +88,9 @@ INSERT INTO `creature_template_gossip` (`CreatureID`, `MenuID`) VALUES
 DELETE FROM `gossip_menu` WHERE `MenuID` IN (10236590, 10236591, 10236659, 10237301, 10240216, 10240975, 10242464, 10244479, 10244562, 10244591, 10245512, 10245589, 10245646, 10245664, 10247201, 10247254, 10250068, 10253326, 10253604, 10254719, 10254828, 10254830, 10254834, 10254842);
 INSERT INTO `gossip_menu` (`MenuID`, `TextID`) VALUES
 (10236590, 10236590),
-(10236591, 16777215),
+(10236591, 10236591),
 (10236659, 16777215),
-(10237301, 16777215),
+(10237301, 10237301),
 (10240216, 16777215),
 (10240975, 16777215),
 (10242464, 16777215),
@@ -140,6 +140,10 @@ INSERT INTO `gossip_menu_option` (`MenuID`, `GossipOptionID`, `OptionID`, `Optio
 (10254834, 137196, 0, 'Elder Doru wants to know if your barriers are holding.', 1),
 (10254842, 137198, 0, 'Elder Doru wants to know if your barriers are holding.', 1);
 
+INSERT INTO `gossip_menu_option` (`MenuID`, `GossipOptionID`, `OptionID`, `OptionText`, `Flags`, `ActionMenuID`) VALUES
+(10237301, 99237301, 1, 'Who are Akil\'zon and Halazzi?', 0, 99237301),
+(10237301, 99237302, 2, 'Why is your staff important?', 0, 99237302);
+
 DELETE FROM `npc_text` WHERE `ID`=10236590;
 INSERT INTO `npc_text` (`ID`, `Probability0`, `BroadcastTextID0`) VALUES
 (10236590, 1, 283675);
@@ -151,12 +155,15 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (236140, 0, 102, 0, 59, 1, 0, 0, 0, 0, 33, 245697, 0, 0, 0, 18, 30, 'Quest talk - Zul\'jarra - On stay timer - Credit the players still near'),
 (236590, 0, 0, 1, 62, 10236590, 0, 0, 0, 0, 72, 0, 0, 0, 0, 7, 0, 'Quest talk - Elder Doru - On gossip option 0 - Close gossip'),
 (236590, 0, 1, 0, 61, 0, 0, 0, 0, 0, 33, 236590, 0, 0, 0, 7, 0, 'Quest talk - Elder Doru - On link - Credit of quest 86719'),
+(236590, 0, 10, 0, 62, 10236590, 0, 0, 0, 0, 143, 978617, 0, 0, 0, 7, 0, 'Quest talk - Elder Doru - On gossip option 0 - Start \'I hope Zul\'jan brought more lightwood back\''),
 (236591, 0, 0, 1, 62, 10236591, 0, 0, 0, 0, 72, 0, 0, 0, 0, 7, 0, 'Quest talk - Torundo the Grizzled - On gossip option 0 - Close gossip'),
 (236591, 0, 1, 0, 61, 0, 0, 0, 0, 0, 33, 236591, 0, 0, 0, 7, 0, 'Quest talk - Torundo the Grizzled - On link - Credit of quest 86719'),
+(236591, 0, 10, 0, 62, 10236591, 0, 0, 0, 0, 143, 978618, 0, 0, 0, 7, 0, 'Quest talk - Torundo the Grizzled - On gossip option 0 - Start \'Thanks for clearing de way\''),
 (236659, 0, 0, 1, 62, 10236659, 0, 0, 0, 0, 72, 0, 0, 0, 0, 7, 0, 'Quest talk - Zul\'jarra - On gossip option 0 - Close gossip'),
 (236659, 0, 1, 0, 61, 0, 0, 0, 0, 0, 33, 252125, 0, 0, 0, 7, 0, 'Quest talk - Zul\'jarra - On link - Credit of quest 86723'),
 (237301, 0, 0, 1, 62, 10237301, 0, 0, 0, 0, 72, 0, 0, 0, 0, 7, 0, 'Quest talk - Loa Speaker Kinduru - On gossip option 0 - Close gossip'),
 (237301, 0, 1, 0, 61, 0, 0, 0, 0, 0, 33, 237301, 0, 0, 0, 7, 0, 'Quest talk - Loa Speaker Kinduru - On link - Credit of quest 86719'),
+(237301, 0, 10, 0, 62, 10237301, 0, 0, 0, 0, 143, 978619, 0, 0, 0, 7, 0, 'Quest talk - Loa Speaker Kinduru - On gossip option 0 - Start \'I need my staff\''),
 (240033, 0, 100, 0, 10, 1, 20, 1000, 1000, 1, 33, 245600, 0, 0, 0, 7, 0, 'Quest talk - Zul\'jarra - A player on quest 86684 within 20 yd - Arrival credit'),
 (240216, 0, 0, 1, 62, 10240216, 0, 0, 0, 0, 72, 0, 0, 0, 0, 7, 0, 'Quest talk - Zul\'jarra - On gossip option 0 - Close gossip'),
 (240216, 0, 1, 0, 61, 0, 0, 0, 0, 0, 33, 240934, 0, 0, 0, 7, 0, 'Quest talk - Zul\'jarra - On link - Credit of quest 86683'),
