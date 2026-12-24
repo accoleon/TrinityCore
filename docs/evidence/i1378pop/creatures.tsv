@@ -56,14 +56,14 @@ entry	name	classification	wowhead points	spawns	note
 254155	Vilescar Slasher	0	10	9	
 254156	Murkfen Bonesmasher	0	30	27	
 254158	Murkfen Mystic	0	26	24	
-254167	Enraged Amazard	0	14	14	
+254167	Enraged Amazard	0	14	13	
 254288	Vilescar Tyrant	1	6	6	
 254290	Vilescar Serpent-Seer	1	11	5	
 254293	Vilescar Stalker	0	8	8	
 254351	Vilescar Harrier	0	10	9	
 254389	Memory of Empire	0	0	0	quest vision
 254469	Smrglemrgl	0	2	1	
-254601	Vilescar Spitespitter	1	6	4	
+254601	Vilescar Spitespitter	1	6	5	
 254611	Murkfen Mystic	0	3	0	three places or fewer and never looted: a quest or event brings it
 254612	Murkfen Raider	0	2	0	three places or fewer and never looted: a quest or event brings it
 254641	Lonely Beast	0	1	1	
@@ -256,7 +256,7 @@ entry	name	classification	wowhead points	spawns	note
 265365	Bygone Scout	0	2	0	
 265515	Revenant Prey	0	0	0	owned by another file
 265566	Servant of Ral'kala	0	0	0	owned by another file
-265672	Acidburned Osprey	0	21	19	
+265672	Acidburned Osprey	0	21	17	
 265963	Blisterfang Courser	1	10	8	
 265964	Blisterfang Bone-Harvester	1	9	9	
 265968	Writhing Bonechewer	0	10	10	
@@ -291,7 +291,7 @@ entry	name	classification	wowhead points	spawns	note
 270261	Writhing Bonechewer	0	11	10	
 270767	Newborn Snake	0	0	0	summoned
 270768	Summoned Cobra	None	0	0	summoned
-271067	Ravenous Seabird	0	5	4	
+271067	Ravenous Seabird	0	5	1	
 271689	Hunted Remnant	0	0	0	prey
 272486	Vilescar Ambusher	0	4	4	
 272920	Vilescar Tyrant	1	5	4	
@@ -336,8 +336,13 @@ entry	name	classification	wowhead points	spawns	note
 265340	Vilescar Nestguard	(43.4, 29.7)	no server floor within 4 yd of 143.0
 265365	Bygone Scout	(73.4, 64.1)	no server floor within 4 yd of 44.6
 265365	Bygone Scout	(73.5, 64.3)	no server floor within 4 yd of 44.9
+265672	Acidburned Osprey	(31.6, 56.8)	a bird over slime or water
 265672	Acidburned Osprey	(44.2, 64.8)	no server floor within 4 yd of 177.6
 265672	Acidburned Osprey	(45.6, 73)	no server floor within 4 yd of 217.9
+265672	Acidburned Osprey	(50.2, 70.3)	a bird over slime or water
 269765	Quartermaster Inktail	(51.8, 51.1)	no dry level ground within 10 yd
 270222	Master Grenadier Birdie	(50.4, 49.2)	no dry level ground within 10 yd
+271067	Ravenous Seabird	(62.1, 41)	a bird over slime or water
+271067	Ravenous Seabird	(62.4, 36.9)	a bird over slime or water
 271067	Ravenous Seabird	(62.8, 41.6)	no dry level ground within 10 yd
+271067	Ravenous Seabird	(63, 41)	a bird over slime or water

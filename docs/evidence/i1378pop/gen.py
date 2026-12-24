@@ -59,6 +59,15 @@ def spot(x, y, swim, zref, slope=1.8):
             return px, py, z, w
     return None
 
+DRY = pickle.load(open('dry.pkl', 'rb'))  # the polygons a hunter walks to without crossing slime
+BIRDS = {258511, 265672, 271067}
+def dry(x, y, z):
+    n = min(geo.layers(x, y), key=lambda l: abs(l[0] - z), default=None); return bool(n) and abs(n[0] - z) < 4 and (n[2], n[3]) in DRY
+def drier(x, y, z):
+    for r in range(3, 21, 3):
+        for k in range(12):
+            a = k * math.pi / 6; s = spot(x + r * math.cos(a), y + r * math.sin(a), False, z)
+            if s and abs(s[2] - z) < 12 and dry(*s[:3]): return s
 rows, dropped, stats = [], [], []
 used = []
 for i in sorted(npcs):
@@ -87,6 +96,10 @@ for i in sorted(npcs):
         s = spot(x, y, i in SWIM, sorted(near)[len(near) // 2] if near else None)
         if not s and single: s = spot(x, y, False, None, 4)
         if not s: dropped.append((i, name, src[k], 'no dry level ground within 10 yd' if i not in SWIM else 'no deep water within 10 yd')); continue
+        if i not in SWIM and i != 268049 and not dry(*s[:3]):
+            s2 = drier(*s[:3])
+            if not s2 and i in BIRDS: dropped.append((i, name, src[k], 'a bird over slime or water')); continue
+            s = s2 or s
         px, py, pz, w = s; tries = 0
         while any(math.dist((px, py), u[:2]) < 3.5 for u in used) and tries < 12:
             tries += 1; a = tries * 0.9; s2 = spot(s[0] + 4.5 * math.cos(a), s[1] + 4.5 * math.sin(a), i in SWIM, pz)
@@ -112,6 +125,19 @@ w("""-- The hostile creatures of The Coiled Isle: spawns, hostility, level, abil
 -- Estimates: ability timers, orientation, wander distance, respawn times and the immunity to nothing special of the rares.
 -- Abilities, average money, drop and skinning shares: Wowhead. A value from no source is marked "estimate".
 """.replace(' and the immunity to nothing special of the rares', ''))
+NEW = [i for i in ids if i in (261135, 261138, 261139, 261162, 261163, 261169, 261170, 262282, 263377, 266109)]  # not in the creature data
+if NEW:
+    N = ','.join(map(str, NEW)); T = []; D = []; M = []
+    for i in NEW:
+        n = npcs[i]; c = n.get('classification') or 0; h = page(i)['html']
+        T.append("(%d,%s,%d,%d,1)" % (i, q(n['displayName']), n['type'], c)); D.append("(%d,0,5381,11,%d)" % (i, 5 if c == 1 else 1))
+        m = re.search(r'"id":"models".{0,120}?"data":(\[.*?\])', h)
+        mod = [d['npcmodel'] for d in json.loads(m[1])] if m else [int(re.search(r'dataset\.displayId = (\d+)', h)[1])]
+        M += ["(%d,%d,%d,1,1)" % (i, k, d) for k, d in enumerate(mod[:8])]
+    w("-- Creatures the data does not have: name, type, rank and display from Wowhead; the health modifiers (elite 5, else 1) are estimates\n")
+    w("DELETE FROM `creature_template` WHERE `entry` IN (%s);\nINSERT INTO `creature_template` (`entry`,`name`,`type`,`Classification`,`unit_class`) VALUES\n%s;\n" % (N, ',\n'.join(T)))
+    w("DELETE FROM `creature_template_difficulty` WHERE `Entry` IN (%s);\nINSERT INTO `creature_template_difficulty` (`Entry`,`DifficultyID`,`ContentTuningID`,`HealthScalingExpansion`,`HealthModifier`) VALUES\n%s;\n" % (N, ',\n'.join(D)))
+    w("DELETE FROM `creature_template_model` WHERE `CreatureID` IN (%s);\nINSERT INTO `creature_template_model` (`CreatureID`,`Idx`,`CreatureDisplayID`,`DisplayScale`,`Probability`) VALUES\n%s;\n\n" % (N, ',\n'.join(M)))
 w("UPDATE `creature_template` SET `faction` = 14 WHERE `entry` IN (%s);\n" % L)
 for c, t in ((1, 'elite'), (2, 'rare elite'), (4, 'rare')):
     e = [i for i in ids if (npcs[i].get('classification') or 0) == c]
@@ -120,6 +146,9 @@ e = [i for i in ids if npcs[i].get('classification') is None]
 if e: w("UPDATE `creature_template` SET `Classification` = 6 WHERE `entry` IN (%s); -- minor creatures, no rank on Wowhead\n" % ','.join(map(str, e)))
 w("-- 5381 is the ContentTuning of the zone (AreaTable 16365)\nUPDATE `creature_template_difficulty` SET `ContentTuningID` = 5381 WHERE `DifficultyID` = 0 AND `Entry` IN (%s);\n" % L)
 
+w("-- Swimmers: 0x10000000 can swim, 0x40000 keeps the fish in the water\n")
+w("UPDATE `creature_template_difficulty` SET `StaticFlags1` = `StaticFlags1` | 268435456 WHERE `DifficultyID` = 0 AND `Entry` IN (%s);\n" % ','.join(map(str, sorted(SWIM & set(ids)))))
+w("UPDATE `creature_template_difficulty` SET `StaticFlags1` = `StaticFlags1` | 262144 WHERE `DifficultyID` = 0 AND `Entry` IN (257288,257289,263385,263393,265331,265339);\n")
 w("\nDELETE FROM `creature` WHERE `guid` BETWEEN %d AND %d;\n" % (GUID, GUID + 2999))
 w("INSERT INTO `creature` (`guid`,`id`,`map`,`spawnDifficulties`,`position_x`,`position_y`,`position_z`,`orientation`,`spawntimesecs`,`wander_distance`,`MovementType`,`VerifiedBuild`) VALUES\n")
 w(',\n'.join("(%d,%d,0,'0',%.2f,%.2f,%.2f,%.2f,%d,%d,%d,0)" % (g, i, x, y, z, a, rs, wd, wd > 0) for g, i, x, y, z, a, rs, wd, nm, c in rows) + ';\n')
