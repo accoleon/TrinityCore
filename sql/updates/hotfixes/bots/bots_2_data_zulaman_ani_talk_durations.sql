@@ -1,5 +1,5 @@
 -- How long the lines of Ani's quest line in Zul'Aman (92450-92453) are spoken. Neither the client's data nor a hotfix has a length for
--- them, and a line without one is over before it is seen. The lengths are estimates: 50 ms a letter, which gives the talks the length
+-- them, and without one the lines of a talk follow each other at once. The lengths are estimates: 50 ms a letter, which gives the talks the length
 -- they have on retail.
 DELETE FROM `broadcast_text_duration` WHERE `BroadcastTextID` IN (302273, 302421, 302422, 302423, 302450, 303870, 303988, 303989, 303990, 303993, 303994, 303996, 303999, 304002, 304502, 304503, 304504, 304505, 304507, 304508, 304509, 304510, 304513);
 INSERT INTO `broadcast_text_duration` (`ID`, `Locale`, `Duration`, `BroadcastTextID`, `VerifiedBuild`) VALUES
