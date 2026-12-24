@@ -4183,6 +4183,19 @@ namespace
         return BotPatrolRules::MovesFight(fight);
     }
 
+    /// Whether a creature the party kills first where it stands fights within the stand's reach of \a tank.
+    bool KillsOnTheSpot(Player* tank, Run const& run)
+    {
+        auto const stands = [&](Creature const* creature)
+        {
+            return creature && creature->IsAlive() && !creature->isMoving() && BotInstanceController::IsKillFirst(tank->GetMapId(), creature->GetEntry())
+                && tank->GetExactDist2d(creature) <= STAND_ANCHOR_YD;
+        };
+        return std::ranges::any_of(run.Pack, [&](ObjectGuid const& guid)
+            { Creature* const creature = ObjectAccessor::GetCreature(*tank, guid); return stands(creature) && BotDungeonMgr::FightsParty(creature, tank->GetGroup()); })
+            || std::ranges::any_of(tank->GetThreatManager().GetThreatenedByMeList(), [&](auto const& entry) { return stands(entry.second->GetOwner()); });
+    }
+
     /// Whether the patrols leave the stand lane's step to (\a x, \a y, \a z) open (`BotPatrolRules::StepKeepsClear`).
     bool PatrolKeeps(Player* tank, BotTankOrders::StandStepState const& state, uint32 now, float x, float y, float z, bool leaves)
     {
@@ -4239,8 +4252,13 @@ bool BotPullApproachOrders::PatrolStep(BotInstanceController& controller, Player
                 return std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) != run.Pack.end() || BotDungeonMgr::FightsParty(creature, group)
                     || std::find(run.Chain.ChainOrder.begin(), run.Chain.ChainOrder.end(), creature->GetGUID()) != run.Chain.ChainOrder.end();
             }, 0.0f, leftSec);
+        float const untilSec = state.PatrolWatch.ToSec;
+        state.PatrolWatch.ToSec = BotPatrolRules::LookEnd(state.PatrolWatch.FromSec, untilSec, KillsOnTheSpot(tank, run));
         Creature* patrol = nullptr;
         state.PatrolSec = BotPatrolOrders::ReachedAt(tank, state.PatrolWatch, tank->GetPositionX(), tank->GetPositionY(), tank->GetPositionZ(), &patrol, true);
+        // One comes within the stay: the tank goes to a place that is clear for the rest of the fight.
+        if (state.PatrolSec >= 0.0f)
+            state.PatrolWatch.ToSec = untilSec;
         bool const holds = state.PatrolMoves && BotPatrolOrders::ReachedAt(tank, state.PatrolWatch, state.PatrolSpot.GetPositionX(),
             state.PatrolSpot.GetPositionY(), state.PatrolSpot.GetPositionZ(), nullptr, true) < 0.0f;
         if (state.PatrolSec < 0.0f)

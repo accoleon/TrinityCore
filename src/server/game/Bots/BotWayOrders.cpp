@@ -249,14 +249,21 @@ namespace
     {
         Row(bot, run, member, result, body, nullptr);
         std::vector<uint64> letGo = std::move(member.LetGo);
-        uint32 const letGoMs = member.LetGoMs, backMs = member.BackMs, outMs = member.OutMs;
+        uint32 const letGoMs = member.LetGoMs, backMs = member.BackMs, outMs = member.OutMs, narrowMs = member.NarrowMs;
         member = Member();
+        member.NarrowMs = narrowMs;
         member.BackMs = backMs;
         member.OutMs = outMs;
         member.LetGo = std::move(letGo);
         member.LetGoMs = letGoMs;
         BotSteer::Forget(bot->GetGUID());
         return false;
+    }
+
+    /// Whether \a member passes the creatures on no pull at the nearer berth now.
+    bool PassesNarrow(Member const& member, uint32 now)
+    {
+        return member.NarrowMs && getMSTimeDiff(member.NarrowMs, now) < BotWayRules::NARROW_MS;
     }
 
     void Stand(Player* bot)
@@ -328,7 +335,9 @@ namespace
         for (BotWayRules::Step const& end : BotWayRules::WaysOut(unpulled, here))
             if (float z = end.Z; WalksClear(bot, unpulled, member, now, end.X, end.Y, z, 0.5f))
             {
+                uint32 const narrowMs = member.NarrowMs;
                 member = Member();
+                member.NarrowMs = narrowMs;
                 member.SinceMs = member.OutMs = now ? now : 1;
                 member.Out = true;
                 member.Walk = walking ? "point" : "stand";
@@ -477,7 +486,9 @@ bool BotWayOrders::Owns(Player* bot)
     if ((!own || member.Out || member.Holds) && getMSTimeDiff(member.OutTestMs, now) >= TEST_MS)
     {
         member.OutTestMs = now;
-        if (WalksOut(*entry.Controller(), bot, run, member, Bodies(bot, run, now), now, walking, errand != 0))
+        std::vector<Body> const& round = Bodies(bot, run, now);
+        if (WalksOut(*entry.Controller(), bot, run, member,
+            PassesNarrow(member, now) ? BotWayRules::Narrowed(round, BotCorridorRules::UNPLANNED_MARGIN_YD) : round, now, walking, errand != 0))
             return true;
         if (own && !member.SinceMs)
             return false;
@@ -551,7 +562,10 @@ bool BotWayOrders::Owns(Player* bot)
         if (!own && !goal && LeadsAlongCorridor(bot, run, member, others, errand, now))
             return true;
     }
-    std::vector<Body> const& bodies = puller ? others : unpulled;
+    bool const narrow = !puller && PassesNarrow(member, now);
+    if (narrow)
+        others = BotWayRules::Narrowed(unpulled, BotCorridorRules::UNPLANNED_MARGIN_YD);
+    std::vector<Body> const& bodies = puller || narrow ? others : unpulled;
     if (bodies.empty())
         return own ? Release(bot, run, member, "clear") : false;
     auto const counts = CountsFor(bot, member, now);
@@ -688,6 +702,12 @@ bool BotWayOrders::Owns(Player* bot)
         ++tried;
         if (float z = (*it)[2]; WalksClear(bot, bodies, member, now, (*it)[0], (*it)[1], z, BotWayRules::MARGIN_YD) && goesOn((*it)[0], (*it)[1], z))
             return walk("trail", (*it)[0], (*it)[1], z, BotWayRules::MARGIN_YD);
+    }
+    // Nor does the tank's trail lead past it at the wider berth: the walk is issued again and looked at with the nearer one.
+    if (!puller && !narrow && blocker.Unplanned && !blocker.Walks() && first.AtYd <= BotWayRules::HOLD_YD)
+    {
+        member.NarrowMs = now ? now : 1;
+        return Release(bot, run, member, "narrow", &blocker);
     }
     // The way over the floor round every creature that stands: it leads out of a pocket no single point leads out of.
     if (!into && !member.WalkedAt && !blocker.Walks() && (puller || first.AtYd <= BotWayRules::HOLD_YD)

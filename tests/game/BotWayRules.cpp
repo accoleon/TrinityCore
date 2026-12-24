@@ -359,3 +359,21 @@ TEST_CASE("Way: who leaves the reach of a creature that waits", "[botway]")
     CHECK_FALSE(LeavesReach(true, false, true, true, false));
     CHECK_FALSE(LeavesReach(false, false, false, true, false));
 }
+
+TEST_CASE("Way: a member with no way round a creature on no pull passes it at the margin round any other", "[botway]")
+{
+    constexpr float AGGRO = 16.5f, EXTRA = 3.0f;
+    Body unplanned = Standing(1, 0.0f, 0.0f, AGGRO + MARGIN_YD + EXTRA);
+    unplanned.Unplanned = true;
+    Body const planned = Standing(2, 200.0f, 0.0f, AGGRO + MARGIN_YD);
+    std::vector<Body> const wide{ unplanned, planned };
+    std::vector<Body> const narrow = Narrowed(wide, EXTRA);
+    // The tank's walk 20 yd off it is shut at the wider berth alone.
+    std::vector<Step> const way{ { -30.0f, 20.0f, 0.0f }, { 30.0f, 20.0f, 0.0f } };
+    CHECK(FirstMeeting(way, 7.0f, wide, Always).Body == 0);
+    CHECK(FirstMeeting(way, 7.0f, narrow, Always).Body < 0);
+    // Its aggro radius and the margin stay shut, and no other creature's reach changes.
+    CHECK(FirstMeeting({ { -30.0f, 18.0f, 0.0f }, { 30.0f, 18.0f, 0.0f } }, 7.0f, narrow, Always).Body == 0);
+    CHECK(narrow[0].Radius >= AGGRO + MARGIN_YD);
+    CHECK(narrow[1].Radius == planned.Radius);
+}

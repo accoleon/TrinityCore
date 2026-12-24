@@ -1053,6 +1053,7 @@ private:
             uint32 OutTestMs = 0;
             uint32 CorridorMs = 0;      // the last search for a way along the corridor
             bool ByPatrol = false;      // it holds for a patrol
+            uint32 NarrowMs = 0;        // it found no way round a creature on no pull at the wider berth since then (`BotWayRules::NARROW_MS`)
         };
         struct WayState
         {

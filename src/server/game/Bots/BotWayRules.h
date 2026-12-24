@@ -147,6 +147,18 @@ namespace BotWayRules
         float Margin() const { return Walks() ? PATROL_MARGIN_YD : MARGIN_YD; }
     };
 
+    /// A member with no way round a creature on no pull passes it at its reach and the margin round any other for this long: the wider berth is
+    /// for a walk that has the room.
+    constexpr uint32 NARROW_MS = 10000;
+    /// \a bodies with the \a extraYd of the wider berth taken off the creatures that have it.
+    inline std::vector<Body> Narrowed(std::vector<Body> bodies, float extraYd)
+    {
+        for (Body& body : bodies)
+            if (body.Unplanned && !body.Walks())
+                body.Radius -= extraYd;
+        return bodies;
+    }
+
     struct Step
     {
         float X = 0.0f;

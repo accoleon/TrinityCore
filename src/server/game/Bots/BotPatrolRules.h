@@ -182,6 +182,15 @@ namespace BotPatrolRules
         return thereSec < 0.0f || (hereSec >= 0.0f && (leaves ? thereSec >= hereSec : thereSec > hereSec));
     }
 
+    /// How long the tank stays at a creature the party kills where it stands, the walk away from it included.
+    constexpr float STAY_SEC = 12.0f;
+    /// Until when a stand's patrols are looked at: to the end of the fight (\a untilSec), or, while such a creature lives (\a stays), to the end of
+    /// that stay. Its place need not be clear for the whole fight: the tank leaves it after the kill, and before the patrol comes.
+    constexpr float LookEnd(float fromSec, float untilSec, bool stays)
+    {
+        return stays && fromSec + STAY_SEC < untilSec ? fromSec + STAY_SEC : untilSec;
+    }
+
     /// What a fight does about a patrol that comes to it: nothing comes, it moves to a clear place, a member holds the patrol, or
     /// neither can be done and the party takes it on.
     enum class FightAnswer : uint8 { Stays, Moves, Holds, Takes };

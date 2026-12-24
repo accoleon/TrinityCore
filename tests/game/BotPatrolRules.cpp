@@ -252,6 +252,29 @@ TEST_CASE("BotPatrolRules: a gather beside a patrol's walk is fought at its last
     REQUIRE(StandChance(NearestOf(track, lastPack.X, lastPack.Y, 0.0f, FIGHT_SEC, Sees).Yd, AGGRO + 8.0f, REACH) == 0.0f);
 }
 
+TEST_CASE("BotPatrolRules: the tank goes to an effigy beside a patrol's walk while the patrol is away", "[bots][patrol]")
+{
+    std::vector<TrackPoint> const track = TracedPatrol(200.0f);
+    Point const clearPlace{ 4125.6f, -5127.4f }, effigy{ 4144.3f, -5124.6f };
+    auto const steps = [&](float nowSec, bool stays)
+    {
+        float const until = LookEnd(nowSec, nowSec + 80.0f, stays);
+        return StepKeepsClear(NoticedAt(track, clearPlace, nowSec, until), NoticedAt(track, effigy, nowSec, until), false);
+    };
+    uint32 open = 0, whole = 0;
+    for (float sec = 0.0f; sec < 87.0f; sec += 1.0f)
+    {
+        open += steps(sec, true);
+        whole += steps(sec, false);
+        // It is never there with the patrol: a step taken leaves the stay's length before it comes.
+        if (steps(sec, true))
+            CHECK(NoticedAt(track, effigy, sec, sec + STAY_SEC) < 0.0f);
+    }
+    REQUIRE(whole == 0);
+    REQUIRE(open > 20);
+    REQUIRE(LookEnd(5.0f, 10.0f, true) == 10.0f);
+}
+
 TEST_CASE("BotPatrolRules: the logged stands by the last pack are clear of the patrol at every point of its walk", "[bots][patrol]")
 {
     for (std::size_t from = 0; from < 8; ++from)
