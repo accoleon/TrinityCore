@@ -44,24 +44,36 @@ namespace
 
     struct Den
     {
-        std::map<uint32, Flags> Of;     // per entry, after every migration in file order
-        std::set<uint32> Spawned;       // the entries the migrations spawn
+        std::map<uint32, Flags> Of;     // per entry, after every file in name order
+        std::set<uint32> Spawned;       // the entries the files spawn
     };
 
     Den ReadDen()
     {
         namespace fs = std::filesystem;
-        fs::path const dir = fs::path(BOT_ROTATIONS_DIR) / "../../../sql/updates/world/master";
+        fs::path const dir = fs::path(BOT_ROTATIONS_DIR) / "../../../sql/updates/world/bots";
         std::vector<fs::path> files;
         for (fs::directory_entry const& file : fs::directory_iterator(dir))
             if (file.path().filename().string().find("den_of_nalorakk") != std::string::npos)
                 files.push_back(file.path());
         std::sort(files.begin(), files.end());
 
-        std::regex const update(R"(UPDATE `creature_template_difficulty` SET ([^;]*StaticFlags[^;]*) WHERE `Entry` ?(?:=|IN) ?\(?([\d, ]+)\)?)");
-        std::regex const bits(R"(`StaticFlags([14])` ?= ?`StaticFlags\1` ?(\||& ~) ?(0x[0-9A-Fa-f]+))");
-        std::regex const spawn(R"(\(@CGUID\+\d+, ?(\d+), ?2825,)");
-        std::regex const number(R"(\d+)");
+        std::regex const update(R"(UPDATE `creature_template_difficulty` SET ([^;]*StaticFlags[^;]*) WHERE `Entry` ?= ?(\d+))");
+        std::regex const flag(R"(`StaticFlags([14])` ?= ?(\d+))");
+        std::regex const insert(R"(INSERT INTO `(creature_template_difficulty|creature)` \(([^)]*)\) VALUES([^;]*);)");
+        std::regex const row(R"(\(([^()]*)\))");
+        // The words of a list of columns or values, without quotes and blanks.
+        auto const words = [](std::string const& list)
+        {
+            std::vector<std::string> out;
+            std::stringstream in(list);
+            for (std::string word; std::getline(in, word, ',');)
+            {
+                std::erase_if(word, [](char c) { return c == ' ' || c == '`' || c == '\n'; });
+                out.push_back(word);
+            }
+            return out;
+        };
         Den den;
         for (fs::path const& file : files)
         {
@@ -73,18 +85,36 @@ namespace
             std::string const sql = text.str();
             for (std::sregex_iterator it(sql.begin(), sql.end(), update), end; it != end; ++it)
             {
-                std::string const sets = (*it)[1], entries = (*it)[2];
-                for (std::sregex_iterator entry(entries.begin(), entries.end(), number); entry != end; ++entry)
-                    for (std::sregex_iterator bit(sets.begin(), sets.end(), bits); bit != end; ++bit)
-                    {
-                        Flags& flags = den.Of[uint32(std::stoul(entry->str()))];
-                        uint32& value = (*bit)[1] == "1" ? flags.One : flags.Four;
-                        uint32 const mask = uint32(std::stoul((*bit)[3], nullptr, 16));
-                        value = (*bit)[2] == "|" ? value | mask : value & ~mask;
-                    }
+                std::string const sets = (*it)[1];
+                Flags& flags = den.Of[uint32(std::stoul((*it)[2]))];
+                for (std::sregex_iterator bit(sets.begin(), sets.end(), flag); bit != end; ++bit)
+                    ((*bit)[1] == "1" ? flags.One : flags.Four) = uint32(std::stoul((*bit)[2]));
             }
-            for (std::sregex_iterator it(sql.begin(), sql.end(), spawn), end; it != end; ++it)
-                den.Spawned.insert(uint32(std::stoul((*it)[1])));
+            for (std::sregex_iterator it(sql.begin(), sql.end(), insert), end; it != end; ++it)
+            {
+                std::vector<std::string> const columns = words((*it)[2]);
+                auto const at = [&](char const* name) { return std::size_t(std::find(columns.begin(), columns.end(), name) - columns.begin()); };
+                bool const spawns = (*it)[1] == "creature";
+                std::size_t const entry = at(spawns ? "id" : "Entry"), one = at("StaticFlags1"), four = at("StaticFlags4"), map = at("map");
+                std::string const rows = (*it)[3];
+                for (std::sregex_iterator r(rows.begin(), rows.end(), row); r != end; ++r)
+                {
+                    std::vector<std::string> const values = words((*r)[1]);
+                    if (entry >= values.size())
+                        continue;
+                    uint32 const of = uint32(std::stoul(values[entry]));
+                    if (spawns)
+                    {
+                        if (map < values.size() && values[map] == "2825")
+                            den.Spawned.insert(of);
+                        continue;
+                    }
+                    if (one < values.size())
+                        den.Of[of].One = uint32(std::stoul(values[one]));
+                    if (four < values.size())
+                        den.Of[of].Four = uint32(std::stoul(values[four]));
+                }
+            }
         }
         return den;
     }
