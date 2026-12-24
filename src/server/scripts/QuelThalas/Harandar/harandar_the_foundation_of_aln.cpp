@@ -28,7 +28,7 @@
 
 namespace Scripts::QuelThalas::Harandar::FoundationOfAln
 {
-// 1226916, 1227658, 1239460, 1239461 - Placing
+// 1226916 - Placing
 // 1226993, 1226996 - Syncing
 // These spells hit only their caster, so the clicked creature's script never sees them. The nearest creature that offers the caster
 // this spell on a click is the clicked one: its script gets the spell's hit. This runs before the spell's own kill credit, after which

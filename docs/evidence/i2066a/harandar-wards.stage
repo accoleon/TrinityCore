@@ -1,19 +1,26 @@
-# The wards of 86861 on the RestedXP guide: two bots and a client character at Amarakk (237284) with the campaign quests before it rewarded.
+# The rift half of the quest line: four bots and a client character at Amarakk (237284), the campaign quests up to 86858 rewarded
+# and none after it accepted.
 defaults
   level 85
   gear provision dps normal
   goal questing
   quests rewarded 91281 88719 86769 86770 86780 89271 86805 89012 86806 86807 91274 86834 86811 86848 86849 86850 86852 86733 86734 86735 86736 94993 94871 86737 86738 86739 86740 86741 86743 86742 86744 86745 86621 86624 86623 90907 86622 86626 90493 86632 90509 90494 86781 86634 86633 86635 86636 86637 86639 86638 86640 86641 86642 86643 86644 86646 86647 86648 86649 86650 86708 86710 90749 86868 86711 86719 86717 86716 86721 86715 86718 86712 86720 86722 86723 86652 86653 86654 86655 89334 86656 86809 86657 86658 86660 86659 92084 86661 86808 86663 86664 86665 90772 86666 86681 86682 91958 86683 86684 86686 86687 86685 91001 86692 86693 91062 91087 89402 86899 86900 86901 86929 86907 86911 90094 90095 86912 86913 86956 86914 86910 89034 86973 86942 86944 86930 86864 86836 86851 86855 86856 86857 86858
-  quest 86859 complete
-  quest 86860 complete
-  quest 86861 held
-  route "RestedXP Midnight\a) Harandar Route 2" step 23
+
+bot Wardzel nightelf female druid balance
+  at 2694 -363 -1043 714.6
+  route "Leveling Guides\Midnight (80-90)\Story Campaigns\Harandar (Story Only)" step 80
+
+bot Wardzor orc male warrior arms
+  at 2694 -367 -1045 714.6
+  route "Leveling Guides\Midnight (80-90)\Story Campaigns\Harandar (Story Only)" step 80
 
 bot Wardrhu human female priest shadow
   at 2694 -365 -1044 714.6
+  route "RestedXP Midnight\a) Harandar Route 2" step 21
 
 bot Wardrtr troll male mage frost
   at 2694 -366 -1046 714.6
+  route "RestedXP Midnight\a) Harandar Route 2" step 21
 
 bot Wardcli human male paladin retribution
   goal none
