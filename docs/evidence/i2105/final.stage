@@ -1,0 +1,99 @@
+# item 2105: final build
+defaults
+  goal questing
+
+bot Migaax human male paladin retribution 84
+  gear provision dps
+  quest 88987 held
+  at 0 6483.2 -6252.1 353.6
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 213
+
+bot Migabx human male paladin retribution 84
+  gear provision dps
+  quest 87256 held
+  at 0 5373.4 -7066.5 193.9
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 170
+
+bot Migacx human male paladin retribution 84
+  gear provision dps
+  quest 89503 held
+  at 0 3882.3 -7798.6 160.7
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 87
+
+bot Migadx human male paladin retribution 84
+  gear provision dps
+  quest 93180 held
+  at 0 6384.1 -8359.1 29.4
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 323
+
+bot Migaex human male paladin retribution 81
+  gear provision dps
+  quest 91288 held
+  at 0 8995.7 -3861.0 24.6
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 108
+
+bot Migafx human male paladin retribution 87
+  gear provision dps
+  quest 90467 held
+  at 2694 1005.6 -1559.8 1073.4
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Harandar (Full Zone)" step 219
+
+bot Migagx human male paladin retribution 87
+  gear provision dps
+  quest 91586 held
+  at 2694 1313.5 606.0 1335.9
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Harandar (Full Zone)" step 183
+
+bot Migahx human male paladin retribution 87
+  gear provision dps
+  quest 91359 held
+  at 2694 1058.9 -1169.0 1074.6
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Harandar (Full Zone)" step 289
+
+bot Migaix human male paladin retribution 87
+  gear provision dps
+  quest 90468 held
+  at 2694 959.2 -1663.6 1087.0
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Harandar (Full Zone)" step 220
+
+bot Migajx human male paladin retribution 89
+  gear provision dps
+  quest 91558 held
+  at 2771 2461.2 1234.4 -269.8
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 78
+
+bot Migakx human male paladin retribution 89
+  gear provision dps
+  quest 91559 held
+  at 2771 2460.8 1267.9 -270.5
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 77
+
+bot Migalx human male paladin retribution 89
+  gear provision dps
+  quest 92604 held
+  at 2771 4288.9 415.5 -239.8
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 415
+
+bot Migamx human male paladin retribution 89
+  gear provision dps
+  quest 92605 held
+  at 2771 4288.9 415.5 -239.8
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 414
+
+bot Miganx human male paladin retribution 89
+  gear provision dps
+  quest 91963 held
+  at 2771 376.7 -1361.7 -90.5
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 500
+
+bot Migaox human male paladin retribution 84
+  gear provision dps
+  quest 93259 held
+  at 0 3411.5 -6777.4 308.9
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 351
+
+bot Migapx human male paladin retribution 84
+  gear provision dps
+  quest 93093 held
+  at 0 6113.2 -6160.8 361.2
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 207
