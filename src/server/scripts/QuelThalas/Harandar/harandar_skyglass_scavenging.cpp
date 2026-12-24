@@ -75,7 +75,7 @@ static constexpr Milliseconds GatherTimeout = 10s;
 static constexpr Milliseconds RestAfterWave = 60s;
 static constexpr Milliseconds RestAfterReset = 5s;
 
-// 242742 - Displaced Skyshards
+// Displaced Skyshards
 // The pile offers the button to players near it while it is idle. Kuri claims it for the player who pressed it, the
 // attackers come when she reaches it, and it rests before it is offered again.
 struct npc_harandar_displaced_skyshards : public ScriptedAI
@@ -299,7 +299,7 @@ private:
     GuidSet _attackers;
 };
 
-// 242746 - Kuri, signaled by a player. She walks to an idle pile near them and stays out of the fight.
+// Kuri, signaled by a player. She walks to an idle pile near them and stays out of the fight.
 struct npc_harandar_skyglass_kuri : public ScriptedAI
 {
     using ScriptedAI::ScriptedAI;
@@ -357,7 +357,7 @@ private:
     ObjectGuid _pile;
 };
 
-// 242831 - Stray Skyshards, taken by the click.
+// Stray Skyshards, taken by the click.
 struct npc_harandar_stray_skyshards : public ScriptedAI
 {
     using ScriptedAI::ScriptedAI;
