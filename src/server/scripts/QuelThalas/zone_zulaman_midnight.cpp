@@ -15,6 +15,8 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "Conversation.h"
+#include "ConversationAI.h"
 #include "EventProcessor.h"
 #include "GameObject.h"
 #include "GameObjectAI.h"
@@ -24,6 +26,7 @@
 #include "Player.h"
 #include "QuestDef.h"
 #include "ScriptMgr.h"
+#include "TaskScheduler.h"
 
 using namespace std::chrono_literals;
 
@@ -32,6 +35,11 @@ namespace Scripts::QuelThalas::ZulAman
 enum Quests
 {
     QUEST_SHOW_US_YOUR_WORTH = 86717
+};
+
+enum Creatures
+{
+    NPC_CREDIT_MEETING_FINISHED = 244478
 };
 
 // 506541 - Twilight Banner
@@ -62,6 +70,33 @@ struct go_atalaman_twilight_breakable : public GameObjectAI
         return false;
     }
 };
+
+// 987586 - The council of Zari Lodge
+// The meeting counts as heard once its last line has been spoken.
+class conversation_atalaman_council : public ConversationAI
+{
+public:
+    using ConversationAI::ConversationAI;
+
+    void OnStart() override
+    {
+        LocaleConstant privateOwnerLocale = conversation->GetPrivateObjectOwnerLocale();
+
+        _scheduler.Schedule(conversation->GetLastLineEndTime(privateOwnerLocale), [this](TaskContext const& /*task*/)
+        {
+            if (Player* listener = ObjectAccessor::GetPlayer(*conversation, conversation->GetPrivateObjectOwner()))
+                listener->KilledMonsterCredit(NPC_CREDIT_MEETING_FINISHED);
+        });
+    }
+
+    void OnUpdate(uint32 diff) override
+    {
+        _scheduler.Update(diff);
+    }
+
+private:
+    TaskScheduler _scheduler;
+};
 }
 
 void AddSC_zone_zulaman_midnight()
@@ -69,4 +104,5 @@ void AddSC_zone_zulaman_midnight()
     using namespace Scripts::QuelThalas::ZulAman;
 
     RegisterGameObjectAI(go_atalaman_twilight_breakable);
+    RegisterConversationAI(conversation_atalaman_council);
 }

@@ -1,19 +1,24 @@
 -- Atal'Aman (Zul'Aman): Show Us Your Worth (86717), Important Amani (86719), Armed by Light (86716), Twilight Bled (86718) and Rituals
--- Cut Short (86715).
+-- Cut Short (86715), Everything We Worked For (86721), The Amani Stand Strong (86712), Heart of the Amani (86722) and Isolation (86723).
 
 -- Each quest has one giver and one ender. Zul'jarra and Zul'jan at the Altar of Malacrass open the chapter, Zul'jan on Talonstrike Terrace
 -- takes both quests and gives the next, and the three heroes in Ragemaw Terrace send the player back to the altar.
-DELETE FROM `creature_questender` WHERE (`id`, `quest`) IN ((236522, 86716), (236558, 86717), (236542, 86715));
+DELETE FROM `creature_questender` WHERE (`id`, `quest`) IN ((236522, 86716), (236558, 86717), (236542, 86715), (236540, 86712), (236522, 86721));
 
--- The order: both quests of the altar follow Amani Clarion Call (86711) and open Armed by Light together, which opens the two quests of
--- Firewing Terrace. In the storyline Everything We Worked For (86721) stands beside Armed by Light and is not asked for here.
-DELETE FROM `quest_template_addon` WHERE `ID` IN (86715, 86716, 86717, 86718, 86719);
-INSERT INTO `quest_template_addon` (`ID`, `PrevQuestID`, `NextQuestID`, `ExclusiveGroup`, `ScriptName`) VALUES
-(86717, 86711, 0, -86717, 'SmartQuest'),
-(86719, 86711, 0, -86717, ''),
-(86716, 86717, 0, 0, ''),
-(86718, 86716, 0, 0, 'SmartQuest'),
-(86715, 86716, 0, 0, '');
+-- The order: both quests of the altar follow Amani Clarion Call (86711) and open the two of Talonstrike Terrace, Armed by Light and
+-- Everything We Worked For. Those two together open the three quests of Firewing Terrace, and the three together Break the Blade (86720).
+DELETE FROM `quest_template_addon` WHERE `ID` IN (86712, 86715, 86716, 86717, 86718, 86719, 86720, 86721, 86722, 86723);
+INSERT INTO `quest_template_addon` (`ID`, `PrevQuestID`, `NextQuestID`, `ExclusiveGroup`, `ProvidedItemCount`, `ScriptName`) VALUES
+(86717, 86711, 0, -86717, 0, 'SmartQuest'),
+(86719, 86711, 0, -86717, 0, ''),
+(86716, 86717, 0, -86716, 0, ''),
+(86721, 86717, 0, -86716, 0, 'SmartQuest'),
+(86712, 86716, 0, -86712, 1, 'SmartQuest'),
+(86715, 86716, 0, -86712, 0, 'SmartQuest'),
+(86718, 86716, 0, -86712, 0, 'SmartQuest'),
+(86720, 86712, 0, 0, 0, ''),
+(86722, 86720, 0, 0, 0, 'SmartQuest'),
+(86723, 86722, 0, 0, 0, 'SmartQuest');
 
 -- The Twilight's Blade attacks. Levels are those of the zone's other cultists; health and damage are their scale of the client's values.
 UPDATE `creature_template` SET `faction` = 14, `BaseAttackTime` = 2000, `AIName` = 'SmartAI' WHERE `entry` IN (236519, 236546, 236550, 236562, 244744);
@@ -26,25 +31,60 @@ INSERT INTO `creature_template_addon` (`entry`, `auras`) VALUES (245196, '123738
 DELETE FROM `npc_spellclick_spells` WHERE `npc_entry` = 245196;
 INSERT INTO `npc_spellclick_spells` (`npc_entry`, `spell_id`, `cast_flags`, `user_type`) VALUES (245196, 250404, 1, 0);
 
+-- A Demoralized Defender kneels unarmed until the player offers a weapon, a spell click with a cast.
+UPDATE `creature_template` SET `npcflag` = 16777216, `unit_flags` = `unit_flags` | 512, `AIName` = 'SmartAI' WHERE `entry` = 236518;
+DELETE FROM `creature_template_addon` WHERE `entry` = 236518;
+INSERT INTO `creature_template_addon` (`entry`, `StandState`) VALUES (236518, 8);
+DELETE FROM `npc_spellclick_spells` WHERE `npc_entry` = 236518;
+INSERT INTO `npc_spellclick_spells` (`npc_entry`, `spell_id`, `cast_flags`, `user_type`) VALUES (236518, 1223258, 1, 0);
+
 -- What the elders say when spoken to, and what Kinduru answers about the loa and his staff.
-DELETE FROM `npc_text` WHERE `ID` IN (10236591, 10237301, 99237301, 99237302);
+DELETE FROM `npc_text` WHERE `ID` IN (10236591, 10236659, 10237301, 99237301, 99237302, 99258689, 99258691, 99258694, 99241893);
 INSERT INTO `npc_text` (`ID`, `Probability0`, `BroadcastTextID0`, `VerifiedBuild`) VALUES
 (10236591, 1, 283676, 0),
 (10237301, 1, 283682, 0),
 (99237301, 1, 291166, 0),
-(99237302, 1, 291172, 0);
-DELETE FROM `gossip_menu` WHERE `MenuID` IN (99237301, 99237302);
+(99237302, 1, 291172, 0),
+(10236659, 1, 296554, 0),
+(99241893, 1, 292060, 0),
+(99258689, 1, 292059, 0),
+(99258691, 1, 292061, 0),
+(99258694, 1, 292062, 0);
+DELETE FROM `gossip_menu` WHERE `MenuID` IN (10236659, 99237301, 99237302, 99241893, 99258689, 99258691, 99258694);
 INSERT INTO `gossip_menu` (`MenuID`, `TextID`, `VerifiedBuild`) VALUES
 (99237301, 99237301, 0),
-(99237302, 99237302, 0);
+(99237302, 99237302, 0),
+(10236659, 10236659, 0),
+(99241893, 99241893, 0),
+(99258689, 99258689, 0),
+(99258691, 99258691, 0),
+(99258694, 99258694, 0);
+
+-- The council of Zari Lodge: Zul'jarra calls the meeting, the others have a word for the player who asks them.
+UPDATE `creature_template` SET `KillCredit1` = 252125, `faction` = 35, `npcflag` = 3, `AIName` = 'SmartAI' WHERE `entry` = 236659;
+UPDATE `creature_template` SET `npcflag` = 1 WHERE `entry` IN (241893, 258689, 258691, 258694);
+DELETE FROM `creature_template_gossip` WHERE `CreatureID` IN (236659, 241893, 258689, 258691, 258694);
+INSERT INTO `creature_template_gossip` (`CreatureID`, `MenuID`) VALUES
+(236659, 10236659),
+(241893, 99241893),
+(258689, 99258689),
+(258691, 99258691),
+(258694, 99258694);
+DELETE FROM `gossip_menu_option` WHERE `MenuID` = 10236659;
+INSERT INTO `gossip_menu_option` (`MenuID`, `GossipOptionID`, `OptionID`, `OptionText`, `Flags`) VALUES
+(10236659, 135893, 0, '<Find a seat for the meeting>', 1),
+(10236659, 138031, 1, '<Skip the tense tribal meeting.>', 1);
 
 -- What is said on the terraces.
-DELETE FROM `creature_text` WHERE `CreatureID` IN (236546, 236550, 236562, 245196);
+DELETE FROM `creature_text` WHERE `CreatureID` IN (236518, 236546, 236550, 236562, 245196);
 INSERT INTO `creature_text` (`CreatureID`, `GroupID`, `ID`, `Text`, `Type`, `Language`, `Probability`, `Emote`, `Duration`, `Sound`, `BroadcastTextId`, `TextRange`, `comment`) VALUES
 (245196, 0, 0, 'I think I can make it to safety now.', 12, 0, 100, 0, 0, 0, 0, 0, 'Injured Amani'),
 (245196, 0, 1, 'I''ve lived here for years. Where will I go?', 12, 0, 100, 0, 0, 0, 0, 0, 'Injured Amani'),
 (245196, 0, 2, 'What is happening to our great city?', 12, 0, 100, 0, 0, 0, 0, 0, 'Injured Amani'),
 (245196, 0, 3, 'Where did Zul''jan take the elite guards?', 12, 0, 100, 0, 0, 0, 0, 0, 'Injured Amani'),
+(236518, 0, 0, 'I will make de Twilight''s Blade pay!', 12, 0, 100, 0, 0, 0, 0, 0, 'Demoralized Defender'),
+(236518, 0, 1, 'Don''t you think dis makes us friends.', 12, 0, 100, 0, 0, 0, 0, 0, 'Demoralized Defender'),
+(236518, 0, 2, 'Yes, ha ha! It take more then dat to keep an Amani down!', 12, 0, 100, 0, 0, 0, 0, 0, 'Demoralized Defender'),
 (236546, 0, 0, 'The power of the void will destroy you!', 12, 0, 100, 0, 0, 0, 0, 0, 'Twilight Ritualist'),
 (236546, 0, 1, 'I am one with the endless Void.', 12, 0, 100, 0, 0, 0, 0, 0, 'Twilight Ritualist'),
 (236546, 1, 0, 'The Void... takes me.', 12, 0, 100, 0, 0, 0, 0, 0, 'Twilight Ritualist'),
@@ -57,8 +97,8 @@ INSERT INTO `creature_text` (`CreatureID`, `GroupID`, `ID`, `Text`, `Type`, `Lan
 (236562, 0, 0, 'You no gettin'' to Mor''duun! You be a corpse present to Xal''atath instead!', 14, 0, 100, 0, 0, 0, 0, 0, 'Benvis Bladespatter');
 
 -- Abilities as listed for each creature (Wowhead) and seen in retail videos; their timers are estimates.
-DELETE FROM `smart_scripts` WHERE `source_type` = 0 AND `entryorguid` IN (236519, 236546, 236550, 236562, 236576, 236578, 236579, 236580, 236581, 244744);
-DELETE FROM `smart_scripts` WHERE (`source_type` = 5 AND `entryorguid` IN (86717, 86718)) OR (`source_type` = 12 AND `entryorguid` = 99880020);
+DELETE FROM `smart_scripts` WHERE `source_type` = 0 AND `entryorguid` IN (236518, 236519, 236659, 236546, 236550, 236562, 236576, 236578, 236579, 236580, 236581, 244744);
+DELETE FROM `smart_scripts` WHERE (`source_type` = 5 AND `entryorguid` IN (86712, 86715, 86717, 86718, 86721, 86722, 86723)) OR (`source_type` = 12 AND `entryorguid` BETWEEN 99880020 AND 99880024);
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `Difficulties`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `event_param_string`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `action_param7`, `action_param_string`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_param_string`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
 (236546, 0, 0, 0, '', 0, 0, 100, 0, 0, 500, 3500, 4700, 0, '', 11, 443111, 64, 0, 0, 0, 0, 0, NULL, 2, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Twilight Ritualist - In Combat - Cast ''Shadow Bolt'''),
 (236580, 0, 0, 0, '', 0, 0, 100, 0, 0, 500, 3500, 4700, 0, '', 11, 443111, 64, 0, 0, 0, 0, 0, NULL, 2, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Twilight Acolyte - In Combat - Cast ''Shadow Bolt'''),
@@ -83,32 +123,87 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `Diffic
 (86717, 5, 0, 0, '', 47, 0, 100, 0, 0, 0, 0, 0, 0, '', 143, 978598, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Show Us Your Worth - On accepted - Liadrin, Zul''jarra and Zul''jan speak'),
 (86717, 5, 1, 0, '', 49, 0, 100, 0, 0, 0, 0, 0, 0, '', 143, 982620, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Show Us Your Worth - On completion - Mor''duun speaks'),
 (86718, 5, 0, 0, '', 49, 0, 100, 0, 0, 0, 0, 0, 0, '', 143, 982621, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Twilight Bled - On completion - Mor''duun speaks'),
-(99880020, 12, 0, 0, '', 46, 0, 100, 0, 0, 0, 0, 0, 0, '', 143, 982357, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Important Amani, Talonstrike Terrace - On unit enter - Zul''jan speaks to his uncle');
+(99880020, 12, 0, 0, '', 46, 0, 100, 0, 0, 0, 0, 0, 0, '', 143, 982357, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Important Amani, Talonstrike Terrace - On unit enter - Zul''jan speaks to his uncle'),
+(236518, 0, 0, 1, '', 8, 0, 100, 0, 1223258, 0, 0, 0, 0, '', 33, 236518, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Demoralized Defender - On Spellhit ''Offering Weapon'' - Quest credit'),
+(236518, 0, 1, 2, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 83, 16777216, 0, 0, 0, 0, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Demoralized Defender - On link - Remove the spell click'),
+(236518, 0, 2, 3, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 91, 8, 0, 0, 0, 0, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Demoralized Defender - On link - Stand up'),
+(236518, 0, 3, 4, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 124, 1, 0, 0, 0, 0, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Demoralized Defender - On link - Take the weapon'),
+(236518, 0, 4, 5, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 66, 0, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Demoralized Defender - On link - Face the player'),
+(236518, 0, 5, 0, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 67, 1, 2500, 3000, 0, 0, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Demoralized Defender - On link - Wait'),
+(236518, 0, 6, 7, '', 59, 0, 100, 0, 1, 0, 0, 0, 0, '', 1, 0, 0, 0, 0, 0, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Demoralized Defender - On timed event - Talk'),
+(236518, 0, 7, 0, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 41, 6000, 30, 0, 0, 0, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Demoralized Defender - On link - Despawn, respawn in half a minute'),
+(236518, 0, 8, 0, '', 11, 0, 100, 0, 0, 0, 0, 0, 0, '', 82, 16777216, 0, 0, 0, 0, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Demoralized Defender - On Respawn - Add the spell click'),
+(236659, 0, 0, 1, '', 62, 0, 100, 0, 10236659, 0, 0, 0, 0, '', 72, 0, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Zul''jarra - On gossip option 0 - Close gossip'),
+(236659, 0, 1, 2, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 33, 252125, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Zul''jarra - On link - Credit of the meeting'),
+(236659, 0, 2, 0, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 143, 987586, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Zul''jarra - On link - The council speaks'),
+(236659, 0, 3, 4, '', 62, 0, 100, 0, 10236659, 1, 0, 0, 0, '', 72, 0, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Zul''jarra - On gossip option 1 - Close gossip'),
+(236659, 0, 4, 5, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 33, 252125, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Zul''jarra - On link - Credit of the meeting'),
+(236659, 0, 5, 0, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 33, 258732, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Zul''jarra - On link - Credit of the skipped meeting'),
+(86721, 5, 0, 0, '', 47, 0, 100, 0, 0, 0, 0, 0, 0, '', 143, 982361, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Everything We Worked For - On accepted - Zul''jan and Kinduru argue'),
+(86712, 5, 1, 0, '', 47, 0, 100, 0, 0, 0, 0, 0, 0, '', 143, 979953, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'The Amani Stand Strong - On accepted as the last of the three - Zul''jarra and Zul''jan speak'),
+(86715, 5, 1, 0, '', 47, 0, 100, 0, 0, 0, 0, 0, 0, '', 143, 979953, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Rituals Cut Short - On accepted as the last of the three - Zul''jarra and Zul''jan speak'),
+(86718, 5, 1, 0, '', 47, 0, 100, 0, 0, 0, 0, 0, 0, '', 143, 979953, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Twilight Bled - On accepted as the last of the three - Zul''jarra and Zul''jan speak'),
+(86722, 5, 0, 0, '', 47, 0, 100, 0, 0, 0, 0, 0, 0, '', 143, 984928, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Heart of the Amani - On accepted - Liadrin and Zul''jarra speak'),
+(86723, 5, 0, 0, '', 47, 0, 100, 0, 0, 0, 0, 0, 0, '', 143, 979094, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Isolation - On accepted - Zul''jarra speaks'),
+(99880021, 12, 0, 0, '', 46, 0, 100, 0, 0, 0, 0, 0, 0, '', 143, 982404, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Everything We Worked For, the huge pile - On unit enter - Zul''jan calls for help'),
+(99880022, 12, 0, 0, '', 46, 0, 100, 0, 0, 0, 0, 0, 0, '', 143, 982824, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'The Amani Stand Strong, Altar of Malacrass - On unit enter - Zul''jarra and Torundo speak'),
+(99880023, 12, 0, 0, '', 46, 0, 100, 0, 0, 0, 0, 0, 0, '', 143, 982585, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Heart of the Amani, Amani''Zar Village - On unit enter - Zul''jarra speaks'),
+(99880024, 12, 0, 0, '', 46, 0, 100, 0, 0, 0, 0, 0, 0, '', 143, 982588, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Isolation, Zari Lodge - On unit enter - Zul''jan speaks');
 
-DELETE FROM `conditions` WHERE (`SourceTypeOrReferenceId` = 22 AND `SourceId` = 12 AND `SourceEntry` = 99880020) OR (`SourceTypeOrReferenceId` = 18 AND `SourceGroup` = 245196);
+DELETE FROM `conditions` WHERE (`SourceTypeOrReferenceId` = 22 AND `SourceId` = 12 AND `SourceEntry` BETWEEN 99880020 AND 99880024) OR (`SourceTypeOrReferenceId` = 22 AND `SourceId` = 5 AND `SourceEntry` IN (86712, 86715, 86718)) OR
+ (`SourceTypeOrReferenceId` = 18 AND `SourceGroup` IN (236518, 245196)) OR (`SourceTypeOrReferenceId` = 15 AND `SourceGroup` = 10236659);
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `NegativeCondition`, `Comment`) VALUES
 (18, 245196, 250404, 0, 0, 47, 0, 86717, 8, 0, 0, 'Injured Amani - Evacuating while Show Us Your Worth is in progress'),
 (22, 1, 99880020, 12, 0, 48, 0, 458882, 0, 1, 0, 'Talonstrike Terrace - Elder Doru was told to evacuate'),
 (22, 1, 99880020, 12, 0, 48, 0, 458883, 0, 1, 0, 'Talonstrike Terrace - Torundo the Grizzled was told to evacuate'),
-(22, 1, 99880020, 12, 0, 48, 0, 458884, 0, 0, 0, 'Talonstrike Terrace - Loa Speaker Kinduru was not told to evacuate');
+(22, 1, 99880020, 12, 0, 48, 0, 458884, 0, 0, 0, 'Talonstrike Terrace - Loa Speaker Kinduru was not told to evacuate'),
+(18, 236518, 1223258, 0, 0, 47, 0, 86712, 8, 0, 0, 'Demoralized Defender - Offering Weapon while The Amani Stand Strong is in progress'),
+(15, 10236659, 0, 0, 0, 47, 0, 86723, 8, 0, 0, 'Zul''jarra - Option 0 while Isolation is in progress'),
+(15, 10236659, 1, 0, 0, 47, 0, 86723, 8, 0, 0, 'Zul''jarra - Option 1 while Isolation is in progress'),
+(22, 2, 86712, 5, 0, 47, 0, 86715, 74, 0, 0, 'The Amani Stand Strong - On accepted - Rituals Cut Short was taken before'),
+(22, 2, 86712, 5, 0, 47, 0, 86718, 74, 0, 0, 'The Amani Stand Strong - On accepted - Twilight Bled was taken before'),
+(22, 2, 86715, 5, 0, 47, 0, 86712, 74, 0, 0, 'Rituals Cut Short - On accepted - The Amani Stand Strong was taken before'),
+(22, 2, 86715, 5, 0, 47, 0, 86718, 74, 0, 0, 'Rituals Cut Short - On accepted - Twilight Bled was taken before'),
+(22, 2, 86718, 5, 0, 47, 0, 86712, 74, 0, 0, 'Twilight Bled - On accepted - The Amani Stand Strong was taken before'),
+(22, 2, 86718, 5, 0, 47, 0, 86715, 74, 0, 0, 'Twilight Bled - On accepted - Rituals Cut Short was taken before'),
+(22, 1, 99880021, 12, 0, 47, 0, 86721, 8, 0, 0, 'The huge pile - Everything We Worked For is in progress'),
+(22, 1, 99880021, 12, 0, 48, 0, 459162, 0, 4, 0, 'The huge pile - the four small fires are out'),
+(22, 1, 99880022, 12, 0, 47, 0, 86712, 2, 0, 0, 'Altar of Malacrass - The Amani Stand Strong is ready to turn in'),
+(22, 1, 99880022, 12, 0, 47, 0, 86715, 2, 0, 0, 'Altar of Malacrass - Rituals Cut Short is ready to turn in'),
+(22, 1, 99880022, 12, 0, 47, 0, 86718, 2, 0, 0, 'Altar of Malacrass - Twilight Bled is ready to turn in'),
+(22, 1, 99880023, 12, 0, 47, 0, 86722, 10, 0, 0, 'Amani''Zar Village - Heart of the Amani is taken'),
+(22, 1, 99880024, 12, 0, 47, 0, 86723, 8, 0, 0, 'Zari Lodge - Isolation is in progress');
 
--- Zul'jan pleads with his uncle as the player comes near. The radius is an estimate.
-DELETE FROM `areatrigger` WHERE `SpawnId` = 99880020;
-DELETE FROM `areatrigger_create_properties` WHERE `Id` = 99880020 AND `IsCustom` = 1;
-DELETE FROM `areatrigger_template` WHERE `Id` = 99880020 AND `IsCustom` = 1;
+-- Zul'jan pleads with his uncle, calls for help at the burning pile and berates the council, and his sister speaks at the altar and the
+-- village, as the player comes near. The radii are estimates.
+DELETE FROM `areatrigger` WHERE `SpawnId` BETWEEN 99880020 AND 99880024;
+DELETE FROM `areatrigger_create_properties` WHERE `Id` BETWEEN 99880020 AND 99880024 AND `IsCustom` = 1;
+DELETE FROM `areatrigger_template` WHERE `Id` BETWEEN 99880020 AND 99880024 AND `IsCustom` = 1;
 INSERT INTO `areatrigger_template` (`Id`, `IsCustom`, `Flags`, `ActionSetId`, `ActionSetFlags`, `VerifiedBuild`) VALUES
-(99880020, 1, 0, 0, 0, 0);
+(99880020, 1, 0, 0, 0, 0),
+(99880021, 1, 0, 0, 0, 0),
+(99880022, 1, 0, 0, 0, 0),
+(99880023, 1, 0, 0, 0, 0),
+(99880024, 1, 0, 0, 0, 0);
 INSERT INTO `areatrigger_create_properties` (`Id`, `IsCustom`, `AreaTriggerId`, `IsAreatriggerCustom`, `Flags`, `AnimId`, `Shape`, `ShapeData0`, `ShapeData1`, `ScriptName`) VALUES
-(99880020, 1, 99880020, 1, 0, -1, 0, 15, 15, 'SmartAreaTriggerAI');
+(99880020, 1, 99880020, 1, 0, -1, 0, 15, 15, 'SmartAreaTriggerAI'),
+(99880021, 1, 99880021, 1, 0, -1, 0, 28, 28, 'SmartAreaTriggerAI'),
+(99880022, 1, 99880022, 1, 0, -1, 0, 30, 30, 'SmartAreaTriggerAI'),
+(99880023, 1, 99880023, 1, 0, -1, 0, 30, 30, 'SmartAreaTriggerAI'),
+(99880024, 1, 99880024, 1, 0, -1, 0, 48, 48, 'SmartAreaTriggerAI');
 INSERT INTO `areatrigger` (`SpawnId`, `AreaTriggerCreatePropertiesId`, `IsCustom`, `MapId`, `SpawnDifficulties`, `PosX`, `PosY`, `PosZ`, `Orientation`, `ScriptName`, `Comment`) VALUES
-(99880020, 99880020, 1, 0, '0', 5326, -6114, 255.80, 0, 'SmartAreaTriggerAI', 'Important Amani - near Loa Speaker Kinduru');
+(99880020, 99880020, 1, 0, '0', 5326, -6114, 255.80, 0, 'SmartAreaTriggerAI', 'Important Amani - near Loa Speaker Kinduru'),
+(99880021, 99880021, 1, 0, '0', 4713, -6206, 184.65, 0, 'SmartAreaTriggerAI', 'Everything We Worked For - near the huge lightwood pile'),
+(99880022, 99880022, 1, 0, '0', 5056, -6590, 218.65, 0, 'SmartAreaTriggerAI', 'The Amani Stand Strong - near the Altar of Malacrass'),
+(99880023, 99880023, 1, 0, '0', 4311, -7459, 153.58, 0, 'SmartAreaTriggerAI', 'Heart of the Amani - near the entrance to Amani''Zar Village'),
+(99880024, 99880024, 1, 0, '0', 4390, -7735, 195.34, 0, 'SmartAreaTriggerAI', 'Isolation - near the council of Zari Lodge');
 
 -- The dialogue. The texts and their chains are the client's ConversationLine rows; a conversation id is the id of its first line + 900000,
 -- as the client data holds no conversation ids for these lines. Lady Liadrin's portrait camera is the one her other lines use; 119 frames
 -- the head of Zul'jarra and Elder Doru, 1117 those of Zul'jan, Torundo and Kinduru, 1080 that of Mor'duun.
-DELETE FROM `conversation_template` WHERE `Id` IN (978598, 978617, 978618, 978619, 982357, 982359, 982360, 982620, 982621, 984643);
-DELETE FROM `conversation_actors` WHERE `ConversationId` IN (978598, 978617, 978618, 978619, 982357, 982359, 982360, 982620, 982621, 984643);
-DELETE FROM `conversation_line_template` WHERE `Id` IN (78598, 78599, 84221, 78617, 78618, 82817, 78619, 81533, 82357, 82358, 82359, 82360, 82620, 82621, 84643);
+DELETE FROM `conversation_template` WHERE `Id` IN (978598, 978617, 978618, 978619, 982357, 982359, 982360, 982620, 982621, 984643, 979094, 979953, 982361, 982404, 982585, 982588, 982824, 984928, 987586);
+DELETE FROM `conversation_actors` WHERE `ConversationId` IN (978598, 978617, 978618, 978619, 982357, 982359, 982360, 982620, 982621, 984643, 979094, 979953, 982361, 982404, 982585, 982588, 982824, 984928, 987586);
+DELETE FROM `conversation_line_template` WHERE `Id` IN (78598, 78599, 84221, 78617, 78618, 82817, 78619, 81533, 82357, 82358, 82359, 82360, 82620, 82621, 84643, 79094, 79951, 79953, 81653, 82361, 82363, 82404, 82585, 82588, 82683, 82824, 84927, 84928, 87586, 87587, 87588, 87589, 87590, 87591, 87592, 87593, 87594, 87595, 87596, 87597, 87598);
 INSERT INTO `conversation_template` (`Id`, `FirstLineId`, `TextureKitId`, `Flags`, `ScriptName`, `VerifiedBuild`) VALUES
 (978598, 78598, 0, 0, '', 0),
 (978617, 78617, 0, 0, '', 0),
@@ -119,7 +214,16 @@ INSERT INTO `conversation_template` (`Id`, `FirstLineId`, `TextureKitId`, `Flags
 (982360, 82360, 0, 0, '', 0),
 (982620, 82620, 0, 0, '', 0),
 (982621, 82621, 0, 0, '', 0),
-(984643, 84643, 0, 0, '', 0);
+(984643, 84643, 0, 0, '', 0),
+(979094, 79094, 0, 0, '', 0),
+(979953, 79953, 0, 0, '', 0),
+(982361, 82361, 0, 0, '', 0),
+(982404, 82404, 0, 0, '', 0),
+(982585, 82585, 0, 0, '', 0),
+(982588, 82588, 0, 0, '', 0),
+(982824, 82824, 0, 0, '', 0),
+(984928, 84928, 0, 0, '', 0),
+(987586, 87586, 0, 0, 'conversation_atalaman_council', 0);
 INSERT INTO `conversation_line_template` (`Id`, `UiCameraID`, `ActorIdx`, `Flags`, `ChatType`, `VerifiedBuild`) VALUES
 (78598, 1894, 0, 0, 0, 0),
 (78599, 119, 1, 0, 0, 0),
@@ -135,7 +239,33 @@ INSERT INTO `conversation_line_template` (`Id`, `UiCameraID`, `ActorIdx`, `Flags
 (82360, 1117, 0, 0, 0, 0),
 (82620, 1080, 0, 0, 1, 0),
 (82621, 1080, 0, 0, 1, 0),
-(84643, 1080, 0, 0, 1, 0);
+(84643, 1080, 0, 0, 1, 0),
+(79094, 119, 0, 0, 0, 0),
+(79953, 119, 0, 0, 0, 0),
+(79951, 1117, 1, 0, 0, 0),
+(82361, 1117, 0, 0, 0, 0),
+(81653, 1117, 1, 0, 0, 0),
+(82363, 1117, 0, 0, 2, 0),
+(82404, 1117, 0, 0, 0, 0),
+(82585, 119, 0, 0, 0, 0),
+(82588, 1117, 0, 0, 0, 0),
+(82824, 119, 0, 0, 0, 0),
+(82683, 1117, 1, 0, 0, 0),
+(84928, 1894, 0, 0, 0, 0),
+(84927, 119, 1, 0, 0, 0),
+(87586, 119, 0, 0, 0, 0),
+(87587, 1117, 1, 0, 0, 0),
+(87588, 0, 2, 0, 0, 0),
+(87589, 119, 0, 0, 0, 0),
+(87590, 1117, 3, 0, 0, 0),
+(87591, 0, 4, 0, 0, 0),
+(87592, 0, 5, 0, 0, 0),
+(87593, 1894, 6, 0, 0, 0),
+(87594, 1894, 6, 0, 0, 0),
+(87595, 1117, 3, 0, 0, 0),
+(87596, 1117, 1, 0, 0, 0),
+(87597, 119, 0, 0, 0, 0),
+(87598, 119, 0, 0, 0, 0);
 INSERT INTO `conversation_actors` (`ConversationId`, `ConversationActorId`, `ConversationActorGuid`, `Idx`, `CreatureId`, `CreatureDisplayInfoId`, `NoActorObject`, `ActivePlayerObject`, `VerifiedBuild`) VALUES
 (978598, 0, 0, 0, 236570, 136435, 0, 0, 0),
 (978598, 0, 0, 1, 236559, 125149, 0, 0, 0),
@@ -151,6 +281,27 @@ INSERT INTO `conversation_actors` (`ConversationId`, `ConversationActorId`, `Con
 (982620, 0, 0, 0, 236514, 125202, 0, 0, 0),
 (982621, 0, 0, 0, 236514, 125202, 0, 0, 0),
 (984643, 0, 0, 0, 236514, 125202, 0, 0, 0);
+-- These speakers stand near the player: the actor is the creature itself, by its spawn.
+INSERT INTO `conversation_actors` (`ConversationId`, `ConversationActorId`, `ConversationActorGuid`, `Idx`, `CreatureId`, `CreatureDisplayInfoId`, `NoActorObject`, `ActivePlayerObject`, `VerifiedBuild`) VALUES
+(979094, 0, 99402040, 0, 0, 0, 0, 0, 0),
+(979953, 0, 99482251, 0, 0, 0, 0, 0, 0),
+(979953, 0, 99482250, 1, 0, 0, 0, 0, 0),
+(982361, 0, 99482249, 0, 0, 0, 0, 0, 0),
+(982361, 0, 99886002, 1, 0, 0, 0, 0, 0),
+(982404, 0, 99482250, 0, 0, 0, 0, 0, 0),
+(982585, 0, 99402040, 0, 0, 0, 0, 0, 0),
+(982588, 0, 99930131, 0, 0, 0, 0, 0, 0),
+(982824, 0, 99402037, 0, 0, 0, 0, 0, 0),
+(982824, 0, 99482863, 1, 0, 0, 0, 0, 0),
+(984928, 0, 99402036, 0, 0, 0, 0, 0, 0),
+(984928, 0, 99402039, 1, 0, 0, 0, 0, 0),
+(987586, 0, 99889000, 0, 0, 0, 0, 0, 0),
+(987586, 0, 99930131, 1, 0, 0, 0, 0, 0),
+(987586, 0, 99930132, 2, 0, 0, 0, 0, 0),
+(987586, 0, 99482447, 3, 0, 0, 0, 0, 0),
+(987586, 0, 99930133, 4, 0, 0, 0, 0, 0),
+(987586, 0, 99930135, 5, 0, 0, 0, 0, 0),
+(987586, 0, 99930137, 6, 0, 0, 0, 0, 0);
 
 -- Mor'duun mocks the player once the ritualists are dead; Zul'jan doubts his uncle over the searched belongings; the staff is found.
 DELETE FROM `quest_objectives_completion_effect` WHERE `ObjectiveID` IN (457321, 462017, 461615);
@@ -160,7 +311,8 @@ INSERT INTO `quest_objectives_completion_effect` (`ObjectiveID`, `ConversationID
 (461615, 982359, 0, 0);
 
 -- Spawns: points seen in the area (Wowhead) and the quest's own point for Benvis Bladespatter; heights are the ground's. Facings,
--- wandering and respawn times are estimates.
+-- wandering and respawn times are estimates. The Demoralized Defenders kneel where a retail video's player armed them and at the points of
+-- the quest's own area and the guides; the council's places round the fire of Zari Lodge are read off the same video.
 DELETE FROM `creature` WHERE `guid` BETWEEN 99930000 AND 99930199;
 INSERT INTO `creature` (`guid`, `id`, `map`, `spawnDifficulties`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `curHealthPct`, `MovementType`) VALUES
 (99930000, 236581, 0, '0', 1, 5224.50, -6386.50, 181.66, 2.03, 120, 4, NULL, 1),
@@ -251,12 +403,40 @@ INSERT INTO `creature` (`guid`, `id`, `map`, `spawnDifficulties`, `equipment_id`
 (99930085, 244744, 0, '0', 1, 4921.70, -6153.10, 193.32, 1.56, 90, 0, NULL, 0),
 (99930086, 244744, 0, '0', 1, 4852.10, -6159.30, 200.83, 2.46, 90, 0, NULL, 0),
 (99930087, 244744, 0, '0', 1, 4908.40, -6188.40, 195.54, 5.47, 90, 0, NULL, 0),
-(99930088, 244744, 0, '0', 1, 4846.00, -6236.00, 195.31, 0.51, 90, 0, NULL, 0);
+(99930088, 244744, 0, '0', 1, 4846.00, -6236.00, 195.31, 0.51, 90, 0, NULL, 0),
+(99930100, 236518, 0, '0', 0, 4763.00, -6239.00, 185.63, 0.40, 30, 0, NULL, 0),
+(99930101, 236518, 0, '0', 0, 4724.00, -6272.00, 182.18, 2.90, 30, 0, NULL, 0),
+(99930102, 236518, 0, '0', 0, 4723.00, -6338.00, 182.30, 5.10, 30, 0, NULL, 0),
+(99930103, 236518, 0, '0', 0, 4758.00, -6322.00, 181.49, 1.80, 30, 0, NULL, 0),
+(99930104, 236518, 0, '0', 0, 4797.00, -6308.00, 184.49, 3.70, 30, 0, NULL, 0),
+(99930105, 236518, 0, '0', 0, 4770.00, -6369.00, 180.85, 0.90, 30, 0, NULL, 0),
+(99930106, 236518, 0, '0', 0, 4710.00, -6420.00, 185.33, 4.40, 30, 0, NULL, 0),
+(99930107, 236518, 0, '0', 0, 4801.00, -6410.00, 182.43, 2.20, 30, 0, NULL, 0),
+(99930108, 236518, 0, '0', 0, 4744.00, -6429.00, 181.05, 5.80, 30, 0, NULL, 0),
+(99930109, 236518, 0, '0', 0, 4825.00, -6406.00, 180.71, 1.20, 30, 0, NULL, 0),
+(99930110, 236518, 0, '0', 0, 4877.00, -6409.00, 182.45, 3.10, 30, 0, NULL, 0),
+(99930111, 236518, 0, '0', 0, 4919.00, -6420.00, 183.46, 0.40, 30, 0, NULL, 0),
+(99930112, 236518, 0, '0', 0, 4920.00, -6350.00, 185.62, 2.90, 30, 0, NULL, 0),
+(99930113, 236518, 0, '0', 0, 4855.00, -6275.00, 194.40, 5.10, 30, 0, NULL, 0),
+(99930114, 236518, 0, '0', 0, 4835.00, -6454.00, 183.94, 1.80, 30, 0, NULL, 0),
+(99930115, 236518, 0, '0', 0, 4798.00, -6445.00, 181.07, 3.70, 30, 0, NULL, 0),
+(99930116, 236518, 0, '0', 0, 4857.00, -6450.00, 182.49, 0.90, 30, 0, NULL, 0),
+(99930117, 236518, 0, '0', 0, 4989.00, -6371.00, 181.42, 4.40, 30, 0, NULL, 0),
+(99930118, 236518, 0, '0', 0, 4821.00, -6372.00, 197.36, 2.20, 30, 0, NULL, 0),
+(99930119, 236518, 0, '0', 0, 4820.00, -6388.00, 198.02, 5.80, 30, 0, NULL, 0),
+(99930131, 258731, 0, '0', 1, 4388.90, -7740.30, 195.38, 1.56, 300, 0, NULL, 0),
+(99930132, 258691, 0, '0', 0, 4383.00, -7738.00, 195.70, 0.64, 300, 0, NULL, 0),
+(99930133, 258689, 0, '0', 0, 4385.60, -7738.30, 195.28, 0.95, 300, 0, NULL, 0),
+(99930134, 241893, 0, '0', 1, 4384.40, -7740.80, 195.39, 1.01, 300, 0, NULL, 0),
+(99930135, 258694, 0, '0', 0, 4392.80, -7730.20, 195.65, 3.86, 300, 0, NULL, 0),
+(99930136, 253382, 0, '0', 0, 4379.60, -7736.40, 196.07, 0.30, 300, 0, NULL, 0),
+(99930137, 236615, 0, '0', 1, 4384.10, -7731.70, 195.17, 5.93, 300, 0, NULL, 0);
 
 -- A broken banner or weapon rack goes away for the player who broke it.
 UPDATE `gameobject_template` SET `ScriptName` = 'go_atalaman_twilight_breakable' WHERE `entry` IN (506539, 506541);
 
 -- The banners and weapon racks a player breaks, back after a minute (an estimate), and two more of the belongings to search.
+-- The burning lightwood piles lie at the points of the quest's own objectives; a pile is out for the player who stamped on its fire alone.
 DELETE FROM `gameobject` WHERE `guid` BETWEEN 99930000 AND 99930099;
 INSERT INTO `gameobject` (`guid`, `id`, `map`, `spawnDifficulties`, `position_x`, `position_y`, `position_z`, `orientation`, `rotation2`, `rotation3`, `spawntimesecs`, `animprogress`, `state`) VALUES
 (99930000, 506541, 0, '0', 5273.60, -6303.60, 195.79, 2.82, 0.9871001, 0.1601043, 60, 255, 1),
@@ -283,4 +463,9 @@ INSERT INTO `gameobject` (`guid`, `id`, `map`, `spawnDifficulties`, `position_x`
 (99930021, 506539, 0, '0', 5305.30, -6642.90, 180.76, 5.99, 0.1460682, -0.9892745, 60, 255, 1),
 (99930022, 506539, 0, '0', 5297.10, -6649.10, 180.48, 4.34, 0.8257850, -0.5639851, 60, 255, 1),
 (99930023, 506504, 0, '0', 5330.80, -6127.00, 255.80, 3.24, 0.9987897, -0.0491838, 60, 255, 1),
-(99930024, 506504, 0, '0', 5325.70, -6127.00, 255.80, 3.88, 0.9326150, -0.3608729, 60, 255, 1);
+(99930024, 506504, 0, '0', 5325.70, -6127.00, 255.80, 3.88, 0.9326150, -0.3608729, 60, 255, 1),
+(99930025, 536906, 0, '0', 4928.00, -6111.00, 192.02, 1.30, 0.6051864, 0.7960838, 60, 255, 1),
+(99930026, 536906, 0, '0', 4910.00, -6203.00, 195.17, 0.30, 0.1494381, 0.9887711, 60, 255, 1),
+(99930027, 536906, 0, '0', 4841.00, -6222.00, 224.13, 2.00, 0.8414710, 0.5403023, 60, 255, 1),
+(99930028, 536906, 0, '0', 4756.00, -6133.00, 185.94, 0.80, 0.3894183, 0.9210610, 60, 255, 1),
+(99930029, 536910, 0, '0', 4713.00, -6206.00, 184.65, 5.60, 0.3349882, -0.9422223, 60, 255, 1);
