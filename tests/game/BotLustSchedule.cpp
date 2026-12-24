@@ -139,6 +139,21 @@ TEST_CASE("BotLustSchedule: the potion waits only for a haste it would not be ba
     CHECK_FALSE(PotionWaits(1.5, -1.0, 0.0, C));
 }
 
+TEST_CASE("BotLustSchedule: the haste and the potions are kept for the pull the guide names", "[BotLustSchedule]")
+{
+    Pull named = Pack(21, 1160, 15);
+    named.Named = true;
+    std::vector<Fight> const later = Fights({ Pack(12, 0, 6), named, Pack(25, 0, 8) }, P(), 60.0, C);
+    REQUIRE(later.size() == 3);
+    CHECK_FALSE(later[0].Named);
+    CHECK(later[1].Named);
+    CHECK(KeptForNamed(false, later, later[1].InSec + 1.0));
+    // What is back by then is used now, and the named pull itself takes it.
+    CHECK_FALSE(KeptForNamed(false, later, later[1].InSec));
+    CHECK_FALSE(KeptForNamed(true, later, C.SatedSec));
+    CHECK_FALSE(KeptForNamed(false, { later[0], later[2] }, C.SatedSec));
+}
+
 TEST_CASE("BotLustSchedule: the boss the party fights takes a ready haste, not the fights behind it", "[BotLustSchedule]")
 {
     // A slow party at a boss of 200 million health, three packs and the next boss behind it.

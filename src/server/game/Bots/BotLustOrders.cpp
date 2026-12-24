@@ -341,7 +341,12 @@ Creature const* BotLustOrders::Update(BotInstanceController& controller, Map* ma
             state.GatherX = pull->X;
             state.GatherY = pull->Y;
         }
-    bool const potionKept = !boss && BotLustSchedule::PotionKept(fight.Worth, BotLustSchedule::Fights(ahead, next, fight.Sec, config), config);
+    // Asked over whole gathers: one the party trims stands no later for it, and the haste is spent on it all the same.
+    BotLustSchedule::Party whole = next;
+    whole.Taken = 0;
+    std::vector<BotLustSchedule::Fight> const wholeLater = BotLustSchedule::Fights(ahead, whole, fight.Sec, config);
+    bool const potionKept = BotLustSchedule::KeptForNamed(named, wholeLater, config.PotionSec)
+        || (!boss && BotLustSchedule::PotionKept(fight.Worth, BotLustSchedule::Fights(ahead, next, fight.Sec, config), config));
     bool const burstWaits = BotLustSchedule::BurstWaits(false, false, state.BurstNow, state.BurstLater, DEFAULT_BURST_SEC, config);
     if (uint32 const answer = (burstWaits ? 1 : 0) | (potionKept ? 2 : 0); answer != state.LoggedBurst && tank)
     {
@@ -368,7 +373,8 @@ Creature const* BotLustOrders::Update(BotInstanceController& controller, Map* ma
 
     bool const ready = readyInSec <= 0.0;
     // A held fight dwindles as its creatures die and the fights ahead with it: only one that grew is a new question.
-    bool const cast = decision.Cast && (state.HeldWorth <= 0.0 || fight.Worth >= state.HeldWorth * config.GrowFactor);
+    bool const kept = BotLustSchedule::KeptForNamed(named, wholeLater, config.SatedSec);
+    bool const cast = decision.Cast && !kept && (state.HeldWorth <= 0.0 || fight.Worth >= state.HeldWorth * config.GrowFactor);
     if (ready)
         state.HeldWorth = cast ? 0.0 : std::max(state.HeldWorth, fight.Worth);
     state.Hold = ready && !cast;
@@ -386,7 +392,7 @@ Creature const* BotLustOrders::Update(BotInstanceController& controller, Map* ma
                 .Int("boss", boss ? 1 : 0).Int("forced", forced ? 1 : 0).Real("fight_s", fight.Sec).Real("worth", fight.Worth)
                 .Real("cast_worth", decision.CastWorth).Real("hold_worth", decision.HoldWorth).UInt("next_pull", decision.NextPull)
                 .Real("next_in_s", decision.NextInSec).Real("next_worth", decision.NextWorth).Real("pace", party.Pace)
-                .UInt("taken", party.Taken).Real("damage", party.Damage).Int("potion_waits", state.PotionWaits ? 1 : 0).Emit();
+                .UInt("taken", party.Taken).Real("damage", party.Damage).Int("potion_waits", state.PotionWaits ? 1 : 0).Bool("kept_for_named", kept).Emit();
     }
     return cast && !bossPull ? victim : nullptr;
 }

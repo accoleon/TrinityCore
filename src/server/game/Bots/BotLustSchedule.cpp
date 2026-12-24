@@ -103,6 +103,7 @@ namespace BotLustSchedule
             fight.Sec = unseen ? config.BossFightSec : KillSec(health, party, config);
             fight.Creatures = uint32(health.size());
             fight.Boss = boss;
+            fight.Named = named;
             fight.Worth = unseen ? 1.0 + config.BossWorth : Worth(health, party, boss, forced, named, config);
             at += pace * fight.Sec;
             fights.push_back(fight);
@@ -226,6 +227,11 @@ namespace BotLustSchedule
         {
             return fight.InSec <= config.PotionLookSec && fight.Worth > nowWorth * (1.0 + fight.InSec / config.PotionSec);
         });
+    }
+
+    bool KeptForNamed(bool nowNamed, std::vector<Fight> const& later, double cooldownSec)
+    {
+        return !nowNamed && std::any_of(later.begin(), later.end(), [&](Fight const& fight) { return fight.Named && fight.InSec < cooldownSec; });
     }
 
     Config HasteConfig(Config config)

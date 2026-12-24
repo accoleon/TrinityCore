@@ -103,6 +103,7 @@ namespace BotLustSchedule
         uint32 Creatures = 0;
         bool Boss = false;
         double Worth = 0.0;
+        bool Named = false;             // one of its pulls is a haste pull of the guide
     };
 
     struct Decision
@@ -138,6 +139,10 @@ namespace BotLustSchedule
     /// Whether a member keeps its damage potion for a fight of \a later seconds away (a boss, a gather) that is worth more than
     /// the fight now with the share of the potion's cooldown the wait costs taken off.
     TC_GAME_API bool PotionKept(double nowWorth, std::vector<Fight> const& later, Config const& config);
+    /// Whether what is ready now, back \a cooldownSec after its use, is kept for the haste pull the guide names among \a later (whole gathers at
+    /// pace 1): it stands before a use now would be over, and the fight now holds none (\a nowNamed). The guide's haste pulls are where the
+    /// logged parties spend the raid haste and their potions; no projected worth moves them.
+    TC_GAME_API bool KeptForNamed(bool nowNamed, std::vector<Fight> const& later, double cooldownSec);
     /// \a config as the raid haste is weighed: it raises the damage of the whole party alike, so a fight is worth the damage a
     /// party deals in it. That is its damage on one creature at a boss, and the `HasteWorthExp`-th power of the count in a pack
     /// (the exponent over the party's own seconds in logged and in bot-played keystones).
