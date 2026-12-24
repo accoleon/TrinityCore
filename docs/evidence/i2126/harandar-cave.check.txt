@@ -1,0 +1,6 @@
+PASS  2  db  0 == 0  SELECT COUNT(*) FROM bot_stopped s JOIN characters c ON c.gu
+PASS  3  db  3 == 3  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  4  db  3 == 3  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  5  db  1 == 1  SELECT COUNT(*) FROM creature WHERE id=245728
+PASS  6  log  0 == 0  2457(28|44)|99917101
+check: 5 passed, 0 failed

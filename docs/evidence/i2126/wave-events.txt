@@ -1,0 +1,87 @@
+id|utc|bot|event|x|y|z|payload
+34596|06:47:54|Fallsau|Guide.step.open|1154.9|-678.7|1191.4|zygor_step 252 objective
+36363|06:48:50|Fallsau|Travel.flight.leg|1154.9|-678.7|1191.4|launched stall: the point is off the bot's navmesh island (searched from the bot: 177 nodes)
+36788|06:48:59|Fallsau|Travel.flight.leg|1214.1|-648.8|1238.9|landed 
+36808|06:49:00|Fallsau|Travel.executor.trip_close|1214.1|-648.8|1238.9|{"trip_no":1,"outcome":"arrived","detail":"","ms":55072,"hops_done":1,"hops":1,"replans":0}
+36822|06:49:00|Fallsau|Guide.step.open|1214.1|-648.8|1238.9|zygor_step 252 talk
+36836|06:49:00|Fallsau|Guide.step.open|1214.1|-648.8|1238.9|zygor_step 252 turnin
+36961|06:49:04|Fallsau|Travel.executor.trip_close|1271.2|-666.7|1236.9|{"trip_no":2,"outcome":"arrived","detail":"","ms":4288,"hops_done":1,"hops":1,"replans":0}
+36962|06:49:04|Fallsau|Guide.quest.turned_in|1271.2|-666.7|1236.9|{"step":444,"quest":91088,"quest_level":86,"to":"npc","entry":245986,"xp":1550,"reward_item":0}
+36973|06:49:05|Fallsau|Guide.step.open|1274.7|-667.6|1236.9|zygor_step 252 accept
+36975|06:49:05|Fallsau|Guide.quest.accepted|1274.7|-667.6|1236.9|{"step":445,"quest":91136,"quest_level":86,"from":"npc","entry":245986,"giver_guid":"Creature-0-1-2694-0-245986-0000000001"}
+36989|06:49:05|Fallsau|Guide.step.open|1275.4|-667.9|1236.9|zygor_step 253 talk
+36996|06:49:05|Fallsau|Guide.quest.objective|1275.4|-667.9|1236.9|{"step":446,"quest":91136,"objective":462285,"objective_type":0,"object":245986,"from":0,"to":1,"required":1}
+37000|06:49:05|Fallsau|Guide.step.open|1275.4|-667.9|1236.9|zygor_step 254 kill
+37458|06:49:24|Fallsau|Guide.quest.objective|1245.8|-660.2|1237.8|{"step":448,"quest":91136,"objective":462229,"objective_type":0,"object":245744,"from":0,"to":1,"required":1}
+37463|06:49:24|Fallsau|Guide.step.open|1245.8|-660.2|1237.8|zygor_step 255 talk
+37481|06:49:24|Fallsau|Travel.flight.leg|1244.2|-659.5|1238.0|walk_to_launch partial_path: the point is off the bot's navmesh island (searched from the bot: 177 nodes)
+37704|06:49:30|Fallsau|Travel.flight.leg|1206.5|-638.6|1236.0|launched partial_path: the point is off the bot's navmesh island (searched from the bot: 177 nodes)
+37794|06:49:33|Fallsau|Travel.flight.leg|1187.7|-640.2|1211.8|landed 
+37799|06:49:33|Fallsau|Travel.executor.trip_close|1187.7|-640.2|1211.8|{"trip_no":3,"outcome":"arrived","detail":"","ms":9065,"hops_done":1,"hops":1,"replans":0}
+37806|06:49:33|Fallsau|Guide.step.open|1187.7|-640.2|1211.8|zygor_step 255 turnin
+37807|06:49:33|Fallsau|Guide.quest.turned_in|1187.7|-640.2|1211.8|{"step":450,"quest":91136,"quest_level":86,"to":"npc","entry":245728,"xp":15700,"reward_item":0}
+37816|06:49:33|Fallsau|Guide.step.open|1187.7|-640.2|1211.8|zygor_step 256 talk
+37820|06:49:33|Fallsau|Travel.flight.leg|1187.7|-640.2|1211.8|refused 
+38561|06:50:03|Fallsau|Travel.flight.leg|1164.8|-608.5|1209.9|launched 
+39416|06:50:48|Fallsau|Travel.flight.leg|-156.2|-270.6|903.4|landed 
+39418|06:50:48|Fallsau|Travel.executor.trip_close|-156.2|-270.6|903.4|{"trip_no":4,"outcome":"arrived","detail":"","ms":74347,"hops_done":1,"hops":1,"replans":0}
+39422|06:50:48|Fallsau|Guide.step.open|-156.2|-270.6|903.4|zygor_step 256 accept
+39423|06:50:48|Fallsau|Guide.cursor.rewound|-156.2|-270.6|903.4|{"step":299,"result":"rewound","reason":"prereq_step_not_run","to_step":299,"action":"accept","prereq":86930,"quest":86864,"prereq_status":"none"}
+34600|06:47:54|Fallsbu|Guide.step.open|1154.9|-678.7|1191.4|zygor_step 252 objective
+36353|06:48:50|Fallsbu|Travel.flight.leg|1154.9|-678.7|1191.4|launched stall: the point is off the bot's navmesh island (searched from the bot: 177 nodes)
+36776|06:48:59|Fallsbu|Travel.flight.leg|1214.1|-648.8|1238.9|landed 
+36781|06:48:59|Fallsbu|Travel.executor.trip_close|1214.1|-648.8|1238.9|{"trip_no":1,"outcome":"arrived","detail":"","ms":54652,"hops_done":1,"hops":1,"replans":0}
+36802|06:48:59|Fallsbu|Guide.step.open|1214.1|-648.8|1238.9|zygor_step 252 talk
+36814|06:49:00|Fallsbu|Guide.step.open|1214.1|-648.8|1238.9|zygor_step 252 turnin
+36949|06:49:04|Fallsbu|Travel.executor.trip_close|1271.0|-666.7|1236.9|{"trip_no":2,"outcome":"arrived","detail":"","ms":4276,"hops_done":1,"hops":1,"replans":0}
+36950|06:49:04|Fallsbu|Guide.quest.turned_in|1271.0|-666.7|1236.9|{"step":444,"quest":91088,"quest_level":86,"to":"npc","entry":245986,"xp":1550,"reward_item":0}
+36956|06:49:04|Fallsbu|Guide.step.open|1274.5|-667.6|1236.9|zygor_step 252 accept
+36958|06:49:04|Fallsbu|Guide.quest.accepted|1274.5|-667.6|1236.9|{"step":445,"quest":91136,"quest_level":86,"from":"npc","entry":245986,"giver_guid":"Creature-0-1-2694-0-245986-0000000001"}
+36964|06:49:05|Fallsbu|Guide.step.open|1275.4|-667.9|1236.9|zygor_step 253 talk
+36977|06:49:05|Fallsbu|Guide.quest.objective|1274.2|-666.9|1236.9|{"step":446,"quest":91136,"objective":462285,"objective_type":0,"object":245986,"from":0,"to":1,"required":1}
+36981|06:49:05|Fallsbu|Guide.step.open|1274.2|-666.9|1236.9|zygor_step 254 kill
+37295|06:49:18|Fallsbu|Guide.quest.objective|1245.5|-659.7|1237.9|{"step":448,"quest":91136,"objective":462229,"objective_type":0,"object":245744,"from":0,"to":1,"required":1}
+37300|06:49:18|Fallsbu|Guide.step.open|1245.5|-659.7|1237.9|zygor_step 255 talk
+37608|06:49:28|Fallsbu|Travel.flight.leg|1243.8|-659.2|1238.3|walk_to_launch partial_path: the point is off the bot's navmesh island (searched from the bot: 177 nodes)
+37857|06:49:34|Fallsbu|Travel.flight.leg|1205.0|-637.4|1236.0|launched partial_path: the point is off the bot's navmesh island (searched from the bot: 177 nodes)
+37894|06:49:37|Fallsbu|Travel.flight.leg|1187.7|-640.2|1211.8|landed 
+37905|06:49:37|Fallsbu|Travel.executor.trip_close|1187.7|-640.2|1211.8|{"trip_no":3,"outcome":"arrived","detail":"","ms":9115,"hops_done":1,"hops":1,"replans":0}
+37909|06:49:37|Fallsbu|Guide.step.open|1187.7|-640.2|1211.8|zygor_step 255 turnin
+37910|06:49:37|Fallsbu|Guide.quest.turned_in|1187.7|-640.2|1211.8|{"step":450,"quest":91136,"quest_level":86,"to":"npc","entry":245728,"xp":15700,"reward_item":0}
+37919|06:49:37|Fallsbu|Guide.step.open|1187.7|-640.2|1211.8|zygor_step 256 talk
+37923|06:49:37|Fallsbu|Travel.flight.leg|1187.7|-640.2|1211.8|refused 
+38680|06:50:07|Fallsbu|Travel.flight.leg|1164.8|-608.5|1209.9|launched 
+39475|06:50:52|Fallsbu|Travel.flight.leg|-156.2|-270.6|903.4|landed 
+39477|06:50:52|Fallsbu|Travel.executor.trip_close|-156.2|-270.6|903.4|{"trip_no":4,"outcome":"arrived","detail":"","ms":74340,"hops_done":1,"hops":1,"replans":0}
+39481|06:50:52|Fallsbu|Guide.step.open|-156.2|-270.6|903.4|zygor_step 256 accept
+39482|06:50:52|Fallsbu|Guide.cursor.rewound|-156.2|-270.6|903.4|{"step":299,"result":"rewound","reason":"prereq_step_not_run","to_step":299,"action":"accept","prereq":86930,"quest":86864,"prereq_status":"none"}
+34587|06:47:54|Fallscu|Guide.step.open|1020.2|-1027.3|1076.8|zygor_step 252 objective
+34936|06:48:06|Fallscu|Travel.flight.leg|1020.2|-1027.1|1076.8|refused 
+34968|06:48:07|Fallscu|Travel.flight.leg|1021.5|-1009.8|1077.3|refused 
+38490|06:50:01|Fallscu|Travel.flight.leg|1154.9|-678.7|1191.4|launched stall: the point is off the bot's navmesh island (searched from the bot: 177 nodes)
+38723|06:50:10|Fallscu|Travel.flight.leg|1214.1|-648.8|1238.9|landed 
+38728|06:50:10|Fallscu|Travel.executor.trip_close|1214.1|-648.8|1238.9|{"trip_no":1,"outcome":"arrived","detail":"","ms":125679,"hops_done":1,"hops":1,"replans":0}
+38733|06:50:10|Fallscu|Guide.step.open|1214.1|-648.8|1238.9|zygor_step 252 talk
+38736|06:50:11|Fallscu|Guide.step.open|1214.1|-648.8|1238.9|zygor_step 252 turnin
+38845|06:50:15|Fallscu|Travel.executor.trip_close|1271.4|-666.8|1236.9|{"trip_no":2,"outcome":"arrived","detail":"","ms":4309,"hops_done":1,"hops":1,"replans":0}
+38846|06:50:15|Fallscu|Guide.quest.turned_in|1271.4|-666.8|1236.9|{"step":444,"quest":91088,"quest_level":86,"to":"npc","entry":245986,"xp":1550,"reward_item":0}
+38850|06:50:15|Fallscu|Guide.step.open|1275.0|-667.7|1236.9|zygor_step 252 accept
+38852|06:50:15|Fallscu|Guide.quest.accepted|1275.0|-667.7|1236.9|{"step":445,"quest":91136,"quest_level":86,"from":"npc","entry":245986,"giver_guid":"Creature-0-1-2694-0-245986-0000000001"}
+38862|06:50:15|Fallscu|Guide.step.open|1275.4|-667.9|1236.9|zygor_step 253 talk
+38869|06:50:16|Fallscu|Guide.quest.objective|1275.4|-667.9|1236.9|{"step":446,"quest":91136,"objective":462285,"objective_type":0,"object":245986,"from":0,"to":1,"required":1}
+38873|06:50:16|Fallscu|Guide.step.open|1275.4|-667.9|1236.9|zygor_step 254 kill
+39264|06:50:31|Fallscu|Guide.quest.objective|1245.9|-660.2|1237.8|{"step":448,"quest":91136,"objective":462229,"objective_type":0,"object":245744,"from":0,"to":1,"required":1}
+39269|06:50:31|Fallscu|Guide.step.open|1245.9|-660.2|1237.8|zygor_step 255 talk
+39283|06:50:31|Fallscu|Travel.flight.leg|1244.1|-659.4|1238.1|walk_to_launch partial_path: the point is off the bot's navmesh island (searched from the bot: 177 nodes)
+39332|06:50:37|Fallscu|Travel.flight.leg|1205.0|-637.4|1236.0|launched partial_path: the point is off the bot's navmesh island (searched from the bot: 177 nodes)
+39349|06:50:40|Fallscu|Travel.flight.leg|1187.7|-640.2|1211.8|landed 
+39352|06:50:40|Fallscu|Travel.executor.trip_close|1187.7|-640.2|1211.8|{"trip_no":3,"outcome":"arrived","detail":"","ms":8818,"hops_done":1,"hops":1,"replans":0}
+39354|06:50:40|Fallscu|Guide.step.open|1187.7|-640.2|1211.8|zygor_step 255 turnin
+39355|06:50:40|Fallscu|Guide.quest.turned_in|1187.7|-640.2|1211.8|{"step":450,"quest":91136,"quest_level":86,"to":"npc","entry":245728,"xp":15700,"reward_item":0}
+39358|06:50:40|Fallscu|Guide.step.open|1187.7|-640.2|1211.8|zygor_step 256 talk
+39362|06:50:40|Fallscu|Travel.flight.leg|1187.7|-640.2|1211.8|refused 
+39729|06:51:10|Fallscu|Travel.flight.leg|1164.8|-608.5|1209.9|launched 
+40404|06:51:54|Fallscu|Travel.flight.leg|-156.2|-270.6|903.4|landed 
+40406|06:51:54|Fallscu|Travel.executor.trip_close|-156.2|-270.6|903.4|{"trip_no":4,"outcome":"arrived","detail":"","ms":74246,"hops_done":1,"hops":1,"replans":0}
+40415|06:51:55|Fallscu|Guide.step.open|-156.2|-270.6|903.4|zygor_step 256 accept
+40416|06:51:55|Fallscu|Guide.cursor.rewound|-156.2|-270.6|903.4|{"step":299,"result":"rewound","reason":"prereq_step_not_run","to_step":299,"action":"accept","prereq":86930,"quest":86864,"prereq_status":"none"}
