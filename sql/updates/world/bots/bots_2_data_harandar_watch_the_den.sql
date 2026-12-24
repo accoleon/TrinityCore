@@ -32,6 +32,7 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (-99482303, 0, 0, 0, 19, 86865, 0, 0, 0, 0, 143, 979966, 7, 'Orweyna - On quest 86865 accepted - conversation'),
 (-99482303, 0, 1, 0, 64, 0, 0, 0, 0, 0, 33, 259260, 7, 'Orweyna - On gossip hello - credit of the talk'),
 (237325, 0, 0, 0, 19, 86866, 0, 0, 0, 0, 143, 985637, 7, 'Orweyna - On quest 86866 accepted - conversation'),
+(237325, 0, 1, 0, 19, 86867, 0, 0, 0, 0, 143, 985650, 7, 'Orweyna - On quest 86867 accepted - conversation'),
 (237393, 0, 0, 0, 8, 1227725, 0, 0, 0, 0, 134, 1236885, 7, 'Afflicted Rutaani - On Applying Alndust hit - the invoker casts the kill credit');
 
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 22 AND `SourceId` = 0 AND `SourceEntry` IN (-99482303, 237325, 237393, 237860);
