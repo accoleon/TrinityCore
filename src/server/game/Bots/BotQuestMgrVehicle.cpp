@@ -405,6 +405,7 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
                     bot->GetMotionMaster()->Remove(POINT_MOTION_TYPE, MOTION_SLOT_ACTIVE);
                 BotSteer::Forget(bot->GetGUID());
             }
+            ThrowFromCarriedRide(bot, state, rideQuest);
             BOT_QUEST_DIAG(bot, state, "carried by '" + vehicle->GetName() + "' (entry " + std::to_string(vehicle->GetEntry()) + ") on '"
                 + root->GetName() + "' (entry " + std::to_string(root->GetEntry()) + "); holding seated",
                 "at (" + std::to_string(int32(root->GetPositionX())) + ", " + std::to_string(int32(root->GetPositionY())) + ")");
@@ -1692,6 +1693,88 @@ bool BotQuestMgr::CastVehicleSpellAtAttackers(Player* bot, State& state, uint32 
             RefreshStepBudget(state, nowMs);
             state.WeaponVehicle = vehicle->GetGUID();
             return true;
+        }
+    }
+    return false;
+}
+
+bool BotQuestMgr::ThrowFromCarriedRide(Player* bot, State& state, uint32 questId)
+{
+    Quest const* const quest = questId ? sObjectMgr->GetQuestTemplate(questId) : nullptr;
+    if (!quest || bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE || bot->HasUnitState(UNIT_STATE_CASTING))
+        return false;
+
+    // The creatures whose death an open objective still counts. A part of an open progress bar is flagged optional and
+    // counts all the same.
+    std::vector<uint32> entries;
+    for (QuestObjective const& objective : quest->GetObjectives())
+    {
+        if (objective.Type != QUEST_OBJECTIVE_MONSTER || objective.ObjectID <= 0
+            || ((objective.Flags & QUEST_OBJECTIVE_FLAG_OPTIONAL) && !(objective.Flags & QUEST_OBJECTIVE_FLAG_PART_OF_PROGRESS_BAR))
+            || bot->IsQuestObjectiveComplete(questId, objective.ID) || !bot->IsQuestObjectiveCompletable(questId, objective.ID))
+            continue;
+        entries.push_back(uint32(objective.ObjectID));
+        std::vector<uint32> const& killers = KillCreditEntriesInWorld(uint32(objective.ObjectID));
+        entries.insert(entries.end(), killers.begin(), killers.end());
+    }
+    if (entries.empty())
+        return false;
+
+    uint32 const nowMs = getMSTime();
+    for (AuraEffect const* aurEff : bot->GetAuraEffectsByType(SPELL_AURA_OVERRIDE_SPELLS))
+    {
+        OverrideSpellDataEntry const* data = sOverrideSpellDataStore.LookupEntry(uint32(aurEff->GetMiscValue()));
+        if (!data)
+            continue;
+        for (uint32 spellId : data->Spells)
+        {
+            SpellInfo const* const spellInfo = spellId ? sSpellMgr->GetSpellInfo(spellId, bot->GetMap()->GetDifficultyID()) : nullptr;
+            if (!spellInfo || spellInfo->IsPositive() || !(spellInfo->GetExplicitTargetMask() & TARGET_FLAG_DEST_LOCATION)
+                || !bot->GetSpellHistory()->IsReady(spellInfo))
+                continue;
+
+            float radius = 0.0f;
+            for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+                radius = std::max(radius, effect.CalcRadius(bot, SpellTargetIndex::TargetA).Max);
+
+            // The point that catches the most of them, the nearest of those first.
+            std::vector<Creature*> targets;
+            for (uint32 entry : entries)
+            {
+                std::list<Creature*> found;
+                bot->GetCreatureListWithEntryInGrid(found, entry, spellInfo->GetMaxRange(false));
+                for (Creature* candidate : found)
+                {
+                    auto const skip = state.VehicleTargetSkip.find(candidate->GetGUID());
+                    if (candidate->IsAlive() && bot->IsValidAttackTarget(candidate, spellInfo) && InServerSpellRange(bot, candidate, spellInfo)
+                        && bot->IsWithinLOSInMap(candidate)
+                        && (skip == state.VehicleTargetSkip.end() || getMSTimeDiff(skip->second, nowMs) >= BOT_VEHICLE_ATTACKER_SKIP_MS))
+                        targets.push_back(candidate);
+                }
+            }
+            Creature* target = nullptr;
+            std::ptrdiff_t covered = 0;
+            for (Creature* candidate : targets)
+            {
+                std::ptrdiff_t const covers = std::ranges::count_if(targets, [&](Creature const* other)
+                {
+                    return candidate->GetExactDist(other) <= radius;
+                });
+                if (!target || covers > covered || (covers == covered && bot->GetExactDistSq(candidate) < bot->GetExactDistSq(target)))
+                {
+                    target = candidate;
+                    covered = covers;
+                }
+            }
+            if (!target)
+                continue;
+
+            SpellCastResult const result = bot->CastSpell(target->GetPosition(), spellId, CastSpellExtraArgs());
+            state.VehicleTargetSkip[target->GetGUID()] = nowMs;
+            InteractEv("cast", bot, state, target->GetEntry(), target->GetGUID(), questId, result == SPELL_CAST_OK ? "cast" : "refused")
+                .Str("kind", "carried_ride_throw").UInt("spell", spellId).UInt("cast_result", uint32(result))
+                .Real("exact_yd", bot->GetExactDist(target)).Int("area_covers", int64(covered)).Emit();
+            return result == SPELL_CAST_OK;
         }
     }
     return false;

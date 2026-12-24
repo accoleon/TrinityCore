@@ -3,7 +3,7 @@
 DELETE FROM `quest_template_addon` WHERE `ID` IN (86864, 86866);
 INSERT INTO `quest_template_addon` (`ID`, `PrevQuestID`, `ExclusiveGroup`) VALUES
 (86864, 86930, 0),
-(86866, 86865, 0);
+(86866, 86865, -86866);
 
 UPDATE `creature_template` SET `faction` = 35, `npcflag` = 2, `AIName` = 'SmartAI' WHERE `entry` IN (237295, 237860);
 UPDATE `creature_template` SET `faction` = 35, `npcflag` = 16777216, `AIName` = 'SmartAI' WHERE `entry` = 237393;

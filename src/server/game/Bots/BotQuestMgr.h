@@ -2809,6 +2809,9 @@ private:
     /// reach; with \a drive (the bot controls the vehicle) drive it into the spell's range of the
     /// nearest target in the vehicle's current area (a quest vehicle is bound to it) first.
     VehicleEngage EngageFromQuestVehicle(Player* bot, State& state, uint32 questId, Creature* vehicle, bool drive);
+    /// Seated on a ride a script flies, \a bot throws the ground-aimed harmful spell of its override action bar at the
+    /// creatures the open objectives of \a questId still count. The ride stays the script's.
+    bool ThrowFromCarriedRide(Player* bot, State& state, uint32 questId);
     /// The vehicle's own spell at what is attacking the rider or the vehicle (a creature the spell's
     /// implicit-target conditions or the quest's MONSTER objectives name: Bloodfang Stalker 35229 for Throw Torch 67063),
     /// nearest in the server's range first, whether or not the quest is still open - the seat (no CAN_ATTACK) leaves the
