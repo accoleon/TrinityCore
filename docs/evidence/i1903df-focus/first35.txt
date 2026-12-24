@@ -1,0 +1,97 @@
+Installed 1 package in 16ms
+
+# lq31
+aa FAIL: Spirit lived 79.3 s (log 35.6), Feasts [10, 37, 63], deaths in its life []; 35 s: all 185 M (log 237), on it 28.6 M (log 39.8), short of the log 11.3 = aim 2.4 + damage 8.8
+   Warrior-Arms         casts on it log 30/33 ours 26/32 | M on it log 12.8 ours  7.8 | off it {'set_aside:ground_ring': 2.8, 'held_spot': 1.3, 'escort': 1.0}
+   Druid-Feral          casts on it log 10/20 ours 27/31 | M on it log  9.3 ours  8.5 | off it {'held_spot': 3.3, 'set_aside:ground_ring': 0.8}
+   Rogue-Outlaw         casts on it log 32/34 ours 25/33 | M on it log 11.9 ours  8.0 | off it {'escort': 3.1, 'set_aside:ground_ring': 2.8, 'held_spot': 1.3}
+   Monk-Brewmaster      casts on it log 23/25 ours 21/32 | M on it log  5.7 ours  4.0 | off it {'it is a kill-first creature beside its sum': 8.2, "it is in melee reach at the gather's stand": 4.9}
+ab FAIL: Spirit lived 80.9 s (log 34.0), Feasts [9, 37, 63], deaths in its life [66, 66, 66, 67]; 35 s: all 160 M (log 228), on it 19.1 M (log 41.4), short of the log 22.3 = aim 10.0 + damage 12.3
+   Monk-Brewmaster      casts on it log 22/23 ours 19/30 | M on it log  6.3 ours  2.7 | off it {'it is a kill-first creature beside its sum': 4.3, "it is in melee reach at the gather's stand": 3.6}
+   Druid-Feral          casts on it log 15/23 ours 13/24 | M on it log 10.8 ours  6.1 | off it {"the controller's focus order": 4.5, 'set_aside:ground_ring': 2.1, 'held_spot': 2.1, 'chain_gather': 2.0}
+   Warrior-Arms         casts on it log 29/31 ours 15/21 | M on it log 12.7 ours  4.5 | off it {'held_spot': 4.3, "the controller's focus order": 4.1, 'chain_gather': 2.3}
+   Rogue-Outlaw         casts on it log 26/30 ours 16/29 | M on it log 11.4 ours  5.7 | off it {"the controller's focus order": 6.5, 'chain_gather': 2.4, 'held_spot': 1.1}
+ad FAIL: Spirit lived 62.6 s (log 31.8), Feasts [10, 38], deaths in its life []; 35 s: all 183 M (log 241), on it 22.2 M (log 41.5), short of the log 19.3 = aim 9.4 + damage 9.9
+   DemonHunter-Havoc    casts on it log 26/60 ours 15/26 | M on it log 13.8 ours  4.1 | off it {'held_spot': 5.7, 'chain_gather': 4.8, "the controller's focus order": 3.0, 'set_aside:ground_ring': 2.5}
+   Rogue-Subtlety       casts on it log  8/11 ours 18/32 | M on it log 13.8 ours  5.2 | off it {'chain_gather': 6.4, 'escort': 5.2, 'held_spot': 1.9}
+   Warrior-Arms         casts on it log 21/22 ours 19/27 | M on it log  9.7 ours  6.6 | off it {'escort': 4.2, 'chain_gather': 1.7, 'held_spot': 0.6}
+   Druid-Guardian       casts on it log  6/18 ours 22/37 | M on it log  3.7 ours  5.8 | off it {'it is a kill-first creature beside its sum': 9.9, 'it is hitting the tank but slipping (anoth': 2.4, "it is in melee reach at the gather's stand": 2.4}
+ae FAIL: Spirit lived 55.5 s (log 30.8), Feasts [10, 36], deaths in its life []; 35 s: all 222 M (log 248), on it 26.9 M (log 41.3), short of the log 14.5 = aim 10.0 + damage 4.4
+   Druid-Guardian       casts on it log 13/16 ours 19/37 | M on it log  4.5 ours  4.9 | off it {"it is in melee reach at the gather's stand": 16.5, 'it is hitting the tank but slipping (anoth': 0.9}
+   Warrior-Arms         casts on it log 14/21 ours 19/31 | M on it log  8.1 ours  7.1 | off it {'set_aside:ground_ring': 10.6, 'chain_gather': 3.5}
+   Rogue-Subtlety       casts on it log  5/ 7 ours 25/33 | M on it log 13.6 ours  8.4 | off it {'chain_gather': 3.5, 'set_aside:ground_ring': 1.9, 'held_spot': 0.5}
+   DemonHunter-Havoc    casts on it log 29/60 ours 18/25 | M on it log 14.7 ours  6.2 | off it {'held_spot': 6.9, 'chain_most_health': 4.3, 'chain_gather': 3.5}
+af FAIL: Spirit lived 89.5 s (log 29.3), Feasts [11, 38, 64], deaths in its life [59]; 35 s: all 235 M (log 262), on it 27.9 M (log 41.6), short of the log 13.7 = aim 9.3 + damage 4.4
+   Druid-Guardian       casts on it log  7/14 ours 22/37 | M on it log  2.8 ours  4.7 | off it {"it is in melee reach at the gather's stand": 7.0, 'it is a kill-first creature beside its sum': 6.1}
+   Paladin-Retribution  casts on it log 38/40 ours 18/43 | M on it log 16.5 ours  5.2 | off it {'escort': 8.4, 'set_aside:ground_ring': 8.1, 'held_spot': 2.5, "the controller's focus order": 1.5}
+   Rogue-Subtlety       casts on it log  7/ 9 ours 19/31 | M on it log 13.2 ours  8.7 | off it {'set_aside:ground_ring': 5.6, 'held_spot': 5.1}
+   Warrior-Arms         casts on it log 19/23 ours 20/33 | M on it log  8.8 ours  9.0 | off it {'set_aside:ground_ring': 5.5, 'held_spot': 3.4, 'chain_gather': 1.0, 'chain_most_health': 0.7}
+ag FAIL: Spirit lived 98.1 s (log 32.2), Feasts [10, 38, 64, 91], deaths in its life [74, 77]; 35 s: all 231 M (log 289), on it 21.7 M (log 41.9), short of the log 20.2 = aim 11.7 + damage 8.5
+   Druid-Guardian       casts on it log  9/22 ours 20/40 | M on it log  4.2 ours  5.4 | off it {"it is in melee reach at the gather's stand": 7.0, 'it is a kill-first creature beside its sum': 4.7, "it is hitting the party healer 'Vlelziavou": 3.7}
+   Warrior-Arms         casts on it log 25/27 ours 22/30 | M on it log 12.7 ours  6.7 | off it {"the controller's focus order": 5.3, 'set_aside:ground_ring': 4.0, 'held_spot': 0.9, "it carries the party's Skull mark": 0.5}
+   Rogue-Subtlety       casts on it log  6/ 8 ours 17/28 | M on it log 12.6 ours  5.1 | off it {"the controller's focus order": 5.6, 'set_aside:ground_ring': 3.6, 'chain_gather': 3.5}
+   DeathKnight-Frost    casts on it log 16/18 ours 20/32 | M on it log 11.7 ours  4.3 | off it {"the controller's focus order": 7.3, 'escort': 3.5, 'held_spot': 0.6}
+
+# w2
+aa FAIL: Spirit lived 92.0 s (log 35.6), Feasts [9, 36, 63], deaths in its life [67, 74, 74, 76, 86]; 35 s: all 213 M (log 237), on it 26.7 M (log 39.8), short of the log 13.1 = aim 9.0 + damage 4.1
+   Warrior-Arms         casts on it log 30/33 ours 17/29 | M on it log 12.8 ours  7.0 | off it {'set_aside:ground_ring': 6.0, 'chain_gather': 1.2, 'held_spot': 1.1}
+   Druid-Feral          casts on it log 10/20 ours 23/32 | M on it log  9.3 ours 10.1 | off it {'held_spot': 4.3, 'set_aside:ground_ring': 2.0}
+   Rogue-Outlaw         casts on it log 32/34 ours 16/31 | M on it log 11.9 ours  5.5 | off it {"the controller's focus order": 12.4, 'held_spot': 4.4}
+   Monk-Brewmaster      casts on it log 23/25 ours 16/30 | M on it log  5.7 ours  3.7 | off it {"it is in melee reach at the gather's stand": 14.1, "it is hitting party member 'Brelnaekaa' (l": 1.0}
+ab FAIL: Spirit lived 50.8 s (log 34.0), Feasts [8, 36], deaths in its life []; 35 s: all 202 M (log 228), on it 29.6 M (log 41.4), short of the log 11.7 = aim 7.0 + damage 4.8
+   Monk-Brewmaster      casts on it log 22/23 ours 13/29 | M on it log  6.3 ours  2.8 | off it {'it is a kill-first creature beside its sum': 14.1, "it is in melee reach at the gather's stand": 1.9}
+   Druid-Feral          casts on it log 15/23 ours 24/30 | M on it log 10.8 ours  9.6 | off it {"the controller's focus order": 2.7, 'chain_gather': 1.0}
+   Warrior-Arms         casts on it log 29/31 ours 28/32 | M on it log 12.7 ours 10.0 | off it {}
+   Rogue-Outlaw         casts on it log 26/30 ours 18/22 | M on it log 11.4 ours  6.8 | off it {"the controller's focus order": 2.3}
+ad FAIL: Spirit lived 45.2 s (log 31.8), Feasts [10, 37], deaths in its life []; 35 s: all 234 M (log 241), on it 33.0 M (log 41.5), short of the log 8.5 = aim 7.4 + damage 1.1
+   DemonHunter-Havoc    casts on it log 26/60 ours 22/32 | M on it log 13.8 ours  9.5 | off it {'set_aside:ground_ring': 4.6, 'held_spot': 2.8}
+   Rogue-Subtlety       casts on it log  8/11 ours 23/33 | M on it log 13.8 ours  7.4 | off it {'set_aside:ground_ring': 4.6, 'held_spot': 2.1}
+   Warrior-Arms         casts on it log 21/22 ours 23/35 | M on it log  9.7 ours 10.6 | off it {'set_aside:ground_ring': 4.0, 'held_spot': 1.6, 'chain_gather': 0.7}
+   Druid-Guardian       casts on it log  6/18 ours 26/38 | M on it log  3.7 ours  5.0 | off it {'it is a kill-first creature beside its sum': 6.5, "it is in melee reach at the gather's stand": 3.2}
+ae FAIL: Spirit lived 47.0 s (log 30.8), Feasts [11, 37], deaths in its life []; 35 s: all 231 M (log 248), on it 35.4 M (log 41.3), short of the log 5.9 = aim 3.1 + damage 2.8
+   Druid-Guardian       casts on it log 13/16 ours 23/36 | M on it log  4.5 ours  5.6 | off it {'it is a kill-first creature beside its sum': 5.8, "it is in melee reach at the gather's stand": 5.3}
+   Warrior-Arms         casts on it log 14/21 ours 25/30 | M on it log  8.1 ours 11.3 | off it {'chain_gather': 3.9, 'set_aside:ground_ring': 2.0}
+   Rogue-Subtlety       casts on it log  5/ 7 ours 27/32 | M on it log 13.6 ours  8.7 | off it {'set_aside:ground_ring': 2.0, 'held_spot': 1.3, 'chain_gather': 1.1}
+   DemonHunter-Havoc    casts on it log 29/60 ours 21/30 | M on it log 14.7 ours  9.6 | off it {'held_spot': 4.9, 'set_aside:ground_ring': 3.3, 'chain_gather': 2.2}
+af FAIL: Spirit lived 88.7 s (log 29.3), Feasts [10, 37, 63], deaths in its life [65, 66, 79, 80, 86, 88]; 35 s: all 236 M (log 262), on it 29.6 M (log 41.6), short of the log 12.0 = aim 7.8 + damage 4.2
+   Druid-Guardian       casts on it log  7/14 ours 22/38 | M on it log  2.8 ours  5.0 | off it {"it is in melee reach at the gather's stand": 11.3, 'it is a kill-first creature beside its sum': 1.8, 'it is hitting the tank but slipping (anoth': 0.6}
+   Paladin-Retribution  casts on it log 38/40 ours 33/41 | M on it log 16.5 ours  7.5 | off it {'set_aside:ground_ring': 2.0, 'chain_gather': 1.3, 'held_spot': 1.2}
+   Rogue-Subtlety       casts on it log  7/ 9 ours 21/30 | M on it log 13.2 ours  8.5 | off it {'chain_gather': 2.1, 'set_aside:ground_ring': 2.0, 'held_spot': 1.8}
+   Warrior-Arms         casts on it log 19/23 ours 22/24 | M on it log  8.8 ours  8.2 | off it {'escort': 3.3, 'set_aside:ground_ring': 2.0, 'held_spot': 1.2}
+ag FAIL: Spirit lived 52.6 s (log 32.2), Feasts [11, 38], deaths in its life []; 35 s: all 238 M (log 289), on it 31.2 M (log 41.9), short of the log 10.6 = aim 3.2 + damage 7.4
+   Druid-Guardian       casts on it log  9/22 ours 31/39 | M on it log  4.2 ours  5.5 | off it {"it is in melee reach at the gather's stand": 2.9, 'it is a kill-first creature beside its sum': 2.9, 'it is hitting the tank but slipping (anoth': 1.2}
+   Warrior-Arms         casts on it log 25/27 ours 26/31 | M on it log 12.7 ours 10.6 | off it {'set_aside:ground_ring': 4.1, 'escort': 1.7}
+   Rogue-Subtlety       casts on it log  6/ 8 ours 19/30 | M on it log 12.6 ours  8.8 | off it {'set_aside:ground_ring': 4.0}
+   DeathKnight-Frost    casts on it log 16/18 ours 24/30 | M on it log 11.7 ours  5.8 | off it {'held_spot': 2.4}
+
+# w3
+aa FAIL: Spirit lived 52.7 s (log 35.6), Feasts [8, 34], deaths in its life []; 35 s: all 205 M (log 237), on it 30.3 M (log 39.8), short of the log 9.5 = aim 4.2 + damage 5.4
+   Warrior-Arms         casts on it log 30/33 ours 24/32 | M on it log 12.8 ours 10.2 | off it {'held_spot': 1.1, 'set_aside:ground_ring': 0.7}
+   Druid-Feral          casts on it log 10/20 ours 15/21 | M on it log  9.3 ours  7.4 | off it {'escort': 3.8, "the controller's focus order": 3.6, 'set_aside:ground_ring': 1.0, 'held_spot': 0.9}
+   Rogue-Outlaw         casts on it log 32/34 ours 19/30 | M on it log 11.9 ours  8.4 | off it {"the controller's focus order": 5.9, 'chain_gather': 2.3, 'held_spot': 1.8, 'set_aside:ground_ring': 0.7}
+   Monk-Brewmaster      casts on it log 23/25 ours 13/31 | M on it log  5.7 ours  4.2 | off it {"it is in melee reach at the gather's stand": 14.3, 'it is a kill-first creature beside its sum': 4.6}
+ab FAIL: Spirit lived 67.8 s (log 34.0), Feasts [9, 36, 62], deaths in its life [67]; 35 s: all 174 M (log 228), on it 27.3 M (log 41.4), short of the log 14.1 = aim 4.4 + damage 9.7
+   Monk-Brewmaster      casts on it log 22/23 ours 10/29 | M on it log  6.3 ours  2.5 | off it {"it is in melee reach at the gather's stand": 13.7, 'it is a kill-first creature beside its sum': 6.4}
+   Druid-Feral          casts on it log 15/23 ours 16/21 | M on it log 10.8 ours  8.1 | off it {'held_spot': 2.1}
+   Warrior-Arms         casts on it log 29/31 ours 24/26 | M on it log 12.7 ours 10.2 | off it {'chain_gather': 4.5, 'held_spot': 0.5}
+   Rogue-Outlaw         casts on it log 26/30 ours 15/27 | M on it log 11.4 ours  6.4 | off it {"the controller's focus order": 6.5, 'held_spot': 3.0}
+ad FAIL: Spirit lived 71.0 s (log 31.8), Feasts [11, 37, 63], deaths in its life []; 35 s: all 187 M (log 241), on it 20.8 M (log 41.5), short of the log 20.7 = aim 11.4 + damage 9.3
+   DemonHunter-Havoc    casts on it log 26/60 ours  1/ 1 | M on it log 13.8 ours  0.3 | off it {}
+   Rogue-Subtlety       casts on it log  8/11 ours 26/33 | M on it log 13.8 ours  6.4 | off it {'held_spot': 3.4, 'chain_gather': 1.9, 'set_aside:ground_ring': 1.5}
+   Warrior-Arms         casts on it log 21/22 ours 22/32 | M on it log  9.7 ours  7.7 | off it {'chain_gather': 2.2, 'held_spot': 1.7, 'set_aside:ground_ring': 1.5}
+   Druid-Guardian       casts on it log  6/18 ours 25/38 | M on it log  3.7 ours  5.9 | off it {"it is in melee reach at the gather's stand": 6.2, 'it is a kill-first creature beside its sum': 3.8, 'it is hitting the tank but slipping (anoth': 1.5}
+ae FAIL: Spirit lived 54.6 s (log 30.8), Feasts [11, 36], deaths in its life []; 35 s: all 177 M (log 248), on it 27.3 M (log 41.3), short of the log 14.0 = aim 2.1 + damage 11.9
+   Druid-Guardian       casts on it log 13/16 ours 27/39 | M on it log  4.5 ours  5.5 | off it {"it is in melee reach at the gather's stand": 6.3, 'it is a kill-first creature beside its sum': 1.9, "it is hitting the party healer 'Naeziadrar": 0.9}
+   Warrior-Arms         casts on it log 14/21 ours 27/35 | M on it log  8.1 ours  9.4 | off it {'set_aside:ground_ring': 3.0, 'chain_gather': 1.6, 'held_spot': 0.5}
+   Rogue-Subtlety       casts on it log  5/ 7 ours  4/12 | M on it log 13.6 ours  1.1 | off it {'escort': 24.8, 'set_aside:ground_ring': 2.5}
+   DemonHunter-Havoc    casts on it log 29/60 ours 26/32 | M on it log 14.7 ours 11.2 | off it {'set_aside:ground_ring': 3.0, 'chain_gather': 1.6, 'held_spot': 0.8}
+af FAIL: Spirit lived 87.2 s (log 29.3), Feasts [10, 38, 64], deaths in its life [68, 68, 68, 75]; 35 s: all 194 M (log 262), on it 20.2 M (log 41.6), short of the log 21.4 = aim 10.6 + damage 10.8
+   Druid-Guardian       casts on it log  7/14 ours 27/35 | M on it log  2.8 ours  5.4 | off it {"it is in melee reach at the gather's stand": 4.5, 'it is hitting the tank but slipping (anoth': 2.2}
+   Paladin-Retribution  casts on it log 38/40 ours 29/38 | M on it log 16.5 ours  6.5 | off it {'held_spot': 3.2, 'chain_gather': 0.6}
+   Rogue-Subtlety       casts on it log  7/ 9 ours 18/29 | M on it log 13.2 ours  4.7 | off it {'escort': 6.7, 'held_spot': 5.8}
+   Warrior-Arms         casts on it log 19/23 ours  7/17 | M on it log  8.8 ours  3.0 | off it {'held_spot': 18.3}
+ag FAIL: Spirit lived 70.1 s (log 32.2), Feasts [10, 37, 63], deaths in its life []; 35 s: all 225 M (log 289), on it 26.3 M (log 41.9), short of the log 15.5 = aim 6.2 + damage 9.3
+   Druid-Guardian       casts on it log  9/22 ours 15/39 | M on it log  4.2 ours  4.7 | off it {"it is in melee reach at the gather's stand": 11.6, 'it is a kill-first creature beside its sum': 7.0}
+   Warrior-Arms         casts on it log 25/27 ours 28/34 | M on it log 12.7 ours  9.3 | off it {'held_spot': 1.7, 'chain_gather': 1.0}
+   Rogue-Subtlety       casts on it log  6/ 8 ours 25/32 | M on it log 12.6 ours  8.3 | off it {'escort': 3.0, 'held_spot': 1.6}
+   DeathKnight-Frost    casts on it log 16/18 ours 19/28 | M on it log 11.7 ours  3.7 | off it {'held_spot': 7.7, 'chain_gather': 1.1, 'escort': 0.8}

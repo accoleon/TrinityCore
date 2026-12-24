@@ -218,6 +218,7 @@ void BotPlaceOrders::PlanParty(BotInstanceController& controller, ObjectGuid gro
             member.HasVictim = true;
             member.VictimX = hold.Victim->GetPositionX();
             member.VictimY = hold.Victim->GetPositionY();
+            member.KeepsVictim = hold.Ordered;
             bool const melee = member.Part == Role::Tank || member.Part == Role::Melee;
             member.VictimReachYd = melee ? player->GetMeleeRange(hold.Victim) - PLACE_PACK_SLACK_YD
                 : BotAI::PostureReach(player, BotAI::ResolveCombatPosture(player)) + player->GetCombatReach() + hold.Victim->GetCombatReach();

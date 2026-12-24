@@ -154,6 +154,9 @@ namespace BotAssistRules
 
     /// How long a target the member cannot strike stays out of its picks.
     inline constexpr uint32 SET_ASIDE_MS = 2000;
+    /// And a summoner, which the party strikes until it is dead: the member looks for a place at it again as soon as the pack has shifted a step.
+    inline constexpr uint32 SUMMONER_ASIDE_MS = 500;
+    constexpr uint32 AsideMs(bool summoner) { return summoner ? SUMMONER_ASIDE_MS : SET_ASIDE_MS; }
 
     /// Whether a member leaves a target it cannot strike now for another enemy: not the tank, whose target it holds, not at a boss
     /// (\a encounter), whose creatures the mechanics choose, and only with another one in its reach.
@@ -177,6 +180,17 @@ namespace BotAssistRules
     /// the ground it leaves (\a carries). The ground its own target carries is no hazard to it: taking that enemy in passing would end the
     /// escape, and the order that sent it to another would begin it again.
     constexpr bool EscapePassesOver(bool escaping, bool carries, bool held) { return escaping && carries && !held; }
+
+    /// How long a member led off its place keeps the target of its focus order out of its strikes' reach before it strikes what it passes: a step out of
+    /// a danger and back is shorter, and a target changed there and back costs it the strikes on both.
+    inline constexpr uint32 ORDER_KEEP_MS = 1500;
+
+    /// Whether the member stays on the enemy it strikes (\a held) by its focus order (\a ordered) that it does not reach for \a outMs now, instead of
+    /// another in its reach. Its own prison (\a freesOther) goes first.
+    constexpr bool KeepsOrder(bool ordered, bool held, bool inReach, bool freesOther, uint32 outMs)
+    {
+        return ordered && held && !inReach && !freesOther && outMs < ORDER_KEEP_MS;
+    }
 
     /// The enemy a member strikes that may not walk: of those in its reach the prison that keeps it in a strike, the ordered one, one the
     /// guide names, the one it strikes, the one with the most health; with none in reach the ordered one, then the one it strikes. The index

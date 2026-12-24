@@ -1558,7 +1558,7 @@ void BotAI::UpdateChainGatherAssist()
                                             : me->GetDistance(ordered) > reach)
         || !BotStandOpener::TakesOrder(sBotDungeonMgr->PullGatherPhase(me) == 2,
             BotOrder::TargetRole(_targetOrder.Role) == BotOrder::TargetRole::Focus, BotInstanceController::IsKillFirst(me->GetMapId(), ordered->GetEntry()),
-            BotPullChainOrders::HoldsMember(me, ordered))))
+            BotPullChainOrders::HoldsMember(me, ordered), IsEarlySummoner(ordered))))
         ordered = nullptr;
     if (ordered && target != ordered)
     {
@@ -1587,7 +1587,7 @@ void BotAI::UpdateChainGatherAssist()
     }
     else
         _gatheredFailMs = 0;
-    if (Unit* const stacked = ordered ? nullptr : ChainStackSwitch(target, usable))
+    if (Unit* const stacked = ordered || IsEarlySummoner(target) ? nullptr : ChainStackSwitch(target, usable))
     {
         StopPartyAssist(Trinity::StringFormat("it stands outside the stack on the tank; '{}' (entry {}) is in it",
             stacked->GetName(), stacked->GetEntry()).c_str());
@@ -1853,7 +1853,31 @@ bool BotAI::KeepsAssistTarget(Unit* target)
 
 bool BotAI::IsSetAside(ObjectGuid target) const
 {
-    return _setAsideMs && target == _setAsideTarget && getMSTimeDiff(_setAsideMs, getMSTime()) < BotAssistRules::SET_ASIDE_MS;
+    if (!_setAsideMs || target != _setAsideTarget)
+        return false;
+    uint32 const sinceMs = getMSTimeDiff(_setAsideMs, getMSTime());
+    return sinceMs < BotAssistRules::SUMMONER_ASIDE_MS
+        || (sinceMs < BotAssistRules::SET_ASIDE_MS && sinceMs < BotAssistRules::AsideMs(IsEarlySummoner(ObjectAccessor::GetCreature(*me, target))));
+}
+
+uint32 BotAI::OrderOutMs(bool out)
+{
+    uint32 const now = getMSTime();
+    if (!out)
+        _orderOutMs = 0;
+    else if (!_orderOutMs || getMSTimeDiff(_orderOutSeenMs, now) > BotAssistRules::ORDER_KEEP_MS)
+        _orderOutMs = now ? now : 1;
+    _orderOutSeenMs = now;
+    return out ? getMSTimeDiff(_orderOutMs, now) : 0;
+}
+
+bool BotAI::WaitsForOrdered(Unit const* target)
+{
+    bool const ordered = _targetOrder.Accepted && _targetOrder.Target == target->GetGUID()
+        && BotOrder::TargetRole(_targetOrder.Role) == BotOrder::TargetRole::Focus;
+    if (!ordered || sBotLfgMgr->IsPartyTank(me) || InBossEncounter(me, target))
+        return false;
+    return BotAssistRules::KeepsOrder(true, true, false, false, OrderOutMs(true));
 }
 
 bool BotAI::SetAsideTarget(Unit* target, char const* why)
@@ -1949,6 +1973,14 @@ bool BotAI::StrikeFromHeldSpot(Player* anchor, bool reachOnly, Unit const* passO
                 consider(attacker);
 
     int32 const index = BotAssistRules::HeldSpotPick(views);
+    // The controller's order decides the target; the held spot takes over only once the member stays out of that one's reach.
+    if (index >= 0)
+    {
+        auto const kept = std::ranges::find_if(views, [](BotAssistRules::HeldSpotView const& view) { return view.Ordered && view.Held; });
+        bool const out = kept != views.end() && !kept->InReach && BotOrder::TargetRole(_targetOrder.Role) == BotOrder::TargetRole::Focus;
+        if (BotAssistRules::KeepsOrder(true, kept != views.end(), !out, views[index].InReach && views[index].Frees, OrderOutMs(out)))
+            return false;
+    }
     if (index < 0 || (reachOnly && !views[index].InReach))
     {
         if (prison && std::find(enemies.begin(), enemies.end(), prison) != enemies.end())

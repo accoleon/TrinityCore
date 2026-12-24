@@ -85,6 +85,9 @@ TEST_CASE("Stand opener: a member at the stand goes for the kill-first creature 
     // The prison on a member is broken during the draw too.
     CHECK(TakesOrder(false, true, true, true));
     CHECK_FALSE(TakesOrder(false, false, true, true));
+    // A summoner is taken before the stand too, by an order to strike it.
+    CHECK(TakesOrder(false, true, false, false, true));
+    CHECK_FALSE(TakesOrder(true, false, false, false, true));
 }
 
 TEST_CASE("Stand opener: a member opens on a pack creature once the tank has it", "[botstandopener]")

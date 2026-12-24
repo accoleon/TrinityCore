@@ -45,6 +45,7 @@
 #include "BotPriorityEnemy.h"
 #include "BotRotationMgr.h"
 #include "BotShelterOrders.h"
+#include "BotStandOpener.h"
 #include "BotStrikeWalk.h"
 #include "BotTankTools.h"
 #include "BotTargetPlanner.h"
@@ -62,6 +63,7 @@
 #include "TemporarySummon.h"
 #include "Timer.h"
 #include <algorithm>
+#include <limits>
 #include <list>
 #include <mutex>
 #include <optional>
@@ -365,9 +367,10 @@ namespace
 
     /// The stand's priority enemy among the creatures stacked on \a tank (`BotPriorityEnemy::Pick`), \a held the one struck now; \a stack
     /// takes those creatures. Null when fewer than `BotPriorityEnemy::MIN_ENEMIES` stand there and no ward stays, while a boss fights, and in a party with a
-    /// real player, whose marks choose the target, outside the fight of one of \a summoners (`BotPriorityEnemy::Summoners`).
+    /// real player, whose marks choose the target, outside the fight of one of \a summoners (`BotPriorityEnemy::Summoners`). A summoner is it from the moment
+    /// it is in the dealers' reach (`BotPriorityEnemy::StruckNow`), and while the tank draws a gather (\a drawing) nothing else is.
     Creature* PriorityEnemyOf(Player* tank, std::vector<Player*> const& members, ObjectGuid held, std::vector<Creature*> const& summoners,
-        std::vector<uint32> const& killFirst, std::vector<Creature*>& stack)
+        std::vector<uint32> const& killFirst, bool drawing, std::vector<Creature*>& stack)
     {
         if (summoners.empty() && (!RunningKeystone(tank->GetMap()) || std::any_of(members.begin(), members.end(), [](Player* member) { return !sBotMgr->IsDrivenBot(member->GetGUID()); })))
             return nullptr;
@@ -396,6 +399,32 @@ namespace
         if (std::none_of(members.begin(), members.end(), [tank](Player const* member) { return member != tank && member->IsAlive(); }))
             return nullptr;
         std::vector<BotPriorityEnemy::Enemy> const enemies = EnemiesOf(tank, members, stack);
+        if (std::none_of(enemies.begin(), enemies.end(), [](BotPriorityEnemy::Enemy const& enemy) { return enemy.Ends; }))
+        {
+            Creature* struck = nullptr;
+            bool comes = false;
+            for (Creature* const summoner : summoners)
+            {
+                float dealerYd = std::numeric_limits<float>::max();
+                for (Player const* const member : members)
+                    if (member->IsAlive() && member != tank && !sBotRotationMgr->IsPartyHealer(member))
+                        dealerYd = std::min(dealerYd, member->GetExactDist2d(summoner) - summoner->GetCombatReach());
+                float const tankYd = tank->GetExactDist2d(summoner) - summoner->GetCombatReach();
+                comes = comes || std::min(dealerYd, tankYd) <= BotPriorityEnemy::SUMMONER_DUE_YD;
+                bool const tankStruck = summoner->CanHaveThreatList() && BotStandOpener::Struck(100.0f * summoner->GetThreatManager().GetThreat(tank)
+                    / float(std::max<uint64>(summoner->GetMaxHealth(), 1)));
+                if (!BotPriorityEnemy::StruckNow(summoner->GetGUID() == held, drawing, tankStruck, dealerYd, tankYd)
+                    || summoner->HasBreakableByDamageCrowdControlAura() || summoner->IsImmunedToDamage(SPELL_SCHOOL_MASK_ALL))
+                    continue;
+                if (!struck || summoner->GetGUID() == held || (struck->GetGUID() != held && summoner->GetHealth() < struck->GetHealth()))
+                    struck = summoner;
+            }
+            // While it is still on its way no other enemy is the priority: the dealers would turn twice within seconds.
+            if (struck || comes || drawing)
+                return struck;
+        }
+        else if (drawing)
+            return nullptr;
         auto const at = std::find_if(stack.begin(), stack.end(), [held](Creature const* creature) { return creature->GetGUID() == held; });
         bool const measured = std::any_of(enemies.begin(), enemies.end(),
             [](BotPriorityEnemy::Enemy const& enemy) { return enemy.HealPerSec > 0.0 || enemy.Ward > 0.0 || !enemy.Summons.empty(); });
@@ -1149,17 +1178,17 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
             if (rages[i] >= BotPriorityEnemy::RAGE_FIRST)
                 raging.push_back(fighters[i]->GetGUID());
         standLane.SetRaging(groupGuid, std::move(raging));
-        // The stand's priority enemy, from the stand on: while the tank draws a gather the members strike what the wait point allows, and a
-        // fight left over from the last pull keeps its targets.
+        // The stand's priority enemy: a summoner from its coming into the dealers' reach on, any other from the stand on. While the tank draws a
+        // gather the members strike what the wait point allows, and a fight left over from the last pull keeps its targets.
         Creature* priorityEnemy = nullptr;
         std::vector<Creature*> stack;
         if (BotInstanceController::Run const* const standRun = controller.FindRun(groupGuid); !policy && !carryBoss
-            && !(standRun && standRun->Chain.ChainGathering && !standRun->Chain.StandAtMs)
             && std::none_of(members.begin(), members.end(), [](Player* member) { return BotPullChainOrders::LeftoverRuns(member); }))
             for (Player* const member : members)
                 if (member->IsAlive() && sBotLfgMgr->IsPartyTank(member))
                 {
-                    priorityEnemy = PriorityEnemyOf(member, members, standLane.PriorityOf(groupGuid), summoners, killFirst, stack);
+                    priorityEnemy = PriorityEnemyOf(member, members, standLane.PriorityOf(groupGuid), summoners, killFirst,
+                        standRun && standRun->Chain.ChainGathering && !standRun->Chain.StandAtMs, stack);
                     break;
                 }
         if (ObjectGuid const next = priorityEnemy ? priorityEnemy->GetGUID() : ObjectGuid::Empty; next != standLane.PriorityOf(groupGuid))
@@ -1201,6 +1230,7 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
         party.AddShield = policy && policy->BossShieldAura != 0;
         party.Trash = !policy && !carryBoss;
         party.HasPriority = priorityEnemy != nullptr;
+        party.Priority = priorityEnemy ? priorityEnemy->GetGUID() : ObjectGuid::Empty;
         party.Burst = party.Trash && BotLustOrders::BurstOn(controller, groupGuid, snapshot.NowMs);
         party.Summoner = priorityEnemy && standLane.IsSummoner(groupGuid, priorityEnemy->GetGUID());
         std::vector<Creature const*> fought;
@@ -1525,6 +1555,7 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
             dealer.Ranged = ResolveCombatPosture(member) == CombatPosture::Ranged;
             float kickYd = 0.0f;            // the range it interrupts from as an escort (`UpdateCasterEscort`), 0 in melee
             dealer.TurnsLast = BotPriorityEnemy::TurnsLast(uint32(member->GetPrimarySpecialization()));
+            dealer.KeepsSummoner = BotPriorityEnemy::KeepsSummoner(uint32(member->GetPrimarySpecialization()), BotPriorityEnemy::Crowded(party.Fighting));
             dealer.Rooted = member->HasUnitState(UNIT_STATE_ROOT);
             // A member whose tick another order takes before the assist strikes no ordered target, and one whose feet are taken only what it
             // reaches from its place. A caster to bring in is walked to from the wait point all the same.
@@ -1554,6 +1585,7 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                 for (Unit* const unit : units)
                 {
                     float const yd = member->GetExactDist(unit);
+                    bool const summoner = party.Summoner && unit == priorityEnemy;
                     bool const seen = member->IsWithinLOSInMap(unit);
                     float const kickWalkYd = seen
                         ? BotCasterEscort::KickWalkYd(yd - member->GetCombatReach() - unit->GetCombatReach(), kickYd) : yd;
@@ -1580,9 +1612,11 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                         if (why)
                             continue;
                     }
-                    // During the draw it breaks the prisons it strikes from its place, and the puller's, which it goes to.
-                    else if ((waits && !(prison(unit) && ((seen && yd - unit->GetCombatReach() <= reachYd) || BotPullChainOrders::HoldsPuller(member, unit->ToCreature()))))
-                        || !ai->IsAssistTargetInReach(unit))
+                    // During the draw it breaks the prisons it strikes from its place, and the puller's, which it goes to, and strikes the summoner
+                    // that comes into the fight's reach of its wait point. A summoner it cannot stand at for a moment stays its target.
+                    else if ((waits && !(prison(unit) && ((seen && yd - unit->GetCombatReach() <= reachYd) || BotPullChainOrders::HoldsPuller(member, unit->ToCreature())))
+                            && !(summoner && ((seen && yd - unit->GetCombatReach() <= reachYd) || (!dealer.Ranged && BotPullChainOrders::FightReach(member, unit)))))
+                        || !ai->IsAssistTargetInReach(unit, true, summoner))
                         continue;
                     else if (dealer.Role == BotTargetPlan::MemberRole::Dealer && !dealer.Ranged && !standsBeside(member, unit))
                         continue;
@@ -1711,7 +1745,7 @@ Unit* BotAI::RunTargetOrder()
             _escortNoWay.Clear();
             refusal = Reason::Range;
         }
-        else if (!hold && !IsAssistTargetInReach(target, !escort))
+        else if (!hold && !IsAssistTargetInReach(target, !escort, IsEarlySummoner(target)))
         {
             auto const blocked = _sightBlocked.find(target->GetGUID());
             refusal = blocked != _sightBlocked.end() ? Reason::LineOfSight : Reason::Range;
@@ -1781,6 +1815,14 @@ bool BotAI::IsRaging(Unit const* creature) const
 bool BotAI::EscortsCaster(ObjectGuid caster) const
 {
     return _targetOrder.Accepted && _targetOrder.Target == caster && BotOrder::TargetRole(_targetOrder.Role) == BotOrder::TargetRole::Escort;
+}
+
+Creature* BotAI::OrderedSummoner() const
+{
+    if (!_targetOrder.Accepted || BotOrder::TargetRole(_targetOrder.Role) != BotOrder::TargetRole::Focus || sBotLfgMgr->IsPartyTank(me))
+        return nullptr;
+    Creature* const creature = ObjectAccessor::GetCreature(*me, _targetOrder.Target);
+    return creature && creature->IsAlive() && IsEarlySummoner(creature) ? creature : nullptr;
 }
 
 Creature* BotAI::OrderedWeakener() const
@@ -1875,11 +1917,10 @@ bool BotAI::UpdateOrderedWalk()
         BotTravelMgr::Dismount(me);
     if (InGhostWolf(me))
         LeaveGhostWolf(me);
-    // On the way it strikes what it passes.
-    StrikeFromHeldSpot(nullptr, true, target);
-    // It waits outside an area about to strike on its way.
+    // It waits outside an area about to strike on its way, and strikes what it passes there as on the walk itself.
     if (BotHazard::StepMeetsStrike(me, target->GetPositionX(), target->GetPositionY()))
     {
+        StrikeFromHeldSpot(nullptr, true, target);
         halt();
         return true;
     }
@@ -1900,6 +1941,9 @@ bool BotAI::UpdateOrderedWalk()
             BotEvent("Combat", "target", "strike_walk").Bot(me).Str("target", target->GetName()).UInt("entry", target->GetEntry())
                 .UInt("order", _targetOrder.Id).Real("target_yd", me->GetExactDist2d(target)).Bool("gather", view.Held).Emit();
     }
+    // Only a walk under way strikes in passing: without one the assist takes the ordered creature this tick, and the two would change the
+    // member's target in turns.
+    StrikeFromHeldSpot(nullptr, true, target);
     return true;
 }
 

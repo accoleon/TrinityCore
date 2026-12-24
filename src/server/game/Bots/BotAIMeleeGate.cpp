@@ -1185,10 +1185,11 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
                                     .Real("ring_yd", reachYd).Bool("in_reach", inReach).Emit();
                             }
                         }
-                        else if (!inReach && !inGround(me->GetPositionX(), me->GetPositionY()) && SetAsideTarget(target, "ground_ring"))
+                        else if (!inReach && !inGround(me->GetPositionX(), me->GetPositionY()) && (WaitsForOrdered(target) || SetAsideTarget(target, "ground_ring")))
                         {
-                            // Every spot at the target lies in an area the escape would take the bot out of again: it strikes another
-                            // creature in its reach from where it stands (`SetAsideTarget`).
+                            // Every spot at the target lies in an area the escape would take the bot out of again: it stays on the target its
+                            // order names for a moment (`WaitsForOrdered`), then strikes another creature in its reach from where it stands
+                            // (`SetAsideTarget`).
                             MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
                             if ((active == CHASE_MOTION_TYPE || (_meleeGroundWalkMs && active == POINT_MOTION_TYPE)) && MayMove(MoveOwner::Assist, "posture_chase"))
                             {

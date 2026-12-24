@@ -228,6 +228,8 @@ namespace
         BotBurstPlan::Standing standing;
         standing.Held = run.Chain.StandAtMs != 0;
         standing.Stands = fresh && schedule->second.Stands && !(run.Chain.ChainGathering && !run.Chain.StandAtMs && !run.Pull.WalkCollapseMs);
+        BotTargetPlan::Lane const targets = controller.TargetLane();
+        standing.Summoner = targets.IsSummoner(group->GetGUID(), targets.PriorityOf(group->GetGUID()));
         standing.RestMs = fresh && schedule->second.BurstRestMs ? std::max(1u, getMSTimeDiff(schedule->second.BurstRestMs, now)) : 0;
         standing.RestMaxMs = uint32(BotLustSchedule::Config().BurstRestMaxSec * 1000.0);
         std::set<uint32> gathers;

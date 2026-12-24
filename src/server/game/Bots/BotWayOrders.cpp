@@ -874,6 +874,22 @@ Creature* BotWayOrders::Wakes(Player* bot, float x, float y, float z)
     return meeting.Body < 0 ? nullptr : CreatureOf(bot, bodies[meeting.Body].Id);
 }
 
+void BotWayOrders::AddStandingReach(Player* bot, float x, float y, std::vector<BotGroundWalk::Disk>& disks)
+{
+    BotRunRef const entry = RunFor(bot);
+    if (!entry || entry->Tank == bot->GetGUID())
+        return;
+    // The nearer berth, which the lane allows a member where the wider one has no way.
+    for (Body const& body : BotWayRules::Narrowed(Bodies(bot, *entry, getMSTime()), BotCorridorRules::UNPLANNED_MARGIN_YD))
+    {
+        if (body.Walks() || std::fabs(body.Places[0].Z - bot->GetPositionZ()) > BotWayRules::FLOOR_YD)
+            continue;
+        BotGroundWalk::Disk const reach{ body.Places[0].X, body.Places[0].Y, body.Radius };
+        if (BotGroundWalk::KeepsOut(reach, bot->GetPositionX(), bot->GetPositionY(), x, y))
+            disks.push_back(reach);
+    }
+}
+
 namespace
 {
     /// The keystone run \a bot is a member of.

@@ -365,6 +365,29 @@ namespace BotPriorityEnemy
     /// (Arms, Subtlety, Havoc; Outlaw, Feral and Frost in more than a third).
     constexpr bool TurnsLast(unsigned spec) { return spec == 71 || spec == 261 || spec == 577; }
 
+    /// From this many fighting enemies on the area damage of the party has a summoner's creature nearly dead by itself.
+    constexpr uint32 CROWD = 14;
+    constexpr bool Crowded(uint32 fighting) { return fighting >= CROWD; }
+
+    /// Whether a damage dealer of \a spec stays on a summoner whatever it summons, in a crowd (\a crowded) and in a smaller fight. In the stored runs
+    /// a crowd's Starvation Effigy is aimed at by a Feral Druid and an Outlaw Rogue alone, a smaller fight's by every dealer but a Frost Death
+    /// Knight, a Retribution Paladin and a Subtlety Rogue.
+    constexpr bool KeepsSummoner(unsigned spec, bool crowded) { return crowded ? spec != 103 && spec != 260 : spec == 251 || spec == 70 || spec == 261; }
+
+    /// How many damage dealers turn from a summoner to one of its creatures at most, with \a fighting enemies in the fight.
+    constexpr std::size_t MostFromSummoner(uint32 fighting) { return Crowded(fighting) ? 1 : 2; }
+
+    /// Whether a summoner is the priority enemy now: from the moment it stands \a dealerYd from the nearest damage dealer or \a tankYd from the
+    /// tank (its body taken off) until it is dead (\a held). While the tank draws a gather (\a drawing) it is one only once the tank has struck it (\a struck):
+    /// the first hit of a dealer would turn it.
+    constexpr float SUMMONER_COMES_YD = 25.0f;
+    /// One this near is on its way to them.
+    constexpr float SUMMONER_DUE_YD = 40.0f;
+    constexpr bool StruckNow(bool held, bool drawing, bool struck, float dealerYd, float tankYd)
+    {
+        return (!drawing || struck) && (held || dealerYd <= SUMMONER_COMES_YD || tankYd <= SUMMONER_COMES_YD);
+    }
+
     /// The damage a dealer of \a spec moves from the stack to the enemy it strikes, in shares of its damage over the enemies fought; 0:
     /// the planner's own count. A Feral druid's damage at a stand is its area abilities and bleeds, whatever it strikes.
     constexpr float FocusEnemies(unsigned spec) { return spec == 103 ? 0.5f : 0.0f; }

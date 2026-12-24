@@ -103,6 +103,7 @@ namespace BotPlacePlan
         float VictimX = 0.0f;
         float VictimY = 0.0f;
         float VictimReachYd = 0.0f;     // its melee or casting reach, between the centres
+        bool KeepsVictim = false;       // it strikes this one until it is dead: another creature in its reach is no substitute
         bool HasVictimFacing = false;   // the victim fights another member: a melee dealer stands out of its front
         float VictimFacing = 0.0f;
         std::vector<BotHazard::ReachDisk> Pack;     // the other creatures a melee member reaches from inside these

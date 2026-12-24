@@ -228,6 +228,12 @@ namespace BotPullChainRules
                 return i;
         return next;
     }
+    /// Whether a member on its way to the stand (\a toStand) leaves the next step of that way for the stand itself: the step lies in lasting ground
+    /// (\a stepCovered), where the walk would wait at the rim for as long as the ground lasts, and the stand does not.
+    constexpr bool StraightToStand(bool toStand, bool inCombat, bool stepCovered, bool standCovered)
+    {
+        return toStand && inCombat && stepCovered && !standCovered;
+    }
     /// How long a member waits at the rim of lasting ground that closes its way behind the puller before it crosses: the puller is a second's
     /// walk further every second, and one that stays is out of the healer's reach, or is the healer.
     constexpr uint32 GROUND_HOLD_MS = 1500;

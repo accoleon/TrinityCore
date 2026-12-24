@@ -118,12 +118,14 @@ namespace BotBurstPlan
         std::set<uint32> Gather;        // the route pulls of the guide's gathers those belong to
         bool Held = false;              // the tank holds the gather's stand
         bool Stands = false;            // what fights stands with the tank
+        bool Summoner = false;          // the damage dealers strike the summoner of the fight, however much of the gather is on its way
         uint32 RestMs = 0;              // since when the party waits for the rest of the gather, as a duration (0: it does not)
         uint32 RestMaxMs = 0;           // and how long it does at most
     };
 
     /// The route pulls that stand. The stand of a part of a gather is that of its whole, once the party waits no more for the rest: the
-    /// pull a window hangs on may be the part still away, or dead.
+    /// pull a window hangs on may be the part still away, or dead. The dealers' turn to a summoner is the stand's moment too: the burst of the
+    /// logged parties goes on it.
     TC_GAME_API std::set<uint32> StandingPulls(Standing const& standing);
 
     enum class Event : uint8 { Opened, Passed, FightOver, BossDead, Again };

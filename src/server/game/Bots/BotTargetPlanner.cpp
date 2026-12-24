@@ -158,7 +158,8 @@ namespace BotTargetPlan
             if (order.State == OrderState::Accepted && order.Pick.Damage && order.Pick.Role != TargetRole::Hold)
                 _board.SetState(order, OrderState::Fired, Reason::None, now);
             else if (order.State == OrderState::Accepted && party->Trash && dealer->Role == MemberRole::Dealer
-                && (order.Pick.Role == TargetRole::Focus || order.Pick.Role == TargetRole::Guard) && NothingComes(order, *dealer, config, now))
+                && (order.Pick.Role == TargetRole::Focus || order.Pick.Role == TargetRole::Guard) && !(party->Summoner && order.Target == party->Priority)
+                && NothingComes(order, *dealer, config, now))
                 _board.SetState(order, OrderState::Refused, Reason::NoOutcome, now);
         }
         std::erase_if(_state.UnhitOrders, [&](auto const& entry)
@@ -542,6 +543,8 @@ namespace BotTargetPlan
                 float const enemies = dealer.FocusEnemies > 0.0f ? dealer.FocusEnemies : config.FocusEnemies;
                 return double(rateOf(dealer) * std::min(enemies / float(std::max(party.Fighting, 1u)), 1.0f));
             };
+            // A dealer that reaches the summoner strikes it until it is dead: it neither guards nor brings in a caster.
+            auto const strikesSummoner = [&](Dealer const& dealer) { return party.Summoner && ReachOf(dealer, party.Priority) != nullptr; };
             for (Enemy const& enemy : party.Enemies)
             {
                 if (!party.Trash || enemy.Kind != UnitKind::Priority || enemy.SecondCastSec <= 0.0f || enemy.NoDamage || !enemy.Health)
@@ -564,7 +567,7 @@ namespace BotTargetPlan
                         continue;
                     }
                     Reach const* const reach = ReachOf(*dealer, enemy.Guid);
-                    if (!reach || Refused(lane, dealer->Bot, enemy.Guid, now))
+                    if (!reach || Refused(lane, dealer->Bot, enemy.Guid, now) || (party.Summoner && !enemy.Prison && dealer->KeepsSummoner))
                         continue;
                     // Away from the stack a dealer walks when it is there before the stack and the casts take more health than its walk.
                     bool const walks = enemy.Away && !reach->FromSpot;
@@ -614,7 +617,12 @@ namespace BotTargetPlan
                     double const area = areaOver(joinSec);
                     double const missing = BotPriorityEnemy::Missing(double(enemy.Health), area, joinSec) - ordered;
                     // One goes at once, the others when the creature's own loss says how much is missing.
-                    std::size_t const most = enemy.WatchedSec >= float(BotPriorityEnemy::OWN_LOSS_FROM_SEC) ? candidates.size() : ordered > 0.0 ? 0 : 1;
+                    std::size_t most = enemy.WatchedSec >= float(BotPriorityEnemy::OWN_LOSS_FROM_SEC) ? candidates.size() : ordered > 0.0 ? 0 : 1;
+                    if (party.Summoner && !enemy.Prison)
+                    {
+                        std::size_t const cap = BotPriorityEnemy::MostFromSummoner(party.Fighting);
+                        most = std::min(most, cap - std::min<std::size_t>(cap, strikersOn));
+                    }
                     std::size_t sent = 0;
                     for (std::size_t const i : BotPriorityEnemy::Send(strikers, missing))
                     {
@@ -656,7 +664,7 @@ namespace BotTargetPlan
                     for (Dealer const* dealer : free)
                     {
                         Reach const* const reach = ReachOf(*dealer, caster->Guid);
-                        if (!reach || dealer->Held || !dealer->Kicks || taken.count(dealer->Bot) || Refused(lane, dealer->Bot, caster->Guid, now))
+                        if (!reach || dealer->Held || !dealer->Kicks || strikesSummoner(*dealer) || taken.count(dealer->Bot) || Refused(lane, dealer->Bot, caster->Guid, now))
                             continue;
                         Order const* const open = lane.OpenOrderOf(dealer->Bot);
                         int const tier = open && open->Target == caster->Guid && open->Pick.Role == TargetRole::Escort ? 0 : !shared.count(dealer->Bot) ? 1 : 2;
@@ -714,7 +722,7 @@ namespace BotTargetPlan
                 float bestYd = 0.0f;
                 for (Dealer const* dealer : free)
                 {
-                    if (dealer->Ranged || !dealer->Kicks || taken.count(dealer->Bot) || shared.count(dealer->Bot) || breaksPrison(*dealer) || Refused(lane, dealer->Bot, caster->Guid, now)
+                    if (dealer->Ranged || !dealer->Kicks || strikesSummoner(*dealer) || taken.count(dealer->Bot) || shared.count(dealer->Bot) || breaksPrison(*dealer) || Refused(lane, dealer->Bot, caster->Guid, now)
                         || (!caster->Handler.IsEmpty() && dealer->Bot != caster->Handler))
                         continue;
                     Reach const* const reach = ReachOf(*dealer, caster->Guid);

@@ -246,6 +246,15 @@ TEST_CASE("BotBurstPlan: a part of a gather is its stand once the party waits no
     REQUIRE(changes.size() == 1);
     REQUIRE(Is(changes, 0, 0, Event::Opened));
 
+    // The dealers strike the gather's summoner: the whole gather stands, whatever is still on its way.
+    Standing summoner;
+    summoner.Fighting = { 1, 2 };
+    summoner.Gather = standing.Gather;
+    summoner.RestMs = 100;
+    summoner.RestMaxMs = 20000;
+    summoner.Summoner = true;
+    REQUIRE(StandingPulls(summoner) == standing.Gather);
+
     // The pull itself in the fight at a held stand opens it at once.
     standing.Stands = false;
     standing.Held = true;

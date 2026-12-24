@@ -167,10 +167,10 @@ namespace BotBurstPlan
 
     std::set<uint32> StandingPulls(Standing const& standing)
     {
-        if (standing.Fighting.empty() || (!standing.Held && !standing.Stands))
+        if (standing.Fighting.empty() || (!standing.Held && !standing.Stands && !standing.Summoner))
             return {};
         std::set<uint32> pulls = standing.Fighting;
-        if (standing.Stands && (!standing.RestMs || standing.RestMs >= standing.RestMaxMs))
+        if (standing.Summoner || (standing.Stands && (!standing.RestMs || standing.RestMs >= standing.RestMaxMs)))
             pulls.insert(standing.Gather.begin(), standing.Gather.end());
         return pulls;
     }

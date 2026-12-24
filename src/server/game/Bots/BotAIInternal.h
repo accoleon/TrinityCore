@@ -413,6 +413,7 @@ namespace BotAIDetail
         Unit* Victim = nullptr;
         float Limit = 0.0f;
         bool InMelee = false;
+        bool Ordered = false;           // the summoner its focus order names, whatever it strikes now
     };
     VictimHold GetVictimHold(Player* bot);
 

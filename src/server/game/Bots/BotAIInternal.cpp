@@ -159,6 +159,9 @@ namespace BotAIDetail
         return std::fabs(surface - target->GetPositionZ()) > stepYd;
     }
 
+    // A summoner farther than this from its dealer is walked to first: a step out of a danger does not aim at it.
+    constexpr float ORDERED_VICTIM_YD = 20.0f;
+
     VictimHold GetVictimHold(Player* bot)
     {
         VictimHold hold;
@@ -185,6 +188,13 @@ namespace BotAIDetail
                     > bot->GetMeleeRange(victimCreature))
                 return hold;
         }
+        // A dealer strikes what it passes while it steps out of a danger. The step's end is chosen for the summoner its order names.
+        else if (BotAI const* const ai = dynamic_cast<BotAI const*>(bot->GetAI()))
+            if (Creature* const summoner = ai->OrderedSummoner(); summoner && bot->GetExactDist2d(summoner) <= ORDERED_VICTIM_YD)
+            {
+                victim = summoner;
+                hold.Ordered = true;
+            }
         if (!victim || !victim->IsAlive() || victim->GetMap() != bot->GetMap()
             || !bot->IsValidAttackTarget(victim))
             return hold;

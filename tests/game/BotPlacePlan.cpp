@@ -251,6 +251,24 @@ TEST_CASE("Places: a walk back into the healer's reach ends in it and is a real 
         CHECK(place.Member != 4);
 }
 
+TEST_CASE("Places: a dealer that keeps its target gets a place in its reach before one at another creature", "[botplace]")
+{
+    // The first melee dealer stands in a danger 4 yd from its target, another creature right behind it.
+    Party party = Fight();
+    party.Members[2].Pack.push_back({ -13.0f, 0.0f, 6.0f });
+    party.Dangers.push_back(Ground(-3.0f, 0.0f, 4.0f));
+    party.Members[2].X = -7.5f;
+    std::vector<Place> places = Assign(party, Rules, Open);
+    Place const* place = Of(places, 2);
+    REQUIRE(place);
+    CHECK(Between(*place, 0.0f, 0.0f) > 6.0f);
+    party.Members[2].KeepsVictim = true;
+    places = Assign(party, Rules, Open);
+    place = Of(places, 2);
+    REQUIRE(place);
+    CHECK(Between(*place, 0.0f, 0.0f) <= 6.0f);
+}
+
 TEST_CASE("Places: no place lies where a creature nobody has pulled notices the member, and no walk leads past one", "[botplace]")
 {
     Party party = Fight();

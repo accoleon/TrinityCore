@@ -764,7 +764,7 @@ bool BotAI::IsPartyFighter(Unit const* unit) const
     return false;
 }
 
-bool BotAI::IsAssistTargetInReach(Unit* target, bool leashed)
+bool BotAI::IsAssistTargetInReach(Unit* target, bool leashed, bool setAside)
 {
     if (!target || !target->IsAlive())
         return false;
@@ -780,7 +780,7 @@ bool BotAI::IsAssistTargetInReach(Unit* target, bool leashed)
         return false;
 
     // A target the member cannot strike now is left alone for a moment (`SetAsideTarget`).
-    if (IsSetAside(target->GetGUID()))
+    if (!setAside && IsSetAside(target->GetGUID()))
         return false;
 
     // A creature this bot dropped as unreachable and never engaged is left alone.

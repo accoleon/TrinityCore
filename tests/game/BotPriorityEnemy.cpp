@@ -313,3 +313,24 @@ TEST_CASE("Priority enemy: of several the guide names the first by its place, of
     CHECK(FocusPick(enemies, 1) == 1);
     CHECK(FocusPick(enemies, 2) == 1);              // a later place gives way
 }
+
+TEST_CASE("Priority enemy: a summoner is struck from its coming into the dealers' reach until it is dead", "[botpriority]")
+{
+    // At the stand: near a dealer or the tank, and once taken wherever it goes.
+    CHECK(StruckNow(false, false, false, 10.0f, 30.0f));
+    CHECK(StruckNow(false, false, false, 30.0f, 10.0f));
+    CHECK_FALSE(StruckNow(false, false, false, 30.0f, 30.0f));
+    CHECK(StruckNow(true, false, false, 30.0f, 30.0f));
+    // While the tank draws the gather, only once the tank has struck it.
+    CHECK_FALSE(StruckNow(false, true, false, 5.0f, 5.0f));
+    CHECK(StruckNow(false, true, true, 5.0f, 5.0f));
+    CHECK_FALSE(StruckNow(false, true, true, 30.0f, 30.0f));
+    // In a crowd an Outlaw Rogue and a Feral Druid turn to its creature, in a smaller fight an Arms Warrior too.
+    CHECK(KeepsSummoner(71, true));
+    CHECK_FALSE(KeepsSummoner(71, false));
+    CHECK_FALSE(KeepsSummoner(260, true));
+    CHECK_FALSE(KeepsSummoner(103, true));
+    CHECK(KeepsSummoner(70, false));
+    CHECK(Crowded(CROWD));
+    CHECK_FALSE(Crowded(CROWD - 1));
+}

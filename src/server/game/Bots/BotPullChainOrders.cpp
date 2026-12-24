@@ -23,6 +23,7 @@
 #include "BotInstanceController.h"
 #include "BotOrderEmit.h"
 #include "BotPerf.h"
+#include "BotPriorityEnemy.h"
 #include "BotPullApproachOrders.h"
 #include "BotShelterOrders.h"
 #include "BotSteer.h"
@@ -476,6 +477,10 @@ bool BotPullChainOrders::FightReach(Player* bot, Unit* creature)
         return false;
     if (!BotBossFloorOrders::FightsOnFloor(*entry, creature->ToCreature()))
         return false;
+    // The summoner its order names is the member's fight wherever the walk to its own place has come.
+    if (BotAI const* const ai = dynamic_cast<BotAI const*>(bot->GetAI()); ai && ai->OrderedSummoner() == creature
+        && bot->GetExactDist2d(creature) <= BotPriorityEnemy::SUMMONER_DUE_YD)
+        return true;
     Position const own = MemberWaitOf(bot, *entry);
     return Rules::InMembersFight(creature->GetExactDist2d(own)) && Rules::FightPlaces(entry->Chain.Tagger == bot->GetGUID(), bot->GetExactDist2d(own));
 }
@@ -1023,7 +1028,11 @@ void BotPullChainOrders::WalkToWait(Player* bot, Run const& run, Position const&
             uint32 const dry = !ownWay && along < last && ai && bot->IsInCombat()
                 ? Rules::DryTrailPoint(along, last, [&](uint32 i) { return ai->InLastingGround(trail[i].GetPositionX(), trail[i].GetPositionY()); }) : along;
             bool const shortWay = follows && own != run.Chain.MemberWait.end() && own->second.ShortYd >= 0.0f;
-            Position const& step = shortWay ? own->second.ShortStep : ownWay ? own->second.Step : dry < newest ? trail[dry] : wait;
+            Position const* to = shortWay ? &own->second.ShortStep : ownWay ? &own->second.Step : dry < newest ? &trail[dry] : &wait;
+            if (own != run.Chain.MemberWait.end() && ai && Rules::StraightToStand(own->second.At == BotPullChain::State::MemberAt::Stand, bot->IsInCombat(),
+                ai->InLastingGround(to->GetPositionX(), to->GetPositionY()), ai->InLastingGround(wait.GetPositionX(), wait.GetPositionY())))
+                to = &wait;
+            Position const& step = *to;
             bool const walking = active == POINT_MOTION_TYPE && bot->isMoving();
             float const leftYd = walking && !bot->movespline->Finalized()
                 ? bot->GetExactDist2d(bot->movespline->FinalDestination().x, bot->movespline->FinalDestination().y) : 0.0f;

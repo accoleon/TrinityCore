@@ -227,7 +227,7 @@ float BotPlacePlan::CostOf(Party const& party, std::size_t index, float x, float
         bool const melee = member.Part == Role::Melee || member.Part == Role::Tank;
         if (victimYd > member.VictimReachYd)
         {
-            bool const inPack = std::any_of(member.Pack.begin(), member.Pack.end(),
+            bool const inPack = !member.KeepsVictim && std::any_of(member.Pack.begin(), member.Pack.end(),
                 [x, y](BotHazard::ReachDisk const& disk) { return Yd(x, y, disk.X, disk.Y) <= disk.Radius; });
             cost += melee ? (inPack ? PACK_ONLY_COST : NO_MELEE_COST) : NO_RANGE_COST;
             if (!inPack)

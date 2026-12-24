@@ -18,10 +18,12 @@
 #ifndef TRINITYCORE_BOT_WAY_ORDERS_H
 #define TRINITYCORE_BOT_WAY_ORDERS_H
 
+#include "BotGroundWalk.h"
 #include "BotPlacePlan.h"
 #include "MoveSplineInitArgs.h"
 #include "BotDungeonMgr.h"
 #include "Define.h"
+#include <vector>
 
 class Creature;
 class Player;
@@ -51,6 +53,9 @@ public:
     /// The creature nobody has pulled that a straight move of \a bot (a leap, a charge) to (\a x, \a y, \a z) would wake, null
     /// for none, for the puller and outside a keystone run.
     static Creature* Wakes(Player* bot, float x, float y, float z);
+    /// Adds to \a disks the reach of every creature nobody has pulled that stands near \a bot (`BotGroundWalk::KeepsOut`), for a way round lasting
+    /// ground to (\a x, \a y): one that leads through such a reach ends in this lane's hold. Nothing for the puller and outside a keystone run.
+    static void AddStandingReach(Player* bot, float x, float y, std::vector<BotGroundWalk::Disk>& disks);
     /// The ground round \a bot of the creatures nobody has pulled, for the places of its party; empty outside a keystone run.
     static std::vector<BotPlacePlan::Sleeper> SleepersOf(Player* bot);
     /// The creature nobody has pulled that \a bot's walk to (\a x, \a y, \a z) would wake, null for none and outside a keystone run.

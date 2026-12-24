@@ -61,6 +61,8 @@
 /// short of having it dead before the second one (`Enemy::SecondCastSec`), from its summon on and before any guard is given, those that
 /// turn to it first in the references before the others (`Dealer::TurnsLast`). A dealer sent to one strikes it until it is dead or out of its reach. The same holds while the
 /// priority enemy is what summons those creatures, and then also for one away from the stack that is worth a dealer's own walk.
+/// Then at most `BotPriorityEnemy::MostFromSummoner` dealers turn to one, none that `Dealer::KeepsSummoner`, and a dealer that reaches the summoner
+/// is neither a guard nor a kicker of a caster that stands off.
 /// Beside a priority enemy at most `MaxGuardShare` of the dealers are guards. And
 /// the casters whose casts heal or crowd-control (`Guard`): each is given the nearest melee dealer with an interrupt (the one
 /// on it keeps it; a guard with a `Handler` goes only to that member), before the walking adds and the focus. One that stands off
@@ -183,6 +185,7 @@ namespace BotTargetPlan
         bool CanAct = true;             // not stunned, feared, confused or pacified
         bool Ranged = false;
         bool TurnsLast = false;         // it leaves the priority enemy after the others (`BotPriorityEnemy::TurnsLast`)
+        bool KeepsSummoner = false;     // it turns to no creature a summoner summons (`BotPriorityEnemy::KeepsSummoner`)
         bool Rooted = false;            // it cannot walk: it strikes what it reaches from where it stands
         bool Held = false;              // Trash: its feet belong to a root or a mechanic: only an enemy with `Reach::FromSpot` is one for it
         uint64 FightDamage = 0;         // its damage in this fight, on every enemy
@@ -204,6 +207,7 @@ namespace BotTargetPlan
         bool HasPriority = false;       // Trash: the stand's priority enemy is among Enemies
         bool Burst = false;             // Trash: a gather stands and is struck with the major cooldowns (`BotLustOrders::BurstOn`): a
                                         // kill-first creature away from it is a ranged dealer's, no melee dealer leaves the stack for it
+        ObjectGuid Priority;            // Trash: the stand's priority enemy
         bool Summoner = false;          // Trash: that enemy summons kill-first creatures that cost the party much (`BotPriorityEnemy::Summoners`)
         uint32 Fighting = 0;            // Trash: every enemy fighting the party, the ones not in Enemies too
         uint64 FightingHealth = 0;      // Trash: their health together (0: not known, an escort's worth is not weighed)

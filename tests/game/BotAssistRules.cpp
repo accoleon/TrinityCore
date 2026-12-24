@@ -132,6 +132,8 @@ TEST_CASE("BotAssistRules: a target that cannot be struck is left only for anoth
     CHECK_FALSE(SetsAside(false, false, false));
     CHECK_FALSE(SetsAside(true, false, true));
     CHECK_FALSE(SetsAside(false, true, true));
+    // A summoner is looked at again sooner.
+    CHECK(AsideMs(true) < AsideMs(false));
 }
 
 TEST_CASE("BotAssistRules: a creature only flagged for the fight does not answer it", "[bots][assist]")
@@ -217,4 +219,13 @@ TEST_CASE("BotAssistRules: an escape does not take the enemy whose ground it lea
     CHECK_FALSE(BotAssistRules::EscapePassesOver(true, true, true));    // the enemy it strikes already
     CHECK_FALSE(BotAssistRules::EscapePassesOver(true, false, false));
     CHECK_FALSE(BotAssistRules::EscapePassesOver(false, true, false));
+}
+
+TEST_CASE("BotAssistRules: a step out of a danger does not change an ordered target", "[bots][assist]")
+{
+    CHECK(KeepsOrder(true, true, false, false, 0));
+    CHECK_FALSE(KeepsOrder(true, true, false, false, ORDER_KEEP_MS));   // it stays out of reach: it strikes what it reaches
+    CHECK_FALSE(KeepsOrder(true, false, false, false, 0));              // on its way to the ordered one it strikes what it passes
+    CHECK_FALSE(KeepsOrder(false, true, false, false, 0));
+    CHECK_FALSE(KeepsOrder(true, true, false, true, 0));                // its own prison first
 }

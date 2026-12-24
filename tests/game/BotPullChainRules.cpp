@@ -403,3 +403,13 @@ TEST_CASE("Pull chain: a member behind the puller walks up to its point", "[botp
     REQUIRE(WaitMoveOf(5.0f, false, true) == WaitMove::Walk);
     REQUIRE(WaitMoveOf(1.5f, false, true) == WaitMove::Stand);
 }
+
+TEST_CASE("BotPullChainRules: a step of the way that lies in lasting ground is left for the stand", "[bots][chain]")
+{
+    using BotPullChainRules::StraightToStand;
+    CHECK(StraightToStand(true, true, true, false));
+    CHECK_FALSE(StraightToStand(true, true, false, false));     // the step is free
+    CHECK_FALSE(StraightToStand(true, true, true, true));       // so is the stand no better
+    CHECK_FALSE(StraightToStand(false, true, true, false));     // it waits behind the puller
+    CHECK_FALSE(StraightToStand(true, false, true, false));
+}

@@ -71,10 +71,10 @@ namespace BotStandOpener
     /// Whether a member at the stand goes for the creature its order names instead of its own pick: the stand has begun (\a stands), the
     /// order is to strike (\a focus) a creature the party kills first (\a killFirst), which casts where it was summoned until it dies.
     /// A prison on a member (\a prison) is struck during the draw too: the pack comes to no stand before the puller is free, and a
-    /// member held at the wait point is not at the stand when the pack is.
-    inline bool TakesOrder(bool stands, bool focus, bool killFirst, bool prison)
+    /// member held at the wait point is not at the stand when the pack is. A \a summoner is ordered once the tank has struck it and is struck from then on.
+    inline bool TakesOrder(bool stands, bool focus, bool killFirst, bool prison, bool summoner = false)
     {
-        return (stands || prison) && focus && killFirst;
+        return focus && (((stands || prison) && killFirst) || summoner);
     }
 
     /// The tank's threat on a creature, percent of the creature's maximum health, from which the tank has struck it (aggro by

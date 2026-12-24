@@ -74,6 +74,14 @@ namespace BotGroundWalk
     /// The yards of the straight line from (\a ax, \a ay) to (\a bx, \a by) that lie inside any of \a disks.
     float InsideYards(float ax, float ay, float bx, float by, std::vector<Disk> const& disks);
 
+    /// Whether a way from (\a fromX, \a fromY) to (\a toX, \a toY) keeps out of the reach of a creature that stands (\a reach): neither end lies in it,
+    /// and it is near enough to lie beside the way.
+    inline bool KeepsOut(Disk const& reach, float fromX, float fromY, float toX, float toY)
+    {
+        float const fromYd = std::hypot(reach.X - fromX, reach.Y - fromY);
+        return fromYd > reach.Radius && fromYd <= reach.Radius + LOOK_YD && std::hypot(reach.X - toX, reach.Y - toY) > reach.Radius;
+    }
+
     /// Whether (\a x, \a y) lies in one of \a disks.
     bool Covered(float x, float y, std::vector<Disk> const& disks);
 

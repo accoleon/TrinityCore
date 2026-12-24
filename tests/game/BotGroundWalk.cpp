@@ -467,6 +467,25 @@ TEST_CASE("Among creatures that stand side by side the whole way is weighed, not
     }
 }
 
+TEST_CASE("BotGroundWalk: the way round lasting ground keeps out of the reach of a creature that stands beside it", "[bots][ground]")
+{
+    // A pool on the line to the target, a waiting creature west of it: round the pool on the west side leads into its reach.
+    std::vector<Disk> disks{ { 1.0f, 8.0f, 3.0f } };
+    Step const without = WalkRound(0.0f, 0.0f, 0.0f, 16.0f, disks, { 1.25f, 0.5f });
+    REQUIRE(without.Around);
+    CHECK(without.X < 0.0f);
+    Disk const reach{ -21.0f, 8.0f, 19.0f };
+    REQUIRE(KeepsOut(reach, 0.0f, 0.0f, 0.0f, 16.0f));
+    disks.push_back(reach);
+    Step const with = WalkRound(0.0f, 0.0f, 0.0f, 16.0f, disks, { 1.25f, 0.5f });
+    REQUIRE(with.Around);
+    CHECK(with.X > 0.0f);
+
+    CHECK_FALSE(KeepsOut(reach, -5.0f, 8.0f, 0.0f, 16.0f));     // the walk begins in the reach
+    CHECK_FALSE(KeepsOut(reach, 0.0f, 0.0f, -5.0f, 8.0f));      // the target stands in it
+    CHECK_FALSE(KeepsOut({ -60.0f, 8.0f, 19.0f }, 0.0f, 0.0f, 0.0f, 16.0f));
+}
+
 TEST_CASE("BotGroundWalk: a walk whose end lies in lasting ground ends beside it", "[bots][groundwalk]")
 {
     std::vector<Disk> const disks{ { 0.0f, 0.0f, 4.0f }, { 5.0f, 0.0f, 4.0f } };

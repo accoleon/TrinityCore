@@ -165,6 +165,8 @@ public:
     bool StrikeWalking() const { return _strikeWalking; }
     /// The living kill-first creature whose repeated cast lowers maximum health that this bot's accepted focus order names; else null.
     Creature* OrderedWeakener() const;
+    /// The living summoner (`IsEarlySummoner`) that this bot's accepted focus order names; else null.
+    Creature* OrderedSummoner() const;
     /// The interval the non-combat layers of `UpdateAI` run on (`Bot.AI.SlowLayerIntervalMs`, 0: every tick).
     static uint32 SlowLayerIntervalMs();
     /// `Unit::Kill` hands the bot's death to `Combat.death.died` - the killer where the core decides
@@ -684,6 +686,11 @@ private:
     /// Puts \a target, which the member cannot strike now (\a why), out of its picks for `BotAssistRules::SET_ASIDE_MS` and takes another
     /// enemy of the party's fight in its reach. False, and nothing changes, for the tank, at a boss and with no such enemy.
     bool SetAsideTarget(Unit* target, char const* why);
+    /// Whether this damage dealer stays on \a target, which its focus order names and which it has no place to strike now
+    /// (`BotAssistRules::KeepsOrder`): most places are free again within a second.
+    bool WaitsForOrdered(Unit const* target);
+    /// How long the ordered target has been out of this bot's strikes' reach, \a out telling whether it is now (0: it is not).
+    uint32 OrderOutMs(bool out);
     bool IsSetAside(ObjectGuid target) const;
     ObjectGuid _setAsideTarget;
     uint32 _setAsideMs = 0;
@@ -1197,7 +1204,7 @@ private:
     /// \a leashed false: whatever its distance from the party.
     /// A kill-first creature the party fights whose repeated cast lowers maximum health is kept as far as that cast reaches
     /// (`BotPriorityEnemy::LeashYd`).
-    bool IsAssistTargetInReach(Unit* target, bool leashed = true);
+    bool IsAssistTargetInReach(Unit* target, bool leashed = true, bool setAside = false);
     /// The reach of the cast \a creature repeats that lowers the maximum health of the players round it; 0: it has none.
     static float MaxHealthCastYd(Creature const* creature);
     /// Whether this bot holds the ranged healer posture and `target` stands beyond its rotation's damage spell range
@@ -1514,6 +1521,8 @@ private:
     /// from here, not from the mob's or the party's combat state, so the count
     /// starts when this follower actually joined the fight).
     uint32 _assistTargetSinceMs = 0;
+    uint32 _orderOutMs = 0;         // since when the ordered target it strikes is out of its reach while a layer leads its feet
+    uint32 _orderOutSeenMs = 0;     // and when that was last read
     uint32 _gatheredFailMs = 0;             // the held target of a chained gather fails `BotAssistRules::GatheredOf` since then (0: it passes)
     /// When this bot tank last tried to place Skull (at most once per 2 s).
     uint32 _tankMarkTryMs = 0;

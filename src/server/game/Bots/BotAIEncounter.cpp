@@ -18,6 +18,7 @@
 #include "BotAIInternal.h"
 #include "BotSoakOrders.h"
 #include "BotSoakPlanner.h"
+#include "BotWayOrders.h"
 
 namespace
 {
@@ -1195,7 +1196,9 @@ BotGroundWalk::GroundLeg BotAI::WalkPastGround(float& x, float& y, float& z, cha
     BotGroundWalk::Step leg;
     if (meets.HasExit)
     {
-        leg = BotGroundWalk::WalkRound(mx, my, meets.X, meets.Y, ground, { BotHazard::CLOSE_RELEASE_MARGIN }, FloorWay());
+        std::vector<BotGroundWalk::Disk> keepOut = ground;
+        BotWayOrders::AddStandingReach(me, meets.X, meets.Y, keepOut);
+        leg = BotGroundWalk::WalkRound(mx, my, meets.X, meets.Y, keepOut, { BotHazard::CLOSE_RELEASE_MARGIN }, FloorWay());
         float const legYd = std::hypot(leg.X - mx, leg.Y - my);
         // The start may lie within the wider margin: the leg itself keeps out of the escape's.
         if (legYd >= 1.0f && !BotGroundWalk::LeadsBack(_groundLeg.Starts, leg.X, leg.Y)
@@ -1260,7 +1263,7 @@ bool BotAI::UpdateMeleeGroundWalk(Unit* target, float bearing)
     bool const walking = _meleeGroundWalkMs && me->isMoving();
     if (walking && getMSTimeDiff(_meleeGroundWalkMs, now) < 300)
         return true;
-    std::vector<BotGroundWalk::Disk> const ground = LastingGround(target);
+    std::vector<BotGroundWalk::Disk> ground = LastingGround(target);
     if (ground.empty())
         return false;
     float const contactYd = target->GetCombatReach() + me->GetCombatReach() + CONTACT_DISTANCE;
@@ -1276,6 +1279,7 @@ bool BotAI::UpdateMeleeGroundWalk(Unit* target, float bearing)
         me->GetMotionMaster()->MovePoint(0, legX, legY, legZ);
         return true;
     }
+    BotWayOrders::AddStandingReach(me, x, y, ground);
     // Off the areas' edges, where an escape would take the bot back the way it came; between two areas that lie close, nearer.
     BotGroundWalk::Step const leg = BotGroundWalk::WalkRound(me->GetPositionX(), me->GetPositionY(), x, y, ground,
         { BotHazard::CLOSE_RELEASE_MARGIN, BotHazard::EDGE_MARGIN }, FloorWay());
