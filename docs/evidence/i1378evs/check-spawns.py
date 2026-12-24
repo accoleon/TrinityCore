@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """The spawns of the migration against the ground: check-spawns.py <work dir> <rows.json>. Terrain and liquid from data/maps, floors from the navmesh."""
 import json, os, sys, math
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 rows = json.load(open(sys.argv[2])); os.chdir(sys.argv[1]); import geo
 from collections import Counter
 c = Counter(); bad = []

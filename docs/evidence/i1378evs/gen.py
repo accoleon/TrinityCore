@@ -5,8 +5,8 @@ The work dir holds npcs.json, reach.pkl, kinds.json, areas.txt and the database 
 (templates), existing-loot.tsv and hubs.tsv (innkeepers, flight masters, quest givers)."""
 import collections, glob, json, math, os, pickle, random, re, sys
 W, OUT, REP = sys.argv[1:4]
-TREE = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../..'))
-OUT, REP = os.path.abspath(OUT), os.path.abspath(REP)
+TREE = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../..'))
+OUT, REP = os.path.realpath(OUT), os.path.realpath(REP)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 os.chdir(W)
 import geo
@@ -129,7 +129,7 @@ assert GUID + len(rows) < GUID_END
 INSERT = re.compile(r'INSERT INTO `creature_template_difficulty` \(([^)]*)\) VALUES\s*(.*?);[ \t]*$', re.S | re.M)
 OWNERS = {}
 for f in sorted(glob.glob(TREE + '/sql/updates/world/bots/*.sql')):
-    if os.path.abspath(f) == OUT: continue
+    if os.path.realpath(f) == OUT: continue
     for m in INSERT.finditer(open(f).read()):
         for t in re.findall(r'^\s*\((\d+),\s*0,', m[2].replace('),(', '),\n('), re.M): OWNERS[int(t)] = f
 patch = collections.defaultdict(dict)  # entry -> column -> value
