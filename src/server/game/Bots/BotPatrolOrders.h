@@ -74,11 +74,20 @@ public:
         bool Holds = false;
         uint32 SpentMs = 0;     // the waits before the running one (`GatherHolds`, `DrawHolds`)
         bool NoneLogged = false;
+        /// The way to the draw the wait began on. It stands while the tank waits: another way asked in the middle of the wait can turn the
+        /// answer and send the tank out as the patrol passes.
+        std::vector<BotPatrolRules::TrackPoint> Out;
+        /// The ways back from the draw's place to the stand (`BotPullApproachOrders::BackWays`), found once for the two places.
+        std::vector<std::vector<BotPatrolRules::TrackPoint>> Backs;
+        bool BacksFound = false;
+        Position BacksFrom;
+        Position BacksTo;
     };
     struct State
     {
         std::map<ObjectGuid, Pass> Passes;   // bot-state: owner State - group -> its puller's walk
         std::map<ObjectGuid, Pass> Gathers;  // bot-state: owner State - group -> its pull's wait (`GatherHolds`, `DrawHolds`)
+        std::map<ObjectGuid, Pass> Backs;    // bot-state: owner State - group -> its wait with the pack drawn (`BackHolds`)
         std::map<ObjectGuid, Pass> RunBacks; // bot-state: owner State - member -> its wait on a run back (`RunBackAnswer`)
         std::map<ObjectGuid, std::map<ObjectGuid, Stand>> Stands;   // bot-state: owner State - group -> member -> its stand
     };
@@ -140,7 +149,16 @@ public:
         uint32 now);
     /// The same on the way to the first draw, from where the tank is now, until something of the pull is drawn or a member fights
     /// (`BotPatrolRules::DrawWaits`): a gather's and a single pull's. \a ahead: the waypoints left before the leg's creature. One bound for both.
-    static bool DrawHolds(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run, std::vector<Position> const& ahead, uint32 now);
+    /// A pack brought back to a `Party` stand is looked at in time: the way to the draw, the draw, and the ways back (`BotPatrolRules::FetchDelay`),
+    /// with a wait of at most `FETCH_WAIT_MS`.
+    static bool DrawHolds(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, std::vector<Position> const& ahead, uint32 now);
+    /// Whether the tank, with the pack drawn on it, stands where it drew it this tick: a patrol would meet it on every way back to the stand, and
+    /// after at most `BACK_WAIT_MS` one is free.
+    static bool BackHolds(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, uint32 now);
+    /// How \a tank passes the patrols that are no part of the run's pack on \a way when it sets out now, the nearest one in \a by (null: none near).
+    static BotPatrolRules::Passing PassingOn(Player* tank, BotDungeonMgr::Run const& run, std::vector<BotPatrolRules::TrackPoint> const& way, Creature*& by);
+    /// Whether no patrol comes to a fight at \a place that begins now.
+    static bool FightClear(Player* tank, BotDungeonMgr::Run const& run, Position const& place);
     /// What \a member does on its run back along \a way (its own place first) about every patrol nobody fights (`BotPatrolRules::RunBackOf`).
     static BotPatrolRules::RunBack RunBackAnswer(BotInstanceController& controller, Player* member, BotDungeonMgr::Run const& run,
         std::vector<BotPatrolRules::Point> const& way, uint32 now);
@@ -158,9 +176,10 @@ public:
     static bool StandSpot(Player* member, float& x, float& y, float& z);
     /// Whether \a puller, on a walk out of combat to (\a x, \a y, \a z), stands still this tick: a waypoint patrol the
     /// keystone route does not pull would meet the party on the way, and a wait of at most `PASS_MAX_MS` lets it walk by
-    /// (`BotPatrolRules::WalkDelay`). False without a keystone route.
+    /// (`BotPatrolRules::WalkDelay`). False without a keystone route. \a walksOn: the walk goes on while members fight, so it looks then too
+    /// (`BotPatrolRules::WalkLooks`), and waits up to `FETCH_WAIT_MS`.
     static bool WalkHolds(BotInstanceController& controller, Player* puller, BotDungeonMgr::Run const& run, float x, float y, float z,
-        char const* walk);
+        char const* walk, bool walksOn = false);
     /// Whether a patrol the route does not pull meets \a puller on the straight way to (\a x, \a y) if it leaves now.
     static bool WalkMeets(Player* puller, BotDungeonMgr::Run const& run, float x, float y);
     /// Whether such a patrol meets \a puller on the walk \a way to a pull and back again with it.

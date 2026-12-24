@@ -1,0 +1,49 @@
+before 24 keys: lq15 lq17 lq18
+== w1 8
+11000565 joins                     before 10/24 after 3/8 p 1.000
+11000565 joins on the walk back    before 7/24 after 2/8 p 1.000
+11000593 joins                     before 1/24 after 1/8 p 0.444
+a wipe                             before 4/24 after 1/8 p 1.000
+Hoardmonger hit by 420 s           before 18/24 after 7/8 p 0.646
+waited s                               before n24 mean 2.1 med 0.0 | after n8 mean 1.4 med 0.0 | p 0.697
+pull 8 drawn, keys that drew it        before n23 mean 246.7 med 236.0 | after n8 mean 259.2 med 238.5 | p 0.530
+draw to stand s                        before n23 mean 23.7 med 22.0 | after n8 mean 21.8 med 20.0 | p 0.269
+second gather end to boss s (420 cut)  before n24 mean 119.0 med 98.0 | after n8 mean 97.2 med 70.5 | p 0.371
+pack alive at boss                     before n18 mean 2.3 med 3.0 | after n7 mean 2.6 med 3.0 | p 0.802
+deaths                                 before n24 mean 1.8 med 0.0 | after n8 mean 1.8 med 0.5 | p 1.000
+== w2 8
+11000565 joins                     before 10/24 after 1/8 p 0.209
+11000565 joins on the walk back    before 7/24 after 0/8 p 0.150
+11000593 joins                     before 1/24 after 1/8 p 0.444
+a wipe                             before 4/24 after 0/8 p 0.550
+Hoardmonger hit by 420 s           before 18/24 after 8/8 p 0.296
+waited s                               before n24 mean 2.1 med 0.0 | after n8 mean 6.4 med 5.0 | p 0.026
+pull 8 drawn, keys that drew it        before n23 mean 246.7 med 236.0 | after n8 mean 259.5 med 249.0 | p 0.483
+draw to stand s                        before n23 mean 23.7 med 22.0 | after n8 mean 23.0 med 21.5 | p 0.700
+second gather end to boss s (420 cut)  before n24 mean 119.0 med 98.0 | after n8 mean 91.9 med 65.0 | p 0.241
+pack alive at boss                     before n18 mean 2.3 med 3.0 | after n8 mean 2.5 med 3.0 | p 0.924
+deaths                                 before n24 mean 1.8 med 0.0 | after n8 mean 0.6 med 0.5 | p 0.398
+== w3 8
+11000565 joins                     before 10/24 after 1/8 p 0.209
+11000565 joins on the walk back    before 7/24 after 1/8 p 0.642
+11000593 joins                     before 1/24 after 0/8 p 1.000
+a wipe                             before 4/24 after 1/8 p 1.000
+Hoardmonger hit by 420 s           before 18/24 after 7/8 p 0.646
+waited s                               before n24 mean 2.1 med 0.0 | after n8 mean 12.6 med 6.0 | p 0.002
+pull 8 drawn, keys that drew it        before n23 mean 246.7 med 236.0 | after n7 mean 254.9 med 251.0 | p 0.667
+draw to stand s                        before n23 mean 23.7 med 22.0 | after n7 mean 23.3 med 21.0 | p 0.857
+second gather end to boss s (420 cut)  before n24 mean 119.0 med 98.0 | after n8 mean 100.8 med 74.0 | p 0.462
+pack alive at boss                     before n18 mean 2.3 med 3.0 | after n7 mean 3.3 med 3.0 | p 0.227
+deaths                                 before n24 mean 1.8 med 0.0 | after n8 mean 1.5 med 0.0 | p 0.904
+== w2+w3 16
+11000565 joins                     before 10/24 after 2/16 p 0.079
+11000565 joins on the walk back    before 7/24 after 1/16 p 0.114
+11000593 joins                     before 1/24 after 1/16 p 1.000
+a wipe                             before 4/24 after 1/16 p 0.631
+Hoardmonger hit by 420 s           before 18/24 after 15/16 p 0.210
+waited s                               before n24 mean 2.1 med 0.0 | after n16 mean 9.5 med 6.0 | p 0.001
+pull 8 drawn, keys that drew it        before n23 mean 246.7 med 236.0 | after n15 mean 257.3 med 251.0 | p 0.447
+draw to stand s                        before n23 mean 23.7 med 22.0 | after n15 mean 23.1 med 21.0 | p 0.719
+second gather end to boss s (420 cut)  before n24 mean 119.0 med 98.0 | after n16 mean 96.3 med 69.0 | p 0.227
+pack alive at boss                     before n18 mean 2.3 med 3.0 | after n15 mean 2.9 med 3.0 | p 0.390
+deaths                                 before n24 mean 1.8 med 0.0 | after n16 mean 1.1 med 0.0 | p 0.467

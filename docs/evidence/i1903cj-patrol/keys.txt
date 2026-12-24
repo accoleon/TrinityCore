@@ -1,0 +1,54 @@
+== lq15
+key=1 | wait=0  | drawn8=None | stand8=None | end2=203 | hoard=None | g3=>217 | alive8=None | dead8=None | deaths=10 210,211,236T,236T,238,239,241T,243,290,290 | wipes=1
+key=2 | wait=0  | drawn8=236 | stand8=258 | end2=232 | hoard=294 | g3=61 | alive8=3 | dead8=357 | deaths=0  | wipes=0
+key=3 | j565=326s tank 26yd after:draw@326 killed 423 | wait=0  | drawn8=263 | stand8=283 | end2=257 | hoard=None | g3=>162 | alive8=None | dead8=None | deaths=0  | wipes=0
+key=4 | wait=5 pull3@138,pull2@251 | drawn8=259 | stand8=278 | end2=247 | hoard=309 | g3=62 | alive8=3 | dead8=366 | deaths=0  | wipes=0
+key=5 | wait=16 pull6@236,pull10@287 | drawn8=313 | stand8=334 | end2=233 | hoard=344 | g3=110 | alive8=5 | dead8=None | deaths=0  | wipes=0
+key=6 | j565=234s tank 16yd after:regroup@226 killed 324 | wait=0  | drawn8=218 | stand8=247 | end2=256 | hoard=350 | g3=94 | alive8=0 | dead8=332 | deaths=0  | wipes=0
+key=7 | j565=228s tank 15yd after:regroup@222 killed 472 | wait=0  | drawn8=218 | stand8=237 | end2=212 | hoard=None | g3=>207 | alive8=None | dead8=None | deaths=7 255,273T,276T,278,281,284,285 | wipes=1
+key=8 | wait=6 pull6@204 | drawn8=220 | stand8=251 | end2=230 | hoard=264 | g3=35 | alive8=5 | dead8=363 | deaths=1 273 | wipes=0
+== lq17
+key=1 | j565=205s tank 15yd after:gathered@136 killed 384 | wait=0  | drawn8=304 | stand8=336 | end2=202 | hoard=None | g3=>217 | alive8=None | dead8=None | deaths=2 349,378 | wipes=0
+key=2 | wait=0  | drawn8=223 | stand8=248 | end2=214 | hoard=336 | g3=122 | alive8=0 | dead8=333 | deaths=0  | wipes=0
+key=3 | j565=401s tank 14yd after:regroup@395 killed 491 | wait=0  | drawn8=391 | stand8=412 | end2=322 | hoard=None | g3=>97 | alive8=None | dead8=None | deaths=7 163T,168,174T,177,181,187,193 | wipes=1
+key=4 | j565=241s tank 16yd after:regroup@235 killed 329 | wait=0 gate0@218* | drawn8=231 | stand8=259 | end2=217 | hoard=337 | g3=120 | alive8=0 | dead8=333 | deaths=1 248 | wipes=0
+key=5 | wait=0  | drawn8=214 | stand8=238 | end2=208 | hoard=286 | g3=78 | alive8=3 | dead8=357 | deaths=0  | wipes=0
+key=6 | j565=291s tank 16yd after:regroup@281 killed 372 | wait=1 draw1@116 | drawn8=277 | stand8=304 | end2=225 | hoard=401 | g3=176 | alive8=0 | dead8=379 | deaths=2 100T,212 | wipes=0
+key=7 | j565=226s tank 16yd after:regroup@219 killed - | wait=0  | drawn8=215 | stand8=236 | end2=210 | hoard=400 | g3=190 | alive8=3 | dead8=None | deaths=8 252,266,274T,276T,291,292,296,417 | wipes=1
+key=8 | j593=351s tank 19yd after:gathered@249 killed 428 | wait=0  | drawn8=223 | stand8=244 | end2=220 | hoard=None | g3=>200 | alive8=None | dead8=328 | deaths=2 74,231 | wipes=0
+== lq18
+key=1 | wait=2 gate2@218 | drawn8=246 | stand8=267 | end2=202 | hoard=289 | g3=87 | alive8=3 | dead8=359 | deaths=0  | wipes=0
+key=2 | wait=9 draw1@105,gate1@226,gate7@228 | drawn8=251 | stand8=272 | end2=223 | hoard=290 | g3=68 | alive8=3 | dead8=418 | deaths=1 299 | wipes=0
+key=3 | j565=200s tank 16yd after:target@198 killed 300 | wait=0  | drawn8=203 | stand8=232 | end2=247 | hoard=309 | g3=62 | alive8=0 | dead8=305 | deaths=0  | wipes=0
+key=4 | wait=0  | drawn8=237 | stand8=263 | end2=206 | hoard=278 | g3=72 | alive8=5 | dead8=372 | deaths=1 294 | wipes=0
+key=5 | wait=6 gate5@211,gate1@217 | drawn8=225 | stand8=250 | end2=195 | hoard=294 | g3=99 | alive8=3 | dead8=355 | deaths=0  | wipes=0
+key=6 | wait=1 pull1@120 | drawn8=215 | stand8=234 | end2=210 | hoard=300 | g3=91 | alive8=3 | dead8=361 | deaths=0  | wipes=0
+key=7 | wait=0  | drawn8=254 | stand8=274 | end2=244 | hoard=304 | g3=60 | alive8=3 | dead8=382 | deaths=0  | wipes=0
+key=8 | j565=244s tank 14yd after:regroup@243 killed 367 | wait=4 draw4@219 | drawn8=239 | stand8=263 | end2=205 | hoard=373 | g3=169 | alive8=0 | dead8=342 | deaths=0  | wipes=0
+== w1
+key=1 | wait=8 gate8@228 | drawn8=263 | stand8=283 | end2=226 | hoard=309 | g3=83 | alive8=4 | dead8=395 | deaths=2 344,344 | wipes=0
+key=2 | wait=0  | drawn8=212 | stand8=232 | end2=202 | hoard=254 | g3=53 | alive8=3 | dead8=335 | deaths=0  | wipes=0
+key=3 | j565=122s Gougl 6yd after:stand@115 killed 225 | wait=0  | drawn8=367 | stand8=387 | end2=244 | hoard=None | g3=>176 | alive8=None | dead8=None | deaths=6 208,210,210,210,295,412 | wipes=1
+key=4 | j565=330s tank 10yd after:regroup@329 killed 398 | j593=222s tank 12yd after:gathered@128 killed 308 | wait=0  | drawn8=325 | stand8=346 | end2=202 | hoard=408 | g3=206 | alive8=1 | dead8=415 | deaths=0  | wipes=0
+key=5 | wait=0  | drawn8=253 | stand8=270 | end2=236 | hoard=294 | g3=58 | alive8=3 | dead8=366 | deaths=0  | wipes=0
+key=6 | j565=224s tank 16yd after:regroup@218 killed 306 | wait=0  | drawn8=214 | stand8=234 | end2=198 | hoard=311 | g3=113 | alive8=1 | dead8=317 | deaths=5 218,290T,291T,291T,291T | wipes=0
+key=7 | wait=3 gate3@210* | drawn8=216 | stand8=248 | end2=226 | hoard=261 | g3=36 | alive8=3 | dead8=361 | deaths=0  | wipes=0
+key=8 | wait=0 gate0@214* | drawn8=224 | stand8=248 | end2=214 | hoard=267 | g3=53 | alive8=3 | dead8=347 | deaths=1 399 | wipes=0
+== w2
+key=1 | wait=0  | drawn8=251 | stand8=271 | end2=241 | hoard=308 | g3=67 | alive8=3 | dead8=370 | deaths=1 35 | wipes=0
+key=2 | wait=3 gate3@209* | drawn8=218 | stand8=250 | end2=220 | hoard=264 | g3=44 | alive8=5 | dead8=354 | deaths=0  | wipes=0
+key=3 | wait=0  | drawn8=278 | stand8=297 | end2=258 | hoard=317 | g3=60 | alive8=3 | dead8=None | deaths=0  | wipes=0
+key=4 | wait=13 pull1@131,gather10@132,gate2@229* | drawn8=237 | stand8=259 | end2=230 | hoard=293 | g3=63 | alive8=3 | dead8=357 | deaths=0  | wipes=0
+key=5 | wait=16 draw16@226* | drawn8=247 | stand8=268 | end2=226 | hoard=290 | g3=63 | alive8=3 | dead8=368 | deaths=1 104 | wipes=0
+key=6 | wait=7 gate7@204* | drawn8=214 | stand8=236 | end2=207 | hoard=349 | g3=142 | alive8=0 | dead8=345 | deaths=1 234 | wipes=0
+key=7 | j593=228s tank 15yd after:gathered@157 killed 332 | wait=0  | drawn8=341 | stand8=360 | end2=217 | hoard=375 | g3=159 | alive8=3 | dead8=None | deaths=0  | wipes=0
+key=8 | j565=288s healer 16yd after:target@285 killed 389 | wait=12 draw12@268,draw0@286* | drawn8=290 | stand8=319 | end2=267 | hoard=404 | g3=137 | alive8=0 | dead8=395 | deaths=2 103,104 | wipes=0
+== w3
+key=1 | wait=34 pull1@204,pull1@205,pull0@206,pull1@207,pull1@208,pull0@209,pull1@210,pull1@211,pull1@212,draw29@213* | drawn8=249 | stand8=267 | end2=202 | hoard=280 | g3=78 | alive8=4 | dead8=375 | deaths=0  | wipes=0
+key=2 | j565=230s tank 15yd after:regroup@225 killed 326 | wait=22 gather1@115,gate11@214*,draw10@215* | drawn8=333 | stand8=353 | end2=243 | hoard=396 | g3=154 | alive8=3 | dead8=None | deaths=0  | wipes=0
+key=3 | wait=6 pull1@126,pull5@131,draw1@140 | drawn8=None | stand8=None | end2=170 | hoard=None | g3=>250 | alive8=None | dead8=None | deaths=9 143,190,213,216,223,236T,236T,292,295 | wipes=1
+key=4 | wait=2 pull2@150 | drawn8=253 | stand8=274 | end2=249 | hoard=304 | g3=56 | alive8=3 | dead8=385 | deaths=3 76,99,291 | wipes=0
+key=5 | wait=1 draw1@165 | drawn8=264 | stand8=283 | end2=260 | hoard=337 | g3=77 | alive8=3 | dead8=361 | deaths=0  | wipes=0
+key=6 | wait=4 draw0@210,gate4@207* | drawn8=217 | stand8=253 | end2=224 | hoard=286 | g3=61 | alive8=3 | dead8=357 | deaths=0  | wipes=0
+key=7 | wait=6 draw0@213,gate6@208* | drawn8=217 | stand8=242 | end2=209 | hoard=268 | g3=59 | alive8=3 | dead8=351 | deaths=0  | wipes=0
+key=8 | wait=26 draw26@215* | drawn8=251 | stand8=275 | end2=215 | hoard=287 | g3=71 | alive8=4 | dead8=392 | deaths=0  | wipes=0

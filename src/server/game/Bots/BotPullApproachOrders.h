@@ -184,6 +184,9 @@ public:
     static bool ClearStandSpot(Player* tank, BotDungeonMgr::Run const& run, std::initializer_list<Position> centres, Position& spot,
         uint32& tested, Creature*& blocker, float& blockerMargin, float minYd = 0.0f, BotPatrolOrders::StandWatch const* watch = nullptr, float maxYd = 0.0f,
         std::vector<ObjectGuid> const* own = nullptr, bool straight = false);
+    /// The ways on which the puller may bring a pack from \a from to \a to, the shortest first: round what stands beside them, and also clear of
+    /// every place the waypoint patrols walk over. Empty when none is found.
+    static std::vector<std::vector<BotPatrolRules::TrackPoint>> BackWays(Player* tank, BotDungeonMgr::Run& run, Position const& from, Position const& to);
     /// Whether \a place, where members of \a run are to wait, lies in reach of a standing creature that is no part of the pull (or of a boss
     /// the instance lets go soon), and the nearest clear place round it.
     static bool WaitPlaceMoves(Player* tank, BotDungeonMgr::Run const& run, Position const& place, Position& spot);

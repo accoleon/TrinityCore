@@ -1,0 +1,48 @@
+lq15 key 1 | no row (no wait needed or not asked) | - | 11000565 joins -
+lq15 key 2 | draw no_wait_avoids -1@229 | regroup@241 walk -1 yd, met at -1.0 s, clear -1.0 yd | 11000565 joins -
+lq15 key 3 | no row (no wait needed or not asked) | regroup@267 walk -1 yd, met at -1.0 s, clear -1.0 yd | 11000565 joins 326
+lq15 key 4 | no row (no wait needed or not asked) | regroup@263 walk -1 yd, met at -1.0 s, clear -1.0 yd | 11000565 joins -
+lq15 key 5 | draw no_wait_avoids -1@242, draw no_wait_avoids -1@307 | regroup@317 walk -1 yd, met at -1.0 s, clear -1.0 yd | 11000565 joins -
+lq15 key 6 | no row (no wait needed or not asked) | regroup@226 walk -1 yd, met at -1.0 s, clear -1.0 yd | 11000565 joins 234
+lq15 key 7 | draw no_wait_avoids -1@343 | regroup@363 walk -1 yd, met at -1.0 s, clear -1.0 yd | 11000565 joins 228
+lq15 key 8 | no row (no wait needed or not asked) | regroup@227 walk -1 yd, met at -1.0 s, clear -1.0 yd | 11000565 joins -
+lq17 key 1 | no row (no wait needed or not asked) | regroup@314 walk -1 yd, met at -1.0 s, clear -1.0 yd | 11000565 joins 205
+lq17 key 2 | draw no_wait_avoids -1@217 | regroup@227 walk -1 yd, met at -1.0 s, clear -1.0 yd | 11000565 joins -
+lq17 key 3 | draw no_wait_avoids -1@237, draw no_wait_avoids -1@369 | regroup@395 walk -1 yd, met at -1.0 s, clear -1.0 yd | 11000565 joins 401
+lq17 key 4 | draw no_wait_avoids -1@222 | regroup@235 walk -1 yd, met at -1.0 s, clear -1.0 yd | 11000565 joins 241
+lq17 key 5 | no row (no wait needed or not asked) | regroup@218 walk -1 yd, met at -1.0 s, clear -1.0 yd | 11000565 joins -
+lq17 key 6 | draw no_wait_avoids -1@261 | regroup@281 walk -1 yd, met at -1.0 s, clear -1.0 yd | 11000565 joins 291
+lq17 key 7 | draw no_wait_avoids -1@343, draw no_wait_avoids -1@352 | regroup@371 walk -1 yd, met at -1.0 s, clear -1.0 yd | 11000565 joins 226
+lq17 key 8 | draw no_wait_avoids -1@218 | regroup@227 walk -1 yd, met at -1.0 s, clear -1.0 yd | 11000565 joins -
+lq18 key 1 | draw no_wait_avoids -1@233 | regroup@250 walk -1 yd, met at -1.0 s, clear -1.0 yd | 11000565 joins -
+lq18 key 2 | no row (no wait needed or not asked) | regroup@255 walk -1 yd, met at -1.0 s, clear -1.0 yd | 11000565 joins -
+lq18 key 3 | no row (no wait needed or not asked) | regroup@212 walk -1 yd, met at -1.0 s, clear -1.0 yd | 11000565 joins 200
+lq18 key 4 | draw no_wait_avoids -1@216, draw no_wait_avoids -1@222, draw no_wait_avoids -1@236 | regroup@242 walk -1 yd, met at -1.0 s, clear -1.0 yd | 11000565 joins -
+lq18 key 5 | no row (no wait needed or not asked) | regroup@228 walk -1 yd, met at -1.0 s, clear -1.0 yd | 11000565 joins -
+lq18 key 6 | no row (no wait needed or not asked) | regroup@219 walk -1 yd, met at -1.0 s, clear -1.0 yd | 11000565 joins -
+lq18 key 7 | no row (no wait needed or not asked) | regroup@258 walk -1 yd, met at -1.0 s, clear -1.0 yd | 11000565 joins -
+lq18 key 8 | draw no_wait_avoids -1@201, draw no_wait_avoids -1@217, draw holds 8@219, draw no_wait_avoids -1@223 | regroup@243 walk -1 yd, met at -1.0 s, clear -1.0 yd | 11000565 joins 244
+w1 key 1 | no row (no wait needed or not asked) | regroup@268 walk 152 yd, met at -1.0 s, clear -1.0 yd | 11000565 joins -
+w1 key 2 | no row (no wait needed or not asked) | regroup@216 walk 158 yd, met at 7.5 s, clear -1.0 yd | 11000565 joins -
+w1 key 3 | no row (no wait needed or not asked) | regroup@371 walk 159 yd, met at -1.0 s, clear -1.0 yd | 11000565 joins 122
+w1 key 4 | draw no_wait_avoids -1@309 | regroup@329 walk 162 yd, met at 1.0 s, clear -1.0 yd | 11000565 joins 330
+w1 key 5 | no row (no wait needed or not asked) | regroup@257 walk 139 yd, met at -1.0 s, clear -1.0 yd | 11000565 joins -
+w1 key 6 | no row (no wait needed or not asked) | regroup@218 walk 150 yd, met at 4.5 s, clear -1.0 yd | 11000565 joins 224
+w1 key 7 | no row (no wait needed or not asked) | regroup@224 walk 202 yd, met at 10.5 s, clear -1.0 yd | 11000565 joins -
+w1 key 8 | draw no_wait_avoids -1@218 | regroup@228 walk 177 yd, met at -1.0 s, clear -1.0 yd | 11000565 joins -
+w2 key 1 | no row (no wait needed or not asked) | regroup@255 walk 151 yd, met at -1.0 s, clear 9.4 yd | 11000565 joins -
+w2 key 2 | draw no_wait_avoids -1@211, back no_wait_avoids -1@226 | regroup@226 walk 212 yd, met at -1.0 s, clear 1.7 yd | 11000565 joins -
+w2 key 3 | draw no_wait_avoids -1@264 | regroup@282 walk 140 yd, met at -1.0 s, clear 1.8 yd | 11000565 joins -
+w2 key 4 | draw no_wait_avoids -1@230, back no_wait_avoids -1@243 | regroup@243 walk 157 yd, met at -1.0 s, clear 2.9 yd | 11000565 joins -
+w2 key 5 | draw holds 22@226 | regroup@251 walk 152 yd, met at -1.0 s, clear 8.9 yd | 11000565 joins -
+w2 key 6 | draw no_wait_avoids -1@210, back no_wait_avoids -1@218 | regroup@218 walk 186 yd, met at -1.0 s, clear 2.9 yd | 11000565 joins -
+w2 key 7 | no row (no wait needed or not asked) | regroup@345 walk 145 yd, met at -1.0 s, clear 18.4 yd | 11000565 joins -
+w2 key 8 | draw holds 21@268, draw no_wait_avoids -1@280, draw holds 3@286 | regroup@298 walk 183 yd, met at -1.0 s, clear -1.0 yd | 11000565 joins 288
+w3 key 1 | draw holds 37@213 | regroup@253 walk 154 yd, met at -1.0 s, clear 10.1 yd | 11000565 joins -
+w3 key 2 | draw holds 38@215 | regroup@337 walk 154 yd, met at -1.0 s, clear 69.7 yd | 11000565 joins 230
+w3 key 3 | draw no_wait_avoids -1@418 | - | 11000565 joins -
+w3 key 4 | no row (no wait needed or not asked) | regroup@257 walk 154 yd, met at -1.0 s, clear 11.6 yd | 11000565 joins -
+w3 key 5 | draw no_wait_avoids -1@260 | regroup@268 walk 159 yd, met at -1.0 s, clear 11.1 yd | 11000565 joins -
+w3 key 6 | draw holds 40@210, draw no_wait_avoids -1@210, back no_wait_avoids -1@228 | regroup@228 walk 212 yd, met at 10.0 s, clear -0.8 yd | 11000565 joins -
+w3 key 7 | draw holds 40@213, draw no_wait_avoids -1@213, back no_wait_avoids -1@221 | regroup@221 walk 189 yd, met at -1.0 s, clear 1.8 yd | 11000565 joins -
+w3 key 8 | draw holds 24@215 | regroup@255 walk 152 yd, met at -1.0 s, clear 12.0 yd | 11000565 joins -

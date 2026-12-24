@@ -1319,7 +1319,7 @@ void BotGateOrders::CarryOutWalk(BotInstanceController& controller, Party& party
         return;
     if (BotCrossOrders::TryApproach(puller, sp.X, sp.Y, sp.Z, "gate"))
         return;
-    if (BotPatrolOrders::WalkHolds(controller, puller, run, sp.X, sp.Y, sp.Z, "gate"))
+    if (BotPatrolOrders::WalkHolds(controller, puller, run, sp.X, sp.Y, sp.Z, "gate", true))
     {
         sBotDungeonMgr->HoldAnchor(puller, movementOverridden);
         party.MoveMs = 0;
