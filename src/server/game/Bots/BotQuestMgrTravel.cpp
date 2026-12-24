@@ -3563,6 +3563,7 @@ bool BotQuestMgr::WalkRowFlyClamp(Player* bot, State const& state, float& x, flo
     // last stretch (and the arrival) is walked. A bot inside the radius, or under cover, walks all of it.
     constexpr float WALK_ROW_FLY_YD = 250.0f;
     constexpr float WALK_ROW_LAST_YD = 80.0f;
+    constexpr float CAVE_ROOF_ABOVE_YD = 30.0f;
     if (!state.Route || state.Step >= state.Route->Steps.size())
         return false;
     BotGuideStep const& row = state.Route->Steps[state.Step];
@@ -3583,6 +3584,9 @@ bool BotQuestMgr::WalkRowFlyClamp(Player* bot, State const& state, float& x, flo
     float const ly = row.WorldY + (by - row.WorldY) / away * WALK_ROW_LAST_YD;
     float const lz = map->GetHeight(ps, lx, ly, bz + 200.0f, true, 600.0f);
     if (lz <= INVALID_HEIGHT)
+        return false;
+    // The ground that far above a `|notravel` row's target is the roof of its cave, which no walk leaves for the inside.
+    if (row.NoTravel && lz - z > CAVE_ROOF_ABOVE_YD)
         return false;
     x = lx;
     y = ly;
