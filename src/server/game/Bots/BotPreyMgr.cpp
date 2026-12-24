@@ -552,6 +552,8 @@ void BotPreyMgr::Enter(Player* bot, State& state, Phase phase, char const* why, 
         state.SpotLookMs = 0;
         state.ProgressMs = now;
         state.RoomSearches = ROOM_SEARCHES;
+        state.RoomPasses = 1;
+        state.RoomPlace = state.Spot;
     }
 }
 
@@ -1045,7 +1047,7 @@ void BotPreyMgr::DoHunting(Player* bot, State& state, HuntStatus const& status, 
     // A crystal point in a narrow hollow has no room for traps: the hunt is played on the nearest ground that has.
     if (state.RoomSearches && !state.WorldQuest && !bot->IsInCombat())
     {
-        if (state.RoomSearches == ROOM_SEARCHES && HasRoom(bot, bot->GetPosition(), *status.Target, 1))
+        if (state.RoomSearches == ROOM_SEARCHES && HasRoom(bot, bot->GetPosition(), *status.Target, state.RoomPasses))
             state.RoomSearches = 0;
         else if (PickSpot(bot, state, *status.Target))
         {
@@ -1099,7 +1101,16 @@ void BotPreyMgr::PickEnemySpot(Player* bot, State& state, HuntTarget const& targ
     state.SpotLookMs = (now + SPOT_LOOK_MS) | 1;
     Creature const* enemy = sBotQuestMgr->GoalGrindEnemy(bot, GroundPoint(state, target), HUNTING_GROUND_YD);
     if (!enemy)
+    {
+        // only traps are left to wait for: where the enemies led the bot may have little room for them
+        if (bot->GetExactDist2d(state.RoomPlace) >= SPOT_MIN_YD)
+        {
+            state.RoomSearches = ROOM_SEARCHES;
+            state.RoomPasses = ROOM_ENOUGH;
+            state.RoomPlace = bot->GetPosition();
+        }
         return;
+    }
 
     state.Spot = enemy->GetPosition();
     state.HasSpot = true;
