@@ -1019,6 +1019,13 @@ bool BotAI::UpdateConeBossStand(CombatPosture posture)
     }
     if (!MayMove(MoveOwner::Stand, "cone_stand"))
         return true;
+    // Until the cone is due a healer keeps its place while a member would die without its heals: a walk stops them.
+    if (!due && sBotRotationMgr->HealsForLife(me))
+    {
+        if (stand.Has && me->isMoving())
+            me->StopMoving();
+        return true;
+    }
     // A heal in progress is finished, unless the boss has left for another place.
     if (me->IsMovementPreventedByCasting() && std::hypot(bossX - me->GetPositionX(), bossY - me->GetPositionY()) < nearYd + 3.0f * BotConeStand::RING_YD)
         return true;

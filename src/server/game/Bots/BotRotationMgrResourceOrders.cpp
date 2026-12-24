@@ -205,6 +205,7 @@ void BotRotationMgr::PlanResourceOrders(BotInstanceController& controller, Map* 
     PlanBattleResOrders(controller, map);
     PlanDefensiveOrders(controller, map);
     BotBurstOrders::Plan(controller, map);
+    PlanBlowOrders(controller, map);
     PlanLustOrders(controller, map);
     BotOrder::EmitChanges(controller.OrderBoard(), map);
 }
@@ -565,6 +566,10 @@ std::vector<BotDefensivePlan::Defensive> BotRotationDetail::OwnDefensivesOf(Play
         SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE);
         if (!info || !member->HasSpell(spell))
             continue;
+        // Earth Elemental is called at a boss only.
+        if (InstanceScript const* const instance = spell == EARTH_ELEMENTAL && member->GetInstanceId() ? const_cast<Player*>(member)->GetInstanceScript() : nullptr;
+            instance && !instance->IsEncounterInProgress())
+            continue;
         BotDefensivePlan::Defensive defensive;
         defensive.Spell = spell;
         defensive.ReadyInMs = RemainingMs(member, info);
@@ -576,6 +581,9 @@ std::vector<BotDefensivePlan::Defensive> BotRotationDetail::OwnDefensivesOf(Play
         int32 const duration = (auraInfo ? auraInfo : info)->GetMaxDuration();
         defensive.DurationMs = duration > 0 ? uint32(duration) : 0;
         defensive.RecoveryMs = SpellRecoveryMs(info, member);
+        // A guard plan that names Earth Elemental calls it at its own moments: no other order counts on it.
+        if (spell == EARTH_ELEMENTAL && BotBurstOrders::GuardNames(member, spell).value_or(false))
+            defensive.ReadyInMs = std::max(defensive.ReadyInMs, defensive.RecoveryMs);
         defensive.Share = DefensiveShare(spell);
         if (BotDefensiveAura::HealthAura const health = BotDefensiveAura::HealthOf(spell); health.Aura && member->HasSpell(health.Talent))
             if (SpellInfo const* const more = sSpellMgr->GetSpellInfo(health.Aura, DIFFICULTY_NONE))
@@ -673,6 +681,8 @@ void BotRotationMgr::PlanDefensiveOrders(BotInstanceController& controller, Map*
                 if (member.Alive)
                 {
                     member.Defensives = OwnDefensivesOf(player, spells, now);
+                    // One kept for the guard plan's next use answers no other hit, unless the member dies without it.
+                    std::erase_if(member.Defensives, [&](BotDefensivePlan::Defensive const& own) { return !own.StandsUntilMs && GuardSpellHeld(player, own.Spell, player); });
                     uint32 coverSpell = 0;
                     member.CoveredUntilMs = ExternalAuraEndMs(player, now, &coverSpell);
                     uint32 const coverEndMs = member.CoveredUntilMs;
@@ -1042,7 +1052,12 @@ void BotRotationMgr::AnswerThrows(Player* bot)
             std::erase_if(able, [](BotDefensivePlan::Defensive const& defensive) { return defensive.Share >= 1.0f; });
         if (hit && hit->GetSchoolMask() == SPELL_SCHOOL_MASK_NORMAL)
             std::erase_if(able, [](BotDefensivePlan::Defensive const& defensive) { return ProtectsFromMagicOnly(defensive.Spell); });
-        BotDefensivePlan::ThrowAnswer const answer = BotDefensivePlan::AnswerThrow(risk, healthPct, able);
+        // One the guard plan keeps is spent when no free one saves the bot.
+        std::vector<BotDefensivePlan::Defensive> free = able;
+        std::erase_if(free, [&](BotDefensivePlan::Defensive const& defensive) { return BotBurstOrders::GuardKeptMs(bot, BotBurstPlan::Action::Spell, defensive.Spell).has_value(); });
+        BotDefensivePlan::ThrowAnswer answer = BotDefensivePlan::AnswerThrow(risk, healthPct, free);
+        if (!answer.Spell && free.size() < able.size())
+            answer = BotDefensivePlan::AnswerThrow(risk, healthPct, able);
         // Its own cast goes on when it ends in time; what breaks it is a use that has to come before.
         uint32 const dueMs = now + (risk.Thrown ? risk.LandMs : risk.LaunchMs);
         bool const breaks = castLeftMs && BotDefensivePlan::BreaksOwnCast(castLeftMs, dueMs, now, BotDefensivePlan::Config().MinLeadMs);
@@ -1436,7 +1451,7 @@ bool BotRotationMgr::RunBurstOrders(Player* bot)
 {
     if (!bot->IsAlive() || !bot->IsInCombat())
         return false;
-    std::vector<BotBurstOrders::Press> const presses = BotBurstOrders::DueOf(bot);
+    std::vector<BotBurstOrders::Press> const presses = BotBurstOrders::DueOf(bot, BotBurstPlan::Kind::Burst);
     if (presses.empty())
         return false;
     // Combo points a finisher waits for, and no longer than this: the step's worth is mostly its moment.

@@ -1,0 +1,38 @@
+== w3.sqlite
+ key 1 fight 292 healer NO_POWER rows 0
+ key 2 fight 292 healer NO_POWER rows 0
+ key 4 fight 290 healer NO_POWER rows 0
+ key 6 fight 288 healer NO_POWER rows 4
+ key 7 fight 274 healer NO_POWER rows 1
+ key 8 fight 291 healer NO_POWER rows 3
+ bellows 44 {'bellows with a blow_heal in 0-6 s after': 4, 'with a cone_stand interrupt': 3}
+   103 1235129 expired target_gone True
+   42 1235125 fired  False
+   22 1234681 fired  False
+   9 1234681 expired deadline False
+   9 1234681 expired target_gone False
+   8 1235129 expired target_gone False
+   7 1234021 expired target_gone True
+   6 1235125 expired deadline False
+   4 1234681 expired target_gone True
+   3 1235125 accepted  True
+   3 1235125 expired target_gone False
+   3 1235125 expired deadline True
+   2 1234681 fired  True
+   2 1235125 fired  True
+== w1.sqlite
+ key 1 fight 293 healer NO_POWER rows 0
+ bellows 7 {'bellows with a blow_heal in 0-6 s after': 6, 'with a cone_stand interrupt': 0}
+   30 0 expired target_gone False
+   15 0 expired target_gone True
+   10 1235129 expired target_gone True
+   9 1234021 expired target_gone True
+   9 1235125 expired deadline True
+   2 1235125 fired  False
+   2 1235125 fired  True
+   2 1235125 accepted  True
+   1 1234681 fired  False
+   1 1241214 fired  False
+   1 1241214 expired target_gone False
+   1 0 expired deadline False
+   1 1235129 expired deadline True

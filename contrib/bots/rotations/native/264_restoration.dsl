@@ -285,9 +285,11 @@ when knows(188443) and ready(188443) and in_combat and victim and group_members 
 # refill it; the tank takes Healing Wave from the projected-60% row above and from 70 percent below. The bands read the
 # member's projected health (its 60 percent band is the row ahead of Chain Heal above); the 90 percent band also waits for
 # the member to be at 85 percent or less (the reference's Healing Waves on its damage dealers land at 19-93 percent, median 64).
-when knows(8004) and self_level >= 4 and ready(8004) and in_combat and group_members < 10 and any(party_members, role != tank and projected_hp_pct <= 75 and distance <= 40) -> cast 8004 first(party_members, role != tank and projected_hp_pct <= 75 and distance <= 40)
-when knows(8004) and self_level >= 4 and ready(8004) and in_combat and group_members < 10 and any(party_members, role != tank and hp_pct <= 85 and projected_hp_pct <= 90 and distance <= 40) -> cast 8004 first(party_members, role != tank and hp_pct <= 85 and projected_hp_pct <= 90 and distance <= 40)
-when knows(8004) and self_level >= 4 and ready(8004) and in_combat and group_members < 10 and count(party_members, alive and distance <= 40 and (hp_pct <= 85 or projected_loss_pct(2500) >= 15)) >= 1 and target_projected_hp_pct <= 90 -> cast 8004 party_member
+# In a party's encounter these top-up heals go out while the mana lasts to the boss's death (`mana_budget_pct`), like every Chain Heal: the
+# rows above, for a member at 60 percent or projected under it, are paid in any case.
+when knows(8004) and self_level >= 4 and ready(8004) and in_combat and group_members < 10 and (not encounter_in_progress or mana_budget_pct >= 100) and any(party_members, role != tank and projected_hp_pct <= 75 and distance <= 40) -> cast 8004 first(party_members, role != tank and projected_hp_pct <= 75 and distance <= 40)
+when knows(8004) and self_level >= 4 and ready(8004) and in_combat and group_members < 10 and (not encounter_in_progress or mana_budget_pct >= 100) and any(party_members, role != tank and hp_pct <= 85 and projected_hp_pct <= 90 and distance <= 40) -> cast 8004 first(party_members, role != tank and hp_pct <= 85 and projected_hp_pct <= 90 and distance <= 40)
+when knows(8004) and self_level >= 4 and ready(8004) and in_combat and group_members < 10 and (not encounter_in_progress or mana_budget_pct >= 100) and count(party_members, alive and distance <= 40 and (hp_pct <= 85 or projected_loss_pct(2500) >= 15)) >= 1 and target_projected_hp_pct <= 90 -> cast 8004 party_member
 # step 3: 8004 Healing Surge (Healing Wave 77472 for Restoration) - item 1125: the tank under a pack is healed from 80
 # percent, not 60; in a party from 70 percent (the rows above take the other members).
 when knows(8004) and self_level >= 4 and ready(8004) and target_hp_pct <= 80 and (group_members < 2 or group_members >= 10 or target_hp_pct <= 70) -> cast 8004 party_member

@@ -1,0 +1,117 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "BotBlowHeal.h"
+#include <algorithm>
+#include <tuple>
+
+namespace BotBlowHeal
+{
+    Standing StandingOf(Member const& member, Config const& config)
+    {
+        Standing standing;
+        float const absorbLeft = std::max(0.0f, member.Absorb - member.Loss);
+        float const loss = std::max(0.0f, member.Loss - member.Absorb);
+        standing.Before = std::min(member.Max, member.Health - loss + member.Heals);
+        standing.Need = std::max(0.0f, member.Blow - absorbLeft) + member.Max * config.SparePct / 100.0f;
+        standing.Beyond = member.Blow - absorbLeft >= member.Max;
+        standing.Short = std::max(0.0f, std::min(standing.Need, member.Max) - standing.Before);
+        // Less than the health it keeps to spare costs no heal.
+        if (standing.Short < member.Max * config.SparePct / 100.0f)
+            standing.Short = 0.0f;
+        return standing;
+    }
+
+    std::optional<std::size_t> DrainedBy(float health, float max, float absorb, std::vector<Beat> const& beats, Config const& config)
+    {
+        for (std::size_t i = 0; i < beats.size() && beats[i].Ms <= config.DrainMs; ++i)
+        {
+            float const amount = beats[i].Amount;
+            float const absorbed = amount > 0.0f ? std::min(absorb, amount) : 0.0f;
+            absorb -= absorbed;
+            health = std::min(max, health - amount + absorbed);
+            if (health <= 0.0f)
+                return i;
+        }
+        return std::nullopt;
+    }
+
+    float TrainOf(float strike, std::vector<Beat> const& after, Flow const& flow)
+    {
+        float taken = strike;
+        float most = strike;
+        for (Beat const& beat : after)
+        {
+            taken += beat.Amount;
+            float const healed = beat.Ms > flow.FirstMs ? flow.PerSec * float(beat.Ms - flow.FirstMs) / 1000.0f : 0.0f;
+            most = std::max(most, taken - healed);
+        }
+        return most;
+    }
+
+    bool DiesSoon(float health, float max, float absorb, std::vector<Beat> certain, std::optional<Beat> next, Config const& config)
+    {
+        if (next)
+            certain.push_back({ next->Ms, -next->Amount });
+        std::stable_sort(certain.begin(), certain.end(), [](Beat const& a, Beat const& b) { return a.Ms < b.Ms; });
+        std::optional<std::size_t> const last = DrainedBy(health, max, absorb, certain, config);
+        return last && certain[*last].Ms <= config.NearMs;
+    }
+
+    std::optional<std::size_t> Pick(std::vector<float> const& shorts, std::vector<Heal> const& heals, uint32 landMs, Config const& config, std::size_t self)
+    {
+        std::optional<std::size_t> best;
+        std::pair<uint32, float> bestWorth;
+        for (std::size_t i = 0; i < heals.size(); ++i)
+        {
+            Heal const& heal = heals[i];
+            if (heal.CastMs + config.LandSlackMs > landMs)
+                continue;
+            uint32 saved = 0;
+            float given = 0.0f;
+            for (std::size_t m = 0; m < shorts.size() && m < heal.Amounts.size(); ++m)
+            {
+                uint32 const weight = m == self ? 2 : 1;
+                given += float(weight) * std::min(shorts[m], heal.Amounts[m]);
+                if (shorts[m] > 0.0f && heal.Amounts[m] >= shorts[m])
+                    saved += weight;
+            }
+            if (given <= 0.0f)
+                continue;
+            std::pair<uint32, float> const worth = { saved, given / float(std::max(heal.CastMs, config.GcdMs)) };
+            if (!best || worth > bestWorth)
+            {
+                best = i;
+                bestWorth = worth;
+            }
+        }
+        return best;
+    }
+
+    bool DropsCast(std::vector<float> const& shorts, std::vector<float> const& amounts, uint32 castLeftMs, uint32 fastestMs, uint32 landMs,
+        Config const& config)
+    {
+        bool any = false;
+        for (std::size_t m = 0; m < shorts.size(); ++m)
+        {
+            any = any || shorts[m] > 0.0f;
+            if (shorts[m] > 0.0f && m < amounts.size() && amounts[m] > 0.0f)
+                return false;
+        }
+        return any && fastestMs + config.LandSlackMs <= landMs && castLeftMs + fastestMs + config.LandSlackMs > landMs;
+    }
+}

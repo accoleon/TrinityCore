@@ -1,0 +1,243 @@
+8 dict_keys(['run', 'level', 'lo', 'hi', 'spec', 'ab', 'taken', 'bcast', 'heal', 'cast', 'debuff', 'buff', 'dispel', 'deaths'])
+26968381 None {1: 'Blood', 2: 'Arms', 3: 'Elemental', 7: 'Subtlety', 8: 'Holy'} {'run': 8, 'spec': 5, 'ab': 2491, 'taken': 808, 'bcast': 60, 'heal': 3692, 'cast': 1631, 'debuff': 231, 'buff': 10679, 'dispel': 17, 'deaths': 0}
+26582959 None {1: 'Brewmaster', 2: 'Feral', 3: 'Restoration', 4: 'Arms', 5: 'Outlaw'} {'run': 8, 'spec': 5, 'ab': 854, 'taken': 1216, 'bcast': 62, 'heal': 8744, 'cast': 1554, 'debuff': 506, 'buff': 10288, 'dispel': 20, 'deaths': 0}
+26019547 None {1: 'Arms', 2: 'Feral', 3: 'Restoration', 4: 'Outlaw', 5: 'Brewmaster'} {'run': 8, 'spec': 5, 'ab': 802, 'taken': 1158, 'bcast': 48, 'heal': 9032, 'cast': 1570, 'debuff': 459, 'buff': 10277, 'dispel': 18, 'deaths': 0}
+26976463 None {1: 'Havoc', 3: 'Restoration', 8: 'Subtlety', 9: 'Arms', 27: 'Guardian'} {'run': 8, 'spec': 5, 'ab': 840, 'taken': 699, 'bcast': 51, 'heal': 5623, 'cast': 1900, 'debuff': 255, 'buff': 10058, 'dispel': 11, 'deaths': 0}
+27177711 None {1: 'Guardian', 2: 'Arms', 3: 'Subtlety', 4: 'Restoration', 5: 'Havoc'} {'run': 8, 'spec': 5, 'ab': 821, 'taken': 698, 'bcast': 62, 'heal': 5638, 'cast': 1811, 'debuff': 248, 'buff': 10016, 'dispel': 10, 'deaths': 0}
+27217303 None {1: 'Guardian', 172: 'Retribution', 173: 'Subtlety', 174: 'Restoration', 180: 'Arms'} {'run': 8, 'spec': 5, 'ab': 1660, 'taken': 759, 'bcast': 54, 'heal': 7414, 'cast': 1615, 'debuff': 245, 'buff': 8802, 'dispel': 20, 'deaths': 1}
+27263458 None {1: 'Guardian', 2: 'Arms', 3: 'Restoration', 6: 'Subtlety', 7: 'Blood'} {'run': 8, 'spec': 5, 'ab': 2063, 'taken': 712, 'bcast': 63, 'heal': 6106, 'cast': 1443, 'debuff': 289, 'buff': 10700, 'dispel': 15, 'deaths': 0}
+27596246 None {931: 'Restoration', 932: 'Arms', 933: 'Guardian', 936: 'Blood', 937: 'Subtlety'} {'run': 8, 'spec': 5, 'ab': 3054, 'taken': 825, 'bcast': 62, 'heal': 0, 'cast': 1627, 'debuff': 5, 'buff': 0, 'dispel': 11, 'deaths': 0}
+
+
+== log 26968381
+     9.7 {'Holy': 'hp100 blow73 u1289', 'Eleme': 'hp97 blow49 u1272', 'Arms': 'hp100 blow65 u1280', 'Blood': 'hp100 blow34 u1268', 'Subtl': 'hp100 blow45 u1220'}
+    49.8 {'Blood': 'hp-1 blow87134900 u1289', 'Eleme': 'hp100 blow82 u1275', 'Subtl': 'hp100 blow42 u1185', 'Arms': 'hp100 blow76 u1287', 'Holy': 'hp100 blow70 u1261'}
+    91.1 {'Arms': 'hp100 blow72 u1246', 'Eleme': 'hp100 blow83 u1283', 'Holy': 'hp100 blow80 u1242', 'Blood': 'hp100 blow35 u1248', 'Subtl': 'hp100 blow46 u1182'}
+   130.0 {'Arms': 'hp100 blow64 u1252', 'Subtl': 'hp100 blow42 u1182', 'Blood': 'hp-1 blow75953600 u1238', 'Eleme': 'hp95 blow51 u1277', 'Holy': 'hp100 blow58 u1260'}
+   171.2 {'Eleme': 'hp100 blow95 u1249', 'Arms': 'hp100 blow86 u1270', 'Holy': 'hp100 blow94 u1259', 'Subtl': 'hp98 blow55 u1193', 'Blood': 'hp100 blow43 u1263'}
+   211.3 {'Holy': 'hp-1 blow0 u0', 'Blood': 'hp-1 blow81129100 u1229', 'Arms': 'hp100 blow81 u1259', 'Eleme': 'hp100 blow85 u1238', 'Subtl': 'hp100 blow50 u1205'}
+   251.4 {'Eleme': 'hp100 blow52 u1282', 'Blood': 'hp89 blow50 u1246', 'Arms': 'hp100 blow88 u1290', 'Subtl': 'hp96 blow55 u1188', 'Holy': 'hp100 blow73 u1277'}
+  supplies 50 {'Subtl': 13, 'Blood': 13, 'Holy': 12, 'Eleme': 10, 'Arms': 2} ticks {'Elemental': 20, 'Blood': 34, 'Subtlety': 18, 'Holy': 16}
+   two Subtl 72.4+2.3 dmg 40652300 48 hp 0 100
+   two Subtl 74.7+2.2 dmg 48 42 hp 100 96
+   two Subtl 112.5+4.4 dmg 61 70 hp 100 100
+   two Subtl 153.9+2.2 dmg 50 49 hp 100 100
+   two Subtl 156.1+2.4 dmg 49 56 hp 100 100
+   two Subtl 233.9+2.2 dmg 62 50 hp 100 100
+   two Subtl 236.1+2.2 dmg 50 48 hp 100 67
+   two Blood 32.5+2.2 dmg 23 24 hp 100 57
+   two Blood 34.7+2.2 dmg 24 20 hp 57 100
+   two Blood 72.8+3.7 dmg 33 23 hp 65 80
+   two Blood 112.5+4.5 dmg 29 21 hp 100 100
+   two Blood 153.8+2.3 dmg 25 49290400 hp 100 0
+   two Blood 156.1+2.6 dmg 49290400 28 hp 0 97
+   two Blood 193.9+2.0 dmg 25 26 hp 100 100
+   two Blood 195.9+3.3 dmg 26 30 hp 100 76
+   two Holy 32.6+4.6 dmg 59 63 hp 100 100
+   two Holy 115.0+2.3 dmg 64 65 hp 100 100
+   two Holy 194.0+2.3 dmg 67 58 hp 100 100
+   two Holy 196.2+2.4 dmg 58 67 hp 100 100
+   two Holy 234.1+2.2 dmg 67 57 hp 100 78
+   two Holy 236.4+2.2 dmg 57 61 hp 78 77
+   two Eleme 35.2+3.0 dmg 50 41 hp 100 77
+   two Eleme 112.8+2.2 dmg 48 52 hp 95 95
+   two Eleme 194.4+4.6 dmg 52 53 hp 97 100
+   two Eleme 234.6+4.4 dmg 48 56 hp 91 100
+   two Arms 72.4+2.4 dmg 56 46 hp 100 100
+== log 26582959
+     9.3 {'Arms': 'hp100 blow61 u1259', 'Feral': 'hp75 blow72 u1218', 'Outla': 'hp100 blow53 u1202', 'Resto': 'hp100 blow46 u1237', 'Brewm': 'hp92 blow61 u1245'}
+    51.5 {'Brewm': 'hp91 blow55 u1281', 'Resto': 'hp100 blow71 u1273', 'Feral': 'hp100 blow35 u1225', 'Outla': 'hp100 blow45 u1184', 'Arms': 'hp100 blow66 u1261'}
+    96.3 {'Feral': 'hp100 blow68 u1237', 'Resto': 'hp100 blow77 u1232', 'Brewm': 'hp99 blow63 u1229', 'Arms': 'hp100 blow73 u1272', 'Outla': 'hp100 blow43 u1184'}
+   136.5 {'Arms': 'hp100 blow51 u1251', 'Feral': 'hp100 blow51 u1191', 'Resto': 'hp100 blow72 u1284', 'Outla': 'hp100 blow51 u1211', 'Brewm': 'hp100 blow54 u1230'}
+   176.6 {'Resto': 'hp79 blow49 u1265', 'Brewm': 'hp55 blow63 u1241', 'Feral': 'hp98 blow74 u1215', 'Outla': 'hp100 blow53 u1169', 'Arms': 'hp100 blow83 u1280'}
+   216.6 {'Brewm': 'hp100 blow55 u1251', 'Resto': 'hp100 blow82 u1264', 'Outla': 'hp100 blow54 u1211', 'Arms': 'hp100 blow78 u1275', 'Feral': 'hp100 blow67 u1208'}
+  supplies 40 {'Brewm': 10, 'Resto': 12, 'Outla': 5, 'Feral': 8, 'Arms': 5} ticks {'Brewmaster': 26, 'Restoration': 24, 'Arms': 1}
+   two Brewm 33.3+4.6 dmg 34 35 hp 72 100
+   two Brewm 78.1+2.2 dmg 36 37 hp 96 97
+   two Brewm 159.2+2.2 dmg 36 36 hp 95 100
+   two Brewm 161.4+3.4 dmg 36 37 hp 100 100
+   two Brewm 199.3+2.1 dmg 38 37 hp 100 100
+   two Brewm 201.4+3.3 dmg 37 36 hp 100 82
+   two Resto 33.9+2.1 dmg 54 54 hp 100 81
+   two Resto 78.9+4.4 dmg 56 49 hp 100 100
+   two Resto 119.3+2.2 dmg 45 39 hp 100 100
+   two Resto 121.5+2.3 dmg 39 38 hp 100 78
+   two Resto 159.1+2.2 dmg 47 46 hp 100 100
+   two Resto 161.3+2.2 dmg 46 46 hp 100 94
+   two Resto 201.5+2.5 dmg 49 49 hp 100 67
+   two Outla 35.5+2.2 dmg 42 45 hp 100 99
+   two Feral 35.5+2.2 dmg 59 57 hp 100 96
+   two Feral 78.1+2.2 dmg 37 38 hp 74 75
+   two Feral 121.3+2.2 dmg 41 38 hp 100 95
+   two Arms 121.3+2.2 dmg 48 46 hp 100 86
+== log 26019547
+     8.6 {'Feral': 'hp100 blow71 u1197', 'Brewm': 'hp100 blow60 u1261', 'Arms': 'hp100 blow61 u1256', 'Resto': 'hp100 blow82 u1254', 'Outla': 'hp100 blow54 u1173'}
+    48.6 {'Outla': 'hp100 blow49 u1277', 'Feral': 'hp94 blow55 u1220', 'Resto': 'hp100 blow72 u1285', 'Brewm': 'hp100 blow54 u1271', 'Arms': 'hp100 blow66 u1266'}
+    89.9 {'Arms': 'hp100 blow61 u1237', 'Outla': 'hp100 blow51 u1169', 'Resto': 'hp100 blow77 u1242', 'Brewm': 'hp98 blow71 u1283', 'Feral': 'hp100 blow75 u1230'}
+   128.8 {'Outla': 'hp100 blow55 u1207', 'Arms': 'hp100 blow64 u1264', 'Brewm': 'hp95 blow61 u1232', 'Feral': 'hp100 blow63 u1197', 'Resto': 'hp100 blow47 u1256'}
+   168.8 {'Outla': 'hp100 blow48 u1218', 'Arms': 'hp100 blow76 u1263', 'Resto': 'hp100 blow79 u1266', 'Brewm': 'hp100 blow63 u1277', 'Feral': 'hp100 blow66 u1193'}
+   208.9 {'Outla': 'hp100 blow54 u1203', 'Feral': 'hp100 blow43 u1195', 'Arms': 'hp100 blow79 u1238', 'Brewm': 'hp87 blow51 u1258', 'Resto': 'hp99 blow80 u1235'}
+  supplies 48 {'Brewm': 12, 'Arms': 6, 'Outla': 11, 'Feral': 10, 'Resto': 9} ticks {'Brewmaster': 22, 'Outlaw': 4, 'Restoration': 16}
+   two Brewm 31.1+4.6 dmg 34 35 hp 99 100
+   two Brewm 71.3+2.2 dmg 34 37 hp 81 91
+   two Brewm 111.4+2.3 dmg 37 36 hp 99 98
+   two Brewm 113.6+1.9 dmg 36 35 hp 98 88
+   two Brewm 231.5+2.2 dmg 36 36 hp 97 98
+   two Brewm 233.7+2.3 dmg 36 35 hp 98 100
+   two Arms 191.4+4.4 dmg 61 47 hp 100 100
+   two Arms 231.5+4.4 dmg 60 48 hp 100 100
+   two Outla 31.2+2.3 dmg 43 44 hp 99 100
+   two Outla 73.5+2.2 dmg 43 47 hp 100 91
+   two Outla 151.4+2.3 dmg 44 35 hp 100 100
+   two Outla 153.6+2.2 dmg 35 35 hp 100 100
+   two Outla 191.5+4.4 dmg 47 44 hp 100 100
+   two Feral 33.5+2.2 dmg 57 56 hp 100 100
+   two Feral 71.3+2.3 dmg 41 39 hp 100 100
+   two Feral 73.5+2.3 dmg 39 39 hp 100 98
+   two Feral 153.6+2.2 dmg 56 56 hp 100 100
+   two Feral 191.5+2.2 dmg 41 38 hp 100 100
+   two Resto 111.5+2.2 dmg 47 49 hp 100 95
+   two Resto 113.7+2.3 dmg 49 48 hp 95 90
+   two Resto 233.9+2.2 dmg 50 49 hp 100 81
+== log 26976463
+     9.4 {'Resto': 'hp100 blow87 u1248', 'Subtl': 'hp100 blow51 u1193', 'Havoc': 'hp100 blow100 u1269', 'Guard': 'hp100 blow26 u940', 'Arms': 'hp100 blow79 u1244'}
+    49.4 {'Havoc': 'hp100 blow63 u1279', 'Resto': 'hp100 blow88 u1239', 'Guard': 'hp81 blow33 u939', 'Arms': 'hp100 blow62 u1275', 'Subtl': 'hp100 blow56 u1221'}
+    90.6 {'Arms': 'hp100 blow45 u1247', 'Resto': 'hp100 blow65 u1267', 'Subtl': 'hp100 blow41 u1225', 'Havoc': 'hp100 blow55 u1263', 'Guard': 'hp100 blow28 u943'}
+   129.5 {'Resto': 'hp100 blow90 u1257', 'Subtl': 'hp100 blow55 u1189', 'Guard': 'hp-1 blow39066700 u956', 'Havoc': 'hp100 blow100 u1263', 'Arms': 'hp100 blow89 u1271'}
+   169.6 {'Havoc': 'hp-1 blow0 u0', 'Arms': 'hp100 blow53 u1271', 'Subtl': 'hp100 blow45 u1173', 'Resto': 'hp100 blow52 u1278', 'Guard': 'hp100 blow20 u954'}
+   209.6 {'Subtl': 'hp100 blow45 u1225', 'Arms': 'hp100 blow71 u1257', 'Guard': 'hp100 blow20 u928', 'Resto': 'hp100 blow88 u1238', 'Havoc': 'hp95 blow66 u1289'}
+  supplies 49 {'Havoc': 10, 'Subtl': 11, 'Arms': 7, 'Resto': 11, 'Guard': 10} ticks {'Guardian': 39, 'Subtlety': 7, 'Havoc': 18, 'Arms': 13}
+   two Havoc 32.1+2.2 dmg 46 42 hp 91 100
+   two Havoc 34.3+2.3 dmg 42 44 hp 100 100
+   two Havoc 72.0+2.7 dmg 62 52 hp 100 100
+   two Havoc 74.7+1.9 dmg 52 51 hp 100 100
+   two Havoc 232.4+4.4 dmg 55 52 hp 100 100
+   two Subtl 32.2+4.4 dmg 49 48 hp 91 100
+   two Subtl 112.1+2.2 dmg 49 48 hp 100 100
+   two Subtl 152.1+2.2 dmg 55 49 hp 100 99
+   two Subtl 154.3+2.2 dmg 49 50 hp 99 81
+   two Subtl 232.4+4.3 dmg 52 43 hp 100 90
+   two Arms 152.0+4.5 dmg 66 49 hp 100 100
+   two Arms 194.4+2.2 dmg 48 58 hp 100 99
+   two Resto 112.2+2.2 dmg 54 47 hp 100 87
+   two Resto 114.4+2.3 dmg 47 50 hp 87 97
+   two Resto 152.1+2.2 dmg 48 49 hp 100 82
+   two Resto 192.4+4.3 dmg 57 51 hp 100 100
+   two Resto 232.4+2.2 dmg 51 47 hp 100 68
+   two Guard 72.1+2.4 dmg 13 13 hp 50 70
+   two Guard 112.1+2.4 dmg 39800800 39526500 hp 0 0
+   two Guard 192.1+4.7 dmg 26 23 hp 71 100
+   two Guard 234.6+2.1 dmg 24 24 hp 96 79
+== log 27177711
+     9.4 {'Havoc': 'hp100 blow100 u1258', 'Resto': 'hp100 blow89 u1273', 'Subtl': 'hp100 blow51 u1211', 'Guard': 'hp-1 blow75661000 u943', 'Arms': 'hp100 blow83 u1244'}
+    49.1 {'Guard': 'hp100 blow20 u959', 'Havoc': 'hp100 blow64 u1246', 'Subtl': 'hp100 blow40 u1171', 'Resto': 'hp100 blow90 u1279', 'Arms': 'hp100 blow62 u1260'}
+    89.2 {'Arms': 'hp100 blow73 u1284', 'Resto': 'hp100 blow73 u1250', 'Guard': 'hp100 blow27 u942', 'Havoc': 'hp100 blow57 u1287', 'Subtl': 'hp100 blow48 u1252'}
+   131.8 {'Resto': 'hp100 blow97 u1252', 'Arms': 'hp100 blow98 u1271', 'Havoc': 'hp100 blow112 u1283', 'Guard': 'hp-1 blow59688800 u946', 'Subtl': 'hp100 blow65 u1250'}
+   169.4 {'Havoc': 'hp-1 blow0 u0', 'Arms': 'hp100 blow60 u1229', 'Resto': 'hp100 blow86 u1266', 'Guard': 'hp100 blow20 u952', 'Subtl': 'hp100 blow56 u1185'}
+   209.6 {'Resto': 'hp100 blow90 u1278', 'Guard': 'hp100 blow20 u956', 'Arms': 'hp80 blow72 u1271', 'Havoc': 'hp100 blow65 u1258', 'Subtl': 'hp100 blow58 u1224'}
+  supplies 41 {'Subtl': 11, 'Resto': 11, 'Havoc': 6, 'Arms': 3, 'Guard': 10} ticks {'Guardian': 42, 'Subtlety': 10, 'Havoc': 20, 'Arms': 8, 'Restoration': 2}
+   two Subtl 31.8+2.2 dmg 49 51 hp 100 81
+   two Subtl 34.0+2.2 dmg 51 51 hp 81 79
+   two Subtl 71.7+2.2 dmg 52 43 hp 100 96
+   two Subtl 73.9+2.2 dmg 43 44 hp 96 78
+   two Subtl 114.1+2.2 dmg 54 50 hp 100 80
+   two Subtl 152.1+4.4 dmg 57 43 hp 100 100
+   two Resto 31.8+2.2 dmg 50 49 hp 100 81
+   two Resto 72.1+2.2 dmg 53 48 hp 100 95
+   two Resto 74.3+2.1 dmg 48 50 hp 95 66
+   two Resto 111.9+2.2 dmg 47 47 hp 100 100
+   two Resto 114.1+2.3 dmg 47 48 hp 100 81
+   two Resto 152.0+2.2 dmg 46 47 hp 100 100
+   two Havoc 194.7+1.9 dmg 53 51 hp 100 100
+   two Arms 194.3+2.2 dmg 50 51 hp 100 83
+   two Guard 71.9+2.2 dmg 25229600 13 hp 0 97
+   two Guard 111.9+4.4 dmg 15 37744500 hp 100 0
+   two Guard 152.1+2.4 dmg 22 22 hp 100 100
+   two Guard 154.5+2.5 dmg 22 22 hp 100 76
+   two Guard 192.2+2.1 dmg 23 20 hp 100 100
+== log 27217303
+     9.0 {'Retri': 'hp100 blow60 u1239', 'Subtl': 'hp100 blow52 u1178', 'Arms': 'hp100 blow60 u1254', 'Resto': 'hp100 blow87 u1234', 'Guard': 'hp100 blow32 u1032'}
+    49.1 {'Retri': 'hp-1 blow0 u0', 'Guard': 'hp100 blow21 u925', 'Subtl': 'hp100 blow52 u1198', 'Resto': 'hp91 blow88 u1257', 'Arms': 'hp100 blow78 u1282'}
+    94.0 {'Resto': 'hp100 blow88 u1258', 'Arms': 'hp100 blow79 u1289', 'Retri': 'hp100 blow62 u1276', 'Subtl': 'hp100 blow54 u1222', 'Guard': 'hp89 blow23 u952'}
+   134.1 {'Arms': 'hp100 blow58 u1261', 'Guard': 'hp97 blow14 u959', 'Retri': 'hp100 blow85 u1291', 'Subtl': 'hp100 blow57 u1184', 'Resto': 'hp100 blow65 u1248'}
+   174.1 {'Arms': 'hp88 blow76 u1241', 'Subtl': 'hp100 blow46 u1188', 'Retri': 'hp100 blow60 u1250', 'Resto': 'hp96 blow52 u1232', 'Guard': 'hp89 blow23 u947'}
+   214.2 {'Retri': 'hp-1 blow0 u0', 'Resto': 'hp94 blow70 u1246', 'Guard': 'hp91 blow19 u942', 'Subtl': 'hp90 blow44 u1214', 'Arms': 'hp96 blow65 u1259'}
+  supplies 48 {'Retri': 9, 'Guard': 11, 'Resto': 9, 'Subtl': 14, 'Arms': 5} ticks {'Restoration': 24, 'Guardian': 30, 'Retribution': 11, 'Arms': 11, 'Subtlety': 1}
+   two Retri 31.8+2.3 dmg 55 55 hp 100 73
+   two Retri 78.9+2.2 dmg 61384800 56 hp 0 100
+   two Retri 116.7+2.2 dmg 58 57 hp 100 83
+   two Guard 31.8+2.2 dmg 15 13 hp 100 99
+   two Guard 33.9+2.2 dmg 13 17 hp 99 100
+   two Guard 196.8+2.2 dmg 17 18 hp 96 99
+   two Guard 199.0+2.3 dmg 18 21 hp 99 85
+   two Guard 236.8+4.4 dmg 17 20 hp 84 100
+   two Resto 32.0+4.5 dmg 53 47 hp 100 100
+   two Resto 77.0+2.0 dmg 49 47 hp 100 100
+   two Resto 159.1+2.6 dmg 54 48 hp 100 100
+   two Resto 199.0+2.4 dmg 49 48 hp 100 48
+   two Subtl 76.6+2.2 dmg 51 49 hp 100 100
+   two Subtl 116.6+2.2 dmg 52 48 hp 100 100
+   two Subtl 118.8+2.2 dmg 48 50 hp 100 87
+   two Subtl 156.8+2.2 dmg 54 49 hp 100 89
+   two Subtl 159.0+2.2 dmg 49 51 hp 89 85
+   two Subtl 196.8+4.4 dmg 48 49 hp 100 93
+   two Subtl 236.8+2.2 dmg 47 50 hp 100 80
+   two Subtl 238.9+2.2 dmg 50 49 hp 80 79
+   two Arms 118.8+2.2 dmg 47 46 hp 100 76
+== log 27263458
+     8.2 {'Resto': 'hp100 blow53 u1287', 'Subtl': 'hp100 blow53 u1172', 'Guard': 'hp100 blow26 u947', 'Arms': 'hp100 blow61 u1281', 'Blood': 'hp100 blow61 u1235'}
+    48.2 {'Subtl': 'hp100 blow95 u1203', 'Resto': 'hp100 blow82 u1252', 'Guard': 'hp98 blow34 u959', 'Blood': 'hp100 blow91 u1253', 'Arms': 'hp95 blow79 u1290'}
+    90.3 {'Resto': 'hp100 blow87 u1254', 'Guard': 'hp100 blow32 u934', 'Subtl': 'hp100 blow47 u1167', 'Arms': 'hp100 blow77 u1264', 'Blood': 'hp100 blow85 u1240'}
+   129.2 {'Resto': 'hp100 blow43 u1281', 'Subtl': 'hp100 blow54 u1195', 'Blood': 'hp100 blow59 u1287', 'Arms': 'hp100 blow59 u1237', 'Guard': 'hp100 blow18 u926'}
+   169.2 {'Arms': 'hp100 blow77 u1255', 'Guard': 'hp100 blow24 u954', 'Blood': 'hp100 blow85 u1240', 'Subtl': 'hp100 blow56 u1242', 'Resto': 'hp100 blow86 u1243'}
+   209.3 {'Guard': 'hp100 blow23 u947', 'Resto': 'hp100 blow87 u1246', 'Subtl': 'hp100 blow54 u1208', 'Blood': 'hp100 blow88 u1277', 'Arms': 'hp100 blow72 u1245'}
+  supplies 40 {'Subtl': 13, 'Guard': 9, 'Resto': 10, 'Arms': 3, 'Blood': 5} ticks {'Guardian': 22, 'Restoration': 13, 'Blood': 10, 'Subtlety': 6, 'Arms': 2}
+   two Subtl 30.8+2.2 dmg 48 49 hp 100 100
+   two Subtl 33.0+2.3 dmg 49 49 hp 100 84
+   two Subtl 71.8+2.3 dmg 48 48 hp 100 89
+   two Subtl 74.0+2.2 dmg 48 51 hp 89 79
+   two Subtl 151.8+2.2 dmg 51 50 hp 100 100
+   two Subtl 154.0+2.2 dmg 50 51 hp 100 84
+   two Subtl 191.8+2.2 dmg 44 45 hp 100 100
+   two Subtl 194.1+2.2 dmg 45 46 hp 100 100
+   two Guard 31.0+2.2 dmg 16 16 hp 97 93
+   two Guard 111.8+2.0 dmg 15 13 hp 100 96
+   two Guard 113.8+2.9 dmg 13 14 hp 96 100
+   two Guard 151.8+4.8 dmg 21 22 hp 100 96
+   two Resto 33.3+2.2 dmg 49 48 hp 100 81
+   two Resto 71.8+2.2 dmg 50 52 hp 100 73
+   two Resto 74.0+2.3 dmg 52 49 hp 73 82
+   two Resto 111.8+4.4 dmg 42 42 hp 100 100
+   two Resto 194.1+2.2 dmg 48 49 hp 100 100
+   two Blood 191.8+4.4 dmg 50 48 hp 100 99
+== log 27596246
+     9.0 {'Arms': 'hp100 blow67 u1386', 'Resto': 'hp100 blow57 u1354', 'Blood': 'hp100 blow70 u1418', 'Subtl': 'hp100 blow47 u1326', 'Guard': 'hp100 blow27 u1022'}
+    49.0 {'Resto': 'hp100 blow96 u1392', 'Arms': 'hp100 blow85 u1389', 'Subtl': 'hp100 blow57 u1315', 'Guard': 'hp93 blow26 u1035', 'Blood': 'hp100 blow96 u1389'}
+    90.3 {'Blood': 'hp100 blow95 u1394', 'Subtl': 'hp100 blow60 u1288', 'Arms': 'hp100 blow81 u1368', 'Resto': 'hp-1 blow95140700 u1407', 'Guard': 'hp100 blow25 u1042'}
+   129.1 {'Resto': 'hp100 blow96 u1402', 'Blood': 'hp100 blow68 u1408', 'Guard': 'hp91 blow26 u1051', 'Subtl': 'hp100 blow47 u1349', 'Arms': 'hp100 blow59 u1353'}
+   172.8 {'Blood': 'hp100 blow80 u1351', 'Arms': 'hp100 blow70 u1388', 'Subtl': 'hp100 blow49 u1325', 'Guard': 'hp100 blow21 u1012', 'Resto': 'hp100 blow84 u1409'}
+   213.3 {'Subtl': 'hp100 blow68 u1418', 'Guard': 'hp-1 blow51879400 u1015', 'Resto': 'hp-1 blow78670700 u1381', 'Arms': 'hp100 blow82 u1382', 'Blood': 'hp100 blow96 u1389'}
+   253.3 {'Resto': 'hp100 blow48 u1368', 'Blood': 'hp100 blow58 u1414', 'Guard': 'hp100 blow22 u1033', 'Arms': 'hp100 blow52 u1413', 'Subtl': 'hp100 blow57 u1365'}
+  supplies 48 {'Guard': 8, 'Resto': 11, 'Arms': 7, 'Subtl': 13, 'Blood': 9} ticks {'Guardian': 30, 'Restoration': 15, 'Blood': 13, 'Arms': 10, 'Subtlety': 8}
+   two Guard 31.6+5.4 dmg 19 24 hp 75 100
+   two Guard 158.7+3.0 dmg 23 22 hp 100 82
+   two Guard 236.0+5.3 dmg 20 24 hp 100 100
+   two Resto 31.7+2.1 dmg 52 53 hp 100 100
+   two Resto 73.9+2.3 dmg 45 45 hp 100 77
+   two Resto 114.0+2.2 dmg 58 54 hp 100 78
+   two Resto 236.0+2.2 dmg 55 53 hp 100 100
+   two Resto 238.2+2.3 dmg 53 53 hp 100 100
+   two Arms 33.7+2.2 dmg 52 65 hp 100 90
+   two Arms 238.2+2.2 dmg 51 65 hp 100 70
+   two Subtl 33.8+2.3 dmg 54 55 hp 100 92
+   two Subtl 71.7+2.3 dmg 54 47 hp 100 100
+   two Subtl 74.0+2.2 dmg 47 48 hp 100 100
+   two Subtl 113.9+2.2 dmg 60 53 hp 100 82
+   two Subtl 155.5+2.3 dmg 56 56 hp 100 85
+   two Subtl 157.8+2.6 dmg 56 0 hp 85 0
+   two Subtl 195.8+2.2 dmg 50 50 hp 100 77
+   two Subtl 198.0+2.2 dmg 50 49 hp 77 90
+   two Blood 71.7+2.1 dmg 46 49 hp 100 100
+   two Blood 111.8+4.4 dmg 54 54 hp 100 100
+   two Blood 155.5+4.4 dmg 59 55 hp 110 100
+   two Blood 195.9+4.4 dmg 55 55 hp 100 100

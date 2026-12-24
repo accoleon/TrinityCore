@@ -20,6 +20,7 @@
 
 #include "BotBurstPlan.h"
 #include "ObjectGuid.h"
+#include <array>
 #include <map>
 #include <memory>
 #include <optional>
@@ -32,14 +33,18 @@ class Map;
 class Player;
 class SpellInfo;
 
-/// The burst lane of the instance's order board: a party on a keystone route with a burst plan (`bot_dungeon_burst`, `BotBurstPlan`) presses
-/// its major cooldowns, damage potions, on-use trinkets and raid haste in the plan's windows, one order a member and step
-/// (`BotOrder::OrderKind::Burst`), in the plan's order and at its times.
+/// The two planned lanes of the instance's order board (`BotBurstPlan`). A party on a keystone route with a burst plan (`bot_dungeon_burst`)
+/// presses its major cooldowns, damage potions, on-use trinkets and raid haste in the plan's windows, one order a member and step
+/// (`BotOrder::OrderKind::Burst`), in the plan's order and at its times; one with a guard plan (`bot_dungeon_guard`) its defensives, externals,
+/// healing cooldowns, health potions and healthstones the same way (`OrderKind::Guard`).
 ///
 /// The controller's tick (`Plan`) opens the windows as their anchors happen, issues the orders and closes the ones that ran out. The
 /// member's rotation tick tries its due steps before its own rows (`BotRotationMgr::RunBurstOrders`); the raid haste goes out through the lust
 /// lane (`HasteDue`, read by `BotLustOrders`). What the next window needs is kept from the rotation's rows (`Holds`); a row that spends it on
 /// a member's life still casts it, and the order then takes that cast as its own. A press the plan does not name is the rotation's as before.
+///
+/// The guard plan's spells are kept from the reactive orders too (`GuardKeptMs`), but for a member that dies without one. A guard step whose
+/// member is dead or without its spell goes to another member with one of the same kind, and that order names the one it replaces.
 class TC_GAME_API BotBurstOrders
 {
 public:
@@ -51,25 +56,34 @@ public:
         double BeforeSec = 0.0;
     };
 
+    /// Where a party is in one of its plans.
+    struct Track
+    {
+        std::shared_ptr<BotBurstPlan::Plan const> Plan;
+        std::vector<BotBurstPlan::Progress> Progress;           // bot-state: owner Track
+        std::map<uint32, double> AnchorInSec;                   // bot-state: owner Track - the windows ahead -> their anchor's projected time
+        std::map<std::pair<ObjectGuid, std::pair<uint8, uint32>>, Recovery> Recoveries;     // bot-state: owner Track - (member, press)
+        /// The steps a member lost: to its death, ordered again at the next stand no window opens at, or because it was still on its way
+        /// (true), ordered again as it reaches the fight of the same window.
+        std::map<std::pair<ObjectGuid, std::pair<uint32, uint32>>, bool> Missed;             // bot-state: owner Track - (member, (window, step))
+        uint32 MissedStandMs = 0;                               // the stand they were last ordered at
+    };
+
     struct PartyState
     {
         uint32 MapId = 0;
         uint32 RouteId = 0;
-        std::shared_ptr<BotBurstPlan::Plan const> Plan;
-        std::vector<BotBurstPlan::Progress> Progress;           // bot-state: owner PartyState
+        std::array<Track, BotBurstPlan::KINDS> Tracks;          // bot-state: owner PartyState - by `BotBurstPlan::Kind`
         std::map<uint32, uint32> Stands;                        // bot-state: owner PartyState - the route pulls that stand -> since when
         std::map<uint32, uint32> Parts;                         // bot-state: owner PartyState - the pulls away or dead while their gather stands
         std::set<uint32> Fighting;                              // bot-state: owner PartyState - the route pulls in the fight
         std::map<uint32, uint32> Bosses;                        // bot-state: owner PartyState - the bosses in the fight -> their first blow
-        std::map<uint32, double> AnchorInSec;                   // bot-state: owner PartyState - the windows ahead -> their anchor's projected time
         uint32 ProjectedMs = 0;                                 // when that was read
         uint32 FightMs = 0;                                     // a creature last fought the party
         bool Wiped = false;
-        std::map<std::pair<ObjectGuid, std::pair<uint8, uint32>>, Recovery> Recoveries;     // bot-state: owner PartyState - (member, press)
-        /// The steps a member lost: to its death, ordered again at the next stand no window opens at, or because it was still on its way
-        /// (true), ordered again as it reaches the fight of the same window.
-        std::map<std::pair<ObjectGuid, std::pair<uint32, uint32>>, bool> Missed;             // bot-state: owner PartyState - (member, (window, step))
-        uint32 MissedStandMs = 0;                               // the stand they were last ordered at
+
+        Track& Of(BotBurstPlan::Kind kind) { return Tracks[std::size_t(kind)]; }
+        Track const& Of(BotBurstPlan::Kind kind) const { return Tracks[std::size_t(kind)]; }
     };
 
     struct State
@@ -77,7 +91,7 @@ public:
         std::map<ObjectGuid, PartyState> Parties;               // bot-state: owner State
     };
 
-    /// (Re)load `characters.bot_dungeon_burst`; at world init and by `.bots navlinks reload`. Swapped whole.
+    /// (Re)load `characters.bot_dungeon_burst` and `bot_dungeon_guard`; at world init and by `.bots navlinks reload`. Swapped whole.
     static void Load(bool reload = false);
 
     /// The controller's tick, before the lust lane's.
@@ -85,6 +99,15 @@ public:
 
     /// Whether the plan of \a group's route names the moments of its raid haste, and whether one is due now; nothing without such a plan.
     static std::optional<bool> HasteDue(BotInstanceController& controller, ObjectGuid group);
+    /// Whether \a bot's health potion or healthstone, or its spell of the guard plan, is kept for its next planned use: a use now would not be
+    /// back for it. The ms until that use; nothing when it is free. \a controller is \a bot's instance's, held by the caller.
+    static std::optional<uint32> GuardKeptMs(BotInstanceController& controller, Player const* bot, BotBurstPlan::Action what, uint32 spell);
+    static std::optional<uint32> GuardKeptMs(Player const* bot, BotBurstPlan::Action what, uint32 spell);
+    /// Whether the guard plan of \a bot's party names \a spell for the bot's specialization; nothing without a plan that names any press for it.
+    static std::optional<bool> GuardNames(Player const* bot, uint32 spell);
+    /// When the guard plan's cooldowns that cover the whole party still go out in the fight of \a group: ms from now, each that its member has
+    /// back by then. Empty without a plan.
+    static std::vector<uint32> PartyCoversIn(BotInstanceController& controller, Map* map, ObjectGuid group);
     /// Whether \a bot's press \a what (\a spell for a cooldown) is kept from its rotation, for an order it has or for a window ahead;
     /// nothing when its party's plan does not name the press for its specialization.
     static std::optional<bool> Holds(Player const* bot, BotBurstPlan::Action what, uint32 spell);
@@ -99,11 +122,13 @@ public:
         uint32 Spell = 0;
         uint32 LateMs = 0;
         bool Stand = false;             // the window hangs on a stand: the pack may still be on its way
+        ObjectGuid Target;              // the member it is cast on (empty: the bot itself, or no target)
+        BotBurstPlan::Cover For = BotBurstPlan::Cover::Self;    // of a guard step
     };
-    static std::vector<Press> DueOf(Player const* bot);
+    static std::vector<Press> DueOf(Player const* bot, BotBurstPlan::Kind kind);
     /// What stopped \a bot's try of the order \a id.
     static void NoteHeld(Player const* bot, uint64 id, std::string held);
-    /// \a bot has pressed \a what: its open order for it is fired. \a own: a row of its rotation did it.
+    /// \a bot has pressed \a what: its open order for it is fired. \a own: a row of its rotation, or a reactive order, did it.
     static void NotePress(Player const* bot, BotBurstPlan::Action what, uint32 spell, bool own);
 };
 

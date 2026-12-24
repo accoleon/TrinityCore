@@ -1,0 +1,139 @@
+run 3
+== The Hoardmonger: (first blow s, length s, end, his health)
+1 blood deaths None [(282, 285, None, '0%')]
+2 blood deaths None [(388, 304, None, '0%')]
+3 log-26582959 deaths None [(927, 267, None, '0%')]
+4 log-27177711 deaths None [(1096, None, None, None)]
+5 log-26019547 deaths None [(506, 129, 'other', '66%'), (705, 266, None, '0%')]
+6 log-27263458 deaths None [(685, 315, 'other', '1%'), (1062, None, None, None)]
+7 log-26976463 deaths None [(980, None, None, None)]
+8 log-27217303 deaths None [(892, 306, None, '0%')]
+== burst {'on time': 805, 'expired': 128, 'off time': 179, 'refused': 174, 'cancelled': 7, 'open': 1} on time 62.3%
+    165 refused/cooldown held=
+    108 fired late, held=not_ready
+    82 expired/range held=no_enemy_in_reach
+    36 fired late, held=no_enemy_in_reach
+    26 fired late, held=
+    15 expired/cooldown held=not_ready
+    10 expired/dead held=
+    7 expired/deadline held=not_ready
+    6 refused/cooldown held=not_ready
+    6 cancelled/window_closed held=
+    6 expired/range held=
+    3 expired/deadline held=no_enemy_in_reach
+    3 fired early, own cast
+    3 refused/cooldown held=no_enemy_in_reach
+    2 fired late, held=moving
+    2 fired late, own cast
+    2 expired/range held=not_ready
+    1 expired/deadline held=only_tank_opens
+== guard {'off time': 36, 'expired': 41, 'on time': 389, 'refused': 117, 'cancelled': 2} on time 66.5%
+    115 refused/cooldown held=
+    23 expired/deadline held=
+    11 fired late, held=
+    8 fired early, own cast
+    7 expired/deadline held=no_item_ready
+    6 fired late, held=cast_result_91
+    5 expired/deadline held=global_cooldown
+    5 fired early, held=
+    4 expired/dead held=
+    3 fired late, held=global_cooldown
+    2 cancelled/window_closed held=
+    2 refused/dead held=
+    1 fired late, held=no_item_ready
+    1 fired late, own cast
+    1 fired late, held=target_dead
+    1 expired/deadline held=cast_result_132
+    1 expired/deadline held=cast_result_88
+== guard by spell
+   health_potion {'expired:deadline:no_item_ready': 7, 'expired:deadline:': 2}
+== blow orders: end by driver
+== blow_heal [('cast', 327), ('drops_cast', 6)]
+== guard_spent [(1241059, 41, 85.0), (55233, 23, 85.0), (118038, 13, 78.0), (115203, 12, 86.0), (108280, 7, 77.0), (108271, 6, 80.0), (31224, 6, 97.0), (1295247, 5, 81.0), (61336, 5, 76.0), (22812, 5, 69.0), (48792, 4, 87.0), (633, 4, 56.0), (198589, 3, 100.0), (132578, 3, 79.0), (97462, 3, 100.0), (48707, 3, 74.0), (31821, 3, 77.0), (403876, 2, 75.0), (98008, 2, 100.0), (23920, 2, 54.0), (642, 2, 72.0), (59542, 1, 38.0), (5277, 1, 100.0), (498, 1, 57.0)]
+== deaths
+2 479 Gouglorflun The Hoardmonger  hp before 100% {'own': [[108271, 7476, 0], [198103, 97044, 0]], 'externals': [[97, 6940, 0], [97, 1022, 72585], [97, 633, 94587]]}
+2 544 Gouglorflun The Hoardmonger  hp before 46% {'own': [[108271, 61436, 0], [198103, 32312, 0]], 'externals': [[97, 6940, 55680], [97, 1022, 7853], [97, 633, 0]]}
+2 664 Gouglorflun The Hoardmonger  hp before 37% {'own': [[108271, 64221, 0], [198103, 152292, 0]], 'externals': [[97, 6940, 58534], [97, 1022, 132140], [97, 633, 156708]]}
+2 737 Braevlitoth Thornclaw Gatherer  hp before 85% {'own': [[498, 0, 0], [642, 0, 0]], 'externals': []}
+2 1147 Tethou Glacial Revenant  hp before 18% {'own': [[1966, 0, 0], [31224, 51928, 0], [5277, 0, 0]], 'externals': [[97, 6940, 52018], [97, 1022, 107654], [97, 633, 193552]]}
+5 38 Vishor Territorial Matriarch  hp before 70% {'own': [[22812, 0, 0], [61336, 0, 0]], 'externals': []}
+5 113 Brelnaek Keen-Eyed Striker  hp before 4% {'own': [[118038, 47005, 0]], 'externals': []}
+5 133 Drarkaek Keen-Eyed Striker  hp before 10% {'own': [[108271, 13974, 0]], 'externals': []}
+5 152 Vishor Keen-Eyed Striker  hp before 9% {'own': [[22812, 25712, 0], [61336, 83565, 0]], 'externals': []}
+5 599 Drarkaek The Hoardmonger  hp before 71% {'own': [[108271, 4702, 0]], 'externals': []}
+5 602 Vishor The Hoardmonger  hp before 11% {'own': [[22812, 35338, 0], [61336, 91251, 0]], 'externals': []}
+5 606 Brelnaek The Hoardmonger  hp before 15% {'own': [[118038, 16337, 0]], 'externals': []}
+5 624 Dredaeteix The Hoardmonger  hp before 24% {'own': [[1966, 9268, 0], [31224, 75257, 0], [5277, 117850, 0]], 'externals': []}
+5 635 Hegei The Hoardmonger  hp before 52% {'own': [[115203, 97258, 0], [1241059, 0, 0]], 'externals': []}
+5 1046 Drarkaek Earthwhisper Tender  hp before 44% {'own': [[108271, 89598, 0]], 'externals': []}
+5 1236 Vishor Frostfang  hp before 52% {'own': [[22812, 39957, 0], [61336, 0, 0]], 'externals': []}
+3 302 Tretrarreis Spirit of Hunger  hp before 16% {'own': [[118038, 73580, 0]], 'externals': []}
+3 303 Tuflashor Spirit of Hunger  hp before 26% {'own': [[22812, 28087, 0], [61336, 146253, 0]], 'externals': []}
+3 303 Kukokarn Spirit of Hunger  hp before 13% {'own': [[108271, 66495, 0]], 'externals': []}
+3 303 Saedragliax Spirit of Hunger  hp before 4% {'own': [[1966, 8718, 0], [31224, 92677, 0], [5277, 34135, 0]], 'externals': []}
+3 308 Viadok Earthwhisper Tender  hp before 54% {'own': [[115203, 54424, 0], [1241059, 39796, 0]], 'externals': []}
+7 506 Vlounian Thornclaw Gatherer  hp before 90% {'own': [[768, 0, 0], [61336, 94049, 0], [22812, 14087, 0], [50334, 0, 0], [102558, 0, 0]], 'externals': []}
+7 508 Shavloshorl Territorial Matriarch  hp before 41% {'own': [[198589, 48015, 0]], 'externals': []}
+7 508 Drirodrarm Territorial Matriarch  hp before 7% {'own': [[118038, 58097, 0]], 'externals': []}
+7 512 Boutretraer Thornclaw Gatherer  hp before 20% {'own': [[108271, 15996, 0]], 'externals': []}
+7 513 Lartrarvlout Thornclaw Gatherer  hp before 27% {'own': [[1966, 10873, 0], [31224, 43702, 0], [5277, 41076, 0]], 'externals': []}
+7 651 Lartrarvlout Thornclaw Gatherer  hp before 38% {'own': [[1966, 0, 0], [31224, 74178, 0], [5277, 0, 0]], 'externals': []}
+7 1099 Drirodrarm The Hoardmonger  hp before 56% {'own': [[118038, 36904, 0]], 'externals': []}
+7 1103 Drirodrarm The Hoardmonger  hp before 6% {'own': [[118038, 33380, 0]], 'externals': []}
+7 1241 Lartrarvlout The Hoardmonger  hp before 16% {'own': [[1966, 2449, 0], [31224, 92803, 0], [5277, 57368, 0]], 'externals': []}
+7 1313 Shavloshorl The Hoardmonger  hp before 100% {'own': [[198589, 35243, 0]], 'externals': []}
+4 453 Brelgeifous Territorial Matriarch  hp before 11% {'own': [[768, 0, 0], [61336, 127623, 0], [22812, 4236, 0], [50334, 0, 0], [102558, 0, 0]], 'externals': []}
+4 455 Rarshaethax Thornclaw Gatherer  hp before 48% {'own': [[118038, 47930, 0]], 'externals': []}
+4 458 Riagarbias Spirit of Hunger  hp before 74% {'own': [[198589, 16620, 0]], 'externals': []}
+4 462 Naeziadrarx Spirit of Hunger  hp before 100% {'own': [[108271, 52632, 0]], 'externals': []}
+4 462 Flisothar Territorial Matriarch  hp before 100% {'own': [[1966, 8331, 0], [31224, 82150, 0], [5277, 53936, 0]], 'externals': []}
+4 853 Riagarbias Thornclaw Gatherer  hp before 44% {'own': [[198589, 48515, 0]], 'externals': []}
+4 1158 Riagarbias The Hoardmonger  hp before 100% {'own': [[198589, 5684, 0]], 'externals': []}
+8 391 Dialeiselth Thornclaw Gatherer  hp before 32% {'own': [[768, 0, 0], [61336, 76817, 0], [22812, 18046, 0], [50334, 0, 0], [102558, 0, 0]], 'externals': []}
+8 393 Zeiriam Spirit of Hunger  hp before 74% {'own': [[118038, 85495, 0]], 'externals': []}
+8 395 Zunelr Spirit of Hunger  hp before 3% {'own': [[403876, 9603, 0]], 'externals': []}
+8 397 Dabom Spirit of Hunger  hp before 65% {'own': [[108271, 56119, 0]], 'externals': []}
+8 399 Braegle Territorial Matriarch  hp before 66% {'own': [[1966, 7881, 0], [31224, 92677, 0], [5277, 84074, 0]], 'externals': []}
+8 1145 Dabom The Hoardmonger  hp before 8% {'own': [[108271, 72213, 0]], 'externals': []}
+8 1151 Braegle The Hoardmonger  hp before 4% {'own': [[1966, 6687, 0], [31224, 11580, 0], [5277, 35434, 0]], 'externals': []}
+8 1289 Zunelr Earthwhisper Tender  hp before 76% {'own': [[403876, 46237, 0]], 'externals': []}
+6 975 Vlelziavoux The Hoardmonger  hp before 71% {'own': [[108271, 49135, 0]], 'externals': []}
+6 980 Taborl The Hoardmonger  hp before 3% {'own': [[768, 0, 0], [61336, 51878, 0], [22812, 27696, 0], [50334, 0, 0], [102558, 0, 0]], 'externals': []}
+6 982 Lishia The Hoardmonger  hp before 14% {'own': [[118038, 58691, 0]], 'externals': []}
+6 992 Taborl The Hoardmonger  hp before 37% {'own': [[768, 0, 0], [61336, 40158, 0], [22812, 15976, 0], [50334, 0, 0], [102558, 0, 0]], 'externals': []}
+6 994 Natheilil The Hoardmonger  hp before 49% {'own': [[48792, 59273, 0]], 'externals': []}
+6 1000 Heitriarors The Hoardmonger  hp before 26% {'own': [[1966, 8527, 0], [31224, 0, 0], [5277, 0, 0]], 'externals': []}
+6 1318 Vlelziavoux The Hoardmonger  hp before 10% {'own': [[108271, 73810, 0]], 'externals': []}
+1 493 Braevlitotha The Hoardmonger  hp before 89% {'own': [[498, 3139, 0], [642, 88581, 0]], 'externals': []}
+1 873 Gouglorfluna Avatar of Determination  hp before 100% {'own': [[108271, 12133, 0]], 'externals': [[132, 6940, 113388], [132, 1022, 234139], [132, 633, 0]]}
+1 1252 Gouglorfluna The Winter Squall  hp before 6% {'own': [[108271, 74027, 0]], 'externals': [[132, 6940, 1130], [132, 1022, 118976], [132, 633, 216409]]}
+1 1255 Tethoua Terra Rumbler  hp before 10% {'own': [[1966, 8717, 0], [31224, 11856, 0], [5277, 95744, 0]], 'externals': [[132, 6940, 118295], [132, 1022, 115391], [132, 633, 212824]]}
+1 1256 Gelveina The Winter Squall  hp before 11% {'own': [[118038, 70081, 0]], 'externals': [[132, 6940, 117933], [132, 1022, 115029], [132, 633, 212462]]}
+1 1257 Braevlitotha Terra Rumbler  hp before 4% {'own': [[498, 6359, 0], [642, 41691, 0]], 'externals': []}
+
+== timed blows
+Ravenous Bellow {'strikes': 145, 'at full': 137, 'killed': 1} under it 0.7%
+Feast of Misery {'strikes': 2, 'at full': 1} under it 0.0%
+Hearty Bellow {'strikes': 199, 'at full': 163, 'killed': 4} under it 2.0%
+Pulverize {'strikes': 3, 'at full': 3, 'killed': 1} under it 33.3%
+  key 2 262 Hearty Bellow found 100% took 100%
+  key 1 65 Hearty Bellow found 66% took 66%
+  key 5 264 Ravenous Bellow found 78% took 85%
+  key 1 262 Pulverize found 117% took 120%
+  key 6 264 Hearty Bellow found 78% took 78%
+  key 7 577 Hearty Bellow found 110% took 113%
+
+== Elemental Shaman
+== w2.sqlite
+ key 1 54 Astral Shift 78% [-]; 144 Astral Shift 100% [-]; 291 Astral Shift 77% [-]; 411 Astral Shift 100% [Ravenous Bellow 1234681]; 476 Earth Elemental 47% [Spoiled Supplies 1234734]; 533 Astral Shift 27% [-]; 794 Astral Shift 100% [-]; 1080 Astral Shift 100% [-]
+ key 2 49 Astral Shift 74% [Rotten Supplies 1297699]; 155 Astral Shift 100% [Feast of Misery 1238687]; 396 Earth Elemental 100% [Ravenous Bellow 1234681]; 396 Astral Shift 100% [-]; 515 Astral Shift 100% [Hearty Bellow 1235125]; 636 Earth Elemental 100% [Hearty Bellow 1235125]; 638 Astral Shift 70% [-]; 737 Astral Shift 98% [melee 0]; 942 Astral Shift 100% [-]; 1277 Astral Shift 100% [-]
+drivers
+   10 Astral Shift -
+   1 Astral Shift Ravenous Bellow 1234681
+   1 Earth Elemental Spoiled Supplies 1234734
+   1 Astral Shift Rotten Supplies 1297699
+   1 Astral Shift Feast of Misery 1238687
+   1 Earth Elemental Ravenous Bellow 1234681
+   1 Astral Shift Hearty Bellow 1235125
+   1 Earth Elemental Hearty Bellow 1235125
+   1 Astral Shift melee 0

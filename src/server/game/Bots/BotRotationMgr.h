@@ -18,6 +18,7 @@
 #ifndef TRINITYCORE_BOT_ROTATION_MGR_H
 #define TRINITYCORE_BOT_ROTATION_MGR_H
 
+#include "BotBurstPlan.h"
 #include "BotCastTiming.h"
 #include "BotEnrageRules.h"
 #include "BotGatherCasts.h"
@@ -1212,6 +1213,20 @@ public:
     void RunLustOrders(Player* bot);
     /// The executor of \a bot's burst orders, before its rotation's rows: the due step of its party's burst plan. True when it pressed one.
     bool RunBurstOrders(Player* bot);
+    /// The executor of \a bot's guard orders (`bot_dungeon_guard`), every engaged tick, casting or not: each due defensive, external, healing
+    /// cooldown, health potion or healthstone, over the rotation. It breaks a cast of its own as `BotBurstPlan::BreaksCast` allows.
+    void RunGuardOrders(Player* bot);
+    /// Whether \a bot's \a spell is kept for its next use in the guard plan: not while \a saved (the bot itself when null; any member of the
+    /// party for a cooldown that covers it) dies by its projection. Called with the instance's controller held or not.
+    bool GuardSpellHeld(Player* bot, uint32 spell, Player* saved) const;
+    bool GuardItemHeld(Player* bot, BotBurstPlan::Action what) const;
+    /// The healer's order for a timed blow (`BotBlowHeal`): each member that a hit the timeline knows would find with less than it takes.
+    void PlanBlowOrders(BotInstanceController& controller, Map* map);
+    /// Its executor, before the healer's rows: the heal that brings the members over in time. \a casting: while the healer casts, whether the
+    /// cast is dropped for it.
+    bool RunBlowOrders(Player* bot, bool casting);
+    /// Whether \a bot has an open order to bring a member above what is about to kill it, and reaches it from where it stands.
+    bool HealsForLife(Player const* bot) const;
     /// Whether the rotation's own lust rows wait for \a bot's party's lust order (`lust_caster` reads false): the party's
     /// pull plan holds a lust entry not yet spent whose window is open, or a lust order of the party is open.
     bool LustOrderHolds(Player* bot) const;

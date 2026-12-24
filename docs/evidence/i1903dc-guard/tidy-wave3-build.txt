@@ -1,0 +1,3 @@
+tidy: NEW src/server/game/Bots/BotBurstOrders.cpp:688: bugprone-unchecked-optional-access: unchecked access to optional value (in Coming) [fp:a7fc2413b65b]
+tidy: 15 of 15 TU(s) compared in 91 s, 1 checked at the base: 1 new, 20 existing, 0 suppressed
+rc=1

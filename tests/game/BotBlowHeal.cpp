@@ -1,0 +1,132 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "tc_catch2.h"
+
+#include "BotBlowHeal.h"
+
+using namespace BotBlowHeal;
+
+namespace
+{
+    Config const CONFIG;
+}
+
+TEST_CASE("BotBlowHeal: what a member misses before a blow", "[BotBlowHeal]")
+{
+    // 716k of 1100k with poison under way, a blow of 848k.
+    Standing standing = StandingOf({ 716.0f, 1100.0f, 0.0f, 848.0f, 100.0f, 0.0f }, CONFIG);
+    REQUIRE(standing.Before == 616.0f);
+    REQUIRE(standing.Short == Catch::Approx(881.0f - 616.0f));
+    REQUIRE(!standing.Beyond);
+
+    // Absorbs take the poison first, then the blow.
+    standing = StandingOf({ 716.0f, 1100.0f, 300.0f, 848.0f, 100.0f, 0.0f }, CONFIG);
+    REQUIRE(standing.Before == 716.0f);
+    REQUIRE(standing.Need == Catch::Approx(681.0f));
+    REQUIRE(standing.Short == 0.0f);
+
+    // Healing fills no more than the maximum health.
+    standing = StandingOf({ 1000.0f, 1100.0f, 0.0f, 1200.0f, 0.0f, 500.0f }, CONFIG);
+    REQUIRE(standing.Beyond);
+    REQUIRE(standing.Before == 1100.0f);
+    REQUIRE(standing.Short == 0.0f);
+}
+
+TEST_CASE("BotBlowHeal: the hit of the damage under way that takes the last health", "[BotBlowHeal]")
+{
+    std::vector<Beat> const ticks = { { 1000, 16.0f }, { 2000, 16.0f }, { 3000, 16.0f }, { 5000, 16.0f }, { 6000, 16.0f } };
+    REQUIRE(DrainedBy(14.0f, 100.0f, 0.0f, ticks, CONFIG) == 0);
+    REQUIRE(DrainedBy(40.0f, 100.0f, 0.0f, ticks, CONFIG) == 2);
+    REQUIRE(DrainedBy(40.0f, 100.0f, 10.0f, ticks, CONFIG) == 3);
+    REQUIRE(DrainedBy(70.0f, 100.0f, 0.0f, ticks, CONFIG) == std::nullopt);      // the last tick lies past the time looked at
+    REQUIRE(DrainedBy(30.0f, 100.0f, 0.0f, { { 500, -20.0f }, { 1000, 45.0f } }, CONFIG) == std::nullopt);
+}
+
+TEST_CASE("BotBlowHeal: the heal picked before a blow", "[BotBlowHeal]")
+{
+    std::vector<float> const shorts = { 260.0f, 100.0f };
+    std::vector<Heal> const heals = { { 1, 0, 2000, { 300.0f, 0.0f } }, { 2, 0, 0, { 120.0f, 0.0f } }, { 3, 1, 0, { 0.0f, 120.0f } } };
+    REQUIRE(Pick(shorts, heals, 5000, CONFIG) == 0);        // both save one: 260 in 2 s before 100 in 1 s
+    REQUIRE(Pick(shorts, heals, 2100, CONFIG) == 2);        // the long one no longer lands
+    REQUIRE(Pick({ 260.0f, 0.0f }, heals, 1000, CONFIG) == 1);
+    REQUIRE(!Pick({ 0.0f, 0.0f }, heals, 5000, CONFIG));
+    REQUIRE(!Pick(shorts, heals, 100, CONFIG));
+
+    // The healer comes before another member as short as it.
+    std::vector<Heal> const same = { { 1, 0, 0, { 300.0f, 0.0f } }, { 1, 1, 0, { 0.0f, 300.0f } } };
+    REQUIRE(Pick({ 260.0f, 260.0f }, same, 2000, CONFIG) == 0);
+    REQUIRE(Pick({ 260.0f, 260.0f }, same, 2000, CONFIG, 1) == 1);
+    REQUIRE(Pick({ 900.0f, 900.0f }, same, 2000, CONFIG, 1) == 1);
+}
+
+TEST_CASE("BotBlowHeal: a cast nobody needs is dropped only when it costs the heal", "[BotBlowHeal]")
+{
+    std::vector<float> const shorts = { 260.0f };
+    REQUIRE(DropsCast(shorts, { 0.0f }, 1500, 1500, 2500, CONFIG));
+    REQUIRE(!DropsCast(shorts, { 0.0f }, 500, 1500, 2500, CONFIG));      // another heal still fits after it
+    REQUIRE(!DropsCast(shorts, { 50.0f }, 1500, 1500, 2500, CONFIG));    // it helps
+    REQUIRE(!DropsCast(shorts, { 0.0f }, 1500, 1500, 1000, CONFIG));     // nothing lands in time
+    REQUIRE(!DropsCast({ 0.0f }, { 0.0f }, 1500, 1500, 2500, CONFIG));
+}
+
+// Health in percent; the beats are ms from the strike of a Hearty Bellow, its ticks with those of Toxic Spores.
+TEST_CASE("BotBlowHeal: the ticks after a strike are ordered healed until the last health", "[BotBlowHeal]")
+{
+    // 75 taken, 40 back at once, then ticks of 13 to 16 and spores of 16: gone after 3 s.
+    std::vector<Beat> const spored = { { 220, 16.0f }, { 1000, 13.0f }, { 2000, 13.0f }, { 2220, 16.0f }, { 3000, 15.0f } };
+    REQUIRE(DrainedBy(65.0f, 100.0f, 0.0f, spored, CONFIG) == 4);
+    // 87 taken, 79 left with the heals of that second: the fifth tick kills.
+    std::vector<Beat> const ticks = { { 1000, 16.0f }, { 2000, 11.0f }, { 2000, 16.0f }, { 3000, 16.0f }, { 4000, 16.0f }, { 5000, 15.0f } };
+    REQUIRE(DrainedBy(79.0f, 100.0f, 0.0f, ticks, CONFIG) == 5);
+    // 95 taken, 13 left: the first tick kills, within reach of an instant heal only.
+    std::vector<Beat> const first = { { 1000, 14.0f }, { 2000, 14.0f } };
+    REQUIRE(DrainedBy(13.0f, 100.0f, 0.0f, first, CONFIG) == 0);
+    std::vector<Heal> const heals = { { 1, 0, 1200, { 30.0f } }, { 2, 0, 0, { 9.0f } } };
+    REQUIRE(Pick({ 4.0f }, heals, 1000, CONFIG) == 1);
+}
+
+TEST_CASE("BotBlowHeal: a blow's whole train against the healing that lands between its ticks", "[BotBlowHeal]")
+{
+    std::vector<Beat> after;
+    for (uint32 k = 1; k <= 9; ++k)
+        after.push_back({ k * 1000, 15.0f });
+    REQUIRE(TrainOf(50.0f, {}, { 5.0f, 1000 }) == 50.0f);
+    REQUIRE(TrainOf(50.0f, after, { 0.0f, 0 }) == Catch::Approx(185.0f));
+    REQUIRE(TrainOf(50.0f, after, { 10.0f, 1000 }) == Catch::Approx(50.0f + 9 * 15.0f - 80.0f));
+    // Healing that outruns the ticks from its first moment on: only the strike and the tick before it count.
+    REQUIRE(TrainOf(50.0f, after, { 20.0f, 1000 }) == Catch::Approx(65.0f));
+
+    // Strike and ticks beyond the healing: the member is not saved by healing alone.
+    REQUIRE(StandingOf({ 100.0f, 100.0f, 0.0f, TrainOf(88.0f, after, { 5.0f, 1000 }), 0.0f, 0.0f }, CONFIG).Beyond);
+    REQUIRE(!StandingOf({ 100.0f, 100.0f, 0.0f, TrainOf(50.0f, after, { 13.0f, 1000 }), 0.0f, 0.0f }, CONFIG).Beyond);
+    // A member short by less than what it keeps to spare takes no heal.
+    REQUIRE(StandingOf({ 98.0f, 100.0f, 0.0f, 150.0f, 0.0f, 0.0f }, CONFIG).Short == 0.0f);
+    REQUIRE(StandingOf({ 90.0f, 100.0f, 0.0f, 150.0f, 0.0f, 0.0f }, CONFIG).Short == Catch::Approx(10.0f));
+}
+
+TEST_CASE("BotBlowHeal: a death is sure only against the healing under way and the next heal", "[BotBlowHeal]")
+{
+    std::vector<Beat> const hit = { { 1500, 60.0f } };
+    REQUIRE(DiesSoon(57.0f, 100.0f, 0.0f, hit, std::nullopt, CONFIG));
+    REQUIRE(!DiesSoon(57.0f, 100.0f, 5.0f, hit, std::nullopt, CONFIG));
+    REQUIRE(!DiesSoon(57.0f, 100.0f, 0.0f, { { 1500, 60.0f }, { 500, -10.0f } }, std::nullopt, CONFIG));    // a heal on its way
+    REQUIRE(!DiesSoon(57.0f, 100.0f, 0.0f, hit, Beat{ 1200, 20.0f }, CONFIG));
+    REQUIRE(DiesSoon(57.0f, 100.0f, 0.0f, hit, Beat{ 1800, 20.0f }, CONFIG));                               // it lands after the hit
+    REQUIRE(!DiesSoon(57.0f, 100.0f, 0.0f, { { 2500, 60.0f } }, std::nullopt, CONFIG));                     // too far ahead
+    REQUIRE(!DiesSoon(57.0f, 100.0f, 0.0f, {}, std::nullopt, CONFIG));
+}

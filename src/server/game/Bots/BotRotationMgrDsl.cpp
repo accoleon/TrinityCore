@@ -628,6 +628,11 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             BotConsumables::Category const category = BotConsumables::Category(action.ItemCategory);
             uint32 itemEntry = 0, itemSpell = 0;
             bool const damagePotion = category == BotConsumables::Category::DamagePotion;
+            bool const healPotion = category == BotConsumables::Category::HealPotion;
+            bool const health = healPotion || category == BotConsumables::Category::Healthstone;
+            BotBurstPlan::Action const healthAction = healPotion ? BotBurstPlan::Action::HealthPotion : BotBurstPlan::Action::Healthstone;
+            if (health && GuardItemHeld(bot, healthAction))
+                continue;
             if (damagePotion && !idleState.BurstStep && BotBurstOrders::Holds(bot, BotBurstPlan::Action::DamagePotion, 0).value_or(false))
                 continue;
             // A damage potion another rule of the rotation names (the pre-key one) is left to that rule while the bot
@@ -643,6 +648,8 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             sBotQuestMgr->NoteConsumable(bot, category, itemSpell);
             if (damagePotion)
                 BotBurstOrders::NotePress(bot, BotBurstPlan::Action::DamagePotion, itemSpell, !idleState.BurstStep);
+            else if (health)
+                BotBurstOrders::NotePress(bot, healthAction, itemSpell, true);
             return true;
         }
 
@@ -1158,6 +1165,12 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             && BotBurstOrders::Holds(bot, BotBurstPlan::Action::Spell, spellId).value_or(false))
         {
             noteBlocked("burst_plan", castId, rule.Line);
+            continue;
+        }
+        // A spell of the party's guard plan is kept for its next planned use, unless the member it covers dies without it.
+        if (!idleState.BurstStep && GuardSpellHeld(bot, spellId, castTarget ? castTarget->ToPlayer() : nullptr))
+        {
+            noteBlocked("guard_plan", castId, rule.Line);
             continue;
         }
         if (!bot->GetSpellHistory()->IsReady(castInfo))

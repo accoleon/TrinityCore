@@ -444,6 +444,8 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             // Every tick, casting or not: the battle res orders are acknowledged before the resurrection assistant reads them,
             // and a defensive order whose hit is due is cast.
             RunBattleResOrders(bot);
+            // The party's guard plan comes before the reactive defensives.
+            RunGuardOrders(bot);
             RunDefensiveOrders(bot);
             AnswerThrows(bot);
             // While no tank stands, and in a raised member's first seconds: its own defensive or its threat drop.
@@ -578,6 +580,9 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     {
         BotPerf::Scope const castingScope(BotPerf::Id::RotationCasting);
         ProbeInterruptMissedWhileCasting(bot);
+        // The healer drops a heal nobody needs before a timed blow.
+        if (RunBlowOrders(bot, true))
+            return;
         if (CastingKickException(bot))
         {
             BotEvent("Combat", "rotation", "interrupt").Bot(bot).Str("what", "casting_cancel").Emit();
@@ -638,6 +643,12 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     uint32& nextAction = state.NextActionMs;
     if (now < nextAction)
         return;
+    // A member short of a timed blow comes before every other cast of the healer.
+    if (RunBlowOrders(bot, false))
+    {
+        nextAction = now + ROTATION_INTERVAL_MS;
+        return;
+    }
     // The party's burst plan comes before the rows.
     if (RunBurstOrders(bot))
         return;

@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotBurstOrders.h"
 #include "BotRotationMgr.h"
 #include "BotEncounterReport.h"
 #include "BotAI.h"
@@ -504,7 +505,13 @@ void BotRotationMgr::PlanExternalOrders(BotInstanceController& controller, Map* 
             for (BotExternalPlan::Agent& agent : snapshot.Agents)
                 if (agent.Party == groupGuid)
                     for (BotExternalPlan::External& external : agent.Externals)
+                    {
                         external.KeptForMs = BotExternalPlan::KeptForTurn(raidUses, agent.Bot, external.Spell, now);
+                        // The guard plan's next use keeps it the same way.
+                        if (Player const* const healer = external.KeptForMs ? nullptr : ObjectAccessor::GetPlayer(map, agent.Bot))
+                            if (std::optional<uint32> const keptMs = BotBurstOrders::GuardKeptMs(controller, healer, BotBurstPlan::Action::Spell, external.Spell))
+                                external.KeptForMs = std::max<uint32>(1, *keptMs);
+                    }
             // One that also keeps the aura of touch circles off its member goes out while such circles wait, unless a cure of one member after
             // another answers them.
             for (BotSoakPlan::TouchField const& field : controller.SoakLane().Fields())

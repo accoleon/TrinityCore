@@ -25,6 +25,16 @@ namespace BotBurstPlan
         bool Reached(uint32 atMs, uint32 nowMs) { return int32(nowMs - atMs) >= 0; }
     }
 
+    char const* KindName(Kind kind)
+    {
+        return kind == Kind::Guard ? "guard" : "burst";
+    }
+
+    char const* CoverName(Cover cover)
+    {
+        return cover == Cover::Member ? "member" : cover == Cover::Party ? "party" : "self";
+    }
+
     char const* AnchorName(Anchor anchor)
     {
         return anchor == Anchor::Boss ? "boss" : "stand";
@@ -38,6 +48,8 @@ namespace BotBurstPlan
             case Action::DamagePotion:  return "potion";
             case Action::Trinket:       return "trinket";
             case Action::RaidHaste:     return "haste";
+            case Action::HealthPotion:  return "health_potion";
+            case Action::Healthstone:   return "healthstone";
         }
         return "unknown";
     }
@@ -51,6 +63,8 @@ namespace BotBurstPlan
             case Event::FightOver:  return "fight_over";
             case Event::BossDead:   return "boss_dead";
             case Event::Again:      return "again";
+            case Event::Reached:    return "reached";
+            case Event::Moved:      return "moved";
         }
         return "unknown";
     }
@@ -80,6 +94,7 @@ namespace BotBurstPlan
                 Window const& window = plan.Windows[i];
                 if (progress[i].At == Phase::Ahead)
                     continue;
+                progress[i].Early = false;
                 if (window.At == Anchor::Boss && !facts.Killed.count(window.AnchorId))
                     change(i, Phase::Ahead, Event::Again);
                 else if (progress[i].At == Phase::Anchored || progress[i].At == Phase::Open)
@@ -134,6 +149,30 @@ namespace BotBurstPlan
                     anchored = i;
                 }
             }
+            else if (state.At == Phase::Open && state.Early)
+            {
+                // It waits for its anchor: that is its fight, and one that never comes ends it.
+                std::map<uint32, uint32> const& anchors = window.At == Anchor::Boss ? facts.Bosses : facts.Stands;
+                if (auto const anchor = anchors.find(window.AnchorId); anchor != anchors.end())
+                {
+                    state.Early = false;
+                    state.AnchoredMs = anchor->second;
+                    state.StartMs = anchor->second + window.AnchorMs;
+                    change(i, Phase::Open, Event::Reached);
+                }
+                else if (auto const coming = facts.Coming.find(i); coming != facts.Coming.end())
+                {
+                    // The anchor's projected time moves, and the steps still to come move with it.
+                    state.AnchoredMs = coming->second;
+                    if (uint32 const startMs = coming->second + window.AnchorMs; startMs != state.StartMs)
+                    {
+                        state.StartMs = startMs;
+                        change(i, Phase::Open, Event::Moved);
+                    }
+                }
+                else if (!facts.Fighting && Reached(state.AnchoredMs + config.EarlyOpenMs, facts.NowMs))
+                    change(i, Phase::Over, Event::FightOver);
+            }
             else if (state.At != Phase::Over && !facts.Fighting)
                 change(i, Phase::Over, Event::FightOver);
         }
@@ -153,6 +192,18 @@ namespace BotBurstPlan
                         [](auto const& a, auto const& b) { return int32(b.second - a.second) > 0; })->second;
                 }
 
+        for (auto const& [index, atMs] : facts.Coming)
+            if (index < plan.Windows.size() && progress[index].At == Phase::Ahead && plan.Windows[index].AnchorMs < 0
+                && Reached(atMs + plan.Windows[index].AnchorMs, facts.NowMs))
+            {
+                Progress& state = progress[index];
+                state.AnchoredMs = atMs;
+                state.StartMs = atMs + plan.Windows[index].AnchorMs;
+                state.Early = true;
+                state.Again = false;
+                ++state.Openings;
+                change(index, Phase::Open, Event::Opened);
+            }
         for (std::size_t i = 0; i < plan.Windows.size(); ++i)
         {
             Progress& state = progress[i];
@@ -175,6 +226,14 @@ namespace BotBurstPlan
         return pulls;
     }
 
+    Cooldown BeforeUse(Cooldown cooldown)
+    {
+        cooldown.Ready = std::min(cooldown.Ready + 1, cooldown.Charges);
+        if (cooldown.Ready == cooldown.Charges)
+            cooldown.NextSec = 0.0;
+        return cooldown;
+    }
+
     bool BackAfterUse(Cooldown const& cooldown, double inSec, Config const& config)
     {
         if (!cooldown.Ready)
@@ -192,7 +251,28 @@ namespace BotBurstPlan
             return std::max(0.0, double(int32(progress.AnchoredMs + window.AnchorMs - nowMs)) / 1000.0);
         if (anchorInSec < 0.0 || progress.Again)
             return 0.0;
-        return anchorInSec + double(window.AnchorMs) / 1000.0;
+        return std::max(0.0, anchorInSec + double(window.AnchorMs) / 1000.0);
+    }
+
+    bool BreaksCast(uint32 lateMs, uint32 castLeftMs, bool saves, uint32 boundMs)
+    {
+        return castLeftMs && !saves && lateMs + castLeftMs > boundMs;
+    }
+
+    std::optional<std::size_t> StandInOf(Cover cover, std::vector<StandIn> const& others, uint32 leftMs)
+    {
+        std::optional<std::size_t> best;
+        if (cover == Cover::Self)
+            return best;
+        for (std::size_t i = 0; i < others.size(); ++i)
+        {
+            StandIn const& one = others[i];
+            if (!one.Able || one.ReadyInMs > leftMs)
+                continue;
+            if (!best || std::pair(one.Kept, one.RecoveryMs) < std::pair(others[*best].Kept, others[*best].RecoveryMs))
+                best = i;
+        }
+        return best;
     }
 
     bool Keeps(Step const& step, double startsInSec, Cooldown const& cooldown, Config const& config)

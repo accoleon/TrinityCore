@@ -266,6 +266,9 @@ namespace BotRotationDetail
     /// The time until \a player can cast \a info again: its cooldown or, with no charge left, its next charge; 0 when ready.
     uint32 ReadyInMs(Player const* player, SpellInfo const* info);
 
+    /// The elemental of a Shaman that taunts, and adds health to its caster with Primordial Bond.
+    inline constexpr uint32 EARTH_ELEMENTAL = 198103;
+
     /// The defensives of \a spells the member knows: when each is ready, how long it lasts and recovers (its charge included)
     /// and until when it stands on the member.
     std::vector<BotDefensivePlan::Defensive> OwnDefensivesOf(Player const* member, std::vector<uint32> const& spells, uint32 nowMs);

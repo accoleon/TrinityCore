@@ -25,8 +25,9 @@
 #include <string>
 #include <vector>
 
-/// The burst plan of a dungeon route (`bot_dungeon_burst`): the moments of a key at which the party presses its major cooldowns, damage
-/// potions, on-use trinkets and raid haste together, and the order and time of each member's presses there.
+/// The two plans of a dungeon route: its burst plan (`bot_dungeon_burst`), the moments of a key at which the party presses its major
+/// cooldowns, damage potions, on-use trinkets and raid haste together, and its guard plan (`bot_dungeon_guard`), the moments of each
+/// member's defensives, externals, healing cooldowns, health potions and healthstones. Both are windows with steps, and one engine plays them.
 ///
 /// A window hangs on an anchor of the party's own run, the stand of the gather that holds a route pull or a boss's first blow, and never on
 /// the clock of the key it was read from. `Advance` says which windows open now. What a member's next window needs is kept for it (`Keeps`).
@@ -35,9 +36,13 @@
 /// Plain numbers in, no world read: `BotBurstOrders` fills them, tests/game/BotBurstPlan.cpp checks them.
 namespace BotBurstPlan
 {
-    /// `bot_dungeon_burst.anchor` and `.action`.
+    enum class Kind : uint8 { Burst = 0, Guard = 1 };
+    constexpr std::size_t KINDS = 2;
+    TC_GAME_API char const* KindName(Kind kind);
+
+    /// `bot_dungeon_burst.anchor` and `.action` (`bot_dungeon_guard.action` 1 and 2 are the last two).
     enum class Anchor : uint8 { Stand = 0, Boss = 1 };
-    enum class Action : uint8 { Spell = 0, DamagePotion = 1, Trinket = 2, RaidHaste = 3 };
+    enum class Action : uint8 { Spell = 0, DamagePotion = 1, Trinket = 2, RaidHaste = 3, HealthPotion = 4, Healthstone = 5 };
     TC_GAME_API char const* AnchorName(Anchor anchor);
     TC_GAME_API char const* ActionName(Action action);
 
@@ -50,6 +55,7 @@ namespace BotBurstPlan
         uint32 GapMs = 6000;            // no creature fights the party this long: the fight is over
         uint32 SoonMs = 1500;           // a spell that is back this soon keeps its place before the member's next one
         uint32 MergeMs = 15000;         // two stands' windows closer than this are one stand of the party
+        uint32 EarlyOpenMs = 15000;     // a window opened before its anchor waits this long out of combat past the anchor's projected time for it
         double LateSec = 4.0;           // a cooldown that is back this long after its step is due is back in time: the step is tried longer
     };
 
@@ -61,6 +67,7 @@ namespace BotBurstPlan
         Action What = Action::Spell;
         uint32 Spell = 0;               // of a `Spell` step
         uint32 OffsetMs = 0;            // from the window's start
+        uint32 TargetSpec = 0;          // the member it is cast on; 0: the presser itself, or no target
     };
 
     struct Window
@@ -68,7 +75,7 @@ namespace BotBurstPlan
         uint32 Number = 0;              // its place in the key
         Anchor At = Anchor::Stand;
         uint32 AnchorId = 0;            // a route pull, or a boss's entry
-        uint32 AnchorMs = 0;            // the window starts this long after its anchor
+        int32 AnchorMs = 0;             // the window starts this long after its anchor (negative: before it)
         std::vector<Step> Steps;        // in the order of their number
     };
 
@@ -96,6 +103,7 @@ namespace BotBurstPlan
         uint32 AnchoredMs = 0;
         uint32 StartMs = 0;
         bool Again = false;             // it was lost to a wipe: the next stand opens it, whichever that is
+        bool Early = false;             // it opened before its anchor, which has not happened yet
         uint32 Openings = 0;
     };
 
@@ -109,6 +117,7 @@ namespace BotBurstPlan
         std::map<uint32, uint32> Parts;     // the route pulls that are away or dead while the rest of their gather stands -> since when
         std::map<uint32, uint32> Bosses;    // the bosses that fight the party -> their first blow
         std::set<uint32> Killed;            // the bosses killed so far
+        std::map<std::size_t, uint32> Coming;   // the windows (by index) that start before their anchor, open or not -> its projected time
     };
 
     /// What fights the party, as the route's pulls.
@@ -128,7 +137,8 @@ namespace BotBurstPlan
     /// logged parties goes on it.
     TC_GAME_API std::set<uint32> StandingPulls(Standing const& standing);
 
-    enum class Event : uint8 { Opened, Passed, FightOver, BossDead, Again };
+    /// `Reached` and `Moved`: the anchor of a window opened before it has happened, or its projected time is another; the window starts by it.
+    enum class Event : uint8 { Opened, Passed, FightOver, BossDead, Again, Reached, Moved };
     TC_GAME_API char const* EventName(Event event);
 
     struct Change
@@ -142,6 +152,26 @@ namespace BotBurstPlan
     /// Moves \a progress (one entry a window) on to \a facts and returns what changed, in the order of the key.
     TC_GAME_API std::vector<Change> Advance(Plan const& plan, std::vector<Progress>& progress, Facts const& facts, Config const& config);
 
+    /// Whether a press due since \a lateMs breaks the member's own cast that runs \a castLeftMs more: it does once waiting for the cast's end
+    /// would take the press \a boundMs past its moment, and never a cast that \a saves a member or stops an enemy's.
+    TC_GAME_API bool BreaksCast(uint32 lateMs, uint32 castLeftMs, bool saves, uint32 boundMs = 1500);
+
+    /// What a guard step is for: itself, one other member, or the party.
+    enum class Cover : uint8 { Self, Member, Party };
+    TC_GAME_API char const* CoverName(Cover cover);
+
+    /// A member that may take a guard step over from one that cannot.
+    struct StandIn
+    {
+        bool Able = false;              // alive, a bot, and not the member the step covers
+        uint32 ReadyInMs = 0;           // of its best spell of the same kind
+        bool Kept = false;              // its own plan needs that spell later
+        uint32 RecoveryMs = 0;
+    };
+    /// The member of \a others that takes the step within \a leftMs: a free spell before a kept one, then the shortest recovery; nothing for
+    /// a step that covers its presser alone, or with nobody able.
+    TC_GAME_API std::optional<std::size_t> StandInOf(Cover cover, std::vector<StandIn> const& others, uint32 leftMs);
+
     /// How one of a member's cooldowns stands.
     struct Cooldown
     {
@@ -150,6 +180,9 @@ namespace BotBurstPlan
         uint32 Ready = 0;               // the uses it has now
         double NextSec = 0.0;           // until the next use is back (0: full)
     };
+
+    /// \a cooldown as it stood before the use that was just made.
+    TC_GAME_API Cooldown BeforeUse(Cooldown cooldown);
 
     /// Whether a use now leaves \a cooldown with a use ready in \a inSec.
     TC_GAME_API bool BackAfterUse(Cooldown const& cooldown, double inSec, Config const& config);

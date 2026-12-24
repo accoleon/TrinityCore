@@ -852,6 +852,8 @@ enum CharacterDatabaseStatements : uint32
     CHAR_SEL_BOT_DUNGEON_LUST,
     // Bots (local): the burst plans of the keystone routes (`bot_dungeon_burst`).
     CHAR_SEL_BOT_DUNGEON_BURST,
+    // Bots (local): their guard plans, the defensives, externals and healing cooldowns (`bot_dungeon_guard`).
+    CHAR_SEL_BOT_DUNGEON_GUARD,
     // Bots (local): the guide's chained pulls (`bot_dungeon_pull_chain`): the spawns one pull gathers.
     CHAR_SEL_BOT_DUNGEON_PULL_CHAINS,
     // Bots (local): the guide's chained gather stands (`bot_dungeon_chain_stand`).

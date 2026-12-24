@@ -53,6 +53,8 @@ namespace BotOrder
             case OrderKind::Passage:       return "passage";
             case OrderKind::Place:         return "place";
             case OrderKind::Burst:         return "burst";
+            case OrderKind::Guard:         return "guard";
+            case OrderKind::Blow:          return "blow";
         }
         return "unknown";
     }
@@ -367,8 +369,7 @@ namespace BotOrder
                 && order.Kind != OrderKind::Recovery && order.Kind != OrderKind::Prep && order.Kind != OrderKind::Shelter
                 && order.Kind != OrderKind::Cross && order.Kind != OrderKind::Hold && order.Kind != OrderKind::Pull
                 && order.Kind != OrderKind::Forces && order.Kind != OrderKind::PullChain && order.Kind != OrderKind::Passage
-                && order.Kind != OrderKind::Place
-                && order.Kind != OrderKind::Burst
+                && order.Kind != OrderKind::Place && order.Kind != OrderKind::Burst && order.Kind != OrderKind::Guard && order.Kind != OrderKind::Blow
                 && order.Kind != own
                 && IsUnfired(order.State))
                 return true;

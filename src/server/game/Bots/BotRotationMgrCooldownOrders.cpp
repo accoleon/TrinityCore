@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotBurstOrders.h"
 #include "BotConsumables.h"
 #include "BotDefensiveAura.h"
 #include "BotPerf.h"
@@ -152,6 +153,9 @@ namespace
     constexpr uint32 BOT_COOLDOWN_PLAN_LEAD_MS = 2000;
     /// A boss event seen again within this of its last due time is the same event (a cast in progress pushes it back).
     constexpr uint32 BOT_COOLDOWN_PLAN_SAME_EVENT_MS = 5000;
+    // A cooldown of the guard plan answers a window when it goes out this long before its first hit or after it.
+    constexpr uint32 BOT_GUARD_COVER_BEFORE_MS = 3000;
+    constexpr uint32 BOT_GUARD_COVER_AFTER_MS = 4000;
     // A member's own defensive answers a window when it is back this long before the hit: the order goes out as soon as it is.
     constexpr uint32 BOT_DEFENSIVE_READY_LEAD_MS = 500;
     /// A planned window whose start moved more than this is planned again.
@@ -1535,6 +1539,14 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                     return (LiveEntry(entry) || entry.Status == BotCooldownPlan::PlanStatus::Fired)
                         && std::abs(BotCooldownPlan::Diff(entry.Row.StartMs, turn.StartMs)) <= int64(BOT_COOLDOWN_PLAN_SAME_EVENT_MS);
                 });
+        // The guard plan's cooldowns answer the window they go out at: a member's own defensive is worth more at one without.
+        std::vector<uint32> const covers = BotBurstOrders::PartyCoversIn(controller, map, party);
+        for (BotCooldownBoard::UpcomingSpan& turn : turns)
+            turn.Served |= std::any_of(covers.begin(), covers.end(), [&](uint32 inMs)
+            {
+                int64 const after = int64(inMs) - BotCooldownPlan::Diff(turn.LandMs, now);
+                return after >= -int64(BOT_GUARD_COVER_BEFORE_MS) && after <= int64(BOT_GUARD_COVER_AFTER_MS);
+            });
         std::vector<BotCooldownPlan::PlanEntry>& later = cooldowns.Later[party];
         std::erase_if(later, [&](BotCooldownPlan::PlanEntry const& entry)
         {
@@ -1968,6 +1980,15 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                     cooldown.ReadyInMs = dies ? 0 : 1;
                 }
         }
+    // The guard plan's next use keeps a cooldown the same way.
+    for (BotCooldownPlan::Agent& agent : snapshot.Agents)
+        if (Player* const member = ObjectAccessor::GetPlayer(map, agent.Bot))
+            for (BotCooldownPlan::Cooldown& cooldown : agent.Cooldowns)
+                if (!cooldown.ReadyInMs && GuardSpellHeld(member, cooldown.Spell, member))
+                {
+                    cooldown.Held = true;
+                    cooldown.ReadyInMs = 1;
+                }
     std::vector<std::pair<ObjectGuid, uint64>> noCandidate;
     std::vector<BotCooldownPlan::Order> orders = BotCooldownPlan::PlanCooldowns(snapshot, board, config, noCandidate);
     // A window whose planned order is issued this tick is that order's: the reactive planner gives it none.

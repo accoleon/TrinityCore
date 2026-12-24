@@ -304,3 +304,84 @@ TEST_CASE("BotBurstPlan: two pulls of a gather have a window each", "[BotBurstPl
         REQUIRE(Is(changes, 0, 2, Event::Opened));
     }
 }
+
+TEST_CASE("BotBurstPlan: a window before its anchor opens by the anchor's projected time", "[BotBurstPlan]")
+{
+    Plan plan;
+    plan.Windows.push_back({ 1, Anchor::Stand, 4, -10000, { { ROGUE, 1, Action::Spell, BLADES, 1000 } } });
+    std::vector<Progress> progress;
+    Facts facts = Fight(1000);
+    facts.Coming[0] = 12000;
+    REQUIRE(Advance(plan, progress, facts, CONFIG).empty());
+    facts.NowMs = 2000;
+    REQUIRE(Is(Advance(plan, progress, facts, CONFIG), 0, 0, Event::Opened));
+    REQUIRE(progress[0].Early);
+    REQUIRE(progress[0].StartMs == 2000);
+
+    SECTION("no fight yet does not close it")
+    {
+        facts.Coming.clear();
+        facts.Fighting = false;
+        facts.NowMs = 5000;
+        REQUIRE(Advance(plan, progress, facts, CONFIG).empty());
+    }
+    SECTION("its anchor makes it a window like any other")
+    {
+        facts.Coming.clear();
+        facts.NowMs = 12500;
+        facts.Stands[4] = 12500;
+        REQUIRE(Is(Advance(plan, progress, facts, CONFIG), 0, 0, Event::Reached));
+        REQUIRE(!progress[0].Early);
+        REQUIRE(progress[0].StartMs == 2500);
+        REQUIRE(progress[0].Openings == 1);
+        REQUIRE(Advance(plan, progress, facts, CONFIG).empty());
+    }
+    SECTION("it starts by its anchor's projected time as that moves")
+    {
+        facts.Coming[0] = 20000;
+        facts.NowMs = 3000;
+        REQUIRE(Is(Advance(plan, progress, facts, CONFIG), 0, 0, Event::Moved));
+        REQUIRE(progress[0].StartMs == 10000);
+        REQUIRE(Advance(plan, progress, facts, CONFIG).empty());
+    }
+    SECTION("an anchor that never comes ends it")
+    {
+        facts.Coming.clear();
+        facts.Fighting = false;
+        facts.NowMs = 12000 + CONFIG.EarlyOpenMs;
+        REQUIRE(Is(Advance(plan, progress, facts, CONFIG), 0, 0, Event::FightOver));
+    }
+}
+
+TEST_CASE("BotBurstPlan: a press breaks its member's cast only once the wait costs its moment", "[BotBurstPlan]")
+{
+    REQUIRE(!BreaksCast(0, 0, false));
+    REQUIRE(!BreaksCast(0, 1500, false));
+    REQUIRE(BreaksCast(0, 1501, false));
+    REQUIRE(BreaksCast(1000, 600, false));
+    REQUIRE(!BreaksCast(1000, 2500, true));
+}
+
+TEST_CASE("BotBurstPlan: the member that takes a guard step over", "[BotBurstPlan]")
+{
+    std::vector<StandIn> const others = { { false, 0, false, 1000 }, { true, 5000, false, 1000 }, { true, 0, true, 60000 }, { true, 0, false, 180000 }, { true, 1000, false, 120000 } };
+    REQUIRE(StandInOf(Cover::Party, others, 2000) == 4);
+    REQUIRE(StandInOf(Cover::Member, { others[0], others[1], others[2] }, 2000) == 2);
+    REQUIRE(!StandInOf(Cover::Member, { others[0], others[1] }, 2000));
+    REQUIRE(!StandInOf(Cover::Self, others, 2000));
+}
+
+TEST_CASE("BotBurstPlan: a cooldown as it stood before its use", "[BotBurstPlan]")
+{
+    // One of two charges went: the other was left for the window, so the use was free.
+    Cooldown const second{ 20.0, 2, 1, 20.0 };
+    REQUIRE(!BackAfterUse(second, 10.0, CONFIG));
+    REQUIRE(BackAfterUse(BeforeUse(second), 10.0, CONFIG));
+    REQUIRE(BeforeUse(second).Ready == 2);
+    REQUIRE(BeforeUse(second).NextSec == 0.0);
+    // The last of two: the charge under way comes too late for the window.
+    REQUIRE(!BackAfterUse(BeforeUse({ 20.0, 2, 0, 15.0 }), 10.0, CONFIG));
+    // One charge that comes back sooner than its nominal cooldown says was free for a window past that time, and kept for a nearer one.
+    REQUIRE(BackAfterUse(BeforeUse({ 27.0, 1, 0, 120.0 }), 40.0, CONFIG));
+    REQUIRE(!BackAfterUse(BeforeUse({ 27.0, 1, 0, 120.0 }), 10.0, CONFIG));
+}

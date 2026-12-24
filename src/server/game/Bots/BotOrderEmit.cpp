@@ -154,6 +154,14 @@ namespace BotOrder
                         .Int("fired_from_pull_ms", order.Lust.FiredMs && order.Lust.PullMs ? Diff(order.Lust.FiredMs, order.Lust.PullMs) : -1)
                         .UInt("buffed", order.Lust.Buffed).UInt("candidates", order.Lust.Candidates);
                     break;
+                case OrderKind::Blow:
+                    event.UInt("driver_spell", order.Blow.Spell).Int("land_in_ms", Diff(order.Blow.LandMs, order.StateMs)).Real("damage", order.Blow.Damage)
+                        .Real("max", order.Blow.Max).Real("health", order.Blow.Health).Real("absorb", order.Blow.Absorb).Real("before", order.Blow.Before)
+                        .Real("need", order.Blow.Need).Real("short", order.Blow.Short).Bool("beyond", order.Blow.Beyond);
+                    break;
+                case OrderKind::Guard:
+                    event.Str("cover", BotBurstPlan::CoverName(BotBurstPlan::Cover(order.Burst.For)));
+                    [[fallthrough]];
                 case OrderKind::Burst:
                     event.UInt("window", order.Burst.Window).UInt("window_step", order.Burst.Step)
                         .Str("action", BotBurstPlan::ActionName(BotBurstPlan::Action(order.Burst.Action))).UInt("offset_ms", order.Burst.OffsetMs)

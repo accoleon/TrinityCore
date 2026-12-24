@@ -1,0 +1,103 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef TRINITY_BOT_BLOW_HEAL_H
+#define TRINITY_BOT_BLOW_HEAL_H
+
+#include "Define.h"
+#include <optional>
+#include <utility>
+#include <vector>
+
+/// The healing before a timed blow: a hit the server already knows the moment and the members of. The healer has each member above what the
+/// blow takes before it lands. Pure rules; `BotRotationMgr::PlanBlowOrders` reads the members and `RunBlowOrders` casts.
+namespace BotBlowHeal
+{
+    struct Config
+    {
+        float MinPct = 30.0f;           // a hit that takes less of the maximum health is the rotation's to heal
+        float SparePct = 3.0f;          // the health a member keeps after the blow
+        uint32 LandSlackMs = 150;       // a heal lands at least this long before the blow
+        uint32 GcdMs = 1000;            // the time an instant heal takes from the healer
+        uint32 DrainMs = 5000;          // damage under way that takes a member's whole health within this time is healed like a blow
+        uint32 NearMs = 2000;           // a death farther ahead than this is still the healer's to turn
+    };
+
+    /// A member before the blow. Amounts are health points.
+    struct Member
+    {
+        float Health = 0.0f;
+        float Max = 1.0f;
+        float Absorb = 0.0f;
+        float Blow = 0.0f;              // what the blow takes before absorbs
+        float Loss = 0.0f;              // the other damage it takes until then
+        float Heals = 0.0f;             // the healing already under way that lands until then
+    };
+
+    /// One hit of the damage under way or healing on its way, in time order; \a Amount is negative for healing.
+    struct Beat
+    {
+        uint32 Ms = 0;
+        float Amount = 0.0f;
+    };
+    /// The beat that takes the last of \a health (no more than \a max) and \a absorb, within `DrainMs`; nothing when the member lives.
+    TC_GAME_API std::optional<std::size_t> DrainedBy(float health, float max, float absorb, std::vector<Beat> const& beats, Config const& config);
+
+    /// The healing that lands on a member after a blow: none for \a FirstMs, then \a PerSec.
+    struct Flow
+    {
+        float PerSec = 0.0f;
+        uint32 FirstMs = 0;
+    };
+    /// What a blow and the certain damage that follows it (\a after, ms from the blow, in time order) take in all from a member healed by
+    /// \a flow meanwhile: the most health it is ever down, so what it has to stand at before the blow to outlive the whole train.
+    TC_GAME_API float TrainOf(float strike, std::vector<Beat> const& after, Flow const& flow);
+
+    /// Whether the \a certain damage kills a member within `NearMs`, with the healing under way among the beats and \a next, the healer's next
+    /// heal on it, counted. \a certain and \a next in one time order are not needed.
+    TC_GAME_API bool DiesSoon(float health, float max, float absorb, std::vector<Beat> certain, std::optional<Beat> next, Config const& config);
+
+    struct Standing
+    {
+        float Before = 0.0f;            // the health the blow finds, by what is under way
+        float Need = 0.0f;              // the health it has to find
+        float Short = 0.0f;             // the healing still missing, as far as the maximum health lets it in; 0: none
+        bool Beyond = false;            // the blow takes more than the maximum health: healing alone does not save it
+    };
+    TC_GAME_API Standing StandingOf(Member const& member, Config const& config);
+
+    /// One heal of the healer aimed at one member.
+    struct Heal
+    {
+        uint32 Spell = 0;
+        std::size_t Target = 0;
+        uint32 CastMs = 0;
+        std::vector<float> Amounts;     // on each member
+    };
+    /// The heal to cast now, \a landMs before the blow, for the members' missing healing \a shorts: one that lands in time, first the one
+    /// that brings the most members over, then the one that gives the most of what is missing for its time. The healer, \a self of the members,
+    /// counts twice: the others live by it. Nothing when none gives any.
+    TC_GAME_API std::optional<std::size_t> Pick(std::vector<float> const& shorts, std::vector<Heal> const& heals, uint32 landMs, Config const& config,
+        std::size_t self = std::size_t(-1));
+
+    /// Whether the healer drops its cast that ends in \a castLeftMs and gives \a amounts: it gives none of what is missing, and a heal of
+    /// \a fastestMs lands before the blow when begun now and no longer when begun after it.
+    TC_GAME_API bool DropsCast(std::vector<float> const& shorts, std::vector<float> const& amounts, uint32 castLeftMs, uint32 fastestMs, uint32 landMs,
+        Config const& config);
+}
+
+#endif

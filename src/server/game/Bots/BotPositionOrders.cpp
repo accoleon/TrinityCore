@@ -537,6 +537,38 @@ namespace BotPositionOrders
                         anchor = member;
                         break;
                     }
+            // The zones the members stay in while they last.
+            constexpr uint32 ZoneSpells[] = { 51052, 196718 };      // Anti-Magic Zone, Darkness
+            std::vector<BotPositionPlan::GatherNeed> zones;
+            if (members.size() <= 5)
+                for (Player* const member : members)
+                    for (uint32 const spell : ZoneSpells)
+                        if (AreaTrigger const* const zone = member->GetAreaTrigger(spell); zone && zone->GetDuration() > 0)
+                            zones.push_back({ groupGuid, ObjectGuid::Empty, 0, spell, zone->GetPositionX(), zone->GetPositionY(), zone->GetMaxSearchRadius(), uint32(zone->GetDuration()) });
+            if (!policy && !zones.empty())
+            {
+                snapshot.Parties.push_back(groupGuid);
+                for (BotPositionPlan::GatherNeed const& zone : zones)
+                    snapshot.Gathers.push_back(zone);
+                for (Player* const player : members)
+                {
+                    BotPositionPlan::Member member;
+                    member.Guid = player->GetGUID();
+                    member.Name = player->GetName();
+                    member.Party = groupGuid;
+                    member.Bot = sBotMgr->IsBotLoggedIn(player->GetGUID());
+                    member.Alive = player->IsAlive();
+                    member.CanMove = !player->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_ROOT | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING);
+                    member.Role = sBotLfgMgr->IsPartyTank(player) ? BotOrder::PositionRole::Tank
+                        : BotAI::ResolveCombatPosture(player) == BotAI::CombatPosture::Melee ? BotOrder::PositionRole::Melee
+                        : BotAI::ResolveCombatPosture(player) == BotAI::CombatPosture::Healer ? BotOrder::PositionRole::Healer : BotOrder::PositionRole::Ranged;
+                    member.X = player->GetPositionX();
+                    member.Y = player->GetPositionY();
+                    member.RunSpeed = player->GetSpeed(MOVE_RUN);
+                    member.CombatReach = player->GetCombatReach();
+                    snapshot.Members.push_back(std::move(member));
+                }
+            }
             if (!policy)
                 continue;
             BotEncounter::NoGo noGo;
@@ -623,6 +655,8 @@ namespace BotPositionOrders
                 uint32 const alive = uint32(std::count_if(members.begin(), members.end(), [](Player const* member) { return member->IsAlive(); }));
                 std::vector<BotPositionPlan::GatherNeed> const due = GathersDue(controller, groupGuid, *policy, boss, alive);
                 snapshot.Gathers.insert(snapshot.Gathers.end(), due.begin(), due.end());
+                for (BotPositionPlan::GatherNeed const& zone : zones)
+                    snapshot.Gathers.push_back(zone);
             }
             bool const gathers = snapshot.Gathers.size() != gathersBefore;
             if (!hasStand && policy->WalkOuts.empty() && !policy->StandPair.BossA && snapshot.Spreads.size() == spreadsBefore && !gathers)

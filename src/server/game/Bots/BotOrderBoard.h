@@ -40,7 +40,7 @@
 /// does not matter; no rule compares the times of two kinds that sit on different clocks.
 namespace BotOrder
 {
-    enum class OrderKind : uint8 { Kick, Tactic, GroupCooldown, External, Dispel, Soak, WalkOut, Stand, Spread, Stack, Target, Tank, BattleRes, Defensive, Lust, Keystone, Boon, PullWalk, Recovery, Prep, Gate, Shelter, Cross, Hold, Pull, Forces, PullChain, Passage, Burst, Place };
+    enum class OrderKind : uint8 { Kick, Tactic, GroupCooldown, External, Dispel, Soak, WalkOut, Stand, Spread, Stack, Target, Tank, BattleRes, Defensive, Lust, Keystone, Boon, PullWalk, Recovery, Prep, Gate, Shelter, Cross, Hold, Pull, Forces, PullChain, Passage, Burst, Place, Guard, Blow };
 
     /// Issued -> Accepted | Refused -> Fired -> Landed | Missed | Expired, plus Cancelled.
     enum class OrderState : uint8 { Issued, Accepted, Refused, Fired, Landed, Missed, Expired, Cancelled };
@@ -629,13 +629,15 @@ namespace BotOrder
         float NearestYd = -1.0f;        // the nearest the member came to a creature it passed
     };
 
-    /// The fields of a burst order (`BotBurstOrders`): one step of the member's presses in a window of the route's burst plan. The order's
+    /// The fields of a burst or guard order (`BotBurstOrders`): one step of the member's presses in a window of the route's plan. The order's
+    /// `Target` is the member a guard step covers (empty: itself or the party) and its `Replaces` the order of the member it was given up by. Its
     /// `Spell` is the cooldown pressed, 0 for a potion or a trinket until it is used. Times are `getMSTime()`.
     struct BurstFields
     {
         uint32 Window = 0;              // the window's number in the plan
         uint32 Step = 0;                // the step's number in the window
         uint8 Action = 0;               // `BotBurstPlan::Action`
+        uint8 For = 0;                  // `BotBurstPlan::Cover`, of a guard step
         uint32 OffsetMs = 0;            // the plan's moment, from the window's start
         uint32 StartMs = 0;             // the window's start
         uint32 FireAtMs = 0;            // fire no earlier
@@ -644,6 +646,22 @@ namespace BotOrder
         bool Own = false;               // the rotation pressed it, not the order
         bool Again = false;             // a window opened again after a wipe or a death
         std::string Held;               // what stopped the last try
+    };
+
+    /// The fields of a blow order (`BotRotationMgr::PlanBlowOrders`): the healer brings `Target` above a hit before it lands. Health points.
+    struct BlowFields
+    {
+        uint32 Spell = 0;               // the hit
+        uint32 LandMs = 0;
+        uint32 SeenMs = 0;              // the last look that had it
+        float Damage = 0.0f;
+        float Max = 0.0f;
+        float Health = 0.0f;            // at the last look
+        float Absorb = 0.0f;
+        float Before = 0.0f;            // the health the hit finds, by what is under way
+        float Need = 0.0f;
+        float Short = 0.0f;
+        bool Beyond = false;            // it takes more than the maximum health
     };
 
     struct Order
@@ -679,6 +697,7 @@ namespace BotOrder
         TankFields Tank;
         BattleResFields Res;
         DefensiveFields Defense;
+        BlowFields Blow;
         LustFields Lust;
         KeystoneFields Key;
         BoonFields Boon;

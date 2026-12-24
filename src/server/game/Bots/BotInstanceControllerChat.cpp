@@ -138,6 +138,8 @@ namespace
             case OrderKind::Passage:        return "Passage";
             case OrderKind::Place:          return "Place";
             case OrderKind::Burst:          return "Burst";
+            case OrderKind::Guard:          return "Guard";
+            case OrderKind::Blow:           return "Blow";
         }
         return "Order";
     }
@@ -353,6 +355,8 @@ std::optional<BotOrderChat::Item> BotInstanceController::Describe(BotOrder::Chan
         case OrderKind::Place:
             // The party sees the walk.
         case OrderKind::Burst:
+        case OrderKind::Guard:
+        case OrderKind::Blow:
             // The party sees the casts.
         case OrderKind::Cross:
             // The party sees the walk and the hop.

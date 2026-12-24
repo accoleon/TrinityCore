@@ -49,8 +49,8 @@ include _kits/defend_periodic.dsl 108271
 include _kits/defend_deadly.dsl 108271 42
 include _kits/defend_hp.dsl 108271 42 35
 # Earth Elemental 198103 with Primordial Bond 1279819 (15 percent more maximum health for 30 s) while Astral Shift is not up. Without the
-# talent the elemental taunts, which is the tank's part.
-when knows(198103) and knows(1279819) and ready(198103) and in_combat and group_members < 10 and not has_aura(108271) and not has_aura(381755) and (self_deadly or self_hp_pct <= 40) and not defensive_held -> cast 198103 self
+# talent the elemental taunts, which is the tank's part. The reference calls it at bosses only, never while a pack is gathered or fought.
+when knows(198103) and knows(1279819) and ready(198103) and in_combat and encounter_in_progress and group_members < 10 and not has_aura(108271) and not has_aura(381755) and (self_deadly or self_hp_pct <= 40) and not defensive_held -> cast 198103 self
 # Thunderstorm 51490 throws a creature that strikes the hurt shaman out of its reach. The +24 reference (nMqTCFLx9XH31vG6#14) casts two in 30
 # minutes, each on two creatures of a pack; a gathering tank's pack stays where it is.
 when knows(51490) and ready(51490) and in_combat and group_members < 10 and not boss_fight and pull_gather != 1 and melee_attackers_within(8) >= 1 and (self_deadly or self_hp_pct <= 50) -> cast 51490
