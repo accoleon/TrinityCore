@@ -39,6 +39,7 @@ void AddSC_coiled_isle_prey_tomb();
 // Harandar
 void AddSC_harandar_chapter_1_of_caves_and_cradles();
 void AddSC_harandar_into_the_lightbloom();
+void AddSC_harandar_skyglass_scavenging();
 void AddSC_harandar_the_foundation_of_aln();
 void AddSC_harandar_trials();
 
@@ -86,6 +87,7 @@ void AddQuelThalasScripts()
     // Harandar
     AddSC_harandar_chapter_1_of_caves_and_cradles();
     AddSC_harandar_into_the_lightbloom();
+    AddSC_harandar_skyglass_scavenging();
     AddSC_harandar_the_foundation_of_aln();
     AddSC_harandar_trials();
 
