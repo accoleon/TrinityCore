@@ -73,8 +73,10 @@ namespace BotGatherProjection
     // They are taken together as well when the seconds one fight saves over the fights apart are worth the chance of a death it adds (`WorthTogether`).
     // FIRST_DEATH_SEC: what a first death costs a key, with the share of them that end in a wipe. Past the limit of one fight about half of the
     // deaths the projection expects come (PAST_LIMIT_SEEN). Past WORTH_WHOLE_CHANCE the party does not live through enough of the fights to save
-    // anything, and past WORTH_TANK_CHANCE the tank does not.
+    // anything, and past WORTH_TANK_CHANCE the tank does not. TANK_DEATH_SEC: what a tank's death costs, which is a wipe: the lost fight, the way
+    // back and the next gather.
     constexpr double FIRST_DEATH_SEC = 120.0;
+    constexpr double TANK_DEATH_SEC = 270.0;
     constexpr double PAST_LIMIT_SEEN = 0.5;
     constexpr double WORTH_WHOLE_CHANCE = 0.6;
     constexpr double WORTH_TANK_CHANCE = 0.35;
@@ -569,13 +571,19 @@ namespace BotGatherProjection
         return std::isfinite(without) && AddedChance(with, without) <= limit && DeathChance(tank) <= limit;
     }
 
+    /// The seconds the deaths cost that one fight adds (\a with, \a tank the tank's part) over the fights it stands for (\a without, \a tankWithout).
+    inline double AddedCostSec(double with, double tank, double without, double tankWithout)
+    {
+        return PAST_LIMIT_SEEN * (AddedChance(with, without) * FIRST_DEATH_SEC + AddedChance(tank, tankWithout) * (TANK_DEATH_SEC - FIRST_DEATH_SEC));
+    }
+
     /// Whether a pack is worth its danger beside a boss that `BossTakesPack` refuses: \a savedSec, what the one fight saves over the pack's own and the boss
-    /// after it, against what the pack adds (`FIRST_DEATH_SEC`). \a tankWithout: the tank's part of \a without; what the pack adds to it stays under
+    /// after it, against what the pack adds (`AddedCostSec`). \a tankWithout: the tank's part of \a without; what the pack adds to it stays under
     /// WORTH_TANK_CHANCE.
     inline bool WorthBesideBoss(double with, double tank, double without, double tankWithout, double savedSec)
     {
         return std::isfinite(with) && std::isfinite(without) && AddedChance(tank, tankWithout) <= WORTH_TANK_CHANCE
-            && AddedChance(with, without) * PAST_LIMIT_SEEN * FIRST_DEATH_SEC <= savedSec;
+            && AddedCostSec(with, tank, without, tankWithout) <= savedSec;
     }
 
     /// The chances added up behind the chance of a death \a chance.
@@ -601,12 +609,12 @@ namespace BotGatherProjection
     }
 
     /// Whether one fight of packs the route takes either way is worth its danger: \a withSec, its seconds to the kill, against \a apartSec, those of the
-    /// packs' own fights and the walks between them. The other arguments are `TakesTogether`'s: the tank's own part stays under WORTH_TANK_CHANCE, since
-    /// its death is seldom the only one.
-    inline bool WorthTogether(double with, double tank, double apart, double withSec, double apartSec, double scale)
+    /// packs' own fights and the walks between them. The other arguments are `TakesTogether`'s, \a tankApart the tank's part of \a apart: the tank's own
+    /// part stays under WORTH_TANK_CHANCE, since its death is seldom the only one.
+    inline bool WorthTogether(double with, double tank, double apart, double tankApart, double withSec, double apartSec, double scale)
     {
         return std::isfinite(with) && DeathChance(tank) <= WORTH_TANK_CHANCE * scale && DeathChance(with) <= WORTH_WHOLE_CHANCE * scale
-            && AddedChance(with, apart) * PAST_LIMIT_SEEN * FIRST_DEATH_SEC <= (apartSec - withSec) * scale;
+            && AddedCostSec(with, tank, apart, tankApart) <= (apartSec - withSec) * scale;
     }
 
     /// Whether a second of a fight shows what the party deals to \a fighting creatures: from the first in which they stand on the tank (\a stacked)

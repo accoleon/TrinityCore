@@ -1135,7 +1135,7 @@ TEST_CASE("BotGatherProjection: packs are one fight when the seconds saved are w
 {
     auto const worth = [](double with, double tank, double apart, double withSec, double apartSec, double scale = 1.0)
     {
-        return WorthTogether(DeathsOf(with), DeathsOf(tank), DeathsOf(apart), withSec, apartSec, scale);
+        return WorthTogether(DeathsOf(with), DeathsOf(tank), DeathsOf(apart), 0.0, withSec, apartSec, scale);
     };
     // 75 seconds saved for a chance of about 0.29 more.
     CHECK(worth(0.50, 0.10, 0.30, 70.0, 145.0));
@@ -1147,6 +1147,10 @@ TEST_CASE("BotGatherProjection: packs are one fight when the seconds saved are w
     CHECK_FALSE(worth(0.50, 0.36, 0.30, 70.0, 145.0));
     CHECK_FALSE(worth(0.65, 0.10, 0.60, 70.0, 145.0));
     CHECK_FALSE(worth(1.0, 0.10, 0.30, 70.0, 300.0));
+    // The tank's part costs a wipe: the same danger saves enough for the others' part alone, and when the packs apart hold as much of it.
+    CHECK(worth(0.53, 0.02, 0.30, 70.0, 95.0));
+    CHECK_FALSE(worth(0.53, 0.30, 0.30, 70.0, 95.0));
+    CHECK(WorthTogether(DeathsOf(0.53), DeathsOf(0.30), DeathsOf(0.30), DeathsOf(0.28), 70.0, 95.0, 1.0));
     // A wipe makes the party more careful.
     CHECK_FALSE(worth(0.50, 0.10, 0.30, 70.0, 145.0, 0.7));
 }

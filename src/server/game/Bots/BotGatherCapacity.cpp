@@ -1049,9 +1049,9 @@ namespace
         return ProjectWithPatrols(drawn, tank, run, members, targets, all, stand, key, otherPerTank, seedPerHealth, d1, lust, joined, true);
     }
 
-    struct Alone { double Deaths = 0.0; double Sec = 0.0; };
+    struct Alone { double Deaths = 0.0; double TankDeaths = 0.0; double Sec = 0.0; };
 
-    /// The chances of a death added up over the fight of \a targets on their own and its seconds to the kill: \a fights, they fight already, in reach and with the members at the
+    /// The chances of a death added up over the fight of \a targets on their own, the tank's part of them and its seconds to the kill: \a fights, they fight already, in reach and with the members at the
     /// health they have; else one pack, drawn to the tank, that finds the members at their full health.
     Alone FoughtAlone(Model fit, Player* tank, std::vector<Player*> const& members, std::vector<Target> targets, double d1, bool lust, bool fights)
     {
@@ -1059,7 +1059,7 @@ namespace
         for (Target& target : targets)
             target.ArriveSec = 0.0;
         FightProj const proj = ProjectFight(fit, tank, members, std::move(targets), d1, lust, fights);
-        return { DeathsOf(proj.Killed ? proj.Chance : 1.0), proj.Killed ? proj.KillSec : BotGatherProjection::SIM_HORIZON_SEC };
+        return { DeathsOf(proj.Killed ? proj.Chance : 1.0), proj.TankDeaths, proj.Killed ? proj.KillSec : BotGatherProjection::SIM_HORIZON_SEC };
     }
 
     /// The creature \a attacker's damage counts for: itself, a summon its summoner; null for a player's.
@@ -1194,7 +1194,7 @@ bool BotGatherCapacity::FitsBeside(BotInstanceController& controller, Player* ta
             either->Added = AddedChance(with, apart);
             either->SavedSec = fought.Sec + walkSec + later.Sec - proj.KillSec;
             if (TakesTogether(with, proj.TankDeaths, apart, std::max(fought.Deaths, later.Deaths), limit, drawn.Scale)
-                || WorthTogether(with, proj.TankDeaths, apart, proj.KillSec, fought.Sec + walkSec + later.Sec, drawn.Scale))
+                || WorthTogether(with, proj.TankDeaths, apart, fought.TankDeaths + later.TankDeaths, proj.KillSec, fought.Sec + walkSec + later.Sec, drawn.Scale))
                 proj.Min = -1.0;
         }
     }
@@ -1733,13 +1733,14 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
         bool together = false, worth = false;
         if (!pass && !first && !subset && proj.Killed && proj.Deaths > 0.0 && !proj.PartySpikes)
         {
-            double apart = 0.0, worst = 0.0, apartSec = walked;
+            double apart = 0.0, tankApart = 0.0, worst = 0.0, apartSec = walked;
             for (uint32 const number : taken)
             {
                 std::vector<Target> pack;
                 std::copy_if(packs.begin(), packs.end(), std::back_inserter(pack), [&](Target const& target) { return target.Pack == number + 1; });
                 Alone const alone = FoughtAlone(fit, tank, members, std::move(pack), d1, lust, false);
                 apart += alone.Deaths;
+                tankApart += alone.TankDeaths;
                 worst = std::max(worst, alone.Deaths);
                 apartSec += alone.Sec;
             }
@@ -1747,10 +1748,11 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
             {
                 Alone const fought = FoughtAlone(fit, tank, members, { targets.begin() + std::ptrdiff_t(packs.size()), targets.end() }, d1, lust, true);
                 apart += fought.Deaths;
+                tankApart += fought.TankDeaths;
                 worst = std::max(worst, fought.Deaths);
                 apartSec += fought.Sec;
             }
-            worth = WorthTogether(DeathsOf(proj.Chance), proj.TankDeaths, apart, proj.KillSec, apartSec, drawn.Scale);
+            worth = WorthTogether(DeathsOf(proj.Chance), proj.TankDeaths, apart, tankApart, proj.KillSec, apartSec, drawn.Scale);
             together = worth || GathersPastLimit(DeathsOf(proj.Chance), proj.TankDeaths, apart, worst, limit, drawn.Scale);
         }
         char a[16], b[16];
