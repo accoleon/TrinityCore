@@ -1,0 +1,19 @@
+# test stacks/active/i2090a/tree/docs/evidence/i2090a/petcommand.test (slice i2090a, 20261224T051945Z)
+
+# expect 'eval return {n=UnitName("pet"),b=PetHasActionBar()}' results[0].b == true
+> .wth eval Frzf return {n=UnitName("pet"),b=PetHasActionBar()}
+< wth req=2 -> Frzf (eval)
+INFO WTH reply req=2 player=Frzf ok=1 json={"results":[{"b":true,"n":"Bear"}]}
+= PASS results[0].b -> 'true' == true
+
+# expect 'eval local _,_,_,a=GetPetActionInfo(3) return {a=a}' results[0].a == true
+> .wth eval Frzf local _,_,_,a=GetPetActionInfo(3) return {a=a}
+< wth req=5 -> Frzf (eval)
+INFO WTH reply req=5 player=Frzf ok=1 json={"results":[{"a":true}]}
+= PASS results[0].a -> 'true' == true
+
+# expect 'eval local _,_,_,a=GetPetActionInfo(2) return {a=a}' results[0].a == true
+> .wth eval Frzf local _,_,_,a=GetPetActionInfo(2) return {a=a}
+< wth req=8 -> Frzf (eval)
+INFO WTH reply req=8 player=Frzf ok=1 json={"results":[{"a":true}]}
+= PASS results[0].a -> 'true' == true

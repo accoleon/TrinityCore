@@ -1,0 +1,11 @@
+# The logged-in hunter's pet, its action bar and its stable row, in the client that is already in the world.
+wth-char Frze
+expect 'eval return {n=UnitName("pet"),b=PetHasActionBar(),u=HasPetUI()}' 'results[0].n' == 'Bear'
+expect 'eval return {n=UnitName("pet"),b=PetHasActionBar(),u=HasPetUI()}' 'results[0].b' == true
+expect 'eval local n,_,_,_,_,_,s=GetPetActionInfo(6) return {n=n,s=s}' 'results[0].s' == 16827
+expect 'eval return {k=C_SpellBook.IsSpellInSpellBook(16827,1)}' 'results[0].k' == true
+expect 'eval local p=C_StableInfo.GetStablePetInfo(1) return {n=p.name,s=p.slotID,l=p.level}' 'results[0].n' == 'Bear'
+type /petstay
+expect 'eval local _,_,_,a=GetPetActionInfo(3) return {a=a}' 'results[0].a' == true
+type /petfollow
+expect 'eval local _,_,_,a=GetPetActionInfo(2) return {a=a}' 'results[0].a' == true

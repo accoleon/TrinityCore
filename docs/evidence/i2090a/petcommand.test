@@ -1,0 +1,7 @@
+# The pet obeys the action bar's commands, in the client that is already in the world.
+wth-char Frzf
+expect 'eval return {n=UnitName("pet"),b=PetHasActionBar()}' 'results[0].b' == true
+type /petstay
+expect 'eval local _,_,_,a=GetPetActionInfo(3) return {a=a}' 'results[0].a' == true
+type /petfollow
+expect 'eval local _,_,_,a=GetPetActionInfo(2) return {a=a}' 'results[0].a' == true

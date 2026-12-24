@@ -1,0 +1,78 @@
+04:03:27Z Frza frza-2 FROZE rssKB=gone no WTH reply req=3 within 12s (is the WowTestHarness addon loaded, the character in world?)
+04:06:33Z Frzb frzb-1 FROZE rssKB=3489036 Wow.exe no WTH reply req=6 within 12s (is the WowTestHarness addon loaded, the character in world?)  [INVALID: the character was online as a bot, the client stayed at the character list]
+04:07:33Z Frzb frzb-2 FROZE rssKB=3489700 Wow.exe no WTH reply req=9 within 12s (is the WowTestHarness addon loaded, the character in world?)  [INVALID: the character was online as a bot, the client stayed at the character list]
+04:10:12Z Frzb frzb-1 FROZE rssKB=gone no WTH reply req=13 within 12s (is the WowTestHarness addon loaded, the character in world?)
+04:12:18Z Frzc frzc-nopet ANSWERED rssKB=4521788 Wow.exe {"build":"71586","pong":true,"time":91142,"version":"12.1.7"}
+04:14:07Z Frzc frzc-pet-after ANSWERED rssKB=4552516 Wow.exe {"build":"71586","pong":true,"time":91250.469,"version":"12.1.7"}
+04:15:59Z Frzb frzb-2 FROZE rssKB=gone no WTH reply req=5 within 12s (is the WowTestHarness addon loaded, the character in world?)
+04:17:15Z Frzb frzb-nopetspells ANSWERED rssKB=4509320 Wow.exe {"build":"71586","pong":true,"time":91438.62,"version":"12.1.7"}
+04:18:44Z Frzd frzd-nonameresp FROZE rssKB=gone no WTH reply req=9 within 12s (is the WowTestHarness addon loaded, the character in world?)
+04:19:32Z Frza frza-nopassives ANSWERED rssKB=4586676 Wow.exe {"build":"71586","pong":true,"time":91575.556,"version":"12.1.7"}
+04:22:02Z Frza frza-after-answered FROZE rssKB=gone no WTH reply req=13 within 12s (is the WowTestHarness addon loaded, the character in world?)
+04:23:27Z Frzb frzb-after-answered FROZE rssKB=gone no WTH reply req=16 within 12s (is the WowTestHarness addon loaded, the character in world?)
+04:26:10Z Frza frza-skip-family FROZE rssKB=gone no WTH reply req=3 within 12s (is the WowTestHarness addon loaded, the character in world?)
+04:28:04Z Frza frza-skip-rest FROZE rssKB=gone no WTH reply req=6 within 12s (is the WowTestHarness addon loaded, the character in world?)
+04:29:16Z Frza frza-only-8875 ANSWERED rssKB=4530228 Wow.exe {"build":"71586","pong":true,"time":92159.628,"version":"12.1.7"}
+04:31:07Z Frza frza-only-65220 ANSWERED rssKB=4566332 Wow.exe {"build":"71586","pong":true,"time":92270.538,"version":"12.1.7"}
+04:32:57Z Frza frza-only-94019-263934 ANSWERED rssKB=4502516 Wow.exe {"build":"71586","pong":true,"time":92381.046,"version":"12.1.7"}
+04:34:49Z Frza frza-only-8875-19581 ANSWERED rssKB=4550056 Wow.exe {"build":"71586","pong":true,"time":92492.609,"version":"12.1.7"}
+04:36:42Z Frza frza-only-263934 ANSWERED rssKB=4556552 Wow.exe {"build":"71586","pong":true,"time":92605.613,"version":"12.1.7"}
+04:39:14Z Frza pad6 ANSWERED rssKB=4578052 Wow.exe {"build":"71586","pong":true,"time":92757.689,"version":"12.1.7"}
+04:41:18Z Frza barempty ANSWERED rssKB=4395048 Wow.exe {"build":"71586","pong":true,"time":92881.23,"version":"12.1.7"}
+04:41:36Z resend 8875+19581 skip=[88680 34902 94019 263934 65220] left= OK
+04:41:43Z resend 88680 skip=[8875 19581 34902 94019 263934 65220] left= OK
+04:41:49Z resend 34902 skip=[8875 19581 88680 94019 263934 65220] left= OK
+04:42:05Z resend 8875+19581+65220 skip=[88680 34902 94019 263934] left= FROZE
+04:43:44Z Frza base2 ANSWERED rssKB=4559320 Wow.exe {"build":"71586","pong":true,"time":93027.699,"version":"12.1.7"}
+04:43:49Z resend 3pas2act skip=[tail: 8875:1 19581:1 65220:1 61684:c1 16827:c1] left= OK
+04:43:57Z resend 5passives skip=[tail: 8875:1 19581:1 65220:1 88680:1 34902:1] left= OK
+04:44:13Z resend 6act skip=[tail: 61684:c1 16827:c1 2649:c1 17253:c1 49966:c1 54049:c1] left= FROZE
+04:46:27Z Frza base3 FROZE rssKB=gone no WTH reply req=13 within 12s (is the WowTestHarness addon loaded, the character in world?)  [all ten spells were sent: the skip file was not a number list]
+04:46:58Z resend bite skip=[tail: 17253:c1] left= FROZE
+04:47:05Z resend none skip=[tail: ] left=stacks/active/i2090a/logs/worldserver/petsend FROZE
+04:48:05Z Frza base4 ANSWERED rssKB=4500636 Wow.exe {"build":"71586","pong":true,"time":93289.346,"version":"12.1.7"}
+04:48:12Z resend bite skip=[tail: 17253:c1] left= OK
+04:48:18Z resend none skip=[tail: ] left= OK
+04:48:36Z resend five skip=[tail: 61684:c1 16827:c1 2649:c1 17253:c1 49966:c1] left= OK
+04:48:53Z resend six-nolisteners skip=[tail: 61684:c1 16827:c1 2649:c1 17253:c1 49966:c1 54049:c1] left= FROZE
+04:50:29Z Frza base5 ANSWERED rssKB=4534796 Wow.exe {"build":"71586","pong":true,"time":93432.94,"version":"12.1.7"}
+04:50:47Z resend six-nolisteners skip=[tail: 61684:c1 16827:c1 2649:c1 17253:c1 49966:c1 54049:c1] left= FROZE
+04:52:26Z Frza base6 ANSWERED rssKB=4530484 Wow.exe {"build":"71586","pong":true,"time":93550.33,"version":"12.1.7"}
+04:53:17Z resend six+32zero skip=[tail: 61684:c1 16827:c1 2649:c1 17253:c1 49966:c1 54049:c1] left= FROZE
+04:54:56Z Frza base7 ANSWERED rssKB=4526344 Wow.exe {"build":"71586","pong":true,"time":93700.277,"version":"12.1.7"}
+04:55:02Z resend t81 skip=[tail: 17253:81 16827:81] left= OK
+04:55:08Z resend t0 skip=[tail: 17253:0 16827:0] left= OK
+04:55:15Z resend t80 skip=[tail: 17253:80 16827:80] left= OK
+04:55:21Z resend tc0 skip=[tail: 17253:c0 16827:c0] left= OK
+04:55:41Z resend six-type0 skip=[tail: 61684:0 16827:0 2649:0 17253:0 49966:0 54049:0] left= OK
+04:55:57Z resend six-dup skip=[tail: 16827:c1 16827:c1 16827:c1 16827:c1 16827:c1 16827:c1] left= FROZE
+04:57:44Z Frza base8 ANSWERED rssKB=4543224 Wow.exe {"build":"71586","pong":true,"time":93868.169,"version":"12.1.7"}
+04:57:54Z resend fam0 skip=[tail: fam=0] left= OK
+04:58:00Z resend spec79 skip=[tail: spec=79] left= OK
+04:58:07Z resend react3 skip=[tail: react=3] left= OK
+04:58:13Z resend time skip=[tail: time=60000] left= OK
+04:58:20Z resend emptybar skip=[tail: bar=0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0] left= OK
+04:58:26Z resend flag8 skip=[tail: flag=8 cmd=0] left= OK
+04:58:56Z resend ty3 skip=[tail: sp=17253:3] left= OK
+04:59:03Z resend ty5 skip=[tail: sp=17253:5] left= OK
+04:59:09Z resend ty9 skip=[tail: sp=17253:9] left= OK
+04:59:16Z resend ty11 skip=[tail: sp=17253:11] left= OK
+04:59:22Z resend ty21 skip=[tail: sp=17253:21] left= OK
+04:59:29Z resend ty41 skip=[tail: sp=17253:41] left= OK
+04:59:35Z resend tyc3 skip=[tail: sp=17253:c3] left= OK
+04:59:42Z resend tye1 skip=[tail: sp=17253:e1] left= OK
+05:00:06Z resend noui-five skip=[tail: sp=61684:c1,16827:c1,2649:c1,17253:c1,49966:c1] left= OK
+05:00:23Z resend noui-six skip=[tail: sp=61684:c1,16827:c1,2649:c1,17253:c1,49966:c1,54049:c1] left= FROZE
+05:02:26Z Frzw warlock ANSWERED rssKB=4496140 Wow.exe {"build":"71586","pong":true,"time":94149.324,"version":"12.1.7"}
+--- fix f28b095b5c00 ---
+05:11:41Z Frze fix-frze-1 ANSWERED rssKB=4589428 Wow.exe {"build":"71586","pong":true,"time":94705.08,"version":"12.1.7"}
+05:12:40Z Frzf fix-frzf-1 ANSWERED rssKB=4546344 Wow.exe {"build":"71586","pong":true,"time":94763.924,"version":"12.1.7"}
+05:13:27Z Frze fix-frze-2 ANSWERED rssKB=4577168 Wow.exe {"build":"71586","pong":true,"time":94810.83,"version":"12.1.7"}
+--- probe: StablePetInfo with one byte before Specialization, all ten pet spells sent ---
+05:16:14Z Frzb stable-byte FROZE rssKB=gone no WTH reply req=3 within 12s (is the WowTestHarness addon loaded, the character in world?)
+--- fix f28b095b5c00 plus the StablePetInfo byte ---
+05:18:02Z Frzf fixbyte-frzf-1 ANSWERED rssKB=4521092 Wow.exe {"build":"71586","pong":true,"time":95085.443,"version":"12.1.7"}
+--- fix f28b095b5c00 again ---
+05:19:45Z Frzf fix-frzf-2 ANSWERED rssKB=4520616 Wow.exe {"build":"71586","pong":true,"time":95188.899,"version":"12.1.7"}
+05:20:45Z Frze fix-frze-3 ANSWERED rssKB=4540740 Wow.exe {"build":"71586","pong":true,"time":95248.801,"version":"12.1.7"}
+05:21:32Z Frzf fix-frzf-3 ANSWERED rssKB=4561096 Wow.exe {"build":"71586","pong":true,"time":95295.825,"version":"12.1.7"}

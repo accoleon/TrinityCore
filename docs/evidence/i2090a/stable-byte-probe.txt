@@ -1,0 +1,12 @@
+diff --git a/src/server/game/Entities/Object/Updates/UpdateFields.cpp b/src/server/game/Entities/Object/Updates/UpdateFields.cpp
+index a2291692343..d72f9b3c39f 100644
+--- a/src/server/game/Entities/Object/Updates/UpdateFields.cpp
++++ b/src/server/game/Entities/Object/Updates/UpdateFields.cpp
+@@ -4728,6 +4728,7 @@ void StablePetInfo::WriteCreate(ByteBuffer& data, Player const* receiver, Player
+     data << uint32(DisplayID);
+     data << uint32(ExperienceLevel);
+     data << uint8(PetFlags);
++    data << uint8(0);
+     data << uint32(Specialization);
+     data.WriteBits(Name->size(), 8);
+     data.FlushBits();

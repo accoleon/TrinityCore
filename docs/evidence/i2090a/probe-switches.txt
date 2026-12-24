@@ -1,0 +1,179 @@
+diff --git a/src/server/game/Entities/Pet/Pet.cpp b/src/server/game/Entities/Pet/Pet.cpp
+index eaab3c47311..0140f09f729 100644
+--- a/src/server/game/Entities/Pet/Pet.cpp
++++ b/src/server/game/Entities/Pet/Pet.cpp
+@@ -203,6 +203,8 @@ public:
+     }
+ };
+ 
++#include <cstdio>
++static uint32 PetDbg() { uint32 v = 0; if (FILE* f = fopen("/logs/petdbg", "r")) { if (fscanf(f, "%u", &v) != 1) v = 0; fclose(f); } return v; }
+ bool Pet::LoadPetFromDB(Player* owner, uint32 petEntry, uint32 petnumber, bool current, Optional<PetSaveMode> forcedSlot /*= {}*/)
+ {
+     m_loading = true;
+@@ -277,7 +279,7 @@ bool Pet::LoadPetFromDB(Player* owner, uint32 petEntry, uint32 petnumber, bool c
+         return true;
+     }
+ 
+-    m_charmInfo->SetPetNumber(petInfo->PetNumber, IsPermanentPetFor(owner));
++    m_charmInfo->SetPetNumber(petInfo->PetNumber, IsPermanentPetFor(owner) && !(PetDbg() & 64));
+ 
+     SetDisplayId(petInfo->DisplayId, true);
+     uint8 petlevel = petInfo->Level;
+@@ -401,17 +403,21 @@ bool Pet::LoadPetFromDB(Player* owner, uint32 petEntry, uint32 petnumber, bool c
+         {
+             _LoadSpells(holder.GetPreparedResult(PetLoadQueryHolder::SPELLS));
+             GetSpellHistory()->LoadFromDB<Pet>(holder.GetPreparedResult(PetLoadQueryHolder::COOLDOWNS), holder.GetPreparedResult(PetLoadQueryHolder::CHARGES));
+-            LearnPetPassives();
++            if (!(PetDbg() & 1024))
++                LearnPetPassives();
+             InitLevelupSpellsForLevel();
+             if (GetMap()->IsBattleArena())
+                 RemoveArenaAuras();
+ 
+-            CastPetAuras(current);
++            if (!(PetDbg() & 512))
++                CastPetAuras(current);
+         }
+ 
+         TC_LOG_DEBUG("entities.pet", "New Pet has {}", GetGUID().ToString());
+ 
+         uint16 specId = specializationId;
++        if (PetDbg() & 128)
++            specId = 79;
+         if (ChrSpecializationEntry const* petSpec = sChrSpecializationStore.LookupEntry(specId))
+             specId = sDB2Manager.GetChrSpecializationByIndex(owner->HasAuraType(SPELL_AURA_OVERRIDE_PET_SPECS) ? PET_SPEC_OVERRIDE_CLASS_INDEX : 0, petSpec->OrderIndex)->ID;
+ 
+diff --git a/src/server/game/Entities/Player/Player.cpp b/src/server/game/Entities/Player/Player.cpp
+index 317f9578ea3..e02f137d75e 100644
+--- a/src/server/game/Entities/Player/Player.cpp
++++ b/src/server/game/Entities/Player/Player.cpp
+@@ -915,6 +915,8 @@ void Player::Update(uint32 p_time)
+ {
+     if (!IsInWorld())
+         return;
++    if (GetPet() && GetSession()->GetAccountId() == 1 && remove("/logs/petsend") == 0)
++        PetSpellInitialize();
+ 
+     // Ported from RoleplayCore: the PlayerScript update hook.
+     sScriptMgr->OnPlayerUpdate(this, p_time);
+@@ -23918,12 +23920,18 @@ void Player::SendOnCancelExpectedVehicleRideAura() const
+     SendDirectMessage(WorldPackets::Vehicle::OnCancelExpectedRideVehicleAura().Write());
+ }
+ 
++#include <cstdio>
++static uint32 PetDbg() { uint32 v = 0; if (FILE* f = fopen("/logs/petdbg", "r")) { if (fscanf(f, "%u", &v) != 1) v = 0; fclose(f); } return v; }
++static bool PetSkip(uint32 id) { bool hit = false; if (FILE* f = fopen("/logs/petskip", "r")) { uint32 v; while (fscanf(f, "%u", &v) == 1) hit = hit || v == id; fclose(f); } return hit; }
+ void Player::PetSpellInitialize()
+ {
+     Pet* pet = GetPet();
+ 
+     if (!pet)
+         return;
++    uint32 const dbg = PetDbg();
++    if (dbg & 1)
++        return;
+ 
+     CharmInfo* charmInfo = pet->GetCharmInfo();
+ 
+@@ -23939,12 +23947,16 @@ void Player::PetSpellInitialize()
+     for (uint32 i = 0; i < MAX_UNIT_ACTION_BAR_INDEX; ++i)
+         petSpellsPacket.ActionButtons[i] = charmInfo->GetActionBarEntry(i)->packedData;
+ 
++    if (dbg & 2048)
++        for (uint32 i = 3; i < 7; ++i)
++            petSpellsPacket.ActionButtons[i] = 0;
++
+     if (pet->IsPermanentPetFor(this))
+     {
+         // spells loop
+         for (PetSpellMap::iterator itr = pet->m_spells.begin(); itr != pet->m_spells.end(); ++itr)
+         {
+-            if (itr->second.state == PETSPELL_REMOVED)
++            if (itr->second.state == PETSPELL_REMOVED || (dbg & 8) || PetSkip(itr->first) || ((dbg & 4) && itr->second.active == ACT_PASSIVE))
+                 continue;
+ 
+             petSpellsPacket.Actions.push_back(MAKE_UNIT_ACTION_BUTTON(itr->first, itr->second.active));
+@@ -30392,8 +30404,11 @@ void Player::UnsummonPetTemporaryIfAny()
+     RemovePet(pet, PET_SAVE_AS_CURRENT);
+ }
+ 
++static uint32 PetDbg();
+ void Player::ResummonPetTemporaryUnSummonedIfAny()
+ {
++    if (PetDbg() & 16)
++        return;
+     if (!m_temporaryUnsummonedPetNumber)
+         return;
+ 
+@@ -32053,6 +32068,8 @@ PetStable& Player::GetOrInitPetStable()
+ 
+ void Player::AddPetToUpdateFields(PetStable::PetInfo const& pet, PetSaveMode slot, PetStableFlags flags)
+ {
++    if (PetDbg() & 2)
++        return;
+     auto ufStable = m_values.ModifyValue(&Player::m_activePlayerData).ModifyValue(&UF::ActivePlayerData::PetStable, 0);
+     auto ufPet = AddDynamicUpdateFieldValue(ufStable.ModifyValue(&UF::StableInfo::Pets));
+     ufPet.ModifyValue(&UF::StablePetInfo::PetSlot).SetValue(slot);
+diff --git a/src/server/game/Handlers/PetHandler.cpp b/src/server/game/Handlers/PetHandler.cpp
+index 9caa9c494fb..4d42f3f5750 100644
+--- a/src/server/game/Handlers/PetHandler.cpp
++++ b/src/server/game/Handlers/PetHandler.cpp
+@@ -409,8 +409,12 @@ void WorldSession::HandleQueryPetName(WorldPackets::Query::QueryPetName& packet)
+     SendQueryPetNameResponse(packet.UnitGUID);
+ }
+ 
++#include <cstdio>
++static uint32 PetDbg() { uint32 v = 0; if (FILE* f = fopen("/logs/petdbg", "r")) { if (fscanf(f, "%u", &v) != 1) v = 0; fclose(f); } return v; }
+ void WorldSession::SendQueryPetNameResponse(ObjectGuid guid)
+ {
++    if (PetDbg() & 32)
++        return;
+     WorldPackets::Query::QueryPetNameResponse response;
+ 
+     response.UnitGUID = guid;
+diff --git a/src/server/game/Server/Packets/PetPackets.cpp b/src/server/game/Server/Packets/PetPackets.cpp
+index cb775c6a610..54abd19947c 100644
+--- a/src/server/game/Server/Packets/PetPackets.cpp
++++ b/src/server/game/Server/Packets/PetPackets.cpp
+@@ -17,12 +17,22 @@
+ 
+ #include "PetPackets.h"
+ #include "PacketOperators.h"
++#include <cstdio>
++static uint32 PetPad() { uint32 v = 0; if (FILE* f = fopen("/logs/petpad", "r")) { if (fscanf(f, "%u", &v) != 1) v = 0; fclose(f); } return v; }
+ 
+ namespace WorldPackets::Pet
+ {
+ WorldPacket const* PetSpells::Write()
+ {
+     _worldPacket << PetGUID;
++    if (FILE* f = fopen("/logs/petraw", "r"))
++    {
++        unsigned b;
++        while (fscanf(f, "%2x", &b) == 1)
++            _worldPacket << uint8(b);
++        fclose(f);
++        return &_worldPacket;
++    }
+     _worldPacket << uint16(_CreatureFamily);
+     _worldPacket << uint16(Specialization);
+     _worldPacket << uint32(TimeLimit);
+@@ -30,6 +40,17 @@ WorldPacket const* PetSpells::Write()
+     _worldPacket << uint8(Flag);
+     _worldPacket << uint8(ReactState);
+     _worldPacket.append(ActionButtons.data(), ActionButtons.size());
++    for (uint32 pad = PetPad(); pad; --pad)
++        _worldPacket << uint32(0);
++    if (FILE* f = fopen("/logs/pettail", "r"))
++    {
++        unsigned b;
++        while (fscanf(f, "%2x", &b) == 1)
++            _worldPacket << uint8(b);
++        fclose(f);
++        return &_worldPacket;
++    }
++
+     _worldPacket << Size<uint32>(Actions);
+     _worldPacket << Size<uint32>(Cooldowns);
+     _worldPacket << Size<uint32>(SpellHistory);
