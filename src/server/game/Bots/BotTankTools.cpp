@@ -186,19 +186,6 @@ float BotTankTools::RemainingSec(Player* tank, uint32 spell)
     return float(std::max({ int64(0), int64(history->GetRemainingCooldown(info).count()), charge })) / 1000.0f;
 }
 
-float BotTankTools::GreatCooldownSec(Player* tank)
-{
-    // Dancing Rune Weapon and Lichborne, Incarnation: Guardian of Ursoc and Berserk, Shield Wall, Metamorphosis, Guardian of Ancient Kings, Invoke
-    // Niuzao and Fortifying Brew.
-    constexpr uint32 GREAT[] = { 49028, 49039, 102558, 50334, 871, 187827, 86659, 132578, 115203 };
-    float soonest = -1.0f;
-    for (uint32 const spell : GREAT)
-        if (tank->HasSpell(spell))
-            if (float const sec = RemainingSec(tank, spell); soonest < 0.0f || sec < soonest)
-                soonest = sec;
-    return soonest;
-}
-
 uint32 BotTankTools::ReadyPull(Player* tank, Creature const* creature, bool cooldown)
 {
     // Death Grip: its pull is done by scripts, so its data names none.

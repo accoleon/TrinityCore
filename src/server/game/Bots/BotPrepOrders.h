@@ -491,7 +491,6 @@ private:
         double Added = -1.0;            // what the one fight adds to the chances of both on their own (`BotGatherCapacity::EitherWay`)
         double SavedSec = 0.0;          // what it saves over both on their own (`BotGatherCapacity::EitherWay`)
         double FoughtHealth = 0.0;      // what is left of the creatures already fought, in whole creatures
-        float CooldownSec = -1.0f;      // until the tank's great defensive cooldown is back (below 0: none)
         float HealerManaNeed = 0.0f;    // the mana the healers begin that boss with (`BotDungeonPrepRules::BossManaNeed`)
         bool Far = false;               // that pack stands too far to be brought to the fight
         std::string Why;                // `route pull:reason` for each one refused, comma separated

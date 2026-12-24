@@ -828,7 +828,8 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
             || HeldByOwnSpell(member))
             continue;
         bool const healer = sBotRotationMgr->IsPartyHealer(member);
-        if (healer && pullerFights)
+        // The puller that draws a pack is the healer's to keep alive.
+        if (healer && (pullerFights || drawing))
             continue;
         members.push_back(member);
         helpers.push_back({ member->GetPositionX(), member->GetPositionY(),

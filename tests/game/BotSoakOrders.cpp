@@ -1759,3 +1759,22 @@ TEST_CASE("Soak planner: a circle one member stands in goes to the healer, the n
         REQUIRE(soakerOf(820) == Guid(4));
     }
 }
+
+TEST_CASE("BotSoakPlanner: the way to a circle costs the tank little while the boss casts", "[bots][soak]")
+{
+    BotSoakPlan::Config const config;
+    BotSoakPlan::Cast circle;
+    circle.X = 25.0f;
+    circle.Radius = 3.0f;
+    BotSoakPlan::Member tank;
+    tank.Tank = true;
+    tank.WorkYd = 5.0f;
+    float const struck = BotSoakPlan::AwayCostOf(tank, circle, config);
+    REQUIRE(struck > 2.0f);
+    // A boss that casts strikes nobody and does not follow it.
+    tank.BossCasts = true;
+    REQUIRE(BotSoakPlan::AwayCostOf(tank, circle, config) < 0.2f * struck);
+    // For a melee damage dealer nothing changes: its strikes are what it loses.
+    tank.Tank = false;
+    REQUIRE(BotSoakPlan::AwayCostOf(tank, circle, config) == struck);
+}

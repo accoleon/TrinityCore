@@ -564,7 +564,7 @@ namespace BotSoakPlan
 
     float AwayCostOf(Member const& member, Cast const& cast, Config const& config)
     {
-        return AwaySec(member, cast) * (member.Tank ? config.AwayTankCost : member.Healer ? config.AwayHealerCost
+        return AwaySec(member, cast) * (member.Tank ? (member.BossCasts ? config.AwayTankFreeCost : config.AwayTankCost) : member.Healer ? config.AwayHealerCost
             : member.WorkStands ? config.AwayRangedCost : config.AwayCost);
     }
 

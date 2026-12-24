@@ -289,12 +289,11 @@ TEST_CASE("BotDungeonPrepRules: the healers' mana and the creatures bound a figh
     // Each creature that lives counts whole, whatever its health.
     REQUIRE(OverlapSizeHolds(2, 20));
     REQUIRE_FALSE(OverlapSizeHolds(3, 20));
-    // Eleven creatures at two thirds of their health, the cooldown a minute away: the puller stays.
-    REQUIRE_FALSE(FoughtHolds(7.3, 86.0f, 54.0f, 24.0));
-    REQUIRE(FoughtHolds(7.3, 86.0f, 20.0f, 24.0));      // back as the next pack reaches the stack
-    REQUIRE(FoughtHolds(0.5, 124.0f, 54.0f, 35.0));     // two nearly dead ones fall to the next pack's damage
-    REQUIRE(FoughtHolds(7.3, 30.0f, 54.0f, 9.0));       // near enough to leave nobody
-    REQUIRE_FALSE(FoughtHolds(3.0, 60.0f, -1.0f, 17.0)); // no such cooldown known
+    // Eleven creatures at two thirds of their health: the puller stays, beside the fight too.
+    REQUIRE_FALSE(FoughtHolds(7.3, 86.0f));
+    REQUIRE_FALSE(FoughtHolds(5.6, 36.0f));
+    REQUIRE(FoughtHolds(4.0, 36.0f));
+    REQUIRE(FoughtHolds(0.5, 124.0f));     // two nearly dead ones fall to the next pack's damage
 }
 
 TEST_CASE("BotDungeonPrepRules: a healer that lasts the next pull does not hold it", "[bots][dungeonprep]")

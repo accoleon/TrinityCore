@@ -168,6 +168,7 @@ namespace BotSoakOrders
                 {
                     constexpr float CastWorkYd = 30.0f;
                     member.WorkStands = BotAI::ResolveCombatPosture(player) != BotAI::CombatPosture::Melee;
+                    member.BossCasts = boss->HasUnitState(UNIT_STATE_CASTING);
                     member.WorkX = boss->GetPositionX();
                     member.WorkY = boss->GetPositionY();
                     member.WorkYd = member.WorkStands ? CastWorkYd : player->GetMeleeRange(boss);

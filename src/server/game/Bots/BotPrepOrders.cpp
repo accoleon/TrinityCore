@@ -546,7 +546,6 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
     bool partySpikes = false;
     BotGatherCapacity::EitherWay together;
     answer.FoughtHealth = FoughtHealth(PartyOf(controller, run), fighting, getMSTime());
-    answer.CooldownSec = BotTankTools::GreatCooldownSec(tank);
     if (ender && !BotShelterPlan::FetchesBesideEnder(enderSec, answer.Yd / OVERLAP_WALK_YD_S))
         why = "ends_wind";
     else if (!(ender && BotShelterPlan::EndsBefore(enderSec, untilHazardMs)) && BotShelterOrders::WindMeets(tank, pack.front(), 0,
@@ -556,7 +555,7 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
         answer.Boss = packBoss->GetGUID();
     else if (!BotDungeonPrepRules::OverlapSizeHolds(BotGatherCapacity::LivingAtArrival(controller, tank, run, fighting, pack.front()), pack.size()))
         why = "too_many";
-    else if (!BotDungeonPrepRules::FoughtHolds(answer.FoughtHealth, answer.Yd, answer.CooldownSec, 2.0 * answer.Yd / OVERLAP_WALK_YD_S))
+    else if (!BotDungeonPrepRules::FoughtHolds(answer.FoughtHealth, answer.Yd))
         why = "fought";
     else if (char const* const fetch = fetchWhy(); *fetch)
         why = fetch;
@@ -804,7 +803,7 @@ void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMa
             party.OverlapWhy = std::move(why);
             RunRow("pull", "leftover", tank, run.Group, run.InstanceId).Str("result", "refused").Str("why", party.OverlapWhy).UInt("pull_n", run.Pulls)
                 .UInt("creatures", left.Creatures).UInt("beside", answer.Creatures).Real("beside_yd", answer.Yd).Real("proj_kill_s", answer.KillSec)
-                .Real("proj_survival_s", answer.SurvSec).Real("chance", answer.Chance).Real("added_chance", answer.Added).Real("saved_s", answer.SavedSec).Real("fought_health", answer.FoughtHealth).Real("cooldown_s", answer.CooldownSec).Real("healer_mana_pct", left.HealerManaPct).Real("healer_mana_need", answer.HealerManaNeed).Real("tank_hp_pct", left.TankPct)
+                .Real("proj_survival_s", answer.SurvSec).Real("chance", answer.Chance).Real("added_chance", answer.Added).Real("saved_s", answer.SavedSec).Real("fought_health", answer.FoughtHealth).Real("healer_mana_pct", left.HealerManaPct).Real("healer_mana_need", answer.HealerManaNeed).Real("tank_hp_pct", left.TankPct)
                 .Real("lowest_hp_pct", left.LowestPct).UInt("off_tank", left.OffTank).UInt("not_fighting", left.NotFighting).Emit();
         };
         if (party.OverlapRetryMs && getMSTimeDiff(party.OverlapRetryMs, now) < OVERLAP_RETRY_MS)
@@ -888,7 +887,7 @@ void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMa
     RunRow("pull", "leftover", tank, run.Group, run.InstanceId).Str("result", answer.Pull ? "overlap" : "walk_on").UInt("pull_n", run.Pulls)
         .UInt("route_pull", answer.Pull).Bool("boss", !answer.Boss.IsEmpty()).Real("within_s", walkOnSec).UInt("beside", answer.Creatures).Real("beside_yd", answer.Yd)
         .Real("proj_kill_s", answer.KillSec).Real("healer_mana_pct", left.HealerManaPct).Real("healer_mana_need", answer.HealerManaNeed)
-        .UInt("creatures", left.Creatures).UInt("let_go", letGo).Real("health", healthSum).Real("death_s", left.DeathSec).Real("chance", answer.Chance).Real("added_chance", answer.Added).Real("saved_s", answer.SavedSec).Real("fought_health", answer.FoughtHealth).Real("cooldown_s", answer.CooldownSec)
+        .UInt("creatures", left.Creatures).UInt("let_go", letGo).Real("health", healthSum).Real("death_s", left.DeathSec).Real("chance", answer.Chance).Real("added_chance", answer.Added).Real("saved_s", answer.SavedSec).Real("fought_health", answer.FoughtHealth)
         .Real("tank_hp_pct", left.TankPct).Real("lowest_hp_pct", left.LowestPct).Emit();
 }
 

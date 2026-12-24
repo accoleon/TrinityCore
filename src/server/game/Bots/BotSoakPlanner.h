@@ -99,6 +99,7 @@ namespace BotSoakPlan
         float WorkY = 0.0f;
         float WorkYd = -1.0f;           // ... and how far from there it still does (negative: not known)
         bool WorkStands = false;        // its casts need it to stand: every yard it walks takes from them
+        bool BossCasts = false;         // the boss casts: it stands and strikes nobody, whoever tanks it
         float HealthPct = 100.0f;
         std::vector<std::pair<uint32, uint32>> AuraStacks;  // (aura, stacks) of each aura a cast's `PreferLowAura` names
         std::vector<PartyHit> Hits;     // the hits known to come, by their time
@@ -178,6 +179,7 @@ namespace BotSoakPlan
         float AwayCost = 2.0f;
         float AwayRangedCost = 1.0f;    // its instant casts go on while it walks
         float AwayTankCost = 2.0f;
+        float AwayTankFreeCost = 0.2f;  // ... while the boss casts: nothing strikes the tank and the boss does not follow it
         float AwayHealerCost = 0.2f;
         /// ... and what the health the touch takes from it at each coming hit weighs (`TouchRisk`): this many stacks when it takes
         /// all the member has left there, a member left under `RiskFloorPct` counted as left that much.
