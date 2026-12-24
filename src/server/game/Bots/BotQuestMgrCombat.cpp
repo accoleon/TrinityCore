@@ -430,6 +430,8 @@ void BotQuestMgr::BuildGoalHints(State& state) const
         hints.GrindX = work.Grind->GetPositionX();
         hints.GrindY = work.Grind->GetPositionY();
         hints.GrindRadius = std::max(10.0f, sBotConfig->Questing.GrindRadius);
+        if (work.GrindRadius > 0.0f)
+            hints.GrindRadius = std::min(hints.GrindRadius, work.GrindRadius);
     }
     hints.HasHeading = state.HasMoveTarget || hints.HasPoint;
     hints.HeadingX = state.HasMoveTarget ? state.MoveX : hints.X;

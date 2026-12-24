@@ -6372,6 +6372,11 @@ bool BotQuestMgr::GoalWalk(Player* bot, Position const& pos, float arrivalYd)
         "goal", nullptr, BotArriveMetric::Horizontal) == BotMoveOutcome::Arrived;
 }
 
+Creature* BotQuestMgr::GoalGrindEnemy(Player* bot, Position const& center, float radius)
+{
+    return BotTargetMgr::NearestGrindEnemy(bot, StateFor(bot->GetGUID()).Layer, center, radius);
+}
+
 std::set<uint32> BotQuestMgr::RemainingRouteQuestIds(State const& state) const
 {
     std::set<uint32> remaining;

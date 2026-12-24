@@ -241,6 +241,32 @@ namespace
         return yd;
     }
 
+    // A grind looks at the nearest creatures first, and at no more of them than this.
+    constexpr size_t GRIND_WALKS_TRIED = 16;
+    constexpr size_t GRIND_WALKS_ENOUGH = 6;
+
+    /// The nearest of \a creatures the bot can walk to, nearest first by the straight line.
+    std::vector<Creature*> WalkableNearest(Player* bot, std::vector<Creature*> creatures, BotTargetState& state, uint32 now)
+    {
+        std::ranges::sort(creatures, {}, [bot](Creature const* c) { return bot->GetExactDistSq(c); });
+        std::vector<Creature*> walkable;
+        for (size_t i = 0; i < creatures.size() && i < GRIND_WALKS_TRIED && walkable.size() < GRIND_WALKS_ENOUGH; ++i)
+            if (std::isfinite(WalkDistance(bot, creatures[i], state, now)))
+                walkable.push_back(creatures[i]);
+        return walkable;
+    }
+
+    /// A fightable creature worth a fight nobody asked for: hostile unless it is an objective, gives experience or honor,
+    /// is at most \a above levels over the bot, and is no boss, nor an elite for a bot without a group.
+    bool WorthFighting(Player* bot, Creature* c, bool objective, int32 above, std::vector<uint32> const* eventActors = nullptr)
+    {
+        return Fightable(bot, c, eventActors) && !c->isWorldBoss()
+            && (objective || c->IsHostileTo(bot))
+            && bot->isHonorOrXPTarget(c)
+            && int32(c->GetLevelForTarget(bot)) <= int32(bot->GetLevel()) + above
+            && (!c->IsElite() || bot->GetGroup());
+    }
+
     struct CreatureCheck
     {
         WorldObject const* Center;
@@ -493,14 +519,12 @@ namespace
                 }
                 return;
             }
-            uint32 const botLevel = _bot->GetLevel();
             bool const grind = _hints.Grinding;
             int32 const above = grind ? 0 : sBotConfig->Target.MaxLevelAbove;
             float const margin = sBotConfig->Target.AggroMargin;
             float const cap = sBotConfig->Target.AggroCap;
             float const corridorLength = sBotConfig->Target.CorridorLength;
             float const corridorHalfWidth = sBotConfig->Target.CorridorHalfWidth;
-            bool const grouped = _bot->GetGroup() != nullptr;
 
             float headX = 0.0f;
             float headY = 0.0f;
@@ -531,23 +555,24 @@ namespace
             else
                 units = CreaturesAround(_bot, std::max({ cap, corridorLength + corridorHalfWidth, _ranged ? _reach : 0.0f }));
 
+            std::vector<Creature*> creatures;
             for (Unit* unit : units)
             {
                 Creature* const c = unit->ToCreature();
-                if (!Fightable(_bot, c, &_hints.EventActors) || _excluded.count(c->GetGUID()) || c->isWorldBoss() || ExcludedEntry(c))
+                if (!c || _excluded.count(c->GetGUID()) || ExcludedEntry(c))
                     continue;
                 if (_protected.count(c->GetEntry()))
                     continue;   // the step uses, casts on or clicks this one: killing it loses the credit
-                bool const objective = IsObjectiveEntry(c->GetEntry());
-                if (!objective && !c->IsHostileTo(_bot))
-                    continue;   // a neutral creature is only fair game when the step needs it
-                if (!_bot->isHonorOrXPTarget(c))
-                    continue;   // grey or no experience: not worth the fight
-                if (int32(c->GetLevelForTarget(_bot)) > int32(botLevel) + above)
-                    continue;
-                if (c->IsElite() && !grouped)
-                    continue;
+                if (WorthFighting(_bot, c, IsObjectiveEntry(c->GetEntry()), above, &_hints.EventActors))
+                    creatures.push_back(c);
+            }
+            // Nothing leads a grind to one creature rather than another: one without a way to it is none. A bot in a fight
+            // pulls nothing, so its walks are not looked at.
+            if (grind && !_bot->IsInCombat())
+                creatures = WalkableNearest(_bot, std::move(creatures), _state, _now);
 
+            for (Creature* c : creatures)
+            {
                 if (InRangeOfSpot(c))
                     AddUnique(_inRange, c);
 
@@ -1345,6 +1370,20 @@ bool BotTargetMgr::LeaveWaypoint(Player* bot, Unit* mover, BotTargetState& state
     }
     out = state.LaneLeaveTrail[state.LaneLeaveIdx];
     return true;
+}
+
+Creature* BotTargetMgr::NearestGrindEnemy(Player* bot, BotTargetState& state, Position const& center, float radius)
+{
+    std::vector<Creature*> creatures;
+    for (Unit* unit : CreaturesAround(bot, radius + bot->GetExactDist2d(center)))
+        if (Creature* const c = unit->ToCreature(); c && c->GetExactDist2d(center) <= radius && !state.Excluded.contains(c->GetGUID())
+            && !state.ExcludedEntries.contains(c->GetEntry()) && WorthFighting(bot, c, false, 0))
+            creatures.push_back(c);
+
+    uint32 const now = getMSTime();
+    std::vector<Creature*> const walkable = WalkableNearest(bot, std::move(creatures), state, now);
+    auto const nearest = std::ranges::min_element(walkable, {}, [&](Creature* c) { return WalkDistance(bot, c, state, now); });
+    return nearest != walkable.end() ? *nearest : nullptr;
 }
 
 bool BotTargetMgr::IsFightable(Player* bot, Creature* creature, std::vector<uint32> const* eventActors,

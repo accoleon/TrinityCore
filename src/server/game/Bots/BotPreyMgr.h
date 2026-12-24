@@ -137,12 +137,15 @@ private:
         std::unordered_map<uint32, uint32> RefusedUntilMs;  // quest -> when it may be taken again
 
         Position Spot;                          // the hunting spot
-        bool HasSpot = false;
+        bool HasSpot = false;                   // the bot is on its way to it
+        ObjectGuid SpotEnemy;                   // the enemy the spot was chosen for
+        uint32 SpotLookMs = 0;                  // when the next look for one is due
         uint32 RoomSearches = 0;                // left of the search for a spot traps fit around
         ObjectGuid Object;                      // the hunt object the bot goes to
         uint32 ObjectMs = 0;                    // the time spent on it, fights and rests not counted
         uint32 ObjectUses = 0;
         uint32 ObjectUseMs = 0;
+        Optional<Position> ObjectStand;         // where the bot stands to use it
         std::unordered_set<ObjectGuid> SkippedObjects;      // given up on in this hunt; bot-state: owner State
 
         Optional<WorldLocation> Ground;         // where the hunt is played, the crystal point when unset
@@ -193,7 +196,7 @@ private:
     void EnterTurnIn(Player* bot, State& state, char const* why, uint32 now);
 
     bool Travel(Player* bot, State& state, WorldLocation const& dest, float arrivalYd, uint32 now);
-    Prey::HuntObject const* SelectObject(Player* bot, State& state, std::vector<Prey::HuntObject> const& objects) const;
+    Prey::HuntObject const* SelectObject(Player* bot, State& state, Prey::HuntTarget const& target, std::vector<Prey::HuntObject> const& objects) const;
     /// Takes an active world quest of the zone, and its area as the hunt's ground, when its progress would take the bot longer to
     /// get from the hunt's objects than the way to the area and the kills the quest still needs.
     void ChooseWorldQuest(Player* bot, State& state, Prey::HuntStatus const& status, uint32 now) const;
@@ -208,6 +211,8 @@ private:
     /// Walks to \a object and uses it. False while it is on the way or the use is not due.
     bool ReachAndUse(Player* bot, State& state, Prey::HuntObject const& object, uint32 now);
     bool PickSpot(Player* bot, State& state, Prey::HuntTarget const& target) const;
+    void PickEnemySpot(Player* bot, State& state, Prey::HuntTarget const& target, uint32 now) const;
+    void SkipObject(Player* bot, State& state, Prey::HuntObject const& object, char const* why) const;
 
     mutable std::mutex _entriesMutex;
     // bot-state: teardown BotPreyMgr::StopBot

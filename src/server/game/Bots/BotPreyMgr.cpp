@@ -17,6 +17,7 @@
 
 #include "BotPreyMgr.h"
 #include "BotEventLog.h"
+#include "BotHazardMgr.h"
 #include "BotLootMgr.h"
 #include "BotMgr.h"
 #include "BotQuestMgr.h"
@@ -59,7 +60,11 @@ namespace
     constexpr float SPOT_MAX_YD = 250.0f;               // ... to this far from the bot
     constexpr float SPOT_CRYSTAL_YD = 250.0f;           // and no farther than this from the crystal point
     constexpr float SPOT_ARRIVAL_YD = 10.0f;
+    constexpr float SPOT_MIN_RADIUS_YD = 20.0f;         // enemies this close around a spot at the ground's edge are still fought
+    constexpr float OBJECT_NEAR_YD = 60.0f;             // an object off the hunting ground is used from no farther
     constexpr float TRAP_STAND_YD = 3.0f;               // a trap springs within 1.5 yd
+    constexpr uint32 STAND_SIDES = 8;                   // looked at around an object
+    constexpr float STAND_MAX_STEP_YD = 2.0f;           // between the ground of the stand and the object
     constexpr float AT_FEET_YD = 1.5f;
     constexpr float TRAIL_ARRIVAL_YD = 1.5f;            // the trail is walked into: the prey appears within 4 yd
     constexpr float CLICK_REACH_YD = 4.0f;              // beside the creature's combat reach
@@ -73,6 +78,7 @@ namespace
     constexpr uint32 OBJECT_LIMIT_MS = 45 * IN_MILLISECONDS;
     constexpr uint32 OBJECT_USE_RETRY_MS = 4 * IN_MILLISECONDS;     // the longest use is a 2 s cast
     constexpr uint32 SPOT_IDLE_MS = 90 * IN_MILLISECONDS;           // no progress for this long: another spot
+    constexpr uint32 SPOT_LOOK_MS = 2 * IN_MILLISECONDS;            // between two looks for enemies on the hunting ground
     constexpr uint32 SPOT_CANDIDATES = 10;                          // looked at in one update
     constexpr uint32 ROOM_SEARCHES = 12;                            // updates the search on arrival lasts at most
     constexpr uint32 ROOM_TRIES = 20;                               // of the server's placement test, one a second in a hunt
@@ -116,6 +122,39 @@ namespace
                 --passes;
         }
         return !passes;
+    }
+
+    bool IsInHarmfulLiquid(Player* bot, Position const& place)
+    {
+        BotHazard::LiquidContact const contact = BotHazard::GetLiquidContact(bot, place.GetPositionX(), place.GetPositionY(), place.GetPositionZ());
+        return contact.Contact && contact.Harmful;
+    }
+
+    // Where a bot stands to click an object: beside a trap, at any other object's own place, and out of a liquid that hurts.
+    // Beside it, the first side from the bot's own on, that the bot can walk to and sees the object from.
+    Optional<Position> FindStand(Player* bot, HuntObject const& object, WorldObject const* source)
+    {
+        bool const dry = !IsInHarmfulLiquid(bot, object.Pos);
+        if (dry && object.Type != ObjectType::Trap)
+            return object.Pos;
+
+        Map* map = bot->GetMap();
+        for (uint32 i = 0; i < STAND_SIDES; ++i)
+        {
+            // 0, +1, -1, +2, -2 ... sides away from the bot's
+            float const side = (i % 2 ? 1.0f : -1.0f) * float((i + 1) / 2);
+            float const angle = object.Pos.GetAbsoluteAngle(bot) + side * 2.0f * float(M_PI) / STAND_SIDES;
+            float const x = object.Pos.GetPositionX() + TRAP_STAND_YD * std::cos(angle);
+            float const y = object.Pos.GetPositionY() + TRAP_STAND_YD * std::sin(angle);
+            float const z = map->GetHeight(bot->GetPhaseShift(), x, y, object.Pos.GetPositionZ() + STAND_MAX_STEP_YD, true, 2.0f * STAND_MAX_STEP_YD);
+            Position const stand(x, y, z);
+            if (z <= INVALID_HEIGHT || IsInHarmfulLiquid(bot, stand) || !source->IsWithinLOS(x, y, z + bot->GetCollisionHeight() - source->GetCollisionHeight()))
+                continue;
+            PathGenerator path(bot);
+            if (path.CalculatePath(x, y, z) && path.GetPathType() == PATHFIND_NORMAL)
+                return stand;
+        }
+        return dry ? object.Pos : Optional<Position>();
     }
 
     bool Before(uint32 now, uint32 untilMs) { return untilMs && int32(untilMs - now) > 0; }
@@ -342,7 +381,7 @@ void BotPreyMgr::UpdateState(Player* bot, State& state, std::vector<Death> const
         work.Entries = { NPC_COALESCED_ANGUISH, status->Target->AmbusherEntry, status->Target->TargetEntry };
         if (state.Current == Phase::Hunting)
         {
-            object = SelectObject(bot, state, objects);
+            object = SelectObject(bot, state, *status->Target, objects);
             questCreature = SelectWorldQuestCreature(bot, state, object);
             if (questCreature)
             {
@@ -359,7 +398,10 @@ void BotPreyMgr::UpdateState(Player* bot, State& state, std::vector<Death> const
                 work.Point = *state.Ground;
             }
             else
+            {
                 work.Grind = state.Spot;
+                work.GrindRadius = std::max(SPOT_MIN_RADIUS_YD, HUNTING_GROUND_YD - state.Spot.GetExactDist2d(GroundPoint(state, *status->Target)));
+            }
         }
         else if (state.Current == Phase::Rest || state.Current == Phase::Challenge || state.Current == Phase::Fight)
             work.Point = GroundOf(bot, status->Target->Crystal);
@@ -501,10 +543,13 @@ void BotPreyMgr::Enter(Player* bot, State& state, Phase phase, char const* why, 
     state.WaitUntilMs = 0;
     state.Doing.clear();
     state.Object.Clear();
+    state.ObjectStand.reset();
     if (phase == Phase::Hunting)
     {
         state.Spot = bot->GetPosition();
         state.HasSpot = true;
+        state.SpotEnemy.Clear();
+        state.SpotLookMs = 0;
         state.ProgressMs = now;
         state.RoomSearches = ROOM_SEARCHES;
     }
@@ -884,8 +929,9 @@ Creature* BotPreyMgr::SelectWorldQuestCreature(Player* bot, State const& state, 
     return nearest;
 }
 
-// The object the bot goes to next: those that expire first, then the nearest. The one it is on its way to is kept.
-HuntObject const* BotPreyMgr::SelectObject(Player* bot, State& state, std::vector<HuntObject> const& objects) const
+// The object the bot goes to next: those that expire first, then the nearest. The one it is on its way to is kept. One that lies
+// off the hunting ground is left alone unless the bot is near it.
+HuntObject const* BotPreyMgr::SelectObject(Player* bot, State& state, HuntTarget const& target, std::vector<HuntObject> const& objects) const
 {
     auto rank = [&](HuntObject const& object)
     {
@@ -900,6 +946,8 @@ HuntObject const* BotPreyMgr::SelectObject(Player* bot, State& state, std::vecto
         if (object.Type == ObjectType::CoalescedAnguish || object.Type == ObjectType::Ambusher || object.Type == ObjectType::Target
             || state.SkippedObjects.contains(object.Guid))
             continue;
+        if (GroundPoint(state, target).GetExactDist2d(object.Pos) > HUNTING_GROUND_YD && bot->GetExactDist2d(object.Pos) > OBJECT_NEAR_YD)
+            continue;
         if (!best || rank(object) < rank(*best))
             best = &object;
     }
@@ -907,6 +955,7 @@ HuntObject const* BotPreyMgr::SelectObject(Player* bot, State& state, std::vecto
     if (best && best->Guid != state.Object)
     {
         state.Object = best->Guid;
+        state.ObjectStand.reset();
         state.ObjectMs = 0;
         state.ObjectUses = 0;
         state.ObjectUseMs = 0;
@@ -932,17 +981,16 @@ bool BotPreyMgr::ReachAndUse(Player* bot, State& state, HuntObject const& object
         : creature->IsWithinDistInMap(bot, creature->GetCombatReach() + CLICK_REACH_YD);
     // An object at the bot's feet can lie just under the ground's surface, where the line of sight ends.
     bool const atFeet = bot->GetExactDist(object.Pos) <= AT_FEET_YD;
-    if (!inReach || (!atFeet && !bot->IsWithinLOSInMap(go ? static_cast<WorldObject*>(go) : creature)))
+    if (!inReach || IsInHarmfulLiquid(bot, bot->GetPosition()) || (!atFeet && !bot->IsWithinLOSInMap(go ? static_cast<WorldObject*>(go) : creature)))
     {
         state.Doing = Trinity::StringFormat("walking to {}, {:.0f} yd left", ObjectName(object), bot->GetExactDist(object.Pos));
-        Position stand = object.Pos;
-        if (object.Type == ObjectType::Trap)
-        {
-            float const angle = object.Pos.GetAbsoluteAngle(bot);
-            stand.m_positionX += TRAP_STAND_YD * std::cos(angle);
-            stand.m_positionY += TRAP_STAND_YD * std::sin(angle);
-        }
-        sBotQuestMgr->GoalWalk(bot, stand, 0.5f);
+        if (!state.ObjectStand)
+            state.ObjectStand = FindStand(bot, object, go ? static_cast<WorldObject*>(go) : creature);
+        if (!state.ObjectStand)
+            SkipObject(bot, state, object, "no_stand");
+        // in the stand and still without a use: the object's own place is the last one to try
+        else if (sBotQuestMgr->GoalWalk(bot, *state.ObjectStand, 0.5f))
+            state.ObjectStand = object.Pos;
         return false;
     }
 
@@ -982,13 +1030,14 @@ void BotPreyMgr::DoHunting(Player* bot, State& state, HuntStatus const& status, 
         state.ObjectMs += elapsed;
         if (state.ObjectMs >= OBJECT_LIMIT_MS || state.ObjectUses >= MAX_OBJECT_USES)
         {
-            BotEvent("Prey", "object", "skipped").Bot(bot).Str("object", ObjectName(*object)).UInt("ms", state.ObjectMs).UInt("uses", state.ObjectUses)
-                .Str("doing", state.Doing).Real("dist_yd", bot->GetExactDist(object->Pos)).Real("x", object->Pos.GetPositionX())
-                .Real("y", object->Pos.GetPositionY()).Real("z", object->Pos.GetPositionZ()).Emit();
-            state.SkippedObjects.insert(object->Guid);
-            state.Object.Clear();
+            SkipObject(bot, state, *object, state.ObjectUses >= MAX_OBJECT_USES ? "uses" : "time");
             return;
         }
+        // the next fights are looked for from here
+        if (GroundPoint(state, *status.Target).GetExactDist2d(bot) <= HUNTING_GROUND_YD)
+            state.Spot = bot->GetPosition();
+        state.HasSpot = false;
+        state.SpotEnemy.Clear();
         ReachAndUse(bot, state, *object, now);
         return;
     }
@@ -1024,9 +1073,49 @@ void BotPreyMgr::DoHunting(Player* bot, State& state, HuntStatus const& status, 
         return;
     }
 
-    state.Doing = "waiting for an object or an enemy";
+    if (!bot->IsInCombat())
+        PickEnemySpot(bot, state, *status.Target, now);
+    state.Doing = state.SpotEnemy.IsEmpty() ? "waiting for an object or an enemy" : "walking to the nearest enemies";
     if (state.HasSpot && sBotQuestMgr->GoalWalk(bot, state.Spot, SPOT_ARRIVAL_YD))
         state.HasSpot = false;      // reached: the bot stays where its next fights lead it
+}
+
+// The target layer found no enemy around the spot: the spot moves to the nearest one on the hunting ground, and is kept until the
+// bot is there or that enemy is gone.
+void BotPreyMgr::PickEnemySpot(Player* bot, State& state, HuntTarget const& target, uint32 now) const
+{
+    if (!state.SpotEnemy.IsEmpty())
+    {
+        Creature const* enemy = ObjectAccessor::GetCreature(*bot, state.SpotEnemy);
+        if (state.HasSpot && enemy && enemy->IsAlive())
+            return;
+        state.SpotEnemy.Clear();
+        state.HasSpot = false;
+    }
+
+    if (state.HasSpot || Before(now, state.SpotLookMs))
+        return;
+
+    state.SpotLookMs = (now + SPOT_LOOK_MS) | 1;
+    Creature const* enemy = sBotQuestMgr->GoalGrindEnemy(bot, GroundPoint(state, target), HUNTING_GROUND_YD);
+    if (!enemy)
+        return;
+
+    state.Spot = enemy->GetPosition();
+    state.HasSpot = true;
+    state.SpotEnemy = enemy->GetGUID();
+    BotEvent("Prey", "spot", "enemies").Bot(bot).UInt("entry", enemy->GetEntry()).Str("name", enemy->GetName())
+        .Real("dist_yd", bot->GetExactDist(enemy)).Real("ground_yd", GroundPoint(state, target).GetExactDist2d(enemy))
+        .Real("x", state.Spot.GetPositionX()).Real("y", state.Spot.GetPositionY()).Real("z", state.Spot.GetPositionZ()).Emit();
+}
+
+void BotPreyMgr::SkipObject(Player* bot, State& state, HuntObject const& object, char const* why) const
+{
+    BotEvent("Prey", "object", "skipped").Bot(bot).Str("object", ObjectName(object)).Str("why", why).UInt("ms", state.ObjectMs)
+        .UInt("uses", state.ObjectUses).Str("doing", state.Doing).Real("dist_yd", bot->GetExactDist(object.Pos))
+        .Real("x", object.Pos.GetPositionX()).Real("y", object.Pos.GetPositionY()).Real("z", object.Pos.GetPositionZ()).Emit();
+    state.SkippedObjects.insert(object.Guid);
+    state.Object.Clear();
 }
 
 // Another spot on ground the bot can walk to with room for traps, still around the crystal point: the nearest of those looked at.

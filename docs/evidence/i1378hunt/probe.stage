@@ -1,0 +1,7 @@
+# One bot standing at a point, for `.bots liquidscan` and `.bots navpath`.
+defaults
+  level 90
+  goal none
+
+bot Preyprobe human female mage frost
+  at 0 5070.4 -11381.7 170.5 4.44

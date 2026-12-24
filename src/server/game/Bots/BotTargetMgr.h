@@ -348,6 +348,8 @@ public:
     /// attackable, and not in another player's fight.
     static bool IsFightable(Player* bot, Creature* creature, std::vector<uint32> const* eventActors = nullptr,
         std::vector<uint32> const* objectiveEntries = nullptr);
+    /// The nearest enemy a grind would fight, by the walk to it, among the loaded creatures within \a radius of \a center.
+    static Creature* NearestGrindEnemy(Player* bot, BotTargetState& state, Position const& center, float radius);
     /// A summon of the step's own event: a TempSummon whose summoner is a creature the step's group names
     /// (\a groupNpcs: the npc it talks to, uses or kills), or whose entry is the group's kill target (\a groupKills).
     static bool IsStepEventSummon(Unit const* unit, std::vector<uint32> const& groupNpcs, std::vector<uint32> const& groupKills);

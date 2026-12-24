@@ -245,6 +245,7 @@ public:
         Optional<Position> Point;           // the one thing to reach and use: nothing is pulled on the way
         Optional<Position> Hunt;            // creatures of Entries stand around this point and are fought there
         Optional<Position> Grind;           // no thing to reach: ordinary enemies around this point are fought
+        float GrindRadius = 0.0f;           // ... no farther than this from it, 0 = Bot.Questing.GrindRadius
         bool StandsGround = false;          // a fight that is lost by leaving it: no retreat
     };
 
@@ -274,6 +275,8 @@ public:
     void StopGoalTravel(Player* bot, char const* why);
     /// Walks to a point near the bot, never flies. True once within \a arrivalYd of it, on its floor.
     bool GoalWalk(Player* bot, Position const& pos, float arrivalYd);
+    /// The nearest enemy the target layer would fight for GoalWork::Grind, within \a radius of \a center.
+    Creature* GoalGrindEnemy(Player* bot, Position const& center, float radius);
     /// Rests in place until the bot is ready for combat with at least \a healthPct of its health. False when ready, or when it cannot rest here.
     bool GoalRest(Player* bot, uint8 healthPct);
     /// Turns a complete quest in from the quest log, as the client's "Complete Quest" button does for a quest without an ender.
