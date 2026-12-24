@@ -1,0 +1,28 @@
+=== test stacks/active/i2065a/tree/docs/evidence/i2065a/client-five.test (slice i2065a) ===
++ /home/accoleon/wowmidnight/stack.sh db --batch i2065a 'USE `characters`; SELECT name FROM characters WHERE online=1 AND account=1'
++ /home/accoleon/wowmidnight/tools/observe/observe i2065a console '.wth eval Zdclient return UnitName("player")'
++ /home/accoleon/wowmidnight/tools/observe/observe i2065a wait --grep 'WTH reply req=141 player=Zdclient ' --from boot --timeout 30 --interval 0.5 --lines 1
+  ok expect 'eval return UnitName("player")' results[0] == Zdclient (req=141 -> 'Zdclient')
++ /home/accoleon/wowmidnight/tools/observe/observe i2065a console '.wth eval Zdclient return C_QuestLog.IsQuestFlaggedCompleted(86717)'
++ /home/accoleon/wowmidnight/tools/observe/observe i2065a wait --grep 'WTH reply req=142 player=Zdclient ' --from boot --timeout 30 --interval 0.5 --lines 1
+  ok expect 'eval return C_QuestLog.IsQuestFlaggedCompleted(86717)' results[0] == true (req=142 -> 'true')
++ /home/accoleon/wowmidnight/tools/observe/observe i2065a console '.wth eval Zdclient return C_QuestLog.IsQuestFlaggedCompleted(86719)'
++ /home/accoleon/wowmidnight/tools/observe/observe i2065a wait --grep 'WTH reply req=143 player=Zdclient ' --from boot --timeout 30 --interval 0.5 --lines 1
+  ok expect 'eval return C_QuestLog.IsQuestFlaggedCompleted(86719)' results[0] == true (req=143 -> 'true')
++ /home/accoleon/wowmidnight/tools/observe/observe i2065a console '.wth eval Zdclient return C_QuestLog.IsQuestFlaggedCompleted(86716)'
++ /home/accoleon/wowmidnight/tools/observe/observe i2065a wait --grep 'WTH reply req=144 player=Zdclient ' --from boot --timeout 30 --interval 0.5 --lines 1
+  ok expect 'eval return C_QuestLog.IsQuestFlaggedCompleted(86716)' results[0] == true (req=144 -> 'true')
++ /home/accoleon/wowmidnight/tools/observe/observe i2065a console '.wth eval Zdclient return C_QuestLog.IsQuestFlaggedCompleted(86718)'
++ /home/accoleon/wowmidnight/tools/observe/observe i2065a wait --grep 'WTH reply req=145 player=Zdclient ' --from boot --timeout 30 --interval 0.5 --lines 1
+  ok expect 'eval return C_QuestLog.IsQuestFlaggedCompleted(86718)' results[0] == true (req=145 -> 'true')
++ /home/accoleon/wowmidnight/tools/observe/observe i2065a console '.wth eval Zdclient return C_QuestLog.IsQuestFlaggedCompleted(86715)'
++ /home/accoleon/wowmidnight/tools/observe/observe i2065a wait --grep 'WTH reply req=146 player=Zdclient ' --from boot --timeout 30 --interval 0.5 --lines 1
+  ok expect 'eval return C_QuestLog.IsQuestFlaggedCompleted(86715)' results[0] == true (req=146 -> 'true')
++ /home/accoleon/wowmidnight/client.sh i2065a shot --name five-done
+  geometry : undecorated and exactly 1280x720 at 0,0 - coordinates are exact
+warning: this client was launched WITH the harness (launch-mode says harness=on): its overlay is a 1180x300 box anchored TOPLEFT at the TOOLTIP strata, over the LFG ready dialog - this shot may not be usable as evidence; relaunch with: ./client.sh i2065a launch --no-harness
+/home/accoleon/wowmidnight/stacks/active/i2065a/client-evidence/20261223-170914-five-done.png  (1280x720 1.39009MB)
+
+ok test stacks/active/i2065a/tree/docs/evidence/i2065a/client-five.test: 14 command(s)
+evidence: /home/accoleon/wowmidnight/stacks/active/i2065a/client-evidence/client-five-20261224T010906Z.wth.log
+exit 0

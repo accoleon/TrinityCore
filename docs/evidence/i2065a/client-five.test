@@ -1,0 +1,8 @@
+# Zdclient played the five quests with clicks and fights; the client's own quest log answers.
+expect 'eval return UnitName("player")' 'results[0]' == Zdclient
+expect 'eval return C_QuestLog.IsQuestFlaggedCompleted(86717)' 'results[0]' == true
+expect 'eval return C_QuestLog.IsQuestFlaggedCompleted(86719)' 'results[0]' == true
+expect 'eval return C_QuestLog.IsQuestFlaggedCompleted(86716)' 'results[0]' == true
+expect 'eval return C_QuestLog.IsQuestFlaggedCompleted(86718)' 'results[0]' == true
+expect 'eval return C_QuestLog.IsQuestFlaggedCompleted(86715)' 'results[0]' == true
+shot five-done

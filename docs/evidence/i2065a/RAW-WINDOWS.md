@@ -1,0 +1,53 @@
+# Raw windows of i2065a
+
+All under `/home/accoleon/wowmidnight-runtime/evidence/i2065a/`; `MD5SUMS` there lists every file (md5 b8f1ce845d5b7a311abe988965c2a951).
+
+| file | md5 |
+|---|---|
+| `bots-events-final.sqlite.zst` | a3cea824fdfc2998f2adfef5ca5eac78 |
+| `bots-events-waves-1-3.sqlite.zst` | 769ae603eaf05bf8a447ace2af451dbf |
+| `logs/Bots.log` | d74b028665a96b1d4d393828ab13ad40 |
+| `logs/final-boot-Bots.log` | c95cc61ee597d8fe11e8d5e4b8f62652 |
+| `logs/final-boot-DBErrors.log` | 038f61ebcbdbfd12f0e6394303154491 |
+| `logs/final-boot-Server.log` | 8f914dc9199efd1c4f69b3d043784a8a |
+| `logs/wave-boot-DBErrors.log` | ea95651eee399d7cdeaf7614a10aaf62 |
+| `logs/wave-boot-Server.log` | 5c2f57de266d62a7c4c14ca5315a6b97 |
+| `client-evidence/client-five-20261224T010900Z.wth.log` | 9da290e5215d481c26c1b971ebf8ab8d |
+| `client-evidence/client-five-20261224T010906Z.wth.log` | 4cd3fb271bfdcebcef8ef9735b4a1b3a |
+| `client-evidence/20261223-154153-a1.png` | ec2c4d3e182830a42b011714891aac56 |
+| `client-evidence/20261223-155925-d1.png` | 74307b49338aadf10b50bf9abe76c7d9 |
+| `client-evidence/20261223-160956-b1.png` | 7712d09e783f1ab371a302fce54f484b |
+| `client-evidence/20261223-160957-b2.png` | ff95a8c0a5d256f3243d7d8086cc75da |
+| `client-evidence/20261223-161113-g1.png` | 13a659c92da7702cebec680d1d0da1f3 |
+| `client-evidence/20261223-161618-n1.png` | a26d8c928e0fbb816d086f58dec4bfac |
+| `client-evidence/20261223-161623-n2.png` | 3341d248ff9d297c2c9515a75dbe42a9 |
+| `client-evidence/20261223-161628-n3.png` | 7233c09d92bfcfbd2bead9aff00b6807 |
+| `client-evidence/20261223-162004-s3.png` | 1f52fdeef4820ea6b9ed212f1ce18626 |
+| `client-evidence/20261223-163952-v1.png` | 3cec3b5cce03cb71f868ccdf937d709b |
+| `client-evidence/20261223-164130-w1.png` | 3b96ff6f1879f21822e604e800c69128 |
+| `client-evidence/20261223-164208-w2.png` | 4ae7504cf891a5fc4a550d7efdacc54e |
+| `client-evidence/20261223-164246-x1.png` | 684311dfd827155517b8b95a8a8ed64d |
+| `client-evidence/20261223-164256-x2.png` | 9995e7d12b57266a547db731dcb8bda8 |
+| `client-evidence/20261223-164659-y2.png` | 1a7195f4f23d110b73c77d686b70233c |
+| `client-evidence/20261223-165123-a1.png` | b3cc304b675e548d825a98c2ca371dfe |
+| `client-evidence/20261223-165151-b1.png` | 5c950109b00ef0ef30ba20b60d37e59e |
+| `client-evidence/20261223-165207-b2.png` | 62eb85fe70720937879cb266c96ab325 |
+| `client-evidence/20261223-165237-c1.png` | 2a6354aea924e96e19c55c94744a39a9 |
+| `client-evidence/20261223-165553-d1.png` | 8dd54f466aef6b1e67df62f7edbab1db |
+| `client-evidence/20261223-165639-f2.png` | 692b461a535e870f94ceeb705ef9ee71 |
+| `client-evidence/20261223-165723-g1.png` | 77e77034c317d1278e975b3fbbf76080 |
+| `client-evidence/20261223-165730-g2.png` | b17835b4d07e6c93a30f4981466328ab |
+| `client-evidence/20261223-170027-cv1.png` | 3cb79fff4c9eb14fc72ffad56d5d0313 |
+| `client-evidence/20261223-170033-cv3.png` | 09a30026737d4af431694cdc49c4a952 |
+| `client-evidence/20261223-170042-cv6.png` | f5fb706da06384f033775bd22dd11587 |
+| `client-evidence/20261223-170056-cv1.png` | d52e98bfcd9050b3d0e9e44d558761c4 |
+| `client-evidence/20261223-170101-cv3.png` | 2b2e9974c6c60b00c57a637ee11edde0 |
+| `client-evidence/20261223-170109-cv6.png` | f03eb027ebada9e6636ad317745000d3 |
+| `client-evidence/20261223-170154-tox.png` | c682974a7fc6ec7145817dc31b8943a2 |
+| `client-evidence/20261223-170216-kix.png` | d61e01b1e31e60642cfe417ae51f4b22 |
+| `client-evidence/20261223-170634-n1.png` | 826d998bb4800d1f2745647d6ee4a3e6 |
+| `client-evidence/20261223-170640-n2.png` | 522cb2def035aab3be11ed506d252c01 |
+| `client-evidence/20261223-170650-n3.png` | ff4d13d34319c397193a0cea38b6202b |
+| `client-evidence/20261223-170708-fh1.png` | fee175665ee7d9e7797d9867117dbbea |
+| `client-evidence/20261223-170720-fh2.png` | ff115cbfa51377c105c39471ca5861c3 |
+| `client-evidence/20261223-170733-fh3.png` | fdbc75d0fe04b547bae65aeb947b01db |
