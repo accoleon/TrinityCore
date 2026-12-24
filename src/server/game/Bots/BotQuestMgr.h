@@ -1045,6 +1045,8 @@ private:
         Position NextGooberSpawn;
         uint32 NextGooberSpawnStep = UINT32_MAX;
         uint32 LastPaidGossipMs = 0;
+        ObjectGuid ApproachCreditGuid;         ///< the creature that credits on approach the bot stands at
+        uint32 ApproachCreditSinceMs = 0;      ///< since when
         // The turn-in whose reward window a client is shown: since when the bot stands at the ender, and when the window opened (0 = not yet).
         uint32 RewardShownQuest = 0;
         uint32 RewardWaitSinceMs = 0;

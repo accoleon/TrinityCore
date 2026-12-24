@@ -9336,16 +9336,31 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
             }
         }
         // A friendly creature whose script credits a player who comes near it, or takes the player through a portal then,
-        // is walked up to; one no path reaches, or whose script is silent this close, is credited below.
-        constexpr float APPROACH_CREDIT_YD = 3.5f;
-        if (questId && ApproachCreditsEntry(target->GetEntry(), target->GetEntry()) && bot->GetExactDist(target) > APPROACH_CREDIT_YD)
+        // is walked up to and given time to notice the bot; one no path reaches, or whose script stays silent, is credited below.
+        if (questId && ApproachCreditsEntry(target->GetEntry(), target->GetEntry()))
         {
-            PathGenerator path(bot);
-            path.CalculatePath(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), false);
-            if (path.GetPathType() == PATHFIND_NORMAL)
+            constexpr float APPROACH_CREDIT_YD = 3.5f;
+            constexpr uint32 APPROACH_CREDIT_WAIT_MS = 3000;
+            if (bot->GetExactDist(target) > APPROACH_CREDIT_YD)
             {
-                WalkToTarget(bot, state, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
-                return;
+                PathGenerator path(bot);
+                path.CalculatePath(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), false);
+                if (path.GetPathType() == PATHFIND_NORMAL)
+                {
+                    WalkToTarget(bot, state, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
+                    return;
+                }
+            }
+            else
+            {
+                uint32 const nowMs = getMSTime();
+                if (state.ApproachCreditGuid != target->GetGUID())
+                {
+                    state.ApproachCreditGuid = target->GetGUID();
+                    state.ApproachCreditSinceMs = nowMs;
+                }
+                if (getMSTimeDiff(state.ApproachCreditSinceMs, nowMs) < APPROACH_CREDIT_WAIT_MS)
+                    return;
             }
         }
         // A friendly creature whose SmartAI gossip hello (conditions met by this bot) gives a MONSTER objective's kill
