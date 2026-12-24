@@ -1008,7 +1008,7 @@ namespace BotQuestDetail
             && data.type_flags.HasFlag(map_liquidHeaderTypeFlags::Magma | map_liquidHeaderTypeFlags::Slime);
     }
 
-    RetreatLine TraceRetreatLine(Player* bot, float dirX, float dirY, float distance)
+    RetreatLine WalkRetreatLine(Player* bot, float dirX, float dirY, float distance)
     {
         RetreatLine line;
         line.X = bot->GetPositionX() + dirX * distance;
@@ -1035,6 +1035,35 @@ namespace BotQuestDetail
         line.Y = walk.EndY;
         line.Z = walk.EndZ;
         line.Reach = walk.WalkedYd;
+        return line;
+    }
+
+    RetreatLine TraceRetreatLine(Player* bot, float dirX, float dirY, float distance)
+    {
+        constexpr float WET_STEP_YD = 1.5f;
+        constexpr float WET_FLOOR_YD = 5.0f;    // the line's floor is looked for this far over and under the straight way
+
+        RetreatLine line = WalkRetreatLine(bot, dirX, dirY, distance);
+        Position const from = bot->GetPosition();
+        auto const wetAt = [bot](float x, float y, float z)
+        {
+            BotHazard::LiquidContact const contact = BotHazard::GetLiquidContact(bot, x, y, z);
+            return contact.Contact && contact.Harmful;
+        };
+        // out of the liquid every line leads away from the harm
+        if (wetAt(from.GetPositionX(), from.GetPositionY(), from.GetPositionZ()))
+            return line;
+
+        uint32 const steps = std::max(1u, uint32(std::hypot(line.X - from.GetPositionX(), line.Y - from.GetPositionY()) / WET_STEP_YD));
+        for (uint32 i = 1; i <= steps && !line.Wet; ++i)
+        {
+            float const part = float(i) / float(steps);
+            float const x = from.GetPositionX() + (line.X - from.GetPositionX()) * part;
+            float const y = from.GetPositionY() + (line.Y - from.GetPositionY()) * part;
+            float const z = from.GetPositionZ() + (line.Z - from.GetPositionZ()) * part;
+            float const floor = bot->GetMap()->GetHeight(bot->GetPhaseShift(), x, y, z + WET_FLOOR_YD, true, 2.0f * WET_FLOOR_YD);
+            line.Wet = wetAt(x, y, floor > INVALID_HEIGHT ? floor : z);
+        }
         return line;
     }
 }

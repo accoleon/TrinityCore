@@ -1088,7 +1088,7 @@ void BotPreyMgr::DoHunting(Player* bot, State& state, HuntStatus const& status, 
 }
 
 // The target layer found no enemy around the spot: the spot moves to the nearest one on the hunting ground, and is kept until the
-// bot is there or that enemy is gone. With no enemy left it moves back from the ground's edge.
+// bot is there or that enemy is gone. With no enemy left it moves back to the middle of the ground.
 void BotPreyMgr::PickEnemySpot(Player* bot, State& state, HuntTarget const& target, uint32 now) const
 {
     if (!state.SpotEnemy.IsEmpty())
@@ -1107,10 +1107,9 @@ void BotPreyMgr::PickEnemySpot(Player* bot, State& state, HuntTarget const& targ
     Creature const* enemy = sBotQuestMgr->GoalGrindEnemy(bot, GroundPoint(state, target), HUNTING_GROUND_YD);
     if (!enemy)
     {
-        // Only traps are left to wait for, and they come around the bot: from the ground's edge it goes back to where all of them
-        // lie on the ground.
+        // Only traps are left to wait for, and they come around the bot: it goes back to where they have room and lie on the ground.
         Position const home = state.RoomSpot ? *state.RoomSpot : GroundOf(bot, GroundPoint(state, target)).GetPosition();
-        if (bot->GetExactDist2d(home) <= HUNTING_GROUND_YD - sPreyHuntMgr->GetValues(target).ObjectMaxDistance)
+        if (bot->GetExactDist2d(home) <= SPOT_MIN_YD)
             return;
         state.Spot = home;
         state.HasSpot = true;

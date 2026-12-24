@@ -105,7 +105,7 @@ namespace
     constexpr uint32 BOT_RETREAT_HOLD_LOG_MS = 2000;
 
     uint32 PickRetreatPoint(Player* bot, float idealDirX, float idealDirY, float distance, bool avoidIdeal,
-        float& outX, float& outY, float& outZ, float& outDirX, float& outDirY)
+        float& outX, float& outY, float& outZ, float& outDirX, float& outDirY, bool* outWet = nullptr)
     {
         float const safeRadius = std::max(0.0f, sBotConfig->Retreat.SafeRadius);
 
@@ -144,8 +144,8 @@ namespace
 
             uint32 const score = CountNewHostiles(bot, x, y, safeRadius);
 
-            // A point in lava or slime loses to any point out of it.
-            bool const harmful = IsHarmfulLiquidAt(bot, x, y, z);
+            // A line into lava or slime, or through it, loses to any line clear of it.
+            bool const harmful = line.Wet || IsHarmfulLiquidAt(bot, x, y, z);
 
             if (!haveBest || (bestHarmful && !harmful) || (harmful == bestHarmful
                 && ((open && !bestOpen) || (open == bestOpen && score < bestScore))))
@@ -165,6 +165,8 @@ namespace
                 break;              // nothing new on this line, opening the gap: it is the point
         }
 
+        if (outWet)
+            *outWet = bestHarmful;
         return bestScore;
     }
 
@@ -1671,6 +1673,7 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
                 float dirY = state.RetreatDirY;
                 uint32 newHostiles = 0;
                 bool reachShort = false;
+                bool wet = false;
 
                 if (moved)
                 {
@@ -1682,23 +1685,25 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
                     y = line.Y;
                     z = line.Z;
                     reachShort = line.Reach < distance * 0.5f;
+                    wet = line.Wet || IsHarmfulLiquidAt(bot, x, y, z);
                     newHostiles = CountNewHostiles(bot, x, y,
                         std::max(0.0f, sBotConfig->Retreat.SafeRadius));
                 }
 
-                if (!moved || reachShort || newHostiles || IsHarmfulLiquidAt(bot, x, y, z)) // a working line that now ends in lava is re-picked
+                if (!moved || reachShort || newHostiles || wet) // a working line that now leads into lava is re-picked
                 {
-                    newHostiles = PickRetreatPoint(bot, dirX, dirY, distance, /*avoidIdeal*/ true, x, y, z, dirX, dirY);
+                    newHostiles = PickRetreatPoint(bot, dirX, dirY, distance, /*avoidIdeal*/ true, x, y, z, dirX, dirY, &wet);
                 }
 
                 // A bot already out of the fight's first spot whose every line runs into creatures not yet
                 // in the fight stops there: the walk would pull the next pack onto the chasers. The step
-                // resumes and the target layer fights the chasers where the bot stands.
-                if (moved && newHostiles)
+                // resumes and the target layer fights the chasers where the bot stands. So does a bot whose every line leads
+                // through lava or slime: the chasers follow it through, and the liquid hurts the bot alone.
+                if (wet || (moved && newHostiles))
                 {
                     state.RetreatQuietUntilMs = now + uint32(std::max(0, sBotConfig->Retreat.CooldownMs));
                     BotEvent("Combat", "retreat", "end").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId)
-                        .Str("ended_by", "no_safe_line").UInt("ms", now - state.RetreatStartMs).Real("hp", healthPct)
+                        .Str("ended_by", wet ? "no_dry_line" : "no_safe_line").UInt("ms", now - state.RetreatStartMs).Real("hp", healthPct)
                         .Real("recover_pct", recoverPct).UInt("attackers", attackers).UInt("new_hostiles", newHostiles)
                         .Bool("in_combat", bot->IsInCombat()).Emit();
                     state.RetreatActive = false;
@@ -1837,7 +1842,15 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
     float x = 0.0f;
     float y = 0.0f;
     float z = 0.0f;
-    uint32 const newHostiles = PickRetreatPoint(bot, dirX, dirY, distance, /*avoidIdeal*/ false, x, y, z, dirX, dirY);
+    bool wet = false;
+    uint32 const newHostiles = PickRetreatPoint(bot, dirX, dirY, distance, /*avoidIdeal*/ false, x, y, z, dirX, dirY, &wet);
+    if (wet)
+    {
+        state.RetreatQuietUntilMs = now + uint32(std::max(0, sBotConfig->Retreat.CooldownMs));
+        BotEvent("Combat", "retreat", "no_dry_line").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).Real("hp", healthPct)
+            .Real("ttd_s", timeToDie).Real("ttk_s", timeToKill).UInt("attackers", attackers).Emit();
+        return false;
+    }
 
     state.RetreatActive = true;
     sBotFightMgr->OnRetreat(bot);

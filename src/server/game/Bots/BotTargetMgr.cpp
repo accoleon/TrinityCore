@@ -42,6 +42,8 @@ namespace
     // a path that starts it over (longer than the moment between an engage and the first chase tick).
     constexpr uint32 BOT_NO_PATH_MAX_TICK_MS = 1000;
     constexpr uint32 BOT_NO_PATH_RESET_MS = 2000;
+    // Ticks that engage a creature this far apart are not one unbroken approach to it.
+    constexpr uint32 BOT_UNHIT_AWAY_MS = 2000;
 
     using BotRotationDsl::Element;
     using BotRotationDsl::ElementFact;
@@ -2429,6 +2431,7 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
 
         // The no-path total counts while the creature is the bot's attacker, and nothing on the first tick of
         // an engage. An excluded creature still attacking is not counted again.
+        uint32 const awayMs = now - state.NoPathTickMs;     // since the last tick that engaged
         uint32 const tickMs = state.NoPathTickTarget == t->GetGUID() ? std::min(now - state.NoPathTickMs, BOT_NO_PATH_MAX_TICK_MS) : 0;
         state.NoPathTickTarget = t->GetGUID();
         state.NoPathTickMs = now;
@@ -2470,6 +2473,12 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
         {
             state.UnhitSinceMs = now;
             state.UnhitBestDistance = -1.0f;    // the next walk measured is the new baseline
+        }
+        else if (awayMs > BOT_UNHIT_AWAY_MS)
+        {
+            // Something else had the bot since: that time does not count, and the way is measured from where it stands now.
+            state.UnhitSinceMs += std::min(awayMs, now - state.UnhitSinceMs);
+            state.UnhitBestDistance = WalkDistance(bot, t, state, now);
         }
         else if (float const walk = WalkDistance(bot, t, state, now); state.UnhitBestDistance < 0.0f || walk < state.UnhitBestDistance - 1.0f)
         {

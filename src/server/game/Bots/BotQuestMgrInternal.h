@@ -446,6 +446,7 @@ namespace BotQuestDetail
         float OldZ = 0.0f;      // the UpdateAllowedPositionZ height at the line's end, for the diag
         uint64 Us = 0;
         bool Traced = false;
+        bool Wet = false;       // from dry ground through magma or slime that hurts the bot, or ending in it
     };
 
     // Defined in BotQuestMgr.cpp.
