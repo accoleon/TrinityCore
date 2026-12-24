@@ -1181,9 +1181,9 @@ bool BotQuestMgr::IsStepSatisfied(Player* bot, BotGuideStep const& step, uint32 
         case BotGuideAction::Complete:
         case BotGuideAction::Use:
         case BotGuideAction::Cast:
-        case BotGuideAction::Buy:
             return finished;
-        // A `kill` or `click` row is done too once its own objective (`|q Q/N`) is full.
+        // A `kill`, `click` or `buy` row is done too once its own objective (`|q Q/N`) is full.
+        case BotGuideAction::Buy:
         case BotGuideAction::Kill:
         case BotGuideAction::Click:
             return finished || StepOwnObjectiveFull(bot, step, questId);

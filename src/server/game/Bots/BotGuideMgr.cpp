@@ -1516,6 +1516,24 @@ void BotGuideMgr::LoadRouteSteps(BotGuideRoute& route, uint8 faction)
                     step.LaterItemIds.push_back(itemId);
         }
 
+        // A `talk` row whose NPC sells its item objective for gold is a purchase.
+        for (BotGuideStep& step : route.Steps)
+        {
+            if (step.Action != BotGuideAction::Talk || !step.NpcId || !step.QuestId || step.ObjectiveIndex < 1 || step.ItemId)
+                continue;
+            Quest const* const quest = sObjectMgr->GetQuestTemplate(step.QuestId);
+            QuestObjective const* const own = quest ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
+            VendorItemData const* const sold = sObjectMgr->GetNpcVendorItemList(step.NpcId);
+            if (!own || own->Type != QUEST_OBJECTIVE_ITEM || own->ObjectID <= 0 || !sold
+                || std::ranges::none_of(sold->m_items, [own](VendorItem const& item)
+                {
+                    return item.Type == ITEM_VENDOR_TYPE_ITEM && item.item == uint32(own->ObjectID) && !item.ExtendedCost;
+                }))
+                continue;
+            step.Action = BotGuideAction::Buy;
+            step.ItemId = uint32(own->ObjectID);
+        }
+
         for (BotGuideStep& step : route.Steps)
         {
             if (!step.Bound || step.Action != BotGuideAction::Kill || !step.QuestId || step.ObjectiveIndex < 1)
@@ -3530,6 +3548,23 @@ namespace
         }
         return first;
     }
+
+    /// The floor of \a floors at the height the client's quest data records for the step's point. False without such a
+    /// height, or with no floor at it.
+    bool PreferQuestPoiFloor(BotGuideStep const& step, uint32 mapId, std::vector<float> const& floors, float& z)
+    {
+        constexpr float SAME_FLOOR_YD = 3.0f;
+        if (floors.empty() || !step.QuestId)
+            return false;
+        std::optional<float> const poiZ = QuestPoiHeight(step, mapId);
+        if (!poiZ)
+            return false;
+        float const nearest = std::ranges::min(floors, {}, [&poiZ](float floor) { return std::fabs(floor - *poiZ); });
+        if (std::fabs(nearest - *poiZ) > SAME_FLOOR_YD)
+            return false;
+        z = nearest;
+        return true;
+    }
 }
 
 bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float& x, float& y, float& z, char const** ruleOut,
@@ -3600,6 +3635,8 @@ bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float
             rule = step.Action == BotGuideAction::Objective ? "objective-target" : "named-target";
         else if (PreferAreaTriggerFloor(bot, step, x, y, floors, z))
             rule = "area-trigger";
+        else if (PreferQuestPoiFloor(step, bot->GetMapId(), floors, z))
+            rule = "quest-poi-floor";
         else if (!floors.empty())
         {
             char const* how = nullptr;
@@ -3661,6 +3698,8 @@ bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float
                 rule = step.Action == BotGuideAction::Objective ? "objective-target-parent" : "named-target-parent";
             else if (PreferAreaTriggerFloor(bot, step, x, y, floors, z))
                 rule = "area-trigger-parent";
+            else if (PreferQuestPoiFloor(step, bot->GetMapId(), floors, z))
+                rule = "quest-poi-floor-parent";
             else
             {
                 char const* how = nullptr;
