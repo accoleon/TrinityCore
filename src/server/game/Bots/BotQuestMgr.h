@@ -2629,7 +2629,7 @@ private:
     bool MechanicSkipObjectives(Player* bot, State& state, BotGuideStep const& step);
     /// A kill row whose own objective names a creature no one fights (friendly to the bot, or a flight master) that spawns nowhere near the row's point: the
     /// row's point is where the mechanic the creature stands for ends (a flight it offers), and arriving there credits it.
-    /// True when it credited (the caller returns).
+    /// True when it walked or credited (the caller returns).
     bool MechanicSkipAbsentFriendly(Player* bot, State& state, BotGuideStep const& step);
     /// A talk or use row whose own objective nothing credits: walks to the row's point, and there credits it through
     /// MechanicSkipObjectives. True when it walked or credited.

@@ -4990,8 +4990,14 @@ bool BotQuestMgr::MechanicSkipAbsentFriendly(Player* bot, State& state, BotGuide
             return false;
 
     float x = 0.0f, y = 0.0f, z = 0.0f;
-    if (!sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z) || bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
+    if (!sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z))
         return false;
+    // Short of the point the row walks there itself, so the level gate after this one never judges a creature no one fights.
+    if (bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
+    {
+        MoveTo(bot, state, x, y, z);
+        return true;
+    }
 
     int32 const before = bot->GetQuestObjectiveData(*own);
     for (int32 i = before; i < own->Amount; ++i)
