@@ -836,9 +836,10 @@ namespace
     /// The projected fight of the living \a members against \a targets with the party's model: `BotGatherProjection::Step`.
     /// \a poolsNow: the fight runs already or begins now: the members start at the health they have, not at their maximum, and the haste and the major
     /// cooldowns that run count until they end, and so does the maximum health an aura gives a member. In a fight that begins later neither counts.
-    /// \a untilSec: `Fight::UntilSec`.
+    /// \a untilSec: `Fight::UntilSec`. \a burstHeldSec: the major cooldowns are kept that long, for the boss that joins then, and count when
+    /// they are ready by then.
     FightProj ProjectFight(Model const& fit, Player* tank, std::vector<Player*> const& members, std::vector<Target> targets, double d1, bool lust,
-        bool poolsNow = false, double untilSec = 0.0)
+        bool poolsNow = false, double untilSec = 0.0, double burstHeldSec = 0.0)
     {
         FightProj out;
         Fight fight;
@@ -847,7 +848,8 @@ namespace
         fight.D1 = d1;
         fight.AoeExp = fit.AoeExp;
         fight.Lust = lust;
-        fight.Burst = PlanBurst(members, tank, fit.DrawSec);
+        fight.Burst = PlanBurst(members, tank, fit.DrawSec + burstHeldSec);
+        fight.Burst.HeldSec = burstHeldSec;
         if (poolsNow)
             fight.LustLeftSec = LustLeftSec(members);
         else
@@ -1253,10 +1255,12 @@ BotGatherCapacity::BossFit BotGatherCapacity::FitsBoss(BotInstanceController& co
     alone.front().Stays = false;
     std::vector<Target> const own(targets);
     targets.push_back(std::move(comes));
-    FightProj const with = ProjectFight(fit, tank, members, std::move(targets), d1, false, !ahead);
+    // The major cooldowns wait for the boss (`BotLustOrders`).
+    double const burstHeldSec = std::max(0.0, arriveSec);
+    FightProj const with = ProjectFight(fit, tank, members, std::move(targets), d1, false, !ahead, 0.0, burstHeldSec);
     if (!with.Killed || with.PartySpikes || with.KillSec <= 0.0)
         return out;
-    FightProj const without = ProjectFight(fit, tank, members, std::move(alone), d1, false, !ahead, with.KillSec);
+    FightProj const without = ProjectFight(fit, tank, members, std::move(alone), d1, false, !ahead, with.KillSec, burstHeldSec);
     out.KillSec = with.KillSec;
     out.Chance = with.Chance;
     out.TankChance = BotGatherProjection::DeathChance(with.TankDeaths);

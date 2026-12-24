@@ -481,6 +481,55 @@ TEST_CASE("BotGateRules::LeavesFight: no fight for a spawn the gate does not nee
     REQUIRE_FALSE(LeavesFight(45.0, 0, 0));
 }
 
+TEST_CASE("BotGateRules: a spawn is due where the party fought last until a place ahead is nearer", "[bots][gate]")
+{
+    struct Place { float X, Y; };
+    Place const first{ 4334.0f, -5149.0f }, second{ 4165.0f, -5157.0f };
+    // The barrels of the first stand, and the barrel and the salmon of the second.
+    REQUIRE(DueHere(4348.3f, -5170.3f, first, { second }));
+    REQUIRE(DueHere(4309.0f, -5178.6f, first, { second }));
+    REQUIRE_FALSE(DueHere(4115.5f, -5127.0f, first, { second }));
+    REQUIRE_FALSE(DueHere(4219.1f, -5087.8f, first, { second }));
+    REQUIRE(DueHere(4115.5f, -5127.0f, second, std::vector<Place>()));
+
+    // It keeps the way it has between two pulls while the next gather is drawn.
+    REQUIRE(DetourBound(true, false, false, 40.0f, 120.0f, 90.0f, true) == 90.0f);
+    REQUIRE(DetourBound(true, false, false, 40.0f, 120.0f, 90.0f, false) == 40.0f);
+}
+
+TEST_CASE("BotGateRules: in the last seconds of a fight a member leaves for a spawn", "[bots][gate]")
+{
+    REQUIRE(FightEnds(false, true, 8.0f));
+    REQUIRE_FALSE(FightEnds(false, true, 9.0f));
+    REQUIRE(FightEnds(true, true, 15.0f));
+    REQUIRE_FALSE(FightEnds(true, true, 17.0f));
+    REQUIRE_FALSE(FightEnds(true, false, 1.0f));
+    REQUIRE_FALSE(FightEnds(false, true, -1.0f));
+
+    // It is there no sooner than the fight is over.
+    REQUIRE(LeavesFightEnd(8.0f, 90.0f, 7.0f));
+    REQUIRE_FALSE(LeavesFightEnd(8.0f, 25.0f, 7.0f));
+    REQUIRE(LeavesFightEnd(4.0f, 25.0f, 7.0f));
+
+    // One at a time, the longest way first; everybody at the very end.
+    std::vector<Helper> const helpers{ { 0, 0 }, { 0, 0 } };
+    std::vector<Site> const sites{ { 25, 0, Part::Gathers, { true, true } }, { 90, 0, Part::Gathers, { true, true } } };
+    std::vector<Errand> const errands{ { 0, 0, 50 }, { 1, 1, 180 } };
+    std::vector<Errand> const one = AtFightEnd(errands, helpers, sites, 5.0f, false);
+    REQUIRE(one.size() == 1);
+    REQUIRE(one[0].Site == 1);
+    REQUIRE(AtFightEnd(errands, helpers, sites, 5.0f, true).empty());
+    REQUIRE(AtFightEnd(errands, helpers, sites, 2.0f, true).size() == 2);
+}
+
+TEST_CASE("BotGateRules: a spending spawn is left to the member that uses the one beside it", "[bots][gate]")
+{
+    // It has 60 yd to its own urn and 13 more to this one; the free member comes from the pool 134 yd away, or from 80.
+    REQUIRE(LeftToUser(134.0f, 73.0f, 7.0f));
+    REQUIRE_FALSE(LeftToUser(80.0f, 73.0f, 7.0f));
+    REQUIRE_FALSE(LeftToUser(13.0f, 13.0f, 7.0f));
+}
+
 TEST_CASE("Movement owner: while a strike is due on a place, the escape out of it outranks the pull walk, the chase, the kick, the stand and the follow", "[botgates]")
 {
     for (MoveOwner const asker : { MoveOwner::Run, MoveOwner::Assist, MoveOwner::Kick, MoveOwner::FaceHold, MoveOwner::Stand, MoveOwner::Follow,

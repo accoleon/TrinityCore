@@ -1,0 +1,260 @@
+== offerings (sum.py)
+key 1 blow 240 deaths []
+   14 Rog bush478; [31 stand 15]; 93 Sha barrel453; 98 War barrel479; 102 Rog URN; 102 Sha URN; [120 stand 8]; 192 War barrel492; 196 Rog salmon458; 198 Sha barrel469; 204 Pal URN; 211 War URN; 214 War URN; 215 Sha URN; [230 stand 5]; 230 overlap 5 ch0.33; 234 WAKES
+key 2 blow 278 deaths []
+   14 Rog bush478; [46 stand 15]; 123 Sha barrel453; 123 Rog barrel479; 131 Rog URN; 131 Sha URN; 132 War URN; [138 stand 8]; 208 Sha barrel469; 211 Sha barrel492; 217 War salmon458; 222 Rog URN; 226 Rog URN; 229 Sha URN; [246 stand 5]; 247 WAKES; 254 overlap 5 ch0.45
+key 3 blow 287 deaths [316]
+   14 Rog bush478; [33 stand 15]; 105 Rog barrel453; 118 Sha URN; 120 War URN; [132 stand 8]; 207 Sha barrel492; 210 Sha barrel469; 229 Rog salmon458; 239 Sha URN; 240 War URN; 241 Pal URN; 253 Sha barrel479; 269 War URN; [274 stand 5]; 279 overlap 5 ch0.30
+key 4 blow 285 deaths []
+   15 Rog bush478; [35 stand 15]; 109 War barrel453; 119 War barrel479; 124 Sha URN; 126 Rog URN; 129 Sha URN; [135 stand 8]; 172 overlap 4 ch0.18; [175 stand 1]; 225 War barrel469; 232 Rog barrel492; 234 Sha salmon458; 246 Rog URN; 246 War URN; 250 Rog URN; [261 stand 5]; 269 WAKES; 275 overlap 5 ch0.42
+key 5 blow 329 deaths []
+   14 Rog bush478; [31 stand 15]; 139 Rog barrel453; 140 Sha barrel479; 145 Rog URN; 148 Sha URN; 150 War URN; [161 stand 8]; 276 Rog barrel492; 284 Rog salmon458; 293 War URN; 295 War URN; 301 Sha barrel469; 305 War URN; [318 stand 5]; 319 overlap 5 ch0.42; 324 WAKES
+key 6 blow 242 deaths [336]
+   14 Rog bush478; [35 stand 15]; 106 Sha barrel453; 108 War barrel479; [128 stand 9]; 198 Sha barrel469; 198 War barrel492; 210 Sha salmon458; 211 Rog URN; 214 Rog URN; 216 War URN; 217 Rog URN; 220 Rog URN; 221 War URN; [229 stand 5]; 231 overlap 5 ch0.36; 241 WAKES
+key 7 blow None deaths [110, 154, 160, 168, 169, 171, 309]
+   14 Rog bush478; [34 stand 15]; 103 War barrel453; 110 fight_death; [131 stand 8]; 148 Sha barrel479; 232 Rog URN; 233 Sha URN; 235 War URN; 239 overlap 1 ch0.37; [242 stand 3]
+key 8 blow 284 deaths [111, 301]
+   14 Rog bush478; [45 stand 15]; 117 Sha barrel479; 121 Sha barrel453; 146 Sha URN; 149 War URN; 150 Rog URN; [156 stand 8]; 225 Sha barrel469; 230 Rog barrel492; 252 Sha salmon458; 254 Rog URN; 255 War URN; 258 Rog URN; [272 stand 5]; 272 overlap 5 ch0.39; 277 WAKES
+== cooldowns after 180 s (cds.py)
+key 1 blow 240: AvengingWrath@240(+0) Avatar@250(+10) ShadowBlades@260(+20) Ascendance@286(+46) Avatar@315(+75)
+key 2 blow 278: AvengingWrath@279(+0) Avatar@286(+7) Ascendance@292(+13) ShadowBlades@299(+20)
+key 3 blow 287: AvengingWrath@288(+1) ShadowBlades@291(+3) Ascendance@292(+4) Avatar@295(+8)
+key 4 blow 285: Avatar@216(-69) AvengingWrath@286(+1) ShadowBlades@288(+2) Ascendance@294(+8) Avatar@306(+20)
+key 5 blow 329: Avatar@235(-94) AvengingWrath@254(-75) ShadowBlades@269(-59)
+key 6 blow 242: AvengingWrath@242(+0) Avatar@242(+0) ShadowBlades@252(+10) Ascendance@281(+40) Avatar@310(+68)
+key 7 blow None: AvengingWrath@249(-) Avatar@250(-) Ascendance@251(-) ShadowBlades@263(-)
+key 8 blow 284: ShadowBlades@181(-103) AvengingWrath@285(+0) Avatar@295(+11) ShadowBlades@295(+11) Ascendance@296(+11)
+== the first blow (table.py)
+key pull  offer->blow wakes->blow(ref 1239490 end +)  carried n hp%  killed_beside_M  tank_low40 deaths60 wipe60
+1 1 239.5 offer 24.4 6 awake 5.4 fd 0.4 n 5 hp 85 kill 81 low 65 [] 
+2 4 277.7 offer 49.0 6 awake 30.6 fd 0.6 n 4 hp 83 kill 43 low 30 [] 
+3 2 287.2 offer 18.7 6 awake -0.0 fd 0.0 n 5 hp 81 kill 34 low 21 [29] 
+4 5 284.8 offer 35.2 6 awake 16.3 fd 0.6 n 4 hp 71 kill 40 low 63 [] 
+5 3 328.6 offer 23.2 6 awake 4.4 fd 0.0 n 5 hp 84 kill 7 low 59 [] 
+6 6 241.6 offer 20.4 6 awake 1.0 fd 0.2 n 5 hp 82 kill 71 low 35 [] 
+7 no boss fight
+8 8 283.8 offer 25.9 6 awake 6.8 fd 0.6 n 5 hp 85 kill 47 low 65 [17] 
+== what held the boss (hold.py)
+KEY 1
+  230.1 overlap  n5 ch0.33 add-1.00 max-1.00 kill82 sum low87.58259582519531 tank100.00000762939453
+  239.6 boss_joined  n5 ch-1.00 add-1.00 max-1.00 kill-1 sum low tank100
+  239.6 joined  n5 ch-1.00 add-1.00 max-1.00 kill-1 sum low tank100
+  240.1 refused boss n6 ch-1.00 add-1.00 max-1.00 kill-1 sum low100 tank100.00000762939453
+  252.8 refused boss,member_health n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low50.05614471435547 tank89.00762176513672
+  253.9 refused boss n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low69.04517364501953 tank81.52411651611328
+  256.4 refused boss,member_health n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low56.1871337890625 tank71.71672821044922
+  258.4 refused boss n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low65.47395324707031 tank100
+  258.9 refused boss,member_health n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low59.72465896606445 tank100
+  259.4 refused boss n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low65.11209869384766 tank100
+  273.5 refused boss,member_health n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low58.65446472167969 tank100
+  275.0 refused boss n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low82.55648040771484 tank100
+  275.6 refused boss,member_health n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low50.81369400024414 tank100
+  277.1 refused boss n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low80.71194458007812 tank100
+  288.7 refused boss,member_health n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low37.70915222167969 tank100
+  289.7 refused boss n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low60.99940490722656 tank100
+  291.2 refused boss,tank_health n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low71.04197692871094 tank69.0800552368164
+  291.7 refused boss n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low63.51782989501953 tank85.6228256225586
+  311.4 refused boss,member_health n3 ch-1.00 add-1.00 max-1.00 kill-1 sum low59.77973556518555 tank100
+  311.9 refused boss n3 ch-1.00 add-1.00 max-1.00 kill-1 sum low92.70372009277344 tank100
+  313.5 refused boss,member_health n2 ch-1.00 add-1.00 max-1.00 kill-1 sum low51.24684143066406 tank100.00000762939453
+  314.5 refused boss n2 ch-1.00 add-1.00 max-1.00 kill-1 sum low61.519309997558594 tank100.00000762939453
+  316.0 refused boss,member_health n2 ch-1.00 add-1.00 max-1.00 kill-1 sum low29.0814266204834 tank100
+  316.5 refused boss n2 ch-1.00 add-1.00 max-1.00 kill-1 sum low66.31304931640625 tank100
+   fights: Timid Treehopper 254924 225-225 | The Hoardmonger 241812 239-
+KEY 2
+  202.3 refused member_health n5 ch-1.00 add-1.00 max-1.00 kill-1 sum low56.93827438354492 tank100
+  202.8 refused 0:none_left n5 ch-1.00 add-1.00 max-1.00 kill-1 sum low92.65067291259766 tank100
+  203.8 refused member_health n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low53.072696685791016 tank86.99476623535156
+  204.3 refused 0:none_left n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low77.94026184082031 tank86.65898895263672
+  211.3 walk_on  n2 ch-1.00 add-1.00 max-1.00 kill-1 sum low100 tank99.92659759521484
+  218.4 dead  n2 ch-1.00 add-1.00 max-1.00 kill-1 sum low tank100
+  218.9 not_asked no_pack nNone ch-1.00 add-1.00 max-1.00 kill-1 sum low tank
+  220.4 not_asked gathers nNone ch-1.00 add-1.00 max-1.00 kill-1 sum low tank
+  251.7 refused off_tank n5 ch-1.00 add-1.00 max-1.00 kill-1 sum low100 tank100
+  252.2 too_heavy  n5 ch0.46 add0.08 max0.45 kill97 sumFalse low tank
+  252.2 refused 4294967295:boss_projection n5 ch0.46 add-1.00 max-1.00 kill97 sum low100 tank100
+  254.3 overlap  n5 ch0.45 add-1.00 max-1.00 kill94 sum low100 tank100
+  278.0 boss_joined  n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low tank76.1200942993164
+  278.0 joined  n5 ch-1.00 add-1.00 max-1.00 kill-1 sum low tank76.1200942993164
+  278.5 refused boss n5 ch-1.00 add-1.00 max-1.00 kill-1 sum low99.92707824707031 tank76.1200942993164
+  281.0 refused boss,tank_health n5 ch-1.00 add-1.00 max-1.00 kill-1 sum low99.69750213623047 tank47.01585388183594
+  283.5 refused boss n5 ch-1.00 add-1.00 max-1.00 kill-1 sum low99.92533111572266 tank100
+  292.2 refused boss,tank_health n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low66.4019775390625 tank69.10906219482422
+  293.2 refused boss n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low88.98760986328125 tank84.2579574584961
+  295.2 refused boss,tank_health n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low76.49259948730469 tank66.66818237304688
+  295.7 refused boss n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low77.4056396484375 tank100
+  297.2 refused boss,member_health n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low59.01771926879883 tank86.68104553222656
+  297.7 refused boss n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low80.94508361816406 tank89.26238250732422
+  311.9 refused boss,member_health n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low59.61429214477539 tank75.7682113647461
+  312.9 refused boss n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low88.22824096679688 tank80.95819091796875
+  316.4 refused boss,tank_health n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low64.37248229980469 tank69.55236053466797
+  316.9 refused boss n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low100 tank100
+  323.4 refused boss,tank_health n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low99.8955307006836 tank65.36289978027344
+  323.9 refused boss n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low100 tank94.96285247802734
+  326.0 refused boss,tank_health n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low100 tank69.00868225097656
+  326.5 refused boss n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low100 tank100
+  327.0 refused boss,member_health n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low32.56081771850586 tank100
+  329.5 refused boss n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low80.69348907470703 tank100
+   fights: Curious Yearling 241809 226-267 | Curious Yearling 241809 226-289 | Territorial Matriarch 241808 226- | Earthwhisper Tender 241814 226- | Thornclaw Gatherer 241813 226- | Snake 254923 227-227 | Snake 254923 246-246 | Timid Treehopper 254924 247-247 | Timid Treehopper 254924 256-256 | The Hoardmonger 241812 278-
+KEY 3
+  217.1 not_asked no_pack nNone ch-1.00 add-1.00 max-1.00 kill-1 sum low tank
+  234.7 not_asked gathers nNone ch-1.00 add-1.00 max-1.00 kill-1 sum low tank
+  278.7 overlap  n5 ch0.30 add-1.00 max-1.00 kill74 sum low80.73029327392578 tank100.00000762939453
+  287.8 boss_joined  n5 ch-1.00 add-1.00 max-1.00 kill-1 sum low tank100
+  287.8 joined  n5 ch-1.00 add-1.00 max-1.00 kill-1 sum low tank100
+  288.3 refused boss n6 ch-1.00 add-1.00 max-1.00 kill-1 sum low90.54785919189453 tank90.30196380615234
+  291.3 refused boss,off_tank n6 ch-1.00 add-1.00 max-1.00 kill-1 sum low98.60838317871094 tank100
+  291.8 refused boss n6 ch-1.00 add-1.00 max-1.00 kill-1 sum low98.60838317871094 tank100
+  293.8 refused boss,off_tank n5 ch-1.00 add-1.00 max-1.00 kill-1 sum low98.60838317871094 tank100
+  298.4 refused boss,tank_health,member_health,off_tank n5 ch-1.00 add-1.00 max-1.00 kill-1 sum low58.71378707885742 tank67.8157730102539
+  298.9 refused boss,member_health,off_tank n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low59.38428497314453 tank100
+  300.4 refused boss,tank_health,off_tank n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low86.97030639648438 tank61.149559020996094
+  300.9 refused boss,off_tank n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low88.79415893554688 tank94.67982482910156
+  304.4 refused boss,member_health,off_tank n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low54.76667022705078 tank100
+  305.9 refused boss,off_tank n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low74.45085144042969 tank91.54534149169922
+  312.0 refused boss,member_health,off_tank n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low13.628178596496582 tank100
+  315.0 refused boss,tank_health,member_health,off_tank n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low30.585044860839844 tank69.42742919921875
+  316.0 refused boss,member_health,off_tank n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low34.66291046142578 tank100
+  316.5 not_asked recovery nNone ch-1.00 add-1.00 max-1.00 kill-1 sum low tank
+   fights: Starvation Effigy 245567 208-217 | Curious Yearling 241809 253-294 | Curious Yearling 241809 253-298 | Territorial Matriarch 241808 253- | Earthwhisper Tender 241814 253- | Thornclaw Gatherer 241813 253- | Timid Treehopper 254924 256-256 | Timid Treehopper 254924 271-271 | The Hoardmonger 241812 287-
+KEY 4
+  221.0 walk_on  n1 ch-1.00 add-1.00 max-1.00 kill-1 sum low99.69750213623047 tank99.9414291381836
+  231.1 fight_long  n1 ch-1.00 add-1.00 max-1.00 kill-1 sum low tank100
+  231.6 not_asked gathers nNone ch-1.00 add-1.00 max-1.00 kill-1 sum low tank
+  261.4 too_heavy  n6 ch0.50 add0.10 max0.35 kill102 sumFalse low tank
+  266.5 refused 4294967295:boss_projection n6 ch0.48 add-1.00 max-1.00 kill98 sum low100 tank100
+  275.1 overlap  n5 ch0.42 add-1.00 max-1.00 kill83 sum low100 tank97.64159393310547
+  285.2 boss_joined  n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low tank100
+  285.2 joined  n5 ch-1.00 add-1.00 max-1.00 kill-1 sum low tank100
+  285.7 refused boss n5 ch-1.00 add-1.00 max-1.00 kill-1 sum low100 tank100
+  297.3 refused boss,tank_health n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low92.5174331665039 tank62.682403564453125
+  297.8 refused boss n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low96.2499008178711 tank100
+  308.8 refused boss,tank_health n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low88.9244613647461 tank69.42261505126953
+  309.3 refused boss n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low88.9244613647461 tank73.16827392578125
+  322.5 refused boss,member_health n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low57.143123626708984 tank100
+  323.0 refused boss n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low61.98506164550781 tank100
+   fights: Snake 254923 236-236 | Curious Yearling 241809 238-292 | Snake 254923 239-239 | Snake 254923 241-241 | Earthwhisper Tender 241814 242- | Curious Yearling 241809 243-284 | Thornclaw Gatherer 241813 243- | Territorial Matriarch 241808 243- | Timid Treehopper 254924 248-248 | Spirit of Hunger 245855 254-255 | Snake 254923 255-255 | Timid Treehopper 254924 261-261 | The Hoardmonger 241812 285-
+KEY 5
+  217.2 refused member_health n7 ch-1.00 add-1.00 max-1.00 kill-1 sum low58.4141731262207 tank92.13427734375
+  218.2 refused 0:none_left n7 ch-1.00 add-1.00 max-1.00 kill-1 sum low93.16698455810547 tank100
+  227.8 refused member_health n7 ch-1.00 add-1.00 max-1.00 kill-1 sum low46.67147445678711 tank100.00000762939453
+  230.8 refused 0:none_left n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low71.70051574707031 tank100
+  239.9 refused fought_short n2 ch-1.00 add-1.00 max-1.00 kill-1 sum low83.48290252685547 tank88.3286361694336
+  241.9 refused tank_health,member_health,fought_short n2 ch-1.00 add-1.00 max-1.00 kill-1 sum low47.74289321899414 tank66.40985107421875
+  242.4 refused member_health,fought_short n2 ch-1.00 add-1.00 max-1.00 kill-1 sum low51.67172622680664 tank100
+  244.9 refused 0:none_left n1 ch-1.00 add-1.00 max-1.00 kill-1 sum low73.61685180664062 tank100
+  294.4 not_asked gathers nNone ch-1.00 add-1.00 max-1.00 kill-1 sum low tank
+  318.7 overlap  n5 ch0.42 add-1.00 max-1.00 kill82 sum low99.92707824707031 tank100
+  328.7 boss_joined  n5 ch-1.00 add-1.00 max-1.00 kill-1 sum low tank100
+  328.7 joined  n5 ch-1.00 add-1.00 max-1.00 kill-1 sum low tank100
+  329.2 refused boss n6 ch-1.00 add-1.00 max-1.00 kill-1 sum low100 tank100
+   fights: Spirit of Hunger 245855 203-294 | Starvation Effigy 245567 209-219 | Starvation Effigy 245567 219-230 | Starvation Effigy 245567 233-244 | Starvation Effigy 245567 258-266 | Starvation Effigy 245567 284-294 | Curious Yearling 241809 301-334 | Earthwhisper Tender 241814 301- | Curious Yearling 241809 301- | Thornclaw Gatherer 241813 301- | Territorial Matriarch 241808 301- | Snake 254923 310-310 | Timid Treehopper 254924 318-318 | The Hoardmonger 241812 329-
+KEY 6
+  207.3 fight_long  n2 ch-1.00 add-1.00 max-1.00 kill-1 sum low tank100
+  207.8 not_asked gathers nNone ch-1.00 add-1.00 max-1.00 kill-1 sum low tank
+  230.6 overlap  n5 ch0.36 add-1.00 max-1.00 kill82 sum low90.76750946044922 tank100
+  242.2 boss_joined  n5 ch-1.00 add-1.00 max-1.00 kill-1 sum low tank100
+  242.2 joined  n5 ch-1.00 add-1.00 max-1.00 kill-1 sum low tank100
+  242.7 refused boss,tank_health n6 ch-1.00 add-1.00 max-1.00 kill-1 sum low100 tank61.74847412109375
+  243.2 refused boss n6 ch-1.00 add-1.00 max-1.00 kill-1 sum low100 tank90.49935150146484
+  246.7 refused boss,tank_health,off_tank n9 ch-1.00 add-1.00 max-1.00 kill-1 sum low86.31428527832031 tank50.8272590637207
+  247.2 refused boss,off_tank n9 ch-1.00 add-1.00 max-1.00 kill-1 sum low86.31428527832031 tank77.33295440673828
+  251.3 refused boss,member_health,off_tank n8 ch-1.00 add-1.00 max-1.00 kill-1 sum low45.19487762451172 tank100
+  252.3 refused boss,off_tank n8 ch-1.00 add-1.00 max-1.00 kill-1 sum low77.88819885253906 tank100
+  254.8 refused boss,tank_health,off_tank n8 ch-1.00 add-1.00 max-1.00 kill-1 sum low61.47178649902344 tank68.67607116699219
+  255.3 refused boss,off_tank n8 ch-1.00 add-1.00 max-1.00 kill-1 sum low85.7095718383789 tank100.00000762939453
+  256.8 refused boss,tank_health,off_tank n8 ch-1.00 add-1.00 max-1.00 kill-1 sum low62.31386184692383 tank40.25539779663086
+  257.4 refused boss,tank_health,member_health,off_tank n7 ch-1.00 add-1.00 max-1.00 kill-1 sum low40.77678680419922 tank67.70828247070312
+  257.9 refused boss,member_health,off_tank n7 ch-1.00 add-1.00 max-1.00 kill-1 sum low29.602130889892578 tank100
+  258.9 refused boss n7 ch-1.00 add-1.00 max-1.00 kill-1 sum low76.762451171875 tank84.06204986572266
+  259.4 refused boss,member_health n7 ch-1.00 add-1.00 max-1.00 kill-1 sum low55.80000686645508 tank73.50738525390625
+  259.9 refused boss,tank_health,member_health n7 ch-1.00 add-1.00 max-1.00 kill-1 sum low48.687538146972656 tank49.541507720947266
+  262.0 refused boss,member_health n7 ch-1.00 add-1.00 max-1.00 kill-1 sum low55.70405578613281 tank84.19216918945312
+  263.5 refused boss n7 ch-1.00 add-1.00 max-1.00 kill-1 sum low65.8603744506836 tank96.02963256835938
+  278.6 refused boss,member_health n7 ch-1.00 add-1.00 max-1.00 kill-1 sum low24.0653133392334 tank98.99309539794922
+  279.1 refused boss n7 ch-1.00 add-1.00 max-1.00 kill-1 sum low60.31136703491211 tank100
+  280.6 refused boss,member_health n7 ch-1.00 add-1.00 max-1.00 kill-1 sum low45.17363739013672 tank100
+  282.2 refused boss n7 ch-1.00 add-1.00 max-1.00 kill-1 sum low82.88893127441406 tank100
+  282.7 refused boss,member_health n7 ch-1.00 add-1.00 max-1.00 kill-1 sum low36.85792541503906 tank100
+  286.7 refused boss n7 ch-1.00 add-1.00 max-1.00 kill-1 sum low62.337921142578125 tank81.41909790039062
+  287.2 refused boss,tank_health n7 ch-1.00 add-1.00 max-1.00 kill-1 sum low63.21678161621094 tank59.216854095458984
+  287.7 refused boss n7 ch-1.00 add-1.00 max-1.00 kill-1 sum low62.56270217895508 tank91.05481719970703
+  295.8 refused boss,tank_health n7 ch-1.00 add-1.00 max-1.00 kill-1 sum low83.91800689697266 tank65.69786834716797
+  296.3 refused boss n7 ch-1.00 add-1.00 max-1.00 kill-1 sum low97.88206481933594 tank98.5321273803711
+  304.9 refused boss,member_health n7 ch-1.00 add-1.00 max-1.00 kill-1 sum low51.835784912109375 tank100
+  306.4 refused boss n7 ch-1.00 add-1.00 max-1.00 kill-1 sum low60.020103454589844 tank100
+  306.9 refused boss,member_health n7 ch-1.00 add-1.00 max-1.00 kill-1 sum low59.8659782409668 tank100
+  307.4 refused boss n7 ch-1.00 add-1.00 max-1.00 kill-1 sum low74.26324462890625 tank100
+  318.6 refused boss,member_health n7 ch-1.00 add-1.00 max-1.00 kill-1 sum low59.04184341430664 tank100.00000762939453
+  319.1 refused boss n7 ch-1.00 add-1.00 max-1.00 kill-1 sum low75.73385620117188 tank100.00000762939453
+  320.6 refused boss,member_health n6 ch-1.00 add-1.00 max-1.00 kill-1 sum low53.06726837158203 tank100
+  322.1 refused boss n6 ch-1.00 add-1.00 max-1.00 kill-1 sum low75.9397201538086 tank100
+  322.6 refused boss,member_health n6 ch-1.00 add-1.00 max-1.00 kill-1 sum low59.65170669555664 tank100
+  323.6 refused boss n6 ch-1.00 add-1.00 max-1.00 kill-1 sum low61.460609436035156 tank75.81719207763672
+  324.1 refused boss,member_health n6 ch-1.00 add-1.00 max-1.00 kill-1 sum low42.08274841308594 tank70.78404235839844
+  326.1 refused boss,tank_health,member_health n6 ch-1.00 add-1.00 max-1.00 kill-1 sum low34.08734130859375 tank53.65989303588867
+  327.6 refused boss,member_health n6 ch-1.00 add-1.00 max-1.00 kill-1 sum low56.87907409667969 tank100.00000762939453
+  329.1 refused boss,tank_health,member_health n6 ch-1.00 add-1.00 max-1.00 kill-1 sum low29.339635848999023 tank65.78932189941406
+  329.6 refused boss,member_health n6 ch-1.00 add-1.00 max-1.00 kill-1 sum low6.518327713012695 tank100
+   fights: Snake 254923 203-203 | Snake 254923 204-204 | Earthwhisper Tender 241814 206- | Starvation Effigy 245567 207-213 | Thornclaw Gatherer 241813 208-319 | Curious Yearling 241809 208-257 | Territorial Matriarch 241808 208-330 | Snake 254923 210-210 | Curious Yearling 241809 210-251 | Timid Treehopper 254924 230-230 | Snake 254923 240-240 | The Hoardmonger 241812 242- | Keen-Eyed Striker 241816 246- | Keen-Eyed Striker 241816 246- | Keen-Eyed Striker 241816 246-
+KEY 7
+  227.8 not_asked no_pack nNone ch-1.00 add-1.00 max-1.00 kill-1 sum low tank
+  228.4 not_asked walks_to_pull nNone ch-1.00 add-1.00 max-1.00 kill-1 sum low tank
+  237.9 refused nobody_fights n0 ch-1.00 add-1.00 max-1.00 kill-1 sum low100 tank100.00000762939453
+  238.4 refused 7:projection n1 ch1.00 add-1.00 max-1.00 kill-1 sum low100 tank77.04200744628906
+  239.4 overlap  n1 ch0.37 add0.00 max-1.00 kill180 sum low100 tank77.067138671875
+  250.1 joined  n1 ch-1.00 add-1.00 max-1.00 kill-1 sum low tank100
+  250.6 refused 0:none_left n6 ch-1.00 add-1.00 max-1.00 kill-1 sum low84.30738067626953 tank100
+  280.3 refused member_health n6 ch-1.00 add-1.00 max-1.00 kill-1 sum low30.42986297607422 tank100
+  282.9 refused 0:none_left n6 ch-1.00 add-1.00 max-1.00 kill-1 sum low68.55149841308594 tank100
+  301.1 refused member_health n6 ch-1.00 add-1.00 max-1.00 kill-1 sum low49.4800910949707 tank80.66889953613281
+  302.1 refused 0:none_left n6 ch-1.00 add-1.00 max-1.00 kill-1 sum low89.95780944824219 tank96.71324157714844
+  305.1 refused member_health n5 ch-1.00 add-1.00 max-1.00 kill-1 sum low45.617698669433594 tank89.37200164794922
+  305.7 refused 0:none_left n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low98.41426849365234 tank93.41424560546875
+  307.2 refused member_health n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low22.43436622619629 tank94.9524917602539
+  309.2 not_asked recovery nNone ch-1.00 add-1.00 max-1.00 kill-1 sum low tank
+   fights: Territorial Matriarch 241808 238-305 | Earthwhisper Tender 241814 241-310 | Spirit of Hunger 245855 241- | Thornclaw Gatherer 241813 241-326 | Thornclaw Gatherer 241813 243-319 | Starvation Effigy 245567 247-261 | Starvation Effigy 245567 271-295 | Starvation Effigy 245567 297-305 | Starvation Effigy 245567 322-
+KEY 8
+  221.0 refused member_health n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low47.12442398071289 tank100.00000762939453
+  224.5 refused 0:none_left n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low75.82141876220703 tank100.00000762939453
+  238.1 not_asked no_pack nNone ch-1.00 add-1.00 max-1.00 kill-1 sum low tank
+  238.6 not_asked gathers nNone ch-1.00 add-1.00 max-1.00 kill-1 sum low tank
+  272.5 overlap  n5 ch0.39 add-1.00 max-1.00 kill80 sum low100 tank100
+  284.1 boss_joined  n5 ch-1.00 add-1.00 max-1.00 kill-1 sum low tank100.00000762939453
+  284.1 joined  n5 ch-1.00 add-1.00 max-1.00 kill-1 sum low tank100.00000762939453
+  284.6 refused boss,member_health,off_tank n6 ch-1.00 add-1.00 max-1.00 kill-1 sum low50.14862060546875 tank100
+  285.6 refused boss,member_health n6 ch-1.00 add-1.00 max-1.00 kill-1 sum low50.14862060546875 tank99.70577239990234
+  286.1 refused boss,off_tank n6 ch-1.00 add-1.00 max-1.00 kill-1 sum low66.37789154052734 tank88.76339721679688
+  286.6 refused boss n6 ch-1.00 add-1.00 max-1.00 kill-1 sum low66.37789154052734 tank86.37500762939453
+  293.1 refused boss,tank_health,member_health n6 ch-1.00 add-1.00 max-1.00 kill-1 sum low43.665470123291016 tank67.31785583496094
+  293.7 refused boss n6 ch-1.00 add-1.00 max-1.00 kill-1 sum low76.04008483886719 tank91.99544525146484
+  295.2 refused boss,member_health n5 ch-1.00 add-1.00 max-1.00 kill-1 sum low55.561431884765625 tank95.48304748535156
+  296.2 refused boss,member_health,off_tank n5 ch-1.00 add-1.00 max-1.00 kill-1 sum low46.949214935302734 tank100
+  299.7 refused boss,member_health n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low56.06328201293945 tank97.30537414550781
+  300.2 refused boss,member_health,off_tank n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low42.02949142456055 tank83.77433013916016
+  300.7 not_asked recovery nNone ch-1.00 add-1.00 max-1.00 kill-1 sum low tank
+  305.8 refused boss n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low71.78607940673828 tank100
+  322.9 refused boss,member_health n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low38.219879150390625 tank100
+  323.4 refused boss n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low84.36820983886719 tank99.99999237060547
+  325.0 refused boss,member_health n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low50.96208572387695 tank99.99999237060547
+  326.0 refused boss n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low62.85673522949219 tank99.99999237060547
+  330.0 refused boss,tank_health n4 ch-1.00 add-1.00 max-1.00 kill-1 sum low84.95491027832031 tank65.47809600830078
+   fights: Starvation Effigy 245567 212-229 | Curious Yearling 241809 251-294 | Curious Yearling 241809 251-297 | Territorial Matriarch 241808 251- | Earthwhisper Tender 241814 251- | Thornclaw Gatherer 241813 251- | Timid Treehopper 254924 253-253 | Timid Treehopper 254924 271-271 | The Hoardmonger 241812 284-
+== Spirits and Strikers woken, nearest members now / 3 s before (near.py)
+1 117.1 245855 229 (4120, -5124) [(50.5, 72.4, 'DK'), (63.0, 87.4, 'War'), (64.4, 88.4, 'Rog')]
+2 135.7 245855 229 (4120, -5124) [(49.5, 72.9, 'DK'), (86.9, 107.8, 'Pal'), (130.9, 150.9, 'Sha')]
+3 128.3 245855 229 (4120, -5124) [(48.3, 71.3, 'DK'), (60.6, 96.3, 'Pal'), (87.2, 110.4, 'Rog')]
+4 132.5 245855 229 (4120, -5124) [(47.0, 69.8, 'DK'), (89.7, 107.4, 'Pal'), (135.7, 156.3, 'Rog')]
+4 254.2 245855 187 (4163, -5089) [(31.2, 31.1, 'Pal'), (59.9, 46.9, 'Sha'), (71.1, 43.5, 'DK')]
+5 161.1 245855 229 (4120, -5124) [(49.4, 72.2, 'DK'), (61.5, 62.9, 'Rog'), (69.3, 87.8, 'Pal')]
+5 202.9 245855 187 (4166, -5127) [(23.0, 25.1, 'War'), (23.1, 25.1, 'Pal'), (25.6, 25.3, 'Rog')]
+6 123.6 245855 229 (4120, -5124) [(47.8, 71.6, 'DK'), (66.1, 99.4, 'Rog'), (72.0, 92.8, 'Sha')]
+6 246.3 241816 195 (4219, -5145) [(54.3, 27.3, 'Sha'), (83.9, 56.9, 'Pal'), (106.4, 106.4, 'DK')]
+6 246.3 241816 191 (4214, -5146) [(55.4, 26.1, 'Sha'), (84.7, 57.9, 'Pal'), (107.7, 107.7, 'DK')]
+6 246.3 241816 190 (4217, -5141) [(59.0, 30.9, 'Sha'), (88.5, 61.6, 'Pal'), (111.1, 111.1, 'DK')]
+7 114.0 245855 200 (4249, -5166) [(13.7, 28.5, 'DK'), (24.7, 25.8, 'Rog'), (29.6, 25.4, 'Pal')]
+7 130.3 245855 229 (4120, -5124) [(50.4, 69.6, 'DK'), (69.6, 111.2, 'Pal'), (80.2, 101.8, 'War')]
+7 241.1 245855 229 (4120, -5124) [(45.2, 63.7, 'DK'), (55.3, 73.6, 'Pal'), (56.6, 110.5, 'Rog')]
+8 155.5 245855 229 (4120, -5124) [(50.7, 72.9, 'DK'), (77.7, 98.9, 'Pal'), (93.1, 117.9, 'Sha')]
+== deaths to 330 s
+w5.sqlite [0, 0, 1, 0, 0, 0, 7, 2]

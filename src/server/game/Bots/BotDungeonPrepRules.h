@@ -94,10 +94,11 @@ namespace BotDungeonPrepRules
 
     /// Whether a creature the party fights keeps the puller until it has taken it: it attacks somebody else (\a attacks, \a attacksPuller)
     /// and comes to the puller that does. One that attacks nobody hits no member meanwhile, and a \a sessile one is held by no tank: the
-    /// others kill it where it stands.
-    constexpr bool OffTank(bool attacks, bool attacksPuller, bool sessile)
+    /// others kill it where it stands. One of the pack carried into the next boss that casts at a member from range (\a carriedCasts) is fought
+    /// there with him: the puller cannot bring it by waiting.
+    constexpr bool OffTank(bool attacks, bool attacksPuller, bool sessile, bool carriedCasts = false)
     {
-        return attacks && !attacksPuller && !sessile;
+        return attacks && !attacksPuller && !sessile && !carriedCasts;
     }
 
     /// The puller's and the other members' health at which a leftover is walked away from: the next stand's projection

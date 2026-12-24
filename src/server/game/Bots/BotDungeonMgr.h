@@ -896,6 +896,8 @@ private:
             /// The puller fights what its walk to a gate's spawn woke, with no route pull left before the boss: members it does not attack
             /// go on with the uses (`BotGateRules::WalkFight`).
             bool WalkFight = false;
+            /// The route's fight ends (`BotGateRules::FightEnds`): members it does not attack go to the spawns.
+            bool FightEnds = false;
         };
         GateState Gates;
 

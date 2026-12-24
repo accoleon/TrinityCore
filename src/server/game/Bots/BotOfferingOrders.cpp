@@ -17,6 +17,7 @@
 
 
 #include "BotOfferingOrders.h"
+#include "BotAggroMap.h"
 #include "BotCarryOrders.h"
 #include "BotDungeonMgrInternal.h"
 #include "BotDungeonRoute.h"
@@ -41,6 +42,8 @@ namespace
     constexpr float FIGHT_LINK_YD = 15.0f;
     // A fight the party is not projected to live through is worth any longer way.
     constexpr double UNFIT_FIGHT_SEC = 600.0;
+    // How much longer the puller's way round a creature may be than the straight one.
+    constexpr float TRIP_ROUND_YD = 40.0f;
 
     /// A walk of the puller's trip: its navmesh path, the straight line where there is none in one piece.
     struct Leg
@@ -182,6 +185,20 @@ BotOfferingOrders::Choice BotOfferingOrders::Pick(Player* puller, BotDungeonMgr:
     if (controller && spendsAt && from.size() > 1 && std::all_of(from.begin(), from.end(), [&](std::size_t i) { return parts[i] == BotGateRules::Part::Gathers; }))
     {
         std::map<std::vector<std::size_t>, double> known;
+        // No fight of a trip: the pack carried into the boss, which is drawn next either way, and a patrol, which walks on.
+        std::vector<bool> passed;
+        std::vector<BotDungeonRoute::Threat> strange;
+        for (std::size_t i = 0; i < threats.size(); ++i)
+        {
+            passed.push_back(BotCarryOrders::IntoOf(run, creatures[i]) != 0 || BotAggroMap::IsPatrol(creatures[i]));
+            if (!passed.back())
+                strange.push_back(threats[i]);
+        }
+        // The puller's walk goes round what stands beside the way (`BotCarryOrders::WaypointRound`).
+        auto const goesRound = [&strange](Position const& a, Position const& b)
+        {
+            return BotGateRules::ClearWay(a.GetPositionX(), a.GetPositionY(), b.GetPositionX(), b.GetPositionY(), strange, TRIP_ROUND_YD);
+        };
         std::vector<BotGateRules::Trip> trips;
         std::ostringstream text;
         for (std::size_t const spawn : from)
@@ -190,12 +207,15 @@ BotOfferingOrders::Choice BotOfferingOrders::Pick(Player* puller, BotDungeonMgr:
             Leg const there = LegOf(puller, puller->GetPosition(), at), back = LegOf(puller, at, *spendsAt);
             std::vector<std::size_t> on;
             BotGateRules::Trip trip;
+            bool const thereRound = goesRound(puller->GetPosition(), at), backRound = goesRound(at, *spendsAt);
             for (std::size_t i = 0; i < threats.size(); ++i)
             {
-                bool const met = there.Meets(threats[i]);
+                if (passed[i])
+                    continue;
+                bool const met = !thereRound && there.Meets(threats[i]);
                 if (met)
                     trip.Cost += threats[i].Weight;
-                if (met || back.Meets(threats[i]))
+                if (met || (!backRound && back.Meets(threats[i])))
                     on.push_back(i);
             }
             trip.Yd = there.Yd + back.Yd;

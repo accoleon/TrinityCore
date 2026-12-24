@@ -419,6 +419,7 @@ public:
         /// In a keystone run the tank brings the next route pull to the fight while it stands within this many yards of it and
         /// the two together are projected to be survived (`BotGatherCapacity::FitsBeside`). 0: one pull after another.
         float OverlapPullYards = 0.0f; // Bot.Dungeon.OverlapPullYards
+        float CarriedBossMaxChance = 0.0f; // Bot.Dungeon.CarriedBossMaxChance
         /// In a keystone run a gather holds at most this many creatures, the ones still fought counted by the share of
         /// their health; its first pull is always taken. 0: no bound. A run's own value (`.bots dungeon gathermax`) wins.
         uint32 GatherMaxCreatures = 0; // Bot.Dungeon.GatherMaxCreatures

@@ -104,12 +104,13 @@ namespace BotCarryRules
     /// first (\a summoner): the projection counts none of those, and the party cannot turn from the boss to each. It does beside one that is
     /// dead before it summons again (`SummonsNoMore`) when the whole chance is at most BESIDE_LAST_CHANCE. Nor when the whole
     /// projected \a chance of a death until the pack is dead, the boss's own part included, is past BESIDE_MAX_CHANCE: a boss that is
-    /// dangerous by itself waits until the pack is dead.
+    /// dangerous by itself waits until the pack is dead. \a maxChance: the bound for a pack the guide's plan brings to this very boss
+    /// (`Bot.Dungeon.CarriedBossMaxChance`).
     constexpr double BESIDE_MAX_CHANCE = 0.35;
     constexpr double BESIDE_LAST_CHANCE = 0.05;
-    constexpr bool BeginsBeside(bool fits, bool summoner, double chance, bool summonsNoMore = false)
+    constexpr bool BeginsBeside(bool fits, bool summoner, double chance, bool summonsNoMore = false, double maxChance = BESIDE_MAX_CHANCE)
     {
-        return fits && chance <= (!summoner ? BESIDE_MAX_CHANCE : summonsNoMore ? BESIDE_LAST_CHANCE : -1.0);
+        return fits && chance <= (!summoner ? maxChance : summonsNoMore ? BESIDE_LAST_CHANCE : -1.0);
     }
     /// Whether the summoners of a fight are dead before the next of them summons, \a nextMs from now (below 0: not known): the fight is over in
     /// \a killSec, SUMMON_SPARE_SEC sooner. Not while a creature they summoned lives (\a summoned).

@@ -267,6 +267,7 @@ TEST_CASE("BotDungeonPrepRules: only a creature the puller can take off a member
     // One in combat with the party that attacks nobody, and one that never leaves its place whoever it attacks.
     REQUIRE_FALSE(OffTank(false, false, false));
     REQUIRE_FALSE(OffTank(true, false, true));
+    REQUIRE_FALSE(OffTank(true, false, false, true));
 }
 
 TEST_CASE("BotDungeonPrepRules: the creatures of the pack nobody has drawn are let go as the puller leaves the fight", "[bots][dungeonprep]")

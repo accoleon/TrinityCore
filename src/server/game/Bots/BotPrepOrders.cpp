@@ -328,13 +328,17 @@ bool BotPrepOrders::BossHolds(BotInstanceController& controller, Player* tank, R
     if (chance)
         *chance = fit.Chance;
     Summons const summons = SummonsOf(fighting);
+    // A pack the guide's plan brings to this boss, and nothing else beside it.
+    bool const planned = std::all_of(fighting.begin(), fighting.end(), [&](Creature const* creature)
+        { return !creature->IsAlive() || BotCarryOrders::IntoOf(run, creature) == boss->GetEntry(); });
+    double const maxChance = planned ? std::max<double>(BotCarryRules::BESIDE_MAX_CHANCE, sBotConfig->Dungeon.CarriedBossMaxChance) : BotCarryRules::BESIDE_MAX_CHANCE;
     if (BotCarryRules::BeginsBeside(fit.Fits, summons.Summoner, fit.Chance,
-        BotCarryRules::SummonsNoMore(summons.Summoner && summons.Summoned, summons.NextMs, fit.KillSec)))
+        BotCarryRules::SummonsNoMore(summons.Summoner && summons.Summoned, summons.NextMs, fit.KillSec), maxChance))
         return true;
     if (PartyOf(controller, run).OverlapTooHeavy.insert(boss->GetGUID()).second)
         RunRow("pull", "leftover", tank, run.Group, run.InstanceId).Str("result", "too_heavy").UInt("boss", boss->GetEntry())
             .UInt("key_level", key).UInt("creatures", uint32(fighting.size())).Real("proj_kill_s", fit.KillSec).Real("chance", fit.Chance)
-            .Real("tank_chance", fit.TankChance).Real("added_chance", fit.Added).Real("saved_s", fit.SavedSec).Bool("summoner", summons.Summoner).Int("next_summon_ms", summons.NextMs).Emit();
+            .Real("tank_chance", fit.TankChance).Real("added_chance", fit.Added).Real("saved_s", fit.SavedSec).Real("max_chance", maxChance).Bool("summoner", summons.Summoner).Int("next_summon_ms", summons.NextMs).Emit();
     return false;
 }
 
@@ -789,7 +793,8 @@ void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMa
     for (Creature* const creature : fighting)
     {
         ++left.Creatures;
-        left.OffTank += BotDungeonPrepRules::OffTank(creature->GetVictim() != nullptr, creature->GetVictim() == tank, creature->IsSessile()) ? 1 : 0;
+        left.OffTank += BotDungeonPrepRules::OffTank(creature->GetVictim() != nullptr, creature->GetVictim() == tank, creature->IsSessile(),
+            creature->GetVictim() && BotCarryOrders::IntoOf(run, creature) && !creature->IsWithinMeleeRange(creature->GetVictim())) ? 1 : 0;
         left.Boss = left.Boss || IsEncounterBoss(creature);
         Party::LeftoverSample sample;
         sample.Health = creature->GetHealth();

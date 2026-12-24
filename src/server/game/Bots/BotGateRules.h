@@ -215,13 +215,60 @@ namespace BotGateRules
     /// The yards an errand may walk more than its party while the route's pulls lead. A spawn whose guard is up (\a guarded) has
     /// the longer bound \a guardYd: a guard that is not held or beaten to it takes what the spawn gives. Between two pulls
     /// (\a between) a member has the time for \a betweenYd: a spawn passed by is fetched later, while the whole party waits. While a
-    /// gather is drawn (\a drawing) every spawn has the short one: the member is due at the stand.
-    constexpr float DetourBound(bool drawing, bool guarded, bool between, float routeYd, float guardYd, float betweenYd)
+    /// gather is drawn (\a drawing) a spawn has the short one, because the member is due at the stand, but one due where the party
+    /// fought last (\a due, `DueHere`) has the longer: the member is at the stand soon after the puller, and nobody walks back for it.
+    constexpr float DetourBound(bool drawing, bool guarded, bool between, float routeYd, float guardYd, float betweenYd, bool due = false)
     {
         if (drawing)
-            return routeYd;
+            return due && betweenYd > routeYd ? betweenYd : routeYd;
         float const freeYd = between && betweenYd > routeYd ? betweenYd : routeYd;
         return guarded && guardYd > freeYd ? guardYd : freeYd;
+    }
+
+    /// Whether a gathering spawn at (\a x, \a y) is fetched from where the party fought last (\a fought): none of the places it goes to
+    /// next (\a later) is nearer to the spawn. Its stage of the route is over once the party leaves that place.
+    template <typename Place>
+    bool DueHere(float x, float y, Place const& fought, std::vector<Place> const& later)
+    {
+        float const yd = std::hypot(fought.X - x, fought.Y - y);
+        return std::none_of(later.begin(), later.end(), [&](Place const& place) { return std::hypot(place.X - x, place.Y - y) < yd; });
+    }
+
+    /// Whether the fight of a route pull ends: the creatures are dead in \a leftSec at the party's damage now (below 0: not known), within
+    /// FIGHT_ENDS_SEC, or twice that once it did (\a was), because the damage seen moves.
+    inline constexpr float FIGHT_ENDS_SEC = 8.0f;
+    constexpr bool FightEnds(bool was, bool fights, float leftSec)
+    {
+        return fights && leftSec >= 0.0f && leftSec <= (was ? 2.0f : 1.0f) * FIGHT_ENDS_SEC;
+    }
+    /// Whether a member leaves a fight that ends in \a leftSec for a spawn \a yd away: the fight is over by the time it is there.
+    inline constexpr float FIGHT_ENDS_SPARE_SEC = 1.0f;
+    constexpr bool LeavesFightEnd(float leftSec, float yd, float yardsPerSec)
+    {
+        return leftSec <= yd / (yardsPerSec > 1.0f ? yardsPerSec : 1.0f) + FIGHT_ENDS_SPARE_SEC;
+    }
+    /// The errand given in a fight that ends: one member at a time (\a away: one is out), the longest way first, because the party waits for that
+    /// one the longest; all of them in its last FIGHT_LAST_SEC.
+    inline constexpr float FIGHT_LAST_SEC = 2.0f;
+    inline std::vector<Errand> AtFightEnd(std::vector<Errand> errands, std::vector<Helper> const& helpers, std::vector<Site> const& sites, float leftSec, bool away)
+    {
+        if (leftSec <= FIGHT_LAST_SEC || errands.empty())
+            return errands;
+        if (away)
+            return {};
+        auto const yd = [&](Errand const& errand)
+        {
+            return std::hypot(sites[errand.Site].X - helpers[errand.Helper].X, sites[errand.Site].Y - helpers[errand.Helper].Y);
+        };
+        return { *std::max_element(errands.begin(), errands.end(), [&](Errand const& a, Errand const& b) { return yd(a) < yd(b); }) };
+    }
+
+    /// Whether a spending spawn is left to a member that uses another one first: from there it is at this one sooner than the free member \a yd
+    /// away. \a userYd: the way the user has left to its spawn and on to this one; a use takes USE_SEC until the next errand is given.
+    inline constexpr float USE_SEC = 6.0f;
+    constexpr bool LeftToUser(float yd, float userYd, float yardsPerSec)
+    {
+        return userYd + USE_SEC * yardsPerSec < yd;
     }
 
     /// Whether the puller leaves the spawn it walks to (\a pullerYd) to a free member \a memberYd from it: the member is there

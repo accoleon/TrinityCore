@@ -203,13 +203,15 @@ namespace BotGatherProjection
 
     /// The party's major cooldowns in a projected fight: the ready ones run through the first BURST_SEC of the stand, the others
     /// count nothing there; after it all of them count at their mean share, since they return at different times. Before the
-    /// stand the fitted curve holds. Those that run already as a pull is brought to a fight count until they end.
+    /// stand the fitted curve holds. Those that run already as a pull is brought to a fight count until they end. A pack brought to its
+    /// boss is fought without the ready ones until he joins (HeldSec).
     struct BurstPlan
     {
         double Gain = 0.0;      // BURST_GAIN times the share of three damage dealers that know one
         double Ready = 0.0;     // of those, the share ready at the stand
         std::vector<double> RunsSec = {};   // of those that run already at second 0, the seconds each has left
         std::size_t Known = 0;              // the dealers that know one (read with RunsSec only)
+        double HeldSec = 0.0;               // the ready ones are kept this long after the stand, for the boss the pack is brought to
 
         /// The share that has run since before second 0 and still does at \a t.
         double Runs(double t) const
@@ -224,7 +226,9 @@ namespace BotGatherProjection
         double At(double sec, double t = std::numeric_limits<double>::max()) const
         {
             double const runs = Runs(t);
-            return Over(sec >= 0.0 && sec < BURST_SEC ? std::min(1.0, Ready + runs) : std::max(BURST_MEAN, runs));
+            if (sec >= 0.0 && sec < HeldSec)
+                return Over(runs);
+            return Over(sec >= HeldSec && sec < HeldSec + BURST_SEC ? std::min(1.0, Ready + runs) : std::max(BURST_MEAN, runs));
         }
     };
 

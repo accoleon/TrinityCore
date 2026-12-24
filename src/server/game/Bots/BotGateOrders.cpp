@@ -16,6 +16,8 @@
  */
 
 #include "BotGateOrders.h"
+#include "BotAfterTankOrders.h"
+#include "BotAggroMap.h"
 #include "BotCarryOrders.h"
 #include "BotCrossOrders.h"
 #include "BotDungeonMgrInternal.h"
@@ -113,6 +115,12 @@ namespace
 
     std::shared_mutex GatesLock;
     std::map<uint32, std::vector<BotGateOrders::Gate>> GatesByMap;   // guarded by GatesLock
+
+    struct Point
+    {
+        float X = 0.0f;
+        float Y = 0.0f;
+    };
 
     /// The gate of \a gates whose boss \a step kills, or null.
     BotGateOrders::Gate const* GateOf(std::vector<BotGateOrders::Gate> const& gates, BotGuideStep const& step)
@@ -589,6 +597,9 @@ BotGateOrders::Wanted BotGateOrders::WantedOf(BotInstanceController& controller,
             if (gate.Uses[sp.UseIdx].Part != part)
                 continue;
             stage = &gate.Uses[sp.UseIdx];
+            // The world state rises as the spawn is spent: a use whose cast still settles counts there already.
+            if (part == Part::Gathers && wanted.Taken.count(sp.Key) && map->IsGridLoaded(sp.X, sp.Y) && SpawnSpent(map, sp.Key))
+                continue;
             if (wanted.Taken.count(sp.Key) || (chosen && sp.Key == party.Chosen))
                 ++open;
             else if (part == Part::Spends && !Usable(party, gate, sp, map)
@@ -682,7 +693,7 @@ bool BotGateOrders::FreeForUse(Run const& run, Player const* member)
         Creature const* const creature = attacker->ToCreature();
         return BotGateRules::HoldsUser(attacker->IsAlive(), creature && creature->IsSessile());
     });
-    return BotGateRules::FreeInFight(BotPrepOrders::FightsForErrand(run, member), !run.Carry.Opening.empty() || run.Gates.WalkFight, attacked);
+    return BotGateRules::FreeInFight(BotPrepOrders::FightsForErrand(run, member), !run.Carry.Opening.empty() || run.Gates.WalkFight || run.Gates.FightEnds, attacked);
 }
 
 BotGateRules::MemberState BotGateOrders::StateOf(BotInstanceController& controller, Run const& run, Player* member)
@@ -726,6 +737,21 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
         return *known;
     };
 
+    // The same without the patrols: a member on its way waits for one to pass (`BotWayOrders`).
+    std::optional<std::vector<BotDungeonRoute::Threat>> knownStanding;
+    auto const standing = [&]() -> std::vector<BotDungeonRoute::Threat> const&
+    {
+        if (!knownStanding)
+        {
+            std::set<ObjectGuid> without = guards;
+            for (auto const& [spawnId, creature] : map->GetCreatureBySpawnIdStore())
+                if (creature && creature->IsInWorld() && BotAggroMap::IsPatrol(creature))
+                    without.insert(creature->GetGUID());
+            knownStanding = BotOfferingOrders::Threats(puller, run, nullptr, false, without);
+        }
+        return *knownStanding;
+    };
+
     // Between the route's pulls and while a gather is drawn; not in the fight itself.
     bool const pullerFights = BotPrepOrders::FightsForErrand(run, puller);
     // The pack carried into the gate's boss is on its way: the uses left are spent while the puller holds it.
@@ -734,12 +760,21 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
     std::vector<Position> const pullsLeft = carries ? std::vector<Position>() : PullsLeft(controller, puller, run, gate);
     bool const walked = leads;
     // The fight the walk to a spawn woke is no pull of the route: the gate leads on, and the members the creature leaves alone use the spawns.
-    bool const walkFight = BotGateRules::WalkFight(run.Gates.WalkFight, pullerFights && !carries, party.Chosen != 0, drawing, pullsLeft.size());
+    // So does a pack carried into the boss that is fought where it stands: the members on their way finish, and the last uses are given.
+    bool const errandsOut = !run.Gates.FightEnds && std::any_of(board.Of(OrderKind::Gate).begin(), board.Of(OrderKind::Gate).end(), [&](Order const& order)
+        { return order.Party == run.Group && order.Gate.Errand && BotOrder::IsOpen(order.State); });
+    bool const walkFight = BotGateRules::WalkFight(run.Gates.WalkFight, pullerFights && !carries, party.Chosen != 0 || errandsOut, drawing, pullsLeft.size());
     if (walkFight != run.Gates.WalkFight)
         RunRow("gate", "walk_fight", puller, run.Group, run.InstanceId).UInt("boss", gate.BossEntry).Bool("begins", walkFight)
             .UInt("spawn", party.Chosen & SPAWN_ID_MASK).Emit();
     run.Gates.WalkFight = walkFight;
-    leads = BotGateRules::GateLeads(walked || walkFight, pullsLeft.size()) || carries;
+    // In the last seconds of a fight the members leave for the spawns.
+    float const leftSec = BotAfterTankOrders::FightLeftSec(controller, run.Group);
+    bool const fightEnds = BotGateRules::FightEnds(run.Gates.FightEnds, pullerFights && !drawing && !carries && !walkFight, leftSec);
+    run.Gates.FightEnds = fightEnds;
+    if (pullerFights && !drawing && !carries)
+        party.FoughtAt = puller->GetPosition();
+    leads = BotGateRules::GateLeads(walked || walkFight || fightEnds, pullsLeft.size()) || carries;
     // The route's pull has taken the puller from the spawn it walked to: that one is the members' too.
     if (!walked && now >= party.SettleMs)
     {
@@ -776,8 +811,25 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
         rallyY = pullsLeft.front().GetPositionY();
     }
 
+    // The gathering spawns of the stretch the party leaves: they are fetched now, not from further on.
+    std::vector<Point> later;
+    for (Position const& pull : pullsLeft)
+        later.push_back({ pull.GetPositionX(), pull.GetPositionY() });
+    if (drawing)
+        later.push_back({ rallyX, rallyY });
+    auto const due = [&](Part part, float x, float y)
+    {
+        return part == Part::Gathers && party.FoughtAt
+            && BotGateRules::DueHere(x, y, Point{ party.FoughtAt->GetPositionX(), party.FoughtAt->GetPositionY() }, later);
+    };
+    auto const orderDue = [&](Order const& order)
+    {
+        auto const spawn = std::find_if(party.Spawns.begin(), party.Spawns.end(), [&](GateSpawn const& sp) { return sp.Key == order.Gate.SpawnKey; });
+        return spawn != party.Spawns.end() && due(gate.Uses[spawn->UseIdx].Part, spawn->X, spawn->Y);
+    };
+
     // The route's gather is drawn or fought: a member that is not as good as at its spawn turns back.
-    if (!leads && (drawing || pullerFights))
+    if (!leads && !fightEnds && (drawing || pullerFights))
         for (Order& order : board.Of(OrderKind::Gate))
             if (order.Party == run.Group && order.Gate.Errand && BotOrder::IsUnfired(order.State))
                 if (Player* const member = ObjectAccessor::GetPlayer(map, order.Bot))
@@ -787,7 +839,9 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
                     site.Y = order.Gate.Y;
                     float const detourYd = BotGateRules::DetourOf(member->GetPositionX(), member->GetPositionY(), site, rallyX, rallyY);
                     float const leftYd = member->GetExactDist2d(order.Gate.X, order.Gate.Y);
-                    if (!BotGateRules::TurnsBack(drawing, pullerFights, detourYd, GATE_ROUTE_DETOUR_YD, leftYd, GATE_ARRIVE_YARDS))
+                    if (!BotGateRules::TurnsBack(drawing, pullerFights, detourYd,
+                        BotGateRules::DetourBound(drawing, false, false, GATE_ROUTE_DETOUR_YD, GATE_GUARD_DETOUR_YD, GATE_BETWEEN_DETOUR_YD, orderDue(order)),
+                        leftYd, GATE_ARRIVE_YARDS))
                         continue;
                     board.SetState(order, OrderState::Cancelled, Reason::NeedGone, now);
                     if (BotAI* const ai = dynamic_cast<BotAI*>(member->GetAI()))
@@ -804,10 +858,10 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
         if (order.Party == run.Group && order.Gate.Errand && BotOrder::IsUnfired(order.State))
             if (Player const* const member = ObjectAccessor::GetPlayer(map, order.Bot); member && !BotWayOrders::Leads(run, order.Bot))
                 if (!BotGateRules::ClearWay(member->GetPositionX(), member->GetPositionY(), order.Gate.X, order.Gate.Y,
-                    BotGateRules::Without(threats(), BotWayRules::MARGIN_YD), leads ? GATE_ROUND_YD : 0.0f))
+                    BotGateRules::Without(standing(), BotWayRules::MARGIN_YD), leads || orderDue(order) ? GATE_ROUND_YD : 0.0f))
                     board.SetState(order, OrderState::Cancelled, Reason::WindowClosed, now);
 
-    if (pullerFights && !drawing && !carries && !walkFight)
+    if (pullerFights && !drawing && !carries && !walkFight && !fightEnds)
         return;
     // The puller draws that pack and uses nothing: the spawn it chose before is the members' too.
     if (carries)
@@ -871,8 +925,16 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
         if (Player const* const member = reference.GetSource(); member && std::find(members.begin(), members.end(), member) == members.end())
             notFree.insert(member->GetGUID());
 
-    // While the gate leads the whole party waits for its uses: a member may take the way round.
-    float const roundYd = leads ? GATE_ROUND_YD : 0.0f;
+    // The members on their way to a spending spawn: each may use one more after it.
+    std::vector<std::pair<Point, float>> users;     // the spawn, the way left to it
+    for (Order const& order : std::as_const(board).Of(OrderKind::Gate))
+        if (order.Party == run.Group && order.Gate.Errand && BotOrder::IsOpen(order.State))
+            if (Player const* const member = ObjectAccessor::GetPlayer(map, order.Bot); member && member->IsAlive()
+                && std::any_of(party.Spawns.begin(), party.Spawns.end(), [&](GateSpawn const& sp)
+                    { return sp.Key == order.Gate.SpawnKey && gate.Uses[sp.UseIdx].Part == Part::Spends; }))
+                users.push_back({ { order.Gate.X, order.Gate.Y }, member->GetExactDist2d(order.Gate.X, order.Gate.Y) });
+    float const footSpeed = BotPaceOrders::FootSpeed(puller);
+
     struct Hold { Creature* Guard = nullptr; BotHoldOrders::Choice Who; uint32 NeedMs = 0; };
     std::vector<Hold> holds;
     std::vector<GateSpawn const*> spawns;
@@ -926,14 +988,32 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
             || BotGateRules::GuardStepOf(guard != nullptr, held, who.has_value(), leads, fits) == BotGateRules::GuardStep::Wait)
             continue;
         BotGateRules::Site site;
-        site.MaxDetourYd = leads ? 0.0f : BotGateRules::DetourBound(drawing, guard != nullptr, !pullerFights,
-            GATE_ROUTE_DETOUR_YD, GATE_GUARD_DETOUR_YD, GATE_BETWEEN_DETOUR_YD);
+        bool const dueHere = due(use.Part, sp.X, sp.Y);
+        site.MaxDetourYd = leads ? 0.0f : BotGateRules::DetourBound(drawing, guard != nullptr, !pullerFights || fightEnds,
+            GATE_ROUTE_DETOUR_YD, GATE_GUARD_DETOUR_YD, GATE_BETWEEN_DETOUR_YD, dueHere);
+        if (use.Part == Part::Spends && !users.empty())
+        {
+            auto const userYd = [&sp](std::pair<Point, float> const& user) { return user.second + std::hypot(user.first.X - sp.X, user.first.Y - sp.Y); };
+            auto const user = std::min_element(users.begin(), users.end(), [&](auto const& a, auto const& b) { return userYd(a) < userYd(b); });
+            if (std::all_of(helpers.begin(), helpers.end(), [&](BotGateRules::Helper const& helper)
+                { return BotGateRules::LeftToUser(std::hypot(sp.X - helper.X, sp.Y - helper.Y), userYd(*user), footSpeed); }))
+            {
+                users.erase(user);
+                --wanted.Spends;
+                if (!wanted.Spends && !wanted.Gathers)
+                    return;
+                continue;
+            }
+        }
+        // While the gate leads the whole party waits for its uses, and nobody comes back for a spawn due here: a member may take the way round.
+        float const roundYd = leads || dueHere ? GATE_ROUND_YD : 0.0f;
         site.X = sp.X;
         site.Y = sp.Y;
         site.Of = use.Part;
         for (BotGateRules::Helper const& helper : helpers)
             site.Clear.push_back((leads || BotGateRules::DetourOf(helper.X, helper.Y, site, rallyX, rallyY) <= site.MaxDetourYd)
                 && (helper.Rank != 2 || use.Part == Part::Spends || pullerYd <= BotDungeonPrepRules::FETCH_YARDS)
+                && (!fightEnds || BotGateRules::LeavesFightEnd(leftSec, std::hypot(sp.X - helper.X, sp.Y - helper.Y), footSpeed))
                 && BotGateRules::ClearWay(helper.X, helper.Y, sp.X, sp.Y, threats(), roundYd)
                 && (BotGateRules::ClearWay(sp.X, sp.Y, rallyX, rallyY, threats(), roundYd)
                     || BotGateRules::ClearWay(sp.X, sp.Y, puller->GetPositionX(), puller->GetPositionY(), threats(), roundYd)));
@@ -967,6 +1047,22 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
                 settled = false;
             }
     }
+    if (fightEnds)
+        errands = BotGateRules::AtFightEnd(std::move(errands), helpers, sites, leftSec, !wanted.Taken.empty());
+    // The party waits for an offering nobody is sent to: who could go, and which ways are clear (one digit a member).
+    if (errands.empty() && leads && !fightEnds && wanted.Gathers && wanted.Taken.empty() && (!party.NoneMs || getMSTimeDiff(party.NoneMs, now) >= GATE_REFUSED_ROW_MS))
+    {
+        party.NoneMs = now ? now : 1;
+        std::string ways;
+        for (std::size_t i = 0; i < sites.size(); ++i)
+        {
+            ways += Trinity::StringFormat("{}{}:", i ? " " : "", spawns[i]->Key & SPAWN_ID_MASK);
+            for (bool const clear : sites[i].Clear)
+                ways += clear ? '1' : '0';
+        }
+        RunRow("gate", "none", puller, run.Group, run.InstanceId).UInt("boss", gate.BossEntry).UInt("gathers_left", wanted.Gathers)
+            .UInt("helpers", helpers.size()).Str("ways", ways).Emit();
+    }
     for (BotGateRules::Errand const& errand : errands)
     {
         Player* const member = members[errand.Helper];
@@ -987,6 +1083,7 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
             BotHoldOrders::Issue(controller, run, hold.Who, hold.Guard, hold.NeedMs, GATE_GUARD_BOUND_MS, sp.X, sp.Y, sp.Z, "gate", now);
         RunRow("gate", "errand", member, run.Group, run.InstanceId).UInt("boss", gate.BossEntry).UInt("use_entry", sp.Entry)
             .UInt("spawn", sp.Key & SPAWN_ID_MASK).Real("yd", yd).Real("detour_yd", errand.DetourYd).Bool("leads", leads)
+            .Bool("due_here", due(gate.Uses[sp.UseIdx].Part, sp.X, sp.Y)).Real("fight_left_s", fightEnds ? leftSec : -1.0f)
             .Real("puller_yd", member->GetExactDist2d(puller)).UInt("gathers_left", wanted.Gathers).UInt("spends_left", wanted.Spends)
             .UInt("hold_spell", holds[errand.Site].Guard ? holds[errand.Site].Who.Spell : 0).Emit();
     }
@@ -1501,7 +1598,7 @@ void BotGateOrders::CarryOutUse(BotInstanceController& controller, Party& party,
         else if (!DungeonMoveNeedsIssue(user))
             return;
         float wx = walkTo.GetPositionX(), wy = walkTo.GetPositionY(), wz = walkTo.GetPositionZ();
-        BotCarryOrders::WaypointRound(user, walkTo.GetPositionX(), walkTo.GetPositionY(), walkTo.GetPositionZ(), wx, wy, wz, "dungeon_gate_use");
+        BotCarryOrders::WaypointRound(user, walkTo.GetPositionX(), walkTo.GetPositionY(), walkTo.GetPositionZ(), wx, wy, wz, "dungeon_gate_use", true);
         // Lasting ground on the way is gone round, or waited for at its rim: the escape would lead the member out and the walk in again.
         if (BotAI* const ai = dynamic_cast<BotAI*>(user->GetAI()); ai && ai->WalkPastGround(wx, wy, wz, "dungeon_gate_use") == BotGroundWalk::GroundLeg::Hold)
         {

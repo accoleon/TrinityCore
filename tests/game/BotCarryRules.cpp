@@ -167,6 +167,11 @@ TEST_CASE("Carry rules: no boss is begun beside a summoner or a pack the party i
     CHECK_FALSE(BeginsBeside(true, true, 0.20));
     CHECK_FALSE(BeginsBeside(true, false, 0.56));   // the pack adds little, the boss is most of it
     CHECK_FALSE(BeginsBeside(false, false, 0.10));
+    // The pack the guide brings to the boss has a bound of its own; what summons beside it has not.
+    CHECK_FALSE(BeginsBeside(true, false, 0.39));
+    CHECK(BeginsBeside(true, false, 0.39, false, 0.45));
+    CHECK_FALSE(BeginsBeside(true, false, 0.46, false, 0.45));
+    CHECK_FALSE(BeginsBeside(true, true, 0.20, false, 0.45));
 }
 
 TEST_CASE("Carry rules: a boss is begun beside a summoner that dies before it summons again", "[botcarry]")

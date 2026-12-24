@@ -424,6 +424,13 @@ TEST_CASE("BotGatherProjection: major cooldowns count in full at the stand and a
     // No second burst while the mean share counts, and the fitted curve before the stand.
     CHECK(ready.At(BURST_SEC / BURST_MEAN + 1.0) == Catch::Approx(1.0));
     CHECK(ready.At(-0.5) == Catch::Approx(1.0));
+    // Kept for the boss that joins 9 s after the stand: the pack is fought without them until then, and they run in full from there.
+    BurstPlan const held = { 1.0, 1.0, {}, 0, 9.0 };
+    CHECK(held.At(0.0) == Catch::Approx(1.0 / 1.34));
+    CHECK(held.At(8.9) == Catch::Approx(1.0 / 1.34));
+    CHECK(held.At(9.0) == Catch::Approx(2.0 / 1.34));
+    CHECK(held.At(28.9) == Catch::Approx(2.0 / 1.34));
+    CHECK(held.At(29.0) == Catch::Approx(1.0));
 }
 
 TEST_CASE("BotGatherProjection: a measured second teaches the curve without the haste and the cooldowns that ran in it", "[bots][gather]")

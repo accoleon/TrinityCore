@@ -193,6 +193,7 @@ namespace
         c.Dungeon.WalkClearRange = sConfigMgr->GetFloatDefault("Bot.Dungeon.WalkClearRange", 30.0f);
         c.Dungeon.WalkOnLeftoverSeconds = sConfigMgr->GetFloatDefault("Bot.Dungeon.WalkOnLeftoverSeconds", 4.0f);
         c.Dungeon.OverlapPullYards = sConfigMgr->GetFloatDefault("Bot.Dungeon.OverlapPullYards", 120.0f);
+        c.Dungeon.CarriedBossMaxChance = sConfigMgr->GetFloatDefault("Bot.Dungeon.CarriedBossMaxChance", 0.45f);
         c.Dungeon.GatherMaxCreatures = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.GatherMaxCreatures", 0)));
         c.Dungeon.GatherLearn = sConfigMgr->GetBoolDefault("Bot.Dungeon.GatherLearn", true);
         c.Dungeon.KeystoneForces = sConfigMgr->GetBoolDefault("Bot.Dungeon.KeystoneForces", true);

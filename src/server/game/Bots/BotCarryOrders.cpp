@@ -566,10 +566,10 @@ namespace
 {
     /// Whether \a bot walks without the tank: a living member out of the fight, farther than `LONE_WALK_YD` from the living tank
     /// of a keystone run on its pull route, or any member of a wiped party, or on a walk that
-    /// goes round every creature (\a all).
+    /// goes round every creature (\a all): that one also while the party's fight has the member in combat.
     bool WalksAlone(Player* bot, BotInstanceController::Run& run, bool all)
     {
-        if (run.Tank.IsEmpty() || !bot->IsAlive() || bot->IsInCombat() || !run.PullRoute.KeyLevel)
+        if (run.Tank.IsEmpty() || !bot->IsAlive() || (bot->IsInCombat() && !all) || !run.PullRoute.KeyLevel)
             return false;
         Player* const tank = run.Tank == bot->GetGUID() ? nullptr : ObjectAccessor::GetPlayer(*bot, run.Tank);
         return BotCarryRules::GoesRoundAll(run.Wipe || all, tank && tank->IsAlive() ? tank->GetExactDist2d(bot) : -1.0f, LONE_WALK_YD);
@@ -583,7 +583,8 @@ bool BotCarryOrders::WaypointRound(Player* bot, float x, float y, float z, float
     BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
     if (!entry || entry->MapId != bot->GetMapId())
         return false;
-    bool const alone = WalksAlone(bot, *entry, all);
+    // A member away for a spawn or a boon is on its own way until it is back.
+    bool const alone = WalksAlone(bot, *entry, all || entry->Gates.Away.count(bot->GetGUID()));
     if (entry->Carry.Waiting.empty() && !alone)
         return false;
 

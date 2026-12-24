@@ -117,6 +117,8 @@ public:
         uint32 WaitMs = 0;                  // since when the puller waits at the spending spawns with none to use
         uint32 ShareMs = 0;                 // the last time the errands were shared out, and whether the gate led the walk then
         bool ShareWalked = false;
+        std::optional<Position> FoughtAt;   // where the puller stood in the last fight of a route pull
+        uint32 NoneMs = 0;                  // the last row of a gathering use nobody is sent to while the gate leads
         int8 CallFits = -1;                 // the projection's last answer for a use that calls a creature (-1: not asked)
         uint64 RefusedKey = 0;              // the spawn of the last row of a refusal not counted against it, and when it was written
         uint32 RefusedMs = 0;
@@ -218,7 +220,8 @@ private:
     static std::vector<Position> PullsLeft(BotInstanceController& controller, Player* puller, BotDungeonMgr::Run& run, Gate const& gate);
     /// Gives the free members a spawn each. \a leads: the puller walks for the gate. With pulls of the route left before the boss an
     /// errand stays short (`BotGateRules::GateLeads`), none is given in their fight, and a member still under way turns back
-    /// (`BotGateRules::TurnsBack`). Errands whose way is no longer clear end.
+    /// (`BotGateRules::TurnsBack`). In the last seconds of a fight they are given again (`BotGateRules::FightEnds`), and a spawn due where the
+    /// party fought last is fetched while the next gather is drawn (`BotGateRules::DueHere`). Errands whose way is no longer clear end.
     static void ShareErrands(BotInstanceController& controller, Party& party, Player* puller, Run& run, Gate const& gate, uint32 now, bool leads);
     /// Whether a creature off the route has to be fought for the gathering uses left (`BotGateRules::FightAhead`).
     static bool FightsAhead(BotInstanceController& controller, Party const& party, Player* puller, BotDungeonMgr::Run& run, Gate const& gate);
