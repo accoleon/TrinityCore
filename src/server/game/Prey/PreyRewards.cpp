@@ -90,15 +90,16 @@ void CheckItemLevels(char const* table, uint32 key, std::vector<uint32> const& e
             TC_LOG_ERROR("sql.sql", "Table `{}` key {}: item {} has item level {} with BonusListID {}, not {}", table, key, itemId, itemLevel, bonusListId, expected);
     }
 }
+}
 
-uint32 GetLootSpecialization(Player const* player)
+uint32 Prey::GetLootSpecialization(Player const* player)
 {
     return player->GetLootSpecId() ? player->GetLootSpecId() : AsUnderlyingType(player->GetPrimarySpecialization());
 }
 
 // ItemSpec.db2 matches a weapon by its type alone, so an agility staff passes for a mage: the main stat decides beside
 // it. An item without a main stat fits every specialization.
-bool HasMainStatOf(ItemTemplate const* proto, uint32 specializationId)
+bool Prey::HasMainStatOf(ItemTemplate const* proto, uint32 specializationId)
 {
     uint32 specStat = BotSpecMgr::MainStatOf(specializationId); // 0 strength, 1 agility, 2 intellect
     uint32 itemStats = 0;
@@ -120,7 +121,7 @@ bool HasMainStatOf(ItemTemplate const* proto, uint32 specializationId)
 
     return !itemStats || specStat > 2 || (itemStats & (1 << specStat));
 }
-}
+
 
 void PlayerPreyRewards::LoadFromDB(PreparedQueryResult weekly, PreparedQueryResult transmuted)
 {
@@ -501,7 +502,7 @@ std::vector<uint32> PreyRewardMgr::GetEquipmentFor(Player const* player) const
     std::ranges::copy_if(_equipment, std::back_inserter(equipment), [&](uint32 itemId)
     {
         ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId);
-        return proto->IsUsableByLootSpecialization(player, false) && HasMainStatOf(proto, GetLootSpecialization(player));
+        return proto->IsUsableByLootSpecialization(player, false) && Prey::HasMainStatOf(proto, Prey::GetLootSpecialization(player));
     });
     return equipment;
 }
@@ -559,7 +560,7 @@ bool PreyRewardMgr::RollBonus(Player* player) const
     player->SendDisplayToast(itemId, DisplayToastType::NewItem, true, 1, DisplayToastMethod::Loot, 0, item);
 
     TC_LOG_INFO("server.preyrewards", "PreyRewards: {} (loot specialization {}) bonus roll {}: item {} at item level {}, one of {} left of {}; currency {} -{}, now {}",
-        player->GetName(), GetLootSpecialization(player), roll.BonusRollId, itemId, item->GetItemLevel(player), candidates.size(), equipment.size(),
+        player->GetName(), Prey::GetLootSpecialization(player), roll.BonusRollId, itemId, item->GetItemLevel(player), candidates.size(), equipment.size(),
         roll.CurrencyId, roll.Cost, player->GetCurrencyQuantity(roll.CurrencyId));
     return true;
 }
@@ -581,7 +582,7 @@ void PreyRewardMgr::AddContainerLoot(Player const* player, Item const* container
             lootItem.context = ItemContext::Quest_Reward;
             lootItem.BonusListIDs = GetEquipmentBonusLists(itemId, itr->second.BonusListId);
             TC_LOG_INFO("server.preyrewards", "PreyRewards: {} (loot specialization {}) opened {}: item {} at item level {}, one of {}", player->GetName(),
-                GetLootSpecialization(player), container->GetEntry(), itemId,
+                Prey::GetLootSpecialization(player), container->GetEntry(), itemId,
                 ComputeItemLevel(sObjectMgr->GetItemTemplate(itemId), lootItem.BonusListIDs, player->GetLevel()), candidates.size());
         }
         else

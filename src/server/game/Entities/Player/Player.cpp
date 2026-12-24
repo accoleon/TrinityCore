@@ -119,6 +119,7 @@
 #include "QueryHolder.h"
 #include "QueryResultStructured.h"
 #include "QuestDef.h"
+#include "QuestGearRewards.h"
 #include "QuestMgr.h"
 #include "QuestObjectiveCriteriaMgr.h"
 #include "QuestPackets.h"
@@ -15932,6 +15933,7 @@ void Player::RewardQuest(Quest const* quest, LootItemType rewardType, uint32 rew
             AddCurrency(quest->RewardCurrencyId[i], quest->RewardCurrencyCount[i], currencyGainSource);
 
     sPreyRewardMgr->OnQuestRewarded(this, quest);
+    sQuestGearRewardMgr->OnQuestRewarded(this, quest);
 
     if (uint32 skill = quest->GetRewardSkillId())
         UpdateSkillPro(skill, 1000, quest->GetRewardSkillPoints());

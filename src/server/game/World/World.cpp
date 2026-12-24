@@ -90,6 +90,7 @@
 #include "PetitionMgr.h"
 #include "Player.h"
 #include "PreyRewards.h"
+#include "QuestGearRewards.h"
 #include "PlayerDump.h"
 #include "PoolMgr.h"
 #include "QuestMgr.h"
@@ -2111,6 +2112,9 @@ bool World::SetInitialWorldSettings()
 
     TC_LOG_INFO("server.loading", "Loading the Prey hunt rewards...");
     sPreyRewardMgr->LoadFromDB();
+
+    TC_LOG_INFO("server.loading", "Loading the quest equipment rewards...");
+    sQuestGearRewardMgr->Load();
 
     TC_LOG_INFO("server.loading", "Calculate random battleground reset time...");
     InitRandomBGResetTime();

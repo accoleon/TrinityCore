@@ -43,6 +43,10 @@ namespace Prey
 // prey_reward_difficulty.Difficulty
 constexpr uint8 REWARD_DIFFICULTY_MAX = 3;
 constexpr uint32 FACTION_PREYHUNTERS_JOURNEY = 2808;
+
+TC_GAME_API uint32 GetLootSpecialization(Player const* player);
+// False for an item with main stats, none of them the specialization's
+TC_GAME_API bool HasMainStatOf(ItemTemplate const* proto, uint32 specializationId);
 }
 
 // The hunts a character turned in since the weekly reset, by difficulty (character_prey_weekly)
