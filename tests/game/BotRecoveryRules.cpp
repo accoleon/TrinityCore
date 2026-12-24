@@ -86,6 +86,24 @@ TEST_CASE("BotRecoveryRules: a wipe's corpses wait longer while a member fights 
     REQUIRE(DecideDeath(view) == DeathCall::Release);
 }
 
+TEST_CASE("BotRecoveryRules: a death on the way back from a wipe is no part of it", "[bots][recovery]")
+{
+    CHECK(CountsAsWipe(true, false, 4, 1));
+    CHECK(CountsAsWipe(true, true, 2, 3));
+    CHECK_FALSE(CountsAsWipe(true, true, 4, 1));
+    CHECK_FALSE(CountsAsWipe(false, false, 4, 1));
+
+    // Four members fight on: the fifth releases as in any trash fight, though a creature fights the party.
+    DeathView view;
+    view.Keystone = view.Carrier = view.PartyInCombat = view.RevivalThreatened = true;
+    view.RunBackSec = 31.0f;
+    view.DeadMs = view.LastDeathMs = 30000;
+    view.Wipe = CountsAsWipe(true, false, 4, 1);
+    CHECK(DecideDeath(view) == DeathCall::WaitRevivalClear);
+    view.Wipe = CountsAsWipe(true, true, 4, 1);
+    CHECK(DecideDeath(view) == DeathCall::Release);
+}
+
 TEST_CASE("BotRecoveryRules: what endangers the revival point", "[bots][recovery]")
 {
     WipedCreature fights = { true, true, false, false, true };

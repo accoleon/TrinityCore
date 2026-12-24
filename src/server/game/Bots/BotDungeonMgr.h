@@ -940,6 +940,7 @@ private:
             std::map<ObjectGuid, uint32> DeadSinceMs;   // bot-state: owner Run
             std::set<ObjectGuid> DeadNow;               // bot-state: owner Run - the members dead at the last plan
             uint32 LastDeathMs = 0;                     // when the last of them died
+            std::set<ObjectGuid> DiedAgain;             // bot-state: owner Run - the members that died once more after the wipe's release
             std::map<ObjectGuid, uint8> Call;           // bot-state: owner Run - each dead member's last call
             std::map<ObjectGuid, bool> Released;        // bot-state: owner Run - the members that released and run back
             std::map<ObjectGuid, bool> Holds;           // bot-state: owner Run - the members a run-back or regroup order moves

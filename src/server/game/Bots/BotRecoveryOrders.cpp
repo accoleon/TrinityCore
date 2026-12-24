@@ -570,6 +570,8 @@ bool BotRecoveryOrders::PlanRun(BotInstanceController& controller, InstanceMap* 
         if (deadNow.insert(corpse->GetGUID()).second && !rec.DeadNow.count(corpse->GetGUID()))
         {
             rec.LastDeathMs = now ? now : 1;
+            if (run.Wipe && rec.Released.count(corpse->GetGUID()))
+                rec.DiedAgain.insert(corpse->GetGUID());
             rec.DeadSinceMs[corpse->GetGUID()] = rec.LastDeathMs;
         }
     rec.DeadNow = std::move(deadNow);
@@ -582,7 +584,7 @@ bool BotRecoveryOrders::PlanRun(BotInstanceController& controller, InstanceMap* 
             since = now ? now : 1;
         rec.Released.erase(corpse->GetGUID());
         BotRecoveryRules::DeathView view;
-        view.Wipe = run.Wipe;
+        view.Wipe = BotRecoveryRules::CountsAsWipe(run.Wipe, rec.DiedAgain.count(corpse->GetGUID()) != 0, uint32(living.size()), uint32(dead.size()));
         view.AllDead = living.empty();
         view.Encounter = encounter;
         view.Keystone = keystone;

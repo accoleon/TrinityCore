@@ -241,6 +241,10 @@ namespace BotRecoveryRules
         float RunBackSec = -1.0f;       // the way back from the release point to the corpse (< 0: not known)
     };
 
+    /// Whether a corpse is the wipe's while its latch is on (\a wipe): one of a member that stood up from it and died once more (\a again)
+    /// while most of the party lives is a death in a fight, raised or released as in any other.
+    constexpr bool CountsAsWipe(bool wipe, bool again, uint32 living, uint32 dead) { return wipe && !(again && living > dead); }
+
     struct DeathConfig
     {
         uint32 ResWaitMs = 90000;       // a carrier's wait is bounded by this from the death
