@@ -1,0 +1,22 @@
+# Three Human Paladins at the quest giver of Alndust in Right Hands, on the guide step that talks to the volunteers.
+
+bot Lumenhald human male paladin retribution 84
+  gear provision dps
+  at 2694 -572 1157 1278
+  goal questing
+  .bots quest Lumenhald add 86882
+  .bots guide stage Lumenhald 98 Leveling Guides\Midnight (80-90)\Story Campaigns\Harandar (Story Only)
+
+bot Lumenward human male paladin retribution 84
+  gear provision dps
+  at 2694 -572 1157 1278
+  goal questing
+  .bots quest Lumenward add 86882
+  .bots guide stage Lumenward 98 Leveling Guides\Midnight (80-90)\Story Campaigns\Harandar (Story Only)
+
+bot Lumenvale human male paladin retribution 84
+  gear provision dps
+  at 2694 -572 1157 1278
+  goal questing
+  .bots quest Lumenvale add 86882
+  .bots guide stage Lumenvale 98 Leveling Guides\Midnight (80-90)\Story Campaigns\Harandar (Story Only)

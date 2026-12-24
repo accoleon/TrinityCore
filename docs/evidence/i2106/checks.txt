@@ -1,0 +1,12 @@
+quest 86882 mechanic_skip events: 0
+objective_no_credit events naming 86882: 0
+DBErrors.log lines naming the creatures, menus, options or guids: 0
+rows after the second application (diff against the first):
+27,28d26
+< 99917026	241690	2694	15355	-889.957	1147.97	1286.01	3.01439	30	1
+< 99917027	241690	2694	15355	-888.231	1141.86	1286.01	3.63957	30	1
+
+spawn height against the static floor (`.bots teleport <bot> x y` resolves it), first application:
+99917026 spawn z 1286.01, floor 1279.9 (removed from the file)
+99917027 spawn z 1286.01, floor 1264.1 (removed from the file)
+the other 31 spawns: |spawn z - floor z| <= 0.05
