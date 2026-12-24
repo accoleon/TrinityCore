@@ -3,7 +3,7 @@
 import re, subprocess, sys
 rows = {}
 for l in open(sys.argv[1]):
-    m = re.match(r"\((999\d+),(\d+),0,'0',([-\d.]+),([-\d.]+),([-\d.]+),[-\d.]+,\d+,([\d.]+)", l)
+    m = re.match(r"\((999\d+),(\d+),2771,'0',([-\d.]+),([-\d.]+),([-\d.]+),[-\d.]+,\d+,([\d.]+)", l)
     if m: rows[int(m[1])] = (int(m[2]), float(m[5]))
 g = sorted(rows); out = []
 for i in range(0, len(g), 60):
