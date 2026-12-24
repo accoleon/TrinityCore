@@ -1,0 +1,21 @@
+g2 lq8 Arms 0.88 (-56k)  Subtlety 0.81 (-93k)  Elemental 0.71 (-160k)  Tank 1.19 (+48k) sum -262k a second
+g2 lq9 Arms 0.84 (-74k)  Subtlety 1.02 (+12k)  Elemental 0.78 (-130k)  Tank 1.17 (+43k) sum -149k a second
+g2 lq10 Arms 0.91 (-48k)  Subtlety 0.95 (-28k)  Elemental 0.75 (-167k)  Tank 1.10 (+29k) sum -213k a second
+g2 lq11 Arms 0.91 (-39k)  Subtlety 1.04 (+18k)  Elemental 0.81 (-99k)  Tank 1.29 (+69k) sum -51k a second
+g2 cb1 Arms 0.80 (-100k)  Subtlety 0.85 (-81k)  Elemental 0.67 (-206k)  Tank 1.18 (+49k) sum -338k a second
+g2 cb2 Arms 0.87 (-62k)  Subtlety 0.77 (-118k)  Elemental 0.77 (-141k)  Tank 1.19 (+52k) sum -269k a second
+g2 cb3 Arms 0.78 (-106k)  Subtlety 0.77 (-127k)  Elemental 0.68 (-188k)  Tank 1.07 (+20k) sum -401k a second
+hoard lq8 Arms 0.84 (-58k)  Subtlety 0.89 (-36k)  Elemental 1.15 (+44k)  Tank 0.97 (-6k) sum -56k a second
+hoard lq9 Arms 0.87 (-49k)  Subtlety 0.61 (-200k)  Elemental 1.01 (+1k)  Tank 1.01 (+3k) sum -245k a second
+hoard lq10 Arms 0.78 (-80k)  Subtlety 0.77 (-90k)  Elemental 0.97 (-9k)  Tank 0.97 (-4k) sum -184k a second
+hoard lq11 Arms 0.83 (-65k)  Subtlety 0.76 (-92k)  Elemental 0.90 (-26k)  Tank 0.94 (-10k) sum -193k a second
+hoard cb1 Arms 0.94 (-16k)  Subtlety 0.87 (-32k)  Elemental 1.01 (+3k)  Tank 0.97 (-4k) sum -49k a second
+hoard cb2 Arms 0.86 (-54k)  Subtlety 0.68 (-119k)  Elemental 0.93 (-19k)  Tank 0.99 (-2k) sum -195k a second
+hoard cb3 Arms 0.81 (-76k)  Subtlety 0.76 (-78k)  Elemental 0.96 (-14k)  Tank 1.07 (+14k) sum -154k a second
+
+g2 all keys Subtlety 0.97 n32 -> 0.88 n24 chance 0.093; Arms 0.89 n32 -> 0.84 n24 chance 0.293; Elemental 0.77 n32 -> 0.75 n24 chance 0.647; Tank 1.18 n32 -> 1.18 n24 chance 0.961; three dealers 0.87 n32 -> 0.82 n24 chance 0.219;
+g2 without wipes Subtlety 0.98 n25 -> 0.96 n18 chance 0.761; Arms 0.90 n25 -> 0.93 n18 chance 0.497; Elemental 0.78 n25 -> 0.81 n18 chance 0.372; Tank 1.21 n25 -> 1.19 n18 chance 0.656; three dealers 0.87 n25 -> 0.89 n18 chance 0.645;
+hoard all keys Subtlety 0.89 n20 -> 0.83 n15 chance 0.511; Arms 0.84 n20 -> 0.86 n15 chance 0.583; Elemental 1.00 n20 -> 0.93 n15 chance 0.413; Tank 0.99 n20 -> 1.03 n15 chance 0.535; three dealers 0.88 n20 -> 0.87 n15 chance 0.828;
+hoard without wipes Subtlety 0.92 n19 -> 0.83 n14 chance 0.278; Arms 0.85 n19 -> 0.88 n14 chance 0.379; Elemental 1.04 n19 -> 0.94 n14 chance 0.148; Tank 0.99 n19 -> 1.02 n14 chance 0.623; three dealers 0.90 n19 -> 0.88 n14 chance 0.507;
+90-450 all keys Subtlety 0.81 n32 -> 0.76 n24 chance 0.318; Arms 0.86 n32 -> 0.81 n24 chance 0.221; Elemental 0.91 n32 -> 0.89 n24 chance 0.712; Tank 1.10 n32 -> 1.07 n24 chance 0.377; three dealers 0.85 n32 -> 0.82 n24 chance 0.347;
+90-450 without wipes Subtlety 0.85 n25 -> 0.83 n18 chance 0.624; Arms 0.89 n25 -> 0.88 n18 chance 0.797; Elemental 0.94 n25 -> 0.98 n18 chance 0.336; Tank 1.12 n25 -> 1.09 n18 chance 0.336; three dealers 0.89 n25 -> 0.89 n18 chance 0.805;

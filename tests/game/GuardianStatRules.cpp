@@ -37,6 +37,12 @@ TEST_CASE("Guardian swings stand to the Risen Ghoul's as logged", "[Guardian]")
     REQUIRE(SwingDamage(ownerAttackPower * RUNE_WEAPON_ATTACK_POWER, RUNE_WEAPON_SWING) / ghoul == Catch::Approx(1.23f).epsilon(0.01));
 }
 
+TEST_CASE("A summon hits as its owner does", "[Guardian]")
+{
+    REQUIRE(HitBonus(0.0f, 15.0f) == Catch::Approx(15.0f));
+    REQUIRE(HitBonus(20.0f, 15.0f) == Catch::Approx(20.0f));
+}
+
 TEST_CASE("Primal Elementalist raises the Earth Elemental's attack power", "[Guardian]")
 {
     REQUIRE(EarthElementalAttackPower(4000.0f, 0.0f) == Catch::Approx(1000.0f));

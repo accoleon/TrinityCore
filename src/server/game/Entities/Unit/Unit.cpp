@@ -59,6 +59,7 @@
 #include "GameTime.h"
 #include "GridNotifiersImpl.h"
 #include "Group.h"
+#include "GuardianStatRules.h"
 #include "InstanceScript.h"
 #include "Item.h"
 #include "ItemBonusMgr.h"
@@ -13293,10 +13294,10 @@ float Unit::MeleeSpellMissChance(Unit const* victim, WeaponAttackType attType, S
 
     missChance -= resistMissChance - 100.0f;
 
-    if (attType == RANGED_ATTACK)
-        missChance -= m_modRangedHitChance;
-    else
-        missChance -= m_modMeleeHitChance;
+    float hitBonus = attType == RANGED_ATTACK ? m_modRangedHitChance : m_modMeleeHitChance;
+    if (Player const* owner = GetSpellModOwner())
+        hitBonus = GuardianStatRules::HitBonus(hitBonus, attType == RANGED_ATTACK ? owner->m_modRangedHitChance : owner->m_modMeleeHitChance);
+    missChance -= hitBonus;
 
     // miss chance from auras after calculating skill based miss
     missChance -= GetTotalAuraModifier(SPELL_AURA_MOD_HIT_CHANCE);

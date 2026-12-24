@@ -6109,6 +6109,7 @@ struct npc_sha_elemental_guardian : public ScriptedAI
     npc_sha_elemental_guardian(Creature* creature) : ScriptedAI(creature) { }
 
     static constexpr uint32 SYNC_INTERVAL = 1000;
+    static constexpr float CAST_RANGE = 38.0f;      // its spells reach 40 yd
 
     bool IsFire() const
     {
@@ -6195,40 +6196,58 @@ struct npc_sha_elemental_guardian : public ScriptedAI
         Unit* target = ShamanSummons::SummonerTarget(me, owner, ObjectGuid::Empty);
         if (!target)
         {
-            if (_chasing)
+            if (_chasing || _standing)
             {
-                _chasing = false;
+                _chasing = _standing = false;
+                me->AttackStop();
                 me->GetMotionMaster()->MoveFollow(owner, PET_FOLLOW_DIST, me->GetFollowAngle());
             }
             return;
         }
 
-        float const range = 30.0f;
-        if (!me->IsWithinDistInMap(target, range) || !me->IsWithinLOSInMap(target))
+        bool const sight = me->IsWithinLOSInMap(target);
+        if (!sight || !me->IsWithinDistInMap(target, CAST_RANGE))
         {
-            if (!_chasing || _chaseTarget != target->GetGUID())
+            if (!_chasing || _chaseTarget != target->GetGUID() || _chaseSight != sight)
             {
                 _chasing = true;
                 _chaseTarget = target->GetGUID();
-                me->GetMotionMaster()->MoveChase(target, ChaseRange(0.0f, range - 5.0f));
+                _chaseSight = sight;
+                // A chase stands still unless its target is the victim. Behind an obstacle the elemental walks on until it sees the target.
+                me->Attack(target, false);
+                me->GetMotionMaster()->MoveChase(target, ChaseRange(0.0f, sight ? CAST_RANGE - 5.0f : 5.0f));
             }
             return;
         }
 
+        // Its casts and Stormfury's channel break on any movement, and Stormfury's cooldown is spent when the channel starts. The follow
+        // order would walk it after the shaman, so it stands without an order as long as it casts, and turns without a spline.
+        if (!_standing || _chasing)
+        {
+            _standing = true;
+            _chasing = false;
+            me->GetMotionMaster()->Clear();
+            me->GetMotionMaster()->MoveIdle();
+        }
         if (me->isMoving())
             me->StopMoving();
-        if (!me->HasInArc(float(M_PI) / 2, target))
-            me->SetFacingToObject(target);
+        me->SetInFront(target);
 
         uint32 const spellId = NextSpell(target);
-        me->CastSpell(target, spellId, CastSpellExtraArgs()
+        SpellCastResult const result = me->CastSpell(target, spellId, CastSpellExtraArgs()
             .AddSpellMod(SPELLVALUE_CRIT_CHANCE, double(ShamanSummons::OwnerSpellCrit(owner))));
+        if (result != SPELL_CAST_OK && result != _refused)
+            ShamanSummons::SummonEvent(owner, "elemental_refused", spellId, int32(result));
+        _refused = result;
     }
 
 private:
     uint32 _syncTimer = 0;
     bool _chasing = false;
+    bool _chaseSight = false;       // whether the chase was ordered with the target in sight
+    bool _standing = false;         // the follow order is off for its casts
     ObjectGuid _chaseTarget;
+    SpellCastResult _refused = SPELL_CAST_OK;
 };
 
 // 445034 - Lively Totems

@@ -51,6 +51,12 @@ namespace GuardianStatRules
     {
         return ownerSpellPower * EARTH_ELEMENTAL_SPELL_POWER * (1.0f + primalElementalistPct / 100.0f);
     }
+
+    /// The bonus to hit of a player's summon: it has none of its own and hits as its owner does. A logged summon never misses.
+    inline float HitBonus(float own, float owner)
+    {
+        return std::max(own, owner);
+    }
 }
 
 #endif // TRINITYCORE_GUARDIAN_STAT_RULES_H

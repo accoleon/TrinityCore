@@ -26,6 +26,7 @@
 #include "DynamicObject.h"
 #include "GameObject.h"
 #include "GridNotifiersImpl.h"
+#include "GuardianStatRules.h"
 #include "InstanceScenario.h"
 #include "Log.h"
 #include "Map.h"
@@ -1964,7 +1965,10 @@ SpellMissInfo WorldObject::MagicSpellHitResult(Unit* victim, SpellInfo const* sp
         float HitChance = modHitChance;
         // Increase hit chance from attacker SPELL_AURA_MOD_SPELL_HIT_CHANCE and attacker ratings
         if (Unit const* unit = ToUnit())
-            HitChance += unit->m_modSpellHitChance;
+        {
+            Player const* const owner = GetSpellModOwner();
+            HitChance += owner ? GuardianStatRules::HitBonus(unit->m_modSpellHitChance, owner->m_modSpellHitChance) : unit->m_modSpellHitChance;
+        }
 
         RoundToInterval(HitChance, 0.0f, 100.0f);
 
