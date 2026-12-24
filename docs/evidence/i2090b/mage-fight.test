@@ -1,0 +1,15 @@
+# Stbm, in the world beside a Coyote that attacks her: Cone of Cold and Frost Nova until the target is dead.
+wth-char Stbm
+type /target Coyote
+sleep 1
+expect target name == 'Coyote'
+key s
+type /cast Frost Nova
+sleep 2
+type /cast Cone of Cold
+sleep 2
+type /cast Frostbolt
+sleep 4
+type /cast Frostbolt
+sleep 4
+expect 'eval return {d=UnitIsDead("target")}' 'results[0].d' == true

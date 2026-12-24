@@ -1,0 +1,25 @@
+# test /home/accoleon/wowmidnight/stacks/active/i2090b/tree/docs/evidence/i2090b/mage.test (slice i2090b, 20261224T063304Z)
+
+# expect 'eval return {p=UnitExists("pet"),s=C_StableInfo.GetStablePetInfo(1)==nil,l=UnitLevel("player")}' results[0].p == false
+> .wth eval Stbm return {p=UnitExists("pet"),s=C_StableInfo.GetStablePetInfo(1)==nil,l=UnitLevel("player")}
+< wth req=123 -> Stbm (eval)
+INFO WTH reply req=123 player=Stbm ok=1 json={"results":[{"l":90,"p":false,"s":true}]}
+= PASS results[0].p -> 'false' == false
+
+# expect 'eval return {p=UnitExists("pet"),s=C_StableInfo.GetStablePetInfo(1)==nil,l=UnitLevel("player")}' results[0].s == true
+> .wth eval Stbm return {p=UnitExists("pet"),s=C_StableInfo.GetStablePetInfo(1)==nil,l=UnitLevel("player")}
+< wth req=124 -> Stbm (eval)
+INFO WTH reply req=124 player=Stbm ok=1 json={"results":[{"l":90,"p":false,"s":true}]}
+= PASS results[0].s -> 'true' == true
+
+# expect target name == Coyote
+> .wth get Stbm target
+< wth req=129 -> Stbm (target)
+INFO WTH reply req=129 player=Stbm ok=1 json={"classification":"normal","exists":true,"guid":"Creature-0-57404-0-15961005-834-9E09CC7C85","health":"<secret>","healthMax":"<secret>","isPlayer":false,"level":30,"name":"Coyote","reaction":2}
+= PASS name -> 'Coyote' == Coyote
+
+# expect target health > 0
+> .wth get Stbm target
+< wth req=130 -> Stbm (target)
+INFO WTH reply req=130 player=Stbm ok=1 json={"classification":"normal","exists":true,"guid":"Creature-0-57404-0-15961005-834-9E09CC7C85","health":"<secret>","healthMax":"<secret>","isPlayer":false,"level":30,"name":"Coyote","reaction":2}
+= FAIL cannot compare '<secret>' > '0' non-numerically

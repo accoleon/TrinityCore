@@ -1,0 +1,24 @@
+one-bit pet1 width=13 bits=5 payload=0541424344454647484950 -> slot1 {} slot2 {"level": [74, 1128415493]}
+one-bit pet1 width=13 bits=6 payload=0541424344454647484950 -> slot1 {} slot2 {"name": ["Bravobravobr", "ABCDE"]}
+one-bit pet1 width=13 bits=7 payload=0541424344454647484950 -> slot1 {} slot2 {}
+one-bit pet1 width=13 bits=8 payload=0541424344454647484950 -> slot1 {} slot2 {"loyaltyLevel": [4, 5], "loyaltyName": ["(Loyalty Level 4) Dependable", "(Loyalty Level 5) Faithful"]}
+one-bit pet1 width=13 bits=9 payload=0541424344454647484950 -> slot1 {} slot2 {"specID": [79, 1128415493], "specialization": ["Cunning", "Tenacity"]}
+one-bit pet1 width=13 bits=10 payload=0541424344454647484950 -> slot1 {} slot2 {}
+one-bit pet1 width=13 bits=11 payload=0541424344454647484950 -> slot1 {} slot2 {"experience": [3333, 1128415493]}
+one-bit pet1 width=13 bits=12 payload=0541424344454647484950 -> slot1 {} slot2 {"experienceNeeded": [4444, 1128415493]}
+all-fields pet0 width=13 bits=1,2,3,4,5,6,7,8,9,10,11,12 payload=0000000034333231d9a60000360300003d00000001064f00000003000000b31500000a1a000007436861726c6965 -> slot1 {"experience": [1111, 5555], "experienceNeeded": [2222, 6666], "level": [73, 61], "loyaltyLevel": [3, 6], "loyaltyName": ["(Loyalty Level 3) Submissive", "(Loyalty Level 6) Best Friend"], "name": ["Alpha", "Charlie"], "petNumber": [286397204, 825373492], "specID": [81, 79], "specialization": ["Tenacity", "Cunning"]} slot2 {}
+restore pet1 width=13 bits=5,9 payload=5a00000051000000 -> slot1 {} slot2 {"level": [1128415493, 90], "specID": [1128415493, 81]}
+field10 pet0 width=13 bits=10 payload=01000000 -> slot1 {} slot2 {}
+field10 pet0 width=13 bits=10 payload=0100803f -> slot1 {} slot2 {}
+field10 pet0 width=13 bits=10 payload=0000803f -> slot1 {} slot2 {}
+field10 pet0 width=13 bits=10 payload=00000040 -> slot1 {} slot2 {}
+field10 pet0 width=13 bits=10 payload=e8030000 -> slot1 {} slot2 {}
+field10 pet0 width=13 bits=10 payload=409c0000 -> slot1 {} slot2 {}
+field10 pet0 width=13 bits=10 payload=40420f00 -> slot1 {} slot2 {}
+field10 pet0 width=13 bits=10 payload=ffffff7f -> slot1 {} slot2 {}
+field10 pet0 width=13 bits=10 payload=ffffffff -> slot1 {} slot2 {}
+flags pet1 width=13 bits=7 payload=02 -> slot1 {} slot2 {}
+flags pet1 width=13 bits=7 payload=04 -> slot1 {} slot2 {}
+flags pet1 width=13 bits=7 payload=05 -> slot1 {} slot2 {}
+flags pet1 width=13 bits=7 payload=09 -> slot1 {} slot2 {"isFavorite": [false, true]}
+flags pet1 width=13 bits=7 payload=81 -> slot1 {} slot2 {"isFavorite": [true, false]}

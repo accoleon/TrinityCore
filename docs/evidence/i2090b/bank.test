@@ -1,0 +1,12 @@
+# Stba, in the world: open the bank of Stormwind and read the bought tab, the player field written right after the pet record.
+wth-char Stba
+type .go creature id 2455
+sleep 14
+type /target Olivia Burnside
+sleep 1
+expect target name == 'Olivia Burnside'
+expect 'eval SetBinding("F9","INTERACTTARGET") return {b=GetBindingAction("F9")}' 'results[0].b' == 'INTERACTTARGET'
+key F9
+sleep 3
+expect 'eval return {b=BankFrame:IsShown()}' 'results[0].b' == true
+expect 'eval local t=C_Bank.FetchPurchasedBankTabData(0) return {n=#t,t=t[1] and t[1].name or "none"}' 'results[0].t' == 'Tab 1'

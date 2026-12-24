@@ -1,0 +1,21 @@
+# Stba, just logged in: the active pet, its record, then the stable window with the stabled Wolf in slot 7.
+wth-char Stba
+click @news-close
+expect 'eval return {n=UnitName("pet"),l=UnitLevel("pet"),f=UnitCreatureFamily("pet")}' 'results[0].n' == 'Bruno'
+expect 'eval return {n=UnitName("pet"),l=UnitLevel("pet"),f=UnitCreatureFamily("pet")}' 'results[0].l' == 90
+expect 'eval return {n=UnitName("pet"),l=UnitLevel("pet"),f=UnitCreatureFamily("pet")}' 'results[0].f' == 'Bear'
+expect 'eval local p=C_StableInfo.GetStablePetInfo(1) return {r=p.name..","..p.specID..","..p.specialization..","..p.level..","..p.familyName}' 'results[0].r' == 'Bruno,81,Tenacity,90,Bear'
+type .go creature id 6749
+sleep 14
+type /target Erma
+sleep 1
+expect target name == 'Erma'
+expect 'eval SetBinding("F9","INTERACTTARGET") return {b=GetBindingAction("F9")}' 'results[0].b' == 'INTERACTTARGET'
+key F9
+sleep 3
+expect 'eval C_GossipInfo.SelectOption(-2514176) return {a=1}' 'results[0].a' == 1
+sleep 3
+expect 'eval WthRoleOverlay:Hide() return {s=StableFrame:IsShown()}' 'results[0].s' == true
+expect 'eval local p=C_StableInfo.GetStablePetInfo(1) return {r=p.name..","..p.specID..","..p.specialization..","..p.level..","..p.familyName}' 'results[0].r' == 'Bruno,81,Tenacity,90,Bear'
+expect 'eval local p=C_StableInfo.GetStablePetInfo(7) return {r=p.name..","..p.specID..","..p.specialization..","..p.level..","..p.familyName}' 'results[0].r' == 'Wolf,74,Ferocity,90,Wolf'
+shot stable-Stba

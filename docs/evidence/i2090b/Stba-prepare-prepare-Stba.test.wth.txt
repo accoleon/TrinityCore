@@ -1,0 +1,49 @@
+# test /home/accoleon/wowmidnight/stacks/active/i2090b/tree/docs/evidence/i2090b/prepare-Stba.test (slice i2090b, 20261224T061358Z)
+
+# expect 'eval return {n=UnitName("pet")}' results[0].n == Wolf
+> .wth eval Stba return {n=UnitName("pet")}
+< wth req=6 -> Stba (eval)
+INFO WTH reply req=6 player=Stba ok=1 json={"results":[{"n":"Wolf"}]}
+= PASS results[0].n -> 'Wolf' == Wolf
+
+# expect target name == Erma
+> .wth get Stba target
+< wth req=11 -> Stba (target)
+INFO WTH reply req=11 player=Stba ok=1 json={"classification":"normal","exists":true,"guid":"Creature-0-54864-0-7233189-6749-241C14806D","health":"<secret>","healthMax":"<secret>","isPlayer":false,"level":30,"name":"Erma","reaction":5}
+= PASS name -> 'Erma' == Erma
+
+# expect 'eval SetBinding("F9","INTERACTTARGET") return {b=GetBindingAction("F9")}' results[0].b == INTERACTTARGET
+> .wth eval Stba SetBinding("F9","INTERACTTARGET") return {b=GetBindingAction("F9")}
+< wth req=12 -> Stba (eval)
+INFO WTH reply req=12 player=Stba ok=1 json={"results":[{"b":"INTERACTTARGET"}]}
+= PASS results[0].b -> 'INTERACTTARGET' == INTERACTTARGET
+
+# expect 'eval C_GossipInfo.SelectOption(-2514176) return {a=1}' results[0].a == 1
+> .wth eval Stba C_GossipInfo.SelectOption(-2514176) return {a=1}
+< wth req=13 -> Stba (eval)
+INFO WTH reply req=13 player=Stba ok=1 json={"results":[{"a":1}]}
+= PASS results[0].a -> '1' == 1
+
+# expect 'eval C_StableInfo.SetPetSlot(2,7) return {a=C_StableInfo.IsAtStableMaster()}' results[0].a == true
+> .wth eval Stba C_StableInfo.SetPetSlot(2,7) return {a=C_StableInfo.IsAtStableMaster()}
+< wth req=14 -> Stba (eval)
+INFO WTH reply req=14 player=Stba ok=1 json={"results":[{"a":true}]}
+= PASS results[0].a -> 'true' == true
+
+# expect 'eval return {n=C_StableInfo.GetStablePetInfo(7).name}' results[0].n == Wolf
+> .wth eval Stba return {n=C_StableInfo.GetStablePetInfo(7).name}
+< wth req=15 -> Stba (eval)
+INFO WTH reply req=15 player=Stba ok=1 json={"results":[{"n":"Wolf"}]}
+= PASS results[0].n -> 'Wolf' == Wolf
+
+# expect 'eval C_StableInfo.ClosePetStables() return {a=1}' results[0].a == 1
+> .wth eval Stba C_StableInfo.ClosePetStables() return {a=1}
+< wth req=16 -> Stba (eval)
+INFO WTH reply req=16 player=Stba ok=1 json={"results":[{"a":1}]}
+= PASS results[0].a -> '1' == 1
+
+# expect 'eval return {n=UnitName("pet")}' results[0].n == Bruno
+> .wth eval Stba return {n=UnitName("pet")}
+< wth req=19 -> Stba (eval)
+INFO WTH reply req=19 player=Stba ok=1 json={"results":[{"n":"Bruno"}]}
+= PASS results[0].n -> 'Bruno' == Bruno

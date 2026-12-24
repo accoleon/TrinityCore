@@ -1,0 +1,25 @@
+# test /home/accoleon/wowmidnight/stacks/active/i2090b/tree/docs/evidence/i2090b/bank.test (slice i2090b, 20261224T062037Z)
+
+# expect target name == 'Olivia Burnside'
+> .wth get Stba target
+< wth req=58 -> Stba (target)
+INFO WTH reply req=58 player=Stba ok=1 json={"classification":"normal","exists":true,"guid":"Creature-0-60311-0-15320957-2455-B9BC624709","health":"<secret>","healthMax":"<secret>","isPlayer":false,"level":90,"name":"Olivia Burnside","reaction":5}
+= PASS name -> 'Olivia Burnside' == Olivia Burnside
+
+# expect 'eval SetBinding("F9","INTERACTTARGET") return {b=GetBindingAction("F9")}' results[0].b == INTERACTTARGET
+> .wth eval Stba SetBinding("F9","INTERACTTARGET") return {b=GetBindingAction("F9")}
+< wth req=59 -> Stba (eval)
+INFO WTH reply req=59 player=Stba ok=1 json={"results":[{"b":"INTERACTTARGET"}]}
+= PASS results[0].b -> 'INTERACTTARGET' == INTERACTTARGET
+
+# expect 'eval return {b=BankFrame:IsShown()}' results[0].b == true
+> .wth eval Stba return {b=BankFrame:IsShown()}
+< wth req=60 -> Stba (eval)
+INFO WTH reply req=60 player=Stba ok=1 json={"results":[{"b":true}]}
+= PASS results[0].b -> 'true' == true
+
+# expect 'eval local t=C_Bank.FetchPurchasedBankTabData(0) return {n=#t,t=t[1] and t[1].name or "none"}' results[0].t == 'Tab 1'
+> .wth eval Stba local t=C_Bank.FetchPurchasedBankTabData(0) return {n=#t,t=t[1] and t[1].name or "none"}
+< wth req=61 -> Stba (eval)
+INFO WTH reply req=61 player=Stba ok=1 json={"results":[{"n":1,"t":"Tab 1"}]}
+= PASS results[0].t -> 'Tab 1' == Tab 1

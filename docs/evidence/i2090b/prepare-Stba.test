@@ -1,0 +1,25 @@
+# Stba, in the world with two active pets: call the Wolf out and stable it, then call the Bear.
+wth-char Stba
+type /cast Dismiss Pet
+sleep 5
+type /cast Call Pet 2
+sleep 4
+expect 'eval return {n=UnitName("pet")}' 'results[0].n' == 'Wolf'
+type .go creature id 6749
+sleep 14
+type /target Erma
+sleep 1
+expect target name == 'Erma'
+expect 'eval SetBinding("F9","INTERACTTARGET") return {b=GetBindingAction("F9")}' 'results[0].b' == 'INTERACTTARGET'
+key F9
+sleep 3
+expect 'eval C_GossipInfo.SelectOption(-2514176) return {a=1}' 'results[0].a' == 1
+sleep 3
+expect 'eval C_StableInfo.SetPetSlot(2,7) return {a=C_StableInfo.IsAtStableMaster()}' 'results[0].a' == true
+sleep 3
+expect 'eval return {n=C_StableInfo.GetStablePetInfo(7).name}' 'results[0].n' == 'Wolf'
+wait-db "SELECT p.slot FROM character_pet p JOIN characters c ON c.guid=p.owner WHERE c.name='Stba' AND p.entry=834" == 6 10
+expect 'eval C_StableInfo.ClosePetStables() return {a=1}' 'results[0].a' == 1
+type /cast Call Pet 1
+sleep 4
+expect 'eval return {n=UnitName("pet")}' 'results[0].n' == 'Bruno'

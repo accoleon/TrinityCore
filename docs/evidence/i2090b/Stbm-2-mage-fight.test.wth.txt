@@ -1,0 +1,13 @@
+# test /home/accoleon/wowmidnight/stacks/active/i2090b/tree/docs/evidence/i2090b/mage-fight.test (slice i2090b, 20261224T064125Z)
+
+# expect target name == Coyote
+> .wth get Stbm target
+< wth req=184 -> Stbm (target)
+INFO WTH reply req=184 player=Stbm ok=1 json={"classification":"normal","exists":true,"guid":"Creature-0-36401-0-11367384-834-EAB04B5BFD","health":"<secret>","healthMax":"<secret>","isPlayer":false,"level":30,"name":"Coyote","reaction":2}
+= PASS name -> 'Coyote' == Coyote
+
+# expect 'eval return {d=UnitIsDead("target")}' results[0].d == true
+> .wth eval Stbm return {d=UnitIsDead("target")}
+< wth req=193 -> Stbm (eval)
+INFO WTH reply req=193 player=Stbm ok=1 json={"results":[{"d":false}]}
+= FAIL results[0].d -> 'false', wanted == true

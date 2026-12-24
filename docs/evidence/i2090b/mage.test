@@ -1,0 +1,19 @@
+# Stbm, just logged in: no pet record, and the mage moves, targets and casts as before.
+wth-char Stbm
+expect 'eval return {p=UnitExists("pet"),s=C_StableInfo.GetStablePetInfo(1)==nil,l=UnitLevel("player")}' 'results[0].p' == false
+expect 'eval return {p=UnitExists("pet"),s=C_StableInfo.GetStablePetInfo(1)==nil,l=UnitLevel("player")}' 'results[0].s' == true
+click @news-close
+type /cast Ice Barrier
+sleep 3
+console 'saveall'
+wait-db "SELECT COUNT(*) FROM character_aura a JOIN characters c ON c.guid=a.guid WHERE c.name='Stbm' AND a.spell=11426" == 1 10
+type .go creature id 834
+sleep 12
+type /target Coyote
+sleep 1
+expect target name == 'Coyote'
+expect 'eval return {d=UnitIsDead("target")}' 'results[0].d' == false
+type /cast Frost Nova
+sleep 6
+expect 'eval return {d=UnitIsDead("target")}' 'results[0].d' == true
+shot mage

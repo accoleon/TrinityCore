@@ -1,0 +1,15 @@
+06:15:04Z Stba login prepare prepare-Stba.test exit 0 prepare-Stba-20261224T061358Z.wth.log
+06:17:46Z Stba login 1 pets-Stba.test exit 0 pets-Stba-20261224T061704Z.wth.log
+06:18:18Z Stba login 1 bank.test exit 1 [a second batch of this run closed the client during the test; repeated at login 2]
+06:20:37Z Stba login 2 pets-Stba.test exit 0 pets-Stba-20261224T061955Z.wth.log
+06:21:09Z Stba login 2 bank.test exit 0 bank-20261224T062037Z.wth.log
+06:23:40Z Stbb login 1 pets-Stbb.test exit 0 pets-Stbb-20261224T062258Z.wth.log
+06:26:11Z Stbb login 2 pets-Stbb.test exit 0 pets-Stbb-20261224T062528Z.wth.log
+06:28:41Z Stbb login 3 pets-Stbb.test exit 0 pets-Stbb-20261224T062759Z.wth.log
+06:31:15Z Stba login 3 pets-Stba.test exit 0 pets-Stba-20261224T063031Z.wth.log
+06:33:32Z Stbm login 1 mage.test exit 1 mage-20261224T063304Z.wth.log [the test compared the target health, which the client hides from addons]
+06:35:23Z Stbm login 1, same session, mage.test exit 1 mage-20261224T063444Z.wth.log [the Coyote stood behind the mage, Frostbolt needs facing]
+06:37:55Z Stba login 4 pets-Stba.test exit 0 pets-Stba-20261224T063712Z.wth.log
+06:40:03Z Stbm login 2 mage.test exit 1 mage-20261224T063953Z.wth.log [the client hides auras in combat; the server had the barrier]
+06:41:15Z Stbm login 2, same session, mage.test exit 1 mage-20261224T064030Z.wth.log
+06:42:02Z Stbm login 2, same session, mage-fight.test exit 1 mage-fight-20261224T064125Z.wth.log

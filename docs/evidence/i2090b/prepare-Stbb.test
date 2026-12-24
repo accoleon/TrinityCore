@@ -1,0 +1,33 @@
+# Stbb, in the world with its granted Bear: dismiss it, tame a Coyote of Westfall, stable it, call the Bear and rename it.
+wth-char Stbb
+type /cast Dismiss Pet
+sleep 5
+expect 'eval return {p=UnitExists("pet")}' 'results[0].p' == false
+type .go creature id 834
+sleep 14
+type /target Coyote
+sleep 2
+expect target name == 'Coyote'
+type /cast Tame Beast
+wait-db "SELECT COUNT(*) FROM character_pet p JOIN characters c ON c.guid=p.owner WHERE c.name='Stbb'" == 2 25
+sleep 2
+type .go creature id 6749
+sleep 14
+type /target Erma
+sleep 1
+expect target name == 'Erma'
+expect 'eval SetBinding("F9","INTERACTTARGET") return {b=GetBindingAction("F9")}' 'results[0].b' == 'INTERACTTARGET'
+key F9
+sleep 3
+expect 'eval C_GossipInfo.SelectOption(-2514176) return {a=1}' 'results[0].a' == 1
+sleep 3
+expect 'eval C_StableInfo.SetPetSlot(2,7) return {a=C_StableInfo.IsAtStableMaster()}' 'results[0].a' == true
+sleep 3
+expect 'eval return {n=C_StableInfo.GetStablePetInfo(7).name}' 'results[0].n' == 'Wolf'
+wait-db "SELECT p.slot FROM character_pet p JOIN characters c ON c.guid=p.owner WHERE c.name='Stbb' AND p.entry=834" == 6 10
+expect 'eval C_StableInfo.ClosePetStables() return {a=1}' 'results[0].a' == 1
+type /cast Call Pet 1
+sleep 4
+expect 'eval C_PetInfo.PetRename("Boris") return {a=UnitName("pet")}' 'results[0].a' == 'Bear'
+sleep 3
+expect 'eval return {n=UnitName("pet")..C_StableInfo.GetStablePetInfo(1).name}' 'results[0].n' == 'BorisBoris'

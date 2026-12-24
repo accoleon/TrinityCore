@@ -1,0 +1,9 @@
+# Two fresh dwarf Beast Mastery hunters on their own bot accounts, moved to the client's account with `character changeaccount`.
+defaults
+  level 90
+  goal none
+  gear provision dps mplus 10
+  at 0 -8832.0 622.0 93.9
+
+bot Stba,Stbb dwarf male hunter beastmastery
+bot Stbm human female mage frost

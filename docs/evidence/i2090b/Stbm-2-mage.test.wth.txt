@@ -1,0 +1,19 @@
+# test /home/accoleon/wowmidnight/stacks/active/i2090b/tree/docs/evidence/i2090b/mage.test (slice i2090b, 20261224T063953Z)
+
+# expect 'eval return {p=UnitExists("pet"),s=C_StableInfo.GetStablePetInfo(1)==nil,l=UnitLevel("player")}' results[0].p == false
+> .wth eval Stbm return {p=UnitExists("pet"),s=C_StableInfo.GetStablePetInfo(1)==nil,l=UnitLevel("player")}
+< wth req=160 -> Stbm (eval)
+INFO WTH reply req=160 player=Stbm ok=1 json={"results":[{"l":90,"p":false,"s":true}]}
+= PASS results[0].p -> 'false' == false
+
+# expect 'eval return {p=UnitExists("pet"),s=C_StableInfo.GetStablePetInfo(1)==nil,l=UnitLevel("player")}' results[0].s == true
+> .wth eval Stbm return {p=UnitExists("pet"),s=C_StableInfo.GetStablePetInfo(1)==nil,l=UnitLevel("player")}
+< wth req=161 -> Stbm (eval)
+INFO WTH reply req=161 player=Stbm ok=1 json={"results":[{"l":90,"p":false,"s":true}]}
+= PASS results[0].s -> 'true' == true
+
+# expect 'eval return {b=C_UnitAuras.GetPlayerAuraBySpellID(11426)~=nil}' results[0].b == true
+> .wth eval Stbm return {b=C_UnitAuras.GetPlayerAuraBySpellID(11426)~=nil}
+< wth req=164 -> Stbm (eval)
+INFO WTH reply req=164 player=Stbm ok=1 json={"results":[{"b":false}]}
+= FAIL results[0].b -> 'false', wanted == true

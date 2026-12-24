@@ -1,0 +1,61 @@
+# test /home/accoleon/wowmidnight/stacks/active/i2090b/tree/docs/evidence/i2090b/pets-Stbb.test (slice i2090b, 20261224T062258Z)
+
+# expect 'eval return {n=UnitName("pet"),l=UnitLevel("pet"),f=UnitCreatureFamily("pet")}' results[0].n == Boris
+> .wth eval Stbb return {n=UnitName("pet"),l=UnitLevel("pet"),f=UnitCreatureFamily("pet")}
+< wth req=63 -> Stbb (eval)
+INFO WTH reply req=63 player=Stbb ok=1 json={"results":[{"f":"Bear","l":90,"n":"Boris"}]}
+= PASS results[0].n -> 'Boris' == Boris
+
+# expect 'eval return {n=UnitName("pet"),l=UnitLevel("pet"),f=UnitCreatureFamily("pet")}' results[0].l == 90
+> .wth eval Stbb return {n=UnitName("pet"),l=UnitLevel("pet"),f=UnitCreatureFamily("pet")}
+< wth req=64 -> Stbb (eval)
+INFO WTH reply req=64 player=Stbb ok=1 json={"results":[{"f":"Bear","l":90,"n":"Boris"}]}
+= PASS results[0].l -> '90' == 90
+
+# expect 'eval return {n=UnitName("pet"),l=UnitLevel("pet"),f=UnitCreatureFamily("pet")}' results[0].f == Bear
+> .wth eval Stbb return {n=UnitName("pet"),l=UnitLevel("pet"),f=UnitCreatureFamily("pet")}
+< wth req=65 -> Stbb (eval)
+INFO WTH reply req=65 player=Stbb ok=1 json={"results":[{"f":"Bear","l":90,"n":"Boris"}]}
+= PASS results[0].f -> 'Bear' == Bear
+
+# expect 'eval local p=C_StableInfo.GetStablePetInfo(1) return {r=p.name..","..p.specID..","..p.specialization..","..p.level..","..p.familyName}' results[0].r == Boris,81,Tenacity,90,Bear
+> .wth eval Stbb local p=C_StableInfo.GetStablePetInfo(1) return {r=p.name..","..p.specID..","..p.specialization..","..p.level..","..p.familyName}
+< wth req=66 -> Stbb (eval)
+INFO WTH reply req=66 player=Stbb ok=1 json={"results":[{"r":"Boris,81,Tenacity,90,Bear"}]}
+= PASS results[0].r -> 'Boris,81,Tenacity,90,Bear' == Boris,81,Tenacity,90,Bear
+
+# expect target name == Erma
+> .wth get Stbb target
+< wth req=71 -> Stbb (target)
+INFO WTH reply req=71 player=Stbb ok=1 json={"classification":"normal","exists":true,"guid":"Creature-0-32122-0-15968619-6749-C956E0006C","health":"<secret>","healthMax":"<secret>","isPlayer":false,"level":30,"name":"Erma","reaction":5}
+= PASS name -> 'Erma' == Erma
+
+# expect 'eval SetBinding("F9","INTERACTTARGET") return {b=GetBindingAction("F9")}' results[0].b == INTERACTTARGET
+> .wth eval Stbb SetBinding("F9","INTERACTTARGET") return {b=GetBindingAction("F9")}
+< wth req=72 -> Stbb (eval)
+INFO WTH reply req=72 player=Stbb ok=1 json={"results":[{"b":"INTERACTTARGET"}]}
+= PASS results[0].b -> 'INTERACTTARGET' == INTERACTTARGET
+
+# expect 'eval C_GossipInfo.SelectOption(-2514176) return {a=1}' results[0].a == 1
+> .wth eval Stbb C_GossipInfo.SelectOption(-2514176) return {a=1}
+< wth req=73 -> Stbb (eval)
+INFO WTH reply req=73 player=Stbb ok=1 json={"results":[{"a":1}]}
+= PASS results[0].a -> '1' == 1
+
+# expect 'eval WthRoleOverlay:Hide() return {s=StableFrame:IsShown()}' results[0].s == true
+> .wth eval Stbb WthRoleOverlay:Hide() return {s=StableFrame:IsShown()}
+< wth req=74 -> Stbb (eval)
+INFO WTH reply req=74 player=Stbb ok=1 json={"results":[{"s":true}]}
+= PASS results[0].s -> 'true' == true
+
+# expect 'eval local p=C_StableInfo.GetStablePetInfo(1) return {r=p.name..","..p.specID..","..p.specialization..","..p.level..","..p.familyName}' results[0].r == Boris,81,Tenacity,90,Bear
+> .wth eval Stbb local p=C_StableInfo.GetStablePetInfo(1) return {r=p.name..","..p.specID..","..p.specialization..","..p.level..","..p.familyName}
+< wth req=75 -> Stbb (eval)
+INFO WTH reply req=75 player=Stbb ok=1 json={"results":[{"r":"Boris,81,Tenacity,90,Bear"}]}
+= PASS results[0].r -> 'Boris,81,Tenacity,90,Bear' == Boris,81,Tenacity,90,Bear
+
+# expect 'eval local p=C_StableInfo.GetStablePetInfo(7) return {r=p.name..","..p.specID..","..p.specialization..","..p.level..","..p.familyName}' results[0].r == Wolf,74,Ferocity,90,Wolf
+> .wth eval Stbb local p=C_StableInfo.GetStablePetInfo(7) return {r=p.name..","..p.specID..","..p.specialization..","..p.level..","..p.familyName}
+< wth req=76 -> Stbb (eval)
+INFO WTH reply req=76 player=Stbb ok=1 json={"results":[{"r":"Wolf,74,Ferocity,90,Wolf"}]}
+= PASS results[0].r -> 'Wolf,74,Ferocity,90,Wolf' == Wolf,74,Ferocity,90,Wolf

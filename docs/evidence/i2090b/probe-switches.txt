@@ -1,0 +1,79 @@
+diff --git a/src/server/game/Entities/Object/Updates/UpdateFields.cpp b/src/server/game/Entities/Object/Updates/UpdateFields.cpp
+index a2291692343..4fea308755b 100644
+--- a/src/server/game/Entities/Object/Updates/UpdateFields.cpp
++++ b/src/server/game/Entities/Object/Updates/UpdateFields.cpp
+@@ -4801,8 +4801,23 @@ void StablePetInfo::ClearChangesMask()
+     _changesMask.ResetAll();
+ }
+ 
++#include <cstdio>
++static bool StableRaw(char const* path, ByteBuffer& data)
++{
++    FILE* f = fopen(path, "r");
++    if (!f)
++        return false;
++    unsigned b;
++    while (fscanf(f, "%2x", &b) == 1)
++        data << uint8(b);
++    fclose(f);
++    return true;
++}
++
+ void StableInfo::WriteCreate(ByteBuffer& data, Player const* receiver, Player const* owner) const
+ {
++    if (StableRaw("/logs/stcreate", data))
++        return;
+     data << uint32(Pets.size());
+     data << *StableMaster;
+     for (uint32 i = 0; i < Pets.size(); ++i)
+@@ -4813,6 +4828,8 @@ void StableInfo::WriteCreate(ByteBuffer& data, Player const* receiver, Player co
+ 
+ void StableInfo::WriteUpdate(bool ignoreChangesMask, ByteBuffer& data, Player const* receiver, Player const* owner) const
+ {
++    if (StableRaw("/logs/stupdate", data))
++        return;
+     Mask changesMask = _changesMask;
+     if (ignoreChangesMask)
+         changesMask.SetAll();
+diff --git a/src/server/game/Entities/Player/Player.cpp b/src/server/game/Entities/Player/Player.cpp
+index e42284ce2fc..c9334874ab0 100644
+--- a/src/server/game/Entities/Player/Player.cpp
++++ b/src/server/game/Entities/Player/Player.cpp
+@@ -916,6 +916,10 @@ void Player::Update(uint32 p_time)
+ {
+     if (!IsInWorld())
+         return;
++    if (GetSession()->GetAccountId() == 1 && remove("/logs/sttouch") == 0)
++        SetStableMaster(GetStableMaster().IsEmpty() ? GetGUID() : ObjectGuid::Empty);
++    if (GetPet() && GetSession()->GetAccountId() == 1 && remove("/logs/petsend") == 0)
++        PetSpellInitialize();
+ 
+     // Ported from RoleplayCore: the PlayerScript update hook.
+     sScriptMgr->OnPlayerUpdate(this, p_time);
+@@ -23927,6 +23931,10 @@ void Player::PetSpellInitialize()
+     if (!pet)
+         return;
+ 
++    FILE* lf = fopen("/logs/petlimit", "r");
++    bool const lifted = lf != nullptr;
++    if (lf)
++        fclose(lf);
+     CharmInfo* charmInfo = pet->GetCharmInfo();
+ 
+     WorldPackets::Pet::PetSpells petSpellsPacket;
+@@ -23950,13 +23958,13 @@ void Player::PetSpellInitialize()
+                 continue;
+ 
+             SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
+-            if (!spellInfo || spellInfo->IsPassive())
++            if (!lifted && (!spellInfo || spellInfo->IsPassive()))
+                 continue;
+ 
+             petSpellsPacket.Actions.push_back(MAKE_UNIT_ACTION_BUTTON(spellId, petSpell.active));
+         }
+ 
+-        if (petSpellsPacket.Actions.size() > WorldPackets::Pet::PetSpells::MaxActions)
++        if (!lifted && petSpellsPacket.Actions.size() > WorldPackets::Pet::PetSpells::MaxActions)
+         {
+             // keep the spells of the action bar, then the lowest spell ids
+             std::ranges::sort(petSpellsPacket.Actions, {}, [charmInfo](uint32 action)

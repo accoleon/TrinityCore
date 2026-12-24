@@ -1,0 +1,20 @@
+== the bank tab bought in this session
+{"results":[{"n":1,"tabs":["Tab 1/6"]}]}
+== login, new layout
+{"results":[{"n":1,"tabs":{}}]}
+slot 1: {"results":[{"creatureID":42713,"displayID":822,"experience":0,"experienceNeeded":0,"familyName":"Bear","happinessLevel":0,"icon":132183,"isExotic":false,"isFavorite":false,"level":90,"loyaltyLevel":0,"loyaltyName":"","name":"Bruno","petNumber":19,"slotID":1,"specID":81,"specialization":"Tenacity","type":"Beast","uiModelSceneID":807}]}
+slot 7: {"results":["none"]}
+== login, the layout before this change (hand-built with the same two pets)
+{"results":[{"n":1,"tabs":{}}]}
+slot 1: {"results":[{"creatureID":42713,"displayID":822,"experience":1647,"experienceNeeded":5888,"familyName":"Bear","happinessLevel":0,"icon":132183,"isExotic":false,"isFavorite":false,"level":90,"loyaltyLevel":0,"loyaltyName":"","name":"","petNumber":19,"slotID":1,"specID":83886080,"specialization":"Tenacity","type":"Beast","uiModelSceneID":807}]}
+slot 7: {"results":["none"]}
+== former layout, bank open:
+FAIL /home/accoleon/wowmidnight/stacks/active/i2090b/tree/docs/evidence/i2090b/bank.test: bank.test:expect 'eval local t=C_Bank.FetchPurchasedBankTabData(0) return {n=#t,t=t[1] and t[1].name or "none"}' 'results[0].t' == 'Tab 1'
+      expect failed (req=92): results[0].t -> '', wanted == Tab 1
+evidence: /home/accoleon/wowmidnight/stacks/active/i2090b/client-evidence/bank-20261224T060150Z.wth.log
+{"results":[{"a":0,"d":[{"ID":6,"bankType":0,"depositFlags":0,"icon":134400,"name":"","tabCleanupConfirmation":"Are you sure you want to automatically sort your items?|nThis will affect all tabs.","tabNameEditBoxHeader":"Enter Bank Tab Name:"}],"n":1}]}
+== new layout, bank open:
+
+ok test /home/accoleon/wowmidnight/stacks/active/i2090b/tree/docs/evidence/i2090b/bank.test: 14 command(s)
+evidence: /home/accoleon/wowmidnight/stacks/active/i2090b/client-evidence/bank-20261224T060413Z.wth.log
+{"results":[{"d":[{"ID":6,"bankType":0,"depositFlags":0,"icon":134400,"name":"Tab 1","tabCleanupConfirmation":"Are you sure you want to automatically sort your items?|nThis will affect all tabs.","tabNameEditBoxHeader":"Enter Bank Tab Name:"}],"n":1}]}

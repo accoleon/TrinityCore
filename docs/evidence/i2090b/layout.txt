@@ -1,0 +1,29 @@
+StablePetInfo as the retail client 12.1.7.71586 reads it
+
+create, in order          update bit   C_StableInfo field     read from
+PetSlot          uint32   1            slotID (value + 1)     two records, slot move
+PetNumber        uint32   2            petNumber              marker 0x11121314
+CreatureID       uint32   3            creatureID             create; the update kept the same value
+DisplayID        uint32   4            displayID              create; the update kept the same value
+ExperienceLevel  uint32   5            level                  create, update
+PetFlags         uint8    7            isFavorite at 0x08     update
+LoyaltyLevel     uint8    8            loyaltyLevel           marker 0x21, update
+Specialization   uint32   9            specID                 marker 0x25242322, update
+unnamed          uint32   10           none that changed      its width from the fields after it
+Experience       uint32   11           experience             marker "BCDE", update
+ExperienceNeeded uint32   12           experienceNeeded       marker "FGHI", update
+Name length      8 bits   6            name                   marker "J", exact lengths 5 and 12, update
+Name             chars    6            name
+
+The update's change mask is 13 bits and is followed by the fields in the create's order, the name last.
+Raw answers below; the update probes are in update-probe.txt (PetStable index, bits and payload per line).
+
+== markers1, one record: bytes
+0100000000000000000014131211d9a6000036030000490000000121222324252627284142434445464748494a4b4c4d4e4f505152535455565758595a6162636465666768696a6b6c6d6e6f707172737475767778797a30313233343536373839
+== client
+slot 1: {"results":[{"creatureID":42713,"displayID":822,"experience":1162101570,"experienceNeeded":1229473606,"familyName":"Bear","happinessLevel":0,"icon":132183,"isExotic":false,"isFavorite":false,"level":73,"loyaltyLevel":33,"loyaltyName":"","name":"KLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789","petNumber":286397204,"slotID":1,"specID":623125282,"specialization":"Tenacity","type":"Beast","uiModelSceneID":807}]}
+== two records, exact name lengths
+101 0200000000000000000014131211d9a6000036030000490000000103510000000200000057040000ae08000005416c7068610100000024232221d9a60000360300004a00000001044f00000003000201050d00005c1100000c427261766f627261766f6272
+slot 1: {"results":[{"creatureID":42713,"displayID":822,"experience":1111,"experienceNeeded":2222,"familyName":"Bear","happinessLevel":0,"icon":132183,"isExotic":false,"isFavorite":false,"level":73,"loyaltyLevel":3,"loyaltyName":"(Loyalty Level 3) Submissive","name":"Alpha","petNumber":286397204,"slotID":1,"specID":81,"specialization":"Tenacity","type":"Beast","uiModelSceneID":807}]}
+slot 2: {"results":[{"creatureID":42713,"displayID":822,"experience":3333,"experienceNeeded":4444,"familyName":"Bear","happinessLevel":0,"icon":132183,"isExotic":false,"isFavorite":false,"level":74,"loyaltyLevel":4,"loyaltyName":"(Loyalty Level 4) Dependable","name":"Bravobravobr","petNumber":555885348,"slotID":2,"specID":79,"specialization":"Cunning","type":"Beast","uiModelSceneID":807}]}
+slot 3: {"results":["none"]}
