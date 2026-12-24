@@ -93,9 +93,9 @@ when knows(845) and knows(772) and ready(845) and in_combat and victim and affor
 when knows(260708) and ready(260708) and not victim and pull_gather == 2 and not has_aura(260708) -> cast 260708
 when knows(260708) and ready(260708) and in_combat and victim and target_enemies_within(8) >= 3 and not has_aura(260708) -> cast 260708
 when knows(163201) and ready(163201) and in_combat and victim and target_enemies_within(8) >= 3 and aura_stacks(52437) >= 2 and cd_remaining(167105) < 2000 and affordable(163201) -> cast 163201 victim
-when knows(167105) and ready(167105) and in_combat and not burst_waits(167105) and pack_stacked(8, 70) and victim and target_enemies_within(8) >= 3 -> cast 167105 victim
+when knows(167105) and ready(167105) and in_combat and not burst_waits(167105) and (cd_remaining(107574) > 0 or not burst_waits(107574)) and pack_stacked(8, 70) and victim and target_enemies_within(8) >= 3 -> cast 167105 victim
 when knows(262161) and ready(262161) and in_combat and not burst_waits(262161) and victim and target_enemies_within(8) >= 3 -> cast 262161 victim
-when knows(107574) and ready(107574) and in_combat and not burst_waits(107574) and pack_stacked(8, 70) and victim and target_distance <= 10 and target_enemies_within(8) >= 3 and not has_aura(107574) and (target_aura(208086) or (not knows(167105) and not knows(262161))) and (not boss_reserve(107574)) -> cast 107574 self
+when knows(107574) and ready(107574) and in_combat and not burst_waits(107574) and pack_stacked(8, 70) and victim and target_distance <= 10 and target_enemies_within(8) >= 3 and not has_aura(107574) and (target_aura(208086) or cd_remaining(167105) > 10000 or (not knows(167105) and not knows(262161))) and (not boss_reserve(107574)) -> cast 107574 self
 when knows(228920) and ready(228920) and in_combat and victim and target_enemies_within(8) >= 3 and target_aura(208086) and (not boss_reserve(228920)) -> cast 228920 victim
 when knows(845) and ready(845) and in_combat and victim and affordable(845) and target_enemies_within(8) >= 3 and aura_stacks(334783) >= 3 and target_distance <= 8 -> cast 845 victim
 when knows(227847) and ready(227847) and in_combat and not burst_waits(227847) and pack_stacked(8, 70) and victim and target_distance <= 10 and target_enemies_within(8) >= 3 and (target_aura(208086) or has_aura(107574) or (not knows(167105) and not knows(262161)) or cd_remaining(167105) > 10000) and (knows(444780) or not boss_reserve(227847)) -> cast 227847 victim
@@ -128,12 +128,13 @@ when knows(772) and not knows(845) and ready(772) and in_combat and victim and a
 # three on one condition so that they fall together, and all three stay ready in a small fight with a far larger stand seconds
 # away or in a fight's last seconds (`burst_waits`): the reference
 # Arms casts them in that order 4.6-5.5 s into its first stand, into 17 creatures (Rq8vjW6TXLaMwYPA#1, +24).
-# Avatar goes inside Colossus Smash 208086, on a pack and on one target: the logged Arms cast 22 of 23 just after it. Bladestorm in a pack
+# Avatar goes inside Colossus Smash 208086, on a pack and on one target: the logged Arms press both within half a second. Colossus Smash
+# waits with an Avatar that is ready and waits for the stand; an Avatar that missed it (the target died or changed) does not wait more than 10 s for the next. Bladestorm in a pack
 # goes inside either, unless the next Colossus Smash is more than 10 s away (three in four of the logged ones are inside Colossus Smash).
-when knows(107574) and ready(107574) and in_combat and not burst_waits(107574) and pack_stacked(8, 70) and victim and target_distance <= 10 and not has_aura(107574) and (target_aura(208086) or (not knows(167105) and not knows(262161))) and (not boss_reserve(107574)) -> cast 107574 self
+when knows(107574) and ready(107574) and in_combat and not burst_waits(107574) and pack_stacked(8, 70) and victim and target_distance <= 10 and not has_aura(107574) and (target_aura(208086) or cd_remaining(167105) > 10000 or (not knows(167105) and not knows(262161))) and (not boss_reserve(107574)) -> cast 107574 self
 when knows(228920) and ready(228920) and in_combat and victim and (not boss_reserve(228920)) -> cast 228920 victim
 when knows(163201) and ready(163201) and in_combat and victim and aura_stacks(52437) >= 2 and affordable(163201) -> cast 163201 victim
-when knows(167105) and ready(167105) and in_combat and not burst_waits(167105) and pack_stacked(8, 70) and victim -> cast 167105 victim
+when knows(167105) and ready(167105) and in_combat and not burst_waits(167105) and (cd_remaining(107574) > 0 or not burst_waits(107574)) and pack_stacked(8, 70) and victim -> cast 167105 victim
 when knows(262161) and ready(262161) and in_combat and not burst_waits(262161) and victim -> cast 262161 victim
 when knows(436358) and ready(436358) and in_combat and victim and target_aura(208086) -> cast 436358 victim
 # In the execute phase SimulationCraft's slayer_execute order: Heroic Strike ahead of Bladestorm, Mortal Strike and Execute (it
