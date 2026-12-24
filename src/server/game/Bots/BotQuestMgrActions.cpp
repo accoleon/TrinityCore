@@ -8768,6 +8768,12 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
             return;
         }
 
+        // An extra action button the bot holds (an OVERRIDE_SPELLS aura's spell) whose spell chain credits an open kill
+        // objective of the row's quest is pressed instead of fighting the creature, and before the
+        // row is judged to have no source for its credit.
+        if (step.QuestId == questId && CastOverrideSpellForObjective(bot, state, step))
+            return;
+
         // The row's own objective counts a creature nothing in the world data spawns or credits.
         if (step.QuestId == questId && SkipUnspawnedKillObjective(bot, state, step))
             return;
@@ -8803,11 +8809,6 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
         }
 
         if (step.QuestId == questId && SummonByTalk(bot, state, step))
-            return;
-
-        // An extra action button the bot holds (an OVERRIDE_SPELLS aura's spell) whose spell chain credits an open kill
-        // objective of the row's quest is pressed instead of fighting the creature.
-        if (step.QuestId == questId && CastOverrideSpellForObjective(bot, state, step))
             return;
 
         // The row's own objective is an ITEM that no creature or gameobject loots and no gold vendor sells: killing

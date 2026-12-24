@@ -1,9 +1,0 @@
-# One client character beside Ani, for reading the ground heights of the quest line's points.
-defaults
-  level 90
-  gear provision dps mplus 10
-bot Apclient human male paladin retribution
-  at 0 4139.0 -7690.0 154.2 1.5
-  goal none
-party Apclient
-  camera Apclient manual

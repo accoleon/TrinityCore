@@ -1,0 +1,177 @@
+# The client character Bkclient (ani.stage) plays Ani's quest line: Growing Up is Hard, I Think I Can, Not According to Plan, Fearless.
+# Ani is targeted with /target and used with the INTERACTTARGET key (bound to F11 here), the trinkets and the bag with the same key through
+# the soft target, the cheers with the extra action button (F10). The quest frame is answered through the client's own quest API. Travel
+# between the quest points is .go xyz; every credit is the server's.
+wth-char Bkclient
+type "/wth overlay off"
+type ".cheat god on"
+expect 'eval SetBinding("F11","INTERACTTARGET") SetBinding("F10","EXTRAACTIONBUTTON1") SetCVar("SoftTargetInteract",3) return {b=GetBindingKey("EXTRAACTIONBUTTON1")}' 'results[0].b' == 'F10'
+expect 'eval WTHX={} WF=WF or CreateFrame("Frame") WF:SetScript("OnEvent",function(_,e,t,n) WTHX[#WTHX+1]=tostring(n)..": "..tostring(t) end) return {ok=true}' 'results[0].ok' == true
+expect 'eval WF:RegisterEvent("CHAT_MSG_MONSTER_SAY") return {ok=true}' 'results[0].ok' == true
+expect 'eval QA=function(q) for i=1,GetNumActiveQuests() do if GetActiveQuestID(i)==q then SelectActiveQuest(i) end end C_GossipInfo.SelectActiveQuest(q) end return {ok=true}' 'results[0].ok' == true
+expect 'eval QN=function(q) for i=1,GetNumAvailableQuests() do if select(5,GetAvailableQuestInfo(i))==q then SelectAvailableQuest(i) end end C_GossipInfo.SelectAvailableQuest(q) end return {ok=true}' 'results[0].ok' == true
+expect 'eval OBJ=function(q,s) for _,o in ipairs(C_QuestLog.GetQuestObjectives(q)) do if o.text:find(s,1,true) then return o.finished end end end return {ok=true}' 'results[0].ok' == true
+# ---- 92450 Growing Up is Hard
+type ".go xyz 4137.0 -7690.5 154.2 0 2.1"
+sleep 3
+shot village-before
+type "/target Ani"
+sleep 1
+key F11
+sleep 2
+shot ani-gossip
+# Speaking to Ani gives no credit.
+expect 'eval if GetQuestID()~=92450 then QN(92450) end return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {q=GetQuestID()}' 'results[0].q' == 92450
+expect 'eval AcceptQuest() return {ok=true}' 'results[0].ok' == true
+sleep 2
+shot ani-runs-off
+expect questlog '[questID=92450].isComplete' == false
+type ".go xyz 4155.0 -7716.0 154.0 0 4.7"
+sleep 3
+shot cook
+type ".go xyz 4262.5 -7944.0 137.5 0 5.6"
+sleep 4
+shot over-here
+expect questlog '[questID=92450].isComplete' == true
+type "/target Ani"
+sleep 1
+key F11
+sleep 2
+expect 'eval if GetQuestID()~=92450 then QA(92450) end return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {q=GetQuestID()}' 'results[0].q' == 92450
+expect 'eval GetQuestReward(1) return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {c=C_QuestLog.IsQuestFlaggedCompleted(92450)}' 'results[0].c' == true
+# ---- 92451 I Think I Can
+type "/target Ani"
+sleep 1
+key F11
+sleep 2
+expect 'eval if GetQuestID()~=92451 then QN(92451) end return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {q=GetQuestID()}' 'results[0].q' == 92451
+expect 'eval AcceptQuest() return {ok=true}' 'results[0].ok' == true
+sleep 3
+shot boast
+sleep 9
+expect 'eval return {f=OBJ(92451,"Ani cheered on")==true}' 'results[0].f' == false
+expect 'eval return {h=HasExtraActionBar()}' 'results[0].h' == true
+shot cheer-button
+key F10
+sleep 4
+shot cheer-talk
+sleep 14
+expect 'eval local t={} for i,o in ipairs(C_QuestLog.GetQuestObjectives(92451)) do t[i]=o.text end return t' '$ok' == 1
+expect 'eval return {h=HasExtraActionBar()}' 'results[0].h' == true
+shot cheer-again-button
+key F10
+sleep 3
+shot ani-jumps
+sleep 7
+shot ani-down
+expect questlog '[questID=92451].isComplete' == true
+type ".go xyz 4354.0 -7999.0 0.0 0 5.7"
+sleep 4
+shot bag
+type "/cleartarget"
+sleep 1
+key F11
+sleep 2
+expect 'eval if GetQuestID()~=92451 then QA(92451) end return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {q=GetQuestID()}' 'results[0].q' == 92451
+expect 'eval GetQuestReward(1) return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {c=C_QuestLog.IsQuestFlaggedCompleted(92451)}' 'results[0].c' == true
+# ---- 92452 Not According to Plan
+type "/cleartarget"
+sleep 1
+key F11
+sleep 2
+expect 'eval if GetQuestID()~=92452 then QN(92452) end return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {q=GetQuestID()}' 'results[0].q' == 92452
+expect 'eval AcceptQuest() return {ok=true}' 'results[0].ok' == true
+type ".go xyz 4511.7 -7890.5 15.2 0 0.6"
+sleep 4
+shot trinket1
+type "/cleartarget"
+sleep 1
+key F11
+sleep 5
+expect 'eval local t={} for i,o in ipairs(C_QuestLog.GetQuestObjectives(92452)) do t[i]=o.text end return t' '$ok' == 1
+shot trinket1-after
+type ".go xyz 4598.6 -7756.9 7.5 0 0.0"
+sleep 4
+shot trinket2
+type "/cleartarget"
+sleep 1
+key F11
+sleep 5
+expect 'eval local t={} for i,o in ipairs(C_QuestLog.GetQuestObjectives(92452)) do t[i]=o.text end return t' '$ok' == 1
+shot trinket2-after
+type ".go xyz 4654.6 -7692.4 4.5 0 0.0"
+sleep 4
+shot trinket3
+type "/cleartarget"
+sleep 1
+key F11
+sleep 5
+expect 'eval local t={} for i,o in ipairs(C_QuestLog.GetQuestObjectives(92452)) do t[i]=o.text end return t' '$ok' == 1
+shot trinket3-after
+expect questlog '[questID=92452].isComplete' == true
+type ".go xyz 4680.5 -7632.0 8.0 0 5.9"
+sleep 4
+shot found-ani
+expect 'eval return {n=#WTHX,l=WTHX}' '$ok' == 1
+type "/target Ani"
+sleep 1
+key F11
+sleep 2
+expect 'eval if GetQuestID()~=92452 then QA(92452) end return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {q=GetQuestID()}' 'results[0].q' == 92452
+# A quest with item objectives shows its Continue page before the reward page.
+expect 'eval CompleteQuest() return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval GetQuestReward(1) return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {c=C_QuestLog.IsQuestFlaggedCompleted(92452)}' 'results[0].c' == true
+# ---- 92453 Fearless
+type "/target Ani"
+sleep 1
+key F11
+sleep 2
+expect 'eval if GetQuestID()~=92453 then QN(92453) end return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {q=GetQuestID()}' 'results[0].q' == 92453
+expect 'eval AcceptQuest() return {ok=true}' 'results[0].ok' == true
+sleep 3
+shot ani-rides-off
+expect questlog '[questID=92453].isComplete' == false
+type ".go xyz 4137.0 -7690.5 154.2 0 2.1"
+sleep 5
+shot village-tale
+expect questlog '[questID=92453].isComplete' == true
+sleep 14
+shot village-tale-end
+type "/target Ani"
+sleep 1
+key F11
+sleep 2
+expect 'eval if GetQuestID()~=92453 then QA(92453) end return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {q=GetQuestID()}' 'results[0].q' == 92453
+expect 'eval GetQuestReward(1) return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {c=C_QuestLog.IsQuestFlaggedCompleted(92453)}' 'results[0].c' == true
+sleep 2
+shot village-after
+expect 'eval return {c=C_QuestLog.IsQuestFlaggedCompleted(92450)}' 'results[0].c' == true
+expect 'eval return {c=C_QuestLog.IsQuestFlaggedCompleted(92451)}' 'results[0].c' == true
+expect 'eval return {c=C_QuestLog.IsQuestFlaggedCompleted(92452)}' 'results[0].c' == true
+expect 'eval return {c=C_QuestLog.IsQuestFlaggedCompleted(92453)}' 'results[0].c' == true
+expect 'eval return {n=#WTHX,l=WTHX}' '$ok' == 1

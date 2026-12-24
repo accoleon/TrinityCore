@@ -1,20 +1,24 @@
 # Ani's quest line in Zul'Aman from its first quest: Growing Up is Hard (92450), I Think I Can (92451), Not According to Plan (92452) and
-# Fearless (92453). Two bots on the RestedXP guide that holds nothing but the line, and the client's character, all beside Ani.
+# Fearless (92453). One bot on the RestedXP guide that holds nothing but the line, one on the Zygor zone guide at the step that takes the
+# first quest, its other quests up to the last turn-in rewarded and the renown that
+# guide asks for, and the client's character; all beside Ani.
 defaults
   level 90
   gear provision dps mplus 10
   at 0 4139.0 -7690.0 154.2 1.5
 
-bot Akrxpdru night_elf male druid balance
+bot Bkrxpdru night_elf male druid balance
   goal questing
   route "RestedXP Midnight\a) No Fear" step 1
 
-bot Akrxpwar orc female warrior fury
+bot Bkzygwar orc female warrior fury
   goal questing
-  route "RestedXP Midnight\a) No Fear" step 1
+  reputation 2696 7500
+  quests rewarded 86652 86653 86654 86655 86656 86657 86708 86710 86711 86712 86715 86716 86717 86718 86719 86720 86721 86722 86723 86809 86868 88985 89230 89231 89233 89334 89503 89506 89513 89559 89560 89565 90749 91069 91070 91071 91206 91556 92163 92164 92165 92166 92167 93047 93048 93049 93050 93051 93257 94867 94993
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 67
 
-bot Akclient human male paladin retribution
+bot Bkclient human male paladin retribution
   goal none
 
-party Akclient
-  camera Akclient manual
+party Bkclient
+  camera Bkclient manual

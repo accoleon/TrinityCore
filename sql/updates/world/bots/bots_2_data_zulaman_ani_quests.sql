@@ -162,8 +162,8 @@ INSERT INTO `areatrigger` (`SpawnId`, `AreaTriggerCreatePropertiesId`, `IsCustom
 (99880032, 99880032, 1, 0, '0', 4684.2, -7633.4, 6.3, 0, 'at_ani_bog', 'Not According to Plan - near Ani in the bog'),
 (99880033, 99880033, 1, 0, '0', 4134.1, -7686.1, 154.1, 0, 'at_ani_village', 'Fearless - near Ani in the village');
 
--- What Ani and her friends say. The lines follow each other in the client's data; an actor without a spawn is Ani as the player's own
--- run of her, added by its script.
+-- What Ani and her friends say. The lines follow each other in the client's data; the actor that has no row here is the
+-- player's own Ani, added by her script.
 DELETE FROM `conversation_template` WHERE `Id` IN (988132, 988025, 989447, 32270, 989459, 989084, 989140, 989129);
 INSERT INTO `conversation_template` (`Id`, `FirstLineId`, `TextureKitId`, `Flags`, `ScriptName`, `VerifiedBuild`) VALUES
 (988132, 88132, 0, 0, '', 0),
@@ -205,14 +205,12 @@ INSERT INTO `conversation_line_template` (`Id`, `UiCameraID`, `ActorIdx`, `Flags
 (89137, 119, 0, 0, 0, 0);
 DELETE FROM `conversation_actors` WHERE `ConversationId` IN (988132, 988025, 989447, 32270, 989459, 989084, 989140, 989129);
 INSERT INTO `conversation_actors` (`ConversationId`, `ConversationActorId`, `ConversationActorGuid`, `Idx`, `CreatureId`, `CreatureDisplayInfoId`, `NoActorObject`, `ActivePlayerObject`, `VerifiedBuild`) VALUES
-(988132, 0, 0, 0, 0, 0, 0, 0, 0),
 (988132, 0, 99482446, 1, 0, 0, 0, 0, 0),
 (988025, 0, 99935005, 0, 0, 0, 0, 0, 0),
 (989447, 0, 99935007, 0, 0, 0, 0, 0, 0),
 (989447, 0, 99935005, 1, 0, 0, 0, 0, 0),
 (32270, 0, 99935005, 0, 0, 0, 0, 0, 0),
 (32270, 0, 99935007, 1, 0, 0, 0, 0, 0),
-(989459, 0, 0, 0, 0, 0, 0, 0, 0),
 (989459, 0, 0, 1, 251258, 131577, 0, 0, 0),
 (989084, 0, 0, 0, 251258, 131577, 0, 0, 0),
 (989140, 0, 0, 0, 251258, 131577, 0, 0, 0),
