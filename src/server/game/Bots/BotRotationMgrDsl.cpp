@@ -204,6 +204,10 @@ namespace
         y += dy / length * reach;
     }
 
+}
+
+namespace BotRotationDetail
+{
     // Whether the core would refuse the cast at `target` with SPELL_FAILED_OUT_OF_RANGE: the range `Spell::CheckRange`
     // reads at the cast's start (`Spell::GetMinMaxRange(true)`): a melee-range spell reaches `Unit::GetMeleeRange`, any
     // other spell its SpellRange row widened by both combat reaches, 8/3 yd more when both units run, and the range spell
@@ -241,7 +245,10 @@ namespace
         distOut = std::sqrt(distSq);
         return distSq > range.Max * range.Max || (range.Min > 0.0f && distSq < range.Min * range.Min);
     }
+}
 
+namespace
+{
     constexpr uint32 SPELL_HEART_OF_THE_WILD = 1261867;
     constexpr uint32 SPELL_FEROCIOUS_BITE = 22568;
     constexpr uint32 SPELL_RAVAGE = 441591;
@@ -1431,7 +1438,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             continue;
         }
         // ... and so does what the next step of the party's burst plan costs.
-        if (uint32 const kept = idleState.BurstStep || castInfo->IsPositive() ? 0 : BotBurstOrders::LeftShort(bot, castInfo))
+        if (uint32 const kept = idleState.BurstStep || orderedCast || castInfo->IsPositive() ? 0 : BotBurstOrders::LeftShort(bot, castInfo))
         {
             if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 31u))
                 FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "burst_cost")

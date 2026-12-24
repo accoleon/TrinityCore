@@ -1067,6 +1067,12 @@ bool BotAI::InTouchReach(Player* bot, float x, float y)
     return BotGroundWalk::Covered(x, y, touches);
 }
 
+bool BotAI::WalkMeetsGround(Player const* bot, float x, float y)
+{
+    BotAI const* const ai = bot->IsInWorld() ? dynamic_cast<BotAI const*>(bot->GetAI()) : nullptr;
+    return ai && BotGroundWalk::InsideYards(bot->GetPositionX(), bot->GetPositionY(), x, y, ai->LastingGround(nullptr)) > 0.0f;
+}
+
 std::optional<BotGroundWalk::Disk> BotAI::PartyCircleOf(Player const* bot)
 {
     constexpr uint32 KeepMs = 1000;

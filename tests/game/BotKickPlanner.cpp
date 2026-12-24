@@ -912,7 +912,7 @@ TEST_CASE("Kick planner: an area stop is used where more casts run than interrup
     REQUIRE(StopWorth({ { 0.5f, true }, { 0.5f, true } }, true) == 0.0f);          // the interrupts take both
     REQUIRE(StopWorth({ { 0.5f, false } }, true) == 0.0f);                          // one cast is a single-target stop's
     REQUIRE(StopWorth({ { 0.5f, false } }, false) == Catch::Approx(0.5f));
-    REQUIRE(StopWorth({ { 1.2f, false } }, true) == Catch::Approx(1.2f));           // unless it costs a member's health
+    REQUIRE(StopWorth({ { 0.7f, false } }, true) == Catch::Approx(0.7f));           // unless it costs most of a member's health
     float const mixed = StopWorth({ { 0.5f, false }, { 0.5f, true } }, true);
     REQUIRE(mixed > 0.5f);
     REQUIRE(mixed < StopWorth({ { 0.5f, false }, { 0.5f, false } }, true));
@@ -1108,4 +1108,225 @@ TEST_CASE("Kick planner: an interrupt is kept for the next cast of a caster whos
 
     REQUIRE(NextRepeatWaitMs(4000, 4000) == 2000);
     REQUIRE(NextRepeatWaitMs(9000, 4000) == 0);
+}
+
+namespace
+{
+    constexpr uint32 Bolt = 1241214;
+    constexpr uint32 Breeze = 1297696;
+
+    Need BoltOf(ObjectGuid caster, uint64 castId, float cost)
+    {
+        Need need = castId ? OpenCast(caster, castId, 2400) : Predicted(caster, 0, 2500);
+        need.Spell = Bolt;
+        need.Cost = cost;
+        need.Timer = !castId;
+        return need;
+    }
+
+    Need BreezeOf(ObjectGuid caster, float cost)
+    {
+        Need need = Predicted(caster, 0, 3500, 2);
+        need.Spell = Breeze;
+        need.Cost = cost;
+        need.Timer = true;
+        return need;
+    }
+
+    /// The world a moment later: a timer that is due still reads as due now.
+    void Later(Snapshot& snapshot, uint32 ms)
+    {
+        snapshot.NowMs += ms;
+        for (Need& need : snapshot.Needs)
+            if (need.CastId.IsEmpty())
+            {
+                need.StartMs += ms;
+                need.EndMs += ms;
+            }
+    }
+}
+
+TEST_CASE("Kick planner: a heal that is due and does not begin gives its kicker up after a while", "[botkick]")
+{
+    Snapshot snapshot = Base();
+    snapshot.Kickers = { MakeKicker(1, 0) };
+    snapshot.Needs = { BreezeOf(Shivercore, 0.9f) };
+    BotOrder::Board orders;
+    State state;
+    Lane lane(orders, state);
+    PlanInto(snapshot, lane);
+    AcceptAll(orders);
+    REQUIRE(Kicks(lane).size() == 1);
+
+    // Each pass moves the due time along; what counts is since when it is due.
+    for (int i = 0; i < 4; ++i)
+    {
+        Later(snapshot, 100);
+        PlanInto(snapshot, lane);
+    }
+    snapshot.Needs.push_back(BoltOf(Shivercore2, 21, 0.7f));
+    snapshot.Needs.back().EndMs = snapshot.NowMs + 2400;
+    snapshot.OpenCasts = { Guid(21) };
+    PlanInto(snapshot, lane);
+    REQUIRE(Kicks(lane).size() == 1);
+    Later(snapshot, 200);
+    PlanInto(snapshot, lane);
+    REQUIRE(Kicks(lane).back().Kick.CastId == Guid(21));
+    REQUIRE(Kicks(lane).front().State == OrderState::Cancelled);
+
+    SECTION("put off by the caster's other cast, it stays the cast that was due")
+    {
+        snapshot.Needs = { BreezeOf(Shivercore, 0.9f), BoltOf(Shivercore, 22, 0.7f) };
+        snapshot.Needs[0].StartMs = snapshot.NowMs + 2500;
+        lane.Sweep(snapshot, Config());
+        REQUIRE(lane.DueSince(Shivercore, Breeze, 7) != 7);
+    }
+    SECTION("put off by a lockout, it is not overdue any more")
+    {
+        snapshot.Needs = { BreezeOf(Shivercore, 0.9f) };
+        snapshot.Needs[0].StartMs = snapshot.NowMs + 3000;
+        lane.Sweep(snapshot, Config());
+        REQUIRE(lane.DueSince(Shivercore, Breeze, 7) == 7);
+    }
+}
+
+TEST_CASE("Kick planner: an open cast nobody else takes gets the interrupt kept for an expected one of its kind", "[botkick]")
+{
+    Snapshot snapshot = Base();
+    snapshot.Kickers = { MakeKicker(1, 0) };
+    snapshot.Needs = { BoltOf(Shivercore, 0, 0.8f) };
+    BotOrder::Board orders;
+    State state;
+    Lane lane(orders, state);
+    PlanInto(snapshot, lane);
+    AcceptAll(orders);
+    snapshot.Needs.push_back(BoltOf(Shivercore2, 21, 0.6f));
+    snapshot.OpenCasts = { Guid(21) };
+
+    SECTION("the expected one is given up")
+    {
+        PlanInto(snapshot, lane);
+        REQUIRE(Kicks(lane).back().Kick.CastId == Guid(21));
+        REQUIRE(Kicks(lane).front().State == OrderState::Cancelled);
+    }
+    SECTION("a free kicker takes the open one first")
+    {
+        snapshot.Kickers.push_back(MakeKicker(2, 1));
+        PlanInto(snapshot, lane);
+        REQUIRE(Kicks(lane).back().Bot == Guid(2));
+        REQUIRE(Kicks(lane).front().State == OrderState::Accepted);
+    }
+    SECTION("one that costs twice as much keeps its kicker")
+    {
+        snapshot.Needs[0].Cost = 1.6f;
+        orders.Of(OrderKind::Kick).begin()->Kick.Cost = 1.6f;
+        PlanInto(snapshot, lane);
+        REQUIRE(Kicks(lane).size() == 1);
+    }
+}
+
+TEST_CASE("Kick planner: an expected heal gives its kicker to an open cast only when another member covers it", "[botkick]")
+{
+    Snapshot snapshot = Base();
+    snapshot.Kickers = { MakeKicker(1, 0), MakeKicker(2, 1) };
+    snapshot.Reaches = { InRange(1, Shivercore), InRange(1, Shivercore2), InRange(2, Shivercore), OutOfReach(2, Shivercore2) };
+    snapshot.Needs = { BreezeOf(Shivercore, 2.0f) };
+    BotOrder::Board orders;
+    State state;
+    Lane lane(orders, state);
+    PlanInto(snapshot, lane);
+    AcceptAll(orders);
+    REQUIRE(Kicks(lane).front().Bot == Guid(1));
+    snapshot.Needs.push_back(BoltOf(Shivercore2, 21, 0.6f));
+    snapshot.OpenCasts = { Guid(21) };
+
+    SECTION("covered: the bolt is kicked and the other member takes the heal")
+    {
+        PlanInto(snapshot, lane);
+        REQUIRE(Kicks(lane).back().Kick.CastId == Guid(21));
+        REQUIRE(Kicks(lane).back().Bot == Guid(1));
+        PlanInto(snapshot, lane);
+        REQUIRE(Kicks(lane).back().Spell == Breeze);
+        REQUIRE(Kicks(lane).back().Bot == Guid(2));
+    }
+    SECTION("the covering member is not spent on another open cast of the same pass")
+    {
+        ObjectGuid const third = Guid(502);
+        snapshot.AliveCasters.push_back(third);
+        snapshot.Reaches.push_back(InRange(2, third));
+        snapshot.Needs.push_back(BoltOf(third, 31, 0.5f));
+        snapshot.OpenCasts.push_back(Guid(31));
+        PlanInto(snapshot, lane);
+        REQUIRE(Kicks(lane).back().Kick.CastId == Guid(21));
+        REQUIRE(Kicks(lane).size() == 2);
+    }
+    SECTION("a member that stands away covers a heal that comes later, not one that is due")
+    {
+        snapshot.Reaches[2] = OutOfReach(2, Shivercore);
+        PlanInto(snapshot, lane);
+        REQUIRE(Kicks(lane).size() == 1);
+        snapshot.Needs[0].StartMs = Now + 5000;
+        snapshot.Needs[0].EndMs = Now + 8500;
+        snapshot.Needs[0].Ahead = true;
+        PlanInto(snapshot, lane);
+        REQUIRE(Kicks(lane).back().Kick.CastId == Guid(21));
+    }
+    SECTION("not covered: the heal keeps its kicker")
+    {
+        snapshot.Kickers[1].CooldownLeftMs = 9000;
+        PlanInto(snapshot, lane);
+        REQUIRE(Kicks(lane).size() == 1);
+    }
+}
+
+TEST_CASE("Kick planner: a step in leaves the time to get going and goes round no ground", "[botkick]")
+{
+    Snapshot snapshot = Base();
+    snapshot.Reaches = { OutOfReach(1, Shivercore), OutOfReach(2, Shivercore) };
+    for (Reach& reach : snapshot.Reaches)
+    {
+        reach.StepIn = true;
+        reach.TravelMs = 1500;
+        reach.Cost = 1.7f;
+    }
+    snapshot.Needs = { BoltOf(Shivercore, 11, 0.6f) };
+    snapshot.Needs[0].EndMs = Now + 2000;
+    BotOrder::Board orders;
+    State state;
+    Lane lane(orders, state);
+    REQUIRE(PlanKicks(snapshot, lane, Config()).empty());
+    snapshot.Needs[0].EndMs = Now + 2100;
+    std::vector<Order> plan = PlanKicks(snapshot, lane, Config());
+    REQUIRE(plan.size() == 1);
+    REQUIRE(plan[0].Bot == Guid(1));
+    // The walk's length is judged by the caster's dearest cast, not by the ordered one.
+    REQUIRE(plan[0].Kick.ReachCost == Catch::Approx(1.7f));
+    REQUIRE(plan[0].Kick.Cost == Catch::Approx(0.6f));
+
+    snapshot.Reaches[0].Ground = true;
+    plan = PlanKicks(snapshot, lane, Config());
+    REQUIRE(plan[0].Bot == Guid(2));
+    snapshot.Reaches[1].Ground = true;
+    REQUIRE(PlanKicks(snapshot, lane, Config())[0].Bot == Guid(1));
+}
+
+TEST_CASE("Kick planner: the healer walks the last yards for a cast nobody else takes", "[botkick]")
+{
+    Snapshot snapshot = Base();
+    snapshot.Kickers = { MakeKicker(1, 0), MakeKicker(2, 1) };
+    snapshot.Kickers[1].Healer = true;
+    snapshot.Reaches = { OutOfReach(1, Shivercore), OutOfReach(2, Shivercore) };
+    snapshot.Reaches[1].StepIn = true;
+    snapshot.Reaches[1].TravelMs = 500;
+    snapshot.Needs = { BoltOf(Shivercore, 11, 0.6f) };
+    BotOrder::Board orders;
+    State state;
+    Lane lane(orders, state);
+    std::vector<Order> plan = PlanKicks(snapshot, lane, Config());
+    REQUIRE(plan.size() == 1);
+    REQUIRE(plan[0].Bot == Guid(2));
+    REQUIRE(plan[0].Kick.StepIn);
+    snapshot.Reaches[0] = InRange(1, Shivercore);
+    plan = PlanKicks(snapshot, lane, Config());
+    REQUIRE(plan[0].Bot == Guid(1));
 }

@@ -70,6 +70,8 @@ namespace BotKickPlan
         bool StepIn = false;            // a melee kicker that may walk in
         uint32 TravelMs = 0;            // the walk's time
         float DistanceYd = 0.0f;        // from the kicker to the caster
+        float Cost = 0.0f;              // the dearest cast of the caster, which says how far a kicker walks to it
+        bool Ground = false;            // the straight walk leads through lasting ground, at which it is turned back
     };
 
     /// One enemy cast to kick: a cast bar that is open (\a CastId set) or a cast the party's timeline expects.
@@ -117,6 +119,7 @@ namespace BotKickPlan
         uint32 MissGraceMs = 150;       // a fired kick's cast still running this long after it: missed
         uint32 AckTimeoutMs = 400;      // an order not acknowledged within this (two bot ticks): refused{unknown}
         uint32 StepInMinLeftMs = 350;   // a step-in kicker arrives with at least this much of the cast left
+        uint32 StepInStartMs = 200;     // and is ordered with this much more: its bot reads the order and gets going
         uint32 PlannedWaitMs = 1500;    // a planned kicker out of reach is waited for until this long before the cast's last window
         uint32 PredictSlackMs = 2000;   // a predicted cast that has not started this long after its due time: not cast
         uint32 PredictLeadMs = 800;     // a SmartAI timer's cast is ordered this long before its due time (plus a step-in's walk)
@@ -136,7 +139,10 @@ namespace BotKickPlan
     struct State
     {
         std::map<ObjectGuid, uint8> Ordinal;   // bot-state: owner State
-        void Clear() { Ordinal.clear(); }
+        /// Since when a caster's spell is due and has not begun: a timer that is due reads as due now on every pass, and an
+        /// order's due time moves along with it.
+        std::map<std::pair<ObjectGuid, uint32>, uint32> DueSince;   // bot-state: owner State
+        void Clear() { Ordinal.clear(); DueSince.clear(); }
     };
 
     /// The kick records of a board. The ids, the states, the change stream and the acknowledgement are the board's.
@@ -152,6 +158,9 @@ namespace BotKickPlan
 
         /// The latest order bound to \a castId (any state), or null.
         Order* LatestForCast(ObjectGuid castId);
+        /// Since when \a caster's \a spell is due without having begun; \a dueMs when it is not due yet.
+        uint32 DueSince(ObjectGuid caster, uint32 spell, uint32 dueMs) const;
+
         /// The open order (Issued, Accepted, Fired) bound to \a castId, or null.
         Order* OpenForCast(ObjectGuid castId);
         /// The unfired, unbound (predicted) order of \a caster's \a spell with the earliest end, or null.
@@ -239,7 +248,7 @@ namespace BotKickPlan
         bool Held = false;
     };
     /// What a stop on \a covers is worth in members' full healths, 0 when it is not used: it takes a cast no interrupt takes, and
-    /// an area stop two casts or more (one of them alone must cost a member's health). The held casts it takes along give
+    /// an area stop two casts or more (one alone must cost most of a member's health). The held casts it takes along give
     /// their interrupts back, which counts for a part of their cost.
     float StopWorth(std::vector<StopCast> const& covers, bool area);
 
@@ -258,7 +267,9 @@ namespace BotKickPlan
     /// A predicted cast whose kicker stands out of reach is handed on the same way before it opens.
     /// An open cast that takes the kicker of a predicted one names that order (`KickFields::Preempts`): it is cancelled. So does any cast
     /// no free kicker reaches that costs at least twice as much as the one a kicker has not kicked yet. A kicker held for a predicted cast is free for an open one that costs as much and
-    /// is as dangerous.
+    /// is as dangerous, and once the predicted one is overdue (`Lane::DueSince`) for one that costs half as much. An open cast nobody else takes gets the
+    /// interrupt kept for a predicted one that is no heal, control or deadly cast and costs less than twice as much, or for any predicted one
+    /// that another member's interrupt covers.
     /// An open cast the pass gave no kicker, and why each kicker of its group was passed over (`name:reason,...`;
     /// reasons dead, no_kick, healer_kept, tried, cooldown, conflict, no_reach, out_of_reach, wait_planned,
     /// cheaper_order: its order on a cheaper cast is given up only when no free kicker reaches this one).

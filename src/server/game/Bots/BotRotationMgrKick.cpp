@@ -45,6 +45,7 @@
 #include "BotVendorMgr.h"
 #include "BotAggroMap.h"
 #include "BotPassageOrders.h"
+#include "BotShelterOrders.h"
 #include "CellImpl.h"
 #include "Config.h"
 #include "DB2Stores.h"
@@ -127,6 +128,8 @@ namespace
     constexpr float BOT_KICK_TANK_GRAVE_STEP_IN_YD = 10.0f;
     /// A kick that charges or reaches up to this far (Skull Bash 13 yd) also steps in, to its own range.
     constexpr float BOT_KICK_SHORT_KICK_RANGE = 15.0f;
+    /// The walk to a cast that is only expected ends this long after its order.
+    constexpr uint32 BOT_KICK_WALK_AHEAD_MS = 3000;
     /// At a chained gather's stand a melee damage dealer walks this far to a caster standing off the stack (the reference
     /// party interrupts every Earthwhisper Tender cast at its first stand, and the interrupted Tenders walk into the stack).
     constexpr float BOT_KICK_STAND_STEP_IN_YD = 20.0f;
@@ -144,14 +147,31 @@ namespace
     /// presses through the gates that spare it a hit.
     constexpr float BOT_KICK_GRAVE_COST = 0.8f;
 
-    /// Whether \a bot cannot walk to a caster now: rooted, or a higher movement owner holds its feet.
-    bool FeetHeld(Player const* bot)
+    /// ... and one this dear is worth the way a melee kicker makes in the time of a short cast.
+    constexpr float BOT_KICK_DEAR_COST = 0.4f;
+    /// An interrupt of a longer range walks at most this far to have the caster in it.
+    constexpr float BOT_KICK_RANGED_STEP_YD = 6.0f;
+
+    /// Whether \a bot cannot walk to a caster now: rooted, on its way to a shelter, or a higher movement owner holds its feet.
+    bool FeetHeld(Player* bot)
     {
-        return bot->HasUnitState(UNIT_STATE_ROOT) || bot->HasUnitMovementFlag(MOVEMENTFLAG_ROOT) || !BotAI::WouldMoveBot(bot, MoveOwner::Kick);
+        return BotShelterOrders::HoldsMember(bot) || bot->HasUnitState(UNIT_STATE_ROOT) || bot->HasUnitMovementFlag(MOVEMENTFLAG_ROOT) || !BotAI::WouldMoveBot(bot, MoveOwner::Kick);
     }
 
     /// Whether another order of \a bot (a boon's use, a gate, a hold) keeps its casts back.
     bool CastsHeld(Player* bot) { return BotBoonOrders::HoldsBot(bot) || BotGateOrders::HoldsBot(bot) || BotHoldOrders::HoldsBot(bot) || BotPassageOrders::HoldsBot(bot); }
+
+    /// How long the cast of \a bot still runs that no kick breaks: a resurrection, or an item's, whose use is spent.
+    uint32 KeptCastLeftMs(Player const* bot)
+    {
+        int32 left = 0;
+        for (uint32 i = CURRENT_FIRST_NON_MELEE_SPELL; i < CURRENT_AUTOREPEAT_SPELL; ++i)
+            if (Spell const* const own = bot->GetCurrentSpell(CurrentSpellTypes(i)))
+                if (own->m_CastItem || (own->m_spellInfo && (own->m_spellInfo->HasEffect(SPELL_EFFECT_RESURRECT)
+                    || own->m_spellInfo->HasAttribute(SPELL_ATTR8_ENFORCE_IN_COMBAT_RESSURECTION_LIMIT))))
+                    left = std::max(left, own->GetTimer());
+        return uint32(left);
+    }
 
     /// Whether \a caster is casting a spell that heals and that an interrupt of \a kicker stops.
     bool CastsKickableHeal(Unit const* caster, Unit* kicker)
@@ -181,7 +201,7 @@ namespace
         float yards = sBotTimeline->KickStepInYards();
         if (WalkedForHeal(caster, cost))
             return BOT_KICK_HEAL_AHEAD_YD;
-        if (cost >= BOT_KICK_GRAVE_COST)
+        if (cost >= BOT_KICK_DEAR_COST)
             yards = std::max(yards, BOT_KICK_STAND_STEP_IN_YD);
         if (CastsKickableHeal(caster, bot))
             yards = std::max(yards, BOT_KICK_HEAL_STEP_IN_YD);
@@ -192,10 +212,54 @@ namespace
 
     float TankStepInYards(float cost) { return cost >= BOT_KICK_GRAVE_COST ? BOT_KICK_TANK_GRAVE_STEP_IN_YD : BOT_KICK_TANK_STEP_IN_YD; }
 
-    /// How far \a bot walks before its kick reaches: a melee kick closes to 4 yd, a short ranged kick to its range.
-    float KickStepInWalkYd(float distance, float kickRange)
+    /// The distance from \a caster's centre at which a walk that ends in the reach of \a bot's \a kick ends. Within reach already, what is missing
+    /// is the line of sight: the walk ends on the caster itself.
+    float KickStandYd(Player* bot, SpellInfo const* kick, Unit* caster)
     {
-        return std::max(0.0f, distance - std::max(4.0f, kickRange - 1.0f));
+        constexpr float ON_CASTER_YD = 0.5f;
+        float const reach = KickReachYd(bot, kick, caster);
+        if (bot->GetDistance(caster) <= reach)
+            return ON_CASTER_YD;
+        return std::max(ON_CASTER_YD, kick->GetMaxRange(false, bot) <= 8.0f ? bot->GetMeleeRange(caster) - 1.0f
+            : bot->GetCombatReach() + caster->GetCombatReach() + reach - 1.0f);
+    }
+
+    /// How far \a bot walks before its \a kick reaches \a caster.
+    float KickStepInWalkYd(Player* bot, SpellInfo const* kick, Unit* caster)
+    {
+        return std::max(0.0f, bot->GetExactDist2d(caster) - KickStandYd(bot, kick, caster));
+    }
+
+    /// Whether \a bot, out of its \a kick's reach of \a caster, walks until it has it: the planner that orders the walk and the bot that makes it
+    /// both ask here, with the cost of the caster's dearest cast. \a why: what stands against it.
+    bool MayStepIn(Player* bot, SpellInfo const* kick, Unit* caster, float cost, std::string& why)
+    {
+        why.clear();
+        float const range = kick->GetMaxRange(false, bot);
+        float const distance = bot->GetDistance(caster);
+        if (range > BOT_KICK_SHORT_KICK_RANGE)
+        {
+            // Within its range it has no line of sight, which a walk to the range's end does not give it.
+            if (distance <= range)
+                why = "no_los";
+            else if (distance > range + BOT_KICK_RANGED_STEP_YD)
+                why = "out_of_range";
+        }
+        else if (sBotRotationMgr->IsPartyHealer(bot))
+            why = "healer_no_step_in";
+        // On the caster and still without a line of sight to it: no walk gives it one.
+        if (why.empty() && distance <= KickReachYd(bot, kick, caster) && KickStepInWalkYd(bot, kick, caster) < 0.5f)
+            why = "no_los";
+        if (why.empty() && sBotLfgMgr->IsPartyTank(bot) && distance > TankStepInYards(cost))
+            why = "tank_no_step_in";
+        if (why.empty() && range <= BOT_KICK_SHORT_KICK_RANGE && distance > KickStepInYardsFor(caster, bot, cost))
+            why = Trinity::StringFormat("beyond_step_in_yards({:.1f})", distance);
+        // A member that still rides follows the gather, which is where its kicks are wanted next.
+        if (why.empty() && bot->HasAuraType(SPELL_AURA_MOUNTED))
+            why = "mounted";
+        if (why.empty() && FeetHeld(bot))
+            why = "feet_held";
+        return why.empty();
     }
 
     // The enemy cast instance of \a caster that is the timeline entry \a spellId, or null.
@@ -249,35 +313,10 @@ namespace BotRotationDetail
             why = "in_range";
             return KICK_IN_RANGE;
         }
-        float const range = kick->GetMaxRange(false, bot);
-        if (range > BOT_KICK_SHORT_KICK_RANGE && !WalkedForHeal(caster, cost))
-        {
-            why = bot->GetDistance(caster) > range ? "out_of_range" : "no_los";
+        if (!MayStepIn(bot, kick, caster, cost, why))
             return KICK_NONE;
-        }
-        if (sBotLfgMgr->IsPartyTank(bot) && bot->GetDistance(caster) > TankStepInYards(cost))
-        {
-            why = "tank_no_step_in";
-            return KICK_NONE;
-        }
-        if (sBotRotationMgr->IsPartyHealer(bot))
-        {
-            why = "healer_no_step_in";
-            return KICK_NONE;
-        }
-        if (FeetHeld(bot))
-        {
-            why = "feet_held";
-            return KICK_NONE;
-        }
-        float const distance = bot->GetDistance(caster);
-        if (distance > KickStepInYardsFor(caster, bot, cost))
-        {
-            why = Trinity::StringFormat("beyond_step_in_yards({:.1f})", distance);
-            return KICK_NONE;
-        }
         // The hazard escape turns the walk back where it ends in the reach of a creature that strikes at a touch: the kick never comes.
-        float const walkYd = KickStepInWalkYd(distance, range);
+        float const walkYd = KickStepInWalkYd(bot, kick, caster);
         float const angle = bot->GetAbsoluteAngle(caster);
         if (BotAI::InTouchReach(bot, bot->GetPositionX() + std::cos(angle) * walkYd, bot->GetPositionY() + std::sin(angle) * walkYd))
         {
@@ -880,25 +919,26 @@ namespace
         reach.Bot = bot->GetGUID();
         reach.Caster = caster->GetGUID();
         reach.DistanceYd = bot->GetDistance(caster);
+        reach.Cost = cost;
         if (KickInRange(bot, kick, caster))
         {
             reach.InRange = true;
             return reach;
         }
-        float const range = kick->GetMaxRange(false, bot);
-        if ((range > BOT_KICK_SHORT_KICK_RANGE && !WalkedForHeal(caster, cost)) || sBotRotationMgr->IsPartyHealer(bot)
-            || (sBotLfgMgr->IsPartyTank(bot) && reach.DistanceYd > TankStepInYards(cost)))
+        std::string why;
+        if (!MayStepIn(bot, kick, caster, cost, why))
             return reach;
-        float const distance = bot->GetDistance(caster);
-        if (distance > KickStepInYardsFor(caster, bot, cost) || FeetHeld(bot))
-            return reach;
+        float const distance = reach.DistanceYd;
+        float const walkYd = KickStepInWalkYd(bot, kick, caster);
         float const speed = std::max(1.0f, bot->GetSpeed(MOVE_RUN));
-        // A long walk that would wake a pack the party has not pulled is not made.
-        if (distance > sBotTimeline->KickStepInYards() && bot->GetMap()->IsDungeon()
+        // A long walk, or one of a member that is not in the fight yet, that would wake a pack the party has not pulled is not made.
+        if ((distance > sBotTimeline->KickStepInYards() || !bot->GetVictim()) && bot->GetMap()->IsDungeon()
             && !sBotDungeonMgr->MemberMoveAllowed(bot, caster->GetPositionX(), caster->GetPositionY(), caster->GetPositionZ(), "kick_step_in"))
             return reach;
         reach.StepIn = true;
-        reach.TravelMs = uint32(KickStepInWalkYd(distance, range) / speed * 1000.0f);
+        reach.TravelMs = uint32(walkYd / speed * 1000.0f);
+        float const angle = bot->GetAbsoluteAngle(caster);
+        reach.Ground = BotAI::WalkMeetsGround(bot, bot->GetPositionX() + std::cos(angle) * walkYd, bot->GetPositionY() + std::sin(angle) * walkYd);
         return reach;
     }
 
@@ -915,7 +955,8 @@ namespace
     /// Why \a bot cannot carry out its kick order on \a casterGuid's cast \a castId (empty: predicted) ending at \a endMs,
     /// or None: the checks it makes before it kicks (alive, not stunned, its interrupt back in time, not silenced or
     /// pacified for that interrupt; for an open cast also the power and the reach).
-    BotKickPlan::OrderReason KickOrderRefusal(Player* bot, ObjectGuid casterGuid, ObjectGuid castId, uint32 endMs, float cost, uint32 nowMs)
+    BotKickPlan::OrderReason KickOrderRefusal(Player* bot, ObjectGuid casterGuid, ObjectGuid castId, uint32 endMs, float cost, uint32 nowMs,
+        std::string& why)
     {
         using Reason = BotKickPlan::OrderReason;
         if (!bot->IsAlive())
@@ -943,15 +984,11 @@ namespace
         for (SpellPowerCost const& price : kick->CalcPowerCost(bot, kick->GetSchoolMask()))
             if (price.Amount > 0 && bot->GetPower(price.Power) < price.Amount)
                 return Reason::Resource;
-        for (uint32 i = CURRENT_FIRST_NON_MELEE_SPELL; i < CURRENT_AUTOREPEAT_SPELL; ++i)
-            if (Spell const* const own = bot->GetCurrentSpell(CurrentSpellTypes(i)))
-                if (own->m_CastItem || (own->m_spellInfo && (own->m_spellInfo->HasEffect(SPELL_EFFECT_RESURRECT)
-                    || own->m_spellInfo->HasAttribute(SPELL_ATTR8_ENFORCE_IN_COMBAT_RESSURECTION_LIMIT))))
-                    return Reason::Busy;
+        if (windowLeft < int64(KeptCastLeftMs(bot)))
+            return Reason::Busy;
         Unit* const caster = ObjectAccessor::GetUnit(*bot, casterGuid);
         if (!caster)
             return Reason::Unknown;
-        std::string why;
         if (EvaluateKicker(bot, kick, caster, BotKickPlan::Diff(endMs, nowMs), why, cost) == KICK_NONE)
         {
             // A kicker a few yards out of its reach (thrown back, stepping out of a hazard) keeps the order while the cast
@@ -1125,7 +1162,7 @@ bool BotRotationMgr::PressOrderedKick(Player* bot, Unit* caster, SpellInfo const
     uint8 rank = BOT_INTERRUPT_NO_RANK;
     bool scheduled = false;
     int64 remaining = 0;
-    if (!bot->GetSpellHistory()->IsReady(kick))
+    if (!bot->GetSpellHistory()->IsReady(kick) || KeptCastLeftMs(bot))
         return false;
     Spell const* const running = FindInterruptibleCast(caster, bot, KickWindowFor(bot, caster, rank, scheduled), remaining);
     if (!running)
@@ -1194,6 +1231,7 @@ void BotRotationMgr::PlanKickOrders(BotInstanceController& controller, Map* map)
             SpellInfo const* const kick = KickSpellOf(member, kicker.CooldownLeftMs, kicker.CooldownMs);
             if (!kick)
                 continue;
+            kicker.CooldownLeftMs = std::max(kicker.CooldownLeftMs, KeptCastLeftMs(member));
             kicker.Group = groupGuid;
             kicker.Bot = member->GetGUID();
             kicker.Name = member->GetName();
@@ -1472,7 +1510,12 @@ void BotRotationMgr::ExecuteKickOrders(Player* bot, uint32 nowMs)
     std::vector<std::pair<uint64, BotKickPlan::OrderReason>> answers;
     for (BotKickPlan::Order const& order : mine)
     {
-        BotKickPlan::OrderReason const refusal = KickOrderRefusal(bot, order.Target, order.Kick.CastId, order.Kick.EndMs, order.Kick.Cost, nowMs);
+        std::string why;
+        BotKickPlan::OrderReason const refusal = KickOrderRefusal(bot, order.Target, order.Kick.CastId, order.Kick.EndMs, order.Kick.ReachCost, nowMs, why);
+        if (refusal == BotKickPlan::OrderReason::Range)
+            BotEvent("Combat", "timeline", "kick_refused").Bot(bot).Str("why", why).UInt("caster_guid", order.Target.GetCounter()).UInt("spell", order.Spell)
+                .UInt("cast_id", order.Kick.CastId.GetCounter()).UInt("order_id", order.Id).UInt("after_ms", nowMs - order.IssuedMs)
+                .Int("left_ms", BotKickPlan::Diff(order.Kick.EndMs, nowMs)).Bool("had_victim", bot->GetVictim() != nullptr).Emit();
         if (order.State == BotKickPlan::OrderState::Issued || refusal != BotKickPlan::OrderReason::None)
             answers.emplace_back(order.Id, refusal);
     }
@@ -1510,11 +1553,12 @@ void BotRotationMgr::ExecuteKickOrders(Player* bot, uint32 nowMs)
         break;
     }
 
-    // No cast to kick yet: the walk to a heal that comes begins in time for it.
+    // No cast to kick yet: the walk to a heal that comes begins in time for it, a step in to any other cast as long as it is not overdue.
     if (!active)
         for (BotKickPlan::Order const& order : mine)
             if (Unit* const unit = order.Kick.CastId.IsEmpty() && order.State == BotKickPlan::OrderState::Accepted ? ObjectAccessor::GetUnit(*bot, order.Target) : nullptr;
-                unit && unit->IsAlive() && WalkedForHeal(unit, order.Kick.Cost))
+                unit && unit->IsAlive() && (WalkedForHeal(unit, order.Kick.ReachCost)
+                    || (order.Kick.StepIn && BotKickPlan::Diff(nowMs, order.IssuedMs) < int64(BOT_KICK_WALK_AHEAD_MS))))
             {
                 active = &order;
                 caster = unit;
@@ -1533,7 +1577,7 @@ void BotRotationMgr::ExecuteKickOrders(Player* bot, uint32 nowMs)
         std::string why;
         kick = KickSpellOf(bot, left, recovery);
         if (kick)
-            fit = EvaluateKicker(bot, kick, caster, BotKickPlan::Diff(active->Kick.EndMs, nowMs), why, active->Kick.Cost);
+            fit = EvaluateKicker(bot, kick, caster, BotKickPlan::Diff(active->Kick.EndMs, nowMs), why, active->Kick.ReachCost);
     }
     // Pressed here, before the rotation: no rule of it and no cast of the bot's own comes first. What holds the press or the
     // walk is noted on the order, and the planner asks another member (`CanKickNow`, `KicksInTime`).
@@ -1541,7 +1585,8 @@ void BotRotationMgr::ExecuteKickOrders(Player* bot, uint32 nowMs)
     if (active && fit == KICK_IN_RANGE && PressOrderedKick(bot, caster, kick, active->Kick.Cost, blocked))
         active = nullptr;
     BotAI* const ai = dynamic_cast<BotAI*>(bot->GetAI());
-    if (active && fit == KICK_STEP_IN && bot->GetVictim() && bot->IsInCombat())
+    // A member with no victim (it follows a gather, it runs back) walks all the same: an engage alone is undone by its next target choice.
+    if (active && fit == KICK_STEP_IN && bot->IsValidAttackTarget(caster))
     {
         StepInState state;
         bool begin = false;
@@ -1553,7 +1598,7 @@ void BotRotationMgr::ExecuteKickOrders(Player* bot, uint32 nowMs)
             {
                 StepInState fresh;
                 fresh.Caster = active->Target;
-                fresh.Previous = bot->GetVictim()->GetGUID();
+                fresh.Previous = bot->GetVictim() ? bot->GetVictim()->GetGUID() : ObjectGuid::Empty;
                 fresh.StartMs = nowMs;
                 itr = kickBoard->StepIn.insert_or_assign(bot->GetGUID(), fresh).first;
                 begin = true;
@@ -1569,19 +1614,17 @@ void BotRotationMgr::ExecuteKickOrders(Player* bot, uint32 nowMs)
             BotEvent("Combat", "timeline", "kick_step_in").Bot(bot).Str("caster", caster->GetName()).UInt("caster_guid", caster->GetGUID().GetCounter())
                 .UInt("spell", active->Spell).Real("distance", bot->GetDistance(caster)).UInt("previous_target_guid", state.Previous.GetCounter())
                 .UInt("order_id", active->Id).Emit();
-        float const reach = kick->GetMaxRange(false, bot);
-        float const stand = reach <= 8.0f ? bot->GetMeleeRange(caster) - 1.0f
-            : bot->GetCombatReach() + caster->GetCombatReach() + reach - 1.0f;
+        float const stand = KickStandYd(bot, kick, caster);
         float const angle = caster->GetAbsoluteAngle(bot);
-        float const x = caster->GetPositionX() + std::max(0.5f, stand) * std::cos(angle);
-        float const y = caster->GetPositionY() + std::max(0.5f, stand) * std::sin(angle);
+        float const x = caster->GetPositionX() + stand * std::cos(angle);
+        float const y = caster->GetPositionY() + stand * std::sin(angle);
         // The step in waits for an announced strike it would walk into; the claim is left to whoever keeps the bot out of it.
         if (BotHazard::StepMeetsStrike(bot, x, y))
             blocked = "strike_on_the_way";
         else if (BotAI::MayMoveBot(bot, MoveOwner::Kick, "kick_step_in") && (!ai || ai->ClaimMove(MoveOwner::Kick, "kick_step_in", nowMs + 600)) && move)
         {
             float toX = x, toY = y, toZ = caster->GetPositionZ();
-            if (char const* const refused = BotFloor::StepBeside(bot, caster, std::max(0.5f, stand), toX, toY, toZ))
+            if (char const* const refused = BotFloor::StepBeside(bot, caster, stand, toX, toY, toZ))
             {
                 blocked = refused;
                 BotEvent("Combat", "timeline", "kick_step_refused").Bot(bot).Str("why", refused).UInt("caster_guid", caster->GetGUID().GetCounter())
@@ -2385,7 +2428,9 @@ void BotRotationMgr::PlanStopOrders(BotInstanceController& controller, Map* map,
                             Open const& o = open[i];
                             if (o.Held || refused(o))
                                 continue;
-                            if (member->GetDistance(o.Caster) > range || !member->IsWithinLOSInMap(o.Caster) || !member->IsValidAttackTarget(o.Caster))
+                            float maxYd = 0.0f, atYd = 0.0f;
+                            if (member->GetDistance(o.Caster) > range || (ability.Radius <= 0.0f && CastOutOfRange(member, o.Caster, info, maxYd, atYd))
+                                || !member->IsWithinLOSInMap(o.Caster) || !member->IsValidAttackTarget(o.Caster))
                                 continue;
                             if (o.Caster->IsImmunedToSpell(hold, MAX_EFFECT_MASK, member))
                                 continue;

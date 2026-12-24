@@ -415,6 +415,14 @@ TEST_CASE("A soaker's claim refuses every chase and move of the run, a kick exce
     CHECK_FALSE(MoveOwnerRefuses(MoveOwner::Hazard, MoveOwner::Assist));
 }
 
+TEST_CASE("The walk to a caster to kick is not turned back by the run's own moves", "[Bots]")
+{
+    CHECK(MoveOwnerRefuses(MoveOwner::Kick, MoveOwner::Run));
+    CHECK(MoveOwnerRefuses(MoveOwner::Kick, MoveOwner::Assist));
+    CHECK_FALSE(MoveOwnerRefuses(MoveOwner::Kick, MoveOwner::Hazard));
+    CHECK_FALSE(MoveOwnerRefuses(MoveOwner::Kick, MoveOwner::Way));
+}
+
 TEST_CASE("BotGateRules: of two trips that take about as long the one that wakes less wins", "[bots][gate]")
 {
     // The spawn beside a creature off the route and the one a few yards farther that wakes less.

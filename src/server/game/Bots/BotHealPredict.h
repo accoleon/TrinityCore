@@ -212,6 +212,9 @@ public:
     /// A dungeon creature began a cast with a cast bar (`enemy_cast_begin`): with `enemy_cast` (went off) and the kicks and stops,
     /// the casts cut by the caster's death or another hold.
     void NoteCastBegin(Spell const* spell);
+    /// ... and that cast ended before it went off (`enemy_cast_end`): how much of it was left, who interrupted it, and whether its caster
+    /// was held or dead.
+    static void NoteCastCut(Spell const* spell, ObjectGuid by);
     /// A creature's heal (`Unit::HealBySpell`) in a dungeon: one `Combat|timeline|enemy_heal` event.
     static void NoteEnemyHeal(Unit const* healer, Unit const* target, SpellInfo const* spell, uint32 heal, uint32 gain);
     /// Game time (ms) of \a caster's last `Spell::cast` of \a spellId within the last 10 minutes; 0 when none. Keyed by the

@@ -1,0 +1,93 @@
+# table.py, seconds 0-420
+party route begun kicked stopped landed reflected damageM other | breeze begun kicked completed | deaths withbolt
+1 log-26019547 30 23 3 1 0 0.3 3 | 7 7 0 | 11 0 | hits 1
+2 log-26582959 11 7 1 2 0 1.0 1 | 3 3 0 | 14 0 | hits 2
+3 blood 38 28 3 3 0 1.8 4 | 12 8 1 | 0 0 | hits 3
+4 log-26976463 23 13 2 6 0 2.6 2 | 6 3 2 | 8 1 | hits 6
+5 log-27177711 37 25 3 7 1 2.2 1 | 7 6 1 | 0 0 | hits 7
+6 log-27217303 37 22 7 7 1 4.5 0 | 9 9 0 | 2 1 | hits 7
+7 log-27263458 11 8 0 1 0 0.4 2 | 3 2 1 | 6 0 | hits 1
+total {'bolt': 187, 'bolt_kick': 126, 'breeze': 47, 'breeze_kick': 38, 'other': 13, 'stop': 19, 'landed': 27, 'hits': 27, 'deaths': 41, 'withbolt': 2, 'dmg': 128, 'breeze_done': 5, 'reflected': 2}
+orders by ending:
+   91 Earth Bolt landed  
+   34 Earth Bolt landed  step
+   34 Healing Breeze landed  
+   16 Earth Bolt cancelled other_order step
+   14 Earth Bolt cancelled other_order 
+   11 Earth Bolt refused range step
+   11 Healing Breeze cancelled other_order 
+   5 Earth Bolt cancelled cast_ended 
+   4 Healing Breeze landed  step
+   4 Earth Bolt cancelled cast_ended step
+   4 Healing Breeze cancelled other_order step
+   3 Earth Bolt refused busy step
+   2 Earth Bolt refused dead step
+   2 Earth Bolt cancelled not_cast 
+   2 Healing Breeze refused range step
+   2 Healing Breeze cancelled caster_dead 
+   2 Earth Bolt refused deadline step
+   2 Healing Breeze refused dead 
+   1 Earth Bolt refused busy 
+   1 Healing Breeze refused dead step
+   1 Earth Bolt refused dead 
+   1  missed not_casting 
+   1 Healing Breeze cancelled cast_ended 
+   1 Healing Breeze cancelled cast_ended step
+   1 Healing Breeze refused deadline step
+   1 Earth Bolt expired deadline step
+   1 Earth Bolt refused range 
+   1 Earth Bolt cancelled caster_dead 
+   1 Earth Bolt accepted  
+   1 Healing Breeze refused busy 
+range refusals: {'too_late_to_arrive no victim': 4, 'beyond_step_in_yards no victim': 2, 'feet_held': 3, 'too_late_to_arrive': 4, 'beyond_step_in_yards': 1}
+
+# reach.py: who could have kicked each landed bolt
+1 377.6 possible | Hegeia/t 16yd cd0.0 OK(walk 1.6) | Drarka/h 51yd cd4.0 | Brelna/d 53yd cd0.0 | Vishor/d 76yd cd0.0 | Dredae/d 61yd cd14.0
+2 16.0 all away | Viadok/t 42yd cd0.0 | Kukoka/h 57yd cd0.0 | Tuflas/d 57yd cd0.0 | Tretra/d 54yd cd0.0 | Saedra/d 23yd cd0.0
+2 36.7 possible | Viadok/t 56yd cd3.7 | Kukoka/h 28yd cd0.0 OK | Tuflas/d 25yd cd0.0 OK(walk 1.7) | Tretra/d 39yd cd9.2 | Saedra/d 31yd cd0.0
+3 35.5 possible | Kedrel/t 25yd cd0.0 OK(walk 1.5) | Braevl/h 48yd cd0.0 | Gelvei/d 43yd cd0.0 | Gouglo/d 36yd cd7.2 | Tethou/d 75yd cd0.0
+3 251.2 all away | Kedrel/t 32yd cd0.0 | Braevl/h 83yd cd0.0 | Gelvei/d 85yd cd0.0 | Gouglo/d 83yd cd0.0 | Tethou/d 92yd cd0.0
+3 276.8 possible | Kedrel/t 81yd cd0.0 | Braevl/h 33yd cd0.0 | Gelvei/d 50yd cd0.0 | Gouglo/d 37yd cd0.0 OK(walk 1.0) | Tethou/d 53yd cd0.0
+4 19.5 possible | Vlouni/t 36yd cd0.0 | Boutre/h 37yd cd0.0 OK(walk 1.0) | Shavlo/d 45yd cd0.0 | Lartra/d 44yd cd0.0 | Drirod/d 52yd cd0.0
+4 375.5 possible | Vlouni/t 26yd cd0.0 OK(walk 1.9) | Boutre/h 49yd cd0.0 | Shavlo/d 49yd cd0.0 | Lartra/d 52yd cd0.0 | Drirod/d 49yd cd0.0
+4 382.5 all away | Vlouni/t 37yd cd0.0 | Boutre/h 133yd cd0.0 | Shavlo/d 133yd cd0.0 | Lartra/d 136yd cd0.0 | Drirod/d 133yd cd0.0
+4 386.2 possible | Vlouni/t 17yd cd0.0 OK(walk 0.6) | Boutre/h 112yd cd0.0 | Shavlo/d 113yd cd0.0 | Lartra/d 119yd cd0.0 | Drirod/d 118yd cd0.0
+4 404.9 possible | Vlouni dead | Boutre/h 34yd cd0.0 OK(walk 0.6) | Shavlo dead | Lartra/d 30yd cd3.2 | Drirod dead
+4 408.3 possible | Vlouni dead | Boutre/h 34yd cd0.0 OK(walk 0.6) | Shavlo dead | Lartra/d 11yd cd0.0 OK(walk 0.9) | Drirod dead
+4 409.1 possible | Vlouni dead | Boutre/h 31yd cd0.0 OK(walk 0.1) | Shavlo dead | Lartra/d 11yd cd14.7 | Drirod dead
+5 15.5 all away | Brelge/t 40yd cd0.0 | Naezia/h 59yd cd0.0 | Rarsha/d 58yd cd0.0 | Flisot/d 60yd cd0.0 | Riagar/d 57yd cd0.0
+5 234.5 possible | Brelge/t 21yd cd4.5 | Naezia/h 17yd cd0.0 OK | Rarsha/d 14yd cd5.3 | Flisot/d 13yd cd0.0 OK(walk 1.1) | Riagar/d 14yd cd0.0 OK(walk 0.5)
+5 238.1 possible | Brelge/t 20yd cd0.8 OK(walk 1.0) | Naezia/h 19yd cd0.0 OK | Rarsha/d 5yd cd1.6 OK | Flisot/d 12yd cd11.5 | Riagar/d 12yd cd0.0 OK(walk 0.3)
+5 254.5 possible | Brelge/t -2yd cd8.9 | Naezia/h 3yd cd0.5 OK | Rarsha/d 1yd cd2.1 | Flisot/d 0yd cd0.0 OK | Riagar/d -1yd cd8.6
+5 258.1 possible | Brelge/t -2yd cd5.3 | Naezia/h 7yd cd0.0 OK | Rarsha/d 1yd cd0.0 OK | Flisot/d 0yd cd12.0 | Riagar/d -1yd cd4.9
+5 261.8 possible | Brelge/t -2yd cd1.6 OK | Naezia/h 7yd cd0.0 OK | Rarsha/d 0yd cd0.0 OK | Flisot/d 0yd cd8.3 | Riagar/d 3yd cd1.3 OK
+5 285.8 possible | Brelge/t 5yd cd0.0 OK | Naezia/h 7yd cd3.2 | Rarsha/d 5yd cd11.6 | Flisot/d 4yd cd3.4 | Riagar/d 5yd cd0.0 OK
+5 296.4 possible | Brelge/t 0yd cd9.2 | Naezia/h 8yd cd0.0 OK | Rarsha/d 1yd cd1.0 OK | Flisot/d 1yd cd0.0 OK | Riagar/d 1yd cd8.3
+6 18.4 all away | Dialei/t 30yd cd0.0 | Daboma/h 47yd cd0.0 | Zunelr/d 34yd cd0.0 | Braegl/d 53yd cd0.0 | Zeiria/d 47yd cd0.0
+6 338.8 all away | Dialei/t 21yd cd6.6 | Daboma/h 133yd cd0.0 | Zunelr/d 74yd cd14.1 | Braegl/d 133yd cd0.0 | Zeiria/d 133yd cd0.0
+6 342.5 near but cooldown/dead | Dialei/t 5yd cd2.9 | Daboma/h 107yd cd0.0 | Zunelr/d 58yd cd10.5 | Braegl/d 112yd cd0.0 | Zeiria/d 114yd cd0.0
+6 343.7 near but cooldown/dead | Dialei/t 54yd cd1.7 | Daboma/h 51yd cd0.0 | Zunelr/d 6yd cd9.2 | Braegl/d 59yd cd0.0 | Zeiria/d 65yd cd0.0
+6 367.5 possible | Dialei/t 1yd cd0.0 OK | Daboma/h 7yd cd0.0 OK | Zunelr dead | Braegl/d 3yd cd11.4 | Zeiria/d 6yd cd2.2
+6 376.5 possible | Dialei/t 0yd cd9.2 | Daboma/h 5yd cd0.0 OK | Zunelr dead | Braegl/d 0yd cd2.4 | Zeiria/d -1yd cd10.1
+6 396.5 possible | Dialei/t 3yd cd7.1 | Daboma/h 10yd cd0.0 OK | Zunelr/d 205yd cd0.0 | Braegl/d 6yd cd14.7 | Zeiria/d 5yd cd3.6
+6 399.6 possible | Dialei/t 2yd cd4.1 | Daboma/h 10yd cd0.0 OK | Zunelr/d 171yd cd0.0 | Braegl/d 3yd cd11.7 | Zeiria/d 3yd cd0.6 OK
+7 19.3 possible | Taborl/t 32yd cd0.0 | Vlelzi/h 33yd cd0.0 OK(walk 0.4) | Lishia/d 41yd cd0.0 | Heitri/d 40yd cd0.0 | Nathei/d 34yd cd0.0
+Counter({'possible': 22, 'all away': 6, 'near but cooldown/dead': 2})
+
+# breeze.py: the completed heals
+3 263.4 nearest Kedrel 63 dead 0 [] [(0.1, 'Kedrelsorac:out_of_reach(61),Gelveinac:out_of_reach(72),Gouglorfluac:out_of_reach(80),Tethouac:out_of_reach(89)')]
+4 382.8 nearest Boutre 54 dead 0 [] [(0.1, 'Vlounianad:out_of_reach(57),Boutretraead:out_of_reach(51),Shavloshorad:out_of_reach(51),Lartrarvload:conflict,Drirodrarmad:out_of_reach(51)')]
+4 391.0 nearest Vlouni 8 dead 0 [] [(0.1, 'Vlounianad:conflict,Boutretraead:cooldown,Shavloshorad:no_reach,Lartrarvload:cheaper_order,Drirodrarmad:no_reach')]
+5 230.8 nearest Rarsha 11 dead 0 [(1.7, 'Riagar', 'refused', 'range', 'step'), (1.8, 'Flisot', 'issued', '', 'step'), (1.8, 'Flisot', 'accepted', '', 'step'), (3.2, 'Flisot', 'refused', 'deadline', 'step')] []
+7 87.4 nearest Taborl 3 dead 1 [(1.2, 'Taborl', 'refused', 'dead', ''), (1.2, 'Lishia', 'issued', '', ''), (1.3, 'Lishia', 'accepted', '', ''), (1.5, 'Lishia', 'refused', 'dead', ''), (1.8, 'Vlelzi', 'issued', '', ''), (1.8, 'Vlelzi', 'refused', 'busy', '')] [(1.5, 'Taborlag:dead,Vlelziavouag:conflict,Lishiaag:dead,Heitriarorag:cooldown,Natheililag:out_of_reach(92)')]
+
+# rules.py
+3 35.5 rule: none | Gelvei: held, no order
+4 375.5 rule: none | Lartra: held, no order
+4 382.5 rule: none | Lartra: held, no order
+4 386.2 rule: kind | Boutre: bolt expected cost 0.75 first due 0.1s begins 0.2s -> kind ; Lartra: held, no order
+4 408.3 rule: none | Lartra: bolt open cost 1.65 first due -0.1s begins never -> open
+5 15.5 rule: none | Rarsha: held, no order
+6 18.4 rule: none | Zunelr: held, no order
+6 367.5 rule: overdue | Dialei: heal expected cost 0.82 first due -2.3s begins 2.9s -> overdue ; Zeiria: held, no order
+Counter({'none': 6, 'kind': 1, 'overdue': 1})

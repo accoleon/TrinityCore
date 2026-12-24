@@ -3748,7 +3748,10 @@ void Spell::cancel(SpellCastResult result /*= SPELL_FAILED_INTERRUPTED*/, Option
         sBotRotationMgr->NoteSpellCancel(this, result);
     // An interrupt, death, logout or teleport ends a bot's facing hold with the cast.
     if (oldState == SPELL_STATE_PREPARING)
+    {
         BotAI::NoteFacingCastEnd(this, "cancelled");
+        BotHealPredict::NoteCastCut(this, failedBy);
+    }
 
     m_spellState = SPELL_STATE_FINISHED;
 

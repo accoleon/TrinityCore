@@ -192,6 +192,18 @@ void BotHealPredict::NoteCastBegin(Spell const* spell)
     ev.Emit();
 }
 
+void BotHealPredict::NoteCastCut(Spell const* spell, ObjectGuid by)
+{
+    Unit const* const caster = spell->GetCaster() ? spell->GetCaster()->ToUnit() : nullptr;
+    if (!caster || !caster->IsCreature() || caster->IsControlledByPlayer() || spell->IsTriggered() || spell->GetCastTime() <= 0
+        || !caster->IsInWorld() || !caster->GetMap()->IsDungeon())
+        return;
+    BotEvent("Combat", "timeline", "enemy_cast_end").By("framework").UInt("caster_entry", caster->GetEntry())
+        .UInt("caster_guid", caster->GetGUID().GetCounter()).UInt("spell", spell->GetSpellInfo()->Id).UInt("cast_id", spell->m_castId.GetCounter())
+        .UInt("left_ms", uint32(std::max<int32>(0, spell->GetRemainingCastTime()))).UInt("by_guid", by.GetCounter())
+        .Bool("held", caster->HasUnitState(UNIT_STATE_CONTROLLED)).Bool("dead", !caster->IsAlive()).UInt("instance_id", caster->GetInstanceId()).Emit();
+}
+
 void BotHealPredict::NoteCast(Spell const* spell)
 {
     if (!spell)
@@ -210,7 +222,8 @@ void BotHealPredict::NoteCast(Spell const* spell)
     if (!spell->IsTriggered() && spell->GetCastTime() > 0 && caster->GetMap()->IsDungeon())
         BotEvent("Combat", "timeline", "enemy_cast").By("framework").UInt("caster_entry", caster->GetEntry())
             .UInt("caster_guid", caster->GetGUID().GetCounter()).UInt("spell", spell->GetSpellInfo()->Id)
-            .UInt("cast_ms", uint32(spell->GetCastTime())).UInt("map", caster->GetMapId()).UInt("instance_id", caster->GetInstanceId()).Emit();
+            .UInt("cast_id", spell->m_castId.GetCounter()).UInt("cast_ms", uint32(spell->GetCastTime())).UInt("map", caster->GetMapId())
+            .UInt("instance_id", caster->GetInstanceId()).Emit();
     if (!IsIncomingEnabled())
         return;
     uint32 const now = GameTime::GetGameTimeMS();

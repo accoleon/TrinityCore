@@ -1,0 +1,121 @@
+# table.py, seconds 0-420
+party route begun kicked stopped landed reflected damageM other | breeze begun kicked completed | deaths withbolt
+1 log-26019547 39 19 6 11 0 5.0 3 | 10 7 2 | 10 5 | hits 11
+2 log-26582959 49 35 5 6 0 2.2 3 | 13 11 1 | 16 1 | hits 6
+3 blood 37 26 2 5 0 2.3 4 | 11 9 2 | 0 0 | hits 5
+4 log-26976463 33 23 4 3 1 1.5 2 | 8 8 0 | 1 0 | hits 3
+5 log-27177711 42 26 10 4 0 1.1 2 | 9 8 1 | 0 0 | hits 4
+6 log-27217303 39 22 9 6 0 3.7 2 | 12 9 1 | 1 1 | hits 6
+7 log-27263458 38 29 3 5 0 2.0 1 | 13 11 0 | 5 0 | hits 5
+total {'bolt': 277, 'bolt_kick': 180, 'stop': 39, 'landed': 40, 'breeze': 76, 'breeze_kick': 63, 'other': 17, 'breeze_done': 7, 'hits': 40, 'deaths': 33, 'withbolt': 7, 'dmg': 178, 'reflected': 1}
+orders by ending:
+   151 Earth Bolt landed  
+   54 Healing Breeze landed  
+   29 Earth Bolt landed  step
+   25 Earth Bolt cancelled other_order 
+   17 Earth Bolt refused range step
+   9 Healing Breeze landed  step
+   9 Earth Bolt cancelled other_order step
+   8 Earth Bolt cancelled cast_ended 
+   8 Healing Breeze cancelled other_order step
+   7 Healing Breeze cancelled other_order 
+   5 Earth Bolt refused range 
+   4 Earth Bolt refused busy 
+   3 Earth Bolt refused dead 
+   3  missed not_casting 
+   3 Earth Bolt cancelled not_cast 
+   3 Earth Bolt cancelled caster_dead 
+   3 Earth Bolt cancelled cast_ended step
+   2 Healing Breeze cancelled cast_ended 
+   2 Healing Breeze refused range step
+   1 Earth Bolt refused dead step
+   1 Healing Breeze refused range 
+   1 Earth Bolt cancelled caster_dead step
+   1 Earth Bolt cancelled not_cast step
+   1 Healing Breeze cancelled cast_ended step
+range refusals: {}
+
+# reach.py: who could have kicked each landed bolt
+1 22.8 possible | Hegeia/t 39yd cd0.0 | Drarka/h 16yd cd5.7 | Brelna/d 49yd cd0.0 | Vishor/d 46yd cd0.0 | Dredae/d 6yd cd0.0 OK(walk 0.1)
+1 379.3 all away | Hegeia/t 25yd cd0.0 | Drarka/h 23yd cd7.2 | Brelna/d 34yd cd0.0 | Vishor/d 29yd cd0.0 | Dredae/d 27yd cd0.0
+1 379.3 all away | Hegeia/t 28yd cd0.0 | Drarka/h 28yd cd7.2 | Brelna/d 39yd cd0.0 | Vishor/d 35yd cd0.0 | Dredae/d 33yd cd0.0
+1 381.3 possible | Hegeia/t 17yd cd0.0 OK(walk 1.7) | Drarka/h 37yd cd5.2 | Brelna/d 71yd cd14.6 | Vishor/d 56yd cd0.0 | Dredae/d 54yd cd0.0
+1 383.0 possible | Hegeia/t 47yd cd0.0 | Drarka/h 33yd cd3.6 | Brelna/d 23yd cd12.9 | Vishor/d 17yd cd0.0 OK(walk 0.6) | Dredae/d 8yd cd0.0 OK(walk 0.4)
+1 389.1 all away | Hegeia/t 22yd cd0.0 | Drarka dead | Brelna/d 26yd cd6.9 | Vishor dead | Dredae/d 30yd cd0.0
+1 391.4 all away | Hegeia/t 26yd cd0.0 | Drarka dead | Brelna/d 30yd cd4.5 | Vishor dead | Dredae/d 34yd cd0.0
+1 392.7 near but cooldown/dead | Hegeia/t 32yd cd0.0 | Drarka dead | Brelna/d 16yd cd3.2 | Vishor dead | Dredae/d 45yd cd0.0
+1 395.9 possible | Hegeia/t 15yd cd0.0 OK(walk 1.4) | Drarka dead | Brelna dead | Vishor dead | Dredae/d 31yd cd0.0
+1 396.3 all away | Hegeia/t 30yd cd0.0 | Drarka dead | Brelna dead | Vishor dead | Dredae/d 20yd cd15.1
+1 397.2 possible | Hegeia/t 16yd cd0.0 OK(walk 1.5) | Drarka dead | Brelna dead | Vishor dead | Dredae/d 25yd cd14.2
+1 400.0 all away | Hegeia/t 27yd cd0.0 | Drarka dead | Brelna dead | Vishor dead | Dredae dead
+2 16.3 all away | Viadok/t 32yd cd0.0 | Kukoka/h 53yd cd0.0 | Tuflas/d 53yd cd0.0 | Tretra/d 44yd cd0.0 | Saedra/d 23yd cd0.0
+2 45.4 possible | Viadok/t 35yd cd0.0 | Kukoka/h 25yd cd0.0 OK | Tuflas/d 63yd cd0.0 | Tretra/d 29yd cd0.0 | Saedra/d 28yd cd0.0
+2 49.1 possible | Viadok/t 33yd cd0.0 | Kukoka/h 33yd cd0.0 OK(walk 0.5) | Tuflas/d 31yd cd0.0 | Tretra/d 29yd cd0.0 | Saedra/d 41yd cd0.0
+2 62.4 possible | Viadok/t 25yd cd0.0 | Kukoka/h 7yd cd7.4 | Tuflas/d 19yd cd0.0 OK(walk 0.8) | Tretra/d 58yd cd0.0 | Saedra/d 21yd cd0.0
+2 66.1 possible | Viadok/t 24yd cd0.0 | Kukoka/h 5yd cd3.8 | Tuflas/d 21yd cd0.0 OK(walk 1.1) | Tretra/d 17yd cd0.0 OK(walk 1.7) | Saedra/d 21yd cd0.0
+2 347.9 possible | Viadok/t 10yd cd0.0 OK(walk 0.7) | Kukoka/h 30yd cd1.6 OK(walk 0.1) | Tuflas/d 39yd cd10.7 | Tretra/d 32yd cd0.0 | Saedra/d 57yd cd0.0
+2 417.1 possible | Viadok/t 33yd cd8.6 | Kukoka/h 33yd cd0.0 OK(walk 0.4) | Tuflas/d 33yd cd0.0 | Tretra/d 31yd cd7.8 | Saedra/d 33yd cd0.6
+2 417.1 possible | Viadok/t 32yd cd8.6 | Kukoka/h 33yd cd0.0 OK(walk 0.4) | Tuflas/d 32yd cd0.0 | Tretra/d 30yd cd7.8 | Saedra/d 32yd cd0.6
+3 37.5 possible | Kedrel/t 20yd cd0.0 OK(walk 0.8) | Braevl/h 65yd cd0.0 | Gelvei/d 51yd cd0.0 | Gouglo/d 51yd cd0.0 | Tethou/d 144yd cd0.0
+3 39.8 possible | Kedrel/t 26yd cd0.0 OK(walk 1.5) | Braevl/h 43yd cd0.0 | Gelvei/d 45yd cd0.0 | Gouglo/d 38yd cd0.0 OK(walk 1.2) | Tethou/d 152yd cd0.0
+3 44.8 possible | Kedrel/t 30yd cd0.0 | Braevl/h 19yd cd0.0 OK(walk 2.0) | Gelvei/d 26yd cd0.0 | Gouglo/d 23yd cd0.0 OK | Tethou/d 122yd cd0.0
+3 223.9 possible | Kedrel/t 9yd cd0.0 OK | Braevl/h 132yd cd0.0 | Gelvei/d 35yd cd0.0 | Gouglo/d 129yd cd0.0 | Tethou/d 140yd cd0.0
+3 227.6 possible | Kedrel/t 10yd cd0.0 OK | Braevl/h 158yd cd0.0 | Gelvei/d 45yd cd0.0 | Gouglo/d 160yd cd0.0 | Tethou/d 161yd cd0.0
+4 19.1 possible | Vlouni/t 35yd cd0.0 | Boutre/h 37yd cd0.0 OK(walk 1.1) | Shavlo/d 44yd cd0.0 | Lartra/d 45yd cd0.0 | Drirod/d 38yd cd0.0
+4 22.8 possible | Vlouni/t 25yd cd0.0 OK(walk 1.7) | Boutre/h 27yd cd0.0 OK | Shavlo/d 33yd cd0.0 | Lartra/d 32yd cd0.0 | Drirod/d 32yd cd0.0
+4 218.1 all away | Vlouni/t 35yd cd9.0 | Boutre/h 71yd cd0.0 | Shavlo/d 65yd cd3.0 | Lartra/d 62yd cd0.0 | Drirod/d 47yd cd15.1
+4 221.7 near but cooldown/dead | Vlouni/t 13yd cd5.4 | Boutre/h 49yd cd0.0 | Shavlo/d 35yd cd0.0 | Lartra/d 49yd cd0.0 | Drirod/d 18yd cd11.5
+5 233.2 near but cooldown/dead | Brelge/t 16yd cd5.3 | Naezia/h 62yd cd0.0 | Rarsha/d 63yd cd0.0 | Flisot/d 71yd cd0.0 | Riagar/d 70yd cd0.0
+5 236.8 possible | Brelge/t 6yd cd1.7 OK | Naezia/h 62yd cd0.0 | Rarsha/d 63yd cd0.0 | Flisot/d 71yd cd0.0 | Riagar/d 70yd cd0.0
+5 240.5 all away | Brelge/t 29yd cd0.0 | Naezia/h 45yd cd0.0 | Rarsha/d 44yd cd0.0 | Flisot/d 41yd cd0.0 | Riagar/d 46yd cd0.0
+5 310.2 possible | Brelge/t 4yd cd3.8 | Naezia/h 11yd cd0.0 OK | Rarsha/d 1yd cd5.4 | Flisot/d -2yd cd0.0 OK | Riagar/d 3yd cd9.9
+6 22.3 possible | Dialei/t 29yd cd0.0 | Daboma/h 35yd cd0.0 OK(walk 0.8) | Zunelr/d 28yd cd0.0 | Braegl/d 43yd cd0.0 | Zeiria/d 43yd cd0.0
+6 179.6 all away | Dialei/t 31yd cd0.0 | Daboma/h 93yd cd0.0 | Zunelr/d 36yd cd0.0 | Braegl/d 93yd cd0.0 | Zeiria/d 93yd cd0.0
+6 200.3 all away | Dialei/t 39yd cd7.4 | Daboma/h 70yd cd0.0 | Zunelr/d 35yd cd13.3 | Braegl/d 79yd cd0.0 | Zeiria/d 86yd cd0.0
+6 203.9 all away | Dialei/t 37yd cd3.8 | Daboma/h 47yd cd0.0 | Zunelr/d 34yd cd9.7 | Braegl/d 51yd cd0.0 | Zeiria/d 65yd cd0.0
+6 223.4 possible | Dialei/t 1yd cd5.7 | Daboma/h 21yd cd0.0 OK | Zunelr dead | Braegl/d -1yd cd4.1 | Zeiria/d 3yd cd0.0 OK
+6 234.8 possible | Dialei/t 1yd cd0.0 OK | Daboma/h 9yd cd0.0 OK | Zunelr dead | Braegl/d 2yd cd8.9 | Zeiria/d 2yd cd9.6
+7 16.4 possible | Taborl/t 30yd cd0.0 | Vlelzi/h 43yd cd0.0 OK(walk 1.8) | Lishia/d 48yd cd0.0 | Heitri/d 60yd cd0.0 | Nathei/d 38yd cd0.0
+7 233.9 possible | Taborl/t 13yd cd0.0 OK(walk 0.1) | Vlelzi/h 3yd cd7.6 | Lishia/d 5yd cd5.8 | Heitri/d 4yd cd0.0 OK | Nathei/d 1yd cd0.0 OK
+7 236.7 possible | Taborl/t 18yd cd0.0 OK(walk 0.6) | Vlelzi/h 0yd cd4.8 | Lishia/d 10yd cd3.1 | Heitri/d 5yd cd0.0 OK(walk 0.0) | Nathei/d 1yd cd0.0 OK
+7 340.9 near but cooldown/dead | Taborl/t -0yd cd5.4 | Vlelzi dead | Lishia dead | Heitri dead | Nathei dead
+7 351.8 near but cooldown/dead | Taborl/t -0yd cd9.5 | Vlelzi dead | Lishia dead | Heitri dead | Nathei dead
+Counter({'possible': 27, 'all away': 12, 'near but cooldown/dead': 5})
+
+# breeze.py: the completed heals
+1 386.6 nearest Dredae 59 dead 2 [] [(0.1, 'Hegeiaa:out_of_reach(62),Drarkaekaa:dead,Brelnaekaa:cooldown,Vishoraa:dead,Dredaeteixaa:conflict')]
+1 400.8 nearest Hegeia 19 dead 4 [] [(0.0, 'Hegeiaa:conflict,Drarkaekaa:dead,Brelnaekaa:dead,Vishoraa:dead,Dredaeteixaa:dead')]
+2 41.8 nearest Tretra 28 dead 2 [(0.0, 'Saedra', 'issued', '', 'step'), (0.0, 'Saedra', 'accepted', '', 'step'), (0.8, 'Saedra', 'refused', 'range', 'step')] [(0.9, 'Viadokab:out_of_reach(28),Kukokarnab:cooldown,Tuflashorab:no_reach,Tretrarreiab:out_of_reach(26),Saedragliaab:tried')]
+3 232.4 nearest Kedrel 53 dead 0 [] [(0.1, 'Kedrelsorac:out_of_reach(51),Gelveinac:out_of_reach(50),Gouglorfluac:no_reach,Tethouac:out_of_reach(154)')]
+3 256.7 nearest Braevl 60 dead 0 [] [(0.0, 'Kedrelsorac:out_of_reach(82),Gelveinac:out_of_reach(58),Gouglorfluac:out_of_reach(56),Tethouac:out_of_reach(58)')]
+5 229.5 nearest Brelge 24 dead 0 [] [(0.1, 'Brelgeifouae:cooldown,Naeziadrarae:out_of_reach(63),Rarshaethaae:out_of_reach(63),Flisotharae:out_of_reach(72),Riagarbiasae:out_of_reach(71)')]
+6 188.1 nearest Dialei 59 dead 0 [(0.1, 'Zunelr', 'refused', 'range', 'step')] [(0.2, 'Dialeiseltaf:out_of_reach(62),Dabomaf:out_of_reach(97),Zunelraf:tried,Braegleaf:out_of_reach(97),Zeiriamaf:out_of_reach(97)')]
+
+# rules.py
+1 22.8 rule: none | Hegeia: held, no order
+1 379.3 rule: overdue | Hegeia: held, no order ; Brelna: heal open cost 1.70 first due 0.0s begins -0.0s -> open ; Vishor: bolt expected cost 0.77 first due -0.9s begins 7.3s -> overdue ; Dredae: held, no order
+1 379.3 rule: overdue | Hegeia: held, no order ; Brelna: heal open cost 1.70 first due 0.0s begins -0.0s -> open ; Vishor: bolt expected cost 0.77 first due -0.9s begins 7.3s -> overdue ; Dredae: held, no order
+1 383.0 rule: overdue | Vishor: bolt expected cost 1.71 first due -0.7s begins 5.7s -> overdue
+1 389.1 rule: overdue | Dredae: heal expected cost 2.38 first due -1.6s begins 11.7s -> overdue
+1 391.4 rule: none | Hegeia: heal expected cost 1.27 first due -0.2s begins 9.3s -> cover?
+1 392.7 rule: overdue | Hegeia: heal expected cost 1.27 first due -1.4s begins 8.0s -> overdue ; Brelna: heal expected cost 1.52 first due 1.6s begins -0.0s -> cover?
+1 395.9 rule: overdue | Hegeia: heal expected cost 1.27 first due -4.6s begins 4.8s -> overdue ; Dredae: bolt expected cost 1.53 first due -1.6s begins 6.5s -> overdue
+1 396.3 rule: overdue | Hegeia: heal expected cost 1.27 first due -5.0s begins 4.4s -> overdue ; Dredae: bolt expected cost 1.53 first due -2.0s begins 6.1s -> overdue
+1 397.2 rule: overdue | Hegeia: heal expected cost 1.27 first due -6.0s begins 3.5s -> overdue
+1 400.0 rule: kind | Hegeia: bolt expected cost 2.71 first due -0.3s begins never -> kind
+2 62.4 rule: none | Saedra: held, no order
+2 347.9 rule: none | Tretra: held, no order ; Saedra: heal expected cost 1.02 first due 0.6s begins 1.6s -> cover?
+2 417.1 rule: overdue | Tuflas: bolt expected cost 0.72 first due -2.2s begins never -> overdue ; Saedra: bolt expected cost 0.69 first due -1.1s begins 6.7s -> overdue
+2 417.1 rule: overdue | Tuflas: bolt expected cost 0.72 first due -2.2s begins never -> overdue ; Saedra: bolt expected cost 0.69 first due -1.1s begins 6.7s -> overdue
+3 37.5 rule: none | Gelvei: held, no order
+3 39.8 rule: none | Gelvei: held, no order ; Tethou: held, no order
+3 44.8 rule: overdue | Gelvei: held, no order ; Gouglo: bolt expected cost 0.53 first due -1.5s begins 14.4s -> overdue ; Tethou: held, no order
+3 223.9 rule: none | Kedrel: held, no order
+3 227.6 rule: none | Gelvei: held, no order
+5 240.5 rule: none | Rarsha: held, no order
+5 310.2 rule: kind | Flisot: bolt expected cost 1.85 first due 0.0s begins 1.9s -> kind
+6 200.3 rule: none | Braegl: held, no order
+6 234.8 rule: kind | Dialei: bolt expected cost 1.63 first due -0.4s begins 0.7s -> kind
+7 233.9 rule: none | Nathei: heal expected cost 3.48 first due -0.1s begins 4.2s -> cover?
+7 236.7 rule: kind | Lishia: bolt expected cost 0.53 first due 0.6s begins 0.9s -> kind ; Nathei: heal expected cost 3.48 first due -1.7s begins 2.6s -> overdue
+Counter({'none': 11, 'overdue': 11, 'kind': 4})

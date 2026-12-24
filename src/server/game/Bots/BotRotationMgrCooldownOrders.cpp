@@ -2455,6 +2455,11 @@ Player* BotRotationMgr::ReflectorOf(Spell const* cast)
     if (!member || !member->IsAlive() || !member->HasSpell(SpellReflection) || !sBotMgr->IsBotLoggedIn(member->GetGUID()))
         return nullptr;
 
+    // It turns back the casts of the creatures it fights (`ReflectableCastMs`): before that its rotation does not press.
+    Unit* const caster = cast->GetCaster()->ToUnit();
+    if (!caster || !member->GetCombatManager().IsInCombatWith(caster))
+        return nullptr;
+
     SpellInfo const* const info = cast->m_spellInfo;
     if (!CanBeReflected(info) || info->IsAffectingArea() || !info->HasEffect(SPELL_EFFECT_SCHOOL_DAMAGE))
         return nullptr;

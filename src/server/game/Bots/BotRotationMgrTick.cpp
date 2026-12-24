@@ -242,6 +242,15 @@ namespace BotRotationDetail
         }
     }
 
+    float KickReachYd(Unit* bot, SpellInfo const* kick, Unit const* caster)
+    {
+        float const range = kick->GetMaxRange(false, bot);
+        if (!kick->RangeEntry || !(kick->RangeEntry->Flags & SPELL_RANGE_MELEE))
+            return range;
+        // A melee ability's range runs from centre to centre: the melee range, and what a talent adds to it (`Spell::GetMinMaxRange`).
+        return bot->GetMeleeRange(caster) + std::max(0.0f, range - kick->RangeEntry->RangeMax[0]) - bot->GetCombatReach() - caster->GetCombatReach();
+    }
+
     bool KickInRange(Unit* bot, SpellInfo const* kick, Unit* caster)
     {
         float const range = kick ? kick->GetMaxRange(false, bot) : 0.0f;
@@ -250,7 +259,7 @@ namespace BotRotationDetail
             if (!bot->IsWithinMeleeRange(caster))
                 return false;
         }
-        else if (bot->GetDistance(caster) > range)
+        else if (!kick || bot->GetDistance(caster) > KickReachYd(bot, kick, caster))
             return false;
         // As `Spell::CheckCast` reads it: the line runs from the target to the caster, M2 models ignored.
         return caster->IsWithinLOSInMap(bot, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::M2);

@@ -799,6 +799,8 @@ public:
     static bool WalkOutSpotUsable(Player* bot, float x, float y);
     /// Whether (x, y) lies where \a bot's hazard escape leaves a creature that strikes at a touch (`TouchArea`).
     static bool InTouchReach(Player* bot, float x, float y);
+    /// Whether \a bot's straight walk to (x, y) leads through lasting ground.
+    static bool WalkMeetsGround(Player const* bot, float x, float y);
     /// Whether \a bot can take a drop that leaves a creature of \a gatherEntry to (x, y): a floor it reaches, in sight of \a anchor, out
     /// of the ground hazards but those creatures' and the other members' own areas (the drops' plan keeps clear of them).
     static bool DropSpotUsable(Player* bot, Player const* anchor, uint32 gatherEntry, float x, float y);
