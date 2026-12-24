@@ -3379,8 +3379,87 @@ bool BotGuideMgr::NearestSpawnHeight(uint32 mapId, float x, float y, float reach
     return found;
 }
 
+namespace
+{
+    struct UseSpellObjectSpawn { float X, Y, Z; uint8 PhaseUseFlags; uint32 PhaseId, PhaseGroup; GameObjectTemplate const* Info; };
+
+    /// The gameobject spawns whose use casts a kill credit (GameObjectUseSpells), by map. Built once from the spawn store.
+    std::unordered_map<uint32, std::vector<UseSpellObjectSpawn>> const& GetCreditObjectSpawns()
+    {
+        static std::unordered_map<uint32, std::vector<UseSpellObjectSpawn>> const spawns = []
+        {
+            std::unordered_map<uint32, std::vector<UseSpellObjectSpawn>> built;
+            std::unordered_map<uint32, bool> credits;
+            for (auto const& [spawnId, data] : sObjectMgr->GetAllGameObjectData())
+            {
+                GameObjectTemplate const* info = sObjectMgr->GetGameObjectTemplate(data.id);
+                if (!info)
+                    continue;
+                auto const [known, added] = credits.try_emplace(data.id, false);
+                if (added)
+                    known->second = std::ranges::any_of(BotQuestDetail::GameObjectUseSpells(*info), [](uint32 spellId)
+                    {
+                        SpellInfo const* spell = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
+                        return spell && (spell->HasEffect(SPELL_EFFECT_KILL_CREDIT) || spell->HasEffect(SPELL_EFFECT_KILL_CREDIT2));
+                    });
+                if (known->second)
+                    built[data.mapId].push_back({ data.spawnPoint.GetPositionX(), data.spawnPoint.GetPositionY(), data.spawnPoint.GetPositionZ(),
+                        data.phaseUseFlags, data.phaseId, data.phaseGroup, info });
+            }
+            return built;
+        }();
+        return spawns;
+    }
+}
+
+/// The terrain under a building's floor and the floor itself can lie on one point: of the objects within
+/// CREDIT_OBJECT_YD of the step's point whose use credits an open objective of its quest, the nearest names the floor.
+bool BotGuideMgr::PreferCreditObjectFloor(Player* bot, BotGuideStep const& step, float& x, float& y, float& z) const
+{
+    constexpr float CREDIT_OBJECT_YD = 5.0f;
+    if ((step.Action != BotGuideAction::Objective && step.Action != BotGuideAction::Kill) || !step.QuestId || !step.HasWorldCoordinate)
+        return false;
+    auto const onMap = GetCreditObjectSpawns().find(bot->GetMapId());
+    if (onMap == GetCreditObjectSpawns().end())
+        return false;
+
+    UseSpellObjectSpawn const* best = nullptr;
+    float bestYd = CREDIT_OBJECT_YD;
+    for (UseSpellObjectSpawn const& spawn : onMap->second)
+    {
+        float const yd = std::hypot(spawn.X - step.WorldX, spawn.Y - step.WorldY);
+        if (yd > bestYd || !PhasingHandler::InDbPhaseShift(bot, spawn.PhaseUseFlags, spawn.PhaseId, spawn.PhaseGroup))
+            continue;
+        Quest const* quest = bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_INCOMPLETE ? sObjectMgr->GetQuestTemplate(step.QuestId) : nullptr;
+        if (!quest)
+            return false;
+        bool const credits = std::ranges::any_of(quest->GetObjectives(), [&](QuestObjective const& objective)
+        {
+            return objective.Type == QUEST_OBJECTIVE_MONSTER && objective.ObjectID > 0
+                && bot->GetQuestObjectiveData(objective) < objective.Amount
+                && std::ranges::any_of(BotQuestDetail::GameObjectUseSpells(*spawn.Info), [&](uint32 spellId)
+                {
+                    return BotQuestDetail::SpellCreditsEntry(spellId, uint32(objective.ObjectID));
+                });
+        });
+        if (credits)
+        {
+            best = &spawn;
+            bestYd = yd;
+        }
+    }
+    float floor = 0.0f;
+    if (!best || !NearestFloorAt(bot, step.WorldX, step.WorldY, best->Z, floor))
+        return false;
+    x = step.WorldX;
+    y = step.WorldY;
+    z = floor;
+    return true;
+}
+
 void BotGuideMgr::BuildSpawnIndexes()
 {
+    GetCreditObjectSpawns();
     CreatureSpawnCells::Get();
     GetCreditAreaTriggerSpawns();
     GetEnterAreaTriggerSpawns();
@@ -3624,6 +3703,14 @@ bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float
     {
         if (ruleOut)
             *ruleOut = "credit-areatrigger";
+        return true;
+    }
+
+    // Rule 0a: the open objective's credit is using a gameobject spawned at the point: the floor it stands on.
+    if (PreferCreditObjectFloor(bot, step, x, y, z))
+    {
+        if (ruleOut)
+            *ruleOut = "credit-object";
         return true;
     }
 

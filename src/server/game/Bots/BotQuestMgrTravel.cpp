@@ -2731,6 +2731,8 @@ namespace BotQuestDetail
             spells.push_back(info.spellCaster.spell);
         else if (info.type == GAMEOBJECT_TYPE_GOOBER && info.goober.spell)
             spells.push_back(info.goober.spell);
+        else if (info.type == GAMEOBJECT_TYPE_CHEST && info.chest.spell)
+            spells.push_back(info.chest.spell);
         else if (info.type == GAMEOBJECT_TYPE_CHEST && info.AIName == "SmartGameObjectAI")
         {
             SmartAIEventList const events = sSmartScriptMgr->GetScript(int32(info.entry), SMART_SCRIPT_TYPE_GAMEOBJECT);

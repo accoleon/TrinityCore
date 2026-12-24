@@ -148,7 +148,7 @@ struct npc_harandar_haranir_petalwing : public ScriptedAI
     void InitializeAI() override
     {
         me->SetReactState(REACT_PASSIVE);
-        me->SetImmuneToAll(true);
+        me->SetImmuneToNPC(true); // immune to players too, it would refuse its rider's seat spell
         me->SetCanFly(true);
         me->SetDisableGravity(true);
 

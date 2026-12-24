@@ -740,6 +740,9 @@ public:
     /// An `objective` step takes the floor of \a floors that lies inside a scripted or quest-bound
     /// AreaTrigger.db2 trigger on the bot's map at the step's (x, y), when those floors are one level; false otherwise.
     bool PreferAreaTriggerFloor(Player* bot, BotGuideStep const& step, float x, float y, std::vector<float> const& floors, float& z) const;
+    /// A step at the spot of a spawned gameobject whose use casts the kill credit of an open objective stands on that
+    /// object's floor.
+    bool PreferCreditObjectFloor(Player* bot, BotGuideStep const& step, float& x, float& y, float& z) const;
     /// A step acting at a place whose open objective is credited by entering a spawned areatrigger (a MONSTER objective
     /// the trigger's SmartAI kill-credits, or an AREA_TRIGGER_ENTER objective naming the trigger's entry), or a kill step
     /// whose own objective is sequenced behind such an open objective: the nearest such trigger covering the step's
