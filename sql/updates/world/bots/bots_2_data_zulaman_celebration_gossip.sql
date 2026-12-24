@@ -12,7 +12,7 @@ DELETE FROM `creature` WHERE `guid`=99897200;
 INSERT INTO `creature` (`guid`, `id`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`) VALUES
 (99897200, 241306, 1, 4349.12, -7691.34, 182.002, 2.32967, 300);
 
-UPDATE `creature_template` SET `faction`=35, `npcflag`=1, `AIName`='SmartAI' WHERE `entry`=241306;
+UPDATE `creature_template` SET `faction`=35, `npcflag`=3, `AIName`='SmartAI' WHERE `entry`=241306;
 
 DELETE FROM `creature_template_gossip` WHERE `CreatureID`=241306;
 INSERT INTO `creature_template_gossip` (`CreatureID`, `MenuID`, `VerifiedBuild`) VALUES

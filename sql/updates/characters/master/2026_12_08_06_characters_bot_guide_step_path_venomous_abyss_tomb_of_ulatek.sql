@@ -1,4 +1,0 @@
--- No-op. The Venomous Abyss Tomb of Ula'tek walks (2 points each for the kill steps of npc 257911 Zul'jan, 259854 Hex Lord
--- Malacrass and 268956 Ula'tek) live in the root repo's tools/guide-compiler/step-path-overrides.tsv, keyed by guide and
--- kill id: a guide import deletes the compiled step paths (step_id < 1000000000) and compiled step ids shift between
--- compiles, so the import writes these points, not this file.

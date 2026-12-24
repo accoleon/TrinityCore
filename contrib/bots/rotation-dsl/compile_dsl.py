@@ -7,11 +7,11 @@ policy columns and whose rules are its `rotation` text. This tool is the *build 
 every file, validates it against the executable grammar (`dslcheck.py` beside it) and against its
 own name, and emits the SQL that adds or updates the rows.
 
-    compile_dsl.py [--dir contrib/bots/rotations] [--migrations sql/updates/characters/master]
+    compile_dsl.py [--dir contrib/bots/rotations] [--migrations sql/updates/characters]
                    [--migration [FILE] | --verify-migrations | --check-spells | --out FILE (--write | --check)] [--quiet]
 
 The tree's characters migrations are the delivery, through **one** of them: the
-`<id>_characters_bot_rotation_generated.sql` file writes both tables whole - `DROP`, `CREATE` and every
+`bots/bots_2_data_bot_rotation_generated.sql` file writes both tables whole - `DROP`, `CREATE` and every
 row, sorted by `(name, spec_id)`. `--migration` regenerates it in place (`--migration FILE` names it once,
 under a freshly allocated id); the updater re-applies a migration whose content changed, so every
 database ends at the current source. `--verify-migrations` refuses a generated file that differs from
@@ -56,7 +56,7 @@ import dslcheck  # noqa: E402  (the executable grammar - the DSL's specification
 
 _REPO = str(tree_root())
 _SOURCE_DIR = os.path.join("contrib", "bots", "rotations")
-_MIGRATIONS_DIR = os.path.join("sql", "updates", "characters", "master")
+_MIGRATIONS_DIR = os.path.join("sql", "updates", "characters")
 
 TABLE = "bot_rotation_strategies"
 
@@ -567,7 +567,8 @@ def self_check(rows, sql, blocks=None):
 # The one migration that writes both tables - their schema and every row - regenerated in place by
 # `--migration`. The updater re-applies a migration whose content changed, so the next boot of any
 # database (fresh, or one that applied an earlier version) leaves exactly the current source.
-GENERATED_SUFFIX = "_characters_bot_rotation_generated.sql"
+GENERATED_FILE = os.path.join("bots", "bots_2_data_bot_rotation_generated.sql")
+GENERATED_SUFFIX = "_bot_rotation_generated.sql"
 
 # The tables' DDL, in the column order of `COLUMNS` / `TARGET_COLUMNS` and the engine's SELECT.
 DDL = {
@@ -661,8 +662,15 @@ def generated_rows(text):
     return found
 
 
+def sql_files(migdir):
+    """Every .sql under `migdir`, relative to it, in the updater's order (the file name)."""
+    found = (os.path.relpath(os.path.join(root, name), migdir)
+             for root, _dirs, names in os.walk(migdir) for name in names if name.endswith(".sql"))
+    return sorted(found, key=lambda path: (os.path.basename(path), path))
+
+
 def generated_files(migdir):
-    return sorted(name for name in os.listdir(migdir) if name.endswith(GENERATED_SUFFIX))
+    return [path for path in sql_files(migdir) if path.endswith(GENERATED_SUFFIX)]
 
 
 def other_writers(migdir, keep):
@@ -671,8 +679,8 @@ def other_writers(migdir, keep):
     The generated migration is the tables' only writer: a row another file writes is either
     overwritten by it or, in a file that sorts after it, left out of `--verify-migrations`' verdict."""
     hits = []
-    for name in sorted(os.listdir(migdir)):
-        if not name.endswith(".sql") or name == keep:
+    for name in sql_files(migdir):
+        if name == keep:
             continue
         with open(os.path.join(migdir, name), encoding="utf-8") as fh:
             text = fh.read()
@@ -746,7 +754,7 @@ def compile_tree(srcdir):
 
 
 _MIGRATION_FIX = ("fix: `python3 contrib/bots/rotation-dsl/compile_dsl.py --migration` regenerates the one "
-                  f"`<id>{GENERATED_SUFFIX}` in place; commit it with the .dsl")
+                  f"`{GENERATED_FILE}` in place; commit it with the .dsl")
 
 
 def _migration_mode(args, rows, blocks, srcdir):
@@ -761,9 +769,7 @@ def _migration_mode(args, rows, blocks, srcdir):
 
     if args.verify_migrations:
         if not existing:
-            print(f"stale: no {GENERATED_SUFFIX} migration in {_rel(migdir)} - allocate one id "
-                  f"(`tools/sql-migration/wow-sql-migration next --slug bot_rotation_generated` in the root "
-                  f"repo), then `compile_dsl.py --migration <that file>`")
+            print(f"stale: no {GENERATED_FILE} in {_rel(migdir)} - run `compile_dsl.py --migration`")
             return 1
         name = existing[0]
         with open(os.path.join(migdir, name), encoding="utf-8") as fh:
@@ -790,21 +796,7 @@ def _migration_mode(args, rows, blocks, srcdir):
         print(f"rotation migrations: {name} carries all {len(rows)} row(s) of the source ({_rel(migdir)})")
         return 0
 
-    if args.migration:
-        target = os.path.abspath(args.migration)
-        if os.path.dirname(target) != migdir or not target.endswith(GENERATED_SUFFIX):
-            sys.exit(f"--migration {_rel(target)}: the rotation tables are written by one file, "
-                     f"{_rel(migdir)}/<id>{GENERATED_SUFFIX}; "
-                     + (f"run `--migration` alone to regenerate {existing[0]}" if existing else
-                        "allocate its id with `wow-sql-migration next --slug bot_rotation_generated`"))
-        if existing and os.path.basename(target) != existing[0]:
-            sys.exit(f"--migration {_rel(target)}: {existing[0]} already writes the rotation tables; "
-                     f"run `--migration` alone to regenerate it in place")
-    elif existing:
-        target = os.path.join(migdir, existing[0])
-    else:
-        sys.exit(f"--migration: no {GENERATED_SUFFIX} file in {_rel(migdir)}; allocate its id with "
-                 f"`wow-sql-migration next --slug bot_rotation_generated`, then `--migration <that file>`")
+    target = os.path.join(migdir, existing[0] if existing else GENERATED_FILE)
     check_problems = self_check(rows, sql, blocks)
     if check_problems:
         for problem in check_problems:
@@ -822,7 +814,7 @@ def _migration_mode(args, rows, blocks, srcdir):
                 pass
         atomic_write(target, sql, newline="\n")
         print(f"wrote {_rel(target)} ({len(rows)} row(s))")
-    writers = other_writers(migdir, os.path.basename(target))
+    writers = other_writers(migdir, os.path.relpath(target, migdir))
     for file, lineno, line in writers:
         print(f"stale: {file}:{lineno}: writes a rotation table beside {os.path.basename(target)}: {line}")
     return 1 if writers else 0
@@ -839,9 +831,8 @@ def main(argv=None):
     ap.add_argument("--migrations", default=os.path.join(_REPO, _MIGRATIONS_DIR),
                     help=f"the characters migrations (default: <tree>/{_MIGRATIONS_DIR})")
     mode = ap.add_mutually_exclusive_group()
-    mode.add_argument("--migration", metavar="FILE", nargs="?", const="",
-                      help=f"regenerate the one <id>{GENERATED_SUFFIX} in place (FILE only to create it "
-                           "under a freshly allocated id)")
+    mode.add_argument("--migration", action="store_true",
+                      help=f"write the one {GENERATED_FILE} in place")
     mode.add_argument("--verify-migrations", action="store_true",
                       help="non-zero when the generated migration differs from the source or another "
                            "migration writes the rotation tables")
@@ -855,7 +846,7 @@ def main(argv=None):
                          "difference, and re-read the emitted SQL (no MySQL)")
     ap.add_argument("--quiet", action="store_true", help="only refuse/diff output, one summary line")
     args = ap.parse_args(argv)
-    migrating = args.migration is not None or args.verify_migrations
+    migrating = args.migration or args.verify_migrations
 
     if args.check and args.write:
         sys.exit("--check never writes --out; drop --write (or run --write, then --check)")

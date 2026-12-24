@@ -1,2 +1,0 @@
--- 2026_10_16_03_characters_bot_daring.sql: retired. It created bot_daring and bot_fight.daring_line, which
--- 2026_10_24_01_characters_bot_daring_drop.sql drops; this file stays so the updater finds every name it has applied.

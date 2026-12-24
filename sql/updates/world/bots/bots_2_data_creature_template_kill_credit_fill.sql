@@ -574,10 +574,11 @@ UPDATE `creature_template` SET `KillCredit1`=245221, `faction`=35 WHERE `entry` 
 UPDATE `creature_template` SET `KillCredit1`=243882, `faction`=35 WHERE `entry`=237392;
 UPDATE `creature_template` SET `KillCredit1`=234763, `faction`=35 WHERE `entry`=237415;
 UPDATE `creature_template` SET `KillCredit1`=245117, `faction`=35 WHERE `entry`=237583;
-UPDATE `creature_template` SET `KillCredit2`=241646, `faction`=35 WHERE `entry` IN (237658, 237682);
-UPDATE `creature_template` SET `KillCredit1`=241646, `faction`=35 WHERE `entry`=237681;
+UPDATE `creature_template` SET `KillCredit2`=241646, `faction`=14 WHERE `entry`=237658;
+UPDATE `creature_template` SET `KillCredit2`=241646, `faction`=35 WHERE `entry`=237682;
+UPDATE `creature_template` SET `KillCredit1`=241646, `faction`=14 WHERE `entry`=237681;
 UPDATE `creature_template` SET `KillCredit1`=245236, `faction`=35 WHERE `entry`=237683;
-UPDATE `creature_template` SET `KillCredit2`=245236, `faction`=35 WHERE `entry`=237684;
+UPDATE `creature_template` SET `KillCredit2`=245236, `faction`=14 WHERE `entry`=237684;
 UPDATE `creature_template` SET `KillCredit1`=237787, `faction`=35, `npcflag`=2 WHERE `entry`=237787;
 UPDATE `creature_template` SET `KillCredit1`=240661, `faction`=35 WHERE `entry`=237925;
 UPDATE `creature_template` SET `KillCredit1`=241837, `faction`=35 WHERE `entry`=237996;

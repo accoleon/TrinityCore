@@ -1,2 +1,0 @@
--- 2026_12_13_08_characters_bot_encounter_guides_venomous_abyss_raid_cooldown_timing.sql: retired. The encounter guide tables (bot_encounter*, their bot_hazard_spell_area and bot_nav_link rows) are
--- written whole by 2026_12_18_02_characters_bot_encounter_guides_generated.sql; this file stays so the updater finds every name it has applied.

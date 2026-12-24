@@ -518,7 +518,7 @@ public:
     /// are flattened, so many defects only occur for one), \a problemType the kind
     /// of row ('quest' for everything written today - records a
     /// dungeon defect through this same writer; see
-    /// `sql/updates/characters/master/2026_09_26_01_characters.sql`). Called from
+    /// `sql/updates/characters/bots/bots_1_schema_bot_problematic_quests.sql`). Called from
     /// BotQuestMgr at the exits that would otherwise be silent.
     ///
     /// @return true when the ledger holds the row after this call (written now, or
@@ -547,7 +547,7 @@ public:
     /// The triage vocabulary of the ledger's `Decision` column, in one place so
     /// the column's default, the writer and `.bots problems decide` cannot
     /// disagree. `undecided` is first and is the column default ("not judged
-    /// yet"); the SQL header of 2026_09_26_03_characters_bot_problem_decision.sql
+    /// yet"); the header of bots_1_schema_bot_problematic_quests.sql
     /// documents what each state means. Adding a state is one entry here, one
     /// sentence there.
     static std::vector<std::string_view> const& GetProblemDecisions();

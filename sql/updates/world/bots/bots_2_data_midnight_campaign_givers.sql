@@ -92,7 +92,6 @@ INSERT INTO `gameobject` (`guid`, `id`, `map`, `position_x`, `position_y`, `posi
 (99475534, 525293, 0, 7009.73, -5703.65, 193.14, 1, 10, 255, 1),
 (99475535, 526968, 0, 7128.37, -5820.39, 199.6, 1, 10, 255, 1),
 (99475536, 544004, 0, 6052.88, -4993.36, 304.19, 1, 10, 255, 1),
-(99475537, 527509, 2694, -369.41, -1345.5, 768.79, 1, 10, 255, 1),
 (99475538, 508414, 2694, -1640.48, 1186.88, 1118.31, 1, 10, 255, 1),
 (99475539, 508662, 0, 6417.8, -5648.1, 250.11, 1, 10, 255, 1),
 (99475540, 525375, 0, 6454.83, -5513.47, 187.22, 1, 10, 255, 1),
@@ -114,6 +113,9 @@ INSERT INTO `gameobject` (`guid`, `id`, `map`, `position_x`, `position_y`, `posi
 (99475564, 539214, 0, 3462.23, -8402.17, 799.78, 1, 10, 255, 1),
 (99475565, 539214, 0, 3487.29, -8407.54, 800.44, 1, 10, 255, 1),
 (99475567, 506504, 0, 5334.6, -6122.6, 255.8, 1, 10, 255, 1);
+-- This one lies on the floor of the cave under its map point, beside the quest creature.
+INSERT INTO `gameobject` (`guid`, `id`, `map`, `position_x`, `position_y`, `position_z`, `orientation`, `rotation2`, `rotation3`, `spawntimesecs`, `animprogress`, `state`) VALUES
+(99475537, 527509, 2694, -360.981, -1357.92, 670.985, 1.59676, -0.716225, -0.697869, 10, 255, 1);
 
 DELETE FROM `gameobject_loot_template` WHERE `Entry` IN (527509, 539207);
 INSERT INTO `gameobject_loot_template` (`Entry`, `ItemType`, `Item`, `QuestRequired`) VALUES

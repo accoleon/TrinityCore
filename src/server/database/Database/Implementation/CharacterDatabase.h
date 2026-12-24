@@ -831,7 +831,7 @@ enum CharacterDatabaseStatements : uint32
 
     // Bots (local): the authored instance/dungeon traversal links
     // (`bot_nav_link`, schema migration
-    // `local_sql_fixes/characters/2026_10_07_02_characters_bot_nav_link.sql`).
+    // `local_sql_fixes/characters/bots_1_schema_bot_nav_link.sql`).
     // Only `verified = 1` rows may steer a bot: the flag is
     // the author's in-game confirmation, and the offline validator proves
     // polygon topology, never that a crossing survives in-game.

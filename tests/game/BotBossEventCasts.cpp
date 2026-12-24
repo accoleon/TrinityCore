@@ -41,7 +41,7 @@ namespace
 
 TEST_CASE("Boss event casts: The Hoardmonger's bellows and Frozen Tempest have their rows", "[botbossevents]")
 {
-    std::string const rows = Slurp(Root / "sql/updates/characters/master/2026_11_14_02_characters_bot_boss_event_cast.sql");
+    std::string const rows = Slurp(Root / "sql/updates/characters/bots/bots_2_data_bot_boss_event_cast.sql");
     REQUIRE(!rows.empty());
     CHECK(rows.find("('boss_the_hoardmonger',2,1234681,") != std::string::npos);
     CHECK(rows.find("('boss_the_hoardmonger',2,1235125,") != std::string::npos);

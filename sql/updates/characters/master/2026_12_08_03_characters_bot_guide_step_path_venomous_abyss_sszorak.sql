@@ -1,3 +1,0 @@
--- No-op. The Venomous Abyss Sszorak walk (13 points, the kill step of npc 257347) lives in the root repo's
--- tools/guide-compiler/step-path-overrides.tsv, keyed by guide and kill id: a guide import deletes the compiled step paths
--- (step_id < 1000000000) and compiled step ids shift between compiles, so the import writes these points, not this file.

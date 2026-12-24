@@ -1,3 +1,0 @@
--- bot_nav_link: the swim links of The Twin Fangs' venom pool (Pit of Fangs) are the `swim` lines of
--- dungeon_guides/the-venomous-abyss.guide, written by the guide's encounter migration (upserted on the table's unique
--- key, so the rows this file once wrote are taken over, not duplicated).

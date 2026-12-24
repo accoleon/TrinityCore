@@ -1,2 +1,0 @@
--- bot_hazard_spell_area: The Twin Fangs' Ithraz, Coiling Ichor 1290814 is a `hazard` line of
--- dungeon_guides/the-venomous-abyss.guide, written by the guide's encounter migration.

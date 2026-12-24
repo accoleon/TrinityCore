@@ -1,2 +1,0 @@
--- 2026_12_07_03_characters_bot_rotation_paladin_devotion_aura.sql: retired. `bot_rotation_strategies` and `bot_target_strategies` (schema and rows) are written
--- whole by 2026_12_18_01_characters_bot_rotation_generated.sql; this file stays so the updater finds every name it has applied.

@@ -1,2 +1,0 @@
--- 2026_12_15_17_characters_bot_encounter_guides_twin_fangs_tank_lane.sql: retired. The encounter guide tables (bot_encounter*, their bot_hazard_spell_area and bot_nav_link rows) are
--- written whole by 2026_12_18_02_characters_bot_encounter_guides_generated.sql; this file stays so the updater finds every name it has applied.

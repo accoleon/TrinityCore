@@ -229,7 +229,7 @@ From the tree root (`trinitycore/` or a slice's `tree/`):
 ```
 python3 contrib/bots/rotation-dsl/compile_dsl.py                       # validate + report; writes nothing
 python3 contrib/bots/rotation-dsl/compile_dsl.py --verify-migrations   # the generated migration == the source
-python3 contrib/bots/rotation-dsl/compile_dsl.py --migration             # regenerate <id>_characters_bot_rotation_generated.sql in place
+python3 contrib/bots/rotation-dsl/compile_dsl.py --migration             # regenerate bots_2_data_bot_rotation_generated.sql in place
 python3 contrib/bots/rotation-dsl/compile_dsl.py --out FILE (--write | --check)   # the whole table, for a fixture or a diff
 
 python3 contrib/bots/rotation-dsl/dslcheck.py FILE.dsl [FILE.dsl ...]   # one file, or an importer's draft rotation
@@ -243,8 +243,8 @@ names from DB2; it reads this tree.
 | flag | meaning |
 |---|---|
 | `--dir` | the DSL tree (default `<tree>/contrib/bots/rotations`) |
-| `--migrations` | the characters migrations (default `<tree>/sql/updates/characters/master`) |
-| `--migration [FILE]` | regenerate the one `<id>_characters_bot_rotation_generated.sql` in place: both tables dropped and created, then every row; `FILE` only when the file does not exist yet, under an id from `wow-sql-migration next` |
+| `--migrations` | the characters migrations (default `<tree>/sql/updates/characters`) |
+| `--migration` | regenerate `sql/updates/characters/bots/bots_2_data_bot_rotation_generated.sql` in place: both tables dropped and created, then every row |
 | `--verify-migrations` | exit 1 when the generated migration differs from the source (one `stale:` line per row, with its `.dsl`), when two generated files exist, or when another migration writes `bot_rotation_strategies` / `bot_target_strategies` |
 | `--out FILE` | the whole table's SQL, for `--write`/`--check` |
 | `--write` | write `--out`; without it the run is a report |
@@ -305,7 +305,7 @@ The compiler refuses a run where the file's name disagrees with the file's conte
 native rotations (hand-maintained) ────────────────────────────────────────────────┐
                                                                                    ▼
 contrib/bots/rotations/<strategy>/<spec>_<slug>.dsl     ◄── tuning and refinement happen HERE
-        │ compile_dsl.py --migration: regenerates sql/updates/characters/master/<id>_characters_bot_rotation_generated.sql
+        │ compile_dsl.py --migration: regenerates sql/updates/characters/bots/bots_2_data_bot_rotation_generated.sql
         │ in place - both tables, schema and every row
         ▼
 the .dsl edit and its migration, one commit on the slice branch; the worldserver updater applies it at boot
@@ -452,7 +452,7 @@ rules)`, emitted after that file's rotation row: a `DELETE` of the file's `(stra
 mappings, then one `INSERT` per directive, the block's text inlined. The engine resolves a bot's
 block as `(strategy, spec)`, then `(strategy, 0)`, then the same two for `Bot.Rotation.Strategy`,
 then a built-in copy of the shipped defaults. A directive naming no block in `_targeting/` refuses
-the build. The DDL is `2026_10_22_07_characters_bot_target_strategies.sql`.
+the build. The DDL is in the generated file.
 
 ## What this tool deliberately does not do
 

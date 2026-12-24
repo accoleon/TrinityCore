@@ -938,7 +938,7 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     // defect with occurrences = 1 and counts a known one up. `fixed` is left
     // alone (a fixed row stays as history), and so is `problem_type` on a
     // duplicate: the same defect cannot change its kind (see
-    // 2026_09_26_01_characters.sql).
+    // bots_1_schema_bot_problematic_quests.sql).
     PrepareStatement(CHAR_SEL_BOT_PROBLEMS, "SELECT quest_id, reason, race, `class`, fixed FROM bot_problematic_quests", CONNECTION_SYNCH);
     // The `proof` column is the row's closure proof (a triage pass's verdict text) and the writer never touches it: the INSERT leaves it at its default and the duplicate
     // branch does not assign it. `detail` keeps tracking the live context of an *open* row, but a
@@ -1020,7 +1020,7 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     PrepareStatement(CHAR_SEL_BOT_DUNGEON_GUIDE, "SELECT instance_map, source, guide, lfg_dungeon_id FROM bot_dungeon_guide ORDER BY instance_map, source, guide", CONNECTION_SYNCH);
     // The authored traversal links. `verified = 1` is the
     // whole WHERE clause: the table's schema migration is
-    // `local_sql_fixes/characters/2026_10_07_02_characters_bot_nav_link.sql`, and
+    // `local_sql_fixes/characters/bots_1_schema_bot_nav_link.sql`, and
     // only `verified = 1` rows may steer a bot. The `kind` is printed by
     // `.bots navlinks list` and carries no behaviour (`jump`/`walk`/`drop`/`climb`).
     PrepareStatement(CHAR_SEL_BOT_NAV_LINKS, "SELECT id, map_id, from_x, from_y, from_z, to_x, to_y, to_z, radius, bidirectional, kind, use_type, use_entry, gossip_menu_id, gossip_option_id FROM bot_nav_link WHERE verified = 1", CONNECTION_SYNCH);

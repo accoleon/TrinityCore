@@ -181,8 +181,8 @@ bool BotMgr::MarkQuestProblemFixed(uint32 questId, std::string const& reason, st
 std::vector<std::string_view> const& BotMgr::GetProblemDecisions()
 {
     // The ledger's triage vocabulary. `undecided` must stay first and keep its
-    // spelling: it is the column default in 2026_09_25_03_characters.sql and the
-    // added column (2026_09_26_03_characters_bot_problem_decision.sql), which
+    // spelling: it is the column default in
+    // bots_1_schema_bot_problematic_quests.sql, whose header
     // documents what each state means. `fixed` is deliberately not a decision -
     // it is the separate "a shipped fix removed this defect" flag.
     static std::vector<std::string_view> const decisions =
