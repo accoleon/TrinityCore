@@ -1,0 +1,22 @@
+# After client-two-quests.test: the Lightbloom Spreaders of quest 86881 stay usable with a Lightbloom Shield standing over each.
+wth-char Rootclid
+expect 'eval SetBinding("F11","INTERACTTARGET") SP=function() local s="" for _,o in ipairs(C_QuestLog.GetQuestObjectives(86881) or {}) do s=s..o.text..";" end return s end return {ok=true}' 'results[0].ok' == true
+type ".cheat god on"
+type ".go xyz -1371.5 1276.5 1120.3 2694 1.35"
+sleep 5
+type "/target Orweyna"
+key F11
+sleep 2
+expect 'eval if GetQuestID()~=86881 then QN(86881) end return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {q=GetQuestID()}' 'results[0].q' == 86881
+expect 'eval AcceptQuest() return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval C_GossipInfo.CloseGossip() return {s=SP(),n=tonumber(SP():match("^(%d+)/"))}' 'results[0].n' == 0
+type ".go xyz -1465.8 1266.0 1111.6 2694 1.57"
+sleep 5
+shot spreader-before
+key F11
+sleep 8
+shot spreader-after
+expect 'eval return {s=SP(),n=tonumber(SP():match("^(%d+)/"))}' 'results[0].n' == 1

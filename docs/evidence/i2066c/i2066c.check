@@ -1,0 +1,8 @@
+# Both quests of the bots of rootwarden-lightbloom.stage (--suffix c) and of the client character of client.stage (--suffix d).
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c USING(guid) WHERE c.name IN ('Rootzelc','Rootrestc','Rootclid') AND r.quest IN (94677,86867)" == 6
+db "SELECT COUNT(*) FROM character_aura a JOIN characters c USING(guid) WHERE c.name LIKE 'Root%' AND a.spell IN (1227957,1227966)" == 0
+db world "SELECT COUNT(*) FROM updates WHERE name IN ('bots_2_data_harandar_missing_rootwarden.sql','bots_2_data_harandar_into_the_lightbloom.sql')" == 2
+db world "SELECT COUNT(*) FROM gameobject WHERE id IN (620318,620497,620498)" == 3
+db world "SELECT COUNT(*) FROM creature WHERE id=241824" == 7
+db world "SELECT COUNT(*) FROM gameobject WHERE id=508414" == 7
+log DBErrors.log "94677|868(67|82)|2417(99)|2418(06|24)|6203(18)|6204(97|98)|2658(18|19|20)|1387(37|39|40)|12279(57|60|64|65|66)|1277(023|404)|9856(50)|9805(72)|999106|237356|4690(57|58|85)|460260|harandar_(haranir|return|alndust)" == 0

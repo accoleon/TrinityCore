@@ -1,0 +1,19 @@
+# After client-ride-leave.test logged Rootclic out in the air: the login, then the quest abandoned aboard.
+wth-char Rootclic
+expect 'eval SetBinding("F11","INTERACTTARGET") SetCVar("SoftTargetInteract",3) return {b=GetBindingKey("INTERACTTARGET")}' 'results[0].b' != ''
+expect 'eval AT=function(a,b) local y,x=UnitPosition("player") return math.sqrt((y-a)^2+(x-b)^2)<6 end return {ok=true}' 'results[0].ok' == true
+expect 'eval return {v=UnitInVehicle("player"),a=AT(-1306.3,1064.2)}' 'results[0].a' == true
+expect 'eval return {v=UnitInVehicle("player"),o=HasOverrideActionBar()}' 'results[0].o' == false
+expect 'eval return {v=UnitInVehicle("player")}' 'results[0].v' == false
+shot login-after-air
+type ".go xyz -1300.0 1056.0 1155.5 2694 2.3"
+sleep 4
+type "/target Haranir Petalwing"
+key F11
+sleep 10
+expect 'eval return {v=UnitInVehicle("player")}' 'results[0].v' == true
+expect 'eval C_QuestLog.SetSelectedQuest(86867) C_QuestLog.SetAbandonQuest() C_QuestLog.AbandonQuest() return {ok=true}' 'results[0].ok' == true
+sleep 4
+shot abandoned-aboard
+expect 'eval return {v=UnitInVehicle("player")}' 'results[0].v' == false
+expect 'eval return {a=AT(-1306.3,1064.2)}' 'results[0].a' == true

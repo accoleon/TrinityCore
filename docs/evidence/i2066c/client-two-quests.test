@@ -1,0 +1,1355 @@
+# The client character Rootclid (client.stage, --suffix d) plays The Missing Rootwarden and Into the Lightbloom. NPCs are targeted with /target and used, like
+# the notes, with the INTERACTTARGET key (bound to F11 here); Alndust Toss is the ride's bar key 1 and a click on the ground. Travel between the quest
+# points is .go xyz; every credit is the server's.
+wth-char Rootclid
+type "/wth overlay off"
+expect 'eval SetBinding("F11","INTERACTTARGET") SetCVar("SoftTargetInteract",3) SetCVar("autoLootDefault",1) return {b=GetBindingKey("INTERACTTARGET")}' 'results[0].b' != ''
+expect 'eval QA=function(q) for i=1,GetNumActiveQuests() do if GetActiveQuestID(i)==q then SelectActiveQuest(i) end end C_GossipInfo.SelectActiveQuest(q) end return {ok=true}' 'results[0].ok' == true
+expect 'eval QN=function(q) for i=1,GetNumAvailableQuests() do if select(5,GetAvailableQuestInfo(i))==q then SelectAvailableQuest(i) end end C_GossipInfo.SelectAvailableQuest(q) end return {ok=true}' 'results[0].ok' == true
+expect 'eval NOTES=function() local n=-1 for _,o in ipairs(C_QuestLog.GetQuestObjectives(94677) or {}) do if o.text:find("notes") then n=o.numFulfilled end end return n end return {ok=true}' 'results[0].ok' == true
+type "/target Orweyna"
+key F11
+sleep 2
+expect 'eval if GetQuestID()~=94677 then QN(94677) end return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {q=GetQuestID()}' 'results[0].q' == 94677
+expect 'eval AcceptQuest() return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {n=NOTES()}' 'results[0].n' == 0
+type "/cleartarget"
+type ".go xyz -741.5 1232.5 1290.6 2694 0.7"
+sleep 4
+shot note-1
+key F11
+sleep 4
+expect 'eval return {n=NOTES(),i=C_Item.GetItemCount(265818)}' 'results[0].n' == 1
+expect 'eval return {n=NOTES(),i=C_Item.GetItemCount(265818)}' 'results[0].i' == 1
+type ".go xyz -758.5 1081.0 1272.2 2694 0.8"
+sleep 4
+shot note-2
+key F11
+sleep 4
+expect 'eval return {n=NOTES(),i=C_Item.GetItemCount(265819)}' 'results[0].n' == 2
+expect 'eval return {n=NOTES(),i=C_Item.GetItemCount(265819)}' 'results[0].i' == 1
+type ".go xyz -880.8 1271.8 1303.4 2694 2.4"
+sleep 4
+shot note-3
+key F11
+sleep 4
+expect 'eval return {n=NOTES(),i=C_Item.GetItemCount(265820)}' 'results[0].n' == 3
+expect 'eval return {n=NOTES(),i=C_Item.GetItemCount(265820)}' 'results[0].i' == 1
+expect questlog '[questID=94677].isComplete' == true
+type ".go xyz -573.0 1157.9 1279.2 2694"
+sleep 4
+type "/target Orweyna"
+key F11
+sleep 2
+expect 'eval if GetQuestID()~=94677 then QA(94677) end return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {q=GetQuestID()}' 'results[0].q' == 94677
+expect 'eval GetQuestReward(1) return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {c=C_QuestLog.IsQuestFlaggedCompleted(94677)}' 'results[0].c' == true
+# ---- 86867 Into the Lightbloom
+expect 'eval BF=CreateFrame("Frame") BF:RegisterUnitEvent("UNIT_EXITED_VEHICLE","player") BF:SetScript("OnEvent",function() SetBinding("1") end) return {ok=true}' 'results[0].ok' == true
+type ".go xyz -1310.5 1062.0 1154.0 2694 0.8"
+sleep 5
+type "/target Orweyna"
+key F11
+sleep 2
+expect 'eval if GetQuestID()~=86867 then QN(86867) end return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {q=GetQuestID()}' 'results[0].q' == 86867
+expect 'eval AcceptQuest() return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval C_GossipInfo.CloseGossip() return {ok=true}' 'results[0].ok' == true
+type ".go xyz -1300.0 1056.0 1155.5 2694 2.3"
+sleep 5
+type "/target Haranir Petalwing"
+key F11
+sleep 3
+shot aboard
+expect 'eval return {v=UnitInVehicle("player"),o=HasOverrideActionBar()}' 'results[0].v' == true
+expect 'eval return {v=UnitInVehicle("player"),o=HasOverrideActionBar()}' 'results[0].o' == true
+# Seven laps of throws, the pointer ahead of, right and left of the Petalwing. The bar key is unbound once the ride is over.
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+shot throwing-20
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+shot throwing-60
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+shot throwing-150
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+key 1
+click 640 500
+sleep 0.8
+key 1
+click 900 480
+sleep 0.8
+key 1
+click 640 470
+sleep 0.8
+key 1
+click 480 500
+sleep 0.8
+sleep 3
+shot set-down
+expect 'eval return {v=UnitInVehicle("player"),d=UnitIsDead("player")}' 'results[0].v' == false
+expect questlog '[questID=86867].isComplete' == true
+expect 'eval local y,x=UnitPosition("player") return {n=math.sqrt((y+1374.4)^2+(x-1264.2)^2)<8}' 'results[0].n' == true
+type ".go xyz -1371.5 1276.5 1120.3 2694 1.35"
+sleep 4
+type "/target Orweyna"
+key F11
+sleep 2
+expect 'eval if GetQuestID()~=86867 then QA(86867) end return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {q=GetQuestID()}' 'results[0].q' == 86867
+expect 'eval GetQuestReward(1) return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {a=C_QuestLog.IsQuestFlaggedCompleted(94677),b=C_QuestLog.IsQuestFlaggedCompleted(86867)}' 'results[0].a' == true
+expect 'eval return {a=C_QuestLog.IsQuestFlaggedCompleted(94677),b=C_QuestLog.IsQuestFlaggedCompleted(86867)}' 'results[0].b' == true
+shot turned-in

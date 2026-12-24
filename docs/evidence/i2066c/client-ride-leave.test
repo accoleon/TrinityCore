@@ -1,0 +1,33 @@
+# The ride's early endings: Return Home, the leave button, and a logout in the air (the login after it is client-ride-login.test).
+wth-char Rootclic
+expect 'eval SetBinding("F11","INTERACTTARGET") SetCVar("SoftTargetInteract",3) return {b=GetBindingKey("INTERACTTARGET")}' 'results[0].b' != ''
+expect 'eval AT=function(a,b) local y,x=UnitPosition("player") return math.sqrt((y-a)^2+(x-b)^2)<6 end return {ok=true}' 'results[0].ok' == true
+expect 'eval return {v=UnitInVehicle("player")}' 'results[0].v' == true
+key 6
+sleep 3
+shot returned-home
+expect 'eval return {v=UnitInVehicle("player"),o=HasOverrideActionBar(),a=AT(-1306.3,1064.2)}' 'results[0].a' == true
+expect 'eval return {v=UnitInVehicle("player"),o=HasOverrideActionBar(),f=IsFalling()}' 'results[0].v' == false
+expect 'eval return {o=HasOverrideActionBar(),d=UnitIsDead("player")}' 'results[0].o' == false
+# Aboard again, then the leave button.
+type ".go xyz -1300.0 1056.0 1155.5 2694 2.3"
+sleep 4
+type "/target Haranir Petalwing"
+key F11
+sleep 8
+expect 'eval return {v=UnitInVehicle("player")}' 'results[0].v' == true
+click 905 681
+sleep 3
+shot left-the-ride
+expect 'eval return {v=UnitInVehicle("player"),a=AT(-1306.3,1064.2)}' 'results[0].a' == true
+expect 'eval return {v=UnitInVehicle("player"),o=HasOverrideActionBar()}' 'results[0].v' == false
+expect 'eval return {d=UnitIsDead("player")}' 'results[0].d' == false
+# Aboard a third time, to leave the game in the air.
+type ".go xyz -1300.0 1056.0 1155.5 2694 2.3"
+sleep 4
+type "/target Haranir Petalwing"
+key F11
+sleep 15
+expect 'eval return {v=UnitInVehicle("player")}' 'results[0].v' == true
+type "/camp"
+sleep 25
