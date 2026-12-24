@@ -158,4 +158,28 @@ UPDATE `bot_guide_step` SET `objective_index` = 1 WHERE `source` IN ('rxp', 'zyg
 UPDATE `bot_guide_step` SET `objective_index` = 2 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 45079 AND `action` = 'kill' AND `npc_id` = 122491;
 UPDATE `bot_guide_step` SET `objective_index` = 1, `complete_cond` = 771731218
 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 75643 AND `action` = 'talk' AND `npc_id` = 202467;
+
+-- "Demon Detainment": a RestedXP guide that includes the Mucksnout Den steps only up to the label of the Ezerak step takes the
+-- quest and kills the three demons, and has no row to turn it in. Each such guide gets one after its Ezerak kill row, at the
+-- point of its own accept row, where the quest's ender stands. The row's id is its Ezerak row's id plus 900000000, above the
+-- imported ids and below the native guides' range.
+DELETE FROM `bot_guide_step` WHERE `source` = 'rxp' AND `action` = 'turnin' AND `quest_id` = 39774 AND `id` BETWEEN 900000000 AND 999999999;
+INSERT INTO `bot_guide_step` (`id`, `source`, `guide`, `faction`, `level_min`, `level_max`, `step_order`, `action`, `quest_id`,
+    `npc_name`, `coord_frame`, `coord_map`, `instance_map`, `floor`, `world_x`, `world_y`, `x`, `y`, `map_id`, `area_id`,
+    `loc_source`, `loc_uimap`)
+SELECT 900000000 + ez.`id`, a.`source`, a.`guide`, a.`faction`, a.`level_min`, a.`level_max`, ez.`step_order`, 'turnin', a.`quest_id`,
+    a.`npc_name`, a.`coord_frame`, a.`coord_map`, a.`instance_map`, a.`floor`, a.`world_x`, a.`world_y`, a.`x`, a.`y`, a.`map_id`,
+    a.`area_id`, a.`loc_source`, a.`loc_uimap`
+FROM `bot_guide_step` a
+JOIN `bot_guide_step` ez ON ez.`source` = a.`source` AND ez.`guide` = a.`guide` AND ez.`action` = 'kill' AND ez.`quest_id` = a.`quest_id`
+    AND ez.`npc_id` = 97181
+WHERE a.`source` = 'rxp' AND a.`action` = 'accept' AND a.`quest_id` = 39774
+    AND NOT EXISTS (SELECT 1 FROM `bot_guide_step` t WHERE t.`source` = a.`source` AND t.`guide` = a.`guide`
+        AND t.`action` = 'turnin' AND t.`quest_id` = a.`quest_id`);
+
+-- "The Underking Comes": the cast row names the horn's extra action button spell, which a bot does not know. The objective
+-- counts gossip hellos with Rivermane Tauren, whose script gives the credit, so the row is a talk with them.
+UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 100520, `spell_id` = NULL
+WHERE `source` = 'rxp' AND `action` = 'cast' AND `quest_id` = 42104 AND `spell_id` = 210891;
+
 DELETE p FROM `bot_guide_step_point` p LEFT JOIN `bot_guide_step` s ON s.`id` = p.`step_id` WHERE s.`id` IS NULL;
