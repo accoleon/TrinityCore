@@ -21,6 +21,7 @@
 #include "BotEventLog.h"
 #include "BotGateOrders.h"
 #include "BotInstanceController.h"
+#include "BotLedgeRules.h"
 #include "BotPassageOrders.h"
 #include "BotPerf.h"
 #include "BotPrepOrders.h"
@@ -38,6 +39,7 @@
 #include "MotionMaster.h"
 #include "MoveSpline.h"
 #include "ObjectAccessor.h"
+#include "PathGenerator.h"
 #include "Player.h"
 #include "Timer.h"
 #include "WorldSession.h"
@@ -66,6 +68,9 @@ namespace
     /// A walk to a waypoint longer than this many times the straight line leads somewhere else.
     constexpr float DETOUR_STRETCH = 1.6f;
     constexpr float DETOUR_SLACK_YD = 4.0f;
+    /// The look for a way over a ledge again after this long, and the longest jump over one.
+    constexpr uint32 LEDGE_FIND_MS = 1500;
+    constexpr uint32 JUMP_MAX_MS = 5000;
     /// One stay of the lane at most, the way round and the waits in it.
     constexpr uint32 OWN_MAX_MS = 15000;
 
@@ -273,7 +278,9 @@ namespace
         Row(bot, run, member, result, body, nullptr);
         std::vector<uint64> letGo = std::move(member.LetGo);
         uint32 const letGoMs = member.LetGoMs, backMs = member.BackMs, outMs = member.OutMs, narrowMs = member.NarrowMs;
+        uint32 const ledgeMs = member.LedgeMs;
         member = Member();
+        member.LedgeMs = ledgeMs;
         member.NarrowMs = narrowMs;
         member.BackMs = backMs;
         member.OutMs = outMs;
@@ -300,6 +307,8 @@ namespace
     /// The tank's walk, a point every few yards.
     void NoteWalked(Run::WayState& way, Player const* tank)
     {
+        if (tank->HasUnitState(UNIT_STATE_JUMPING))
+            return;
         if (!way.Walked.empty() && tank->GetExactDist2d(way.Walked.back()[0], way.Walked.back()[1]) < BotWayRules::WALKED_STEP_YD)
             return;
         way.Walked.push_back({ tank->GetPositionX(), tank->GetPositionY(), tank->GetPositionZ() });
@@ -379,17 +388,19 @@ namespace
 namespace
 {
     /// Leads \a bot to its walk's goal along the corridor, round every one of \a bodies that stands. False when no way inside is free.
-    bool AlongCorridor(Player* bot, Run& run, Member& member, std::vector<Body> const& bodies, uint32 now)
+    bool AlongCorridor(Player* bot, Run& run, Member& member, std::vector<Body> const& bodies, uint32 now, bool overLedge = false)
     {
         std::vector<BotPullApproach::Threat> stand;
         for (Body const& body : bodies)
             if (float const yd = bot->GetExactDist2d(body.Places[0].X, body.Places[0].Y); !body.Walks()
-                && std::fabs(body.Places[0].Z - bot->GetPositionZ()) <= BotWayRules::FLOOR_YD)
+                && std::min(std::fabs(body.Places[0].Z - bot->GetPositionZ()), std::fabs(body.Places[0].Z - member.GoalZ)) <= BotWayRules::FLOOR_YD)
                 stand.push_back({ body.Places[0].X, body.Places[0].Y, std::min(body.Radius, std::max(0.0f, yd - 0.1f)), body.Id });
         BotPullApproach::RoundWay round = BotPullApproachOrders::CorridorRound(bot, run, { member.GoalX, member.GoalY, member.GoalZ }, stand);
-        if (!round.Found)
+        std::vector<BotPullApproach::Drop> const& drops = BotRouteView::Drops(bot, run);
+        auto const lands = [&](BotPullApproach::WalkPoint const& point) { return BotLedgeRules::LandsAt(drops, point) != nullptr; };
+        if (!round.Found || (overLedge && std::ranges::none_of(round.Waypoints, lands)))
             return false;
-        while (!round.Waypoints.empty() && bot->GetExactDist2d(round.Waypoints.front().X, round.Waypoints.front().Y) <= REACHED_YD)
+        while (!round.Waypoints.empty() && !lands(round.Waypoints.front()) && bot->GetExactDist2d(round.Waypoints.front().X, round.Waypoints.front().Y) <= REACHED_YD)
             round.Waypoints.erase(round.Waypoints.begin());
         if (round.Waypoints.empty())
             return false;
@@ -402,9 +413,77 @@ namespace
         member.WayY = next.Y;
         member.LessYd = 0.5f;
         member.Holds = false;
-        member.Floor.assign(round.Waypoints.begin() + 1, round.Waypoints.end());
-        BotSteer::MoveTo(bot, next.X, next.Y, next.Z, "way_corridor");
+        // It stands at the edge already: the landing is next.
+        if (lands(next))
+        {
+            member.Floor = round.Waypoints;
+            member.WayX = bot->GetPositionX();
+            member.WayY = bot->GetPositionY();
+        }
+        else
+        {
+            member.Floor.assign(round.Waypoints.begin() + 1, round.Waypoints.end());
+            BotSteer::MoveTo(bot, next.X, next.Y, next.Z, "way_corridor");
+        }
         member.SplineId = bot->movespline->GetId();
+        return true;
+    }
+
+    /// Whether the way \a bot is led on holds a jump still to come.
+    bool LedOverLedge(Player* bot, Run& run, Member const& member)
+    {
+        std::vector<BotPullApproach::Drop> const& drops = BotRouteView::Drops(bot, run);
+        return std::ranges::any_of(member.Floor, [&](BotPullApproach::WalkPoint const& point) { return BotLedgeRules::LandsAt(drops, point) != nullptr; });
+    }
+
+    /// Leads \a bot over a ledge of the corridor where its walk under way takes the floor's own far longer way down, or one past creatures nobody
+    /// has pulled. False where it goes on as it walks.
+    bool OverLedge(Player* bot, Run& run, Member& member, std::vector<Body> const& bodies, uint64 errand, uint32 now)
+    {
+        std::vector<BotPullApproach::Drop> const& drops = BotRouteView::Drops(bot, run);
+        if (drops.empty() || (member.LedgeMs && getMSTimeDiff(member.LedgeMs, now) < LEDGE_FIND_MS))
+            return false;
+        // One that is led already walks to a point of the lane: its goal is the walk's it was led from.
+        bool const led = member.SinceMs != 0;
+        std::vector<BotWayRules::Step> const way = SplineLeft(bot);
+        Unit const* const chased = led ? nullptr : ChaseTarget(bot);
+        if (!led && way.empty())
+            return false;
+        BotPullApproach::WalkPoint goal{ member.GoalX, member.GoalY, member.GoalZ };
+        if (!led)
+        {
+            goal = { way.back().X, way.back().Y, way.back().Z };
+            if (!chased)
+                BotSteer::GetWalkTarget(bot->GetGUID(), bot->movespline->FinalDestination(), goal.X, goal.Y, goal.Z);
+        }
+        // Near none of them its own way is not worth a look.
+        if (std::ranges::none_of(drops, [&](BotPullApproach::Drop const& drop)
+            { return BotLedgeRules::Leads(drop, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), goal, true); }))
+            return false;
+        member.LedgeMs = now ? now : 1;
+        PathGenerator path(bot);
+        path.CalculatePath(goal.X, goal.Y, goal.Z, false);
+        float const ownYd = BotSteer::CompleteWalkYards(path, { goal.X, goal.Y, goal.Z });
+        std::vector<BotWayRules::Step> own;
+        for (G3D::Vector3 const& p : path.GetPath())
+            own.push_back({ p.x, p.y, p.z });
+        bool const shut = BotWayRules::FirstMeeting(own, SpeedOf(bot), bodies, CountsFor(bot, member, now), 0.0f, BotWayRules::WALKED_LOOK_YD).Body >= 0;
+        if (std::ranges::none_of(drops, [&](BotPullApproach::Drop const& drop)
+            {
+                return BotLedgeRules::Leads(drop, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), goal, shut)
+                    && BotLedgeRules::Takes(BotLedgeRules::OverYd(drop, bot->GetPositionX(), bot->GetPositionY(), goal), ownYd, shut);
+            }))
+            return false;
+        if (!led)
+        {
+            member.Errand = errand;
+            member.Target = chased ? chased->GetGUID() : ObjectGuid::Empty;
+            member.Walk = chased ? "chase" : "point";
+            std::tie(member.GoalX, member.GoalY, member.GoalZ) = std::tie(goal.X, goal.Y, goal.Z);
+        }
+        if (!AlongCorridor(bot, run, member, bodies, now, true))
+            return false;
+        Row(bot, run, member, "ledge", nullptr, nullptr);
         return true;
     }
 
@@ -496,6 +575,13 @@ bool BotWayOrders::Owns(Player* bot)
         NoteWalked(run.Way, tank);
     Member& member = run.Way.Members[bot->GetGUID()];
     bool const own = member.SinceMs != 0;
+    // Over the edge the lane keeps the member's feet until it has landed; the walk it was led from is issued again there.
+    if (member.JumpMs)
+    {
+        if (bot->HasUnitState(UNIT_STATE_JUMPING) && getMSTimeDiff(member.JumpMs, now) < JUMP_MAX_MS)
+            return true;
+        return Release(bot, run, member, "landed");
+    }
     // Under a passage's concealment the creatures beside the way do not notice the member: it keeps to the way.
     if (BotPassageOrders::CastUncovers(bot))
         return own ? Release(bot, run, member, "concealed") : false;
@@ -595,6 +681,9 @@ bool BotWayOrders::Owns(Player* bot)
     else if (narrow)
         others = BotWayRules::Narrowed(unpulled, BotCorridorRules::UNPLANNED_MARGIN_YD);
     std::vector<Body> const& bodies = puller || followed || narrow ? others : unpulled;
+    // One led round a creature on the upper floor goes over the edge as soon as that is a way.
+    if ((!own || !LedOverLedge(bot, run, member)) && OverLedge(bot, run, member, bodies, errand, now))
+        return true;
     if (bodies.empty())
         return own ? Release(bot, run, member, "clear") : false;
     auto const counts = CountsFor(bot, member, now);
@@ -634,6 +723,17 @@ bool BotWayOrders::Owns(Player* bot)
         while (!member.Floor.empty() && getMSTimeDiff(member.FloorMs, now) < BotWayRules::WALKED_MAX_MS)
         {
             BotPullApproach::WalkPoint const next = member.Floor.front();
+            if (BotPullApproach::Drop const* const drop = BotLedgeRules::LandsAt(BotRouteView::Drops(bot, run), next))
+            {
+                BotLedgeRules::Next const step = BotLedgeRules::NextAt(*drop, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+                if (step == BotLedgeRules::Next::Jump && BotRouteView::Jump(bot, run, *drop, member.Walk))
+                {
+                    member.JumpMs = now ? now : 1;
+                    return true;
+                }
+                if (step != BotLedgeRules::Next::Over)
+                    break;
+            }
             member.Floor.erase(member.Floor.begin());
             if (bot->GetExactDist2d(next.X, next.Y) <= REACHED_YD)
                 continue;

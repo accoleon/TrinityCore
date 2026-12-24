@@ -24,6 +24,7 @@
 #include "BotPrepOrders.h"
 #include "BotPullApproachOrders.h"
 #include "BotPullChainOrders.h"
+#include "BotRouteView.h"
 #include "BotRotationMgr.h"
 #include "BotSteer.h"
 #include "Cell.h"
@@ -651,10 +652,26 @@ void BotPatrolOrders::PlaceParty(Player* tank, BotDungeonMgr::Run& run, Pass con
             return BotPullChainOrders::PointClear(tank, run, at.X, at.Y, at.Z);
         });
     run.Chain.PartyPlaceSet = place.Set;
+    run.Chain.PartyPlaceYd = place.WayYd;
+    run.Chain.PartyPlaceLeftYd = place.WayYd;
     if (place.Set)
+    {
         run.Chain.PartyPlace.Relocate(place.At.X, place.At.Y, place.At.Z);
+        // Not in the air over a ledge: below it where that is clear too.
+        for (BotPullApproach::Drop const& drop : BotRouteView::Drops(tank, run))
+        {
+            float const gapYd = std::hypot(drop.To.X - drop.From.X, drop.To.Y - drop.From.Y);
+            if (std::hypot(place.At.X - drop.From.X, place.At.Y - drop.From.Y) >= gapYd || std::hypot(place.At.X - drop.To.X, place.At.Y - drop.To.Y) >= gapYd)
+                continue;
+            bool const below = !BotPatrolRules::OnWalk(patrols, { drop.To.X, drop.To.Y, 0.0f, drop.To.Z })
+                && BotPullChainOrders::PointClear(tank, run, drop.To.X, drop.To.Y, drop.To.Z);
+            BotPullApproach::WalkPoint const& stand = below ? drop.To : drop.From;
+            run.Chain.PartyPlace.Relocate(stand.X, stand.Y, stand.Z);
+        }
+    }
     RunRow("pull", "patrol_party", tank, run.Group, run.InstanceId).Str("result", place.Set ? "waits" : BotPatrolRules::CrossesWalk(patrols, pass.Out) ? "no_place" : "goes")
         .Str("patrols", by).Real("draw_x", draw.X).Real("draw_y", draw.Y).Real("x", place.At.X).Real("y", place.At.Y)
+        .Real("way_yd", place.WayYd)
         .Real("draw_yd", place.Set ? run.Chain.PartyPlace.GetExactDist2d(pass.BacksFrom) : -1.0f).Emit();
 }
 
@@ -690,6 +707,9 @@ bool BotPatrolOrders::DrawHolds(BotInstanceController& controller, Player* tank,
         return false;
     if (run.Pull.WalkGather && run.Chain.StandKind == BotDungeonMgr::ChainStandKind::Party)
     {
+        // No patrol comes to the way up to the party's place: the puller lets one go by near that place, where it sees the opening sooner.
+        if (run.Chain.PartyPlaceSet && !BotPatrolRules::HoldsOnWay(run.Chain.PartyPlaceLeftYd))
+            return false;
         // The walk ends where the last creature it fetches is drawn from; the way over the ones before it is part of it.
         std::vector<BotPatrolRules::TrackPoint> points{ { tank->GetPositionX(), tank->GetPositionY(), 0.0f, tank->GetPositionZ() } };
         for (Position const& at : ahead)

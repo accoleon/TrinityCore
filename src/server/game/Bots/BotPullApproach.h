@@ -397,6 +397,13 @@ namespace BotPullApproach
             : otherLeg ? ClosedWay::Defer : roams ? ClosedWay::Hold : ClosedWay::Leave;
     }
 
+    /// A place where the way leads off an edge down to a lower floor: from the edge to the landing, never back up.
+    struct Drop
+    {
+        WalkPoint From;
+        WalkPoint To;
+    };
+
     struct RoundConfig
     {
         float CellYd = 3.0f;            // the grid the way is searched on
@@ -413,6 +420,8 @@ namespace BotPullApproach
         /// Whether the pathfinder's own walk between two waypoints keeps clear (unset: it does). Where it does not, a nearer waypoint is
         /// taken: the shorter a leg, the less its walk bends.
         std::function<bool(Point from, Floor const& at, Point to, Floor const& end)> Walks = {};
+        /// The drops the way may lead over. Its waypoints then hold the edge and the landing, one after the other.
+        std::vector<Drop> Drops = {};
     };
 
     struct RoundWay

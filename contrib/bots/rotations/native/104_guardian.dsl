@@ -12,9 +12,9 @@ include _shared/racials.dsl
 include _shared/trinkets.dsl
 include _shared/leaving_druid.dsl
 
-# 1. Form and buff: Mark of the Wild 1126 out of combat in caster form; Bear Form 5487 in combat and in
+# 1. Form and buff: Mark of the Wild 1126 out of combat, in any form; Bear Form 5487 in combat and in
 #    an instance (Bear Form and Mangle are learned at 8, before the spec).
-when not in_combat and knows(1126) and not has_aura(5487) and any(party_members, hp_pct > 0 and distance <= 40 and not has_aura(1126)) and ready(1126) -> cast 1126 self
+when not in_combat and knows(1126) and any(party_members, hp_pct > 0 and distance <= 40 and not has_aura(1126)) and ready(1126) -> cast 1126 self
 # Heart of the Wild 1261867 in Cat Form 768 is an empowered Feral Frenzy 1261868: one global cooldown in Cat Form, then the bear again
 # (the logged Guardians use it so on every recovery). It is off the global cooldown, so it follows Cat Form at once; Cat Form ends the
 # Ironfur stacks, so it waits for few attackers, high health, spent Rage, no large hit on the way, and Thrash and Mangle recharging. It is

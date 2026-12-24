@@ -1,0 +1,17 @@
+# /tmp/claude-ev/k4.sqlite
+log-26976463  inst 1 lastkill 125 begin [140] firstdraw 150.0 mana [(124.8, 'held', None, 'Boutretraeaa 12% mana 100% health'), (139.7, 'ready', 14.927, '')]
+   jumps [(147.5, 'Vlou'), (148.4, 'Drir'), (150.1, 'Bout'), (150.1, 'Shav'), (152.5, 'Lart')]
+   way_pull [] wipes []
+   deaths []
+   engaged(first) [(150, 11000505), (150, 11000525), (150, 11000529), (150, 11000530), (150, 11000535), (160, 11000608), (160, 11000611), (160, 11000613), (160, 11000618), (160, 11000619), (166, 11000620), (166, 11000622), (166, 11000625)]
+log-26976463  draw 150 regroup 160 kind party stand (4111,-5129) within 25 yd: {'Vlounianaa': 166, 'Drirodrarmaa': 171, 'Boutretraeaa': 171, 'Shavloshoraa': 172, 'Lartrarvloaa': 175}
+1|12.8|Vlounianaa|"result":"found","pull":9,"from_x":4245.9755859375,"from_y":-5105.22314453125,"from_z":102.22965240478516,"to_x":4239.72607421875,"to_y":-5102.06982421875,"to_z":89.04435729980469,"walk_yd":97.52527618408203}
+1|146.0|Drirodrarmaa|"result":"ledge","walk":"point","spawn_id":0,"entry":0,"patrol":false,"radius_yd":0,"at_yd":0,"creature_yd":-1,"goal_x":4219.08984375,"goal_y":-5087.7998046875,"way_x":4245.9755859375,"way_y":-5105.22314453125,"in_combat":false,"ms":1}
+1|147.5|Vlounianaa|"result":"jump","walk":"pull","from_x":4246.8486328125,"from_y":-5105.4794921875,"from_z":102.55439758300781,"to_x":4239.72607421875,"to_y":-5102.06982421875,"to_z":89.04435729980469,"summons":0,"in_combat":false}
+1|148.4|Drirodrarmaa|"result":"jump","walk":"point","from_x":4246.541015625,"from_y":-5105.365234375,"from_z":102.34809875488281,"to_x":4239.72607421875,"to_y":-5102.06982421875,"to_z":89.04435729980469,"summons":0,"in_combat":false}
+1|149.9|Shavloshoraa|"result":"ledge","walk":"point","spawn_id":0,"entry":0,"patrol":false,"radius_yd":0,"at_yd":0,"creature_yd":-1,"goal_x":4239.390625,"goal_y":-5102.43310546875,"way_x":4245.9755859375,"way_y":-5105.22314453125,"in_combat":false,"ms":1}
+1|149.9|Boutretraeaa|"result":"ledge","walk":"point","spawn_id":0,"entry":0,"patrol":false,"radius_yd":0,"at_yd":0,"creature_yd":-1,"goal_x":4239.390625,"goal_y":-5102.43310546875,"way_x":4245.9755859375,"way_y":-5105.22314453125,"in_combat":false,"ms":0}
+1|150.1|Boutretraeaa|"result":"jump","walk":"point","from_x":4245.9755859375,"from_y":-5105.22314453125,"from_z":101.91798400878906,"to_x":4239.72607421875,"to_y":-5102.06982421875,"to_z":89.04435729980469,"summons":0,"in_combat":false}
+1|150.1|Shavloshoraa|"result":"jump","walk":"point","from_x":4245.9755859375,"from_y":-5105.22314453125,"from_z":101.91798400878906,"to_x":4239.72607421875,"to_y":-5102.06982421875,"to_z":89.04435729980469,"summons":0,"in_combat":false}
+1|151.5|Lartrarvloaa|"result":"ledge","walk":"point","spawn_id":0,"entry":0,"patrol":false,"radius_yd":0,"at_yd":0,"creature_yd":-1,"goal_x":4239.390625,"goal_y":-5102.43310546875,"way_x":4246.787109375,"way_y":-5102.29833984375,"in_combat":false,"ms":1215}
+1|152.5|Lartrarvloaa|"result":"jump","walk":"point","from_x":4246.232421875,"from_y":-5103.8671875,"from_z":102.57670593261719,"to_x":4239.72607421875,"to_y":-5102.06982421875,"to_z":89.04435729980469,"summons":0,"in_combat":false}

@@ -464,6 +464,46 @@ TEST_CASE("BotPullApproach::Round keeps to the floor and names the creatures tha
     REQUIRE(through.Entered == std::vector<uint32>{ 0 });
 }
 
+TEST_CASE("BotPullApproach::Round leads over a drop and never back up", "[BotPullApproach]")
+{
+    // Two floors 12 yd apart in height, the edge at x 50 and the lower rim at x 58; nothing joins them.
+    FloorStep const floors = [](Point from, Floor const&, Point to, Floor& end)
+    {
+        end.Z = to.first <= 50.0f ? 100.0f : 88.0f;
+        return (from.first <= 50.0f && to.first <= 50.0f) || (from.first >= 58.0f && to.first >= 58.0f);
+    };
+    Point const from{ 0.0f, 0.0f };
+    Point const to{ 90.0f, 0.0f };
+    REQUIRE_FALSE(Round(from, 100.0f, to, {}, floors).Found);
+    RoundConfig config;
+    config.Drops = { { { 50.0f, 10.0f, 100.0f }, { 59.0f, 10.0f, 88.0f } } };
+    RoundWay const way = Round(from, 100.0f, to, {}, floors, config);
+    REQUIRE(way.Found);
+    REQUIRE(way.Waypoints.size() == 2);
+    CHECK(way.Waypoints[0].X == 50.0f);
+    CHECK(way.Waypoints[0].Z == 100.0f);
+    CHECK(way.Waypoints[1].X == 59.0f);
+    CHECK(way.Waypoints[1].Z == 88.0f);
+    CHECK(way.Length == Catch::Approx(std::hypot(50.0f, 10.0f) + 9.0f + std::hypot(31.0f, 10.0f)));
+    REQUIRE_FALSE(Round(to, 88.0f, from, {}, floors, config).Found);
+    // The way to the edge keeps out of a disk before it, the one after the landing out of a disk behind it; one over the landing shuts it.
+    std::vector<Threat> const beside = { { 25.0f, 3.0f, 8.0f, 1 }, { 75.0f, 6.0f, 9.0f, 2 } };
+    RoundWay const round = Round(from, 100.0f, to, beside, floors, config);
+    REQUIRE(round.Found);
+    CHECK(FirstOnWalk(from, Walk(round, to), beside) == -1);
+    REQUIRE_FALSE(Round(from, 100.0f, to, { { 62.0f, 12.0f, 8.0f, 1 } }, floors, config).Found);
+    // Such a creature is named as what the cheapest way wakes.
+    config.InsideCost = 6.0f;
+    REQUIRE(Round(from, 100.0f, to, { { 62.0f, 12.0f, 8.0f, 1 } }, floors, config).Entered == std::vector<uint32>{ 0 });
+    config.InsideCost = 0.0f;
+    // A way that ends short of its destination ends past the drop as well.
+    config.ReachYd = 15.0f;
+    RoundWay const near = Round(from, 100.0f, to, {}, floors, config);
+    REQUIRE(near.Found);
+    REQUIRE(near.Waypoints.size() == 3);
+    CHECK(near.Waypoints.back().Z == 88.0f);
+}
+
 TEST_CASE("BotPullApproach::Eased lets a walk leave a creature and reach one", "[BotPullApproach]")
 {
     std::vector<Threat> const threats = { { 0.0f, 0.0f, 15.0f, 1 }, { 100.0f, 10.0f, 15.0f, 2 }, { 100.0f, -6.0f, 15.0f, 3 }, { 50.0f, 0.0f, 15.0f, 4 } };

@@ -88,6 +88,8 @@ namespace BotPullChain
         /// dealer that no patrol meets either; one that left it does not go again.
         Position PartyPlace;
         Position PartyPlaceDraw;
+        float PartyPlaceYd = 0.0f;      // the way there with the puller; the members follow it until it has come that far
+        float PartyPlaceLeftYd = 0.0f;  // what the puller has left of that way
         bool PartyPlaceAsked = false;
         bool PartyPlaceSet = false;
         ObjectGuid Escort;

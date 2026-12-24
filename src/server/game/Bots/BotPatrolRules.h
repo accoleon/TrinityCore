@@ -561,8 +561,9 @@ namespace BotPatrolRules
         return std::any_of(points.begin(), points.end(), [&](TrackPoint const& at) { return OnWalk(patrols, at); });
     }
 
-    /// Where the party waits while its tank fetches a pack by \a out across a patrol's walk. \a here, where it is as the tank sets out, when no patrol
-    /// comes there on its whole walk and it is \a clear; else on the first of \a backs (the ways from the draw to the stand) that leaves such a
+    /// Where the party waits while its tank fetches a pack by \a out across a patrol's walk. Where no patrol comes to \a here, the place it is at as the
+    /// tank sets out, on its whole walk and it is \a clear: the farthest place along \a out with nothing but such places before it, so that a long
+    /// way to the pack does not part the party from its tank; else on the first of \a backs (the ways from the draw to the stand) that leaves such a
     /// place: the one nearest the draw with nothing but such places between it and the stand, so that the pack comes to the party from the draw's
     /// side and the party is ahead of it. Not set when there is none, and when \a out and one of \a backs keep off every walk: the party goes with
     /// the tank then.
@@ -570,6 +571,7 @@ namespace BotPatrolRules
     {
         bool Set = false;
         TrackPoint At;
+        float WayYd = 0.0f;     // how far along the tank's way out it lies; 0: the party does not go with the tank to it
     };
     template <class Clear>
     WaitPlace PartyPlace(TrackPoint const& here, std::vector<std::vector<TrackPoint>> const& backs, std::vector<TrackPoint> const& out,
@@ -580,7 +582,20 @@ namespace BotPatrolRules
             return {};
         auto const free = [&](TrackPoint const& at) { return !OnWalk(patrols, at) && clear(at); };
         if (free(here))
-            return { true, here };
+        {
+            WaitPlace place{ true, here };
+            TrackPoint last = here;
+            float wayYd = 0.0f;
+            for (TrackPoint const& at : Spread(out, STEP_YD))
+            {
+                if (!free(at))
+                    break;
+                wayYd += std::hypot(at.X - last.X, at.Y - last.Y);
+                last = at;
+                place = { true, at, wayYd };
+            }
+            return place;
+        }
         for (std::vector<TrackPoint> const& back : backs)
         {
             WaitPlace place;
@@ -591,6 +606,13 @@ namespace BotPatrolRules
                 return place;
         }
         return {};
+    }
+
+    /// Whether a tank with \a leftYd of its way to the party's place left lets a patrol go by there; before that it walks on.
+    constexpr bool HoldsOnWay(float leftYd)
+    {
+        constexpr float NEAR_PLACE_YD = 35.0f;
+        return leftYd <= NEAR_PLACE_YD;
     }
 
     /// Whether a fetch planned to begin at \a from is still the one a tank at \a at waits for: it \a holds and has not left the place.

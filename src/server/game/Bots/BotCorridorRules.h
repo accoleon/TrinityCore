@@ -58,6 +58,7 @@ namespace BotCorridorRules
     {
         float X = 0.0f, Y = 0.0f;
         float HalfWidth = 0.0f;
+        float Z = 0.0f;
     };
     /// A stretch of the corridor: a line of the walk, or (both ends the same) the stand.
     struct Stretch
@@ -96,12 +97,12 @@ namespace BotCorridorRules
         Row const* walked = nullptr;
         for (Row const& row : rows)
         {
-            Place const here{ row.X, row.Y, row.HalfWidth };
+            Place const here{ row.X, row.Y, row.HalfWidth, row.Z };
             Place from = here;
             if (row.Is != Kind::Stand)
             {
                 if (walked && walked->MapId == row.MapId && walked->Route == row.Route)
-                    from = { walked->X, walked->Y, walked->HalfWidth };
+                    from = { walked->X, walked->Y, walked->HalfWidth, walked->Z };
                 walked = &row;
             }
             building[{ row.MapId, row.Route }].Pulls[row.Pull].push_back({ from, here });

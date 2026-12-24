@@ -591,6 +591,7 @@ private:
                 bool TakenAlong = false;    // it stood on the way and joined the gather: no pull of the chain's own
                 uint32 JoinedMs = 0;        // a gather: when the leg's pack joined the fight (0: not yet)
                 bool PastDrawn = false;     // the drawn creatures ahead of the puller closed every way to it: it walks past them
+                bool PassesNear = false;    // it passes the creatures the logs leave alone nearer than they do, outside their aggro radius
                 bool Closed = false;        // creatures that stand close every way to it and the party does not live through them now
                 float MarginYd = -1.0f;     // the margin past the aggro radius its way round keeps (negative: the walk's own)
                 float ReachYd = 0.0f;       // its way round ends this near the creature, which notices the puller or is taunted from there (0: at it)
@@ -715,6 +716,8 @@ private:
             uint32 RouteId = 0;
             std::shared_ptr<BotCorridorRules::Corridor const> Way;
             std::vector<BotCorridorRules::Stretch> Whole;           // bot-state: owner Run - every stretch of it
+            std::vector<BotPullApproach::Drop> Drops;               // bot-state: owner Run - the ledges the corridor leads over, up to the pull after the next one
+            std::map<uint32, uint32> DropsReadMs;                   // bot-state: owner Run - route pull -> when its stretches were read; 0: read for good
             uint32 NoWayMs = 0;                                     // the last walk that found no free way inside
             uint32 PatrolMs = 0;                                    // the puller waits since then for a patrol that shuts the corridor
             uint32 MembersMs = 0;                                   // it waits since then for members a patrol holds
@@ -1066,6 +1069,8 @@ private:
             uint32 OutTestMs = 0;
             uint32 CorridorMs = 0;      // the last search for a way along the corridor
             bool ByPatrol = false;      // it holds for a patrol
+            uint32 LedgeMs = 0;         // the last look for a way over a ledge
+            uint32 JumpMs = 0;          // it is in the air over one since then
             uint32 NarrowMs = 0;        // it found no way round a creature on no pull at the wider berth since then (`BotWayRules::NARROW_MS`)
         };
         struct WayState

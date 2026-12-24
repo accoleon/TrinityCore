@@ -533,6 +533,7 @@ namespace BotPullApproach
         {
             float Cost = std::numeric_limits<float>::max();
             int32 Parent = -1;
+            int32 Over = -1;                // the drop between the parent and this cell
             bool Closed = false;
             Floor Ground;
         };
@@ -546,11 +547,21 @@ namespace BotPullApproach
             float Cost;
             int32 Cell;
             int32 Parent;
+            int32 Over;
             bool operator>(Entry const& other) const { return Total > other.Total; }
         };
         auto const leftYd = [&](Point p) { return std::max(0.0f, Dist(p, to) - config.ReachYd); };
         std::priority_queue<Entry, std::vector<Entry>, std::greater<>> open;
-        open.push({ leftYd(from), 0.0f, start, -1 });
+        open.push({ leftYd(from), 0.0f, start, -1, -1 });
+        // The floor leads to the edge, and from the landing on.
+        auto const overDrop = [&](Point before, Floor const& ground, Drop const& drop, Point after, Floor& end)
+        {
+            constexpr float SameFloorYd = 2.5f;
+            Floor edge;
+            return step(before, ground, { drop.From.X, drop.From.Y }, edge) && std::fabs(edge.Z - drop.From.Z) <= SameFloorYd
+                && step({ drop.To.X, drop.To.Y }, { drop.To.Z, 0 }, after, end);
+        };
+        float const besideYd = 1.5f * config.CellYd;
         int32 goal = -1;
         while (!open.empty())
         {
@@ -567,13 +578,15 @@ namespace BotPullApproach
                 Floor ground;
                 if (++way.Steps > config.MaxSteps)
                     return way;
-                if (!step(at(entry.Parent), nodes[entry.Parent].Ground, here, ground))
+                if (entry.Over >= 0 ? !overDrop(at(entry.Parent), nodes[entry.Parent].Ground, config.Drops[entry.Over], here, ground)
+                    : !step(at(entry.Parent), nodes[entry.Parent].Ground, here, ground))
                     continue;
                 nodes[node].Ground = ground;
             }
             nodes[node].Closed = true;
             nodes[node].Cost = entry.Cost;
             nodes[node].Parent = entry.Parent;
+            nodes[node].Over = entry.Over;
             if (config.ReachYd > 0.0f)
             {
                 if (Dist(here, to) <= config.ReachYd && (!config.Sees || config.Sees(here, nodes[node].Ground)))
@@ -615,8 +628,35 @@ namespace BotPullApproach
                         || (cover[next] == NearDisk && FirstOnSegment(here, there, threats) >= 0))
                         continue;
                     // A dearer step to a cell already found is kept in case the floor does not lead along the cheaper one.
-                    open.push({ cost + leftYd(there), cost, next, node });
+                    open.push({ cost + leftYd(there), cost, next, node, -1 });
                 }
+            for (std::size_t i = 0; i < config.Drops.size(); ++i)
+            {
+                Drop const& drop = config.Drops[i];
+                Point const edge{ drop.From.X, drop.From.Y }, landing{ drop.To.X, drop.To.Y };
+                float const edgeYd = Dist(here, edge);
+                if (edgeYd > besideYd || (config.InsideCost <= 0.0f && (!clear(here, edge) || !clear(edge, landing))))
+                    continue;
+                int32 const landCol = int32(std::lround((landing.first - from.first) / config.CellYd)) + startCol;
+                int32 const landRow = int32(std::lround((landing.second - from.second) / config.CellYd)) + startRow;
+                for (int32 row = std::max(0, landRow - 1); row <= std::min(rows - 1, landRow + 1); ++row)
+                    for (int32 col = std::max(0, landCol - 1); col <= std::min(cols - 1, landCol + 1); ++col)
+                    {
+                        int32 const next = row * cols + col;
+                        Point const there = at(next);
+                        float const pastYd = Dist(landing, there);
+                        if (nodes[next].Closed || pastYd > besideYd || (config.InsideCost <= 0.0f && !clear(landing, there)))
+                            continue;
+                        float yd = edgeYd + Dist(edge, landing) + pastYd;
+                        if (config.InsideCost > 0.0f)
+                            for (Threat const& threat : threats)
+                                if (Inside(threat, there) || Inside(threat, landing))
+                                    yd += (edgeYd + Dist(edge, landing) + pastYd) * config.InsideCost;
+                        float const cost = entry.Cost + yd;
+                        if (config.InsideCost > 0.0f || cost + leftYd(there) <= maxYd)
+                            open.push({ cost + leftYd(there), cost, next, node, int32(i) });
+                    }
+            }
         }
         if (goal < 0)
             return way;
@@ -641,18 +681,23 @@ namespace BotPullApproach
         }
 
         // The corners of the grid's way are cut: each leg goes as far along it as a straight walk stays clear and on the floor.
-        auto const straight = [&](int32 a, Point b)
+        struct Stop
         {
-            Point const begin = at(a);
-            if (config.InsideCost > 0.0f || !clear(begin, b))
+            Point At;
+            Floor Ground;
+        };
+        auto const cell = [&](std::size_t i) -> Stop { return { at(chain[i]), nodes[chain[i]].Ground }; };
+        auto const straight = [&](Stop const& begin, Point b)
+        {
+            if (config.InsideCost > 0.0f || !clear(begin.At, b))
                 return false;
-            uint32 const steps = std::max(1u, uint32(std::ceil(Dist(begin, b) / config.CellYd)));
-            Point cur = begin;
-            Floor ground = nodes[a].Ground;
+            uint32 const steps = std::max(1u, uint32(std::ceil(Dist(begin.At, b) / config.CellYd)));
+            Point cur = begin.At;
+            Floor ground = begin.Ground;
             for (uint32 i = 1; i <= steps; ++i)
             {
                 float const share = float(i) / float(steps);
-                Point const next{ begin.first + (b.first - begin.first) * share, begin.second + (b.second - begin.second) * share };
+                Point const next{ begin.At.first + (b.first - begin.At.first) * share, begin.At.second + (b.second - begin.At.second) * share };
                 Floor end;
                 ++way.Steps;
                 if (!step(cur, ground, next, end))
@@ -662,27 +707,51 @@ namespace BotPullApproach
             }
             return true;
         };
-        auto const walks = [&](int32 a, Point b, Floor const& end) { return !config.Walks || config.InsideCost > 0.0f || config.Walks(at(a), nodes[a].Ground, b, end); };
-        // Short of the destination the way ends at its last cell.
-        bool const reaches = config.ReachYd > 0.0f;
-        Point const last = reaches ? at(chain.back()) : to;
-        std::size_t i = 0;
-        Point cur = from;
-        std::size_t const maxLeg = config.MaxLegCells ? config.MaxLegCells : chain.size();
-        while (i + 1 < chain.size() && (reaches || chain.size() - i > maxLeg || !straight(chain[i], last) || !walks(chain[i], last, nodes[chain.back()].Ground)))
+        auto const walks = [&](Stop const& begin, Point b, Floor const& end) { return !config.Walks || config.InsideCost > 0.0f || config.Walks(begin.At, begin.Ground, b, end); };
+        Stop cur = cell(0);
+        cur.At = from;
+        auto const goTo = [&](WalkPoint const& point, Floor const& ground)
         {
-            std::size_t next = i + 1;
-            while (next + 1 < chain.size() && next - i < maxLeg && straight(chain[i], at(chain[next + 1])))
-                ++next;
-            while (next > i + 1 && !walks(chain[i], at(chain[next]), nodes[chain[next]].Ground))
-                next = i + (next - i) / 2;
-            Point const p = at(chain[next]);
-            way.Waypoints.push_back({ p.first, p.second, nodes[chain[next]].Ground.Z });
-            way.Length += Dist(cur, p);
-            cur = p;
-            i = next;
+            way.Waypoints.push_back(point);
+            way.Length += Dist(cur.At, { point.X, point.Y });
+            cur = { { point.X, point.Y }, ground };
+        };
+        // The cells from \a next up to \a last are gone through, on to \a end where it is one.
+        auto const lead = [&](std::size_t next, std::size_t last, Stop const* end)
+        {
+            std::size_t const maxLeg = config.MaxLegCells ? config.MaxLegCells : chain.size();
+            while (next <= last && (!end || last + 2 - next > maxLeg || !straight(cur, end->At) || !walks(cur, end->At, end->Ground)))
+            {
+                std::size_t to = next;
+                while (to + 1 <= last && to + 1 - next < maxLeg && straight(cur, at(chain[to + 1])))
+                    ++to;
+                while (to > next && !walks(cur, at(chain[to]), nodes[chain[to]].Ground))
+                    to = next - 1 + (to - next + 1) / 2;
+                Stop const stop = cell(to);
+                goTo({ stop.At.first, stop.At.second, stop.Ground.Z }, stop.Ground);
+                next = to + 1;
+            }
+        };
+        std::size_t begin = 1;
+        for (std::size_t i = 1; i < chain.size(); ++i)
+            if (int32 const over = nodes[chain[i]].Over; over >= 0)
+            {
+                Drop const& drop = config.Drops[over];
+                Stop const edge{ { drop.From.X, drop.From.Y }, { drop.From.Z, 0 } };
+                lead(begin, i - 1, &edge);
+                goTo(drop.From, edge.Ground);
+                goTo(drop.To, { drop.To.Z, 0 });
+                begin = i;
+            }
+        // Short of the destination the way ends at its last cell.
+        if (config.ReachYd > 0.0f)
+            lead(begin, chain.size() - 1, nullptr);
+        else
+        {
+            Stop const end{ to, nodes[chain.back()].Ground };
+            lead(begin, chain.size() - 1, &end);
+            way.Length += Dist(cur.At, to);
         }
-        way.Length += Dist(cur, last);
         return way;
     }
 }

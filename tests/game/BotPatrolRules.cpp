@@ -557,10 +557,21 @@ TEST_CASE("BotPatrolRules: the party waits off a patrol's whole walk while its t
     // Out onto the walk.
     std::vector<TrackPoint> const out = WayOf({ { 60.0f, -40.0f }, { 5.0f, 60.0f } });
     TrackPoint const off{ 60.0f, -40.0f };
-    // Where it is, when that is off the walk and clear.
-    WaitPlace const stays = PartyPlace(off, {}, out, { walks }, clear);
+    // With the tank up to the walk, when the place it sets out from is off it and clear.
+    WaitPlace const along = PartyPlace(off, {}, out, { walks }, clear);
+    REQUIRE(along.Set);
+    CHECK_FALSE(OnWalk({ walks }, along.At));
+    CHECK(WalkYd(walks.Track, along.At) < 35.0f);
+    CHECK(along.WayYd == Catch::Approx(std::hypot(along.At.X - off.X, along.At.Y - off.Y)).margin(0.1f));
+    // A patrol is let by near that place, not a long way before it.
+    CHECK_FALSE(HoldsOnWay(90.0f));
+    CHECK(HoldsOnWay(20.0f));
+    CHECK(HoldsOnWay(0.0f));
+    // It stays where it is when the way out is not clear from there on.
+    WaitPlace const stays = PartyPlace(off, {}, out, { walks }, [](TrackPoint const& at) { return at.Y < -39.0f; });
     REQUIRE(stays.Set);
     CHECK(stays.At.X == off.X);
+    CHECK(stays.WayYd == 0.0f);
     // From a place on the walk: on the way back, the nearest to the draw that only such places part from the stand.
     TrackPoint const on{ 0.0f, 20.0f };
     std::vector<TrackPoint> const back = WayOf({ { 5.0f, 60.0f }, { -60.0f, 60.0f }, { -60.0f, 0.0f } });

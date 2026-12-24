@@ -1782,6 +1782,13 @@ void BotAI::NoteLedgeDrop(uint32 now)
         _drop.LastSet = false;
         return;
     }
+    // A jump over an edge is meant: the member does not climb back from it.
+    if (me->HasUnitState(UNIT_STATE_JUMPING) && !_drop.UntilMs)
+    {
+        trail.clear();
+        _drop.LastSet = false;
+        return;
+    }
     while (!trail.empty() && getMSTimeDiff(trail.front().Ms, now) > BOT_CLIMB_TRAIL_MS)
         trail.erase(trail.begin());
     if (!trail.empty() && std::hypot(x - trail.back().X, y - trail.back().Y) > BOT_CLIMB_TRAIL_JUMP_YD)

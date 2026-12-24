@@ -17,6 +17,8 @@
 
 #include "tc_catch2.h"
 #include "BotCorridorRules.h"
+#include "BotLedgeRules.h"
+#include <limits>
 
 using namespace BotCorridorRules;
 
@@ -103,4 +105,81 @@ TEST_CASE("The tank waits for members a patrol holds", "[Bots][Corridor]")
     CHECK_FALSE(WaitsForMembers(false, false, 0));
     CHECK_FALSE(WaitsForMembers(true, true, 0));
     CHECK_FALSE(WaitsForMembers(true, false, MEMBERS_WAIT_MS));
+}
+
+namespace
+{
+    // An upper floor at 100 up to x 45, a lower one at \a low from x 52 on, and a walk of \a walkYd round between them.
+    BotLedgeRules::Ground TwoFloors(float low, float walkYd)
+    {
+        using namespace BotLedgeRules;
+        Ground ground;
+        ground.Step = [low](Point from, Floor const&, Point to, Floor& end)
+        {
+            end.Z = to.first <= 45.0f ? 100.0f : low;
+            return (from.first <= 45.0f && to.first <= 45.0f) || (from.first >= 52.0f && to.first >= 52.0f);
+        };
+        ground.At = [low](Point at, float topZ, float bottomZ, Floor& floor)
+        {
+            floor.Z = at.first <= 45.0f ? 100.0f : low;
+            return (at.first <= 45.0f || at.first >= 52.0f) && floor.Z <= topZ && floor.Z >= bottomZ;
+        };
+        ground.Clear = [](Drop const&) { return true; };
+        ground.WalkYd = [walkYd](Drop const&) { return walkYd; };
+        return ground;
+    }
+}
+
+TEST_CASE("A corridor's fall to a floor that is not joined is a ledge", "[Bots][Corridor]")
+{
+    using namespace BotLedgeRules;
+    constexpr float NoWalk = std::numeric_limits<float>::infinity();
+    // The recorded point past the edge lies in the air of the fall.
+    Stretch const falls{ { 38.0f, 0.0f, 4.0f, 101.0f }, { 49.0f, 0.0f, 3.0f, 93.0f } };
+    Drop drop;
+    REQUIRE(Find(falls, TwoFloors(88.0f, NoWalk), drop));
+    CHECK(drop.From.X == Catch::Approx(45.0f).margin(0.5f));
+    CHECK(drop.From.Z == 100.0f);
+    CHECK(drop.To.X >= 52.0f);
+    CHECK(drop.To.X <= 54.0f);
+    CHECK(drop.To.Z == 88.0f);
+    // A far longer walk leaves it one, a walk about as long as the jump does not.
+    CHECK(Find(falls, TwoFloors(88.0f, 90.0f), drop));
+    CHECK_FALSE(Find(falls, TwoFloors(88.0f, 20.0f), drop));
+    // Neither does a fall that costs health, a step, a line that does not fall, or something in the way.
+    CHECK_FALSE(Find(falls, TwoFloors(80.0f, NoWalk), drop));
+    CHECK_FALSE(Find(falls, TwoFloors(98.0f, NoWalk), drop));
+    CHECK_FALSE(Find({ falls.From, { 49.0f, 0.0f, 3.0f, 100.0f } }, TwoFloors(88.0f, NoWalk), drop));
+    CHECK_FALSE(Find({ falls.To, falls.From }, TwoFloors(88.0f, NoWalk), drop));
+    Ground walled = TwoFloors(88.0f, NoWalk);
+    walled.Clear = [](Drop const&) { return false; };
+    CHECK_FALSE(Find(falls, walled, drop));
+    // A slope the floor leads down is walked.
+    Ground slope = TwoFloors(88.0f, NoWalk);
+    slope.Step = [](Point, Floor const&, Point to, Floor& end) { end.Z = 100.0f - to.first + 38.0f; return true; };
+    CHECK_FALSE(Find(falls, slope, drop));
+}
+
+TEST_CASE("A ledge is jumped from its edge, once, by a bot whose goal lies below", "[Bots][Corridor]")
+{
+    using namespace BotLedgeRules;
+    Drop const drop{ { 45.0f, 0.0f, 100.0f }, { 53.0f, 0.0f, 88.0f } };
+    std::vector<Drop> drops;
+    CHECK(Add(drops, drop));
+    CHECK_FALSE(Add(drops, { { 46.0f, 1.0f, 100.0f }, { 53.0f, 2.0f, 88.0f } }));
+    CHECK(drops.size() == 1);
+    CHECK(LandsAt(drops, { 53.0f, 0.0f, 88.0f }) == &drops.front());
+    CHECK(LandsAt(drops, { 45.0f, 0.0f, 100.0f }) == nullptr);
+    CHECK(NextAt(drop, 44.0f, 1.0f, 100.0f) == Next::Jump);
+    CHECK(NextAt(drop, 30.0f, 0.0f, 100.0f) == Next::ToEdge);
+    CHECK(NextAt(drop, 53.0f, 0.0f, 88.1f) == Next::Over);
+    CHECK(Leads(drop, 20.0f, 0.0f, 101.0f, { 90.0f, 0.0f, 89.0f }, false));
+    CHECK_FALSE(Leads(drop, 90.0f, 0.0f, 88.0f, { 20.0f, 0.0f, 101.0f }, true));
+    // To a goal back up at the upper floor's height it goes over only when its own walk leads past creatures.
+    CHECK_FALSE(Leads(drop, 20.0f, 0.0f, 101.0f, { 150.0f, 0.0f, 100.0f }, false));
+    CHECK(Leads(drop, 20.0f, 0.0f, 101.0f, { 150.0f, 0.0f, 100.0f }, true));
+    float const over = OverYd(drop, 20.0f, 0.0f, { 90.0f, 0.0f, 89.0f });
+    CHECK(Takes(over, 110.0f, false));
+    CHECK_FALSE(Takes(over, over + 5.0f, false));
+    CHECK(Takes(over, over + 5.0f, true));
 }

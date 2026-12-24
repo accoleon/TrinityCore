@@ -21,9 +21,14 @@
 #include "BotGateOrders.h"
 #include "BotGroupEvent.h"
 #include "BotInstanceController.h"
+#include "BotLedgeRules.h"
+#include "BotPullApproachOrders.h"
+#include "BotSteer.h"
 #include "Creature.h"
 #include "Map.h"
+#include "MotionMaster.h"
 #include "ObjectAccessor.h"
+#include "PathGenerator.h"
 #include "Player.h"
 #include "Timer.h"
 
@@ -87,6 +92,8 @@ BotCorridorRules::Corridor const* BotRouteView::CorridorOf(Run& run)
         view.RouteId = run.PullRoute.RouteId;
         view.Way = sBotDungeonMgr->CorridorOf(run.MapId, view.RouteId);
         view.Whole.clear();
+        view.Drops.clear();
+        view.DropsReadMs.clear();
     }
     return view.Way.get();
 }
@@ -108,6 +115,110 @@ std::vector<BotCorridorRules::Stretch> BotRouteView::StretchesCome(Run& run)
     if (!corridor || run.PullRoute.LastPull >= BotDungeonRoute::ADDED_NUMBER)
         return {};
     return BotCorridorRules::Window(*corridor, 0, BotCorridorRules::NextPull(*corridor, run.PullRoute.LastPull));
+}
+
+std::vector<BotPullApproach::Drop> const& BotRouteView::Drops(Player* asks, Run& run)
+{
+    View& view = run.RouteView;
+    BotCorridorRules::Corridor const* const corridor = CorridorOf(run);
+    uint32 const last = run.PullRoute.LastPull;
+    if (!corridor || last >= BotDungeonRoute::ADDED_NUMBER)
+        return view.Drops;
+    uint32 const now = getMSTime();
+    uint32 const upTo = BotCorridorRules::NextPull(*corridor, BotCorridorRules::NextPull(*corridor, last));
+    Map* const map = asks->GetMap();
+    PhaseShift const& phase = asks->GetPhaseShift();
+    auto const floorAt = [&](BotLedgeRules::Point at, float topZ, float bottomZ, BotPullApproach::Floor& floor)
+    {
+        constexpr float BesideYd = 0.5f;
+        BotSteer::PolyHit const hit = BotSteer::NearestPoly(BotSteer::NavQuery(map, phase, at.first, at.second), at.first, at.second, (topZ + bottomZ) / 2.0f,
+            { BesideYd }, (topZ - bottomZ) / 2.0f);
+        floor = { hit.Z, 0 };
+        return hit.Found && hit.Z <= topZ && hit.Z >= bottomZ && std::hypot(hit.X - at.first, hit.Y - at.second) <= BesideYd;
+    };
+    BotLedgeRules::Ground ground;
+    ground.Step = BotPullApproachOrders::FloorStepOf(asks);
+    ground.At = floorAt;
+    ground.Clear = [&](BotPullApproach::Drop const& drop)
+    {
+        constexpr float HeadYd = 3.0f;
+        float const eye = drop.From.Z + HeadYd;
+        return map->isInLineOfSight(phase, drop.From.X, drop.From.Y, eye, drop.To.X, drop.To.Y, eye, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing)
+            && map->isInLineOfSight(phase, drop.To.X, drop.To.Y, eye, drop.To.X, drop.To.Y, drop.To.Z + 1.0f, LINEOFSIGHT_ALL_CHECKS,
+                VMAP::ModelIgnoreFlags::Nothing);
+    };
+    ground.WalkYd = [&](BotPullApproach::Drop const& drop)
+    {
+        PathGenerator path(asks);
+        path.CalculatePath(drop.From.X, drop.From.Y, drop.From.Z, drop.To.X, drop.To.Y, drop.To.Z);
+        return BotSteer::CompleteWalkYards(path, { drop.To.X, drop.To.Y, drop.To.Z });
+    };
+    constexpr uint32 AgainMs = 5000;
+    for (auto it = corridor->Pulls.begin(); it != corridor->Pulls.end() && it->first <= upTo; ++it)
+    {
+        auto const read = view.DropsReadMs.find(it->first);
+        if (read != view.DropsReadMs.end() && (!read->second || getMSTimeDiff(read->second, now) < AgainMs))
+            continue;
+        bool loaded = true;
+        for (BotCorridorRules::Stretch const& stretch : it->second)
+        {
+            if (stretch.From.Z - stretch.To.Z < BotLedgeRules::MIN_DROP_YD)
+                continue;
+            BotPullApproach::Floor floor;
+            if (!floorAt({ stretch.From.X, stretch.From.Y }, stretch.From.Z + BotLedgeRules::MAX_DROP_YD, stretch.From.Z - BotLedgeRules::MAX_DROP_YD, floor)
+                && !floorAt({ stretch.To.X, stretch.To.Y }, stretch.To.Z + BotLedgeRules::MAX_DROP_YD, stretch.To.Z - BotLedgeRules::MAX_DROP_YD, floor))
+            {
+                loaded = false;
+                continue;
+            }
+            BotPullApproach::Drop drop;
+            if (!BotLedgeRules::Find(stretch, ground, drop) || !BotLedgeRules::Add(view.Drops, drop))
+                continue;
+            float const walkYd = ground.WalkYd(drop);
+            BotEvent ev("Group", "route", "ledge");
+            ev.Bot(asks).By("framework");
+            GroupJoinKey(ev, run.Group, run.InstanceId);
+            ev.Str("result", "found").UInt("pull", it->first).Real("from_x", drop.From.X).Real("from_y", drop.From.Y).Real("from_z", drop.From.Z)
+                .Real("to_x", drop.To.X).Real("to_y", drop.To.Y).Real("to_z", drop.To.Z).Real("walk_yd", std::isfinite(walkYd) ? walkYd : -1.0f).Emit();
+        }
+        view.DropsReadMs[it->first] = loaded ? 0 : (now ? now : 1);
+    }
+    return view.Drops;
+}
+
+bool BotRouteView::LeftAlone(Run& run, uint64 spawn)
+{
+    BotCorridorRules::Corridor const* const corridor = CorridorOf(run);
+    return corridor && corridor->Avoid.count(spawn) != 0;
+}
+
+bool BotRouteView::Jump(Player* bot, Run const& run, BotPullApproach::Drop const& drop, char const* walk)
+{
+    constexpr float JumpSpeed = 11.0f;
+    constexpr float RiseYd = 1.0f;
+    constexpr float SummonYd = 15.0f;
+    if (bot->HasUnitState(UNIT_STATE_ROOT | UNIT_STATE_STUNNED | UNIT_STATE_LOST_CONTROL | UNIT_STATE_JUMPING | UNIT_STATE_CHARGING) || bot->IsFalling())
+        return false;
+    Position const landing(drop.To.X, drop.To.Y, drop.To.Z, bot->GetAbsoluteAngle(drop.To.X, drop.To.Y));
+    BotSteer::Forget(bot->GetGUID());
+    bot->GetMotionMaster()->MoveJump(EVENT_JUMP, landing, JumpSpeed, RiseYd);
+    uint32 summons = 0;
+    std::vector<Unit*> const controlled(bot->m_Controlled.begin(), bot->m_Controlled.end());
+    for (Unit* const unit : controlled)
+    {
+        Creature* const summon = unit ? unit->ToCreature() : nullptr;
+        if (!summon || !summon->IsAlive() || !summon->IsInMap(bot) || !summon->CanFreeMove() || summon->GetExactDist2d(drop.From.X, drop.From.Y) > SummonYd
+            || std::fabs(summon->GetPositionZ() - drop.From.Z) > BotLedgeRules::MIN_DROP_YD || summon->IsTotem())
+            continue;
+        summon->GetMotionMaster()->MoveJump(EVENT_JUMP, landing, JumpSpeed, RiseYd);
+        ++summons;
+    }
+    BotEvent ev("Group", "route", "ledge");
+    ev.Bot(bot).By("framework");
+    GroupJoinKey(ev, run.Group, run.InstanceId);
+    ev.Str("result", "jump").Str("walk", walk).Real("from_x", bot->GetPositionX()).Real("from_y", bot->GetPositionY()).Real("from_z", bot->GetPositionZ())
+        .Real("to_x", drop.To.X).Real("to_y", drop.To.Y).Real("to_z", drop.To.Z).UInt("summons", summons).Bool("in_combat", bot->IsInCombat()).Emit();
+    return true;
 }
 
 void BotRouteView::Plan(BotInstanceController& controller, InstanceMap* map)

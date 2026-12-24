@@ -171,6 +171,8 @@ public:
     /// The seconds until \a tank, the puller of \a run's gather, stands at its `Party` stand: over the creatures it has still to draw and
     /// back (`BotPullApproach::DrawSec`), on the walk back its way left.
     static float PullerStandSec(Player* tank, BotDungeonMgr::Run const& run);
+    /// How the navmesh leads from one point straight to the next, for \a walker.
+    static BotPullApproach::FloorStep FloorStepOf(Player* walker);
     /// The same without `StandSec`'s earliest arrival: the seconds its draws and walk take when it draws every creature left.
     static float PullerDrawSec(Player* tank, BotDungeonMgr::Run const& run);
     /// The way of \a walker to \a to inside the run's corridor round \a disks, up to the pull after the run's last one; not found where there is none.

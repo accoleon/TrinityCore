@@ -207,7 +207,7 @@ bool BotPullerOrders::PullerPrelude(BotInstanceController& controller, Player* b
     }
 
     // The tank's trail out of combat, the hold spot's candidates behind the next pull point.
-    if (!bot->IsInCombat() && bot->GetMapId() == run.MapId)
+    if (!bot->IsInCombat() && bot->GetMapId() == run.MapId && !bot->HasUnitState(UNIT_STATE_JUMPING))
     {
         std::array<float, 3> const here{ bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ() };
         if (run.Trail.empty() || bot->GetExactDist(run.Trail.back()[0], run.Trail.back()[1], run.Trail.back()[2]) >= BOT_DUNGEON_TRAIL_STEP_YD)

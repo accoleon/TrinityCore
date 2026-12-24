@@ -46,6 +46,13 @@ public:
     static std::vector<BotCorridorRules::Stretch> StretchesTo(BotDungeonMgr::Run& run, uint32 pull);
     /// Every stretch the party has come along, up to the pull after the run's last one.
     static std::vector<BotCorridorRules::Stretch> StretchesCome(BotDungeonMgr::Run& run);
+    /// The ledges the corridor leads over, up to the pull after the next one (`BotLedgeRules::Find`): where the logged players jumped down to a floor
+    /// the navmesh does not join, or joins by a far longer walk. Each pull's stretches are read once, when their part of the navmesh is loaded.
+    static std::vector<BotPullApproach::Drop> const& Drops(Player* asks, BotDungeonMgr::Run& run);
+    /// Whether the corridor's table names the yards the logs keep from \a spawn: they leave it alone.
+    static bool LeftAlone(BotDungeonMgr::Run& run, uint64 spawn);
+    /// Sends \a bot off the edge of \a drop to its landing, and its summons beside it too. False where it cannot jump now.
+    static bool Jump(Player* bot, BotDungeonMgr::Run const& run, BotPullApproach::Drop const& drop, char const* walk);
     /// Notes where each run's tank stands and writes one row when it leaves the corridor, with the reason, and one when it is back.
     static void Plan(BotInstanceController& controller, InstanceMap* map);
 };

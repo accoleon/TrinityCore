@@ -341,7 +341,7 @@ Position BotPullChainOrders::MemberWaitOf(Player* bot, Run& run)
     bool const hasWay = run.Pull.WalkRegroup || Rules::HasWay(own.OwnYd, trailLeads, standYd);
     // Members that wait apart leave as the puller turns back with the pack: they are at the stand before it.
     if (apart)
-        where = closes || run.Pull.WalkRegroup ? Stand : WaitPoint;
+        where = closes || run.Pull.WalkRegroup ? Stand : run.Chain.PartyPlaceYd > 0.0f && run.Chain.FollowSet ? Follows : WaitPoint;
     else if (escorts)
         where = Follows;
     // The party goes with the puller, while it draws and on its way to the stand ahead of them.
@@ -357,13 +357,15 @@ Position BotPullChainOrders::MemberWaitOf(Player* bot, Run& run)
     {
         own.At = where;
         RunRow("pull", "chain", bot, run.Group, run.InstanceId).Str("result", "member_wait").UInt("chain", run.Chain.ChainId)
-            .Str("at", where == Stand ? "stand" : where == Stays ? "stays" : where == Follows ? "follows" : apart ? "party_place" : "wait_point").Str("why", closes ? "closes" : run.Pull.WalkRegroup ? "too_soon" : "draws")
+            .Str("at", where == Stand ? "stand" : where == Stays ? "stays" : where == Follows ? "follows" : apart && run.Chain.PartyPlaceYd <= 0.0f ? "party_place" : "wait_point").Str("why", closes ? "closes" : run.Pull.WalkRegroup ? "too_soon" : "draws")
             .Real("stand_yd", standYd).Real("walk_yd", walkYd).Bool("own_way", own.OwnYd >= 0.0f).Real("member_sec", memberSec).Real("puller_sec", pullerSec)
             .Real("wait_yd", bot->GetExactDist2d(wait)).Emit();
     }
     if (where == Follows)
         ShortWay(bot, run);
-    return where == Stand ? stand : where == Stays ? bot->GetPosition() : where == Follows ? run.Chain.FollowPos : apart ? run.Chain.PartyPlace : wait;
+    // To a place on the puller's way it goes behind the puller, not ahead of it.
+    bool const place = apart && run.Chain.PartyPlaceYd <= 0.0f;
+    return where == Stand ? stand : where == Stays ? bot->GetPosition() : where == Follows ? run.Chain.FollowPos : place ? run.Chain.PartyPlace : wait;
 }
 
 // ---- the orders -------------------------------------------------------------------------------------------------------
@@ -570,7 +572,7 @@ void BotPullChainOrders::TrailStep(Player* bot, Run& run, uint32 now)
         run.Chain.ChainWaitIdx = 0;
         run.Chain.ChainWaitMs = 0;
     }
-    if (Rules::AddsTrailPoint(bot->GetExactDist2d(trail.back())))
+    if (!bot->HasUnitState(UNIT_STATE_JUMPING) && Rules::AddsTrailPoint(bot->GetExactDist2d(trail.back())))
         trail.emplace_back(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
 
     if (!Rules::PicksWait(run.Chain.ChainWaitMs, getMSTimeDiff(run.Chain.ChainWaitMs, now)))
@@ -596,7 +598,7 @@ float BotPullChainOrders::StandAt(Player* bot, Run& run)
         trail.emplace_back(run.Chain.ChainStopX, run.Chain.ChainStopY, run.Chain.ChainStopZ);
         run.Chain.ChainWaitIdx = 0;
     }
-    if (Rules::AddsTrailPoint(bot->GetExactDist2d(trail.back())))
+    if (!bot->HasUnitState(UNIT_STATE_JUMPING) && Rules::AddsTrailPoint(bot->GetExactDist2d(trail.back())))
         trail.emplace_back(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
     uint32 const count = uint32(trail.size());
     uint32 const clear = Rules::NewestClear(count, run.Chain.ChainWaitIdx, Rules::STAND_BACK_YD, [&](uint32 i) { return bot->GetExactDist2d(trail[i]); },

@@ -383,6 +383,9 @@ bool BotAI::SpotCrowded(Player const* me, float x, float y, float minYd, bool ow
 
 void BotAI::NoteAnchorTrail(Player* anchor)
 {
+    // A point in the air is no place to walk to.
+    if (anchor->HasUnitState(UNIT_STATE_JUMPING))
+        return;
     std::array<float, 3> const here{ anchor->GetPositionX(), anchor->GetPositionY(), anchor->GetPositionZ() };
     if (_anchorTrailOf != anchor->GetGUID())
     {
