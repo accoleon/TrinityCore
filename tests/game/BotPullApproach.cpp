@@ -352,6 +352,9 @@ TEST_CASE("Pull approach: a pack before the stand is no pack of the stand", "[bo
     CHECK(BotPullApproach::StandOwn(12.0f, 20.0f, 112.0f, 100.0f));
     CHECK_FALSE(BotPullApproach::StandOwn(15.0f, 20.0f, 85.0f, 100.0f));
     CHECK_FALSE(BotPullApproach::StandOwn(21.0f, 20.0f, 100.0f, 100.0f));
+    CHECK(BotPullApproach::StandPackLast(true, true));      // the pack at a `Tank` stand's place
+    CHECK(BotPullApproach::StandPackLast(false, false));    // a `Party` stand on the guide's own route
+    CHECK_FALSE(BotPullApproach::StandPackLast(false, true));
 }
 
 TEST_CASE("Pull approach: the walk over the packs ends at the last of them", "[botpullapproach]")

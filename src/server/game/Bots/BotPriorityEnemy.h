@@ -19,6 +19,7 @@
 #ifndef TRINITYCORE_BOT_PRIORITY_ENEMY_H
 #define TRINITYCORE_BOT_PRIORITY_ENEMY_H
 
+#include "Define.h"
 #include <algorithm>
 #include <cmath>
 #include <cstddef>

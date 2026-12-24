@@ -24,6 +24,7 @@
 #include "BotCombatMetrics.h"
 #include "BotDungeonMgr.h"
 #include "BotEncounter.h"
+#include "BotPullChainOrders.h"
 #include "BotPullPlanOrders.h"
 #include "BotInstanceController.h"
 #include "BotOrderEmit.h"
@@ -1240,8 +1241,10 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             noteBlocked("only_tank_opens", castId, rule.Line);
             continue;
         }
-        // ... nor on one whose neighbour nobody has pulled a worn proc would strike.
-        if (castTarget != bot && !orderedKick && !orderedCast && (!castInfo->IsPositive() || SpellNeedsEnemyTarget(castInfo))
+        // ... nor on one whose neighbour nobody has pulled a worn proc would strike. While the puller draws a gather that holds for an
+        // ordered interrupt too: the neighbour is on its way to the puller, and the proc's hit turns it on the member.
+        bool const kickSpills = orderedKick && sBotDungeonMgr->PullGatherPhase(bot) == 1 && !BotPullChainOrders::IsTagger(bot);
+        if (castTarget != bot && (kickSpills || (!orderedKick && !orderedCast)) && (!castInfo->IsPositive() || SpellNeedsEnemyTarget(castInfo))
             && !sBotDungeonMgr->ProcOpenAllowed(bot, castTarget, !castInfo->HasAura(SPELL_AURA_MOD_TAUNT) && !castInfo->HasEffect(SPELL_EFFECT_ATTACK_ME)))
         {
             noteBlocked("only_tank_opens", castId, rule.Line);

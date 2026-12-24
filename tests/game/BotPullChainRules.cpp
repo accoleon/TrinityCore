@@ -253,6 +253,10 @@ TEST_CASE("BotPullChainRules: the tags of a moved stand and the tag begun after 
     REQUIRE(TagsLate(25.0f, 45.0f, 11.9f, 30.0f, 11.9f));
     REQUIRE_FALSE(TagsLate(45.0f, 55.0f, 7.0f, 30.0f, 11.9f));
     REQUIRE_FALSE(TagsLate(25.0f, 45.0f, 7.0f, 0.0f, 7.0f));    // the stand began
+    REQUIRE(TagWaits(60.0f, 19.0f));            // the creature would chase the puller for the draw's rest
+    REQUIRE_FALSE(TagWaits(60.0f, 12.0f));
+    REQUIRE_FALSE(TagWaits(17.0f, 6.0f));
+    REQUIRE_FALSE(TagWaits(0.0f, 0.0f));
     REQUIRE(TagLands(10.0f, 7.0f));
     REQUIRE_FALSE(TagLands(25.0f, 7.0f));
 }

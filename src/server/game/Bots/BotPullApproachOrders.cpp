@@ -1056,7 +1056,8 @@ namespace
         }
         if (movementOverridden)
             return true;
-        bool const goes = tank->GetExactDist2d(worst) > SECURE_YD && OnMember(tank, run, worst)
+        // Until its strikes reach it: a stop short of that watches the creature hit the member.
+        bool const goes = !tank->IsWithinMeleeRange(worst) && OnMember(tank, run, worst)
             && BotPullChainOrders::PointClear(tank, run, worst->GetPositionX(), worst->GetPositionY(), worst->GetPositionZ())
             && !WayWakes(tank, run, worst->GetPositionX(), worst->GetPositionY(), worst->GetPositionZ());
         if (goes)
@@ -2680,8 +2681,8 @@ void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* 
         }
         // A `Party` stand's own pack is the last of the gather: the puller walks round it on the way out (a later leg is a
         // creature to walk round) and draws it as it brings the pack back to the stand, where the members fight it. The pack beside a
-        // `Tank` stand's place is drawn last too, on the walk to the place (`AwaitsPlace`).
-        if (stand.Place())
+        // `Tank` stand's place is drawn last too, on the walk to the place (`AwaitsPlace`). A named route's order holds that of a `Party` stand.
+        if (stand.Place() && BotPullApproach::StandPackLast(stand.Placed(), run.PullRoute.RouteId != 0))
         {
             for (WalkLeg& leg : legs)
             {
@@ -3956,9 +3957,17 @@ namespace
 
 float BotPullApproachOrders::PullerStandSec(Player* tank, Run const& run)
 {
-    float const standYd = tank->GetExactDist2d(run.Chain.StandPos);
     if (run.Pull.WalkRegroup)
-        return BotPullApproach::SecToStand(standYd, BotPaceOrders::FootSpeed(tank));
+        return PullerDrawSec(tank, run);
+    BotPullApproach::Point const from = { tank->GetPositionX(), tank->GetPositionY() };
+    BotPullApproach::Point const stand = { run.Chain.StandPos.GetPositionX(), run.Chain.StandPos.GetPositionY() };
+    return BotPullApproach::StandSec(PullerDrawSec(tank, run), BotPullApproach::DrawSec(from, {}, stand, BotPaceOrders::SteadySpeed(tank)));
+}
+
+float BotPullApproachOrders::PullerDrawSec(Player* tank, Run const& run)
+{
+    if (run.Pull.WalkRegroup)
+        return BotPullApproach::SecToStand(tank->GetExactDist2d(run.Chain.StandPos), BotPaceOrders::FootSpeed(tank));
     std::vector<BotPullApproach::Point> left;
     for (std::size_t i = run.Pull.WalkLegIdx; i < run.Pull.WalkLegs.size(); ++i)
         if (Creature const* const creature = ObjectAccessor::GetCreature(*tank, run.Pull.WalkLegs[i].Target);
@@ -3966,8 +3975,7 @@ float BotPullApproachOrders::PullerStandSec(Player* tank, Run const& run)
             left.emplace_back(creature->GetPositionX(), creature->GetPositionY());
     BotPullApproach::Point const from = { tank->GetPositionX(), tank->GetPositionY() };
     BotPullApproach::Point const stand = { run.Chain.StandPos.GetPositionX(), run.Chain.StandPos.GetPositionY() };
-    return BotPullApproach::StandSec(BotPullApproach::DrawSec(from, left, stand, BotPaceOrders::SteadySpeed(tank)),
-        BotPullApproach::DrawSec(from, {}, stand, BotPaceOrders::SteadySpeed(tank)));
+    return BotPullApproach::DrawSec(from, left, stand, BotPaceOrders::SteadySpeed(tank));
 }
 
 /// The party goes with the puller while it draws (`FollowPos`). And a `Party` stand's shared wait point: it walks up the tank's trail to its point nearest the stand

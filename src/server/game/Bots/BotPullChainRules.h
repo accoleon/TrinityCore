@@ -369,6 +369,12 @@ namespace BotPullChainRules
     /// The guide's tag creatures go with the place of its stand: a stand moved farther than this has none.
     constexpr float TAGS_KEEP_YD = 30.0f;
     constexpr bool KeepsTags(float standMovedYd) { return standMovedYd <= TAGS_KEEP_YD; }
+    /// The tagger casts its tag no sooner than this before the creature would have to run to be at the stand with the puller (\a tagStandYd: its way
+    /// there, \a pullerSec: the puller's draws and walk left). One tagged sooner chases the puller, which the threat redirect sends it after, over the
+    /// whole draw, runs past the members and turns on them. The logged taggers' creatures start 4 to 11 s before the stand, by their way to it.
+    constexpr float TAG_AHEAD_SEC = 4.0f;
+    constexpr float TAG_CREATURE_YDS = 7.0f;
+    constexpr bool TagWaits(float tagStandYd, float pullerSec) { return pullerSec > tagStandYd / TAG_CREATURE_YDS + TAG_AHEAD_SEC; }
     /// Once the puller walks back, a tag still goes ahead when the tagger brings its pack to the stand no later than this
     /// after the puller.
     constexpr float TAG_LATE_SEC = 5.0f;

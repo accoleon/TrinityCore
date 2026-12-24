@@ -186,6 +186,10 @@ namespace BotPullApproach
     {
         return standYd <= ownYd && pullerYd + OWN_BEFORE_YD >= pullerStandYd;
     }
+    /// Whether the pack at the stand is drawn last. The pulls of a named route are numbered as its logged party hit them, the pack at a `Party`
+    /// stand among them (\a placed: the stand is a `Tank` one with a place): the puller strikes that pack on its way out and runs on with it.
+    /// Drawn last it is a pack to walk round on the way out, and nothing holds the creatures that chase the puller on that longer way.
+    constexpr bool StandPackLast(bool placed, bool namedRoute) { return placed || !namedRoute; }
     /// The place of a `Tank` stand (`BotPullChain::Stand::Placed`). It is kept while no creature the gather leaves out notices a member there
     /// (\a marginYd: how far the nearest is from it).
     constexpr bool HoldsPlace(float marginYd) { return marginYd >= 0.0f; }

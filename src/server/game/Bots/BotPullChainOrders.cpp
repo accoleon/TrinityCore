@@ -788,6 +788,14 @@ void BotPullChainOrders::GoTag(BotInstanceController& controller, Player* bot, R
         {
             if (bot->isMoving())
                 Halt(bot, "chain_tag");
+            // The puller is still far from the stand: the tagger stands in range until its creatures reach the stand with the puller. What it waits
+            // is not counted as a tag that does not land.
+            if (Player* const puller = ObjectAccessor::GetPlayer(*bot, run.Tank); puller && puller->IsAlive() && run.Pull.WalkGather
+                && Rules::TagWaits(target->GetExactDist2d(run.Chain.StandPos), BotPullApproachOrders::PullerDrawSec(puller, run)))
+            {
+                run.Chain.TagSinceMs = now ? now : 1;
+                return;
+            }
             if (!bot->IsNonMeleeSpellCast(false) && !bot->GetSpellHistory()->HasGlobalCooldown(rangedTag)
                 && bot->GetSpellHistory()->IsReady(rangedTag))
             {

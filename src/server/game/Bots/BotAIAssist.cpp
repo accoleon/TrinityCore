@@ -1942,6 +1942,17 @@ bool BotAI::StrikeFromHeldSpot(Player* anchor, bool reachOnly, Unit const* passO
     Creature* const prison = _hazardAvoidActive ? OwnPrison() : nullptr;
     Creature const* const orderedUnit = prison && _targetOrder.Accepted ? ObjectAccessor::GetCreature(*me, _targetOrder.Target) : nullptr;
     bool const breaksOwn = prison && !(orderedUnit && orderedUnit->GetEntry() == prison->GetEntry() && orderedUnit->IsAlive());
+    // While the gather is drawn the same creatures are left to the puller here as from the wait point (`UpdateChainGatherAssist`).
+    bool const drawing = sBotDungeonMgr->PullGatherPhase(me) == 1 && !BotPullChainOrders::IsTagger(me);
+    bool const healer = drawing && sBotRotationMgr->IsPartyHealer(me);
+    auto const leftToPuller = [&](Unit* unit)
+    {
+        Player* const attacked = drawing && unit->GetVictim() ? unit->GetVictim()->ToPlayer() : nullptr;
+        if (!attacked || !sBotLfgMgr->IsPartyTank(attacked))
+            return false;
+        float const threat = unit->CanHaveThreatList() ? unit->GetThreatManager().GetThreat(attacked) : 0.0f;
+        return !BotStandOpener::StrikesWhileDrawn(healer, true, 100.0f * threat / float(std::max<uint64>(unit->GetMaxHealth(), 1)));
+    };
     auto const consider = [&](Unit* unit)
     {
         if (!unit || unit == passOver || BotAssistRules::EscapePassesOver(_hazardAvoidActive, unit->GetGUID() == _hazardSource, unit->GetGUID() == _assistTarget))
@@ -1950,7 +1961,7 @@ bool BotAI::StrikeFromHeldSpot(Player* anchor, bool reachOnly, Unit const* passO
             return;
         char const* const refused = !IsAssistTargetInReach(unit) ? "not_in_reach" : !IsPartyFighting(unit) ? "not_fighting"
             : CarriesNoDamageMark(unit) ? "mark" : _targetOrder.Accepted && BotOrder::TargetRole(_targetOrder.Role) == BotOrder::TargetRole::Hold
-                && _targetOrder.Target == unit->GetGUID() ? "hold_order" : nullptr;
+                && _targetOrder.Target == unit->GetGUID() ? "hold_order" : unit != prison && leftToPuller(unit) ? "drawn_unstruck" : nullptr;
         if (refused)
         {
             if (unit == prison)
