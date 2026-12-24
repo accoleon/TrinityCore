@@ -1,0 +1,24 @@
+== /tmp/chw2.sqlite
+key 1 clock 139 stand 17 arrived 21 stops [(17, 'hazard_edge', 100), (62, 'shelter', 100)] end [(25, 'shelter')] chain follows/walks:61 way-lane walked/walks/12195022:7 way-lane hold_pocket/walks/12195022:4 way-lane hold/walks/12195022:2
+key 2 clock 138 stand 33 arrived 69 stops [(30, 'shelter', 70), (33, 'shelter', 65)] end [(33, 'shelter')] chain follows/walks:107 gather over, walks/fights itself/stands:25 gather over, walks/fights itself/walks:15 way-lane walked/walks/12195022:7
+key 3 clock 139 stand 27 arrived 63 stops [(19, 'tank_health', 45), (24, 'shelter', 93)] end [(31, 'shelter')] chain follows/walks:112 gather over, walks/fights itself/stands:26 gather over, walks/fights itself/walks:17 chain follows/stands:6
+key 4 clock 135 stand 29 arrived 40 stops [(26, 'shelter', 73)] end [(37, 'shelter')] chain follows/walks:138 chain follows/stands:6 gather over, walks/fights itself/walks:4 chain wait_point/stands:1
+key 5 clock 133 stand 15 arrived 18 stops [(15, 'hazard_edge', 100), (60, 'shelter', 100)] end [(17, 'shelter')] chain follows/walks:78 way-lane walked/walks/12195022:5 way-lane hold/walks/12195022:2 way-lane hold_pocket/walks/12195022:1
+key 6 clock 139 stand 34 arrived 35 stops [(27, 'tank_health', 31), (31, 'shelter', 100)] end [(42, 'shelter')] chain follows/walks:75 way-lane hold/walks/12195022:2 way-lane walked/walks/12195022:2
+key 7 clock 142 stand 22 arrived 26 stops [(22, 'hazard_edge', 100)] end [(30, 'shelter')] chain follows/walks:59 chain wait_point/walks:2 chain follows/stands:1
+key 8 clock 140 stand 11 arrived 14 stops [(11, 'hazard_edge', 100), (60, 'shelter', 100)] end [(20, 'shelter')] chain follows/walks:52 none/stands:3 chain follows/stands:2 none/walks:1
+member-seconds 1784 over 20 yd 856
+  682 8 keys chain follows walks 
+   51 2 keys gather over, walks/fights itself stands 
+   37 4 keys gather over, walks/fights itself walks 
+   22 5 keys way-lane walked walks 12195022
+   21 5 keys chain follows stands 
+    8 4 keys way-lane hold_pocket walks 12195022
+    8 3 keys way-lane hold_pocket stands 12195022
+    8 2 keys none stands 
+    6 3 keys way-lane hold walks 12195022
+    6 3 keys chain wait_point walks 
+    3 2 keys chain wait_point stands 
+    2 2 keys way-lane corridor walks 12195022
+    1 1 keys way-lane floor walks 12195022
+    1 1 keys none walks 

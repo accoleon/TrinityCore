@@ -1,0 +1,20 @@
+== /tmp/chw4.sqlite
+key 1 clock 147 stand 29 arrived 36 stops [(21, 'tank_health', 34), (26, 'shelter', 94)] end [(31, 'shelter')] chain follows/walks:112 chain follows/stands:14 gather over, walks/fights itself/walks:5
+key 2 clock 146 stand 11 arrived 16 stops [(11, 'hazard_edge', 100), (59, 'shelter', 99)] end [(19, 'shelter')] chain follows/walks:72 way-lane walked/walks/12195003:2 way-lane hold/walks/12195003:1
+key 3 clock 123 stand 31 arrived 41 stops [(18, 'tank_health', 42), (27, 'shelter', 89)] end [(34, 'shelter')] chain follows/walks:58 none/stands:8 chain follows/stands:8 gather over, walks/fights itself/walks:8
+key 4 clock 147 stand 31 arrived 37 stops [(29, 'shelter', 95)] end [(59, 'shelter')] chain follows/walks:128 chain follows/stands:16
+key 5 clock 136 stand 16 arrived 18 stops [(16, 'hazard_edge', 100), (64, 'shelter', 100)] end [(24, 'shelter')] chain follows/walks:88 none/stands:6 chain follows/stands:2 chain wait_point/stands:1
+key 6 clock 129 stand 29 arrived 63 stops [(24, 'tank_health', 42), (26, 'shelter', 98)] end [(32, 'shelter')] chain follows/walks:91 gather over, walks/fights itself/stands:27 gather over, walks/fights itself/walks:13 chain follows/stands:4
+key 7 clock 141 stand 23 arrived 58 stops [(20, 'shelter', 93)] end [(27, 'shelter')] chain follows/walks:106 gather over, walks/fights itself/stands:26 chain follows/stands:12 gather over, walks/fights itself/walks:10
+key 8 clock 147 stand 11 arrived 15 stops [(11, 'hazard_edge', 100), (59, 'shelter', 100)] end [(17, 'shelter')] chain follows/walks:76
+member-seconds 1776 over 20 yd 897
+  731 8 keys chain follows walks 
+   56 6 keys chain follows stands 
+   53 2 keys gather over, walks/fights itself stands 
+   36 4 keys gather over, walks/fights itself walks 
+   14 2 keys none stands 
+    2 1 keys way-lane walked walks 12195003
+    2 1 keys chain stand walks 
+    1 1 keys way-lane hold walks 12195003
+    1 1 keys chain wait_point walks 
+    1 1 keys chain wait_point stands 

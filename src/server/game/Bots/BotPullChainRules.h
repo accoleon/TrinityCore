@@ -137,6 +137,29 @@ namespace BotPullChainRules
     constexpr bool WaitInReach(float tankYd) { return tankYd <= WAIT_KEEP_YD; }
     constexpr bool KeepsWait(float tankYd, bool tankWalks) { return tankWalks ? tankYd <= WAIT_WALK_YD : WaitInReach(tankYd); }
 
+    /// While the puller of a gather draws or walks on to a `Party` stand, the party goes with it: the members' point is the newest of its
+    /// trail this far behind it, chosen again once the puller walked `TRAIL_STEP_YD` on or, standing, is `FOLLOW_KEEP_YD` away. The party of a
+    /// logged key runs two seconds behind its tank, 8 to 20 yd, among the creatures that chase it.
+    constexpr float FOLLOW_BACK_YD = 8.0f;
+    constexpr float FOLLOW_KEEP_YD = 15.0f;
+    constexpr bool KeepsFollow(float tankYd, bool tankWalks) { return tankYd <= (tankWalks ? FOLLOW_BACK_YD + TRAIL_STEP_YD : FOLLOW_KEEP_YD); }
+    /// A drawn creature keeps the members off a point of the trail only when it does not go for the puller: one that does runs past them.
+    constexpr bool BarsFollow(bool goesForPuller, float creatureYd, float keepYd) { return !goesForPuller && creatureYd < keepYd; }
+    /// How much of the margin round an undrawn creature that stands a point the puller itself walked over may lack: the creature did not notice it.
+    constexpr float FOLLOW_MARGIN_LESS_YD = 1.5f;
+    /// A member this far from its point cuts off a bend of the puller's trail by its own way where that passes no undrawn creature and saves this much.
+    constexpr float FOLLOW_SHORT_YD = 12.0f;
+    constexpr float FOLLOW_SAVES_YD = 8.0f;
+    constexpr bool LooksForShortWay(float trailYd, float straightYd) { return trailYd >= FOLLOW_SHORT_YD && trailYd - straightYd >= FOLLOW_SAVES_YD; }
+    /// One this far from it spends a speed spell on the way.
+    constexpr float FOLLOW_SPEED_YD = 15.0f;
+    /// Where the member goes on: behind the puller, also on its walk to the stand while the puller is the nearer one to it (\a pullerStandYd,
+    /// \a memberStandYd) and has not reached it (\a stands). A puller that comes back past its members is met at the stand.
+    constexpr bool GoesWithPuller(bool followSet, bool regroups, bool stands, float pullerStandYd, float memberStandYd)
+    {
+        return followSet && !stands && (!regroups || pullerStandYd < memberStandYd);
+    }
+
     /// The newest of the trail's points from \a first on that lies at least \a backYd from the tank and stands clear;
     /// \a count when none does. \a clear is asked only of points far enough back.
     template<typename YardsOf, typename ClearOf>
@@ -173,6 +196,10 @@ namespace BotPullChainRules
         }
         return from;
     }
+
+    /// The trail's point the walk to the stand leads up to: \a nearest, the one nearest the stand, unless the member is past it (\a from, the point it
+    /// stands at). The puller leads round then, and the member goes on behind it to the trail's end.
+    constexpr uint32 TrailTo(uint32 count, uint32 nearest, uint32 from) { return count && from > nearest ? count - 1 : nearest; }
 
     /// The trail point a member walks to next on its way to the wait point \a waitIdx: from the point it stands at (`TrailFrom`), the first
     /// one a step away; \a count: the wait point itself (no trail, the trail's end is in reach, or the member, \a waitYd from
@@ -305,9 +332,11 @@ namespace BotPullChainRules
 
     /// What the wait asks of the member's feet: walk to the point, stop following or chasing, or nothing.
     enum class WaitMove : uint8 { Walk, Settle, Stand };
-    constexpr WaitMove WaitMoveOf(float waitYd, bool chasesOrFollows)
+    /// A member that goes with the puller walks up to its point: one that stands a wait radius short of it falls that much farther behind.
+    constexpr float FOLLOW_AT_YD = 2.0f;
+    constexpr WaitMove WaitMoveOf(float waitYd, bool chasesOrFollows, bool goesWithPuller = false)
     {
-        return !AtWait(waitYd) ? WaitMove::Walk : chasesOrFollows ? WaitMove::Settle : WaitMove::Stand;
+        return waitYd > (goesWithPuller ? FOLLOW_AT_YD : MEMBER_YD) ? WaitMove::Walk : chasesOrFollows ? WaitMove::Settle : WaitMove::Stand;
     }
 
     // ---- the tagger -------------------------------------------------------------------------------------------------

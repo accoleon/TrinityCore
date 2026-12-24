@@ -175,6 +175,24 @@ namespace
         return way.Bodies;
     }
 
+    /// \a bodies for a member that goes with the puller of a draw: where the puller passed by unnoticed the member does (`BotWayRules::PassedRadius`).
+    std::vector<Body> PassedBodies(std::vector<Body> bodies, std::vector<Position> const& trail)
+    {
+        for (Body& body : bodies)
+        {
+            if (body.Walks())
+                continue;
+            float passedYd = std::numeric_limits<float>::max();
+            // The trail's first point is the gather's stop, where the puller need not have stood.
+            for (std::size_t i = 1; i < trail.size(); ++i)
+                passedYd = std::min(passedYd, trail[i].GetExactDist2d(body.Places[0].X, body.Places[0].Y));
+            // The wider berth round a creature on no pull is not kept either: the walk behind the puller is the party's way past it.
+            body.Radius -= body.Unplanned ? BotCorridorRules::UNPLANNED_MARGIN_YD : 0.0f;
+            body.Radius = BotWayRules::PassedRadius(body.Radius, body.Radius - body.Margin(), passedYd);
+        }
+        return bodies;
+    }
+
     Creature* CreatureOf(Player* bot, uint64 spawnId)
     {
         auto const range = bot->GetMap()->GetCreatureBySpawnIdStore().equal_range(spawnId);
@@ -482,13 +500,14 @@ bool BotWayOrders::Owns(Player* bot)
     if (own && errand != member.Errand)
         return Release(bot, run, member, "errand");
 
+    std::vector<Position> const* const followed = puller ? nullptr : BotPullChainOrders::FollowedTrail(bot->GetGUID(), run);
     bool const walking = bot->movespline->Initialized() && !bot->movespline->Finalized() && !bot->movespline->isParabolic();
     if ((!own || member.Out || member.Holds) && getMSTimeDiff(member.OutTestMs, now) >= TEST_MS)
     {
         member.OutTestMs = now;
         std::vector<Body> const& round = Bodies(bot, run, now);
-        if (WalksOut(*entry.Controller(), bot, run, member,
-            PassesNarrow(member, now) ? BotWayRules::Narrowed(round, BotCorridorRules::UNPLANNED_MARGIN_YD) : round, now, walking, errand != 0))
+        if (WalksOut(*entry.Controller(), bot, run, member, followed ? PassedBodies(round, *followed)
+            : PassesNarrow(member, now) ? BotWayRules::Narrowed(round, BotCorridorRules::UNPLANNED_MARGIN_YD) : round, now, walking, errand != 0))
             return true;
         if (own && !member.SinceMs)
             return false;
@@ -562,10 +581,12 @@ bool BotWayOrders::Owns(Player* bot)
         if (!own && !goal && LeadsAlongCorridor(bot, run, member, others, errand, now))
             return true;
     }
-    bool const narrow = !puller && PassesNarrow(member, now);
-    if (narrow)
+    bool const narrow = !puller && !followed && PassesNarrow(member, now);
+    if (followed)
+        others = PassedBodies(unpulled, *followed);
+    else if (narrow)
         others = BotWayRules::Narrowed(unpulled, BotCorridorRules::UNPLANNED_MARGIN_YD);
-    std::vector<Body> const& bodies = puller || narrow ? others : unpulled;
+    std::vector<Body> const& bodies = puller || followed || narrow ? others : unpulled;
     if (bodies.empty())
         return own ? Release(bot, run, member, "clear") : false;
     auto const counts = CountsFor(bot, member, now);
@@ -704,7 +725,7 @@ bool BotWayOrders::Owns(Player* bot)
             return walk("trail", (*it)[0], (*it)[1], z, BotWayRules::MARGIN_YD);
     }
     // Nor does the tank's trail lead past it at the wider berth: the walk is issued again and looked at with the nearer one.
-    if (!puller && !narrow && blocker.Unplanned && !blocker.Walks() && first.AtYd <= BotWayRules::HOLD_YD)
+    if (!puller && !followed && !narrow && blocker.Unplanned && !blocker.Walks() && first.AtYd <= BotWayRules::HOLD_YD)
     {
         member.NarrowMs = now ? now : 1;
         return Release(bot, run, member, "narrow", &blocker);

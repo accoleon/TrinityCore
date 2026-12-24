@@ -1,0 +1,5 @@
+chw2.sqlite -20..+0: tank yd/s median 8.3 | yd to tank (quartiles, p90) 12/16/22/29 | seconds behind on its line 2/2/3/15 | yd beside its line 1/2/3/6 | moving 0.77 | seconds with a strike 0.58, of them moving 0.62
+chw2.sqlite +0..+10: tank yd/s median 7.8 | yd to tank (quartiles, p90) 14/20/27/32 | seconds behind on its line 2/2/4/5 | yd beside its line 1/1/2/3 | moving 0.87 | seconds with a strike 0.24, of them moving 0.81
+chw2.sqlite +10..+20: tank yd/s median 7.2 | yd to tank (quartiles, p90) 18/27/39/53 | seconds behind on its line 3/4/6/8 | yd beside its line 1/1/2/3 | moving 0.83 | seconds with a strike 0.62, of them moving 0.76
+chw2.sqlite +20..+30: tank yd/s median 4.8 | yd to tank (quartiles, p90) 9/13/38/65 | seconds behind on its line 2/6/8/10 | yd beside its line 1/1/2/5 | moving 0.59 | seconds with a strike 0.76, of them moving 0.52
+chw2.sqlite +30..+40: tank yd/s median 2.6 | yd to tank (quartiles, p90) 10/16/30/58 | seconds behind on its line 2/4/9/12 | yd beside its line 1/2/3/8 | moving 0.64 | seconds with a strike 0.77, of them moving 0.60

@@ -533,7 +533,9 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
     // A tank that a cast area is about to strike leaves it at once: its creatures follow it out.
     bool const escape = tank && !target && urgent && !strcmp(why, "area_escape");
     // A gather tagger's walk to its creature starts before the party's fight reaches it.
-    bool const tag = !tank && !target && !strcmp(why, "tag");
+    // So does a member's walk behind the puller; it spends speed alone, a leap off the puller's trail lands beside what is not drawn.
+    bool const follow = !tank && !target && !strcmp(why, "follow");
+    bool const tag = follow || (!tank && !target && !strcmp(why, "tag"));
     if (char const* const gate = target ? (tank ? nullptr : !me->IsInCombat() ? "bot_out_of_combat"
             : !target->IsInCombat() ? "victim_out_of_combat" : nullptr)
         : gather || escape || tag || only ? nullptr : tank ? "tank_point" : !me->IsInCombat() ? "bot_out_of_combat" : nullptr)
@@ -648,6 +650,11 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
         }
         bool const speed = row.Kind == WalkAbilityKind::SelfSpeed || row.Kind == WalkAbilityKind::GroupSpeed
             || row.Kind == WalkAbilityKind::GroundSpeed;
+        if (follow && !speed)
+        {
+            NoteWalkSkip(i, "not_applicable", yd);
+            continue;
+        }
         if ((speed ? walkLeft : yd) < (urgent ? std::min(row.MinYd, URGENT_WALK_MIN_YD) : row.MinYd))
         {
             NoteWalkSkip(i, "short", speed ? walkLeft : yd);
@@ -990,6 +997,12 @@ void BotAI::UseTagWalkAbility(Player* bot, float x, float y, float z)
 {
     if (BotAI* const ai = bot ? dynamic_cast<BotAI*>(bot->GetAI()) : nullptr)
         ai->UseWalkAbility(x, y, z, "tag", false, nullptr);
+}
+
+void BotAI::UseFollowWalkAbility(Player* bot, float x, float y, float z)
+{
+    if (BotAI* const ai = bot ? dynamic_cast<BotAI*>(bot->GetAI()) : nullptr)
+        ai->UseWalkAbility(x, y, z, "follow", false, nullptr);
 }
 
 bool BotAI::UseGatherWalkAbility(Player* bot, float x, float y, float z, bool regroup, float drawLeftSec, bool lastLeg)

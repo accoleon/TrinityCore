@@ -1,0 +1,13 @@
+tree 84135c0970c1
+$ tests "[botpullchain],[botway]"
+Filters: [botpullchain],[botway]
+Randomness seeded to: 3129236404
+===============================================================================
+All tests passed (172 assertions in 24 test cases)
+
+$ tests
+Randomness seeded to: 1544712810
+rotation files parsed: strategy rows 54, shared 19, targeting 6; empower rules needing spell data (not checked offline): 2; rows with an interrupt rule 34
+===============================================================================
+All tests passed (763576 assertions in 1365 test cases)
+

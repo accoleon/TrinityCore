@@ -1,0 +1,74 @@
+== lq13
+key 1 clock 897 stand 29 arrived 34 stops [(26, 'shelter', 100)] end [(33, 'shelter')] none/walks:119 way-lane walked/walks/12195022:37 way-lane into/walks/12195022:8 chain stand/walks:7
+key 2 clock 811 stand 30 arrived 44 stops [(23, 'tank_health', 33), (27, 'shelter', 81)] end [(38, 'shelter')] chain follows/walks:74 way-lane walked/walks/12195022:45 chain stand/walks:27 way-lane into/walks/12195022:8
+key 3 clock 830 stand 25 arrived 64 stops [(5, 'tank_health', 44), (21, 'shelter', 89)] end [(25, 'shelter')] gather over, walks/fights itself/walks:108 chain follows/walks:47 chain stand/walks:43 chain stand (not nearer the stand)/walks:25
+key 4 clock 840 stand 25 arrived 64 stops [(5, 'tank_health', 35), (21, 'shelter', 88)] end [(25, 'shelter')] gather over, walks/fights itself/walks:80 chain follows/walks:56 chain stand/walks:46 chain stand (not nearer the stand)/walks:30
+key 5 clock 798 stand 23 arrived 70 stops [(23, 'tank_health', 37)] end [(24, 'tank_health')] none/walks:89 gather over, walks/fights itself/walks:36 way-lane walked/walks/12195002:22 way-lane corridor/walks/12195002:18
+key 6 clock 771 stand 26 arrived 67 stops [(22, 'shelter', 93), (63, 'shelter', 100)] end [(30, 'shelter')] chain follows/walks:61 way-lane walked/walks/12195022:59 gather over, walks/fights itself/walks:33 chain follows/stands:32
+key 7 clock 898 stand 23 arrived 35 stops [(23, 'hazard_edge', 92)] end [(24, 'shelter')] chain follows/walks:74 way-lane walked/walks/12195022:36 gather over, walks/fights itself/walks:9 way-lane hold/stands/12195022:7
+key 8 clock 784 stand 30 arrived 42 stops [(22, 'tank_health', 44), (27, 'shelter', 49)] end [(38, 'shelter')] chain follows/walks:108 chain stand/walks:49 chain stand/stands:6 gather over, walks/fights itself/walks:5
+member-seconds 2311 over 20 yd 1597
+  420 6 keys chain follows walks 
+  279 8 keys gather over, walks/fights itself walks 
+  208 2 keys none walks 
+  177 4 keys way-lane walked walks 12195022
+  176 6 keys chain stand walks 
+   55 2 keys chain stand (not nearer the stand) walks 
+   40 5 keys chain follows stands 
+   39 3 keys way-lane trail walks 12195022
+   33 4 keys gather over, walks/fights itself stands 
+   27 4 keys way-lane into walks 12195022
+   23 4 keys way-lane hold stands 12195022
+   22 3 keys way-lane corridor walks 12195022
+   22 1 keys way-lane walked walks 12195002
+   20 5 keys way-lane hold walks 12195022
+   20 5 keys chain stand stands 
+   18 1 keys way-lane corridor walks 12195002
+== snow14
+key 1 clock 147 stand 25 arrived 27 stops [(25, 'hazard_edge', 74)] end [(33, 'shelter')] chain follows/walks:125 way-lane walked/walks/12195022:4 way-lane hold_pocket/stands/12195022:2 way-lane hold_pocket/walks/12195022:2
+key 2 clock 146 stand 17 arrived 23 stops [(17, 'hazard_edge', 88), (37, 'tank_health', 43)] end [(18, 'shelter')] chain follows/walks:61 way-lane walked/walks/12195022:30 way-lane hold/walks/12195022:7 none/stands:6
+key 3 clock 139 stand 12 arrived 25 stops [(12, 'hazard_edge', 85), (40, 'tank_health', 45)] end [(16, 'shelter')] chain follows/walks:85 gather over, walks/fights itself/stands:8 way-lane walked/walks/12195022:4 chain wait_point/walks:3
+key 4 clock 138 stand 35 arrived 41 stops [(28, 'shelter', 75)] end [(58, 'shelter')] chain follows/walks:127 chain stand/walks:36 chain follows/stands:6 chain stand/stands:5
+key 5 clock 130 stand 28 arrived 61 stops [(20, 'tank_health', 17), (24, 'shelter', 69)] end [(28, 'shelter')] chain follows/walks:94 way-lane into/stands/12195022:23 way-lane walked/walks/12195022:19 chain stand/walks:19
+key 6 clock 119 stand 30 arrived 63 stops [(25, 'tank_health', 42), (27, 'shelter', 76)] end [(31, 'shelter')] chain follows/walks:129 chain stand/walks:22 gather over, walks/fights itself/stands:22 gather over, walks/fights itself/walks:19
+key 7 clock 131 stand 29 arrived 40 stops [(26, 'shelter', 86)] end [(37, 'shelter')] chain follows/walks:122 chain stand/walks:30 chain stand/stands:10 gather over, walks/fights itself/walks:7
+key 8 clock 153 stand 17 arrived 24 stops [(17, 'hazard_edge', 66)] end [(18, 'shelter')] chain follows/walks:75 way-lane walked/walks/12195022:40 way-lane hold/stands/12195022:9 way-lane hold/walks/12195022:4
+member-seconds 1856 over 20 yd 1261
+  818 8 keys chain follows walks 
+  107 4 keys chain stand walks 
+  100 6 keys way-lane walked walks 12195022
+   45 5 keys gather over, walks/fights itself walks 
+   30 2 keys gather over, walks/fights itself stands 
+   29 8 keys chain follows stands 
+   23 1 keys way-lane into stands 12195022
+   17 4 keys way-lane hold walks 12195022
+   17 3 keys way-lane hold stands 12195022
+   17 3 keys chain stand stands 
+   13 2 keys none stands 
+   10 1 keys way-lane into walks 12195022
+    9 3 keys chain wait_point walks 
+    7 4 keys way-lane floor walks 12195022
+    6 4 keys way-lane trail walks 12195022
+    5 4 keys way-lane hold_pocket walks 12195022
+== /tmp/chw1.sqlite
+key 1 clock 123 stand 22 arrived 23 stops [(22, 'hazard_edge', 79)] end [(30, 'shelter')] chain follows/walks:113 way-lane floor/walks/12195022:2 none/stands:1 none/walks:1
+key 2 clock 135 stand 10 arrived 16 stops [(10, 'hazard_edge', 100), (58, 'shelter', 100)] end [(17, 'shelter')] chain follows/walks:38 way-lane hold_pocket/walks/12195022:2 way-lane walked/walks/12195022:2 way-lane corridor/walks/12195022:1
+key 3 clock 137 stand 32 arrived 38 stops [(25, 'tank_health', 44), (29, 'shelter', 100)] end [(40, 'shelter')] chain follows/walks:133 chain follows/stands:5
+key 4 clock 143 stand 17 arrived 21 stops [(17, 'hazard_edge', 96), (61, 'shelter', 100)] end [(19, 'shelter')] chain follows/walks:71 none/stands:6 chain wait_point/stands:1 gather over, walks/fights itself/walks:1
+key 5 clock 135 stand 31 arrived 31 stops [(21, 'tank_health', 42), (27, 'shelter', 91)] end [(39, 'shelter')] chain follows/walks:102 way-lane floor/walks/12195022:2 way-lane hold_pocket/stands/12195022:1 way-lane hold_pocket/walks/12195022:1
+key 6 clock 147 stand 33 arrived 38 stops [(20, 'tank_health', 30), (29, 'shelter', 100)] end [(59, 'shelter')] chain follows/walks:84 way-lane floor/walks/12195022:2 chain follows/stands:2
+key 7 clock 150 stand 13 arrived 14 stops [(13, 'hazard_edge', 100), (57, 'shelter', 100)] end [(15, 'shelter')] chain follows/walks:68 chain follows/stands:1 way-lane floor/walks/12195022:1
+key 8 clock 135 stand 34 arrived 42 stops [(21, 'tank_health', 39), (30, 'shelter', 100)] end [(40, 'shelter')] chain follows/walks:114 chain follows/stands:17 gather over, walks/fights itself/walks:3
+member-seconds 1532 over 20 yd 777
+  723 8 keys chain follows walks 
+   25 4 keys chain follows stands 
+    7 2 keys none stands 
+    7 4 keys way-lane floor walks 12195022
+    4 2 keys gather over, walks/fights itself walks 
+    3 2 keys way-lane hold_pocket walks 12195022
+    3 2 keys way-lane walked walks 12195022
+    1 1 keys none walks 
+    1 1 keys way-lane corridor walks 12195022
+    1 1 keys chain wait_point stands 
+    1 1 keys gather over, walks/fights itself stands 
+    1 1 keys way-lane hold_pocket stands 12195022

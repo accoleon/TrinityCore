@@ -1,0 +1,40 @@
+== lq13
+1 deaths 0 dead by 300 s 40 party 2.00 M/s | begin 7 contact 13 stand 32 dead80 104 dead 114 pack 18 yd 33 | begin 136 contact 152 stand 159 dead80 230 dead 246 pack 11 yd 29
+2 deaths 0 dead by 300 s 41 party 2.02 M/s | begin 7 contact 13 stand 36 dead80 101 dead 112 pack 18 yd 23 | begin 139 contact 140 stand 153 dead80 187 dead 244 pack 7 yd 27
+3 deaths 0 dead by 300 s 38 party 1.99 M/s | begin 7 contact 12 stand 30 dead80 112 dead 116 pack 17 yd 31 | begin 136 contact 139 stand 148 dead80 176 dead 229 pack 7 yd 27
+4 deaths 0 dead by 300 s 40 party 2.15 M/s | begin 7 contact 12 stand 34 dead80 91 dead 103 pack 18 yd 35 | begin 131 contact 147 stand 145 dead80 169 dead 221 pack 5 yd 29
+5 deaths 0 dead by 300 s 36 party 2.21 M/s | begin 7 contact 13 stand 33 dead80 130 dead 138 pack 18 yd 34 | begin 152 contact 167 stand 172 dead80 280 dead 301 pack 12 yd 30
+6 deaths 1 dead by 300 s 42 party 2.18 M/s | begin 7 contact 12 stand 30 dead80 110 dead 119 pack 17 yd 33
+7 deaths 0 dead by 300 s 38 party 2.01 M/s | begin 7 contact 13 stand 31 dead80 112 dead 117 pack 18 yd 26 | begin 130 contact 145 stand 148 dead80 174 dead 234 pack 7 yd 40 | begin 155 contact 155 stand 164 dead80 250 dead 256 pack 5 yd 30
+8 deaths 0 dead by 300 s 36 party 2.00 M/s | begin 7 contact 12 stand 29 dead80 104 dead 115 pack 16 yd 32 | begin 136 contact 144 stand 159 dead80 225 dead 238 pack 11 yd 26
+== /tmp/chw3.sqlite
+1 deaths 0 dead by 300 s 39 party 2.02 M/s | begin 7 contact 12 stand 34 dead80 114 dead 117 pack 19 yd 24
+2 deaths 0 dead by 300 s 37 party 2.06 M/s | begin 7 contact 12 stand 30 dead80 97 dead 98 pack 19 yd 24 | begin 100 contact 119 stand 127 dead80 199 dead 205 pack 12 yd 48
+3 deaths 1 dead by 300 s 39 party 2.00 M/s | begin 7 contact 13 stand 31 dead80 106 dead 110 pack 19 yd 20 | begin 110 contact 129 stand 136 dead80 213 dead 218 pack 11 yd 24
+4 deaths 0 dead by 300 s 37 party 2.00 M/s | begin 7 contact 12 stand 45 dead80 103 dead 116 pack 19 yd 17 | begin 109 contact 124 stand 131 dead80 205 dead 211 pack 12 yd 32
+5 deaths 2 dead by 300 s 31 party 2.46 M/s | begin 7 contact 13 stand 36 dead80 190 dead 191 pack 19 yd 20 | begin 196 contact 216 stand 224 dead80 311 dead 349 pack 13 yd 26
+6 deaths 6 dead by 300 s 42 party 1.69 M/s | begin 7 contact 12 stand 28 dead80 112 dead 114 pack 19 yd 24 | begin 114 contact 126 stand 131 dead80 181 dead 181 pack 13 yd 24
+7 deaths 0 dead by 300 s 36 party 1.96 M/s | begin 7 contact 12 stand 30 dead80 104 dead 105 pack 19 yd 22 | begin 103 contact 121 stand 128 dead80 187 dead 199 pack 12 yd 26
+8 deaths 0 dead by 300 s 40 party 2.13 M/s | begin 7 contact 12 stand 31 dead80 108 dead 112 pack 19 yd 27 | begin 112 contact 127 stand 135 dead80 211 dead 218 pack 11 yd 39
+-- /tmp/chw3.sqlite against lq13
+deaths                 0.1     1.1 0.323
+dead by 300 s         38.9    37.6 0.457
+party M/s              2.1     2.0 0.686
+gather 1 contact      12.4    12.1 0.329
+gather 1 stand        31.9    32.9 0.724
+gather 1 dead80      108.0   116.8 0.622
+gather 1 dead        116.8   120.4 0.919
+gather 1 pack         17.5    19.0 0.000
+gather 1 yards        30.9    22.3 0.002
+gather 2 contact     147.5   137.2 0.554
+gather 2 stand       154.7   144.5 0.561
+gather 2 dead80      205.9   215.1 0.679
+gather 2 dead        244.8   225.8 0.457
+gather 2 pack          8.6    12.0 0.016
+gather 2 yards        29.8    31.3 0.732
+gather 3 contact     155.1     0.0 nan
+gather 3 stand       164.2     0.0 nan
+gather 3 dead80      249.7     0.0 nan
+gather 3 dead        256.4     0.0 nan
+gather 3 pack          5.0     0.0 nan
+gather 3 yards        30.4     0.0 nan

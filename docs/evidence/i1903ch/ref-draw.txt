@@ -1,0 +1,5 @@
+logs -20..+0: tank yd/s median 5.5 | yd to tank (quartiles, p90) 5/8/18/30 | seconds behind on its line 0/2/2/4 | yd beside its line 1/2/3/8 | moving 0.57 | seconds with a strike 0.52, of them moving 0.38
+logs +0..+10: tank yd/s median 9.0 | yd to tank (quartiles, p90) 14/23/33/48 | seconds behind on its line 0/2/2/4 | yd beside its line 2/5/15/45 | moving 0.95 | seconds with a strike 0.21, of them moving 0.91
+logs +10..+20: tank yd/s median 5.7 | yd to tank (quartiles, p90) 8/14/19/25 | seconds behind on its line 0/2/3/4 | yd beside its line 2/4/7/13 | moving 0.60 | seconds with a strike 0.74, of them moving 0.62
+logs +20..+30: tank yd/s median 8.6 | yd to tank (quartiles, p90) 11/20/30/42 | seconds behind on its line 1/2/4/6 | yd beside its line 2/3/6/10 | moving 0.76 | seconds with a strike 0.88, of them moving 0.75
+logs +30..+40: tank yd/s median 7.7 | yd to tank (quartiles, p90) 7/20/28/37 | seconds behind on its line 1/2/4/6 | yd beside its line 2/3/5/7 | moving 0.79 | seconds with a strike 0.86, of them moving 0.77

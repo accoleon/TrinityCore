@@ -360,6 +360,15 @@ TEST_CASE("Way: who leaves the reach of a creature that waits", "[botway]")
     CHECK_FALSE(LeavesReach(false, false, false, true, false));
 }
 
+TEST_CASE("Way: a member behind the puller passes a creature where the puller passed it", "[botway]")
+{
+    // reach 16.5 with margins of 5: the puller passed at 19
+    CHECK(PassedRadius(21.5f, 16.5f, 19.0f) == Catch::Approx(18.5f));
+    // never inside the creature's own reach, never wider than the lane's radius
+    CHECK(PassedRadius(21.5f, 16.5f, 10.0f) == Catch::Approx(17.0f));
+    CHECK(PassedRadius(21.5f, 16.5f, 60.0f) == Catch::Approx(21.5f));
+}
+
 TEST_CASE("Way: a member with no way round a creature on no pull passes it at the margin round any other", "[botway]")
 {
     constexpr float AGGRO = 16.5f, EXTRA = 3.0f;

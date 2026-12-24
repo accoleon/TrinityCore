@@ -1098,6 +1098,8 @@ public:
     static bool UseGatherWalkAbility(Player* bot, float x, float y, float z, bool regroup, float drawLeftSec, bool lastLeg);
     /// A speed ability of the gather's tagger on its walk to its creature at (\a x, \a y, \a z).
     static void UseTagWalkAbility(Player* bot, float x, float y, float z);
+    /// A speed ability of a member that fell behind the puller of a draw, on its walk to (\a x, \a y, \a z).
+    static void UseFollowWalkAbility(Player* bot, float x, float y, float z);
 private:
 public:
     /// True while the bot walks out of an encounter cast aimed at it (`UpdateEncounterWalkOut`).

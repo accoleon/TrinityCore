@@ -70,20 +70,27 @@ namespace BotPullChain
         bool ChainFighting = false;
         uint32 ChainWaitIdx = 0;
         uint32 ChainWaitMs = 0;
-        /// The newest clear point of the trail behind the puller of a `Party` stand's gather, where the members go with it until they leave
-        /// for the stand; of this gather only while FollowSet.
+        /// The newest clear point of the trail behind the puller, where the members go with it while it draws, and to a `Party` stand until it is there or
+        /// comes back past them; of this gather only while FollowSet.
         Position FollowPos;
         bool FollowSet = false;
+        uint32 FollowIdx = 0;
+        uint32 FollowMs = 0;
+        uint64 FollowHeldBy = 0;     // what kept the members' point far behind the puller when a row was last written: a spawn, 1 for ground, 0 nothing
         /// Each member's wait (`BotPullChainOrders::MemberWaitOf`): which point it was last (a row is written when it changes), and its
         /// own way to the stand off the tank's trail, in yards (negative: it takes the trail), looked at \a WayMs.
+        enum class MemberAt : uint8 { None, WaitPoint, Stays, Stand, Follows };
         struct MemberWay
         {
-            uint8 At = 0;
+            MemberAt At = MemberAt::None;
             float OwnYd = -1.0f;
             uint32 WayMs = 0;
             Position Step;              // the point of its own way it walks to next
             uint32 PullerMs = 0;        // its way to the puller was looked at then; it walks to PullerStep while ToPuller
             bool ToPuller = false;
+            uint32 ShortMs = 0;         // its own way to the point behind the puller was looked at then: ShortYd long (negative: it takes the trail)
+            float ShortYd = -1.0f;
+            Position ShortStep;
             Position PullerStep;
         };
         std::map<ObjectGuid, MemberWay> MemberWait;   // bot-state: owner State

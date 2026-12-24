@@ -370,3 +370,36 @@ TEST_CASE("BotPullChainRules: a member's next trail point is one that lasting gr
     CHECK(DryTrailPoint(4, 9, covers(4, 9)) == 4);    // all of them: the walk crosses after its hold
     STATIC_REQUIRE(BotPullChainRules::GROUND_HOLD_MS < 5000);
 }
+
+TEST_CASE("Pull chain: the party goes with the puller", "[botpullchain]")
+{
+    REQUIRE(KeepsFollow(11.0f, true));
+    REQUIRE_FALSE(KeepsFollow(11.5f, true));
+    REQUIRE(KeepsFollow(15.0f, false));
+    // A creature that runs after the puller passes the members, one loose among them does not.
+    REQUIRE_FALSE(BarsFollow(true, 1.0f, 12.0f));
+    REQUIRE(BarsFollow(false, 11.0f, 12.0f));
+    REQUIRE_FALSE(BarsFollow(false, 12.0f, 12.0f));
+    // While it draws, wherever the stand lies; on the walk to the stand only behind it.
+    REQUIRE(GoesWithPuller(true, false, false, 200.0f, 180.0f));
+    REQUIRE(GoesWithPuller(true, true, false, 180.0f, 200.0f));
+    REQUIRE_FALSE(GoesWithPuller(true, true, false, 60.0f, 20.0f));
+    REQUIRE_FALSE(GoesWithPuller(true, true, true, 0.0f, 20.0f));
+    REQUIRE_FALSE(GoesWithPuller(false, false, false, 180.0f, 200.0f));
+    // A bend of the trail is cut off where that saves a walk.
+    REQUIRE(LooksForShortWay(40.0f, 25.0f));
+    REQUIRE_FALSE(LooksForShortWay(28.0f, 25.0f));
+    REQUIRE_FALSE(LooksForShortWay(11.0f, 2.0f));
+    // A trail whose begin lies nearer the stand than the member's own point is not walked back.
+    REQUIRE(TrailTo(80, 28, 60) == 79);
+    REQUIRE(TrailTo(80, 79, 60) == 79);
+    REQUIRE(TrailTo(80, 60, 60) == 60);
+    REQUIRE(TrailTo(0, 0, 0) == 0);
+}
+
+TEST_CASE("Pull chain: a member behind the puller walks up to its point", "[botpullchain]")
+{
+    REQUIRE(WaitMoveOf(5.0f, false) == WaitMove::Stand);
+    REQUIRE(WaitMoveOf(5.0f, false, true) == WaitMove::Walk);
+    REQUIRE(WaitMoveOf(1.5f, false, true) == WaitMove::Stand);
+}

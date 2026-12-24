@@ -95,7 +95,8 @@ public:
     static void PartyWait(Player* bot, Run& run);
     /// Whether a member standing at \a x, \a y, \a z is outside every creature's aggro radius that does not fight the
     /// party (the chain's un-engaged creatures included).
-    static bool PointClear(Player* bot, Run const& run, float x, float y, float z, std::vector<ObjectGuid> const* exclude = nullptr);
+    static bool PointClear(Player* bot, Run const& run, float x, float y, float z, std::vector<ObjectGuid> const* exclude = nullptr,
+        float lessYd = 0.0f, uint64* by = nullptr);
     /// Ends the gather: the pack becomes what fights the party, and the chain is fought from here on.
     static void End(Player* bot, Run& run, uint32 now, char const* reason);
     /// The preference of \a bot's ranged tag (0 first; the list's size: none), the stand tagger's choice
@@ -120,10 +121,16 @@ public:
     static Position MemberWaitOf(Player* bot, Run& run);
     /// The yards of \a bot's own walked way to \a stand when it takes it (`BotPullChainRules::TakesOwnWay`), else -1; \a step: the point
     /// of it the member walks to next.
-    static float OwnWayYd(Player* bot, Run const& run, Position const& stand, float trailYd, Position& step);
+    static float OwnWayYd(Player* bot, Run const& run, Position const& stand, float trailYd, Position& step,
+        float clearYd = BotPullChainRules::OWN_WAY_STAND_YD);
+    /// Looks for \a bot's own way to the point behind the puller where the trail there bends (`BotPullChainRules::LooksForShortWay`).
+    static void ShortWay(Player* bot, Run& run);
 
     /// How long \a run's gather has run at \a now.
     static BotPullChainRules::GatherClock ClockOf(Run const& run, uint32 now);
+
+    /// The puller's trail while the member \a bot goes with it along that trail, null otherwise.
+    static std::vector<Position> const* FollowedTrail(ObjectGuid bot, Run const& run);
 
 private:
     /// The puller of \a run while a prison holds it; null for itself.

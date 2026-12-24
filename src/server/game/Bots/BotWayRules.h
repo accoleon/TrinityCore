@@ -147,6 +147,14 @@ namespace BotWayRules
         float Margin() const { return Walks() ? PATROL_MARGIN_YD : MARGIN_YD; }
     };
 
+    /// The radius of a standing creature for a member that goes with the puller of a draw: where the puller walked by nearer than the margins
+    /// round the creature's own reach (\a passedYd, its nearest point) and was not noticed, the member walks by too.
+    constexpr float PASSED_YD = 0.5f;
+    inline float PassedRadius(float radius, float reachYd, float passedYd)
+    {
+        return std::min(radius, std::max(reachYd + PASSED_YD, passedYd - PASSED_YD));
+    }
+
     /// A member with no way round a creature on no pull passes it at its reach and the margin round any other for this long: the wider berth is
     /// for a walk that has the room.
     constexpr uint32 NARROW_MS = 10000;
