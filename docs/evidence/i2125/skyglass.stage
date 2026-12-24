@@ -1,0 +1,20 @@
+# Three level 86 bots holding quest 90470 at the cave entrance: a melee and a ranged bot on the Zygor route,
+# one bot on the RestedXP route.
+defaults
+  level 86
+  goal questing
+  quests rewarded 90467 90468 90469
+  quest 90470 held
+  at 2694 1191.4 -1734.7 1127.4
+
+bot Skymelee human male warrior arms
+  gear provision dps normal
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Harandar (Full Zone)" step 224
+
+bot Skyranged human female mage frost
+  gear provision dps normal
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Harandar (Full Zone)" step 224
+
+bot Skyrested human male paladin retribution
+  gear provision dps normal
+  route "RestedXP Midnight\a) The Legend of Aln'sharan (A)" step 9
