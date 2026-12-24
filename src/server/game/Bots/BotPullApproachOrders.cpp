@@ -1783,6 +1783,14 @@ void BotPullApproachOrders::Collapse(BotOrder::Board& board, Player* tank, Run& 
         for (ObjectGuid const& guid : run.Pack)
             if (Creature* const creature = ObjectAccessor::GetCreature(*tank, guid); creature && creature != boss)
                 pack.push_back(creature);
+        // What an earlier fight left on the party comes to the boss too.
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player* const member = reference.GetSource(); member && member->IsInMap(tank))
+                for (auto const& [guid, combat] : member->GetCombatManager().GetPvECombatRefs())
+                    if (Creature* const creature = combat->GetOther(member)->ToCreature(); creature && creature != boss && creature->IsAlive()
+                        && !creature->IsControlledByPlayer() && BotDungeonMgr::AnswersFight(creature)
+                        && std::find(pack.begin(), pack.end(), creature) == pack.end())
+                        pack.push_back(creature);
         BotControllerRef const controller = BotControllerRef::OfObject(tank);
         BotDungeonPrepRules::BossDemand const demand = controller ? BotGatherCapacity::DemandOf(*controller, tank, run, boss, pack) : BotDungeonPrepRules::BossDemand();
         goesOn = BotCarryRules::GoesOnToBoss(pullable, loose, BotDungeonPrepRules::HealerTakesBoss(mana, demand),
