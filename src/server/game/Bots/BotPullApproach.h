@@ -220,9 +220,12 @@ namespace BotPullApproach
 
     /// Whether the puller stops drawing because \a joined creatures that are no part of the gather fight along: \a chance, of a death in the fight of
     /// all that fights and the \a undrawn creatures still to draw, is past \a limit. Drawing nobody more is all it can still do about them.
-    constexpr bool StopsForJoined(std::size_t joined, std::size_t undrawn, double chance, double limit)
+    /// Joined creatures of less than JOINED_SHARE of the gather's health (\a healthShare, both as they stand) never do: a stray creature, or the last ones
+    /// of the fight before it that came along, change little of a gather the guide plans, and a gather in parts loses its stand and the haste.
+    constexpr double JOINED_SHARE = 0.25;
+    constexpr bool StopsForJoined(std::size_t joined, std::size_t undrawn, double healthShare, double chance, double limit)
     {
-        return joined > 0 && undrawn > 0 && chance > limit;
+        return joined > 0 && undrawn > 0 && healthShare >= JOINED_SHARE && chance > limit;
     }
     /// Whether that ends the gather where the puller stands, to be decided again beside what joined: nothing of it is drawn yet (\a drew), and
     /// the walk to its stand leads through the packs it leaves out.

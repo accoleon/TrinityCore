@@ -146,6 +146,8 @@ namespace BotLustSchedule
     /// pace 1): it stands before a use now would be over, and the fight now holds none (\a nowNamed). The guide's haste pulls are where the
     /// logged parties spend the raid haste and their potions; no projected worth moves them.
     TC_GAME_API bool KeptForNamed(bool nowNamed, std::vector<Fight> const& later, double cooldownSec);
+    /// Whether a haste pull of the guide is left of the gather \a gather among \a pulls.
+    TC_GAME_API bool NamedAhead(uint32 gather, std::vector<Pull> const& pulls);
     /// \a config as the raid haste is weighed: it raises the damage of the whole party alike, so a fight is worth the damage a
     /// party deals in it. That is its damage on one creature at a boss, and the `HasteWorthExp`-th power of the count in a pack
     /// (the exponent over the party's own seconds in logged and in bot-played keystones).

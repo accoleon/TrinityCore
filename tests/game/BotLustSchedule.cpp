@@ -152,6 +152,10 @@ TEST_CASE("BotLustSchedule: the haste and the potions are kept for the pull the 
     CHECK_FALSE(KeptForNamed(false, later, later[1].InSec));
     CHECK_FALSE(KeptForNamed(true, later, C.SatedSec));
     CHECK_FALSE(KeptForNamed(false, { later[0], later[2] }, C.SatedSec));
+    // A stand with a part of the named pull's own gather.
+    CHECK(NamedAhead(1160, { named }));
+    CHECK_FALSE(NamedAhead(1100, { named }));
+    CHECK_FALSE(NamedAhead(0, { Pack(1, 0, 3) }));
 }
 
 TEST_CASE("BotLustSchedule: the boss the party fights takes a ready haste, not the fights behind it", "[BotLustSchedule]")

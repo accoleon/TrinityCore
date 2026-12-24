@@ -237,6 +237,11 @@ namespace BotLustSchedule
         return !nowNamed && std::any_of(later.begin(), later.end(), [&](Fight const& fight) { return fight.Named && fight.InSec < cooldownSec; });
     }
 
+    bool NamedAhead(uint32 gather, std::vector<Pull> const& pulls)
+    {
+        return gather && std::any_of(pulls.begin(), pulls.end(), [&](Pull const& pull) { return pull.Named && pull.Gather == gather; });
+    }
+
     Config HasteConfig(Config config)
     {
         config.BossWorth = config.HasteBossWorth;

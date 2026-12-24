@@ -909,6 +909,7 @@ namespace
         Group* const group = tank->GetGroup();
         std::vector<Creature*> fighting, undrawn;
         std::size_t joined = 0;
+        double joinedHealth = 0.0, ownHealth = 0.0;
         for (auto const& [spawnId, creature] : tank->GetMap()->GetCreatureBySpawnIdStore())
         {
             if (!creature || !creature->IsInWorld() || !creature->IsAlive())
@@ -917,21 +918,31 @@ namespace
             if (creature->IsInCombat() && BotDungeonMgr::FightsParty(creature, group) && IsFightableHostile(tank, creature))
             {
                 fighting.push_back(creature);
-                joined += own || run.Pull.Leftover.count(creature->GetGUID()) ? 0u : 1u;
+                if (own)
+                    ownHealth += double(creature->GetHealth());
+                else if (!run.Pull.Leftover.count(creature->GetGUID()))
+                {
+                    ++joined;
+                    joinedHealth += double(creature->GetHealth());
+                }
             }
             else if (own)
+            {
                 undrawn.push_back(creature);
+                ownHealth += double(creature->GetHealth());
+            }
         }
         if (joined <= run.Pull.WalkJoined)
             return false;
         run.Pull.WalkJoined = joined;
         double killSec = 0.0;
         BotGatherCapacity::EitherWay together;
+        double const share = ownHealth > 0.0 ? joinedHealth / ownHealth : 1.0;
         bool const fits = !undrawn.empty() && BotGatherCapacity::FitsBeside(controller, tank, run, fighting, undrawn, killSec, nullptr, nullptr, nullptr, &together);
-        bool const stops = !fits && BotPullApproach::StopsForJoined(joined, undrawn.size(), together.Chance, BotGatherProjection::MAX_DEATH_CHANCE);
+        bool const stops = !fits && BotPullApproach::StopsForJoined(joined, undrawn.size(), share, together.Chance, BotGatherProjection::MAX_DEATH_CHANCE);
         RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "joined").UInt("chain", run.Chain.ChainId).UInt("leg", run.Pull.WalkLegIdx)
             .UInt("joined", uint32(joined)).UInt("fighting", uint32(fighting.size())).UInt("undrawn", uint32(undrawn.size()))
-            .Real("chance", together.Chance).Real("proj_kill_s", killSec).Bool("stops", stops).Emit();
+            .Real("health_share", share).Real("chance", together.Chance).Real("proj_kill_s", killSec).Bool("stops", stops).Emit();
         return stops;
     }
 

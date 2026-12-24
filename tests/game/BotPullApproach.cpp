@@ -633,13 +633,16 @@ TEST_CASE("BotPullApproach: a short fall of the puller's health does not end its
 TEST_CASE("BotPullApproach: creatures that join a gather end its draw when the fight with the rest of it is not lived through", "[bots][BotPullApproach]")
 {
     // Three Keen-Eyed Strikers beside The Hoardmonger's gather at +24 with its second pack still to draw, and a Spirit of Hunger with them.
-    REQUIRE_FALSE(StopsForJoined(3, 3, 0.14, 0.25));
-    REQUIRE(StopsForJoined(4, 3, 0.32, 0.25));
+    REQUIRE_FALSE(StopsForJoined(3, 3, 0.5, 0.14, 0.25));
+    REQUIRE(StopsForJoined(4, 3, 0.5, 0.32, 0.25));
     // Nothing is left to leave out, or nobody joined: a gather taken past the limit on purpose goes on.
-    REQUIRE_FALSE(StopsForJoined(4, 0, 0.32, 0.25));
-    REQUIRE_FALSE(StopsForJoined(0, 3, 0.60, 0.25));
+    REQUIRE_FALSE(StopsForJoined(4, 0, 0.5, 0.32, 0.25));
+    REQUIRE_FALSE(StopsForJoined(0, 3, 0.5, 0.60, 0.25));
     // No fight was projected.
-    REQUIRE_FALSE(StopsForJoined(3, 3, -1.0, 0.25));
+    REQUIRE_FALSE(StopsForJoined(3, 3, 0.5, -1.0, 0.25));
+    // One stray creature at a whole gather, and two that are nearly dead.
+    REQUIRE_FALSE(StopsForJoined(1, 6, 0.07, 0.99, 0.25));
+    REQUIRE_FALSE(StopsForJoined(2, 9, 0.005, 1.0, 0.25));
 }
 
 TEST_CASE("BotPullApproach: a gather nothing is drawn of ends where its puller meets another creature", "[bots][BotPullApproach]")

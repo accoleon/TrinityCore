@@ -367,7 +367,10 @@ Creature const* BotLustOrders::Update(BotInstanceController& controller, Map* ma
     BotLustSchedule::Party whole = next;
     whole.Taken = 0;
     std::vector<BotLustSchedule::Fight> const wholeLater = BotLustSchedule::Fights(ahead, whole, fight.Sec, config);
-    bool const potionKept = BotLustSchedule::KeptForNamed(named, wholeLater, config.PotionSec)
+    // The named pull of the gather the party fights: once the cooldowns wait no more for the rest of it, this stand is the haste's.
+    bool const restWaits = state.BurstRestMs && double(getMSTimeDiff(state.BurstRestMs, now)) < config.BurstRestMaxSec * 1000.0;
+    bool const namedNow = named || (!restWaits && BotLustSchedule::NamedAhead(gather, ahead));
+    bool const potionKept = BotLustSchedule::KeptForNamed(namedNow, wholeLater, config.PotionSec)
         || (!boss && BotLustSchedule::PotionKept(fight.Worth, BotLustSchedule::Fights(ahead, next, fight.Sec, config), config));
     bool const burstWaits = BotLustSchedule::BurstWaits(false, false, state.BurstNow, state.BurstLater, DEFAULT_BURST_SEC, config);
     if (uint32 const answer = (burstWaits ? 1 : 0) | (potionKept ? 2 : 0); answer != state.LoggedBurst && tank)
@@ -389,15 +392,16 @@ Creature const* BotLustOrders::Update(BotInstanceController& controller, Map* ma
     }
 
     BotLustSchedule::Config const haste = BotLustSchedule::HasteConfig(config);
-    fight.Worth = BotLustSchedule::Worth(health, party, boss, forced, named, haste);
+    fight.Worth = BotLustSchedule::Worth(health, party, boss, forced, namedNow, haste);
     std::vector<BotLustSchedule::Fight> const later = BotLustSchedule::Fights(ahead, party, fight.Sec, haste);
     BotLustSchedule::Decision const decision = BotLustSchedule::Decide(fight, later, readyInSec, haste);
 
     bool const ready = readyInSec <= 0.0;
     // A held fight dwindles as its creatures die and the fights ahead with it: only one that grew is a new question.
-    bool const kept = BotLustSchedule::KeptForNamed(named, wholeLater, config.SatedSec);
+    bool const kept = BotLustSchedule::KeptForNamed(namedNow, wholeLater, config.SatedSec);
     bool const cast = decision.Cast && !kept && (state.HeldWorth <= 0.0 || fight.Worth >= state.HeldWorth * config.GrowFactor);
-    if (ready)
+    // What a named pull further on keeps says nothing of this fight's own worth.
+    if (ready && !kept)
         state.HeldWorth = cast ? 0.0 : std::max(state.HeldWorth, fight.Worth);
     state.Hold = ready && !cast;
     state.Granted = cast;
