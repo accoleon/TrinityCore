@@ -520,7 +520,7 @@ void Pet::SavePetToDB(PetSaveMode mode)
         stmt->setUInt8(4, GetLevel());
         stmt->setUInt32(5, m_unitData->PetExperience);
         stmt->setUInt8(6, owner->GetTemporaryPetReactState().value_or(GetReactState()));
-        stmt->setInt16(7, owner->GetPetStable()->GetCurrentActivePetIndex().value_or(PET_SAVE_NOT_IN_SLOT));
+        stmt->setInt16(7, IsStabledPetSlot(mode) ? int16(mode) : int16(owner->GetPetStable()->GetCurrentActivePetIndex().value_or(PET_SAVE_NOT_IN_SLOT)));
         stmt->setString(8, m_name);
         stmt->setUInt8(9, HasPetFlag(UNIT_PET_FLAG_CAN_BE_RENAMED) ? 0 : 1);
         stmt->setUInt32(10, curhealth);
@@ -1955,6 +1955,15 @@ void Pet::SetSpecialization(uint16 spec)
 
     m_petSpecialization = spec;
     LearnSpecializationSpells();
+
+    if (PetStable* petStable = GetOwner()->GetPetStable())
+    {
+        if (PetStable::PetInfo* petInfo = petStable->GetCurrentPet(); petInfo && petInfo->PetNumber == m_charmInfo->GetPetNumber())
+        {
+            petInfo->SpecializationId = spec;
+            GetOwner()->UpdatePetInUpdateFields(*petInfo);
+        }
+    }
 
     // resend SMSG_PET_SPELLS_MESSAGE to remove old specialization spells from the pet action bar
     CleanupActionBar();

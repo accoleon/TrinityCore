@@ -23576,7 +23576,7 @@ void Player::RemovePet(Pet* pet, PetSaveMode mode, bool returnreagent)
     if (!pet)
     {
         // Handle removing pet while it is in "temporarily unsummoned" state, for example on mount
-        if (mode == PET_SAVE_NOT_IN_SLOT && m_petStable && m_petStable->CurrentPetIndex)
+        if ((mode == PET_SAVE_NOT_IN_SLOT || IsStabledPetSlot(mode)) && m_petStable && m_petStable->CurrentPetIndex)
             m_petStable->CurrentPetIndex.reset();
 
         return;
@@ -23592,7 +23592,7 @@ void Player::RemovePet(Pet* pet, PetSaveMode mode, bool returnreagent)
 
     PetStable::PetInfo const* currentPet = m_petStable->GetCurrentPet();
     ASSERT(currentPet && currentPet->PetNumber == pet->GetCharmInfo()->GetPetNumber());
-    if (mode == PET_SAVE_NOT_IN_SLOT)
+    if (mode == PET_SAVE_NOT_IN_SLOT || IsStabledPetSlot(mode))
         m_petStable->CurrentPetIndex.reset();
     else if (mode == PET_SAVE_AS_DELETED)
     {
@@ -32080,7 +32080,25 @@ void Player::AddPetToUpdateFields(PetStable::PetInfo const& pet, PetSaveMode slo
     ufPet.ModifyValue(&UF::StablePetInfo::DisplayID).SetValue(pet.DisplayId);
     ufPet.ModifyValue(&UF::StablePetInfo::ExperienceLevel).SetValue(pet.Level);
     ufPet.ModifyValue(&UF::StablePetInfo::PetFlags).SetValue(flags);
+    ufPet.ModifyValue(&UF::StablePetInfo::Specialization).SetValue(pet.SpecializationId);
     ufPet.ModifyValue(&UF::StablePetInfo::Name).SetValue(pet.Name);
+}
+
+void Player::UpdatePetInUpdateFields(PetStable::PetInfo const& pet)
+{
+    if (!m_activePlayerData->PetStable.has_value())
+        return;
+
+    int32 ufIndex = m_activePlayerData->PetStable->Pets.FindIndexIf([&pet](UF::StablePetInfo const& p) { return p.PetNumber == pet.PetNumber; });
+    if (ufIndex < 0)
+        return;
+
+    auto ufPet = m_values.ModifyValue(&Player::m_activePlayerData)
+        .ModifyValue(&UF::ActivePlayerData::PetStable, 0)
+        .ModifyValue(&UF::StableInfo::Pets, ufIndex);
+
+    SetUpdateFieldValue(ufPet.ModifyValue(&UF::StablePetInfo::Specialization), pet.SpecializationId);
+    SetUpdateFieldValue(ufPet.ModifyValue(&UF::StablePetInfo::Name), pet.Name);
 }
 
 void Player::SetPetSlot(uint32 petNumber, PetSaveMode dstPetSlot)
@@ -32134,18 +32152,6 @@ void Player::SetPetSlot(uint32 petNumber, PetSaveMode dstPetSlot)
     else if (IsActivePetSlot(srcPetSlot) && IsStabledPetSlot(dstPetSlot))
     {
         // active<->stabled: swap petStable contents and despawn active pet if it is involved in swap
-        if (petStable->CurrentPetIndex == uint32(srcPetSlot))
-        {
-            Pet* oldPet = GetPet();
-            if (oldPet && !oldPet->IsAlive())
-            {
-                sess->SendPetStableResult(StableResult::NoPet);
-                return;
-            }
-
-            RemovePet(oldPet, PET_SAVE_NOT_IN_SLOT);
-        }
-
         if (dstPet)
         {
             CreatureTemplate const* creatureInfo = sObjectMgr->GetCreatureTemplate(dstPet->CreatureId);
@@ -32156,12 +32162,32 @@ void Player::SetPetSlot(uint32 petNumber, PetSaveMode dstPetSlot)
             }
         }
 
+        if (petStable->CurrentPetIndex == uint32(srcPetSlot))
+        {
+            Pet* oldPet = GetPet();
+            if (oldPet && !oldPet->IsAlive())
+            {
+                sess->SendPetStableResult(StableResult::NoPet);
+                return;
+            }
+
+            // saved in its new slot: the slot change below is a separate transaction and can be executed before this save
+            RemovePet(oldPet, dstPetSlot);
+        }
+
         src = &petStable->ActivePets[srcPetSlot - PET_SAVE_FIRST_ACTIVE_SLOT];
         dst = &petStable->StabledPets[dstPetSlot - PET_SAVE_FIRST_STABLE_SLOT];
     }
     else if (IsStabledPetSlot(srcPetSlot) && IsActivePetSlot(dstPetSlot))
     {
         // stabled<->active: swap petStable contents and despawn active pet if it is involved in swap
+        CreatureTemplate const* creatureInfo = sObjectMgr->GetCreatureTemplate(srcPet->CreatureId);
+        if (!creatureInfo || !creatureInfo->IsTameable(CanTameExoticPets(), creatureInfo->GetDifficulty(DIFFICULTY_NONE)))
+        {
+            sess->SendPetStableResult(StableResult::CantControlExotic);
+            return;
+        }
+
         if (petStable->CurrentPetIndex == uint32(dstPetSlot))
         {
             Pet* oldPet = GetPet();
@@ -32171,14 +32197,8 @@ void Player::SetPetSlot(uint32 petNumber, PetSaveMode dstPetSlot)
                 return;
             }
 
-            RemovePet(oldPet, PET_SAVE_NOT_IN_SLOT);
-        }
-
-        CreatureTemplate const* creatureInfo = sObjectMgr->GetCreatureTemplate(srcPet->CreatureId);
-        if (!creatureInfo || !creatureInfo->IsTameable(CanTameExoticPets(), creatureInfo->GetDifficulty(DIFFICULTY_NONE)))
-        {
-            sess->SendPetStableResult(StableResult::CantControlExotic);
-            return;
+            // saved in its new slot: the slot change below is a separate transaction and can be executed before this save
+            RemovePet(oldPet, srcPetSlot);
         }
 
         src = &petStable->StabledPets[srcPetSlot - PET_SAVE_FIRST_STABLE_SLOT];

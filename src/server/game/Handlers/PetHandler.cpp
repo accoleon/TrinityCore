@@ -560,6 +560,7 @@ void WorldSession::HandlePetRename(WorldPackets::Pet::PetRename& packet)
 
     petStable->GetCurrentPet()->Name = name;
     petStable->GetCurrentPet()->WasRenamed = true;
+    _player->UpdatePetInUpdateFields(*petStable->GetCurrentPet());
 
     if (declinedname)
     {
