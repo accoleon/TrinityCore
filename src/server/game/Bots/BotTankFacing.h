@@ -18,6 +18,7 @@
 #ifndef TRINITYCORE_BOT_TANK_FACING_H
 #define TRINITYCORE_BOT_TANK_FACING_H
 
+#include "ConeReach.h"
 #include <cmath>
 #include <vector>
 
@@ -84,7 +85,7 @@ namespace BotConeFacing
         float Reach = 0.0f;     // the enemy's combat reach
     };
 
-    /// Whether \a enemy is struck faced at \a facing: inside the cone's half angle \a halfCone, or with \a lineWidth above 0
+    /// Whether \a enemy is struck faced at \a facing: its body inside the cone's half angle \a halfCone (`ConeReach`), or with \a lineWidth above 0
     /// inside the front half and within \a lineWidth plus its reach of the line (`Position::HasInLine`). An enemy whose body
     /// overlaps the caster's is struck whatever its bearing (`WorldObjectSpellConeTargetCheck`).
     inline bool Hit(float facing, Enemy const& enemy, float halfCone, float lineWidth)
@@ -93,7 +94,7 @@ namespace BotConeFacing
         float const off = std::fabs(BotTankFacing::AngleDiff(enemy.Bearing, facing));
         if (lineWidth > 0.0f)
             return off < HalfPi && std::fabs(std::sin(off)) * enemy.Dist < lineWidth + enemy.Reach;
-        return off <= halfCone || enemy.Dist <= enemy.Reach;
+        return off <= halfCone + ConeReach::HalfAngle(enemy.Dist, enemy.Reach) || enemy.Dist <= enemy.Reach;
     }
 
     inline unsigned Count(float facing, std::vector<Enemy> const& enemies, float halfCone, float lineWidth)
@@ -128,10 +129,10 @@ namespace BotConeFacing
     }
 }
 
-/// A bot's facing toward a pack scored over every cone and line ability it casts and, for a tank, its front half: each
+/// A bot's facing toward a pack scored over every cone and line ability it strikes with and, for a tank, its front half: each
 /// shape adds its weight per enemy it strikes at the facing (`BotConeFacing::Hit` inside the shape's radius plus the
 /// enemy's reach), and each attacker in melee reach inside the front half adds \a frontWeight (a player dodges, parries
-/// and blocks only those: `Unit::RollMeleeOutcomeAgainst`, `HasInArc(pi)`). BotAIFacing.cpp holds the tank's facing on
+/// and blocks only those: `Unit::RollMeleeOutcomeAgainst`, `HasInArc(pi)`). BotAIFacing.cpp holds a melee bot's facing on
 /// it between casts, turns a bot before its cone or line cast with it, and scores the tank's step spots with it.
 namespace BotPackFacing
 {

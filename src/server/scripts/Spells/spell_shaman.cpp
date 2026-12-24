@@ -6396,9 +6396,17 @@ class spell_sha_stormfury_damage : public SpellScript
 };
 
 // 462854 - Skyfury
-// An auto attack of the aura's owner has a chance to strike again at once.
+// An auto attack of the aura's owner has a chance to strike again at once. A spell that replaces the auto attacks (Crusading Strikes
+// 408385) is one, and each enemy it strikes rolls the chance.
 class spell_sha_skyfury : public AuraScript
 {
+    bool CheckProc(ProcEventInfo const& eventInfo) const
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        return !spellInfo || std::ranges::any_of(GetTarget()->GetAuraEffectsByType(SPELL_AURA_OVERRIDE_AUTOATTACK_WITH_MELEE_SPELL),
+            [spellInfo](AuraEffect const* effect) { return effect->GetSpellEffectInfo().TriggerSpell == spellInfo->Id; });
+    }
+
     void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
     {
         PreventDefaultAction();
@@ -6412,6 +6420,7 @@ class spell_sha_skyfury : public AuraScript
 
     void Register() override
     {
+        DoCheckProc += AuraCheckProcFn(spell_sha_skyfury::CheckProc);
         OnEffectProc += AuraEffectProcFn(spell_sha_skyfury::HandleProc, EFFECT_0, SPELL_AURA_MASTERY);
     }
 };

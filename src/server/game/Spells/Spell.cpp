@@ -39,6 +39,7 @@
 #include "CombatLogPackets.h"
 #include "Common.h"
 #include "ConditionMgr.h"
+#include "ConeReach.h"
 #include "Containers.h"
 #include "CreatureAI.h"
 #include "DB2Stores.h"
@@ -9883,10 +9884,16 @@ bool WorldObjectSpellConeTargetCheck::operator()(WorldObject* target) const
     else
     {
         if (!_caster->IsUnit() || !_caster->ToUnit()->IsWithinBoundaryRadius(target->ToUnit()))
+        {
+            // A player's cone strikes an enemy whose body reaches into it, whatever the bearing of its centre
+            float coneAngle = _coneAngle;
+            if (_caster->IsPlayer() && coneAngle > 0.0f)
+                coneAngle = ConeReach::Widened(coneAngle, _coneSrc.GetExactDist2d(target), target->GetCombatReach());
             // ConeAngle > 0 -> select targets in front
             // ConeAngle < 0 -> select targets in back
-            if (_coneSrc.HasInArc(_coneAngle, target) != G3D::fuzzyGe(_coneAngle, 0.f))
+            if (_coneSrc.HasInArc(coneAngle, target) != G3D::fuzzyGe(coneAngle, 0.f))
                 return false;
+        }
     }
     return WorldObjectSpellAreaTargetCheck::operator ()(target);
 }

@@ -59,15 +59,16 @@ TEST_CASE("Tank facing: a surrounded tank turns toward the larger side", "[botta
 
 TEST_CASE("Pack facing: a 90-degree cone turns to the side holding most of the pack", "[bottankfacing]")
 {
-    // Five enemies at 60..100 degrees, two at -20 and 0, all 4 yd off; a 90-degree, 12-yd cone (Breath of Fire).
+    // Five enemies at 60..100 degrees, two at -20 and 0, all 4 yd off; a 90-degree, 12-yd cone (Breath of Fire). The body of the one at 0
+    // reaches 14 degrees to its side and is struck with the five.
     std::vector<BotPackFacing::Enemy> enemies;
     for (float bearing : { 60.0f, 70.0f, 80.0f, 90.0f, 100.0f, -20.0f, 0.0f })
         enemies.push_back({ bearing * Deg, 4.0f, 1.0f, false });
     std::vector<BotPackFacing::Shape> const cone{ { 45.0f * Deg, 0.0f, 12.0f, 1.0f } };
     float score = 0.0f;
     float const facing = BotPackFacing::Best(0.0f, 3.14159265f, 0.0f, enemies, cone, 0.0f, score);
-    REQUIRE(score == 5.0f);
-    REQUIRE(BotPackFacing::Struck(facing, enemies, cone.front()) == 5);
+    REQUIRE(score == 6.0f);
+    REQUIRE(BotPackFacing::Struck(facing, enemies, cone.front()) == 6);
 }
 
 TEST_CASE("Pack facing: attackers in front outweigh a cone strike the turn would gain", "[bottankfacing]")
@@ -104,4 +105,14 @@ TEST_CASE("Pack facing: a line strikes the enemies along it", "[bottankfacing]")
     REQUIRE(score == 3.0f);
     REQUIRE(facing > 70.0f * Deg);
     REQUIRE(facing < 110.0f * Deg);
+}
+
+TEST_CASE("A cone strikes an enemy whose body reaches into it", "[bottankfacing]")
+{
+    // A 45 degree cone: at 6 yd a body of 3 yd fills 30 degrees to each side of its centre.
+    REQUIRE(std::fabs(ConeReach::HalfAngle(6.0f, 3.0f) - 30.0f * Deg) < 1e-3f);
+    REQUIRE(BotConeFacing::Hit(0.0f, { 50.0f * Deg, 6.0f, 3.0f }, 22.5f * Deg, 0.0f));
+    REQUIRE_FALSE(BotConeFacing::Hit(0.0f, { 55.0f * Deg, 6.0f, 3.0f }, 22.5f * Deg, 0.0f));
+    REQUIRE_FALSE(BotConeFacing::Hit(0.0f, { 50.0f * Deg, 6.0f, 0.0f }, 22.5f * Deg, 0.0f));
+    REQUIRE(ConeReach::Widened(300.0f * Deg, 2.0f, 3.0f) < 360.0f * Deg);
 }

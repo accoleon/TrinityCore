@@ -9,3 +9,12 @@
 DELETE FROM `spell_proc` WHERE `SpellId`=386732;
 INSERT INTO `spell_proc` (`SpellId`, `SpellFamilyName`, `SpellFamilyMask2`, `SpellTypeMask`, `SpellPhaseMask`) VALUES
 (386732, 10, 268435456, 7, 2);
+
+-- Divine Resonance 1266308 (Retribution): each Judgment 20271 or Hammer of Wrath 24275 cast spends one of its three stacks and is cast again.
+-- The aura has one proc charge in DB2: AttributesMask 16 = PROC_ATTR_USE_STACKS_FOR_CHARGES. SpellPhaseMask 1 = cast; the script names the spells.
+DELETE FROM `spell_proc` WHERE `SpellId`=1266308;
+INSERT INTO `spell_proc` (`SpellId`, `SpellFamilyName`, `ProcFlags`, `ProcFlags2`, `SpellPhaseMask`, `AttributesMask`) VALUES
+(1266308, 10, 2446352, 4, 1, 16);
+DELETE FROM `spell_script_names` WHERE `spell_id`=1266308;
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(1266308, 'spell_pal_divine_resonance_judgments');

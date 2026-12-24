@@ -117,6 +117,19 @@ namespace
         { 100780, { 451024, 452333 } },
         { 205523, { 451024, 452333 } },
     };
+
+    struct BandRow
+    {
+        uint32 Ability;
+        BotTankTools::ScriptedBand Band;
+    };
+    // Glacial Advance (`spell_dk_glacial_advance_damage`), Frostwyrm's Fury and its recall (`spell_dk_frostwyrms_fury`).
+    constexpr BandRow SCRIPTED_BANDS[] =
+    {
+        { 194913, { 195975, 30.0f, 8.0f } },
+        { 279302, { 279303, 40.0f, 8.0f } },
+        { 1265384, { 279303, 40.0f, 8.0f } },
+    };
 }
 
 namespace
@@ -297,5 +310,13 @@ BotTankTools::ScriptedLine BotTankTools::LineOf(Unit const* caster, uint32 abili
     for (LineRow const& row : SCRIPTED_LINES)
         if (row.Ability == ability && caster->HasAura(row.Line.Talent))
             return row.Line;
+    return {};
+}
+
+BotTankTools::ScriptedBand BotTankTools::BandOf(uint32 ability)
+{
+    for (BandRow const& row : SCRIPTED_BANDS)
+        if (row.Ability == ability)
+            return row.Band;
     return {};
 }

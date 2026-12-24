@@ -1029,14 +1029,19 @@ bool BotAI::TankPackFacing(WorldObject const* target, float& orientation) const
     constexpr float SpellHalfArcRad = float(M_PI) / 2.0f;
     constexpr float SwingMarginRad = 0.1f;
     constexpr float FrontWeight = 1.0f;
+    constexpr size_t DealerPackMin = 3;
     constexpr float PackSearchYd = 5.0f;
     constexpr uint32 PackHoldLogMs = 1000;
     constexpr float PackHoldLogDeg = 10.0f;
 
     Unit const* const victim = target->ToUnit();
-    if (!victim || !me->IsInCombat() || me->IsFriendlyTo(victim) || !sBotConfig->Combat.TankFrontArc || !sBotLfgMgr->IsPartyTank(me))
+    if (!victim || !me->IsInCombat() || me->IsFriendlyTo(victim) || !sBotConfig->Combat.TankFrontArc)
         return false;
+    bool const tank = sBotLfgMgr->IsPartyTank(me);
     std::vector<BotPackFacing::Shape> const shapes = PackShapes();
+    // A damage dealer in melee reach turns for its cones and lines alone
+    if (!tank && (shapes.empty() || !me->GetMap()->IsDungeon() || !me->IsWithinMeleeRange(victim)))
+        return false;
     float radius = me->GetMeleeRange(victim);
     for (BotPackFacing::Shape const& shape : shapes)
         radius = std::max(radius, shape.Radius);
@@ -1057,14 +1062,15 @@ bool BotAI::TankPackFacing(WorldObject const* target, float& orientation) const
         melee += attacker ? 1 : 0;
         enemies.push_back({ me->GetAbsoluteAngle(unit), dist, unit->GetCombatReach(), attacker });
     }
-    if (enemies.size() < 2 || (shapes.empty() && melee < 2))
+    if (enemies.size() < (tank ? 2 : DealerPackMin) || (shapes.empty() && melee < 2))
         return false;
+    float const frontWeight = tank ? FrontWeight : 0.0f;
     float const targetBearing = me->GetAbsoluteAngle(target);
     float const window = (me->IsWithinMeleeRange(victim) ? SwingHalfArcRad : SpellHalfArcRad) - SwingMarginRad;
     float const current = me->GetOrientation();
     float best = 0.0f;
-    float facing = BotPackFacing::Best(targetBearing, window, current, enemies, shapes, FrontWeight, best);
-    float const currentScore = BotPackFacing::Score(current, enemies, shapes, FrontWeight);
+    float facing = BotPackFacing::Best(targetBearing, window, current, enemies, shapes, frontWeight, best);
+    float const currentScore = BotPackFacing::Score(current, enemies, shapes, frontWeight);
     bool const held = std::fabs(BotTankFacing::AngleDiff(current, targetBearing)) <= window && currentScore >= best - PACK_HOLD_SLACK;
     if (held)
         facing = current;
@@ -1147,14 +1153,9 @@ bool BotAI::FaceConePack(Spell const* spell)
     constexpr float ConeTankFrontWeight = 0.25f;
     constexpr float ConeTurnGain = 0.75f;
 
-    if (spell->IsTriggered())
-        return false;
     SpellInfo const* const info = spell->GetSpellInfo();
     Player* const bot = me;
     if (!bot->IsInCombat() || bot->HasUnitState(UNIT_STATE_LOST_CONTROL | UNIT_STATE_ROTATING))
-        return false;
-    // Held cast keeps its own target in front.
-    if (_faceHold.Active)
         return false;
 
     float radius = 0.0f;
@@ -1208,6 +1209,15 @@ bool BotAI::FaceConePack(Spell const* spell)
         lineWidth = bot->GetCombatReach();
         shape = "line";
     }
+    BotTankTools::ScriptedBand const band = BotTankTools::BandOf(info->Id);
+    if (radius <= 0.0f && band.Length > 0.0f)
+    {
+        if (SpellInfo const* const strike = sSpellMgr->GetSpellInfo(band.DamageSpell, DIFFICULTY_NONE))
+            striking = strike;
+        radius = band.Length;
+        lineWidth = band.HalfWidth;
+        shape = "line";
+    }
     if (radius <= 0.0f || (halfCone <= 0.0f && lineWidth <= 0.0f))
         return false;
 
@@ -1238,6 +1248,9 @@ bool BotAI::FaceConePack(Spell const* spell)
             known->SeenMs = getMSTime();
         }
     }
+    // A strike another ability or a proc sets off follows the facing the bot has. A held cast keeps its own target in front.
+    if (spell->IsTriggered() || _faceHold.Active)
+        return false;
 
     std::list<Unit*> units;
     Trinity::AnyUnfriendlyUnitInObjectRangeCheck check(bot, bot, radius + 5.0f);
@@ -1609,7 +1622,7 @@ void BotAI::UpdateCombatFacing()
         ++_combatFacing.StationaryTicks;
         if (me->HasUnitState(UNIT_STATE_ROTATING | UNIT_STATE_FOCUSING))
             return;
-        // A standing tank holds its pack facing (`TankPackFacing`), and a bot on its cleave spot the bearing between its
+        // A standing melee bot holds its pack facing (`TankPackFacing`), and a bot on its cleave spot the bearing between its
         // two bosses (`CleaveFacing`), as `FaceForAction` turns them; anyone else faces the target.
         float facing = bearing;
         if (!CleaveFacing(target, facing) && !TankPackFacing(target, facing))

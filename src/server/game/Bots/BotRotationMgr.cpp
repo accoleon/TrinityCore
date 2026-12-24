@@ -1183,6 +1183,9 @@ namespace BotRotationDsl
         // (the centre included); a third argument of 1 counts only the enemies the bot has no threat on yet (a tag's aim).
         { "enemy_cluster",           G_EnemyCluster,         false, 2 },
         { "enemy_cluster_count",     G_EnemyClusterCount,    false, 2 },
+        // The fighting enemy with the most health left within the argument's yards, in sight and in front of the bot (`FindHealthiestEnemy`: a
+        // spell that pays out after some seconds).
+        { "healthiest_enemy",        G_HealthiestEnemy,      false, 1 },
         // The creature a tank strikes at range because its own strikes have not won it: it fights the party between the first and the
         // second argument's yards from the bot (`FindUnstruckEnemy`).
         { "unstruck_enemy",          G_UnstruckEnemy,        false, 2 },
@@ -1393,6 +1396,7 @@ namespace BotRotationDsl
         { "ally_cluster",            TargetKind::PointerGate },
         { "ally_link",               TargetKind::PointerGate },
         { "enemy_cluster",           TargetKind::PointerGate },
+        { "healthiest_enemy",        TargetKind::PointerGate },
         { "unstruck_enemy",          TargetKind::PointerGate }
     };
 
@@ -2563,6 +2567,22 @@ namespace BotRotationDsl
                 return nullptr;
             count = int64(n);
             return candidates[best];
+        }
+
+        /// `healthiest_enemy(range)`: the fighting enemy with the most health left within \a range yd, in sight and in front of the bot (ties: its
+        /// victim). Creatures under a control that damage breaks are left out.
+        Unit* FindHealthiestEnemy(Player* bot, float range)
+        {
+            Unit* best = nullptr;
+            for (Unit* unit : FightingEnemiesWithin(bot, range))
+            {
+                if (bot->GetExactDist2d(unit) > range || !bot->HasInArc(float(M_PI), unit) || unit->HasBreakableByDamageCrowdControlAura()
+                    || !bot->IsWithinLOSInMap(unit))
+                    continue;
+                if (!best || unit->GetHealth() > best->GetHealth() || (unit->GetHealth() == best->GetHealth() && unit == bot->GetVictim()))
+                    best = unit;
+            }
+            return best;
         }
 
         /// `unstruck_enemy(beyond, range)`: of the creatures that fight a member of the party, \a beyond yd (reach to reach) or more from the
@@ -3973,6 +3993,8 @@ namespace BotRotationDsl
                         float(EvalNumber(*node.Args[1], ctx, element)), untagged, count);
                     return gate == G_EnemyCluster ? Value::Unit_(centre) : Value::Num(count);
                 }
+                case G_HealthiestEnemy:
+                    return Value::Unit_(node.Args.empty() ? nullptr : FindHealthiestEnemy(bot, float(EvalNumber(*node.Args[0], ctx, element))));
                 case G_UnstruckEnemy:
                     return Value::Unit_(node.Args.size() < 2 ? nullptr : FindUnstruckEnemy(bot, float(EvalNumber(*node.Args[0], ctx, element)),
                         float(EvalNumber(*node.Args[1], ctx, element))));

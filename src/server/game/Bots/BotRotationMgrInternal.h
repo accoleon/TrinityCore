@@ -131,7 +131,7 @@ namespace BotRotationDsl
         G_DispelMagicCurse, G_DispelMagicDiseasePoison, G_DispelMagicPoison,
         G_DispelDiseasePoisonMagic,
         G_HammerOfJusticeTarget, G_HamstringTarget, G_LowestFriend, G_PrescienceTarget, G_TopDamageAlly, G_AllyCluster, G_AllyClusterCount, G_AllyLink, G_AllyLinkCount,
-        G_EnemyCluster, G_EnemyClusterCount, G_UnstruckEnemy, G_EnemiesInFront,
+        G_EnemyCluster, G_EnemyClusterCount, G_HealthiestEnemy, G_UnstruckEnemy, G_EnemiesInFront,
         G_Caught, G_Reach, G_Leaving, G_Retreating, G_ApproachHold,
         // The consumables gates
         G_SelfManaPct, G_ManaBudgetPct, G_Eating, G_Drinking,

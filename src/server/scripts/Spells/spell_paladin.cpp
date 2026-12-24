@@ -1396,6 +1396,16 @@ struct SecondSunriseData
     float Pct = 0.0f;
 };
 
+// Divine Resonance (Retribution): "After casting Divine Toll, your next $1266308u Judgments cast again at $1266308s2% effectiveness."
+namespace PaladinDivineResonance
+{
+    constexpr uint32 PASSIVE = 384028;
+    constexpr uint32 JUDGMENTS = 1266308;       // a stack for each Judgment left, effect 1: the repeat's percent
+    constexpr uint32 JUDGMENT = 20271;
+    constexpr uint32 HAMMER_OF_WRATH = 24275;
+    constexpr Milliseconds REPEAT_DELAY = 300ms;
+}
+
 // The enemies in the fight within `range` yards of `center`.
 static std::vector<Unit*> EnemiesWithin(Unit* paladin, WorldObject* center, float range)
 {
@@ -2504,23 +2514,65 @@ class spell_pal_hammer_of_wrath : public SpellScript
             target ? target->GetName() : "none", target ? target->GetHealthPct() : 0.0f);
     }
 
-    // Blessed Champion 403010: effect 3 more targets, the nearest to the hammer's own; without the talent it strikes that one only
-    void LimitTargets(std::list<WorldObject*>& targets) const
+    void Register() override
     {
-        static constexpr uint32 BlessedChampion = 403010;
-        Unit* primary = GetExplTargetUnit();
+        OnCast += SpellCastFn(spell_pal_hammer_of_wrath::HandleCast);
+    }
+};
+
+namespace PaladinBlessedChampion
+{
+    constexpr uint32 TALENT = 403010;
+
+    // Effect 3 more targets, the nearest to the strike's own; without the talent it strikes that one only
+    void LimitTargets(Unit const* paladin, Unit* primary, std::list<WorldObject*>& targets)
+    {
         targets.remove(primary);
-        AuraEffect const* talent = GetCaster()->GetAuraEffect(BlessedChampion, EFFECT_3);
+        AuraEffect const* talent = paladin->GetAuraEffect(TALENT, EFFECT_3);
         uint32 const count = GatheredHitRules::SecondaryTargets(uint32(targets.size()), talent ? talent->GetAmountAsInt() : 0);
         if (primary)
             targets.sort(Trinity::ObjectDistanceOrderPred(primary));
         targets.resize(count);
     }
+}
+
+// 20271 - Judgment, 24275 - Hammer of Wrath: effect 2, whose coefficient holds the reduction, is Blessed Champion's area
+class spell_pal_blessed_champion_area : public SpellScript
+{
+    void LimitTargets(std::list<WorldObject*>& targets) const
+    {
+        PaladinBlessedChampion::LimitTargets(GetCaster(), GetExplTargetUnit(), targets);
+    }
 
     void Register() override
     {
-        OnCast += SpellCastFn(spell_pal_hammer_of_wrath::HandleCast);
-        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_pal_hammer_of_wrath::LimitTargets, EFFECT_2, TARGET_UNIT_DEST_AREA_ENEMY);
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_pal_blessed_champion_area::LimitTargets, EFFECT_2, TARGET_UNIT_DEST_AREA_ENEMY);
+    }
+};
+
+// 35395 - Crusader Strike, 408385 - Crusading Strikes: Blessed Champion adds chain targets, which take effect 2 percent less damage
+class spell_pal_blessed_champion_strike : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { PaladinBlessedChampion::TALENT, EFFECT_3 } });
+    }
+
+    void LimitTargets(std::list<WorldObject*>& targets) const
+    {
+        PaladinBlessedChampion::LimitTargets(GetCaster(), GetExplTargetUnit(), targets);
+    }
+
+    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit const* victim, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (victim != GetExplTargetUnit())
+            AddPct(pctMod, -sSpellMgr->AssertSpellInfo(PaladinBlessedChampion::TALENT, DIFFICULTY_NONE)->GetEffect(EFFECT_2).CalcValue(GetCaster()));
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_pal_blessed_champion_strike::LimitTargets, EFFECT_0, TARGET_UNIT_TARGET_ENEMY);
+        CalcDamage += SpellCalcDamageFn(spell_pal_blessed_champion_strike::CalculateDamage);
     }
 };
 
@@ -2730,7 +2782,7 @@ enum PaladinRetributionGreaterJudgment
     SPELL_PALADIN_HIGHLORDS_WRATH                = 404512
 };
 
-// 20271 - Judgment (Retribution), 406957 - Judgment (Divine Toll)
+// 20271 - Judgment (Retribution), 406957 - Judgment (Divine Toll), 24275 / 1279408 - Hammer of Wrath, which replaces them; on every enemy struck
 // Greater Judgment 231663: "Judgment causes the target to take $s1% increased damage from your next Holy Power ability.
 // Multiple applications may overlap." The talent is a dummy aura; the hit applies 197277 (SPELL_AURA_MOD_SPELL_DAMAGE_FROM_CASTER,
 // the Holy Power spenders' class mask) to the target. Highlord's Wrath 404512: "Judgment applies an additional stack of Greater
@@ -2769,7 +2821,7 @@ class spell_pal_greater_judgment_ret : public SpellScript
 
     void Register() override
     {
-        OnEffectHitTarget += SpellEffectFn(spell_pal_greater_judgment_ret::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+        OnEffectHitTarget += SpellEffectFn(spell_pal_greater_judgment_ret::HandleHit, EFFECT_ALL, SPELL_EFFECT_SCHOOL_DAMAGE);
     }
 };
 
@@ -2816,6 +2868,18 @@ class spell_pal_avenging_wrath_light_within : public AuraScript
     }
 };
 
+// Consecration 26573's areatrigger at `target`, striking on its own timer.
+static AreaTrigger* CreateConsecrationAt(Unit* paladin, Unit const* target)
+{
+    SpellInfo const* const consecration = sSpellMgr->AssertSpellInfo(SPELL_PALADIN_CONSECRATION, paladin->GetMap()->GetDifficultyID());
+    AreaTriggerCreatePropertiesId const createPropertiesId = { uint32(consecration->GetEffect(EFFECT_1).MiscValue), false };
+    AreaTrigger* const at = AreaTrigger::CreateAreaTrigger(createPropertiesId, target->GetPosition(), consecration->CalcDuration(paladin),
+        paladin, nullptr, { 0, 0 }, consecration);
+    if (at)
+        at->AI()->SetData(DATA_PALADIN_CONSECRATION_OWN_TICKS, 1);
+    return at;
+}
+
 // 414113 - Righteous Judgment (attached to 275773 - Judgment (Holy))
 // The talent is a dummy aura with no effect of its own: "Judgment casts Consecration at the target's location."
 // Consecration 26573 is self-centred (RangeIndex 1): a triggered cast of it at the target is refused
@@ -2849,13 +2913,7 @@ class spell_pal_righteous_judgment : public SpellScript
         if (!target)
             return;
 
-        SpellInfo const* const consecration = sSpellMgr->AssertSpellInfo(SPELL_PALADIN_CONSECRATION, caster->GetMap()->GetDifficultyID());
-
-        AreaTriggerCreatePropertiesId const createPropertiesId = { uint32(consecration->GetEffect(EFFECT_1).MiscValue), false };
-        AreaTrigger* const at = AreaTrigger::CreateAreaTrigger(createPropertiesId, target->GetPosition(), consecration->CalcDuration(caster),
-            caster, nullptr, { 0, 0 }, consecration);
-        if (at)
-            at->AI()->SetData(DATA_PALADIN_CONSECRATION_OWN_TICKS, 1);
+        AreaTrigger* const at = CreateConsecrationAt(caster, target);
 
         TC_LOG_DEBUG("spells.paladin", "Righteous Judgment: {} Consecration at ({:.1f}, {:.1f}, {:.1f}) on {}'s hit: areatrigger {}, standing {}",
             caster->GetName(), target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), target->GetName(),
@@ -2867,6 +2925,40 @@ class spell_pal_righteous_judgment : public SpellScript
     void Register() override
     {
         OnEffectHitTarget += SpellEffectFn(spell_pal_righteous_judgment::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+// 184575 - Blade of Justice
+// Consecrated Blade 404834 (a dummy aura): "Blade of Justice casts Consecration at the target's location. This effect can only occur every 10 sec."
+class spell_pal_consecrated_blade : public SpellScript
+{
+    static constexpr uint32 SPELL_PALADIN_CONSECRATED_BLADE = 404834;
+    static constexpr Milliseconds Recovery = 10s;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PALADIN_CONSECRATED_BLADE })
+            && ValidateSpellEffect({ { SPELL_PALADIN_CONSECRATION, EFFECT_1 } })
+            && sSpellMgr->AssertSpellInfo(SPELL_PALADIN_CONSECRATION, DIFFICULTY_NONE)->GetEffect(EFFECT_1).IsEffect(SPELL_EFFECT_CREATE_AREATRIGGER);
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_PALADIN_CONSECRATED_BLADE);
+    }
+
+    void HandleHit(SpellEffIndex /*effIndex*/) const
+    {
+        Unit* const paladin = GetCaster();
+        if (paladin->GetSpellHistory()->HasCooldown(SPELL_PALADIN_CONSECRATED_BLADE))
+            return;
+        paladin->GetSpellHistory()->AddCooldown(SPELL_PALADIN_CONSECRATED_BLADE, 0, Recovery);
+        CreateConsecrationAt(paladin, GetHitUnit());
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_pal_consecrated_blade::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
     }
 };
 
@@ -4600,6 +4692,37 @@ class spell_pal_shield_of_vengeance : public AuraScript
     SpellEffectValue _initialAmount = 0;
 };
 
+// 403876 - Divine Protection (Retribution)
+// Shield of Vengeance 1261562: "Divine Protection ... casts Shield of Vengeance."
+class spell_pal_divine_protection_shield_of_vengeance : public SpellScript
+{
+    static constexpr uint32 SPELL_PALADIN_SHIELD_OF_VENGEANCE_TALENT = 1261562;
+    static constexpr uint32 SPELL_PALADIN_SHIELD_OF_VENGEANCE = 184662;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PALADIN_SHIELD_OF_VENGEANCE_TALENT, SPELL_PALADIN_SHIELD_OF_VENGEANCE });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_PALADIN_SHIELD_OF_VENGEANCE_TALENT);
+    }
+
+    void HandleAfterCast() const
+    {
+        GetCaster()->CastSpell(GetCaster(), SPELL_PALADIN_SHIELD_OF_VENGEANCE, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_pal_divine_protection_shield_of_vengeance::HandleAfterCast);
+    }
+};
+
 // Charge categories shared with Blessing of the Bronze (381732..381758, SPELL_AURA_CHARGE_RECOVERY_MULTIPLIER)
 constexpr uint32 LeadTheChargeChargeCategories[] = { 1941, 1545, 1553, 2448, 1948, 1446, 1632, 1365, 1662, 2308, 1211 };
 // SpellLabel of the plain-cooldown major movement abilities (Blessing of the Bronze aura 218 MiscValueB)
@@ -5307,6 +5430,31 @@ class spell_pal_wake_of_ashes : public SpellScript
     }
 };
 
+// 255937, 405345, 405350 - Wake of Ashes
+// Seething Flames 405355: "Wake of Ashes deals significantly reduced damage to secondary targets": every enemy but the paladin's target
+class spell_pal_seething_flames : public SpellScript
+{
+    static constexpr uint32 SPELL_PALADIN_SEETHING_FLAMES = 405355;
+    // The client data holds no number: in logged fights a secondary target takes 0.6 of what the target does
+    static constexpr float SecondaryTarget = 0.6f;
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_PALADIN_SEETHING_FLAMES);
+    }
+
+    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit const* victim, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (victim != GetCaster()->GetVictim())
+            pctMod *= SecondaryTarget;
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_pal_seething_flames::CalculateDamage);
+    }
+};
+
 // 269569 - Zeal
 class spell_pal_zeal : public AuraScript
 {
@@ -5408,6 +5556,11 @@ class spell_pal_divine_toll : public SpellScript
 
         if (targets.size() > uint32(cap))
             targets.resize(cap);
+
+        if (caster->GetPrimarySpecialization() == ChrSpecialization::PaladinRetribution && caster->HasAura(PaladinDivineResonance::PASSIVE))
+            if (SpellInfo const* judgments = sSpellMgr->GetSpellInfo(PaladinDivineResonance::JUDGMENTS, GetCastDifficulty()))
+                caster->CastSpell(caster, PaladinDivineResonance::JUDGMENTS, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
+                    .AddSpellMod(SPELLVALUE_AURA_STACK, int32(judgments->StackAmount)));
 
         uint32 const powerBefore = caster->GetPower(POWER_HOLY_POWER);
         int32 const holyPower = IsProtectionPaladin(caster) ? GetEffectInfo(EFFECT_4).CalcValue(caster) : 0;
@@ -6206,7 +6359,7 @@ class spell_pal_light_within_wave : public SpellScript
 // 20271 - Judgment, 406957 - Judgment (Divine Toll), 24275 / 1279408 - Hammer of Wrath
 // Mastery: Highlord's Judgment 267316: "Judgment has a ($s1/2)% chance to blast the target with the Light, dealing $383921s1
 // Holy damage" (eff3 is the dummy that carries it; nothing else triggers it). Boundless Judgment 405278 raises the chance by
-// 50%; Highlord's Wrath 404512 makes it 50% more effective and extends it to Hammer of Wrath.
+// 50%; Highlord's Wrath 404512 makes it 50% more effective and extends it to Hammer of Wrath. Each enemy struck rolls it.
 class spell_pal_highlords_judgment : public SpellScript
 {
     static constexpr float BoundlessJudgmentBonus = 50.0f;
@@ -6256,7 +6409,7 @@ class spell_pal_highlords_judgment : public SpellScript
 
     void Register() override
     {
-        OnEffectHitTarget += SpellEffectFn(spell_pal_highlords_judgment::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+        OnEffectHitTarget += SpellEffectFn(spell_pal_highlords_judgment::HandleHit, EFFECT_ALL, SPELL_EFFECT_SCHOOL_DAMAGE);
     }
 };
 
@@ -6435,21 +6588,17 @@ class spell_pal_endless_gleam : public SpellScript
 };
 
 // 431380 - Dawnlight (damage)
-// Dawnlight: "$431581s1% of Dawnlight's damage radiates to nearby enemies": each tick strikes the other enemies around its target with
-// 431399. Sun's Avatar 431425: "You link to your Dawnlights within $s8 yds, causing $431911s1 Radiant damage to enemies that pass
+// Sun's Avatar 431425: "You link to your Dawnlights within $s8 yds, causing $431911s1 Radiant damage to enemies that pass
 // through the beams": each tick strikes the enemies along the beam from the paladin with 431911.
 class spell_pal_dawnlight_damage : public AuraScript
 {
-    static constexpr uint32 SPELL_DAWNLIGHT_AREA = 431399;
-    static constexpr uint32 SPELL_DAWNLIGHT_AREA_VALUES = 431581;
     static constexpr uint32 SPELL_SUNS_AVATAR = 431425;
     static constexpr uint32 SPELL_SUNS_AVATAR_DAMAGE = 431911;
     static constexpr float BEAM_REACH = 5.0f;       // the radius of Sun's Avatar 463075 around the paladin
 
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_DAWNLIGHT_AREA, SPELL_SUNS_AVATAR_DAMAGE })
-            && ValidateSpellEffect({ { SPELL_DAWNLIGHT_AREA_VALUES, EFFECT_0 }, { SPELL_SUNS_AVATAR, EFFECT_7 } });
+        return ValidateSpellInfo({ SPELL_SUNS_AVATAR_DAMAGE }) && ValidateSpellEffect({ { SPELL_SUNS_AVATAR, EFFECT_7 } });
     }
 
     void HandlePeriodic(AuraEffect const* aurEff) const
@@ -6458,16 +6607,6 @@ class spell_pal_dawnlight_damage : public AuraScript
         Unit* target = GetTarget();
         if (!paladin || !paladin->IsInMap(target))
             return;
-
-        int32 const pct = sSpellMgr->AssertSpellInfo(SPELL_DAWNLIGHT_AREA_VALUES, GetCastDifficulty())->GetEffect(EFFECT_0).CalcValue(paladin);
-        int32 const tick = paladin->SpellDamageBonusDone(target, GetSpellInfo(), std::max(aurEff->GetAmountAsInt(), 0), DOT, aurEff->GetSpellEffectInfo(), 1,
-            nullptr, aurEff);
-        paladin->CastSpell(target->GetPosition(), SPELL_DAWNLIGHT_AREA, CastSpellExtraArgsInit{
-            .TriggerFlags = TRIGGERED_FULL_MASK,
-            .TriggeringAura = aurEff,
-            .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, CalculatePct(tick, pct) } },
-            .CustomArg = target->GetGUID()
-        });
 
         AuraEffect const* reach = paladin->GetAuraEffect(SPELL_SUNS_AVATAR, EFFECT_7);
         if (!reach || !paladin->IsWithinDist(target, reach->GetAmount()))
@@ -6494,6 +6633,41 @@ public:
         float const length2 = dx * dx + dy * dy;
         float const along = length2 > 0.01f ? std::clamp((vx * dx + vy * dy) / length2, 0.0f, 1.0f) : 0.0f;
         return std::hypot(vx - along * dx, vy - along * dy) <= BEAM_REACH + unit->GetCombatReach();
+    }
+};
+
+// 431581 - Dawnlight: "$431581s1% of Dawnlight's damage radiates to nearby enemies". The hidden aura (linked to the talent 431377) procs on
+// the paladin's dealt periodic damage: 431399 deals effect 0 percent of the tick as it was dealt to the other enemies around its target.
+class spell_pal_dawnlight_radiance : public AuraScript
+{
+    static constexpr uint32 SPELL_DAWNLIGHT_AREA = 431399;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_DAWNLIGHT_AREA });
+    }
+
+    static bool CheckProc(AuraScript const&, ProcEventInfo& eventInfo)
+    {
+        return eventInfo.GetSpellInfo() && eventInfo.GetSpellInfo()->Id == SPELL_PALADIN_DAWNLIGHT_DAMAGE && eventInfo.GetActionTarget()
+            && eventInfo.GetDamageInfo() && eventInfo.GetDamageInfo()->GetDamage();
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo const& eventInfo) const
+    {
+        Unit* target = eventInfo.GetActionTarget();
+        GetTarget()->CastSpell(target->GetPosition(), SPELL_DAWNLIGHT_AREA, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringAura = aurEff,
+            .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, int32(CalculatePct(eventInfo.GetDamageInfo()->GetDamage(), aurEff->GetAmount())) } },
+            .CustomArg = target->GetGUID()
+        });
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_pal_dawnlight_radiance::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_pal_dawnlight_radiance::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
     }
 };
 
@@ -6577,6 +6751,37 @@ class spell_pal_herald_strikes : public SpellScript
         CalcDamage += SpellCalcDamageFn(spell_pal_herald_strikes::HandleDamage);
         AfterHit += SpellHitFn(spell_pal_herald_strikes::HandleHit);
         AfterCast += SpellCastFn(spell_pal_herald_strikes::HandleAfterCast);
+    }
+};
+
+// 1266308 - Divine Resonance: "Your next $w1 Judgments casts again at $w2% effectiveness." Its spell_proc row spends a stack for each
+// Judgment or Hammer of Wrath the paladin casts himself.
+class spell_pal_divine_resonance_judgments : public AuraScript
+{
+    static bool CheckProc(AuraScript const&, ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        return spellInfo && (spellInfo->Id == PaladinDivineResonance::JUDGMENT || spellInfo->Id == PaladinDivineResonance::HAMMER_OF_WRATH)
+            && eventInfo.GetProcSpell() && eventInfo.GetProcSpell()->m_targets.GetUnitTarget();
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo const& eventInfo) const
+    {
+        Unit* paladin = GetTarget();
+        // The repeat carries Second Sunrise's mark, so that it is not repeated once more
+        SecondSunriseData const repeat{ .Pct = float(aurEff->GetAmount()) };
+        paladin->m_Events.AddEventAtOffset([paladin, enemyGuid = eventInfo.GetProcSpell()->m_targets.GetUnitTarget()->GetGUID(),
+            spellId = eventInfo.GetSpellInfo()->Id, repeat]()
+        {
+            if (Unit* enemy = ObjectAccessor::GetUnit(*paladin, enemyGuid); enemy && enemy->IsAlive() && paladin->IsAlive())
+                paladin->CastSpell(enemy, spellId, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetCustomArg(repeat));
+        }, PaladinDivineResonance::REPEAT_DELAY);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_pal_divine_resonance_judgments::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_pal_divine_resonance_judgments::HandleProc, EFFECT_1, SPELL_AURA_DUMMY);
     }
 };
 
@@ -7599,7 +7804,7 @@ class spell_pal_blessing_of_dusk : public AuraScript
     }
 };
 
-// 1241413 - Hammer of Wrath: Vengeful Wrath 1241958 adds up to its effect 0 percent damage by the target's missing health.
+// 1241413, 24275, 1279408 - Hammer of Wrath: Vengeful Wrath 1241958 adds up to its effect 0 percent damage by the target's missing health.
 class spell_pal_vengeful_wrath : public SpellScript
 {
     void CalcMissingHealth(SpellEffectInfo const& /*effectInfo*/, Unit const* victim, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
@@ -7635,10 +7840,12 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_cleanse);
     RegisterSpellScript(spell_pal_endless_gleam);
     RegisterSpellScript(spell_pal_dawnlight_damage);
+    RegisterSpellScript(spell_pal_dawnlight_radiance);
     RegisterSpellScript(spell_pal_dawnlight_area);
     RegisterSpellScript(spell_pal_suns_avatar_damage);
     RegisterSpellScript(spell_pal_herald_strikes);
     RegisterSpellScript(spell_pal_burn_to_ash);
+    RegisterSpellScript(spell_pal_divine_resonance_judgments);
     RegisterSpellScript(spell_pal_walk_into_light_hammer);
     RegisterSpellScript(spell_pal_walk_into_light_wings);
     RegisterSpellScript(spell_pal_blessing_of_anshe);
@@ -7707,6 +7914,11 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_moment_of_glory);
     RegisterSpellScript(spell_pal_judgment);
     RegisterSpellScript(spell_pal_greater_judgment_ret);
+    RegisterSpellScript(spell_pal_blessed_champion_area);
+    RegisterSpellScript(spell_pal_blessed_champion_strike);
+    RegisterSpellScript(spell_pal_consecrated_blade);
+    RegisterSpellScript(spell_pal_divine_protection_shield_of_vengeance);
+    RegisterSpellScript(spell_pal_seething_flames);
     RegisterSpellScript(spell_pal_judgment_debuff);
     RegisterSpellScript(spell_pal_avenging_wrath_light_within);
     RegisterSpellScript(spell_pal_judgment_of_justice);

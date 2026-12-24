@@ -20,6 +20,7 @@
 
 #include "Define.h"
 #include <algorithm>
+#include <cmath>
 
 /// Limits a talent sets on the hits of one cast.
 namespace GatheredHitRules
@@ -29,6 +30,13 @@ namespace GatheredHitRules
     constexpr bool GathersHit(uint32 before, uint32 thisCast, int32 limit)
     {
         return limit > 0 && before + thisCast < uint32(limit);
+    }
+
+    /// The factor that gives one target of an area back the damage the diminishing beyond \a maxTargets takes from it, with \a targets struck
+    /// and the damage falling no further after \a targetCap; 1 without a diminishing.
+    inline float FullDamageFactor(int32 maxTargets, int64 targets, int64 targetCap)
+    {
+        return maxTargets > 0 && targets > maxTargets ? std::sqrt(float(std::min(targets, targetCap)) / float(maxTargets)) : 1.0f;
     }
 
     /// Blessed Champion 403010: how many of the enemies near Hammer of Wrath's target it strikes too; none without the talent.

@@ -67,7 +67,9 @@ when in_combat and victim and knows(439843) and ready(439843) and affordable(439
 when in_combat and victim and knows(49143) and target_enemies_within(8) >= 3 and has_aura(455993) and ready(49143) and affordable(49143) -> cast 49143 victim
 when in_combat and victim and knows(207230) and target_enemies_within(8) >= 3 and has_aura(51124) and ready(207230) and affordable(207230) -> cast 207230 victim
 when in_combat and victim and knows(49184) and target_enemies_within(10) >= 3 and (has_aura(59052) or not target_aura(55095)) and ready(49184) and affordable(49184) -> cast 49184 victim
-when in_combat and victim and knows(194913) and target_enemies_within(8) >= 3 and (power(6) >= 750 or has_aura(51271)) and ready(194913) and affordable(194913) -> cast 194913
+# Glacial Advance whenever its Runic Power is there, ahead of a Frostscythe without Killing Machine: each cast rolls Rime and, during
+# Pillar, grants Killing Machine.
+when in_combat and victim and knows(194913) and target_enemies_within(8) >= 3 and ready(194913) and affordable(194913) -> cast 194913
 # Frost Strike takes Glacial Advance's place while Glacial Advance is not learned (below its level): the
 # Runic Power is spent instead of capping.
 when in_combat and victim and knows(49143) and not knows(194913) and target_enemies_within(8) >= 3 and (power(6) >= 750 or has_aura(51271)) and ready(49143) and affordable(49143) -> cast 49143 victim

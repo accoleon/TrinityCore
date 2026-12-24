@@ -9,6 +9,9 @@ out_of_melee_rotation 0
 
 include _shared/recovery.dsl
 include _shared/racials.dsl
+# Of two kinds of damage potion the Potion of Recklessness 1236994 is drunk first, as the +24 reference Retribution (GLnc8tjfHygRvNd4#13)
+# does in its first gather and at two of its bosses; the shared rule below drinks the other kind.
+when in_combat and carries(damage_potion) > 0 and not potion_waits_for_lust and (pull_gather == 0 or stand_ms > 0) and (boss_fight or stand_ms > 0 or (keystone_running and (has_aura(2825) or has_aura(32182) or has_aura(80353) or has_aura(390386) or has_aura(264667)))) -> use_item damage_potion 1236994
 include _shared/trinkets.dsl
 include _shared/leaving_paladin.dsl
 
@@ -53,14 +56,17 @@ when in_combat and knows(85673) and self_hp_pct <= 50 and power(9) >= 3 and read
 # Inside an instance a major cooldown (a cooldown over 60 s) is held for the next boss while its pull comes within the cooldown (`boss_reserve`); outside an instance it is used as before.
 when knows(31884) and ready(31884) and in_combat and victim and not has_aura(31884) and (not boss_reserve(31884)) -> cast 31884 self
 # Execution Sentence and Divine Toll go into Avenging Wrath's window: under the wings, or while they are more than 25 s away or held for the next boss.
-when knows(343527) and ready(343527) and in_combat and victim and (not knows(31884) or knows(458359) or has_aura(31884) or cd_remaining(31884) > 25000 or boss_reserve(31884)) -> cast 343527 victim
+# Under the wings Divine Toll goes up to 4 Holy Power: its Hammers of Wrath and the three Divine Resonance repeats after it need the wings.
+# Execution Sentence's hammer falls 10 s later on the enemy it was cast on, and not at all on one that died: it goes on the enemy with the most
+# health left.
+when knows(343527) and ready(343527) and in_combat and victim and healthiest_enemy(30) and (not knows(31884) or knows(458359) or has_aura(31884) or cd_remaining(31884) > 25000 or boss_reserve(31884)) -> cast 343527 healthiest_enemy(30)
 # Hammer of Light 427453 (Templar): Wake of Ashes 255937 turns into it for 20 s (427441) and it costs 3 Holy Power, or none
 # under Light's Deliverance 433732; it goes ahead of the 5 Holy Power spenders, as SimulationCraft casts it before Final Verdict.
 when knows(255937) and ready(255937) and in_combat and victim and has_aura(427441) and (power(9) >= 3 or has_aura(433732)) -> cast 255937 victim
 when knows(53385) and ready(53385) and in_combat and victim and power(9) >= 5 and (aura_stacks(1296661) == 2 or ((enemies_within(8) >= 2 or target_enemies_within(8) >= 3) and aura_stacks(1296661) != 3 and not has_aura(387178))) and affordable(53385) -> cast 53385
 when knows(85256) and ready(85256) and in_combat and victim and power(9) >= 5 and affordable(85256) -> cast 85256 victim
 when knows(255937) and ready(255937) and in_combat and victim and power(9) <= 2 and not has_aura(427441) -> cast 255937 victim
-when knows(375576) and ready(375576) and in_combat and victim and power(9) <= 2 and (not knows(31884) or knows(458359) or has_aura(31884) or cd_remaining(31884) > 25000 or boss_reserve(31884)) -> cast 375576 victim
+when knows(375576) and ready(375576) and in_combat and victim and (power(9) <= 2 or (has_aura(31884) and power(9) <= 4)) and (not knows(31884) or knows(458359) or has_aura(31884) or cd_remaining(31884) > 25000 or boss_reserve(31884)) -> cast 375576 victim
 # Under the wings Judgment's button is Hammer of Wrath (1241410), ahead of Blade of Justice.
 when knows(20271) and ready(20271) and in_combat and victim and has_aura(1241410) and power(9) <= 4 -> cast 20271 victim
 when knows(184575) and ready(184575) and in_combat and victim and power(9) <= 3 -> cast 184575 victim

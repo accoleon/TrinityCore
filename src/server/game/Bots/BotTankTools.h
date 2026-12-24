@@ -95,6 +95,16 @@ namespace BotTankTools
     };
     /// The line \a ability strikes for \a caster; Talent 0 with none.
     ScriptedLine LineOf(Unit const* caster, uint32 ability);
+
+    /// A band in front of its caster that an ability's own script strikes: its data holds no cone or line.
+    struct ScriptedBand
+    {
+        uint32 DamageSpell = 0;
+        float Length = 0.0f;
+        float HalfWidth = 0.0f;
+    };
+    /// The band \a ability strikes; Length 0 with none.
+    ScriptedBand BandOf(uint32 ability);
 }
 
 #endif // TRINITYCORE_BOT_TANK_TOOLS_H

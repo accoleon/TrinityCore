@@ -16,9 +16,25 @@
  */
 
 #include "tc_catch2.h"
+#include "FrostDeathKnightRules.h"
 #include "GatheredHitRules.h"
 
 using namespace GatheredHitRules;
+
+TEST_CASE("A second target at full effectiveness gets back what the diminishing takes", "[GatheredHitRules]")
+{
+    CHECK(FullDamageFactor(1, 16, 20) == 4.0f);
+    CHECK(FullDamageFactor(1, 25, 16) == 4.0f);
+    CHECK(FullDamageFactor(1, 1, 20) == 1.0f);
+    CHECK(FullDamageFactor(0, 16, 20) == 1.0f);
+}
+
+TEST_CASE("Killing Machine's chance grows with every critical strike since the last grant", "[GatheredHitRules]")
+{
+    CHECK(FrostDeathKnightRules::KillingMachineChance(1) == 30.0f);
+    CHECK(FrostDeathKnightRules::KillingMachineChance(3) == 90.0f);
+    CHECK(FrostDeathKnightRules::KillingMachineChance(4) == 100.0f);
+}
 
 TEST_CASE("Cryogenic Chamber gathers hits, not casts, up to its limit", "[GatheredHitRules]")
 {

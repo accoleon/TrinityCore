@@ -285,6 +285,9 @@ GATES.update({
     # counts only the enemies the bot has no threat on yet (a tag's aim).
     "enemy_cluster":               ("ptr",  2),
     "enemy_cluster_count":         ("int",  2),
+    # The fighting enemy with the most health left within Args[0] yd, in sight and in front of the bot (a spell that pays out after
+    # some seconds: Execution Sentence).
+    "healthiest_enemy":            ("ptr",  1),
     # The creature that fights the party between Args[0] (reach to reach) and Args[1] yd from the bot, in sight, and that the
     # bot has not struck: one that shoots or casts from where it stands first, then the nearest (a tank's ranged strike).
     "unstruck_enemy":              ("ptr",  2),

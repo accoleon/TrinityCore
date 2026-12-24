@@ -5827,6 +5827,12 @@ void SpellMgr::LoadSpellInfoTargetCaps()
         spellInfo->_LoadSqrtTargetLimit(1, 1, {}, {}, {}, {});
     });
 
+    // Exterminate (second scythe): "reduced damage beyond $441378s5 targets"
+    ApplySpellFix({ 441426 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->_LoadSqrtTargetLimit(8, 0, 441378, EFFECT_4, {}, {});
+    });
+
     // Icy Death Torrent
     ApplySpellFix({ 439539 }, [](SpellInfo* spellInfo)
     {
@@ -5845,10 +5851,10 @@ void SpellMgr::LoadSpellInfoTargetCaps()
         spellInfo->_LoadSqrtTargetLimit(8, 0, 431425, EFFECT_8, {}, {});
     });
 
-    // Light Within
-    ApplySpellFix({ 1261160 }, [](SpellInfo* spellInfo)
+    // Execution Sentence (blast) and Divine Arbiter
+    ApplySpellFix({ 1260251, 1306923 }, [](SpellInfo* spellInfo)
     {
-        spellInfo->_LoadSqrtTargetLimit(8, 0, {}, {}, {}, {});
+        spellInfo->_LoadSqrtTargetLimit(5, 0, {}, {}, {}, {});
     });
 
     // Blade of Justice

@@ -1,6 +1,6 @@
 -- Killing Machine (51124): Obliterate (49020) and Frostscythe (207230) consume every stack (Killing Streak, Bonegrinder,
--- Murderous Efficiency); Empower Rune Weapon (47568) grants a stack; the Killing Machine talent (51128) keeps its 4 procs per
--- minute on any auto attack and grants a stack on every auto attack critical strike under Might of the Frozen Wastes
+-- Murderous Efficiency); Empower Rune Weapon (47568) grants a stack; the Killing Machine talent (51128) grants a stack on auto
+-- attack critical strikes, on every one under Might of the Frozen Wastes
 -- Pillar of Frost (51271): with Frozen Dominion (377226) it summons Remorseless Winter (1233152)
 -- and its PvP talent's effects stay off without the talent
 -- Reaper's Mark (439843): with Grim Reaper (434905) a Frost Death Knight's initial strike grants Killing Machine

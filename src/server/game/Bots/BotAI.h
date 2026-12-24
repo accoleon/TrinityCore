@@ -408,13 +408,15 @@ public:
     /// line a script strikes with an ability (`BotTankTools::LineOf`), with 3 or more enemies in its reach: the bot
     /// turns to the facing that strikes the most of them (`BotPackFacing::Best`; a tank's attackers in front count a
     /// quarter each), a unit target kept inside the front half, and writes `Combat.facing.cone`. It also records the
-    /// ability's shape and damage weight for the bot's held facing (`PackShapes`). True when it turned.
+    /// ability's shape and damage weight for the bot's held facing (`PackShapes`), that of a triggered strike (a proc's cone) too.
+    /// True when it turned.
     bool FaceConePack(Spell const* spell);
     /// A party tank in combat facing an action at a hostile target: the bearing inside the target's swing arc (melee) or
     /// front half (out of reach) that scores best over its recent cone and line abilities (each enemy struck by its
     /// damage weight) and its attackers in melee reach in its front half (one each), where it dodges, parries and blocks
     /// them (`BotPackFacing::Best`). The current facing is held while it scores within `PACK_HOLD_SLACK` of the best.
-    /// False with fewer than two enemies around it (the target is faced).
+    /// False with fewer than two enemies around it (the target is faced). A damage dealer in melee reach of its target in a dungeon
+    /// does the same for its cones and lines alone, with three or more enemies in their reach.
     bool TankPackFacing(WorldObject const* target, float& orientation) const;
     /// The bot's cone and line abilities cast in the last `PACK_SHAPE_MS`, their weights summing to 1.
     std::vector<BotPackFacing::Shape> PackShapes() const;

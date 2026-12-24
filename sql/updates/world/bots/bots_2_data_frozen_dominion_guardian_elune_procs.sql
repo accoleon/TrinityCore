@@ -11,8 +11,8 @@ INSERT INTO `spell_proc` (`SpellId`, `SpellTypeMask`, `SpellPhaseMask`, `Attribu
 (428655, 1, 2, 2),
 (429532, 1, 2, 2);
 
-DELETE FROM `spell_script_names` WHERE `spell_id` IN (196771, 428655, 429532, 1233152, 1269614);
-DELETE FROM `spell_script_names` WHERE (`spell_id`, `ScriptName`) IN ((5487, 'spell_dru_bear_form_talent_buffs'), (33917, 'spell_dru_wild_guardian_spirit_attack'), (77758, 'spell_dru_wild_guardian_spirit_attack'));
+DELETE FROM `spell_script_names` WHERE `spell_id` IN (428655, 429532, 1233152, 1269614);
+DELETE FROM `spell_script_names` WHERE (`spell_id`, `ScriptName`) IN ((5487, 'spell_dru_bear_form_talent_buffs'), (33917, 'spell_dru_wild_guardian_spirit_attack'), (77758, 'spell_dru_wild_guardian_spirit_attack'), (196771, 'spell_dk_remorseless_winter_frozen_dominion'));
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (5487, 'spell_dru_bear_form_talent_buffs'),
 (33917, 'spell_dru_wild_guardian_spirit_attack'),
@@ -20,6 +20,7 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (196771, 'spell_dk_remorseless_winter_frozen_dominion'),
 (428655, 'spell_dru_the_light_of_elune'),
 (429532, 'spell_dru_atmospheric_exposure'),
+(1233152, 'spell_dk_remorseless_winter_biting_cold'),
 (1233152, 'spell_dk_frozen_dominion_winter'),
 (1233152, 'spell_dk_remorseless_winter_cryogenic_chamber'),
 (1269614, 'spell_dru_wild_guardian');
