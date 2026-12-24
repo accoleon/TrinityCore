@@ -11,7 +11,9 @@ Input: the findings of `tools/quest-audit/quest-audit check ... --json`. --sourc
 
 Points: Wowhead's (spawn-scout's page cache, never fetched here), else the world points of every guide row of the same quest
 and objective. Points are approximate: a few yards for Wowhead's and the guides'. An objective that needs more sources than it
-has points gets a ring of them around each point. The z is the navmesh layer nearest the closest existing spawn's height;
+has points gets a ring of them around each point. The z is the navmesh layer nearest a
+height known there: the quest's own quest_poi_points within POI_YD, else the closest spawn or point of any quest,
+else the closest spawn;
 a place without navmesh, or more than --max-dz from that height (twice that for an objective's only point), is dropped.
 An objective that needs one item gets no ring. A creature closer than
 SERVICE_YD to a quest giver, vendor, flight master or innkeeper is dropped. An entry we already spawn gets no spawn.
@@ -38,6 +40,7 @@ ZONE_TUNING = 3321   # ContentTuning of the Midnight zones: level 80 to 90, the 
 SERVICE_FLAGS = 2 | 128 | 8192 | 65536   # quest giver, vendor, flight master, innkeeper
 SERVICE_YD = 25.0
 GUIDE_YD = 60.0
+POI_YD = 60.0
 SPARE = 1.5          # sources per needed item
 MAX_SOURCES = 24     # spawns of one objective at most
 
@@ -107,13 +110,20 @@ def main():
     mine = f"guid NOT BETWEEN {a.guid_base} AND {a.guid_last}"
     spawned = {k: {int(r["id"]) for r in ours(a.stack, f"SELECT DISTINCT id FROM {k} WHERE {mine} AND id IN (%s)" % ",".join(map(str, es or [0])))}
                for k, es in (("gameobject", gos), ("creature", crs))}
-    near, service = {}, {}
+    near, spawns, service = {}, {}, {}
     for m in maps:
         near[m] = [(float(r["x"]), float(r["y"]), float(r["z"])) for r in ours(a.stack, " UNION ALL ".join(
             f"SELECT position_x x, position_y y, position_z z FROM {t} WHERE map = {m} AND {mine}" for t in ("creature", "gameobject")))]
+        spawns[m] = list(near[m])
         service[m] = [(float(r["x"]), float(r["y"])) for r in ours(
             a.stack, "SELECT c.position_x x, c.position_y y FROM creature c JOIN creature_template t ON t.entry = c.id "
                      f"WHERE c.map = {m} AND c.{mine} AND (t.npcflag & {SERVICE_FLAGS}) <> 0")]
+    poi = collections.defaultdict(list)
+    for r in ours(a.stack, "SELECT i.MapID m, p.QuestID q, p.X x, p.Y y, p.Z z FROM quest_poi_points p JOIN quest_poi i "
+                           f"ON i.QuestID = p.QuestID AND i.Idx1 = p.Idx1 WHERE p.Z <> 0 AND i.MapID IN ({a.maps})"):
+        p = float(r["x"]), float(r["y"]), float(r["z"])
+        poi[int(r["q"]), int(r["m"])].append(p)
+        near[int(r["m"])].append(p)
     scout = load_scout()
     index = scout.load_uimap_index()
     nav = {m: NavHeight(m) for m in maps}
@@ -171,9 +181,14 @@ def main():
             if kind == "creature" and any(math.dist((x, y), n) < SERVICE_YD for n in service[m]):
                 dropped += 1
                 continue
-            hint = min(near[m], key=lambda n: math.dist(n[:2], (x, y)))
-            z = nav[m].height(x, y, hint[2])
-            if z is None or abs(z - hint[2]) > a.max_dz * (1 if kept or len(base) > 1 else 2):
+            own = [p for p in poi[q, m] if math.dist(p[:2], (x, y)) <= POI_YD]
+            limit = a.max_dz * (1 if kept or len(base) > 1 else 2)
+            for known in (own, near[m], spawns[m]):
+                hint = min(known, key=lambda n: math.dist(n[:2], (x, y)), default=None)
+                z = nav[m].height(x, y, hint[2]) if hint else None
+                if z is not None and abs(z - hint[2]) <= limit:
+                    break
+            else:
                 dropped += 1
                 continue
             kept.append((x, y, z))

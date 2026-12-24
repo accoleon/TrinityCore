@@ -7,7 +7,7 @@ guide step ends in `no_drop_source`. For every such chest that LoreWalker spawns
   - gameobject_template.Data1 (only when ours is 0) and Data2 (chestRestockTime),
   - the gameobject_loot_template rows of the loot id,
   - the gameobject spawns (our guids from GUID_BASE), phase 0 unless the reference (PhaseId, PhaseGroup)
-    pair is one of our own spawns on the map; spawntimesecs, state and rotation from LoreWalker.
+    pair is one of our own spawns on the map; state and rotation from LoreWalker, spawntimesecs too up to MAX_RESPAWN.
 An ItemSparse-less loot item gets an item_sparse hotfix clone (quest item flags of a sibling prototype).
 
 Skipped, with the reason in the report: an entry we already spawn (any map) or whose questitem is already in
@@ -66,6 +66,9 @@ DUP_YD = 3.0
 SPAWN_Z = {"990000000101167623": None, "990000000101168176": "98.698",
            # below the floor of the building the chest stands in
            "990000000101165625": None, "990000000101166584": None}
+
+
+MAX_RESPAWN = 300   # seconds; a quest chest that stays away longer stops the next player on the quest
 
 
 def unesc(v):
@@ -310,7 +313,7 @@ def main():
                                position_x=s["position_x"], position_y=s["position_y"], position_z=z,
                                orientation=s["orientation"], rotation0=s["rotation0"], rotation1=s["rotation1"],
                                rotation2=s["rotation2"], rotation3=s["rotation3"],
-                               spawntimesecs=s["spawntimesecs"], animprogress=s["animprogress"], state=s["state"],
+                               spawntimesecs=str(min(int(s["spawntimesecs"]), MAX_RESPAWN)), animprogress=s["animprogress"], state=s["state"],
                                ScriptName="", StringId=None, VerifiedBuild="0"))
             guid += 1
         if nph:
