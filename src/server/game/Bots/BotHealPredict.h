@@ -284,9 +284,9 @@ private:
     uint32 _predictMs = 0;
     mutable std::mutex _lock;
     std::unordered_map<ObjectGuid, Entry> _entries;   // bot-state: teardown BotHealPredict::Forget
-    // What each player was last dealt per creature entry and spell, at a damage factor of 1 and before its passing damage taken auras.
-    std::unordered_map<ObjectGuid, std::map<std::pair<uint32, uint32>, std::vector<float>>> _ownHits;   // bot-state: teardown BotHealPredict::Forget; under _lock
-    std::unordered_map<ObjectGuid, std::vector<Thrown>> _thrown;    // bot-state: teardown BotHealPredict::Forget; under _lock
+    // Both under `_lock`. What each player was last dealt per creature entry and spell, at a damage factor of 1 and before its passing damage taken auras.
+    std::unordered_map<ObjectGuid, std::map<std::pair<uint32, uint32>, std::vector<float>>> _ownHits;   // bot-state: teardown BotHealPredict::Forget
+    std::unordered_map<ObjectGuid, std::vector<Thrown>> _thrown;    // bot-state: teardown BotHealPredict::Forget
 
     // The learned store. Written from the map threads (`DealDamage`), read by every
     // healer's rotation tick and flushed from the world thread: one shared_mutex, a write holds
