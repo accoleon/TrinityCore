@@ -1,0 +1,20 @@
+$ observe i2108 db --database world "SELECT guid,id,map,position_x,position_y,position_z,spawntimesecs,state FROM gameobject WHERE id=508414"
+guid	id	map	position_x	position_y	position_z	spawntimesecs	state
+99475538	508414	2694	-1450.68	1360.3	1109.53	10	1
+99475575	508414	2694	-1465.82	1269.43	1111.49	10	1
+99475576	508414	2694	-1647.54	1102.82	1097.34	10	1
+99475577	508414	2694	-1561.73	1057.39	1097.98	10	1
+99475578	508414	2694	-1690.89	1224.89	1148.92	10	1
+99475579	508414	2694	-1854.08	1253.2	1089.87	10	1
+99475580	508414	2694	-1526.16	1040.76	1096.56	10	1
+$ observe i2108 db --database world "SELECT name,hash,state,timestamp FROM updates WHERE name=..."
+name	hash	state	timestamp
+bots_2_data_midnight_campaign_givers.sql	23ECCED79A45BF17B3968A76B48A888C328C155C	RELEASED	2026-12-24 01:17:58
+$ grep -cE "508414|99475538|9947557[5-9]|99475580" DBErrors.log*
+stacks/active/i2108/logs/worldserver/DBErrors.log:0
+stacks/active/i2108/logs/worldserver/DBErrors.log.2026-12-24_01-10-57:0
+stacks/active/i2108/logs/worldserver/DBErrors.log.2026-12-24_01-10-58:0
+stacks/active/i2108/logs/worldserver/DBErrors.log.2026-12-24_01-16-44:0
+stacks/active/i2108/logs/worldserver/DBErrors.log.2026-12-24_01-17-58:0
+stacks/active/i2108/logs/worldserver/DBErrors.log.2026-12-24_01-26-30:0
+stacks/active/i2108/logs/worldserver/DBErrors.log.2026-12-24_01-26-59:0
