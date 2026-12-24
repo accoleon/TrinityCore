@@ -9145,6 +9145,9 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
                 if (std::ranges::all_of(candidates, [](uint32 entry) { return GetCreatureSpawnPoints(entry).empty(); })
                     && WorldHasBarPartSource(bot, questId))
                 {
+                    // A fight is one the bar's source started, or in its way: it is fought where the bot stands.
+                    if (bot->IsInCombat())
+                        return;
                     if (step.Bound)
                     {
                         HoldBoundRow(bot, state, step, questId, 0, /*walkToPoint*/ true);
