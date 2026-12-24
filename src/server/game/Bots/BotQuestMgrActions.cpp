@@ -9336,8 +9336,9 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
             }
         }
         // A friendly creature whose script credits a player who comes near it, or takes the player through a portal then,
-        // is walked onto; one no path reaches is credited below.
-        if (questId && ApproachCreditsEntry(target->GetEntry(), target->GetEntry()) && bot->GetExactDist(target) > 2.0f)
+        // is walked up to; one no path reaches, or whose script is silent this close, is credited below.
+        constexpr float APPROACH_CREDIT_YD = 3.5f;
+        if (questId && ApproachCreditsEntry(target->GetEntry(), target->GetEntry()) && bot->GetExactDist(target) > APPROACH_CREDIT_YD)
         {
             PathGenerator path(bot);
             path.CalculatePath(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), false);

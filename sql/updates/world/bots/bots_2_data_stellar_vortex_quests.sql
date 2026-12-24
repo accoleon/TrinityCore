@@ -1,5 +1,6 @@
 -- Stellar Vortex chain in the Storm Fields: 92944 Sifting Through Void, 92946 and 92948. The vortex at the quest's map point,
--- the Void Anomalies around the vortexes, and the cave with the three tablets, which only the vortex leads into. Positions
+-- the Void Anomalies around the vortexes, and the two places only the vortex leads into:
+-- the cave with the three tablets and the chamber of Akintunde the Unstoppable. Positions
 -- are the quests' own map points (quest_poi_points), z from the navmesh.
 
 DELETE FROM `creature` WHERE `guid` BETWEEN 99590000 AND 99590099;
@@ -39,28 +40,32 @@ INSERT INTO `creature` (`guid`, `id`, `map`, `spawnDifficulties`, `phaseUseFlags
 (99590032, 253154, 2771, 0, 0, 0, 0, -1, 144177, 1464.41, 924.23, -74.53, 0, 30, 0, 0),
 (99590033, 253154, 2771, 0, 0, 0, 0, -1, 144177, 1446.77, 929.41, -69.29, 0, 30, 0, 0),
 (99590034, 253154, 2771, 0, 0, 0, 0, -1, 144177, 1441.59, 911.77, -70.04, 0, 30, 0, 0),
-(99590035, 253154, 2771, 0, 0, 0, 0, -1, 144177, 1459.23, 906.59, -75.45, 0, 30, 0, 0);
+(99590035, 253154, 2771, 0, 0, 0, 0, -1, 144177, 1459.23, 906.59, -75.45, 0, 30, 0, 0),
+(99590036, 257675, 2771, 0, 0, 0, 0, -1, 0, 1875.00, 768.00, -220.30, 0, 120, 0, 0);
 
-UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry` IN (253093, 253154, 256403, 257651, 259280, 259282, 259284);
+UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry` IN (253093, 253154, 256403, 257651, 257675, 259280, 259282, 259284);
 
-DELETE FROM `smart_scripts` WHERE `source_type`=0 AND `entryorguid` IN (253093, 253154, 256403, 257651, 259280, 259282, 259284);
+DELETE FROM `smart_scripts` WHERE `source_type`=0 AND `entryorguid` IN (253093, 253154, 256403, 257651, 257675, 259280, 259282, 259284);
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `action_type`, `action_param1`, `action_param2`, `target_type`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
-(253093, 0, 0, 0, 10, 2, 5, 1000, 1000, 1, 33, 253093, 0, 7, 0, 0, 0, 0, 'Stellar Vortex - player within 5 yd - quest credit 253093'),
+(253093, 0, 0, 0, 10, 2, 5, 0, 0, 1, 33, 253093, 0, 7, 0, 0, 0, 0, 'Stellar Vortex - player within 5 yd - quest credit 253093'),
 (253154, 0, 0, 1, 10, 2, 5, 1000, 1000, 1, 33, 253154, 0, 7, 0, 0, 0, 0, 'Void Anomaly - player within 5 yd - quest credit 253154'),
 (253154, 0, 1, 0, 61, 0, 0, 0, 0, 0, 41, 0, 30, 1, 0, 0, 0, 0, 'Void Anomaly - Linked - Despawn, respawn after 30 s'),
-(256403, 0, 0, 1, 10, 2, 5, 1000, 1000, 1, 33, 256403, 0, 7, 0, 0, 0, 0, 'Northernmost Stellar Vortex - player within 5 yd - quest credit 256403'),
-(256403, 0, 1, 0, 61, 0, 0, 0, 0, 0, 62, 2771, 0, 7, 1712, 800, -208, 3.1, 'Northernmost Stellar Vortex - Linked - Teleport to the cave'),
-(257651, 0, 0, 0, 10, 2, 5, 1000, 1000, 1, 62, 2771, 0, 7, 1822, 717, -141, 0.1, 'Stellar Vortex in the cave - player within 5 yd - Teleport to the surface'),
-(259280, 0, 0, 0, 10, 2, 5, 1000, 1000, 1, 33, 259280, 0, 7, 0, 0, 0, 0, 'Tablet of Empire - player within 5 yd - quest credit 259280'),
-(259282, 0, 0, 0, 10, 2, 5, 1000, 1000, 1, 33, 259282, 0, 7, 0, 0, 0, 0, 'Tablet of Conquest - player within 5 yd - quest credit 259282'),
-(259284, 0, 0, 0, 10, 2, 5, 1000, 1000, 1, 33, 259284, 0, 7, 0, 0, 0, 0, 'Tablet of Annihilation - player within 5 yd - quest credit 259284');
+(256403, 0, 0, 1, 10, 2, 5, 0, 0, 1, 33, 256403, 0, 7, 0, 0, 0, 0, 'Northernmost Stellar Vortex - player within 5 yd - quest credit 256403'),
+(256403, 0, 1, 0, 61, 0, 0, 0, 0, 0, 62, 2771, 0, 7, 1712, 800, -208, 3.1, 'Northernmost Stellar Vortex - Linked - Teleport to the cave with the tablets (92946)'),
+(256403, 0, 2, 3, 10, 2, 5, 0, 0, 1, 33, 256403, 0, 7, 0, 0, 0, 0, 'Northernmost Stellar Vortex - player within 5 yd - quest credit 256403'),
+(256403, 0, 3, 0, 61, 0, 0, 0, 0, 0, 62, 2771, 0, 7, 1829, 768, -221, 0.2, 'Northernmost Stellar Vortex - Linked - Teleport to the chamber of Akintunde the Unstoppable (92948)'),
+(257651, 0, 0, 0, 10, 2, 5, 0, 0, 1, 62, 2771, 0, 7, 1822, 717, -141, 0.1, 'Stellar Vortex in the cave - player within 5 yd - Teleport to the surface'),
+(257675, 0, 0, 0, 10, 2, 5, 0, 0, 1, 62, 2771, 0, 7, 1822, 717, -141, 0.1, 'Stellar Vortex in the chamber - player within 5 yd - Teleport to the surface'),
+(259280, 0, 0, 0, 10, 2, 5, 0, 0, 1, 33, 259280, 0, 7, 0, 0, 0, 0, 'Tablet of Empire - player within 5 yd - quest credit 259280'),
+(259282, 0, 0, 0, 10, 2, 5, 0, 0, 1, 33, 259282, 0, 7, 0, 0, 0, 0, 'Tablet of Conquest - player within 5 yd - quest credit 259282'),
+(259284, 0, 0, 0, 10, 2, 5, 0, 0, 1, 33, 259284, 0, 7, 0, 0, 0, 0, 'Tablet of Annihilation - player within 5 yd - quest credit 259284');
 
-DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=22 AND `SourceId`=0 AND `SourceEntry` IN (253093, 253154, 256403, 257651, 259280, 259282, 259284);
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=22 AND `SourceId`=0 AND `SourceEntry` IN (253093, 253154, 256403, 257651, 257675, 259280, 259282, 259284);
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `NegativeCondition`, `Comment`) VALUES
 (22, 1, 253093, 0, 0, 47, 0, 92944, 8, 0, 0, '253093 - only while quest 92944 is incomplete'),
 (22, 1, 253154, 0, 0, 47, 0, 92944, 8, 0, 0, '253154 - only while quest 92944 is incomplete'),
 (22, 1, 256403, 0, 0, 47, 0, 92946, 8, 0, 0, '256403 - only while quest 92946 is incomplete'),
-(22, 1, 256403, 0, 1, 47, 0, 92948, 8, 0, 0, '256403 - only while quest 92948 is incomplete'),
+(22, 3, 256403, 0, 0, 47, 0, 92948, 8, 0, 0, '256403 - only while quest 92948 is incomplete'),
 (22, 1, 259280, 0, 0, 47, 0, 92946, 8, 0, 0, '259280 - only while quest 92946 is incomplete'),
 (22, 1, 259282, 0, 0, 47, 0, 92946, 8, 0, 0, '259282 - only while quest 92946 is incomplete'),
 (22, 1, 259284, 0, 0, 47, 0, 92946, 8, 0, 0, '259284 - only while quest 92946 is incomplete');
