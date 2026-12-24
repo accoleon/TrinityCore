@@ -37,9 +37,9 @@ enum Quests
     QUEST_SHOW_US_YOUR_WORTH = 86717
 };
 
-enum Creatures
+enum Spells
 {
-    NPC_CREDIT_MEETING_FINISHED = 244478
+    SPELL_CONVERSATION_FINISHED = 1277538
 };
 
 // 506541 - Twilight Banner
@@ -85,7 +85,7 @@ public:
         _scheduler.Schedule(conversation->GetLastLineEndTime(privateOwnerLocale), [this](TaskContext const& /*task*/)
         {
             if (Player* listener = ObjectAccessor::GetPlayer(*conversation, conversation->GetPrivateObjectOwner()))
-                listener->KilledMonsterCredit(NPC_CREDIT_MEETING_FINISHED);
+                listener->CastSpell(listener, SPELL_CONVERSATION_FINISHED, true);
         });
     }
 

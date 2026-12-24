@@ -1,0 +1,4 @@
+# atalaman-end.stage: four bots, two per guide, through the four quests.
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name IN ('Zhzygdru','Zhzygwar','Zhrxpmag','Zhrxppal') AND r.quest IN (86712,86721,86722,86723)" == 16
+log DBErrors.log "9993[0-9][0-9][0-9][0-9]" == 0
+log DBErrors.log "(Entry|entry|Creature|CreatureId|Quest|SourceEntry|Id):? ?(236518|236659|241893|253382|258689|258691|258694|258731|236615|536906|536910|9988002[0-4]|86712|8672[1-3]) " == 0
