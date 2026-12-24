@@ -2292,7 +2292,16 @@ void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* 
     BotDungeonMgr::ChainStand stand = gather && !carryBoss ? sBotDungeonMgr->ChainStandOf(run.MapId, chain) : BotDungeonMgr::ChainStand();
     if (gather && carryBoss && CarryStand(tank, run, carryBoss, stops, stand.Pos))
         stand.Kind = BotDungeonMgr::ChainStandKind::Party;
-    if (gather && brings)
+    // A pack far from the fight is fought where it stands: the party and what is left of the fight go there with the puller.
+    bool const goesThere = brings && std::any_of(stops.begin(), stops.end(),
+        [&](Creature const* creature) { return tank->GetExactDist2d(creature) > BotDungeonPrepRules::OVERLAP_NEAR_YD; });
+    if (gather && goesThere)
+    {
+        stand.Kind = BotDungeonMgr::ChainStandKind::Tank;
+        RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "goes_there").UInt("chain", chain).UInt("route_pull", run.Pull.OverlapPull)
+            .UInt("creatures", stops.size()).UInt("beside", run.Pull.Leftover.size()).Emit();
+    }
+    else if (gather && brings)
     {
         stand.Kind = BotDungeonMgr::ChainStandKind::Party;
         stand.Pos = tank->GetPosition();
@@ -3516,15 +3525,14 @@ void BotPullApproachOrders::PartyApproach(Player* bot, Run& run, uint32 now)
         return BotPullChainOrders::PointClear(bot, run, point.GetPositionX(), point.GetPositionY(), point.GetPositionZ());
     };
     auto const keeps = [&](Position const& point) { return keepsFrom(point, drawnKeepYd); };
-    // For the members without a way to the stand: they go on behind the puller, whose pack runs ahead of them.
-    if (!run.Chain.FollowSet || !BotPullChainRules::WaitInReach(bot->GetExactDist2d(run.Chain.FollowPos))
+    // The members go with the puller, whose pack runs ahead of them, until they leave for the stand.
+    if (!run.Chain.FollowSet || !BotPullChainRules::KeepsWait(bot->GetExactDist2d(run.Chain.FollowPos), bot->isMoving())
         || !keepsFrom(run.Chain.FollowPos, BotPullApproach::DRAWN_FOLLOW_YD))
     {
         uint32 const count = uint32(run.Chain.ChainTrail.size());
         uint32 const newest = BotPullChainRules::NewestClear(count, run.Chain.ChainWaitIdx, BOT_DUNGEON_CHAIN_TRAIL_BACK_YD,
             [&](uint32 i) { return bot->GetExactDist2d(run.Chain.ChainTrail[i]); },
-            [&](uint32 i) { return run.Chain.ChainTrail[i].GetExactDist2d(run.Chain.StandPos) >= BotPullApproach::MEMBERS_WAIT_YD
-                && keepsFrom(run.Chain.ChainTrail[i], BotPullApproach::DRAWN_FOLLOW_YD); });
+            [&](uint32 i) { return keepsFrom(run.Chain.ChainTrail[i], BotPullApproach::DRAWN_FOLLOW_YD); });
         if (newest < count)
         {
             run.Chain.FollowPos = run.Chain.ChainTrail[newest];

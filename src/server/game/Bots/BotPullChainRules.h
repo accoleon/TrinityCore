@@ -150,9 +150,6 @@ namespace BotPullChainRules
 
     /// A member nearer the stand than the shared wait point by more than its radius left for the stand: it does not turn back.
     constexpr bool StaysAhead(float standYd, float waitStandYd) { return standYd + MEMBER_YD < waitStandYd; }
-    /// A member on its way to the stand stops this far outside the reach of a creature the puller has still to draw.
-    constexpr float UNDRAWN_KEEP_YD = 8.0f;
-    constexpr bool StopsShort(float creatureYd, float reachYd) { return creatureYd <= reachYd + UNDRAWN_KEEP_YD; }
     /// The members already wait at the stand's spot.
     constexpr bool AtStandSpot(float waitToStandYd) { return waitToStandYd < SAME_SPOT_YD; }
 
@@ -269,14 +266,6 @@ namespace BotPullChainRules
     /// Whether the member has a way to the stand: its own, the trail's, or the stand is beside it. Without one it stays on the trail:
     /// the straight way may end before creatures nobody draws.
     constexpr bool HasWay(float ownYd, bool trailLeads, float standYd) { return ownYd >= 0.0f || trailLeads || standYd <= OWN_WAY_STAND_YD; }
-
-    /// Whether a member of a `Party` stand's gather goes on behind the puller instead of waiting at the shared wait point, which only comes
-    /// nearer the stand: the puller left that point's reach (\a waitTankYd), and the member has no way to the stand from here
-    /// (\a ownYd, \a trailLeads). One that went on (\a followed) does so until it has a way of its own.
-    constexpr bool FollowsPuller(bool followed, float ownYd, bool trailLeads, float waitTankYd)
-    {
-        return ownYd < 0.0f && (followed || (!trailLeads && !WaitInReach(waitTankYd)));
-    }
 
     /// A member a drawn creature goes for while the puller draws goes to the puller, whose strikes and taunt take it over: nobody
     /// answers it at the wait point. The tagger brings its own packs to the stand.

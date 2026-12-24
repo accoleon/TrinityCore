@@ -105,19 +105,6 @@ TEST_CASE("BotPullChainRules: a trail that comes by the same place again is not 
     REQUIRE(TrailFrom(2, [&](uint32 i) { return std::vector<float>{ 40.0f, 30.0f, 35.0f }[i]; }) == 1);
 }
 
-TEST_CASE("BotPullChainRules: a member without a way to the stand goes on behind the puller", "[bots][pullchain]")
-{
-    // The puller draws on past the wait point, away from the stand.
-    REQUIRE(FollowsPuller(false, -1.0f, false, 70.0f));
-    REQUIRE_FALSE(FollowsPuller(false, -1.0f, false, WAIT_KEEP_YD));
-    // With a way of its own or a trail that leads there it waits for the puller to come back.
-    REQUIRE_FALSE(FollowsPuller(false, 90.0f, false, 70.0f));
-    REQUIRE_FALSE(FollowsPuller(false, -1.0f, true, 70.0f));
-    // One that went on does not turn back to the wait point when the trail leads round to the stand.
-    REQUIRE(FollowsPuller(true, -1.0f, true, 70.0f));
-    REQUIRE_FALSE(FollowsPuller(true, 90.0f, true, 70.0f));
-}
-
 TEST_CASE("BotPullChainRules: a creature that reaches the tank with its swing is no straggler, however large", "[bots][pullchain]")
 {
     CHECK_FALSE(Straggles(COMPACT_NEAR_YD, false));
@@ -295,9 +282,6 @@ TEST_CASE("BotPullChainRules: a member on its way to the stand does not go back 
     // One about the wait point, or behind it, walks to it.
     REQUIRE_FALSE(StaysAhead(66.0f, 70.0f));
     REQUIRE_FALSE(StaysAhead(90.0f, 70.0f));
-    // It stops outside the reach of a creature the puller has still to draw, and walks on past one farther off.
-    REQUIRE(StopsShort(27.0f, 20.0f));
-    REQUIRE_FALSE(StopsShort(40.0f, 20.0f));
 }
 
 TEST_CASE("BotPullChainRules: a member's walk to the stand counts the trail's way round", "[bots][pullchain]")

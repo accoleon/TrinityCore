@@ -70,8 +70,8 @@ namespace BotPullChain
         bool ChainFighting = false;
         uint32 ChainWaitIdx = 0;
         uint32 ChainWaitMs = 0;
-        /// The newest clear point of the trail behind the puller of a `Party` stand's gather, for the members that go on behind it
-        /// (`BotPullChainRules::FollowsPuller`); of this gather only while FollowSet.
+        /// The newest clear point of the trail behind the puller of a `Party` stand's gather, where the members go with it until they leave
+        /// for the stand; of this gather only while FollowSet.
         Position FollowPos;
         bool FollowSet = false;
         /// Each member's wait (`BotPullChainOrders::MemberWaitOf`): which point it was last (a row is written when it changes), and its
@@ -79,7 +79,6 @@ namespace BotPullChain
         struct MemberWay
         {
             uint8 At = 0;
-            bool Followed = false;      // it went on behind the puller
             float OwnYd = -1.0f;
             uint32 WayMs = 0;
             Position Step;              // the point of its own way it walks to next

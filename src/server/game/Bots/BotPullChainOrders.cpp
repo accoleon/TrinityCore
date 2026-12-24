@@ -277,60 +277,33 @@ Position BotPullChainOrders::MemberWaitOf(Player* bot, Run& run)
     if (!tank)
         return wait;
     float const standYd = bot->GetExactDist2d(stand);
-    // The gather's creatures the puller has still to draw: they stand about the stand, and it has them once the member is there.
-    std::vector<ObjectGuid> undrawn;
-    bool reached = false;
-    if (!run.Pull.WalkRegroup)
-    {
-        auto const note = [&](ObjectGuid const& guid)
-        {
-            Creature* const creature = ObjectAccessor::GetCreature(*bot, guid);
-            if (!creature || !creature->IsAlive() || BotDungeonMgr::FightsParty(creature, bot->GetGroup()))
-                return;
-            undrawn.push_back(guid);
-            reached = reached || Rules::StopsShort(bot->GetExactDist2d(creature), AggroRadius(creature, bot) + BotWayRules::MARGIN_YD);
-        };
-        for (std::size_t i = run.Pull.WalkLegIdx; i < run.Pull.WalkLegs.size(); ++i)
-        {
-            note(run.Pull.WalkLegs[i].Target);
-            for (ObjectGuid const& guid : run.Pull.WalkLegs[i].Members)
-                note(guid);
-        }
-    }
     BotPullChain::State::MemberWay& own = run.Chain.MemberWait[bot->GetGUID()];
     float const walkYd = own.OwnYd >= 0.0f ? own.OwnYd : trailYd;
     float const pullerSec = BotPullApproachOrders::PullerStandSec(tank, run);
-    // One that left for the stand and is there too soon after all, or comes near an undrawn creature, stands where it is.
     enum : uint8 { WaitPoint = 1, Stays, Stand, Follows } where = WaitPoint;
-    // To a place on a boss's floor it walks all the way, on the puller's walk back only, and does not stop once it left.
+    // To a place on a boss's floor it walks all the way.
     float const memberSec = floor ? walkYd / std::max(1.0f, bot->GetSpeed(MOVE_RUN)) + BotBossFloorRules::LEAD_SEC
         : BotPullApproach::SecToStand(walkYd, bot->GetSpeed(MOVE_RUN));
-    bool const closes = floor ? run.Pull.WalkRegroup && (own.At == Stand || BotPullApproach::MemberCloses(pullerSec, memberSec))
-        : BotPullApproach::MemberCloses(pullerSec, memberSec);
-    // The stand was found clear of every other pack when the gather was planned, and the puller comes to it.
-    // On the walk back the pack comes to the stand by the puller's way: the member goes there, led round what it meets (`BotWayOrders`).
+    // It leaves for the stand on the puller's walk back, to be there with it, and does not stop once it left. The stand was found clear of
+    // every other pack when the gather was planned, and the pack comes to it by the puller's way: the member is led round what it meets (`BotWayOrders`).
+    bool const closes = run.Pull.WalkRegroup && (own.At == Stand || BotPullApproach::MemberCloses(pullerSec, memberSec));
     bool const hasWay = run.Pull.WalkRegroup || Rules::HasWay(own.OwnYd, trailLeads, standYd);
-    if (!reached && closes && hasWay)
+    if (closes)
         where = Stand;
-    // Nearer the stand than the wait point with no way from here, it goes on by the wait point.
-    else if (hasWay && Rules::StaysAhead(standYd, wait.GetExactDist2d(stand)) && PointClear(bot, run, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ()))
-        where = Stays;
+    // While the puller draws the party goes with it, behind the creatures that chase it.
     else if (!run.Pull.WalkRegroup && run.Chain.FollowSet)
-    {
-        // One that went on behind the puller and has its own way now waits there: the shared wait point lies behind it.
-        if (Rules::FollowsPuller(own.Followed, own.OwnYd, trailLeads, tank->GetExactDist2d(wait)))
-            where = Follows;
-        else if (own.Followed && PointClear(bot, run, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ()))
-            where = Stays;
-    }
-    own.Followed = own.Followed || where == Follows;
+        where = Follows;
+    // The puller turned back and has yet to pass it, or it is nearer the stand than the wait point: it does not walk back.
+    else if (((run.Pull.WalkRegroup && (own.At == Follows || own.At == Stays)) || (hasWay && Rules::StaysAhead(standYd, wait.GetExactDist2d(stand))))
+        && PointClear(bot, run, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ()))
+        where = Stays;
     if (own.At != where)
     {
         own.At = where;
         RunRow("pull", "chain", bot, run.Group, run.InstanceId).Str("result", "member_wait").UInt("chain", run.Chain.ChainId)
-            .Str("at", where == Stand ? "stand" : where == Stays ? "stays" : where == Follows ? "follows" : "wait_point").Str("why", reached ? "undrawn_near" : !closes ? "too_soon" : hasWay ? "closes" : "no_way")
+            .Str("at", where == Stand ? "stand" : where == Stays ? "stays" : where == Follows ? "follows" : "wait_point").Str("why", closes ? "closes" : run.Pull.WalkRegroup ? "too_soon" : "draws")
             .Real("stand_yd", standYd).Real("walk_yd", walkYd).Bool("own_way", own.OwnYd >= 0.0f).Real("member_sec", memberSec).Real("puller_sec", pullerSec)
-            .Real("wait_yd", bot->GetExactDist2d(wait)).UInt("undrawn", uint32(undrawn.size())).Emit();
+            .Real("wait_yd", bot->GetExactDist2d(wait)).Emit();
     }
     return where == Stand ? stand : where == Stays ? bot->GetPosition() : where == Follows ? run.Chain.FollowPos : wait;
 }
