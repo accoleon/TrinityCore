@@ -1,0 +1,23 @@
+hunt-check.py over the i1378pop hunts
+== bots-events-wave1.sqlite
+Popdk     farthest 131 yd, spot changes between two fights or objects 0, unreachable 2
+Popret    farthest  45 yd, spot changes between two fights or objects 0, unreachable 2
+Popmage   farthest 265 yd, spot changes between two fights or objects 0, unreachable 1
+Popowl    farthest 133 yd, spot changes between two fights or objects 0, deaths in combat 1, unreachable 1
+all       deaths in combat 1, unreachable 6
+== bots-events.sqlite
+Popdkb    farthest 405 yd, spot changes between two fights or objects 0, deaths out of combat 1, pool hits 35, step-outs out of combat 24
+Popretb   farthest 105 yd, spot changes between two fights or objects 0, unreachable 1
+Popmageb  farthest 299 yd, spot changes between two fights or objects 0, pool hits 1, unreachable 1
+Popowlb   farthest 271 yd, spot changes between two fights or objects 0, deaths in combat 1, pool hits 13, unreachable 1
+all       deaths in combat 1, deaths out of combat 1, pool hits 49, step-outs out of combat 24, unreachable 3
+Popdkc    farthest  64 yd, spot changes between two fights or objects 0, unreachable 2
+Popretc   farthest 119 yd, spot changes between two fights or objects 0, unreachable 1
+Popmagec  farthest 154 yd, spot changes between two fights or objects 0, unreachable 1
+Popowlc   farthest 530 yd, spot changes between two fights or objects 0, deaths in combat 6, pool hits 16, skipped, 0 uses 1, step-outs out of combat 1
+all       deaths in combat 6, pool hits 16, skipped, 0 uses 1, step-outs out of combat 1, unreachable 4
+Popdkd    farthest 123 yd, spot changes between two fights or objects 0, unreachable 1
+Popretd   farthest 190 yd, spot changes between two fights or objects 0, nothing else
+Popmaged  farthest  61 yd, spot changes between two fights or objects 0, unreachable 1
+Popowld   farthest 235 yd, spot changes between two fights or objects 0, unreachable 1
+all       unreachable 3

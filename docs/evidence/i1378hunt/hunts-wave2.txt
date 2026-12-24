@@ -1,0 +1,85 @@
+build 27681e3db757
+
+Huntdkb quest 95021: done, hunt 290 s, hunting phase 173 s, stands over 5 s: [], longest 4.0 s
+   dead/combat/rest/walking/transit/standing s: ['0', '82', '0', '122', '29', '14']
+   end row: {"result": "done", "quest": 95021, "hunt": 1, "resumed": false, "ms": 290002, "deaths": 0, "timeouts": 0, "fights_lost": 0, "progress": 100, "world_quests": 0, "to_zone_ms": 37224, "hunting_ms": 173060, "to_crystal_ms": 15432, "rest_ms": 252, "challenge_ms": 6648, "fight_ms": 53284, "to_portal_ms": 4102, "to_sanctum_ms": 0, "turn_in_ms": 0}
+   counts: {'Prey.hunt.start': 1, 'Prey.world_quest.considered': 4, 'Prey.phase.end': 9, 'Prey.object.use': 20, 'Prey.spot.enemies': 1, 'Prey.fight.start': 1, 'Prey.portal.seen': 1, 'Prey.portal.click': 1, 'Prey.sanctum.arrived': 1, 'Prey.reward.taken': 1, 'Prey.hunt.end': 1}
+   fights: 3 [{"ms": 21312, "kills": 4, "result": "evade", "hp_from": 100, "hp_to": 95, "entry": 268756}, {"ms": 7556, "kills": 0, "result": "evade", "hp_from": 97.40684509277344, "hp_to": 92.68961334228516, "entry": 268756}, {"ms": 53182, "kills": 1, "result": "won", "hp_from": 100, "hp_to": 96.76537322998047, "entry": 261346}]
+Huntretb quest 95021: done, hunt 267 s, hunting phase 178 s, stands over 5 s: [], longest 0.5 s
+   dead/combat/rest/walking/transit/standing s: ['0', '69', '18', '101', '29', '8']
+   end row: {"result": "done", "quest": 95021, "hunt": 1, "resumed": false, "ms": 267102, "deaths": 0, "timeouts": 0, "fights_lost": 0, "progress": 100, "world_quests": 0, "to_zone_ms": 36832, "hunting_ms": 178050, "to_crystal_ms": 14666, "rest_ms": 254, "challenge_ms": 6354, "fight_ms": 20136, "to_portal_ms": 10810, "to_sanctum_ms": 0, "turn_in_ms": 0}
+   counts: {'Prey.hunt.start': 1, 'Prey.world_quest.considered': 4, 'Prey.phase.end': 9, 'Prey.spot.enemies': 2, 'Prey.object.use': 19, 'Prey.fight.start': 1, 'Prey.portal.seen': 1, 'Prey.portal.click': 1, 'Prey.sanctum.arrived': 1, 'Prey.reward.taken': 1, 'Prey.hunt.end': 1}
+   fights: 6 [{"ms": 25442, "kills": 3, "result": "evade", "hp_from": 100, "hp_to": 82.87972259521484, "entry": 268756}, {"ms": 8637, "kills": 1, "result": "won", "hp_from": 100, "hp_to": 88.11080169677734, "entry": 257205}, {"ms": 5501, "kills": 1, "result": "won", "hp_from": 100, "hp_to": 95.3454818725586, "entry": 257205}, {"ms": 2850, "kills": 1, "result": "won", "hp_from": 100, "hp_to": 96.3081283569336, "entry": 256792}, {"ms": 6610, "kills": 1, "result": "won", "hp_from": 99.30806732177734, "hp_to": 93.78968048095703, "entry": 257205}, {"ms": 19693, "kills": 1, "result": "won", "hp_from": 100, "hp_t
+Huntmageb quest 95021: done, hunt 453 s, hunting phase 287 s, stands over 5 s: [], longest 4.1 s
+   dead/combat/rest/walking/transit/standing s: ['4', '184', '16', '163', '29', '19']
+   end row: {"result": "done", "quest": 95021, "hunt": 1, "resumed": false, "ms": 452896, "deaths": 1, "timeouts": 0, "fights_lost": 1, "progress": 100, "world_quests": 0, "to_zone_ms": 37262, "hunting_ms": 287346, "to_crystal_ms": 6582, "rest_ms": 12154, "challenge_ms": 13224, "fight_ms": 92224, "to_portal_ms": 4104, "to_sanctum_ms": 0, "turn_in_ms": 0}
+   counts: {'Prey.hunt.start': 1, 'Prey.world_quest.considered': 5, 'Prey.phase.end': 13, 'Prey.spot.enemies': 3, 'Prey.object.use': 20, 'Prey.fight.start': 2, 'Combat.death.died': 1, 'Combat.death.revived': 1, 'Prey.hunt.death': 1, 'Prey.fight.lost': 1, 'Prey.portal.seen': 1, 'Prey.portal.click': 1, 'Prey.sanctum.arrived': 1, 'Prey.reward.taken': 1, 'Prey.hunt.end': 1}
+   fights: 11 [{"ms": 2867, "kills": 1, "result": "won", "hp_from": 100, "hp_to": 100, "entry": 256776}, {"ms": 31605, "kills": 2, "result": "won", "hp_from": 100, "hp_to": 97.62876892089844, "entry": 256771}, {"ms": 14961, "kills": 1, "result": "retreat", "hp_from": 99.12881469726562, "hp_to": 48.73075485229492, "entry": 268756}, {"ms": 25732, "kills": 0, "result": "retreat", "hp_from": 46.94244384765625, "hp_to": 40.61093521118164, "entry": 268756}, {"ms": 1943, "kills": 0, "result": "evade", "hp_from": 38.82262420654297, "hp_to": 37.03431701660156, "entry": 268756}, {"ms": 1422, "kills": 1, "result": "wo
+Huntowlb quest 95021: NOT ENDED, hunt 482 s, hunting phase 438 s, stands over 5 s: [], longest 4.0 s
+   dead/combat/rest/walking/transit/standing s: ['8', '248', '46', '106', '29', '9']
+   end row: -
+   counts: {'Prey.hunt.start': 1, 'Prey.world_quest.considered': 8, 'Prey.phase.end': 3, 'Prey.spot.enemies': 1, 'Prey.object.use': 11, 'Combat.death.died': 2, 'Combat.death.revived': 2, 'Prey.hunt.death': 2}
+   fights: 9 [{"ms": 4785, "kills": 1, "result": "won", "hp_from": 100, "hp_to": 100, "entry": 263793}, {"ms": 46010, "kills": 3, "result": "retreat", "hp_from": 100, "hp_to": 4.478985786437988, "entry": 268756}, {"ms": 9863, "kills": 1, "result": "won", "hp_from": 91.36244201660156, "hp_to": 82.71619415283203, "entry": 257205}, {"ms": 7113, "kills": 1, "result": "won", "hp_from": 100, "hp_to": 96.47271728515625, "entry": 265672}, {"ms": 48936, "kills": 4, "result": "died", "hp_from": 97.97269439697266, "hp_to": 0, "entry": 262439}, {"ms": 6233, "kills": 1, "result": "won", "hp_from": 100, "hp_to": 81.8091
+Huntdkb   farthest 164 yd, spot changes between two fights or objects 1, spots 1
+Huntretb  farthest 186 yd, spot changes between two fights or objects 1, spots 2
+Huntmageb farthest 236 yd, spot changes between two fights or objects 1, deaths in combat 1, spots 3
+Huntowlb  farthest   0 yd, spot changes between two fights or objects 1, deaths in combat 2, pool hits 8, spots 1, step-outs out of combat 2
+all       deaths in combat 3, pool hits 8, spots 7, step-outs out of combat 2
+Huntdkb kills of zone enemies: 0 {}
+   other kills: {'262439 Wild Snake': 3, '257205 Minor Coalesced Anguish': 1, '261346 Janoa the Fang': 1}
+   damage taken 1152713, zone enemies 0 %: ['261732 Toxic Snare 497600', '261346 Janoa the Fang 446721', '262439 Wild Snake 194064', '268756 Janoa the Fang 14328', '257205 Minor Coalesced Anguish 0'] most attackers in one second 5
+Huntretb kills of zone enemies: 1 {'256792 Scaleskin Harrier': 1}
+   other kills: {'262439 Wild Snake': 3, '257205 Minor Coalesced Anguish': 3, '261346 Janoa the Fang': 1}
+   damage taken 1078251, zone enemies 2 %: ['261346 Janoa the Fang 320970', '268756 Janoa the Fang 225773', '262439 Wild Snake 190604', '261732 Toxic Snare 155145', '257205 Minor Coalesced Anguish 140757', '256792 Scaleskin Harrier 22911'] most attackers in one second 4
+Huntmageb kills of zone enemies: 5 {'256776 Scaleskin Acolyte': 1, '256792 Scaleskin Harrier': 2, '256771 Scaleskin Coilguard': 1, '263793 Fledgling Corpseburster': 1}
+   other kills: {'262439 Wild Snake': 4, '261346 Janoa the Fang': 1}
+   damage taken 2132324, zone enemies 2 %: ['261346 Janoa the Fang 982817', '262439 Wild Snake 825043', '268756 Janoa the Fang 150303', '0 Huntmageb 46412', '261796 Pack Scout 31431', '261795 Pack Hunter 29846'] most attackers in one second 6
+    a, b = t['start'], t['end']; K = {}; D = collections.Counter(); mx = collections.defaultdict(set)
+KeyError: 'end'
+Normdkb quest 91116: done, hunt 374 s, hunting phase 229 s, stands over 5 s: [], longest 4.1 s
+   dead/combat/rest/walking/transit/standing s: ['0', '31', '0', '212', '75', '17']
+   end row: {"result": "done", "quest": 91116, "hunt": 1, "resumed": false, "ms": 373502, "deaths": 0, "timeouts": 0, "fights_lost": 0, "progress": 100, "world_quests": 0, "to_zone_ms": 108008, "hunting_ms": 229352, "to_crystal_ms": 4040, "rest_ms": 254, "challenge_ms": 6592, "fight_ms": 21158, "to_portal_ms": 4098, "to_sanctum_ms": 0, "turn_in_ms": 0}
+   counts: {'Prey.hunt.start': 1, 'Prey.world_quest.considered': 5, 'Prey.phase.end': 9, 'Prey.object.use': 21, 'Prey.fight.start': 1, 'Prey.portal.seen': 1, 'Prey.portal.click': 1, 'Prey.sanctum.arrived': 1, 'Prey.reward.taken': 1, 'Prey.hunt.end': 1}
+   fights: 2 [{"ms": 10417, "kills": 0, "result": "evade", "hp_from": 100, "hp_to": 100, "entry": 247355}, {"ms": 20976, "kills": 1, "result": "won", "hp_from": 100, "hp_to": 100, "entry": 246512}]
+Normretb quest 91116: done, hunt 436 s, hunting phase 272 s, stands over 5 s: ['79', '7'], longest 79.2 s
+   dead/combat/rest/walking/transit/standing s: ['0', '36', '4', '190', '75', '100']
+   end row: {"result": "done", "quest": 91116, "hunt": 1, "resumed": false, "ms": 436196, "deaths": 0, "timeouts": 0, "fights_lost": 0, "progress": 100, "world_quests": 0, "to_zone_ms": 105304, "hunting_ms": 271992, "to_crystal_ms": 31420, "rest_ms": 252, "challenge_ms": 6530, "fight_ms": 16600, "to_portal_ms": 4098, "to_sanctum_ms": 0, "turn_in_ms": 0}
+   counts: {'Prey.hunt.start': 1, 'Prey.world_quest.considered': 6, 'Prey.phase.end': 9, 'Prey.object.use': 18, 'Prey.spot.enemies': 4, 'Prey.spot.moved': 1, 'Prey.fight.start': 1, 'Prey.portal.seen': 1, 'Prey.portal.click': 1, 'Prey.sanctum.arrived': 1, 'Prey.reward.taken': 1, 'Prey.hunt.end': 1}
+   fights: 4 [{"ms": 6661, "kills": 1, "result": "won", "hp_from": 100, "hp_to": 94.34352111816406, "entry": 257205}, {"ms": 6163, "kills": 0, "result": "evade", "hp_from": 98.84349822998047, "hp_to": 91.98072814941406, "entry": 247355}, {"ms": 6298, "kills": 0, "result": "evade", "hp_from": 100, "hp_to": 93.69235229492188, "entry": 247355}, {"ms": 16489, "kills": 1, "result": "won", "hp_from": 100, "hp_to": 81.05900573730469, "entry": 246512}]
+Normmageb quest 91116: done, hunt 349 s, hunting phase 205 s, stands over 5 s: ['11'], longest 10.7 s
+   dead/combat/rest/walking/transit/standing s: ['0', '18', '0', '201', '75', '20']
+   end row: {"result": "done", "quest": 91116, "hunt": 1, "resumed": false, "ms": 349398, "deaths": 0, "timeouts": 0, "fights_lost": 0, "progress": 100, "world_quests": 0, "to_zone_ms": 108020, "hunting_ms": 205278, "to_crystal_ms": 16098, "rest_ms": 252, "challenge_ms": 6508, "fight_ms": 9044, "to_portal_ms": 4198, "to_sanctum_ms": 0, "turn_in_ms": 0}
+   counts: {'Prey.hunt.start': 1, 'Prey.world_quest.considered': 5, 'Prey.phase.end': 9, 'Prey.object.use': 19, 'Prey.fight.start': 1, 'Prey.portal.seen': 1, 'Prey.portal.click': 1, 'Prey.sanctum.arrived': 1, 'Prey.reward.taken': 1, 'Prey.hunt.end': 1}
+   fights: 4 [{"ms": 4100, "kills": 0, "result": "evade", "hp_from": 100, "hp_to": 100, "entry": 247355}, {"ms": 1881, "kills": 0, "result": "evade", "hp_from": 100, "hp_to": 100, "entry": 247355}, {"ms": 3575, "kills": 1, "result": "won", "hp_from": 100, "hp_to": 97.65965270996094, "entry": 257205}, {"ms": 8953, "kills": 1, "result": "won", "hp_from": 100, "hp_to": 100, "entry": 246512}]
+Normowlb quest 91116: done, hunt 315 s, hunting phase 172 s, stands over 5 s: [], longest 3.5 s
+   dead/combat/rest/walking/transit/standing s: ['0', '27', '0', '165', '75', '12']
+   end row: {"result": "done", "quest": 91116, "hunt": 1, "resumed": false, "ms": 314704, "deaths": 0, "timeouts": 0, "fights_lost": 0, "progress": 100, "world_quests": 0, "to_zone_ms": 103568, "hunting_ms": 172334, "to_crystal_ms": 14130, "rest_ms": 250, "challenge_ms": 6690, "fight_ms": 13628, "to_portal_ms": 4104, "to_sanctum_ms": 0, "turn_in_ms": 0}
+   counts: {'Prey.hunt.start': 1, 'Prey.world_quest.considered': 4, 'Prey.phase.end': 9, 'Prey.object.use': 19, 'Prey.fight.start': 1, 'Prey.portal.seen': 1, 'Prey.portal.click': 1, 'Prey.sanctum.arrived': 1, 'Prey.reward.taken': 1, 'Prey.hunt.end': 1}
+   fights: 3 [{"ms": 6470, "kills": 0, "result": "evade", "hp_from": 100, "hp_to": 90.05982208251953, "entry": 247355}, {"ms": 7114, "kills": 1, "result": "won", "hp_from": 100, "hp_to": 93.37065887451172, "entry": 257205}, {"ms": 13314, "kills": 1, "result": "won", "hp_from": 100, "hp_to": 81.1437759399414, "entry": 246512}]
+Normdkb   farthest 193 yd, spot changes between two fights or objects 0, nothing else
+Normretb  farthest 283 yd, spot changes between two fights or objects 2, spots 4
+Normmageb farthest 193 yd, spot changes between two fights or objects 0, nothing else
+Normowlb  farthest 266 yd, spot changes between two fights or objects 0, nothing else
+all       spots 4
+Normdkb kills of zone enemies: 0 {}
+   other kills: {'246512 Imperator Enigmalia': 1}
+   damage taken 5189, zone enemies 0 %: ['247355 Imperator Enigmalia 5189', '246512 Imperator Enigmalia 0'] most attackers in one second 1
+Normretb kills of zone enemies: 0 {}
+   other kills: {'257205 Minor Coalesced Anguish': 1, '249301 Forest Forager': 2, '246512 Imperator Enigmalia': 1}
+   damage taken 341730, zone enemies 0 %: ['246512 Imperator Enigmalia 128842', '247355 Imperator Enigmalia 100230', '0  73711', '257205 Minor Coalesced Anguish 38947'] most attackers in one second 1
+Normmageb kills of zone enemies: 0 {}
+   other kills: {'257205 Minor Coalesced Anguish': 1, '246512 Imperator Enigmalia': 1}
+   damage taken 14622, zone enemies 0 %: ['257205 Minor Coalesced Anguish 14622', '247355 Imperator Enigmalia 0', '0  0', '246512 Imperator Enigmalia 0'] most attackers in one second 1
+Normowlb kills of zone enemies: 0 {}
+   other kills: {'257205 Minor Coalesced Anguish': 1, '246512 Imperator Enigmalia': 1}
+   damage taken 250317, zone enemies 0 %: ['246512 Imperator Enigmalia 117632', '247355 Imperator Enigmalia 58323', '257205 Minor Coalesced Anguish 38897', '0  35465'] most attackers in one second 1
+
+      1 Huntdkb is ambushed by 268756 (combat)
+      1 Huntmageb is ambushed by 268756 (combat)
+      1 Huntmageb is ambushed by 268756 (trap)
+      3 Huntowlb is ambushed by 268756 (combat)
+      1 Huntretb is ambushed by 268756 (combat)
+      1 Normdkb is ambushed by 247355 (trap)
+      1 Normmageb is ambushed by 247355 (trap)
+      1 Normowlb is ambushed by 247355 (trap)
+      2 Normretb is ambushed by 247355 (trap)
