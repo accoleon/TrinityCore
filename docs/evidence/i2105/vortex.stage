@@ -1,25 +1,25 @@
 defaults
   goal questing
 
-bot Woryaa human male paladin retribution 87
+bot Worxaa human male paladin retribution 87
   gear provision dps
   money 20000000
   at 2771 1849 716 -146.9
   route "RestedXP Midnight\a) Secrets in the Dark (A)" step 3
 
-bot Woryab human male paladin retribution 87
+bot Worxab human male paladin retribution 87
   gear provision dps
   money 20000000
   at 2771 1849 716 -146.9
   route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 33
 
-bot Woryac human male paladin retribution 87
+bot Worxac human male paladin retribution 87
   gear provision dps
   money 20000000
   at 2771 1849 716 -146.9
   route "RestedXP Midnight\a) ASilvermoon & Voidstorm (A)" step 238
 
-bot Worybuy human male paladin retribution 34
+bot Worxbuy human male paladin retribution 34
   gear provision dps
   money 20000000
   quest 40520 held 0 1 1
