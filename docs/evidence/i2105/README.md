@@ -125,3 +125,68 @@ Moganx 92604 {256692: '50/50'} turned_in
 Mogaox 88987 {238964: '6/6'} turned_in   
 Drumone 42622 {138198: '2/4', 138199: '2/4'}   deaths4 
 ```
+
+## Kill targets (kills.stage)
+
+Slice i2105d, build ba75d262e0db: 57 bots, one per quest, about ten minutes. 40 turned in; the others stopped where shown.
+`nospawn` lines are quests the stage left out. Six creatures moved to the file that owns their row after this run (same faction).
+
+```
+Kilaax 86514 {235708: '1/1', 238779: '1/1', 238342: '1/1'} turned_in skip1  
+Kilabx 86542 {523866: '1/1', 36806: '1/0', 236923: '15/15'}    
+Kilacx 86557 {239684: '12/12'} turned_in   
+Kiladx 86562 {243142: '1/1', 243141: '1/1', 243140: '1/1'} turned_in  deaths1 
+Kilaex 86565 {243730: '1/1', 235570: '1/1', 243789: '1/1'} objectives_done skip3 deaths1 
+Kilafx 86658 {245442: '1/1'}    | objective_no_credit objective total 1 after 240000 ms in place
+Kilagx 86664 {245352: '1/1', 245365: '1/1', 526964: '1/1'} turned_in skip1  
+Kilahx 86877 {237582: '4/4'} turned_in   
+Kilaix 86897 {241386: '1/1'} turned_in   
+Kilajx 86942 {237654: '1/1', 237737: '1/1', 240388: '1/1', 240389: '1/1'} turned_in skip1  
+Kilakx 88768 {239808: '1/1'}    | step_timeout interaction budget of 240000 ms spent at step 228 (kill); guide point (-109, 620) is 3 yd away
+Kilalx 88986 {241248: '8/8'} turned_in   
+Kilamx 88989 {241612: '1/1', 240530: '1/1'} turned_in   
+Kilapx 90484 {242397: '1/1', 250528: '1/1'} turned_in skip1  
+Kilaqx 90602 {242765: '1/1'}    | no_drop_source nothing in this world loots item 246117: item 246117 is listed in creature_questitem on Gomphusta (242765) (th
+Kilarx 90622 {252783: '1/1', 252770: '5/5'} turned_in skip1  
+Kilasx 90851 {255323: '12/12'} turned_in   
+Kilatx 90860 {244661: '1/1'} turned_in   
+Kilaux 90918 {244935: '1/1', 244936: '1/1', 244937: '1/1'} turned_in   
+Kilavx 90919 {244939: '1/1'} turned_in   
+Kilawx 91071 {245676: '1/1'} turned_in   
+Kilaxx 91086 {237655: '1/1'}    | objective_no_credit objective total 1 after 240000 ms in place
+Kilayx 91147 {253405: '6/6', 5703: '1/1'} turned_in   
+Kilazx 91149 {256135: '1/1'}    | objective_no_credit objective total 1 after 180000 ms in place
+Kilbax 91343 {251728: '1/1'} objectives_done   
+Kilbbx 91361 {256992: '8/8'} turned_in   
+Kilbcx 91378 {248089: '15/15'} turned_in  deaths3 
+Kilbdx 91381 {246892: '1/1'}  skip2 deaths3 | step_kills_bot died 3 time(s) at this step (kill), no progress
+Kilbex 91382 {248527: '1/1', 247559: '1/1', 248544: '1/1'} turned_in skip1  
+Kilbfx 91404 {236561: '1/1', 246681: '1/1'} objectives_done   
+Kilbgx 91537 {248642: '1/1', 241627: '1/1'} turned_in skip2  
+Kilbhx 91545 {249378: '1/1', 247625: '1/1'} turned_in   
+Kilbix 91552 {247772: '8/8'} turned_in   
+Kilbjx 91553 {247665: '1/1'} turned_in   
+Kilbkx 91561 {247672: '1/1'} turned_in   
+Kilblx 91749 {248349: '1/1', 248659: '1/1'} turned_in   
+Kilbmx 91750 {248350: '1/1'} turned_in   
+Kilbnx 91887 {248920: '1/1'} turned_in   
+Kilbox 92156 {250843: '8/8'} turned_in   
+Kilbpx 92157 {250885: '1/1', 250890: '1/3'}    | objective_no_credit objective total 2 after 30000 ms in place (objective 464392 (creature 250890) 1/3, last credit 30 s ago)
+Kilbqx 92159 {39508: '1/0', 248812: '1/1'} turned_in   
+Kilbrx 92164 {256769: '15/15'} turned_in   
+Kilbsx 92495 {251687: '7/7', 251688: '7/7', 251693: '3/3'} turned_in   
+Kilbtx 92496 {251698: '1/1'} turned_in   
+Kilbux 92508 {}    
+Kilbvx 92512 {}    
+Kilbwx 92607 {}    | objective_no_credit objective total 0 after 30000 ms in place
+Kilbxx 92616 {246162: '4/6'} turned_in   
+Kilbyx 92617 {254226: '4/4'} turned_in   
+Kilbzx 92661 {248872: '1/1'}    | objective_no_credit objective total 1 after 240000 ms in place
+Kilcax 92737 {198029: '12/12'} turned_in  deaths1 
+Kilcbx 92739 {253558: '1/1'} objectives_done   
+Kilccx 92864 {253317: '8/8', 584495: '5/5'} turned_in   
+Kilcdx 92885 {254495: '1/1', 253400: '1/1'} turned_in   
+Kilcex 92948 {256403: '1/1'}  skip2  | hop_failed from map 2771 (1881, 633, -184) to map 2771 (1869, 770): walk hop 1/1 'walk' to (1869, 770, -223) made no prog
+Kilcfx 93095 {254253: '1/1'} turned_in   
+Kilcgx 93180 {257953: '1/1', 258013: '1/1', 257946: '6/6', 257945: '4/4', 265341: '20/20'} turned_in skip2  
+```
