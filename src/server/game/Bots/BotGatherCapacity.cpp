@@ -1615,7 +1615,7 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
     double const seedPerHealth = maxSum > 0.0 ? SEED_INFLOW_PER_CREATURE * ChallengeModeRun::GetLevelMultiplier(keyLevel)
         / ChallengeModeRun::GetLevelMultiplier(SEED_INFLOW_KEY) * (known + unknown) / maxSum : 0.0;
     BotDungeonMgr::ChainStand const stand = sBotDungeonMgr->ChainStandOf(run.MapId, chain);
-    Position const* const standPos = stand.Kind == BotDungeonMgr::ChainStandKind::Party ? &stand.Pos : nullptr;
+    Position const* const standPos = stand.Place();
 
     // A candidate is the head's pack and a prefix of the route pulls, closed over the creature assistance radius: another route
     // pull with a creature that close to one of the candidate's is drawn with it (it assists, or stands where the fight is), so it

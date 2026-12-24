@@ -292,6 +292,9 @@ TEST_CASE("Way: the puller is led on the walks no plan of its own keeps clear", 
     CHECK_FALSE(LeadsPuller({ .Attacked = true, .Rests = true }));
     CHECK(LeadsPuller({ .Attacked = true, .ToGate = true }));
     CHECK_FALSE(LeadsPuller({ .Planned = true, .Attacked = true, .ToGate = true }));
+    // Back to the fallen member with the pull's plan still open.
+    CHECK(LeadsPuller({ .Planned = true, .Recovers = true }));
+    CHECK_FALSE(LeadsPuller({ .Planned = true, .Attacked = true, .Recovers = true }));
 }
 
 TEST_CASE("Way: the chase past a creature beside the pull meets it and has a way round", "[botway]")
@@ -395,4 +398,13 @@ TEST_CASE("Way: a member with no way round a creature on no pull passes it at th
     CHECK(FirstMeeting({ { -30.0f, 18.0f, 0.0f }, { 30.0f, 18.0f, 0.0f } }, 7.0f, narrow, Always).Body == 0);
     CHECK(narrow[0].Radius >= AGGRO + MARGIN_YD);
     CHECK(narrow[1].Radius == planned.Radius);
+}
+
+TEST_CASE("Way: the tank's walk between two of its points, either way", "[botway]")
+{
+    std::vector<std::array<float, 3>> const walked{ { 0.0f, 0.0f, 0.0f }, { 10.0f, 0.0f, 0.0f }, { 10.0f, 10.0f, 0.0f }, { 20.0f, 10.0f, 0.0f } };
+    CHECK(WalkedBetween(walked, 0, { 21.0f, 11.0f, 0.0f }) == std::vector<std::size_t>{ 1, 2, 3 });
+    CHECK(WalkedBetween(walked, 3, { 9.0f, 1.0f, 0.0f }) == std::vector<std::size_t>{ 2, 1 });
+    CHECK(WalkedBetween(walked, 1, { 9.0f, 1.0f, 0.0f }).empty());
+    CHECK(WalkedBetween(walked, 9, { 0.0f, 0.0f, 0.0f }).empty());
 }

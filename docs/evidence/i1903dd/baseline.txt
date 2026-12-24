@@ -1,0 +1,49 @@
+# baseline i1903lq30-start
+== key 1 02 blood
+   death  152.3 Kedrelab tank
+   boss  252.7 The Hoardmonger
+   join  258.0 Keen-Eyed Striker 11000580 at (4214,-5146) home-d 0; near Gouglorab/dps 72, Tethouab/dps 106; target None; end 262 other
+   join  258.0 Keen-Eyed Striker 11000585 at (4219,-5145) home-d 0; near Gouglorab/dps 71, Tethouab/dps 105; target None; end 262 other
+   join  258.0 Keen-Eyed Striker 11000579 at (4217,-5141) home-d 0; near Gouglorab/dps 76, Tethouab/dps 110; target None; end 262 other
+== key 2 01 blood
+   boss  266.0 The Hoardmonger
+== key 3 03 blood
+   join  321.4 Spirit of Hunger 11000565 at (4171,-5135) home-d 53; near Kedrelac/tank 14, Gelveinac/dps 22; target ('Kedrelac', 0); end 393 None
+        0.0:controller.order[pull  accepted travel None] 0.0:controller.order[pull  issued travel None] 0.0:owner.release[BotWayOrders] -0.2:steer.leg[way_floor] -0.6:door.cut[] -3.9:controller.order[prep  accepted travel None] -3.9:controller.order[prep  issued travel None]
+== key 4 04 blood
+   death   25.7 Gouglorad dps
+   join   22.9 Earthwhisper Tender 11000528 at (4299,-5045) home-d 0; near Gelveinad/dps 27, Braevad/healer 38; target None; end 25 other
+        
+   join   24.4 Thornclaw Gatherer 11000508 at (4290,-5045) home-d 0; near Tethouad/dps 39, Gelveinad/dps 41; target None; end 25 other
+        -0.1:owner.claim[BotBoonOrders] -2.3:owner.release[BotBoonOrders] -2.6:carry.round[dungeon_boon_use] -2.8:carry.round[dungeon_boon_use] -3.1:carry.round[dungeon_boon_use] -3.3:carry.round[dungeon_boon_use] -3.6:carry.round[dungeon_boon_use]
+   join  324.4 Spirit of Hunger 11000565 at (4168,-5129) home-d 48; near Kedrelad/tank 13, Gouglorad/dps 22; target ('Kedrelac', 0); end 397 None
+        0.0:controller.order[pull  accepted travel None] 0.0:controller.order[pull  issued travel None] 0.0:owner.release[BotWayOrders] -3.6:door.cut[] -4.7:controller.order[prep  accepted travel None] -4.7:controller.order[prep  issued travel None] -5.2:owner.claim[BotWayOrders]
+== key 5 05 blood
+   join  288.4 Spirit of Hunger 11000565 at (4165,-5124) home-d 45; near Kedrelba/tank 89, Gelveinba/dps 96; target None; end 290 other
+   boss  306.6 The Hoardmonger
+== key 6 06 blood
+   death   24.1 Gelveinbb dps
+   boss  298.1 The Hoardmonger
+== key 7 08 blood
+   death  262.8 Gelveinbd dps
+   join  329.3 Spirit of Hunger 11000565 at (4163,-5118) home-d 44; near Tethoubd/dps 36, Gouglorbd/dps 44; target ('Kedrelac', 0); end 331 other
+        -0.5:controller.order[defensive  landed travel None] -3.3:owner.release[BotWayOrders] -3.3:owner.refused[chain_wait/run] -3.3:way.round[clear] -4.1:controller.order[defensive  landed travel None] -5.2:owner.refused[chain_wait/run] -5.8:way.round[patrol_ahead]
+== key 8 07 blood
+   boss  263.4 The Hoardmonger
+key chain  drawn  stand    end   at the stand  median  within 8 yd  first 20 s
+  1  1010      7     34    114      24.6 yd    18.7         2 %      18.7  -
+  1  1060    100    125    213      47.4 yd    23.4        33 %      40.6  stand_moved
+  2  1010      7     32    115      21.9 yd    34.9         0 %      26.6  -
+  2  1060    113    147    225      30.8 yd    15.1        14 %      28.6  stand_moved
+  3  1010      7     37    104      23.0 yd    20.3         0 %      18.0  -
+  3  1060    107    128    207      27.7 yd    24.4         0 %      27.3  stand_moved
+  4  1010      7     40    123      23.5 yd    24.0         0 %      17.7  -
+  4  1060    126    149    236       9.7 yd    13.3        15 %       9.1  stand_moved
+  5  1010      7     40    140      22.8 yd    38.1         2 %      34.8  -
+  5  1060    121    148    230      31.3 yd     6.4        62 %      22.4  stand_moved
+  6  1010      7     33    113      28.4 yd    42.1         0 %      25.8  -
+  6  1060    113    149    225      45.6 yd    11.2        23 %      24.3  stand_moved
+  7  1010      7     29    118      27.1 yd    24.4         0 %      21.8  -
+  7  1060    125    144    273      48.8 yd    12.9        21 %      31.5  stand_moved
+  8  1010      7     30    111      21.9 yd    27.2         0 %      18.1  -
+  8  1060    126    144    232      33.2 yd    28.5         0 %      29.5  stand_moved

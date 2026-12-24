@@ -18,11 +18,14 @@
 #ifndef TRINITYCORE_BOT_WAY_ORDERS_H
 #define TRINITYCORE_BOT_WAY_ORDERS_H
 
+#include "BotPlacePlan.h"
+#include "MoveSplineInitArgs.h"
 #include "BotDungeonMgr.h"
 #include "Define.h"
 
 class Creature;
 class Player;
+class Unit;
 
 /// The way lane of the instance controller: only the puller starts a fight, and only the one it chose. A walk of any other member of a keystone run,
 /// whatever layer issued it (the follow, a chase, a kick's step-in, an errand, the regroup, the shelter), that comes within the
@@ -30,7 +33,7 @@ class Player;
 /// exists the member takes the tank's own trail, else it stands until the tank has pulled the creature or it has walked by,
 /// `BotWayRules::HOLD_MAX_MS` at most. Before a creature that is on no pull of a route with a corridor it stands until a way exists. Before a creature that stands it goes back to the tank's walk and up it. The hazard escapes and the encounter's moves outrank it.
 /// The puller itself is led on the walks no plan of its own keeps clear (`BotWayRules::LeadsPuller`): a chase of a creature that does not fight
-/// yet and the walk to a gate's spawn. It waits for a patrol only; a creature that stands where no way round exists is walked past, except one the corridor keeps it from.
+/// yet, the walk to a gate's spawn and the recovery's walk. It waits for a patrol only; a creature that stands where no way round exists is walked past, except one the corridor keeps it from.
 class TC_GAME_API BotWayOrders
 {
 public:
@@ -48,6 +51,15 @@ public:
     /// The creature nobody has pulled that a straight move of \a bot (a leap, a charge) to (\a x, \a y, \a z) would wake, null
     /// for none, for the puller and outside a keystone run.
     static Creature* Wakes(Player* bot, float x, float y, float z);
+    /// The ground round \a bot of the creatures nobody has pulled, for the places of its party; empty outside a keystone run.
+    static std::vector<BotPlacePlan::Sleeper> SleepersOf(Player* bot);
+    /// The creature nobody has pulled that \a bot's walk to (\a x, \a y, \a z) would wake, null for none and outside a keystone run.
+    static Creature* WalkMeets(Player* bot, float x, float y, float z);
+    /// \a way: the walk of \a summon after its owner. One that would wake a creature nobody has pulled is replaced by a walk along the tank's own;
+    /// false when that would wake one too: the summon stands. True with \a way as it is for any other creature than a bot's summon in a keystone run.
+    static bool LeadsSummon(Unit* summon, Unit* owner, Movement::PointsArray& way);
+    /// Whether \a summon's walk to \a target would wake such a creature.
+    static bool SummonWakes(Unit* summon, Unit const* target);
 };
 
 #endif // TRINITYCORE_BOT_WAY_ORDERS_H

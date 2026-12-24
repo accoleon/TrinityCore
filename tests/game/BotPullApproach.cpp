@@ -850,3 +850,21 @@ TEST_CASE("BotPullApproach: the puller of a fetch turns back where its pull reac
     REQUIRE(FetchReachYd(0, 30.0f) == 0.0f);
     REQUIRE(FetchReachYd(20, 0.0f) == 0.0f);    // no pull from afar
 }
+
+TEST_CASE("BotPullApproach: the puller brings its gather to the place of a tank stand", "[Bots]")
+{
+    using namespace BotPullApproach;
+    // The pack beside the place is drawn from the place, any other from afar.
+    REQUIRE(AwaitsPlace(true, true, 45.0f));
+    REQUIRE_FALSE(AwaitsPlace(true, true, PLACE_DRAW_YD));
+    REQUIRE_FALSE(AwaitsPlace(true, false, 45.0f));
+    REQUIRE_FALSE(AwaitsPlace(false, true, 45.0f));
+    REQUIRE(GoesToPlace(true, false, 60.0f, 5.0f));
+    REQUIRE_FALSE(GoesToPlace(true, false, 60.0f, -1.0f));      // a creature that waits notices the party there
+    REQUIRE(GoesToPlace(true, true, PLACE_NEAR_YD, 5.0f));
+    REQUIRE_FALSE(GoesToPlace(true, true, 60.0f, 5.0f));        // a draw it broke off is fought here
+    REQUIRE_FALSE(GoesToPlace(false, false, 5.0f, 5.0f));
+    REQUIRE(KeepsPlace(false, 90.0f));
+    REQUIRE(KeepsPlace(true, 10.0f));
+    REQUIRE_FALSE(KeepsPlace(true, 90.0f));                     // the first packs of a gather whose place lies behind the next ones
+}

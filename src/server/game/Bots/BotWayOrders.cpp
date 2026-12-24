@@ -27,6 +27,7 @@
 #include "BotPullChainOrders.h"
 #include "BotPullApproachOrders.h"
 #include "BotPullChainRules.h"
+#include "BotRecoveryOrders.h"
 #include "BotRouteView.h"
 #include "BotShelterOrders.h"
 #include "BotSteer.h"
@@ -39,6 +40,7 @@
 #include "ObjectAccessor.h"
 #include "Player.h"
 #include "Timer.h"
+#include "WorldSession.h"
 #include <algorithm>
 #include <cmath>
 #include <tuple>
@@ -57,6 +59,8 @@ namespace
     /// The creatures read lie within this of the member that asks.
     constexpr float READ_YD = 150.0f;
     constexpr float PATROL_SEC = 15.0f;
+    /// A patrol's stretch is laid out for the places of the party in steps of this.
+    constexpr float SLEEPER_STEP_YD = 5.0f;
     /// A waypoint is passed within this.
     constexpr float REACHED_YD = 2.0f;
     /// A walk to a waypoint longer than this many times the straight line leads somewhere else.
@@ -101,6 +105,7 @@ namespace
         view.Chases = target && target->ToCreature() && target->IsAlive() && !target->IsInCombat();
         view.ToGate = BotGateOrders::WalkOf(*run.Controller(), *run, tank) != 0;
         view.Rests = RestsTank(tank, run);
+        view.Recovers = BotRecoveryOrders::Owns(tank);
         return BotWayRules::LeadsPuller(view);
     }
 
@@ -867,4 +872,113 @@ Creature* BotWayOrders::Wakes(Player* bot, float x, float y, float z)
     Meeting const meeting = BotWayRules::FirstMeeting({ { bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ() }, { x, y, z } },
         3.0f * SpeedOf(bot), bodies, CountsFor(bot, none, now));
     return meeting.Body < 0 ? nullptr : CreatureOf(bot, bodies[meeting.Body].Id);
+}
+
+namespace
+{
+    /// The keystone run \a bot is a member of.
+    BotRunRef KeyRunOf(Player* bot)
+    {
+        if (!bot || !bot->IsInWorld() || !bot->GetMap()->IsDungeon())
+            return {};
+        BotRunRef entry = BotRunRef::OfBot(bot->GetGUID());
+        if (!entry.Member() || !entry || entry->MapId != bot->GetMapId() || !entry->PullRoute.KeyLevel)
+            return {};
+        return entry;
+    }
+
+    /// The bot that owns \a summon, null for any other creature.
+    Player* BotOwnerOf(Unit* summon)
+    {
+        if (!summon || summon->IsPlayer() || !summon->IsInWorld() || !summon->GetMap()->IsDungeon())
+            return nullptr;
+        Player* const owner = summon->GetCharmerOrOwnerPlayerOrPlayerItself();
+        return owner && owner->IsInMap(summon) && owner->GetSession() && owner->GetSession()->IsBotSession() ? owner : nullptr;
+    }
+}
+
+std::vector<BotPlacePlan::Sleeper> BotWayOrders::SleepersOf(Player* bot)
+{
+    std::vector<BotPlacePlan::Sleeper> sleepers;
+    if (BotRunRef const entry = KeyRunOf(bot))
+        for (Body const& body : Bodies(bot, *entry, getMSTime()))
+        {
+            Creature const* const creature = CreatureOf(bot, body.Id);
+            if (!creature || creature->IsInCombat() || std::fabs(creature->GetPositionZ() - bot->GetPositionZ()) > 2.0f * BotWayRules::FLOOR_YD)
+                continue;
+            for (BotPatrolRules::TrackPoint const& at : BotPatrolRules::Spread(body.Places, SLEEPER_STEP_YD))
+                sleepers.push_back({ at.X, at.Y, body.Radius, body.Walks() });
+        }
+    return sleepers;
+}
+
+Creature* BotWayOrders::WalkMeets(Player* bot, float x, float y, float z)
+{
+    BotRunRef const entry = KeyRunOf(bot);
+    if (!entry)
+        return nullptr;
+    uint32 const now = getMSTime();
+    std::vector<Body> const& bodies = Bodies(bot, *entry, now);
+    Member const none;
+    Meeting const meeting = BotWayRules::FirstMeeting(WalkTo(bot, x, y, z), SpeedOf(bot), bodies, CountsFor(bot, none, now));
+    return meeting.Body < 0 ? nullptr : CreatureOf(bot, bodies[meeting.Body].Id);
+}
+
+bool BotWayOrders::LeadsSummon(Unit* summon, Unit* owner, Movement::PointsArray& way)
+{
+    Player* const bot = BotOwnerOf(summon);
+    if (!bot || owner != bot || way.size() < 2)
+        return true;
+    BotRunRef const entry = KeyRunOf(bot);
+    if (!entry)
+        return true;
+    uint32 const now = getMSTime();
+    std::vector<Body> const& bodies = Bodies(bot, *entry, now);
+    Member const none;
+    float const speed = std::max(7.0f, summon->GetSpeed(MOVE_RUN));
+    auto const clear = [&](Movement::PointsArray const& points, std::vector<Body> const& round)
+    {
+        std::vector<BotWayRules::Step> steps;
+        for (G3D::Vector3 const& p : points)
+            steps.push_back({ p.x, p.y, p.z });
+        return BotWayRules::FirstMeeting(steps, speed, round, CountsFor(bot, none, now), 0.0f, BotWayRules::WALKED_LOOK_YD).Body < 0;
+    };
+    if (clear(way, bodies))
+        return true;
+    // Where the tank walked by unnoticed its party's summons do.
+    std::deque<std::array<float, 3>> const& walked = entry->Way.Walked;
+    std::vector<Position> trail{ bot->GetPosition() };
+    for (std::array<float, 3> const& p : walked)
+        trail.emplace_back(p[0], p[1], p[2]);
+    std::vector<Body> const passed = PassedBodies(bodies, trail);
+    BotWayRules::Step const to{ way.back().x, way.back().y, way.back().z };
+    for (std::size_t const pick : BotWayRules::WalkedPicks(walked, { summon->GetPositionX(), summon->GetPositionY(), summon->GetPositionZ() }, 0))
+    {
+        PathGenerator path(summon);
+        if (!path.CalculatePath(walked[pick][0], walked[pick][1], walked[pick][2], false) || (path.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE)))
+            continue;
+        Movement::PointsArray points = path.GetPath();
+        for (std::size_t const at : BotWayRules::WalkedBetween(walked, pick, to))
+            points.emplace_back(walked[at][0], walked[at][1], walked[at][2]);
+        points.push_back(way.back());
+        if (!clear(points, passed))
+            continue;
+        way = std::move(points);
+        return true;
+    }
+    return false;
+}
+
+bool BotWayOrders::SummonWakes(Unit* summon, Unit const* target)
+{
+    Player* const bot = BotOwnerOf(summon);
+    BotRunRef const entry = KeyRunOf(bot);
+    if (!entry || !target)
+        return false;
+    uint32 const now = getMSTime();
+    std::vector<Body> const& bodies = Bodies(bot, *entry, now);
+    Member const none;
+    return BotWayRules::FirstMeeting({ { summon->GetPositionX(), summon->GetPositionY(), summon->GetPositionZ() },
+        { target->GetPositionX(), target->GetPositionY(), target->GetPositionZ() } }, std::max(7.0f, summon->GetSpeed(MOVE_RUN)), bodies,
+        CountsFor(bot, none, now)).Body >= 0;
 }

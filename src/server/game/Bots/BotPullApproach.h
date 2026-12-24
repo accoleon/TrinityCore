@@ -186,6 +186,23 @@ namespace BotPullApproach
     {
         return standYd <= ownYd && pullerYd + OWN_BEFORE_YD >= pullerStandYd;
     }
+    /// The place of a `Tank` stand (`BotPullChain::Stand::Placed`). It is kept while no creature the gather leaves out notices a member there
+    /// (\a marginYd: how far the nearest is from it).
+    constexpr bool HoldsPlace(float marginYd) { return marginYd >= 0.0f; }
+    /// The pack that stands beside the place (\a own) is not drawn from farther than this from it: drawn from afar it comes to the puller,
+    /// which then fights it short of the place.
+    constexpr float PLACE_DRAW_YD = 12.0f;
+    constexpr bool AwaitsPlace(bool placed, bool own, float placeYd) { return placed && own && placeYd > PLACE_DRAW_YD; }
+    /// Whether the puller brings the gather it drew to the place \a placeYd away. One that broke off its draw (\a stopped: its health, the
+    /// gather's bound) goes only to a near one.
+    constexpr float PLACE_NEAR_YD = 25.0f;
+    /// A gather cut down to a part keeps the place only when one of its creatures stands near it (\a nearestYd): the packs left out are on the
+    /// way there else.
+    constexpr bool KeepsPlace(bool trimmed, float nearestYd) { return !trimmed || nearestYd <= PLACE_NEAR_YD; }
+    constexpr bool GoesToPlace(bool placed, bool stopped, float placeYd, float marginYd)
+    {
+        return placed && HoldsPlace(marginYd) && (!stopped || placeYd <= PLACE_NEAR_YD);
+    }
     /// The puller's walk from \a from over the packs of \a stops (`GatherPacks`) to the last of them before \a stand, in yards: it draws
     /// each from \a drawYd off, and walks on to the next from there.
     constexpr float DRAW_FROM_YD = 16.0f;

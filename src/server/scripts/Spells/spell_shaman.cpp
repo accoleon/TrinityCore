@@ -26,6 +26,7 @@
 #include "AreaTriggerAI.h"
 #include "BotCombatMetrics.h"
 #include "BotEventLog.h"
+#include "BotWayOrders.h"
 #include "CellImpl.h"
 #include "Containers.h"
 #include "ElementalBlastRules.h"
@@ -5278,16 +5279,17 @@ float OwnerSpellCrit(Unit const* owner)
     return 0.0f;
 }
 
-// The summoner's current enemy: the target the summon was last given, else the summoner's victim or selection.
+// The summoner's current enemy: the target the summon was last given, else the summoner's victim or selection once it fights: a
+// summon starts no fight.
 Unit* SummonerTarget(Creature* summon, Unit* owner, ObjectGuid given)
 {
     auto valid = [&](Unit* unit) { return unit && unit->IsAlive() && owner->IsValidAttackTarget(unit) && unit->IsInMap(summon); };
     if (Unit* unit = ObjectAccessor::GetUnit(*summon, given); valid(unit))
         return unit;
-    if (Unit* victim = owner->GetVictim(); valid(victim))
+    if (Unit* victim = owner->GetVictim(); valid(victim) && victim->IsInCombat())
         return victim;
     if (Player* player = owner->ToPlayer())
-        if (Unit* selected = player->GetSelectedUnit(); valid(selected))
+        if (Unit* selected = player->GetSelectedUnit(); valid(selected) && selected->IsInCombat())
             return selected;
     return nullptr;
 }
@@ -6112,6 +6114,7 @@ struct npc_sha_elemental_guardian : public ScriptedAI
 
     static constexpr uint32 SYNC_INTERVAL = 1000;
     static constexpr float CAST_RANGE = 38.0f;      // its spells reach 40 yd
+    static constexpr uint32 WAY_INTERVAL = 500;
 
     bool IsFire() const
     {
@@ -6210,6 +6213,24 @@ struct npc_sha_elemental_guardian : public ScriptedAI
         bool const sight = me->IsWithinLOSInMap(target);
         if (!sight || !me->IsWithinDistInMap(target, CAST_RANGE))
         {
+            // Past a creature nobody has pulled it goes with its shaman instead.
+            if (_wayTimer <= diff)
+            {
+                _wayTimer = WAY_INTERVAL;
+                _wakes = BotWayOrders::SummonWakes(me, target);
+            }
+            else
+                _wayTimer -= diff;
+            if (_wakes)
+            {
+                if (_chasing || _standing || me->GetMotionMaster()->GetCurrentMovementGeneratorType() != FOLLOW_MOTION_TYPE)
+                {
+                    _chasing = _standing = false;
+                    me->AttackStop();
+                    me->GetMotionMaster()->MoveFollow(owner, PET_FOLLOW_DIST, me->GetFollowAngle());
+                }
+                return;
+            }
             if (!_chasing || _chaseTarget != target->GetGUID() || _chaseSight != sight)
             {
                 _chasing = true;
@@ -6245,11 +6266,71 @@ struct npc_sha_elemental_guardian : public ScriptedAI
 
 private:
     uint32 _syncTimer = 0;
+    uint32 _wayTimer = 0;
+    bool _wakes = false;            // its walk to the target would wake a creature nobody has pulled
     bool _chasing = false;
     bool _chaseSight = false;       // whether the chase was ordered with the target in sight
     bool _standing = false;         // the follow order is off for its casts
     ObjectGuid _chaseTarget;
     SpellCastResult _refused = SPELL_CAST_OK;
+};
+
+// 61056 - Primal Earth Elemental, 95072 - Greater Earth Elemental: goes with the shaman and strikes the creature the shaman fights. It
+// starts no fight. With Primordial Bond it makes no threat.
+struct npc_sha_earth_elemental : public ScriptedAI
+{
+    npc_sha_earth_elemental(Creature* creature) : ScriptedAI(creature) { }
+
+    static constexpr uint32 WAY_INTERVAL = 500;
+
+    void IsSummonedBy(WorldObject* summoner) override
+    {
+        me->SetReactState(REACT_PASSIVE);
+        if (Unit* owner = summoner->ToUnit())
+            Follow(owner);
+    }
+
+    void UpdateAI(uint32 diff) override
+    {
+        TempSummon const* const summon = me->ToTempSummon();
+        Unit* const owner = summon ? summon->GetSummonerUnit() : nullptr;
+        if (!owner)
+            return;
+
+        if (owner->HasAura(SPELL_SHAMAN_PRIMORDIAL_BOND))
+            for (auto const& [guid, reference] : me->GetThreatManager().GetThreatenedByMeList())
+                if (reference->GetThreat() > 0.0f)
+                    reference->ScaleThreat(0.0f);
+
+        if (_wayTimer > diff)
+        {
+            _wayTimer -= diff;
+            return;
+        }
+        _wayTimer = WAY_INTERVAL;
+
+        Unit* const target = ShamanSummons::SummonerTarget(me, owner, ObjectGuid::Empty);
+        if (!target || BotWayOrders::SummonWakes(me, target))
+        {
+            if (me->GetVictim() || me->GetMotionMaster()->GetCurrentMovementGeneratorType() != FOLLOW_MOTION_TYPE)
+            {
+                me->AttackStop();
+                Follow(owner);
+            }
+            return;
+        }
+        if (me->GetVictim() != target && me->Attack(target, true))
+            me->GetMotionMaster()->MoveChase(target);
+    }
+
+private:
+    void Follow(Unit* owner)
+    {
+        me->GetMotionMaster()->Clear();
+        me->GetMotionMaster()->MoveFollow(owner, PET_FOLLOW_DIST, me->GetFollowAngle());
+    }
+
+    uint32 _wayTimer = 0;
 };
 
 // 445034 - Lively Totems
@@ -8301,6 +8382,7 @@ void AddSC_shaman_spell_scripts()
     RegisterSpellScript(spell_sha_ancestor_chain_lightning);
     RegisterCreatureAI(npc_sha_ancestor);
     RegisterCreatureAI(npc_sha_elemental_guardian);
+    RegisterCreatureAI(npc_sha_earth_elemental);
     RegisterAreaTriggerAI(areatrigger_sha_arctic_snowstorm);
     RegisterAreaTriggerAI(areatrigger_sha_wind_rush_totem);
 }

@@ -23,6 +23,7 @@
 #include "BotDungeonMgrInternal.h"
 #include "BotAreaReach.h"
 #include "BotStrikeAreas.h"
+#include "BotWayOrders.h"
 #include "BotStandOpener.h"
 #include "DatabaseEnv.h"
 #include "InstanceScript.h"
@@ -303,6 +304,9 @@ bool BotDungeonMgr::PetMoveAllowed(Unit* pet, Unit* target)
             }
         }
     }
+    // Nor does it walk to a fight past a creature nobody has pulled.
+    if (!why && target->IsInCombat() && BotWayOrders::SummonWakes(pet, target))
+        return false;
     if (!why)
         return true;
 

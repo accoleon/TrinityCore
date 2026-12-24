@@ -1,0 +1,175 @@
+# joins.py w3 330 (its list of planned creatures is the blood route's: on the log-* routes the Spirits 11000504 and 11000518 and the Strikers it prints are not judged)
+== key 1 08 blood
+   death  213.0 Tethoua dps
+   join  198.7 Spirit of Hunger 11000565 at (4163,-5117) home-d 44; near Kedrelsora/tank 16, Gouglorfluna/dps 19; target ('Kedrelsora', 0); end 299 None
+        -0.1:controller.order[pull_walk  accepted travel None] -0.1:controller.order[pull_walk  issued travel None] -0.1:controller.order[pull_walk  missed travel None] -0.1:pull.chain[regroup] -0.1:pull.chain[skip] -0.1:pull.chain[joined] -4.0:door.cut[]
+== key 2 01 blood
+   boss  285.8 The Hoardmonger
+== key 3 05 log-27177711
+   join   11.4 Thornclaw Gatherer 11000510 at (4272,-5003) home-d 0; near Flisothar/dps 43, Brelgeifous/tank 43; target ('Vlounian', 0); end 59 None
+   join   11.4 Thornclaw Gatherer 11000513 at (4263,-5003) home-d 0; near Flisothar/dps 51, Brelgeifous/tank 51; target ('Vlounian', 0); end 63 None
+   join   67.6 Thornclaw Gatherer 11000508 at (4290,-5045) home-d 0; near Brelgeifous/tank 18, Rarshaethax/dps 33; target ('Hegei', 0); end 153 None
+        0.1:controller.order[pull_walk  accepted travel None] 0.1:controller.order[pull_walk  issued travel None] 0.1:controller.order[pull_walk  landed travel None] 0.1:pull.chain[regroup] -0.1:controller.order[pull_walk  fired travel None] -3.9:owner.release[UpdateCombatHazardAvoidance] -4.2:controller.order[place hazard cancelled travel 9.88587474822998]
+   join   67.6 Earthwhisper Tender 11000528 at (4299,-5045) home-d 0; near Brelgeifous/tank 19, Rarshaethax/dps 33; target ('Hegei', 0); end 148 None
+        0.1:controller.order[pull_walk  accepted travel None] 0.1:controller.order[pull_walk  issued travel None] 0.1:controller.order[pull_walk  landed travel None] 0.1:pull.chain[regroup] -0.1:controller.order[pull_walk  fired travel None] -3.9:owner.release[UpdateCombatHazardAvoidance] -4.2:controller.order[place hazard cancelled travel 9.88587474822998]
+   join  108.3 Curious Yearling 11000522 at (4262,-5053) home-d 0; near Brelgeifous/tank 29, Naeziadrarx/healer 39; target ('Taborl', 0); end 137 None
+        0.1:controller.order[pull_walk  issued travel None] 0.1:controller.order[pull_walk  landed travel None] 0.1:pull.chain[target] 0.1:pull.chain[pack_drawn] 0.0:controller.order[pull_walk  fired travel None] 0.0:controller.order[pull_walk  accepted travel None] 0.0:pull.chain[draw]
+   join  109.3 Territorial Matriarch 11000527 at (4259,-5051) home-d 0; near Brelgeifous/tank 25, Naeziadrarx/healer 34; target ('Viadok', 0); end 161 None
+        0.1:controller.order[pull_walk  accepted travel None] 0.1:controller.order[pull_walk  issued travel None] 0.1:controller.order[pull_walk  landed travel None] 0.1:pull.chain[target] 0.0:controller.order[pull_walk  fired travel None] 0.0:pull.chain[draw] -0.0:controller.order[pull_walk  accepted travel None]
+   join  110.4 Curious Yearling 11000506 at (4257,-5048) home-d 0; near Brelgeifous/tank 19, Naeziadrarx/healer 32; target ('Brelgeifous', 0); end 134 None
+        0.0:controller.order[pull_walk  accepted travel None] 0.0:pull.chain[stand_clear] 0.0:controller.order[pull_walk  issued travel None] 0.0:controller.order[pull_walk  landed travel None] 0.0:pull.chain[regroup] 0.0:controller.order[pull_walk  fired travel None] 0.0:pull.chain[draw]
+   join  154.5 Spirit of Hunger 11000504 at (4304,-5070) home-d 39; near Brelgeifous/tank 42, Naeziadrarx/healer 48; target ('Dialeiselth', 0); end 225 None
+   join  167.6 Keen-Eyed Striker 11000545 at (4280,-5091) home-d 0; near Brelgeifous/tank 39, Naeziadrarx/healer 48; target ('Brelgeifous', 0); end 234 None
+        0.1:owner.claim[stand_step] 0.1:controller.order[pull_walk  landed travel None] 0.1:pull.chain[collapse_begin] 0.1:pull.chain[stand] 0.0:controller.order[pull_walk  fired travel None] 0.0:pull.chain[draw] -3.9:owner.release[stand_step]
+   join  246.4 Spirit of Hunger 11000518 at (4254,-5073) home-d 0; near Brelgeifous/tank 37, Naeziadrarx/healer 44; target ('Brelgeifous', 0); end 317 None
+        0.1:controller.order[pull_walk  landed travel None] 0.1:pull.chain[collapse_begin] 0.1:pull.chain[stand] 0.0:pull.chain[draw] -1.1:controller.order[pull_walk  fired travel None] -1.1:controller.order[pull_walk  accepted travel None] -1.1:controller.order[pull_walk  issued travel None]
+== key 4 07 log-27263458
+   join   13.4 Thornclaw Gatherer 11000510 at (4272,-5003) home-d 0; near Heitriarors/dps 32, Taborl/tank 33; target ('Vlounian', 0); end 66 None
+        0.1:controller.order[pull_chain  accepted travel None] 0.1:controller.order[pull_chain  issued travel None] -0.5:owner.release[BotBoonOrders] -0.5:controller.order[gate  landed travel None] -0.5:controller.order[hold  landed travel None/gate] -0.5:controller.order[gate  fired travel None] -0.5:controller.order[hold  fired travel None/gate]
+   join   13.4 Thornclaw Gatherer 11000513 at (4263,-5003) home-d 0; near Heitriarors/dps 40, Taborl/tank 42; target ('Vlounian', 0); end 98 None
+   join   45.7 Thornclaw Gatherer 11000508 at (4297,-5043) home-d 7; near Taborl/tank 29, Natheilil/dps 32; target ('Hegei', 0); end 148 None
+        0.1:controller.order[pull_walk  accepted travel None] 0.1:controller.order[pull_walk  issued travel None] 0.1:controller.order[pull_walk  landed travel None] 0.1:pull.chain[target] 0.1:pull.chain[pack_drawn] 0.0:controller.order[pull_walk  fired travel None] 0.0:pull.chain[draw]
+   join   46.5 Earthwhisper Tender 11000528 at (4299,-5045) home-d 0; near Taborl/tank 24, Lishia/dps 32; target ('Hegei', 0); end 128 None
+        0.1:controller.order[pull_walk  accepted travel None] 0.1:controller.order[pull_walk  issued travel None] 0.1:controller.order[pull_walk  landed travel None] 0.1:pull.chain[regroup] 0.0:controller.order[pull_walk  fired travel None] 0.0:pull.chain[draw] -0.7:controller.order[pull_walk  accepted travel None]
+   join   62.0 Keen-Eyed Striker 11000596 at (4294,-4973) home-d 15; near Vlelziavoux/healer 14, Heitriarors/dps 15; target None; end 155 None
+        -0.7:controller.order[burst  fired travel None] -0.7:controller.order[burst  accepted travel None] -0.7:controller.order[burst  issued travel None] -3.2:controller.order[pull_chain  cancelled travel None] -3.2:controller.order[pull_chain  accepted travel None] -3.2:controller.order[pull_chain  issued travel None]
+   join   64.8 Curious Yearling 11000506 at (4257,-5048) home-d 0; near Taborl/tank 33, Lishia/dps 51; target ('Viadok', 0); end 106 None
+        0.1:controller.order[pull_walk  accepted travel None] 0.1:controller.order[pull_walk  issued travel None] 0.1:controller.order[pull_walk  landed travel None] 0.1:pull.chain[target] 0.1:pull.chain[pack_drawn] -2.6:pull.chain[joined] -5.6:owner.release[UpdateCombatHazardAvoidance]
+   join   65.6 Territorial Matriarch 11000527 at (4259,-5051) home-d 0; near Taborl/tank 33, Lishia/dps 48; target ('Hegei', 0); end 143 None
+        0.1:controller.order[pull_walk  accepted travel None] 0.0:controller.order[pull_walk  issued travel None] 0.0:controller.order[pull_walk  landed travel None] 0.0:pull.chain[target] 0.0:controller.order[pull_walk  fired travel None] 0.0:pull.chain[draw] -0.8:controller.order[pull_walk  accepted travel None]
+   join   66.4 Curious Yearling 11000522 at (4262,-5053) home-d 0; near Taborl/tank 23, Lishia/dps 44; target ('Hegei', 0); end 118 None
+        0.1:controller.order[pull_walk  accepted travel None] 0.1:pull.chain[stand_clear] 0.1:controller.order[pull_walk  issued travel None] 0.1:controller.order[pull_walk  landed travel None] 0.1:pull.chain[regroup] 0.0:pull.chain[to_place] 0.0:controller.order[pull_walk  fired travel None]
+   join  217.5 Spirit of Hunger 11000504 at (4299,-5101) home-d 7; near Lishia/dps 28, Natheilil/dps 29; target ('Vlounian', 0); end 296 None
+        
+   join  309.8 Spirit of Hunger 11000518 at (4254,-5073) home-d 0; near Taborl/tank 23, Heitriarors/dps 40; target ('Brelgeifous', 0); end -1798144511 None
+        0.1:controller.order[pull_walk  landed travel None] 0.0:controller.order[pull_walk  fired travel None] -4.4:controller.order[pull_walk  accepted travel None] -4.5:controller.order[pull_walk  issued travel None] -4.6:controller.order[pull  accepted travel None] -4.6:controller.order[pull  issued travel None] -4.6:controller.order[pull  cancelled travel None]
+== key 5 04 log-26976463
+   death  131.2 Shavloshorl dps
+   join   11.4 Thornclaw Gatherer 11000510 at (4272,-5003) home-d 0; near Vlounian/tank 41, Lartrarvlout/dps 43; target ('Vlounian', 0); end 65 None
+   join   11.4 Thornclaw Gatherer 11000513 at (4263,-5003) home-d 0; near Vlounian/tank 49, Lartrarvlout/dps 51; target ('Vlounian', 0); end 65 None
+   join   53.4 Thornclaw Gatherer 11000508 at (4290,-5045) home-d 0; near Vlounian/tank 31, Boutretraer/healer 53; target ('Hegei', 0); end 114 None
+        0.0:controller.order[pull_walk  accepted travel None] 0.0:controller.order[pull_walk  issued travel None] 0.0:controller.order[pull_walk  landed travel None] 0.0:pull.chain[target] 0.0:pull.chain[pack_drawn] 0.0:controller.order[pull_walk  fired travel None] 0.0:pull.chain[draw]
+   join   53.9 Earthwhisper Tender 11000528 at (4299,-5045) home-d 0; near Vlounian/tank 23, Drirodrarm/dps 42; target ('Hegei', 0); end 125 None
+        0.0:controller.order[pull_walk  accepted travel None] 0.0:controller.order[pull_walk  issued travel None] 0.0:controller.order[pull_walk  landed travel None] 0.0:pull.chain[regroup] 0.0:controller.order[pull_walk  fired travel None] 0.0:pull.chain[draw] -0.5:controller.order[pull_walk  accepted travel None]
+   join   74.1 Curious Yearling 11000522 at (4262,-5053) home-d 0; near Vlounian/tank 38, Boutretraer/healer 55; target ('Hegei', 0); end 95 None
+        0.0:controller.order[pull_walk  accepted travel None] 0.0:controller.order[pull_walk  issued travel None] 0.0:controller.order[pull_walk  landed travel None] 0.0:pull.chain[target] 0.0:pull.chain[pack_drawn] 0.0:controller.order[pull_walk  fired travel None] 0.0:pull.chain[draw]
+   join   74.9 Territorial Matriarch 11000527 at (4259,-5051) home-d 0; near Vlounian/tank 35, Boutretraer/healer 56; target ('Hegei', 0); end 132 None
+        0.0:controller.order[pull_walk  accepted travel None] 0.0:controller.order[pull_walk  issued travel None] 0.0:controller.order[pull_walk  landed travel None] 0.0:pull.chain[target] 0.0:controller.order[pull_walk  fired travel None] 0.0:pull.chain[draw] -0.8:controller.order[pull_walk  accepted travel None]
+   join   76.8 Curious Yearling 11000506 at (4257,-5048) home-d 0; near Vlounian/tank 19, Boutretraer/healer 42; target ('Vlounian', 0); end 94 None
+        0.1:owner.claim[stand_step] 0.1:controller.order[pull_walk  landed travel None] 0.1:pull.chain[collapse_begin] 0.1:pull.chain[stand] -1.3:controller.order[pull_walk  accepted travel None] -1.3:controller.order[pull_walk  issued travel None] -1.3:controller.order[pull_walk  cancelled travel None]
+   join  209.4 Spirit of Hunger 11000504 at (4301,-5082) home-d 27; near Vlounian/tank 30, Shavloshorl/dps 41; target ('Vlounian', 0); end 277 None
+        0.0:controller.order[pull_walk  landed travel None] 0.0:controller.order[pull_walk  fired travel None] -4.0:controller.order[pull_walk  accepted travel None] -4.0:controller.order[pull_walk  issued travel None] -4.0:pull.chain[nothing_to_gather] -4.0:controller.order[pull  accepted travel None] -4.0:controller.order[pull  issued travel None]
+== key 6 02 log-26019547
+   death  110.9 Drarkaek healer
+   death  111.5 Dredaeteix dps
+   death  112.3 Vishor dps
+   death  123.3 Hegei tank
+   death  123.8 Hegei tank
+   death  125.0 Brelnaek dps
+   death  128.9 Hegei tank
+   death  191.0 Vishor dps
+   join   12.0 Thornclaw Gatherer 11000510 at (4272,-5003) home-d 0; near Hegei/tank 31, Dredaeteix/dps 41; target ('Hegei', 0); end 129 other
+        0.0:pull.chain[draw] -4.1:steer.leg[chase] -4.2:controller.order[gate  cancelled travel None] -4.3:steer.leg[chase] -4.5:steer.leg[chase] -4.6:controller.order[pull_walk  fired travel None] -4.6:controller.order[pull_walk  accepted travel None]
+   join   12.0 Thornclaw Gatherer 11000513 at (4263,-5003) home-d 0; near Hegei/tank 39, Dredaeteix/dps 49; target ('Hegei', 0); end 129 other
+        0.0:pull.chain[draw] -4.1:steer.leg[chase] -4.2:controller.order[gate  cancelled travel None] -4.3:steer.leg[chase] -4.5:steer.leg[chase] -4.6:controller.order[pull_walk  fired travel None] -4.6:controller.order[pull_walk  accepted travel None]
+   join   22.2 Curious Yearling 11000522 at (4262,-5053) home-d 0; near Hegei/tank 31, Dredaeteix/dps 45; target ('Hegei', 0); end 79 None
+        0.0:controller.order[pull_walk  accepted travel None] 0.0:controller.order[pull_walk  issued travel None] 0.0:controller.order[pull_walk  landed travel None] 0.0:pull.chain[target] 0.0:pull.chain[pack_drawn] 0.0:controller.order[pull_walk  fired travel None] 0.0:pull.chain[draw]
+   join   25.9 Territorial Matriarch 11000527 at (4259,-5051) home-d 0; near Hegei/tank 8, Vishor/dps 20; target ('Hegei', 0); end 129 no_hostiles
+        0.0:controller.order[pull_walk  fired travel None] 0.0:controller.order[pull_walk  accepted travel None] 0.0:controller.order[pull_walk  issued travel None] 0.0:controller.order[pull_walk  landed travel None] 0.0:pull.chain[target] -1.3:controller.order[pull_walk  fired travel None] -1.3:pull.chain[ring]
+   join   26.6 Curious Yearling 11000506 at (4256,-5050) home-d 3; near Hegei/tank 4, Vishor/dps 15; target ('Hegei', 0); end 65 None
+        0.1:controller.order[pull_walk  fired travel None] 0.1:controller.order[pull_walk  accepted travel None] 0.1:controller.order[pull_walk  issued travel None] 0.1:controller.order[pull_walk  landed travel None] 0.1:pull.chain[target] -0.7:controller.order[pull_walk  fired travel None] -0.7:controller.order[pull_walk  accepted travel None]
+   join   30.0 Thornclaw Gatherer 11000508 at (4296,-5043) home-d 6; near Hegei/tank 15, Brelnaek/dps 25; target ('Hegei', 0); end 129 other
+        -3.3:controller.order[pull_walk  fired travel None] -3.3:controller.order[pull_walk  accepted travel None] -3.3:controller.order[pull_walk  issued travel None] -3.3:controller.order[pull_walk  landed travel None] -3.3:pull.chain[target] -4.1:controller.order[pull_walk  fired travel None] -4.1:controller.order[pull_walk  accepted travel None]
+   join   30.2 Earthwhisper Tender 11000528 at (4299,-5045) home-d 0; near Hegei/tank 14, Brelnaek/dps 25; target ('Hegei', 0); end 129 other
+        -3.5:controller.order[pull_walk  fired travel None] -3.5:controller.order[pull_walk  accepted travel None] -3.5:controller.order[pull_walk  issued travel None] -3.5:controller.order[pull_walk  landed travel None] -3.5:pull.chain[target] -4.3:controller.order[pull_walk  fired travel None] -4.3:controller.order[pull_walk  accepted travel None]
+   join   46.6 Spirit of Hunger 11000504 at (4305,-5066) home-d 44; near Brelnaek/dps 16, Dredaeteix/dps 28; target ('Brelnaek', 0); end 129 other
+        
+   join  146.5 Keen-Eyed Striker 11000596 at (4296,-4979) home-d 22; near Vishor/dps 24, Brelnaek/dps 27; target ('Taborl', 0); end 225 None
+        
+   join  153.7 Thornclaw Gatherer 11000510 at (4272,-5003) home-d 0; near Hegei/tank 29, Vishor/dps 46; target ('Viadok', 0); end 267 None
+        0.0:pull.chain[draw] -2.1:controller.order[pull_walk  fired travel None] -2.1:controller.order[pull_walk  accepted travel None] -2.1:controller.order[pull_walk  issued travel None] -2.1:pull.chain[target] -2.1:pull.chain[stand_plan] -2.1:pull.chain[goes_there]
+   join  153.7 Thornclaw Gatherer 11000513 at (4263,-5003) home-d 0; near Hegei/tank 37, Vishor/dps 54; target ('Viadok', 0); end 260 None
+        0.0:pull.chain[draw] -2.1:controller.order[pull_walk  fired travel None] -2.1:controller.order[pull_walk  accepted travel None] -2.1:controller.order[pull_walk  issued travel None] -2.1:pull.chain[target] -2.1:pull.chain[stand_plan] -2.1:pull.chain[goes_there]
+   join  171.3 Territorial Matriarch 11000527 at (4259,-5051) home-d 0; near Hegei/tank 20, Drarkaek/healer 41; target ('Hegei', 0); end 268 None
+        0.0:controller.order[pull_walk  accepted travel None] 0.0:pull.chain[stand_clear] 0.0:controller.order[pull_walk  issued travel None] 0.0:controller.order[pull_walk  landed travel None] 0.0:pull.chain[regroup] 0.0:pull.chain[stand_moved] 0.0:controller.order[pull_walk  fired travel None]
+== key 7 06 log-27217303
+   join   15.9 Thornclaw Gatherer 11000510 at (4272,-5003) home-d 0; near Dialeiselth/tank 39, Dabom/healer 57; target ('Hegei', 0); end 66 None
+        0.0:controller.order[pull_walk  landed travel None] 0.0:pull.chain[collapse_begin] 0.0:pull.chain[stand] 0.0:pull.chain[stand_short] 0.0:pull.chain[to_place] 0.0:pull.chain[draw] -3.1:controller.order[pull_walk  fired travel None]
+   join   15.9 Thornclaw Gatherer 11000513 at (4263,-5003) home-d 0; near Dialeiselth/tank 49, Dabom/healer 66; target ('Hegei', 0); end 66 None
+   join   47.9 Thornclaw Gatherer 11000508 at (4290,-5045) home-d 0; near Dialeiselth/tank 25, Braegle/dps 33; target ('Hegei', 0); end 126 None
+        0.1:controller.order[pull_walk  accepted travel None] 0.1:controller.order[pull_walk  issued travel None] 0.1:controller.order[pull_walk  landed travel None] 0.1:pull.chain[target] 0.1:pull.chain[pack_drawn] 0.0:pull.chain[draw] -0.0:owner.release[stand_step]
+   join   48.8 Earthwhisper Tender 11000528 at (4299,-5045) home-d 0; near Dialeiselth/tank 24, Braegle/dps 32; target ('Hegei', 0); end 123 None
+        0.1:controller.order[pull_walk  landed travel None] 0.0:pull.chain[to_place] 0.0:controller.order[pull_walk  fired travel None] 0.0:pull.chain[draw] -0.4:controller.order[burst  accepted travel None] -0.5:controller.order[burst  issued travel None] -0.8:controller.order[pull_walk  accepted travel None]
+   join   99.5 Spirit of Hunger 11000504 at (4301,-5081) home-d 28; near Dialeiselth/tank 16, Braegle/dps 21; target ('Hegei', 0); end 169 None
+        -2.4:controller.order[kick  accepted travel None] -2.4:controller.order[kick  issued travel None]
+   join  177.6 Curious Yearling 11000522 at (4262,-5053) home-d 0; near Dialeiselth/tank 31, Braegle/dps 45; target ('Dialeiselth', 0); end 209 None
+        0.1:controller.order[pull_walk  accepted travel None] 0.1:controller.order[pull_walk  issued travel None] 0.1:controller.order[pull_walk  landed travel None] 0.1:pull.chain[target] 0.1:pull.chain[pack_drawn] 0.0:controller.order[pull_walk  fired travel None] 0.0:pull.chain[draw]
+   join  178.7 Territorial Matriarch 11000527 at (4259,-5051) home-d 0; near Dialeiselth/tank 27, Braegle/dps 40; target ('Hegei', 0); end 264 None
+        0.0:controller.order[pull_walk  accepted travel None] 0.0:controller.order[pull_walk  issued travel None] 0.0:controller.order[pull_walk  landed travel None] 0.0:pull.chain[target] 0.0:controller.order[pull_walk  fired travel None] 0.0:pull.chain[draw] -0.5:controller.order[pull_walk  accepted travel None]
+   join  179.9 Curious Yearling 11000506 at (4257,-5048) home-d 0; near Dialeiselth/tank 8, Zeiriam/dps 36; target ('Dialeiselth', 0); end 209 None
+        0.0:controller.order[pull_walk  accepted travel None] 0.0:controller.order[pull_walk  issued travel None] 0.0:controller.order[pull_walk  landed travel None] 0.0:pull.chain[regroup] 0.0:pull.chain[to_place] 0.0:controller.order[pull_walk  fired travel None] 0.0:pull.chain[draw]
+   join  290.3 Spirit of Hunger 11000518 at (4254,-5073) home-d 0; near Dialeiselth/tank 29, Zunelr/dps 39; target ('Brelgeifous', 0); end -1798144516 None
+        0.0:controller.order[pull_walk  landed travel None] 0.0:controller.order[target  accepted travel None] 0.0:controller.order[target  issued travel None] 0.0:controller.order[pull_walk  fired travel None] -4.0:controller.order[pull_walk  accepted travel None] -4.1:controller.order[pull_walk  issued travel None] -4.1:controller.order[pull  accepted travel None]
+== key 8 03 log-26582959
+   death   94.3 Tretrarreis dps
+   death   95.7 Tuflashor dps
+   death   95.7 Kukokarn healer
+   death   97.9 Saedragliax dps
+   death  107.3 Viadok tank
+   join   12.0 Thornclaw Gatherer 11000510 at (4272,-5003) home-d 0; near Viadok/tank 31, Saedragliax/dps 43; target ('Hegei', 0); end 107 other
+        0.0:pull.chain[draw] -4.1:controller.order[gate  cancelled travel None] -4.1:steer.leg[chase] -4.3:steer.leg[chase] -4.5:steer.leg[chase] -4.6:controller.order[pull_walk  fired travel None] -4.6:controller.order[pull_walk  accepted travel None]
+   join   12.0 Thornclaw Gatherer 11000513 at (4263,-5003) home-d 0; near Viadok/tank 39, Saedragliax/dps 51; target ('Hegei', 0); end 107 other
+        0.0:pull.chain[draw] -4.1:controller.order[gate  cancelled travel None] -4.1:steer.leg[chase] -4.3:steer.leg[chase] -4.5:steer.leg[chase] -4.6:controller.order[pull_walk  fired travel None] -4.6:controller.order[pull_walk  accepted travel None]
+   join   22.5 Curious Yearling 11000522 at (4262,-5053) home-d 0; near Viadok/tank 26, Tretrarreis/dps 65; target ('Hegei', 0); end 69 None
+        0.0:controller.order[pull_walk  accepted travel None] 0.0:controller.order[pull_walk  issued travel None] 0.0:controller.order[pull_walk  landed travel None] 0.0:pull.chain[target] 0.0:pull.chain[pack_drawn] 0.0:controller.order[pull_walk  fired travel None] 0.0:pull.chain[draw]
+   join   24.3 Territorial Matriarch 11000527 at (4259,-5051) home-d 0; near Viadok/tank 8, Tretrarreis/dps 63; target ('Viadok', 0); end 107 no_hostiles
+        0.1:controller.order[pull_walk  issued travel None] 0.1:controller.order[pull_walk  landed travel None] 0.1:pull.chain[target] -0.5:controller.order[pull_walk  fired travel None] -1.8:controller.order[pull_walk  accepted travel None] -1.8:controller.order[pull_walk  issued travel None] -1.8:controller.order[pull_walk  landed travel None]
+   join   24.6 Curious Yearling 11000506 at (4257,-5048) home-d 0; near Viadok/tank 11, Tretrarreis/dps 64; target ('Viadok', 0); end 64 None
+        -0.2:controller.order[pull_walk  accepted travel None] -0.2:controller.order[pull_walk  issued travel None] -0.2:controller.order[pull_walk  landed travel None] -0.2:pull.chain[target] -0.8:controller.order[pull_walk  fired travel None] -2.1:controller.order[pull_walk  accepted travel None] -2.1:controller.order[pull_walk  issued travel None]
+   join   30.2 Spirit of Hunger 11000504 at (4299,-5105) home-d 4; near Viadok/tank 15, Saedragliax/dps 30; target ('Viadok', 0); end 107 other
+        -1.4:controller.order[pull_walk  fired travel None] -4.8:pull.chain[follow_free] -5.9:controller.order[pull_walk  accepted travel None] -5.9:controller.order[pull_walk  issued travel None] -5.9:controller.order[pull_walk  landed travel None] -5.9:pull.chain[target]
+   join   40.7 Earthwhisper Tender 11000528 at (4299,-5045) home-d 0; near Viadok/tank 12, Tretrarreis/dps 28; target ('Hegei', 0); end 107 other
+        0.1:controller.order[pull_walk  accepted travel None] 0.1:controller.order[pull_walk  issued travel None] 0.1:controller.order[pull_walk  landed travel None] 0.1:pull.chain[target] 0.1:pull.chain[pack_drawn] 0.0:controller.order[defensive  landed travel None] -0.2:controller.order[defensive  fired travel None]
+   join   41.3 Thornclaw Gatherer 11000508 at (4297,-5043) home-d 7; near Viadok/tank 12, Tretrarreis/dps 33; target ('Hegei', 0); end 107 other
+        -0.4:controller.order[place hazard cancelled travel 3.5250370502471924] -0.4:controller.order[pull_walk  accepted travel None] -0.4:controller.order[pull_walk  issued travel None] -0.4:controller.order[pull_walk  landed travel None] -0.4:pull.chain[target] -0.4:pull.chain[pack_drawn] -0.5:controller.order[defensive  landed travel None]
+   join  129.2 Thornclaw Gatherer 11000510 at (4272,-5003) home-d 0; near Viadok/tank 15, Tretrarreis/dps 19; target ('Viadok', 0); end 224 None
+        0.1:controller.order[pull_walk  landed travel None] 0.0:controller.order[pull_walk  fired travel None] -3.6:executor.dismount[]
+   join  129.9 Thornclaw Gatherer 11000513 at (4263,-5003) home-d 0; near Viadok/tank 19, Tretrarreis/dps 24; target ('Viadok', 0); end 226 None
+        -0.6:controller.order[pull_walk  landed travel None] -0.7:controller.order[pull_walk  fired travel None] -4.4:executor.dismount[]
+   join  232.9 Thornclaw Gatherer 11000508 at (4290,-5045) home-d 0; near Viadok/tank 34, Tretrarreis/dps 37; target None; end 284 None
+        0.1:controller.order[pull_walk  landed travel None] 0.0:controller.order[pull_walk  fired travel None] -3.7:controller.order[pull_walk  accepted travel None] -3.7:controller.order[pull_walk  issued travel None] -3.8:controller.order[pull  accepted travel None] -3.8:controller.order[pull  issued travel None] -3.8:controller.order[prep  landed travel None]
+   join  234.1 Earthwhisper Tender 11000528 at (4299,-5045) home-d 0; near Viadok/tank 33, Tuflashor/dps 38; target ('Viadok', 0); end 281 None
+        -1.1:controller.order[pull_walk  landed travel None] -1.1:controller.order[pull_walk  fired travel None] -4.9:controller.order[pull_walk  accepted travel None] -4.9:controller.order[pull_walk  issued travel None] -4.9:controller.order[pull  accepted travel None] -4.9:controller.order[pull  issued travel None] -4.9:controller.order[prep  landed travel None]
+   join  283.5 Spirit of Hunger 11000504 at (4305,-5063) home-d 47; near Tretrarreis/dps 44, Viadok/tank 45; target ('Taborl', 0); end -1798144516 None
+# gather-table.py
+key chain  drawn  stand    end   at the stand  median  within 8 yd  first 20 s
+  1  1010      7     36    107       1.5 yd    10.5        37 %       7.9  to_place
+  1  1060     99    123    200       0.9 yd    10.6        20 %       5.8  to_place
+  2  1010      7     35    118       0.6 yd     8.2        49 %       8.8  to_place
+  2  1060    116    140    214       0.1 yd     8.8        47 %       3.9  to_place
+  3  6010      7     13     63     113.8 yd   123.4         0 %     122.5  place_dropped
+  3  6090    330   none
+  4  8010      7     13     98      95.6 yd    83.0         2 %      87.6  place_dropped
+  4  8090    297   none
+  5  5010      7     13     65     110.2 yd   118.1         0 %     117.0  place_dropped
+  6  3010      7     54    129       0.9 yd    10.1        25 %      19.6  to_place
+  7  7010      7     16     75      97.3 yd    85.3         3 %      97.8  to_place
+  7  7090    274   none
+  8  4010      7     45    107       0.6 yd     6.9        65 %       8.9  to_place
+# gather-places.py
+== key 1 (instance 8)
+   0:(4459,-4914) 10:(4326,-5022)=4010+25 20:(4328,-5094)=5010+9 30:(4329,-5159)=1010+13 40:(4315,-5174)=1010+7 50:(4315,-5174)=1010+8 60:(4318,-5179)=1010+11 70:(4322,-5179)=1010+11 80:(4330,-5175)=1010+11 90:(4327,-5169)=1010+6 100:(4275,-5180)=1010+47 110:(4181,-5165) 120:(4131,-5127)=1060+2 130:(4136,-5132)=1060+9 140:(4137,-5133)=1060+10 150:(4132,-5137)=1060+11 160:(4128,-5136)=1060+11 170:(4128,-5136)=1060+11 180:(4127,-5137)=1060+12 190:(4178,-5129)=3100+44 200:(4203,-5176) 210:(4224,-5183) 220:(4220,-5183) 230:(4227,-5182) 240:(4227,-5182) 250:(4223,-5181) 260:(4223,-5179) 270:(4223,-5179) 280:(4232,-5182) 290:(4232,-5182) 300:(4183,-5166) 310:(4174,-5106)=3100+43 320:(4211,-5179)
+== key 2 (instance 1)
+   0:(4460,-4914) 10:(4331,-5003)=4010+39 20:(4333,-5105)=5010+14 30:(4323,-5164)=1010+5 40:(4316,-5176)=1010+9 50:(4316,-5176)=1010+9 60:(4320,-5178)=1010+9 70:(4322,-5168)=1010+1 80:(4323,-5166)=1010+3 90:(4328,-5170)=1010+8 100:(4328,-5172)=1010+8 110:(4315,-5170)=1010+6 120:(4230,-5181) 130:(4159,-5149)=3100+36 140:(4127,-5124)=6090+1 150:(4130,-5122)=5090+2 160:(4130,-5123)=5090+2 170:(4123,-5120)=2080+2 180:(4127,-5118)=8090+3 190:(4127,-5118)=8090+3 200:(4120,-5118)=2080+5 210:(4128,-5129)=1060+3 220:(4165,-5156)=3100+46 230:(4175,-5162)=3100+56 240:(4210,-5178) 250:(4183,-5115)=3100+50 260:(4176,-5146)=3100+47 270:(4233,-5197) 280:(4255,-5242) 290:(4253,-5246) 300:(4251,-5244) 310:(4251,-5244) 320:(4259,-5251)
+== key 3 (instance 5)
+   0:(4460,-4914) 10:(4315,-4988)=4010+43 20:(4313,-4979)=4010+51 30:(4313,-4979)=4010+51 40:(4318,-4971) 50:(4306,-4998)=4010+31 60:(4295,-5006)=4010+24 70:(4310,-4990)=4010+40 80:(4314,-4987)=4010+44 90:(4314,-4987)=4010+44 100:(4299,-5026)=4010+4 110:(4268,-5037)=4010+35 120:(4268,-5032)=4010+34 130:(4268,-5036)=4010+34 140:(4268,-5036)=4010+34 150:(4274,-5036)=4010+28 160:(4278,-5044)=4010+28 170:(4290,-5045)=4010+20 180:(4291,-5045)=4010+19 190:(4289,-5056)=3010+26 200:(4289,-5056)=3010+26 210:(4289,-5044)=4010+19 220:(4289,-5044)=4010+19 230:(4300,-5073)=3010+9 240:(4299,-5071)=3010+10 250:(4289,-5066)=3010+21 260:(4288,-5065)=3010+22 270:(4288,-5065)=3010+22 280:(4276,-5071)=3010+32 290:(4276,-5071)=3010+32 300:(4280,-5076)=3010+28 310:(4289,-5075)=3010+20 320:(4289,-5075)=3010+20
+== key 4 (instance 7)
+   0:(4405,-4933) 10:(4304,-4994)=4010+35 20:(4300,-5003)=4010+26 30:(4302,-5004)=4010+26 40:(4298,-5009)=4010+20 50:(4295,-4995)=4010+35 60:(4276,-5021)=4010+27 70:(4309,-5086)=8010+5 80:(4341,-5088)=7010+23 90:(4348,-5082)=7010+31 100:(4348,-5081)=7010+32 110:(4348,-5081)=7010+32 120:(4343,-5087)=7010+25 130:(4343,-5087)=7010+25 140:(4322,-5109)=6010+9 150:(4320,-5109)=6010+8 160:(4320,-5109)=6010+8 170:(4320,-5109)=6010+8 180:(4325,-5112)=6010+12 190:(4325,-5112)=6010+12 200:(4329,-5114)=6010+17 210:(4329,-5114)=6010+17 220:(4331,-5116)=6010+20 230:(4331,-5116)=6010+20 240:(4331,-5116)=6010+20 250:(4322,-5108)=6010+8 260:(4322,-5108)=6010+8 270:(4317,-5108)=6010+5 280:(4317,-5108)=6010+5 290:(4317,-5108)=6010+5 300:(4317,-5107)=6010+5 310:(4256,-5072)=3010+52 320:(4262,-5081)=3010+46
+== key 5 (instance 4)
+   0:(4404,-4933) 10:(4315,-4988)=4010+43 20:(4320,-4981)=4010+51 30:(4320,-4981)=4010+51 40:(4323,-4978)=4010+55 50:(4311,-5000)=4010+30 60:(4316,-4984)=4010+47 70:(4280,-5025)=4010+22 80:(4267,-5024)=4010+35 90:(4278,-5036)=4010+25 100:(4275,-5024)=4010+27 110:(4273,-5024)=4010+29 120:(4273,-5024)=4010+29 130:(4273,-5024)=4010+29 140:(4273,-5024)=4010+29 150:(4273,-5024)=4010+29 160:(4273,-5026)=4010+29 170:(4273,-5026)=4010+29 180:(4273,-5026)=4010+29 190:(4273,-5026)=4010+29 200:(4273,-5026)=4010+29 210:(4293,-5066)=3010+17 220:(4294,-5066)=3010+16 230:(4294,-5066)=3010+16 240:(4299,-5069)=3010+11 250:(4299,-5069)=3010+11 260:(4299,-5069)=3010+11 270:(4288,-5062)=3010+23 280:(4288,-5062)=3010+23 290:(4288,-5062)=3010+23 300:(4288,-5062)=3010+23 310:(4288,-5062)=3010+23 320:(4306,-5081)=3010+8
+== key 6 (instance 2)
+   0:(4460,-4914) 10:(4305,-4993)=4010+36 20:(4271,-5038)=4010+32 30:(4304,-5048)=4010+19 40:(4342,-5058)=3010+37 50:(4312,-5072)=3010+4 60:(4292,-5060)=3010+21 70:(4289,-5061)=3010+23 80:(4301,-5066)=3010+11 90:(4307,-5068)=3010+6 100:(4307,-5062)=3010+12 110:(4308,-5066)=3010+8 120:(4308,-5066)=3010+8 130:(4324,-4965) 140:(4323,-4968) 150:(4295,-4990)=4010+40 160:(4308,-5009)=4010+21 170:(4281,-5029)=4010+21 180:(4322,-5045)=4010+26 190:(4345,-5085)=7010+28 200:(4345,-5085)=7010+28 210:(4346,-5086)=7010+29 220:(4351,-5089)=5010+33 230:(4351,-5089)=5010+33 240:(4347,-5095)=5010+27 250:(4347,-5103)=5010+27 260:(4347,-5103)=5010+27 270:(4347,-5103)=5010+27 280:(4347,-5103)=5010+27 290:(4347,-5103)=5010+27 300:(4347,-5103)=5010+27 310:(4347,-5103)=5010+27 320:(4347,-5103)=5010+27
+== key 7 (instance 6)
+   0:(4404,-4933) 10:(4318,-4995)=4010+38 20:(4303,-4998)=4010+31 30:(4303,-4997)=4010+32 40:(4293,-5012)=4010+19 50:(4292,-5024)=4010+11 60:(4310,-5086)=8010+5 70:(4313,-5088)=8010+1 80:(4315,-5088)=8010+2 90:(4315,-5088)=8010+2 100:(4312,-5087)=8010+3 110:(4319,-5093)=7010+1 120:(4319,-5093)=7010+1 130:(4320,-5095)=7010+2 140:(4317,-5100)=6010+3 150:(4317,-5100)=6010+3 160:(4309,-5094)=2010+5 170:(4305,-5089)=2010+9 180:(4309,-5087)=8010+5 190:(4327,-5083)=7010+14 200:(4327,-5083)=7010+14 210:(4331,-5086)=7010+15 220:(4331,-5086)=7010+15 230:(4331,-5086)=7010+15 240:(4331,-5086)=7010+15 250:(4331,-5089)=7010+13 260:(4331,-5089)=7010+13 270:(4331,-5089)=7010+13 280:(4331,-5089)=7010+13 290:(4256,-5072)=3010+52 300:(4260,-5086)=3010+49 310:(4260,-5086)=3010+49 320:(4254,-5077)=3010+54
+== key 8 (instance 3)
+   0:(4461,-4914) 10:(4319,-5005)=4010+29 20:(4288,-5065)=3010+22 30:(4312,-5080)=3010+7 40:(4302,-5029)=4010+0 50:(4305,-5020)=4010+9 60:(4314,-5021)=4010+15 70:(4303,-5033)=4010+4 80:(4303,-5035)=4010+6 90:(4301,-5033)=4010+4 100:(4305,-5024)=4010+6 110:(4345,-4954) 120:(4307,-5012)=4010+17 130:(4273,-5023)=4010+30 140:(4284,-5026)=4010+18 150:(4284,-5019)=4010+20 160:(4288,-5020)=4010+17 170:(4285,-5021)=4010+19 180:(4282,-5019)=4010+22 190:(4257,-5008)=4010+49 200:(4257,-5008)=4010+49 210:(4257,-5005)=4010+51 220:(4257,-5005)=4010+51 230:(4279,-5025)=4010+23 240:(4279,-5027)=4010+23 250:(4279,-5027)=4010+23 260:(4276,-5028)=4010+25 270:(4276,-5028)=4010+25 280:(4279,-5036)=4010+24 290:(4298,-5070)=3010+11 300:(4286,-5071)=3010+23 310:(4286,-5071)=3010+23 320:(4292,-5058)=3010+23

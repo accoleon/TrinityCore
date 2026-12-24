@@ -43,6 +43,7 @@ namespace
     constexpr float OUT_OF_HEAL_COST = 40.0f;
     constexpr float HEAL_YARD_COST = 0.6f;
     constexpr float TANK_YARD_COST = 0.4f;
+    constexpr float HOME_YARD_COST = 0.8f;
     constexpr float DETOUR_YARD_COST = 0.5f;    // off the way the member is on
     constexpr float CIRCLE_COST = 50.0f;
     constexpr float FRONT_HALF_ARC = 1.0f;      // radians
@@ -136,6 +137,32 @@ BotHazard::EscapeQuery BotPlacePlan::QueryOf(Party const& party, std::size_t ind
     return query;
 }
 
+bool BotPlacePlan::OnSleeper(Party const& party, float x, float y)
+{
+    return std::any_of(party.Sleepers.begin(), party.Sleepers.end(), [x, y](Sleeper const& sleeper) { return Yd(x, y, sleeper.X, sleeper.Y) < sleeper.Radius; });
+}
+
+bool BotPlacePlan::CrossesSleeper(Party const& party, float fromX, float fromY, float toX, float toY)
+{
+    float const dx = toX - fromX, dy = toY - fromY;
+    float const lengthSq = dx * dx + dy * dy;
+    return std::any_of(party.Sleepers.begin(), party.Sleepers.end(), [&](Sleeper const& sleeper)
+    {
+        if (sleeper.Walks)
+            return false;
+        float const along = lengthSq > 0.01f ? std::clamp(((sleeper.X - fromX) * dx + (sleeper.Y - fromY) * dy) / lengthSq, 0.0f, 1.0f) : 0.0f;
+        float const nearest = Yd(fromX + dx * along, fromY + dy * along, sleeper.X, sleeper.Y);
+        // From inside, only a walk that comes no nearer.
+        return nearest < std::min(sleeper.Radius, Yd(fromX, fromY, sleeper.X, sleeper.Y)) - 0.01f;
+    });
+}
+
+float BotPlacePlan::ReachWalkYd(float awayYd, float healYd, Config const& config)
+{
+    float const missing = Past(awayYd, healYd);
+    return missing > config.ReachWalkMaxYd ? 0.0f : std::min(missing + config.ReachPastYd, config.ReachWalkMaxYd);
+}
+
 BotPlacePlan::Need BotPlacePlan::NeedAt(Party const& party, std::size_t index, float x, float y, Places const& places, Config const& config)
 {
     Member const& member = party.Members[index];
@@ -168,6 +195,8 @@ float BotPlacePlan::CostOf(Party const& party, std::size_t index, float x, float
     float cost = walkYd;
     if (member.HasWay)
         cost += std::max(0.0f, walkYd + Yd(x, y, member.WayX, member.WayY) - Yd(member.X, member.Y, member.WayX, member.WayY)) * DETOUR_YARD_COST;
+    if (member.HasHome)
+        cost += Past(Yd(x, y, member.HomeX, member.HomeY), config.HomeSlackYd) * HOME_YARD_COST;
     late = false;
 
     for (EscapeShape const& shape : query.Shapes)
@@ -274,7 +303,8 @@ std::vector<BotPlacePlan::Place> BotPlacePlan::Assign(Party const& party, Config
                     float const angle = float(2.0 * M_PI) * float(step) / float(BotHazard::RING_ANGLES);
                     float const x = centreX + std::cos(angle) * radius;
                     float const y = centreY + std::sin(angle) * radius;
-                    if (!refused(member, x, y) && BotHazard::IsEscapeSpotSafe(queries[index], x, y))
+                    if (!refused(member, x, y) && !OnSleeper(party, x, y) && !CrossesSleeper(party, member.X, member.Y, x, y)
+                        && BotHazard::IsEscapeSpotSafe(queries[index], x, y))
                         spots.emplace_back(x, y);
                 }
             };
@@ -289,12 +319,23 @@ std::vector<BotPlacePlan::Place> BotPlacePlan::Assign(Party const& party, Config
                         ring(places[other].first, places[other].second, config.HealSlackYd - 1.0f);
         }
 
+        // The walk that is no longer than what is missing of the reach.
+        float walkMaxYd = std::numeric_limits<float>::max();
+        if (need == Need::Reach)
+        {
+            float awayYd = 0.0f;
+            for (std::size_t other = 0; other < party.Members.size(); ++other)
+                if (other != index && party.Members[other].Part == (member.Part == Role::Healer ? Role::Tank : Role::Healer))
+                    awayYd = std::max(awayYd, Yd(member.X, member.Y, places[other].first, places[other].second));
+            walkMaxYd = ReachWalkYd(awayYd, party.HealYd, config);
+        }
         struct Ranked { float Cost; std::size_t Spot; bool Late; };
         std::vector<Ranked> ranked;
         ranked.reserve(spots.size());
         for (std::size_t spot = 0; spot < spots.size(); ++spot)
         {
-            if (need == Need::Reach && !BringsIntoReach(party, index, spots[spot].first, spots[spot].second, places, config))
+            if (need == Need::Reach && (Yd(member.X, member.Y, spots[spot].first, spots[spot].second) > walkMaxYd
+                || !BringsIntoReach(party, index, spots[spot].first, spots[spot].second, places, config)))
                 continue;
             bool late = false;
             float const cost = CostOf(party, index, spots[spot].first, spots[spot].second, places, queries[index], config, late);
@@ -322,7 +363,7 @@ std::vector<BotPlacePlan::Place> BotPlacePlan::Assign(Party const& party, Config
                 continue;
             ++query;
             float pathYd = Yd(member.X, member.Y, x, y);
-            if (!usable(index, x, y, pathYd))
+            if (!usable(index, x, y, pathYd) || pathYd > walkMaxYd)
             {
                 missed.emplace_back(x, y);
                 continue;

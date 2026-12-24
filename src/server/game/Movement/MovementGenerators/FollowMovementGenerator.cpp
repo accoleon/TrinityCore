@@ -16,6 +16,7 @@
  */
 
 #include "FollowMovementGenerator.h"
+#include "BotWayOrders.h"
 #include "Creature.h"
 #include "CreatureAI.h"
 #include "MoveSpline.h"
@@ -173,11 +174,19 @@ bool FollowMovementGenerator::Update(Unit* owner, uint32 diff)
                 return true;
             }
 
+            // A bot's summon in a keystone run wakes no creature on its way after its owner.
+            Movement::PointsArray way = _path->GetPath();
+            if (!BotWayOrders::LeadsSummon(owner, target, way))
+            {
+                owner->StopMoving();
+                return true;
+            }
+
             owner->AddUnitState(UNIT_STATE_FOLLOW_MOVE);
             AddFlag(MOVEMENTGENERATOR_FLAG_INFORM_ENABLED);
 
             Movement::MoveSplineInit init(owner);
-            init.MovebyPath(_path->GetPath());
+            init.MovebyPath(way);
             if (!_ignoreTargetWalk)
                 init.SetWalk(target->IsWalking());
             init.SetFacing(target->GetOrientation());

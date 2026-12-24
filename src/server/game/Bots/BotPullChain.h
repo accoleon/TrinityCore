@@ -31,7 +31,8 @@ namespace BotPullChain
 {
     /// The stand of a chained gather (`bot_dungeon_chain_stand`, the guide's `stand chain` lines). `Party`: the members
     /// wait at `Pos` and the puller brings the pack there; `Tank`: the puller stands where it drew its last pack and the
-    /// members come to it. A chain without a line: the puller brings the pack back to the members' wait point on its trail.
+    /// members come to it, or with a place at `Pos` (`Placed`): it draws the pack beside the place as it walks to it, and the party
+    /// goes with it all the way. A chain without a line: the puller brings the pack back to the members' wait point on its trail.
     enum class StandKind : uint8 { None = 0, Party = 1, Tank = 2 };
 
     struct Stand
@@ -40,6 +41,11 @@ namespace BotPullChain
         Position Pos;
         /// Spawns a member other than the tank tags and brings to a `Party` stand while the tank draws the rest.
         std::vector<uint64> Tags;
+
+        /// A `Tank` stand with a place of its own.
+        bool Placed() const { return Kind == StandKind::Tank && (Pos.GetPositionX() != 0.0f || Pos.GetPositionY() != 0.0f); }
+        /// Its place, for a `Party` stand and a placed `Tank` one; null else.
+        Position const* Place() const { return Kind == StandKind::Party || Placed() ? &Pos : nullptr; }
     };
 
     /// The chained pull of one run; the instance controller holds it with the run (`BotDungeonMgr::Run::Chain`).
@@ -108,9 +114,11 @@ namespace BotPullChain
         /// The chain's creatures in the gather's order (`bot_dungeon_pull_chain.ordinal`): the tank walks to the first of
         /// them not fighting the party yet; a creature of the committed pack outside the chain comes after them, nearest first.
         std::vector<ObjectGuid> ChainOrder;   // bot-state: owner State
-        /// The gather's stand (`BotDungeonMgr::ChainStandOf`): its kind and, for a `Party` stand, its spot.
+        /// The gather's stand (`BotDungeonMgr::ChainStandOf`): its kind and its spot, if it has one.
         BotPullChain::StandKind StandKind = BotPullChain::StandKind::None;
         Position StandPos;
+        /// \a StandPos is the place of a `Tank` stand (`Stand::Placed`), which the puller goes to once its last pack is drawn.
+        bool TankPlace = false;
         /// The stand of the gather was a `Tank` one and is a `Party` one at a clear place now (`BotPullApproachOrders::LeaveDrawPlace`).
         bool StandMoved = false;
         /// Where the gather is fought, chosen before it starts off the walk of every patrol outside it (`BotPatrolOrders::PlaceOf`): the

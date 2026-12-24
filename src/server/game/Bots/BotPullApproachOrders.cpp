@@ -1264,6 +1264,12 @@ namespace
         return best;
     }
 
+    /// Whether \a leg is the pack beside the place of the gather's `Tank` stand and \a tank is not there yet: it walks on to the place.
+    bool AwaitsPlace(Player const* tank, Run const& run, WalkLeg const& leg)
+    {
+        return BotPullApproach::AwaitsPlace(run.Chain.TankPlace, leg.StandOwn, tank->GetExactDist2d(run.Chain.StandPos));
+    }
+
     /// Whether a creature that fights only when it is hit stands beside \a target, in reach of what a strike at that one sets off.
     bool StaysUnlessHit(Player const* tank, Creature const* target)
     {
@@ -2305,6 +2311,24 @@ void BotPullApproachOrders::GoOn(BotInstanceController& controller, Player* tank
 }
 
 /// Makes the plan of an asked pull: the gather's legs (a chained pull) or the one leg to the head, each leg's way.
+float BotPullApproachOrders::PlaceMarginYd(Player* tank, Run const& run, Position const& place, std::vector<Creature*> const& own)
+{
+    std::vector<ObjectGuid> drawn;
+    for (Creature const* const creature : own)
+        drawn.push_back(creature->GetGUID());
+    Creature* nearest = nullptr;
+    float margin = 0.0f;
+    sBotDungeonMgr->ClearOfUnengaged(tank, run, place.GetPositionX(), place.GetPositionY(), place.GetPositionZ(), nearest, margin, 0.0f, false, 0.0f, &drawn);
+    return margin;
+}
+
+bool BotPullApproachOrders::GoesToPlace(Player* tank, Run const& run)
+{
+    return run.Chain.StandKind == BotDungeonMgr::ChainStandKind::Tank && run.Pull.WalkCarryBoss.IsEmpty()
+        && BotPullApproach::GoesToPlace(run.Chain.TankPlace, !run.Pull.WalkStopWhy.empty(), tank->GetExactDist2d(run.Chain.StandPos),
+            PlaceMarginYd(tank, run, run.Chain.StandPos, {}));
+}
+
 void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* tank, Run& run, uint32 now)
 {
     Creature* const head = ObjectAccessor::GetCreature(*tank, run.Pull.WalkHead);
@@ -2361,7 +2385,7 @@ void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* 
                             pack.push_back(it->second);
                 }
                 BotDungeonMgr::ChainStand const fixed = sBotDungeonMgr->ChainStandOf(run.MapId, chain);
-                if (BotPatrolOrders::GatherHolds(controller, tank, run, pack, fixed.Kind == BotDungeonMgr::ChainStandKind::Party ? &fixed.Pos : nullptr, now))
+                if (BotPatrolOrders::GatherHolds(controller, tank, run, pack, fixed.Place(), now))
                 {
                     run.Pull.WalkAskedMs = now ? now : 1;
                     return;
@@ -2502,6 +2526,17 @@ void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* 
         else
             stand = BotDungeonMgr::ChainStand();
     }
+    // The place of a `Tank` stand is no place while a creature the gather leaves out would notice the party there, nor for a part of the gather
+    // that has no creature near it.
+    float placeYd = std::numeric_limits<float>::max();
+    for (Creature const* const creature : stops)
+        placeYd = std::min(placeYd, creature->GetExactDist2d(stand.Pos));
+    if (stand.Placed() && (!BotPullApproach::KeepsPlace(trimmed, placeYd) || !BotPullApproach::HoldsPlace(PlaceMarginYd(tank, run, stand.Pos, stops))))
+    {
+        RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "place_dropped").UInt("chain", chain)
+            .Real("x", stand.Pos.GetPositionX()).Real("y", stand.Pos.GetPositionY()).Bool("trimmed", trimmed).Emit();
+        stand.Pos = Position();
+    }
     // A creature of the gather that summons a kill-first immobile creature (a Spirit of Hunger's Starvation Effigy, cast a
     // few seconds after its aggro where it stands): it is drawn last, at the stand, so what it summons appears in the stack.
     // The stand stays while the summoner, run to it from where it is drawn (a patrol: where its walk has it by then), is there by
@@ -2592,7 +2627,7 @@ void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* 
         }
         float const linkYd = std::max(0.0f, sWorld->getFloatConfig(CONFIG_CREATURE_FAMILY_ASSISTANCE_RADIUS));
         BotPullApproach::Point const standPoint{ stand.Pos.GetPositionX(), stand.Pos.GetPositionY() };
-        bool const toStand = route && stand.Kind == BotDungeonMgr::ChainStandKind::Party;
+        bool const toStand = route && stand.Place();
         for (std::vector<uint32> const& pack : BotPullApproach::GatherPacks({ tank->GetPositionX(), tank->GetPositionY() }, points, linkYd,
             toStand ? &standPoint : nullptr))
         {
@@ -2620,7 +2655,7 @@ void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* 
             if (summoner)
                 drawn.push_back(summoner);
             std::vector<Position> places = BotPatrolOrders::PlacesOf(drawn);
-            if (stand.Kind == BotDungeonMgr::ChainStandKind::Party || places.empty())
+            if (stand.Place() || places.empty())
                 places.assign(1, stand.Pos);
             Position const place = places.front();
             std::vector<ObjectGuid> own;
@@ -2635,15 +2670,18 @@ void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* 
                     .Real("until_sec", fought.UntilSec).UInt("spawn_id", fought.By ? uint32(fought.By->GetSpawnId()) : 0).UInt("tested", fought.Tested).Emit();
             if (fought.Moved && !ender && stand.Kind != BotDungeonMgr::ChainStandKind::None)
             {
-                stand.Kind = BotDungeonMgr::ChainStandKind::Party;
+                // The party goes with the puller to a `Tank` stand's place wherever it lies.
+                if (!stand.Placed())
+                    stand.Kind = BotDungeonMgr::ChainStandKind::Party;
                 stand.Pos = fought.Pos;
             }
             run.Chain.FightPos = fought.Pos;
             run.Chain.FightChain = fought.Clear ? chain : 0;
         }
         // A `Party` stand's own pack is the last of the gather: the puller walks round it on the way out (a later leg is a
-        // creature to walk round) and draws it as it brings the pack back to the stand, where the members fight it.
-        if (stand.Kind == BotDungeonMgr::ChainStandKind::Party)
+        // creature to walk round) and draws it as it brings the pack back to the stand, where the members fight it. The pack beside a
+        // `Tank` stand's place is drawn last too, on the walk to the place (`AwaitsPlace`).
+        if (stand.Place())
         {
             for (WalkLeg& leg : legs)
             {
@@ -2708,6 +2746,7 @@ void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* 
         run.Chain.StandKind = stand.Kind;
         run.Chain.StandMoved = false;
         run.Chain.StandPos = stand.Pos;
+        run.Chain.TankPlace = stand.Placed();
         run.Chain.Tags = tags;
         run.Chain.Tagger = tagger ? tagger->GetGUID() : ObjectGuid::Empty;
         run.Chain.TagTarget = ObjectGuid::Empty;
@@ -3150,6 +3189,7 @@ bool BotPullApproachOrders::SeeksInGather(BotOrder::Board& board, Player* tank, 
     run.Chain.StandKind = BotDungeonMgr::ChainStandKind::Party;
     run.Chain.StandPos = spot;
     run.Chain.StandMoved = true;
+    run.Chain.TankPlace = false;
     return false;
 }
 
@@ -3315,10 +3355,13 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
                 if (Creature* const member = ObjectAccessor::GetCreature(*tank, guid); member && member->IsAlive()
                     && !BotDungeonMgr::FightsParty(member, group))
                 {
-                    if (BotPullApproach::FollowsStraggler(run.Chain.StandKind == BotDungeonMgr::ChainStandKind::Tank,
+                    // One that stands by the place of a `Tank` stand is met there.
+                    bool const atPlace = run.Chain.TankPlace && member->GetExactDist2d(run.Chain.StandPos) <= BotPullApproach::PLACE_NEAR_YD;
+                    if (atPlace || BotPullApproach::FollowsStraggler(run.Chain.StandKind == BotDungeonMgr::ChainStandKind::Tank,
                         run.Pull.WalkLegIdx + 1 == run.Pull.WalkLegs.size(), Roams(member), tank->GetExactDist2d(member)))
                     {
                         stragglers.push_back({ member->GetGUID(), member->GetEntry(), member->GetSpawnId(), {}, false });
+                        stragglers.back().StandOwn = atPlace;
                         continue;
                     }
                     // It is no part of this pull any more: the route picks it as one of its own, with a way planned.
@@ -3398,6 +3441,16 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
             if (handed)
                 return;
         }
+        // A `Tank` stand with a place: the puller brings the pack there, and the members, who came with it, go there too.
+        if (GoesToPlace(tank, run))
+        {
+            RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "to_place").UInt("chain", run.Chain.ChainId)
+                .Real("x", run.Chain.StandPos.GetPositionX()).Real("y", run.Chain.StandPos.GetPositionY()).Real("place_yd", tank->GetExactDist2d(run.Chain.StandPos))
+                .Str("why", run.Pull.WalkStopWhy).Real("tank_hp_pct", tank->GetHealthPct()).Emit();
+            run.Chain.StandKind = BotDungeonMgr::ChainStandKind::Party;
+            run.Chain.StandMoved = true;
+        }
+        run.Chain.TankPlace = false;
         // A `Tank` stand: the puller stands where it drew its last pack and the members' wait point moves up its trail to it. Beside a
         // creature that waits it brings the pack to a clear place instead, which is a `Party` stand from here.
         if (run.Chain.StandKind == BotDungeonMgr::ChainStandKind::Tank && !LeaveDrawPlace(controller, tank, run, now))
@@ -3547,7 +3600,7 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
                 }
                 run.Pull.WalkRoundMs = now ? now : 1;
                 round = RoundLeg(tank, from, target, world, marginYd,
-                    gather ? TauntReachYd(tank, tank->GetExactDist2d(target) / std::max(1.0f, BotPaceOrders::FootSpeed(tank))) : 0.0f);
+                    gather && !AwaitsPlace(tank, run, leg) ? TauntReachYd(tank, tank->GetExactDist2d(target) / std::max(1.0f, BotPaceOrders::FootSpeed(tank))) : 0.0f);
                 way.Tried += Trinity::StringFormat("; {}", round.Way.Tried);
                 if (round.Way.Found)
                 {
@@ -5932,7 +5985,9 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
                 }
         // The leg's creature is drawn from range when the puller sees it within its taunt's reach (on the way or at the
         // leg's end); the leg ends when it joins the fight. The puller walks on meanwhile, but not away from a `Party` stand after the last.
+        // The pack beside a `Tank` stand's place is drawn from the place.
         if (Drew const drew = !movementOverridden && !target->IsInCombat() && run.Pull.WalkLegIdx < run.Pull.WalkLegs.size()
+                && !AwaitsPlace(tank, run, run.Pull.WalkLegs[run.Pull.WalkLegIdx])
             ? RangedDraw(tank, run, target, run.Pull.WalkLegs[run.Pull.WalkLegIdx], now, LastLeg(tank, run)) : Drew::No; drew != Drew::No)
         {
             // After a strike it runs on into the pack, whose other creatures its area strikes meet there.

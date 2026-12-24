@@ -32,7 +32,7 @@
 /// for a member the lane reports out of the healer's reach, back within it. A member that needs a place gets the cheapest one of rings
 /// round itself and round its target. A place inside a danger is none; a walk that is still inside an area when it strikes is late, taken
 /// only where every other is late too. The cost counts, in yards: the walk, ground crossed on the way, the target's or the pack's reach
-/// lost, the distance to the healer and to the tank past a slack, and another's carried circle.
+/// lost, the distance to the healer and to the tank past a slack, the tank's to the place of its gather, and another's carried circle.
 ///
 /// The members are placed one after the other against the places already given - the tank, the bearers of a circle, the healer, the melee,
 /// the ranged - and once more against all of them. Nothing here reads the world: `UsableFn` answers whether a member can walk to a point.
@@ -69,6 +69,17 @@ namespace BotPlacePlan
 
     using DangerMap = std::vector<Danger>;
 
+    /// Ground on which a living creature that nobody has pulled notices a member (its notice range with a margin). No place lies on it, and no
+    /// walk leads over that of one that stands; a patrol's (\a Walks) covers the stretch it walks in the time asked about, and `UsableFn`
+    /// answers for a walk that crosses it.
+    struct Sleeper
+    {
+        float X = 0.0f;
+        float Y = 0.0f;
+        float Radius = 0.0f;
+        bool Walks = false;
+    };
+
     struct Member
     {
         ObjectGuid Guid;
@@ -95,6 +106,9 @@ namespace BotPlacePlan
         bool HasVictimFacing = false;   // the victim fights another member: a melee dealer stands out of its front
         float VictimFacing = 0.0f;
         std::vector<BotHazard::ReachDisk> Pack;     // the other creatures a melee member reaches from inside these
+        bool HasHome = false;           // the tank: the place of the gather it fights
+        float HomeX = 0.0f;
+        float HomeY = 0.0f;
         bool HasArena = false;
         float ArenaX = 0.0f;
         float ArenaY = 0.0f;
@@ -106,6 +120,7 @@ namespace BotPlacePlan
     {
         std::vector<Member> Members;    // MAX_MEMBERS at most
         DangerMap Dangers;
+        std::vector<Sleeper> Sleepers;
         float HealYd = 38.0f;           // the healer's reach, with a margin
     };
 
@@ -119,7 +134,10 @@ namespace BotPlacePlan
         float HealSlackYd = 18.0f;      // no cost of a place this near the healer
         float MeleeSlackYd = 10.0f;     // the same from the tank, for a melee member
         float RangedSlackYd = 24.0f;    // and for a ranged member and the healer
+        float ReachPastYd = 12.0f;      // a walk back into the healer's reach is at most the yards that are missing and this long
+        float ReachWalkMaxYd = 30.0f;   // and never longer than this: a member farther off goes on toward its target
         float ReachStepYd = 3.0f;       // a place back in the healer's reach is at least this far: a shorter step changes nothing
+        float HomeSlackYd = 4.0f;       // and to the place of the gather, for the tank
         float RefusedYd = 1.5f;         // a place this near a refused one is refused
         uint32 Queries = 6;             // the places asked of `UsableFn` per member and pass
         float GainYd = 2.0f;            // the second pass moves a place only for a gain of this much
@@ -142,6 +160,13 @@ namespace BotPlacePlan
 
     /// \a member's query of the map: the dangers that threaten it, by its own combat reach.
     BotHazard::EscapeQuery QueryOf(Party const& party, std::size_t member, Config const& config);
+
+    /// Whether the place (\a x, \a y) lies on a sleeper's ground.
+    bool OnSleeper(Party const& party, float x, float y);
+    /// Whether the straight walk to (\a toX, \a toY) leads over the ground of a sleeper that stands. One that begins on it may lead off it.
+    bool CrossesSleeper(Party const& party, float fromX, float fromY, float toX, float toY);
+    /// The longest walk that answers a member \a awayYd from the healer (the healer: from the tank).
+    float ReachWalkYd(float awayYd, float healYd, Config const& config);
 
     /// What member \a member needs at (\a x, \a y) with the others at \a places.
     Need NeedAt(Party const& party, std::size_t member, float x, float y, std::vector<std::pair<float, float>> const& places, Config const& config);

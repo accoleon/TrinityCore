@@ -925,6 +925,10 @@ namespace
         float const tz = EncounterSpotFloor(tank, tx, ty);
         if (!member->IsWithinLOS(tx, ty, tz + 2.0f) || member->GetExactDist2d(tx, ty) > WIND_RUSH_TOTEM_RANGE_YD)
             return false;
+        // A creature nobody has pulled notices a totem as it does a member.
+        std::vector<BotPlacePlan::Sleeper> const sleepers = BotWayOrders::SleepersOf(member);
+        if (std::any_of(sleepers.begin(), sleepers.end(), [&](BotPlacePlan::Sleeper const& sleeper) { return std::hypot(tx - sleeper.X, ty - sleeper.Y) < sleeper.Radius; }))
+            return false;
         SpellCastResult const result = member->CastSpell(Position(tx, ty, tz), WIND_RUSH_TOTEM, CastSpellExtraArgs());
         BotEvent("Combat", "encounter", "gather_speed").Bot(member).UInt("spell", WIND_RUSH_TOTEM).Str("tank", tank->GetName())
             .Str("phase", phase).Real("tank_yd", member->GetExactDist2d(tank)).Str("result", result == SPELL_CAST_OK ? "ok" : "refused")

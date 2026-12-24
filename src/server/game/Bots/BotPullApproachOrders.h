@@ -224,6 +224,10 @@ private:
     static bool PausesInGather(BotOrder::Board& board, Player* tank, BotDungeonMgr::Run& run, uint32 now);
     /// Carries out what the party's seek for shelter changes in the gather in progress (`BotShelterPlan::SeekInGather`): true when the gather ended.
     static bool SeeksInGather(BotOrder::Board& board, Player* tank, BotDungeonMgr::Run& run, uint32 now);
+    /// The yards the nearest creature that is neither of \a run's pack nor of \a own is short of noticing a member at \a place (below 0: it does).
+    static float PlaceMarginYd(Player* tank, BotDungeonMgr::Run const& run, Position const& place, std::vector<Creature*> const& own);
+    /// Whether \a tank, its gather drawn, brings it to the place of its `Tank` stand.
+    static bool GoesToPlace(Player* tank, BotDungeonMgr::Run const& run);
     /// Whether the puller of a `Tank` stand, its last pack drawn, brings the gather away from where it stands: a creature that is no part of
     /// it waits within its aggro radius, the members' spread and the clear margin of that place, and a clear place is near. The stand
     /// is a `Party` one there then.

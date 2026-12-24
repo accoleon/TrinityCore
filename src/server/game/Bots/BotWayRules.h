@@ -125,12 +125,13 @@ namespace BotWayRules
         bool Chases = false;        // to a creature that does not fight yet
         bool ToGate = false;        // to a spawn the party uses
         bool Rests = false;         // between two pulls: a walk to the party's regroup, or back from it
+        bool Recovers = false;      // the recovery walks it, whatever pull was planned
     };
     /// Whether the lane leads the puller as it leads a member: on a walk no plan of its own keeps clear, with nothing on it that
     /// needs its moves; the walk to a spawn the party uses goes on with a pack behind it, and is led all the same.
     constexpr bool LeadsPuller(PullerView const& puller)
     {
-        return !puller.Planned && (puller.ToGate || (!puller.Attacked && (puller.Chases || puller.Rests)));
+        return (puller.Recovers && !puller.Attacked) || (!puller.Planned && (puller.ToGate || (!puller.Attacked && (puller.Chases || puller.Rests))));
     }
 
     /// A creature nobody has pulled: its aggro radius with the margin and its walk from now on (one point when it stands).
@@ -378,6 +379,25 @@ namespace BotWayRules
             picks.push_back(i);
         }
         return picks;
+    }
+
+    /// The points of \a walked from \a from on, either way, to the one nearest \a to.
+    template <typename Points>
+    std::vector<std::size_t> WalkedBetween(Points const& walked, std::size_t from, Step const& to)
+    {
+        std::vector<std::size_t> between;
+        if (from >= walked.size())
+            return between;
+        std::size_t end = from;
+        for (std::size_t i = 0; i < walked.size(); ++i)
+            if (std::hypot(walked[i][0] - to.X, walked[i][1] - to.Y) < std::hypot(walked[end][0] - to.X, walked[end][1] - to.Y))
+                end = i;
+        for (std::size_t i = from; i != end;)
+        {
+            i = i < end ? i + 1 : i - 1;
+            between.push_back(i);
+        }
+        return between;
     }
 
     /// Whether a way round to \a point leads back to one of \a left, the places the member set out from in this stay: past two creatures the

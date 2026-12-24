@@ -250,3 +250,58 @@ TEST_CASE("Places: a walk back into the healer's reach ends in it and is a real 
         { return std::hypot(x + 15.0f, y) > party.HealYd; }))
         CHECK(place.Member != 4);
 }
+
+TEST_CASE("Places: no place lies where a creature nobody has pulled notices the member, and no walk leads past one", "[botplace]")
+{
+    Party party = Fight();
+    party.Dangers.push_back(Ground(-18.0f, 3.0f, 4.0f));
+    // It sleeps behind the ranged member.
+    party.Sleepers.push_back({ -36.0f, 3.0f, 14.0f });
+    std::vector<Place> const places = Assign(party, Rules, Open);
+    Place const* const ranged = Of(places, 4);
+    REQUIRE(ranged);
+    CHECK_FALSE(OnSleeper(party, ranged->X, ranged->Y));
+    CHECK_FALSE(CrossesSleeper(party, -18.0f, 3.0f, ranged->X, ranged->Y));
+    // Ground of a patrol is no place either, but a walk over it is asked of the world.
+    party.Sleepers = { { 0.0f, 0.0f, 5.0f, true } };
+    CHECK(OnSleeper(party, 1.0f, 0.0f));
+    CHECK_FALSE(CrossesSleeper(party, -20.0f, 0.0f, 20.0f, 0.0f));
+    party.Sleepers[0].Walks = false;
+    CHECK(CrossesSleeper(party, -20.0f, 0.0f, 20.0f, 0.0f));
+    // A member noticed already may walk off it, not nearer.
+    CHECK_FALSE(CrossesSleeper(party, -3.0f, 0.0f, -20.0f, 0.0f));
+    CHECK(CrossesSleeper(party, -3.0f, 0.0f, 20.0f, 0.0f));
+}
+
+TEST_CASE("Places: a member far out of the healer's reach goes on toward its target", "[botplace]")
+{
+    CHECK(ReachWalkYd(112.0f, 38.0f, Rules) == 0.0f);
+    CHECK(ReachWalkYd(44.0f, 38.0f, Rules) == 18.0f);
+    CHECK(ReachWalkYd(30.0f, 38.0f, Rules) == Rules.ReachPastYd);     // it lost the sight of it
+    CHECK(ReachWalkYd(67.0f, 38.0f, Rules) == Rules.ReachWalkMaxYd);
+    Party party = Fight();
+    party.Members[4].X = -127.0f;
+    party.Members[4].OutOfReach = true;
+    CHECK_FALSE(Of(Assign(party, Rules, Open), 4));
+    // A step whose walk leads round a long way is none.
+    party.Members[4].X = -57.0f;
+    REQUIRE(Of(Assign(party, Rules, Open), 4));
+    CHECK_FALSE(Of(Assign(party, Rules, [](std::size_t, float, float, float& pathYd) { pathYd = 80.0f; return true; }), 4));
+}
+
+TEST_CASE("Places: the tank steps out of a danger toward the place of its gather", "[botplace]")
+{
+    // It stands 3 yd east of the pack, the danger on both.
+    Party party = Fight();
+    party.Dangers.push_back(Ground(3.0f, 0.0f, 4.0f));
+    party.Members[0].HasHome = true;
+    for (float const side : { -20.0f, 20.0f })
+    {
+        party.Members[0].HomeX = 3.0f;
+        party.Members[0].HomeY = side;
+        std::vector<Place> const places = Assign(party, Rules, Open);
+        Place const* const tank = Of(places, 0);
+        REQUIRE(tank);
+        CHECK(tank->Y * side > 0.0f);
+    }
+}

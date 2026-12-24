@@ -29,6 +29,7 @@
 #include "BotRotationMgr.h"
 #include "BotShelterOrders.h"
 #include "BotSoakOrders.h"
+#include "BotWayOrders.h"
 #include "CombatManager.h"
 #include "Creature.h"
 #include "GameTime.h"
@@ -62,6 +63,7 @@ namespace
     constexpr float PLACE_TOLERANCE_YD = BotHazard::SPOT_ARRIVED_YD;
     constexpr float PLACE_HEAL_MARGIN_YD = 3.0f;
     constexpr float PLACE_PACK_SLACK_YD = 0.5f;
+    constexpr float PLACE_HOME_YD = 40.0f;          // a gather's place farther off than this is left behind
     constexpr float PLACE_EYE_YD = 2.0f;            // the height a sight line is asked at
 
     Role RoleOf(Player* member)
@@ -155,6 +157,7 @@ void BotPlaceOrders::PlanParty(BotInstanceController& controller, ObjectGuid gro
     BotOrder::Board& board = controller.OrderBoard();
     std::erase_if(party.RefusedPlaces, [now](Refused const& place) { return getMSTimeDiff(place.Ms, now) > PLACE_REFUSED_MS; });
 
+    auto const* const run = controller.FindRun(groupGuid);
     BotPlacePlan::Config const config;
     BotPlacePlan::Party plan;
     std::vector<std::vector<BotHazard::Hazard>> seen(players.size());
@@ -186,6 +189,13 @@ void BotPlaceOrders::PlanParty(BotInstanceController& controller, ObjectGuid gro
         }
         else if (BotAI const* const ai = dynamic_cast<BotAI const*>(player->GetAI()))
             member.HasGoal = ai->GetHazardSpot(member.GoalX, member.GoalY) || ai->GetCarriedSpot(member.GoalX, member.GoalY);
+        // The tank steps out of a danger to the side nearer to the place it brought its gather to, and so back to it.
+        if (run && run->Tank == member.Guid && run->Chain.ChainFighting && player->GetExactDist2d(run->Chain.StandPos) <= PLACE_HOME_YD)
+        {
+            member.HasHome = true;
+            member.HomeX = run->Chain.StandPos.GetPositionX();
+            member.HomeY = run->Chain.StandPos.GetPositionY();
+        }
         // A member on its way somewhere (a gather's stand, its target) goes on there after the step out.
         if (!member.HasGoal && player->movespline->Initialized() && !player->movespline->Finalized())
         {
@@ -286,6 +296,8 @@ void BotPlaceOrders::PlanParty(BotInstanceController& controller, ObjectGuid gro
         member.OutOfReach = out && getMSTimeDiff(since, now) >= PLACE_OUT_MS;
     }
 
+    plan.Sleepers = BotWayOrders::SleepersOf(asker ? asker : players.front());
+
     std::vector<float> floors(players.size(), 0.0f);
     std::vector<BotPlacePlan::Place> const places = BotPlacePlan::Assign(plan, config, [&](std::size_t index, float x, float y, float& pathYd)
     {
@@ -295,6 +307,8 @@ void BotPlaceOrders::PlanParty(BotInstanceController& controller, ObjectGuid gro
             return false;
         Player const* const partner = player == healer ? tank : healer;
         if (partner && partner != player && !partner->IsWithinLOS(x, y, z + PLACE_EYE_YD))
+            return false;
+        if (BotWayOrders::WalkMeets(player, x, y, z))
             return false;
         floors[index] = z;
         return true;

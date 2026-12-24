@@ -53,7 +53,7 @@ DEALLOCATE PREPARE stmt;
 CREATE TABLE IF NOT EXISTS `bot_dungeon_chain_stand` (
   `map_id` INT UNSIGNED NOT NULL,
   `chain` INT UNSIGNED NOT NULL COMMENT 'the pull chain',
-  `kind` TINYINT UNSIGNED NOT NULL COMMENT '1 party: the members wait at x,y,z and the puller brings the pack there; 2 tank: the members come to the puller''s last pack',
+  `kind` TINYINT UNSIGNED NOT NULL COMMENT '1 party: the members wait at x,y,z and the puller brings the pack there; 2 tank: the members go with the puller to its last pack, and to x,y,z when they are set',
   `x` FLOAT NOT NULL DEFAULT 0,
   `y` FLOAT NOT NULL DEFAULT 0,
   `z` FLOAT NOT NULL DEFAULT 0,
@@ -75,7 +75,7 @@ SET @s := IF(@c = 0, 'ALTER TABLE `bot_dungeon_pull_chain` ADD COLUMN `route` IN
 PREPARE stmt FROM @s;
 EXECUTE stmt;
 DEALLOCATE PREPARE stmt;
--- Den of Nalorakk (instance map 2825): dungeon_guides/den-of-nalorakk.guide sha256 695c750fd49c23b2a56416bb96d3630c7e8910395593685d67e8f3f85b8ad1cd
+-- Den of Nalorakk (instance map 2825): dungeon_guides/den-of-nalorakk.guide sha256 22ef0677be70d34a2b18848c6659da65a23a8b1caba6d7c056f1404310f7126f
 DELETE FROM bot_guide_step_path WHERE step_id >= 1002825000 AND step_id < 1002826000;
 DELETE FROM bot_guide_step WHERE id >= 1002825000 AND id < 1002826000;
 DELETE FROM bot_dungeon_guide WHERE instance_map = 2825;
@@ -157,62 +157,62 @@ INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUE
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,51,2,0,0,0,'','route pull 16: the party walks down the valley with the tank, stand (4258, -5450) at 527 s');
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,61,2,0,0,0,'','route pull 18: the party follows the tank to (4405, -5532) at 660 s');
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,81,2,0,0,0,'','route pull 21: the party follows the tank north to (4518, -5298) at 798 s');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,1010,2,0,0,0,'','the tank walks south through the packs and stands at (4318, -5167) from 42 to 113 s, the party 4 s behind');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,1060,2,0,0,0,'','the tank stands at (4131, -5126) by the Spirit of Hunger from 133 to 195 s');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,2010,2,0,0,0,'','the tank stands by its last pack');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,2080,2,0,0,0,'','the tank stands by the Spirit of Hunger');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,1010,2,4320.7,-5168.4,100,'','the tank walks south through the packs and stands at (4318, -5167) from 42 to 113 s, the party 4 s behind');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,1060,2,4129.4,-5125.9,101,'','the tank stands at (4131, -5126) by the Spirit of Hunger from 133 to 195 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,2010,2,4312.8,-5091.9,100.2,'','the tank stands by its last pack');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,2080,2,4122.4,-5122.5,100.8,'','the tank stands by the Spirit of Hunger');
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,3010,1,4317,-5048,100.3,'11000510,11000513,11000527,11000506,11000522,11000528,11000508','the log''s tank stands at (4317, -5048) from 32 to 52 s, 57 yd short of the Keen-Eyed Striker 11000545 that is no pack of the gather, and the party waits there; the Outlaw draws the western packs while the tank walks the eastern side; first hit 22 s');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,3100,2,0,0,0,'','the log''s tank stands at (4135, -5128) from 132 to 184 s; first hit 122 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,3100,2,4134.3,-5122.5,100.6,'','the log''s tank stands at (4135, -5128) from 132 to 184 s; first hit 122 s');
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,4010,1,4301,-5032,100.5,'11000510,11000513,11000527,11000506,11000522,11000528,11000508','the log''s tank stands at (4301, -5032) from 31 to 54 s, and the party waits there; the Outlaw draws the western packs while the tank walks the eastern side; first hit 21 s');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,4100,2,0,0,0,'','the log''s tank stands at (4126, -5110) from 145 to 200 s; first hit 115 s');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,5010,2,0,0,0,'','the log''s tank stands at (4317, -5096) from 38 to 118 s; first hit 20 s');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,5090,2,0,0,0,'','the log''s tank stands at (4129, -5126) from 143 to 221 s; first hit 129 s');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,6010,2,0,0,0,'','the log''s tank stands at (4318, -5097) from 40 to 70 s; first hit 20 s');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,6090,2,0,0,0,'','the log''s tank stands at (4129, -5125) from 139 to 212 s; first hit 123 s');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,7010,2,0,0,0,'','the log''s tank stands at (4318, -5091) from 47 to 100 s; first hit 21 s');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,7090,2,0,0,0,'','the log''s tank stands at (4131, -5127) from 145 to 209 s; first hit 117 s');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,8010,2,0,0,0,'','the log''s tank stands at (4317, -5095) from 35 to 96 s; first hit 19 s');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,8090,2,0,0,0,'','the log''s tank stands at (4128, -5121) from 126 to 190 s; first hit 106 s');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,1100,2,0,0,0,'','the tank stands at (4246, -5452) from 534 to 631 s');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,1160,2,0,0,0,'','the snow field as one gather: five of six logged tanks fight it near (4500, -5540) from 54 s after the first hit; the party stands where the tank ends its draw, clear of the patrols');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,1250,2,0,0,0,'','the tank stands at (4517, -5303) from 843 to 940 s');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,2120,2,0,0,0,'','the reference stands at (4237, -5475)');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,2170,2,0,0,0,'','the snow field as one gather');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,2250,2,0,0,0,'','the ridge as one gather: the reference stands at (4514, -5305)');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,3160,2,0,0,0,'','the log''s tank stands at (4235, -5525) from 595 to 614 s; first hit 521 s');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,3220,2,0,0,0,'','the log''s tank stands at (4496, -5539) from 670 to 784 s; first hit 643 s');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,3300,2,0,0,0,'','the log''s tank stands at (4514, -5303) from 818 to 911 s; first hit 796 s');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,4170,2,0,0,0,'','the log''s tank stands at (4234, -5463) from 549 to 573 s; first hit 520 s');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,4230,2,0,0,0,'','the log''s tank stands at (4494, -5536) from 680 to 774 s; first hit 651 s');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,4310,2,0,0,0,'','the log''s tank stands at (4517, -5303) from 796 to 891 s; first hit 789 s');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,5140,2,0,0,0,'','the log''s tank stands at (4243, -5487) from 579 to 608 s; first hit 530 s');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,5200,2,0,0,0,'','the log''s tank stands at (4499, -5538) from 710 to 795 s; first hit 653 s');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,5290,2,0,0,0,'','the log''s tank stands at (4519, -5301) from 841 to 951 s; first hit 815 s');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,6140,2,0,0,0,'','the log''s tank stands at (4245, -5487) from 560 to 603 s; first hit 508 s');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,6200,2,0,0,0,'','the log''s tank stands at (4502, -5540) from 671 to 774 s; first hit 628 s');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,6290,2,0,0,0,'','the log''s tank stands at (4514, -5308) from 827 to 927 s; first hit 807 s');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,7140,2,0,0,0,'','the log''s tank stands at (4237, -5490) from 604 to 633 s; first hit 539 s');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,7200,2,0,0,0,'','the log''s tank stands at (4504, -5539) from 701 to 815 s; first hit 652 s');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,7300,2,0,0,0,'','the log''s tank stands at (4513, -5301) from 853 to 956 s; first hit 839 s');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,8140,2,0,0,0,'','the log''s tank stands at (4253, -5471) from 549 to 570 s; first hit 506 s');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,8200,2,0,0,0,'','the log''s tank stands at (4499, -5539) from 664 to 753 s; first hit 623 s');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,8290,2,0,0,0,'','the log''s tank stands at (4519, -5302) from 783 to 896 s; first hit 765 s');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,1300,2,0,0,0,'','the tank stands at (4739, -4876) from 1281 to 1342 s');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,1320,2,0,0,0,'','the tank stands at (4868, -4858) from 1352 to 1430 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,4100,2,4125.1,-5107.4,101.4,'','the log''s tank stands at (4126, -5110) from 145 to 200 s; first hit 115 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,5010,2,4320.4,-5099,100.1,'','the log''s tank stands at (4317, -5096) from 38 to 118 s; first hit 20 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,5090,2,4128.7,-5124.1,100.9,'','the log''s tank stands at (4129, -5126) from 143 to 221 s; first hit 129 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,6010,2,4317.2,-5102.2,100.1,'','the log''s tank stands at (4318, -5097) from 40 to 70 s; first hit 20 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,6090,2,4126.4,-5124.3,100.9,'','the log''s tank stands at (4129, -5125) from 139 to 212 s; first hit 123 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,7010,2,4318.8,-5093.9,100.2,'','the log''s tank stands at (4318, -5091) from 47 to 100 s; first hit 21 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,7090,2,4129.6,-5125,100.9,'','the log''s tank stands at (4131, -5127) from 145 to 209 s; first hit 117 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,8010,2,4313.9,-5089.1,100.2,'','the log''s tank stands at (4317, -5095) from 35 to 96 s; first hit 19 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,8090,2,4127.7,-5120.1,100.8,'','the log''s tank stands at (4128, -5121) from 126 to 190 s; first hit 106 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,1100,2,4249,-5451.8,75,'','the tank stands at (4246, -5452) from 534 to 631 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,1160,2,4500,-5540,100,'','the snow field as one gather: five of six logged tanks fight it near (4500, -5540) from 54 s after the first hit; the party stands where the tank ends its draw, clear of the patrols');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,1250,2,4516.6,-5303.1,74.4,'','the tank stands at (4517, -5303) from 843 to 940 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,2120,2,4250.1,-5468.2,72.3,'','the reference stands at (4237, -5475)');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,2170,2,4495.5,-5537.1,100.6,'','the snow field as one gather');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,2250,2,4513.1,-5307,76.2,'','the ridge as one gather: the reference stands at (4514, -5305)');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,3160,2,4254.1,-5445.1,75.5,'','the log''s tank stands at (4235, -5525) from 595 to 614 s; first hit 521 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,3220,2,4495.4,-5535.8,100.2,'','the log''s tank stands at (4496, -5539) from 670 to 784 s; first hit 643 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,3300,2,4514.3,-5299.8,74.5,'','the log''s tank stands at (4514, -5303) from 818 to 911 s; first hit 796 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,4170,2,4229.4,-5466,72.4,'','the log''s tank stands at (4234, -5463) from 549 to 573 s; first hit 520 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,4230,2,4493.6,-5535.4,100.2,'','the log''s tank stands at (4494, -5536) from 680 to 774 s; first hit 651 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,4310,2,4514.6,-5301.8,75,'','the log''s tank stands at (4517, -5303) from 796 to 891 s; first hit 789 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,5140,2,4257.2,-5463.6,74.6,'','the log''s tank stands at (4243, -5487) from 579 to 608 s; first hit 530 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,5200,2,4499.1,-5538.3,100.3,'','the log''s tank stands at (4499, -5538) from 710 to 795 s; first hit 653 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,5290,2,4521.7,-5301.4,73.7,'','the log''s tank stands at (4519, -5301) from 841 to 951 s; first hit 815 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,6140,2,4251.1,-5487.7,68.6,'','the log''s tank stands at (4245, -5487) from 560 to 603 s; first hit 508 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,6200,2,4504.8,-5544.1,100.2,'','the log''s tank stands at (4502, -5540) from 671 to 774 s; first hit 628 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,6290,2,4514.4,-5312.9,76.2,'','the log''s tank stands at (4514, -5308) from 827 to 927 s; first hit 807 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,7140,2,4232.8,-5442.2,76.4,'','the log''s tank stands at (4237, -5490) from 604 to 633 s; first hit 539 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,7200,2,4503.9,-5537.7,100.1,'','the log''s tank stands at (4504, -5539) from 701 to 815 s; first hit 652 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,7300,2,4513.4,-5301.5,74.5,'','the log''s tank stands at (4513, -5301) from 853 to 956 s; first hit 839 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,8140,2,4227.1,-5462.5,72.4,'','the log''s tank stands at (4253, -5471) from 549 to 570 s; first hit 506 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,8200,2,4499.5,-5540,100,'','the log''s tank stands at (4499, -5539) from 664 to 753 s; first hit 623 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,8290,2,4519.2,-5301.9,73.7,'','the log''s tank stands at (4519, -5302) from 783 to 896 s; first hit 765 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,1300,2,4739.3,-4876,-27.5,'','the tank stands at (4739, -4876) from 1281 to 1342 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,1320,2,4868.3,-4857.6,-54.1,'','the tank stands at (4868, -4858) from 1352 to 1430 s');
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,2300,2,0,0,0,'','both packs stand on the only way');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,2320,2,0,0,0,'','both packs as one gather: the reference stands at (4870, -4858)');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,2320,2,4870,-4858,-54.1,'','both packs as one gather: the reference stands at (4870, -4858)');
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,3350,2,0,0,0,'','the log''s party leaves the packs alive; they stand on the way');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,3370,2,0,0,0,'','the log''s tank stands at (4888, -4861) from 1223 to 1292 s; first hit 1219 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,3370,2,4887.7,-4860.5,-55.2,'','the log''s tank stands at (4888, -4861) from 1223 to 1292 s; first hit 1219 s');
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,4360,2,0,0,0,'','the log''s party leaves the packs alive; they stand on the way');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,4380,2,0,0,0,'','the log''s tank stands at (4880, -4859) from 1206 to 1275 s; first hit 1200 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,4380,2,4880.9,-4857.2,-54.7,'','the log''s tank stands at (4880, -4859) from 1206 to 1275 s; first hit 1200 s');
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,5350,2,0,0,0,'','the log''s party leaves the packs alive; they stand on the way');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,5370,2,0,0,0,'','the log''s tank stands at (4876, -4860) from 1243 to 1322 s; first hit 1237 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,5370,2,4880.2,-4858.1,-54.7,'','the log''s tank stands at (4876, -4860) from 1243 to 1322 s; first hit 1237 s');
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,6350,2,0,0,0,'','the log''s party leaves the packs alive; they stand on the way');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,6370,2,0,0,0,'','the log''s tank stands at (4872, -4865) from 1212 to 1299 s; first hit 1205 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,6370,2,4872.1,-4865.4,-54.2,'','the log''s tank stands at (4872, -4865) from 1212 to 1299 s; first hit 1205 s');
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,7350,2,0,0,0,'','the log''s party leaves the packs alive; they stand on the way');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,7370,2,0,0,0,'','the log''s tank stands at (4861, -4855) from 1262 to 1316 s; first hit 1257 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,7370,2,4858.5,-4855.5,-53.6,'','the log''s tank stands at (4861, -4855) from 1262 to 1316 s; first hit 1257 s');
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,8350,2,0,0,0,'','the log''s party leaves the packs alive; they stand on the way');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,8370,2,0,0,0,'','the log''s tank stands at (4880, -4862) from 1201 to 1291 s; first hit 1187 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,8370,2,4876.4,-4862.3,-54.5,'','the log''s tank stands at (4880, -4862) from 1201 to 1291 s; first hit 1187 s');
 INSERT INTO bot_dungeon_lust (map_id,difficulty_id,route,pull,comment) VALUES (2825,8,0,7,'Spirit of Hunger: the reference Bloodlust at 34.3 s');
 INSERT INTO bot_dungeon_lust (map_id,difficulty_id,route,pull,comment) VALUES (2825,8,1,4,'first gather, at its stand: the reference Heroism at 45 s');
 INSERT INTO bot_dungeon_lust (map_id,difficulty_id,route,pull,comment) VALUES (2825,8,2,6,'first gather, at its stand');

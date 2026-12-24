@@ -914,7 +914,7 @@ void BotForcesOrders::Leave(BotInstanceController& controller, Party& party, Sur
     std::set<uint32> chains;
     for (uint64 const spawn : survey.Planned)
         if (uint32 const chain = sBotDungeonMgr->PullChainOf(run.MapId, run.PullRoute.RouteId, spawn); chain && chains.insert(chain).second)
-            if (BotDungeonMgr::ChainStand const stand = sBotDungeonMgr->ChainStandOf(run.MapId, chain); stand.Kind == BotDungeonMgr::ChainStandKind::Party)
+            if (BotDungeonMgr::ChainStand const stand = sBotDungeonMgr->ChainStandOf(run.MapId, chain); stand.Place())
                 clear.emplace_back(stand.Pos.GetPositionX(), stand.Pos.GetPositionY());
 
     struct Choice { std::vector<Creature*> Creatures; double Sec = 0.0; };
