@@ -206,6 +206,13 @@ namespace BotOrder
                     event.UInt("passage", order.Passage.Id).UInt("before_pull", order.Passage.BeforePull).Str("means", order.Passage.Means)
                         .Real("nearest_yd", order.Passage.NearestYd).Int("age_ms", Diff(order.StateMs, order.IssuedMs));
                     break;
+                case OrderKind::Place:
+                    event.Str("role", PositionRoleName(order.Position.Role)).Str("need", order.Position.Need)
+                        .Real("spot_x", order.Position.X).Real("spot_y", order.Position.Y)
+                        .Int("deadline_in_ms", Diff(order.Position.DeadlineMs, order.StateMs)).Real("travel", order.Position.TravelYd)
+                        .Real("nearest_member_yd", order.Position.ClearYd).Bool("late", order.Position.Late)
+                        .Int("age_ms", Diff(order.StateMs, order.IssuedMs));
+                    break;
                 case OrderKind::PullWalk:
                     event.UInt("pull_n", order.Walk.PullN).UInt("leg", order.Walk.Leg).UInt("legs", order.Walk.Legs)
                         .UInt("waypoints_n", order.Walk.Waypoints.size()).UInt("reached", order.Walk.Next)

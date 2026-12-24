@@ -1,0 +1,36 @@
+=== co_w3: 8 keys ['178s:0', '181s:0', '181s:1', '186s:0', '179s:0', '192s:0', '179s:0', '195s:0'] alive 80 member-min, 960 s
+  hits/member-min (kills) {'Cryo Surge': (1.61, 0), 'Pulverize': (0.01, 0), 'Glacial Tomb': (1.21, 0), 'Rumbling Ward': (14.66, 0)}
+  deaths 1 wipes 0 first death s median 48 | walk share 0.20 | tank yd 5.7 healer yd 4.8 | moves {'own None': 59}
+  M/s 3.51 {'Blood': 0.52, 'Holy': 0.21, 'Arms': 0.86, 'Ele': 0.93, 'Sub': 0.98}
+=== ch_w4: 8 keys ['235s:0', '203s:0', '164s:0', '231s:0', '188s:0', '166s:0', '249s:0', '194s:0'] alive 78 member-min, 960 s
+  hits/member-min (kills) {'Cryo Surge': (1.51, 0), 'Pulverize': (0.03, 0), 'Glacial Tomb': (1.99, 0), 'Rumbling Ward': (11.7, 0)}
+  deaths 0 wipes 0 first death s median None | walk share 0.27 | tank yd 6.5 healer yd 4.8 | moves {'own None': 83, 'shelter': 3}
+  M/s 2.8 {'Blood': 0.46, 'Holy': 0.15, 'Arms': 0.69, 'Ele': 0.77, 'Sub': 0.72}
+=== ch_w2: 8 keys ['195s:0', '231s:0', '179s:0', '226s:0', '181s:0', '229s:0', '233s:0', '188s:0'] alive 80 member-min, 960 s
+  hits/member-min (kills) {'Cryo Surge': (1.5, 0), 'Pulverize': (0.03, 0), 'Glacial Tomb': (2.77, 0), 'Rumbling Ward': (15.38, 0)}
+  deaths 0 wipes 0 first death s median None | walk share 0.29 | tank yd 7.1 healer yd 6.5 | moves {'own None': 102, 'shelter': 5}
+  M/s 2.98 {'Blood': 0.47, 'Holy': 0.14, 'Arms': 0.72, 'Ele': 0.87, 'Sub': 0.77}
+=== w2: 8 keys ['194s:2', '192s:5', '199s:0', '208s:0', '213s:0', '192s:0', '193s:0', '201s:0'] alive 77 member-min, 928 s
+  hits/member-min (kills) {'Cryo Surge': (1.53, 0), 'Pulverize': (0.04, 1), 'Glacial Tomb': (2.42, 0), 'Rumbling Ward': (16.01, 0)}
+  deaths 7 wipes 1 first death s median 68.0 | walk share 0.26 | tank yd 6.5 healer yd 6.1 | moves {'order': 54, 'own rooted': 23, 'shelter': 2, 'own no_place': 1}
+  M/s 3.97 {'Blood': 0.68, 'Holy': 0.24, 'Arms': 0.9, 'Ele': 1.06, 'Sub': 1.08}
+=== lq21: 8 keys ['923s:0', '759s:0', '911s:0', '793s:0', '804s:0', '758s:0', '736s:0', '894s:0'] alive 80 member-min, 960 s
+  hits/member-min (kills) {'Cryo Surge': (2.07, 0), 'Pulverize': (0.02, 0), 'Glacial Tomb': (2.47, 0), 'Rumbling Ward': (13.93, 0)}
+  deaths 0 wipes 0 first death s median None | walk share 0.26 | tank yd 6.4 healer yd 5.7 | moves {'own None': 106, 'shelter': 3}
+  M/s 3.7 {'Blood': 0.6, 'Holy': 0.22, 'Arms': 0.84, 'Ele': 1.06, 'Sub': 0.98}
+=== lq22: 8 keys ['778s:0', '731s:0', '1134s:0', '810s:0', '1057s:0', '727s:0', '757s:0', '813s:0'] alive 80 member-min, 960 s
+  hits/member-min (kills) {'Cryo Surge': (1.26, 0), 'Pulverize': (0.0, 0), 'Glacial Tomb': (2.2, 0), 'Rumbling Ward': (16.0, 0)}
+  deaths 0 wipes 0 first death s median None | walk share 0.23 | tank yd 5.7 healer yd 5.5 | moves {'own None': 68}
+  M/s 3.53 {'Blood': 0.58, 'Holy': 0.24, 'Arms': 0.82, 'Ele': 0.96, 'Sub': 0.93}
+=== lq18: 8 keys ['783s:0', '821s:0', '811s:0', '791s:0', '831s:0', '909s:5', '1214s:0', '927s:1'] alive 76 member-min, 939 s
+  hits/member-min (kills) {'Cryo Surge': (3.28, 0), 'Pulverize': (0.05, 1), 'Glacial Tomb': (3.78, 0), 'Rumbling Ward': (18.43, 1)}
+  deaths 6 wipes 1 first death s median 102.0 | walk share 0.34 | tank yd 6.8 healer yd 5.7 | moves {'own None': 137, 'shelter': 2}
+  M/s 2.87 {'Blood': 0.49, 'Holy': 0.13, 'Arms': 0.71, 'Ele': 0.76, 'Sub': 0.77}
+=== lq19: 8 keys ['739s:1', '779s:0', '821s:0', '801s:1', '810s:3', '810s:0', '997s:4', '807s:5'] alive 70 member-min, 866 s
+  hits/member-min (kills) {'Cryo Surge': (2.27, 5), 'Pulverize': (0.06, 0), 'Glacial Tomb': (2.97, 1), 'Rumbling Ward': (21.33, 2)}
+  deaths 14 wipes 1 first death s median 82 | walk share 0.33 | tank yd 8.5 healer yd 6.2 | moves {'own None': 87, 'shelter': 1}
+  M/s 3.06 {'Blood': 0.56, 'Holy': 0.15, 'Arms': 0.7, 'Ele': 0.86, 'Sub': 0.79}
+=== w3: 8 keys ['768s:0', '834s:0', 'none', 'none', '728s:0', '773s:1', '785s:0', 'none'] alive 47 member-min, 600 s
+  hits/member-min (kills) {'Cryo Surge': (1.85, 0), 'Pulverize': (0.02, 1), 'Glacial Tomb': (3.71, 0), 'Rumbling Ward': (23.13, 0)}
+  deaths 1 wipes 0 first death s median 67 | walk share 0.29 | tank yd 7.2 healer yd 6.0 | moves {'order': 75, 'own rooted': 8, 'own no_place': 22, 'shelter': 4}
+  M/s 3.81 {'Blood': 0.65, 'Holy': 0.2, 'Arms': 0.89, 'Ele': 1.05, 'Sub': 1.03}

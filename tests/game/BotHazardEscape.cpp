@@ -1242,3 +1242,13 @@ TEST_CASE("Hazards: only a pool that lies still ends its escape at the spot", "[
     hazard.LandsAtMs = 5000;
     CHECK_FALSE(BotHazard::IsStandingPool(hazard));
 }
+
+TEST_CASE("Hazard escape: a walk that ends a little short of its spot, out of the area, has arrived", "[botescape]")
+{
+    CHECK(BotHazard::ArrivedAtSpot(1.4f, true, false));
+    CHECK(BotHazard::ArrivedAtSpot(1.55f, false, true));
+    // Still on its way, still inside, or stopped by something far from it: the walk is ordered again.
+    CHECK_FALSE(BotHazard::ArrivedAtSpot(1.55f, true, true));
+    CHECK_FALSE(BotHazard::ArrivedAtSpot(1.55f, false, false));
+    CHECK_FALSE(BotHazard::ArrivedAtSpot(4.0f, false, true));
+}

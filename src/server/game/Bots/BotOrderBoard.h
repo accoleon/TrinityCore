@@ -40,7 +40,7 @@
 /// does not matter; no rule compares the times of two kinds that sit on different clocks.
 namespace BotOrder
 {
-    enum class OrderKind : uint8 { Kick, Tactic, GroupCooldown, External, Dispel, Soak, WalkOut, Stand, Spread, Stack, Target, Tank, BattleRes, Defensive, Lust, Keystone, Boon, PullWalk, Recovery, Prep, Gate, Shelter, Cross, Hold, Pull, Forces, PullChain, Passage, Burst };
+    enum class OrderKind : uint8 { Kick, Tactic, GroupCooldown, External, Dispel, Soak, WalkOut, Stand, Spread, Stack, Target, Tank, BattleRes, Defensive, Lust, Keystone, Boon, PullWalk, Recovery, Prep, Gate, Shelter, Cross, Hold, Pull, Forces, PullChain, Passage, Burst, Place };
 
     /// Issued -> Accepted | Refused -> Fired -> Landed | Missed | Expired, plus Cancelled.
     enum class OrderState : uint8 { Issued, Accepted, Refused, Fired, Landed, Missed, Expired, Cancelled };
@@ -197,7 +197,7 @@ namespace BotOrder
     enum class PositionRole : uint8 { WalkOut, Tank, Melee, Ranged, Healer, Spread, Stack, Pair, Gather };
     char const* PositionRoleName(PositionRole role);
 
-    /// The fields of a position order. A walk-out's `Target` is the caster and its `Spell` the walk-out cast; a stand's
+    /// The fields of a position order (`Place` too). A walk-out's `Target` is the caster and its `Spell` the walk-out cast; a stand's
     /// `Target` is the boss; a spread's or a stack's `Target` is the member carrying the aura (the spread's own bot) and its
     /// `Spell` the aura, whose expiry lands `AreaSpell` round the bearer.
     struct PositionFields
@@ -225,6 +225,9 @@ namespace BotOrder
         float LandY = 0.0f;
         uint16 Hits = 0;                // the area's hits on members within its reach of the bearer at the landing
         uint16 OtherHits = 0;           // of them, the hits on members other than the bearer (a spread's are the damage it let through)
+        // A place order (`BotPlaceOrders`): what the member needed (`BotPlacePlan::NeedName`), and whether its walk ends after the strike.
+        char const* Need = "";
+        bool Late = false;
     };
 
     /// What a tank order asks of its tank.
@@ -754,7 +757,7 @@ namespace BotOrder
     /// \a own: such a bot is busy for the planner of \a own. Kick orders (interrupts, off the global cooldown), soak,
     /// walk-out, stand, spread and stack orders (where the bot stands, not what it casts), dungeon gate orders, target orders (what the bot
     /// damages between its other actions), defensive orders (the bot's own defensive, off the global cooldown) and the
-    /// keystone, boon, pull-walk, recovery, preparation, shelter, crossing, pull chain, passage and burst orders neither make a bot busy nor are blocked by this rule.
+    /// keystone, boon, pull-walk, recovery, preparation, shelter, crossing, pull chain, passage, burst and place orders neither make a bot busy nor are blocked by this rule.
     bool BusyForOtherKind(Board const& board, ObjectGuid bot, OrderKind own);
 
     /// Whether a tactic stun order covers the kick of a cast on \a caster that must be fired by \a deadlineMs: a stun

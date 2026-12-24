@@ -230,6 +230,7 @@ namespace BotPerf
         PathWide,               // PathGenerator::SearchLongPath, one call; acted = it reached the end
         EscapeSpot,             // EscapeSpotUsable, one spot; acted = refused without a path search (PathGenerator::MayReachWithin)
         HazardAvoid,            // BotAI::UpdateCombatHazardAvoidance, one bot update: every spot it asks
+        PlacePlan,              // BotPlaceOrders::PlanParty, one party: the danger map and the places (map threads)
         FloorRound,             // BotPullApproachOrders::FloorRound, one search over the floor; acted = it found a way
         EventLogRow,            // one typed row of a hit, a heal or a projection filled and queued (map threads)
         EventLogSample,         // BotInstanceLog::Update, one instance map's tick (map threads); acted = it wrote samples

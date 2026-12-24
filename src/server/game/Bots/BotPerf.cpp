@@ -236,6 +236,7 @@ char const* Name(Id id)
         case Id::PathWide:               return "path_wide";
         case Id::EscapeSpot:             return "escape_spot";
         case Id::HazardAvoid:            return "hazard_avoid";
+        case Id::PlacePlan:              return "place_plan";
         case Id::FloorRound:             return "floor_round";
         case Id::EventLogRow:            return "event_log_row";
         case Id::EventLogSample:         return "event_log_sample";

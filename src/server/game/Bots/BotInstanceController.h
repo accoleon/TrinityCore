@@ -41,6 +41,7 @@
 #include "BotPositionPlanner.h"
 #include "BotPullPlan.h"
 #include "BotResourcePlanner.h"
+#include "BotPlaceOrders.h"
 #include "BotShelterOrders.h"
 #include "BotSoakPlanner.h"
 #include "BotTankOrders.h"
@@ -674,6 +675,8 @@ public:
     BotPrepOrders::State& PrepState() { return _prepState; }
     /// The shelter lane's state (`BotShelterOrders`), per run; its orders are on the order board.
     BotShelterOrders::State& ShelterState() { return _shelterState; }
+    /// The place lane's state (`BotPlaceOrders`), per run: its danger map; its orders are on the order board.
+    BotPlaceOrders::State& PlaceState() { return _placeState; }
     /// The nav-link crossing lane's state (`BotCrossOrders`): each member's hop, approach and link cooldowns, and each run's use
     /// link; its orders are on the order board.
     BotCrossOrders::State& CrossState() { return _crossState; }
@@ -754,6 +757,7 @@ private:
     BotAfterTankOrders::State _afterTankState;
     BotPrepOrders::State _prepState;
     BotShelterOrders::State _shelterState;
+    BotPlaceOrders::State _placeState;
     BotResourceBoard _resourceBoard;
     BotGatherCapacity::Board _gatherCapacity;
     BotOrder::Board _orderBoard;

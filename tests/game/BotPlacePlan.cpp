@@ -1,0 +1,252 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "tc_catch2.h"
+#include "BotPlacePlan.h"
+#include <algorithm>
+#include <cmath>
+
+using namespace BotPlacePlan;
+
+namespace
+{
+    Config const Rules;
+
+    /// A walk to every point is open.
+    bool Open(std::size_t, float, float, float&) { return true; }
+
+    Member At(Role part, float x, float y)
+    {
+        Member member;
+        member.Part = part;
+        member.X = x;
+        member.Y = y;
+        return member;
+    }
+
+    /// The pack at the origin, the tank on its far side, the melee behind it, the ranged member and the healer 15 and 18 yd off.
+    Party Fight()
+    {
+        Party party;
+        party.Members = { At(Role::Tank, 3.0f, 0.0f), At(Role::Healer, -15.0f, 0.0f), At(Role::Melee, -4.0f, 0.0f), At(Role::Melee, -3.0f, 2.0f),
+            At(Role::Ranged, -18.0f, 3.0f) };
+        for (Member& member : party.Members)
+        {
+            bool const melee = member.Part == Role::Tank || member.Part == Role::Melee;
+            member.HasVictim = member.Part != Role::Healer;
+            member.VictimReachYd = melee ? 6.0f : 40.0f;
+        }
+        return party;
+    }
+
+    Danger Ground(float x, float y, float radius, float strikesInSec = -1.0f)
+    {
+        Danger danger;
+        danger.Shape.X = x;
+        danger.Shape.Y = y;
+        danger.Shape.Radius = radius;
+        danger.Shape.StrikesInSec = strikesInSec;
+        return danger;
+    }
+
+    Place const* Of(std::vector<Place> const& places, std::size_t member)
+    {
+        auto const found = std::find_if(places.begin(), places.end(), [member](Place const& place) { return place.Member == member; });
+        return found != places.end() ? &*found : nullptr;
+    }
+
+    float Between(Place const& place, float x, float y) { return std::hypot(place.X - x, place.Y - y); }
+}
+
+TEST_CASE("Places: a party that stands well stays", "[botplace]")
+{
+    Party party = Fight();
+    CHECK(Assign(party, Rules, Open).empty());
+    party.Dangers.push_back(Ground(30.0f, 30.0f, 5.0f));
+    CHECK(Assign(party, Rules, Open).empty());
+}
+
+TEST_CASE("Places: only the members in the danger move, out of it, the melee still at the pack", "[botplace]")
+{
+    Party party = Fight();
+    party.Dangers.push_back(Ground(-5.0f, 0.0f, 3.0f));
+    std::vector<Place> const places = Assign(party, Rules, Open);
+    CHECK_FALSE(Of(places, 0));
+    CHECK_FALSE(Of(places, 1));
+    CHECK_FALSE(Of(places, 4));
+    for (std::size_t const melee : { 2, 3 })
+    {
+        Place const* const place = Of(places, melee);
+        REQUIRE(place);
+        CHECK(place->Why == Need::Hazard);
+        CHECK(Between(*place, -5.0f, 0.0f) > 3.0f + 1.5f + BotHazard::COMBAT_TRIGGER_MARGIN);
+        CHECK(Between(*place, 0.0f, 0.0f) <= 6.0f);
+    }
+}
+
+TEST_CASE("Places: a danger that does not count for a member moves it nowhere, and no place inside it is given", "[botplace]")
+{
+    Party party = Fight();
+    party.Dangers.push_back(Ground(-18.0f, 3.0f, 4.0f));
+    party.Dangers.back().Due = 0;
+    CHECK(Assign(party, Rules, Open).empty());
+    // The healer has to leave another area beside it.
+    party.Dangers.push_back(Ground(-12.0f, 0.0f, 3.0f));
+    std::vector<Place> const places = Assign(party, Rules, Open);
+    Place const* const healer = Of(places, 1);
+    REQUIRE(healer);
+    CHECK(Between(*healer, -18.0f, 3.0f) > 4.0f + 1.5f);
+    CHECK(Between(*healer, -12.0f, 0.0f) > 3.0f + 1.5f);
+}
+
+TEST_CASE("Places: the walk ends before the strike, on the nearer side", "[botplace]")
+{
+    Party party = Fight();
+    // 12 yd round the pack in 2 s: at 7 yd/s a member runs 12.6 yd. The melee stand 4 yd from its centre, 9.5 yd from its edge.
+    party.Dangers.push_back(Ground(0.0f, 0.0f, 12.0f, 2.0f));
+    std::vector<Place> const places = Assign(party, Rules, Open);
+    for (std::size_t const melee : { 2, 3 })
+    {
+        Place const* const place = Of(places, melee);
+        REQUIRE(place);
+        CHECK_FALSE(place->Late);
+        CHECK(place->DueSec == 2.0f);
+        CHECK(Between(*place, 0.0f, 0.0f) > 13.5f);
+        // Toward the healer, not away from it.
+        CHECK(Between(*place, -15.0f, 0.0f) < Rules.HealSlackYd);
+    }
+    // With no time left every way is late, and the member still goes out.
+    party.Dangers.back().Shape.StrikesInSec = 0.5f;
+    std::vector<Place> const late = Assign(party, Rules, Open);
+    REQUIRE(Of(late, 2));
+    CHECK(Of(late, 2)->Late);
+}
+
+TEST_CASE("Places: the bearer of a circle leaves the others, and they stay", "[botplace]")
+{
+    Party party = Fight();
+    party.Members[2].CarriedYd = 4.0f;
+    std::vector<Place> const places = Assign(party, Rules, Open);
+    REQUIRE(places.size() == 1);
+    CHECK(places.front().Member == 2);
+    CHECK(places.front().Why == Need::Carried);
+    for (std::size_t other = 0; other < party.Members.size(); ++other)
+        if (other != 2)
+            CHECK(Between(places.front(), party.Members[other].X, party.Members[other].Y) > 5.5f);
+}
+
+TEST_CASE("Places: the others leave the circle of a bearer that cannot move", "[botplace]")
+{
+    Party party = Fight();
+    party.Members[2].CarriedYd = 4.0f;
+    party.Members[2].CanMove = false;
+    std::vector<Place> const places = Assign(party, Rules, Open);
+    CHECK_FALSE(Of(places, 2));
+    Place const* const melee = Of(places, 3);
+    REQUIRE(melee);
+    CHECK(melee->Why == Need::Apart);
+    CHECK(Between(*melee, -4.0f, 0.0f) > 5.5f);
+    CHECK(Between(*melee, 0.0f, 0.0f) <= 6.0f);
+}
+
+TEST_CASE("Places: two bearers go to places apart from each other", "[botplace]")
+{
+    Party party = Fight();
+    party.Members[2].CarriedYd = 4.0f;
+    party.Members[3].CarriedYd = 4.0f;
+    std::vector<Place> const places = Assign(party, Rules, Open);
+    std::vector<std::pair<float, float>> at;
+    for (std::size_t i = 0; i < party.Members.size(); ++i)
+        at.emplace_back(Of(places, i) ? Of(places, i)->X : party.Members[i].X, Of(places, i) ? Of(places, i)->Y : party.Members[i].Y);
+    for (std::size_t const bearer : { 2, 3 })
+        for (std::size_t other = 0; other < at.size(); ++other)
+            if (other != bearer)
+                CHECK(std::hypot(at[bearer].first - at[other].first, at[bearer].second - at[other].second) > 5.5f);
+}
+
+TEST_CASE("Places: a ranged member out of the healer's reach comes back into it and keeps its target", "[botplace]")
+{
+    Party party = Fight();
+    party.Members[4].X = -30.0f;
+    party.Members[4].Y = 40.0f;
+    party.Members[4].OutOfReach = true;
+    std::vector<Place> const places = Assign(party, Rules, Open);
+    REQUIRE(places.size() == 1);
+    CHECK(places.front().Why == Need::Reach);
+    CHECK(Between(places.front(), -15.0f, 0.0f) < party.HealYd);
+    CHECK(Between(places.front(), 0.0f, 0.0f) <= 40.0f);
+}
+
+TEST_CASE("Places: a refused place and one no walk leads to are passed over", "[botplace]")
+{
+    Party party = Fight();
+    party.Dangers.push_back(Ground(-5.0f, 0.0f, 3.0f));
+    std::vector<Place> const first = Assign(party, Rules, Open);
+    REQUIRE(Of(first, 2));
+    party.Members[2].Refused.emplace_back(Of(first, 2)->X, Of(first, 2)->Y);
+    std::vector<Place> const second = Assign(party, Rules, Open);
+    REQUIRE(Of(second, 2));
+    CHECK(Between(*Of(second, 2), Of(first, 2)->X, Of(first, 2)->Y) >= Rules.RefusedYd);
+    std::vector<Place> const north = Assign(party, Rules, [](std::size_t, float, float y, float&) { return y < 0.0f; });
+    if (Place const* const place = Of(north, 2))
+        CHECK(place->Y < 0.0f);
+    CHECK(Assign(party, Rules, [](std::size_t, float, float, float&) { return false; }).empty());
+}
+
+TEST_CASE("Places: a member another order owns stays, and one on its way to a good place gets no other", "[botplace]")
+{
+    Party party = Fight();
+    party.Dangers.push_back(Ground(-5.0f, 0.0f, 3.0f));
+    party.Members[2].Ordered = false;
+    party.Members[3].HasGoal = true;
+    party.Members[3].GoalX = 0.0f;
+    party.Members[3].GoalY = 5.0f;
+    CHECK(Assign(party, Rules, Open).empty());
+}
+
+TEST_CASE("Places: a member on its way somewhere leaves the danger along that way", "[botplace]")
+{
+    Party party = Fight();
+    party.Members.resize(2);
+    Member& healer = party.Members[1];
+    party.Dangers.push_back(Ground(healer.X, healer.Y, 2.5f));
+    healer.HasWay = true;
+    for (float const wayY : { 30.0f, -30.0f })
+    {
+        healer.WayX = healer.X;
+        healer.WayY = wayY;
+        std::vector<Place> const places = Assign(party, Rules, Open);
+        REQUIRE(Of(places, 1));
+        CHECK((Of(places, 1)->Y > 0.0f) == (wayY > 0.0f));
+    }
+}
+
+TEST_CASE("Places: a walk back into the healer's reach ends in it and is a real walk", "[botplace]")
+{
+    Party party = Fight();
+    // Just out of sight, well within the distance: no two-yard step is given again and again.
+    party.Members[4].X = -20.0f;
+    party.Members[4].Y = 30.0f;
+    party.Members[4].OutOfReach = true;
+    for (Place const& place : Assign(party, Rules, Open))
+        CHECK(place.WalkYd >= Rules.ReachStepYd);
+    // Nothing usable in reach: no order rather than one that ends out of it.
+    party.Members[4].Y = 90.0f;
+    for (Place const& place : Assign(party, Rules, [&party](std::size_t, float x, float y, float&)
+        { return std::hypot(x + 15.0f, y) > party.HealYd; }))
+        CHECK(place.Member != 4);
+}

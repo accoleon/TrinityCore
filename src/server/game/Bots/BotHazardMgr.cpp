@@ -2115,6 +2115,7 @@ char const* BotHazard::GetEscapeKindName(EscapeKind kind)
         case EscapeKind::Cone: return "cone";
         case EscapeKind::Ring: return "ring";
         case EscapeKind::Shelter: return "shelter";
+        case EscapeKind::Ordered: return "ordered";
         default: break;
     }
     return "refused";

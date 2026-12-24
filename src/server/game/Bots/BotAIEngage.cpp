@@ -483,10 +483,14 @@ char const* MoveOwnerName(MoveOwner owner)
     }
 }
 
-bool MoveOwnerRefuses(MoveOwner owner, MoveOwner asker, bool carriedHold)
+bool MoveOwnerRefuses(MoveOwner owner, MoveOwner asker, bool carriedHold, bool strikeDue)
 {
     if (MoveOwnerRank(asker) >= MoveOwnerRank(owner))
         return false;
+    // The walk out of a place a strike is due on, and the stand outside it until it lands, give way to no chase, kick, pull walk
+    // or follow: each of them would lead the member back in, and it goes on from where the escape ended.
+    if (owner == MoveOwner::Hazard && strikeDue)
+        return true;
     // A soaker walks to its circle and stands in it: no chase and no move of the run takes it back to its target, which would
     // leave a tank running in and out of the boss's reach until the circle ends. A kick still may.
     if (owner == MoveOwner::Soak && asker != MoveOwner::Kick)
@@ -583,7 +587,7 @@ bool BotAI::MayMove(MoveOwner asker, char const* caller)
         ReleaseMove(_moveOwner, "expired");
         return true;
     }
-    if (!MoveOwnerRefuses(_moveOwner, asker, _moveOwner == MoveOwner::Hazard && (StrikeHolds() || CarriedKeepsFeet())))
+    if (!MoveOwnerRefuses(_moveOwner, asker, _moveOwner == MoveOwner::Hazard && (StrikeHolds() || CarriedKeepsFeet()), EscapesStrike()))
         return true;
     ++_moveOwnerRefusals;
     MoveRefusal& refusal = _moveRefusals[std::string(MoveOwnerName(_moveOwner)) + '|' + caller];
@@ -622,7 +626,7 @@ bool BotAI::WouldMoveBot(Player const* bot, MoveOwner asker)
     if (!ai)
         return true;
     MoveOwner const owner = ai->MoveOwnerLive();
-    return owner == MoveOwner::None || !MoveOwnerRefuses(owner, asker, owner == MoveOwner::Hazard && (ai->StrikeHolds() || ai->CarriedKeepsFeet()));
+    return owner == MoveOwner::None || !MoveOwnerRefuses(owner, asker, owner == MoveOwner::Hazard && (ai->StrikeHolds() || ai->CarriedKeepsFeet()), ai->EscapesStrike());
 }
 
 void BotAI::NoteMover(char const* name, uint32 spell)

@@ -480,3 +480,18 @@ TEST_CASE("BotGateRules::LeavesFight: no fight for a spawn the gate does not nee
     REQUIRE_FALSE(LeavesFight(0.0, 5, 1));
     REQUIRE_FALSE(LeavesFight(45.0, 0, 0));
 }
+
+TEST_CASE("Movement owner: while a strike is due on a place, the escape out of it outranks the pull walk, the chase, the kick, the stand and the follow", "[botgates]")
+{
+    for (MoveOwner const asker : { MoveOwner::Run, MoveOwner::Assist, MoveOwner::Kick, MoveOwner::FaceHold, MoveOwner::Stand, MoveOwner::Follow,
+        MoveOwner::Way, MoveOwner::TankSwap })
+        CHECK(MoveOwnerRefuses(MoveOwner::Hazard, asker, false, true));
+    // What is deadlier, or has a place of its own for the member, still moves it.
+    for (MoveOwner const asker : { MoveOwner::Liquid, MoveOwner::Breath, MoveOwner::Soak, MoveOwner::Intercept, MoveOwner::Arena, MoveOwner::WalkOut })
+        CHECK_FALSE(MoveOwnerRefuses(MoveOwner::Hazard, asker, false, true));
+    // Out of ground that only ticks, and once the strike has landed, the chase and the run go on.
+    for (MoveOwner const asker : { MoveOwner::Run, MoveOwner::Assist, MoveOwner::Kick })
+        CHECK_FALSE(MoveOwnerRefuses(MoveOwner::Hazard, asker, false, false));
+    // The rule is the escape's: no other owner takes it over.
+    CHECK_FALSE(MoveOwnerRefuses(MoveOwner::Arena, MoveOwner::Assist, false, true));
+}

@@ -444,6 +444,19 @@ namespace BotHazard
         return !arrived || moving ? SpotStand::Walks : clearYd > COMBAT_TRIGGER_MARGIN ? SpotStand::Ends : SpotStand::Short;
     }
 
+    // A bot within this of its spot has come to it.
+    constexpr float SPOT_ARRIVED_YD = 1.5f;
+    // A walk that ended this near its spot, with the bot this far off every effect, ended there too: walked again, the steering has no
+    // leg left for it, and the spot would be given up for one on another side.
+    constexpr float SPOT_WALK_SHORT_YD = 2.5f;
+    constexpr float SPOT_WALK_SHORT_CLEAR_YD = 0.25f;
+
+    /// Whether the escape has come to its spot, \a spotYd away. \a clear: the bot stands SPOT_WALK_SHORT_CLEAR_YD off every effect.
+    constexpr bool ArrivedAtSpot(float spotYd, bool moving, bool clear)
+    {
+        return spotYd <= SPOT_ARRIVED_YD || (!moving && clear && spotYd <= SPOT_WALK_SHORT_YD);
+    }
+
     // How far the shared scan reaches past a bot's own search range around the first asker, so the whole
     // party (spread over a room) reads one scan.
     constexpr float SHARED_SCAN_SPREAD = 30.0f;
@@ -525,7 +538,8 @@ namespace BotHazard
         Straight,   // today's straight-away point
         Cone,       // today's sideways-out-of-the-arc point
         Ring,       // a ring spot around the victim (or the bot)
-        Shelter     // the goal of the bot's shelter order (`BotShelterOrders`)
+        Shelter,    // the goal of the bot's shelter order (`BotShelterOrders`)
+        Ordered     // the place the controller gave it (`BotPlaceOrders`)
     };
 
     char const* GetEscapeKindName(EscapeKind kind);

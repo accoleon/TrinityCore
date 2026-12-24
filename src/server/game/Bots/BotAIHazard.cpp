@@ -21,6 +21,7 @@
 #include "BotEncounterBoss.h"
 #include "BotHealerReach.h"
 #include "BotPerf.h"
+#include "BotPlaceOrders.h"
 #include "BotPullApproachOrders.h"
 #include "BotSoakOrders.h"
 
@@ -889,7 +890,8 @@ bool BotAI::UpdateCombatHazardAvoidance()
     bool chosenKeepsPosture = true;
     bool chosenHoldRelaxed = false;
     bool chosenLate = false;
-    char const* chosenClose = "";      // a spot at CLOSE_SPOT_CLEARANCE: in reach of the "victim" or of the "pack"
+    char const* chosenClose = "";      // a spot at CLOSE_SPOT_CLEARANCE: in reach of the "victim" or of the "pack", or the "order"'s
+    char const* ownWhy = "";           // why the spot is the bot's own choice and no order's
     float chosenPathYd = -1.0f;
     int32 castLeftMs = -1;
     float budgetYd = -1.0f;
@@ -989,6 +991,8 @@ bool BotAI::UpdateCombatHazardAvoidance()
             && standAtSpot(*candidate) == BotHazard::SpotStand::Short)
         {
             _hazardBlockedSpots.push_back({ _hazardMoveX, _hazardMoveY, nowMs });
+            if (_hazardKind == BotHazard::EscapeKind::Ordered)
+                BotPlaceOrders::Refuse(me, _hazardMoveX, _hazardMoveY);
             _hazardHasMove = false;
             BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "spot_short").Str("source", BotHazard::GetSourceName(*candidate))
                 .UInt("spell_id", candidate->SpellId).Real("spot_x", _hazardMoveX).Real("spot_y", _hazardMoveY)
@@ -997,7 +1001,10 @@ bool BotAI::UpdateCombatHazardAvoidance()
 
         // A member ordered into shelter from an instance hazard (`BotShelterOrders`) leaves a ground hazard straight to that
         // order's goal: the controller chose it out of every hazard, so the escape and the shelter walk are one walk.
-        if (!candidate->Frontal)
+        // An escape from a strike that is due goes on to its spot: a shelter goal on another side would turn it back through the area.
+        bool const strikeWalk = EscapesStrike() && _hazardHasMove && _hazardKind != BotHazard::EscapeKind::Shelter
+            && candidate->SameAs(_hazardSource, _hazardSpot);
+        if (!candidate->Frontal && !strikeWalk)
         {
             float shelterX = 0.0f;
             float shelterY = 0.0f;
@@ -1177,6 +1184,40 @@ bool BotAI::UpdateCombatHazardAvoidance()
         {
             castLeftMs = int32(std::max<int64>((BotHazard::StrikesPoint(*candidate) ? candidate->StrikesAtMs : candidate->CastEndsAtMs) - int64(GameTime::GetGameTimeMS()), 0));
             budgetYd = BotHazard::EscapeBudgetYd(me->GetSpeed(MOVE_RUN), castLeftMs, BOT_HAZARD_CAST_AREA_REACTION_MS) + query.Clearance;
+        }
+
+        // The controller places the members together; the search below is for a member that has no order in time.
+        if (rooted)
+            ownWhy = "rooted";
+        else if (_soakCircle || soakingSlam)
+            ownWhy = "soak";
+        else if (candidate->LandsAtMs && candidate->HasToward)
+            ownWhy = "toward";
+        else if (candidate->Frontal && candidate->Source->ToUnit() && candidate->Source->ToUnit()->GetVictim() == me)
+            ownWhy = "own_arc";        // the caster turns with the bot
+        else if (hold.Has && hold.Victim->GetVictim() == me && sBotLfgMgr->IsPartyTank(me) && hold.Victim->ToCreature()
+            && HoldsItsGround(hold.Victim->ToCreature()))
+            ownWhy = "still_boss";     // it does not follow its tank out
+        else
+        {
+            BotPlaceOrders::Answer const ordered = BotPlaceOrders::Ask(me, query, BotPlacePlan::Need::Hazard);
+            ownWhy = ordered.Why;
+            if (ordered.Order)
+            {
+                threat = candidate;
+                x = ordered.X;
+                y = ordered.Y;
+                z = ordered.Z;
+                chosenKind = BotHazard::EscapeKind::Ordered;
+                chosenVictimYd = hold.Has ? std::hypot(x - query.VictimX, y - query.VictimY) : 0.0f;
+                chosenKeepsPosture = BotHazard::KeepsEscapePosture(query, x, y);
+                chosenHoldRelaxed = true;
+                chosenLate = ordered.Late;
+                chosenPathYd = ordered.PathYd;
+                chosenClose = "order";
+                _hazardHoldLimit = std::numeric_limits<float>::max();
+                break;
+            }
         }
 
         BotHazard::EscapeChoice const choice = BotHazard::ChooseEscapeSpot(query);
@@ -1554,9 +1595,12 @@ bool BotAI::UpdateCombatHazardAvoidance()
             _hazardSpot = 0;
             _hazardHasMove = false;
             _hazardArrived = false;
+            _hazardStrikeMs = 0;
             BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "clear").Emit();
+            if (_hazardKind == BotHazard::EscapeKind::Ordered)
+                BotPlaceOrders::Left(me);
         }
-        return UpdateStrikeHold(hazards);
+        return UpdatePlaceOrder(query) || UpdateStrikeHold(hazards);
     }
     _strikeHoldSpot = 0;
 
@@ -1584,6 +1628,18 @@ bool BotAI::UpdateCombatHazardAvoidance()
     else if (!keptSpot)
         _hazardSpotClearance = 0.0f;
 
+    // When the effect the bot leaves strikes: until then no chase and no walk of the run replaces the escape (`MoveOwnerRefuses`).
+    {
+        int32 leftMs = 0;
+        if (int64 const strikesAt = threat->LandsAtMs ? threat->LandsAtMs : BotHazard::StrikesPoint(*threat) ? threat->StrikesAtMs
+            : BotHazard::IsCastArea(*threat) ? threat->CastEndsAtMs : 0)
+            leftMs = int32(strikesAt - int64(GameTime::GetGameTimeMS()));
+        else if (Unit* const caster = threat->Frontal ? threat->Source->ToUnit() : nullptr; caster && caster->GetVictim() != me)
+            if (Spell const* const cast = caster->GetCurrentSpell(CURRENT_GENERIC_SPELL))
+                leftMs = cast->GetTimer();
+        _hazardStrikeMs = leftMs > 0 ? std::max<uint32>(nowMs + uint32(leftMs), 1) : 0;
+    }
+
     // A *different* hazard starts a new episode even while the old one is still
     // up: the log names what the bot is actually leaving, not the first thing it
     // ever left.
@@ -1605,7 +1661,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
         if (threat->Frontal)
             BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "front_arc").Str("source", source).Str("spell", spell)
                 .Real("arc_deg", threat->HalfAngle * 2.0f * (180.0f / float(M_PI))).Real("radius", threat->Radius)
-                .Str("chosen", BotHazard::GetEscapeKindName(chosenKind)).UInt("candidates", chosenCandidates).UInt("safe", chosenSafe)
+                .Str("chosen", BotHazard::GetEscapeKindName(chosenKind)).Str("own_why", ownWhy).UInt("candidates", chosenCandidates).UInt("safe", chosenSafe)
                 .Real("spot_x", x).Real("spot_y", y).Real("victim_yd", chosenVictimYd).Real("limit_yd", hold.Has ? hold.Limit : 0.0f)
                 .Bool("keeps_posture", chosenKeepsPosture).Bool("hold_relaxed", chosenHoldRelaxed).Bool("late", chosenLate)
                 .Int("cast_left_ms", castLeftMs).Real("path_yd", chosenPathYd).Real("budget_yd", budgetYd).Emit();
@@ -1622,7 +1678,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
                 .Real("radius", threat->Radius).Bool("point", threat->HasPoint).Real("hazard_x", threatX).Real("hazard_y", threatY)
                 .Real("hazard_yd", BotHazard::GetHazardDistance(me, *threat)).Str("close", chosenClose)
                 .Bool("rooted", rooted).Bool("late", chosenLate).Int("cast_left_ms", castLeftMs).Real("path_yd", chosenPathYd).Real("budget_yd", budgetYd)
-                .Str("chosen", BotHazard::GetEscapeKindName(chosenKind)).UInt("candidates", chosenCandidates).UInt("safe", chosenSafe)
+                .Str("chosen", BotHazard::GetEscapeKindName(chosenKind)).Str("own_why", ownWhy).UInt("candidates", chosenCandidates).UInt("safe", chosenSafe)
                 .Real("spot_x", x).Real("spot_y", y).Real("victim_yd", chosenVictimYd).Real("limit_yd", hold.Has ? hold.Limit : 0.0f)
                 .Bool("keeps_posture", chosenKeepsPosture).Bool("hold_relaxed", chosenHoldRelaxed)
                 .Str("mover", _mover.Name).UInt("mover_spell", _mover.Spell).Int("mover_ms", _mover.Ms ? int32(getMSTimeDiff(_mover.Ms, nowMs)) : -1)
@@ -1637,7 +1693,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
     // updates); a bot within the arrival radius of the spot (2D, whatever the spot's height) has arrived
     // and stands. The held spot stays only while IsEscapeSpotSafe passes above; an unsafe one is replaced by a new pick
     // and moved to.
-    constexpr float HAZARD_SPOT_ARRIVED_YD = 1.5f;
+    constexpr float HAZARD_SPOT_ARRIVED_YD = BotHazard::SPOT_ARRIVED_YD;
     // An arc or a cast area that lands before the bot is out at an easy run: the movement spell goes first.
     bool const coneUrgent = threat->Frontal && castLeftMs >= 0 && budgetYd >= 0.0f && chosenPathYd > CONE_URGENT_SHARE * budgetYd;
     bool const areaUrgent = (BotHazard::IsCastArea(*threat) || BotHazard::StrikesPoint(*threat)) && castLeftMs > 0 && budgetYd >= 0.0f && chosenPathYd > CAST_AREA_URGENT_SHARE * budgetYd;
@@ -1669,7 +1725,14 @@ bool BotAI::UpdateCombatHazardAvoidance()
             BotSteer::Forget(me->GetGUID());
         }
     }
-    bool const arrivedAtSpot = BotTravelMgr::InReach(me, x, y, me->GetPositionZ(), HAZARD_SPOT_ARRIVED_YD);
+    BotHazard::EscapeQuery standing;
+    standing.Clearance = BotHazard::SPOT_WALK_SHORT_CLEAR_YD;
+    standing.Shapes = query.Shapes;
+    for (BotHazard::EscapeShape& shape : standing.Shapes)
+        shape.Clearance = -1.0f;
+    float const spotYd = me->GetExactDist2d(x, y);
+    bool const arrivedAtSpot = BotHazard::ArrivedAtSpot(spotYd, me->isMoving(), sameSpot && spotYd <= BotHazard::SPOT_WALK_SHORT_YD
+        && BotHazard::IsEscapeSpotSafe(standing, me->GetPositionX(), me->GetPositionY()));
 
     // A cast that holds the bot in place (PointMovementGenerator.cpp:66/:153 refuse to launch
     // the spline while Unit::IsMovementPreventedByCasting, Unit.cpp:3376) keeps it standing in
@@ -1760,6 +1823,8 @@ bool BotAI::UpdateCombatHazardAvoidance()
         if (issue.Blocked)
         {
             _hazardBlockedSpots.push_back({ x, y, nowMs });
+            if (_hazardKind == BotHazard::EscapeKind::Ordered)
+                BotPlaceOrders::Refuse(me, x, y);
             _hazardHasMove = false;
             BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "spot_blocked").Real("spot_x", x).Real("spot_y", y)
                 .UInt("blocked", uint32(_hazardBlockedSpots.size())).Emit();
@@ -1775,4 +1840,58 @@ bool BotAI::UpdateCombatHazardAvoidance()
     }
 
     return true;
+}
+
+bool BotAI::UpdatePlaceOrder(BotHazard::EscapeQuery const& query)
+{
+    // A cast this near its end is finished before the walk.
+    constexpr int32 PLACE_CAST_GRACE_MS = 1000;
+
+    BotPlaceOrders::Answer const place = BotPlaceOrders::Standing(me, query);
+    if (!place.Order)
+        return false;
+    bool const reach = place.Need == BotPlacePlan::Need::Reach;
+    if (me->GetExactDist2d(place.X, place.Y) <= BotHazard::SPOT_ARRIVED_YD)
+    {
+        BotPlaceOrders::Arrived(me, place.Order);
+        if (reach)
+            return false;
+        // The melee chase would carry the member back into the circle.
+        if (me->isMoving())
+        {
+            me->GetMotionMaster()->Remove(CHASE_MOTION_TYPE);
+            me->StopMoving();
+        }
+        return true;
+    }
+    if (me->IsMovementPreventedByCasting())
+        for (CurrentSpellTypes const slot : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
+        {
+            Spell* const spell = me->GetCurrentSpell(slot);
+            if (!spell || me->CanCastSpellWhileMoving(spell->GetSpellInfo()))
+                continue;
+            if (reach || spell->GetTimer() <= PLACE_CAST_GRACE_MS)
+                return false;
+            BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "cancel_cast").UInt("spell", spell->GetSpellInfo()->Id)
+                .UInt("left_ms", uint32(std::max(spell->GetTimer(), 0))).Str("source", "place").Emit();
+            me->InterruptSpell(slot, slot == CURRENT_CHANNELED_SPELL);
+        }
+    if (_placeOrderId != place.Order)
+    {
+        _placeOrderId = place.Order;
+        BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "place").Str("need", BotPlacePlan::NeedName(place.Need))
+            .Str("chosen", BotHazard::GetEscapeKindName(BotHazard::EscapeKind::Ordered)).UInt("order_id", uint32(place.Order))
+            .Real("spot_x", place.X).Real("spot_y", place.Y).Real("path_yd", place.PathYd).Emit();
+    }
+    BotSteer::Issue issue;
+    BotSteer::MoveTo(me, place.X, place.Y, place.Z, "place", &issue);
+    // The steering has no leg left for the last of the way: the walk has ended there.
+    if (issue.Blocked && BotHazard::ArrivedAtSpot(me->GetExactDist2d(place.X, place.Y), me->isMoving(), true))
+    {
+        BotPlaceOrders::Arrived(me, place.Order);
+        return !reach;
+    }
+    if (issue.Blocked)
+        BotPlaceOrders::Refuse(me, place.X, place.Y);
+    return !issue.Blocked;
 }

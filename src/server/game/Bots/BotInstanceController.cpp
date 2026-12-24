@@ -89,6 +89,8 @@ namespace
     constexpr uint32 BOT_INSTANCE_CROSS_PLAN_INTERVAL_MS = 500;
     // The shelter lane: the hazard's phase and the members' spots.
     constexpr uint32 BOT_INSTANCE_SHELTER_PLAN_INTERVAL_MS = 100;
+    /// How often the members' places are planned; a member that meets a danger is planned for at once.
+    constexpr uint32 BOT_INSTANCE_PLACE_PLAN_INTERVAL_MS = 250;
 
     /// The controllers this thread holds, innermost last.
     thread_local std::vector<BotInstanceController*> tHeld;
@@ -745,6 +747,11 @@ void BotInstanceController::Update(InstanceMap* map, uint32 /*diff*/)
     {
         _shelterState.LastPlanMs = now;
         BotShelterOrders::Plan(*this, map);
+    }
+    if (map && getMSTimeDiff(_placeState.LastPlanMs, now) >= BOT_INSTANCE_PLACE_PLAN_INTERVAL_MS)
+    {
+        _placeState.LastPlanMs = now;
+        BotPlaceOrders::Plan(*this, map);
     }
     if (map && getMSTimeDiff(_crossState.LastPlanMs, now) >= BOT_INSTANCE_CROSS_PLAN_INTERVAL_MS)
     {

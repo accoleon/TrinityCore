@@ -121,7 +121,8 @@ TC_GAME_API char const* MoveOwnerName(MoveOwner owner);
 /// Whether a live claim of \a owner refuses \a asker: the rank, less the chases that still replace the
 /// intercept, arena, hazard and tank swap moves (a soak refuses all but the kick), and the run's moves, which stand down through BotDungeonMgr's movementOverridden.
 /// \a carriedHold: the hazard owner is a bearer waiting at its drop for its dispel, which those chases do not replace either.
-TC_GAME_API bool MoveOwnerRefuses(MoveOwner owner, MoveOwner asker, bool carriedHold = false);
+/// \a strikeDue: the hazard owner leaves a place a strike is due on (`BotAI::EscapesStrike`): nothing below its rank replaces that walk.
+TC_GAME_API bool MoveOwnerRefuses(MoveOwner owner, MoveOwner asker, bool carriedHold = false, bool strikeDue = false);
 
 /// PlayerAI-driven controller for a server-side bot.
 ///
@@ -1327,6 +1328,11 @@ private:
     /// A bot whose move would carry it into an area at a point as it strikes stands where it is until the strike has landed, whichever
     /// layer moved it. Asked while no hazard threatens the bot.
     bool UpdateStrikeHold(std::vector<BotHazard::Hazard> const& hazards);
+    /// The controller's place for a member that no danger moves (`BotPlaceOrders::Standing`): out of the circle another member carries, or back
+    /// into the healer's reach. True while the order owns the movement.
+    bool UpdatePlaceOrder(BotHazard::EscapeQuery const& query);
+    /// The controller's place for the bearer of a circle (`BotPlaceOrders::Ask`); empty: the bearer chooses for itself, \a why saying for what.
+    Optional<bool> ExecuteCarriedPlace(BotHazard::CarriedArea const& carried, BotHazard::EscapeQuery const& hazardQuery, char const*& why);
     /// Keeps when an enemy root took and left the bot, and writes where the bot stands when a creature's cast area lands near it
     /// (`avoid/hazard` rows root_held, root_ended, strike_landed).
     void NoteRootAndStrikes();
@@ -2201,6 +2207,9 @@ private:
     uint32 _strikeHoldSpot = 0;
     uint32 _strikeHoldUntilMs = 0;
     bool StrikeHolds() const { return _strikeHoldSpot && int32(_strikeHoldUntilMs - getMSTime()) > 0 && me->IsAlive(); }
+    uint32 _hazardStrikeMs = 0;         // when the strike the running escape leaves lands; 0: it leaves none
+    /// The bot leaves, or has left, a place a strike is due on that has not landed.
+    bool EscapesStrike() const { return _hazardAvoidActive && _hazardStrikeMs && int32(_hazardStrikeMs - getMSTime()) > 0 && me->IsAlive(); }
     uint32 _hazardUrgentMs = 0;         // when the running escape became an urgent one (`IsHazardEscapeUrgent`); 0: it is not
     /// A creature's cast area in reach of the bot, kept until its cast has ended (`NoteRootAndStrikes`).
     struct SeenStrike { ObjectGuid Source; uint32 SpellId = 0; int64 LandsAtMs = 0; float X = 0.0f; float Y = 0.0f; float Radius = 0.0f; };
@@ -2233,6 +2242,7 @@ private:
     uint32 _breathHoldOffMs = 0;        // an episode that arrived still under water: the next one waits from here
     float _breathX = 0.0f, _breathY = 0.0f, _breathZ = 0.0f;
     bool _hazardHasMove = false;
+    uint64 _placeOrderId = 0;           // the place order last taken up: its row is written once
     // The last ground hazard the bot stepped out of (centre, radius, when): a melee damage dealer in reach whose spot
     // behind its target lies in it keeps its spot instead of walking back into it (UpdateCombatPosture).
     struct

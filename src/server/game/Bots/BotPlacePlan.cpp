@@ -1,0 +1,380 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "BotPlacePlan.h"
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <limits>
+
+namespace
+{
+    using BotHazard::EscapeQuery;
+    using BotHazard::EscapeShape;
+    using BotPlacePlan::Config;
+    using BotPlacePlan::Member;
+    using BotPlacePlan::Need;
+    using BotPlacePlan::Party;
+    using BotPlacePlan::Role;
+    using Places = std::vector<std::pair<float, float>>;
+
+    constexpr float LATE_COST = 60.0f;          // a walk that ends after a strike, and per yard it is short
+    constexpr float LATE_YARD_COST = 3.0f;
+    constexpr float THROUGH_STRIKE_COST = 40.0f;    // a walk into an area as it strikes
+    constexpr float CROSS_COST = 6.0f;          // a walk over ground the member stands outside
+    constexpr float PACK_ONLY_COST = 2.0f;      // in reach of another creature than its target
+    constexpr float NO_MELEE_COST = 10.0f;      // out of every creature's reach
+    constexpr float NO_RANGE_COST = 25.0f;
+    constexpr float FRONT_COST = 3.0f;          // before a creature that strikes another member
+    constexpr float OUT_OF_HEAL_COST = 40.0f;
+    constexpr float HEAL_YARD_COST = 0.6f;
+    constexpr float TANK_YARD_COST = 0.4f;
+    constexpr float DETOUR_YARD_COST = 0.5f;    // off the way the member is on
+    constexpr float CIRCLE_COST = 50.0f;
+    constexpr float FRONT_HALF_ARC = 1.0f;      // radians
+    constexpr float PAST_REACH_YARD_COST = 0.3f;
+
+    constexpr std::array<float, 9> OWN_RINGS = { 2.0f, 3.5f, 5.0f, 7.0f, 9.0f, 12.0f, 15.0f, 19.0f, 24.0f };
+    constexpr std::array<float, 2> VICTIM_RINGS = { 0.55f, 0.9f };      // of the reach
+
+    float Yd(float x, float y, float toX, float toY) { return std::hypot(x - toX, y - toY); }
+    float Past(float yd, float slack) { return std::max(0.0f, yd - slack); }
+
+    /// Whether (\a x, \a y) lies in \a shape or within \a clearance of it.
+    bool Inside(EscapeShape const& shape, float x, float y, float clearance)
+    {
+        if (!shape.Frontal)
+            return Yd(x, y, shape.X, shape.Y) <= shape.Radius + clearance;
+        EscapeQuery one;
+        one.Clearance = clearance;
+        one.Shapes.push_back(shape);
+        one.Shapes.back().Clearance = -1.0f;
+        return !BotHazard::IsEscapeSpotSafe(one, x, y);
+    }
+
+    EscapeShape ShapeFor(BotPlacePlan::Danger const& danger, Member const& member, Config const& config)
+    {
+        EscapeShape shape = danger.Shape;
+        shape.Radius += member.CombatReach;
+        if (shape.HalfWidth > 0.0f)
+            shape.HalfWidth += member.CombatReach;
+        if (member.Part == Role::Melee && !shape.Frontal && shape.StrikesInSec < 0.0f && shape.Clearance < 0.0f)
+            shape.Clearance = config.CloseClearYd;
+        return shape;
+    }
+
+    /// The distance two members' places need for the circle \a bearer carries to miss \a other.
+    float CircleYd(Member const& bearer, Member const& other) { return bearer.CarriedYd + other.CombatReach; }
+
+    std::size_t RankOf(Member const& member)
+    {
+        if (member.Part == Role::Tank)
+            return 0;
+        if (member.CarriedYd > 0.0f)
+            return 1;
+        return member.Part == Role::Healer ? 2 : member.Part == Role::Melee ? 3 : 4;
+    }
+
+    /// Whether a walk to (\a x, \a y) brings the member into the healer's reach (the healer: into the tank's).
+    bool BringsIntoReach(Party const& party, std::size_t index, float x, float y, Places const& places, Config const& config)
+    {
+        Member const& member = party.Members[index];
+        if (Yd(member.X, member.Y, x, y) < config.ReachStepYd)
+            return false;
+        for (std::size_t other = 0; other < party.Members.size(); ++other)
+            if (other != index && party.Members[other].Part == (member.Part == Role::Healer ? Role::Tank : Role::Healer)
+                && Yd(x, y, places[other].first, places[other].second) > party.HealYd)
+                return false;
+        return true;
+    }
+
+    bool Movable(Member const& member) { return member.Ordered && member.CanMove; }
+}
+
+char const* BotPlacePlan::NeedName(Need need)
+{
+    switch (need)
+    {
+        case Need::Hazard:  return "hazard";
+        case Need::Carried: return "carried";
+        case Need::Apart:   return "apart";
+        case Need::Reach:   return "reach";
+        case Need::None:    break;
+    }
+    return "none";
+}
+
+BotHazard::EscapeQuery BotPlacePlan::QueryOf(Party const& party, std::size_t index, Config const& config)
+{
+    Member const& member = party.Members[index];
+    EscapeQuery query;
+    query.BotX = member.X;
+    query.BotY = member.Y;
+    query.Speed = member.Speed;
+    query.Clearance = config.ClearYd;
+    query.HasArena = member.HasArena;
+    query.ArenaX = member.ArenaX;
+    query.ArenaY = member.ArenaY;
+    query.ArenaRadius = member.ArenaRadius;
+    for (Danger const& danger : party.Dangers)
+        if (danger.Threatens & (1 << index))
+            query.Shapes.push_back(ShapeFor(danger, member, config));
+    return query;
+}
+
+BotPlacePlan::Need BotPlacePlan::NeedAt(Party const& party, std::size_t index, float x, float y, Places const& places, Config const& config)
+{
+    Member const& member = party.Members[index];
+    for (Danger const& danger : party.Dangers)
+        if ((danger.Due & danger.Threatens & (1 << index)) && Inside(ShapeFor(danger, member, config), x, y, config.TriggerYd))
+            return Need::Hazard;
+    // The tank keeps its pack where it is: the others step out of its circle.
+    if (member.CarriedYd > 0.0f && member.Part != Role::Tank)
+        for (std::size_t other = 0; other < party.Members.size(); ++other)
+            if (other != index && Yd(x, y, places[other].first, places[other].second) <= CircleYd(member, party.Members[other]))
+                return Need::Carried;
+    if (member.CarriedYd <= 0.0f)
+        for (std::size_t other = 0; other < party.Members.size(); ++other)
+            if (Member const& bearer = party.Members[other]; other != index && bearer.CarriedYd > 0.0f
+                && (!Movable(bearer) || bearer.Part == Role::Tank) && Yd(x, y, places[other].first, places[other].second) <= CircleYd(bearer, member))
+                return Need::Apart;
+    if (member.OutOfReach)
+        for (std::size_t other = 0; other < party.Members.size(); ++other)
+            if (other != index && (member.Part == Role::Healer || party.Members[other].Part == Role::Healer)
+                && Yd(x, y, places[other].first, places[other].second) > config.HealSlackYd)
+                return Need::Reach;
+    return Need::None;
+}
+
+float BotPlacePlan::CostOf(Party const& party, std::size_t index, float x, float y, Places const& places, EscapeQuery const& query,
+    Config const& config, bool& late)
+{
+    Member const& member = party.Members[index];
+    float const walkYd = Yd(member.X, member.Y, x, y);
+    float cost = walkYd;
+    if (member.HasWay)
+        cost += std::max(0.0f, walkYd + Yd(x, y, member.WayX, member.WayY) - Yd(member.X, member.Y, member.WayX, member.WayY)) * DETOUR_YARD_COST;
+    late = false;
+
+    for (EscapeShape const& shape : query.Shapes)
+    {
+        bool const inside = Inside(shape, member.X, member.Y, 0.0f);
+        if (shape.StrikesInSec >= 0.0f)
+        {
+            float const runYd = member.Speed * std::max(0.0f, shape.StrikesInSec - config.ReactSec);
+            float const share = walkYd > runYd && walkYd > 0.01f ? runYd / walkYd : 1.0f;
+            if (Inside(shape, member.X + (x - member.X) * share, member.Y + (y - member.Y) * share, 0.0f))
+            {
+                cost += inside ? LATE_COST + (walkYd - runYd) * LATE_YARD_COST : THROUGH_STRIKE_COST;
+                late = late || inside;
+            }
+        }
+        else if (!inside && !shape.Frontal)
+        {
+            float const along = walkYd > 0.01f
+                ? std::clamp(((shape.X - member.X) * (x - member.X) + (shape.Y - member.Y) * (y - member.Y)) / (walkYd * walkYd), 0.0f, 1.0f) : 0.0f;
+            if (Inside(shape, member.X + (x - member.X) * along, member.Y + (y - member.Y) * along, 0.0f))
+                cost += CROSS_COST;
+        }
+    }
+
+    if (member.HasVictim)
+    {
+        float const victimYd = Yd(x, y, member.VictimX, member.VictimY);
+        bool const melee = member.Part == Role::Melee || member.Part == Role::Tank;
+        if (victimYd > member.VictimReachYd)
+        {
+            bool const inPack = std::any_of(member.Pack.begin(), member.Pack.end(),
+                [x, y](BotHazard::ReachDisk const& disk) { return Yd(x, y, disk.X, disk.Y) <= disk.Radius; });
+            cost += melee ? (inPack ? PACK_ONLY_COST : NO_MELEE_COST) : NO_RANGE_COST;
+            if (!inPack)
+                cost += (victimYd - member.VictimReachYd) * PAST_REACH_YARD_COST;
+        }
+        else if (member.Part == Role::Melee && member.HasVictimFacing)
+        {
+            float const off = std::remainder(std::atan2(y - member.VictimY, x - member.VictimX) - member.VictimFacing, float(2.0 * M_PI));
+            if (std::fabs(off) < FRONT_HALF_ARC)
+                cost += FRONT_COST;
+        }
+    }
+
+    for (std::size_t other = 0; other < party.Members.size(); ++other)
+    {
+        if (other == index)
+            continue;
+        Member const& mate = party.Members[other];
+        float const yd = Yd(x, y, places[other].first, places[other].second);
+        if (mate.Part == Role::Healer || member.Part == Role::Healer)
+        {
+            // The healer's own place counts every member, each for a part.
+            float const weight = member.Part == Role::Healer ? 0.5f : 1.0f;
+            cost += weight * (Past(yd, config.HealSlackYd) * HEAL_YARD_COST + (yd > party.HealYd ? OUT_OF_HEAL_COST : 0.0f));
+        }
+        if (mate.Part == Role::Tank)
+            cost += Past(yd, member.Part == Role::Melee ? config.MeleeSlackYd : config.RangedSlackYd) * TANK_YARD_COST;
+        if (mate.CarriedYd > 0.0f && yd <= CircleYd(mate, member) + 0.5f)
+            cost += CIRCLE_COST;
+        if (member.CarriedYd > 0.0f && member.Part != Role::Tank && yd <= CircleYd(member, mate) + config.CarriedClearYd)
+            cost += CIRCLE_COST;
+    }
+    return cost;
+}
+
+std::vector<BotPlacePlan::Place> BotPlacePlan::Assign(Party const& party, Config const& config, UsableFn const& usable)
+{
+    std::size_t const count = std::min(party.Members.size(), MAX_MEMBERS);
+    Places places;
+    std::vector<std::size_t> order;
+    for (std::size_t i = 0; i < party.Members.size(); ++i)
+    {
+        Member const& member = party.Members[i];
+        places.emplace_back(member.HasGoal ? member.GoalX : member.X, member.HasGoal ? member.GoalY : member.Y);
+        if (i < count)
+            order.push_back(i);
+    }
+    std::stable_sort(order.begin(), order.end(), [&party](std::size_t left, std::size_t right)
+        { return RankOf(party.Members[left]) < RankOf(party.Members[right]); });
+
+    std::vector<Place> given;
+    std::array<std::vector<std::pair<float, float>>, MAX_MEMBERS> candidates;
+    std::array<EscapeQuery, MAX_MEMBERS> queries;
+
+    auto const refused = [&](Member const& member, float x, float y)
+    {
+        return std::any_of(member.Refused.begin(), member.Refused.end(),
+            [&](std::pair<float, float> const& spot) { return Yd(x, y, spot.first, spot.second) < config.RefusedYd; });
+    };
+
+    // The cheapest usable place of a member against the others' places.
+    auto const choose = [&](std::size_t index, Need need) -> bool
+    {
+        Member const& member = party.Members[index];
+        std::vector<std::pair<float, float>>& spots = candidates[index];
+        if (spots.empty())
+        {
+            queries[index] = QueryOf(party, index, config);
+            auto const ring = [&](float centreX, float centreY, float radius)
+            {
+                for (uint32 step = 0; step < BotHazard::RING_ANGLES; ++step)
+                {
+                    float const angle = float(2.0 * M_PI) * float(step) / float(BotHazard::RING_ANGLES);
+                    float const x = centreX + std::cos(angle) * radius;
+                    float const y = centreY + std::sin(angle) * radius;
+                    if (!refused(member, x, y) && BotHazard::IsEscapeSpotSafe(queries[index], x, y))
+                        spots.emplace_back(x, y);
+                }
+            };
+            for (float const radius : OWN_RINGS)
+                ring(member.X, member.Y, radius);
+            if (member.HasVictim && (member.Part == Role::Melee || member.Part == Role::Tank))
+                for (float const share : VICTIM_RINGS)
+                    ring(member.VictimX, member.VictimY, member.VictimReachYd * share);
+            if (need == Need::Reach)
+                for (std::size_t other = 0; other < party.Members.size(); ++other)
+                    if (other != index && (member.Part == Role::Healer || party.Members[other].Part == Role::Healer))
+                        ring(places[other].first, places[other].second, config.HealSlackYd - 1.0f);
+        }
+
+        struct Ranked { float Cost; std::size_t Spot; bool Late; };
+        std::vector<Ranked> ranked;
+        ranked.reserve(spots.size());
+        for (std::size_t spot = 0; spot < spots.size(); ++spot)
+        {
+            if (need == Need::Reach && !BringsIntoReach(party, index, spots[spot].first, spots[spot].second, places, config))
+                continue;
+            bool late = false;
+            float const cost = CostOf(party, index, spots[spot].first, spots[spot].second, places, queries[index], config, late);
+            ranked.push_back({ cost, spot, late });
+        }
+        auto const last = std::find_if(given.begin(), given.end(), [index](Place const& place) { return place.Member == index; });
+        float limit = std::numeric_limits<float>::max();
+        if (last != given.end())
+        {
+            bool late = false;
+            limit = CostOf(party, index, last->X, last->Y, places, queries[index], config, late) - config.GainYd;
+        }
+        // The queries are few: only the front of the order is ever read, and neighbours of a refused place are passed over.
+        std::vector<std::pair<float, float>> missed;
+        for (uint32 query = 0; query < config.Queries && !ranked.empty();)
+        {
+            auto const best = std::min_element(ranked.begin(), ranked.end(), [](Ranked const& left, Ranked const& right) { return left.Cost < right.Cost; });
+            Ranked const pick = *best;
+            *best = ranked.back();
+            ranked.pop_back();
+            if (pick.Cost >= limit)
+                break;
+            auto const [x, y] = spots[pick.Spot];
+            if (std::any_of(missed.begin(), missed.end(), [x, y](std::pair<float, float> const& spot) { return Yd(x, y, spot.first, spot.second) < 3.0f; }))
+                continue;
+            ++query;
+            float pathYd = Yd(member.X, member.Y, x, y);
+            if (!usable(index, x, y, pathYd))
+            {
+                missed.emplace_back(x, y);
+                continue;
+            }
+            Place place;
+            place.Member = index;
+            place.Why = need;
+            place.X = x;
+            place.Y = y;
+            place.WalkYd = pathYd;
+            place.Cost = pick.Cost;
+            place.Late = pick.Late;
+            for (EscapeShape const& shape : queries[index].Shapes)
+                if (shape.StrikesInSec >= 0.0f && Inside(shape, member.X, member.Y, 0.0f) && (place.DueSec < 0.0f || shape.StrikesInSec < place.DueSec))
+                    place.DueSec = shape.StrikesInSec;
+            places[index] = { x, y };
+            if (last != given.end())
+                *last = place;
+            else
+                given.push_back(place);
+            return true;
+        }
+        return false;
+    };
+
+    std::array<bool, MAX_MEMBERS> tried{ };
+    for (std::size_t const index : order)
+    {
+        Member const& member = party.Members[index];
+        if (!Movable(member))
+            continue;
+        Need need = NeedAt(party, index, places[index].first, places[index].second, places, config);
+        if (need == Need::None && member.Asks)
+            need = Need::Hazard;
+        if (need == Need::None)
+            continue;
+        tried[index] = true;
+        choose(index, need);
+    }
+    // Once more against the places all of them have now; a place given late may leave a member that stood well in a circle.
+    for (std::size_t const index : order)
+    {
+        Member const& member = party.Members[index];
+        if (!Movable(member))
+            continue;
+        if (tried[index])
+        {
+            if (auto const mine = std::find_if(given.begin(), given.end(), [index](Place const& place) { return place.Member == index; }); mine != given.end() && given.size() > 1)
+                choose(index, mine->Why);
+        }
+        else if (Need const need = NeedAt(party, index, places[index].first, places[index].second, places, config); need != Need::None)
+            choose(index, need);
+    }
+    return given;
+}

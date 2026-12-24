@@ -16,6 +16,7 @@
  */
 
 #include "BotAIInternal.h"
+#include "BotPlaceOrders.h"
 #include "BotEncounterCover.h"
 
 namespace
@@ -535,6 +536,10 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
         return MoveToCarriedSpot();
     }
 
+    char const* ownWhy = "";
+    if (Optional<bool> const placed = ExecuteCarriedPlace(carried, hazardQuery, ownWhy))
+        return *placed;
+
     BotHazard::CarriedQuery query;
     query.Base = hazardQuery;
     query.Base.HasPrimary = false;
@@ -955,7 +960,7 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
         _carriedY = y;
         BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "carried").UInt("spell_id", carried.Row->TriggerSpellId)
             .Str("spell", BotHazard::GetSpellName(carried.Row->TriggerSpellId)).UInt("area_spell_id", carried.Row->AreaSpellId)
-            .Real("radius", carried.Radius).UInt("remaining_ms", uint32(std::max(carried.RemainingMs, 0))).Str("chosen", chosen)
+            .Real("radius", carried.Radius).UInt("remaining_ms", uint32(std::max(carried.RemainingMs, 0))).Str("chosen", chosen).Str("own_why", ownWhy)
             .UInt("candidates", candidates).UInt("safe", safe).Real("spot_x", x).Real("spot_y", y).Real("spot_z", z)
             .Real("travel_yd", std::hypot(x - query.Base.BotX, y - query.Base.BotY)).Real("max_travel_yd", query.MaxTravel)
             .Real("nearest_member_yd", nearestMemberYd(x, y)).Real("nearest_member_now_yd", nearestMemberYd(query.Base.BotX, query.Base.BotY))
@@ -972,6 +977,42 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
         return false;
     }
 
+    return MoveToCarriedSpot();
+}
+
+Optional<bool> BotAI::ExecuteCarriedPlace(BotHazard::CarriedArea const& carried, BotHazard::EscapeQuery const& hazardQuery, char const*& why)
+{
+    // An area that leaves a creature or a pool, or lands as a cast ends, has rules of its own for its spot.
+    if (carried.Row->Centre != BotHazard::SpellAreaCentre::Bearer || carried.Row->GatherEntry || carried.Row->DropEdge || !me->IsInCombat()
+        || !me->GetMap()->IsDungeon())
+    {
+        why = "drop";
+        return {};
+    }
+    // The pack follows its tank: the members near it step out of its circle.
+    if (sBotLfgMgr->IsPartyTank(me) && !me->getAttackers().empty())
+    {
+        _carriedHasSpot = false;
+        _carriedMoving = false;
+        return false;
+    }
+    BotPlaceOrders::Answer const place = BotPlaceOrders::Ask(me, hazardQuery, BotPlacePlan::Need::Carried);
+    why = place.Why;
+    if (!place.Order)
+        return {};
+    _carriedHasSpot = true;
+    _carriedLeastBad = false;
+    _carriedX = place.X;
+    _carriedY = place.Y;
+    if (_placeOrderId != place.Order)
+    {
+        _placeOrderId = place.Order;
+        BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "carried").UInt("spell_id", carried.Row->TriggerSpellId)
+            .Str("spell", BotHazard::GetSpellName(carried.Row->TriggerSpellId)).UInt("area_spell_id", carried.Row->AreaSpellId)
+            .Real("radius", carried.Radius).UInt("remaining_ms", uint32(std::max(carried.RemainingMs, 0)))
+            .Str("chosen", BotHazard::GetEscapeKindName(BotHazard::EscapeKind::Ordered)).UInt("order_id", uint32(place.Order))
+            .Real("spot_x", place.X).Real("spot_y", place.Y).Real("travel_yd", place.PathYd).Emit();
+    }
     return MoveToCarriedSpot();
 }
 

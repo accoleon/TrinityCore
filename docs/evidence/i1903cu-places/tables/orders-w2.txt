@@ -1,0 +1,12 @@
+('hazard', 'landed', '') 786 travel 7.0 p90 12.5 open s 0.6 accepted 786 late 4 {'healer': 175, 'ranged': 111, 'melee': 355, 'tank': 145}
+('carried', 'landed', '') 42 travel 9.2 p90 12.5 open s 0.54 accepted 42 late 0 {'healer': 8, 'melee': 24, 'ranged': 10}
+('hazard', 'cancelled', 'need_gone') 32 travel 3.5 p90 7.1 open s 1.52 accepted 0 late 0 {'melee': 8, 'tank': 18, 'healer': 5, 'ranged': 1}
+('hazard', 'cancelled', 'other_order') 27 travel 7.0 p90 7.2 open s 0.4 accepted 25 late 1 {'healer': 11, 'melee': 13, 'tank': 2, 'ranged': 1}
+('hazard', 'cancelled', 'hazard') 24 travel 7.0 p90 7.3 open s 0.31 accepted 24 late 0 {'healer': 4, 'melee': 16, 'ranged': 3, 'tank': 1}
+('hazard', 'missed', 'range') 19 travel 12.4 p90 19.5 open s 4.21 accepted 19 late 0 {'melee': 11, 'healer': 4, 'tank': 2, 'ranged': 2}
+('reach', 'landed', '') 16 travel 2.0 p90 2.5 open s 0.25 accepted 16 late 0 {'ranged': 16}
+('reach', 'cancelled', 'other_order') 9 travel 12.2 p90 61.7 open s 0.25 accepted 9 late 0 {'ranged': 9}
+('carried', 'cancelled', 'hazard') 5 travel 9.2 p90 9.5 open s 0.28 accepted 5 late 0 {'melee': 5}
+('apart', 'cancelled', 'hazard') 2 travel 3.2 p90 5.0 open s 6.8 accepted 2 late 0 {'tank': 1, 'melee': 1}
+('reach', 'cancelled', 'hazard') 1 travel 7.2 p90 7.2 open s 0.12 accepted 1 late 0 {'ranged': 1}
+('hazard', 'refused', 'range') 1 travel 12.8 p90 12.8 open s 1.16 accepted 1 late 0 {'tank': 1}

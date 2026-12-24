@@ -1,0 +1,557 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "BotPlaceOrders.h"
+#include "BotAI.h"
+#include "BotAIInternal.h"
+#include "BotEncounter.h"
+#include "BotInstanceController.h"
+#include "BotLfgMgr.h"
+#include "BotMgr.h"
+#include "BotOrderEmit.h"
+#include "BotPerf.h"
+#include "BotPullChainOrders.h"
+#include "BotRecoveryOrders.h"
+#include "BotRotationMgr.h"
+#include "BotShelterOrders.h"
+#include "BotSoakOrders.h"
+#include "CombatManager.h"
+#include "Creature.h"
+#include "GameTime.h"
+#include "Group.h"
+#include "GroupMgr.h"
+#include "Map.h"
+#include "MoveSpline.h"
+#include "ObjectAccessor.h"
+#include "Player.h"
+#include "Spell.h"
+#include "Timer.h"
+#include <algorithm>
+#include <cmath>
+
+namespace
+{
+    using BotOrder::Order;
+    using BotOrder::OrderKind;
+    using BotOrder::OrderState;
+    using BotOrder::Reason;
+    using BotPlacePlan::Need;
+    using BotPlacePlan::Role;
+
+    constexpr uint32 PLACE_KEEP_MS = 10000;         // a closed order stays on the board this long
+    constexpr uint32 PLACE_REFUSED_MS = 10000;      // a refused place is not given again for this long
+    constexpr uint32 PLACE_NONE_MS = 250;           // a member that got no place is not planned for again before this
+    constexpr uint32 PLACE_UNASKED_MS = 1500;       // an order its member does not take up within this is dropped
+    constexpr uint32 PLACE_OUT_MS = 1500;           // out of the healer's reach for this long: a place within it
+    constexpr uint32 PLACE_REACH_BOUND_MS = 6000;   // the longest a walk back into the healer's reach is held
+    constexpr uint32 PLACE_SLACK_MS = 1500;         // past the walk's time and the deadline: missed
+    constexpr float PLACE_TOLERANCE_YD = BotHazard::SPOT_ARRIVED_YD;
+    constexpr float PLACE_HEAL_MARGIN_YD = 3.0f;
+    constexpr float PLACE_PACK_SLACK_YD = 0.5f;
+    constexpr float PLACE_EYE_YD = 2.0f;            // the height a sight line is asked at
+
+    Role RoleOf(Player* member)
+    {
+        if (sBotLfgMgr->IsPartyTank(member))
+            return Role::Tank;
+        if (sBotRotationMgr->IsPartyHealer(member))
+            return Role::Healer;
+        return BotAI::ResolveCombatPosture(member) == BotAI::CombatPosture::Melee ? Role::Melee : Role::Ranged;
+    }
+
+    BotOrder::PositionRole PositionRoleOf(Role role)
+    {
+        switch (role)
+        {
+            case Role::Tank:   return BotOrder::PositionRole::Tank;
+            case Role::Healer: return BotOrder::PositionRole::Healer;
+            case Role::Melee:  return BotOrder::PositionRole::Melee;
+            case Role::Ranged: break;
+        }
+        return BotOrder::PositionRole::Ranged;
+    }
+
+    /// Whether \a member carries a circle that hurts whoever stands near it until its aura ends.
+    bool CarriesCircle(Player* member, BotHazard::CarriedArea& carried)
+    {
+        return BotHazard::GetCarriedArea(member, carried) && carried.Row->Centre == BotHazard::SpellAreaCentre::Bearer
+            && !carried.Row->GatherEntry && !carried.Row->DropEdge;
+    }
+
+    /// Whether another order owns the feet of \a member: a gather's wait or draw, the shelter, the recovery, the whole party's circle.
+    bool OwnedElsewhere(Player* member)
+    {
+        return BotRecoveryOrders::Owns(member) || BotShelterOrders::Shelters(member) || BotPullChainOrders::Tagging(member)
+            || BotPullChainOrders::WaitsForDraw(member) || BotAI::PartyCircleOf(member);
+    }
+
+    Order* OpenOf(BotOrder::Board& board, ObjectGuid bot)
+    {
+        for (Order& order : board.Of(OrderKind::Place))
+            if (order.Bot == bot && BotOrder::IsOpen(order.State))
+                return &order;
+        return nullptr;
+    }
+
+    /// The seconds until \a hazard strikes; below 0 for one that hurts as long as a member stands in it.
+    float StrikesInSec(BotHazard::Hazard const& hazard, BotHazard::EscapeShape const& shape)
+    {
+        if (shape.StrikesInSec >= 0.0f)
+            return shape.StrikesInSec;
+        if (hazard.LandsAtMs)
+            return float(std::max<int64>(hazard.LandsAtMs - int64(GameTime::GetGameTimeMS()), 0)) / 1000.0f;
+        if (hazard.Frontal && !hazard.Moving && hazard.Turn == 0.0f)
+            if (Unit* const caster = hazard.Source ? hazard.Source->ToUnit() : nullptr)
+                if (Spell const* const cast = caster->GetCurrentSpell(CURRENT_GENERIC_SPELL))
+                    return float(std::max(cast->GetTimer(), 0)) / 1000.0f;
+        return -1.0f;
+    }
+
+    /// Whether \a order's place is still outside the shapes of \a query.
+    bool StillGood(BotHazard::EscapeQuery const& query, float x, float y)
+    {
+        BotHazard::EscapeQuery kept = query;
+        kept.HasVictim = false;
+        kept.Clearance = BotHazard::CLOSE_SPOT_CLEARANCE - 0.1f;
+        return BotHazard::IsEscapeSpotSafe(kept, x, y);
+    }
+
+    void Close(BotOrder::Board& board, Order& order, OrderState state, Reason why, uint32 now)
+    {
+        board.SetState(order, state, why, now);
+    }
+}
+
+void BotPlaceOrders::PlanParty(BotInstanceController& controller, ObjectGuid groupGuid, Party& party, Player* asker, Need need, uint32 now)
+{
+    BotPerf::Scope const perfScope(BotPerf::Id::PlacePlan);
+    Group* const group = sGroupMgr->GetGroupByGUID(groupGuid);
+    if (!group || group->isRaidGroup())
+        return;
+    Map* const map = asker ? asker->GetMap() : nullptr;
+    std::vector<Player*> players;
+    for (GroupReference const& reference : group->GetMembers())
+        if (Player* const member = reference.GetSource())
+            if (member->IsInWorld() && member->IsAlive() && member->GetInstanceId() == controller.GetInstanceId() && (!map || member->GetMap() == map)
+                && players.size() < BotPlacePlan::MAX_MEMBERS)
+                players.push_back(member);
+    if (players.empty())
+        return;
+
+    BotOrder::Board& board = controller.OrderBoard();
+    std::erase_if(party.RefusedPlaces, [now](Refused const& place) { return getMSTimeDiff(place.Ms, now) > PLACE_REFUSED_MS; });
+
+    BotPlacePlan::Config const config;
+    BotPlacePlan::Party plan;
+    std::vector<std::vector<BotHazard::Hazard>> seen(players.size());
+    std::vector<BotAIDetail::VictimHold> holds(players.size());
+    Player* healer = nullptr;
+    Player* tank = nullptr;
+    for (std::size_t i = 0; i < players.size(); ++i)
+    {
+        Player* const player = players[i];
+        BotPlacePlan::Member member;
+        member.Guid = player->GetGUID();
+        member.Part = RoleOf(player);
+        if (member.Part == Role::Healer && !healer)
+            healer = player;
+        if (member.Part == Role::Tank)
+            tank = player;
+        member.X = player->GetPositionX();
+        member.Y = player->GetPositionY();
+        member.Speed = player->GetSpeed(MOVE_RUN);
+        member.CombatReach = player->GetCombatReach();
+        member.CanMove = !player->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_ROOT | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING);
+        member.Asks = player == asker && need == Need::Hazard;
+        member.Ordered = sBotMgr->IsBotLoggedIn(player->GetGUID()) && player->IsInCombat() && (player == asker || !OwnedElsewhere(player));
+        if (Order const* const order = OpenOf(board, member.Guid))
+        {
+            member.HasGoal = true;
+            member.GoalX = order->Position.X;
+            member.GoalY = order->Position.Y;
+        }
+        else if (BotAI const* const ai = dynamic_cast<BotAI const*>(player->GetAI()))
+            member.HasGoal = ai->GetHazardSpot(member.GoalX, member.GoalY) || ai->GetCarriedSpot(member.GoalX, member.GoalY);
+        // A member on its way somewhere (a gather's stand, its target) goes on there after the step out.
+        if (!member.HasGoal && player->movespline->Initialized() && !player->movespline->Finalized())
+        {
+            G3D::Vector3 const end = player->movespline->FinalDestination();
+            member.HasWay = true;
+            member.WayX = end.x;
+            member.WayY = end.y;
+        }
+        for (Refused const& place : party.RefusedPlaces)
+            if (place.Bot == member.Guid)
+                member.Refused.emplace_back(place.X, place.Y);
+        if (BotHazard::CarriedArea carried; CarriesCircle(player, carried))
+            member.CarriedYd = carried.Radius;
+
+        BotAIDetail::VictimHold& hold = holds[i];
+        hold = BotAIDetail::GetVictimHold(player);
+        member.HasArena = BotAI::ResolveBossArena(player, hold.Has ? hold.Victim : nullptr, member.ArenaX, member.ArenaY, member.ArenaRadius);
+        if (hold.Has)
+        {
+            member.HasVictim = true;
+            member.VictimX = hold.Victim->GetPositionX();
+            member.VictimY = hold.Victim->GetPositionY();
+            bool const melee = member.Part == Role::Tank || member.Part == Role::Melee;
+            member.VictimReachYd = melee ? player->GetMeleeRange(hold.Victim) - PLACE_PACK_SLACK_YD
+                : BotAI::PostureReach(player, BotAI::ResolveCombatPosture(player)) + player->GetCombatReach() + hold.Victim->GetCombatReach();
+            if (Unit const* const struck = hold.Victim->GetVictim(); struck && struck != player)
+            {
+                member.HasVictimFacing = true;
+                member.VictimFacing = hold.Victim->GetOrientation();
+            }
+            if (melee)
+                for (auto const& [guid, reference] : player->GetCombatManager().GetPvECombatRefs())
+                    if (Unit const* const enemy = reference->GetOther(player); enemy && enemy->IsAlive() && enemy != hold.Victim && player->IsValidAttackTarget(enemy))
+                        member.Pack.push_back({ enemy->GetPositionX(), enemy->GetPositionY(), player->GetMeleeRange(enemy) - PLACE_PACK_SLACK_YD });
+        }
+
+        // The map: each member adds what threatens it, one entry for one effect.
+        seen[i] = BotHazard::CollectShared(player, BotHazard::SEARCH_RANGE);
+        for (BotHazard::Hazard const& hazard : seen[i])
+        {
+            if (!hazard.Source || BotSoakOrders::IsWholePartyCircle(player, hazard.SpellId) || BotSoakOrders::IsWholePartyCircle(player, hazard.TriggerSpellId))
+                continue;
+            // An effect the victim itself carries moves with the fight: no place beside it is out of it.
+            if (hold.Has && hazard.Source == hold.Victim && !hazard.Frontal && !hazard.HasPoint && !BotHazard::IsCastArea(hazard))
+                continue;
+            uint8 const bit = uint8(1 << i);
+            ObjectGuid const source = hazard.Source->GetGUID();
+            auto known = std::find_if(plan.Dangers.begin(), plan.Dangers.end(), [&](BotPlacePlan::Danger const& danger)
+                { return danger.Source == source && danger.Spot == hazard.Spot && danger.SpellId == hazard.SpellId && danger.Shape.Frontal == (hazard.Frontal || hazard.Moving); });
+            if (known == plan.Dangers.end())
+            {
+                BotPlacePlan::Danger danger;
+                danger.Shape = BotHazard::ShapeOf(player, hazard);
+                danger.Shape.Radius -= player->GetCombatReach();
+                if (danger.Shape.HalfWidth > 0.0f)
+                    danger.Shape.HalfWidth -= player->GetCombatReach();
+                danger.Shape.StrikesInSec = StrikesInSec(hazard, danger.Shape);
+                danger.SpellId = hazard.SpellId;
+                danger.Source = source;
+                danger.Spot = hazard.Spot;
+                danger.Threatens = 0;
+                danger.Due = 0;
+                known = plan.Dangers.insert(plan.Dangers.end(), danger);
+            }
+            known->Threatens |= bit;
+            // A member that stands in no danger's own shape (`Inside`) has nothing to leave; one it leaves later casts on until then.
+            if (hazard.Inside && !(member.Part != Role::Melee && BotHazard::ImpactNotDue(player, hazard)) && !BotShelterOrders::StaysUnder(player, hazard))
+                known->Due |= bit;
+        }
+        if (BotEncounter::NoGo noGo; BotEncounter::ActiveNoGo(player, noGo))
+        {
+            BotPlacePlan::Danger danger;
+            danger.Shape.X = noGo.X;
+            danger.Shape.Y = noGo.Y;
+            danger.Shape.Radius = noGo.Radius;
+            danger.Threatens = uint8(1 << i);
+            danger.Due = 0;
+            plan.Dangers.push_back(danger);
+        }
+        plan.Members.push_back(std::move(member));
+    }
+
+    // Out of the healer's reach: only in a fight that stands, for a member that stood there for PLACE_OUT_MS.
+    if (healer)
+        plan.HealYd = std::max(10.0f, sBotRotationMgr->HealRange(healer) - PLACE_HEAL_MARGIN_YD);
+    bool const stands = healer && tank && tank != healer && tank->IsInCombat() && !tank->isMoving();
+    for (std::size_t i = 0; i < players.size(); ++i)
+    {
+        BotPlacePlan::Member& member = plan.Members[i];
+        auto const unreached = [&](Player* mate)
+            { return mate != healer && mate->IsInCombat() && (mate->GetExactDist2d(healer) > plan.HealYd || !healer->IsWithinLOSInMap(mate)); };
+        bool const out = stands && member.Ordered && (member.Part == Role::Healer ? unreached(tank) : member.Part == Role::Ranged && unreached(players[i]));
+        uint32& since = party.OutMs[member.Guid];
+        if (!out)
+            since = 0;
+        else if (!since)
+            since = now ? now : 1;
+        member.OutOfReach = out && getMSTimeDiff(since, now) >= PLACE_OUT_MS;
+    }
+
+    std::vector<float> floors(players.size(), 0.0f);
+    std::vector<BotPlacePlan::Place> const places = BotPlacePlan::Assign(plan, config, [&](std::size_t index, float x, float y, float& pathYd)
+    {
+        Player* const player = players[index];
+        float z = 0.0f;
+        if (BotHazard::WalkMeetsWanderer(player, seen[index], x, y) || !BotAIDetail::EscapeSpotUsable(player, holds[index], x, y, z, nullptr, &pathYd))
+            return false;
+        Player const* const partner = player == healer ? tank : healer;
+        if (partner && partner != player && !partner->IsWithinLOS(x, y, z + PLACE_EYE_YD))
+            return false;
+        floors[index] = z;
+        return true;
+    });
+    party.Dangers = std::move(plan.Dangers);
+
+    for (BotPlacePlan::Place const& place : places)
+    {
+        Player* const player = players[place.Member];
+        if (Order* const old = OpenOf(board, player->GetGUID()))
+            Close(board, *old, OrderState::Cancelled, Reason::OtherOrder, now);
+        Order order;
+        order.Kind = OrderKind::Place;
+        order.Bot = player->GetGUID();
+        order.BotName = player->GetName();
+        order.Party = groupGuid;
+        BotOrder::PositionFields& position = order.Position;
+        position.Role = PositionRoleOf(plan.Members[place.Member].Part);
+        position.Need = BotPlacePlan::NeedName(place.Why);
+        position.X = place.X;
+        position.Y = place.Y;
+        position.Z = floors[place.Member];
+        position.ToleranceYd = PLACE_TOLERANCE_YD;
+        position.TravelYd = place.WalkYd;
+        position.Late = place.Late;
+        position.DeadlineMs = now + (place.DueSec >= 0.0f ? uint32(place.DueSec * 1000.0f)
+            : uint32(place.WalkYd / std::max(1.0f, plan.Members[place.Member].Speed) * 1000.0f) + PLACE_SLACK_MS);
+        float nearest = -1.0f;
+        for (Player const* const mate : players)
+            if (mate != player)
+                if (float const yd = mate->GetExactDist2d(place.X, place.Y); nearest < 0.0f || yd < nearest)
+                    nearest = yd;
+        position.ClearYd = nearest;
+        board.Issue(std::move(order), now);
+        // Its reach is judged again PLACE_OUT_MS from now: the healer moves too, and a walk is not turned every plan.
+        if (place.Why == Need::Reach)
+            party.OutMs[player->GetGUID()] = now ? now : 1;
+    }
+    if (asker && !OpenOf(board, asker->GetGUID()))
+        party.NoPlaceMs[asker->GetGUID()] = now ? now : 1;
+}
+
+void BotPlaceOrders::Plan(BotInstanceController& controller, InstanceMap* map)
+{
+    uint32 const now = getMSTime();
+    BotOrder::Board& board = controller.OrderBoard();
+    State& state = controller.PlaceState();
+    std::erase_if(state.Parties, [&controller](std::pair<ObjectGuid const, Party> const& entry) { return !controller.FindRun(entry.first); });
+
+    for (Order& order : board.Of(OrderKind::Place))
+    {
+        if (!BotOrder::IsOpen(order.State))
+            continue;
+        Player* const member = ObjectAccessor::GetPlayer(map, order.Bot);
+        std::string const need = order.Position.Need;
+        bool const there = member && member->GetExactDist2d(order.Position.X, order.Position.Y) <= order.Position.ToleranceYd;
+        uint32 const age = getMSTimeDiff(order.IssuedMs, now);
+        if (!member || !member->IsAlive())
+            Close(board, order, OrderState::Cancelled, Reason::Dead, now);
+        else if (!member->IsInCombat())
+            Close(board, order, OrderState::Cancelled, Reason::NeedGone, now);
+        else if (order.State == OrderState::Issued)
+        {
+            if (age > PLACE_UNASKED_MS)
+                Close(board, order, OrderState::Cancelled, Reason::NeedGone, now);
+        }
+        else if (need == "carried")
+        {
+            if (BotHazard::CarriedArea carried; !CarriesCircle(member, carried))
+                Close(board, order, OrderState::Landed, Reason::None, now);
+        }
+        else if (order.State == OrderState::Fired)
+        {
+            // A member that stepped out of another's circle stays out until that circle is gone.
+            bool circle = false;
+            if (need == "apart")
+                if (Group const* const group = member->GetGroup())
+                    for (GroupReference const& reference : group->GetMembers())
+                        if (Player* const mate = reference.GetSource(); mate && mate != member && mate->IsAlive() && mate->IsInMap(member))
+                            if (BotHazard::CarriedArea carried; CarriesCircle(mate, carried))
+                                circle = true;
+            if (!circle)
+                Close(board, order, OrderState::Landed, Reason::None, now);
+        }
+        else if (there)
+            Close(board, order, OrderState::Fired, Reason::None, now);
+        else if (need == "reach" ? age > PLACE_REACH_BOUND_MS : BotOrder::Diff(now, order.Position.DeadlineMs) > int64(PLACE_SLACK_MS))
+            Close(board, order, OrderState::Missed, Reason::Range, now);
+    }
+
+    for (ObjectGuid const& groupGuid : controller.RunGroups())
+    {
+        auto const* const run = controller.FindRun(groupGuid);
+        if (!run || run->MapId != map->GetId() || run->Ending)
+            continue;
+        Player* member = nullptr;
+        if (Group const* const group = sGroupMgr->GetGroupByGUID(groupGuid))
+            for (GroupReference const& reference : group->GetMembers())
+                if (Player* const player = reference.GetSource(); player && player->IsInWorld() && player->GetMap() == map && player->IsAlive() && player->IsInCombat())
+                {
+                    member = player;
+                    break;
+                }
+        if (member)
+            PlanParty(controller, groupGuid, state.Parties[groupGuid], nullptr, Need::None, now);
+    }
+    BotOrder::EmitChanges(board, map);
+    board.EraseIf([now](Order const& order)
+        { return order.Kind == OrderKind::Place && !BotOrder::IsOpen(order.State) && BotOrder::Diff(now, order.StateMs) > int64(PLACE_KEEP_MS); });
+}
+
+namespace
+{
+    /// Takes \a order up: accepted, its place as the answer.
+    void TakeUp(BotOrder::Board& board, Order& order, Player* bot, uint32 now, BotPlaceOrders::Answer& answer)
+    {
+        if (order.State == OrderState::Issued)
+            board.Ack(order.Id, Reason::None, now);
+        answer.Order = order.Id;
+        answer.X = order.Position.X;
+        answer.Y = order.Position.Y;
+        answer.Z = order.Position.Z;
+        answer.PathYd = std::max(order.Position.TravelYd, bot->GetExactDist2d(order.Position.X, order.Position.Y));
+        answer.Late = order.Position.Late;
+        std::string const need = order.Position.Need;
+        for (Need const one : { Need::Hazard, Need::Carried, Need::Apart, Need::Reach })
+            if (need == BotPlacePlan::NeedName(one))
+                answer.Need = one;
+    }
+}
+
+BotPlaceOrders::Answer BotPlaceOrders::Ask(Player* bot, BotHazard::EscapeQuery const& query, Need need)
+{
+    Answer answer;
+    Group const* const group = bot->GetGroup();
+    if (!group || group->isRaidGroup() || !bot->GetMap()->IsDungeon())
+    {
+        answer.Why = "no_party";
+        return answer;
+    }
+    BotControllerRef const controller = BotControllerRef::OfObject(bot);
+    if (!controller || !controller->FindRun(group->GetGUID()))
+    {
+        answer.Why = "no_run";
+        return answer;
+    }
+    uint32 const now = getMSTime();
+    BotOrder::Board& board = controller->OrderBoard();
+    Party& party = controller->PlaceState().Parties[group->GetGUID()];
+    // The place the member has is good as long as nothing hurts there, and for the bearer of a circle no member stands in it.
+    auto const good = [&](Order const& order)
+    {
+        if (!StillGood(query, order.Position.X, order.Position.Y))
+            return false;
+        BotHazard::CarriedArea carried;
+        if (need != Need::Carried || !CarriesCircle(bot, carried))
+            return true;
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player* const mate = reference.GetSource(); mate && mate != bot && mate->IsAlive() && mate->IsInMap(bot)
+                && mate->GetExactDist2d(order.Position.X, order.Position.Y) <= carried.Radius + mate->GetCombatReach())
+                return false;
+        return true;
+    };
+
+    Order* order = OpenOf(board, bot->GetGUID());
+    if (!order || !good(*order))
+    {
+        uint32 const lastNone = party.NoPlaceMs[bot->GetGUID()];
+        if (lastNone && getMSTimeDiff(lastNone, now) < PLACE_NONE_MS)
+        {
+            answer.Why = "no_place";
+            return answer;
+        }
+        if (order)
+            Close(board, *order, OrderState::Cancelled, Reason::Hazard, now);
+        PlanParty(*controller, group->GetGUID(), party, bot, need, now);
+        order = OpenOf(board, bot->GetGUID());
+        if (order && !StillGood(query, order->Position.X, order->Position.Y))
+        {
+            // The member's own view holds a danger the plan does not.
+            Close(board, *order, OrderState::Refused, Reason::Hazard, now);
+            party.RefusedPlaces.push_back({ bot->GetGUID(), order->Position.X, order->Position.Y, now });
+            order = nullptr;
+            answer.Why = "refused";
+        }
+        else if (!order)
+            answer.Why = "no_place";
+    }
+    if (order)
+        TakeUp(board, *order, bot, now, answer);
+    BotOrder::EmitChanges(board, bot->GetMap());
+    return answer;
+}
+
+BotPlaceOrders::Answer BotPlaceOrders::Standing(Player* bot, BotHazard::EscapeQuery const& query)
+{
+    Answer answer;
+    if (!bot->GetGroup() || bot->GetGroup()->isRaidGroup() || !bot->GetMap()->IsDungeon())
+        return answer;
+    BotControllerRef const controller = BotControllerRef::OfObject(bot);
+    if (!controller)
+        return answer;
+    BotOrder::Board& board = controller->OrderBoard();
+    Order* const order = OpenOf(board, bot->GetGUID());
+    if (!order)
+        return answer;
+    std::string const need = order->Position.Need;
+    if (need != BotPlacePlan::NeedName(Need::Apart) && need != BotPlacePlan::NeedName(Need::Reach))
+        return answer;
+    uint32 const now = getMSTime();
+    if (OwnedElsewhere(bot) || !StillGood(query, order->Position.X, order->Position.Y))
+        Close(board, *order, OrderState::Cancelled, Reason::Hazard, now);
+    else
+        TakeUp(board, *order, bot, now, answer);
+    BotOrder::EmitChanges(board, bot->GetMap());
+    return answer;
+}
+
+void BotPlaceOrders::Arrived(Player* bot, uint64 id)
+{
+    BotControllerRef const controller = BotControllerRef::OfObject(bot);
+    if (!controller)
+        return;
+    BotOrder::Board& board = controller->OrderBoard();
+    if (Order* const order = board.Find(id); order && order->State == OrderState::Accepted)
+    {
+        Close(board, *order, OrderState::Fired, Reason::None, getMSTime());
+        BotOrder::EmitChanges(board, bot->GetMap());
+    }
+}
+
+void BotPlaceOrders::Left(Player* bot)
+{
+    BotControllerRef const controller = BotControllerRef::OfObject(bot);
+    if (!controller)
+        return;
+    BotOrder::Board& board = controller->OrderBoard();
+    if (Order* const order = OpenOf(board, bot->GetGUID()); order && order->State != OrderState::Issued
+        && std::string(order->Position.Need) == BotPlacePlan::NeedName(Need::Hazard))
+    {
+        Close(board, *order, OrderState::Landed, Reason::None, getMSTime());
+        BotOrder::EmitChanges(board, bot->GetMap());
+    }
+}
+
+void BotPlaceOrders::Refuse(Player* bot, float x, float y)
+{
+    Group const* const group = bot->GetGroup();
+    BotControllerRef const controller = BotControllerRef::OfObject(bot);
+    if (!group || !controller)
+        return;
+    uint32 const now = getMSTime();
+    BotOrder::Board& board = controller->OrderBoard();
+    if (Order* const order = OpenOf(board, bot->GetGUID()); order && std::hypot(order->Position.X - x, order->Position.Y - y) < PLACE_TOLERANCE_YD)
+    {
+        Close(board, *order, OrderState::Refused, Reason::Range, now);
+        BotOrder::EmitChanges(board, bot->GetMap());
+    }
+    controller->PlaceState().Parties[group->GetGUID()].RefusedPlaces.push_back({ bot->GetGUID(), x, y, now });
+}

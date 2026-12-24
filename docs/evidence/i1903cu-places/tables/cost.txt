@@ -1,0 +1,15 @@
+lq21 windows 23 {'ai_update': '68 us x 4251/s = 28.99% core, max 38.5 ms', 'hazard_avoid': '12 us x 3716/s = 4.37% core, max 3.8 ms', 'escape_spot': '23 us x 829/s = 1.90% core, max 0.8 ms'}
+   tick sample 1798127743 1 1.77
+lq22 windows 23 {'ai_update': '76 us x 4250/s = 32.32% core, max 39.8 ms', 'hazard_avoid': '13 us x 3782/s = 4.73% core, max 4.5 ms', 'escape_spot': '22 us x 914/s = 2.00% core, max 2.0 ms'}
+   tick sample 1798129998 1 5.61
+co_w3 windows 13 {'ai_update': '51 us x 4235/s = 21.73% core, max 67.2 ms', 'hazard_avoid': '8 us x 2856/s = 2.18% core, max 2.3 ms', 'escape_spot': '14 us x 480/s = 0.65% core, max 0.8 ms'}
+   tick sample 1798127850 1 2.38
+w1 windows 10 {'ai_update': '149 us x 3818/s = 56.99% core, max 76.4 ms', 'hazard_avoid': '16 us x 3365/s = 5.55% core, max 12.7 ms', 'escape_spot': '40 us x 36/s = 0.15% core, max 4.1 ms', 'place_plan': '81 us x 24/s = 0.19% core, max 7.3 ms'}
+   tick sample 1798134152 11 26.50
+w2 windows 12 {'ai_update': '118 us x 4037/s = 47.83% core, max 231.9 ms', 'hazard_avoid': '14 us x 2653/s = 3.83% core, max 18.7 ms', 'escape_spot': '45 us x 35/s = 0.16% core, max 7.4 ms', 'place_plan': '59 us x 19/s = 0.11% core, max 9.0 ms'}
+   tick sample 1798135799 15 46.15
+w3 windows 16 {'ai_update': '81 us x 4187/s = 33.86% core, max 64.3 ms', 'hazard_avoid': '10 us x 3693/s = 3.54% core, max 36.5 ms', 'escape_spot': '28 us x 80/s = 0.23% core, max 2.2 ms', 'place_plan': '56 us x 27/s = 0.15% core, max 5.0 ms'}
+   tick sample 1798137600 2 11.46
+w1 us a call against lq22: {'hazard_avoid': 1.32, 'ai_update': 1.96, 'event_log_write': 2.64, 'map_update_0': 3.79, 'unit_aura_update': 3.75, 'rotation_dsl': 2.35, 'cooldown_plan': 3.85}
+w2 us a call against lq22: {'hazard_avoid': 1.15, 'ai_update': 1.56, 'event_log_write': 2.42, 'map_update_0': 12.93, 'unit_aura_update': 3.02, 'rotation_dsl': 1.97, 'cooldown_plan': 3.24}
+w3 us a call against lq22: {'hazard_avoid': 0.77, 'ai_update': 1.06, 'event_log_write': 1.59, 'map_update_0': 1.51, 'unit_aura_update': 1.54, 'rotation_dsl': 1.22, 'cooldown_plan': 1.56}
