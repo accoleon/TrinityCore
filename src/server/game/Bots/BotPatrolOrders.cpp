@@ -89,7 +89,7 @@ namespace
     constexpr uint32 GATHER_WAIT_MS = 12000;
     /// `DrawHolds` of a pack that is brought back: the longest wait (a patrol that joins costs the party its whole fight, twice as long), how far
     /// from its creature the tank draws it, how long it stands there until the pack is on it, and the slower pace the walk is tested at too.
-    constexpr uint32 FETCH_WAIT_MS = 40000;
+    constexpr uint32 FETCH_WAIT_MS = 15000;
     constexpr float FETCH_DRAW_YD = 40.0f;
     constexpr float FETCH_DRAW_SEC = 4.0f;
     constexpr float FETCH_SLOW_SHARE = 0.85f;
