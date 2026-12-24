@@ -190,3 +190,9 @@ Kilcex 92948 {256403: '1/1'}  skip2  | hop_failed from map 2771 (1881, 633, -184
 Kilcfx 93095 {254253: '1/1'} turned_in   
 Kilcgx 93180 {257953: '1/1', 258013: '1/1', 257946: '6/6', 257945: '4/4', 265341: '20/20'} turned_in skip2  
 ```
+
+## Swamp water (swamp.stage)
+
+Slice i2105e, build aedc42413deb. Bots in LiquidType 952 (Harandar) and 1225 (Zul'Aman): no environmental damage. Quest 91381
+turned in without a death (three deaths in lava before). Control in LiquidType 7 (Slow Magma): 32 lava ticks, 3 deaths. The
+navmesh tiles report their former magma polygons as water (`magma polys that are water N` in Server.log).

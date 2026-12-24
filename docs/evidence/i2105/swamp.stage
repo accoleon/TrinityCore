@@ -1,0 +1,24 @@
+# Swamp water is water: 91381 at the bottom of a Harandar lake (LiquidType 952), a Zul'Aman pool (1225), and lava as the control.
+defaults
+  goal questing
+
+bot Swampax human male paladin retribution 87
+  gear provision dps
+  quest 91381 held
+  at 2694 -841.9 113.8 1152.7
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Harandar (Full Zone)" step 301
+
+bot Swampbx human male paladin retribution 87
+  gear provision dps
+  goal none
+  at 2694 -844.9 113.0 1116.2
+
+bot Swampcx human male paladin retribution 87
+  gear provision dps
+  goal none
+  at 0 5038.8 -7952.5 -0.9
+
+bot Swampex human male paladin retribution 87
+  gear provision dps
+  goal none
+  at 0 -7900 -1300 124
