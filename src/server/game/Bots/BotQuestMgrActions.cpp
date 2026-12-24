@@ -10083,10 +10083,12 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
             for (std::size_t i = 0; i < creditors.size(); ++i)
             {
                 uint32 const entry = creditors[i];
-                // A spawned one in sight answers for itself; otherwise its template's faction and flags do.
+                // A spawned one in sight answers for itself; otherwise its template's faction and flags do. One another
+                // player fights is prey too: the hunt goes on to the next.
                 bool fightable = false;
                 if (Creature* const seen = seenCreditors[i])
-                    fightable = BotTargetMgr::IsFightable(bot, seen, nullptr, &creditors);
+                    fightable = BotTargetMgr::IsFightable(bot, seen, nullptr, &creditors)
+                        || (!seen->GetTapList().empty() && !seen->isTappedBy(bot) && bot->IsValidAttackTarget(seen));
                 else if (CreatureTemplate const* const info = sObjectMgr->GetCreatureTemplate(entry))
                 {
                     FactionTemplateEntry const* const mine = bot->GetFactionTemplateEntry();

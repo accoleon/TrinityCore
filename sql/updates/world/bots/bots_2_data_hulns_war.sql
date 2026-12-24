@@ -120,3 +120,8 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (97891, 0, 1, 0, 61, 0, 0, 62, 1220, 7, 4062, 4326, 675.6, 3.8, 'Unng Ak - Linked - Teleport to Thunder Totem'),
 (97903, 0, 0, 1, 62, 99980002, 0, 72, 0, 7, 0, 0, 0, 0, 'Jarod Shadowsong - On gossip option selected - Close gossip'),
 (97903, 0, 1, 0, 61, 0, 0, 62, 1220, 7, 4062, 4326, 675.6, 3.8, 'Jarod Shadowsong - Linked - Teleport to Thunder Totem');
+
+-- The dead of the map (zone 7838) rise at its own graveyard.
+DELETE FROM `graveyard_zone` WHERE `ID`=5134 AND `GhostZone`=7838;
+INSERT INTO `graveyard_zone` (`ID`, `GhostZone`, `Comment`) VALUES
+(5134, 7838, 'Huln''s War');
