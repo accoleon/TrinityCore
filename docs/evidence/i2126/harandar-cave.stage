@@ -1,0 +1,15 @@
+# Three questing paladins on the guide's cave step, one at the spot the walk stops under the falls.
+template Falls
+  level 86
+  quest 91088 complete
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Harandar (Full Zone)" step 252
+  goal questing
+
+bot Fallsa human male paladin retribution from Falls
+  at 2694 1154.93 -678.67 1191.41
+
+bot Fallsb human female paladin retribution from Falls
+  at 2694 1154.93 -678.67 1191.41
+
+bot Fallsc human male paladin retribution from Falls
+  at creature 245639

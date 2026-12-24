@@ -526,6 +526,8 @@ public:
     /// navmesh flood from the target's polygon (150 yd, 512 polygons), else the nearest on the other headings around the
     /// target within 60 yd; open sky over it, a navmesh polygon under it and a navmesh walk from it that reaches the target.
     /// A target whose piece of navmesh has none is landed for at the near mouth of a `drop` or `walk` link onto that piece.
+    /// A piece with neither is landed for at its mouth under a high overhang: 40 yd clear above, and a clear level line out to
+    /// open sky.
     /// False (with \a why) when there is none, or when the flood walked the target's whole piece without one and no link enters it.
     /// The map's grids around the target are loaded first. TryFlyTo and the `.bots flyplan` dry run use it.
     /// \a reject (when set) refuses a candidate point (x, y, ground z) besides those rules (a threat's reach over it);

@@ -1547,6 +1547,11 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
     // A flood that stops at its caps without one (a cavern under a mountain, whose mouth lies farther than FLOOD_YD of walk
     // from the target) is run again over WIDE_FLOOD_YD and WIDE_FLOOD_POLYS on a query of its own, whose node pool holds
     // that many polygons (the map's shared query holds 1024).
+    // A piece with no open sky and no link onto it is flooded once more for a mouth under a high overhang (a cave's ledge
+    // behind a waterfall, a rock arch far over it): there a model more than OPEN_SKY_YD over the floor is no roof, and the
+    // polygon is a landing only with a clear level line from it out to open sky (CoverGates), so a high-ceilinged cavern
+    // stays cut off. At most OVERHANG_GATE_CHECKS polygons are asked for that line.
+    constexpr uint32 OVERHANG_GATE_CHECKS = 16;
     constexpr int FLOOD_POLYS = 512;
     constexpr float WIDE_FLOOD_YD = 600.0f;
     constexpr int WIDE_FLOOD_POLYS = 8192;
@@ -1589,8 +1594,8 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
             return false;
         };
         // One flood over \a radius and \a maxPolys on \a q: true with the landing in ex/ey/ez and \a why; \a capped tells
-        // whether it stopped at its caps; its tally goes to floodTally.
-        auto flood = [&](dtNavMeshQuery const* q, float radius, int maxPolys, bool& capped) -> bool
+        // whether it stopped at its caps; its tally goes to floodTally. \a overhang: the landings under a high overhang.
+        auto flood = [&](dtNavMeshQuery const* q, float radius, int maxPolys, bool& capped, bool overhang) -> bool
         {
             auto const started = std::chrono::steady_clock::now();
             std::vector<dtPolyRef> polys(maxPolys);
@@ -1605,7 +1610,7 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
             float reach = 0.0f;
             for (int i = 0; i < count; ++i)
                 reach = std::max(reach, cost[i]);
-            uint32 fCovered = 0, fRoofed = 0, fIndoor = 0, fNoFly = 0, fRejected = 0, fClosed = 0;
+            uint32 fCovered = 0, fRoofed = 0, fIndoor = 0, fNoFly = 0, fRejected = 0, fClosed = 0, fNoGate = 0, gateChecks = 0;
             dtNavMesh const* const mesh = q->getAttachedNavMesh();
             int found = -1;
             float fx = 0.0f, fy = 0.0f, fz = 0.0f;
@@ -1624,7 +1629,9 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
                 if (dtStatusFailed(q->closestPointOnPoly(polys[i], centroid, on, nullptr)))
                     continue;
                 float const px = on[2], py = on[0], floor = on[1];
-                float const top = BotSteer::TopSurface(map, ps, px, py, floor);
+                float const top = overhang
+                    ? std::max(map->GetHeight(ps, px, py, floor + FLOOD_FLOOR_YD, true, 2.0f * FLOOD_FLOOR_YD), map->GetGridHeight(ps, px, py))
+                    : BotSteer::TopSurface(map, ps, px, py, floor);
                 if (!(top > INVALID_HEIGHT) || std::fabs(top - floor) > FLOOD_FLOOR_YD)
                 {
                     ++fCovered;
@@ -1645,6 +1652,16 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
                 {
                     ++fNoFly;
                     continue;
+                }
+                if (overhang)
+                {
+                    std::string gateTally;
+                    if (gateChecks >= OVERHANG_GATE_CHECKS || (++gateChecks, CoverGates(map, ps, G3D::Vector3(px, py, top), approach,
+                        std::max(bot->GetCollisionHeight(), 2.0f), gateTally).empty()))
+                    {
+                        ++fNoGate;
+                        continue;
+                    }
                 }
                 float at[3] = { 0.0f, 0.0f, 0.0f };
                 dtPolyRef const landingRef = wayOut ? 0 : landingPoly(q, px, py, top, at);
@@ -1672,8 +1689,8 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
             }
             long long const us = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - started).count();
             floodTally = fmt::format("{}flood {} polygons{} within {:.0f} yd, walk reach {:.0f} yd, covered {}, roofed {}, indoor {}, "
-                "no-fly {}, no way back {}, rejected {}, {} us", floodTally.empty() ? "" : floodTally + "; wide ", count, capped ? " (capped)" : "", radius,
-                reach, fCovered, fRoofed, fIndoor, fNoFly, fClosed, fRejected, us);
+                "no-fly {}, no line out {}, no way back {}, rejected {}, {} us", overhang ? "high overhang " : floodTally.empty() ? "" : floodTally + "; wide ", count,
+                capped ? " (capped)" : "", radius, reach, fCovered, fRoofed, fIndoor, fNoFly, fNoGate, fClosed, fRejected, us);
             if (found < 0)
                 return false;
             ex = fx;
@@ -1689,7 +1706,7 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
         {
             floodTally.clear();
             bool capped = false;
-            if (flood(query, FLOOD_YD, FLOOD_POLYS, capped))
+            if (flood(query, FLOOD_YD, FLOOD_POLYS, capped, false))
                 return true;
             if (capped)
             {
@@ -1700,7 +1717,7 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
                 query = BotSteer::NavQuery(map, ps, x, y);
                 if (wide && query && dtStatusSucceed(wide->init(query->getAttachedNavMesh(), WIDE_FLOOD_POLYS)))
                 {
-                    if (flood(wide.get(), WIDE_FLOOD_YD, WIDE_FLOOD_POLYS, capped))
+                    if (flood(wide.get(), WIDE_FLOOD_YD, WIDE_FLOOD_POLYS, capped, false))
                         return true;
                 }
                 else
@@ -1709,7 +1726,13 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
             if (!capped)
             {
                 why = fmt::format("the target's navmesh is cut off from open sky: {} (approach line: {})", floodTally, tally());
-                return linkMouth();
+                if (linkMouth())
+                    return true;
+                bool overhangCapped = false;
+                if (flood(query, FLOOD_YD, FLOOD_POLYS, overhangCapped, true))
+                    return true;
+                why += fmt::format("; {}", floodTally);
+                return false;
             }
         }
     }
