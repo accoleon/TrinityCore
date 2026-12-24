@@ -4403,22 +4403,8 @@ bool BotQuestMgr::CreditGameObjectObjective(Player* bot, State& state, uint32 qu
     // An Allow Multi-Interact goober is used once per player (GameObject::Use leaves it active for that user
     // alone): the next use is the nearest spawn this bot has not used for the quest. With none in reach the step
     // holds rather than re-using a spent one.
-    if (state.UsedGooberQuest != questId)
-    {
-        state.UsedGooberQuest = questId;
-        state.UsedGoobers.clear();
-    }
-    auto multiInteract = [](GameObject const* candidate)
-    {
-        GameObjectTemplate const* info = candidate->GetGOInfo();
-        return info->type == GAMEOBJECT_TYPE_GOOBER && info->goober.AllowMultiInteract;
-    };
-    auto spentForBot = [bot, &state, &multiInteract](GameObject const* candidate)
-    {
-        return multiInteract(candidate) && (candidate->GetGoStateFor(bot->GetGUID()) != GO_STATE_READY
-            || std::ranges::find(state.UsedGoobers, candidate->GetGUID()) != state.UsedGoobers.end());
-    };
-    if (go && spentForBot(go))
+    ResetUsedGoobers(state, questId);
+    if (go && IsSpentGoober(bot, state, go))
         go = nullptr;
 
     if (!go)
@@ -4432,7 +4418,7 @@ bool BotQuestMgr::CreditGameObjectObjective(Player* bot, State& state, uint32 qu
             {
                 if (!candidate->isSpawned() || !bot->InSamePhase(candidate))
                     continue;
-                if (spentForBot(candidate))
+                if (IsSpentGoober(bot, state, candidate))
                 {
                     anySpent = true;
                     continue;
@@ -4534,8 +4520,6 @@ bool BotQuestMgr::CreditGameObjectObjective(Player* bot, State& state, uint32 qu
         state.GameObjectUseMs = getMSTime();
         BotReportGameObjectUse(bot, go);
         SelectGameObjectGossipOption(bot, go, gossipOptionId, questId, gossipOptionText);
-        if (multiInteract(go) && GetQuestObjectiveTotal(bot, questId) != before)
-            state.UsedGoobers.push_back(go->GetGUID());
     }
 
     // Re-read the progress: Use() may have credited the objective (the goober
@@ -4577,6 +4561,127 @@ bool BotQuestMgr::CreditGameObjectObjective(Player* bot, State& state, uint32 qu
         }
     }
 
+    if (faithful)
+        MarkGooberUsed(state, go);
+
+    return true;
+}
+
+void BotQuestMgr::ResetUsedGoobers(State& state, uint32 questId)
+{
+    if (state.UsedGooberQuest == questId)
+        return;
+    state.UsedGooberQuest = questId;
+    state.UsedGoobers.clear();
+    state.UsedGooberSpots.clear();
+    state.NextGooberSpawnStep = UINT32_MAX;
+}
+
+namespace
+{
+    constexpr float GOOBER_SPOT_MATCH_YD = 2.0f;
+
+    bool IsMultiInteractGoober(GameObjectTemplate const* info)
+    {
+        return info && info->type == GAMEOBJECT_TYPE_GOOBER && info->goober.AllowMultiInteract;
+    }
+}
+
+bool BotQuestMgr::IsSpentGoober(Player const* bot, State const& state, GameObject const* go)
+{
+    return IsMultiInteractGoober(go->GetGOInfo())
+        && (go->GetGoStateFor(bot->GetGUID()) != GO_STATE_READY
+            || std::ranges::find(state.UsedGoobers, go->GetGUID()) != state.UsedGoobers.end()
+            || std::ranges::any_of(state.UsedGooberSpots, [go](Position const& spot)
+                { return go->GetExactDist(spot) <= GOOBER_SPOT_MATCH_YD; }));
+}
+
+void BotQuestMgr::MarkGooberUsed(State& state, GameObject const* go)
+{
+    if (!IsMultiInteractGoober(go->GetGOInfo()))
+        return;
+    state.UsedGoobers.push_back(go->GetGUID());
+    state.UsedGooberSpots.push_back(go->GetPosition());
+}
+
+bool BotQuestMgr::FindUnusedGooberSpawn(Player const* bot, State const& state, uint32 entry, Position& spawn)
+{
+    constexpr float GOOBER_SPAWN_WALK_YD = 500.0f;
+    float best = GOOBER_SPAWN_WALK_YD;
+    bool found = false;
+    for (BotWorldIndex::SpawnPos const& each : BotWorldIndex::GameObjectSpawns(entry))
+    {
+        if (each.Map != bot->GetMapId())
+            continue;
+        Position const at(each.X, each.Y, each.Z);
+        float const dist = bot->GetExactDist(at);
+        if (dist > best || std::ranges::any_of(state.UsedGooberSpots, [&at](Position const& spot)
+            { return at.GetExactDist(spot) <= GOOBER_SPOT_MATCH_YD; }))
+            continue;
+        best = dist;
+        spawn = at;
+        found = true;
+    }
+    return found;
+}
+
+bool BotQuestMgr::HuntsUnusedGooberSpawns(Player const* bot, State const& state, BotGuideStep const& step)
+{
+    Position spawn;
+    return step.Action == BotGuideAction::Click && step.GameObjectId && step.QuestId
+        && state.UsedGooberQuest == step.QuestId && !state.UsedGoobers.empty()
+        && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_INCOMPLETE
+        && IsMultiInteractGoober(sObjectMgr->GetGameObjectTemplate(step.GameObjectId))
+        && FindUnusedGooberSpawn(bot, state, step.GameObjectId, spawn);
+}
+
+GameObject* BotQuestMgr::FindUnspentGoober(Player* bot, State const& state, uint32 entry)
+{
+    std::list<GameObject*> candidates;
+    bot->GetGameObjectListWithEntryInGrid(candidates, entry, BOT_GAMEOBJECT_SEARCH_RANGE);
+    GameObject* nearest = nullptr;
+    for (GameObject* candidate : candidates)
+        if (candidate->isSpawned() && bot->InSamePhase(candidate) && !candidate->IsInvisibleDueToDespawn(bot)
+            && !IsSpentGoober(bot, state, candidate) && (!nearest || bot->GetDistance(candidate) < bot->GetDistance(nearest)))
+            nearest = candidate;
+    return nearest;
+}
+
+bool BotQuestMgr::WalkToUnusedGooberSpawn(Player* bot, State& state, uint32 questId, uint32 entry)
+{
+    // A spawn walked up to with nothing usable there (another phase, not spawned) is visited.
+    constexpr float GOOBER_SPAWN_VISIT_YD = 10.0f;
+
+    if (state.UsedGooberSpots.empty())
+        return false;
+
+    auto const visited = [&state](Position const& at)
+    {
+        return std::ranges::any_of(state.UsedGooberSpots, [&at](Position const& spot)
+            { return at.GetExactDist(spot) <= GOOBER_SPOT_MATCH_YD; });
+    };
+    bool walking = state.NextGooberSpawnStep == state.Step && !visited(state.NextGooberSpawn);
+    if (walking && bot->GetExactDist(state.NextGooberSpawn) <= GOOBER_SPAWN_VISIT_YD)
+    {
+        state.UsedGooberSpots.push_back(state.NextGooberSpawn);
+        walking = false;
+    }
+    if (!walking)
+    {
+        Position spawn;
+        if (!FindUnusedGooberSpawn(bot, state, entry, spawn))
+            return false;
+        // A group of bound rows changes the step while the walk stays the same one.
+        if (state.NextGooberSpawnStep == UINT32_MAX || spawn.GetExactDist(state.NextGooberSpawn) > GOOBER_SPOT_MATCH_YD)
+            InteractEv("click", bot, state, entry, ObjectGuid::Empty, questId, "next_unused_spawn")
+                .Real("x", spawn.GetPositionX()).Real("y", spawn.GetPositionY()).Real("z", spawn.GetPositionZ())
+                .UInt("used", uint32(state.UsedGoobers.size())).Emit();
+        state.NextGooberSpawn = spawn;
+        state.NextGooberSpawnStep = state.Step;
+    }
+
+    WalkToTarget(bot, state, state.NextGooberSpawn.GetPositionX(), state.NextGooberSpawn.GetPositionY(),
+        state.NextGooberSpawn.GetPositionZ());
     return true;
 }
 
@@ -5430,17 +5535,14 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
         if (bot->GetExactDist2d(x, y) <= BOT_GAMEOBJECT_SEARCH_RANGE + BOT_OBJECTIVE_OBJECT_RANGE)
         {
             // An Allow Multi-Interact goober is used once per player, as on a `click` step (State::UsedGoobers).
-            if (state.UsedGooberQuest != step.QuestId)
-            {
-                state.UsedGooberQuest = step.QuestId;
-                state.UsedGoobers.clear();
-            }
+            ResetUsedGoobers(state, step.QuestId);
             go = FindSpellCreditGameObject(bot, spawnless, x, y, BOT_OBJECTIVE_OBJECT_RANGE, state.UsedGoobers);
             // Every object in reach is used and the objective is still open (fewer objects than credits, or the quest
             // taken again): a new round over the same objects.
             if (!go && !state.UsedGoobers.empty())
             {
                 state.UsedGoobers.clear();
+                state.UsedGooberSpots.clear();
                 go = FindSpellCreditGameObject(bot, spawnless, x, y, BOT_OBJECTIVE_OBJECT_RANGE, state.UsedGoobers);
             }
         }
@@ -5689,9 +5791,8 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
         return false;
     }
 
-    if (GameObjectTemplate const* info = go->GetGOInfo(); spellCredit && info->type == GAMEOBJECT_TYPE_GOOBER
-        && info->goober.AllowMultiInteract)
-        state.UsedGoobers.push_back(go->GetGUID());
+    if (spellCredit)
+        MarkGooberUsed(state, go);
 
     InteractEv("use", bot, state, go->GetEntry(), go->GetGUID(), step.QuestId, "credited").Str("kind", "spawnless_objective")
         .UInt("gameobject", go->GetEntry()).UInt("total_from", before).UInt("total_to", GetQuestObjectiveTotal(bot, step.QuestId)).Emit();
@@ -10656,7 +10757,7 @@ GameObject* BotQuestMgr::PickClickObject(Player* bot, std::vector<uint32> const&
         if (objectiveFilled(go))
             return true;
         // A multi-interact goober this bot used for the quest takes no second use, whatever state it shows.
-        if (state && state->UsedGooberQuest == questId && std::ranges::find(state->UsedGoobers, go->GetGUID()) != state->UsedGoobers.end())
+        if (state && state->UsedGooberQuest == questId && IsSpentGoober(bot, *state, go))
             return true;
         if (go->GetGoStateFor(bot->GetGUID()) == GO_STATE_READY)
             return false;
@@ -10986,6 +11087,18 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
     else
         havePoint = FindGameObjectSpawn(bot, step.GameObjectId, x, y, z);
 
+    // With the quest's GAMEOBJECT objective open, a multi-interact goober spent for this bot is no walk target while an
+    // unused one is left.
+    uint32 openObjectEntry = 0;
+    bool const usesOncePerSpawn = step.QuestId && IsMultiInteractGoober(sObjectMgr->GetGameObjectTemplate(step.GameObjectId))
+        && FindIncompleteGameObjectObjective(bot, step.QuestId, openObjectEntry);
+    if (usesOncePerSpawn)
+        ResetUsedGoobers(state, step.QuestId);
+    auto const spentGoober = [&](GameObject const* candidate)
+    {
+        return usesOncePerSpawn && IsSpentGoober(bot, state, candidate);
+    };
+
     // A live instance of the named object, kept across ticks like every other
     // target. The search is the same one the objective paths use, so the object
     // cannot be missed just because the walk stopped a few yards short.
@@ -10993,7 +11106,7 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
     if (!state.GameObjectTarget.IsEmpty())
     {
         go = ObjectAccessor::GetGameObject(*bot, state.GameObjectTarget);
-        if (go && go->GetEntry() != step.GameObjectId)
+        if (go && (go->GetEntry() != step.GameObjectId || spentGoober(go)))
             go = nullptr;
     }
 
@@ -11085,7 +11198,7 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
         for (GameObject* each : near)
             if (each->IsWithinDistInMap(bot) && each->isSpawned() && !each->IsInvisibleDueToDespawn(bot)
                 && each->InSamePhase(bot) && BotLootMgr::ChestOpenableBy(bot, each) && !lootSpent(each)
-                && each->GetGoStateFor(bot->GetGUID()) == GO_STATE_READY && (!go || bot->GetDistance(each) < bot->GetDistance(go)))
+                && each->GetGoStateFor(bot->GetGUID()) == GO_STATE_READY && !spentGoober(each) && (!go || bot->GetDistance(each) < bot->GetDistance(go)))
                 go = each;
     }
 
@@ -11094,11 +11207,20 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
     if (!go)
         if (ObjectGuid const planned = BotTargetMgr::ApproachPick(state.Layer, TargetHintKey(state, &step)); planned.IsGameObject())
             if (GameObject* pick = ObjectAccessor::GetGameObject(*bot, planned); pick && pick->GetEntry() == step.GameObjectId
-                && pick->isSpawned() && !pick->IsInvisibleDueToDespawn(bot) && pick->InSamePhase(bot) && BotLootMgr::ChestOpenableBy(bot, pick) && !lootSpent(pick))
+                && pick->isSpawned() && !pick->IsInvisibleDueToDespawn(bot) && pick->InSamePhase(bot) && BotLootMgr::ChestOpenableBy(bot, pick) && !lootSpent(pick) && !spentGoober(pick))
                 go = pick;
 
     if (!go)
+    {
         go = bot->FindNearestGameObject(step.GameObjectId, BOT_GAMEOBJECT_SEARCH_RANGE, true);
+        if (usesOncePerSpawn && (!go || spentGoober(go)))
+        {
+            if (GameObject* unspent = FindUnspentGoober(bot, state, step.GameObjectId))
+                go = unspent;
+            else if (WalkToUnusedGooberSpawn(bot, state, step.QuestId, step.GameObjectId))
+                return;
+        }
+    }
 
     // A chest this step entry already emptied is not walked back to: the nearest unspent source of the item it was
     // looted for becomes the destination, and is held.

@@ -1031,6 +1031,12 @@ private:
         // uses once: the core's per-player state of a spawn that never despawns lapses at the next update).
         std::vector<ObjectGuid> UsedGoobers;
         uint32 UsedGooberQuest = 0;
+        // The places of those uses, and of spawns walked up to that offer nothing usable: a spawn keeps its place when
+        // its grid loads again under a new guid.
+        std::vector<Position> UsedGooberSpots;
+        // The unused spawn a `click` row walks to, and the step that chose it.
+        Position NextGooberSpawn;
+        uint32 NextGooberSpawnStep = UINT32_MAX;
         uint32 LastPaidGossipMs = 0;
         // The turn-in whose reward window a client is shown: since when the bot stands at the ender, and when the window opened (0 = not yet).
         uint32 RewardShownQuest = 0;
@@ -1749,6 +1755,19 @@ private:
     static void ClearHuntPoints(State& state);
     /// The step's bound group left an empty hunt point for another one on the bot's side of the map.
     static bool HuntsAwayFromPoint(Player const* bot, State const& state);
+    // Allow Multi-Interact goobers, each used once per player for a quest. The lists belong to one quest at a time.
+    static void ResetUsedGoobers(State& state, uint32 questId);
+    static bool IsSpentGoober(Player const* bot, State const& state, GameObject const* go);
+    static void MarkGooberUsed(State& state, GameObject const* go);
+    // The nearest spawn of `entry` on the bot's map, within reach of a walk, that the bot has not used or visited.
+    static bool FindUnusedGooberSpawn(Player const* bot, State const& state, uint32 entry, Position& spawn);
+    // A `click` row that has used a goober of its entry, with its objective open and an unused spawn left: the row's
+    // work is at the spawns, not at its guide point.
+    static bool HuntsUnusedGooberSpawns(Player const* bot, State const& state, BotGuideStep const& step);
+    // The nearest usable goober of `entry` in search range that is not spent for this bot.
+    static GameObject* FindUnspentGoober(Player* bot, State const& state, uint32 entry);
+    // Walks to the next unused spawn of `entry`. False with nothing used yet, or with no unused spawn left.
+    bool WalkToUnusedGooberSpawn(Player* bot, State& state, uint32 questId, uint32 entry);
     /// The creature \a guid was spell-clicked in vain several times and is left alone for a while.
     static bool SpellClickIsSpent(State const& state, ObjectGuid const& guid);
     /// \a creature is a better spell-click target than \a best: the nearer one, but the one the bot is on its way to stays

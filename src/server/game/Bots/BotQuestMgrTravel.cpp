@@ -5979,7 +5979,7 @@ void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const&
 
     // A bound group that hunts at another point than the row's own, or whose own objective is full while the step's other
     // one is open, plans no trip back to the row's point.
-    if (HuntsAwayFromPoint(bot, state) || BoundOtherObjectiveOpen(bot, step))
+    if (HuntsAwayFromPoint(bot, state) || BoundOtherObjectiveOpen(bot, step) || HuntsUnusedGooberSpawns(bot, state, step))
         return;
 
     // An objective row whose own objective nothing in the world data credits plans no trip: its action credits it at
