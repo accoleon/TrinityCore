@@ -466,3 +466,20 @@ TEST_CASE("Among creatures that stand side by side the whole way is weighed, not
         CHECK(step->X == 4980.0f);
     }
 }
+
+TEST_CASE("BotGroundWalk: a walk whose end lies in lasting ground ends beside it", "[bots][groundwalk]")
+{
+    std::vector<Disk> const disks{ { 0.0f, 0.0f, 4.0f }, { 5.0f, 0.0f, 4.0f } };
+    // A dry end is kept.
+    auto const kept = DryPlace(20.0f, 0.0f, -10.0f, 0.0f, disks, 12.0f);
+    REQUIRE(kept.has_value());
+    CHECK(kept->first == 20.0f);
+    // In the ground: the nearest dry place, on the walker's side.
+    auto const aside = DryPlace(0.0f, 0.0f, -10.0f, 0.0f, disks, 12.0f);
+    REQUIRE(aside.has_value());
+    CHECK_FALSE(Covered(aside->first, aside->second, disks));
+    CHECK(aside->first < -4.0f);
+    CHECK(std::hypot(aside->first, aside->second) <= 5.5f);
+    // Nothing dry within reach.
+    CHECK_FALSE(DryPlace(0.0f, 0.0f, -10.0f, 0.0f, { { 0.0f, 0.0f, 30.0f } }, 12.0f).has_value());
+}

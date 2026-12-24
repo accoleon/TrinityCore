@@ -128,7 +128,7 @@ when knows(1822) and in_combat and victim and (has_aura(102547) or has_aura(5215
 # step 7: 274837 Feral Frenzy (5 combo points over its channel: cast at 2 or fewer, as SimulationCraft's Feral list does).
 # With the Frantic Frenzy talent the core casts this row as Frantic Frenzy 1243807 (a spell override), so it is held as the
 # Frantic Frenzy row below is: for the stacked pack and a target in melee reach.
-when knows(274837) and self_level >= 10 and ready(274837) and in_combat and victim and pack_stacked(8, 70) and target_distance <= 5 and (power(4) <= 2 or (knows(1243807) and own_aura_up(5217) and target_enemies_within(8) >= 2)) -> cast 274837 victim
+when knows(274837) and self_level >= 10 and ready(274837) and in_combat and victim and pack_stacked(8, 70) and target_distance <= 5 and (power(4) <= 2 or (knows(1243807) and own_aura_up(5217) and target_enemies_within(8) >= 2)) and (target_enemies_within(8) < 3 or not knows(5217) or own_aura_up(5217) or cd_remaining(5217) > 10000) -> cast 274837 victim
 # step 8: 1243807 Frantic Frenzy
 # Frantic Frenzy waits for the chained gather's pack to stack (`pack_stacked(8, 70)`):
 # its five strikes each claw every enemy within 8 yd of the struck one, so it goes on the collapsed pack at the stand (the
@@ -137,7 +137,8 @@ when knows(274837) and self_level >= 10 and ready(274837) and in_combat and vict
 # the strikes then miss a target 20-60 yd away (every i1903bw/i1903by stand cast: 0 hits).
 # SimulationCraft's cooldown list casts it inside Tiger's Fury on two or more enemies, else at 2 combo points or fewer (its
 # strikes award 5): the reference casts it 1.4 s after Tiger's Fury at its first stand, into 14 creatures.
-when knows(1243807) and self_level >= 10 and ready(1243807) and in_combat and victim and pack_stacked(8, 70) and target_distance <= 5 and (power(4) <= 2 or (own_aura_up(5217) and target_enemies_within(8) >= 2)) -> cast 1243807 victim
+# On three or more enemies it waits up to 10 s for Tiger's Fury, so that its strikes and bleeds land inside it.
+when knows(1243807) and self_level >= 10 and ready(1243807) and in_combat and victim and pack_stacked(8, 70) and target_distance <= 5 and (power(4) <= 2 or (own_aura_up(5217) and target_enemies_within(8) >= 2)) and (target_enemies_within(8) < 3 or not knows(5217) or own_aura_up(5217) or cd_remaining(5217) > 10000) -> cast 1243807 victim
 # step 9: 391528 Convoke the Spirits (inside Tiger's Fury)
 when knows(391528) and self_level >= 48 and ready(391528) and in_combat and victim and has_aura(5217) -> cast 391528 victim
 # The finishers wait for 5 combo points (power 4), as SimulationCraft's Feral list spends them; Ferocious Bite also goes

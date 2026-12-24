@@ -231,6 +231,8 @@ namespace BotPullChainRules
     /// How long a member waits at the rim of lasting ground that closes its way behind the puller before it crosses: the puller is a second's
     /// walk further every second, and one that stays is out of the healer's reach, or is the healer.
     constexpr uint32 GROUND_HOLD_MS = 1500;
+    /// A wait point or stand that lies in lasting ground is taken up to this far beside it.
+    constexpr float GROUND_ASIDE_YD = 12.0f;
 
     /// Whether the member's next step begins now: it does not walk (\a walking), or the step under way ends in \a leftYd and the next one,
     /// \a nextYd from it, goes on beyond. A step begun only once the last one ended stops the member at every trail point.

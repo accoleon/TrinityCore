@@ -1,0 +1,55 @@
+aa incense at s before/after [None, -19.0] spirit first hit key s log/before/after [31.6, 45.6, 43.6]
+   Warrior-Arms     log  63.4 before  41.3 (0.65) after  51.2 (0.81)
+   Rogue-Outlaw     log  62.1 before  47.6 (0.77) after  34.5 (0.56)
+   Druid-Feral      log  81.0 before  68.2 (0.84) after  72.1 (0.89)
+   Monk-Brewmaster  log  31.0 before  26.6 (0.86) after  33.6 (1.08)
+ab incense at s before/after [None, -4.2] spirit first hit key s log/before/after [28.1, 48.9, 27.8]
+   Warrior-Arms     log  56.4 before  32.4 (0.58) after  42.7 (0.76)
+   Rogue-Outlaw     log  58.1 before  38.3 (0.66) after   1.4 (0.02)
+   Druid-Feral      log  78.0 before  61.8 (0.79) after  58.8 (0.75)
+   Monk-Brewmaster  log  27.5 before  22.3 (0.81) after  25.4 (0.93)
+ac incense at s before/after [9.8, 29.5] spirit first hit key s log/before/after [28.5, 18.2, 19.8]
+   Warrior-Arms     log  80.8 before  67.6 (0.84) after  78.0 (0.97)
+ad incense at s before/after [None, None] spirit first hit key s log/before/after [36.2, 32.2, 28.9]
+   Warrior-Arms     log  47.3 before  29.5 (0.62) after  42.7 (0.90)
+ae incense at s before/after [112.8, -4.0] spirit first hit key s log/before/after [38.5, 29.7, 32.4]
+   Warrior-Arms     log  46.1 before  44.2 (0.96) after   8.9 (0.19)
+af incense at s before/after [113.2, None] spirit first hit key s log/before/after [29.3, 32.2, 30.5]
+   Warrior-Arms     log  42.1 before  43.4 (1.03) after  35.4 (0.84)
+ag incense at s before/after [None, 101.0] spirit first hit key s log/before/after [34.0, 31.9, 31.0]
+   Warrior-Arms     log  57.6 before  42.1 (0.73) after  46.5 (0.81)
+Warrior-Arms median before 0.73 after 0.81, worst after 0.19
+Rogue-Outlaw median before 0.71 after 0.29, worst after 0.02
+Druid-Feral median before 0.82 after 0.82, worst after 0.75
+Monk-Brewmaster median before 0.84 after 1.00, worst after 0.93
+bladestorms: creatures in 8 yd at 0..4 s
+before seconds with under half the pack in reach 26 of 145
+   aa 5.1 [(16, 17), (16, 17), (17, 17), (17, 18), (17, 18)]
+   aa 20.6 [(13, 13), (13, 13), (13, 13), (13, 13), (13, 13)]
+   aa 39.2 [(12, 13), (13, 13), (13, 13), (13, 14), (14, 14)]
+   aa 54.4 [(11, 13), (13, 14), (13, 14), (13, 14), (13, 14)]
+   aa 73.6 [(13, 13), (13, 13), (12, 12), (11, 11), (11, 11)]
+   ab 17.7 [(13, 16), (13, 16), (16, 17), (16, 17), (17, 17)]
+   ab 27.8 [(18, 18), (18, 18), (18, 18), (17, 17), (0, 16)]
+   ab 49.7 [(14, 14), (14, 14), (14, 14), (14, 14), (14, 14)]
+   ab 62.8 [(15, 15), (14, 15), (14, 15), (15, 15), (14, 15)]
+   ac 18.0 [(11, 12), (11, 12), (12, 12), (10, 12), (7, 13)]
+   ac 35.7 [(13, 13), (13, 13), (12, 13), (12, 13), (2, 13)]
+   ac 51.7 [(13, 13), (13, 13), (1, 13), (13, 13), (13, 13)]
+   ad 7.7 [(16, 17), (16, 17), (16, 17), (16, 17), (16, 17)]
+   ad 27.1 [(13, 13), (0, 13), (0, 13), (6, 13), (13, 13)]
+   ad 37.9 [(14, 14), (14, 14), (12, 14), (13, 14), (13, 14)]
+   ad 53.7 [(13, 14), (13, 13), (13, 13), (13, 13), (1, 13)]
+   ae 9.0 [(1, 2), (1, 2), (1, 1), (0, 1), (0, 0)]
+   ae 39.0 [(13, 14), (14, 14), (14, 14), (14, 14), (14, 14)]
+   ae 51.1 [(13, 13), (13, 13), (13, 13), (13, 13), (13, 13)]
+   af 4.4 [(7, 12), (10, 12), (10, 15), (9, 16), (14, 17)]
+   af 21.9 [(10, 13), (2, 13), (0, 13), (0, 13), (13, 13)]
+   af 39.8 [(14, 14), (14, 14), (13, 13), (13, 13), (0, 13)]
+   af 66.3 [(13, 14), (13, 14), (13, 14), (13, 14), (13, 14)]
+   ag 7.7 [(15, 18), (16, 18), (17, 18), (17, 18), (17, 18)]
+   ag 24.2 [(13, 13), (13, 13), (13, 13), (13, 13), (13, 13)]
+   ag 37.3 [(14, 14), (14, 14), (14, 14), (14, 14), (13, 13)]
+   ag 49.9 [(13, 13), (13, 13), (13, 13), (13, 13), (13, 13)]
+after seconds with under half the pack in reach 11 of 135
+storm_walk events (7,)

@@ -123,6 +123,10 @@ namespace BotGroundWalk
         return false;
     }
 
+    /// The place outside every one of \a disks nearest to (\a x, \a y), within \a maxYd of it, the one nearer to the walker at
+    /// (\a fromX, \a fromY) among equals: where a walk ends whose own end lies in lasting ground. None: all of it is covered.
+    std::optional<std::pair<float, float>> DryPlace(float x, float y, float fromX, float fromY, std::vector<Disk> const& disks, float maxYd);
+
     /// What a walk does about lasting ground on its way.
     enum class GroundLeg : uint8
     {

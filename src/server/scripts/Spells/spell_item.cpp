@@ -6055,22 +6055,31 @@ class spell_item_zuljins_guillotine_technique : public AuraScript
 };
 
 // 1306624 - Perfected Guillotine: "ricochet to a second nearby enemy, dealing $s2% of its damage and applying Venomfang to both
-// targets" (1291726 Bite of Zul'jan). The chained target takes 1291726 effect 1 percent; each target hit gets Venomfang 1306635.
+// targets" (1291726 Bite of Zul'jan). The chained target takes 1291726 effect 1 percent, raised by its own missing health
+// (1291728 effect 1) instead of the first target's; each target hit gets Venomfang 1306635.
 class spell_item_perfected_guillotine : public SpellScript
 {
     static constexpr uint32 SPELL_BITE_OF_ZULJAN = 1291726;
+    static constexpr uint32 SPELL_GUILLOTINE_TECHNIQUE = 1291728;
     static constexpr uint32 SPELL_VENOMFANG_DEBUFF = 1306635;
 
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_VENOMFANG_DEBUFF }) && ValidateSpellEffect({ { SPELL_BITE_OF_ZULJAN, EFFECT_1 } });
+        return ValidateSpellInfo({ SPELL_VENOMFANG_DEBUFF })
+            && ValidateSpellEffect({ { SPELL_BITE_OF_ZULJAN, EFFECT_1 }, { SPELL_GUILLOTINE_TECHNIQUE, EFFECT_1 } });
     }
 
     void CalculateDamage(SpellEffectInfo const& /*effectInfo*/, Unit const* victim, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
     {
-        if (victim == GetExplTargetUnit())
+        Unit const* first = GetExplTargetUnit();
+        if (victim == first)
             return;
         SpellInfo const* setBonus = sSpellMgr->AssertSpellInfo(SPELL_BITE_OF_ZULJAN, DIFFICULTY_NONE);
+        // The damage passed to the cast holds the first target's factor.
+        float const perMissingPct = sSpellMgr->AssertSpellInfo(SPELL_GUILLOTINE_TECHNIQUE, DIFFICULTY_NONE)->GetEffect(EFFECT_1).CalcValue(GetCaster());
+        auto const factor = [&](Unit const* target) { return 1.0f + perMissingPct * (100.0f - target->GetHealthPct()) / 100.0f; };
+        if (first)
+            pctMod *= factor(victim) / factor(first);
         pctMod *= setBonus->GetEffect(EFFECT_1).CalcValue(GetCaster()) / 100.0f;
     }
 

@@ -316,4 +316,33 @@ namespace BotGroundWalk
         std::sort(spots.begin(), spots.end(), [](ThrowSpot const& a, ThrowSpot const& b) { return a.Cost < b.Cost; });
         return spots;
     }
+
+    std::optional<std::pair<float, float>> DryPlace(float x, float y, float fromX, float fromY, std::vector<Disk> const& disks, float maxYd)
+    {
+        constexpr float RingYd = 1.0f;
+        constexpr int32 Points = 24;
+        if (!Covered(x, y, disks))
+            return std::pair(x, y);
+        for (float ring = RingYd; ring <= maxYd; ring += RingYd)
+        {
+            std::optional<std::pair<float, float>> best;
+            float bestYd = 0.0f;
+            for (int32 i = 0; i < Points; ++i)
+            {
+                float const angle = 2.0f * float(M_PI) * float(i) / float(Points);
+                float const px = x + ring * std::cos(angle), py = y + ring * std::sin(angle);
+                if (Covered(px, py, disks))
+                    continue;
+                float const yd = std::hypot(px - fromX, py - fromY);
+                if (!best || yd < bestYd)
+                {
+                    best = std::pair(px, py);
+                    bestYd = yd;
+                }
+            }
+            if (best)
+                return best;
+        }
+        return std::nullopt;
+    }
 }

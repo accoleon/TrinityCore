@@ -450,18 +450,17 @@ TEST_CASE("BotDungeonPrepRules: the party pulls on while one damage dealer runs 
 TEST_CASE("BotDungeonPrepRules: a member uses a boon it passes while the gather is drawn", "[bots][dungeonprep]")
 {
     using namespace BotDungeonPrepRules;
-    REQUIRE(BoonOnTheWay(true, true, 8.0f, -1.0f, false));
+    REQUIRE(BoonOnTheWay(true, true, 8.0f, false, false));
+    // The first incense lies 41 to 55 yd from the members while the puller draws the first gather.
+    REQUIRE(BoonOnTheWay(true, true, 55.0f, false, false));
+    // A use that came to nothing is tried again from beside the spawn only.
+    REQUIRE(BoonOnTheWay(true, true, 8.0f, false, true));
+    REQUIRE_FALSE(BoonOnTheWay(true, true, 29.0f, false, true));
     // Not from farther off, with a creature on it, once the pack stands, or on a run without a route.
-    REQUIRE_FALSE(BoonOnTheWay(true, true, 29.0f, -1.0f, false));
-    REQUIRE_FALSE(BoonOnTheWay(true, true, 8.0f, 0.0f, true));
-    REQUIRE_FALSE(BoonOnTheWay(true, false, 8.0f, 0.0f, false));
-    REQUIRE_FALSE(BoonOnTheWay(false, true, 8.0f, 0.0f, false));
-    // From farther off when the spawn lies on the way to the stand: the way from the Berry Bush over the first incense is 11 yd longer.
-    REQUIRE(BoonOnTheWay(true, true, 55.0f, 11.0f, false));
-    REQUIRE(BoonOnTheWay(true, true, 18.0f, 3.0f, false));
-    REQUIRE_FALSE(BoonOnTheWay(true, true, 55.0f, 40.0f, false));
-    REQUIRE_FALSE(BoonOnTheWay(true, true, 75.0f, 2.0f, false));
-    REQUIRE_FALSE(BoonOnTheWay(true, true, 55.0f, 11.0f, true));
+    REQUIRE_FALSE(BoonOnTheWay(true, true, 75.0f, false, false));
+    REQUIRE_FALSE(BoonOnTheWay(true, true, 8.0f, true, false));
+    REQUIRE_FALSE(BoonOnTheWay(true, false, 8.0f, false, false));
+    REQUIRE_FALSE(BoonOnTheWay(false, true, 8.0f, false, false));
 
     REQUIRE_FALSE(PassingBoonEnds(true, false, false, 3000, 1000));
     REQUIRE(PassingBoonEnds(true, false, true, 3000, 1000));

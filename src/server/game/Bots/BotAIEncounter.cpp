@@ -1119,6 +1119,24 @@ bool BotAI::InLastingGround(float x, float y) const
     return BotGroundWalk::Covered(x, y, ground);
 }
 
+void BotAI::EndOffGround(float& x, float& y, float& z, float maxYd) const
+{
+    std::vector<BotGroundWalk::Disk> ground = LastingGround(nullptr);
+    for (BotGroundWalk::Disk& disk : ground)
+        disk.Radius += BotHazard::CLOSE_RELEASE_MARGIN;
+    auto const place = BotGroundWalk::DryPlace(x, y, me->GetPositionX(), me->GetPositionY(), ground, maxYd);
+    if (!place || (place->first == x && place->second == y))
+        return;
+    constexpr float FloorYd = 3.0f;
+    float floor = z;
+    me->UpdateAllowedPositionZ(place->first, place->second, floor);
+    if (std::fabs(floor - z) > FloorYd)
+        return;
+    x = place->first;
+    y = place->second;
+    z = floor;
+}
+
 BotGroundWalk::GroundLeg BotAI::WalkPastGround(float& x, float& y, float& z, char const* caller, uint32 holdMaxMs)
 {
     using BotGroundWalk::GroundLeg;

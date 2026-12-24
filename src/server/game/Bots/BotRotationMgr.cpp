@@ -6386,3 +6386,12 @@ namespace
         return picked;
     }
 }
+
+Unit* BotRotationMgr::ThickOfPack(Player* bot, float radius, float range, int64& here, int64& there) const
+{
+    here = 0;
+    for (Unit const* const unit : BotRotationDsl::FightingEnemiesWithin(bot, range + radius))
+        if (bot->GetExactDist2d(unit) <= radius)
+            ++here;
+    return BotRotationDsl::FindEnemyCluster(bot, radius, range, false, there);
+}

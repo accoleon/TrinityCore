@@ -1903,6 +1903,63 @@ bool BotAI::UpdateOrderedWalk()
     return true;
 }
 
+namespace
+{
+    /// The reach of the aura of \a bot's own that strikes every enemy round it each period and leaves it no cast but its abilities
+    /// (Bladestorm 227847, 446035), or 0.
+    float StormReach(Player const* bot)
+    {
+        for (AuraEffect const* const effect : bot->GetAuraEffectsByType(SPELL_AURA_PERIODIC_TRIGGER_SPELL))
+        {
+            if (effect->GetCasterGUID() != bot->GetGUID() || effect->GetBase()->IsPermanent()
+                || !effect->GetSpellInfo()->HasAura(SPELL_AURA_DISABLE_CASTING_EXCEPT_ABILITIES))
+                continue;
+            SpellInfo const* const strike = sSpellMgr->GetSpellInfo(effect->GetSpellEffectInfo().TriggerSpell, bot->GetMap()->GetDifficultyID());
+            if (!strike)
+                continue;
+            float reach = 0.0f;
+            for (SpellEffectInfo const& strikeEffect : strike->GetEffects())
+                if (strikeEffect.IsEffect() && strikeEffect.IsTargetingArea())
+                    reach = std::max({ reach, strikeEffect.CalcRadius(nullptr, SpellTargetIndex::TargetA).Max, strikeEffect.CalcRadius(nullptr, SpellTargetIndex::TargetB).Max });
+            if (reach > 0.0f)
+                return reach;
+        }
+        return 0.0f;
+    }
+}
+
+bool BotAI::UpdateStormWalk()
+{
+    if (!me->IsAlive() || sBotLfgMgr->IsPartyTank(me) || me->HasUnitState(UNIT_STATE_ROOT) || ResolveCombatPosture(me) != CombatPosture::Melee)
+        return false;
+    float const reach = StormReach(me);
+    if (reach <= 0.0f || BotShelterOrders::OwnsMovement(me) || BotPullChainOrders::OwnsMovement(me) || sBotRotationMgr->AssignedKickCaster(me))
+        return false;
+    if (InstanceScript const* const script = me->GetInstanceScript(); script && script->IsEncounterInProgress())
+        return false;
+
+    constexpr float WalkYd = 20.0f;
+    int64 here = 0, there = 0;
+    Unit* const centre = sBotRotationMgr->ThickOfPack(me, reach, WalkYd, here, there);
+    if (!centre || !BotStrikeWalk::StormWalks(here, there, _stormWalking) || BotBossFloorOrders::OutOfFloor(me, centre)
+        || BotHazard::StepMeetsStrike(me, centre->GetPositionX(), centre->GetPositionY()))
+        return false;
+
+    MotionMaster* const motion = me->GetMotionMaster();
+    bool const walking = me->isMoving() && motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE;
+    if (walking && _stormWalking && _escortGoal.GetExactDist2d(centre) <= 2.0f && getMSTimeDiff(_strikeGroundMs, getMSTime()) < STRIKE_GROUND_ASK_MS)
+        return true;
+    if (!MayMoveBot(me, MoveOwner::Kick, "storm_walk"))
+        return false;
+    float x = 0.0f, y = 0.0f, z = 0.0f;
+    if (BotFloor::StepBeside(me, centre, 1.0f, x, y, z) || !WalkToStrike(x, y, z, centre->GetPosition(), walking, "storm_walk"))
+        return false;
+    if (!_stormWalking)
+        BotEvent("Combat", "target", "storm_walk").Bot(me).Str("centre", centre->GetName()).UInt("entry", centre->GetEntry())
+            .Real("yd", me->GetExactDist2d(centre)).UInt("here", uint64(here)).UInt("there", uint64(there)).Emit();
+    return true;
+}
+
 bool BotAI::UpdateCasterEscort()
 {
     if (!me->IsAlive() || !_targetOrder.Accepted || !EscortsCaster(_targetOrder.Target) || BotShelterOrders::OwnsMovement(me)

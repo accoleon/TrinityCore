@@ -935,6 +935,9 @@ public:
     static constexpr uint32 GROUND_HOLD_FIGHT_MS = 1500;
     /// Whether a walk to (\a x, \a y) ends in lasting ground, or so near it that an escape starts there.
     bool InLastingGround(float x, float y) const;
+    /// Moves the end (\a x, \a y, \a z) of a walk out of the lasting ground it lies in, to the nearest place within \a maxYd on the same floor
+    /// (`BotGroundWalk::DryPlace`): a walk into it would wait at the rim for as long as the ground lies there.
+    void EndOffGround(float& x, float& y, float& z, float maxYd) const;
     /// How a way round lasting ground is planned: on the floor of the boss fight the bot is in (`BotEncounter::ArenaRule`), if it has one.
     BotGroundWalk::Config FloorWay() const;
     /// What a walk to (\a x, \a y, \a z) in a dungeon does about the lasting ground its walked path meets next, in a fight or out of one:
@@ -1160,6 +1163,11 @@ private:
     static constexpr uint32 STRIKE_GROUND_ASK_MS = 500;
     uint32 _strikeGroundMs = 0;     // when the walk last asked
     bool _strikeWalking = false;    // the last tick's answer of `UpdateOrderedWalk`
+    /// While a melee damage dealer's own aura strikes every enemy round it and leaves it no other cast (Bladestorm), it walks to where the
+    /// aura reaches the most of the pack (`BotStrikeWalk::StormWalks`): in reach of its victim alone it may stand at the pack's rim. It owns
+    /// the movement; false: no such aura, or it stands well.
+    bool UpdateStormWalk();
+    bool _stormWalking = false;     // the last tick's answer of `UpdateStormWalk`
     /// The damage this bot and its pets dealt in the current fight, since `_fightDamageSinceMs`, and per unit since the
     /// unit's first hit (the target order's outcome).
     uint64 _fightDamage = 0;

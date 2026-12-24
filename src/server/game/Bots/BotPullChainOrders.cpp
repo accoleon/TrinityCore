@@ -1034,6 +1034,8 @@ void BotPullChainOrders::WalkToWait(Player* bot, Run const& run, Position const&
             {
                 // The escape from a pool on the walked way would take the member back, and the walk would lead it in again.
                 float x = step.GetPositionX(), y = step.GetPositionY(), z = step.GetPositionZ();
+                if (ai && bot->IsInCombat())
+                    ai->EndOffGround(x, y, z, Rules::GROUND_ASIDE_YD);
                 if (!ai || !bot->IsInCombat() || ai->WalkPastGround(x, y, z, "chain_wait", Rules::GROUND_HOLD_MS) != BotGroundWalk::GroundLeg::Hold)
                     motion->MovePoint(0, x, y, z, true);
                 else if (bot->isMoving())

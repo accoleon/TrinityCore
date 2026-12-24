@@ -921,6 +921,9 @@ public:
     /// instance controller's when it has one).
     void PartyKickPass(Player* bot, BotTimeline::ListPtr const& list, uint32 nowMs);
 
+    /// The fighting enemy within \a range yd and sight of \a bot round which an area strike of \a radius yd reaches the most fighting enemies
+    /// (\a there), and those it reaches from where the bot stands (\a here); null with none.
+    Unit* ThickOfPack(Player* bot, float radius, float range, int64& here, int64& there) const;
     /// The enemy cast \a bot is assigned to kick and has not kicked yet, or null.
     Unit* AssignedKickCaster(Player* bot) const;
     /// How long ago the controller gave \a bot its kick order on \a caster, in ms (0: no accepted order).

@@ -56,6 +56,19 @@ TEST_CASE("Strike walk: a member that is chased or hurt stays with the party", "
     CHECK(Next(view) == Step::None);
 }
 
+TEST_CASE("Strike walk: an area aura is carried to the thick of the pack", "[botstrikewalk]")
+{
+    // At the pack's rim, or with the pack out of reach: it walks in.
+    CHECK(StormWalks(2, 17, false));
+    CHECK(StormWalks(0, 1, false));
+    // One or two more are not worth the steps.
+    CHECK_FALSE(StormWalks(11, 13, false));
+    CHECK_FALSE(StormWalks(0, 0, false));
+    // On the way it goes on until all but one stand in reach.
+    CHECK(StormWalks(11, 13, true));
+    CHECK_FALSE(StormWalks(12, 13, true));
+}
+
 TEST_CASE("Strike walk: the way ends at the first look that sees the creature in reach", "[botstrikewalk]")
 {
     // 34 yd off and in reach, behind a rise that hides it for the first 11 yd.

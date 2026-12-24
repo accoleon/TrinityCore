@@ -278,18 +278,8 @@ namespace
         return run.Chain.ChainGathering && run.Chain.StandKind == BotDungeonMgr::ChainStandKind::Party ? run.Chain.StandPos : puller->GetPosition();
     }
 
-    /// The yards the way of \a member over \a spawn to where the party goes (`OnTo`) is longer than the straight one (-1: the member fights, it is
-    /// not sent off its target).
-    float DetourYd(Run const& run, Player const* member, Player const* puller, GateSpawn const& spawn)
-    {
-        if (!puller || member->GetVictim())
-            return -1.0f;
-        Position const on = OnTo(run, puller);
-        return std::max(0.0f, member->GetExactDist2d(spawn.X, spawn.Y) + on.GetExactDist2d(spawn.X, spawn.Y) - member->GetExactDist2d(on));
-    }
-
-    /// The living member of \a run nearest \a spawn that passes it now and can use \a boon (`BotDungeonPrepRules::BoonOnTheWay`), or null.
-    Player* PassingUser(BotInstanceController& controller, Run const& run, Player const* puller, DungeonBoon const& boon, GateSpawn const& spawn, Creature* live,
+    /// The living member of \a run nearest \a spawn that is free to use \a boon while the gather is drawn (`BotDungeonPrepRules::BoonOnTheWay`), or null.
+    Player* PassingUser(BotInstanceController& controller, Run const& run, DungeonBoon const& boon, GateSpawn const& spawn, Creature* live,
         std::vector<Player*> const& living)
     {
         Player* user = nullptr;
@@ -297,9 +287,10 @@ namespace
         for (Player* const member : living)
         {
             float const yd = std::hypot(spawn.X - member->GetPositionX(), spawn.Y - member->GetPositionY());
+            // One that must take the boon's form first counts: its order names the form spell.
             if (BotIds::IsRealPlayer(member) || !StandUser(controller, run, member) || BotCrossOrders::IsCrossing(member)
-                || !BoonMeets(boon, member, live) || !BoonCanUse(boon, member, live)
-                || !BotDungeonPrepRules::BoonOnTheWay(true, true, yd, DetourYd(run, member, puller, spawn), !member->getAttackers().empty()))
+                || !BoonCanUse(boon, member, live)
+                || !BotDungeonPrepRules::BoonOnTheWay(true, true, yd, !member->getAttackers().empty(), run.Gates.BoonPassMissed == spawn.Key))
                 continue;
             if (!user || yd < best)
             {
@@ -442,7 +433,7 @@ namespace
             {
                 for (GateSpawn const& sp : built->second)
                 {
-                    Player* const user = spent(sp) ? nullptr : PassingUser(controller, run, puller, boon, sp, LiveCreature(map, sp), living);
+                    Player* const user = spent(sp) ? nullptr : PassingUser(controller, run, boon, sp, LiveCreature(map, sp), living);
                     if (!user)
                         continue;
                     if (run.Gates.BoonCur != sp.Key)
@@ -706,9 +697,10 @@ void BotBoonOrders::Plan(BotInstanceController& controller, InstanceMap* map)
             }
         if (open)
             if (Player const* const user = ObjectAccessor::GetPlayer(map, open->Bot); user && BotDungeonPrepRules::PassingBoonEnds(open->Boon.Passing,
-                open->Boon.FiredMs != 0, !user->getAttackers().empty(), getMSTimeDiff(open->IssuedMs, now), open->Boon.WalkMs))
+                open->Boon.FiredMs != 0, !user->getAttackers().empty() || run.Chain.StandAtMs != 0, getMSTimeDiff(open->IssuedMs, now), open->Boon.WalkMs))
             {
                 board.SetState(*open, OrderState::Cancelled, Reason::WindowClosed, now);
+                run.Gates.BoonPassMissed = open->Boon.SpawnKey;
                 run.Gates.BoonRetryMs = now + BOON_RETRY_MS;
                 open = nullptr;
             }
@@ -737,6 +729,8 @@ void BotBoonOrders::Plan(BotInstanceController& controller, InstanceMap* map)
         if (open && open->State == OrderState::Fired && getMSTimeDiff(open->Boon.FiredMs, now) >= BOON_SETTLE_MS)
         {
             board.SetState(*open, OrderState::Missed, Reason::NoOutcome, now);
+            if (open->Boon.Passing)
+                run.Gates.BoonPassMissed = open->Boon.SpawnKey;
             open = nullptr;
         }
 
@@ -777,7 +771,8 @@ void BotBoonOrders::Plan(BotInstanceController& controller, InstanceMap* map)
             for (Player* const member : LivingOn(group, map))
             {
                 if (passing && !BotDungeonPrepRules::BoonOnTheWay(true, true,
-                    std::hypot(spawn.X - member->GetPositionX(), spawn.Y - member->GetPositionY()), DetourYd(run, member, puller, spawn), !member->getAttackers().empty()))
+                    std::hypot(spawn.X - member->GetPositionX(), spawn.Y - member->GetPositionY()), !member->getAttackers().empty(),
+                    run.Gates.BoonPassMissed == spawn.Key))
                     continue;
                 if (BotIds::IsRealPlayer(member) || BotCrossOrders::IsCrossing(member) || !controller.HasMember(member->GetGUID())
                     || ((atStand || fetch) && !StandUser(controller, run, member)) || (atStand && run.Chain.StandAtMs && !inFight(member))

@@ -658,23 +658,23 @@ namespace BotDungeonPrepRules
         return gatherInSec < 0.0 || runYdS <= 0.0f || double((yd + onYd) / runYdS + FETCH_USE_SEC) <= gatherInSec;
     }
 
-    /// Whether a member uses a guide boon it passes while the puller draws the gather to its stand: the run follows a route
-    /// (\a onRoute), the puller gathers and has no stand yet (\a draws), nothing attacks the member (\a attacked), and the spawn is within
-    /// `PASS_YARDS` of it (\a yd) or lies on its way to the party: up to `PASS_WAY_YARDS` off, and the way over it \a detourYd longer
-    /// than the straight one (negative: the member fights).
+    /// Whether a member uses a guide boon while the puller draws the gather to its stand: the run follows a route (\a onRoute), the puller
+    /// gathers and has no stand yet (\a draws), nothing attacks the member (\a attacked), and the spawn is within `PASS_WAY_YARDS` of it
+    /// (\a yd). The puller circles as it draws, so the way on from the spawn is not measured to it: the member is back before the stand.
+    /// Once a use of the spawn came to nothing (\a missed) only a member within `PASS_YARDS` tries again: another walk there ends in the stand.
     inline constexpr float PASS_YARDS = 15.0f;
     inline constexpr float PASS_WAY_YARDS = 60.0f;
-    constexpr bool BoonOnTheWay(bool onRoute, bool draws, float yd, float detourYd, bool attacked)
+    constexpr bool BoonOnTheWay(bool onRoute, bool draws, float yd, bool attacked, bool missed)
     {
-        return onRoute && draws && !attacked && (yd <= PASS_YARDS || (yd <= PASS_WAY_YARDS && detourYd >= 0.0f && detourYd <= PASS_YARDS));
+        return onRoute && draws && !attacked && yd <= (missed ? PASS_YARDS : PASS_WAY_YARDS);
     }
 
-    /// Whether a use on the way is given up, \a sinceMs after its order: the cast has not begun and the member is attacked, or
+    /// Whether a use on the way is given up, \a sinceMs after its order: the cast has not begun and the member is attacked or the party's stand has formed (\a called), or
     /// the walk (\a walkMs) and `PASS_MS` for the ground or a hit waited for have passed.
     inline constexpr uint32 PASS_MS = 6000;
-    constexpr bool PassingBoonEnds(bool passing, bool fired, bool attacked, uint32 sinceMs, uint32 walkMs)
+    constexpr bool PassingBoonEnds(bool passing, bool fired, bool called, uint32 sinceMs, uint32 walkMs)
     {
-        return passing && !fired && (attacked || sinceMs >= PASS_MS + walkMs);
+        return passing && !fired && (called || sinceMs >= PASS_MS + walkMs);
     }
 
     /// Whether a speed ability is kept on the way to a boon (\a yd left): the walk after the use (\a onYd) is the longer one, and its

@@ -63,6 +63,15 @@ namespace BotStrikeWalk
         return Step::Walk;
     }
 
+    /// Whether a melee dealer walks to the thick of the pack while its area aura strikes round it (Bladestorm): \a here creatures stand in the
+    /// aura's reach, \a there round the best place. It leaves for `STORM_GAIN` more or a pack it reaches none of, and on the way
+    /// (\a walking) goes on until it reaches all but one of them.
+    inline constexpr int64 STORM_GAIN = 3;
+    constexpr bool StormWalks(int64 here, int64 there, bool walking)
+    {
+        return walking ? there > here + 1 : there >= here + STORM_GAIN || (!here && there > 0);
+    }
+
     /// The yards of a straight walk to a creature \a yd away until the walker, whose strikes reach \a reachYd, reaches and sees it: \a sees tells
     /// whether it does after so many yards. A creature seen from nowhere on the way is walked up to.
     template <typename Sees>

@@ -2898,10 +2898,12 @@ namespace WarriorClassSet121
 }
 
 // 1464 - Slam, 1269383 - Heroic Strike: Warrior Arms 12.1 Class Set 2pc 1296643 - Slam also deals Concussive Slam 1300660 to enemies
-// around its target; Heroic Strike's, the upgraded Slam, comes HeroicStrikeDelay after the strike.
+// around its target; Heroic Strike's, the upgraded Slam, comes HeroicStrikeDelay after the strike, with the Winding Up 1300670 bonus
+// that strike has and spends.
 class spell_warr_arms_12_1_class_set_2pc_slam : public SpellScript
 {
     static constexpr uint32 HeroicStrike = 1269383;
+    static constexpr uint32 WindingUp = 1300670;
     static constexpr Milliseconds HeroicStrikeDelay = 350ms;
 
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -2921,11 +2923,15 @@ class spell_warr_arms_12_1_class_set_2pc_slam : public SpellScript
             return;
         Unit* caster = GetCaster();
         if (GetSpellInfo()->Id == HeroicStrike)
-            caster->m_Events.AddEventAtOffset([caster, target = GetHitUnit()->GetGUID()]()
+        {
+            AuraEffect const* windingUp = caster->GetAuraEffect(WindingUp, EFFECT_0);
+            float const bonusPct = windingUp ? float(windingUp->GetAmount()) : 0.0f;
+            caster->m_Events.AddEventAtOffset([caster, target = GetHitUnit()->GetGUID(), bonusPct]()
             {
                 if (Unit* victim = ObjectAccessor::GetUnit(*caster, target); victim && caster->IsAlive())
-                    caster->CastSpell(victim, WarriorClassSet121::CONCUSSIVE_SLAM, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+                    caster->CastSpell(victim, WarriorClassSet121::CONCUSSIVE_SLAM, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetCustomArg(bonusPct));
             }, HeroicStrikeDelay);
+        }
         else
             caster->CastSpell(GetHitUnit(), WarriorClassSet121::CONCUSSIVE_SLAM, CastSpellExtraArgsInit{
                 .TriggerFlags = TRIGGERED_FULL_MASK,
@@ -2941,9 +2947,15 @@ class spell_warr_arms_12_1_class_set_2pc_slam : public SpellScript
     }
 };
 
-// 1300660 - Concussive Slam: the slammed creature is not struck.
+// 1300660 - Concussive Slam: the slammed creature is not struck. The cast's argument is the percent bonus of the strike it follows.
 class spell_warr_arms_12_1_class_set_2pc_concussive_slam : public SpellScript
 {
+    void CalculateDamage(SpellEffectInfo const& /*effectInfo*/, Unit const* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (float const* bonusPct = std::any_cast<float>(&GetSpell()->m_customArg))
+            AddPct(pctMod, *bonusPct);
+    }
+
     void FilterTargets(std::list<WorldObject*>& targets) const
     {
         targets.remove(GetExplTargetUnit());
@@ -2951,6 +2963,7 @@ class spell_warr_arms_12_1_class_set_2pc_concussive_slam : public SpellScript
 
     void Register() override
     {
+        CalcDamage += SpellCalcDamageFn(spell_warr_arms_12_1_class_set_2pc_concussive_slam::CalculateDamage);
         OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_warr_arms_12_1_class_set_2pc_concussive_slam::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ENEMY);
     }
 };

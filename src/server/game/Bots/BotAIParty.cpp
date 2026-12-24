@@ -588,12 +588,15 @@ void BotAI::UpdateInstanceParty()
     bool const escorting = UpdateCasterEscort();
     // So does a damage dealer ordered on a kill-first creature that weakens the party from out of its sight or reach.
     bool const strikeWalking = !escorting && UpdateOrderedWalk();
-    if (escorting || strikeWalking)
-        ClaimMove(MoveOwner::Kick, escorting ? "UpdateCasterEscort" : "UpdateOrderedWalk", claimNow + MOVE_CLAIM_HOLD_MS);
-    else if (_escorting || _strikeWalking)
+    // And a melee dealer whose own area aura strikes round it, to the thick of the pack; its target rules run on.
+    bool const stormWalking = !escorting && !strikeWalking && UpdateStormWalk();
+    if (escorting || strikeWalking || stormWalking)
+        ClaimMove(MoveOwner::Kick, escorting ? "UpdateCasterEscort" : strikeWalking ? "UpdateOrderedWalk" : "UpdateStormWalk", claimNow + MOVE_CLAIM_HOLD_MS);
+    else if (_escorting || _strikeWalking || _stormWalking)
         ReleaseMove(MoveOwner::Kick);
     _escorting = escorting;
     _strikeWalking = strikeWalking;
+    _stormWalking = stormWalking;
     if (escorting || strikeWalking)
         return;
 
