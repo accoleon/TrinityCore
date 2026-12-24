@@ -194,7 +194,7 @@ namespace
 
         auto const& creditIndex = GetKillCreditIndex();
         if (auto const itr = creditIndex.find(entry); itr != creditIndex.end())
-            parts.push_back("KillCredit1/KillCredit2 of creature " + JoinCapped(itr->second, [](uint32 e) { return std::to_string(e); }));
+            parts.push_back("KillCredit1/KillCredit2 or a death cast of creature " + JoinCapped(itr->second, [](uint32 e) { return std::to_string(e); }));
 
         auto const& saiIndex = GetSaiCreditIndex();
         if (auto const itr = saiIndex.find(entry); itr != saiIndex.end())

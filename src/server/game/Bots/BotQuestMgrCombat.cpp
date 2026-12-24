@@ -1461,6 +1461,11 @@ void BotQuestMgr::StepKillObjectiveEntries(Player* bot, State& state, BotGuideSt
             && (row.Action == BotGuideAction::Kill || row.Action == BotGuideAction::Mob))
             for (uint32 entry : row.NpcEntries())
                 add(entry);
+    // Rows naming only a credit entry the world never spawns hunt the creatures that give the credit.
+    if (objective->Type == QUEST_OBJECTIVE_MONSTER && objective->ObjectID > 0
+        && std::ranges::none_of(entries, [](uint32 entry) { return BotQuestDetail::CreatureEntryIsSpawned(entry); }))
+        for (uint32 entry : BotQuestDetail::GetKillCreditCreatures(uint32(objective->ObjectID)))
+            add(entry);
     DropOutmatchedTargets(state, questId, entries);
 }
 

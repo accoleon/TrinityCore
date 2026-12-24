@@ -2287,8 +2287,37 @@ namespace BotQuestDetail
         return table == "gameobject" ? BotWorldIndex::GameObject(entry) : BotWorldIndex::Creature(entry);
     }
 
+    /// Level objective entry -> the counter entries behind it: a SEQUENCED MONSTER objective directly followed by a
+    /// HIDDEN and OPTIONAL MONSTER objective of the same quest, whose count the quest's script turns into the level
+    /// objective's credit. Built once.
+    std::unordered_map<uint32, std::vector<uint32>> const& GetCounterObjectiveIndex()
+    {
+        static std::unordered_map<uint32, std::vector<uint32>> const index = []
+        {
+            std::unordered_map<uint32, std::vector<uint32>> built;
+            uint32 const counterFlags = QUEST_OBJECTIVE_FLAG_HIDDEN | QUEST_OBJECTIVE_FLAG_OPTIONAL;
+            for (auto const& [questId, quest] : sObjectMgr->GetQuestTemplates())
+            {
+                QuestObjectives const& objectives = quest->GetObjectives();
+                for (std::size_t i = 1; i < objectives.size(); ++i)
+                {
+                    QuestObjective const& level = objectives[i - 1];
+                    QuestObjective const& counter = objectives[i];
+                    if (level.Type == QUEST_OBJECTIVE_MONSTER && level.ObjectID > 0 && (level.Flags & QUEST_OBJECTIVE_FLAG_SEQUENCED)
+                        && counter.Type == QUEST_OBJECTIVE_MONSTER && counter.ObjectID > 0 && (counter.Flags & counterFlags) == counterFlags)
+                        built[uint32(level.ObjectID)].push_back(uint32(counter.ObjectID));
+                }
+            }
+            for (auto& pair : built)
+                SortUnique(pair.second);
+            return built;
+        }();
+        return index;
+    }
+
     /// KillCredit entry -> the creature template entries that name it in
-    /// `KillCredit[0..MAX_KILL_CREDIT)`, ascending. Built once.
+    /// `KillCredit[0..MAX_KILL_CREDIT)`, or whose SmartAI death event casts a spell with a KILL_CREDIT/KILL_CREDIT2
+    /// effect naming it, ascending. Built once.
     std::unordered_map<uint32, std::vector<uint32>> const& GetKillCreditIndex()
     {
         static std::unordered_map<uint32, std::vector<uint32>> const index = []
@@ -2299,6 +2328,25 @@ namespace BotQuestDetail
                 for (uint32 credit : tmpl.KillCredit)
                     if (credit)
                         built[credit].push_back(entry);
+            std::string const deathCasts = Trinity::StringFormat("SELECT entryorguid, action_param1 FROM smart_scripts"
+                " WHERE source_type = 0 AND event_type = {} AND action_type IN ({}, {}, {})", uint32(SMART_EVENT_DEATH),
+                uint32(SMART_ACTION_CAST), uint32(SMART_ACTION_SELF_CAST), uint32(SMART_ACTION_INVOKER_CAST));
+            if (QueryResult result = BotPerf::Timed(BotPerf::Id::SyncSaiKillCredit, [&] { return WorldDatabase.Query(deathCasts.c_str()); }))
+                do
+                {
+                    Field* fields = result->Fetch();
+                    int64 const owner = fields[0].GetInt64();
+                    uint32 entry = owner > 0 ? uint32(owner) : 0;
+                    if (owner < 0)
+                        if (CreatureData const* data = sObjectMgr->GetCreatureData(ObjectGuid::LowType(-owner)))
+                            entry = data->id;
+                    SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(fields[1].GetUInt32(), DIFFICULTY_NONE);
+                    if (!entry || !spellInfo)
+                        continue;
+                    for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+                        if ((effect.Effect == SPELL_EFFECT_KILL_CREDIT || effect.Effect == SPELL_EFFECT_KILL_CREDIT2) && effect.MiscValue > 0)
+                            built[uint32(effect.MiscValue)].push_back(entry);
+                } while (result->NextRow());
             for (auto& pair : built)
                 SortUnique(pair.second);
             BotEvent("Debug", "startup", "kill_credit_index").By("framework").UInt("credit_entries", built.size())
@@ -2309,8 +2357,10 @@ namespace BotQuestDetail
     }
 
     /// The creatures whose death credits \a creditEntry: the entry itself when the
-    /// world spawns it, plus every template whose `KillCredit1` / `KillCredit2` names
-    /// it, most-spawned first.
+    /// world spawns it, plus every creature of GetKillCreditIndex, most-spawned first.
+    /// A level objective's entry that none of these, no SmartAI kill credit and no
+    /// spell click credits is hunted through its counter's creatures
+    /// (GetCounterObjectiveIndex).
     ///
     /// A MONSTER objective's ObjectID is often a *credit* entry the world never spawns
     /// - "Skullsplitter Troll" (43024), "Splinter Fist Ogre Proxy Kill Credit" (43754),
@@ -2328,6 +2378,9 @@ namespace BotQuestDetail
         static std::mutex cacheMutex;
 
         auto const& index = GetKillCreditIndex();
+        auto const& counterIndex = GetCounterObjectiveIndex();
+        auto const& saiCredits = GetSaiCreditIndex();
+        auto const& clickCredits = GetSpellClickCreditIndex();
 
         std::lock_guard<std::mutex> lock(cacheMutex);
 
@@ -2339,19 +2392,24 @@ namespace BotQuestDetail
         if (!creditEntry)
             return entries;
 
-        std::vector<uint32> candidates;
-        if (GetPhasedSpawnInfo("creature", creditEntry).Spawns)
-            candidates.push_back(creditEntry);
+        auto const addSpawnedCreditors = [&entries, &index](uint32 credit)
+        {
+            auto const add = [&entries](uint32 entry)
+            {
+                if (GetPhasedSpawnInfo("creature", entry).Spawns && std::ranges::find(entries, entry) == entries.end())
+                    entries.push_back(entry);
+            };
+            add(credit);
+            if (auto const credited = index.find(credit); credited != index.end())
+                for (uint32 entry : credited->second)
+                    add(entry);
+        };
 
-        auto const credited = index.find(creditEntry);
-        if (credited != index.end())
-            for (uint32 entry : credited->second)
-                if (std::find(candidates.begin(), candidates.end(), entry) == candidates.end())
-                    candidates.push_back(entry);
-
-        for (uint32 entry : candidates)
-            if (GetPhasedSpawnInfo("creature", entry).Spawns)
-                entries.push_back(entry);
+        addSpawnedCreditors(creditEntry);
+        if (entries.empty() && !saiCredits.contains(creditEntry) && !clickCredits.contains(creditEntry))
+            if (auto const counters = counterIndex.find(creditEntry); counters != counterIndex.end())
+                for (uint32 counter : counters->second)
+                    addSpawnedCreditors(counter);
 
         std::stable_sort(entries.begin(), entries.end(), [](uint32 left, uint32 right)
         {

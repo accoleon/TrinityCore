@@ -17,7 +17,7 @@ UPDATE `creature_template` SET `npcflag`=3, `unit_flags`=768, `AIName`='SmartAI'
 UPDATE `creature_template` SET `npcflag`=3, `unit_flags2`=2048, `unit_flags3`=0, `AIName`='SmartAI' WHERE `entry` IN (64528, 94991, 130921, 131832, 162578, 165916);
 UPDATE `creature_template` SET `KillCredit1`=66656, `npcflag`=3, `AIName`='SmartAI' WHERE `entry`=66283;
 UPDATE `creature_template` SET `npcflag`=1, `unit_flags`=256, `unit_flags2`=16384, `unit_flags3`=0, `AIName`='SmartAI' WHERE `entry`=71646;
-UPDATE `creature_template` SET `npcflag`=3, `unit_flags2`=2048, `AIName`='SmartAI' WHERE `entry` IN (72499, 75336, 75337, 78459, 81873, 94238, 122817, 125400, 129575, 129641, 129642, 130922, 131409, 133839, 133953, 135055, 135732, 135735, 141783, 143161, 143162, 150311, 150640, 153456, 157069, 161757, 166343, 166616, 171792);
+UPDATE `creature_template` SET `npcflag`=3, `unit_flags2`=2048, `AIName`='SmartAI' WHERE `entry` IN (72499, 75336, 75337, 78459, 81873, 122817, 125400, 129575, 129641, 129642, 130922, 131409, 133839, 133953, 135055, 135732, 135735, 141783, 143161, 143162, 150311, 150640, 153456, 157069, 161757, 166343, 166616, 171792);
 UPDATE `creature_template` SET `KillCredit1`=83569, `npcflag`=3, `unit_flags2`=2048, `AIName`='SmartAI' WHERE `entry`=80856;
 UPDATE `creature_template` SET `KillCredit1`=81050, `npcflag`=3, `AIName`='SmartAI' WHERE `entry`=81051;
 UPDATE `creature_template` SET `KillCredit1`=82095, `npcflag`=3, `AIName`='SmartAI' WHERE `entry`=82101;

@@ -18,6 +18,7 @@
 // This is where scripts' loading functions should be declared:
 
 void AddSC_zone_dalaran_broken_isle();
+void AddSC_zone_highmountain();
 void AddSC_zone_mardum();
 
 // Maw of Souls
@@ -49,6 +50,7 @@ void AddSC_orderhall_rogue();
 void AddBrokenIslesScripts()
 {
     AddSC_zone_dalaran_broken_isle();
+    AddSC_zone_highmountain();
     AddSC_zone_mardum();
 
     // Maw of Souls
