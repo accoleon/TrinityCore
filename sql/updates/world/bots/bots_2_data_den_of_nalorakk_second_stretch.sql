@@ -102,7 +102,7 @@ DELETE FROM `smart_scripts` WHERE `source_type`=0 AND `link`=0 AND (`entryorguid
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `action_type`, `action_param1`, `action_param3`, `target_type`, `target_param1`, `target_param2`, `comment`) VALUES
 (241816, 0, 0, 0, 4200, 12400, 20600, 23100, 11, 1238440, 0, 6, 50, 1, 'Keen-Eyed Striker - In Combat - Cast \'Razor Dive\' (mythic+ logs n 625 casts/176 units; db2,wcl,wowhead)'),
 (241869, 0, 0, 0, 11900, 16200, 28300, 30500, 11, 1240280, 0, 1, 0, 0, 'Avatar of Determination - In Combat - Cast \'Pulverize\' (mythic+ logs n 164 casts/57 units; mdt,db2,wcl,wowhead)'),
-(241876, 0, 0, 0, 3800, 10600, 19400, 21800, 11, 1239860, 0, 6, 0, 0, 'Glacial Revenant - In Combat - Cast \'Cryo Surge\' (mythic+ logs n 327 casts/82 units; mdt,littlewigs,db2,wcl,wowhead)'),
+(241876, 0, 0, 0, 3800, 10600, 19400, 21800, 11, 1239860, 0, 6, 0, 1, 'Glacial Revenant - In Combat - Cast \'Cryo Surge\' (mythic+ logs n 327 casts/82 units; mdt,littlewigs,db2,wcl,wowhead)'),
 (245143, 0, 0, 0, 4600, 9200, 15800, 16200, 11, 1246820, 0, 1, 0, 0, 'Ruthless Totemcaller - In Combat - Cast \'Magma Totem\' (mythic+ logs n 372 casts/94 units; mdt,db2,wcl,wowhead)'),
 (245145, 0, 1, 0, 6400, 9500, 25200, 27900, 11, 1246860, 0, 1, 0, 0, 'Bonded Beasttamer - In Combat - Cast \'Bestial Wrath\' (mythic+ logs n 386 casts/100 units; db2,wcl,wowhead)'),
 (245145, 0, 2, 0, 13000, 40000, 23000, 29000, 11, 1266207, 0, 5, 0, 0, 'Bonded Beasttamer - In Combat - Cast \'Reposition\' (mythic+ logs n 83 casts/72 units; mdt,db2,wcl,wowhead)'),
