@@ -1,0 +1,37 @@
+Popdkd quest 95021: done, hunt 405 s, hunting phase 288 s, stands over 5 s: ['19', '12'], longest 18.5 s
+   dead/combat/rest/walking/transit/standing s: ['0', '138', '0', '150', '29', '42']
+   end row: {"result": "done", "quest": 95021, "hunt": 1, "resumed": false, "ms": 404800, "deaths": 0, "timeouts": 0, "fights_lost": 0, "progress": 100, "world_quests": 0, "to_zone_ms": 41406, "hunting_ms": 288356, "to_crystal_ms": 2022, "rest_ms": 252, "challenge_ms": 6752, "fight_ms": 61912, "to_portal_ms": 4100, "to_sanctum_ms": 0, "turn_in_ms": 0}
+   counts: {'Prey.hunt.start': 1, 'Prey.world_quest.considered': 6, 'Prey.phase.end': 9, 'Prey.object.use': 19, 'Prey.fight.start': 1, 'Prey.portal.seen': 1, 'Prey.portal.click': 1, 'Prey.sanctum.arrived': 1, 'Prey.reward.taken': 1, 'Prey.hunt.end': 1}
+   fights: 6 [{"ms": 6601, "kills": 3, "result": "won", "hp_from": 45.73784255981445, "hp_to": 45.170589447021484, "entry": 262439}, {"ms": 41091, "kills": 0, "result": "evade", "hp_from": 100, "hp_to": 100, "entry": 268756}, {"ms": 8044, "kills": 1, "result": "won", "hp_from": 98.91510009765625, "hp_to": 100, "entry": 263793}, {"ms": 4767, "kills": 3, "result": "won", "hp_from": 100, "hp_to": 95, "entry": 262439}, {"ms": 16427, "kills": 1, "result": "evade", "hp_from": 97.04561614990234, "hp_to": 100, "entry": 268756}, {"ms": 61601, "kills": 1, "result": "won", "hp_from": 100, "hp_to": 100, "entry": 26134
+Popretd quest 95021: done, hunt 360 s, hunting phase 275 s, stands over 5 s: ['22'], longest 21.9 s
+   dead/combat/rest/walking/transit/standing s: ['0', '90', '3', '138', '29', '37']
+   end row: {"result": "done", "quest": 95021, "hunt": 1, "resumed": false, "ms": 359904, "deaths": 0, "timeouts": 0, "fights_lost": 0, "progress": 100, "world_quests": 0, "to_zone_ms": 36582, "hunting_ms": 275120, "to_crystal_ms": 13212, "rest_ms": 250, "challenge_ms": 6522, "fight_ms": 24122, "to_portal_ms": 4096, "to_sanctum_ms": 0, "turn_in_ms": 0}
+   counts: {'Prey.hunt.start': 1, 'Prey.world_quest.considered': 5, 'Prey.phase.end': 9, 'Prey.object.use': 18, 'Prey.fight.start': 1, 'Prey.portal.seen': 1, 'Prey.portal.click': 1, 'Prey.sanctum.arrived': 1, 'Prey.reward.taken': 1, 'Prey.hunt.end': 1}
+   fights: 6 [{"ms": 22124, "kills": 4, "result": "won", "hp_from": 58.400367736816406, "hp_to": 78.76615142822266, "entry": 257205}, {"ms": 6678, "kills": 2, "result": "won", "hp_from": 100, "hp_to": 92.2393569946289, "entry": 256771}, {"ms": 28520, "kills": 4, "result": "retreat", "hp_from": 93.73924255371094, "hp_to": 56.23432922363281, "entry": 256792}, {"ms": 6956, "kills": 1, "result": "evade", "hp_from": 100, "hp_to": 89.02494812011719, "entry": 268756}, {"ms": 2497, "kills": 1, "result": "won", "hp_from": 86.1913070678711, "hp_to": 79.9777603149414, "entry": 256792}, {"ms": 23718, "kills": 1, "resu
+Popmaged quest 95021: done, hunt 251 s, hunting phase 172 s, stands over 5 s: [], longest 3.8 s
+   dead/combat/rest/walking/transit/standing s: ['0', '44', '0', '121', '29', '13']
+   end row: {"result": "done", "quest": 95021, "hunt": 1, "resumed": false, "ms": 251402, "deaths": 0, "timeouts": 0, "fights_lost": 0, "progress": 100, "world_quests": 0, "to_zone_ms": 37114, "hunting_ms": 172156, "to_crystal_ms": 3266, "rest_ms": 260, "challenge_ms": 6326, "fight_ms": 28180, "to_portal_ms": 4100, "to_sanctum_ms": 0, "turn_in_ms": 0}
+   counts: {'Prey.hunt.start': 1, 'Prey.world_quest.considered': 4, 'Prey.phase.end': 9, 'Prey.object.use': 19, 'Prey.fight.start': 1, 'Prey.portal.seen': 1, 'Prey.portal.click': 1, 'Prey.sanctum.arrived': 1, 'Prey.reward.taken': 1, 'Prey.hunt.end': 1}
+   fights: 4 [{"ms": 6768, "kills": 3, "result": "won", "hp_from": 100, "hp_to": 77.96456146240234, "entry": 262439}, {"ms": 8100, "kills": 0, "result": "evade", "hp_from": 100, "hp_to": 100, "entry": 268756}, {"ms": 1829, "kills": 0, "result": "evade", "hp_from": 100, "hp_to": 100, "entry": 268756}, {"ms": 28088, "kills": 1, "result": "won", "hp_from": 100, "hp_to": 76.68363189697266, "entry": 261346}]
+Popowld quest 95021: done, hunt 343 s, hunting phase 248 s, stands over 5 s: [], longest 1.6 s
+   dead/combat/rest/walking/transit/standing s: ['0', '74', '23', '150', '29', '12']
+   end row: {"result": "done", "quest": 95021, "hunt": 1, "resumed": false, "ms": 342900, "deaths": 0, "timeouts": 0, "fights_lost": 0, "progress": 100, "world_quests": 0, "to_zone_ms": 36322, "hunting_ms": 248270, "to_crystal_ms": 20366, "rest_ms": 250, "challenge_ms": 6476, "fight_ms": 27114, "to_portal_ms": 4102, "to_sanctum_ms": 0, "turn_in_ms": 0}
+   counts: {'Prey.hunt.start': 1, 'Prey.world_quest.considered': 5, 'Prey.phase.end': 9, 'Prey.object.use': 19, 'Prey.fight.start': 1, 'Prey.portal.seen': 1, 'Prey.portal.click': 1, 'Prey.sanctum.arrived': 1, 'Prey.reward.taken': 1, 'Prey.hunt.end': 1}
+   fights: 8 [{"ms": 2493, "kills": 3, "result": "won", "hp_from": 100, "hp_to": 76.8699951171875, "entry": 262439}, {"ms": 6216, "kills": 1, "result": "won", "hp_from": 100, "hp_to": 91.73262786865234, "entry": 257205}, {"ms": 16310, "kills": 0, "result": "evade", "hp_from": 100, "hp_to": 70.6624755859375, "entry": 268756}, {"ms": 1266, "kills": 0, "result": "evade", "hp_from": 68.71578216552734, "hp_to": 66.76909637451172, "entry": 268756}, {"ms": 2580, "kills": 1, "result": "won", "hp_from": 100, "hp_to": 96.16866302490234, "entry": 256792}, {"ms": 6187, "kills": 3, "result": "won", "hp_from": 97.668640
+Popdkd kills of zone enemies: 1 {'263793 Fledgling Corpseburster': 1}
+   other kills: {'262439 Wild Snake': 4, '257205 Minor Coalesced Anguish': 1, '261346 Janoa the Fang': 1}
+   damage taken 1157059, zone enemies 0 %: ['261346 Janoa the Fang 573142', '262439 Wild Snake 370928', '268756 Janoa the Fang 202192', '263793 Fledgling Corpseburster 10797', '257205 Minor Coalesced Anguish 0'] most attackers in one second 3
+Popretd kills of zone enemies: 5 {'256773 Devouring Writhe': 1, '256771 Scaleskin Coilguard': 1, '256792 Scaleskin Harrier': 2, '256776 Scaleskin Acolyte': 1}
+   other kills: {'262439 Wild Snake': 10, '257205 Minor Coalesced Anguish': 1, '261346 Janoa the Fang': 1}
+   damage taken 1247879, zone enemies 8 %: ['268756 Janoa the Fang 370767', '262439 Wild Snake 352115', '261346 Janoa the Fang 334267', '256792 Scaleskin Harrier 43178', '256771 Scaleskin Coilguard 33313', '257205 Minor Coalesced Anguish 28855'] most attackers in one second 4
+Popmaged kills of zone enemies: 0 {}
+   other kills: {'261346 Janoa the Fang': 1}
+   damage taken 341192, zone enemies 0 %: ['261346 Janoa the Fang 190024', '262439 Wild Snake 137673', '0 Popmaged 13495', '268756 Janoa the Fang 0', '0  0'] most attackers in one second 3
+Popowld kills of zone enemies: 3 {'256792 Scaleskin Harrier': 2, '256776 Scaleskin Acolyte': 1}
+   other kills: {'262439 Wild Snake': 7, '257205 Minor Coalesced Anguish': 1, '261346 Janoa the Fang': 1}
+   damage taken 1047871, zone enemies 5 %: ['262439 Wild Snake 327101', '261346 Janoa the Fang 315263', '268756 Janoa the Fang 194979', '261732 Toxic Snare 58674', '257205 Minor Coalesced Anguish 48508', '256792 Scaleskin Harrier 33892'] most attackers in one second 3
+      1 Popdkd is ambushed by 268756 (combat)
+      1 Popdkd is ambushed by 268756 (trap)
+      1 Popmaged is ambushed by 268756 (trap)
+      1 Popowld is ambushed by 268756 (trap)
+      2 Popretd is ambushed by 268756 (combat)

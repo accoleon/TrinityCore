@@ -1,4 +1,4 @@
-PASS  2  db  1853 > 1500  SELECT COUNT(*) FROM creature WHERE guid BETWEEN 99920001 AN
+PASS  2  db  1793 > 1500  SELECT COUNT(*) FROM creature WHERE guid BETWEEN 99920001 AN
 PASS  3  db  194 > 150  SELECT COUNT(DISTINCT id) FROM creature WHERE guid BETWEEN 9
 PASS  4  db  0 == 0  SELECT COUNT(*) FROM creature c JOIN creature_template t ON 
 PASS  5  db  0 == 0  SELECT COUNT(*) FROM creature c JOIN creature_template_diffi
