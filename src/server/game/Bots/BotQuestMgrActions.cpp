@@ -5065,6 +5065,19 @@ namespace
         return GossipHelloGives(entry, creditEntry, QUEST_OBJECTIVE_MONSTER, bot, creature);
     }
 
+    /// True when the SmartAI of \a entry gives the kill credit \a creditEntry to a player who comes near it (SMART_EVENT_OOC_LOS).
+    bool ApproachCreditsEntry(uint32 entry, uint32 creditEntry)
+    {
+        CreatureTemplate const* const info = sObjectMgr->GetCreatureTemplate(entry);
+        if (!info || info->AIName != "SmartAI")
+            return false;
+        return std::ranges::any_of(sSmartScriptMgr->GetScript(int32(entry), SMART_SCRIPT_TYPE_CREATURE), [creditEntry](SmartScriptHolder const& holder)
+        {
+            return holder.event.type == SMART_EVENT_OOC_LOS && holder.action.type == SMART_ACTION_CALL_KILLEDMONSTER
+                && holder.action.killedMonster.creature == creditEntry;
+        });
+    }
+
     // The threats whose aggro reach (BotAggroMap::CoversPoint) covers a friendly creature the bot would walk up to.
     std::vector<Creature*> HelloTargetGuards(Player* bot, Creature const* target)
     {
@@ -9322,6 +9335,18 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
                 return;
             }
         }
+        // A friendly creature whose script credits a player who comes near it, or takes the player through a portal then,
+        // is walked onto; one no path reaches is credited below.
+        if (questId && ApproachCreditsEntry(target->GetEntry(), target->GetEntry()) && bot->GetExactDist(target) > 2.0f)
+        {
+            PathGenerator path(bot);
+            path.CalculatePath(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), false);
+            if (path.GetPathType() == PATHFIND_NORMAL)
+            {
+                WalkToTarget(bot, state, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
+                return;
+            }
+        }
         // A friendly creature whose SmartAI gossip hello (conditions met by this bot) gives a MONSTER objective's kill
         // credit is freed by opening its gossip, as a client's click does.
         if (questId && bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE)
@@ -9863,9 +9888,9 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
 
     // A row naming no creature, gameobject or item whose own objective is an open MONSTER objective is that
     // objective's kill when the world spawns a creature crediting it that the bot may fight: the row hunts those
-    // creatures as a `kill` row does. The guide's own way to the credit (a vehicle, a minigame the core does not run)
+    // creatures as a `kill` row does, and walks up to a friendly one whose script credits that. The guide's own way to the credit (a vehicle, a minigame the core does not run)
     // is not needed for a kill credit. A row with no objective index takes the quest's only open MONSTER objective.
-    if (step.Action == BotGuideAction::Objective && step.QuestId && !step.NpcId
+    if ((step.Action == BotGuideAction::Objective || step.Action == BotGuideAction::Collect) && step.QuestId && !step.NpcId
         && !step.GameObjectId && !step.ItemId && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_INCOMPLETE)
     {
         Quest const* const quest = sObjectMgr->GetQuestTemplate(step.QuestId);
@@ -9909,7 +9934,7 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
                         && info->type != CREATURE_TYPE_TOTEM
                         && !(info->unit_flags & (UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_IMMUNE_TO_PC | UNIT_FLAG_UNINTERACTIBLE));
                 }
-                if (fightable)
+                if (fightable || ApproachCreditsEntry(entry, uint32(own->ObjectID)))
                     prey.push_back(entry);
             }
             if (!prey.empty())

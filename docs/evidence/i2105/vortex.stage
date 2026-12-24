@@ -1,0 +1,27 @@
+defaults
+  goal questing
+
+bot Vortaa human male paladin retribution 87
+  gear provision dps
+  money 20000000
+  at 2771 1849 716 -146.9
+  route "RestedXP Midnight\a) Secrets in the Dark (A)" step 3
+
+bot Vortab human male paladin retribution 87
+  gear provision dps
+  money 20000000
+  at 2771 1849 716 -146.9
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 33
+
+bot Vortac human male paladin retribution 87
+  gear provision dps
+  money 20000000
+  at 2771 1849 716 -146.9
+  route "RestedXP Midnight\a) ASilvermoon & Voidstorm (A)" step 238
+
+bot Vortbuy human male paladin retribution 34
+  gear provision dps
+  money 20000000
+  quest 40520 held 0 1 1
+  at 1220 4125 4397 667
+  route "RestedXP Midnight\bd) Highmountain Speedrun Midnight 1 (A) 2" step 130
