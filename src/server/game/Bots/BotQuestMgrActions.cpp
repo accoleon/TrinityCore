@@ -9148,17 +9148,25 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
                     // A fight is one the bar's source started, or in its way: it is fought where the bot stands.
                     if (bot->IsInCombat())
                         return;
-                    if (step.Bound)
+                    if (step.Sticky)
                     {
                         HoldBoundRow(bot, state, step, questId, 0, /*walkToPoint*/ true);
                         return;
                     }
-                    float x = 0.0f, y = 0.0f, z = 0.0f;
-                    if (step.HasCoordinate() && sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z)
-                        && (DryStandPoint(bot, state, x, y, z), true) && bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
-                        WalkToTarget(bot, state, x, y, z);
-                    else
-                        BOT_QUEST_DIAG(bot, state, "waiting for a source of quest " + std::to_string(questId) + "'s progress bar");
+                    // The point may lie under other ground: its floor nearest the bot's height, not the top one.
+                    float x = 0.0f, y = 0.0f, z = 0.0f, floor = 0.0f;
+                    if (step.HasCoordinate() && sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z))
+                    {
+                        if (sBotGuideMgr->NearestFloorAt(bot, x, y, bot->GetPositionZ(), floor))
+                            z = floor;
+                        DryStandPoint(bot, state, x, y, z);
+                        if (bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
+                        {
+                            WalkToTarget(bot, state, x, y, z);
+                            return;
+                        }
+                    }
+                    BOT_QUEST_DIAG(bot, state, "waiting for a source of quest " + std::to_string(questId) + "'s progress bar");
                     return;
                 }
             }
