@@ -1,0 +1,4 @@
+# After voidstorm-home.stage, then voidstorm-hearth.stage. Homela keeps the Hearthstone, Homelb has none.
+db "SELECT COUNT(*) FROM bot_stopped s JOIN characters c ON c.guid=s.guid WHERE c.name='Homela'" == 0
+db "SELECT COUNT(*) FROM bot_stopped s JOIN characters c ON c.guid=s.guid WHERE c.name='Homelb' AND s.reason='no_route'" == 1
+db "SELECT COUNT(*) FROM character_homebind h JOIN characters c ON c.guid=h.guid WHERE c.name LIKE 'Homel_' AND h.mapId=2552" == 2

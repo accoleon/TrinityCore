@@ -4848,6 +4848,14 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
         return false;
     }
 
+    // A Hearthstone taken for a missing route holds the trip until it lands: no replan and no movement while it is cast
+    // or the teleport is in flight.
+    if (bot->FindCurrentSpellBySpellId(BotIds::HEARTHSTONE_SPELL) || bot->IsBeingTeleported())
+    {
+        RefreshStepBudget(state, now);
+        return true;
+    }
+
     // The router plans the whole trip to the step's world point (`bot_stopped` 'route' when it finds none).
     BotGuideStep const& step = state.Route->Steps[state.Step];
     WorldLocation const dest(tgtMap, step.WorldX, step.WorldY, 0.0f);
@@ -4876,6 +4884,11 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
                 BotEvent("Travel", "plan", "held").Bot(bot).Str("why", "pending_teleport").UInt("map", bot->GetMapId())
                     .UInt("to_map", tgtMap).UInt("window_ms", PENDING_MOVE_HOLD_MS).UInt("scenes", bot->GetSceneMgr().GetActiveSceneCount()).Emit();
             }
+            RefreshStepBudget(state, now);
+            return true;
+        }
+        if (HearthForNoRoute(bot, state, dest))
+        {
             RefreshStepBudget(state, now);
             return true;
         }

@@ -1,0 +1,6 @@
+# Run first: the two bots bind their Hearthstone at the Dornogal inn (the home row of the guide), the homebind
+# voidstorm-hearth.stage starts from. A stage file has no homebind property.
+bot Homela,Homelb Human Male Paladin Retribution 86
+  route "RestedXP Speed Leveling\a) Isle of Dorn Campaign Midnight" step 60
+  at 2552 2650.12 -2473.08 224.1
+  goal questing

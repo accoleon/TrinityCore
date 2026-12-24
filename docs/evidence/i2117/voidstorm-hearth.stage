@@ -1,0 +1,13 @@
+# Run after voidstorm-home.stage (homebind: Dornogal). Two level 86 human paladins in Voidstorm (map 2771), where
+# neither exit edge is open to them, on a guide step whose point is on map 0. Homela keeps the Hearthstone; Homelb's
+# bags hold no Hearthstone before its goal turns questing.
+template Void
+  quests rewarded 86852
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Harandar (Full Zone)" step 2
+  at 2771 701.19 1068.67 -293.96
+  goal questing
+
+bot Homela Human Male Paladin Retribution 86 from Void
+bot Homelb Human Male Paladin Retribution 86 from Void
+  bags
+    0.0=,id=159
