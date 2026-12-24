@@ -86,8 +86,9 @@ when knows(633) and self_level >= 14 and ready(633) and in_combat -> cast 633 fi
 # 0.52 times per minute, on its cooldown). Item 1118: no Tyr's Deliverance 200652 row (no talent tree carries it).
 # Inside an instance a major cooldown (a cooldown over 60 s) is held for the next boss while its pull comes within the cooldown (`boss_reserve`); outside an instance it is used as before.
 # In a party it goes with the others' cooldowns: at the stand, and not on a fight's last creatures with a better stand seconds away
-# (`burst_waits`), unless a member is at 40 percent or less.
-when knows(31884) and ready(31884) and in_combat and not has_aura(31884) and (not boss_reserve(31884)) and (not burst_waits(31884) or group_lowest_hp_pct <= 40) -> cast 31884 self
+# (`burst_waits`), unless a member is at 40 percent or less. A Lightsmith in a party waits on the way to the stand until an enemy is in reach: most of what
+# Avenging Wrath adds to its damage comes from the Shields of the Righteous cast in its 18 seconds.
+when knows(31884) and ready(31884) and in_combat and not has_aura(31884) and (not boss_reserve(31884)) and (not burst_waits(31884) or group_lowest_hp_pct <= 40) and (group_members < 3 or group_members >= 10 or not knows(432459) or encounter_in_progress or enemies_within(8) >= 1 or group_lowest_hp_pct <= 40) -> cast 31884 self
 when knows(216331) and self_level >= 10 and ready(216331) and in_combat and not has_aura(216331) -> cast 216331 self
 # Item 1073: the Midnight dungeon priority of the Method and Maxroll Holy Paladin guides. The paladin
 # stands in melee the whole pull (`posture melee`). Heal rows come first while a member's projected
@@ -135,7 +136,11 @@ when group_members >= 10 and knows(432459) and knows(415091) and ready(415091) a
 # Lightsmith in a dungeon party, the guide's order: spend at 5 Holy Power, Holy Armaments, Infusion of Light, spend, Holy Light, Holy Shock, Judgment, Flash of
 # Light; with nobody hurt Shield of the Righteous, Holy Armaments, Judgment, Shield of the Righteous, Holy Shock on the enemy. No generator is cast over the cap.
 # Word of Glory for a member below 70 percent (the logged player casts it with the lowest member at 42 to 71 percent, quartiles, Shield of the Righteous at 72 to 98).
-when group_members >= 3 and group_members < 10 and knows(432459) and knows(85673) and ready(85673) and (power(9) >= 3 or has_aura(223819)) and target_projected_hp_pct < 70 -> cast 85673 party_member
+# While Avenging Wrath stands, Blessing of the Forge 433011 repeats every Shield of the Righteous as Forge's Reckoning, which makes it worth nearly three of the
+# others: Word of Glory is for a member that is low now. In three logged Lightsmith keys the spender in Avenging Wrath is Word of Glory in 33 of 44 casts with the
+# lowest member below 60 percent, 14 of 31 at 60 to 70, 37 of 218 above.
+when group_members >= 3 and group_members < 10 and knows(432459) and knows(85673) and ready(85673) and (power(9) >= 3 or has_aura(223819)) and not (has_aura(31884) and knows(433011)) and target_projected_hp_pct < 70 -> cast 85673 party_member
+when group_members >= 3 and group_members < 10 and knows(432459) and knows(85673) and ready(85673) and (power(9) >= 3 or has_aura(223819)) and has_aura(31884) and knows(433011) and (group_lowest_hp_pct < 60 or target_projected_hp_pct < 35) -> cast 85673 party_member
 # Holy Armaments (2 shared charges; Valiance shortens them with each Infusion of Light spent) give 3 Holy Power: with 2 or less, at any health. The talent teaches
 # Holy Bulwark 432459; after one the override 432478 turns the button into Sacred Weapon 432472 and back, and the engine casts what the button casts now. The
 # paladin bears each one whatever its target (Solidarity), so an armament that still stands on it gives Infusion of Light either way. Cast on itself it is never

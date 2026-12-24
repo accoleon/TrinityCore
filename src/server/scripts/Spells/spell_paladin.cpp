@@ -1042,9 +1042,9 @@ class spell_pal_divine_purpose : public AuraScript
         if (!procSpell->HasPowerTypeCost(POWER_HOLY_POWER))
             return false;
 
-        bool const rolled = roll_chance(aurEff->GetAmount());
         if (aurEff->GetId() == SPELL_PALADIN_RETRIBUTION_DIVINE_PURPOSE)
         {
+            bool const rolled = roll_chance(aurEff->GetAmount());
             bool free = false;
             for (Aura const* mod : procSpell->m_appliedMods)
                 if (mod->GetId() == SPELL_PALADIN_DIVINE_PURPOSE_TRIGGERED || mod->GetId() == SPELL_PALADIN_CRUSADE_DIVINE_PURPOSE_BUFF)
@@ -1053,18 +1053,25 @@ class spell_pal_divine_purpose : public AuraScript
             TC_LOG_DEBUG("spells.paladin", "Divine Purpose {}: {} spell {} paid {} (free {}) chance {} proc {}", aurEff->GetId(),
                 eventInfo.GetActor()->GetName(), procSpell->GetSpellInfo()->Id, paid.value_or(0),
                 free ? "yes" : "no", aurEff->GetAmount(), rolled ? "yes" : "no");
+            return rolled;
         }
 
-        if (rolled)
-            return true;
+        // Pseudo-random: the chance grows with the spenders since the last Divine Purpose and averages the talent's percent. In logged Lightsmith
+        // keys Divine Purpose follows 17, 36, 57, 62 and 77 percent of the Shields of the Righteous 1 to 5 spenders after the last one.
+        bool rolled = roll_chance(float(aurEff->GetAmount()), _chance);
 
-        // Shining Righteousness (414443): Holy's Shield of the Righteous has a second, independent chance to activate Divine
-        // Purpose (retail Lightsmith runs: Divine Purpose follows 36-45% of Shield of the Righteous casts, 1 - 0.85 x 0.65 = 44.75%)
+        // Shining Righteousness (414443): Holy's Shield of the Righteous has a second chance of its own to activate Divine Purpose.
         if (procSpell->GetSpellInfo()->Id == SPELL_HOLY_SHIELD_OF_THE_RIGHTEOUS)
             if (Optional<int32> const shining = TalentAmount(eventInfo.GetActor(), SPELL_SHINING_RIGHTEOUSNESS, EFFECT_0))
-                return roll_chance(*shining);
+                rolled |= roll_chance(float(*shining), _shiningChance);
 
-        return false;
+        // Either one starts both over.
+        if (rolled)
+        {
+            _chance.Reset();
+            _shiningChance.Reset();
+        }
+        return rolled;
     }
 
     void HandleProc(AuraEffect* aurEff, ProcEventInfo& eventInfo)
@@ -1078,6 +1085,9 @@ class spell_pal_divine_purpose : public AuraScript
         DoCheckEffectProc += AuraCheckEffectProcFn(spell_pal_divine_purpose::CheckProc, EFFECT_0, SPELL_AURA_DUMMY);
         OnEffectProc += AuraEffectProcFn(spell_pal_divine_purpose::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
     }
+
+    PseudoRandomDistributionState _chance;
+    PseudoRandomDistributionState _shiningChance;
 };
 
 namespace PaladinClassSet121

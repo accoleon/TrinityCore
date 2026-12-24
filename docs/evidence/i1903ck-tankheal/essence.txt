@@ -1,0 +1,18 @@
+LOG proc buff gained 168 per min 5.5 proc->VS s [0.9, 0.9, 1.0, 2.0, 3.3, 6.3]
+LOG Essence s left at VS outside Gift [4.8, 9.0, 12.4, 15.2, 17.1, 18.3] n 166
+OURS proc per min 4.9 proc->VS s [0.9, 1.0, 1.0, 1.9, 3.8, 6.8] Essence s left at VS outside Gift [-175.5, -80.2, -19.8, 6.2, 14.9, 17.2] n 2544
+drops 187 per 30 min 10.3 Counter({('no proc', 'creature in 7 yd >=3 s'): 77, ('no proc', 'none near'): 72, ('proc held', 'creature in 7 yd >=3 s'): 27, ('proc held', 'none near'): 11})
+('aa', 163, False, 3, [('Blood Boil', 2), ("Death's Caress", 1)])
+('ba', 119, False, 0, [])
+('ba', 293, False, 2, [('Blood Boil', 2), ('Heart Strike', 1), ("Death's Caress", 1), ('Death Strike', 1), ('Death and Decay', 1)])
+('ab', 160, False, 2, [('Blood Boil', 2), ('Death Strike', 1), ('Heart Strike', 1)])
+('ac', 128, False, 0, [])
+('ac', 238, False, 7, [])
+('bc', 175, True, 0, [("Death's Caress", 1), ('Blood Boil', 1)])
+('bc', 281, False, 9, [('Blood Boil', 3), ('Death Strike', 2), ("Death's Caress", 1), ('Heart Strike', 1), ('Vampiric Blood', 1)])
+('ad', 122, False, 0, [])
+('ad', 243, False, 10, [('Blood Boil', 3), ('Death Strike', 3), ('Heart Strike', 2), ('Vampiric Blood', 1), ('Marrowrend', 1), ("Death's Caress", 1)])
+('bb', 125, False, 5, [('Death Strike', 3), ('Blood Boil', 2), ('Heart Strike', 1)])
+('bb', 220, False, 6, [('Blood Boil', 2), ('Marrowrend', 2), ('Death Strike', 2), ('Heart Strike', 1), ("Death's Caress", 1)])
+('bd', 123, True, 5, [('Marrowrend', 2), ('Death Strike', 2), ("Death's Caress", 1), ('Blood Boil', 1), ('Death Pact', 1)])
+('bd', 227, False, 4, [('Blood Boil', 3), ('Heart Strike', 3), ('Dark Command', 1), ('Death Strike', 1)])

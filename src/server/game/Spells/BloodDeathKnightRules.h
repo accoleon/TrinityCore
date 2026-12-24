@@ -94,14 +94,6 @@ namespace BloodDeathKnightRules
     /// Enemies a rune weapon's Vampiric Strike hits beside its target: the most the logs show. The client data has the radius, not a limit.
     constexpr unsigned int VAMPIRIC_STRIKE_WEAPON_EXTRA_TARGETS = 8;
 
-    /// Whether the enemy number \a hit (from 0) of one Blood Boil gives a stack of Hemostasis. The client data names no limit; the logs show one
-    /// stack on one enemy and two on any larger number.
-    constexpr unsigned int HEMOSTASIS_ENEMIES = 2;
-    inline bool HemostasisStacks(unsigned int hit)
-    {
-        return hit < HEMOSTASIS_ENEMIES;
-    }
-
     /// A critical hit's damage before its critical bonus; \a critFactor is critical over normal damage.
     inline double WithoutCrit(double criticalDamage, double critFactor)
     {

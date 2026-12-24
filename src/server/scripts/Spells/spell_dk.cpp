@@ -513,7 +513,7 @@ class spell_dk_blood_boil : public SpellScript
         if (!IsEcho())
             return;
         Unit* caster = GetCaster();
-        if (caster->HasAura(SPELL_HEMOSTASIS_TALENT) && BloodDeathKnightRules::HemostasisStacks(_echoHits++))
+        if (caster->HasAura(SPELL_HEMOSTASIS_TALENT))
             caster->CastSpell(caster, SPELL_DK_HEMOSTASIS, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
         if (GetHitDamage() > 0)
             RuneWeaponsRepeat(caster, GetSpell(), GetHitUnit(), GetHitDamage());
@@ -548,7 +548,6 @@ class spell_dk_blood_boil : public SpellScript
     static constexpr uint32 SPELL_BOILING_POINT = 1265968;
     static constexpr uint32 SPELL_BOILING_POINT_ECHO = 1265982;
     bool _empowered = false;
-    uint32 _echoHits = 0;
 
     void Register() override
     {
@@ -558,31 +557,6 @@ class spell_dk_blood_boil : public SpellScript
         AfterCast += SpellCastFn(spell_dk_blood_boil::HandleBoilingPoint);
         CalcDamage += SpellCalcDamageFn(spell_dk_blood_boil::CalcEchoDamage);
     }
-};
-
-// 273946 - Hemostasis: procs on every enemy Blood Boil hits; the first ones of a cast give the stacks.
-class spell_dk_hemostasis : public AuraScript
-{
-    bool CheckProc(ProcEventInfo& eventInfo)
-    {
-        Spell const* spell = eventInfo.GetProcSpell();
-        if (!spell)
-            return false;
-        if (spell->m_castId != _castId)
-        {
-            _castId = spell->m_castId;
-            _hits = 0;
-        }
-        return BloodDeathKnightRules::HemostasisStacks(_hits++);
-    }
-
-    void Register() override
-    {
-        DoCheckProc += AuraCheckProcFn(spell_dk_hemostasis::CheckProc);
-    }
-
-    ObjectGuid _castId;
-    uint32 _hits = 0;
 };
 
 // 1267044 - Blood Bond
@@ -1015,6 +989,15 @@ static void RuneWeaponsRepeat(Unit* caster, Spell* spell, Unit* struck, double h
         spell_dk_dancing_rune_weapon::Repeat(caster, summonSpell, spell, spell->GetSpellInfo(), struck, hit);
 }
 
+// Whether a cast of \a spellInfo costs Runes before any buff makes it free.
+static bool CostsRunes(SpellInfo const* spellInfo)
+{
+    return std::ranges::any_of(spellInfo->PowerCosts, [](SpellPowerEntry const* cost)
+    {
+        return cost && cost->PowerType == POWER_RUNES && cost->ManaCost > 0;
+    });
+}
+
 // 1264351 - Dance of Midnight (rank 3): "When you consume a Rune you have a chance to call a Dancing Rune Weapon to your aid." The chance is
 // not in the spell data; SimulationCraft uses 12.5%, rolled once per cast of an ability that costs Runes, however many it costs and also when a
 // buff makes it free, which the logged weapons agree with. Proc on cast successful (spell_proc).
@@ -1031,12 +1014,7 @@ class spell_dk_dance_of_midnight_summon : public AuraScript
     bool CheckProc(ProcEventInfo& eventInfo)
     {
         Spell const* spell = eventInfo.GetProcSpell();
-        if (!spell || spell->IsTriggered())
-            return false;
-        return std::ranges::any_of(spell->GetSpellInfo()->PowerCosts, [](SpellPowerEntry const* cost)
-        {
-            return cost && cost->PowerType == POWER_RUNES && cost->ManaCost > 0;
-        }) && roll_chance(CHANCE_PER_CAST);
+        return spell && !spell->IsTriggered() && CostsRunes(spell->GetSpellInfo()) && roll_chance(CHANCE_PER_CAST);
     }
 
     void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
@@ -3501,7 +3479,9 @@ class spell_dk_bloody_fortitude : public AuraScript
     }
 };
 
-// 374574 - Rune Mastery: a cast that spends a Rune has a chance (15 percent in SimulationCraft, not in the client data) to grant 374585.
+// 374574 - Rune Mastery: a cast of an ability that costs Runes has a chance (15 percent in SimulationCraft, not in the client data) to grant 374585,
+// also when a buff makes it free, as in the logged keys. Pseudo-random: the chance grows by the same step with every such cast since the last one and
+// averages 15 percent.
 class spell_dk_rune_mastery : public AuraScript
 {
     static constexpr uint32 SPELL_RUNE_MASTERY_BUFF = 374585;
@@ -3515,7 +3495,7 @@ class spell_dk_rune_mastery : public AuraScript
     bool CheckProc(ProcEventInfo& eventInfo)
     {
         Spell const* spell = eventInfo.GetProcSpell();
-        return spell && spell->GetPowerTypeCostAmount(POWER_RUNES).value_or(0) > 0 && roll_chance(CHANCE);
+        return spell && !spell->IsTriggered() && CostsRunes(spell->GetSpellInfo()) && roll_chance(CHANCE, _chance);
     }
 
     void HandleProc(ProcEventInfo& /*eventInfo*/)
@@ -3528,6 +3508,8 @@ class spell_dk_rune_mastery : public AuraScript
         DoCheckProc += AuraCheckProcFn(spell_dk_rune_mastery::CheckProc);
         OnProc += AuraProcFn(spell_dk_rune_mastery::HandleProc);
     }
+
+    PseudoRandomDistributionState _chance;
 };
 
 // 55078 - Blood Plague: Inevitable 1280658 raises its damage by the target's missing health; a rune weapon's plague takes its owner's stats and
@@ -6001,7 +5983,6 @@ void AddSC_deathknight_spell_scripts()
     RegisterSpellScript(spell_dk_crimson_scourge);
     RegisterSpellScript(spell_dk_dancing_rune_weapon);
     RegisterSpellScript(spell_dk_dance_of_midnight_summon);
-    RegisterSpellScript(spell_dk_hemostasis);
     RegisterSpellScript(spell_dk_dance_of_midnight_parry);
     RegisterSpellScript(spell_dk_dark_simulacrum);
     RegisterSpellScript(spell_dk_dark_simulacrum_buff);

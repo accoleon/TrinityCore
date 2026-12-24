@@ -1,6 +1,6 @@
 -- Blood Death Knight: talents, the mastery's shield and the 12.1 class set 4pc that had no script.
 -- Bloodied Blade's Strength is in tenths of a percent per stack, as Blood Debt's.
--- Procs of dummy auras: Red Thirst and Rune Mastery on the cast that pays, Umbilicus Eternus and Boiling Point on damage, Bloodied Blade on a parry
+-- Procs of dummy auras: Red Thirst and Rune Mastery on the cast, Umbilicus Eternus and Boiling Point on damage, Bloodied Blade on a parry
 -- (hit mask 0x20), Bloody Fortitude on a kill.
 
 DELETE FROM `spell_proc` WHERE `SpellId` IN (205723, 374574, 391519, 434136, 458753, 1265790);

@@ -88,11 +88,3 @@ TEST_CASE("Every additional enemy of a chained strike takes the same share", "[B
     }
     REQUIRE(ChainUndo(0.0f, 2) == Catch::Approx(1.0f));
 }
-
-TEST_CASE("Hemostasis stacks on the first two enemies of a Blood Boil", "[Blood]")
-{
-    REQUIRE(HemostasisStacks(0));
-    REQUIRE(HemostasisStacks(1));
-    REQUIRE_FALSE(HemostasisStacks(2));
-    REQUIRE_FALSE(HemostasisStacks(7));
-}
