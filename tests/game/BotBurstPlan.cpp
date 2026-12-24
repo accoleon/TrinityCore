@@ -187,10 +187,10 @@ TEST_CASE("BotBurstPlan: the time to a window", "[BotBurstPlan]")
     Plan const plan = Example();
     Progress progress;
     REQUIRE(StartsInSec(plan.Windows[0], progress, -1.0, 0) == 0.0);
-    REQUIRE(StartsInSec(plan.Windows[3], progress, 100.0, 0) == Approx(192.0));
+    REQUIRE(StartsInSec(plan.Windows[3], progress, 100.0, 0) == Catch::Approx(192.0));
     progress.At = Phase::Anchored;
     progress.AnchoredMs = 10000;
-    REQUIRE(StartsInSec(plan.Windows[3], progress, -1.0, 50000) == Approx(52.0));
+    REQUIRE(StartsInSec(plan.Windows[3], progress, -1.0, 50000) == Catch::Approx(52.0));
 }
 
 TEST_CASE("BotBurstPlan: a step waits for the spell before it", "[BotBurstPlan]")
