@@ -1,0 +1,45 @@
+# items 2105, 2109: talk objectives
+defaults
+  goal questing
+
+bot Tlmaax human male paladin retribution 89
+  gear provision dps
+  quest 86536 held
+  at 2771 716.9 1071.9 -294.3
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 92
+
+bot Tlmabx human male paladin retribution 87
+  gear provision dps
+  quest 86929 held
+  at 2694 -55.0 -568.1 888.6
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Harandar (Full Zone)" step 103
+
+bot Tlmacx human male paladin retribution 81
+  gear provision dps
+  quest 89208 held
+  at 0 8384.0 -4381.9 29.5
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 95
+
+bot Tlmadx human male paladin retribution 89
+  gear provision dps
+  quest 90923 held
+  at 2771 2323.1 13.9 -405.1
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 307
+
+bot Tlmaex human male paladin retribution 89
+  gear provision dps
+  quest 91545 held
+  at 2771 330.4 -1109.5 -103.9
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 502
+
+bot Tlmafx human male paladin retribution 89
+  gear provision dps
+  quest 91546 held
+  at 2771 901.6 -455.5 -123.0
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 505
+
+bot Dargthree human male paladin retribution 34
+  gear provision dps
+  quest 39027 held
+  at 1220 3482 4590 684
+  route "RestedXP Midnight\bd) Highmountain Speedrun Midnight 1 (A) 2" step 109

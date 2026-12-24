@@ -1,0 +1,166 @@
+action	quest	npc	name	option	detail
+skip	91386	247647	Gaari	135588	the NPC has a script
+skip	90821	244474	Tarelin	134044	the NPC has a script
+skip	90821	244474	Tarelin	134044	the NPC has a script
+skip	91291	247085	Jesthenis Sunstriker	134482	left out by --skip-quests
+skip	86998	237890	Mage Follower	132313	the NPC has a script
+skip	91301	245285	Instructor Thalendir	134484	the NPC has a script
+skip	86741	236743	Orweyna	133725	the NPC has a script
+skip	86741	236743	Orweyna	133725	the NPC has a script
+skip	86744	236903	Orweyna	132833	the NPC has a script
+skip	86744	236903	Orweyna	132833	the NPC has a script
+skip	86745	236716	Arator	132860	the NPC has a script
+skip	92025	249337	Talandra Dawnsprite	136372	the NPC has a script
+skip	86637	242433	Arator	133784	the NPC has a script
+skip	92398	252599	Alesil Dawnblood	136288	left out by --skip-quests
+skip	86650	235787	Lor'themar Theron	134143	the NPC has a gossip menu
+skip	86650	235787	Lor'themar Theron	134143	the NPC has a gossip menu
+skip	86899	236704	Orweyna	135559	the NPC has a script
+skip	86899	236704	Orweyna	135559	the NPC has a script
+skip	86900	237209	Ku'paal	132537	the NPC has a script
+skip	86900	237209	Ku'paal	132537	the NPC has a script
+skip	86900	237866	Oorla	133721	the NPC has a script
+skip	86900	237866	Oorla	133721	the NPC has a script
+skip	86900	237865	Danul	133726	the NPC has a script
+skip	86900	237865	Danul	133726	the NPC has a script
+skip	86900	237210	Orweyna	131842	the NPC has a script
+skip	86900	237210	Orweyna	131842	the NPC has a script
+skip	86900	237343	Halduron Brightwing	133774	the NPC has a script
+skip	90619	246208	Brakko	135664	left out by --skip-quests
+skip	90619	246211	Ziny	135666	left out by --skip-quests
+skip	90619	246210	Tuktuk	135663	left out by --skip-quests
+skip	86911	237837	Zur'ashar Kassameh	131932	the NPC has a script
+skip	86911	237837	Zur'ashar Kassameh	131932	the NPC has a script
+skip	86882	241690	Eager Volunteer	132939	the NPC has a script
+skip	86882	241655	Hannan	132933	the NPC has a script
+skip	86882	241655	Hannan	132933	the NPC has a script
+skip	90833	244465	En'liahn	134053	left out by --skip-quests
+skip	86892	240532	Grand Magister Rommath	132750	left out by --skip-quests
+skip	86543	235395	Magister Umbric	131939	left out by --skip-quests
+skip	86543	235395	Magister Umbric	131939	left out by --skip-quests
+skip	86510	248328	Void Researcher Anomander	138232	the NPC has a script
+skip	86510	248328	Void Researcher Anomander	138232	the NPC has a script
+skip	86521	235763	Alleria Windrunner	132672	left out by --skip-quests
+skip	86521	235763	Alleria Windrunner	132672	left out by --skip-quests
+skip	86521	243276	Decimus	132673	left out by --skip-quests
+skip	91606	256885	Vidious	138233	left out by --skip-quests
+skip	91606	256901	Ziadan	138272	left out by --skip-quests
+add	86536	235392	Decimus	135469	credit 249941; spawned already
+add	86518	235502	Alleria Windrunner	132795	credit 235502; spawned already
+add	86559	235521	Alleria Windrunner	132609	credit 235521; guide point of row 402430, z near POI 41 -> (1672.27, 1046.29, 42.07)
+add	86559	235522	Lothraxion	132585	credit 235522; spawned already
+add	86536	235607	Decimus	132998	credit 241002; guide point of row 402532, z near POI 28 -> (1655.99, 1206.01, 28.89)
+add	86544	235653	Decimus	132757	credit 240572; guide point of row 402651, z near POI -268 -> (693.731, 568.164, -271.03)
+add	92511	235698	Magister Umbric	136686	credit 253941; spawned already
+add	91542	235698	Magister Umbric	135019	credit 235698; spawned already
+add	91546	235698	Magister Umbric	135195	credit 249451; spawned already
+add	86544	235725	Lothraxion	132756	credit 240571; guide point of row 402652, z near POI -256 -> (653.044, 586.475, -255.69)
+add	86624	236149	Innkeeper Kalarin	132744	credit 236149; guide point of row 400220, z near POI 116 -> (5859.14, -4466.57, 116.56)
+add	86643	236610	Arator	132886	credit 240558; spawned already
+add	88708	236908	Matrean Dawnfall	132965	credit 239577; spawned already
+add	86929	237345	Halduron Brightwing	133792	credit 237345; spawned already
+add	86944	237787	Halduron Brightwing	138702	credit 260275; spawned already
+add	86517	238530	Riftwalker Hieron	132556	credit 238530; guide point of row 402812, z near POI -64 -> (66.466, -1545.77, -63.27)
+add	86517	238531	Riftblade Maella	132554	credit 238531; guide point of row 402810, z near POI -83 -> (308.556, -1342.31, -83.27)
+add	86511	239349	Riftblade Maella	132535	credit 239349; guide point of row 402778, z near POI -197 -> (620.494, -724.814, -196.23)
+add	90907	239405	Secretary Faloria	132741	credit 239405; guide point of row 400229, z near POI 114 -> (5875.46, -4298.05, 114.42)
+add	86624	239406	Ranger Belonis	132894	credit 239460; guide point of row 400219, z near POI 94 -> (5795.11, -4456.21, 94.33)
+add	86624	239457	Guard Captain Leonic	132706	credit 239460; guide point of row 400216, z near POI 116 -> (5935.72, -4499.52, 116.53)
+add	86544	239724	Riftwalker Hieron	132751	credit 240559; guide point of row 402641, z near POI -242 -> (585.909, 548.835, -241.96)
+add	86956	240225	Eonka	132714	credit 240225; guide point of row 401733, z near POI 1344 -> (1144.96, 933.947, 1344.43)
+add	86956	240238	Teetem	132713	credit 240238; guide point of row 401736, z near POI 1333 -> (1313.56, 788.547, 1333.88)
+add	86956	240239	Rizam	132927	credit 240239; guide point of row 401735, z near POI 1330 -> (1226.74, 779.46, 1330.16)
+add	86864	240404	Yinaa	132851	credit 240404; guide point of row 401926, z near POI 1005 -> (-280.064, -272.419, 1004.53)
+add	86864	240407	Naynar	132852	credit 240407; spawned already
+add	86544	240538	Riftblade Maella	132752	credit 236630; guide point of row 402648, z near POI -242 -> (621.172, 513.23, -241.77)
+add	86864	241045	Ku'paal	132858	credit 241045; spawned already
+add	86517	241170	Lady Darkglen	132555	credit 241170; guide point of row 402811, z near POI -89 -> (176.322, -1419.62, -88.44)
+add	89203	241399	Jaeth	132992	credit 242153; spawned already
+skip	89202	241425	Row Rat	132989	no navmesh surface near z None
+add	89204	241455	Belil	133290	credit 242668; spawned already
+add	89204	241458	Lothene	133298	credit 242669; guide point of row 399917, z near POI 20 -> (8613.37, -4343.42, 21.03)
+add	89208	241490	Magister Dawnblaze	133545	credit 243188; spawned already
+add	86649	241654	High Exarch Turalyon	132931	credit 241641; spawned already
+add	86635	242099	Valeera Sanguinar	136049	credit 252348; guide point of row 400353, z near POI 39 -> (4847.9, -4030.68, 38.48)
+add	89204	242200	Lendranil	133247	credit 242667; guide point of row 399915, z near POI 19 -> (8621.04, -4700.38, 20.06)
+add	86624	242568	Matron Narsilla	133913	credit 239460; guide point of row 400209, z near POI 80 -> (6068.16, -4347.95, 79.73)
+add	90533	242592	Orweyna	133239	credit 242592; spawned already
+add	90537	242684	Ney'leia	133929	credit 242684; spawned already
+add	90544	242688	Luma	133262	credit 242731; spawned already
+add	90555	242818	Crusader Whitney	134237	credit 242818; guide point of row 400632, z near POI 30 -> (4780.73, -3940.29, 32.44)
+add	90552	242893	Salandria	135497	credit 242893; spawned already
+add	90617	243178	Brakko	135601	credit 250988; guide point of row 401518, z near POI 919 -> (-833.315, -1790.03, 920.44)
+add	90617	243180	Ziny	135599	credit 250988; guide point of row 401517, z near POI 919 -> (-804.542, -1775.64, 920.83)
+skip	90617	243181	Tuktuk	135600	no navmesh surface near z None
+add	90924	243907	Decimus	136330	credit 243907; spawned already
+add	86956	243930	Keem	133684	credit 243930; guide point of row 401734, z near POI 1340 -> (1137.9, 874.121, 1339.52)
+add	86944	244126	Eonka	133712	credit 244126; guide point of row 401762, z near POI 1367 -> (1259.05, 939.248, 1367.46)
+add	90830	244394	En'liahn	133898	credit 244394; spawned already
+add	90832	244456	En'liahn	133930	credit 244456; guide point of row 402122, z near POI 697 -> (-613.731, -1189.5, 696.92)
+add	90819	244469	Denorin	133942	credit 245078; guide point of row 399850, z near POI -5 -> (8862.76, -4920.39, -4.49)
+add	90819	244470	Thiel	133946	credit 245078; guide point of row 399851, z near POI -7 -> (8875.29, -4756.78, -6.08)
+add	90819	244471	Miss Len'dali	133938	credit 245078; guide point of row 399849, z near POI 6 -> (8786.61, -4822.45, 6.86)
+add	90819	244472	Vira Bloodsong	133969	credit 245244; guide point of row 399869, z near POI 12 -> (8799.15, -4955.18, 12.25)
+add	90844	244499	Kifaan	136789	credit 254339; spawned already
+add	93396	244516	Kifaan	136988	credit 254670; spawned already
+add	86624	244840	Quartermaster Lymel	133888	credit 239460; guide point of row 400212, z near POI 98 -> (5984.68, -4462.8, 98.67)
+add	90920	244948	Decimus	135125	credit 244948; spawned already
+add	90907	245004	Lord Antenorian	134001	credit 245004; spawned already
+add	91271	245745	Valdekar Solaar	134361	credit 247293; spawned already
+add	91271	245745	Valdekar Solaar	134506	credit 247294; spawned already
+add	91271	245745	Valdekar Solaar	134505	credit 247295; spawned already
+add	91136	245986	Su'meera	134219	credit 245986; spawned already
+add	91301	246557	Kyltus Bloodburn	134090	credit 245239; guide point of row 399997, z near POI 38 -> (9248.77, -3866.86, 38.47)
+add	91382	246727	Ravenia	134864	credit 248544; spawned already
+add	91380	246791	Fidoficus	134827	credit 248259; guide point of row 402859, z near POI -130 -> (1084, -491, -129.98)
+add	92618	247252	Tuktuk	136164	credit 252660; spawned already
+add	91542	247594	Riftwalker Sideras	135020	credit 248932; guide point of row 403214, z near POI -131 -> (887.675, -631.223, -131.04)
+add	91542	247595	Riftblade Maella	135018	credit 247595; guide point of row 403216, z near POI -169 -> (723.569, -539.667, -168.88)
+add	91550	247640	Shao'mal	134812	credit 248338; spawned already
+add	91545	247668	Magister Umbric	135182	credit 249378; spawned already
+add	91495	248058	Ranger Vedoran	134653	credit 248065; guide point of row 400318, z near POI 7 -> (6081.35, -3390.48, 7.44)
+add	91495	248059	Apprentice Varnis	134654	credit 248066; guide point of row 400319, z near the only surface -> (5900.57, -3209.72, 0.96)
+add	91495	248060	Apothecarist Enith	134652	credit 248064; guide point of row 400317, z near POI 2 -> (6351.89, -3324.58, 2.76)
+add	91347	248307	Ranger Valsarin	134809	credit 248080; spawned already
+add	90915	248583	Decimus	134880	credit 248584; guide point of row 402846, z near POI -133 -> (1005.67, -414.54, -132.24)
+add	91967	248628	War Chaplain Senn	135148	credit 248628; guide point of row 402194, z near POI 23 -> (9097.92, -4616.75, 22.88)
+add	91967	249268	Lothraxion	135157	credit 249268; guide point of row 402195, z near POI 23 -> (9098.86, -4611.98, 23.01)
+add	91967	249270	Grand Magister Rommath	135139	credit 249270; guide point of row 402193, z near POI 23 -> (9094.55, -4620.4, 22.66)
+add	91967	249289	Anduin Wrynn	135179	credit 249289; guide point of row 402196, z near POI 23 -> (9091.75, -4613.94, 22.71)
+add	91385	249398	Arcanist Taemin	135184	credit 249398; spawned already
+add	91546	249459	Riftblade Astre	135199	credit 249463; spawned already
+add	86890	250363	Halduron Brightwing	135501	credit 241742; guide point of row 402085, z near POI 1003 -> (-204.345, -214.107, 1003.41)
+add	92061	250580	High Exarch Turalyon	135523	credit 250580; guide point of row 402388, z near POI 153 -> (8893.62, -4423.4, 152.95)
+add	92061	250587	General Amias Bellamy	135530	credit 250587; guide point of row 402389, z near POI 23 -> (8904.66, -4616.47, 23.42)
+add	86639	251539	Magistrix Silanna	132680	credit 251539; guide point of row 400455, z near POI 178 -> (6339.33, -5003.2, 177.78)
+add	86639	251540	Apprentice Erilia	132652	credit 251540; guide point of row 400456, z near POI 178 -> (6439.14, -4896.82, 178.50)
+add	86639	251542	Outrunner Alarion	135781	credit 251542; guide point of row 400458, z near POI 201 -> (6559.03, -5115.23, 200.90)
+add	86639	251543	Trainee Solanin	132684	credit 251543; guide point of row 400457, z near POI 176 -> (6532.67, -5020.15, 176.37)
+add	91270	251715	Tuktuk	136991	credit 251479; spawned already
+add	91270	251715	Tuktuk	136990	credit 251485; spawned already
+add	91270	251723	Ziny	136989	credit 251480; spawned already
+add	91389	252156	Solwin Brightstitch	135911	credit 252153; guide point of row 400041, z near POI 30 -> (7980.8, -4211.44, 30.43)
+add	90923	252853	Decimus	136300	credit 252853; spawned already
+add	92866	253313	Grumpy	137323	credit 256211; guide point of row 401617, z near POI 1069 -> (-22.62, -1705.21, 1069.82)
+add	86912	253343	Orweyna	136444	credit 253343; guide point of row 401718, z near POI 1177 -> (350.926, 992.259, 1177.95)
+add	92510	253362	Leona Darkstrider	136449	credit 253358; guide point of row 403170, z near POI -439 -> (2667.75, -1319.93, -438.54)
+add	92882	253392	Akazi	136773	credit 253392; spawned already
+add	92884	253392	Akazi	136842	credit 254468; spawned already
+add	92885	253443	Ketan	136855	credit 254495; guide point of row 401634, z near POI 1021 -> (-246.243, -1646.9, 1018.94)
+add	91148	253594	Knight Anais	136581	credit 253594; guide point of row 402940, z near POI -157 -> (2852.95, -466.055, -157.49)
+add	92603	254114	Orin Straylight	136761	credit 254112; guide point of row 402955, z near POI -109 -> (2842.33, 172.765, -109.08)
+add	92512	254316	Leona Darkstrider	136784	credit 254323; guide point of row 403185, z near POI -283 -> (1853.32, -391.142, -282.46)
+add	92866	254620	F'liks	137324	credit 256211; guide point of row 401616, z near POI 1072 -> (-25.649, -1693.85, 1071.83)
+add	92866	254621	T'omm	137325	credit 256211; guide point of row 401615, z near POI 1072 -> (-22.115, -1684.77, 1072.44)
+add	92866	254622	N'ala	137321	credit 256211; guide point of row 401614, z near POI 1077 -> (-28.173, -1674.92, 1073.50)
+add	86864	255056	Doecha	133777	credit 255056; guide point of row 401924, z near POI 906 -> (-160.026, -517.882, 905.12)
+add	92509	255719	Leona Darkstrider	137244	credit 255718; guide point of row 403157, z near POI -37 -> (2074.39, 1632.25, -36.76)
+add	91270	257287	Brakko	136986	credit 251481; spawned already
+skip	86648	258559	Eversong Farstrider	137985	no navmesh surface near z 130.0
+add	86648	258560	Eversong Spellbreaker	137986	credit 258300; guide point of row 400544, z near the only surface -> (5053.79, -5117.12, 108.08)
+skip	86648	258561	Eversong Arch Magister	137987	no navmesh surface near z None
+skip	86648	258562	Blessed Lightbringer	137988	no navmesh surface near z None
+add	86648	258563	Veteran Blood Knight	137989	credit 258300; guide point of row 400547, z near the only surface -> (5051.27, -5250.8, 122.19)
+skip	86648	258564	Blessed Lightbringer	137990	no navmesh surface near z None
+skip	86648	258565	Eversong Magister	137991	no navmesh surface near z None
+add	86648	258566	Veteran Blood Knight	137992	credit 258300; guide point of row 400550, z near POI 130 -> (5056.92, -5410.85, 125.13)
