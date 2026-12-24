@@ -1097,6 +1097,38 @@ TEST_CASE("Battle res orders: a death the charge is kept from gets no order, and
     CHECK(f.Orders.All().back().State == OrderState::Cancelled);
 }
 
+TEST_CASE("Battle res orders: a tank that keeps its form is asked once nothing attacks it", "[botbattleres]")
+{
+    ResFixture f;
+    BotBattleResPlan::Snapshot snapshot = ResSnapshot(Now, 1);
+    ObjectGuid const Bear = Guid(13);
+    snapshot.Agents = { Raiser(Bear, "Guardian", MemberRole::Tank, Rebirth, { DpsA }) };
+    snapshot.Agents[0].CastMs = 2000;
+    snapshot.Agents[0].KeepsForm = true;
+    snapshot.Dead = { MakeDead(DpsA, "DpsA", MemberRole::Damage, Now - 3000) };
+    std::vector<BotBattleResPlan::Held> held;
+    CHECK(BotBattleResPlan::PlanBattleRes(snapshot, f.Lane, f.Config, held).empty());
+    REQUIRE(held.size() == 1);
+    CHECK(held[0].Why == Reason::Busy);
+
+    // Another member's is taken before.
+    snapshot.Agents.push_back(Raiser(DruidHealer, "Resto", MemberRole::Healer, Rebirth, { DpsA }));
+    held.clear();
+    std::vector<BotBattleResPlan::Order> const other = BotBattleResPlan::PlanBattleRes(snapshot, f.Lane, f.Config, held);
+    REQUIRE(other.size() == 1);
+    CHECK(other[0].Bot == DruidHealer);
+    snapshot.Agents.pop_back();
+
+    // Nothing attacks it: it is ordered; a creature comes before the cast: the order ends; free again it is ordered anew.
+    snapshot.Agents[0].KeepsForm = false;
+    REQUIRE(Plan(f, snapshot).size() == 1);
+    snapshot.Agents[0].KeepsForm = true;
+    CHECK(Plan(f, snapshot).empty());
+    CHECK(f.Orders.All().back().State == OrderState::Cancelled);
+    snapshot.Agents[0].KeepsForm = false;
+    CHECK(Plan(f, snapshot).size() == 1);
+}
+
 TEST_CASE("Battle res orders: a cast cut short is ordered again from the same raiser", "[botbattleres]")
 {
     ResFixture f;

@@ -4759,6 +4759,15 @@ bool ExprReferencesGate(BotRotationDsl::Expr const& expr, uint32 gate)
 
     return false;
 }
+
+bool ExprAsksGate(BotRotationDsl::Expr const& expr, uint32 gate, bool negated)
+{
+    if (expr.Type == BotRotationDsl::Expr::Kind::Gate && expr.Gate == gate)
+        return !negated;
+
+    bool const inner = negated != (expr.Type == BotRotationDsl::Expr::Kind::Not);
+    return std::any_of(expr.Args.begin(), expr.Args.end(), [&](BotRotationDsl::Expr const* arg) { return arg && ExprAsksGate(*arg, gate, inner); });
+}
 } // namespace BotRotationDetail
 
 bool BotRotationMgr::RotationHasInterrupt(Player* bot) const

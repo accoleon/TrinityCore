@@ -70,6 +70,7 @@ namespace BotBattleResPlan
         uint32 ReadyInMs = 0;           // 0: ready now
         uint32 CastMs = 0;              // the spell's cast time (0: cast at once)
         bool Casting = false;           // it casts a resurrection now
+        bool KeepsForm = false;         // it does not leave its form for the spell now (`BotBattleResRules::KeepsForm`)
         bool InHazard = false;          // it stands in a lasting hazard (a harmful liquid, a ground effect): the raised member stands up there
         std::vector<ObjectGuid> InReach;    // the dead members its battle res reaches now (range and line of sight)
     };

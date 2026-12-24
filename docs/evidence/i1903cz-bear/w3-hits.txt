@@ -1,0 +1,90 @@
+== log 27217303 alive {241813: 6, 241814: 1, 241816: 3, 241808: 2}
+   (241813, 1) hits 25 after armor 3.0M mean 119k max 175k lost 2.3M
+   (241816, 1) hits 13 after armor 1.5M mean 119k max 168k lost 0.5M
+   (241808, 1) hits 6 after armor 1.3M mean 220k max 285k lost 0.8M
+   (241814, 1) hits 5 after armor 0.5M mean 108k max 157k lost 0.4M
+== log 26976463 alive {241813: 6, 241814: 1, 241816: 3, 241808: 2}
+   (241813, 1) hits 27 after armor 2.3M mean 84k max 122k lost 0.4M
+   (241816, 1) hits 16 after armor 1.2M mean 73k max 100k lost 0.2M
+   (241808, 1) hits 7 after armor 0.8M mean 112k max 146k lost 0.2M
+   (241814, 1) hits 2 after armor 0.2M mean 112k max 114k lost 0.0M
+== log 27263458 alive {241813: 6, 241814: 1, 241816: 3, 241808: 2}
+   (241813, 1) hits 26 after armor 1.7M mean 64k max 97k lost 0.3M
+   (241808, 1) hits 9 after armor 1.0M mean 111k max 160k lost 0.4M
+   (241816, 1) hits 12 after armor 0.7M mean 59k max 62k lost 0.1M
+   (241814, 1) hits 4 after armor 0.2M mean 60k max 66k lost 0.1M
+== log 27177711 alive {241813: 6, 241814: 1, 241816: 3, 241808: 2}
+   (241813, 1) hits 29 after armor 3.5M mean 120k max 158k lost 1.3M
+   (241808, 1) hits 8 after armor 1.7M mean 214k max 267k lost 0.9M
+   (241816, 1) hits 11 after armor 1.2M mean 112k max 140k lost 0.5M
+   (241813, 1297701) hits 1 after armor 0.4M mean 351k max 351k lost 0.0M
+   (241814, 1) hits 2 after armor 0.2M mean 104k max 114k lost 0.0M
+== key 5 log-26976463 alive {241813: 6, 241814: 1, 241808: 2, 241816: 3, 245855: 1, 245567: 1}
+   (241813, 0) hits 27 after armor 1.9M mean 72k max 158k lost 0.6M
+   (241816, 0) hits 13 after armor 1.0M mean 80k max 144k lost 0.4M
+   (241808, 0) hits 8 after armor 1.0M mean 119k max 238k lost 0.3M
+   (245855, 1238725) hits 3 after armor 0.3M mean 98k max 98k lost 0.0M
+   (241814, 0) hits 3 after armor 0.3M mean 96k max 159k lost 0.2M
+   (245855, 0) hits 2 after armor 0.2M mean 117k max 137k lost 0.0M
+== key 6 log-27177711 alive {241813: 6, 241814: 1, 241808: 2, 241816: 3, 245855: 1, 245567: 1}
+   (241813, 0) hits 21 after armor 2.0M mean 93k max 154k lost 1.5M
+   (241808, 0) hits 8 after armor 1.2M mean 154k max 267k lost 0.8M
+   (241816, 0) hits 11 after armor 1.1M mean 96k max 148k lost 0.5M
+   (245855, 0) hits 5 after armor 0.9M mean 186k max 246k lost 0.5M
+   (245855, 1238725) hits 2 after armor 0.2M mean 114k max 114k lost 0.1M
+   (241814, 0) hits 2 after armor 0.2M mean 107k max 133k lost 0.2M
+== key 8 log-27263458 alive {241813: 6, 241814: 1, 241816: 4, 241808: 2, 245855: 1}
+   (241813, 0) hits 28 after armor 2.1M mean 76k max 128k lost 0.8M
+   (241816, 0) hits 18 after armor 1.3M mean 74k max 130k lost 0.4M
+   (241808, 0) hits 7 after armor 1.0M mean 139k max 221k lost 0.6M
+   (245855, 1238725) hits 4 after armor 0.4M mean 95k max 95k lost 0.1M
+   (245855, 0) hits 2 after armor 0.3M mean 164k max 215k lost 0.2M
+   (241814, 0) hits 3 after armor 0.2M mean 57k max 62k lost 0.0M
+== key 4 log-27263458 alive {241813: 6, 241814: 1, 241808: 2, 241816: 3, 245855: 1}
+   (241813, 0) hits 29 after armor 2.6M mean 91k max 141k lost 1.7M
+   (241816, 0) hits 14 after armor 1.3M mean 93k max 124k lost 1.0M
+   (241808, 0) hits 7 after armor 1.1M mean 164k max 204k lost 0.7M
+   (245855, 0) hits 3 after armor 0.4M mean 134k max 202k lost 0.2M
+   (241814, 0) hits 3 after armor 0.3M mean 87k max 103k lost 0.1M
+== key 1 log-26976463 alive {241813: 6, 241814: 1, 241808: 2, 241816: 3, 245855: 1}
+   (241813, 0) hits 24 after armor 2.0M mean 84k max 124k lost 0.8M
+   (241808, 0) hits 8 after armor 1.2M mean 147k max 219k lost 0.4M
+   (241816, 0) hits 12 after armor 1.0M mean 85k max 134k lost 0.3M
+   (245855, 0) hits 5 after armor 0.6M mean 126k max 165k lost 0.3M
+   (245855, 1238725) hits 3 after armor 0.3M mean 114k max 114k lost 0.0M
+   (241814, 0) hits 3 after armor 0.3M mean 90k max 115k lost 0.1M
+== key 7 log-27217303 alive {241813: 6, 241814: 1, 241808: 2, 241816: 4, 245855: 1, 245567: 1}
+   (241813, 0) hits 32 after armor 3.1M mean 96k max 205k lost 2.1M
+   (241808, 0) hits 11 after armor 1.9M mean 173k max 341k lost 0.7M
+   (241816, 0) hits 18 after armor 1.8M mean 99k max 209k lost 0.7M
+   (245855, 0) hits 4 after armor 0.7M mean 174k max 328k lost 0.3M
+   (245855, 1238725) hits 4 after armor 0.4M mean 107k max 153k lost 0.0M
+   (241814, 0) hits 2 after armor 0.1M mean 74k max 95k lost 0.0M
+   (241813, 1297701) hits 1 after armor 0.1M mean 145k max 145k lost 0.0M
+== key 2 log-27177711 alive {241813: 6, 241814: 1, 241808: 2, 241816: 3, 245855: 1}
+   (241813, 0) hits 21 after armor 1.8M mean 87k max 131k lost 0.5M
+   (241808, 0) hits 7 after armor 1.2M mean 166k max 229k lost 0.6M
+   (241816, 0) hits 13 after armor 1.1M mean 86k max 124k lost 0.6M
+   (245855, 0) hits 7 after armor 1.0M mean 142k max 201k lost 0.6M
+   (241814, 0) hits 4 after armor 0.4M mean 93k max 137k lost 0.2M
+   (245855, 1238725) hits 2 after armor 0.2M mean 99k max 99k lost 0.1M
+== key 3 log-27217303 alive {241813: 6, 241814: 1, 241808: 2, 241816: 3, 245855: 1, 245567: 1}
+   (241813, 0) hits 32 after armor 3.5M mean 110k max 175k lost 2.3M
+   (241808, 0) hits 7 after armor 1.3M mean 190k max 290k lost 0.7M
+   (241816, 0) hits 12 after armor 1.1M mean 96k max 171k lost 0.7M
+   (241814, 0) hits 4 after armor 0.5M mean 117k max 177k lost 0.4M
+   (245855, 0) hits 3 after armor 0.4M mean 130k max 155k lost 0.3M
+   (245855, 1238725) hits 1 after armor 0.1M mean 93k max 93k lost 0.1M
+---- 40-80 s
+log 27217303 {241813: (106, {7: 40, 1: 63, 0: 3}, 240), 241808: (37, {1: 22, 7: 14, 0: 1}, 80), 241816: (53, {1: 34, 7: 16, 0: 3}, 120)} spirits [(245855, 31, 59), (245855, 125, 130), (245567, 36, 46)]
+log 26976463 {241813: (103, {1: 66, 7: 34, 0: 3}, 240), 241808: (37, {7: 13, 1: 24}, 80), 241816: (54, {1: 34, 7: 19, 0: 1}, 118)} spirits [(245855, 36, 68), (245567, 41, 52), (245567, 66, 68)]
+log 27263458 {241813: (109, {1: 71, 7: 36, 0: 2}, 240), 241808: (38, {7: 18, 1: 20}, 80), 241816: (57, {7: 17, 1: 37, 0: 3}, 120)} spirits [(245855, 36, 66), (245855, 122, 130), (245567, 39, 45), (245567, 65, 66), (245567, 126, 130)]
+log 27177711 {241813: (102, {7: 35, 1: 63, 0: 4}, 240), 241808: (35, {1: 24, 7: 11}, 77), 241816: (51, {1: 33, 7: 18}, 117)} spirits [(245855, 38, 69), (245567, 44, 52), (245567, 69, 69)]
+key 5 {241813: (111, {'dodge': 51, 'normal': 59, 'miss': 1}, 240), 241808: (40, {'dodge': 18, 'normal': 22}, 80), 241816: (60, {'dodge': 28, 'normal': 27, 'miss': 5}, 120)} spirits [(245855, 32, 102), (245567, 38, 48), (245567, 63, 80), (245567, 88, 101)]
+key 6 {241813: (118, {'normal': 69, 'dodge': 45, 'miss': 4}, 240), 241808: (40, {'dodge': 16, 'normal': 22, 'miss': 2}, 80), 241816: (59, {'normal': 36, 'dodge': 21, 'miss': 2}, 120)} spirits [(245855, 31, 125), (245567, 37, 48), (245567, 62, 81), (245567, 89, 101), (245567, 114, 125)]
+key 8 {241813: (118, {'normal': 84, 'dodge': 32, 'miss': 2}, 240), 241808: (34, {'normal': 24, 'dodge': 10}, 80), 241816: (77, {'normal': 47, 'dodge': 29, 'miss': 1}, 160)} spirits [(245855, 33, 122), (245567, 39, 44), (245567, 64, 77), (245567, 89, 103), (245567, 114, 122)]
+key 4 {241813: (119, {'miss': 5, 'dodge': 32, 'normal': 82}, 240), 241808: (35, {'dodge': 15, 'normal': 20}, 80), 241816: (59, {'dodge': 21, 'normal': 37, 'miss': 1}, 120)} spirits [(245855, 26, 104), (245567, 31, 48), (245567, 58, 66), (245567, 84, 100)]
+key 1 {241813: (114, {'normal': 81, 'dodge': 32, 'miss': 1}, 240), 241808: (40, {'dodge': 16, 'normal': 22, 'miss': 2}, 80), 241816: (59, {'normal': 37, 'miss': 2, 'dodge': 20}, 120)} spirits [(245855, 32, 89), (245567, 37, 46), (245567, 62, 77), (245567, 86, 89), (245855, 99, 172), (245567, 105, 120)]
+key 7 {241813: (120, {'normal': 84, 'dodge': 33, 'miss': 3}, 240), 241808: (40, {'dodge': 13, 'normal': 26, 'miss': 1}, 80), 241816: (65, {'normal': 42, 'dodge': 21, 'miss': 2}, 132)} spirits [(245855, 34, 113), (245567, 40, 54), (245567, 64, 79), (245567, 90, 113)]
+key 2 {241813: (103, {'normal': 68, 'dodge': 32, 'miss': 3}, 240), 241808: (39, {'normal': 22, 'dodge': 14, 'miss': 3}, 80), 241816: (60, {'dodge': 19, 'normal': 39, 'miss': 2}, 120)} spirits [(245855, 31, 92), (245567, 37, 45), (245567, 61, 74), (245567, 86, 91)]
+key 3 {241813: (108, {'dodge': 30, 'normal': 75, 'miss': 3}, 240), 241808: (39, {'dodge': 14, 'normal': 24, 'miss': 1}, 80), 241816: (59, {'normal': 39, 'miss': 3, 'dodge': 17}, 120)} spirits [(245855, 30, 112), (245567, 35, 42), (245567, 62, 90), (245567, 88, 112)]

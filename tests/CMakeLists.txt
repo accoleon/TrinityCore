@@ -20,6 +20,7 @@ target_link_libraries(tests
   PRIVATE
     trinity-core-interface
     game
+    sqlite
     Catch2::Catch2WithMain)
 
 target_compile_definitions(tests

@@ -17,9 +17,10 @@ include _shared/leaving_druid.dsl
 when not in_combat and knows(1126) and not has_aura(5487) and any(party_members, hp_pct > 0 and distance <= 40 and not has_aura(1126)) and ready(1126) -> cast 1126 self
 # Heart of the Wild 1261867 in Cat Form 768 is an empowered Feral Frenzy 1261868: one global cooldown in Cat Form, then the bear again
 # (the logged Guardians use it so on every recovery). It is off the global cooldown, so it follows Cat Form at once; Cat Form ends the
-# Ironfur stacks, so it waits for few attackers, high health, spent Rage, no large hit on the way, and Thrash and Mangle recharging.
+# Ironfur stacks, so it waits for few attackers, high health, spent Rage, no large hit on the way, and Thrash and Mangle recharging. It is
+# never used while a gather is on the way (`pull_gather`) or stands (`stand_ms`).
 when in_combat and victim and knows(1261867) and has_aura(768) and ready(1261867) and target_distance <= 5 -> cast 1261867 victim
-when in_combat and victim and knows(1261867) and knows(5487) and has_aura(5487) and ready(1261867) and target_distance <= 5 and pull_gather != 1 and attackers <= 3 and enemies_within(8) <= 3 and self_hp_pct >= 85 and not self_deadly and projected_loss_pct(2500) < 25 and power(1) < 400 and not has_aura(1308176) and not ready(77758) and not ready(33917) and last_cast_spell_id != 5487 and ready(768) -> cast 768
+when in_combat and victim and knows(1261867) and knows(5487) and has_aura(5487) and ready(1261867) and target_distance <= 5 and pull_gather == 0 and stand_ms == 0 and attackers <= 3 and enemies_within(8) <= 3 and self_hp_pct >= 85 and not self_deadly and projected_loss_pct(2500) < 25 and power(1) < 400 and not has_aura(1308176) and not ready(77758) and not ready(33917) and last_cast_spell_id != 5487 and ready(768) -> cast 768
 when (in_combat or is_in_instance) and knows(5487) and not has_aura(5487) and ready(5487) -> cast 5487
 
 # 2. Taunts: own target, off target (Growl 6795 is the class taunt).
@@ -31,20 +32,23 @@ include _kits/kick_pvp.dsl 106839 13
 # The controller's dispel order (BotDispelPlan) names Remove Corruption 2782 when the party's healer cannot take the application.
 include _kits/dispel_assigned.dsl 2782
 
-# Item 1033: the wall on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold wall below.
-when in_combat and knows(61336) and self_deadly and not has_aura(22812) and not has_aura(61336) and ready(61336) -> cast 61336
-when in_combat and knows(22812) and self_deadly and not has_aura(61336) and not has_aura(22812) and ready(22812) -> cast 22812 self
+# The wall on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold wall below.
+# On a gather Barkskin answers it first, and Survival Instincts only once health is lost: the logged Guardians keep that one through
+# their gathers. Its second charge is kept for the threshold below.
+when in_combat and knows(61336) and self_deadly and ((pull_gather == 0 and stand_ms == 0) or (self_hp_pct <= 50 and charges(61336) >= 2 and not ready(22812))) and not has_aura(22812) and not has_aura(61336) and ready(61336) -> cast 61336
+when in_combat and knows(22812) and self_deadly and (pull_gather != 1 or attackers >= 12 or self_hp_pct <= 60) and not has_aura(61336) and not has_aura(22812) and ready(22812) -> cast 22812 self
 # 4. Defensives: Survival Instincts 61336 never on top of Barkskin 22812; Barkskin on a pack or when hurt, on the gather walk
-#    once five enemies follow (the logged Guardians of this season's keys press it 6 to 15 sec after the first Moonfire);
+#    once twelve enemies follow (the logged Guardians of this season's keys press it as their last packs are drawn, so that it lasts into the stand);
 #    Frenzied Regeneration 22842 (10 Rage) once the bear has lost a quarter of its health: a healed raid tank seldom
 #    falls to 60 percent, and retail Guardians cast it 1-14 times a Twin Fangs kill.
 when in_combat and knows(61336) and self_hp_pct <= 35 and not has_aura(22812) and not has_aura(61336) and ready(61336) -> cast 61336
-when in_combat and knows(22812) and ((attackers >= 2 and pull_gather != 1) or attackers >= 5 or self_hp_pct <= 70) and ready(22812) -> cast 22812 self
+when in_combat and knows(22812) and ((attackers >= 2 and pull_gather != 1) or attackers >= 12 or self_hp_pct <= 60 or (pull_gather != 1 and self_hp_pct <= 70)) and ready(22812) -> cast 22812 self
 # Inside Berserk 50334 or Incarnation 102558 it has no recharge time, and each cast takes a global cooldown from Thrash and Mangle, which
 # recharge twice as fast there: above 65 percent it only fills a free global cooldown (section 11).
 when in_combat and knows(22842) and (self_hp_pct <= 65 or (self_hp_pct <= 75 and not has_aura(102558) and not has_aura(50334))) and affordable(22842) and not has_aura(22842) and ready(22842) -> cast 22842
 # With Natural Resilience 1278789 a tick above full health becomes an absorb: at full health it is used before the second charge is wasted.
-when in_combat and knows(22842) and knows(1278789) and attackers >= 1 and charges(22842) >= 2 and not has_aura(102558) and not has_aura(50334) and affordable(22842) and not has_aura(22842) and ready(22842) -> cast 22842
+# Not on the gather walk: both charges are kept for the stand.
+when in_combat and knows(22842) and knows(1278789) and attackers >= 1 and pull_gather != 1 and charges(22842) >= 2 and not has_aura(102558) and not has_aura(50334) and affordable(22842) and not has_aura(22842) and ready(22842) -> cast 22842
 
 # 5. Active mitigation: Ironfur 192081 (40 Rage) is the Rage spender while hit: its applications stack, so every
 #    40 Rage goes into another one. Maul 6807 leads it only under Dream Conduit 1308176 with no guardian spirit (Answered Calling 1308647) out:
@@ -59,11 +63,11 @@ include _kits/soothe_enrage.dsl 2908
 # While 1269616 is up the Incarnation button is Wild Guardian 1269658 (the core casts the override; it is never learned): used at once.
 when in_combat and knows(102558) and has_aura(1269616) and ready(102558) -> cast 102558
 # Inside an instance Berserk and Incarnation are held for the next boss while its pull comes within their cooldown (`boss_reserve`) unless the bear is in danger; outside an instance they are used as before.
-# None of them is spent on the gather walk (`pull_gather` 1). At the stand of a gather (`stand_ms`) with five enemies or more Incarnation or Berserk is cast
-# whatever comes next, as the logged Guardians cast it within a second of theirs, then Lunar Beam.
-when in_combat and knows(50334) and enemies_within(8) >= 1 and ready(50334) and (self_deadly or self_hp_pct <= 40 or (stand_ms > 0 and pull_gather != 1 and attackers >= 5) or (pull_gather != 1 and not boss_reserve(50334))) -> cast 50334
-when in_combat and knows(102558) and enemies_within(8) >= 1 and ready(102558) and (self_deadly or self_hp_pct <= 40 or (stand_ms > 0 and pull_gather != 1 and attackers >= 5) or (pull_gather != 1 and not boss_reserve(102558))) -> cast 102558
+# None of them is spent on the gather walk (`pull_gather` 1) above 40 percent health. At the stand of a gather (`stand_ms`) with five enemies or more Incarnation or Berserk is cast
+# whatever comes next, as the logged Guardians cast it within a second of theirs, right after Lunar Beam.
 when in_combat and pull_gather != 1 and knows(204066) and enemies_within(8) >= 1 and ready(204066) -> cast 204066
+when in_combat and knows(50334) and enemies_within(8) >= 1 and ready(50334) and ((self_deadly and pull_gather != 1) or self_hp_pct <= 40 or (stand_ms > 0 and pull_gather != 1 and attackers >= 5) or (pull_gather != 1 and not boss_reserve(50334))) -> cast 50334
+when in_combat and knows(102558) and enemies_within(8) >= 1 and ready(102558) and ((self_deadly and pull_gather != 1) or self_hp_pct <= 40 or (stand_ms > 0 and pull_gather != 1 and attackers >= 5) or (pull_gather != 1 and not boss_reserve(102558))) -> cast 102558
 
 # 6b. The gather walk (`pull_gather` 1): Moonfire on every creature of the pack without the bear's threat, one a global cooldown at up to 40 yd, Thrash
 #     as soon as some follow within 8 yd (logged Guardians on their first gather: 4 to 11 Moonfires, 1 to 5 Thrashes, Ironfur with every 40 Rage).

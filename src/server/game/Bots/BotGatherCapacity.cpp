@@ -1791,7 +1791,15 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
         }
         return pass || together;
     };
-    for (std::size_t p = 0; p <= order.size(); ++p)
+    std::size_t const present = std::size_t(std::count_if(members.begin(), members.end(), [](Player const* member) { return member->IsAlive(); }));
+    bool const whole = BotDungeonPrepRules::GivenGatherWhole(!BotInstanceController::RouteGivenTo(run.Group).empty(),
+        group ? group->GetMembersCount() : members.size(), present);
+    if (whole)
+    {
+        ask(closure(order.size()), true, false);
+        reason = "given";
+    }
+    for (std::size_t p = 0; !whole && p <= order.size(); ++p)
     {
         std::set<uint32> const taken = closure(p);
         if (taken == lastSet)

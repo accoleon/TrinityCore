@@ -293,6 +293,21 @@ namespace
     };
 }
 
+TEST_CASE("A row that waits for no deadly hit is no wall", "[BotRotationDsl]")
+{
+    BotRotationDsl::Program program;
+    std::string error;
+    REQUIRE(BotRotationDsl::Parse("when in_combat and self_deadly and not has_aura(22812) -> cast 61336\n"
+        "when in_combat and not self_deadly -> cast 768\n"
+        "when in_combat and not (attackers >= 3 or not self_deadly) -> cast 22812\n", program, error));
+    REQUIRE(program.Rules().size() == 3);
+    uint32 const deadly = BotRotationDsl::G_SelfDeadly;
+    CHECK(BotRotationDetail::ExprAsksGate(*program.Rules()[0].Guard, deadly));
+    CHECK_FALSE(BotRotationDetail::ExprAsksGate(*program.Rules()[1].Guard, deadly));
+    CHECK(BotRotationDetail::ExprReferencesGate(*program.Rules()[1].Guard, deadly));
+    CHECK(BotRotationDetail::ExprAsksGate(*program.Rules()[2].Guard, deadly));
+}
+
 TEST_CASE("A rule's early match reads the victim, not the target of the rule before it", "[BotRotationDsl]")
 {
     BotRotationDsl::Program program;

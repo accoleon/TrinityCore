@@ -1,0 +1,63 @@
+== log 27177711  tank deaths []
+  damage by 100 s 354M; joined by 45 s 18, by second [30, 30, 30, 31, 33, 33, 34, 35, 38, 38, 39, 39, 40, 41, 41, 41, 43, 44], dead at 116 s; lowest tank health 35%
+== key 2  tank deaths []
+  damage by 100 s 321M; joined by 45 s 22, by second [13, 13, 14, 14, 16, 16, 17, 20, 20, 21, 22, 23, 25, 25, 29, 29, 29, 29, 29, 30, 30, 36], dead at 137 s; lowest tank health 19%
+  deaths [('Flisotharab', 93), ('Flisotharab', 121)]
+  Cat Form at 231.9 s, creatures in the fight 2, casts around it ['CatForm', 'HeartWild']
+  8 s {'result': 'decide', 'reason': 'given', 'chain': 6010, 'chosen': 17, 'ceiling': 17, 'beside': 0, 'proj_death_chance': 0.33486170878031807, 'proj_kill_s': 178.5, 'proj_inflow': 530542.3132312596, 'forced': True, 'members': 'Riagarbiasab:d:77k:inf:6% Flisotharab:d:77k:inf:7% Rarshaethaab:d:77k:inf:6% Naeziadrarab:h:77k:inf:6% Brelgeifouab:t:219k:77.0:14% '}
+  138 s {'result': 'outcome', 'outcome': 'kill', 'chain': 6010, 'chosen': 17, 'ceiling': 17, 'proj_death_chance': 0.33486170878031807, 'proj_kill_s': 178.5, 'proj_inflow': 530542.3132312596, 'fight_s': 124.903, 'inflow': 118217.28901485693, 'members': 'Riagarbiasab:d:inf:25:inf Flisotharab:d:inf:0:80.7 Rarshaethaab:d:inf:37:inf Naeziadrarab:h:inf:14:inf Brelgeifouab:t:77.0:35:inf '}
+  211 s {'result': 'decide', 'reason': 'given', 'chain': 6090, 'chosen': 13, 'ceiling': 13, 'beside': 0, 'proj_death_chance': 0.3639302923952304, 'proj_kill_s': 165, 'proj_inflow': 289695.49248603627, 'forced': True, 'members': 'Riagarbiasab:d:45k:70.0:9% Flisotharab:d:29k:inf:4% Rarshaethaab:d:39k:inf:6% Naeziadrarab:h:42k:inf:7% Brelgeifouab:t:131k:inf:8% '}
+== log 26976463  tank deaths []
+  damage by 100 s 352M; joined by 45 s 18, by second [29, 29, 30, 31, 32, 32, 33, 34, 36, 38, 38, 38, 39, 39, 41, 41, 41, 41], dead at 121 s; lowest tank health 42%
+== key 5  tank deaths [112]
+  damage by 100 s 357M; joined by 45 s 19, by second [12, 12, 14, 14, 16, 17, 21, 22, 23, 24, 24, 29, 29, 29, 29, 29, 30, 32, 36], dead at 114 s; lowest tank health 0%
+  deaths [('Vlounianae', 112), ('Drirodrarmae', 112), ('Shavloshorae', 114), ('Boutretraeae', 114), ('Lartrarvloae', 114)]
+  8 s {'result': 'decide', 'reason': 'given', 'chain': 5010, 'chosen': 17, 'ceiling': 17, 'beside': 0, 'proj_death_chance': 0.3361259235777474, 'proj_kill_s': 179, 'proj_inflow': 530542.3132312596, 'forced': True, 'members': 'Drirodrarmae:d:77k:inf:6% Lartrarvloae:d:77k:inf:7% Shavloshorae:d:77k:inf:6% Boutretraeae:h:77k:inf:6% Vlounianae:t:219k:78.0:14% '}
+  120 s {'result': 'outcome', 'outcome': 'wipe', 'chain': 5010, 'chosen': 17, 'ceiling': 17, 'proj_death_chance': 0.3361259235777474, 'proj_kill_s': 179, 'proj_inflow': 530542.3132312596, 'fight_s': 107.067, 'inflow': 166513.35115606405, 'members': 'Drirodrarmae:d:inf:0:106.1 Lartrarvloae:d:inf:0:106.1 Shavloshorae:d:inf:0:106.1 Boutretraeae:h:inf:41:inf Vlounianae:t:78.0:11:inf '}
+== key 6  tank deaths [209]
+  damage by 100 s 351M; joined by 45 s 20, by second [13, 13, 14, 14, 16, 17, 21, 22, 23, 24, 24, 24, 28, 28, 28, 28, 28, 29, 31, 35], dead at 118 s; lowest tank health 0%
+  deaths [('Rarshaethaaf', 183), ('Flisotharaf', 207), ('Naeziadraraf', 207), ('Riagarbiasaf', 208), ('Brelgeifouaf', 209)]
+  Cat Form at 207.8 s, creatures in the fight 19, casts around it ['Ironfur', 'HeartWild']
+  8 s {'result': 'decide', 'reason': 'given', 'chain': 6010, 'chosen': 17, 'ceiling': 17, 'beside': 0, 'proj_death_chance': 0.3347638382000354, 'proj_kill_s': 178.5, 'proj_inflow': 530542.3132312596, 'forced': True, 'members': 'Riagarbiasaf:d:77k:inf:6% Flisotharaf:d:77k:inf:7% Rarshaethaaf:d:77k:inf:6% Naeziadraraf:h:77k:inf:6% Brelgeifouaf:t:219k:77.0:14% '}
+  119 s {'result': 'outcome', 'outcome': 'kill', 'chain': 6010, 'chosen': 17, 'ceiling': 17, 'proj_death_chance': 0.3347638382000354, 'proj_kill_s': 178.5, 'proj_inflow': 530542.3132312596, 'fight_s': 105.834, 'inflow': 120574.79952940998, 'members': 'Riagarbiasaf:d:inf:68:inf Flisotharaf:d:inf:68:inf Rarshaethaaf:d:inf:51:inf Naeziadraraf:h:inf:42:inf Brelgeifouaf:t:77.0:53:inf '}
+  129 s {'result': 'decide', 'reason': 'given', 'chain': 6090, 'chosen': 13, 'ceiling': 13, 'beside': 0, 'proj_death_chance': 0.2993764202893467, 'proj_kill_s': 148.5, 'proj_inflow': 282221.14085617976, 'forced': True, 'members': 'Riagarbiasaf:d:43k:123.0:7% Flisotharaf:d:17k:inf:2% Rarshaethaaf:d:40k:inf:6% Naeziadraraf:h:46k:inf:7% Brelgeifouaf:t:133k:inf:7% '}
+  154 s {'result': 'decide', 'reason': 'given', 'chain': 6090, 'chosen': 13, 'ceiling': 13, 'beside': 1, 'proj_death_chance': 1, 'proj_kill_s': 124, 'proj_inflow': 426507.10924313834, 'forced': True, 'members': 'Riagarbiasaf:d:79k:inf:0% Flisotharaf:d:31k:inf:0% Rarshaethaaf:d:73k:inf:0% Naeziadraraf:h:83k:inf:0% Brelgeifouaf:t:158k:inf:0% '}
+  217 s {'result': 'outcome', 'outcome': 'wipe', 'chain': 6090, 'chosen': 13, 'ceiling': 13, 'proj_death_chance': 1, 'proj_kill_s': 124, 'proj_inflow': 426507.10924313834, 'fight_s': 60.334, 'inflow': 120080.35075906219, 'members': 'Riagarbiasaf:d:inf:0:52.3 Flisotharaf:d:inf:0:51.3 Rarshaethaaf:d:inf:0:27.2 Naeziadraraf:h:inf:0:51.3 Brelgeifouaf:t:inf:42:inf '}
+== log 27263458  tank deaths []
+  damage by 100 s 395M; joined by 45 s 18, by second [24, 26, 28, 30, 30, 30, 31, 32, 35, 35, 35, 36, 37, 37, 37, 37, 38, 39], dead at 94 s; lowest tank health 24%
+== key 8  tank deaths []
+  damage by 100 s 348M; joined by 45 s 22, by second [11, 11, 11, 13, 14, 14, 16, 17, 20, 21, 22, 23, 23, 25, 26, 26, 26, 26, 26, 27, 30, 33], dead at 125 s; lowest tank health 30%
+  deaths [('Natheililah', 234), ('Heitriarorah', 235), ('Vlelziavouah', 236), ('Lishiaah', 239)]
+  Cat Form at 147.0 s, creatures in the fight 2, casts around it ['CatForm', 'HeartWild']
+  8 s {'result': 'decide', 'reason': 'given', 'chain': 8010, 'chosen': 17, 'ceiling': 17, 'beside': 0, 'proj_death_chance': 0.2400350259944345, 'proj_kill_s': 130.5, 'proj_inflow': 530542.3132312596, 'forced': False, 'members': 'Natheililah:d:77k:inf:4% Heitriarorah:d:77k:inf:5% Lishiaah:d:77k:inf:4% Vlelziavouah:h:77k:inf:4% Taborlah:t:219k:inf:9% '}
+  125 s {'result': 'outcome', 'outcome': 'kill', 'chain': 8010, 'chosen': 17, 'ceiling': 17, 'proj_death_chance': 0.2400350259944345, 'proj_kill_s': 130.5, 'proj_inflow': 530542.3132312596, 'fight_s': 113.936, 'inflow': 205244.5316115767, 'members': 'Natheililah:d:inf:49:inf Heitriarorah:d:inf:49:inf Lishiaah:d:inf:41:inf Vlelziavouah:h:inf:47:inf Taborlah:t:inf:34:inf '}
+  135 s {'result': 'decide', 'reason': 'given', 'chain': 8090, 'chosen': 13, 'ceiling': 13, 'beside': 0, 'proj_death_chance': 0.2226525925627275, 'proj_kill_s': 104, 'proj_inflow': 289632.44757387677, 'forced': False, 'members': 'Natheililah:d:49k:inf:6% Heitriarorah:d:32k:inf:4% Lishiaah:d:23k:inf:2% Vlelziavouah:h:32k:inf:3% Taborlah:t:150k:inf:6% '}
+  201 s {'result': 'decide', 'reason': 'given', 'chain': 8090, 'chosen': 13, 'ceiling': 13, 'beside': 1, 'proj_death_chance': 1, 'proj_kill_s': 109, 'proj_inflow': 429390.3485429977, 'forced': True, 'members': 'Natheililah:d:90k:inf:0% Heitriarorah:d:59k:inf:0% Lishiaah:d:43k:inf:0% Vlelziavouah:h:58k:inf:0% Taborlah:t:177k:inf:0% '}
+== log 27217303  tank deaths []
+  damage by 100 s 387M; joined by 45 s 18, by second [25, 27, 27, 30, 31, 31, 32, 33, 33, 35, 36, 36, 37, 38, 38, 38, 40, 40], dead at 107 s; lowest tank health 50%
+== key 7  tank deaths []
+  damage by 100 s 354M; joined by 45 s 22, by second [13, 13, 13, 15, 16, 16, 17, 18, 18, 22, 23, 24, 25, 25, 27, 27, 27, 27, 27, 28, 30, 33], dead at 141 s; lowest tank health 23%
+  deaths [('Zunelrag', 137)]
+  Cat Form at 185.2 s, creatures in the fight 3, casts around it ['HeartWild']
+  Cat Form at 187.5 s, creatures in the fight 3, casts around it []
+  8 s {'result': 'decide', 'reason': 'given', 'chain': 7010, 'chosen': 17, 'ceiling': 17, 'beside': 0, 'proj_death_chance': 0.25122476308699226, 'proj_kill_s': 133, 'proj_inflow': 530542.3132312596, 'forced': True, 'members': 'Zeiriamag:d:77k:inf:4% Braegleag:d:77k:inf:5% Zunelrag:d:77k:inf:4% Dabomag:h:77k:inf:4% Dialeiseltag:t:219k:131.0:10% '}
+  93 s {'result': 'outcome', 'outcome': 'overlapped', 'chain': 7010, 'chosen': 17, 'ceiling': 17, 'proj_kill_s': 133, 'fight_s': 79.539}
+  93 s {'result': 'decide', 'reason': 'given', 'chain': 7090, 'chosen': 13, 'ceiling': 13, 'beside': 11, 'proj_death_chance': 0.22773820503411796, 'proj_kill_s': 131, 'proj_inflow': 644092.0119636655, 'forced': True, 'members': 'Zeiriamag:d:84k:inf:4% Braegleag:d:84k:inf:5% Zunelrag:d:84k:inf:4% Dabomag:h:84k:inf:4% Dialeiseltag:t:306k:79.5:8% '}
+  203 s {'result': 'decide', 'reason': 'given', 'chain': 7090, 'chosen': 13, 'ceiling': 13, 'beside': 0, 'proj_death_chance': 0.6844541272407706, 'proj_kill_s': 153, 'proj_inflow': 280476.3304899655, 'forced': True, 'members': 'Zeiriamag:d:37k:inf:25% Braegleag:d:27k:inf:10% Zunelrag:d:45k:20.0:34% Dabomag:h:30k:inf:18% Dialeiseltag:t:139k:inf:9% '}
+== key 4  tank deaths [116, 122]
+  damage by 100 s 282M; joined by 45 s 22, by second [11, 11, 11, 13, 13, 13, 14, 15, 17, 22, 23, 25, 26, 26, 27, 28, 28, 28, 28, 28, 29, 35], dead at 122 s; lowest tank health 0%
+  deaths [('Natheililad', 58), ('Natheililad', 118), ('Taborlad', 116), ('Taborlad', 122), ('Lishiaad', 116), ('Vlelziavouad', 119), ('Heitriarorad', 122)]
+  Cat Form at 116.7 s, creatures in the fight 14, casts around it ['HeartWild']
+  8 s {'result': 'decide', 'reason': 'given', 'chain': 8010, 'chosen': 17, 'ceiling': 17, 'beside': 0, 'proj_death_chance': 0.238432188493388, 'proj_kill_s': 130.5, 'proj_inflow': 530542.3132312596, 'forced': False, 'members': 'Natheililad:d:77k:inf:4% Heitriarorad:d:77k:inf:5% Lishiaad:d:77k:inf:4% Vlelziavouad:h:77k:inf:4% Taborlad:t:219k:inf:9% '}
+  130 s {'result': 'outcome', 'outcome': 'wipe', 'chain': 8010, 'chosen': 17, 'ceiling': 17, 'proj_death_chance': 0.238432188493388, 'proj_kill_s': 130.5, 'proj_inflow': 530542.3132312596, 'fight_s': 118.05, 'inflow': 166929.24712338246, 'members': 'Natheililad:d:inf:0:46.6 Heitriarorad:d:inf:49:inf Lishiaad:d:inf:0:105.0 Vlelziavouad:h:inf:0:108.0 Taborlad:t:inf:2:inf '}
+== key 3  tank deaths [118]
+  damage by 100 s 308M; joined by 45 s 21, by second [13, 13, 13, 16, 16, 17, 17, 18, 19, 20, 21, 22, 30, 30, 34, 35, 35, 35, 35, 35, 40], dead at 120 s; lowest tank health 0%
+  deaths [('Dialeiseltac', 118), ('Zunelrac', 118), ('Zeiriamac', 119), ('Dabomac', 119), ('Braegleac', 120)]
+  8 s {'result': 'decide', 'reason': 'given', 'chain': 7010, 'chosen': 17, 'ceiling': 17, 'beside': 0, 'proj_death_chance': 0.25125942216069896, 'proj_kill_s': 133, 'proj_inflow': 530542.3132312596, 'forced': True, 'members': 'Zeiriamac:d:77k:inf:4% Braegleac:d:77k:inf:5% Zunelrac:d:77k:inf:4% Dabomac:h:77k:inf:4% Dialeiseltac:t:219k:130.5:10% '}
+  126 s {'result': 'outcome', 'outcome': 'wipe', 'chain': 7010, 'chosen': 17, 'ceiling': 17, 'proj_death_chance': 0.25125942216069896, 'proj_kill_s': 133, 'proj_inflow': 530542.3132312596, 'fight_s': 112, 'inflow': 123239.3184541223, 'members': 'Zeiriamac:d:inf:0:111.0 Braegleac:d:inf:0:111.0 Zunelrac:d:inf:0:111.0 Dabomac:h:inf:0:111.0 Dialeiseltac:t:130.5:17:inf '}
+== key 1  tank deaths [114]
+  damage by 100 s 345M; joined by 45 s 19, by second [12, 12, 14, 14, 15, 16, 22, 23, 24, 27, 27, 30, 30, 30, 30, 30, 31, 34, 37], dead at 116 s; lowest tank health 0%
+  deaths [('Boutretraeaa', 113), ('Vlounianaa', 114), ('Drirodrarmaa', 114), ('Shavloshoraa', 116), ('Lartrarvloaa', 116)]
+  Cat Form at 168.7 s, creatures in the fight 1, casts around it ['CatForm', 'HeartWild']
+  8 s {'result': 'decide', 'reason': 'given', 'chain': 5010, 'chosen': 17, 'ceiling': 17, 'beside': 0, 'proj_death_chance': 0.3366255319789039, 'proj_kill_s': 180, 'proj_inflow': 530542.3132312596, 'forced': True, 'members': 'Drirodrarmaa:d:77k:inf:6% Lartrarvloaa:d:77k:inf:7% Shavloshoraa:d:77k:inf:6% Boutretraeaa:h:77k:inf:6% Vlounianaa:t:219k:78.5:14% '}
+  123 s {'result': 'outcome', 'outcome': 'wipe', 'chain': 5010, 'chosen': 17, 'ceiling': 17, 'proj_death_chance': 0.3366255319789039, 'proj_kill_s': 180, 'proj_inflow': 530542.3132312596, 'fight_s': 109.906, 'inflow': 142517.68365245045, 'members': 'Drirodrarmaa:d:inf:0:108.9 Lartrarvloaa:d:inf:0:108.9 Shavloshoraa:d:inf:0:108.9 Boutretraeaa:h:inf:19:inf Vlounianaa:t:78.5:11:inf '}

@@ -27,6 +27,7 @@
 #include "CellImpl.h"
 #include "Containers.h"
 #include "DB2Stores.h"
+#include "FluidFormRules.h"
 #include "G3DPosition.hpp"
 #include "GameTime.h"
 #include "GridNotifiersImpl.h"
@@ -5956,8 +5957,9 @@ protected:
 };
 
 // 5221 - Shred, 1822 - Rake, 106839 - Skull Bash, 33917 - Mangle
-// Fluid Form 449193: "can be used in any form and shift you into Cat Form" (Mangle: Bear Form). The talent's aura lets the core
-// accept the cast; this changes the form.
+// Fluid Form 449193: "can be used in any form and shift you into Cat Form, if necessary" (Mangle: Bear Form). The talent's aura lets
+// the core accept the cast in every form; this changes the form where the spell itself needs another one: Skull Bash 106839 is a
+// spell of Bear Form and of Cat Form and leaves either as it is.
 class spell_dru_fluid_form : public spell_dru_base_transformer
 {
     static constexpr uint32 FluidForm = 449193;
@@ -5965,6 +5967,17 @@ class spell_dru_fluid_form : public spell_dru_base_transformer
     bool Load() override
     {
         return GetCaster()->HasAura(FluidForm);
+    }
+
+    void ChangeForm()
+    {
+        if (!FluidFormRules::AllowsForm(GetSpellInfo()->Stances, GetCaster()->GetShapeshiftForm()))
+            HandleOnCast();
+    }
+
+    void Register() override
+    {
+        BeforeCast += SpellCastFn(spell_dru_fluid_form::ChangeForm);
     }
 
 protected:

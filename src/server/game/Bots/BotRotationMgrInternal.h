@@ -235,6 +235,8 @@ namespace BotRotationDsl
 namespace BotRotationDetail
 {
     bool ExprReferencesGate(BotRotationDsl::Expr const& expr, uint32 gate);
+    /// Whether \a expr reads \a gate outside a `not`: a rule for when the gate holds. One that waits for it to be off (`not self_deadly`) is none.
+    bool ExprAsksGate(BotRotationDsl::Expr const& expr, uint32 gate, bool negated = false);
     bool RuleIsInterruptAction(BotRotationDsl::Rule const& rule);
     /// The kind of an external row (a cast at a party member that reads the external board): "assigned" (its target is
     /// `assigned_external_target`), "reserve" (`first(party_members, ... deadly_by_ability ...)`), "threshold" (its

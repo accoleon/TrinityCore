@@ -313,6 +313,7 @@ void BotRotationMgr::PlanBattleResOrders(BotInstanceController& controller, Map*
                 agent.CanAct = CanAct(member);
                 agent.Spell = spells.BattleRes;
                 agent.ReadyInMs = RemainingMs(member, info);
+                agent.KeepsForm = KeepsFormFromRaising(member);
                 agent.CastMs = uint32(std::max<int32>(0, info->CalcCastTime()));
                 Spell const* const casting = member->GetCurrentSpell(CURRENT_GENERIC_SPELL);
                 agent.Casting = casting && casting->m_spellInfo && casting->m_spellInfo->Id == spells.BattleRes;
@@ -867,6 +868,18 @@ uint64 BotRotationMgr::FireBattleResOrder(Player* bot, Unit* target, uint32 spel
         target->GetName(), spell, GameTime::GetGameTimeMS());
     BotOrder::EmitChanges(controller->OrderBoard(), bot->GetMap());
     return id;
+}
+
+void BotRotationMgr::RefuseBattleResOrder(Player* bot, bool lineOfSight)
+{
+    BotControllerRef const controller = BotControllerRef::OfObject(bot);
+    if (!controller)
+        return;
+    if (BotOrder::Order const* const order = controller->BattleResLane().AcceptedOrderOf(bot->GetGUID()))
+    {
+        controller->OrderBoard().Ack(order->Id, lineOfSight ? BotOrder::Reason::LineOfSight : BotOrder::Reason::Range, GameTime::GetGameTimeMS());
+        BotOrder::EmitChanges(controller->OrderBoard(), bot->GetMap());
+    }
 }
 
 void BotRotationMgr::NoteBattleResOutcome(ObjectGuid raiser, Player* target, bool accepted)

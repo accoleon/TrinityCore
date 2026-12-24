@@ -1,0 +1,14 @@
+log                        bins 142 creatures 10.7 raw 0.37 reach 0.129 own healing/health 0.0653 spread of the loss 3.24, less the healing 1.61, load 0.149
+log 2-5 creatures          bins  20 creatures  3.3 raw 0.64 reach 0.412 own healing/health 0.0276 spread of the loss 1.86, less the healing 0.76, load 0.069
+log 5-8 creatures          bins  16 creatures  6.3 raw 0.34 reach 0.217 own healing/health 0.0318 spread of the loss 3.15, less the healing 1.62, load 0.079
+log 8-12 creatures         bins  22 creatures 10.3 raw 0.27 reach 0.118 own healing/health 0.0405 spread of the loss 2.41, less the healing 1.19, load 0.110
+log 12-30 creatures        bins  84 creatures 13.4 raw 0.37 reach 0.109 own healing/health 0.0878 spread of the loss 3.38, less the healing 1.79, load 0.192
+key                        bins 171 creatures 12.7 raw 0.33 reach 0.138 own healing/health 0.1029 spread of the loss 3.57, less the healing 1.78, load 0.171
+key 2-5 creatures          bins   7 creatures  3.3 raw 0.30 reach 0.242 own healing/health 0.0436 spread of the loss 1.31, less the healing 1.09, load 0.045
+key 5-8 creatures          bins  16 creatures  6.6 raw 0.30 reach 0.215 own healing/health 0.0664 spread of the loss 2.25, less the healing 0.85, load 0.080
+key 8-12 creatures         bins  22 creatures 10.5 raw 0.30 reach 0.192 own healing/health 0.0777 spread of the loss 2.38, less the healing 1.89, load 0.127
+key 12-30 creatures        bins 126 creatures 14.4 raw 0.33 reach 0.125 own healing/health 0.1153 spread of the loss 3.89, less the healing 1.84, load 0.197
+both rows 0-300k           bins  17 creatures  2.6 raw 0.60 reach 0.367 own healing/health 0.0212 spread of the loss 2.33, less the healing 0.62, load 0.055
+both rows 300-600k         bins  32 creatures  5.5 raw 0.38 reach 0.284 own healing/health 0.0559 spread of the loss 2.12, less the healing 1.20, load 0.079
+both rows 600-900k         bins  34 creatures  9.0 raw 0.26 reach 0.131 own healing/health 0.0440 spread of the loss 2.73, less the healing 2.22, load 0.092
+both rows 900-3000k        bins 230 creatures 13.8 raw 0.35 reach 0.124 own healing/health 0.1006 spread of the loss 3.64, less the healing 1.76, load 0.191

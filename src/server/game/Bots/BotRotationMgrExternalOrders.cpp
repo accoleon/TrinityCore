@@ -98,14 +98,14 @@ namespace
         return out;
     }
 
-    /// The spells \a program casts on the bot from the rows that read \a gate.
+    /// The spells \a program casts on the bot from the rows that ask for \a gate.
     std::vector<uint32> OwnSpellsOf(BotRotationDsl::Program const& program, uint32 gate)
     {
         std::vector<uint32> out;
         for (BotRotationDsl::Rule const& rule : program.Rules())
             if (rule.Guard && rule.Action.SpellId && !rule.Action.TargetExpr
                 && (rule.Action.Target == BotRotationDsl::TargetKind::None || rule.Action.Target == BotRotationDsl::TargetKind::Self)
-                && ExprReferencesGate(*rule.Guard, gate)
+                && ExprAsksGate(*rule.Guard, gate)
                 && std::find(out.begin(), out.end(), rule.Action.SpellId) == out.end())
                 out.push_back(rule.Action.SpellId);
         return out;

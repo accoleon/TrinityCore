@@ -79,6 +79,14 @@ TEST_CASE("Battle res rules: the raiser whose spell is cast at once comes first"
     CHECK(RaiserRank(Role::Healer, 2000) < RaiserRank(Role::Tank, 2000));
 }
 
+TEST_CASE("Battle res rules: a tank with creatures on it stays in the form that refuses the spell", "[botbattleres]")
+{
+    CHECK(KeepsForm(Role::Tank, true, 1));
+    CHECK_FALSE(KeepsForm(Role::Tank, true, 0));
+    CHECK_FALSE(KeepsForm(Role::Tank, false, 5));
+    CHECK_FALSE(KeepsForm(Role::Damage, true, 2));
+}
+
 TEST_CASE("Battle res rules: a cast cut short is seen, one with its request open is not", "[botbattleres]")
 {
     CHECK(Interrupted(false, false, false, 800));

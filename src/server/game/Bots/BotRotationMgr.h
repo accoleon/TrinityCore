@@ -807,6 +807,8 @@ public:
     uint32 ResurrectSpellOf(Player* player);
     /// The battle res \a player carries (a resurrection the game allows in combat, `ResurrectSpells`), or 0.
     uint32 BattleResSpellOf(Player* player);
+    /// Whether \a player stays in a form that refuses its battle res while creatures attack it (`BotBattleResRules::KeepsForm`).
+    bool KeepsFormFromRaising(Player* player);
 
     /// The spell id a **derived** DSL token stands for on \a bot right now - `taunt` is the one
     /// name in the vocabulary (`BotRotationDsl::DerivedSpell`, whose table `DERIVED_SPELLS[]` the
@@ -1184,6 +1186,8 @@ public:
     std::optional<ObjectGuid> BattleResOrderTarget(Player* bot) const;
     /// The cast site: \a bot's battle res \a spell was cast at \a target (SPELL_CAST_OK). Returns the order id.
     uint64 FireBattleResOrder(Player* bot, Unit* target, uint32 spell);
+    /// \a bot cannot cast the battle res it has accepted (its reach, or its \a lineOfSight): the plan asks another raiser.
+    void RefuseBattleResOrder(Player* bot, bool lineOfSight);
     /// The resurrect answer: \a target accepted (or declined) \a raiser's battle res request.
     void NoteBattleResOutcome(ObjectGuid raiser, Player* target, bool accepted);
     /// Whether \a dead leaves its resurrection request open for now (`BotBattleResRules::Accepts`). Called with no controller held.

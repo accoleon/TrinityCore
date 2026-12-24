@@ -595,6 +595,15 @@ TEST_CASE("BotDungeonPrepRules: two packs become one", "[bots][dungeonprep]")
     REQUIRE(JoinsPack(std::vector<int>(), before, [](int) { return true; }).size() == 4);
 }
 
+TEST_CASE("The gather of a route given to the party is taken whole by a complete party", "[BotDungeonPrepRules]")
+{
+    using BotDungeonPrepRules::GivenGatherWhole;
+    REQUIRE(GivenGatherWhole(true, 5, 5));
+    // A member dead or away as it starts: the projection decides.
+    REQUIRE_FALSE(GivenGatherWhole(true, 5, 4));
+    REQUIRE_FALSE(GivenGatherWhole(false, 5, 5));
+}
+
 TEST_CASE("A gather stops at the run's bound of creatures", "[BotDungeonPrepRules]")
 {
     using BotDungeonPrepRules::GatherSizeHolds;

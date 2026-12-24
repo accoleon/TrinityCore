@@ -5399,6 +5399,16 @@ void Player::ApplyRatingMod(CombatRating combatRating, int32 value, bool apply)
 {
     m_baseRatingValue[combatRating] += (apply ? value : -value);
     UpdateRating(combatRating);
+
+    // ratings granted from this one
+    uint32 dependentRatings = 0;
+    for (AuraEffect const* aurEff : GetAuraEffectsByType(SPELL_AURA_MOD_COMBAT_RATING_FROM_COMBAT_RATING))
+        if (aurEff->GetMiscValue() & (1 << combatRating))
+            dependentRatings |= uint32(aurEff->GetMiscValueB());
+
+    for (uint8 rating = 0; rating < MAX_COMBAT_RATING; ++rating)
+        if (rating != combatRating && (dependentRatings & (1u << rating)))
+            UpdateRating(CombatRating(rating));
 }
 
 void Player::UpdateRating(CombatRating cr)

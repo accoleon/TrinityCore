@@ -35,6 +35,7 @@ namespace
     constexpr TankKit BLOOD = { 0.55, 0.22, 0.28, 0.020, 0.0, 1.15 };
     constexpr TankKit BLOOD_LOG = { 0.66, 0.26, 0.32, 0.025, 0.0, 1.24 };
     constexpr TankKit BREWMASTER = { 1.60, 0.33, 0.30, 0.041, 0.0, 0.58 };
+    constexpr TankKit GUARDIAN = { 0.40, 0.16, 0.09, 0.0, 0.041, 1.35 };
 
     /// The chance of a death in \a fight for a tank of \a kit and four others who lose \a reach of the rows' damage with \a spread.
     double Chance(Fight const& fight, std::vector<Target> targets, TankKit const& kit, double tankPool, double reach, double spread, double otherPool, double* tank = nullptr)
@@ -243,8 +244,24 @@ TEST_CASE("BotGatherProjection: the tank draws the next pack from its ability's 
 TEST_CASE("BotGatherProjection: a tank's own healing by its kit", "[bots][gather]")
 {
     CHECK(BLOOD.Healing(1.0e6, 2.0e6, 1.5e6) == Catch::Approx(320e3));
-    TankKit const bear = { 0.66, 0.66, 0.0, 0.0, 0.0067, 0.9 };
-    CHECK(bear.Healing(1.0e6, 2.0e6, 1.0e6) == Catch::Approx(6.7e3));
+    CHECK(GUARDIAN.Healing(1.0e6, 2.0e6, 1.0e6) == Catch::Approx(131e3));
+}
+
+TEST_CASE("BotGatherProjection: a Guardian's absorb and healing lower its part of a gather's chance", "[bots][gather]")
+{
+    std::vector<Target> const all = { Gatherer(0), Gatherer(0.8), Gatherer(6.1), Striker(6.5), Matriarch(11.6), Yearling(12.2), Yearling(12.5), Striker(13.1),
+        Striker(13.1), Gatherer(19.5), Tender(19.8), Gatherer(19.8), Gatherer(21.7), Gatherer(22.1), Tender(22.1) };
+    auto const tankChance = [&](TankKit const& kit)
+    {
+        Fight fight = Of(1.23e6, 0.52, 283e3, true);
+        fight.DrawSec = 26.1;
+        double tank = 0.0;
+        Chance(fight, all, kit, 1.75e6, 0.64, 1.14, 1.07e6, &tank);
+        return tank;
+    };
+    // The armor of a few Ironfur alone, with no absorb and next to no healing of its own, against all three.
+    CHECK(tankChance({ 0.66, 0.66, 0.0, 0.0, 0.0067, 0.9 }) > 0.5);
+    CHECK(tankChance(GUARDIAN) < MAX_DEATH_CHANCE);
 }
 
 namespace

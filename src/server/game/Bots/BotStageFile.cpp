@@ -1843,12 +1843,12 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
                 else
                     members.push_back(n);
             }
-        // A group is one faction: the core refuses an invite across factions.
+        // A group is one faction unless `AllowTwoSide.Interaction.Group` is set: the core refuses an invite across factions without it.
         std::map<uint8, std::string> byTeam;
         for (std::string const& m : members)
             if (auto team = c.Teams.find(m); team != c.Teams.end())
                 byTeam.emplace(team->second, m);
-        if (byTeam.size() > 1)
+        if (byTeam.size() > 1 && !sWorld->getBoolConfig(CONFIG_ALLOW_TWO_SIDE_INTERACTION_GROUP))
         {
             std::string list;
             for (auto const& [team, m] : byTeam)

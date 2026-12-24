@@ -161,6 +161,8 @@ namespace BotBattleResPlan
                 _board.SetState(order, OrderState::Refused, Reason::Dead, now);
             else if (snapshot.IsLiving(order.Target))
                 _board.SetState(order, OrderState::Cancelled, Reason::NeedGone, now);
+            else if (agent->KeepsForm)
+                _board.SetState(order, OrderState::Cancelled, Reason::Busy, now);
             else if (!dead)
                 _board.SetState(order, OrderState::Cancelled, Reason::TargetGone, now);
             else if (dead->Call == BotBattleResRules::Call::Lost)
@@ -265,8 +267,10 @@ namespace BotBattleResPlan
                 if (order.Target == need->Guid && order.Why != Reason::Own && order.Res.DiedMs == need->DiedMs
                     && (IsFailed(order.State) || order.State == OrderState::Cancelled))
                 {
-                    // A cast cut short leaves its raiser free to cast again; the third time another one is asked.
-                    if (order.State != OrderState::Missed || order.Why != Reason::NoOutcome || attempt >= 2)
+                    // A cast cut short leaves its raiser free to cast again; the third time another one is asked. One that kept its form
+                    // is asked again once nothing attacks it.
+                    bool const keptForm = order.State == OrderState::Cancelled && order.Why == Reason::Busy;
+                    if (!keptForm && (order.State != OrderState::Missed || order.Why != Reason::NoOutcome || attempt >= 2))
                         failed.insert(order.Bot);
                     ++attempt;
                     replaces = order.Id;
@@ -282,7 +286,7 @@ namespace BotBattleResPlan
                     continue;
                 bool const reaches = std::find(agent.InReach.begin(), agent.InReach.end(), need->Guid) != agent.InReach.end();
                 Reason const keeps = agent.ReadyInMs ? Reason::Cooldown : !agent.CanAct ? Reason::Stunned
-                    : busy.count(agent.Bot) || BotOrder::BusyForOtherKind(lane.Board(), agent.Bot, OrderKind::BattleRes) ? Reason::Busy
+                    : agent.KeepsForm || busy.count(agent.Bot) || BotOrder::BusyForOtherKind(lane.Board(), agent.Bot, OrderKind::BattleRes) ? Reason::Busy
                     : !reaches ? Reason::Range : failed.count(agent.Bot) ? Reason::Busy
                     : agent.InHazard ? Reason::Hazard : Reason::None;
                 if (keeps == Reason::None)

@@ -899,7 +899,7 @@ namespace
     }
 
     /// Creatures that joined the gather and are no part of it end the drawing when the party is not projected to live through all that fights
-    /// with the creatures still to draw. Asked again when another one joins.
+    /// with the creatures still to draw. Asked again when another one joins. The gather of a route given to the party is drawn whole all the same.
     bool StopsForJoined(BotInstanceController& controller, Player* tank, Run& run, uint32 now)
     {
         if (!run.PullRoute.KeyLevel || run.Pull.WalkRegroup || run.Pull.WalkLegIdx >= run.Pull.WalkLegs.size()
@@ -939,7 +939,8 @@ namespace
         BotGatherCapacity::EitherWay together;
         double const share = ownHealth > 0.0 ? joinedHealth / ownHealth : 1.0;
         bool const fits = !undrawn.empty() && BotGatherCapacity::FitsBeside(controller, tank, run, fighting, undrawn, killSec, nullptr, nullptr, nullptr, &together);
-        bool const stops = !fits && BotPullApproach::StopsForJoined(joined, undrawn.size(), share, together.Chance, BotGatherProjection::MAX_DEATH_CHANCE);
+        bool const stops = !fits && BotInstanceController::RouteGivenTo(run.Group).empty()
+            && BotPullApproach::StopsForJoined(joined, undrawn.size(), share, together.Chance, BotGatherProjection::MAX_DEATH_CHANCE);
         RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "joined").UInt("chain", run.Chain.ChainId).UInt("leg", run.Pull.WalkLegIdx)
             .UInt("joined", uint32(joined)).UInt("fighting", uint32(fighting.size())).UInt("undrawn", uint32(undrawn.size()))
             .Real("health_share", share).Real("chance", together.Chance).Real("proj_kill_s", killSec).Bool("stops", stops).Emit();
@@ -2246,11 +2247,12 @@ void BotPullApproachOrders::StandForSummoner(Player* tank, Run const& run, uint3
 
 /// A keystone's gather that the bound leaves room in goes on to the next route pulls whose nearest creature stands within
 /// `Bot.Dungeon.OverlapPullYards` of it (`BotDungeonRoute::GoesOnTo`); a gather or a pull with a `Party` stand of its own is fought there alone.
+/// The gather of a route given to the party holds what the log's does.
 void BotPullApproachOrders::GoOn(BotInstanceController& controller, Player* tank, Run const& run, BotDungeonRoute::Route const& route, uint32 chain, std::vector<uint64>& spawns)
 {
     uint32 const gatherMax = run.GatherMax ? *run.GatherMax : sBotConfig->Dungeon.GatherMaxCreatures;
     auto const partyStand = [&](uint32 of) { return sBotDungeonMgr->ChainStandOf(run.MapId, of).Kind == BotDungeonMgr::ChainStandKind::Party; };
-    if (!run.PullRoute.KeyLevel || !gatherMax || partyStand(chain))
+    if (!run.PullRoute.KeyLevel || !gatherMax || partyStand(chain) || !BotInstanceController::RouteGivenTo(run.Group).empty())
         return;
     Map* const map = tank->GetMap();
     auto const livingOf = [&](uint64 spawn) -> Creature*

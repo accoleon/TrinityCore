@@ -585,7 +585,7 @@ bool BotRecoveryOrders::PlanRun(BotInstanceController& controller, InstanceMap* 
         if (!battleRes)
             continue;
         if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(battleRes, DIFFICULTY_NONE))
-            if (member->GetSpellHistory()->IsReady(info))
+            if (member->GetSpellHistory()->IsReady(info) && !sBotRotationMgr->KeepsFormFromRaising(member))
                 battleResReady = true;
     }
     // The party's last death, and each member's: one that stood up and died again counts anew.

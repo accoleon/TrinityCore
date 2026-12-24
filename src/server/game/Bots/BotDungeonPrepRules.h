@@ -276,6 +276,11 @@ namespace BotDungeonPrepRules
         return !maxCreatures || fightingHealth + float(taken) <= float(maxCreatures);
     }
 
+    /// Whether a gather is ordered whole, whatever its projection says: the route is \a given to the party (the route a reference log's party of the
+    /// same specializations played), so its gathers are the log's. The projection plans the defensives, the healing and the haste for it. Only a party
+    /// that is not complete as the gather starts, a member dead or away (\a present of \a members), takes what the projection says it lives through.
+    constexpr bool GivenGatherWhole(bool given, std::size_t members, std::size_t present) { return given && present >= members; }
+
     /// How a fight the puller left for the next pull goes on: \a committed, that pull is opened; \a drawing, its walk or gather
     /// still runs; \a fights, a creature of it fights the party. The two packs are one fight from then on. Without a pull
     /// after \a pickMs, or \a maxMs after the puller left, the creatures left are the party's fight again. The choice of a \a boss does not

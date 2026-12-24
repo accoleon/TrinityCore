@@ -41,7 +41,8 @@ class Unit;
 /// head and adds the route's packs in route order (closed over the creature assistance radius: a pack standing that close to a
 /// taken creature is taken with it) while the projected fight's chance of a death stays under what the party lives with, and leaves the rest to the next
 /// pull(s): the chain stays open, so the next commit on a pack left over gathers what is left of it through the same test. When
-/// even the head's pack fails, it is taken as a `forced` choice.
+/// even the head's pack fails, it is taken as a `forced` choice. The gather of a route given to the party is taken whole by a complete party
+/// (`BotDungeonPrepRules::GivenGatherWhole`).
 ///
 /// Damage: the party's draw time (the first creature fighting to the pack stacked on the tank), then `D(n) = seed × M × n^a` on
 /// n stacked creatures (lust while ready; the damage dealers' major cooldowns when ready at the stand; a `FOCUS_SHARE` on the

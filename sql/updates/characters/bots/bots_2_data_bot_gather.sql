@@ -46,7 +46,7 @@ DELETE FROM `bot_gather_tank` WHERE `key_level`=24 AND `spec` IN (66, 73, 104, 2
 INSERT INTO `bot_gather_tank` (`spec`, `key_level`, `source`, `raw_share`, `reach`, `heal_taken`, `heal_dealt`, `heal_health`, `spread`, `reach_slope`, `weight_s`) VALUES
 (66, 24, 'spells', 0.66, 0.66, 0, 0, 0, 0.9, 0, 60),
 (73, 24, 'spells', 0.66, 0.33, 0, 0, 0, 0.9, 0, 60),
-(104, 24, 'spells', 0.66, 0.66, 0, 0, 0.0067, 0.9, 0, 60),
+(104, 24, 'measured', 0.4, 0.16, 0.09, 0, 0.041, 1.35, 0, 2375),
 (250, 24, 'measured', 0.55, 0.22, 0.28, 0.02, 0, 1.15, 3, 3600),
 (268, 24, 'measured', 1.6, 0.33, 0.3, 0.041, 0, 0.58, 0, 3600),
 (581, 24, 'spells', 0.66, 0.66, 0, 0, 0, 0.9, 0, 60);

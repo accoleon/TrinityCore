@@ -1149,7 +1149,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // A cooldown the party's burst plan names is kept for its window. A row that spends it on a life reads the plan itself
         // (`burst_waits`) beside the danger it answers.
         if (!idleState.BurstStep && !(rule.Guard && ExprReferencesGate(*rule.Guard, BotRotationDsl::G_BurstWaits)
-                && (ExprReferencesGate(*rule.Guard, BotRotationDsl::G_SelfDeadly) || ExprReferencesGate(*rule.Guard, BotRotationDsl::G_GroupLowestHpPct)))
+                && (ExprAsksGate(*rule.Guard, BotRotationDsl::G_SelfDeadly) || ExprReferencesGate(*rule.Guard, BotRotationDsl::G_GroupLowestHpPct)))
             && BotBurstOrders::Holds(bot, BotBurstPlan::Action::Spell, spellId).value_or(false))
         {
             noteBlocked("burst_plan", castId, rule.Line);
@@ -1591,7 +1591,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         if (result == SPELL_CAST_OK && rule.Guard)
         {
             // A row that reads the projection's gates takes its claim and reports it.
-            if (ExprReferencesGate(*rule.Guard, BotRotationDsl::G_SelfDeadly))
+            if (ExprAsksGate(*rule.Guard, BotRotationDsl::G_SelfDeadly))
                 OnTimelineDefensiveCast(bot, castInfo);
             else if (ExprReferencesGate(*rule.Guard, BotRotationDsl::G_GroupCooldownClaimed))
                 OnTimelineGroupCooldownCast(bot, castInfo);

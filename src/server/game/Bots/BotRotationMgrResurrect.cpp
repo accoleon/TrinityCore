@@ -68,6 +68,7 @@
 #include <algorithm>
 #include <limits>
 #include <cmath>
+#include <memory>
 #include <mutex>
 #include <map>
 #include <unordered_map>
@@ -133,6 +134,21 @@ namespace
         return false;
     }
 
+    /// Whether the form \a bot is in refuses \a info.
+    bool FormRefuses(Player const* bot, SpellInfo const* info)
+    {
+        return bot->GetShapeshiftForm() != FORM_NONE && info->CheckShapeshift(bot->GetShapeshiftForm()) != SPELL_CAST_OK;
+    }
+
+    /// What the core would answer to \a info cast at \a target by \a bot out of its form.
+    SpellCastResult CastResultWithoutForm(Player* bot, Player* target, SpellInfo const* info)
+    {
+        SpellCastTargets targets;
+        targets.SetUnitTarget(target);
+        std::unique_ptr<Spell> const spell = std::make_unique<Spell>(bot, info, TRIGGERED_IGNORE_SHAPESHIFT);
+        spell->InitExplicitTargets(targets);
+        return spell->CheckCast(true);
+    }
 }
 
 float BotRotationMgr::ResurrectRange(Player* bot, bool inCombat)
@@ -221,6 +237,16 @@ uint32 BotRotationMgr::ResurrectSpellOf(Player* player)
 uint32 BotRotationMgr::BattleResSpellOf(Player* player)
 {
     return player ? GetResurrectSpells(player).BattleRes : 0;
+}
+
+bool BotRotationMgr::KeepsFormFromRaising(Player* player)
+{
+    SpellInfo const* const info = player ? sSpellMgr->GetSpellInfo(BattleResSpellOf(player), DIFFICULTY_NONE) : nullptr;
+    if (!info || !FormRefuses(player, info))
+        return false;
+    uint32 const attackers = uint32(std::count_if(player->getAttackers().begin(), player->getAttackers().end(),
+        [](Unit const* attacker) { return attacker->IsCreature() && attacker->IsAlive(); }));
+    return BotBattleResRules::KeepsForm(sBotLfgMgr->IsPartyTank(player) ? BotBattleResRules::Role::Tank : BotBattleResRules::Role::Damage, true, attackers);
 }
 
 bool BotRotationMgr::TryResurrectPartyMember(Player* bot, bool inCombat)
@@ -341,9 +367,20 @@ bool BotRotationMgr::TryResurrectPartyMember(Player* bot, bool inCombat)
             BotTravelMgr::Dismount(bot);
         BotAI::FaceForAction(bot, target);
         // A spell the bot's form refuses (a feral druid's Rebirth in Cat Form, SPELL_FAILED_NOT_SHAPESHIFT): a player's
-        // client leaves the form before the cast.
-        if (bot->GetShapeshiftForm() != FORM_NONE && info->CheckShapeshift(bot->GetShapeshiftForm()) != SPELL_CAST_OK)
+        // client leaves the form before the cast. The form is left only for a cast the core accepts then (a corpse out of the spell's
+        // sight refuses it, and the rotation takes the form again), and by a tank only while nothing attacks it.
+        if (FormRefuses(bot, info))
         {
+            if (inCombat && KeepsFormFromRaising(bot))
+                continue;
+            if (SpellCastResult const without = CastResultWithoutForm(bot, target, info); without != SPELL_CAST_OK)
+            {
+                BotEvent("Combat", "rotation", "resurrect").Bot(bot).Str("what", "keeps_form").Str("target", target->GetName())
+                    .UInt("spell", spellId).UInt("result", uint32(without)).Emit();
+                if (ordered)
+                    RefuseBattleResOrder(bot, without == SPELL_FAILED_LINE_OF_SIGHT);
+                continue;
+            }
             BotEvent("Combat", "rotation", "resurrect").Bot(bot).Str("what", "unshift").Str("target", target->GetName())
                 .UInt("spell", spellId).UInt("form", uint32(bot->GetShapeshiftForm())).Emit();
             bot->RemoveAurasByType(SPELL_AURA_MOD_SHAPESHIFT);
