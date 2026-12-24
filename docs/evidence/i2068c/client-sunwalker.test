@@ -1,7 +1,7 @@
-# The client character Swclienta (sunwalker.stage, --suffix a) plays Relinquishing Relics and The Sunwalker Path.
-# NPCs are targeted with /target and used with the INTERACTTARGET key (bound to F11 here), the portal with the same key through the soft
-# target; the quest frame and the gossip are answered through the client's own API. The way to the Sunwell and back is .go xyz.
-wth-char Swclienta
+# The client character Swclientc (sunwalker.stage, --suffix c) plays Relinquishing Relics and The Sunwalker Path.
+# NPCs are targeted with /target and used with the INTERACTTARGET key (bound to F11 here), the portal with a right click of
+# the mouse; the quest frame and the gossip are answered through the client's own API. The way to the Sunwell and back is .go xyz.
+wth-char Swclientc
 type "/wth overlay off"
 expect 'eval SetBinding("F11","INTERACTTARGET") SetCVar("SoftTargetInteract",3) SetCVar("autointeract",0) return {b=GetBindingAction("F11")}' 'results[0].b' == 'INTERACTTARGET'
 expect 'eval WTHX={} WF=WF or CreateFrame("Frame") WF:SetScript("OnEvent",function(_,e,t,n) WTHX[#WTHX+1]=tostring(n)..": "..tostring(t) end) return {ok=true}' 'results[0].ok' == true
@@ -156,7 +156,7 @@ type ".go xyz 10774.6 -4611.2 35.6 0 3.9"
 sleep 4
 shot portal
 expect 'eval return {n=UnitName("softinteract") or "none"}' 'results[0].n' == 'Borrowed Portal'
-key F11
+click 640 338 right
 sleep 20
 shot hammerfall-arrival
 expect 'eval return {z=GetZoneText()}' 'results[0].z' == 'Arathi Highlands'

@@ -189,7 +189,7 @@ INSERT INTO `quest_template_addon` (`ID`, `PrevQuestID`, `ScriptName`) VALUES
 (86845, 86902, 'SmartQuest'),
 (86902, 92136, 'SmartQuest');
 
--- The dialogue. A line without a broadcast text is a pause.
+-- The dialogue. A line without a broadcast text is a pause. The portrait cameras are those the sniffed lines of speakers with the same model use.
 DELETE FROM `conversation_template` WHERE `Id` IN (980026, 982187, 983620, 983621, 983622, 983623, 984345, 985608, 985609, 985611);
 DELETE FROM `conversation_actors` WHERE `ConversationId` IN (980026, 982187, 983620, 983621, 983622, 983623, 984345, 985608, 985609, 985611);
 DELETE FROM `conversation_line_template` WHERE `Id` IN (80026, 80027, 91426, 91427, 82187, 82188, 85808, 83620, 83613, 83615, 83621, 83614, 83622, 83616, 83617, 83618, 83623, 83619, 84345, 84346, 85608, 85609, 85610, 85611);
@@ -205,30 +205,30 @@ INSERT INTO `conversation_template` (`Id`, `FirstLineId`, `TextureKitId`, `Flags
 (985609, 85609, 0, 0, '', 0),
 (985611, 85611, 0, 0, '', 0);
 INSERT INTO `conversation_line_template` (`Id`, `UiCameraID`, `ActorIdx`, `Flags`, `ChatType`, `VerifiedBuild`) VALUES
-(80026, 0, 0, 0, 0, 0),
-(80027, 0, 1, 0, 0, 0),
+(80026, 119, 0, 0, 0, 0),
+(80027, 130, 1, 0, 0, 0),
 (91426, 0, 2, 0, 0, 0),
 (91427, 0, 2, 0, 0, 0),
-(82187, 0, 0, 0, 0, 0),
-(82188, 0, 1, 0, 0, 0),
-(85808, 0, 0, 0, 0, 0),
-(83620, 0, 0, 0, 0, 0),
-(83613, 0, 0, 0, 0, 0),
-(83615, 0, 0, 0, 0, 0),
+(82187, 130, 0, 0, 0, 0),
+(82188, 119, 1, 0, 0, 0),
+(85808, 130, 0, 0, 0, 0),
+(83620, 84, 0, 0, 0, 0),
+(83613, 84, 0, 0, 0, 0),
+(83615, 84, 0, 0, 0, 0),
 (83621, 0, 0, 0, 0, 0),
 (83614, 0, 0, 0, 0, 0),
-(83622, 0, 0, 0, 0, 0),
-(83616, 0, 0, 0, 0, 0),
-(83617, 0, 0, 0, 0, 0),
-(83618, 0, 0, 0, 0, 0),
-(83623, 0, 0, 0, 0, 0),
-(83619, 0, 0, 0, 0, 0),
-(84345, 0, 0, 0, 0, 0),
-(84346, 0, 1, 0, 0, 0),
+(83622, 119, 0, 0, 0, 0),
+(83616, 119, 0, 0, 0, 0),
+(83617, 119, 0, 0, 0, 0),
+(83618, 119, 0, 0, 0, 0),
+(83623, 120, 0, 0, 0, 0),
+(83619, 120, 0, 0, 0, 0),
+(84345, 119, 0, 0, 0, 0),
+(84346, 90, 1, 0, 0, 0),
 (85608, 0, 0, 0, 0, 0),
-(85609, 0, 0, 0, 0, 0),
-(85610, 0, 0, 0, 0, 0),
-(85611, 0, 0, 0, 0, 0);
+(85609, 130, 0, 0, 0, 0),
+(85610, 130, 0, 0, 0, 0),
+(85611, 130, 0, 0, 0, 0);
 INSERT INTO `conversation_actors` (`ConversationId`, `ConversationActorId`, `ConversationActorGuid`, `Idx`, `CreatureId`, `CreatureDisplayInfoId`, `NoActorObject`, `ActivePlayerObject`, `VerifiedBuild`) VALUES
 (980026, 0, 0, 0, 248348, 124777, 0, 0, 0),
 (980026, 0, 0, 1, 246413, 141282, 0, 0, 0),
