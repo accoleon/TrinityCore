@@ -30,6 +30,7 @@
 #include "AreaTriggerTemplate.h"
 #include "DatabaseEnv.h"
 #include "PhasingHandler.h"
+#include "PreyHuntMgr.h"
 #include "QuestDef.h"
 #include <algorithm>
 #include <cstring>
@@ -461,6 +462,11 @@ void BotGuideMgr::Load()
             _questItemStarters[startQuest] = pair.first;
     }
 
+    // The fourth source is the adventure map: a client starts the quest of an `AdventureMapPOI` row from the map itself.
+    for (AdventureMapPOIEntry const* poi : sAdventureMapPOIStore)
+        if (poi->QuestID)
+            _adventureMapQuests.insert(poi->QuestID);
+
     // Zygor's guide chain (`next` in the RegisterGuide metadata). Loaded so a
     // finished route can advance to the next guide instead of idling.
     CharacterDatabasePreparedStatement* nextStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_GUIDE_NEXT);
@@ -814,6 +820,7 @@ void BotGuideMgr::Load()
         .UInt("quest_starters", _questStarters.size()).UInt("creature_entries", _questStarterEntries)
         .UInt("gameobject_starters", _questGoStarters.size()).UInt("gameobject_entries", _questGoStarterEntries)
         .UInt("item_starters", _questItemStarters.size()).UInt("chain_links", _nextGuide.size())
+        .UInt("adventure_map_starters", _adventureMapQuests.size())
         .UInt("dungeon_guides", _dungeonGuideKeys.size()).Emit();
 
     if (routePoints)
@@ -1050,7 +1057,7 @@ bool BotGuideMgr::DefectContradictedByLoadedWorld(BotGuideStepDefect const& defe
         return sObjectMgr->GetQuestTemplate(defect.QuestId) != nullptr;
     if (defect.Kind == "no_starter")
         return !GetQuestStarters(defect.QuestId).empty() || !GetQuestStarterGameObjects(defect.QuestId).empty()
-            || GetQuestStarterItem(defect.QuestId) != 0;
+            || GetQuestStarterItem(defect.QuestId) != 0 || HasAdventureMapStarter(defect.QuestId);
     if (defect.Kind == "no_ender")
         return GetQuestEnder(defect.QuestId) != 0 || GetQuestEnderGameObject(defect.QuestId) != 0;
     // A giver the world spawns now: a later sql/updates file added its spawn row.
@@ -4006,6 +4013,11 @@ std::vector<uint32> const& BotGuideMgr::GetQuestStarterGameObjects(uint32 questI
     static std::vector<uint32> const none;
     auto itr = _questGoStarters.find(questId);
     return itr == _questGoStarters.end() ? none : itr->second;
+}
+
+bool BotGuideMgr::HasAdventureMapStarter(uint32 questId) const
+{
+    return _adventureMapQuests.contains(questId) && !sPreyHuntMgr->IsHuntQuest(questId);
 }
 
 uint32 BotGuideMgr::GetQuestStarterItem(uint32 questId) const

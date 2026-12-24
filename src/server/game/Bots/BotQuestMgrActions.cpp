@@ -21,6 +21,7 @@
 #include "BotQuestMgr.h"
 #include "BotConfig.h"
 #include "BotPerf.h"
+#include "AdventureMapPackets.h"
 #include "BotAI.h"
 #include "BotAggroMap.h"
 #include "AreaTrigger.h"
@@ -59,6 +60,7 @@
 #include "Player.h"
 #include "Vehicle.h"
 #include "QuestDef.h"
+#include "PreyHuntMgr.h"
 #include "QuestPackets.h"
 #include "ReputationMgr.h"
 #include "SharedDefines.h"
@@ -2607,7 +2609,7 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
         auto const hasStarter = [](uint32 q)
         {
             return !sBotGuideMgr->GetQuestStarters(q).empty() || !sBotGuideMgr->GetQuestStarterGameObjects(q).empty()
-                || sBotGuideMgr->GetQuestStarterItem(q) != 0;
+                || sBotGuideMgr->GetQuestStarterItem(q) != 0 || sBotGuideMgr->HasAdventureMapStarter(q);
         };
         if (!hasStarter(step.QuestId))
             for (uint32 alt : step.OrQuests)
@@ -2811,6 +2813,10 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
     std::vector<uint32> const& goEntries = sBotGuideMgr->GetQuestStarterGameObjects(step.QuestId);
     uint32 const goEntry = goEntries.empty() ? 0 : goEntries.front();
     uint32 const itemEntry = sBotGuideMgr->GetQuestStarterItem(step.QuestId);
+
+    if (!starterEntry && !goEntry && !itemEntry && sBotGuideMgr->HasAdventureMapStarter(step.QuestId)
+        && AcceptFromAdventureMap(bot, state, step, quest))
+        return;
 
     // A quest nothing starts whose own kill objective's creature spawns at the row's point is given by that kill: the
     // creature is the target layer's objective, a dead one's respawn is waited for at the spawn, and no creature is asked
@@ -4089,6 +4095,51 @@ bool BotQuestMgr::SendToAcceptStarterSpawn(Player* bot, State& state, BotGuideSt
     float x = state.AcceptStarterSpawnX, y = state.AcceptStarterSpawnY, z = state.AcceptStarterSpawnZ;
     DryStandPoint(bot, state, x, y, z);
     WalkToTarget(bot, state, x, y, z);
+    return true;
+}
+
+bool BotQuestMgr::AcceptFromAdventureMap(Player* bot, State& state, BotGuideStep const& step, Quest const* quest)
+{
+    // The map offers a quest to a player who meets the PlayerCondition of one of its rows, as the start handler tests.
+    if (!PreyHuntMgr::IsShownOnMap(bot, step.QuestId))
+    {
+        GuideEv("quest", "declined", bot, state).UInt("quest", step.QuestId).Str("reason", "adventure_map_not_offered").Emit();
+        state.GivenUpQuests.emplace(step.QuestId, State::GiveUpNote{ step.QuestId, PROBLEM_QUEST_DECLINED });
+        AdvancePastQuest(bot, state, step.QuestId, "given_up");
+        return true;
+    }
+
+    float x = 0.0f, y = 0.0f, z = 0.0f;
+    if (!step.HasCoordinate() || !sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z))
+        return false;
+    // The travel layer brings the bot to the row's map.
+    if (step.HasMapId && step.MapId != bot->GetMapId())
+    {
+        BOT_QUEST_DIAG(bot, state, "the adventure map that starts this quest is on another map");
+        return true;
+    }
+    DryStandPoint(bot, state, x, y, z);
+    if (bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
+    {
+        MoveToResolved(bot, state, step, 0);
+        return true;
+    }
+
+    WorldPackets::AdventureMap::AdventureMapStartQuest startQuest{ WorldPacket(CMSG_ADVENTURE_MAP_START_QUEST) };
+    startQuest.QuestID = step.QuestId;
+    bot->GetSession()->HandleAdventureMapStartQuest(startQuest);
+
+    if (bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_NONE)
+    {
+        GuideEv("quest", "accepted", bot, state).UInt("quest", step.QuestId).Int("quest_level", QuestLevelOf(bot, step.QuestId))
+            .Str("from", "adventure_map").Emit();
+        Advance(bot, state);
+        return true;
+    }
+
+    std::string const refused = "the adventure map did not start the quest: " + DescribeTakeQuestGates(bot, quest);
+    RecordProblem(bot, state, step.QuestId, PROBLEM_ACCEPT_REFUSED, refused);
+    FailStep(bot, state, step.QuestId, PROBLEM_ACCEPT_REFUSED, refused);
     return true;
 }
 

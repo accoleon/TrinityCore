@@ -1946,6 +1946,9 @@ private:
     /// walks there, or when the row's point took its height from that starter standing elsewhere. True when this call set
     /// the hold.
     bool HoldWalkableAcceptStarter(Player* bot, State& state, BotGuideStep const& step);
+    /// An `accept` row whose quest only the adventure map starts: the bot walks to the row's point and takes it from the
+    /// map there; a quest the map does not offer the bot is skipped. False when the row has no point to walk to.
+    bool AcceptFromAdventureMap(Player* bot, State& state, BotGuideStep const& step, Quest const* quest);
     /// Is the current row sent to its creature starter's spawn on the bot's map?
     static bool AcceptStarterSpawnHolds(Player const* bot, State const& state);
 

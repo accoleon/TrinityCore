@@ -793,6 +793,11 @@ public:
     /// items start one quest the lowest entry id wins, so it is deterministic.
     uint32 GetQuestStarterItem(uint32 questId) const;
 
+    /// True when an `AdventureMapPOI` row starts \a questId (the Scouting Map, `CMSG_ADVENTURE_MAP_START_QUEST`).
+    /// Whether the map offers it to a given player is that row's PlayerCondition. A Prey hunt quest is not one: the
+    /// Hunt Table gives it.
+    bool HasAdventureMapStarter(uint32 questId) const;
+
     /// The guide that Zygor's `next` field chains to after \a currentKey, loaded
     /// on demand from `bot_guide_next` + `bot_guide_step`. Returns nullptr when
     /// the guide has no successor (or its steps are not imported). The returned
@@ -1112,6 +1117,8 @@ private:
     uint32 _questGoStarterEntries = 0;
     /// quest id -> starter item entry (reverse of the item templates' StartQuestID).
     std::map<uint32, uint32> _questItemStarters;
+    /// Quest ids of the `AdventureMapPOI` rows.
+    std::set<uint32> _adventureMapQuests;
     bool _loaded = false;
     /// Guards the lazily-filled route caches (_routes/_routeIndex/_dungeonRoutes/
     /// _dungeonRouteIndex) and the _lethalGuides rebuild against concurrent map-update threads.
