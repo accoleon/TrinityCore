@@ -416,11 +416,35 @@ void TerrainInfo::TagBotLiquidPolys(int32 gx, int32 gy, dtMeshHeader const* head
         return true;
     };
 
+    // The generator marks a liquid of the magma sound bank as magma; where GetLiquidFlags reads water, the poly is water.
+    auto const isHarmless = [&](dtPoly const& poly) -> bool
+    {
+        float x = 0.0f, y = 0.0f, z = 0.0f;
+        for (uint32 v = 0; v < poly.vertCount; ++v)
+        {
+            float const* p = &verts[poly.verts[v] * 3];
+            x += p[2]; y += p[0]; z += p[1];
+        }
+        x = std::clamp(x / float(poly.vertCount), tileMinX, tileMaxX);
+        y = std::clamp(y / float(poly.vertCount), tileMinY, tileMaxY);
+        LiquidData data;
+        return GetLiquidStatus(phaseShift, GetId(), x, y, z / float(poly.vertCount) + QUERY_LIFT_YD, {}, &data, 2.0f) != LIQUID_MAP_NO_WATER
+            && data.type_flags.HasFlag(map_liquidHeaderTypeFlags::AllLiquids) && !data.type_flags.HasFlag(hazardTypes);
+    };
+
+    uint32 water = 0;
     for (int i = 0; i < header->polyCount; ++i)
     {
         dtPoly& poly = polys[i];
         if (poly.getType() != DT_POLYTYPE_GROUND || poly.vertCount < 3)
             continue;
+        if ((poly.flags & NAV_MAGMA_SLIME) && isHarmless(poly))
+        {
+            poly.flags = (poly.flags & ~uint16(NAV_MAGMA_SLIME)) | NAV_WATER;
+            poly.setArea(NAV_AREA_WATER);
+            ++water;
+            continue;
+        }
         if (!(poly.flags & (NAV_GROUND | NAV_GROUND_STEEP)) || (poly.flags & NAV_BOT_LIQUID_HAZARD))
             continue;
 
@@ -516,8 +540,8 @@ void TerrainInfo::TagBotLiquidPolys(int32 gx, int32 gy, dtMeshHeader const* head
     std::string entryList;
     for (auto const& [entry, count] : entries)
         entryList += Trinity::StringFormat("{}{}x{}", entryList.empty() ? "" : ",", entry, count);
-    TC_LOG_INFO("mmaps.bottag", "Bot liquid tag: map {} tile [{:02}, {:02}] ground polys on hazard liquid cells {} tagged {} (centroid rule {}, any-sample rule {}, samples {}) liquid entries [{}]",
-        GetId(), gx, gy, checked, tagged, byCentroid, byAny, samplesTotal, entryList);
+    TC_LOG_INFO("mmaps.bottag", "Bot liquid tag: map {} tile [{:02}, {:02}] ground polys on hazard liquid cells {} tagged {} (centroid rule {}, any-sample rule {}, samples {}) liquid entries [{}] magma polys that are water {}",
+        GetId(), gx, gy, checked, tagged, byCentroid, byAny, samplesTotal, entryList, water);
 }
 
 void TerrainInfo::UnloadMap(int32 gx, int32 gy)

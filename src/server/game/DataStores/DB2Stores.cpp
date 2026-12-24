@@ -23,6 +23,7 @@
 #include "ItemTemplate.h"
 #include "IteratorPair.h"
 #include "Log.h"
+#include "MapDefines.h"
 #include "MapUtils.h"
 #include "Random.h"
 #include "Regex.h"
@@ -2955,7 +2956,16 @@ uint32 DB2Manager::GetDefaultMapLight(uint32 mapId)
 uint32 DB2Manager::GetLiquidFlags(uint32 liquidType)
 {
     if (LiquidTypeEntry const* liq = sLiquidTypeStore.LookupEntry(liquidType))
+    {
+        // The swamp and dusk waters share the magma sound bank and have the material of dark water: without a spell of
+        // their own they are water to swim in.
+        constexpr uint8 MAGMA_SOUND_BANK = 2;
+        constexpr uint8 SWAMP_WATER_MATERIAL = 14;
+        if (liq->SoundBank == MAGMA_SOUND_BANK && liq->MaterialID == SWAMP_WATER_MATERIAL && !liq->SpellID)
+            return AsUnderlyingType(map_liquidHeaderTypeFlags::Water);
+
         return 1 << liq->SoundBank;
+    }
 
     return 0;
 }
