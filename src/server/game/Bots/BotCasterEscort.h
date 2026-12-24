@@ -46,6 +46,12 @@ namespace BotCasterEscort
     /// has struck once and runs from, which turn on it.
     inline constexpr float MAX_WALK_YD = 70.0f;
     inline constexpr float MAX_WALK_DRAWING_YD = 20.0f;
+    /// Whether a member goes to a caster that stands off: while a gather is drawn, a creature its tagger draws is the tagger's alone. The
+    /// pack behind it comes to whoever stands beside it, and the puller is not there yet to take it.
+    inline constexpr bool GoesToTagged(bool drawing, bool tagCreature, bool taggerLives, bool isTagger)
+    {
+        return !drawing || !tagCreature || !taggerLives || isTagger;
+    }
     inline constexpr float MaxWalkYd(bool drawing) { return drawing ? MAX_WALK_DRAWING_YD : MAX_WALK_YD; }
     /// A member keeps this far out of an unpulled creature's aggro radius on its way.
     inline constexpr float WAY_MARGIN_YD = 3.0f;

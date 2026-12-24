@@ -173,6 +173,11 @@ namespace BotPullApproach
     /// The stand of a gather whose summoner is drawn at \a summoner: \a stand while it lies within \a reachYd of there, else the
     /// point that far from the summoner on the way to it.
     TC_GAME_API Point SummonerStand(Point stand, Point summoner, float reachYd);
+    /// A stand whose tag creatures a member draws moves from \a stand toward \a want by `TAGGED_MOVE_YD` at most: what is summoned appears
+    /// `TAGGED_SHORT_YD` or less short of it, a dealer's walk. \a want when it is nearer than that, or farther than both together.
+    constexpr float TAGGED_MOVE_YD = 25.0f;
+    constexpr float TAGGED_SHORT_YD = 45.0f;
+    TC_GAME_API Point TaggedStand(Point stand, Point want);
     /// Whether a creature \a standYd from the stand is of the stand's own pack, which the puller draws last, on its way back: within
     /// \a ownYd, and not nearer than the stand to where the puller comes from by more than `OWN_BEFORE_YD` (\a pullerYd the puller's way
     /// to the creature, \a pullerStandYd to the stand). That one stands on the members' way: it is drawn as the puller passes.

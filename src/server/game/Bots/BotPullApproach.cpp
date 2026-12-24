@@ -116,6 +116,15 @@ namespace BotPullApproach
         return std::all_of(memberSec.begin(), memberSec.end(), [&](float sec) { return MemberCloses(pullerSec, sec); });
     }
 
+    Point TaggedStand(Point stand, Point want)
+    {
+        float const yd = Dist(stand, want);
+        if (yd <= TAGGED_MOVE_YD || yd > TAGGED_MOVE_YD + TAGGED_SHORT_YD)
+            return want;
+        float const f = TAGGED_MOVE_YD / yd;
+        return { stand.first + f * (want.first - stand.first), stand.second + f * (want.second - stand.second) };
+    }
+
     Point SummonerStand(Point stand, Point summoner, float reachYd)
     {
         float const yd = Dist(stand, summoner);

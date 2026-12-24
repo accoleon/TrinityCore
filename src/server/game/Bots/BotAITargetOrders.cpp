@@ -1460,6 +1460,12 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
         // Why each member that could interrupt a caster off the stack does not go to it, and the casters one can go to.
         std::map<ObjectGuid, std::string> noEscort;
         std::set<ObjectGuid> escortable;
+        BotInstanceController::Run const* const drawRun = controller.FindRun(groupGuid);
+        bool const drawing = drawRun && drawRun->MapId == map->GetId() && drawRun->Chain.ChainGathering && !drawRun->Chain.StandAtMs;
+        bool const taggerLives = drawing && std::any_of(members.begin(), members.end(), [&](Player const* member)
+        {
+            return member->GetGUID() == drawRun->Chain.Tagger && member->IsAlive();
+        });
         // The targets of trash a member walks out to: a guard caster and a kill-first creature away from the stack.
         std::set<ObjectGuid> walkedTo;
         if (party.Trash)
@@ -1555,7 +1561,10 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                     {
                         // No leash: the caster stands behind because nobody interrupts it.
                         bool const held = ai->EscortsCaster(creature->GetGUID());
+                        bool const tagCreature = drawing
+                            && std::find(drawRun->Chain.Tags.begin(), drawRun->Chain.Tags.end(), creature->GetGUID()) != drawRun->Chain.Tags.end();
                         char const* const why = !ai->IsAssistTargetInReach(unit, false) ? "reach" : BotPullChainOrders::Tagging(member) ? "tags"
+                            : !BotCasterEscort::GoesToTagged(drawing, tagCreature, taggerLives, drawing && drawRun->Chain.Tagger == member->GetGUID()) ? "taggers"
                             : member->GetHealthPct() < (held ? BotCasterEscort::STAY_HEALTH_PCT : BotCasterEscort::GO_HEALTH_PCT) ? "health"
                             : held || kickWalkYd <= 0.0f ? nullptr
                             : yd > BotCasterEscort::MaxWalkYd(sBotDungeonMgr->PullGatherPhase(member) == 1) ? "far"

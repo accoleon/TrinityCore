@@ -338,6 +338,11 @@ TEST_CASE("Pull approach: a stand stays while the summoner is run to it before i
     CHECK(moved.first == 0.0f);
     CHECK(std::fabs(moved.second + 57.0f) < 0.01f);
     CHECK(BotPullApproach::SummonerStand(stand, stand, 0.0f) == stand);
+    // A stand with tag creatures keeps within the tagger's reach of its place; one that would leave the summoner far short of it moves whole.
+    CHECK(BotPullApproach::TaggedStand({ 0.0f, 0.0f }, { 0.0f, -20.0f }) == Point(0.0f, -20.0f));
+    Point const tagged = BotPullApproach::TaggedStand({ 0.0f, 0.0f }, { 0.0f, -40.0f });
+    CHECK(std::fabs(tagged.second + BotPullApproach::TAGGED_MOVE_YD) < 0.01f);
+    CHECK(BotPullApproach::TaggedStand({ 0.0f, 0.0f }, { 0.0f, -88.0f }) == Point(0.0f, -88.0f));
 }
 
 TEST_CASE("Pull approach: a pack before the stand is no pack of the stand", "[botpullapproach]")

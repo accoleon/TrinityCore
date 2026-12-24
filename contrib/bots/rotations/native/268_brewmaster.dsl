@@ -31,12 +31,9 @@ include _kits/taunt_peel.dsl
 include _kits/kick_pvp.dsl 116705 5
 # The controller's dispel order (BotDispelPlan) names Detox 218164 when the party's healer cannot take the application.
 include _kits/dispel_assigned.dsl 218164
-# In a chained gather's stand (`stand_ms` > 0) Leg Sweep waits for the pack to stack on the tank: 10 or more enemies inside its
-# 6 yd, a 3 s stun of most of the stand's attackers (ours fired it at the stand's first second, with half the pack still
-# walking in). This is a deviation from the reference, which casts no Leg Sweep at its first stand (3 in 1646 s), kept only
-# while it measurably lowers the damage the tank takes. While the pack's casters outnumber the party's interrupts
-# (`interrupts_short`) Leg Sweep is left to the controller's stop orders, which cast it on two open casts or more.
-when in_combat and stand_ms > 0 and knows(119381) and enemies_within(6) >= 10 and not interrupts_short and ready(119381) -> cast 119381
+# In a chained gather's stand (`stand_ms` > 0) Leg Sweep is the controller's alone (its stop orders on open casts): a stun of the whole
+# pack ends for all of it at once, and the pack's swings then land together, more than Stagger and Celestial Infusion hold.
+# The +24 reference Brewmasters cast none there.
 when in_combat and pull_gather != 1 and stand_ms <= 0 and knows(119381) and attackers >= 3 and not interrupts_short and ready(119381) -> cast 119381
 
 # Item 1033: the wall on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold wall below.
@@ -121,13 +118,14 @@ when in_combat and knows(132578) and boss_fight and victim and target_distance <
 #     charges, the most fighting creatures: the last charge is kept for the next pack drawn.
 #     Breath of Fire, Spinning Crane Kick and Tiger Palm wait for 3 creatures in front within 8 yd (the pack converging on
 #     the walk back): the tank walks ahead of the pack, and a cone aimed ahead tags under one new creature per two casts.
-#     Spinning Crane Kick is a 1.5 s channel, and every other row waits for it: it is not begun at 70% health or less.
+#     Spinning Crane Kick is a 1.5 s channel, and every other row waits for it: it is not begun at 70% health or less, and not once
+#     Keg Smash is known: its Energy goes to Tiger Palm, which gives back the brews' cooldowns.
 # Paralysis 115078 with Pressure Points 450432 on an enraged enemy: it removes the enrage (the incapacitate ends at the next
 # damage).
 include _kits/soothe_enrage_talent.dsl 115078 450432
 when in_combat and pull_gather == 1 and knows(121253) and power(3) >= 40 and enemy_cluster_count(8, 15, 1) >= 1 and ready(121253) -> cast 121253 enemy_cluster(8, 15, 1)
 when in_combat and pull_gather == 1 and knows(121253) and power(3) >= 40 and charges(121253) >= 2 and enemy_cluster_count(8, 15) >= 2 and ready(121253) -> cast 121253 enemy_cluster(8, 15)
-when in_combat and pull_gather == 1 and knows(322729) and power(3) >= 65 and self_hp_pct > 70 and enemies_in_front(8) >= 3 and ready(322729) -> cast 322729
+when in_combat and pull_gather == 1 and knows(322729) and not knows(121253) and power(3) >= 65 and self_hp_pct > 70 and enemies_in_front(8) >= 3 and ready(322729) -> cast 322729
 
 # 6b2. Outside the gather too, Keg Smash first at the creatures the tank has not hit yet: a pack that ran at the tank turns on the
 #     first member that damages it, and the rows below hold Keg Smash back for the Celestial Infusion filler.
@@ -161,6 +159,10 @@ when victim and knows(205523) and not has_aura(228563) and ready(205523) -> cast
 # charges given back by every Empty Barrel (Bring Me Another 1265138), a Keg Smash row above it cast Keg Smash after Keg
 # Smash and left Breath of Fire behind.
 when in_combat and knows(115181) and enemies_within(8) >= 1 and (pull_gather != 1 or enemies_in_front(8) >= 3) and ready(115181) -> cast 115181
+# Chi Burst 123986 on its cooldown (SimulationCraft's `chi_burst`), above Keg Smash: a row below it is not reached while Keg Smash,
+# Blackout Kick and Breath of Fire give each other back. The reference Brewmaster casts it every 33 s inside its stands. In the
+# gather's walk its cast time waits for the stand.
+when victim and knows(123986) and pull_gather != 1 and ready(123986) -> cast 123986 victim
 # Keg Smash strikes its target and the enemies within 8 yd of it: the creature within its 15 yd with the most others round
 # it, else the victim.
 # Keg Smash yields its global cooldown to the Celestial Infusion filler (section 9) whenever that row would cast: with
@@ -185,10 +187,6 @@ when in_combat and knows(322101) and (self_hp_pct <= 50 or (self_hp_pct <= 75 an
 # reference Brewmaster casts it every 10-40 s (nine casts in 236 s) and each draw spends 100-560 thousand vitality, 7-38
 # percent of its maximum health; a 30 percent floor left a 32 s boss pull with one cast at 28 s.
 when in_combat and victim and target_distance <= 8 and knows(1241059) and has_aura(450508) and not has_aura(450711) and self_aura_amount_hp_pct(450508, 4) >= 10 and attackers >= 1 and pull_gather != 1 and not has_aura(1241059) and (tank_hit_ms(90) <= 5000 or tank_hit_ms(90) >= 25000 or charges(1241059) >= 2 or self_hp_pct <= 40) and ready(1241059) -> cast 1241059
-
-# 10. Chi Burst 123986 on its cooldown (SimulationCraft's `chi_burst`; the reference Brewmaster casts it every 33 s inside its
-#     stands).
-when victim and knows(123986) and ready(123986) -> cast 123986 victim
 
 # 11. Filler with spare Energy (25 above the Keg Smash reserve). Before Keg Smash is bought Spinning Crane Kick 322729 is
 #     the pack filler at 3+. With Keg Smash the filler is Tiger Palm 100780 at any pack size: it spends the Potential Energy

@@ -2185,7 +2185,9 @@ void BotPullApproachOrders::StandForSummoner(Player* tank, Run const& run, uint3
     Position place = drawnAt(true);
     auto const standFor = [&]
     {
-        return BotPullApproach::SummonerStand({ from.GetPositionX(), from.GetPositionY() }, { place.GetPositionX(), place.GetPositionY() }, reachYd);
+        BotPullApproach::Point const guide = { from.GetPositionX(), from.GetPositionY() };
+        BotPullApproach::Point const brought = BotPullApproach::SummonerStand(guide, { place.GetPositionX(), place.GetPositionY() }, reachYd);
+        return had && !stand.Tags.empty() ? BotPullApproach::TaggedStand(guide, brought) : brought;
     };
     BotPullApproach::Point want = standFor();
     // The tag creatures stay the tagger's while it is at the moved stand with them no later than the puller.

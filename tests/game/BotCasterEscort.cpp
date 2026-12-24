@@ -149,3 +149,13 @@ TEST_CASE("Caster escort: on a slope a member stands where its interrupt reaches
     // Far above or below there is no such place: straight under it.
     CHECK(StandLevelYd(4.0f, 20.0f) == 1.0f);
 }
+
+TEST_CASE("Caster escort: a tag creature is its tagger's while the gather is drawn", "[botescort]")
+{
+    using namespace BotCasterEscort;
+    CHECK_FALSE(GoesToTagged(true, true, true, false));
+    CHECK(GoesToTagged(true, true, true, true));
+    CHECK(GoesToTagged(true, true, false, false));     // the tagger is dead
+    CHECK(GoesToTagged(true, false, true, false));     // a creature the puller drew
+    CHECK(GoesToTagged(false, true, true, false));     // the stand began
+}
