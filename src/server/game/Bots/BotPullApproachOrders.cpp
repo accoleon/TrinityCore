@@ -72,6 +72,7 @@
 #include "Timer.h"
 #include "World.h"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <limits>
 #include <mutex>
@@ -111,6 +112,8 @@ namespace
     /// The puller that walks back to the stand with the pack behind it keeps this far outside the aggro radius of what stands beside the way, where
     /// such a way is not much longer: the reach of its area damage and of the pack's spread. The logged tanks keep it.
     constexpr float WALK_BACK_MARGIN_YD = 12.0f;
+    /// The margins it asks for in turn: where creatures stand on both sides of every way, the widest one that leads between them.
+    constexpr std::array<float, 3> WALK_BACK_MARGINS_YD = { WALK_BACK_MARGIN_YD, 8.0f, 5.0f };
     constexpr float WALK_BACK_LONGER = 1.5f;
     /// The least margin a way round keeps when none is found with the walk's own: between two packs that stand close.
     constexpr float ROUND_MARGIN_YD = 1.0f;
@@ -2992,9 +2995,19 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
         LegWay way;
         if (BotPullerOrders::RunRoute(tank, run))
         {
-            WalkWorld const wide = ReadThreats(tank, run, (from.x + to.x) / 2.0f, (from.y + to.y) / 2.0f,
+            WalkWorld wide = ReadThreats(tank, run, (from.x + to.x) / 2.0f, (from.y + to.y) / 2.0f,
                 waitYd / 2.0f + WALK_SEARCH_SLACK_YD, std::min(from.z, to.z), std::max(from.z, to.z), WALK_BACK_MARGIN_YD);
-            FloorWay const apart = RoundTo(tank, from, to, 0.0f, wide, WALK_BACK_MARGIN_YD, 0.0f);
+            // A patrol is passed, not walked beside: it keeps the walk's own margin.
+            for (std::size_t i = 0; i < wide.Threats.size(); ++i)
+                if (Roams(wide.Creatures[i]))
+                    wide.Threats[i].Radius -= WALK_BACK_MARGIN_YD - WALK_MARGIN_YD;
+            FloorWay apart;
+            for (float const margin : WALK_BACK_MARGINS_YD)
+            {
+                apart = RoundTo(tank, from, to, 0.0f, wide, margin, 0.0f);
+                if (apart.Way.Found && apart.MarginYd > WALK_MARGIN_YD)
+                    break;
+            }
             WalkWorld const world = ReadThreats(tank, run, (from.x + to.x) / 2.0f, (from.y + to.y) / 2.0f,
                 waitYd / 2.0f + WALK_SEARCH_SLACK_YD, std::min(from.z, to.z), std::max(from.z, to.z), WALK_MARGIN_YD);
             way = PlanLeg(tank, from, to, world);
