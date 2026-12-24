@@ -1,5 +1,5 @@
-# The bots and the client character of watch-the-den.stage and before-they-grow.stage, --suffix f.
-db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c USING(guid) WHERE c.name IN ('Denzelf','Denrestf','Denclif') AND r.quest IN (86864,86865,86866)" == 9
+# The bots and the client character of watch-the-den.stage and before-they-grow.stage, --suffix g.
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c USING(guid) WHERE c.name IN ('Denzelg','Denrestg','Denclig') AND r.quest IN (86864,86865,86866)" == 9
 db world "SELECT COUNT(*) FROM creature WHERE id IN (240404,240407,255056,237393)" == 4
 db world "SELECT COUNT(*) FROM updates WHERE name='bots_2_data_harandar_watch_the_den.sql'" == 1
 db "SELECT COUNT(*) FROM bot_guide_step WHERE source='rxp' AND quest_id=86864 AND npc_id=255056 AND ROUND(world_x)<>-160" == 0

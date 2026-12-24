@@ -1,9 +1,9 @@
-The raw windows of this set are archived outside the tree under `$RUNTIME_ROOT/evidence/i2066b/`. The logs are of the boot the passing client run was played on; the client screenshots carry their local time in the name.
+The raw windows of this set are archived outside the tree under `$RUNTIME_ROOT/evidence/i2066b/`. The logs are of the boot the last client run was played on; the client screenshots carry their local time in the name.
 
 | archive path | md5 | bytes |
 |---|---|---|
-| `evidence/i2066b/bots-events.sqlite.zst` | `42d7c81ed79afb0404144866edcec9d6` | 3560073 |
-| `evidence/i2066b/Bots.log.zst` | `1ddf39c6d32c95f7d128d60c364bd8c8` | 2513 |
+| `evidence/i2066b/bots-events.sqlite.zst` | `949a6df91a0bb179c6d97c691cdd9a05` | 5212721 |
+| `evidence/i2066b/Bots.log.zst` | `0a7ad748c7b7d429ba361b4936cb124b` | 2254 |
 | `evidence/i2066b/client/20261223-185911-start.png` | `3b1fda73255f82c0629c66a221edf462` | 1165509 |
 | `evidence/i2066b/client/20261223-185948-t1.png` | `7af242b2e71999631c5d3bc4e97e23e7` | 1333878 |
 | `evidence/i2066b/client/20261223-190013-naynar-gossip.png` | `b42ea6579b0d0baed0c107a767388444` | 1375343 |
@@ -39,16 +39,27 @@ The raw windows of this set are archived outside the tree under `$RUNTIME_ROOT/e
 | `evidence/i2066b/client/20261223-193212-rutaani.png` | `3b15862680c6cda8746a78dfd65c439c` | 1120411 |
 | `evidence/i2066b/client/20261223-193218-applying-alndust.png` | `68b9ea955b7a077cee07df05e242e025` | 1126947 |
 | `evidence/i2066b/client/20261223-193238-rutaani-healed.png` | `6f9c729da6cce8a15b66a3bb4e235210` | 1267210 |
+| `evidence/i2066b/client/20261223-193710-naynar-gossip.png` | `e8d1fee0b9abc96dd5d9254d20efe86d` | 1370581 |
+| `evidence/i2066b/client/20261223-193744-yinaa.png` | `42932d0fd3c4f5fbecfb8a2c5e83d0f6` | 1181284 |
+| `evidence/i2066b/client/20261223-193804-doecha.png` | `242097c6c1426af0b7fcb96c6d71acf8` | 1329605 |
+| `evidence/i2066b/client/20261223-193845-kupaal.png` | `02da620462800e76e1d88d1461ed6a6e` | 1314792 |
+| `evidence/i2066b/client/20261223-193917-rift-cave.png` | `e455ddb0ff4ab88c2edec0ea047cbbc5` | 986864 |
+| `evidence/i2066b/client/20261223-194113-har-alnor-orweyna.png` | `24f74e575183082662518d3284864136` | 1221406 |
+| `evidence/i2066b/client/20261223-194226-rutaani.png` | `8102f8d1344fef3ecf1bac8dbf3cd7d1` | 1122345 |
+| `evidence/i2066b/client/20261223-194233-applying-alndust.png` | `5895e93fc8a447795706a9b1ed5bd6d7` | 1126322 |
+| `evidence/i2066b/client/20261223-194254-rutaani-healed.png` | `c44b4cb83510ce2ddf9024348e49bce7` | 1267804 |
 | `evidence/i2066b/client/client-three-quests-20261224T025910Z.wth.log` | `96e9986a890236b26d2f29c43cab2d33` | 1221 |
 | `evidence/i2066b/client/client-three-quests-20261224T025923Z.wth.log` | `872105e88dbb6e9d26b55176f494775c` | 5082 |
 | `evidence/i2066b/client/client-three-quests-20261224T030558Z.wth.log` | `c77aa8208e51d163e5b20000c5b87e3e` | 5473 |
 | `evidence/i2066b/client/client-three-quests-20261224T031552Z.wth.log` | `b92263262a162661902b758583d23a79` | 6889 |
 | `evidence/i2066b/client/client-three-quests-20261224T032023Z.wth.log` | `70f4ffd706757491fc8a557032594a62` | 10840 |
 | `evidence/i2066b/client/client-three-quests-20261224T032601Z.wth.log` | `e5da442c4db40bb1fd260116de39823f` | 17343 |
+| `evidence/i2066b/client/client-three-quests-20261224T033614Z.wth.log` | `6b11706a853b349cee41481ec6b4778c` | 17343 |
 | `evidence/i2066b/client/client-three-quests-f.out` | `ee85439a9dca509116fee92f5c575b90` | 30069 |
+| `evidence/i2066b/client/client-three-quests-g.out` | `05e07acc0b7a3130f43505af804806ea` | 30068 |
 | `evidence/i2066b/client/i2066b_rest-20261224T030844Z.wth.log` | `9bb4fa1a169276a51e233fc024871fc7` | 1679 |
 | `evidence/i2066b/client/i2066b_rest-20261224T030928Z.wth.log` | `009662cd4b113db8b69dc1df5507e486` | 313 |
 | `evidence/i2066b/client/i2066b_rest-20261224T030956Z.wth.log` | `48dc3aa567b34aba1b90cca96403af58` | 3765 |
 | `evidence/i2066b/client/i2066b_rest-20261224T031124Z.wth.log` | `4fccab6665c3dd595cc4cf83f6938d72` | 6903 |
-| `evidence/i2066b/DBErrors.log.zst` | `e709b839074c0b69b673b6bc10582118` | 51420 |
-| `evidence/i2066b/Server.log.zst` | `14908edfee4968d46fe9c7b11471ed4e` | 147164 |
+| `evidence/i2066b/DBErrors.log.zst` | `d81fed52cb7de741524235abc51e3076` | 51398 |
+| `evidence/i2066b/Server.log.zst` | `8dfffe6b285b298e2130b24246f8b5c5` | 148338 |

@@ -1,7 +1,7 @@
-# The client character Denclif (watch-the-den.stage, --suffix f) plays Watch the Den, In Search of the Problem and Can We Heal This?.
+# The client character Denclig (watch-the-den.stage, --suffix g) plays Watch the Den, In Search of the Problem and Can We Heal This?.
 # NPCs are targeted with /target and used with the INTERACTTARGET key (bound to F11 here); the quest frame and the gossip are answered
 # through the client's own quest and gossip API. Travel between the quest points is .go xyz; every credit is the server's.
-wth-char Denclif
+wth-char Denclig
 type "/wth overlay off"
 expect 'eval SetBinding("F11","INTERACTTARGET") SetCVar("SoftTargetInteract",3) return {b=GetBindingKey("INTERACTTARGET")}' 'results[0].b' != ''
 expect 'eval WTHX={} WF=WF or CreateFrame("Frame") WF:SetScript("OnEvent",function(_,e,t,n) WTHX[#WTHX+1]=n..": "..t end) return {ok=true}' 'results[0].ok' == true
