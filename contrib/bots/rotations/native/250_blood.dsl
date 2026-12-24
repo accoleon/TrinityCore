@@ -45,7 +45,8 @@ when in_combat and knows(55233) and tank_hit_ms(50) >= 0 and tank_hit_ms(50) <= 
 when in_combat and knows(48792) and tank_hit_ms(50) >= 0 and tank_hit_ms(50) <= 2500 and not has_aura(55233) and not has_aura(48792) and not ready(55233) and ready(48792) -> cast 48792
 when victim and knows(49998) and tank_hit_ms(50) >= 0 and tank_hit_ms(50) <= 3000 and ready(49998) and affordable(49998) -> cast 49998 victim
 when in_combat and knows(48792) and self_deadly and (tank_hit_ms(50) < 0 or self_hp_pct <= 40) and not has_aura(55233) and not has_aura(48792) and ready(48792) -> cast 48792
-when in_combat and knows(55233) and self_deadly and (tank_hit_ms(50) < 0 or tank_hit_ms(50) >= 25000 or self_hp_pct <= 40) and not has_aura(48792) and not has_aura(55233) and ready(55233) -> cast 55233
+# Above half health Vampiric Blood is kept for an enrage about to come (`enrage_surge_ms(200)`); Dancing Rune Weapon answers the projection until then.
+when in_combat and knows(55233) and self_deadly and (tank_hit_ms(50) < 0 or tank_hit_ms(50) >= 25000 or self_hp_pct <= 40) and not has_aura(48792) and not has_aura(55233) and ready(55233) and (self_hp_pct <= 50 or enrage_surge_ms(200) <= 0 or enrage_surge_ms(200) >= 25000) -> cast 55233
 # 4. Defensives: Icebound Fortitude 48792 never on top of Vampiric Blood 55233; Vampiric Blood whenever
 #    it is ready and enemies stand at the tank (Red Thirst returns it after some 30 sec; SimulationCraft and the logged +24 player, 1.7 casts a
 #    minute), on the gather walk only when hurt or in the last 1.5 s before the stand (`stand_in_ms`); Death Strike 49998 as the heal. While deaths to come within 25 s bring the enemies on it
