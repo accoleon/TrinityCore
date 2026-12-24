@@ -603,6 +603,7 @@ private:
             bool WalkChainAllowed = false;  // the commit allows a chained gather (no member was fighting)
             bool WalkGather = false;        // the plan gathers a chained pull (`Chain.ChainGathering` from the plan on)
             bool WalkRegroup = false;       // every creature is drawn: the puller brings the pack to the members' wait point
+            uint32 TrailPullMs = 0;         // the last pull on a caster behind the walk to the stand (0: none), failed ones included
             uint32 WalkCollapseMs = 0;      // the puller stands at the wait point for the pack to close on it since then (0: not yet)
             bool WalkCollapseAsked = false; // the projection of the boss beside the closing pack was asked
             uint32 WalkCollapseTurns = 0;   // the puller's turns to face the pack while it closes (`BotPullApproachOrders::Collapse`)

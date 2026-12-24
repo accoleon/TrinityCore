@@ -622,6 +622,16 @@ namespace BotPatrolRules
         return holds && std::hypot(from.X - at.X, from.Y - at.Y) <= MOVED_YD;
     }
 
+    /// What a pull that has waited \a waitedMs for the patrols may still wait, of \a maxMs. A wait that runs (\a waits) was begun because its end lies
+    /// within \a maxMs; the patrol comes by up to WAIT_LATE_MS later than its walk was read, and a wait given up before its end sends the tank out as it
+    /// passes.
+    constexpr uint32 WAIT_LATE_MS = 3000;
+    constexpr uint32 WaitLeftMs(bool waits, uint32 waitedMs, uint32 maxMs)
+    {
+        uint32 const endMs = maxMs + (waits ? WAIT_LATE_MS : 0);
+        return waitedMs < endMs ? endMs - waitedMs : 0;
+    }
+
     /// The way back a tank takes among those that leave \a clearYd, listed the preferred first: the first that passes every patrol `BACK_WANTS_YD`
     /// outside its reach (the pack on the tank changes its pace, and its members walk beside it), else the one that passes farthest from them.
     /// The vector's size for an empty list.

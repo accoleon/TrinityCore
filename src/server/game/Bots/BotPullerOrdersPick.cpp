@@ -1336,6 +1336,14 @@ bool BotPullerOrders::PatrolGate(BotInstanceController& controller, Player* bot,
             continue;
         }
 
+        // A gather carried into a boss waits as its puller sets out, past the patrol's walk with the pack (`BotPatrolOrders::DrawHolds`): a wait here
+        // comes on top of that one, and the patrol is back when it is asked.
+        if (keystone && BotCarryOrders::IntoOf(run, target))
+        {
+            party.PatrolWaitDone.insert(roamer->GetGUID());
+            continue;
+        }
+
         // Case a: wait until it walks away with a long enough walk back.
         PatrolCourse course;
         if (!PatrolCourseOf(roamer, candidate.Threat.PathId, roamer->GetAttackDistance(bot), spots, course))

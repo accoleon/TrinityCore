@@ -1,0 +1,25 @@
+# BOSS_SCATTER fit on the recorded +24 pulls up to w0
+i1903dp/w0             5 tank 250 healer 65 beside 0 | first death None of 12 s | chance to then or 90 s 4 %, the tank's 2 %
+i1903dp/w0             6 tank 250 healer 65 beside 5 | first death 61 of 97 s | chance to then or 90 s 19 %, the tank's 9 %
+i1903dp/w0             3 tank 250 healer 65 beside 5 | first death 17 of 43 s | chance to then or 90 s 6 %, the tank's 3 %
+i1903dp/w0             4 tank 250 healer 65 beside 5 | first death None of 97 s | chance to then or 90 s 26 %, the tank's 13 %
+i1903dp/w0             2 tank 250 healer 65 beside 5 | first death 99 of 126 s | chance to then or 90 s 26 %, the tank's 13 %
+all pulls 46, first death within 90 s 9, expected 8.3
+  fit 0.35 (95 %: 0.15 to 0.50) loglik -29.3, at 0.55 -31.4
+alone pulls 30, first death within 90 s 4, expected 4.9
+  fit 0.30 (95 %: 0.00 to 0.50) loglik -14.6, at 0.55 -16.8
+beside a pack pulls 16, first death within 90 s 5, expected 3.3
+  fit 0.45 (95 %: 0.05 to 0.75) loglik -14.5, at 0.55 -14.6
+
+# the same with w1 and w2
+i1903dp/w2             4 tank 250 healer 65 beside 5 | first death None of 84 s | chance to then or 90 s 25 %, the tank's 13 %
+i1903dp/w2             3 tank 250 healer 65 beside 5 | first death None of 118 s | chance to then or 90 s 27 %, the tank's 13 %
+i1903dp/w2             6 tank 250 healer 65 beside 4 | first death None of 102 s | chance to then or 90 s 27 %, the tank's 13 %
+i1903dp/w2             1 tank 250 healer 65 beside 5 | first death None of 86 s | chance to then or 90 s 26 %, the tank's 13 %
+i1903dp/w2             5 tank 250 healer 65 beside 5 | first death None of 98 s | chance to then or 90 s 27 %, the tank's 13 %
+all pulls 57, first death within 90 s 9, expected 10.8
+  fit 0.30 (95 %: 0.00 to 0.45) loglik -32.0, at 0.55 -36.7
+alone pulls 31, first death within 90 s 4, expected 5.0
+  fit 0.30 (95 %: 0.00 to 0.50) loglik -14.6, at 0.55 -16.9
+beside a pack pulls 26, first death within 90 s 5, expected 5.8
+  fit 0.25 (95 %: 0.00 to 0.50) loglik -17.4, at 0.55 -19.8

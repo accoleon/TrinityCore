@@ -2473,6 +2473,9 @@ Player* BotRotationMgr::ReflectorOf(Spell const* cast)
         return member;
     if (member->HasUnitState(UNIT_STATE_CONTROLLED) || member->HasAuraType(SPELL_AURA_MOD_PACIFY_SILENCE))
         return nullptr;
+    // The party's guard plan keeps the reflection for its next moment: the rotation does not press it for this cast, which is left to the kickers.
+    if (sBotRotationMgr->GuardSpellHeld(member, SpellReflection, member))
+        return nullptr;
     return BotRotationDetail::ReadyInMs(member, sSpellMgr->AssertSpellInfo(SpellReflection, DIFFICULTY_NONE)) == 0 ? member : nullptr;
 }
 

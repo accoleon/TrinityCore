@@ -53,8 +53,9 @@ namespace BotGatherProjection
     constexpr double POOL_FLOOR = 0.5;
     // Of the scatter of a boss's blows, the part that counts for the members beside the tank. A pack's members strike each on its own, so their
     // blows meet on one member; a boss is one creature: what it throws at the members takes a known part of their health and is healed before its
-    // next cast. Its square times OTHER_DEATHS is what was fitted to the first deaths of recorded boss pulls.
-    constexpr double BOSS_SCATTER = 0.53;
+    // next cast. Fitted to the first deaths of recorded boss pulls within their first 90 s: the projection of a boss runs until the pack beside it is
+    // dead, and the later deaths of a long boss come of spent mana and cooldowns.
+    constexpr double BOSS_SCATTER = 0.35;
     // The projected healing is a mean, so an empty projected pool is not a death; a pool this many maximums below empty is: the members
     // cannot be healed through the fight.
     constexpr double POOL_DEFICIT = 1.0;

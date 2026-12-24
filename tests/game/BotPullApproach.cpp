@@ -911,3 +911,26 @@ TEST_CASE("BotPullApproach: the puller brings its gather to the place of a tank 
     REQUIRE(KeepsPlace(true, 10.0f));
     REQUIRE_FALSE(KeepsPlace(true, 90.0f));                     // the first packs of a gather whose place lies behind the next ones
 }
+
+TEST_CASE("BotPullApproach: a caster that stands behind the walk to the stand is pulled along", "[bots][pull]")
+{
+    using BotPullApproach::PullsTrailing;
+    CHECK(PullsTrailing(true, 28.0f));
+    CHECK(PullsTrailing(true, BotPullApproach::TRAIL_PULL_YD));
+    // Near the puller its kick answers the cast; one that runs after it catches up.
+    CHECK_FALSE(PullsTrailing(true, 6.0f));
+    CHECK_FALSE(PullsTrailing(false, 28.0f));
+}
+
+TEST_CASE("BotPullApproach: a pack fetched to the party is run into before it is drawn", "[bots][pull]")
+{
+    using namespace BotPullApproach;
+    CHECK(FetchesPack(true, true, 1, 4));
+    CHECK_FALSE(FetchesPack(true, true, 3, 4));     // a gather of several packs draws on its way
+    CHECK_FALSE(FetchesPack(true, true, 1, 0));
+    CHECK_FALSE(FetchesPack(true, false, 1, 4));    // fought where it stands
+    CHECK_FALSE(FetchesPack(false, true, 1, 4));
+    CHECK_FALSE(DrawsFrom(true, 43.0f));
+    CHECK(DrawsFrom(true, 18.0f));
+    CHECK(DrawsFrom(false, 43.0f));
+}

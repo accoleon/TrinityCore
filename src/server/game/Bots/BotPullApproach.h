@@ -299,6 +299,19 @@ namespace BotPullApproach
         return begun && !carry && keyLevel && keyLevel <= SOONER_KEY_MAX;
     }
 
+    /// Whether a gather is one pack of several creatures (\a members beside its first) that the puller fetches alone to the party's stand (\a party).
+    /// It runs into that pack before it draws it (\a yd to its creature): drawn from afar, the puller waits for the pack where it stands, on the way that
+    /// the patrols beside it were timed for. Its pull is kept for the pack's casters on the way back (`PullsTrailing`).
+    constexpr float FETCH_NEAR_YD = 20.0f;
+    constexpr bool FetchesPack(bool keystone, bool party, std::size_t legs, std::size_t members) { return keystone && party && legs == 1 && members > 0; }
+    constexpr bool DrawsFrom(bool fetches, float yd) { return !fetches || yd <= FETCH_NEAR_YD; }
+
+    /// Whether the puller of a drawn pack pulls a caster of it to itself on the walk to the stand: the creature stands for its cast (\a casts)
+    /// TRAIL_PULL_YD or more behind (\a yd). Left to its casts it falls out of the pull's range and comes to the stand half a minute after
+    /// the pack, in reach of the patrols and of the packs beside the way.
+    constexpr float TRAIL_PULL_YD = 12.0f;
+    constexpr bool PullsTrailing(bool casts, float yd) { return casts && yd >= TRAIL_PULL_YD; }
+
     /// How far from the creature it fetches to a fight the puller turns back, for the time the hazard leaves it: where its pull of \a rangeYd
     /// reaches the creature. Above SOONER_KEY_MAX the whole way is counted, and the pull waits for the next calm.
     constexpr float FetchReachYd(unsigned keyLevel, float rangeYd)

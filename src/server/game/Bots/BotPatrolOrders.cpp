@@ -447,8 +447,8 @@ namespace
         bool const held = pass.Holds;
         int32 delay = 0;
         std::string by;
-        if (waitedMs < maxMs)
-            delay = delayOf((maxMs - waitedMs) / 1000, by);
+        if (uint32 const leftMs = BotPatrolRules::WaitLeftMs(pass.SinceMs != 0, waitedMs, maxMs))
+            delay = delayOf(leftMs / 1000, by);
         pass.Holds = delay > 0;
         if (pass.Holds && !pass.SinceMs)
             pass.SinceMs = now ? now : 1;

@@ -502,6 +502,16 @@ TEST_CASE("BotPatrolRules: a tank that brings a pack back is met where the patro
     CHECK_FALSE(KeepsFetch(true, { 0.0f, 0.0f }, { 5.0f, 0.0f }));
 }
 
+TEST_CASE("BotPatrolRules: a wait that runs is not given up as its last second comes", "[bots][patrol]")
+{
+    CHECK(WaitLeftMs(false, 0, 8000) == 8000);
+    CHECK(WaitLeftMs(false, 8000, 8000) == 0);
+    // A patrol that passes in 8 s: after 2 s the 6 s left are still allowed, also when it is a second late.
+    CHECK(WaitLeftMs(true, 2042, 8000) / 1000 >= 7);
+    CHECK(WaitLeftMs(true, 8500, 8000) > 0);
+    CHECK(WaitLeftMs(true, 8000 + WAIT_LATE_MS, 8000) == 0);
+}
+
 TEST_CASE("BotPatrolRules: a fetch waits for the first second one of its ways back is free", "[bots][patrol]")
 {
     auto const sees = [](TrackPoint const&, TrackPoint const&) { return true; };
