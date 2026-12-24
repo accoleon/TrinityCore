@@ -1,7 +1,9 @@
 # Infusion of Hope (92136) at a client: accept from Faol, the gossip option, the portal, the turn-in in Silvermoon.
-console revive Iqcwar
+console revive Ircwar
 sleep 3
 type .cheat god on
+# The interact key is bound before any fight: a binding cannot change in combat.
+expect 'eval SetBinding("F","INTERACTTARGET") SetCVar("SoftTargetInteract",3) SetCVar("autointeract",0) return {b=GetBindingAction("F")}' 'results[0].b' == 'INTERACTTARGET'
 # The character walks the Halls in short teleports (the client loads no floor after a far one) to stand beside Faol.
 type .go xyz 1067.8 509.6 3 2857 5
 sleep 14
@@ -20,38 +22,37 @@ sleep 5
 type .go xyz 1254.5 543.5 13.3 2857 5.5
 sleep 8
 console saveall
-wait-db "SELECT position_z > 5 FROM characters WHERE name='Iqcwar'" == 1 20
-console .wth eval Iqcwar WthRoleOverlay:Hide() SetCVar("nameplateShowEnemies",0) return 1
+wait-db "SELECT position_z > 5 FROM characters WHERE name='Ircwar'" == 1 20
+console .wth eval Ircwar WthRoleOverlay:Hide() SetCVar("nameplateShowEnemies",0) return 1
 expect 'eval return {z=GetZoneText(),q=C_QuestLog.IsOnQuest(92136),r=C_QuestLog.IsQuestFlaggedCompleted(86844)}' 'results[0].r' == true
-expect 'eval SetBinding("F","INTERACTTARGET") SetCVar("SoftTargetInteract",3) SetCVar("autointeract",0) return {b=GetBindingAction("F")}' 'results[0].b' == 'INTERACTTARGET'
-console .wth do Iqcwar target Alonsus Faol
+console .wth do Ircwar target Alonsus Faol
 sleep 2
 key f
 sleep 3
 shot faol-offer
 expect 'eval local t={} for _,q in ipairs(C_GossipInfo.GetAvailableQuests()) do t[#t+1]=q.questID end return {g=t,d=GetQuestID()}' '$ok' == 1
-console .wth eval Iqcwar if QuestFrame:IsShown() then return GetQuestID() end C_GossipInfo.SelectAvailableQuest(92136) return 1
+console .wth eval Ircwar if QuestFrame:IsShown() then return GetQuestID() end C_GossipInfo.SelectAvailableQuest(92136) return 1
 sleep 3
 shot quest-detail
-console .wth eval Iqcwar AcceptQuest() return 1
+console .wth eval Ircwar AcceptQuest() return 1
 sleep 3
 expect 'eval return {q=C_QuestLog.IsOnQuest(92136)}' 'results[0].q' == true
 sleep 8
 shot accepted-lines
-console .wth eval Iqcwar CloseQuest() C_GossipInfo.CloseGossip() return 1
-console .wth do Iqcwar target Alonsus Faol
+console .wth eval Ircwar CloseQuest() C_GossipInfo.CloseGossip() return 1
+console .wth do Ircwar target Alonsus Faol
 sleep 2
 key f
 sleep 3
 shot faol-gossip
 expect 'eval local o=C_GossipInfo.GetOptions() return {n=#o,id=o[1] and o[1].gossipOptionID,t=o[1] and o[1].name}' 'results[0].id' == 132903
-console .wth eval Iqcwar C_GossipInfo.SelectOption(132903) return 1
+console .wth eval Ircwar C_GossipInfo.SelectOption(132903) return 1
 sleep 1
 shot faol-casting
 sleep 6
 expect 'eval local o=C_QuestLog.GetQuestObjectives(92136) return {a=o[1].finished,b=o[#o].finished,n=#o}' 'results[0].a' == true
-console .wth do Iqcwar cleartarget
-console .wth eval Iqcwar CameraZoomIn(30) return 1
+console .wth do Ircwar cleartarget
+console .wth eval Ircwar CameraZoomIn(30) return 1
 sleep 3
 shot portal
 expect 'eval return {n=UnitName("softinteract") or "none"}' 'results[0].n' == 'Borrowed Portal'
@@ -59,7 +60,7 @@ key f
 sleep 25
 shot arrival
 expect 'eval return {m=C_Map.GetBestMapForUnit("player"),z=GetZoneText(),c=C_QuestLog.IsComplete(92136)}' 'results[0].c' == true
-console .wth do Iqcwar target Alonsus Faol
+console .wth do Ircwar target Alonsus Faol
 sleep 2
 key f
 sleep 3

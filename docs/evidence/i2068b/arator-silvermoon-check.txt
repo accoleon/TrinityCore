@@ -1,0 +1,4 @@
+PASS  2  db  8 == 8  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  3  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  4  log  0 == 0  2378(01|02|03)|2377(72|82|83)|237602|238033|241255|241311|24
+check: 3 passed, 0 failed

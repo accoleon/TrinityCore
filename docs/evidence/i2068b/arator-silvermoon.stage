@@ -1,6 +1,6 @@
 # Arator's Journey from Scarlet Power (86842) to the turn-in of Infusion of Hope (92136): a human paladin on the Zygor guide and an
 # orc warrior on the RestedXP guide.
-bot Iqzpal human male paladin retribution
+bot Irzpal human male paladin retribution
   level 90
   gear provision dps mplus 10
   at 0 2265.8 -5259.5 80.5
@@ -10,7 +10,7 @@ bot Iqzpal human male paladin retribution
   goal questing
   route "Leveling Guides\Midnight (80-90)\Story Campaigns\Arator's Journey (Story Only)" step 27
 
-bot Iqrwar orc male warrior arms
+bot Irrwar orc male warrior arms
   level 90
   gear provision dps mplus 10
   at 0 2265.8 -5259.5 80.5
