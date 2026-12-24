@@ -110,7 +110,7 @@ namespace WorldPackets
         class PetSpells final : public ServerPacket
         {
         public:
-            /// The 12.1.7 client hangs and allocates without limit when Actions holds more spells than this
+            /// The client hangs and allocates without limit when Actions holds more spells than this
             static constexpr std::size_t MaxActions = 5;
 
             explicit PetSpells() : ServerPacket(SMSG_PET_SPELLS_MESSAGE, 100) { }
