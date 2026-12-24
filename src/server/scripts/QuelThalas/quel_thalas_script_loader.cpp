@@ -56,6 +56,9 @@ void AddSC_den_of_nalorakk();
 void AddSC_boss_the_venomous_abyss();
 void AddSC_instance_the_venomous_abyss();
 
+// Arator's Journey
+void AddSC_quel_thalas_arators_journey();
+
 // Prey
 void AddSC_quel_thalas_prey_hunt();
 void AddSC_quel_thalas_prey_targets();
@@ -67,6 +70,9 @@ void AddQuelThalasScripts()
 {
     // Silvermoon
     AddSC_silvermoon_city_midnight();
+
+    // Arator's Journey
+    AddSC_quel_thalas_arators_journey();
 
     // Prey unlock quests
     AddSC_quel_thalas_prey_unlock();

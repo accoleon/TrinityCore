@@ -1,0 +1,188 @@
+# The client character Swclienta (sunwalker.stage, --suffix a) plays Relinquishing Relics and The Sunwalker Path.
+# NPCs are targeted with /target and used with the INTERACTTARGET key (bound to F11 here), the portal with the same key through the soft
+# target; the quest frame and the gossip are answered through the client's own API. The way to the Sunwell and back is .go xyz.
+wth-char Swclienta
+type "/wth overlay off"
+expect 'eval SetBinding("F11","INTERACTTARGET") SetCVar("SoftTargetInteract",3) SetCVar("autointeract",0) return {b=GetBindingAction("F11")}' 'results[0].b' == 'INTERACTTARGET'
+expect 'eval WTHX={} WF=WF or CreateFrame("Frame") WF:SetScript("OnEvent",function(_,e,t,n) WTHX[#WTHX+1]=tostring(n)..": "..tostring(t) end) return {ok=true}' 'results[0].ok' == true
+expect 'eval WF:RegisterEvent("CHAT_MSG_MONSTER_SAY") return {ok=true}' 'results[0].ok' == true
+expect 'eval WHEARD=function(s) for _,l in ipairs(WTHX) do if l:find(s,1,true) then return true end end return false end return {ok=true}' 'results[0].ok' == true
+expect 'eval QA=function(q) for i=1,GetNumActiveQuests() do if GetActiveQuestID(i)==q then SelectActiveQuest(i) end end C_GossipInfo.SelectActiveQuest(q) end return {ok=true}' 'results[0].ok' == true
+expect 'eval QN=function(q) for i=1,GetNumAvailableQuests() do if select(5,GetAvailableQuestInfo(i))==q then SelectAvailableQuest(i) end end C_GossipInfo.SelectAvailableQuest(q) end return {ok=true}' 'results[0].ok' == true
+expect 'eval OBJ=function(q,s) for _,o in ipairs(C_QuestLog.GetQuestObjectives(q)) do if o.text:find(s,1,true) then return o.finished end end end return {ok=true}' 'results[0].ok' == true
+expect 'eval OPT=function() local o=C_GossipInfo.GetOptions() return #o,o[1] and o[1].gossipOptionID or 0 end return {ok=true}' 'results[0].ok' == true
+# ---- 86902 Relinquishing Relics
+type ".go xyz 10777.5 -4617.5 35.6 0 2.6"
+sleep 4
+shot court-before
+type "/target Alonsus Faol"
+sleep 1
+key F11
+sleep 2
+expect 'eval if GetQuestID()~=86902 then QN(86902) end return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {q=GetQuestID()}' 'results[0].q' == 86902
+shot relics-offer
+expect 'eval AcceptQuest() return {ok=true}' 'results[0].ok' == true
+sleep 14
+shot relics-accepted
+expect 'eval return {h=WHEARD("Alonsus Faol: Arator, I did not mean to add") and WHEARD("if you could deliver the relics")}' 'results[0].h' == true
+type ".go xyz 10984.5 -4611.0 34.5 0 6.2"
+sleep 6
+shot sunwell
+# Velen takes nothing before the four have their relics.
+type "/target Prophet Velen"
+sleep 1
+key F11
+sleep 2
+expect 'eval local n=OPT() return {n=n}' 'results[0].n' == 0
+expect 'eval C_GossipInfo.CloseGossip() return {ok=true}' 'results[0].ok' == true
+type ".go xyz 10991.5 -4585.5 34.5 0 2.1"
+sleep 3
+type "/target Aelyse"
+sleep 1
+key F11
+sleep 2
+shot aelyse
+expect 'eval return {f=OBJ(86902,"Aelyse")}' 'results[0].f' == true
+expect 'eval C_GossipInfo.CloseGossip() return {ok=true}' 'results[0].ok' == true
+type ".go xyz 11001.0 -4588.5 34.5 0 0.6"
+sleep 3
+type "/target Mehlar Dawnblade"
+sleep 1
+key F11
+sleep 2
+shot mehlar
+expect 'eval local n,id=OPT() return {id=id}' 'results[0].id' == 134854
+expect 'eval C_GossipInfo.SelectOption(134854) return {ok=true}' 'results[0].ok' == true
+sleep 17
+expect 'eval return {f=OBJ(86902,"Mehlar"),h=WHEARD("Mehlar Dawnblade: Entrusting me with Uther")}' 'results[0].f' == true
+expect 'eval return {h=WHEARD("Mehlar Dawnblade: Entrusting me with Uther")}' 'results[0].h' == true
+type ".go xyz 10991.2 -4600.0 34.5 0 0.3"
+sleep 3
+type "/target Salandria"
+sleep 1
+key F11
+sleep 2
+shot salandria
+expect 'eval local n,id=OPT() return {id=id}' 'results[0].id' == 134853
+expect 'eval C_GossipInfo.SelectOption(134853) return {ok=true}' 'results[0].ok' == true
+sleep 6
+expect 'eval return {h=OBJ(86902,"Salandria") and WHEARD("Salandria: Thank you")}' 'results[0].h' == true
+type ".go xyz 10987.5 -4626.5 34.5 0 5.9"
+sleep 3
+type "/target Taelia Fordragon"
+sleep 1
+key F11
+sleep 2
+shot taelia
+expect 'eval local n,id=OPT() return {id=id}' 'results[0].id' == 134818
+expect 'eval C_GossipInfo.SelectOption(134818) return {ok=true}' 'results[0].ok' == true
+sleep 14
+expect 'eval return {h=OBJ(86902,"Taelia") and WHEARD("Taelia Fordragon: Wha") and WHEARD("Taelia Fordragon: The stories")}' 'results[0].h' == true
+type ".go xyz 10998.0 -4642.5 34.5 0 5.8"
+sleep 3
+type "/target Valunei"
+sleep 1
+key F11
+sleep 2
+shot valunei
+expect 'eval local n,id=OPT() return {id=id}' 'results[0].id' == 134855
+expect 'eval C_GossipInfo.SelectOption(134855) return {ok=true}' 'results[0].ok' == true
+sleep 6
+expect 'eval return {h=OBJ(86902,"Valunei") and WHEARD("Valunei: Maraad was a hero")}' 'results[0].h' == true
+expect questlog '[questID=86902].isComplete' == false
+type ".go xyz 10985.5 -4611.0 34.5 0 6.0"
+sleep 3
+type "/target Prophet Velen"
+sleep 1
+key F11
+sleep 2
+shot velen
+expect 'eval local n,id=OPT() return {id=id}' 'results[0].id' == 136038
+expect 'eval C_GossipInfo.SelectOption(136038) return {ok=true}' 'results[0].ok' == true
+sleep 3
+shot velen-thanks
+sleep 8
+expect 'eval return {h=WHEARD("Prophet Velen: Thank you")}' 'results[0].h' == true
+expect questlog '[questID=86902].isComplete' == true
+expect 'eval C_GossipInfo.CloseGossip() return {ok=true}' 'results[0].ok' == true
+type ".go xyz 10938.0 -4616.0 38.0 0 3.1"
+sleep 14
+shot way-out
+expect 'eval return {h=WHEARD("I appreciate your concerns, Koruth") and WHEARD("If you say so, Venel")}' 'results[0].h' == true
+type ".go xyz 10777.5 -4617.5 35.6 0 2.6"
+sleep 7
+shot court-return
+expect 'eval return {h=WHEARD("Alonsus Faol: With the relics delivered")}' 'results[0].h' == true
+type "/target Alonsus Faol"
+sleep 1
+key F11
+sleep 2
+expect 'eval if GetQuestID()~=86902 then QA(86902) end return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval if QuestFrameProgressPanel:IsShown() then CompleteQuest() end return {q=GetQuestID()}' 'results[0].q' == 86902
+sleep 2
+shot relics-turnin
+expect 'eval GetQuestReward(1) return {ok=true}' 'results[0].ok' == true
+sleep 3
+expect 'eval return {c=C_QuestLog.IsQuestFlaggedCompleted(86902)}' 'results[0].c' == true
+# ---- 86845 The Sunwalker Path
+expect 'eval if GetQuestID()~=86845 then QN(86845) end return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval if GetQuestID()~=86845 then CloseQuest() C_GossipInfo.CloseGossip() end return {ok=true}' 'results[0].ok' == true
+sleep 1
+key F11
+sleep 2
+expect 'eval if GetQuestID()~=86845 then QN(86845) end return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {q=GetQuestID()}' 'results[0].q' == 86845
+expect 'eval AcceptQuest() return {ok=true}' 'results[0].ok' == true
+sleep 17
+expect 'eval return {h=WHEARD("Alonsus Faol: I spoke to you") and WHEARD("Arator: All right") and WHEARD("This one won\39t be imparted")}' 'results[0].h' == true
+expect 'eval CloseQuest() C_GossipInfo.CloseGossip() return {ok=true}' 'results[0].ok' == true
+type "/target Alonsus Faol"
+sleep 1
+key F11
+sleep 2
+shot faol-gossip
+expect 'eval local n,id=OPT() return {id=id}' 'results[0].id' == 135480
+expect 'eval C_GossipInfo.SelectOption(135480) return {ok=true}' 'results[0].ok' == true
+sleep 1
+shot faol-casting
+sleep 5
+type "/cleartarget"
+type ".go xyz 10774.6 -4611.2 35.6 0 3.9"
+sleep 4
+shot portal
+expect 'eval return {n=UnitName("softinteract") or "none"}' 'results[0].n' == 'Borrowed Portal'
+key F11
+sleep 20
+shot hammerfall-arrival
+expect 'eval return {z=GetZoneText()}' 'results[0].z' == 'Arathi Highlands'
+expect questlog '[questID=86845].isComplete' == true
+expect 'eval return {n=UnitName("player")}' '$ok' == 1
+# The way to Dezco in short steps along the road through the gate, the companions behind the character.
+type ".go xyz -1058.0 -3550.0 55.0 0 0.3"
+sleep 3
+shot hammerfall-gate
+type ".go xyz -1035.0 -3540.0 58.0 0 0.6"
+sleep 14
+shot hammerfall-road
+type ".go xyz -1017.5 -3523.5 62.0 0 0.4"
+sleep 4
+shot dezco
+expect 'eval return {h=WHEARD("Arator: Hammerfall?") and WHEARD("Alonsus Faol: Quite the opposite") and WHEARD("Sunwalker Dezco: Faol! What brings you")}' 'results[0].h' == true
+type "/target Sunwalker Dezco"
+sleep 1
+key F11
+sleep 2
+expect 'eval if GetQuestID()~=86845 then QA(86845) end return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval if QuestFrameProgressPanel:IsShown() then CompleteQuest() end return {q=GetQuestID()}' 'results[0].q' == 86845
+sleep 2
+shot sunwalker-turnin
+expect 'eval GetQuestReward(1) return {ok=true}' 'results[0].ok' == true
+sleep 3
+expect 'eval return {c=C_QuestLog.IsQuestFlaggedCompleted(86845)}' 'results[0].c' == true
+shot done

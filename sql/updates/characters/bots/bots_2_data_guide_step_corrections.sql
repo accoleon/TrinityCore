@@ -188,3 +188,11 @@ DELETE p FROM `bot_guide_step_point` p LEFT JOIN `bot_guide_step` s ON s.`id` = 
 -- walk can end on lies 25 yd higher. They take the place she stands at.
 UPDATE `bot_guide_step` SET `map_id` = 2694, `area_id` = 15355, `loc_uimap` = 2413, `x` = 54.20, `y` = 53.23, `world_x` = -160.03, `world_y` = -517.88
 WHERE `source` = 'rxp' AND `quest_id` = 86864 AND `action` = 'kill' AND `npc_id` = 255056;
+
+-- "The Sunwalker Path" (86845): the Faol who opens the portal is the one in the Court of the Phoenix, the guide's item there is a mount and
+-- not the way through the portal, and Sunwalker Dezco stands on the Eastern Kingdoms map.
+UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 251355 WHERE `source` = 'rxp' AND `action` = 'kill' AND `quest_id` = 86845 AND `objective_index` = 1 AND `npc_id` IN (237511, 251355);
+UPDATE `bot_guide_step` SET `action` = 'kill', `item_id` = NULL, `npc_id` = 248052, `bound` = 0, `complete_cond` = NULL
+WHERE `source` = 'rxp' AND `action` = 'use' AND `quest_id` = 86845 AND `objective_index` = 2 AND `item_id` = 257240;
+UPDATE `bot_guide_step` SET `map_id` = 0, `loc_uimap` = 14
+WHERE `source` IN ('rxp', 'zygor') AND `map_id` = 2796 AND `world_x` BETWEEN -1015.5 AND -1015.2 AND `world_y` BETWEEN -3524 AND -3523.2;
