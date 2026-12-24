@@ -1,0 +1,8 @@
+PASS  2  db  2 == 2  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  3  db  2 == 2  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  4  db  2 == 2  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  5  log  0 == 0  2483(21|22|23|25|26)|239623|248408|248416|251355|251851|2483
+check: 4 passed, 0 failed
+auth files=44 applied=44 pending=0 newest=bots_2_data_wth_command.sql
+hotfixes files=89 applied=89 pending=0 newest=bots_2_data_zulaman_ani_talk_durations.sql
+verdict: ok
