@@ -10043,8 +10043,8 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
 
     // A row naming no creature, gameobject or item whose own objective is an open MONSTER objective is that
     // objective's kill when the world spawns a creature crediting it that the bot may fight: the row hunts those
-    // creatures as a `kill` row does, and walks up to a friendly one whose script credits that. The guide's own way to the credit (a vehicle, a minigame the core does not run)
-    // is not needed for a kill credit. A row with no objective index takes the quest's only open MONSTER objective.
+    // creatures as a `kill` row does, and walks up to a friendly one whose script credits that. The guide's own way to the
+    // credit (a vehicle, a minigame the core does not run) is not needed for a kill credit. A row with no objective index takes the quest's only open MONSTER objective.
     if ((step.Action == BotGuideAction::Objective || step.Action == BotGuideAction::Collect) && step.QuestId && !step.NpcId
         && !step.GameObjectId && !step.ItemId && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_INCOMPLETE)
     {
@@ -10065,11 +10065,17 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
             if (open != 1)
                 own = nullptr;
         }
-        if (own && own->Type == QUEST_OBJECTIVE_MONSTER && own->ObjectID > 0 && own->StorageIndex >= 0
+        // A progress bar fills from the kills of its parts.
+        bool const bar = own && own->Type == QUEST_OBJECTIVE_PROGRESS_BAR;
+        if (own && (bar || (own->Type == QUEST_OBJECTIVE_MONSTER && own->ObjectID > 0 && own->StorageIndex >= 0))
             && !IsGuideQuestObjectiveDone(bot, step.QuestId, *own))
         {
-            std::vector<uint32> creditors = GetKillCreditCreatures(uint32(own->ObjectID));
-            if (creditors.empty() && SummoningTalkNpc(*own)
+            std::vector<uint32> creditors;
+            if (bar)
+                AddProgressBarKillTargets(bot, step.QuestId, own, creditors);
+            else
+                creditors = GetKillCreditCreatures(uint32(own->ObjectID));
+            if (!bar && creditors.empty() && SummoningTalkNpc(*own)
                 && bot->FindNearestCreature(uint32(own->ObjectID), BOT_CREATURE_SEARCH_RANGE, true))
                 creditors.push_back(uint32(own->ObjectID));
             std::vector<uint32> prey;
@@ -10089,7 +10095,7 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
                         && info->type != CREATURE_TYPE_TOTEM
                         && !(info->unit_flags & (UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_IMMUNE_TO_PC | UNIT_FLAG_UNINTERACTIBLE));
                 }
-                if (fightable || ApproachCreditsEntry(entry, uint32(own->ObjectID)))
+                if (fightable || ApproachCreditsEntry(entry, bar ? entry : uint32(own->ObjectID)))
                     prey.push_back(entry);
             }
             if (!prey.empty())
