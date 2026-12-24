@@ -54,6 +54,6 @@ Stage: `kaisaback.stage`, guid 98, run 10 of the archived database. Times are UT
 | 37285 | 00:29:29 | 4082, 4386 | `accepted` 38911 from 93826; no `accept_starter_spawn` for it |
 | 37289 | 00:29:29 | 4083, 4385 | trip 4 `forcedirect`, cost_s -1000000 |
 
-No `mechanic_skip` for 96813: the guide row corrections (`2026_12_24_99_characters_guide_row_corrections.sql`) delete the `kill` row of
-38907 that names it, the quest having one objective in the current client data. `MechanicSkipAbsentFriendly` is therefore not
-exercised by this route.
+No `mechanic_skip` for 96813: the guide row corrections (`2026_12_24_99_characters_guide_row_corrections.sql`) delete the `kill`
+row of 38907 that names it. The build that ran also held a credit rule for such a row; it never acted in this run and is
+removed after it.

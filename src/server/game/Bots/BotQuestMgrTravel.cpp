@@ -4963,56 +4963,6 @@ bool BotQuestMgr::RowNoTravel(Player const* bot, State const& state, BotGuideSte
     return true;
 }
 
-bool BotQuestMgr::MechanicSkipAbsentFriendly(Player* bot, State& state, BotGuideStep const& step)
-{
-    if (step.Action != BotGuideAction::Kill || !step.QuestId || step.ObjectiveIndex < 1 || !step.HasCoordinate()
-        || bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_INCOMPLETE || bot->IsInCombat() || BotTravelMgr::InAir(bot))
-        return false;
-    QuestObjective const* own = GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex);
-    if (!own || own->Type != QUEST_OBJECTIVE_MONSTER || own->ObjectID <= 0 || IsGuideQuestObjectiveDone(bot, step.QuestId, *own))
-        return false;
-    uint32 const entry = uint32(own->ObjectID);
-
-    CreatureTemplate const* const info = sObjectMgr->GetCreatureTemplate(entry);
-    FactionTemplateEntry const* const theirs = info ? sFactionTemplateStore.LookupEntry(info->faction) : nullptr;
-    FactionTemplateEntry const* const mine = bot->GetFactionTemplateEntry();
-    if (!mine || !theirs || (!mine->IsFriendlyTo(theirs) && !(info->npcflag & UNIT_NPC_FLAG_FLIGHTMASTER)))
-        return false;
-
-    // A creature within the search range of the point, or one something else credits, is the row's own target. A creature
-    // with no spawn at all is MechanicSkipObjectives' case.
-    std::vector<BotCreatureSpawnPoint> const& spawns = GetCreatureSpawnPoints(entry);
-    if (spawns.empty() || !GetKillCreditCreatures(entry).empty() || SaiCreditsCreature(entry)
-        || bot->FindNearestCreature(entry, BOT_NPC_SEARCH_RANGE))
-        return false;
-    for (BotCreatureSpawnPoint const& spawn : spawns)
-        if ((!step.HasMapId || spawn.Map == step.MapId) && std::hypot(spawn.X - step.WorldX, spawn.Y - step.WorldY) <= BOT_NPC_SEARCH_RANGE)
-            return false;
-
-    float x = 0.0f, y = 0.0f, z = 0.0f;
-    if (!sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z))
-        return false;
-    // Short of the point the row walks there itself, so the level gate after this one never judges a creature no one fights.
-    if (bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
-    {
-        MoveTo(bot, state, x, y, z);
-        return true;
-    }
-
-    int32 const before = bot->GetQuestObjectiveData(*own);
-    for (int32 i = before; i < own->Amount; ++i)
-        bot->KilledMonsterCredit(entry);
-    int32 const after = bot->GetQuestObjectiveData(*own);
-    if (after <= before)
-        return false;
-    std::string const missing = "creature " + std::to_string(entry) + " is not one to fight and spawns away from the guide point, and nothing at the point credits it";
-    GuideEv("quest", PROBLEM_MECHANIC_SKIP, bot, state).UInt("quest", step.QuestId).Str("kind", "absent_friendly").UInt("objective", own->ID)
-        .UInt("creature", entry).Int("from", before).Int("to", after).Int("required", own->Amount).Str("missing_credit", missing).Emit();
-    RecordProblem(bot, state, step.QuestId, PROBLEM_MECHANIC_SKIP, "objective " + std::to_string(own->ID)
-        + " credited by the controller at the guide point: " + missing);
-    return true;
-}
-
 bool BotQuestMgr::FindTeleportObjectExit(Player* bot, WorldLocation const& dest, GameObject*& exit, WorldLocation& landing) const
 {
     constexpr float EXIT_SEARCH_RANGE = 150.0f;     // an enclosed place's exit: the Vault of Memory's is 56 yd from its centre
