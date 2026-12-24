@@ -1,13 +1,15 @@
-# Two bots that level through Eversong Woods on the Zygor guide from its first step.
+# Two bots that level through Eversong Woods on the Zygor guide from its first step, placed at that step's quest giver.
 defaults
   level 82
 
 bot Evelead bloodelf male warrior fury
-  gear provision dps normal
+  gear provision dps mythic
+  at 0 8450 -4620 48
   route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 1
   goal questing
 
 bot Evelyn human female hunter beastmastery
-  gear provision dps normal
+  gear provision dps mythic
+  at 0 8450 -4620 48
   route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 1
   goal questing

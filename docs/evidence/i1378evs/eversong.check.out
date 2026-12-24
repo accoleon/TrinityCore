@@ -1,0 +1,6 @@
+PASS  2  db  1538 > 1500  SELECT COUNT(*) FROM creature WHERE guid BETWEEN 99940001 AN
+PASS  3  db  0 == 0  SELECT COUNT(*) FROM creature c JOIN creature_template t ON 
+PASS  4  db  0 == 0  SELECT COUNT(*) FROM creature c JOIN creature_template_diffi
+PASS  5  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name LIKE '%bots_2_data_w
+PASS  6  log  0 == 0  999(4|5)[0-9]{4}
+check: 5 passed, 0 failed

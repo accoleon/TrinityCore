@@ -2,7 +2,7 @@
 """Builds the Eversong Woods creature file from the zone page's creature list, the cached creature pages and the world data.
 usage: gen.py <work dir> <out.sql> <report.tsv>
 The work dir holds npcs.json, reach.pkl, kinds.json, areas.txt and the database reads existing.tsv (spawns), state.tsv
-(templates), existing-loot.tsv and hubs.tsv (innkeepers, flight masters, quest givers)."""
+(templates), existing-loot.tsv and hubs.tsv (innkeepers, flight masters, quest givers), read before the file is applied."""
 import collections, glob, json, math, os, pickle, random, re, sys
 W, OUT, REP = sys.argv[1:4]
 TREE = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../..'))

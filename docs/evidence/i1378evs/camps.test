@@ -1,0 +1,29 @@
+key Return
+type .gm on
+key Return
+sleep 2
+key Return
+type .go xyz 6950.7 -4723.6 129.5 0
+key Return
+sleep 7
+shot camp1-springpaw
+key Return
+type .go xyz 5368.9 -5467.3 191 0
+key Return
+sleep 7
+shot camp2-rageclaw
+key Return
+type .go xyz 7051.2 -4676.5 111 0
+key Return
+sleep 7
+shot camp3-hawkstrider
+key Return
+type .go xyz 5532.1 -5561.5 182 0
+key Return
+sleep 7
+shot camp4-dragonhawk
+key Return
+type .go xyz 7264.6 -3094.9 4 0
+key Return
+sleep 7
+shot camp5-daggerspine
