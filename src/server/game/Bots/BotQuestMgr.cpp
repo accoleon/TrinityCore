@@ -2791,12 +2791,20 @@ bool BotQuestMgr::FightBoundOpenObjective(Player* bot, State& state, BotGuideSte
         // The target layer engages what is near the bot; from farther off the bot walks to the spawn first.
         constexpr float OBJECTIVE_ENGAGE_YD = 60.0f;
         std::vector<uint32> const& entries = GetKillCreditCreatures(uint32(objective.ObjectID));
-        if (std::ranges::any_of(CreaturesOfEntries(bot, entries, OBJECTIVE_ENGAGE_YD),
-            [bot](Creature const* creature) { return creature->IsAlive() && bot->IsValidAttackTarget(creature); }))
-        {
-            HandObjectivesToLayer(bot, state, entries, step.QuestId, 0);
+        Creature* nearest = nullptr;
+        for (Creature* creature : CreaturesOfEntries(bot, entries, BOT_CREATURE_SEARCH_RANGE))
+            if (creature->IsAlive() && bot->IsValidAttackTarget(creature)
+                && (!nearest || bot->GetDistance(creature) < bot->GetDistance(nearest))
+                && WalkableObjective(bot, state, creature))
+                nearest = creature;
+        if (!nearest)
+            continue;
+        if (bot->GetDistance(nearest) <= OBJECTIVE_ENGAGE_YD && HandObjectivesToLayer(bot, state, entries, step.QuestId, 0))
             return true;
-        }
+        // The layer yields one beyond its reach: the bot walks to it rather than waiting at a dead one's spawn.
+        if (!bot->IsInCombat())
+            WalkToTarget(bot, state, nearest->GetPositionX(), nearest->GetPositionY(), nearest->GetPositionZ());
+        return true;
     }
     // None near: the bot goes to the nearest place one stands or comes back.
     BotCreatureSpawnPoint const* spawn = BoundOpenObjectiveSpawn(bot, step);

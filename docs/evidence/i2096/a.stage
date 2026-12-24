@@ -1,0 +1,10 @@
+# Window a: a level 28 bot at Hemet's camp, the guide row that speaks to Addie.
+bot Kaisaz human female hunter beastmastery 28
+  gear provision normal
+  at 1220 4500.7 4858.4 662
+  quest 40216 held
+  quest 39123 held
+  quest 39124 held
+  quest 39392 held
+  route "RestedXP Midnight\bd) Highmountain Speedrun Midnight 1 (A) 2" step 62
+  goal questing

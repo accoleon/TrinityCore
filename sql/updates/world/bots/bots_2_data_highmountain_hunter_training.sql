@@ -17,8 +17,9 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 
 UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry` IN (96146, 99481, 99571);
 
--- Poorly Set Trap: spell-clickable on the quest, despawns when its "Fixing" cast lands.
-UPDATE `creature_template` SET `npcflag`=16777216, `AIName`='SmartAI' WHERE `entry`=97341;
+-- Poorly Set Trap: spell-clickable on the quest, despawns when its "Fixing" cast lands. Immune to players and NPCs, so
+-- it is clicked and neither attacks nor is attacked.
+UPDATE `creature_template` SET `npcflag`=16777216, `unit_flags`=768, `AIName`='SmartAI' WHERE `entry`=97341;
 
 -- Skittish Doe: no gossip hello; its death counts through KillCredit1.
 UPDATE `creature_template` SET `npcflag`=`npcflag` & ~3, `AIName`='' WHERE `entry`=94238;

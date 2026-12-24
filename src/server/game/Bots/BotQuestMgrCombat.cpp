@@ -497,6 +497,12 @@ void BotQuestMgr::BuildTargetHints(Player* bot, State& state, BotGuideStep const
         hints.GrabAndGo = step && hints.ObjectiveLeg && IsGrabAndGoStep(state, *step);
     }
 
+    // An unbound kill row whose own objective is full hands the layer nothing: `DoKill` passes the row on the first tick
+    // the layer yields, which a dense camp of the row's creatures never gives while they stay its objectives.
+    if (step && !step->Bound && !hints.Entries.empty()
+        && (step->Action == BotGuideAction::Kill || step->Action == BotGuideAction::Mob)
+        && StepOwnObjectiveFull(bot, *step, step->QuestId))
+        hints.Entries.clear();
     // A kill step's named creature is the layer's objective from the step's first tick, not only once `DoKill` runs:
     // the routed trip to the guide point owns every tick until it arrives (`UpdateTravelPlan` returns first), and a
     // layer without the objective fights only what catches it on the way. 14222 Last Stand: the guide point is in
