@@ -164,6 +164,23 @@ QuestGearRewardMgr::Piece const* QuestGearRewardMgr::PickFor(Player const* playe
         Item const* worn = player->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
         slots.emplace_back(worn ? worn->GetItemLevel(player) : 0, slot);
     }
+
+    // A carried piece that beats the weakest slot it fits counts as worn there: turn-ins in a row fill different slots
+    player->ForEachItem(ItemSearchLocation::Inventory, [&](Item* carried)
+    {
+        ItemTemplate const* proto = carried->GetTemplate();
+        if (proto->GetInventoryType() == INVTYPE_NON_EQUIP || carried->IsEquipped() || player->CanUseItem(proto) != EQUIP_ERR_OK
+            || !proto->IsUsableByLootSpecialization(player, false))
+            return ItemSearchCallbackResult::Continue;
+
+        std::pair<uint32, uint8>* weakest = nullptr;
+        for (std::pair<uint32, uint8>& candidate : slots)
+            if (std::ranges::contains(GetInventoryTypesFor(player, candidate.second), uint32(proto->GetInventoryType())) && (!weakest || candidate < *weakest))
+                weakest = &candidate;
+        if (weakest)
+            weakest->first = std::max(weakest->first, carried->GetItemLevel(player));
+        return ItemSearchCallbackResult::Continue;
+    });
     std::ranges::sort(slots);
 
     for (bool sameExpansion : { true, false })

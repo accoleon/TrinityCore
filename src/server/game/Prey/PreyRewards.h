@@ -29,6 +29,7 @@
 class Item;
 class Player;
 class Quest;
+struct ItemTemplate;
 struct Loot;
 
 namespace WorldPackets::Query
