@@ -3626,16 +3626,20 @@ bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float
         FindFloorsInUiMap(all, step.LocUiMap, floors);
         DropTerrainUnderFloor(all, floors);
         char const* rule = nullptr;
+        // An indoor floor can answer another UiMap than the step's zone: the quest data's height is read over every floor.
+        std::vector<float> every;
+        for (FloorProbe const& probe : all)
+            every.push_back(probe.Z);
         if (floors.size() == 1)
         {
             z = floors.front();
-            rule = "single";
+            rule = every.size() > 1 && PreferQuestPoiFloor(step, bot->GetMapId(), every, z) ? "quest-poi-floor" : "single";
         }
         else if (PreferTargetFloor(bot, step, floors, z))
             rule = step.Action == BotGuideAction::Objective ? "objective-target" : "named-target";
         else if (PreferAreaTriggerFloor(bot, step, x, y, floors, z))
             rule = "area-trigger";
-        else if (PreferQuestPoiFloor(step, bot->GetMapId(), floors, z))
+        else if (PreferQuestPoiFloor(step, bot->GetMapId(), every, z))
             rule = "quest-poi-floor";
         else if (!floors.empty())
         {
