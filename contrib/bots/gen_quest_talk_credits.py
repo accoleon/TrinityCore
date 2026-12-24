@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the world migration that gives the talk objectives of one Zygor guide their gossip and their credit.
+"""Generate the world migration that gives the talk objectives of Zygor guides their gossip and their credit.
 
 Talk rows: a guide `talk` row names an NPC, a quest objective and the GossipOptionID a player picks. When the
 objective is a creature objective (Type 0) that no SmartAI of the NPC credits, the NPC gets
@@ -16,14 +16,17 @@ z of a spawn: the navmesh surface nearest the LoreWalker z, or nearest the z of 
 guide point. A point with no surface within MESH_YD is reported and not written.
 
 Skipped, with the reason in the report: a quest of SKIP_QUESTS; an objective that is not a creature objective; an NPC
-with an AIName, a ScriptName or smart_scripts rows of another source. The generator's own rows (its comments' prefix,
+with an AIName, a ScriptName, a gossip menu or smart_scripts rows of another source. The generator's own rows (its comments' prefix,
 guid range and menus) are not counted as ours, so a rerun writes the same file.
 
 Usage:
-  gen_quest_talk_credits.py --stack NAME --guide "Zul'Aman (Full Zone)" --lw-dir DIR --out WORLD.sql [--report FILE.tsv]
+  gen_quest_talk_credits.py --stack NAME --guide "Zul'Aman (Full Zone)" --arrivals --lw-dir DIR --out WORLD.sql [--report FILE.tsv]
+  --owner-file names a SQL file that writes creature_template rows of its own: the flags of the NPCs it names go into a
+  marked block at its end instead of the output file. A second output file takes its own --tag, --guid-base and --guid-last; --guide repeats.
 """
 import argparse
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -108,21 +111,32 @@ def surface(meshes, map_id, x, y, near):
 
 
 def main():
+    global TAG, GUID_BASE, GUID_LAST, ARRIVALS
     ap = argparse.ArgumentParser()
     ap.add_argument("--stack", required=True)
-    ap.add_argument("--guide", required=True)
+    ap.add_argument("--guide", required=True, action="append")
+    ap.add_argument("--tag", default=TAG, help="prefix of the script comments that mark this file's rows")
+    ap.add_argument("--guid-base", type=int, default=GUID_BASE)
+    ap.add_argument("--guid-last", type=int, default=GUID_LAST)
+    ap.add_argument("--arrivals", action="store_true", help="write the ARRIVALS rows")
+    ap.add_argument("--owner-file", action="append", default=[])
+    ap.add_argument("--skip-quests", default="")
     ap.add_argument("--lw-dir", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--report")
     a = ap.parse_args()
-    like = a.guide.replace("'", "_")
+    TAG, GUID_BASE, GUID_LAST = a.tag, a.guid_base, a.guid_last
+    if not a.arrivals:
+        ARRIVALS = {}
+    skip = {**SKIP_QUESTS, **{int(q): "left out by --skip-quests" for q in a.skip_quests.split(",") if q}}
+    like = " OR ".join("s.guide LIKE '%{}'".format(g.replace("'", "_")) for g in a.guide)
 
     rows = ours(a.stack, f"""SELECT s.id, s.quest_id, s.npc_id, s.gossip_option_id, s.gossip_option_text, s.map_id,
             s.world_x, s.world_y, (SELECT CONCAT(o.Type, ':', o.ObjectID) FROM world.quest_objectives o
               WHERE o.QuestID = s.quest_id AND (o.Flags & 8) = 0 AND (SELECT COUNT(*) FROM world.quest_objectives p
                 WHERE p.QuestID = o.QuestID AND (p.Flags & 8) = 0 AND (p.`Order` < o.`Order`
                   OR (p.`Order` = o.`Order` AND p.StorageIndex < o.StorageIndex))) + 1 = s.objective_index LIMIT 1) AS obj
-        FROM bot_guide_step s WHERE s.source = 'zygor' AND s.guide LIKE '%{like}' AND s.action = 'talk'
+        FROM bot_guide_step s WHERE s.source = 'zygor' AND ({like}) AND s.action = 'talk'
           AND s.gossip_option_id IS NOT NULL AND s.objective_index IS NOT NULL ORDER BY s.id""", "characters")
     if not rows:
         sys.exit("the guide has no talk rows with a gossip option")
@@ -133,6 +147,8 @@ def main():
                                               f"AND entryorguid IN ({ids}) AND comment NOT LIKE '{TAG}%'")}
     own = {r["entryorguid"] for r in ours(a.stack, f"SELECT DISTINCT entryorguid FROM smart_scripts WHERE source_type = 0 "
                                           f"AND entryorguid IN ({ids}) AND comment LIKE '{TAG}%'")}
+    menus_of = {r["CreatureID"] for r in ours(a.stack, "SELECT DISTINCT CreatureID FROM creature_template_gossip WHERE MenuID <> 0 "
+                                              f"AND MenuID <> CreatureID + {MENU_BASE} AND CreatureID IN ({ids})")}
     spawned = {r["id"] for r in ours(a.stack, f"SELECT DISTINCT id FROM creature WHERE id IN ({ids}) AND guid NOT BETWEEN {GUID_BASE} AND {GUID_LAST}")}
     equip = {r["CreatureID"] for r in ours(a.stack, f"SELECT DISTINCT CreatureID FROM creature_equip_template WHERE ID = 1 AND CreatureID IN ({ids})")}
     poi = by(ours(a.stack, f"SELECT p.QuestID, i.MapID, p.X, p.Y, p.Z FROM quest_poi_points p JOIN quest_poi i ON i.QuestID = p.QuestID "
@@ -145,14 +161,16 @@ def main():
         t = tpl.get(entry)
         tag = f"{quest}\t{entry}\t{t['name'] if t else ''}\t{r['gossip_option_id']}"
         reason = None
-        if int(quest) in SKIP_QUESTS:
-            reason = SKIP_QUESTS[int(quest)]
+        if int(quest) in skip:
+            reason = skip[int(quest)]
         elif not t:
             reason = "no creature_template"
         elif not r["obj"] or not r["obj"].startswith("0:"):
             reason = f"objective {r['obj']} is not a creature objective"
         elif t["ScriptName"] or entry in foreign or (t["AIName"] and entry not in own):
             reason = "the NPC has a script"
+        elif entry in menus_of and entry not in own:
+            reason = "the NPC has a gossip menu"
         if reason:
             report.append(f"skip\t{tag}\t{reason}")
             continue
@@ -225,13 +243,24 @@ def main():
     every = sorted(set(placed) | arrival_npcs, key=int)
     menus = ", ".join(str(placed[e]) for e in gossip)
     texts = {int(e): MENU_BASE + int(e) for e in gossip if int(e) in TEXTS}
+    def flags(entries):
+        talk = ", ".join(e for e in entries if e in placed)
+        return ([f"UPDATE `creature_template` SET `npcflag` = `npcflag` | 1 WHERE `entry` IN ({talk});"] if talk else []) + [
+            f"UPDATE `creature_template` SET `AIName` = 'SmartAI' WHERE `entry` IN ({', '.join(entries)});"]
+
+    mark, free = f"\n-- {TAG.removesuffix(' - ')}: gossip and SmartAI of the NPCs above (gen_quest_talk_credits.py).\n", list(every)
+    for f in map(Path, a.owner_file):
+        text = f.read_text().split(mark)[0]
+        named = set(re.findall(r"\d+", " ".join(re.findall(r"UPDATE `creature_template` SET .*? WHERE `entry` ?(?:=|IN) ?([^;]*);", text))))
+        mine = [e for e in free if e in named]
+        free = [e for e in free if e not in named]
+        f.write_text(text + (mark + "\n".join(flags(mine)) + "\n" if mine else ""))
     out = ["-- The talk and arrival objectives of a guide's quests: the NPC's spawn, gossip option and kill credit.",
            "-- Generated by contrib/bots/gen_quest_talk_credits.py.", "",
            f"DELETE FROM `creature` WHERE `guid` BETWEEN {GUID_BASE} AND {GUID_LAST};"]
     if out_c:
         out.append(insert("creature", out_c, C_COLS))
-    out += ["", f"UPDATE `creature_template` SET `npcflag` = `npcflag` | 1 WHERE `entry` IN ({', '.join(gossip)});",
-            f"UPDATE `creature_template` SET `AIName` = 'SmartAI' WHERE `entry` IN ({', '.join(every)});", ""]
+    out += ["", *flags(free), ""]
     if texts:
         out.append(f"DELETE FROM `npc_text` WHERE `ID` IN ({', '.join(map(str, texts.values()))});")
         out.append("INSERT INTO `npc_text` (`ID`, `Probability0`, `BroadcastTextID0`, `VerifiedBuild`) VALUES\n"
@@ -244,7 +273,8 @@ def main():
             + ",\n".join(f"({e}, {placed[e]}, 0)" for e in gossip) + ";",
             f"DELETE FROM `gossip_menu_option` WHERE `MenuID` IN ({menus});", insert("gossip_menu_option", out_opt, O_COLS), "",
             f"DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 15 AND `SourceGroup` IN ({menus});",
-            f"DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 22 AND `SourceId` = 0 AND `SourceEntry` IN ({', '.join(every)});",
+            *([f"DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 22 AND `SourceId` = 0 AND `SourceEntry` IN ({', '.join(every)});"]
+              if arrival_npcs else []),
             insert("conditions", out_cond, K_COLS), "",
             f"DELETE FROM `smart_scripts` WHERE `source_type` = 0 AND `entryorguid` IN ({', '.join(every)});",
             insert("smart_scripts", sorted(out_smart, key=lambda s: (int(s["entryorguid"]), int(s["id"]))), S_COLS)]

@@ -685,3 +685,7 @@ UPDATE `creature_template` SET `KillCredit1`=268328, `faction`=35 WHERE `entry`=
 UPDATE `creature_template` SET `KillCredit1`=268217, `faction`=35 WHERE `entry`=265485;
 UPDATE `creature_template` SET `KillCredit1`=269630, `faction`=35 WHERE `entry`=269485;
 UPDATE `creature_template` SET `KillCredit1`=106650, `faction`=35 WHERE `entry` IN (269526, 269595, 269599, 269600);
+
+-- Midnight talk: gossip and SmartAI of the NPCs above (gen_quest_talk_credits.py).
+UPDATE `creature_template` SET `npcflag` = `npcflag` | 1 WHERE `entry` IN (235392, 235653, 235725, 236610, 237787, 239724, 240538, 242099, 243907, 244469, 244470, 244471, 248058, 248059, 251715);
+UPDATE `creature_template` SET `AIName` = 'SmartAI' WHERE `entry` IN (235392, 235653, 235725, 236610, 237787, 239724, 240538, 242099, 243907, 244469, 244470, 244471, 248058, 248059, 251715);

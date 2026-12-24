@@ -32,3 +32,7 @@ UPDATE `creature_template` SET `faction`=3270, `npcflag`=130 WHERE `entry`=18770
 UPDATE `creature_template` SET `faction`=3270, `npcflag`=131, `AIName`='SmartAI' WHERE `entry`=188265;
 UPDATE `creature_template` SET `faction`=35, `npcflag`=2, `AIName`='SmartAI' WHERE `entry`=221898;
 UPDATE `creature_template` SET `faction`=35, `npcflag`=3, `ScriptName`='npc_auditor_balwurz_talk' WHERE `entry`=223728;
+
+-- Midnight talk: gossip and SmartAI of the NPCs above (gen_quest_talk_credits.py).
+UPDATE `creature_template` SET `npcflag` = `npcflag` | 1 WHERE `entry` IN (235502, 235522, 235698, 236908, 237345, 240407, 241399, 241490, 242592, 242688, 242893, 244394, 244499, 244516, 244948, 245004, 245745, 245986, 246557, 246727, 247668, 248307, 249398, 249459, 251723, 252853, 253392);
+UPDATE `creature_template` SET `AIName` = 'SmartAI' WHERE `entry` IN (235502, 235522, 235698, 236908, 237345, 240407, 241399, 241490, 242592, 242688, 242893, 244394, 244499, 244516, 244948, 245004, 245745, 245986, 246557, 246727, 247668, 248307, 249398, 249459, 251723, 252853, 253392);
