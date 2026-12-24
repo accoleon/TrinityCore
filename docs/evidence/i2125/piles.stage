@@ -4,12 +4,14 @@ defaults
   goal questing
   quests rewarded 90467 90468 90469
   quest 90470 held
-  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Harandar (Full Zone)" step 224
+  # each bot starts on the Zygor kill row at its own pile
 
 bot Skypileb human female mage frost
   gear provision dps normal
   at 2694 1208 -1788 1112
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Harandar (Full Zone)" step 226
 
 bot Skypilec human male warrior arms
   gear provision dps normal
   at 2694 1096 -1831 1097
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Harandar (Full Zone)" step 233
