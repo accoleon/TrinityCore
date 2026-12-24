@@ -1,0 +1,3 @@
+db world "SELECT position_z FROM gameobject WHERE guid=99475539" == 213.61
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Runecheck' AND r.quest=86891" == 1
+log DBErrors.log "99475539|508662" == 0
