@@ -481,7 +481,9 @@ namespace
     // A one-way link's near mouth this close (3D) is also a candidate when its far mouth lies this close to the target:
     // a teleport pad on a tower's top floor serves a room below that nothing else reaches, and the pad stands farther
     // than NAV_LINK_CONSIDER_YD from the streets round the tower. The far side's path must still reach the target.
-    constexpr float NAV_LINK_ONE_WAY_CONSIDER_YD = 160.0f;
+    // A `walk` link's near mouth this close is a candidate too, only as the complete way to the target or the way off a
+    // closed island (NavLinkMouth::Far): the bot can stand at the far corner of the island the mouth serves.
+    constexpr float NAV_LINK_FAR_CONSIDER_YD = 160.0f;
     constexpr float NAV_LINK_FLOOR_YD = 3.0f;       // a target this far above/below the bot is on another floor
     constexpr float NAV_LINK_GAIN_YD = 2.0f;        // the far side's path must end this much closer to the target
     constexpr uint32 NAV_LINK_COOLDOWN_MS = 10000;  // a crossed link is not crossed back within this
@@ -501,6 +503,7 @@ namespace
     {
         BotNavLinks::Link const* Link;
         float Nx, Ny, Nz, Fx, Fy, Fz;
+        bool Far;                       // a `walk` link's near mouth past NAV_LINK_CONSIDER_YD
     };
 
     // The crossings of the open-world \a links the bot may take toward (x, y, z): a near mouth within reach of the bot, from
@@ -513,11 +516,12 @@ namespace
             if (link.Kind != "walk" && link.Kind != "drop" && link.Kind != "teleport")
                 continue;
             float const nearYd = bot->GetExactDist(link.Ax, link.Ay, link.Az);
-            if (nearYd <= NAV_LINK_CONSIDER_YD || (OneWayNavLink(link) && nearYd <= NAV_LINK_ONE_WAY_CONSIDER_YD
-                && G3D::Vector3(link.Bx - x, link.By - y, link.Bz - z).length() <= NAV_LINK_ONE_WAY_CONSIDER_YD))
-                mouths.push_back({ &link, link.Ax, link.Ay, link.Az, link.Bx, link.By, link.Bz });
-            if (link.Bidirectional && !OneWayNavLink(link) && bot->GetExactDist(link.Bx, link.By, link.Bz) <= NAV_LINK_CONSIDER_YD)
-                mouths.push_back({ &link, link.Bx, link.By, link.Bz, link.Ax, link.Ay, link.Az });
+            bool const oneWay = OneWayNavLink(link);
+            if (nearYd <= NAV_LINK_CONSIDER_YD || (nearYd <= NAV_LINK_FAR_CONSIDER_YD
+                && (!oneWay || G3D::Vector3(link.Bx - x, link.By - y, link.Bz - z).length() <= NAV_LINK_FAR_CONSIDER_YD)))
+                mouths.push_back({ &link, link.Ax, link.Ay, link.Az, link.Bx, link.By, link.Bz, !oneWay && nearYd > NAV_LINK_CONSIDER_YD });
+            if (float const backYd = bot->GetExactDist(link.Bx, link.By, link.Bz); link.Bidirectional && !oneWay && backYd <= NAV_LINK_FAR_CONSIDER_YD)
+                mouths.push_back({ &link, link.Bx, link.By, link.Bz, link.Ax, link.Ay, link.Az, backYd > NAV_LINK_CONSIDER_YD });
         }
         return mouths;
     }
@@ -729,18 +733,35 @@ namespace
         uint32 SlowFallObject = 0;      // a `drop` link's gameobject whose use grants the slow fall it needs
     };
 
+    constexpr uint32 NAV_LINK_ISLAND_POLYS = 1024;      // a navmesh part of at most this many polygons is an island
+
+    // Is a walk over a link from `from` to `farMouth` the way off a closed island toward `to`? The near side is closed, the far
+    // side is not, and the mesh goes on from it to the target: a wide search reaches it, or stops at its budget or at an
+    // unloaded tile with the target on no small part of its own.
+    bool WalkLeavesIsland(PathGenerator const& mesh, G3D::Vector3 const& from, G3D::Vector3 const& farMouth, G3D::Vector3 const& to)
+    {
+        if (!mesh.OnClosedIsland(from, NAV_LINK_ISLAND_POLYS) || mesh.OnClosedIsland(farMouth, NAV_LINK_ISLAND_POLYS))
+            return false;
+        PathGenerator::LongPathResult const r = mesh.SearchLongPath(farMouth, to, CAPPED_WAY_SEARCH_NODES, CAPPED_WAY_SEARCH_POLYS);
+        if (r.Reached)
+            return true;
+        // No polygon at a target this far away: its tile is not loaded.
+        if (r.Fail)
+            return (to - from).length() > NAV_LINK_FAR_CONSIDER_YD;
+        return (r.OutOfNodes || r.BufferTooSmall || r.UnloadedEdges) && !mesh.EndIsCutOff(farMouth, to);
+    }
+
     // Is the teleport pad the way off the island the bot stands on? The bot's side is closed, the pad's far side is not, and the
     // target is out of the one-way range or a wide search from the far side reaches it: a far side whose path to a distant target
     // is only cut at its length is a way there, and the open far side leads no bot back.
     bool PadLeavesIsland(Player* bot, BotNavLinks::Link const& link, PathGenerator const& farSide, float x, float y, float z, float botGap)
     {
-        constexpr uint32 ISLAND_POLYS = 1024;
         G3D::Vector3 const farMouth(link.Bx, link.By, link.Bz);
         if (link.Kind != "teleport"
-            || !farSide.OnClosedIsland(G3D::Vector3(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ()), ISLAND_POLYS)
-            || farSide.OnClosedIsland(farMouth, ISLAND_POLYS))
+            || !farSide.OnClosedIsland(G3D::Vector3(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ()), NAV_LINK_ISLAND_POLYS)
+            || farSide.OnClosedIsland(farMouth, NAV_LINK_ISLAND_POLYS))
             return false;
-        return botGap > NAV_LINK_ONE_WAY_CONSIDER_YD
+        return botGap > NAV_LINK_FAR_CONSIDER_YD
             || farSide.SearchLongPath(farMouth, G3D::Vector3(x, y, z), CAPPED_WAY_SEARCH_NODES, CAPPED_WAY_SEARCH_POLYS).Reached;
     }
 
@@ -748,6 +769,8 @@ namespace
     // asked first, and a link is considered only when that path is not NORMAL and its navmesh end lies no closer to
     // the target than the bot (the bot stands at its island's edge). a path with a near-vertical step is no
     // progress, NORMAL or not, and for a target on another floor the path also has to end nearer the target's height.
+    // An incomplete path that ends nearer the target gives way to a `walk` link that is the complete way to it or the way
+    // off a closed island: it can end in the corner of an island nearest a target the island does not hold.
     bool PlanNavLink(Player* bot, float x, float y, float z, uint32 now, NavLinkPlan& plan, std::string& refused, bool stalled)
     {
         // The open world only, and only `walk`, `drop` and `teleport` links. An instance's links (climb/jump/drop) are crossed by
@@ -784,6 +807,7 @@ namespace
                     NavLinkApproaches.erase(it);
             }
         }
+        bool partial = false;           // the mesh's own path makes progress and does not reach the target
         if (!stalled && !approaching)
         {
             PathGenerator direct(bot);
@@ -808,7 +832,11 @@ namespace
             bool const sameFloor = std::fabs(bz - z) <= NAV_LINK_FLOOR_YD
                 || std::fabs(direct.GetActualEndPosition().z - z) < std::fabs(bz - z) - NAV_LINK_GAIN_YD;
             if (reaches && sameFloor)
-                return false;
+            {
+                if (direct.GetPathType() == PATHFIND_NORMAL)
+                    return false;
+                partial = true;
+            }
         }
 
         uint32 cooldownLink = 0;
@@ -822,12 +850,18 @@ namespace
         bool found = false;
         for (NavLinkMouth const& m : mouths)
         {
-            if (m.Link->Id == cooldownLink)
+            bool const walk = m.Link->Kind == "walk";
+            if (m.Link->Id == cooldownLink || (partial && !walk))
                 continue;
             // The far side must reach the target, or end closer to it than the bot's own path does.
             PathGenerator farSide(bot);
             farSide.CalculatePath(m.Fx, m.Fy, m.Fz, x, y, z, false);
-            if (farSide.GetPathType() & (PATHFIND_NOPATH | PATHFIND_FARFROMPOLY_START | PATHFIND_NOT_USING_PATH))
+            bool const noPath = farSide.GetPathType() & (PATHFIND_NOPATH | PATHFIND_FARFROMPOLY_START | PATHFIND_NOT_USING_PATH);
+            G3D::Vector3 const here(bx, by, bz), farMouth(m.Fx, m.Fy, m.Fz), target(x, y, z);
+            bool const leavesIsland = farSide.GetPathType() != PATHFIND_NORMAL
+                && (walk ? WalkLeavesIsland(farSide, here, farMouth, target) : PadLeavesIsland(bot, *m.Link, farSide, x, y, z, botGap));
+            // The way off an island holds for a target too far for a path: its navmesh tile is not loaded.
+            if (noPath && !(walk && leavesIsland))
             {
                 refused += Trinity::StringFormat("{}link{}:far:{}", refused.empty() ? "" : " ", m.Link->Id, uint32(farSide.GetPathType()));
                 continue;
@@ -835,13 +869,20 @@ namespace
             // A drop is one way: taken only when its foot reaches the target (a NORMAL path). An INCOMPLETE far
             // side ending nearer in a straight line put a bot walking back up from the Deadmines portal cave down the ledge
             // again, over and over.
-            bool const leavesIsland = farSide.GetPathType() != PATHFIND_NORMAL && PadLeavesIsland(bot, *m.Link, farSide, x, y, z, botGap);
             if (OneWayNavLink(*m.Link) && farSide.GetPathType() != PATHFIND_NORMAL && !leavesIsland)
             {
                 refused += Trinity::StringFormat("{}link{}:far_incomplete:{}", refused.empty() ? "" : " ", m.Link->Id, uint32(farSide.GetPathType()));
                 continue;
             }
-            float const farGap = PathGap(farSide, x, y, z);
+            float const farGap = noPath ? (target - farMouth).length() : PathGap(farSide, x, y, z);
+            if ((partial || m.Far) && !leavesIsland && (farSide.GetPathType() != PATHFIND_NORMAL || farGap > BotSteer::WALK_END_YD))
+                continue;
+            // The way the bot would come back over at once: onto a closed island without the target, from the side that goes to it.
+            if (walk && !leavesIsland && farSide.GetPathType() != PATHFIND_NORMAL && WalkLeavesIsland(farSide, farMouth, here, target))
+            {
+                refused += Trinity::StringFormat("{}link{}:island", refused.empty() ? "" : " ", m.Link->Id);
+                continue;
+            }
             if ((!leavesIsland && farGap > botGap - NAV_LINK_GAIN_YD) || (found && farGap >= plan.FarGap))
             {
                 if (!found)

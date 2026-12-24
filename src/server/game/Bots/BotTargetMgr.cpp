@@ -2566,6 +2566,9 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
             ev.UInt("entry", decision.Target->GetEntry()).Str("guid", decision.Target->GetGUID().ToString())
                 .Str("name", decision.Target->GetName()).Real("distance", bot->GetDistance(decision.Target))
                 .Real("hp", decision.Target->GetHealthPct()).Bool("objective", decision.IsObjective);
+        // The shortest walk the tracker has measured to the pick: -1 in reach of it or with no way to it.
+        if (decision.Verb == BotTargetDecision::Kind::Engage)
+            ev.Real("walk_yd", std::isfinite(state.UnhitBestDistance) ? state.UnhitBestDistance : -1.0f);
         if (decision.Verb == BotTargetDecision::Kind::Rest)
             ev.UInt("rest_pct", decision.RestPct);
         ev.Str("rule", block.Name).UInt("line", decision.RuleLine).Real("bot_hp", bot->GetHealthPct())
