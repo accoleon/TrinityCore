@@ -1151,8 +1151,7 @@ bool BotQuestMgr::IsStepSatisfied(Player* bot, BotGuideStep const& step, uint32 
         // the turn-in is what rewinds to its unfinished objective.
         case BotGuideAction::TurnIn:
             return rewarded || status == QUEST_STATUS_NONE || status == QUEST_STATUS_FAILED;
-        // Objective legs - including `kill`, whose credit is only ever the
-        // quest's own objective progress - are done when the quest is complete,
+        // Objective legs are done when the quest is complete,
         // rewarded or not on the log at all. A `click` leg is the same: the object
         // is used for the step's quest, so a quest that is done with has nothing
         // left to click.
@@ -1174,14 +1173,14 @@ bool BotQuestMgr::IsStepSatisfied(Player* bot, BotGuideStep const& step, uint32 
             // an objective credited by a script before its row ("Complete the Earthcrawl Mines Objectives
             // |q 78464/6") must not send the bot to the row's map.
             return (finished || StepOwnObjectiveFull(bot, step, questId)) && !FindStepZoneExitCaster(bot, step);
-        case BotGuideAction::Kill:
         case BotGuideAction::Mob:
         case BotGuideAction::Complete:
         case BotGuideAction::Use:
         case BotGuideAction::Cast:
         case BotGuideAction::Buy:
             return finished;
-        // A `click` row is done too once its own objective (`|q Q/N`) is full.
+        // A `kill` or `click` row is done too once its own objective (`|q Q/N`) is full.
+        case BotGuideAction::Kill:
         case BotGuideAction::Click:
             return finished || StepOwnObjectiveFull(bot, step, questId);
         // A repeated `home <inn>`: the bind is already within 50 yd of the step point.
