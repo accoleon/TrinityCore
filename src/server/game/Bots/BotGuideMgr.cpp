@@ -3413,11 +3413,14 @@ namespace
 }
 
 /// The terrain under a building's floor and the floor itself can lie on one point: of the objects within
-/// CREDIT_OBJECT_YD of the step's point whose use credits an open objective of its quest, the nearest names the floor.
+/// CREDIT_OBJECT_YD of the step's point whose use credits an open objective of its quest, the nearest names the floor. A row
+/// that names no quest leads to an object of any quest in the bot's log. Where no probed floor lies near the object (a floor
+/// the height probe does not find), the object's own height is the floor.
 bool BotGuideMgr::PreferCreditObjectFloor(Player* bot, BotGuideStep const& step, float& x, float& y, float& z) const
 {
     constexpr float CREDIT_OBJECT_YD = 5.0f;
-    if ((step.Action != BotGuideAction::Objective && step.Action != BotGuideAction::Kill) || !step.QuestId || !step.HasWorldCoordinate)
+    constexpr float OBJECT_FLOOR_YD = 3.0f;
+    if ((step.Action != BotGuideAction::Objective && step.Action != BotGuideAction::Kill) || !step.HasWorldCoordinate)
         return false;
     auto const onMap = GetCreditObjectSpawns().find(bot->GetMapId());
     if (onMap == GetCreditObjectSpawns().end())
@@ -3430,30 +3433,34 @@ bool BotGuideMgr::PreferCreditObjectFloor(Player* bot, BotGuideStep const& step,
         float const yd = std::hypot(spawn.X - step.WorldX, spawn.Y - step.WorldY);
         if (yd > bestYd || !PhasingHandler::InDbPhaseShift(bot, spawn.PhaseUseFlags, spawn.PhaseId, spawn.PhaseGroup))
             continue;
-        Quest const* quest = bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_INCOMPLETE ? sObjectMgr->GetQuestTemplate(step.QuestId) : nullptr;
-        if (!quest)
-            return false;
-        bool const credits = std::ranges::any_of(quest->GetObjectives(), [&](QuestObjective const& objective)
+        auto const creditsQuest = [&](uint32 questId)
         {
-            return objective.Type == QUEST_OBJECTIVE_MONSTER && objective.ObjectID > 0
-                && bot->GetQuestObjectiveData(objective) < objective.Amount
-                && std::ranges::any_of(BotQuestDetail::GameObjectUseSpells(*spawn.Info), [&](uint32 spellId)
-                {
-                    return BotQuestDetail::SpellCreditsEntry(spellId, uint32(objective.ObjectID));
-                });
-        });
+            Quest const* quest = questId && bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE ? sObjectMgr->GetQuestTemplate(questId) : nullptr;
+            return quest && std::ranges::any_of(quest->GetObjectives(), [&](QuestObjective const& objective)
+            {
+                return objective.Type == QUEST_OBJECTIVE_MONSTER && objective.ObjectID > 0
+                    && bot->GetQuestObjectiveData(objective) < objective.Amount
+                    && std::ranges::any_of(BotQuestDetail::GameObjectUseSpells(*spawn.Info), [&](uint32 spellId)
+                    {
+                        return BotQuestDetail::SpellCreditsEntry(spellId, uint32(objective.ObjectID));
+                    });
+            });
+        };
+        bool credits = step.QuestId && creditsQuest(step.QuestId);
+        for (uint16 slot = 0; !step.QuestId && !credits && slot < MAX_QUEST_LOG_SIZE; ++slot)
+            credits = creditsQuest(bot->GetQuestSlotQuestId(slot));
         if (credits)
         {
             best = &spawn;
             bestYd = yd;
         }
     }
-    float floor = 0.0f;
-    if (!best || !NearestFloorAt(bot, step.WorldX, step.WorldY, best->Z, floor))
+    if (!best)
         return false;
+    float floor = 0.0f;
     x = step.WorldX;
     y = step.WorldY;
-    z = floor;
+    z = NearestFloorAt(bot, x, y, best->Z, floor) && std::fabs(floor - best->Z) <= OBJECT_FLOOR_YD ? floor : best->Z;
     return true;
 }
 

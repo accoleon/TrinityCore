@@ -35,6 +35,11 @@ DELETE FROM `spell_target_position` WHERE `ID` = 1227960;
 INSERT INTO `spell_target_position` (`ID`, `EffectIndex`, `OrderIndex`, `MapID`, `PositionX`, `PositionY`, `PositionZ`, `Orientation`) VALUES
 (1227960, 0, 0, 2694, -1306.3, 1064.2, 1155, 2.23);
 
+-- The summon's effect value is the spell that seats the summoner.
+DELETE FROM `summon_properties_addon` WHERE `SummonPropertiesId` = 6267;
+INSERT INTO `summon_properties_addon` (`SummonPropertiesId`, `EffectValueType`) VALUES
+(6267, 4);
+
 DELETE FROM `spell_script_names` WHERE `spell_id` IN (1227964, 1227965);
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (1227964, 'spell_harandar_return_home'),
