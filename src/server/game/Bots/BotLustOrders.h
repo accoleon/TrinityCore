@@ -42,6 +42,9 @@ public:
     static Creature const* Update(BotInstanceController& controller, Map* map, Group* group, bool bossPull, uint32 now);
     /// Whether the schedule keeps the haste of \a group for a later fight.
     static bool Holds(BotInstanceController& controller, ObjectGuid group);
+    /// Whether the schedule of \a group gives the fight now the haste. A haste that comes off its cooldown in a fight waits for the
+    /// schedule's answer: `Holds` only says that a ready one is kept.
+    static bool Grants(BotInstanceController& controller, ObjectGuid group);
     /// Whether \a bot keeps its damage potion for the haste its party has planned, or for a better fight close ahead.
     static bool PotionWaits(Player const* bot);
     /// Whether \a bot keeps a ready major cooldown for its party's stand: the pack does not stand yet, or a later one is

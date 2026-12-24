@@ -245,6 +245,7 @@ Creature const* BotLustOrders::Update(BotInstanceController& controller, Map* ma
     {
         state.HeldWorth = 0.0;
         state.Hold = false;
+        state.Granted = false;
         state.BurstSettles = !boss && !bossPull;
         state.BurstNow = 0.0;
         state.BurstLater.clear();
@@ -316,6 +317,7 @@ Creature const* BotLustOrders::Update(BotInstanceController& controller, Map* ma
     if (readyInSec < 0.0)
     {
         state.Hold = false;
+        state.Granted = true;
         state.PotionWaits = potionKept;
         return nullptr;
     }
@@ -331,6 +333,7 @@ Creature const* BotLustOrders::Update(BotInstanceController& controller, Map* ma
     if (ready)
         state.HeldWorth = cast ? 0.0 : std::max(state.HeldWorth, fight.Worth);
     state.Hold = ready && !cast;
+    state.Granted = cast;
     state.PotionWaits = !cast && (potionKept || BotLustSchedule::PotionWaits(fight.Worth, decision.NextInSec, decision.NextWorth, config));
 
     uint32 const answer = (ready ? 1 : 0) | (cast ? 2 : 0) | (state.PotionWaits ? 4 : 0);
@@ -353,6 +356,12 @@ bool BotLustOrders::Holds(BotInstanceController& controller, ObjectGuid group)
 {
     auto const it = controller.ResourceBoard().Lust.Schedules.find(group);
     return it != controller.ResourceBoard().Lust.Schedules.end() && it->second.Hold;
+}
+
+bool BotLustOrders::Grants(BotInstanceController& controller, ObjectGuid group)
+{
+    auto const it = controller.ResourceBoard().Lust.Schedules.find(group);
+    return it == controller.ResourceBoard().Lust.Schedules.end() || it->second.Granted;
 }
 
 bool BotLustOrders::PotionWaits(Player const* bot)

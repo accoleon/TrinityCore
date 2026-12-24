@@ -1304,7 +1304,7 @@ bool BotRotationMgr::LustOrderHolds(Player* bot) const
     BotControllerRef const controller = BotControllerRef::OfObject(bot);
     if (!controller)
         return false;
-    if (bot->IsInCombat() && !bot->GetMap()->IsRaid() && BotLustOrders::Holds(*controller, group->GetGUID()))
+    if (bot->IsInCombat() && !bot->GetMap()->IsRaid() && !BotLustOrders::Grants(*controller, group->GetGUID()))
         return true;
     auto const found = controller->PullPlanBoard().Parties.find(group->GetGUID());
     if (found == controller->PullPlanBoard().Parties.end() || !found->second.Has)

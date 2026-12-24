@@ -622,6 +622,7 @@ namespace BotLustPlan
         uint32 RouteMs = 0;
         double HeldWorth = 0.0;         // the most the held fight was worth (0: not held)
         bool Hold = false;
+        bool Granted = true;            // the last answer gives the fight now the haste, or nobody has one to give
         bool PotionWaits = false;
         bool BurstSettles = false;      // the pack does not stand yet: a major cooldown waits for it
         double BurstNow = 0.0;          // the fight now over a major cooldown's window, and the fights ahead measured the same way
