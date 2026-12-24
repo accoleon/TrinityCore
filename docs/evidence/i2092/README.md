@@ -37,3 +37,23 @@ Guid 97 (`Kaisafel`, same stage under a new name), run of the archived database.
 | 32717 | 23:24:10 | step 3 (`kill`, 38907, Aludane Whitecloud 96813) failed `level_grind_failed`: the target is level 90, the bot 27 |
 
 The turn-in of 38907 and the accept of 38911 are not reached. The later `|notravel` rows near their points are not measured.
+
+## Third round: the way back is one flown leg (build 09329344b4a6)
+
+Stage: `kaisaback.stage`, guid 98, run 10 of the archived database. Times are UTC. No GM line besides the stage.
+
+| id | time | position | event |
+|---|---|---|---|
+| 34505 | 00:24:26 | 3864, 5146 | `accept_starter_spawn` 38907, starter 97666 |
+| 35603 | 00:26:30 | -822, 4292 | trip 1 `arrived` |
+| 35604 | 00:26:30 | -822, 4292 | `accepted` 38907 from 97666 |
+| 35611 | 00:26:31 | -822, 4292 | trip 2 to (4047, 4476): one `walk` hop, cost_s 0; no `no_route_hearth` in the run |
+| 36668 | 00:28:19 | 4047, 4475 | trip 2 `arrived` |
+| 37184 | 00:29:19 | 4047, 4475 | `mechanic_skip` 38907 objective 283696, creature 106244, kind `credit` |
+| 37281 | 00:29:28 | 4081, 4388 | `turned_in` 38907 to 93826 |
+| 37285 | 00:29:29 | 4082, 4386 | `accepted` 38911 from 93826; no `accept_starter_spawn` for it |
+| 37289 | 00:29:29 | 4083, 4385 | trip 4 `forcedirect`, cost_s -1000000 |
+
+No `mechanic_skip` for 96813: the guide row corrections (`2026_12_24_99_characters_guide_row_corrections.sql`) delete the `kill` row of
+38907 that names it, the quest having one objective in the current client data. `MechanicSkipAbsentFriendly` is therefore not
+exercised by this route.
