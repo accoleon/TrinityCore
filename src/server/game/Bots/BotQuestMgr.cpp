@@ -100,6 +100,23 @@ void BotReportGameObjectUse(Player* bot, GameObject const* go)
     WorldPackets::GameObject::GameObjReportUse packet((WorldPacket(CMSG_GAME_OBJ_REPORT_USE)));
     packet.Guid = go->GetGUID();
     bot->GetSession()->HandleGameobjectReportUse(packet);
+    sBotQuestMgr->HoldForDelayedTeleport(bot, go);
+}
+
+void BotQuestMgr::HoldForDelayedTeleport(Player const* bot, GameObject const* go)
+{
+    // One world update past the effect's own delay.
+    constexpr uint32 TELEPORT_START_MARGIN_MS = 500;
+    GameObjectTemplate const* const info = go->GetGOInfo();
+    uint32 const spellId = info->type == GAMEOBJECT_TYPE_GOOBER ? info->goober.spell
+        : info->type == GAMEOBJECT_TYPE_SPELLCASTER ? info->spellCaster.spell : 0;
+    SpellInfo const* const spell = spellId ? sSpellMgr->GetSpellInfo(spellId, bot->GetMap()->GetDifficultyID()) : nullptr;
+    State* const state = spell ? FindState(bot->GetGUID()) : nullptr;
+    if (!state)
+        return;
+    for (SpellEffectInfo const& effect : spell->GetEffects())
+        if (effect.IsEffect(SPELL_EFFECT_TELEPORT_WITH_SPELL_VISUAL_KIT_LOADING_SCREEN))
+            state->DelayedTeleportUntilMs = getMSTime() + uint32(std::max(effect.MiscValue, 0)) + TELEPORT_START_MARGIN_MS;
 }
 
 std::vector<uint32> ParseBotIdList(std::string const& text)

@@ -92,6 +92,9 @@ public:
     /// The attempt, trip and guide step an event for this bot belongs to (0, 0, -1 = none).
     void EventSpanOf(ObjectGuid guid, uint64& attempt, uint64& trip, int64& step) const;
 
+    /// Holds the bot's route until the delayed teleport (spell effect 15) of the gameobject it just used has started.
+    void HoldForDelayedTeleport(Player const* bot, GameObject const* go);
+
     /// Whether the target layer ran for this bot just now - while it does it owns the
     /// victim, and the rotation's own self-defence stands down.
     bool TargetLayerOwns(Player* bot) const;
@@ -1239,6 +1242,8 @@ private:
         int32 GoUseBefore = -1;
         uint32 GoUseEntry = 0;
         uint32 GoUseMs = 0;
+        /// When the hold for a used object's delayed teleport ends (0 = none).
+        uint32 DelayedTeleportUntilMs = 0;
         /// A `cast` step's cast in flight - the quest's objective total before it (-1 = none),
         /// the spell actually cast (the step's spell, or the recipe a trade-skill spell stands for), when.
         int32 CastBefore = -1;

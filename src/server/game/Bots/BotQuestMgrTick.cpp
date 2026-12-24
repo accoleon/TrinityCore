@@ -624,6 +624,14 @@ bool BotQuestMgr::TickTeleportAndTrace(QuestTick& tick)
             .UInt("mm_type", uint32(bot->GetMotionMaster()->GetCurrentMovementGeneratorType())).Emit();
     }
     CheckRestEnd(bot, state, now);
+    // A used object's delayed teleport leaves the bot at its old position, not yet teleporting: a route planned from
+    // there finds no way to a step beyond the landing and stops the bot.
+    if (state.DelayedTeleportUntilMs)
+    {
+        if (int32(state.DelayedTeleportUntilMs - now) > 0 && bot->IsAlive() && !bot->IsInCombat())
+            return true;
+        state.DelayedTeleportUntilMs = 0;
+    }
     return false;
 }
 
