@@ -220,7 +220,7 @@ TEST_CASE("Priority enemy: a kill-first creature is struck past the leash as far
     REQUIRE(LeashYd(40.0f, 10.0f) == 40.0f);
 }
 
-TEST_CASE("Priority enemy: a ward the area damage does not break before it is renewed comes first", "[botpriority]")
+TEST_CASE("Priority enemy: of two enemies a ward the area damage does not break before it is renewed comes first", "[botpriority]")
 {
     // Terra Rumbler with Rumbling Ward beside an Avatar of Determination and a Glacial Revenant, 9 s before the next ward.
     auto const rumbler = [](double left, double renewSec)
@@ -232,19 +232,19 @@ TEST_CASE("Priority enemy: a ward the area damage does not break before it is re
     };
     Enemy const avatar = Of(54.4e6, 199000, 75000), revenant = Of(25.8e6, 99000, 61000);
     REQUIRE(Pick({ avatar, revenant, rumbler(0.0, 0.0) }, 0, 0.0, 4.0e5) == 0);
-    REQUIRE(Pick({ avatar, revenant, rumbler(4.9e6, 9.0) }, 0, 0.0, 4.0e5) == 2);
+    // In a pack what a second of its life costs decides, whatever stands on it.
+    REQUIRE(Pick({ avatar, revenant, rumbler(4.9e6, 9.0) }, -1, 0.0, 4.0e5) == 0);
     // The area damage breaks it in time: the target stays.
     REQUIRE(Pick({ avatar, revenant, rumbler(4.9e6, 18.0) }, 0, 0.0, 4.0e5) == 0);
     REQUIRE(Pick({ avatar, revenant, rumbler(1.0e6, 9.0) }, 0, 0.0, 4.0e5) == 0);
-    // With two enemies left too; without a ward two have no priority enemy.
+    // With two enemies left the ward goes first; without one two have no priority enemy.
     REQUIRE(Pick({ avatar, rumbler(4.9e6, 9.0) }, 0, 0.0, 4.0e5) == 1);
     REQUIRE(Pick({ avatar, rumbler(0.0, 0.0) }, 0, 0.0, 4.0e5) == -1);
     // One that is not renewed ends by itself, and an unknown area damage decides nothing.
     REQUIRE(Pick({ avatar, revenant, rumbler(4.9e6, 0.0) }, 0, 0.0, 4.0e5) == 0);
     REQUIRE(Pick({ avatar, revenant, rumbler(4.9e6, 9.0) }, 0) == 0);
-    // Of two the one renewed sooner, whatever the others summon.
-    REQUIRE(Pick({ rumbler(4.9e6, 9.0), rumbler(4.9e6, 4.0), avatar }, 0, 0.0, 4.0e5) == 1);
-    REQUIRE(Pick({ Totemcaller(), rumbler(4.9e6, 9.0), avatar }, 0, 1.2e6, 4.0e5) == 1);
+    // Of two the one renewed sooner.
+    REQUIRE(Pick({ rumbler(4.9e6, 9.0), rumbler(4.9e6, 4.0) }, 0, 0.0, 4.0e5) == 1);
 }
 
 TEST_CASE("Priority enemy: one that the deaths of others enrage is struck to its death before them", "[botpriority]")

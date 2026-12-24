@@ -242,13 +242,14 @@ namespace BotPriorityEnemy
     }
 
     /// The index of the enemy to strike, \a held being the one struck now (-1: none); -1 below `MIN_ENEMIES`. \a partyPerSec: `Worth`'s. However few
-    /// the enemies are, one that `Ends` the hazard and then one whose ward stays (`WardStays` at \a areaPerSec, the damage a second each enemy
-    /// takes; the one soonest renewed) come before the others. Of three and more one that the deaths of others enrage comes next (`RagingPick`), unless a
-    /// summoner is among them (`Summoners`).
+    /// the enemies are, one that `Ends` the hazard comes before the others, and of two one whose ward stays (`WardStays` at \a areaPerSec, the damage
+    /// a second each enemy takes; the one soonest renewed). In a pack a ward counts by the damage it deals, as every other enemy does: the dealers of the
+    /// stored runs strike the Avatar of Determination while a Rumbling Ward stands. Of three and more one that the deaths of others enrage comes next
+    /// (`RagingPick`), unless a summoner is among them (`Summoners`).
     inline int Pick(std::vector<Enemy> const& enemies, int held, double partyPerSec = 0.0, double areaPerSec = 0.0)
     {
         bool const ends = std::any_of(enemies.begin(), enemies.end(), [](Enemy const& enemy) { return enemy.Ends; });
-        if (areaPerSec > 0.0 && !ends)
+        if (areaPerSec > 0.0 && !ends && enemies.size() < MIN_ENEMIES)
         {
             int ward = -1;
             for (std::size_t i = 0; i < enemies.size(); ++i)
