@@ -1,4 +1,4 @@
 # ani.stage: a RestedXP bot, a Zygor bot and the client's character, through the four quests.
-db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name IN ('Bkrxpdru','Bkzygwar') AND r.quest BETWEEN 92450 AND 92453" == 8
-db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name = 'Bkclient' AND r.quest BETWEEN 92450 AND 92453" == 4
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name IN ('Ckrxpdru','Ckzygwar') AND r.quest BETWEEN 92450 AND 92453" == 8
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name = 'Ckclient' AND r.quest BETWEEN 92450 AND 92453" == 4
 log DBErrors.log "(99935[0-9][0-9][0-9]|9988003[0-3]|99251258|99251259|99255471|9880[0-9][0-9]|9881[0-9][0-9]|9890[0-9][0-9]|9891[0-9][0-9]|9894[0-9][0-9]|32270|9245[0-3]|251258|251360|25531[23]|255459|255471|58757[467]|13712[01]|137117|46674[123])" == 0

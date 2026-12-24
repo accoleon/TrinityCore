@@ -9877,7 +9877,7 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
             if (setDown || WithinStepArriveRadius(bot, step, x, y, z)
                 || (bot->GetDistance(x, y, z) <= BOT_ARRIVE_RANGE && !BotTravelMgr::InAir(bot)))
             {
-                if (MechanicSkipObjectives(bot, state, step))
+                if (!AwaitsQuestScriptCredit(bot, state, step) && MechanicSkipObjectives(bot, state, step))
                     return;
             }
             else if (MechanicSkipGlideToRow(bot, state, step, x, y, z))
@@ -12194,6 +12194,28 @@ bool BotQuestMgr::MechanicSkipObjectives(Player* bot, State& state, BotGuideStep
     return true;
 }
 
+bool BotQuestMgr::AwaitsQuestScriptCredit(Player* bot, State& state, BotGuideStep const& step)
+{
+    // How long the bot waits for the next credit of a scripted quest: the longest talk or scene of such a quest and the
+    // press of its button.
+    constexpr uint32 QUEST_SCRIPT_CREDIT_WAIT_MS = 45 * IN_MILLISECONDS;
+
+    if (std::ranges::none_of(UncreditableObjectives(bot, step.QuestId), [](QuestObjective const* objective) { return QuestScriptMayCredit(*objective); }))
+        return false;
+
+    uint32 const now = getMSTime();
+    int32 const total = GetQuestObjectiveTotal(bot, step.QuestId);
+    if (!state.ScriptCreditSinceMs || state.ScriptCreditStep != state.Step || state.ScriptCreditRoute != state.Route
+        || state.ScriptCreditTotal != total)
+    {
+        state.ScriptCreditStep = state.Step;
+        state.ScriptCreditRoute = state.Route;
+        state.ScriptCreditTotal = total;
+        state.ScriptCreditSinceMs = now ? now : 1;
+    }
+    return getMSTimeDiff(state.ScriptCreditSinceMs, now) < QUEST_SCRIPT_CREDIT_WAIT_MS;
+}
+
 bool BotQuestMgr::MechanicSkipRowObjective(Player* bot, State& state, BotGuideStep const& step)
 {
     if (!step.QuestId || step.ObjectiveIndex < 1 || !step.HasCoordinate())
@@ -12222,7 +12244,7 @@ bool BotQuestMgr::MechanicSkipGlideToRow(Player* bot, State& state, BotGuideStep
         return false;
     std::vector<QuestObjective const*> const open = UncreditableObjectives(bot, step.QuestId);
     QuestObjective const* own = GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex);
-    if (!own || std::ranges::find(open, own) == open.end())
+    if (!own || std::ranges::find(open, own) == open.end() || QuestScriptMayCredit(*own))
         return false;
     std::string why;
     if (GlideWalkReaches(bot, x, y, z, why))

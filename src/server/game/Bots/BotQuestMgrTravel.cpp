@@ -3085,6 +3085,17 @@ namespace BotQuestDetail
             || CriteriaTreeObjectiveIsUndeliverable(bot, objective) || AreaTriggerObjectiveIsUndeliverable(bot, objective);
     }
 
+    bool QuestScriptMayCredit(QuestObjective const& objective)
+    {
+        if (objective.Type != QUEST_OBJECTIVE_MONSTER || objective.ObjectID <= 0)
+            return false;
+        Quest const* quest = sObjectMgr->GetQuestTemplate(objective.QuestID);
+        if (!quest || !quest->GetScriptId())
+            return false;
+        std::string const& script = sObjectMgr->GetScriptName(quest->GetScriptId());
+        return !script.empty() && script != "SmartQuest" && GetSpellCreditIndex().contains(uint32(objective.ObjectID));
+    }
+
     std::string DescribeUncreditableObjective(QuestObjective const& objective)
     {
         uint32 const entry = objective.ObjectID > 0 ? uint32(objective.ObjectID) : 0;
@@ -6075,7 +6086,7 @@ void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const&
     if (step.Action == BotGuideAction::Objective && step.QuestId && step.ObjectiveIndex >= 1)
         if (QuestObjective const* own = GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex))
             if (std::vector<QuestObjective const*> const open = UncreditableObjectives(bot, step.QuestId);
-                std::ranges::find(open, own) != open.end())
+                std::ranges::find(open, own) != open.end() && !QuestScriptMayCredit(*own))
                 return;
 
     // An objective row hunting its quest's kill objective plans no trip to its point: the hunt walks to the creature.

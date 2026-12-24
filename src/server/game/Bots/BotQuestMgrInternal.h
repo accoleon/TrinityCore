@@ -359,6 +359,9 @@ namespace BotQuestDetail
     /// CRITERIA_TREE objective whose tree needs a criterion nothing server-side delivers (an achievement with no criteria
     /// tree, an aura of a trait node's spell).
     bool ObjectiveIsUncreditable(Player* bot, QuestObjective const& objective);
+    /// The quest has a C++ script and a spell's kill-credit effect names the objective's creature: the script casts that spell
+    /// when its event is over, so the bot goes to the point and waits there before the controller credits the objective.
+    bool QuestScriptMayCredit(QuestObjective const& objective);
     /// Why ObjectiveIsUncreditable holds for \a objective, naming the missing credit source.
     std::string DescribeUncreditableObjective(QuestObjective const& objective);
     /// The open required (not QUEST_OBJECTIVE_FLAG_OPTIONAL) objectives of \a questId nothing in the world data

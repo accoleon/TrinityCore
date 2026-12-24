@@ -1,8 +1,8 @@
-# The client character Bkclient (ani.stage) plays Ani's quest line: Growing Up is Hard, I Think I Can, Not According to Plan, Fearless.
+# The client character Ckclient (ani.stage) plays Ani's quest line: Growing Up is Hard, I Think I Can, Not According to Plan, Fearless.
 # Ani is targeted with /target and used with the INTERACTTARGET key (bound to F11 here), the trinkets and the bag with the same key through
 # the soft target, the cheers with the extra action button (F10). The quest frame is answered through the client's own quest API. Travel
 # between the quest points is .go xyz; every credit is the server's.
-wth-char Bkclient
+wth-char Ckclient
 type "/wth overlay off"
 type ".cheat god on"
 expect 'eval SetBinding("F11","INTERACTTARGET") SetBinding("F10","EXTRAACTIONBUTTON1") SetCVar("SoftTargetInteract",3) return {b=GetBindingKey("EXTRAACTIONBUTTON1")}' 'results[0].b' == 'F10'
@@ -31,6 +31,9 @@ expect questlog '[questID=92450].isComplete' == false
 type ".go xyz 4155.0 -7716.0 154.0 0 4.7"
 sleep 3
 shot cook
+type "/target Gijaniji"
+sleep 1
+expect 'eval return {n=UnitName("target"),s=UnitSex("target"),i=C_Map.GetBestMapForUnit("player")}' '$ok' == 1
 type ".go xyz 4262.5 -7944.0 137.5 0 5.6"
 sleep 4
 shot over-here

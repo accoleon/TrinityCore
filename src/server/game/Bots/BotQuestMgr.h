@@ -921,6 +921,12 @@ private:
         // The objective row the glide set the bot down on (it counts as at the row's point), on GlideRoute.
         uint32 GlideStep = UINT32_MAX;
         BotGuideRoute const* GlideRoute = nullptr;
+        // The objective row where the bot waits for the credit of a scripted quest: the quest's objective total and the
+        // time it last changed there (AwaitsQuestScriptCredit).
+        uint32 ScriptCreditStep = UINT32_MAX;
+        BotGuideRoute const* ScriptCreditRoute = nullptr;
+        int32 ScriptCreditTotal = 0;
+        uint32 ScriptCreditSinceMs = 0;
         uint32 GlideMap = 0;
         float GlideX = 0.0f, GlideY = 0.0f, GlideZ = 0.0f;
         // A kill step whose objective is sequenced behind an open areatrigger-credited objective walks into that trigger
@@ -2675,6 +2681,8 @@ private:
     /// walk path reaches it. An objective row credits them all, a talk or use row only when its own objective is one of
     /// them, a turn-in row when they are all the quest has left open. True when it credited one (the caller returns).
     bool MechanicSkipObjectives(Player* bot, State& state, BotGuideStep const& step);
+    /// Whether the bot at the point of an objective row still waits for the quest's C++ script to credit an objective.
+    bool AwaitsQuestScriptCredit(Player* bot, State& state, BotGuideStep const& step);
     /// A talk or use row whose own objective nothing credits: walks to the row's point, and there credits it through
     /// MechanicSkipObjectives. True when it walked or credited.
     bool MechanicSkipRowObjective(Player* bot, State& state, BotGuideStep const& step);
