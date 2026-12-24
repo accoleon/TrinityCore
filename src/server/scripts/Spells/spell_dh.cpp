@@ -732,6 +732,16 @@ class spell_dh_havoc_throw_glaive : public SpellScript
             pctMod *= thrown->Pct / 100.0f;
     }
 
+    // Preemptive Strike 444997: "Throw Glaive deals $444979s1 Physical damage to enemies near its initial target."
+    void StrikePreemptively() const
+    {
+        static constexpr uint32 PreemptiveStrike = 444997;
+        static constexpr uint32 PreemptiveStrikeDamage = 444979;
+        Unit* target = GetExplTargetUnit();
+        if (target && target->IsAlive() && GetCaster()->HasAura(PreemptiveStrike))
+            GetCaster()->CastSpell(target, PreemptiveStrikeDamage, HavocDemonHunter::Triggered());
+    }
+
     void ThrowSecond() const
     {
         Unit* caster = GetCaster();
@@ -752,6 +762,7 @@ class spell_dh_havoc_throw_glaive : public SpellScript
     void Register() override
     {
         CalcDamage += SpellCalcDamageFn(spell_dh_havoc_throw_glaive::HandleDamage);
+        AfterCast += SpellCastFn(spell_dh_havoc_throw_glaive::StrikePreemptively);
         AfterCast += SpellCastFn(spell_dh_havoc_throw_glaive::ThrowSecond);
     }
 };

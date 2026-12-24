@@ -55,6 +55,8 @@ when in_combat and victim and knows(51271) and enemies_within(8) >= 1 and ready(
 # Frostwyrm's Fury right after Pillar.
 # Inside an instance a major cooldown (a cooldown over 60 s) is held for the next boss while its pull comes within the cooldown (`boss_reserve`); outside an instance it is used as before.
 when in_combat and victim and knows(279302) and has_aura(51271) and ready(279302) and (not boss_reserve(279302)) -> cast 279302
+# Chosen of Frostbrood 1265637: the flown frostwyrm can be recalled (1265639 puts the recall on Frostwyrm's Fury's button).
+when in_combat and victim and knows(279302) and has_aura(1265639) and ready(279302) and target_distance <= 20 -> cast 279302
 # Empower Rune Weapon at 2 charges, or with Breath of Sindragosa ready and under 60 Runic Power.
 when in_combat and victim and knows(47568) and (charges(47568) >= 2 or (knows(1249658) and ready(1249658) and power(6) < 600)) and ready(47568) -> cast 47568
 # Breath of Sindragosa only inside Pillar.

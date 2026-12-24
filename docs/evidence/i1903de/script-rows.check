@@ -1,0 +1,27 @@
+# the script rows this set writes reached the server's database
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=1233152 AND ScriptName='spell_dk_remorseless_winter_cryogenic_chamber'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=1234189 AND ScriptName='spell_pal_execution_sentence_gather'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=1265384 AND ScriptName='spell_dk_frostwyrms_fury'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=1279408 AND ScriptName='spell_pal_herald_strikes'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=1296652 AND ScriptName='spell_dk_freezing_tempest'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=155166 AND ScriptName='spell_dk_breath_of_sindragosa_tick'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=194912 AND ScriptName='spell_dk_gathering_storm'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=194913 AND ScriptName='spell_dk_glacial_advance'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=196770 AND ScriptName='spell_dk_remorseless_winter_cryogenic_chamber'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=207230 AND ScriptName='spell_dk_obliterate_exterminate'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=24275 AND ScriptName='spell_pal_herald_strikes'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=279303 AND ScriptName='spell_dk_frostwyrms_fury_damage'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=431380 AND ScriptName='spell_pal_dawnlight_damage'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=431399 AND ScriptName='spell_pal_dawnlight_area'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=431911 AND ScriptName='spell_pal_suns_avatar_damage'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=435010 AND ScriptName='spell_dk_icy_death_torrent'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=435802 AND ScriptName='spell_dk_deathbringer_spec_damage'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=435802 AND ScriptName='spell_dk_wave_of_souls_damage'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=439594 AND ScriptName='spell_dk_soul_rupture'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=439843 AND ScriptName='spell_dk_reapers_mark_wave_of_souls'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=441248 AND ScriptName='spell_evo_unrelenting_siege'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=446663 AND ScriptName='spell_pal_burn_to_ash'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=456238 AND ScriptName='spell_dk_hyperpyrexia'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=51271 AND ScriptName='spell_dk_pillar_of_frost_cold_embrace'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=53385 AND ScriptName='spell_pal_herald_strikes'" == 1
+log Server.log "ValidateSpell(Info|Effect).*(1297365|456371|435802|431911|444979)" == 0

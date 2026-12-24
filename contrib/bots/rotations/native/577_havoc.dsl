@@ -36,7 +36,8 @@ when knows(198589) and ready(198589) and in_combat and self_hp_pct <= 35 -> cast
 #    cooldown, Eye Beam for more than 8 s.
 when knows(191427) and ready(191427) and victim and in_combat and target_distance <= 8 and cd_remaining(198013) > 8000 and cd_remaining(188499) > 0 -> cast_at 191427 at victim
 # The Hunt (370965; DB2 also names 323639): it readies Reaver's Glaive (444686), so it waits until that one is thrown.
-when knows(370965) and ready(370965) and victim and in_combat and not has_aura(444686) -> cast 370965 victim
+# The Hunt goes into the window of an Eye Beam already pressed: an Eye Beam kept for a larger pack keeps The Hunt with it.
+when knows(370965) and ready(370965) and victim and in_combat and not has_aura(444686) and (not knows(198013) or cd_remaining(198013) > 0) -> cast 370965 victim
 when knows(323639) and ready(323639) and victim and in_combat -> cast 323639 victim
 # 2. Felblade (232893) to engage: the victim is out of melee range (Felblade reaches 15 yd).
 when knows(232893) and ready(232893) and victim and in_combat and target_distance > 5 and target_distance <= 15 -> cast 232893 victim

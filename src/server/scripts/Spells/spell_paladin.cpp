@@ -22,6 +22,7 @@
  */
 
 #include "BotEventLog.h"
+#include "GatheredHitRules.h"
 #include "HolyPaladinRules.h"
 #include "Item.h"
 #include "ScriptMgr.h"
@@ -499,6 +500,11 @@ class spell_pal_art_of_war : public AuraScript
         // auto attacks only: no proc spell, or the Crusading Strikes swing
         if (SpellInfo const* procSpell = eventInfo.GetSpellInfo())
             if (procSpell->Id != SPELL_PALADIN_CRUSADING_STRIKES_DAMAGE)
+                return false;
+
+        // Blessed Champion makes one swing strike several enemies; the swing rolls once, on the enemy it is aimed at
+        if (Spell const* swing = eventInfo.GetProcSpell())
+            if (Unit const* aimedAt = swing->m_targets.GetUnitTarget(); aimedAt && aimedAt != eventInfo.GetActionTarget())
                 return false;
 
         int32 chance = aurEff->GetAmountAsInt();
@@ -1384,6 +1390,25 @@ struct TempestOfTheLightbringerData
 
 static constexpr uint32 SPELL_PALADIN_TEMPEST_OF_THE_LIGHTBRINGER = 383396;
 
+// Second Sunrise 431474: the percent of its damage a repeated Divine Storm or Hammer of Wrath deals (Spell::m_customArg)
+struct SecondSunriseData
+{
+    float Pct = 0.0f;
+};
+
+// The enemies in the fight within `range` yards of `center`.
+static std::vector<Unit*> EnemiesWithin(Unit* paladin, WorldObject* center, float range)
+{
+    std::vector<Unit*> enemies;
+    auto check = [&](Unit* unit)
+    {
+        return unit->IsAlive() && unit->IsWithinDist(center, range) && paladin->IsValidAttackTarget(unit) && unit->IsInCombatWith(paladin);
+    };
+    Trinity::UnitListSearcher searcher(center, enemies, check);
+    Cell::VisitAllObjects(center, searcher, range + EXTRA_CELL_SEARCH_RADIUS);
+    return enemies;
+}
+
 // 53385 - Divine Storm
 class spell_pal_divine_storm : public SpellScript
 {
@@ -1415,23 +1440,27 @@ class spell_pal_divine_storm : public SpellScript
     }
 
     // Tempest of the Lightbringer 383396: "Divine Storm projects an additional wave of light, striking all enemies up to $s1 yds in
-    // front of you for $s2% of Divine Storm's damage." The wave is 224239 on each enemy Divine Storm hits in front of the paladin.
+    // front of you for $s2% of Divine Storm's damage."
     void TempestOfTheLightbringer() const
     {
         Unit* caster = GetCaster();
-        Unit* target = GetHitUnit();
         AuraEffect const* range = caster->GetAuraEffect(SPELL_PALADIN_TEMPEST_OF_THE_LIGHTBRINGER, EFFECT_0);
         AuraEffect const* pct = caster->GetAuraEffect(SPELL_PALADIN_TEMPEST_OF_THE_LIGHTBRINGER, EFFECT_1);
-        if (!range || !pct || !target || !caster->isInFront(target) || !caster->IsWithinDist(target, range->GetAmount()))
+        if (!range || !pct)
             return;
-        caster->CastSpell(target, SPELL_PALADIN_DIVINE_STORM_DAMAGE, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
-            .SetTriggeringSpell(GetSpell()).SetCustomArg(TempestOfTheLightbringerData{ .Pct = pct->GetAmount() }));
+        float percent = pct->GetAmount();
+        if (SecondSunriseData const* echo = std::any_cast<SecondSunriseData>(&GetSpell()->m_customArg))
+            ApplyPct(percent, echo->Pct);
+        for (Unit* target : EnemiesWithin(caster, caster, range->GetAmount()))
+            if (caster->isInFront(target))
+                caster->CastSpell(target, SPELL_PALADIN_DIVINE_STORM_DAMAGE, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
+                    .SetTriggeringSpell(GetSpell()).SetCustomArg(TempestOfTheLightbringerData{ .Pct = percent }));
     }
 
     void Register() override
     {
         OnCast += SpellCastFn(spell_pal_divine_storm::HandleOnCast);
-        AfterHit += SpellHitFn(spell_pal_divine_storm::TempestOfTheLightbringer);
+        AfterCast += SpellCastFn(spell_pal_divine_storm::TempestOfTheLightbringer);
         AfterHit += SpellHitFn(spell_pal_divine_storm::LogHit);
         CalcDamage += SpellCalcDamageFn(spell_pal_divine_storm::HandleDamage);
     }
@@ -1609,31 +1638,12 @@ class spell_pal_execution_sentence : public SpellScript
     }
 };
 
-// The aura sits on the enemy: the spell_proc row procs it on the damage the enemy takes, and only the paladin's own damage
-// (not the final hit 387113) adds eff1 percent of itself to the amount 387113 deals when the aura expires.
+// The sentenced enemy's aura holds what 387113 deals as it expires; the paladin's 1234189 adds to it.
 class spell_pal_execution_sentence_aura : public AuraScript
 {
-    bool Validate(SpellInfo const* spellInfo) override
+    bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_PALADIN_EXECUTION_SENTENCE_DAMAGE })
-            && ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } })
-            && spellInfo->GetEffect(EFFECT_1).IsAura();
-    }
-
-    bool CheckProc(ProcEventInfo& eventInfo)
-    {
-        DamageInfo const* damageInfo = eventInfo.GetDamageInfo();
-        if (!damageInfo || !damageInfo->GetDamage() || eventInfo.GetActor() != GetCaster())
-            return false;
-
-        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
-        return !spellInfo || spellInfo->Id != SPELL_PALADIN_EXECUTION_SENTENCE_DAMAGE;
-    }
-
-    void HandleProc(AuraEffect* aurEff, ProcEventInfo const& eventInfo) const
-    {
-        if (DamageInfo const* damageInfo = eventInfo.GetDamageInfo())
-            aurEff->ChangeAmount(aurEff->GetAmount() + CalculatePct(damageInfo->GetDamage(), GetEffect(EFFECT_1)->GetAmount()));
+        return ValidateSpellInfo({ SPELL_PALADIN_EXECUTION_SENTENCE_DAMAGE });
     }
 
     void AfterRemove(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/) const
@@ -1652,10 +1662,60 @@ class spell_pal_execution_sentence_aura : public AuraScript
 
     void Register() override
     {
-        DoCheckProc += AuraCheckProcFn(spell_pal_execution_sentence_aura::CheckProc);
-        OnEffectProc += AuraEffectProcFn(spell_pal_execution_sentence_aura::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
         AfterEffectRemove += AuraEffectRemoveFn(spell_pal_execution_sentence_aura::AfterRemove, EFFECT_0, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
     }
+};
+
+// 1234189 - Execution Sentence (on the paladin)
+// "After $d, they suffer $s2% of the Holy damage you dealt to all targets affected by the initial blast during that time": the paladin's
+// damage, physical apart, to every enemy that carries the blast's 1260251 adds eff1 percent of itself to the sentenced enemy's aura.
+class spell_pal_execution_sentence_gather : public AuraScript
+{
+    static constexpr uint32 SPELL_EXECUTION_SENTENCE = 343527;
+    static constexpr uint32 SPELL_EXECUTION_SENTENCE_BLAST = 1260251;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PALADIN_EXECUTION_SENTENCE_DAMAGE, SPELL_EXECUTION_SENTENCE_BLAST })
+            && ValidateSpellEffect({ { SPELL_EXECUTION_SENTENCE, EFFECT_1 } });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        DamageInfo const* damageInfo = eventInfo.GetDamageInfo();
+        Unit const* target = eventInfo.GetActionTarget();
+        if (!damageInfo || !damageInfo->GetDamage() || !target || (damageInfo->GetSchoolMask() & ~SPELL_SCHOOL_MASK_NORMAL) == 0)
+            return false;
+
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        return spellInfo && spellInfo->Id != SPELL_PALADIN_EXECUTION_SENTENCE_DAMAGE
+            && target->HasAura(SPELL_EXECUTION_SENTENCE_BLAST, GetTarget()->GetGUID());
+    }
+
+    void HandleProc(AuraEffect* /*aurEff*/, ProcEventInfo const& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* paladin = GetTarget();
+        if (_sentenced.IsEmpty())
+            for (Unit const* enemy : EnemiesWithin(paladin, paladin, 100.0f))
+                if (enemy->HasAura(SPELL_EXECUTION_SENTENCE, paladin->GetGUID()))
+                    _sentenced = enemy->GetGUID();
+
+        Unit* sentenced = ObjectAccessor::GetUnit(*paladin, _sentenced);
+        Aura* sentence = sentenced ? sentenced->GetAura(SPELL_EXECUTION_SENTENCE, paladin->GetGUID()) : nullptr;
+        if (!sentence || !sentence->GetEffect(EFFECT_0) || !sentence->GetEffect(EFFECT_1))
+            return;
+        AuraEffect* gathered = sentence->GetEffect(EFFECT_0);
+        gathered->ChangeAmount(gathered->GetAmount() + CalculatePct(eventInfo.GetDamageInfo()->GetDamage(), sentence->GetEffect(EFFECT_1)->GetAmount()));
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_pal_execution_sentence_gather::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_pal_execution_sentence_gather::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+
+    ObjectGuid _sentenced;
 };
 
 // 403530 - Punishment: "Successfully interrupting an enemy with Rebuke or Avenger's Shield casts an extra Blessed Hammer / Hammer of
@@ -2444,9 +2504,23 @@ class spell_pal_hammer_of_wrath : public SpellScript
             target ? target->GetName() : "none", target ? target->GetHealthPct() : 0.0f);
     }
 
+    // Blessed Champion 403010: effect 3 more targets, the nearest to the hammer's own; without the talent it strikes that one only
+    void LimitTargets(std::list<WorldObject*>& targets) const
+    {
+        static constexpr uint32 BlessedChampion = 403010;
+        Unit* primary = GetExplTargetUnit();
+        targets.remove(primary);
+        AuraEffect const* talent = GetCaster()->GetAuraEffect(BlessedChampion, EFFECT_3);
+        uint32 const count = GatheredHitRules::SecondaryTargets(uint32(targets.size()), talent ? talent->GetAmountAsInt() : 0);
+        if (primary)
+            targets.sort(Trinity::ObjectDistanceOrderPred(primary));
+        targets.resize(count);
+    }
+
     void Register() override
     {
         OnCast += SpellCastFn(spell_pal_hammer_of_wrath::HandleCast);
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_pal_hammer_of_wrath::LimitTargets, EFFECT_2, TARGET_UNIT_DEST_AREA_ENEMY);
     }
 };
 
@@ -5191,15 +5265,22 @@ class spell_pal_dawnlight_charges : public AuraScript
 // 255937 - Wake of Ashes
 class spell_pal_wake_of_ashes : public SpellScript
 {
+    static constexpr uint32 SPELL_PALADIN_AURORA = 439760;
+    static constexpr uint32 SPELL_PALADIN_AURORA_DIVINE_PURPOSE = 408458;
+
     bool Validate(SpellInfo const* /*spellEntry*/) override
     {
-        return ValidateSpellInfo({ SPELL_PALADIN_WAKE_OF_ASHES_STUN, SPELL_PALADIN_RADIANT_GLORY_AVENGING_WRATH, SPELL_PALADIN_RADIANT_GLORY_CRUSADE });
+        return ValidateSpellInfo({ SPELL_PALADIN_WAKE_OF_ASHES_STUN, SPELL_PALADIN_RADIANT_GLORY_AVENGING_WRATH, SPELL_PALADIN_RADIANT_GLORY_CRUSADE,
+            SPELL_PALADIN_AURORA_DIVINE_PURPOSE });
     }
 
     void HandleRadiantGlory() const
     {
         ApplyRadiantGloryAvengingWrath(GetCaster(), GetSpell());
         ApplyDawnlightCharges(GetCaster(), GetSpell());
+        // Aurora 439760: "After you cast Wake of Ashes, gain Divine Purpose."
+        if (GetCaster()->HasAura(SPELL_PALADIN_AURORA))
+            GetCaster()->CastSpell(GetCaster(), SPELL_PALADIN_AURORA_DIVINE_PURPOSE, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
     }
 
     void HandleHitTarget(SpellEffIndex /*effIndex*/) const
@@ -6353,6 +6434,180 @@ class spell_pal_endless_gleam : public SpellScript
     std::vector<ObjectGuid> _struck;
 };
 
+// 431380 - Dawnlight (damage)
+// Dawnlight: "$431581s1% of Dawnlight's damage radiates to nearby enemies": each tick strikes the other enemies around its target with
+// 431399. Sun's Avatar 431425: "You link to your Dawnlights within $s8 yds, causing $431911s1 Radiant damage to enemies that pass
+// through the beams": each tick strikes the enemies along the beam from the paladin with 431911.
+class spell_pal_dawnlight_damage : public AuraScript
+{
+    static constexpr uint32 SPELL_DAWNLIGHT_AREA = 431399;
+    static constexpr uint32 SPELL_DAWNLIGHT_AREA_VALUES = 431581;
+    static constexpr uint32 SPELL_SUNS_AVATAR = 431425;
+    static constexpr uint32 SPELL_SUNS_AVATAR_DAMAGE = 431911;
+    static constexpr float BEAM_REACH = 5.0f;       // the radius of Sun's Avatar 463075 around the paladin
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_DAWNLIGHT_AREA, SPELL_SUNS_AVATAR_DAMAGE })
+            && ValidateSpellEffect({ { SPELL_DAWNLIGHT_AREA_VALUES, EFFECT_0 }, { SPELL_SUNS_AVATAR, EFFECT_7 } });
+    }
+
+    void HandlePeriodic(AuraEffect const* aurEff) const
+    {
+        Unit* paladin = GetCaster();
+        Unit* target = GetTarget();
+        if (!paladin || !paladin->IsInMap(target))
+            return;
+
+        int32 const pct = sSpellMgr->AssertSpellInfo(SPELL_DAWNLIGHT_AREA_VALUES, GetCastDifficulty())->GetEffect(EFFECT_0).CalcValue(paladin);
+        int32 const tick = paladin->SpellDamageBonusDone(target, GetSpellInfo(), std::max(aurEff->GetAmountAsInt(), 0), DOT, aurEff->GetSpellEffectInfo(), 1,
+            nullptr, aurEff);
+        paladin->CastSpell(target->GetPosition(), SPELL_DAWNLIGHT_AREA, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringAura = aurEff,
+            .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, CalculatePct(tick, pct) } },
+            .CustomArg = target->GetGUID()
+        });
+
+        AuraEffect const* reach = paladin->GetAuraEffect(SPELL_SUNS_AVATAR, EFFECT_7);
+        if (!reach || !paladin->IsWithinDist(target, reach->GetAmount()))
+            return;
+        paladin->CastSpell(target->GetPosition(), SPELL_SUNS_AVATAR_DAMAGE, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringAura = aurEff
+        });
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_pal_dawnlight_damage::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE);
+    }
+
+public:
+    // Whether `unit` touches the beam from `paladin` to `end`.
+    static bool TouchesBeam(Unit const* paladin, Position const& end, WorldObject const* unit)
+    {
+        float const dx = end.GetPositionX() - paladin->GetPositionX();
+        float const dy = end.GetPositionY() - paladin->GetPositionY();
+        float const vx = unit->GetPositionX() - paladin->GetPositionX();
+        float const vy = unit->GetPositionY() - paladin->GetPositionY();
+        float const length2 = dx * dx + dy * dy;
+        float const along = length2 > 0.01f ? std::clamp((vx * dx + vy * dy) / length2, 0.0f, 1.0f) : 0.0f;
+        return std::hypot(vx - along * dx, vy - along * dy) <= BEAM_REACH + unit->GetCombatReach();
+    }
+};
+
+// 431399 - Dawnlight (area): the tick's own target took the tick
+class spell_pal_dawnlight_area : public SpellScript
+{
+    void FilterTargets(std::list<WorldObject*>& targets) const
+    {
+        if (ObjectGuid const* source = std::any_cast<ObjectGuid>(&GetSpell()->m_customArg))
+            targets.remove_if([source](WorldObject const* target) { return target->GetGUID() == *source; });
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_pal_dawnlight_area::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ENEMY);
+    }
+};
+
+// 431911 - Sun's Avatar: the enemies that touch the beam from the paladin to the Dawnlight
+class spell_pal_suns_avatar_damage : public SpellScript
+{
+    void SelectBeam(std::list<WorldObject*>& targets) const
+    {
+        Unit* paladin = GetCaster();
+        WorldLocation const* end = GetExplTargetDest();
+        if (!end)
+            return;
+        targets.clear();
+        for (Unit* enemy : EnemiesWithin(paladin, paladin, paladin->GetExactDist2d(*end) + 10.0f))
+            if (spell_pal_dawnlight_damage::TouchesBeam(paladin, *end, enemy))
+                targets.push_back(enemy);
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_pal_suns_avatar_damage::SelectBeam, EFFECT_0, TARGET_UNIT_RECT_CASTER_TO_DEST_ENEMY);
+    }
+};
+
+// 53385 - Divine Storm, 24275 / 1279408 - Hammer of Wrath
+// Sun Sear 431413: "Hammer of Wrath and Divine Storm critical strikes cause the target to burn for an additional $431414o1 Radiant damage."
+// Second Sunrise 431474: "Divine Storm and Hammer of Wrath have a $s1% chance to cast again at $s2% effectiveness."
+class spell_pal_herald_strikes : public SpellScript
+{
+    static constexpr uint32 SPELL_SUN_SEAR = 431413;
+    static constexpr uint32 SPELL_SUN_SEAR_DAMAGE = 431414;
+    static constexpr uint32 SPELL_SECOND_SUNRISE = 431474;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SUN_SEAR, SPELL_SUN_SEAR_DAMAGE }) && ValidateSpellEffect({ { SPELL_SECOND_SUNRISE, EFFECT_1 } });
+    }
+
+    void HandleDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit const* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (SecondSunriseData const* echo = std::any_cast<SecondSunriseData>(&GetSpell()->m_customArg))
+            ApplyPct(pctMod, echo->Pct);
+    }
+
+    void HandleHit() const
+    {
+        Unit* target = GetHitUnit();
+        if (target && target != GetCaster() && target->IsAlive() && IsHitCrit() && GetCaster()->HasAura(SPELL_SUN_SEAR))
+            GetCaster()->CastSpell(target, SPELL_SUN_SEAR_DAMAGE, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        AuraEffect const* chance = caster->GetAuraEffect(SPELL_SECOND_SUNRISE, EFFECT_0);
+        AuraEffect const* pct = caster->GetAuraEffect(SPELL_SECOND_SUNRISE, EFFECT_1);
+        if (!chance || !pct || std::any_cast<SecondSunriseData>(&GetSpell()->m_customArg) || !roll_chance(chance->GetAmount()))
+            return;
+        Unit* target = GetExplTargetUnit() ? GetExplTargetUnit() : caster;
+        caster->CastSpell(target, GetSpellInfo()->Id, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell())
+            .SetCustomArg(SecondSunriseData{ .Pct = float(pct->GetAmount()) }));
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_pal_herald_strikes::HandleDamage);
+        AfterHit += SpellHitFn(spell_pal_herald_strikes::HandleHit);
+        AfterCast += SpellCastFn(spell_pal_herald_strikes::HandleAfterCast);
+    }
+};
+
+// 446663 - Burn to Ash
+// "When Truth's Wake critically strikes, its duration is extended by $s1 sec." The spell_proc row procs it on Truth's Wake 403695's critical ticks.
+class spell_pal_burn_to_ash : public AuraScript
+{
+    static constexpr uint32 SPELL_TRUTHS_WAKE = 403695;
+
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        return eventInfo.GetSpellInfo() && eventInfo.GetSpellInfo()->Id == SPELL_TRUTHS_WAKE;
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo const& eventInfo) const
+    {
+        Unit* target = eventInfo.GetActionTarget();
+        if (Aura* burn = target ? target->GetAura(SPELL_TRUTHS_WAKE, GetTarget()->GetGUID()) : nullptr; burn && burn->GetDuration() > 0)
+            PaladinHeraldOfTheSun::ExtendAura(burn, aurEff->GetAmountAsInt() * IN_MILLISECONDS);
+    }
+
+    static void HandlePlaceholder(AuraScript const&, AuraEffect const* /*aurEff*/, ProcEventInfo const& /*eventInfo*/) { }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_pal_burn_to_ash::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_pal_burn_to_ash::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+        OnEffectProc += AuraEffectProcFn(spell_pal_burn_to_ash::HandlePlaceholder, EFFECT_1, SPELL_AURA_DUMMY);
+    }
+};
+
 // 24275 - Hammer of Wrath
 // Walk Into Light 1263782 (Herald of the Sun, Retribution): "During Avenging Wrath, Hammer of Wrath casts Blade of Justice at
 // $s3% effectiveness." The talent is a dummy aura: a Hammer of Wrath cast during the wings casts Blade of Justice at its target,
@@ -7379,6 +7634,11 @@ void AddSC_paladin_spell_scripts()
 {
     RegisterSpellScript(spell_pal_cleanse);
     RegisterSpellScript(spell_pal_endless_gleam);
+    RegisterSpellScript(spell_pal_dawnlight_damage);
+    RegisterSpellScript(spell_pal_dawnlight_area);
+    RegisterSpellScript(spell_pal_suns_avatar_damage);
+    RegisterSpellScript(spell_pal_herald_strikes);
+    RegisterSpellScript(spell_pal_burn_to_ash);
     RegisterSpellScript(spell_pal_walk_into_light_hammer);
     RegisterSpellScript(spell_pal_walk_into_light_wings);
     RegisterSpellScript(spell_pal_blessing_of_anshe);
@@ -7422,6 +7682,7 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_word_of_glory);
     RegisterSpellScript(spell_pal_guided_prayer);
     RegisterSpellAndAuraScriptPair(spell_pal_execution_sentence, spell_pal_execution_sentence_aura);
+    RegisterSpellScript(spell_pal_execution_sentence_gather);
     RegisterSpellScript(spell_pal_expurgation);
     RegisterSpellScript(spell_pal_eye_for_an_eye);
     RegisterSpellScript(spell_pal_final_verdict);

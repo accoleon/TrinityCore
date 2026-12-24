@@ -26,6 +26,7 @@
 #include "AreaTriggerAI.h"
 #include "CellImpl.h"
 #include "Containers.h"
+#include "GatheredHitRules.h"
 #include "GridNotifiersImpl.h"
 #include "BloodDeathKnightRules.h"
 #include "GameTime.h"
@@ -1579,6 +1580,19 @@ class spell_dk_heartbreaker : public SpellScript
     }
 };
 
+// Breath of Sindragosa 1249658: "Consuming Killing Machine or Rime increases the duration by" effect 2 milliseconds.
+static void ExtendBreathOfSindragosa(Unit* caster, int32 consumed)
+{
+    static constexpr uint32 BreathOfSindragosa = 1249658;
+    Aura* breath = caster->GetAura(BreathOfSindragosa, caster->GetGUID());
+    AuraEffect const* extension = breath ? breath->GetEffect(EFFECT_2) : nullptr;
+    if (!extension)
+        return;
+    int32 const ms = extension->GetAmountAsInt() * consumed;
+    breath->SetMaxDuration(breath->GetMaxDuration() + ms);
+    breath->SetDuration(breath->GetDuration() + ms);
+}
+
 // 49184 - Howling Blast
 class spell_dk_howling_blast : public SpellScript
 {
@@ -1592,6 +1606,56 @@ class spell_dk_howling_blast : public SpellScript
     static constexpr uint32 BindInDarkness = 440031;
     static constexpr uint32 FrostboundWill = 1238680;
     static constexpr uint32 EmpowerRuneWeapon = 47568;
+    static constexpr uint32 Everfrost = 376938;
+    static constexpr uint32 CryogenicChamber = 456237;
+    static constexpr uint32 CryogenicChamberBuff = 456370;
+
+    void GatherDamage()
+    {
+        if (!_rime)
+            return;
+        if (AuraEffect const* times = GetCaster()->GetAuraEffect(CryogenicChamber, EFFECT_1))
+        {
+            Aura const* buff = GetCaster()->GetAura(CryogenicChamberBuff, GetCaster()->GetGUID());
+            if (!GatheredHitRules::GathersHit(buff ? buff->GetCharges() : 0, _gathered, times->GetAmountAsInt()))
+                return;
+            ++_gathered;
+            _dealt += GetHitDamage();
+        }
+    }
+
+    // Cryogenic Chamber: effect 0 percent of a Rime empowered Howling Blast's hit goes into the next Remorseless Winter, for up to effect 1
+    // hits (the buff's charges count them)
+    void HandleRimeConsumed() const
+    {
+        if (!_rime)
+            return;
+        Unit* caster = GetCaster();
+        ExtendBreathOfSindragosa(caster, 1);
+
+        AuraEffect const* pct = caster->GetAuraEffect(CryogenicChamber, EFFECT_0);
+        if (!pct)
+            return;
+        Aura* buff = caster->GetAura(CryogenicChamberBuff, caster->GetGUID());
+        if (!_gathered)
+        {
+            if (buff)
+                buff->RefreshDuration();
+            return;
+        }
+        uint8 const gatheredBefore = buff ? buff->GetCharges() : 0;
+        if (!buff)
+        {
+            caster->CastSpell(caster, CryogenicChamberBuff, TRIGGERED_FULL_MASK);
+            buff = caster->GetAura(CryogenicChamberBuff, caster->GetGUID());
+        }
+        AuraEffect* gathered = buff ? buff->GetEffect(EFFECT_0) : nullptr;
+        if (!gathered)
+            return;
+        buff->SetCharges(uint8(gatheredBefore + _gathered));
+        gathered->ChangeAmount(gathered->GetAmount() + CalculatePct(_dealt, pct->GetAmount()));
+        buff->RefreshDuration();
+    }
 
     void HandleFrostFever(SpellEffIndex /*effIndex*/)
     {
@@ -1607,8 +1671,15 @@ class spell_dk_howling_blast : public SpellScript
     // Icebreaker and Bind in Darkness (Frost, effect 3): a Rime empowered Howling Blast deals more damage to its primary target
     void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit* victim, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
     {
-        if (!_rime || victim != GetExplTargetUnit())
+        if (!_rime)
             return;
+        if (victim != GetExplTargetUnit())
+        {
+            // Everfrost: a Rime empowered Howling Blast deals more damage to its secondary targets
+            if (AuraEffect const* everfrost = GetCaster()->GetAuraEffect(Everfrost, EFFECT_1))
+                AddPct(pctMod, everfrost->GetAmount());
+            return;
+        }
         if (AuraEffect const* icebreaker = GetCaster()->GetAuraEffect(Icebreaker, EFFECT_0))
             AddPct(pctMod, icebreaker->GetAmount());
         if (!GetCaster()->HasAura(SPELL_DK_BLOOD))
@@ -1632,6 +1703,8 @@ class spell_dk_howling_blast : public SpellScript
 
     void Register() override
     {
+        AfterHit += SpellHitFn(spell_dk_howling_blast::GatherDamage);
+        AfterCast += SpellCastFn(spell_dk_howling_blast::HandleRimeConsumed);
         AfterCast += SpellCastFn(spell_dk_howling_blast::HandleFrostboundWill);
         BeforeCast += SpellCastFn(spell_dk_howling_blast::CheckRime);
         CalcDamage += SpellCalcDamageFn(spell_dk_howling_blast::CalculateDamage);
@@ -1639,6 +1712,8 @@ class spell_dk_howling_blast : public SpellScript
     }
 
     bool _rime = false;
+    int64 _dealt = 0;
+    uint32 _gathered = 0;
 };
 
 // Called by 45524 - Chains of Ice
@@ -3703,6 +3778,39 @@ struct at_dk_death_and_decay : AreaTriggerAI
     }
 };
 
+// The enemies in the fight within a band in front of `caster`: `length` yards long, `halfWidth` yards to each side.
+static std::vector<Unit*> EnemiesInBand(Unit* caster, float length, float halfWidth)
+{
+    float const dx = std::cos(caster->GetOrientation());
+    float const dy = std::sin(caster->GetOrientation());
+    std::vector<Unit*> enemies;
+    auto check = [&](Unit* unit)
+    {
+        if (!unit->IsAlive() || !caster->IsValidAttackTarget(unit) || !unit->IsInCombatWith(caster))
+            return false;
+        float const vx = unit->GetPositionX() - caster->GetPositionX();
+        float const vy = unit->GetPositionY() - caster->GetPositionY();
+        float const along = vx * dx + vy * dy;
+        return along >= -unit->GetCombatReach() && along <= length + unit->GetCombatReach()
+            && std::fabs(vx * dy - vy * dx) <= halfWidth + unit->GetCombatReach();
+    };
+    Trinity::UnitListSearcher searcher(caster, enemies, check);
+    Cell::VisitAllObjects(caster, searcher, length + halfWidth);
+    return enemies;
+}
+
+// The enemy a spell without a unit target is used on: its explicit target, else the caster's attack target, else the selected one.
+static Unit* AimedEnemy(Unit* caster, Unit* explicitTarget)
+{
+    if (explicitTarget)
+        return explicitTarget;
+    if (Unit* victim = caster->GetVictim())
+        return victim;
+    Player const* player = caster->ToPlayer();
+    Unit* selected = player ? player->GetSelectedUnit() : nullptr;
+    return selected && caster->IsValidAttackTarget(selected) ? selected : nullptr;
+}
+
 namespace DeathbringerReapersMark
 {
     static constexpr uint32 Explosion          = 436304;
@@ -3952,6 +4060,25 @@ class spell_dk_reapers_mark_explosion : public SpellScript
         SetHitDamage(damage);
     }
 
+    // Soul Rupture 437161: "When Reaper's Mark explodes, it deals" effect 0 (Blood) or 1 percent "of the damage dealt to nearby enemies"
+    void HandleSoulRupture() const
+    {
+        static constexpr uint32 SoulRupture = 437161;
+        static constexpr uint32 SoulRuptureDamage = 439594;
+
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        AuraEffect const* pct = caster->GetAuraEffect(SoulRupture, caster->HasAura(SPELL_DK_BLOOD) ? EFFECT_0 : EFFECT_1);
+        if (!pct || !target || GetHitDamage() <= 0)
+            return;
+        caster->CastSpell(target, SoulRuptureDamage, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell(),
+            .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, int32(CalculatePct(GetHitDamage(), pct->GetAmount())) } },
+            .CustomArg = target->GetGUID()
+        });
+    }
+
     // Swift and Painful: when Soul Rupture strikes no enemy (none near the marked target), the explosion grants Strength
     void HandleSwiftAndPainful() const
     {
@@ -3983,6 +4110,7 @@ class spell_dk_reapers_mark_explosion : public SpellScript
     {
         OnEffectLaunchTarget += SpellEffectFn(spell_dk_reapers_mark_explosion::FilterEffect, EFFECT_ALL, SPELL_EFFECT_SCHOOL_DAMAGE);
         OnEffectHitTarget += SpellEffectFn(spell_dk_reapers_mark_explosion::ScaleDamage, EFFECT_ALL, SPELL_EFFECT_SCHOOL_DAMAGE);
+        AfterHit += SpellHitFn(spell_dk_reapers_mark_explosion::HandleSoulRupture);
         AfterCast += SpellCastFn(spell_dk_reapers_mark_explosion::HandleSwiftAndPainful);
     }
 };
@@ -4016,7 +4144,7 @@ class spell_dk_reapers_mark_exterminate : public SpellScript
     }
 };
 
-// 49020 - Obliterate: an Exterminate stack calls the two scythes on the target
+// 49020 - Obliterate, 207230 - Frostscythe: an Exterminate stack calls the two scythes on the target
 class spell_dk_obliterate_exterminate : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -4033,7 +4161,7 @@ class spell_dk_obliterate_exterminate : public SpellScript
     {
         Unit* caster = GetCaster();
         Aura* buff = caster->GetAura(DeathbringerReapersMark::ExterminateBuff, caster->GetGUID());
-        Unit* target = GetExplTargetUnit();
+        Unit* target = AimedEnemy(caster, GetExplTargetUnit());
         if (!buff || !target)
             return;
         ObjectGuid const targetGuid = target->GetGUID();
@@ -4113,19 +4241,16 @@ namespace FrostKillingMachine
     // Arctic Assault fires its Glacial Advance 500 ms after the stacks are consumed (SimulationCraft consume_killing_machine)
     static constexpr Milliseconds ArcticAssaultDelay = 500ms;
 
-    // Arctic Assault: a Glacial Advance through the target at effect 0 percent effectiveness for each stack consumed
-    static void FireArcticAssault(Unit* caster, ObjectGuid const& targetGuid, uint8 stacks)
+    // Arctic Assault: a Glacial Advance at effect 0 percent effectiveness for each stack consumed
+    static void FireArcticAssault(Unit* caster, uint8 stacks)
     {
         AuraEffect const* arcticAssault = caster->GetAuraEffect(ArcticAssault, EFFECT_0);
-        if (!arcticAssault || targetGuid.IsEmpty())
+        if (!arcticAssault)
             return;
         float const effectiveness = arcticAssault->GetAmount() / 100.0f * stacks;
-        caster->m_Events.AddEventAtOffset([caster, targetGuid, effectiveness]()
+        caster->m_Events.AddEventAtOffset([caster, effectiveness]()
         {
-            Unit* target = ObjectAccessor::GetUnit(*caster, targetGuid);
-            if (!target || !target->IsAlive())
-                return;
-            caster->CastSpell(target->GetPosition(), GlacialAdvanceDamage, CastSpellExtraArgsInit{
+            caster->CastSpell(caster->GetPosition(), GlacialAdvanceDamage, CastSpellExtraArgsInit{
                 .TriggerFlags = TRIGGERED_FULL_MASK,
                 .CustomArg = effectiveness
             });
@@ -4133,7 +4258,7 @@ namespace FrostKillingMachine
     }
 
     // Every stack goes at once (Killing Streak); one Bonegrinder step and one Murderous Efficiency roll per stack.
-    static void Consume(Unit* caster, ObjectGuid const& targetGuid)
+    static void Consume(Unit* caster)
     {
         Aura* killingMachine = caster->GetAura(KillingMachine, caster->GetGUID());
         if (!killingMachine)
@@ -4141,7 +4266,8 @@ namespace FrostKillingMachine
         uint8 const stacks = killingMachine->GetStackAmount();
         killingMachine->Remove();
 
-        FireArcticAssault(caster, targetGuid, stacks);
+        FireArcticAssault(caster, stacks);
+        ExtendBreathOfSindragosa(caster, stacks);
 
         CastSpellExtraArgs const args(TRIGGERED_FULL_MASK);
         if (caster->HasAura(KillingStreakTalent))
@@ -4219,9 +4345,7 @@ class spell_dk_killing_machine_consume : public SpellScript
         Unit* caster = GetCaster();
         if (!caster->HasAura(FrostKillingMachine::KillingMachine, caster->GetGUID()))
             return;
-        Unit const* target = GetExplTargetUnit();
-        ObjectGuid const targetGuid = target ? target->GetGUID() : ObjectGuid::Empty;
-        caster->m_Events.AddEventAtOffset([caster, targetGuid]() { FrostKillingMachine::Consume(caster, targetGuid); }, FrostKillingMachine::ConsumeDelay);
+        caster->m_Events.AddEventAtOffset([caster]() { FrostKillingMachine::Consume(caster); }, FrostKillingMachine::ConsumeDelay);
     }
 
     void Register() override
@@ -4230,10 +4354,43 @@ class spell_dk_killing_machine_consume : public SpellScript
     }
 };
 
-// 195975 - Glacial Advance (damage): applies Razorice to each enemy it strikes; fired by Arctic Assault it deals the
-// effectiveness passed as the cast's custom argument
+// 194913 - Glacial Advance: a dummy; its spikes are one 195975 in front of the caster
+class spell_dk_glacial_advance : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ FrostKillingMachine::GlacialAdvanceDamage });
+    }
+
+    void HandleAfterCast() const
+    {
+        GetCaster()->CastSpell(GetCaster()->GetPosition(), FrostKillingMachine::GlacialAdvanceDamage, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dk_glacial_advance::HandleAfterCast);
+    }
+};
+
+// 195975 - Glacial Advance (damage): strikes each enemy the spikes pass once and applies Razorice to it; fired by Arctic Assault it
+// deals the effectiveness passed as the cast's custom argument
 class spell_dk_glacial_advance_damage : public SpellScript
 {
+    // the spikes' way: no client data holds it (the damage's own radius is one spike's)
+    static constexpr float SpikesLength = 30.0f;
+    static constexpr float SpikesHalfWidth = 8.0f;
+
+    void SelectAdvance(std::list<WorldObject*>& targets) const
+    {
+        targets.clear();
+        for (Unit* enemy : EnemiesInBand(GetCaster(), SpikesLength, SpikesHalfWidth))
+            targets.push_back(enemy);
+    }
+
     static constexpr uint32 Razorice = 51714;
 
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -4257,6 +4414,7 @@ class spell_dk_glacial_advance_damage : public SpellScript
 
     void Register() override
     {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_dk_glacial_advance_damage::SelectAdvance, EFFECT_0, TARGET_UNIT_DEST_AREA_ENEMY);
         CalcDamage += SpellCalcDamageFn(spell_dk_glacial_advance_damage::CalculateDamage);
         OnEffectHitTarget += SpellEffectFn(spell_dk_glacial_advance_damage::HandleRazorice, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
     }
@@ -4310,6 +4468,23 @@ class spell_dk_killing_machine_talent : public AuraScript
     void Register() override
     {
         DoCheckProc += AuraCheckProcFn(spell_dk_killing_machine_talent::CheckProc);
+    }
+};
+
+// 1296652 - Death Knight Frost 12.1 Class Set 2pc: "Each time Remorseless Winter damages at least 1 enemy, gain Freezing Tempest"
+class spell_dk_freezing_tempest : public AuraScript
+{
+    static constexpr uint32 RemorselessWinterDamage = 196771;
+
+    bool CheckProc(ProcEventInfo const& eventInfo) const
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        return spellInfo && spellInfo->Id == RemorselessWinterDamage;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_dk_freezing_tempest::CheckProc);
     }
 };
 
@@ -4567,11 +4742,17 @@ class spell_dk_obliterate_physical_frost : public SpellScript
 class spell_dk_frostwyrms_fury : public SpellScript
 {
     static constexpr uint32 SPELL_DK_FROSTWYRMS_FURY_DAMAGE = 279303;
+    static constexpr uint32 SPELL_DK_FROSTWYRMS_FURY_RECALL = 1265384;
+    static constexpr uint32 SPELL_DK_CHOSEN_OF_FROSTBROOD = 1265637;
+    static constexpr uint32 SPELL_DK_CHOSEN_OF_FROSTBROOD_HASTE = 1265630;
+    static constexpr uint32 SPELL_DK_CHOSEN_OF_FROSTBROOD_RECALL = 1265639;
+    static constexpr uint32 SPELL_DK_CHOSEN_OF_FROSTBROOD_DELAY = 1265640;
     static constexpr float BAND_WIDTH = 8.0f;
 
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_DK_FROSTWYRMS_FURY_DAMAGE });
+        return ValidateSpellInfo({ SPELL_DK_FROSTWYRMS_FURY_DAMAGE, SPELL_DK_CHOSEN_OF_FROSTBROOD_HASTE, SPELL_DK_CHOSEN_OF_FROSTBROOD_RECALL,
+            SPELL_DK_CHOSEN_OF_FROSTBROOD_DELAY });
     }
 
     void Breathe(SpellEffIndex effIndex)
@@ -4597,14 +4778,289 @@ class spell_dk_frostwyrms_fury : public SpellScript
         Trinity::UnitListSearcher searcher(caster, units, check);
         Cell::VisitAllObjects(caster, searcher, length + BAND_WIDTH);
 
-        CastSpellExtraArgs args = CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell());
+        // Chosen of Frostbrood 1265637: the recalled frostwyrm 1265384 breathes at effect 1 percent, and the first one can be recalled
+        AuraEffect const* recall = caster->GetAuraEffect(SPELL_DK_CHOSEN_OF_FROSTBROOD, EFFECT_1);
+        bool const recalled = GetSpellInfo()->Id == SPELL_DK_FROSTWYRMS_FURY_RECALL;
+        float const effectiveness = recalled && recall ? recall->GetAmount() / 100.0f : 1.0f;
+        CastSpellExtraArgs args = CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()).SetCustomArg(effectiveness);
         for (Unit* unit : units)
             caster->CastSpell(unit, SPELL_DK_FROSTWYRMS_FURY_DAMAGE, args);
+
+        if (!recall)
+            return;
+        CastSpellExtraArgs haste(TRIGGERED_FULL_MASK);
+        haste.AddSpellMod(SPELLVALUE_DURATION, int32(sSpellMgr->AssertSpellInfo(SPELL_DK_CHOSEN_OF_FROSTBROOD_HASTE, GetCastDifficulty())->GetMaxDuration() * effectiveness));
+        caster->CastSpell(caster, SPELL_DK_CHOSEN_OF_FROSTBROOD_HASTE, haste);
+        if (recalled)
+            caster->RemoveAurasDueToSpell(SPELL_DK_CHOSEN_OF_FROSTBROOD_RECALL, caster->GetGUID());
+        else
+            caster->m_Events.AddEventAtOffset([caster]() { caster->CastSpell(caster, SPELL_DK_CHOSEN_OF_FROSTBROOD_RECALL, TRIGGERED_FULL_MASK); },
+                Milliseconds(sSpellMgr->AssertSpellInfo(SPELL_DK_CHOSEN_OF_FROSTBROOD_DELAY, GetCastDifficulty())->GetMaxDuration()));
     }
 
     void Register() override
     {
         OnEffectHit += SpellEffectFn(spell_dk_frostwyrms_fury::Breathe, EFFECT_0, SPELL_EFFECT_CREATE_AREATRIGGER);
+    }
+};
+
+// 279303 - Frostwyrm's Fury (damage): the effectiveness of the frostwyrm that breathes, the cast's custom argument
+class spell_dk_frostwyrms_fury_damage : public SpellScript
+{
+    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (float const* effectiveness = std::any_cast<float>(&GetSpell()->m_customArg))
+            pctMod *= *effectiveness;
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_dk_frostwyrms_fury_damage::CalculateDamage);
+    }
+};
+
+// 51271 - Pillar of Frost: effects 4 to 7 (Remorseless Winter's damage and radius, the slower movement) are the PvP talent Death's Cold
+// Embrace 1218603's
+class spell_dk_pillar_of_frost_cold_embrace : public AuraScript
+{
+    static constexpr uint32 DeathsColdEmbrace = 1218603;
+
+    void CalcAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/) const
+    {
+        Unit const* owner = GetUnitOwner();
+        if (!owner || !owner->HasAura(DeathsColdEmbrace))
+            amount = 0;
+    }
+
+    void Register() override
+    {
+        for (SpellEffIndex effIndex : { EFFECT_4, EFFECT_5, EFFECT_6, EFFECT_7 })
+            DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_dk_pillar_of_frost_cold_embrace::CalcAmount, effIndex, SPELL_AURA_ANY);
+    }
+};
+
+// 194912 - Gathering Storm: "Each Rune spent during Remorseless Winter increases its damage by $211805s1%, and extends its duration by
+// ${$m1/10}.1 sec."
+class spell_dk_gathering_storm : public AuraScript
+{
+    static constexpr uint32 GatheringStormBuff = 211805;
+    static constexpr uint32 RemorselessWinter = 196770;
+    static constexpr uint32 FrozenDominionWinter = 1233152;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ GatheringStormBuff });
+    }
+
+    static int32 RunesSpent(ProcEventInfo const& eventInfo)
+    {
+        Spell const* procSpell = eventInfo.GetProcSpell();
+        return procSpell ? procSpell->GetPowerTypeCostAmount(POWER_RUNES).value_or(0) : 0;
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        Unit const* caster = GetTarget();
+        return RunesSpent(eventInfo) > 0 && (caster->HasAura(RemorselessWinter, caster->GetGUID()) || caster->HasAura(FrozenDominionWinter, caster->GetGUID()));
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo const& eventInfo) const
+    {
+        Unit* caster = GetTarget();
+        int32 const runes = RunesSpent(eventInfo);
+        int32 left = 0;
+        for (uint32 winterId : { RemorselessWinter, FrozenDominionWinter })
+        {
+            Aura* winter = caster->GetAura(winterId, caster->GetGUID());
+            if (!winter)
+                continue;
+            int32 const ms = int32(aurEff->GetAmount() * 100.0f) * runes;
+            winter->SetMaxDuration(winter->GetMaxDuration() + ms);
+            winter->SetDuration(winter->GetDuration() + ms);
+            left = std::max(left, winter->GetDuration());
+        }
+        for (int32 rune = 0; rune < runes; ++rune)
+            caster->CastSpell(caster, GatheringStormBuff, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringAura(aurEff));
+        if (Aura* storm = caster->GetAura(GatheringStormBuff, caster->GetGUID()))
+        {
+            storm->SetMaxDuration(std::max(storm->GetMaxDuration(), left));
+            storm->SetDuration(left);
+        }
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_dk_gathering_storm::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_dk_gathering_storm::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 456238 - Hyperpyrexia: "Your Runic Power spending abilities have a chance to additionally deal $s1% of the damage dealt over 4 sec."
+// Frost Strike's, Glacial Advance's and Breath of Sindragosa's hits roll the talent's proc chance (SimulationCraft hypopyrexia).
+class spell_dk_hyperpyrexia : public AuraScript
+{
+    static constexpr uint32 HyperpyrexiaDamage = 458169;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ HyperpyrexiaDamage });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        static constexpr uint32 Spenders[] = { 49143, 222026, 66196, 325464, 195975, 155166 };
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        return spellInfo && std::ranges::find(Spenders, spellInfo->Id) != std::ranges::end(Spenders)
+            && eventInfo.GetDamageInfo() && eventInfo.GetDamageInfo()->GetDamage() && eventInfo.GetActionTarget();
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo const& eventInfo) const
+    {
+        SpellInfo const* burn = sSpellMgr->AssertSpellInfo(HyperpyrexiaDamage, GetCastDifficulty());
+        int32 const ticks = std::max<int32>(burn->GetMaxDuration() / std::max<int32>(burn->GetEffect(EFFECT_0).ApplyAuraPeriod, 1), 1);
+        int32 amount = int32(CalculatePct(eventInfo.GetDamageInfo()->GetDamage(), aurEff->GetAmount()) / ticks);
+        // what the running burn still holds joins the new one
+        if (AuraEffect const* running = eventInfo.GetActionTarget()->GetAuraEffect(HyperpyrexiaDamage, EFFECT_0, GetTarget()->GetGUID()))
+            amount += int32(running->GetAmount() * running->GetRemainingTicks() / ticks);
+        GetTarget()->CastSpell(eventInfo.GetActionTarget(), HyperpyrexiaDamage, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringAura = aurEff,
+            .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, amount } }
+        });
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_dk_hyperpyrexia::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_dk_hyperpyrexia::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 155166 - Breath of Sindragosa (tick): a secondary target takes 20% less than the first (SimulationCraft breath_of_sindragosa_tick_t)
+class spell_dk_breath_of_sindragosa_tick : public SpellScript
+{
+    static constexpr float SecondaryTarget = 0.8f;
+
+    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit* victim, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (victim != AimedEnemy(GetCaster(), GetExplTargetUnit()))
+            pctMod *= SecondaryTarget;
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_dk_breath_of_sindragosa_tick::CalculateDamage);
+    }
+};
+
+// 439843 - Reaper's Mark
+// Wave of Souls 439851: "Reaper's Mark sends forth bursts of Shadowfrost energy and back, dealing Shadowfrost damage both ways to all enemies
+// caught in its path."
+class spell_dk_reapers_mark_wave_of_souls : public SpellScript
+{
+    static constexpr uint32 WaveOfSouls = 439851;
+    static constexpr uint32 WaveOfSoulsDamage = 435802;
+    // no client data holds the wave's way
+    static constexpr float WaveLength = 20.0f;
+    static constexpr float WaveHalfWidth = 8.0f;
+    static constexpr Milliseconds ReturnDelay = 1s;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WaveOfSoulsDamage });
+    }
+
+    static void Strike(Unit* caster, bool back)
+    {
+        for (Unit* enemy : EnemiesInBand(caster, WaveLength, WaveHalfWidth))
+            caster->CastSpell(enemy, WaveOfSoulsDamage, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK, .CustomArg = back });
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        if (!caster->HasAura(WaveOfSouls))
+            return;
+        Strike(caster, false);
+        caster->m_Events.AddEventAtOffset([caster]() { Strike(caster, true); }, ReturnDelay);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dk_reapers_mark_wave_of_souls::HandleAfterCast);
+    }
+};
+
+// 435802 - Wave of Souls: "critical strikes cause enemies to take $443404s1% increased Shadowfrost damage, and it is always a critical
+// strike on its way back"
+class spell_dk_wave_of_souls_damage : public SpellScript
+{
+    static constexpr uint32 WaveOfSoulsDebuff = 443404;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WaveOfSoulsDebuff });
+    }
+
+    void CalcCritChance(Unit const* /*victim*/, float& critChance) const
+    {
+        if (bool const* back = std::any_cast<bool>(&GetSpell()->m_customArg); back && *back)
+            critChance = 100.0f;
+    }
+
+    void HandleHit() const
+    {
+        if (IsHitCrit() && GetHitUnit()->IsAlive())
+            GetCaster()->CastSpell(GetHitUnit(), WaveOfSoulsDebuff, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
+    }
+
+    void Register() override
+    {
+        OnCalcCritChance += SpellOnCalcCritChanceFn(spell_dk_wave_of_souls_damage::CalcCritChance);
+        AfterHit += SpellHitFn(spell_dk_wave_of_souls_damage::HandleHit);
+    }
+};
+
+// 439594 - Soul Rupture: the marked target took the explosion
+class spell_dk_soul_rupture : public SpellScript
+{
+    void FilterTargets(std::list<WorldObject*>& targets) const
+    {
+        if (ObjectGuid const* marked = std::any_cast<ObjectGuid>(&GetSpell()->m_customArg))
+            targets.remove_if([marked](WorldObject const* target) { return target->GetGUID() == *marked; });
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_dk_soul_rupture::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ENEMY);
+    }
+};
+
+// 196770, 1233152 - Remorseless Winter: Cryogenic Chamber 456237 releases what the Howling Blasts gathered
+class spell_dk_remorseless_winter_cryogenic_chamber : public SpellScript
+{
+    static constexpr uint32 CryogenicChamberBuff = 456370;
+    static constexpr uint32 CryogenicChamberDamage = 456371;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ CryogenicChamberBuff, CryogenicChamberDamage });
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        AuraEffect const* gathered = caster->GetAuraEffect(CryogenicChamberBuff, EFFECT_0, caster->GetGUID());
+        if (!gathered || gathered->GetAmountAsInt() <= 0)
+            return;
+        int32 const damage = gathered->GetAmountAsInt();
+        caster->RemoveAurasDueToSpell(CryogenicChamberBuff, caster->GetGUID());
+        caster->CastSpell(caster, CryogenicChamberDamage, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellMod(SPELLVALUE_BASE_POINT0, damage));
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dk_remorseless_winter_cryogenic_chamber::HandleAfterCast);
     }
 };
 
@@ -5949,6 +6405,7 @@ void AddSC_deathknight_spell_scripts()
 {
     RegisterSpellScript(spell_dk_frostwyrms_fury);
     RegisterSpellScript(spell_dk_icy_death_torrent);
+    RegisterSpellScript(spell_dk_freezing_tempest);
     RegisterSpellScript(spell_dk_reapers_mark_aura);
     RegisterSpellScript(spell_dk_reapers_mark_explosion);
     RegisterSpellScript(spell_dk_reapers_mark_exterminate);
@@ -5965,7 +6422,17 @@ void AddSC_deathknight_spell_scripts()
     RegisterSpellScript(spell_dk_obliterate_physical_frost);
     RegisterSpellScript(spell_dk_deathbringer_spec_damage);
     RegisterSpellScript(spell_dk_exterminate_killing_machine);
+    RegisterSpellScript(spell_dk_glacial_advance);
     RegisterSpellScript(spell_dk_glacial_advance_damage);
+    RegisterSpellScript(spell_dk_frostwyrms_fury_damage);
+    RegisterSpellScript(spell_dk_pillar_of_frost_cold_embrace);
+    RegisterSpellScript(spell_dk_gathering_storm);
+    RegisterSpellScript(spell_dk_hyperpyrexia);
+    RegisterSpellScript(spell_dk_breath_of_sindragosa_tick);
+    RegisterSpellScript(spell_dk_reapers_mark_wave_of_souls);
+    RegisterSpellScript(spell_dk_wave_of_souls_damage);
+    RegisterSpellScript(spell_dk_soul_rupture);
+    RegisterSpellScript(spell_dk_remorseless_winter_cryogenic_chamber);
     RegisterSpellScript(spell_dk_advantage_t10_4p);
     RegisterSpellScript(spell_dk_anti_magic_shell);
     RegisterSpellScriptWithArgs(spell_dk_apply_bone_shield, "spell_dk_marrowrend_apply_bone_shield", EFFECT_2);

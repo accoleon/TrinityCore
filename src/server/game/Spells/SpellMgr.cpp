@@ -3731,8 +3731,7 @@ void SpellMgr::LoadSpellInfoCorrections()
     });
 
     ApplySpellFix({
-        38310, // Multi-Shot
-        53385  // Divine Storm (Damage)
+        38310  // Multi-Shot
     }, [](SpellInfo* spellInfo)
     {
         spellInfo->MaxAffectedTargets = 4;
@@ -5814,6 +5813,42 @@ void SpellMgr::LoadSpellInfoTargetCaps()
     ApplySpellFix({ 53385 }, [](SpellInfo* spellInfo)
     {
         spellInfo->_LoadSqrtTargetLimit(5, 0, {}, EFFECT_1, {}, {});
+    });
+
+    // Breath of Sindragosa: "Deals reduced damage to secondary targets"; Empower Rune Weapon: the first target takes the whole damage
+    ApplySpellFix({ 155166, 47568 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->_LoadSqrtTargetLimit(1, 1, {}, {}, {}, {});
+    });
+
+    // Howling Blast: "Frost damage to that foe, and reduced damage to all other enemies"
+    ApplySpellFix({ 49184 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->_LoadSqrtTargetLimit(1, 1, {}, {}, {}, {});
+    });
+
+    // Icy Death Torrent
+    ApplySpellFix({ 439539 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->_LoadSqrtTargetLimit(5, 0, {}, {}, {}, {});
+    });
+
+    // Dawnlight: "reduced beyond $431581s2 targets"
+    ApplySpellFix({ 431399 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->_LoadSqrtTargetLimit(5, 0, 431581, EFFECT_1, {}, {});
+    });
+
+    // Sun's Avatar: "reduced beyond $431425s9 targets"
+    ApplySpellFix({ 431911 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->_LoadSqrtTargetLimit(8, 0, 431425, EFFECT_8, {}, {});
+    });
+
+    // Light Within
+    ApplySpellFix({ 1261160 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->_LoadSqrtTargetLimit(8, 0, {}, {}, {}, {});
     });
 
     // Blade of Justice
