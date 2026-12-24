@@ -76,17 +76,19 @@ include _kits/buff.dsl 462757 10
 # Voltaic Blaze while the talent overrides it.
 # Spiritwalker's Grace (79206) on the move: Lightning Bolt, Lava Burst and the spenders are cast while moving for 15 s.
 when knows(79206) and ready(79206) and in_combat and victim and is_moving and not has_aura(79206) -> cast 79206 self
-include _kits/buff_nolevel.dsl 191634
-include _kits/buff_nolevel.dsl 443454
-# Three and more targets. Voltaic Blaze on cooldown with Purging Flames 1259471, on a running-out Flame Shock without.
-when knows(470411) and ready(470411) and victim and in_combat and target_enemies_within(10) >= 3 and not has_aura(260734) and (knows(1259471) or target_aura_remaining(188389) <= 5400) -> cast 470411 victim
-# Stormkeeper's Chain Lightning while its Maelstrom fits under the cap.
-when knows(188443) and ready(188443) and in_combat and target_enemies_within(10) >= 3 and has_aura(191634) and max_power(11) - power(11) > 45 -> cast 188443
+when knows(191634) and ready(191634) and in_combat and not own_aura_up(191634) and (not knows(114050) or has_aura(1219480) or cd_remaining(114050) == 0 or cd_remaining(114050) > 10000) -> cast 191634
+when knows(443454) and ready(443454) and in_combat and not own_aura_up(443454) and (not knows(114050) or has_aura(1219480) or cd_remaining(114050) == 0 or cd_remaining(114050) > 10000) -> cast 443454
+# Ascendance with Stormkeeper up (the logged shaman casts it half a second after Stormkeeper) and ahead of the Chain Lightning that would
+# spend it; Stormkeeper and Ancestral Swiftness, whose Ancestors repeat the casts, wait for an Ascendance that is under 10 s away.
 # Ascendance 114050 at a boss, and at a pack that stands together; held for a far larger stand seconds away (`burst_waits`).
 # The +24 reference (nMqTCFLx9XH31vG6#14) casts 13 in 30 minutes, at its stands and its bosses.
 # In a keystone `boss_fight` holds for every creature (ten times the shaman's health), so the encounter is asked for there and a pack is
 # five or more: the reference has none on fewer than six.
-when knows(114050) and ready(114050) and in_combat and victim and not has_aura(1219480) and not burst_waits(114050) and (encounter_in_progress or (boss_fight and not keystone_running) or ((target_enemies_within(10) >= 5 or (target_enemies_within(10) >= 3 and not keystone_running)) and pack_stacked(8, 60))) -> cast 114050
+when knows(114050) and ready(114050) and in_combat and victim and not has_aura(1219480) and (has_aura(191634) or not knows(191634) or cd_remaining(191634) > 10000) and not burst_waits(114050) and (encounter_in_progress or (boss_fight and not keystone_running) or ((target_enemies_within(10) >= 5 or (target_enemies_within(10) >= 3 and not keystone_running)) and pack_stacked(8, 60))) -> cast 114050
+# Three and more targets. Voltaic Blaze on cooldown with Purging Flames 1259471, on a running-out Flame Shock without.
+when knows(470411) and ready(470411) and victim and in_combat and target_enemies_within(10) >= 3 and not has_aura(260734) and (knows(1259471) or target_aura_remaining(188389) <= 5400) -> cast 470411 victim
+# Stormkeeper's Chain Lightning while its Maelstrom fits under the cap.
+when knows(188443) and ready(188443) and in_combat and target_enemies_within(10) >= 3 and has_aura(191634) and max_power(11) - power(11) > 45 -> cast 188443
 # The spenders: Earthquake (462620 at the target, 61882 at a place) from five targets, Elemental Blast at three and four: it also
 # leaves one of its haste, mastery or critical strike buffs on the shaman.
 # It is aimed at the enemy with the most others in its 8 yd, whichever the shaman's target is (an escorted caster, a creature on its

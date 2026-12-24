@@ -14,7 +14,9 @@ out_of_melee_rotation 1
 
 include _shared/recovery.dsl
 include _shared/racials.dsl
-include _shared/trinkets.dsl
+# The shared trinket and potion rows for a tank, both kept for Dancing Rune Weapon 49028 unless that is more than 25 s away.
+when in_combat and (not knows(49028) or has_aura(81256) or cd_remaining(49028) > 25000) and (pull_gather == 0 or stand_ms > 0) and carries(damage_potion) > 0 and not potion_waits_for_lust and (boss_fight or stand_ms > 0 or (keystone_running and (has_aura(2825) or has_aura(32182) or has_aura(80353) or has_aura(390386) or has_aura(264667)))) -> use_item damage_potion
+when in_combat and (not knows(49028) or has_aura(81256) or cd_remaining(49028) > 25000) and not burst_waits_for_stand and (pull_gather == 0 or stand_ms > 0) and (boss_fight or (is_in_instance and group_members <= 5 and (enemies_within(10) >= 4 or (victim and target_enemies_within(10) >= 4)))) -> use_trinket
 include _shared/leaving_death_knight.dsl
 
 # Item 1033: Anti-Magic Zone when Bot.Timeline.GroupCooldownMembers members are projected deadly, one per window (party claim); healers have the first call.
@@ -50,8 +52,8 @@ when in_combat and knows(55233) and self_deadly and (tank_hit_ms(50) < 0 or tank
 #    enrages worth two more creatures (`enrage_surge_ms(200)`), Vampiric Blood is kept for the stacks unless health is at 40 percent.
 when in_combat and knows(48792) and self_hp_pct <= 35 and not has_aura(55233) and ready(48792) -> cast 48792
 when in_combat and knows(55233) and (tank_hit_ms(50) < 0 or tank_hit_ms(50) >= 25000 or self_hp_pct <= 40) and ((attackers >= 1 and pull_gather != 1) or (attackers >= 4 and stand_in_ms >= 0 and stand_in_ms <= 1500) or self_hp_pct <= 60) and not has_aura(55233) and not has_aura(48792) and ready(55233) and (self_hp_pct <= 40 or enrage_surge_ms(200) <= 0 or enrage_surge_ms(200) >= 25000) -> cast 55233
-# Anti-Magic Shell 48707 (it returns Runic Power for what it absorbs) and Lichborne 49039 (leech) nearly on cooldown while the pack is on the tank, Death Pact 48743
-# at half health: the logged +24 player casts them 18, 18 and 7 times in 30 minutes, at 60-100, 64-100 and 32-65 percent health.
+# Anti-Magic Shell 48707 (it returns Runic Power for what it absorbs) nearly on cooldown while the pack is on the tank, Death Pact 48743
+# at half health: the logged +24 player casts them 18 and 7 times in 30 minutes, at 60-100 and 32-65 percent health.
 # A boss cast that is not physical and takes half the tank's health or more (`magic_tank_hit_ms`) gets Anti-Magic Shell instead: kept for it, cast just before it.
 # On a boss whose circles leave a magic aura on whoever steps in (`touch_shell_ms`: the time to the next such step, else to the boss's next
 # circles) it is kept for them and cast at the first step: no aura is applied while it stands. They come first: the tank steps into every one of
@@ -59,11 +61,14 @@ when in_combat and knows(55233) and (tank_hit_ms(50) < 0 or tank_hit_ms(50) >= 2
 when in_combat and knows(48707) and touch_shell_ms(48707) >= 0 and touch_shell_ms(48707) <= 400 and not has_aura(48707) and ready(48707) -> cast 48707
 when in_combat and knows(48707) and magic_tank_hit_ms(50) >= 0 and magic_tank_hit_ms(50) <= 3000 and (touch_shell_ms(48707) < 0 or touch_shell_ms(48707) >= 40000) and not has_aura(48707) and ready(48707) -> cast 48707
 when in_combat and knows(48707) and attackers >= 1 and pull_gather != 1 and self_hp_pct <= 90 and magic_tank_hit_ms(50) < 0 and (touch_shell_ms(48707) < 0 or touch_shell_ms(48707) >= 40000) and not has_aura(48707) and ready(48707) -> cast 48707
-when in_combat and knows(49039) and attackers >= 1 and pull_gather != 1 and self_hp_pct <= 90 and not has_aura(49039) and ready(49039) -> cast 49039
+# Lichborne goes with Dancing Rune Weapon (the logged tank has it up in all 18 of them), or answers health at 40 percent.
+when in_combat and knows(49039) and attackers >= 1 and pull_gather != 1 and (has_aura(81256) or self_hp_pct <= 40 or not knows(49028)) and not has_aura(49039) and ready(49039) -> cast 49039
 when in_combat and knows(48743) and self_hp_pct <= 50 and not has_aura(48743) and ready(48743) -> cast 48743
-when victim and knows(49998) and self_hp_pct <= 60 and ready(49998) and affordable(49998) -> cast 49998 victim
+# Death Strike heals a share of the last 5 s of damage: it is kept for health to restore, or for Runic Power at 75 and more (both guides; the
+# logged +24 player heals 214k with each).
+when victim and knows(49998) and self_hp_pct <= 75 and ready(49998) and affordable(49998) -> cast 49998 victim
 # With the victim out of reach (the walk to the next creatures, a victim running in) Death Strike goes to the creatures that follow.
-when in_combat and victim_distance > 5 and knows(49998) and self_hp_pct <= 60 and enemy_cluster_count(5, 7) >= 1 and ready(49998) and affordable(49998) -> cast 49998 enemy_cluster(5, 7)
+when in_combat and victim_distance > 5 and knows(49998) and self_hp_pct <= 75 and enemy_cluster_count(5, 7) >= 1 and ready(49998) and affordable(49998) -> cast 49998 enemy_cluster(5, 7)
 
 # The opening of a stand comes before the short cooldowns, for the threat on every creature before the damage dealers' burst: Blood Boil on
 # a creature in its reach that no strike holds yet, Death and Decay under a pack (its ticks strike the creatures that run in later: in the
@@ -86,6 +91,8 @@ when in_combat and pull_gather == 1 and knows(195292) and enemy_cluster_count(8,
 # the next boss while its pull comes within the cooldown (`boss_reserve`), so a boss pull opens with it, and on the last creatures of a
 # fight for the next stand (`burst_waits`), unless the bot is in danger.
 when in_combat and knows(49028) and enemies_within(8) >= 1 and (pull_gather != 1 or self_hp_pct <= 40) and ((not boss_reserve(49028) and not burst_waits(49028)) or self_deadly or self_hp_pct <= 40) and ready(49028) -> cast 49028
+# Blood Boil opens the window: each rune weapon puts its own Blood Plague on the creatures it strikes.
+when in_combat and pull_gather != 1 and knows(50842) and self_aura_remaining(434153) >= 8500 and enemies_within(10) >= 1 and ready(50842) -> cast 50842
 # The ghoul stands beside the tank while it draws a gather (`BotPullApproachOrders::PetStays`): it is raised at the stand.
 when in_combat and pull_gather != 1 and knows(46585) and enemies_within(8) >= 1 and ready(46585) -> cast 46585
 when victim and knows(439843) and ready(439843) and affordable(439843) -> cast 439843 victim
@@ -101,7 +108,7 @@ when victim and has_aura(434153) and knows(206930) and has_aura(433925) and self
 when victim and has_aura(434153) and knows(49998) and max_power(6) - power(6) < 360 and ready(49998) and affordable(49998) -> cast 49998 victim
 when in_combat and has_aura(434153) and knows(43265) and has_aura(81141) and not has_aura(461130) and enemies_within(8) >= 1 and ready(43265) and affordable(43265) -> cast 43265
 when victim and has_aura(434153) and knows(206930) and aura_stacks(433925) < 7 and ready(206930) and affordable(206930) -> cast 206930 victim
-when victim and has_aura(434153) and knows(49998) and ready(49998) and affordable(49998) -> cast 49998 victim
+when victim and has_aura(434153) and knows(49998) and (self_hp_pct <= 90 or power(6) >= 750) and ready(49998) and affordable(49998) -> cast 49998 victim
 when victim and has_aura(434153) and knows(50842) and has_aura(1265968) and not has_aura(1265982) and enemies_within(10) >= 1 and ready(50842) -> cast 50842 victim
 when victim and has_aura(434153) and knows(206930) and ready(206930) and affordable(206930) -> cast 206930 victim
 
@@ -151,10 +158,10 @@ when victim and knows(49998) and (max_power(6) - power(6) < 400 or (has_aura(433
 when victim and knows(206930) and power(5) >= 2 and (pull_gather != 1 or power(5) >= 4) and ready(206930) and affordable(206930) -> cast 206930 victim
 when victim and knows(316239) and not knows(206930) and ready(316239) and affordable(316239) -> cast 316239 victim
 
-# 14. Filler: Blood Boil (on the gather walk as above), Heart Strike's last Rune, Death Strike (on the gather walk only when hurt).
+# 14. Filler: Blood Boil (on the gather walk as above), Heart Strike's last Rune, Death Strike when hurt or at 75 Runic Power (on the gather walk only when hurt).
 when in_combat and pull_gather != 1 and knows(50842) and enemies_within(10) >= 1 and ready(50842) -> cast 50842
 when victim and pull_gather != 1 and knows(206930) and ready(206930) and affordable(206930) -> cast 206930 victim
-when victim and (pull_gather != 1 or self_hp_pct <= 90) and knows(49998) and ready(49998) and affordable(49998) -> cast 49998 victim
+when victim and (self_hp_pct <= 90 or (pull_gather != 1 and power(6) >= 750)) and knows(49998) and ready(49998) and affordable(49998) -> cast 49998 victim
 
 # 15. Swing.
 when in_combat -> start_attack victim else current_target

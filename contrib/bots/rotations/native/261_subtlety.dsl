@@ -79,11 +79,13 @@ when knows(315496) and ready(315496) and not in_combat and not movement_is_mount
 # finishers and their repeat 1309274; the energy left pays for Secret Technique. Shadow Blades and Shadow Dance wait for a Goremaw's Bite
 # that is ready or within 6 s of it, so that its 14 s cover Secret Technique; the logged rogues cast it 1 s before the Technique.
 when knows(426591) and ready(426591) and victim and in_combat and affordable(426591) and knows(185313) and not has_aura(185313) and charges(185313) >= 1 and power(4) >= max_power(4) - 1 and (target_enemies_within(10) * 2 >= enemies_within(20) or power(3) >= max_power(3) - 10) and not off_pack(8) and power(3) >= 55 and (has_aura(121471) or not knows(280719) or (cd_remaining(280719) == 0 and (cd_remaining(121471) >= 7000 or cd_remaining(121471) == 0 or not knows(121471)))) -> cast 426591 victim
-# Goremaw's Bite 426591 in Shadow Dance, while Ancient Arts has no finisher ready and Secret Technique comes within its 14 s.
-when knows(426591) and ready(426591) and victim and in_combat and affordable(426591) and (has_aura(185313) or not knows(185313)) and not has_aura(1269163) and (not knows(280719) or cd_remaining(280719) < 10000) -> cast 426591 victim
+# Goremaw's Bite 426591 in Shadow Dance, while Ancient Arts has no finisher ready and Secret Technique comes within its 14 s. It is kept for
+# Shadow Blades that are less than its 45 s cooldown away: the logged rogue casts one just before 17 of 18 Shadow Blades.
+when knows(426591) and ready(426591) and victim and in_combat and affordable(426591) and (has_aura(185313) or not knows(185313)) and not has_aura(1269163) and (not knows(280719) or cd_remaining(280719) < 10000) and (not knows(121471) or cd_remaining(121471) > 40000) -> cast 426591 victim
 # Shadow Blades with a Shadow Dance to follow, once the pack stacks (`pack_stacked(8, 60)`), and held for a far larger stand seconds
-# away (`burst_waits`): the reference casts 18 in 30 minutes, each with its Voracious Heart of Ula'tek and a Shadow Dance.
-when knows(121471) and ready(121471) and victim and in_combat and not burst_waits(121471) and pack_stacked(8, 60) and not has_aura(185313) and power(4) >= max_power(4) - 1 and power(3) >= 30 and (not knows(185313) or charges(185313) >= 1) and (has_aura(1269163) or not knows(1268939)) and (not knows(426591) or cd_remaining(426591) > 6000) -> cast 121471
+# away (`burst_waits`): the reference casts 18 in 30 minutes, each with its Voracious Heart of Ula'tek, a Shadow Dance and
+# Secret Technique.
+when knows(121471) and ready(121471) and victim and in_combat and not burst_waits(121471) and pack_stacked(8, 60) and not has_aura(185313) and power(4) >= max_power(4) - 1 and power(3) >= 30 and (not knows(185313) or charges(185313) >= 1) and (has_aura(1269163) or not knows(1268939)) and (not knows(426591) or cd_remaining(426591) > 6000) and (not knows(280719) or cd_remaining(280719) < 4000) -> cast 121471
 # Shadow Dance for a ready Secret Technique at full combo points; a second one inside Shadow Blades. It waits for Shadow Blades that
 # are about to be ready, unless those wait for a stand themselves, for Goremaw's Bite as above, and for the builder below that readies the
 # finisher Ancient Arts repeats.
