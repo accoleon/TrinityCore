@@ -1,13 +1,13 @@
 # Two solo damage bots at the guide step that fills the progress bar of the arena quest.
 defaults
   level 86
-  gear provision dps normal
+  gear provision dps mythic
   quests rewarded 90615
   quest 90616 held
   route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Harandar (Full Zone)" step 21
   at 2694 -802.0 -1839.3 911.0
   goal questing
 
-bot Vessa human female mage frost
+bot Ellane human female mage frost
 
-bot Borrik dwarf male warrior fury
+bot Durgan dwarf male warrior fury

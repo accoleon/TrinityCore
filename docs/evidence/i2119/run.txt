@@ -1,0 +1,13 @@
+== Ellane guid 103: step 21 open -> turned in 796.1 s; open t=1798087712021 turnin t=1798088508074
+ events {'death/died': 5, 'death/revived': 5, 'step/hold': 6, 'cursor/skipped': 1}
+ objectives {463676: (16, 34, 243780), 463671: (2, 7, 243776), 463673: (2, 17, 5383), 463647: (1, 7, 243779)}
+ deaths {'Strongcap': 1, 'Binli': 2, 'Kragthar': 1, 'Ingester Glorbus': 1} graveyard 0 dead_ms 20033
+ hold ms max by kind [('target_layer', 117662, 0), ('target_layer', 15364, 0), ('target_layer', 252, 21888), ('target_layer', 251, 37992), ('target_layer', 135511, 0), ('target_layer', 45070, 0)]
+== Durgan guid 104: step 21 open -> turned in 641.4 s; open t=1798087711961 turnin t=1798088353354
+ events {'death/died': 11, 'death/revived': 11, 'step/hold': 6, 'cursor/skipped': 1}
+ objectives {463673: (9, 17, 5383), 463676: (12, 34, 243780), 463647: (1, 7, 243779)}
+ deaths {'Strongcap': 1, 'Battling Rotseeker': 1, 'Kragthar': 3, 'Battling Sporecaller': 1, 'Glimmercap': 1, 'Merbo': 1, 'Vale Sporeglider': 1, 'Gangan': 1, 'Opportunistic Sporeglider': 1} graveyard 4 dead_ms 44085
+ hold ms max by kind [('target_layer', 18178, 0), ('target_layer', 29584, 0), ('target_layer', 357139, 0), ('target_layer', 66159, 0), ('target_layer', 8006, 0), ('target_layer', 89351, 0)]
+-- kills by entry: at each objective credit, the last creature of that objective the bot damaged
+Ellane {243771: 1, 243772: 1, 243776: 2, 243779: 1, 243780: 16}
+Durgan {243772: 5, 243773: 2, 243774: 2, 243779: 1, 243780: 12}
