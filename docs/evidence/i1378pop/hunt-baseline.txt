@@ -1,0 +1,8 @@
+Huntdki quest 95021: done, hunt 412 s, hunting phase 272 s, stands over 5 s: ['20', '20', '11', '6'], longest 20.0 s
+   dead/combat/rest/walking/transit/standing s: ['0', '117', '0', '119', '29', '104']
+   end row: {"result": "done", "quest": 95021, "hunt": 1, "resumed": false, "ms": 412402, "deaths": 0, "timeouts": 0, "fights_lost": 0, "progress": 100, "world_quests": 0, "to_zone_ms": 37502, "hunting_ms": 271684, "to_crystal_ms": 16448, "rest_ms": 252, "challenge_ms": 6410, "fight_ms": 56766, "to_portal_ms": 7140, "to_sanctum_ms": 0, "turn_in_ms": 16200}
+   counts: {'Prey.hunt.start': 1, 'Prey.world_quest.considered': 5, 'Prey.phase.end': 9, 'Prey.object.use': 22, 'Prey.fight.start': 1, 'Prey.portal.seen': 1, 'Prey.portal.click': 1, 'Prey.sanctum.arrived': 1, 'Prey.reward.shown': 1, 'Prey.reward.taken': 1, 'Prey.hunt.end': 1}
+   fights: 3 [{"ms": 15557, "kills": 0, "result": "evade", "hp_from": 100, "hp_to": 96.69110107421875, "entry": 268756}, {"ms": 44574, "kills": 1, "result": "evade", "hp_from": 100, "hp_to": 100, "entry": 261796}, {"ms": 56351, "kills": 1, "result": "won", "hp_from": 100, "hp_to": 83.7258529663086, "entry": 261346}]
+Huntdki kills of zone enemies: 0 {}
+   other kills: {'261795 Pack Hunter': 1, '261346 Janoa the Fang': 1}
+   damage taken 1443736, zone enemies 0 %: ['261346 Janoa the Fang 724550', '261732 Toxic Snare 451990', '268756 Janoa the Fang 244855', '0  22341', '261795 Pack Hunter 0', '261796 Pack Scout 0'] most attackers in one second 3

@@ -158,8 +158,8 @@ entry	name	classification	wowhead points	spawns	note
 260872	Writhing Neonate	0	2	0	three places or fewer and never looted: a quest or event brings it
 260910	Vicious Bonekeeper	0	1	0	three places or fewer and never looted: a quest or event brings it
 261109	Sss'alik	4	4	1	
-261122	Agitated Python	0	12	11	
-261124	Incensed Cobra	0	12	12	
+261122	Agitated Python	None	0	0	a quest inside the friendly Tokka's Landing brings it
+261124	Incensed Cobra	None	0	0	a quest inside the friendly Tokka's Landing brings it
 261135	Kith'ixi Doomsayer	0	16	14	
 261138	Kith'ixi Obliterator	0	21	20	
 261139	Swarmservant Drez'kor	1	2	1	
@@ -225,7 +225,7 @@ entry	name	classification	wowhead points	spawns	note
 263696	Souplrgr	0	2	1	
 263720	Summoner Tsssaani	0	1	1	
 263723	Conjurer Tetla'ketl	0	3	1	
-263793	Fledgling Corpseburster	0	49	47	
+263793	Fledgling Corpseburster	0	49	43	
 263858	Spewing Clutch	0	0	0	egg or object
 263879	Writhing Young	0	3	0	three places or fewer and never looted: a quest or event brings it
 264159	Pugnacious Harrier	0	10	10	
@@ -330,6 +330,10 @@ entry	name	classification	wowhead points	spawns	note
 263464	Slithering Skyfang	(54.4, 58.6)	no dry level ground within 10 yd
 263682	Master Grenadier Birdie	(54.4, 78.8)	no dry level ground within 10 yd
 263793	Fledgling Corpseburster	(32.6, 65)	no server floor within 4 yd of 280.6
+263793	Fledgling Corpseburster	(57.6, 48.2)	in Tokka's Landing, a friendly town
+263793	Fledgling Corpseburster	(58, 47.4)	in Tokka's Landing, a friendly town
+263793	Fledgling Corpseburster	(58, 49)	in Tokka's Landing, a friendly town
+263793	Fledgling Corpseburster	(58.6, 48.4)	in Tokka's Landing, a friendly town
 263793	Fledgling Corpseburster	(70.8, 31)	no dry level ground within 10 yd
 264395	Miasma Belcher	(53.2, 57)	no dry level ground within 10 yd
 264655	Lurking Thorntail	(30.5, 59.5)	no server floor within 4 yd of 251.1

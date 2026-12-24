@@ -9,7 +9,7 @@ from parse import page
 reach = pickle.load(open('reach.pkl', 'rb')); npcs = {n['id']: n for n in json.load(open('npcs.json'))}
 GUID = 99920001
 OWNED = {258928, 261372, 261375, 261377, 261732, 261795, 261796, 262353, 262439, 263086, 263127, 265515, 265566, 263357}
-SKIP = {
+SKIP = {'a quest inside the friendly Tokka\'s Landing brings it': {261122, 261124}, 
  'prey': set(range(246438, 246989)) | set(range(253562, 253923)) - {253680, 253694, 253695, 253696, 253697, 253712, 253715, 253716, 253756, 253757, 253760, 253761, 253764, 253765}
          | {246605, 252788, 271689, 261346, 261349, 268430, 268431, 268752, 268753, 268754, 268755},
  'other zones': {239569},
@@ -91,6 +91,7 @@ for i in sorted(npcs):
     for k in order:
         x, y = pts[k]
         if single and kept: break
+        if math.dist((x, y), (5949, -12073)) < 90: dropped.append((i, name, src[k], "in Tokka's Landing, a friendly town")); continue
         if any(math.dist((x, y), (a[0], a[1])) < space for a in kept): continue
         near = [min(candidates(*o)) for o in pts if o != (x, y) and math.dist(o, (x, y)) < 150 and len(candidates(*o)) == 1]
         s = spot(x, y, i in SWIM, sorted(near)[len(near) // 2] if near else None)

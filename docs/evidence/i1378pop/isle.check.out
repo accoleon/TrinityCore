@@ -1,7 +1,7 @@
-PASS  2  db  1885 > 1500  SELECT COUNT(*) FROM creature WHERE guid BETWEEN 99920001 AN
+PASS  2  db  1880 > 1500  SELECT COUNT(*) FROM creature WHERE guid BETWEEN 99920001 AN
 PASS  3  db  196 > 150  SELECT COUNT(DISTINCT id) FROM creature WHERE guid BETWEEN 9
 PASS  4  db  0 == 0  SELECT COUNT(*) FROM creature c JOIN creature_template t ON 
 PASS  5  db  0 == 0  SELECT COUNT(*) FROM creature c JOIN creature_template_diffi
-PASS  6  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name LIKE '%world_coiled_
+PASS  6  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name LIKE '%bots_2_data_c
 PASS  7  log  0 == 0  9992[0-3][0-9]{3}
 check: 6 passed, 0 failed
