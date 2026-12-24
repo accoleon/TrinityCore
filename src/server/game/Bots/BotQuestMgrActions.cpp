@@ -3924,7 +3924,8 @@ bool BotQuestMgr::AcceptStarterSpawnHolds(Player const* bot, State const& state)
 bool BotQuestMgr::HoldWalkableAcceptStarter(Player* bot, State& state, BotGuideStep const& step)
 {
     // A row's point can be a waypoint on the way to its giver (a cave's entrance) with no ground to stand on at its
-    // height; a giver this close that the navmesh walks to is the destination itself.
+    // height. A giver that the navmesh walks to is the destination itself when it stands this close to the bot, or this
+    // close to a point the navmesh does not walk to: a walk to that point ends short of both.
     constexpr float WALKABLE_STARTER_YD = 100.0f;
 
     if (AcceptStarterSpawnHolds(bot, state) || !state.Route || state.Step >= state.Route->Steps.size()
@@ -3946,9 +3947,12 @@ bool BotQuestMgr::HoldWalkableAcceptStarter(Player* bot, State& state, BotGuideS
 
     std::vector<uint32> const& starters = sBotGuideMgr->GetQuestStarters(step.QuestId);
     bool const giverStarts = std::ranges::find(starters, giver) != starters.end();
+    float px = 0.0f, py = 0.0f, pz = 0.0f;
+    if (!sBotGuideMgr->ResolveCoordinate(bot, step, px, py, pz))
+        return false;
     BotCreatureSpawnPoint const* nearest = nullptr;
     uint32 nearestEntry = 0;
-    float best = WALKABLE_STARTER_YD;
+    float best = 0.0f;
     for (uint32 entry : starters)
     {
         if ((giverStarts && entry != giver) || !DescribePhasedAway(bot, "creature", entry).empty())
@@ -3958,7 +3962,10 @@ bool BotQuestMgr::HoldWalkableAcceptStarter(Player* bot, State& state, BotGuideS
             if (spawn.Map != bot->GetMapId())
                 continue;
             float const d = bot->GetExactDist(spawn.X, spawn.Y, spawn.Z);
-            if (d <= best)
+            if (d > WALKABLE_STARTER_YD
+                && G3D::Vector3(spawn.X - px, spawn.Y - py, spawn.Z - pz).length() > WALKABLE_STARTER_YD)
+                continue;
+            if (!nearest || d < best)
             {
                 nearest = &spawn;
                 nearestEntry = entry;
@@ -3968,15 +3975,16 @@ bool BotQuestMgr::HoldWalkableAcceptStarter(Player* bot, State& state, BotGuideS
     }
     if (!nearest)
         return false;
-    if (best > BOT_ARRIVE_RANGE)
+    auto const walks = [bot](float x, float y, float z)
     {
         PathGenerator path(bot);
-        path.CalculatePath(nearest->X, nearest->Y, nearest->Z, false);
+        path.CalculatePath(x, y, z, false);
         Movement::PointsArray const& pts = path.GetPath();
-        if (path.GetPathType() != PATHFIND_NORMAL || pts.empty()
-            || (pts.back() - G3D::Vector3(nearest->X, nearest->Y, nearest->Z)).length() > 3.0f)
-            return false;
-    }
+        return path.GetPathType() == PATHFIND_NORMAL && !pts.empty() && (pts.back() - G3D::Vector3(x, y, z)).length() <= 3.0f;
+    };
+    bool const beside = best <= WALKABLE_STARTER_YD;
+    if ((best > BOT_ARRIVE_RANGE && !walks(nearest->X, nearest->Y, nearest->Z)) || (!beside && walks(px, py, pz)))
+        return false;
 
     state.AcceptStarterSpawnStep = state.Step;
     state.AcceptStarterSpawnRoute = state.Route;
@@ -3985,7 +3993,7 @@ bool BotQuestMgr::HoldWalkableAcceptStarter(Player* bot, State& state, BotGuideS
     state.AcceptStarterSpawnY = nearest->Y;
     state.AcceptStarterSpawnZ = nearest->Z;
     GuideEv("step", "accept_starter_spawn", bot, state).UInt("quest", step.QuestId).UInt("starter", nearestEntry)
-        .Str("why", "walkable_beside").Real("x", nearest->X).Real("y", nearest->Y).Real("z", nearest->Z)
+        .Str("why", beside ? "walkable_beside" : "point_unwalkable").Real("x", nearest->X).Real("y", nearest->Y).Real("z", nearest->Z)
         .Real("step_x", step.WorldX).Real("step_y", step.WorldY).Emit();
     return true;
 }

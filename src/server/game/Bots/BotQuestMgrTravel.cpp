@@ -6175,7 +6175,7 @@ void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const&
     if (state.TravelCheckStep == state.Step && now - state.TravelCheckMs < TRAVEL_CHECK_INTERVAL_MS)
         return;
 
-    // An accept row whose giver stands near ends its trip at the giver. A trip the row had to its point is over.
+    // An accept row held to its giver ends its trip at the giver. A trip the row had to its point is over.
     if (!state.Trip.Mode && HoldWalkableAcceptStarter(bot, state, step))
         state.TravelStartedStep = UINT32_MAX;
 
