@@ -2161,6 +2161,16 @@ bool BotQuestMgr::TickStepGates(QuestTick& tick)
         return true;
     }
 
+    // A use row with nothing left to use its item for hands the cursor to the rows of its group that are still open,
+    // before it walks to its point or its own short interaction budget runs against the group's shared clock.
+    if (IsBoundUseRowSpent(bot, step))
+    {
+        uint32 const before = state.Step;
+        NextBoundRow(bot, state);
+        if (state.Step != before)
+            return true;
+    }
+
     // A step whose *targets* the core resolves above this bot is refused here,
     // before the walk-in and the first attack: the death
     // counter below stays the last resort for everything that actually reaches

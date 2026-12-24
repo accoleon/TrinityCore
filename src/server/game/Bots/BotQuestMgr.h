@@ -1755,8 +1755,11 @@ private:
     void BoundGroupRange(State const& state, uint32 index, uint32& first, uint32& end) const;
     /// Step past the whole bound group of the cursor's row (its complete holds).
     void AdvancePastBoundGroup(Player* bot, State& state);
+    /// A bound use row whose item credits, by effects of its own on-use spells, only objectives that are full, while the
+    /// objective the row names is still open for the other rows of its group: the item has nothing left to do.
+    static bool IsBoundUseRowSpent(Player* bot, BotGuideStep const& step);
     /// The cursor's bound row has done its action (or has nothing to do now): the next bound
-    /// row of its group, wrapping to the first; a group of one repeats its row.
+    /// row of its group that applies and is not a spent use row, wrapping to the first; a group of one repeats its row.
     void NextBoundRow(Player* bot, State& state);
     /// A bound use row whose item landed on a creature without crediting the objective, in a group with a talk row on
     /// that creature's entry (Zygor's "use the jar near the frogs, then click the frogs"): the cursor moves to that

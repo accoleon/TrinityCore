@@ -1490,6 +1490,43 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
     Advance(bot, state);
 }
 
+bool BotQuestMgr::IsBoundUseRowSpent(Player* bot, BotGuideStep const& step)
+{
+    if (!step.Bound || step.Action != BotGuideAction::Use || !step.ItemId || !step.QuestId || step.NpcId || SelfBuffUseSpell(step)
+        || bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_INCOMPLETE)
+        return false;
+    Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId);
+    Item* item = quest ? FindUsableQuestItem(bot, step.ItemId) : nullptr;
+    if (!item)
+        return false;
+
+    // Every on-use effect counts: an item can carry its credit in a spell of its own beside the one that acts.
+    bool credits = false;
+    for (ItemEffectEntry const* effect : item->GetEffects())
+    {
+        SpellInfo const* spellInfo = effect->TriggerType == ITEM_SPELLTRIGGER_ON_USE
+            ? sSpellMgr->GetSpellInfo(effect->SpellID, DIFFICULTY_NONE) : nullptr;
+        if (!spellInfo)
+            continue;
+        std::vector<uint32> served;
+        bool selfCast = false;
+        GetItemCreditedObjectives(spellInfo->Id, GetQuestItemCastSpell(item, spellInfo->Id), quest, served, selfCast);
+        if (served.empty())
+            continue;
+        // A credit that comes with a hit on a creature: the item stays of use in the fights of the quest's kill objectives.
+        if (selfCast && (spellInfo->GetExplicitTargetMask() & TARGET_FLAG_UNIT_MASK))
+            return false;
+        for (uint32 objectiveId : served)
+        {
+            QuestObjective const* objective = sObjectMgr->GetQuestObjective(objectiveId);
+            if (!objective || !IsGuideQuestObjectiveDone(bot, step.QuestId, *objective))
+                return false;
+        }
+        credits = true;
+    }
+    return credits;
+}
+
 Creature* BotQuestMgr::UseStepCreatureInReach(Player* bot, State const& state, BotGuideStep const& step) const
 {
     if (step.Action != BotGuideAction::Use || !step.ItemId || !step.NpcId || SelfBuffUseSpell(step))

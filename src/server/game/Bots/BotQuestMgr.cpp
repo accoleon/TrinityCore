@@ -2015,13 +2015,13 @@ void BotQuestMgr::NextBoundRow(Player* bot, State& state)
     uint32 const size = end - first;
     uint32 const current = state.Step;
 
-    // The next row of the group that applies to this bot, wrapping to the first.
+    // The next row of the group that applies to this bot and has something to do, wrapping to the first.
     uint32 next = current;
     bool wrapped = false;
     for (uint32 n = 1; n < size; ++n)
     {
         uint32 const candidate = first + (current - first + n) % size;
-        if (BoundRowApplies(bot, state.Route->Steps[candidate]))
+        if (BoundRowApplies(bot, state.Route->Steps[candidate]) && !IsBoundUseRowSpent(bot, state.Route->Steps[candidate]))
         {
             next = candidate;
             wrapped = candidate <= current;
