@@ -1,4 +1,16 @@
-Popdk no hunt
-Popret no hunt
-Popmage no hunt
-Popowl no hunt
+Traceback (most recent call last):
+  File "/home/accoleon/wowmidnight/stacks/active/i1378pop/tree/docs/evidence/i1378pop/hunt-numbers.py", line 6, in <module>
+    quest = int(sys.argv[2])
+ValueError: invalid literal for int() with base 10: 'stacks/active/i1378pop/logs/worldserver/bots-events.sqlite.v8.20261224T003130Z-shm'
+Popdk kills of zone enemies: 3 {'263793 Fledgling Corpseburster': 2, '265672 Acidburned Osprey': 1}
+   other kills: {'262439 Wild Snake': 5, '257205 Minor Coalesced Anguish': 1, '261346 Janoa the Fang': 1}
+   damage taken 2117043, zone enemies 0 %: ['261346 Janoa the Fang 731732', '261732 Toxic Snare 572240', '268756 Janoa the Fang 464725', '262439 Wild Snake 309935', '0  20604', '263793 Fledgling Corpseburster 11314'] most attackers in one second 4
+Popret kills of zone enemies: 0 {}
+   other kills: {'262439 Wild Snake': 4, '261346 Janoa the Fang': 1}
+   damage taken 584533, zone enemies 0 %: ['261346 Janoa the Fang 271359', '262439 Wild Snake 176001', '268756 Janoa the Fang 111670', '0 Popret 25503'] most attackers in one second 3
+Popmage kills of zone enemies: 17 {'256776 Scaleskin Acolyte': 4, '256792 Scaleskin Harrier': 4, '256771 Scaleskin Coilguard': 4, '256773 Devouring Writhe': 3, '265672 Acidburned Osprey': 1, '256788 Progeniss Devourer': 1}
+   other kills: {'262439 Wild Snake': 9, '257205 Minor Coalesced Anguish': 2, '261346 Janoa the Fang': 1}
+   damage taken 2360436, zone enemies 18 %: ['262439 Wild Snake 841218', '261346 Janoa the Fang 451473', '261732 Toxic Snare 281151', '268756 Janoa the Fang 218386', '256771 Scaleskin Coilguard 122185', '256773 Devouring Writhe 107690'] most attackers in one second 5
+Popowl kills of zone enemies: 2 {'256792 Scaleskin Harrier': 2}
+   other kills: {'262439 Wild Snake': 6, '257205 Minor Coalesced Anguish': 2, '261346 Janoa the Fang': 1}
+   damage taken 1577310, zone enemies 2 %: ['268756 Janoa the Fang 565792', '262439 Wild Snake 423575', '261346 Janoa the Fang 315263', '261732 Toxic Snare 117348', '257205 Minor Coalesced Anguish 88293', '256792 Scaleskin Harrier 45652'] most attackers in one second 4

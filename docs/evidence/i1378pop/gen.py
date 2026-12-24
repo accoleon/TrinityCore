@@ -60,6 +60,7 @@ def spot(x, y, swim, zref, slope=1.8):
     return None
 
 DRY = pickle.load(open('dry.pkl', 'rb'))  # the polygons a hunter walks to without crossing slime
+GRAVES = [(5939, -12119), (6840, -13103), (4342, -12836), (5212, -11180), (6997, -11058), (5054, -9481)]  # the estimated points of the graveyard file
 BIRDS = {258511, 265672, 271067}
 def dry(x, y, z):
     n = min(geo.layers(x, y), key=lambda l: abs(l[0] - z), default=None); return bool(n) and abs(n[0] - z) < 4 and (n[2], n[3]) in DRY
@@ -78,7 +79,7 @@ for i in sorted(npcs):
     if why or not p: stats.append((i, name, n.get('classification'), 0, 0, why or 'page not read')); continue
     src = sorted({c for a, u, cnt, co in p['map'] if u == 2512 for c in co}); cls = n.get('classification') or 0
     pts = [world(*c) for c in src]
-    single = cls in (2, 4) or len(pts) <= 4 and i in {253480, 253756, 253757, 253760, 254469, 255505, 257299, 254641, 258684, 258788, 261139, 261789, 263682, 263683, 263694, 263695, 263696, 263720, 263723, 263377, 265233, 265335, 266109}
+    single = cls in (2, 4) or i in (269765, 270024, 270222) or len(pts) <= 4 and i in {253480, 253756, 253757, 253760, 254469, 255505, 257299, 254641, 258684, 258788, 261139, 261789, 263682, 263683, 263694, 263695, 263696, 263720, 263723, 263377, 265233, 265335, 266109}
     if not pts: stats.append((i, name, cls, 0, 0, 'no point in the zone')); continue
     # one creature seen many times: points closer than the spacing are one spawn
     if len(pts) <= 3 and not p['drops'] and not cls and i != 254641: stats.append((i, name, cls, len(src), 0, 'three places or fewer and never looted: a quest or event brings it')); continue
@@ -91,6 +92,7 @@ for i in sorted(npcs):
     for k in order:
         x, y = pts[k]
         if single and kept: break
+        if any(math.dist((x, y), g) < 30 for g in GRAVES): dropped.append((i, name, src[k], 'within 30 yd of a graveyard')); continue
         if math.dist((x, y), (5949, -12073)) < 90: dropped.append((i, name, src[k], "in Tokka's Landing, a friendly town")); continue
         if any(math.dist((x, y), (a[0], a[1])) < space for a in kept): continue
         near = [min(candidates(*o)) for o in pts if o != (x, y) and math.dist(o, (x, y)) < 150 and len(candidates(*o)) == 1]

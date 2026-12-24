@@ -28,7 +28,7 @@ entry	name	classification	wowhead points	spawns	note
 253562	Magister Sunbreaker	0	0	0	prey
 253563	Nek'zali the Soulcoiler	1	0	0	prey
 253630	Zul'jan	1	0	0	prey
-253680	Vilescar Lurker	0	32	30	
+253680	Vilescar Lurker	0	32	29	
 253694	Scaled Breaker	1	8	8	
 253695	Screaming Skyfang	0	19	18	
 253696	Progeniss Serpent	1	8	7	
@@ -40,7 +40,7 @@ entry	name	classification	wowhead points	spawns	note
 253757	Brood Fury Teffith	0	3	1	
 253760	Brood Fury Lasha	0	4	1	
 253761	Vilescar Harrier	0	30	28	
-253764	Vilescar Skyfiend	0	21	21	
+253764	Vilescar Skyfiend	0	21	19	
 253765	Brood Watcher	0	18	18	
 253895	Senior Tinker Ozwold	0	0	0	prey
 253898	Deliah Gloomsong	0	0	0	prey
@@ -54,7 +54,7 @@ entry	name	classification	wowhead points	spawns	note
 254153	Vilescar Acolyte	0	10	10	
 254154	Vilescar Oracle	0	7	6	
 254155	Vilescar Slasher	0	10	9	
-254156	Murkfen Bonesmasher	0	30	27	
+254156	Murkfen Bonesmasher	0	30	25	
 254158	Murkfen Mystic	0	26	24	
 254167	Enraged Amazard	0	14	13	
 254288	Vilescar Tyrant	1	6	6	
@@ -90,32 +90,32 @@ entry	name	classification	wowhead points	spawns	note
 256755	Frayed Priestess	0	16	13	
 256763	Ornery Muckstinger	0	15	11	
 256771	Scaleskin Coilguard	0	16	14	
-256772	Scaleskin Serpent-Seer	0	8	7	
+256772	Scaleskin Serpent-Seer	0	8	6	
 256773	Devouring Writhe	0	18	16	
-256774	Scaleskin Warden	0	6	6	
+256774	Scaleskin Warden	0	6	5	
 256776	Scaleskin Acolyte	0	15	13	
 256777	Soulcoiler Cultist	0	12	10	
 256788	Progeniss Devourer	1	5	3	
-256791	Scaleskin Vilewing	0	9	9	
-256792	Scaleskin Harrier	0	26	26	
+256791	Scaleskin Vilewing	0	9	8	
+256792	Scaleskin Harrier	0	26	25	
 256868	Blisterfang Bone-Melter	0	10	9	
 256886	Spectral Smith	0	5	2	
-257033	Scaleskin Venomshaper	1	5	4	
-257060	Blisterfang Siegelancer	0	11	10	
+257033	Scaleskin Venomshaper	1	5	3	
+257060	Blisterfang Siegelancer	0	11	8	
 257288	Aspfrill Grouper	0	11	10	
 257289	Depthseeker Threshadon	0	11	11	
 257299	Captain Sal'chatah	0	2	1	
-257599	Murkfen Shellseer	0	18	17	
-257600	Murkfen Muckstomper	0	17	16	
+257599	Murkfen Shellseer	0	18	16	
+257600	Murkfen Muckstomper	0	17	15	
 257855	Prized Egg	0	0	0	egg or object
 257859	Writhing Clutch	0	0	0	egg or object
 257863	Vassti, the Exalted Broodmother	2	4	1	
-257864	Exalted Skyfiend	0	19	18	
-257894	Writhing Young	0	15	14	
-257896	Neonate Slitherer	0	20	20	
+257864	Exalted Skyfiend	0	19	17	
+257894	Writhing Young	0	15	13	
+257896	Neonate Slitherer	0	20	19	
 257906	Coin-Eye Skully	4	15	1	
 257919	Egg of Ula'tek	0	0	0	egg or object
-257931	Blisterfang Constrictor	0	11	10	
+257931	Blisterfang Constrictor	0	11	8	
 257947	Serpent Spitter	1	0	0	event
 258109	Flesh-Burrowing Gnats	0	11	11	
 258250	Soulcaller Ski'thari	1	0	0	event
@@ -127,10 +127,10 @@ entry	name	classification	wowhead points	spawns	note
 258356	Soulcaller Spawn	0	0	0	event
 258362	Venom-Eyed Bonechewer	0	12	5	
 258473	Drained Spirit	0	0	0	event
-258504	Implanted Boar	0	48	45	
+258504	Implanted Boar	0	48	44	
 258511	Infected Eagle	0	34	33	
-258512	Tainted Dart Frog	0	18	17	
-258549	Newborn Corpseburster	0	53	50	
+258512	Tainted Dart Frog	0	18	16	
+258549	Newborn Corpseburster	0	53	49	
 258684	Hiss'mir	0	1	1	
 258779	Vilescar Poacher	0	12	10	
 258781	Venom-Sated Snatcher	0	9	8	
@@ -161,7 +161,7 @@ entry	name	classification	wowhead points	spawns	note
 261122	Agitated Python	None	0	0	a quest inside the friendly Tokka's Landing brings it
 261124	Incensed Cobra	None	0	0	a quest inside the friendly Tokka's Landing brings it
 261135	Kith'ixi Doomsayer	0	16	14	
-261138	Kith'ixi Obliterator	0	21	20	
+261138	Kith'ixi Obliterator	0	21	19	
 261139	Swarmservant Drez'kor	1	2	1	
 261142	Destra	4	3	1	
 261162	Kith'ixi Drone	0	18	15	
@@ -229,11 +229,11 @@ entry	name	classification	wowhead points	spawns	note
 263858	Spewing Clutch	0	0	0	egg or object
 263879	Writhing Young	0	3	0	three places or fewer and never looted: a quest or event brings it
 264159	Pugnacious Harrier	0	10	10	
-264181	Blisterfang Siegelancer	0	7	5	
-264186	Blisterfang Constrictor	0	5	4	
+264181	Blisterfang Siegelancer	0	7	2	
+264186	Blisterfang Constrictor	0	5	3	
 264395	Miasma Belcher	0	4	3	
 264432	Maddened Straggler	0	8	6	
-264502	Skittish Dart Frog	0	19	18	
+264502	Skittish Dart Frog	0	19	17	
 264503	Untouched Tusksplitter	0	20	20	
 264655	Lurking Thorntail	0	14	13	
 264851	Venomous Skyfang	None	0	0	event
@@ -256,7 +256,7 @@ entry	name	classification	wowhead points	spawns	note
 265365	Bygone Scout	0	2	0	
 265515	Revenant Prey	0	0	0	owned by another file
 265566	Servant of Ral'kala	0	0	0	owned by another file
-265672	Acidburned Osprey	0	21	17	
+265672	Acidburned Osprey	0	21	16	
 265963	Blisterfang Courser	1	10	8	
 265964	Blisterfang Bone-Harvester	1	9	9	
 265968	Writhing Bonechewer	0	10	10	
@@ -277,10 +277,10 @@ entry	name	classification	wowhead points	spawns	note
 268980	Egg of Ula'tek	0	0	0	egg or object
 268981	Newborn Skyfang	0	0	0	summoned
 269526	Bladestalker Veevix	4	0	0	event
-269765	Quartermaster Inktail	0	10	7	
-270024	Cook Leathertongue	0	17	17	
+269765	Quartermaster Inktail	0	10	1	
+270024	Cook Leathertongue	0	17	1	
 270103	Blisterfang Boneguard	0	18	16	
-270222	Master Grenadier Birdie	0	11	10	
+270222	Master Grenadier Birdie	0	11	1	
 270233	Venomspawn Snapper	0	22	20	
 270252	Carrion Harrier	0	7	7	
 270254	Venomspawn Snapper	0	11	10	
@@ -306,8 +306,35 @@ entry	name	classification	wowhead points	spawns	note
 253522	Entombed Summoner	(44.4, 76.5)	no server floor within 4 yd of 170.2
 253522	Entombed Summoner	(44.8, 77.5)	no server floor within 4 yd of 170.3
 253522	Entombed Summoner	(45, 77.2)	no server floor within 4 yd of 170.3
+253680	Vilescar Lurker	(45.9, 29.4)	within 30 yd of a graveyard
+253764	Vilescar Skyfiend	(45.8, 29.4)	within 30 yd of a graveyard
+253764	Vilescar Skyfiend	(46.1, 29.6)	within 30 yd of a graveyard
+254156	Murkfen Bonesmasher	(70.7, 32.6)	within 30 yd of a graveyard
+254156	Murkfen Bonesmasher	(70.8, 32.1)	within 30 yd of a graveyard
+255088	Looming Mutagenitor	(26.4, 64.8)	within 30 yd of a graveyard
+255088	Looming Mutagenitor	(26.6, 64.8)	within 30 yd of a graveyard
+255088	Looming Mutagenitor	(26.5, 64.4)	within 30 yd of a graveyard
+255927	Venom Lancer Ori'kassi	(67.4, 77.8)	within 30 yd of a graveyard
+255927	Venom Lancer Ori'kassi	(67.6, 77.4)	within 30 yd of a graveyard
+255927	Venom Lancer Ori'kassi	(67.6, 77.8)	within 30 yd of a graveyard
+256772	Scaleskin Serpent-Seer	(47.4, 62.1)	within 30 yd of a graveyard
+256774	Scaleskin Warden	(47.3, 61.8)	within 30 yd of a graveyard
+256791	Scaleskin Vilewing	(47.1, 62.1)	within 30 yd of a graveyard
+256792	Scaleskin Harrier	(47.5, 61.9)	within 30 yd of a graveyard
 256886	Spectral Smith	(49.3, 39.7)	no server floor within 4 yd of 77.8
 256886	Spectral Smith	(49.5, 39.9)	no server floor within 4 yd of 78.4
+257033	Scaleskin Venomshaper	(47.2, 62)	within 30 yd of a graveyard
+257033	Scaleskin Venomshaper	(47.5, 62.4)	within 30 yd of a graveyard
+257060	Blisterfang Siegelancer	(67.4, 77.6)	within 30 yd of a graveyard
+257060	Blisterfang Siegelancer	(67.6, 77.9)	within 30 yd of a graveyard
+257599	Murkfen Shellseer	(70.5, 32.5)	within 30 yd of a graveyard
+257599	Murkfen Shellseer	(70.6, 32.3)	within 30 yd of a graveyard
+257600	Murkfen Muckstomper	(70.6, 32.4)	within 30 yd of a graveyard
+257864	Exalted Skyfiend	(46, 29)	within 30 yd of a graveyard
+257894	Writhing Young	(45.6, 28.9)	within 30 yd of a graveyard
+257896	Neonate Slitherer	(45.6, 29.1)	within 30 yd of a graveyard
+257931	Blisterfang Constrictor	(67.4, 77.8)	within 30 yd of a graveyard
+257931	Blisterfang Constrictor	(67.6, 77.4)	within 30 yd of a graveyard
 258362	Venom-Eyed Bonechewer	(70.4, 42.8)	no dry level ground within 10 yd
 258362	Venom-Eyed Bonechewer	(70.6, 43)	no dry level ground within 10 yd
 258362	Venom-Eyed Bonechewer	(71, 41.6)	no dry level ground within 10 yd
@@ -315,10 +342,14 @@ entry	name	classification	wowhead points	spawns	note
 258362	Venom-Eyed Bonechewer	(71.4, 44.4)	no dry level ground within 10 yd
 258362	Venom-Eyed Bonechewer	(71.4, 44.8)	no dry level ground within 10 yd
 258362	Venom-Eyed Bonechewer	(71.8, 43.4)	no dry level ground within 10 yd
+258504	Implanted Boar	(26.6, 65)	within 30 yd of a graveyard
 258511	Infected Eagle	(27.9, 64.8)	no server floor within 4 yd of 205.0
+258512	Tainted Dart Frog	(26.5, 64.9)	within 30 yd of a graveyard
+258549	Newborn Corpseburster	(26.6, 65.1)	within 30 yd of a graveyard
 258920	Nar'zira	(52, 44.8)	no server floor within 4 yd of 68.9
 258920	Nar'zira	(52.1, 44.6)	no server floor within 4 yd of 70.6
 260081	Hefty Stonecracker	(70.6, 76.8)	no server floor within 4 yd of 4.4
+261138	Kith'ixi Obliterator	(26.8, 64.8)	within 30 yd of a graveyard
 262552	Restless Weapon	(42.8, 34.9)	no server floor within 4 yd of 109.5
 262552	Restless Weapon	(43.8, 34.2)	no server floor within 4 yd of 122.1
 262552	Restless Weapon	(43.8, 34.4)	no server floor within 4 yd of 122.1
@@ -333,9 +364,16 @@ entry	name	classification	wowhead points	spawns	note
 263793	Fledgling Corpseburster	(57.6, 48.2)	in Tokka's Landing, a friendly town
 263793	Fledgling Corpseburster	(58, 47.4)	in Tokka's Landing, a friendly town
 263793	Fledgling Corpseburster	(58, 49)	in Tokka's Landing, a friendly town
-263793	Fledgling Corpseburster	(58.6, 48.4)	in Tokka's Landing, a friendly town
+263793	Fledgling Corpseburster	(58.6, 48.4)	within 30 yd of a graveyard
 263793	Fledgling Corpseburster	(70.8, 31)	no dry level ground within 10 yd
+264181	Blisterfang Siegelancer	(67.4, 77.4)	within 30 yd of a graveyard
+264181	Blisterfang Siegelancer	(67.4, 77.9)	within 30 yd of a graveyard
+264181	Blisterfang Siegelancer	(67.4, 78.1)	within 30 yd of a graveyard
+264181	Blisterfang Siegelancer	(67.6, 77.8)	within 30 yd of a graveyard
+264186	Blisterfang Constrictor	(67.4, 78.1)	within 30 yd of a graveyard
+264186	Blisterfang Constrictor	(67.5, 78.1)	within 30 yd of a graveyard
 264395	Miasma Belcher	(53.2, 57)	no dry level ground within 10 yd
+264502	Skittish Dart Frog	(26.6, 65.1)	within 30 yd of a graveyard
 264655	Lurking Thorntail	(30.5, 59.5)	no server floor within 4 yd of 251.1
 265340	Vilescar Nestguard	(43.4, 29.7)	no server floor within 4 yd of 143.0
 265365	Bygone Scout	(73.4, 64.1)	no server floor within 4 yd of 44.6
@@ -343,9 +381,8 @@ entry	name	classification	wowhead points	spawns	note
 265672	Acidburned Osprey	(31.6, 56.8)	a bird over slime or water
 265672	Acidburned Osprey	(44.2, 64.8)	no server floor within 4 yd of 177.6
 265672	Acidburned Osprey	(45.6, 73)	no server floor within 4 yd of 217.9
+265672	Acidburned Osprey	(47.4, 61.8)	within 30 yd of a graveyard
 265672	Acidburned Osprey	(50.2, 70.3)	a bird over slime or water
-269765	Quartermaster Inktail	(51.8, 51.1)	no dry level ground within 10 yd
-270222	Master Grenadier Birdie	(50.4, 49.2)	no dry level ground within 10 yd
 271067	Ravenous Seabird	(62.1, 41)	a bird over slime or water
 271067	Ravenous Seabird	(62.4, 36.9)	a bird over slime or water
 271067	Ravenous Seabird	(62.8, 41.6)	no dry level ground within 10 yd
