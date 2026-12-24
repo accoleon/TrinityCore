@@ -1,6 +1,9 @@
-# The wave of harandar-rift.stage staged with --suffix e: all four bots turned in all six quests, and the server names none of the rows.
-db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c USING(guid) WHERE c.name IN ('Riftzele','Riftzore','Riftrhue','Riftrtre') AND r.quest IN (86851,86855,86858,86859,86861,86862)" == 24
-db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c USING(guid) WHERE c.name IN ('Riftzele','Riftzore','Riftrhue','Riftrtre') AND r.quest IN (86856,86857,86860)" == 12
+# The bots played the line in two stages, 24 turn-ins of the six quests and 12 of the three between them: harandar-rift.stage with --suffix e
+# from 86855 to 86858, then harandar-wards.stage with --suffix m from 86859 to 86862. Riftclib is the client character.
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c USING(guid) WHERE c.name IN ('Riftzele','Riftzore','Riftrhue','Riftrtre') AND r.quest IN (86851,86855,86858)" == 12
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c USING(guid) WHERE c.name IN ('Riftzele','Riftzore','Riftrhue','Riftrtre') AND r.quest IN (86856,86857)" == 8
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c USING(guid) WHERE c.name IN ('Wardzelm','Wardzorm','Wardrhum','Wardrtrm') AND r.quest IN (86859,86861,86862)" == 12
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c USING(guid) WHERE c.name IN ('Wardzelm','Wardzorm','Wardrhum','Wardrtrm') AND r.quest IN (86860)" == 4
 db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c USING(guid) WHERE c.name='Riftclib' AND r.quest IN (86851,86855,86856,86857,86858,86859,86860,86861,86862)" == 9
 db world "SELECT COUNT(*) FROM creature WHERE guid BETWEEN 99910501 AND 99910520" == 20
 log DBErrors.log "2376(05|06|58|68|81|84)|24(0469|0899|1070|1214|1220|1280|1315|1317|1327|1524|1525|1646|1648|1652|1653|5168|5574|5625|5703)|2372(36|84)|12269(16|93|96)|12(27037|27658|39460|39461)|9(79855|79935|79870|79871|79942|79960|79961|82591|82020|82096|85615|80739|80270|85636)|9948244[35]|999105|8685[15678]|8686[0125]|foundation_of_aln|harandar_click_object" == 0

@@ -1,7 +1,8 @@
 -- The Harandar campaign from "Consequences of Our Duty" to "The Greater They Aln": the wounded, the dust and the wards a player
 -- clicks, On'hiea who yields, the abilities of the rift's creatures, the companions, the dialogue and the order of the quests.
 -- A clicked creature offers its client spell. The spells that hit their caster only have the spell script
--- spell_harandar_click_object, which hands the cast to the clicked creature. The spells of the rift's wards hit the ward themselves.
+-- spell_harandar_click_object, which hands the cast to the clicked creature. The spells of the rift's wards hit the ward themselves,
+-- so a ward stays for the other players who are placing it and is unseen by the one who has.
 -- The clicked creature's SmartAI does the rest.
 -- Estimates, because no source holds the retail value: ability timers, respawn times, orientations, the defenders' points other than
 -- the quest map points and the guides' points, which of the three rift wards stands at which map point, the 5 percent at which On'hiea
@@ -141,14 +142,11 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `Diffic
 (237668, 0, 9, 10, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 143, 982591, 0, 0, 0, 0, 0, 0, NULL, 27, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'On''hiea - Linked - conversation for every player who fought him'),
 (237668, 0, 10, 0, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 41, 0, 20, 0, 0, 0, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'On''hiea - Linked - despawn and respawn'),
 (241648, 0, 0, 1, '', 8, 0, 100, 0, 1227658, 0, 0, 0, 0, '', 33, 240899, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Ward of the Shul''ka - On Placing - credit to the invoker'),
-(241648, 0, 1, 2, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 12, 245168, 3, 300000, 0, 3, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Ward of the Shul''ka - Linked - the placed ward stands for the invoker'),
-(241648, 0, 2, 0, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 41, 0, 5, 0, 0, 0, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Ward of the Shul''ka - Linked - despawn and respawn for the next player'),
+(241648, 0, 1, 0, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 12, 245168, 3, 300000, 0, 3, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Ward of the Shul''ka - Linked - the placed ward stands for the invoker'),
 (241652, 0, 0, 1, '', 8, 0, 100, 0, 1239460, 0, 0, 0, 0, '', 33, 240899, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Ward of the Shul''ka - On Placing - credit to the invoker'),
-(241652, 0, 1, 2, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 12, 245168, 3, 300000, 0, 3, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Ward of the Shul''ka - Linked - the placed ward stands for the invoker'),
-(241652, 0, 2, 0, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 41, 0, 5, 0, 0, 0, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Ward of the Shul''ka - Linked - despawn and respawn for the next player'),
+(241652, 0, 1, 0, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 12, 245168, 3, 300000, 0, 3, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Ward of the Shul''ka - Linked - the placed ward stands for the invoker'),
 (241653, 0, 0, 1, '', 8, 0, 100, 0, 1239461, 0, 0, 0, 0, '', 33, 240899, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Ward of the Shul''ka - On Placing - credit to the invoker'),
-(241653, 0, 1, 2, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 12, 245168, 3, 300000, 0, 3, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Ward of the Shul''ka - Linked - the placed ward stands for the invoker'),
-(241653, 0, 2, 0, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 41, 0, 5, 0, 0, 0, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Ward of the Shul''ka - Linked - despawn and respawn for the next player'),
+(241653, 0, 1, 0, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 12, 245168, 3, 300000, 0, 3, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Ward of the Shul''ka - Linked - the placed ward stands for the invoker'),
 (245168, 0, 0, 0, '', 54, 0, 100, 0, 0, 0, 0, 0, 0, '', 11, 1227664, 2, 0, 0, 0, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Shul''ka Ward - On summon - cast Cosmetic - Ward'),
 (237605, 0, 0, 0, '', 0, 0, 100, 0, 4000, 7000, 14000, 18000, 0, '', 11, 1240586, 0, 0, 0, 0, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Blighted Rift Spirit - In combat - cast Infest'),
 (237606, 0, 0, 0, '', 0, 0, 100, 0, 3000, 6000, 12000, 16000, 0, '', 11, 1241155, 0, 0, 0, 0, 0, 0, NULL, 2, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Rift Shade - In combat - cast Rancid Rush'),
