@@ -68,7 +68,7 @@ SET @s := IF(@c = 0, 'ALTER TABLE `bot_dungeon_pull_chain` ADD COLUMN `route` IN
 PREPARE stmt FROM @s;
 EXECUTE stmt;
 DEALLOCATE PREPARE stmt;
--- Den of Nalorakk (instance map 2825): dungeon_guides/den-of-nalorakk.guide sha256 979d305193e49452cb73a929a722bb121c1daca76c98db399c2af12057401c34
+-- Den of Nalorakk (instance map 2825): dungeon_guides/den-of-nalorakk.guide sha256 4674e019cbffe6599f9311a6088c0e5731da2b5f02276d39e173d59fbdc338d8
 DELETE FROM bot_guide_step_path WHERE step_id >= 1002825000 AND step_id < 1002826000;
 DELETE FROM bot_guide_step WHERE id >= 1002825000 AND id < 1002826000;
 DELETE FROM bot_dungeon_guide WHERE instance_map = 2825;
@@ -368,16 +368,12 @@ INSERT INTO `bot_dungeon_pull_chain` (`map_id`, `route`, `chain`, `ordinal`, `sp
 (2825, 1, 1160, 12, 12195057, 241872),
 (2825, 1, 1160, 13, 12195058, 241876),
 (2825, 1, 1160, 14, 12195056, 241911),
-(2825, 1, 1160, 15, 12195070, 241876),
-(2825, 1, 1160, 16, 12195069, 241876),
 (2825, 1, 1230, 0, 12195060, 241874),
 (2825, 1, 1230, 1, 12195059, 241874),
 (2825, 1, 1230, 2, 12195061, 241874),
 (2825, 1, 1230, 3, 12195092, 241872),
 (2825, 1, 1230, 4, 12195091, 241872),
-(2825, 1, 1230, 5, 12195064, 241874),
-(2825, 1, 1230, 6, 12195062, 241874),
-(2825, 1, 1230, 7, 12195063, 241874),
+(2825, 1, 1230, 5, 12195065, 241869),
 (2825, 1, 1250, 0, 12195071, 241872),
 (2825, 1, 1250, 1, 12195072, 241872),
 (2825, 1, 1250, 2, 12195078, 241874),
