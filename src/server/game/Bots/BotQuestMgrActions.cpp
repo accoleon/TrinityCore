@@ -3921,12 +3921,81 @@ bool BotQuestMgr::AcceptStarterSpawnHolds(Player const* bot, State const& state)
         && state.AcceptStarterSpawnRoute == state.Route && state.AcceptStarterSpawnMap == bot->GetMapId();
 }
 
+bool BotQuestMgr::HoldWalkableAcceptStarter(Player* bot, State& state, BotGuideStep const& step)
+{
+    // A row's point can be a waypoint on the way to its giver (a cave's entrance) with no ground to stand on at its
+    // height; a giver this close that the navmesh walks to is the destination itself.
+    constexpr float WALKABLE_STARTER_YD = 100.0f;
+
+    if (AcceptStarterSpawnHolds(bot, state) || !state.Route || state.Step >= state.Route->Steps.size()
+        || &step != &state.Route->Steps[state.Step] || step.Action != BotGuideAction::Accept || !step.QuestId
+        || !step.HasCoordinate() || (step.HasMapId && step.MapId != bot->GetMapId())
+        || bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_NONE
+        || !sBotGuideMgr->GetQuestStarterGameObjects(step.QuestId).empty() || sBotGuideMgr->GetQuestStarterItem(step.QuestId))
+        return false;
+    Quest const* const quest = sObjectMgr->GetQuestTemplate(step.QuestId);
+    if (!quest || !bot->CanTakeQuest(quest, false))
+        return false;
+
+    // The giver DoAccept drives: the row's npc, else the last interaction. A threatened one is left to its replacement.
+    uint32 const giver = step.NpcId ? step.NpcId : state.LastInteractNpcId;
+    BotStarterChoice choice;
+    std::string skipped;
+    if (AvoidThreatenedStarter(bot, step.QuestId, giver, choice, skipped))
+        return false;
+
+    std::vector<uint32> const& starters = sBotGuideMgr->GetQuestStarters(step.QuestId);
+    bool const giverStarts = std::ranges::find(starters, giver) != starters.end();
+    BotCreatureSpawnPoint const* nearest = nullptr;
+    uint32 nearestEntry = 0;
+    float best = WALKABLE_STARTER_YD;
+    for (uint32 entry : starters)
+    {
+        if ((giverStarts && entry != giver) || !DescribePhasedAway(bot, "creature", entry).empty())
+            continue;
+        for (BotCreatureSpawnPoint const& spawn : GetCreatureSpawnPoints(entry))
+        {
+            if (spawn.Map != bot->GetMapId())
+                continue;
+            float const d = bot->GetExactDist(spawn.X, spawn.Y, spawn.Z);
+            if (d <= best)
+            {
+                nearest = &spawn;
+                nearestEntry = entry;
+                best = d;
+            }
+        }
+    }
+    if (!nearest)
+        return false;
+    if (best > BOT_ARRIVE_RANGE)
+    {
+        PathGenerator path(bot);
+        path.CalculatePath(nearest->X, nearest->Y, nearest->Z, false);
+        Movement::PointsArray const& pts = path.GetPath();
+        if (path.GetPathType() != PATHFIND_NORMAL || pts.empty()
+            || (pts.back() - G3D::Vector3(nearest->X, nearest->Y, nearest->Z)).length() > 3.0f)
+            return false;
+    }
+
+    state.AcceptStarterSpawnStep = state.Step;
+    state.AcceptStarterSpawnRoute = state.Route;
+    state.AcceptStarterSpawnMap = nearest->Map;
+    state.AcceptStarterSpawnX = nearest->X;
+    state.AcceptStarterSpawnY = nearest->Y;
+    state.AcceptStarterSpawnZ = nearest->Z;
+    GuideEv("step", "accept_starter_spawn", bot, state).UInt("quest", step.QuestId).UInt("starter", nearestEntry)
+        .Str("why", "walkable_beside").Real("x", nearest->X).Real("y", nearest->Y).Real("z", nearest->Z)
+        .Real("step_x", step.WorldX).Real("step_y", step.WorldY).Emit();
+    return true;
+}
+
 bool BotQuestMgr::SendToAcceptStarterSpawn(Player* bot, State& state, BotGuideStep const& step)
 {
     // How long the bot waits at the row's point for a starter a script brings in.
     constexpr uint32 STARTER_AT_POINT_GRACE_MS = 10 * IN_MILLISECONDS;
 
-    if (!AcceptStarterSpawnHolds(bot, state))
+    if (!AcceptStarterSpawnHolds(bot, state) && !HoldWalkableAcceptStarter(bot, state, step))
     {
         if (step.Action != BotGuideAction::Accept || !step.QuestId || !step.HasCoordinate()
             || (step.HasMapId && step.MapId != bot->GetMapId())
@@ -3991,7 +4060,7 @@ bool BotQuestMgr::SendToAcceptStarterSpawn(Player* bot, State& state, BotGuideSt
         state.TravelStartedStep = UINT32_MAX;
         state.HasMoveTarget = false;
         GuideEv("step", "accept_starter_spawn", bot, state).UInt("quest", step.QuestId).UInt("starter", nearestEntry)
-            .Real("x", nearest->X).Real("y", nearest->Y).Real("z", nearest->Z).Real("step_x", step.WorldX).Real("step_y", step.WorldY).Emit();
+            .Str("why", "no_starter_at_point").Real("x", nearest->X).Real("y", nearest->Y).Real("z", nearest->Z).Real("step_x", step.WorldX).Real("step_y", step.WorldY).Emit();
         // The travel check runs before the row's action: this tick leaves the walk to the trip it plans.
         return true;
     }

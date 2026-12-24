@@ -1149,7 +1149,7 @@ private:
         uint32 AcceptNoStarterSinceMs = 0;
         uint32 AcceptNoStarterStep = UINT32_MAX;
         BotGuideRoute const* AcceptNoStarterRoute = nullptr;
-        /// The `accept` row sent on to its creature starter's spawn (SendToAcceptStarterSpawn), and that spawn.
+        /// The `accept` row held to its creature starter's spawn (SendToAcceptStarterSpawn, HoldWalkableAcceptStarter), and that spawn.
         uint32 AcceptStarterSpawnStep = UINT32_MAX;
         BotGuideRoute const* AcceptStarterSpawnRoute = nullptr;
         uint32 AcceptStarterSpawnMap = 0;
@@ -1942,6 +1942,9 @@ private:
     /// one in, goes on to the nearest spawn of a creature starter on the bot's map. True while the row is sent there: the
     /// trip (ResolveTravelTarget) and the row's own walk both end at that spawn until the row is left or entered again.
     bool SendToAcceptStarterSpawn(Player* bot, State& state, BotGuideStep const& step);
+    /// Holds the current `accept` row to its creature starter's spawn when that stands near the bot and the navmesh
+    /// walks there. True when this call set the hold.
+    bool HoldWalkableAcceptStarter(Player* bot, State& state, BotGuideStep const& step);
     /// Is the current row sent to its creature starter's spawn on the bot's map?
     static bool AcceptStarterSpawnHolds(Player const* bot, State const& state);
 
