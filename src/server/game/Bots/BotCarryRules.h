@@ -73,6 +73,15 @@ namespace BotCarryRules
         return pullable && !loose && healersTake && draws;
     }
 
+    /// Whether the puller sets out for a boss that cannot be pulled yet: its script makes it attackable in \a attackableInMs (0: not
+    /// known), and the walk of \a walkYd at \a ydPerSec ends no sooner than LEAVE_EARLY_MS before that. The question comes once a second,
+    /// so the puller stands before the boss that long at most.
+    constexpr unsigned LEAVE_EARLY_MS = 1000;
+    constexpr bool LeavesForBoss(unsigned attackableInMs, float walkYd, float ydPerSec)
+    {
+        return attackableInMs && ydPerSec > 0.0f && float(attackableInMs) <= 1000.0f * walkYd / ydPerSec + float(LEAVE_EARLY_MS);
+    }
+
     /// A carried creature that casts from afar stands off from its boss, out of the cleave on it, and casts on. The puller brings it
     /// in with a pull (Death Grip): a creature whose body is more than PULL_GAP_YD from the boss's and that has stood still for
     /// PULL_STILL_MS, while the boss is on the puller where it is fought (\a holdsBoss) and casts nothing the puller has to face or

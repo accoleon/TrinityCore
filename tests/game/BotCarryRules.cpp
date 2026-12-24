@@ -128,6 +128,18 @@ TEST_CASE("BotCarryRules: a carry gather goes on to a boss that can be pulled wi
     REQUIRE_FALSE(GoesOnToBoss(true, 0, true, false));
 }
 
+TEST_CASE("BotCarryRules: the puller sets out for a boss that wakes at a known moment in time to be there", "[Bots]")
+{
+    using BotCarryRules::LeavesForBoss;
+    REQUIRE_FALSE(LeavesForBoss(0, 50.0f, 7.0f));       // no moment is known
+    REQUIRE_FALSE(LeavesForBoss(14700, 56.0f, 7.0f));   // the walk is over long before
+    REQUIRE_FALSE(LeavesForBoss(9100, 56.0f, 7.0f));
+    REQUIRE(LeavesForBoss(9000, 56.0f, 7.0f));          // there a second before he can be struck
+    REQUIRE(LeavesForBoss(3000, 56.0f, 7.0f));
+    REQUIRE(LeavesForBoss(900, 0.0f, 7.0f));
+    REQUIRE_FALSE(LeavesForBoss(900, 50.0f, 0.0f));
+}
+
 TEST_CASE("Carry rules: the puller pulls a carried caster that stands off to the boss, between his casts", "[botcarry]")
 {
     using BotCarryRules::PullsBeside;

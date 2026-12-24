@@ -1,0 +1,257 @@
+key pull  offer->blow wakes->blow(ref 1239490 end +)  carried n hp%  killed_beside_M  tank_low40 deaths60 wipe60
+1 2 380.5 offer 136.3 7 awake 117.2 fd 0.0 n 3 hp 61 kill 35 low 73 [] 
+2 4 290.7 offer 29.9 6 awake 12.8 fd 0.0 n 3 hp 71 kill 58 low 61 [] 
+3 3 325.1 offer 21.0 6 awake 3.6 fd 0.1 n 4 hp 75 kill 67 low 41 [] 
+4 8 359.5 offer 119.2 6 awake 100.7 fd 0.1 n 0 hp None kill 0 low 78 [] 
+5 5 305.7 offer 36.4 6 awake 17.3 fd 0.4 n 3 hp 65 kill 60 low 59 [] 
+6 no boss fight
+7 7 417.8 offer 96.3 6 awake 77.2 fd 0.1 n 0 hp None kill 0 low 100 [] 
+8 1 247.6 offer 25.1 6 awake 6.2 fd 0.5 n 5 hp 85 kill 82 low 31 [] 
+inst 2 380.511
+  -117.2 done {'value': 1}
+   -75.0 leftover {'result': 'refused', 'why': '8:way_far', 'creatures': 2, 'beside_yd': 117.71, 'chance': -1, 'off_tank': 0}
+   -71.0 leftover {'result': 'walk_on', 'beside_yd': 0, 'creatures': 1, 'chance': -1}
+   -70.9 chain {'result': 'nothing_to_gather'}
+   -70.9 carry {'result': 'stand'}
+   -70.9 chain {'result': 'stand_plan'}
+   -70.9 carry {'result': 'gather', 'creatures': 1}
+   -70.9 chain {'result': 'target', 'entry': 241809, 'seconds': 0}
+   -70.3 chain {'result': 'target', 'entry': 241809, 'seconds': 0.62}
+   -69.4 leftover {'result': 'dead', 'creatures': 1, 'seconds': 1.51, 'held_by': ''}
+   -68.9 leftover {'result': 'not_asked', 'why': 'gathers'}
+   -58.7 chain {'result': 'target', 'entry': 241809, 'seconds': 12.19}
+   -56.9 carry {'result': 'boss_hold_bound'}
+   -52.6 chain {'result': 'target', 'entry': 241809, 'seconds': 18.34}
+   -46.8 chain {'result': 'draw', 'entry': 241809, 'seconds': 24.11}
+   -42.6 chain {'result': 'regroup', 'seconds': 28.3}
+   -25.0 chain {'result': 'stand', 'fighting': 5, 'seconds': 45.95}
+   -25.0 chain {'result': 'collapse_begin', 'fighting': 5, 'near': 0, 'seconds': 45.95}
+   -24.2 chain {'result': 'collapsed', 'fighting': 5, 'near': 4, 'stand_ms': 806, 'seconds': 46.76}
+   -24.2 chain {'result': 'gathered', 'seconds': 46.76}
+   -23.7 leftover {'result': 'refused', 'why': 'off_tank', 'creatures': 5, 'beside_yd': 0, 'chance': -1, 'off_tank': 1}
+    -7.2 leftover {'result': 'overlap', 'beside_yd': 43.67, 'creatures': 3, 'chance': 0.31}
+    -0.1 leftover {'result': 'boss_joined', 'entry': 241812, 'creatures': 3, 'health_pct': 60.61, 'seconds': 7.04}
+    -0.1 leftover {'result': 'joined', 'creatures': 3, 'seconds': 7.04, 'held_by': 'opened'}
+    -0.1 carry {'result': 'boss_done'}
+     0.4 leftover {'result': 'refused', 'why': 'boss', 'creatures': 4, 'beside_yd': 0, 'chance': -1, 'off_tank': 0}
+inst 4 290.692
+  -124.6 leftover {'result': 'refused', 'why': 'tank_health', 'creatures': 6, 'beside_yd': 0, 'chance': -1, 'off_tank': 0}
+  -124.1 leftover {'result': 'refused', 'why': '0:none_left', 'creatures': 5, 'beside_yd': 0, 'chance': -1, 'off_tank': 0}
+  -121.0 leftover {'result': 'refused', 'why': 'member_health', 'creatures': 5, 'beside_yd': 0, 'chance': -1, 'off_tank': 0}
+  -120.5 leftover {'result': 'refused', 'why': '0:none_left', 'creatures': 5, 'beside_yd': 0, 'chance': -1, 'off_tank': 0}
+  -109.0 leftover {'result': 'refused', 'why': 'tank_health', 'creatures': 5, 'beside_yd': 0, 'chance': -1, 'off_tank': 0}
+  -108.5 leftover {'result': 'refused', 'why': '0:none_left', 'creatures': 5, 'beside_yd': 0, 'chance': -1, 'off_tank': 0}
+   -96.4 leftover {'result': 'refused', 'why': 'member_health', 'creatures': 6, 'beside_yd': 0, 'chance': -1, 'off_tank': 0}
+   -95.9 leftover {'result': 'refused', 'why': 'tank_health,member_health', 'creatures': 6, 'beside_yd': 0, 'chance': -1, 'off_tank': 0}
+   -95.4 leftover {'result': 'refused', 'why': 'member_health', 'creatures': 6, 'beside_yd': 0, 'chance': -1, 'off_tank': 0}
+   -93.9 leftover {'result': 'refused', 'why': '0:none_left', 'creatures': 6, 'beside_yd': 0, 'chance': -1, 'off_tank': 0}
+   -71.7 leftover {'result': 'refused', 'why': 'member_health', 'creatures': 1, 'beside_yd': 0, 'chance': -1, 'off_tank': 0}
+   -69.2 leftover {'result': 'refused', 'why': '0:none_left', 'creatures': 1, 'beside_yd': 0, 'chance': -1, 'off_tank': 0}
+   -68.2 leftover {'result': 'refused', 'why': 'member_health', 'creatures': 1, 'beside_yd': 0, 'chance': -1, 'off_tank': 0}
+   -66.7 leftover {'result': 'refused', 'why': '0:none_left', 'creatures': 1, 'beside_yd': 0, 'chance': -1, 'off_tank': 0}
+   -62.2 leftover {'result': 'walk_on', 'beside_yd': 0, 'creatures': 1, 'chance': -1}
+   -59.7 leftover {'result': 'dead', 'creatures': 1, 'seconds': 2.51, 'held_by': ''}
+   -59.2 leftover {'result': 'not_asked', 'why': 'no_pack'}
+   -57.7 carry {'result': 'boss_opening'}
+   -57.2 chain {'result': 'nothing_to_gather'}
+   -57.2 carry {'result': 'stand'}
+   -57.2 chain {'result': 'stand_plan'}
+   -57.2 carry {'result': 'gather', 'creatures': 1}
+   -57.2 chain {'result': 'target', 'entry': 241809, 'seconds': 0}
+   -57.2 leftover {'result': 'not_asked', 'why': 'gathers'}
+   -48.7 chain {'result': 'target', 'entry': 241809, 'seconds': 8.55}
+   -46.7 chain {'result': 'party_approach', 'seconds': 10.57}
+   -46.2 chain {'result': 'party_approach', 'seconds': 11.07}
+   -45.6 chain {'result': 'party_approach', 'seconds': 11.57}
+   -45.1 chain {'result': 'party_approach', 'seconds': 12.08}
+   -44.6 chain {'result': 'party_approach', 'seconds': 12.58}
+   -44.1 chain {'result': 'party_approach', 'seconds': 13.08}
+   -43.6 chain {'result': 'party_approach', 'seconds': 13.58}
+   -43.1 chain {'result': 'party_approach', 'seconds': 14.09}
+   -42.6 chain {'result': 'party_approach', 'seconds': 14.59}
+   -42.2 chain {'result': 'draw', 'entry': 241809, 'seconds': 15.0}
+   -42.1 chain {'result': 'party_approach', 'seconds': 15.1}
+   -38.1 chain {'result': 'regroup', 'seconds': 19.16}
+   -21.9 chain {'result': 'stand', 'fighting': 5, 'seconds': 35.35}
+   -21.9 chain {'result': 'collapse_begin', 'fighting': 5, 'near': 0, 'seconds': 35.35}
+   -19.3 chain {'result': 'collapsed', 'fighting': 5, 'near': 4, 'stand_ms': 2625, 'seconds': 37.97}
+   -19.3 chain {'result': 'gathered', 'seconds': 37.97}
+   -18.9 leftover {'result': 'refused', 'why': 'off_tank', 'creatures': 5, 'beside_yd': 0, 'chance': -1, 'off_tank': 1}
+   -14.8 leftover {'result': 'too_heavy', 'creatures': 5, 'chance': 0.39, 'tank_chance': 0.1}
+   -14.8 leftover {'result': 'refused', 'why': '4294967295:boss_projection', 'creatures': 5, 'beside_yd': 0, 'chance': 0.39, 'off_tank': 0}
+   -12.8 done {'value': 1}
+   -10.8 leftover {'result': 'overlap', 'beside_yd': 53.08, 'creatures': 5, 'chance': 0.34}
+     0.2 leftover {'result': 'boss_joined', 'entry': 241812, 'creatures': 3, 'health_pct': 69.5, 'seconds': 11.07}
+     0.2 leftover {'result': 'joined', 'creatures': 5, 'seconds': 11.07, 'held_by': 'opened'}
+     0.3 carry {'result': 'boss_done'}
+     0.7 leftover {'result': 'refused', 'why': 'boss', 'creatures': 4, 'beside_yd': 0, 'chance': -1, 'off_tank': 0}
+inst 3 325.128
+  -119.8 leftover {'result': 'refused', 'why': 'off_tank', 'creatures': 9, 'beside_yd': 0, 'chance': -1, 'off_tank': 1}
+  -118.3 leftover {'result': 'refused', 'why': '0:none_left', 'creatures': 5, 'beside_yd': 0, 'chance': -1, 'off_tank': 0}
+  -101.2 leftover {'result': 'refused', 'why': 'member_health', 'creatures': 6, 'beside_yd': 0, 'chance': -1, 'off_tank': 0}
+  -100.7 leftover {'result': 'refused', 'why': '0:none_left', 'creatures': 6, 'beside_yd': 0, 'chance': -1, 'off_tank': 0}
+   -78.1 leftover {'result': 'refused', 'why': 'member_health', 'creatures': 5, 'beside_yd': 0, 'chance': -1, 'off_tank': 0}
+   -77.1 leftover {'result': 'refused', 'why': '0:none_left', 'creatures': 4, 'beside_yd': 0, 'chance': -1, 'off_tank': 0}
+   -74.6 leftover {'result': 'walk_on', 'beside_yd': 0, 'creatures': 2, 'chance': -1}
+   -64.5 leftover {'result': 'fight_long', 'creatures': 2, 'seconds': 10.09, 'held_by': ''}
+   -64.0 leftover {'result': 'refused', 'why': 'fought_short', 'creatures': 1, 'beside_yd': 0, 'chance': -1, 'off_tank': 0}
+   -61.5 leftover {'result': 'not_asked', 'why': 'no_pack'}
+   -53.8 carry {'result': 'boss_opening'}
+   -53.8 chain {'result': 'nothing_to_gather'}
+   -53.8 carry {'result': 'stand'}
+   -53.8 chain {'result': 'stand_plan'}
+   -53.8 carry {'result': 'gather', 'creatures': 1}
+   -53.8 chain {'result': 'target', 'entry': 241809, 'seconds': 0}
+   -53.4 chain {'result': 'target', 'entry': 241809, 'seconds': 0.32}
+   -53.4 leftover {'result': 'not_asked', 'why': 'gathers'}
+   -47.3 chain {'result': 'target', 'entry': 241809, 'seconds': 6.46}
+   -47.0 chain {'result': 'target', 'entry': 241809, 'seconds': 6.76}
+   -46.7 chain {'result': 'target', 'entry': 241809, 'seconds': 7.07}
+   -45.7 chain {'result': 'party_approach', 'seconds': 8.06}
+   -45.2 chain {'result': 'party_approach', 'seconds': 8.56}
+   -44.7 chain {'result': 'party_approach', 'seconds': 9.06}
+   -44.2 chain {'result': 'party_approach', 'seconds': 9.57}
+   -42.6 chain {'result': 'draw', 'entry': 241809, 'seconds': 11.13}
+   -38.5 chain {'result': 'regroup', 'seconds': 15.23}
+   -34.6 chain {'result': 'follow_held'}
+   -23.5 chain {'result': 'stand', 'fighting': 5, 'seconds': 30.21}
+   -23.5 chain {'result': 'collapse_begin', 'fighting': 5, 'near': 0, 'seconds': 30.21}
+   -21.9 chain {'result': 'collapsed', 'fighting': 5, 'near': 4, 'stand_ms': 1639, 'seconds': 31.85}
+   -21.9 chain {'result': 'gathered', 'seconds': 31.85}
+   -21.7 leftover {'result': 'refused', 'why': '0:none_left', 'creatures': 5, 'beside_yd': 0, 'chance': -1, 'off_tank': 0}
+   -18.7 leftover {'result': 'refused', 'why': '4294967295:boss_wakes', 'creatures': 5, 'beside_yd': 0, 'chance': -1, 'off_tank': 0}
+    -8.7 leftover {'result': 'overlap', 'beside_yd': 42.45, 'creatures': 5, 'chance': 0.32}
+    -3.6 done {'value': 1}
+     0.4 leftover {'result': 'boss_joined', 'entry': 241812, 'creatures': 4, 'health_pct': 73.58, 'seconds': 9.06}
+     0.4 leftover {'result': 'joined', 'creatures': 5, 'seconds': 9.06, 'held_by': 'opened'}
+     0.5 carry {'result': 'boss_done'}
+     0.9 leftover {'result': 'refused', 'why': 'boss,tank_health', 'creatures': 5, 'beside_yd': 0, 'chance': -1, 'off_tank': 0}
+     1.4 leftover {'result': 'refused', 'why': 'boss', 'creatures': 5, 'beside_yd': 0, 'chance': -1, 'off_tank': 0}
+inst 8 359.457
+  -119.8 chain {'result': 'follow_held'}
+  -113.8 leftover {'result': 'not_asked', 'why': 'recovery'}
+  -101.0 chain {'result': 'stand', 'fighting': 5, 'seconds': 36.94}
+  -101.0 leftover {'result': 'too_heavy', 'creatures': 7, 'chance': 0.96, 'tank_chance': 0.27}
+  -101.0 chain {'result': 'collapse_begin', 'fighting': 5, 'near': 1, 'seconds': 36.94}
+  -100.7 done {'value': 1}
+  -100.6 chain {'result': 'collapsed', 'fighting': 5, 'near': 4, 'stand_ms': 411, 'seconds': 37.35}
+  -100.6 chain {'result': 'gathered', 'seconds': 37.35}
+   -27.2 leftover {'result': 'refused', 'why': 'raid_buff', 'creatures': 6, 'beside_yd': 0, 'chance': -1, 'off_tank': 0}
+   -26.7 leftover {'result': 'refused', 'why': '4294967295:boss_projection', 'creatures': 6, 'beside_yd': 0, 'chance': 0.14, 'off_tank': 0}
+   -21.7 leftover {'result': 'refused', 'why': 'member_health', 'creatures': 6, 'beside_yd': 0, 'chance': -1, 'off_tank': 0}
+   -20.7 leftover {'result': 'refused', 'why': '4294967295:boss_projection', 'creatures': 6, 'beside_yd': 0, 'chance': 0.17, 'off_tank': 0}
+    -6.6 leftover {'result': 'not_asked', 'why': 'no_pack'}
+     0.4 carry {'result': 'boss_done'}
+     0.4 leftover {'result': 'refused', 'why': 'boss,fought_short', 'creatures': 1, 'beside_yd': 0, 'chance': -1, 'off_tank': 0}
+inst 5 305.692
+  -110.0 leftover {'result': 'refused', 'why': 'tank_health', 'creatures': 6, 'beside_yd': 0, 'chance': -1, 'off_tank': 0}
+  -109.4 leftover {'result': 'refused', 'why': '0:none_left', 'creatures': 5, 'beside_yd': 0, 'chance': -1, 'off_tank': 0}
+   -97.4 leftover {'result': 'refused', 'why': 'tank_health', 'creatures': 6, 'beside_yd': 0, 'chance': -1, 'off_tank': 0}
+   -96.9 leftover {'result': 'refused', 'why': '0:none_left', 'creatures': 6, 'beside_yd': 0, 'chance': -1, 'off_tank': 0}
+   -88.8 leftover {'result': 'refused', 'why': 'member_health', 'creatures': 5, 'beside_yd': 0, 'chance': -1, 'off_tank': 0}
+   -86.3 leftover {'result': 'refused', 'why': '0:none_left', 'creatures': 4, 'beside_yd': 0, 'chance': -1, 'off_tank': 0}
+   -60.1 leftover {'result': 'walk_on', 'beside_yd': 0, 'creatures': 1, 'chance': -1}
+   -56.6 carry {'result': 'boss_opening'}
+   -56.6 chain {'result': 'nothing_to_gather'}
+   -56.6 carry {'result': 'stand'}
+   -56.6 chain {'result': 'stand_plan'}
+   -56.6 carry {'result': 'gather', 'creatures': 1}
+   -56.6 chain {'result': 'target', 'entry': 241809, 'seconds': 0}
+   -55.6 leftover {'result': 'dead', 'creatures': 1, 'seconds': 4.53, 'held_by': ''}
+   -55.1 leftover {'result': 'not_asked', 'why': 'gathers'}
+   -50.4 chain {'result': 'target', 'entry': 241809, 'seconds': 6.14}
+   -48.0 chain {'result': 'party_approach', 'seconds': 8.57}
+   -47.5 chain {'result': 'party_approach', 'seconds': 9.07}
+   -44.3 chain {'result': 'draw', 'entry': 241809, 'seconds': 12.28}
+   -40.2 chain {'result': 'regroup', 'seconds': 16.35}
+   -26.3 chain {'result': 'stand', 'fighting': 5, 'seconds': 30.28}
+   -26.3 chain {'result': 'collapse_begin', 'fighting': 5, 'near': 0, 'seconds': 30.28}
+   -23.6 leftover {'result': 'too_heavy', 'creatures': 5, 'chance': 0.44, 'tank_chance': 0.12}
+   -22.9 chain {'result': 'collapsed', 'fighting': 5, 'near': 4, 'stand_ms': 3384, 'seconds': 33.66}
+   -22.9 chain {'result': 'gathered', 'seconds': 33.66}
+   -22.9 leftover {'result': 'refused', 'why': '4294967295:boss_projection', 'creatures': 5, 'beside_yd': 0, 'chance': 0.44, 'off_tank': 0}
+   -17.3 done {'value': 1}
+   -12.8 leftover {'result': 'refused', 'why': 'off_tank', 'creatures': 4, 'beside_yd': 0, 'chance': -1, 'off_tank': 1}
+    -7.8 leftover {'result': 'overlap', 'beside_yd': 45.0, 'creatures': 3, 'chance': 0.33}
+     0.0 chain {'result': 'draw', 'entry': 241812, 'seconds': 56.57}
+     0.3 leftover {'result': 'boss_joined', 'entry': 241812, 'creatures': 3, 'health_pct': 67.17, 'seconds': 8.04}
+     0.3 leftover {'result': 'joined', 'creatures': 3, 'seconds': 8.04, 'held_by': 'opened'}
+     0.3 carry {'result': 'boss_done'}
+     0.8 leftover {'result': 'refused', 'why': 'boss', 'creatures': 4, 'beside_yd': 0, 'chance': -1, 'off_tank': 0}
+inst 6 none
+inst 7 417.815
+  -116.4 leftover {'result': 'walk_on', 'beside_yd': 0, 'creatures': 2, 'chance': -1}
+  -115.4 carry {'result': 'boss_opening'}
+  -114.8 chain {'result': 'nothing_to_gather'}
+  -114.8 carry {'result': 'stand'}
+  -114.8 chain {'result': 'stand_plan'}
+  -114.8 carry {'result': 'gather', 'creatures': 1}
+  -114.8 chain {'result': 'target', 'entry': 241809, 'seconds': 0}
+  -111.8 chain {'result': 'party_approach', 'seconds': 3.02}
+  -111.3 chain {'result': 'party_approach', 'seconds': 3.52}
+  -110.8 chain {'result': 'party_approach', 'seconds': 4.03}
+  -110.3 chain {'result': 'party_approach', 'seconds': 4.53}
+  -109.9 chain {'result': 'draw', 'entry': 241809, 'seconds': 4.87}
+  -109.8 chain {'result': 'party_approach', 'seconds': 5.03}
+  -108.9 chain {'result': 'pack_drawn', 'why': 'joined', 'seconds': 5.95}
+  -108.8 chain {'result': 'target', 'entry': 241809, 'seconds': 5.95}
+  -106.4 leftover {'result': 'fight_long', 'creatures': 2, 'seconds': 10.05, 'held_by': ''}
+  -106.2 chain {'result': 'joined', 'fighting': 3, 'chance': 0.14}
+  -105.9 leftover {'result': 'not_asked', 'why': 'gathers'}
+  -104.8 chain {'result': 'party_approach', 'seconds': 10.05}
+  -104.3 chain {'result': 'party_approach', 'seconds': 10.55}
+  -104.1 chain {'result': 'target', 'entry': 241808, 'seconds': 10.67}
+  -103.8 chain {'result': 'target', 'entry': 241813, 'seconds': 10.98}
+  -103.8 chain {'result': 'draw', 'entry': 241813, 'seconds': 10.99}
+  -103.8 chain {'result': 'party_approach', 'seconds': 11.05}
+  -103.2 chain {'result': 'party_approach', 'seconds': 11.55}
+  -102.7 chain {'result': 'party_approach', 'seconds': 12.06}
+  -102.3 chain {'result': 'regroup', 'seconds': 12.53}
+   -90.2 chain {'result': 'follow_held'}
+   -77.2 done {'value': 1}
+   -69.1 chain {'result': 'stand', 'fighting': 5, 'seconds': 45.75}
+   -69.1 leftover {'result': 'too_heavy', 'creatures': 7, 'chance': 0.64, 'tank_chance': 0.16}
+   -69.1 chain {'result': 'collapsed', 'fighting': 5, 'near': 4, 'stand_ms': 0, 'seconds': 45.75}
+   -69.1 chain {'result': 'gathered', 'seconds': 45.75}
+   -68.7 leftover {'result': 'refused', 'why': '4294967295:boss_projection', 'creatures': 7, 'beside_yd': 0, 'chance': 0.64, 'off_tank': 0}
+    -4.7 leftover {'result': 'not_asked', 'why': 'no_pack'}
+     0.3 leftover {'result': 'refused', 'why': 'boss,fought_short', 'creatures': 1, 'beside_yd': 0, 'chance': -1, 'off_tank': 0}
+     0.4 carry {'result': 'boss_done'}
+inst 1 247.615
+  -120.7 leftover {'result': 'refused', 'why': 'tank_health', 'creatures': 10, 'beside_yd': 0, 'chance': -1, 'off_tank': 0}
+  -120.2 leftover {'result': 'refused', 'why': '0:none_left', 'creatures': 10, 'beside_yd': 0, 'chance': -1, 'off_tank': 0}
+  -118.2 leftover {'result': 'refused', 'why': 'member_health', 'creatures': 10, 'beside_yd': 0, 'chance': -1, 'off_tank': 0}
+  -116.7 leftover {'result': 'refused', 'why': '0:none_left', 'creatures': 10, 'beside_yd': 0, 'chance': -1, 'off_tank': 0}
+   -65.6 leftover {'result': 'refused', 'why': 'member_health', 'creatures': 4, 'beside_yd': 0, 'chance': -1, 'off_tank': 0}
+   -64.6 leftover {'result': 'refused', 'why': '0:none_left', 'creatures': 4, 'beside_yd': 0, 'chance': -1, 'off_tank': 0}
+   -63.6 leftover {'result': 'refused', 'why': 'member_health', 'creatures': 3, 'beside_yd': 0, 'chance': -1, 'off_tank': 0}
+   -61.6 leftover {'result': 'refused', 'why': '0:none_left', 'creatures': 3, 'beside_yd': 0, 'chance': -1, 'off_tank': 0}
+   -59.6 leftover {'result': 'walk_on', 'beside_yd': 0, 'creatures': 2, 'chance': -1}
+   -56.1 leftover {'result': 'dead', 'creatures': 2, 'seconds': 3.53, 'held_by': ''}
+   -56.0 carry {'result': 'boss_opening'}
+   -55.6 leftover {'result': 'not_asked', 'why': 'no_pack'}
+   -42.9 chain {'result': 'nothing_to_gather'}
+   -42.9 carry {'result': 'stand'}
+   -42.9 chain {'result': 'stand_plan'}
+   -42.9 carry {'result': 'gather', 'creatures': 1}
+   -42.9 chain {'result': 'target', 'entry': 241809, 'seconds': 0}
+   -42.5 leftover {'result': 'not_asked', 'why': 'gathers'}
+   -40.9 chain {'result': 'party_approach', 'seconds': 2.02}
+   -40.4 chain {'result': 'party_approach', 'seconds': 2.52}
+   -39.9 chain {'result': 'party_approach', 'seconds': 3.03}
+   -39.4 chain {'result': 'party_approach', 'seconds': 3.53}
+   -37.0 chain {'result': 'draw', 'entry': 241809, 'seconds': 5.84}
+   -32.9 chain {'result': 'regroup', 'seconds': 9.97}
+   -15.4 chain {'result': 'stand', 'fighting': 5, 'seconds': 27.45}
+   -15.4 chain {'result': 'collapse_begin', 'fighting': 5, 'near': 0, 'seconds': 27.45}
+   -12.9 leftover {'result': 'too_heavy', 'creatures': 5, 'chance': 0.36, 'tank_chance': 0.08}
+   -12.9 chain {'result': 'collapsed', 'fighting': 5, 'near': 4, 'stand_ms': 2552, 'seconds': 30.01}
+   -12.9 chain {'result': 'gathered', 'seconds': 30.01}
+   -12.8 leftover {'result': 'refused', 'why': '4294967295:boss_projection', 'creatures': 5, 'beside_yd': 0, 'chance': 0.36, 'off_tank': 0}
+    -9.8 leftover {'result': 'overlap', 'beside_yd': 57.84, 'creatures': 5, 'chance': 0.35}
+    -6.2 done {'value': 1}
+     0.0 chain {'result': 'draw', 'entry': 241812, 'seconds': 42.9}
+     0.3 carry {'result': 'boss_done'}
+     0.3 leftover {'result': 'boss_joined', 'entry': 241812, 'creatures': 5, 'health_pct': 85.2, 'seconds': 10.05}
+     0.3 leftover {'result': 'joined', 'creatures': 5, 'seconds': 10.05, 'held_by': 'opened'}
+     0.8 leftover {'result': 'refused', 'why': 'boss', 'creatures': 6, 'beside_yd': 0, 'chance': -1, 'off_tank': 0}

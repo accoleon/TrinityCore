@@ -451,6 +451,8 @@ public:
             _urnsPlaced.clear();
             _urnsEaten = 0;
             _avatarsSent.clear();
+            _urnAvatars.clear();
+            _urnMealEndsAt.clear();
             instance->SpawnGroupSpawn(SPAWNGROUP_URNS, true);
             TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: instance {} urns armed ({}): spawn group {} spawned, active {}", instance->GetInstanceId(), why,
                 uint32(SPAWNGROUP_URNS), instance->IsSpawnGroupActive(SPAWNGROUP_URNS) ? 1 : 0);
@@ -462,6 +464,9 @@ public:
             {
                 case DATA_URN_PLACED:
                     UrnPlaced(guid);
+                    break;
+                case DATA_URN_MEAL:
+                    _urnMealEndsAt[guid] = GameTime::GetGameTimeMS() + uint32(UrnMealTime.count());
                     break;
                 case DATA_URN_EATEN:
                     UrnEaten(guid);
@@ -494,10 +499,14 @@ public:
             if (best && best->IsAIEnabled())
             {
                 _avatarsSent.insert(best->GetGUID());
+                _urnAvatars[urnGuid] = best->GetGUID();
                 best->AI()->SetGUID(urnGuid, 0);
             }
             else
-                urn->m_Events.AddEventAtOffset([this, urnGuid]() { UrnEaten(urnGuid); }, 3s);
+            {
+                SetGuidData(DATA_URN_MEAL, urnGuid);
+                urn->m_Events.AddEventAtOffset([this, urnGuid]() { UrnEaten(urnGuid); }, UrnMealTime);
+            }
         }
 
         void UrnEaten(ObjectGuid urnGuid)
@@ -515,14 +524,15 @@ public:
 
             // About 12 s from the last meal to the fight in the video (the wake-up is boss_the_hoardmonger.cpp).
             Creature* hoardmonger = GetCreature(DATA_THE_HOARDMONGER);
-            TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: instance {} all {} urns eaten - The Hoardmonger {} wakes in 5 s", instance->GetInstanceId(),
-                uint32(OFFERINGS_REQUIRED), hoardmonger ? hoardmonger->GetGUID().ToString() : std::string("(absent)"));
+            TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: instance {} all {} urns eaten - The Hoardmonger {} wakes in {} ms", instance->GetInstanceId(),
+                uint32(OFFERINGS_REQUIRED), hoardmonger ? hoardmonger->GetGUID().ToString() : std::string("(absent)"), HoardmongerWakeTime.count());
+            _hoardmongerAttackableAt = GameTime::GetGameTimeMS() + uint32(HoardmongerAttackableAfterMeals.count());
             if (hoardmonger)
                 hoardmonger->m_Events.AddEventAtOffset([hoardmonger]()
                 {
                     if (hoardmonger->IsAIEnabled())
                         hoardmonger->AI()->DoAction(ACTION_HOARDMONGER_WAKE);
-                }, 5s);
+                }, HoardmongerWakeTime);
             else
                 SetData(DATA_URNS_DONE, 1);
         }
@@ -774,8 +784,40 @@ public:
             }
         }
 
+        // The Hoardmonger's rest of sleep, known once the last urn is filled: the longest walk and meal left of the Avatars of
+        // Starvation, then his waking. At least 1 until he is attackable.
+        uint32 HoardmongerAttackableInMs() const
+        {
+            if (_urnsDone || _urnsPlaced.size() < OFFERINGS_REQUIRED)
+                return 0;
+            uint32 const now = GameTime::GetGameTimeMS();
+            if (_hoardmongerAttackableAt)
+                return uint32(std::max<int32>(int32(_hoardmongerAttackableAt - now), 1));
+
+            uint32 mealsMs = 0;
+            for (ObjectGuid const& urnGuid : _urnsPlaced)
+            {
+                if (_urnsEaten_set.contains(urnGuid))
+                    continue;
+                uint32 leftMs = uint32(UrnMealTime.count());
+                if (auto const meal = _urnMealEndsAt.find(urnGuid); meal != _urnMealEndsAt.end())
+                    leftMs = uint32(std::max<int32>(int32(meal->second - now), 0));
+                else if (auto const sent = _urnAvatars.find(urnGuid); sent != _urnAvatars.end())
+                {
+                    Creature const* avatar = instance->GetCreature(sent->second);
+                    Creature const* urn = instance->GetCreature(urnGuid);
+                    if (avatar && urn)
+                        leftMs += uint32(1000.0f * avatar->GetExactDist2d(urn) / std::max(1.0f, avatar->GetSpeed(MOVE_RUN)));
+                }
+                mealsMs = std::max(mealsMs, leftMs);
+            }
+            return mealsMs + uint32(HoardmongerAttackableAfterMeals.count());
+        }
+
         uint32 GetBotBossAttackableInMs(Creature const* boss) const override
         {
+            if (boss->GetEntry() == BOSS_THE_HOARDMONGER)
+                return HoardmongerAttackableInMs();
             // Nanea turns on the party at the end of her intro, which a member's arrival starts.
             if (boss->GetGUID() == _naneaArena)
             {
@@ -1035,6 +1077,9 @@ public:
         std::set<ObjectGuid> _avatarsSent;
         std::set<ObjectGuid> _urnsPlaced;
         std::set<ObjectGuid> _urnsEaten_set;
+        std::map<ObjectGuid, ObjectGuid> _urnAvatars;       // by urn: the Avatar of Starvation sent to it
+        std::map<ObjectGuid, uint32> _urnMealEndsAt;        // by urn: game time ms its meal ends at
+        uint32 _hoardmongerAttackableAt = 0;                // game time ms The Hoardmonger is attackable at, once the urns are eaten
         uint32 _urnsEaten = 0;
         bool _urnsArmed = false;
         std::set<uint32> _gatheredSpawns;

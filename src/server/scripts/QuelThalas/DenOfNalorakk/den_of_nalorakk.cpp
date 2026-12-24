@@ -1200,7 +1200,9 @@ struct npc_den_of_nalorakk_avatar_of_starvation : public ScriptedAI
             me->SetFacingToObject(urn);
         me->HandleEmoteCommand(EMOTE_ONESHOT_EAT);
         events.ScheduleEvent(EVENT_EAT_AGAIN, 1500ms);
-        events.ScheduleEvent(EVENT_FINISHED, 3s);
+        events.ScheduleEvent(EVENT_FINISHED, UrnMealTime);
+        if (InstanceScript* instance = me->GetInstanceScript())
+            instance->SetGuidData(DATA_URN_MEAL, _urn);
         TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: avatar {} (spawn {}) eats at urn {}", me->GetGUID().ToString(), me->GetSpawnId(), _urn.ToString());
     }
 

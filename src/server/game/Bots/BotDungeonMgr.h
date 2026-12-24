@@ -601,6 +601,7 @@ private:
             bool WalkGather = false;        // the plan gathers a chained pull (`Chain.ChainGathering` from the plan on)
             bool WalkRegroup = false;       // every creature is drawn: the puller brings the pack to the members' wait point
             uint32 WalkCollapseMs = 0;      // the puller stands at the wait point for the pack to close on it since then (0: not yet)
+            bool WalkCollapseAsked = false; // the projection of the boss beside the closing pack was asked
             uint32 WalkCollapseTurns = 0;   // the puller's turns to face the pack while it closes (`BotPullApproachOrders::Collapse`)
             std::string WalkStopWhy;        // the gather stopped drawing before its last creature (timeout, tank_health, joined; empty: it drew every one)
             ObjectGuid WalkCarryBoss;       // a carry gather: the boss before which its pack is fought
@@ -779,6 +780,9 @@ private:
                 std::string_view Named;         // the result of the last row
             };
             FloorState Floor;
+            /// The puller's walk to a boss that is not attackable yet, as last measured (`BotCarryOrders::LeavesForBoss`).
+            float WakeWalkYd = 0.0f;
+            uint32 WakeWalkMs = 0;              // measured then (0: never)
         };
         CarryState Carry;
 

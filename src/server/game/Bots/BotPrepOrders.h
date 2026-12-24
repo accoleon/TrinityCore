@@ -474,7 +474,7 @@ private:
     /// OVERLAP_LOOKAHEAD pending ones whose nearest pack stands within `Bot.Dungeon.OverlapPullYards`, holds nothing carried into a
     /// boss, and fits beside the fight (`BotGatherCapacity::FitsBeside`); a later pull only when the way to it wakes
     /// nothing else. The fight of both holds no more than OVERLAP_MAX_CREATURES and the healers' mana lasts it (`HealerLasts`).
-    /// A boss is brought to the fight when it can be pulled now, no door it shuts parts the party, and the party holds it with every creature of the fight
+    /// A boss is brought to the fight when it can be pulled now or once the puller is there (`BotCarryOrders::LeavesForBoss`), no door it shuts parts the party, and the party holds it with every creature of the fight
     /// (`BossHolds`); the boss of the guide's kill step, which no route pull names, is `Run::PullState::OVERLAP_BOSS`.
     /// It comes only while the healers have the mana for a boss (`HealerTakesBoss`), and one whose floor hurts outside once the members are
     /// on it (`BotBossFloorOrders::Ask`).

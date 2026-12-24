@@ -1942,7 +1942,7 @@ bool BotPullerOrders::PickOverlapBoss(BotInstanceController& controller, Player*
         return false;
     };
     Creature* const boss = ObjectAccessor::GetCreature(*bot, run.Pull.OverlapBoss);
-    if (!boss || !boss->IsAlive() || !IsFightableHostile(bot, boss))
+    if (!boss || !boss->IsAlive() || !WaitsHostile(bot, boss, BotWayRules::WAKES_SOON_MS))
         return held("boss_gone");
     if (!boss->IsInCombat())
     {

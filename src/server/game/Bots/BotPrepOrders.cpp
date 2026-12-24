@@ -238,6 +238,14 @@ namespace
             && !(script && script->GetBotBossAttackableInMs(boss));
     }
 
+    /// Whether the \a tank may go to \a boss: it can pull it now, or the boss is attackable by the time it is there.
+    template <typename Run>
+    bool BossTaken(Player* tank, Run& run, Creature* boss)
+    {
+        return BossPullable(tank, run, boss) || (!BotBossFloorOrders::Begun(run, boss) && !BotCarryOrders::HoldsBoss(run, boss)
+            && BotCarryOrders::LeavesForBoss(tank, run, boss));
+    }
+
     /// Whether a door that shuts as \a boss is pulled would leave \a tank or a creature of \a fighting outside.
     bool DoorParts(Player const* tank, Creature const* boss, std::vector<Creature*> const& fighting)
     {
@@ -407,7 +415,7 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
     auto const bossFits = [&](Creature* const candidate)
     {
         answer.HealerManaNeed = BotDungeonPrepRules::BossManaNeed(BotGatherCapacity::DemandOf(controller, tank, run, candidate, fighting));
-        bossWhy = left.HealerManaPct < answer.HealerManaNeed ? "boss_healer" : !BossPullable(tank, run, candidate) ? "boss_closed"
+        bossWhy = left.HealerManaPct < answer.HealerManaNeed ? "boss_healer" : !BossTaken(tank, run, candidate) ? "boss_closed"
             : DoorParts(tank, candidate, fighting) ? "boss_door" : !BossHolds(controller, tank, run, candidate, fighting, answer.KillSec, &answer.Chance) ? "boss_projection" : "";
         // The puller goes to no boss from a jailer's fight, and its party stays with it.
         if (!*bossWhy && BotPullApproachOrders::JailerKeeps(tank, nullptr, tank->GetExactDist2d(candidate)))
@@ -444,7 +452,15 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
     if (pending.empty())
     {
         BotGuideStep const* const step = sBotDungeonMgr->CurrentGuideStep(run);
-        if (!step || step->Action != BotGuideAction::Kill || BotGateOrders::Pending(controller, tank, run, *step))
+        // The gate of a boss that is attackable at a known moment is as good as reached.
+        auto const comesFree = [&](uint32 entry)
+        {
+            Creature* const candidate = tank->FindNearestCreature(entry, sBotConfig->Dungeon.OverlapPullYards);
+            return candidate && candidate->IsImmuneToPC() && WaitsHostile(tank, candidate, BotWayRules::WAKES_SOON_MS) && IsEncounterBoss(candidate);
+        };
+        std::vector<uint32> const bosses = step && step->Action == BotGuideAction::Kill ? step->NpcEntries() : std::vector<uint32>();
+        if (!step || step->Action != BotGuideAction::Kill
+            || (BotGateOrders::Pending(controller, tank, run, *step) && std::none_of(bosses.begin(), bosses.end(), comesFree)))
         {
             refuse(0, "none_left");
             return answer;
@@ -455,11 +471,21 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
             refuse(0, "opener");
             return answer;
         }
-        for (uint32 const entry : step->NpcEntries())
+        for (uint32 const entry : bosses)
         {
             Creature* const candidate = tank->FindNearestCreature(entry, sBotConfig->Dungeon.OverlapPullYards);
             if (!candidate || !IsEncounterBoss(candidate))
                 continue;
+            if (candidate->IsImmuneToPC() && comesFree(entry))
+            {
+                if (!BotCarryOrders::LeavesForBoss(tank, run, candidate))
+                {
+                    refuse(Run::PullState::OVERLAP_BOSS, "boss_wakes");
+                    return answer;
+                }
+                waiting.push_back(candidate);
+                spots.push_back({ candidate->GetPositionX(), candidate->GetPositionY(), reinterpret_cast<std::uintptr_t>(candidate->GetFormation()) });
+            }
             std::size_t const seed = std::size_t(std::find(waiting.begin(), waiting.end(), candidate) - waiting.begin());
             std::vector<bool> comes(waiting.size());
             for (std::size_t const i : BotDungeonPrepRules::ComesWith(spots, seed, linkYd))
@@ -879,13 +905,17 @@ void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMa
     run.Pull.OverlapPull = answer.Pull;
     run.Pull.OverlapBoss = answer.Boss;
     run.Pull.OverlapPickMs = OVERLAP_PICK_MS;
+    // The boss's rest of immunity and the puller's walk to it.
+    Creature const* const wakes = answer.Boss.IsEmpty() ? nullptr : map->GetCreature(answer.Boss);
+    InstanceScript const* const wakeScript = wakes && wakes->IsImmuneToPC() ? wakes->GetInstanceScript() : nullptr;
     party.LeftoverMaxMs = std::max(LEFTOVER_MAX_MS, uint32(walkOnSec * 1000.0f) + LEFTOVER_SLACK_MS);
     run.Pull.OverlapPulls = run.Pulls;
     run.Pull.OverlapHeld = "not_picked";
     party.Fighting.clear();
     party.FightingMs = 0;
     RunRow("pull", "leftover", tank, run.Group, run.InstanceId).Str("result", answer.Pull ? "overlap" : "walk_on").UInt("pull_n", run.Pulls)
-        .UInt("route_pull", answer.Pull).Bool("boss", !answer.Boss.IsEmpty()).Real("within_s", walkOnSec).UInt("beside", answer.Creatures).Real("beside_yd", answer.Yd)
+        .UInt("route_pull", answer.Pull).Bool("boss", !answer.Boss.IsEmpty()).UInt("wakes_ms", wakeScript ? wakeScript->GetBotBossAttackableInMs(wakes) : 0)
+        .Real("wake_walk_yd", wakeScript ? run.Carry.WakeWalkYd : -1.0f).Real("within_s", walkOnSec).UInt("beside", answer.Creatures).Real("beside_yd", answer.Yd)
         .Real("proj_kill_s", answer.KillSec).Real("healer_mana_pct", left.HealerManaPct).Real("healer_mana_need", answer.HealerManaNeed)
         .UInt("creatures", left.Creatures).UInt("let_go", letGo).Real("health", healthSum).Real("death_s", left.DeathSec).Real("chance", answer.Chance).Real("added_chance", answer.Added).Real("saved_s", answer.SavedSec).Real("fought_health", answer.FoughtHealth)
         .Real("tank_hp_pct", left.TankPct).Real("lowest_hp_pct", left.LowestPct).Emit();

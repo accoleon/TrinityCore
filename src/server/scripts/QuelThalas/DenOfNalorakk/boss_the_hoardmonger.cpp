@@ -213,8 +213,8 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
                     script->SetData(DATA_URNS_DONE, 1);
                 TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: The Hoardmonger {} is attackable (immune to players {})", boss->GetGUID().ToString(),
                     boss->IsImmuneToPC() ? 1 : 0);
-            }, 2s);
-        }, 1500ms);
+            }, HoardmongerRoarTime);
+        }, HoardmongerRiseTime);
     }
 
     void JustEngagedWith(Unit* who) override

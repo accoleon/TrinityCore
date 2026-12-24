@@ -480,6 +480,43 @@ bool BotCarryOrders::HoldsBoss(Run const& run, Creature const* boss)
     return boss && run.Carry.HeldBosses.count(boss->GetEntry()) != 0;
 }
 
+namespace
+{
+    /// The walk to a boss that is not attackable yet is measured this often.
+    constexpr uint32 WAKE_WALK_KEEP_MS = 1000;
+}
+
+bool BotCarryOrders::LeavesForBoss(Player* tank, Run& run, Creature* boss)
+{
+    if (!boss || !boss->IsAlive() || boss->IsInCombat() || !boss->IsImmuneToPC() || boss->HasUnitFlag(UNIT_FLAG_NON_ATTACKABLE)
+        || boss->HasUnitFlag(UNIT_FLAG_UNINTERACTIBLE) || !BotDungeonDetail::WaitsHostile(tank, boss, BotWayRules::WAKES_SOON_MS))
+        return false;
+    InstanceScript const* const script = boss->GetInstanceScript();
+    uint32 const inMs = script ? script->GetBotBossAttackableInMs(boss) : 0;
+    float const speed = BotPaceOrders::FootSpeed(tank);
+    // The way is looked for only when one twice the straight line would do.
+    float const straightYd = tank->GetExactDist2d(boss);
+    if (!BotCarryRules::LeavesForBoss(inMs, 2.0f * straightYd, speed))
+        return false;
+    // The pull's walk keeps to the route's corridor, which is longer than the shortest path.
+    uint32 const now = getMSTime();
+    if (!run.Carry.WakeWalkMs || getMSTimeDiff(run.Carry.WakeWalkMs, now) >= WAKE_WALK_KEEP_MS)
+    {
+        run.Carry.WakeWalkMs = now ? now : 1;
+        BotPullApproach::RoundWay const corridor = BotPullApproachOrders::CorridorRound(tank, run,
+            { boss->GetPositionX(), boss->GetPositionY(), boss->GetPositionZ() }, {});
+        Movement::PointsArray path;
+        run.Carry.WakeWalkYd = corridor.Found ? corridor.Length : straightYd;
+        if (!corridor.Found && BotSteer::WalkedPath(tank, boss->GetPositionX(), boss->GetPositionY(), boss->GetPositionZ(), path))
+        {
+            run.Carry.WakeWalkYd = 0.0f;
+            for (std::size_t i = 1; i < path.size(); ++i)
+                run.Carry.WakeWalkYd += (path[i] - path[i - 1]).length();
+        }
+    }
+    return BotCarryRules::LeavesForBoss(inMs, std::max(0.0f, run.Carry.WakeWalkYd - tank->GetMeleeRange(boss)), speed);
+}
+
 bool BotCarryOrders::Waits(Run const& run, Creature const* creature)
 {
     return creature && run.Carry.Waiting.count(creature->GetGUID()) != 0;

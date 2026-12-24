@@ -48,6 +48,9 @@ public:
     static uint32 IntoOf(BotDungeonMgr::Run const& run, Creature const* creature);
     /// Whether \a creature waits, walked past, for its carry boss (the lane's last decision).
     static bool Waits(BotDungeonMgr::Run const& run, Creature const* creature);
+    /// Whether \a tank sets out for \a boss now though it is still immune: the instance names the moment it is attackable, and the
+    /// walk there takes as long (`BotCarryRules::LeavesForBoss`).
+    static bool LeavesForBoss(Player* tank, BotDungeonMgr::Run& run, Creature* boss);
     /// Whether the puller holds its pull of \a boss: a pull carried into it still lives, not gathered yet (the carry gather
     /// comes first; bounded once the boss is ready).
     static bool HoldsBoss(BotDungeonMgr::Run const& run, Creature const* boss);

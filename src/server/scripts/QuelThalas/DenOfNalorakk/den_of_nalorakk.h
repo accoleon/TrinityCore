@@ -50,6 +50,7 @@ enum DenOfNalorakkDataTypes
     DATA_URNS_ARM,                 // SetData: spawn the six Food Offering urns (offerings 6/6, urns not done)
     DATA_URN_PLACED,               // SetGuidData: a player placed an offering in the urn (guid)
     DATA_URN_EATEN,                // SetGuidData: an Avatar of Starvation finished eating at the urn (guid)
+    DATA_URN_MEAL,                 // SetGuidData: an Avatar of Starvation begins to eat at the urn (guid)
     DATA_OFFERINGS_HELD            // GetData: offerings gathered and not placed in an urn yet
 };
 
@@ -137,6 +138,14 @@ enum DenOfNalorakkMisc
     AREATRIGGER_WIND_VISUAL        = 99158601, // custom areatrigger_create_properties: SpellForVisuals Wind Visual 1233875
     SAY_HARSH_WINDS_FORM           = 0       // creature_text group of The Winter Squall: the raid boss emote
 };
+
+// An Avatar of Starvation's meal at an urn, and from the last meal on: The Hoardmonger wakes, gets up and roars, and is attackable
+// at the end of the roar.
+constexpr Milliseconds UrnMealTime = 3s;
+constexpr Milliseconds HoardmongerWakeTime = 5s;
+constexpr Milliseconds HoardmongerRiseTime = 1500ms;
+constexpr Milliseconds HoardmongerRoarTime = 2s;
+constexpr Milliseconds HoardmongerAttackableAfterMeals = HoardmongerWakeTime + HoardmongerRiseTime + HoardmongerRoarTime;
 
 class Player;
 class Unit;

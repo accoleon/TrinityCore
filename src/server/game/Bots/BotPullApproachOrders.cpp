@@ -1904,6 +1904,7 @@ void BotPullApproachOrders::Collapse(BotOrder::Board& board, Player* tank, Run& 
     {
         run.Pull.WalkCollapseMs = now ? now : 1;
         run.Pull.WalkCollapseTurns = 0;
+        run.Pull.WalkCollapseAsked = false;
         // The stand's start: the lust lane and the rotation gate `stand_ms` read it.
         if (run.Chain.StandKind != BotDungeonMgr::ChainStandKind::None)
         {
@@ -1925,10 +1926,10 @@ void BotPullApproachOrders::Collapse(BotOrder::Board& board, Player* tank, Run& 
     bool const stacked = float(near) >= COLLAPSE_SHARE * float(fighting);
     // A pack carried to a boss that can be pulled closes on the puller at the boss.
     bool goesOn = false;
-    if (Creature const* const boss = run.Pull.WalkCarryBoss.IsEmpty() ? nullptr : ObjectAccessor::GetCreature(*tank, run.Pull.WalkCarryBoss); boss && fighting)
+    if (Creature* const boss = run.Pull.WalkCarryBoss.IsEmpty() ? nullptr : ObjectAccessor::GetCreature(*tank, run.Pull.WalkCarryBoss); boss && fighting)
     {
         std::string healer;
-        bool const pullable = BossPullable(boss);
+        bool const pullable = BossPullable(boss) || BotCarryOrders::LeavesForBoss(tank, run, boss);
         float const mana = BotPrepOrders::HealerManaFloor(tank, run, healer);
         std::vector<Creature*> pack;
         for (ObjectGuid const& guid : run.Pack)
@@ -1946,10 +1947,16 @@ void BotPullApproachOrders::Collapse(BotOrder::Board& board, Player* tank, Run& 
         BotDungeonPrepRules::BossDemand const demand = controller ? BotGatherCapacity::DemandOf(*controller, tank, run, boss, pack) : BotDungeonPrepRules::BossDemand();
         goesOn = BotCarryRules::GoesOnToBoss(pullable, loose, BotDungeonPrepRules::HealerTakesBoss(mana, demand),
             !BotPullApproach::StopsDraw(tank->GetHealthPct(), -1.0f));
-        // The projection is asked once, as the puller comes to its stand: refused, the pack closes on it there and is fought.
+        // The projection is asked once, as the puller comes to its stand or as the boss is first worth the walk: refused, the pack closes
+        // on it there and is fought.
         double killSec = -1.0;
         if (fresh)
+            run.Carry.Floor.Takes = false;
+        if (pullable && !run.Pull.WalkCollapseAsked)
+        {
+            run.Pull.WalkCollapseAsked = true;
             run.Carry.Floor.Takes = goesOn && controller && BotPrepOrders::BossHolds(*controller, tank, run, boss, pack, killSec);
+        }
         // The puller of a boss whose floor hurts outside waits at the stand for the members to be on it, however long the pack closes.
         BotBossFloorRules::Answer const floor = run.Carry.Floor.Takes ? BotBossFloorOrders::Ask(tank, run, boss, now) : BotBossFloorRules::Answer::Refused;
         bool const able = BotCarryRules::GoesOnToBoss(pullable, 0, BotDungeonPrepRules::HealerTakesBoss(mana, demand),
@@ -5961,6 +5968,22 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
         }
         return finish(true);
     }
+    // The boss is still immune: the puller walks up to it and strikes what follows it meanwhile.
+    if (target && BringsBoss(run) && !target->IsInCombat() && target->IsImmuneToPC())
+    {
+        if (!movementOverridden && BotAI::MayMoveBot(tank, MoveOwner::Run, "boss_draw"))
+        {
+            if (!tank->IsWithinMeleeRange(target))
+                BotSteer::MoveTo(tank, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), "boss_wakes");
+            else if (tank->isMoving())
+            {
+                motion->MoveIdle();
+                tank->StopMoving();
+            }
+        }
+        return finish(true);
+    }
+
     // A gather leg's walk arrives once the puller stands within its creature's aggro radius: the leg's join bound runs
     // from there, not from the leg's start (the walk to a far pack takes longer than the bound).
     bool const bringsBoss = target && BringsBoss(run);

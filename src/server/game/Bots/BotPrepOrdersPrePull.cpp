@@ -81,7 +81,7 @@ bool BotPrepOrders::WalkInHolds(BotInstanceController& controller, Player* bot, 
             run.Walk.GuideProgressMs = now;
             return true;
         }
-        if (prePull.Done == boss->GetGUID() && !run.Wipe)
+        if (prePull.Done == boss->GetGUID() && !run.Wipe && !boss->IsImmuneToPC())
             sBotDungeonMgr->OpenOn(bot, boss, movementOverridden);
         break;
     }
