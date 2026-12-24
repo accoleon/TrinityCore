@@ -33,6 +33,7 @@
 #include "BotOrderEmit.h"
 #include "BotPullPlan.h"
 #include "BotResourcePlanner.h"
+#include "BotShelterPlan.h"
 #include "BotTankOrders.h"
 #include "BotTimeline.h"
 #include "GameTime.h"
@@ -360,6 +361,64 @@ void BotRotationMgr::PlanBattleResOrders(BotInstanceController& controller, Map*
     }
 }
 
+namespace
+{
+    /// Moves the mark of \a raiser's walk (\a own) to the nearest place round it that no hazard covers, with a walk there that enters none,
+    /// from which its spell still reaches \a corpse: the hazard escape turns a raiser back from any other. The mark stays without such a place.
+    void MarkOutOfHazards(Player* raiser, Player const* corpse, float reachYd, BotBattleResPlan::Approach& own)
+    {
+        std::vector<BotHazard::EscapeShape> shapes;
+        for (BotHazard::Hazard const& hazard : BotHazard::CollectShared(raiser, BotHazard::SEARCH_RANGE))
+            if (hazard.Source)
+                shapes.push_back(BotHazard::ShapeOf(raiser, hazard));
+        auto const open = [&](float x, float y, float z, float& yd)
+        {
+            if (!BotShelterPlan::Clear(shapes, { x, y }, BotShelterPlan::SPOT_CLEARANCE_YD))
+                return false;
+            PathGenerator path(raiser);
+            if (!path.CalculatePath(x, y, z, false) || (path.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE | PATHFIND_SHORTCUT)))
+                return false;
+            std::vector<BotShelterPlan::Point> points;
+            yd = 0.0f;
+            Movement::PointsArray const& walked = path.GetPath();
+            for (std::size_t i = 0; i < walked.size(); ++i)
+            {
+                points.emplace_back(walked[i].x, walked[i].y);
+                yd += i ? (walked[i] - walked[i - 1]).length() : 0.0f;
+            }
+            return BotShelterPlan::WalkClear(shapes, points);
+        };
+        float yd = 0.0f;
+        if (shapes.empty() || open(own.X, own.Y, own.Z, yd))
+            return;
+        constexpr uint32 DIRECTIONS = 12;
+        for (float const ringYd : { 4.0f, 8.0f, 12.0f })
+        {
+            float bestYd = BotBattleResRules::WALK_MAX_YD;
+            Position best;
+            for (uint32 i = 0; i < DIRECTIONS; ++i)
+            {
+                float const angle = float(i) * 2.0f * float(M_PI) / float(DIRECTIONS);
+                float const x = own.X + ringYd * std::cos(angle);
+                float const y = own.Y + ringYd * std::sin(angle);
+                float const z = raiser->GetMap()->GetHeight(raiser->GetPhaseShift(), x, y, own.Z + 5.0f, true, 20.0f);
+                if (z <= INVALID_HEIGHT || corpse->GetExactDist(x, y, z) > reachYd || !corpse->IsWithinLOS(x, y, z + raiser->GetCollisionHeight())
+                    || !open(x, y, z, yd) || yd >= bestYd)
+                    continue;
+                bestYd = yd;
+                best.Relocate(x, y, z);
+            }
+            if (bestYd >= BotBattleResRules::WALK_MAX_YD)
+                continue;
+            own.X = best.GetPositionX();
+            own.Y = best.GetPositionY();
+            own.Z = best.GetPositionZ();
+            own.Yd = bestYd;
+            return;
+        }
+    }
+}
+
 void BotRotationMgr::PlanRaiseWalks(BotInstanceController& controller, Map* map, BotBattleResPlan::Snapshot const& snapshot,
     std::vector<BotBattleResPlan::Held> const& held, std::map<ObjectGuid, BotBattleResRules::Death> const& deaths)
 {
@@ -465,6 +524,8 @@ void BotRotationMgr::PlanRaiseWalks(BotInstanceController& controller, Map* map,
                         }
                         walked += leg.length();
                     }
+                    if (found)
+                        MarkOutOfHazards(raiser, corpse, reachYd, own);
                 }
             }
             BotBattleResRules::Walk walk;
