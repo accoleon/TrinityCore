@@ -18,6 +18,7 @@
 #include "EventProcessor.h"
 #include "GameObject.h"
 #include "GameObjectAI.h"
+#include "GameObjectData.h"
 #include "Map.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
@@ -38,6 +39,8 @@ enum Quests
 // The object breaks for the player who used it and is gone for that player alone until its respawn time has passed.
 struct go_atalaman_twilight_breakable : public GameObjectAI
 {
+    static constexpr Seconds DEFAULT_RESPAWN = 60s;
+
     using GameObjectAI::GameObjectAI;
 
     bool OnGossipHello(Player* player) override
@@ -45,11 +48,15 @@ struct go_atalaman_twilight_breakable : public GameObjectAI
         if (player->GetQuestStatus(QUEST_SHOW_US_YOUR_WORTH) != QUEST_STATUS_INCOMPLETE)
             return false;
 
+        // The object's own respawn delay is 0, as its template never despawns it: the time comes from its spawn.
+        GameObjectData const* data = me->GetGameObjectData();
+        Seconds const respawn = data ? Seconds(data->spawntimesecs) : DEFAULT_RESPAWN;
+
         // The use that follows credits the object and shows it broken; the wait leaves time to see that.
-        me->m_Events.AddEventAtOffset([go = me, guid = player->GetGUID()]
+        me->m_Events.AddEventAtOffset([go = me, guid = player->GetGUID(), respawn]
         {
             if (Player* user = ObjectAccessor::GetPlayer(*go, guid))
-                go->DespawnForPlayer(user, Seconds(go->GetRespawnDelay()));
+                go->DespawnForPlayer(user, respawn);
         }, 1s);
 
         return false;

@@ -285,8 +285,7 @@ INSERT INTO `creature` (`guid`, `id`, `map`, `spawnDifficulties`, `equipment_id`
 -- A broken banner or weapon rack goes away for the player who broke it.
 UPDATE `gameobject_template` SET `ScriptName` = 'go_atalaman_twilight_breakable' WHERE `entry` IN (506539, 506541);
 
--- The banners, weapon racks and belongings: a used one is spent for that player alone and ready again after a minute (an estimate).
-UPDATE `gameobject` SET `spawntimesecs` = 60 WHERE `guid` IN (99475560, 99475567) AND `id` = 506504;
+-- The banners and weapon racks a player breaks, back after a minute (an estimate), and two more of the belongings to search.
 DELETE FROM `gameobject` WHERE `guid` BETWEEN 99930000 AND 99930099;
 INSERT INTO `gameobject` (`guid`, `id`, `map`, `spawnDifficulties`, `position_x`, `position_y`, `position_z`, `orientation`, `rotation2`, `rotation3`, `spawntimesecs`, `animprogress`, `state`) VALUES
 (99930000, 506541, 0, '0', 5273.60, -6303.60, 195.79, 2.82, 0.9871001, 0.1601043, 60, 255, 1),
