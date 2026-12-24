@@ -1,0 +1,107 @@
+Imzpal 12-23 15:45:54.635  27963  Guide.quest.accepted         bot  341        {"step":42,"quest":86842,"quest_level":88,"from":"npc","entry":237601,"giver_guid":"Creature-0-1-0-0-237601-00000004B7"}
+Imzpal 12-23 15:48:00.534  32200  Guide.quest.objectives_done  bot  379        {"step":45,"quest":86842}
+Imzpal 12-23 15:48:00.787  32206  Guide.quest.turned_in        bot  381        {"step":47,"quest":86842,"quest_level":88,"to":"npc","entry":241311,"xp":0,"reward_item":0}
+Imzpal 12-23 15:48:55.936  33859  Guide.quest.accepted         bot  383        {"step":49,"quest":86843,"quest_level":88,"from":"npc","entry":237602,"giver_guid":"Creature-0-1-2857-0-237602-0000000027"}
+Imzpal 12-23 15:50:20.300  35547  Guide.quest.accepted         bot  406        {"step":50,"quest":86844,"quest_level":88,"from":"npc","entry":237602,"giver_guid":"Creature-0-1-2857-0-237602-0000000027"}
+Imzpal 12-23 15:52:28.193  39277  Guide.step.failed            bot  422        {"guide":"Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Arator's Journey (Story Only)","step":53,"zygor_step":34,"action":"kill","quest_id":86844,"reas...
+Imzpal 12-23 15:57:06.697  44900  Guide.quest.objectives_done  bot  440        {"step":55,"quest":86843}
+Imzpal 12-23 15:57:54.633  46558  Guide.quest.objectives_done  bot  440   172  {"step":55,"quest":86844}
+Imzpal 12-23 15:57:58.670  46704  Guide.quest.turned_in        bot  482        {"step":59,"quest":86843,"quest_level":88,"to":"npc","entry":237602,"xp":0,"reward_item":0}
+Imzpal 12-23 15:57:58.931  46715  Guide.quest.turned_in        bot  483        {"step":60,"quest":86844,"quest_level":88,"to":"npc","entry":237602,"xp":0,"reward_item":0}
+Imzpal 12-23 15:57:59.182  46734  Guide.quest.accepted         bot  484        {"step":61,"quest":92136,"quest_level":88,"from":"npc","entry":237602,"giver_guid":"Creature-0-1-2857-0-237602-0000000023"}
+Imzpal 12-23 15:57:59.685  46765  Guide.quest.mechanic_skip    bot  486        {"step":63,"quest":92136,"kind":"credit","objective":464271,"objective_type":0,"creature":250066,"from":0,"to":1,"required":1,"row":"objective","missing_cred...
+Imzpal 12-23 15:57:59.936  46783  Guide.quest.objectives_done  bot  486        {"step":63,"quest":92136}
+Imzpal 12-23 15:59:15.154  49430  Guide.step.failed            bot             {"guide":"Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Arator's Journey (Story Only)","step":64,"quest_id":0,"reason":"no_route","detail":"from map 28...
+Imzwar 12-23 15:45:54.776  27981  Guide.quest.accepted         bot  344        {"step":42,"quest":86842,"quest_level":88,"from":"npc","entry":237601,"giver_guid":"Creature-0-1-0-0-237601-00000004B7"}
+Imzwar 12-23 15:48:07.533  32475  Guide.quest.objectives_done  bot  384        {"step":45,"quest":86842}
+Imzwar 12-23 15:48:07.785  32487  Guide.quest.turned_in        bot  388        {"step":47,"quest":86842,"quest_level":88,"to":"npc","entry":241311,"xp":0,"reward_item":0}
+Imzwar 12-23 15:48:54.024  33824  Guide.quest.accepted         bot  390        {"step":49,"quest":86843,"quest_level":88,"from":"npc","entry":237602,"giver_guid":"Creature-0-1-2857-0-237602-0000000027"}
+Imzwar 12-23 15:50:19.287  35533  Guide.quest.accepted         bot  405        {"step":50,"quest":86844,"quest_level":88,"from":"npc","entry":237602,"giver_guid":"Creature-0-1-2857-0-237602-0000000027"}
+Imzwar 12-23 15:52:28.404  39280  Guide.step.failed            bot  421        {"guide":"Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Arator's Journey (Story Only)","step":53,"zygor_step":34,"action":"kill","quest_id":86844,"reas...
+Imzwar 12-23 15:57:09.661  45034  Guide.step.failed            bot  439        {"guide":"Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Arator's Journey (Story Only)","step":53,"zygor_step":34,"action":"kill","quest_id":86844,"reas...
+Imzwar 12-23 16:04:24.584  60372  Guide.quest.objectives_done  bot             {"step":56,"quest":86844}
+Imzwar 12-23 16:04:29.134  60459  Guide.quest.turned_in        bot  584        {"step":59,"quest":86843,"quest_level":88,"to":"npc","entry":237602,"xp":0,"reward_item":0}
+Imzwar 12-23 16:04:29.383  60477  Guide.quest.turned_in        bot  585        {"step":60,"quest":86844,"quest_level":88,"to":"npc","entry":237602,"xp":0,"reward_item":0}
+Imzwar 12-23 16:04:29.632  60480  Guide.quest.accepted         bot  586        {"step":61,"quest":92136,"quest_level":88,"from":"npc","entry":237602,"giver_guid":"Creature-0-1-2857-0-237602-000000001E"}
+Imzwar 12-23 16:04:30.136  60491  Guide.quest.mechanic_skip    bot  588        {"step":63,"quest":92136,"kind":"credit","objective":464271,"objective_type":0,"creature":250066,"from":0,"to":1,"required":1,"row":"objective","missing_cred...
+Imzwar 12-23 16:04:30.387  60496  Guide.quest.objectives_done  bot  588        {"step":63,"quest":92136}
+Imzwar 12-23 16:05:45.438  62681  Guide.step.failed            bot             {"guide":"Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Arator's Journey (Story Only)","step":64,"quest_id":0,"reason":"no_route","detail":"from map 28...
+Imrwar 12-23 15:45:54.505  27951  Guide.quest.accepted         bot  335        {"step":48,"quest":86842,"quest_level":88,"from":"npc","entry":237601,"giver_guid":"Creature-0-1-0-0-237601-00000004B7"}
+Imrwar 12-23 15:49:07.983  34029  Guide.step.failed            bot             {"guide":"RestedXP Midnight\\a) The Path of Light (H)","step":57,"quest_id":86842,"reason":"hop_failed","detail":"from map 0 (2855, -688, 139) to map 0 (2854...
+Imrwar 12-23 15:57:23.010  45514  Guide.quest.objectives_done  bot  463        {"step":59,"quest":86842}
+Imrwar 12-23 15:57:23.011  45517  Guide.quest.turned_in        bot  469        {"step":60,"quest":86842,"quest_level":88,"to":"npc","entry":241311,"xp":0,"reward_item":0}
+Imrwar 12-23 15:57:23.261  45525  Guide.quest.accepted         bot  471        {"step":61,"quest":86843,"quest_level":88,"from":"npc","entry":240714,"giver_guid":"Creature-0-1-2857-0-240714-0000000025"}
+Imrwar 12-23 15:57:23.513  45541  Guide.quest.accepted         bot  473        {"step":62,"quest":86844,"quest_level":88,"from":"npc","entry":240714,"giver_guid":"Creature-0-1-2857-0-240714-0000000025"}
+Imrwar 12-23 15:59:05.130  49015  Guide.quest.objectives_done  bot  475        {"step":66,"quest":86843}
+Imrwar 12-23 16:09:06.822  70016  Guide.quest.objectives_done  bot             {"step":73,"quest":86844}
+Imrwar 12-23 16:09:11.364  70193  Guide.quest.turned_in        bot  723        {"step":77,"quest":86843,"quest_level":88,"to":"npc","entry":237602,"xp":0,"reward_item":0}
+Imrwar 12-23 16:09:11.615  70205  Guide.quest.turned_in        bot  728        {"step":78,"quest":86844,"quest_level":88,"to":"npc","entry":237602,"xp":0,"reward_item":0}
+Imrwar 12-23 16:09:11.865  70217  Guide.quest.accepted         bot  730        {"step":79,"quest":92136,"quest_level":88,"from":"npc","entry":237602,"giver_guid":"Creature-0-1-2857-0-237602-000000001E"}
+Imrwar 12-23 16:11:14.869  78805  Guide.quest.mechanic_skip    bot  741        {"step":81,"quest":92136,"kind":"credit","objective":464271,"objective_type":0,"creature":250066,"from":0,"to":1,"required":1,"row":"kill","missing_credit":"...
+Imrwar 12-23 16:11:15.129  78817  Guide.quest.objectives_done  bot  741        {"step":81,"quest":92136}
+Imrwar 12-23 16:12:30.240  81142  Guide.step.failed            bot             {"guide":"RestedXP Midnight\\a) The Path of Light (H)","step":82,"quest_id":92136,"reason":"no_route","detail":"from map 2857 (1257, 541) to map 0 (10774, -4...
+Imrhal 12-23 15:45:54.505  27953  Guide.quest.accepted         bot  337        {"step":61,"quest":86843,"quest_level":88,"from":"npc","entry":240714,"giver_guid":"Creature-0-1-2857-0-240714-000000001C"}
+Imrhal 12-23 15:45:54.756  27971  Guide.quest.accepted         bot  342        {"step":62,"quest":86844,"quest_level":88,"from":"npc","entry":240714,"giver_guid":"Creature-0-1-2857-0-240714-000000001C"}
+Imrhal 12-23 15:48:28.504  32893  Guide.quest.objectives_done  bot  375        {"step":71,"quest":86843}
+Imrhal 12-23 16:07:33.351  66572  Guide.quest.objectives_done  bot  557        {"step":71,"quest":86844}
+Imrhal 12-23 16:07:55.626  67228  Guide.quest.turned_in        bot  668        {"step":77,"quest":86843,"quest_level":88,"to":"npc","entry":237602,"xp":0,"reward_item":0}
+Imrhal 12-23 16:07:55.886  67255  Guide.quest.turned_in        bot  670        {"step":78,"quest":86844,"quest_level":88,"to":"npc","entry":237602,"xp":0,"reward_item":0}
+Imrhal 12-23 16:07:56.136  67260  Guide.quest.accepted         bot  671        {"step":79,"quest":92136,"quest_level":88,"from":"npc","entry":237602,"giver_guid":"Creature-0-1-2857-0-237602-000000001E"}
+Imrhal 12-23 16:08:56.835  69415  Guide.quest.mechanic_skip    bot  673        {"step":81,"quest":92136,"kind":"credit","objective":464271,"objective_type":0,"creature":250066,"from":0,"to":1,"required":1,"row":"kill","missing_credit":"...
+Imrhal 12-23 16:08:57.086  69429  Guide.quest.objectives_done  bot  673        {"step":81,"quest":92136}
+Inzpal 12-23 15:58:05.547  46947  Guide.quest.accepted         bot  466        {"step":49,"quest":86843,"quest_level":88,"from":"npc","entry":237602,"giver_guid":"Creature-0-1-2857-0-237602-0000000023"}
+Inzpal 12-23 15:59:22.062  49511  Guide.quest.accepted         bot  489        {"step":50,"quest":86844,"quest_level":88,"from":"npc","entry":237602,"giver_guid":"Creature-0-1-2857-0-237602-0000000023"}
+Inzpal 12-23 16:00:52.862  52396  Guide.quest.objectives_done  bot  517   201  {"step":53,"quest":86843}
+Inzpal 12-23 16:01:47.475  54230  Guide.step.failed            bot  517        {"guide":"Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Arator's Journey (Story Only)","step":53,"zygor_step":34,"action":"kill","quest_id":86844,"reas...
+Inzpal 12-23 16:05:35.349  62365  Guide.quest.objectives_done  bot             {"step":56,"quest":86844}
+Inzpal 12-23 16:05:40.643  62497  Guide.quest.turned_in        bot  600        {"step":59,"quest":86843,"quest_level":88,"to":"npc","entry":237602,"xp":0,"reward_item":0}
+Inzpal 12-23 16:05:40.894  62508  Guide.quest.turned_in        bot  601        {"step":60,"quest":86844,"quest_level":88,"to":"npc","entry":237602,"xp":0,"reward_item":0}
+Inzpal 12-23 16:05:41.144  62524  Guide.quest.accepted         bot  602        {"step":61,"quest":92136,"quest_level":88,"from":"npc","entry":237602,"giver_guid":"Creature-0-1-2857-0-237602-000000001E"}
+Inzpal 12-23 16:05:41.665  62548  Guide.quest.mechanic_skip    bot  604        {"step":63,"quest":92136,"kind":"credit","objective":464271,"objective_type":0,"creature":250066,"from":0,"to":1,"required":1,"row":"objective","missing_cred...
+Inzpal 12-23 16:05:41.914  62556  Guide.quest.objectives_done  bot  604        {"step":63,"quest":92136}
+Inzpal 12-23 16:06:57.044  65077  Guide.step.failed            bot             {"guide":"Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Arator's Journey (Story Only)","step":64,"quest_id":0,"reason":"no_route","detail":"from map 28...
+Inzwar 12-23 15:58:06.294  46985  Guide.quest.accepted         bot  467        {"step":49,"quest":86843,"quest_level":88,"from":"npc","entry":237602,"giver_guid":"Creature-0-1-2857-0-237602-0000000023"}
+Inzwar 12-23 15:59:26.660  49616  Guide.quest.accepted         bot  490        {"step":50,"quest":86844,"quest_level":88,"from":"npc","entry":237602,"giver_guid":"Creature-0-1-2857-0-237602-0000000023"}
+Inzwar 12-23 16:02:01.027  54720  Guide.step.failed            bot  536        {"guide":"Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Arator's Journey (Story Only)","step":53,"zygor_step":34,"action":"kill","quest_id":86844,"reas...
+Inzwar 12-23 16:04:26.696  60422  Guide.quest.objectives_done  bot  582   221  {"step":55,"quest":86843}
+Inzwar 12-23 16:07:55.152  67199  Guide.quest.objectives_done  bot             {"step":56,"quest":86844}
+Inzwar 12-23 16:07:59.964  67381  Guide.quest.turned_in        bot  674        {"step":59,"quest":86843,"quest_level":88,"to":"npc","entry":237602,"xp":0,"reward_item":0}
+Inzwar 12-23 16:08:00.217  67388  Guide.quest.turned_in        bot  675        {"step":60,"quest":86844,"quest_level":88,"to":"npc","entry":237602,"xp":0,"reward_item":0}
+Inzwar 12-23 16:08:00.468  67398  Guide.quest.accepted         bot  676        {"step":61,"quest":92136,"quest_level":88,"from":"npc","entry":237602,"giver_guid":"Creature-0-1-2857-0-237602-000000001E"}
+Inzwar 12-23 16:08:00.971  67456  Guide.quest.mechanic_skip    bot  678        {"step":63,"quest":92136,"kind":"credit","objective":464271,"objective_type":0,"creature":250066,"from":0,"to":1,"required":1,"row":"objective","missing_cred...
+Inzwar 12-23 16:08:01.221  67461  Guide.quest.objectives_done  bot  678        {"step":63,"quest":92136}
+Inzwar 12-23 16:09:16.358  70393  Guide.step.failed            bot             {"guide":"Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Arator's Journey (Story Only)","step":64,"quest_id":0,"reason":"no_route","detail":"from map 28...
+Iozpal 12-23 16:04:44.684  60703  Guide.quest.accepted         bot  581        {"step":49,"quest":86843,"quest_level":88,"from":"npc","entry":237602,"giver_guid":"Creature-0-1-2857-0-237602-000000001E"}
+Iozpal 12-23 16:06:17.462  63789  Guide.quest.accepted         bot  592        {"step":50,"quest":86844,"quest_level":88,"from":"npc","entry":237602,"giver_guid":"Creature-0-1-2857-0-237602-000000001E"}
+Iozpal 12-23 16:09:05.387  69940  Guide.quest.objectives_done  bot  710   256  {"step":55,"quest":86843}
+Iozpal 12-23 16:10:24.471  77295  Guide.quest.objectives_done  bot             {"step":56,"quest":86844}
+Iozpal 12-23 16:10:30.030  77505  Guide.quest.turned_in        bot  786        {"step":59,"quest":86843,"quest_level":88,"to":"npc","entry":237602,"xp":0,"reward_item":0}
+Iozpal 12-23 16:10:30.282  77519  Guide.quest.turned_in        bot  787        {"step":60,"quest":86844,"quest_level":88,"to":"npc","entry":237602,"xp":0,"reward_item":0}
+Iozpal 12-23 16:10:30.542  77539  Guide.quest.accepted         bot  788        {"step":61,"quest":92136,"quest_level":88,"from":"npc","entry":237602,"giver_guid":"Creature-0-1-2857-0-237602-0000000007"}
+Iozpal 12-23 16:10:31.045  77576  Guide.quest.mechanic_skip    bot  792        {"step":63,"quest":92136,"kind":"credit","objective":464271,"objective_type":0,"creature":250066,"from":0,"to":1,"required":1,"row":"objective","missing_cred...
+Iozpal 12-23 16:10:31.303  77593  Guide.quest.objectives_done  bot  792        {"step":63,"quest":92136}
+Iozpal 12-23 16:11:46.503  79795  Guide.step.failed            bot             {"guide":"Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Arator's Journey (Story Only)","step":64,"quest_id":0,"reason":"no_route","detail":"from map 28...
+Iozwar 12-23 16:04:45.226  60724  Guide.quest.accepted         bot  580        {"step":49,"quest":86843,"quest_level":88,"from":"npc","entry":237602,"giver_guid":"Creature-0-1-2857-0-237602-000000001E"}
+Iozwar 12-23 16:06:06.312  63349  Guide.quest.accepted         bot  593        {"step":50,"quest":86844,"quest_level":88,"from":"npc","entry":237602,"giver_guid":"Creature-0-1-2857-0-237602-000000001E"}
+Iozwar 12-23 16:09:26.012  70710  Guide.quest.objectives_done  bot  709   255  {"step":55,"quest":86843}
+Iozwar 12-23 16:11:32.605  79440  Guide.quest.objectives_done  bot             {"step":56,"quest":86844}
+Iozwar 12-23 16:11:37.172  79566  Guide.quest.turned_in        bot  812        {"step":59,"quest":86843,"quest_level":88,"to":"npc","entry":237602,"xp":0,"reward_item":0}
+Iozwar 12-23 16:11:37.423  79580  Guide.quest.turned_in        bot  813        {"step":60,"quest":86844,"quest_level":88,"to":"npc","entry":237602,"xp":0,"reward_item":0}
+Iozwar 12-23 16:11:37.673  79593  Guide.quest.accepted         bot  814        {"step":61,"quest":92136,"quest_level":88,"from":"npc","entry":237602,"giver_guid":"Creature-0-1-2857-0-237602-0000000007"}
+Iozwar 12-23 16:11:38.175  79623  Guide.quest.mechanic_skip    bot  816        {"step":63,"quest":92136,"kind":"credit","objective":464271,"objective_type":0,"creature":250066,"from":0,"to":1,"required":1,"row":"objective","missing_cred...
+Iozwar 12-23 16:11:38.427  79628  Guide.quest.objectives_done  bot  816        {"step":63,"quest":92136}
+Iozwar 12-23 16:12:53.440  81718  Guide.step.failed            bot             {"guide":"Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Arator's Journey (Story Only)","step":64,"quest_id":0,"reason":"no_route","detail":"from map 28...
+Ipzpal 12-23 16:10:30.842  77553  Guide.quest.accepted         bot  790        {"step":42,"quest":86842,"quest_level":88,"from":"npc","entry":237601,"giver_guid":"Creature-0-1-0-0-237601-000000095D"}
+Ipzpal 12-23 16:12:37.752  81375  Guide.quest.objectives_done  bot  821        {"step":45,"quest":86842}
+Ipzpal 12-23 16:12:38.004  81388  Guide.quest.turned_in        bot  823        {"step":47,"quest":86842,"quest_level":88,"to":"npc","entry":241311,"xp":0,"reward_item":0}
+Ipzpal 12-23 16:13:43.863  83225  Guide.quest.accepted         bot  825        {"step":49,"quest":86843,"quest_level":88,"from":"npc","entry":237602,"giver_guid":"Creature-0-1-2857-0-237602-0000000007"}
+Ipzpal 12-23 16:15:36.021  85641  Guide.quest.accepted         bot  837        {"step":50,"quest":86844,"quest_level":88,"from":"npc","entry":237602,"giver_guid":"Creature-0-1-2857-0-237602-0000000007"}
+Ipzpal 12-23 16:16:16.931  86570  Guide.quest.objectives_done  bot  869   294  {"step":51,"quest":86843}
+Ipzpal 12-23 16:20:24.574  91275  Guide.quest.objectives_done  bot  894   302  {"step":55,"quest":86844}
+Ipzpal 12-23 16:20:28.857  91341  Guide.quest.turned_in        bot  896        {"step":59,"quest":86843,"quest_level":88,"to":"npc","entry":237602,"xp":0,"reward_item":0}
+Ipzpal 12-23 16:20:29.109  91344  Guide.quest.turned_in        bot  897        {"step":60,"quest":86844,"quest_level":88,"to":"npc","entry":237602,"xp":0,"reward_item":0}
+Ipzpal 12-23 16:20:29.368  91348  Guide.quest.accepted         bot  898        {"step":61,"quest":92136,"quest_level":88,"from":"npc","entry":237602,"giver_guid":"Creature-0-1-2857-0-237602-0000000007"}
+Ipzpal 12-23 16:20:29.872  91358  Guide.quest.mechanic_skip    bot  900        {"step":63,"quest":92136,"kind":"credit","objective":464271,"objective_type":0,"creature":250066,"from":0,"to":1,"required":1,"row":"objective","missing_cred...
+Ipzpal 12-23 16:20:30.123  91368  Guide.quest.objectives_done  bot  900        {"step":63,"quest":92136}
+Iprwar 12-23 16:10:30.681  77544  Guide.quest.accepted  bot  757        {"step":48,"quest":86842,"quest_level":88,"from":"npc","entry":237601,"giver_guid":"Creature-0-1-0-0-237601-000000095D"}
+Iprwar 12-23 16:14:46.955  84529  Guide.step.failed     bot             {"guide":"RestedXP Midnight\\a) The Path of Light (H)","step":57,"quest_id":86842,"reason":"hop_failed","detail":"from map 0 (2855, -688, 139) to map 0 (2854...
