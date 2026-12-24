@@ -1,0 +1,13 @@
+$ character_queststatus_objectives
+$ character_queststatus_objectives_criteria / character_queststatus
+name	quest	status
+Fungal	90619	3
+$ character_queststatus_rewarded
+name	guid	quest	active
+Fungal	96	90615	1
+Fungal	96	90616	1
+Fungal	96	90617	1
+$ DBErrors.log lines naming the new ids
+4624:SmartAIMgr: Entry 243178 SourceType 0 Event 1 Action 33 Kill Credit: There is a killcredit spell for creatureEntry 250988 (SpellId: 1252562 effect: 0)
+4625:SmartAIMgr: Entry 243180 SourceType 0 Event 1 Action 33 Kill Credit: There is a killcredit spell for creatureEntry 250988 (SpellId: 1252562 effect: 0)
+4626:SmartAIMgr: Entry 243181 SourceType 0 Event 1 Action 33 Kill Credit: There is a killcredit spell for creatureEntry 250988 (SpellId: 1252562 effect: 0)
