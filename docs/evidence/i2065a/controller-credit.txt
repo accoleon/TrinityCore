@@ -1,0 +1,23 @@
+-- controller credit by quest for the eight bots of the final wave
+     src       quest  n   bots
+-------------  -----  --  ----
+mechanic_skip  86655   4     4
+mechanic_skip  86712   4     3
+mechanic_skip  86721  10     4
+mechanic_skip  90818   3     1
+mechanic_skip  92869   1     1
+mechanic_skip  92870   1     1
+mechanic_skip  93051   4     2
+         ev               kind      quest  entry   outcome   n    credit
+---------------------  -----------  -----  ------  -------  ----  ------
+Guide.interact.gossip  bound_step   86723  236659              4       1
+Guide.interact.talk    interacting  92450  251258           1896       0
+
+-- Zfrxpho at the step of 86712
+26083|4808.0|-6383.0|182.0|executor.watchdog|{"trip_no":12,"hop":1,"change":"fired","d2":7.38720703125,"best":7.6194167137146,"best_age_ms":45001,"d3":7.6194167137146,"dz":1.866729736328125,"path_left":-1,"measure":"d3","progress":7.6194167137146,"best_d3":7.6194167137146,"best_path":71.60334014892578,"island":"off_island","island_searched":138,"island_us":84,"island_searched_before":138,"island_first_us":84,"island_edges_before":0,"island_reload":false,"island_reload_grids":0,"island_reload_skip":"","island_edges_
+25907|4810.0|-6333.0|186.0|executor.watchdog|{"trip_no":12,"hop":1,"change":"progress","d2":49.841651916503906,"best":71.60334014892578,"best_age_ms":0,"d3":50.176570892333984,"dz":5.787750244140625,"path_left":71.60334014892578,"measure":"path","progress":71.60334014892578,"best_d3":50.176570892333984,"best_path":71.60334014892578}
+25906|4810.0|-6333.0|186.0|executor.watchdog|{"trip_no":12,"hop":1,"change":"rebase","d2":49.841651916503906,"best":62.505271911621094,"best_age_ms":20742,"d3":50.176570892333984,"dz":5.787750244140625,"path_left":71.60334014892578,"measure":"path","progress":71.60334014892578,"best_d3":9.242765426635742,"best_path":62.505271911621094,"why":"gap","gap_ms":3271}
+25903|4810.0|-6333.0|186.0|step.hold|{"step":76,"kind":"target_layer","held_ms":3020,"uncharged_ms":0,"step_uncharged_ms":0,"interact_charged_ms":0}
+25544|4801.0|-6339.0|183.0|step.hold|{"step":76,"kind":"target_layer","held_ms":259,"uncharged_ms":0,"step_uncharged_ms":0,"interact_charged_ms":0}
+25529|4801.0|-6342.0|183.0|executor.watchdog|{"trip_no":12,"hop":1,"change":"no_progress_5s","d2":43.09162902832031,"best":9.242765426635742,"best_age_ms":5071,"d3":43.15791702270508,"dz":2.3910675048828125,"path_left":-1,"measure":"d3","progress":43.15791702270508,"best_d3":9.242765426635742,"best_path":-1}
+25248|4771.0|-6341.0|182.0|executor.watchdog|{"trip_no":12,"hop":1,"change":"progress","d2":60.26316452026367,"best":60.2872200012207,"best_age_ms":0,"d3":60.2872200012207,"dz":1.7029571533203125,"path_left":-1,"measure":"d3","progress":60.2872200012207,"best_d3":60.2872200012207,"best_path":-1}

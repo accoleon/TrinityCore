@@ -1,4 +1,6 @@
-# Four bots from Show Us Your Worth to Rituals Cut Short in one wave.
-db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name IN ('Zazygal','Zazygho','Zarxpal','Zarxpho') AND r.quest IN (86715,86716,86717,86718,86719)" == 20
+# zulaman.stage: four bots from Show Us Your Worth to Rituals Cut Short, 86712 and 86721 open as well.
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name IN ('Zfzygal','Zfzygho','Zfrxpal','Zfrxpho') AND r.quest IN (86715,86716,86717,86718,86719)" == 20
+# five-only.stage: the same four classes with 86712 and 86721 rewarded before.
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name IN ('Zgzygal','Zgzygho','Zgrxpal','Zgrxpho') AND r.quest IN (86715,86716,86717,86718,86719)" == 20
 log DBErrors.log "9993[0-9][0-9][0-9][0-9]" == 0
 log DBErrors.log "(Entry|entry|Creature|CreatureId|Quest|SourceEntry|Id):? ?(236519|236546|236550|236562|244744|245196|506539|506541|99880020|8671[5-9]) " == 0

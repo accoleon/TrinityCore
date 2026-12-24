@@ -105,7 +105,7 @@ INSERT INTO `areatrigger` (`SpawnId`, `AreaTriggerCreatePropertiesId`, `IsCustom
 
 -- The dialogue. The texts and their chains are the client's ConversationLine rows; a conversation id is the id of its first line + 900000,
 -- as the client data holds no conversation ids for these lines. Lady Liadrin's portrait camera is the one her other lines use; 119 frames
--- the head of Zul'jarra and Elder Doru, 1117 those of Zul'jan, Torundo and Kinduru.
+-- the head of Zul'jarra and Elder Doru, 1117 those of Zul'jan, Torundo and Kinduru, 1080 that of Mor'duun.
 DELETE FROM `conversation_template` WHERE `Id` IN (978598, 978617, 978618, 978619, 982357, 982359, 982360, 982620, 982621, 984643);
 DELETE FROM `conversation_actors` WHERE `ConversationId` IN (978598, 978617, 978618, 978619, 982357, 982359, 982360, 982620, 982621, 984643);
 DELETE FROM `conversation_line_template` WHERE `Id` IN (78598, 78599, 84221, 78617, 78618, 82817, 78619, 81533, 82357, 82358, 82359, 82360, 82620, 82621, 84643);
@@ -133,9 +133,9 @@ INSERT INTO `conversation_line_template` (`Id`, `UiCameraID`, `ActorIdx`, `Flags
 (82358, 1117, 1, 0, 0, 0),
 (82359, 1117, 0, 0, 0, 0),
 (82360, 1117, 0, 0, 0, 0),
-(82620, 119, 0, 0, 1, 0),
-(82621, 119, 0, 0, 1, 0),
-(84643, 119, 0, 0, 1, 0);
+(82620, 1080, 0, 0, 1, 0),
+(82621, 1080, 0, 0, 1, 0),
+(84643, 1080, 0, 0, 1, 0);
 INSERT INTO `conversation_actors` (`ConversationId`, `ConversationActorId`, `ConversationActorGuid`, `Idx`, `CreatureId`, `CreatureDisplayInfoId`, `NoActorObject`, `ActivePlayerObject`, `VerifiedBuild`) VALUES
 (978598, 0, 0, 0, 236570, 136435, 0, 0, 0),
 (978598, 0, 0, 1, 236559, 125149, 0, 0, 0),
