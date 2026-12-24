@@ -1,0 +1,17 @@
+# Three guide `cast` Opening rows: no object at the point, a goober, a chest.
+bot Nolvera human priest 32
+  quest 38909 held
+  at 1220 4069.3 4359.7 665.7
+  goal questing
+  route "RestedXP Midnight\bd) Highmountain Speedrun Midnight 1 (A) 2" step 115
+
+bot Bastelin human priest 80
+  at 2552 3208 -2704 406
+  goal questing
+  route "RestedXP Speed Leveling\a) Behind Closed Doors" step 86
+
+bot Corvane human priest 80
+  quest 78902 held
+  at 2601 -198.5 -330 -1124
+  goal questing
+  route "RestedXP War Within Loremaster\af) The Wormlands (A)" step 13

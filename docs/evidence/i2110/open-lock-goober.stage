@@ -1,0 +1,7 @@
+# The goober row alone, with the quest of its bound kill row held (without it the route treats the group as
+# complete and passes over the `cast` row).
+bot Dravelin human priest 80
+  quest 79529 held
+  at 2552 3208 -2704 406
+  goal questing
+  route "RestedXP Speed Leveling\a) Behind Closed Doors" step 86
