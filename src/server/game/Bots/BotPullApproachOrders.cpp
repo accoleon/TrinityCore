@@ -131,7 +131,7 @@ namespace
     /// How long the puller waits for creatures that walk to leave its way, or before a pack on the way the party does not live
     /// through at once; then they are pulled.
     constexpr uint32 LEG_WAY_HOLD_MS = 8000;
-    /// The same before a creature the logs leave alone.
+    /// The same before a creature the logs leave alone, counted over the legs and pulls it closes the way to.
     constexpr uint32 LEG_LEFT_ALONE_HOLD_MS = 20000;
     /// Creatures this far above or below every point of the walk are on another floor.
     constexpr float WALK_HEIGHT_YD = 10.0f;
@@ -3787,13 +3787,14 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
             BotForcesOrders::WayTake const take = BotForcesOrders::TakeWay(controller, run, tank, others, target, true, taken, fits, why);
             // One the logs leave alone is fought last: a patrol beside it may open the way until then.
             bool const leftAlone = std::ranges::any_of(others, [&](Creature const* creature) { return BotRouteView::LeftAlone(run, creature->GetSpawnId()); });
-            bool const waits = heldMs < (leftAlone ? LEG_LEFT_ALONE_HOLD_MS : LEG_WAY_HOLD_MS);
+            bool const waits = leftAlone ? run.Pull.LeftAloneCloses.Seen(now) < LEG_LEFT_ALONE_HOLD_MS : heldMs < LEG_WAY_HOLD_MS;
             if (take == BotForcesOrders::WayTake::Planned)
                 straightAs = "blocked_planned";
             else if (take == BotForcesOrders::WayTake::Taken && (!waits || (!round.Roams && fits && !leftAlone)))
             {
                 LegRow(tank, run, run.Pull.WalkLegIdx, target, from, world, way, fits ? "way_pull" : "way_pull_unfit", order ? "walking" : "leg_start");
                 BotForcesOrders::TakeWay(controller, run, tank, others, target, false, taken, fits, why);
+                run.Pull.LeftAloneCloses = {};
                 // Nothing of the gather is drawn: its chain stays open, and the way's pack is gathered with what fits beside it.
                 if (gather)
                     run.Chain.ChainsDone.erase(run.Chain.GuideChain);

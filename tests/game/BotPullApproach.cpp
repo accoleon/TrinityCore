@@ -943,3 +943,17 @@ TEST_CASE("BotPullApproach: a pack fetched to the party is run into before it is
     CHECK(DrawsFrom(true, 18.0f));
     CHECK(DrawsFrom(false, 43.0f));
 }
+
+TEST_CASE("BotPullApproach: the wait for creatures the logs leave alone outlasts the legs they close", "[bots][pull]")
+{
+    BotPullApproach::ClosedFor closes;
+    CHECK(closes.Seen(1000) == 0);
+    // A leg is given up after 10 s; the next one is closed by the same creatures.
+    CHECK(closes.Seen(11000) == 10000);
+    CHECK(closes.Seen(11100) == 10100);
+    CHECK(closes.Seen(21000) == 20000);
+    // A way that was open in between begins it again.
+    CHECK(closes.Seen(21000 + BotPullApproach::ClosedFor::OPEN_MS + 1) == 0);
+    closes = {};
+    CHECK(closes.Seen(60000) == 0);
+}

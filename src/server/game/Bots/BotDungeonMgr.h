@@ -614,6 +614,7 @@ private:
             uint64 WalkOrder = 0;           // the open pull-walk order of the current leg (0: none)
             bool WalkTimed = false;         // its way was chosen by where the patrols will be (`BotPatrolOrders::DrawHolds`), not by where they are
             uint32 WalkHoldSinceMs = 0;     // the current leg has had no way round since then (0: it has one)
+            BotPullApproach::ClosedFor LeftAloneCloses;     // creatures the logs leave alone close the way to the pull; outlasts the plan
             /// The puller's wait before the leg of a creature that imprisons members (`BotPullJail`).
             struct JailState
             {

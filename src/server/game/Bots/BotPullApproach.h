@@ -411,6 +411,24 @@ namespace BotPullApproach
             : otherLeg ? ClosedWay::Defer : roams ? ClosedWay::Hold : ClosedWay::Leave;
     }
 
+    /// For how long creatures the logs leave alone close every way of the puller. The time runs on from leg to leg and from pull to pull: each
+    /// leg is given up before the wait for them is over. A way that is open for `OPEN_MS` ends it.
+    struct ClosedFor
+    {
+        static constexpr uint32 OPEN_MS = 12000;
+        uint32 SinceMs = 0;
+        uint32 SeenMs = 0;
+
+        /// Closed at \a now, too: the time so far.
+        uint32 Seen(uint32 now)
+        {
+            if (!SinceMs || now - SeenMs > OPEN_MS)
+                SinceMs = now ? now : 1;
+            SeenMs = now;
+            return now - SinceMs;
+        }
+    };
+
     /// A place where the way leads off an edge down to a lower floor: from the edge to the landing, never back up.
     struct Drop
     {
