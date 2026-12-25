@@ -12,7 +12,7 @@ INSERT INTO `spell_proc` (`SpellId`, `SpellFamilyName`, `SpellFamilyMask1`, `Spe
 (469314, 0, 0, 0, 0, 0, 4, 0, 1, 0, 100),
 (1262830, 11, 0, 2097152, 0, 0, 4, 0, 1, 16, 100);
 
-DELETE FROM `spell_script_names` WHERE `spell_id` IN (211094, 289874, 469314);
+DELETE FROM `spell_script_names` WHERE `spell_id` IN (289874, 469314) OR (`spell_id` = 211094 AND `ScriptName` = 'spell_sha_ride_the_lightning_chain');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (211094, 'spell_sha_ride_the_lightning_chain'),
 (289874, 'spell_sha_ride_the_lightning'),
