@@ -85,7 +85,8 @@ namespace
         return entry.SpellId && entry.Chance >= 100 && (event.TargetIndex >= entry.Targets.size() || entry.Targets[event.TargetIndex].SplitOver <= 1);
     }
 
-    /// The direct heals of \a bot's rotation that it can cast on a member now.
+    /// The direct heals of \a bot's rotation that it can cast on a member now, each as the spell its button casts (Healing Wave in place of
+    /// Healing Surge for a Restoration shaman).
     std::vector<SpellInfo const*> HealsOf(Player* bot)
     {
         std::vector<SpellInfo const*> heals;
@@ -97,8 +98,11 @@ namespace
         {
             if (rule.Action.Kind != BotRotationDsl::ActionKind::Cast)
                 continue;
-            SpellInfo const* const info = sSpellMgr->GetSpellInfo(rule.Action.SpellId, DIFFICULTY_NONE);
-            if (!info || !bot->HasSpell(info->Id) || info->IsPassive() || !IsDirectHealingSpell(info) || std::find(heals.begin(), heals.end(), info) != heals.end())
+            SpellInfo const* const button = sSpellMgr->GetSpellInfo(rule.Action.SpellId, DIFFICULTY_NONE);
+            if (!button || !bot->HasSpell(button->Id))
+                continue;
+            SpellInfo const* const info = static_cast<Unit const*>(bot)->GetCastSpellInfo(button).SpellInfo;
+            if (!info || info->IsPassive() || !IsDirectHealingSpell(info) || std::find(heals.begin(), heals.end(), info) != heals.end())
                 continue;
             if (!bot->GetSpellHistory()->IsReady(info) || (moving && info->CalcCastTime()))
                 continue;

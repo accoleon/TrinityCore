@@ -420,6 +420,18 @@ namespace
 
 namespace BotPositionOrders
 {
+    bool ZoneServes(Group const* group, WorldObject const& centre)
+    {
+        // The zones reach 8 yards; the melee stand within 10 more of the tank.
+        constexpr float TankWithinYd = 18.0f;
+        if (!group)
+            return false;
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player const* const member = reference.GetSource(); member && member->IsAlive() && member->IsInMap(&centre) && sBotLfgMgr->IsPartyTank(member))
+                return member->GetExactDist2d(&centre) <= TankWithinYd;
+        return false;
+    }
+
     bool PlansWalkOut(float ruleYd, bool holdsCaster)
     {
         return ruleYd >= BotPositionPlan::Config().FullWalkOutYd || !holdsCaster;
@@ -538,12 +550,11 @@ namespace BotPositionOrders
                         break;
                     }
             // The zones the members stay in while they last.
-            constexpr uint32 ZoneSpells[] = { 51052, 196718 };      // Anti-Magic Zone, Darkness
             std::vector<BotPositionPlan::GatherNeed> zones;
             if (members.size() <= 5)
                 for (Player* const member : members)
-                    for (uint32 const spell : ZoneSpells)
-                        if (AreaTrigger const* const zone = member->GetAreaTrigger(spell); zone && zone->GetDuration() > 0)
+                    for (uint32 const spell : ZONE_SPELLS)
+                        if (AreaTrigger const* const zone = member->GetAreaTrigger(spell); zone && zone->GetDuration() > 0 && ZoneServes(group, *zone))
                             zones.push_back({ groupGuid, ObjectGuid::Empty, 0, spell, zone->GetPositionX(), zone->GetPositionY(), zone->GetMaxSearchRadius(), uint32(zone->GetDuration()) });
             if (!policy && !zones.empty())
             {

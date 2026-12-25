@@ -20,6 +20,7 @@
 
 #include "Define.h"
 #include "ObjectGuid.h"
+#include <array>
 #include <vector>
 
 class BotInstanceController;
@@ -27,6 +28,7 @@ class Creature;
 class Map;
 class Player;
 class Unit;
+class Group;
 class WorldObject;
 
 namespace BotEncounter
@@ -55,6 +57,13 @@ namespace BotPositionOrders
     /// a cast that marks the ground under each player, and in the circle round \a boss the whole party stands in as its cast ends.
     std::vector<BotPositionPlan::GatherNeed> GathersDue(BotInstanceController& controller, ObjectGuid party, BotEncounter::Policy const& policy,
         Creature* boss, uint32 alive);
+
+    /// The spells whose zone on the ground covers the members inside it.
+    inline constexpr std::array<uint32, 2> ZONE_SPELLS = { 51052, 196718 };    // Anti-Magic Zone, Darkness
+
+    /// Whether a zone centred on \a centre covers the fight of \a group: its living tank is on the map within a few yards of the zone's
+    /// edge. Members leave the fight for no other zone, and none is laid elsewhere.
+    bool ZoneServes(Group const* group, WorldObject const& centre);
 
     /// Whether the controller plans the walk-out of a cast of a rule of \a ruleYd yards at a target that \a holdsCaster:
     /// every one but a short rule's cast at the caster's own tank, which steps aside only as far as the other tank's

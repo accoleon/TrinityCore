@@ -24,6 +24,7 @@
 #include "BotInstanceController.h"
 #include "BotMgr.h"
 #include "BotOrderEmit.h"
+#include "BotPositionOrders.h"
 #include "BotPullApproachOrders.h"
 #include "BotTimeline.h"
 #include "BotRotationMgr.h"
@@ -1121,7 +1122,13 @@ std::vector<BotBurstOrders::Press> BotBurstOrders::DueOf(Player const* bot, Kind
     else
         for (BotBurstPlan::Pending const& step : pending)
             if (!BotOrder::After(step.FireAtMs, now) && step.ReadyInMs <= CONFIG.SoonMs)
-                steps.push_back(&step);
+            {
+                // A zone waits until it is laid where the tank fights.
+                bool const zone = step.What == Action::Spell
+                    && std::find(BotPositionOrders::ZONE_SPELLS.begin(), BotPositionOrders::ZONE_SPELLS.end(), step.Spell) != BotPositionOrders::ZONE_SPELLS.end();
+                if (!zone || BotPositionOrders::ZoneServes(bot->GetGroup(), *bot))
+                    steps.push_back(&step);
+            }
     for (BotBurstPlan::Pending const* const step : steps)
     {
         Order const* const order = board.Find(step->Id);
