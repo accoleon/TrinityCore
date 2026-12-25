@@ -1,0 +1,54 @@
+== base.sqlite
+i1 26019547 26s Arms | to tank 38 healer 7; tank-healer 45 | healer 6 s 1.2M max hp 1.10M | Earthwhisper Tender:1241214 0.96, Territorial Matriarch:0 0.89 | stand {}
+i1 26019547 73s Outlaw | to tank 11 healer 25; tank-healer 15 | healer 6 s 2.5M max hp 0.64M | Spirit of Hunger:1238725 0.54, Keen-Eyed Striker:1238439 0.27, Thornclaw Gatherer:1297699 0.19 | stand {'stack_between': 2, 'stack_spot': 2, 'ground_step': 1, 'stack_end': 1, 'stack_immobile': 1, 'step_cut': 1}
+i7 26019547 81s rsham | to tank 12 healer 0; tank-healer 12 | healer 6 s 1.5M max hp 0.63M | Keen-Eyed Striker:1238439 0.65, Thornclaw Gatherer:1297699 0.17 | stand {'stack_immobile': 1, 'stack_spot': 1, 'step_cut': 1, 'stack_end': 1}
+i4 26019547 22s rsham | to tank 41 healer 0; tank-healer 41 | healer 6 s 1.2M max hp 1.15M | Territorial Matriarch:0 1.82 | stand {}
+i5 26582959 32s Feral | to tank 58 healer 27; tank-healer 31 | healer 6 s 2.5M max hp 1.65M | Keen-Eyed Striker:0 0.99, Keen-Eyed Striker:1238439 0.90, Thornclaw Gatherer:0 0.49 | stand {}
+i5 26582959 65s rsham | to tank 19 healer 0; tank-healer 19 | healer 6 s 2.4M max hp 0.91M | Keen-Eyed Striker:1238439 1.78 | stand {'step_cut': 2, 'stack_spot': 1, 'stack_end': 1}
+i2 26582959 25s rsham | to tank 22 healer 0; tank-healer 22 | healer 6 s 1.5M max hp 1.15M | Territorial Matriarch:0 0.96, Earthwhisper Tender:0 0.28, Thornclaw Gatherer:1297699 0.06 | stand {}
+i2 26582959 84s Arms | to tank 24 healer 15; tank-healer 14 | healer 6 s 1.8M max hp 0.83M | Keen-Eyed Striker:1238439 0.72, Thornclaw Gatherer:1297701 0.34 | stand {}
+i11 26582959 91s Arms | to tank 2 healer 7; tank-healer 5 | healer 6 s 1.0M max hp 0.94M | Keen-Eyed Striker:1238439 0.83, Thornclaw Gatherer:1297699 0.20 | stand {'ground_step': 2, 'step_cut': 1}
+i8 26582959 29s Arms | to tank 82 healer 37; tank-healer 47 | healer 6 s 0.9M max hp 1.10M | Thornclaw Gatherer:0 1.19 | stand {}
+i8 26582959 34s Feral | to tank 22 healer 9; tank-healer 21 | healer 6 s 2.2M max hp 1.29M | Territorial Matriarch:0 0.67, Thornclaw Gatherer:0 0.38, Keen-Eyed Striker:0 0.12, Curious Yearling:0 0.00 | stand {}
+i6 27263458 83s Frost | to tank 3 healer 1; tank-healer 5 | healer 6 s 1.4M max hp 0.52M | Spirit of Hunger:1238725 0.38, Thornclaw Gatherer:1297699 0.00 | stand {'stack_immobile': 3, 'stack_blocked': 2, 'stack_between': 2, 'stack_spot': 2, 'step_cut': 5, 'ground_step': 5}
+i6 27263458 91s rsham | to tank 22 healer 0; tank-healer 22 | healer 6 s 0.9M max hp 0.33M | Keen-Eyed Striker:1238439 0.44, Thornclaw Gatherer:1297699 0.00 | stand {'ground_step': 6, 'step_cut': 2, 'stack_end': 1, 'stack_immobile': 1, 'stack_spot': 1}
+== w1.sqlite
+i1 26019547 80s BREW | to tank 0 healer 12; tank-healer 12 | healer 6 s 1.4M max hp 1.46M | Hegeiaa:124255 1.15, Territorial Matriarch:0 1.00, Thornclaw Gatherer:0 0.58, Keen-Eyed Striker:0 0.36 | stand {'stack_immobile': 1, 'step_cut': 3, 'stack_spot': 1}
+i1 26019547 82s Arms | to tank 9 healer 16; tank-healer 12 | healer 6 s 1.9M max hp 1.10M | Territorial Matriarch:0 1.01, Keen-Eyed Striker:1238439 0.62, Thornclaw Gatherer:0 0.43 | stand {'stack_immobile': 1, 'step_cut': 3, 'stack_spot': 1}
+i10 26019547 94s rsham | to tank 16 healer 0; tank-healer 16 | healer 6 s 2.1M max hp 0.97M | Keen-Eyed Striker:1238439 0.81, Spirit of Hunger:1238725 0.75, Thornclaw Gatherer:1297699 0.22 | stand {}
+i10 26019547 96s BREW | to tank 0 healer 15; tank-healer 15 | healer 6 s 2.0M max hp 1.03M | Hegeiaj:124255 0.70, Thornclaw Gatherer:0 0.52, Spirit of Hunger:1238725 0.39, Keen-Eyed Striker:0 0.29 | stand {}
+i7 26019547 101s Feral | to tank 20 healer 22; tank-healer 2 | healer 6 s 2.1M max hp 0.89M | Spirit of Hunger:1238725 0.87, Keen-Eyed Striker:1238439 0.24 | stand {'stack_immobile': 7, 'stack_spot': 1, 'step_cut': 2, 'ground_step': 1, 'stack_blocked': 7}
+i7 26019547 107s rsham | to tank 1 healer 0; tank-healer 1 | healer 6 s 2.3M max hp 0.80M | Keen-Eyed Striker:1238439 0.81, Thornclaw Gatherer:1297699 0.21 | stand {'stack_immobile': 8, 'stack_blocked': 8}
+i3 27263458 109s rsham | to tank 12 healer 0; tank-healer 12 | healer 6 s 2.2M max hp 0.97M | Keen-Eyed Striker:1238439 0.97, Thornclaw Gatherer:1297699 0.16 | stand {'ground_step': 1, 'ground_step_done': 1}
+i12 27263458 72s rsham | to tank 14 healer 0; tank-healer 14 | healer 6 s 2.4M max hp 1.13M | Keen-Eyed Striker:1238439 0.94, Spirit of Hunger:1238725 0.80, Thornclaw Gatherer:1297699 0.20 | stand {'ground_step': 1, 'step_cut': 1}
+i12 27263458 86s rsham | to tank 17 healer 0; tank-healer 17 | healer 6 s 0.8M max hp 1.15M | Keen-Eyed Striker:1238439 0.82 | stand {}
+i9 27263458 21s Frost | to tank 41 healer 37; tank-healer 7 | healer 6 s 0.1M max hp 1.19M | Earthwhisper Tender:1241214 0.90, Thornclaw Gatherer:1297699 0.29 | stand {}
+i9 27263458 89s rsham | to tank 3 healer 0; tank-healer 3 | healer 6 s 1.3M max hp 1.15M | Keen-Eyed Striker:1238439 0.91 | stand {'stack_immobile': 1, 'stack_spot': 1, 'step_cut': 1, 'ground_on': 1}
+== w2.sqlite
+i1 26019547 35s rsham | to tank 4 healer 0; tank-healer 4 | healer 6 s 2.0M max hp 1.15M | Thornclaw Gatherer:0 1.20 | stand {}
+i1 26019547 40s Arms | to tank 15 healer 11; tank-healer 21 | healer 6 s 0.2M max hp 1.31M | Keen-Eyed Striker:1238439 0.65, Thornclaw Gatherer:1297699 0.35, Keen-Eyed Striker:0 0.00 | stand {}
+i7 26019547 95s Feral | to tank 3 healer 10; tank-healer 11 | healer 6 s 3.3M max hp 1.10M | Spirit of Hunger:1238725 1.13, Keen-Eyed Striker:1238439 0.71 | stand {'stack_spot': 2, 'step_cut': 2, 'stack_blocked': 2, 'stack_caster': 1, 'stack_immobile': 1, 'ground_step': 2}
+i7 26019547 95s Outlaw | to tank 3 healer 10; tank-healer 11 | healer 6 s 3.3M max hp 0.89M | Spirit of Hunger:1238725 0.93, Keen-Eyed Striker:1238439 0.67, Thornclaw Gatherer:1297699 0.20 | stand {'stack_spot': 2, 'step_cut': 2, 'stack_blocked': 2, 'stack_caster': 1, 'stack_immobile': 1, 'ground_step': 2}
+i4 26019547 91s Feral | to tank 1 healer 2; tank-healer 3 | healer 6 s 2.1M max hp 1.49M | Keen-Eyed Striker:1238439 0.73, Spirit of Hunger:1238725 0.68, Thornclaw Gatherer:1297699 0.00 | stand {'stack_immobile': 1, 'stack_spot': 1}
+i4 26019547 91s Outlaw | to tank 1 healer 2; tank-healer 3 | healer 6 s 2.1M max hp 1.05M | Keen-Eyed Striker:1238439 0.90, Spirit of Hunger:1238725 0.67, Thornclaw Gatherer:1297699 0.27 | stand {'stack_immobile': 1, 'stack_spot': 1}
+i6 27263458 98s Subt | to tank 19 healer 28; tank-healer 12 | healer 6 s 2.3M max hp 1.00M | Spirit of Hunger:1238725 0.77, Keen-Eyed Striker:1238439 0.68 | stand {'stack_immobile': 5, 'step_cut': 2, 'stack_blocked': 4, 'ground_on': 1, 'ground_step': 1, 'ground_step_done': 1}
+i12 27263458 98s Frost | to tank 3 healer 13; tank-healer 15 | healer 6 s 1.7M max hp 1.01M | Spirit of Hunger:1238725 0.65, Keen-Eyed Striker:1238439 0.43 | stand {'step_cut': 3, 'stack_spot': 1}
+== w3.sqlite
+i1 26019547 100s Arms | to tank 4 healer 12; tank-healer 13 | healer 6 s 1.8M max hp 0.94M | Spirit of Hunger:1238725 0.83, Keen-Eyed Striker:1238439 0.74, Thornclaw Gatherer:1297699 0.21 | stand {}
+i1 26019547 100s BREW | to tank 0 healer 13; tank-healer 13 | healer 6 s 2.0M max hp 0.81M | Hegeiaa:124255 0.41, Territorial Matriarch:0 0.23, Spirit of Hunger:1238725 0.15, Thornclaw Gatherer:0 0.14 | stand {}
+i2 26582959 280s BREW | to tank 0 healer 12; tank-healer 12 | healer 6 s 1.1M max hp 1.46M | Territorial Matriarch:0 0.78, Thornclaw Gatherer:0 0.43, Viadokab:124255 0.38, Thornclaw Gatherer:1297701 0.26 | stand {'step_cut': 16, 'ground_step': 8, 'ground_on': 6, 'stack_end': 1, 'stack_immobile': 1}
+i2 26582959 281s Feral | to tank 13 healer 17; tank-healer 10 | healer 6 s 1.0M max hp 1.10M | Spirit of Hunger:1238725 0.41, Spirit of Hunger:0 0.33 | stand {'step_cut': 14, 'ground_step': 6, 'ground_on': 6, 'stack_end': 1, 'stack_immobile': 1}
+i4 26976463 111s rsham | to tank 0 healer 0; tank-healer 0 | healer 6 s 1.7M max hp 1.01M | Keen-Eyed Striker:1238439 0.87, Thornclaw Gatherer:1297699 0.22 | stand {}
+i5 27177711 327s Arms | to tank 11 healer 29; tank-healer 23 | healer 6 s 1.0M max hp 0.93M | Spirit of Hunger:1238725 1.15 | stand {}
+i6 27217303 268s Arms | to tank 4 healer 77; tank-healer 76 | healer 6 s 0.1M max hp 1.18M | Spirit of Hunger:1238725 0.65, Thornclaw Gatherer:1297699 0.24 | stand {'stack_immobile': 1, 'compact_none': 3}
+i6 27217303 291s Ret | to tank 7 healer 18; tank-healer 12 | healer 6 s 0.9M max hp 1.10M | Earthwhisper Tender:1241214 0.81, Spirit of Hunger:1238725 0.46, Zunelraf:1287955 0.00 | stand {'stack_immobile': 1, 'step_cut': 1, 'compact_none': 2}
+i7 27263458 98s rsham | to tank 15 healer 0; tank-healer 15 | healer 6 s 1.2M max hp 0.73M | Spirit of Hunger:1238725 0.50 | stand {'stack_between': 1, 'stack_spot': 3, 'stack_end': 1, 'stack_immobile': 2, 'step_cut': 1, 'ground_step': 1, 'stack_blocked': 2}
+i7 27263458 101s Subt | to tank 14 healer 16; tank-healer 5 | healer 6 s 1.0M max hp 0.70M | Spirit of Hunger:1238725 0.98 | stand {'stack_end': 1, 'stack_immobile': 5, 'stack_spot': 5, 'step_cut': 1, 'ground_step': 1, 'stack_blocked': 5}
+== lq35.sqlite
+i2 26582959 36s Feral | to tank 38 healer 45; tank-healer 7 | healer 6 s 1.6M max hp 1.04M | Curious Yearling:0 0.67, Thornclaw Gatherer:0 0.65, Keen-Eyed Striker:1238439 0.52, Thornclaw Gatherer:1297699 0.00 | stand {}
+i2 26582959 39s rsham | to tank 14 healer 0; tank-healer 14 | healer 6 s 2.7M max hp 1.15M | Keen-Eyed Striker:1238439 1.01, Curious Yearling:0 0.58, Thornclaw Gatherer:0 0.33, Thornclaw Gatherer:1297699 0.27 | stand {}
+i4 26976463 297s rsham | to tank 0 healer 0; tank-healer 0 | healer 6 s 2.0M max hp 0.70M | Spirit of Hunger:0 0.51 | stand {'stack_immobile': 5, 'stack_blocked': 4, 'stack_spot': 4, 'step_cut': 1, 'ground_step': 1}
+i4 26976463 308s Havoc | to tank 11 healer 19; tank-healer 8 | healer 6 s 0.2M max hp 0.74M | Earthwhisper Tender:1241214 0.68 | stand {'stack_end': 1, 'stack_immobile': 1}
+i5 27177711 223s Arms | to tank 28 healer 62; tank-healer 90 | healer 6 s 0.0M max hp 1.00M | Earthwhisper Tender:1241214 0.49, Thornclaw Gatherer:1297699 0.31 | stand {'compact_none': 1, 'stack_immobile': 1}
+i7 27263458 91s rsham | to tank 14 healer 0; tank-healer 14 | healer 6 s 2.0M max hp 0.63M | Keen-Eyed Striker:1238439 0.85 | stand {}
+i7 27263458 93s GUARD | to tank 0 healer 16; tank-healer 16 | healer 6 s 1.8M max hp 0.79M | Thornclaw Gatherer:0 0.75, Keen-Eyed Striker:0 0.03, Territorial Matriarch:0 0.03, Earthwhisper Tender:0 0.00 | stand {}

@@ -291,6 +291,11 @@ void BotRotationMgr::PlanDispelOrders(BotInstanceController& controller, Map* ma
                 application.LeftPct = player->GetHealthPct() - application.LossPct;
                 application.BurstMs = burstMs;
                 application.StruckMs = BotDispelPlan::StruckLeftMs(struck, application.Bearer);
+                application.Exposed = BotAI::ResolveCombatPosture(player) == BotAI::CombatPosture::Healer
+                    || std::any_of(struck.begin(), struck.end(), [&](BotDispelPlan::Struck const& member)
+                {
+                    return member.Member == application.Bearer && member.LossPct >= config.HeavyLossPct;
+                });
                 if (burstMs)
                 {
                     for (BotAuraLoss::Ticks& tick : own)

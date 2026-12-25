@@ -191,6 +191,41 @@ namespace
         return RepeatedLossOf(creature->GetEntry(), creature);
     }
 
+    /// The seconds until the summoner of \a creature dies by the health it loses, -1 when that is not measured yet: what it summoned goes with it.
+    float SummonerGoneSec(BotTargetPlan::Lane& lane, Creature const* creature, uint32 now)
+    {
+        Unit const* const summoner = creature->IsSummon() ? creature->ToTempSummon()->GetSummonerUnit() : nullptr;
+        if (!summoner || !summoner->IsCreature() || !BotPullApproachOrders::SummonsKillFirst(summoner->ToCreature()))
+            return -1.0f;
+        if (!summoner->IsAlive())
+            return 0.0f;
+        BotTargetPlan::Watched const watched = lane.Watch(summoner->GetGUID(), summoner->GetHealth(), now);
+        return float(watched.AtMs - watched.SinceMs) / 1000.0f >= float(BotPriorityEnemy::OWN_LOSS_FROM_SEC) && watched.LossPerSec > 0.0f
+            ? float(summoner->GetHealth()) / watched.LossPerSec : -1.0f;
+    }
+
+    /// The reach of the aura of \a bot's own that strikes every enemy round it each period and leaves it no cast but its abilities
+    /// (Bladestorm 227847, 446035), or 0.
+    float StormReach(Player const* bot)
+    {
+        for (AuraEffect const* const effect : bot->GetAuraEffectsByType(SPELL_AURA_PERIODIC_TRIGGER_SPELL))
+        {
+            if (effect->GetCasterGUID() != bot->GetGUID() || effect->GetBase()->IsPermanent()
+                || !effect->GetSpellInfo()->HasAura(SPELL_AURA_DISABLE_CASTING_EXCEPT_ABILITIES))
+                continue;
+            SpellInfo const* const strike = sSpellMgr->GetSpellInfo(effect->GetSpellEffectInfo().TriggerSpell, bot->GetMap()->GetDifficultyID());
+            if (!strike)
+                continue;
+            float reach = 0.0f;
+            for (SpellEffectInfo const& strikeEffect : strike->GetEffects())
+                if (strikeEffect.IsEffect() && strikeEffect.IsTargetingArea())
+                    reach = std::max({ reach, strikeEffect.CalcRadius(nullptr, SpellTargetIndex::TargetA).Max, strikeEffect.CalcRadius(nullptr, SpellTargetIndex::TargetB).Max });
+            if (reach > 0.0f)
+                return reach;
+        }
+        return 0.0f;
+    }
+
     /// A damage area this wide holds the whole party wherever its members stand in a fight.
     constexpr float WholePartyRadiusYd = 30.0f;
 
@@ -1365,16 +1400,21 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                             enemy.CastMaxStacks = loss.MaxStacks;
                             // Its cast under way; between two casts, or before the first, half of the first one's delay is left.
                             Spell const* const cast = creature->GetCurrentSpell(CURRENT_GENERIC_SPELL);
-                            enemy.NextCastSec = cast && cast->GetSpellInfo()->Id == loss.Spell ? float(cast->GetTimer()) / 1000.0f
-                                : (loss.PeriodSec + loss.FirstSec) / 2.0f;
+                            bool const casts = cast && cast->GetSpellInfo()->Id == loss.Spell;
+                            enemy.NextCastSec = casts ? float(cast->GetTimer()) / 1000.0f : (loss.PeriodSec + loss.FirstSec) / 2.0f;
                             enemy.Away = away;
                             enemy.Prison = held != nullptr;
-                            if (priorityEnemy && (!away || party.Summoner) && !held && loss.LossPct > 0.0f)
+                            if (priorityEnemy && !held && loss.LossPct > 0.0f)
                             {
-                                // Its first cast ends `FirstSec` after it came: until then the one after it is the second.
                                 BotTargetPlan::Watched const watched = standLane.Watch(creature->GetGUID(), creature->GetHealth(), snapshot.NowMs);
-                                bool const first = float(snapshot.NowMs - watched.SinceMs) / 1000.0f < loss.FirstSec;
-                                enemy.SecondCastSec = std::max(0.1f, enemy.NextCastSec + (first ? loss.PeriodSec : 0.0f));
+                                // Before it casts for the first time that cast's end is known from its coming.
+                                if (float const stoodSec = float(snapshot.NowMs - watched.SinceMs) / 1000.0f; !casts && stoodSec < loss.FirstSec - loss.PeriodSec + 0.5f)
+                                    enemy.NextCastSec = loss.FirstSec - stoodSec;
+                                enemy.DueSec = std::max(0.1f, enemy.NextCastSec);
+                                enemy.GoneSec = SummonerGoneSec(standLane, creature, snapshot.NowMs);
+                                for (Player const* const member : members)
+                                    if (Aura const* const aura = member->IsAlive() ? member->GetAura(loss.Spell) : nullptr)
+                                        enemy.MemberStacks = std::max<uint32>(enemy.MemberStacks, aura->GetStackAmount());
                                 enemy.AreaPerSec = areaPerSec;
                                 if (watched.AtMs != watched.SinceMs)
                                     enemy.OwnPerSec = watched.LossPerSec;
@@ -1386,7 +1426,7 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                                 BotTargetPlan::Watched const watched = standLane.Watch(creature->GetGUID(), creature->GetHealth(), snapshot.NowMs);
                                 Creature const* const jailer = BotPullApproachOrders::JailerOf(held);
                                 int32 const strikesMs = jailer ? BotPullApproachOrders::JailerStrikesMs(jailer) : -1;
-                                enemy.SecondCastSec = BotTargetPlan::PrisonDueSec(float(snapshot.NowMs - watched.SinceMs) / 1000.0f,
+                                enemy.DueSec = BotTargetPlan::PrisonDueSec(float(snapshot.NowMs - watched.SinceMs) / 1000.0f,
                                     strikesMs < 0 ? -1.0f : float(strikesMs) / 1000.0f, tankHeld || healerHeld);
                                 enemy.AreaPerSec = areaPerSec;
                                 if (watched.AtMs != watched.SinceMs)
@@ -1554,8 +1594,7 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                 && !member->HasUnitFlag(UNIT_FLAG_PACIFIED);
             dealer.Ranged = ResolveCombatPosture(member) == CombatPosture::Ranged;
             float kickYd = 0.0f;            // the range it interrupts from as an escort (`UpdateCasterEscort`), 0 in melee
-            dealer.TurnsLast = BotPriorityEnemy::TurnsLast(uint32(member->GetPrimarySpecialization()));
-            dealer.KeepsSummoner = BotPriorityEnemy::KeepsSummoner(uint32(member->GetPrimarySpecialization()), BotPriorityEnemy::Crowded(party.Fighting));
+            dealer.Turn = BotPriorityEnemy::TurnOf(uint32(member->GetPrimarySpecialization()), StormReach(member) > 0.0f);
             dealer.Rooted = member->HasUnitState(UNIT_STATE_ROOT);
             // A member whose tick another order takes before the assist strikes no ordered target, and one whose feet are taken only what it
             // reaches from its place. A caster to bring in is walked to from the wait point all the same.
@@ -1860,6 +1899,34 @@ bool BotAI::WalkToStrike(float x, float y, float z, Position const& goal, bool w
     return true;
 }
 
+bool BotAI::DryStrikePlace(Unit const* target, float& x, float& y, float& z) const
+{
+    constexpr uint32 Turns = 8;                             // to either side, 22.5 degrees each
+    float const reachYd = me->GetMeleeRange(target);
+    float const own = target->GetAbsoluteAngle(me);
+    std::vector<BotGroundWalk::Disk> ground = LastingGround(nullptr);
+    for (BotGroundWalk::Disk& disk : ground)
+        disk.Radius += BotHazard::CLOSE_RELEASE_MARGIN;
+    for (uint32 turn = 0; turn <= Turns; ++turn)
+        for (float const side : { 1.0f, -1.0f })
+            for (float const insideYd : { 1.5f, 0.75f, 2.5f })
+            {
+                float const yd = std::max(0.5f, reachYd - insideYd), angle = own + side * float(turn) * float(M_PI) / float(Turns);
+                float const px = target->GetPositionX() + std::cos(angle) * yd, py = target->GetPositionY() + std::sin(angle) * yd;
+                if (BotGroundWalk::Covered(px, py, ground))
+                    continue;
+                float pz = target->GetPositionZ(), margin = 0.0f;
+                me->UpdateAllowedPositionZ(px, py, pz);
+                Creature* nearest = nullptr;
+                if (std::fabs(pz - target->GetPositionZ()) > 2.5f || !target->IsWithinLOS(px, py, pz + 1.0f) || BotFloor::StepRefused(me, px, py, pz)
+                    || !sBotDungeonMgr->MemberSpotClear(me, px, py, pz, nearest, margin))
+                    continue;
+                x = px, y = py, z = pz;
+                return true;
+            }
+    return false;
+}
+
 bool BotAI::UpdateOrderedWalk()
 {
     Creature* const target = me->IsAlive() && !sBotLfgMgr->IsPartyTank(me) && !sBotRotationMgr->IsPartyHealer(me) ? OrderedWeakener() : nullptr;
@@ -1935,6 +2002,20 @@ bool BotAI::UpdateOrderedWalk()
             _escortNoWay = target->GetGUID();
             return false;
         }
+        // The walk ends out of the ground areas round the creature: one that ends in them waits at their rim for as long as they lie there. With
+        // every place in reach covered the order goes to another dealer.
+        if (melee && InLastingGround(x, y) && !DryStrikePlace(target, x, y, z))
+        {
+            constexpr uint32 LogMs = 2000;
+            if (uint32 const now = getMSTime(); !_strikeCoveredLogMs || getMSTimeDiff(_strikeCoveredLogMs, now) >= LogMs)
+            {
+                _strikeCoveredLogMs = now ? now : 1;
+                BotEvent("Combat", "target", "strike_covered").Bot(me).Str("target", target->GetName()).UInt("entry", target->GetEntry())
+                    .UInt("order", _targetOrder.Id).Real("target_yd", me->GetExactDist2d(target)).Emit();
+            }
+            _escortNoWay = target->GetGUID();
+            return false;
+        }
         if (!WalkToStrike(x, y, z, target->GetPosition(), walking, "strike_walk"))
             return false;
         if (!_strikeWalking)
@@ -1945,31 +2026,6 @@ bool BotAI::UpdateOrderedWalk()
     // member's target in turns.
     StrikeFromHeldSpot(nullptr, true, target);
     return true;
-}
-
-namespace
-{
-    /// The reach of the aura of \a bot's own that strikes every enemy round it each period and leaves it no cast but its abilities
-    /// (Bladestorm 227847, 446035), or 0.
-    float StormReach(Player const* bot)
-    {
-        for (AuraEffect const* const effect : bot->GetAuraEffectsByType(SPELL_AURA_PERIODIC_TRIGGER_SPELL))
-        {
-            if (effect->GetCasterGUID() != bot->GetGUID() || effect->GetBase()->IsPermanent()
-                || !effect->GetSpellInfo()->HasAura(SPELL_AURA_DISABLE_CASTING_EXCEPT_ABILITIES))
-                continue;
-            SpellInfo const* const strike = sSpellMgr->GetSpellInfo(effect->GetSpellEffectInfo().TriggerSpell, bot->GetMap()->GetDifficultyID());
-            if (!strike)
-                continue;
-            float reach = 0.0f;
-            for (SpellEffectInfo const& strikeEffect : strike->GetEffects())
-                if (strikeEffect.IsEffect() && strikeEffect.IsTargetingArea())
-                    reach = std::max({ reach, strikeEffect.CalcRadius(nullptr, SpellTargetIndex::TargetA).Max, strikeEffect.CalcRadius(nullptr, SpellTargetIndex::TargetB).Max });
-            if (reach > 0.0f)
-                return reach;
-        }
-        return 0.0f;
-    }
 }
 
 bool BotAI::UpdateStormWalk()

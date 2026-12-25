@@ -170,19 +170,23 @@ TEST_CASE("Priority enemy: a caster's guard is given farther out than it is take
 TEST_CASE("Priority enemy: who is sent to a kill-first creature", "[botpriority]")
 {
     using BotPriorityEnemy::Send;
-    // The smallest that is enough, those that turn last only when the others are not.
-    REQUIRE(Send({ { 50.0, true }, { 100.0, false }, { 80.0, false } }, 40.0) == std::vector<std::size_t>{ 2 });
-    REQUIRE(Send({ { 50.0, true }, { 100.0, false }, { 80.0, false } }, 200.0) == std::vector<std::size_t>{ 1, 2, 0 });
-    REQUIRE(Send({ { 50.0, true }, { 100.0, false } }, 0.0).empty());
+    // The smallest that is enough, those of a later turn only when the ones before them are not.
+    REQUIRE(Send({ { 50.0, 2 }, { 100.0, 0 }, { 80.0, 0 } }, 40.0) == std::vector<std::size_t>{ 2 });
+    REQUIRE(Send({ { 50.0, 2 }, { 100.0, 0 }, { 80.0, 0 } }, 200.0) == std::vector<std::size_t>{ 1, 2, 0 });
+    REQUIRE(Send({ { 50.0, 2 }, { 100.0, 0 } }, 0.0).empty());
     // A creature's own loss counts in full after six seconds, a dealer's strikes show in it over the seconds after the order.
     REQUIRE(AreaOn(400.0, 200.0, 0.0, 0.5) == 300.0);
     REQUIRE(OwnTrust(0.0) == 0.0);
     REQUIRE(OwnTrust(8.0) == 1.0);
     REQUIRE(Seen(0.0) == 0.0);
     REQUIRE(Seen(4.0) > 0.85);
-    REQUIRE(Send({ { 0.0, false }, { 50.0, true } }, 10.0) == std::vector<std::size_t>{ 1 });
-    REQUIRE(BotPriorityEnemy::TurnsLast(71));
-    REQUIRE(!BotPriorityEnemy::TurnsLast(103));
+    REQUIRE(Send({ { 0.0, 0 }, { 50.0, 2 } }, 10.0) == std::vector<std::size_t>{ 1 });
+    REQUIRE(Send({ { 50.0, BotPriorityEnemy::STORM_TURN }, { 60.0, 1 }, { 80.0, 0 } }, 130.0) == std::vector<std::size_t>{ 2, 1 });
+    // A Feral Druid and an Outlaw Rogue first, a Subtlety Rogue and a Havoc Demon Hunter next, one in its storm last.
+    REQUIRE(BotPriorityEnemy::TurnOf(103, false) == 0);
+    REQUIRE(BotPriorityEnemy::TurnOf(260, false) == 0);
+    REQUIRE(BotPriorityEnemy::TurnOf(261, false) < BotPriorityEnemy::TurnOf(71, false));
+    REQUIRE(BotPriorityEnemy::TurnOf(71, false) < BotPriorityEnemy::TurnOf(103, true));
 }
 
 TEST_CASE("Priority enemy: an enemy that heals the others costs what they cost while its heals are dealt again", "[botpriority]")
@@ -325,12 +329,13 @@ TEST_CASE("Priority enemy: a summoner is struck from its coming into the dealers
     CHECK_FALSE(StruckNow(false, true, false, 5.0f, 5.0f));
     CHECK(StruckNow(false, true, true, 5.0f, 5.0f));
     CHECK_FALSE(StruckNow(false, true, true, 30.0f, 30.0f));
-    // In a crowd an Outlaw Rogue and a Feral Druid turn to its creature, in a smaller fight an Arms Warrior too.
-    CHECK(KeepsSummoner(71, true));
-    CHECK_FALSE(KeepsSummoner(71, false));
-    CHECK_FALSE(KeepsSummoner(260, true));
-    CHECK_FALSE(KeepsSummoner(103, true));
-    CHECK(KeepsSummoner(70, false));
-    CHECK(Crowded(CROWD));
-    CHECK_FALSE(Crowded(CROWD - 1));
+    // Two dealers turn to its creature at most, and one stays on it where there is another.
+    CHECK(MostTurning(3) == 2);
+    CHECK(MostTurning(2) == 1);
+    CHECK(MostTurning(1) == 1);
+    CHECK(MostTurning(0) == 0);
+    // It takes the creature along when it is surely dead before that one's cast ends.
+    CHECK(GoesWithSummoner(5.0f, 6.0f));
+    CHECK_FALSE(GoesWithSummoner(5.5f, 6.0f));
+    CHECK_FALSE(GoesWithSummoner(-1.0f, 6.0f));
 }

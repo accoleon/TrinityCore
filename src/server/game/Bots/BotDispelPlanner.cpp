@@ -422,6 +422,7 @@ namespace BotDispelPlan
             need.LossPct = application.LossPct;
             need.LeftPct = application.LeftPct;
             need.HitRisk = application.HitRisk;
+            need.Exposed = application.Exposed;
             need.Gathers = application.Gathers;
             need.OpenMs = application.OpenMs;
             need.WaitMs = HealsFirstMs(application, config);
@@ -440,7 +441,7 @@ namespace BotDispelPlan
     namespace
     {
         /// The needs in the order they are served: the deadly ones; the bearers whose maximum health two or more stacks lower, the most stacks first;
-        /// the auras that take `HeavyLossPct` or more, the bearer left with the least first; the need open longest.
+        /// the auras that take `HeavyLossPct` or more, the bearer left with the least first; one stack on an exposed bearer; the need open longest.
         std::vector<Need*> InOrder(std::vector<Need>& needs, Config const& config)
         {
             std::vector<Need*> ordered;
@@ -448,7 +449,8 @@ namespace BotDispelPlan
                 ordered.push_back(&need);
             std::stable_sort(ordered.begin(), ordered.end(), [&](Need const* a, Need const* b)
             {
-                uint8 const stacksA = a->HealthStacks > 1 ? a->HealthStacks : 0, stacksB = b->HealthStacks > 1 ? b->HealthStacks : 0;
+                auto const stacksOf = [](Need const& need) { return need.HealthStacks > 1 ? need.HealthStacks + (need.Exposed ? EXPOSED_STACKS : 0) : 0; };
+                int32 const stacksA = stacksOf(*a), stacksB = stacksOf(*b);
                 bool const deadlyA = Deadly(*a, config), deadlyB = Deadly(*b, config);
                 if (deadlyA != deadlyB)
                     return deadlyA;
@@ -462,6 +464,8 @@ namespace BotDispelPlan
                     return heavyA;
                 if (heavyA && a->LeftPct != b->LeftPct)
                     return a->LeftPct < b->LeftPct;
+                if (bool const exposedA = a->HealthStacks && a->Exposed, exposedB = b->HealthStacks && b->Exposed; exposedA != exposedB)
+                    return exposedA;
                 return After(b->SinceMs, a->SinceMs);
             });
             return ordered;

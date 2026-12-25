@@ -1095,6 +1095,38 @@ TEST_CASE("Dispel planner: an aura that kills its bearer goes before stacks that
     CHECK(first() == Dps);
 }
 
+TEST_CASE("Dispel planner: of the bearers of a lowered maximum health the exposed one is cured first", "[botdispel]")
+{
+    BotDispelPlan::Snapshot snapshot = Torments();
+    snapshot.Applications.pop_back();
+    for (BotDispelPlan::Application& application : snapshot.Applications)
+    {
+        application.LowersHealth = true;
+        application.LoweredPct = 30.0f;
+        application.Stacks = 1;
+        application.LossPct = 0.0f;
+        application.LeftPct = 90.0f;
+    }
+    auto const first = [&]
+    {
+        Fixture fixture;
+        return Plan(fixture, snapshot).at(0).Target;
+    };
+    for (std::size_t const exposed : { 0, 1 })
+    {
+        snapshot.Applications[exposed].Exposed = true;
+        snapshot.Applications[1 - exposed].Exposed = false;
+        CHECK(first() == snapshot.Applications[exposed].Bearer);
+        // One more stack on the other does not turn it round, three more do.
+        snapshot.Applications[exposed].Stacks = 2;
+        snapshot.Applications[1 - exposed].Stacks = 3;
+        CHECK(first() == snapshot.Applications[exposed].Bearer);
+        snapshot.Applications[1 - exposed].Stacks = 5;
+        CHECK(first() == snapshot.Applications[1 - exposed].Bearer);
+        snapshot.Applications[0].Stacks = snapshot.Applications[1].Stacks = 1;
+    }
+}
+
 TEST_CASE("Dispel planner: a small loss of maximum health is a healer's cure, never a damage dealer's", "[botdispel]")
 {
     BotDispelPlan::Config const config;

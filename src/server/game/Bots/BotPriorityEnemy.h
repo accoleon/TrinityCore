@@ -361,22 +361,26 @@ namespace BotPriorityEnemy
     /// maximum health (\a castYd, 0: none). Past the leash it still weakens the whole party for as long as it lives.
     constexpr float LeashYd(float leash, float castYd) { return std::max(leash, castYd); }
 
-    /// Whether a damage dealer of \a spec (`ChrSpecialization`) turns from the priority enemy to a kill-first creature beside it after the
-    /// others: the specializations whose dealers name such a creature in fewer than a quarter of their single-target casts at +20 to +25
-    /// (Arms, Subtlety, Havoc; Outlaw, Feral and Frost in more than a third).
-    constexpr bool TurnsLast(unsigned spec) { return spec == 71 || spec == 261 || spec == 577; }
+    /// The turn in which a damage dealer of \a spec (`ChrSpecialization`) goes to a kill-first creature, 0 first: by who deals the most of a
+    /// Starvation Effigy's health in the stored runs. A Feral Druid and an Outlaw Rogue do in every party they are in, a Subtlety Rogue and a
+    /// Havoc Demon Hunter where neither is, the others after them. One whose area aura strikes the pack now (\a storms: Bladestorm) goes last.
+    constexpr unsigned STORM_TURN = 3;
+    constexpr unsigned TurnOf(unsigned spec, bool storms)
+    {
+        return storms ? STORM_TURN : spec == 103 || spec == 260 ? 0 : spec == 261 || spec == 577 ? 1 : 2;
+    }
 
-    /// From this many fighting enemies on the area damage of the party has a summoner's creature nearly dead by itself.
-    constexpr uint32 CROWD = 14;
-    constexpr bool Crowded(uint32 fighting) { return fighting >= CROWD; }
+    /// How many of \a dealers damage dealers turn from the priority enemy to a creature whose casts lower the party's maximum health: the stored
+    /// runs have two at most in nearly every case, and one stays on the priority enemy where there is another.
+    constexpr std::size_t MostTurning(std::size_t dealers) { return dealers > 2 ? 2 : std::min<std::size_t>(1, dealers); }
 
-    /// Whether a damage dealer of \a spec stays on a summoner whatever it summons, in a crowd (\a crowded) and in a smaller fight. In the stored runs
-    /// a crowd's Starvation Effigy is aimed at by a Feral Druid and an Outlaw Rogue alone, a smaller fight's by every dealer but a Frost Death
-    /// Knight, a Retribution Paladin and a Subtlety Rogue.
-    constexpr bool KeepsSummoner(unsigned spec, bool crowded) { return crowded ? spec != 103 && spec != 260 : spec == 251 || spec == 70 || spec == 261; }
+    /// With this many of the casts on one member a dealer goes to the creature though the area damage would have it dead in time.
+    constexpr unsigned STACKS_URGENT = 2;
 
-    /// How many damage dealers turn from a summoner to one of its creatures at most, with \a fighting enemies in the fight.
-    constexpr std::size_t MostFromSummoner(uint32 fighting) { return Crowded(fighting) ? 1 : 2; }
+    /// Whether a summoner that dies in \a goneSec (negative: not known) takes the creature with it before that one's cast ends in \a castSec: the
+    /// only case in which the creature is left alone. The projection counts `GONE_SPREAD` times as long.
+    constexpr float GONE_SPREAD = 1.15f;
+    constexpr bool GoesWithSummoner(float goneSec, float castSec) { return goneSec >= 0.0f && goneSec * GONE_SPREAD <= castSec; }
 
     /// Whether a summoner is the priority enemy now: from the moment it stands \a dealerYd from the nearest damage dealer or \a tankYd from the
     /// tank (its body taken off) until it is dead (\a held). While the tank draws a gather (\a drawing) it is one only once the tank has struck it (\a struck):
@@ -397,19 +401,19 @@ namespace BotPriorityEnemy
     struct Striker
     {
         double PerSec = 0.0;
-        bool Last = false;              // `TurnsLast`
+        unsigned Turn = 0;              // `TurnOf`
     };
 
-    /// The fewest of \a strikers that together reach \a need, those that turn last only when the others do not reach it.
+    /// The fewest of \a strikers that together reach \a need, those of a later turn only when the ones before them do not reach it.
     inline std::vector<std::size_t> Send(std::vector<Striker> const& strikers, double need)
     {
         std::vector<std::size_t> sent;
-        for (bool const last : { false, true })
+        for (unsigned turn = 0; turn <= STORM_TURN; ++turn)
         {
             std::vector<double> rates;
             std::vector<std::size_t> of;
             for (std::size_t i = 0; i < strikers.size(); ++i)
-                if (strikers[i].Last == last && strikers[i].PerSec > 0.0)
+                if (strikers[i].Turn == turn && strikers[i].PerSec > 0.0)
                 {
                     rates.push_back(strikers[i].PerSec);
                     of.push_back(i);

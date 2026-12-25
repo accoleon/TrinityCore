@@ -49,7 +49,7 @@
 /// `OwnCureWaitMs`, or as many other bearers with such a need and no own cure wait for the ones that are. So the healers' cures go to the
 /// bearers that cannot help themselves, and a light aura never takes the own cure.
 ///
-/// The needs are served by the auras whose own ticks kill the bearer unless it is healed, then by stacks that lower maximum health, then the bearers whose auras' own damage takes `HeavyLossPct` or more
+/// The needs are served by the auras whose own ticks kill the bearer unless it is healed, then by stacks that lower maximum health (`EXPOSED_STACKS` more on an exposed bearer, which also goes first of the single ones), then the bearers whose auras' own damage takes `HeavyLossPct` or more
 /// until they end, the one it leaves the least health first, then by age. A bearer whose own cure is ready (`Application::SelfCure`)
 /// is left to it for `SelfCureMs`. `ProjectRemovals` gives each need the time the plan expects it gone; a need with none runs
 /// its full time, and the bearer's defensive rows count that loss (`BotAuraLoss.h`). A bearer that still collects the aura
@@ -78,6 +78,9 @@ namespace BotDispelPlan
     constexpr uint8 TYPE_DISEASE = 3;
     constexpr uint8 TYPE_POISON = 4;
     constexpr uint8 TYPE_BLEED = 11;        // the client's value; the core's enum ends before it
+
+    /// The stacks of a lowered maximum health an `Application::Exposed` bearer counts more than it has: it dies of the same hits sooner.
+    constexpr uint8 EXPOSED_STACKS = 2;
 
     /// Whether the lane plans auras of dispel type \a type.
     constexpr bool PlannedType(uint32 type)
@@ -158,6 +161,7 @@ namespace BotDispelPlan
         float BurstLossPct = 0.0f;      // ... and what the aura's ticks take until then, % of the bearer's maximum health
         uint32 StruckMs = 0;            // members of the party die of the ticks on them unless they are healed: until the last of those ends (`StruckLeftMs`)
         bool SelfCure = false;          // the bearer has a cure of its own ready for it (`SelfCures`), not held for a window
+        bool Exposed = false;           // the bearer is a healer, or ticks on it take `HeavyLossPct` or more of its health until they end
     };
 
     struct Snapshot
@@ -211,6 +215,7 @@ namespace BotDispelPlan
         float LeftPct = 100.0f;
         float HitRisk = 0.0f;
         bool SelfCure = false;          // the bearer's own cure is ready and the loss is worth it
+        bool Exposed = false;           // `Application::Exposed`
         bool Gathers = false;           // `Application::Gathers`: no cure yet, one takes every stack at the end
         uint32 OpenMs = 0;              // `Application::OpenMs`: the bearer's own long cooldown waits, one use takes every stack at the end
         uint32 WaitMs = 0;              // no healer's cure this long yet: a heal gives more (`HealsFirstMs`)

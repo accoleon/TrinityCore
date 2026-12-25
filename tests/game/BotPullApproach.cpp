@@ -211,6 +211,15 @@ TEST_CASE("BotPullApproach::StackSpots offers the near side's closest ring first
     REQUIRE(outer == 16);
 }
 
+TEST_CASE("BotPullApproach::StackSpots takes a wide ring beside or past the enemy", "[BotPullApproach]")
+{
+    // On the near side of a wide ring the pack stays behind the tank, away from the enemy.
+    Point const wide = StackSpots({ 12.0f, 0.0f }, { 0.0f, 0.0f }, { 7.0f }).front();
+    REQUIRE(wide.first < 3.0f);
+    Point const close = StackSpots({ 12.0f, 0.0f }, { 0.0f, 0.0f }, { 4.0f }).front();
+    REQUIRE(std::fabs(close.first - 4.0f) < 0.01f);
+}
+
 TEST_CASE("BotPullApproach::StackSteps goes straight first, then turned, always nearer", "[BotPullApproach]")
 {
     std::vector<Point> const steps = StackSteps({ 0.0f, 0.0f }, { 10.0f, 0.0f }, 3.0f);

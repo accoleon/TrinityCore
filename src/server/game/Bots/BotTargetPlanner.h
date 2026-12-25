@@ -57,12 +57,12 @@
 /// priority adds: every dealer takes the first it reaches, the tank only while it tanks nothing else, the healers keep healing. A
 /// creature away from the tank's stack (`Enemy::Away`) ranks after the ones in it, unless the health its casts take from the party
 /// is worth the dealer's walk (`WorthWalk`). Beside a stand's priority enemy (`BotPriorityEnemy`) a kill-first creature
-/// whose repeated cast takes health is left to the area damage for one finished cast: it gets as many dealers as that damage is
-/// short of having it dead before the second one (`Enemy::SecondCastSec`), from its summon on and before any guard is given, those that
-/// turn to it first in the references before the others (`Dealer::TurnsLast`). A dealer sent to one strikes it until it is dead or out of its reach. The same holds while the
-/// priority enemy is what summons those creatures, and then also for one away from the stack that is worth a dealer's own walk.
-/// Then at most `BotPriorityEnemy::MostFromSummoner` dealers turn to one, none that `Dealer::KeepsSummoner`, and a dealer that reaches the summoner
-/// is neither a guard nor a kicker of a caster that stands off.
+/// whose repeated cast takes health (`Weakens`) gets as many dealers as the area damage that reaches it is short of having it dead before its next
+/// cast ends (`Enemy::DueSec`), or the first cast after it that can be beaten: at most `BotPriorityEnemy::MostTurning`, by `Dealer::Turn`, before any
+/// guard is given. One goes in any case, wherever it stands and whatever the walk costs, when that damage does not have it dead before its next
+/// cast, or `BotPriorityEnemy::STACKS_URGENT` casts are on a member. Nobody is sent only while its summoner is about to die and take it along before
+/// that cast ends (`Enemy::GoneSec`), judged anew at every plan. A dealer sent to one strikes it until it is dead or out of its reach. A dealer that
+/// reaches a summoner of such creatures is neither a guard nor a kicker of a caster that stands off.
 /// Beside a priority enemy at most `MaxGuardShare` of the dealers are guards. And
 /// the casters whose casts heal or crowd-control (`Guard`): each is given the nearest melee dealer with an interrupt (the one
 /// on it keeps it; a guard with a `Handler` goes only to that member), before the walking adds and the focus. One that stands off
@@ -117,8 +117,10 @@ namespace BotTargetPlan
         float CastPeriodSec = 0.0f;     // the time from one finished cast to the next
         float NextCastSec = 0.0f;       // until the next one finishes
         uint32 CastMaxStacks = 1;       // how many finished casts are on a member at once
-        float SecondCastSec = 0.0f;     // beside a priority enemy: until the second cast it finishes, or the next after that; a prison: `PrisonDueSec` (0: every
+        float DueSec = 0.0f;            // beside a priority enemy: until its next cast ends; a prison: `PrisonDueSec` (0: every
                                         // dealer strikes it, or away from the stack goes by `WorthWalk` alone)
+        float GoneSec = -1.0f;          // until its summoner dies, which takes it along, by the health that one loses (negative: not known)
+        uint32 MemberStacks = 0;        // the most of its finished casts on one member now
         float AreaPerSec = 0.0f;        // the health a creature of the stack loses a second to the party's area damage
         float OwnPerSec = -1.0f;        // the health this one loses a second, the dealers on it included (negative: not measured yet)
         float WatchedSec = 0.0f;        // how long that has been measured
@@ -130,6 +132,12 @@ namespace BotTargetPlan
         ObjectGuid Handler;             // Guard: the only member given it (a stand's tagger for a caster outside the
                                         // stand's pack); empty: the nearest melee member with an interrupt
     };
+
+    /// Whether \a enemy is a kill-first creature beside a priority enemy whose repeated cast lowers the party's maximum health.
+    inline bool Weakens(Enemy const& enemy)
+    {
+        return enemy.Kind == UnitKind::Priority && !enemy.Prison && enemy.DueSec > 0.0f && enemy.CastLossPct > 0.0f;
+    }
 
     /// The rank of the prison round a member among the priority creatures, whose own rank is \a shared: the tank's before every
     /// other, since a held tank avoids no hit of the pack, then the healer's, which it cannot break itself; whatever the jailer
@@ -146,7 +154,7 @@ namespace BotTargetPlan
     /// The seconds within which the party's damage is to break a prison \a heldSec after it came, whose member neither stands in a strike under way nor
     /// outside a shelter: before \a strikeSec, when its caster's next strike lands (negative: not known), and by `PRISON_HOLD_SEC`, for the tank and
     /// the healer (\a needed) by `NEEDED_PRISON_HOLD_SEC`. The area damage of the stack counts, and only the dealers it is short of turn to the
-    /// prison (`Enemy::SecondCastSec`). In stored runs at +19 to +25 the dealers strike the caster whoever is held, half of the prisons stand 5 to
+    /// prison (`Enemy::DueSec`). In stored runs at +19 to +25 the dealers strike the caster whoever is held, half of the prisons stand 5 to
     /// 6.3 s and nine of ten 9.3 s or less.
     constexpr float PRISON_HOLD_SEC = 8.0f;
     constexpr float NEEDED_PRISON_HOLD_SEC = 6.0f;
@@ -184,8 +192,7 @@ namespace BotTargetPlan
         bool Alive = true;
         bool CanAct = true;             // not stunned, feared, confused or pacified
         bool Ranged = false;
-        bool TurnsLast = false;         // it leaves the priority enemy after the others (`BotPriorityEnemy::TurnsLast`)
-        bool KeepsSummoner = false;     // it turns to no creature a summoner summons (`BotPriorityEnemy::KeepsSummoner`)
+        uint32 Turn = 0;                // when it leaves the priority enemy for a kill-first creature, 0 first (`BotPriorityEnemy::TurnOf`)
         bool Rooted = false;            // it cannot walk: it strikes what it reaches from where it stands
         bool Held = false;              // Trash: its feet belong to a root or a mechanic: only an enemy with `Reach::FromSpot` is one for it
         uint64 FightDamage = 0;         // its damage in this fight, on every enemy

@@ -90,7 +90,8 @@ namespace BotPullApproach
 
     /// Where a tank at \a from may hold its pack against an immobile enemy at \a anchor so that the pack's cleave reaches it: 16
     /// bearings on a ring at each of \a reaches round it, the cheapest first (the walk there plus 1.5 times the distance kept
-    /// from the enemy).
+    /// from the enemy). More than 4 yd from it the near side costs more: the pack that follows the tank then stands behind it, out of the cleave's
+    /// reach of the enemy.
     TC_GAME_API std::vector<Point> StackSpots(Point from, Point anchor, std::vector<float> const& reaches);
 
     /// The ends of one step of at most \a stepYd from \a from toward \a to: straight, then turned 22.5, 45 and 67.5 degrees to

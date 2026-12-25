@@ -1,0 +1,90 @@
+== base.sqlite
+   26019547 life s [96, 55, 45, 53] dead at s [130, 83, 80, 83] member deaths before/after its end [(8, 0), (1, 0), (0, 0), (1, 0)]
+   26582959 life s [71, 69, 51, 91] dead at s [110, 102, 82, 130] member deaths before/after its end [(6, 1), (3, 2), (0, 1), (10, 0)]
+   27263458 life s [74, 51, 62, 70] dead at s [105, 77, 93, 113] member deaths before/after its end [(0, 0), (0, 0), (0, 0), (5, 1)]
+== lq35.sqlite
+   26019547 life s [54] dead at s [82] member deaths before/after its end [(0, 0)]
+   26582959 life s [77] dead at s [117] member deaths before/after its end [(4, 4)]
+   26976463 life s [35] dead at s [68] member deaths before/after its end [(0, 0)]
+   27177711 life s [38] dead at s [68] member deaths before/after its end [(0, 0)]
+   27217303 life s [47] dead at s [80] member deaths before/after its end [(0, 0)]
+   27263458 life s [60] dead at s [91] member deaths before/after its end [(1, 4)]
+== w1.sqlite
+   26019547 life s [58, 72, 75, 55] dead at s [82, 101, 109, 88] member deaths before/after its end [(3, 2), (5, 0), (2, 2), (0, 0)]
+   27177711 life s [56, 57, 60, 50] dead at s [88, 88, 92, 82] member deaths before/after its end [(0, 0), (0, 0), (0, 0), (0, 0)]
+   27263458 life s [77, 69, 99, 67] dead at s [110, 100, 130, 95] member deaths before/after its end [(1, 0), (0, 0), (12, 0), (6, 1)]
+== w2.sqlite
+   26019547 life s [57, 74, 59, 68] dead at s [96, 103, 88, 95] member deaths before/after its end [(4, 1), (3, 2), (0, 0), (4, 1)]
+   27177711 life s [50, 47, 50, 50] dead at s [83, 79, 83, 80] member deaths before/after its end [(0, 0), (0, 0), (0, 0), (0, 0)]
+   27263458 life s [82, 61, 71, 49] dead at s [114, 93, 101, 79] member deaths before/after its end [(1, 0), (0, 0), (1, 0), (0, 0)]
+== w3.sqlite
+   26019547 life s [66] dead at s [101] member deaths before/after its end [(3, 2)]
+   26582959 life s [59] dead at s [91] member deaths before/after its end [(0, 0)]
+   26976463 life s [56] dead at s [89] member deaths before/after its end [(0, 1)]
+   27177711 life s [44] dead at s [75] member deaths before/after its end [(0, 0)]
+   27217303 life s [59] dead at s [89] member deaths before/after its end [(0, 0)]
+   27263458 life s [80] dead at s [117] member deaths before/after its end [(5, 1)]
+
+base.sqlite n 21 median life 15.1 longest 44.4 {0: (6, 12.0), 1: (14, 16.6), 2: (1, 15.1)}
+w1.sqlite n 27 median life 10.0 longest 22.4 {0: (2, 9.6), 1: (7, 10.0), 2: (18, 9.9)}
+w2.sqlite n 23 median life 6.9 longest 17.2 {1: (5, 6.8), 2: (17, 6.9), 3: (1, 7.2)}
+w3.sqlite n 14 median life 8.9 longest 27.0 {1: (6, 10.0), 2: (7, 7.7), 3: (1, 27.0)}
+lq35.sqlite n 10 median life 10.1 longest 17.6 {0: (4, 8.4), 1: (5, 10.0), 2: (1, 10.4)}
+w3.sqlite n 44 median life 10.1 longest 27.0 {1: (9, 11.1), 2: (33, 9.6), 3: (2, 18.8)}
+lq35.sqlite n 44 median life 10.5 longest 43.1 {0: (13, 10.7), 1: (19, 10.6), 2: (12, 8.0)}
+
+base.sqlite copies 12 | spell 1297701 on the tank M per copy [0.5, 0.0, 0.0, 0.0, 0.0, 0.4, 0.4, 0.0, 0.0, 0.0, 0.0, 0.2] others sum 0.3 | tank damage taken M [43, 16, 11, 13, 33, 40, 40, 36, 23, 39, 37, 16] | tank deaths [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1] | {'ground_step': 5.0, 'step_cut': 5.2, 'stack_end': 2.3, 'stack_blocked': 3.0}
+w1.sqlite copies 12 | spell 1297701 on the tank M per copy [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.4, 0.0, 0.0, 0.9] others sum 0.3 | tank damage taken M [23, 21, 16, 18, 23, 25, 13, 21, 16, 33, 39, 38] | tank deaths [1, 0, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0] | {'stack_end': 2.5, 'step_cut': 5.6, 'stack_blocked': 1.3, 'ground_step': 2.5, 'ground_on': 0.5}
+w2.sqlite copies 12 | spell 1297701 on the tank M per copy [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.3, 0.0, 0.0] others sum 0.3 | tank damage taken M [25, 22, 14, 17, 12, 16, 21, 16, 17, 37, 42, 26] | tank deaths [1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1] | {'ground_on': 0.2, 'stack_end': 1.8, 'step_cut': 4.0, 'ground_step': 1.4, 'stack_blocked': 0.7}
+w3.sqlite copies 7 | spell 1297701 on the tank M per copy [0.0, 0.0, 0.4, 0.0, 0.0, 0.0, 0.0] others sum 0.5 | tank damage taken M [14, 26, 20, 19, 14, 36, 11] | tank deaths [0, 1, 1, 0, 0, 0, 0] | {'stack_end': 2.4, 'step_cut': 4.9, 'stack_blocked': 1.4, 'ground_on': 0.6, 'ground_step': 2.7}
+lq35.sqlite copies 7 | spell 1297701 on the tank M per copy [0.0, 0.0, 0.4, 0.0, 0.0, 0.0, 0.0] others sum 0.3 | tank damage taken M [15, 16, 40, 16, 11, 12, 39] | tank deaths [0, 0, 0, 0, 1, 0, 1] | {'stack_end': 1.7, 'stack_blocked': 0.1, 'step_cut': 3.1, 'ground_step': 2.4}
+
+base.sqlite
+   healer applied 26 dispelled 12 after s median 16.3
+   other applied 105 dispelled 72 after s median 13.7
+   razor applied 14 dispelled 8 after s median 9.4
+w1.sqlite
+   healer applied 19 dispelled 13 after s median 13.9
+   other applied 66 dispelled 32 after s median 13.1
+   razor applied 8 dispelled 2 after s median 9.2
+w2.sqlite
+   other applied 35 dispelled 17 after s median 12.0
+   healer applied 11 dispelled 6 after s median 10.8
+   razor applied 9 dispelled 3 after s median 3.4
+w3.sqlite
+   other applied 29 dispelled 15 after s median 11.0
+   healer applied 9 dispelled 6 after s median 4.9
+   razor applied 6 dispelled 4 after s median 14.2
+lq35.sqlite
+   other applied 32 dispelled 16 after s median 10.5
+   healer applied 7 dispelled 4 after s median 17.5
+   razor applied 5 dispelled 3 after s median 1.1
+  i1 260 46s ordered 8 s, nearest 11 yd {('hazard', 'walk_hold'): 1, ('hazard', 'ground'): 1}
+  i5 260 96s ordered 8 s, nearest 11 yd {('hazard', 'walk_hold'): 3, ('strike_walk', None): 2, ('assist', 'drop'): 2, ('assist', 'attack'): 2, ('reach', None): 2}
+  i2 260 38s ordered 11 s, nearest 10 yd {('hazard', 'walk_hold'): 6, ('reach', None): 3, ('hazard', 'clear'): 2, ('assist', 'drop'): 2, ('assist', 'attack'): 2}
+  i2 260 64s ordered 8 s, nearest 13 yd {('hazard', 'walk_hold'): 5, ('assist', 'drop'): 5, ('assist', 'attack'): 5, ('strike_walk', None): 3, ('reach', None): 2}
+  i8 71 89s ordered 6 s, nearest 27 yd {('hazard', 'ground'): 3, ('assist', 'drop'): 2, ('hazard', 'walk_round'): 2, ('assist', 'attack'): 1, ('hazard', 'clear'): 1}
+  i4 103 44s ordered 3 s, nearest 8 yd {('reach', None): 3, ('hazard', 'walk_hold'): 2, ('assist', 'drop'): 2, ('assist', 'attack'): 2, ('strike_walk', None): 1}
+base.sqlite arrived 22 after s median 1.5 over 3 s 8 never 6 [(('hazard', 'walk_hold'), 6), (('strike_walk', None), 5), (('assist', 'drop'), 5), (('assist', 'attack'), 5), (('hazard', 'ground'), 4), (('reach', None), 4), (('hazard', 'clear'), 3), (('hold', None), 2)]
+  i1 103 51s ordered 12 s, nearest 25 yd {('hazard', 'walk_hold'): 5, ('strike_walk', None): 4, ('assist', 'attack'): 2, ('hold', None): 1, ('hazard', 'walk_round'): 1}
+  i1 260 27s ordered 12 s, nearest 17 yd {('hazard', 'ground'): 3, ('hazard', 'clear'): 3, ('hazard', 'walk_hold'): 2, ('hazard', 'walk_round'): 2, ('assist', 'drop'): 1}
+  i1 260 51s ordered 13 s, nearest 22 yd {('hazard', 'walk_round'): 5, ('hazard', 'clear'): 4, ('hazard', 'ground'): 3, ('hazard', 'walk_hold'): 2, ('strike_walk', None): 2}
+  i6 71 37s ordered 8 s, nearest 8 yd {('assist', 'drop'): 11, ('assist', 'attack'): 11, ('hazard', 'walk_hold'): 4, ('strike_walk', None): 4, ('hazard', 'ground'): 4}
+  i6 261 37s ordered 8 s, nearest 9 yd {('assist', 'drop'): 8, ('assist', 'attack'): 8, ('reach', None): 6, ('hazard', 'walk_hold'): 4, ('hazard', 'ground'): 4}
+  i8 71 76s ordered 10 s, nearest 11 yd {('assist', 'drop'): 6, ('assist', 'attack'): 6, ('hazard', 'walk_hold'): 5, ('hazard', 'ground'): 3, ('strike_walk', None): 2}
+  i8 577 63s ordered 13 s, nearest 12 yd {('hazard', 'walk_hold'): 7, ('assist', 'drop'): 4, ('assist', 'attack'): 4, ('strike_walk', None): 2, ('reach', None): 2}
+  i12 261 103s ordered 5 s, nearest 44 yd {('assist', 'drop'): 3, ('hazard', 'ground'): 3, ('assist', 'attack'): 3, ('strike_walk', None): 1, ('left_to_tank', None): 1}
+  i12 251 108s ordered 5 s, nearest 8 yd {('assist', 'drop'): 2, ('assist', 'attack'): 2, ('strike_walk', None): 1, ('reach', None): 1, ('hold', None): 1}
+  i12 251 121s ordered 4 s, nearest 31 yd {('strike_walk', None): 1, ('hazard', 'ground'): 1, ('hazard', 'clear'): 1, ('assist', 'drop'): 1, ('assist', 'attack'): 1}
+  i2 577 37s ordered 9 s, nearest 8 yd {('hazard', 'ground'): 7, ('assist', 'drop'): 6, ('assist', 'attack'): 6, ('hazard', 'clear'): 4, ('hazard', 'walk_hold'): 4}
+  i9 251 35s ordered 8 s, nearest 12 yd {('assist', 'attack'): 4, ('assist', 'drop'): 3, ('reach', None): 3, ('hazard', 'ground'): 2, ('hazard', 'clear'): 2}
+  i9 251 59s ordered 12 s, nearest 13 yd {('hazard', 'walk_hold'): 6, ('assist', 'drop'): 6, ('assist', 'attack'): 6, ('strike_walk', None): 3, ('reach', None): 2}
+  i9 251 83s ordered 11 s, nearest 15 yd {('hazard', 'walk_hold'): 6, ('strike_walk', None): 3, ('hazard', 'clear'): 2, ('assist', 'drop'): 1, ('assist', 'attack'): 1}
+  i5 261 40s ordered 5 s, nearest 14 yd {('assist', 'drop'): 5, ('assist', 'attack'): 5, ('hazard', 'walk_hold'): 3, ('hazard', 'ground'): 2, ('hazard', 'clear'): 2}
+w1.sqlite arrived 52 after s median 0.9 over 3 s 8 never 15 [(('assist', 'attack'), 15), (('assist', 'drop'), 15), (('strike_walk', None), 14), (('hazard', 'walk_hold'), 13), (('hazard', 'ground'), 13), (('hazard', 'clear'), 13), (('reach', None), 9), (('hazard', 'walk_round'), 7)]
+  i8 577 39s ordered 7 s, nearest 9 yd {('hazard', 'walk_round'): 2, ('assist', 'drop'): 2, ('assist', 'attack'): 2, ('strike_walk', None): 1, ('hazard', 'strike_hold'): 1}
+w2.sqlite arrived 49 after s median 0.8 over 3 s 7 never 1 [(('hazard', 'walk_round'), 1), (('strike_walk', None), 1), (('hazard', 'strike_hold'), 1), (('hazard', 'ground'), 1), (('assist', 'drop'), 1), (('assist', 'attack'), 1), (('hazard', 'clear'), 1)]
+  i1 260 40s ordered 10 s, nearest 12 yd {('hazard', 'ground'): 1, ('assist', 'drop'): 1, ('assist', 'attack'): 1, ('hazard', 'clear'): 1}
+  i7 71 41s ordered 7 s, nearest 11 yd {('hazard', 'clear'): 3, ('assist', 'drop'): 3, ('assist', 'attack'): 3, ('hazard', 'walk_round'): 2, ('hazard', 'ground'): 2}
+  i4 577 38s ordered 5 s, nearest 12 yd {('assist', 'drop'): 7, ('assist', 'attack'): 7, ('hazard', 'ground'): 2, ('hazard', 'clear'): 2, ('hazard', 'walk_round'): 1}
+w3.sqlite arrived 24 after s median 0.9 over 3 s 4 never 3 [(('hazard', 'ground'), 3), (('assist', 'drop'), 3), (('assist', 'attack'), 3), (('hazard', 'clear'), 3), (('hazard', 'walk_round'), 2), (('strike_covered', None), 2), (('strike_walk', None), 2), (('reach', None), 1)]

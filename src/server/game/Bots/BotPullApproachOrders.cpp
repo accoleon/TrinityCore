@@ -4362,14 +4362,18 @@ namespace
     constexpr uint32 STAND_CASTER_ESCORTED_MS = 8000;
     /// Two immobile creatures at most twice this apart are held between them, both in the cleave.
     constexpr float STAND_BETWEEN_YD = 7.0f;
-    constexpr float STAND_STACK_STEP_YD = 3.0f;
-    constexpr float STAND_STACK_SPEED = 4.0f;
+    constexpr float STAND_STACK_STEP_YD = 4.0f;
+    constexpr float STAND_STACK_SPEED = 5.0f;
     constexpr uint32 STAND_ANCHOR_MAX_MS = 12000;
-    constexpr uint32 STAND_ANCHOR_RETRY_MS = 4000;
-    constexpr float STAND_STACK_REACHES_YD[] = { STAND_ANCHOR_REACH_YD, 4.0f, 5.5f, 7.0f };
+    constexpr uint32 STAND_ANCHOR_RETRY_MS = 1000;
+    constexpr float STAND_STACK_REACHES_YD[] = { STAND_ANCHOR_REACH_YD, 4.0f, 5.5f, 7.0f, 8.5f };
+    /// How much farther from a healer that does not see the tank now a step to an immobile creature takes it: the healer runs that in two seconds.
+    constexpr float STAND_HEALER_LAG_YD = 14.0f;
+    /// The steps out of the ground areas on the way to the stack point: the first that ends out of all of them.
+    constexpr float STAND_CROSS_STEPS_YD[] = { 3.0f, 4.5f, 6.0f, 7.5f, 9.0f };
     constexpr float STAND_CROSS_HEALTH_PCT = 60.0f;
     /// The walk's pace over its steps and the pauses between them, yards a second.
-    constexpr float STAND_STACK_PACE = 3.0f;
+    constexpr float STAND_STACK_PACE = 4.0f;
     /// A lane tick within this is current.
     constexpr uint32 STAND_LANE_LIVE_MS = 1000;
     /// A lasting ground area under the tank (Rotten Ground) is stepped out of to the spot out of every ground area, at
@@ -4542,7 +4546,7 @@ namespace
 
     template <typename Clear>
     bool StandSpotSafe(Player* tank, Clear const& clear, Player const* healer, std::vector<BotHazard::Hazard> const& hazards,
-        float x, float y, float& z, StandRefusals* why = nullptr, Creature const* beside = nullptr)
+        float x, float y, float& z, StandRefusals* why = nullptr, Creature const* beside = nullptr, float healerLagYd = 0.5f)
     {
         StandRefusals none;
         StandRefusals& out = why ? *why : none;
@@ -4567,10 +4571,11 @@ namespace
                 return false;
             }
         }
-        // The healer's reach: within `STAND_HEALER_YD`, or no farther than the tank stands now; in its sight.
-        if (healer && ((healer->GetExactDist2d(x, y) > STAND_HEALER_YD && healer->GetExactDist2d(x, y) > healer->GetExactDist2d(tank) + 0.5f)
-            || !healer->GetMap()->isInLineOfSight(healer->GetPhaseShift(), healer->GetPositionX(), healer->GetPositionY(),
-                healer->GetPositionZ() + 1.5f, x, y, z + 1.5f, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing)))
+        // The healer's reach: within `STAND_HEALER_YD`, or no farther than the tank stands now and \a healerLagYd; in its sight, unless a
+        // step with such a lag starts out of it already.
+        if (healer && ((healer->GetExactDist2d(x, y) > STAND_HEALER_YD && healer->GetExactDist2d(x, y) > healer->GetExactDist2d(tank) + healerLagYd)
+            || (!(healerLagYd > 0.5f && !healer->IsWithinLOSInMap(tank)) && !healer->GetMap()->isInLineOfSight(healer->GetPhaseShift(), healer->GetPositionX(), healer->GetPositionY(),
+                healer->GetPositionZ() + 1.5f, x, y, z + 1.5f, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing))))
         {
             ++out.Healer;
             return false;
@@ -5043,6 +5048,14 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
         anchor = nullptr;
         state.Anchor = ObjectGuid::Empty;
     }
+    // An immobile creature that comes into reach goes before a caster: that one walks to the tank by itself.
+    if (anchor && std::string_view(state.AnchorWhy) == "caster" && std::any_of(units.begin(), units.end(), [&](StandUnit const& u)
+        { return u.Kind == StandUnitKind::Immobile && u.Yd <= STAND_ANCHOR_YD && AnchorOpen(state, u.C->GetGUID(), now); }))
+    {
+        row("stack_end", anchor, state.StackPoint.GetPositionX(), state.StackPoint.GetPositionY());
+        anchor = nullptr;
+        state.Anchor = ObjectGuid::Empty;
+    }
     if (!anchor)
     {
         Creature* pick = nullptr;
@@ -5132,6 +5145,44 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
             return (sBotDungeonMgr->ClearOfUnengaged(tank, run, x, y, z, nearest, margin) || (!hereClear && margin >= hereMargin))
                 && PatrolKeeps(tank, state, now, x, y, z, true);
         };
+        // On its way to an immobile creature it goes on through the ground: the nearest way out is the way it came, and it would walk into the
+        // same area again.
+        if (anchor && !state.AnchorArrived && std::string_view(state.AnchorWhy) == "immobile" && tank->GetHealthPct() >= STAND_CROSS_HEALTH_PCT)
+        {
+            std::vector<BotHazard::Hazard> const none;
+            float const leftYd = tank->GetExactDist2d(state.StackPoint), toStack = tank->GetAbsoluteAngle(state.StackPoint);
+            auto const dry = [&](float x, float y)
+            {
+                return std::none_of(hazards.begin(), hazards.end(), [&](BotHazard::Hazard const& hazard)
+                {
+                    float hx = 0.0f, hy = 0.0f;
+                    BotHazard::GetCentre(hazard, hx, hy);
+                    return StandGround(hazard) && std::hypot(x - hx, y - hy) <= hazard.Radius + tank->GetCombatReach() + 0.5f;
+                });
+            };
+            for (float const stepYd : STAND_CROSS_STEPS_YD)
+            {
+                float const yd = std::min(stepYd, leftYd);
+                float const x = tank->GetPositionX() + std::cos(toStack) * yd, y = tank->GetPositionY() + std::sin(toStack) * yd;
+                float z = 0.0f;
+                if (dry(x, y) && StandSpotSafe(tank, clear, healer, none, x, y, z, nullptr, nullptr, STAND_HEALER_LAG_YD)
+                    && StandLaunchStep(tank, x, y, z, facing, std::max(STAND_GROUND_SPEED, BotPaceOrders::FootSpeed(tank))))
+                {
+                    state.Stepping = true;
+                    state.StepSpot.Relocate(x, y, z);
+                    state.StepMs = now ? now : 1;
+                    state.StepWhy = "ground_on";
+                    state.Gate = "ground_on";
+                    ++state.Steps;
+                    RunRow("pull", "stand", tank, run.Group, run.InstanceId).Str("result", "ground_on").UInt("chain", run.Chain.ChainId)
+                        .Real("x", x).Real("y", y).Real("step_yd", yd).Real("goal_yd", state.StackPoint.GetExactDist2d(x, y))
+                        .Real("tank_hp_pct", tank->GetHealthPct()).Real("seconds", standMs / 1000.0).Emit();
+                    return true;
+                }
+                if (stepYd >= leftYd)
+                    break;
+            }
+        }
         StandRefusals refused;
         float best = -std::numeric_limits<float>::max();
         float tx = 0.0f, ty = 0.0f, tz = 0.0f;
@@ -5274,13 +5325,14 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
             ? nullptr : healer;
         StandRefusals refused;
         bool const immobile = std::string_view(state.AnchorWhy) == "immobile";
+        float const lagYd = immobile ? STAND_HEALER_LAG_YD : 0.5f;
         float z = 0.0f;
         bool spotSafe = StandSpotSafe(tank, clear, stepHealer, hazards, state.StackPoint.GetPositionX(), state.StackPoint.GetPositionY(), z,
-            &refused, immobile ? anchor : nullptr);
+            &refused, immobile ? anchor : nullptr, lagYd);
         if (!spotSafe && immobile)
             for (BotPullApproach::Point const& spot : BotPullApproach::StackSpots({ tank->GetPositionX(), tank->GetPositionY() },
                 { anchor->GetPositionX(), anchor->GetPositionY() }, { std::begin(STAND_STACK_REACHES_YD), std::end(STAND_STACK_REACHES_YD) }))
-                if (StandSpotSafe(tank, clear, stepHealer, hazards, spot.first, spot.second, z, &refused, anchor))
+                if (StandSpotSafe(tank, clear, stepHealer, hazards, spot.first, spot.second, z, &refused, anchor, lagYd))
                 {
                     state.StackPoint.Relocate(spot.first, spot.second, z);
                     row("stack_spot", anchor, spot.first, spot.second);
@@ -5306,7 +5358,7 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
             std::vector<BotPullApproach::Point> const steps = BotPullApproach::StackSteps({ tank->GetPositionX(), tank->GetPositionY() },
                 { state.StackPoint.GetPositionX(), state.StackPoint.GetPositionY() }, STAND_STACK_STEP_YD);
             for (BotPullApproach::Point const& end : steps)
-                if (StandSpotSafe(tank, clear, stepHealer, hazards, end.first, end.second, z, &refused))
+                if (StandSpotSafe(tank, clear, stepHealer, hazards, end.first, end.second, z, &refused, nullptr, lagYd))
                 {
                     if (launch(end, z, "stack"))
                         return true;
@@ -5315,7 +5367,7 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
             // Across the ground on the way, to a spot out of it.
             std::vector<BotHazard::Hazard> const none;
             if (window && spotSafe && !steps.empty() && tank->GetHealthPct() >= STAND_CROSS_HEALTH_PCT
-                && StandSpotSafe(tank, clear, stepHealer, none, steps.front().first, steps.front().second, z)
+                && StandSpotSafe(tank, clear, stepHealer, none, steps.front().first, steps.front().second, z, nullptr, nullptr, lagYd)
                 && launch(steps.front(), z, "stack_cross"))
                 return true;
         }

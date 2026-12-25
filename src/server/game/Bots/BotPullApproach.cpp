@@ -413,6 +413,7 @@ namespace BotPullApproach
     std::vector<Point> StackSpots(Point from, Point anchor, std::vector<float> const& reaches)
     {
         constexpr float KeptYdWeight = 1.5f;
+        constexpr float CleaveYd = 4.0f, NearSideWeight = 6.0f;
         float const bearing = std::atan2(from.second - anchor.second, from.first - anchor.first);
         std::vector<std::pair<float, Point>> spots;
         for (float const reach : reaches)
@@ -420,7 +421,8 @@ namespace BotPullApproach
             {
                 float const angle = bearing + float(k) * float(M_PI) / 8.0f;
                 Point const spot{ anchor.first + std::cos(angle) * reach, anchor.second + std::sin(angle) * reach };
-                spots.emplace_back(std::hypot(spot.first - from.first, spot.second - from.second) + KeptYdWeight * reach, spot);
+                spots.emplace_back(std::hypot(spot.first - from.first, spot.second - from.second) + KeptYdWeight * reach
+                    + NearSideWeight * std::max(0.0f, reach - CleaveYd) * std::max(0.0f, std::cos(angle - bearing)), spot);
             }
         std::stable_sort(spots.begin(), spots.end(), [](auto const& a, auto const& b) { return a.first < b.first; });
         std::vector<Point> out;

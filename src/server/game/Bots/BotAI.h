@@ -946,6 +946,9 @@ public:
     static constexpr uint32 GROUND_HOLD_FIGHT_MS = 1500;
     /// Whether a walk to (\a x, \a y) ends in lasting ground, or so near it that an escape starts there.
     bool InLastingGround(float x, float y) const;
+    /// The place in melee reach of \a target nearest to the bot's side of it that lies in no ground area, on the floor, in the target's sight
+    /// and clear of creatures nobody has pulled. False: there is none.
+    bool DryStrikePlace(Unit const* target, float& x, float& y, float& z) const;
     /// Moves the end (\a x, \a y, \a z) of a walk out of the lasting ground it lies in, to the nearest place within \a maxYd on the same floor
     /// (`BotGroundWalk::DryPlace`): a walk into it would wait at the rim for as long as the ground lies there.
     void EndOffGround(float& x, float& y, float& z, float maxYd) const;
@@ -1164,6 +1167,7 @@ private:
     bool UpdateCasterEscort();
     Position _escortGoal;           // where the last walk to an ordered target was sent
     ObjectGuid _escortNoWay;        // the ordered target (`UpdateCasterEscort`, `UpdateOrderedWalk`) no walk over the floor leads to
+    uint32 _strikeCoveredLogMs = 0;     // the last `strike_covered` row
     bool _escorting = false;        // the last tick's answer of `UpdateCasterEscort`
     /// Carries out an accepted focus order on the creature of `OrderedWeakener`: from the wait point, the stand or anywhere in a fight on trash
     /// the damage dealer walks until it has sight and reach (`BotStrikeWalk::Next`). It owns the movement; false: its other rules move it.

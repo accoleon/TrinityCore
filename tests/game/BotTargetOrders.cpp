@@ -1259,14 +1259,14 @@ namespace
     ObjectGuid const Tender3 = Guid(823);
 
     // A stand of sixteen: the Spirit of Hunger is the priority enemy, a Starvation Effigy beside it, three melee dealers of 1.1M a second.
-    Snapshot Stand(uint64 effigyHealth, float areaPerSec, float secondCastSec, uint32 tenders = 0, uint32 now = Now)
+    Snapshot Stand(uint64 effigyHealth, float areaPerSec, float dueSec, uint32 tenders = 0, uint32 now = Now)
     {
         Enemy effigy = MakeEnemy(StackEffigy, 1, UnitKind::Priority, 0, effigyHealth);
         effigy.CastLossPct = 15.0f;
         effigy.CastPeriodSec = 6.0f;
-        effigy.NextCastSec = secondCastSec - 6.0f;
+        effigy.NextCastSec = dueSec - 6.0f;
         effigy.CastMaxStacks = 4;
-        effigy.SecondCastSec = secondCastSec;
+        effigy.DueSec = dueSec;
         effigy.AreaPerSec = areaPerSec;
         std::vector<Enemy> enemies = { effigy, MakeEnemy(PackSpirit, 2, UnitKind::Priority, 5, 40000000) };
         std::vector<ObjectGuid> const casters = { Tender1, Tender2, Tender3 };
@@ -1325,16 +1325,17 @@ TEST_CASE("Target planner: the dealers that turn last to a kill-first creature s
     Fixture f;
     Snapshot stand = Stand(5000000, 400000.0f, 14.0f);
     stand.Parties[0].Summoner = true;
-    stand.Parties[0].Dealers[0].TurnsLast = true;
+    stand.Parties[0].Dealers[0].Turn = 2;
     std::vector<Order> plan = f.PlanAndCommit(stand);
     REQUIRE(CountOn(plan, StackEffigy, BotOrder::TargetRole::Focus) == 1);
     REQUIRE(lastOn(plan, PackSpirit, stand.Parties[0].Dealers[0].Bot));
     // More is missing than the others deal: it goes too.
     Fixture all;
     stand = Stand(4000000, 100000.0f, 14.0f);
-    stand.Parties[0].Dealers[0].TurnsLast = true;
-    stand.Parties[0].Enemies[0].WatchedSec = 2.0f;
-    REQUIRE(CountOn(all.PlanAndCommit(stand), StackEffigy, BotOrder::TargetRole::Focus) == 3);
+    stand.Parties[0].Dealers[0].Turn = stand.Parties[0].Dealers[1].Turn = 2;
+    plan = all.PlanAndCommit(stand);
+    REQUIRE(CountOn(plan, StackEffigy, BotOrder::TargetRole::Focus) == 2);
+    REQUIRE(lastOn(plan, StackEffigy, stand.Parties[0].Dealers[2].Bot));
 }
 
 TEST_CASE("Target planner: a summoner's creature away from the stack gets the dealers it needs, each by its own walk", "[bottarget]")
@@ -1353,18 +1354,22 @@ TEST_CASE("Target planner: a summoner's creature away from the stack gets the de
                     reach = { StackEffigy, yd, false };
         return stand;
     };
-    // The tank never brings the stack there: one goes for one 12 yd off, the others stay on the summoner; none for one 60 yd off.
+    // The tank never brings the stack there: two go for one 12 yd off, the third stays on the summoner; one for one 60 yd off too, which
+    // nobody's damage reaches.
     Fixture near;
-    REQUIRE(CountOn(near.PlanAndCommit(away(12.0f, -1.0f)), StackEffigy, BotOrder::TargetRole::Focus) == 1);
+    REQUIRE(CountOn(near.PlanAndCommit(away(12.0f, -1.0f)), StackEffigy, BotOrder::TargetRole::Focus) == 2);
     Fixture far;
-    REQUIRE(CountOn(far.PlanAndCommit(away(60.0f, -1.0f)), PackSpirit, BotOrder::TargetRole::Focus) == 3);
-    // The stack is there within a second and a half: nobody runs ahead.
-    Fixture brought;
-    REQUIRE(CountOn(brought.PlanAndCommit(away(12.0f, 1.5f)), PackSpirit, BotOrder::TargetRole::Focus) == 3);
-    // 24 yd off one goes too, and stays the only one.
+    REQUIRE(CountOn(far.PlanAndCommit(away(60.0f, -1.0f)), StackEffigy, BotOrder::TargetRole::Focus) == 1);
+    // The stack is there within a second and a half, and its damage has it dead before the cast: nobody runs ahead. Short of that one goes.
+    Fixture brought, slower;
+    Snapshot soon = away(12.0f, 1.5f);
+    REQUIRE(CountOn(slower.PlanAndCommit(soon), StackEffigy, BotOrder::TargetRole::Focus) == 1);
+    soon.Parties[0].Enemies[0].AreaPerSec = 400000.0f;
+    REQUIRE(CountOn(brought.PlanAndCommit(soon), PackSpirit, BotOrder::TargetRole::Focus) == 3);
+    // 24 yd off the same number goes, and the next plan sends no more.
     Fixture two;
-    REQUIRE(CountOn(two.PlanAndCommit(away(24.0f, -1.0f)), StackEffigy, BotOrder::TargetRole::Focus) == 1);
-    REQUIRE(CountOn(two.PlanAndCommit(away(24.0f, -1.0f)), StackEffigy, BotOrder::TargetRole::Focus) == 1);
+    REQUIRE(CountOn(two.PlanAndCommit(away(24.0f, -1.0f)), StackEffigy, BotOrder::TargetRole::Focus) == 2);
+    REQUIRE(CountOn(two.PlanAndCommit(away(24.0f, -1.0f)), StackEffigy, BotOrder::TargetRole::Focus) == 2);
     // A ranged one that sees it after a step counts that step, not the whole way.
     Snapshot sight = away(48.0f, -1.0f);
     for (Dealer& dealer : sight.Parties[0].Dealers)
@@ -1372,7 +1377,7 @@ TEST_CASE("Target planner: a summoner's creature away from the stack gets the de
             if (reach.Enemy == StackEffigy)
                 reach.StrikeWalkYd = 11.0f;
     Fixture steps;
-    REQUIRE(CountOn(steps.PlanAndCommit(sight), StackEffigy, BotOrder::TargetRole::Focus) == 1);
+    REQUIRE(CountOn(steps.PlanAndCommit(sight), StackEffigy, BotOrder::TargetRole::Focus) == 2);
 }
 
 TEST_CASE("Target planner: a kill-first creature outside the area damage gets dealers by what it loses itself", "[bottarget]")
@@ -1394,7 +1399,7 @@ TEST_CASE("Target planner: a kill-first creature outside the area damage gets de
     REQUIRE(BotPriorityEnemy::AreaOn(400000.0, 50000.0, 100000.0) == 0.0);
 }
 
-TEST_CASE("Target planner: a summoner's creature in the stack is dead between its first and its second cast with few dealers on it", "[bottarget]")
+TEST_CASE("Target planner: a summoner's creature in the stack is dead before its second cast with few dealers on it", "[bottarget]")
 {
     // The +24 parties: 3.53M health, casts that end every 6.1 s from 8.1 s on, what each dealer deals a second and what its target
     // takes of that. The area damage reaches the creature 1.5 s after the summon, a dealer's strikes 1 s after the order.
@@ -1413,9 +1418,8 @@ TEST_CASE("Target planner: a summoner's creature in the stack is dead between it
             float next = t < 2.0 ? 7.0f : float(8.1 - t);
             while (next <= 0.0f)
                 next += 6.1f;
-            Snapshot stand = Stand(uint64(health), float(stackPerSec), next + (t < 8.1 ? 6.1f : 0.0f), 0, now);
+            Snapshot stand = Stand(uint64(health), float(stackPerSec), next, 0, now);
             stand.Parties[0].Summoner = true;
-            stand.Parties[0].Fighting = BotPriorityEnemy::CROWD - 1;
             Enemy& effigy = stand.Parties[0].Enemies[0];
             effigy.CastPeriodSec = 6.1f;
             effigy.WatchedSec = float(watched.AtMs - watched.SinceMs) / 1000.0f;
@@ -1424,7 +1428,7 @@ TEST_CASE("Target planner: a summoner's creature in the stack is dead between it
             for (std::size_t i = 0; i < 3; ++i)
                 stand.Parties[0].Dealers[i].RatePerSec = float(rate[i]);
             stand.Parties[0].Dealers[1].FocusEnemies = BotPriorityEnemy::FocusEnemies(103);
-            stand.Parties[0].Dealers[2].TurnsLast = BotPriorityEnemy::TurnsLast(71);
+            stand.Parties[0].Dealers[2].Turn = BotPriorityEnemy::TurnOf(71, false);
             std::vector<Order> const plan = f.PlanAndCommit(stand);
             double loss = t < 1.5 ? 0.0 : t >= fallsAtSec && areaLater >= 0.0 ? areaLater : areaPerSec;
             for (std::size_t i = 0; i < 3; ++i)
@@ -1454,8 +1458,9 @@ TEST_CASE("Target planner: a summoner's creature in the stack is dead between it
     Result const later = run(200000.0, 200000.0);
     CHECK(later.Life < 14.2);
     CHECK(later.DealerSec > opening.DealerSec);
-    // A pack that loses more: nobody turns.
-    CHECK(run(400000.0, 400000.0).DealerSec == 0.0);
+    // A pack that loses more has it dead before its first cast ends: nobody turns.
+    CHECK(run(750000.0, 750000.0).DealerSec == 0.0);
+    CHECK(run(750000.0, 750000.0).Life < 8.1);
     // Part of the area damage does not reach it although it stands in the stack, or that damage falls while they strike it: the third dealer
     // stays on the summoner all the same, and it is dead soon after its second cast, well before the third ends (20.3 s).
     CHECK(run(150000.0, 280000.0).Life < 16.7);
@@ -1491,20 +1496,20 @@ TEST_CASE("Target planner: a dealer sent to a kill-first creature strikes it unt
         return orders;
     };
     Fixture f;
-    // One goes at once, although all three are short of the cast: nothing says yet what the creature loses.
+    // All three are short of the cast: two go at once, one stays on the priority enemy.
     plan(f, Stand(4000000, 100000.0f, 14.0f));
     std::vector<ObjectGuid> const first = on(f);
-    REQUIRE(first.size() == 1);
+    REQUIRE(first.size() == 2);
     uint64 const id = f.OpenOf(first[0])->Id;
-    // Its own loss is measured and short: the others join, the first keeps its order.
+    // Its own loss is measured and short: the third stays all the same.
     plan(f, watched(3000000, 100000.0f, 12.0f, Now + 2500, 100000.0f));
-    REQUIRE(on(f).size() == 3);
+    REQUIRE(on(f).size() == 2);
     REQUIRE(f.OpenOf(first[0])->Id == id);
     // The cast can no longer be beaten, the one after it is 7 s off, and then the area damage alone is enough: nobody turns back.
     plan(f, watched(1400000, 300000.0f, 1.0f, Now + 7000, 400000.0f));
-    REQUIRE(on(f).size() == 3);
+    REQUIRE(on(f).size() == 2);
     plan(f, watched(900000, 400000.0f, 6.0f, Now + 8000, 700000.0f));
-    REQUIRE(on(f).size() == 3);
+    REQUIRE(on(f).size() == 2);
     REQUIRE(f.OpenOf(first[0])->Id == id);
     // Dead: all are back on the priority enemy.
     Snapshot dead = Stand(1, 0.0f, 6.0f, 0, Now + 9000);
@@ -1512,7 +1517,8 @@ TEST_CASE("Target planner: a dealer sent to a kill-first creature strikes it unt
     REQUIRE(CountOn(plan(f, dead), PackSpirit, BotOrder::TargetRole::Focus) == 3);
     // Nobody joins for the last second of a creature that one dealer has nearly dead.
     Fixture last;
-    plan(last, Stand(4000000, 100000.0f, 14.0f));
+    plan(last, Stand(5000000, 400000.0f, 14.0f));
+    REQUIRE(on(last).size() == 1);
     plan(last, watched(500000, 100000.0f, 1.0f, Now + 2500, 100000.0f));
     REQUIRE(on(last).size() == 1);
 }
@@ -1548,7 +1554,7 @@ TEST_CASE("Target planner: beside a priority enemy the guards leave dealers to i
     Fixture g;
     Snapshot plain = Stand(4000000, 250000.0f, 14.0f, 3);
     plain.Parties[0].HasPriority = false;
-    plain.Parties[0].Enemies[0].SecondCastSec = 0.0f;
+    plain.Parties[0].Enemies[0].DueSec = 0.0f;
     std::vector<Order> const guards = g.PlanAndCommit(plain);
     REQUIRE(CountOn(guards, Tender1, BotOrder::TargetRole::Guard) == 1);
     REQUIRE(CountOn(guards, Tender2, BotOrder::TargetRole::Guard) == 1);
@@ -1866,7 +1872,7 @@ TEST_CASE("BotTargetPlan: a prison gets the dealers the area damage is short of"
     {
         Enemy tomb = MakeEnemy(prison, 246591, UnitKind::Priority, 3, health);
         tomb.Prison = true;
-        tomb.SecondCastSec = dueSec;
+        tomb.DueSec = dueSec;
         tomb.AreaPerSec = areaPerSec;
         tomb.WatchedSec = watchedSec;
         tomb.OwnPerSec = ownPerSec;
@@ -1901,7 +1907,7 @@ TEST_CASE("BotTargetPlan: a prison gets the dealers the area damage is short of"
     REQUIRE(planned(1358000, 400000.0f, 6.0f, 0.0f, -1.0f, true, false) == 3);
 }
 
-TEST_CASE("Target planner: beside a summoner few dealers turn to its creature, in a crowd one", "[bottarget]")
+TEST_CASE("Target planner: beside a summoner two dealers turn to its creature at most", "[bottarget]")
 {
     auto const stand = [](uint32 fighting, uint32 now)
     {
@@ -1919,17 +1925,55 @@ TEST_CASE("Target planner: beside a summoner few dealers turn to its creature, i
         return CountOn(f.PlanAndCommit(snapshot), StackEffigy, BotOrder::TargetRole::Focus);
     };
     Fixture few, crowd;
-    CHECK(turned(few, stand(BotPriorityEnemy::CROWD - 1, Now)) == 2);
-    CHECK(turned(crowd, stand(BotPriorityEnemy::CROWD, Now)) == 1);
-    // One that keeps to the summoner never turns, and with nobody else nobody does.
-    Fixture kept;
-    Snapshot keeps = stand(8, Now);
-    for (Dealer& dealer : keeps.Parties[0].Dealers)
-        dealer.KeepsSummoner = true;
-    CHECK(turned(kept, keeps) == 0);
-    keeps.Parties[0].Dealers[1].KeepsSummoner = false;
-    CHECK(turned(kept, keeps) == 1);
-    CHECK(kept.OpenOf(Guid(2))->Target == StackEffigy);
+    CHECK(turned(few, stand(8, Now)) == 2);
+    CHECK(turned(crowd, stand(20, Now)) == 2);
+}
+
+TEST_CASE("Target planner: a living creature that weakens the party has a dealer on it unless damage or its summoner's death ends it in time", "[bottarget]")
+{
+    // It just landed, its first cast ends in 8 s, nothing is measured on it yet.
+    auto const landed = [](float areaPerSec, float goneSec, bool away, uint32 ms = 0, float dueSec = 8.0f)
+    {
+        Snapshot stand = Stand(3500000, areaPerSec, dueSec, 0, Now + ms);
+        stand.Parties[0].Summoner = true;
+        stand.Parties[0].Priority = PackSpirit;
+        Enemy& effigy = stand.Parties[0].Enemies[0];
+        effigy.GoneSec = goneSec;
+        effigy.Away = away;
+        for (Dealer& dealer : stand.Parties[0].Dealers)
+        {
+            dealer.Turn = 2;
+            for (Reach& reach : dealer.Reaches)
+                if (away && reach.Enemy == StackEffigy)
+                    reach = { StackEffigy, 40.0f, false };
+        }
+        return stand;
+    };
+    auto const on = [](Fixture& f, Snapshot const& stand) { return CountOn(f.PlanAndCommit(stand), StackEffigy, BotOrder::TargetRole::Focus); };
+    // From its landing, in the stack and away from it, with every crowd and burst, and whatever the turn of the dealers there are.
+    for (uint32 const fighting : { 3u, 8u, 14u, 25u })
+        for (bool const burst : { false, true })
+            for (bool const away : { false, true })
+            {
+                Fixture f;
+                Snapshot stand = landed(200000.0f, -1.0f, away);
+                stand.Parties[0].Fighting = fighting;
+                stand.Parties[0].Burst = burst;
+                uint32 const turned = on(f, stand);
+                CHECK(turned >= 1);
+                CHECK(turned <= 2);         // never all of them
+            }
+    // The damage that reaches it has it dead before the cast: nobody needs to turn, unless the members carry two casts already.
+    Fixture area, urgent;
+    CHECK(on(area, landed(600000.0f, -1.0f, false)) == 0);
+    Snapshot stacks = landed(600000.0f, -1.0f, false);
+    stacks.Parties[0].Enemies[0].MemberStacks = BotPriorityEnemy::STACKS_URGENT;
+    CHECK(on(urgent, stacks) == 1);
+    // Its summoner dies first and takes it along: it is left alone. The projection slips: a dealer goes at that very plan.
+    Fixture f;
+    CHECK(on(f, landed(100000.0f, 4.0f, false)) == 0);
+    CHECK(on(f, landed(100000.0f, 3.5f, false, 500, 7.5f)) == 0);
+    CHECK(on(f, landed(100000.0f, 9.0f, false, 1000, 7.0f)) >= 1);
 }
 
 TEST_CASE("Target planner: a dealer that reaches the summoner leaves the casters", "[bottarget]")
