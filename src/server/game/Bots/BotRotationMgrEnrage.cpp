@@ -224,7 +224,7 @@ std::vector<BotEnrageRules::DeathEnrage> BotRotationMgr::DeathEnrages(uint32 ent
     return out;
 }
 
-std::vector<double> BotRotationMgr::DeathRages(std::vector<Creature*> const& creatures) const
+std::vector<double> BotRotationMgr::DeathRages(std::vector<Creature*> const& creatures, bool carried) const
 {
     std::vector<double> out(creatures.size(), 0.0);
     std::map<uint32, std::vector<BotEnrageRules::DeathEnrage>> gives;
@@ -234,7 +234,7 @@ std::vector<double> BotRotationMgr::DeathRages(std::vector<Creature*> const& cre
     for (std::size_t i = 0; i < creatures.size(); ++i)
     {
         for (Creature const* const giver : creatures)
-            if (giver != creatures[i] && giver->IsAlive())
+            if (!carried && giver != creatures[i] && giver->IsAlive())
                 for (BotEnrageRules::DeathEnrage const& enrage : gives[giver->GetEntry()])
                     if (enrage.Strengthens(creatures[i]->GetEntry()) && creatures[i]->GetExactDist(giver) <= enrage.RadiusYd)
                         out[i] += enrage.Bonus;

@@ -113,6 +113,16 @@ TEST_CASE("BotAssistRules: a member whose place is held strikes what it reaches 
     CHECK(HeldSpotPick({ core, named, prison }) == 0);
     prison.InReach = true;
     CHECK(HeldSpotPick({ core, named, prison }) == 2);
+    // Of the others the first of the member's strike order, before the one with the most health, not before the one it strikes.
+    HeldSpotView gatherer, matriarch;
+    gatherer.InReach = matriarch.InReach = true;
+    gatherer.Health = 1000;
+    matriarch.Health = 100;
+    matriarch.Before = 2;
+    gatherer.Before = 1;
+    CHECK(HeldSpotPick({ gatherer, matriarch }) == 1);
+    gatherer.Held = true;
+    CHECK(HeldSpotPick({ gatherer, matriarch }) == 0);
 }
 
 TEST_CASE("BotAssistRules: a damage dealer waits for the tank's first strike on a pack that ran at the tank", "[bots][assist]")

@@ -400,6 +400,23 @@ namespace BotTargetPlan
             _state.Raging[party] = std::move(enemies);
     }
 
+    std::map<ObjectGuid, BotStrikeOrder::Progress>& Lane::Strikes()
+    {
+        return _state.Strikes;
+    }
+
+    std::vector<uint32> Lane::StrikesAhead(ObjectGuid member) const
+    {
+        auto const itr = _state.Strikes.find(member);
+        return itr == _state.Strikes.end() ? std::vector<uint32>() : itr->second.Ahead;
+    }
+
+    bool Lane::StrikesByOrder(ObjectGuid member) const
+    {
+        auto const itr = _state.Strikes.find(member);
+        return itr != _state.Strikes.end() && !itr->second.On.IsEmpty();
+    }
+
     std::map<ObjectGuid, std::string>& Lane::NoEscort()
     {
         return _state.NoEscort;
@@ -982,6 +999,10 @@ namespace BotTargetPlan
                         first = enemy;
                         break;
                     }
+                // Its own strike order comes before the stand's priority enemy, not before a kill-first creature.
+                if (share == shared.end() && !dealer.Strikes.IsEmpty() && (!first || first->Guid == party.Priority || first->Rank >= STRIKE_ORDER_RANK))
+                    if (Enemy const* const own = party.FindEnemy(dealer.Strikes); own && own->Health && !own->NoDamage && open(*own))
+                        first = own;
                 if (!first && dealer.Rooted)
                     first = prisonBeside(true);
                 if (!first || share != shared.end() || first->Away || first->CastLossPct > 0.0f)

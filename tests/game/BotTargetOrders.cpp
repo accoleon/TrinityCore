@@ -1996,3 +1996,31 @@ TEST_CASE("Target planner: a dealer that reaches the summoner leaves the casters
     REQUIRE(f.OpenOf(Guid(1)) != nullptr);
     REQUIRE(f.OpenOf(Guid(1))->Target != PackSpirit);
 }
+
+TEST_CASE("Target planner: a dealer's strike order comes before the stand's priority enemy, not before a kill-first creature", "[bottarget]")
+{
+    ObjectGuid const Tender = Guid(830), Gatherer = Guid(831), Effigy = Guid(832);
+    auto const fight = [&](bool effigy, uint32 now)
+    {
+        std::vector<Enemy> enemies{ MakeEnemy(Tender, 241814, UnitKind::Priority, 1, 4000), MakeEnemy(Gatherer, 241813, UnitKind::Priority, STRIKE_ORDER_RANK, 4000) };
+        if (effigy)
+            enemies.push_back(MakeEnemy(Effigy, 245567, UnitKind::Priority, 0, 400));
+        std::vector<Dealer> dealers{ MakeDealer(1, false, 100.0f, { Tender, Gatherer, Effigy }), MakeDealer(2, false, 100.0f, { Tender, Gatherer, Effigy }),
+            MakeDealer(3, false, 100.0f, { Tender }) };
+        dealers[0].Strikes = Gatherer;
+        dealers[2].Strikes = Gatherer;      // out of its reach
+        Snapshot snapshot = Fight(enemies, dealers, now);
+        snapshot.Parties[0].Encounter = 0;
+        snapshot.Parties[0].Trash = true;
+        snapshot.Parties[0].HasPriority = true;
+        snapshot.Parties[0].Priority = Tender;
+        return snapshot;
+    };
+    Fixture f;
+    f.PlanAndCommit(fight(false, Now));
+    REQUIRE(f.OpenOf(Guid(1))->Target == Gatherer);
+    REQUIRE(f.OpenOf(Guid(2))->Target == Tender);
+    REQUIRE(f.OpenOf(Guid(3))->Target == Tender);
+    f.PlanAndCommit(fight(true, Now + 500));
+    REQUIRE(f.OpenOf(Guid(1))->Target == Effigy);
+}

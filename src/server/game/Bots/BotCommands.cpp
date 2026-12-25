@@ -24,6 +24,7 @@ EndScriptData */
 
 #include "GameTables.h"
 #include "BotBurstOrders.h"
+#include "BotStrikeOrder.h"
 #include "BotConfig.h"
 #include "ItemBonusMgr.h"
 #include "StringConvert.h"
@@ -3215,6 +3216,7 @@ public:
             BotInstanceController::LoadCarryKill(true);
             BotInstanceController::LoadKeystoneLust(true);
             BotBurstOrders::Load(true);
+            BotStrikeOrder::Load(true);
             BotInstanceController::LoadNamedRoutes(true);
         }
 

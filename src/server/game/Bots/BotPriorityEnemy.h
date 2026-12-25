@@ -110,6 +110,7 @@ namespace BotPriorityEnemy
         std::vector<Summon> Summons = {};
         int Focus = -1;                 // its place among the creatures the guide names, the first one 0 (-1: not named)
         double Rage = 0.0;              // the share of its damage added by the enrages on it and by those the deaths of the living will give it
+        double Enraged = 0.0;           // of that, the enrages on it
     };
 
     /// Whether the area damage \a areaPerSec leaves the ward of \a enemy standing until the next one takes its place: it would never break, and strike
@@ -260,6 +261,15 @@ namespace BotPriorityEnemy
                 best = i;
         }
         return best;
+    }
+
+    /// Whether one of \a enemies comes before the others whatever each is worth, as `Pick` has it: all the dealers strike it. One that others' deaths
+    /// enrage does once it carries the enrage: until then a member with an order of its own (`BotStrikeOrder`) follows that.
+    inline bool HasFirst(std::vector<Enemy> const& enemies, double areaPerSec = 0.0)
+    {
+        return FocusPick(enemies, -1) >= 0 || std::any_of(enemies.begin(), enemies.end(), [](Enemy const& enemy) { return enemy.Ends; })
+            || (enemies.size() >= MIN_ENEMIES ? std::any_of(enemies.begin(), enemies.end(), [](Enemy const& enemy) { return enemy.Enraged >= RAGE_FIRST; })
+                : std::any_of(enemies.begin(), enemies.end(), [areaPerSec](Enemy const& enemy) { return WardStays(enemy, areaPerSec); }));
     }
 
     /// The index of the enemy to strike, \a held being the one struck now (-1: none); -1 below `MIN_ENEMIES`. \a partyPerSec: `Worth`'s. However few

@@ -854,6 +854,8 @@ enum CharacterDatabaseStatements : uint32
     CHAR_SEL_BOT_DUNGEON_BURST,
     // Bots (local): their guard plans, the defensives, externals and healing cooldowns (`bot_dungeon_guard`).
     CHAR_SEL_BOT_DUNGEON_GUARD,
+    // Bots (local): their strike plans, the kinds of creature each damage dealer strikes in turn (`bot_dungeon_strike`).
+    CHAR_SEL_BOT_DUNGEON_STRIKE,
     // Bots (local): the guide's chained pulls (`bot_dungeon_pull_chain`): the spawns one pull gathers.
     CHAR_SEL_BOT_DUNGEON_PULL_CHAINS,
     // Bots (local): the guide's chained gather stands (`bot_dungeon_chain_stand`).

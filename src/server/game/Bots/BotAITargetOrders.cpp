@@ -46,6 +46,7 @@
 #include "BotRotationMgr.h"
 #include "BotShelterOrders.h"
 #include "BotStandOpener.h"
+#include "BotStrikeOrder.h"
 #include "BotStrikeWalk.h"
 #include "BotTankTools.h"
 #include "BotTargetPlanner.h"
@@ -350,6 +351,7 @@ namespace
         ObjectGuid const ender = BotShelterOrders::EnderOf(tank->GetMap());
         std::vector<BotPriorityEnemy::Enemy> enemies;
         std::vector<double> const rages = sBotRotationMgr->DeathRages(creatures);
+        std::vector<double> const enraged = sBotRotationMgr->DeathRages(creatures, true);
         for (Creature* const creature : creatures)
         {
             Ward const ward = WardOf(creature);
@@ -374,6 +376,7 @@ namespace
                     enemy.HealPerSec += cast.HealShare / cast.RepeatSec;
             enemy.Ends = creature->GetGUID() == ender;
             enemy.Rage = rages[enemies.size()];
+            enemy.Enraged = enraged[enemies.size()];
             enemy.Focus = BotInstanceController::FocusRank(creature->GetMapId(), creature->GetEntry());
             enemy.Ward = ward.Left;
             enemy.WardRenewSec = ward.RenewSec;
@@ -403,9 +406,10 @@ namespace
     /// The stand's priority enemy among the creatures stacked on \a tank (`BotPriorityEnemy::Pick`), \a held the one struck now; \a stack
     /// takes those creatures. Null when fewer than `BotPriorityEnemy::MIN_ENEMIES` stand there and no ward stays, while a boss fights, and in a party with a
     /// real player, whose marks choose the target, outside the fight of one of \a summoners (`BotPriorityEnemy::Summoners`). A summoner is it from the moment
-    /// it is in the dealers' reach (`BotPriorityEnemy::StruckNow`), and while the tank draws a gather (\a drawing) nothing else is.
+    /// it is in the dealers' reach (`BotPriorityEnemy::StruckNow`), and while the tank draws a gather (\a drawing) nothing else is. \a ordered: nothing
+    /// puts one enemy of the stack before the others, and each dealer with a strike order (`BotStrikeOrder`), one of \a struck now, follows that.
     Creature* PriorityEnemyOf(Player* tank, std::vector<Player*> const& members, ObjectGuid held, std::vector<Creature*> const& summoners,
-        std::vector<uint32> const& killFirst, bool drawing, std::vector<Creature*>& stack)
+        std::vector<uint32> const& killFirst, bool drawing, std::set<ObjectGuid> const& struck, std::vector<Creature*>& stack, bool& ordered)
     {
         if (summoners.empty() && (!RunningKeystone(tank->GetMap()) || std::any_of(members.begin(), members.end(), [](Player* member) { return !sBotMgr->IsDrivenBot(member->GetGUID()); })))
             return nullptr;
@@ -421,8 +425,9 @@ namespace
                     continue;
                 if (BotDungeonDetail::IsEncounterBoss(creature))
                     return nullptr;
-                // The one the guide names is kept while the tank steps along the pack.
-                bool const kept = creature->GetGUID() == held && BotInstanceController::FocusRank(creature->GetMapId(), creature->GetEntry()) >= 0;
+                // The one the guide names, and one struck by a strike order, is kept while the tank steps along the pack.
+                bool const kept = struck.count(creature->GetGUID())
+                    || (creature->GetGUID() == held && BotInstanceController::FocusRank(creature->GetMapId(), creature->GetEntry()) >= 0);
                 float const stackYd = std::find(summoners.begin(), summoners.end(), creature) != summoners.end() ? StandSummonerYards
                     : StandCleaveYards + (kept ? StandCleaveSlackYards : 0.0f);
                 if (tank->GetExactDist2d(creature) - creature->GetCombatReach() <= stackYd && !Contains(killFirst, creature->GetEntry())
@@ -436,7 +441,7 @@ namespace
         std::vector<BotPriorityEnemy::Enemy> const enemies = EnemiesOf(tank, members, stack);
         if (std::none_of(enemies.begin(), enemies.end(), [](BotPriorityEnemy::Enemy const& enemy) { return enemy.Ends; }))
         {
-            Creature* struck = nullptr;
+            Creature* summoned = nullptr;
             bool comes = false;
             for (Creature* const summoner : summoners)
             {
@@ -451,12 +456,12 @@ namespace
                 if (!BotPriorityEnemy::StruckNow(summoner->GetGUID() == held, drawing, tankStruck, dealerYd, tankYd)
                     || summoner->HasBreakableByDamageCrowdControlAura() || summoner->IsImmunedToDamage(SPELL_SCHOOL_MASK_ALL))
                     continue;
-                if (!struck || summoner->GetGUID() == held || (struck->GetGUID() != held && summoner->GetHealth() < struck->GetHealth()))
-                    struck = summoner;
+                if (!summoned || summoner->GetGUID() == held || (summoned->GetGUID() != held && summoner->GetHealth() < summoned->GetHealth()))
+                    summoned = summoner;
             }
             // While it is still on its way no other enemy is the priority: the dealers would turn twice within seconds.
-            if (struck || comes || drawing)
-                return struck;
+            if (summoned || comes || drawing)
+                return summoned;
         }
         else if (drawing)
             return nullptr;
@@ -465,7 +470,71 @@ namespace
             [](BotPriorityEnemy::Enemy const& enemy) { return enemy.HealPerSec > 0.0 || enemy.Ward > 0.0 || !enemy.Summons.empty(); });
         double const areaPerSec = measured ? BotGatherCapacity::DamagePerCreature(tank, members, enemies.size()) : 0.0;
         int const pick = BotPriorityEnemy::Pick(enemies, at == stack.end() ? -1 : int(at - stack.begin()), areaPerSec * double(enemies.size()), areaPerSec);
+        ordered = !BotPriorityEnemy::HasFirst(enemies, areaPerSec);
         return pick < 0 ? nullptr : stack[pick];
+    }
+
+    /// The creature each damage dealer of \a members strikes now by its strike order (`BotStrikeOrder`) at the gather that holds the route pull most of
+    /// \a fighters are on: while \a inOrder, of the \a stack. The order waits while \a priority goes first, and a summoner's steps are behind a member
+    /// once it is that one. The most health of a kind goes first, as the players of the logs do, so that the members on one kind strike one creature.
+    std::map<ObjectGuid, Creature*> StrikesOf(BotTargetPlan::Lane& lane, BotInstanceController::Run const* run, Map* map, std::vector<Player*> const& members,
+        std::vector<Creature*> const& fighters, std::vector<Creature*> const& stack, std::vector<Creature*> const& summoners, Creature const* priority,
+        bool inOrder, uint32 nowMs)
+    {
+        std::map<ObjectGuid, Creature*> strikes;
+        if (!run || !run->PullRoute.Route || run->MapId != map->GetId() || !RunningKeystone(map))
+            return strikes;
+        std::map<uint32, uint32> pulls;
+        for (Creature const* const creature : fighters)
+            if (BotDungeonRoute::Pull const* const pull = run->PullRoute.Route->PullOfSpawn(creature->GetSpawnId()))
+                ++pulls[pull->Place()];
+        if (pulls.empty())
+            return strikes;
+        uint32 const pull = std::max_element(pulls.begin(), pulls.end(), [](auto const& a, auto const& b) { return a.second < b.second; })->first;
+        bool const summoner = priority && std::find(summoners.begin(), summoners.end(), priority) != summoners.end();
+        auto const holds = [](std::vector<Creature*> const& creatures, uint32 entry)
+        {
+            return std::any_of(creatures.begin(), creatures.end(), [entry](Creature const* creature) { return creature->GetEntry() == entry; });
+        };
+        for (Player* const member : members)
+        {
+            if (!member->IsAlive() || sBotLfgMgr->IsPartyTank(member) || sBotRotationMgr->IsPartyHealer(member))
+                continue;
+            std::shared_ptr<BotStrikeOrder::Order const> const order = BotStrikeOrder::Find(map->GetId(), run->PullRoute.RouteId,
+                uint32(member->GetPrimarySpecialization()), pull);
+            if (!order)
+            {
+                lane.Strikes().erase(member->GetGUID());
+                continue;
+            }
+            BotStrikeOrder::Progress& progress = lane.Strikes()[member->GetGUID()];
+            uint32 const elapsedMs = BotStrikeOrder::Begin(*order, progress, nowMs);
+            ObjectGuid const before = progress.On;
+            progress.On.Clear();
+            if (summoner)
+                BotStrikeOrder::Past(*order, progress, priority->GetEntry());
+            else if (inOrder)
+            {
+                uint32 const entry = BotStrikeOrder::Advance(*order, progress, before.IsEmpty() ? 0 : elapsedMs,
+                    std::any_of(fighters.begin(), fighters.end(), [&](Creature const* creature) { return creature->GetGUID() == before; }),
+                    [&](uint32 kind) { return holds(fighters, kind); }, [&](uint32 kind) { return holds(stack, kind); });
+                Creature* own = nullptr;
+                for (Creature* const creature : stack)
+                    if (creature->GetEntry() == entry && (!own || creature->GetGUID() == before || (own->GetGUID() != before && creature->GetHealth() > own->GetHealth())))
+                        own = creature;
+                if (own)
+                {
+                    progress.On = own->GetGUID();
+                    strikes[member->GetGUID()] = own;
+                    if (own->GetGUID() != before)
+                        BotEvent("Group", "controller", "strike_order").By("framework").Str("member", member->GetName()).UInt("spec", uint32(member->GetPrimarySpecialization()))
+                            .UInt("pull", order->First).UInt("step", uint32(progress.At + 1)).UInt("entry", entry).UInt("guid", own->GetGUID().GetCounter())
+                            .Real("health_pct", own->GetHealthPct()).UInt("spent_ms", progress.SpentMs).UInt("instance_id", map->GetInstanceId()).Emit();
+                }
+            }
+            progress.Ahead = BotStrikeOrder::Ahead(*order, progress);
+        }
+        return strikes;
     }
 
     BotAI* AiOf(Player* player)
@@ -1217,13 +1286,18 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
         // gather the members strike what the wait point allows, and a fight left over from the last pull keeps its targets.
         Creature* priorityEnemy = nullptr;
         std::vector<Creature*> stack;
+        bool strikesInOrder = false;
+        std::set<ObjectGuid> struck;
+        for (Player const* const member : members)
+            if (auto const at = standLane.Strikes().find(member->GetGUID()); at != standLane.Strikes().end() && !at->second.On.IsEmpty())
+                struck.insert(at->second.On);
         if (BotInstanceController::Run const* const standRun = controller.FindRun(groupGuid); !policy && !carryBoss
             && std::none_of(members.begin(), members.end(), [](Player* member) { return BotPullChainOrders::LeftoverRuns(member); }))
             for (Player* const member : members)
                 if (member->IsAlive() && sBotLfgMgr->IsPartyTank(member))
                 {
                     priorityEnemy = PriorityEnemyOf(member, members, standLane.PriorityOf(groupGuid), summoners, killFirst,
-                        standRun && standRun->Chain.ChainGathering && !standRun->Chain.StandAtMs, stack);
+                        standRun && standRun->Chain.ChainGathering && !standRun->Chain.StandAtMs, struck, stack, strikesInOrder);
                     break;
                 }
         if (ObjectGuid const next = priorityEnemy ? priorityEnemy->GetGUID() : ObjectGuid::Empty; next != standLane.PriorityOf(groupGuid))
@@ -1234,6 +1308,8 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                     .UInt("entry", priorityEnemy->GetEntry()).UInt("guid", priorityEnemy->GetGUID().GetCounter())
                     .Real("health_pct", priorityEnemy->GetHealthPct()).Bool("heals", sBotRotationMgr->RepeatsHeal(priorityEnemy)).UInt("stack", uint32(stack.size())).UInt("instance_id", map->GetInstanceId()).Emit();
         }
+        std::map<ObjectGuid, Creature*> const strikes = !policy && !carryBoss
+            ? StrikesOf(standLane, controller.FindRun(groupGuid), map, members, fighters, stack, summoners, priorityEnemy, strikesInOrder, snapshot.NowMs) : std::map<ObjectGuid, Creature*>();
         // The median health a creature of the stack loses a second beside the priority enemy: the party's area damage on one.
         float areaPerSec = 0.0f;
         if (priorityEnemy)
@@ -1250,13 +1326,16 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
             }
             std::erase_if(guards, [&](Creature const* caster)
             {
-                return caster == priorityEnemy || !BotPriorityEnemy::NeedsOwnGuard(priorityEnemy->GetExactDist2d(caster) - caster->GetCombatReach(),
+                float yd = priorityEnemy->GetExactDist2d(caster);
+                for (auto const& [member, own] : strikes)
+                    yd = std::min(yd, own->GetExactDist2d(caster));
+                return caster == priorityEnemy || !BotPriorityEnemy::NeedsOwnGuard(yd - caster->GetCombatReach(),
                     standLane.HasOpen(caster->GetGUID(), BotOrder::TargetRole::Guard));
             });
         }
         for (auto const& [caster, escorts] : stragglers)
             guards.push_back(caster);
-        if (!policy && killFirst.empty() && !carryBoss && guards.empty() && summoners.empty() && !priorityEnemy)
+        if (!policy && killFirst.empty() && !carryBoss && guards.empty() && summoners.empty() && !priorityEnemy && strikes.empty())
             continue;
 
         BotTargetPlan::Party party;
@@ -1483,6 +1562,8 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                         if (enemy.Guid == caster->GetGUID())
                             enemy.Handler = farGuardHandler;
             }
+            for (auto const& [member, creature] : strikes)
+                addEnemy(creature, BotTargetPlan::UnitKind::Priority, BotTargetPlan::STRIKE_ORDER_RANK);
             if (carryBoss)
             {
                 addEnemy(carryBoss, BotTargetPlan::UnitKind::Boss, 0);
@@ -1616,6 +1697,8 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                     kickYd = kick->GetMaxRange(false, member);
                 dealer.KickLeftMs = cooldownLeftMs;
             }
+            if (auto const at = strikes.find(member->GetGUID()); at != strikes.end())
+                dealer.Strikes = at->second->GetGUID();
             dealer.RatePerSec = ai->FightDamageRate();
             dealer.FightDamage = ai->FightDamage();
             dealer.FocusEnemies = BotPriorityEnemy::FocusEnemies(uint32(member->GetPrimarySpecialization()));

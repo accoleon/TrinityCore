@@ -19,6 +19,7 @@
 #define TRINITYCORE_BOT_TARGET_PLANNER_H
 
 #include "BotOrderBoard.h"
+#include "BotStrikeOrder.h"
 #include "Define.h"
 #include "ObjectGuid.h"
 #include <algorithm>
@@ -133,6 +134,9 @@ namespace BotTargetPlan
                                         // stand's pack); empty: the nearest melee member with an interrupt
     };
 
+    /// The rank of an enemy that only a member's strike order names (`Dealer::Strikes`): after every other priority creature.
+    constexpr int32 STRIKE_ORDER_RANK = 10000;
+
     /// Whether \a enemy is a kill-first creature beside a priority enemy whose repeated cast lowers the party's maximum health.
     inline bool Weakens(Enemy const& enemy)
     {
@@ -200,6 +204,7 @@ namespace BotTargetPlan
         uint32 KickLeftMs = 0;          // its cooldown left
         float RatePerSec = 0.0f;        // its measured damage a second in this fight (0: not measured yet)
         float FocusEnemies = 0.0f;      // what its target takes of that, in enemies' worth (0: `Config::FocusEnemies`)
+        ObjectGuid Strikes;             // Trash: the enemy its strike order has it on (`BotStrikeOrder`), before the stand's priority enemy; empty: none
         std::vector<Reach> Reaches;     // every enemy of the encounter, with its distance
     };
 
@@ -451,6 +456,7 @@ namespace BotTargetPlan
         std::map<ObjectGuid, ObjectGuid> Priority;      // bot-state: owner State - party -> its stand's priority enemy
         std::map<ObjectGuid, std::vector<ObjectGuid>> Summoners;    // bot-state: owner State - party -> the summoners it strikes early
         std::map<ObjectGuid, std::vector<ObjectGuid>> Raging;       // bot-state: owner State - party -> the enemies the deaths of others enrage
+        std::map<ObjectGuid, BotStrikeOrder::Progress> Strikes;     // bot-state: owner State - member -> where it is in its strike order
         std::map<ObjectGuid, std::string> NoEscort;     // bot-state: owner State - a caster off the stack no member can go to -> why, as last written
     };
 
@@ -490,6 +496,11 @@ namespace BotTargetPlan
         /// Whether \a enemy is one of those \a party strikes first for the enrages it carries or gets (`BotPriorityEnemy::RAGE_FIRST`), and those from this plan on.
         bool IsRaging(ObjectGuid party, ObjectGuid enemy) const;
         void SetRaging(ObjectGuid party, std::vector<ObjectGuid> enemies);
+        /// Where the members are in their strike orders (`BotStrikeOrder`), and the entries \a member has ahead in its own.
+        std::map<ObjectGuid, BotStrikeOrder::Progress>& Strikes();
+        std::vector<uint32> StrikesAhead(ObjectGuid member) const;
+        /// Whether the last plan had \a member on a creature by its strike order.
+        bool StrikesByOrder(ObjectGuid member) const;
         std::map<ObjectGuid, std::string>& NoEscort();
         /// Whether the last plan covered \a party.
         bool Planned(ObjectGuid party) const;

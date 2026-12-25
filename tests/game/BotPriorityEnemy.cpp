@@ -339,3 +339,19 @@ TEST_CASE("Priority enemy: a summoner is struck from its coming into the dealers
     CHECK_FALSE(GoesWithSummoner(5.5f, 6.0f));
     CHECK_FALSE(GoesWithSummoner(-1.0f, 6.0f));
 }
+
+TEST_CASE("BotPriorityEnemy: an enemy that ends the hazard, is named or raged leaves the members no strike order of their own", "[bots]")
+{
+    std::vector<Enemy> stand{ Gatherer(), Tender(), Matriarch() };
+    CHECK_FALSE(HasFirst(stand));
+    stand[2].Rage = RAGE_FIRST;         // its Yearlings live still
+    CHECK_FALSE(HasFirst(stand));
+    stand[2].Enraged = RAGE_FIRST;
+    CHECK(HasFirst(stand));
+    stand[2].Rage = stand[2].Enraged = 0.0;
+    stand[0].Focus = 0;
+    CHECK(HasFirst(stand));
+    stand[0].Focus = -1;
+    stand[1].Ends = true;
+    CHECK(HasFirst(stand));
+}

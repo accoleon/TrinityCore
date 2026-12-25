@@ -1,0 +1,12 @@
+('blood', 71) 130 order 56%, T->M 16%, M->G 11%, same kind 3%, M->T 3%, M->S 3%, G->M 3%, T->G 1%, G->T 0%
+('blood', 261) 513 order 61%, M->G 15%, G->M 8%, M->T 6%, same kind 4%, M->S 1%, G->S 1%, G->T 0%, G->Y 0%
+('blood', 262) 2 G->M 100%
+('log-26976463', 71) 73 order 61%, same kind 20%, S->G 8%, G->M 5%, G->T 2%, S->M 1%
+('log-26976463', 261) 401 order 59%, same kind 14%, G->M 8%, M->G 7%, S->M 4%, G->T 3%, M->S 0%, S->G 0%, M->T 0%
+('log-26976463', 577) 160 order 75%, same kind 12%, M->G 5%, G->M 4%, M->T 1%, G->T 1%
+('log-27177711', 71) 51 order 72%, same kind 19%, T->G 5%, G->M 1%
+('log-27177711', 261) 282 order 76%, same kind 12%, M->G 5%, M->S 4%, G->M 0%
+('log-27177711', 577) 139 order 78%, same kind 18%, M->G 1%, G->M 1%
+('log-27217303', 70) 74 order 58%, M->Spirit 24%, same kind 9%, M->G 5%, G->M 2%
+('log-27217303', 71) 69 order 60%, M->G 17%, M->Spirit 8%, M->Effigy 7%, same kind 5%
+('log-27217303', 261) 329 order 50%, T->Spirit 18%, M->G 13%, T->G 5%, T->S 4%, M->S 3%, T->M 2%, same kind 1%

@@ -297,6 +297,25 @@ BotAI::AssistPick BotAI::ResolvePartyAssistTarget(Player* anchor, Unit* current)
             pick.Spread = onAdd || _spreadRelease;
         }
 
+    // Between the death of its creature and the controller's next plan a member with a strike order goes on with that, not with the party's mark.
+    if (!pick.Target && !sBotLfgMgr->IsPartyTank(me))
+        if (BotControllerRef const controller = BotControllerRef::OfObject(me); controller && controller->TargetLane().StrikesByOrder(me->GetGUID()))
+            for (uint32 const kind : controller->TargetLane().StrikesAhead(me->GetGUID()))
+            {
+                for (GroupReference const& reference : group->GetMembers())
+                    if (Player* const member = reference.GetSource(); member && member->GetMap() == me->GetMap())
+                        for (Unit* const attacker : member->getAttackers())
+                            if (attacker->GetEntry() == kind && (!pick.Target || attacker->GetHealth() > pick.Target->GetHealth()) && IsAssistTargetInReach(attacker)
+                                && !CarriesNoDamageMark(attacker))
+                                pick.Target = attacker;
+                if (pick.Target)
+                {
+                    pick.Aided = anchor ? anchor : me;
+                    pick.Reason = "the next of its strike order";
+                    break;
+                }
+            }
+
     // A non-tank takes the first marked enemy of its role's icon list before the anchor's victim.
     if (!pick.Target && !sBotLfgMgr->IsPartyTank(me))
     {
@@ -1953,6 +1972,13 @@ bool BotAI::StrikeFromHeldSpot(Player* anchor, bool reachOnly, Unit const* passO
         float const threat = unit->CanHaveThreatList() ? unit->GetThreatManager().GetThreat(attacked) : 0.0f;
         return !BotStandOpener::StrikesWhileDrawn(healer, true, 100.0f * threat / float(std::max<uint64>(unit->GetMaxHealth(), 1)));
     };
+    std::vector<uint32> ahead;
+    if (BotControllerRef const controller = BotControllerRef::OfObject(me))
+        ahead = controller->TargetLane().StrikesAhead(me->GetGUID());
+    auto const strikesBefore = [&](Unit const* unit) -> uint32
+    {
+        return IsRaging(unit) ? uint32(ahead.size()) + 1 : uint32(ahead.end() - std::find(ahead.begin(), ahead.end(), unit->GetEntry()));
+    };
     auto const consider = [&](Unit* unit)
     {
         if (!unit || unit == passOver || BotAssistRules::EscapePassesOver(_hazardAvoidActive, unit->GetGUID() == _hazardSource, unit->GetGUID() == _assistTarget))
@@ -1971,7 +1997,7 @@ bool BotAI::StrikeFromHeldSpot(Player* anchor, bool reachOnly, Unit const* passO
         enemies.push_back(unit);
         views.push_back({ (posture == CombatPosture::Melee ? me->IsWithinMeleeRange(unit) : me->GetDistance(unit) <= reach) && me->IsWithinLOSInMap(unit),
             _targetOrder.Accepted && _targetOrder.Target == unit->GetGUID(), BotInstanceController::FocusRank(unit->GetMapId(), unit->GetEntry()) >= 0,
-            _assistTarget == unit->GetGUID(), breaksOwn && unit == prison, unit->GetHealth() });
+            _assistTarget == unit->GetGUID(), strikesBefore(unit), breaksOwn && unit == prison, unit->GetHealth() });
     };
     consider(prison);
     if (_targetOrder.Accepted)
