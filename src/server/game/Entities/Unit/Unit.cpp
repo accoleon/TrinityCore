@@ -4328,21 +4328,16 @@ void Unit::RemoveOwnedAuras(uint32 spellId, std::function<bool(Aura const*)> con
 
 void Unit::RemoveAurasByType(AuraType auraType, std::function<bool(AuraApplication const*)> const& check, AuraRemoveMode removeMode /*= AURA_REMOVE_BY_DEFAULT*/)
 {
-    for (AuraEffectList::iterator iter = m_modAuras[auraType].begin(); iter != m_modAuras[auraType].end();)
+    // The removal of an aura takes each of its effects of the type out of the list, and can remove and apply other auras.
+    Trinity::Containers::Lists::VisitPresent(m_modAuras[auraType], [&](AuraEffect* aurEff)
     {
-        Aura* aura = (*iter)->GetBase();
+        Aura* aura = aurEff->GetBase();
         AuraApplication * aurApp = aura->GetApplicationOfTarget(GetGUID());
         ASSERT(aurApp);
 
-        ++iter;
         if (check(aurApp))
-        {
-            uint32 removedAuras = m_removedAurasCount;
             RemoveAura(aurApp, removeMode);
-            if (m_removedAurasCount > removedAuras + 1)
-                iter = m_modAuras[auraType].begin();
-        }
-    }
+    });
 }
 
 void Unit::RemoveAurasDueToSpell(uint32 spellId, ObjectGuid casterGUID, uint32 reqEffMask, AuraRemoveMode removeMode)
@@ -4500,22 +4495,17 @@ void Unit::RemoveAurasDueToItemSpell(uint32 spellId, ObjectGuid castItemGuid)
 
 void Unit::RemoveAurasByType(AuraType auraType, ObjectGuid casterGUID, Aura* except, bool negative, bool positive)
 {
-    for (AuraEffectList::iterator iter = m_modAuras[auraType].begin(); iter != m_modAuras[auraType].end();)
+    // The removal of an aura takes each of its effects of the type out of the list, and can remove and apply other auras.
+    Trinity::Containers::Lists::VisitPresent(m_modAuras[auraType], [&](AuraEffect* aurEff)
     {
-        Aura* aura = (*iter)->GetBase();
+        Aura* aura = aurEff->GetBase();
         AuraApplication * aurApp = aura->GetApplicationOfTarget(GetGUID());
         ASSERT(aurApp);
 
-        ++iter;
         if (aura != except && (!casterGUID || aura->GetCasterGUID() == casterGUID)
             && ((negative && !aurApp->IsPositive()) || (positive && aurApp->IsPositive())))
-        {
-            uint32 removedAuras = m_removedAurasCount;
             RemoveAura(aurApp);
-            if (m_removedAurasCount > removedAuras + 1)
-                iter = m_modAuras[auraType].begin();
-        }
-    }
+    });
 }
 
 void Unit::RemoveAurasWithAttribute(SpellAttr0 flags)

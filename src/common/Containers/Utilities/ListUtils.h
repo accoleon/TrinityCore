@@ -18,8 +18,11 @@
 #ifndef TRINITYCORE_LIST_UTILS_H
 #define TRINITYCORE_LIST_UTILS_H
 
+#include <algorithm>
 #include <forward_list>
+#include <iterator>
 #include <list>
+#include <vector>
 
 namespace Trinity::Containers::Lists
 {
@@ -47,6 +50,20 @@ inline typename std::forward_list<T, Alloc>::iterator RemoveUnique(std::forward_
     }
 
     return list.end();
+}
+
+/// Calls \a visit for each value \a list held at the call and still holds at the value's turn. \a visit may remove any values of the list and add others:
+/// a removed value is not visited and an added one is not either, so there are at most as many visits as values at the call.
+template<typename T, typename Alloc = std::allocator<T>, typename Visit>
+inline void VisitPresent(std::forward_list<T, Alloc> const& list, Visit&& visit)
+{
+    if (list.empty())
+        return;
+
+    std::vector<T> const values(list.begin(), list.end());
+    for (T const& value : values)
+        if (std::find(list.begin(), list.end(), value) != list.end())
+            visit(value);
 }
 }
 
