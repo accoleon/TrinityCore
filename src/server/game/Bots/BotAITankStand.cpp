@@ -20,6 +20,7 @@
 #include "BotShelterOrders.h"
 #include "BotTankOrders.h"
 #include "BotTankRules.h"
+#include "Spell.h"
 #include <limits>
 
 namespace
@@ -985,13 +986,21 @@ bool BotAI::UpdateConeBossStand(CombatPosture posture)
         bossX = end.x;
         bossY = end.y;
     }
-    // The arc goes at the boss's victim, which stands in front of it.
+    // The arc goes at the boss's victim, which stands in front of it; one that is cast goes where the boss faces, wherever its victim walks,
+    // and strikes a moment after the cast has ended.
+    if (Spell const* const cast = boss->GetCurrentSpell(CURRENT_GENERIC_SPELL); cast && cast->GetSpellInfo()->ConeAngle > 0.0f)
+    {
+        stand.Front = boss->GetOrientation();
+        stand.StrikesMs = std::max<uint32>(now + BotConeStand::STRIKE_MS, 1);
+    }
+    else if (stand.StrikesMs && !BotOrder::After(stand.StrikesMs, now))
+        stand.StrikesMs = 0;
     Unit const* const victim = boss->GetVictim();
-    float const front = victim && victim != me && victim->GetExactDist2d(bossX, bossY) > 0.5f
+    float const front = stand.StrikesMs ? stand.Front : victim && victim != me && victim->GetExactDist2d(bossX, bossY) > 0.5f
         ? std::atan2(victim->GetPositionY() - bossY, victim->GetPositionX() - bossX) : boss->GetOrientation();
     auto const offFront = [&](float x, float y) { return std::fabs(std::remainder(std::atan2(y - bossY, x - bossX) - front, float(2.0 * M_PI))); };
     float const nearYd = me->GetMeleeRange(boss) + 1.0f;
-    bool const due = BotConeStand::Due(BotOrder::After(stand.DueAtMs, now) ? stand.DueAtMs - now : 0);
+    bool const due = stand.StrikesMs || BotConeStand::Due(BotOrder::After(stand.DueAtMs, now) ? stand.DueAtMs - now : 0);
     constexpr float HereYd = 1.5f;              // the slack of a bot that already stands
     constexpr uint32 PickEveryMs = 1500;
 
@@ -1026,8 +1035,7 @@ bool BotAI::UpdateConeBossStand(CombatPosture posture)
             me->StopMoving();
         return true;
     }
-    // A heal in progress is finished, unless the boss has left for another place.
-    if (me->IsMovementPreventedByCasting() && std::hypot(bossX - me->GetPositionX(), bossY - me->GetPositionY()) < nearYd + 3.0f * BotConeStand::RING_YD)
+    if (me->IsMovementPreventedByCasting() && BotConeStand::FinishesCast(due, std::hypot(bossX - me->GetPositionX(), bossY - me->GetPositionY()), nearYd))
         return true;
 
     bool const bossMoved = std::hypot(bossX - stand.BossX, bossY - stand.BossY) > 3.0f;

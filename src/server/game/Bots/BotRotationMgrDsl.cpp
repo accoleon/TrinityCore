@@ -259,6 +259,8 @@ namespace
     constexpr uint32 SPELL_CONSECRATION = 26573;
     constexpr uint32 SPELL_CONSECRATION_DAMAGE = 81297;
     constexpr float RAMPANT_FEROCITY_YD = 8.0f;
+    constexpr uint32 SPELL_ARCANE_ORB = 153626;
+    constexpr float ARCANE_ORB_WAY_YD = 40.0f;
     constexpr uint32 SPELL_RAKE = 1822;
     constexpr uint32 SPELL_DOUBLE_CLAWED_RAKE = 391700;
     constexpr float DOUBLE_CLAWED_RAKE_YD = 8.0f;
@@ -561,7 +563,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
 
     // A dish eaten for its Well Fed buff holds the casts too, ready or not, until its periodic Become Well Fed has ticked.
     bool const sittingToRecover = !bot->IsInCombat() && !bot->IsStandState()
-        && (((sBotQuestMgr->IsDrinking(bot) || sBotQuestMgr->IsEating(bot)) && !IsReadyForCombat(bot))
+        && (((sBotQuestMgr->IsDrinking(bot) || sBotQuestMgr->IsEating(bot)) && !IsReadyForCombat(bot) && !HealsFirst(bot))
             || BotConsumables::EatingBeforeTick(bot));
 
     // Whether a hostile cast target sees the bot, by the core's own test (`Spell::CheckCast`: the line runs from the
@@ -1173,7 +1175,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // (`burst_waits`) beside the danger it answers.
         if (planned && !idleState.BurstStep && !(rule.Guard && ExprReferencesGate(*rule.Guard, BotRotationDsl::G_BurstWaits)
                 && (ExprAsksGate(*rule.Guard, BotRotationDsl::G_SelfDeadly) || ExprReferencesGate(*rule.Guard, BotRotationDsl::G_GroupLowestHpPct)))
-            && BotBurstOrders::Holds(bot, BotBurstPlan::Action::Spell, spellId).value_or(false))
+            && BotBurstOrders::Holds(bot, BotBurstPlan::Action::Spell, BotBurstOrders::PlannedId(bot, spellId, castId)).value_or(false))
         {
             noteBlocked("burst_plan", castId, rule.Line);
             continue;
@@ -1288,6 +1290,25 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             {
                 noteBlocked("only_tank_opens", castId, rule.Line);
                 continue;
+            }
+            // Arcane Orb flies past its target to the end of its way and strikes all it passes.
+            if (castInfo->Id == SPELL_ARCANE_ORB && castTarget != bot)
+            {
+                Position const end = bot->GetFirstCollisionPosition(ARCANE_ORB_WAY_YD, bot->GetRelativeAngle(castTarget));
+                float const longYd = bot->GetExactDist(end);
+                bool flies = true;
+                for (float yd = areaRadius; flies && yd <= longYd && areaRadius > 0.0f; yd += areaRadius)
+                {
+                    float const share = yd / longYd;
+                    flies = sBotDungeonMgr->AreaOpenAllowed(bot, bot->GetPositionX() + share * (end.GetPositionX() - bot->GetPositionX()),
+                        bot->GetPositionY() + share * (end.GetPositionY() - bot->GetPositionY()), bot->GetPositionZ() + share * (end.GetPositionZ() - bot->GetPositionZ()),
+                        areaRadius, "rotation_area", castInfo->Id, true, nullptr, nullptr, BotAreaReach::INSTANT_MARGIN_YD);
+                }
+                if (!flies)
+                {
+                    noteBlocked("only_tank_opens", castId, rule.Line);
+                    continue;
+                }
             }
             // Strikes round the target from a script, which no effect shows: Rampant Ferocity 391709 with Ferocious Bite and Ravage,
             // Double-Clawed Rake 391700 with Rake.
@@ -1632,7 +1653,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 .UInt("order_id", orderId).Emit();
         }
         if (result == SPELL_CAST_OK)
-            BotBurstOrders::NotePress(bot, BotBurstPlan::Action::Spell, spellId, !idleState.BurstStep);
+            BotBurstOrders::NotePress(bot, BotBurstPlan::Action::Spell, BotBurstOrders::PlannedId(bot, spellId, castId), !idleState.BurstStep);
         if (result == SPELL_CAST_OK && rule.Guard)
         {
             // A row that reads the projection's gates takes its claim and reports it.

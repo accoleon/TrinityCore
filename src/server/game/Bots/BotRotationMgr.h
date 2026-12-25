@@ -717,6 +717,9 @@ public:
     /// says.
     bool IsPartyHealer(Player const* bot) const;
 
+    /// Whether \a bot, the healer of a party out of combat, has a living member in reach to heal before anything else (`BotRecoveryRules::HealsFirst`).
+    bool HealsFirst(Player const* bot) const;
+
     /// Resolve the rotation spec without a live Player (persisted override, else
     /// class default). When \a level is non-zero and below the specialization
     /// unlock level, the class baseline is reported instead. Used by the

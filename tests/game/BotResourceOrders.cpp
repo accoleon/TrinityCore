@@ -456,6 +456,40 @@ TEST_CASE("Lust orders: a keystone trash pull's lust is due when its schedule an
     CHECK(pull.Over(30001, 10000));
 }
 
+TEST_CASE("Lust orders: a refusal that passes is asked again while the window is open, a cast is not", "[botlust]")
+{
+    // The plan's moment is 3 s after the pull, its window ends at 13 s.
+    for (Reason const why : { Reason::Silenced, Reason::Range, Reason::Stunned })
+    {
+        LustFixture f;
+        REQUIRE(PlanL(f, LustSnapshot(Pull + 3000, LustParty(true, Healer, Bloodlust))).size() == 1);
+        uint64 const first = f.Orders.All().back().Id;
+        REQUIRE(f.Orders.Ack(first, why, Pull + 3010));
+        REQUIRE(f.Lane.Find(first)->State == OrderState::Refused);
+        CHECK(PlanL(f, LustSnapshot(Pull + 3200, LustParty(true, Healer, Bloodlust))).empty());
+        std::vector<BotOrder::Order> const again = PlanL(f, LustSnapshot(Pull + 3600, LustParty(true, Healer, Bloodlust)));
+        REQUIRE(again.size() == 1);
+        CHECK(again[0].Bot == Healer);
+        CHECK(again[0].Replaces == first);
+        CHECK(again[0].Lust.DeadlineMs == Pull + 13000);
+        // Accepted, then refused as it is cast: asked again too.
+        uint64 const second = f.Orders.All().back().Id;
+        REQUIRE(f.Orders.Ack(second, Reason::None, Pull + 3610));
+        BotOrder::Order& open = *f.Orders.Find(second);
+        f.Orders.SetState(open, OrderState::Refused, why, Pull + 4000);
+        REQUIRE(PlanL(f, LustSnapshot(Pull + 4600, LustParty(true, Healer, Bloodlust))).size() == 1);
+        uint64 const third = f.Orders.All().back().Id;
+        REQUIRE(f.Orders.Ack(third, Reason::None, Pull + 4610));
+        CHECK(f.Lane.Fire(Healer, Bloodlust, Pull + 4700) == third);
+        // What was cast is not ordered twice, whatever became of it, nor is anything once the window is over.
+        CHECK(PlanL(f, LustSnapshot(Pull + 9000, LustParty(true, Healer, Bloodlust))).empty());
+    }
+    LustFixture f;
+    REQUIRE(PlanL(f, LustSnapshot(Pull + 3000, LustParty(true, Healer, Bloodlust))).size() == 1);
+    REQUIRE(f.Orders.Ack(f.Orders.All().back().Id, Reason::Silenced, Pull + 3010));
+    CHECK(PlanL(f, LustSnapshot(Pull + 13001, LustParty(true, Healer, Bloodlust))).empty());
+}
+
 TEST_CASE("Lust orders: one order at the pull for the plan's member, fired at the moment and landed by the aura", "[botlust]")
 {
     LustFixture f;

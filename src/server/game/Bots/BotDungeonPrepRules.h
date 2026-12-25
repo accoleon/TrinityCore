@@ -24,6 +24,7 @@
 #include <cmath>
 #include <algorithm>
 #include <cstddef>
+#include <limits>
 #include <string>
 
 /// The between-pulls mana decisions, the keystone start's readiness test and top-up, and the guide boon's user pick of a
@@ -82,7 +83,6 @@ namespace BotDungeonPrepRules
         float LowestPct = 100.0f;       // the lowest health of the other members
         bool HealersReady = true;       // every healer at its rotation's `ready` line
         float HealerManaPct = 100.0f;   // the lowest mana of the healers
-        uint32 BuffsMissing = 0;        // castable raid buffs a member lacks
         uint32 OffTank = 0;             // creatures the tank has yet to take off another member (`OffTank`)
         bool RealPlayer = false;        // a member is a real player
         bool Overrun = false;           // creatures no part of the pull joined it and still live, and a member died in it (`Overruns`)
@@ -106,12 +106,12 @@ namespace BotDungeonPrepRules
     constexpr float LEFTOVER_TANK_PCT = 70.0f;
     constexpr float LEFTOVER_MEMBER_PCT = 60.0f;
 
-    /// Whether the puller may leave a fight for the next pull at all: no creature left is a boss, and no death, low health or
-    /// missing raid buff keeps the party.
+    /// Whether the puller may leave a fight for the next pull at all: no creature left is a boss, and no death or low health keeps the
+    /// party. A raid buff a raised member lacks does not: its caster renews it in the fight, and the whole party would wait for one member's.
     constexpr bool LeavesFight(Leftover const& left)
     {
         return left.Creatures && !left.Boss && !left.Dead
-            && !left.BuffsMissing && left.TankPct >= LEFTOVER_TANK_PCT && left.LowestPct >= LEFTOVER_MEMBER_PCT;
+            && left.TankPct >= LEFTOVER_TANK_PCT && left.LowestPct >= LEFTOVER_MEMBER_PCT;
     }
 
     /// Whether the puller walks to the next pull while the others kill what is left of the pack: it may leave the fight, and
@@ -188,7 +188,6 @@ namespace BotDungeonPrepRules
         add(!left.Creatures, "nobody_fights");
         add(left.Boss, "boss");
         add(left.Dead, "dead");
-        add(left.BuffsMissing != 0, "raid_buff");
         add(left.TankPct < LEFTOVER_TANK_PCT, "tank_health");
         add(left.LowestPct < LEFTOVER_MEMBER_PCT, "member_health");
         add(left.OffTank != 0, "off_tank");
@@ -257,16 +256,47 @@ namespace BotDungeonPrepRules
         return living + brought <= OVERLAP_MAX_CREATURES;
     }
 
-    /// Whether the puller leaves the creatures it has fought for a pull \a yd away. The reference tanks go once those are dead or all but dead and
-    /// fall to the damage dealt to the next pack: \a foughtHealth is what is left of them, in whole creatures, and nine in ten of their long pulls
-    /// begin with OVERLAP_FOUGHT_HEALTH or less. A creature in the fight for less than OVERLAP_FOUGHT_MS is of the gather still being drawn and is not
-    /// counted. A pull up to OVERLAP_NEAR_YD away takes the puller from nobody and only adds its creatures: twice as much may be left.
-    constexpr uint32 OVERLAP_FOUGHT_MS = 25000;
-    constexpr double OVERLAP_FOUGHT_HEALTH = 2.5;
-    constexpr float OVERLAP_NEAR_YD = 40.0f;
-    constexpr bool FoughtHolds(double foughtHealth, float yd)
+    /// A creature the party fights as its puller asks for the next pull: the second of its death in the projection of that fight with the pull brought
+    /// to it (infinite: it outlives that), and the damage a second it deals.
+    struct Fought
     {
-        return foughtHealth <= (yd <= OVERLAP_NEAR_YD ? 2.0 : 1.0) * OVERLAP_FOUGHT_HEALTH;
+        double DeathSec = std::numeric_limits<double>::infinity();
+        double Deals = 0.0;
+    };
+
+    /// The second by which the creatures of \a fought are dead that deal FOUGHT_SHARE of their damage: one that has more health than the others
+    /// does not stand for them.
+    constexpr double FOUGHT_SHARE = 0.75;
+    inline double FoughtSec(std::vector<Fought> fought)
+    {
+        std::sort(fought.begin(), fought.end(), [](Fought const& a, Fought const& b) { return a.DeathSec < b.DeathSec; });
+        double all = 0.0, dead = 0.0;
+        for (Fought const& creature : fought)
+            all += creature.Deals;
+        for (Fought const& creature : fought)
+            if ((dead += creature.Deals) >= FOUGHT_SHARE * all - 1e-6)
+                return creature.DeathSec;
+        return 0.0;
+    }
+
+    /// Whether the creatures a puller fights are nearly dead as it leaves them for a pull \a yd away that it reaches at \a arriveSec: at \a foughtSec
+    /// (`FoughtSec`) they are dead, within OVERLAP_LEFT_SEC of its arrival, as those the reference tanks take along to a far pull are. The party goes with
+    /// the puller and strikes them little until the next stand (`BotGatherProjection::BesidePace`): what is not dead by then lives on for the whole draw.
+    /// A pull up to OVERLAP_NEAR_YD away takes the party from nobody and only adds its creatures: twice as long is left to them.
+    constexpr double OVERLAP_LEFT_SEC = 5.0;
+    constexpr float OVERLAP_NEAR_YD = 40.0f;
+    constexpr std::size_t FOUGHT_FEW = 2;
+    constexpr bool FewFought(std::size_t living) { return living <= FOUGHT_FEW; }
+    constexpr bool NearlyDead(double foughtSec, double arriveSec, float yd)
+    {
+        return foughtSec - arriveSec <= (yd <= OVERLAP_NEAR_YD ? 2.0 : 1.0) * OVERLAP_LEFT_SEC;
+    }
+
+    /// Whether the puller leaves \a living creatures: they are `NearlyDead`, or no more than FOUGHT_FEW. So few keep no reference tank,
+    /// whatever their health: the chance of a death alone decides about those (`BotGatherCapacity::Choose`).
+    constexpr bool FoughtHolds(double foughtSec, std::size_t living, double arriveSec, float yd)
+    {
+        return FewFought(living) || NearlyDead(foughtSec, arriveSec, yd);
     }
 
     /// Whether a gather of \a taken creatures, beside \a fightingHealth of whole creatures still fought, stays within the
@@ -318,10 +348,11 @@ namespace BotDungeonPrepRules
         return next.Living && !next.Carried && (!next.Boss || next.BossHolds) && !next.PatrolMeets && !next.LustAlone && next.Yd <= maxYd;
     }
 
-    /// Whether a pull is near enough to be brought to a fight over the puller's own way of \a wayYd (0: none known), within \a maxYd.
-    constexpr bool FetchHolds(float wayYd, float maxYd)
+    /// Whether a pull is near enough to be brought to a fight of \a living creatures over the puller's own way of \a wayYd (0: none known),
+    /// within \a maxYd. A long way leaves the party to its fight without the tank: with few creatures left they come along with it.
+    constexpr bool FetchHolds(float wayYd, float maxYd, std::size_t living)
     {
-        return wayYd <= maxYd;
+        return wayYd <= maxYd || FewFought(living);
     }
 
     /// A waiting creature, for `ComesWith`. \a Formation: its creature group, 0 for none.
@@ -641,6 +672,10 @@ namespace BotDungeonPrepRules
     {
         return onRoute && haveFetcher && yd > nearYd;
     }
+
+    /// Whether a run on a route (\a onRoute) leaves a boon \a yd from its puller: no other member can fetch it (\a haveFetcher) and it is more than
+    /// \a nearYd off. The whole party would walk there and back for it; it is used where the route passes it.
+    constexpr bool BoonLeftOnRoute(bool onRoute, bool haveFetcher, float yd, float nearYd) { return onRoute && !haveFetcher && yd > nearYd; }
 
     /// A spawn farther than this from the puller is fetched by a member other than the puller and the healer; a member away
     /// is back once it stands this close to the puller, and is waited for again this long after its order at the latest.

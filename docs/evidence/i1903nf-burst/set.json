@@ -1,0 +1,159 @@
+{
+ "dungeon": "den-of-nalorakk",
+ "ended_early": null,
+ "give_up_s": 2000,
+ "keys": {
+  "aa": {
+   "bosses": 0,
+   "complete": false,
+   "ended": null,
+   "forces": 47,
+   "level": 20,
+   "need": 729,
+   "result": "played to 120 s",
+   "running_s": 140.7870728969574
+  },
+  "ab": {
+   "bosses": 0,
+   "complete": false,
+   "ended": null,
+   "forces": 106,
+   "level": 20,
+   "need": 729,
+   "result": "played to 120 s",
+   "running_s": 127.25107288360596
+  },
+  "ac": {
+   "bosses": 0,
+   "complete": false,
+   "ended": null,
+   "forces": 96,
+   "level": 20,
+   "need": 729,
+   "result": "played to 120 s",
+   "running_s": 160.96807289123535
+  },
+  "ad": {
+   "bosses": 0,
+   "complete": false,
+   "ended": null,
+   "forces": 85,
+   "level": 20,
+   "need": 729,
+   "result": "played to 120 s",
+   "running_s": 124.17407298088074
+  },
+  "ae": {
+   "bosses": 0,
+   "complete": false,
+   "ended": null,
+   "forces": 0,
+   "level": 20,
+   "need": 0,
+   "result": "played to 120 s",
+   "running_s": 140.8330729007721
+  },
+  "af": {
+   "bosses": 0,
+   "complete": false,
+   "ended": null,
+   "forces": 106,
+   "level": 20,
+   "need": 729,
+   "result": "played to 120 s",
+   "running_s": 126.32407283782959
+  },
+  "ag": {
+   "bosses": 0,
+   "complete": false,
+   "ended": null,
+   "forces": 104,
+   "level": 20,
+   "need": 729,
+   "result": "played to 120 s",
+   "running_s": 160.7320728302002
+  },
+  "ah": {
+   "bosses": 0,
+   "complete": false,
+   "ended": null,
+   "forces": 85,
+   "level": 20,
+   "need": 729,
+   "result": "played to 120 s",
+   "running_s": 134.6200728416443
+  },
+  "ai": {
+   "bosses": 0,
+   "complete": false,
+   "ended": null,
+   "forces": 0,
+   "level": 20,
+   "need": 0,
+   "result": "played to 120 s",
+   "running_s": 140.6970729827881
+  },
+  "aj": {
+   "bosses": 0,
+   "complete": false,
+   "ended": null,
+   "forces": 101,
+   "level": 20,
+   "need": 729,
+   "result": "played to 120 s",
+   "running_s": 124.47307276725769
+  },
+  "ak": {
+   "bosses": 0,
+   "complete": false,
+   "ended": null,
+   "forces": 96,
+   "level": 20,
+   "need": 729,
+   "result": "played to 120 s",
+   "running_s": 160.70107293128967
+  },
+  "al": {
+   "bosses": 0,
+   "complete": false,
+   "ended": null,
+   "forces": 0,
+   "level": 20,
+   "need": 0,
+   "result": "played to 120 s",
+   "running_s": 136.22907280921936
+  }
+ },
+ "levels": [
+  20,
+  20,
+  20,
+  20,
+  20,
+  20,
+  20,
+  20,
+  20,
+  20,
+  20,
+  20
+ ],
+ "revision": "rev ok: i1903nf runs bd3ea11664c0 (its tree HEAD)",
+ "routes": [
+  "log-24953478",
+  "log-23351536",
+  "log-24460440",
+  "log-23320902",
+  "log-24953478",
+  "log-23351536",
+  "log-24460440",
+  "log-23320902",
+  "log-24953478",
+  "log-23351536",
+  "log-24460440",
+  "log-23320902"
+ ],
+ "slice": "i1903nf",
+ "started": 1798176119,
+ "until_s": 120
+}

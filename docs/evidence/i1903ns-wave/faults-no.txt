@@ -1,0 +1,21 @@
+blood         af orders   8 dropped  0 again  0 | full instant  4 with cast time  3 | left 0
+blood         al orders   0 dropped  0 again  0 | full instant  0 with cast time  0 | left 0
+blood         ar orders   3 dropped  0 again  0 | full instant  2 with cast time  0 | left 0
+log-23320902  ad orders  45 dropped  1 again  0 | full instant  8 with cast time  5 | left 1
+      left at 190.7 s
+log-23320902  aj orders  18 dropped  0 again  0 | full instant  5 with cast time  2 | left 0
+log-23320902  ap orders  45 dropped  8 again  5 | full instant  6 with cast time  2 | left 1
+      left at 47.5 s
+log-23351536  ab orders  19 dropped  2 again  1 | full instant  2 with cast time  0 | left 0
+log-23351536  ah orders  17 dropped  1 again  0 | full instant  4 with cast time  0 | left 0
+log-23351536  an orders  29 dropped  0 again  0 | full instant  3 with cast time  0 | left 0
+log-24460440  ac orders  27 dropped  0 again  0 | full instant 15 with cast time  1 | left 0
+log-24460440  ai orders  24 dropped  0 again  0 | full instant 13 with cast time  1 | left 0
+log-24460440  ao orders  25 dropped  0 again  0 | full instant 12 with cast time  0 | left 0
+log-24953478  aa orders  29 dropped  0 again  0 | full instant 14 with cast time  0 | left 0
+log-24953478  ag orders  24 dropped  0 again  0 | full instant 12 with cast time  0 | left 0
+log-24953478  am orders  37 dropped  0 again  0 | full instant 19 with cast time  0 | left 0
+log-27677950  ae orders  26 dropped  0 again  0 | full instant  2 with cast time  2 | left 0
+log-27677950  ak orders  28 dropped  1 again  0 | full instant  4 with cast time  0 | left 0
+log-27677950  aq orders  24 dropped  0 again  0 | full instant  1 with cast time  1 | left 0
+all keys: {'orders': 428, 'dropped': 13, 'again': 6, 'full_instant': 126, 'full_cast': 17, 'left': 2}

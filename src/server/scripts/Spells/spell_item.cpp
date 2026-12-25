@@ -5910,6 +5910,73 @@ class spell_item_hunters_ritual_stone : public AuraScript
     }
 };
 
+// 1252457 - Hunt (linked by the embellishment's equip aura 1245054 and the trinket's 1245050): "Your spells and abilities have the
+// chance to grant $s1 secondary stats for $1252487d based on the target creature's type". The equip aura's effect 0 is the rating.
+// Humanoids and dragonkin give Mastery, beasts and mechanicals Critical Strike, elementals, demons and aberrations Haste, all others
+// Versatility.
+class spell_item_darkmoon_hunt : public AuraScript
+{
+    static constexpr std::array<uint32, 2> EquipSpells = { 1245054, 1245050 };
+    static constexpr uint32 SPELL_HASTY_HUNT = 1252486;
+    static constexpr uint32 SPELL_FOCUSED_HUNT = 1252487;
+    static constexpr uint32 SPELL_MASTERFUL_HUNT = 1252488;
+    static constexpr uint32 SPELL_VERSATILE_HUNT = 1252489;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_HASTY_HUNT, SPELL_FOCUSED_HUNT, SPELL_MASTERFUL_HUNT, SPELL_VERSATILE_HUNT });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        return eventInfo.GetActionTarget() && eventInfo.GetActionTarget() != GetTarget();
+    }
+
+    static uint32 BuffFor(uint32 creatureType)
+    {
+        switch (creatureType)
+        {
+            case CREATURE_TYPE_HUMANOID:
+            case CREATURE_TYPE_DRAGONKIN:
+                return SPELL_MASTERFUL_HUNT;
+            case CREATURE_TYPE_BEAST:
+            case CREATURE_TYPE_MECHANICAL:
+                return SPELL_FOCUSED_HUNT;
+            case CREATURE_TYPE_ELEMENTAL:
+            case CREATURE_TYPE_DEMON:
+            case CREATURE_TYPE_ABERRATION:
+                return SPELL_HASTY_HUNT;
+            default:
+                return SPELL_VERSATILE_HUNT;
+        }
+    }
+
+    void HandleProc(AuraEffect* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* wearer = GetTarget();
+        int32 rating = 0;
+        for (uint32 equipSpell : EquipSpells)
+            rating += OnUseTrinkets::EquipAmount(wearer, equipSpell, EFFECT_0);
+        uint32 const buff = BuffFor(eventInfo.GetActionTarget()->GetCreatureType());
+        TC_LOG_DEBUG("spells.item", "Hunt {}: wearer {} rating {}", buff, wearer->GetName(), rating);
+        if (rating > 0)
+            wearer->CastSpell(wearer, buff, CastSpellExtraArgs(aurEff).AddSpellMod(SPELLVALUE_BASE_POINT0, rating));
+    }
+
+    void PreventSecondEffect(AuraEffect* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_item_darkmoon_hunt::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_item_darkmoon_hunt::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+        OnEffectProc += AuraEffectProcFn(spell_item_darkmoon_hunt::PreventSecondEffect, EFFECT_1, SPELL_AURA_DUMMY);
+    }
+};
+
 // 1236994 - Potion of Recklessness: "Gain $s2 of your highest secondary stat while losing $s6 of your lowest secondary stat".
 // Effects 1-4 raise Critical Strike, Haste, Versatility and Mastery rating and effects 5-8 lower them in the same order (the
 // aura tooltip's $?e1..e4 / $?e5..e8): only the effect of the drinker's highest rating and the one of its lowest keep their
@@ -6424,6 +6491,7 @@ void AddSC_item_spell_scripts()
     RegisterSpellScript(spell_item_eversong_diamond);
     RegisterSpellScript(spell_item_rite_of_the_hashey);
     RegisterSpellScript(spell_item_hunters_ritual_stone);
+    RegisterSpellScript(spell_item_darkmoon_hunt);
     RegisterSpellScript(spell_item_vile_vial_venom);
     RegisterSpellScript(spell_item_seed_of_the_devouring_wild);
     RegisterSpellScript(spell_item_font_of_venomous_rage);

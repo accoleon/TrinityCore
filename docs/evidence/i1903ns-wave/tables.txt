@@ -1,0 +1,66 @@
+Wave of 18 keys +20 to second 300 on 837bdbe8927 (code 2265a299c4a). "no" = i1903no (run 2), "nq" = i1903nq's wave on 978827ba4b7 (run 2), "ns" = this wave (run 2).
+Readers: readers/*.py <archive> 2. blood has no log in the readers' list.
+
+1. Deaths before 260 s (deaths-*.txt: each death with second, spec, damage of 6 s by spell in % of maximum health, got up since the death before)
+            no     nq     ns
+logged      18     22     19
+blood        0      0      0
+keys with every member dead at once:  no none | nq log-23351536/ab 226 s, log-24460440/ao 132 s, log-24953478/am 141 s | ns log-23351536/ab 209 s
+ns by key: 23320902 ad 0 aj 5 ap 0 | 23351536 ab 5 ah 5 an 2 | 24460440 ac 0 ai 1 ao 0 | 24953478 aa 0 ag 0 am 1 | 27677950 ae 0 ak 0 aq 0 | blood af al ar 0
+
+2. Bleed table: healing by the healer in a bleed on another member, % of its maximum health (bouts in brackets)
+route         no          nq          ns          log
+23320902     97 (28)    119 (28)    103 (28)    123 (11)
+23351536     81 (20)     84 (22)    104 (21)    112 (11)
+24460440    125 (8)     110 (6)      93 (6)     130 (7)
+24953478    102 (26)    103 (18)     88 (20)    125 (9)
+27677950    114 (18)    116 (14)    112 (14)     67 (14)
+blood       121 (2)     142 (5)     114 (2)        -
+
+3. Deaths and the healer (deaths-*.txt, "healer, casts, defensives")
+                                             no    nq    ns
+deaths                                       18    22    19
+the victim is the healer                      2     4     2
+healer already dead at the fall               0    12     1
+healer over 40 yd from the victim at it       9     1     4
+a cast on the victim in the last 8 s          3     3     4
+no cast at all in the last 8 s                4     1     3
+victim had an own defensive ready            12     5     7
+an external on the victim ready               0     0     1
+Tank to healer in gathers 1 and 2, both alive (tankdist-*.txt), yards median / p90 / max, seconds over 40 yd of seconds
+route       gather   log                           ns, three keys
+23320902      1      16/26/35    0 of 85           16/27/64    10 of 323
+23320902      2      14/23/39    0 of 72           12/51/72    57 of 324
+23351536      1       8/19/21    0 of 65           16/29/42     3 of 244
+23351536      2      12/44/64   10 of 79           18/63/92    62 of 294
+24460440      1      11/22/51    3 of 99           10/27/50    10 of 299
+24460440      2       9/24/39    0 of 60            8/18/48     7 of 317
+24953478      1       4/25/49    1 of 60           16/61/101   73 of 285
+24953478      2       7/16/51    4 of 73            8/50/81    47 of 273
+27677950      1      11/39/68    9 of 83           16/22/56     9 of 561
+27677950      2      20/26/42    3 of 72           16/27/69    22 of 470
+
+4. The three corrected faults, 0-300 s, all 18 keys (faults-*.txt)
+                                                       no    nq    ns
+casts ordered by the blow orders                      428   519   548
+ordered cast dropped                                   13    16     8
+  dropped within 4 s of the drop before                 6     9     3
+ordered on a member at 100 % health, instant          126   174   132
+  the same with a cast time                            17    33    67
+death: victim left out of 40 yd as the healer
+  neared the tank                                       2     0     1
+Key log-23351536/ab also has 65 starts of the healer's stand on the way in 200 s (nq: 3 to 7 per key of that route), many of them 20 ms
+apart from the end before it; the end at 126.2 s reads 80.07 yd to the tank, the bound of DYING_SPAN_YD being 80 (cmp-ns.txt, way_heal_stand rows).
+
+5. Gathers, seconds, median of three keys ("?": two or more keys did not finish it); per key in gather-*.txt
+route        gather 1: no    nq    ns   log     gather 2: no    nq    ns   log
+23320902               174   123   113    94              195   124    89    71
+23351536                85    74    78    77                ?     ?     ?    78
+24460440               123   114    96    99              161     ?   162    62
+24953478               136    71    99    67               92    95    94    81
+27677950               155   142   204    83                ?     ?     ?    71
+Overlaps with deaths in the next 90 s (overlaps-*.txt has every overlap):
+no: none of 13
+nq: 4 of 23: 23351536 ab 76 s (deaths +23 68 69 89), 23351536 ah 92 s (+24 46 63 84), 24953478 am 66 s (+41 44 49 58 75), 27677950 ae 251 s (+59 61 62 62 63)
+ns: 1 of 11: 23320902 aj 118 s, 2 creatures living at 9 %, chance 0.58, taken as "worth" (+39 47 79 79 82)
+Overlaps with 3 or more living that died within 10 s of the arrival: no 5 of 8, nq 8 of 14, ns 1 of 6.

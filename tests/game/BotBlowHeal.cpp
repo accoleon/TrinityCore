@@ -53,7 +53,8 @@ TEST_CASE("BotBlowHeal: the hit of the damage under way that takes the last heal
     REQUIRE(DrainedBy(14.0f, 100.0f, 0.0f, ticks, CONFIG) == 0);
     REQUIRE(DrainedBy(40.0f, 100.0f, 0.0f, ticks, CONFIG) == 2);
     REQUIRE(DrainedBy(40.0f, 100.0f, 10.0f, ticks, CONFIG) == 3);
-    REQUIRE(DrainedBy(70.0f, 100.0f, 0.0f, ticks, CONFIG) == std::nullopt);      // the last tick lies past the time looked at
+    REQUIRE(DrainedBy(70.0f, 100.0f, 0.0f, ticks, CONFIG) == 4);
+    REQUIRE(DrainedBy(30.0f, 100.0f, 0.0f, { { 1000, 16.0f }, { CONFIG.DrainMs + 1, 16.0f } }, CONFIG) == std::nullopt);      // past the time looked at
     REQUIRE(DrainedBy(30.0f, 100.0f, 0.0f, { { 500, -20.0f }, { 1000, 45.0f } }, CONFIG) == std::nullopt);
 }
 
@@ -72,6 +73,30 @@ TEST_CASE("BotBlowHeal: the heal picked before a blow", "[BotBlowHeal]")
     REQUIRE(Pick({ 260.0f, 260.0f }, same, 2000, CONFIG) == 0);
     REQUIRE(Pick({ 260.0f, 260.0f }, same, 2000, CONFIG, 1) == 1);
     REQUIRE(Pick({ 900.0f, 900.0f }, same, 2000, CONFIG, 1) == 1);
+}
+
+TEST_CASE("BotBlowHeal: a bleed's rest is healed from its first tick on", "[BotBlowHeal]")
+{
+    // Eleven ticks of 16: the sixth kills a member nobody heals.
+    std::vector<Beat> bleed;
+    for (uint32 k = 1; k <= 10; ++k)
+        bleed.push_back({ k * 1000, 16.0f });
+    REQUIRE(DrainedBy(84.0f, 100.0f, 0.0f, bleed, CONFIG) == 5);
+    REQUIRE(StandingOf({ 84.0f, 100.0f, 0.0f, 16.0f, 80.0f, 0.0f }, CONFIG).Short == Catch::Approx(15.0f));
+    // A heal takes in what is missing by the time it lands.
+    REQUIRE(TakenIn(40.0f, 84.0f, 100.0f, 16.0f, 0) == Catch::Approx(16.0f));
+    REQUIRE(TakenIn(40.0f, 84.0f, 100.0f, 16.0f, 1000) == Catch::Approx(32.0f));
+    REQUIRE(TakenIn(20.0f, 50.0f, 100.0f, 16.0f, 1000) == 20.0f);
+
+    // A heal on a member that has nothing missing waits, unless the blow is near and it fills some.
+    REQUIRE(Wasted(0.0f, 40.0f, 1000, CONFIG));
+    REQUIRE(Wasted(10.0f, 40.0f, 5000, CONFIG));
+    REQUIRE(!Wasted(10.0f, 40.0f, 1500, CONFIG));
+    REQUIRE(!Wasted(20.0f, 40.0f, 5000, CONFIG));
+
+    // The member that dies first comes first, with those that die about then.
+    REQUIRE(FirstOf({ 7000, 1500, 3900 }, CONFIG) == std::vector<bool>{ false, true, true });
+    REQUIRE(FirstOf({}, CONFIG).empty());
 }
 
 TEST_CASE("BotBlowHeal: a cast nobody needs is dropped only when it costs the heal", "[BotBlowHeal]")
@@ -129,4 +154,13 @@ TEST_CASE("BotBlowHeal: a death is sure only against the healing under way and t
     REQUIRE(DiesSoon(57.0f, 100.0f, 0.0f, hit, Beat{ 1800, 20.0f }, CONFIG));                               // it lands after the hit
     REQUIRE(!DiesSoon(57.0f, 100.0f, 0.0f, { { 2500, 60.0f } }, std::nullopt, CONFIG));                     // too far ahead
     REQUIRE(!DiesSoon(57.0f, 100.0f, 0.0f, {}, std::nullopt, CONFIG));
+}
+
+TEST_CASE("Blow heal: a cast on a member at full health waits for its first loss", "[botblowheal]")
+{
+    REQUIRE(WaitsForLoss(100.0f, 100.0f, 1400, 5500, CONFIG));
+    REQUIRE(!WaitsForLoss(99.0f, 100.0f, 1400, 5500, CONFIG));
+    // a cast begun a second later would land after the blow
+    REQUIRE(!WaitsForLoss(100.0f, 100.0f, 1400, 2500, CONFIG));
+    REQUIRE(!WaitsForLoss(100.0f, 100.0f, 0, 5500, CONFIG));
 }

@@ -1,0 +1,180 @@
+== mb [(1, 1798165402769, '6b6d544e6f9f'), (2, 1798165433361, '6b6d544e6f9f'), (3, 1798165460306, '6b6d544e6f9f')]
+(3, 2, 20, 'Party-0-000000000002', 'blood') (None, None, None) [(318, 507, 'killed', 0)]
+    95 {'instance_id': 2, 'result': 'fits', 'creatures': 5, 'proj_kill_s': 63, 'chance': 0.08232097679431738, 'tank_chance': 0.03292449638169326, 'added_chance': 0.019769249063410488, 'saved_s': 23.92049902554632}
+    163 {'instance_id': 2, 'result': 'boss_opening', 'immune': True, 'in_combat': False, 'yd': 150.80406188964844}
+    199 {'instance_id': 2, 'result': 'stand', 'way_x': 4231.72119140625, 'way_y': -5206.93310546875, 'x': 4231.72119140625, 'y': -5206.93310546875, 'boss_yd': 44.99983215332031, 'tested': 1, 'blocker_entry': 0, 'blocker_margin_yd': 0}
+    199 {'instance_id': 2, 'result': 'gather', 'boss_name': 'The Hoardmonger', 'creatures': 1, 'boss_yd': 112.08523559570312}
+    318 {'instance_id': 2, 'result': 'boss_done', 'alive': True}
+(3, 7, 20, 'Party-0-000000000007', 'blood') ('in_time', 3, 731) [(273, 463, 'killed', 0)]
+    104 {'instance_id': 7, 'result': 'fits', 'creatures': 5, 'proj_kill_s': 58, 'chance': 0.09004157081168962, 'tank_chance': 0.02289087349452057, 'added_chance': 0.014978276688001002, 'saved_s': 38.88501319005687}
+    175 {'instance_id': 7, 'result': 'boss_opening', 'immune': True, 'in_combat': False, 'yd': 166.02590942382812}
+    204 {'instance_id': 7, 'result': 'stand', 'way_x': 4231.61572265625, 'way_y': -5206.958984375, 'x': 4231.61572265625, 'y': -5206.958984375, 'boss_yd': 44.99982452392578, 'tested': 1, 'blocker_entry': 0, 'blocker_margin_yd': 0}
+    204 {'instance_id': 7, 'result': 'gather', 'boss_name': 'The Hoardmonger', 'creatures': 1, 'boss_yd': 166.02590942382812}
+    274 {'instance_id': 7, 'result': 'boss_done', 'alive': True}
+(3, 4, 20, 'Party-0-000000000004', 'blood') (None, None, None) [(211, 407, 'killed', 0)]
+    100 {'instance_id': 4, 'result': 'fits', 'creatures': 5, 'proj_kill_s': 68.5, 'chance': 0.12439432453824395, 'tank_chance': 0.025876826586729962, 'added_chance': 0.017588767074340095, 'saved_s': 50.40588119988246}
+    155 {'instance_id': 4, 'result': 'boss_opening', 'immune': True, 'in_combat': False, 'yd': 180.12969970703125}
+    155 {'instance_id': 4, 'result': 'stand', 'way_x': 4231.76611328125, 'way_y': -5206.9228515625, 'x': 4231.76611328125, 'y': -5206.9228515625, 'boss_yd': 44.99916458129883, 'tested': 1, 'blocker_entry': 0, 'blocker_margin_yd': 0}
+    155 {'instance_id': 4, 'result': 'gather', 'boss_name': 'The Hoardmonger', 'creatures': 1, 'boss_yd': 179.97488403320312}
+    211 {'instance_id': 4, 'result': 'boss_done', 'alive': True}
+(3, 11, 20, 'Party-0-00000000000B', 'blood') ('in_time', 1, 743) [(205, 398, 'killed', 0)]
+    104 {'instance_id': 11, 'result': 'fits', 'creatures': 5, 'proj_kill_s': 60, 'chance': 0.0753705945920512, 'tank_chance': 0.02166161732509253, 'added_chance': 0.013926628377427086, 'saved_s': 40.549684168683}
+    158 {'instance_id': 11, 'result': 'boss_opening', 'immune': True, 'in_combat': False, 'yd': 153.2269744873047}
+    158 {'instance_id': 11, 'result': 'stand', 'way_x': 4231.49267578125, 'way_y': -5206.9892578125, 'x': 4231.49267578125, 'y': -5206.9892578125, 'boss_yd': 45.00007247924805, 'tested': 1, 'blocker_entry': 0, 'blocker_margin_yd': 0}
+    158 {'instance_id': 11, 'result': 'gather', 'boss_name': 'The Hoardmonger', 'creatures': 1, 'boss_yd': 153.1504669189453}
+    205 {'instance_id': 11, 'result': 'boss_done', 'alive': True}
+(3, 14, 20, 'Party-0-00000000000E', 'blood') ('in_time', 2, 750) [(207, 404, 'killed', 0)]
+    101 {'instance_id': 14, 'result': 'fits', 'creatures': 5, 'proj_kill_s': 63, 'chance': 0.08229522044697246, 'tank_chance': 0.03271148497608234, 'added_chance': 0.019725964962037712, 'saved_s': 23.92049902554632}
+    150 {'instance_id': 14, 'result': 'boss_opening', 'immune': True, 'in_combat': False, 'yd': 159.47958374023438}
+    150 {'instance_id': 14, 'result': 'stand', 'way_x': 4231.9052734375, 'way_y': -5206.904296875, 'x': 4231.9052734375, 'y': -5206.904296875, 'boss_yd': 44.98455810546875, 'tested': 1, 'blocker_entry': 0, 'blocker_margin_yd': 0}
+    150 {'instance_id': 14, 'result': 'gather', 'boss_name': 'The Hoardmonger', 'creatures': 1, 'boss_yd': 159.32894897460938}
+    208 {'instance_id': 14, 'result': 'boss_done', 'alive': True}
+(3, 5, 20, 'Party-0-000000000005', 'blood') (None, None, None) [(244, 435, 'killed', 0)]
+    113 {'instance_id': 5, 'result': 'fits', 'creatures': 5, 'proj_kill_s': 52.5, 'chance': 0.07221144584009886, 'tank_chance': 0.020224774258137623, 'added_chance': 0.01307177810159399, 'saved_s': 31.661657650621805}
+    174 {'instance_id': 5, 'result': 'boss_opening', 'immune': True, 'in_combat': False, 'yd': 162.54287719726562}
+    203 {'instance_id': 5, 'result': 'stand', 'way_x': 4231.94677734375, 'way_y': -5206.89501953125, 'x': 4231.94677734375, 'y': -5206.89501953125, 'boss_yd': 44.983924865722656, 'tested': 1, 'blocker_entry': 0, 'blocker_margin_yd': 0}
+    203 {'instance_id': 5, 'result': 'gather', 'boss_name': 'The Hoardmonger', 'creatures': 1, 'boss_yd': 162.54287719726562}
+    244 {'instance_id': 5, 'result': 'boss_done', 'alive': True}
+(3, 9, 20, 'Party-0-000000000009', 'blood') ('in_time', 4, 775) [(340, 523, 'killed', 0)]
+    103 {'instance_id': 9, 'result': 'fits', 'creatures': 5, 'proj_kill_s': 64.5, 'chance': 0.08698107187946957, 'tank_chance': 0.03465485093037435, 'added_chance': 0.02069272874216821, 'saved_s': 25.592349514012383}
+    183 {'instance_id': 9, 'result': 'boss_opening', 'immune': True, 'in_combat': False, 'yd': 95.26065063476562}
+    212 {'instance_id': 9, 'result': 'stand', 'way_x': 4231.5322265625, 'way_y': -5206.9794921875, 'x': 4231.5322265625, 'y': -5206.9794921875, 'boss_yd': 44.9999885559082, 'tested': 1, 'blocker_entry': 0, 'blocker_margin_yd': 0}
+    212 {'instance_id': 9, 'result': 'gather', 'boss_name': 'The Hoardmonger', 'creatures': 1, 'boss_yd': 95.17453002929688}
+    340 {'instance_id': 9, 'result': 'boss_done', 'alive': True}
+(3, 8, 20, 'Party-0-000000000008', 'blood') (None, None, None) [(236, 430, 'killed', 0)]
+    101 {'instance_id': 8, 'result': 'fits', 'creatures': 5, 'proj_kill_s': 60, 'chance': 0.07267529180322518, 'tank_chance': 0.023225574081355616, 'added_chance': 0.01462551994811545, 'saved_s': 39.3124640317005}
+    172 {'instance_id': 8, 'result': 'boss_opening', 'immune': True, 'in_combat': False, 'yd': 162.4902801513672}
+    201 {'instance_id': 8, 'result': 'stand', 'way_x': 4231.94580078125, 'way_y': -5206.8955078125, 'x': 4231.94580078125, 'y': -5206.8955078125, 'boss_yd': 44.98367691040039, 'tested': 1, 'blocker_entry': 0, 'blocker_margin_yd': 0}
+    201 {'instance_id': 8, 'result': 'gather', 'boss_name': 'The Hoardmonger', 'creatures': 1, 'boss_yd': 162.4902801513672}
+    236 {'instance_id': 8, 'result': 'boss_done', 'alive': True}
+(3, 10, 20, 'Party-0-00000000000A', 'blood') ('in_time', 1, 750) [(244, 435, 'killed', 0)]
+    112 {'instance_id': 10, 'result': 'fits', 'creatures': 5, 'proj_kill_s': 52.5, 'chance': 0.07965688755704758, 'tank_chance': 0.022640271314519178, 'added_chance': 0.014550284283671333, 'saved_s': 33.54832101997496}
+    175 {'instance_id': 10, 'result': 'boss_opening', 'immune': True, 'in_combat': False, 'yd': 162.634033203125}
+    211 {'instance_id': 10, 'result': 'stand', 'way_x': 4231.94580078125, 'way_y': -5206.8955078125, 'x': 4231.94580078125, 'y': -5206.8955078125, 'boss_yd': 44.98367691040039, 'tested': 1, 'blocker_entry': 0, 'blocker_margin_yd': 0}
+    211 {'instance_id': 10, 'result': 'gather', 'boss_name': 'The Hoardmonger', 'creatures': 1, 'boss_yd': 162.634033203125}
+    245 {'instance_id': 10, 'result': 'boss_done', 'alive': True}
+(3, 1, 20, 'Party-0-000000000001', 'blood') (None, None, None) [(247, 449, 'killed', 0)]
+    105 {'instance_id': 1, 'result': 'fits', 'creatures': 5, 'proj_kill_s': 60, 'chance': 0.07802663895891992, 'tank_chance': 0.0309198073351179, 'added_chance': 0.018595954918154578, 'saved_s': 24.279994125460746}
+    178 {'instance_id': 1, 'result': 'boss_opening', 'immune': True, 'in_combat': False, 'yd': 166.29269409179688}
+    203 {'instance_id': 1, 'result': 'stand', 'way_x': 4231.6328125, 'way_y': -5206.95458984375, 'x': 4231.6328125, 'y': -5206.95458984375, 'boss_yd': 45.000003814697266, 'tested': 1, 'blocker_entry': 0, 'blocker_margin_yd': 0}
+    203 {'instance_id': 1, 'result': 'gather', 'boss_name': 'The Hoardmonger', 'creatures': 1, 'boss_yd': 166.29269409179688}
+    247 {'instance_id': 1, 'result': 'boss_done', 'alive': True}
+(3, 3, 20, 'Party-0-000000000003', 'blood') ('in_time', 4, 750) [(214, 413, 'killed', 0)]
+    100 {'instance_id': 3, 'result': 'fits', 'creatures': 5, 'proj_kill_s': 68, 'chance': 0.08762718374716749, 'tank_chance': 0.025052762750847668, 'added_chance': 0.015936431176070687, 'saved_s': 54.64728840478523}
+    153 {'instance_id': 3, 'result': 'boss_opening', 'immune': True, 'in_combat': False, 'yd': 173.1156463623047}
+    153 {'instance_id': 3, 'result': 'stand', 'way_x': 4231.85107421875, 'way_y': -5206.91015625, 'x': 4231.85107421875, 'y': -5206.91015625, 'boss_yd': 44.99152374267578, 'tested': 1, 'blocker_entry': 0, 'blocker_margin_yd': 0}
+    153 {'instance_id': 3, 'result': 'gather', 'boss_name': 'The Hoardmonger', 'creatures': 1, 'boss_yd': 172.96473693847656}
+    214 {'instance_id': 3, 'result': 'boss_done', 'alive': True}
+(3, 6, 20, 'Party-0-000000000006', 'blood') (None, None, None) [(202, 405, 'killed', 0)]
+    107 {'instance_id': 6, 'result': 'fits', 'creatures': 5, 'proj_kill_s': 64.5, 'chance': 0.10854814927198098, 'tank_chance': 0.025778418750360244, 'added_chance': 0.016945576657396266, 'saved_s': 30.665120516658817}
+    156 {'instance_id': 6, 'result': 'boss_opening', 'immune': True, 'in_combat': False, 'yd': 175.905517578125}
+    156 {'instance_id': 6, 'result': 'stand', 'way_x': 4231.7890625, 'way_y': -5206.9189453125, 'x': 4231.7890625, 'y': -5206.9189453125, 'boss_yd': 44.9975471496582, 'tested': 1, 'blocker_entry': 0, 'blocker_margin_yd': 0}
+    156 {'instance_id': 6, 'result': 'gather', 'boss_name': 'The Hoardmonger', 'creatures': 1, 'boss_yd': 175.75218200683594}
+    203 {'instance_id': 6, 'result': 'boss_done', 'alive': True}
+(3, 12, 20, 'Party-0-00000000000C', 'blood') ('in_time', 2, 750) [(273, 467, 'killed', 0)]
+    98 {'instance_id': 12, 'result': 'fits', 'creatures': 5, 'proj_kill_s': 71, 'chance': 0.11655614191920771, 'tank_chance': 0.026655813771148673, 'added_chance': 0.01771191573408204, 'saved_s': 49.54644667688291}
+    151 {'instance_id': 12, 'result': 'boss_opening', 'immune': True, 'in_combat': False, 'yd': 157.21820068359375}
+    152 {'instance_id': 12, 'result': 'stand', 'way_x': 4231.8662109375, 'way_y': -5206.90869140625, 'x': 4231.8662109375, 'y': -5206.90869140625, 'boss_yd': 44.98940658569336, 'tested': 1, 'blocker_entry': 0, 'blocker_margin_yd': 0}
+    152 {'instance_id': 12, 'result': 'gather', 'boss_name': 'The Hoardmonger', 'creatures': 1, 'boss_yd': 157.21820068359375}
+    162 {'instance_id': 12, 'result': 'nothing_drawn', 'legs': 1}
+(3, 13, 20, 'Party-0-00000000000D', 'blood') ('in_time', 2, 775) [(267, 455, 'killed', 0)]
+    95 {'instance_id': 13, 'result': 'fits', 'creatures': 5, 'proj_kill_s': 60, 'chance': 0.08803967791833522, 'tank_chance': 0.02583549942701635, 'added_chance': 0.016418664733898747, 'saved_s': 37.03931107899241}
+    146 {'instance_id': 13, 'result': 'boss_opening', 'immune': True, 'in_combat': False, 'yd': 162.17799377441406}
+    146 {'instance_id': 13, 'result': 'stand', 'way_x': 4231.9052734375, 'way_y': -5206.904296875, 'x': 4231.9052734375, 'y': -5206.904296875, 'boss_yd': 44.98455810546875, 'tested': 1, 'blocker_entry': 0, 'blocker_margin_yd': 0}
+    146 {'instance_id': 13, 'result': 'gather', 'boss_name': 'The Hoardmonger', 'creatures': 1, 'boss_yd': 162.17799377441406}
+    267 {'instance_id': 13, 'result': 'boss_done', 'alive': True}
+== nd [(1, 1798172089636, '0d916578cc7d'), (2, 1798172158078, 'ae92acb555b9'), (3, 1798172210887, 'ae92acb555b9')]
+(3, 1, 20, 'Party-0-000000000001', 'log-24953478') (None, None, None) [(521, 751, 'killed', 0)]
+    73 {'instance_id': 1, 'result': 'fits', 'creatures': 4, 'proj_kill_s': 40, 'chance': 0.06042884678751548, 'tank_chance': 0.018507295307868432, 'added_chance': 0.013215178994448795, 'saved_s': 12.818101616379998}
+    442 {'instance_id': 1, 'result': 'boss_opening', 'immune': True, 'in_combat': False, 'yd': 172.32232666015625}
+    484 {'instance_id': 1, 'result': 'stand', 'way_x': 4231.88818359375, 'way_y': -5206.93359375, 'x': 4231.88818359375, 'y': -5206.93359375, 'boss_yd': 44.96005630493164, 'tested': 1, 'blocker_entry': 0, 'blocker_margin_yd': 0}
+    484 {'instance_id': 1, 'result': 'gather', 'boss_name': 'The Hoardmonger', 'creatures': 2, 'boss_yd': 173.79507446289062}
+    521 {'instance_id': 1, 'result': 'boss_done', 'alive': True}
+    521 {'instance_id': 1, 'result': 'deferred_released', 'route_pull': 7}
+(3, 4, 20, 'Party-0-000000000004', 'log-23320902') (None, None, None) [(1495, 1752, 'killed', 0)]
+    128 {'instance_id': 4, 'result': 'fits', 'creatures': 3, 'proj_kill_s': 40, 'chance': 0.07307742947669349, 'tank_chance': 0.015117317912326733, 'added_chance': 0.0024314969916864326, 'saved_s': 12.472828662883344}
+    282 {'instance_id': 4, 'result': 'woken', 'carried': True, 'entry': 241808, 'name': 'Territorial Matriarch', 'spawn_id': 11000551, 'nearest': 'Dekeivliad', 'nearest_yd': 12.531292915344238, 'victim': 'Flarideisad', 'pull_n': 2, 'x': 4263.64892578125, 'y': -5152.421875}
+    282 {'instance_id': 4, 'result': 'woken', 'carried': True, 'entry': 241809, 'name': 'Curious Yearling', 'spawn_id': 11000557, 'nearest': 'Dekeivliad', 'nearest_yd': 14.553353309631348, 'victim': 'Flarideisad', 'pull_n': 2, 'x': 4263.33251953125, 'y': -5149.74853515625}
+    282 {'instance_id': 4, 'result': 'woken', 'carried': True, 'entry': 241809, 'name': 'Curious Yearling', 'spawn_id': 11000567, 'nearest': 'Dekeivliad', 'nearest_yd': 12.408249855041504, 'victim': 'Dekeivliad', 'pull_n': 2, 'x': 4265.18017578125, 'y': -5154.0498046875}
+    596 {'instance_id': 4, 'result': 'boss_soon', 'immune': True, 'in_combat': False, 'yd': 168.3000946044922}
+    1495 {'instance_id': 4, 'result': 'boss_done', 'alive': True}
+(3, 14, 20, 'Party-0-00000000000E', 'log-23320902') (None, None, None) [(720, 955, 'killed', 0)]
+    513 {'instance_id': 14, 'result': 'fits', 'creatures': 3, 'proj_kill_s': 67, 'chance': 0.2056515646707182, 'tank_chance': 0.05042641953455351, 'added_chance': 0.007772663108360556, 'saved_s': 24.22305000335342}
+    627 {'instance_id': 14, 'result': 'boss_opening', 'immune': True, 'in_combat': False, 'yd': 181.08447265625}
+    691 {'instance_id': 14, 'result': 'stand', 'way_x': 4231.78955078125, 'way_y': -5206.91845703125, 'x': 4231.78955078125, 'y': -5206.91845703125, 'boss_yd': 44.99790954589844, 'tested': 1, 'blocker_entry': 0, 'blocker_margin_yd': 0}
+    691 {'instance_id': 14, 'result': 'gather', 'boss_name': 'The Hoardmonger', 'creatures': 1, 'boss_yd': 171.46522521972656}
+    720 {'instance_id': 14, 'result': 'boss_done', 'alive': True}
+(3, 13, 20, 'Party-0-00000000000D', 'log-24460440') (None, None, None) [(376, 622, 'killed', 0)]
+    86 {'instance_id': 13, 'result': 'woken', 'carried': True, 'entry': 241808, 'name': 'Territorial Matriarch', 'spawn_id': 11000551, 'nearest': 'Chavleikam', 'nearest_yd': 21.815879821777344, 'victim': 'Pit Lord', 'pull_n': 1, 'x': 4266.43212890625, 'y': -5151.0498046875}
+    86 {'instance_id': 13, 'result': 'woken', 'carried': True, 'entry': 241809, 'name': 'Curious Yearling', 'spawn_id': 11000557, 'nearest': 'Chavleikam', 'nearest_yd': 22.178043365478516, 'victim': 'Pit Lord', 'pull_n': 1, 'x': 4265.708984375, 'y': -5148.00439453125}
+    86 {'instance_id': 13, 'result': 'woken', 'carried': True, 'entry': 241809, 'name': 'Curious Yearling', 'spawn_id': 11000567, 'nearest': 'Chavleikam', 'nearest_yd': 23.296964645385742, 'victim': 'Pit Lord', 'pull_n': 1, 'x': 4265.6484375, 'y': -5153.95263671875}
+    176 {'instance_id': 13, 'result': 'fits', 'creatures': 6, 'proj_kill_s': 75, 'chance': 0.1254771040502377, 'tank_chance': 0.05337395284006041, 'added_chance': 0.019525667751250753, 'saved_s': 48.62151172044729}
+    276 {'instance_id': 13, 'result': 'boss_opening', 'immune': True, 'in_combat': False, 'yd': 176.4854736328125}
+    317 {'instance_id': 13, 'result': 'stand', 'way_x': 4231.81982421875, 'way_y': -5206.9150390625, 'x': 4231.81982421875, 'y': -5206.9150390625, 'boss_yd': 44.99410629272461, 'tested': 1, 'blocker_entry': 0, 'blocker_margin_yd': 0}
+    317 {'instance_id': 13, 'result': 'gather', 'boss_name': 'The Hoardmonger', 'creatures': 2, 'boss_yd': 176.4854736328125}
+    376 {'instance_id': 13, 'result': 'boss_done', 'alive': True}
+(3, 11, 20, 'Party-0-00000000000B', 'log-24953478') (None, None, None) [(525, 755, 'killed', 0)]
+    70 {'instance_id': 11, 'result': 'fits', 'creatures': 4, 'proj_kill_s': 51, 'chance': 0.11668097508906394, 'tank_chance': 0.021992443100767423, 'added_chance': 0.025180119837413306, 'saved_s': 17.810847896850674}
+    331 {'instance_id': 11, 'result': 'woken', 'carried': True, 'entry': 241808, 'name': 'Territorial Matriarch', 'spawn_id': 11000551, 'nearest': 'Gardarmak', 'nearest_yd': 58.92616653442383, 'victim': 'Neldrineimak', 'pull_n': 9, 'x': 4263.71435546875, 'y': -5152.05810546875}
+    331 {'instance_id': 11, 'result': 'woken', 'carried': True, 'entry': 241809, 'name': 'Curious Yearling', 'spawn_id': 11000557, 'nearest': 'Gardarmak', 'nearest_yd': 60.29903030395508, 'victim': 'Neldrineimak', 'pull_n': 9, 'x': 4263.6953125, 'y': -5149.21630859375}
+    331 {'instance_id': 11, 'result': 'woken', 'carried': True, 'entry': 241809, 'name': 'Curious Yearling', 'spawn_id': 11000567, 'nearest': 'Gardarmak', 'nearest_yd': 57.32551574707031, 'victim': 'Neldrineimak', 'pull_n': 9, 'x': 4263.302734375, 'y': -5154.791015625}
+    480 {'instance_id': 11, 'result': 'boss_opening', 'immune': True, 'in_combat': False, 'yd': 149.91757202148438}
+    481 {'instance_id': 11, 'result': 'stand', 'way_x': 4231.81982421875, 'way_y': -5206.9150390625, 'x': 4231.81982421875, 'y': -5206.9150390625, 'boss_yd': 44.99410629272461, 'tested': 1, 'blocker_entry': 0, 'blocker_margin_yd': 0}
+    481 {'instance_id': 11, 'result': 'gather', 'boss_name': 'The Hoardmonger', 'creatures': 1, 'boss_yd': 149.26611328125}
+    526 {'instance_id': 11, 'result': 'boss_done', 'alive': True}
+(3, 6, 20, 'Party-0-000000000006', 'log-24953478') (None, None, None) [(325, 540, 'killed', 0)]
+    104 {'instance_id': 6, 'result': 'fits', 'creatures': 4, 'proj_kill_s': 40, 'chance': 0.05904014812836811, 'tank_chance': 0.0169723650007656, 'added_chance': 0.01291916955104655, 'saved_s': 12.818101616379998}
+    242 {'instance_id': 6, 'result': 'boss_opening', 'immune': True, 'in_combat': False, 'yd': 137.32896423339844}
+    275 {'instance_id': 6, 'result': 'stand', 'way_x': 4231.861328125, 'way_y': -5206.90966796875, 'x': 4231.861328125, 'y': -5206.90966796875, 'boss_yd': 44.98959732055664, 'tested': 1, 'blocker_entry': 0, 'blocker_margin_yd': 0}
+    275 {'instance_id': 6, 'result': 'gather', 'boss_name': 'The Hoardmonger', 'creatures': 2, 'boss_yd': 94.50458526611328}
+    326 {'instance_id': 6, 'result': 'boss_done', 'alive': True}
+(3, 5, 20, 'Party-0-000000000005', 'log-27677950') (None, None, None) [(1065, 1399, 'despawned', 0.04)]
+    371 {'instance_id': 5, 'result': 'fits', 'creatures': 3, 'proj_kill_s': 90, 'chance': 0.2833176208467918, 'tank_chance': 0.20216780175979054, 'added_chance': 0.03316992802364138, 'saved_s': 44.02148605942239}
+    447 {'instance_id': 5, 'result': 'woken', 'carried': True, 'entry': 241808, 'name': 'Territorial Matriarch', 'spawn_id': 11000551, 'nearest': 'Flidreithae', 'nearest_yd': 9.927207946777344, 'victim': 'Flidreithae', 'pull_n': 4, 'x': 4267.92138671875, 'y': -5153.0185546875}
+    447 {'instance_id': 5, 'result': 'woken', 'carried': True, 'entry': 241809, 'name': 'Curious Yearling', 'spawn_id': 11000557, 'nearest': 'Flidreithae', 'nearest_yd': 12.188383102416992, 'victim': 'Flidreithae', 'pull_n': 4, 'x': 4267.3896484375, 'y': -5150.17578125}
+    447 {'instance_id': 5, 'result': 'woken', 'carried': True, 'entry': 241809, 'name': 'Curious Yearling', 'spawn_id': 11000567, 'nearest': 'Flidreithae', 'nearest_yd': 8.684266090393066, 'victim': 'Flidreithae', 'pull_n': 4, 'x': 4267.97216796875, 'y': -5155.4619140625}
+    1030 {'instance_id': 5, 'result': 'boss_soon', 'immune': True, 'in_combat': False, 'yd': 101.1807861328125}
+    1065 {'instance_id': 5, 'result': 'boss_done', 'alive': True}
+(3, 3, 20, 'Party-0-000000000003', 'log-24460440') (None, None, None) [(363, 611, 'killed', 0)]
+    197 {'instance_id': 3, 'result': 'fits', 'creatures': 6, 'proj_kill_s': 77.5, 'chance': 0.1228522376177793, 'tank_chance': 0.048616148792472225, 'added_chance': 0.019202130711446497, 'saved_s': 50.41519223110528}
+    236 {'instance_id': 3, 'result': 'boss_opening', 'immune': True, 'in_combat': False, 'yd': 181.54745483398438}
+    301 {'instance_id': 3, 'result': 'stand', 'way_x': 4231.82373046875, 'way_y': -5206.9140625, 'x': 4231.82373046875, 'y': -5206.9140625, 'boss_yd': 44.994140625, 'tested': 1, 'blocker_entry': 0, 'blocker_margin_yd': 0}
+    301 {'instance_id': 3, 'result': 'gather', 'boss_name': 'The Hoardmonger', 'creatures': 2, 'boss_yd': 183.18197631835938}
+    364 {'instance_id': 3, 'result': 'boss_done', 'alive': True}
+(3, 2, 20, 'Party-0-000000000002', 'log-23351536') (None, None, None) [(451, 649, 'killed', 0)]
+    161 {'instance_id': 2, 'result': 'fits', 'creatures': 6, 'proj_kill_s': 56, 'chance': 0.07325935902675473, 'tank_chance': 0.028107980480084338, 'added_chance': 0.01106884661193519, 'saved_s': 33.43869602512714}
+    285 {'instance_id': 2, 'result': 'boss_opening', 'immune': True, 'in_combat': False, 'yd': 129.45492553710938}
+    288 {'instance_id': 2, 'result': 'stand', 'way_x': 4244.69140625, 'way_y': -5205.85986328125, 'x': 4244.69140625, 'y': -5205.85986328125, 'boss_yd': 44.849117279052734, 'tested': 1, 'blocker_entry': 0, 'blocker_margin_yd': 0}
+    288 {'instance_id': 2, 'result': 'gather', 'boss_name': 'The Hoardmonger', 'creatures': 2, 'boss_yd': 129.45492553710938}
+    451 {'instance_id': 2, 'result': 'boss_done', 'alive': True}
+(3, 7, 20, 'Party-0-000000000007', 'log-23351536') (None, None, None) [(746, 995, 'killed', 0)]
+    132 {'instance_id': 7, 'result': 'fits', 'creatures': 6, 'proj_kill_s': 232.5, 'chance': 0.6267634927820511, 'tank_chance': 0.17046618044386752, 'added_chance': 0.09065569323777367, 'saved_s': 109.95096921365655}
+    583 {'instance_id': 7, 'result': 'boss_opening', 'immune': True, 'in_combat': False, 'yd': 127.11902618408203}
+    587 {'instance_id': 7, 'result': 'stand', 'way_x': 4245.04150390625, 'way_y': -5205.72802734375, 'x': 4245.04150390625, 'y': -5205.72802734375, 'boss_yd': 45.00005340576172, 'tested': 1, 'blocker_entry': 0, 'blocker_margin_yd': 0}
+    587 {'instance_id': 7, 'result': 'gather', 'boss_name': 'The Hoardmonger', 'creatures': 2, 'boss_yd': 127.11902618408203}
+    746 {'instance_id': 7, 'result': 'boss_done', 'alive': True}
+(3, 12, 20, 'Party-0-00000000000C', 'log-23351536') (None, None, None) [(611, 906, 'killed', 0)]
+    159 {'instance_id': 12, 'result': 'fits', 'creatures': 6, 'proj_kill_s': 67.5, 'chance': 0.11050917961265971, 'tank_chance': 0.03511246769811349, 'added_chance': 0.015023059794486482, 'saved_s': 43.108635941604135}
+    493 {'instance_id': 12, 'result': 'boss_opening', 'immune': True, 'in_combat': False, 'yd': 130.5030059814453}
+    496 {'instance_id': 12, 'result': 'stand', 'way_x': 4244.21044921875, 'way_y': -5206.2431640625, 'x': 4244.21044921875, 'y': -5206.2431640625, 'boss_yd': 44.44403076171875, 'tested': 1, 'blocker_entry': 0, 'blocker_margin_yd': 0}
+    496 {'instance_id': 12, 'result': 'gather', 'boss_name': 'The Hoardmonger', 'creatures': 2, 'boss_yd': 130.5030059814453}
+    611 {'instance_id': 12, 'result': 'boss_done', 'alive': True}
+(3, 9, 20, 'Party-0-000000000009', 'log-23320902') (None, None, None) [(613, 838, 'killed', 0)]
+    330 {'instance_id': 9, 'result': 'fits', 'creatures': 3, 'proj_kill_s': 72, 'chance': 0.18382669059305112, 'tank_chance': 0.03520536853497902, 'added_chance': 0.00538025072321846, 'saved_s': 27.65180701756603}
+    460 {'instance_id': 9, 'result': 'boss_opening', 'immune': True, 'in_combat': False, 'yd': 162.54339599609375}
+    498 {'instance_id': 9, 'result': 'stand', 'way_x': 4231.94580078125, 'way_y': -5206.8955078125, 'x': 4231.94580078125, 'y': -5206.8955078125, 'boss_yd': 44.98367691040039, 'tested': 1, 'blocker_entry': 0, 'blocker_margin_yd': 0}
+    498 {'instance_id': 9, 'result': 'gather', 'boss_name': 'The Hoardmonger', 'creatures': 1, 'boss_yd': 162.54339599609375}
+    613 {'instance_id': 9, 'result': 'boss_done', 'alive': True}
+(3, 8, 20, 'Party-0-000000000008', 'log-24460440') (None, None, None) [(608, 853, 'killed', 0)]
+    117 {'instance_id': 8, 'result': 'woken', 'carried': True, 'entry': 241808, 'name': 'Territorial Matriarch', 'spawn_id': 11000551, 'nearest': 'Chavleikah', 'nearest_yd': 33.47234344482422, 'victim': 'Vouteiglelah', 'pull_n': 1, 'x': 4268.97412109375, 'y': -5147.97705078125}
+    117 {'instance_id': 8, 'result': 'woken', 'carried': True, 'entry': 241809, 'name': 'Curious Yearling', 'spawn_id': 11000557, 'nearest': 'Drelbilaeah', 'nearest_yd': 33.86137771606445, 'victim': 'Vouteiglelah', 'pull_n': 1, 'x': 4265.0390625, 'y': -5145.58837890625}
+    117 {'instance_id': 8, 'result': 'woken', 'carried': True, 'entry': 241809, 'name': 'Curious Yearling', 'spawn_id': 11000567, 'nearest': 'Chavleikah', 'nearest_yd': 37.941566467285156, 'victim': 'Vouteiglelah', 'pull_n': 1, 'x': 4266.81396484375, 'y': -5152.38623046875}
+    179 {'instance_id': 8, 'result': 'fits', 'creatures': 3, 'proj_kill_s': 57, 'chance': 0.10953044283734448, 'tank_chance': 0.03377420166999423, 'added_chance': 0.011483674697062463, 'saved_s': 33.275402760410316}
+    442 {'instance_id': 8, 'result': 'boss_opening', 'immune': True, 'in_combat': False, 'yd': 204.60667419433594}
+    560 {'instance_id': 8, 'result': 'stand', 'way_x': 4231.9619140625, 'way_y': -5206.97900390625, 'x': 4231.9619140625, 'y': -5206.97900390625, 'boss_yd': 44.898719787597656, 'tested': 1, 'blocker_entry': 0, 'blocker_margin_yd': 0}
+    560 {'instance_id': 8, 'result': 'gather', 'boss_name': 'The Hoardmonger', 'creatures': 1, 'boss_yd': 186.72166442871094}
+    608 {'instance_id': 8, 'result': 'boss_done', 'alive': True}
+(3, 10, 20, 'Party-0-00000000000A', 'log-27677950') (None, None, None) []
+    385 {'instance_id': 10, 'result': 'fits', 'creatures': 3, 'proj_kill_s': 67.5, 'chance': 0.2150069995936219, 'tank_chance': 0.15173960544147447, 'added_chance': 0.024936429990276787, 'saved_s': 20.532455473902985}
+(3, 15, 20, 'Party-0-00000000000F', 'log-27677950') (None, None, None) []
+    501 {'instance_id': 15, 'result': 'fits', 'creatures': 3, 'proj_kill_s': 74.5, 'chance': 0.2198188313705992, 'tank_chance': 0.15901151172458172, 'added_chance': 0.025896385008528977, 'saved_s': 34.89217238076574}

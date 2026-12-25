@@ -1,0 +1,23 @@
+blood 10 clock 1113 first 15 pull 49 end 240 window 225 (0.74) others 383 | Spirit - [] | deaths [] | slam hits 0 | heals cancelled 0 | stand_cut 0
+blood 15 clock 862 first 15 pull 66 end 247 window 231 (0.76) others 189 | Spirit - [] | deaths [] | slam hits 0 | heals cancelled 0 | stand_cut 0
+blood 20 clock 615 first 15 pull 53 end 262 window 247 (0.81) others 346 | Spirit - [] | deaths [] | slam hits 0 | heals cancelled 0 | stand_cut 0
+blood 25 clock 367 first 15 pull 51 end 295 window 280 (0.92) others 323 | Spirit - [] | deaths [('Nylveinky', 75, 0, 241814)] | slam hits 0 | heals cancelled 0 | stand_cut 0
+log-23320902 11 clock 1058 first 57 pull 65 end 296 window 240 (1.08) others 194 | Spirit - [] | deaths [] | slam hits 0 | heals cancelled 0 | stand_cut 0
+log-23320902 16 clock 811 first 48 pull 126 end 349 window 301 (1.35) others 33 | Spirit [('Creature-0-1-2825-0-245855-00000000C8', 49, 122)] [(11000593, 49)] | deaths [] | slam hits 0 | heals cancelled 3 | stand_cut 0
+log-23320902 21 clock 563 first 54 pull 137 end 360 window 307 (1.38) others 30 | Spirit [('Creature-0-1-2825-0-245855-00000000C8', 55, 133)] [(11000593, 56)] | deaths [] | slam hits 0 | heals cancelled 2 | stand_cut 0
+log-23351536 12 clock 1006 first 131 pull 166 end 369 window 238 (0.87) others 330 | Spirit - [] | deaths [] | slam hits 0 | heals cancelled 0 | stand_cut 0
+log-23351536 17 clock 758 first 247 pull 293 end 501 window 254 (0.92) others 430 | Spirit - [(11000565, 96)] | deaths [] | slam hits 0 | heals cancelled 1 | stand_cut 0
+log-23351536 22 clock 511 first 162 pull 192 end 410 window 248 (0.90) others 385 | Spirit - [] | deaths [] | slam hits 0 | heals cancelled 2 | stand_cut 0
+log-24460440 13 clock 964 first 111 pull 144 end 377 window 266 (1.00) others 541 | Spirit - [] | deaths [] | slam hits 0 | heals cancelled 0 | stand_cut 0
+log-24460440 18 clock 717 first 115 pull 152 end 376 window 261 (0.98) others 516 | Spirit - [] | deaths [] | slam hits 0 | heals cancelled 0 | stand_cut 0
+log-24460440 23 clock 469 first 146 pull 183 end 371 window 225 NO KILL others 578 | Spirit - [] | deaths [('Nyelbilaehx', 288, 1235129, 241812), ('Nyuteiglelhx', 302, 1234734, 241812), ('Nyavleikhx', 316, 1235125, 241812), ('Nyargaesarhx', 355, 1235125, 241812), ('Nyinuhx', 367, 124255, 0)] | slam hits 1 | heals cancelled 0 | stand_cut 0
+log-24953478 14 clock 913 first 56 pull 80 end 288 window 231 (1.05) others 281 | Spirit - [] | deaths [] | slam hits 0 | heals cancelled 0 | stand_cut 0
+log-24953478 19 clock 666 first 56 pull 76 end 294 window 238 (1.08) others 279 | Spirit - [] | deaths [] | slam hits 0 | heals cancelled 0 | stand_cut 0
+log-24953478 24 clock 418 first 56 pull 77 end 287 window 230 (1.04) others 287 | Spirit - [] | deaths [] | slam hits 0 | heals cancelled 0 | stand_cut 0
+
+blood keys 4 window over log median 0.79 worst 0.92 deaths 1 keys with a Spirit 0
+log-23320902 keys 3 window over log median 1.35 worst 1.38 deaths 0 keys with a Spirit 2
+log-23351536 keys 3 window over log median 0.90 worst 0.92 deaths 0 keys with a Spirit 0
+log-24460440 keys 2 window over log median 0.99 worst 1.00 deaths 0 keys with a Spirit 0
+log-24953478 keys 3 window over log median 1.05 worst 1.08 deaths 0 keys with a Spirit 0
+keys done 15 without a death 14

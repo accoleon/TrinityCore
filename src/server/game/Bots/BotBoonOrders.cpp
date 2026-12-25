@@ -34,6 +34,7 @@
 #include "BotPrepOrders.h"
 #include "BotPullApproachOrders.h"
 #include "BotPullerOrders.h"
+#include "BotRecoveryOrders.h"
 #include "BotRotationMgr.h"
 #include "BotSpawnIndex.h"
 #include "BotSteer.h"
@@ -514,8 +515,11 @@ namespace
                         fetcherYd = d;
                     }
                 }
-                fetch = BotDungeonPrepRules::BoonFetchedAlone(BotBoonOrders::OnRoute(puller, run), fetcher != nullptr,
-                    std::hypot(pick->X - puller->GetPositionX(), pick->Y - puller->GetPositionY()), BotDungeonPrepRules::FETCH_YARDS);
+                bool const onRoute = BotBoonOrders::OnRoute(puller, run);
+                float const pullerYd = std::hypot(pick->X - puller->GetPositionX(), pick->Y - puller->GetPositionY());
+                if (BotDungeonPrepRules::BoonLeftOnRoute(onRoute, fetcher != nullptr, pullerYd, BotDungeonPrepRules::FETCH_YARDS))
+                    continue;
+                fetch = BotDungeonPrepRules::BoonFetchedAlone(onRoute, fetcher != nullptr, pullerYd, BotDungeonPrepRules::FETCH_YARDS);
             }
 
             // A member walks there alone only past no living creature: the nearest spawn it reaches so, else the boon is left.
@@ -867,7 +871,8 @@ bool BotBoonOrders::UsedPassing(BotInstanceController& controller, Run const& ru
 
 bool BotBoonOrders::HoldsBot(Player const* bot)
 {
-    if (!bot || !bot->IsAlive() || !bot->GetMap() || !bot->GetMap()->IsDungeon())
+    // A member the recovery holds at its regroup point renews its raid buffs there; the walk to the boon goes on after it.
+    if (!bot || !bot->IsAlive() || !bot->GetMap() || !bot->GetMap()->IsDungeon() || BotRecoveryOrders::Owns(const_cast<Player*>(bot)))
         return false;
     BotControllerRef const controller = BotControllerRef::OfObject(bot);
     if (!controller)

@@ -111,3 +111,38 @@ TEST_CASE("Healer reach: a melee healer thrown out of reach heals from where it 
     CHECK(StandsToHeal({ hurt, tank }, 40.0f, false));
     CHECK(StandsToHeal({ hurt, tank }, 40.0f, true));
 }
+
+TEST_CASE("Healer reach: a healer behind the puller stands for a member that goes down", "[bothealerreach]")
+{
+    Member const well{ .Yd = 25.0f, .HealthPct = 100.0f };
+    Member const hurt{ .Yd = 27.0f, .HealthPct = 50.0f };
+    CHECK_FALSE(StandsOnTheWay({ well }, well, 40.0f, false, false));
+    CHECK(StandsOnTheWay({ well, hurt }, well, 40.0f, false, false));
+    // one that dies of its auras is not left behind, and does not stop the healer while it keeps up
+    CHECK(StandsOnTheWay({ { .Yd = 37.0f, .HealthPct = 90.0f, .Dying = true } }, well, 40.0f, false, false));
+    CHECK(StandsOnTheWay({ { .Yd = 20.0f, .Sees = false, .HealthPct = 90.0f, .Dying = true } }, well, 40.0f, false, false));
+    CHECK_FALSE(StandsOnTheWay({ { .Yd = 20.0f, .HealthPct = 90.0f, .Dying = true } }, well, 40.0f, false, false));
+    CHECK(StandsOnTheWay({ { .Yd = 50.0f, .HealthPct = 90.0f, .Dying = true } }, well, 40.0f, false, false));
+    CHECK_FALSE(StandsOnTheWay({ { .Yd = 65.0f, .HealthPct = 90.0f, .Dying = true } }, well, 40.0f, false, false));
+    CHECK(StandsOnTheWay({ { .HealthPct = 75.0f, .Dying = true } }, well, 40.0f, false, false));
+    CHECK_FALSE(StandsOnTheWay({ { .HealthPct = 75.0f, .Dying = true } }, { .Yd = 50.0f, .HealthPct = 40.0f }, 40.0f, false, true));
+    // the way leads to the puller: a hurt one behind the healer is no reason to go, the hurt puller is
+    CHECK(StandsOnTheWay({ hurt, { .Yd = 45.0f, .HealthPct = 30.0f } }, well, 40.0f, false, false));
+    CHECK_FALSE(StandsOnTheWay({ hurt }, { .Yd = 45.0f, .HealthPct = 60.0f }, 40.0f, false, false));
+}
+
+TEST_CASE("Healer reach: a stand behind the puller ends once it is out of reach and does not begin again at that yard", "[bothealerreach]")
+{
+    Member const hurt{ .Yd = 27.0f, .HealthPct = 50.0f };
+    Member const dying{ .HealthPct = 60.0f, .Dying = true };
+    for (Member const& member : { hurt, dying })
+    {
+        CHECK(StandsOnTheWay({ member }, { .Yd = 39.9f }, 40.0f, true, false));
+        CHECK_FALSE(StandsOnTheWay({ member }, { .Yd = 40.1f }, 40.0f, true, false));
+        CHECK_FALSE(StandsOnTheWay({ member }, { .Yd = 39.9f }, 40.0f, false, false));
+        CHECK(StandsOnTheWay({ member }, { .Yd = 27.0f }, 40.0f, false, false));
+        // a puller that stands for its healer is not lost meanwhile
+        CHECK(StandsOnTheWay({ member }, { .Yd = 55.0f }, 40.0f, false, true));
+        CHECK_FALSE(StandsOnTheWay({ member }, { .Yd = 61.0f }, 40.0f, true, true));
+    }
+}

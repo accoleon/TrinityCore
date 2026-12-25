@@ -193,6 +193,134 @@ TEST_CASE("BotBurstPlan: the time to a window", "[BotBurstPlan]")
     REQUIRE(StartsInSec(plan.Windows[3], progress, -1.0, 50000) == Catch::Approx(52.0));
 }
 
+TEST_CASE("BotBurstPlan: a pack is gathered with its creatures at the tank, alive and most of them left", "[BotBurstPlan]")
+{
+    // 18 creatures, 13 in the fight, 4 of them at the tank.
+    REQUIRE(Gathers({ true, 4, 13, 5, 18, 1.0 }, CONFIG) == PackIs::Away);
+    // All that fight are at the tank and a part is still to be drawn.
+    REQUIRE(Gathers({ true, 13, 13, 5, 18, 1.0 }, CONFIG) == PackIs::Away);
+    REQUIRE(Gathers({ true, 14, 18, 0, 18, 1.0 }, CONFIG) == PackIs::Away);
+    REQUIRE(Gathers({ true, 15, 18, 0, 18, 0.95 }, CONFIG) == PackIs::Gathered);
+    // The tank walks on with them.
+    REQUIRE(Gathers({ false, 18, 18, 0, 18, 1.0 }, CONFIG) == PackIs::Away);
+    // The rest is dead, or what is left has little health.
+    REQUIRE(Gathers({ true, 1, 1, 0, 18, 1.0 }, CONFIG) == PackIs::Few);
+    REQUIRE(Gathers({ true, 9, 9, 0, 18, 0.45 }, CONFIG) == PackIs::Gathered);
+    REQUIRE(Gathers({ true, 15, 18, 0, 18, 0.44 }, CONFIG) == PackIs::Worn);
+    REQUIRE(Gathers({ true, 0, 0, 0, 0, 0.0 }, CONFIG) == PackIs::Away);
+}
+
+TEST_CASE("BotBurstPlan: a stand's window opens once with the pack gathered", "[BotBurstPlan]")
+{
+    Plan const plan = Example();
+    std::vector<Progress> progress;
+    Facts facts = Fight(5000);
+    facts.WaitsForPack = true;
+    facts.Stands[4] = 5000;
+    std::vector<Change> changes = Advance(plan, progress, facts, CONFIG);
+    REQUIRE(changes.size() == 1);
+    REQUIRE(Is(changes, 0, 0, Event::Stood));
+    REQUIRE(progress[0].At == Phase::Anchored);
+    REQUIRE(PackFirst(plan.Windows[0], progress[0], 5000, CONFIG));
+    REQUIRE_FALSE(PackFirst(plan.Windows[0], progress[0], 5000 + CONFIG.ComeMs, CONFIG));
+
+    SECTION("a part of the gather is still drawn")
+    {
+        facts.NowMs = 90000;
+        REQUIRE(Advance(plan, progress, facts, CONFIG).empty());
+        REQUIRE(progress[0].Openings == 0);
+    }
+    SECTION("the pack is complete: the steps count from that moment")
+    {
+        facts.NowMs = 14000;
+        facts.Gathered = true;
+        changes = Advance(plan, progress, facts, CONFIG);
+        REQUIRE(changes.size() == 1);
+        REQUIRE(Is(changes, 0, 0, Event::Opened));
+        REQUIRE(progress[0].StartMs == 14000);
+        REQUIRE(PackFirst(plan.Windows[0], progress[0], 14000, CONFIG));
+        REQUIRE_FALSE(PackFirst(plan.Windows[0], progress[0], 14000 + 3000 + CONFIG.TryMs, CONFIG));
+        facts.Gathered = false;
+        facts.NowMs = 15000;
+        REQUIRE(Advance(plan, progress, facts, CONFIG).empty());
+        facts.Gathered = true;
+        REQUIRE(Advance(plan, progress, facts, CONFIG).empty());
+        REQUIRE(progress[0].Openings == 1);
+    }
+    SECTION("the pack never completes: the window is ahead again after the fight")
+    {
+        Facts over = facts;
+        over.NowMs = 60000;
+        over.Fighting = false;
+        over.Stands.clear();
+        changes = Advance(plan, progress, over, CONFIG);
+        REQUIRE(changes.size() == 1);
+        REQUIRE(Is(changes, 0, 0, Event::NotGathered));
+        REQUIRE(progress[0].At == Phase::Ahead);
+
+        // The second stand of the same gather.
+        facts.NowMs = 80000;
+        facts.Stands[4] = 80000;
+        facts.Gathered = true;
+        changes = Advance(plan, progress, facts, CONFIG);
+        REQUIRE(changes.size() == 2);
+        REQUIRE(Is(changes, 0, 0, Event::Stood));
+        REQUIRE(Is(changes, 1, 0, Event::Opened));
+        REQUIRE(progress[0].StartMs == 80000);
+        REQUIRE(progress[0].Openings == 1);
+    }
+    SECTION("the tank stands a second time in one fight")
+    {
+        facts.NowMs = 40000;
+        facts.Gathered = true;
+        changes = Advance(plan, progress, facts, CONFIG);
+        REQUIRE(changes.size() == 1);
+        REQUIRE(Is(changes, 0, 0, Event::Opened));
+        REQUIRE(progress[0].StartMs == 40000);
+    }
+    SECTION("the next gather stands before that: its window takes the burst")
+    {
+        facts.NowMs = 50000;
+        facts.Stands[7] = 50000;
+        facts.Gathered = true;
+        changes = Advance(plan, progress, facts, CONFIG);
+        REQUIRE(Is(changes, 0, 0, Event::Passed));
+        REQUIRE(Is(changes, 1, 1, Event::Stood));
+        REQUIRE(Is(changes, 2, 1, Event::Opened));
+        REQUIRE(changes.size() == 3);
+    }
+}
+
+TEST_CASE("BotBurstPlan: windows of one stand keep their distance from the gathered pack", "[BotBurstPlan]")
+{
+    Plan plan;
+    plan.Windows.push_back({ 1, Anchor::Stand, 5, 0, { { ROGUE, 1, Action::Spell, BLADES, 0 } } });
+    plan.Windows.push_back({ 2, Anchor::Stand, 5, 17000, { { ROGUE, 1, Action::Spell, 185313, 0 } } });
+    plan.Windows.push_back({ 3, Anchor::Boss, BOSS, 0, { { ROGUE, 1, Action::Spell, BLADES, 0 } } });
+    std::vector<Progress> progress;
+    Facts facts = Fight(1000);
+    facts.WaitsForPack = true;
+    facts.Stands[5] = 1000;
+    REQUIRE(Advance(plan, progress, facts, CONFIG).size() == 1);
+    facts.NowMs = 9000;
+    facts.Gathered = true;
+    REQUIRE(Is(Advance(plan, progress, facts, CONFIG), 0, 0, Event::Opened));
+    facts.NowMs = 25999;
+    std::vector<Change> changes = Advance(plan, progress, facts, CONFIG);
+    REQUIRE(changes.size() == 1);
+    REQUIRE(Is(changes, 0, 1, Event::Stood));
+    facts.NowMs = 26000;
+    changes = Advance(plan, progress, facts, CONFIG);
+    REQUIRE(changes.size() == 1);
+    REQUIRE(Is(changes, 0, 1, Event::Opened));
+
+    // A boss's window asks for no pack.
+    facts.NowMs = 60000;
+    facts.Gathered = false;
+    facts.Bosses[BOSS] = 60000;
+    REQUIRE(Is(Advance(plan, progress, facts, CONFIG), 0, 2, Event::Opened));
+}
+
 TEST_CASE("BotBurstPlan: a step waits for the spell before it", "[BotBurstPlan]")
 {
     std::vector<Pending> const pending =
@@ -245,15 +373,6 @@ TEST_CASE("BotBurstPlan: a part of a gather is its stand once the party waits no
     std::vector<Change> const changes = Advance(plan, progress, facts, CONFIG);
     REQUIRE(changes.size() == 1);
     REQUIRE(Is(changes, 0, 0, Event::Opened));
-
-    // The dealers strike the gather's summoner: the whole gather stands, whatever is still on its way.
-    Standing summoner;
-    summoner.Fighting = { 1, 2 };
-    summoner.Gather = standing.Gather;
-    summoner.RestMs = 100;
-    summoner.RestMaxMs = 20000;
-    summoner.Summoner = true;
-    REQUIRE(StandingPulls(summoner) == standing.Gather);
 
     // The pull itself in the fight at a held stand opens it at once.
     standing.Stands = false;

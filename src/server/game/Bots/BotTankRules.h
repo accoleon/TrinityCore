@@ -65,7 +65,8 @@ namespace BotTankRules
         bool StrikeReady = false;   // it is ready, paid for, in range and in sight
         bool StrikeAway = false;    // it cools down for longer than the puller needs to the pack (`StrikeComesLate`)
         bool FromAfar = false;      // the puller goes no nearer: the way ends out of the creature's notice, or the stand is behind it
-        bool Apart = false;         // a creature that fights only when it is hit stands beside this one: the walk goes on until the taunt or the pull reaches
+        bool Apart = false;         // a creature that fights only when it is hit, or one of another pack in reach of a worn proc, stands beside this one: the walk
+                                    // goes on until the taunt or the pull reaches
     };
     /// The area procs of a strike reach a creature this near the one struck.
     constexpr float APART_YD = 12.0f;

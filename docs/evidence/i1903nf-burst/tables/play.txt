@@ -1,0 +1,20 @@
+21:21:38 restarting the server with Bot.Dungeon.GatherLearn = 0, Bot.Perf.Enable = 1, Bot.AutoLogin.Max = 1
+21:21:56 rev ok: i1903nf runs bd3ea11664c0 (its tree HEAD)
+21:21:57 host load 6.5, longest world tick not measured yet
+21:21:59 staging 12 parties
+21:24:53 ac +20: played to 120 s, forces 88/729, bosses 0
+21:24:53 ag +20: played to 120 s, forces 96/729, bosses 0
+21:24:53 ak +20: played to 120 s, forces 96/729, bosses 0
+21:25:13 aa +20: played to 120 s, forces 47/729, bosses 0
+21:25:13 ae +20: played to 120 s, forces 0/0, bosses 0
+21:25:13 ai +20: played to 120 s, forces 0/0, bosses 0
+21:25:23 ah +20: played to 120 s, forces 68/729, bosses 0
+21:25:23 al +20: played to 120 s, forces 0/0, bosses 0
+21:25:33 ab +20: played to 120 s, forces 106/729, bosses 0
+21:25:33 ad +20: played to 120 s, forces 85/729, bosses 0
+21:25:33 af +20: played to 120 s, forces 106/729, bosses 0
+21:25:33 aj +20: played to 120 s, forces 101/729, bosses 0
+21:25:38 saving the archive and the logs
+21:25:38 saved to /home/accoleon/wowmidnight-runtime/evidence/i1903nf-burst
+next: tools/mplus-run/mplus-run report /home/accoleon/wowmidnight-runtime/evidence/i1903nf-burst/bots-events.sqlite.zst --dungeon den-of-nalorakk --out /home/accoleon/wowmidnight-runtime/evidence/i1903nf-burst/report
+exit 0

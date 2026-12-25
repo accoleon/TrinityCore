@@ -1,0 +1,23 @@
+blood 25 clock 1240 first 140 pull 170 end 366 window 225 (0.74) others 324 | Spirit - [(11000593, 21)] | deaths [] | slam hits 0 | heals cancelled 0 | stand_cut 0
+blood 30 clock 989 first 133 pull 241 end 435 window 302 (0.99) others 0 | Spirit [('Creature-0-1-2825-0-245855-00000000BB', 150, 220)] [(11000593, 20), (11000565, 150)] | deaths [('Braevkb', 303, 1235129, 241812)] | slam hits 1 | heals cancelled 0 | stand_cut 0
+blood 35 clock 742 first 185 pull 213 end 500 window 315 (1.04) others 376 | Spirit [('Creature-0-1-2825-0-245855-00000000BB', 215, 217)] [(11000593, 90), (11000565, 215)] | deaths [('Gelveinkc', 217, 0, 245855)] | slam hits 0 | heals cancelled 1 | stand_cut 0
+blood 40 clock 495 first 139 pull 163 end 367 window 228 (0.75) others 401 | Spirit - [(11000593, 20)] | deaths [] | slam hits 0 | heals cancelled 0 | stand_cut 0
+log-23320902 26 clock 1185 first 117 pull 125 end 683 window 565 (2.53) others 185 | Spirit [('Creature-0-1-2825-0-245855-00000000C8', 20, 118), ('Creature-0-1-2825-0-245855-00000000BB', 393, 437)] [(11000593, 21)] | deaths [('Naevlonja', 222, 1235125, 241812), ('Flarideisja', 227, 1235129, 241812), ('Zelgeikja', 264, 1235125, 241812), ('Drabithja', 300, 1235125, 241812), ('Dekeivlija', 320, 1234734, 241812)] | slam hits 1 | heals cancelled 12 | stand_cut 0
+log-23320902 31 clock 938 first 111 pull 119 end 334 window 223 (1.00) others 191 | Spirit - [(11000593, 22)] | deaths [] | slam hits 0 | heals cancelled 9 | stand_cut 0
+log-23320902 36 clock 691 first 122 pull 131 end 349 window 227 (1.02) others 165 | Spirit - [(11000593, 22)] | deaths [] | slam hits 0 | heals cancelled 8 | stand_cut 0
+log-23351536 27 clock 1133 first 136 pull 183 end 410 window 274 (1.00) others 769 | Spirit - [] | deaths [] | slam hits 0 | heals cancelled 2 | stand_cut 0
+log-23351536 32 clock 886 first 183 pull 301 end 537 window 354 (1.29) others 2 | Spirit - [] | deaths [('Lelflelflogb', 444, 1235129, 241812)] | slam hits 1 | heals cancelled 3 | stand_cut 0
+log-23351536 37 clock 638 first 240 pull 376 end 594 window 354 (1.29) others 236 | Spirit [('Creature-0-1-2825-0-245855-00000000C8', 263, 346)] [(11000565, 71), (11000593, 263)] | deaths [] | slam hits 0 | heals cancelled 5 | stand_cut 0
+log-24460440 28 clock 1092 first 113 pull 252 end 491 window 378 (1.43) others 312 | Spirit [('Creature-0-1-2825-0-245855-00000000C8', 108, 212)] [(11000593, 108)] | deaths [] | slam hits 0 | heals cancelled 0 | stand_cut 0
+log-24460440 33 clock 844 first 431 pull 585 end 829 window 399 (1.51) others 20 | Spirit [('Creature-0-1-2825-0-245855-00000000C8', 430, 563)] [(11000565, 78), (11000593, 431)] | deaths [('Chavleikhb', 476, 1241214, 241814), ('Vouteiglelhb', 607, 1234021, 241812)] | slam hits 1 | heals cancelled 0 | stand_cut 0
+log-24460440 38 clock 597 first 120 pull 281 end 544 window 424 (1.60) others 345 | Spirit [('Creature-0-1-2825-0-245855-00000000C8', 149, 257)] [(11000593, 149)] | deaths [('Krargaesarhc', 299, 1234681, 241812)] | slam hits 0 | heals cancelled 0 | stand_cut 0
+log-24953478 29 clock 1041 first 101 pull 126 end 342 window 241 (1.09) others 248 | Spirit [('Creature-0-1-2825-0-245855-00000000C8', 19, 100)] [(11000593, 20)] | deaths [] | slam hits 0 | heals cancelled 0 | stand_cut 0
+log-24953478 34 clock 793 first 104 pull 129 end 358 window 254 (1.15) others 244 | Spirit [('Creature-0-1-2825-0-245855-00000000C8', 18, 103)] [(11000593, 19)] | deaths [] | slam hits 0 | heals cancelled 0 | stand_cut 0
+log-24953478 39 clock 546 first 109 pull 128 end 337 window 228 (1.03) others 258 | Spirit - [(11000593, 19)] | deaths [] | slam hits 0 | heals cancelled 0 | stand_cut 0
+
+blood keys 4 window over log median 0.87 worst 1.04 deaths 2 keys with a Spirit 2
+log-23320902 keys 3 window over log median 1.02 worst 2.53 deaths 5 keys with a Spirit 1
+log-23351536 keys 3 window over log median 1.29 worst 1.29 deaths 1 keys with a Spirit 1
+log-24460440 keys 3 window over log median 1.51 worst 1.60 deaths 3 keys with a Spirit 3
+log-24953478 keys 3 window over log median 1.09 worst 1.15 deaths 0 keys with a Spirit 2
+keys done 16 without a death 10

@@ -384,6 +384,11 @@ namespace BotGateRules
         double Sec(double yardsPerSec) const { return Yd / (yardsPerSec > 1.0 ? yardsPerSec : 1.0) + FightSec; }
     };
 
+    /// How much longer than projected the fight of a trip lasts whose spawn a creature off the route stands at: it begins with the puller at
+    /// the spawn and the members at spawns of their own.
+    inline constexpr double GUARD_FIGHT = 2.0;
+    constexpr double TripFightSec(double projectedSec, Wakes wakes) { return wakes == Wakes::OffRoute ? projectedSec * GUARD_FIGHT : projectedSec; }
+
     /// Trips this many seconds apart take as long: the projected fights are no more exact.
     inline constexpr double TRIP_EVEN_SEC = 15.0;
 

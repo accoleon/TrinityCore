@@ -151,6 +151,9 @@ namespace BotGroundWalk
         return hasRound ? GroundLeg::Round : heldMs < holdMaxMs || !crossable ? GroundLeg::Hold : GroundLeg::Cross;
     }
 
+    /// The yards of lasting ground a walk crosses: the ground begins \a meetsYd and ends \a exitYd from the walker, who may stand far before it.
+    constexpr float CrossYards(float meetsYd, float exitYd) { return exitYd > meetsYd ? exitYd - meetsYd : 0.0f; }
+
     /// Whether a walk that waits at a rim gives the feet back: it has waited its longest and the ground does not end within reach on its way.
     constexpr bool GivesUp(GroundLeg leg, uint32 heldMs, uint32 holdMaxMs)
     {

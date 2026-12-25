@@ -1,0 +1,155 @@
+== 4 183.4
+  pos [(-3.1, 4309, -5145, 100), (-2.6, 4309, -5145, 99), (-2.0, 4309, -5145, 100), (-1.6, 4309, -5145, 100), (-1.0, 4309, -5145, 100), (-0.6, 4309, -5145, 100), (-0.1, 4309, -5145, 100), (0.5, 4309, -5145, 100)]
+   -2.51 controller/order {'spell': 64843, 'spell_name': 'Divine Hymn', 'reason': '', 'state': 'issued', 'kind': 'group_cooldown'}
+   -2.5 controller/order {'spell': 64843, 'spell_name': 'Divine Hymn', 'reason': '', 'state': 'accepted', 'kind': 'group_cooldown'}
+   -2.29 cooldown/cast {'spell': 58984, 'line': 75}
+   -2.29 facing/controller_end {'why': 'no_target'}
+   -2.17 controller/order {'spell': 0, 'spell_name': '', 'reason': '', 'state': 'issued', 'kind': 'blow'}
+   -1.99 rotation/cast_verified {'spell': 58984, 'target': 'Naevlonad'}
+   -1.28 heal/cast {'spell': 2050, 'target': 'Flarideisad'}
+   -0.98 rotation/cast_verified {'spell': 2050, 'target': 'Flarideisad'}
+   -0.76 controller/order {'spell': 0, 'spell_name': '', 'reason': 'target_gone', 'state': 'expired', 'kind': 'blow'}
+   0.0 controller/order {'spell': 64843, 'spell_name': 'Divine Hymn', 'reason': 'busy', 'state': 'refused', 'kind': 'group_cooldown'}
+   0.01 rotation/cast {'spell': 2061, 'what': 'override'}
+   0.01 heal/cast {'spell': 2061, 'target': 'Flarideisad'}
+== 4 259.7
+  pos [(-3.3, 4149, -5136, 100), (-2.8, 4147, -5134, 99), (-2.3, 4145, -5132, 100), (-1.8, 4145, -5132, 100), (-1.3, 4145, -5132, 100), (-0.8, 4145, -5132, 89), (-0.3, 4145, -5132, 100), (0.2, 4145, -5132, 84), (0.7, 4145, -5132, 89)]
+   -2.94 rotation/cast_unverified {'spell': 33076, 'why': "no aura from the cast's triggered spell on the target", 'target': 'Dekeivliad'}
+   -2.88 controller/order {'spell': 2050, 'spell_name': 'Holy Word: Serenity', 'reason': 'no_outcome', 'state': 'missed', 'kind': 'defensive'}
+   -2.52 controller/order {'spell': 64843, 'spell_name': 'Divine Hymn', 'reason': '', 'state': 'issued', 'kind': 'group_cooldown'}
+   -2.51 controller/order {'spell': 64843, 'spell_name': 'Divine Hymn', 'reason': '', 'state': 'accepted', 'kind': 'group_cooldown'}
+   -1.98 encounter/walk {'why': 'follow'}
+   -1.95 rotation/cast {'spell': 14914, 'what': 'face_hold', 'target': 'Spirit of Hunger'}
+   -0.66 rotation/cast {'spell': 14914, 'what': 'face_hold_end'}
+   -0.66 rotation/cast {'spell': 2061, 'what': 'override'}
+   -0.66 heal/cast {'spell': 2061, 'target': 'Naevlonad'}
+   -0.15 rotation/cast_verified {'spell': 14914, 'target': 'Spirit of Hunger'}
+   0.0 controller/order {'spell': 64843, 'spell_name': 'Divine Hymn', 'reason': 'busy', 'state': 'refused', 'kind': 'group_cooldown'}
+== 10 125.8
+  pos [(-3.3, 4346, -5029, 100), (-2.8, 4343, -5026, 100), (-2.3, 4341, -5024, 100), (-1.8, 4341, -5024, 88), (-1.3, 4341, -5024, 75), (-0.8, 4341, -5024, 100), (-0.3, 4338, -5023, 87), (0.2, 4335, -5022, 93), (0.7, 4334, -5022, 83)]
+   -2.52 controller/order {'spell': 64843, 'spell_name': 'Divine Hymn', 'reason': '', 'state': 'issued', 'kind': 'group_cooldown'}
+   -2.51 controller/order {'spell': 64843, 'spell_name': 'Divine Hymn', 'reason': '', 'state': 'accepted', 'kind': 'group_cooldown'}
+   -2.33 spacing/posture {'what': 'stand_walk_end', 'target': 'Spirit of Hunger'}
+   -2.18 cooldown/cast {'spell': 19236, 'line': 184}
+   -2.18 controller/order {'spell': 0, 'spell_name': '', 'reason': '', 'state': 'issued', 'kind': 'blow'}
+   -1.98 rotation/cast {'spell': 2061, 'what': 'override'}
+   -1.98 heal/cast {'spell': 2061, 'target': 'Naevlonaj'}
+   -1.97 controller/order {'spell': 0, 'spell_name': '', 'reason': '', 'state': 'accepted', 'kind': 'blow'}
+   -1.88 rotation/cast_verified {'spell': 19236, 'target': 'Naevlonaj'}
+   -1.57 controller/order {'spell': 0, 'spell_name': '', 'reason': 'target_gone', 'state': 'expired', 'kind': 'blow'}
+   -0.85 controller/order {'spell': 586, 'spell_name': 'Fade', 'reason': 'own', 'state': 'landed', 'kind': 'defensive'}
+   -0.85 timeline/defensive {'spell': 586, 'spell_name': 'Fade'}
+   -0.82 spacing/posture {'what': 'healer_spot', 'reason': 'lost_sight'}
+   -0.75 controller/order {'spell': 0, 'spell_name': '', 'reason': '', 'state': 'issued', 'kind': 'place'}
+   -0.74 controller/order {'spell': 0, 'spell_name': '', 'reason': '', 'state': 'accepted', 'kind': 'place'}
+   -0.74 avoid/hazard {'what': 'place'}
+   -0.74 steer/leg {'caller': 'place'}
+   -0.74 owner/claim {'caller': 'UpdateCombatHazardAvoidance', 'owner': 'hazard'}
+   -0.64 rotation/cast {'spell': 33076, 'what': 'moving_cast', 'line': 221}
+   -0.17 rotation/cast_verified {'spell': 1262763, 'target': 'Naevlonaj'}
+   -0.17 rotation/cast_verified {'spell': 586, 'target': 'Naevlonaj'}
+   -0.17 rotation/cast_unverified {'spell': 33076, 'why': "no aura from the cast's triggered spell on the target", 'target': 'Dekeivliaj'}
+   0.0 controller/order {'spell': 64843, 'spell_name': 'Divine Hymn', 'reason': 'busy', 'state': 'refused', 'kind': 'group_cooldown'}
+   0.07 controller/order {'spell': 0, 'spell_name': '', 'reason': '', 'state': 'fired', 'kind': 'place'}
+   0.07 owner/release {'why': 'ended', 'caller': 'UpdateCombatHazardAvoidance', 'owner': 'hazard'}
+   0.07 spacing/posture {'what': 'stand_walk_end', 'target': 'Spirit of Hunger'}
+== 10 151.4
+  pos [(-3.4, 4346, -5025, 100), (-2.9, 4346, -5025, 100), (-2.4, 4346, -5025, 100), (-1.9, 4346, -5025, 100), (-1.4, 4346, -5025, 100), (-0.9, 4346, -5025, 79), (-0.4, 4346, -5025, 79), (0.1, 4346, -5025, 100), (0.6, 4346, -5025, 100)]
+   -2.79 rotation/cast_verified {'spell': 585, 'target': 'Spirit of Hunger'}
+   -2.51 controller/order {'spell': 64843, 'spell_name': 'Divine Hymn', 'reason': '', 'state': 'issued', 'kind': 'group_cooldown'}
+   -2.5 controller/order {'spell': 64843, 'spell_name': 'Divine Hymn', 'reason': '', 'state': 'accepted', 'kind': 'group_cooldown'}
+   -2.04 controller/order {'spell': 0, 'spell_name': '', 'reason': '', 'state': 'issued', 'kind': 'blow'}
+   -2.0 controller/order {'spell': 0, 'spell_name': '', 'reason': '', 'state': 'accepted', 'kind': 'blow'}
+   -1.01 spacing/posture {'what': 'ranged', 'target': 'Spirit of Hunger'}
+   0.0 controller/order {'spell': 64843, 'spell_name': 'Divine Hymn', 'reason': 'busy', 'state': 'refused', 'kind': 'group_cooldown'}
+   0.0 rotation/blow_heal {'spell': 1262763, 'what': 'cast', 'target': 'Naevlonaj'}
+== 10 178.4
+  pos [(-3.3, 4333, -5026, 100), (-2.8, 4333, -5026, 100), (-2.3, 4333, -5026, 100), (-1.8, 4333, -5026, 100), (-1.3, 4333, -5026, 100), (-0.8, 4333, -5026, 100), (-0.3, 4333, -5026, 100), (0.2, 4333, -5026, 100), (0.7, 4333, -5026, 100)]
+   -2.6 rotation/blow_heal {'spell': 2050, 'what': 'cast', 'target': 'Zelgeikaj'}
+   -2.52 controller/order {'spell': 64843, 'spell_name': 'Divine Hymn', 'reason': '', 'state': 'issued', 'kind': 'group_cooldown'}
+   -2.51 controller/order {'spell': 64843, 'spell_name': 'Divine Hymn', 'reason': '', 'state': 'accepted', 'kind': 'group_cooldown'}
+   -2.26 controller/order {'spell': 0, 'spell_name': '', 'reason': '', 'state': 'issued', 'kind': 'blow'}
+   -2.26 controller/order {'spell': 0, 'spell_name': '', 'reason': '', 'state': 'issued', 'kind': 'blow'}
+   -2.19 cooldown/cast {'spell': 58984, 'line': 75}
+   -2.19 facing/controller_end {'why': 'no_target'}
+   -1.89 rotation/cast_verified {'spell': 58984, 'target': 'Naevlonaj'}
+   -1.65 controller/order {'spell': 0, 'spell_name': '', 'reason': 'target_gone', 'state': 'expired', 'kind': 'blow'}
+   -1.45 controller/order {'spell': 0, 'spell_name': '', 'reason': 'target_gone', 'state': 'expired', 'kind': 'blow'}
+   -1.34 rotation/cast {'spell': 2061, 'what': 'override'}
+   -1.34 heal/cast {'spell': 2061, 'target': 'Flarideisaj'}
+   -1.29 dispel/ended {'why': 'expire', 'target': 'Naevlonaj'}
+   -0.84 controller/order {'spell': 0, 'spell_name': '', 'reason': 'target_gone', 'state': 'expired', 'kind': 'blow'}
+   -0.21 rotation/cast {'spell': 2061, 'what': 'override'}
+   -0.21 heal/cast {'spell': 2061, 'target': 'Drabithaj'}
+   0.0 controller/order {'spell': 64843, 'spell_name': 'Divine Hymn', 'reason': 'busy', 'state': 'refused', 'kind': 'group_cooldown'}
+== 16 60.2
+  pos [(-3.5, 4307, -5159, 79), (-3.0, 4306, -5161, 99), (-2.5, 4306, -5161, 95), (-2.0, 4306, -5161, 97), (-1.5, 4306, -5161, 100), (-1.0, 4306, -5161, 100), (-0.5, 4305, -5159, 58), (0.0, 4302, -5156, 61), (0.5, 4301, -5156, 49)]
+   -2.55 rotation/cast {'spell': 2061, 'what': 'override'}
+   -2.55 heal/cast {'spell': 2061, 'target': 'Flarideisap'}
+   -2.51 controller/order {'spell': 64843, 'spell_name': 'Divine Hymn', 'reason': '', 'state': 'issued', 'kind': 'group_cooldown'}
+   -2.51 controller/external_wait {'why': 'group_cooldown', 'target': 'Naevlonap'}
+   -2.5 controller/order {'spell': 64843, 'spell_name': 'Divine Hymn', 'reason': '', 'state': 'accepted', 'kind': 'group_cooldown'}
+   -1.7 rotation/cast {'spell': 2061, 'what': 'override'}
+   -1.7 controller/order {'spell': 0, 'spell_name': '', 'reason': '', 'state': 'issued', 'kind': 'blow'}
+   -1.69 controller/order {'spell': 0, 'spell_name': '', 'reason': '', 'state': 'accepted', 'kind': 'blow'}
+   -1.08 controller/order {'spell': 0, 'spell_name': '', 'reason': 'target_gone', 'state': 'expired', 'kind': 'blow'}
+   -0.8 controller/order {'spell': 0, 'spell_name': '', 'reason': '', 'state': 'issued', 'kind': 'place'}
+   -0.8 controller/order {'spell': 0, 'spell_name': '', 'reason': '', 'state': 'accepted', 'kind': 'place'}
+   -0.8 avoid/hazard {'spell': 'Rotten Ground', 'what': 'ground'}
+   -0.8 steer/leg {'caller': 'hazard'}
+   -0.8 owner/claim {'caller': 'UpdateCombatHazardAvoidance', 'owner': 'hazard'}
+   -0.75 rotation/cast_verified {'spell': 1262763, 'target': 'Flarideisap'}
+   -0.67 controller/order {'spell': 0, 'spell_name': '', 'reason': '', 'state': 'issued', 'kind': 'blow'}
+   -0.66 controller/external_wait {'why': 'group_cooldown', 'target': 'Naevlonap'}
+   -0.51 avoid/hazard {'spell': 'Rotten Ground', 'what': 'ground'}
+   -0.47 controller/order {'spell': 88625, 'spell_name': 'Holy Word: Chastise', 'reason': 'range', 'state': 'expired', 'kind': 'burst'}
+   -0.02 controller/order {'spell': 0, 'spell_name': '', 'reason': '', 'state': 'fired', 'kind': 'place'}
+   0.0 controller/order {'spell': 64843, 'spell_name': 'Divine Hymn', 'reason': 'busy', 'state': 'refused', 'kind': 'group_cooldown'}
+   0.06 avoid/hazard {'what': 'clear'}
+   0.06 controller/order {'spell': 0, 'spell_name': '', 'reason': '', 'state': 'landed', 'kind': 'place'}
+   0.06 owner/release {'why': 'ended', 'caller': 'UpdateCombatHazardAvoidance', 'owner': 'hazard'}
+== 16 94.0
+  pos [(-3.3, 4307, -5143, 76), (-2.8, 4307, -5143, 63), (-2.3, 4309, -5144, 65), (-1.8, 4311, -5144, 55), (-1.3, 4314, -5144, 58), (-0.8, 4316, -5144, 44), (-0.3, 4316, -5144, 46), (0.2, 4316, -5144, 55), (0.7, 4316, -5144, 100)]
+   -2.98 controller/order {'spell': 0, 'spell_name': '', 'reason': 'target_gone', 'state': 'expired', 'kind': 'blow'}
+   -2.63 rotation/blow_heal {'spell': 2061, 'what': 'cast', 'target': 'Naevlonap'}
+   -2.62 controller/order {'spell': 0, 'spell_name': '', 'reason': '', 'state': 'issued', 'kind': 'place'}
+   -2.62 controller/order {'spell': 0, 'spell_name': '', 'reason': '', 'state': 'accepted', 'kind': 'place'}
+   -2.62 avoid/hazard {'spell': 'Rotten Ground', 'what': 'ground'}
+   -2.62 avoid/hazard {'spell': 2061, 'what': 'cancel_cast'}
+   -2.62 steer/leg {'caller': 'hazard'}
+   -2.62 owner/claim {'caller': 'UpdateCombatHazardAvoidance', 'owner': 'hazard'}
+   -2.57 controller/order {'spell': 0, 'spell_name': '', 'reason': '', 'state': 'issued', 'kind': 'blow'}
+   -2.51 controller/order {'spell': 64843, 'spell_name': 'Divine Hymn', 'reason': '', 'state': 'issued', 'kind': 'group_cooldown'}
+   -2.51 controller/external_wait {'why': 'group_cooldown', 'target': 'Naevlonap'}
+   -2.5 controller/order {'spell': 64843, 'spell_name': 'Divine Hymn', 'reason': '', 'state': 'accepted', 'kind': 'group_cooldown'}
+   -2.43 rotation/cast {'spell': 33076, 'what': 'moving_cast', 'line': 221}
+   -2.12 rotation/cast_unverified {'spell': 33076, 'why': "no aura from the cast's triggered spell on the target", 'target': 'Dekeivliap'}
+   -1.63 avoid/hazard {'what': 'clear'}
+   -1.63 controller/order {'spell': 0, 'spell_name': '', 'reason': '', 'state': 'landed', 'kind': 'place'}
+   -1.63 owner/release {'why': 'ended', 'caller': 'UpdateCombatHazardAvoidance', 'owner': 'hazard'}
+   -1.63 spacing/posture {'what': 'ranged', 'target': 'Thornclaw Gatherer'}
+   -1.51 controller/order {'spell': 0, 'spell_name': '', 'reason': '', 'state': 'issued', 'kind': 'place'}
+   -1.51 controller/order {'spell': 0, 'spell_name': '', 'reason': '', 'state': 'accepted', 'kind': 'place'}
+   -1.51 avoid/hazard {'spell': 'Rotten Ground', 'what': 'ground'}
+   -1.51 steer/leg {'caller': 'hazard'}
+   -1.51 owner/claim {'caller': 'UpdateCombatHazardAvoidance', 'owner': 'hazard'}
+   -1.17 avoid/hazard {'what': 'clear'}
+   -1.17 controller/order {'spell': 0, 'spell_name': '', 'reason': '', 'state': 'landed', 'kind': 'place'}
+   -1.17 owner/release {'why': 'ended', 'caller': 'UpdateCombatHazardAvoidance', 'owner': 'hazard'}
+   -0.94 heal/cast {'spell': 2061, 'target': 'Naevlonap'}
+   -0.94 controller/order {'spell': 0, 'spell_name': '', 'reason': 'target_gone', 'state': 'expired', 'kind': 'blow'}
+   0.0 controller/order {'spell': 64843, 'spell_name': 'Divine Hymn', 'reason': 'busy', 'state': 'refused', 'kind': 'group_cooldown'}
+== 16 198.3
+  pos [(-3.0, 4148, -5143, 100), (-2.5, 4148, -5143, 100), (-2.0, 4148, -5143, 100), (-1.5, 4148, -5143, 100), (-1.0, 4148, -5143, 100), (-0.5, 4148, -5143, 100), (-0.0, 4148, -5143, 100), (0.5, 4148, -5143, 100)]
+   -2.72 rotation/cast {'spell': 14914, 'what': 'face_hold_end'}
+   -2.52 controller/order {'spell': 64843, 'spell_name': 'Divine Hymn', 'reason': '', 'state': 'issued', 'kind': 'group_cooldown'}
+   -2.51 controller/order {'spell': 64843, 'spell_name': 'Divine Hymn', 'reason': '', 'state': 'accepted', 'kind': 'group_cooldown'}
+   -2.31 cooldown/cast {'spell': 58984, 'line': 75}
+   -2.31 facing/controller_end {'why': 'no_target'}
+   -2.16 rotation/cast_verified {'spell': 14914, 'target': 'Spirit of Hunger'}
+   -2.16 rotation/cast_unverified {'spell': 33076, 'why': "no aura from the cast's triggered spell on the target", 'target': 'Dekeivliap'}
+   -2.0 rotation/cast_verified {'spell': 58984, 'target': 'Naevlonap'}
+   -1.48 rotation/cast {'spell': 2061, 'what': 'override'}
+   -1.48 heal/cast {'spell': 2061, 'target': 'Zelgeikap'}
+   -0.37 heal/cast {'spell': 2061, 'target': 'Drabithap'}
+   0.0 controller/order {'spell': 64843, 'spell_name': 'Divine Hymn', 'reason': 'busy', 'state': 'refused', 'kind': 'group_cooldown'}

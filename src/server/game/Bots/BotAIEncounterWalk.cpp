@@ -25,6 +25,7 @@
 #include "BotPullApproachOrders.h"
 #include "BotPullChainOrders.h"
 #include "BotPullChainRules.h"
+#include "BotPullLead.h"
 #include "BotPaceOrders.h"
 #include "BotTankRules.h"
 #include "BotTankTools.h"
@@ -543,6 +544,12 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
         NoteWalkGate(gate);
         return 0;
     }
+    // The puller of a gather spends none on a creature that is on it: that one follows, and a leap to it leaves the planned way back.
+    if (tank && target && target->GetVictim() == me && sBotDungeonMgr->PullGatherPhase(me) == 1)
+    {
+        NoteWalkGate("gather_follows");
+        return 0;
+    }
     bool const chase = target != nullptr;
     // A walk to the victim is as long as the gap to its melee edge. A speed spell is worth the walk the bot has left on
     // its spline when that is longer (a chase round the victim to its back).
@@ -1013,6 +1020,9 @@ bool BotAI::UseGatherWalkAbility(Player* bot, float x, float y, float z, bool re
 {
     BotAI* const ai = bot ? dynamic_cast<BotAI*>(bot->GetAI()) : nullptr;
     if (!ai || !sBotLfgMgr->IsPartyTank(bot))
+        return false;
+    // Its healer behind has none of the speed: the creatures drawn would part the two.
+    if (!BotPullLead::SpendsSpeed(BotPullApproachOrders::HealerBehindYd(bot)))
         return false;
     uint32 const now = getMSTime();
     if (!ai->_gatherPartySpeedMs || getMSTimeDiff(ai->_gatherPartySpeedMs, now) >= GATHER_PARTY_SPEED_RETRY_MS)

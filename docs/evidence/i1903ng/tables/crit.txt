@@ -1,0 +1,14 @@
+24953478 Druid-Guardian       log 33 before [37, 37, 31] after [32, 36, 39] after +60..+120 [36, 43, 37]
+24953478 Paladin-Holy         log 41 before [33, 38, 40] after [44, 45, 43] after +60..+120 [43, 27, 38]
+24953478 Rogue-Subtlety       log 16 before [13, 17, 16] after [13, 15, 14] after +60..+120 [17, 26, 16]
+24953478 Shaman-Enhancement   log 42 before [38, 42, 42] after [71, 68, 40] after +60..+120 [40, 45, 41]
+24953478 Warrior-Arms         log 74 before [66, 74, 66] after [70, 66, 69] after +60..+120 [55, 56, 56]
+24460440 Mage-Arcane          log 29 before [27, 32, 35] after [31, 36, 34] after +60..+120 [24, 31, 26]
+24460440 Monk-Brewmaster      log 34 before [29, 28, 28] after [30, 28, 30] after +60..+120 [27, 25, 27]
+24460440 Paladin-Holy         log 39 before [45, 39, 40] after [43, 39, 39] after +60..+120 [30, 45, 37]
+24460440 Rogue-Subtlety       log 18 before [19, 18, 16] after [17, 17, 18] after +60..+120 [15, 16, 25]
+24460440 Warlock-Demonology   log 50 before [47, 45, 51] after [47, 44, 46] after +60..+120 [47, 52, 47]
+Mage-Arcane 24460440 ('log', 41, 989) before [('am', 47, 691), ('ac', 46, 519), ('ah', 45, 1066)] 0.7 after [('ac', 49, 810), ('ai', 52, 1054), ('af', 42, 1020)] 1.03
+Mage-Arcane 23351536 ('log', 36, 1233) before [('ab', 22, 733), ('ag', 38, 553), ('al', 37, 840)] 0.59 after [('ab', 54, 641), ('ae', 46, 1002), ('ah', 61, 709)] 0.58
+Shaman-Enhancement 24953478 ('log', 38, 1288) before [('aa', 30, 378), ('ak', 33, 639), ('af', 37, 808)] 0.5 after [('ag', 39, 1376), ('aa', 27, 1196), ('ad', 42, 1435)] 1.07
+Warlock-Demonology 24460440 ('log', 41, 986) before [('am', 46, 1562), ('ac', 44, 1579), ('ah', 46, 1537)] 1.58 after [('ac', 52, 1812), ('ai', 52, 1925), ('af', 46, 1552)] 1.84

@@ -245,11 +245,13 @@ public:
         /// healers like a fresh pull does, once.
         bool HealerHoldReopen = false;
         /// The health of each creature fighting the party and its loss a second (`UpdateLeftover`).
-        struct LeftoverSample { uint64 Health = 0; double Rate = 0.0; uint32 Samples = 0; };
+        struct LeftoverSample
+        {
+            uint64 Health = 0;
+            double Rate = 0.0;
+            uint32 Samples = 0;
+        };
         std::map<ObjectGuid, LeftoverSample> Fighting;   // bot-state: owner Party
-        /// Since when each creature of the dungeon that fights the party does (`NoteFought`).
-        std::map<ObjectGuid, uint32> FoughtSince;   // bot-state: owner Party
-        uint32 FoughtSinceMs = 0;
         uint32 FightingMs = 0;
         /// When the controller last asked whether the next pull fits beside the fight, and until when it does not ask again
         /// after an overlap that found no pull (0: it may).
@@ -490,7 +492,11 @@ private:
         double Chance = -1.0;           // of a death in the one fight; with a boss, until the creatures of the fight are dead
         double Added = -1.0;            // what the one fight adds to the chances of both on their own (`BotGatherCapacity::EitherWay`)
         double SavedSec = 0.0;          // what it saves over both on their own (`BotGatherCapacity::EitherWay`)
-        double FoughtHealth = 0.0;      // what is left of the creatures already fought, in whole creatures
+        double SpareSec = 0.0;          // what the key can spare,
+        double ShareSec = 0.0;          // and the part of it for this pull (`BotGatherSpare`)
+        double FoughtHealth = 0.0;      // what is left of the creatures the party fights, in whole creatures,
+        double FoughtSec = 0.0;         // the second by which they are dead in the projected fight (`BotDungeonPrepRules::FoughtSec`),
+        double ArriveSec = 0.0;         // and the one the puller is at the pull
         float HealerManaNeed = 0.0f;    // the mana the healers begin that boss with (`BotDungeonPrepRules::BossManaNeed`)
         bool Far = false;               // that pack stands too far to be brought to the fight
         std::string Why;                // `route pull:reason` for each one refused, comma separated

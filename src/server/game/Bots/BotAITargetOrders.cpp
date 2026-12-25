@@ -16,6 +16,7 @@
  */
 
 #include "BotAI.h"
+#include "BotBurstOrders.h"
 #include "BotFloor.h"
 #include "BotGateOrders.h"
 #include "BotHazardMgr.h"
@@ -1335,6 +1336,10 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
         }
         for (auto const& [caster, escorts] : stragglers)
             guards.push_back(caster);
+        // While the party bursts on the pack at the tank no damage dealer has a target it would leave that pack for.
+        auto const tankOf = std::find_if(members.begin(), members.end(), [](Player* member) { return member->IsAlive() && sBotLfgMgr->IsPartyTank(member); });
+        Player const* const packTank = tankOf == members.end() ? nullptr : *tankOf;
+        bool const packFirst = packTank && BotBurstOrders::PackFirst(controller, groupGuid);
         if (!policy && killFirst.empty() && !carryBoss && guards.empty() && summoners.empty() && !priorityEnemy && strikes.empty())
             continue;
 
@@ -1709,6 +1714,10 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                     float const yd = member->GetExactDist(unit);
                     bool const summoner = party.Summoner && unit == priorityEnemy;
                     bool const seen = member->IsWithinLOSInMap(unit);
+                    bool const ownSpot = seen && yd - unit->GetCombatReach() <= reachYd;
+                    if (dealer.Role == BotTargetPlan::MemberRole::Dealer && BotTargetPlan::LeavesPack(packFirst,
+                            packTank && packTank->GetExactDist2d(unit) - unit->GetCombatReach() > StandSummonerYards, dealer.Ranged, ownSpot, prison(unit)))
+                        continue;
                     float const kickWalkYd = seen
                         ? BotCasterEscort::KickWalkYd(yd - member->GetCombatReach() - unit->GetCombatReach(), kickYd) : yd;
                     if (Creature* const creature = unit->ToCreature(); creature && stragglers.count(creature))
@@ -1744,7 +1753,7 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                         continue;
                     else if (walkedTo.count(unit->GetGUID()) && yd - unit->GetCombatReach() > reachYd && !wayClear(member, unit))
                         continue;
-                    bool const fromSpot = seen && yd - unit->GetCombatReach() <= reachYd;
+                    bool const fromSpot = ownSpot;
                     // A ranged dealer's walk to a creature away from the stack ends at the first point that sees it.
                     float strikeWalkYd = -1.0f;
                     if (!fromSpot && dealer.Role == BotTargetPlan::MemberRole::Dealer && walkedTo.count(unit->GetGUID()))

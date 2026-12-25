@@ -24,6 +24,7 @@
 #include "BotDungeonMgr.h"
 #include "BotEncounter.h"
 #include "BotPullPlanOrders.h"
+#include "BotRecoveryRules.h"
 #include "BotInstanceController.h"
 #include "BotOrderEmit.h"
 #include "BotTacticPlanner.h"
@@ -249,6 +250,21 @@ bool BotRotationMgr::KeepsFormFromRaising(Player* player)
     return BotBattleResRules::KeepsForm(sBotLfgMgr->IsPartyTank(player) ? BotBattleResRules::Role::Tank : BotBattleResRules::Role::Damage, true, attackers);
 }
 
+bool BotRotationMgr::HealsFirst(Player const* bot) const
+{
+    constexpr float HealReachYards = 40.0f;
+    Group const* const group = bot ? bot->GetGroup() : nullptr;
+    if (!group || bot->IsInCombat() || !bot->GetMap() || !bot->GetMap()->IsDungeon())
+        return false;
+    float lowestPct = 100.0f;
+    for (GroupReference const& reference : group->GetMembers())
+        if (Player const* const member = reference.GetSource(); member && member->IsInWorld() && member->IsAlive()
+            && member->GetMap() == bot->GetMap() && bot->IsWithinDistInMap(member, HealReachYards))
+            lowestPct = std::min(lowestPct, member->GetHealthPct());
+    return lowestPct < BotRecoveryRules::HEAL_FIRST_PCT
+        && BotRecoveryRules::HealsFirst(IsPartyHealer(bot), bot->GetPowerPct(POWER_MANA), lowestPct);
+}
+
 bool BotRotationMgr::TryResurrectPartyMember(Player* bot, bool inCombat)
 {
     if (!sBotConfig->Resurrect.Enabled)
@@ -279,6 +295,10 @@ bool BotRotationMgr::TryResurrectPartyMember(Player* bot, bool inCombat)
             break;
         }
     if (!anyDead)
+        return false;
+
+    // The dead wait for the living: a member low after the fight would die during the cast.
+    if (!inCombat && HealsFirst(bot))
         return false;
 
     float const range = ResurrectRange(bot, inCombat);

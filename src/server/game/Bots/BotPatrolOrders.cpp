@@ -109,6 +109,9 @@ namespace
     /// `WalkHolds` of a walk that goes on while members fight: its longest wait.
     constexpr uint32 WALK_ON_WAIT_MS = 15000;
     constexpr float FETCH_SLOW_SHARE = 0.85f;
+    /// The paces a way back is asked for first: a tank with the pack on it sprints with its own ability, or is slowed and stops to strike.
+    constexpr float BACK_FAST_SHARE = 1.25f;
+    constexpr float BACK_SLOW_SHARE = 0.7f;
     /// The yards a fetch keeps beyond a patrol's aggro reach: its places are planned to the second, a wider berth finds no way beside a walk that
     /// leads along the way back.
     constexpr float FETCH_MARGIN_YD = 1.5f;
@@ -546,7 +549,7 @@ namespace
                     for (Way const& back : pass.Backs)
                     {
                         fetches.push_back({ *way, way->empty() ? 0.0f : drawSec, back, FETCH_PACK_YD, escortYd });
-                        seconds = std::max(seconds, fetches.back().Seconds(slow));
+                        seconds = std::max(seconds, fetches.back().Seconds(way->empty() ? pace * BACK_SLOW_SHARE : slow));
                     }
                 }
                 for (Way const& back : pass.Backs)
@@ -554,13 +557,17 @@ namespace
                 by.clear();
                 patrols = PatrolsBy(tank, run, all, seconds + float(waitSec) + 1.0f, nullptr, FETCH_MARGIN_YD, &by);
             };
+            // The member that went with the tank comes back with it: left at the draw it would walk to the party alone, across the patrol's walk.
+            bool const together = out.empty() && !run.Chain.Escort.IsEmpty();
+            // The members behind the tank where the party goes with it.
+            float const behindYd = together || (run.Chain.PartyPlaceAsked && !run.Chain.PartyPlaceSet) ? FETCH_ESCORT_YD : 0.0f;
             // Free as it is: with the member that goes along when that one is not met either.
             Player const* const escort = !run.Chain.PartyPlaceSet ? nullptr
                 : run.Chain.Escort.IsEmpty() ? (run.Pull.WalkRegroup || out.empty() || run.Chain.EscortLeft ? nullptr : EscortOf(tank))
                 : ObjectAccessor::GetPlayer(*tank, run.Chain.Escort);
             auto const leads = [&](bool goes)
             {
-                if (goes == !run.Chain.Escort.IsEmpty())
+                if (together || goes == !run.Chain.Escort.IsEmpty())
                     return;
                 Player const* const member = goes ? escort : ObjectAccessor::GetPlayer(*tank, run.Chain.Escort);
                 run.Chain.EscortLeft = !goes;
@@ -568,7 +575,7 @@ namespace
                 RunRow("pull", "patrol_escort", member ? member : tank, run.Group, run.InstanceId).Str("result", goes ? "goes" : "leaves").Str("patrols", by).Emit();
             };
             std::vector<Way const*> const own{ &out };
-            if (escort && escort->IsAlive())
+            if (escort && escort->IsAlive() && !together)
             {
                 read(own, FETCH_ESCORT_YD, 0);
                 if (BotPatrolRules::FetchDelay(fetches, patrols, { pace, slow }, 0, sees) == 0)
@@ -577,7 +584,11 @@ namespace
                     return 0;
                 }
             }
-            read(own, 0.0f, maxSec);
+            read(own, behindYd, maxSec);
+            // With the pack drawn: a second at which a way back is free at every pace the tank may walk it.
+            if (out.empty())
+                if (int32 const sec = BotPatrolRules::FetchDelay(fetches, patrols, { pace * BACK_FAST_SHARE, pace, pace * BACK_SLOW_SHARE }, maxSec, sees); sec >= 0)
+                    return sec;
             if (BotPatrolRules::FetchDelay(fetches, patrols, { pace, slow }, 0, sees) == 0)
             {
                 leads(false);
@@ -597,7 +608,7 @@ namespace
                 }
                 for (Way const& way : pass.Outs)
                     outs.push_back(&way);
-                read(outs, 0.0f, maxSec);
+                read(outs, behindYd, maxSec);
             }
             std::size_t walked = 0;
             auto const answer = [&](int32 sec)
@@ -669,10 +680,17 @@ void BotPatrolOrders::PlaceParty(Player* tank, BotDungeonMgr::Run& run, Pass con
             run.Chain.PartyPlace.Relocate(stand.X, stand.Y, stand.Z);
         }
     }
-    RunRow("pull", "patrol_party", tank, run.Group, run.InstanceId).Str("result", place.Set ? "waits" : BotPatrolRules::CrossesWalk(patrols, pass.Out) ? "no_place" : "goes")
+    float const drawYd = place.Set ? run.Chain.PartyPlace.GetExactDist2d(pass.BacksFrom) : -1.0f;
+    bool const parts = BotPatrolRules::PartsParty(drawYd);
+    if (parts)
+    {
+        run.Chain.PartyPlaceSet = false;
+        run.Chain.PartyPlaceYd = run.Chain.PartyPlaceLeftYd = 0.0f;
+    }
+    RunRow("pull", "patrol_party", tank, run.Group, run.InstanceId).Str("result", parts ? "too_far" : place.Set ? "waits" : BotPatrolRules::CrossesWalk(patrols, pass.Out) ? "no_place" : "goes")
         .Str("patrols", by).Real("draw_x", draw.X).Real("draw_y", draw.Y).Real("x", place.At.X).Real("y", place.At.Y)
         .Real("way_yd", place.WayYd)
-        .Real("draw_yd", place.Set ? run.Chain.PartyPlace.GetExactDist2d(pass.BacksFrom) : -1.0f).Emit();
+        .Real("draw_yd", drawYd).Emit();
 }
 
 bool BotPatrolOrders::DrawHolds(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, std::vector<Position> const& ahead, uint32 now,
@@ -720,7 +738,8 @@ bool BotPatrolOrders::DrawHolds(BotInstanceController& controller, Player* tank,
                     run.Pull.WalkLegs[i].Members.empty() ? FETCH_DRAW_YD : FETCH_TURN_YD);
         Pass& pass = controller.PatrolState().Gathers[run.Group];
         std::vector<BotPatrolRules::TrackPoint> way;
-        bool const holds = FetchWaits(pass, tank, run, BotPatrolRules::WayOf(std::move(points)), run.Pull.WalkLegs.back().Members.empty() ? FETCH_DRAW_SEC : FETCH_TURN_SEC,
+        std::vector<BotPatrolRules::TrackPoint> const asked = BotPatrolRules::WayOf(std::move(points));
+        bool holds = FetchWaits(pass, tank, run, asked, run.Pull.WalkLegs.back().Members.empty() ? FETCH_DRAW_SEC : FETCH_TURN_SEC,
             run.Chain.StandPos, "draw", now, FETCH_WAIT_MS, &way);
         for (std::size_t i = 1; !holds && i < way.size(); ++i)
             taken.emplace_back(way[i].X, way[i].Y, way[i].Z);
@@ -777,7 +796,8 @@ Creature* BotPatrolOrders::OverWalk(BotInstanceController& controller, Player* m
 BotPatrolRules::Passing BotPatrolOrders::PassingOn(Player* tank, BotDungeonMgr::Run const& run, std::vector<BotPatrolRules::TrackPoint> const& way, Creature*& by)
 {
     float const pace = std::max(1.0f, BotPaceOrders::FootSpeed(tank));
-    BotPatrolRules::Fetch const fetch{ {}, 0.0f, way, FETCH_PACK_YD, run.Chain.Escort.IsEmpty() ? 0.0f : FETCH_ESCORT_YD };
+    BotPatrolRules::Fetch const fetch{ {}, 0.0f, way, FETCH_PACK_YD,
+        run.Chain.Escort.IsEmpty() && (run.Chain.PartyPlaceSet || !run.Chain.PartyPlaceAsked) ? 0.0f : FETCH_ESCORT_YD };
     std::vector<Creature*> creatures;
     std::vector<BotPatrolRules::Patrol> const patrols = PatrolsBy(tank, run, way, fetch.Seconds(pace * FETCH_SLOW_SHARE) + 1.0f, nullptr, FETCH_MARGIN_YD,
         nullptr, &creatures);

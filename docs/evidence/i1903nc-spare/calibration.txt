@@ -1,0 +1,107 @@
+326 -> 271 ma 86
+ma
+  0-0.1 n 5 expected 0.4 seen 1 deaths 5  wipes(4+) 1
+  0.1-0.2 n 29 expected 4.7 seen 4 deaths 14  wipes(4+) 2
+  0.2-0.3 n 25 expected 6.3 seen 3 deaths 11  wipes(4+) 2
+  0.3-0.4 n 21 expected 7.4 seen 4 deaths 17  wipes(4+) 3
+  0.4-1.1 n 6 expected 3.1 seen 3 deaths 9  wipes(4+) 1
+ma fresh by size
+  0-10 n 19 expected 5.2 seen 3 deaths 5  wipes(4+) 0
+  10-14 n 15 expected 5.0 seen 5 deaths 14  wipes(4+) 2
+  14-18 n 28 expected 4.7 seen 0 deaths 0  wipes(4+) 0
+  18-40 n 10 expected 2.7 seen 1 deaths 5  wipes(4+) 1
+ma beside k
+  1-4 n 5 expected 1.6 seen 1 deaths 6  wipes(4+) 1
+  4-7 n 2 expected 1.1 seen 0 deaths 0  wipes(4+) 0
+  7-10 n 2 expected 0.4 seen 0 deaths 0  wipes(4+) 0
+  10-40 n 5 expected 1.0 seen 5 deaths 26  wipes(4+) 5
+ma beside total
+  9-12 n 2 expected 0.6 seen 1 deaths 6  wipes(4+) 1
+  12-15 n 4 expected 1.6 seen 0 deaths 0  wipes(4+) 0
+  15-18 n 2 expected 0.3 seen 1 deaths 5  wipes(4+) 1
+  18-40 n 6 expected 1.7 seen 4 deaths 21  wipes(4+) 4
+lq3-7
+  0-0.1 n 23 expected 1.0 seen 2 deaths 11  wipes(4+) 1
+  0.1-0.2 n 38 expected 6.0 seen 7 deaths 13  wipes(4+) 1
+  0.2-0.3 n 65 expected 15.5 seen 10 deaths 19  wipes(4+) 1
+  0.3-0.4 n 40 expected 13.9 seen 5 deaths 12  wipes(4+) 1
+  0.4-1.1 n 19 expected 8.6 seen 1 deaths 1  wipes(4+) 0
+lq3-7 fresh by size
+  0-10 n 40 expected 9.0 seen 3 deaths 3  wipes(4+) 0
+  14-18 n 40 expected 10.3 seen 0 deaths 0  wipes(4+) 0
+  18-40 n 1 expected 0.4 seen 0 deaths 0  wipes(4+) 0
+lq3-7 beside k
+  1-4 n 21 expected 4.8 seen 6 deaths 18  wipes(4+) 2
+  4-7 n 43 expected 10.3 seen 7 deaths 18  wipes(4+) 1
+  7-10 n 8 expected 1.8 seen 2 deaths 2  wipes(4+) 0
+  10-40 n 32 expected 8.5 seen 7 deaths 15  wipes(4+) 1
+lq3-7 beside total
+  1-9 n 7 expected 1.4 seen 2 deaths 9  wipes(4+) 1
+  9-12 n 19 expected 1.8 seen 5 deaths 19  wipes(4+) 2
+  12-15 n 21 expected 6.3 seen 6 deaths 13  wipes(4+) 1
+  15-18 n 9 expected 2.2 seen 1 deaths 1  wipes(4+) 0
+  18-40 n 48 expected 13.7 seen 8 deaths 11  wipes(4+) 0
+['i1903ma', 1] blood 25.0,26.0,27.0,28.0 8 + 3 0.36 died 6 83 given t 735
+['i1903ma', 2] log-26019547 10.0,11.0,11.1,12.0,13.0 15 + 13 0.17 died 6 43 given t 74
+['i1903ma', 11] log-26976463 29.0,30.0,31.0,32.0,33.0 11 + 0 0.49 died 5 68 given t 871
+['i1903ma', 4] log-26976463 20.0,21.0,22.0,23.0,24.0,25.0,26.0,27.0, 21 + 0 0.29 died 5 85 given t 706
+['i1903ma', 4] log-26976463 29.0,30.0,31.0,32.0,33.0 11 + 0 0.33 died 5 62 given t 1123
+['i1903ma', 7] log-27263458 26.0,27.0,28.0 6 + 11 0.08 died 5 22 given t 709
+['i1903ma', 9] log-26019547 10.0,11.0,11.1,12.0,13.0 15 + 13 0.33 died 5 40 given t 73
+['i1903ma', 12] log-27177711 26.0,27.0,28.0 6 + 9 0.19 died 0 None given t 817
+['i1903ma', 10] log-26582959 10.0,11.0,12.0,13.0,13.1 15 + 13 0.17 died 5 37 given t 70
+['i1903ma', 3] log-26582959 10.0,11.0,12.0,13.0,13.1 15 + 12 0.28 died 5 53 given t 70
+['i1903lq3', 3] blood 21.0 3 + 17 0.19 died 0 None capacity t 556
+['i1903lq3', 3] blood 23.0,23.1,23.2 6 + 17 0.18 died 2 19 full t 614
+['i1903lq3', 3] blood 25.0,26.0,27.0,28.0 8 + 2 0.22 died 5 149 worth t 749
+['i1903lq3', 2] blood 21.0 3 + 15 0.18 died 0 None capacity t 569
+['i1903lq3', 2] blood 23.0,23.1 6 + 16 0.19 died 1 34 full t 633
+['i1903lq3', 4] blood 24.0 5 + 18 0.18 died 0 None capacity t 558
+['i1903lq3', 4] blood 23.0,23.1 6 + 19 0.23 died 0 None worth t 586
+['i1903lq3', 1] blood 25.0,26.0,27.0,28.0 8 + 13 0.26 died 1 215 worth t 729
+['i1903lq4', 2] blood 6.0,7.0 9 + 9 0.14 died 1 8 full t 72
+['i1903lq4', 2] blood 21.0,22.0 5 + 12 0.21 died 0 None worth t 722
+['i1903lq4', 4] blood 21.0 3 + 17 0.22 died 0 None forced t 556
+['i1903lq4', 4] blood 23.0,23.1 5 + 15 0.22 died 0 None worth t 599
+['i1903lq4', 4] blood 25.0,26.0 4 + 17 0.21 died 2 32 worth t 614
+['i1903lq4', 3] blood 25.0,26.0,27.0,28.0 8 + 11 0.29 died 0 None worth t 665
+['i1903lq5', 1] blood 21.0 3 + 17 0.33 died 0 None forced t 609
+['i1903lq5', 1] blood 23.0,23.1 5 + 14 0.28 died 0 None worth t 654
+['i1903lq5', 1] blood 25.0,26.0 4 + 14 0.26 died 0 None worth t 675
+['i1903lq5', 2] blood 6.0 5 + 5 0.02 died 10 96 capacity t 79
+['i1903lq5', 2] blood 25.0,26.0,27.0 7 + 14 0.56 died 0 None worth t 908
+['i1903lq5', 2] blood 27.0 3 + 10 0.37 died 6 30 forced t 971
+['i1903lq5', 3] blood 21.0,21.1,22.0 6 + 10 0.33 died 0 None worth t 544
+['i1903lq5', 4] blood 21.0,22.0 5 + 12 0.22 died 0 None worth t 549
+['i1903lq5', 4] blood 23.0,24.0,1001.0 11 + 14 0.32 died 0 None worth t 557
+['i1903lq6', 3] blood 21.0,21.1,22.0 6 + 12 0.25 died 0 None worth t 713
+['i1903lq6', 3] blood 23.0,23.1,24.0 11 + 14 0.31 died 1 31 worth t 734
+['i1903lq6', 2] blood 21.0,22.0 5 + 17 0.19 died 0 None full t 572
+['i1903lq6', 2] blood 23.0,23.1 5 + 14 0.1 died 0 None full t 616
+['i1903lq6', 2] blood 26.0,27.0,28.0 6 + 2 0.19 died 6 85 full t 716
+['i1903lq6', 4] blood 21.0,22.0 5 + 17 0.31 died 0 None worth t 618
+['i1903lq6', 4] blood 24.0 5 + 20 0.29 died 0 None forced t 627
+['i1903lq6', 4] blood 23.0,23.1 5 + 14 0.05 died 0 None full t 665
+['i1903lq6', 1] blood 25.0,26.0,27.0,28.0 8 + 13 0.34 died 2 74 worth t 726
+['i1903lq7', 4] blood 21.0,21.1,22.0 6 + 10 0.26 died 0 None worth t 555
+['i1903lq7', 4] blood 23.0,23.1,24.0 9 + 9 0.21 died 0 None worth t 603
+['i1903lq7', 4] blood 25.0,26.0,27.0,28.0 8 + 14 0.41 died 0 None worth t 623
+['i1903lq7', 2] blood 23.0,23.1,24.0 11 + 19 0.42 died 0 None worth t 767
+['i1903lq7', 3] blood 21.0,22.0 5 + 17 0.3 died 0 None worth t 536
+fresh, first gather                        n  34 expected   6.9 seen 0 deaths 0 sets {'ma': (2.6, 0), 'lq': (4.3, 0)}
+fresh, later                               n 119 expected  30.5 seen 12 deaths 27 sets {'ma': (15.1, 9), 'lq': (15.4, 3)}
+fresh later, lust                          n   2 expected   0.4 seen 0 deaths 0 sets {'ma': (0, 0), 'lq': (0.4, 0)}
+fresh later, group ready                   n 119 expected  30.5 seen 12 deaths 27 sets {'ma': (15.1, 9), 'lq': (15.4, 3)}
+fresh later, group not ready               n   0 expected   0.0 seen 0 deaths 0 sets {'ma': (0, 0), 'lq': (0, 0)}
+fresh later, burst>=.67                    n  81 expected  19.2 seen 7 deaths 17 sets {'ma': (9.1, 6), 'lq': (10.1, 1)}
+fresh later, burst<.67                     n  38 expected  11.3 seen 5 deaths 10 sets {'ma': (6.0, 3), 'lq': (5.3, 2)}
+beside, group ready                        n 102 expected  24.6 seen 22 deaths 66 sets {'ma': (2.7, 5), 'lq': (21.9, 17)}
+beside, not                                n  16 expected   4.9 seen 6 deaths 19 sets {'ma': (1.4, 1), 'lq': (3.4, 5)}
+beside, total>22                           n  32 expected   9.8 seen 7 deaths 25 sets {'ma': (1.7, 4), 'lq': (8.2, 3)}
+beside, <=22                               n  86 expected  19.7 seen 21 deaths 60 sets {'ma': (2.5, 2), 'lq': (17.2, 19)}
+route pulls 1-1                            n  34 expected   6.9 seen 0 deaths 0 sets {'ma': (2.6, 0), 'lq': (4.3, 0)}
+route pulls 6-13                           n  58 expected  12.2 seen 11 deaths 37 sets {'ma': (4.8, 5), 'lq': (7.3, 6)}
+route pulls 14-24                          n  82 expected  20.1 seen 7 deaths 12 sets {'ma': (5.8, 1), 'lq': (14.3, 6)}
+route pulls 25-28                          n  32 expected   9.3 seen 15 deaths 45 sets {'ma': (0.9, 2), 'lq': (8.4, 13)}
+route pulls 29-33                          n  52 expected  15.1 seen 6 deaths 17 sets {'ma': (4.5, 6), 'lq': (10.6, 0)}
+route pulls 34-99                          n  13 expected   3.3 seen 1 deaths 1 sets {'ma': (3.3, 1), 'lq': (0, 0)}

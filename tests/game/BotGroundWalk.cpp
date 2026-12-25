@@ -264,6 +264,10 @@ TEST_CASE("A walk at ground goes round it, waits at its rim or crosses it once",
     CHECK(AtGround(false, 5000, 5000, true) == GroundLeg::Cross);
     // an end inside the ground is waited for
     CHECK(AtGround(false, 5000, 5000, false) == GroundLeg::Hold);
+    // Ground 9 yd wide is as crossable from 18 yd off as from its rim.
+    CHECK(CrossYards(18.2f, 26.8f) < 9.0f);
+    CHECK(CrossYards(0.0f, 26.8f) > 20.0f);
+    CHECK(CrossYards(0.4f, 0.0f) == 0.0f);
 }
 
 TEST_CASE("A walk led back into a pool it was turned out of goes round it leg by leg", "[BotGroundWalk]")

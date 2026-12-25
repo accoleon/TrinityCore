@@ -608,6 +608,14 @@ namespace BotPatrolRules
         return {};
     }
 
+    /// Whether a place \a drawYd from where the tank draws the pack leaves it out of its healer's reach there: the party goes with it then, and the
+    /// tank picks a time for the draw at which no patrol meets the members behind it either.
+    constexpr bool PartsParty(float drawYd)
+    {
+        constexpr float HEALER_REACH_YD = 40.0f;
+        return drawYd > HEALER_REACH_YD;
+    }
+
     /// Whether a tank with \a leftYd of its way to the party's place left lets a patrol go by there; before that it walks on.
     constexpr bool HoldsOnWay(float leftYd)
     {

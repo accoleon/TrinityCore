@@ -29,6 +29,7 @@ enum GroupAIFlags
     FLAG_LEADER_ASSISTS_MEMBER = 0x00000002,                                                // The leader aggroes if the member aggroes
     FLAG_MEMBERS_ASSIST_MEMBER = (FLAG_MEMBERS_ASSIST_LEADER | FLAG_LEADER_ASSISTS_MEMBER), // every member will assist if any member is attacked
     FLAG_IDLE_IN_FORMATION     = 0x00000200,                                                // The member will follow the leader when pathing idly
+    FLAG_CALLS_NO_OTHERS       = 0x00000400,                                                // The member calls no creature of another formation or of none when it enters a fight
 };
 
 class Creature;

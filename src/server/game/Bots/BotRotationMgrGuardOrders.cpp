@@ -16,6 +16,7 @@
  */
 
 #include "BotRotationMgr.h"
+#include "BotAuraLoss.h"
 #include "BotBlowHeal.h"
 #include "BotBurstOrders.h"
 #include "BotConsumables.h"
@@ -58,6 +59,15 @@ namespace
     constexpr float MELEE_DEATH_PCT = 60.0f;
     constexpr uint32 LONG_DEFENSIVE_MS = 120000;
     constexpr uint32 LONGEST_DEFENSIVE_MS = 180000;
+    // A defensive that is back this soon answers the damage that already runs; one a bleed takes the member below half its health for is not kept.
+    constexpr uint32 SHORT_DEFENSIVE_MS = 60000;
+    constexpr float SHORT_DEFENSIVE_PCT = 50.0f;
+    // A healer keeps this much of its health past the auras on it: it heals the others with the same casts.
+    constexpr float HEALER_SPARE_PCT = 20.0f;
+    // A member at this much of its health takes little of a heal in before the next hit on it.
+    constexpr float HEALED_PCT = 90.0f;
+    // The healer stands for a death this near.
+    constexpr uint32 STAND_FOR_MS = 5000;
     constexpr uint32 SPELL_SPIRIT_LINK_TOTEM = 98008;
     constexpr uint32 SPELL_ANTI_MAGIC_ZONE = 51052;
 
@@ -102,7 +112,7 @@ namespace
             if (!button || !bot->HasSpell(button->Id))
                 continue;
             SpellInfo const* const info = static_cast<Unit const*>(bot)->GetCastSpellInfo(button).SpellInfo;
-            if (!info || info->IsPassive() || !IsDirectHealingSpell(info) || std::find(heals.begin(), heals.end(), info) != heals.end())
+            if (!info || info->IsPassive() || (!IsDirectHealingSpell(info) && !ScriptHealOf(bot, info)) || std::find(heals.begin(), heals.end(), info) != heals.end())
                 continue;
             if (!bot->GetSpellHistory()->IsReady(info) || (moving && info->CalcCastTime()))
                 continue;
@@ -130,6 +140,8 @@ namespace
     {
         std::vector<HealHit> hits;
         CollectHealEffects(bot, info, target, members, castMs, 0, false, landMs, 1.0f, 0, hits);
+        if (SpellInfo const* const more = ScriptHealOf(bot, info))
+            CollectHealEffects(bot, more, target, members, castMs, 0, false, landMs, 1.0f, 0, hits);
         std::vector<float> amounts(members.size(), 0.0f);
         for (HealHit const& hit : hits)
             for (std::size_t i = 0; i < members.size(); ++i)
@@ -236,6 +248,15 @@ namespace
         return false;
     }
 
+    /// Whether the auras on \a member, whose rest is known, call for its own \a spell now: a short one before they take it below half its health,
+    /// a long one when they would take all of it, or leave a healer too little.
+    bool AurasCallFor(Player* member, uint32 recoveryMs)
+    {
+        float const lowestPct = sBotRotationMgr->AuraLossOf(member).LowestPct;
+        return lowestPct + 1.0f < member->GetHealthPct()
+            && lowestPct <= (recoveryMs <= SHORT_DEFENSIVE_MS ? SHORT_DEFENSIVE_PCT : sBotRotationMgr->IsPartyHealer(member) ? HEALER_SPARE_PCT : 0.0f);
+    }
+
     /// Whether \a bot's cast in progress keeps a member alive or stops an enemy: its own guard does not break it.
     bool CastSaves(Player* bot)
     {
@@ -248,7 +269,11 @@ namespace
                 if (SpellHealsOrShields(info))
                 {
                     Unit* const target = current->m_targets.GetUnitTarget();
-                    if (Dies(target ? target->ToPlayer() : bot))
+                    Player* const healed = target ? target->ToPlayer() : bot;
+                    if (Dies(healed))
+                        return true;
+                    // The order counts this very heal as landed: the member's auras still take it without the heal.
+                    if (healed && healed->IsAlive() && healed->GetHealthPct() < HEALED_PCT && AurasCallFor(healed, SHORT_DEFENSIVE_MS))
                         return true;
                 }
             }
@@ -288,6 +313,14 @@ bool BotRotationMgr::GuardSpellHeld(Player* bot, uint32 spell, Player* saved) co
     // Earth Elemental comes at the moments of the plan that names it, not for a death that is near.
     if (spell == BotRotationDetail::EARTH_ELEMENTAL && BotBurstOrders::GuardNames(bot, spell).value_or(false))
         return true;
+    // The controller ordered it now: that is its moment.
+    if (AssignedGroupCooldown(bot) == spell)
+        return false;
+    SpellInfo const* const own = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE);
+    uint32 const recoveryOfMs = own ? BotRotationDetail::SpellRecoveryMs(own, bot) : 0;
+    bool const onItself = (!saved || saved == bot) && AurasCallFor(bot, recoveryOfMs);
+    if (onItself && recoveryOfMs <= SHORT_DEFENSIVE_MS)
+        return false;
     if (!BotBurstOrders::GuardKeptMs(bot, Action::Spell, spell))
     {
         // A long defensive the party's guard plan does not name is one its reference run did without, and one of three minutes comes at the
@@ -301,12 +334,12 @@ bool BotRotationMgr::GuardSpellHeld(Player* bot, uint32 spell, Player* saved) co
         if (!program)
             return false;
         std::vector<uint32> const own = SelfDeadlySpellsOf(*program);
-        return std::find(own.begin(), own.end(), spell) != own.end() && (!Dies(bot) || CoveredWithout(bot, spell));
+        return std::find(own.begin(), own.end(), spell) != own.end() && ((!onItself && !Dies(bot)) || CoveredWithout(bot, spell));
     }
     std::vector<std::tuple<uint32, uint32, uint32>> raid;
     RaidCooldownsOf(bot, raid);
     if (std::none_of(raid.begin(), raid.end(), [&](auto const& one) { return std::get<0>(one) == spell; }))
-        return !Dies(saved ? saved : bot) || CoveredWithout(saved ? saved : bot, spell);
+        return (!onItself && !Dies(saved ? saved : bot)) || CoveredWithout(saved ? saved : bot, spell);
     if (Group* const group = bot->GetGroup())
         for (GroupReference const& reference : group->GetMembers())
             if (Player* const member = reference.GetSource(); member && member->GetMap() == bot->GetMap() && Dies(member))
@@ -439,7 +472,7 @@ void BotRotationMgr::PlanBlowOrders(BotInstanceController& controller, Map* map)
         {
             // The list may be older than the last heal or hit: the member's health is read now.
             Player* const player = ObjectAccessor::GetPlayer(map, member.Guid);
-            if (!player || !player->IsAlive())
+            if (!player || !player->IsAlive() || player->HasAuraType(SPELL_AURA_SPIRIT_OF_REDEMPTION))
                 continue;
             float const health = float(player->GetHealth());
             auto const strikesIn = [&](BotTimeline::PathEvent const& event) { return event.Kind == 0 && event.Ms > ageMs && Certain(*list, event); };
@@ -495,6 +528,16 @@ void BotRotationMgr::PlanBlowOrders(BotInstanceController& controller, Map* map)
                 for (BotTimeline::PathEvent const& event : member.Events)
                     if (strikesIn(event))
                         beats.push_back({ event.Ms - ageMs, event.Amount });
+                // The rest of the auras on it past what the timeline looks ahead is as certain.
+                std::vector<HostilePeriodicTick> ticks;
+                CollectHostilePeriodicTicks(player, BLOW.DrainMs, ticks);
+                std::vector<std::pair<uint32, float>> later;
+                for (HostilePeriodicTick const& tick : ticks)
+                    BotAuraLoss::Landing({ tick.Amount, tick.FirstMs, uint32(tick.PeriodMs), tick.Ticks, tick.LastShare, tick.LastMs, 0, tick.Taken }, later);
+                std::sort(later.begin(), later.end());
+                for (auto const& [atMs, amount] : later)
+                    if (atMs + ageMs > list->HorizonMs)
+                        beats.push_back({ atMs, amount });
                 std::optional<std::size_t> const last = BotBlowHeal::DrainedBy(health, before.Max, before.Absorb, beats, BLOW);
                 if (!last)
                     continue;
@@ -567,9 +610,17 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
 {
     if (!bot->IsAlive() || !CanAct(bot))
         return false;
+    // The cooldown it was ordered to channel heals every member: no heal of one starts before it.
+    if (BotAI const* const ai = dynamic_cast<BotAI const*>(bot->GetAI()); !casting && ai && ai->StandsForGroupCooldown())
+        return false;
+    if (uint32 const ordered = casting ? 0 : AssignedGroupCooldown(bot))
+        if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(ordered, DIFFICULTY_NONE); info && bot->GetSpellHistory()->IsReady(info))
+            return false;
     uint32 const now = GameTime::GetGameTimeMS();
     std::vector<Player*> members;
     std::vector<float> shorts;
+    std::vector<float> runs;            // the damage a second that runs on each
+    std::vector<uint32> lands;
     uint32 landMs = 0;
     {
         BotControllerRef const controller = BotControllerRef::OfObject(bot);
@@ -589,6 +640,8 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
             members.push_back(member);
             shorts.push_back(order.Blow.Short);
             uint32 const inMs = uint32(BotOrder::Diff(order.Blow.LandMs, now));
+            lands.push_back(inMs);
+            runs.push_back(order.Blow.Spell ? 0.0f : order.Blow.Damage);
             landMs = landMs ? std::min(landMs, inMs) : inMs;
         }
         for (uint64 const id : issued)
@@ -608,7 +661,17 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
         {
             if (shorts[i] <= 0.0f || (members[i] != bot && (!bot->IsWithinDistInMap(members[i], info->GetMaxRange(true, bot)) || !bot->IsWithinLOSInMap(members[i]))))
                 continue;
-            heals.push_back({ info->Id, i, castMs, HealAmounts(bot, info, members[i], members, castMs, landMs) });
+            std::vector<float> amounts = HealAmounts(bot, info, members[i], members, castMs, landMs);
+            for (std::size_t k = 0; k < amounts.size(); ++k)
+                if (runs[k] > 0.0f || members[k]->GetHealthPct() >= HEALED_PCT)
+                {
+                    float const full = amounts[k];
+                    amounts[k] = BotBlowHeal::TakenIn(full, float(members[k]->GetHealth()), float(members[k]->GetMaxHealth()), runs[k], castMs);
+                    if (BotBlowHeal::Wasted(amounts[k], full, lands[k], BLOW)
+                        || BotBlowHeal::WaitsForLoss(float(members[k]->GetHealth()), float(members[k]->GetMaxHealth()), castMs, lands[k], BLOW))
+                        amounts[k] = 0.0f;
+                }
+            heals.push_back({ info->Id, i, castMs, std::move(amounts) });
             fastestMs = std::min(fastestMs, castMs);
         }
     }
@@ -630,13 +693,26 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
     }
 
     std::size_t const self = std::size_t(std::find(members.begin(), members.end(), bot) - members.begin());
-    while (std::optional<std::size_t> const best = BotBlowHeal::Pick(shorts, heals, landMs, BLOW, self))
+    std::vector<bool> const first = BotBlowHeal::FirstOf(lands, BLOW);
+    std::vector<float> firstShorts = shorts;
+    for (std::size_t i = 0; i < firstShorts.size(); ++i)
+        if (!first[i])
+            firstShorts[i] = 0.0f;
+    while (!heals.empty())
     {
+        std::optional<std::size_t> best = BotBlowHeal::Pick(firstShorts, heals, landMs, BLOW, self);
+        // Nothing helps the first ones: the later ones are healed meanwhile.
+        if (!best)
+            best = BotBlowHeal::Pick(shorts, heals, *std::max_element(lands.begin(), lands.end()), BLOW, self);
+        if (!best)
+            break;
         BotBlowHeal::Heal const heal = heals[*best];
         SpellInfo const* const info = sSpellMgr->GetSpellInfo(heal.Spell, DIFFICULTY_NONE);
         // It waits for the global cooldown: another cast now would take the heal's time.
         if (bot->GetSpellHistory()->HasGlobalCooldown(info))
             return true;
+        // An instant heal lands within the cast: the row shows the health it was ordered at.
+        float const orderedPct = members[heal.Target]->GetHealthPct();
         SpellCastResult result;
         {
             BotCastSiteScope const castSite(BotCastSite::Rotation);
@@ -646,7 +722,7 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
         {
             BotEvent("Combat", "rotation", "blow_heal").Bot(bot).Str("what", "cast").UInt("spell", heal.Spell).Str("target", members[heal.Target]->GetName())
                 .UInt("cast_ms", heal.CastMs).UInt("land_in_ms", landMs).Real("short", shorts[heal.Target]).Real("heals", heal.Amounts[heal.Target])
-                .Real("hp_pct", members[heal.Target]->GetHealthPct()).Emit();
+                .Real("hp_pct", orderedPct).Emit();
             return true;
         }
         std::erase_if(heals, [&](BotBlowHeal::Heal const& one) { return one.Spell == heal.Spell && one.Target == heal.Target; });
@@ -661,7 +737,7 @@ bool BotRotationMgr::HealsForLife(Player const* bot) const
         return false;
     uint32 const now = GameTime::GetGameTimeMS();
     for (BotOrder::Order const& order : controller->OrderBoard().Of(BotOrder::OrderKind::Blow))
-        if (order.Bot == bot->GetGUID() && BotOrder::IsUnfired(order.State) && BotOrder::After(order.Blow.LandMs, now) && order.Blow.Short > 0.0f)
+        if (order.Bot == bot->GetGUID() && BotOrder::IsUnfired(order.State) && BotOrder::After(order.Blow.LandMs, now) && BotOrder::Diff(order.Blow.LandMs, now) <= int64(STAND_FOR_MS) && order.Blow.Short > 0.0f)
             if (Player const* const member = ObjectAccessor::GetPlayer(*bot, order.Target); member && member->IsAlive()
                 && (member == bot || (bot->IsWithinDistInMap(member, 40.0f) && bot->IsWithinLOSInMap(member))))
                 return true;

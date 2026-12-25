@@ -641,6 +641,30 @@ bool BotAI::StandsToHeal(Unit* target, bool inReach)
     return _standsToHeal;
 }
 
+bool BotAI::StandsToHealOnTheWay(Player* puller)
+{
+    bool const standing = _standsOnTheWay;
+    _standsOnTheWay = false;
+    Group const* const group = me->GetGroup();
+    if (!group || !puller || !me->IsInCombat() || !sBotRotationMgr->IsPartyHealer(me))
+        return false;
+    auto const read = [this](Player* member)
+    {
+        return BotHealerReach::Member{ .Yd = me->GetExactDist(member), .Sees = member == me || me->IsWithinLOSInMap(member), .HealthPct = member->GetHealthPct(),
+            .Dying = sBotRotationMgr->AuraLossOf(member).LowestPct <= BotHealerReach::DYING_PCT };
+    };
+    std::vector<BotHealerReach::Member> members;
+    for (GroupReference const& reference : group->GetMembers())
+        if (Player* const member = reference.GetSource(); member && member != puller && member->IsInWorld() && member->IsAlive() && member->GetMap() == me->GetMap())
+            members.push_back(read(member));
+    _standsOnTheWay = BotHealerReach::StandsOnTheWay(members, read(puller), sBotRotationMgr->HealRange(me), standing,
+        BotPullApproachOrders::StandsForHealer(puller));
+    if (_standsOnTheWay != standing)
+        BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", _standsOnTheWay ? "way_heal_stand" : "way_heal_stand_end")
+            .Str("target", puller->GetName()).Real("distance", me->GetExactDist(puller)).Emit();
+    return _standsOnTheWay;
+}
+
 bool BotAI::UpdateMeleeDrySpot(Unit* target, float wantRel, bool isTank)
 {
     if (!sBotConfig->Avoid.Hazards || me->IsImmuneToEnvironmentalDamage() || me->GetTransport()

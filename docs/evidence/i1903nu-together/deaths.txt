@@ -1,0 +1,25 @@
+deaths before 260 s: 4 | logged routes 4 | blood 0
+keys with every member dead at once: none
+by key: blood/af=0 blood/al=0 blood/ar=0 log-23320902/ad=0 log-23320902/aj=0 log-23320902/ap=0 log-23351536/ab=2 log-23351536/ah=2 log-23351536/an=0 log-24460440/ac=0 log-24460440/ai=0 log-24460440/ao=0 log-24953478/aa=0 log-24953478/ag=0 log-24953478/am=0 log-27677950/ae=0 log-27677950/ak=0 log-27677950/aq=0
+log-23351536  ab  153.4 Subtlety           | Feast of Misery (Spirit of Hunger) 81 | absorbed 0 | got up since the death before 0
+log-23351536  ab  218.2 Arms               | Razor Dive (Keen-Eyed Striker) 95; Feast of Misery (Spirit of Hunger) 51; Rotten Supplies (Thornclaw Gatherer) 15; Rune of Void-Tainted Shell (Shaebraethab) 1 | absorbed 8 | got up since the death before 1
+log-23351536  ah  151.9 Arcane             | Razor Dive (Keen-Eyed Striker) 117; Feast of Misery (Spirit of Hunger) 69 | absorbed 1 | got up since the death before 0
+log-23351536  ah  155.3 Restoration Shaman | Razor Dive (Keen-Eyed Striker) 90; Feast of Misery (Spirit of Hunger) 33 | absorbed 0 | got up since the death before 0
+
+## healer, casts, defensives
+log-23351536  ab  153.4 Subtlety
+    healer: -8 s: victim 27 yd tank 28 yd | -4 s: victim 22 yd tank 25 yd | -0 s: victim 13 yd tank 17 yd
+    cast: nothing
+    own ready: none; standing: none; on cooldown: 3; externals ready: none
+log-23351536  ab  218.2 Arms
+    healer: -8 s: victim 16 yd tank 16 yd | -4 s: victim 17 yd tank 16 yd | -0 s: victim 17 yd tank 16 yd
+    cast: -2.4 Spirit Link Totem>-, -1.1 Nature's Swiftness>-
+    own ready: none; standing: none; on cooldown: 1; externals ready: none
+log-23351536  ah  151.9 Arcane
+    healer: -8 s: victim  5 yd tank 14 yd | -4 s: victim  2 yd tank 14 yd | -0 s: victim  2 yd tank 14 yd
+    cast: -7.5 Chain Heal>victim, -7.5 Riptide>victim
+    own ready: Prismatic Barrier; standing: none; on cooldown: 1; externals ready: none
+log-23351536  ah  155.3 Restoration Shaman (the healer)
+    healer: -8 s: victim  0 yd tank 14 yd | -4 s: victim  0 yd tank 14 yd | -0 s: victim  0 yd tank 14 yd
+    cast: nothing
+    own ready: none; standing: none; on cooldown: 1; externals ready: none

@@ -1,0 +1,30 @@
+win.sqlite aa 14.6 rotation {"spell": 114051, "target_entry": 241813, "site": "BotRotationMgrDsl.cpp:1797", "why": "the core applied nothing measurable (no health change and no aura)", "hp_from": 18341216, "hp_to": 18341216, "read_ms": 302, "deferrals": 0}
+win.sqlite aa 14.6 cooldown {"spell": 114051, "line": 230, "haste": false, "opener": false, "cooldown_ms": 180000, "encounter": false, "in_combat": true, "target_entry": 241813, "victim_entry": 241813}
+  casts to 16 s: [(9.1, 2645, 'walk'), (13.4, 470057, 'rotation'), (14.6, 114051, 'rotation'), (14.6, 114051, 'cooldown'), (15.9, 187874, 'rotation')]
+  order 42.5 issued   None
+  order 42.7 accepted   None
+  order 46.8 refused cooldown  None
+win.sqlite ae 15.1 rotation {"spell": 114051, "target_entry": 241813, "target": "Thornclaw Gatherer", "hp_from": 18238625, "hp_to": 18232509, "aura": false, "heal_landed": false, "site": "BotRotationMgrDsl.cpp:1797", "cast_distance": 10.749242782592773, "read_distance": 6.917470455169678, "deferrals": 0, "deferred_by": "", "read_ms": 302, "power_before": 2
+win.sqlite ae 15.1 cooldown {"spell": 114051, "line": 230, "haste": false, "opener": false, "cooldown_ms": 180000, "encounter": false, "in_combat": true, "target_entry": 241813, "victim_entry": 241813}
+  casts to 16 s: [(9.1, 2645, 'walk'), (13.9, 470057, 'rotation'), (13.9, 58875, 'walk'), (15.1, 114051, 'rotation'), (15.1, 114051, 'cooldown'), (16.4, 187874, 'rotation')]
+  order 48.7 issued   None
+  order 48.8 accepted   None
+  order 52.9 refused cooldown  None
+win.sqlite ai 14.2 cooldown {"spell": 114051, "line": 230, "haste": false, "opener": false, "cooldown_ms": 180000, "encounter": false, "in_combat": true, "target_entry": 241813, "victim_entry": 241813}
+win.sqlite ai 14.2 rotation {"spell": 114051, "target_entry": 241813, "target": "Thornclaw Gatherer", "hp_from": 18379943, "hp_to": 18350060, "aura": false, "heal_landed": false, "site": "BotRotationMgrDsl.cpp:1797", "cast_distance": 12.005281448364258, "read_distance": 8.03722858428955, "deferrals": 0, "deferred_by": "", "read_ms": 310, "power_before": 25
+  casts to 16 s: [(8.9, 2645, 'walk'), (13.0, 470057, 'rotation'), (14.2, 114051, 'cooldown'), (14.2, 114051, 'rotation'), (15.5, 187874, 'rotation')]
+  order 45.3 issued   None
+  order 45.4 accepted   None
+  order 49.6 refused cooldown  None
+nd.sqlite aa 14.9 rotation {"spell": 114051, "target_entry": 241813, "target": "Thornclaw Gatherer", "hp_from": 18435557, "hp_to": 18406330, "aura": false, "heal_landed": false, "site": "BotRotationMgrDsl.cpp:1797", "cast_distance": 16.21656608581543, "read_distance": 12.342350959777832, "deferrals": 0, "deferred_by": "", "read_ms": 300, "power_before": 2
+nd.sqlite aa 14.9 cooldown {"spell": 114051, "line": 230, "haste": false, "opener": false, "cooldown_ms": 180000, "encounter": false, "in_combat": true, "target_entry": 241813, "victim_entry": 241813}
+nd.sqlite af 14.2 cooldown {"spell": 114051, "line": 230, "haste": false, "opener": false, "cooldown_ms": 180000, "encounter": false, "in_combat": true, "target_entry": 241813, "victim_entry": 241813}
+nd.sqlite af 14.2 rotation {"spell": 114051, "target_entry": 241813, "target": "Thornclaw Gatherer", "hp_from": 18193094, "hp_to": 18162076, "aura": false, "heal_landed": false, "site": "BotRotationMgrDsl.cpp:1797", "cast_distance": 10.979422569274902, "read_distance": 7.161540508270264, "deferrals": 0, "deferred_by": "", "read_ms": 300, "power_before": 2
+nd.sqlite ak 15.2 rotation {"spell": 114051, "target_entry": 241813, "target": "Thornclaw Gatherer", "hp_from": 18433817, "hp_to": 18379731, "aura": false, "heal_landed": false, "site": "BotRotationMgrDsl.cpp:1797", "cast_distance": 7.174469470977783, "read_distance": 3.0109081268310547, "deferrals": 0, "deferred_by": "", "read_ms": 310, "power_before": 2
+nd.sqlite ak 15.2 cooldown {"spell": 114051, "line": 230, "haste": false, "opener": false, "cooldown_ms": 180000, "encounter": false, "in_combat": true, "target_entry": 241813, "victim_entry": 241813}
+nf.sqlite aa 15.1 rotation {"spell": 114051, "target_entry": 241813, "target": "Thornclaw Gatherer", "hp_from": 18245323, "hp_to": 18141851, "aura": false, "heal_landed": false, "site": "BotRotationMgrDsl.cpp:1797", "cast_distance": 7.16795015335083, "read_distance": 1.9910808801651, "deferrals": 0, "deferred_by": "", "read_ms": 429, "power_before": 25000
+nf.sqlite aa 15.1 cooldown {"spell": 114051, "line": 230, "haste": false, "opener": false, "cooldown_ms": 180000, "encounter": false, "in_combat": true, "target_entry": 241813, "victim_entry": 241813}
+nf.sqlite ae 14.6 rotation {"spell": 114051, "target_entry": 241813, "site": "BotRotationMgrDsl.cpp:1797", "why": "the core applied nothing measurable (no health change and no aura)", "hp_from": 18211535, "hp_to": 18211535, "read_ms": 305, "deferrals": 0}
+nf.sqlite ae 14.6 cooldown {"spell": 114051, "line": 230, "haste": false, "opener": false, "cooldown_ms": 180000, "encounter": false, "in_combat": true, "target_entry": 241813, "victim_entry": 241813}
+nf.sqlite ai 14.8 rotation {"spell": 114051, "target_entry": 241813, "target": "Thornclaw Gatherer", "hp_from": 18308832, "hp_to": 18264594, "aura": false, "heal_landed": false, "site": "BotRotationMgrDsl.cpp:1797", "cast_distance": 9.714035034179688, "read_distance": 5.708780765533447, "deferrals": 0, "deferred_by": "", "read_ms": 310, "power_before": 25
+nf.sqlite ai 14.8 cooldown {"spell": 114051, "line": 230, "haste": false, "opener": false, "cooldown_ms": 180000, "encounter": false, "in_combat": true, "target_entry": 241813, "victim_entry": 241813}

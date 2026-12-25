@@ -37,6 +37,7 @@
 #include "ObjectAccessor.h"
 #include "Player.h"
 #include "SpellAuraEffects.h"
+#include "SpellDamageRules.h"
 #include "SpellHistory.h"
 #include "SpellMgr.h"
 #include "SpellScript.h"
@@ -202,6 +203,17 @@ enum ShamanSpells
     SPELL_SHAMAN_STORMWEAVER_PVP_TALENT         = 410673,
     SPELL_SHAMAN_STORMWEAVER_PVP_TALENT_BUFF    = 410681,
     SPELL_SHAMAN_T29_2P_ELEMENTAL_DAMAGE_BUFF   = 394651,
+    SPELL_SHAMAN_ARC_DISCHARGE                  = 455096,
+    SPELL_SHAMAN_ARC_DISCHARGE_BUFF             = 470532,
+    SPELL_SHAMAN_CONDUCTIVE_ENERGY              = 455123,
+    SPELL_SHAMAN_LIGHTNING_ROD_DEBUFF           = 197209,
+    SPELL_SHAMAN_LIGHTNING_ROD_DAMAGE           = 197568,
+    SPELL_SHAMAN_LIGHTNING_STRIKES              = 384450,
+    SPELL_SHAMAN_LIGHTNING_STRIKES_BUFF         = 384451,
+    SPELL_SHAMAN_SUPERCHARGE                    = 455110,
+    SPELL_SHAMAN_THUNDER_CAPACITOR              = 1262635,
+    SPELL_SHAMAN_UNLIMITED_POWER                = 454391,
+    SPELL_SHAMAN_UNLIMITED_POWER_HASTE          = 454394,
     SPELL_SHAMAN_TEMPEST                        = 452201,
     SPELL_SHAMAN_TEMPEST_OVERRIDE               = 454015,
     SPELL_SHAMAN_TEMPEST_TALENT                 = 454009,
@@ -494,7 +506,11 @@ struct spell_sha_maelstrom_weapon_base
 {
     static bool Validate();
     static void GenerateMaelstromWeapon(Unit* shaman, int32 stacks);
+    // Spends up to stacks Maelstrom Weapon. Without a consuming spell it is a Lightning Bolt, Chain Lightning or Tempest that Thorim's Invocation discharged.
     static void ConsumeMaelstromWeapon(Unit* shaman, Aura* maelstromWeaponVisibleAura, int32 stacks, Spell const* consumingSpell = nullptr);
+
+private:
+    static void RemoveConsumedStacks(Unit* shaman, Aura* maelstromWeaponVisibleAura, int32 stacks, Spell const* consumingSpell);
 };
 
 class WindfuryProcEvent : public BasicEvent
@@ -986,6 +1002,8 @@ class spell_sha_crash_lightning_discharge : public SpellScript
     void ScaleByApplications(SpellEffectInfo const& /*effectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
     {
         pctMod *= float(std::max(*std::any_cast<int32>(&GetSpell()->m_customArg), 1));
+        // "split between up to 5 enemies in front of you"
+        pctMod /= float(std::max<int64>(GetUnitTargetCountForEffect(EFFECT_0), 1));
     }
 
     void Register() override
@@ -3332,7 +3350,68 @@ static void RollTempestUpgrade(Unit* shaman, int32 spent, SpellEffIndex chanceEf
     }
 }
 
+// 384450 - Lightning Strikes: counts the Maelstrom Weapon spent since the last buff
+class spell_sha_lightning_strikes : public AuraScript
+{
+    void Register() override { }
+
+public:
+    int32 Spent = 0;
+};
+
 void spell_sha_maelstrom_weapon_base::ConsumeMaelstromWeapon(Unit* shaman, Aura* maelstromWeaponVisibleAura, int32 stacks, Spell const* consumingSpell)
+{
+    int32 const consumed = std::min<int32>(stacks, maelstromWeaponVisibleAura->GetStackAmount());
+    uint32 const consumingId = consumingSpell ? consumingSpell->GetSpellInfo()->Id : 0;
+    RemoveConsumedStacks(shaman, maelstromWeaponVisibleAura, stacks, consumingSpell);
+    if (consumed <= 0)
+        return;
+
+    // Lightning Strikes: every effect 1 stacks spent empower the next Stormstrike or Lava Lash
+    if (Aura* lightningStrikes = shaman->GetAura(SPELL_SHAMAN_LIGHTNING_STRIKES))
+        if (AuraEffect const* threshold = lightningStrikes->GetEffect(EFFECT_1))
+            if (spell_sha_lightning_strikes* counter = lightningStrikes->GetScript<spell_sha_lightning_strikes>())
+            {
+                counter->Spent += consumed;
+                if (threshold->GetAmountAsInt() > 0 && counter->Spent >= threshold->GetAmountAsInt())
+                {
+                    counter->Spent -= threshold->GetAmountAsInt();
+                    shaman->CastSpell(shaman, SPELL_SHAMAN_LIGHTNING_STRIKES_BUFF, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+                }
+            }
+
+    // Unlimited Power: each spend is one application of the haste, which runs for its own duration
+    if (shaman->HasAura(SPELL_SHAMAN_UNLIMITED_POWER))
+    {
+        shaman->CastSpell(shaman, SPELL_SHAMAN_UNLIMITED_POWER_HASTE, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+        if (Aura const* haste = shaman->GetAura(SPELL_SHAMAN_UNLIMITED_POWER_HASTE))
+            if (haste->GetStackAmount() > 1)
+                shaman->m_Events.AddEventAtOffset([shaman]()
+                {
+                    if (Aura* running = shaman->GetAura(SPELL_SHAMAN_UNLIMITED_POWER_HASTE))
+                        if (running->GetStackAmount() > 1)
+                            running->ModStackAmount(-1);
+                }, Milliseconds(haste->GetMaxDuration()));
+    }
+
+    // Supercharge and Thunder Capacitor pay Maelstrom Weapon back for a Lightning Bolt, Chain Lightning or Tempest
+    if (consumingId && consumingId != SPELL_SHAMAN_LIGHTNING_BOLT && consumingId != SPELL_SHAMAN_CHAIN_LIGHTNING && consumingId != SPELL_SHAMAN_TEMPEST)
+        return;
+
+    int32 refund = 0;
+    if (Aura const* supercharge = shaman->GetAura(SPELL_SHAMAN_SUPERCHARGE))
+        if (AuraEffect const* chance = supercharge->GetEffect(EFFECT_1))
+            if (AuraEffect const* amount = supercharge->GetEffect(EFFECT_2))
+                if (roll_chance(chance->GetAmount()))
+                    refund += amount->GetAmountAsInt();
+    if (AuraEffect const* thunderCapacitor = shaman->GetAuraEffect(SPELL_SHAMAN_THUNDER_CAPACITOR, EFFECT_1))
+        if (roll_chance(thunderCapacitor->GetAmount()))
+            refund += consumed;
+    if (refund > 0)
+        shaman->m_Events.AddEventAtOffset([shaman, refund]() { GenerateMaelstromWeapon(shaman, refund); }, 1ms);
+}
+
+void spell_sha_maelstrom_weapon_base::RemoveConsumedStacks(Unit* shaman, Aura* maelstromWeaponVisibleAura, int32 stacks, Spell const* consumingSpell)
 {
     if (AuraEffect const* stormweaver = shaman->GetAuraEffect(SPELL_SHAMAN_STORMWEAVER_PVP_TALENT, EFFECT_0))
     {
@@ -4361,7 +4440,9 @@ static void DischargeThorimsInvocation(Unit* caster, Unit* target, Spell const* 
     if (!spellIdHolder)
         return;
 
-    auto [spellInfo, triggerFlags] = caster->GetCastSpellInfo(sSpellMgr->GetSpellInfo(spellIdHolder->SpellIdToTrigger, triggeringSpell->GetCastDifficulty()));
+    // a Tempest that is up is discharged first, whichever of the two the shaman used last
+    uint32 const dischargedSpell = caster->HasAura(SPELL_SHAMAN_TEMPEST_OVERRIDE) ? uint32(SPELL_SHAMAN_LIGHTNING_BOLT) : spellIdHolder->SpellIdToTrigger;
+    auto [spellInfo, triggerFlags] = caster->GetCastSpellInfo(sSpellMgr->GetSpellInfo(dischargedSpell, triggeringSpell->GetCastDifficulty()));
 
     // Remove Overflowing Maelstrom spellmod early to make next cast behave as if it consumed only 5 or less maelstrom stacks
     // this works because consuming "up to 5 stacks" will always cause Maelstrom Weapon stacks to drop to 5 or lower
@@ -5795,6 +5876,289 @@ class spell_sha_tempest_consume_override : public SpellScript
     void Register() override
     {
         AfterCast += SpellCastFn(spell_sha_tempest_consume_override::HandleAfterCast);
+    }
+};
+
+// Marks the second Chain Lightning of an Arc Discharge.
+struct ArcDischargeCopy { };
+
+// 452201 - Tempest, 188443 - Chain Lightning
+// Arc Discharge 455096 (Enhancement): a Tempest empowers the next Chain Lightning (470532), which is cast a second time a moment later;
+// both casts carry the empowerment, and the second one spends no Maelstrom Weapon.
+class spell_sha_arc_discharge : public SpellScript
+{
+    static constexpr Milliseconds CopyDelay = 330ms;    // combat logs show the second cast this long after the first
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_ARC_DISCHARGE_BUFF, SPELL_SHAMAN_CHAIN_LIGHTNING, SPELL_SHAMAN_TEMPEST });
+    }
+
+    bool Load() override
+    {
+        Player const* shaman = GetCaster()->ToPlayer();
+        return shaman && shaman->GetPrimarySpecialization() == ChrSpecialization::ShamanEnhancement && shaman->HasAura(SPELL_SHAMAN_ARC_DISCHARGE);
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* shaman = GetCaster();
+        if (GetSpellInfo()->Id == SPELL_SHAMAN_TEMPEST)
+        {
+            shaman->CastSpell(shaman, SPELL_SHAMAN_ARC_DISCHARGE_BUFF, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+            return;
+        }
+
+        Aura* empowerment = shaman->GetAura(SPELL_SHAMAN_ARC_DISCHARGE_BUFF);
+        if (std::any_cast<ArcDischargeCopy>(&GetSpell()->m_customArg))
+        {
+            if (empowerment)
+                empowerment->ModStackAmount(-1);
+            return;
+        }
+
+        Unit* target = GetExplTargetUnit();
+        if (!empowerment || !target)
+            return;
+
+        shaman->m_Events.AddEventAtOffset([shaman, targetGuid = target->GetGUID()]()
+        {
+            Unit* struck = ObjectAccessor::GetUnit(*shaman, targetGuid);
+            if (struck && struck->IsAlive() && shaman->IsAlive())
+                shaman->CastSpell(struck, SPELL_SHAMAN_CHAIN_LIGHTNING, CastSpellExtraArgsInit{
+                    .TriggerFlags = TRIGGERED_FULL_MASK,
+                    .CustomArg = ArcDischargeCopy{}
+                });
+            else if (Aura* unused = shaman->GetAura(SPELL_SHAMAN_ARC_DISCHARGE_BUFF))
+                unused->ModStackAmount(-1);
+        }, CopyDelay);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_sha_arc_discharge::HandleAfterCast);
+    }
+};
+
+// 455123 - Conductive Energy (Enhancement): the shaman's Lightning Rods 197209
+// The damage of a Lightning Bolt, Chain Lightning, Ride the Lightning or Tempest is gathered over the cast's hits; every enemy that
+// carried the shaman's Lightning Rod before the cast then takes a share of the sum, and the cast's own new rod follows.
+class spell_sha_conductive_energy : public AuraScript
+{
+    static constexpr Milliseconds GatherTime = 100ms;
+
+    void Register() override { }
+
+    void Flush()
+    {
+        _scheduled = false;
+        Unit* shaman = GetUnitOwner();
+        // effect 1's percent, as the shaman's specialization changes it: 10, less 2 by Enhancement Shaman 137041 effect 11
+        int32 const damage = SpellDamageRules::Share(_damage, float(GetSpellInfo()->GetEffect(EFFECT_1).CalcValue(shaman)));
+        _damage = 0;
+
+        std::erase_if(_rods, [&](ObjectGuid const& guid)
+        {
+            Unit* rod = ObjectAccessor::GetUnit(*shaman, guid);
+            if (!rod || !rod->IsAlive() || !rod->HasAura(SPELL_SHAMAN_LIGHTNING_ROD_DEBUFF, shaman->GetGUID()))
+                return true;
+            if (damage > 0)
+                shaman->CastSpell(rod, SPELL_SHAMAN_LIGHTNING_ROD_DAMAGE, CastSpellExtraArgsInit{
+                    .TriggerFlags = TRIGGERED_FULL_MASK,
+                    .CustomArg = ShamanDamageShare{ .Damage = damage }
+                });
+            return false;
+        });
+
+        for (ObjectGuid const& guid : std::exchange(_newRods, {}))
+            if (Unit* rod = ObjectAccessor::GetUnit(*shaman, guid); rod && rod->IsAlive())
+            {
+                shaman->CastSpell(rod, SPELL_SHAMAN_LIGHTNING_ROD_DEBUFF, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+                if (std::ranges::find(_rods, guid) == _rods.end())
+                    _rods.push_back(guid);
+            }
+    }
+
+    void Schedule()
+    {
+        if (std::exchange(_scheduled, true))
+            return;
+        Unit* shaman = GetUnitOwner();
+        shaman->m_Events.AddEventAtOffset([shaman]()
+        {
+            if (Aura* conductiveEnergy = shaman->GetAura(SPELL_SHAMAN_CONDUCTIVE_ENERGY))
+                if (spell_sha_conductive_energy* script = conductiveEnergy->GetScript<spell_sha_conductive_energy>())
+                    script->Flush();
+        }, GatherTime);
+    }
+
+public:
+    void Gather(int32 damage)
+    {
+        _damage += damage;
+        Schedule();
+    }
+
+    void AddRod(Unit const* target)
+    {
+        _newRods.push_back(target->GetGUID());
+        Schedule();
+    }
+
+private:
+    int64 _damage = 0;
+    bool _scheduled = false;
+    std::vector<ObjectGuid> _rods;
+    std::vector<ObjectGuid> _newRods;
+};
+
+// 188196 - Lightning Bolt, 188443 - Chain Lightning, 211094 - Chain Lightning (Ride the Lightning), 452201 - Tempest
+// The cast makes one Lightning Rod: the first enemy it strikes that is none, else the first one struck. Tempest takes its target.
+class spell_sha_conductive_energy_trigger : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_CONDUCTIVE_ENERGY, SPELL_SHAMAN_LIGHTNING_ROD_DEBUFF, SPELL_SHAMAN_LIGHTNING_ROD_DAMAGE });
+    }
+
+    bool Load() override
+    {
+        Player const* shaman = GetCaster()->ToPlayer();
+        return shaman && shaman->GetPrimarySpecialization() == ChrSpecialization::ShamanEnhancement && shaman->HasAura(SPELL_SHAMAN_CONDUCTIVE_ENERGY);
+    }
+
+    void HandleAfterHit()
+    {
+        Unit* shaman = GetCaster();
+        Unit* target = GetHitUnit();
+        Aura* conductiveEnergy = shaman->GetAura(SPELL_SHAMAN_CONDUCTIVE_ENERGY);
+        spell_sha_conductive_energy* rods = conductiveEnergy ? conductiveEnergy->GetScript<spell_sha_conductive_energy>() : nullptr;
+        if (!rods || !target || target == shaman)
+            return;
+
+        rods->Gather(GetHitDamage());
+
+        if (_rodMade)
+            return;
+        bool const isRod = target->HasAura(SPELL_SHAMAN_LIGHTNING_ROD_DEBUFF, shaman->GetGUID());
+        bool const chains = GetSpellInfo()->Id == SPELL_SHAMAN_CHAIN_LIGHTNING || GetSpellInfo()->Id == SPELL_SHAMAN_RIDE_THE_LIGHTNING_CHAIN;
+        ++_struck;
+        if (!chains)
+        {
+            if (target != GetExplTargetUnit())
+                return;
+        }
+        else if (isRod)
+        {
+            if (_struck == 1)
+                _first = target->GetGUID();
+            if (_struck < GetUnitTargetCountForEffect(EFFECT_0))
+                return;
+            if (Unit* first = ObjectAccessor::GetUnit(*shaman, _first))
+                target = first;
+        }
+
+        _rodMade = true;
+        rods->AddRod(target);
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_sha_conductive_energy_trigger::HandleAfterHit);
+    }
+
+    ObjectGuid _first;
+    int64 _struck = 0;
+    bool _rodMade = false;
+};
+
+// 452201 - Tempest, 463351 - Tempest (Elemental Overload): the enemies around the target take effect 1 percent of its damage,
+// as the shaman's specialization changes it (65, and 56 for Enhancement by 137041 effects 16 and 26)
+class spell_sha_tempest_secondary_targets : public SpellScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+    }
+
+    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit const* victim, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        pctMod *= SpellDamageRules::SecondaryTargetMultiplier(victim == GetExplTargetUnit(), float(GetEffectInfo(EFFECT_1).CalcValue(GetCaster())));
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_sha_tempest_secondary_targets::CalculateDamage);
+    }
+};
+
+// 197568 - Lightning Rod: the share it was cast with, never a critical strike
+class spell_sha_lightning_rod_damage : public SpellScript
+{
+    void SetShare(SpellEffIndex /*effIndex*/)
+    {
+        if (ShamanDamageShare const* share = std::any_cast<ShamanDamageShare>(&GetSpell()->m_customArg))
+            SetHitDamage(share->Damage);
+    }
+
+    void CalcCritChance(Unit const* /*victim*/, float& chance) const
+    {
+        chance = 0.0f;
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_sha_lightning_rod_damage::SetShare, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+        OnCalcCritChance += SpellOnCalcCritChanceFn(spell_sha_lightning_rod_damage::CalcCritChance);
+    }
+};
+
+// 17364 - Stormstrike, 115356 - Windstrike, 60103 - Lava Lash
+// A cast that Lightning Strikes 384451 empowers gives effect 0's reward, one Maelstrom Weapon, and uses the buff up once its hits are out.
+class spell_sha_lightning_strikes_spend : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHAMAN_LIGHTNING_STRIKES_BUFF }) && spell_sha_maelstrom_weapon_base::Validate();
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* shaman = GetCaster();
+        if (!shaman->HasAura(SPELL_SHAMAN_LIGHTNING_STRIKES_BUFF))
+            return;
+        spell_sha_maelstrom_weapon_base::GenerateMaelstromWeapon(shaman, 1);
+        shaman->m_Events.AddEventAtOffset([shaman]()
+        {
+            if (Aura* empowered = shaman->GetAura(SPELL_SHAMAN_LIGHTNING_STRIKES_BUFF))
+                empowered->ModStackAmount(-1);
+        }, 400ms);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_sha_lightning_strikes_spend::HandleAfterCast);
+    }
+};
+
+// 1251026 - Overcharge: effect 1's percent of the critical strike chance is effect 0's Nature critical strike damage
+class spell_sha_overcharge : public AuraScript
+{
+    void HandlePeriodic(AuraEffect const* aurEff)
+    {
+        Player const* shaman = GetTarget()->ToPlayer();
+        AuraEffect* criticalDamage = GetEffect(EFFECT_0);
+        if (!shaman || !criticalDamage)
+            return;
+
+        int32 const amount = int32(CalculatePct(*shaman->m_activePlayerData->SpellCritPercentage, aurEff->GetAmountAsInt()));
+        if (criticalDamage->GetAmountAsInt() != amount)
+            criticalDamage->ChangeAmount(amount);
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_sha_overcharge::HandlePeriodic, EFFECT_1, SPELL_AURA_PERIODIC_DUMMY);
     }
 };
 
@@ -8380,6 +8744,14 @@ void AddSC_shaman_spell_scripts()
     RegisterSpellScript(spell_sha_master_of_the_elements_buff);
     RegisterSpellScript(spell_sha_tempest_maelstrom_spent);
     RegisterSpellScript(spell_sha_tempest_consume_override);
+    RegisterSpellScript(spell_sha_arc_discharge);
+    RegisterSpellScript(spell_sha_conductive_energy);
+    RegisterSpellScript(spell_sha_conductive_energy_trigger);
+    RegisterSpellScript(spell_sha_lightning_rod_damage);
+    RegisterSpellScript(spell_sha_tempest_secondary_targets);
+    RegisterSpellScript(spell_sha_lightning_strikes);
+    RegisterSpellScript(spell_sha_lightning_strikes_spend);
+    RegisterSpellScript(spell_sha_overcharge);
     RegisterSpellScript(spell_sha_stormkeeper_stacks);
     RegisterSpellScript(spell_sha_ascendance_elemental);
     RegisterSpellScript(spell_sha_ascendance_lava_burst_damage);

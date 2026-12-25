@@ -33,6 +33,7 @@
 #include "BotLustOrders.h"
 #include "BotMgr.h"
 #include "BotOrderEmit.h"
+#include "BotPullApproachOrders.h"
 #include "BotPullPlan.h"
 #include "BotQuestMgr.h"
 #include "BotResourcePlanner.h"
@@ -1435,16 +1436,6 @@ namespace
         }
         return slot->Empty() ? nullptr : slot.get();
     }
-
-    /// Whether an enemy that fights \a bot's party is in the reach of its strikes.
-    bool EnemyInReach(Player* bot, bool ranged)
-    {
-        for (auto const& [guid, reference] : bot->GetCombatManager().GetPvECombatRefs())
-            if (Unit const* const enemy = reference->GetOther(bot); enemy && enemy->IsAlive() && enemy->IsCreature()
-                && (ranged ? bot->IsWithinDistInMap(enemy, BOT_LUST_REACH_YD) : bot->IsWithinMeleeRange(enemy)))
-                return true;
-        return false;
-    }
 }
 
 bool BotRotationMgr::RunBurstOrders(Player* bot)
@@ -1454,9 +1445,15 @@ bool BotRotationMgr::RunBurstOrders(Player* bot)
     std::vector<BotBurstOrders::Press> const presses = BotBurstOrders::DueOf(bot, BotBurstPlan::Kind::Burst);
     if (presses.empty())
         return false;
+    // A priest that has fallen has the seconds of its spirit left: they go to heals, not to a cooldown that outlasts them.
+    if (bot->HasAuraType(SPELL_AURA_SPIRIT_OF_REDEMPTION))
+    {
+        for (BotBurstOrders::Press const& press : presses)
+            BotBurstOrders::NoteHeld(bot, press.Id, "spirit_of_redemption");
+        return false;
+    }
     // Combo points a finisher waits for, and no longer than this: the step's worth is mostly its moment.
     constexpr uint32 POINTS_WAIT_MS = 4000;
-    bool const ranged = BotAI::ResolveCombatPosture(bot) == BotAI::CombatPosture::Ranged;
     for (BotBurstOrders::Press const& press : presses)
     {
         if (!CanAct(bot))
@@ -1464,7 +1461,7 @@ bool BotRotationMgr::RunBurstOrders(Player* bot)
             BotBurstOrders::NoteHeld(bot, press.Id, "stunned");
             return false;
         }
-        if (!EnemyInReach(bot, ranged))
+        if (!press.InReach)
         {
             BotBurstOrders::NoteHeld(bot, press.Id, "no_enemy_in_reach");
             return false;

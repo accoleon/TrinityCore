@@ -1,0 +1,16 @@
+## /tmp/i1903ns-db/ns.sqlite
+log-23320902 log 14-108 = 94 s, 119-190 = 71 s
+   gather 1 ad 10-127 aj 10-124 ap 10-100 | median 113 s, 1.20 of the log
+   gather 2 ad 143-224 aj 125-? ap 102-191 | median 89 s, 1.25 of the log
+log-23351536 log 15-92 = 77 s, 97-175 = 78 s
+   gather 1 ab 12-100 ah 12-90 an 12-90 | median 78 s, 1.01 of the log
+   gather 2 ab 109-? ah - an 111-236 | median ? s, ? of the log
+log-24460440 log 17-116 = 99 s, 129-191 = 62 s
+   gather 1 ac 14-110 ai 15-111 ao 14-119 | median 96 s, 0.97 of the log
+   gather 2 ac - ai 56-218 ao 86-239 | median 162 s, 2.61 of the log
+log-24953478 log 14-81 = 67 s, 89-170 = 81 s
+   gather 1 aa 12-90 ag 12-111 am 13-118 | median 99 s, 1.48 of the log
+   gather 2 aa 86-159 ag 78-171 am 86-191 | median 94 s, 1.16 of the log
+log-27677950 log 15-98 = 83 s, 73-144 = 71 s
+   gather 1 ae 15-159 ak 15-225 aq 14-218 | median 204 s, 2.45 of the log
+   gather 2 ae 114-? ak 145-? aq 145-? | median ? s, ? of the log

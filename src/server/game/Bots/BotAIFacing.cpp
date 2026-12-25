@@ -906,6 +906,15 @@ void BotAI::SetGroupCooldownOrder(uint32 spellId)
     _groupOrderCastId.Clear();
 }
 
+bool BotAI::StandsForGroupCooldown() const
+{
+    SpellInfo const* const info = _groupOrderSpell ? sSpellMgr->GetSpellInfo(_groupOrderSpell, me->GetMap()->GetDifficultyID()) : nullptr;
+    if (Spell const* const channel = me->GetCurrentSpell(CURRENT_CHANNELED_SPELL); info && channel && channel->GetSpellInfo()->Id == info->Id
+        && !info->IsMoveAllowedChannel())
+        return true;
+    return info && !me->GetSpellHistory()->HasCooldown(info) && (info->IsChanneled() ? !info->IsMoveAllowedChannel() : info->CalcCastTime() > 0);
+}
+
 void BotAI::NoteGroupCooldownHit(WorldObject const* caster, ObjectGuid castId, ObjectGuid originalCastId, uint32 spellId, Unit const* target)
 {
     if (!caster || !target || caster->GetTypeId() != TYPEID_PLAYER)

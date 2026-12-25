@@ -5953,8 +5953,59 @@ void SpellMgr::LoadSpellInfoTargetCaps()
         spellInfo->_LoadSqrtTargetLimit(8, 0, {}, EFFECT_1, {}, {});
     });
 
+    // Crash Lightning: "reduced beyond $s2 targets"
+    ApplySpellFix({ 187874 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->_LoadSqrtTargetLimit(6, 0, {}, EFFECT_1, {}, {});
+    });
+
+    // Burning Cleave: "reduced beyond $s2 targets", one target takes full damage
+    ApplySpellFix({ 1264093 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->_LoadSqrtTargetLimit(8, 1, {}, EFFECT_1, {}, {});
+    });
+
+    // Fel Firebolt strikes one target; Unstable Soul 1281512 makes it jump, by script
+    ApplySpellFix({ 104318 }, [](SpellInfo* spellInfo)
+    {
+        ApplySpellEffectFix(spellInfo, EFFECT_0, [](SpellEffectInfo* spellEffectInfo)
+        {
+            spellEffectInfo->ChainTargets = 0;
+        });
+    });
+
+    // Shadow Nova: "reduced beyond $s2 targets", one target takes full damage
+    ApplySpellFix({ 1282507 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->_LoadSqrtTargetLimit(8, 1, {}, EFFECT_1, {}, {});
+    });
+
+    // Tempest: "reduced beyond $s3 targets"
+    ApplySpellFix({ 452201 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->_LoadSqrtTargetLimit(5, 0, {}, EFFECT_2, {}, {});
+    });
+
+    // Dreadbite with Dreadlash
+    ApplySpellFix({ 271971 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->_LoadSqrtTargetLimit(5, 0, {}, {}, {}, {});
+    });
+
+    // Felseeker: the first beat lands as the channel begins
+    ApplySpellFix({ 438973 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->AttributesEx5 |= SPELL_ATTR5_EXTRA_INITIAL_PERIOD;
+    });
+
+    // Windstrike, Windlash: Wind attacks "which bypass armor"
+    ApplySpellFix({ 115357, 115360, 114089, 114093 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->AttributesCu |= SPELL_ATTR0_CU_IGNORE_ARMOR;
+    });
+
     // Flamestrike
-    ApplySpellFix({ 2120, 1254851 }, [](SpellInfo* spellInfo)
+    ApplySpellFix({ 2120, 1254851, 450462 }, [](SpellInfo* spellInfo)
     {
         spellInfo->_LoadSqrtTargetLimit(8, 0, {}, EFFECT_1, {}, {});
     });

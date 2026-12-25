@@ -104,6 +104,9 @@ namespace
     constexpr uint32 GATE_WAIT_MS = 60000;
     constexpr uint32 GATE_ERRAND_WALK_MS = 3000;
     constexpr float GATE_CLICK_YARDS = 2.0f;
+    /// The place beside lasting ground a member clicks from is at least this far inside its reach, and its walk's waypoint is moved off the ground this far.
+    constexpr float GATE_COVERED_SPARE_YARDS = 1.0f;
+    constexpr float GATE_WAYPOINT_OFF_YARDS = 8.0f;
 
     /// Whether \a member's own cast, channel or aura (Bladestorm) refuses its other casts now: a click made meanwhile fails.
     bool HeldByOwnSpell(Player const* member)
@@ -1525,10 +1528,19 @@ void BotGateOrders::CarryOutUse(BotInstanceController& controller, Party& party,
     // travel hop's use refuses any fight).
     if (user->IsInCombat() && FreeForUse(run, user) && live && !use.HasGossip)
     {
-        if (user->GetExactDist2d(live) > GATE_CLICK_YARDS)
+        BotAI const* const ai = dynamic_cast<BotAI const*>(user->GetAI());
+        bool const covered = ai && ai->InLastingGround(live->GetPositionX(), live->GetPositionY());
+        // With lasting ground under the object the member clicks from beside it, as far off as the client lets a player.
+        float const reachYd = INTERACTION_DISTANCE + user->GetCombatReach() + live->GetCombatReach();
+        float const yd = user->GetExactDist2d(live);
+        bool const reached = yd <= GATE_CLICK_YARDS || (covered && yd <= reachYd && !ai->InLastingGround(user->GetPositionX(), user->GetPositionY()));
+        if (!reached)
         {
             outcome = BotTravelMgr::HopOutcome::Walk;
-            walkTo = WorldLocation(run.MapId, live->GetPosition());
+            float x = live->GetPositionX(), y = live->GetPositionY(), z = live->GetPositionZ();
+            if (covered)
+                ai->EndOffGround(x, y, z, reachYd - GATE_COVERED_SPARE_YARDS);
+            walkTo = WorldLocation(run.MapId, x, y, z);
         }
         else if (user->isMoving())
         {
@@ -1599,8 +1611,14 @@ void BotGateOrders::CarryOutUse(BotInstanceController& controller, Party& party,
             return;
         float wx = walkTo.GetPositionX(), wy = walkTo.GetPositionY(), wz = walkTo.GetPositionZ();
         BotCarryOrders::WaypointRound(user, walkTo.GetPositionX(), walkTo.GetPositionY(), walkTo.GetPositionZ(), wx, wy, wz, "dungeon_gate_use", true);
+        // A waypoint in lasting ground has no way out behind it to cross to.
+        if (wx != walkTo.GetPositionX() || wy != walkTo.GetPositionY())
+            if (BotAI const* const ai = dynamic_cast<BotAI const*>(user->GetAI()))
+                ai->EndOffGround(wx, wy, wz, GATE_WAYPOINT_OFF_YARDS);
         // Lasting ground on the way is gone round, or waited for at its rim: the escape would lead the member out and the walk in again.
-        if (BotAI* const ai = dynamic_cast<BotAI*>(user->GetAI()); ai && ai->WalkPastGround(wx, wy, wz, "dungeon_gate_use") == BotGroundWalk::GroundLeg::Hold)
+        // In a fight the wait is short: the pack lays new ground before the last is gone.
+        if (BotAI* const ai = dynamic_cast<BotAI*>(user->GetAI()); ai && ai->WalkPastGround(wx, wy, wz, "dungeon_gate_use",
+            user->IsInCombat() ? BotAI::GROUND_HOLD_FIGHT_MS : BotAI::GROUND_HOLD_MAX_MS) == BotGroundWalk::GroundLeg::Hold)
         {
             if (user->isMoving())
                 user->StopMoving();

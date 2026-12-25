@@ -7,7 +7,7 @@ INSERT INTO `spell_proc` (`SpellId`, `HitMask`) VALUES
 (85043, 52);
 
 -- Crusader Strike 35395 also strikes Blessed Champion's targets.
-DELETE FROM `spell_script_names` WHERE `spell_id` IN (35395, 85043, 204019);
+DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_pal_blessed_champion_strike', 'spell_pal_grand_crusader_cast', 'spell_pal_grand_crusader') AND `spell_id` IN (35395, 85043, 204019);
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (35395, 'spell_pal_blessed_champion_strike'),
 (35395, 'spell_pal_grand_crusader_cast'),

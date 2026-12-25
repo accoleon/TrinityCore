@@ -1,0 +1,43 @@
+boss 150 s, stack 120 s; k damage per second, median (each copy); ratio to the log
+
+24953478 boss  starts: log 216, before [('aa', 521), ('ak', 525), ('af', 326)], after []
+  Warrior-Arms           log    180 | before    167 (0.93) | after      0 (0.00) worst 0.00 [] | after/before 0.00
+  Paladin-Holy           log     39 | before     36 (0.91) | after      0 (0.00) worst 0.00 [] | after/before 0.00
+  Druid-Guardian         log     77 | before     67 (0.87) | after      0 (0.00) worst 0.00 [] | after/before 0.00
+  Shaman-Enhancement     log    204 | before    137 (0.67) | after      0 (0.00) worst 0.00 [] | after/before 0.00
+  Rogue-Subtlety         log    225 | before    178 (0.79) | after      0 (0.00) worst 0.00 [] | after/before 0.00
+
+24953478 stack  starts: log 23, before [('aa', 25), ('ak', 26), ('af', 31)], after [('ag', 28), ('aa', 28), ('ad', 35)]
+  Warrior-Arms           log    554 | before    208 (0.38) | after    615 (1.11) worst 0.52 [615, 289, 690] | after/before 2.96
+  Paladin-Holy           log    130 | before     54 (0.42) | after    137 (1.06) worst 0.38 [137, 49, 207] | after/before 2.55
+  Druid-Guardian         log    376 | before    449 (1.20) | after    464 (1.23) worst 1.12 [464, 422, 569] | after/before 1.03
+  Shaman-Enhancement     log    792 | before    419 (0.53) | after    976 (1.23) worst 0.99 [976, 783, 1029] | after/before 2.33
+  Rogue-Subtlety         log   1044 | before    420 (0.40) | after    804 (0.77) worst 0.45 [855, 465, 804] | after/before 1.91
+
+23351536 boss  starts: log 237, before [('ab', 451), ('ag', 746), ('al', 611)], after []
+  Warrior-Arms           log    186 | before    169 (0.91) | after      0 (0.00) worst 0.00 [] | after/before 0.00
+  Druid-Guardian         log     85 | before     92 (1.08) | after      0 (0.00) worst 0.00 [] | after/before 0.00
+  Mage-Arcane            log    181 | before    169 (0.93) | after      0 (0.00) worst 0.00 [] | after/before 0.00
+  Shaman-Restoration     log     27 | before     22 (0.79) | after      0 (0.00) worst 0.00 [] | after/before 0.00
+  Rogue-Subtlety         log    216 | before    191 (0.88) | after      0 (0.00) worst 0.00 [] | after/before 0.00
+
+23351536 stack  starts: log 26, before [('ab', 18), ('ag', 18), ('al', 18)], after [('ab', 18), ('ae', 19), ('ah', 17)]
+  Warrior-Arms           log    622 | before    685 (1.10) | after    630 (1.01) worst 0.94 [677, 630, 583] | after/before 0.92
+  Druid-Guardian         log    589 | before    631 (1.07) | after    739 (1.25) worst 1.02 [828, 739, 598] | after/before 1.17
+  Mage-Arcane            log    862 | before    425 (0.49) | after    374 (0.43) worst 0.39 [340, 514, 374] | after/before 0.88
+  Shaman-Restoration     log    113 | before     53 (0.47) | after     41 (0.36) worst 0.22 [41, 47, 25] | after/before 0.77
+  Rogue-Subtlety         log   1135 | before    736 (0.65) | after    837 (0.74) worst 0.69 [784, 837, 857] | after/before 1.14
+
+24460440 boss  starts: log 245, before [('am', 376), ('ac', 363), ('ah', 608)], after []
+  Mage-Arcane            log    189 | before    133 (0.70) | after      0 (0.00) worst 0.00 [] | after/before 0.00
+  Paladin-Holy           log     23 | before     28 (1.19) | after      0 (0.00) worst 0.00 [] | after/before 0.00
+  Monk-Brewmaster        log     65 | before     80 (1.22) | after      0 (0.00) worst 0.00 [] | after/before 0.00
+  Warlock-Demonology     log    192 | before    142 (0.74) | after      0 (0.00) worst 0.00 [] | after/before 0.00
+  Rogue-Subtlety         log    184 | before    152 (0.83) | after      0 (0.00) worst 0.00 [] | after/before 0.00
+
+24460440 stack  starts: log 29, before [('am', 29), ('ac', 34), ('ah', 45)], after [('ac', 35), ('ai', 34), ('af', 32)]
+  Mage-Arcane            log    649 | before    430 (0.66) | after    530 (0.82) worst 0.71 [461, 574, 530] | after/before 1.23
+  Paladin-Holy           log     75 | before    107 (1.42) | after    100 (1.33) worst 1.09 [82, 144, 100] | after/before 0.94
+  Monk-Brewmaster        log    299 | before    361 (1.21) | after    284 (0.95) worst 0.90 [331, 284, 270] | after/before 0.78
+  Warlock-Demonology     log    608 | before    942 (1.55) | after    961 (1.58) worst 1.33 [961, 993, 807] | after/before 1.02
+  Rogue-Subtlety         log    953 | before    631 (0.66) | after    559 (0.59) worst 0.45 [740, 434, 559] | after/before 0.89

@@ -1,0 +1,30 @@
+== /tmp/i1903ns-db/no.sqlite
+  busy 23320902 4 (95.3, 64843, 'refused', 'busy')
+  busy 23320902 4 (133.1, 64843, 'refused', 'busy')
+  spirit 23320902 4 52.1 died spirit_of_redemption 15005
+  spirit 23320902 4 118.3 died spirit_of_redemption 15003
+  busy 23320902 16 (172.6, 64843, 'refused', 'busy')
+  Divine Shield 5 55.8 melee hits on others by second {(0, 'Mekrashiasae'): 4}
+  busy 27677950 11 (185.7, 108280, 'refused', 'busy')
+  Divine Shield 11 60.2 melee hits on others by second {(0, 'Mekrashiasak'): 3}
+  Divine Shield 17 57.4 melee hits on others by second {}
+  order (108280, 'refused', 'busy') 1
+  order (31821, 'cancelled', 'window_closed') 1
+  order (31821, 'landed', '') 6
+  order (64843, 'cancelled', 'window_closed') 2
+  order (64843, 'landed', '') 1
+  order (64843, 'refused', 'busy') 3
+  order (97462, 'landed', '') 6
+  order (98008, 'missed', 'no_outcome') 1
+== /tmp/i1903ns-db/nq.sqlite
+  busy 23320902 10 (233.2, 64843, 'refused', 'busy')
+  Divine Shield 5 59.7 melee hits on others by second {}
+  Divine Shield 11 56.4 melee hits on others by second {}
+  Divine Shield 17 60.7 melee hits on others by second {}
+  order (108280, 'landed', '') 1
+  order (31821, 'landed', '') 7
+  order (64843, 'cancelled', 'window_closed') 5
+  order (64843, 'landed', '') 2
+  order (64843, 'refused', 'busy') 1
+  order (97462, 'landed', '') 6
+  order (98008, 'missed', 'no_outcome') 3

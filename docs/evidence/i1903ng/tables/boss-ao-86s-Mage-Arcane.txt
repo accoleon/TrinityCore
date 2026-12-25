@@ -1,0 +1,44 @@
+
+== Mage-Arcane 24460440 boss 86s ref0=245 ours=[('ao', 148)] DPS ref 190k ours 131k ratio 0.69
+spell                        casts  ours |  hits   ours | nc hit   ours | crit ours |   k/s  ours  gap%
+Arcane Missiles                 24  15.0 |   185  113.0 |   22.5   20.1 |   35   23 |  65.0  33.6  16.5
+Arcane Barrage                  18  13.0 |    25   13.0 |   97.1  129.2 |   36   62 |  49.6  27.3  11.7
+Touch of the Magi                2   0.0 |     2    0.0 |  451.8    0.0 |    0    0 |  10.5   0.0   5.5
+Meteorite                        0   0.0 |   114   53.0 |    7.6    5.1 |   31   36 |  11.9   4.5   3.9
+Arcane Surge                     1   0.0 |     1    0.0 |  114.8    0.0 |    0    0 |   1.3   0.0   0.7
+Arcane Orb                       1   5.0 |    15   17.0 |   21.8   21.0 |   40   18 |   5.8   4.9   0.4
+Acidbrood Scourge                0   0.0 |    10    5.0 |    7.8    7.8 |   50   40 |   1.4   0.6   0.4
+Greater Pyroblast                0   0.0 |     1    0.0 |   50.5    0.0 |    0    0 |   0.6   0.0   0.3
+Void Eruption                    0   0.0 |     8    8.0 |    5.9    5.8 |   50   12 |   0.8   0.6   0.1
+Flamestrike                      0   0.0 |     1    0.0 |   13.6    0.0 |    0    0 |   0.2   0.0   0.1
+Counterspell                     2   0.0 |     0    0.0 |    0.0    0.0 |    0    0 |   0.0   0.0   0.0
+Prismatic Barrier                4   0.0 |     0    0.0 |    0.0    0.0 |    0    0 |   0.0   0.0   0.0
+Shimmer                          3   0.0 |     0    0.0 |    0.0    0.0 |    0    0 |   0.0   0.0   0.0
+Rune of Lingering                0   0.0 |    30   78.0 |    0.4    0.3 |    0    0 |   0.1   0.3  -0.1
+Rune of Unleashed Fire           0   0.0 |     5   19.0 |    5.5    5.5 |    0    0 |   0.3   1.2  -0.5
+Prismatic Bolt                   5   8.0 |     5    8.0 |  289.6  290.2 |   60   38 |  32.0  38.1  -3.3
+Arcane Blast                    11  20.0 |    11   20.0 |   69.1   59.6 |   18   30 |  10.5  19.5  -4.7
+
+== Mage-Arcane 24460440 stack 60s ref0=29 ours=[('ac', 35), ('ai', 34), ('af', 32)] DPS ref 840k ours 857k ratio 1.02
+spell                        casts  ours |  hits   ours | nc hit   ours | crit ours |   k/s  ours  gap%
+Arcane Orb                       2   3.3 |   186  142.7 |   25.9   24.4 |   35   36 | 116.3  83.9   3.9
+Arcane Missiles                 13  13.7 |   591  501.3 |   15.0   15.7 |   34   39 | 207.8 195.5   1.5
+Arcane Surge                     1   1.0 |    42   19.0 |   58.6   77.1 |    2   19 |  43.7  32.1   1.4
+Arcane Blast                     5   0.7 |     5    1.0 |  100.2   54.7 |   20    0 |  10.1   0.9   1.1
+Flamestrike                      0   0.0 |    57   39.3 |   15.8   12.2 |    0    0 |  15.0   8.0   0.8
+Acidbrood Scourge                0   0.0 |    65   40.7 |    6.3    6.2 |   23   40 |   8.5   5.9   0.3
+Greater Pyroblast                0   0.0 |     1    0.0 |   62.2    0.0 |    0    0 |   1.0   0.0   0.1
+Meteorite                        0   0.0 |   849  660.7 |    6.1    7.3 |   30   35 | 110.6 110.5   0.0
+Counterspell                     1   1.7 |     0    0.0 |    0.0    0.0 |    0    0 |   0.0   0.0   0.0
+Prismatic Barrier                4   0.0 |     0    0.0 |    0.0    0.0 |    0    0 |   0.0   0.0   0.0
+Light's Potential                1   1.0 |     0    0.0 |    0.0    0.0 |    0    0 |   0.0   0.0   0.0
+Freightrunner's Flask            1   1.0 |     0    0.0 |    0.0    0.0 |    0    0 |   0.0   0.0   0.0
+Healthstone                      0   0.7 |     0    0.0 |    0.0    0.0 |    0    0 |   0.0   0.0   0.0
+Time Warp                        1   1.0 |     0    0.0 |    0.0    0.0 |    0    0 |   0.0   0.0   0.0
+Rune of Lingering                0   0.0 |    50   64.3 |    0.4    0.3 |    0    0 |   0.3   0.4  -0.0
+Rune of Unleashed Fire           0   0.0 |     8    9.3 |    5.5    5.5 |    0    0 |   0.7   0.9  -0.0
+Void Eruption                    0   0.0 |    80   82.7 |    4.7    4.6 |   38   40 |   8.7   9.1  -0.0
+Arcane Explosion                 0   0.7 |     0    5.3 |    0.0    3.5 |    0   44 |   0.0   0.5  -0.1
+Touch of the Magi                1   1.0 |    14    4.3 |  160.6  664.1 |    0    0 |  37.5  48.0  -1.2
+Arcane Barrage                  16  17.3 |    91  106.3 |   66.2   47.5 |   30   32 | 136.0 147.7  -1.4
+Prismatic Bolt                   4   4.0 |    44   50.7 |  133.7  190.1 |   41   34 | 144.2 213.6  -8.3

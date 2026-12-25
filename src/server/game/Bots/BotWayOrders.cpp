@@ -278,8 +278,9 @@ namespace
         Row(bot, run, member, result, body, nullptr);
         std::vector<uint64> letGo = std::move(member.LetGo);
         uint32 const letGoMs = member.LetGoMs, backMs = member.BackMs, outMs = member.OutMs, narrowMs = member.NarrowMs;
-        uint32 const ledgeMs = member.LedgeMs;
+        uint32 const ledgeMs = member.LedgeMs, keptMs = member.KeptMs;
         member = Member();
+        member.KeptMs = keptMs;
         member.LedgeMs = ledgeMs;
         member.NarrowMs = narrowMs;
         member.BackMs = backMs;
@@ -661,9 +662,10 @@ bool BotWayOrders::Owns(Player* bot)
             end = { last.x, last.y, last.z };
             BotSteer::GetWalkTarget(bot->GetGUID(), last, end.X, end.Y, end.Z);
         }
+        bool const keeps = BotWayRules::KeepsYards(member.KeptMs != 0, getMSTimeDiff(member.KeptMs, now));
         for (Body& body : others)
         {
-            body.Kept = body.Kept && std::hypot(body.Places[0].X - end.X, body.Places[0].Y - end.Y) >= body.KeepYd;
+            body.Kept = body.Kept && keeps && std::hypot(body.Places[0].X - end.X, body.Places[0].Y - end.Y) >= body.KeepYd;
             if (body.Kept)
                 body.Radius = body.KeepYd;
         }
@@ -749,7 +751,11 @@ bool BotWayOrders::Owns(Player* bot)
         }
         member.Floor.clear();
         if (getMSTimeDiff(member.SinceMs, now) >= (member.FloorMs || member.WalkedAt || member.HoldMs ? BotWayRules::WALKED_MAX_MS : OWN_MAX_MS))
+        {
+            if (puller && std::any_of(bodies.begin(), bodies.end(), [](Body const& body) { return body.Kept; }))
+                member.KeptMs = now ? now : 1;
             return Release(bot, run, member, "too_long");
+        }
     }
     // The whole walk from here: what it meets, each where it is met.
     if (own)
@@ -858,6 +864,7 @@ bool BotWayOrders::Owns(Player* bot)
             if (float z = round.Waypoints.front().Z; WalksClear(bot, bodies, member, now, round.Waypoints.front().X, round.Waypoints.front().Y, z, 0.5f))
             {
                 member.Floor.assign(round.Waypoints.begin() + 1, round.Waypoints.end());
+                member.Left.push_back(from);
                 return walk("floor", round.Waypoints.front().X, round.Waypoints.front().Y, z, 0.5f);
             }
     }

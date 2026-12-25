@@ -44,12 +44,16 @@ namespace BotHealerReach
         return gatherStand ? std::min(healRange, stackYd + STACK_SLACK_YD) : stackYd;
     }
 
+    /// A member whose auras leave it no more than this much of its health dies of them.
+    constexpr float DYING_PCT = 10.0f;
+
     struct Member
     {
         float Yd = 0.0f;
         bool Sees = true;
         bool Passing = false;       // it walks for a mechanic and comes back: the healer does not follow it
         float HealthPct = 100.0f;
+        bool Dying = false;         // the auras on it take its health before they end
     };
 
     /// The distance within which the healer keeps the members, of its heal reach \a healRange.
@@ -100,6 +104,34 @@ namespace BotHealerReach
                 return false;
         }
         return hurt;
+    }
+
+    /// Behind the puller of a gather the healer begins a stand with the puller this near and ends it once the puller is out of its reach: the way it
+    /// loses it closes only while the puller stands.
+    constexpr float WAY_BEGIN_YD = 28.0f;
+    /// For a member that dies out of its reach behind it the puller may be this far.
+    constexpr float WAY_SPAN_YD = 45.0f;
+    /// Whether a healer that goes with the \a puller of a gather stands and heals instead: one of \a members (itself among them) it reaches is hurt
+    /// (`StandsToHeal`) or dies of the auras on it, or a dying one falls out of its reach or sight behind it. The step it leaves out leads to the puller, so of
+    /// the hurt ones it does not reach only the puller is a reason to go. \a waits: the puller stands for it (`BotPullLead`), so a stand costs no way.
+    inline bool StandsOnTheWay(std::vector<Member> const& members, Member const& puller, float healRange, bool standing, bool waits)
+    {
+        if (puller.HealthPct < HURT_PCT && (puller.Yd > healRange || !puller.Sees))
+            return false;
+        float const span = waits ? SPAN_YD : standing ? healRange : WAY_BEGIN_YD;
+        if (puller.Yd <= span && std::any_of(members.begin(), members.end(), [&](Member const& member)
+            { return member.Dying && member.Sees && member.Yd <= healRange && member.HealthPct < STAND_UNTIL_PCT; }))
+            return true;
+        if (puller.Yd <= std::max(span, WAY_SPAN_YD) && std::any_of(members.begin(), members.end(), [&](Member const& member)
+            { return member.Dying && Counts(member) && (!member.Sees || member.Yd > KeepYd(healRange)); }))
+            return true;
+        if (puller.Yd > span)
+            return false;
+        std::vector<Member> reached{ puller };
+        for (Member const& member : members)
+            if (member.Sees && member.Yd <= healRange)
+                reached.push_back(member);
+        return StandsToHeal(reached, healRange, standing);
     }
 
     /// Whether a ranged member or healer of an instance group stands no nearer to its target than the ranged band's inner edge.

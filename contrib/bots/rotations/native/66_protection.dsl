@@ -65,6 +65,8 @@ when victim and knows(275779) and target_distance > 8 and ready(275779) -> cast 
 when victim and knows(31935) and enemies_within(10) >= 2 and ready(31935) -> cast 31935 victim
 
 # 9. Upkeep: Consecration 26573 (ground aura 188370) under the tank.
+# With Solace 1245891 it heals the tank for what it deals, so it goes down while the tank still gathers.
+when in_combat and pull_gather == 1 and knows(1245891) and enemies_within(8) >= 2 and not has_aura(188370) and ready(26573) -> cast 26573
 when in_combat and pull_gather != 1 and knows(26573) and enemies_within(8) >= 1 and not has_aura(188370) and ready(26573) -> cast 26573
 
 # 11. Core builders: Judgment 275779, Avenger's Shield 31935, Blessed Hammer 204019, Hammer of the

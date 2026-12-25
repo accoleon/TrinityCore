@@ -1010,6 +1010,17 @@ void BotPullChainOrders::WalkToWait(Player* bot, Run const& run, Position const&
     {
         case Rules::WaitMove::Walk:
         {
+            // A cooldown the party was promised, and the heals of a member that goes down, come before the next step.
+            if (BotAI* const self = dynamic_cast<BotAI*>(bot->GetAI()); self && bot->IsInCombat() && (self->StandsForGroupCooldown()
+                || self->StandsToHealOnTheWay(ObjectAccessor::GetPlayer(*bot, run.Tank))))
+            {
+                if (bot->isMoving() && BotAI::MayMoveBot(bot, MoveOwner::Run, "chain_heal"))
+                {
+                    motion->MoveIdle();
+                    bot->StopMoving();
+                }
+                break;
+            }
             bool const follows = FollowedTrail(bot->GetGUID(), run) != nullptr;
             if (follows && bot->GetExactDist2d(wait) >= Rules::FOLLOW_SPEED_YD && BotAI::MayMoveBot(bot, MoveOwner::Run, "chain_wait"))
                 BotAI::UseFollowWalkAbility(bot, wait.GetPositionX(), wait.GetPositionY(), wait.GetPositionZ());

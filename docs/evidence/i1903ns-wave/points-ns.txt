@@ -1,0 +1,19 @@
+== /tmp/i1903ns-db/ns.sqlite
+  busy 23320902 4 (110.4, 64843, 'refused', 'busy')
+  busy 23320902 4 (175.6, 64843, 'refused', 'busy')
+  busy 23320902 10 (148.3, 64843, 'refused', 'busy')
+  busy 23320902 10 (152.6, 64843, 'refused', 'busy')
+  spirit 23320902 10 200.3 died spirit_of_redemption 1
+  spirit 23320902 10 215.3 spirit_ended None 14994
+  busy 23320902 16 (127.3, 64843, 'refused', 'busy')
+  Divine Shield 5 55.5 melee hits on others by second {}
+  Divine Shield 11 60.2 melee hits on others by second {}
+  Divine Shield 17 60.6 melee hits on others by second {}
+  order (108280, 'landed', '') 5
+  order (31821, 'landed', '') 6
+  order (64843, 'cancelled', 'window_closed') 8
+  order (64843, 'landed', '') 1
+  order (64843, 'refused', 'busy') 5
+  order (97462, 'landed', '') 4
+  order (97462, 'refused', 'dead') 1
+  order (98008, 'missed', 'no_outcome') 4

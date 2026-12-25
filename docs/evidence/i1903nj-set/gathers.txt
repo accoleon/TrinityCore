@@ -1,0 +1,38 @@
+## nh/bots-events.sqlite
+af d 7:1.0,2.0,3.0,4.0,5.0(15+0 given 0.21 ) 83:6.0,7.1(6+4 subset 0.04 ) | refusals {'none_left': 2, 'far': 1, 'fought': 1, 'spare': 1}
+al d 7:1.0,2.0,3.0,4.0,5.0(15+0 given 0.21 ) 76:6.0,7.1(6+2 subset 0.03 ) | refusals {'far': 1, 'fought': 1, 'spare': 1, 'none_left': 1}
+ar d 7:1.0,2.0,3.0,4.0,5.0(15+0 given 0.21 ) 78:6.0,7.1(6+4 subset 0.06 ) | refusals {'far': 1, 'fought': 1, 'spare': 1, 'none_left': 1}
+ad 23320902 7:1.0,2.0,3.0,4.0,5.0,6.0,7.0(16+0 given 0.35 ) 230:8.0,9.0,10.0(11+0 given 0.63 ) | refusals {'raid_buff': 21, 'member_health': 8, 'tank_health': 6, 'way_far': 2, 'spare': 2, 'fought_short': 1}
+aj 23320902 7:1.0,2.0,3.0,4.0,5.0,6.0,7.0(16+0 given 0.35 ) | refusals {}
+ap 23320902 7:1.0,2.0,3.0,4.0,5.0,6.0,7.0(16+0 given 0.35 ) 80:8.0,9.0(8+14 worth 0.28 ) | refusals {'fought': 1}
+ab 23351536 7:1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0(18+0 given 0.23 ) 82:10.0,11.0,12.0,13.0(12+11 worth 0.31 ) | refusals {'member_health': 8, 'fought': 6, 'none_left': 4, 'summoner': 1}
+ah 23351536 7:1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0(18+0 given 0.23 ) 91:10.0,11.0,12.0,13.0(12+12 worth 0.38 ) | refusals {'fought': 7, 'member_health': 4, 'tank_health': 3, 'summoner': 1, 'way_far': 1, 'fought_short': 1}
+an 23351536 7:1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0(18+0 given 0.23 ) 104:10.0,11.0,12.0,13.0(12+11 worth 0.44 ) | refusals {'member_health': 6, 'fought': 5, 'tank_health': 5, 'spare': 1}
+ac 24460440 8:1.0,2.0,3.0,4.0,5.0,6.0,7.0(15+0 given 0.42 ) 141:8.0,9.0,10.0(9+0 given 0.21 ) | refusals {'member_health': 9, 'summoner': 8, 'tank_health': 3, 'none_left': 2}
+ai 24460440 7:1.0,2.0,3.0,4.0,5.0,6.0,7.0(15+0 given 0.42 ) 112:8.0,9.0,10.0(9+0 given 0.42 ) | refusals {'member_health': 8, 'tank_health': 6, 'off_tank': 5, 'fought': 5, 'summoner': 3, 'far': 2}
+ao 24460440 8:1.0,2.0,3.0,4.0,5.0,6.0,7.0(15+0 given 0.42 ) 138:8.0,9.0,10.0(9+0 given 0.22 ) | refusals {'summoner': 4, 'tank_health': 3, 'far': 3, 'member_health': 2, 'none_left': 2, 'way_far': 1}
+aa 24953478 7:1.0,2.0,3.0,4.0,5.0,6.0(15+0 given 0.14 ) 70:7.0,8.0,9.0(11+12 worth 0.30 ) | refusals {'none_left': 3, 'fought': 2, 'member_health': 2, 'off_tank': 1, 'way_far': 1}
+ag 24953478 7:1.0,2.0,3.0,4.0,5.0,6.0(15+0 given 0.14 ) 72:7.0,8.0,9.0(11+10 worth 0.29 ) | refusals {'way_far': 5, 'member_health': 5, 'fought': 3, 'none_left': 3, 'summoner': 3, 'fought_short': 1}
+am 24953478 7:1.0,2.0,3.0,4.0,5.0,6.0(15+0 given 0.14 ) 85:7.0,8.0,9.0(11+11 worth 0.26 ) | refusals {'tank_health': 11, 'member_health': 10, 'none_left': 6, 'fought': 3}
+ae 27677950 7:1.0,2.0,3.0,4.0,5.0(7+0 given 0.40 ) 119:6.0(5+0 spare 0.10 ) 142:7.0(3+3 capacity 0.17 ) 231:9.0,10.0(8+2 capacity 0.17 ) | refusals {'fought': 19, 'tank_health': 17, 'off_tank': 4, 'member_health': 3, 'projection': 1, 'spare': 1}
+ak 27677950 7:1.0(1+0 spare 0.01 ) 19:3.0(4+2 forced 0.26 ) 58:4.0,5.0(3+4 worth 0.27 ) 167:6.0,7.0(8+0 spare 0.20 ) | refusals {'tank_health': 10, 'fought': 9, 'member_health': 4, 'spare': 3, 'nobody_fights': 1, 'far': 1}
+aq 27677950 7:1.0(1+0 spare 0.01 ) 26:1.0,2.0,3.0(6+1 worth 0.34 ) 72:4.0,5.0(3+5 worth 0.30 ) 177:6.0(5+0 spare 0.12 ) 214:7.0(3+3 capacity 0.11 ) | refusals {'tank_health': 22, 'fought': 17, 'member_health': 9, 'fought_short': 3, 'off_tank': 2, 'spare': 2}
+## w/bots-events.sqlite
+af d 7:1.0,2.0,3.0,4.0,5.0(15+0 given 0.21 ) 77:6.0,7.1(6+3 subset 0.07 ) | refusals {'far': 1, 'fought': 1, 'spare': 1, 'none_left': 1}
+al d 7:1.0,2.0,3.0,4.0,5.0(15+0 given 0.21 ) 72:6.0,7.1(6+6 subset 0.07 ) | refusals {'far': 1, 'fought': 1, 'spare': 1, 'none_left': 1, 'boss_wakes': 1}
+ar d 7:1.0,2.0,3.0,4.0,5.0(15+0 given 0.21 ) 82:6.0,7.1(6+3 subset 0.04 ) | refusals {'far': 1, 'fought': 1, 'spare': 1, 'none_left': 1}
+ad 23320902 7:1.0,2.0,3.0,4.0,5.0,6.0,7.0(16+0 given 0.35 ) 218:8.0,9.0,10.0(11+0 given 0.57 ) | refusals {'member_health': 8, 'fought': 7, 'way_far': 6, 'tank_health': 4, 'spare': 3, 'way_patrol': 2}
+aj 23320902 7:1.0,2.0,3.0,4.0,5.0,6.0,7.0(16+0 given 0.35 ) 176:8.0(3+1 forced 0.24 ) 214:8.0,9.0(8+1 worth 0.33 ) | refusals {'fought': 4, 'member_health': 4, 'way_far': 2, 'fought_short': 2, 'summoner': 2, 'far': 1}
+ap 23320902 7:1.0,2.0,3.0,4.0,5.0,6.0,7.0(16+0 given 0.35 ) 156:8.0,9.0,10.0(11+0 given 0.68 ) | refusals {'raid_buff': 25, 'member_health': 16, 'tank_health': 7, 'none_left': 6}
+ab 23351536 7:1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0(18+0 given 0.23 ) 136:10.0,11.0,12.0,13.0(12+0 given 0.29 ) | refusals {'member_health': 11, 'raid_buff': 5, 'none_left': 4, 'fought': 3, 'tank_health': 2, 'fought_short': 1}
+ah 23351536 7:1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0(18+0 given 0.23 ) 135:10.0,11.0,12.0,13.0(12+0 given 0.25 ) | refusals {'member_health': 16, 'tank_health': 8, 'far': 6, 'none_left': 6, 'summoner': 5, 'fought': 2}
+an 23351536 7:1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0(18+0 given 0.23 ) 141:10.0,11.0,12.0,13.0(12+0 given 0.23 ) | refusals {'member_health': 9, 'none_left': 6, 'fought': 2, 'tank_health': 1}
+ac 24460440 7:1.0,2.0,3.0,4.0,5.0,6.0,7.0(15+0 given 0.42 ) 121:8.0,9.0,10.0(9+0 given 0.42 ) | refusals {'tank_health': 11, 'member_health': 11, 'summoner': 6, 'fought': 4, 'off_tank': 3, 'projection': 3}
+ai 24460440 9:1.0,2.0,3.0,4.0,5.0,6.0,7.0(15+0 given 0.42 ) 139:8.0,9.0,10.0(9+0 given 0.22 ) | refusals {'member_health': 16, 'summoner': 13, 'tank_health': 11, 'fought': 1, 'far': 1, 'none_left': 1}
+ao 24460440 7:1.0,2.0,3.0,4.0,5.0,6.0,7.0(15+0 given 0.42 ) 187:8.0,9.0,10.0(9+0 given 0.42 ) | refusals {'member_health': 23, 'tank_health': 17, 'fought': 12, 'summoner': 8, 'fought_short': 4, 'way_far': 2}
+aa 24953478 7:1.0,2.0,3.0,4.0,5.0,6.0(15+0 given 0.14 ) 75:7.0,8.0,9.0(11+9 worth 0.28 ) | refusals {'fought': 3, 'none_left': 3, 'member_health': 3, 'summoner': 3}
+ag 24953478 7:1.0,2.0,3.0,4.0,5.0,6.0(15+0 given 0.14 ) 78:7.0,8.0,9.0(11+12 worth 0.29 ) | refusals {'member_health': 9, 'off_tank': 6, 'none_left': 6, 'fought': 2, 'tank_health': 2, 'raid_buff': 1}
+am 24953478 7:1.0,2.0,3.0,4.0,5.0,6.0(15+0 given 0.14 ) 85:7.0,8.0,9.0(11+8 worth 0.27 ) | refusals {'member_health': 7, 'none_left': 4, 'fought': 3, 'tank_health': 2}
+ae 27677950 7:1.0,2.0,3.0,4.0,5.0(7+0 given 0.76 ) 169:6.0,7.0,8.0(11+0 given 0.52 ) | refusals {'tank_health': 13, 'member_health': 7, 'overrun': 7, 'fought': 6, 'off_tank': 2, 'nobody_fights': 2}
+ak 27677950 7:1.0,2.0,3.0,4.0,5.0(7+0 given 0.40 ) | refusals {'tank_health': 21, 'off_tank': 15, 'member_health': 15, 'fought': 11, 'overrun': 9, 'raid_buff': 4}
+aq 27677950 7:1.0,2.0,3.0,4.0,5.0(7+0 given 0.40 ) 125:6.0,7.0(8+0 spare 0.23 ) 241:9.0(3+0 spare 0.12 ) | refusals {'tank_health': 13, 'fought': 11, 'member_health': 6, 'spare': 4, 'projection': 2, 'off_tank': 1}

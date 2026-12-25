@@ -85,6 +85,12 @@ namespace BotOrder
     {
         return state == OrderState::Refused || state == OrderState::Missed || state == OrderState::Expired;
     }
+    /// A refusal for \a reason ends by itself in moments: the bot stands elsewhere, its loss of control or its cast is over.
+    inline bool Passes(Reason reason)
+    {
+        return reason == Reason::Range || reason == Reason::LineOfSight || reason == Reason::Direction || reason == Reason::Stunned
+            || reason == Reason::Silenced || reason == Reason::Pacified || reason == Reason::Busy;
+    }
     /// \a a is later than \a b on the wrapping millisecond clock.
     inline bool After(uint32 a, uint32 b) { return int32(a - b) > 0; }
     inline int64 Diff(uint32 a, uint32 b) { return int64(int32(a - b)); }

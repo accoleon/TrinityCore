@@ -1211,6 +1211,12 @@ namespace BotLustPlan
         return count;
     }
 
+    bool AskedAgain(Order const& order, uint32 nowMs)
+    {
+        return order.State == OrderState::Refused && !order.Lust.FiredMs && BotOrder::Passes(order.Why)
+            && Diff(nowMs, order.StateMs) >= int64(REFUSED_AGAIN_MS);
+    }
+
     std::vector<Order> PlanLust(Snapshot const& snapshot, Lane const& lane)
     {
         std::vector<Order> out;
@@ -1224,11 +1230,13 @@ namespace BotLustPlan
                 continue;
             Order const* last = nullptr;
             uint32 const attempts = lane.OrdersOf(party.Guid, party.PullMs, &last);
-            bool failedBefore = false;
-            for (Order const& order : lane.Orders())
-                if (order.Party == party.Guid && order.Lust.PullMs == party.PullMs && order.Bot == party.Bot && order.Why != Reason::Own)
-                    failedBefore = true;
-            if (failedBefore)
+            // A member is asked once in a pull, and again after a refusal that passes: what it cast is never ordered twice.
+            bool const askedBefore = std::ranges::any_of(lane.Orders(), [&](Order const& order)
+            {
+                return order.Party == party.Guid && order.Lust.PullMs == party.PullMs && order.Bot == party.Bot && order.Why != Reason::Own
+                    && !AskedAgain(order, now);
+            });
+            if (askedBefore)
                 continue;
             Order order;
             order.Kind = OrderKind::Lust;

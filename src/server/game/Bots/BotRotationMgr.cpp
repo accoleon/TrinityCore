@@ -370,6 +370,14 @@ namespace BotRotationDetail
             || spellInfo->HasEffect(SPELL_EFFECT_HEAL_MECHANICAL)
             || spellInfo->HasAura(SPELL_AURA_PERIODIC_HEAL);
     }
+
+    SpellInfo const* ScriptHealOf(Player const* healer, SpellInfo const* spellInfo)
+    {
+        // `spell_pri_prayer_of_mending_dummy`: Prompt Prognosis outside Discipline.
+        constexpr uint32 PRAYER_OF_MENDING = 33076, PROMPT_PROGNOSIS = 1246799, PROMPT_PROGNOSIS_HEAL = 1246798, DISCIPLINE_PRIEST = 137032;
+        return spellInfo->Id == PRAYER_OF_MENDING && healer->HasAura(PROMPT_PROGNOSIS) && !healer->HasAura(DISCIPLINE_PRIEST)
+            ? sSpellMgr->GetSpellInfo(PROMPT_PROGNOSIS_HEAL, DIFFICULTY_NONE) : nullptr;
+    }
 } // namespace BotRotationDetail
 
 namespace

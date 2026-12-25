@@ -1,0 +1,11 @@
+Bot check of set.stage on 837bdbe8927 (bot-check.txt): 80 of 90 bots as staged. No difference is in gear, talents or level; the wave was played with --no-verify.
+
+stamina +2972..+3030, the two warlock specs of routes log-24460440 (Chavleik*) and log-23320902 (Koukian*), ratio 1.059..1.063:
+  Soul Link 108415 effect 2 (SpellEffect 1168508) is +3 % Stamina and covers half; the other 3 % was not identified.
+stamina -2334..-2368, the Priest-Shadow (Diator*), ratio 1.049..1.050: the logged sheet has Power Word: Fortitude (5 %); the check reads before the party buffs.
+  At the insert Diatorak has 21562 (Bots.log of the i1903nq wave).
+item 242275 (Diatorak), 0 in the bags and nothing on the bot: a consumable; the bot ate it. Its auras at the insert hold Well Fed 1232324, the logged aura is 1294727.
+item 242747 on two warlocks (i1903nq wave, not this check): the same. Chavleikac and Chavleikai hold 1233713 Hearty Well Fed at the insert, the logged aura is 1233724:
+  the food is eaten and applies another aura id than the one the check looks for.
+versatility 63 not 0 (Diatorak, Diatoraq), crit 1000 not 975 (Koukianak): ratings above the logged sheet; source not identified (same versatility row in the i1903nq check).
+strength 2883 not 2853, +1.1 % (Flidreithaq): not identified (same row in the i1903nq check).

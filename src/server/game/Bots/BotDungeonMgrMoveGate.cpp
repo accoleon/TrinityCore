@@ -848,6 +848,35 @@ float BotDungeonMgr::WornProcYd(Player const* member)
     return radius;
 }
 
+namespace
+{
+    /// The widest strike round its target that the worn procs of \a bot set off, and its \a radius; 0: none.
+    uint32 WornStrike(Player* bot, float& radius)
+    {
+        uint32 strike = 0;
+        for (auto const& [aura, spell] : g_procStrikes)
+            if (bot->HasAura(aura))
+            {
+                bool casterCentered = false;
+                float const r = BotDungeonMgr::EnemyAreaRadius(sSpellMgr->GetSpellInfo(spell, bot->GetMap()->GetDifficultyID()), bot, casterCentered);
+                if (r > radius && !casterCentered)
+                {
+                    radius = r;
+                    strike = spell;
+                }
+            }
+        return strike;
+    }
+}
+
+bool BotDungeonMgr::ProcSpares(Player* bot, Unit const* target)
+{
+    float radius = 0.0f;
+    uint32 const strike = WornStrike(bot, radius);
+    return !strike || AreaOpenAllowed(bot, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), radius, "proc_area", strike, false,
+        nullptr, nullptr, BotAreaReach::INSTANT_MARGIN_YD);
+}
+
 bool BotDungeonMgr::ProcOpenAllowed(Player* bot, Unit* target, bool strikes)
 {
     /// The rotation asks for every rule of an update, and a patrol walks less than a yard meanwhile.
@@ -858,19 +887,8 @@ bool BotDungeonMgr::ProcOpenAllowed(Player* bot, Unit* target, bool strikes)
         && !BotAreaReach::HoldsTank(strikes, bot->IsWithinMeleeRange(target), BotAI::LooseVictim(bot, target) != nullptr))
         return true;
     float radius = 0.0f;
-    uint32 strike = 0;
-    for (auto const& [aura, spell] : g_procStrikes)
-        if (bot->HasAura(aura))
-        {
-            bool casterCentered = false;
-            float const r = EnemyAreaRadius(sSpellMgr->GetSpellInfo(spell, bot->GetMap()->GetDifficultyID()), bot, casterCentered);
-            if (r > radius && !casterCentered)
-            {
-                radius = r;
-                strike = spell;
-            }
-        }
-    if (radius <= 0.0f)
+    uint32 const strike = WornStrike(bot, radius);
+    if (!strike)
         return true;
     BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
     if (!entry.Member() || !entry || entry->MapId != bot->GetMapId())
@@ -883,7 +901,7 @@ bool BotDungeonMgr::ProcOpenAllowed(Player* bot, Unit* target, bool strikes)
     hold.TestMs = now ? now : 1;
     bool const reached = !AreaOpenAllowed(bot, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), radius, "proc_area", strike,
         true, nullptr, nullptr, BotAreaReach::INSTANT_MARGIN_YD);
-    hold.Allowed = BotAreaReach::ProcAttacks(hold.Hold, reached, now);
+    hold.Allowed = BotAreaReach::ProcAttacks(hold.Hold, reached, now, sBotLfgMgr->IsPartyTank(bot));
     return hold.Allowed;
 }
 

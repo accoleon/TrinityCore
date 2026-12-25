@@ -150,7 +150,7 @@ namespace
             BotCarryRules::STAND_YD / BotPaceOrders::FootSpeed(tank), true);
         RunRow("pull", "carry", tank, run.Group, run.InstanceId).Str("result", fit.Fits ? "fits" : "refused").UInt("boss", boss->GetEntry())
             .UInt("creatures", pack.size()).Real("proj_kill_s", fit.KillSec).Real("chance", fit.Chance).Real("tank_chance", fit.TankChance)
-            .Real("added_chance", fit.Added).Real("saved_s", fit.SavedSec).UInt("key_level", run.PullRoute.KeyLevel).Emit();
+            .Real("added_chance", fit.Added).Real("saved_s", fit.SavedSec).Bool("waits", fit.Waits).Real("spare_s", fit.SpareSec).UInt("key_level", run.PullRoute.KeyLevel).Emit();
         return fit.Fits;
     }
 
@@ -538,11 +538,16 @@ Creature* BotCarryOrders::ReadyBoss(Player* tank, Run const& run, uint32 entry)
 void BotCarryOrders::NothingDrawn(Run& run, Player* tank)
 {
     uint32 const entry = run.Pull.WalkCarryBoss.GetEntry();
-    run.Carry.Done.insert(entry);
-    run.Carry.Opening.erase(entry);
-    run.Carry.HeldBosses.erase(entry);
-    run.Carry.Ready[entry] = ObjectGuid::Empty;
-    RunRow("pull", "carry", tank, run.Group, run.InstanceId).Str("result", "nothing_drawn").UInt("boss", entry)
+    // A patrol that shut the way is gone on the next walk.
+    bool const again = BotCarryRules::GathersAgain(++run.Carry.NothingDrawn[entry]);
+    if (!again)
+    {
+        run.Carry.Done.insert(entry);
+        run.Carry.Opening.erase(entry);
+        run.Carry.HeldBosses.erase(entry);
+        run.Carry.Ready[entry] = ObjectGuid::Empty;
+    }
+    RunRow("pull", "carry", tank, run.Group, run.InstanceId).Str("result", "nothing_drawn").Bool("again", again).UInt("boss", entry)
         .UInt("key_level", run.PullRoute.KeyLevel).UInt("legs", run.Pull.WalkLegs.size()).Emit();
 }
 

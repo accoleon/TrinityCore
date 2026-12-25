@@ -1873,6 +1873,10 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
         uint32 clearedLine = 0;
         bool worldStateGiven = false;
         std::string keystoneRoute;
+        uint32 pullsDone = 0;
+        uint32 pullsDoneLine = 0;
+        std::vector<uint64> used;
+        uint32 usedLine = 0;
         int32 worldStateId = 0;
         int32 worldStateValue = 0;
         uint32 worldStateLine = 0;
@@ -1911,6 +1915,35 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
                     c.Error(prop.No, keystoneRoute.empty() ? "usage: keystone_route <route name | default>" : "`keystone_route` is given twice");
                 else
                     keystoneRoute = parts[0];
+                continue;
+            }
+            // `pulls_done <n>`: the route's pulls up to number n are dead once the keystone run's clock runs.
+            if (prop.Key == "pulls_done" && prop.Nested.empty())
+            {
+                std::vector<std::string> const parts = Words(prop.Rest);
+                Optional<uint32> const number = parts.size() == 1 ? Trinity::StringTo<uint32>(parts[0]) : Optional<uint32>();
+                if (!number || !*number || pullsDone)
+                    c.Error(prop.No, pullsDone ? "`pulls_done` is given twice" : "usage: pulls_done <number of a pull of the keystone route>");
+                else
+                {
+                    pullsDone = *number;
+                    pullsDoneLine = prop.No;
+                }
+                continue;
+            }
+            // `used <spawn id> ...`: creature spawns the group has clicked by the time `pulls_done` is reached.
+            if (prop.Key == "used" && prop.Nested.empty())
+            {
+                if (usedLine)
+                    c.Error(prop.No, "`used` is given twice");
+                usedLine = prop.No;
+                for (std::string const& part : Words(prop.Rest))
+                    if (Optional<uint64> const spawnId = Trinity::StringTo<uint64>(part))
+                        used.push_back(*spawnId);
+                    else
+                        c.Error(prop.No, Trinity::StringFormat("`used`: '{}' is no spawn id", part));
+                if (used.empty())
+                    c.Error(prop.No, "usage: used <creature spawn id> ...");
                 continue;
             }
             if (prop.Key == "worldstate" && prop.Nested.empty())
@@ -2012,7 +2045,7 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
             }
             if (prop.Key != "finder" || !prop.Nested.empty())
             {
-                c.Error(prop.No, Trinity::StringFormat("a {} block takes only `finder [<dungeonId>]`, `instance <mapId> <difficulty>`, `travel <mapId> <difficulty>`, `cleared <ids>`, `worldstate <id> <value>`, `keystone_route <name>` and `camera <Name> [self|manual]`", block->Kind));
+                c.Error(prop.No, Trinity::StringFormat("a {} block takes only `finder [<dungeonId>]`, `instance <mapId> <difficulty>`, `travel <mapId> <difficulty>`, `cleared <ids>`, `worldstate <id> <value>`, `keystone_route <name>`, `pulls_done <n>` and `camera <Name> [self|manual]`", block->Kind));
                 continue;
             }
             if (finder)
@@ -2050,6 +2083,10 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
             c.Error(block->No, "`finder` and `instance`/`travel` are mutually exclusive");
         if (travel && (clearedGiven || worldStateGiven))
             c.Error(block->No, "`travel` walks the group in from outside: it takes no `cleared` or `worldstate`");
+        if (usedLine && !pullsDone)
+            c.Error(usedLine, "`used` needs `pulls_done` in the same block");
+        if (pullsDone && (!instance || travel || clearedGiven))
+            c.Error(pullsDoneLine, "`pulls_done` needs `instance` in the same block and takes no `cleared`");
         if (clearedGiven && !finder && !instance)
             c.Error(clearedLine, "`cleared` needs `finder` or `instance` in the same block");
         if (worldStateGiven && !finder && !instance)
@@ -2093,6 +2130,8 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
         a.WorldStateId = worldStateId;
         a.WorldStateValue = worldStateValue;
         a.KeystoneRoute = keystoneRoute;
+        a.PullsDone = pullsDone;
+        a.Used = used;
         a.CameraName = camera;
         a.CameraSelf = cameraSelf;
         std::string list;
@@ -2107,6 +2146,14 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
             a.Text += Trinity::StringFormat(" worldstate {} {}", worldStateId, worldStateValue);
         if (!keystoneRoute.empty())
             a.Text += " keystone_route " + keystoneRoute;
+        if (pullsDone)
+            a.Text += Trinity::StringFormat(" pulls_done {}", pullsDone);
+        if (!used.empty())
+        {
+            a.Text += " used";
+            for (uint64 const spawnId : used)
+                a.Text += " " + std::to_string(spawnId);
+        }
         if (!cleared.empty())
         {
             a.Text += " cleared ";

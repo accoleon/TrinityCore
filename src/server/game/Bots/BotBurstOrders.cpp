@@ -22,6 +22,7 @@
 #include "BotDungeonMgrInternal.h"
 #include "BotEventLog.h"
 #include "BotInstanceController.h"
+#include "BotLfgMgr.h"
 #include "BotMgr.h"
 #include "BotOrderEmit.h"
 #include "BotPositionOrders.h"
@@ -66,6 +67,8 @@ namespace
     constexpr float RANGED_REACH_YD = 40.0f;
     constexpr double CARRY_DRAW_SEC = 25.0;
     constexpr uint32 STAND_FRESH_MS = 2000;
+    // A creature this close to the tank is gathered: the stand's own measure (`BotPullApproachOrders::Collapse`).
+    constexpr float PACK_YD = 8.0f;
     // A guard step whose spell comes back later than this goes to another member that has one now.
     constexpr uint32 HAND_OVER_MS = 2000;
     // The tank on its way to a boss is looked at within this distance of him.
@@ -207,6 +210,42 @@ namespace
         }
     }
 
+    /// The pack of the party's gather: its creatures in the fight, and those of a gather under way that are not. What a creature summoned in the fight
+    /// does says nothing of the pack.
+    void ReadPack(BotBurstOrders::PartyState& party, Map* map, Group* group, BotInstanceController::Run const& run, std::set<ObjectGuid> const& fighting, bool stands)
+    {
+        if (party.PackChainMs != run.Chain.ChainStartMs)
+        {
+            party.PackChainMs = run.Chain.ChainStartMs;
+            party.Pack = {};
+        }
+        uint32 const most = party.Pack.Most;
+        party.Pack = {};
+        party.AtPack.clear();
+        Player const* const tank = ObjectAccessor::GetPlayer(map, run.Tank);
+        double health = 0.0;
+        for (ObjectGuid const& guid : fighting)
+        {
+            Creature const* const creature = map->GetCreature(guid);
+            if (!creature || !creature->IsAlive() || !BotDungeonMgr::FightsParty(creature, group)
+                || (!creature->GetSpawnId() && std::find(run.Pack.begin(), run.Pack.end(), guid) == run.Pack.end()))
+                continue;
+            ++party.Pack.Fighting;
+            if (!tank || !tank->IsAlive() || tank->GetExactDist2d(creature) > PACK_YD)
+                continue;
+            party.AtPack.insert(guid);
+            health += double(creature->GetHealthPct()) / 100.0;
+        }
+        if (run.Chain.ChainGathering)
+            for (ObjectGuid const& guid : run.Pack)
+                if (Creature const* const creature = map->GetCreature(guid); creature && creature->IsAlive() && !BotDungeonMgr::FightsParty(creature, group))
+                    ++party.Pack.Undrawn;
+        party.Pack.Stands = stands;
+        party.Pack.At = uint32(party.AtPack.size());
+        party.Pack.Most = std::max(most, party.Pack.Fighting + party.Pack.Undrawn);
+        party.Pack.Health = party.AtPack.empty() ? 0.0 : health / double(party.AtPack.size());
+    }
+
     /// The stands and bosses of the party's fight now: what of the route stands (`BotBurstPlan::StandingPulls`), from the chained gather's stand
     /// and the lust lane's reading of what fights the party (`BotLustPlan::ScheduleState`).
     void ReadFight(BotInstanceController& controller, BotBurstOrders::PartyState& party, Map* map, Group* group,
@@ -235,6 +274,8 @@ namespace
             party.Parts.clear();
             party.Fighting.clear();
             party.Bosses.clear();
+            party.Pack = {};
+            party.AtPack.clear();
             return;
         }
         for (uint32 const boss : bosses)
@@ -243,10 +284,9 @@ namespace
         BotBurstPlan::Standing standing;
         standing.Held = run.Chain.StandAtMs != 0;
         standing.Stands = fresh && schedule->second.Stands && !(run.Chain.ChainGathering && !run.Chain.StandAtMs && !run.Pull.WalkCollapseMs);
-        BotTargetPlan::Lane const targets = controller.TargetLane();
-        standing.Summoner = targets.IsSummoner(group->GetGUID(), targets.PriorityOf(group->GetGUID()));
         standing.RestMs = fresh && schedule->second.BurstRestMs ? std::max(1u, getMSTimeDiff(schedule->second.BurstRestMs, now)) : 0;
         standing.RestMaxMs = uint32(BotLustSchedule::Config().BurstRestMaxSec * 1000.0);
+        ReadPack(party, map, group, run, fresh ? schedule->second.Fighting : std::set<ObjectGuid>(), standing.Held || standing.Stands);
         std::set<uint32> gathers;
         for (BotDungeonRoute::Pull const& pull : route.Pulls)
             if (pulls.count(pull.Number))
@@ -303,6 +343,13 @@ namespace
         return BotBurstPlan::StartsInSec(track.Plan->Windows[window], track.Progress[window], inSec, now);
     }
 
+    /// Whether \a member is a damage dealer.
+    bool Deals(Player const* member) { return !sBotRotationMgr->IsPartyHealer(member) && !sBotLfgMgr->IsPartyTank(member); }
+
+    /// Whether \a member's \a step of a stand's window waits for the pack: a damage dealer's does. The raid haste has the lust lane's rule, and the steps of the
+    /// tank and the healer carry the party while the pack closes on the tank.
+    bool WaitsForPack(Player const* member, Action what) { return what != Action::RaidHaste && Deals(member); }
+
     /// The ms until the next window's step that names the press for \a bot, when a use now would leave it without it there; nothing when it is free.
     std::optional<uint32> KeptForWindow(BotBurstOrders::PartyState const& party, BotBurstOrders::Track const& track, Player const* bot, Action what,
         uint32 spell, uint32 now, BotBurstPlan::Config const& config = CONFIG, bool used = false)
@@ -319,7 +366,7 @@ namespace
                 && !(window.At == BotBurstPlan::Anchor::Stand && party.Fighting.count(window.AnchorId)))
                 continue;
             for (BotBurstPlan::Step const& step : window.Steps)
-                if (step.Spec == spec && step.What == what && (what != Action::Spell || step.Spell == spell))
+                if (step.Spec == spec && step.What == what && (what != Action::Spell || step.Spell == spell) && !(progress.Stood && !WaitsForPack(bot, what)))
                 {
                     double const startsInSec = StartsInSec(party, track, i, now);
                     BotBurstPlan::Cooldown const cooldown = CooldownOf(track, bot, what, spell);
@@ -355,13 +402,15 @@ namespace
         return bot->GetGroup() && bot->GetMap() && bot->GetMap()->IsDungeon() && !bot->GetMap()->IsRaid() ? BotControllerRef::OfObject(bot) : BotControllerRef();
     }
 
-    void WindowRow(Kind kind, BotBurstOrders::Track const& track, std::size_t index, Player const* tank, ObjectGuid group, char const* result, uint32 now)
+    void WindowRow(Kind kind, BotBurstOrders::PartyState const& party, BotBurstOrders::Track const& track, std::size_t index, Player const* tank, ObjectGuid group, char const* result, uint32 now)
     {
         BotBurstPlan::Window const& window = track.Plan->Windows[index];
         BotBurstPlan::Progress const& progress = track.Progress[index];
         BotEvent("Group", "controller", kind == Kind::Guard ? "guard_window" : "burst_window").Bot(tank).By("framework").UInt("party", group.GetCounter()).Str("result", result)
             .UInt("window", window.Number).Str("anchor", BotBurstPlan::AnchorName(window.At)).UInt("anchor_id", window.AnchorId)
             .Real("anchor_s", window.AnchorMs / 1000.0).UInt("opening", progress.Openings).Bool("early", progress.Early)
+            .Str("pack", BotBurstPlan::PackName(BotBurstPlan::Gathers(party.Pack, CONFIG))).Bool("stands", party.Pack.Stands).UInt("at_tank", party.Pack.At)
+            .UInt("fighting", party.Pack.Fighting).UInt("undrawn", party.Pack.Undrawn).UInt("most", party.Pack.Most).Real("pack_hp", party.Pack.Health)
             .Int("late_ms", progress.StartMs ? BotOrder::Diff(now, progress.StartMs) : 0).Emit();
     }
 
@@ -475,8 +524,27 @@ namespace
         });
     }
 
+    bool AtStand(BotBurstPlan::Plan const& plan, uint32 window)
+    {
+        return std::any_of(plan.Windows.begin(), plan.Windows.end(), [window](BotBurstPlan::Window const& one)
+            { return one.Number == window && one.At == BotBurstPlan::Anchor::Stand; });
+    }
+
+    /// Whether \a member's strikes reach what its step of \a window is for: a damage dealer's at a stand the pack at the tank, any other an enemy in the fight.
+    bool Reaches(BotInstanceController& controller, BotBurstOrders::PartyState const& party, Map* map, Player* member, ObjectGuid group, uint32 window)
+    {
+        if (!Deals(member) || !AtStand(*party.Of(Kind::Burst).Plan, window))
+            return InReach(controller, map, member, group);
+        bool const ranged = BotAI::ResolveCombatPosture(member) == BotAI::CombatPosture::Ranged;
+        return std::any_of(party.AtPack.begin(), party.AtPack.end(), [&](ObjectGuid const& guid)
+        {
+            Creature const* const creature = map->GetCreature(guid);
+            return creature && creature->IsAlive() && (ranged ? member->IsWithinDistInMap(creature, RANGED_REACH_YD) : member->IsWithinMeleeRange(creature));
+        });
+    }
+
     /// Why \a member's order ran out.
-    Reason RanOut(BotInstanceController& controller, Map* map, Player* member, Order const& order)
+    Reason RanOut(BotInstanceController& controller, BotBurstOrders::PartyState const& party, Map* map, Player* member, Order const& order)
     {
         if (!member->IsAlive())
             return Reason::Dead;
@@ -484,7 +552,7 @@ namespace
             return Reason::Stunned;
         if (order.Kind == OrderKind::Guard)
             return Reason::Deadline;
-        if (!InReach(controller, map, member, order.Party))
+        if (!Reaches(controller, party, map, member, order.Party, order.Burst.Window))
             return Reason::Range;
         return order.Burst.Held == "combo_points" ? Reason::Resource : Action(order.Burst.Action) == Action::DamagePotion ? Reason::Cooldown : Reason::Deadline;
     }
@@ -560,7 +628,7 @@ namespace
         }
     }
 
-    void Sweep(BotInstanceController& controller, BotOrder::Board& board, Kind kind, BotBurstOrders::Track& track, Map* map, ObjectGuid group, uint32 now)
+    void Sweep(BotInstanceController& controller, BotOrder::Board& board, Kind kind, BotBurstOrders::PartyState const& party, BotBurstOrders::Track& track, Map* map, ObjectGuid group, uint32 now)
     {
         struct Result { uint64 Id; OrderState State; Reason Why; };
         std::vector<Result> results;
@@ -595,7 +663,7 @@ namespace
                 else if (Reason const never = Impossible(track, member, *order, now); never != Reason::None && !BotOrder::After(order->Burst.FireAtMs, now))
                     result = Result{ order->Id, OrderState::Refused, never };
                 else if ((!waits || what == Action::RaidHaste) && BotOrder::After(now, deadline))
-                    result = Result{ order->Id, OrderState::Expired, RanOut(controller, map, member, *order) };
+                    result = Result{ order->Id, OrderState::Expired, RanOut(controller, party, map, member, *order) };
                 if (result)
                 {
                     if (kind == Kind::Burst && result->State == OrderState::Expired && (result->Why == Reason::Dead || result->Why == Reason::Range))
@@ -641,7 +709,7 @@ namespace
             Player* const member = ObjectAccessor::GetPlayer(map, bot);
             if (!member || index == track.Plan->Windows.size() || (away && track.Progress[index].At != BotBurstPlan::Phase::Open))
                 return true;
-            if (away ? !member->IsAlive() || !InReach(controller, map, member, group) : !stand)
+            if (away ? !member->IsAlive() || !Reaches(controller, party, map, member, group, place.first) : !stand)
                 return false;
             BotBurstPlan::Window const& window = track.Plan->Windows[index];
             auto const step = std::find_if(window.Steps.begin(), window.Steps.end(), [&](auto const& one) { return one.Spec == SpecOf(member) && one.Number == place.second; });
@@ -710,6 +778,7 @@ namespace
         BotBurstOrders::Track& track = party.Of(kind);
         BotBurstPlan::Plan const& plan = *track.Plan;
         BotOrder::Board& board = controller.OrderBoard();
+        facts.WaitsForPack = kind == Kind::Burst;
         if (kind == Kind::Guard && !facts.Wiped)
             facts.Coming = Coming(track, run, tank, now);
         bool opened = false;
@@ -733,15 +802,20 @@ namespace
                 if (change.What == BotBurstPlan::Event::Moved)
                     continue;
             }
-            WindowRow(kind, track, change.Window, tank, guid, BotBurstPlan::EventName(change.What), now);
+            WindowRow(kind, party, track, change.Window, tank, guid, BotBurstPlan::EventName(change.What), now);
             if (change.What == BotBurstPlan::Event::Reached)
                 continue;
-            if (change.What != BotBurstPlan::Event::Opened)
+            bool const stood = change.What == BotBurstPlan::Event::Stood;
+            if (change.What != BotBurstPlan::Event::Opened && !stood)
             {
                 CancelOrders(board, kind, guid, [&](Order const& order) { return order.Burst.Window == window.Number; }, now);
                 continue;
             }
-            opened = true;
+            // Before the pack is gathered what does not wait for it goes out, and with it the rest.
+            bool const waits = facts.WaitsForPack && window.At == BotBurstPlan::Anchor::Stand;
+            auto const goesNow = [&](BotBurstPlan::Step const& step, Player const* member)
+                { return !waits || stood != WaitsForPack(member, step.What); };
+            opened = opened || !stood;
             std::erase_if(track.Missed, [&](auto const& missed)
             {
                 Player const* const member = ObjectAccessor::GetPlayer(map, missed.first.first);
@@ -758,7 +832,7 @@ namespace
                 {
                     Player const* const member = ObjectAccessor::GetPlayer(map, order.Bot);
                     return !member || std::any_of(window.Steps.begin(), window.Steps.end(), [&](BotBurstPlan::Step const& step)
-                        { return step.Spec == SpecOf(member) && step.What == Action(order.Burst.Action) && step.Spell == order.Spell; });
+                        { return goesNow(step, member) && step.Spec == SpecOf(member) && step.What == Action(order.Burst.Action) && step.Spell == order.Spell; });
                 }, now);
             std::map<std::pair<uint32, uint32>, std::set<ObjectGuid>> taken;
             for (std::size_t copy = 0; copy < members.size(); ++copy)
@@ -767,7 +841,7 @@ namespace
                     std::set<ObjectGuid>& by = taken[{ step.Spec, step.Number }];
                     if (step.What == Action::RaidHaste && !by.empty())
                         continue;
-                    if (Player* const member = ExecutorOf(step, members, by))
+                    if (Player* const member = ExecutorOf(step, members, by); member && goesNow(step, member))
                     {
                         by.insert(member->GetGUID());
                         IssueStep(board, kind, window, step, member, members, guid, progress.StartMs, progress.Openings > 1, now);
@@ -781,7 +855,7 @@ namespace
             bool stand = false;
             if (opened)
                 track.MissedStandMs = now;
-            else if (!party.Stands.empty())
+            else if (!party.Stands.empty() && facts.Gathered)
             {
                 uint32 const standMs = std::max_element(party.Stands.begin(), party.Stands.end(), [](auto const& a, auto const& b) { return BotOrder::After(b.second, a.second); })->second;
                 stand = !track.MissedStandMs || BotOrder::After(standMs, track.MissedStandMs);
@@ -790,7 +864,7 @@ namespace
             }
             OrderMissed(controller, board, party, map, members, guid, stand, now);
         }
-        Sweep(controller, board, kind, track, map, guid, now);
+        Sweep(controller, board, kind, party, track, map, guid, now);
     }
 
     void PlanParty(BotInstanceController& controller, Map* map, Group* group, BotInstanceController::Run const& run, uint32 now)
@@ -849,12 +923,27 @@ namespace
             party.Parts.clear();
             party.Fighting.clear();
             party.Bosses.clear();
+            party.Pack = {};
+            party.AtPack.clear();
             if (!facts.Wiped)
                 return;
         }
+        facts.Gathered = BotBurstPlan::Gathers(party.Pack, CONFIG) == BotBurstPlan::PackIs::Gathered;
         for (Kind const kind : BOTH)
             if (party.Of(kind).Plan)
                 PlanTrack(controller, kind, party, map, members, tank, run, facts, now);
+    }
+
+    /// Whether \a spell is a healer's heal that is back within a minute: it goes to the member that needs it when it does, never by the second
+    /// of a logged run.
+    bool HealsByNeed(uint32 spec, uint32 spell)
+    {
+        ChrSpecializationEntry const* const entry = sChrSpecializationStore.LookupEntry(spec);
+        SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE);
+        if (!entry || entry->GetRole() != ChrSpecializationRole::Healer || !info || !BotRotationDetail::IsDirectHealingSpell(info))
+            return false;
+        SpellCategoryEntry const* const charges = info->ChargeCategoryId ? sSpellCategoryStore.LookupEntry(info->ChargeCategoryId) : nullptr;
+        return std::max({ info->RecoveryTime, info->CategoryRecoveryTime, uint32(charges ? charges->ChargeRecoveryTime : 0) }) <= 60000;
     }
 
     /// The rows of one plan table. The two share every column but the anchor's offset (seconds, or milliseconds that may be negative) and the
@@ -889,6 +978,8 @@ namespace
             step.Spell = fields[9].GetUInt32();
             step.OffsetMs = fields[10].GetUInt32();
             step.TargetSpec = guard ? fields[11].GetUInt32() : 0;
+            if (guard && step.What == Action::Spell && HealsByNeed(step.Spec, step.Spell))
+                continue;
             plan.Windows.back().Steps.push_back(step);
             ++rows;
         } while (result->NextRow());
@@ -1033,6 +1124,19 @@ std::vector<uint32> BotBurstOrders::PartyCoversIn(BotInstanceController& control
     return covers;
 }
 
+uint32 BotBurstOrders::PlannedId(Player const* bot, uint32 spell, uint32 cast)
+{
+    if (cast == spell || !bot->GetGroup())
+        return spell;
+    BotControllerRef const controller = ControllerOf(bot);
+    PartyState const* const party = controller ? PartyOf(*controller, bot->GetGroup()->GetGUID(), Kind::Burst) : nullptr;
+    if (!party)
+        return spell;
+    BotBurstPlan::Plan const& plan = *party->Of(Kind::Burst).Plan;
+    uint32 const spec = SpecOf(bot);
+    return !PlansPress(plan, spec, Action::Spell, spell) && PlansPress(plan, spec, Action::Spell, cast) ? cast : spell;
+}
+
 std::optional<bool> BotBurstOrders::Holds(Player const* bot, Action what, uint32 spell)
 {
     BotControllerRef const controller = ControllerOf(bot);
@@ -1132,11 +1236,23 @@ std::vector<BotBurstOrders::Press> BotBurstOrders::DueOf(Player const* bot, Kind
     for (BotBurstPlan::Pending const* const step : steps)
     {
         Order const* const order = board.Find(step->Id);
-        bool const stand = party && std::any_of(party->Of(kind).Plan->Windows.begin(), party->Of(kind).Plan->Windows.end(), [&](BotBurstPlan::Window const& window)
-            { return window.Number == order->Burst.Window && window.At == BotBurstPlan::Anchor::Stand; });
-        due.push_back({ step->Id, step->What, step->Spell, uint32(std::max<int64>(0, BotOrder::Diff(now, step->FireAtMs))), stand, order->Target, Cover(order->Burst.For) });
+        bool const reaches = kind == Kind::Burst && party && Reaches(*controller, *party, bot->GetMap(), const_cast<Player*>(bot), bot->GetGroup()->GetGUID(), order->Burst.Window);
+        due.push_back({ step->Id, step->What, step->Spell, uint32(std::max<int64>(0, BotOrder::Diff(now, step->FireAtMs))), reaches, order->Target, Cover(order->Burst.For) });
     }
     return due;
+}
+
+bool BotBurstOrders::PackFirst(BotInstanceController& controller, ObjectGuid group)
+{
+    PartyState const* const party = PartyOf(controller, group, Kind::Burst);
+    if (!party)
+        return false;
+    Track const& track = party->Of(Kind::Burst);
+    uint32 const now = getMSTime();
+    for (std::size_t i = 0; i < track.Plan->Windows.size(); ++i)
+        if (BotBurstPlan::PackFirst(track.Plan->Windows[i], track.Progress[i], now, CONFIG))
+            return true;
+    return false;
 }
 
 void BotBurstOrders::NoteHeld(Player const* bot, uint64 id, std::string held)

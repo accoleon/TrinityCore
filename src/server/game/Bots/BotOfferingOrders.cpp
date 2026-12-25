@@ -219,7 +219,7 @@ BotOfferingOrders::Choice BotOfferingOrders::Pick(Player* puller, BotDungeonMgr:
                     on.push_back(i);
             }
             trip.Yd = there.Yd + back.Yd;
-            trip.FightSec = FightSec(*controller, puller, run, threats, creatures, on, known);
+            trip.FightSec = BotGateRules::TripFightSec(FightSec(*controller, puller, run, threats, creatures, on, known), wakes[spawn]);
             text << (trips.empty() ? "" : " ") << (open[from[trips.size()]]->Key & 0xFFFFFFFFFFFFFFull) << ':' << uint32(trip.Yd) << ':'
                 << uint32(std::lround(trip.FightSec));
             trips.push_back(trip);

@@ -147,6 +147,10 @@ namespace BotDungeonPackMath
     };
     TC_GAME_API PullGate PullGateBeforeNearby(float minHealthPct, float healthPct, uint32 maxEngaged, uint32 engaged,
         uint32 maxNearby, float radius);
+
+    /// The bound on the hostiles round a pull's head for a pull of the route: none in a keystone run (\a keyLevel). The route orders its pulls and the
+    /// gather's projection answers for their size; a pull passed over for its crowd stays in the way of every later one.
+    constexpr uint32 RouteMaxNearby(uint32 keyLevel, uint32 maxNearby) { return keyLevel ? 0 : maxNearby; }
 }
 
 #endif

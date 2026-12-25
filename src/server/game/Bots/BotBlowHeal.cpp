@@ -50,6 +50,32 @@ namespace BotBlowHeal
         return std::nullopt;
     }
 
+    float TakenIn(float amount, float health, float max, float perSec, uint32 castMs)
+    {
+        return std::clamp(max - health + perSec * float(castMs) / 1000.0f, 0.0f, amount);
+    }
+
+    bool Wasted(float taken, float amount, uint32 landMs, Config const& config)
+    {
+        return taken <= 0.0f || (landMs > config.TogetherMs && taken < amount * config.TakenShare);
+    }
+
+    bool WaitsForLoss(float health, float max, uint32 castMs, uint32 landMs, Config const& config)
+    {
+        return health >= max && castMs && landMs > castMs + config.LandSlackMs + config.GcdMs;
+    }
+
+    std::vector<bool> FirstOf(std::vector<uint32> const& landMs, Config const& config)
+    {
+        std::vector<bool> first(landMs.size(), false);
+        if (landMs.empty())
+            return first;
+        uint32 const until = *std::min_element(landMs.begin(), landMs.end()) + config.TogetherMs;
+        for (std::size_t i = 0; i < landMs.size(); ++i)
+            first[i] = landMs[i] <= until;
+        return first;
+    }
+
     float TrainOf(float strike, std::vector<Beat> const& after, Flow const& flow)
     {
         float taken = strike;

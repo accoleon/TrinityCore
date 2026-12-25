@@ -604,6 +604,10 @@ TEST_CASE("BotPatrolRules: the party waits off a patrol's whole walk while its t
     CHECK(PartyPlace(off, { back }, aside, { walks }, clear).Set);
     CHECK(PartyPlace(off, {}, WayOf({ { 60.0f, -40.0f }, { 5.0f, 60.0f }, { -90.0f, 60.0f } }), { walks }, clear).Set);
     CHECK_FALSE(PartyPlace(off, { back }, out, {}, clear).Set);
+    // A place out of the healer's reach of the draw is none.
+    CHECK(PartsParty(60.0f));
+    CHECK_FALSE(PartsParty(30.0f));
+    CHECK_FALSE(PartsParty(-1.0f));
 }
 
 TEST_CASE("BotPatrolRules: the pack at the tank's heels and the member with it keep clear of a patrol too", "[bots][patrol]")
@@ -668,4 +672,23 @@ TEST_CASE("BotPatrolRules: a walk that goes on beside the members' fight looks f
     CHECK_FALSE(WalkLooks(true, false, false));
     CHECK(WalkLooks(true, true, false));
     CHECK_FALSE(WalkLooks(true, true, true));
+}
+
+TEST_CASE("BotPatrolRules: a way back is free only when the tank may also sprint or be slowed on it", "[bots][patrol]")
+{
+    auto const sees = [](TrackPoint const&, TrackPoint const&) { return true; };
+    // The patrol walks back over (4176,-5139) as the tank brings the pack down the way beside it.
+    std::vector<TrackPoint> const walk{ { 4176.0f, -5139.0f, 0.0f }, { 4167.6f, -5133.2f, 4.1f }, { 4161.4f, -5116.5f, 11.2f }, { 4162.1f, -5090.8f, 21.5f }, { 4167.0f, -5071.4f, 29.5f },
+        { 4167.0f, -5071.4f, 34.8f } };
+    std::vector<TrackPoint> const back = WayOf({ { 4191.0f, -5071.0f }, { 4182.0f, -5152.0f }, { 4188.0f, -5164.0f }, { 4200.0f, -5176.0f }, { 4224.0f, -5182.0f } });
+    Fetch const fetch{ {}, 0.0f, back };
+    std::vector<Patrol> const patrols{ { walk, 16.5f, 24.0f } };
+    auto const clear = [&](float pace, float delay) { return PassingOf(fetch, patrols, pace, delay, sees).ClearYd; };
+    int32 const wait = FetchDelay({ fetch }, patrols, { 10.5f, 8.4f, 5.9f }, 8, sees);
+    int32 const narrow = FetchDelay({ fetch }, patrols, { 8.4f }, 8, sees);
+    INFO("narrow " << narrow << " wait " << wait << " clear at 8.4: " << clear(8.4f, 0.0f) << " at 10.5: " << clear(10.5f, 0.0f));
+    CHECK((wait < 0 || wait >= narrow));
+    if (wait >= 0)
+        for (float const pace : { 10.5f, 8.4f, 5.9f })
+            CHECK(clear(pace, float(wait)) > 0.0f);
 }

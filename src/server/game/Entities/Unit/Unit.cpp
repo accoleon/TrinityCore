@@ -2554,6 +2554,15 @@ void Unit::AttackerStateUpdate(Unit* victim, WeaponAttackType attType, bool extr
                 meleeAttackSpellId = (*itr)->GetSpellEffectInfo().MiscValue;
         }
 
+        // Ascendance's Wind attacks: the trigger spell for the main hand, the misc value for the off hand
+        if (!meleeAttackSpellId)
+        {
+            AuraEffectList const& rangedOverrides = GetAuraEffectsByType(SPELL_AURA_OVERRIDE_AUTOATTACK_WITH_RANGED_SPELL);
+            if (!rangedOverrides.empty())
+                meleeAttackSpellId = attType == BASE_ATTACK ? rangedOverrides.front()->GetSpellEffectInfo().TriggerSpell
+                    : uint32(rangedOverrides.front()->GetSpellEffectInfo().MiscValue);
+        }
+
         if (!meleeAttackSpellId)
         {
             CalcDamageInfo damageInfo;
@@ -7420,11 +7429,6 @@ float Unit::SpellDamagePctDone(Unit* victim, SpellInfo const* spellProto, Damage
                     DoneTotalMod *= 3.0f;
             break;
         case SPELLFAMILY_WARLOCK:
-            // Shadow Bite (30% increase from each dot)
-            if (spellProto->SpellFamilyFlags[1] & 0x00400000 && IsPet())
-                if (uint8 count = victim->GetDoTsByCaster(GetOwnerGUID()))
-                    AddPct(DoneTotalMod, 30 * count);
-
             // Drain Soul - increased damage for targets under 20% HP
             if (spellProto->Id == 198590)
                 if (HasAuraState(AURA_STATE_WOUNDED_20_PERCENT))

@@ -249,6 +249,8 @@ public:
     /// (a patrol walks on; one that stands is let go, else the member never attacks). \a strikes: the attack deals damage. The tank is held only
     /// for an attack from afar (`BotAreaReach::HoldsTank`).
     bool ProcOpenAllowed(Player* bot, Unit* target, bool strikes = true);
+    /// Whether the strikes \a bot's worn procs set off round \a target reach no creature nobody has pulled.
+    bool ProcSpares(Player* bot, Unit const* target);
     /// The largest radius of a worn proc's strike round its target among the members of \a member's party on its map; 0 without one.
     static float WornProcYd(Player const* member);
     /// Whether \a spell's enemy areas all strike in the tick it is cast (instant, no projectile, area trigger, periodic trigger or script
@@ -629,6 +631,9 @@ private:
                 uint32 HazardCheckMs = 0;
                 bool HazardMeets = false;
                 Position CoverPos;          // where the puller waits out an instance hazard (`Wait::Cover`)
+                uint32 HealerSinceMs = 0;   // the wait for the healer under way (`Wait::Healer`)
+                uint32 HealerEndMs = 0;     // when the last one ended (0: none was)
+                uint32 HealerMs = 0;        // the gather's ended ones
             };
             JailState Jail;
             uint32 WalkLowMs = 0;           // the puller's health is below what ends a draw since then (0: it is not)
@@ -750,6 +755,8 @@ private:
             std::set<uint32> Weighed;   // bot-state: owner Run
             /// The carry bosses that fought the party or died: their carried and deferred pulls wait no more.
             std::set<uint32> Done;   // bot-state: owner Run
+            /// The gathers for each carry boss that drew nothing.
+            std::map<uint32, uint32> NothingDrawn;   // bot-state: owner Run
             /// The carry bosses the puller does not pull yet (a carried pull of it still lives, not gathered), and since when
             /// each has been ready while held (the hold is bounded).
             std::set<uint32> HeldBosses;               // bot-state: owner Run
@@ -1073,6 +1080,7 @@ private:
             bool ByPatrol = false;      // it holds for a patrol
             uint32 LedgeMs = 0;         // the last look for a way over a ledge
             uint32 JumpMs = 0;          // it is in the air over one since then
+            uint32 KeptMs = 0;          // the puller found no way past a creature the corridor keeps it from since then (`BotWayRules::KEPT_OFF_MS`)
             uint32 NarrowMs = 0;        // it found no way round a creature on no pull at the wider berth since then (`BotWayRules::NARROW_MS`)
         };
         struct WayState

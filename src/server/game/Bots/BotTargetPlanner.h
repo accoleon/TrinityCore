@@ -182,6 +182,13 @@ namespace BotTargetPlan
         float WalkToStrikeYd() const { return FromSpot ? 0.0f : StrikeWalkYd < 0.0f ? DistanceYd : StrikeWalkYd; }
     };
 
+    /// Whether an enemy is none for a dealer while the pack at the tank goes first (\a packFirst, `BotBurstOrders::PackFirst`): it stands off from that pack,
+    /// and the dealer does not strike it from a ranged place of its own. A prison is always one.
+    constexpr bool LeavesPack(bool packFirst, bool offPack, bool ranged, bool fromSpot, bool prison)
+    {
+        return packFirst && offPack && !prison && !(ranged && fromSpot);
+    }
+
     /// A member's role for the target lane: dealers take the focus and the add split; a healer's damage goes only on the
     /// focus; a tank takes the focus only while the focus is a priority add and it tanks no other enemy.
     enum class MemberRole : uint8 { Dealer, Healer, Tank };

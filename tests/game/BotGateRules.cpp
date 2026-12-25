@@ -552,3 +552,13 @@ TEST_CASE("Movement owner: while a strike is due on a place, the escape out of i
     // The rule is the escape's: no other owner takes it over.
     CHECK_FALSE(MoveOwnerRefuses(MoveOwner::Arena, MoveOwner::Assist, false, true));
 }
+
+TEST_CASE("BotGateRules: a spawn a creature off the route stands at is no quicker trip than a free one farther off", "[bots][gate]")
+{
+    // The projected fights are the same 42 s; the one at the guarded spawn is fought by a party on its errands.
+    std::vector<Trip> const trips{ { 65.0f, TripFightSec(42.0, Wakes::OffRoute), 66 }, { 278.0f, TripFightSec(42.0, Wakes::Nothing), 68 } };
+    CHECK(Quickest(trips, 8.4) == 1);
+    // With a much longer fight on the way to the other one the guard is taken on.
+    std::vector<Trip> const far{ { 154.0f, TripFightSec(67.0, Wakes::OffRoute), 186 }, { 545.0f, TripFightSec(316.0, Wakes::Nothing), 184 } };
+    CHECK(Quickest(far, 8.4) == 0);
+}

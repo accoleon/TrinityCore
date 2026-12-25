@@ -1,0 +1,114 @@
+am 36.2 Vouteiglelam keystone_lust {'spell': 80353, 'victim_entry': 245855, 'from_pull_ms': 21057, 'from_stand_ms': 0}
+am 36.2 Vouteiglelam order {'target_entry': 245855, 'spell': 80353, 'state': 'issued', 'reason': '', 'from_pull_ms': 21057}
+am 36.2 Vouteiglelam order {'target_entry': 245855, 'spell': 80353, 'state': 'accepted', 'reason': '', 'from_pull_ms': 21067}
+am 36.2 Vouteiglelam order {'target_entry': 245855, 'spell': 80353, 'state': 'fired', 'reason': '', 'from_pull_ms': 21067}
+am 36.2 Vouteiglelam lust_order {'spell': 80353, 'from_pull_ms': 21067, 'late_ms': 10}
+am 36.4 Vouteiglelam order {'target_entry': 245855, 'spell': 80353, 'state': 'landed', 'reason': '', 'from_pull_ms': 21267}
+ac 46.3 Vouteiglelac keystone_lust {'spell': 80353, 'victim_entry': 245855, 'from_pull_ms': 31150, 'from_stand_ms': 102}
+ac 46.3 Vouteiglelac order {'target_entry': 245855, 'spell': 80353, 'state': 'issued', 'reason': '', 'from_pull_ms': 31150}
+ac 46.3 Vouteiglelac order {'target_entry': 245855, 'spell': 80353, 'state': 'accepted', 'reason': '', 'from_pull_ms': 31160}
+ac 46.3 Vouteiglelac order {'target_entry': 245855, 'spell': 80353, 'state': 'fired', 'reason': '', 'from_pull_ms': 31160}
+ac 46.3 Vouteiglelac lust_order {'spell': 80353, 'from_pull_ms': 31160, 'late_ms': 10}
+ac 46.5 Vouteiglelac order {'target_entry': 245855, 'spell': 80353, 'state': 'landed', 'reason': '', 'from_pull_ms': 31350}
+ai 42.7 Flarideisai keystone_lust {'spell': 80353, 'victim_entry': 241808, 'from_pull_ms': 32064, 'from_stand_ms': 3699}
+ai 42.7 Flarideisai order {'target_entry': 241808, 'spell': 80353, 'state': 'issued', 'reason': '', 'from_pull_ms': 32064}
+ai 42.8 Flarideisai order {'target_entry': 241808, 'spell': 80353, 'state': 'accepted', 'reason': '', 'from_pull_ms': 32074}
+ai 42.8 Flarideisai order {'target_entry': 241808, 'spell': 80353, 'state': 'fired', 'reason': '', 'from_pull_ms': 32074}
+ai 42.8 Flarideisai lust_order {'spell': 80353, 'from_pull_ms': 32074, 'late_ms': 10}
+ai 42.9 Flarideisai order {'target_entry': 241808, 'spell': 80353, 'state': 'landed', 'reason': '', 'from_pull_ms': 32264}
+am 1147.5 Vouteiglelam keystone_lust {'spell': 80353, 'victim_entry': 241869, 'from_pull_ms': 27539, 'from_stand_ms': 6284}
+am 1147.5 Vouteiglelam order {'target_entry': 241869, 'spell': 80353, 'state': 'issued', 'reason': '', 'from_pull_ms': 27539}
+am 1147.5 Vouteiglelam order {'target_entry': 241869, 'spell': 80353, 'state': 'refused', 'reason': 'silenced', 'from_pull_ms': 27548}
+ac 1221.3 Vouteiglelac keystone_lust {'spell': 80353, 'victim_entry': 241869, 'from_pull_ms': 17759, 'from_stand_ms': 6250}
+ac 1221.3 Vouteiglelac order {'target_entry': 241869, 'spell': 80353, 'state': 'issued', 'reason': '', 'from_pull_ms': 17759}
+ac 1221.3 Vouteiglelac order {'target_entry': 241869, 'spell': 80353, 'state': 'refused', 'reason': 'silenced', 'from_pull_ms': 17768}
+am 1256.5 Vouteiglelam keystone_lust {'spell': 80353, 'victim_entry': 241872, 'from_pull_ms': 6458, 'from_stand_ms': 0}
+am 1256.5 Vouteiglelam order {'target_entry': 241872, 'spell': 80353, 'state': 'issued', 'reason': '', 'from_pull_ms': 6458}
+am 1256.5 Vouteiglelam order {'target_entry': 241872, 'spell': 80353, 'state': 'accepted', 'reason': '', 'from_pull_ms': 6467}
+am 1256.5 Vouteiglelam order {'target_entry': 241872, 'spell': 80353, 'state': 'fired', 'reason': '', 'from_pull_ms': 6467}
+am 1256.5 Vouteiglelam lust_order {'spell': 80353, 'from_pull_ms': 6467, 'late_ms': 9}
+am 1256.7 Vouteiglelam order {'target_entry': 241872, 'spell': 80353, 'state': 'landed', 'reason': '', 'from_pull_ms': 6658}
+am 1295.1 Vouteiglelam order {'target_entry': 0, 'spell': 80353, 'state': 'landed', 'reason': 'own', 'from_pull_ms': 0}
+ac 1333.9 Vouteiglelac keystone_lust {'spell': 80353, 'victim_entry': 241874, 'from_pull_ms': 6461, 'from_stand_ms': 0}
+ac 1333.9 Vouteiglelac order {'target_entry': 241874, 'spell': 80353, 'state': 'issued', 'reason': '', 'from_pull_ms': 6461}
+ac 1333.9 Vouteiglelac order {'target_entry': 241874, 'spell': 80353, 'state': 'accepted', 'reason': '', 'from_pull_ms': 6472}
+ac 1334.3 Vouteiglelac order {'target_entry': 241874, 'spell': 80353, 'state': 'fired', 'reason': '', 'from_pull_ms': 6842}
+ac 1334.3 Vouteiglelac lust_order {'spell': 80353, 'from_pull_ms': 6842, 'late_ms': 381}
+ac 1334.3 Vouteiglelac order {'target_entry': 241874, 'spell': 80353, 'state': 'landed', 'reason': '', 'from_pull_ms': 6872}
+ac 1364.6 Vouteiglelac order {'target_entry': 0, 'spell': 80353, 'state': 'landed', 'reason': 'own', 'from_pull_ms': 0}
+ai 1681.1 Flarideisai keystone_lust {'spell': 80353, 'victim_entry': 241872, 'from_pull_ms': 19656, 'from_stand_ms': 2903}
+ai 1681.1 Flarideisai order {'target_entry': 241872, 'spell': 80353, 'state': 'issued', 'reason': '', 'from_pull_ms': 19656}
+ai 1681.1 Flarideisai order {'target_entry': 241872, 'spell': 80353, 'state': 'accepted', 'reason': '', 'from_pull_ms': 19665}
+ai 1681.5 Flarideisai order {'target_entry': 241872, 'spell': 80353, 'state': 'refused', 'reason': 'range', 'from_pull_ms': 20047}
+== Vouteiglelac
+   1220.4 cast_refused 235450  unmapped result 
+   1222.4 cast_verified 235450   
+   1223.1 cast_verified 5143   
+   1224.7 cast_verified 5143   
+   1226.1 cast_refused 30451 (-> 1295924)  unmapped result 
+   1227.3 cast_refused 44425  unmapped result 
+   1229.5 cast_refused 44425  unmapped result 
+  auras []
+== Flarideisai
+   1679.0 cast_verified 44425   
+   1679.0 cast_verified 5143   
+   1679.6 cast 5143   
+   1679.6 cast 30451 (-> 1295924)   
+   1681.1 cast_verified 5143   
+   1682.3 cast 30451 (-> 1295924)   
+   1683.5 cast 1295924   
+   1683.5 cast 30451   
+   1683.8 cast_verified 44425   
+   1684.9 cast 1295924   
+   1684.9 cast 30451 (-> 1295924)   
+   1684.9 cast 44425   
+   1685.3 cast 30451 (-> 1295924)   
+   1685.3 cast 44425   
+   1685.5 cast 1295924   
+   1685.5 cast 30451   
+   1687.4 cast 1295924   
+   1688.4 cast_verified 1295924   
+   1688.4 cast_verified 5143   
+   1688.9 cast 30451   
+   1690.1 cast 30451   
+   1690.1 cast 30451   
+   1691.3 cast 30451   
+   1691.5 cast 30451   
+   1691.5 cast_verified 30451   
+   1692.7 cast 30451   
+   1692.7 cast 153626   
+   1693.8 cast 44425   
+   1694.0 cast 30451   
+   1695.4 cast 30451   
+   1695.4 cast 44425   
+   1698.5 died None   Terra Rumbler
+  auras []
+== Vouteiglelam
+   1140.9 cast 1449   
+   1141.9 cast 153626   
+   1142.8 cast 45438   
+   1143.0 cast_refused 30451  unmapped result 
+   1143.0 cast_refused 44425  unmapped result 
+   1143.0 cast_refused 1449  unmapped result 
+   1143.1 cast_verified 414658   
+   1146.5 cast_refused 30451  unmapped result 
+   1146.5 cast_refused 44425  unmapped result 
+   1146.5 cast_refused 1449  unmapped result 
+   1150.3 cast_verified 1449   
+   1151.3 cast_refused 44425  unmapped result 
+   1154.2 cast 2139   
+   1155.1 cast 5143   
+   1155.4 cast_verified 5143   
+   1156.6 cast 30451   
+   1157.8 cast 30451   
+  auras []
+== Flarideisan
+   42.0 cast 153626   
+   43.1 cast 365350   
+   43.1 cast 365350   
+   44.9 cast 365350   
+   44.9 cast 365350   
+   44.9 cast 5143   
+   44.9 cast 30451   
+   44.9 cast 44425   
+  auras []

@@ -1,0 +1,51 @@
+
+# 24460440 keys [('ac', 35), ('ai', 34), ('af', 32)]
+Mage-Arcane          log    840  ours [617, 943, 1011] median 943 ratio 1.12 worst 0.73  | i1903nf-window 528 change +79%
+Monk-Brewmaster      log    382  ours [486, 435, 433] median 435 ratio 1.14 worst 1.13
+Paladin-Holy         log     99  ours [124, 237, 181] median 181 ratio 1.83 worst 1.26
+Rogue-Subtlety       log   1143  ours [1136, 634, 1087] median 1087 ratio 0.95 worst 0.55  | i1903nf-window 1057 change +3%
+Warlock-Demonology   log    885  ours [1632, 1745, 1498] median 1632 ratio 1.84 worst 1.69
+
+Warlock-Demonology: spell                      log k/s hits nc tgt cr | whole log nc tgt | ours k/s hits nc tgt cr | nc/log tgt/log
+Burning Cleave                    180.4   253   23.1 14.1  49 |   31.1  7.4 | 430.6   197   90.0 13.1  42 | 3.90 0.93 OUT
+Mind Sear                           0.0     0    0.0  0.0   0 |   22.1  6.8 | 294.5   452   28.2 13.3  38 | 1.27 1.96 OUT
+Fel Firebolt                       70.7   415    5.2  1.5  62 |    4.2  1.2 | 254.0  1658    6.0  2.9  54 | 1.15 1.97 OUT
+Shadow Nova                         0.0     0    0.0  0.0   0 |   30.5  7.8 |  80.4    76   45.0 12.7  39 | 1.48 1.63 
+Wicked Cleave                      37.8    15   96.5 15.0  67 |   85.4  7.1 |  77.2    17  176.0 12.8  43 | 1.82 0.85 
+Implosion                          20.8    67   11.6 13.4  45 |   10.4  6.2 |  72.5   240   11.4 13.3  43 | 0.98 1.00 
+Isolated Implosion                 73.6    71   35.6 11.8  48 |   34.9  6.0 |  59.1    52   43.5 13.1  40 | 1.22 1.11 ok
+Hand of Gul'dan                    58.0   159   12.7 13.2  51 |   12.1  6.4 |  58.2   163   13.8 12.8  39 | 1.09 0.97 ok
+Dreadbite                          54.1   291    5.3 13.9  60 |    7.4  7.2 |  44.3   177   10.6 12.4  37 | 2.00 0.89 OUT
+Chaos Salvo                        28.8   397    2.7 11.7  44 |    2.8  5.7 |  40.1   250    6.1 12.5  44 | 2.30 1.07 
+Ruination                          32.5    13  103.3 13.0  38 |  100.8  6.4 |  38.3    13  118.4 12.7  37 | 1.15 0.97 
+Blaze                              64.0    92   29.7 13.1  38 |   30.3  7.6 |  36.5    41   37.5 12.2  43 | 1.26 0.93 ok
+Eye Explosion                      31.9    42   27.8 14.0  45 |   22.7  6.2 |  25.1    39   26.5 13.1  34 | 0.95 0.94 
+Blighted Maw                       28.6   291    5.9 13.9   0 |    7.2  7.2 |  22.1   177    7.5 12.4   0 | 1.27 0.89 
+Felseeker                          24.6    56   16.1 14.0  48 |   14.6  6.4 |  18.2    24   29.5 14.6  38 | 1.84 1.04 
+Soul Barrage                       88.8   160   20.8  2.9  52 |   18.9  2.1 |  11.1    20   25.2  4.9  36 | 1.21 1.72 OUT
+Greater Felbolt                    26.7    10   64.5  1.0  70 |   83.7  1.0 |  10.7     7   79.2  1.0  19 | 1.23 1.00 
+
+# 24953478 keys [('ag', 28), ('aa', 28), ('ad', 35)]
+Druid-Guardian       log    500  ours [624, 600, 735] median 624 ratio 1.25 worst 1.20
+Paladin-Holy         log    213  ours [227, 75, 285] median 227 ratio 1.07 worst 0.35
+Rogue-Subtlety       log   1353  ours [967, 256, 789] median 789 ratio 0.58 worst 0.19  | i1903nf-window 1278 change -38%
+Shaman-Enhancement   log   1289  ours [1372, 1203, 1324] median 1324 ratio 1.03 worst 0.93
+Warrior-Arms         log    703  ours [545, 386, 570] median 545 ratio 0.78 worst 0.55  | i1903nf-window 737 change -26%
+
+Shaman-Enhancement: spell                      log k/s hits nc tgt cr | whole log nc tgt | ours k/s hits nc tgt cr | nc/log tgt/log
+Chain Lightning                   264.1   125   73.2  5.0  52 |   56.4  4.2 | 272.2   158   52.5  4.8  67 | 0.72 0.96 ok
+Lightning Rod                     238.3   262   54.6  5.6   0 |   31.7  3.3 | 256.5   329   46.8  5.7   0 | 0.86 1.02 ok
+Tempest                           187.5    87   76.9  9.7  51 |   77.2  6.2 | 213.0    40  161.0 10.1  67 | 2.09 1.04 OUT
+Crash Lightning                   126.7   221   21.4  5.8  51 |   16.6  3.9 | 106.2   152   21.9  4.9  64 | 1.02 0.84 ok
+Doom Winds                        105.9   248   15.9 11.3  44 |   15.1  7.0 |  83.7   123   20.5 11.2  68 | 1.29 0.99 ok
+Crash Lightning (Unleashed)       114.3   193   23.3  9.7  40 |   20.3  5.1 |  81.3    94   26.2  6.9  64 | 1.12 0.71 ok
+Chain Lightning (Ride the Ligh     72.3   155   16.1  4.7  46 |   13.3  3.8 |  61.6   112   16.4  4.6  69 | 1.01 0.97 ok
+Fire Nova                          22.7    48   21.1  6.0  27 |   18.1  4.2 |  59.3   110   18.4  5.2  57 | 0.87 0.87 
+Voltaic Blaze                      22.3    19    0.0  4.8 100 |    0.0  3.8 |  28.5    24    0.0  5.1 100 | 0.00 1.07 
+
+# 23351536 keys [('ab', 18), ('ae', 19), ('ah', 17)]
+Druid-Guardian       log    861  ours [938, 1152, 902] median 938 ratio 1.09 worst 1.05
+Mage-Arcane          log   1218  ours [561, 1029, 367] median 561 ratio 0.46 worst 0.30  | i1903nf-window 919 change -39%
+Rogue-Subtlety       log   1589  ours [1287, 1437, 1174] median 1287 ratio 0.81 worst 0.74  | i1903nf-window 1584 change -19%
+Shaman-Restoration   log    175  ours [75, 77, 48] median 75 ratio 0.43 worst 0.27
+Warrior-Arms         log    853  ours [1151, 1062, 831] median 1062 ratio 1.24 worst 0.97  | i1903nf-window 1038 change +2%

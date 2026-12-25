@@ -38,6 +38,11 @@ class SpellInfo;
 /// (`BotOrder::OrderKind::Burst`), in the plan's order and at its times; one with a guard plan (`bot_dungeon_guard`) its defensives, externals,
 /// healing cooldowns, health potions and healthstones the same way (`OrderKind::Guard`).
 ///
+/// The damage dealers' burst at a stand is one decision for the party: the controller opens the window once, with the pack gathered at the tank
+/// (`BotBurstPlan::Gathers`), and issues their steps from that moment. A pack that never gathers leaves it closed. The steps of the tank and the healer and
+/// the raid haste go out from the stand itself: they carry the party while the pack closes, as in the logs. While the window lasts the damage dealers have no
+/// target they would leave the pack for (`PackFirst`).
+///
 /// The controller's tick (`Plan`) opens the windows as their anchors happen, issues the orders and closes the ones that ran out. The
 /// member's rotation tick tries its due steps before its own rows (`BotRotationMgr::RunBurstOrders`); the raid haste goes out through the lust
 /// lane (`HasteDue`, read by `BotLustOrders`). What the next window needs is kept from the rotation's rows (`Holds`); a row that spends it on
@@ -78,6 +83,9 @@ public:
         std::map<uint32, uint32> Parts;                         // bot-state: owner PartyState - the pulls away or dead while their gather stands
         std::set<uint32> Fighting;                              // bot-state: owner PartyState - the route pulls in the fight
         std::map<uint32, uint32> Bosses;                        // bot-state: owner PartyState - the bosses in the fight -> their first blow
+        BotBurstPlan::Pack Pack;                                // the pack at the stand, as the damage dealers' burst waits for it
+        std::set<ObjectGuid> AtPack;                            // bot-state: owner PartyState - its creatures at the tank
+        uint32 PackChainMs = 0;                                 // the start of the gather Pack.Most is of (0: of none)
         uint32 ProjectedMs = 0;                                 // when that was read
         uint32 FightMs = 0;                                     // a creature last fought the party
         bool Wiped = false;
@@ -108,6 +116,9 @@ public:
     /// When the guard plan's cooldowns that cover the whole party still go out in the fight of \a group: ms from now, each that its member has
     /// back by then. Empty without a plan.
     static std::vector<uint32> PartyCoversIn(BotInstanceController& controller, Map* map, ObjectGuid group);
+    /// The id the party's burst plan knows \a bot's button \a spell by: \a cast, the spell the button gives in its place, when the plan names
+    /// that one and not the button (Ascendance on the Doom Winds button), else \a spell.
+    static uint32 PlannedId(Player const* bot, uint32 spell, uint32 cast);
     /// Whether \a bot's press \a what (\a spell for a cooldown) is kept from its rotation, for an order it has or for a window ahead;
     /// nothing when its party's plan does not name the press for its specialization.
     static std::optional<bool> Holds(Player const* bot, BotBurstPlan::Action what, uint32 spell);
@@ -121,11 +132,13 @@ public:
         BotBurstPlan::Action What = BotBurstPlan::Action::Spell;
         uint32 Spell = 0;
         uint32 LateMs = 0;
-        bool Stand = false;             // the window hangs on a stand: the pack may still be on its way
+        bool InReach = false;           // the member's strikes reach what the window is for: the pack at the tank, else any enemy
         ObjectGuid Target;              // the member it is cast on (empty: the bot itself, or no target)
         BotBurstPlan::Cover For = BotBurstPlan::Cover::Self;    // of a guard step
     };
     static std::vector<Press> DueOf(Player const* bot, BotBurstPlan::Kind kind);
+    /// Whether the damage dealers of \a group have the pack at the tank before any other target now (`BotBurstPlan::PackFirst`).
+    static bool PackFirst(BotInstanceController& controller, ObjectGuid group);
     /// What stopped \a bot's try of the order \a id.
     static void NoteHeld(Player const* bot, uint64 id, std::string held);
     /// \a bot has pressed \a what: its open order for it is fired. \a own: a row of its rotation, or a reactive order, did it.

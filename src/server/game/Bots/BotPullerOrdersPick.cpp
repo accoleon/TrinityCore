@@ -257,7 +257,7 @@ namespace
                 if (!creature || in.count(creature))
                     continue;
 
-                bool const assists = assist > 0.0f && creature->GetFaction() == caller->GetFaction()
+                bool const assists = assist > 0.0f && caller->CallsOthers() && creature->GetFaction() == caller->GetFaction()
                     && creature->HasReactState(REACT_AGGRESSIVE) && !creature->IsCivilian()
                     && caller->IsWithinDist(creature, assist, true, false, false) && caller->IsWithinLOSInMap(creature);
                 bool const formation = caller->GetFormation() && caller->GetFormation() == creature->GetFormation();

@@ -1,0 +1,53 @@
+24953478 1 first dealer cooldown 3.8 | tank/healer: Armaments@-2.1[12 in, 3 later] Wings@-1.4[12 in, 3 later] Armaments@+23.2[11 in, 0 later] Incarnation@-1.6[12 in, 3 later] LunarBeam@+3.0[15 in, 0 later]
+24953478 2 first dealer cooldown 4.8 | tank/healer: Armaments@+23.8[9 in, 0 later] LunarBeam@+1.0[11 in, 0 later]
+23351536 1 first dealer cooldown 6.8 | tank/healer: Incarnation@+2.0[12 in, 6 later] LunarBeam@+5.2[16 in, 2 later] NSwift@+10.3[17 in, 1 later]
+23351536 2 first dealer cooldown 8.3 | tank/healer: Incarnation@+3.6[10 in, 5 later] LunarBeam@+7.4[15 in, 0 later]
+24460440 1 first dealer cooldown 23.3 | tank/healer: Armaments@+6.1[6 in, 9 later] Wings@+19.2[14 in, 1 later] Niuzao@+22.1[15 in, 0 later]
+24460440 2 first dealer cooldown -1.6 | tank/healer: Wings@+3.7[9 in, 0 later] Armaments@+22.4[5 in, 0 later]
+23320902 1 first dealer cooldown 10.8 | tank/healer: LunarBeam@+1.8[10 in, 6 later] Incarnation@+2.4[10 in, 6 later] Apotheosis@+11.0[13 in, 3 later] PI@+12.7[15 in, 1 later] PI@+12.7[15 in, 1 later]
+23320902 2 first dealer cooldown 5.1 | tank/healer: LunarBeam@+1.2[11 in, 0 later] Incarnation@+5.3[11 in, 0 later]
+27648502 1 first dealer cooldown 12.8 | tank/healer: NSwift@+2.8[11 in, 4 later] Wings@+12.5[15 in, 0 later]
+27648502 2 first dealer cooldown 13.4 | tank/healer: NSwift@+9.5[10 in, 0 later] Wings@+15.9[11 in, 0 later]
+27677950 1 first dealer cooldown 18.1 | tank/healer: NSwift@+12.3[15 in, 0 later]
+27677950 2 first dealer cooldown 18.3 | tank/healer: PI@+23.6[11 in, 0 later] PI@+23.6[11 in, 0 later] NSwift@+14.0[11 in, 0 later]
+22537757 1 first dealer cooldown 6.2 | tank/healer: Wings@-1.8[12 in, 3 later] Armaments@-1.6[12 in, 3 later] Armaments@+23.7[13 in, 0 later] Incarnation@-2.8[12 in, 3 later] LunarBeam@+0.5[15 in, 0 later]
+22537757 2 first dealer cooldown 17.4 | tank/healer: Wings@+5.1[11 in, 0 later] Armaments@+7.8[11 in, 0 later] LunarBeam@+3.3[11 in, 0 later] Incarnation@+15.8[11 in, 0 later]
+84 dealer windows of 20 s; seconds' max distance to the tank over 25 yd: 12 over 40: 2
+(41.01036454361295, 21.21691777803663, '24460440', 2, 'Mage-Arcane')
+  (40.080498998889574, 31.201341317322132, '24460440', 3, 'Mage-Arcane')
+  (33.66039958170497, 17.992845800484115, '23320902', 3, 'Mage-Arcane')
+  (33.01527525252451, 17.07480307353518, '23320902', 4, 'Mage-Arcane')
+  (31.59767396502461, 18.337180808401396, '27648502', 4, 'Rogue-Subtlety')
+  (31.086720637596912, 16.3006901694378, '24460440', 1, 'Mage-Arcane')
+  (28.015554608110055, 17.946824231601664, '24460440', 3, 'Warlock-Demonology')
+  (27.403755217123273, 6.18864282375374, '27648502', 4, 'Warrior-Arms')
+  (26.549263643272937, 6.078001316223183, '22537757', 1, 'DemonHunter-Havoc')
+  (25.484591423054344, 21.08145393467925, '23351536', 2, 'Mage-Arcane')
+  (25.38776280021561, 10.00889604302051, '24460440', 2, 'Warlock-Demonology')
+  (25.20587233166135, 7.2328486780797165, '27648502', 4, 'Paladin-Retribution')
+  (22.72957984653455, 10.468834701149891, '23320902', 2, 'Mage-Arcane')
+  (21.436161036902313, 12.346246393135463, '27677950', 2, 'Priest-Shadow')
+('24953478', 1, 'Rogue-Subtlety', {'Environment': 35, 'Earthwhisper Tender': 4, 'Thornclaw Gatherer': 1})
+  ('24953478', 2, 'Shaman-Enhancement', {'Spirit of Hunger': 6, 'Environment': 5, 'Starvation Effigy': 2, 'Curious Yearling': 1})
+  ('24953478', 2, 'Rogue-Subtlety', {'Environment': 24, 'Starvation Effigy': 2, 'Earthwhisper Tender': 1, 'Spirit of Hunger': 1})
+  ('24953478', 3, 'Rogue-Subtlety', {'Environment': 29, 'Earthwhisper Tender': 4})
+  ('24953478', 4, 'Rogue-Subtlety', {'Environment': 31, 'Terra Rumbler': 3})
+  ('23351536', 1, 'Warrior-Arms', {'Environment': 11, 'Spirit of Hunger': 8, 'Starvation Effigy': 5, 'Earthwhisper Tender': 1})
+  ('23351536', 1, 'Rogue-Subtlety', {'Environment': 33, 'Spirit of Hunger': 3, 'Earthwhisper Tender': 1})
+  ('23351536', 2, 'Rogue-Subtlety', {'Environment': 29, 'Earthwhisper Tender': 7})
+  ('23351536', 3, 'Rogue-Subtlety', {'Environment': 15, 'Avatar of Determination': 2})
+  ('23351536', 4, 'Rogue-Subtlety', {'Environment': 29, 'Avatar of Determination': 4})
+  ('24460440', 1, 'Warlock-Demonology', {'Spirit of Hunger': 9, 'Environment': 5, 'Earthwhisper Tender': 5, 'Starvation Effigy': 4})
+  ('24460440', 1, 'Rogue-Subtlety', {'Environment': 31, 'Spirit of Hunger': 5, 'Earthwhisper Tender': 2})
+  ('24460440', 2, 'Warlock-Demonology', {'Spirit of Hunger': 8, 'Earthwhisper Tender': 6, 'Starvation Effigy': 3, 'Environment': 2})
+  ('24460440', 2, 'Rogue-Subtlety', {'Environment': 26, 'Spirit of Hunger': 4, 'Earthwhisper Tender': 1, 'Territorial Matriarch': 1})
+  ('24460440', 3, 'Rogue-Subtlety', {'Environment': 24, 'Territorial Matriarch': 4, 'Curious Yearling': 1, 'Earthwhisper Tender': 1})
+  ('24460440', 4, 'Rogue-Subtlety', {'Environment': 26, 'Frigid Mauler': 6, 'Lokistar': 1})
+  ('23320902', 1, 'Rogue-Subtlety', {'Environment': 34, 'Territorial Matriarch': 4, 'Earthwhisper Tender': 1})
+  ('23320902', 2, 'Mage-Arcane', {'Spirit of Hunger': 8, 'Starvation Effigy': 4, 'Environment': 1})
+  ('23320902', 2, 'Rogue-Subtlety', {'Environment': 31, 'Territorial Matriarch': 3, 'Earthwhisper Tender': 1})
+  ('23320902', 3, 'Rogue-Subtlety', {'Environment': 22, 'Earthwhisper Tender': 6, 'Territorial Matriarch': 1})
+  ('23320902', 4, 'Rogue-Subtlety', {'Environment': 25, 'Territorial Matriarch': 4})
+  ('27648502', 1, 'Rogue-Subtlety', {'Environment': 33, 'Earthwhisper Tender': 4})
+  ('27648502', 2, 'Paladin-Retribution', {'Spirit of Hunger': 18, 'Starvation Effigy': 14, 'Environment': 7, 'Territorial Matriarch': 2, 'Curious Yearling': 1})
+  ('27648502', 2, 'Rogue-Subtlety', {'Environment': 31, 'Earthwhisper Tender': 4})

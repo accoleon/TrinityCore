@@ -1,0 +1,6 @@
+world files=1114 applied=1114 pending=0 newest=bots_2_data_zuljan_perfected_guillotine_venomfang.sql
+characters files=138 applied=138 pending=0 newest=bots_2_data_travel_midnight.sql
+auth files=44 applied=44 pending=0 newest=bots_2_data_wth_command.sql
+hotfixes files=89 applied=89 pending=0 newest=bots_2_data_zulaman_ani_talk_durations.sql
+verdict: ok
+rotation migrations: bots/bots_2_data_bot_rotation_generated.sql carries all 54 row(s) of the source (sql/updates/characters)

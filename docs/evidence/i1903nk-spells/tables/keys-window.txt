@@ -1,0 +1,34 @@
+parsed [('ah', 38), ('ac', 39), ('aa', 27), ('ab', 18), ('al', 17), ('af', 23), ('ag', 17), ('ae', 60), ('aj', None), ('ad', 30), ('ai', 35), ('ak', 32)]
+(1, 'Party-0-000000000008', 'log-24460440', 1798181138965, None, None, None, None, None, None, 8)
+(2, 'Party-0-000000000003', 'log-24460440', 1798181143814, None, None, None, None, None, None, 3)
+(3, 'Party-0-000000000002', 'log-23351536', 1798181148789, None, None, None, None, None, None, 2)
+(4, 'Party-0-000000000001', 'log-24953478', 1798181148799, None, None, None, None, None, None, 1)
+(5, 'Party-0-00000000000C', 'log-23351536', 1798181156573, None, None, None, None, None, None, 12)
+(6, 'Party-0-000000000006', 'log-24953478', 1798181158987, None, None, None, None, None, None, 6)
+(7, 'Party-0-000000000007', 'log-23351536', 1798181160584, None, None, None, None, None, None, 7)
+(8, 'Party-0-000000000005', 'log-27677950', 1798181163825, None, None, None, None, None, None, 5)
+(9, 'Party-0-00000000000A', 'log-27677950', 1798181164035, None, None, None, None, None, None, 10)
+(10, 'Party-0-000000000004', 'log-23320902', 1798181164625, None, None, None, None, None, None, 4)
+(11, 'Party-0-000000000009', 'log-23320902', 1798181165027, None, None, None, None, None, None, 9)
+(12, 'Party-0-00000000000B', 'log-24953478', 1798181169434, None, None, None, None, None, None, 11)
+wipes
+(1798181229533, 119, 5, '{"group":"Party-0-000000000005","instance_id":5,"result":"detected","dead":3,"called":false,"members":5,"window_deaths":3,"window_s":30,"encounter":false,"wipe_n":1}')
+(1798181248640, 119, 5, '{"group":"Party-0-000000000005","instance_id":5,"result":"regrouped","seconds":19.107,"wipe_n":1}')
+(1798181281728, 105, 2, '{"group":"Party-0-000000000002","instance_id":2,"result":"detected","dead":3,"called":false,"members":5,"window_deaths":3,"window_s":30,"encounter":false,"wipe_n":1}')
+(1798181296001, 152, 12, '{"group":"Party-0-00000000000C","instance_id":12,"result":"detected","dead":4,"called":false,"members":5,"window_deaths":4,"window_s":30,"encounter":false,"wipe_n":1}')
+(1798181304540, 137, 9, '{"group":"Party-0-000000000009","instance_id":9,"result":"detected","dead":3,"called":false,"members":5,"window_deaths":3,"window_s":30,"encounter":false,"wipe_n":1}')
+window
+aa 35.0 {"party":1,"result":"stood","window":1,"anchor":"stand","anchor_id":5,"anchor_s":0,"opening":0,"early":false,"pack":"away","stands":true,"at_tank":3,"fighting":15,"undrawn":0,"most":15,"pack_hp":0.9993814086914062,"late_ms":207}
+af 32.5 {"party":6,"result":"stood","window":1,"anchor":"stand","anchor_id":5,"anchor_s":0,"opening":0,"early":false,"pack":"away","stands":true,"at_tank":3,"fighting":15,"undrawn":0,"most":15,"pack_hp":0.9954440053304037,"late_ms":20}
+aa 48.7 {"party":1,"result":"opened","window":1,"anchor":"stand","anchor_id":5,"anchor_s":0,"opening":1,"early":false,"pack":"gathered","stands":true,"at_tank":13,"fighting":15,"undrawn":0,"most":15,"pack_hp":0.8192977934617264,"late_ms":0}
+af 43.5 {"party":6,"result":"opened","window":1,"anchor":"stand","anchor_id":5,"anchor_s":0,"opening":1,"early":false,"pack":"gathered","stands":true,"at_tank":12,"fighting":15,"undrawn":0,"most":15,"pack_hp":0.8200081666310629,"late_ms":0}
+ak 41.5 {"party":11,"result":"stood","window":1,"anchor":"stand","anchor_id":5,"anchor_s":0,"opening":0,"early":false,"pack":"away","stands":true,"at_tank":2,"fighting":15,"undrawn":0,"most":15,"pack_hp":0.9954870986938475,"late_ms":41}
+ak 48.2 {"party":11,"result":"opened","window":1,"anchor":"stand","anchor_id":5,"anchor_s":0,"opening":1,"early":false,"pack":"gathered","stands":true,"at_tank":12,"fighting":15,"undrawn":0,"most":15,"pack_hp":0.8947348022460936,"late_ms":0}
+af 122.9 {"party":6,"result":"stood","window":2,"anchor":"stand","anchor_id":9,"anchor_s":23,"opening":0,"early":false,"pack":"gathered","stands":true,"at_tank":9,"fighting":9,"undrawn":0,"most":17,"pack_hp":0.5732477991117372,"late_ms":28}
+ak 118.2 {"party":11,"result":"stood","window":2,"anchor":"stand","anchor_id":9,"anchor_s":23,"opening":0,"early":false,"pack":"gathered","stands":true,"at_tank":10,"fighting":12,"undrawn":0,"most":19,"pack_hp":0.5612963061332702,"late_ms":186}
+af 136.4 {"party":6,"result":"opened","window":2,"anchor":"stand","anchor_id":9,"anchor_s":23,"opening":1,"early":false,"pack":"gathered","stands":true,"at_tank":7,"fighting":7,"undrawn":0,"most":17,"pack_hp":0.5610765620640347,"late_ms":0}
+aa 147.6 {"party":1,"result":"stood","window":2,"anchor":"stand","anchor_id":9,"anchor_s":23,"opening":0,"early":false,"pack":"gathered","stands":true,"at_tank":7,"fighting":7,"undrawn":0,"most":13,"pack_hp":0.6825187465122768,"late_ms":106}
+aa 152.5 {"party":1,"result":"opened","window":2,"anchor":"stand","anchor_id":9,"anchor_s":23,"opening":1,"early":false,"pack":"gathered","stands":true,"at_tank":7,"fighting":7,"undrawn":0,"most":13,"pack_hp":0.6317918287004743,"late_ms":0}
+aa [(53.2, 114051)]
+af [(48.2, 114051)]
+ak [(52.3, 114051)]

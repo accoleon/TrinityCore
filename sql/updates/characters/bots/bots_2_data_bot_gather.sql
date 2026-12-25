@@ -42,9 +42,19 @@ INSERT INTO `bot_gather_incoming` (`entry`, `key_level`, `source`, `tank_dps`, `
 (250478, 24, 'wcl:Rq8vjW6TXLaMwYPA#1', 104463, 480000, 0.35, 808000, 0, 10, 0.17, 422000, 33),
 (272074, 24, 'wcl:Rq8vjW6TXLaMwYPA#1', 151262, 494027, 1, 0, 0, 0, 0.17, -1, 26);
 
+-- other_dps of the creatures of the first two gathers of Den of Nalorakk, the median of seven logged +20 runs over their first 260 seconds:
+-- what the members beside the tank take from one, absorbed included, over the seconds it lives. The other columns are the +24 rows' at the
+-- level multiplier's ratio (1.1^-4).
+DELETE FROM `bot_gather_incoming` WHERE `key_level`=20 AND `source`='wcl:+20' AND `entry` IN (241813, 241814, 241816, 245855);
+INSERT INTO `bot_gather_incoming` (`entry`, `key_level`, `source`, `tank_dps`, `other_dps`, `other_scatter`, `other_spike`, `spike_from_s`, `spike_fights`, `spike_stack`, `other_drop`, `weight_s`) VALUES
+(241813, 20, 'wcl:+20', 60081, 14996, 1, 285500, 0, 10, 0.17, 333311, 60),
+(241816, 20, 'wcl:+20', 53334, 64593, 1, 731507, 0, 10, 0.17, 353801, 60),
+(245855, 20, 'wcl:+20', 111666, 123589, 1, 866061, 9.8, 10, 0.17, 631104, 60),
+(241814, 20, 'wcl:+20', 33852, 7732, 1, 213783, 0, 10, 0.17, 330579, 60);
+
 DELETE FROM `bot_gather_tank` WHERE `key_level`=24 AND `spec` IN (66, 73, 104, 250, 268, 581);
 INSERT INTO `bot_gather_tank` (`spec`, `key_level`, `source`, `raw_share`, `reach`, `heal_taken`, `heal_dealt`, `heal_health`, `spread`, `reach_slope`, `weight_s`) VALUES
-(66, 24, 'spells', 0.66, 0.66, 0, 0, 0, 0.9, 0, 60),
+(66, 24, 'measured', 0.45, 0.38, 0.11, 0.04, 0, 0.9, 0, 1200),
 (73, 24, 'spells', 0.66, 0.33, 0, 0, 0, 0.9, 0, 60),
 (104, 24, 'measured', 0.4, 0.16, 0.09, 0, 0.041, 1.35, 0, 2375),
 (250, 24, 'measured', 0.55, 0.22, 0.28, 0.02, 0, 1.15, 3, 3600),

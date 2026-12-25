@@ -113,6 +113,10 @@ struct BotStageAction
     /// Group: `cleared <DungeonEncounter id>[,...]` - those bosses are done once the group is on the instance map; with a keystone of the map
     /// on a member, once the keystone run's clock runs.
     std::vector<uint32> Cleared;
+    /// Group: `pulls_done <n>` - the pulls of its keystone route up to number n are dead once the keystone run's clock runs (0: none).
+    uint32 PullsDone = 0;
+    /// Group: `used <spawn id> ...` - with `pulls_done`: creature spawns the group has clicked by then (a gate's offerings), clicked once those pulls are dead.
+    std::vector<uint64> Used;
     /// Group: `worldstate <id> <value>` - a per-map world state set on the group's instance map once it is there.
     bool HasWorldState = false;
     int32 WorldStateId = 0;
@@ -211,6 +215,12 @@ public:
     /// bosses before it are killed with the route pulls up to it, the party stands ready at its place, and the guided run goes
     /// on with the guide's next order. The way to the next boss keeps its creatures.
     bool StageAfterBoss(class Player* leader, uint32 encounter, std::string& reply) const;
+    /// Puts \a leader's party past the first pulls of its running keystone's route: every creature of the pulls up to number \a pull is killed,
+    /// the party stands ready where one of the last pull's creatures stood, the one farthest from what still waits, and the guided run goes on
+    /// at the next boss's order.
+    bool StageAfterPull(class Player* leader, uint32 pull, std::string& reply) const;
+    /// \a leader has clicked the creature spawn \a spawnId, which its script then takes as used. False when it takes no click.
+    static bool ClickSpawn(class Player* leader, uint64 spawnId, std::string& reply);
 
     /// The bot-state audit's count: nothing is torn down here; `kept` is the camera entry held on purpose.
     std::size_t CountBotState(ObjectGuid guid, std::size_t& kept) const;

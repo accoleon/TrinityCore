@@ -20,6 +20,14 @@
 
 using namespace BotRecoveryRules;
 
+TEST_CASE("BotRecoveryRules: a healer heals the living before it raises the dead or drinks", "[bots][recovery]")
+{
+    REQUIRE(HealsFirst(true, 44.0f, 28.0f));
+    REQUIRE_FALSE(HealsFirst(true, 44.0f, 50.0f));
+    REQUIRE_FALSE(HealsFirst(true, 9.0f, 28.0f));
+    REQUIRE_FALSE(HealsFirst(false, 100.0f, 28.0f));
+}
+
 TEST_CASE("BotRecoveryRules: a wipe releases every corpse", "[bots][recovery]")
 {
     DeathView view;

@@ -1,0 +1,61 @@
+log 24953478    564 n 11 sum  5.4 pct 35 39 42 51 51 51 52 53 53 53 62 | t50  23.2 t75  28.2 t90  29.8 max  31.6 pool  22.2 | yd  55 walk  6.0 s | rule wait (left at arrival 25.5) was wait walk pace 0.57
+log 24953478    635 n  1 sum  0.0 pct 4 | t50   1.1 t75   1.1 t90   1.1 max   1.1 pool   1.1 | yd  57 walk  5.0 s | rule go (left at arrival -1.2) was go walk pace 0.22
+log 23351536   1321 n  1 sum  0.0 pct 0 | t50   0.3 t75   0.3 t90   0.3 max   0.3 pool   0.3 | yd 120 walk  9.0 s | rule go (left at arrival -3.7) was go walk pace 0.04
+log 24460440    875 n  5 sum  4.2 pct 23 99 100 100 100 | t50 847.9 t75 1011.2 t90 1460.0 max 1460.0 pool 566.0 | yd  56 walk  3.5 s | rule wait (left at arrival 1009.6) was wait walk pace 0.17
+log 24460440   1182 n  1 sum  0.0 pct 1 | t50   0.6 t75   0.6 t90   0.6 max   0.6 pool   0.6 | yd  93 walk  7.0 s | rule go (left at arrival -2.5) was go walk pace 0.08
+log 23320902    603 n  2 sum  0.0 pct 1 3 | t50   0.4 t75   1.9 t90   1.9 max   1.9 pool   1.0 | yd  32 walk  3.0 s | rule go (left at arrival  0.5) was go walk pace 0.37
+log 23320902    623 n  6 sum  5.0 pct 74 78 80 89 89 95 | t50  43.6 t75  64.1 t90 225.1 max 225.1 pool  51.3 | yd  40 walk  5.0 s | rule wait (left at arrival 61.9) was wait walk pace 0.67
+log 23320902   1145 n  2 sum  0.2 pct 8 11 | t50   4.5 t75   7.1 t90   7.1 max   7.1 pool   5.3 | yd  50 walk  7.0 s | rule go (left at arrival  3.9) was go walk pace 0.67
+log 23320902   1298 n  2 sum  0.1 pct 1 7 | t50   0.8 t75   4.4 t90   4.4 max   4.4 pool   2.8 | yd  27 walk  4.5 s | rule go (left at arrival  2.4) was go walk pace 0.66
+log 27677950    627 n  1 sum  0.1 pct 7 | t50   3.3 t75   3.3 t90   3.3 max   3.3 pool   3.3 | yd  47 walk  7.0 s | rule go (left at arrival  0.1) was go walk pace 0.55
+log 27677950    746 n  2 sum  0.4 pct 12 30 | t50   6.7 t75  16.3 t90  16.3 max  16.3 pool  11.5 | yd  46 walk  3.5 s | rule go (left at arrival 14.7) was go walk pace 0.40
+log 27677950    746 n  2 sum  0.4 pct 11 30 | t50   6.7 t75  17.8 t90  17.8 max  17.8 pool  12.2 | yd  96 walk  9.0 s | rule go (left at arrival 13.8) was go walk pace 0.63
+log 27677950    746 n  2 sum  0.4 pct 11 30 | t50   6.7 t75  17.7 t90  17.7 max  17.7 pool  12.1 | yd 136 walk 14.5 s | rule go (left at arrival 11.2) was go walk pace 0.48
+log 27677950    746 n  2 sum  0.4 pct 12 30 | t50   6.8 t75  16.4 t90  16.4 max  16.4 pool  11.7 | yd 173 walk 20.5 s | rule go (left at arrival  7.2) was go walk pace 0.34
+log 27677950    748 n  2 sum  0.4 pct 9 30 | t50   6.2 t75  24.7 t90  24.7 max  24.7 pool  14.2 | yd 197 walk 25.0 s | rule go (left at arrival 13.4) was go walk pace 0.40
+log 27677950    880 n  1 sum  0.3 pct 32 | t50  63.3 t75  63.3 t90  63.3 max  63.3 pool  63.3 | yd  53 walk  4.5 s | rule go (left at arrival 61.3) was go walk pace 6.08
+log 27677950    899 n  6 sum  5.1 pct 26 93 93 95 99 100 | t50 261.4 t75 2623.2 t90 12000.5 max 12000.5 pool 368.9 | yd  68 walk  9.5 s | rule wait (left at arrival 2618.9) was wait walk pace 2.00
+log 27648502    652 n  1 sum  0.0 pct 4 | t50   6.2 t75   6.2 t90   6.2 max   6.2 pool   6.2 | yd  43 walk  9.0 s | rule go (left at arrival  2.1) was go walk pace 1.03
+log 27648502   1210 n  1 sum  0.0 pct 1 | t50   0.7 t75   0.7 t90   0.7 max   0.7 pool   0.7 | yd  91 walk  6.5 s | rule go (left at arrival -2.2) was go walk pace 0.12
+log 22537757    646 n  3 sum  2.5 pct 78 85 87 | t50 133.4 t75 156.2 t90 156.2 max 156.2 pool 111.8 | yd  56 walk  0.5 s | rule wait (left at arrival 156.0) was wait walk pace 0.41
+log 26019547    108 n  4 sum  0.2 pct 0 1 6 9 | t50   0.5 t75   5.2 t90   5.5 max   5.5 pool   3.1 | yd  77 walk  5.5 s | rule go (left at arrival  2.7) was go walk pace 0.48
+log 26019547    118 n  6 sum  4.8 pct 1 91 98 98 98 98 | t50 158.5 t75 227.2 t90 235.9 max 235.9 pool 112.7 | yd  43 walk  4.0 s | rule wait (left at arrival 225.4) was wait walk pace 2.92
+log 26019547    890 n  1 sum  0.5 pct 52 | t50  39.8 t75  39.8 t90  39.8 max  39.8 pool  39.8 | yd  48 walk  4.0 s | rule go (left at arrival 38.0) was go walk pace 0.09
+log 26019547    959 n  7 sum  4.2 pct 45 48 50 56 67 68 84 | t50  54.4 t75 213.9 t90 281.9 max 281.9 pool  92.9 | yd  27 walk  5.0 s | rule wait (left at arrival 211.7) was go walk pace 1.40
+log 26019547   1399 n  1 sum  0.1 pct 8 | t50  10.8 t75  10.8 t90  10.8 max  10.8 pool  10.8 | yd 150 walk 12.0 s | rule go (left at arrival  5.4) was go walk pace 0.82
+log 26582959     98 n  4 sum  0.5 pct 5 7 8 25 | t50   4.4 t75   7.5 t90  21.7 max  21.7 pool   8.6 | yd  88 walk  8.0 s | rule go (left at arrival  3.9) was go walk pace 0.62
+log 26582959     98 n  4 sum  0.5 pct 5 7 9 26 | t50   4.5 t75   7.6 t90  24.3 max  24.3 pool   8.9 | yd 123 walk 14.0 s | rule go (left at arrival  1.3) was go walk pace 0.45
+log 26582959    209 n  2 sum  0.0 pct 1 2 | t50   0.4 t75   1.4 t90   1.4 max   1.4 pool   0.8 | yd 168 walk 17.5 s | rule go (left at arrival -6.5) was go walk pace 0.04
+log 26582959    882 n  1 sum  0.6 pct 61 | t50  49.2 t75  49.2 t90  49.2 max  49.2 pool  49.2 | yd  66 walk  5.5 s | rule go (left at arrival 46.8) was go walk pace 1.92
+log 26582959   1386 n  1 sum  0.0 pct 4 | t50   4.1 t75   4.1 t90   4.1 max   4.1 pool   4.1 | yd 122 walk  8.5 s | rule go (left at arrival  0.2) was go walk pace 0.47
+log 22980036    584 n 11 sum  8.8 pct 52 58 60 70 84 86 88 90 97 100 100 | t50  57.7 t75 116.2 t90 582.9 max 588.9 pool  62.8 | yd  84 walk  8.5 s | rule wait (left at arrival 112.4) was wait walk pace 0.46
+log 22980036    610 n 15 sum 10.5 pct 12 14 66 71 71 72 73 76 80 81 82 85 86 87 98 | t50 103.1 t75 113.9 t90 125.7 max 2603.7 pool  87.6 | yd  45 walk  9.5 s | rule wait (left at arrival 109.7) was wait walk pace 0.41
+log 22980036    816 n  1 sum  0.2 pct 17 | t50  34.8 t75  34.8 t90  34.8 max  34.8 pool  34.8 | yd  26 walk  1.5 s | rule go (left at arrival 34.1) was go walk pace 0.00
+log 26968381    309 n  3 sum  1.0 pct 8 17 71 | t50  18.0 t75 180.1 t90 180.1 max 180.1 pool 103.8 | yd  29 walk  3.0 s | rule wait (left at arrival 178.7) was go walk pace 1.30
+log 26968381    522 n  6 sum  4.9 pct 76 80 80 81 87 92 | t50  47.3 t75  86.5 t90 170.0 max 170.0 pool  75.5 | yd  32 walk  3.5 s | rule wait (left at arrival 84.9) was go walk pace 0.74
+log 26968381    759 n  1 sum  0.2 pct 19 | t50  57.2 t75  57.2 t90  57.2 max  57.2 pool  57.2 | yd  39 walk  3.5 s | rule go (left at arrival 55.6) was go walk pace 0.00
+log 26968381    759 n  1 sum  0.2 pct 19 | t50  58.1 t75  58.1 t90  58.1 max  58.1 pool  58.1 | yd  32 walk  9.0 s | rule go (left at arrival 54.0) was go walk pace 8.29
+log 26968381    825 n  5 sum  0.6 pct 4 8 15 17 21 | t50  14.1 t75  16.6 t90  18.9 max  18.9 pool  11.8 | yd  39 walk  0.5 s | rule go (left at arrival 16.4) was go walk pace 0.04
+log 26968381    825 n  5 sum  0.6 pct 4 8 15 17 21 | t50  14.3 t75  17.0 t90  19.4 max  19.4 pool  12.1 | yd 116 walk 10.0 s | rule go (left at arrival 12.5) was go walk pace 0.09
+log 27421393    858 n  3 sum  2.1 pct 54 59 100 | t50  23.6 t75 4283.1 t90 4283.1 max 4283.1 pool  37.2 | yd  37 walk  5.0 s | rule wait (left at arrival 4280.9) was go walk pace 1.00
+log 26976463    109 n  3 sum  0.1 pct 1 4 5 | t50   3.0 t75   5.0 t90   5.0 max   5.0 pool   2.8 | yd 124 walk 13.0 s | rule go (left at arrival -0.8) was go walk pace 0.22
+log 26976463    109 n  3 sum  0.1 pct 1 3 5 | t50   2.9 t75   4.9 t90   4.9 max   4.9 pool   2.7 | yd 149 walk 20.0 s | rule go (left at arrival -4.1) was go walk pace 0.13
+log 26976463    640 n  1 sum  0.0 pct 1 | t50   1.1 t75   1.1 t90   1.1 max   1.1 pool   1.1 | yd  31 walk  4.5 s | rule go (left at arrival -1.0) was go walk pace 0.19
+log 26976463    673 n 11 sum  8.6 pct 41 45 78 79 85 87 88 89 90 90 91 | t50  62.2 t75  66.5 t90  86.7 max  91.8 pool  51.4 | yd  51 walk  5.5 s | rule wait (left at arrival 64.0) was wait walk pace 0.48
+log 26976463    673 n 11 sum  8.7 pct 42 46 79 80 85 88 88 89 90 90 91 | t50  60.8 t75  64.1 t90  82.3 max  88.1 pool  50.3 | yd  91 walk 11.0 s | rule wait (left at arrival 59.1) was wait walk pace 0.38
+log 26976463    923 n  1 sum  0.5 pct 46 | t50  16.3 t75  16.3 t90  16.3 max  16.3 pool  16.3 | yd  52 walk  5.0 s | rule go (left at arrival 14.1) was go walk pace 0.56
+log 26976463   1335 n  2 sum  0.2 pct 3 16 | t50   2.7 t75 100.6 t90 100.6 max 100.6 pool  11.0 | yd  27 walk  4.0 s | rule go (left at arrival 98.8) was go walk pace 0.34
+log 27177711    252 n  4 sum  3.5 pct 84 84 86 95 | t50  44.3 t75  69.4 t90 236.5 max 236.5 pool  81.6 | yd  34 walk  4.0 s | rule wait (left at arrival 67.6) was go walk pace 0.94
+log 27177711    611 n  4 sum  0.1 pct 0 2 2 2 | t50   1.1 t75   1.2 t90   1.2 max   1.2 pool   1.0 | yd  74 walk  8.5 s | rule go (left at arrival -2.6) was go walk pace 0.11
+log 27177711    611 n  4 sum  0.0 pct 0 1 1 2 | t50   0.9 t75   1.0 t90   1.2 max   1.2 pool   0.9 | yd  79 walk 14.5 s | rule go (left at arrival -5.6) was go walk pace 0.06
+log 27177711    611 n  4 sum  0.1 pct 0 2 2 2 | t50   1.1 t75   1.2 t90   1.3 max   1.3 pool   1.0 | yd 127 walk 21.5 s | rule go (left at arrival -8.5) was go walk pace 0.04
+log 27177711    903 n  3 sum  0.6 pct 2 5 52 | t50   3.2 t75  24.9 t90  24.9 max  24.9 pool  10.9 | yd  39 walk  3.5 s | rule go (left at arrival 23.3) was go walk pace 0.66
+log 27177711   1308 n  1 sum  0.1 pct 15 | t50 104.8 t75 104.8 t90 104.8 max 104.8 pool 104.8 | yd  47 walk  5.0 s | rule go (left at arrival 102.6) was go walk pace 0.52
+log 27177711   1381 n  1 sum  0.1 pct 9 | t50   5.4 t75   5.4 t90   5.4 max   5.4 pool   5.4 | yd 131 walk 11.0 s | rule go (left at arrival  0.5) was go walk pace 0.51
+log 27217303    632 n  1 sum  0.1 pct 6 | t50   2.3 t75   2.3 t90   2.3 max   2.3 pool   2.3 | yd 104 walk 11.0 s | rule go (left at arrival -2.7) was go walk pace 0.19
+log 27217303    632 n  1 sum  0.1 pct 6 | t50   2.3 t75   2.3 t90   2.3 max   2.3 pool   2.3 | yd 135 walk 20.0 s | rule go (left at arrival -6.7) was go walk pace 0.10
+log 27217303    683 n 21 sum 18.2 pct 30 37 72 82 83 84 84 87 90 91 92 98 98 99 99 100 100 100 100 100 100 | t50 470.0 t75 1146.4 t90 1978.0 max 5468.0 pool 291.7 | yd  48 walk  9.0 s | rule wait (left at arrival 1142.4) was wait walk pace 1.15
+log 27217303    933 n  1 sum  0.4 pct 42 | t50 211.2 t75 211.2 t90 211.2 max 211.2 pool 211.2 | yd  56 walk  5.0 s | rule go (left at arrival 208.9) was go walk pace 214971.80
+log 27217303    937 n  1 sum  0.4 pct 39 | t50  63.1 t75  63.1 t90  63.1 max  63.1 pool  63.1 | yd 142 walk 25.0 s | rule go (left at arrival 51.8) was go walk pace 0.12
+log 27217303   1356 n  2 sum  0.1 pct 1 6 | t50   0.6 t75  11.6 t90  11.6 max  11.6 pool   2.7 | yd  77 walk  6.5 s | rule go (left at arrival  8.7) was go walk pace 0.43
+log 27263458    871 n  2 sum  0.5 pct 1 54 | t50   0.7 t75  92.1 t90  92.1 max  92.1 pool  17.7 | yd  54 walk  4.5 s | rule go (left at arrival 90.1) was go walk pace 0.12

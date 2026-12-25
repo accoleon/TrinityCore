@@ -117,7 +117,7 @@ namespace BotCooldownPlan
     struct Config
     {
         uint32 AckTimeoutMs = 600;      // an order not acknowledged within this (a few bot ticks): refused{unknown}
-        uint32 FireTimeoutMs = 2500;    // an accepted order its row has not cast this long: the executor refuses it{busy}
+        uint32 FireTimeoutMs = 4000;    // an accepted order its row has not cast this long, a cast to finish and a walk out of an area included: the executor refuses it{busy}
         uint32 OutcomeMs = 2500;        // a fired order with no aura or heal on a party member this long: missed{no_outcome}
         uint32 KeepMs = 60000;          // a closed record stays this long
         uint32 LeastLeftMs = 1000;      // a projection's window that closes sooner gets no new order: it is over before the cast

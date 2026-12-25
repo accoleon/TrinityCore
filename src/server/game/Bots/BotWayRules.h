@@ -400,8 +400,14 @@ namespace BotWayRules
         return between;
     }
 
-    /// Whether a way round to \a point leads back to one of \a left, the places the member set out from in this stay: past two creatures the
-    /// better side changes with every few yards, and the member walks between the same two points.
+    /// The yards kept from a creature hold the puller for one stay at most: where they leave it no way (\a sinceMs ago; \a shut: it has met that), it
+    /// goes round the creature's own reach for this long.
+    constexpr uint32 KEPT_OFF_MS = 45000;
+    constexpr bool KeepsYards(bool shut, uint32 sinceMs) { return !shut || sinceMs >= KEPT_OFF_MS; }
+
+    /// Whether a way round to \a point leads back to one of \a left, the places the member set out from in this stay, round a creature or over the
+    /// floor: past two creatures the better side changes with every few yards, and a way over the floor leads away from the goal first, to where
+    /// the point round is the one it came from. The member would walk between the same two points.
     constexpr float LEADS_BACK_YD = 4.0f;
     inline bool LeadsBack(std::vector<BotPullApproach::Point> const& left, BotPullApproach::Point point)
     {

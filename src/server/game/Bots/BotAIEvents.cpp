@@ -644,6 +644,26 @@ void BotAI::TrackCombat(uint32 now)
         _evRetreatSeen = false;
     };
 
+    auto const died = [&](bool viaSpirit)
+    {
+        // The killer is what Unit::Kill saw (NoteKill), never a per-update sample.
+        // Spirit of Redemption absorbs the lethal hit with no Unit::Kill; that hit's stash is its killer.
+        EvKill const& k = viaSpirit ? _evSpiritKill : _evKill;
+        BotEvent("Combat", "death", "died").Bot(me).Span(ctx.Attempt, ctx.Trip)
+            .Str("cause", k.Cause).UInt("env_type", k.EnvType)
+            .UInt("killer_entry", k.KillerEntry).Str("killer_guid", k.KillerGuid).Str("killer_name", k.KillerName)
+            .UInt("killer_level", k.KillerLevel).UInt("killer_raw_level", k.KillerRawLevel).UInt("killer_max_hp", k.KillerMaxHp)
+            .UInt("bot_max_hp", k.Valid ? k.BotMaxHp : me->GetMaxHealth())
+            .UInt("map", k.Valid ? k.Map : me->GetMapId()).Real("x", k.Valid ? k.X : me->GetPositionX())
+            .Real("y", k.Valid ? k.Y : me->GetPositionY()).Real("z", k.Valid ? k.Z : me->GetPositionZ())
+            .Bool("instance", k.Valid ? k.Instance : (me->GetMap() && me->GetMap()->IsDungeon()))
+            .UInt("attackers", _evAttackersLast).Real("hp_before", viaSpirit ? _evSpiritHp : _evHpLast).Real("mana_before", _evManaLast)
+            .Str("via", viaSpirit ? "spirit_of_redemption" : "kill").UInt("spirit_ms", viaSpirit ? getMSTimeDiff(_evSpiritMs, now) : 0)
+            .Str("guide", ctx.Guide).Int("step", ctx.Step).UInt("quest_id", ctx.QuestId)
+            .UInt("dungeon_map", me->GetMap() && me->GetMap()->IsDungeon() ? me->GetMapId() : 0)
+            .Json("ready", sBotEventLog->Enabled() ? sBotRotationMgr->DefensivesReadyJson(me) : "null").Emit();
+    };
+
     // The death edge.
     if (!me->IsAlive())
     {
@@ -680,23 +700,12 @@ void BotAI::TrackCombat(uint32 now)
             sBotQuestMgr->CloseRetreat(me, "died");
             // The pull plan re-plans for the death, also when a battle resurrection comes before its next tick.
             BotPullPlanOrders::NoteDeath(me);
-            // The killer is what Unit::Kill saw (NoteKill), never a per-update sample.
-            // A death by the Spirit of Redemption aura ending has no Unit::Kill; the absorbed hit's stash is its killer.
-            bool const viaSpirit = !_evKill.Valid && _evSpiritKill.Valid;
-            EvKill const& k = viaSpirit ? _evSpiritKill : _evKill;
-            BotEvent("Combat", "death", "died").Bot(me).Span(ctx.Attempt, ctx.Trip)
-                .Str("cause", k.Cause).UInt("env_type", k.EnvType)
-                .UInt("killer_entry", k.KillerEntry).Str("killer_guid", k.KillerGuid).Str("killer_name", k.KillerName)
-                .UInt("killer_level", k.KillerLevel).UInt("killer_raw_level", k.KillerRawLevel).UInt("killer_max_hp", k.KillerMaxHp)
-                .UInt("bot_max_hp", k.Valid ? k.BotMaxHp : me->GetMaxHealth())
-                .UInt("map", k.Valid ? k.Map : me->GetMapId()).Real("x", k.Valid ? k.X : me->GetPositionX())
-                .Real("y", k.Valid ? k.Y : me->GetPositionY()).Real("z", k.Valid ? k.Z : me->GetPositionZ())
-                .Bool("instance", k.Valid ? k.Instance : (me->GetMap() && me->GetMap()->IsDungeon()))
-                .UInt("attackers", _evAttackersLast).Real("hp_before", viaSpirit ? _evSpiritHp : _evHpLast).Real("mana_before", _evManaLast)
-                .Str("via", viaSpirit ? "spirit_of_redemption" : "kill").UInt("spirit_ms", viaSpirit ? getMSTimeDiff(_evSpiritMs, now) : 0)
-                .Str("guide", ctx.Guide).Int("step", ctx.Step).UInt("quest_id", ctx.QuestId)
-                .UInt("dungeon_map", me->GetMap() && me->GetMap()->IsDungeon() ? me->GetMapId() : 0)
-                .Json("ready", sBotEventLog->Enabled() ? sBotRotationMgr->DefensivesReadyJson(me) : "null").Emit();
+            // A priest's death was written when its spirit rose; the end of the spirit is the row's second half.
+            if (_evSpiritWritten && !_evKill.Valid)
+                BotEvent("Combat", "death", "spirit_ended").Bot(me).Span(ctx.Attempt, ctx.Trip).UInt("spirit_ms", getMSTimeDiff(_evSpiritMs, now)).Emit();
+            else
+                died(false);
+            _evSpiritWritten = false;
         }
         return;
     }
@@ -709,8 +718,16 @@ void BotAI::TrackCombat(uint32 now)
     _evLethalGuid.Clear();     // seen alive: no death is pending
     if (_evKill.Valid)
         _evKill = EvKill();
+    if (_evSpiritKill.Valid && me->HasAuraType(SPELL_AURA_SPIRIT_OF_REDEMPTION) && !_evSpiritWritten)
+    {
+        _evSpiritWritten = true;
+        died(true);
+    }
     if (_evSpiritKill.Valid && !me->HasAuraType(SPELL_AURA_SPIRIT_OF_REDEMPTION))
+    {
         _evSpiritKill = EvKill();
+        _evSpiritWritten = false;
+    }
     _evHpLast = HealthPct(me);
     _evManaLast = me->GetMaxPower(POWER_MANA) ? 100.0f * float(me->GetPower(POWER_MANA)) / float(me->GetMaxPower(POWER_MANA)) : 0.0f;
     uint32 attackers = 0;

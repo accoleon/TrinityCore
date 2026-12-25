@@ -162,6 +162,8 @@ Creature* BotPullerOrders::PickRoutePull(BotInstanceController& controller, Play
         /*waiting=*/run.Pull.OverlapPull != 0);
     BotPassageOrders::Cut(controller, bot, run, *route, pending);
 
+    PullDensity ordered = density;
+    ordered.MaxNearby = BotDungeonPackMath::RouteMaxNearby(run.PullRoute.KeyLevel, density.MaxNearby);
     std::vector<BotDungeonRoute::Waiting> waits;
     for (std::size_t k = 0; k < pending.size(); ++k)
     {
@@ -174,7 +176,7 @@ Creature* BotPullerOrders::PickRoutePull(BotInstanceController& controller, Play
     {
         BotDungeonRoute::Pull const& pull = route->Pulls[pending[k]];
         float const nearest = waits[k].Yd;
-        Creature* const target = PickNextPack(controller, bot, run, density, outPack, nearest + BOT_DUNGEON_ROUTE_SEARCH_MARGIN_YD,
+        Creature* const target = PickNextPack(controller, bot, run, ordered, outPack, nearest + BOT_DUNGEON_ROUTE_SEARCH_MARGIN_YD,
             /*onTheWay=*/false, &densityRefused, /*engagedOnly=*/false, &pull.Spawns);
         if (target)
         {

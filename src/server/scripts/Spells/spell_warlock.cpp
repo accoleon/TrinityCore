@@ -37,6 +37,7 @@
 #include "Random.h"
 #include "ScriptedCreature.h"
 #include "SpellAuraEffects.h"
+#include "SpellDamageRules.h"
 #include "SpellAuras.h"
 #include "SpellHistory.h"
 #include "SpellMgr.h"
@@ -199,7 +200,27 @@ enum WarlockDiabolist
     SPELL_WARLOCK_DEMONIC_OCULI                     = 1269643,
     SPELL_WARLOCK_EYE_EXPLOSION                     = 1269800,
     SPELL_WARLOCK_MINDS_EYES                        = 1268716,
-    SPELL_WARLOCK_MINDS_EYES_BUFF                   = 1269879
+    SPELL_WARLOCK_MINDS_EYES_BUFF                   = 1269879,
+    SPELL_WARLOCK_LOOKS_THAT_KILL                   = 1268713,
+    SPELL_WARLOCK_DIABOLIC_GAZE_1                   = 1269892,
+    SPELL_WARLOCK_DIABOLIC_GAZE_2                   = 1269886,
+    SPELL_WARLOCK_DIABOLIC_GAZE_3                   = 1269885,
+    SPELL_WARLOCK_FELSEEKER                         = 438973
+};
+
+enum WarlockSummonedDemons
+{
+    SPELL_WARLOCK_GREATER_FELBOLT                   = 1277116,
+    SPELL_WARLOCK_GRIMOIRE_OF_SERVICE               = 216187,
+    SPELL_WARLOCK_SUMMON_VILEFIEND_TALENT           = 1251778,
+    SPELL_WARLOCK_SUMMON_VILEFIEND                  = 1251781,
+    SPELL_WARLOCK_MARK_OF_SHATUG                    = 455449,
+    SPELL_WARLOCK_SUMMON_GLOOMHOUND                 = 455465,
+    SPELL_WARLOCK_BILE_SPIT                         = 267997,
+    SPELL_WARLOCK_HEADBUTT                          = 267999,
+    SPELL_WARLOCK_GLOOM_SLASH                       = 455491,
+    SPELL_WARLOCK_BLIGHTED_MAW                      = 1276956,
+    SPELL_WARLOCK_BLIGHTED_MAW_DAMAGE               = 1276960
 };
 
 enum WarlockDominionOfArgus
@@ -235,12 +256,20 @@ enum WarlockDemonologyCreatures
 {
     NPC_WARLOCK_WILD_IMP                            = 55659,
     NPC_WARLOCK_WILD_IMP_EMPOWERED                  = 143622,
-    NPC_WARLOCK_DREADSTALKER                        = 98035
+    NPC_WARLOCK_DREADSTALKER                        = 98035,
+    NPC_WARLOCK_FELGUARD                            = 17252,
+    NPC_WARLOCK_VILEFIEND                           = 135816,
+    NPC_WARLOCK_GLOOMHOUND                          = 226268,
+    NPC_WARLOCK_PIT_LORD                            = 228574,
+    NPC_WARLOCK_OVERLORD                            = 228575,
+    NPC_WARLOCK_MOTHER_OF_CHAOS                     = 228576,
+    NPC_WARLOCK_DEMONIC_TYRANT_ARMORED              = 250289
 };
 
 enum WarlockDemonologyData
 {
-    DATA_WARLOCK_DEMONIC_CORE_ROLLED                = 1
+    DATA_WARLOCK_DEMONIC_CORE_ROLLED                = 1,
+    DATA_WARLOCK_IMPLODED_IMP                       = 2
 };
 
 enum WarlockSpellVisuals
@@ -1114,22 +1143,51 @@ class spell_warl_infernal_bolt : public SpellScript
     }
 };
 
+// Diabolic Ritual 428514: effect 2 is the percent the Diabolist demons' damage changes by for a Demonology warlock, effect 3 the one
+// for a Destruction warlock
+namespace spell_warl_diabolist_impl
+{
+    void ApplyDemonDamagePct(Unit const* owner, float& pctMod)
+    {
+        Player const* warlock = owner ? owner->ToPlayer() : nullptr;
+        if (!warlock)
+            return;
+
+        SpellEffIndex const effect = warlock->GetPrimarySpecialization() == ChrSpecialization::WarlockDemonology ? EFFECT_2 : EFFECT_3;
+        if (AuraEffect const* ritual = warlock->GetAuraEffect(SPELL_WARLOCK_DIABOLIC_RITUAL, effect))
+            AddPct(pctMod, ritual->GetAmount());
+    }
+}
+
+// 432596 - Chaos Salvo (the Mother of Chaos's bolt), 434404 - Felseeker (the Pit Lord's beat)
+class spell_warl_diabolist_demon_damage : public SpellScript
+{
+    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit const* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        spell_warl_diabolist_impl::ApplyDemonDamagePct(GetCaster()->GetOwner(), pctMod);
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_warl_diabolist_demon_damage::CalculateDamage);
+    }
+};
+
 // 432120 - Wicked Cleave (the Overlord's attack, triggered by its Charge 432113)
-// the effect's attack power coefficient reads the Overlord's attack power, which is 1.12 x its owner's spell power: fitted to the
-// reference kill's Wicked Cleave per target (120 k before critical strikes) with the guardian damage modifiers the Overlord carries.
+// the effect's attack power coefficient reads the Overlord's attack power, which is its owner's spell power (SimulationCraft midnight
+// overlord_t owner_coeff.ap_from_sp), at the Diabolist demons' damage for the owner's specialization.
 // Cloven Souls 428517 marks every enemy struck with Cloven Soul 434424.
 class spell_warl_wicked_cleave : public SpellScript
 {
-    static constexpr float OverlordAttackPowerFromSpellPower = 1.12f;
-
-    void CalculateDamage(SpellEffectInfo const& spellEffectInfo, Unit const* /*victim*/, int32& /*damage*/, int32& flatMod, float& /*pctMod*/) const
+    void CalculateDamage(SpellEffectInfo const& spellEffectInfo, Unit const* /*victim*/, int32& /*damage*/, int32& flatMod, float& pctMod) const
     {
         Unit* owner = GetCaster()->GetOwner();
         if (!owner)
             return;
 
         float const spellPower = float(owner->SpellBaseDamageBonusDone(GetSpellInfo()->GetSchoolMask()));
-        flatMod = int32(spellEffectInfo.BonusCoefficientFromAP * spellPower * OverlordAttackPowerFromSpellPower);
+        flatMod = int32(spellEffectInfo.BonusCoefficientFromAP * spellPower);
+        spell_warl_diabolist_impl::ApplyDemonDamagePct(owner, pctMod);
     }
 
     void HandleHit(SpellEffIndex /*effIndex*/) const
@@ -1277,7 +1335,7 @@ class spell_warl_call_dreadstalkers : public SpellScript
     bool Validate(SpellInfo const* spellInfo) override
     {
         return ValidateSpellEffect({ { spellInfo->Id, EFFECT_0 } })
-            && ValidateSpellInfo({ SPELL_WARLOCK_CALL_DREADSTALKERS_SUMMON });
+            && ValidateSpellInfo({ SPELL_WARLOCK_CALL_DREADSTALKERS_SUMMON, SPELL_WARLOCK_SUMMON_VILEFIEND, SPELL_WARLOCK_SUMMON_GLOOMHOUND });
     }
 
     void HandleDummy(SpellEffIndex /*effIndex*/) const
@@ -1288,6 +1346,14 @@ class spell_warl_call_dreadstalkers : public SpellScript
                 .TriggerFlags = TRIGGERED_FULL_MASK,
                 .TriggeringSpell = GetSpell()
             });
+
+        // Summon Vilefiend 1251778: a Vilefiend comes with the Dreadstalkers, with Mark of Shatug 455449 a Gloomhound
+        if (caster->HasAura(SPELL_WARLOCK_SUMMON_VILEFIEND_TALENT))
+            caster->CastSpell(caster, caster->HasAura(SPELL_WARLOCK_MARK_OF_SHATUG) ? SPELL_WARLOCK_SUMMON_GLOOMHOUND : SPELL_WARLOCK_SUMMON_VILEFIEND,
+                CastSpellExtraArgsInit{
+                    .TriggerFlags = TRIGGERED_FULL_MASK,
+                    .TriggeringSpell = GetSpell()
+                });
     }
 
     void Register() override
@@ -1747,12 +1813,163 @@ private:
     int32 _dreadbites = 1;
 };
 
+// 226268 - Gloomhound (Mark of Shatug)
+// It spits Bile Spit 267997 once, uses Headbutt 267999 whenever it is ready, and each melee hit and Headbutt adds a Gloom Slash
+// 455491. Its attack and spell power come from its owner's spell power (SimulationCraft midnight vilefiend_t owner_coeff).
+struct npc_warl_gloomhound : public npc_warl_demonology_guardian
+{
+    static constexpr float AttackPowerFromSpellPower = 0.6075f;
+    static constexpr float SpellPowerFromSpellPower = 2.619f;
+    static constexpr uint32 HeadbuttCooldownMs = 5000;
+
+    npc_warl_gloomhound(Creature* creature) : npc_warl_demonology_guardian(creature, 0.0f) { }
+
+    void IsSummonedBy(WorldObject* summoner) override
+    {
+        npc_warl_demonology_guardian::IsSummonedBy(summoner);
+        Unit* owner = summoner->ToUnit();
+        if (!owner)
+            return;
+
+        float const spellPower = float(owner->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_SHADOW));
+        if (me->HasUnitTypeMask(UNIT_MASK_GUARDIAN))
+            static_cast<Guardian*>(me)->SetBonusDamage(int32(spellPower * SpellPowerFromSpellPower));
+
+        float const weapon = spellPower * AttackPowerFromSpellPower / 6.0f * float(me->GetBaseAttackTime(BASE_ATTACK)) / float(IN_MILLISECONDS);
+        me->SetBaseWeaponDamage(BASE_ATTACK, MINDAMAGE, weapon);
+        me->SetBaseWeaponDamage(BASE_ATTACK, MAXDAMAGE, weapon);
+        me->UpdateDamagePhysical(BASE_ATTACK);
+
+        _haste = std::clamp(*owner->m_unitData->ModSpellHaste, 0.25f, 1.0f);
+        me->SetBaseAttackTime(BASE_ATTACK, uint32(me->GetBaseAttackTime(BASE_ATTACK) * _haste));
+        me->setAttackTimer(BASE_ATTACK, me->GetBaseAttackTime(BASE_ATTACK));
+
+        SpellInfo const* headbutt = sSpellMgr->AssertSpellInfo(SPELL_WARLOCK_HEADBUTT, me->GetMap()->GetDifficultyID());
+        _headbuttDamage = int32(headbutt->GetEffect(EFFECT_0).BonusCoefficientFromAP * spellPower * AttackPowerFromSpellPower);
+    }
+
+    void DamageDealt(Unit* /*victim*/, uint32& /*damage*/, DamageEffectType damageType) override
+    {
+        if (damageType == DIRECT_DAMAGE)
+            ++_gloomSlashes;
+    }
+
+    void UpdateAI(uint32 diff) override
+    {
+        Unit* owner = me->GetOwner();
+        if (!owner)
+        {
+            me->DespawnOrUnsummon();
+            return;
+        }
+
+        UpdateHellbentCommander(owner, diff);
+        _headbuttTimer = _headbuttTimer > diff ? _headbuttTimer - diff : 0;
+
+        Unit* target = UpdateOwnerVictim(owner);
+        if (!target || me->HasUnitState(UNIT_STATE_CASTING) || !me->IsWithinMeleeRange(target))
+            return;
+
+        for (; _gloomSlashes > 0; --_gloomSlashes)
+            me->CastSpell(target, SPELL_WARLOCK_GLOOM_SLASH, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+
+        if (!_headbuttTimer)
+        {
+            _headbuttTimer = uint32(HeadbuttCooldownMs * _haste);
+            ++_gloomSlashes;
+            me->CastSpell(target, SPELL_WARLOCK_HEADBUTT, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, _headbuttDamage } }
+            });
+        }
+        else if (!_spat)
+            _spat = me->CastSpell(target, SPELL_WARLOCK_BILE_SPIT, TRIGGERED_IGNORE_POWER_COST) == SPELL_CAST_OK;
+    }
+
+private:
+    float _haste = 1.0f;
+    int32 _headbuttDamage = 0;
+    int32 _gloomSlashes = 0;
+    uint32 _headbuttTimer = 0;
+    bool _spat = false;
+};
+
+// 258584 - Imp Lord (Grimoire: Imp Lord 1276452)
+// It casts Greater Felbolt 1277116 while it holds the energy its AI waits for: 200 energy at its arrival, 10 regained a second, 40
+// spent a cast, and a short wait after each cast (SimulationCraft midnight grimoire_imp_lord_t). Grimoire of Service 216187 raises its
+// damage, and its spell power is 2.75 times its owner's.
+struct npc_warl_imp_lord : public npc_warl_demonology_guardian
+{
+    static constexpr float SpellPowerFromSpellPower = 2.75f;
+    static constexpr float EnergyThreshold = 133.0f;
+    static constexpr float EnergyCost = 40.0f;
+    static constexpr float EnergyPerMs = 0.01f;
+    static constexpr float EnergyMax = 200.0f;
+    static constexpr uint32 CastWaitMs = 130;
+
+    npc_warl_imp_lord(Creature* creature) : npc_warl_demonology_guardian(creature, 30.0f) { }
+
+    void IsSummonedBy(WorldObject* summoner) override
+    {
+        npc_warl_demonology_guardian::IsSummonedBy(summoner);
+        Unit* owner = summoner->ToUnit();
+        if (!owner)
+            return;
+
+        if (me->HasUnitTypeMask(UNIT_MASK_GUARDIAN))
+            static_cast<Guardian*>(me)->SetBonusDamage(int32(owner->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE) * SpellPowerFromSpellPower));
+        me->SetModCastingSpeed(*owner->m_unitData->ModCastingSpeed);
+        me->CastSpell(me, SPELL_WARLOCK_GRIMOIRE_OF_SERVICE, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+    }
+
+    void UpdateAI(uint32 diff) override
+    {
+        Unit* owner = me->GetOwner();
+        if (!owner)
+        {
+            me->DespawnOrUnsummon();
+            return;
+        }
+
+        UpdateHellbentCommander(owner, diff);
+        _energy = std::min(_energy + float(diff) * EnergyPerMs, EnergyMax);
+
+        Unit* target = UpdateOwnerVictim(owner);
+        if (!target)
+            return;
+        if (me->HasUnitState(UNIT_STATE_CASTING))
+        {
+            _waitMs = CastWaitMs;
+            return;
+        }
+        if (_waitMs > diff)
+        {
+            _waitMs -= diff;
+            return;
+        }
+        _waitMs = 0;
+        if (_energy < EnergyThreshold)
+            return;
+
+        SpellCastResult const result = me->CastSpell(target, SPELL_WARLOCK_GREATER_FELBOLT, TRIGGERED_IGNORE_POWER_COST);
+        if (result == SPELL_CAST_OK)
+            _energy -= EnergyCost;
+        if (result != _lastResult)
+            TC_LOG_DEBUG("spells.warlock", "Imp Lord of '{}' casts Greater Felbolt at {}: result {}", owner->GetName(), target->GetEntry(), uint32(result));
+        _lastResult = result;
+    }
+
+private:
+    float _energy = EnergyMax;
+    uint32 _waitMs = 0;
+    SpellCastResult _lastResult = SPELL_CAST_OK;
+};
+
 // 250289 - Demonic Tyrant (Antoran Armaments)
 // Antoran Armaments 1251000 makes its auto attack Burning Cleave 1264093; Demonic Power 1276788 raises its damage by effect 0
 // for each Wild Imp and Dreadstalker its owner has out while it is: an imp or Dreadstalker that arrives adds a share, one that
-// leaves takes it away (SimulationCraft's demonic_power buff, triggered on their arise and decremented on their demise). Its
-// spell power is its owner's (SimulationCraft's Demonic Tyrant owner coefficient), which Burning Cleave's effect 0
-// coefficient adds to its weapon damage.
+// leaves takes it away, except an imp that Implosion took (the combat logs show no loss at an Implosion). Its
+// spell power is its owner's (SimulationCraft's Demonic Tyrant owner coefficient); Burning Cleave deals its spell power coefficient alone.
 struct npc_warl_demonic_tyrant : public npc_warl_demonology_guardian
 {
     npc_warl_demonic_tyrant(Creature* creature) : npc_warl_demonology_guardian(creature, 0.0f) { }
@@ -1774,7 +1991,19 @@ struct npc_warl_demonic_tyrant : public npc_warl_demonology_guardian
         me->SetBaseAttackTime(BASE_ATTACK, uint32(me->GetBaseAttackTime(BASE_ATTACK) * std::clamp(*owner->m_unitData->ModSpellHaste, 0.25f, 1.0f)));
         me->setAttackTimer(BASE_ATTACK, 0);
 
+        // a Vilefiend and a Felguard count when they are out at the Tyrant's arrival, for as long as it stays
+        for (Unit const* controlled : owner->m_Controlled)
+            if (controlled && controlled->IsAlive() && (controlled->GetEntry() == NPC_WARLOCK_GLOOMHOUND
+                || controlled->GetEntry() == NPC_WARLOCK_VILEFIEND || controlled->GetEntry() == NPC_WARLOCK_FELGUARD))
+                ++_count;
         UpdateDemonicPower(owner);
+    }
+
+    // an imp that Implosion takes keeps its share
+    void SetGUID(ObjectGuid const& guid, int32 id) override
+    {
+        if (id == DATA_WARLOCK_IMPLODED_IMP)
+            _imploded.insert(guid);
     }
 
     void UpdateAI(uint32 diff) override
@@ -1795,20 +2024,36 @@ struct npc_warl_demonic_tyrant : public npc_warl_demonology_guardian
     }
 
 private:
-    // Demonic Power's amount: effect 0 for each Wild Imp and Dreadstalker its owner has out now, read again every 250 ms
+    static bool Empowers(Unit const* demon)
+    {
+        return demon->GetEntry() == NPC_WARLOCK_WILD_IMP || demon->GetEntry() == NPC_WARLOCK_WILD_IMP_EMPOWERED
+            || demon->GetEntry() == NPC_WARLOCK_DREADSTALKER;
+    }
+
+    // Demonic Power's amount: effect 0 for each demon counted, the owner's demons read again every 250 ms
     void UpdateDemonicPower(Unit* owner)
     {
         _demonicPowerTimer = 250;
 
-        int32 empowering = 0;
+        GuidSet present;
         for (Unit const* controlled : owner->m_Controlled)
-            if (controlled && controlled->IsAlive() && controlled->IsInWorld() && !controlled->IsDuringRemoveFromWorld()
-                && (controlled->GetEntry() == NPC_WARLOCK_WILD_IMP || controlled->GetEntry() == NPC_WARLOCK_WILD_IMP_EMPOWERED
-                    || controlled->GetEntry() == NPC_WARLOCK_DREADSTALKER))
-                ++empowering;
+            if (controlled && controlled->IsAlive() && controlled->IsInWorld() && !controlled->IsDuringRemoveFromWorld() && Empowers(controlled))
+                present.insert(controlled->GetGUID());
+
+        for (ObjectGuid const& guid : present)
+            if (_empowering.insert(guid).second)
+                ++_count;
+        std::erase_if(_empowering, [&](ObjectGuid const& guid)
+        {
+            if (present.contains(guid))
+                return false;
+            if (!_imploded.contains(guid))
+                --_count;
+            return true;
+        });
 
         SpellInfo const* demonicPower = sSpellMgr->AssertSpellInfo(SPELL_WARLOCK_DEMONIC_POWER_TYRANT, me->GetMap()->GetDifficultyID());
-        int32 const amount = demonicPower->GetEffect(EFFECT_0).CalcValue(me) * empowering;
+        int32 const amount = demonicPower->GetEffect(EFFECT_0).CalcValue(me) * _count;
         if (AuraEffect* effect = me->GetAuraEffect(SPELL_WARLOCK_DEMONIC_POWER_TYRANT, EFFECT_0))
         {
             if (effect->GetAmount() != amount)
@@ -1822,10 +2067,14 @@ private:
     }
 
     uint32 _demonicPowerTimer = 0;
+    int32 _count = 0;
+    GuidSet _empowering;
+    GuidSet _imploded;
 };
 
 // 228575 - Overlord (Diabolist): charges its owner's target once; the Charge 432113 triggers Wicked Cleave 432120 on arrival
 // 228576 - Mother of Chaos (Diabolist): unleashes Chaos Salvo 432569 at its owner's target once, with its owner's spell power
+// 228574 - Pit Lord (Diabolist): channels Felseeker 438973 at its owner's target once, its beats hasted as its owner's casts
 struct npc_warl_diabolist_demon : public npc_warl_demonology_guardian
 {
     npc_warl_diabolist_demon(Creature* creature, uint32 attack) : npc_warl_demonology_guardian(creature, 0.0f), _attack(attack) { }
@@ -1834,8 +2083,12 @@ struct npc_warl_diabolist_demon : public npc_warl_demonology_guardian
     {
         npc_warl_demonology_guardian::IsSummonedBy(summoner);
         if (Unit* owner = summoner->ToUnit())
+        {
             if (me->HasUnitTypeMask(UNIT_MASK_GUARDIAN))
                 static_cast<Guardian*>(me)->SetBonusDamage(owner->SpellBaseDamageBonusDone(SpellSchoolMask(SPELL_SCHOOL_MASK_SHADOW | SPELL_SCHOOL_MASK_FIRE)));
+            me->SetModCastingSpeed(*owner->m_unitData->ModCastingSpeed);
+            me->SetModSpellHaste(*owner->m_unitData->ModSpellHaste);
+        }
     }
 
     void UpdateAI(uint32 diff) override
@@ -1855,7 +2108,7 @@ struct npc_warl_diabolist_demon : public npc_warl_demonology_guardian
         if (!target)
             return;
 
-        SpellCastResult const result = me->CastSpell(target, _attack, false);
+        SpellCastResult const result = me->CastSpell(target, _attack, TRIGGERED_IGNORE_POWER_COST);
         _attacked = result == SPELL_CAST_OK;
         TC_LOG_DEBUG("spells.warlock", "Diabolist demon {} of '{}' casts {} at {}: result {}", me->GetEntry(), owner->GetName(),
             _attack, target->GetEntry(), uint32(result));
@@ -1876,6 +2129,11 @@ struct npc_warl_mother_of_chaos : public npc_warl_diabolist_demon
     npc_warl_mother_of_chaos(Creature* creature) : npc_warl_diabolist_demon(creature, SPELL_WARLOCK_CHAOS_SALVO) { }
 };
 
+struct npc_warl_pit_lord : public npc_warl_diabolist_demon
+{
+    npc_warl_pit_lord(Creature* creature) : npc_warl_diabolist_demon(creature, SPELL_WARLOCK_FELSEEKER) { }
+};
+
 // The demons Dominion of Argus summons cast one spell at their owner's target over and over, with their owner's spell power
 // (SimulationCraft midnight dominion_of_argus_pet_t: sp_from_sp 1.0)
 // 255147 - Antoran Jailer: Soul Barrage 1292384
@@ -1884,7 +2142,8 @@ struct npc_warl_mother_of_chaos : public npc_warl_diabolist_demon
 // 260077 - Grand Warlock Alythess: Blaze 1282533
 struct npc_warl_dominion_of_argus_demon : public npc_warl_demonology_guardian
 {
-    npc_warl_dominion_of_argus_demon(Creature* creature, uint32 attack) : npc_warl_demonology_guardian(creature, 30.0f), _attack(attack) { }
+    npc_warl_dominion_of_argus_demon(Creature* creature, uint32 attack, uint32 waitMs = 0) : npc_warl_demonology_guardian(creature, 30.0f),
+        _attack(attack), _castWaitMs(waitMs), _waitMs(waitMs) { }
 
     void IsSummonedBy(WorldObject* summoner) override
     {
@@ -1905,8 +2164,19 @@ struct npc_warl_dominion_of_argus_demon : public npc_warl_demonology_guardian
 
         UpdateHellbentCommander(owner, diff);
         Unit* target = UpdateOwnerVictim(owner);
-        if (!target || me->HasUnitState(UNIT_STATE_CASTING))
+        if (!target)
             return;
+        if (me->HasUnitState(UNIT_STATE_CASTING))
+        {
+            _waitMs = _castWaitMs;
+            return;
+        }
+        if (_waitMs > diff)
+        {
+            _waitMs -= diff;
+            return;
+        }
+        _waitMs = 0;
 
         SpellCastResult const result = me->CastSpell(target, _attack, false);
         if (result != _lastResult)
@@ -1917,17 +2187,19 @@ struct npc_warl_dominion_of_argus_demon : public npc_warl_demonology_guardian
 
 private:
     uint32 _attack;
+    uint32 _castWaitMs;                                     // before each cast, the first one too
+    uint32 _waitMs;
     SpellCastResult _lastResult = SPELL_CAST_OK;
 };
 
 struct npc_warl_antoran_jailer : public npc_warl_dominion_of_argus_demon
 {
-    npc_warl_antoran_jailer(Creature* creature) : npc_warl_dominion_of_argus_demon(creature, SPELL_WARLOCK_SOUL_BARRAGE) { }
+    npc_warl_antoran_jailer(Creature* creature) : npc_warl_dominion_of_argus_demon(creature, SPELL_WARLOCK_SOUL_BARRAGE, 300) { }
 };
 
 struct npc_warl_antoran_inquisitor : public npc_warl_dominion_of_argus_demon
 {
-    npc_warl_antoran_inquisitor(Creature* creature) : npc_warl_dominion_of_argus_demon(creature, SPELL_WARLOCK_MIND_SEAR) { }
+    npc_warl_antoran_inquisitor(Creature* creature) : npc_warl_dominion_of_argus_demon(creature, SPELL_WARLOCK_MIND_SEAR, 1000) { }
 };
 
 struct npc_warl_lady_sacrolash : public npc_warl_dominion_of_argus_demon
@@ -1955,6 +2227,65 @@ class spell_warl_eye_explosion : public SpellScript
     }
 };
 
+// 1269643 - Demonic Oculi
+// Looks That Kill 1268713: the Oculi gaze at the warlock's target once a second, one Diabolic Gaze spell per number of Oculi
+class spell_warl_demonic_oculi : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_WARLOCK_LOOKS_THAT_KILL, SPELL_WARLOCK_DIABOLIC_GAZE_1, SPELL_WARLOCK_DIABOLIC_GAZE_2, SPELL_WARLOCK_DIABOLIC_GAZE_3 });
+    }
+
+    void HandlePeriodic(AuraEffect const* aurEff)
+    {
+        PreventDefaultAction();
+
+        Unit* warlock = GetTarget();
+        if (!warlock->HasAura(SPELL_WARLOCK_LOOKS_THAT_KILL))
+            return;
+
+        Unit* target = warlock->GetVictim();
+        if (!target)
+            if (Player* player = warlock->ToPlayer())
+                target = player->GetSelectedUnit();
+        if (!target || !target->IsAlive() || !warlock->IsValidAttackTarget(target) || !target->IsInCombatWith(warlock))
+            return;
+
+        uint32 const gaze = GetStackAmount() >= 3 ? SPELL_WARLOCK_DIABOLIC_GAZE_3
+            : GetStackAmount() == 2 ? SPELL_WARLOCK_DIABOLIC_GAZE_2 : SPELL_WARLOCK_DIABOLIC_GAZE_1;
+        warlock->CastSpell(target, gaze, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringAura = aurEff
+        });
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_warl_demonic_oculi::HandlePeriodic, EFFECT_1, SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+    }
+};
+
+// 1276960 - Blighted Maw: the share of the Dreadbite hit it was cast with, never a critical strike
+class spell_warl_blighted_maw : public SpellScript
+{
+    void SetShare(SpellEffIndex /*effIndex*/)
+    {
+        if (int32 const* damage = std::any_cast<int32>(&GetSpell()->m_customArg))
+            SetHitDamage(*damage);
+    }
+
+    void CalcCritChance(Unit const* /*victim*/, float& chance) const
+    {
+        chance = 0.0f;
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_warl_blighted_maw::SetShare, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+        OnCalcCritChance += SpellOnCalcCritChanceFn(spell_warl_blighted_maw::CalcCritChance);
+    }
+};
+
 // 1292384 - Soul Barrage (the Antoran Jailer's volley): each enemy the dummy effect strikes takes a bolt 1292391
 class spell_warl_soul_barrage : public SpellScript
 {
@@ -1978,8 +2309,7 @@ class spell_warl_soul_barrage : public SpellScript
 };
 
 // 271971 - Dreadbite
-// A melee attack: the Dreadstalker's weapon damage (SimulationCraft gives dreadbite_t the pet's main-hand weapon) plus the attack
-// power coefficient, which reads the Dreadstalker's attack power. It strikes every enemy within the radius only with Dreadlash 264078 on the owner, which
+// The attack power coefficient reads the Dreadstalker's attack power; its weapon adds nothing. It strikes every enemy within the radius only with Dreadlash 264078 on the owner, which
 // also adds effect 0 percent damage; else it strikes its target alone.
 class spell_warl_dreadbite : public SpellScript
 {
@@ -2005,15 +2335,27 @@ class spell_warl_dreadbite : public SpellScript
             AddPct(pctMod, dreadlash->GetAmount());
     }
 
-    void HandleLaunch(SpellEffIndex /*effIndex*/)
+    // Blighted Maw 1276956: the owner strikes each enemy bitten for effect 0 percent of the bite
+    void TriggerBlightedMaw() const
     {
-        SetEffectValue(int32(GetCaster()->CalculateDamage(BASE_ATTACK, false, true)));
+        Unit* owner = GetCaster()->GetOwner();
+        Unit* victim = GetHitUnit();
+        AuraEffect const* blightedMaw = owner ? owner->GetAuraEffect(SPELL_WARLOCK_BLIGHTED_MAW, EFFECT_0) : nullptr;
+        if (!blightedMaw || !victim || !victim->IsAlive())
+            return;
+
+        int32 const damage = CalculatePct(GetHitDamage(), blightedMaw->GetAmountAsInt());
+        if (damage > 0)
+            owner->CastSpell(victim, SPELL_WARLOCK_BLIGHTED_MAW_DAMAGE, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .CustomArg = damage
+            });
     }
 
     void Register() override
     {
+        AfterHit += SpellHitFn(spell_warl_dreadbite::TriggerBlightedMaw);
         OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_warl_dreadbite::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ENEMY);
-        OnEffectLaunchTarget += SpellEffectFn(spell_warl_dreadbite::HandleLaunch, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
         CalcDamage += SpellCalcDamageFn(spell_warl_dreadbite::CalculateDamage);
     }
 };
@@ -2079,26 +2421,11 @@ class spell_warl_summon_demonic_tyrant : public SpellScript
 };
 
 
-// 1264093 - Burning Cleave
-// the auto attack Antoran Armaments puts on the Demonic Tyrant: its weapon damage (SimulationCraft gives the spell the Tyrant's
-// main-hand weapon), plus the spell power coefficient, Shadowflame, to every enemy within the radius
-class spell_warl_burning_cleave : public SpellScript
-{
-    void HandleLaunch(SpellEffIndex /*effIndex*/)
-    {
-        SetEffectValue(int32(GetCaster()->CalculateDamage(BASE_ATTACK, false, true)));
-    }
-
-    void Register() override
-    {
-        OnEffectLaunchTarget += SpellEffectFn(spell_warl_burning_cleave::HandleLaunch, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
-    }
-};
-
 // 104318 - Fel Firebolt
 // Infernal Rapidity 1263941 on the owner: effect 0 is the chance that a Wild Imp's Fel Firebolt casts another at once, which
 // deals effect 1 percent of the damage and costs no energy. Unstable Soul 1281512 on the imp: each Fel Firebolt jumps to
-// effect 1 more targets, the enemies its owner fights near the first one in turn, the first one again when they run out.
+// effect 1 more targets, the enemies its owner fights near the first one in turn, the first one again when they run out; with no other
+// enemy near, it does not jump.
 namespace spell_warl_fel_firebolt_impl
 {
     struct Extra
@@ -2140,6 +2467,8 @@ class spell_warl_fel_firebolt : public SpellScript
                 && !other->HasBreakableByDamageCrowdControlAura())
                 others.push_back(other);
         }
+        if (others.empty())
+            return;
         others.push_back(target);
 
         for (int32 i = 0; i < unstableSoul->GetAmount(); ++i)
@@ -2297,9 +2626,9 @@ class spell_warl_power_siphon : public SpellScript
 };
 
 // 196277 - Implosion
-// effect 0 sacrifices up to its value of the caster's Wild Imps, those with the least energy first: each explodes at the
+// effect 0 picks up to its value of the caster's demons; the Wild Imps among them, those with the least energy first, explode at the
 // target as Implosion 196278, which the caster deals, at the imp's energy percent to the target and in full around it.
-// Then To Hell and Back summons its imps for the sacrificed ones.
+// Then To Hell and Back summons its imps for the demons picked.
 namespace spell_warl_implosion_impl
 {
     struct Explosion
@@ -2307,6 +2636,25 @@ namespace spell_warl_implosion_impl
         ObjectGuid Target;
         int32 EnergyPct = 100;
     };
+
+    bool IsOtherCandidate(Unit const* demon)
+    {
+        switch (demon->GetEntry())
+        {
+            case NPC_WARLOCK_WILD_IMP:
+            case NPC_WARLOCK_WILD_IMP_EMPOWERED:
+            case NPC_WARLOCK_OVERLORD:
+            case NPC_WARLOCK_MOTHER_OF_CHAOS:
+            case NPC_WARLOCK_PIT_LORD:
+            case NPC_WARLOCK_ANTORAN_JAILER:
+            case NPC_WARLOCK_ANTORAN_INQUISITOR:
+            case NPC_WARLOCK_LADY_SACROLASH:
+            case NPC_WARLOCK_GRAND_WARLOCK_ALYTHESS:
+                return false;
+            default:
+                return true;
+        }
+    }
 }
 
 class spell_warl_implosion : public SpellScript
@@ -2337,9 +2685,19 @@ class spell_warl_implosion : public SpellScript
                 return a->GetPower(POWER_ENERGY) < b->GetPower(POWER_ENERGY);
             return a->GetGUID().GetCounter() < b->GetGUID().GetCounter();
         });
-        size_t const count = size_t(std::max(GetEffectValueAsInt(), 0));
-        if (imps.size() > count)
-            imps.resize(count);
+        // the spell picks among all of the warlock's demons except the Diabolist and Dominion of Argus ones, and only the imps it picked explode
+        uint32 const maxSelected = uint32(std::max(GetEffectValueAsInt(), 0));
+        uint32 others = 0;
+        for (Unit const* controlled : caster->m_Controlled)
+            if (controlled && controlled->IsAlive() && controlled->IsInWorld() && spell_warl_implosion_impl::IsOtherCandidate(controlled))
+                ++others;
+        uint32 const selected = std::min(maxSelected, uint32(imps.size()) + others);
+        imps.resize(SpellDamageRules::ImpsPicked(uint32(imps.size()), others, maxSelected, [](uint32 n) { return urand(0, n - 1); }));
+
+        std::vector<Creature*> tyrants;
+        for (Unit* controlled : caster->m_Controlled)
+            if (controlled && controlled->GetEntry() == NPC_WARLOCK_DEMONIC_TYRANT_ARMORED && controlled->IsCreature() && controlled->ToCreature()->IsAIEnabled())
+                tyrants.push_back(controlled->ToCreature());
 
         for (TempSummon* imp : imps)
         {
@@ -2356,10 +2714,12 @@ class spell_warl_implosion : public SpellScript
             if (imp->IsAIEnabled())
                 imp->AI()->SetData(DATA_WARLOCK_DEMONIC_CORE_ROLLED, 1);
             spell_warl_demonic_core_impl::Grant(caster, imp, spell_warl_demonic_core_impl::Source::Implosion);
+            for (Creature* tyrant : tyrants)
+                tyrant->AI()->SetGUID(imp->GetGUID(), DATA_WARLOCK_IMPLODED_IMP);
             imp->UnSummon();
         }
 
-        spell_warl_wild_imps_impl::ToHellAndBack(caster, uint32(imps.size()), GetSpell());
+        spell_warl_wild_imps_impl::ToHellAndBack(caster, selected, GetSpell());
         spell_warl_wild_imp_counter_impl::Refresh(caster, nullptr);
     }
 
@@ -4454,6 +4814,11 @@ void AddSC_warlock_spell_scripts()
     RegisterSpellScript(spell_warl_summon_demonic_tyrant);
     RegisterCreatureAI(npc_warl_overlord);
     RegisterCreatureAI(npc_warl_mother_of_chaos);
+    RegisterCreatureAI(npc_warl_pit_lord);
+    RegisterCreatureAI(npc_warl_gloomhound);
+    RegisterCreatureAI(npc_warl_imp_lord);
+    RegisterSpellScript(spell_warl_demonic_oculi);
+    RegisterSpellScript(spell_warl_blighted_maw);
     RegisterCreatureAI(npc_warl_antoran_jailer);
     RegisterCreatureAI(npc_warl_antoran_inquisitor);
     RegisterCreatureAI(npc_warl_lady_sacrolash);
@@ -4465,8 +4830,8 @@ void AddSC_warlock_spell_scripts()
     RegisterSpellScript(spell_warl_ruination);
     RegisterSpellScript(spell_warl_infernal_bolt);
     RegisterSpellScript(spell_warl_wicked_cleave);
+    RegisterSpellScript(spell_warl_diabolist_demon_damage);
     RegisterSpellScript(spell_warl_chaos_salvo);
-    RegisterSpellScript(spell_warl_burning_cleave);
     RegisterSpellScript(spell_warl_fel_firebolt);
     RegisterSpellScript(spell_warl_power_siphon);
     RegisterSpellScript(spell_warl_implosion);

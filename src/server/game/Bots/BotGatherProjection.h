@@ -262,6 +262,16 @@ namespace BotGatherProjection
         return target.Health > other.Health;
     }
 
+    /// Of the damage the party deals where it stands, what it deals once its tank left a fight for the next pack: on the first half of the tank's walk
+    /// (the damage dealers still strike what they stand at), on the second, and from there to the stand, while the dealers and the creatures of the
+    /// fight are on their way to a tank that draws. Measured over the fitted curve on the creatures left; the reference parties' falls alike.
+    constexpr double BESIDE_LEAVE_PACE = 0.8;
+    constexpr double BESIDE_WALK_PACE = 0.6;
+    constexpr double BESIDE_DRAW_PACE = 0.3;
+    /// Of the healing the members can give one another, what they give on that walk: a healer that walks casts its instants. Measured over the seconds
+    /// a member in reach was hurt.
+    constexpr double BESIDE_WALK_HEAL = 0.85;
+
     struct Fight
     {
         double DrawSec = 0.0;       // from the first creature fighting to the gathered pack's stand
@@ -274,6 +284,8 @@ namespace BotGatherProjection
         double OomSec = -1.0;
         double AfterOom = 0.0;
         double MaxChance = MAX_DEATH_CHANCE;    // the chance of a death `Step` lets the party live with
+        bool Follows = false;       // the party leaves this fight with its tank for the packs it draws (`BesidePace`),
+        double WalkSec = 0.0;       // is at the first of them at this second, and gives BESIDE_WALK_HEAL of its healing until then
         double UntilSec = 0.0;      // the fight is looked at until this second only (0: to the kill)
         CastAnswer Answer;          // the party's interrupts and stops
         std::vector<BotEnrageRules::Remover> Removers;  // what takes an enrage off (`Remover::Reach` is not read: every bearer is in reach)
@@ -289,7 +301,14 @@ namespace BotGatherProjection
         double Stacks = 0.0;                // the most enrage stacks one creature carried
         double Absorbed = 0.0;              // the damage the creatures' shields took
         double StaysDamage = 0.0;           // the party's damage on a `Target::Stays` until then
+        std::vector<double> DeadSec;        // the second each target it began with is dead (infinite: it is not)
     };
+
+    /// The party's damage at second \a t over what it deals where it stands.
+    inline double BesidePace(Fight const& fight, double t)
+    {
+        return !fight.Follows || t >= fight.DrawSec ? 1.0 : t >= fight.WalkSec ? BESIDE_DRAW_PACE : t >= fight.WalkSec / 2.0 ? BESIDE_WALK_PACE : BESIDE_LEAVE_PACE;
+    }
 
     /// The party's damage on \a n creatures in reach over its damage on one, \a sinceStand seconds of the party's own pace after
     /// the stand (negative: before it, with only the haste and the major cooldowns that run since before second 0).
@@ -396,8 +415,12 @@ namespace BotGatherProjection
         };
         double perCreature = 0.0;   // the damage a second each creature in reach took last
         std::size_t held = std::numeric_limits<std::size_t>::max();     // the `StruckFirst` target that is struck until it is dead
+        r.DeadSec.assign(targets.size(), std::numeric_limits<double>::infinity());
         for (double t = 0.0; t < fight.DrawSec + SIM_HORIZON_SEC; t += SIM_STEP_SEC)
         {
+            for (std::size_t i = 0; i < r.DeadSec.size(); ++i)
+                if (targets[i].Health <= 0.0)
+                    r.DeadSec[i] = std::min(r.DeadSec[i], t);
             for (std::size_t i = 0, before = targets.size(); i < before; ++i)
                 for (std::size_t k = 0; k < targets[i].Summons.size(); ++k)
                 {
@@ -453,7 +476,7 @@ namespace BotGatherProjection
             }
             if (!alive)
                 continue;
-            double const pace = Pace(fight, reach, t - fight.DrawSec) * (1.0 - casts.Controlled());
+            double const pace = Pace(fight, reach, t - fight.DrawSec) * (1.0 - casts.Controlled()) * BesidePace(fight, t);
             members(t, targets, alive, reach, pace, casts);
             if (alive > reach)
             {
@@ -720,7 +743,8 @@ namespace BotGatherProjection
                 missing += bodies[i].MaxPool - bodies[i].Pool;
                 needSum += need[i];
             }
-            double const heal = (fight.OomSec >= 0.0 && t > fight.OomSec ? fight.AfterOom : fight.Heal) * (1.0 - casts.Controlled());
+            double const heal = (fight.OomSec >= 0.0 && t > fight.OomSec ? fight.AfterOom : fight.Heal) * (1.0 - casts.Controlled())
+                * (t < fight.WalkSec ? BESIDE_WALK_HEAL : 1.0);
             for (std::size_t i = 0; i < bodies.size(); ++i)
             {
                 Body& body = bodies[i];

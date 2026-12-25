@@ -36,6 +36,7 @@
 #include "ScriptMgr.h"
 #include "Spell.h"
 #include "SpellAuraEffects.h"
+#include "SpellDamageRules.h"
 #include "SpellHistory.h"
 #include "SpellMgr.h"
 #include "SpellScript.h"
@@ -188,6 +189,9 @@ enum MageSpells
     SPELL_MAGE_TOUCH_OF_THE_MAGI                 = 321507,
     SPELL_MAGE_TOUCH_OF_THE_MAGI_EXPLODE         = 210833,
     SPELL_MAGE_ARCANE_SURGE                      = 365350,
+    SPELL_MAGE_MANA_BOMB                         = 457521,
+    SPELL_MAGE_RESONANCE                         = 205028,
+    SPELL_MAGE_ENLIGHTENED                       = 1217242,
     SPELL_MAGE_ARCANE_SURGE_BUFF                 = 365362,
     SPELL_MAGE_AEGWYNNS_TECHNIQUE                = 1243507,
     SPELL_MAGE_ARCANE_SALVO_TALENT               = 384452,
@@ -206,6 +210,7 @@ enum MageSpells
     SPELL_MAGE_INVOCATION_ARCANE_PHOENIX         = 448658,
     SPELL_MAGE_ARCANE_PHOENIX                    = 448659,
     SPELL_MAGE_PHOENIX_ARCANE_BARRAGE            = 450499,
+    SPELL_MAGE_PHOENIX_FLAMESTRIKE               = 450462,
     SPELL_MAGE_PHOENIX_PYROBLAST                 = 450461,
     SPELL_MAGE_PHOENIX_ARCANE_SURGE              = 453326,
     SPELL_MAGE_PHOENIX_GREATER_PYROBLAST         = 450421,
@@ -637,6 +642,14 @@ class spell_mage_arcane_barrage : public SpellScript
             _read.Take(GetCaster());
     }
 
+    // Resonance 205028: effect 0 percent more damage for each target struck beyond the first
+    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit const* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (AuraEffect const* resonance = GetCaster()->GetAuraEffect(SPELL_MAGE_RESONANCE, EFFECT_0))
+            if (int64 const targets = GetUnitTargetCountForEffect(EFFECT_0); targets > 1)
+                AddPct(pctMod, SpellDamageRules::BonusBeyondFirstTarget(float(resonance->GetAmount()), targets));
+    }
+
     // Arcane Salvo 1242974: Arcane Barrage consumes the stacks (its damage, launched before AfterCast, carries their
     // bonus). Per stack consumed, Prismatic Bolt 1295923 (plus 1295946's effect 1) is the percent chance to replace the
     // next Arcane Blast with Prismatic Bolt (1295942's override), and Orb Barrage 384858 the percent chance to launch an
@@ -678,8 +691,8 @@ class spell_mage_arcane_barrage : public SpellScript
                     .TriggeringSpell = GetSpell()
                 });
 
-        // Glorious Incandescence 449394: effect 5's count of Meteorites per effect 4's Arcane Salvo stacks consumed, each
-        // falling on the Barrage's target (Meteorite 449569 hits the enemies around the point it lands on).
+        // Glorious Incandescence 449394: effect 5's count of Meteorites per effect 4's Arcane Salvo stacks consumed, and once more
+        // with any stack consumed (SimulationCraft midnight arcane_barrage_t; the combat logs count the same), each falling on the Barrage's target (Meteorite 449569 hits the enemies around the point it lands on).
         if (Aura const* incandescence = caster->GetAura(SPELL_MAGE_GLORIOUS_INCANDESCENCE))
         {
             SpellInfo const* talent = incandescence->GetSpellInfo();
@@ -687,7 +700,7 @@ class spell_mage_arcane_barrage : public SpellScript
             if (target && talent->GetEffects().size() > EFFECT_5)
             {
                 int32 const stacksPer = std::max<int32>(1, int32(talent->GetEffect(EFFECT_4).CalcValue(caster)));
-                int32 const meteorites = (_salvo / stacksPer) * std::max<int32>(1, int32(talent->GetEffect(EFFECT_5).CalcValue(caster)));
+                int32 const meteorites = (_salvo / stacksPer + 1) * std::max<int32>(1, int32(talent->GetEffect(EFFECT_5).CalcValue(caster)));
                 for (int32 i = 0; i < meteorites; ++i)
                     ArcaneProcs::CastMeteorite(caster, target, GetSpell());
             }
@@ -724,6 +737,7 @@ class spell_mage_arcane_barrage : public SpellScript
     {
         OnCast += SpellCastFn(spell_mage_arcane_barrage::ReadArcaneCharges);
         OnCast += SpellCastFn(spell_mage_arcane_barrage::ReadArcaneSalvo);
+        CalcDamage += SpellCalcDamageFn(spell_mage_arcane_barrage::CalculateDamage);
         OnEffectHitTarget += SpellEffectFn(spell_mage_arcane_barrage::HandleEffectHitTarget, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
         OnEffectLaunchTarget += SpellEffectFn(spell_mage_arcane_barrage::MarkPrimaryTarget, EFFECT_1, SPELL_EFFECT_DUMMY);
         AfterCast += SpellCastFn(spell_mage_arcane_barrage::ConsumeArcaneCharges);
@@ -4058,7 +4072,21 @@ class spell_mage_arcane_surge : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_MAGE_ARCANE_SURGE_BUFF, SPELL_MAGE_CLEARCASTING_BUFF });
+        return ValidateSpellInfo({ SPELL_MAGE_ARCANE_SURGE_BUFF, SPELL_MAGE_CLEARCASTING_BUFF })
+            && ValidateSpellEffect({ { SPELL_MAGE_ARCANE_SURGE, EFFECT_1 } });
+    }
+
+    void ReadMana()
+    {
+        _manaPct = GetCaster()->GetPowerPct(POWER_MANA);
+    }
+
+    // The damage grows with the mana spent, up to effect 1's multiple at full mana; Mana Bomb 457521 raises that multiple
+    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit const* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        AuraEffect const* manaBomb = GetCaster()->GetAuraEffect(SPELL_MAGE_MANA_BOMB, EFFECT_0);
+        pctMod *= SpellDamageRules::ManaSpentMultiplier(_manaPct, float(GetEffectInfo(EFFECT_1).CalcValue(GetCaster())),
+            manaBomb ? float(manaBomb->GetAmount()) : 0.0f);
     }
 
     void HandleAfterCast() const
@@ -4092,7 +4120,60 @@ class spell_mage_arcane_surge : public SpellScript
 
     void Register() override
     {
+        BeforeCast += SpellCastFn(spell_mage_arcane_surge::ReadMana);
+        CalcDamage += SpellCalcDamageFn(spell_mage_arcane_surge::CalculateDamage);
         AfterCast += SpellCastFn(spell_mage_arcane_surge::HandleAfterCast);
+    }
+
+    float _manaPct = 0.0f;
+};
+
+// 321387 - Enlightened: the talent keeps the buff 1217242 on the mage
+class spell_mage_enlightened : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MAGE_ENLIGHTENED });
+    }
+
+    void AfterApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        GetTarget()->CastSpell(GetTarget(), SPELL_MAGE_ENLIGHTENED, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+    }
+
+    void AfterRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        GetTarget()->RemoveAurasDueToSpell(SPELL_MAGE_ENLIGHTENED);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_mage_enlightened::AfterApply, EFFECT_0, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_mage_enlightened::AfterRemove, EFFECT_0, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 1217242 - Enlightened: effect 1's percent Arcane damage at full mana and effect 2's percent mana regeneration at none, in between
+// by the mage's mana
+class spell_mage_enlightened_buff : public AuraScript
+{
+    void HandlePeriodic(AuraEffect const* /*aurEff*/)
+    {
+        float const mana = GetTarget()->GetPowerPct(POWER_MANA) / 100.0f;
+        SetAmount(EFFECT_3, GetEffect(EFFECT_1)->GetAmount() * mana);
+        SetAmount(EFFECT_4, GetEffect(EFFECT_2)->GetAmount() * (1.0f - mana));
+    }
+
+    void SetAmount(SpellEffIndex index, float amount) const
+    {
+        if (AuraEffect* effect = GetEffect(index))
+            if (std::abs(effect->GetAmount() - amount) >= 0.5f)
+                effect->ChangeAmount(int32(std::lround(amount)));
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_mage_enlightened_buff::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
     }
 };
 
@@ -4223,6 +4304,18 @@ class spell_mage_arcane_phoenix : public AuraScript
             }
     }
 
+    // whether the mage has another enemy in combat with it near \a target
+    static bool FightsSeveral(Unit const* caster, Unit const* target)
+    {
+        for (auto const& [guid, ref] : caster->GetCombatManager().GetPvECombatRefs())
+        {
+            Unit const* other = ref->GetOther(caster);
+            if (other != target && other->IsAlive() && other->IsWithinDist(target, 10.0f))
+                return true;
+        }
+        return false;
+    }
+
     void HandleTick(AuraEffect const* /*aurEff*/)
     {
         Unit* caster = GetCaster();
@@ -4248,7 +4341,30 @@ class spell_mage_arcane_phoenix : public AuraScript
                     caster->CastSpell(target, SPELL_MAGE_PHOENIX_GREATER_PYROBLAST, TRIGGERED_FULL_MASK);
                     break;
                 default:
+                    // an exceptional Meteorite is four in a row
                     caster->CastSpell(target->GetPosition(), SPELL_MAGE_PHOENIX_METEORITE_MISSILE, TRIGGERED_FULL_MASK);
+                    for (int32 i = 1; i < 4; ++i)
+                        caster->m_Events.AddEventAtOffset([caster, targetGuid = target->GetGUID()]()
+                        {
+                            if (Unit* struck = ObjectAccessor::GetUnit(*caster, targetGuid))
+                                ArcaneProcs::CastMeteorite(caster, struck, nullptr);
+                        }, i * 75ms);
+                    break;
+            }
+        }
+        else if (FightsSeveral(caster, target))
+        {
+            // against several enemies the Pyroblast gives way to a Flamestrike or a Meteorite
+            switch (urand(0, 2))
+            {
+                case 0:
+                    caster->CastSpell(target, SPELL_MAGE_PHOENIX_ARCANE_BARRAGE, TRIGGERED_FULL_MASK);
+                    break;
+                case 1:
+                    caster->CastSpell(target->GetPosition(), SPELL_MAGE_PHOENIX_FLAMESTRIKE, TRIGGERED_FULL_MASK);
+                    break;
+                default:
+                    ArcaneProcs::CastMeteorite(caster, target, nullptr);
                     break;
             }
         }
@@ -4666,6 +4782,8 @@ void AddSC_mage_spell_scripts()
     RegisterSpellScript(spell_mage_molten_chill);
     RegisterSpellScript(spell_mage_touch_of_the_magi_aura);
     RegisterSpellScript(spell_mage_arcane_surge);
+    RegisterSpellScript(spell_mage_enlightened);
+    RegisterSpellScript(spell_mage_enlightened_buff);
     RegisterSpellScript(spell_mage_touch_of_the_magi_aegwynns_technique);
     RegisterSpellScript(spell_mage_water_elemental_freeze);
     RegisterSpellScriptWithArgs(spell_mage_wildfire_crit, "spell_mage_wildfire_area_crit", SPELL_AURA_MOD_CRIT_PCT, EFFECT_3);

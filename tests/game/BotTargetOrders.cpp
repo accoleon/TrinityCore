@@ -2024,3 +2024,14 @@ TEST_CASE("Target planner: a dealer's strike order comes before the stand's prio
     f.PlanAndCommit(fight(true, Now + 500));
     REQUIRE(f.OpenOf(Guid(1))->Target == Effigy);
 }
+
+TEST_CASE("BotTargetPlan: while the pack goes first a dealer has no target it would leave it for", "[BotTargetPlan]")
+{
+    STATIC_REQUIRE(BotTargetPlan::LeavesPack(true, true, false, false, false));
+    STATIC_REQUIRE(BotTargetPlan::LeavesPack(true, true, false, true, false));      // a melee dealer beside it goes back to the pack
+    STATIC_REQUIRE_FALSE(BotTargetPlan::LeavesPack(true, true, true, true, false)); // a ranged one strikes it from its place
+    STATIC_REQUIRE(BotTargetPlan::LeavesPack(true, true, true, false, false));
+    STATIC_REQUIRE_FALSE(BotTargetPlan::LeavesPack(true, true, false, false, true));
+    STATIC_REQUIRE_FALSE(BotTargetPlan::LeavesPack(true, false, false, false, false));
+    STATIC_REQUIRE_FALSE(BotTargetPlan::LeavesPack(false, true, false, false, false));
+}

@@ -112,6 +112,11 @@ namespace BotCarryRules
     {
         return fits && chance <= (!summoner ? maxChance : summonsNoMore ? BESIDE_LAST_CHANCE : -1.0);
     }
+
+    /// Whether a carry gather that drew nothing is walked again: \a times it came back without a creature, this one included.
+    constexpr unsigned EMPTY_GATHERS = 2;
+    constexpr bool GathersAgain(unsigned times) { return times < EMPTY_GATHERS; }
+
     /// Whether the summoners of a fight are dead before the next of them summons, \a nextMs from now (below 0: not known): the fight is over in
     /// \a killSec, SUMMON_SPARE_SEC sooner. Not while a creature they summoned lives (\a summoned).
     constexpr double SUMMON_SPARE_SEC = 2.0;
@@ -149,6 +154,13 @@ namespace BotCarryRules
         if (along <= 0.0f)
             return std::hypot(door.X - from.X, door.Y - from.Y) <= DOOR_SILL_YD;
         return along < 1.0f && std::hypot(from.X + along * x - door.X, from.Y + along * y - door.Y) <= DOOR_YD;
+    }
+
+    /// Whether \a way ends at \a place: a path over many navmesh polygons is cut short, and its last point is any point of the way.
+    inline bool EndsAt(std::vector<Point> const& way, Point const& place)
+    {
+        constexpr float END_YD = 12.0f;
+        return !way.empty() && std::hypot(way.back().X - place.X, way.back().Y - place.Y) <= END_YD;
     }
 
     /// The point \a yd of walk before the end of \a way; its start when it is shorter.

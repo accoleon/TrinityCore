@@ -83,6 +83,8 @@ namespace BotRotationDetail
     /// Whether \a bot ends its own cast before it kicks \a enemy, which has \a enemyLeftMs left (`BotCastTiming::KickWaits`).
     bool KickWaitsForOwnCast(Player const* bot, Spell const* enemy, int64 enemyLeftMs);
     bool IsDirectHealingSpell(SpellInfo const* spellInfo);
+    /// The heal a spell without a heal effect of its own casts at its target through \a healer's talents, or nullptr.
+    SpellInfo const* ScriptHealOf(Player const* healer, SpellInfo const* spellInfo);
 } // namespace BotRotationDetail
 
 namespace BotRotationDsl

@@ -1,0 +1,230 @@
+
+## mb blood i1 gather -44 (key 203) boss key 247
+  -43.8 {'result': 'not_asked', 'why': 'gathers'}
+  -14.8 {'result': 'refused', 'why': 'member_health', 'creatures': 5, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 89.76, 'healer_mana_need': 0, 'tank_hp_pct': 100, 'lowest_hp_pct': 48.16, 'off_tank': 0, 'not_fighting': 0}
+  -8.8 {'result': 'overlap', 'route_pull': 4294967295, 'wakes_ms': 0, 'wake_walk_yd': -1, 'within_s': 4, 'beside': 1, 'beside_yd': 50.71, 'proj_kill_s': 46, 'healer_mana_pct': 93.31, 'healer_mana_need': 82.41, 'creatures': 5, 'let_go': 0, 'health': 48416789, 'death_s': 85.05, 'chance': 0.06, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'tank_hp_pct': 100, 'lowest_hp_pct': 65.3}
+  +0.3 {'result': 'boss_joined', 'entry': 241812, 'name': 'The Hoardmonger', 'creatures': 5, 'health': 44062273, 'health_pct': 67.28, 'seconds': 9.11, 'tank_hp_pct': 100.0}
+  +0.3 {'result': 'joined', 'creatures': 5, 'route_pull': 4294967295, 'seconds': 9.11, 'held_by': 'opened', 'tank_hp_pct': 100.0}
+
+## mb blood i2 gather -119 (key 199) boss key 318
+  -119.4 {'result': 'not_asked', 'why': 'gathers'}
+  -82.6 {'result': 'too_heavy', 'creatures': 7, 'proj_kill_s': 89.5, 'chance': 0.27, 'tank_chance': 0.05, 'added_chance': 0.19, 'saved_s': 86.43, 'max_chance': 0.35, 'summoner': True, 'next_summon_ms': 17987}
+  -78.3 {'result': 'refused', 'why': 'member_health', 'creatures': 7, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 84.05, 'healer_mana_need': 0, 'tank_hp_pct': 100, 'lowest_hp_pct': 38.91, 'off_tank': 0, 'not_fighting': 0}
+  -77.8 {'result': 'refused', 'why': '4294967295:boss_healer', 'creatures': 7, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 84.45, 'healer_mana_need': 85, 'tank_hp_pct': 89.66, 'lowest_hp_pct': 75.34, 'off_tank': 0, 'not_fighting': 0}
+  -76.3 {'result': 'refused', 'why': '4294967295:boss_projection', 'creatures': 7, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': 66.5, 'proj_survival_s': -1, 'chance': 0.17, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 87.46, 'healer_mana_need': 85, 'tank_hp_pct': 100, 'lowest_hp_pct': 79.88, 'off_tank': 0, 'not_fighting': 0}
+  -74.3 {'result': 'refused', 'why': '4294967295:boss_healer', 'creatures': 7, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 83.65, 'healer_mana_need': 85, 'tank_hp_pct': 92.67, 'lowest_hp_pct': 100.0, 'off_tank': 0, 'not_fighting': 0}
+  -73.3 {'result': 'refused', 'why': '4294967295:boss_projection', 'creatures': 7, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': 63, 'proj_survival_s': -1, 'chance': 0.16, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 86.26, 'healer_mana_need': 85, 'tank_hp_pct': 91.64, 'lowest_hp_pct': 100.0, 'off_tank': 0, 'not_fighting': 0}
+  -58.7 {'result': 'refused', 'why': 'tank_health', 'creatures': 8, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 99.71, 'healer_mana_need': 0, 'tank_hp_pct': 67.14, 'lowest_hp_pct': 100, 'off_tank': 0, 'not_fighting': 0}
+  -58.2 {'result': 'refused', 'why': '4294967295:boss_projection', 'creatures': 7, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': 53.5, 'proj_survival_s': -1, 'chance': 0.34, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 100, 'healer_mana_need': 85, 'tank_hp_pct': 83.97, 'lowest_hp_pct': 100, 'off_tank': 0, 'not_fighting': 0}
+  -53.2 {'result': 'refused', 'why': 'member_health', 'creatures': 7, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 92.11, 'healer_mana_need': 0, 'tank_hp_pct': 81.02, 'lowest_hp_pct': 46.35, 'off_tank': 0, 'not_fighting': 0}
+  -51.7 {'result': 'refused', 'why': '4294967295:boss_healer', 'creatures': 7, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 83.27, 'healer_mana_need': 85, 'tank_hp_pct': 95.23, 'lowest_hp_pct': 70.7, 'off_tank': 0, 'not_fighting': 0}
+  -48.7 {'result': 'refused', 'why': 'tank_health', 'creatures': 7, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 83.88, 'healer_mana_need': 0, 'tank_hp_pct': 68.42, 'lowest_hp_pct': 82.69, 'off_tank': 0, 'not_fighting': 0}
+  -48.1 {'result': 'refused', 'why': '4294967295:boss_healer', 'creatures': 7, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 84.29, 'healer_mana_need': 85, 'tank_hp_pct': 92.27, 'lowest_hp_pct': 92.09, 'off_tank': 0, 'not_fighting': 0}
+  -47.1 {'result': 'refused', 'why': '4294967295:boss_projection', 'creatures': 6, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': 47, 'proj_survival_s': -1, 'chance': 0.38, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 85.09, 'healer_mana_need': 85, 'tank_hp_pct': 71.67, 'lowest_hp_pct': 92.14, 'off_tank': 0, 'not_fighting': 0}
+  -24.1 {'result': 'refused', 'why': 'member_health', 'creatures': 4, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 93.76, 'healer_mana_need': 0, 'tank_hp_pct': 100, 'lowest_hp_pct': 59.06, 'off_tank': 0, 'not_fighting': 0}
+  -23.6 {'result': 'refused', 'why': '4294967295:boss_projection', 'creatures': 4, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': 38.5, 'proj_survival_s': -1, 'chance': 0.11, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 94.16, 'healer_mana_need': 80.23, 'tank_hp_pct': 100, 'lowest_hp_pct': 64.41, 'off_tank': 0, 'not_fighting': 0}
+  -7.5 {'result': 'overlap', 'route_pull': 4294967295, 'wakes_ms': 0, 'wake_walk_yd': -1, 'within_s': 4, 'beside': 1, 'beside_yd': 35.97, 'proj_kill_s': 11.5, 'healer_mana_pct': 99.5, 'healer_mana_need': 79.23, 'creatures': 3, 'let_go': 0, 'health': 9159695, 'death_s': 8.68, 'chance': 0.03, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'tank_hp_pct': 100, 'lowest_hp_pct': 100}
+  +0.0 {'result': 'boss_joined', 'entry': 241812, 'name': 'The Hoardmonger', 'creatures': 2, 'health': 1815720, 'health_pct': 3.69, 'seconds': 7.54, 'tank_hp_pct': 93.31}
+  +0.0 {'result': 'joined', 'creatures': 3, 'route_pull': 4294967295, 'seconds': 7.54, 'held_by': 'opened', 'tank_hp_pct': 93.31}
+
+## mb blood i3 gather -62 (key 153) boss key 214
+  -51.7 {'result': 'fight_long', 'creatures': 3, 'route_pull': 0, 'seconds': 10.06, 'held_by': '', 'tank_hp_pct': 100.0}
+  -51.2 {'result': 'not_asked', 'why': 'gathers'}
+  -7.7 {'result': 'overlap', 'route_pull': 4294967295, 'wakes_ms': 0, 'wake_walk_yd': -1, 'within_s': 4, 'beside': 1, 'beside_yd': 51.29, 'proj_kill_s': 80, 'healer_mana_pct': 90.81, 'healer_mana_need': 85, 'creatures': 5, 'let_go': 0, 'health': 64699200, 'death_s': -1, 'chance': 0.1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'tank_hp_pct': 100, 'lowest_hp_pct': 100}
+  +0.4 {'result': 'boss_joined', 'entry': 241812, 'name': 'The Hoardmonger', 'creatures': 5, 'health': 56741945, 'health_pct': 86.65, 'seconds': 8.09, 'tank_hp_pct': 100}
+  +0.4 {'result': 'joined', 'creatures': 5, 'route_pull': 4294967295, 'seconds': 8.09, 'held_by': 'opened', 'tank_hp_pct': 100}
+
+## mb blood i4 gather -55 (key 155) boss key 211
+  -45.4 {'result': 'fight_long', 'creatures': 1, 'route_pull': 0, 'seconds': 10.04, 'held_by': '', 'tank_hp_pct': 100}
+  -44.9 {'result': 'not_asked', 'why': 'gathers'}
+  -10.8 {'result': 'overlap', 'route_pull': 4294967295, 'wakes_ms': 7833, 'wake_walk_yd': 85.54, 'within_s': 4, 'beside': 1, 'beside_yd': 53.65, 'proj_kill_s': 54, 'healer_mana_pct': 100, 'healer_mana_need': 77.47, 'creatures': 5, 'let_go': 0, 'health': 62253257, 'death_s': -1, 'chance': 0.09, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'tank_hp_pct': 100.0, 'lowest_hp_pct': 99.71}
+  +0.4 {'result': 'boss_joined', 'entry': 241812, 'name': 'The Hoardmonger', 'creatures': 5, 'health': 50116939, 'health_pct': 76.53, 'seconds': 11.2, 'tank_hp_pct': 100}
+  +0.4 {'result': 'joined', 'creatures': 5, 'route_pull': 4294967295, 'seconds': 11.2, 'held_by': 'opened', 'tank_hp_pct': 100}
+
+## mb blood i5 gather -41 (key 203) boss key 244
+  -40.4 {'result': 'not_asked', 'why': 'gathers'}
+  -10.9 {'result': 'overlap', 'route_pull': 4294967295, 'wakes_ms': 0, 'wake_walk_yd': -1, 'within_s': 4, 'beside': 1, 'beside_yd': 52.67, 'proj_kill_s': 42.5, 'healer_mana_pct': 99.12, 'healer_mana_need': 68.85, 'creatures': 5, 'let_go': 0, 'health': 53115119, 'death_s': -1, 'chance': 0.05, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'tank_hp_pct': 100, 'lowest_hp_pct': 100}
+  +0.2 {'result': 'boss_joined', 'entry': 241812, 'name': 'The Hoardmonger', 'creatures': 4, 'health': 41261690, 'health_pct': 67.6, 'seconds': 11.14, 'tank_hp_pct': 100.0}
+  +0.2 {'result': 'joined', 'creatures': 5, 'route_pull': 4294967295, 'seconds': 11.14, 'held_by': 'opened', 'tank_hp_pct': 100.0}
+
+## mb blood i6 gather -46 (key 156) boss key 202
+  -39.8 {'result': 'dead', 'creatures': 4, 'route_pull': 0, 'seconds': 7.54, 'held_by': '', 'tank_hp_pct': 100.0}
+  -39.3 {'result': 'not_asked', 'why': 'gathers'}
+  -9.6 {'result': 'overlap', 'route_pull': 4294967295, 'wakes_ms': 9208, 'wake_walk_yd': 76.19, 'within_s': 4, 'beside': 1, 'beside_yd': 44.44, 'proj_kill_s': 52, 'healer_mana_pct': 97.73, 'healer_mana_need': 73.53, 'creatures': 5, 'let_go': 0, 'health': 58185516, 'death_s': -1, 'chance': 0.07, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'tank_hp_pct': 100, 'lowest_hp_pct': 100}
+  +0.1 {'result': 'boss_joined', 'entry': 241812, 'name': 'The Hoardmonger', 'creatures': 5, 'health': 52224989, 'health_pct': 79.75, 'seconds': 9.68, 'tank_hp_pct': 100}
+  +0.1 {'result': 'joined', 'creatures': 5, 'route_pull': 4294967295, 'seconds': 9.68, 'held_by': 'opened', 'tank_hp_pct': 100}
+
+## mb blood i7 gather -70 (key 204) boss key 273
+  -69.6 {'result': 'not_asked', 'why': 'gathers'}
+  -44.3 {'result': 'overlap', 'route_pull': 4294967295, 'wakes_ms': 0, 'wake_walk_yd': -1, 'within_s': 4, 'beside': 1, 'beside_yd': 52.46, 'proj_kill_s': 47, 'healer_mana_pct': 100, 'healer_mana_need': 68.71, 'creatures': 5, 'let_go': 0, 'health': 54401109, 'death_s': -1, 'chance': 0.06, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'tank_hp_pct': 100, 'lowest_hp_pct': 99.15}
+  -14.1 {'result': 'no_pull', 'creatures': 5, 'route_pull': 4294967295, 'seconds': 30.24, 'held_by': 'walk_timeout', 'tank_hp_pct': 100}
+  -13.6 {'result': 'not_asked', 'why': 'no_pack'}
+  -12.5 {'result': 'refused', 'why': 'retry', 'creatures': 3, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 99.09, 'healer_mana_need': 0, 'tank_hp_pct': 100, 'lowest_hp_pct': 100, 'off_tank': 0, 'not_fighting': 0}
+  -4.0 {'result': 'overlap', 'route_pull': 4294967295, 'wakes_ms': 0, 'wake_walk_yd': -1, 'within_s': 4, 'beside': 1, 'beside_yd': 32.23, 'proj_kill_s': 15, 'healer_mana_pct': 99.42, 'healer_mana_need': 64.04, 'creatures': 3, 'let_go': 0, 'health': 14927653, 'death_s': 29.83, 'chance': 0.01, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'tank_hp_pct': 100, 'lowest_hp_pct': 99.71}
+
+## mb blood i8 gather -34 (key 201) boss key 236
+  -33.8 {'result': 'not_asked', 'why': 'gathers'}
+  -10.8 {'result': 'overlap', 'route_pull': 4294967295, 'wakes_ms': 0, 'wake_walk_yd': -1, 'within_s': 4, 'beside': 1, 'beside_yd': 54.98, 'proj_kill_s': 45.5, 'healer_mana_pct': 98.71, 'healer_mana_need': 66.02, 'creatures': 5, 'let_go': 0, 'health': 61452190, 'death_s': -1, 'chance': 0.05, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'tank_hp_pct': 100.0, 'lowest_hp_pct': 98.23}
+  +0.4 {'result': 'boss_joined', 'entry': 241812, 'name': 'The Hoardmonger', 'creatures': 5, 'health': 56546577, 'health_pct': 86.35, 'seconds': 11.14, 'tank_hp_pct': 97.31}
+  +0.4 {'result': 'joined', 'creatures': 5, 'route_pull': 4294967295, 'seconds': 11.14, 'held_by': 'opened', 'tank_hp_pct': 97.31}
+
+## mb blood i9 gather -127 (key 212) boss key 340
+  -126.6 {'result': 'not_asked', 'why': 'gathers'}
+  -87.0 {'result': 'too_heavy', 'creatures': 6, 'proj_kill_s': 92, 'chance': 0.3, 'tank_chance': 0.05, 'added_chance': 0.21, 'saved_s': 133.62, 'max_chance': 0.35, 'summoner': True, 'next_summon_ms': 20144}
+  -86.7 {'result': 'refused', 'why': '4294967295:boss_projection', 'creatures': 6, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': 94.5, 'proj_survival_s': -1, 'chance': 0.3, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 100, 'healer_mana_need': 85, 'tank_hp_pct': 84.35, 'lowest_hp_pct': 99.85, 'off_tank': 0, 'not_fighting': 0}
+  -28.4 {'result': 'refused', 'why': 'member_health', 'creatures': 4, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 99.68, 'healer_mana_need': 0, 'tank_hp_pct': 95.6, 'lowest_hp_pct': 54.99, 'off_tank': 0, 'not_fighting': 0}
+  -26.3 {'result': 'refused', 'why': '4294967295:boss_projection', 'creatures': 4, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': 17, 'proj_survival_s': -1, 'chance': 0.06, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 90.31, 'healer_mana_need': 85, 'tank_hp_pct': 72.85, 'lowest_hp_pct': 90.98, 'off_tank': 0, 'not_fighting': 0}
+  -8.2 {'result': 'not_asked', 'why': 'no_pack'}
+  +0.3 {'result': 'refused', 'why': 'boss,fought_short', 'creatures': 1, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 100, 'healer_mana_need': 0, 'tank_hp_pct': 100, 'lowest_hp_pct': 98.5, 'off_tank': 0, 'not_fighting': 0}
+
+## mb blood i10 gather -33 (key 211) boss key 244
+  -33.5 {'result': 'not_asked', 'why': 'gathers'}
+  -9.2 {'result': 'overlap', 'route_pull': 4294967295, 'wakes_ms': 0, 'wake_walk_yd': -1, 'within_s': 4, 'beside': 1, 'beside_yd': 52.87, 'proj_kill_s': 51, 'healer_mana_pct': 91.44, 'healer_mana_need': 69.06, 'creatures': 5, 'let_go': 0, 'health': 65314250, 'death_s': -1, 'chance': 0.07, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'tank_hp_pct': 99.96, 'lowest_hp_pct': 99.85}
+  +0.5 {'result': 'boss_joined', 'entry': 241812, 'name': 'The Hoardmonger', 'creatures': 5, 'health': 53259583, 'health_pct': 81.33, 'seconds': 9.62, 'tank_hp_pct': 100.0}
+  +0.5 {'result': 'joined', 'creatures': 5, 'route_pull': 4294967295, 'seconds': 9.62, 'held_by': 'opened', 'tank_hp_pct': 100.0}
+
+## mb blood i11 gather -46 (key 158) boss key 205
+  -46.1 {'result': 'not_asked', 'why': 'gathers'}
+  -11.9 {'result': 'overlap', 'route_pull': 4294967295, 'wakes_ms': 3346, 'wake_walk_yd': 92.34, 'within_s': 4, 'beside': 1, 'beside_yd': 52.62, 'proj_kill_s': 49, 'healer_mana_pct': 99.06, 'healer_mana_need': 68.41, 'creatures': 5, 'let_go': 0, 'health': 64799214, 'death_s': -1, 'chance': 0.05, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'tank_hp_pct': 98.61, 'lowest_hp_pct': 100}
+  +0.5 {'result': 'boss_joined', 'entry': 241812, 'name': 'The Hoardmonger', 'creatures': 5, 'health': 52244244, 'health_pct': 79.78, 'seconds': 12.44, 'tank_hp_pct': 100}
+  +0.5 {'result': 'joined', 'creatures': 5, 'route_pull': 4294967295, 'seconds': 12.44, 'held_by': 'opened', 'tank_hp_pct': 100}
+
+## mb blood i12 gather -121 (key 152) boss key 273
+  -120.8 {'result': 'not_asked', 'why': 'gathers'}
+  -110.8 {'result': 'not_asked', 'why': 'no_pack'}
+  -72.2 {'result': 'not_asked', 'why': 'walks_to_pull'}
+  -67.7 {'result': 'refused', 'why': 'nobody_fights,fought_short', 'creatures': 0, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 100, 'healer_mana_need': 0, 'tank_hp_pct': 100, 'lowest_hp_pct': 100, 'off_tank': 0, 'not_fighting': 5}
+  -67.2 {'result': 'refused', 'why': 'nobody_fights', 'creatures': 0, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 100, 'healer_mana_need': 0, 'tank_hp_pct': 100, 'lowest_hp_pct': 100, 'off_tank': 0, 'not_fighting': 5}
+  -65.1 {'result': 'refused', 'why': '0:none_left', 'creatures': 5, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 100, 'healer_mana_need': 0, 'tank_hp_pct': 100, 'lowest_hp_pct': 100, 'off_tank': 0, 'not_fighting': 0}
+  -30.6 {'result': 'walk_on', 'route_pull': 0, 'wakes_ms': 0, 'wake_walk_yd': -1, 'within_s': 4, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'healer_mana_pct': 100, 'healer_mana_need': 0, 'creatures': 1, 'let_go': 0, 'health': 1759209, 'death_s': 2.68, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'tank_hp_pct': 99.71, 'lowest_hp_pct': 100}
+  -28.1 {'result': 'dead', 'creatures': 1, 'route_pull': 0, 'seconds': 2.54, 'held_by': '', 'tank_hp_pct': 100.0}
+  -27.6 {'result': 'not_asked', 'why': 'no_pack'}
+  +0.1 {'result': 'refused', 'why': 'boss,fought_short', 'creatures': 1, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 100, 'healer_mana_need': 0, 'tank_hp_pct': 100, 'lowest_hp_pct': 99.71, 'off_tank': 0, 'not_fighting': 0}
+
+## mb blood i13 gather -120 (key 146) boss key 267
+  -110.5 {'result': 'fight_long', 'creatures': 1, 'route_pull': 0, 'seconds': 10.09, 'held_by': '', 'tank_hp_pct': 100}
+  -110.0 {'result': 'not_asked', 'why': 'gathers'}
+  -75.3 {'result': 'too_heavy', 'creatures': 8, 'proj_kill_s': 69.5, 'chance': 0.3, 'tank_chance': 0.11, 'added_chance': 0.22, 'saved_s': 50.19, 'max_chance': 0.35, 'summoner': True, 'next_summon_ms': 0}
+  -62.0 {'result': 'refused', 'why': '4294967295:boss_projection', 'creatures': 8, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': 56, 'proj_survival_s': -1, 'chance': 0.16, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 93.87, 'healer_mana_need': 81.71, 'tank_hp_pct': 100.0, 'lowest_hp_pct': 86.49, 'off_tank': 0, 'not_fighting': 0}
+  -38.7 {'result': 'refused', 'why': 'member_health', 'creatures': 5, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 100, 'healer_mana_need': 0, 'tank_hp_pct': 86.98, 'lowest_hp_pct': 53.55, 'off_tank': 0, 'not_fighting': 0}
+  -37.2 {'result': 'refused', 'why': '4294967295:boss_projection', 'creatures': 5, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': 39.5, 'proj_survival_s': -1, 'chance': 0.14, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 99.5, 'healer_mana_need': 67.25, 'tank_hp_pct': 100.0, 'lowest_hp_pct': 67.91, 'off_tank': 0, 'not_fighting': 0}
+  -8.5 {'result': 'overlap', 'route_pull': 4294967295, 'wakes_ms': 0, 'wake_walk_yd': -1, 'within_s': 4, 'beside': 1, 'beside_yd': 46.7, 'proj_kill_s': 4.5, 'healer_mana_pct': 99.03, 'healer_mana_need': 60.59, 'creatures': 2, 'let_go': 0, 'health': 3475721, 'death_s': 9.94, 'chance': 0.0, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'tank_hp_pct': 100, 'lowest_hp_pct': 84.27}
+  -3.4 {'result': 'dead', 'creatures': 2, 'route_pull': 4294967295, 'seconds': 5.03, 'held_by': 'picked', 'tank_hp_pct': 100.0}
+  -2.9 {'result': 'not_asked', 'why': 'walks_to_pull'}
+  +0.1 {'result': 'refused', 'why': 'boss', 'creatures': 1, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 99.51, 'healer_mana_need': 0, 'tank_hp_pct': 100.0, 'lowest_hp_pct': 99.93, 'off_tank': 0, 'not_fighting': 0}
+
+## mb blood i14 gather -57 (key 150) boss key 207
+  -47.5 {'result': 'fight_long', 'creatures': 2, 'route_pull': 0, 'seconds': 10.09, 'held_by': '', 'tank_hp_pct': 100}
+  -47.0 {'result': 'not_asked', 'why': 'gathers'}
+  -13.3 {'result': 'overlap', 'route_pull': 4294967295, 'wakes_ms': 4761, 'wake_walk_yd': 92.27, 'within_s': 4, 'beside': 1, 'beside_yd': 52.54, 'proj_kill_s': 48.5, 'healer_mana_pct': 100, 'healer_mana_need': 61.91, 'creatures': 5, 'let_go': 0, 'health': 60628264, 'death_s': -1, 'chance': 0.06, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'tank_hp_pct': 100, 'lowest_hp_pct': 99.71}
+  +0.5 {'result': 'boss_joined', 'entry': 241812, 'name': 'The Hoardmonger', 'creatures': 4, 'health': 42909887, 'health_pct': 70.3, 'seconds': 13.78, 'tank_hp_pct': 100}
+  +0.5 {'result': 'joined', 'creatures': 5, 'route_pull': 4294967295, 'seconds': 13.78, 'held_by': 'opened', 'tank_hp_pct': 100}
+
+## nd log-23320902 i4 gather -120 (key 1375) boss key 1495
+  +0.2 {'result': 'refused', 'why': 'boss,fought_short', 'creatures': 1, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 100, 'healer_mana_need': 0, 'tank_hp_pct': 100, 'lowest_hp_pct': 100, 'off_tank': 0, 'not_fighting': 0}
+
+## nd log-23320902 i9 gather -115 (key 498) boss key 613
+  -114.2 {'result': 'not_asked', 'why': 'gathers'}
+  -95.3 {'result': 'too_heavy', 'creatures': 4, 'proj_kill_s': 116, 'chance': 0.65, 'tank_chance': 0.07, 'added_chance': 0.49, 'saved_s': 56.75, 'max_chance': 0.35, 'summoner': True, 'next_summon_ms': 2566}
+  -87.0 {'result': 'refused', 'why': '4294967295:boss_projection', 'creatures': 5, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': 100.5, 'proj_survival_s': -1, 'chance': 0.61, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 100, 'healer_mana_need': 85, 'tank_hp_pct': 100, 'lowest_hp_pct': 100, 'off_tank': 0, 'not_fighting': 0}
+  -56.8 {'result': 'refused', 'why': 'member_health', 'creatures': 3, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 99.91, 'healer_mana_need': 0, 'tank_hp_pct': 100, 'lowest_hp_pct': 54.18, 'off_tank': 0, 'not_fighting': 0}
+  -56.3 {'result': 'refused', 'why': '4294967295:boss_projection', 'creatures': 3, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': 74.5, 'proj_survival_s': -1, 'chance': 0.5, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 97.37, 'healer_mana_need': 85, 'tank_hp_pct': 100, 'lowest_hp_pct': 72.38, 'off_tank': 0, 'not_fighting': 0}
+  -31.1 {'result': 'refused', 'why': 'tank_health', 'creatures': 2, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 97.56, 'healer_mana_need': 0, 'tank_hp_pct': 65.96, 'lowest_hp_pct': 60.16, 'off_tank': 0, 'not_fighting': 0}
+  -30.1 {'result': 'refused', 'why': '4294967295:boss_projection', 'creatures': 2, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': 41, 'proj_survival_s': -1, 'chance': 0.28, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 97.55, 'healer_mana_need': 85, 'tank_hp_pct': 74.75, 'lowest_hp_pct': 79.18, 'off_tank': 0, 'not_fighting': 0}
+  -9.0 {'result': 'overlap', 'route_pull': 4294967295, 'wakes_ms': 0, 'wake_walk_yd': -1, 'within_s': 4, 'beside': 1, 'beside_yd': 70.97, 'proj_kill_s': 8, 'healer_mana_pct': 98.74, 'healer_mana_need': 85, 'creatures': 1, 'let_go': 0, 'health': 3969920, 'death_s': 21.69, 'chance': 0.0, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'tank_hp_pct': 100.0, 'lowest_hp_pct': 99.93}
+  +0.0 {'result': 'dead', 'creatures': 1, 'route_pull': 4294967295, 'seconds': 9.04, 'held_by': 'picked', 'tank_hp_pct': 100}
+
+## nd log-23320902 i14 gather -29 (key 691) boss key 720
+  -14.5 {'result': 'fight_long', 'creatures': 1, 'route_pull': 0, 'seconds': 14.06, 'held_by': '', 'tank_hp_pct': 100}
+  -14.0 {'result': 'not_asked', 'why': 'gathers'}
+  -7.0 {'result': 'overlap', 'route_pull': 4294967295, 'wakes_ms': 0, 'wake_walk_yd': -1, 'within_s': 4, 'beside': 1, 'beside_yd': 53.22, 'proj_kill_s': 62.5, 'healer_mana_pct': 100, 'healer_mana_need': 85, 'creatures': 4, 'let_go': 0, 'health': 30581427, 'death_s': -1, 'chance': 0.19, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'tank_hp_pct': 100, 'lowest_hp_pct': 100}
+
+## nd log-23351536 i2 gather -162 (key 288) boss key 451
+  -143.9 {'result': 'joined', 'creatures': 3, 'route_pull': 14, 'seconds': 18.63, 'held_by': 'walk', 'tank_hp_pct': 100}
+  -143.4 {'result': 'refused', 'why': '0:none_left', 'creatures': 9, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 98.62, 'healer_mana_need': 0, 'tank_hp_pct': 100, 'lowest_hp_pct': 100, 'off_tank': 0, 'not_fighting': 0}
+  -135.4 {'result': 'refused', 'why': 'member_health', 'creatures': 9, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 92.37, 'healer_mana_need': 0, 'tank_hp_pct': 100, 'lowest_hp_pct': 47.25, 'off_tank': 0, 'not_fighting': 0}
+  -134.8 {'result': 'not_asked', 'why': 'recovery'}
+  -68.5 {'result': 'refused', 'why': 'raid_buff', 'creatures': 8, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 78.78, 'healer_mana_need': 0, 'tank_hp_pct': 100, 'lowest_hp_pct': 96.31, 'off_tank': 0, 'not_fighting': 0}
+  -8.2 {'result': 'not_asked', 'why': 'no_pack'}
+  +0.4 {'result': 'refused', 'why': 'boss,fought_short', 'creatures': 1, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 99.77, 'healer_mana_need': 0, 'tank_hp_pct': 100, 'lowest_hp_pct': 100, 'off_tank': 0, 'not_fighting': 0}
+
+## nd log-23351536 i7 gather -159 (key 587) boss key 746
+  -143.2 {'result': 'joined', 'creatures': 3, 'route_pull': 14, 'seconds': 16.07, 'held_by': 'walk', 'tank_hp_pct': 100}
+  -142.7 {'result': 'refused', 'why': '0:none_left', 'creatures': 9, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 95.94, 'healer_mana_need': 0, 'tank_hp_pct': 100, 'lowest_hp_pct': 83.82, 'off_tank': 0, 'not_fighting': 0}
+  -139.7 {'result': 'refused', 'why': 'member_health', 'creatures': 9, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 95.95, 'healer_mana_need': 0, 'tank_hp_pct': 100, 'lowest_hp_pct': 19.41, 'off_tank': 0, 'not_fighting': 0}
+  -137.7 {'result': 'not_asked', 'why': 'recovery'}
+  -74.8 {'result': 'refused', 'why': 'raid_buff', 'creatures': 9, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 56.54, 'healer_mana_need': 0, 'tank_hp_pct': 100, 'lowest_hp_pct': 100, 'off_tank': 0, 'not_fighting': 0}
+  -4.9 {'result': 'not_asked', 'why': 'no_pack'}
+  +0.1 {'result': 'refused', 'why': 'boss,fought_short', 'creatures': 1, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 86.43, 'healer_mana_need': 0, 'tank_hp_pct': 100.0, 'lowest_hp_pct': 100, 'off_tank': 0, 'not_fighting': 0}
+
+## nd log-23351536 i12 gather -115 (key 496) boss key 611
+  -99.4 {'result': 'joined', 'creatures': 3, 'route_pull': 14, 'seconds': 16.07, 'held_by': 'walk', 'tank_hp_pct': 100.0}
+  -98.9 {'result': 'refused', 'why': 'member_health', 'creatures': 9, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 98.51, 'healer_mana_need': 0, 'tank_hp_pct': 95.31, 'lowest_hp_pct': 48.91, 'off_tank': 0, 'not_fighting': 0}
+  -97.4 {'result': 'refused', 'why': '0:none_left', 'creatures': 9, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 98.31, 'healer_mana_need': 0, 'tank_hp_pct': 89.59, 'lowest_hp_pct': 92.59, 'off_tank': 0, 'not_fighting': 0}
+  -91.4 {'result': 'refused', 'why': 'member_health', 'creatures': 9, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 88.25, 'healer_mana_need': 0, 'tank_hp_pct': 90.45, 'lowest_hp_pct': 52.35, 'off_tank': 0, 'not_fighting': 0}
+  -90.4 {'result': 'refused', 'why': '0:none_left', 'creatures': 9, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 83.93, 'healer_mana_need': 0, 'tank_hp_pct': 91.27, 'lowest_hp_pct': 75.43, 'off_tank': 0, 'not_fighting': 0}
+  -88.4 {'result': 'refused', 'why': 'member_health', 'creatures': 9, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 83.86, 'healer_mana_need': 0, 'tank_hp_pct': 100, 'lowest_hp_pct': 56.46, 'off_tank': 0, 'not_fighting': 0}
+  -87.3 {'result': 'refused', 'why': '0:none_left', 'creatures': 9, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 84.65, 'healer_mana_need': 0, 'tank_hp_pct': 100, 'lowest_hp_pct': 61.55, 'off_tank': 0, 'not_fighting': 0}
+  -85.3 {'result': 'refused', 'why': 'member_health', 'creatures': 9, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 84.85, 'healer_mana_need': 0, 'tank_hp_pct': 100, 'lowest_hp_pct': 50.66, 'off_tank': 0, 'not_fighting': 0}
+  -84.8 {'result': 'refused', 'why': '0:none_left', 'creatures': 9, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 79.67, 'healer_mana_need': 0, 'tank_hp_pct': 100, 'lowest_hp_pct': 64.05, 'off_tank': 0, 'not_fighting': 0}
+  -81.8 {'result': 'refused', 'why': 'member_health', 'creatures': 9, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 79.92, 'healer_mana_need': 0, 'tank_hp_pct': 100, 'lowest_hp_pct': 51.98, 'off_tank': 0, 'not_fighting': 0}
+  -80.3 {'result': 'refused', 'why': '0:none_left', 'creatures': 9, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 81.1, 'healer_mana_need': 0, 'tank_hp_pct': 100, 'lowest_hp_pct': 61.82, 'off_tank': 0, 'not_fighting': 0}
+  -79.3 {'result': 'refused', 'why': 'member_health', 'creatures': 9, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 78.17, 'healer_mana_need': 0, 'tank_hp_pct': 100, 'lowest_hp_pct': 51.52, 'off_tank': 0, 'not_fighting': 0}
+  -78.3 {'result': 'refused', 'why': '0:none_left', 'creatures': 9, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 77.57, 'healer_mana_need': 0, 'tank_hp_pct': 100, 'lowest_hp_pct': 69.21, 'off_tank': 0, 'not_fighting': 0}
+  -28.5 {'result': 'refused', 'why': '4294967295:boss_wakes', 'creatures': 7, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 73.61, 'healer_mana_need': 0, 'tank_hp_pct': 92.17, 'lowest_hp_pct': 100, 'off_tank': 0, 'not_fighting': 0}
+  -18.4 {'result': 'refused', 'why': '4294967295:boss_healer', 'creatures': 7, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 79.68, 'healer_mana_need': 85, 'tank_hp_pct': 100, 'lowest_hp_pct': 99.79, 'off_tank': 0, 'not_fighting': 0}
+  -14.4 {'result': 'overlap', 'route_pull': 4294967295, 'wakes_ms': 1070, 'wake_walk_yd': 54.76, 'within_s': 4, 'beside': 1, 'beside_yd': 54.32, 'proj_kill_s': 27, 'healer_mana_pct': 74.04, 'healer_mana_need': 73.93, 'creatures': 7, 'let_go': 0, 'health': 35478826, 'death_s': 22.14, 'chance': 0.04, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'tank_hp_pct': 100, 'lowest_hp_pct': 100}
+  +0.1 {'result': 'boss_joined', 'entry': 241812, 'name': 'The Hoardmonger', 'creatures': 5, 'health': 10769908, 'health_pct': 11.5, 'seconds': 14.58, 'tank_hp_pct': 100}
+  +0.1 {'result': 'joined', 'creatures': 7, 'route_pull': 4294967295, 'seconds': 14.58, 'held_by': 'opened', 'tank_hp_pct': 100}
+
+## nd log-24460440 i3 gather -62 (key 301) boss key 363
+  -62.1 {'result': 'not_asked', 'why': 'gathers'}
+  -24.0 {'result': 'refused', 'why': '0:none_left', 'creatures': 6, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 99.94, 'healer_mana_need': 0, 'tank_hp_pct': 100, 'lowest_hp_pct': 93.25, 'off_tank': 0, 'not_fighting': 0}
+  -15.9 {'result': 'refused', 'why': '4294967295:boss_wakes', 'creatures': 6, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 98.83, 'healer_mana_need': 0, 'tank_hp_pct': 98.67, 'lowest_hp_pct': 99.93, 'off_tank': 0, 'not_fighting': 0}
+  -4.9 {'result': 'overlap', 'route_pull': 4294967295, 'wakes_ms': 4852, 'wake_walk_yd': 43.03, 'within_s': 4, 'beside': 1, 'beside_yd': 43.03, 'proj_kill_s': 56, 'healer_mana_pct': 100, 'healer_mana_need': 85, 'creatures': 6, 'let_go': 0, 'health': 59971464, 'death_s': 56.76, 'chance': 0.08, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'tank_hp_pct': 92.27, 'lowest_hp_pct': 100}
+  +0.2 {'result': 'boss_joined', 'entry': 241812, 'name': 'The Hoardmonger', 'creatures': 4, 'health': 52429906, 'health_pct': 69.78, 'seconds': 5.03, 'tank_hp_pct': 100}
+  +0.2 {'result': 'joined', 'creatures': 6, 'route_pull': 4294967295, 'seconds': 5.03, 'held_by': 'opened', 'tank_hp_pct': 100}
+
+## nd log-24460440 i8 gather -48 (key 560) boss key 608
+  -47.8 {'result': 'not_asked', 'why': 'gathers'}
+  -11.6 {'result': 'refused', 'why': '4294967295:boss_wakes', 'creatures': 3, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 99.52, 'healer_mana_need': 0, 'tank_hp_pct': 100, 'lowest_hp_pct': 100, 'off_tank': 0, 'not_fighting': 0}
+  -7.6 {'result': 'overlap', 'route_pull': 4294967295, 'wakes_ms': 7585, 'wake_walk_yd': 62.82, 'within_s': 4, 'beside': 1, 'beside_yd': 53.88, 'proj_kill_s': 61, 'healer_mana_pct': 100, 'healer_mana_need': 85, 'creatures': 3, 'let_go': 0, 'health': 47706129, 'death_s': 89.27, 'chance': 0.1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'tank_hp_pct': 100, 'lowest_hp_pct': 100}
+  +0.4 {'result': 'boss_joined', 'entry': 241812, 'name': 'The Hoardmonger', 'creatures': 3, 'health': 42051000, 'health_pct': 78.16, 'seconds': 8.03, 'tank_hp_pct': 99.24}
+  +0.4 {'result': 'joined', 'creatures': 3, 'route_pull': 4294967295, 'seconds': 8.03, 'held_by': 'opened', 'tank_hp_pct': 99.24}
+
+## nd log-24460440 i13 gather -60 (key 317) boss key 376
+  -59.7 {'result': 'not_asked', 'why': 'gathers'}
+  -16.4 {'result': 'refused', 'why': '4294967295:boss_wakes', 'creatures': 6, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 97.41, 'healer_mana_need': 0, 'tank_hp_pct': 100, 'lowest_hp_pct': 99.85, 'off_tank': 0, 'not_fighting': 0}
+  -5.9 {'result': 'overlap', 'route_pull': 4294967295, 'wakes_ms': 5874, 'wake_walk_yd': 55.76, 'within_s': 4, 'beside': 1, 'beside_yd': 55.58, 'proj_kill_s': 67.5, 'healer_mana_pct': 100, 'healer_mana_need': 85, 'creatures': 6, 'let_go': 0, 'health': 72351999, 'death_s': 151.72, 'chance': 0.11, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'tank_hp_pct': 100, 'lowest_hp_pct': 100}
+  +0.2 {'result': 'boss_joined', 'entry': 241812, 'name': 'The Hoardmonger', 'creatures': 6, 'health': 64579737, 'health_pct': 76.85, 'seconds': 6.03, 'tank_hp_pct': 100}
+  +0.2 {'result': 'joined', 'creatures': 6, 'route_pull': 4294967295, 'seconds': 6.03, 'held_by': 'opened', 'tank_hp_pct': 100}
+
+## nd log-24953478 i1 gather -36 (key 484) boss key 521
+  -30.4 {'result': 'dead', 'creatures': 1, 'route_pull': 0, 'seconds': 6.05, 'held_by': '', 'tank_hp_pct': 100.0}
+  -29.9 {'result': 'not_asked', 'why': 'gathers'}
+  -0.2 {'result': 'overlap', 'route_pull': 4294967295, 'wakes_ms': 0, 'wake_walk_yd': -1, 'within_s': 4, 'beside': 1, 'beside_yd': 39.72, 'proj_kill_s': 67.5, 'healer_mana_pct': 100, 'healer_mana_need': 77.0, 'creatures': 4, 'let_go': 0, 'health': 45580447, 'death_s': -1, 'chance': 0.11, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'tank_hp_pct': 94.61, 'lowest_hp_pct': 99.69}
+  +0.3 {'result': 'boss_joined', 'entry': 241812, 'name': 'The Hoardmonger', 'creatures': 4, 'health': 45553773, 'health_pct': 97.06, 'seconds': 0.5, 'tank_hp_pct': 94.61}
+  +0.3 {'result': 'joined', 'creatures': 4, 'route_pull': 4294967295, 'seconds': 0.5, 'held_by': 'opened', 'tank_hp_pct': 94.61}
+
+## nd log-24953478 i6 gather -50 (key 275) boss key 325
+  -49.9 {'result': 'not_asked', 'why': 'gathers'}
+  -16.7 {'result': 'refused', 'why': '0:none_left', 'creatures': 4, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 95.46, 'healer_mana_need': 0, 'tank_hp_pct': 99.69, 'lowest_hp_pct': 99.85, 'off_tank': 0, 'not_fighting': 0}
+  -15.7 {'result': 'refused', 'why': '4294967295:boss_wakes', 'creatures': 4, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 96.26, 'healer_mana_need': 0, 'tank_hp_pct': 100, 'lowest_hp_pct': 100, 'off_tank': 0, 'not_fighting': 0}
+  -6.6 {'result': 'overlap', 'route_pull': 4294967295, 'wakes_ms': 6631, 'wake_walk_yd': 63.99, 'within_s': 4, 'beside': 1, 'beside_yd': 49.97, 'proj_kill_s': 53.5, 'healer_mana_pct': 100, 'healer_mana_need': 82.15, 'creatures': 3, 'let_go': 0, 'health': 37238349, 'death_s': 2997.31, 'chance': 0.1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'tank_hp_pct': 100, 'lowest_hp_pct': 99.85}
+  +0.4 {'result': 'boss_joined', 'entry': 241812, 'name': 'The Hoardmonger', 'creatures': 3, 'health': 32029532, 'health_pct': 75.39, 'seconds': 7.03, 'tank_hp_pct': 100}
+  +0.4 {'result': 'joined', 'creatures': 3, 'route_pull': 4294967295, 'seconds': 7.03, 'held_by': 'opened', 'tank_hp_pct': 100}
+
+## nd log-24953478 i11 gather -45 (key 481) boss key 525
+  -43.4 {'result': 'dead', 'creatures': 2, 'route_pull': 0, 'seconds': 4.52, 'held_by': '', 'tank_hp_pct': 100.0}
+  -42.9 {'result': 'not_asked', 'why': 'gathers'}
+  -11.7 {'result': 'refused', 'why': '4294967295:boss_wakes', 'creatures': 1, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 100, 'healer_mana_need': 0, 'tank_hp_pct': 100, 'lowest_hp_pct': 100, 'off_tank': 0, 'not_fighting': 0}
+  -7.7 {'result': 'overlap', 'route_pull': 4294967295, 'wakes_ms': 7677, 'wake_walk_yd': 71.53, 'within_s': 4, 'beside': 1, 'beside_yd': 70.15, 'proj_kill_s': 27.5, 'healer_mana_pct': 98.77, 'healer_mana_need': 75.11, 'creatures': 1, 'let_go': 0, 'health': 14591102, 'death_s': 36.15, 'chance': 0.04, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'tank_hp_pct': 100, 'lowest_hp_pct': 99.85}
+  +0.3 {'result': 'boss_joined', 'entry': 241812, 'name': 'The Hoardmonger', 'creatures': 1, 'health': 10683633, 'health_pct': 63.99, 'seconds': 8.03, 'tank_hp_pct': 100}
+  +0.3 {'result': 'joined', 'creatures': 1, 'route_pull': 4294967295, 'seconds': 8.03, 'held_by': 'opened', 'tank_hp_pct': 100}
+
+## nd log-27677950 i5 gather -120 (key 945) boss key 1065
+  -115.1 {'result': 'refused', 'why': 'tank_health', 'creatures': 5, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 88.49, 'healer_mana_need': 0, 'tank_hp_pct': 68.68, 'lowest_hp_pct': 100, 'off_tank': 0, 'not_fighting': 0}
+  -114.6 {'result': 'refused', 'why': '0:none_left', 'creatures': 5, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 88.89, 'healer_mana_need': 0, 'tank_hp_pct': 77.25, 'lowest_hp_pct': 100, 'off_tank': 0, 'not_fighting': 0}
+  -77.4 {'result': 'refused', 'why': 'member_health', 'creatures': 1, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 67.75, 'healer_mana_need': 0, 'tank_hp_pct': 76.41, 'lowest_hp_pct': 45.63, 'off_tank': 0, 'not_fighting': 0}
+  -76.4 {'result': 'refused', 'why': '0:none_left', 'creatures': 1, 'beside': 0, 'beside_yd': 0, 'proj_kill_s': -1, 'proj_survival_s': -1, 'chance': -1, 'added_chance': -1, 'saved_s': 0, 'fought_health': 0, 'healer_mana_pct': 63.57, 'healer_mana_need': 0, 'tank_hp_pct': 91.03, 'lowest_hp_pct': 60.08, 'off_tank': 0, 'not_fighting': 0}
+  -67.9 {'result': 'not_asked', 'why': 'no_pack'}

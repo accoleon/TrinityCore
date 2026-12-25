@@ -1,0 +1,8 @@
+route log-23320902 inst 2 clock 313 first 66 pull 85 end 313 to_pull 18 fight 228 window 246 others 294 deaths 5
+route log-23320902 inst 3 clock 256 first 59 pull 69 end 175 to_pull 10 fight 106 window 116 others 367 deaths 5
+route log-23320902 inst 4 clock 205 first 67 pull 80 end 156 to_pull 13 fight 76 window 89 others 193 deaths 5
+route log-23351536 inst 5 clock 153 first None pull None end None to_pull None fight None window None others None deaths 0
+route log-23351536 inst 6 clock 100 first None pull None end None to_pull None fight None window None others None deaths 0
+route log-23351536 inst 7 clock 38 first None pull None end None to_pull None fight None window None others None deaths 0
+
+log-23320902: window median 116 (log 223, 0.52) worst 246; others median 294 (log 155, 1.90); deaths 15; keys 3

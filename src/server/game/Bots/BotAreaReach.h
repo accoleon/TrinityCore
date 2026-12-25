@@ -64,8 +64,8 @@ namespace BotAreaReach
     }
 
     /// Whether the member attacks at \a now, with a creature in the strike (\a reached) or none. A hold used up stays used up while the
-    /// creature stays in the strike.
-    inline bool ProcAttacks(Hold& hold, bool reached, uint32 now)
+    /// creature stays in the strike. The \a tank's is not used up: it draws without a strike, and its target leaves the creatures that stand there.
+    inline bool ProcAttacks(Hold& hold, bool reached, uint32 now, bool tank = false)
     {
         bool const running = hold.LastMs && now - hold.LastMs < PROC_HOLD_GAP_MS;
         if (!reached)
@@ -77,7 +77,7 @@ namespace BotAreaReach
         if (!running)
             hold.SinceMs = now;
         hold.LastMs = now ? now : 1;
-        return now - hold.SinceMs >= PROC_HOLD_MS;
+        return !tank && now - hold.SinceMs >= PROC_HOLD_MS;
     }
 
     /// Whether a cone of \a coneDeg degrees may reach a creature \a offDeg degrees (0 to 180) off the direction of the cone's target,

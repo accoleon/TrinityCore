@@ -75,3 +75,12 @@ TEST_CASE("Area reach: the tank is held for its proc's strike only when it strik
     CHECK_FALSE(HoldsTank(true, true, false));
     CHECK_FALSE(HoldsTank(true, false, true));
 }
+
+TEST_CASE("Area reach: a tank's hold lasts as long as the creature stands in the strike", "[botareareach]")
+{
+    using namespace BotAreaReach;
+    Hold hold;
+    for (uint32 now = 1000; now < 20000; now += 500)
+        CHECK_FALSE(ProcAttacks(hold, true, now, true));
+    CHECK(ProcAttacks(hold, false, 20000 + PROC_HOLD_GAP_MS, true));
+}

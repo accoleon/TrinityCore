@@ -27,7 +27,8 @@ when not in_combat and not is_moving and resting and self_mana_pct < 60 and not 
 # holds, so the drink rule also fires there: standing, nothing hostile within 15 yd, below 90 percent mana. The run
 # holds its next pull while a healer is under its `ready` line (BotDungeonMgr::HealerReadyHolds), so the drink fills
 # that wait. In a running keystone a healer that lasts the next pull heals the party and itself before it sits down: sitting it casts nothing.
-when not in_combat and not is_moving and is_in_instance and not movement_is_mounted and self_mana_pct < 90 and not drinking and enemies_within(15) == 0 and not (keystone_running and self_mana_pct >= 50 and any(party_members, is_self and role == healer) and any(party_members, alive and distance <= 40 and hp_pct < 70)) -> use_item drink
+# In any instance it heals a member under half its health first while it has mana for a heal: a bleed goes on after the fight.
+when not in_combat and not is_moving and is_in_instance and not movement_is_mounted and self_mana_pct < 90 and not drinking and enemies_within(15) == 0 and not (keystone_running and self_mana_pct >= 50 and any(party_members, is_self and role == healer) and any(party_members, alive and distance <= 40 and hp_pct < 70)) and not (self_mana_pct >= 10 and any(party_members, is_self and role == healer) and any(party_members, alive and distance <= 40 and hp_pct < 50)) -> use_item drink
 #
 # Recuperate 1231411 is granted to every class by skill line 2727 (never a character_spell row) and
 # heals 5 % per second for 10 s through aura 1231418 (user-verified on live, item 514). The line is

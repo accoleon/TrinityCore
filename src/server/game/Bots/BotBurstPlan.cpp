@@ -58,7 +58,9 @@ namespace BotBurstPlan
     {
         switch (event)
         {
+            case Event::Stood:      return "stood";
             case Event::Opened:     return "opened";
+            case Event::NotGathered: return "not_gathered";
             case Event::Passed:     return "passed";
             case Event::FightOver:  return "fight_over";
             case Event::BossDead:   return "boss_dead";
@@ -118,6 +120,16 @@ namespace BotBurstPlan
                     return true;
             return false;
         };
+        auto const waits = [&](std::size_t index) { return facts.WaitsForPack && plan.Windows[index].At == Anchor::Stand; };
+        auto const anchor = [&](std::size_t index, uint32 atMs)
+        {
+            Progress& state = progress[index];
+            state.At = Phase::Anchored;
+            state.AnchoredMs = atMs;
+            state.PackMs = 0;
+            state.Stood = false;
+            state.Again = false;
+        };
         std::size_t anchored = plan.Windows.size();
         for (std::size_t i = 0; i < plan.Windows.size(); ++i)
         {
@@ -143,9 +155,7 @@ namespace BotBurstPlan
                             change(i, Phase::Over, Event::Passed);
                         continue;
                     }
-                    state.At = Phase::Anchored;
-                    state.AnchoredMs = it->second;
-                    state.Again = false;
+                    anchor(i, it->second);
                     anchored = i;
                 }
             }
@@ -173,23 +183,24 @@ namespace BotBurstPlan
                 else if (!facts.Fighting && Reached(state.AnchoredMs + config.EarlyOpenMs, facts.NowMs))
                     change(i, Phase::Over, Event::FightOver);
             }
+            else if (state.At == Phase::Anchored && waits(i) && !facts.Fighting)
+                change(i, Phase::Ahead, Event::NotGathered);
             else if (state.At != Phase::Over && !facts.Fighting)
                 change(i, Phase::Over, Event::FightOver);
         }
         if (anchored < plan.Windows.size())
         {
             for (std::size_t i = 0; i < anchored; ++i)
-                if (progress[i].At == Phase::Ahead)
+                if (progress[i].At == Phase::Ahead || (progress[i].At == Phase::Anchored && waits(i) && !progress[i].PackMs
+                    && int32(progress[anchored].AnchoredMs - progress[i].AnchoredMs) > int32(config.MergeMs)))
                     change(i, Phase::Over, Event::Passed);
         }
         else if (!facts.Stands.empty() && facts.Bosses.empty())
             for (std::size_t i = 0; i < plan.Windows.size(); ++i)
                 if (progress[i].At == Phase::Ahead && progress[i].Again)
                 {
-                    progress[i].At = Phase::Anchored;
-                    progress[i].Again = false;
-                    progress[i].AnchoredMs = std::max_element(facts.Stands.begin(), facts.Stands.end(),
-                        [](auto const& a, auto const& b) { return int32(b.second - a.second) > 0; })->second;
+                    anchor(i, std::max_element(facts.Stands.begin(), facts.Stands.end(),
+                        [](auto const& a, auto const& b) { return int32(b.second - a.second) > 0; })->second);
                 }
 
         for (auto const& [index, atMs] : facts.Coming)
@@ -207,7 +218,27 @@ namespace BotBurstPlan
         for (std::size_t i = 0; i < plan.Windows.size(); ++i)
         {
             Progress& state = progress[i];
-            if (state.At != Phase::Anchored || !Reached(state.AnchoredMs + plan.Windows[i].AnchorMs, facts.NowMs))
+            if (state.At != Phase::Anchored)
+                continue;
+            if (waits(i))
+            {
+                if (facts.Gathered && !state.PackMs)
+                    state.PackMs = std::max(facts.NowMs, 1u);
+                if (!state.Stood && Reached(state.AnchoredMs + plan.Windows[i].AnchorMs, facts.NowMs))
+                {
+                    state.Stood = true;
+                    state.StartMs = state.AnchoredMs + plan.Windows[i].AnchorMs;
+                    changes.push_back({ i, Event::Stood });
+                }
+                // The log's distance to the stand counts from the gathered pack, which must still be there.
+                if (!state.Stood || !facts.Gathered || !Reached(state.PackMs + plan.Windows[i].AnchorMs, facts.NowMs))
+                    continue;
+                state.StartMs = facts.NowMs;
+                ++state.Openings;
+                change(i, Phase::Open, Event::Opened);
+                continue;
+            }
+            if (!Reached(state.AnchoredMs + plan.Windows[i].AnchorMs, facts.NowMs))
                 continue;
             state.StartMs = state.AnchoredMs + plan.Windows[i].AnchorMs;
             ++state.Openings;
@@ -218,12 +249,33 @@ namespace BotBurstPlan
 
     std::set<uint32> StandingPulls(Standing const& standing)
     {
-        if (standing.Fighting.empty() || (!standing.Held && !standing.Stands && !standing.Summoner))
+        if (standing.Fighting.empty() || (!standing.Held && !standing.Stands))
             return {};
         std::set<uint32> pulls = standing.Fighting;
-        if (standing.Summoner || (standing.Stands && (!standing.RestMs || standing.RestMs >= standing.RestMaxMs)))
+        if (standing.Stands && (!standing.RestMs || standing.RestMs >= standing.RestMaxMs))
             pulls.insert(standing.Gather.begin(), standing.Gather.end());
         return pulls;
+    }
+
+    char const* PackName(PackIs pack)
+    {
+        switch (pack)
+        {
+            case PackIs::Gathered:  return "gathered";
+            case PackIs::Away:      return "away";
+            case PackIs::Few:       return "few";
+            case PackIs::Worn:      return "worn";
+        }
+        return "unknown";
+    }
+
+    PackIs Gathers(Pack const& pack, Config const& config)
+    {
+        if (!pack.Stands || !pack.At || double(pack.At) < config.PackShare * double(pack.Fighting + pack.Undrawn))
+            return PackIs::Away;
+        if (double(pack.At) < config.PackLeft * double(pack.Most))
+            return PackIs::Few;
+        return pack.Health < config.PackHealth ? PackIs::Worn : PackIs::Gathered;
     }
 
     Cooldown BeforeUse(Cooldown cooldown)
@@ -248,7 +300,7 @@ namespace BotBurstPlan
     double StartsInSec(Window const& window, Progress const& progress, double anchorInSec, uint32 nowMs)
     {
         if (progress.At == Phase::Anchored)
-            return std::max(0.0, double(int32(progress.AnchoredMs + window.AnchorMs - nowMs)) / 1000.0);
+            return std::max(0.0, double(int32((progress.PackMs ? progress.PackMs : progress.AnchoredMs) + window.AnchorMs - nowMs)) / 1000.0);
         if (anchorInSec < 0.0 || progress.Again)
             return 0.0;
         return std::max(0.0, anchorInSec + double(window.AnchorMs) / 1000.0);
@@ -299,5 +351,17 @@ namespace BotBurstPlan
         uint32 const own = fireAtMs + config.TryMs;
         uint32 const after = freeMs + config.AfterMs;
         return freeMs && int32(after - own) > 0 ? after : own;
+    }
+
+    bool PackFirst(Window const& window, Progress const& progress, uint32 nowMs, Config const& config)
+    {
+        if (window.At != Anchor::Stand)
+            return false;
+        if (progress.At == Phase::Anchored)
+            return progress.Stood && !Reached(progress.StartMs + config.ComeMs, nowMs);
+        uint32 lastMs = 0;
+        for (Step const& step : window.Steps)
+            lastMs = std::max(lastMs, step.OffsetMs);
+        return progress.At == Phase::Open && !progress.Early && !Reached(progress.StartMs + lastMs + config.TryMs, nowMs);
     }
 }

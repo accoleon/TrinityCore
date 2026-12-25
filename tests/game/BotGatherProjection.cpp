@@ -1361,3 +1361,31 @@ TEST_CASE("BotGatherProjection: a tank's raised maximum does not make a long gat
     CHECK(ends > raised);
     CHECK(ends > 0.8 * lasting);
 }
+
+TEST_CASE("BotGatherProjection: a party on its way to the next pack leaves the creatures of its fight alive longer", "[bots][gather]")
+{
+    std::vector<Target> targets;
+    for (int i = 0; i < 9; ++i)
+    {
+        targets.push_back(Gatherer());
+        targets.back().Drawn = false;
+    }
+    Fight fight = Of(0.76e6, 0.66, 320e3);
+    fight.DrawSec = 0.0;
+    double const stands = Simulate(fight, targets).KillSec;
+    fight.Follows = true;
+    fight.WalkSec = 12.0;
+    fight.DrawSec = 20.0;
+    SimResult const walks = Simulate(fight, targets);
+    // What it does not deal on the walk and beside the draw is dealt after the stand.
+    double const lost = 6.0 * (1.0 - BESIDE_LEAVE_PACE) + 6.0 * (1.0 - BESIDE_WALK_PACE) + 8.0 * (1.0 - BESIDE_DRAW_PACE);
+    CHECK(walks.KillSec == Catch::Approx(stands + lost).margin(2.5));
+    // The second each of them dies at is the second they all do: they lose health alike.
+    REQUIRE(walks.DeadSec.size() == targets.size());
+    for (double const sec : walks.DeadSec)
+        CHECK(sec == Catch::Approx(walks.KillSec).margin(1.0));
+    // The ones at the last of their health are dead before the party is there.
+    for (Target& target : targets)
+        target.Health *= 0.1;
+    CHECK(Simulate(fight, targets).KillSec < fight.WalkSec);
+}

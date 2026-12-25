@@ -1,0 +1,115 @@
+deaths before 260 s: 22 | logged routes 22 | blood 0
+keys with every member dead at once: [('log-23351536', 'ab', 226.4), ('log-24460440', 'ao', 131.7), ('log-24953478', 'am', 141.1)]
+by key: blood/af=0 blood/al=0 blood/ar=0 log-23320902/ad=0 log-23320902/aj=0 log-23320902/ap=0 log-23351536/ab=6 log-23351536/ah=6 log-23351536/an=0 log-24460440/ac=0 log-24460440/ai=0 log-24460440/ao=5 log-24953478/aa=0 log-24953478/ag=0 log-24953478/am=5 log-27677950/ae=0 log-27677950/ak=0 log-27677950/aq=0
+log-23351536  ab   99.0 Arcane             | Razor Dive (Keen-Eyed Striker) 98 | absorbed 0 | got up since the death before 0
+log-23351536  ab  143.7 Subtlety           | Razor Dive (Keen-Eyed Striker) 82; Feast of Misery (Spirit of Hunger) 66 | absorbed 44 | got up since the death before 1
+log-23351536  ab  144.6 Restoration Shaman | Razor Dive (Keen-Eyed Striker) 65; Feast of Misery (Spirit of Hunger) 62; Rotten Supplies (Thornclaw Gatherer) 14 | absorbed 14 | got up since the death before 0
+log-23351536  ab  165.2 Arms               | Razor Dive (Keen-Eyed Striker) 88; Rotten Supplies (Thornclaw Gatherer) 18; Rune of Void-Tainted Shell (Shaebraethab) 1 | absorbed 0 | got up since the death before 0
+log-23351536  ab  180.7 Arcane             | Razor Dive (Keen-Eyed Striker) 54; Rotten Supplies (Thornclaw Gatherer) 5 | absorbed 0 | got up since the death before 0
+log-23351536  ab  226.1 Guardian           | Earth Bolt (Earthwhisper Tender) 44; Feast of Misery (Spirit of Hunger) 26; melee (Territorial Matriarch) 22; melee (Keen-Eyed Striker) 17; melee (Thornclaw Gatherer) 12 | absorbed 24 | got up since the death before 0
+log-23351536  ah  115.9 Arms               | Razor Dive (Keen-Eyed Striker) 100 | absorbed 0 | got up since the death before 0
+log-23351536  ah  137.3 Arcane             | Razor Dive (Keen-Eyed Striker) 68; Feast of Misery (Spirit of Hunger) 56 | absorbed 74 | got up since the death before 0
+log-23351536  ah  155.0 Subtlety           | Razor Dive (Keen-Eyed Striker) 64; Feast of Misery (Spirit of Hunger) 63 | absorbed 47 | got up since the death before 1
+log-23351536  ah  175.6 Restoration Shaman | Razor Dive (Keen-Eyed Striker) 158 | absorbed 2 | got up since the death before 1
+log-23351536  ah  194.6 Arms               | Razor Dive (Keen-Eyed Striker) 51; Rotten Supplies (Thornclaw Gatherer) 5 | absorbed 16 | got up since the death before 1
+log-23351536  ah  212.0 Guardian           | melee (Spirit of Hunger) 42; melee (Keen-Eyed Striker) 30; melee (Territorial Matriarch) 22; melee (Thornclaw Gatherer) 19; Feast of Misery (Spirit of Hunger) 9 | absorbed 31 | got up since the death before 1
+log-24460440  ao  107.9 Holy Paladin       | Feast of Misery (Spirit of Hunger) 77; Earth Bolt (Earthwhisper Tender) 32; Rotten Supplies (Thornclaw Gatherer) 21 | absorbed 27 | got up since the death before 0
+log-24460440  ao  110.2 Subtlety           | Razor Dive (Keen-Eyed Striker) 99; Feast of Misery (Spirit of Hunger) 55; Rotten Supplies (Thornclaw Gatherer) 21 | absorbed 6 | got up since the death before 0
+log-24460440  ao  115.2 Demonology         | Razor Dive (Keen-Eyed Striker) 106; Rotten Supplies (Thornclaw Gatherer) 36 | absorbed 1 | got up since the death before 0
+log-24460440  ao  127.2 Arcane             | Razor Dive (Keen-Eyed Striker) 151; Rotten Supplies (Thornclaw Gatherer) 33 | absorbed 0 | got up since the death before 0
+log-24460440  ao  131.4 Brewmaster         | Stagger (Keinuao) 84; melee (Thornclaw Gatherer) 77; Earth Bolt (Earthwhisper Tender) 55; melee (Keen-Eyed Striker) 14; Rotten Supplies (Thornclaw Gatherer) 11 | absorbed 452 | got up since the death before 0
+log-24953478  am  107.2 Holy Paladin       | Razor Dive (Keen-Eyed Striker) 93; Feast of Misery (Spirit of Hunger) 61; Earth Bolt (Earthwhisper Tender) 29; Rotten Supplies (Thornclaw Gatherer) 15 | absorbed 15 | got up since the death before 0
+log-24953478  am  109.8 Enhancement        | Razor Dive (Keen-Eyed Striker) 56; Feast of Misery (Spirit of Hunger) 15 | absorbed 0 | got up since the death before 0
+log-24953478  am  115.4 Subtlety           | Razor Dive (Keen-Eyed Striker) 85; Rotten Supplies (Thornclaw Gatherer) 10 | absorbed 3 | got up since the death before 0
+log-24953478  am  124.0 Arms               | Razor Dive (Keen-Eyed Striker) 81; Rotten Supplies (Thornclaw Gatherer) 7 | absorbed 4 | got up since the death before 0
+log-24953478  am  140.8 Guardian           | Earth Bolt (Earthwhisper Tender) 31; melee (Keen-Eyed Striker) 20; Feast of Misery (Spirit of Hunger) 14; melee (Thornclaw Gatherer) 9; melee (Territorial Matriarch) 8 | absorbed 28 | got up since the death before 0
+
+## healer, casts, defensives
+log-23351536  ab   99.0 Arcane
+    healer: -8 s: victim 12 yd tank 31 yd | -4 s: victim  2 yd tank 57 yd | -0 s: victim  4 yd tank 51 yd
+    cast: -7.9 Riptide>Zorshosortab, -5.6 Healing Stream Totem>-, -1.7 Spiritwalker's Grace>self
+    own ready: none; standing: none; on cooldown: 2; externals ready: none
+log-23351536  ab  143.7 Subtlety
+    healer: -8 s: victim 14 yd tank 15 yd | -4 s: victim  5 yd tank  9 yd | -0 s: victim  3 yd tank  9 yd
+    cast: nothing
+    own ready: none; standing: none; on cooldown: 3; externals ready: none
+log-23351536  ab  144.6 Restoration Shaman (the healer)
+    healer: -8 s: victim  0 yd tank 14 yd | -4 s: victim  0 yd tank  9 yd | -0 s: victim  0 yd tank  9 yd
+    cast: nothing
+    own ready: none; standing: none; on cooldown: 1; externals ready: none
+log-23351536  ab  165.2 Arms
+    healer: -8 s: victim  6 yd tank  8 yd (healer dead) | -4 s: victim  9 yd tank  7 yd (healer dead) | -0 s: victim 17 yd tank 15 yd (healer dead)
+    cast: nothing
+    own ready: none; standing: none; on cooldown: 1; externals ready: none
+log-23351536  ab  180.7 Arcane
+    healer: -8 s: victim 33 yd tank 15 yd (healer dead) | -4 s: victim 33 yd tank 15 yd (healer dead) | -0 s: victim 33 yd tank 13 yd (healer dead)
+    cast: nothing
+    own ready: Prismatic Barrier; standing: none; on cooldown: 1; externals ready: none
+log-23351536  ab  226.1 Guardian
+    healer: -8 s: victim 13 yd tank 13 yd (healer dead) | -4 s: victim 13 yd tank 13 yd (healer dead) | -0 s: victim 15 yd tank 15 yd (healer dead)
+    cast: nothing
+    own ready: Barkskin, Berserk, Incarnation: Guardian of Ursoc; standing: none; on cooldown: 1; externals ready: none
+log-23351536  ah  115.9 Arms
+    healer: -8 s: victim 35 yd tank 47 yd | -4 s: victim 33 yd tank 50 yd | -0 s: victim 37 yd tank 45 yd
+    cast: -2.6 Riptide>victim
+    own ready: none; standing: none; on cooldown: 1; externals ready: none
+log-23351536  ah  137.3 Arcane
+    healer: -8 s: victim 34 yd tank  7 yd | -4 s: victim 34 yd tank  8 yd | -0 s: victim 34 yd tank  9 yd
+    cast: -6.1 Chain Heal>victim
+    own ready: none; standing: none; on cooldown: 2; externals ready: none
+log-23351536  ah  155.0 Subtlety
+    healer: -8 s: victim 27 yd tank 16 yd | -4 s: victim 41 yd tank 18 yd | -0 s: victim 19 yd tank 16 yd
+    cast: -5.1 Chain Heal>victim, -5.1 Riptide>self, -2.7 Wind Shear>-, -2.3 Chain Heal>-
+    own ready: none; standing: none; on cooldown: 3; externals ready: none
+log-23351536  ah  175.6 Restoration Shaman (the healer)
+    healer: -8 s: victim  0 yd tank 18 yd | -4 s: victim  0 yd tank 18 yd | -0 s: victim  0 yd tank 18 yd
+    cast: -3.9 Chain Lightning>Territorial Matriarch
+    own ready: none; standing: none; on cooldown: 1; externals ready: none
+log-23351536  ah  194.6 Arms
+    healer: -8 s: victim 19 yd tank 18 yd (healer dead) | -4 s: victim 19 yd tank 18 yd (healer dead) | -0 s: victim 18 yd tank 16 yd (healer dead)
+    cast: nothing
+    own ready: none; standing: none; on cooldown: 1; externals ready: none
+log-23351536  ah  212.0 Guardian
+    healer: -8 s: victim 13 yd tank 13 yd (healer dead) | -4 s: victim 16 yd tank 16 yd (healer dead) | -0 s: victim 288 yd tank 288 yd
+    cast: -0.6 Water Shield>self
+    own ready: Berserk; standing: none; on cooldown: 3; externals ready: none
+log-24460440  ao  107.9 Holy Paladin (the healer)
+    healer: -8 s: victim  0 yd tank  5 yd | -4 s: victim  0 yd tank  7 yd | -0 s: victim  0 yd tank 13 yd
+    cast: -7.5 Flash of Light>Vouteiglelao, -6.5 Judgment>Territorial Matriarch, -5.4 Shield of the Righteous>Territorial Matriarch, -1.8 Holy Shock>victim
+    own ready: none; standing: none; on cooldown: 2; externals ready: none
+log-24460440  ao  110.2 Subtlety
+    healer: -8 s: victim 15 yd tank 10 yd | -4 s: victim 16 yd tank  6 yd | -0 s: victim 15 yd tank 11 yd (healer dead)
+    cast: -7.7 Shield of the Righteous>Territorial Matriarch, -4.0 Holy Shock>self
+    own ready: none; standing: none; on cooldown: 3; externals ready: none
+log-24460440  ao  115.2 Demonology
+    healer: -8 s: victim 16 yd tank 11 yd | -4 s: victim 16 yd tank  9 yd (healer dead) | -0 s: victim 19 yd tank 11 yd (healer dead)
+    cast: nothing
+    own ready: none; standing: none; on cooldown: 1; externals ready: none
+log-24460440  ao  127.2 Arcane
+    healer: -8 s: victim 31 yd tank  9 yd (healer dead) | -4 s: victim 30 yd tank  9 yd (healer dead) | -0 s: victim 28 yd tank  9 yd (healer dead)
+    cast: nothing
+    own ready: Prismatic Barrier; standing: none; on cooldown: 1; externals ready: none
+log-24460440  ao  131.4 Brewmaster
+    healer: -8 s: victim  9 yd tank  9 yd (healer dead) | -4 s: victim  9 yd tank  9 yd (healer dead) | -0 s: victim  6 yd tank  6 yd (healer dead)
+    cast: nothing
+    own ready: none; standing: none; on cooldown: 2; externals ready: none
+log-24953478  am  107.2 Holy Paladin (the healer)
+    healer: -8 s: victim  0 yd tank 41 yd | -4 s: victim  0 yd tank 58 yd | -0 s: victim  0 yd tank 85 yd
+    cast: -7.7 Aura Mastery>victim, -4.9 Flash of Light>Moumeam, -2.3 Flash of Light>victim, -2.3 Holy Shock>Neldrineimam
+    own ready: none; standing: none; on cooldown: 2; externals ready: none
+log-24953478  am  109.8 Enhancement
+    healer: -8 s: victim 56 yd tank 51 yd | -4 s: victim 82 yd tank 80 yd | -0 s: victim 88 yd tank 84 yd (healer dead)
+    cast: -7.6 Flash of Light>victim, -5.0 Flash of Light>self, -5.0 Holy Shock>Neldrineimam
+    own ready: none; standing: none; on cooldown: 1; externals ready: none
+log-24953478  am  115.4 Subtlety
+    healer: -8 s: victim 61 yd tank 85 yd (healer dead) | -4 s: victim 88 yd tank 84 yd (healer dead) | -0 s: victim 88 yd tank 83 yd (healer dead)
+    cast: nothing
+    own ready: none; standing: none; on cooldown: 3; externals ready: none
+log-24953478  am  124.0 Arms
+    healer: -8 s: victim 83 yd tank 81 yd (healer dead) | -4 s: victim 70 yd tank 57 yd (healer dead) | -0 s: victim 66 yd tank 57 yd (healer dead)
+    cast: nothing
+    own ready: none; standing: none; on cooldown: 1; externals ready: none
+log-24953478  am  140.8 Guardian
+    healer: -8 s: victim 48 yd tank 48 yd (healer dead) | -4 s: victim 58 yd tank 58 yd (healer dead) | -0 s: victim 58 yd tank 58 yd (healer dead)
+    cast: nothing
+    own ready: Berserk, Incarnation: Guardian of Ursoc; standing: none; on cooldown: 2; externals ready: none

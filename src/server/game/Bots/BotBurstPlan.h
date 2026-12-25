@@ -56,6 +56,12 @@ namespace BotBurstPlan
         uint32 SoonMs = 1500;           // a spell that is back this soon keeps its place before the member's next one
         uint32 MergeMs = 15000;         // two stands' windows closer than this are one stand of the party
         uint32 EarlyOpenMs = 15000;     // a window opened before its anchor waits this long out of combat past the anchor's projected time for it
+        // When a pack is gathered, by the long cooldowns of logged damage dealers at their gathers: nine of ten were pressed with 88 percent or more
+        // of the pack under them, none on creatures with less than 45 percent of their health on average, or on under 37 percent of the gather's creatures.
+        double PackShare = 0.8;         // this share of the creatures in the fight and still to be drawn stands at the tank
+        double PackLeft = 0.35;         // and they are this share of the most the pack counted
+        double PackHealth = 0.45;       // with this mean share of their health
+        uint32 ComeMs = 10000;          // the damage dealers come to the pack this long from its stand on, before the window opens
         double LateSec = 4.0;           // a cooldown that is back this long after its step is due is back in time: the step is tried longer
     };
 
@@ -91,7 +97,7 @@ namespace BotBurstPlan
     enum class Phase : uint8
     {
         Ahead,      // its anchor has not happened
-        Anchored,   // it starts `AnchorMs` after the anchor that happened
+        Anchored,   // it starts `AnchorMs` after the anchor that happened, a stand's with `Facts::WaitsForPack` once the pack is gathered too
         Open,       // its orders are out
         Over        // it was played, or its place in the key is behind the party
     };
@@ -102,6 +108,8 @@ namespace BotBurstPlan
         Phase At = Phase::Ahead;
         uint32 AnchoredMs = 0;
         uint32 StartMs = 0;
+        uint32 PackMs = 0;              // Anchored: the pack was first gathered then (0: not yet)
+        bool Stood = false;             // Anchored: what does not wait for the pack has been ordered
         bool Again = false;             // it was lost to a wipe: the next stand opens it, whichever that is
         bool Early = false;             // it opened before its anchor, which has not happened yet
         uint32 Openings = 0;
@@ -113,6 +121,8 @@ namespace BotBurstPlan
         uint32 NowMs = 0;
         bool Fighting = false;          // a creature fights the party, or did less than `Config::GapMs` ago
         bool Wiped = false;             // the party has just wiped
+        bool WaitsForPack = false;      // the windows of a stand open with the pack gathered (the burst plan)
+        bool Gathered = false;          // it is (`Gathers`)
         std::map<uint32, uint32> Stands;    // the route pulls that fight at a stand -> since when
         std::map<uint32, uint32> Parts;     // the route pulls that are away or dead while the rest of their gather stands -> since when
         std::map<uint32, uint32> Bosses;    // the bosses that fight the party -> their first blow
@@ -127,18 +137,32 @@ namespace BotBurstPlan
         std::set<uint32> Gather;        // the route pulls of the guide's gathers those belong to
         bool Held = false;              // the tank holds the gather's stand
         bool Stands = false;            // what fights stands with the tank
-        bool Summoner = false;          // the damage dealers strike the summoner of the fight, however much of the gather is on its way
         uint32 RestMs = 0;              // since when the party waits for the rest of the gather, as a duration (0: it does not)
         uint32 RestMaxMs = 0;           // and how long it does at most
     };
 
     /// The route pulls that stand. The stand of a part of a gather is that of its whole, once the party waits no more for the rest: the
-    /// pull a window hangs on may be the part still away, or dead. The dealers' turn to a summoner is the stand's moment too: the burst of the
-    /// logged parties goes on it.
+    /// pull a window hangs on may be the part still away, or dead.
     TC_GAME_API std::set<uint32> StandingPulls(Standing const& standing);
 
-    /// `Reached` and `Moved`: the anchor of a window opened before it has happened, or its projected time is another; the window starts by it.
-    enum class Event : uint8 { Opened, Passed, FightOver, BossDead, Again, Reached, Moved };
+    /// The pack at the party's stand. A creature on its way to the tank, or not drawn yet, is not there.
+    struct Pack
+    {
+        bool Stands = false;            // the tank holds the stand, or what fights stands with it
+        uint32 At = 0;                  // the creatures at the tank
+        uint32 Fighting = 0;            // the creatures in the fight
+        uint32 Undrawn = 0;             // those of the gather that do not fight yet
+        uint32 Most = 0;                // the most that Fighting and Undrawn came to in this gather
+        double Health = 0.0;            // the mean share of their health the creatures at the tank have left
+    };
+    enum class PackIs : uint8 { Gathered, Away, Few, Worn };
+    TC_GAME_API char const* PackName(PackIs pack);
+    /// Whether \a pack is worth the damage dealers' burst now. One that is not may still become it, or the window waits for the next stand.
+    TC_GAME_API PackIs Gathers(Pack const& pack, Config const& config);
+
+    /// `Stood`: the moment of a window that waits for its pack has come, and what does not wait is ordered; `Opened` follows with the pack gathered.
+    /// `NotGathered`: the fight ended before that, and the window is ahead again. `Reached` and `Moved`: the anchor of a window opened before it has happened, or its projected time is another; the window starts by it.
+    enum class Event : uint8 { Stood, Opened, NotGathered, Passed, FightOver, BossDead, Again, Reached, Moved };
     TC_GAME_API char const* EventName(Event event);
 
     struct Change
@@ -211,6 +235,10 @@ namespace BotBurstPlan
 
     /// The end of a step's tries: a bounded time after it was due, and after the end of the step before it (\a freeMs, 0: it waited for none).
     TC_GAME_API uint32 DeadlineOf(uint32 fireAtMs, uint32 freeMs, Config const& config);
+
+    /// Whether the damage dealers strike the pack at the tank and nothing they would have to leave it for, in \a window of \a progress: from its
+    /// stand on for as long as they need to come, and while its steps are tried.
+    TC_GAME_API bool PackFirst(Window const& window, Progress const& progress, uint32 nowMs, Config const& config);
 }
 
 #endif // TRINITYCORE_BOT_BURST_PLAN_H

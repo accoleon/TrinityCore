@@ -1,0 +1,195 @@
+{
+ "dungeon": "den-of-nalorakk",
+ "ended_early": null,
+ "give_up_s": 2000,
+ "keys": {
+  "aa": {
+   "bosses": 1,
+   "complete": false,
+   "ended": 1471.879,
+   "forces": 411,
+   "level": 20,
+   "need": 729,
+   "result": "run ended",
+   "running_s": 2017.7817223072052
+  },
+  "ab": {
+   "bosses": 2,
+   "complete": false,
+   "ended": null,
+   "forces": 648,
+   "level": 20,
+   "need": 729,
+   "result": "not timed, given up",
+   "running_s": 2002.0297222137451
+  },
+  "ac": {
+   "bosses": 1,
+   "complete": false,
+   "ended": 1957.343,
+   "forces": 575,
+   "level": 20,
+   "need": 729,
+   "result": "run ended",
+   "running_s": 2004.6697223186493
+  },
+  "ad": {
+   "bosses": 1,
+   "complete": false,
+   "ended": null,
+   "forces": 302,
+   "level": 20,
+   "need": 729,
+   "result": "not timed, given up",
+   "running_s": 2017.601722240448
+  },
+  "ae": {
+   "bosses": 0,
+   "complete": false,
+   "ended": 1398.889,
+   "forces": 214,
+   "level": 20,
+   "need": 729,
+   "result": "run ended",
+   "running_s": 2008.1987221240997
+  },
+  "af": {
+   "bosses": 1,
+   "complete": false,
+   "ended": null,
+   "forces": 184,
+   "level": 20,
+   "need": 729,
+   "result": "not timed, given up",
+   "running_s": 2009.2877221107483
+  },
+  "ag": {
+   "bosses": 1,
+   "complete": false,
+   "ended": 1994.475,
+   "forces": 543,
+   "level": 20,
+   "need": 729,
+   "result": "run ended",
+   "running_s": 2001.8567221164703
+  },
+  "ah": {
+   "bosses": 1,
+   "complete": false,
+   "ended": 1408.936,
+   "forces": 372,
+   "level": 20,
+   "need": 729,
+   "result": "run ended",
+   "running_s": 1997.822722196579
+  },
+  "ai": {
+   "bosses": 1,
+   "complete": false,
+   "ended": 1721.581,
+   "forces": 452,
+   "level": 20,
+   "need": 729,
+   "result": "run ended",
+   "running_s": 2000.8427221775055
+  },
+  "aj": {
+   "bosses": 0,
+   "complete": false,
+   "ended": 640.442,
+   "forces": 129,
+   "level": 20,
+   "need": 729,
+   "result": "run ended",
+   "running_s": 1997.5927221775055
+  },
+  "ak": {
+   "bosses": 1,
+   "complete": false,
+   "ended": null,
+   "forces": 568,
+   "level": 20,
+   "need": 729,
+   "result": "not timed, given up",
+   "running_s": 2009.9557223320007
+  },
+  "al": {
+   "bosses": 2,
+   "complete": false,
+   "ended": null,
+   "forces": 640,
+   "level": 20,
+   "need": 729,
+   "result": "not timed, given up",
+   "running_s": 2001.4557223320007
+  },
+  "am": {
+   "bosses": 2,
+   "complete": false,
+   "ended": null,
+   "forces": 761,
+   "level": 20,
+   "need": 729,
+   "result": "not timed, given up",
+   "running_s": 2011.9547221660614
+  },
+  "an": {
+   "bosses": 1,
+   "complete": false,
+   "ended": 1640.013,
+   "forces": 437,
+   "level": 20,
+   "need": 729,
+   "result": "run ended",
+   "running_s": 2017.5607221126556
+  },
+  "ao": {
+   "bosses": 0,
+   "complete": false,
+   "ended": 510.19,
+   "forces": 115,
+   "level": 20,
+   "need": 729,
+   "result": "run ended",
+   "running_s": 1996.8697221279144
+  }
+ },
+ "levels": [
+  20,
+  20,
+  20,
+  20,
+  20,
+  20,
+  20,
+  20,
+  20,
+  20,
+  20,
+  20,
+  20,
+  20,
+  20
+ ],
+ "revision": "rev ok: i1903nd runs ae92acb555b9 (its tree HEAD)",
+ "routes": [
+  "log-24953478",
+  "log-23351536",
+  "log-24460440",
+  "log-23320902",
+  "log-27677950",
+  "log-24953478",
+  "log-23351536",
+  "log-24460440",
+  "log-23320902",
+  "log-27677950",
+  "log-24953478",
+  "log-23351536",
+  "log-24460440",
+  "log-23320902",
+  "log-27677950"
+ ],
+ "slice": "i1903nd",
+ "started": 1798172219,
+ "until_s": null
+}

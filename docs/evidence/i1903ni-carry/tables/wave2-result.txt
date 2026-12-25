@@ -1,0 +1,22 @@
+route blood inst 9 clock 1107 first 162 pull 193 end 393 to_pull 31 fight 200 window 231 others 354 deaths 1
+route blood inst 14 clock 857 first 140 pull 169 end 360 to_pull 29 fight 190 window 220 others 358 deaths 0
+route blood inst 19 clock 609 first 164 pull 252 end 447 to_pull 88 fight 195 window 283 others 94 deaths 1
+route blood inst 24 clock 361 first 132 pull 167 end 356 to_pull 35 fight 189 window 224 others 356 deaths 0
+route log-23320902 inst 10 clock 1053 first 112 pull 125 end 416 to_pull 13 fight 291 window 304 others 175 deaths 1
+route log-23320902 inst 15 clock 805 first 110 pull 120 end 339 to_pull 10 fight 219 window 229 others 145 deaths 0
+route log-23320902 inst 20 clock 557 first 102 pull 129 end 354 to_pull 28 fight 225 window 252 others 84 deaths 0
+route log-23351536 inst 11 clock 1000 first 178 pull 260 end 479 to_pull 82 fight 218 window 301 others 135 deaths 0
+route log-23351536 inst 16 clock 753 first 162 pull 192 end 414 to_pull 29 fight 223 window 252 others 377 deaths 0
+route log-23351536 inst 21 clock 504 first 138 pull 232 end 452 to_pull 94 fight 220 window 315 others 436 deaths 1
+route log-24460440 inst 12 clock 959 first 169 pull 214 end 448 to_pull 46 fight 234 window 279 others 377 deaths 0
+route log-24460440 inst 17 clock 712 first 235 pull 280 end 514 to_pull 45 fight 234 window 279 others 494 deaths 0
+route log-24460440 inst 22 clock 463 first 195 pull 229 end None to_pull 34 fight None window None others 583 deaths 1
+route log-24953478 inst 13 clock 908 first 99 pull 154 end 350 to_pull 55 fight 197 window 251 others 155 deaths 0
+route log-24953478 inst 18 clock 660 first 104 pull 125 end 330 to_pull 20 fight 206 window 226 others 245 deaths 0
+route log-24953478 inst 23 clock 412 first 78 pull 137 end 359 to_pull 59 fight 222 window 280 others 111 deaths 0
+
+blood: window median 227.5 (log 304, 0.75) worst 283; others median 355.0 (log 808, 0.44); deaths 2; keys 4
+log-23320902: window median 252 (log 223, 1.13) worst 304; others median 145 (log 155, 0.94); deaths 1; keys 3
+log-23351536: window median 301 (log 275, 1.09) worst 315; others median 377 (log 595, 0.63); deaths 1; keys 3
+log-24460440: window median 279.0 (log 265, 1.05) worst 279; others median 494 (log 484, 1.02); deaths 1; keys 3
+log-24953478: window median 251 (log 221, 1.14) worst 280; others median 155 (log 295, 0.53); deaths 0; keys 3

@@ -11,7 +11,7 @@ DELETE FROM `spell_proc` WHERE `SpellId`=1267203;
 INSERT INTO `spell_proc` (`SpellId`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellTypeMask`, `SpellPhaseMask`, `AttributesMask`) VALUES
 (1267203, 10, 524288, 7, 1, 2);
 
-DELETE FROM `spell_script_names` WHERE `spell_id` IN (31935, 1267203, 1269175, 1269224);
+DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_pal_avengers_shield_glory', 'spell_pal_glory_of_the_vanguard', 'spell_pal_glory_of_the_vanguard_bolt', 'spell_pal_glory_of_the_vanguard_blaze');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (31935, 'spell_pal_avengers_shield_glory'),
 (1267203, 'spell_pal_glory_of_the_vanguard'),

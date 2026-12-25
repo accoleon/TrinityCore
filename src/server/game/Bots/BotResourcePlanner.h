@@ -712,8 +712,13 @@ namespace BotLustPlan
         State& _state;
     };
 
+    /// Whether the member of \a order may be ordered the same lust again in the pull: it refused for a reason that passes, REFUSED_AGAIN_MS ago, and
+    /// did not cast it.
+    constexpr uint32 REFUSED_AGAIN_MS = 500;
+    bool AskedAgain(Order const& order, uint32 nowMs);
+
     /// The new orders: one per engaged party whose plan names a lust member, whose aura is not seen yet, with no open order
-    /// and its window still open; none again to a member whose order of this pull failed.
+    /// and its window still open; none again to a member whose order of this pull failed for good (`AskedAgain`).
     std::vector<Order> PlanLust(Snapshot const& snapshot, Lane const& lane);
 }
 

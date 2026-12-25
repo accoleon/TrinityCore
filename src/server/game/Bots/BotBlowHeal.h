@@ -33,8 +33,10 @@ namespace BotBlowHeal
         float SparePct = 3.0f;          // the health a member keeps after the blow
         uint32 LandSlackMs = 150;       // a heal lands at least this long before the blow
         uint32 GcdMs = 1000;            // the time an instant heal takes from the healer
-        uint32 DrainMs = 5000;          // damage under way that takes a member's whole health within this time is healed like a blow
+        uint32 DrainMs = 12000;         // damage under way that takes a member's whole health within this time is healed like a blow
         uint32 NearMs = 2000;           // a death farther ahead than this is still the healer's to turn
+        float TakenShare = 0.4f;        // a heal that fills less than this share of its amount waits while the blow is farther than TogetherMs
+        uint32 TogetherMs = 2500;       // members whose blows land this close to each other are weighed together, a later one after them
     };
 
     /// A member before the blow. Amounts are health points.
@@ -70,6 +72,20 @@ namespace BotBlowHeal
     /// Whether the \a certain damage kills a member within `NearMs`, with the healing under way among the beats and \a next, the healer's next
     /// heal on it, counted. \a certain and \a next in one time order are not needed.
     TC_GAME_API bool DiesSoon(float health, float max, float absorb, std::vector<Beat> certain, std::optional<Beat> next, Config const& config);
+
+    /// The part of a heal of \a amount that a member at \a health of \a max takes in when it lands after \a castMs, with damage of
+    /// \a perSec running until then.
+    TC_GAME_API float TakenIn(float amount, float health, float max, float perSec, uint32 castMs);
+
+    /// Whether a heal of \a amount of which only \a taken fills missing health is better kept for a later hit: the blow at \a landMs leaves time for it.
+    TC_GAME_API bool Wasted(float taken, float amount, uint32 landMs, Config const& config);
+
+    /// Whether a heal with a cast time waits for the member's first loss: nothing is missing now, and a cast begun after the next hit still lands
+    /// before the blow.
+    TC_GAME_API bool WaitsForLoss(float health, float max, uint32 castMs, uint32 landMs, Config const& config);
+
+    /// Which of the members are healed first, by the ms until their blows \a landMs: the first one's and those together with it.
+    TC_GAME_API std::vector<bool> FirstOf(std::vector<uint32> const& landMs, Config const& config);
 
     struct Standing
     {

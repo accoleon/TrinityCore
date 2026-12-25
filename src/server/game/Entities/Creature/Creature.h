@@ -369,6 +369,8 @@ class TC_GAME_API Creature : public Unit, public GridObject<Creature>, public Ma
         void DoFleeToGetAssistance();
         void CallForHelp(float fRadius);
         void CallAssistance();
+        /// Whether it calls the creatures around it when it enters a fight (`FLAG_CALLS_NO_OTHERS`).
+        bool CallsOthers() const;
         void SetNoCallAssistance(bool val) { m_AlreadyCallAssistance = val; }
         void SetNoSearchAssistance(bool val) { m_AlreadySearchedAssistance = val; }
         bool HasSearchedAssistance() const { return m_AlreadySearchedAssistance; }

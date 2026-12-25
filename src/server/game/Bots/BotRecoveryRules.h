@@ -543,6 +543,15 @@ namespace BotRecoveryRules
         bool InCombat = false;
     };
 
+    /// Whether a party's healer (\a healer) out of combat heals before it raises the dead or sits to drink: a living member in its reach has
+    /// \a lowestPct of its health, which periodic damage goes on taking after a fight, and the healer has the mana for its heals.
+    constexpr float HEAL_FIRST_PCT = 50.0f;
+    constexpr float HEAL_FIRST_MANA_PCT = 10.0f;
+    constexpr bool HealsFirst(bool healer, float manaPct, float lowestPct)
+    {
+        return healer && manaPct >= HEAL_FIRST_MANA_PCT && lowestPct < HEAL_FIRST_PCT;
+    }
+
     struct ResumeConfig
     {
         float RegroupYd = 12.0f;        // a member stands this near the regroup point

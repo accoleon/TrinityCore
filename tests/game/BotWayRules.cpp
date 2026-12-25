@@ -17,7 +17,10 @@
 
 #include "tc_catch2.h"
 #include "BotWayRules.h"
+#include <algorithm>
 #include <array>
+#include <cmath>
+#include <optional>
 
 namespace
 {
@@ -407,4 +410,66 @@ TEST_CASE("Way: the tank's walk between two of its points, either way", "[botway
     CHECK(WalkedBetween(walked, 3, { 9.0f, 1.0f, 0.0f }) == std::vector<std::size_t>{ 2, 1 });
     CHECK(WalkedBetween(walked, 1, { 9.0f, 1.0f, 0.0f }).empty());
     CHECK(WalkedBetween(walked, 9, { 0.0f, 0.0f, 0.0f }).empty());
+}
+
+TEST_CASE("Way: a way over the floor out of a pocket is not undone by the point round it came from", "[botway]")
+{
+    // A puller south-west of a creature it keeps 43 yd from, inside those yards, on its way to the far side; walls shut the
+    // east side and all but a way far round on the west side.
+    BotPullApproach::Point const creature{ 4255.0f, -5073.0f }, goal{ 4330.0f, -5026.0f }, start{ 4221.0f, -5093.0f };
+    constexpr float KEPT = 43.2f;
+    auto const wall = [](BotPullApproach::Point p)
+    {
+        return (p.first > 4237.0f && p.second < -5073.0f) || (p.first > 4205.0f && p.first < 4240.0f && p.second > -5086.0f && p.second < -5070.0f);
+    };
+    BotPullApproach::FloorStep const floor = [&](BotPullApproach::Point from, BotPullApproach::Floor const&, BotPullApproach::Point to, BotPullApproach::Floor& end)
+    {
+        end = {};
+        return !wall(from) && !wall(to) && !wall({ (from.first + to.first) / 2.0f, (from.second + to.second) / 2.0f });
+    };
+    auto const walk = [&](bool notesFloor)
+    {
+        BotPullApproach::Point at = start;
+        std::vector<BotPullApproach::Point> left;
+        for (uint32 step = 0; step < 40; ++step)
+        {
+            if (std::hypot(at.first - goal.first, at.second - goal.second) < 3.0f)
+                return step;
+            float const yd = std::hypot(at.first - creature.first, at.second - creature.second);
+            std::vector<BotPullApproach::Threat> const met{ { creature.first, creature.second, KEPT, 1 } };
+            std::optional<BotPullApproach::Point> to;
+            bool over = false;
+            for (BotPullApproach::Point const& p : RoundPoints({ { at.first, at.second, 0.0f }, { goal.first, goal.second, 0.0f } }, met, {}, 2.0f))
+                if (!to && !LeadsBack(left, p) && !wall(p))
+                    to = p;
+            if (!to)
+            {
+                over = true;
+                BotPullApproach::RoundWay const round = BotPullApproach::Round(at, 0.0f, goal,
+                    { { creature.first, creature.second, std::min(KEPT, yd - 0.1f), 1 } }, floor, FloorSearch());
+                if (!round.Found)
+                    return 1000u;
+                for (BotPullApproach::WalkPoint const& p : round.Waypoints)
+                    if (!to && std::hypot(p.X - at.first, p.Y - at.second) > 2.0f)
+                        to = BotPullApproach::Point{ p.X, p.Y };
+                if (!to)
+                    to = goal;
+            }
+            if (!over || notesFloor)
+                left.push_back(at);
+            at = *to;
+        }
+        return 999u;
+    };
+    CHECK(walk(true) < 40);
+    // Without the place the floor way began at it walks between the two points for ever.
+    CHECK(walk(false) == 999);
+}
+
+TEST_CASE("Way: the yards kept from a creature give way to its own reach where they leave the puller no way", "[botway]")
+{
+    CHECK(KeepsYards(false, 0));
+    CHECK_FALSE(KeepsYards(true, 1000));
+    CHECK_FALSE(KeepsYards(true, KEPT_OFF_MS - 1));
+    CHECK(KeepsYards(true, KEPT_OFF_MS));
 }

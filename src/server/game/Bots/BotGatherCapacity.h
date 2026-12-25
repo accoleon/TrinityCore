@@ -214,10 +214,28 @@ public:
         std::map<ObjectGuid, Party> Parties;   // bot-state: owner Board - by group, dropped when its run ends
     };
 
+    /// The question what of a gather the party would take now beside the creatures it is \a Fighting, \a Head's pack first: `Choose` answers it with
+    /// the rules of the commit that follows and changes nothing. \a Taken is empty when nothing of it may come, \a Why says what refused then.
+    struct Asked
+    {
+        std::vector<Creature*> Fighting;
+        Creature const* Head = nullptr;
+        std::vector<Creature*> Taken;
+        std::string Why;
+        double KillSec = -1.0;
+        double SurvSec = -1.0;
+        double Chance = -1.0;       // of a death in the one fight; of the refused one when nothing is taken
+        double FoughtSec = 0.0;     // as `EitherWay`'s
+        double ArriveSec = 0.0;
+    };
+
     /// The commit of a chained gather on \a tank's \a run: trims \a spawns (the chain's spawns in ordinal order) to the route
     /// pulls the party takes now. True when the gather was trimmed (the chain stays open for the rest).
+    /// Beside a fight a pack is taken only when the creatures fought are nearly dead as the tank reaches the gather
+    /// (`BotDungeonPrepRules::FoughtHolds`) and the chance of a death holds the limit; past the limit only beside nearly dead ones (`NearlyDead`),
+    /// where the gather is the fight it would be on its own. \a asked: nothing is committed.
     static bool Choose(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, uint32 chain, std::vector<uint64>& spawns,
-        BotDungeonRoute::Route const* route, uint32 now);
+        BotDungeonRoute::Route const* route, uint32 now, Asked* asked = nullptr);
     /// The controller's tick: once a second, every run's fight sample, the open decision's outcome and the model's update.
     static void Track(BotInstanceController& controller, InstanceMap* map);
     /// One creature's damage on a player in a dungeon (`BotHealPredict::OnEnemyDamage`: after armor, before absorbs), tallied per
@@ -246,12 +264,29 @@ public:
         double Chance = -1.0;       // of a death in the one fight (-1: none was projected)
         double Added = -1.0;        // of it, what the one fight adds (-1: the limit passed it, or no fight of its own was projected)
         double SavedSec = 0.0;      // what it saves over both fights apart (0: as `Added`)
+        bool Waits = false;         // the key can spare the seconds of both fights apart (`BotGatherSpare::Waits`)
+        double SpareSec = 0.0;      // what the key can spare,
+        double ShareSec = 0.0;      // and the part of it for this pull
+        bool Passes = false;        // the one fight holds the limit by itself
+        double FoughtSec = 0.0;     // the second by which the creatures fought now are dead in the one fight (`BotDungeonPrepRules::FoughtSec`),
+        double ArriveSec = 0.0;     // and the one the tank is at the next pack
     };
     static bool FitsBeside(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run, std::vector<Creature*> const& fighting,
         std::vector<Creature*> const& next, double& killSec, Position const* place = nullptr, double* survSec = nullptr, bool* partySpikes = nullptr, EitherWay* either = nullptr);
     /// How many of the creatures \a tank's party is \a fighting are still alive when it has walked to \a next.
     static std::size_t LivingAtArrival(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run, std::vector<Creature*> const& fighting,
         Creature const* next);
+    /// What the keystone of \a run can spare now and how much of its route is ahead (`BotGatherSpare`, `bot_dungeon_pace`). Without a keystone, or
+    /// a row for the route, nothing is known and nothing is spent.
+    struct Spare
+    {
+        bool Known = false;
+        double Sec = 0.0;
+        double Pace = 0.0;          // our seconds over the log's for the rest
+        double LeftSec = 0.0;       // the log's seconds for the rest
+        double RouteLeft = 1.0;     // the share of the enemy forces and bosses still ahead
+    };
+    static Spare SpareOf(Player const* tank, BotDungeonMgr::Run const& run);
     /// The projection of a \a pack fought on beside \a boss, which comes to it in \a arriveSec, until the pack is dead
     /// (`BotGatherProjection::BossTakesPack`, `WorthBesideBoss`). A boss without a row never fits. The chances are -1 where nothing was projected.
     struct BossFit
@@ -262,6 +297,8 @@ public:
         double TankChance = -1.0;   // of the tank's
         double Added = -1.0;        // over that of the boss alone in the same seconds
         double SavedSec = 0.0;      // what the one fight saves over the pack's own and the boss after it
+        bool Waits = false;         // the key can spare that, so the pack is fought first (`Fits` is false then)
+        double SpareSec = 0.0;      // what the key can spare
     };
     /// \a ahead: the pack is not fought yet, and the members are projected at their full health.
     static BossFit FitsBoss(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run, std::vector<Creature*> const& pack,
@@ -283,7 +320,7 @@ public:
     static std::vector<BotGatherProjection::Summon> Summons(Creature const* creature);
     /// The damage a second each of \a creatures stacked creatures takes from \a bot's \a members, by the party's fitted curve.
     static double DamagePerCreature(Player* bot, std::vector<Player*> const& members, std::size_t creatures);
-    /// Read `characters.bot_gather_incoming`, `bot_gather_tank` and `bot_gather_healer` (boot).
+    /// Read `characters.bot_gather_incoming`, `bot_gather_tank`, `bot_gather_healer` and `bot_dungeon_pace` (boot).
     static void LoadIncoming();
     /// True while \a group's open decision is `forced` (its creatures in \a creatures when given).
     static bool ForcedFight(BotInstanceController& controller, ObjectGuid group, std::set<ObjectGuid> const** creatures = nullptr);

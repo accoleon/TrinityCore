@@ -60,9 +60,10 @@ when knows(1459) and self_level >= 8 and ready(1459) and any(party_members, hp_p
 
 # Item 1317: pack rows - Prismatic Barrier, Frost Nova (not with a living group tank) and Arcane Explosion when melee enemies reach the bot.
 # Prismatic Barrier is a defensive: with a living group tank only when the bot's own health is down or its projection is
-# deadly (retail Arcane mages in a raid cast it under once a minute); without one, also for melee enemies on the bot. Never
+# deadly (retail Arcane mages in a raid cast it under once a minute); without one, also for melee enemies on the bot.
+# A bleed or another aura that would take it below that is answered as it lands (`aura_lowest_pct`). Never
 # twice in a row: a hit that breaks the first shield at once would otherwise spend the second charge on the next tick.
-when knows(235450) and ready(235450) and in_combat and not has_aura(235450) and last_cast_spell_id != 235450 and (self_hp_pct <= 60 or self_deadly or (not (group_tank and group_tank_hp > 0) and (melee_attackers_within(8) >= 1 or attackers >= 2))) -> cast 235450 self
+when knows(235450) and ready(235450) and in_combat and not has_aura(235450) and last_cast_spell_id != 235450 and (self_hp_pct <= 60 or self_deadly or (group_members < 10 and aura_lowest_pct <= 60) or (not (group_tank and group_tank_hp > 0) and (melee_attackers_within(8) >= 1 or attackers >= 2))) -> cast 235450 self
 when knows(122) and ready(122) and in_combat and not (group_tank and group_tank_hp > 0) and (melee_attackers_within(8) >= 2 or (melee_attackers_within(8) >= 1 and self_hp_pct <= 60)) -> cast 122 self
 when knows(1449) and ready(1449) and in_combat and melee_attackers_within(10) >= 3 and self_mana_pct >= 15 -> cast 1449 self
 
@@ -86,6 +87,8 @@ when knows(44425) and ready(44425) and in_combat and victim and has_aura(451038)
 # Arcane Missiles spends Clearcasting while its channel (about 8 waves, a stack each) still fits under the 25-stack Salvo,
 # and at any Salvo once Clearcasting holds 2+ stacks outside Arcane Soul: a gain at the 3-stack cap is lost, and a
 # Missiles channel is worth more than the Salvo stacks it overfills.
+# A Prismatic Bolt (1295924) with the Salvo near its maximum is followed by Arcane Barrage at once: another Missiles channel would overfill it.
+when knows(44425) and ready(44425) and in_combat and victim and last_cast_spell_id == 1295924 and max_power(16) > 0 and power(16) >= max_power(16) and aura_stacks(1242974) >= 20 -> cast 44425 victim
 when knows(5143) and ready(5143) and in_combat and victim and has_aura(263725) and (aura_stacks(1242974) < 18 or (aura_stacks(263725) >= 2 and not has_aura(451038))) -> cast 5143 victim
 # Prismatic Bolt (the Arcane Blast button while Prismatic Bolt! 1295942 is up: the cast resolves the override).
 when knows(30451) and has_aura(1295942) and ready(30451) and in_combat and victim -> cast 30451 victim
@@ -103,9 +106,11 @@ when knows(12051) and ready(12051) and in_combat and self_mana_pct < 10 -> cast 
 # below-3-charges gate kept it near 1.5 casts a minute against the reference mage's 2.5; it is instant, so it also fills
 # a moving global cooldown), Arcane Explosion with 3+ enemies within 10 yards.
 when knows(153626) and ready(153626) and in_combat and victim -> cast 153626 victim
-when knows(1449) and ready(1449) and in_combat and enemies_within(10) >= 3 and power(16) < max_power(16) -> cast 1449 self
+# Not with the Sunfury tree (Spellfire Spheres 448601): its Arcane Blast and Arcane Orb carry the charges on a pack too (actions.sunfury).
+when knows(1449) and not knows(448601) and ready(1449) and in_combat and enemies_within(10) >= 3 and power(16) < max_power(16) -> cast 1449 self
 # Item 1317: two melee enemies on the bot with mana to spare: Arcane Explosion.
-when knows(1449) and ready(1449) and in_combat and melee_attackers_within(10) >= 2 and self_mana_pct >= 40 -> cast 1449 self
+# Not with the Sunfury tree (Spellfire Spheres 448601): its Arcane Blast and Arcane Orb carry the charges on a pack too (actions.sunfury).
+when knows(1449) and not knows(448601) and ready(1449) and in_combat and melee_attackers_within(10) >= 2 and self_mana_pct >= 40 -> cast 1449 self
 # Arcane Blast: the builder and the filler.
 when knows(30451) and ready(30451) and in_combat and victim -> cast 30451 victim
 # Arcane Blast not castable (moving, out of mana): Arcane Barrage with any charge (it refunds the charges it spends, so a

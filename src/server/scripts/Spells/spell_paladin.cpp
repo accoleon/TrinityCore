@@ -67,6 +67,7 @@ enum PaladinSpells
     SPELL_PALADIN_HOW_OVERRIDE_DIVINE_TOLL_SOURCE = 1241410,
     SPELL_PALADIN_HOW_DIVINE_TOLL                = 1279408,
     SPELL_PALADIN_AVENGERS_SHIELD                = 31935,
+    SPELL_PALADIN_BLESSED_WORD                   = 1301732,
     SPELL_PALADIN_AVENGING_WRATH                 = 31884,
     SPELL_PALADIN_LAY_ON_HANDS                   = 633,
     SPELL_PALADIN_SENTINEL                       = 389539,
@@ -103,6 +104,7 @@ enum PaladinSpells
     SPELL_PALADIN_DIVINE_PURPOSE_TRIGGERED       = 223819,
     SPELL_PALADIN_RETRIBUTION_DIVINE_PURPOSE     = 408459,
     SPELL_PALADIN_CRUSADE_DIVINE_PURPOSE_BUFF    = 408458, // free-spender buff of Retribution's Divine Purpose 408459
+    SPELL_PALADIN_DIVINE_SHIELD                  = 642,
     SPELL_PALADIN_DIVINE_STEED_HUMAN             = 221883,
     SPELL_PALADIN_DIVINE_STEED_DWARF             = 276111,
     SPELL_PALADIN_DIVINE_STEED_DRAENEI           = 221887,
@@ -768,6 +770,9 @@ struct areatrigger_pal_consecration : AreaTriggerAI
 {
     using AreaTriggerAI::AreaTriggerAI;
 
+    // Talents proc from the strikes (Solace).
+    static constexpr TriggerCastFlags CONSECRATION_TICK_FLAGS = TriggerCastFlags(TRIGGERED_FULL_MASK & ~TRIGGERED_DISALLOW_PROC_EVENTS);
+
     uint32 GetData(uint32 id) const override
     {
         return id == DATA_PALADIN_CONSECRATION_OWN_TICKS && _ownTicks ? 1 : 0;
@@ -781,7 +786,7 @@ struct areatrigger_pal_consecration : AreaTriggerAI
         _ownTicks = true;
         if (Unit* const paladin = at->GetCaster())
             for (uint32 i = 0; i < HolyPaladinRules::CONSECRATION_START_STRIKES; ++i)
-                paladin->CastSpell(at->GetPosition(), SPELL_PALADIN_CONSECRATION_DAMAGE, TRIGGERED_FULL_MASK);
+                paladin->CastSpell(at->GetPosition(), SPELL_PALADIN_CONSECRATION_DAMAGE, CONSECRATION_TICK_FLAGS);
         ScheduleTick();
     }
 
@@ -795,7 +800,7 @@ struct areatrigger_pal_consecration : AreaTriggerAI
         at->m_Events.AddEventAtOffset([this]
         {
             if (Unit* const paladin = at->GetCaster())
-                paladin->CastSpell(at->GetPosition(), SPELL_PALADIN_CONSECRATION_DAMAGE, TRIGGERED_FULL_MASK);
+                paladin->CastSpell(at->GetPosition(), SPELL_PALADIN_CONSECRATION_DAMAGE, CONSECRATION_TICK_FLAGS);
             ScheduleTick();
         }, Milliseconds(HolyPaladinRules::ConsecrationPeriodMs(period, caster->m_unitData->ModCastingSpeed)));
     }
@@ -1288,15 +1293,37 @@ class spell_pal_divine_shield : public SpellScript
         {
             SPELL_PALADIN_FINAL_STAND,
             SPELL_PALADIN_FINAL_STAND_EFFECT,
+            SPELL_PALADIN_DIVINE_SHIELD,
             SPELL_PALADIN_FORBEARANCE,
             SPELL_PALADIN_IMMUNE_SHIELD_MARKER
         }) && spellInfo->ExcludeCasterAuraSpell == SPELL_PALADIN_IMMUNE_SHIELD_MARKER;
     }
 
+    static constexpr Milliseconds FINAL_STAND_INTERVAL = 500ms;
+
+    // The effect has a single target: it is cast on each creature that fights the paladin within the talent's range, and on those that come
+    // into it while the shield lasts.
+    static void TauntAround(Unit* caster)
+    {
+        AuraEffect const* const talent = caster->GetAuraEffect(SPELL_PALADIN_FINAL_STAND, EFFECT_0);
+        if (!talent || !caster->IsAlive() || !caster->HasAura(SPELL_PALADIN_DIVINE_SHIELD))
+            return;
+
+        std::vector<Creature*> taunted;
+        for (auto const& [guid, reference] : caster->GetCombatManager().GetPvECombatRefs())
+            if (Creature* const creature = Object::ToCreature(reference->GetOther(caster)); creature && creature->IsAlive()
+                && creature->IsWithinDist(caster, float(talent->GetAmount())) && caster->IsValidAttackTarget(creature)
+                && !creature->HasAura(SPELL_PALADIN_FINAL_STAND_EFFECT, caster->GetGUID()))
+                taunted.push_back(creature);
+        for (Creature* const creature : taunted)
+            caster->CastSpell(creature, SPELL_PALADIN_FINAL_STAND_EFFECT, true);
+
+        caster->m_Events.AddEventAtOffset([caster] { TauntAround(caster); }, FINAL_STAND_INTERVAL);
+    }
+
     void HandleFinalStand()
     {
-        if (GetCaster()->HasAura(SPELL_PALADIN_FINAL_STAND))
-            GetCaster()->CastSpell(nullptr, SPELL_PALADIN_FINAL_STAND_EFFECT, true);
+        TauntAround(GetCaster());
     }
 
     void TriggerForbearance() const
@@ -1503,6 +1530,10 @@ class spell_pal_word_of_glory : public SpellScript
     void CalculateHealing(SpellEffectInfo const& /*effectInfo*/, Unit const* victim, int32& /*healing*/, int32& /*flatMod*/, float& pctMod) const
     {
         Unit* caster = GetCaster();
+        // Blessed Word: the critical strike chance it does not have raises the heal
+        if (Player const* paladin = caster->ToPlayer(); paladin && caster->HasAura(SPELL_PALADIN_BLESSED_WORD))
+            AddPct(pctMod, float(*paladin->m_activePlayerData->SpellCritPercentage));
+
         if (victim != caster)
             return;
 
@@ -5072,6 +5103,208 @@ class spell_pal_light_of_the_titans_hot : public AuraScript
     }
 };
 
+// 321136 - Shining Light (Protection): every effect 0 casts of Shield of the Righteous, counted by 182104, make a Word of Glory free (327510)
+class spell_pal_shining_light : public AuraScript
+{
+    static constexpr uint32 SPELL_SHINING_LIGHT_COUNT = 182104;
+    static constexpr uint32 SPELL_SHINING_LIGHT_FREE = 327510;
+
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ SPELL_PALADIN_SHIELD_OF_THE_RIGHTEOUS, SPELL_SHINING_LIGHT_COUNT, SPELL_SHINING_LIGHT_FREE })
+            && ValidateSpellEffect({ { spellInfo->Id, EFFECT_0 } });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* procSpell = eventInfo.GetSpellInfo();
+        return procSpell && procSpell->Id == SPELL_PALADIN_SHIELD_OF_THE_RIGHTEOUS;
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        Unit* paladin = GetTarget();
+        Aura* count = paladin->GetAura(SPELL_SHINING_LIGHT_COUNT);
+        if ((count ? count->GetStackAmount() : 0) + 1 < aurEff->GetAmountAsInt())
+        {
+            paladin->CastSpell(paladin, SPELL_SHINING_LIGHT_COUNT, CastSpellExtraArgs(aurEff));
+            return;
+        }
+        if (count)
+            count->Remove();
+        paladin->CastSpell(paladin, SPELL_SHINING_LIGHT_FREE, CastSpellExtraArgs(aurEff));
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_pal_shining_light::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_pal_shining_light::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 1245891 - Solace (Protection): Consecration heals the paladin for effect 0 percent of the damage it deals
+class spell_pal_solace : public AuraScript
+{
+    static constexpr uint32 SPELL_SOLACE_HEAL = 1245923;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PALADIN_CONSECRATION_DAMAGE, SPELL_SOLACE_HEAL });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* procSpell = eventInfo.GetSpellInfo();
+        return procSpell && procSpell->Id == SPELL_PALADIN_CONSECRATION_DAMAGE && eventInfo.GetDamageInfo() && eventInfo.GetDamageInfo()->GetDamage();
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        SpellEffectValue const heal = CalculatePct(SpellEffectValue(eventInfo.GetDamageInfo()->GetDamage()), aurEff->GetAmount());
+        GetTarget()->CastSpell(GetTarget(), SPELL_SOLACE_HEAL, CastSpellExtraArgs(aurEff).AddSpellBP0(heal));
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_pal_solace::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_pal_solace::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 209389 - Bulwark of Order (Protection): Avenger's Shield shields the paladin (209388) for effect 0 percent of the damage it dealt, up to effect 1
+// percent of its maximum health. Each target struck adds to the shield.
+class spell_pal_bulwark_of_order : public AuraScript
+{
+    static constexpr uint32 SPELL_BULWARK_OF_ORDER_ABSORB = 209388;
+
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ SPELL_PALADIN_AVENGERS_SHIELD }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 }, { SPELL_BULWARK_OF_ORDER_ABSORB, EFFECT_0 } });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* procSpell = eventInfo.GetSpellInfo();
+        return procSpell && procSpell->Id == SPELL_PALADIN_AVENGERS_SHIELD && eventInfo.GetDamageInfo() && eventInfo.GetDamageInfo()->GetDamage();
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* paladin = GetTarget();
+        SpellEffectValue absorb = CalculatePct(SpellEffectValue(eventInfo.GetDamageInfo()->GetDamage()), aurEff->GetAmount());
+        if (AuraEffect const* shield = paladin->GetAuraEffect(SPELL_BULWARK_OF_ORDER_ABSORB, EFFECT_0, paladin->GetGUID()))
+            absorb += shield->GetAmount();
+        absorb = std::min(absorb, SpellEffectValue(paladin->CountPctFromMaxHealth(float(GetEffect(EFFECT_1)->GetAmount()))));
+        // The absorb takes the place of the one before it: an added stack would multiply the sum.
+        paladin->RemoveAurasDueToSpell(SPELL_BULWARK_OF_ORDER_ABSORB, paladin->GetGUID());
+        paladin->CastSpell(paladin, SPELL_BULWARK_OF_ORDER_ABSORB, CastSpellExtraArgs(aurEff).AddSpellBP0(absorb));
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_pal_bulwark_of_order::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_pal_bulwark_of_order::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 1301732 - Blessed Word (Protection): effect 1 percent of Word of Glory's overhealing becomes an absorb (1301739) on its target. That it does not
+// critically strike is effect 0; the critical strike chance it heals more for instead is in spell_pal_word_of_glory.
+class spell_pal_blessed_word : public AuraScript
+{
+    static constexpr uint32 SPELL_BLESSED_WORD_ABSORB = 1301739;
+
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ SPELL_PALADIN_WORD_OF_GLORY, SPELL_BLESSED_WORD_ABSORB }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* procSpell = eventInfo.GetSpellInfo();
+        HealInfo const* healInfo = eventInfo.GetHealInfo();
+        return procSpell && procSpell->Id == SPELL_PALADIN_WORD_OF_GLORY && healInfo && healInfo->GetHeal() > healInfo->GetEffectiveHeal() && eventInfo.GetActionTarget();
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        HealInfo const* healInfo = eventInfo.GetHealInfo();
+        SpellEffectValue const absorb = CalculatePct(SpellEffectValue(healInfo->GetHeal() - healInfo->GetEffectiveHeal()), aurEff->GetAmount());
+        GetTarget()->CastSpell(eventInfo.GetActionTarget(), SPELL_BLESSED_WORD_ABSORB, CastSpellExtraArgs(aurEff).AddSpellBP0(absorb));
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_pal_blessed_word::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_pal_blessed_word::HandleProc, EFFECT_1, SPELL_AURA_DUMMY);
+    }
+};
+
+// 31935 - Avenger's Shield: what each target struck gives a Protection paladin with the talent
+class spell_pal_avengers_shield_talents : public SpellScript
+{
+    static constexpr uint32 SPELL_STRENGTH_IN_ADVERSITY = 393071;
+    static constexpr uint32 SPELL_STRENGTH_IN_ADVERSITY_PARRY = 393038;
+    static constexpr uint32 SPELL_BULWARK_OF_RIGHTEOUS_FURY = 386653;
+    static constexpr uint32 SPELL_BULWARK_OF_RIGHTEOUS_FURY_DAMAGE = 386652;
+    static constexpr uint32 SPELL_GIFT_OF_THE_GOLDEN_VALKYR = 378279;
+    static constexpr uint32 SPELL_GUARDIAN_OF_ANCIENT_KINGS = 86659;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_STRENGTH_IN_ADVERSITY_PARRY, SPELL_BULWARK_OF_RIGHTEOUS_FURY_DAMAGE, SPELL_GUARDIAN_OF_ANCIENT_KINGS });
+    }
+
+    void HandleHit()
+    {
+        Unit* caster = GetCaster();
+        if (!GetHitUnit())
+            return;
+
+        if (caster->HasAura(SPELL_STRENGTH_IN_ADVERSITY))
+            caster->CastSpell(caster, SPELL_STRENGTH_IN_ADVERSITY_PARRY, TRIGGERED_FULL_MASK);
+        if (caster->HasAura(SPELL_BULWARK_OF_RIGHTEOUS_FURY))
+            caster->CastSpell(caster, SPELL_BULWARK_OF_RIGHTEOUS_FURY_DAMAGE, TRIGGERED_FULL_MASK);
+        if (AuraEffect const* gift = caster->GetAuraEffect(SPELL_GIFT_OF_THE_GOLDEN_VALKYR, EFFECT_0))
+            caster->GetSpellHistory()->ModifyCooldown(SPELL_GUARDIAN_OF_ANCIENT_KINGS, -Milliseconds(gift->GetAmountAsInt()));
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_pal_avengers_shield_talents::HandleHit);
+    }
+};
+
+// 35395 - Crusader Strike
+// 53595 - Hammer of the Righteous
+// 204301 - Blessed Hammer
+// Seal of Reprisal 377053 (Protection): enemies struck deal less damage to the paladin (1302139)
+class spell_pal_seal_of_reprisal : public SpellScript
+{
+    static constexpr uint32 SPELL_SEAL_OF_REPRISAL = 377053;
+    static constexpr uint32 SPELL_SEAL_OF_REPRISAL_DEBUFF = 1302139;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SEAL_OF_REPRISAL_DEBUFF });
+    }
+
+    void HandleHit()
+    {
+        Unit* caster = GetCaster();
+        if (Unit* target = GetHitUnit(); target && caster->HasAura(SPELL_SEAL_OF_REPRISAL))
+            caster->CastSpell(target, SPELL_SEAL_OF_REPRISAL_DEBUFF, TRIGGERED_FULL_MASK);
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_pal_seal_of_reprisal::HandleHit);
+    }
+};
+
 // 405547 - Paladin Protection 10.1 Class Set 2pc
 class spell_pal_t30_2p_protection_bonus : public AuraScript
 {
@@ -7562,9 +7795,19 @@ class spell_pal_awakening_ready : public AuraScript
     }
 };
 
-// 432964 - Divine Inspiration: an armament for a nearby ally (ArmamentAlly), the two kinds in turn.
+// 432964 - Divine Inspiration: an armament for a nearby ally (ArmamentAlly), the two kinds in turn, by the time since the last attempt: a chance on
+// each hit would grant one for every target of an area strike.
 class spell_pal_divine_inspiration : public AuraScript
 {
+    bool CheckProc(ProcEventInfo& /*eventInfo*/)
+    {
+        TimePoint const now = GameTime::Now();
+        double const sinceSec = duration_cast<FloatSeconds>(now - _lastAttempt).count();
+        _lastAttempt = now;
+        return roll_chance(float(HolyPaladinRules::TimedProcChance(GetTarget()->HasAura(Paladin1169::SPELL_HOLY_PALADIN_PASSIVE)
+            ? HolyPaladinRules::DIVINE_INSPIRATION_HOLY : HolyPaladinRules::DIVINE_INSPIRATION_PROTECTION, sinceSec)));
+    }
+
     void HandleProc(ProcEventInfo& /*eventInfo*/)
     {
         Unit* paladin = GetTarget();
@@ -7578,9 +7821,11 @@ class spell_pal_divine_inspiration : public AuraScript
 
     void Register() override
     {
+        DoCheckProc += AuraCheckProcFn(spell_pal_divine_inspiration::CheckProc);
         OnProc += AuraProcFn(spell_pal_divine_inspiration::HandleProc);
     }
 
+    TimePoint _lastAttempt = GameTime::Now();
     bool _bulwarkNext = roll_chance(50.0f);
 };
 
@@ -7966,6 +8211,12 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_t8_2p_bonus);
     RegisterSpellScript(spell_pal_light_of_the_titans);
     RegisterSpellScript(spell_pal_light_of_the_titans_hot);
+    RegisterSpellScript(spell_pal_shining_light);
+    RegisterSpellScript(spell_pal_solace);
+    RegisterSpellScript(spell_pal_bulwark_of_order);
+    RegisterSpellScript(spell_pal_blessed_word);
+    RegisterSpellScript(spell_pal_avengers_shield_talents);
+    RegisterSpellScript(spell_pal_seal_of_reprisal);
     RegisterSpellScript(spell_pal_t30_2p_protection_bonus);
     RegisterSpellScript(spell_pal_t30_2p_protection_bonus_heal);
     RegisterSpellScript(spell_pal_wake_of_ashes);

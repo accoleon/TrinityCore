@@ -1868,8 +1868,14 @@ void WorldObject::ModSpellDurationTime(SpellInfo const* spellInfo, int32& durati
         return;
 
     // called from caster
+    int32 const unmodified = duration;
     if (Player* modOwner = GetSpellModOwner())
         modOwner->ApplySpellMod(spellInfo, SpellModOp::ChangeCastTime, duration, spell);
+
+    // a modifier that makes a cast instant (Nightfall 264571, which also reaches the channel Malefic Grasp 1261153) leaves a channel its
+    // length and period: a period of 0 ticks without end
+    if (duration <= 0 && spellInfo->IsChanneled())
+        duration = unmodified;
 
     Unit const* unitCaster = ToUnit();
     if (!unitCaster)

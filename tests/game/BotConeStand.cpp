@@ -57,3 +57,11 @@ TEST_CASE("Cone stand: a place is kept while the boss is in reach, and beside th
         REQUIRE(Keeps(27.0f, 0.0f, Near, Half, false, 1.5f));
     }
 }
+
+TEST_CASE("Cone stand: a cast is finished before the walk unless the cone comes and the boss is far", "[botconestand]")
+{
+    // A healer knocked 26 yd out of its place heals until the cone is due.
+    REQUIRE(BotConeStand::FinishesCast(false, 35.4f, 9.0f));
+    REQUIRE_FALSE(BotConeStand::FinishesCast(true, 35.4f, 9.0f));
+    REQUIRE(BotConeStand::FinishesCast(true, 12.0f, 9.0f));
+}

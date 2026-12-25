@@ -391,6 +391,10 @@ public:
     /// The group cooldown \a spellId this bot's accepted order asks for (0: none); the cast of it the bot prepares next is
     /// the one whose hits are the order's outcome.
     void SetGroupCooldownOrder(uint32 spellId);
+    /// Whether the bot stands still for the cooldown its accepted order asks for: one with a cast time or a channel, which a step refuses or ends.
+    bool StandsForGroupCooldown() const;
+    /// Whether the healer stands and heals on its way after \a puller (`BotHealerReach::StandsOnTheWay`).
+    bool StandsToHealOnTheWay(Player* puller);
     /// A spell of \a caster applied its aura on \a target: when \a caster is a bot holding an external order of \a spellId,
     /// the order's outcome. A non-bot caster or a bot with no order returns at once.
     static void NoteExternalHit(WorldObject const* caster, uint32 spellId, Unit const* target);
@@ -1683,6 +1687,8 @@ private:
         float HalfRad = 0.0f;
         uint32 TestMs = 0;
         uint32 DueAtMs = 0;             // when the boss begins its next cone, as read at `TestMs`
+        uint32 StrikesMs = 0;           // until when the cone that is cast may strike (0: none is)
+        float Front = 0.0f;             // where the boss faces as it casts it
         uint32 PickMs = 0;
         bool Has = false;
         float X = 0.0f, Y = 0.0f;
@@ -1924,6 +1930,7 @@ private:
     float _meleeChaseAngle = float(M_PI);
     /// The last `ground_turn` posture line (one a second).
     uint32 _meleeGroundTurnLogMs = 0;
+    bool _standsOnTheWay = false;           // a healer behind the puller of a gather stands and heals (`StandsToHealOnTheWay`)
     bool _standsToHeal = false;             // a melee healer out of reach heals from where it stands (`StandsToHeal`)
     uint32 _meleeGroundWalkMs = 0;          // when the last leg round the ground areas was issued; 0: none runs
     uint32 _meleeGroundWalkLogMs = 0;
@@ -2407,6 +2414,7 @@ private:
     EvKill _evSpiritKill;                // the hit Spirit of Redemption absorbed; kept while the aura lasts
     float _evSpiritHp = 100.0f;          // bot HP percent before that hit
     uint32 _evSpiritMs = 0;              // getMSTime() of that hit
+    bool _evSpiritWritten = false;       // the death row of that hit is out
     void FillKill(EvKill& k, Player* bot, Unit* attacker);
     uint32 _evEnvType = 0;
     uint32 _evEnvMs = 0;                 // getMSTime() of the last environmental damage tick, 0 = none

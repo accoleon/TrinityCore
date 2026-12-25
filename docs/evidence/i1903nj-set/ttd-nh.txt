@@ -1,0 +1,20 @@
+bo 23320902     80 n 14 sum  3.5 pct 9 11 18 19 20 21 25 25 28 31 32 35 35 39 | t50  14.0 t75  20.7 t90  22.8 max  23.8 pool  14.1 | yd  87 walk 12.4 s | rule wait (left at arrival 15.1) was wait deaths130 5
+bo 23351536     82 n 11 sum  2.2 pct 5 7 15 17 19 23 23 23 26 29 36 | t50  19.0 t75  21.6 t90  28.0 max  28.0 pool  18.1 | yd 107 walk 15.3 s | rule wait (left at arrival 14.7) was go deaths130 1
+bo 23351536     91 n 12 sum  2.2 pct 10 13 15 16 17 18 19 20 21 21 24 26 | t50  17.1 t75  20.4 t90  21.7 max  26.5 pool  14.6 | yd 117 walk 16.7 s | rule go (left at arrival 12.9) was go deaths130 5
+bo 23351536    104 n 11 sum  1.9 pct 4 9 10 14 15 15 17 21 22 31 38 | t50  13.7 t75  16.9 t90  29.6 max  30.8 pool  14.2 | yd  96 walk 13.8 s | rule go (left at arrival 10.7) was go deaths130 5
+bo 23351536    244 n  1 sum  1.0 pct 100 | t50   inf t75   inf t90   inf max   inf pool 21330044.0 | yd  77 walk 11.1 s | rule go (left at arrival  inf) was go deaths130 0
+bo 23351536    256 n  2 sum  1.8 pct 88 90 | t50  37.3 t75  91.8 t90  91.8 max  91.8 pool  53.3 | yd  95 walk 13.6 s | rule go (left at arrival 85.7) was go deaths130 0
+bo 24460440    226 n  1 sum  0.1 pct 7 | t50   4.8 t75   4.8 t90   4.8 max   4.8 pool   4.8 | yd  50 walk  7.1 s | rule go (left at arrival  1.6) was go deaths130 0
+bo 24953478     70 n 12 sum  3.4 pct 10 14 16 17 23 24 24 24 25 31 32 96 | t50  12.3 t75  13.6 t90  21.3 max 1582409.9 pool  15.2 | yd  98 walk 14.0 s | rule go (left at arrival  7.3) was wait deaths130 0
+bo 24953478     85 n 11 sum  2.5 pct 1 1 14 17 19 22 23 27 28 28 70 | t50   8.5 t75  17.2 t90  19.1 max  38.4 pool  12.6 | yd  99 walk 14.2 s | rule go (left at arrival 10.8) was wait deaths130 4
+bo 24953478     72 n 10 sum  2.7 pct 10 12 15 16 20 24 26 29 31 90 | t50   8.6 t75  14.3 t90  14.3 max   inf pool  14.7 | yd  99 walk 14.1 s | rule go (left at arrival  7.9) was wait deaths130 0
+bo 27677950     19 n  1 sum  1.0 pct 100 | t50   inf t75   inf t90   inf max   inf pool 18551440.0 | yd  49 walk  7.0 s | rule go (left at arrival  inf) was go deaths130 0
+bo 27677950     58 n  4 sum  1.2 pct 27 29 30 36 | t50  13.3 t75  15.0 t90  17.2 max  17.2 pool  14.0 | yd 117 walk 16.7 s | rule go (left at arrival  7.5) was go deaths130 0
+bo 27677950    223 n  6 sum  1.2 pct 1 11 16 23 26 44 | t50   8.6 t75  13.7 t90  15.5 max  37.4 pool  10.8 | yd  29 walk  4.2 s | rule go (left at arrival 11.8) was go deaths130 0
+bo 27677950    142 n  3 sum  1.6 pct 51 53 55 | t50  14.2 t75  15.9 t90  15.9 max  15.9 pool  14.6 | yd  62 walk  8.8 s | rule go (left at arrival 12.0) was go deaths130 0
+bo 27677950    168 n  3 sum  1.9 pct 62 62 66 | t50  29.6 t75  31.0 t90  31.0 max  31.0 pool  28.7 | yd  31 walk  4.5 s | rule wait (left at arrival 29.0) was go deaths130 0
+bo 27677950    231 n  2 sum  0.6 pct 30 31 | t50  17.6 t75  20.0 t90  20.0 max  20.0 pool  18.7 | yd  91 walk 13.0 s | rule go (left at arrival 14.2) was go deaths130 0
+bo 27677950     25 n  1 sum  0.9 pct 95 | t50  79.2 t75  79.2 t90  79.2 max  79.2 pool  79.2 | yd  43 walk  6.1 s | rule go (left at arrival 76.5) was go deaths130 0
+bo 27677950     72 n  5 sum  1.0 pct 6 14 20 25 32 | t50   8.4 t75  12.8 t90  16.8 max  16.8 pool   8.9 | yd  40 walk  5.7 s | rule go (left at arrival 10.2) was go deaths130 0
+bo 27677950    214 n  3 sum  1.0 pct 24 38 39 | t50  18.8 t75  18.9 t90  18.9 max  18.9 pool  14.1 | yd  62 walk  8.9 s | rule wait (left at arrival 14.9) was go deaths130 0
+bo 27677950    241 n  3 sum  1.9 pct 62 63 64 | t50  30.6 t75  31.3 t90  31.3 max  31.3 pool  27.4 | yd  40 walk  5.7 s | rule wait (left at arrival 28.8) was go deaths130 0

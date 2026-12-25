@@ -1241,7 +1241,7 @@ BotGroundWalk::GroundLeg BotAI::WalkPastGround(float& x, float& y, float& z, cha
     }
     float const exitYd = meets.HasExit ? std::hypot(meets.X - mx, meets.Y - my) : -1.0f;
     GroundLeg const answer = BotGroundWalk::AtGround(hasRound, _groundLeg.HoldMs ? getMSTimeDiff(_groundLeg.HoldMs, now) : 0, holdMaxMs,
-        meets.HasExit && exitYd <= CrossMaxYd);
+        meets.HasExit && BotGroundWalk::CrossYards(meets.MeetsYd, exitYd) <= CrossMaxYd);
     if (answer == GroundLeg::Cross)
     {
         _groundLeg.Starts.clear();

@@ -33,6 +33,14 @@ namespace HolyPaladinRules
         return std::max(standing, std::min(standing + BulwarkShield(maxHealth, tenths), maxHealth * capPct / 100.0));
     }
 
+    /// Divine Inspiration 432964, armaments a minute of fighting (reference logs; not in the client data).
+    constexpr double DIVINE_INSPIRATION_HOLY = 2.7;
+    constexpr double DIVINE_INSPIRATION_PROTECTION = 1.6;
+
+    /// The chance, 0 to 100, that an attempt \a sinceSec after the last one grants an effect that comes \a perMinute times a minute: the targets an
+    /// area strike hits at once are one attempt. As for the core's procs per minute an attempt counts for 10 s at most.
+    constexpr double TimedProcChance(double perMinute, double sinceSec) { return std::clamp(perMinute * std::min(sinceSec, 10.0) / 60.0, 0.0, 1.0) * 100.0; }
+
     /// The part of its health a unit misses, 0 to 1.
     constexpr double MissingHealth(double healthPct) { return std::clamp((100.0 - healthPct) / 100.0, 0.0, 1.0); }
 

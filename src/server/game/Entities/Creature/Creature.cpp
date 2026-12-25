@@ -2593,9 +2593,15 @@ void Creature::SendAIReaction(AiReaction reactionType)
     TC_LOG_DEBUG("network", "WORLD: Sent SMSG_AI_REACTION, type {}.", reactionType);
 }
 
+bool Creature::CallsOthers() const
+{
+    FormationInfo const* const formation = m_spawnId ? sFormationMgr->GetFormationInfo(m_spawnId) : nullptr;
+    return !formation || !(formation->GroupAI & FLAG_CALLS_NO_OTHERS);
+}
+
 void Creature::CallAssistance()
 {
-    if (!m_AlreadyCallAssistance && GetVictim() && !IsPet() && !IsCharmed())
+    if (!m_AlreadyCallAssistance && CallsOthers() && GetVictim() && !IsPet() && !IsCharmed())
     {
         SetNoCallAssistance(true);
 

@@ -26,7 +26,9 @@ include _kits/gather_self.dsl 29893
 # out of combat: 30146 Summon Felguard (pet_is_summon_of: the pet is already a felguard)
 when knows(30146) and self_level >= 10 and not in_combat and not is_moving and not movement_is_mounted and ready(30146) and not pet_is_summon_of(30146) -> cast 30146
 # out of combat, before the Summon Felguard talent: 688 Summon Imp in a party (a tank, or a group in an instance)
-when not knows(30146) and knows(688) and not in_combat and not is_moving and not movement_is_mounted and ready(688) and (group_tank or (is_in_instance and group_members >= 2)) and not pet_is_summon_of(688) -> cast 688
+# out of combat, before the Summon Felguard talent: 691 Summon Felhunter in a party, whose Shadow Bite and swings beat the Imp's Firebolt
+when not knows(30146) and knows(691) and not in_combat and not is_moving and not movement_is_mounted and ready(691) and (group_tank or (is_in_instance and group_members >= 2)) and not pet_is_summon_of(691) -> cast 691
+when not knows(30146) and knows(688) and not knows(691) and not in_combat and not is_moving and not movement_is_mounted and ready(688) and (group_tank or (is_in_instance and group_members >= 2)) and not pet_is_summon_of(688) -> cast 688
 # out of combat, before the Summon Felguard talent: 697 Summon Voidwalker out of a party
 when not knows(30146) and knows(697) and self_level >= 10 and not in_combat and not is_moving and not movement_is_mounted and ready(697) and not (group_tank or (is_in_instance and group_members >= 2)) and not pet_is_summon_of(697) -> cast 697
 

@@ -33,7 +33,14 @@ namespace BotConeStand
     /// The cone's edge is kept this far off.
     constexpr float EDGE_RAD = 0.35f;
 
+    /// The cone strikes up to this long after its cast has ended.
+    constexpr uint32 STRIKE_MS = 1000;
+
     inline bool Due(uint32 coneInMs) { return coneInMs <= LEAD_MS; }
+
+    /// Whether a member's cast is finished before it walks to its place: any cast until the cone is due (the walk is a matter of reach, and a
+    /// knocked away healer that breaks its heals for it heals nobody), and as the cone comes while the boss, \a bossYd away, is still near.
+    constexpr bool FinishesCast(bool due, float bossYd, float nearYd) { return !due || bossYd < nearYd + 3.0f * RING_YD; }
 
     /// Whether a member \a bossYd from the boss and \a offFrontRad off its front keeps its place: a boss that leaves for another place
     /// and comes back is not followed while it stays in reach and strikes no cone from there.

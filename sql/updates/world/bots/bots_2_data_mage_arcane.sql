@@ -19,3 +19,9 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (7268, 'spell_mage_arcane_missiles_damage'),
 (30451, 'spell_mage_arcane_blast'),
 (79684, 'spell_mage_clearcasting');
+
+-- Enlightened 321387 and its buff 1217242: Arcane damage and mana regeneration by the mage's mana
+DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_mage_enlightened', 'spell_mage_enlightened_buff');
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(321387, 'spell_mage_enlightened'),
+(1217242, 'spell_mage_enlightened_buff');

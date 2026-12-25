@@ -650,6 +650,28 @@ namespace HunterSurvival
     static constexpr uint32 StrikeAsOneDamage = 1251779;
     static constexpr uint32 MongooseFury = 259388;
     static constexpr uint32 MongooseRounds = 1253945;
+    static constexpr uint32 WildfireBomb = 259495;
+    static constexpr uint32 Boomstick = 1261193;
+    static constexpr uint32 KillCommandWildfireBomb = 460198;       // Kill Command takes time off Wildfire Bomb
+    static constexpr uint32 WildfireShells = 1261229;               // so does a Boomstick that hits
+    static constexpr uint32 StalkAndStrike = 1266069;               // and a thrown Moonlight Chakram
+    static constexpr uint32 BoomstickReload = 1262409;              // each enemy a Wildfire Bomb hits takes time off Boomstick
+    static constexpr uint32 RaptorSwipeTalent = 1259003;
+    static constexpr uint32 RaptorSwipeAlways = 1259019;
+    static constexpr uint32 RaptorSwipeOverride = 1273155;
+    static constexpr uint32 RaptorSwipe = 1262293;
+    static constexpr uint32 SentinelTalent = 1253599;
+    static constexpr uint32 SentinelsMark = 1253601;
+    static constexpr uint32 MoonsBlessing = 1253825;
+    static constexpr uint32 LunarStormTalent = 1253732;
+    static constexpr uint32 LunarStormDamage = 1253733;
+
+    /// Takes the milliseconds of \a talent's effect off \a spellId's cooldown when \a hunter has the talent.
+    static void TalentReducesCooldown(Unit* hunter, uint32 talent, SpellEffIndex effect, uint32 spellId, int32 times = 1)
+    {
+        if (AuraEffect const* amount = hunter->GetAuraEffect(talent, effect))
+            HunterTierSet::ReduceCooldown(hunter, spellId, Milliseconds(int64(amount->GetAmountAsInt()) * times));
+    }
 }
 
 namespace HunterBeastMastery
@@ -796,6 +818,7 @@ class spell_hun_kill_command_tip_of_the_spear : public SpellScript
         int32 stacks = 1;
         if (AuraEffect const* surge = caster->GetAuraEffect(HunterSurvival::PrimalSurge, EFFECT_0))
             stacks += surge->GetAmountAsInt();
+        HunterSurvival::TalentReducesCooldown(caster, HunterSurvival::KillCommandWildfireBomb, EFFECT_0, HunterSurvival::WildfireBomb);
         for (int32 i = 0; i < stacks; ++i)
             caster->CastSpell(caster, HunterSurvival::TipOfTheSpearBuff, CastSpellExtraArgsInit{
                 .TriggerFlags = TRIGGERED_FULL_MASK,
@@ -810,12 +833,29 @@ class spell_hun_kill_command_tip_of_the_spear : public SpellScript
 };
 
 // 260286 - Tip of the Spear: the ability that spends a stack (spell_proc, one stack per affected spell) makes the pet
-// Strike as One at that ability's target, at most once per the talent's proc recovery.
+// Strike as One at that ability's target, at most once per the talent's proc recovery, and may call the Sentinel Owl, whose mark goes on
+// that target. A Raptor Swipe that spends it strikes 1259019's effect 1 percent more.
 class spell_hun_tip_of_the_spear : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ HunterSurvival::StrikeAsOneTalent, HunterSurvival::StrikeAsOneDamage });
+        return ValidateSpellInfo({ HunterSurvival::StrikeAsOneTalent, HunterSurvival::StrikeAsOneDamage, HunterSurvival::SentinelsMark })
+            && ValidateSpellEffect({ { HunterSurvival::SentinelTalent, EFFECT_0 }, { HunterSurvival::RaptorSwipeAlways, EFFECT_1 } });
+    }
+
+    static void CallOwl(Unit* hunter, Unit* target)
+    {
+        if (!hunter->HasAura(HunterSurvival::SentinelTalent))
+            return;
+        int32 chance = int32(sSpellMgr->AssertSpellInfo(HunterSurvival::SentinelTalent, DIFFICULTY_NONE)->GetEffect(EFFECT_0).CalcValue());
+        if (AuraEffect const* blessing = hunter->GetAuraEffect(HunterSurvival::MoonsBlessing, EFFECT_0))
+            chance += blessing->GetAmountAsInt();
+        if (!roll_chance(chance))
+            return;
+        hunter->CastSpell(target, HunterSurvival::SentinelsMark, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK
+        });
+        HunterSurvival::TalentReducesCooldown(hunter, HunterSurvival::MoonsBlessing, EFFECT_2, HunterSurvival::WildfireBomb);
     }
 
     void HandleProc(ProcEventInfo& eventInfo)
@@ -823,6 +863,8 @@ class spell_hun_tip_of_the_spear : public AuraScript
         Unit* hunter = GetTarget();
         Aura const* strikeAsOne = hunter->GetAura(HunterSurvival::StrikeAsOneTalent);
         Unit* target = eventInfo.GetActionTarget();
+        if (target && target != hunter && hunter->IsValidAttackTarget(target))
+            CallOwl(hunter, target);
         if (!strikeAsOne || !target || target == hunter)
             return;
         SpellHistory* history = hunter->GetSpellHistory();
@@ -831,9 +873,14 @@ class spell_hun_tip_of_the_spear : public AuraScript
         Unit* pet = hunter->GetGuardianPet();
         if (!pet || !pet->IsAlive())
             return;
-        pet->CastSpell(target, HunterSurvival::StrikeAsOneDamage, CastSpellExtraArgsInit{
-            .TriggerFlags = TRIGGERED_FULL_MASK
-        });
+        int32 strikes = 1;
+        if (SpellInfo const* const spent = eventInfo.GetSpellInfo(); spent && spent->Id == HunterSurvival::RaptorSwipe)
+            if (AuraEffect const* more = hunter->GetAuraEffect(HunterSurvival::RaptorSwipeAlways, EFFECT_1))
+                strikes += more->GetAmountAsInt() / 100;
+        for (int32 i = 0; i < strikes; ++i)
+            pet->CastSpell(target, HunterSurvival::StrikeAsOneDamage, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK
+            });
         history->AddCooldown(HunterSurvival::StrikeAsOneTalent, 0, Milliseconds(strikeAsOne->GetSpellInfo()->ProcCooldown));
     }
 
@@ -843,12 +890,13 @@ class spell_hun_tip_of_the_spear : public AuraScript
     }
 };
 
-// 186270 - Raptor Strike: each strike adds a Mongoose Fury stack (the buff needs no talent).
+// 186270 - Raptor Strike, 1262293 - Raptor Swipe: each strike adds a Mongoose Fury stack (the buff needs no talent). A Raptor Strike may turn
+// the next one into a Raptor Swipe, which ends that.
 class spell_hun_raptor_strike_mongoose_fury : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ HunterSurvival::MongooseFury });
+        return ValidateSpellInfo({ HunterSurvival::MongooseFury, HunterSurvival::RaptorSwipeOverride });
     }
 
     void HandleAfterCast() const
@@ -857,6 +905,20 @@ class spell_hun_raptor_strike_mongoose_fury : public SpellScript
             .TriggerFlags = TRIGGERED_FULL_MASK,
             .TriggeringSpell = GetSpell()
         });
+        Unit* hunter = GetCaster();
+        if (GetSpellInfo()->Id == HunterSurvival::RaptorSwipe)
+        {
+            hunter->RemoveAurasDueToSpell(HunterSurvival::RaptorSwipeOverride);
+            return;
+        }
+        AuraEffect const* swipe = hunter->GetAuraEffect(HunterSurvival::RaptorSwipeTalent, EFFECT_0);
+        if (!swipe)
+            return;
+        AuraEffect const* always = hunter->GetAuraEffect(HunterSurvival::RaptorSwipeAlways, EFFECT_0);
+        if (roll_chance((always ? always : swipe)->GetAmountAsInt()))
+            hunter->CastSpell(hunter, HunterSurvival::RaptorSwipeOverride, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK
+            });
     }
 
     void Register() override
@@ -874,11 +936,13 @@ class spell_hun_boomstick_mongoose_rounds : public AuraScript
             && ValidateSpellEffect({ { HunterSurvival::MongooseRounds, EFFECT_0 } });
     }
 
-    void HandlePeriodic(AuraEffect const* /*aurEff*/) const
+    void HandlePeriodic(AuraEffect const* aurEff) const
     {
         Unit* caster = GetCaster();
         if (!caster)
             return;
+        if (aurEff->GetTickNumber() == 1)
+            HunterSurvival::TalentReducesCooldown(caster, HunterSurvival::WildfireShells, EFFECT_0, HunterSurvival::WildfireBomb);
         AuraEffect const* rounds = caster->GetAuraEffect(HunterSurvival::MongooseRounds, EFFECT_0);
         if (!rounds)
             return;
@@ -2755,6 +2819,9 @@ class spell_hun_barbed_shot : public SpellScript
 // explodes where it lands: 265157 and the 269747 burn on every enemy within the bomb's radius (effect 1) of the target.
 class spell_hun_wildfire_bomb : public SpellScript
 {
+    static constexpr Milliseconds LUNAR_STORM_FIRST = 600ms;
+    static constexpr Milliseconds LUNAR_STORM_STEP = 130ms;
+
     bool Validate(SpellInfo const* spellInfo) override
     {
         return ValidateSpellInfo({ SPELL_HUNTER_WILDFIRE_BOMB_DAMAGE, SPELL_HUNTER_WILDFIRE_BOMB_DOT })
@@ -2777,16 +2844,36 @@ class spell_hun_wildfire_bomb : public SpellScript
         if (std::find(targets.begin(), targets.end(), target) == targets.end())
             targets.push_back(target);
 
+        int32 hit = 0;
         for (Unit* victim : targets)
         {
             if (!caster->IsValidAttackTarget(victim))
                 continue;
+            ++hit;
             for (uint32 spellId : { uint32(SPELL_HUNTER_WILDFIRE_BOMB_DAMAGE), uint32(SPELL_HUNTER_WILDFIRE_BOMB_DOT) })
                 caster->CastSpell(victim, spellId, CastSpellExtraArgsInit{
                     .TriggerFlags = TRIGGERED_FULL_MASK,
                     .TriggeringSpell = GetSpell()
                 });
         }
+
+        if (AuraEffect const* most = caster->GetAuraEffect(HunterSurvival::BoomstickReload, EFFECT_1))
+            HunterSurvival::TalentReducesCooldown(caster, HunterSurvival::BoomstickReload, EFFECT_0, HunterSurvival::Boomstick, std::min(hit, most->GetAmountAsInt()));
+
+        // The bomb consumes the Sentinel's Mark of its target, and the missiles of Lunar Storm fall there one after another.
+        if (!target->HasAura(HunterSurvival::SentinelsMark, caster->GetGUID()))
+            return;
+        target->RemoveAurasDueToSpell(HunterSurvival::SentinelsMark, caster->GetGUID());
+        AuraEffect const* storm = caster->GetAuraEffect(HunterSurvival::LunarStormTalent, EFFECT_0);
+        if (!storm)
+            return;
+        for (int32 i = 0; i < storm->GetAmountAsInt(); ++i)
+            caster->m_Events.AddEventAtOffset([caster, at = target->GetPosition()]
+            {
+                caster->CastSpell(at, HunterSurvival::LunarStormDamage, CastSpellExtraArgsInit{
+                    .TriggerFlags = TRIGGERED_FULL_MASK
+                });
+            }, LUNAR_STORM_FIRST + i * LUNAR_STORM_STEP);
     }
 
     void Register() override
@@ -2953,6 +3040,7 @@ class spell_hun_moonlight_chakram : public SpellScript
     void ConsumeOverride() const
     {
         GetCaster()->RemoveAurasDueToSpell(SPELL_HUNTER_MOONLIGHT_CHAKRAM_OVERRIDE);
+        HunterSurvival::TalentReducesCooldown(GetCaster(), HunterSurvival::StalkAndStrike, EFFECT_0, HunterSurvival::WildfireBomb);
     }
 
     void Register() override

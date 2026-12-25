@@ -1,0 +1,53 @@
+
+== Mage-Arcane 24460440 boss 150s ref0=245 ours=[('am', 376), ('ac', 363), ('ah', 608)] DPS ref 189k ours 139k ratio 0.74
+spell                        casts  ours |  hits   ours | nc hit   ours | crit ours |   k/s  ours  gap%
+Arcane Barrage                  32  27.7 |    42   43.0 |   97.9   47.4 |   36   22 |  47.0  23.4  12.5
+Prismatic Bolt                   8   9.0 |     8    8.7 |  358.3  311.6 |   50   15 |  30.9  21.9   4.8
+Meteorite                        0   0.0 |   201   72.0 |    7.3    6.2 |   27   29 |  11.8   3.9   4.2
+Arcane Missiles                 38  36.3 |   289  251.0 |   23.8   23.0 |   34   34 |  63.1  55.4   4.1
+Arcane Blast                    20  12.3 |    20   12.3 |   71.8   68.7 |   25   32 |  12.6   7.4   2.8
+Arcane Surge                     2   2.7 |     4    4.0 |   81.9   41.6 |    0   33 |   2.2   1.3   0.5
+Flamestrike                      0   0.0 |     7    0.0 |   15.5    0.0 |    0    0 |   0.7   0.0   0.4
+Acidbrood Scourge                0   0.0 |    15    8.7 |    7.9    7.9 |   47   38 |   1.2   0.6   0.3
+Arcane Orb                       3   7.3 |    30   26.7 |   24.5   23.6 |   23   32 |   6.0   6.0   0.0
+Alter Time                       2   1.0 |     0    0.0 |    0.0    0.0 |    0    0 |   0.0   0.0   0.0
+Freightrunner's Flask            2   2.0 |     0    0.0 |    0.0    0.0 |    0    0 |   0.0   0.0   0.0
+Counterspell                     2   2.3 |     0    0.0 |    0.0    0.0 |    0    0 |   0.0   0.0   0.0
+Light's Potential                1   1.0 |     0    0.0 |    0.0    0.0 |    0    0 |   0.0   0.0   0.0
+Prismatic Barrier                5   0.0 |     0    0.0 |    0.0    0.0 |    0    0 |   0.0   0.0   0.0
+Shimmer                          5   0.0 |     0    0.0 |    0.0    0.0 |    0    0 |   0.0   0.0   0.0
+Healthstone                      1   1.0 |     0    0.0 |    0.0    0.0 |    0    0 |   0.0   0.0   0.0
+Melee                            0   0.0 |     0    1.0 |    0.0    0.1 |    0   33 |   0.0   0.0  -0.0
+Void Eruption                    0   0.0 |    13   13.3 |    5.9    5.9 |   31   30 |   0.7   0.7  -0.0
+Arcane Explosion                 0   0.3 |     0    0.3 |    0.0    0.0 |    0  100 |   0.0   0.0  -0.0
+Rune of Lingering                0   0.0 |    70  117.0 |    0.4    0.4 |    0    0 |   0.2   0.3  -0.1
+Rune of Unleashed Fire           0   0.0 |    12   24.0 |    5.5    5.5 |    0    0 |   0.4   0.9  -0.2
+Greater Pyroblast                0   0.0 |     2    3.7 |   58.2   56.9 |    0    0 |   0.8   1.4  -0.3
+Pyroblast                        0   0.0 |     0   16.7 |    0.0   17.5 |    0    0 |   0.0   1.9  -1.0
+Touch of the Magi                3   4.0 |     3    3.0 |  560.4  711.3 |    0    0 |  11.2  14.2  -1.6
+
+== Mage-Arcane 24460440 stack 60s ref0=29 ours=[('am', 29), ('ac', 34), ('ah', 45)] DPS ref 840k ours 674k ratio 0.80
+spell                        casts  ours |  hits   ours | nc hit   ours | crit ours |   k/s  ours  gap%
+Arcane Missiles                 13  12.7 |   591  441.3 |   15.0   14.4 |   34   34 | 207.8 150.7   6.8
+Meteorite                        0   0.0 |   849  403.0 |    6.1    6.4 |   30   34 | 110.6  59.2   6.1
+Arcane Barrage                  16  15.0 |    91   98.3 |   66.2   35.6 |   30   28 | 136.0  90.6   5.4
+Touch of the Magi                1   1.7 |    14    5.0 |  160.6   23.0 |    0    0 |  37.5   1.9   4.2
+Arcane Surge                     1   1.0 |    42   14.3 |   58.6   34.5 |    2   14 |  43.7   9.3   4.1
+Arcane Orb                       2   3.0 |   186  178.3 |   25.9   22.6 |   35   36 | 116.3  98.1   2.2
+Flamestrike                      0   0.0 |    57    0.0 |   15.8    0.0 |    0    0 |  15.0   0.0   1.8
+Arcane Blast                     5   6.3 |     5    6.0 |  100.2   69.4 |   20   22 |  10.1   8.7   0.2
+Acidbrood Scourge                0   0.0 |    65   50.7 |    6.3    6.1 |   23   38 |   8.5   7.2   0.2
+Greater Pyroblast                0   0.0 |     1    0.0 |   62.2    0.0 |    0    0 |   1.0   0.0   0.1
+Freightrunner's Flask            1   1.0 |     0    0.0 |    0.0    0.0 |    0    0 |   0.0   0.0   0.0
+Light's Potential                1   0.7 |     0    0.0 |    0.0    0.0 |    0    0 |   0.0   0.0   0.0
+Counterspell                     1   2.3 |     0    0.0 |    0.0    0.0 |    0    0 |   0.0   0.0   0.0
+Remove Curse                     0   1.0 |     0    0.0 |    0.0    0.0 |    0    0 |   0.0   0.0   0.0
+Prismatic Barrier                4   0.0 |     0    0.0 |    0.0    0.0 |    0    0 |   0.0   0.0   0.0
+Time Warp                        1   0.7 |     0    0.0 |    0.0    0.0 |    0    0 |   0.0   0.0   0.0
+Healthstone                      0   0.7 |     0    0.0 |    0.0    0.0 |    0    0 |   0.0   0.0   0.0
+Rune of Lingering                0   0.0 |    50   61.3 |    0.4    0.3 |    0    0 |   0.3   0.4  -0.0
+Rune of Unleashed Fire           0   0.0 |     8    9.3 |    5.5    5.5 |    0    0 |   0.7   0.9  -0.0
+Void Eruption                    0   0.0 |    80   88.3 |    4.7    4.6 |   38   38 |   8.7   9.6  -0.1
+Arcane Explosion                 0   1.3 |     0   12.0 |    0.0    4.8 |    0   44 |   0.0   1.4  -0.2
+Pyroblast                        0   0.0 |     0    7.7 |    0.0   18.8 |    0    0 |   0.0   2.4  -0.3
+Prismatic Bolt                   4   4.7 |    44   60.7 |  133.7  158.1 |   41   31 | 144.2 233.9 -10.7

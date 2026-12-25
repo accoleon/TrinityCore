@@ -1512,6 +1512,17 @@ void Guardian::UpdateAttackPowerAndDamage(bool ranged)
                 SetBonusDamage(int32(maximum * 1.74228f));
                 bonusAP = maximum * 1.82412f;
             }
+            // the other demons' shares of their warlock's spell power (SimulationCraft midnight warlock pet owner coefficients)
+            else if (GetEntry() == ENTRY_IMP)
+            {
+                SetBonusDamage(int32(maximum * 5.625f));
+                bonusAP = maximum * 2.8125f;
+            }
+            else if (GetEntry() == ENTRY_FELHUNTER || GetEntry() == ENTRY_VOIDWALKER || GetEntry() == ENTRY_SUCCUBUS)
+            {
+                SetBonusDamage(int32(maximum * 5.175f));
+                bonusAP = maximum * 2.565f;
+            }
             else
             {
                 SetBonusDamage(int32(maximum * 0.15f));

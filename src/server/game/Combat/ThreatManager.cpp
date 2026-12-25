@@ -536,6 +536,13 @@ void ThreatManager::TauntUpdate()
             pair.second->UpdateTauntState(ThreatReference::TauntState(ThreatReference::TAUNT_STATE_TAUNT + tauntStates.size() - it->second));
         else
             pair.second->UpdateTauntState();
+
+        // a taunter is not suppressed: an immune one is the victim from the taunt on, not from its next threat
+        if (pair.second->IsSuppressed() && !pair.second->ShouldBeSuppressed())
+        {
+            pair.second->_online = ThreatReference::ONLINE_STATE_ONLINE;
+            pair.second->HeapNotifyIncreased();
+        }
     }
 
     // taunt aura update also re-evaluates all suppressed states (retail behavior)

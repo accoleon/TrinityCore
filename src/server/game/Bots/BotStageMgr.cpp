@@ -1532,7 +1532,9 @@ bool BotStageMgr::StepClear(Lane& lane, BotStageAction const& action, uint32 /*t
             if (member->GetMap() != leader->GetMap() || !member->IsInWorld() || member->IsBeingTeleported() || BotCrossOrders::IsCrossing(member))
                 return false;
         std::string placed;
-        bool const ok = StageAfterBoss(leader, a.Cleared.back(), placed);
+        bool ok = a.PullsDone ? StageAfterPull(leader, a.PullsDone, placed) : StageAfterBoss(leader, a.Cleared.back(), placed);
+        for (uint64 const spawnId : a.Used)
+            ok = ok && ClickSpawn(leader, spawnId, placed);
         return finish(ok ? Result::Ok : Result::Fail, Trinity::StringFormat("; keystone +{} running, {}", challenge->GetLevel(), placed));
     }
 
@@ -1576,7 +1578,7 @@ bool BotStageMgr::StepClear(Lane& lane, BotStageAction const& action, uint32 /*t
             WorldStateMgr::SetValue(a.WorldStateId, a.WorldStateValue, false, leader->GetMap());
             lane.ClearReply += Trinity::StringFormat("; worldstate {} = {}", a.WorldStateId, WorldStateMgr::GetValue(a.WorldStateId, leader->GetMap()));
         }
-        if (a.Cleared.empty())
+        if (a.Cleared.empty() && !a.PullsDone)
             return finish(Result::Ok, Trinity::StringFormat("; {} members on map {} instance {}", a.Members.size(), leader->GetMapId(), leader->GetInstanceId()));
 
         // A keystone run begins with every boss alive: the run is registered here, its key goes in, and the bosses die when its clock runs.
@@ -1589,6 +1591,9 @@ bool BotStageMgr::StepClear(Lane& lane, BotStageAction const& action, uint32 /*t
             lane.ClearSinceMs = nowMs;
             return false;
         }
+
+        if (a.PullsDone)
+            return finish(Result::Fail, "; pulls_done needs a member with a keystone of the map");
 
         // The group stands at the entrance it would have walked from: its members take the entrance's quests there
         // before they are placed past the cleared bosses.
@@ -2514,6 +2519,116 @@ bool BotStageMgr::StageAfterBoss(Player* leader, uint32 encounter, std::string& 
     PlaceParty(lane, members, leader->GetMapId());
     reply += Trinity::StringFormat("; {} creature(s) of the route's pulls up to it killed; {} member(s) placed at {:.1f} {:.1f} {:.1f}, {} raised, cooldowns reset",
         killed, members.size(), lane.ClearX, lane.ClearY, lane.ClearZ, raised);
+    return true;
+}
+
+bool BotStageMgr::ClickSpawn(Player* leader, uint64 spawnId, std::string& reply)
+{
+    CreatureData const* const data = sObjectMgr->GetCreatureData(spawnId);
+    if (!data || data->mapId != leader->GetMapId())
+    {
+        reply += Trinity::StringFormat("; spawn {} is no creature of map {}", spawnId, leader->GetMapId());
+        return false;
+    }
+    leader->GetMap()->LoadGrid(data->spawnPoint.GetPositionX(), data->spawnPoint.GetPositionY());
+    Creature* const creature = leader->GetMap()->GetCreatureBySpawnId(spawnId);
+    if (!creature || !creature->IsAlive() || !creature->IsAIEnabled() || !creature->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK))
+    {
+        reply += Trinity::StringFormat("; spawn {} takes no click", spawnId);
+        return false;
+    }
+    creature->AI()->OnSpellClick(leader, true);
+    bool const taken = !creature->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK);
+    reply += Trinity::StringFormat("; {} {} (spawn {}) {}", creature->GetName(), creature->GetEntry(), spawnId, taken ? "used" : "clicked, still open");
+    return taken;
+}
+
+bool BotStageMgr::StageAfterPull(Player* leader, uint32 pull, std::string& reply) const
+{
+    InstanceMap* const map = leader && leader->IsInWorld() ? leader->GetMap()->ToInstanceMap() : nullptr;
+    InstanceScript* const script = map ? map->GetInstanceScript() : nullptr;
+    BotGuideRoute const* const guide = script ? GuideOf(map, leader) : nullptr;
+    if (!guide)
+    {
+        reply = "not in an instance with a script and a guide";
+        return false;
+    }
+    uint32 const difficulty = BotDungeonRoute::RunDifficulty(map->GetChallengeModeRun() != nullptr, uint32(map->GetDifficultyID()));
+    std::shared_ptr<BotDungeonRoute::Route const> const route = sBotDungeonMgr->RouteOf(map->GetId(), difficulty,
+        BotInstanceController::RouteOfGroup(leader->GetGroup(), map->GetId(), difficulty));
+    uint32 last = 0;
+    if (route)
+        for (BotDungeonRoute::Pull const& of : route->Pulls)
+            if (of.Number <= pull)
+                last = std::max(last, of.Number);
+    if (!last)
+    {
+        reply = Trinity::StringFormat("the route has no pull up to number {}", pull);
+        return false;
+    }
+    std::vector<Player*> const members = PartyOn(leader);
+    uint32 const raised = RaiseParty(members);
+    uint32 killed = 0;
+    std::vector<Position> places;
+    for (BotDungeonRoute::Pull const& of : route->Pulls)
+        for (uint64 const spawnId : of.Spawns)
+        {
+            CreatureData const* const data = of.Number <= pull ? sObjectMgr->GetCreatureData(spawnId) : nullptr;
+            if (!data)
+                continue;
+            if (of.Number == last)
+                places.push_back(data->spawnPoint);
+            map->LoadGrid(data->spawnPoint.GetPositionX(), data->spawnPoint.GetPositionY());
+            if (Creature* const creature = map->GetCreatureBySpawnId(spawnId); creature && creature->IsAlive())
+            {
+                creature->SetTappedBy(leader);
+                Unit::Kill(leader, creature, false);
+                ++killed;
+            }
+        }
+    if (places.empty())
+    {
+        reply = Trinity::StringFormat("pull {} of the route has no creature to stand at", last);
+        return false;
+    }
+    auto const clearYd = [&](Position const& place)
+    {
+        float least = std::numeric_limits<float>::max();
+        for (auto const& [spawnId, creature] : map->GetCreatureBySpawnIdStore())
+            if (creature && creature->IsInWorld() && creature->IsAlive() && creature->HasReactState(REACT_AGGRESSIVE)
+                && BotDungeonDetail::IsFightableHostile(leader, creature))
+                least = std::min(least, creature->GetExactDist(&place));
+        return least;
+    };
+    Position const& place = *std::ranges::max_element(places, {}, clearYd);
+    Lane lane;
+    lane.ClearPlaced = true;
+    lane.ClearX = place.GetPositionX();
+    lane.ClearY = place.GetPositionY();
+    lane.ClearZ = place.GetPositionZ();
+    lane.ClearO = place.GetOrientation();
+    std::vector<GuideKill> const kills = GuideKills(*guide, script);
+    auto const next = std::ranges::find_if(kills, [&](GuideKill const& kill) { return script->GetBossState(kill.BossId) != DONE; });
+    if (Group const* const group = leader->GetGroup(); group && next != kills.end())
+    {
+        // The order's walk is done up to the waypoint nearest to the party.
+        uint32 waypoint = 0;
+        if (std::vector<BotGuideStep> const* const path = guide->PathAt(next->Order))
+        {
+            float nearest = std::numeric_limits<float>::max();
+            for (std::size_t i = 0; i < path->size(); ++i)
+                if (float const yd = place.GetExactDist2d((*path)[i].WorldX, (*path)[i].WorldY); yd < nearest)
+                {
+                    nearest = yd;
+                    waypoint = uint32(i);
+                }
+        }
+        sBotDungeonMgr->SetStagedGuideStart(group->GetGUID(), map->GetInstanceId(), next->Order, waypoint);
+        reply = Trinity::StringFormat("the guided run starts at order {} path waypoint {}; ", next->Order, waypoint);
+    }
+    PlaceParty(lane, members, leader->GetMapId());
+    reply += Trinity::StringFormat("{} creature(s) of the route's pulls up to {} killed; {} member(s) placed at {:.1f} {:.1f} {:.1f}, {:.1f} yd from the next creature, {} raised, cooldowns reset",
+        killed, last, members.size(), lane.ClearX, lane.ClearY, lane.ClearZ, clearYd(place), raised);
     return true;
 }
 

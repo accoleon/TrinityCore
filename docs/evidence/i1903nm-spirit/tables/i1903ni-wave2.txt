@@ -1,0 +1,23 @@
+blood 9 clock 1121 first 162 pull 193 end 393 window 231 (0.76) others 354 | Spirit - [(11000593, 20)] | deaths [('Gouglorwa', 335, 1235129, 241812)] | slam hits 1 | heals cancelled 0 | stand_cut 0
+blood 14 clock 871 first 140 pull 169 end 360 window 220 (0.72) others 358 | Spirit - [(11000593, 52)] | deaths [] | slam hits 0 | heals cancelled 0 | stand_cut 0
+blood 19 clock 623 first 164 pull 252 end 447 window 283 (0.93) others 94 | Spirit - [(11000593, 20)] | deaths [('Gelveinwc', 201, 0, 241816)] | slam hits 0 | heals cancelled 0 | stand_cut 0
+blood 24 clock 375 first 132 pull 167 end 356 window 224 (0.74) others 356 | Spirit - [(11000593, 46)] | deaths [] | slam hits 0 | heals cancelled 0 | stand_cut 0
+log-23320902 10 clock 1067 first 112 pull 125 end 416 window 304 (1.36) others 175 | Spirit [('Creature-0-1-2825-0-245855-00000000C8', 20, 119)] [(11000593, 20)] | deaths [('Flarideisva', 141, 1234681, 241812)] | slam hits 0 | heals cancelled 21 | stand_cut 0
+log-23320902 15 clock 820 first 110 pull 120 end 339 window 229 (1.03) others 145 | Spirit - [(11000593, 22)] | deaths [] | slam hits 0 | heals cancelled 14 | stand_cut 0
+log-23320902 20 clock 571 first 102 pull 129 end 354 window 252 (1.13) others 84 | Spirit [('Creature-0-1-2825-0-245855-00000000C8', 22, 116)] [(11000593, 22)] | deaths [] | slam hits 0 | heals cancelled 7 | stand_cut 0
+log-23351536 11 clock 1015 first 178 pull 260 end 479 window 301 (1.09) others 135 | Spirit - [] | deaths [] | slam hits 0 | heals cancelled 4 | stand_cut 0
+log-23351536 16 clock 767 first 162 pull 192 end 414 window 252 (0.92) others 377 | Spirit - [] | deaths [] | slam hits 0 | heals cancelled 3 | stand_cut 0
+log-23351536 21 clock 519 first 138 pull 232 end 452 window 315 (1.15) others 436 | Spirit - [] | deaths [('Shaebraethtc', 158, 1241214, 241814)] | slam hits 0 | heals cancelled 2 | stand_cut 0
+log-24460440 12 clock 973 first 169 pull 214 end 448 window 279 (1.05) others 377 | Spirit [('Creature-0-1-2825-0-245855-00000000C8', 102, 185)] [(11000593, 102)] | deaths [] | slam hits 0 | heals cancelled 0 | stand_cut 0
+log-24460440 17 clock 726 first 235 pull 280 end 514 window 279 (1.05) others 494 | Spirit - [(11000565, 72), (11000593, 165)] | deaths [] | slam hits 0 | heals cancelled 0 | stand_cut 0
+log-24460440 22 clock 478 first 195 pull 229 end 476 window 281 (1.06) others 583 | Spirit [('Creature-0-1-2825-0-245855-00000000C8', 97, 205)] [(11000565, 11), (11000593, 98)] | deaths [('Chavleikuc', 438, 1235125, 241812)] | slam hits 0 | heals cancelled 0 | stand_cut 0
+log-24953478 13 clock 922 first 99 pull 154 end 350 window 251 (1.14) others 155 | Spirit [('Creature-0-1-2825-0-245855-00000000C8', 26, 147)] [(11000593, 26)] | deaths [] | slam hits 0 | heals cancelled 0 | stand_cut 0
+log-24953478 18 clock 674 first 104 pull 125 end 330 window 226 (1.02) others 245 | Spirit - [(11000593, 19)] | deaths [] | slam hits 0 | heals cancelled 0 | stand_cut 0
+log-24953478 23 clock 426 first 78 pull 137 end 359 window 280 (1.27) others 111 | Spirit [('Creature-0-1-2825-0-245855-00000000C8', 22, 117)] [(11000593, 23)] | deaths [] | slam hits 0 | heals cancelled 0 | stand_cut 0
+
+blood keys 4 window over log median 0.75 worst 0.93 deaths 2 keys with a Spirit 0
+log-23320902 keys 3 window over log median 1.13 worst 1.36 deaths 1 keys with a Spirit 2
+log-23351536 keys 3 window over log median 1.09 worst 1.15 deaths 1 keys with a Spirit 0
+log-24460440 keys 3 window over log median 1.05 worst 1.06 deaths 1 keys with a Spirit 2
+log-24953478 keys 3 window over log median 1.14 worst 1.27 deaths 0 keys with a Spirit 2
+keys done 16 without a death 11

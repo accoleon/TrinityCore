@@ -1,0 +1,27 @@
+21:49:59 rev ok: i1903ng runs 9c78aca96b9d (its tree HEAD)
+21:50:00 host load 11.8, longest world tick not measured yet
+21:50:02 staging 18 parties
+21:51:57 aa +20: server stopped at 15 s, forces 0/0, bosses 0
+21:51:57 ab +20: server stopped at 0 s, forces 0/0, bosses 0
+21:51:57 ac +20: server stopped at 33 s, forces 0/0, bosses 0
+21:51:57 ad +20: server stopped at 8 s, forces 0/0, bosses 0
+21:51:57 ae +20: server stopped at 0 s, forces 0/0, bosses 0
+21:51:57 af +20: server stopped at 1 s, forces 0/0, bosses 0
+21:51:57 ag +20: server stopped at 16 s, forces 0/0, bosses 0
+21:51:57 ai +20: server stopped at 9 s, forces 0/0, bosses 0
+21:51:57 aj +20: server stopped at 12 s, forces 0/0, bosses 0
+21:51:57 ak +20: server stopped at 0 s, forces 0/0, bosses 0
+21:51:57 al +20: server stopped at 36 s, forces 0/0, bosses 0
+21:51:57 am +20: server stopped at 1 s, forces 0/0, bosses 0
+21:51:57 an +20: server stopped at -0 s, forces 0/0, bosses 0
+21:51:57 ap +20: server stopped at 16 s, forces 0/0, bosses 0
+21:51:57 aq +20: server stopped at 9 s, forces 0/0, bosses 0
+21:51:57 ar +20: server stopped at 33 s, forces 0/0, bosses 0
+21:51:57 SERVER STOPPED: the server stopped (a crash or a restart): its last row is of 2026-12-24 21:51:33 PST, a new server started 2026-12-24 21:51:48 PST
+21:52:02 saving the archive and the logs
+21:52:02 saved to /home/accoleon/wowmidnight-runtime/evidence/i1903ng
+coredumpctl list:
+TIME                            PID  UID  GID SIG     COREFILE EXE                          SIZE
+Thu 2026-12-24 21:51:47 PST 1602944 1000 1000 SIGSEGV present  /usr/local/bin/worldserver 856.2M
+mplus-run: the set is not whole: the server stopped (a crash or a restart): its last row is of 2026-12-24 21:51:33 PST, a new server started 2026-12-24 21:51:48 PST
+next: tools/mplus-run/mplus-run report /home/accoleon/wowmidnight-runtime/evidence/i1903ng/bots-events.sqlite.zst --dungeon den-of-nalorakk --out /home/accoleon/wowmidnight-runtime/evidence/i1903ng/report

@@ -1,0 +1,66 @@
+## aa chain 9010 pack 15 begin 7.8 stand 30.2 | priority [(30.4, 241814, 3), (37.2, 241814, 3), (37.4, 241808, 10), (39.2, 245855, 4), (39.7, 245855, 6), (41.7, 241814, 3)]
+   chain: 7.8:begin 12.4:draw 18.0:draw 22.9:draw 29.6:to_place 30.2:stand 38.2:gathered 39.5:begin#9070 60.4:draw#9070 63.9:draw#9070 72.4:draw#9070 80.7:stand#9070 84.2:collapsed#9070 84.2:gathered#9070
+   results: {'begin': 2, 'stand_plan': 2, 'target': 17, 'draw': 6, 'draw_failed': 1, 'to_place': 1, 'regroup': 2, 'stand_clear': 2, 'stand': 2, 'collapse_begin': 2, 'collapse_bound': 1, 'gathered': 2, 'place_dropped': 1, 'stand_patrol': 1, 'member_wait': 14, 'party_approach': 33, 'collapsed': 1}
+   window 30.3 opened w 1 id 5 open# 1 | near 3 of 11 far 46 moving True
+   window 102.7 opened w 2 id 9 open# 1 | near 22 of 25 far 31 moving True
+   window 108.3 again w 2 id 9 open# 1 | near 23 of 26 far 42 moving False
+   near/fighting: 12:0/2m 14:2/2m 17:1/2m 19:0/4m 21:2/3m 23:0/3m 25:1/8m 27:0/8m 29:0/10m 31:3/11m 33:3/13 35:5/14 37:5/14 39:11/14 41:2/14m 43:0/14m 45:0/14m 47:0/12m 49:1/12 51:7/12m 53:7/12 56:9/12 58:10/12 60:10/12 62:5/15m 64:0/14m 66:0/19m 68:0/19m 70:5/18m 72:0/18m 74:5/21m 76:2/21m 78:17/22m 80:2/22m 82:16/22m 84:18/22m 86:21/22m 88:21/22m 90:21/22 92:21/22 94:21/22 96:21/22 98:21/23m 100:21/24m 103:22/25m 105:22/25m 107:23/26m
+## af chain 9010 pack 15 begin 7.7 stand 34.5 | priority [(35.0, 241814, 3), (38.0, 241814, 3), (41.5, 241808, 9), (50.1, 241814, 11), (77.2, 241814, 12)]
+   chain: 7.7:begin 11.8:draw 17.2:draw 25.7:draw 33.8:to_place 34.5:stand 42.6:gathered 84.3:begin#9070 93.0:draw#9070 104.0:draw#9070 108.9:stand#9070
+   results: {'begin': 2, 'stand_plan': 2, 'target': 8, 'draw': 5, 'draw_failed': 1, 'to_place': 1, 'regroup': 2, 'stand_clear': 2, 'stand': 2, 'collapse_begin': 2, 'member_to_puller': 1, 'collapse_bound': 1, 'gathered': 1, 'place_dropped': 1, 'stand_patrol': 1, 'member_wait': 16, 'party_approach': 31}
+   window 34.8 opened w 1 id 5 open# 1 | near 3 of 13 far 59 moving True
+   near/fighting: 12:0/2m 14:1/2m 16:0/2m 18:0/4m 20:1/4m 22:1/3m 24:0/3m 26:0/8m 28:0/7m 30:0/7m 32:0/7m 34:2/13m 36:2/13 38:3/13 40:5/13 42:9/13 44:10/13 47:12/13 49:13/13 51:11/11 53:11/12m 55:11/12m 57:11/12m 59:11/12m 61:11/12m 63:5/12 65:10/12 67:11/13 69:12/13 71:12/13 73:13/13 75:13/13 77:12/12 79:12/12m 81:11/12 84:11/11 85:7/11m 88:6/9m 90:0/7m 92:0/6m 94:0/7m 96:0/6m 98:0/10m 100:5/10m 102:5/8m 104:0/8m 106:0/11m 108:3/10m
+## ak chain 9010 pack 15 begin 7.8 stand 33.6 | priority [(33.9, 241814, 3), (39.9, 241808, 9), (72.1, 245855, 1)]
+   chain: 7.8:begin 12.4:draw 18.0:draw 25.0:draw 32.9:to_place 33.6:stand 41.7:gathered 42.0:begin#9070 60.4:draw#9070 68.2:joined#9070 70.0:draw#9070 74.6:stand#9070 82.7:gathered#9070
+   results: {'begin': 2, 'stand_plan': 2, 'target': 12, 'draw': 5, 'draw_failed': 1, 'to_place': 1, 'regroup': 2, 'stand_clear': 2, 'stand': 2, 'collapse_begin': 2, 'member_to_puller': 2, 'collapse_bound': 2, 'gathered': 2, 'place_dropped': 1, 'stand_patrol': 1, 'member_wait': 12, 'party_approach': 28, 'joined': 1}
+   window 33.7 opened w 1 id 5 open# 1 | near 2 of 11 far 45 moving True
+   window 95.4 opened w 2 id 9 open# 1 | near 22 of 24 far 33 moving True
+   near/fighting: 12:0/2m 14:2/2m 16:1/2m 19:0/4m 21:0/3m 23:0/3m 25:0/3m 27:0/8m 29:0/8m 31:0/8m 33:0/11m 35:3/11m 37:3/11m 39:5/14m 41:10/14m 43:3/14m 45:0/13m 47:0/13m 49:0/13m 51:0/12 53:7/12 56:8/13 58:8/12 60:9/11 62:7/14m 64:0/13m 66:0/18m 68:5/18m 70:0/18m 72:0/21m 74:2/18m 76:3/19m 78:4/20 80:4/22 82:8/22 84:8/21m 86:17/21m 88:18/22m 90:21/24m 92:20/24m 94:22/24m 96:22/24m 98:23/24 101:23/24 103:23/25m 105:23/24m 107:19/24m 109:18/23
+## ab chain 10010 pack 18 begin 8.0 stand 44.1 | priority [(42.7, 245855, 5), (81.4, 241808, 12), (97.5, 241808, 7)]
+   chain: 8.0:begin 12.1:draw 13.2:draw 14.2:draw 16.3:draw 17.3:draw 17.9:draw 18.3:draw 36.1:draw 41.6:draw 42.7:draw 42.7:to_place 44.1:stand 47.3:collapsed 47.3:gathered 106.5:begin#10100
+   results: {'begin': 2, 'stand_plan': 2, 'target': 17, 'draw': 10, 'pack_drawn': 2, 'defer': 1, 'to_place': 1, 'regroup': 1, 'member_wait': 8, 'stand_clear': 1, 'stand': 1, 'collapse_begin': 1, 'collapsed': 1, 'gathered': 1, 'place_dropped': 1, 'stand_patrol': 1, 'party_approach': 3}
+   window 42.8 opened w 1 id 8 open# 1 | near 8 of 18 far 40 moving True
+   near/fighting: 12:0/2m 14:0/5m 16:0/6m 18:0/9m 20:2/11 22:2/11m 24:1/11m 26:0/11m 28:0/11m 31:0/11m 33:0/11m 35:0/10m 37:0/16m 39:4/16m 41:5/16m 43:5/18m 45:14/18 47:8/19m 49:18/19m 51:19/19 53:18/18 55:16/16 57:16/16 59:14/14 61:14/14 63:13/13m 65:13/13 67:13/13 70:13/13 72:13/13 74:14/14m 76:14/14 78:14/14 80:13/13m 82:12/12 84:12/12 86:12/12 88:12/12 90:11/11 92:8/8m 94:7/7 96:7/7 98:6/6 100:5/5 102:2/2
+## ag chain 10010 pack 18 begin 7.9 stand 31.7 | priority [(21.7, 245855, 3), (69.0, 241814, 13), (77.0, 241808, 12)]
+   chain: 7.9:begin 12.1:draw 13.2:draw 14.2:draw 17.2:draw 17.7:draw 18.2:draw 19.3:draw 20.3:draw 21.3:draw 30.8:draw 30.9:to_place 31.7:stand 36.1:collapsed 36.1:gathered 90.7:begin#10100 109.2:draw#10100
+   results: {'begin': 2, 'stand_plan': 2, 'target': 19, 'draw': 11, 'pack_drawn': 2, 'defer': 2, 'to_place': 1, 'regroup': 1, 'stand_clear': 1, 'stand': 1, 'collapse_begin': 1, 'collapsed': 1, 'gathered': 1, 'place_dropped': 1, 'stand_patrol': 1, 'member_wait': 12, 'follow_held': 1, 'follow_free': 1, 'party_approach': 24, 'member_to_puller': 1}
+   window 21.8 opened w 1 id 8 open# 1 | near 4 of 13 far 51 moving True
+   near/fighting: 12:0/2m 14:0/4m 16:0/6m 18:0/9m 20:1/12m 22:4/13m 24:5/13m 26:8/14m 28:4/14m 30:0/14m 32:2/19 35:11/18m 37:15/18 39:16/18 41:16/16 43:16/16 45:16/16 47:16/16 49:15/15 51:14/15m 53:15/15 55:15/15m 57:14/14m 59:13/14 61:14/14 63:14/14 65:14/14 67:14/14 70:13/13 72:13/13 74:13/13 76:13/13 78:12/12 80:12/12 82:11/11 84:11/11 86:11/11 88:11/11 90:11/11m 92:10/10m 94:0/9m 96:8/8m 98:0/8m 100:0/8m 102:0/10m 104:2/9m 106:3/8m 108:0/8m
+## al chain 10010 pack 18 begin 8.1 stand 30.5 | priority [(22.9, 245855, 4), (69.6, 241808, 13), (72.6, 241814, 13), (77.7, 241816, 12)]
+   chain: 8.1:begin 12.2:draw 13.2:draw 14.2:draw 17.2:draw 17.8:draw 18.2:draw 19.2:draw 20.1:draw 21.1:draw 27.8:draw 27.9:to_place 30.5:stand 35.7:collapsed 35.7:gathered
+   results: {'begin': 1, 'stand_plan': 1, 'target': 12, 'draw': 10, 'pack_drawn': 2, 'to_place': 1, 'regroup': 1, 'stand_clear': 1, 'stand': 1, 'collapse_begin': 1, 'collapsed': 1, 'gathered': 1}
+   window 22.9 opened w 1 id 8 open# 1 | near 3 of 13 far 43 moving True
+   near/fighting: 12:0/2m 14:0/5m 16:0/6m 18:1/9m 20:1/12m 22:3/13m 25:2/13m 27:0/14m 29:5/15m 31:5/18 33:8/18m 35:12/19m 37:16/19m 39:16/19m 41:16/18 43:15/17 45:16/17 47:14/16m 49:14/15m 51:14/15 53:15/16m 55:16/16m 58:15/15 60:15/15 62:15/15 64:15/15 66:15/15 68:14/14 70:13/13 72:13/13 74:13/13 76:13/13 78:12/12 80:12/12 82:12/12 84:12/12 86:12/12 88:11/11 90:10/10
+## ac chain 11010 pack 15 begin 7.3 stand 46.2 | priority [(46.4, 245855, 8), (99.2, 241814, 9), (107.7, 241813, 5)]
+   chain: 7.3:begin 15.1:draw 23.1:draw 31.1:draw 44.3:to_place 46.2:stand 50.0:collapsed 50.0:gathered
+   results: {'begin': 1, 'stand_plan': 1, 'target': 6, 'draw': 3, 'ring_failed': 3, 'ring': 1, 'member_to_puller': 2, 'to_place': 1, 'regroup': 1, 'stand_clear': 1, 'stand': 1, 'collapse_begin': 1, 'collapsed': 1, 'gathered': 1}
+   window 46.3 opened w 1 id 5 open# 1 | near 8 of 15 far 38 moving True
+   near/fighting: 16:0/2 18:0/2m 20:1/4m 22:0/4 24:2/6m 26:2/6m 28:0/6m 30:0/6m 32:0/11m 34:0/10m 36:0/8m 38:2/8m 40:3/13m 42:7/14m 44:1/15m 46:8/15m 48:9/15 50:14/16m 52:15/16m 54:15/16 56:14/15m 58:15/15 60:15/15 62:13/13 65:13/13 67:8/13 69:13/13 71:13/13 73:13/13 75:13/13 77:13/14m 79:13/14m 81:12/14m 83:12/14 85:12/13 87:13/13 89:13/13 91:13/13 93:12/12m 96:11/11 98:11/11 100:9/9m 102:8/8 104:7/7 106:7/7
+## ah chain 11010 pack 15 begin 7.2 stand 41.9 | priority [(40.9, 245855, 3)]
+   chain: 7.2:begin 14.9:draw 22.9:draw 31.4:draw 39.4:draw 39.4:to_place 41.9:stand 47.4:collapsed 47.4:gathered
+   results: {'begin': 1, 'stand_plan': 1, 'target': 7, 'draw': 4, 'ring': 1, 'draw_failed': 2, 'to_place': 1, 'regroup': 1, 'stand_clear': 1, 'stand': 1, 'collapse_begin': 1, 'collapsed': 1, 'gathered': 1}
+   window 40.9 opened w 1 id 5 open# 1 | near 2 of 15 far 57 moving True
+   near/fighting: 15:0/2m 17:0/2m 19:0/2m 21:0/4m 23:1/6 25:2/6m 27:3/6m 29:0/6m 31:0/6m 33:0/8m 35:0/5m 37:0/5m 39:0/14m 42:2/15m 44:3/15m 46:3/16m 48:14/16m 50:15/16 52:15/16 54:14/15 56:14/15m 58:14/14 60:13/13 62:13/13 64:13/13 66:13/13 68:13/13 70:13/13 72:14/14 74:14/14 76:13/13 78:12/13m 80:12/13 82:13/13m 85:13/13 87:13/13 89:13/13 91:13/13 93:13/13 95:13/13 97:13/13 99:14/14 101:14/14m
+## am chain 11010 pack 15 begin 7.4 stand 42.9 | priority [(33.9, 245855, 6)]
+   chain: 7.4:begin 15.1:draw 23.1:draw 29.1:joined 29.4:joined 31.2:draw 39.2:to_place 42.9:stand 50.9:gathered
+   results: {'begin': 1, 'stand_plan': 1, 'target': 6, 'draw': 3, 'member_to_puller': 4, 'ring': 1, 'joined': 2, 'to_place': 1, 'regroup': 1, 'stand_clear': 1, 'stand': 1, 'collapse_begin': 1, 'collapse_bound': 1, 'gathered': 1}
+   window 34.0 opened w 1 id 5 open# 1 | near 5 of 8 far 22 moving True
+   near/fighting: 16:0/2 18:0/2m 20:0/4m 22:0/4m 24:1/6m 26:1/6m 28:0/6m 30:0/2m 32:0/8m 34:5/8m 36:5/8m 38:4/9m 40:6/15m 42:7/16m 44:7/17m 46:7/17m 48:8/16m 50:10/16m 52:15/16m 55:15/16 57:16/17 59:16/17 61:15/15 63:14/16m 65:15/16m 67:15/15m 69:13/14 71:14/15 73:14/15 75:14/15 77:14/15 79:14/15 82:14/15 84:14/15 86:14/15 88:15/16m 90:15/16m 92:15/16m 94:15/16m 96:16/16m 98:14/15m 100:13/15m 102:12/15m
+## ad chain 12010 pack 16 begin 8.5 stand 32.8 | priority [(18.6, 245855, 3), (101.6, 241814, 12)]
+   chain: 8.5:begin 10.3:draw 15.8:draw 16.1:joined 21.3:draw 29.3:draw 30.1:to_place 32.8:stand 40.8:gathered 109.2:begin#12080
+   results: {'begin': 2, 'stand_plan': 2, 'target': 11, 'draw': 4, 'joined': 1, 'member_to_puller': 2, 'to_place': 1, 'regroup': 1, 'stand_clear': 1, 'stand': 1, 'collapse_begin': 1, 'stand_in_ground': 1, 'collapse_bound': 1, 'gathered': 1, 'place_dropped': 1, 'stand_patrol': 1, 'member_wait': 4}
+   window 18.8 opened w 1 id 5 open# 1 | near 3 of 5 far 27 moving True
+   window 35.9 opened w 2 id 5 open# 1 | near 8 of 16 far 59 moving True
+   near/fighting: 11:0/1m 13:0/3m 15:1/3m 17:0/5m 19:3/5m 21:0/5m 23:0/11m 25:4/11m 27:1/10m 29:0/9m 31:0/15m 33:2/15m 35:3/15m 37:7/15m 39:10/14m 41:11/14m 43:13/15 45:14/15 47:15/16m 49:14/16m 52:15/15m 54:15/15 56:15/15 58:15/15m 60:15/15 62:15/15 64:15/15 66:15/15 68:15/15 70:15/15 72:15/15 74:16/16m 76:15/16m 78:14/16m 80:16/16m 82:15/16m 84:16/16 86:15/15 88:15/15 90:15/15 92:15/15
+## ai chain 12010 pack 16 begin 8.1 stand 39.0 | priority [(39.2, 241814, 3), (45.3, 241808, 9), (62.8, 241814, 13), (100.1, 241808, 9)]
+   chain: 8.1:begin 10.5:draw 22.6:draw 30.5:draw 38.4:to_place 39.0:stand 47.1:gathered
+   results: {'begin': 1, 'stand_plan': 1, 'target': 6, 'draw': 3, 'draw_failed': 1, 'to_place': 1, 'regroup': 1, 'stand_clear': 1, 'stand': 1, 'collapse_begin': 1, 'collapse_bound': 1, 'gathered': 1}
+   window 39.1 opened w 1 id 5 open# 1 | near 2 of 11 far 57 moving False
+   window 56.1 opened w 2 id 5 open# 1 | near 15 of 15 far 5 moving False
+   near/fighting: 11:0/1m 13:0/3m 15:0/3m 17:1/3m 19:0/3m 21:0/3m 23:0/5m 25:0/4m 27:0/4m 29:0/4m 31:0/9m 33:0/8m 35:0/8m 37:0/10m 40:2/11 42:2/13m 44:3/13m 46:9/15m 48:10/15m 50:12/15 52:12/15 54:14/15 56:15/15 58:15/15 60:15/16 62:14/15 64:13/14 66:13/14 68:13/14 70:14/14m 72:14/14 74:14/14 76:14/14 78:14/14 81:14/14m 83:14/14 85:14/14 87:14/14 89:14/14 91:13/14 93:13/14m 95:13/14 97:14/14
+## an chain 12010 pack 16 begin 7.8 stand 36.5 | priority [(37.0, 241814, 3), (42.5, 241808, 9), (63.7, 241814, 14), (74.7, 241814, 13), (80.7, 241814, 14)]
+   chain: 7.8:begin 10.2:draw 19.0:draw 28.0:draw 36.0:to_place 36.5:stand 44.6:gathered
+   results: {'begin': 1, 'stand_plan': 1, 'target': 8, 'draw': 3, 'member_to_puller': 2, 'draw_failed': 1, 'to_place': 1, 'regroup': 1, 'stand_clear': 1, 'stand': 1, 'collapse_begin': 1, 'collapse_bound': 1, 'gathered': 1}
+   window 36.7 opened w 1 id 5 open# 1 | near 2 of 11 far 45 moving False
+   window 53.6 opened w 2 id 5 open# 1 | near 16 of 16 far 6 moving False
+   near/fighting: 10:0/1m 12:0/3m 14:2/3m 17:1/3m 19:0/3m 21:0/5m 23:0/5m 25:0/4m 27:0/4m 29:0/9m 31:1/9m 33:0/9m 35:0/12m 37:2/11 39:3/13m 41:5/15m 43:10/15m 45:10/16 47:11/16 49:14/16 51:16/16 53:16/16 56:16/16m 58:16/16 60:16/16 62:15/15 64:14/14 66:14/14 68:14/14 70:14/14 72:14/14 74:14/14m 76:12/14 78:13/14 80:12/14m 82:13/14 84:13/14 86:14/14 88:14/14 90:14/14 93:14/14 95:14/14

@@ -1,0 +1,33 @@
+route blood inst 1 clock 1829 first 204 pull 247 end 449 to_pull 43 fight 202 window 245 others 294 deaths 0
+route blood inst 2 clock 1829 first 214 pull 318 end 507 to_pull 104 fight 189 window 293 others 16 deaths 0
+route blood inst 3 clock 1829 first 190 pull 214 end 413 to_pull 24 fight 199 window 223 others 381 deaths 0
+route blood inst 4 clock 1829 first 178 pull 211 end 407 to_pull 33 fight 196 window 229 others 336 deaths 0
+route blood inst 5 clock 1829 first 204 pull 244 end 435 to_pull 40 fight 191 window 231 others 276 deaths 0
+route blood inst 6 clock 1829 first 167 pull 202 end 405 to_pull 35 fight 202 window 238 others 348 deaths 0
+route blood inst 7 clock 1829 first 204 pull 273 end 463 to_pull 69 fight 190 window 259 others 80 deaths 0
+route blood inst 8 clock 1829 first 202 pull 236 end 430 to_pull 34 fight 195 window 228 others 378 deaths 0
+route blood inst 9 clock 1829 first 225 pull 340 end 523 to_pull 114 fight 183 window 298 others 0.0 deaths 0
+route blood inst 10 clock 1829 first 212 pull 244 end 435 to_pull 33 fight 190 window 223 others 362 deaths 0
+route blood inst 11 clock 1829 first 173 pull 205 end 398 to_pull 32 fight 193 window 226 others 424 deaths 0
+route blood inst 12 clock 1829 first 207 pull 273 end 467 to_pull 65 fight 194 window 259 others 0 deaths 0
+route blood inst 13 clock 1829 first 167 pull 267 end 455 to_pull 100 fight 188 window 288 others 0 deaths 0
+route blood inst 14 clock 1829 first 165 pull 207 end 404 to_pull 42 fight 196 window 238 others 287 deaths 0
+
+blood: window median 238.0 (log 304, 0.78) worst 298; others median 290.5 (log 808, 0.36); deaths 0; keys 14
+route log-23320902 inst 4 clock 2022 first None pull 1495 end 1752 to_pull None fight 256 window None others 4 deaths 0
+route log-23320902 inst 9 clock 2006 first 510 pull 613 end 838 to_pull 103 fight 224 window 328 others 1 deaths 0
+route log-23320902 inst 14 clock 2022 first 702 pull 720 end 955 to_pull 18 fight 235 window 253 others 190 deaths 0
+route log-23351536 inst 2 clock 2007 first 290 pull 451 end 649 to_pull 161 fight 198 window 359 others 3 deaths 1
+route log-23351536 inst 7 clock 2007 first 587 pull 746 end 995 to_pull 159 fight 250 window 408 others 6 deaths 2
+route log-23351536 inst 12 clock 2006 first 496 pull 611 end 906 to_pull 115 fight 295 window 409 others 75 deaths 1
+route log-24460440 inst 3 clock 2010 first 314 pull 363 end 611 to_pull 50 fight 248 window 297 others 382 deaths 0
+route log-24460440 inst 8 clock 2003 first 117 pull 608 end 853 to_pull 491 fight 245 window 737 others 317 deaths 5
+route log-24460440 inst 13 clock 2017 first 331 pull 376 end 622 to_pull 45 fight 246 window 291 others 471 deaths 1
+route log-24953478 inst 1 clock 2023 first 503 pull 521 end 751 to_pull 18 fight 230 window 248 others 305 deaths 0
+route log-24953478 inst 6 clock 2014 first 279 pull 325 end 540 to_pull 46 fight 215 window 261 others 215 deaths 0
+route log-24953478 inst 11 clock 2015 first 331 pull 525 end 755 to_pull 195 fight 230 window 424 others 74 deaths 0
+
+log-23320902: window median 290.5 (log 223, 1.30) worst 328; others median 4 (log 155, 0.03); deaths 0; keys 3
+log-23351536: window median 408 (log 275, 1.48) worst 409; others median 6 (log 595, 0.01); deaths 4; keys 3
+log-24460440: window median 297 (log 265, 1.12) worst 737; others median 382 (log 484, 0.79); deaths 6; keys 3
+log-24953478: window median 261 (log 221, 1.18) worst 424; others median 215 (log 295, 0.73); deaths 0; keys 3

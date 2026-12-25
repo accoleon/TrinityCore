@@ -1,0 +1,24 @@
+replayed against logged chance, fresh: median difference 0.0 mean |diff| 0.0
+beside 0.0 0.0
+
+| key | route | result | deaths seen | expected before | after | seconds added | finish before | after (limit 1920) |
+|---|---|---|---|---|---|---|---|---|
+| i1903ma 8 | blood | in_time | 0 | 1.99 | 0.69 | 98 | 1645 | 1743 |
+| i1903ma 1 | blood | unfinished | 9 | 1.67 | 0.66 | 140 | 2179 | 2319 |
+| i1903ma 2 | log-26019547 | unfinished | 6 | 0.43 | 0.30 | 28 | 2104 | 2132 |
+| i1903ma 14 | log-27263458 | unfinished | 3 | 0.60 | 0.57 | 28 | 1776 | 1804 |
+| i1903ma 5 | log-27177711 | unfinished | 1 | 0.78 | 0.69 | 40 | 1645 | 1685 |
+| i1903ma 11 | log-26976463 | unfinished | 8 | 0.75 | 0.75 | 0 | 2014 | 2014 |
+| i1903ma 4 | log-26976463 | unfinished | 11 | 0.57 | 0.52 | 15 | 2230 | 2245 |
+| i1903ma 7 | log-27263458 | unfinished | 6 | 0.76 | 0.76 | 0 | 1807 | 1807 |
+| i1903ma 13 | log-27217303 | unfinished | 3 | 0.74 | 0.74 | 0 | 1778 | 1778 |
+| i1903ma 9 | log-26019547 | unfinished | 5 | 0.65 | 0.38 | 23 | 2091 | 2114 |
+| i1903ma 12 | log-27177711 | unfinished | 1 | 0.99 | 0.99 | 0 | 1712 | 1712 |
+| i1903ma 10 | log-26582959 | unfinished | 6 | 0.40 | 0.26 | 26 | 2004 | 2030 |
+| i1903ma 6 | log-27217303 | unfinished | 4 | 0.81 | 0.81 | 0 | 1805 | 1805 |
+| i1903ma 3 | log-26582959 | unfinished | 6 | 0.58 | 0.33 | 22 | 2084 | 2106 |
+| i1903lq7 4 | blood | in_time | 3 | 2.23 | 1.45 | 200 | 1809 | 2009 |
+| i1903lq7 2 | blood | in_time | 1 | 2.93 | 1.55 | 60 | 1781 | 1841 |
+| i1903lq7 1 | blood | in_time | 2 | 1.61 | 0.66 | 52 | 1647 | 1699 |
+| i1903lq7 3 | blood | in_time | 2 | 1.98 | 1.00 | 133 | 1652 | 1785 |
+Counter({('i1903ma', 'whole'): 41, ('i1903ma', 'no_spare'): 25, ('i1903lq7', 'wait'): 17, ('i1903lq7', 'whole'): 9, ('i1903ma', 'wait'): 8, ('i1903ma', 'cut'): 6, ('i1903lq7', 'join'): 5, ('i1903ma', 'head'): 3, ('i1903lq7', 'no_spare'): 3, ('i1903ma', 'join'): 2, ('i1903lq7', 'cut'): 2, ('i1903lq7', 'linked'): 1})

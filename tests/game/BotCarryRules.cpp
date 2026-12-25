@@ -174,6 +174,12 @@ TEST_CASE("Carry rules: no boss is begun beside a summoner or a pack the party i
     CHECK_FALSE(BeginsBeside(true, true, 0.20, false, 0.45));
 }
 
+TEST_CASE("Carry rules: a gather that drew nothing is walked once more", "[botcarry]")
+{
+    CHECK(BotCarryRules::GathersAgain(1));
+    CHECK_FALSE(BotCarryRules::GathersAgain(2));
+}
+
 TEST_CASE("Carry rules: a boss is begun beside a summoner that dies before it summons again", "[botcarry]")
 {
     using namespace BotCarryRules;
@@ -191,4 +197,13 @@ TEST_CASE("Carry rules: a boss is begun beside a summoner that dies before it su
     CHECK_FALSE(BeginsBeside(true, true, 0.03, false));
     CHECK_FALSE(BeginsBeside(true, true, 0.09, true));
     CHECK_FALSE(BeginsBeside(false, true, 0.03, true));
+}
+
+TEST_CASE("Carry rules: a path that is cut short does not end at the boss", "[botcarry]")
+{
+    using namespace BotCarryRules;
+    Point const boss{ 4255.0f, -5250.0f, 109.0f };
+    CHECK(EndsAt({ { 4166.0f, -4972.0f, 87.0f }, { 4255.0f, -5245.0f, 109.0f } }, boss));
+    CHECK_FALSE(EndsAt({ { 4166.0f, -4972.0f, 87.0f }, { 4283.0f, -5110.0f, 98.0f } }, boss));
+    CHECK_FALSE(EndsAt({}, boss));
 }

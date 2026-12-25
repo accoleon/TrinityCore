@@ -1,13 +1,13 @@
 -- Holy Paladin (Lightsmith and class talents) that had no script.
 -- Afterimage and Masterwork on the cast, the two Judgment talents on a critical strike (hit mask 2), Lesser Weapon on the wielder's hits, Divine
--- Inspiration 0.55 times a minute (SimulationCraft; not in the client data).
+-- Inspiration on every hit (its script rolls the chance).
 
 DELETE FROM `spell_proc` WHERE `SpellId` IN (385414, 414193, 432502, 432964, 433718, 1239091, 1241358, 1271383, 1271436);
 INSERT INTO `spell_proc` (`SpellId`, `ProcFlags`, `ProcFlags2`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `ProcsPerMinute`, `Chance`, `Cooldown`) VALUES
 (385414, 87312, 0, 7, 1, 1027, 4, 0, 100, 0),
 (414193, 0, 0, 1, 2, 0, 0, 0, 100, 0),
 (432502, 0, 0, 3, 2, 0, 0, 0, 100, 0),
-(432964, 2446612, 0, 3, 2, 0, 0, 0.55, 0, 1000),
+(432964, 2446612, 0, 3, 2, 0, 0, 0, 100, 1000),
 (433718, 0, 0, 1, 2, 2, 0, 0, 100, 0),
 (1239091, 2446608, 0, 3, 2, 0, 0, 0, 100, 750),
 (1241358, 0, 0, 1, 2, 2, 0, 0, 100, 0),

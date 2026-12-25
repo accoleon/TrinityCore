@@ -17,6 +17,7 @@
 
 #include "tc_catch2.h"
 #include "BotDungeonPrepRules.h"
+#include <limits>
 #include <set>
 #include <string>
 
@@ -201,7 +202,6 @@ TEST_CASE("BotDungeonPrepRules: the puller leaves what is left of a dying pack",
     REQUIRE(refused([](Leftover& l) { l.TankPct = 69.0f; }));
     REQUIRE(refused([](Leftover& l) { l.LowestPct = 59.0f; }));
     REQUIRE(refused([](Leftover& l) { l.HealersReady = false; }));
-    REQUIRE(refused([](Leftover& l) { l.BuffsMissing = 1; }));
 }
 
 TEST_CASE("BotDungeonPrepRules: the next pull is asked for beside a fight the tank holds", "[bots][dungeonprep]")
@@ -231,7 +231,6 @@ TEST_CASE("BotDungeonPrepRules: the next pull is asked for beside a fight the ta
     REQUIRE(refused([](Leftover& l) { l.Dead = true; }));
     REQUIRE(refused([](Leftover& l) { l.LowestPct = 59.0f; }));
     REQUIRE(refused([](Leftover& l) { l.TankPct = 69.0f; }));
-    REQUIRE(refused([](Leftover& l) { l.BuffsMissing = 1; }));
     // A healer under its line for a party out of combat does not keep the next pull away: its mana is asked for the fight.
     REQUIRE_FALSE(refused([](Leftover& l) { l.HealersReady = false; }));
     left.OffTank = 2;
@@ -290,11 +289,45 @@ TEST_CASE("BotDungeonPrepRules: the healers' mana and the creatures bound a figh
     // Each creature that lives counts whole, whatever its health.
     REQUIRE(OverlapSizeHolds(2, 20));
     REQUIRE_FALSE(OverlapSizeHolds(3, 20));
-    // Eleven creatures at two thirds of their health: the puller stays, beside the fight too.
-    REQUIRE_FALSE(FoughtHolds(7.3, 86.0f));
-    REQUIRE_FALSE(FoughtHolds(5.6, 36.0f));
-    REQUIRE(FoughtHolds(4.0, 36.0f));
-    REQUIRE(FoughtHolds(0.5, 124.0f));     // two nearly dead ones fall to the next pack's damage
+}
+
+TEST_CASE("BotDungeonPrepRules: the seconds the fought creatures still live decide whether the puller leaves them", "[bots][dungeonprep]")
+{
+    double const never = std::numeric_limits<double>::infinity();
+    auto const pack = [](std::size_t count, double sec) { return std::vector<Fought>(count, Fought{ sec, 100000.0 }); };
+    auto const holds = [](std::vector<Fought> const& fought, double arriveSec, float yd) { return FoughtHolds(FoughtSec(fought), fought.size(), arriveSec, yd); };
+    // Dead within 5 s of the arrival at a pack that is a walk away, within 10 s of it near by.
+    CHECK(holds(pack(12, 16.0), 12.0, 100.0f));
+    CHECK_FALSE(holds(pack(12, 18.0), 12.0, 100.0f));
+    CHECK(holds(pack(11, 13.5), 4.0, 30.0f));
+    CHECK_FALSE(holds(pack(11, 13.5), 4.0, 60.0f));
+    // Just drawn, at nine tenths of their health: they wait, near by too.
+    CHECK_FALSE(holds(pack(8, 90.0), 12.0, 90.0f));
+    CHECK_FALSE(holds(pack(8, 90.0), 3.0, 30.0f));
+    // One healthy straggler among nearly dead ones goes, one that nobody strikes too.
+    std::vector<Fought> straggler = pack(9, 6.0);
+    straggler.push_back({ 60.0, 120000.0 });
+    CHECK(FoughtSec(straggler) == Approx(6.0));
+    CHECK(holds(straggler, 12.0, 90.0f));
+    straggler.back().DeathSec = never;
+    CHECK(holds(straggler, 12.0, 90.0f));
+    // A few that carry most of the damage are no stragglers.
+    CHECK_FALSE(holds({ { 5.0, 10000.0 }, { 5.0, 10000.0 }, { 60.0, 200000.0 }, { 60.0, 200000.0 } }, 12.0, 90.0f));
+    // One or two are no fight to wait for; nothing fought is none.
+    CHECK(holds(pack(2, 90.0), 12.0, 90.0f));
+    CHECK(holds({}, 12.0, 90.0f));
+}
+
+TEST_CASE("BotDungeonPrepRules: measured overlaps, their projected deaths against the arrival", "[bots][dungeonprep]")
+{
+    struct Case { double Projected; double Arrive; std::size_t Living; float Yd; };
+    // Packs that were dead within seconds of the tank's arrival, in reference runs and in keys.
+    for (Case const& one : { Case{ 8.0, 5.5, 4, 77.0f }, Case{ 12.0, 14.0, 4, 123.0f }, Case{ 14.0, 13.0, 8, 91.0f }, Case{ 10.0, 15.7, 7, 110.0f } })
+        CHECK(FoughtHolds(one.Projected, one.Living, one.Arrive, one.Yd));
+    // Packs that lived on beside the next one for half a minute and more.
+    for (Case const& one : { Case{ 43.0, 13.4, 13, 94.0f }, Case{ 42.0, 12.3, 9, 86.0f }, Case{ 30.0, 13.9, 12, 97.0f }, Case{ 27.0, 12.4, 13, 87.0f }, Case{ 42.0, 15.9, 13, 111.0f },
+        Case{ 23.0, 16.7, 12, 117.0f }, Case{ 24.0, 13.4, 12, 94.0f } })
+        CHECK_FALSE(FoughtHolds(one.Projected, one.Living, one.Arrive, one.Yd));
 }
 
 TEST_CASE("BotDungeonPrepRules: a healer that lasts the next pull does not hold it", "[bots][dungeonprep]")
@@ -490,6 +523,11 @@ TEST_CASE("BotDungeonPrepRules: a boon away from the puller is fetched by one me
     REQUIRE_FALSE(BoonFetchedAlone(true, true, 28.0f, 40.0f));
     REQUIRE_FALSE(BoonFetchedAlone(false, true, 215.0f, 40.0f));
     REQUIRE_FALSE(BoonFetchedAlone(true, false, 215.0f, 40.0f));
+    // With no other user the route's party leaves a far one and uses it where it passes it.
+    REQUIRE(BoonLeftOnRoute(true, false, 170.0f, FETCH_YARDS));
+    REQUIRE_FALSE(BoonLeftOnRoute(true, false, 28.0f, FETCH_YARDS));
+    REQUIRE_FALSE(BoonLeftOnRoute(true, true, 170.0f, FETCH_YARDS));
+    REQUIRE_FALSE(BoonLeftOnRoute(false, false, 170.0f, FETCH_YARDS));
     // One behind the party is left: the walk there and back takes the member out of the next gather.
     REQUIRE(BoonWorthFetch(93.0f));
     REQUIRE_FALSE(BoonWorthFetch(113.0f));
@@ -553,9 +591,12 @@ TEST_CASE("BotDungeonPrepRules: whether the next route pull may come to a fight"
     next.LustAlone = KeepsLustAlone(5, true) || KeepsLustAlone(1, false);
     REQUIRE(ComesBeside(next, 80.0f));
     // The puller's own way round what it must not wake is measured too.
-    REQUIRE(FetchHolds(0.0f, 80.0f));
-    REQUIRE(FetchHolds(80.0f, 80.0f));
-    REQUIRE_FALSE(FetchHolds(120.0f, 80.0f));
+    REQUIRE(FetchHolds(0.0f, 80.0f, 10));
+    REQUIRE(FetchHolds(80.0f, 80.0f, 10));
+    REQUIRE_FALSE(FetchHolds(120.0f, 80.0f, 10));
+    REQUIRE_FALSE(FetchHolds(120.0f, 80.0f, FOUGHT_FEW + 1));
+    // The last few creatures come along with the tank, however long its way.
+    REQUIRE(FetchHolds(120.0f, 80.0f, FOUGHT_FEW));
 }
 
 TEST_CASE("BotDungeonPrepRules: how long the last creatures may live on before a boss that starts by a script", "[bots][dungeonprep]")

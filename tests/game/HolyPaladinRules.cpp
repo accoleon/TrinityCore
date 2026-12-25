@@ -121,3 +121,20 @@ TEST_CASE("An armament's second bearer", "[HolyPaladin]")
     // a free one: anyone without it
     REQUIRE(ArmamentAllyRank(false, false, false, true, false) == ArmamentAllyRank(false, false, false, false, false));
 }
+
+TEST_CASE("Divine Inspiration comes by the time fought, whatever number of targets a strike hits", "[HolyPaladin]")
+{
+    // A strike a second on one target and on fifteen at once: the attempts of the same moment add nothing.
+    double one = 0.0, fifteen = 0.0;
+    for (int sec = 0; sec < 60; ++sec)
+    {
+        one += TimedProcChance(DIVINE_INSPIRATION_PROTECTION, 1.0);
+        fifteen += TimedProcChance(DIVINE_INSPIRATION_PROTECTION, 1.0);
+        for (int target = 1; target < 15; ++target)
+            fifteen += TimedProcChance(DIVINE_INSPIRATION_PROTECTION, 0.0);
+    }
+    REQUIRE(one == Catch::Approx(100.0 * DIVINE_INSPIRATION_PROTECTION));
+    REQUIRE(fifteen == Catch::Approx(one));
+    // A rest does not save up a certain one.
+    REQUIRE(TimedProcChance(DIVINE_INSPIRATION_HOLY, 300.0) == Catch::Approx(45.0));
+}
