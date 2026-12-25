@@ -44,6 +44,7 @@
 #include <cmath>
 #include <limits>
 #include <mutex>
+#include <optional>
 #include <set>
 #include <sstream>
 #include <unordered_map>
@@ -78,6 +79,8 @@ namespace
     /// A member's last round answer is kept this long while it and its walk's target moved no farther than this.
     constexpr uint32 CARRY_ROUND_KEEP_MS = 1000;
     constexpr float CARRY_ROUND_KEEP_YD = 2.0f;
+    /// A member goes on to the point of a way it found for this long, though no way is found from a place on it.
+    constexpr uint32 CARRY_ROUND_WAY_MS = 6000;
 
     struct RoundAnswer
     {
@@ -85,6 +88,7 @@ namespace
         float Bx = 0.0f, By = 0.0f, Tx = 0.0f, Ty = 0.0f;
         bool Round = false;
         float Wx = 0.0f, Wy = 0.0f, Wz = 0.0f;
+        uint32 FoundMs = 0;             // when the way over the floor this point is on was found (0: the point is on none)
     };
     std::mutex RoundLock;
     std::unordered_map<ObjectGuid, RoundAnswer> RoundKept;
@@ -591,9 +595,14 @@ bool BotCarryOrders::WaypointRound(Player* bot, float x, float y, float z, float
     // The last answer per member is kept while the member and its target stay put: the callers ask every update while a
     // walk is re-issued, and the walked path of a far target is a wide navmesh search.
     uint32 const now = getMSTime();
+    std::optional<RoundAnswer> found;       // the point of a way over the floor to the same end, not reached yet
     {
         std::lock_guard<std::mutex> lock(RoundLock);
         auto const kept = RoundKept.find(bot->GetGUID());
+        if (kept != RoundKept.end() && kept->second.FoundMs && getMSTimeDiff(kept->second.FoundMs, now) < CARRY_ROUND_WAY_MS
+            && std::hypot(kept->second.Tx - x, kept->second.Ty - y) <= CARRY_ROUND_KEEP_YD
+            && bot->GetExactDist2d(kept->second.Wx, kept->second.Wy) > CARRY_ROUND_REACHED_YD)
+            found = kept->second;
         if (kept != RoundKept.end() && getMSTimeDiff(kept->second.Ms, now) < CARRY_ROUND_KEEP_MS
             && std::hypot(kept->second.Bx - bot->GetPositionX(), kept->second.By - bot->GetPositionY()) <= CARRY_ROUND_KEEP_YD
             && std::hypot(kept->second.Tx - x, kept->second.Ty - y) <= CARRY_ROUND_KEEP_YD)
@@ -606,10 +615,10 @@ bool BotCarryOrders::WaypointRound(Player* bot, float x, float y, float z, float
             return true;
         }
     }
-    auto const keep = [&](bool round)
+    auto const keep = [&](bool round, uint32 foundMs = 0)
     {
         std::lock_guard<std::mutex> lock(RoundLock);
-        RoundKept[bot->GetGUID()] = { now ? now : 1, bot->GetPositionX(), bot->GetPositionY(), x, y, round, wx, wy, wz };
+        RoundKept[bot->GetGUID()] = { now ? now : 1, bot->GetPositionX(), bot->GetPositionY(), x, y, round, wx, wy, wz, foundMs };
         return round;
     };
 
@@ -734,8 +743,17 @@ bool BotCarryOrders::WaypointRound(Player* bot, float x, float y, float z, float
                 wy = p.Y;
                 wz = p.Z;
                 row("floor", uint32(way.Waypoints.size()), enter);
-                return keep(true);
+                return keep(true, now ? now : 1);
             }
+    }
+    // The path up to the first creature would lead back from the way found a moment ago, and the search from there on it again.
+    if (found)
+    {
+        wx = found->Wx;
+        wy = found->Wy;
+        wz = found->Wz;
+        row("floor_on", uint32(points.size()), enter);
+        return keep(true, found->FoundMs);
     }
     if (std::hypot(points[enter].x - from.first, points[enter].y - from.second) > CARRY_ROUND_REACHED_YD * 2.0f)
     {
