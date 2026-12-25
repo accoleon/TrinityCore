@@ -1,0 +1,25 @@
+13:00:32 restarting the server with Bot.Dungeon.GatherLearn = 0, Bot.Perf.Enable = 1, Bot.AutoLogin.Min = 0, Bot.AutoLogin.Max = 1
+13:00:50 rev ok: i1903ob runs e7ebfba025af (its tree HEAD)
+13:00:52 host load 6.1, longest world tick not measured yet
+13:00:52 staging 18 parties
+13:05:10 aa +20: played to 200 s, forces 96/729, bosses 0
+13:05:10 ab +20: played to 200 s, forces 68/729, bosses 0
+13:05:10 ac +20: played to 200 s, forces 104/729, bosses 0
+13:05:10 ad +20: played to 200 s, forces 96/729, bosses 0
+13:05:10 af +20: played to 200 s, forces 0/0, bosses 0
+13:05:10 ag +20: played to 200 s, forces 0/0, bosses 0
+13:05:10 ah +20: played to 200 s, forces 7/729, bosses 0
+13:05:10 aj +20: played to 200 s, forces 96/729, bosses 0
+13:05:30 ak +20: played to 200 s, forces 85/729, bosses 0
+13:05:30 ap +20: played to 200 s, forces 144/729, bosses 0
+13:05:40 ae +20: played to 200 s, forces 96/729, bosses 0
+13:05:40 ai +20: played to 200 s, forces 61/729, bosses 0
+13:05:40 al +20: played to 200 s, forces 107/729, bosses 0
+13:05:40 am +20: played to 200 s, forces 127/729, bosses 0
+13:05:40 an +20: played to 200 s, forces 127/729, bosses 0
+13:05:40 ao +20: played to 200 s, forces 144/729, bosses 0
+13:05:40 ar +20: played to 200 s, forces 67/729, bosses 0
+13:06:00 aq +20: played to 200 s, forces 67/729, bosses 0
+13:06:05 saving the archive and the logs
+13:06:06 saved to /home/accoleon/wowmidnight-runtime/evidence/i1903ob/wave
+next: tools/mplus-run/mplus-run report /home/accoleon/wowmidnight-runtime/evidence/i1903ob/wave/bots-events.sqlite.zst --dungeon den-of-nalorakk --out /home/accoleon/wowmidnight-runtime/evidence/i1903ob/wave/report

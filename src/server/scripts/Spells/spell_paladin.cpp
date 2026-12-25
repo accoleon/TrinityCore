@@ -7234,7 +7234,8 @@ namespace HolyLightsmith
 
     double MissingHealth(Unit const* unit) { return HolyPaladinRules::MissingHealth(unit->GetHealthPct()); }
 
-    /// Reflection of Radiance 1271466: each hit of a Sacred Weapon and each hit a Holy Bulwark absorbs has effect 0 percent to ready Awakening.
+    /// Reflection of Radiance 1271466: each strike or heal of a Sacred Weapon, whatever the targets, and each hit a Holy Bulwark absorbs has effect 0
+    /// percent to ready Awakening.
     void ReflectionOfRadiance(Unit* paladin)
     {
         AuraEffect const* reflection = paladin->GetAuraEffect(SPELL_REFLECTION_OF_RADIANCE, EFFECT_0);
@@ -7763,7 +7764,7 @@ class spell_pal_sacred_weapon_strike : public SpellScript
             AddPct(pctMod, effectInfo.IsEffect(SPELL_EFFECT_HEAL) ? 100 : 50);
     }
 
-    void HandleAfterHit()
+    void HandleAfterCast()
     {
         HolyLightsmith::ReflectionOfRadiance(GetCaster());
     }
@@ -7774,7 +7775,7 @@ class spell_pal_sacred_weapon_strike : public SpellScript
             CalcDamage += SpellCalcDamageFn(spell_pal_sacred_weapon_strike::CalcSingleTarget);
         else
             CalcHealing += SpellCalcHealingFn(spell_pal_sacred_weapon_strike::CalcSingleTarget);
-        AfterHit += SpellHitFn(spell_pal_sacred_weapon_strike::HandleAfterHit);
+        AfterCast += SpellCastFn(spell_pal_sacred_weapon_strike::HandleAfterCast);
     }
 };
 

@@ -1,0 +1,46 @@
+24460440 aa casts of the two at [(33, 268), (75, 65), (84, 268), (286, 268)]
+24460440 af tank 268 falls at 97.2
+    -11.3 65 order guard 633 issued None
+    -11.3 65 order guard 633 accepted None
+    -10.7 65 order guard 633 fired None
+    -10.7 65 order defensive 633 fired own
+    -10.7 65 defensive  633 None None
+    -9.1 65 order defensive 633 missed no_outcome
+    -8.1 268 tank_relief  119381 None None
+    -8.1 268 cast  119381 None None
+    -8.1 268 stop_cast  119381 None cast
+    -7.8 268 cast_unverified  119381 None the core applied nothing measurable (no health cha
+24460440 af tank 268 falls at 100.1
+    -14.3 65 order guard 633 issued None
+    -14.2 65 order guard 633 accepted None
+    -13.6 65 order guard 633 fired None
+    -13.6 65 order defensive 633 fired own
+    -13.6 65 defensive  633 None None
+    -12.0 65 order defensive 633 missed no_outcome
+    -11.0 268 tank_relief  119381 None None
+    -11.0 268 cast  119381 None None
+    -11.0 268 stop_cast  119381 None cast
+    -10.7 268 cast_unverified  119381 None the core applied nothing measurable (no health cha
+24460440 af casts of the two at [(39, 268), (89, 268)]
+24460440 ak tank 268 falls at 108.7
+    -19.1 65 order guard 633 expired deadline
+    -9.7 65 order external 633 issued None
+    -9.7 65 order external 633 accepted None
+    -9.0 65 cast  633 None None
+    -9.0 65 order external 633 fired None
+    -9.0 65 order external 633 landed None
+    -9.0 65 external_cast  633 None None
+    -8.7 65 cast_verified  633 None None
+24460440 ak tank 268 falls at 131.9
+    -7.9 268 tank_relief  119381 None None
+    -7.5 268 cast  119381 None None
+    -7.5 268 stop_cast  119381 None cast
+    -7.2 268 cast_verified  119381 None None
+24460440 ak casts of the two at [(65, 268), (100, 65), (125, 268), (247, 268), (297, 268)]
+24460440 ap casts of the two at [(64, 268), (111, 65), (116, 268), (174, 268), (292, 268)]
+24460440 ar tank 268 falls at 95.2
+    -14.1 268 tank_relief  119381 None None
+    -14.1 268 cast  119381 None None
+    -14.1 268 stop_cast  119381 None cast
+    -13.7 268 cast_verified  119381 None None
+24460440 ar casts of the two at [(81, 268)]

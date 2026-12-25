@@ -562,8 +562,14 @@ namespace BotTargetPlan
             };
             // A dealer that reaches the summoner strikes it until it is dead: it neither guards nor brings in a caster.
             auto const strikesSummoner = [&](Dealer const& dealer) { return party.Summoner && ReachOf(dealer, party.Priority) != nullptr; };
+            // In the order of their rank: where the dealers do not suffice for all, the member a strike meets goes first.
+            std::vector<Enemy const*> byRank;
             for (Enemy const& enemy : party.Enemies)
+                byRank.push_back(&enemy);
+            std::stable_sort(byRank.begin(), byRank.end(), [](Enemy const* a, Enemy const* b) { return a->Rank < b->Rank; });
+            for (Enemy const* const next : byRank)
             {
+                Enemy const& enemy = *next;
                 if (!party.Trash || enemy.Kind != UnitKind::Priority || enemy.DueSec <= 0.0f || enemy.NoDamage || !enemy.Health)
                     continue;
                 struct Candidate { Dealer const* D; double Rate; float WalkSec; };

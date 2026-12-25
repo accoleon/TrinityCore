@@ -16,6 +16,7 @@
  */
 
 #include "BotPullApproachOrders.h"
+#include "BotPullJail.h"
 #include "BotAIInternal.h"
 #include "BotHealerReach.h"
 
@@ -50,6 +51,9 @@ namespace
     // healer, the tank and its victim (`BotAI::TrackPartySight`); a `Combat.spacing.party_sight` row is
     // written on a change only.
     constexpr uint32 BOT_PARTY_SIGHT_MS = 500;
+
+    /// A stand kept out of a jailer's strike lies this far outside its area, a new one twice as far: the tank's steps carry the jailer along.
+    constexpr float BOT_STAND_STRIKE_MARGIN_YD = 1.5f;
 
     // An in-instance ranged damage dealer or party healer in a group stands where it is while it sees
     // and reaches the units it has to (`BotAI::UpdateStandSpot`). Its stand is tested this often ...
@@ -881,6 +885,9 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
         float LeaveYd = 0.0f;       // the stand held is kept this far (0: `Range`)
     };
     std::vector<Need> needs;
+    // A jailer's strike under way: the stand lies outside its area, and may be further from the tank for it.
+    std::optional<BotPullApproachOrders::JailerStrike> const strike = BotPullApproachOrders::KeepsClearOf(me);
+    float const strikeYd = strike ? strike->Yd + me->GetCombatReach() + BOT_STAND_STRIKE_MARGIN_YD : 0.0f;
     // A raid healer's hurt members are counted, not required: in a raid-wide damage fight nearly every member is hurt,
     // and no spot sees and reaches twenty of them at once. The stand needs the anchor; among the spots that hold it,
     // the one that misses the fewest of the most hurt members wins.
@@ -892,11 +899,13 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
         anchor = ResolveHealerSpotAnchor(target, anchorRole);
         // At a chained gather's stand the healer stands by the stack (`BotPullApproachOrders::StandHealerReach`): its
         // ground heals cover the pack and the members round it.
-        float const stackYd = anchor != tank ? healRange : BotPullApproachOrders::JailerFights(me) ? BotPullApproachOrders::JailHealerReach()
+        bool const strikesRound = anchor == tank && BotPullApproachOrders::JailerStrikesRound(me);
+        float const stackYd = anchor != tank ? healRange : strikesRound ? (strike ? BotHealerReach::DEALER_LEAVE_YD : BotHealerReach::JAIL_STACK_YD)
+            : BotPullApproachOrders::JailerFights(me) ? BotPullApproachOrders::JailHealerReach()
             : BotPullApproachOrders::AtGatherStand(me) ? BotPullApproachOrders::StandHealerReach() : healRange;
         if (anchor)
-            needs.push_back({ anchor, std::min(healRange, stackYd), anchorRole,
-                BotHealerReach::StackLeaveYd(std::min(healRange, stackYd), healRange, anchor == tank && BotPullApproachOrders::AtGatherStand(me)
+            needs.push_back({ anchor, std::min(healRange, stackYd), anchorRole, strikesRound ? std::min(healRange, strike ? BotHealerReach::DEALER_LEAVE_YD : BotHealerReach::JAIL_LEAVE_YD)
+                : BotHealerReach::StackLeaveYd(std::min(healRange, stackYd), healRange, anchor == tank && BotPullApproachOrders::AtGatherStand(me)
                     && !BotPullApproachOrders::JailerFights(me)) });
         if (Group* const group = me->GetGroup())
             for (GroupReference const& reference : group->GetMembers())
@@ -928,6 +937,13 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
         // boss's home. Its barrier is broken in seconds and the dealer goes back to the boss.
         if (healer && !BotEncounter::IsWalkingSpreadAdd(target))
             needs.push_back({ healer, healRange, "healer" });
+        if (tank && tank->IsAlive() && !me->GetGroup()->isRaidGroup() && !InBossEncounter(me, target))
+        {
+            if (!strike && BotPullApproachOrders::JailerStrikesRound(me))
+                needs.push_back({ tank, BotHealerReach::JAIL_STACK_YD, "tank", BotHealerReach::JAIL_LEAVE_YD });
+            else if (strike || BotPullApproachOrders::AtGatherStand(me))
+                needs.push_back({ tank, strike ? BotHealerReach::DEALER_LEAVE_YD : BotHealerReach::DEALER_STACK_YD, "tank", BotHealerReach::DEALER_LEAVE_YD });
+        }
     }
 
     // In a boss encounter the stand is a spot in the bot's own band of the target - its heal reach for the
@@ -998,6 +1014,12 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
             lostUnit = target;
             lost = "hazard";
             return "in_hazard";
+        }
+        if (strike && strike->From->GetExactDist2d(x, y) < strikeYd + (margin > 0.0f ? BOT_STAND_STRIKE_MARGIN_YD : 0.0f))
+        {
+            lostUnit = strike->From;
+            lost = "strike";
+            return "in_strike";
         }
         if (bandOn && bandMin > 0.0f && target->GetExactDist2d(x, y) < bandMin - (margin > 0.0f ? 0.0f : 1.0f))
         {
@@ -1157,8 +1179,12 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
         }
         islandMiss = _stand.OnIsland;
     }
-    if (!islandMiss && (getMSTimeDiff(_stand.MissSinceMs, now) < BOT_STAND_MISS_GRACE_MS || now < _stand.NextPickMs
-        || (!bossMiss && (_faceHold.Active || me->HasUnitState(UNIT_STATE_CASTING) || me->IsNonMeleeSpellCast(false, false, true)))))
+    // The way out of a strike's area does not wait for the miss to last, and for a cast only while that leaves the time to walk.
+    bool const strikeMiss = strike && reason == std::string_view("in_strike") && !me->HasUnitState(UNIT_STATE_ROOT);
+    bool const strikeUrgent = strikeMiss && BotPullJail::LeavesNow(strike->PrisonMs, strike->StrikeMs,
+        strikeYd + BOT_STAND_STRIKE_MARGIN_YD - me->GetExactDist2d(strike->From), me->GetSpeed(MOVE_RUN));
+    if (!islandMiss && ((!strikeMiss && getMSTimeDiff(_stand.MissSinceMs, now) < BOT_STAND_MISS_GRACE_MS) || now < _stand.NextPickMs
+        || (!bossMiss && !strikeUrgent && (_faceHold.Active || me->HasUnitState(UNIT_STATE_CASTING) || me->IsNonMeleeSpellCast(false, false, true)))))
         return true;
     if (islandMiss && (me->HasUnitState(UNIT_STATE_CASTING) || me->IsNonMeleeSpellCast(false, false, true)))
         me->InterruptNonMeleeSpells(false);
@@ -1328,6 +1354,8 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     {
         for (float radius : { 4.0f, 8.0f, 12.0f })
             ring(me, radius, "near");
+        if (strike)
+            ring(strike->From, strikeYd + BOT_STAND_STRIKE_MARGIN_YD + 2.0f * BOT_SPOT_RING_JITTER_YD, "strike_edge");
         if (bossFight)
             for (float const fraction : { 0.3f, 0.7f })
                 ring(target, bandMin + (bandMax - bandMin) * fraction, "boss_band");
@@ -1453,6 +1481,12 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     if (!picked && keepMiss)
     {
         _stand.NextPickMs = now + BOT_STAND_NONE_RETRY_MS;
+        return true;
+    }
+    // The tank stands in the area of the strike it keeps out of: with no spot outside in reach it stays, and looks again soon.
+    if (!picked && strike)
+    {
+        _stand.NextPickMs = now + 2 * BOT_STAND_TEST_MS;
         return true;
     }
     // A raid healer's walk towards the tank tests no band; one whose stand already holds the anchor stays.
@@ -1588,15 +1622,15 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     ClaimSpot(pick.X, pick.Y);
     if (!MayMove(MoveOwner::Stand, "stand_pick"))
         return true;
-    // The hazard rule's cast cut (cancel unless 500 ms or less is left) for a boss encounter's band walk.
-    if (bossMiss && me->IsMovementPreventedByCasting())
+    // The hazard rule's cast cut (cancel unless 500 ms or less is left) for a boss encounter's band walk, and for one out of a strike with no time left.
+    if ((bossMiss || strikeUrgent) && me->IsMovementPreventedByCasting())
         for (CurrentSpellTypes const slot : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
         {
             Spell* const spell = me->GetCurrentSpell(slot);
             if (!spell || me->CanCastSpellWhileMoving(spell->GetSpellInfo()) || spell->GetTimer() <= 500)
                 continue;
             BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "cancel_cast").UInt("spell", spell->GetSpellInfo()->Id)
-                .UInt("left_ms", uint32(std::max(spell->GetTimer(), 0))).Str("source", "boss_band").Emit();
+                .UInt("left_ms", uint32(std::max(spell->GetTimer(), 0))).Str("source", bossMiss ? "boss_band" : "strike").Emit();
             me->InterruptSpell(slot, slot == CURRENT_CHANNELED_SPELL);
         }
     if (islandExit)
@@ -1613,7 +1647,7 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     _stand.MoveY = pick.Y;
     _stand.MoveZ = pick.Z;
     _stand.Legs = 0;
-    _stand.ForVictim = !healerPosture && lostNow == target;
+    _stand.ForVictim = (!healerPosture && lostNow == target) || strikeMiss;
     _stand.IslandExit = islandExit;
     _stand.Launched = !me->movespline->Finalized();
     return true;

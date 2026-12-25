@@ -297,6 +297,12 @@ public:
     /// began (the puller reached it; at least 1), while that chain still gathers or fights; 0 otherwise. Every member reads
     /// it: the rotations hold their major cooldowns while the gather is drawn and spend them from the stand's start.
     uint32 PullStandMs(Player* bot) const;
+    /// Whether \a bot, a damage dealer, keeps its strikes back while its tank draws a chained gather out of its company: the tank holds the
+    /// creatures by a blow or two, and a cast on the way costs the member the way.
+    bool KeepsUpWithDraw(Player* bot) const;
+    /// The same for the party's healer: it goes with the draw and heals from the walk, with no creature of its own to strike and no cast that
+    /// stands for a member in good health.
+    bool HealerKeepsUpWithDraw(Player* bot) const;
 
     /// One entry per live run, for `.bots dungeon status`.
     struct RunStatus
@@ -586,6 +592,7 @@ private:
                 bool Drawn = false;         // the leg's creature was drawn from range (the puller's taunt)
                 std::vector<ObjectGuid> Members;    // the rest of the leg's pack: drawn with it (assistance, a formation)
                 bool Deferred = false;      // the leg had no way round while the drawn creatures fought: moved to the end once
+                std::vector<ObjectGuid> Struck;     // its casters the puller struck as it passed them, already in the fight
                 uint32 DrawFailedMs = 0;    // the puller's last refused draw of the leg's creature
                 uint32 DrawRetryMs = 0;     // the next try waits this long after it
                 bool StandOwn = false;      // a `Party` stand's own pack: the gather's last legs, never drawn early from range
@@ -636,6 +643,16 @@ private:
                 uint32 HealerMs = 0;        // the gather's ended ones
             };
             JailState Jail;
+            /// The caster that stands off from the stand and that the puller interrupts at its feet before it goes there.
+            struct FetchState
+            {
+                uint32 Chain = 0;           // the chain it is asked for
+                ObjectGuid Caster;
+                uint32 SinceMs = 0;
+                uint32 MovedMs = 0;         // the last move sent
+                bool Over = false;          // it was interrupted, or the puller goes without it
+            };
+            FetchState Fetch;
             uint32 WalkLowMs = 0;           // the puller's health is below what ends a draw since then (0: it is not)
             uint32 WalkCheckMs = 0;         // the controller's last check of the current leg's way
             uint32 WalkJoinedMs = 0;        // the last look for creatures no part of the gather that fight along

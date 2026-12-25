@@ -19,6 +19,9 @@
 #define TRINITYCORE_BOT_ROOT_BREAK_H
 
 #include "Define.h"
+#include <algorithm>
+#include <cstddef>
+#include <vector>
 
 /// When a member held by an enemy root ends it with a spell that has a cooldown, on plain values. The party usually breaks a prison
 /// in time, so the spell waits until the walk out of the strike has to begin.
@@ -48,6 +51,132 @@ namespace BotRootBreak
             return rootLeftMs < 0 || rootLeftMs > int32(HELPER_MS + REACTION_MS);
         return Due(true, int32(untilHazardMs), walkMs + HELPER_MS, rootLeftMs);
     }
+
+    // ---- The answer to prisons that hold members: who is freed by which cast ----------------------------------------------------
+
+    /// What a spell that ends a root costs its caster.
+    enum class Cost : uint8
+    {
+        Free,       // it has no better use
+        Damage,     // a damage cooldown that also ends the root: it is worth as much here as anywhere
+        Immunity,   // an immunity with other uses: for a wave that leaves the damage dealers more prisons than they break
+        Life,       // what saves its caster from the worst hit: only as the strike comes and nothing else ends the prison
+        Moves,      // it also throws its caster across the ground: only out of a strike
+        Form        // a change of form: not for a tank, whose form is its armor
+    };
+
+    /// One member of the party as a wave of prisons has landed.
+    struct Prisoner
+    {
+        bool Held = false;
+        bool Freed = false;         // a cast that ends its prison is under way
+        bool InStrike = false;      // the jailer's next strike reaches it where it is held
+        bool Tank = false;
+        bool Healer = false;
+        bool Melee = false;
+        float PrisonPct = 100.0f;   // what is left of the prison's health
+    };
+
+    /// One spell a member has ready that ends a root.
+    struct Release
+    {
+        std::size_t Caster = 0;
+        uint32 Spell = 0;
+        Cost Price = Cost::Free;
+        bool ForAlly = false;                   // it may go to another member
+        bool AlsoCaster = false;                // cast on another member it frees the caster too
+        std::vector<std::size_t> InReach;       // the other members it reaches now
+    };
+
+    struct Answer
+    {
+        std::size_t Caster = 0;
+        std::size_t Target = 0;
+        uint32 Spell = 0;
+        bool Both = false;                      // it frees caster and target
+    };
+
+    /// A prison with less left is broken before a cast at it has gone out.
+    constexpr float NEARLY_BROKEN_PCT = 20.0f;
+    /// The prisons the damage dealers break before the jailer's strike lands.
+    constexpr uint32 DEALERS_BREAK = 2;
+    /// The strike is this near when a member spends what saves its life on it.
+    constexpr int32 LIFE_MS = 4500;
+
+    /// The casts that answer the prisons now, one for each caster and each prisoner at most. First the one that frees two, then every prisoner's own
+    /// cooldown, then the ones for others, then the immunities while more prisons are left than the damage dealers break. \a strikeMs: until the
+    /// jailer's next strike lands (-1: not known).
+    inline std::vector<Answer> Answers(std::vector<Prisoner> members, std::vector<Release> const& releases, int32 strikeMs)
+    {
+        std::vector<Answer> out;
+        std::vector<bool> spent(members.size(), false);
+        auto const waits = [&](std::size_t i) { return members[i].Held && !members[i].Freed && members[i].PrisonPct > NEARLY_BROKEN_PCT; };
+        auto const ownCast = [&](std::size_t i)
+        {
+            return !spent[i] && std::any_of(releases.begin(), releases.end(), [&](Release const& release)
+            {
+                return release.Caster == i && !release.ForAlly && (release.Price == Cost::Free || release.Price == Cost::Damage || (release.Price == Cost::Form && !members[i].Tank));
+            });
+        };
+        auto const answer = [&](Release const& release, std::size_t target)
+        {
+            bool const both = target != release.Caster && release.AlsoCaster && waits(release.Caster);
+            members[target].Freed = true;
+            if (both)
+                members[release.Caster].Freed = true;
+            spent[release.Caster] = true;
+            out.push_back({ release.Caster, target, release.Spell, both });
+        };
+        // Whom a cast for others frees first: one with no cast of its own, in the strike, the healer, a member that fights at range (its prison stands
+        // away from the others), a melee member, the tank last: it stands at the jailer in any case.
+        auto const worth = [&](std::size_t i)
+        {
+            Prisoner const& member = members[i];
+            return (ownCast(i) ? 0 : 16) + (member.Tank ? 0 : 8) + (member.InStrike ? 4 : 0) + (member.Healer ? 2 : member.Melee ? 0 : 1);
+        };
+        auto const best = [&](Release const& release, bool self)
+        {
+            std::size_t pick = members.size();
+            for (std::size_t i = 0; i < members.size(); ++i)
+                if (waits(i) && (i == release.Caster ? self : std::find(release.InReach.begin(), release.InReach.end(), i) != release.InReach.end())
+                    && (pick == members.size() || worth(i) > worth(pick)))
+                    pick = i;
+            return pick;
+        };
+        auto const own = [&](Cost price, auto const& when)
+        {
+            for (Release const& release : releases)
+                if (release.Price == price && !release.ForAlly && !spent[release.Caster] && waits(release.Caster) && when(members[release.Caster]))
+                    answer(release, release.Caster);
+        };
+
+        for (Release const& release : releases)
+            if (release.ForAlly && release.AlsoCaster && !spent[release.Caster] && waits(release.Caster))
+                if (std::size_t const target = best(release, false); target < members.size())
+                    answer(release, target);
+        own(Cost::Damage, [](Prisoner const&) { return true; });
+        own(Cost::Free, [](Prisoner const&) { return true; });
+        own(Cost::Form, [](Prisoner const& member) { return !member.Tank; });
+        for (Release const& release : releases)
+            if (release.ForAlly && !spent[release.Caster])
+                if (std::size_t const target = best(release, true); target < members.size())
+                    answer(release, target);
+        own(Cost::Moves, [](Prisoner const& member) { return member.InStrike && !member.Tank; });
+        own(Cost::Immunity, [&](Prisoner const&)
+        {
+            uint32 left = 0;
+            for (std::size_t i = 0; i < members.size(); ++i)
+                left += waits(i) ? 1 : 0;
+            return left > DEALERS_BREAK;
+        });
+        if (strikeMs >= 0 && strikeMs <= LIFE_MS)
+            own(Cost::Life, [](Prisoner const& member) { return member.InStrike && !member.Tank; });
+        return out;
+    }
+
+    /// A damage cooldown that ends a root is kept for a prison that lands this soon.
+    constexpr int32 KEEP_MS = 8000;
+    constexpr bool KeepsForPrison(bool imprisoned, int32 prisonMs) { return !imprisoned && prisonMs >= 0 && prisonMs <= KEEP_MS; }
 }
 
 #endif // TRINITYCORE_BOT_ROOT_BREAK_H

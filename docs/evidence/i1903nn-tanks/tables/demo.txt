@@ -1,0 +1,18 @@
+Abyssal Dominion / tyrant casts, log: [(42, 'Grimoire: Imp Lord'), (45, 'Summon Demonic Tyrant'), (140, 'Summon Demonic Tyrant'), (246, 'Grimoire: Imp Lord'), (249, 'Summon Demonic Tyrant'), (312, 'Summon Demonic Tyrant'), (370, 'Grimoire: Imp Lord'), (375, 'Summon Demonic Tyrant'), (495, 'Grimoire: Imp Lord'), (499, 'Summon Demonic Tyrant'), (564, 'Summon Demonic Tyrant'), (620, 'Grimoire: Imp Lord'), (626, 'Summon Demonic Tyrant'), (714, 'Summon Demonic Tyrant')] stack 29
+ah stack 38 [(61, 'Summon Demonic Tyrant'), (122, 'Summon Demonic Tyrant')]
+ac stack 39 [(55, 'Summon Demonic Tyrant')]
+Mind Sear
+   log {'0-3': 'swings 20 median nc 24.0', '4-7': 'swings 20 median nc 18.6', '8-11': 'swings 36 median nc 21.0', '12-15': 'swings 2 median nc 21.0'}
+   ours {'12-15': 'swings 44 median nc 28.3'}
+Shadow Nova
+   log {'0-3': 'swings 6 median nc 38.2', '4-7': 'swings 14 median nc 27.2', '8-11': 'swings 25 median nc 33.5', '12-15': 'swings 6 median nc 31.0'}
+   ours {'12-15': 'swings 17 median nc 27.8'}
+Dreadbite
+   log {'0-3': 'swings 55 median nc 8.8', '4-7': 'swings 49 median nc 8.5', '8-11': 'swings 74 median nc 6.9', '12-15': 'swings 31 median nc 5.3', '16-19': 'swings 1 median nc 4.5'}
+   ours {'0-3': 'swings 24 median nc 8.0', '4-7': 'swings 4 median nc 7.7', '8-11': 'swings 6 median nc 6.6', '12-15': 'swings 27 median nc 8.8', '16-19': 'swings 1 median nc 4.8'}
+Burning Cleave
+   log {'0-3': 'swings 41 median nc 40.6', '4-7': 'swings 28 median nc 35.2', '8-11': 'swings 55 median nc 31.9', '12-15': 'swings 22 median nc 26.6', '16-19': 'swings 4 median nc 15.1'}
+   ours {'0-3': 'swings 11 median nc 44.7', '12-15': 'swings 22 median nc 33.0'}
+Isolated Implosion
+   log {'0-3': 'swings 36 median nc 36.4', '4-7': 'swings 21 median nc 34.4', '8-11': 'swings 33 median nc 33.3', '12-15': 'swings 8 median nc 34.8'}
+   ours {'0-3': 'swings 7 median nc 32.8', '4-7': 'swings 3 median nc 32.3', '8-11': 'swings 4 median nc 33.1', '12-15': 'swings 11 median nc 40.6'}

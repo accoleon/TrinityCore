@@ -755,6 +755,15 @@ void BotBoonOrders::Plan(BotInstanceController& controller, InstanceMap* map)
             board.SetState(*open, OrderState::Cancelled, Reason::WindowClosed, now);
             open = nullptr;
         }
+        // A member under way as the tank draws or the party fights turns back.
+        bool const busy = puller && (BotPullApproachOrders::DrawsGather(puller) || BotPrepOrders::FightsForErrand(run, puller));
+        if (open && !open->Boon.FiredMs)
+            if (Player const* const user = ObjectAccessor::GetPlayer(map, open->Bot); user
+                && !BotDungeonPrepRules::BoonWayOpen(busy, std::hypot(spawn.X - user->GetPositionX(), spawn.Y - user->GetPositionY())))
+            {
+                board.SetState(*open, OrderState::Cancelled, Reason::WindowClosed, now);
+                open = nullptr;
+            }
         // At a gather's stand the puller holds the pack where it is: the user walks to the spawn from the stand. A stand's
         // use is ordered before the pack collapses on it; in the fight a member near the spawn that no creature attacks goes on
         // with it, its cast between the hits the timeline has for it. After `STAND_BOON_TRIES` it is ordered again between pulls.
@@ -774,6 +783,8 @@ void BotBoonOrders::Plan(BotInstanceController& controller, InstanceMap* map)
             bool const passing = run.Gates.BoonPassing;
             for (Player* const member : LivingOn(group, map))
             {
+                if (!BotDungeonPrepRules::BoonWayOpen(busy, std::hypot(spawn.X - member->GetPositionX(), spawn.Y - member->GetPositionY())))
+                    continue;
                 if (passing && !BotDungeonPrepRules::BoonOnTheWay(true, true,
                     std::hypot(spawn.X - member->GetPositionX(), spawn.Y - member->GetPositionY()), !member->getAttackers().empty(),
                     run.Gates.BoonPassMissed == spawn.Key))

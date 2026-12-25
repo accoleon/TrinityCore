@@ -1,0 +1,18 @@
+[100%] Built target tests
+Randomness seeded to: 1054343488
+rotation files parsed: strategy rows 54, shared 19, targeting 6; empower rules needing spell data (not checked offline): 2; rows with an interrupt rule 34
+===============================================================================
+All tests passed (765211 assertions in 1548 test cases)
+
+rc 0
+--- the last commit's build (events of two gates), not played
+make 0
+rotation files parsed: strategy rows 54, shared 19, targeting 6; empower rules needing spell data (not checked offline): 2; rows with an interrupt rule 34
+===============================================================================
+All tests passed (765211 assertions in 1548 test cases)
+
+world files=1116 applied=1116 pending=0 newest=bots_2_data_zuljan_perfected_guillotine_venomfang.sql
+characters files=138 applied=138 pending=0 newest=bots_2_data_travel_midnight.sql
+auth files=44 applied=44 pending=0 newest=bots_2_data_wth_command.sql
+hotfixes files=89 applied=89 pending=0 newest=bots_2_data_zulaman_ani_talk_durations.sql
+verdict: ok

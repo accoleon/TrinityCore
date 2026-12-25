@@ -1528,6 +1528,13 @@ void BotAI::UpdateChainGatherAssist()
         return;
     }
 
+    // The healer behind the draw keeps its feet for the way: a creature to strike would hold it where that one stands.
+    if (sBotDungeonMgr->HealerKeepsUpWithDraw(me))
+    {
+        StopAssistAttack();
+        return;
+    }
+
     CombatPosture const posture = ResolveCombatPosture(me);
     float const reach = PostureReach(me, posture);
     // While the puller draws the gather and brings it back (`PullGatherPhase` 1) a damage dealer other than the stand's
@@ -1549,8 +1556,9 @@ void BotAI::UpdateChainGatherAssist()
             return BotAssistRules::GatheredOf(view);
         Player* const attacked = creature->GetVictim() ? creature->GetVictim()->ToPlayer() : nullptr;
         bool const attacksTank = attacked && sBotLfgMgr->IsPartyTank(attacked);
-        view.Drawn = !drawing;
-        if (drawing && attacked)
+        // A prison is nobody's to draw.
+        view.Drawn = BotPullJail::StrikesInDraw(BotPullChainOrders::HoldsMember(me, creature), !drawing);
+        if (!view.Drawn && attacked)
         {
             float const threat = attacksTank && creature->CanHaveThreatList() ? creature->GetThreatManager().GetThreat(attacked) : 0.0f;
             view.Drawn = BotStandOpener::StrikesWhileDrawn(healer, attacksTank, 100.0f * threat / float(std::max<uint64>(creature->GetMaxHealth(), 1)));

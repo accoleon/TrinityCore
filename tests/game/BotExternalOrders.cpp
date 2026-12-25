@@ -316,6 +316,18 @@ TEST_CASE("Timeline claims: an immunity does not take a hit that ignores immunit
     CHECK(sBotTimeline->Evaluate(list, 0, Now, nullptr, { heal }).StayingLowestPct == 40.0f);
 }
 
+TEST_CASE("External orders: a full heal whose effect nothing weighed goes by the health of the member", "[botexternal]")
+{
+    Member low = Falling(Hurt, 900, 0.0f);
+    low.HealthPct = 35.0f;
+    CHECK(Fight().Tick(With({ low }, { ReadyExternal(LayOnHands, 600000, { }) })).size() == 1);
+    low.HealthPct = 60.0f;
+    CHECK(Fight().Tick(With({ low }, { ReadyExternal(LayOnHands, 600000, { }) })).empty());
+    // Weighed, it has to answer the hit.
+    low.HealthPct = 35.0f;
+    CHECK(Fight().Tick(With({ low }, { ReadyExternal(LayOnHands, 600000, { { Hurt, 5.0f, false, false } }) })).empty());
+}
+
 // Plays the projections stored by our runs through the planner: the file BOT_EXTERNAL_REPLAY names (docs/evidence readers write it).
 TEST_CASE("External orders: replay of stored projections", "[.][externalreplay]")
 {

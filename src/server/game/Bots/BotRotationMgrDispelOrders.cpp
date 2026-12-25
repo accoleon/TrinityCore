@@ -497,7 +497,7 @@ void BotRotationMgr::RunDispelOrders(Player* bot)
         Unit* const target = ObjectAccessor::GetUnit(*bot, order.Target);
         BotDispelPlan::Reason refusal = DispelOrderRefusal(bot, order.Spell, target);
         if (refusal == BotDispelPlan::Reason::None && order.State == BotDispelPlan::OrderState::Accepted
-            && BotDispelPlan::Diff(now, order.StateMs) > int64(config.FireTimeoutMs))
+            && BotDispelPlan::Diff(now, order.StateMs) > int64(bot->HasUnitState(UNIT_STATE_CASTING) ? config.CastTimeoutMs : config.FireTimeoutMs))
             refusal = BotDispelPlan::Reason::Busy;
         if (order.State == BotDispelPlan::OrderState::Issued || refusal != BotDispelPlan::Reason::None)
             answers.emplace_back(order.Id, refusal);

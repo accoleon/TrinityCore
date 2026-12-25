@@ -129,9 +129,10 @@ constexpr uint32 WINDS_PERIOD_MS = 50000;
 constexpr uint32 WINDS_BEGIN_MS  = 4000;
 constexpr uint32 WINDS_END_MS    = 15200;
 constexpr uint32 WINDS_TICK_MS   = 250;
-// The wind reaches Enduring Winter from this world x on: in the logged keys parties wait a whole wind out in the open snow at
-// x 4342 to 4367 without a tick, and it strikes the members at x 4371 and beyond.
-constexpr float WINDS_FROM_X     = 4369.0f;
+// The wind reaches Enduring Winter past this line, which crosses the way from the dream's edge to the first shelters: in the logged
+// keys it parts the members the wind strikes from those that stand a whole wind out in the open snow without a tick. The cycle starts
+// as the first player crosses it: at the logged cycle starts the foremost member stands 2 to 10 yd past it.
+constexpr BotShelterEdge WINDS_EDGE = { 0.45399f, 0.89101f, -2978.3f };
 // Reported as Nalorakk's time to attackable while Nanea's intro runs: longer than any pre-pull countdown.
 constexpr uint32 INTRO_WAIT_MS   = 60000;
 // The length of Nanea's intro lines, from a member's arrival to her first attack.
@@ -166,6 +167,11 @@ constexpr ShelterPatch ShelterPatches[] =
 // The Winter Squall's Harsh Winter ring (areatrigger 44242, created by SPELL_HARSH_WINTER) is a shelter while it fights.
 constexpr float HARSH_WINTER_RADIUS = 10.0f;
 constexpr uint32 HARSH_WINTER_ORDER = 9;              // after the last patch of the path
+
+bool PastWindsEdge(Position const* pos)
+{
+    return WINDS_EDGE.PastYd(pos->GetPositionX(), pos->GetPositionY()) >= 0.0f;
+}
 
 bool IsOnShelter(Position const& pos)
 {
@@ -658,25 +664,28 @@ public:
             UpdateHarshWinds(elapsed);
         }
 
-        // One tick of the cycle: starts it when a player stands in Enduring Winter, says the emote, and gives or takes
+        // One tick of the cycle: starts it when a player stands past the winds' edge, says the emote, and gives or takes
         // Harsh Winds and Sheltered by each player's position.
         void UpdateHarshWinds(uint32 elapsed)
         {
             Player* entered = nullptr;
+            bool anyInArea = false;
             for (MapReference const& ref : instance->GetPlayers())
             {
                 Player* player = ref.GetSource();
-                if (player && player->IsInWorld() && player->GetAreaId() == AREA_ENDURING_WINTER)
+                if (!player || !player->IsInWorld() || player->GetAreaId() != AREA_ENDURING_WINTER)
+                    continue;
+                anyInArea = true;
+                if (PastWindsEdge(player))
                 {
                     entered = player;
                     break;
                 }
             }
-            bool anyInArea = entered != nullptr;
 
             if (!_windsRunning)
             {
-                if (!anyInArea)
+                if (!entered)
                     return;
                 Creature* start = GetSquall(true);
                 if (!start || !start->IsAlive())
@@ -689,9 +698,9 @@ public:
                 _windsClock = 0;
                 ++_windsCycle;
                 _windsEmoted = false;
-                TC_LOG_DEBUG("scripts", "Den of Nalorakk: [{}] Harsh Winds cycle start (a player entered Enduring Winter, instance {}, cycle {})",
+                TC_LOG_DEBUG("scripts", "Den of Nalorakk: [{}] Harsh Winds cycle start (a player crossed the winds' edge, instance {}, cycle {})",
                     GameTime::GetGameTimeMS(), instance->GetInstanceId(), _windsCycle);
-                // Nanea warns of the winds as the first player enters Enduring Winter.
+                // Nanea warns of the winds as the first player crosses their edge.
                 if (!_windsWarned)
                 {
                     _windsWarned = true;
@@ -764,7 +773,7 @@ public:
                 bool sheltered = inArea && IsOnShelter(*player);
                 // Inside The Winter Squall's Harsh Winter ring its aura stands in for the wind.
                 bool inRing = inArea && player->HasAura(SPELL_HARSH_WINTER_DAMAGE);
-                bool windReaches = windBlowing && inArea && player->GetPositionX() >= WINDS_FROM_X && !sheltered && !inRing && player->IsAlive();
+                bool windReaches = windBlowing && inArea && PastWindsEdge(player) && !sheltered && !inRing && player->IsAlive();
                 if (windBlowing && inRing && _windRingLogged.insert(player->GetGUID()).second)
                     TC_LOG_DEBUG("scripts", "Den of Nalorakk: [{}] {} stands in the Harsh Winter ring: no Harsh Winds 1252825 (instance {}, cycle {})",
                         GameTime::GetGameTimeMS(), player->GetName(), instance->GetInstanceId(), _windsCycle);
@@ -846,7 +855,7 @@ public:
 
             out.running = _windsRunning;
             out.areaId = AREA_ENDURING_WINTER;
-            out.fromX = WINDS_FROM_X;
+            out.edge = WINDS_EDGE;
             out.windMs = WINDS_END_MS - WINDS_BEGIN_MS;
             out.periodMs = WINDS_PERIOD_MS;
             out.cycle = _windsCycle;

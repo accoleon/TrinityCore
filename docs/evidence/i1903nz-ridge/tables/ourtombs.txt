@@ -1,0 +1,17 @@
+damage on tombs in the first 6 s, median M/s 0.54
+('none', 'healer') {'tomb': (76, 'median', 5.8, 'below 13 yd', 61), 'gone': (62, 'median s', 4.0, 'max', 13.219)}
+('none', 'melee') {'tomb': (139, 'median', 4.9, 'below 13 yd', 129), 'gone': (111, 'median s', 2.9, 'max', 14.421)}
+('none', 'ranged') {'tomb': (89, 'median', 11.8, 'below 13 yd', 47), 'gone': (61, 'median s', 5.5, 'max', 11.191)}
+('none', 'tank') {'tomb': (76, 'median', 5.7, 'below 13 yd', 75), 'gone': (68, 'median s', 3.4, 'max', 15.426)}
+('pulverize', 'healer') {'tomb': (48, 'median', 15.9, 'below 13 yd', 21), 'gone': (33, 'median s', 4.7, 'max', 12.223), 'land': (48, 'median', 16.1, 'below 13 yd', 5)}
+('pulverize', 'melee') {'tomb': (87, 'median', 5.8, 'below 13 yd', 70), 'gone': (78, 'median s', 3.5, 'max', 12.685), 'land': (87, 'median', 15.7, 'below 13 yd', 10)}
+('pulverize', 'ranged') {'tomb': (57, 'median', 16.9, 'below 13 yd', 19), 'gone': (38, 'median s', 6.2, 'max', 15.216), 'land': (57, 'median', 17.3, 'below 13 yd', 3)}
+('pulverize', 'tank') {'tomb': (48, 'median', 5.6, 'below 13 yd', 47), 'land': (48, 'median', 15.8, 'below 13 yd', 7), 'gone': (43, 'median s', 4.2, 'max', 10.686)}
+tomb landed ('in', 'healer') 19 gone: quarters [3.0, 4.2, 5.4] after 7.2 s 1
+tomb landed ('in', 'melee') 62 gone: quarters [2.4, 3.2, 4.6] after 7.2 s 4
+tomb landed ('in', 'ranged') 19 gone: quarters [3.4, 4.1, 6.5] after 7.2 s 2
+tomb landed ('in', 'tank') 43 gone: quarters [2.6, 4.2, 5.3] after 7.2 s 3
+tomb landed ('out', 'healer') 14 gone: quarters [4.4, 5.6, 7.0] after 7.2 s 3
+tomb landed ('out', 'melee') 16 gone: quarters [4.4, 5.7, 6.8] after 7.2 s 3
+tomb landed ('out', 'ranged') 19 gone: quarters [6.1, 6.9, 9.0] after 7.2 s 9
+{('out', 'healer', 'free'): 14, ('in', 'melee', 'free'): 57, ('in', 'ranged', 'free'): 16, ('in', 'tank', 'free'): 38, ('in', 'healer', 'hit'): 3, ('out', 'ranged', 'free'): 19, ('in', 'melee', 'hit'): 5, ('in', 'healer', 'free'): 16, ('out', 'melee', 'free'): 16, ('in', 'tank', 'hit'): 5, ('in', 'ranged', 'hit'): 3}

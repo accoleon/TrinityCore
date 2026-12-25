@@ -1,0 +1,35 @@
+per 6 s, thousands a second; columns [-6, 0, 6, 12, 18, 24, 30, 36, 42, 48, 54, 60, 66, 72]
+log absorbs by spell /s 0-60: {'Stagger': 606, 'Elixir of Determination': 46, 'Celestial Infusion': 28, 'Holy Bulwark': 22, "Yu'lon's Grace": 5, 'Beacon of the Savior': 4, 'Greater Judgment': 3, 'Rune of Void-Tainted Shell': 1, 'Lesser Bulwark': 1, 'Saved by the Light': 0, 'Glistening Radiance': 0}
+  staggered in                51   162   420   715   627  1032   774   771   193   680   682   738   564   535
+  tick % max hp (mean)        33    47    59    88   103   139   143   100    71    66   108    63    94    85
+  swings that hit              1     3     9    13    13    15    14    14     4    12    12    14    12    10
+  swings                       2     7    13    36    33    39    36    31    11    33    33    31    32    31
+  log hit types Counter({7: 144, 1: 109, 0: 10, 8: 9})
+ours ao
+  staggered in                15    45   769   114   876   687   768   553   627   809   953   797   719   668
+  tick x10 % max hp           20    13    46    50    68    60    48    53    68   110   128   129   105    84
+  swings that hit              1     2    18     1    16    15    15    14    15    15    16    14    13    13
+  swings                       4     4    29     2    40    41    42    42    36    36    39    39    25    36
+  absorbs {'157128:1404,1307578:5603': 0, '1245369:11601': 0, '432607:11601': 0, '115069:138784,1241866:25784,43': 0, '432607:16220': 0, '115069:132260,432607:52448': 0, '432607:19589': 0, '115069:80205,432607:109093': 0}
+  cleared /s {'Purifying Brew': 246, 'Quick Sip': 60, 'Invoke Niuzao, the Black Ox': 38, 'Touch of Death': 35, 'Mantra of Purity': 1}
+ours ak
+  staggered in               184   523   429   475   876   847   556  1100  1124   956   139     0     0     0
+  tick x10 % max hp            9    46    34    52    54    68    54   118   163   137   167     0     0     0
+  swings that hit              4     9     8    10    17    20    12    19    21    18     3     0     0     0
+  swings                       7    18    22    36    40    41    37    36    39    41     4     0     0     0
+  absorbs {'432607:22441': 0, '115069:290691,432607:3335,1571': 0, '115069:497367,1241059:58174,13': 0, '115069:298183,1307578:55829,12': 0, '115069:300950,1241059:34599,13': 0, '115069:147514,1307578:29424,12': 0, '157128:1544,1241059:10994,1307': 0, '1307578:19095,1241059:5728': 0}
+  cleared /s {'Purifying Brew': 268, 'Quick Sip': 104, 'Melee': 67, 'Touch of Death': 42, 'Invoke Niuzao, the Black Ox': 38, 'Mantra of Purity': 1}
+ours ac
+  staggered in                66   198   347   302   670   955  1010   456   618   778   825   260    43   584
+  tick x10 % max hp            7    24    28    45    43    45    90    64    72   140   117   174     0    21
+  swings that hit              2     4     6     6    12    19    21    12    14    13    15     4     1    10
+  swings                       3     6    10    17    29    43    44    39    36    33    38    11     5    27
+  absorbs {'1241059:5940': 0, '115069:483226,1241059:53952': 0, '115069:314127,1241059:36971': 0, '1241059:9680': 0, '115069:188751': 0, '115069:202053': 0, '455179:35674': 0, '1241059:10702,455179:24972': 0}
+  cleared /s {'Purifying Brew': 185, 'Quick Sip': 86, 'Touch of Death': 65, 'Invoke Niuzao, the Black Ox': 47, 'Mantra of Purity': 1}
+ours ag
+  staggered in                 0   153   584   563   839   976   639   587   716   954   350   166   689   568
+  tick x10 % max hp           13    16    64    56    41    61    65    74   101   121   160    25    75    81
+  swings that hit              0     3    10    12    16    16    15    13    13    16     6     3    14    11
+  swings                       2     8    28    31    43    42    38    35    35    38    15    11    36    29
+  absorbs {'115069:150529,1307578:29822': 0, '1307578:7277': 0, '1245369:14555': 0, '115069:266673,1241059:31061,12': 0, '157128:1750,1307578:12341,1241': 0, '1241059:7929,1307578:9252': 0, '1307578:13216,1241059:3965': 0, '157128:1759,1241059:7402,13075': 0}
+  cleared /s {'Purifying Brew': 260, 'Melee': 75, 'Quick Sip': 73, 'Invoke Niuzao, the Black Ox': 39, 'Touch of Death': 26, 'Mantra of Purity': 1}

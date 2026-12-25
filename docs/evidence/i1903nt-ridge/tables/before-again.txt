@@ -1,0 +1,8 @@
+19 ('spell', ('fired', ''))
+6 ('potion/trinket', ('expired', 'cooldown'))
+4 ('potion/trinket', ('expired', 'range'))
+2 ('potion/trinket', 'not ordered again')
+2 ('spell', 'not ordered again')
+1 ('spell', ('refused', 'cooldown'))
+1 ('spell', ('cancelled', 'window_closed'))
+1 ('spell', ('expired', 'range'))

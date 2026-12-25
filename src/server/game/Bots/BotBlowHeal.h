@@ -110,6 +110,10 @@ namespace BotBlowHeal
     TC_GAME_API std::optional<std::size_t> Pick(std::vector<float> const& shorts, std::vector<Heal> const& heals, uint32 landMs, Config const& config,
         std::size_t self = std::size_t(-1));
 
+    /// Whether the healer's ordered dispel goes before its \a heal: the aura takes \a lossPoints more of its bearer's health than the heal gives of
+    /// what is \a shorts, unless that heal brings a member over a blow, by \a landMs, that leaves no time for the heal after the dispel.
+    TC_GAME_API bool DispelFirst(float lossPoints, Heal const& heal, std::vector<float> const& shorts, std::vector<uint32> const& landMs, Config const& config);
+
     /// Whether the healer drops its cast that ends in \a castLeftMs and gives \a amounts: it gives none of what is missing, and a heal of
     /// \a fastestMs lands before the blow when begun now and no longer when begun after it.
     TC_GAME_API bool DropsCast(std::vector<float> const& shorts, std::vector<float> const& amounts, uint32 castLeftMs, uint32 fastestMs, uint32 landMs,

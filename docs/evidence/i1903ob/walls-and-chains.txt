@@ -1,0 +1,66 @@
+ab 70.1 defensive_order {"spell": 115203, "order_id": 161, "land_in_ms": 466, "hp_pct": 78.41346740722656}
+ab 70.1 defensive {"spell": 115203, "spell_name": "Fortifying Brew", "projection_pct": -6.9509806632995605, "raw_projection_pct": -6.9509806632995605, "drivers": "melee 'Keen-Eyed Striker' spell 0 'melee' (melee)", "by_ability": false, "skipped_for_external": false, "hp_pct": 78.41346740722656}
+ad 52.5 defensive_order {"spell": 115203, "order_id": 146, "land_in_ms": 1480, "hp_pct": 62.436187744140625}
+ad 52.5 defensive {"spell": 115203, "spell_name": "Fortifying Brew", "projection_pct": -1.0738441944122314, "raw_projection_pct": -1.0738441944122314, "drivers": "melee 'Thornclaw Gatherer' spell 0 'melee' (melee)", "by_ability": false, "skipped_for_external": false, "hp_pct": 62.436187744140625}
+ac 62.2 defensive_order {"spell": 115203, "order_id": 140, "land_in_ms": 1277, "hp_pct": 65.37698364257812}
+ac 62.2 defensive {"spell": 115203, "spell_name": "Fortifying Brew", "projection_pct": -4.682503700256348, "raw_projection_pct": -4.682503700256348, "drivers": "melee 'Thornclaw Gatherer' spell 0 'melee' (melee)", "by_ability": false, "skipped_for_external": false, "hp_pct": 65.37698364257812}
+aa 70.5 defensive_order {"spell": 115203, "order_id": 145, "land_in_ms": 869, "hp_pct": 67.04486846923828}
+aa 70.5 defensive {"spell": 115203, "spell_name": "Fortifying Brew", "projection_pct": -2.574669361114502, "raw_projection_pct": -2.574669361114502, "drivers": "melee 'Spirit of Hunger' spell 0 'melee' (melee)", "by_ability": false, "skipped_for_external": false, "hp_pct": 67.04486846923828}
+ah 94.7 defensive_order {"spell": 115203, "order_id": 194, "land_in_ms": 1480, "hp_pct": 66.79346466064453}
+ah 94.7 defensive {"spell": 115203, "spell_name": "Fortifying Brew", "projection_pct": -3.120788812637329, "raw_projection_pct": -3.120788812637329, "drivers": "melee 'Territorial Matriarch' spell 0 'melee' (melee)", "by_ability": false, "skipped_for_external": false, "hp_pct": 66.79346466064453}
+aj 65.2 defensive_order {"spell": 115203, "order_id": 130, "land_in_ms": 1480, "hp_pct": 78.62433624267578}
+aj 65.2 defensive {"spell": 115203, "spell_name": "Fortifying Brew", "projection_pct": -9.239583015441895, "raw_projection_pct": -9.239583015441895, "drivers": "melee 'Thornclaw Gatherer' spell 0 'melee' (melee)", "by_ability": false, "skipped_for_external": false, "hp_pct": 78.62433624267578}
+ag 57.3 defensive_order {"spell": 115203, "order_id": 125, "land_in_ms": 1276, "hp_pct": 67.23831176757812}
+ag 57.3 defensive {"spell": 115203, "spell_name": "Fortifying Brew", "projection_pct": -12.532356262207031, "raw_projection_pct": -12.532356262207031, "drivers": "melee 'Earthwhisper Tender' spell 0 'melee' (melee)", "by_ability": false, "skipped_for_external": false, "hp_pct": 67.23831176757812}
+af 62.1 defensive_order {"spell": 115203, "order_id": 150, "land_in_ms": 676, "hp_pct": 66.11937713623047}
+af 62.1 defensive {"spell": 115203, "spell_name": "Fortifying Brew", "projection_pct": -5.284140110015869, "raw_projection_pct": -5.284140110015869, "drivers": "melee 'Curious Yearling' spell 0 'melee' (melee)", "by_ability": false, "skipped_for_external": false, "hp_pct": 66.11937713623047}
+ai 60.7 defensive_order {"spell": 115203, "order_id": 125, "land_in_ms": 1479, "hp_pct": 67.26348876953125}
+ai 60.7 defensive {"spell": 115203, "spell_name": "Fortifying Brew", "projection_pct": -10.56131362915039, "raw_projection_pct": -10.56131362915039, "drivers": "melee 'Keen-Eyed Striker' spell 0 'melee' (melee)", "by_ability": false, "skipped_for_external": false, "hp_pct": 67.26348876953125}
+ae 62.7 defensive_order {"spell": 115203, "order_id": 149, "land_in_ms": 1073, "hp_pct": 88.43669128417969}
+ae 62.7 defensive {"spell": 115203, "spell_name": "Fortifying Brew", "projection_pct": -22.89342498779297, "raw_projection_pct": -22.89342498779297, "drivers": "melee 'Keen-Eyed Striker' spell 0 'melee' (melee)", "by_ability": false, "skipped_for_external": false, "hp_pct": 88.43669128417969}
+ab KS 11 BoF 9 SHS [78] CI [23, 50, 61, 88] NIU [57] FORT []
+   ab deaths [(113.1, 'Drelbilae', 'heal'), (114.1, 'Chavleik', 'dps'), (120.7, 'Keinu', 'tank'), (122.7, 'Vouteiglel', 'dps'), (122.7, 'Krargaesar', 'dps')]
+   chain [(15.9, 'draw', 'Thornclaw Gatherer'), (23.9, 'draw', 'Thornclaw Gatherer'), (38.5, 'draw', 'Curious Yearling'), (46.5, 'draw', 'Spirit of Hunger'), (50.1, 'fetch', 'Earthwhisper Tender'), (53.4, 'fetch_end', 'interrupted'), (56.1, 'stand', ''), (58.6, 'gathered', '')]
+ad KS 13 BoF 12 SHS [66, 90, 114] CI [22, 41, 56, 72, 117] NIU [51] FORT []
+   ad deaths []
+   chain [(15.1, 'draw', 'Thornclaw Gatherer'), (23.1, 'draw', 'Thornclaw Gatherer'), (31.1, 'draw', 'Curious Yearling'), (39.1, 'draw', 'Spirit of Hunger'), (44.8, 'fetch', 'Spirit of Hunger'), (46.7, 'fetch_end', 'interrupted'), (49.0, 'stand', ''), (50.8, 'gathered', ''), (169.5, 'draw', 'Curious Yearling'), (178.5, 'draw', 'Thornclaw Gatherer'), (181.5, 'stand', ''), (189.6, 'gathered', '')]
+ac KS 13 BoF 10 SHS [69, 100, 122] CI [20, 44, 77, 90, 90, 103, 103] NIU [50] FORT []
+   ac deaths [(132.5, 'Keinu', 'tank'), (135.8, 'Vouteiglel', 'dps')]
+   chain [(14.1, 'draw', 'Thornclaw Gatherer'), (22.1, 'draw', 'Thornclaw Gatherer'), (30.1, 'draw', 'Curious Yearling'), (43.9, 'draw', 'Thornclaw Gatherer'), (46.8, 'fetch', 'Earthwhisper Tender'), (47.4, 'fetch_end', 'walks'), (48.9, 'stand', ''), (57.0, 'gathered', ''), (196.6, 'draw', 'Curious Yearling')]
+aa KS 13 BoF 13 SHS [60, 75, 98] CI [21, 44, 59, 86, 116, 122] NIU [51] FORT []
+   aa deaths []
+   chain [(14.1, 'draw', 'Thornclaw Gatherer'), (22.1, 'draw', 'Thornclaw Gatherer'), (36.9, 'draw', 'Curious Yearling'), (44.9, 'draw', 'Thornclaw Gatherer'), (46.2, 'fetch', 'Earthwhisper Tender'), (48.4, 'fetch_end', 'walks'), (50.3, 'stand', ''), (58.3, 'gathered', ''), (167.8, 'draw', 'Curious Yearling'), (182.3, 'stand', ''), (190.4, 'gathered', '')]
+ah KS 10 BoF 8 SHS [76, 112] CI [21, 57, 105, 116] NIU [63] FORT []
+   ah deaths [(99.6, 'Keinu', 'tank'), (103.3, 'Vouteiglel', 'dps'), (104.3, 'Drelbilae', 'heal'), (104.4, 'Chavleik', 'dps'), (117.1, 'Keinu', 'tank'), (117.2, 'Krargaesar', 'dps'), (161.0, 'Chavleik', 'dps')]
+   chain [(14.5, 'draw', 'Thornclaw Gatherer'), (22.5, 'draw', 'Thornclaw Gatherer'), (41.2, 'draw', 'Curious Yearling'), (54.9, 'draw', 'Thornclaw Gatherer'), (62.1, 'stand', ''), (70.1, 'gathered', '')]
+aj KS 13 BoF 10 SHS [70, 92, 115] CI [23, 39, 48, 83, 112] NIU [49] FORT []
+   aj deaths []
+   chain [(15.9, 'draw', 'Thornclaw Gatherer'), (38.1, 'draw', 'Thornclaw Gatherer'), (42.4, 'fetch', 'Earthwhisper Tender'), (45.3, 'fetch_end', 'walks'), (47.8, 'stand', ''), (53.9, 'gathered', ''), (158.1, 'draw', 'Curious Yearling'), (173.8, 'stand', ''), (173.8, 'gathered', '')]
+ag KS 15 BoF 12 SHS [62, 95] CI [20, 43, 49, 73] NIU [50] FORT []
+   ag deaths [(107.8, 'Keinu', 'tank'), (109.2, 'Drelbilae', 'heal'), (113.0, 'Chavleik', 'dps'), (114.5, 'Vouteiglel', 'dps'), (114.6, 'Krargaesar', 'dps')]
+   chain [(14.1, 'draw', 'Thornclaw Gatherer'), (22.1, 'draw', 'Thornclaw Gatherer'), (33.6, 'draw', 'Curious Yearling'), (41.6, 'draw', 'Thornclaw Gatherer'), (48.5, 'stand', ''), (50.7, 'gathered', '')]
+af KS 13 BoF 12 SHS [67, 91, 113] CI [21, 44, 52, 80, 112, 118] NIU [52] FORT []
+   af deaths [(118.0, 'Keinu', 'tank'), (120.3, 'Vouteiglel', 'dps'), (126.0, 'Chavleik', 'dps'), (126.0, 'Krargaesar', 'dps'), (130.0, 'Drelbilae', 'heal')]
+   chain [(14.1, 'draw', 'Thornclaw Gatherer'), (22.1, 'draw', 'Thornclaw Gatherer'), (35.1, 'draw', 'Curious Yearling'), (43.1, 'draw', 'Thornclaw Gatherer'), (50.0, 'stand', ''), (52.0, 'gathered', '')]
+ai KS 13 BoF 10 SHS [71, 87, 110] CI [24, 41, 52, 76, 112, 122] NIU [49] FORT []
+   ai deaths [(85.8, 'Chavleik', 'dps'), (127.3, 'Keinu', 'tank'), (130.3, 'Vouteiglel', 'dps'), (130.3, 'Drelbilae', 'heal'), (142.0, 'Keinu', 'tank'), (148.1, 'Krargaesar', 'dps'), (150.1, 'Chavleik', 'dps')]
+   chain [(15.2, 'draw', 'Thornclaw Gatherer'), (31.3, 'draw', 'Curious Yearling'), (39.3, 'draw', 'Thornclaw Gatherer'), (46.0, 'fetch', 'Earthwhisper Tender'), (46.4, 'fetch_end', 'walks'), (47.9, 'stand', ''), (50.5, 'gathered', '')]
+ae KS 14 BoF 11 SHS [78, 110, 128] CI [23, 47, 57, 80, 116, 124] NIU [51] FORT []
+   ae deaths []
+   chain [(15.0, 'draw', 'Thornclaw Gatherer'), (23.0, 'draw', 'Thornclaw Gatherer'), (37.3, 'draw', 'Curious Yearling'), (46.2, 'draw', 'Thornclaw Gatherer'), (50.4, 'stand', ''), (57.9, 'gathered', ''), (173.4, 'draw', 'Curious Yearling'), (184.1, 'draw', 'Earthwhisper Tender'), (185.0, 'stand', ''), (193.1, 'gathered', '')]
+   ak deaths [(134.1, 'Drabith', 'dps'), (196.6, 'Flarideis', 'dps')]
+   chain [(10.8, 'draw', 'Keen-Eyed Striker'), (19.3, 'draw', 'Thornclaw Gatherer'), (23.4, 'draw', 'Curious Yearling'), (32.9, 'draw', 'Thornclaw Gatherer'), (36.2, 'stand', ''), (44.2, 'gathered', ''), (115.0, 'draw', 'Keen-Eyed Striker'), (129.8, 'stand', ''), (133.9, 'gathered', '')]
+   al deaths []
+   chain [(10.6, 'draw', 'Keen-Eyed Striker'), (20.4, 'draw', 'Thornclaw Gatherer'), (27.5, 'draw', 'Curious Yearling'), (44.3, 'draw', 'Thornclaw Gatherer'), (44.5, 'stand', ''), (50.4, 'gathered', ''), (146.3, 'draw', 'Keen-Eyed Striker'), (150.6, 'draw', 'Curious Yearling'), (155.0, 'stand', ''), (163.0, 'gathered', '')]
+   am deaths [(132.5, 'Lelflelflo', 'dps')]
+   chain [(12.1, 'draw', 'Thornclaw Gatherer'), (13.2, 'draw', 'Thornclaw Gatherer'), (14.3, 'draw', 'Earthwhisper Tender'), (17.4, 'draw', 'Curious Yearling'), (17.8, 'draw', 'Territorial Matriarch'), (18.4, 'draw', 'Curious Yearling'), (20.5, 'draw', 'Keen-Eyed Striker'), (32.1, 'draw', 'Curious Yearling'), (33.2, 'draw', 'Spirit of Hunger'), (36.4, 'draw', 'Keen-Eyed Striker'), (37.4, 'stand', ''), (37.6, 'gathered', ''), (91.2, 'draw', 'Keen-Eyed Striker'), (108.0, 'draw', 'Curious Yearling'), (125.0, 'stand', ''), (125.0, 'gathered', '')]
+   an deaths []
+   chain [(11.9, 'draw', 'Thornclaw Gatherer'), (12.9, 'draw', 'Thornclaw Gatherer'), (14.0, 'draw', 'Earthwhisper Tender'), (17.1, 'draw', 'Curious Yearling'), (17.5, 'draw', 'Territorial Matriarch'), (18.1, 'draw', 'Curious Yearling'), (19.2, 'draw', 'Keen-Eyed Striker'), (20.2, 'draw', 'Spirit of Hunger'), (29.9, 'draw', 'Curious Yearling'), (31.0, 'draw', 'Keen-Eyed Striker'), (33.0, 'stand', ''), (37.7, 'gathered', ''), (99.9, 'stand', ''), (100.9, 'gathered', ''), (164.7, 'draw', 'Curious Yearling'), (175.7, 'draw', 'Thornclaw Gatherer'), (176.9, 'stand', ''), (178.7, 'gathered', '')]
+   ap deaths []
+   chain [(12.4, 'draw', 'Thornclaw Gatherer'), (18.5, 'draw', 'Thornclaw Gatherer'), (27.5, 'draw', 'Curious Yearling'), (39.1, 'stand', ''), (47.2, 'gathered', ''), (91.7, 'draw', 'Keen-Eyed Striker'), (106.9, 'stand', ''), (112.0, 'gathered', ''), (183.7, 'draw', 'Curious Yearling'), (189.3, 'draw', 'Keen-Eyed Striker')]
+   ao deaths []
+   chain [(13.1, 'draw', 'Thornclaw Gatherer'), (18.3, 'draw', 'Thornclaw Gatherer'), (25.1, 'draw', 'Curious Yearling'), (39.5, 'stand', ''), (47.6, 'gathered', ''), (80.5, 'draw', 'Keen-Eyed Striker'), (88.7, 'draw', 'Curious Yearling'), (98.5, 'stand', ''), (104.1, 'gathered', ''), (191.5, 'draw', 'Curious Yearling'), (199.0, 'draw', 'Keen-Eyed Striker')]
+   ar deaths []
+   chain [(14.4, 'draw', 'Thornclaw Gatherer'), (19.6, 'draw', 'Earthwhisper Tender'), (28.4, 'draw', 'Spirit of Hunger'), (29.6, 'stand', ''), (29.6, 'gathered', ''), (142.3, 'draw', 'Curious Yearling'), (149.5, 'draw', 'Thornclaw Gatherer'), (151.3, 'fetch', 'Earthwhisper Tender'), (153.6, 'fetch_end', 'tank_health'), (154.5, 'stand', ''), (154.5, 'gathered', '')]
+   aq deaths []
+   chain [(14.1, 'draw', 'Thornclaw Gatherer'), (19.2, 'draw', 'Earthwhisper Tender'), (27.1, 'stand', ''), (27.1, 'gathered', ''), (118.3, 'draw', 'Curious Yearling'), (128.0, 'fetch', 'Earthwhisper Tender'), (129.7, 'fetch_end', 'walks'), (131.3, 'stand', ''), (131.8, 'gathered', '')]

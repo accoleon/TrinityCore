@@ -1,0 +1,17 @@
+blood 1 pulls [25, 26, 27] log 100M ours 73M = 0.73
+blood 6 pulls [25, 26, 27] log 100M ours 74M = 0.74
+blood 11 pulls [25, 26, 27] log 100M ours 45M = 0.46
+blood 16 pulls [25, 26, 27] log 100M ours 73M = 0.73
+log-23320902 2 pulls [28, 29, 30, 31] log 63M ours 63M = 0.99 | pulls [32, 33, 34] log 86M ours 47M = 0.54
+log-23320902 7 pulls [28, 29, 30, 31] log 63M ours 46M = 0.72 | pulls [32, 33, 34] log 86M ours 55M = 0.64
+log-23320902 12 pulls [28, 29, 30, 31] log 63M ours 52M = 0.83 | pulls [32, 33, 34] log 86M ours 26M = 0.30
+log-23351536 3 pulls [31, 32, 33, 34] log 79M ours 75M = 0.94
+log-23351536 8 pulls [31, 32, 33, 34] log 79M ours 94M = 1.19
+log-23351536 13 pulls [31, 32, 33, 34] log 79M ours 67M = 0.84
+log-24460440 4 pulls [29, 30, 31, 32] log 113M ours 69M = 0.61
+log-24460440 9 pulls [29, 30, 31, 32] log 113M ours 44M = 0.39
+log-24460440 14 pulls [29, 30, 31, 32] log 113M ours 66M = 0.59
+log-24953478 5 pulls [28, 29, 30, 31] log 98M ours 86M = 0.87
+log-24953478 10 pulls [28, 29, 30, 31] log 98M ours 61M = 0.62
+log-24953478 15 pulls [28, 29, 30, 31] log 98M ours 90M = 0.91
+gathers 19 at 0.8 or more 7 median 0.73

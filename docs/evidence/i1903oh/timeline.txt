@@ -1,0 +1,51 @@
+== The largest differences
+source: member seconds of one key: idle seconds as they are; yards to the tank as the share of the phase they make at 40 yd; a movement ability, an interrupt or an answer as 3 s; the clock by the longer or shorter part. Median of a route's keys before the party's first death; both directions are listed
+
+-- The 30 largest of 48
+#   member s  route         where                who                 what                                                                       log   ours  keys
+1       19.5  log-24460440  second gather        party               seconds from first gather kill to draw                                     13.5  32.9     3
+2       16.0  all           Feast of Misery      Rogue-Subtlety      Black Powder in the 6 s after, in 10 windows (13 casts in 4, 31 in 26)     32.5  11.9    10
+3       14.2  log-24460440  first gather: walk   Monk-Brewmaster     seconds without a cast, per minute                                         59.7  30.6     4
+4       13.6  log-24460440  first gather: walk   Mage-Arcane         seconds without a cast, per minute                                         60.0  32.0     4
+5       10.9  log-24460440  first gather: walk   Rogue-Subtlety      seconds without a cast, per minute                                         51.4  29.1     4
+6       9.90  log-24460440  first gather: stand  Mage-Arcane         yards to the tank                                                          16.6  22.4     9
+7       9.90  log-24460440  first gather: walk   Warlock-Demonology  seconds without a cast, per minute                                         55.3  35.0     4
+8       9.60  log-24460440  Earth Bolt           party               share of casts completed                                                   0.00  0.34    10
+9       6.70  all           Feast of Misery      Mage-Arcane         Arcane Blast in the 6 s after, in 10 windows (5 casts in 4, 10 in 26)      12.5   3.8    10
+10      6.60  log-24460440  start: walk          Paladin-Holy        seconds without a cast, per minute                                         32.6  60.0    10
+11      6.50  all           Rotten Ground        Rogue-Subtlety      Black Powder in the 6 s after, in 10 windows (15 casts in 7, 17 in 18)     21.4   9.4    10
+12      6.40  log-24460440  first gather: draw   Mage-Arcane         seconds without a cast, per minute                                         53.5  39.8     9
+13      6.30  all           Earth Bolt           Rogue-Subtlety      Secret Technique in the 6 s after, in 10 windows (6 casts in 4, 3 in 16)   15.0   1.9    10
+14      6.00  log-24460440  first gather: walk   Mage-Arcane         movement abilities, per minute                                             0.00   4.1     4
+15      5.90  all           Razor Dive           Warlock-Demonology  Infernal Bolt in the 6 s after, in 10 windows (4 casts in 11, 0 in 54)      3.6  0.00    10
+16      5.70  log-24460440  first gather: draw   Rogue-Subtlety      seconds without a cast, per minute                                         20.5  32.8     9
+17      5.60  log-24460440  first gather: stand  Warlock-Demonology  yards to the tank                                                          14.2  17.6     9
+18      5.40  log-24460440  first gather: stand  Monk-Brewmaster     movement abilities, per minute                                              1.6  0.00     9
+19      5.00  log-24460440  first gather         party               seconds from first gather draw to stand                                    23.0  28.0     9
+20      4.70  log-24460440  first gather: stand  Rogue-Subtlety      movement abilities, per minute                                             0.00   1.4     9
+21      4.60  log-24460440  first gather: draw   Paladin-Holy        yards to the tank                                                          17.7  24.3     9
+22      4.40  all           Razor Dive           Warlock-Demonology  Curse of Tongues in the 6 s after, in 10 windows (3 casts in 11, 0 in 54)   2.7  0.00    10
+23      4.40  all           Razor Dive           Warlock-Demonology  Spell Lock in the 6 s after, in 10 windows (3 casts in 11, 0 in 54)         2.7  0.00    10
+24      4.30  log-24460440  first gather: draw   Monk-Brewmaster     movement abilities, per minute                                             13.0  10.0     9
+25      4.00  log-24460440  first gather: walk   Monk-Brewmaster     movement abilities, per minute                                             0.00   2.7     4
+26      4.00  log-24460440  second gather        party               seconds from second gather draw to stand                                   10.0   6.0     3
+27      3.60  log-24460440  first gather: draw   Warlock-Demonology  seconds without a cast, per minute                                         60.0  52.4     9
+28      3.60  log-24460440  first gather: stand  Rogue-Subtlety      yards to the tank                                                           3.6   5.7     9
+29      3.40  log-24460440  Razor Dive           party               seconds under the dispellable                                              10.4  10.0    10
+30      3.30  log-24460440  first gather: stand  Mage-Arcane         movement abilities, per minute                                             0.79   1.8     9
+
+-- The keys
+key  route         level  log       read to s  first death s
+aa   log-24460440     20  24460440        163              -
+ab   log-24460440     20  24460440        165          114.4
+ac   log-24460440     20  24460440        127           90.8
+ad   log-24460440     20  24460440        163              -
+ae   log-24460440     20  24460440        165           90.3
+af   log-24460440     20  24460440        166              -
+ag   log-24460440     20  24460440        166          108.2
+ah   log-24460440     20  24460440        165          109.9
+ai   log-24460440     20  24460440        165           99.3
+aj   log-24460440     20  24460440        166           89.5
+note: key ai: third gather began before second gather, left out
+
+report: /home/accoleon/wowmidnight-runtime/evidence/i1903oh/work/tl/report.md

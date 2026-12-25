@@ -64,6 +64,10 @@ TEST_CASE("Carry rules: the puller strikes the pack it drew before it leaves it"
     // A creature of it on a member behind the puller keeps it longer, whatever its health.
     CHECK(GatherStrikesOn(0, 1, 4999, false));
     CHECK_FALSE(GatherStrikesOn(0, 1, 5000, true));
+    // the stand is next: what it drew comes along
+    CHECK(GatherStrikesOn(1, 0, 999, true, true));
+    CHECK_FALSE(GatherStrikesOn(1, 0, 1000, true, true));
+    CHECK_FALSE(GatherStrikesOn(0, 1, 0, true, true));
 }
 
 TEST_CASE("Carry rules: the stand lies on the way, short of the boss", "[botcarry]")

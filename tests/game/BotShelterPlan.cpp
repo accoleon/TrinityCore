@@ -224,6 +224,19 @@ TEST_CASE("BotShelterPlan: a strike that lands in time keeps the member at its s
     view.Shelters[1] = Shelter(68.0f, 0.0f, 5.0f, 5.0f, 4);
     view.Shapes.push_back(Ground(0.0f, 0.0f, 9.0f));
     REQUIRE(Choose(view, 0, { 0.0f, 0.0f }).Index == 1);
+
+    // A little late at its shelter still beats one out of heal reach, not one within it.
+    view.Shapes.pop_back();
+    view.Shelters[1] = Shelter(42.0f, 0.0f, 5.0f, 5.0f, 4);
+    view.HazardInSec = 0.5f;
+    REQUIRE(Choose(view, 0, { 0.0f, 0.0f }).Index == -1);
+    view.Shelters[1] = Shelter(28.0f, 0.0f, 5.0f, 5.0f, 4);
+    REQUIRE(Choose(view, 0, { 0.0f, 0.0f }).Index == 1);
+    // Later than that it goes to the other one.
+    view.Shelters[1] = Shelter(42.0f, 0.0f, 5.0f, 5.0f, 4);
+    strike.StrikesInSec = 9.0f;
+    view.Shapes = { strike };
+    REQUIRE(Choose(view, 0, { 0.0f, 0.0f }).Index == 1);
 }
 
 TEST_CASE("BotShelterPlan: a shelter that draws an idle creature comes after one that draws none", "[bots][shelter]")
@@ -655,24 +668,32 @@ TEST_CASE("BotShelterPlan: a member leaves its shelter for the tank's only when 
 TEST_CASE("BotShelterPlan: a pack beyond the hazard's reach asks for the walk out of it only", "[bots][shelter]")
 {
     BotShelterPlan::Point out;
-    // Harsh Winds reach Enduring Winter from x 4369 on; the pack stands at x 4315.
-    std::optional<float> const yd = BotShelterPlan::ExposedYd({ { 4421.0f, -5506.0f }, { 4399.0f, -5530.0f }, { 4339.0f, -5590.0f }, { 4315.0f, -5601.0f } }, 4369.0f, out);
+    // Harsh Winds reach Enduring Winter past a slanted line; the pack stands at x 4315.
+    BotShelterEdge const winds{ 0.45399f, 0.89101f, -2978.3f };
+    // Members the wind strikes, and members that stand it out in the open.
+    REQUIRE(winds.PastYd(4364.0f, -5566.0f) >= 0.0f);
+    REQUIRE(winds.PastYd(4403.0f, -5531.0f) > 40.0f);
+    REQUIRE(winds.PastYd(4381.0f, -5579.0f) < 0.0f);
+    REQUIRE(winds.PastYd(4336.0f, -5605.0f) < -40.0f);
+    std::optional<float> const yd = BotShelterPlan::ExposedYd({ { 4421.0f, -5506.0f }, { 4399.0f, -5530.0f }, { 4339.0f, -5590.0f }, { 4315.0f, -5601.0f } }, winds, out);
     REQUIRE(yd);
-    REQUIRE(std::abs(*yd - (32.56f + 42.43f)) < 0.1f);
-    REQUIRE(std::abs(out.first - 4369.0f) < 0.01f);
-    REQUIRE(std::abs(out.second + 5560.0f) < 0.01f);
+    REQUIRE(std::abs(winds.PastYd(out.first, out.second)) < 0.01f);
+    REQUIRE(out.first < 4399.0f);
+    REQUIRE(out.first > 4339.0f);
+    REQUIRE(std::abs(*yd - (32.56f + std::hypot(out.first - 4399.0f, out.second + 5530.0f))) < 0.1f);
     // The way there and back is longer than the calm that is left, the way out is not.
     REQUIRE(BotShelterPlan::Leave(46776, 37000, 15082).Hold);
     REQUIRE_FALSE(BotShelterPlan::Leave(uint32(*yd / 7.0f * 1000.0f) + 3000, 37000, 15082).Hold);
     REQUIRE(BotShelterPlan::Leave(uint32(*yd / 7.0f * 1000.0f) + 3000, 37000, 9035).Hold);
+    BotShelterEdge const zero{ 1.0f, 0.0f, 0.0f };
     // A walk that comes back into the reach counts up to its last way out.
-    std::optional<float> const twice = BotShelterPlan::ExposedYd({ { 10.0f, 0.0f }, { -10.0f, 0.0f }, { 10.0f, 0.0f }, { -10.0f, 0.0f } }, 0.0f, out);
+    std::optional<float> const twice = BotShelterPlan::ExposedYd({ { 10.0f, 0.0f }, { -10.0f, 0.0f }, { 10.0f, 0.0f }, { -10.0f, 0.0f } }, zero, out);
     REQUIRE(twice);
     REQUIRE(std::abs(*twice - 50.0f) < 0.01f);
     // A pack in the reach has no such way; a walk that never enters it is free.
-    REQUIRE_FALSE(BotShelterPlan::ExposedYd({ { -10.0f, 0.0f }, { 10.0f, 0.0f } }, 0.0f, out));
-    REQUIRE_FALSE(BotShelterPlan::ExposedYd({}, 0.0f, out));
-    REQUIRE(BotShelterPlan::ExposedYd({ { -10.0f, 0.0f }, { -20.0f, 0.0f } }, 0.0f, out) == 0.0f);
+    REQUIRE_FALSE(BotShelterPlan::ExposedYd({ { -10.0f, 0.0f }, { 10.0f, 0.0f } }, zero, out));
+    REQUIRE_FALSE(BotShelterPlan::ExposedYd({}, zero, out));
+    REQUIRE(BotShelterPlan::ExposedYd({ { -10.0f, 0.0f }, { -20.0f, 0.0f } }, zero, out) == 0.0f);
     // As the others seek shelter the tank goes on only when it is out in time.
     REQUIRE(BotShelterPlan::WalksOut(4700, 5800));
     REQUIRE_FALSE(BotShelterPlan::WalksOut(4900, 5800));

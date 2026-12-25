@@ -318,6 +318,14 @@ TEST_CASE("BotDungeonPrepRules: the seconds the fought creatures still live deci
     CHECK(holds({}, 12.0, 90.0f));
 }
 
+TEST_CASE("BotDungeonPrepRules: a pull does not wait for creatures that are dead before it stands", "[bots][dungeonprep]")
+{
+    REQUIRE(MayEndFirst(4, false, true));
+    REQUIRE(MayEndFirst(4, true, false));
+    REQUIRE_FALSE(MayEndFirst(4, true, true));
+    REQUIRE_FALSE(MayEndFirst(2, false, false));
+}
+
 TEST_CASE("BotDungeonPrepRules: measured overlaps, their projected deaths against the arrival", "[bots][dungeonprep]")
 {
     struct Case { double Projected; double Arrive; std::size_t Living; float Yd; };
@@ -483,17 +491,17 @@ TEST_CASE("BotDungeonPrepRules: the party pulls on while one damage dealer runs 
 TEST_CASE("BotDungeonPrepRules: a member uses a boon it passes while the gather is drawn", "[bots][dungeonprep]")
 {
     using namespace BotDungeonPrepRules;
-    REQUIRE(BoonOnTheWay(true, true, 8.0f, false, false));
+    REQUIRE(BoonOnTheWay(true, true, 4.0f, false, false));
     // The first incense lies 41 to 55 yd from the members while the puller draws the first gather.
-    REQUIRE(BoonOnTheWay(true, true, 55.0f, false, false));
+    REQUIRE_FALSE(BoonOnTheWay(true, true, 55.0f, false, false));
     // A use that came to nothing is tried again from beside the spawn only.
-    REQUIRE(BoonOnTheWay(true, true, 8.0f, false, true));
+    REQUIRE(BoonOnTheWay(true, true, 4.0f, false, true));
     REQUIRE_FALSE(BoonOnTheWay(true, true, 29.0f, false, true));
     // Not from farther off, with a creature on it, once the pack stands, or on a run without a route.
     REQUIRE_FALSE(BoonOnTheWay(true, true, 75.0f, false, false));
-    REQUIRE_FALSE(BoonOnTheWay(true, true, 8.0f, true, false));
-    REQUIRE_FALSE(BoonOnTheWay(true, false, 8.0f, false, false));
-    REQUIRE_FALSE(BoonOnTheWay(false, true, 8.0f, false, false));
+    REQUIRE_FALSE(BoonOnTheWay(true, true, 4.0f, true, false));
+    REQUIRE_FALSE(BoonOnTheWay(true, false, 4.0f, false, false));
+    REQUIRE_FALSE(BoonOnTheWay(false, true, 4.0f, false, false));
 
     REQUIRE_FALSE(PassingBoonEnds(true, false, false, 3000, 1000));
     REQUIRE(PassingBoonEnds(true, false, true, 3000, 1000));
@@ -650,6 +658,14 @@ TEST_CASE("The gather of a route given to the party is taken whole by a complete
     REQUIRE_FALSE(GivenGatherWhole(false, 5, 5));
 }
 
+TEST_CASE("A healer rests behind a passage, not before it", "[BotDungeonPrepRules]")
+{
+    using BotDungeonPrepRules::HealerRestsHere;
+    REQUIRE(HealerRestsHere(false, false));
+    REQUIRE_FALSE(HealerRestsHere(false, true));
+    REQUIRE_FALSE(HealerRestsHere(true, false));
+}
+
 TEST_CASE("A gather stops at the run's bound of creatures", "[BotDungeonPrepRules]")
 {
     using BotDungeonPrepRules::GatherSizeHolds;
@@ -764,4 +780,12 @@ TEST_CASE("Prep rules: the puller goes on without the damage dealers that finish
     CHECK_FALSE(FinishesLeftover(true, false, true, false, 14.0f));
     CHECK_FALSE(FinishesLeftover(true, true, false, false, 14.0f));
     CHECK_FALSE(FinishesLeftover(true, true, true, true, 14.0f));
+}
+
+TEST_CASE("Boon: no member walks to one while the tank draws or the party fights", "[botdungeonpreprules]")
+{
+    using BotDungeonPrepRules::BoonWayOpen;
+    REQUIRE(BoonWayOpen(false, 60.0f));
+    REQUIRE_FALSE(BoonWayOpen(true, 58.0f));
+    REQUIRE(BoonWayOpen(true, 3.0f));
 }

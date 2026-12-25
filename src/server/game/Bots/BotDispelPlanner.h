@@ -181,6 +181,7 @@ namespace BotDispelPlan
     {
         uint32 AckTimeoutMs = 600;      // an order not acknowledged within this (a few bot ticks): refused{unknown}
         uint32 FireTimeoutMs = 1500;    // an accepted order its row has not cast this long: the executor refuses it{busy}
+        uint32 CastTimeoutMs = 4000;    // ... or this long while a cast of its own runs, which the dispel follows
         uint32 OutcomeMs = 1500;        // a fired order with no outcome this long: missed{no_outcome}
         uint32 RetryHoldMs = 2000;      // a bot whose order for a need was refused or expired is not asked for it again this long
         uint32 GraceMs = 600;           // the rows' own walk leaves a need this long for the planner to order

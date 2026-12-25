@@ -323,3 +323,53 @@ TEST_CASE("Places: the tank steps out of a danger toward the place of its gather
         CHECK(tank->Y * side > 0.0f);
     }
 }
+
+TEST_CASE("Places: the party gathers on its tank before a cast holds everyone", "[botplace]")
+{
+    Party party = Fight();
+    // Not near yet: the healer 18 yd and the ranged member 21 yd from the tank stay.
+    party.MusterInSec = 6.0f;
+    CHECK(Assign(party, Rules, Open).empty());
+
+    party.MusterInSec = 3.0f;
+    std::vector<Place> const places = Assign(party, Rules, Open);
+    CHECK_FALSE(Of(places, 0));
+    std::vector<std::pair<float, float>> at{ { 3.0f, 0.0f } };
+    for (std::size_t member = 1; member < party.Members.size(); ++member)
+    {
+        Place const* const place = Of(places, member);
+        REQUIRE(place);
+        CHECK(place->Why == Need::Muster);
+        CHECK(Between(*place, 3.0f, 0.0f) <= Rules.MusterYd);
+        for (std::pair<float, float> const& other : at)
+            CHECK(Between(*place, other.first, other.second) <= 2.0f * Rules.MusterYd);
+        at.emplace_back(place->X, place->Y);
+    }
+
+    // A melee member's place keeps its target in reach.
+    CHECK(Between(*Of(places, 2), 0.0f, 0.0f) <= party.Members[2].VictimReachYd);
+}
+
+TEST_CASE("Places: a danger outranks the gathering for a holding cast", "[botplace]")
+{
+    Party party = Fight();
+    party.MusterInSec = 2.0f;
+    // Lasting ground covers all but one side of the tank: no place lies in it, and each is as near the tank as it allows.
+    party.Dangers.push_back(Ground(-2.0f, 0.0f, 5.0f));
+    party.Dangers.back().Threatens = EVERYONE & ~1;
+    party.Dangers.back().Due = party.Dangers.back().Threatens;
+    for (Place const& place : Assign(party, Rules, Open))
+        CHECK(Between(place, -2.0f, 0.0f) > 5.0f);
+
+    // A member far from the fight, one that is held and one whose movement another order owns are left out.
+    party = Fight();
+    party.MusterInSec = 2.0f;
+    party.Members[4].X = -60.0f;
+    party.Members[3].CanMove = false;
+    party.Members[1].Ordered = false;
+    std::vector<Place> const places = Assign(party, Rules, Open);
+    CHECK_FALSE(Of(places, 4));
+    CHECK_FALSE(Of(places, 3));
+    CHECK_FALSE(Of(places, 1));
+    CHECK(Of(places, 2));
+}

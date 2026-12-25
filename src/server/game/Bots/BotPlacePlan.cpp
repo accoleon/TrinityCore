@@ -48,8 +48,11 @@ namespace
     constexpr float CIRCLE_COST = 50.0f;
     constexpr float FRONT_HALF_ARC = 1.0f;      // radians
     constexpr float PAST_REACH_YARD_COST = 0.3f;
+    constexpr float MUSTER_YARD_COST = 3.0f;    // from the anchor as a holding cast comes
+    constexpr float MUSTER_SLACK_YD = 3.0f;
 
     constexpr std::array<float, 9> OWN_RINGS = { 2.0f, 3.5f, 5.0f, 7.0f, 9.0f, 12.0f, 15.0f, 19.0f, 24.0f };
+    constexpr std::array<float, 4> MUSTER_RINGS = { 1.5f, 3.0f, 5.0f, 8.0f };       // round the anchor
     constexpr std::array<float, 2> VICTIM_RINGS = { 0.55f, 0.9f };      // of the reach
 
     float Yd(float x, float y, float toX, float toY) { return std::hypot(x - toX, y - toY); }
@@ -113,6 +116,7 @@ char const* BotPlacePlan::NeedName(Need need)
         case Need::Hazard:  return "hazard";
         case Need::Carried: return "carried";
         case Need::Apart:   return "apart";
+        case Need::Muster:  return "muster";
         case Need::Reach:   return "reach";
         case Need::None:    break;
     }
@@ -163,6 +167,15 @@ float BotPlacePlan::ReachWalkYd(float awayYd, float healYd, Config const& config
     return missing > config.ReachWalkMaxYd ? 0.0f : std::min(missing + config.ReachPastYd, config.ReachWalkMaxYd);
 }
 
+std::size_t BotPlacePlan::MusterAnchor(Party const& party)
+{
+    for (Role const role : { Role::Tank, Role::Healer })
+        for (std::size_t i = 0; i < party.Members.size(); ++i)
+            if (party.Members[i].Part == role)
+                return i;
+    return party.Members.size();
+}
+
 BotPlacePlan::Need BotPlacePlan::NeedAt(Party const& party, std::size_t index, float x, float y, Places const& places, Config const& config)
 {
     Member const& member = party.Members[index];
@@ -179,6 +192,10 @@ BotPlacePlan::Need BotPlacePlan::NeedAt(Party const& party, std::size_t index, f
             if (Member const& bearer = party.Members[other]; other != index && bearer.CarriedYd > 0.0f
                 && (!Movable(bearer) || bearer.Part == Role::Tank) && Yd(x, y, places[other].first, places[other].second) <= CircleYd(bearer, member))
                 return Need::Apart;
+    if (std::size_t const anchor = MusterAnchor(party); party.MusterInSec >= 0.0f && anchor < party.Members.size() && anchor != index)
+        if (float const yd = Yd(x, y, places[anchor].first, places[anchor].second); yd > config.MusterYd && yd <= config.MusterSpanYd
+            && yd / std::max(member.Speed, 1.0f) + config.MusterSlackSec >= party.MusterInSec)
+            return Need::Muster;
     if (member.OutOfReach)
         for (std::size_t other = 0; other < party.Members.size(); ++other)
             if (other != index && (member.Part == Role::Healer || party.Members[other].Part == Role::Healer)
@@ -240,6 +257,9 @@ float BotPlacePlan::CostOf(Party const& party, std::size_t index, float x, float
                 cost += FRONT_COST;
         }
     }
+
+    if (std::size_t const anchor = MusterAnchor(party); party.MusterInSec >= 0.0f && anchor < party.Members.size() && anchor != index)
+        cost += Past(Yd(x, y, places[anchor].first, places[anchor].second), MUSTER_SLACK_YD) * MUSTER_YARD_COST;
 
     for (std::size_t other = 0; other < party.Members.size(); ++other)
     {
@@ -308,6 +328,9 @@ std::vector<BotPlacePlan::Place> BotPlacePlan::Assign(Party const& party, Config
                         spots.emplace_back(x, y);
                 }
             };
+            if (std::size_t const anchor = MusterAnchor(party); party.MusterInSec >= 0.0f && anchor < party.Members.size() && anchor != index)
+                for (float const radius : MUSTER_RINGS)
+                    ring(places[anchor].first, places[anchor].second, radius);
             for (float const radius : OWN_RINGS)
                 ring(member.X, member.Y, radius);
             if (member.HasVictim && (member.Part == Role::Melee || member.Part == Role::Tank))

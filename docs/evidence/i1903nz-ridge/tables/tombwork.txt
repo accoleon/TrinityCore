@@ -1,0 +1,23 @@
+## logs
+  Mage-Arcane                        n  15 casts  5.0 damage   980k/s tombs  120k/s creatures struck 13 nearest  7.5 yd, within 8 yd 1
+  Rogue-Subtlety                     n  23 casts  9.0 damage  1084k/s tombs  199k/s creatures struck 11 nearest  2.1 yd, within 8 yd 7
+  Shaman-Elemental                   n   5 casts  5.0 damage   784k/s tombs  173k/s creatures struck 12 nearest  3.9 yd, within 8 yd 5
+  Shaman-Enhancement                 n   3 casts 13.0 damage   728k/s tombs  355k/s creatures struck 10 nearest  4.4 yd, within 8 yd 2
+  Warlock-Demonology                 n   6 casts  4.5 damage   887k/s tombs  130k/s creatures struck 13.5 nearest  5.0 yd, within 8 yd 2.5
+  Warrior-Arms                       n  17 casts  7.0 damage   842k/s tombs  135k/s creatures struck 12 nearest  3.5 yd, within 8 yd 7
+## ours
+  261                                n 127 casts  6.0 damage   355k/s tombs  124k/s creatures struck 8 nearest  3.4 yd, within 8 yd 2
+  262                                n  37 casts  4.0 damage   457k/s tombs  118k/s creatures struck 10 nearest  6.6 yd, within 8 yd 1
+  263                                n  11 casts  4.0 damage   338k/s tombs  143k/s creatures struck 9 nearest  4.3 yd, within 8 yd 1
+  266                                n  35 casts  3.0 damage   280k/s tombs  119k/s creatures struck 9 nearest  8.0 yd, within 8 yd 1
+  62                                 n  75 casts  3.0 damage   278k/s tombs  140k/s creatures struck 7 nearest 11.7 yd, within 8 yd 0
+  71                                 n  91 casts  5.0 damage   423k/s tombs  134k/s creatures struck 9 nearest  3.2 yd, within 8 yd 2
+## ours by place
+  ('melee', 'casts', 'far')          n  17 casts  5.0 damage   126k/s tombs   67k/s creatures struck 5 nearest 12.7 yd, within 8 yd 0
+  ('melee', 'casts', 'near')         n 205 casts  6.0 damage   420k/s tombs  142k/s creatures struck 8 nearest  3.2 yd, within 8 yd 2
+  ('melee', 'no cast', 'far')        n   5 casts  0.0 damage     0k/s tombs    0k/s creatures struck 0 nearest 114.0 yd, within 8 yd 0
+  ('melee', 'no cast', 'near')       n   2 casts  0.0 damage   195k/s tombs   71k/s creatures struck 11.5 nearest  2.5 yd, within 8 yd 10.5
+  ('ranged', 'casts', 'far')         n  72 casts  3.0 damage   242k/s tombs  120k/s creatures struck 7.0 nearest 16.2 yd, within 8 yd 0.0
+  ('ranged', 'casts', 'near')        n  62 casts  4.0 damage   482k/s tombs  145k/s creatures struck 11.0 nearest  4.1 yd, within 8 yd 4.0
+  ('ranged', 'no cast', 'far')       n   9 casts  0.0 damage     0k/s tombs    0k/s creatures struck 0 nearest 270.5 yd, within 8 yd 0
+  ('ranged', 'no cast', 'near')      n   4 casts  0.0 damage   193k/s tombs   46k/s creatures struck 6.0 nearest  4.1 yd, within 8 yd 2.0

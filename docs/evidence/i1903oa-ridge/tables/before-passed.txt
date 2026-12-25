@@ -1,0 +1,17 @@
+blood         key  1  481s log 434 = 1.11 | Pulverize on others [(411, 'Zoaevkt', 'healer'), (411, 'Zothouk', 'dps')] on tank 0 | deaths [424] | Avatar tries 1
+blood         key  6  473s log 434 = 1.09 | Pulverize on others [] on tank 0 | deaths [] | Avatar tries 1
+blood         key 11  417s log 434 = 0.96 | Pulverize on others [] on tank 0 | deaths [] | Avatar tries 1
+blood         key 16  550s log 434 = 1.27 | Pulverize on others [(452, 'Zouglor', 'dps'), (512, 'Zothouk', 'dps')] on tank 1 | deaths [426, 452] | Avatar tries 1
+log-23320902  key  2  807s log 402 = 2.01 | Pulverize on others [] on tank 0 | deaths [] | Avatar tries 1
+log-23320902  key  7 1059s+ not dead log 402 = 2.63 | Pulverize on others [] on tank 0 | deaths [309, 311, 314, 329, 366, 467, 467, 467, 467, 479, 479] | Avatar tries 1
+log-23320902  key 12  649s log 402 = 1.61 | Pulverize on others [] on tank 0 | deaths [239, 308] | Avatar tries 1
+log-23351536  key  3  409s log 337 = 1.21 | Pulverize on others [] on tank 0 | deaths [] | Avatar tries 1
+log-23351536  key  8  506s log 337 = 1.50 | Pulverize on others [(421, 'Zooshor', 'healer'), (232, 'Zoaebra', 'dps'), (232, 'Zolflel', 'dps')] on tank 2 | deaths [] | Avatar tries 1
+log-23351536  key 13  473s log 337 = 1.40 | Pulverize on others [(455, 'Zorshos', 'dps')] on tank 1 | deaths [] | Avatar tries 1
+log-24460440  key  4  649s log 386 = 1.68 | Pulverize on others [] on tank 0 | deaths [] | Avatar tries 1
+log-24460440  key  9  892s log 386 = 2.31 | Pulverize on others [(332, 'Zoavlei', 'dps')] on tank 0 | deaths [343, 345, 406, 422, 436, 437, 437, 463, 465] | Avatar tries 1
+log-24460440  key 14  649s log 386 = 1.68 | Pulverize on others [] on tank 0 | deaths [66] | Avatar tries 1
+log-24953478  key  5  339s log 370 = 0.92 | Pulverize on others [] on tank 0 | deaths [] | Avatar tries 1
+log-24953478  key 10  354s log 370 = 0.96 | Pulverize on others [] on tank 1 | deaths [] | Avatar tries 1
+log-24953478  key 15  537s log 370 = 1.45 | Pulverize on others [(495, 'Zordarm', 'dps')] on tank 0 | deaths [57, 65, 68, 70, 74, 417, 420, 495] | Avatar tries 1
+keys without a hit on others 10/16 (hits 10) | deaths 34 | Avatar on the first try 15 | median by route {'blood': 1.1, 'log-23320902': 2.01, 'log-23351536': 1.4, 'log-24460440': 1.68, 'log-24953478': 0.96} | window at most 607 s

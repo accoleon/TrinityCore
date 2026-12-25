@@ -1,0 +1,112 @@
+
+## 23351536 Rogue-Subtlety
+log 1589 enemies 20 s with 5+ 60 idle s 0.2 party 4696
+nf af 1604 {'a': 18, 'en': 20, 'big': 60, 'idle': 0, 'party': 4172, 'last': 60, 'd': []}
+nf aj 920 {'a': 20, 'en': 20, 'big': 60, 'idle': 1.2, 'party': 4187, 'last': 60, 'd': []}
+nf ab 1423 {'a': 17, 'en': 20, 'big': 60, 'idle': 0, 'party': 4422, 'last': 60, 'd': []}
+   median 1423
+nk ab 1255 {'a': 18, 'en': 21, 'big': 60, 'idle': 0, 'party': 4336, 'last': 60, 'd': []}
+nk al 1498 {'a': 17, 'en': 21, 'big': 60, 'idle': 0, 'party': 4632, 'last': 60, 'd': []}
+nk ag 813 {'a': 17, 'en': 21, 'big': 60, 'idle': 4.6, 'party': 3173, 'last': 60, 'd': []}
+   median 1255
+nn ab 1571 {'a': 18, 'en': 21, 'big': 60, 'idle': 0.8, 'party': 4443, 'last': 60, 'd': []}
+nn af 1469 {'a': 18, 'en': 21, 'big': 60, 'idle': 1.8, 'party': 4616, 'last': 60, 'd': []}
+nn aj 1436 {'a': 18, 'en': 20, 'big': 60, 'idle': 0, 'party': 4408, 'last': 60, 'd': []}
+nn an 1323 {'a': 20, 'en': 21, 'big': 60, 'idle': 3.9, 'party': 4115, 'last': 59, 'd': []}
+   median 1452
+   Black Powder                log    348 | nf   224   150   152 | nk   113   207    95 | nn   256   232   188   192
+   Secret Technique            log    244 | nf   203   101   253 | nk   160   223    99 | nn   182   237   202   200
+   Nimble Flurry               log    129 | nf   252   144   201 | nk   254   175   154 | nn   213   180   183   191
+   Secret Technique (Ancient   log     79 | nf   163    62   172 | nk    99   189    46 | nn   138   154   116    66
+   Shadow Blades               log    120 | nf   130    72   139 | nk   119   125    88 | nn   154   122   134   101
+   Black Powder (Ancient Arts  log    130 | nf   119    54    77 | nk    89   117    43 | nn   120    78   117   112
+   Shuriken Storm              log     85 | nf    93    60    90 | nk   100    80    61 | nn    85    86   119   108
+   Lingering Shadow            log    128 | nf   101    82    82 | nk    73    98    45 | nn    95    85    99    95
+   Goremaw's Bite (Echo)       log     94 | nf   113    50    98 | nk    74   101    53 | nn   114    97    89    70
+   Black Powder (Shadowed Fin  log    139 | nf    93    65    60 | nk    48    85    39 | nn   103    97    76    82
+   Eviscerate (Coup de Grace)  log     16 | nf    28    15    22 | nk    26    16    15 | nn    22    14    17    17
+   Lashe Macabre               log     23 | nf    17     9    16 | nk    19    20    17 | nn    18    21    21    18
+
+## 24953478 Warrior-Arms
+log 703 enemies 15 s with 5+ 51 idle s 0.9 party 4058
+nf ae 447 {'a': 28, 'en': 17, 'big': 60, 'idle': 0, 'party': 3598, 'last': 60, 'd': []}
+nf aa 744 {'a': 25, 'en': 18, 'big': 59, 'idle': 0, 'party': 3733, 'last': 60, 'd': []}
+nf ai 736 {'a': 33, 'en': 28, 'big': 59, 'idle': 6.3, 'party': 3732, 'last': 60, 'd': []}
+   median 736
+nk aa 756 {'a': 27, 'en': 16, 'big': 60, 'idle': 15.1, 'party': 4323, 'last': 60, 'd': []}
+nk af 663 {'a': 23, 'en': 17, 'big': 54, 'idle': 5.6, 'party': 3946, 'last': 59, 'd': []}
+nk ak 643 {'a': 32, 'en': 29, 'big': 54, 'idle': 0, 'party': 3662, 'last': 59, 'd': []}
+   median 663
+nn aa 515 {'a': 28, 'en': 21, 'big': 59, 'idle': 12.3, 'party': 3707, 'last': 60, 'd': []}
+nn ae 698 {'a': 25, 'en': 19, 'big': 60, 'idle': 0, 'party': 3850, 'last': 59, 'd': []}
+nn am 671 {'a': 33, 'en': 31, 'big': 60, 'idle': 0, 'party': 3887, 'last': 60, 'd': []}
+nn ai 646 {'a': 24, 'en': 28, 'big': 58, 'idle': 0, 'party': 3881, 'last': 60, 'd': []}
+   median 659
+   Reap the Storm              log    101 | nf    53   141   128 | nk   155   154   130 | nn   129   132   150   116
+   Bladestorm                  log    138 | nf    88   135   143 | nk   131    89    92 | nn    89   137    93    80
+   Cleave                      log     86 | nf    59    88    80 | nk    94    80    83 | nn    47    79    83    85
+   Dreadnaught                 log     39 | nf    30    64    66 | nk    75    56    52 | nn    26    46    47    60
+   Execute                     log     48 | nf    16    47    39 | nk    40    40    40 | nn    39    47    45    35
+   Overpower                   log     20 | nf    18    35    32 | nk    36    28    38 | nn    16    27    26    31
+   Rend                        log     26 | nf    35    32    28 | nk    24    27    25 | nn    28    35    29    25
+   Mortal Strike               log     55 | nf    13    25    25 | nk    32    21    37 | nn    14    25    26    23
+   Heroic Strike               log     37 | nf     7    31    34 | nk    33    23    28 | nn    12    19    41    26
+   Concussive Slam             log     23 | nf    25    29    28 | nk    30    27    24 | nn    18    29    28    29
+   Slayer's Strike             log     25 | nf    20    27    29 | nk    26    21    27 | nn    16    25    32    26
+   Slam                        log     15 | nf    23    21    18 | nk    17    18    15 | nn    13    24    12    29
+
+## 24953478 Rogue-Subtlety
+log 1353 enemies 15 s with 5+ 51 idle s 1.0 party 4058
+nf ae 1287 {'a': 28, 'en': 17, 'big': 60, 'idle': 3.4, 'party': 3598, 'last': 60, 'd': []}
+nf aa 1246 {'a': 25, 'en': 18, 'big': 59, 'idle': 0, 'party': 3733, 'last': 60, 'd': []}
+nf ai 1083 {'a': 33, 'en': 28, 'big': 59, 'idle': 0, 'party': 3732, 'last': 60, 'd': []}
+   median 1246
+nk aa 1276 {'a': 27, 'en': 16, 'big': 60, 'idle': 0, 'party': 4323, 'last': 60, 'd': []}
+nk af 1167 {'a': 23, 'en': 17, 'big': 54, 'idle': 0, 'party': 3946, 'last': 60, 'd': []}
+nk ak 929 {'a': 32, 'en': 29, 'big': 54, 'idle': 1.8, 'party': 3662, 'last': 60, 'd': []}
+   median 1167
+nn aa 1088 {'a': 28, 'en': 21, 'big': 59, 'idle': 0, 'party': 3707, 'last': 60, 'd': []}
+nn ae 1043 {'a': 25, 'en': 19, 'big': 60, 'idle': 0, 'party': 3850, 'last': 60, 'd': []}
+nn am 1073 {'a': 33, 'en': 31, 'big': 60, 'idle': 9.0, 'party': 3887, 'last': 59, 'd': []}
+nn ai 901 {'a': 24, 'en': 28, 'big': 58, 'idle': 1.5, 'party': 3881, 'last': 60, 'd': []}
+   median 1058
+   Nimble Flurry               log    202 | nf   191   201   148 | nk   223   190   158 | nn   152   184   166   122
+   Black Powder                log    222 | nf   169   162   157 | nk   140   119   104 | nn   149   145   100    96
+   Secret Technique            log    145 | nf   174   146   140 | nk   175   159   118 | nn   125   105   179   134
+   Secret Technique (Ancient   log    128 | nf   161   127    81 | nk   147   114    66 | nn   108    94   124   102
+   Shadow Blades               log    125 | nf   121   102   101 | nk   115    97    91 | nn   102   102   106    90
+   Goremaw's Bite (Echo)       log     72 | nf    82    77    75 | nk    73    71    66 | nn    79    41    69    84
+   Shuriken Storm              log     69 | nf    76    84    70 | nk    77    87    54 | nn    64    66    74    39
+   Lingering Shadow            log     87 | nf    65    80    77 | nk    75    80    58 | nn    57    68    68    44
+   Black Powder (Ancient Arts  log     97 | nf    66    81    74 | nk    74    69    62 | nn   100    71    33    59
+   Black Powder (Shadowed Fin  log     96 | nf    67    70    64 | nk    58    48    45 | nn    62    62    42    37
+   Eviscerate (Coup de Grace)  log     22 | nf    24    22    15 | nk    26    23    23 | nn    16    24    20    18
+   Lashe Macabre               log     13 | nf    18    20    18 | nk    21    16    16 | nn    13    13    18    17
+
+## 23351536 Warrior-Arms
+log 853 enemies 20 s with 5+ 60 idle s 4.5 party 4696
+nf af 933 {'a': 18, 'en': 20, 'big': 60, 'idle': 0, 'party': 4172, 'last': 60, 'd': []}
+nf aj 912 {'a': 20, 'en': 20, 'big': 60, 'idle': 0, 'party': 4187, 'last': 60, 'd': []}
+nf ab 982 {'a': 17, 'en': 20, 'big': 60, 'idle': 0, 'party': 4422, 'last': 60, 'd': []}
+   median 933
+nk ab 972 {'a': 18, 'en': 21, 'big': 60, 'idle': 0, 'party': 4336, 'last': 60, 'd': []}
+nk al 1057 {'a': 17, 'en': 21, 'big': 60, 'idle': 0, 'party': 4632, 'last': 60, 'd': []}
+nk ag 730 {'a': 17, 'en': 21, 'big': 60, 'idle': 0, 'party': 3173, 'last': 60, 'd': []}
+   median 972
+nn ab 1083 {'a': 18, 'en': 21, 'big': 60, 'idle': 0, 'party': 4443, 'last': 60, 'd': []}
+nn af 1012 {'a': 18, 'en': 21, 'big': 60, 'idle': 0, 'party': 4616, 'last': 60, 'd': []}
+nn aj 1071 {'a': 18, 'en': 20, 'big': 60, 'idle': 0, 'party': 4408, 'last': 60, 'd': []}
+nn an 1007 {'a': 20, 'en': 21, 'big': 60, 'idle': 0, 'party': 4115, 'last': 60, 'd': []}
+   median 1042
+   Bladestorm                  log    181 | nf   195   148   171 | nk   173   238   100 | nn   236   210   242   192
+   Reap the Storm              log    169 | nf   203   159   185 | nk   221   196    89 | nn   187   204   224   180
+   Cleave                      log     96 | nf   102   128   107 | nk   116   131    96 | nn   135   109   117   119
+   Dreadnaught                 log     71 | nf    66   106    84 | nk    89    69    95 | nn   103    94    79    91
+   Overpower                   log     43 | nf    29    39    45 | nk    41    37    50 | nn    54    57    45    42
+   Execute                     log     54 | nf    43    49    50 | nk    51    61    24 | nn    52    41    56    47
+   Mortal Strike               log     23 | nf    35    28    61 | nk    40    53    42 | nn    46    31    39    43
+   Rend                        log     38 | nf    46    36    41 | nk    40    44    32 | nn    36    48    44    49
+   Concussive Slam             log     29 | nf    36    39    39 | nk    43    43    35 | nn    45    43    41    45
+   Heroic Strike               log     29 | nf    23    39    46 | nk    47    37    35 | nn    45    33    31    44
+   Slayer's Strike             log     25 | nf    36    34    30 | nk    31    30    21 | nn    36    39    35    37
+   Slam                        log     21 | nf    29    22    19 | nk    24    24    20 | nn    28    25    22    27

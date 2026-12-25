@@ -76,7 +76,7 @@ public:
         uint32 LeadEvalMs = 0;
         uint32 LastPhase = 0xFF;
         uint32 AreaId = 0;          // the hazard's area
-        float FromX = 0.0f;         // the world x from which the hazard reaches it (`BotShelterState::fromX`)
+        BotShelterEdge Edge;        // the part of it the hazard reaches (`BotShelterState::edge`)
         std::map<ObjectGuid, Member> Members;   // bot-state: owner Party - cleared with each seek
         std::map<ObjectGuid, Entry> Entries;    // bot-state: owner Party - dropped with the party's run
         /// The tank's last decision on leaving its shelter in the calm (`LeaveHolds`).

@@ -1,0 +1,61 @@
+LOG 22537757 20 hits 103 ticks 41 per hit median [24899] by tombs in the tick {1: (13, 25.1), 2: (20, 19.9), 3: (18, 24.7), 4: (36, 18.7), 5: (10, 9.7), 6: (6, 26.6)}
+   amounts k [7, 7, 7, 8, 8, 8, 8, 8, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 10, 10, 10, 10, 10, 10, 11, 11, 11, 11, 11, 23, 24, 24, 25, 25, 25, 25, 25, 26, 26, 26, 26, 26]
+   casts [42, 45, 46, 47, 49, 50, 51, 55, 60, 63, 63, 68, 70, 75] names [('Earthquake Overload', 168), ('Earthquake', 103), ('Chain Lightning', 67), ('Chain Lightning Overload', 37), ('Stormfury', 21), ('Flame Shock', 11), ('Lava Burst', 8), ('Rune of Lingering', 7), ('Voltaic Blaze', 6), ('Acidbrood Scourge', 5), ('Rune of Unleashed Fire', 4), ('Elemental Blast', 3), ('Meteor', 1), ('Lava Burst Overload', 1)]
+LOG 22980036 21 hits 186 ticks 58 per hit median [11594.5] by tombs in the tick {1: (7, 22.9), 2: (22, 10.1), 3: (54, 9.0), 4: (28, 16.3), 5: (75, 23.0)}
+   amounts k [7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9]
+   casts [39, 40, 41, 43, 44, 47, 48, 53, 54, 57, 58, 64, 65, 74] names [('Earthquake', 186), ('Earthquake Overload', 133), ('Stormfury', 35), ('Chain Lightning', 31), ('Chain Lightning Overload', 19), ('Void Eruption', 7), ('Voltaic Blaze', 3), ('Meteor', 2), ('Flame Shock', 1)]
+LOG 26968381 24 hits 111 ticks 40 per hit median [10690] by tombs in the tick {1: (4, 27.2), 2: (18, 26.7), 3: (60, 10.2), 4: (24, 10.6), 5: (5, 9.2)}
+   amounts k [8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11]
+   casts [40, 41, 43, 45, 49, 50, 53, 55, 57, 58, 61, 65, 66, 69] names [('Earthquake Overload', 165), ('Earthquake', 111), ('Stormfury', 23), ('Chain Lightning Overload', 23), ('Chain Lightning', 11), ('Lava Burst', 9), ('Flame Shock', 6), ('Void Eruption', 6), ('Voltaic Blaze', 4), ('Lava Burst Overload', 1)]
+LOG 27681167 23 hits 171 ticks 43 per hit median [26841] by tombs in the tick {1: (4, 20.2), 2: (10, 28.7), 3: (21, 9.7), 4: (40, 26.7), 5: (70, 28.7), 8: (16, 26.0), 10: (10, 36.5)}
+   amounts k [8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 10, 10, 10, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11]
+   casts [39, 40, 41, 44, 45, 49, 52, 52, 56, 60, 61, 62, 68, 69] names [('Earthquake Overload', 276), ('Earthquake', 171), ('Chain Lightning Overload', 20), ('Chain Lightning', 15), ('Stormfury', 13), ('Void Eruption', 5), ('Rune of Unleashed Fire', 4), ('Rune of Lingering', 4), ('Lava Burst', 3), ('Flame Shock', 3), ('Lightning Bolt', 2), ('Voltaic Blaze', 2), ('Lightning Bolt Overload', 1)]
+OURS 77478 tomb hits 329 non-crit median 9415 crit median 31601.5 crit 47% by targets {1: 9.2, 2: 8.9, 3: 10.1, 4: 8.8, 5: 9.2, 6: 0.0, 7: 9.7, 8: 10.6}
+OURS 77478 others hits 17026 non-crit median 10624.5 crit median 35081.0 crit 46% by targets {1: 10.6, 2: 11.0, 3: 10.9, 4: 10.6, 5: 11.0, 6: 11.2, 7: 10.5, 8: 10.7}
+OURS 298765 tomb hits 576 non-crit median 1761 crit median 5940 crit 48% by targets {1: 1.6, 2: 1.5, 3: 1.6, 4: 1.5, 5: 1.5, 6: 1.7, 7: 1.4, 8: 1.6}
+OURS 298765 others hits 26056 non-crit median 1889.0 crit median 6247.0 crit 46% by targets {1: 1.9, 2: 1.9, 3: 1.9, 4: 1.9, 5: 1.9, 6: 1.8, 7: 1.8, 8: 1.8}
+
+22537757 hits 5541 crit 3044 non-crit k [(8, 1445), (10, 927), (12, 125)] keys ['abilityGameID', 'absorb', 'amount', 'armor', 'attackPower', 'avoidance', 'buffs', 'classResources', 'facing', 'fight', 'hitPoints', 'hitType', 'isAoE', 'itemLevel', 'mapID', 'maxHitPoints', 'resourceActor', 'sourceID', 'spellPower', 'targetID', 'targetInstance', 'timestamp', 'type', 'unmitigatedAmount', 'versatility', 'x', 'y']
+    1287665 Rune of Lingering 248 9988 without 8584
+    1236616 Light's Potential 638 9870 without 8400
+    1297655 Jan'alai's Rite 43 9848 without 8678
+    1297665 Nalorakk's Rite 35 9555 without 8682
+    32182 Heroism 677 9509 without 8552
+    1219480 Ascendance 661 9430 without 8513
+    432502 Sacred Weapon 973 9036 without 8613
+   casts [('Lava Burst', 234), ('Chain Lightning', 221), ('Earthquake', 134), ('Voltaic Blaze', 122), ('Elemental Blast', 88), ('Lightning Bolt', 77), ('Ancestral Swiftness', 41), ('Wind Shear', 36), ('Stormkeeper', 31), ('Ghost Wolf', 21), ('Gust of Wind', 12), ('Ascendance', 12), ("Spiritwalker's Grace", 9), ('Astral Shift', 7)]
+   crit median 8774.5 non-crit median 8705 ratio 1.01
+   as dealt: crit 32061 non-crit 9631 ratio 3.33
+22980036 hits 6823 crit 3566 non-crit k [(8, 1820), (10, 1182), (12, 229), (6, 26)] keys ['abilityGameID', 'absorb', 'amount', 'armor', 'attackPower', 'avoidance', 'buffs', 'classResources', 'facing', 'fight', 'hitPoints', 'hitType', 'isAoE', 'itemLevel', 'mapID', 'maxHitPoints', 'resourceActor', 'sourceID', 'spellPower', 'targetID', 'targetInstance', 'timestamp', 'type', 'unmitigatedAmount', 'versatility', 'x', 'y']
+    1236616 Light's Potential 741 10453 without 8577
+    1219480 Ascendance 711 9654 without 8659
+    1250533 Freightrunner's Flask 701 9649 without 8658
+    1287665 Rune of Lingering 509 9649 without 8695
+    191634 Stormkeeper 48 9422 without 8777
+    1305360 Soul Fang Alacrity 1703 9199 without 8694
+    1297663 Halazzi's Rite 1159 9007 without 8664
+   casts [('Lava Burst', 200), ('Chain Lightning', 180), ('Voltaic Blaze', 116), ('Earthquake', 111), ('Lightning Bolt', 104), ('Elemental Blast', 99), ('Ancestral Swiftness', 35), ('Wind Shear', 34), ('Stormkeeper', 27), ('Ghost Wolf', 25), ("Freightrunner's Flask", 12), ('Ascendance', 12), ("Spiritwalker's Grace", 11), ('Spirit Walk', 9)]
+   crit median 8904.0 non-crit median 8792 ratio 1.01
+   as dealt: crit 31026 non-crit 9325 ratio 3.33
+26968381 hits 8438 crit 4046 non-crit k [(10, 2534), (8, 1060), (12, 767), (14, 31)] keys ['abilityGameID', 'absorb', 'amount', 'armor', 'attackPower', 'avoidance', 'buffs', 'classResources', 'facing', 'fight', 'hitPoints', 'hitType', 'isAoE', 'itemLevel', 'mapID', 'maxHitPoints', 'resourceActor', 'sourceID', 'spellPower', 'targetID', 'targetInstance', 'timestamp', 'type', 'unmitigatedAmount', 'versatility', 'x', 'y']
+    1236616 Light's Potential 1359 10983 without 9382
+    32182 Heroism 1420 10812 without 9459
+    1307922 Venomcursed Mastery 1804 10475 without 9645
+    432502 Sacred Weapon 1124 10472 without 9766
+    1297663 Halazzi's Rite 1019 10312 without 9703
+    1219480 Ascendance 1082 10303 without 9766
+    1317581 Venomcursed Ascendance 2447 10276 without 9498
+   casts [('Chain Lightning', 283), ('Lava Burst', 271), ('Earthquake', 163), ('Voltaic Blaze', 161), ('Lightning Bolt', 138), ('Elemental Blast', 134), ('Wind Shear', 55), ('Ancestral Swiftness', 48), ('Stormkeeper', 35), ('Ghost Wolf', 29), ('Ascendance', 13), ('Astral Shift', 11), ("Spiritwalker's Grace", 10), ('Spirit Walk', 10)]
+   crit median 9969.0 non-crit median 9852.5 ratio 1.01
+   as dealt: crit 34676 non-crit 10398 ratio 3.33
+27681167 hits 7407 crit 4221 non-crit k [(10, 1780), (8, 1051), (12, 347), (14, 8)] keys ['abilityGameID', 'absorb', 'amount', 'armor', 'attackPower', 'avoidance', 'buffs', 'classResources', 'facing', 'fight', 'hitPoints', 'hitType', 'isAoE', 'itemLevel', 'mapID', 'maxHitPoints', 'resourceActor', 'sourceID', 'spellPower', 'targetID', 'targetInstance', 'timestamp', 'type', 'unmitigatedAmount', 'versatility', 'x', 'y']
+    1236616 Light's Potential 803 10696 without 9112
+    32182 Heroism 1352 10223 without 9141
+    1297655 Jan'alai's Rite 369 10217 without 9516
+    1287665 Rune of Lingering 207 10168 without 9540
+    173184 Elemental Blast: Mastery 1726 10090 without 9177
+    1307922 Venomcursed Mastery 945 10088 without 9382
+    1239091 Lesser Weapon 801 10055 without 9531
+   casts [('Lava Burst', 233), ('Chain Lightning', 230), ('Lightning Bolt', 142), ('Voltaic Blaze', 141), ('Earthquake', 114), ('Elemental Blast', 108), ('Ancestral Swiftness', 39), ('Wind Shear', 38), ('Stormkeeper', 30), ('Ghost Wolf', 18), ('Gust of Wind', 12), ('Astral Shift', 10), ("Spiritwalker's Grace", 7), ('Ascendance', 7)]
+   crit median 9572 non-crit median 9613.5 ratio 1.00
+   as dealt: crit 33252 non-crit 10036 ratio 3.31

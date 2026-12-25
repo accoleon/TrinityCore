@@ -4,6 +4,7 @@
 #include "BotConfig.h"
 #include "BotCrossOrders.h"
 #include "ChallengeModeRun.h"
+#include "BotGatherSpare.h"
 #include "BotGearMgr.h"
 #include "BotLfgMgr.h"
 #include "BotGuideMgr.h"
@@ -19,6 +20,7 @@
 #include "DatabaseEnv.h"
 #include "DB2Stores.h"
 #include "Group.h"
+#include "InstanceScenario.h"
 #include "InstanceScript.h"
 #include "Map.h"
 #include "Creature.h"
@@ -1481,6 +1483,39 @@ bool BotStageMgr::StageKeystone(BotStageAction const& action) const
     });
 }
 
+namespace
+{
+    /// Sets the clock of \a leader's keystone run to the second at which the log of its route (`bot_dungeon_pace`) had the enemy forces and bosses the
+    /// staged run has: what the party spends on a pull depends on the time it has left. A route without a log keeps the clock.
+    void SetClockToLog(Player const* leader, std::string& reply)
+    {
+        InstanceMap* const map = leader->GetMap()->ToInstanceMap();
+        ChallengeModeRun* const challenge = map ? map->GetChallengeModeRun() : nullptr;
+        InstanceScript const* const script = map ? map->GetInstanceScript() : nullptr;
+        InstanceScenario* const scenario = map ? map->GetInstanceScenario() : nullptr;
+        uint64 forces = 0, needed = 0;
+        if (!challenge || !script || !scenario || !scenario->GetProgressBar(forces, needed))
+            return;
+        uint32 const route = BotInstanceController::RouteOfGroup(leader->GetGroup(), map->GetId(), BotDungeonRoute::RunDifficulty(true, uint32(map->GetDifficultyID())));
+        BotGatherSpare::Way way;
+        if (QueryResult const result = CharacterDatabase.Query(Trinity::StringFormat(
+            "SELECT log_sec, forces, bosses FROM bot_dungeon_pace WHERE map_id = {} AND route = {} ORDER BY log_sec", map->GetId(), route).c_str()))
+            do
+            {
+                Field const* const fields = result->Fetch();
+                way.Places.push_back({ double(fields[0].GetUInt32()), fields[1].GetUInt32(), fields[2].GetUInt32() });
+            } while (result->NextRow());
+        uint32 bosses = 0;
+        for (uint32 id = 0; id < script->GetEncounterCount(); ++id)
+            bosses += script->GetBossState(id) == DONE ? 1 : 0;
+        double const logSec = BotGatherSpare::LogSec(way, uint32(std::min(forces, needed)), bosses);
+        if (logSec * 1000.0 <= double(challenge->GetElapsedMs()))
+            return;
+        challenge->SetElapsedMs(uint32(logSec * 1000.0));
+        reply += Trinity::StringFormat("; the key's clock is at its log's {:.0f} s ({} of {} enemy forces, {} boss(es))", logSec, forces, needed, bosses);
+    }
+}
+
 bool BotStageMgr::StepClear(Lane& lane, BotStageAction const& action, uint32 /*tickMs*/)
 {
     // The tick's own time can precede the moment the action began in the same update.
@@ -1532,9 +1567,34 @@ bool BotStageMgr::StepClear(Lane& lane, BotStageAction const& action, uint32 /*t
             if (member->GetMap() != leader->GetMap() || !member->IsInWorld() || member->IsBeingTeleported() || BotCrossOrders::IsCrossing(member))
                 return false;
         std::string placed;
-        bool ok = a.PullsDone ? StageAfterPull(leader, a.PullsDone, placed) : StageAfterBoss(leader, a.Cleared.back(), placed);
+        // The bosses first: the pulls past them set the party's place and the guide's start.
+        bool ok = a.Cleared.empty() || StageAfterBoss(leader, a.Cleared.back(), placed);
+        if (ok && a.PullsDone)
+        {
+            std::string pulls;
+            ok = StageAfterPull(leader, a.PullsDone, pulls);
+            placed += (placed.empty() ? "" : "; ") + pulls;
+        }
         for (uint64 const spawnId : a.Used)
             ok = ok && ClickSpawn(leader, spawnId, placed);
+        for (BotStageAction::CooldownLeft const& left : a.Cooldowns)
+        {
+            SpellInfo const* const info = sSpellMgr->GetSpellInfo(left.SpellId, DIFFICULTY_NONE);
+            bool set = false;
+            for (Player* const member : OnlineMembers(a))
+                if (info && member->GetName() == left.Name)
+                {
+                    // A cooldown the spell's whole category shares, such as a potion's, holds the category's other spells too.
+                    uint32 const category = info->CategoryRecoveryTime >= left.Seconds * IN_MILLISECONDS ? info->GetCategory() : 0;
+                    SpellHistory::TimePoint const end = std::chrono::time_point_cast<SpellHistory::Duration>(GameTime::GetTime<SpellHistory::Clock>()) + Seconds(left.Seconds);
+                    member->GetSpellHistory()->AddCooldown(left.SpellId, 0, end, category, end);
+                    set = member->GetSpellHistory()->HasCooldown(left.SpellId);
+                }
+            ok = ok && set;
+            placed += Trinity::StringFormat("; {} {} {}", left.Name, left.SpellId, set ? Trinity::StringFormat("ready in {} s", left.Seconds) : std::string("not set"));
+        }
+        if (ok)
+            SetClockToLog(leader, placed);
         return finish(ok ? Result::Ok : Result::Fail, Trinity::StringFormat("; keystone +{} running, {}", challenge->GetLevel(), placed));
     }
 

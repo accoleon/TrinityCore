@@ -1,0 +1,21 @@
+== filler Tiger Palms of the one-party key on 60bb5ebe1f4
+72.931 {"what":"filler","spell":100780,"line":352,"keg_spell":121253,"keg_ready":true,"keg_charges":1,"keg_max_charges":2,"keg_recharge_ms":2089,"keg_recovery_ms":6109,"keg_cooldown_ms":0,"keg_refused":"","power":79}
+76.952 {"what":"filler","spell":100780,"line":352,"keg_spell":121253,"keg_ready":true,"keg_charges":2,"keg_max_charges":2,"keg_recharge_ms":0,"keg_recovery_ms":6109,"keg_cooldown_ms":0,"keg_refused":"","power":82}
+80.668 {"what":"filler","spell":100780,"line":352,"keg_spell":121253,"keg_ready":true,"keg_charges":2,"keg_max_charges":2,"keg_recharge_ms":0,"keg_recovery_ms":6109,"keg_cooldown_ms":0,"keg_refused":"","power":66}
+== Keg Smash rows the server ran then (characters.bot_rotation_strategies, spec 268)
+when victim and knows(121253) and power(3) >= 40 and (not knows(1241059) or not has_aura(450508) or not ready(1241059) or has_aura(1241059) or has_aura(450711) or self_aura_amount_hp_pct(450508, 4) < 10 or pull_gather == 1) and (pull_gather != 1 or charges(121253) >= 2) and ready(121253) -> cast 121253 victim
+== the same rows in 268_brewmaster.dsl at 60bb5ebe1f4
+when victim and knows(121253) and power(3) >= 40 and ready(121253) -> cast 121253 victim
+== compile_dsl.py --verify-migrations at four commits of the branch (lines cut at 90 characters)
+== f819d6a9458
+rotation migrations: bots/bots_2_data_bot_rotation_generated.sql carries all 54 row(s) of 
+== 34b78deb484
+rotation migrations: bots/bots_2_data_bot_rotation_generated.sql carries all 54 row(s) of 
+== e7ebfba025a
+stale: native 65: contrib/bots/rotations/native/65_holy.dsl, contrib/bots/rotations/_kits/
+stale: native 268: contrib/bots/rotations/native/268_brewmaster.dsl, contrib/bots/rotation
+rotation migrations: 2 difference(s) from contrib/bots/rotations/ - fix: `python3 contrib/
+== 003c80849e9
+stale: native 65: contrib/bots/rotations/native/65_holy.dsl, contrib/bots/rotations/_kits/
+stale: native 268: contrib/bots/rotations/native/268_brewmaster.dsl, contrib/bots/rotation
+rotation migrations: 2 difference(s) from contrib/bots/rotations/ - fix: `python3 contrib/

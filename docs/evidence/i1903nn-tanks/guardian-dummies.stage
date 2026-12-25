@@ -1,0 +1,88 @@
+bot Drivesdu NightElf Female Druid Guardian 90
+  runes 1279599 1279604 1287555 1279610 1279614
+  talents CgGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmxsYmZMziZxMmZZZgZzwoJamZWmZmZmlxMAAAAAAMjNDYbbmBjZZAMBAAAshZGgFjhBsYBgZGAD
+  gear
+    head=,id=271528,bonus_id=13334/42/13847/13695/13692/13698/12854,enchant_id=8017,gem_id=240983
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240906/240906
+    shoulder=,id=272244,bonus_id=13662/12854,enchant_id=7973
+    back=,id=268253,bonus_id=6652/13662/13334/12854
+    chest=,id=271531,bonus_id=13334/14049/43/13690/13698/12854,enchant_id=7987
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240906
+    hands=,id=271529,bonus_id=6652/13691/13697/12846
+    waist=,id=244573,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    legs=,id=271527,bonus_id=13334/13693/6652/13698/12854,enchant_id=8159
+    feet=,id=268247,bonus_id=6652/13662/13334/12854,enchant_id=8019
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240906
+    finger2=,id=268252,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270165,bonus_id=6652/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Drivesdu 241324 1
+  .bots give Drivesdu 242275 1
+  .bots give Drivesdu 243734 1
+  .bots give Drivesdu 241308 5
+  at 2552 2225 -2780 219
+  goal none
+
+
+bot Thianumdu NightElf Male Druid Guardian 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CgGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmxsYmZMziZxMmZZZgZzwoJamZWMzMzsMmxAAAAAAMjNDYZbmBjZZAMBAAAshZGgFjhBsYBgZGAD
+  gear
+    head=,id=271528,bonus_id=13334/6652/12854/13696/13847/13692/13698/1587,enchant_id=7961,crafted_stats=32/40 # stats-from-sheet (within 5; off the sheet: Liquid Luster (item level 295))
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240983/240890
+    shoulder=,id=271526,bonus_id=6652/13440/13694/13697/12846,enchant_id=8031,crafted_stats=36/40 # stats-from-sheet (within 5; off the sheet: Liquid Luster (item level 295))
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836
+    chest=,id=271531,bonus_id=13334/6652/12854/14049/13690/13698/1587,enchant_id=7987,crafted_stats=36/32 # stats-from-sheet (within 5; off the sheet: Liquid Luster (item level 295))
+    shirt=,id=11840
+    wrist=,id=268240,bonus_id=6652/13695/13662/13335/12854,gem_id=240890
+    hands=,id=271529,bonus_id=13335/13691/6652/13697/12854,crafted_stats=36/32 # stats-from-sheet (within 5; off the sheet: Liquid Luster (item level 295))
+    waist=,id=271436,bonus_id=6652/13695/13662/13335/10844/12854,gem_id=240890,crafted_stats=36/49 # crafted-stats-unlogged; stats-from-sheet (within 5; off the sheet: Liquid Luster (item level 295))
+    legs=,id=244574,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=8159
+    feet=,id=251153,bonus_id=13440/42/13662/12699/12846,enchant_id=8019
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/12715/8790/13836,enchant_id=7967,gem_id=240890
+    finger2=,id=273792,bonus_id=13440/42/13668/12699/12846,enchant_id=7967,gem_id=240890
+    trinket1=,id=270175,bonus_id=6652/13334/12856
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Thianumdu 241324 1
+  .bots give Thianumdu 259085 5
+  .bots give Thianumdu 242275 1
+  .bots give Thianumdu 243734 1
+  .bots give Thianumdu 241308 3
+  .bots give Thianumdu 271887 2
+  at 2552 2225 -2780 219
+  goal none
+
+
+bot Dekeivlidu NightElf Male Druid Guardian 90
+  runes 1279599 1279605 1287555 1279610 1279614
+  talents CgGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmxsYmZMziZxMmZZZgZzwoJamZWmZmZmlxMGAAAAAgZsZAbbzMYMLDgJAAAgNMzDAsYMMgFLAMzAYA
+  gear
+    head=,id=271528,bonus_id=13334/40/13696/13847/13692/13698/12854,enchant_id=7961,crafted_stats=36/49 # stats-from-sheet (within 2)
+    neck=,id=268265,bonus_id=42/13668/13334/13987/12846,gem_id=240983/240862
+    shoulder=,id=271526,bonus_id=13334/13694/6652/13697/12846,enchant_id=8030,crafted_stats=36/32 # stats-from-sheet (within 2)
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836
+    chest=,id=271531,bonus_id=13334/12854/14049/43/13690/13698/1587,enchant_id=7987
+    wrist=,id=244576,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836/13696
+    hands=,id=271529,bonus_id=6652/13440/13691/13697/12846,enchant_id=8727,crafted_stats=36/49 # stats-from-sheet (within 2)
+    waist=,id=251189,bonus_id=13440/41/13695/13662/12699/12854,gem_id=240893
+    legs=,id=271527,bonus_id=13693/13440/6652/13698/12854,enchant_id=8159,crafted_stats=32/36 # stats-from-sheet (within 2)
+    feet=,id=268247,bonus_id=6652/13662/13334/12854,enchant_id=7993
+    finger1=,id=268266,bonus_id=6652/13668/13334/12854,enchant_id=8025,gem_id=240894
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=8025,gem_id=240894
+    trinket1=,id=270175,bonus_id=6652/13334/12854
+    trinket2=,id=270165,bonus_id=40/13334/12854
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8039
+  bags
+    bag1=,id=114821
+  .bots give Dekeivlidu 241324 1
+  .bots give Dekeivlidu 242275 1
+  .bots give Dekeivlidu 243733 1
+  .bots give Dekeivlidu 241308 5
+  at 2552 2225 -2780 219
+  goal none

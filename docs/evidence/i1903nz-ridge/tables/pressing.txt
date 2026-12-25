@@ -1,0 +1,46 @@
+LOG blood {'Warrior-Arms': '0.01', 'Shaman-Elemental': '0.10', 'Rogue-Subtlety': '0.04'}
+LOG log-23320902 {'Warrior-Arms': '0.03', 'Mage-Arcane': '0.11', 'Rogue-Subtlety': '0.04'}
+LOG log-23351536 {'Warrior-Arms': '0.09', 'Mage-Arcane': '0.15', 'Rogue-Subtlety': '0.05'}
+LOG log-24460440 {'Mage-Arcane': '0.14', 'Warlock-Demonology': '0.06', 'Rogue-Subtlety': '0.08'}
+LOG log-24953478 {'Warrior-Arms': '0.00', 'Shaman-Enhancement': '0.18', 'Rogue-Subtlety': '0.08'}
+62 1360 {'works': '0.69', 'within 8 yd': '0.15', '8 to 40 yd': '0.09', 'no creature fights': '0.05', 'over 40 yd': '0.02'}
+71 1766 {'works': '0.85', 'within 8 yd': '0.07', 'no creature fights': '0.04', '8 to 40 yd': '0.03', 'dead': '0.01', 'over 40 yd': '0.00'}
+261 2190 {'works': '0.89', 'no creature fights': '0.03', '8 to 40 yd': '0.03', 'within 8 yd': '0.03', 'dead': '0.02', 'over 40 yd': '0.01'}
+262 507 {'works': '0.59', 'over 40 yd': '0.14', '8 to 40 yd': '0.10', 'dead': '0.09', 'within 8 yd': '0.09'}
+263 323 {'works': '0.58', 'over 40 yd': '0.18', 'within 8 yd': '0.11', 'dead': '0.11', '8 to 40 yd': '0.03'}
+266 424 {'works': '0.67', 'within 8 yd': '0.18', '8 to 40 yd': '0.14', 'over 40 yd': '0.01'}
+## within 8 yd 551
+    238 ('rotation', 'cast', '')
+    156 ('controller', 'order', '')
+    83 ('spacing', 'posture', '')
+    55 ('avoid', 'hazard', '')
+    48 ('metrics', 'aura', '')
+    33 ('spacing', 'party_sight', '')
+    32 ('controller', 'order', 'target_gone')
+    29 ('owner', 'release', 'ended')
+    29 ('steer', 'leg', '')
+    26 ('target', 'assist', 'chain_most_health')
+    25 ('target', 'assist', 'it is gone from the map')
+## 8 to 40 yd 353
+    136 ('rotation', 'cast', '')
+    97 ('controller', 'order', '')
+    48 ('spacing', 'party_sight', '')
+    42 ('spacing', 'posture', '')
+    30 ('target', 'assist', 'chain_gather')
+    29 ('avoid', 'hazard', '')
+    27 ('encounter', 'move_ability', 'chase')
+    24 ('steer', 'leg', '')
+    22 ('rotation', 'engage', '')
+    17 ('owner', 'release', 'ended')
+    17 ('metrics', 'aura', '')
+## no creature fights 206
+    19 ('controller', 'order', '')
+    12 ('metrics', 'aura', '')
+    12 ('shelter', 'target', 'picked')
+    12 ('shelter', 'arrive', '')
+## over 40 yd 177
+    116 ('steer', 'leg', '')
+    97 ('carry', 'round', 'clear')
+    20 ('rotation', 'cast', '')
+    16 ('spacing', 'party_sight', '')
+    13 ('controller', 'order', '')

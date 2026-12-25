@@ -1,0 +1,94 @@
+
+blood LOG 26968381: 15s idle 6 3M 0.34M/s n6 d0 | 138s idle 12 340M 2.71M/s n22 d0 | 183s idle 0 648M 3.54M/s n30 d0 | 98s idle 0 279M 2.85M/s n13 d0
+     gaps walk [(0, 6)]
+     gaps valley [(110, 12)]
+     gaps snow field []
+     gaps ridge to Avatar dead []
+ key 19 (boss dead 0): 64+s idle 64 0M 0.04M/s n5 d0 | - | 239s idle 15 472M 2.11M/s n28 d1 | 99s idle 0 150M 1.52M/s n8 d0
+     gaps walk 0 [(0, 64)]
+     gaps snow field 64 [(185, 12), (235, 4)]
+     gaps ridge to Avatar dead 303 []
+
+log-23320902 LOG 23320902: 13s idle 4 1M 0.11M/s n6 d0 | 92s idle 0 242M 2.63M/s n24 d0 | 156s idle 0 447M 2.86M/s n37 d0 | 141s idle 0 319M 2.25M/s n15 d0
+     gaps walk [(0, 4)]
+     gaps valley []
+     gaps snow field []
+     gaps ridge to Avatar dead []
+ key 2 (boss dead 0): 40+s idle 40 0M 0.03M/s n3 d0 | - | 183s idle 0 309M 1.69M/s n24 d0 | 350s idle 56 428M 1.45M/s n24 d0
+     gaps walk 0 [(0, 40)]
+     gaps snow field 40 []
+     gaps ridge to Avatar dead 222 [(59, 40), (137, 10), (270, 6)]
+ key 6 (boss dead 0): 47+s idle 47 0M 0.03M/s n3 d0 | - | 175s idle 14 265M 1.65M/s n29 d0 | 529s idle 27 470M 0.93M/s n26 d6
+     gaps walk 0 [(0, 47)]
+     gaps snow field 47 [(147, 14)]
+     gaps ridge to Avatar dead 223 [(240, 23), (384, 4)]
+ key 7 (boss dead 0): 45+s idle 45 0M 0.03M/s n3 d0 | - | 177s idle 0 260M 1.47M/s n28 d0 | 314s idle 5 455M 1.47M/s n25 d1
+     gaps walk 0 [(0, 45)]
+     gaps snow field 45 []
+     gaps ridge to Avatar dead 222 [(139, 5)]
+ key 8 (boss dead 0): 47+s idle 47 0M 0.03M/s n3 d0 | - | 270s idle 28 444M 1.83M/s n32 d0 | 275s idle 19 336M 1.31M/s n15 d0
+     gaps walk 0 [(0, 47)]
+     gaps snow field 47 [(142, 15), (252, 13)]
+     gaps ridge to Avatar dead 317 [(172, 19)]
+ key 9 (boss dead 0): 48+s idle 48 0M 0.04M/s n3 d0 | - | 332s idle 33 442M 1.48M/s n32 d0 | 177s idle 10 271M 1.62M/s n14 d0
+     gaps walk 0 [(0, 48)]
+     gaps snow field 48 [(258, 6), (305, 27)]
+     gaps ridge to Avatar dead 381 [(121, 10)]
+ key 10 (boss dead 0): 47+s idle 47 0M 0.04M/s n3 d0 | - | 179s idle 0 262M 1.47M/s n30 d0 | 330s idle 11 513M 1.61M/s n26 d0
+     gaps walk 0 [(0, 47)]
+     gaps snow field 47 []
+     gaps ridge to Avatar dead 226 [(78, 11)]
+
+log-23351536 LOG 23351536: 12s idle 3 2M 0.25M/s n15 d0 | 102s idle 14 254M 2.88M/s n25 d0 | 142s idle 22 401M 3.33M/s n28 d0 | 81s idle 0 189M 2.33M/s n8 d0
+     gaps walk [(0, 3)]
+     gaps valley [(80, 14)]
+     gaps snow field [(111, 22)]
+     gaps ridge to Avatar dead []
+ key 16 (boss dead 0): 62+s idle 62 0M 0.05M/s n5 d0 | - | 258s idle 79 391M 2.19M/s n25 d0 | 134s idle 0 185M 1.38M/s n8 d0
+     gaps walk 0 [(0, 62)]
+     gaps snow field 62 [(179, 79)]
+     gaps ridge to Avatar dead 320 []
+ key 17 (boss dead 0): 61+s idle 61 0M 0.04M/s n5 d0 | - | 206s idle 45 385M 2.40M/s n25 d0 | 244+s idle 0 139M 0.57M/s n8 d4
+     gaps walk 0 [(0, 61)]
+     gaps snow field 61 [(160, 45)]
+     gaps ridge to Avatar dead 267 []
+ key 18 (boss dead 0): 63+s idle 63 0M 0.05M/s n5 d0 | - | 214s idle 66 386M 2.61M/s n25 d0 | 182+s idle 0 167M 0.92M/s n8 d2
+     gaps walk 0 [(0, 63)]
+     gaps snow field 63 [(148, 66)]
+     gaps ridge to Avatar dead 277 []
+
+log-24460440 LOG 24460440: 17s idle 8 1M 0.09M/s n11 d0 | 124s idle 22 235M 2.30M/s n23 d0 | 179s idle 23 404M 2.58M/s n28 d0 | 66s idle 0 178M 2.72M/s n8 d0
+     gaps walk [(0, 8)]
+     gaps valley [(93, 22)]
+     gaps snow field [(65, 7), (154, 16)]
+     gaps ridge to Avatar dead []
+ key 11 (boss dead 0): 92+s idle 36 58M 1.03M/s n5 d0 | - | 579s idle 57 470M 0.90M/s n27 d5 | 132+s idle 81 16M 0.30M/s n8 d5
+     gaps walk 0 [(0, 36)]
+     gaps snow field 92 [(98, 23), (173, 4), (549, 30)]
+     gaps ridge to Avatar dead 671 [(52, 81)]
+ key 12 (boss dead 0): 117+s idle 64 57M 1.09M/s n5 d0 | - | 253s idle 9 411M 1.68M/s n24 d0 | 217s idle 0 183M 0.84M/s n8 d3
+     gaps walk 0 [(0, 64)]
+     gaps snow field 117 [(244, 9)]
+     gaps ridge to Avatar dead 369 []
+ key 13 (boss dead 0): 81+s idle 35 55M 1.22M/s n5 d0 | - | 295s idle 15 410M 1.46M/s n24 d0 | 133s idle 0 151M 1.14M/s n7 d0
+     gaps walk 0 [(0, 35)]
+     gaps snow field 81 [(189, 6), (287, 9)]
+     gaps ridge to Avatar dead 376 []
+ key 14 (boss dead 0): 97+s idle 47 57M 1.14M/s n5 d0 | - | 303s idle 39 423M 1.60M/s n26 d1 | 121s idle 0 152M 1.26M/s n8 d0
+     gaps walk 0 [(0, 47)]
+     gaps snow field 97 [(264, 39)]
+     gaps ridge to Avatar dead 401 []
+ key 15 (boss dead 0): 84+s idle 36 56M 1.18M/s n5 d0 | - | 118s idle 0 196M 1.66M/s n19 d0 | 414+s idle 110 352M 1.16M/s n19 d8
+     gaps walk 0 [(0, 36)]
+     gaps snow field 84 []
+     gaps ridge to Avatar dead 202 [(153, 92), (320, 11), (396, 6)]
+
+log-24953478 LOG 24953478: 13s idle 5 1M 0.18M/s n7 d0 | 102s idle 13 256M 2.87M/s n28 d0 | 183s idle 12 431M 2.53M/s n31 d1 | 72s idle 0 185M 2.58M/s n8 d0
+     gaps walk [(0, 5)]
+     gaps valley [(81, 13)]
+     gaps snow field [(102, 4), (167, 8)]
+     gaps ridge to Avatar dead []
+ key 20 (boss dead 0): 41+s idle 41 0M 0.06M/s n5 d0 | - | 161s idle 0 409M 2.55M/s n28 d0 | 75s idle 0 156M 2.07M/s n12 d0
+     gaps walk 0 [(0, 41)]
+     gaps snow field 41 []
+     gaps ridge to Avatar dead 202 []

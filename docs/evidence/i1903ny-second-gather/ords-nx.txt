@@ -1,0 +1,60 @@
+23320902 ac | w1 fight_over -24.7 away 0/0 ; w2 fight_over -24.7 away 0/0 ; w3 stood +0.5 gathered 10/12 ; w3 opened +0.5 gathered 10/12
+      Surge w3 +0.5 issued, w3 +12.8 fired held moving
+      Avatar w3 +0.5 issued, w3 +11.1 expired(range) held no_enemy_in_reach, w3 +20.2 issued, w3 +20.3 fired
+      Blades w3 +0.5 issued, w3 +7.1 fired
+23320902 ah | w3 stood -7.0 away 4/8 ; w3 opened -3.9 gathered 5/8
+      Surge w3 -3.9 issued, w3 +5.9 fired
+      Avatar w3 -3.9 issued, w3 -1.4 fired
+      Blades w3 -3.9 issued, w3 -3.1 fired
+23320902 am | w1 fight_over -24.9 away 0/0 ; w2 fight_over -24.9 away 0/0 ; w3 stood -2.8 away 2/11 ; w3 opened +0.0 gathered 10/12
+      Surge w3 +0.0 issued, w3 +10.5 fired held not_ready
+      Avatar w3 +0.0 issued, w3 +3.4 fired held no_enemy_in_reach
+      Blades w3 +0.0 issued, w3 +1.2 fired
+23351536 ab | w2 stood -0.5 away 2/12 ; w2 opened +0.1 gathered 11/13 ; w3 stood +28.4 worn 8/13
+      Surge w2 +0.1 issued, w2 +11.7 fired held not_ready
+      Avatar w2 +0.1 issued, w2 +0.1 fired
+      Blades w2 +0.1 issued, w2 +11.7 fired
+23351536 ag | w2 stood -7.9 away 3/22 ; w2 opened -3.8 gathered 8/22 ; w3 stood +21.1 gathered 9/22 ; w3 opened +25.3 gathered 9/22
+      Surge w2 -3.8 issued, w2 +7.6 refused(cooldown)
+      Avatar w2 -3.8 issued, w2 -3.0 fired held no_enemy_in_reach
+      Blades w2 -3.8 issued, w2 +11.3 fired
+23351536 al | w2 stood +0.2 away 10/14 ; w2 opened +2.8 gathered 12/14 ; w3 stood +29.0 gathered 8/14
+      Surge w2 +2.8 issued, w2 +22.4 expired(dead)
+      Avatar w2 +2.8 issued, w2 +3.0 fired
+      Blades w2 +2.8 issued, w2 +14.3 fired
+23351536 aq | w2 stood +0.2 gathered 12/22 ; w2 opened +0.2 gathered 12/22 ; w3 stood +29.1 few 7/22
+      Surge w2 +0.2 issued, w2 +19.3 fired held not_ready
+      Avatar w2 +0.2 issued, w2 +0.2 fired
+      Blades w2 +0.2 issued, w2 +11.6 fired
+24460440 aa | 
+24460440 af | w1 fight_over -29.4 away 0/0 ; w2 stood +24.5 gathered 4/5 ; w2 opened +24.5 gathered 4/5
+      Surge w2 +24.5 issued, w2 +29.0 fired held moving
+      Blades w2 +24.5 issued, w2 +28.0 fired
+      Tyrant w2 +24.5 issued, w2 +26.7 refused(cooldown)
+24460440 ak | w1 fight_over -28.0 away 0/0 ; w2 stood -1.3 away 0/9 ; w2 opened +0.3 gathered 8/9
+      Surge w2 +0.3 issued, w2 +1.3 fired held moving
+      Blades w2 +0.3 issued, w2 +3.8 fired
+      Tyrant w2 +0.3 issued, w2 +4.3 fired held moving
+24460440 ap | w1 stood -10.4 away 0/2 ; w1 opened -8.7 gathered 2/2
+      Surge w1 -8.7 issued, w1 -0.1 expired(deadline) held moving
+      Blades w1 -8.7 issued, w1 -6.3 fired
+      Tyrant w1 -8.7 issued, w1 +1.2 fired held moving
+24460440 ar | w1 fight_over -36.0 away 0/0 ; w2 stood -1.4 away 7/10 ; w2 opened +0.2 gathered 9/10
+      Surge w2 +0.2 issued, w2 +1.0 fired
+      Blades w2 +0.2 issued, w2 +3.8 fired
+      Tyrant w2 +0.2 issued, w2 +4.7 fired held moving
+24953478 ad | w2 stood +15.1 gathered 7/19 ; w2 opened +19.2 gathered 7/19
+      Avatar w1 -56.5 issued, w1 -55.9 fired
+      Blades w1 -56.5 issued, w1 -55.6 fired, w2 +19.2 issued, w2 +25.3 refused(cooldown)
+24953478 ai | w2 stood +20.5 gathered 7/20 ; w2 opened +26.6 gathered 7/20
+      Avatar w1 -56.8 issued, w1 -53.4 fired held no_enemy_in_reach
+      Blades w1 -56.8 issued, w1 -55.9 fired, w2 +26.6 issued
+24953478 an | w2 stood +15.0 away 4/14 ; w2 opened +19.3 gathered 7/14
+      Avatar w1 -60.0 issued, w1 -59.2 fired
+      Blades w1 -60.0 issued, w1 -59.0 fired, w2 +19.3 issued
+27677950 ae | w1 fight_over -24.4 away 0/0 ; w2 stood -5.3 away 0/11 ; w2 opened +0.0 gathered 9/11
+      Tyrant w2 +0.0 issued, w2 +1.6 refused(cooldown)
+27677950 aj | w2 stood -5.5 away 4/12 ; w2 opened +0.0 gathered 9/12
+      Tyrant w2 +0.0 issued, w2 +1.6 refused(cooldown)
+27677950 ao | w1 fight_over -30.9 away 0/0 ; w2 stood -3.3 away 4/12 ; w2 opened -0.0 gathered 11/12
+      Tyrant w2 -0.0 issued, w2 +5.9 fired held not_ready

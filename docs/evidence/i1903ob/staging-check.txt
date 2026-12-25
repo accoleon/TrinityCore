@@ -1,0 +1,30 @@
+12:49:23 restarting the server with Bot.Dungeon.GatherLearn = 0, Bot.Perf.Enable = 1, Bot.AutoLogin.Min = 0, Bot.AutoLogin.Max = 1
+12:49:41 rev ok: i1903ob runs e7ebfba025af (its tree HEAD)
+12:49:42 host load 7.9, longest world tick not measured yet
+12:49:42 staging 18 parties
+mplus-run: a staged bot is not the logged player, see /home/accoleon/wowmidnight-runtime/evidence/i1903ob/wave/verify.txt; --no-verify plays on:
+staged
+Chavleikaj (Warlock-Demonology 1): 2 differences
+  item 242747: 0 of 1 in the bags and nothing of it on the bot
+  stamina 51199, not 48227
+Dekeivlial (Druid-Guardian 1): 3 differences
+  item 243733: 0 of 1 in the bags and nothing of it on the bot
+  crit 615, not 604 (limit 7)
+  haste 1339, not 1325 (limit 7)
+Naevlonal (Priest-Holy 1): 3 differences
+  item 243734: 0 of 1 in the bags and nothing of it on the bot
+  crit 928, not 916 (limit 9)
+  haste 644, not 628 (limit 9)
+Diatoraq (Priest-Shadow 1): 1 differences
+  stamina 47647, not 49873
+Koukianaq (Warlock-Demonology 1): 1 differences
+  stamina 52854, not 49896
+Diatorar (Priest-Shadow 1): 2 differences
+  versatility 63, not 0 (limit 9)
+  stamina 47647, not 49873
+Koukianar (Warlock-Demonology 1): 1 differences
+  stamina 52854, not 49896
+not answered: armor (.bots stats does not print it): every bot
+not answered: the keystone's level (the key's own events have it): Drelbilaeaa, Drelbilaeab, Drelbilaeac, Drelbilaead, Drelbilaeae, Drelbilaeaf, Drelbilaeag, Drelbilaeah, Drelbilaeai, Drelbilaeaj, Naevlonak, Naevlonal, Vloshormam, Vloshorman, Treidothao, Treidothap, Maefeithaq, Maefeithar
+not answered: crit, haste, mastery, versatility (no set of buffs meets the logged sheet): Drelbilaeaa, Drelbilaeab, Drelbilaeac, Drelbilaead, Drelbilaeae, Drelbilaeaf, Drelbilaeag, Drelbilaeah, Drelbilaeai, Drelbilaeaj, Drivesao, Neldrineimao, Drivesap, Neldrineimap, Mekrashiasaq, Mekrashiasar
+74 of 90 bots as staged

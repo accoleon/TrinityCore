@@ -1,0 +1,38 @@
+- source: draw: the first blow of the gather; stand: the tank's first stop with nine tenths of the creatures in the fight; kill: the last creature's death
+
+### Seconds of the key
+
+| route | place | event | log | ours, median | keys | each key | after a death |
+|---|---|---|---|---|---|---|---|
+| log-24460440 | first gather | draw | 17 | 14 | 8 | ac:14 ad:14 ae:15 af:16 ag:14 ah:16 ai:14 aj:14 | - |
+| log-24460440 | first gather | stand | 40 | 42 | 7 | ac:50 ad:42 ae:40 af:49 ag:41 ai:51 aj:35 | ah:53 |
+| log-24460440 | first gather | kill | 116 | 120 | 2 | ac:121 ad:119 | ag:127 |
+| log-24460440 | second gather | draw | 129 | 143 | 2 | ac:151 ad:136 | ag:161 |
+| log-24460440 | second gather | stand | 139 | 160 | 2 | ac:168 ad:153 | ag:175 |
+| log-24460440 | second gather | kill | 191 | - | 0 | - | ad:221 |
+| log-23320902 | first gather | draw | 20 | 14 | 2 | ak:12 al:15 | - |
+| log-23320902 | first gather | stand | 46 | 42 | 2 | ak:38 al:46 | - |
+| log-23320902 | first gather | kill | 108 | - | 0 | - | ak:116 al:188 |
+| log-23320902 | second gather | draw | 119 | - | 0 | - | ak:121 al:207 |
+| log-23320902 | second gather | stand | 134 | - | 0 | - | ak:142 al:209 |
+| log-23320902 | second gather | kill | 190 | - | 0 | - | ak:207 al:210 |
+| log-23351536 | first gather | draw | 15 | 12 | 2 | am:12 an:12 | - |
+| log-23351536 | first gather | stand | 36 | 28 | 2 | am:27 an:30 | - |
+| log-23351536 | first gather | kill | 92 | 91 | 2 | am:92 an:89 | - |
+| log-23351536 | second gather | draw | 97 | 103 | 2 | am:118 an:89 | - |
+| log-23351536 | second gather | stand | 119 | 129 | 2 | am:145 an:114 | - |
+| log-23351536 | second gather | kill | 175 | - | 0 | - | an:186 |
+| log-24953478 | first gather | draw | 14 | 12 | 2 | ao:12 ap:12 | - |
+| log-24953478 | first gather | stand | 35 | 36 | 2 | ao:38 ap:34 | - |
+| log-24953478 | first gather | kill | 81 | 78 | 2 | ao:79 ap:78 | - |
+| log-24953478 | second gather | draw | 89 | 79 | 2 | ao:80 ap:78 | - |
+| log-24953478 | second gather | stand | 100 | 93 | 2 | ao:94 ap:92 | - |
+| log-24953478 | second gather | kill | 170 | 164 | 2 | ao:171 ap:157 | - |
+| log-24953478 | third gather | draw | 197 | 206 | 2 | ao:203 ap:210 | - |
+| log-24953478 | third gather | stand | 214 | 213 | 2 | ao:210 ap:216 | - |
+| log-24953478 | The Hoardmonger | begin | 216 | 222 | 1 | ao:222 | - |
+| log-27677950 | first gather | draw | 15 | 15 | 2 | aq:15 ar:15 | - |
+| log-27677950 | first gather | stand | 80 | 79 | 2 | aq:24 ar:134 | - |
+| log-27677950 | first gather | kill | 144 | 215 | 1 | ar:215 | - |
+
+

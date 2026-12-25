@@ -103,3 +103,21 @@ TEST_CASE("BotStrikeOrder: a step to the death goes on past its time while its c
     CHECK(slow.Next(39000) == TENDER);
     CHECK(slow.Next(1000) == GATHERER);
 }
+
+TEST_CASE("BotStrikeOrder: a creature that renews its shield is struck past its step's time", "[bots][strike]")
+{
+    auto const next = [](Fight& fight, uint32 elapsedMs, bool renewsWard, bool onLives = true)
+    {
+        return Advance(fight.Plan, fight.At, elapsedMs, onLives, [&fight](uint32 entry) { return fight.Lives.count(entry) != 0; },
+            [&fight](uint32 entry) { return fight.Near.count(entry) != 0; }, renewsWard);
+    };
+    Fight warded{ { 1, 8, { { GATHERER, 15000 }, { MATRIARCH, 20000 } } }, {} };
+    CHECK(next(warded, 0, true) == GATHERER);
+    CHECK(next(warded, 29000, true) == GATHERER);
+    CHECK(next(warded, 1000, true) == MATRIARCH);
+    // Without a shield, or once the one struck is dead, the step's own time holds.
+    Fight plain{ { 1, 8, { { GATHERER, 15000 }, { MATRIARCH, 20000 } } }, {} };
+    CHECK(next(plain, 15000, false) == MATRIARCH);
+    Fight dead{ { 1, 8, { { GATHERER, 15000 }, { MATRIARCH, 20000 } } }, {} };
+    CHECK(next(dead, 15000, true, false) == MATRIARCH);
+}

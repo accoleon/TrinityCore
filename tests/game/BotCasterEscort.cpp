@@ -159,3 +159,23 @@ TEST_CASE("Caster escort: a tag creature is its tagger's while the gather is dra
     CHECK(GoesToTagged(true, false, true, false));     // a creature the puller drew
     CHECK(GoesToTagged(false, true, true, false));     // the stand began
 }
+
+TEST_CASE("Caster escort: a ranged member in reach of a caster that comes after the tank does not fall behind", "[botescort]")
+{
+    using namespace BotCasterEscort;
+    CHECK(FollowsTank(true, true, false, 40.0f, false));
+    CHECK_FALSE(FollowsTank(true, true, false, 20.0f, false));
+    CHECK(FollowsTank(true, true, false, 20.0f, true));     // it goes on until it is back with the tank
+    CHECK_FALSE(FollowsTank(true, true, false, 12.0f, true));
+    CHECK_FALSE(FollowsTank(true, true, true, 40.0f, true));    // it interrupts the cast first
+    CHECK_FALSE(FollowsTank(true, false, false, 40.0f, false));     // the caster is on somebody else
+    CHECK_FALSE(FollowsTank(false, true, false, 40.0f, false));     // a melee one has to stand beside it
+}
+
+TEST_CASE("Caster escort: only while the tank is near the caster", "[botcasterescort]")
+{
+    REQUIRE(BotCasterEscort::TankNear(false, 46.0f));
+    REQUIRE_FALSE(BotCasterEscort::TankNear(false, 86.0f));
+    REQUIRE(BotCasterEscort::TankNear(true, 20.0f));
+    REQUIRE_FALSE(BotCasterEscort::TankNear(true, 46.0f));
+}

@@ -453,6 +453,8 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             // Every tick, casting or not: the battle res orders are acknowledged before the resurrection assistant reads them,
             // and a defensive order whose hit is due is cast.
             RunBattleResOrders(bot);
+            // The cast that ends a member's prison goes out as the prison lands.
+            BotRootOrders::Act(bot);
             // The party's guard plan comes before the reactive defensives.
             RunGuardOrders(bot);
             RunDefensiveOrders(bot);

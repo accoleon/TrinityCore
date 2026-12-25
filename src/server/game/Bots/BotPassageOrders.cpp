@@ -76,11 +76,10 @@ namespace
     constexpr float START_YD = 150.0f;
     /// The puller's reading that a passage comes next counts this long.
     constexpr uint32 DUE_MS = 2000;
-    /// The party's health and its healers' mana are waited for this long, and the passage is given up when it has not begun after the bound.
+    /// The party's health is waited for this long (the healers' mana before the pull behind the passage, `BotPrepOrders::HealersHold`), and the passage is given up when it has not begun after the bound.
     constexpr uint32 REST_WAIT_MS = 30000;
     constexpr uint32 BEGIN_BOUND_MS = 60000;
     constexpr float REST_HEALTH_PCT = 80.0f;
-    constexpr float REST_MANA_PCT = 60.0f;
     /// The members stand round the first point this far from it.
     constexpr float SPOT_YD = 1.5f;
     constexpr float AT_SPOT_YD = 2.5f;
@@ -349,6 +348,18 @@ void BotPassageOrders::Cut(BotInstanceController& controller, Player* tank, Run 
         }
 }
 
+bool BotPassageOrders::ComesNext(BotInstanceController& controller, Player* tank, Run& run)
+{
+    BotDungeonRoute::Route const* const route = PassagesOf(run).empty() ? nullptr : BotPullerOrders::RunRoute(tank, run);
+    if (!route)
+        return false;
+    std::vector<std::vector<Creature*>> creatures;
+    std::vector<std::size_t> pending = BotPullerOrders::PendingRoutePulls(controller, tank, run, *route, creatures, true);
+    bool const more = !pending.empty();
+    Cut(controller, tank, run, *route, pending);
+    return more && pending.empty();
+}
+
 float BotPassageOrders::DueYd(BotInstanceController& controller, Player* tank, Run const& run)
 {
     std::optional<Point> const from = DueFrom(tank, run, PartyOf(controller, run));
@@ -432,8 +443,7 @@ void BotPassageOrders::Plan(BotInstanceController& controller, Map* map)
         {
             return member->IsAlive() && !member->IsInCombat() && !BotPullApproachOrders::Imprisoned(member) && !BotCrossOrders::IsCrossing(member) && !member->IsBeingTeleported()
                 && member->GetExactDist(from.X, from.Y, from.Z) <= START_YD
-                && (rested || (member->GetHealthPct() >= REST_HEALTH_PCT
-                    && (!sBotRotationMgr->IsPartyHealer(member) || member->GetPowerPct(POWER_MANA) >= REST_MANA_PCT)));
+                && (rested || member->GetHealthPct() >= REST_HEALTH_PCT);
         });
         if (ready)
             Begin(controller, tank, *run, party, *passage, now);

@@ -1,0 +1,20 @@
+23320902 ac tank 104 falls at 193.9
+23351536 ag tank 104 falls at 191.3
+23351536 al tank 104 falls at 202.1
+24460440 aa tank 268 falls at 98.8
+    -11.8 65 order external 633 issued None
+    -11.8 65 order external 633 accepted None
+    -10.5 65 order external 633 cancelled need_gone
+    -2.0 65 order guard 633 expired deadline
+24460440 aa tank 268 falls at 122.8
+    -19.9 65 cast_verified  633 None None
+24460440 aa casts of the two at [(22, 268), (78, 268), (103, 65)]
+24460440 af casts of the two at [(50, 268), (100, 268), (110, 65)]
+24460440 ak casts of the two at [(47, 268), (96, 65), (102, 268), (236, 65), (237, 268)]
+24460440 ap tank 268 falls at 91.1
+    -9.0 268 tank_relief  119381 None None
+    -8.7 268 stop_dropped  119381 None guard_plan
+    -0.0 268 cast  119381 None None
+    -0.0 268 stop_cast  119381 None cast
+24460440 ap casts of the two at [(30, 268), (112, 268), (245, 268)]
+24460440 ar casts of the two at [(28, 268), (80, 268), (90, 65)]

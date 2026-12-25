@@ -1665,6 +1665,8 @@ class spell_rog_vanish : public SpellScript
         Unit* target = GetHitUnit();
 
         target->RemoveAurasByType(SPELL_AURA_MOD_STALKED);
+        // "Also breaks movement impairing effects."
+        target->RemoveMovementImpairingAuras(true);
         if (target->GetTypeId() != TYPEID_PLAYER)
             return;
 

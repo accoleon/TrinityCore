@@ -156,6 +156,21 @@ TEST_CASE("BotBlowHeal: a death is sure only against the healing under way and t
     REQUIRE(!DiesSoon(57.0f, 100.0f, 0.0f, {}, std::nullopt, CONFIG));
 }
 
+TEST_CASE("BotBlowHeal: an ordered dispel goes before a heal that gives less than the aura takes", "[BotBlowHeal]")
+{
+    // The heal gives 100 of the 150 missing: an aura that takes more goes first, one that takes less waits.
+    Heal const heal{ 19750, 0, 1500, { 100.0f, 0.0f } };
+    CHECK(DispelFirst(240.0f, heal, { 150.0f, 0.0f }, { 5000, 9000 }, CONFIG));
+    CHECK_FALSE(DispelFirst(80.0f, heal, { 150.0f, 0.0f }, { 5000, 9000 }, CONFIG));
+    // What it gives beyond the missing health counts nothing.
+    CHECK(DispelFirst(80.0f, heal, { 60.0f, 0.0f }, { 5000, 9000 }, CONFIG));
+    // It saves a member from a blow that leaves no time for both; with time for both, or saving nobody, the dispel goes first.
+    CHECK_FALSE(DispelFirst(240.0f, heal, { 90.0f, 0.0f }, { 2000, 9000 }, CONFIG));
+    CHECK(DispelFirst(240.0f, heal, { 90.0f, 0.0f }, { 3000, 9000 }, CONFIG));
+    CHECK(DispelFirst(240.0f, heal, { 150.0f, 0.0f }, { 2000, 9000 }, CONFIG));
+    CHECK(DispelFirst(240.0f, heal, { 90.0f, 0.0f }, { 1000, 9000 }, CONFIG));
+}
+
 TEST_CASE("Blow heal: a cast on a member at full health waits for its first loss", "[botblowheal]")
 {
     REQUIRE(WaitsForLoss(100.0f, 100.0f, 1400, 5500, CONFIG));

@@ -23,6 +23,7 @@
 #include "BotAI.h"
 #include "BotCombatMetrics.h"
 #include "BotDungeonMgr.h"
+#include "BotHealerReach.h"
 #include "BotEncounter.h"
 #include "BotPullChainOrders.h"
 #include "BotPullPlanOrders.h"
@@ -250,6 +251,9 @@ namespace BotRotationDetail
 namespace
 {
     constexpr uint32 SPELL_HEART_OF_THE_WILD = 1261867;
+    constexpr uint32 SPELL_KEG_SMASH = 121253;
+    constexpr uint32 SPELL_TIGER_PALM = 100780;
+    constexpr uint32 SPELL_BLACKOUT_COMBO = 228563;
     constexpr uint32 SPELL_FEROCIOUS_BITE = 22568;
     constexpr uint32 SPELL_RAVAGE = 441591;
     constexpr uint32 SPELL_RAMPANT_FEROCITY = 391709;
@@ -552,13 +556,25 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
     idleState.IdleWhy.clear();
     idleState.IdleSpell = 0;
     idleState.IdleLine = 0;
-    auto noteBlocked = [&idleState](std::string why, uint32 blockedSpell, uint32 line)
+    std::string kegRefusal;
+    auto noteBlocked = [&idleState, &kegRefusal](std::string why, uint32 blockedSpell, uint32 line)
     {
+        if (blockedSpell == SPELL_KEG_SMASH)
+            kegRefusal = why;
         if (!idleState.IdleWhy.empty())
             return;
         idleState.IdleWhy = std::move(why);
         idleState.IdleSpell = blockedSpell;
         idleState.IdleLine = line;
+    };
+    // A gate that passes a matched rule over writes its `not_cast` row, once per spell and gate in a log bucket.
+    auto noteGate = [&](char const* gate, char const* why, uint32 key, uint32 blockedSpell, std::string const& spellName, uint32 line, Unit const* at)
+    {
+        if (StateFor(bot).RefusalLogged.Due((uint64(blockedSpell) << 8) | key))
+            FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", gate).Str("why", why)
+                .Str("strategy", strategyName).Str("spell", spellName).Str("site", BOT_ROTATION_SITE).UInt("line", line)
+                .Str("target", at ? at->GetName() : std::string()).Emit();
+        noteBlocked(gate, blockedSpell, line);
     };
 
     // A dish eaten for its Well Fed buff holds the casts too, ready or not, until its periodic Become Well Fed has ticked.
@@ -583,6 +599,15 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             sightSees = unit->IsWithinLOSInMap(bot, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::M2);
         }
         return sightSees;
+    };
+
+    // Asked by a strike at most once a walk.
+    std::optional<bool> keepsUpAsked;
+    auto const keepsUp = [&]()
+    {
+        if (!keepsUpAsked)
+            keepsUpAsked = sBotDungeonMgr->KeepsUpWithDraw(bot);
+        return *keepsUpAsked;
     };
 
     for (BotRotationDsl::Rule const& rule : program.Rules())
@@ -858,7 +883,10 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         if (!matched)
             continue;
         if (castTarget->IsPlayer() && TargetBars(castInfo, castTarget))
+        {
+            noteGate("target_bars", "", 65, castId, gateSpell, rule.Line, castTarget);
             continue;
+        }
         // A cast at the victim that dies before it lands is begun at the creature beside it that lives longer.
         Unit* dying = nullptr;
         if (action.Kind == BotRotationDsl::ActionKind::Cast && castTarget != bot && castTarget == bot->GetVictim())
@@ -913,7 +941,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // no attack): the next rule is tried.
         if (action.Kind == BotRotationDsl::ActionKind::Cast && castFlags == TRIGGERED_NONE && bot->IsCastingDisabledFor(castInfo))
         {
-            noteBlocked("casting_disabled", castId, rule.Line);
+            noteGate("casting_disabled", "", 66, castId, gateSpell, rule.Line, castTarget);
             continue;
         }
 
@@ -940,6 +968,32 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         bool const orderedGrave = orderedCast && idleState.OrderedGrave;
         // A charging interrupt carries a bot already in its target's melee reach nowhere.
         bool const movesCaster = SpellMovesCaster(castInfo) && !(orderedCast && castTarget && castTarget != bot && bot->IsWithinMeleeRange(castTarget));
+        // A damage dealer on the way behind a gather its tank draws runs: what the tank has struck once would turn on it.
+        // Interrupts, and what holds a creature off the member, go out.
+        if (!orderedCast && !idleState.BurstStep && (!castInfo->IsPositive() || SpellNeedsEnemyTarget(castInfo)) && !castInfo->HasEffect(SPELL_EFFECT_INTERRUPT_CAST)
+            && !castInfo->HasAura(SPELL_AURA_MOD_ROOT) && !castInfo->HasAura(SPELL_AURA_MOD_STUN) && !castInfo->HasAura(SPELL_AURA_MOD_CONFUSE) && keepsUp())
+        {
+            if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 61u))
+                FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "gather_draw")
+                    .Str("strategy", strategyName).Str("spell", gateSpell).Str("site", BOT_ROTATION_SITE).UInt("line", rule.Line).Emit();
+            noteBlocked("gather_draw", castId, rule.Line);
+            continue;
+        }
+        // The healer behind that draw stands for no cast on a member in good health: its instants go out from the walk.
+        if (!orderedCast && castInfo->IsPositive() && castTarget && castTarget->GetHealthPct() >= BotHealerReach::STAND_BELOW_PCT)
+        {
+            int32 standMs = int32(castInfo->CalcCastTime());
+            if (standMs > 0)
+                bot->ModSpellCastTime(castInfo, standMs);
+            if (standMs > 0 && sBotDungeonMgr->HealerKeepsUpWithDraw(bot))
+            {
+                if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 62u))
+                    FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "gather_draw_heal")
+                        .Str("strategy", strategyName).Str("spell", gateSpell).Str("site", BOT_ROTATION_SITE).UInt("line", rule.Line).Emit();
+                noteBlocked("gather_draw_heal", castId, rule.Line);
+                continue;
+            }
+        }
         // In a dungeon run a charge or leap at a unit lands where the bot's own walk there would be refused (an
         // un-engaged creature's aggro radius reaches the unit's point: a Shadowy Attendant 12 yd from Baron Silverlaine),
         // so it is not started; a `Group.pull.move_refused` row (kind gap_closer) says so, and the walk goes on.
@@ -963,7 +1017,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 float dropY = 0.0f;
                 if (walker->IsEncounterWalkingOut() || walker->IsHazardEscaping() || walker->IsChaseHeldAtGround() || walker->GetCarriedSpot(dropX, dropY))
                 {
-                    noteBlocked("walking_out", castId, rule.Line);
+                    noteGate("walking_out", "", 67, castId, gateSpell, rule.Line, castTarget);
                     continue;
                 }
             }
@@ -1177,12 +1231,19 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 && (ExprAsksGate(*rule.Guard, BotRotationDsl::G_SelfDeadly) || ExprReferencesGate(*rule.Guard, BotRotationDsl::G_GroupLowestHpPct)))
             && BotBurstOrders::Holds(bot, BotBurstPlan::Action::Spell, BotBurstOrders::PlannedId(bot, spellId, castId)).value_or(false))
         {
+            if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 63u))
+                FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "burst_plan")
+                    .Str("strategy", strategyName).Str("spell", gateSpell).Str("site", BOT_ROTATION_SITE).UInt("line", rule.Line).Emit();
             noteBlocked("burst_plan", castId, rule.Line);
             continue;
         }
-        // A spell of the party's guard plan is kept for its next planned use, unless the member it covers dies without it.
-        if (planned && !idleState.BurstStep && GuardSpellHeld(bot, spellId, castTarget ? castTarget->ToPlayer() : nullptr))
+        // A spell of the party's guard plan is kept for its next planned use, unless the member it covers dies without it. A stop the controller
+        // ordered now is due.
+        if (planned && !idleState.BurstStep && !orderedCast && GuardSpellHeld(bot, spellId, castTarget ? castTarget->ToPlayer() : nullptr))
         {
+            if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 64u))
+                FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "guard_plan")
+                    .Str("strategy", strategyName).Str("spell", gateSpell).Str("site", BOT_ROTATION_SITE).UInt("line", rule.Line).Emit();
             noteBlocked("guard_plan", castId, rule.Line);
             continue;
         }
@@ -1250,7 +1311,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         if (castTarget != bot && !orderedKick && !orderedCast && (!castInfo->IsPositive() || SpellNeedsEnemyTarget(castInfo))
             && !sBotDungeonMgr->OpenAllowed(bot, castTarget, "rotation"))
         {
-            noteBlocked("only_tank_opens", castId, rule.Line);
+            noteGate("only_tank_opens", "target", 68, castId, gateSpell, rule.Line, castTarget);
             continue;
         }
         // ... nor on one whose neighbour nobody has pulled a worn proc would strike. While the puller draws a gather that holds for an
@@ -1259,7 +1320,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         if (castTarget != bot && (kickSpills || (!orderedKick && !orderedCast)) && (!castInfo->IsPositive() || SpellNeedsEnemyTarget(castInfo))
             && !sBotDungeonMgr->ProcOpenAllowed(bot, castTarget, !castInfo->HasAura(SPELL_AURA_MOD_TAUNT) && !castInfo->HasEffect(SPELL_EFFECT_ATTACK_ME)))
         {
-            noteBlocked("only_tank_opens", castId, rule.Line);
+            noteGate("only_tank_opens", "worn_proc", 69, castId, gateSpell, rule.Line, castTarget);
             continue;
         }
         // ... and an area spell does not start where it would reach one (Multi-Shot, Shuriken Storm, a pet's area):
@@ -1288,7 +1349,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                     centre->GetPositionZ(), areaRadius, "rotation_area", castInfo->Id, true, bot, castTarget,
                     BotAreaReach::MarginYd(walkYd <= 0.0f && BotDungeonMgr::AreaStrikesAtOnce(castInfo)), walkYd))
             {
-                noteBlocked("only_tank_opens", castId, rule.Line);
+                noteGate("only_tank_opens", "area", 70, castId, gateSpell, rule.Line, castTarget);
                 continue;
             }
             // Arcane Orb flies past its target to the end of its way and strikes all it passes.
@@ -1306,7 +1367,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 }
                 if (!flies)
                 {
-                    noteBlocked("only_tank_opens", castId, rule.Line);
+                    noteGate("only_tank_opens", "orb", 71, castId, gateSpell, rule.Line, castTarget);
                     continue;
                 }
             }
@@ -1324,7 +1385,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 if (groundRadius > 0.0f && !sBotDungeonMgr->AreaOpenAllowed(bot, castTarget->GetPositionX(), castTarget->GetPositionY(),
                         castTarget->GetPositionZ(), groundRadius, "rotation_area", SPELL_CONSECRATION, true, nullptr, nullptr, BotAreaReach::INSTANT_MARGIN_YD))
                 {
-                    noteBlocked("only_tank_opens", castId, rule.Line);
+                    noteGate("only_tank_opens", "ground", 72, castId, gateSpell, rule.Line, castTarget);
                     continue;
                 }
             }
@@ -1332,7 +1393,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 && !sBotDungeonMgr->AreaOpenAllowed(bot, castTarget->GetPositionX(), castTarget->GetPositionY(), castTarget->GetPositionZ(),
                     scriptRadius, "rotation_area", castInfo->Id, true, nullptr, nullptr, BotAreaReach::INSTANT_MARGIN_YD))
             {
-                noteBlocked("only_tank_opens", castId, rule.Line);
+                noteGate("only_tank_opens", "script_area", 73, castId, gateSpell, rule.Line, castTarget);
                 continue;
             }
         }
@@ -1579,6 +1640,20 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // The override's pre-cast line only under Bot.Rotation.Debug (an accepted override logs below).
         if (castId != spellId && debug)
             FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "override").UInt("spell", spellId).UInt("cast_id", castId).Emit();
+        // A Tiger Palm with no Blackout Combo to spend is the filler below Keg Smash: its row says what Keg Smash had left.
+        if (castId == SPELL_TIGER_PALM && bot->HasSpell(SPELL_KEG_SMASH) && !bot->HasAura(SPELL_BLACKOUT_COMBO))
+            if (SpellInfo const* const base = sSpellMgr->GetSpellInfo(SPELL_KEG_SMASH, DIFFICULTY_NONE))
+            {
+                SpellInfo const* const keg = static_cast<Unit const*>(bot)->GetCastSpellInfo(base).SpellInfo;
+                SpellHistory const* const history = bot->GetSpellHistory();
+                FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "filler").UInt("spell", castId).UInt("line", rule.Line)
+                    .UInt("keg_spell", keg ? keg->Id : 0).Bool("keg_ready", keg && history->IsReady(keg))
+                    .Int("keg_charges", history->GetCharges(base->ChargeCategoryId)).Int("keg_max_charges", history->GetMaxCharges(base->ChargeCategoryId))
+                    .Int("keg_recharge_ms", history->GetChargeRecoveryRemaining(base->ChargeCategoryId))
+                    .Int("keg_recovery_ms", history->GetChargeRecoveryTime(base->ChargeCategoryId))
+                    .Int("keg_cooldown_ms", int64(std::chrono::duration_cast<Milliseconds>(history->GetRemainingCooldown(base)).count()))
+                    .Str("keg_refused", kegRefusal).Int("power", int32(bot->GetPower(bot->GetPowerType()))).Emit();
+            }
         // `ally_link` names a spot, not a member: the spell lands there. So does a group cooldown that is an area on the ground.
         std::optional<Position> linkSpot;
         if (action.Kind == BotRotationDsl::ActionKind::CastAt && action.TargetExpr)

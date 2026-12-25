@@ -1,0 +1,18 @@
+14:22:49 rev ok: i1903oj runs 827b1e442de0 (its tree HEAD)
+14:22:50 host load 25.3, longest world tick 81 ms
+14:22:50 staging 12 parties
+14:51:28 ae +20: finished in 1619 s, forces 729/729, bosses 3
+14:51:48 aj +20: finished in 1657 s, forces 729/729, bosses 3
+14:52:38 ak +20: finished in 1700 s, forces 736/729, bosses 3
+14:52:48 af +20: finished in 1714 s, forces 750/729, bosses 3
+14:53:18 al +20: finished in 1738 s, forces 745/729, bosses 3
+14:55:39 ah +20: finished in 1891 s, forces 792/729, bosses 3
+14:57:19 ad +20: not timed, given up, forces 595/729, bosses 1
+14:57:19 ai +20: not timed, given up, forces 730/729, bosses 2
+14:57:39 aa +20: not timed, given up, forces 789/729, bosses 2
+14:57:39 ab +20: not timed, given up, forces 608/729, bosses 2
+14:57:39 ac +20: finished in 2095 s, forces 819/729, bosses 3
+14:57:40 ag +20: not timed, given up, forces 732/729, bosses 2
+14:57:46 saving the archive and the logs
+14:57:47 saved to /home/accoleon/wowmidnight-runtime/evidence/i1903oj/wave
+next: tools/mplus-run/mplus-run report /home/accoleon/wowmidnight-runtime/evidence/i1903oj/wave/bots-events.sqlite.zst --dungeon den-of-nalorakk --out /home/accoleon/wowmidnight-runtime/evidence/i1903oj/wave/report

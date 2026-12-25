@@ -1,0 +1,71 @@
+425 hp Zoianum tank 100 {0: '4%', 1296519: '0%'}
+425 hp Zooshor healer 82 {1296519: '13%'}
+425 hp Zoaebra dps 100 {1296519: '11%'}
+425 hp Zolflel dps 96 {1239871: '22%', 1296519: '8%'}
+425 hp Zorshos dps 69 {1239871: '46%', 1296519: '17%'}
+428.8 root_wave {'held': 5, 'strike_ms': 20365, 'ready': 'Zolflelflogt: Blink, Zoianumgt: Cat Form'}
+428.8 root_free {'name': 'Shimmer', 'spell': 212653, 'target': 'Zolflelflogt', 'both': False}
+430 hp Zoianum tank 100 {0: '0%', 1241464: '0%', 1296519: '0%'}
+430 hp Zooshor healer 89 {1241464: '44%', 1296519: '26%'}
+430 hp Zoaebra dps 99 {1241464: '50%', 1296519: '19%', 1287955: '0%'}
+430 hp Zolflel dps 76 {1309964: '31%', 1241464: '29%', 1296519: '13%'}
+430 hp Zorshos dps 84 {1239871: '77%', 1241464: '41%', 1296519: '13%'}
+434.2 dispel_cast {'spell': 77130, 'target': 'Zorshosortgt'}
+435 hp Zoianum tank 100 {0: '0%', 1241464: '0%', 1252825: '0%', 1265400: '0%'}
+435 hp Zooshor healer 51 {1241464: '13%', 1252825: '11%', 1296519: '5%'}
+435 hp Zoaebra dps 46 {1241464: '29%', 1252825: '26%', 1296519: '16%', 1287955: '1%'}
+435 hp Zolflel dps 4 {1309964: '21%', 1241464: '14%', 1296519: '8%'}
+435 hp Zorshos dps 88 {1241464: '22%', 1252825: '16%', 1296519: '7%'}
+440 hp Zoianum tank 99 {1265400: '7%', 0: '4%', 1296519: '4%', 1241464: '0%'}
+440 hp Zooshor healer 48 {1252825: '19%', 1296519: '11%', 1241464: '7%'}
+440 hp Zoaebra dps 48 {1252825: '34%', 1296519: '21%', 1287955: '0%'}
+440 hp Zolflel dps 96 {1309964: '45%', 1241464: '27%', 1296519: '21%'}
+440 hp Zorshos dps 86 {1252825: '47%', 1241464: '22%', 1296519: '16%', 1239871: '16%'}
+442.4 root_free {'name': 'Spirit Walk', 'spell': 58875, 'target': 'Zooshormgt', 'both': False}
+445 hp Zoianum tank 97 {1239871: '3%', 0: '0%', 1296519: '0%', 1309964: '0%'}
+445 hp Zooshor healer 86 {1296519: '10%'}
+445 hp Zoaebra dps 77 {1296519: '14%'}
+445 hp Zolflel dps 44 {1239871: '91%', 1309964: '16%', 1296519: '9%'}
+445 hp Zorshos dps 43 {1239871: '62%', 1309964: '25%', 1296519: '12%'}
+450 hp Zoianum tank 100 {0: '0%', 1296519: '0%', 1309964: '0%'}
+450 hp Zooshor healer 99 {1296519: '16%', 1309964: '14%'}
+450 hp Zoaebra dps 95 {1296519: '17%', 1309964: '15%'}
+450 hp Zolflel dps 0 {}
+450 hp Zorshos dps 0 {}
+
+key 13
+398 hp Zoianum tank 92 {0: '51%', 1265400: '7%', 1240280: '6%', 1296519: '3%'}
+398 hp Zooshor healer 87 {1296519: '16%'}
+398 hp Zoaebra dps 88 {1296519: '9%'}
+398 hp Zolflel dps 100 {1296519: '5%'}
+398 hp Zorshos dps 61 {1296519: '10%'}
+398.1 dispel_cast {'spell': 77130, 'target': 'Zoaebraethgv'}
+403 hp Zoianum tank 59 {0: '0%', 1296519: '0%'}
+403 hp Zooshor healer 92 {1296519: '25%'}
+403 hp Zoaebra dps 100 {1296519: '26%'}
+403 hp Zolflel dps 99 {1296519: '18%'}
+403 hp Zorshos dps 89 {1296519: '20%', 1309964: '18%'}
+408 hp Zoianum tank 100 {0: '73%', 1309964: '15%', 1241464: '6%', 1296519: '3%'}
+408 hp Zooshor healer 82 {1241464: '27%', 1296519: '16%', 1239871: '16%'}
+408 hp Zoaebra dps 94 {1309964: '32%', 1241464: '15%', 1296519: '10%', 1287955: '1%'}
+408 hp Zolflel dps 85 {1241464: '28%', 1296519: '16%', 1239871: '16%'}
+408 hp Zorshos dps 62 {1309964: '14%', 1296519: '0%'}
+408.8 root_wave {'held': 5, 'strike_ms': 19491, 'ready': 'Zorshosortgv: Cloak of Shadows, Zoianumgv: Cat Form'}
+408.8 root_free {'name': 'Cloak of Shadows', 'spell': 31224, 'target': 'Zorshosortgv', 'both': False}
+411.2 dispel_cast {'spell': 77130, 'target': 'Zooshormgv'}
+413 hp Zoianum tank 59 {0: '16%', 1239871: '7%', 1309964: '5%', 1265400: '2%'}
+413 hp Zooshor healer 57 {1241464: '29%', 1252825: '21%', 1296519: '20%'}
+413 hp Zoaebra dps 72 {1309964: '53%', 1296519: '27%', 1239871: '20%', 1287955: '1%'}
+413 hp Zolflel dps 46 {1296519: '27%', 1241464: '14%', 1252825: '2%'}
+413 hp Zorshos dps 100 {1252825: '22%', 1296519: '13%', 1239871: '12%'}
+418 hp Zoianum tank 86 {1239871: '17%', 0: '8%', 1309964: '4%'}
+418 hp Zooshor healer 80 {1309964: '21%', 1252825: '11%'}
+418 hp Zoaebra dps 53 {1239871: '99%', 1309964: '19%', 1287955: '1%'}
+418 hp Zolflel dps 48 {1239871: '32%', 1309964: '14%', 1252825: '10%'}
+418 hp Zorshos dps 51 {1239871: '68%', 1252825: '34%'}
+420.4 dispel_cast {'spell': 77130, 'target': 'Zorshosortgv'}
+423 hp Zoianum tank 100 {0: '0%', 1296519: '0%', 1309964: '0%'}
+423 hp Zooshor healer 100 {1309964: '11%', 1296519: '2%'}
+423 hp Zoaebra dps 0 {}
+423 hp Zolflel dps 0 {}
+423 hp Zorshos dps 0 {}

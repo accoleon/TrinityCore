@@ -1,0 +1,47 @@
+== silent stretches over 2.3 s of i1903od with what the tank did
+aj 57.7-60.3 (2.6) moved 42 {'relief:stun': 1, 'order:place issued hazard': 1}
+aj 69.6-73.8 (4.3) moved 0 {'order:place issued hazard': 1}
+af 80.2-83.8 (3.7) moved 547 {'relief:run': 1, 'melee:out': 1, 'order:kick issued ': 1, 'refused:out_of_range(205523)': 1}
+ab 75.0-79.8 (4.9) moved 0 {'relief:stun': 7, 'order:kick issued ': 2}
+ab 79.8-82.2 (2.4) moved 0 {'order:kick issued ': 1, 'order:kick fired ': 1}
+ai 71.1-73.5 (2.4) moved 0 {'relief:stun': 1}
+ai 77.5-83.8 (6.3) moved 2095 {'melee:out': 2, 'relief:run': 1, 'refused:out_of_range(100780)': 2, 'refused:out_of_range(205523)': 2}
+ai 99.4-103.0 (3.7) moved 1168 {'refused:out_of_range(205523)': 2, 'refused:out_of_range(100780)': 1}
+ac 69.3-72.3 (3.0) moved 0 {'relief:stun': 1}
+ac 72.3-77.2 (4.8) moved 1846 {'order:kick issued ': 1, 'order:kick fired ': 1, 'relief:run': 1, 'melee:out': 1, 'refused:out_of_range(100780)': 1, 'refused:out_of_range(205523)': 1}
+ac 80.7-83.4 (2.7) moved 389 {}
+ac 120.3-125.0 (4.7) moved 0 {}
+ad 54.8-57.2 (2.4) moved 136 {'order:place issued hazard': 1, 'order:kick fired ': 1, 'relief:stun': 1}
+ad 119.0-125.0 (6.0) moved 2378 {}
+ah 72.3-75.5 (3.2) moved 794 {'relief:run': 1, 'melee:out': 1}
+ah 81.5-87.6 (6.1) moved 732 {'order:place issued hazard': 2, 'melee:out': 1}
+aa 66.7-69.2 (2.5) moved 204 {'relief:stun': 1, 'order:place issued hazard': 1}
+aa 69.2-72.8 (3.6) moved 1128 {'relief:run': 1, 'order:kick issued ': 1, 'melee:out': 1, 'refused:out_of_range(100780)': 1}
+aa 81.2-84.4 (3.3) moved 1056 {'order:place issued hazard': 3, 'melee:out': 1, 'refused:out_of_range(100780)': 1, 'melee:closed': 1}
+ag 66.3-68.8 (2.5) moved 463 {'relief:stun': 2, 'order:place issued hazard': 2}
+ag 78.9-82.4 (3.5) moved 1279 {'order:place issued hazard': 1, 'melee:out': 2, 'refused:out_of_range(205523)': 1, 'refused:out_of_range(100780)': 1, 'relief:run': 1, 'melee:closed': 1}
+== recharge model on i1903od's Keg Smashes
+4 casts without a charge 0 of 156 fillers with a charge 28 of 28
+5 casts without a charge 0 of 156 fillers with a charge 28 of 28
+6 casts without a charge 0 of 156 fillers with a charge 27 of 28
+6.5 casts without a charge 1 of 156 fillers with a charge 24 of 28
+7 casts without a charge 5 of 156 fillers with a charge 23 of 28
+7.5 casts without a charge 11 of 156 fillers with a charge 22 of 28
+8 casts without a charge 16 of 156 fillers with a charge 19 of 28
+9 casts without a charge 31 of 156 fillers with a charge 17 of 28
+10 casts without a charge 44 of 156 fillers with a charge 15 of 28
+12 casts without a charge 63 of 156 fillers with a charge 7 of 28
+15 casts without a charge 93 of 156 fillers with a charge 3 of 28
+20 casts without a charge 112 of 156 fillers with a charge 0 of 28
+30 casts without a charge 125 of 156 fillers with a charge 0 of 28
+60 casts without a charge 126 of 156 fillers with a charge 0 of 28
+aj barrels [20.0, 30.9, 46.4, 58.7, 73.8]
+af barrels [23.3, 41.3, 49.6, 54.0, 73.1, 89.0]
+ab barrels [19.8, 39.2, 47.2, 66.7, 82.2]
+ai barrels [20.2, 37.4, 40.9, 51.8, 71.9]
+ac barrels [19.8, 43.7, 51.7, 58.3, 72.9, 88.0, 117.9]
+ad barrels [20.1, 38.4, 51.5, 67.8, 74.8, 107.0, 108.9]
+ah barrels [22.9, 42.3, 45.5, 50.7, 58.8, 67.2, 74.3]
+aa barrels [23.2, 41.2, 54.0, 69.6, 84.2]
+ag barrels [20.2, 36.6, 55.3, 62.1, 67.7, 83.4, 103.8, 108.2, 118.7]
+ae barrels [21.9, 36.6, 51.6, 70.8, 110.4, 119.4]

@@ -1851,6 +1851,9 @@ bool BotAI::UpdatePlaceOrder(BotHazard::EscapeQuery const& query)
     if (!place.Order)
         return false;
     bool const reach = place.Need == BotPlacePlan::Need::Reach;
+    // No chase and no kick leads the member off again before the cast it gathers for has landed.
+    if (place.Need == BotPlacePlan::Need::Muster)
+        _musterMs = getMSTime();
     if (me->GetExactDist2d(place.X, place.Y) <= BotHazard::SPOT_ARRIVED_YD)
     {
         BotPlaceOrders::Arrived(me, place.Order);

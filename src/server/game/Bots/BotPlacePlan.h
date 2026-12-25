@@ -45,6 +45,7 @@ namespace BotPlacePlan
         Hazard,     // it stands in a danger
         Carried,    // another member stands in the circle it carries
         Apart,      // it stands in the circle another member carries
+        Muster,     // a cast that holds every member where it stands is about to land, and it stands away from the party's anchor
         Reach       // the healer does not reach it (the healer: a member)
     };
     char const* NeedName(Need need);
@@ -123,6 +124,7 @@ namespace BotPlacePlan
         DangerMap Dangers;
         std::vector<Sleeper> Sleepers;
         float HealYd = 38.0f;           // the healer's reach, with a margin
+        float MusterInSec = -1.0f;      // until a cast lands that holds every member where it stands (below 0: none is near)
     };
 
     struct Config
@@ -141,6 +143,9 @@ namespace BotPlacePlan
         float HomeSlackYd = 4.0f;       // and to the place of the gather, for the tank
         float RefusedYd = 1.5f;         // a place this near a refused one is refused
         uint32 Queries = 6;             // the places asked of `UsableFn` per member and pass
+        float MusterYd = 4.5f;          // a member this near the anchor stands with it as the holding cast lands
+        float MusterSpanYd = 35.0f;     // a member farther from it than this does not go
+        float MusterSlackSec = 2.5f;    // the walk to it begins this long before the last moment
         float GainYd = 2.0f;            // the second pass moves a place only for a gain of this much
     };
 
@@ -168,6 +173,9 @@ namespace BotPlacePlan
     bool CrossesSleeper(Party const& party, float fromX, float fromY, float toX, float toY);
     /// The longest walk that answers a member \a awayYd from the healer (the healer: from the tank).
     float ReachWalkYd(float awayYd, float healYd, Config const& config);
+
+    /// The member the others gather on for a cast that holds them: the tank, else the healer; the count of members when there is neither.
+    std::size_t MusterAnchor(Party const& party);
 
     /// What member \a member needs at (\a x, \a y) with the others at \a places.
     Need NeedAt(Party const& party, std::size_t member, float x, float y, std::vector<std::pair<float, float>> const& places, Config const& config);

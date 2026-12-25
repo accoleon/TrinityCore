@@ -211,7 +211,9 @@ enum WarlockDiabolist
 enum WarlockSummonedDemons
 {
     SPELL_WARLOCK_GREATER_FELBOLT                   = 1277116,
+    SPELL_WARLOCK_GRIMOIRE_OF_SACRIFICE_BUFF        = 196099,
     SPELL_WARLOCK_GRIMOIRE_OF_SERVICE               = 216187,
+    SPELL_WARLOCK_SOUL_LINK                         = 108415,
     SPELL_WARLOCK_SUMMON_VILEFIEND_TALENT           = 1251778,
     SPELL_WARLOCK_SUMMON_VILEFIEND                  = 1251781,
     SPELL_WARLOCK_MARK_OF_SHATUG                    = 455449,
@@ -4011,6 +4013,48 @@ class spell_warl_soul_fire : public SpellScript
     }
 };
 
+// 108415 - Soul Link
+class spell_warl_soul_link : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ SPELL_WARLOCK_GRIMOIRE_OF_SACRIFICE_BUFF }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_2 } });
+    }
+
+    // the stamina is given only while Grimoire of Sacrifice is active
+    void CalcStamina(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/) const
+    {
+        if (!GetUnitOwner()->HasAura(SPELL_WARLOCK_GRIMOIRE_OF_SACRIFICE_BUFF))
+            amount = 0;
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_warl_soul_link::CalcStamina, EFFECT_2, SPELL_AURA_MOD_TOTAL_STAT_PERCENTAGE);
+    }
+};
+
+// 196099 - Grimoire of Sacrifice
+class spell_warl_grimoire_of_sacrifice_soul_link : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_WARLOCK_SOUL_LINK, EFFECT_2 } });
+    }
+
+    void UpdateSoulLink(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        if (AuraEffect* soulLink = GetTarget()->GetAuraEffect(SPELL_WARLOCK_SOUL_LINK, EFFECT_2))
+            soulLink->RecalculateAmount();
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_warl_grimoire_of_sacrifice_soul_link::UpdateSoulLink, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_warl_grimoire_of_sacrifice_soul_link::UpdateSoulLink, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
 // 86121 - Soul Swap
 class spell_warl_soul_swap : public SpellScript
 {
@@ -4863,6 +4907,8 @@ void AddSC_warlock_spell_scripts()
     RegisterSpellScript(spell_warl_shard_instability);
     RegisterSpellScript(spell_warl_siphon_life);
     RegisterSpellScript(spell_warl_soul_fire);
+    RegisterSpellScript(spell_warl_soul_link);
+    RegisterSpellScript(spell_warl_grimoire_of_sacrifice_soul_link);
     RegisterSpellScript(spell_warl_soul_swap);
     RegisterSpellScript(spell_warl_soul_swap_dot_marker);
     RegisterSpellScript(spell_warl_soul_swap_exhale);

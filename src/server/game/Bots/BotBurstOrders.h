@@ -67,6 +67,7 @@ public:
         std::shared_ptr<BotBurstPlan::Plan const> Plan;
         std::vector<BotBurstPlan::Progress> Progress;           // bot-state: owner Track
         std::map<uint32, double> AnchorInSec;                   // bot-state: owner Track - the windows ahead -> their anchor's projected time
+        std::set<uint32> Larger;                                // bot-state: owner Track - those of them at a gather larger than the fight now, which is safe
         std::map<std::pair<ObjectGuid, std::pair<uint8, uint32>>, Recovery> Recoveries;     // bot-state: owner Track - (member, press)
         /// The steps a member lost: to its death, ordered again at the next stand no window opens at, or because it was still on its way
         /// (true), ordered again as it reaches the fight of the same window.
@@ -86,6 +87,7 @@ public:
         BotBurstPlan::Pack Pack;                                // the pack at the stand, as the damage dealers' burst waits for it
         std::set<ObjectGuid> AtPack;                            // bot-state: owner PartyState - its creatures at the tank
         uint32 PackChainMs = 0;                                 // the start of the gather Pack.Most is of (0: of none)
+        uint32 PackStandMs = 0;                                 // since when the tank has stood with it (0: it does not)
         uint32 ProjectedMs = 0;                                 // when that was read
         uint32 FightMs = 0;                                     // a creature last fought the party
         bool Wiped = false;
@@ -139,6 +141,8 @@ public:
     static std::vector<Press> DueOf(Player const* bot, BotBurstPlan::Kind kind);
     /// Whether the damage dealers of \a group have the pack at the tank before any other target now (`BotBurstPlan::PackFirst`).
     static bool PackFirst(BotInstanceController& controller, ObjectGuid group);
+    /// Whether a pack stands at the tank of \a group and fights the party.
+    static bool PackStands(BotInstanceController& controller, ObjectGuid group);
     /// What stopped \a bot's try of the order \a id.
     static void NoteHeld(Player const* bot, uint64 id, std::string held);
     /// \a bot has pressed \a what: its open order for it is fired. \a own: a row of its rotation, or a reactive order, did it.

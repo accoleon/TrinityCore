@@ -19,6 +19,7 @@
 #define TRINITYCORE_BOT_BURST_PLAN_H
 
 #include "Define.h"
+#include <functional>
 #include <map>
 #include <optional>
 #include <set>
@@ -49,6 +50,7 @@ namespace BotBurstPlan
     struct Config
     {
         uint32 TryMs = 8000;            // a step is tried this long after it was due
+        uint32 HasteTryMs = 30000;      // the raid haste this long: its caster may be held or on its way, and the whole party waits for it
         uint32 AfterMs = 3000;          // and at least this long after the step it waited for
         uint32 EarlyMs = 5000;          // a press this close before its step is the step's
         uint32 PrepareMs = 2000;        // what a step costs is not spent on anything else from this long before it is due
@@ -59,9 +61,14 @@ namespace BotBurstPlan
         // When a pack is gathered, by the long cooldowns of logged damage dealers at their gathers: nine of ten were pressed with 88 percent or more
         // of the pack under them, none on creatures with less than 45 percent of their health on average, or on under 37 percent of the gather's creatures.
         double PackShare = 0.8;         // this share of the creatures in the fight and still to be drawn stands at the tank
+        // The last ones to arrive, slowed or held on their way, are not waited for: from this long after the stand began on a smaller share of a pack
+        // that is drawn whole is enough.
+        uint32 PackLateMs = 4000;
+        double PackShareLate = 0.6;
         double PackLeft = 0.35;         // and they are this share of the most the pack counted
         double PackHealth = 0.45;       // with this mean share of their health
         uint32 ComeMs = 10000;          // the damage dealers come to the pack this long from its stand on, before the window opens
+        uint32 StepGapMs = 3000;        // a member's next cooldown follows the one before it at a gathered pack by no more than this once it is ready
         double LateSec = 4.0;           // a cooldown that is back this long after its step is due is back in time: the step is tried longer
     };
 
@@ -83,6 +90,7 @@ namespace BotBurstPlan
         uint32 AnchorId = 0;            // a route pull, or a boss's entry
         int32 AnchorMs = 0;             // the window starts this long after its anchor (negative: before it)
         std::vector<Step> Steps;        // in the order of their number
+        uint32 LeadMs = 0;              // of AnchorMs and the steps' offsets, the time the logged pack took to gather (`SetLeads`)
     };
 
     /// The windows of one route in the order of the key.
@@ -93,6 +101,17 @@ namespace BotBurstPlan
         /// Whether a member presses \a what in any window.
         bool HasAction(Action what) const;
     };
+
+    /// Sets `Window::LeadMs` of \a plan's stand windows. The offsets of a log count from its tank's stand, a window that waits for its pack from the
+    /// gathered pack, and the logged damage dealers begin with theirs gathered: their first spell or trinket at a pull is that moment. A first press
+    /// more than `Config::MergeMs` after the stand waited for its cooldown, not for the pack, and gives none. \a waits: whether a step waits for the pack.
+    TC_GAME_API void SetLeads(Plan& plan, std::function<bool(Step const&)> const& waits, Config const& config);
+
+    /// The moments of \a spec's steps at a pack that is gathered, by the number of the step, from the window's start: a member's first is at \a startMs
+    /// (the pack), and each of its next cooldowns follows the one before by at most `Config::StepGapMs`. A longer wait of the logged member was for a
+    /// cooldown that came back then, and a member that has it ready does not wait with the pack at its fullest. A second use of the same press keeps its
+    /// distance to the first, and what goes with a cooldown stays with it.
+    TC_GAME_API std::map<uint32, uint32> PackMoments(Window const& window, uint32 spec, uint32 startMs, Config const& config);
 
     enum class Phase : uint8
     {
@@ -154,6 +173,7 @@ namespace BotBurstPlan
         uint32 Undrawn = 0;             // those of the gather that do not fight yet
         uint32 Most = 0;                // the most that Fighting and Undrawn came to in this gather
         double Health = 0.0;            // the mean share of their health the creatures at the tank have left
+        uint32 StoodMs = 0;             // how long the stand has lasted
     };
     enum class PackIs : uint8 { Gathered, Away, Few, Worn };
     TC_GAME_API char const* PackName(PackIs pack);
@@ -169,6 +189,7 @@ namespace BotBurstPlan
     {
         std::size_t Window = 0;         // its index in the plan
         Event What = Event::Opened;
+        uint32 StartMs = 0;             // `Stood`, `Opened`: the start the offsets of the steps that go out with it count from
     };
 
     /// The first of a gather's windows opens at the stand of a part of it; a window that hangs on another pull of the gather waits for that
@@ -215,6 +236,10 @@ namespace BotBurstPlan
     /// time of it (negative: not known, which counts as now).
     TC_GAME_API double StartsInSec(Window const& window, Progress const& progress, double anchorInSec, uint32 nowMs);
 
+    /// Whether the fight now is safe without a cooldown it could still spend, before a gather of \a ahead creatures: at most half as many still \a fighting, or a
+    /// gather whose projection, made without a hold, \a passes. The projection is made as a gather begins and says nothing of its last creatures.
+    constexpr bool SafeWithout(std::size_t fighting, std::size_t ahead, bool passes) { return fighting * 2 <= ahead || passes; }
+
     /// Whether a use of \a what now would leave the member without it for its next window: \a startsInSec from now (`StartsInSec`).
     TC_GAME_API bool Keeps(Step const& step, double startsInSec, Cooldown const& cooldown, Config const& config);
 
@@ -233,11 +258,12 @@ namespace BotBurstPlan
     /// nothing waits for a potion, a trinket or the raid haste, which cost no global cooldown, nor for a spell that is on cooldown.
     TC_GAME_API std::vector<Pending const*> Due(std::vector<Pending> const& pending, uint32 nowMs, Config const& config);
 
-    /// The end of a step's tries: a bounded time after it was due, and after the end of the step before it (\a freeMs, 0: it waited for none).
-    TC_GAME_API uint32 DeadlineOf(uint32 fireAtMs, uint32 freeMs, Config const& config);
+    /// The end of the tries of a step \a what: a bounded time after it was due, and after the end of the step before it (\a freeMs, 0: it waited
+    /// for none; the raid haste waits for none).
+    TC_GAME_API uint32 DeadlineOf(Action what, uint32 fireAtMs, uint32 freeMs, Config const& config);
 
     /// Whether the damage dealers strike the pack at the tank and nothing they would have to leave it for, in \a window of \a progress: from its
-    /// stand on for as long as they need to come, and while its steps are tried.
+    /// stand on for as long as they need to come, from the tank's stand on when it opens with the gathered pack, and while its steps are tried.
     TC_GAME_API bool PackFirst(Window const& window, Progress const& progress, uint32 nowMs, Config const& config);
 }
 

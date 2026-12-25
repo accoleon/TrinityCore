@@ -985,7 +985,7 @@ bool BotPullChainOrders::OwnsMovement(Player* bot)
     order.Chain.AtPoint = Rules::AtWait(waitYd);
     // A melee member fighting a creature of the party's fight within the fight reach of the wait point: its combat
     // posture places it (UpdateChainGatherAssist).
-    if (Unit* const victim = bot->GetVictim(); victim && BotAI::ResolveCombatPosture(bot) == BotAI::CombatPosture::Melee
+    if (Unit* const victim = bot->GetVictim(); victim && !sBotDungeonMgr->HealerKeepsUpWithDraw(bot) && BotAI::ResolveCombatPosture(bot) == BotAI::CombatPosture::Melee
         && (puller ? victim->ToCreature() && HoldsPuller(bot, victim->ToCreature()) && bot->IsWithinMeleeRange(victim) : FightReach(bot, victim)))
         return true;
     WalkToWait(bot, run, wait);
@@ -1066,7 +1066,7 @@ void BotPullChainOrders::WalkToWait(Player* bot, Run const& run, Position const&
                 float x = step.GetPositionX(), y = step.GetPositionY(), z = step.GetPositionZ();
                 if (ai && bot->IsInCombat())
                     ai->EndOffGround(x, y, z, Rules::GROUND_ASIDE_YD);
-                if (!ai || !bot->IsInCombat() || ai->WalkPastGround(x, y, z, "chain_wait", Rules::GROUND_HOLD_MS) != BotGroundWalk::GroundLeg::Hold)
+                if (!ai || !bot->IsInCombat() || ai->WalkPastGround(x, y, z, "chain_wait", sBotDungeonMgr->HealerKeepsUpWithDraw(bot) ? 0 : Rules::GROUND_HOLD_MS) != BotGroundWalk::GroundLeg::Hold)
                     motion->MovePoint(0, x, y, z, true);
                 else if (bot->isMoving())
                     bot->StopMoving();

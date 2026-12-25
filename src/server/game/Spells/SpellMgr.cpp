@@ -3469,6 +3469,13 @@ void SpellMgr::LoadSpellInfoCorrections()
         spellInfo->Attributes |= SPELL_ATTR0_COOLDOWN_ON_EVENT;
     });
 
+    // Ice Cold: "no longer prevents movement, attacks, or casting spells". Its pacify, silence and movement speed effects have no effect.
+    ApplySpellFix({ 414658 }, [](SpellInfo* spellInfo)
+    {
+        for (SpellEffIndex const index : { EFFECT_4, EFFECT_5 })
+            ApplySpellEffectFix(spellInfo, index, [](SpellEffectInfo* spellEffectInfo) { spellEffectInfo->Effect = SPELL_EFFECT_NONE; });
+    });
+
     // Some spells have no amplitude set
     {
         ApplySpellFix({

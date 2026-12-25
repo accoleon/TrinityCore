@@ -64,6 +64,12 @@ namespace BotCasterEscort
         return held ? tankYd > STACKED_YD : standing && tankYd > STANDS_OFF_YD;
     }
 
+    /// An escort goes to a caster only while the tank stands within the healer's reach of it: beyond, the member is alone there. While the tank draws a
+    /// gather it moves away from what it has struck, and only a caster beside its way is brought.
+    inline constexpr float TANK_NEAR_YD = 50.0f;
+    inline constexpr float TANK_NEAR_DRAWING_YD = 25.0f;
+    inline constexpr bool TankNear(bool drawing, float tankYd) { return tankYd <= (drawing ? TANK_NEAR_DRAWING_YD : TANK_NEAR_YD); }
+
     /// How near a member whose interrupt reaches \a reachYd stands to a caster \a dz above or below it, on the flat: on a slope the level
     /// distance alone leaves the caster out of reach.
     inline float StandLevelYd(float reachYd, float dz) { return std::sqrt(std::max(1.0f, reachYd * reachYd - dz * dz)); }
@@ -131,6 +137,16 @@ namespace BotCasterEscort
     inline constexpr bool StrikesStack(bool melee, bool casting, bool ready, bool ordered)
     {
         return !melee && (ordered || !casting || !ready);
+    }
+
+    /// Whether a ranged escort whose interrupt reaches its caster goes after the tank instead of standing there: the caster's victim is the tank
+    /// (\a onTank), so it comes along by itself, and the member would be left \a tankYd behind. \a going: it does so already. A cast under
+    /// way (\a casting) is interrupted from where the member stands.
+    inline constexpr float FALLS_BEHIND_YD = 25.0f;
+    inline constexpr float CAUGHT_UP_YD = 15.0f;
+    inline constexpr bool FollowsTank(bool ranged, bool onTank, bool casting, float tankYd, bool going)
+    {
+        return ranged && onTank && !casting && tankYd > (going ? CAUGHT_UP_YD : FALLS_BEHIND_YD);
     }
 
     struct Disk

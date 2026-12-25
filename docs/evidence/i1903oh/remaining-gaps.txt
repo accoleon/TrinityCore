@@ -1,0 +1,92 @@
+== each long Keg Smash gap and silent stretch of the wave
+== ab 86 100 86.4:BoK 87.0:pb 87.4:TP 88.4:KS 89.6:BoF 90.6:BoK 91.2:kick 91.6:TP 93.0:EH 93.6:pb 94.2:ToD 95.2:BoK 96.2:TP 97.2:TP 98.2:KS 99.2:para
+   89.8 melee out
+   91.4 relief run 35
+   92.2 order place issued 0 hazard
+   92.8 melee out
+   93.0 melee closed
+   93.3 order place issued 0 hazard
+   94.1 melee out
+   94.2 melee closed
+   94.9 melee out
+   95.0 melee closed
+   power [(86.4, 'BoK', 99), (87.0, 'pb', 100), (87.4, 'TP', 100), (88.4, 'KS', 85), (89.6, 'BoF', 57), (90.6, 'BoK', 67), (91.2, 'kick', 73), (91.6, 'TP', 77), (93.0, 'EH', 66), (93.6, 'pb', 56), (94.2, 'ToD', 62), (95.2, 'BoK', 73), (96.2, 'TP', 83), (97.2, 'TP', 68), (98.2, 'KS', 53), (99.2, 'para', 23)]
+== ai 43 57 44.1:pb 44.3:TP 45.4:KS 46.4:BoF 47.4:BoK 48.4:TP 49.2:pb 49.4:TP 51.4:sweep 51.4:20594 52.4:BoK 53.4:TP 54.4:CI 55.2:KS 56.2:BoF 56.8:KS
+   44.3 not_cast guard_plan 1241059  {}
+   44.3 filler  100780  {'keg_charges': 0, 'keg_recharge_ms': 778, 'keg_recovery_ms': 7942, 'power': 100}
+   49.4 not_cast guard_plan 1241059  {}
+   51.3 relief stun 71
+   51.4 order dispel fired 20594 
+   power [(44.1, 'pb', 98), (44.3, 'TP', 100), (45.4, 'KS', 85), (46.4, 'BoF', 55), (47.4, 'BoK', 65), (48.4, 'TP', 75), (49.2, 'pb', 60), (49.4, 'TP', 63), (51.4, 20594, 64), (51.4, 'sweep', None), (52.4, 'BoK', 77), (53.4, 'TP', 90), (54.4, 'CI', 78), (55.2, 'KS', 88), (56.2, 'BoF', 100)]
+== aa 39 53 39.5:TP 40.3:115399 40.5:pb 40.7:TP 41.7:KS 42.5:pb 42.7:BoF 43.5:20594 43.7:sweep 44.7:BoK 45.7:TP 46.7:TP 48.1:CB 49.7:pb 49.9:CI 50.9:KS 51.9:BoF 52.2:kick 52.6:KS
+   39.5 filler  100780  {'keg_charges': 0, 'keg_recharge_ms': 1883, 'keg_recovery_ms': 7942, 'power': 85}
+   40.5 not_cast guard_plan 1241059  {}
+   40.7 filler  100780  {'keg_charges': 0, 'keg_recharge_ms': 674, 'keg_recovery_ms': 7942, 'power': 100}
+   41.7 not_cast guard_plan 1241059  {}
+   43.5 order dispel fired 20594 
+   43.6 relief stun 61
+   46.7 not_cast guard_plan 1241059  {}
+   46.7 filler  100780  {'keg_charges': 0, 'keg_recharge_ms': 2588, 'keg_recovery_ms': 7942, 'power': 71}
+   power [(39.5, 'TP', 85), (40.3, 115399, 68), (40.5, 'pb', 100), (40.7, 'TP', 100), (41.7, 'KS', 85), (42.5, 'pb', 53), (42.7, 'BoF', 55), (43.5, 20594, 63), (43.7, 'sweep', None), (44.7, 'BoK', 75), (45.7, 'TP', 85), (46.7, 'TP', 71), (48.1, 'CB', 60), (49.7, 'pb', 76), (49.9, 'CI', 78), (50.9, 'KS', 88), (52.2, 'kick', 100), (51.9, 'BoF', 98)]
+== ac 38 52 38.7:KS 39.7:BoF 40.8:KS 41.0:115399 41.2:20594 41.4:pb 41.8:BoF 42.0:pb 42.8:BoK 43.8:TP 44.8:TP 45.8:TP 46.8:BoK 47.8:sweep 48.8:TP 49.8:KS 50.0:pb 50.8:para
+   41.2 order dispel fired 20594 
+   41.8 not_cast guard_plan 1241059  {}
+   42.7 order place issued 0 hazard
+   44.8 filler  100780  {'keg_charges': 0, 'keg_recharge_ms': 3459, 'keg_recovery_ms': 7942, 'power': 85}
+   45.8 filler  100780  {'keg_charges': 0, 'keg_recharge_ms': 2450, 'keg_recovery_ms': 7942, 'power': 70}
+   46.7 order place issued 0 hazard
+   46.8 not_cast guard_plan 1241059  {}
+   47.0 relief stun 68
+   49.3 order place issued 0 hazard
+   49.7 melee out
+   49.7 melee closed
+   50.4 melee out
+   51.0 melee out
+   51.0 not_cast out_of_range 115546 Keen-Eyed Striker {}
+   51.2 not_cast out_of_range 115546 Keen-Eyed Striker {}
+   power [(37.7, 'TP', 100), (38.7, 'KS', 85), (39.7, 'BoF', 95), (41.0, 115399, 62), (41.2, 20594, 100), (40.8, 'KS', 100), (41.4, 'pb', 100), (41.8, 'BoF', 100), (42.0, 'pb', 100), (42.8, 'BoK', 100), (43.8, 'TP', 100), (44.8, 'TP', 85), (45.8, 'TP', 70), (46.8, 'BoK', 55), (47.8, 'sweep', 65), (48.8, 'TP', 76), (49.8, 'KS', 61), (50.0, 'pb', 23), (50.8, 'para', 31)]
+== aa 61 66 61.0:FORT 61.4:BoK 62.4:TP 64.8:KS 65.0:pb
+   61.0 order defensive fired 115203 
+   61.2 relief stun 63
+   64.3 order place issued 0 hazard
+   64.8 order place fired 0 hazard
+   64.8 not_cast guard_plan 1241059  {}
+   power [(61.0, 'FORT', 26), (61.4, 'BoK', 30), (62.4, 'TP', 40), (64.8, 'KS', 40), (65.0, 'pb', 42)]
+== aa 71 77 71.9:BoK 72.9:TP 73.7:pb 75.5:TP 76.2:KS
+   71.7 relief run 41
+   71.9 not_cast guard_plan 1241059  {}
+   72.8 melee out
+   72.9 melee closed
+   73.9 melee out
+   74.0 melee closed
+   74.4 order guard issued 1241059 
+   74.4 order guard issued 0 
+   74.4 order guard issued 1241059 
+   75.5 filler  100780  {'keg_charges': 0, 'keg_recharge_ms': 267, 'keg_recovery_ms': 6109, 'power': 65}
+   76.6 not_cast guard_plan 1241059  {}
+   power [(70.9, 'BoF', 40), (71.9, 'BoK', 51), (72.9, 'TP', 61), (73.7, 'pb', 44), (75.5, 'TP', 65)]
+== aa 86 91 86.1:BoK 87.1:TP 89.5:EH 90.0:KS
+   86.9 relief run 33
+   87.1 melee out
+   88.1 not_cast out_of_range 100780 Earthwhisper Tender {}
+   90.0 melee closed
+   power [(86.1, 'BoK', 73), (87.1, 'TP', 86), (89.5, 'EH', 93), (90.0, 'KS', 85)]
+== ai 76 80 76.2:KS 77.2:BoF 78.8:pb 79.0:taunt 79.2:KS
+   76.0 melee out
+   76.1 melee closed
+   76.2 melee out
+   78.2 not_cast out_of_range 205523 Spirit of Hunger {}
+   78.2 not_cast out_of_range 100780 Spirit of Hunger {}
+   power [(76.2, 'KS', 61), (77.2, 'BoF', 74), (78.8, 'pb', 96), (79.0, 'taunt', 98), (79.2, 'KS', 100)]
+== ai 87 92 87.3:BoK 88.3:TP 88.3:pb 90.9:EH 91.3:KS
+   89.2 relief run 90
+   89.5 melee out
+   power [(87.3, 'BoK', 50), (88.3, 'TP', 63), (88.3, 'pb', 38), (90.9, 'EH', 66)]
+== ai 94 99 94.6:BoK 94.7:kick 95.7:TP 95.9:pb 97.7:KS 98.7:BoF
+   power [(94.7, 'kick', 49), (94.6, 'BoK', 48), (95.7, 'TP', 59), (95.9, 'pb', 36), (97.7, 'KS', 54), (98.7, 'BoF', 24)]
+== ag 99 106 99.5:BoK 100.5:TP 102.9:EH 105.4:KS 105.6:pb
+   101.4 relief run 8
+   101.8 melee out
+   103.6 not_cast out_of_range 205523 Thornclaw Gatherer {}
+   104.4 not_cast out_of_range 205523 Thornclaw Gatherer {}
+   power [(99.5, 'BoK', 45), (100.5, 'TP', 55), (102.9, 'EH', 55), (105.4, 'KS', 66), (105.6, 'pb', 28)]

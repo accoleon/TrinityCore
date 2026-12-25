@@ -87,6 +87,9 @@ TEST_CASE("Healer reach: a party's ranged members keep no distance to the target
 TEST_CASE("Healer reach: a gather's stand is kept while the tank steps round its pack", "[bothealerreach]")
 {
     CHECK(StackLeaveYd(12.0f, 40.0f, true) == 20.0f);
+    // A damage dealer keeps a stand inside the healer's reach of the tank, and does not walk for every step of his.
+    CHECK(DEALER_LEAVE_YD - DEALER_STACK_YD >= 5.0f);
+    CHECK(DEALER_LEAVE_YD < 40.0f);
     CHECK(StackLeaveYd(12.0f, 15.0f, true) == 15.0f);
     CHECK(StackLeaveYd(6.0f, 40.0f, false) == 6.0f);
     CHECK(StackLeaveYd(40.0f, 40.0f, false) == 40.0f);

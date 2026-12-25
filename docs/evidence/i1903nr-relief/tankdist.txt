@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/tmp/nr/r/tankdist.py", line 5, in <module>
+    src=open(__file__.rsplit('/',1)[0]+'/logs.py').read().split('def log(r)')[0]; exec(src)
+                                                                                  ~~~~^^^^^
+  File "<string>", line 6, in <module>
+  File "<string>", line 5, in lt
+  File "<frozen importlib._bootstrap_external>", line 763, in exec_module
+  File "<frozen importlib._bootstrap>", line 491, in _call_with_frames_removed
+  File "/home/accoleon/wowmidnight/tools/mplus-ref/mplus-ref", line 50, in <module>
+    import click
+ModuleNotFoundError: No module named 'click'

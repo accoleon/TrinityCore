@@ -125,8 +125,9 @@ namespace
     }
 
     /// Whether only running casts that end in an area cover shelter \a index, and the member that lets them land outside stands in it
-    /// before the instance hazard begins, or no later than in a shelter \a otherYd away.
-    bool StrikePasses(View const& view, int32 index, Point prefer, std::vector<EscapeShape> const& idle, float otherYd)
+    /// before the instance hazard begins, or no later than in shelter \a other, \a otherYd away. A little later still counts where the other one lies
+    /// out of heal reach (`LeavesForTanks`): a few seconds of the hazard cost less than the whole of it apart.
+    bool StrikePasses(View const& view, int32 index, Point prefer, std::vector<EscapeShape> const& idle, int32 other, float otherYd)
     {
         View after = view;
         float strikeSec = -1.0f;
@@ -144,7 +145,9 @@ namespace
         for (EscapeShape const& shape : view.Shapes)
             if (shape.StrikesInSec >= 0.0f && !shape.Frontal)
                 backYd = std::max(backYd, shape.Radius - Dist(back.Spot, { shape.X, shape.Y }));
-        return strikeSec + backYd / speed <= std::max(view.HazardInSec, otherYd / speed);
+        float const lateSec = LeavesForTanks(Dist({ view.Shelters[index].X, view.Shelters[index].Y }, { view.Shelters[other].X, view.Shelters[other].Y }))
+            ? float(GATHER_LATE_MS) / 1000.0f : 0.0f;
+        return strikeSec + backYd / speed <= std::max(view.HazardInSec + lateSec, otherYd / speed);
     }
 }
 
@@ -303,7 +306,7 @@ namespace BotShelterPlan
             {
                 BotShelterEllipse const& e = view.Shelters[index];
                 if (GoalIn(view, index, { e.X, e.Y }, other ? view.ReachYd : Any, idle, goal))
-                    return other && StrikePasses(view, first, prefer, idle, goal.PathYd) ? Goal() : goal;
+                    return other && StrikePasses(view, first, prefer, idle, index, goal.PathYd) ? Goal() : goal;
             }
         }
         return Goal();

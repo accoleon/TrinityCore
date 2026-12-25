@@ -1,0 +1,185 @@
+# mplus-compare: each key's log against /home/accoleon/wowmidnight-runtime/evidence/i1903ob/wave
+
+Command: `mplus-compare timeline --ours /home/accoleon/wowmidnight-runtime/evidence/i1903ob/wave --top 40 --out /tmp/ob/tlob`
+
+- log 24460440: second 0 is the start of the key's timer, fight second 8.8 (the fight's 1634.4 s less the clear time's 1625.6 s)
+- log 23320902: second 0 is the start of the key's timer, fight second 8.4 (the fight's 1617.9 s less the clear time's 1624.5 s without 15 s for deaths)
+- log 23351536: second 0 is the start of the key's timer, fight second 8.8 (the fight's 1531.3 s less the clear time's 1522.5 s)
+- log 24953478: second 0 is the start of the key's timer, fight second 8.2 (the fight's 1565.0 s less the clear time's 1571.8 s without 15 s for deaths)
+- log 27677950: second 0 is the start of the key's timer, fight second 8.7 (the fight's 1621.3 s less the clear time's 1642.6 s without 30 s for deaths)
+
+## The largest differences
+
+- source: member seconds of one key: idle seconds as they are; yards to the tank as the share of the phase they make at 40 yd; a movement ability, an interrupt or an answer as 3 s; the clock by the longer or shorter part. Median of a route's keys before the party's first death; both directions are listed
+
+### The 40 largest of 289
+
+| # | member s | route | where | who | what | log | ours | keys |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 63.2 | log-27677950 | first gather | party | seconds from first gather draw to stand | 64.7 | 127.9 | 2 |
+| 2 | 38.4 | log-23351536 | second gather: draw | Rogue-Subtlety | seconds without a cast, per minute | 46.6 | 8.0 | 2 |
+| 3 | 37.7 | log-23351536 | second gather | party | seconds from second gather draw to stand | 22.0 | 59.7 | 2 |
+| 4 | 31.1 | log-23351536 | second gather: draw | Warrior-Arms | seconds without a cast, per minute | 46.4 | 15.1 | 2 |
+| 5 | 27.5 | log-24953478 | Ravenous Bellow | party | seconds under the lasting damage | 10.0 | 4.5 | 2 |
+| 6 | 26.5 | log-24953478 | first gather: draw | Rogue-Subtlety | yards to the tank | 56.9 | 15.5 | 2 |
+| 7 | 23.2 | log-27677950 | first gather: stand | Priest-Shadow | yards to the tank | 5.7 | 18.1 | 2 |
+| 8 | 22.5 | log-23351536 | second gather: draw | Shaman-Restoration | seconds without a cast, per minute | 28.8 | 6.2 | 2 |
+| 9 | 20.9 | log-23351536 | second gather: draw | Mage-Arcane | seconds without a cast, per minute | 42.2 | 21.1 | 2 |
+| 10 | 20.1 | log-24953478 | The Hoardmonger | party | seconds from third gather stand to begin | 1.6 | 21.7 | 2 |
+| 11 | 19.7 | log-23320902 | second gather: stand | Priest-Holy | yards to the tank | 13.6 | 3.1 | 1 |
+| 12 | 19.0 | log-23351536 | second gather: draw | Shaman-Restoration | movement abilities, per minute | 0.00 | 6.4 | 2 |
+| 13 | 17.3 | log-24460440 | second gather | party | seconds from first gather kill to draw | 13.5 | 30.7 | 4 |
+| 14 | 16.6 | log-27677950 | first gather: draw | Shaman-Restoration | yards to the tank | 10.2 | 15.3 | 2 |
+| 15 | 16.0 | log-23320902 | second gather: stand | Mage-Arcane | yards to the tank | 11.2 | 2.7 | 1 |
+| 16 | 15.6 | log-24953478 | third gather | party | seconds from second gather kill to draw | 27.1 | 11.5 | 2 |
+| 17 | 14.4 | log-27677950 | first gather: draw | Hunter-Survival | seconds without a cast, per minute | 14.7 | 7.9 | 2 |
+| 18 | 14.3 | log-24460440 | second gather | party | seconds from second gather stand to kill | 52.3 | 66.6 | 1 |
+| 19 | 13.1 | log-24953478 | first gather: draw | Shaman-Enhancement | seconds without a cast, per minute | 57.3 | 27.5 | 2 |
+| 20 | 13.0 | log-23320902 | first gather: stand | Mage-Arcane | yards to the tank | 12.3 | 20.0 | 2 |
+| 21 | 13.0 | log-24460440 | first gather: walk | Paladin-Holy | seconds without a cast, per minute | 16.8 | 42.2 | 4 |
+| 22 | 12.9 | log-24460440 | first gather | party | seconds from first gather draw to stand | 23.0 | 35.9 | 8 |
+| 23 | 12.8 | log-27677950 | first gather: stand | Shaman-Restoration | yards to the tank | 19.4 | 12.5 | 2 |
+| 24 | 12.1 | log-24953478 | second gather: stand | Warrior-Arms | seconds without a cast, per minute | 0.00 | 9.8 | 2 |
+| 25 | 11.9 | log-27677950 | first gather: draw | Warlock-Demonology | movement abilities, per minute | 1.9 | 0.00 | 2 |
+| 26 | 11.8 | log-27677950 | first gather: draw | Priest-Shadow | yards to the tank | 12.1 | 15.8 | 2 |
+| 27 | 11.4 | log-23351536 | first gather: draw | Warrior-Arms | seconds without a cast, per minute | 50.8 | 20.4 | 2 |
+| 28 | 11.4 | log-23351536 | second gather: draw | Mage-Arcane | yards to the tank | 3.2 | 10.9 | 2 |
+| 29 | 11.4 | log-24953478 | second gather: draw | Rogue-Subtlety | yards to the tank | 22.9 | 51.8 | 2 |
+| 30 | 11.3 | log-24460440 | first gather: draw | Mage-Arcane | seconds without a cast, per minute | 53.5 | 34.6 | 8 |
+| 31 | 11.2 | log-24953478 | first gather: draw | Paladin-Holy | seconds without a cast, per minute | 38.0 | 12.8 | 2 |
+| 32 | 10.7 | log-23320902 | second gather | party | seconds from first gather kill to draw | 11.0 | 21.6 | 2 |
+| 33 | 10.5 | log-23320902 | Earth Bolt | party | share of casts completed | 0.33 | 0.07 | 2 |
+| 34 | 10.2 | log-24460440 | first gather: stand | Mage-Arcane | yards to the tank | 16.6 | 21.6 | 8 |
+| 35 | 10.0 | all | Rotten Ground | Rogue-Subtlety | Black Powder in the 6 s after, in 10 windows (78 casts in 30, 44 in 40) | 26.0 | 11.0 | 18 |
+| 36 | 10.0 | log-23351536 | first gather: draw | Shaman-Restoration | seconds without a cast, per minute | 42.3 | 15.6 | 2 |
+| 37 | 10.0 | log-23351536 | second gather: draw | Rogue-Subtlety | movement abilities, per minute | 0.00 | 3.4 | 2 |
+| 38 | 9.90 | log-23320902 | first gather: draw | Rogue-Subtlety | seconds without a cast, per minute | 10.8 | 31.2 | 2 |
+| 39 | 9.80 | log-24460440 | first gather: draw | Warlock-Demonology | seconds without a cast, per minute | 60.0 | 43.6 | 8 |
+| 40 | 9.70 | log-23351536 | second gather: draw | Rogue-Subtlety | yards to the tank | 3.9 | 10.3 | 2 |
+
+### The keys
+
+| key | route | level | log | read to s | first death s |
+|---|---|---|---|---|---|
+| aa | log-24460440 | 20 | 24460440 | 256 | - |
+| ab | log-24460440 | 20 | 24460440 | 256 | 113.1 |
+| ac | log-24460440 | 20 | 24460440 | 256 | 132.5 |
+| ad | log-24460440 | 20 | 24460440 | 256 | - |
+| ae | log-24460440 | 20 | 24460440 | 233 | - |
+| af | log-24460440 | 20 | 24460440 | 256 | 118.0 |
+| ag | log-24460440 | 20 | 24460440 | 256 | 107.8 |
+| ah | log-24460440 | 20 | 24460440 | 256 | 99.6 |
+| ai | log-24460440 | 20 | 24460440 | 233 | 85.8 |
+| aj | log-24460440 | 20 | 24460440 | 256 | - |
+| ak | log-23320902 | 20 | 23320902 | 235 | 134.1 |
+| al | log-23320902 | 20 | 23320902 | 229 | - |
+| am | log-23351536 | 20 | 23351536 | 231 | 132.5 |
+| an | log-23351536 | 20 | 23351536 | 230 | - |
+| ao | log-24953478 | 20 | 24953478 | 232 | - |
+| ap | log-24953478 | 20 | 24953478 | 236 | - |
+| aq | log-27677950 | 20 | 27677950 | 206 | - |
+| ar | log-27677950 | 20 | 27677950 | 228 | - |
+
+Note: key ah: third gather began before second gather, left out
+Note: key ai: third gather began before second gather, left out
+
+## Phases by event: log / ours
+
+- source: draw: the first blow of the gather; stand: the tank's first stop with nine tenths of the creatures in the fight; kill: the last creature's death
+
+### Seconds of the key
+
+| route | place | event | log | ours, median | keys | each key | after a death |
+|---|---|---|---|---|---|---|---|
+| log-24460440 | first gather | draw | 17 | 15 | 8 | aa:14 ab:16 ac:14 ad:15 ae:15 af:14 ag:14 aj:16 | - |
+| log-24460440 | first gather | stand | 40 | 50 | 8 | aa:51 ab:57 ac:50 ad:46 ae:64 af:50 ag:46 aj:48 | - |
+| log-24460440 | first gather | kill | 116 | 136 | 4 | aa:135 ad:138 ae:146 aj:128 | ab:213 ac:195 |
+| log-24460440 | second gather | draw | 129 | 169 | 4 | aa:168 ad:169 ae:173 aj:158 | ac:197 |
+| log-24460440 | second gather | stand | 139 | 186 | 4 | aa:188 ad:185 ae:187 aj:174 | ac:216 |
+| log-24460440 | second gather | kill | 191 | 252 | 1 | ad:252 | ac:247 |
+| log-23320902 | first gather | draw | 20 | 12 | 2 | ak:12 al:12 | - |
+| log-23320902 | first gather | stand | 46 | 41 | 2 | ak:36 al:46 | - |
+| log-23320902 | first gather | kill | 108 | 109 | 2 | ak:105 al:113 | - |
+| log-23320902 | second gather | draw | 119 | 131 | 2 | ak:115 al:146 | - |
+| log-23320902 | second gather | stand | 134 | 142 | 2 | ak:130 al:155 | - |
+| log-23351536 | first gather | draw | 15 | 12 | 2 | am:12 an:12 | - |
+| log-23351536 | first gather | stand | 36 | 34 | 2 | am:36 an:33 | - |
+| log-23351536 | first gather | kill | 92 | 90 | 2 | am:91 an:89 | - |
+| log-23351536 | second gather | draw | 97 | 91 | 2 | am:91 an:91 | - |
+| log-23351536 | second gather | stand | 119 | 151 | 2 | am:121 an:181 | - |
+| log-23351536 | second gather | kill | 175 | - | 0 | - | am:219 |
+| log-24953478 | first gather | draw | 14 | 13 | 2 | ao:13 ap:12 | - |
+| log-24953478 | first gather | stand | 35 | 39 | 2 | ao:40 ap:38 | - |
+| log-24953478 | first gather | kill | 81 | 84 | 2 | ao:79 ap:89 | - |
+| log-24953478 | second gather | draw | 89 | 86 | 2 | ao:81 ap:92 | - |
+| log-24953478 | second gather | stand | 100 | 102 | 2 | ao:98 ap:106 | - |
+| log-24953478 | second gather | kill | 170 | 176 | 2 | ao:181 ap:172 | - |
+| log-24953478 | third gather | draw | 197 | 188 | 2 | ao:192 ap:184 | - |
+| log-24953478 | third gather | stand | 214 | 198 | 2 | ao:200 ap:197 | - |
+| log-24953478 | The Hoardmonger | begin | 216 | 220 | 2 | ao:215 ap:225 | - |
+| log-27677950 | first gather | draw | 15 | 15 | 2 | aq:15 ar:15 | - |
+| log-27677950 | first gather | stand | 80 | 143 | 2 | aq:131 ar:155 | - |
+
+
+## Members by phase: log / ours
+
+### log-24460440, log 24460440: before the party's first death
+
+| phase | member | keys | s | yd to the tank | % over 30 yd | yd moved/min | s without a cast/min | casts/min | lowest health % | movement abilities |
+|---|---|---|---|---|---|---|---|---|---|---|
+| start: walk | Monk-Brewmaster | 10 | 17 / 15 | - / - | - / - | 0 / 61 | 55.9 / 55.3 | 7.2 / 5.9 | 100 / 100 | - / Roll 0.5 |
+| start: walk | Paladin-Holy | 10 | 17 / 15 | - / - | - / - | 548 / 0 | 32.6 / 60.0 | 10.7 / 0.0 | 100 / - | - / - |
+| start: walk | Mage-Arcane | 10 | 17 / 15 | - / - | - / - | 0 / 31 | 60.0 / 60.0 | 0.0 / 0.0 | - / 100 | - / Blink 0.3, Shimmer 0.2 |
+| start: walk | Warlock-Demonology | 10 | 17 / 15 | - / - | - / - | 324 / 0 | 60.0 / 60.0 | 0.0 / 0.0 | - / - | - / - |
+| start: walk | Rogue-Subtlety | 10 | 17 / 15 | - / - | - / - | 151 / 0 | 60.0 / 60.0 | 0.0 / 0.0 | 100 / - | - / - |
+| first gather: draw | Monk-Brewmaster | 8 | 23 / 36 | - / - | - / - | 586 / 371 | 4.1 / 5.6 | 44.3 / 49.1 | 57 / 78 | Roll 4.0, Tiger's Lust 1.0 / Roll 4.6, Tiger's Lust 1.1 |
+| first gather: draw | Paladin-Holy | 8 | 23 / 36 | 18 / 23 | 29 / 17 | 441 / 253 | 9.1 / 13.1 | 44.3 / 39.6 | 100 / 59 | Divine Steed 2.0 / Divine Steed 2.0 |
+| first gather: draw | Mage-Arcane | 8 | 23 / 36 | - / 24 | - / 41 | 30 / 215 | 53.5 / 34.6 | 2.6 / 15.1 | 100 / 85 | - / Shimmer 0.1 |
+| first gather: draw | Warlock-Demonology | 8 | 23 / 36 | - / 14 | - / 25 | 313 / 208 | 60.0 / 43.6 | 0.0 / 7.1 | 92 / 95 | - / - |
+| first gather: draw | Rogue-Subtlety | 8 | 23 / 36 | 25 / 17 | 25 / 22 | 475 / 303 | 20.5 / 31.2 | 23.5 / 21.7 | 68 / 85 | Shadowstep 2.0 / Shadowstep 2.1, Sprint 0.9 |
+| first gather: stand | Monk-Brewmaster | 8 | 76 / 81 | - / - | - / - | 109 / 102 | 0.0 / 0.4 | 65.7 / 70.6 | 9 / 24 | Roll 2.0 / Roll 0.2, Tiger's Lust 0.1 |
+| first gather: stand | Paladin-Holy | 8 | 76 / 81 | 11 / 8 | 0 / 0 | 117 / 120 | 0.1 / 0.0 | 58.6 / 57.0 | 47 / 40 | - / Divine Steed 1.0 |
+| first gather: stand | Mage-Arcane | 8 | 76 / 81 | 17 / 22 | 0 / 19 | 94 / 68 | 1.5 / 3.5 | 54.6 / 52.3 | 38 / 32 | Shimmer 1.0 / Shimmer 0.8 |
+| first gather: stand | Warlock-Demonology | 8 | 76 / 81 | 14 / 18 | 0 / 3 | 89 / 78 | 4.0 / 6.3 | 49.1 / 48.2 | 35 / 44 | - / - |
+| first gather: stand | Rogue-Subtlety | 8 | 76 / 81 | 4 / 6 | 0 / 0 | 98 / 120 | 2.0 / 0.2 | 68.1 / 70.1 | 39 / 59 | - / Shadowstep 0.5, Sprint 0.4 |
+| first gather: walk | Monk-Brewmaster | 4 | 13 / 31 | - / - | - / - | 404 / 218 | 59.7 / 49.7 | 0.0 / 5.6 | - / 88 | - / Roll 1.5 |
+| first gather: walk | Paladin-Holy | 4 | 13 / 31 | - / 6 | - / 17 | 287 / 201 | 16.8 / 42.2 | 31.2 / 8.3 | 63 / 100 | - / Divine Steed 0.8 |
+| first gather: walk | Mage-Arcane | 4 | 13 / 31 | - / - | - / - | 362 / 204 | 60.0 / 56.0 | 0.0 / 0.0 | - / 97 | - / Shimmer 0.2, Blink 0.2 |
+| first gather: walk | Warlock-Demonology | 4 | 13 / 31 | - / - | - / - | 422 / 149 | 55.3 / 60.0 | 0.0 / 0.0 | - / 73 | - / - |
+| first gather: walk | Rogue-Subtlety | 4 | 13 / 31 | - / - | - / - | 441 / 188 | 51.4 / 51.3 | 0.0 / 2.0 | 100 / 100 | - / Sprint 0.8 |
+| second gather: draw | Monk-Brewmaster | 4 | 10 / 16 | - / - | - / - | 441 / 409 | 0.0 / 4.8 | 54.0 / 53.5 | 47 / 96 | Roll 2.0, Tiger's Lust 1.0 / Roll 2.8, Tiger's Lust 1.0 |
+| second gather: draw | Paladin-Holy | 4 | 10 / 16 | 32 / 13 | 75 / 0 | 444 / 426 | 30.6 / 22.2 | 24.0 / 28.6 | 100 / 100 | - / Divine Steed 1.2 |
+| second gather: draw | Mage-Arcane | 4 | 10 / 16 | 42 / 19 | 75 / 20 | 255 / 284 | 35.4 / 42.6 | 24.0 / 15.5 | 100 / 100 | - / Shimmer 0.8 |
+| second gather: draw | Warlock-Demonology | 4 | 10 / 16 | 26 / 43 | 0 / 50 | 331 / 189 | 51.7 / 51.3 | 12.0 / 7.9 | 89 / 100 | - / - |
+| second gather: draw | Rogue-Subtlety | 4 | 10 / 16 | - / 9 | - / 20 | 472 / 389 | 42.7 / 41.3 | 12.0 / 20.6 | 100 / 100 | - / Shadowstep 1.2, Sprint 0.2 |
+| second gather: stand | Monk-Brewmaster | 4 | 52 / 67 | - / - | - / - | 102 / 39 | 0.0 / 0.0 | 64.2 / 64.6 | 34 / 69 | - / Roll 0.5 |
+| second gather: stand | Paladin-Holy | 4 | 52 / 67 | 8 / 7 | 0 / 0 | 85 / 46 | 0.0 / 0.0 | 50.5 / 52.8 | 69 / 75 | - / Divine Steed 0.8 |
+| second gather: stand | Mage-Arcane | 4 | 52 / 67 | 13 / 11 | 0 / 7 | 71 / 46 | 2.4 / 5.0 | 49.3 / 43.3 | 56 / 75 | Shimmer 0.8 / Shimmer 1.2 |
+| second gather: stand | Warlock-Demonology | 4 | 52 / 67 | 10 / 15 | 0 / 8 | 65 / 49 | 1.3 / 5.4 | 42.4 / 42.7 | 72 / 71 | - / - |
+| second gather: stand | Rogue-Subtlety | 4 | 52 / 67 | 3 / 6 | 0 / 0 | 68 / 43 | 0.0 / 0.3 | 65.4 / 67.2 | 55 / 78 | - / Sprint 0.5, Shadowstep 0.2 |
+
+### log-24460440, log 24460440: after the party's first death (the log's whole phase)
+
+| phase | member | keys | s | yd to the tank | % over 30 yd | yd moved/min | s without a cast/min | casts/min | lowest health % | movement abilities |
+|---|---|---|---|---|---|---|---|---|---|---|
+| first gather: stand | Monk-Brewmaster | 4 | 76 / 107 | - / - | - / - | 109 / 131 | 0.0 / 17.1 | 65.7 / 39.7 | 9 / 44 | Roll 2.0 / Roll 1.5, Tiger's Lust 0.2 |
+| first gather: stand | Paladin-Holy | 4 | 76 / 114 | 11 / 7 | 0 / 0 | 117 / 147 | 0.1 / 11.5 | 58.6 / 41.8 | 47 / 73 | - / Divine Steed 2.0 |
+| first gather: stand | Mage-Arcane | 4 | 76 / 109 | 17 / 18 | 0 / 0 | 94 / 76 | 1.5 / 18.0 | 54.6 / 29.6 | 38 / 0 | Shimmer 1.0 / Shimmer 0.5 |
+| first gather: stand | Warlock-Demonology | 4 | 76 / 108 | 14 / 12 | 0 / 1 | 89 / 85 | 4.0 / 17.1 | 49.1 / 33.1 | 35 / 0 | - / - |
+| first gather: stand | Rogue-Subtlety | 4 | 76 / 111 | 4 / 6 | 0 / 2 | 98 / 130 | 2.0 / 16.6 | 68.1 / 38.1 | 39 / 67 | - / Shadowstep 1.5, Sprint 0.8 |
+| first gather: walk | Monk-Brewmaster | 1 | 13 / 44 | - / - | - / - | 404 / 0 | 59.7 / 56.6 | 0.0 / 1.4 | - / 97 | - / - |
+| first gather: walk | Paladin-Holy | 1 | 13 / 44 | - / - | - / - | 287 / 0 | 16.8 / 57.5 | 31.2 / 0.0 | 63 / - | - / - |
+| first gather: walk | Mage-Arcane | 1 | 13 / 44 | - / - | - / - | 362 / 0 | 60.0 / 59.2 | 0.0 / 0.0 | - / 52 | - / - |
+| first gather: walk | Warlock-Demonology | 1 | 13 / 44 | - / - | - / - | 422 / 0 | 55.3 / 57.8 | 0.0 / 0.0 | - / - | - / - |
+| first gather: walk | Rogue-Subtlety | 1 | 13 / 44 | - / - | - / - | 441 / 18 | 51.4 / 53.6 | 0.0 / 1.4 | 100 / 100 | - / - |
+| second gather: draw | Monk-Brewmaster | 1 | 10 / 19 | - / - | - / - | 441 / 368 | 0.0 / 2.3 | 54.0 / 60.0 | 47 / 76 | Roll 2.0, Tiger's Lust 1.0 / Tiger's Lust 1.0, Roll 1.0 |
+| second gather: draw | Paladin-Holy | 1 | 10 / 19 | 32 / 22 | 75 / 44 | 444 / 327 | 30.6 / 34.6 | 24.0 / 22.1 | 100 / 100 | - / - |
+| second gather: draw | Mage-Arcane | 1 | 10 / 19 | 42 / 52 | 75 / 100 | 255 / 324 | 35.4 / 36.2 | 24.0 / 12.6 | 100 / 100 | - / Shimmer 1.0 |
+| second gather: draw | Warlock-Demonology | 1 | 10 / 19 | 26 / - | 0 / - | 331 / 299 | 51.7 / 52.1 | 12.0 / 3.2 | 89 / 100 | - / - |
+| second gather: draw | Rogue-Subtlety | 1 | 10 / 19 | - / 111 | - / 100 | 472 / 150 | 42.7 / 44.7 | 12.0 / 9.5 | 100 / 100 | - / - |
+| second gather: stand | Monk-Brewmaster | 1 | 52 / 31 | - / - | - / - | 102 / 100 | 0.0 / 0.5 | 64.2 / 57.5 | 34 / 52 | - / - |
+| second gather: stand | Paladin-Holy | 1 | 52 / 31 | 8 / 10 | 0 / 0 | 85 / 89 | 0.0 / 0.0 | 50.5 / 53.7 | 69 / 14 | - / Divine Steed 1.0 |
+| second gather: stand | Mage-Arcane | 1 | 52 / 31 | 13 / 13 | 0 / 0 | 71 / 54 | 2.4 / 7.6 | 49.3 / 40.3 | 56 / 27 | Shimmer 1.0 / - |
+| second gather: stand | Warlock-Demonology | 1 | 52 / 31 | 10 / 20 | 0 / 0 | 65 / 100 | 1.3 / 2.1 | 42.4 / 42.2 | 72 / 48 | - / - |
+| second gather: stand | Rogue-Subtlety | 1 | 52 / 31 | 3 / 9 | 0 / 24 | 68 / 299 | 0.0 / 8.3 | 65.4 / 63.3 | 55 / 50 | - / Shadowstep 1.0 |
+

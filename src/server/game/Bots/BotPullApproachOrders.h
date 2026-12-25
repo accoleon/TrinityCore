@@ -130,7 +130,8 @@ public:
     /// The creature whose root with a prison holds \a prisoner; null: none.
     static Creature* JailerOf(Player const* prisoner);
     /// Ms until the next hostile cast of \a jailer that is no prison ends, by its SmartAI timers; -1 when they tell none.
-    static int32 JailerStrikesMs(Creature const* jailer);
+    /// \a radiusYd: how far that cast strikes round the jailer itself, 0 for one that strikes elsewhere.
+    static int32 JailerStrikesMs(Creature const* jailer, float* radiusYd = nullptr);
 
     /// The creature \a cast summons round each member it imprisons (a prison the party breaks); 0 for another cast.
     static uint32 PrisonEntry(SpellInfo const* cast);
@@ -138,17 +139,37 @@ public:
     /// prison is broken with the others' when it stands in the stack, and by nobody when it does not. In the +19 to +25 references
     /// the Restoration Shaman stands 3.5 yd from the party's middle at each Glacial Tomb (nine of ten: 6.9 yd or less).
     static bool JailerFights(Player* bot);
+    /// A strike round a jailer that fights \a bot's party.
+    struct JailerStrike
+    {
+        Creature* From = nullptr;
+        float Yd = 0.0f;            // how far it strikes, from the jailer's centre
+        int32 PrisonMs = -1;        // to the jailer's next prison (-1: not known)
+        int32 StrikeMs = -1;        // to the strike's landing
+    };
+    /// The strike under way whose area a member that fights at range or heals keeps out of. Nothing for a raid.
+    static std::optional<JailerStrike> KeepsClearOf(Player* bot);
+    /// Whether a jailer that fights \a bot's party strikes round itself.
+    static bool JailerStrikesRound(Player* bot);
     static float JailHealerReach() { return 6.0f; }
+    /// Ms until the prison lands for which \a bot's party gathers on its tank now (`BotPullJail::Musters`); -1: none.
+    static int32 MusterMs(Player const* bot);
     /// Whether \a puller stands on the way of its gather for the healer to close up.
     static bool StandsForHealer(Player const* puller);
+    /// Whether \a tank draws its gather, a wait on the way included (`BotTankRelief::Draws`).
+    static bool DrawsGather(Player const* tank);
+    /// Whether \a tank runs out of its pack (`BotTankRelief`).
+    static bool OnReliefRun(Player const* tank);
+    /// Whether the relief sees \a member, the tank of a pack, lose more than its health and healing cover, for at least \a forMs.
+    static bool ReliefDue(Player const* member, uint32 forMs = 0);
+    /// Whether that need takes \a member's longest defensive too (`BotTankRelief::Grave`).
+    static bool ReliefGrave(Player const* member);
     /// The yards from \a puller to its party's living healer on the map; 0 when there is none.
     static float HealerBehindYd(Player* puller);
     /// Ms to the landing of \a jailer's next prison, by its cast under way or its SmartAI timers; -1 when neither tells it.
     static int32 PrisonLandsMs(Creature const* jailer);
-    /// Whether a creature that imprisons members fights the party and keeps \a tank from a further pull \a yd away whose nearest creature
-    /// is \a head (null: a boss, which is not walked to past `WALK_ON_YD` then): a pull it has to walk to while its damage dealers are not
-    /// close or a prison is there (`BotPullJail::Decide`).
-    static bool JailerKeeps(Player* tank, Creature* head, float yd);
+    /// Ms until the next prison of a jailer that fights \a bot's party lands; -1: none is known.
+    static int32 NextPrisonMs(Player const* bot);
     /// The gather tagger's stop: once the puller walks its pack back (\a next is not the tag in progress) or the stand began,
     /// \a tagger takes no further pack; the creatures it did not tag are left to the puller (`tag_late` row). True when it stopped.
     static bool TaggerStops(Player* tagger, BotDungeonMgr::Run& run, Creature const* next);
@@ -225,6 +246,8 @@ private:
     /// itself or to the one the gather was planned at; with none a member holds the patrol when it can
     /// (`BotHoldOrders`). True while the step owns the tank's feet.
     static bool PatrolStep(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, BotTankOrders::StandStepState& state, uint32 now);
+    /// The tank's run out of its pack that `BotRotationMgr::PlanTankRelief` asked for: begun, or going on. True while it holds the tank's feet.
+    static bool ReliefRun(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, BotTankOrders::StandStepState& state, uint32 now);
     static Creature* StandAtEnder(Player* tank, BotDungeonMgr::Run const& run, uint32 chain, std::vector<Creature*> const& stops, BotDungeonMgr::ChainStand& stand);
     static void StandForSummoner(Player* tank, BotDungeonMgr::Run const& run, uint32 chain, std::vector<Creature*> const& stops, Creature& summoner,
         BotDungeonMgr::ChainStand& stand);

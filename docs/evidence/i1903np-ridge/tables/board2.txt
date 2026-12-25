@@ -1,0 +1,15 @@
+('kick', 'Frigid Roar') 432 [('landed', 348), ('cancelled other_order', 44), ('cancelled cast_ended', 13), ('cancelled caster_dead', 9), ('refused range', 9), ('refused stunned', 4)]
+('dispel', 1239860) 340 [('refused busy', 159), ('landed', 157), ('landed own', 14), ('refused line_of_sight', 3), ('cancelled target_gone', 3), ('refused range', 1)]
+('kick', 'Earth Bolt') 293 [('landed', 175), ('cancelled other_order', 60), ('cancelled cast_ended', 22), ('refused range', 16), ('cancelled caster_dead', 11), ('refused silenced', 6)]
+('kick', "Winter's Shroud") 197 [('landed', 117), ('cancelled caster_dead', 36), ('cancelled other_order', 24), ('refused range', 13), ('cancelled cast_ended', 4), ('cancelled not_cast', 1)]
+('kick', 'Healing Breeze') 151 [('landed', 78), ('cancelled other_order', 41), ('cancelled cast_ended', 14), ('refused range', 8), ('cancelled caster_dead', 7), ('refused silenced', 3)]
+('kick', 'Lightning Bolt') 144 [('landed', 119), ('cancelled other_order', 14), ('cancelled cast_ended', 5), ('cancelled caster_dead', 3), ('cancelled not_cast', 1), ('cancelled other_interrupt', 1)]
+('dispel', 1235549) 130 [('landed', 103), ('refused busy', 21), ('landed own', 6)]
+('dispel', 0) 66 [('missed own', 66)]
+('kick', 'Arc Lightning') 40 [('landed', 33), ('cancelled other_order', 5), ('cancelled cast_ended', 1), ('refused silenced', 1)]
+('dispel', 1238439) 30 [('landed', 28), ('refused busy', 2)]
+interrupt outcomes [(1309919, 'interrupted', 348), (1241214, 'interrupted', 175), (1235829, 'interrupted', 117), (1246687, 'interrupted', 88), (1297696, 'interrupted', 78), (1297778, 'interrupted', 33), (1290205, 'interrupted', 31), (1241248, 'interrupted', 11), (1244103, 'interrupted', 1)]
+1296519 (8622, 80, 519.0, 7)
+1239871 (1667, 79, 222.0, 14)
+1240280 (49, 35, 31.3, 16)
+1241464 (1604, 80, 174.3, 8)

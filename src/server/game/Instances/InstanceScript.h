@@ -22,6 +22,7 @@
 #include "Common.h"
 #include "Duration.h"
 #include "Optional.h"
+#include "Position.h"
 #include <array>
 #include <limits>
 #include <map>
@@ -205,6 +206,18 @@ struct BotShelterEllipse
     ObjectGuid Opener; // the creature whose fight opens this shelter, while it is not there yet; empty for one that is
 };
 
+/// The edge of the part of an area an instance hazard reaches: a line with its unit normal (\a NormalX, \a NormalY) pointing into the reach. Without
+/// one the hazard reaches the whole area.
+struct BotShelterEdge
+{
+    float NormalX = 0.0f;
+    float NormalY = 0.0f;
+    float At = -std::numeric_limits<float>::infinity();
+
+    /// The yards (x, y) lies past the edge, below 0 before it.
+    float PastYd(float x, float y) const { return NormalX * x + NormalY * y - At; }
+};
+
 struct BotShelterState
 {
     enum class Phase : uint8
@@ -221,12 +234,13 @@ struct BotShelterState
     uint32 windMs = 0;      // how long one hazard lasts
     uint32 periodMs = 0;    // from one hazard's start to the next one's
     uint32 areaId = 0;      // the area the hazard reaches; players outside it are not affected
-    float fromX = -std::numeric_limits<float>::infinity(); // the hazard reaches only the part of the area from this world x on
+    BotShelterEdge edge;    // the hazard reaches only the part of the area past this line
     uint32 cycle = 0;       // the number of the current cycle since the hazard started
     ObjectGuid ender;       // the creature whose death ends the hazard for good, empty when none does
     std::vector<BotShelterEllipse> shelters; // the ones with an Opener last
 
-    bool Reaches(uint32 area, float x) const { return area == areaId && x >= fromX; }
+    bool Reaches(uint32 area, float x, float y) const { return area == areaId && edge.PastYd(x, y) >= 0.0f; }
+    bool Reaches(uint32 area, Position const& at) const { return Reaches(area, at.GetPositionX(), at.GetPositionY()); }
 };
 
 class TC_GAME_API InstanceScript : public ZoneScript

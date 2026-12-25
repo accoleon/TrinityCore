@@ -1,0 +1,28 @@
+The check read once, 1 min 17 s long, from 13:43:43 local, during the keys:
+90 bots, 79 as staged in one reading or more
+Diatoraq [('1', 'intellect 3586, not 3542 (+1.2%)')]
+Diatorar [('1', 'item 242275: 0 of 1 in the bags and nothing of it on the bot'), ('1', 'intellect 3590, not 3542 (+1.4%)')]
+Drelbilaeae [('1', 'item 242277: 0 of 1 in the bags and nothing of it on the bot')]
+Keinuae [('1', 'item 242275: 0 of 1 in the bags and nothing of it on the bot')]
+Koukianaq [('1', 'intellect 3895, not 3622 (+7.5%)')]
+Koukianar [('1', 'intellect 3823, not 3622 (+5.5%)')]
+Krargaesarag [('1', 'item 242747: 0 of 1 in the bags and nothing of it on the bot')]
+Mekrashiasar [('1', 'item 242275: 0 of 1 in the bags and nothing of it on the bot')]
+Shaebraetham [('1', 'item 242275: 0 of 1 in the bags and nothing of it on the bot')]
+Vouteiglelae [('1', 'item 242747: 0 of 1 in the bags and nothing of it on the bot'), ('1', 'intellect 3707, not 3632 (+2.1%)')]
+Zorshosortan [('1', 'item 242747: 0 of 1 in the bags and nothing of it on the bot')]
+
+At the key's insert (Bots.log 'keystone: at the insert'):
+{'bots': 90, 'Well Fed': 82, 'Flask': 90} without Well Fed: Krargaesarag Mekrashiasar Diatorar Vouteiglelae Drelbilaeae Keinuae Zorshosortan Shaebraetham
+
+Stage change against i1903ob's set.stage:
+3329c3329,3330
+< # sheet: item-level 338 strength 359 agility 516 intellect 3542 stamina 49873 armor 727 | crit 915 haste 924 mastery 1241 versatility 0 within 4 | flat 50
+---
+> # derived: the logged stamina 49873 holds the Priest's own Power Word: Fortitude, 5 percent, which the check takes off the staged one
+> # sheet: item-level 338 strength 359 agility 516 intellect 3542 stamina 47498 armor 727 | crit 915 haste 924 mastery 1241 versatility 0 within 4 | flat 50
+3529c3530,3531
+< # sheet: item-level 338 strength 359 agility 516 intellect 3542 stamina 49873 armor 727 | crit 915 haste 924 mastery 1241 versatility 0 within 4 | flat 50
+---
+> # derived: the logged stamina 49873 holds the Priest's own Power Word: Fortitude, 5 percent, which the check takes off the staged one
+> # sheet: item-level 338 strength 359 agility 516 intellect 3542 stamina 47498 armor 727 | crit 915 haste 924 mastery 1241 versatility 0 within 4 | flat 50

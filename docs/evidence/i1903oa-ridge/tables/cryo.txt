@@ -1,0 +1,4 @@
+Cleanse        log 30 windows, 9.7 dispels for 10, median 1.6 s | ours 97 windows, 9.1 for 10, median 0.8 s; as answers.py counts them 4.1
+Purify         log 14 windows, 9.3 dispels for 10, median 1.5 s | ours 39 windows, 8.5 for 10, median 0.7 s; as answers.py counts them 3.8
+Purify Spirit  log 7 windows, 10.0 dispels for 10, median 1.6 s | ours 31 windows, 7.4 for 10, median 0.9 s; as answers.py counts them 3.9
+all: ours 8.6, logs 9.6, share 0.90 | how the aura ended {'dispel': 172, 'other': 12, 'expire': 5, 'death': 8} {'dispel': 702, 'other': 158, 'expire': 9997, 'death': 2408}

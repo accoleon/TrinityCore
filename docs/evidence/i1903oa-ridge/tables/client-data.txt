@@ -1,0 +1,142 @@
+-|463343|Ability: Woven Cocoon|['talent']|[]|As an agent of the Weaver, conjure enchanted webs to conceal yourself from foes--or to ensnare your enemies in a deadly trap
+-|58943|Da Voodoo Shuffle|['race:Racial - Troll']|[]|Reduces the duration of all movement impairing effects by $s1%
+-|1320500|Death and Resurrection|['class:Traveler']|[]|When you are defeated in combat, if you have a Soul Ward, it will be consumed to render you immune, take you out of combat, and allow you to continue the fight
+-|1296246|Defenses and Avoiding Damage|['class:Traveler']|[]|Evade grants you |CFF00cc24immunity|r
+-|1238815|Enemy Type and Crowd Control|['class:Traveler']|[]|They are |CFFFFB2B2immune to stagger|r, but they |CFF00cc24can be stunned|r by your more powerful attacks
+-|20589|Escape Artist|['race:Racial - Gnome']|[]|Escape the effects of any immobilization or movement speed reduction effect
+-|1296237|Evade and Timing|['class:Traveler']|[]|Evade grants temporary immunity to all damage and loss of control effects
+-|1282885|Feline Communion|['talent']|['form:57']|
+-|1315220|Interruptible Enemy Attacks|['class:Traveler']|[]|$@spellicon1255397 |CFFFFFFFFControl Immune|r
+-|47482|None|['class:Pet - Ghoul']|[]||CFFE55BB0Dark Transformation: Charge an enemy, interrupting spellcasting and immobilizing them for $91807d
+-|212468|None|['class:Pet - Abomination']|[]|If the target is Immune, the abomination is instead pulled to the target
+-|312411|None|['race:Racial - Vulpera']|[]|Enemies take $<damage> damage and are snared by $315084s2% for $315084d, while allies are healed for $<healing> and move $317829s2% faster for $317829d
+-|434904|None|['talent']|[]|Brann hurls a shield at all players, reducing their damage taken by $463154s1% and preventing loss of control effects for $463154d
+-|473633|None|['talent']|[]|Brann deploys an electrifying totem, nullifying up to $s2 harmful spells and boosting combat capabilities of allies within the area
+-|1213551|None|['talent']|[]|During combat a pilot is designated over $1215044d before airdropping the Pacifist Rig MK-$1215045s1 at their location, making them immune, granting them control of the rig for $1215054d, and knocking back near
+-|1215962|None|['talent']|[]|During combat a pilot is designated over $1215044d before airdropping the Pacifist Rig MK-$1215959s1 at their location, making them immune, granting them control of the rig for $1215054d, and knocking back near
+-|1215963|None|['talent']|[]|During combat a pilot is designated over $1215044d before airdropping the Pacifist Rig MK-$1215958s1 at their location, making them immune, granting them control of the rig for $1215054d, and knocking back near
+-|1215964|None|['talent']|[]|During combat a pilot is designated over $1215044d before airdropping the Pacifist Rig MK-$1215960s1 at their location, making them immune, granting them control of the rig for $1215054d, and knocking back near
+-|1217201|None|['class:Traveler', 'talent']|['dispel_mech:snare', 'immune:snare']|You move quickly, gaining a moment of temporary |CFF00cc24immunity
+-|1233588|None|['talent']|[]|The stampede inflicts |CFFffffff$<damageValue>|R Physical damage to enemies struck, immobilizing them for $1252891d
+-|1238686|None|['race:Racial - Haranir']|[]|Casting this spell while near a world tree's roots within Harandar allows you to travel to that world tree
+-|1253255|None|['class:Traveler', 'talent']|[]|Prevents up to $s1 damage from enemy attacks, and grants immunity to most loss of control effects while held
+-|1283542|None|['talent']|['dispel_mech:snare']|You leap into the air, becoming |CFF00cc24immune to damage|r for $1283577d
+-|1295429|None|['talent']|['dispel_mech:snare']|
+-|1318892|None|['talent']|['->1285178 school:127']|Channel Divine Punishment against the nearest enemy for $d, becoming immune to damage, and inflicting damage to them every $1318940t1 sec
+-|1327914|None|['talent']|[]|1 sec afterwards, you are immune to damage and loss of control effects
+-|91802|Shambling Rush|['class:Pet - Ghoul']|[]|Charge an enemy, interrupting spellcasting and immobilizing them for $91807d
+-|310143|Soulshape|['class:Night Fae']|['form:41']|
+-|421378|Thirty Yards of Rope|['talent']|[]|Brann throws his rope to free players from stuns, bonds, and snares, and grants immunity to all such effects for $423419d
+-|463379|World Buff: General's Bulwark|['talent']|[]|When an attack would cause you to die, absorb the attack and become immune to all damage for $462823d
+-|463377|World Buff: General's Phalanx|['talent']|[]|When an attack would cause you to die, absorb the attack and become immune to all damage for $442999d
+57|89792|None|['class:Fel Imp', 'class:Pet - Imp']|['immune:ROOT']|Escapes to the Master, removing all stuns and roots from himself
+57|115276|Sear Magic|['class:Fel Imp']|[]|Burns harmful spells, removing $89808s1 harmful Magic effect from an ally
+57|89808|Singe Magic|['class:Pet - Imp']|[]|Burns harmful spells, removing $89808s1 harmful Magic effect from an ally
+DeathKnight|444010|Death Charge|['talent']|[]|Call upon your Death Charger to break free of movement impairment effects
+DeathKnight|48265|Death's Advance|['class:Death Knight']|['immuneset:1887']|For $d, your movement speed is increased by $s1%, you cannot be slowed below $s2% of normal speed, and you are immune to forced movement effects and knockbacks
+DeathKnight|48792|Icebound Fortitude|['talent']|[]|Your blood freezes, granting immunity to Stun effects and reducing all damage you take by $s3% for $d
+DeathKnight|49039|Lichborne|['class:Death Knight']|['form:25']|Draw upon unholy energy to become Undead for $d, increasing Leech by $s1% and making you immune to Charm, Fear, and Sleep
+DeathKnight|374049|None|['talent']|[]|When suffering a loss of control effect, this bonus is increased by an additional $454886s1% for $454886d
+DeathKnight|454786|None|['talent']|[]|Chains of Ice now also roots enemies for $454787d but its cooldown is increased to ${$s2/1000} sec
+DeathKnight|457574|None|['talent']|['->457575 school:126']|
+DeathKnight|212552|Wraith Walk|['talent']|['->212654 immune:ROOT']|Embrace the power of the Shadowlands, removing all root effects and increasing your movement speed by $s1% for $d
+DemonHunter|191427|None|['class:Demon Hunter']|['->201453 school:127']|
+DemonHunter|198793|None|['talent']|['->232709 immune:snare']|Remove all snares and vault away
+DemonHunter|389763|None|['talent']|[]|Throw Glaive has ${$s2+1} charges and snares all enemies hit by $213405s1% for $213405d
+DemonHunter|1217605|None|['spec1480']|['->201453 school:127']|
+DemonHunter|1246100|None|['talent']|[]|Slip into the nether when you active Blur, increasing movement speed by $196555s2% and becoming immune to damage for $196555d
+DemonHunter|202138|Sigil of Chains|['spec581']|[]|All enemies affected by the sigil are pulled to its center and are snared, reducing movement speed by $204843s1% for $204843d
+DemonHunter|188501|Spectral Sight|['class:Demon Hunter']|[]|Loss of control effects disrupt the sight
+DemonHunter|1226339|Spinning Death|['talent']|[]|Enemies damaged by Spinning Death are snared by $1226587s2% for $1226587d and grant you $1226641s1 Fury
+Druid|5487|Bear Form|['class:Druid']|['form:5']|The act of shapeshifting frees you from movement impairing effects
+Druid|429433|Blooming Infusion|['talent']|[]|Every $s1 Regrowths you cast makes your next Wrath, Starfire, or Entangling Roots instant and increases damage it deals by $429474s2%
+Druid|768|Cat Form|['class:Druid']|['form:1']|The act of shapeshifting frees you from movement impairing effects
+Druid|339|Entangling Roots|['class:Druid']|[]|Roots the target in place for $d
+Druid|439895|Entangling Vortex|['talent']|[]|Enemies pulled into Ursol's Vortex are rooted in place for ${$s1/1000} sec
+Druid|102558|Incarnation: Guardian of Ursoc|['talent']|['immuneset:2071']|Grants immunity to effects that cause loss of control of your character
+Druid|102359|Mass Entanglement|['talent']|[]|Roots the target and all enemies within $A1 yards in place for $d
+Druid|24858|Moonkin Form|['talent']|['form:31']|The act of shapeshifting frees you from movement impairing effects
+Druid|33786|None|['talent']|['school:127']|
+Druid|33891|None|['talent']|['form:2']|Functionality of Rejuvenation, Wild Growth, Regrowth, Entangling Roots, and Wrath is enhanced
+Druid|50334|None|['talent']|['immuneset:2071']|Grants immunity to effects that cause loss of control of your character
+Druid|132158|None|['talent']|[]|Your next Regrowth, $?$a1246126[Cyclone, ][]Rebirth, $?s473909[Ancient of Lore, ][]or Entangling Roots is instant, free, castable in all forms, and heals for an additional $s2%
+Druid|165962|None|['class:Druid']|[]|The act of shapeshifting frees the caster of movement impairing effects
+Druid|197073|None|['talent']|[]|While channeling Tranquility, you take $740s5% reduced damage and are immune to knockbacks
+Druid|197625|None|['talent']|['form:35']|The act of shapeshifting frees you from movement impairing effects
+Druid|210053|None|['class:Druid']|['form:3']|The act of shapeshifting frees the caster of movement impairing effects
+Druid|343238|None|['class:Druid']|[]|Entangling Roots can withstand $s1% more damage before breaking
+Druid|16974|Predatory Swiftness|['spec103']|[]|Your finishing moves have a $s3% chance per combo point to make your next Regrowth or Entangling Roots instant, free, and castable in all forms
+Druid|740|Tranquility|['talent']|['immuneset:2347']|Roots form around you while channeling, absorbing up to $s6% of your health in damage and preventing knockbacks
+Druid|783|Travel Form|['class:Druid']|[]|The act of shapeshifting frees you from movement impairing effects
+Druid|114282|Treant Form|['class:Druid']|['form:36']|
+Evoker|403631|Breath of Eons|['talent']|['immuneset:2360']|Removes roots and grants immunity to movement impairing and loss of control effects while flying
+Evoker|355936|Dream Breath|['talent']|['immuneset:1808']|
+Evoker|359816|Dream Flight|['talent']|['immuneset:2360']|Removes all root effects
+Evoker|370960|Emerald Communion|['talent']|['immune:ROOT', 'immune:snare']|
+Evoker|357210|None|['class:Evoker']|['immuneset:2360']|Removes all root effects
+Evoker|370665|None|['talent']|[]|Clears movement impairing effects from you and your ally
+Hunter|781|Disengage|['class:Hunter']|[]|Leap backwards$?s109215[, clearing movement impairing effects, and increasing your movement speed by $118922s1% for $118922d][]$?s109298[, and activating a web trap which encases all targets within $115928A1 ya
+Hunter|53271|Master's Call|['spec536', 'spec79']|[]|Your pet removes all root and movement impairing effects from itself and a friendly target, and grants immunity to all such effects for $54216d
+Hunter|162488|None|['talent']|[]|Hurls a Steel Trap to the target location that snaps shut on the first enemy that approaches, immobilizing them for $162480d and causing them to bleed for $162487o1 damage over $162487d
+Hunter|393344|None|['talent']|[]|When Tar Trap is activated, all enemies in its area are rooted for $393456d
+Hunter|109215|Posthaste|['talent']|[]|Disengage also frees you from all movement impairing effects and increases your movement speed by $s2% for $118922d
+Hunter|450378|Sideline|['talent']|[]|When Sentinel starts dealing damage, the target is snared by $450845s1% for $450845d
+Hunter|472719|Slicked Shoes|['talent']|[]|When Disengage removes a movement impairing effect, its cooldown is reduced by ${$s1/1000} sec
+Hunter|1250646|Takedown|['talent']|[]|Your pet frees itself from roots when it leaps
+Mage|1953|Blink|['class:Mage', 'talent']|['immune:ROOT']|
+Mage|386763|Freezing Cold|['talent']|[]|Enemies hit by Cone of Cold are frozen in place for $386770d instead of snared
+Mage|45438|None|['talent']|['school:1', 'school:127']|
+Mage|235224|None|['talent']|[]|All of your snare effects reduce the target's movement speed by an additional $s1%
+Mage|386828|None|['talent']|[]|Casting $?c1[Prismatic]?c2[Blazing][Ice] Barrier removes all snare effects
+Mage|380154|Subzero|['talent']|[]|Your Frost spells deal $s1% more damage to targets that are rooted and frozen
+Mage|387807|Time Manipulation|['talent']|[]|The cooldowns of your loss of control spells are reduced by ${-$s1/1000} sec
+Monk|115008|Chi Torpedo|['talent']|['immune:snare', 'immune:ROOT']|
+Monk|116095|Disable|['talent']|[]|$?s343731[ Targets already snared will be rooted for $116706d instead
+Monk|325197|Invoke Chi-Ji, the Red Crane|['talent']|[]|Chi-Ji's presence makes you immune to movement impairing effects, makes Enveloping Mist instant cast, and reduces the mana cost of Enveloping Mist by $s3%
+Monk|343731|None|['spec269']|[]|Disable will root targets that are already snared for $116706d
+Monk|450335|None|['talent']|[]|Targets you Roll through are snared by $450342s1% for $450342d
+Monk|450503|Quick Footed|['talent']|[]|The duration of snare effects on you is reduced by $s1%
+Monk|450595|Spirit's Essence|['talent']|[]|Transcendence: Transfer snares targets within $450596A2 yds by $450596s1% for $450596d when cast
+Monk|450622|Swift Art|['talent']|[]|Roll removes a snare effect once every $proccooldown sec
+Monk|116841|Tiger's Lust|['talent']|[]|Increases a friendly target's movement speed by $s1% for $d and removes all roots and snares
+Monk|450514|Wind's Reach|['talent']|[]|The duration of Crashing Momentum is increased by ${$s3/1000} sec and its snare now reduces movement speed by an additional $s2%
+Paladin|31821|Aura Mastery|['talent']|[]|$@spellname317920: Affected allies immune to interrupts and silences
+Paladin|1044|Blessing of Freedom|['class:Paladin', 'talent']|['immune:ROOT', 'immune:snare']|Blesses a party or raid member, granting immunity to movement impairing effects $?s199325[and increasing movement speed by $199325m1% ][]for $d
+Paladin|1022|Blessing of Protection|['class:Paladin', 'talent']|['school:1']|Blesses a party or raid member, granting immunity to Physical damage and harmful effects for $d
+Paladin|204018|Blessing of Spellwarding|['talent']|['school:126']|Blesses a party or raid member, granting immunity to magical damage and harmful effects for $d
+Paladin|642|Divine Shield|['class:Paladin']|['school:127', 'school:126']|Grants immunity to all damage, harmful effects, knockbacks and forced movement effects for $d
+Paladin|469279|Worthy Sacrifice|['talent']|[]|You automatically cast Blessing of Sacrifice onto an ally within $a2 yds when they are below $s2% health and you are not in a loss of control effect
+Priest|47585|Dispersion|['spec258']|['immune:ROOT', 'immune:snare']|Increases movement speed by $s4% and makes you immune to all movement impairing effects
+Priest|373280|Idol of N'Zoth|['talent']|[]|You create Horrific Visions when casting harmful spells on enemies
+Priest|215769|None|['class:Priest']|['form:32']|
+Priest|232698|None|['spec258']|['form:28']|
+Priest|421453|None|['talent']|['immune:ROOT']|
+Priest|108942|Phantasm|['talent']|[]|Activating Fade removes all snare effects
+Priest|454001|Sustained Potency|['talent']|[]|While out of combat or affected by a loss of control effect, the duration of $?a137031[Apotheosis][Voidform] is paused for up to $s2 sec
+Rogue|31224|Cloak of Shadows|['class:Rogue', 'talent']|['->35729 school:126', '->35729 school:1']|Provides a moment of magic immunity, instantly removing all harmful spell effects
+Rogue|1856|Vanish|['class:Rogue']|[]|Also breaks movement impairing effects
+Shaman|462764|Arctic Snowstorm|['talent']|[]|Enemies within $s1 yds of your Frost Shock are snared by $462765s1%
+Shaman|2645|Ghost Wolf|['class:Shaman']|['form:16', 'form:48']|
+Shaman|51485|None|['talent']|[]|Enemies previously rooted by the totem instead suffer $116947s1% movement speed reduction
+Shaman|51533|None|['talent']|[]|They are immune to movement-impairing effects, and each $?s262624[Elemental ][]Feral Spirit summoned grants you $?s262624[$224125s1%][$392375s1%] increased Physical$?s262624[ and $224125s1% increased Fire, Fros
+Shaman|378075|None|['talent']|[]|Ghost Wolf removes snares and increases your movement speed by an additional $s1% for the first $338036d
+Shaman|378077|None|['talent']|[]|When you cast Spiritwalker's Grace, you become immune to Silence and Interrupt effects for $378078d
+Shaman|462817|None|['talent']|[]|Wind Rush Totem's movement speed bonus is increased by $s1% and now removes snares
+Shaman|58875|Spirit Walk|['talent']|['->58876 immune:ROOT', '->58876 immune:snare']|Removes all movement impairing effects and increases your movement speed by $58875s1% for $58875d
+Shaman|384444|Thorim's Invocation|['talent']|[]|Doom Winds and Deeply Rooted Elements last ${$s5/1000} sec longer, and the cooldown of Ascendance is reduced by ${$s4/-1000} sec
+Warlock|710|Banish|['talent']|['school:127']|
+Warlock|111400|Burning Rush|['talent']|[]|Movement impairing effects may not reduce you below $s3% of normal movement speed
+Warlock|385899|None|['talent']|[]||cFFFFFFFFDemonic Circle: Teleport|r: Increases your movement speed by $387633s1% and makes you immune to snares and roots for $387633d
+Warlock|428911|Soul-Etched Circles|['talent']|[]|You always gain the benefit of Soulburn when casting Demonic Circle: Teleport, increasing your movement speed by 50% and making you immune to snares and roots for 6 sec
+Warlock|104773|Unending Resolve|['class:Warlock']|[]|Hardens your skin, reducing all damage you take by $s3% and granting immunity to interrupt, silence, and pushback effects for $d
+Warrior|18499|Berserker Rage|['class:Warrior', 'talent']|[]|Go berserk, removing and granting immunity to Fear, Sap, and some Incapacitate effects for $d
+Warrior|384100|Berserker Shout|['talent']|[]|Go berserk, removing and granting immunity to Fear, Sap, and Incapacitate effects for $d
+Warrior|1265361|Kill or Be Killed|['talent']|[]|When you would sustain fatal damage, you instead fly into an unstoppable rage, becoming unkillable and immune to movement-impairing effects for $1265600d as you seek revenge on your would-be killer
+Warrior|12323|None|['talent']|[]|Snares all enemies within $A1 yards, reducing their movement speed by $s1% for $d
+Warrior|64382|None|['talent']|[]|Hurl your weapon at the enemy,  removing any magical immunities and causing $394352s2 Physical damage, ignoring armor
+Warrior|227847|None|['talent']|['immuneset:1733']|Become an unstoppable storm of destructive force, striking all nearby enemies for $<dmg> Physical damage over $d
+Warrior|382940|None|['talent']|[]|Stamina increased by $s1% and the duration of $?c1|c3[Fear, Sap and Incapacitate effects on you is reduced by $s2%][movement impairing effects on you is reduced by $s6%]
+Warrior|386164|None|['talent']|[]|A balanced combat state that increases the critical strike chance of your abilities by $s1%$?a1280961[, the critical strike damage of your abilities by $s4%,][] and reduces the duration of movement impairing ef
+Warrior|436358|None|['talent']|['immuneset:2142']|While channeling Demolish, you take $s4% less damage and are immune to stuns, knockbacks, and forced movement effects
+Warrior|444776|None|['talent']|[]|Charge removes all movement impairing effects, this effect cannot occur more than once every $458386d
+Warrior|6343|Thunder Clap|['talent']|[]|Blasts all enemies within $A1 yards for $s1 Physical damage$?s199045[, roots them for $199042d,][] and reduces their movement speed by $435203s1% for $435203d

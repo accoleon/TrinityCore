@@ -1,0 +1,36 @@
+LOG blood {'Warrior-Arms': '0.01', 'Shaman-Elemental': '0.10', 'Rogue-Subtlety': '0.04'}
+LOG log-23320902 {'Warrior-Arms': '0.03', 'Mage-Arcane': '0.11', 'Rogue-Subtlety': '0.04'}
+LOG log-23351536 {'Warrior-Arms': '0.09', 'Mage-Arcane': '0.15', 'Rogue-Subtlety': '0.05'}
+LOG log-24460440 {'Mage-Arcane': '0.14', 'Warlock-Demonology': '0.06', 'Rogue-Subtlety': '0.08'}
+LOG log-24953478 {'Warrior-Arms': '0.00', 'Shaman-Enhancement': '0.18', 'Rogue-Subtlety': '0.08'}
+62 2020 {'works': '0.56', 'within 8 yd': '0.18', 'no creature fights': '0.10', 'dead': '0.08', '8 to 40 yd': '0.06', 'over 40 yd': '0.02'}
+71 2509 {'works': '0.67', 'dead': '0.10', 'within 8 yd': '0.09', 'no creature fights': '0.07', 'over 40 yd': '0.04', '8 to 40 yd': '0.03'}
+261 3205 {'works': '0.71', 'no creature fights': '0.09', 'within 8 yd': '0.07', 'dead': '0.06', '8 to 40 yd': '0.04', 'over 40 yd': '0.03'}
+262 629 {'works': '0.64', 'within 8 yd': '0.20', 'dead': '0.08', '8 to 40 yd': '0.05', 'over 40 yd': '0.03'}
+263 556 {'works': '0.56', 'within 8 yd': '0.19', 'no creature fights': '0.15', '8 to 40 yd': '0.05', 'dead': '0.04', 'over 40 yd': '0.01'}
+266 696 {'works': '0.45', 'within 8 yd': '0.17', 'no creature fights': '0.14', 'dead': '0.11', '8 to 40 yd': '0.11', 'over 40 yd': '0.02'}
+## within 8 yd 1153
+    311 ('rotation', 'cast', '')
+    255 ('controller', 'order', '')
+    116 ('spacing', 'party_sight', '')
+    100 ('spacing', 'posture', '')
+    96 ('avoid', 'hazard', '')
+    65 ('metrics', 'aura', '')
+## 8 to 40 yd 464
+    147 ('rotation', 'cast', '')
+    126 ('controller', 'order', '')
+    76 ('spacing', 'party_sight', '')
+    69 ('avoid', 'hazard', '')
+    52 ('spacing', 'posture', '')
+    33 ('owner', 'release', 'ended')
+    25 ('steer', 'leg', '')
+    23 ('encounter', 'move_ability', 'chase')
+## over 40 yd 274
+    134 ('steer', 'leg', '')
+    82 ('carry', 'round', 'clear')
+    29 ('spacing', 'party_sight', '')
+    21 ('controller', 'order', '')
+    13 ('rotation', 'cast', '')
+## no creature fights 837
+    573 ('steer', 'leg', '')
+    498 ('carry', 'round', 'clear')

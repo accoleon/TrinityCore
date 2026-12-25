@@ -20,6 +20,7 @@
 
 #include "Define.h"
 #include <algorithm>
+#include <cmath>
 
 // The plain arithmetic of spell scripts, apart from the units it is read from
 namespace SpellDamageRules
@@ -47,6 +48,29 @@ namespace SpellDamageRules
     constexpr float SecondaryTargetMultiplier(bool primary, float secondaryPct)
     {
         return primary ? 1.0f : std::max(secondaryPct, 0.0f) / 100.0f;
+    }
+
+    // Fury of Elune: the enemy the beam follows takes the full damage; every other enemy takes it divided by the square root of the
+    // number of enemies struck.
+    inline float BeamTargetMultiplier(bool followed, int64 targets)
+    {
+        return followed || targets <= 1 ? 1.0f : 1.0f / std::sqrt(float(targets));
+    }
+
+    // Anvil and Stave: the brews' reduction of one avoided attack, cut by cutPct percent for each attacker beyond the first, at most
+    // maxCuts times
+    constexpr float AvoidedAttackBrewSeconds(float seconds, float cutPct, uint32 attackers, uint32 maxCuts)
+    {
+        for (uint32 cuts = std::min(attackers > 0 ? attackers - 1 : 0, maxCuts); cuts > 0; --cuts)
+            seconds *= 1.0f - cutPct / 100.0f;
+        return seconds;
+    }
+
+    // Aspect of Harmony: a Brewmaster's own strikes fill and draw the pool. What they trigger does not, Harmonic Surge excepted; nor
+    // does a periodic effect, which carries no cast.
+    constexpr bool FillsVitality(bool hasCast, bool triggered, bool harmonicSurge, bool autoAttack)
+    {
+        return autoAttack || harmonicSurge || (hasCast && !triggered);
     }
 
     // Implosion picks maxSelected demons at random among the owner's imps and otherDemons other summons, and only the imps

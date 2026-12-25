@@ -1,0 +1,6 @@
+$ docker exec -u 1000 -e HOME=/tmp wow-i1903nn-builder nice -n 19 bash /src/tests/run-offline-tests.sh /build/offline-tests
+Randomness seeded to: 2670120623
+rotation files parsed: strategy rows 54, shared 19, targeting 6; empower rules needing spell data (not checked offline): 2; rows with an interrupt rule 34
+===============================================================================
+All tests passed (764851 assertions in 1512 test cases)
+

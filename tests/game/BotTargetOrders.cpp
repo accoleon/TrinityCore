@@ -1803,9 +1803,15 @@ TEST_CASE("BotTargetPlan: the healer's prison is broken after the tank's and bef
     REQUIRE(PrisonRank(true, false, 0) < PrisonRank(false, true, 0));
     REQUIRE(PrisonRank(false, true, 0) < PrisonRank(false, false, 0));
     REQUIRE(PrisonRank(false, false, 3) == 3);
-    // A dealer about to be struck is freed before a tank that is not; among the struck the tank stays first.
+    // A dealer about to be struck is freed before a tank that is not.
     REQUIRE(PrisonRank(false, false, 3, true) < PrisonRank(true, false, 0));
-    REQUIRE(PrisonRank(true, false, 0, true) < PrisonRank(false, false, 0, true));
+    // Among the struck the healer goes first and the tank, which lives through it, last.
+    REQUIRE(PrisonRank(false, true, 0, true) < PrisonRank(false, false, 0, true));
+    REQUIRE(PrisonRank(false, false, 5, true) < PrisonRank(true, false, 0, true));
+    // One in the area of its jailer's next strike goes after those and before all others.
+    REQUIRE(PrisonRank(true, false, 0, true, true) < PrisonRank(false, true, 0, false, true, true));
+    REQUIRE(PrisonRank(true, false, 0, false, false, true) < PrisonRank(false, true, 0, false, true));
+    REQUIRE(PrisonRank(false, false, 3, false, false, true) < PrisonRank(true, false, 0, false, false, true));
     // A dealer the hazard finds outside a shelter is freed before a sheltered tank, after a member about to be struck.
     REQUIRE(PrisonRank(false, false, 3, false, true) < PrisonRank(true, false, 0));
     REQUIRE(PrisonRank(false, false, 3, true) < PrisonRank(true, false, 0, false, true));
@@ -1865,6 +1871,13 @@ TEST_CASE("BotTargetPlan: a prison gets the dealers the area damage is short of"
     REQUIRE(PrisonDueSec(1.0f, 10.0f, false) == PRISON_HOLD_SEC - 1.0f);
     REQUIRE(PrisonDueSec(1.0f, 2.5f, false) == 2.5f);
     REQUIRE(PrisonDueSec(9.0f, 5.0f, true) == 0.1f);
+    REQUIRE(LeaveStrikeSec(12.0f, 5.0f, 7.0f) == LEAVE_REACT_SEC + 1.0f);
+    REQUIRE(LeaveStrikeSec(12.0f, 13.0f, 7.0f) == 0.0f);
+    REQUIRE(LeaveStrikeSec(0.0f, 5.0f, 7.0f) == 0.0f);
+    // The freed member has to walk out of the strike before it lands.
+    REQUIRE(PrisonDueSec(1.0f, 5.0f, false, 2.0f) == 3.0f);
+    REQUIRE(PrisonDueSec(1.0f, 1.0f, false, 2.0f) == 0.1f);
+    REQUIRE(PrisonDueSec(1.0f, -1.0f, false, 2.0f) == PRISON_HOLD_SEC - 1.0f);
 
     ObjectGuid const prison = Guid(941);
     ObjectGuid const avatar = Guid(942);
@@ -1905,6 +1918,29 @@ TEST_CASE("BotTargetPlan: a prison gets the dealers the area damage is short of"
     // Held in prisons themselves they strike the other enemy from their place, and the prison when they reach nothing else.
     REQUIRE(planned(1358000, 400000.0f, 6.0f, 0.0f, -1.0f, true) == 0);
     REQUIRE(planned(1358000, 400000.0f, 6.0f, 0.0f, -1.0f, true, false) == 3);
+}
+
+TEST_CASE("BotTargetPlan: with too few dealers the prison in the coming strike's area gets them first", "[BotTargetOrders]")
+{
+    ObjectGuid const outside = Guid(951);
+    ObjectGuid const inside = Guid(952);
+    std::vector<Enemy> prisons = { MakeEnemy(outside, 246591, UnitKind::Priority, PrisonRank(false, false, 3), 900000),
+        MakeEnemy(inside, 246591, UnitKind::Priority, PrisonRank(false, false, 3, false, false, true), 900000) };
+    for (Enemy& prison : prisons)
+    {
+        prison.Prison = true;
+        prison.DueSec = 5.0f;
+        prison.WatchedSec = 3.0f;
+        prison.OwnPerSec = 0.0f;
+    }
+    Dealer dealer = MakeDealer(1, true, 300000.0f, {});
+    dealer.Reaches = { { outside, 5.0f, true }, { inside, 5.0f, true } };
+    Snapshot fight = Fight(prisons, { dealer });
+    fight.Parties[0].Encounter = 0;
+    fight.Parties[0].Trash = true;
+    fight.Parties[0].Fighting = 6;
+    Fixture f;
+    REQUIRE(CountOn(f.PlanAndCommit(fight), inside, BotOrder::TargetRole::Focus) == 1);
 }
 
 TEST_CASE("Target planner: beside a summoner two dealers turn to its creature at most", "[bottarget]")
@@ -2030,8 +2066,10 @@ TEST_CASE("BotTargetPlan: while the pack goes first a dealer has no target it wo
     STATIC_REQUIRE(BotTargetPlan::LeavesPack(true, true, false, false, false));
     STATIC_REQUIRE(BotTargetPlan::LeavesPack(true, true, false, true, false));      // a melee dealer beside it goes back to the pack
     STATIC_REQUIRE_FALSE(BotTargetPlan::LeavesPack(true, true, true, true, false)); // a ranged one strikes it from its place
+    STATIC_REQUIRE(BotTargetPlan::LeavesPack(true, true, true, true, false, false, true)); // but not while the pack is in its reach there
     STATIC_REQUIRE(BotTargetPlan::LeavesPack(true, true, true, false, false));
     STATIC_REQUIRE_FALSE(BotTargetPlan::LeavesPack(true, true, false, false, true));
+    STATIC_REQUIRE_FALSE(BotTargetPlan::LeavesPack(true, true, false, false, false, true)); // an escort under way brings its caster in
     STATIC_REQUIRE_FALSE(BotTargetPlan::LeavesPack(true, false, false, false, false));
     STATIC_REQUIRE_FALSE(BotTargetPlan::LeavesPack(false, true, false, false, false));
 }

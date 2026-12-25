@@ -1076,7 +1076,7 @@ class spell_mage_arcane_missiles : public AuraScript
 
 // 7268 - Arcane Missiles (the wave)
 // Effect 1 is the 12 yd splash around the victim (half effect 0's coefficient). Aether Attunement 1243307 turns it on
-// for effect 1's count of additional targets, the Overpowered Missiles 1277009 buff for its effect 1's count, the
+// for effect 1's count of additional targets, the Overpowered Missiles 1277009 buff for its effect 1's count on top, the
 // legacy Aether Attunement 453600 without a cap; without any of them the wave hits the victim alone. The victim takes
 // effect 0 only.
 class spell_mage_arcane_missiles_damage : public SpellScript
@@ -1099,7 +1099,7 @@ class spell_mage_arcane_missiles_damage : public SpellScript
         if (AuraEffect const* attunement = caster->GetAuraEffect(SPELL_MAGE_AETHER_ATTUNEMENT_TALENT, EFFECT_1))
             additional = int32(attunement->GetAmount());
         if (AuraEffect const* overpowered = caster->GetAuraEffect(SPELL_MAGE_OVERPOWERED_MISSILES, EFFECT_1))
-            additional = std::max(additional, int32(overpowered->GetAmount()));
+            additional += int32(overpowered->GetAmount());
 
         if (additional <= 0)
         {

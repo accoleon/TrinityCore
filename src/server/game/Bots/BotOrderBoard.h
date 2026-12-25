@@ -648,6 +648,7 @@ namespace BotOrder
         uint32 OffsetMs = 0;            // the plan's moment, from the window's start
         uint32 StartMs = 0;             // the window's start
         uint32 FireAtMs = 0;            // fire no earlier
+        uint32 PlannedMs = 0;           // the plan's own moment: the tries run from it when the order fires before it
         uint32 DeadlineMs = 0;          // tried until then
         uint32 FiredMs = 0;
         bool Own = false;               // the rotation pressed it, not the order

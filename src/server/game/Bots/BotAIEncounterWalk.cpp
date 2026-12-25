@@ -1022,7 +1022,7 @@ bool BotAI::UseGatherWalkAbility(Player* bot, float x, float y, float z, bool re
     if (!ai || !sBotLfgMgr->IsPartyTank(bot))
         return false;
     // Its healer behind has none of the speed: the creatures drawn would part the two.
-    if (!BotPullLead::SpendsSpeed(BotPullApproachOrders::HealerBehindYd(bot)))
+    if (!BotPullLead::SpendsSpeed(BotPullApproachOrders::HealerBehindYd(bot), regroup))
         return false;
     uint32 const now = getMSTime();
     if (!ai->_gatherPartySpeedMs || getMSTimeDiff(ai->_gatherPartySpeedMs, now) >= GATHER_PARTY_SPEED_RETRY_MS)

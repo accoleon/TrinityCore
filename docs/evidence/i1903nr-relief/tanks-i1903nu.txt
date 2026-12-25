@@ -1,0 +1,95 @@
+
+# 24953478: log stand 23 s, keys [('am', 26), ('aa', 33), ('ag', 27)]
+Druid-Guardian         log    500 ours [809, 766, 771] median   771 ratio 1.54 each [1.62, 1.53, 1.54]
+     Thrash                       log  291.1 k/s  505 hits nc   24.4 per wave  3.3 | ours  420.5 k/s  506 hits nc   35.5 per wave  4.8
+     Moonfire                     log  114.0 k/s  562 hits nc    8.6 per wave  1.6 | ours  140.1 k/s  538 hits nc   11.0 per wave  1.8
+     Mangle                       log   19.7 k/s   20 hits nc   42.7 per wave  2.0 | ours   92.0 k/s   54 hits nc   68.6 per wave  3.6
+     Vicious Brambles             log    4.0 k/s   51 hits nc    4.7 per wave  1.2 | ours   31.1 k/s  120 hits nc   15.9 per wave  2.3
+     Lunar Beam                   log   18.5 k/s   64 hits nc   14.1 per wave  4.6 | ours   29.5 k/s   78 hits nc   17.3 per wave  2.6
+     Rampant Thorn                log   18.2 k/s  345 hits nc    2.4 per wave  5.6 | ours   22.4 k/s  389 hits nc    2.5 per wave  5.6
+     Spirit's Wrath               log    9.0 k/s   13 hits nc   27.8 per wave  1.0 | ours   19.5 k/s   19 hits nc   41.6 per wave  1.0
+Paladin-Holy           log    213 ours [302, 269, 251] median   269 ratio 1.27 each [1.42, 1.27, 1.18]
+     Shield of the Righteous      log   63.3 k/s  106 hits nc   24.8 per wave 10.6 | ours   72.7 k/s  119 hits nc   24.9 per wave  9.0
+     Forge's Reckoning            log   43.8 k/s   59 hits nc   32.1 per wave 11.8 | ours   62.3 k/s   82 hits nc   31.3 per wave  9.8
+     Sacred Weapon                log   27.0 k/s  121 hits nc    8.9 per wave 12.1 | ours   50.8 k/s  231 hits nc    8.9 per wave  9.4
+     Consecration                 log   27.9 k/s 1585 hits nc    0.7 per wave  7.9 | ours   33.2 k/s 1920 hits nc    0.7 per wave  9.8
+     Hammer of Wrath              log    6.3 k/s    4 hits nc   56.5 per wave  1.0 | ours   10.3 k/s    5 hits nc   38.9 per wave  1.0
+     Shining Righteousness        log    6.4 k/s   10 hits nc   31.8 per wave  1.0 | ours    9.2 k/s   13 hits nc   29.8 per wave  1.0
+     Judgment                     log    6.5 k/s    7 hits nc   31.4 per wave  1.0 | ours    6.8 k/s    6 hits nc   21.0 per wave  1.0
+     Divine Guidance              log   10.1 k/s  104 hits nc    3.7 per wave 10.4 | ours    6.7 k/s   96 hits nc    2.9 per wave 10.4
+     Lesser Weapon                log    7.7 k/s   24 hits nc   13.8 per wave  1.0 | ours    6.4 k/s   19 hits nc   14.2 per wave  1.0
+     Void Eruption                log    4.9 k/s   53 hits nc    4.2 per wave 10.6 | ours    5.2 k/s   57 hits nc    3.9 per wave 10.0
+     Acidbrood Scourge            log    4.7 k/s   40 hits nc    4.8 per wave 10.0 | ours    4.1 k/s   35 hits nc    5.2 per wave  8.3
+Rogue-Subtlety         log   1353 ours [1197, 1023, 1163] median  1163 ratio 0.86 each [0.88, 0.76, 0.86]
+Shaman-Enhancement     log   1289 ours [1030, 1064, 1149] median  1064 ratio 0.83 each [0.8, 0.83, 0.89]
+Warrior-Arms           log    703 ours [707, 631, 623] median   631 ratio 0.90 each [1.01, 0.9, 0.89]
+
+# 23351536: log stand 26 s, keys [('ab', 17), ('ah', 18), ('an', 20)]
+Druid-Guardian         log    861 ours [1073, 1253, 1097] median  1097 ratio 1.27 each [1.25, 1.45, 1.27]
+     Thrash                       log  547.9 k/s  779 hits nc   27.6 per wave  5.0 | ours  665.2 k/s  794 hits nc   34.1 per wave  4.9
+     Moonfire                     log  145.0 k/s  645 hits nc    8.6 per wave  1.8 | ours  169.9 k/s  715 hits nc    9.4 per wave  1.9
+     Mangle                       log   32.9 k/s   37 hits nc   34.5 per wave  2.5 | ours   91.9 k/s   56 hits nc   69.7 per wave  3.5
+     Fury of Elune                log    7.0 k/s  216 hits nc    1.3 per wave 11.4 | ours   56.2 k/s  337 hits nc    6.5 per wave 14.4
+     Vicious Brambles             log   10.8 k/s  127 hits nc    5.1 per wave  1.7 | ours   31.1 k/s  135 hits nc   13.6 per wave  1.8
+     Rampant Thorn                log   32.6 k/s  500 hits nc    2.6 per wave  5.7 | ours   27.8 k/s  469 hits nc    2.5 per wave  5.8
+     Lunar Beam                   log   34.8 k/s  119 hits nc   13.0 per wave  4.6 | ours   26.3 k/s   79 hits nc   15.2 per wave  3.1
+     Spirit's Wrath               log   13.0 k/s   21 hits nc   28.6 per wave  1.0 | ours   24.9 k/s   24 hits nc   41.7 per wave  1.0
+Mage-Arcane            log   1218 ours [869, 706, 787] median   787 ratio 0.65 each [0.71, 0.58, 0.65]
+     Arcane Missiles              log  310.9 k/s  741 hits nc   17.5 per wave  5.8 | ours  175.3 k/s  414 hits nc   17.4 per wave  4.5
+Rogue-Subtlety         log   1589 ours [1216, 1383, 1416] median  1383 ratio 0.87 each [0.77, 0.87, 0.89]
+Shaman-Restoration     log    175 ours [71, 76, 74] median    74 ratio 0.43 each [0.41, 0.43, 0.43]
+Warrior-Arms           log    853 ours [936, 1022, 1156] median  1022 ratio 1.20 each [1.1, 1.2, 1.36]
+
+# 24460440: log stand 29 s, keys [('ac', 36), ('ao', 45), ('ai', 31)]
+Mage-Arcane            log    840 ours [1012, 1179, 812] median  1012 ratio 1.20 each [1.2, 1.4, 0.97]
+     Arcane Missiles              log  207.8 k/s  591 hits nc   15.0 per wave  6.0 | ours  202.7 k/s  496 hits nc   16.8 per wave  5.0
+Monk-Brewmaster        log    382 ours [518, 541, 429] median   518 ratio 1.36 each [1.36, 1.41, 1.12]
+     Overwhelming Force           log   39.6 k/s  124 hits nc   19.1 per wave  7.3 | ours   85.6 k/s  300 hits nc   17.2 per wave 11.3
+     Harmonic Surge               log   50.6 k/s   97 hits nc   18.2 per wave 13.9 | ours   67.4 k/s  137 hits nc   19.4 per wave 12.4
+     Special Delivery             log   16.1 k/s   86 hits nc    7.3 per wave 10.8 | ours   67.1 k/s  373 hits nc    6.9 per wave 12.5
+     Aspect of Harmony            log    2.0 k/s  101 hits nc    1.2 per wave  1.6 | ours   42.7 k/s  545 hits nc    4.7 per wave  4.3
+     Tiger Palm                   log   23.9 k/s    8 hits nc  117.1 per wave  1.0 | ours   38.0 k/s   14 hits nc   98.8 per wave  1.0
+     Blackout Kick                log   18.5 k/s   27 hits nc   28.4 per wave  3.0 | ours   26.9 k/s   37 hits nc   26.3 per wave  3.0
+     Keg Smash                    log   38.0 k/s  132 hits nc   10.4 per wave 10.2 | ours   25.9 k/s  105 hits nc   10.4 per wave 10.1
+     Breath of Fire               log   28.4 k/s  455 hits nc    2.6 per wave  3.8 | ours   23.3 k/s  402 hits nc    2.3 per wave  5.2
+     Aflame                       log   38.3 k/s  772 hits nc    1.9 per wave  7.8 | ours   23.1 k/s  473 hits nc    1.8 per wave 11.5
+     Chi Burst                    log   10.0 k/s   14 hits nc   36.0 per wave  4.7 | ours   20.7 k/s   24 hits nc   34.5 per wave 11.8
+     Empty Barrel                 log   20.1 k/s   24 hits nc   33.2 per wave  1.3 | ours   18.0 k/s   23 hits nc   27.9 per wave  1.0
+     Dragonfire Brew              log   20.9 k/s  283 hits nc    3.0 per wave 11.8 | ours   15.7 k/s  203 hits nc    2.9 per wave 10.6
+     Coalescence                  log   27.7 k/s  586 hits nc    2.8 per wave  2.6 | ours   13.1 k/s  362 hits nc    2.2 per wave  4.5
+     Stomp                        log   21.5 k/s   86 hits nc    9.8 per wave 14.3 | ours   11.5 k/s   45 hits nc    9.6 per wave 13.5
+Paladin-Holy           log     99 ours [157, 193, 156] median   157 ratio 1.59 each [1.59, 1.95, 1.58]
+     Sacred Weapon                log   23.4 k/s  122 hits nc    8.1 per wave 12.2 | ours   47.2 k/s  252 hits nc    7.7 per wave 11.9
+     Shield of the Righteous      log   14.0 k/s   22 hits nc   26.1 per wave 11.0 | ours   38.1 k/s   65 hits nc   24.6 per wave 10.2
+     Consecration                 log   14.0 k/s  834 hits nc    0.7 per wave 10.0 | ours   26.1 k/s 1498 hits nc    0.7 per wave 12.6
+     Forge's Reckoning            log   21.9 k/s   21 hits nc   36.0 per wave 10.5 | ours   20.4 k/s   30 hits nc   28.3 per wave 10.9
+     Divine Guidance              log    6.5 k/s   31 hits nc    9.3 per wave 10.3 | ours    8.5 k/s   84 hits nc    3.9 per wave 13.4
+     Hammer of Wrath              log    4.2 k/s    2 hits nc   67.6 per wave  1.0 | ours    8.4 k/s    3 hits nc    0.0 per wave  1.0
+     Shining Righteousness        log    1.6 k/s    2 hits nc   33.4 per wave  1.0 | ours    4.5 k/s    6 hits nc   30.3 per wave  1.0
+     Lesser Weapon                log    6.1 k/s   17 hits nc   14.4 per wave  1.1 | ours    4.4 k/s   14 hits nc   13.7 per wave  1.0
+     Void Eruption                log    4.5 k/s   51 hits nc    3.5 per wave 12.8 | ours    4.4 k/s   54 hits nc    3.5 per wave 12.8
+     Judgment                     log    1.9 k/s    2 hits nc   26.8 per wave  1.0 | ours    4.1 k/s    3 hits nc   10.3 per wave  1.0
+Rogue-Subtlety         log   1143 ours [995, 1056, 782] median   995 ratio 0.87 each [0.87, 0.92, 0.68]
+Warlock-Demonology     log    885 ours [1069, 1002, 822] median  1002 ratio 1.13 each [1.21, 1.13, 0.93]
+
+# 23320902: log stand 33 s, keys [('aj', 26), ('ap', 24), ('ad', 27)]
+Druid-Guardian         log    647 ours [915, 969, 947] median   947 ratio 1.46 each [1.41, 1.5, 1.46]
+     Thrash                       log  408.5 k/s  759 hits nc   26.3 per wave  4.6 | ours  565.0 k/s  759 hits nc   37.0 per wave  3.8
+     Moonfire                     log  117.8 k/s  646 hits nc    9.0 per wave  2.0 | ours  149.4 k/s  677 hits nc   10.7 per wave  1.9
+     Mangle                       log   24.8 k/s   31 hits nc   38.5 per wave  2.1 | ours   89.7 k/s   68 hits nc   62.8 per wave  3.6
+     Vicious Brambles             log    8.8 k/s  108 hits nc    4.9 per wave  1.9 | ours   30.9 k/s  141 hits nc   13.4 per wave  1.9
+     Lunar Beam                   log   19.4 k/s   83 hits nc   12.0 per wave  3.1 | ours   26.5 k/s   78 hits nc   18.0 per wave  2.9
+     Rampant Thorn                log   23.5 k/s  483 hits nc    2.4 per wave  5.8 | ours   24.3 k/s  474 hits nc    2.5 per wave  5.9
+     Spirit's Wrath               log   11.1 k/s   19 hits nc   28.9 per wave  1.0 | ours   21.1 k/s   27 hits nc   42.1 per wave  1.0
+Mage-Arcane            log   1064 ours [690, 915, 555] median   690 ratio 0.65 each [0.65, 0.86, 0.52]
+     Arcane Missiles              log  272.7 k/s  665 hits nc   15.9 per wave  5.7 | ours  136.6 k/s  374 hits nc   16.0 per wave  5.0
+Priest-Holy            log     58 ours [6, 33, 12] median    12 ratio 0.22 each [0.1, 0.56, 0.22]
+Rogue-Subtlety         log   1462 ours [1037, 1097, 1129] median  1097 ratio 0.75 each [0.71, 0.75, 0.77]
+Warrior-Arms           log    878 ours [1058, 913, 821] median   913 ratio 1.04 each [1.21, 1.04, 0.94]
+
+# 27677950: log stand 28 s, keys [('ak', 25), ('aq', 30), ('ae', 24)]
+Hunter-Survival        log    413 ours [380, 352, 342] median   352 ratio 0.85 each [0.92, 0.85, 0.83]
+Paladin-Protection     log    285 ours [283, 243, 264] median   264 ratio 0.93 each [0.99, 0.85, 0.93]
+Priest-Shadow          log    680 ours [552, 547, 525] median   547 ratio 0.80 each [0.81, 0.8, 0.77]
+Shaman-Restoration     log     45 ours [100, 85, 72] median    85 ratio 1.91 each [2.24, 1.91, 1.61]
+Warlock-Demonology     log    861 ours [483, 631, 472] median   483 ratio 0.56 each [0.56, 0.73, 0.55]

@@ -145,9 +145,37 @@ namespace BotPullJail
     /// on from (\a allLeft: no other jailer fights) die to the dealers behind it, unless the next pull is brought to them (\a overlap).
     constexpr bool Holds(bool fights, bool allLeft, bool overlap) { return fights && (overlap || !allLeft); }
 
+    /// Whether the puller draws the next pull while a jailer fights the party: it does not. The prisons and strikes
+    /// of such a creature leave the party no room for a second pack; the next pull waits for its death.
+    constexpr bool DrawsNext(bool jailerFights) { return !jailerFights; }
+
+    /// Whether a member strikes a creature while the puller draws a gather: a prison that holds a member (\a prison) wherever the gather's wait point lies, since
+    /// it draws nothing; any other creature by the gather's own rule (\a gatherAllows).
+    constexpr bool StrikesInDraw(bool prison, bool gatherAllows) { return prison || gatherAllows; }
+
     /// Whether the decision to go on stands for the rest of the leg: the puller is as near as it waits, so the party it leaves
     /// behind on the last yards does not stop it again.
     constexpr bool Settles(View const& view) { return view.JailerFights ? !view.UnderWay && view.LegYd <= WALK_ON_YD : view.LegYd <= HOLD_YD; }
+
+    /// The party gathers on its tank for a prison no earlier than this before it lands. The members' prisons then stand within one area cast of each other.
+    /// Players do the same: they stand together before and after it, and leave the strike's area together.
+    constexpr int32 MUSTER_LEAD_MS = 6000;
+    /// A strike this soon after a prison meets the members still held by it: Pulverize 1240280 lands
+    /// 8 s after Glacial Tomb 1241463, and a member whose tomb lies inside its area has to be free before that.
+    constexpr int32 CLEAR_HOLD_MS = 10000;
+    /// Whether the party gathers for a jailer's next prison, which lands in \a prisonMs: not while its strike runs (\a striking) or comes first, in
+    /// \a strikeMs (negative: not known), since the party leaves the strike's area together.
+    constexpr bool Musters(int32 prisonMs, int32 strikeMs, bool striking)
+    {
+        return prisonMs >= 0 && prisonMs <= MUSTER_LEAD_MS && !striking && (strikeMs < 0 || prisonMs <= strikeMs);
+    }
+
+    /// Whether its walk of \a yd out of the area waits for nothing any more: the prison, or the strike when that lands first, comes within a second of its end.
+    constexpr bool LeavesNow(int32 prisonMs, int32 strikeMs, float yd, float speed)
+    {
+        int32 const landsMs = prisonMs >= 0 && prisonMs < strikeMs ? prisonMs : strikeMs;
+        return float(landsMs) <= std::max(yd, 0.0f) / std::max(speed, 1.0f) * 1000.0f + 1000.0f;
+    }
 }
 
 #endif // TRINITYCORE_BOT_PULL_JAIL_H

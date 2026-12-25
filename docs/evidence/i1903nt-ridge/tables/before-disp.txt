@@ -1,0 +1,4 @@
+[(('Cleanse', 'landed', ''), 119), (('Cleanse', 'refused', 'busy'), 117), (('Stoneform', 'landed', ''), 78), (('Purify', 'landed', ''), 57), (('Blessing of Sacrifice', 'missed', 'own'), 41), (('Purify Spirit', 'landed', ''), 34), (('Purify', 'refused', 'busy'), 34), (('Purify Spirit', 'refused', 'busy'), 26), (('Stoneform', 'missed', 'own'), 25), (('Cleanse', 'landed', 'own'), 10), (('Purify Spirit', 'landed', 'own'), 7), (('Stoneform', 'refused', 'busy'), 5), (('Purify', 'landed', 'own'), 3), (('Cleanse', 'refused', 'line_of_sight'), 2), (('Purify', 'refused', 'range'), 1), (('Cleanse', 'cancelled', 'need_gone'), 1), (('Purify', 'cancelled', 'target_gone'), 1), (('Purify Spirit', 'cancelled', 'target_gone'), 1), (('Purify Spirit', 'refused', 'cooldown'), 1), (('Purify Spirit', 'refused', 'line_of_sight'), 1)]
+cast by row Counter({'assigned': 288, 'own': 77})
+Cryo Surge on a member: n 231 median 1.395 p75 4.548 p90 7.865 mean 2.74
+1239871 hits (1667, 220)

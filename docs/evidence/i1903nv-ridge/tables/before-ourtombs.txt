@@ -1,0 +1,74 @@
+1 197 0.3M/s begin +3.8 [('melee', 261, 2, 3.274, ''), ('melee', 71, 21, 4.279, ''), ('healer', 65, 3, 5.28, ''), ('ranged', 262, 18, 5.28, ''), ('tank', 250, 6, None, '')]
+1 463 0.8M/s begin +4.0 [('melee', 261, 3, 2.979, ''), ('tank', 250, 6, 3.984, ''), ('melee', 71, 5, 3.984, ''), ('healer', 65, 5, 4.98, ''), ('ranged', 262, 4, 4.98, '')]
+1 499 0.8M/s begin +4.0 [('melee', 71, 5, 1.898, ''), ('ranged', 262, 5, 1.898, ''), ('tank', 250, 5, 2.895, ''), ('healer', 65, 4, 2.895, ''), ('melee', 261, 5, 3.891, '')]
+2 542 0.6M/s begin +5.9 [('tank', 104, 7, 3.249, ''), ('healer', 257, 7, 3.249, ''), ('ranged', 62, 7, 3.249, ''), ('melee', 261, 7, 3.249, ''), ('melee', 71, 6, None, '')]
+3 249 0.7M/s begin +3.8 [('tank', 104, 6, 2.651, ''), ('healer', 264, 8, 2.651, ''), ('melee', 71, 3, 2.651, ''), ('melee', 261, 3, 2.651, ''), ('ranged', 62, 17, 7.657, '')]
+3 373 0.7M/s begin +3.9 [('tank', 104, 6, 2.247, ''), ('melee', 71, 6, 2.247, ''), ('ranged', 62, 4, 2.247, 'HIT'), ('melee', 261, 3, 2.247, ''), ('healer', 264, 8, 3.243, '')]
+3 436 0.3M/s begin +4.1 [('healer', 264, 1, 6.064, ''), ('melee', 261, 5, 7.069, 'HIT'), ('tank', 104, 2, 9.068, 'HIT'), ('melee', 71, 2, None, ''), ('ranged', 62, 289, None, '')]
+4 403 0.4M/s begin +3.8 [('tank', 268, 6, 5.505, ''), ('ranged', 62, 5, 7.508, 'HIT'), ('ranged', 266, 5, 7.508, 'HIT'), ('melee', 261, 3, 10.501, 'HIT'), ('healer', 65, 6, 15.508, 'HIT')]
+4 439 0.1M/s begin +4.1 [('tank', 268, 5, 4.468, ''), ('healer', 65, 3, 5.472, ''), ('ranged', 62, 60, None, ''), ('ranged', 266, 36, None, ''), ('melee', 261, 33, None, '')]
+4 500 0.3M/s begin +3.7 [('tank', 268, 5, 3.349, ''), ('healer', 65, 3, 5.348, ''), ('ranged', 62, 24, 11.349, ''), ('ranged', 266, 54, None, ''), ('melee', 261, 51, None, '')]
+4 562 0.3M/s begin +3.9 [('tank', 268, 6, 1.93, ''), ('ranged', 62, 3, 1.93, ''), ('healer', 65, 3, None, ''), ('ranged', 266, 20, None, ''), ('melee', 261, 5, None, '')]
+4 653 0.1M/s begin +4.1 [('healer', 65, 11, 7.032, ''), ('ranged', 62, 2, 8.026, 'HIT'), ('melee', 261, 7, 8.026, 'HIT'), ('ranged', 266, 44, 12.024, ''), ('tank', 268, 6, 29.033, 'HIT')]
+4 688 0.0M/s begin +3.7 [('tank', 268, 6, 4.666, ''), ('healer', 65, 5, None, ''), ('ranged', 62, 2, None, ''), ('ranged', 266, 46, None, ''), ('melee', 261, 7, None, '')]
+4 875 0.6M/s begin +4.4 [('healer', 65, 6, 1.695, ''), ('tank', 268, 2, 2.694, ''), ('melee', 261, 9, 2.694, ''), ('ranged', 62, 8, 4.693, 'HIT'), ('ranged', 266, 12, None, 'HIT')]
+4 937 0.6M/s begin +3.8 [('ranged', 62, 6, 1.432, ''), ('melee', 261, 4, 1.432, ''), ('tank', 268, 4, 3.434, ''), ('healer', 65, 5, 3.434, ''), ('ranged', 266, 278, None, '')]
+5 361 0.8M/s begin +7.0 [('melee', 263, 4, 2.611, ''), ('melee', 261, 3, 2.611, ''), ('tank', 104, 4, 3.609, ''), ('healer', 65, 5, 3.609, ''), ('melee', 71, 6, 3.609, '')]
+6 187 0.5M/s begin +3.8 [('tank', 250, 6, 2.102, ''), ('melee', 261, 8, 4.102, ''), ('healer', 65, 14, 5.103, ''), ('melee', 71, 7, 5.103, ''), ('ranged', 262, 5, 5.103, '')]
+6 376 0.5M/s begin +3.7 [('melee', 261, 14, 2.179, ''), ('melee', 71, 15, 3.17, ''), ('tank', 250, 6, 5.171, ''), ('healer', 65, 11, 5.171, ''), ('ranged', 262, 29, 10.177, '')]
+6 438 0.1M/s begin +4.0 [('healer', 65, 17, 6.598, ''), ('melee', 261, 7, 6.598, ''), ('melee', 71, 7, 23.597, ''), ('ranged', 262, 16, 27.6, ''), ('tank', 250, 15, None, '')]
+6 498 0.0M/s begin +4.0 [('tank', 250, 6, 2.453, ''), ('healer', 65, 36, None, ''), ('melee', 71, 8, None, ''), ('ranged', 262, 9, None, ''), ('melee', 261, 28, None, '')]
+7 486 0.6M/s begin +5.8 [('tank', 104, 7, 2.435, ''), ('healer', 257, 4, 2.435, ''), ('ranged', 62, 8, 2.435, ''), ('melee', 261, 4, 2.435, ''), ('melee', 71, 2, None, '')]
+8 195 0.6M/s begin +3.8 [('melee', 261, 10, 2.916, ''), ('healer', 264, 20, 4.918, ''), ('melee', 71, 10, 4.918, ''), ('ranged', 62, 2, 4.918, 'HIT'), ('tank', 104, 6, 8.921, 'HIT')]
+8 376 0.1M/s begin +5.8 [('melee', 261, 6, 3.516, ''), ('tank', 104, 6, 21.522, 'HIT'), ('melee', 71, 48, 22.523, ''), ('healer', 264, 10, 25.522, 'HIT'), ('ranged', 62, 41, None, '')]
+8 411 0.8M/s begin +4.0 [('melee', 71, 6, 1.363, ''), ('tank', 104, 6, 2.358, ''), ('melee', 261, 4, 2.358, ''), ('ranged', 62, 5, 3.361, 'HIT'), ('healer', 264, 8, 4.365, '')]
+9 366 0.3M/s begin +3.8 [('tank', 268, 6, 4.819, ''), ('healer', 65, 6, 4.819, ''), ('melee', 261, 6, 6.816, 'HIT'), ('ranged', 62, 11, 7.818, 'HIT'), ('ranged', 266, 49, 9.815, '')]
+9 428 0.4M/s begin +3.7 [('tank', 268, 6, 3.148, ''), ('healer', 65, 2, 3.148, ''), ('ranged', 62, 9, 4.155, ''), ('ranged', 266, 194, None, ''), ('melee', 261, 1, None, '')]
+9 594 0.7M/s begin +3.7 [('ranged', 62, 15, 3.609, ''), ('healer', 65, 12, 4.612, ''), ('ranged', 266, 4, 4.612, ''), ('melee', 261, 12, 4.612, ''), ('tank', 268, 6, 8.606, 'HIT')]
+9 629 0.6M/s begin +3.8 [('tank', 268, 5, 1.762, ''), ('ranged', 266, 11, 1.762, ''), ('ranged', 62, 10, 3.762, ''), ('healer', 65, 5, 4.764, ''), ('melee', 261, 10, 4.764, '')]
+9 689 0.6M/s begin +3.9 [('tank', 268, 6, 4.801, ''), ('ranged', 62, 8, 4.801, ''), ('melee', 261, 4, 4.801, ''), ('healer', 65, 4, 5.804, ''), ('ranged', 266, 369, None, '')]
+10 316 0.6M/s begin +3.9 [('healer', 65, 13, 2.758, ''), ('melee', 71, 20, 2.758, ''), ('melee', 263, 13, 3.752, ''), ('melee', 261, 27, 3.752, ''), ('tank', 104, 5, 5.759, '')]
+10 378 0.6M/s begin +4.0 [('melee', 71, 2, 3.298, ''), ('melee', 261, 6, 4.289, ''), ('melee', 263, 3, 6.296, 'HIT'), ('healer', 65, 5, 7.294, 'HIT'), ('tank', 104, 4, 8.297, 'HIT')]
+10 442 0.0M/s begin +3.9 [('melee', 263, 20, 15.495, ''), ('melee', 71, 18, 17.495, ''), ('tank', 104, 17, None, ''), ('healer', 65, 11, None, 'HIT'), ('melee', 261, 35, None, '')]
+11 206 0.6M/s begin +4.2 [('healer', 65, 10, 3.755, ''), ('melee', 71, 7, 3.755, ''), ('ranged', 262, 11, 3.755, ''), ('melee', 261, 11, 5.756, ''), ('tank', 250, 5, None, '')]
+11 387 0.6M/s begin +5.5 [('melee', 261, 2, 2.836, ''), ('healer', 65, 6, 3.84, ''), ('tank', 250, 6, 5.836, ''), ('ranged', 262, 9, 5.836, ''), ('melee', 71, 18, 6.832, '')]
+11 423 0.6M/s begin +4.0 [('melee', 261, 8, 1.343, ''), ('melee', 71, 10, 2.344, ''), ('tank', 250, 7, 3.346, ''), ('ranged', 262, 12, 3.346, ''), ('healer', 65, 11, None, '')]
+11 483 0.0M/s begin +3.7 [('tank', 250, 13, 1.382, ''), ('healer', 65, 6, None, ''), ('melee', 71, 53, None, ''), ('ranged', 262, 22, None, ''), ('melee', 261, 51, None, '')]
+12 446 0.6M/s begin +6.2 [('melee', 261, 5, 3.655, ''), ('tank', 104, 6, 5.66, ''), ('healer', 257, 7, 5.66, ''), ('ranged', 62, 10, 5.66, 'HIT'), ('melee', 71, 6, None, '')]
+12 508 0.7M/s begin +3.8 [('melee', 261, 5, 4.029, ''), ('melee', 71, 5, 5.037, ''), ('tank', 104, 3, 6.028, 'HIT'), ('ranged', 62, 5, 8.03, 'HIT'), ('healer', 257, 6, 9.035, 'HIT')]
+12 620 0.5M/s begin +3.8 [('tank', 104, 4, 1.194, ''), ('melee', 261, 6, 4.188, ''), ('healer', 257, 7, 5.184, ''), ('ranged', 62, 11, 7.193, 'HIT'), ('melee', 71, 7, None, '')]
+12 655 0.6M/s begin +3.8 [('melee', 71, 2, 1.416, ''), ('melee', 261, 2, 2.418, ''), ('healer', 257, 4, 3.411, ''), ('tank', 104, 6, 7.412, 'HIT'), ('ranged', 62, 8, None, '')]
+13 189 0.6M/s begin +4.8 [('melee', 261, 3, 3.837, ''), ('tank', 104, 6, 5.828, ''), ('melee', 71, 10, 5.828, ''), ('healer', 264, 16, 7.829, ''), ('ranged', 62, 28, 11.829, '')]
+13 250 0.6M/s begin +3.9 [('melee', 261, 1, 2.531, ''), ('healer', 264, 0, 3.527, ''), ('tank', 104, 3, 4.535, ''), ('melee', 71, 4, 4.535, ''), ('ranged', 62, 8, 7.529, 'HIT')]
+13 396 0.6M/s begin +3.9 [('healer', 264, 8, 3.247, ''), ('melee', 71, 9, 4.25, ''), ('ranged', 62, 7, 5.254, 'HIT'), ('tank', 104, 8, 9.254, 'HIT'), ('melee', 261, 5, None, '')]
+13 456 0.6M/s begin +3.7 [('melee', 261, 5, 3.265, ''), ('tank', 104, 3, 4.261, ''), ('healer', 264, 6, 4.261, ''), ('melee', 71, 4, 4.261, ''), ('ranged', 62, 266, None, '')]
+14 329 0.5M/s begin +3.8 [('tank', 268, 6, 4.291, ''), ('healer', 65, 5, 4.291, ''), ('ranged', 62, 4, 6.287, ''), ('ranged', 266, 4, 8.288, 'HIT'), ('melee', 261, 28, 8.288, '')]
+14 388 0.7M/s begin +3.9 [('melee', 261, 1, 1.064, ''), ('tank', 268, 6, 2.067, ''), ('healer', 65, 5, 3.069, ''), ('ranged', 62, 11, 3.069, ''), ('ranged', 266, 9, 4.063, '')]
+14 451 0.4M/s begin +3.9 [('ranged', 62, 48, 6.849, ''), ('ranged', 266, 4, 7.846, 'HIT'), ('tank', 268, 6, 8.848, 'HIT'), ('healer', 65, 5, 9.844, 'HIT'), ('melee', 261, 8, None, '')]
+14 613 0.6M/s begin +3.9 [('tank', 268, 5, 2.097, ''), ('ranged', 266, 3, 3.1, ''), ('healer', 65, 9, 4.093, ''), ('ranged', 62, 9, 4.093, 'HIT'), ('melee', 261, 10, None, '')]
+14 675 0.8M/s begin +3.8 [('melee', 261, 5, 1.06, ''), ('tank', 268, 6, 2.053, ''), ('healer', 65, 6, 2.053, ''), ('ranged', 62, 9, 3.058, ''), ('ranged', 266, 9, 3.058, '')]
+15 336 0.5M/s begin +6.0 [('melee', 71, 1, 3.887, ''), ('melee', 263, 6, 6.88, ''), ('tank', 104, 6, 7.881, ''), ('melee', 261, 20, 7.881, ''), ('healer', 65, 9, 9.879, 'HIT')]
+15 397 0.0M/s begin +4.1 [('tank', 104, 6, None, 'HIT'), ('healer', 65, 4, None, ''), ('melee', 71, 5, None, ''), ('melee', 263, 4, None, ''), ('melee', 261, 11, None, '')]
+15 524 0.6M/s begin +4.9 [('tank', 104, 6, 1.769, ''), ('melee', 263, 6, 1.769, ''), ('melee', 261, 5, 1.769, ''), ('healer', 65, 5, 2.763, ''), ('melee', 71, 7, None, '')]
+16 189 0.5M/s begin +3.9 [('melee', 261, 16, 3.603, ''), ('ranged', 262, 9, 4.607, ''), ('melee', 71, 13, 5.612, ''), ('tank', 250, 6, 6.604, 'HIT'), ('healer', 65, 16, 7.611, '')]
+16 391 0.6M/s begin +5.2 [('ranged', 262, 9, 3.201, ''), ('healer', 65, 14, 5.209, ''), ('melee', 71, 14, 5.209, ''), ('melee', 261, 9, 5.209, ''), ('tank', 250, 6, 13.209, 'HIT')]
+16 453 0.7M/s begin +3.9 [('healer', 65, 5, 3.291, ''), ('melee', 71, 1, 3.291, ''), ('melee', 261, 1, 3.291, ''), ('tank', 250, 3, 4.287, ''), ('ranged', 262, 7, 4.287, '')]
+16 515 0.3M/s begin +3.9 [('healer', 65, 3, 3.645, ''), ('melee', 71, 7, 4.652, ''), ('tank', 250, 5, None, ''), ('ranged', 262, 120, None, ''), ('melee', 261, 125, None, '')]
+damage on tombs in the first 6 s, median M/s 0.56
+('none', 'healer') {'tomb': (87, 'median', 6.3, 'below 13 yd', 76), 'gone': (73, 'median s', 4.8, 'max', 46.697)}
+('none', 'melee') {'tomb': (158, 'median', 5.5, 'below 13 yd', 122), 'gone': (120, 'median s', 3.4, 'max', 40.692)}
+('none', 'ranged') {'tomb': (103, 'median', 11.1, 'below 13 yd', 57), 'gone': (54, 'median s', 5.4, 'max', 35.651)}
+('none', 'tank') {'tomb': (87, 'median', 6.0, 'below 13 yd', 80), 'gone': (75, 'median s', 4.3, 'max', 36.655)}
+('pulverize', 'healer') {'tomb': (56, 'median', 6.0, 'below 13 yd', 48), 'gone': (49, 'median s', 4.6, 'max', 25.522), 'land': (56, 'median', 15.6, 'below 13 yd', 8)}
+('pulverize', 'melee') {'tomb': (101, 'median', 6.3, 'below 13 yd', 80), 'gone': (78, 'median s', 3.8, 'max', 23.597), 'land': (101, 'median', 15.9, 'below 13 yd', 23)}
+('pulverize', 'ranged') {'tomb': (67, 'median', 9.2, 'below 13 yd', 44), 'gone': (50, 'median s', 4.9, 'max', 27.6), 'land': (67, 'median', 16.0, 'below 13 yd', 19)}
+('pulverize', 'tank') {'tomb': (56, 'median', 5.8, 'below 13 yd', 53), 'land': (56, 'median', 15.9, 'below 13 yd', 13), 'gone': (50, 'median s', 4.3, 'max', 29.033)}
+tomb landed ('in', 'healer') 42 gone: quarters [3.2, 4.3, 5.5] after 7.2 s 6
+tomb landed ('in', 'melee') 64 gone: quarters [2.6, 3.6, 4.8] after 7.2 s 3
+tomb landed ('in', 'ranged') 40 gone: quarters [3.1, 4.4, 6.2] after 7.2 s 8
+tomb landed ('in', 'tank') 49 gone: quarters [2.6, 4.3, 6.3] after 7.2 s 11
+tomb landed ('out', 'healer') 7 gone: quarters [4.9, 5.2, 7.6] after 7.2 s 2
+tomb landed ('out', 'melee') 14 gone: quarters [3.5, 4.7, 10.1] after 7.2 s 5
+tomb landed ('out', 'ranged') 10 gone: quarters [6.5, 10.0, 11.9] after 7.2 s 7
+tomb landed ('out', 'tank') 1 gone: quarters [1.382] after 7.2 s 0
+{('in', 'healer', 'free'): 36, ('out', 'melee', 'free'): 14, ('out', 'ranged', 'free'): 10, ('in', 'melee', 'free'): 59, ('in', 'tank', 'free'): 37, ('in', 'ranged', 'free'): 24, ('in', 'ranged', 'hit'): 16, ('in', 'tank', 'hit'): 12, ('in', 'melee', 'hit'): 5, ('in', 'healer', 'hit'): 6, ('out', 'healer', 'free'): 7, ('out', 'tank', 'free'): 1}

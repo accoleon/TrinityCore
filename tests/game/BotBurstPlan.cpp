@@ -18,6 +18,7 @@
 #include "tc_catch2.h"
 
 #include "BotBurstPlan.h"
+#include <algorithm>
 
 using namespace BotBurstPlan;
 
@@ -210,6 +211,26 @@ TEST_CASE("BotBurstPlan: a pack is gathered with its creatures at the tank, aliv
     REQUIRE(Gathers({ true, 0, 0, 0, 0, 0.0 }, CONFIG) == PackIs::Away);
 }
 
+TEST_CASE("BotBurstPlan: the last creatures on their way hold the burst for a short time only", "[BotBurstPlan]")
+{
+    // Six of eight are at the tank, two walk up.
+    REQUIRE(Gathers({ true, 6, 8, 0, 8, 0.95, CONFIG.PackLateMs - 1 }, CONFIG) == PackIs::Away);
+    REQUIRE(Gathers({ true, 6, 8, 0, 8, 0.95, CONFIG.PackLateMs }, CONFIG) == PackIs::Gathered);
+    // Half of the pack is not worth it, however long the stand lasts.
+    REQUIRE(Gathers({ true, 4, 8, 0, 8, 0.95, 60000 }, CONFIG) == PackIs::Away);
+    // A part of the gather is still to be drawn: the tank is not done.
+    REQUIRE(Gathers({ true, 6, 6, 2, 8, 0.95, 60000 }, CONFIG) == PackIs::Away);
+    REQUIRE(Gathers({ false, 6, 8, 0, 8, 0.95, 60000 }, CONFIG) == PackIs::Away);
+}
+
+TEST_CASE("BotBurstPlan: the raid haste is tried longer than a member's own cooldown", "[BotBurstPlan]")
+{
+    REQUIRE(DeadlineOf(Action::Spell, 1000, 0, CONFIG) == 1000 + CONFIG.TryMs);
+    REQUIRE(DeadlineOf(Action::Spell, 1000, 20000, CONFIG) == 20000 + CONFIG.AfterMs);
+    REQUIRE(DeadlineOf(Action::RaidHaste, 1000, 0, CONFIG) == 1000 + CONFIG.HasteTryMs);
+    REQUIRE(DeadlineOf(Action::RaidHaste, 1000, 90000, CONFIG) == 1000 + CONFIG.HasteTryMs);
+}
+
 TEST_CASE("BotBurstPlan: a stand's window opens once with the pack gathered", "[BotBurstPlan]")
 {
     Plan const plan = Example();
@@ -321,6 +342,71 @@ TEST_CASE("BotBurstPlan: windows of one stand keep their distance from the gathe
     REQUIRE(Is(Advance(plan, progress, facts, CONFIG), 0, 2, Event::Opened));
 }
 
+TEST_CASE("BotBurstPlan: the steps count from the gathered pack without the time the logged one gathered", "[BotBurstPlan]")
+{
+    constexpr uint32 TANK = 250;
+    auto const waits = [](Step const& step) { return step.Spec != TANK; };
+    Plan plan;
+    plan.Windows.push_back({ 1, Anchor::Stand, 5, 4000, { { TANK, 1, Action::Spell, 49028, 0 }, { ROGUE, 1, Action::DamagePotion, 0, 2000 },
+        { ROGUE, 2, Action::Spell, BLADES, 3600 }, { ROGUE, 3, Action::Spell, 185313, 5000 } } });
+    plan.Windows.push_back({ 2, Anchor::Stand, 5, 17000, { { ROGUE, 1, Action::Spell, 185313, 1000 } } });
+    // Its first press waited for a cooldown, not for the pack.
+    plan.Windows.push_back({ 3, Anchor::Stand, 6, 15000, { { ROGUE, 1, Action::Spell, BLADES, 1600 } } });
+    plan.Windows.push_back({ 4, Anchor::Boss, BOSS, 3000, { { ROGUE, 1, Action::Spell, BLADES, 0 } } });
+    SetLeads(plan, waits, CONFIG);
+    REQUIRE(plan.Windows[0].LeadMs == 7600);
+    REQUIRE(plan.Windows[1].LeadMs == 7600);
+    REQUIRE(plan.Windows[2].LeadMs == 0);
+    REQUIRE(plan.Windows[3].LeadMs == 0);
+
+    auto const begin = [&](std::vector<Progress>& progress)
+    {
+        Facts facts = Fight(10000);
+        facts.WaitsForPack = true;
+        facts.Stands[5] = 10000;
+        REQUIRE(Advance(plan, progress, facts, CONFIG).empty());
+        return facts;
+    };
+
+    // Gathered after the tank's steps: the first press goes out at once, the next one its logged distance after it.
+    std::vector<Progress> progress;
+    Facts facts = begin(progress);
+    REQUIRE(PackFirst(plan.Windows[0], progress[0], 10000, CONFIG));
+    REQUIRE_FALSE(PackFirst(plan.Windows[1], progress[1], 10000, CONFIG));
+    facts.NowMs = 14000;
+    std::vector<Change> changes = Advance(plan, progress, facts, CONFIG);
+    REQUIRE(changes.size() == 1);
+    REQUIRE(Is(changes, 0, 0, Event::Stood));
+    REQUIRE(changes[0].StartMs == 14000);
+    facts.NowMs = 18000;
+    facts.Gathered = true;
+    changes = Advance(plan, progress, facts, CONFIG);
+    REQUIRE(changes.size() == 1);
+    REQUIRE(Is(changes, 0, 0, Event::Opened));
+    REQUIRE(changes[0].StartMs + 3600 == 18000);
+    REQUIRE(StartsInSec(plan.Windows[1], progress[1], -1.0, 18000) == 9.4);
+    // The second window of the pull keeps its distance to the first.
+    facts.NowMs = 27399;
+    changes = Advance(plan, progress, facts, CONFIG);
+    REQUIRE(std::none_of(changes.begin(), changes.end(), [](Change const& change) { return change.What == Event::Opened; }));
+    facts.NowMs = 27400;
+    changes = Advance(plan, progress, facts, CONFIG);
+    REQUIRE(changes.back().What == Event::Opened);
+    REQUIRE(changes.back().StartMs == 27400);
+
+    // Gathered before the tank's steps: they keep their own time.
+    progress.clear();
+    facts = begin(progress);
+    facts.NowMs = 11000;
+    facts.Gathered = true;
+    changes = Advance(plan, progress, facts, CONFIG);
+    REQUIRE(changes.size() == 2);
+    REQUIRE(Is(changes, 0, 0, Event::Stood));
+    REQUIRE(changes[0].StartMs == 14000);
+    REQUIRE(Is(changes, 1, 0, Event::Opened));
+    REQUIRE(changes[1].StartMs + 3600 == 11000);
+}
+
 TEST_CASE("BotBurstPlan: a step waits for the spell before it", "[BotBurstPlan]")
 {
     std::vector<Pending> const pending =
@@ -344,8 +430,8 @@ TEST_CASE("BotBurstPlan: a step waits for the spell before it", "[BotBurstPlan]"
     away[1].ReadyInMs = CONFIG.SoonMs;
     REQUIRE(Due(away, 2000, CONFIG)[1]->Id == 2);
 
-    REQUIRE(DeadlineOf(1000, 0, CONFIG) == 1000 + CONFIG.TryMs);
-    REQUIRE(DeadlineOf(1000, 8500, CONFIG) == 8500 + CONFIG.AfterMs);
+    REQUIRE(DeadlineOf(Action::Spell, 1000, 0, CONFIG) == 1000 + CONFIG.TryMs);
+    REQUIRE(DeadlineOf(Action::Spell, 1000, 8500, CONFIG) == 8500 + CONFIG.AfterMs);
 }
 
 TEST_CASE("BotBurstPlan: a part of a gather is its stand once the party waits no more for the rest", "[BotBurstPlan]")
@@ -503,4 +589,40 @@ TEST_CASE("BotBurstPlan: a cooldown as it stood before its use", "[BotBurstPlan]
     // One charge that comes back sooner than its nominal cooldown says was free for a window past that time, and kept for a nearer one.
     REQUIRE(BackAfterUse(BeforeUse({ 27.0, 1, 0, 120.0 }), 40.0, CONFIG));
     REQUIRE(!BackAfterUse(BeforeUse({ 27.0, 1, 0, 120.0 }), 10.0, CONFIG));
+}
+
+TEST_CASE("BotBurstPlan: a fight is safe without the cooldown kept for a larger gather", "[BotBurstPlan]")
+{
+    // Its last creatures are, whatever the projection of the whole gather said.
+    REQUIRE(SafeWithout(3, 8, false));
+    REQUIRE(SafeWithout(4, 8, false));
+    REQUIRE(!SafeWithout(5, 8, false));
+    // A larger rest is with a projection that passes.
+    REQUIRE(SafeWithout(7, 8, true));
+    REQUIRE(!SafeWithout(7, 8, false));
+}
+
+TEST_CASE("BotBurstPlan: a member's cooldowns begin with the gathered pack", "[BotBurstPlan]")
+{
+    constexpr uint32 WARRIOR = 71, DANCE = 185313, STRIKE = 280719, BITE = 426591;
+    Window const window{ 2, Anchor::Stand, 11, 0, { { WARRIOR, 1, Action::Spell, 107574, 0 }, { ROGUE, 1, Action::Spell, BITE, 11000 }, { ROGUE, 2, Action::Spell, BLADES, 11400 },
+        { ROGUE, 3, Action::Trinket, 0, 11400 }, { ROGUE, 4, Action::Spell, DANCE, 11600 }, { ROGUE, 5, Action::Spell, STRIKE, 18000 }, { ROGUE, 6, Action::Spell, DANCE, 21600 } } };
+
+    // The rogue's burst waited for its cooldown behind the warrior's: with it ready it begins at the pack.
+    std::map<uint32, uint32> const rogue = PackMoments(window, ROGUE, 0, CONFIG);
+    CHECK(rogue.at(1) == 0);
+    CHECK(rogue.at(2) == 400);
+    CHECK(rogue.at(3) == 400);
+    CHECK(rogue.at(4) == 600);
+    CHECK(rogue.at(5) == 600 + CONFIG.StepGapMs);
+    CHECK(rogue.at(6) == 10600);     // the second Shadow Dance as long after the first as in the log
+    CHECK(PackMoments(window, WARRIOR, 0, CONFIG).at(1) == 0);
+    CHECK(PackMoments(window, 62, 0, CONFIG).empty());
+
+    // A pack gathered later than the logged one: what is behind goes out with it.
+    std::map<uint32, uint32> const late = PackMoments(window, ROGUE, 11500, CONFIG);
+    CHECK(late.at(1) == 11000);
+    CHECK(late.at(2) == 11400);
+    CHECK(late.at(4) == 11600);
+    CHECK(late.at(5) == 14600);
 }

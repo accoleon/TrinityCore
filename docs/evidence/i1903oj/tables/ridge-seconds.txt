@@ -1,0 +1,13 @@
+blood         key  1  520s log 434 = 1.20 | Pulverize on others [] on tank 0 | deaths [] | Avatar tries 1
+blood         key  6  507s log 434 = 1.17 | Pulverize on others [(705, 'Zothoua', 'dps')] on tank 0 | deaths [] | Avatar tries 1
+blood         key 11  506s log 434 = 1.17 | Pulverize on others [] on tank 0 | deaths [] | Avatar tries 1
+blood         key 12  480s log 434 = 1.11 | Pulverize on others [] on tank 0 | deaths [] | Avatar tries 1
+log-23320902  key  2  565s log 402 = 1.41 | Pulverize on others [] on tank 0 | deaths [] | Avatar tries 1
+log-23320902  key  7  553s log 402 = 1.38 | Pulverize on others [] on tank 0 | deaths [] | Avatar tries 1
+log-23351536  key  3  403s log 337 = 1.20 | Pulverize on others [] on tank 0 | deaths [] | Avatar tries 1
+log-23351536  key  8  477s log 337 = 1.42 | Pulverize on others [] on tank 1 | deaths [] | Avatar tries 1
+log-24460440  key  4  897s log 386 = 2.32 | Pulverize on others [] on tank 1 | deaths [956, 1035, 1036, 1038, 1045, 1049, 1053, 1057, 1111] | Avatar tries 1
+log-24460440  key  9  673s log 386 = 1.74 | Pulverize on others [] on tank 0 | deaths [] | Avatar tries 1
+log-24953478  key  5  350s log 370 = 0.95 | Pulverize on others [] on tank 0 | deaths [] | Avatar tries 1
+log-24953478  key 10  366s log 370 = 0.99 | Pulverize on others [] on tank 0 | deaths [] | Avatar tries 1
+keys without a hit on others 11/12 (hits 1) | deaths 9 | Avatar on the first try 12 | median by route {'blood': 1.17, 'log-23320902': 1.39, 'log-23351536': 1.31, 'log-24460440': 2.03, 'log-24953478': 0.97} | window at most 607 s

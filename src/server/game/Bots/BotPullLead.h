@@ -21,13 +21,14 @@
 #include "Define.h"
 #include <algorithm>
 
-/// How far the puller of a gather goes ahead of its party's healer, on plain values (`BotPullApproachOrders::WaitsForHealer`). The puller is faster
-/// than a healer on foot, and what it leaves behind dies out of the heals: it stands with what it drew until the healer has closed up.
+/// How far the puller of a gather goes ahead of its party's healer, on plain values (`BotPullApproachOrders::WaitsForHealer`). A puller in good health
+/// draws on whatever its lead: the logged one runs its whole draw with the healer up to 49 yd behind, and the healer closes up at the stand. One that
+/// is hurt stands with what it drew until the healer has closed up.
 namespace BotPullLead
 {
     /// The lead is weighed where the two will be this much later: the healer at the speed it walks now, the puller at its own.
     constexpr float AHEAD_SEC = 1.0f;
-    /// The lead a puller keeps while everybody is well: a healer closes 10 yd of it while the pack is gathered at the stand.
+    /// The lead a hurt puller keeps while the others are well: a healer closes 10 yd of it while the pack is gathered at the stand.
     constexpr float LEAD_YD = 48.0f;
     /// The lead with a member hurt or dying out of its healer's reach, or the healer itself: the heal reach.
     constexpr float LEAD_HURT_YD = 36.0f;
@@ -43,10 +44,12 @@ namespace BotPullLead
     constexpr uint32 WAITS_MS = 12000;
     /// After a wait the puller walks at least this long.
     constexpr uint32 AGAIN_MS = 4000;
-    /// Below this health the puller does not stand on the way: the stand has its defensives and the party.
-    constexpr float PULLER_PCT = 55.0f;
-    /// The puller spends no speed spell with its healer farther behind.
-    constexpr float SPEED_YD = 25.0f;
+    /// From this health on the puller does not wait.
+    constexpr float HEALTHY_PCT = 60.0f;
+    /// Below this one it does not stand on the way either: the stand has its defensives and the party.
+    constexpr float PULLER_PCT = 40.0f;
+    /// The puller spends no speed spell on its draw with its healer farther behind: the logged one rolls on at 31 yd.
+    constexpr float SPEED_YD = 32.0f;
 
     struct View
     {
@@ -64,7 +67,7 @@ namespace BotPullLead
 
     constexpr bool Waits(View const& view)
     {
-        if (!view.Healer || view.HealerYd > FAR_YD || view.PullerPct < PULLER_PCT)
+        if (!view.Healer || view.HealerYd > FAR_YD || view.PullerPct < PULLER_PCT || view.PullerPct >= HEALTHY_PCT)
             return false;
         if (view.Waiting)
             return view.HealerYd > CLOSED_YD && view.WaitMs < WAIT_MS && view.WaitsMs + view.WaitMs < WAITS_MS;
@@ -76,7 +79,8 @@ namespace BotPullLead
         return view.HealerYd + std::max(0.0f, view.ApartYdS) * AHEAD_SEC > (view.Hurt ? LEAD_HURT_YD : LEAD_YD);
     }
 
-    constexpr bool SpendsSpeed(float healerYd) { return healerYd <= SPEED_YD; }
+    /// \a back: on the way back to the stand, where the healer is.
+    constexpr bool SpendsSpeed(float healerYd, bool back) { return back || healerYd <= SPEED_YD; }
 }
 
 #endif // TRINITYCORE_BOT_PULL_LEAD_H

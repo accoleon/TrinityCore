@@ -113,10 +113,20 @@ struct BotStageAction
     /// Group: `cleared <DungeonEncounter id>[,...]` - those bosses are done once the group is on the instance map; with a keystone of the map
     /// on a member, once the keystone run's clock runs.
     std::vector<uint32> Cleared;
-    /// Group: `pulls_done <n>` - the pulls of its keystone route up to number n are dead once the keystone run's clock runs (0: none).
+    /// Group: `pulls_done <n>` - the pulls of its keystone route up to number n are dead once the keystone run's clock runs (0: none),
+    /// after the bosses of `cleared`.
     uint32 PullsDone = 0;
     /// Group: `used <spawn id> ...` - with `pulls_done`: creature spawns the group has clicked by then (a gate's offerings), clicked once those pulls are dead.
     std::vector<uint64> Used;
+    /// Group: `cooldown <Name> <spell id> <seconds>` - with `pulls_done`: a spell of a member that comes ready only this long after the placement,
+    /// which makes every other one ready.
+    struct CooldownLeft
+    {
+        std::string Name;
+        uint32 SpellId = 0;
+        uint32 Seconds = 0;
+    };
+    std::vector<CooldownLeft> Cooldowns;
     /// Group: `worldstate <id> <value>` - a per-map world state set on the group's instance map once it is there.
     bool HasWorldState = false;
     int32 WorldStateId = 0;

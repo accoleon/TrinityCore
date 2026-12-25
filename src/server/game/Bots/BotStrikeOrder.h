@@ -62,6 +62,8 @@ namespace BotStrikeOrder
     /// A member that fought nothing for this long begins its order anew: the party wiped, or left the gather.
     constexpr uint32 GAP_MS = 6000;
 
+    /// So does one that strikes a creature which shields itself again and again (`Advance`'s \a renewsWard): every shield it lives to put up is as much
+    /// more to deal, and the players of the logs leave none behind.
     constexpr uint32 OVERTIME = 2;
 
     /// Moves \a progress to \a order at \a nowMs, anew at another gather or after `GAP_MS`; the ms since the last plan.
@@ -92,16 +94,16 @@ namespace BotStrikeOrder
 
     /// The kind the member strikes now, 0 for none: that of its step, for as long as the step lasts and longer while no kind of a later step
     /// \a lives. While none of that kind is \a near, the next kind that is. \a elapsedMs passed on the creature it strikes since the last plan, and that
-    /// one is alive (\a onLives).
+    /// one is alive (\a onLives) and shields itself again and again (\a renewsWard).
     inline uint32 Advance(Order const& order, Progress& progress, uint32 elapsedMs, bool onLives, std::function<bool(uint32)> const& lives,
-        std::function<bool(uint32)> const& near)
+        std::function<bool(uint32)> const& near, bool renewsWard = false)
     {
         std::vector<Step> const& steps = order.Steps;
         if (progress.At >= steps.size())
             return 0;
         progress.SpentMs += elapsedMs;
         Step const& now = steps[progress.At];
-        if (progress.SpentMs >= now.LastsMs * (now.ToDeath && onLives ? OVERTIME : 1) || !lives(now.Entry))
+        if (progress.SpentMs >= now.LastsMs * ((now.ToDeath || renewsWard) && onLives ? OVERTIME : 1) || !lives(now.Entry))
             for (std::size_t i = progress.At + 1; i < steps.size(); ++i)
                 if (lives(steps[i].Entry))
                 {

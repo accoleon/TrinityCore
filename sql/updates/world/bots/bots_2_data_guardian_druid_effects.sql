@@ -12,9 +12,13 @@ INSERT INTO `spell_proc` (`SpellId`, `SpellFamilyName`, `SpellFamilyMask0`, `Spe
 (1269617, 7, 2048, 64, 16, 1, 2, 0, 100, 0),
 (1278886, 0, 0, 0, 0, 1, 2, 9283, 0, 0);
 UPDATE `spell_proc` SET `SpellFamilyMask1`=256 WHERE `SpellId`=377210;
+-- 1301286 Gorestained Claws: the Mangle it raised spends it, as Gore 93622.
+DELETE FROM `spell_proc` WHERE `SpellId`=1301286;
+INSERT INTO `spell_proc` (`SpellId`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `Charges`) VALUES
+(1301286, 7, 0, 64, 16, 1, 2, 1027, 8, 1);
 
 DELETE FROM `spell_script_names` WHERE `spell_id` IN (1178, 8936, 102558, 192081, 197626, 203962, 204066, 372505, 393414, 425217, 1251407, 1269617, 1269658, 1278800, 1292031, 1301157, 1310213);
-DELETE FROM `spell_script_names` WHERE (`spell_id`, `ScriptName`) IN ((5487, 'spell_dru_persistence'), (5487, 'spell_dru_talent_effects'), (22842, 'spell_dru_frenzied_regeneration_guardian'), (50334, 'spell_dru_berserk_extension'), (77758, 'spell_dru_thrash_guardian_procs'), (164812, 'spell_dru_talent_effects'), (192090, 'spell_dru_thrash_bear_bleed'));
+DELETE FROM `spell_script_names` WHERE (`spell_id`, `ScriptName`) IN ((5487, 'spell_dru_persistence'), (5487, 'spell_dru_talent_effects'), (22842, 'spell_dru_frenzied_regeneration_guardian'), (50334, 'spell_dru_berserk_extension'), (50334, 'spell_dru_talent_effects'), (77758, 'spell_dru_thrash_guardian_procs'), (164812, 'spell_dru_talent_effects'), (192090, 'spell_dru_thrash_bear_bleed'));
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (1178, 'spell_dru_bear_form_melee_rage'),
 (5487, 'spell_dru_persistence'),
@@ -22,6 +26,7 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (8936, 'spell_dru_dream_guide_regrowth'),
 (22842, 'spell_dru_frenzied_regeneration_guardian'),
 (50334, 'spell_dru_berserk_extension'),
+(50334, 'spell_dru_talent_effects'),
 (77758, 'spell_dru_thrash_guardian_procs'),
 (102558, 'spell_dru_berserk'),
 (102558, 'spell_dru_berserk_extension'),

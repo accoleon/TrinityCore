@@ -1,0 +1,22 @@
+ad stand 44.2 end 125.0 | a minute: Keg Smash 14.1 Breath of Fire 14.1 Blackout Kick 7.4 Tiger Palm 8.9 | Keg Smash gaps over 9 s (length, from) [(10.2, 105.1)]
+   silent 78.6+2.7 reach 0/3 after [115181] {'run': 1}{'out_of_range': 2}
+   silent 108.1+3.4 reach 1/5 after [100780] {'run': 1}{'out_of_range': 1}
+   fillers (second, Keg Smash charges) [(55.0, 0), (63.0, 0)] | deaths before 125 s []
+ai stand 46.6 end 94.3 | a minute: Keg Smash 15.1 Breath of Fire 15.1 Blackout Kick 8.8 Tiger Palm 10.1 | Keg Smash gaps over 9 s (length, from) []
+   fillers (second, Keg Smash charges) [(56.6, 0)] | deaths before 125 s [(94.333, 'Keinuai'), (101.122, 'Drelbilaeai'), (102.94, 'Chavleikai'), (111.561, 'Vouteiglelai')]
+pooled over 128 s: Keg Smash 14.5 Breath of Fire 14.5 Blackout Kick 7.9 Tiger Palm 9.3 a minute; silent stretches 2; fillers with a charge 0
+deaths before second 200: key, route, second, bot, role; health removed in the last 5 s by the three largest sources (thousands); alive before the death
+ad 24460440 none
+ai 24460440 94.3 Keinuai tank [(' 124255', 1923, 10), ('melee 0', 1426, 38)]
+ai 24460440 101.1 Drelbilaeai healer [('melee 0', 979, 3), (' 1297699', 92, 1)]
+ai 24460440 102.9 Chavleikai dps [('melee 0', 863, 4)]
+ai 24460440 111.6 Vouteiglelai dps [('melee 0', 887, 2), (' 1297699', 112, 1), (' 1238440', 0, 1)]
+ab 23320902 none
+ag 23320902 none
+ah 23351536 117.6 Lelflelfloah dps [(' 1238439', 849, 5), (' 1292299', 2, 1)]
+ac 23351536 132.6 Lelflelfloac dps [(' 1238439', 852, 5)]
+ac 23351536 136.2 Shaebraethac dps [(' 1238439', 627, 4), (' 1238725', 158, 1), (' 1287955', 9, 4)]
+ac 23351536 171.8 Vloshormac healer [(' 1238439', 1361, 6), (' 1238725', 302, 2)]
+ac 23351536 189.6 Zorshosortac dps [(' 1238439', 315, 3), (' 1238725', 34, 1)]
+aj 24953478 none
+ae 24953478 none

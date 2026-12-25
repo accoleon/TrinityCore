@@ -517,7 +517,8 @@ namespace BotExternalPlan
                     }
                     Effect const* const effect = external.On(need->Target);
                     bool const answers = planned || (effect && effect->Answers);
-                    if (external.FullHeal && (!answers || member->HealthPct > config.FullHealPct))
+                    // What it does is not weighed for a member that nothing the timeline names kills: its health alone decides.
+                    if (external.FullHeal && ((effect && !answers) || member->HealthPct > config.FullHealPct))
                         continue;
                     // One that takes nothing off the hit (a school it does not cover) is kept.
                     if (effect && !answers && effect->AfterPct <= member->ProjectedPct + 1.0f)

@@ -24,6 +24,7 @@
 #include "BotMgr.h"
 #include "BotOrderEmit.h"
 #include "BotPerf.h"
+#include "BotPullApproachOrders.h"
 #include "BotPullChainOrders.h"
 #include "BotRecoveryOrders.h"
 #include "BotRotationMgr.h"
@@ -94,11 +95,12 @@ namespace
             && !carried.Row->GatherEntry && !carried.Row->DropEdge;
     }
 
-    /// Whether another order owns the feet of \a member: a gather's wait or draw, the shelter, the recovery, the whole party's circle.
-    bool OwnedElsewhere(Player* member)
+    /// Whether another order owns the feet of \a member: a gather's wait or draw, the shelter, the recovery, the whole party's circle. A wait point
+    /// gives way as the party gathers for a prison (\a musters): it would hold the member there, away from the others.
+    bool OwnedElsewhere(Player* member, bool musters)
     {
         return BotRecoveryOrders::Owns(member) || BotShelterOrders::Shelters(member) || BotPullChainOrders::Tagging(member)
-            || BotPullChainOrders::WaitsForDraw(member) || BotAI::PartyCircleOf(member);
+            || (!musters && BotPullChainOrders::WaitsForDraw(member)) || BotAI::PartyCircleOf(member);
     }
 
     Order* OpenOf(BotOrder::Board& board, ObjectGuid bot)
@@ -160,6 +162,8 @@ void BotPlaceOrders::PlanParty(BotInstanceController& controller, ObjectGuid gro
     auto const* const run = controller.FindRun(groupGuid);
     BotPlacePlan::Config const config;
     BotPlacePlan::Party plan;
+    int32 const musterMs = BotPullApproachOrders::MusterMs(players.front());
+    plan.MusterInSec = musterMs < 0 ? -1.0f : float(musterMs) / 1000.0f;
     std::vector<std::vector<BotHazard::Hazard>> seen(players.size());
     std::vector<BotAIDetail::VictimHold> holds(players.size());
     Player* healer = nullptr;
@@ -180,7 +184,7 @@ void BotPlaceOrders::PlanParty(BotInstanceController& controller, ObjectGuid gro
         member.CombatReach = player->GetCombatReach();
         member.CanMove = !player->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_ROOT | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING);
         member.Asks = player == asker && need == Need::Hazard;
-        member.Ordered = sBotMgr->IsBotLoggedIn(player->GetGUID()) && player->IsInCombat() && (player == asker || !OwnedElsewhere(player));
+        member.Ordered = sBotMgr->IsBotLoggedIn(player->GetGUID()) && player->IsInCombat() && (player == asker || !OwnedElsewhere(player, musterMs >= 0));
         if (Order const* const order = OpenOf(board, member.Guid))
         {
             member.HasGoal = true;
@@ -304,7 +308,11 @@ void BotPlaceOrders::PlanParty(BotInstanceController& controller, ObjectGuid gro
     {
         Player* const player = players[index];
         float z = 0.0f;
-        if (BotHazard::WalkMeetsWanderer(player, seen[index], x, y) || !BotAIDetail::EscapeSpotUsable(player, holds[index], x, y, z, nullptr, &pathYd))
+        // A place beside the anchor of a muster is not bound to the member's victim.
+        std::size_t const anchor = plan.MusterInSec >= 0.0f ? BotPlacePlan::MusterAnchor(plan) : players.size();
+        bool const musters = anchor < players.size() && players[anchor]->GetExactDist2d(x, y) <= config.MusterYd;
+        if (BotHazard::WalkMeetsWanderer(player, seen[index], x, y)
+            || !BotAIDetail::EscapeSpotUsable(player, musters ? BotAIDetail::VictimHold() : holds[index], x, y, z, nullptr, &pathYd))
             return false;
         Player const* const partner = player == healer ? tank : healer;
         if (partner && partner != player && !partner->IsWithinLOS(x, y, z + PLACE_EYE_YD))
@@ -335,7 +343,7 @@ void BotPlaceOrders::PlanParty(BotInstanceController& controller, ObjectGuid gro
         position.ToleranceYd = PLACE_TOLERANCE_YD;
         position.TravelYd = place.WalkYd;
         position.Late = place.Late;
-        position.DeadlineMs = now + (place.DueSec >= 0.0f ? uint32(place.DueSec * 1000.0f)
+        position.DeadlineMs = now + (place.Why == Need::Muster ? uint32(musterMs) : place.DueSec >= 0.0f ? uint32(place.DueSec * 1000.0f)
             : uint32(place.WalkYd / std::max(1.0f, plan.Members[place.Member].Speed) * 1000.0f) + PLACE_SLACK_MS);
         float nearest = -1.0f;
         for (Player const* const mate : players)
@@ -375,6 +383,14 @@ void BotPlaceOrders::Plan(BotInstanceController& controller, InstanceMap* map)
         {
             if (age > PLACE_UNASKED_MS)
                 Close(board, order, OrderState::Cancelled, Reason::NeedGone, now);
+        }
+        else if (need == BotPlacePlan::NeedName(Need::Muster))
+        {
+            // It holds until the cast has landed: that cast's next one is far off then.
+            if (BotPullApproachOrders::MusterMs(member) < 0)
+                Close(board, order, there ? OrderState::Landed : OrderState::Missed, there ? Reason::None : Reason::Range, now);
+            else if (there && order.State != OrderState::Fired)
+                Close(board, order, OrderState::Fired, Reason::None, now);
         }
         else if (need == "carried")
         {
@@ -435,7 +451,7 @@ namespace
         answer.PathYd = std::max(order.Position.TravelYd, bot->GetExactDist2d(order.Position.X, order.Position.Y));
         answer.Late = order.Position.Late;
         std::string const need = order.Position.Need;
-        for (Need const one : { Need::Hazard, Need::Carried, Need::Apart, Need::Reach })
+        for (Need const one : { Need::Hazard, Need::Carried, Need::Apart, Need::Muster, Need::Reach })
             if (need == BotPlacePlan::NeedName(one))
                 answer.Need = one;
     }
@@ -517,10 +533,11 @@ BotPlaceOrders::Answer BotPlaceOrders::Standing(Player* bot, BotHazard::EscapeQu
     if (!order)
         return answer;
     std::string const need = order->Position.Need;
-    if (need != BotPlacePlan::NeedName(Need::Apart) && need != BotPlacePlan::NeedName(Need::Reach))
+    bool const musters = need == BotPlacePlan::NeedName(Need::Muster);
+    if (need != BotPlacePlan::NeedName(Need::Apart) && need != BotPlacePlan::NeedName(Need::Reach) && !musters)
         return answer;
     uint32 const now = getMSTime();
-    if (OwnedElsewhere(bot) || !StillGood(query, order->Position.X, order->Position.Y))
+    if (OwnedElsewhere(bot, musters) || !StillGood(query, order->Position.X, order->Position.Y))
         Close(board, *order, OrderState::Cancelled, Reason::Hazard, now);
     else
         TakeUp(board, *order, bot, now, answer);

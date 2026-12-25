@@ -1,0 +1,136 @@
+
+# 24953478 log stand 23 keys [('aa', 28), ('ae', 25), ('am', 33), ('ai', 24)]
+Druid-Guardian       log    500 ours [609, 580, 727, 533] median   594 ratio 1.19 worst 1.07 | nf-window [817, 763, 808] median 808 | nk [753, 749, 699]
+Paladin-Holy         log    213 ours [175, 252, 282, 296] median   267 ratio 1.25 worst 0.82 | nf-window [303, 254, 283] median 283 | nk [255, 292, 210]
+Rogue-Subtlety       log   1353 ours [1088, 1043, 1073, 901] median  1058 ratio 0.78 worst 0.67 | nf-window [1287, 1246, 1083] median 1246 | nk [1276, 1167, 929]
+Shaman-Enhancement   log   1289 ours [1321, 1277, 1134, 1504] median  1299 ratio 1.01 worst 0.88 | nf-window [744, 727, 822] median 744 | nk [1282, 1075, 1180]
+Warrior-Arms         log    703 ours [515, 698, 671, 646] median   659 ratio 0.94 worst 0.73 | nf-window [447, 744, 736] median 736 | nk [756, 663, 643]
+
+Druid-Guardian: spell | log k/s hits nc tgt crit | whole log nc tgt | ours k/s hits nc tgt crit | nc and tgt over log
+Thrash                          291.1   505   24.4  3.1  34 |   22.0  3.0 | 345.2   548   26.6  3.5  40 | 1.09 1.11 ok
+Moonfire                        114.0   562    8.6  1.6  37 |    8.4  1.6 | 117.6   565    8.7  1.7  41 | 1.02 1.07 ok
+Mangle                           19.7    20   42.7  2.0  30 |   33.7  1.7 |  54.6    42   47.9  2.9  44 | 1.12 1.47 ok
+Rampant Thorn                    18.2   345    2.4  5.6  34 |    2.4  4.0 |  23.1   388    2.5  5.7  42 | 1.04 1.03 
+Lunar Beam                       18.5    64   14.1  2.9  25 |   12.7  2.2 |  18.2    60   14.5  2.7  29 | 1.03 0.93 
+Vicious Brambles                  4.0    51    4.7  1.2   0 |    5.7  1.3 |  17.4    96   10.8  1.6   0 | 2.31 1.36 
+
+
+Paladin-Holy: spell | log k/s hits nc tgt crit | whole log nc tgt | ours k/s hits nc tgt crit | nc and tgt over log
+Shield of the Righteous          63.3   106   24.8 10.6  40 |   23.1  5.6 |  70.1   107   26.8 11.3  44 | 1.08 1.06 ok
+Forge's Reckoning                43.8    59   32.1 11.8  34 |   33.3  6.6 |  66.9    88   29.6 11.3  53 | 0.92 0.96 ok
+Sacred Weapon                    27.0   121    8.9 12.1  47 |   10.2  5.5 |  50.5   241    8.7 10.6  42 | 0.98 0.87 ok
+Consecration                     27.9  1585    0.7  7.9  41 |    0.7  5.8 |  25.7  1420    0.8 11.0  39 | 1.04 1.38 ok
+Hammer of Wrath                   6.3     4   56.5  1.0  50 |   54.7  1.0 |   7.6     4   55.3  1.0  75 | 1.01 1.00 
+Shining Righteousness             6.4    10   31.8  1.0  30 |   27.5  1.0 |   6.4    10   31.7  1.0  26 | 1.00 1.00 
+Divine Guidance                  10.1   104    3.7 10.4  41 |    8.2  6.2 |   5.4    65    3.7 10.8  44 | 0.99 1.04 
+Lesser Weapon                     7.7    24   13.8  1.0  38 |   12.7  1.0 |   5.2    14   14.5  1.0  46 | 1.05 1.02 
+Void Eruption                     4.9    53    4.2 10.6  34 |    3.8  6.0 |   3.6    42    3.6 10.4  39 | 0.86 0.98 
+Judgment                          6.5     7   31.4  1.0  57 |   29.5  1.0 |   3.4     2   36.2  1.0  90 | 1.16 1.00 
+Acidbrood Scourge                 4.7    40    4.8 10.0  48 |    5.0  5.8 |   3.0    25    5.3  8.3  32 | 1.09 0.83 
+
+
+Shaman-Enhancement: spell | log k/s hits nc tgt crit | whole log nc tgt | ours k/s hits nc tgt crit | nc and tgt over log
+Chain Lightning                 264.1   125   73.2  5.0  52 |   56.4  4.2 | 271.2   156   55.8  5.0  58 | 0.76 0.99 ok
+Lightning Rod                   238.3   262   54.6  5.6   0 |   31.7  3.3 | 255.0   390   39.3  6.0   0 | 0.72 1.07 ok
+Tempest                         187.5    87   76.9  9.7  51 |   77.2  6.2 | 173.5    87   64.1 10.9  62 | 0.83 1.12 ok
+Crash Lightning                 126.7   221   21.4  5.8  51 |   16.6  3.9 | 130.8   197   23.5  5.5  58 | 1.10 0.95 ok
+Crash Lightning (Unleashed)     114.3   193   23.3  9.7  40 |   20.3  5.1 |  96.8   150   20.8  7.2  58 | 0.89 0.74 ok
+Doom Winds                      105.9   248   15.9 11.3  44 |   15.1  7.0 |  87.6   134   21.0 12.2  60 | 1.32 1.08 ok
+Chain Lightning (Ride the Ligh   72.3   155   16.1  4.7  46 |   13.3  3.8 |  66.1   128   16.5  4.7  57 | 1.02 1.01 ok
+Fire Nova                        22.7    48   21.1  6.0  27 |   18.1  4.2 |  51.4    96   18.6  5.0  49 | 0.88 0.84 
+Voltaic Blaze                    22.3    19    0.0  4.8 100 |    0.0  3.8 |  34.2    28    0.0  5.3 100 | 0.00 1.11 
+
+
+# 23351536 log stand 26 keys [('ab', 18), ('af', 18), ('aj', 18), ('an', 20)]
+Druid-Guardian       log    861 ours [880, 846, 1016, 894] median   887 ratio 1.03 worst 0.98 | nf-window [1089, 1282, 1066] median 1089 | nk [988, 1089, 896]
+Mage-Arcane          log   1218 ours [787, 1189, 805, 818] median   811 ratio 0.67 worst 0.65 | nf-window [464, 956, 878] median 878 | nk [1043, 894, 645]
+Rogue-Subtlety       log   1589 ours [1571, 1469, 1436, 1323] median  1452 ratio 0.91 worst 0.83 | nf-window [1604, 920, 1423] median 1423 | nk [1255, 1498, 813]
+Shaman-Restoration   log    175 ours [122, 100, 79, 73] median    90 ratio 0.51 worst 0.42 | nf-window [83, 116, 72] median 83 | nk [79, 94, 89]
+Warrior-Arms         log    853 ours [1083, 1012, 1071, 1007] median  1042 ratio 1.22 worst 1.18 | nf-window [933, 912, 982] median 933 | nk [972, 1057, 730]
+
+Druid-Guardian: spell | log k/s hits nc tgt crit | whole log nc tgt | ours k/s hits nc tgt crit | nc and tgt over log
+Thrash                          547.9   779   27.6  4.9  46 |   22.9  3.4 | 547.7   820   28.0  5.0  41 | 1.02 1.02 ok
+Moonfire                        145.0   645    8.6  1.7  46 |    8.0  1.5 | 157.8   767    8.6  1.8  42 | 1.01 1.07 ok
+Mangle                           32.9    37   34.5  2.5  43 |   35.6  1.9 |  67.7    46   55.4  2.7  46 | 1.61 1.09 OUT
+Rampant Thorn                    32.6   500    2.6  5.7  45 |    2.4  4.6 |  29.5   482    2.5  5.9  43 | 0.97 1.02 
+Vicious Brambles                 10.8   127    5.1  1.7   0 |    6.3  1.4 |  23.4   130   10.8  1.6   0 | 2.11 0.96 
+Lunar Beam                       34.8   119   13.0  3.4  37 |   12.6  2.6 |  23.0    88   12.2  2.9  33 | 0.94 0.85 
+
+
+# 24460440 log stand 29 keys [('ao', 37), ('ak', 42), ('ac', 35), ('ag', 38)]
+Mage-Arcane          log    840 ours [416, 960, 251, 1012] median   688 ratio 0.82 worst 0.30 | nf-window [440, 589, 453] median 453 | nk [1085, 866]
+Monk-Brewmaster      log    382 ours [352, 435, 421, 439] median   428 ratio 1.12 worst 0.92 | nf-window [437, 494, 454] median 454 | nk [512, 512]
+Paladin-Holy         log     99 ours [70, 186, 86, 69] median    78 ratio 0.79 worst 0.70 | nf-window [105, 155, 98] median 105 | nk [274, 270]
+Rogue-Subtlety       log   1143 ours [766, 1169, 907, 958] median   932 ratio 0.82 worst 0.67 | nf-window [1199, 756, 849] median 849 | nk [1205, 931]
+Warlock-Demonology   log    885 ours [1038, 1126, 598, 1120] median  1079 ratio 1.22 worst 0.68 | nf-window [1483, 1820, 1619] median 1619 | nk [917, 1072]
+
+Monk-Brewmaster: spell | log k/s hits nc tgt crit | whole log nc tgt | ours k/s hits nc tgt crit | nc and tgt over log
+Overwhelming Force               39.6   124   19.1  7.3   0 |   17.7  4.3 |  93.6   344   16.3 12.8   0 | 0.85 1.75 ok
+Harmonic Surge                   50.6    97   18.2 13.9  44 |   20.8  6.6 |  57.3   106   21.5 13.3  51 | 1.18 0.96 ok
+Tiger Palm                       23.9     8  117.1  1.0  50 |   88.5  1.0 |  38.1    15   92.0  1.0  50 | 0.79 1.00 ok
+Special Delivery                 16.1    86    7.3 10.8  48 |    6.7  6.7 |  30.0   164    7.1 11.9  47 | 0.97 1.11 ok
+Keg Smash                        38.0   132   10.4 10.2  48 |   12.6  5.8 |  25.2   103    9.7 11.5  50 | 0.93 1.13 ok
+Blackout Kick                    18.5    27   28.4  3.0  37 |   25.9  2.4 |  25.2    36   27.5  3.0  50 | 0.97 0.99 ok
+Breath of Fire                   28.4   455    2.6  3.8  50 |    2.7  3.1 |  23.5   435    2.0  4.6  49 | 0.78 1.21 ok
+Aflame                           38.3   772    1.9  7.8  50 |    1.7  5.4 |  21.2   434    1.9 13.2  49 | 0.99 1.69 ok
+Chi Burst                        10.0    14   36.0  4.7  29 |   47.1  3.4 |  16.8    18   36.0 14.2  52 | 1.00 3.04 
+Dragonfire Brew                  20.9   283    3.0 11.8  42 |    2.8  6.4 |  14.2   180    3.0 12.2  50 | 1.01 1.03 
+Coalescence                      27.7   586    2.8  2.4   0 |    2.9  1.9 |  11.7   322    2.2  5.0   0 | 0.77 2.04 
+Empty Barrel                     20.1    24   33.2  1.3  54 |   29.4  1.2 |  11.5    16   30.1  1.0  45 | 0.91 0.75 
+Stomp                            21.5    86    9.8 14.3  47 |    9.1  8.7 |  11.3    45    9.7 13.9  51 | 1.00 0.97 
+Aspect of Harmony                 2.0   101    1.2  1.6   0 |    2.8  2.4 |  10.8   274    2.4  4.9   0 | 1.99 3.16 
+Touch of Death                    7.5     1  450.5  1.0   0 |  748.6  1.0 |  10.1     1  606.7  1.0   0 | 0.81 1.00 
+
+
+Paladin-Holy: spell | log k/s hits nc tgt crit | whole log nc tgt | ours k/s hits nc tgt crit | nc and tgt over log
+Sacred Weapon                    23.4   122    8.1 12.2  42 |    8.9  6.3 |  30.3   181    7.1 12.7  37 | 0.88 1.04 ok
+Consecration                     14.0   834    0.7 10.0  37 |    0.6  5.8 |  20.0  1323    0.7 12.2  35 | 0.90 1.22 ok
+Shield of the Righteous          14.0    22   26.1 11.0  45 |   22.6  4.7 |  14.2    25   23.6 10.1  39 | 0.90 0.92 ok
+Forge's Reckoning                21.9    21   36.0 10.5  71 |   31.4  8.8 |  10.8    15   29.9 10.0  47 | 0.83 0.95 ok
+Divine Guidance                   6.5    31    9.3 10.3  45 |   10.8  5.1 |   6.5    74    3.8 13.0  37 | 0.41 1.25 OUT
+Void Eruption                     4.5    51    3.5 12.8  47 |    3.6  6.1 |   5.7    74    3.4 13.0  33 | 0.98 1.02 ok
+Judgment                          1.9     2   26.8  1.0  50 |   27.5  1.0 |   4.2     4   30.0  1.0  59 | 1.09 1.00 
+Hammer of Wrath                   4.2     2   67.6  1.0  50 |   60.7  1.0 |   3.5     2    0.0  1.0 100 | 0.00 1.00 
+Lesser Weapon                     6.1    17   14.4  1.0  47 |   11.6  1.0 |   3.2    11   12.7  1.0  37 | 0.88 1.02 
+Shining Righteousness             1.6     2   33.4  1.0  50 |   26.1  1.0 |   2.2     2   27.3  1.0  80 | 1.05 1.00 
+
+
+Warlock-Demonology: spell | log k/s hits nc tgt crit | whole log nc tgt | ours k/s hits nc tgt crit | nc and tgt over log
+Mind Sear                         0.0     0    0.0  0.0   0 |   22.1  6.8 | 177.7   259   29.0 13.6  41 | 1.31 2.01 ok
+Burning Cleave                  180.4   253   23.1 14.1  49 |   31.1  7.4 | 154.4   207   31.1 14.1  45 | 1.35 1.00 ok
+Isolated Implosion               73.6    71   35.6 11.8  48 |   34.9  6.0 |  77.3    76   39.3 13.2  39 | 1.11 1.11 ok
+Fel Firebolt                     70.7   415    5.2  1.5  62 |    4.2  1.2 |  64.5   421    5.7  1.3  55 | 1.10 0.88 ok
+Hand of Gul'dan                  58.0   159   12.7 13.2  51 |   12.1  6.4 |  63.4   182   13.2 13.2  41 | 1.04 1.00 ok
+Implosion                        20.8    67   11.6 13.4  45 |   10.4  6.2 |  47.4   155   11.6 11.9  42 | 1.00 0.89 
+Wicked Cleave                    37.8    15   96.5 15.0  67 |   85.4  7.1 |  45.3    20   85.8 13.5  41 | 0.89 0.90 
+Blaze                            64.0    92   29.7 13.1  38 |   30.3  7.6 |  42.0    41   43.9 13.8  38 | 1.48 1.05 
+Shadow Nova                       0.0     0    0.0  0.0   0 |   30.5  7.8 |  39.4    62   26.9 13.8  40 | 0.88 1.77 
+Ruination                        32.5    13  103.3 13.0  38 |  100.8  6.4 |  34.3    10  127.0 13.0  46 | 1.23 1.00 
+Soul Barrage                     88.8   160   20.8  2.9  52 |   18.9  2.1 |  33.2    67   22.1  4.6  35 | 1.06 1.61 
+Dreadbite                        54.1   291    5.3 13.9  60 |    7.4  7.2 |  32.8   188    7.3 11.1  41 | 1.37 0.80 
+Eye Explosion                    31.9    42   27.8 14.0  45 |   22.7  6.2 |  27.0    43   23.2 13.3  41 | 0.84 0.95 
+Chaos Salvo                      28.8   397    2.7 11.7  44 |    2.8  5.7 |  23.7   268    3.5 13.4  40 | 1.30 1.15 
+Felseeker                        24.6    56   16.1 14.0  48 |   14.6  6.4 |  22.9    40   23.7 13.3  36 | 1.47 0.95 
+Blighted Maw                     28.6   291    5.9 13.9   0 |    7.2  7.2 |  16.4   188    5.2 11.1   0 | 0.89 0.80 
+Greater Felbolt                  26.7    10   64.5  1.0  70 |   83.7  1.0 |  12.1     7   70.6  1.0  52 | 1.10 1.00 
+
+
+# 23320902 log stand 33 keys [('ah', 31), ('ad', 30), ('al', 28), ('ap', 33)]
+Druid-Guardian       log    647 ours [825, 694, 773, 717] median   745 ratio 1.15 worst 1.07 | nf-window [1047, 739, 868] median 868 | nk [875, 373]
+Mage-Arcane          log   1064 ours [893, 726, 665, 999] median   809 ratio 0.76 worst 0.62 | nf-window [803, 439, 785] median 785 | nk [379, 718]
+Priest-Holy          log     58 ours [15, 12, 8, 4] median    10 ratio 0.17 worst 0.06 | nf-window [23, 6, 0] median 6 | nk [11, 3]
+Rogue-Subtlety       log   1462 ours [1209, 1204, 1062, 1067] median  1136 ratio 0.78 worst 0.73 | nf-window [1184, 1220, 1138] median 1184 | nk [1065, 1092]
+Warrior-Arms         log    878 ours [249, 982, 611, 709] median   660 ratio 0.75 worst 0.28 | nf-window [915, 727, 854] median 854 | nk [571, 220]
+
+Druid-Guardian: spell | log k/s hits nc tgt crit | whole log nc tgt | ours k/s hits nc tgt crit | nc and tgt over log
+Thrash                          408.5   759   26.3  4.2  23 |   23.8  3.3 | 452.0   784   28.0  4.4  23 | 1.07 1.05 ok
+Moonfire                        117.8   646    9.0  1.9  24 |    8.6  1.5 | 133.7   704    9.1  1.8  24 | 1.01 0.93 ok
+Mangle                           24.8    31   38.5  2.1  19 |   32.1  1.6 |  51.6    50   47.5  2.6  24 | 1.24 1.25 ok
+Lunar Beam                       19.4    83   12.0  2.4  22 |   12.2  2.1 |  29.7   114   13.3  2.8  21 | 1.10 1.17 
+Rampant Thorn                    23.5   483    2.4  5.8  21 |    2.4  4.2 |  23.4   454    2.5  5.8  24 | 1.03 1.01 
+Vicious Brambles                  8.8   108    4.9  1.9   0 |    5.4  1.3 |  18.2   136    8.0  1.7   0 | 1.64 0.90 
+
+deaths to second 120 nf-window keys 12 sum 6 [('af', 2), ('ab', 2), ('ah', 2)]
+deaths to second 130 nf-window keys 12 sum 6 [('af', 2), ('ab', 2), ('ah', 2)]
+deaths to second 120 this set keys 16 sum 28 [('ao', 5), ('aa', 1), ('ah', 1), ('ak', 5), ('al', 1), ('ai', 1), ('ac', 8), ('ap', 3), ('ag', 3)]
+deaths to second 130 this set keys 16 sum 32 [('ao', 5), ('aa', 1), ('ah', 1), ('ad', 4), ('ak', 5), ('al', 1), ('ai', 1), ('ac', 8), ('ap', 3), ('ag', 3)]

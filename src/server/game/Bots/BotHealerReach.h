@@ -44,6 +44,15 @@ namespace BotHealerReach
         return gatherStand ? std::min(healRange, stackYd + STACK_SLACK_YD) : stackYd;
     }
 
+    /// How near the tank a party's ranged damage dealer stands at a gather's stand, and how far off a stand it holds may come to lie: one on its own
+    /// is out of the healer's and the others' reach when a creature holds it or turns on it.
+    constexpr float DEALER_STACK_YD = 15.0f;
+    constexpr float DEALER_LEAVE_YD = 22.0f;
+    /// The same for ranged members and the healer beside a creature that imprisons members and strikes round itself: the party stands together between two
+    /// prisons, and leaves the strike's area together.
+    constexpr float JAIL_STACK_YD = 9.0f;
+    constexpr float JAIL_LEAVE_YD = 14.0f;
+
     /// A member whose auras leave it no more than this much of its health dies of them.
     constexpr float DYING_PCT = 10.0f;
 

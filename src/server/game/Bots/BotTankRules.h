@@ -88,6 +88,9 @@ namespace BotTankRules
             return DrawWith::Strike;
         return choice.FromAfar || !choice.HasStrike || choice.StrikeAway ? DrawWith::Tool : DrawWith::None;
     }
+    /// Whether a puller at the range of a taunt that is back in \a remainingSec walks on to the creature: its strike or its body draws it sooner.
+    constexpr float DRAW_WAIT_SEC = 0.5f;
+    constexpr bool WalksOnForDraw(float remainingSec) { return remainingSec > DRAW_WAIT_SEC; }
     /// Whether the puller runs on into the pack it drew: its area strikes meet the pack's other creatures there. One without an area strike for
     /// the walk (\a hasSweep) would stand among creatures it holds no threat on: it stays at the range of its strike.
     constexpr bool RunsIn(DrawWith with, bool fromAfar, bool hasSweep) { return !fromAfar && hasSweep && (with == DrawWith::Area || with == DrawWith::Strike); }
@@ -125,9 +128,14 @@ namespace BotTankRules
         bool InSight = false;
         bool Ready = false;         // the taunt or a pull is ready
         uint32 LooseMs = 0;         // since the puller works on it
+        float MemberPct = 0.0f;     // the health of the member it attacks, who comes along behind the puller (0: that member stays behind)
     };
+    /// A member with this much health brings the creature along: the puller strikes it from the walk and never turns back.
+    constexpr float TAKE_BACK_MEMBER_PCT = 60.0f;
     constexpr TakeBack TakesBack(LooseCreature const& loose)
     {
+        if (loose.MemberPct >= TAKE_BACK_MEMBER_PCT)
+            return TakeBack::Runs;
         if (!loose.InSight || loose.Yd > loose.ReachYd)
             return TakeBack::Turns;
         return loose.LooseMs < (loose.Ready ? TAKE_BACK_RUN_MS : TAKE_BACK_STRIKE_MS) ? TakeBack::Runs : TakeBack::Turns;

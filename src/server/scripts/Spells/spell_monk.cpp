@@ -38,6 +38,7 @@
 #include "Spell.h"
 #include "SpellHistory.h"
 #include "SpellAuraEffects.h"
+#include "SpellDamageRules.h"
 #include "BrewmasterHealRules.h"
 #include "FlurryStrikeRules.h"
 #include <unordered_set>
@@ -2895,6 +2896,7 @@ class spell_monk_celestial_fortune : public AuraScript
 };
 
 // 450508 - Aspect of Harmony (spell_proc: the monk's damage and healing at hit, triggered spells included)
+// A Brewmaster's own strikes and heals and Harmonic Surge count, what they trigger and periodic effects do not.
 // Fills the vitality pool with EFFECT_0 (Brewmaster) or EFFECT_1 percent of damage dealt and EFFECT_2/EFFECT_3 percent of
 // effective healing; Way of a Thousand Strikes 450965 adds EFFECT_0 percent for Blackout Kick, Tiger Palm and Rising Sun Kick,
 // Coalescence 450529 EFFECT_2 percent for all. While 450711 is up each hit draws EFFECT_5 percent of its damage from the pool
@@ -2928,6 +2930,9 @@ class spell_monk_aspect_of_harmony : public AuraScript
         SpellInfo const* spell = eventInfo.GetSpellInfo();
         uint32 const spellId = spell ? spell->Id : 0;
         if (IsOwnResidual(spellId))
+            return;
+        Spell const* cast = eventInfo.GetProcSpell();
+        if (brewmaster && !SpellDamageRules::FillsVitality(cast != nullptr, cast && cast->IsTriggered(), spellId == SPELL_MONK_HARMONIC_SURGE_DAMAGE, !spell))
             return;
 
         SpellEffectValue amount = 0.0;
@@ -3343,14 +3348,22 @@ class spell_monk_special_delivery_toss : public SpellScript
 };
 
 // 386937 - Anvil and Stave (spell_proc: a dodge or a miss taken)
-// Each proc reduces the Brews' cooldowns by EFFECT_0 tenths of a second. The tooltip's per-attacker reduction (EFFECT_1,
-// EFFECT_2) is not applied, as SimulationCraft's monk_t::assess_damage: a Brewmaster's Purifying Brew rate against a large
-// pack in the Warcraft Logs reference is reached only with the full reduction per dodge.
+// Each proc reduces the Brews' cooldowns by EFFECT_0 tenths of a second, cut by EFFECT_1 percent for each attacker beyond the first
+// (EFFECT_2 at most). Purifying Brew's recharge follows haste, which gives the logged rate without more from the dodges.
 class spell_monk_anvil_and_stave : public AuraScript
 {
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_2 } });
+    }
+
     void HandleProc(AuraEffect* aurEff, ProcEventInfo& /*eventInfo*/)
     {
-        ReduceBrewCooldowns(GetTarget(), aurEff->GetAmount() / 10.0, GetId());
+        Unit* monk = GetTarget();
+        AuraEffect const* cut = GetEffect(EFFECT_1);
+        AuraEffect const* maxCuts = GetEffect(EFFECT_2);
+        ReduceBrewCooldowns(monk, SpellDamageRules::AvoidedAttackBrewSeconds(float(aurEff->GetAmount()) / 10.0f, cut ? float(cut->GetAmount()) : 0.0f,
+            uint32(monk->getAttackers().size()), maxCuts ? uint32(maxCuts->GetAmount()) : 0), GetId());
     }
 
     void Register() override

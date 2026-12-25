@@ -71,3 +71,33 @@ TEST_CASE("Implosion explodes only the imps among the demons it picks", "[SpellD
     CHECK(ImpsPicked(2, 3, 6, last) == 2);
     CHECK(ImpsPicked(0, 5, 6, first) == 0);
 }
+
+TEST_CASE("Fury of Elune strikes the enemy it follows in full and the others by the square root of their number", "[SpellDamageRules]")
+{
+    CHECK(BeamTargetMultiplier(true, 1) == 1.0f);
+    CHECK(BeamTargetMultiplier(true, 13) == 1.0f);
+    CHECK(BeamTargetMultiplier(false, 1) == 1.0f);
+    CHECK(BeamTargetMultiplier(false, 4) == Catch::Approx(0.5f));
+    CHECK(BeamTargetMultiplier(false, 12) == Catch::Approx(0.2887f).epsilon(0.001));
+}
+
+TEST_CASE("Anvil and Stave gives less for each attacker beyond the first", "[SpellDamageRules]")
+{
+    CHECK(AvoidedAttackBrewSeconds(0.5f, 50.0f, 0, 5) == Catch::Approx(0.5f));
+    CHECK(AvoidedAttackBrewSeconds(0.5f, 50.0f, 1, 5) == Catch::Approx(0.5f));
+    CHECK(AvoidedAttackBrewSeconds(0.5f, 50.0f, 2, 5) == Catch::Approx(0.25f));
+    CHECK(AvoidedAttackBrewSeconds(0.5f, 50.0f, 6, 5) == Catch::Approx(0.015625f));
+    CHECK(AvoidedAttackBrewSeconds(0.5f, 50.0f, 15, 5) == Catch::Approx(0.015625f));
+}
+
+TEST_CASE("Aspect of Harmony is filled by the monk's own strikes", "[SpellDamageRules]")
+{
+    CHECK(FillsVitality(true, false, false, false));
+    CHECK(FillsVitality(false, false, false, true));
+    // Harmonic Surge follows a strike and counts
+    CHECK(FillsVitality(true, true, true, false));
+    // Overwhelming Force, Special Delivery
+    CHECK_FALSE(FillsVitality(true, true, false, false));
+    // a periodic effect
+    CHECK_FALSE(FillsVitality(false, false, false, false));
+}

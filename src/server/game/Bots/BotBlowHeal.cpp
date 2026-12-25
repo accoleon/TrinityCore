@@ -128,6 +128,20 @@ namespace BotBlowHeal
         return best;
     }
 
+    bool DispelFirst(float lossPoints, Heal const& heal, std::vector<float> const& shorts, std::vector<uint32> const& landMs, Config const& config)
+    {
+        float gives = 0.0f;
+        for (std::size_t i = 0; i < shorts.size() && i < heal.Amounts.size(); ++i)
+        {
+            if (shorts[i] <= 0.0f || heal.Amounts[i] <= 0.0f)
+                continue;
+            gives += std::min(shorts[i], heal.Amounts[i]);
+            if (heal.Amounts[i] >= shorts[i] && landMs[i] >= heal.CastMs + config.LandSlackMs && landMs[i] < config.GcdMs + heal.CastMs + config.LandSlackMs)
+                return false;
+        }
+        return lossPoints > gives;
+    }
+
     bool DropsCast(std::vector<float> const& shorts, std::vector<float> const& amounts, uint32 castLeftMs, uint32 fastestMs, uint32 landMs,
         Config const& config)
     {

@@ -212,3 +212,36 @@ TEST_CASE("BotPullJail: a jailer left over from a fight walked on from does not 
     view.UnderWay = true;
     CHECK(Decide(view) == Wait::None);
 }
+
+TEST_CASE("BotPullJail: the party gathers for a prison, not while a strike runs or comes first", "[bots][pulljail]")
+{
+    CHECK(Musters(5000, 13000, false));
+    CHECK(Musters(0, 9000, false));
+    CHECK(Musters(5000, -1, false));
+    CHECK_FALSE(Musters(MUSTER_LEAD_MS + 1, 17000, false));
+    CHECK_FALSE(Musters(-1, 8000, false));
+    // The strike lands first, or is under way: the party leaves its area.
+    CHECK_FALSE(Musters(5000, 4000, false));
+    CHECK_FALSE(Musters(2000, 3000, true));
+    CHECK_FALSE(Musters(18000, 3000, true));
+}
+
+TEST_CASE("BotPullJail: the way out of a strike begins while it leaves the time to walk", "[bots][pulljail]")
+{
+    // Ten yards are 1.4 s and one to spare.
+    CHECK(LeavesNow(2400, 10000, 10.0f, 7.0f));
+    CHECK_FALSE(LeavesNow(2600, 10000, 10.0f, 7.0f));
+    CHECK(LeavesNow(12000, 2400, 10.0f, 7.0f));
+}
+
+TEST_CASE("BotPullJail: no next pull while a jailer fights, and a prison is struck during a draw", "[bots][pulljail]")
+{
+    CHECK_FALSE(DrawsNext(true));
+    CHECK(DrawsNext(false));
+
+    // The prison lies too far from the gather's wait point for any other creature there.
+    CHECK(StrikesInDraw(true, false));
+    CHECK(StrikesInDraw(true, true));
+    CHECK_FALSE(StrikesInDraw(false, false));
+    CHECK(StrikesInDraw(false, true));
+}

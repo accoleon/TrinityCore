@@ -934,7 +934,9 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
     MotionMaster* const motion = me->GetMotionMaster();
     bool const chasing = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE;
 
-    CombatPosture const posture = ResolveCombatPosture(me);
+    // A healer that fights in melee stands like the others while a jailer's strike runs.
+    CombatPosture const posture = IsMeleeHealer(me) && me->GetMap()->IsDungeon() && BotPullApproachOrders::KeepsClearOf(me) ? CombatPosture::Healer
+        : ResolveCombatPosture(me);
 
     // The band the posture holds. Melee is the game's own melee range and nothing
     // else: a fixed yardage is wrong for a big model (bots would park

@@ -16,6 +16,8 @@
  */
 
 #include "BotBurstOrders.h"
+#include "BotPullApproachOrders.h"
+#include "BotTankRelief.h"
 #include "BotRotationMgr.h"
 #include "BotEncounterReport.h"
 #include "BotAI.h"
@@ -592,6 +594,13 @@ void BotRotationMgr::PlanExternalOrders(BotInstanceController& controller, Map* 
                             member.PlannedSpell = use.Spell;
                             break;
                         }
+                    // The tank of a pack that its own answers did not lift falls now.
+                    if (member.Tank && BotPullApproachOrders::ReliefDue(player, BotTankRelief::EXTERNAL_AFTER_MS))
+                    {
+                        member.Deadly = true;
+                        if (!member.CrossMs || BotExternalPlan::After(member.CrossMs, now + config.LateMs))
+                            member.CrossMs = now + config.LateMs;
+                    }
                     // A boss hit planned on this member (the cooldown lane's upcoming tank hits) lands soon: it is asked for
                     // ahead, so the external stands when the hit lands.
                     if (!member.AskedMs)

@@ -1884,8 +1884,8 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
         // A gather past the limit because of a pack that passes it alone, which the party fights either way, or one that saves more than its danger costs. A fight that is lost with the likely
         // joiners has no part of the tank's to judge (`Deaths` 0), so it is no such gather. Beside a fight that runs, that fight is one of the parts.
         bool together = false, worth = false;
-        // The last few creatures are no fight to end: they come along.
-        bool const mayWait = !first && !beside.empty() && spare.Known && !BotDungeonPrepRules::FewFought(beside.size());
+        // The last few creatures, and nearly dead ones beside which the gather passes, are no fight to end: they come along.
+        bool const mayWait = !first && !beside.empty() && spare.Known && BotDungeonPrepRules::MayEndFirst(beside.size(), nearlyDead, pass);
         bool const mayPass = !pass && !first && !subset && nearlyDead;
         if ((mayWait || mayPass) && proj.Killed && proj.Deaths > 0.0 && !proj.PartySpikes)
         {

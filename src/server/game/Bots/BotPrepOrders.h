@@ -266,6 +266,7 @@ public:
         /// The pull number a healer that regains no mana (no drink carried, none up) was last logged as not held for.
         uint32 HealerDryLoggedPull = std::numeric_limits<uint32>::max();
         uint32 HealerLastsLoggedPull = std::numeric_limits<uint32>::max();
+        uint32 HealerPassageLoggedPull = std::numeric_limits<uint32>::max();
         GatherState Gather;
         PrePullState PrePull;
     };

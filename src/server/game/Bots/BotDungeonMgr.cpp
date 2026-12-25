@@ -300,6 +300,34 @@ uint32 BotDungeonMgr::PullGatherPhase(Player* bot) const
     return r.Pull.WalkCollapseMs || r.Pull.Jail.Wait != BotPullJail::Wait::None ? 2 : 1;
 }
 
+namespace
+{
+    /// Whether the tank of \a bot's key draws a gather out of the company of \a bot. Not for the member that draws a part of the gather, nor
+    /// with creatures of the pack before still to finish.
+    bool BehindDraw(BotDungeonMgr const& mgr, Player* bot)
+    {
+        /// A member this near its tank fights on the way with it.
+        constexpr float WITH_TANK_YD = 15.0f;
+        if (mgr.PullGatherPhase(bot) != 1 || sBotLfgMgr->IsPartyTank(bot))
+            return false;
+        BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
+        if (!entry || !entry->PullRoute.KeyLevel || entry->Chain.Tagger == bot->GetGUID() || !entry->Pull.Leftover.empty())
+            return false;
+        Player const* const tank = ObjectAccessor::GetPlayer(*bot, entry->Tank);
+        return tank && tank->IsAlive() && tank->IsInCombat() && tank->GetExactDist2d(bot) > WITH_TANK_YD;
+    }
+}
+
+bool BotDungeonMgr::KeepsUpWithDraw(Player* bot) const
+{
+    return !sBotRotationMgr->IsPartyHealer(bot) && BehindDraw(*this, bot);
+}
+
+bool BotDungeonMgr::HealerKeepsUpWithDraw(Player* bot) const
+{
+    return sBotRotationMgr->IsPartyHealer(bot) && BehindDraw(*this, bot);
+}
+
 uint32 BotDungeonMgr::PullStandMs(Player* bot) const
 {
     if (!bot || !bot->IsInWorld() || !bot->GetGroup())

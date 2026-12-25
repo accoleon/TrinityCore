@@ -1,0 +1,26 @@
+
+blood LOG 26968381: 15s idle 6 3M 0.34M/s n6 d0 | 138s idle 12 340M 2.71M/s n22 d0 | 183s idle 0 648M 3.54M/s n30 d0 | 98s idle 0 279M 2.85M/s n13 d0
+ key 1 (boss dead 0): 18s idle 18 0M 0.00M/s n0 d0 | 122s idle 13 255M 2.35M/s n22 d0 | 205s idle 0 465M 2.27M/s n29 d0 | 149s idle 0 176M 1.18M/s n9 d0
+ key 6 (boss dead 0): 18s idle 18 0M 0.00M/s n0 d0 | 116s idle 12 255M 2.46M/s n22 d0 | 247s idle 15 463M 2.00M/s n28 d0 | 114s idle 0 170M 1.48M/s n9 d0
+ key 11 (boss dead 0): 62s idle 62 0M 0.00M/s n0 d0 | 114s idle 9 255M 2.45M/s n22 d0 | 201s idle 43 418M 2.64M/s n26 d0 | 119s idle 0 165M 1.39M/s n8 d0
+ key 16 (boss dead 0): 18s idle 18 0M 0.00M/s n0 d0 | 131s idle 10 255M 2.11M/s n22 d1 | 158s idle 0 459M 2.91M/s n29 d0 | 95s idle 0 147M 1.55M/s n9 d0
+
+log-23320902 LOG 23320902: 13s idle 4 1M 0.11M/s n6 d0 | 92s idle 0 242M 2.63M/s n24 d0 | 156s idle 0 447M 2.86M/s n37 d0 | 141s idle 0 319M 2.25M/s n15 d0
+ key 2 (boss dead 0): 17s idle 17 0M 0.03M/s n1 d0 | 97s idle 7 203M 2.26M/s n17 d0 | 277s idle 14 442M 1.68M/s n32 d0 | 191s idle 0 275M 1.44M/s n15 d0
+ key 7 (boss dead 0): 17s idle 17 0M 0.03M/s n1 d0 | 109s idle 14 236M 2.47M/s n17 d0 | 282s idle 15 442M 1.65M/s n32 d0 | 241s idle 18 293M 1.31M/s n15 d0
+ key 12 (boss dead 0): 17s idle 17 0M 0.02M/s n1 d0 | 102s idle 4 203M 2.06M/s n17 d0 | 176s idle 4 263M 1.53M/s n29 d0 | 244s idle 0 456M 1.87M/s n25 d0
+
+log-23351536 LOG 23351536: 12s idle 3 2M 0.25M/s n15 d0 | 102s idle 14 254M 2.88M/s n25 d0 | 142s idle 22 401M 3.33M/s n28 d0 | 81s idle 0 189M 2.33M/s n8 d0
+ key 3 (boss dead 0): 16s idle 16 0M 0.02M/s n2 d0 | 116s idle 16 299M 2.98M/s n22 d0 | 239s idle 35 405M 1.98M/s n26 d0 | 117s idle 0 175M 1.50M/s n8 d0
+ key 8 (boss dead 0): 16s idle 16 0M 0.02M/s n2 d0 | 112s idle 0 296M 2.65M/s n19 d0 | 250s idle 65 424M 2.28M/s n31 d0 | 128s idle 0 172M 1.34M/s n8 d0
+ key 13 (boss dead 0): 16s idle 16 0M 0.03M/s n2 d0 | 126s idle 20 327M 3.07M/s n22 d0 | 253s idle 59 388M 2.00M/s n25 d0 | 127s idle 0 181M 1.42M/s n8 d0
+
+log-24460440 LOG 24460440: 17s idle 8 1M 0.09M/s n11 d0 | 124s idle 22 235M 2.30M/s n23 d0 | 179s idle 23 404M 2.58M/s n28 d0 | 66s idle 0 178M 2.72M/s n8 d0
+ key 4 (boss dead 0): 15s idle 15 0M 0.00M/s n0 d0 | 228s idle 36 423M 2.20M/s n21 d1 | 283s idle 21 405M 1.55M/s n25 d0 | 158s idle 0 167M 1.06M/s n8 d2
+ key 9 (boss dead 0): 15s idle 15 0M 0.00M/s n0 d0 | 255s idle 46 486M 2.33M/s n27 d1 | 251s idle 25 412M 1.83M/s n25 d0 | 116s idle 0 166M 1.43M/s n8 d0
+ key 14 (boss dead 0): 15s idle 15 0M 0.00M/s n0 d0 | 277s idle 45 463M 2.00M/s n28 d0 | 279s idle 15 398M 1.51M/s n21 d0 | 121s idle 0 173M 1.43M/s n8 d0
+
+log-24953478 LOG 24953478: 13s idle 5 1M 0.18M/s n7 d0 | 102s idle 13 256M 2.87M/s n28 d0 | 183s idle 12 431M 2.53M/s n31 d1 | 72s idle 0 185M 2.58M/s n8 d0
+ key 5 (boss dead 0): 14s idle 14 0M 0.03M/s n1 d0 | 78s idle 7 255M 3.60M/s n22 d1 | 102s idle 0 280M 2.74M/s n25 d0 | 129s idle 10 277M 2.34M/s n16 d0
+ key 10 (boss dead 0): 14s idle 14 0M 0.02M/s n1 d0 | 72s idle 0 252M 3.50M/s n19 d0 | 181s idle 13 413M 2.46M/s n33 d0 | 67s idle 0 146M 2.18M/s n10 d0
+ key 15 (boss dead 0): 14s idle 14 0M 0.03M/s n1 d0 | 91s idle 13 255M 3.28M/s n22 d0 | 185s idle 12 409M 2.36M/s n28 d0 | 78s idle 0 152M 1.96M/s n12 d0

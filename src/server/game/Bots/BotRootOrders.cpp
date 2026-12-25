@@ -1,0 +1,350 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "BotRootOrders.h"
+#include "BotAI.h"
+#include "BotEventLog.h"
+#include "BotInstanceController.h"
+#include "BotLfgMgr.h"
+#include "BotMgr.h"
+#include "BotPullApproachOrders.h"
+#include "BotRotationMgr.h"
+#include "BotRotationMgrInternal.h"
+#include "CellImpl.h"
+#include "Creature.h"
+#include "GridNotifiersImpl.h"
+#include "Group.h"
+#include "GroupMgr.h"
+#include "Map.h"
+#include "ObjectAccessor.h"
+#include "Player.h"
+#include "Spell.h"
+#include "SpellHistory.h"
+#include "SpellInfo.h"
+#include "SpellMgr.h"
+#include "TemporarySummon.h"
+#include "Timer.h"
+#include <algorithm>
+#include <array>
+
+namespace Rules = BotRootBreak;
+
+namespace
+{
+    /// Whom a spell of the catalogue is cast at.
+    enum class Aim : uint8 { Self, Ally, Enemy };
+
+    struct Row
+    {
+        uint32 Spell;
+        Rules::Cost Price;
+        Aim At = Aim::Self;
+        uint32 Needs = 0;           // the talent without which it ends no root
+        uint32 AlsoCaster = 0;      // the talent with which it frees its caster too when it is cast on another member
+        uint32 Blocks = 0;          // an aura that forbids it, or keeps it from ending a root
+        uint32 Becomes = 0;         // the spell a talent puts in its place that ends a root as well; any other one does not
+    };
+
+    /// The spells of the classes and races that end a root, by the client data and the logged casts that ended one. Not listed, since they end snares
+    /// only or need no longer end anything: Phantasm 108942, Jet Stream 462817, Vengeful Retreat 198793, Demonic Circle: Teleport 48020 without
+    /// Soulburn, Death's Advance 48265, Shimmer 212653, Ice Cold 414658, Avatar 107574, Stampeding Roar 77764, Shadowmeld 58984, Aspect of the Turtle 186265.
+    constexpr std::array<Row, 18> CATALOGUE =
+    { {
+        { 1044,   Rules::Cost::Free,     Aim::Ally,  0,      305394 },          // Blessing of Freedom; Unbound Freedom
+        { 116841, Rules::Cost::Free,     Aim::Ally },                           // Tiger's Lust
+        { 58875,  Rules::Cost::Free },                                          // Spirit Walk
+        { 212552, Rules::Cost::Moves },                                         // Wraith Walk: its caster does nothing else meanwhile
+        { 20589,  Rules::Cost::Free },                                          // Escape Artist
+        { 100,    Rules::Cost::Free,     Aim::Enemy, 444776, 0, 458386 },       // Charge with Relentless Pursuit, once in 30 seconds
+        { 227847, Rules::Cost::Damage,   Aim::Self,  0,      0, 0, 446035 },    // Bladestorm, and the one a Slayer has in its place
+        { 768,    Rules::Cost::Form,     Aim::Self,  0,      0, 768 },          // Cat Form
+        { 5487,   Rules::Cost::Form,     Aim::Self,  0,      0, 5487 },         // Bear Form
+        { 1953,   Rules::Cost::Moves },                                         // Blink; Shimmer in its place ends none
+        { 781,    Rules::Cost::Moves,    Aim::Self,  109215 },                  // Disengage with Posthaste
+        { 1856,   Rules::Cost::Immunity },                                      // Vanish
+        { 31224,  Rules::Cost::Immunity },                                      // Cloak of Shadows
+        { 642,    Rules::Cost::Life,     Aim::Self,  0,      0, 25771 },        // Divine Shield; Forbearance
+        { 45438,  Rules::Cost::Life,     Aim::Self,  0,      0, 41425 },        // Ice Block; Hypothermia
+        { 47585,  Rules::Cost::Life },                                          // Dispersion
+        { 370960, Rules::Cost::Life },                                          // Emerald Communion
+        { 53271,  Rules::Cost::Free,     Aim::Ally }                            // Master's Call
+    } };
+
+    constexpr float PRISON_SEARCH_YD = 10.0f;
+    /// A cast ordered this long ago and not begun is given to somebody else.
+    constexpr uint32 ORDER_MS = 3000;
+    /// The root is gone this long after the cast, or the cast ends none.
+    constexpr uint32 EFFECT_MS = 600;
+    /// A cast of its own that ends within this is not broken for the freeing one.
+    constexpr uint32 SHORT_CAST_MS = 500;
+
+    bool CanAct(Player const* member)
+    {
+        return !member->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING);
+    }
+
+    /// The spell \a member's button casts now, when it can pay for it and it is not on cooldown; null: it cannot.
+    SpellInfo const* ReadySpell(Player* member, Row const& row)
+    {
+        SpellInfo const* const base = sSpellMgr->GetSpellInfo(row.Spell, DIFFICULTY_NONE);
+        if (!base || !member->HasSpell(row.Spell) || (row.Needs && !member->HasAura(row.Needs)) || (row.Blocks && member->HasAura(row.Blocks)))
+            return nullptr;
+        SpellInfo const* const info = static_cast<Unit const*>(member)->GetCastSpellInfo(base).SpellInfo;
+        if (!info || (info->Id != row.Spell && info->Id != row.Becomes) || !member->GetSpellHistory()->IsReady(info))
+            return nullptr;
+        for (SpellPowerCost const& price : info->CalcPowerCost(member, info->GetSchoolMask()))
+            if (price.Amount > 0 && price.Power != POWER_HEALTH && member->GetPower(price.Power) < price.Amount)
+                return nullptr;
+        return info;
+    }
+
+    /// An enemy of the party's fight \a member can cast \a info at from where it is held.
+    Unit* EnemyFor(Player* member, SpellInfo const* info)
+    {
+        Unit* pick = nullptr;
+        for (Unit* const enemy : BotAI::PartyFightEnemies(member))
+        {
+            float const yd = member->GetDistance(enemy);
+            if (!enemy->IsAlive() || yd < info->GetMinRange(false) || yd > info->GetMaxRange(false, member) || !member->IsValidAttackTarget(enemy)
+                || !member->IsWithinLOSInMap(enemy))
+                continue;
+            if (!pick || yd < member->GetDistance(pick))
+                pick = enemy;
+        }
+        return pick;
+    }
+
+    float PrisonPct(Player* prisoner)
+    {
+        auto const holds = [prisoner](Unit* unit)
+        {
+            Creature* const creature = unit ? unit->ToCreature() : nullptr;
+            TempSummon const* const summon = creature && creature->IsAlive() ? creature->ToTempSummon() : nullptr;
+            return summon && summon->GetSummonerGUID() == prisoner->GetGUID() && !creature->IsControlledByPlayer();
+        };
+        std::vector<Unit*> found;
+        Trinity::UnitListSearcher searcher(prisoner->GetPhaseShift(), found, holds);
+        Cell::VisitAllObjects(prisoner->GetPositionX(), prisoner->GetPositionY(), prisoner->GetMap(), searcher, PRISON_SEARCH_YD);
+        return found.empty() ? 100.0f : found.front()->GetHealthPct();
+    }
+
+    std::vector<Player*> LivingMembers(Group const* group, Map const* map)
+    {
+        std::vector<Player*> members;
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player* const member = reference.GetSource(); member && member->IsInWorld() && member->GetMap() == map && member->IsAlive())
+                members.push_back(member);
+        return members;
+    }
+
+    std::string NameOf(uint32 spell)
+    {
+        SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE);
+        return info ? (*info->SpellName)[LOCALE_enUS] : "";
+    }
+}
+
+void BotRootOrders::Plan(BotInstanceController& controller, Map* map)
+{
+    uint32 const now = getMSTime();
+    State& state = controller.RootState();
+    std::vector<ObjectGuid> const groups = controller.RunGroups();
+    std::erase_if(state.Parties, [&](auto const& entry) { return std::find(groups.begin(), groups.end(), entry.first) == groups.end(); });
+    for (ObjectGuid const& groupGuid : groups)
+    {
+        Group* const group = sGroupMgr->GetGroupByGUID(groupGuid);
+        if (!group || group->isRaidGroup())
+            continue;
+        std::vector<Player*> const members = LivingMembers(group, map);
+        Party& party = state.Parties[groupGuid];
+        if (std::none_of(members.begin(), members.end(), [](Player const* member) { return BotPullApproachOrders::Imprisoned(member); }))
+        {
+            party = {};
+            continue;
+        }
+        bool const fresh = !party.SinceMs;
+        if (fresh)
+            party.SinceMs = now ? now : 1;
+
+        // What became of the casts ordered.
+        for (auto itr = party.Orders.begin(); itr != party.Orders.end();)
+        {
+            Order const& order = itr->second;
+            Player const* const target = ObjectAccessor::GetPlayer(map, order.Target);
+            bool const held = target && target->IsAlive() && BotPullApproachOrders::Imprisoned(target);
+            bool const late = getMSTimeDiff(order.FiredMs ? order.FiredMs : order.IssuedMs, now) > (order.FiredMs ? EFFECT_MS : ORDER_MS);
+            if (held && late)
+                party.Failed.emplace(itr->first, order.Spell);
+            if (!held || late)
+                itr = party.Orders.erase(itr);
+            else
+                ++itr;
+        }
+
+        std::vector<Rules::Prisoner> prisoners;
+        std::vector<Rules::Release> releases;
+        int32 strikeMs = -1;
+        for (std::size_t i = 0; i < members.size(); ++i)
+        {
+            Player* const member = members[i];
+            Rules::Prisoner prisoner;
+            prisoner.Held = BotPullApproachOrders::Imprisoned(member);
+            prisoner.Tank = sBotLfgMgr->IsPartyTank(member);
+            prisoner.Healer = BotAI::HoldsHealerPosture(member);
+            prisoner.Melee = BotAI::ResolveCombatPosture(member) == BotAI::CombatPosture::Melee;
+            if (prisoner.Held)
+            {
+                prisoner.PrisonPct = PrisonPct(member);
+                prisoner.Freed = EndsSoon(controller, member);
+                if (Creature const* const jailer = BotPullApproachOrders::JailerOf(member))
+                {
+                    float yd = 0.0f;
+                    int32 const ms = BotPullApproachOrders::JailerStrikesMs(jailer, &yd);
+                    prisoner.InStrike = ms >= 0 && yd > 0.0f && member->GetExactDist2d(jailer) <= yd + member->GetCombatReach();
+                    if (ms >= 0 && (strikeMs < 0 || ms < strikeMs))
+                        strikeMs = ms;
+                }
+            }
+            prisoners.push_back(prisoner);
+            if (!sBotMgr->IsBotLoggedIn(member->GetGUID()) || party.Orders.count(member->GetGUID()) || !CanAct(member))
+                continue;
+            for (Row const& row : CATALOGUE)
+            {
+                SpellInfo const* const info = party.Failed.count({ member->GetGUID(), row.Spell }) ? nullptr : ReadySpell(member, row);
+                if (!info || (row.At == Aim::Enemy && (!prisoner.Held || !EnemyFor(member, info))))
+                    continue;
+                Rules::Release release;
+                release.Caster = i;
+                release.Spell = row.Spell;
+                release.Price = row.Price;
+                release.ForAlly = row.At == Aim::Ally;
+                release.AlsoCaster = row.AlsoCaster && member->HasAura(row.AlsoCaster);
+                if (release.ForAlly)
+                    for (std::size_t other = 0; other < members.size(); ++other)
+                        if (other != i && member->IsWithinDistInMap(members[other], info->GetMaxRange(true, member)) && member->IsWithinLOSInMap(members[other]))
+                            release.InReach.push_back(other);
+                releases.push_back(std::move(release));
+            }
+        }
+
+        if (fresh)
+        {
+            std::string ready;
+            for (Rules::Release const& release : releases)
+                ready += (ready.empty() ? "" : ", ") + members[release.Caster]->GetName() + ": " + NameOf(release.Spell);
+            BotEvent("Group", "controller", "root_wave").By("framework").UInt("party", groupGuid.GetCounter())
+                .UInt("held", uint32(std::count_if(prisoners.begin(), prisoners.end(), [](Rules::Prisoner const& prisoner) { return prisoner.Held; })))
+                .UInt("in_strike", uint32(std::count_if(prisoners.begin(), prisoners.end(), [](Rules::Prisoner const& prisoner) { return prisoner.InStrike; })))
+                .Int("strike_ms", strikeMs).Str("ready", ready).UInt("instance_id", map->GetInstanceId()).Emit();
+        }
+        for (Rules::Answer const& answer : Rules::Answers(prisoners, releases, strikeMs))
+        {
+            Player* const caster = members[answer.Caster];
+            Player* const target = members[answer.Target];
+            Order& order = party.Orders[caster->GetGUID()];
+            order = { target->GetGUID(), answer.Spell, now, 0, answer.Both };
+            BotEvent("Group", "controller", "root_order").Bot(caster).By("framework").UInt("spell", answer.Spell).Str("name", NameOf(answer.Spell))
+                .Str("target", target->GetName()).Bool("both", answer.Both).UInt("after_ms", getMSTimeDiff(party.SinceMs, now)).Int("strike_ms", strikeMs)
+                .Bool("in_strike", prisoners[answer.Target].InStrike).Real("prison_pct", prisoners[answer.Target].PrisonPct)
+                .UInt("instance_id", map->GetInstanceId()).Emit();
+        }
+    }
+}
+
+bool BotRootOrders::EndsSoon(BotInstanceController& controller, Player const* prisoner)
+{
+    Group const* const group = prisoner->GetGroup();
+    if (!group)
+        return false;
+    auto const party = controller.RootState().Parties.find(group->GetGUID());
+    return party != controller.RootState().Parties.end() && std::any_of(party->second.Orders.begin(), party->second.Orders.end(), [&](auto const& entry)
+    {
+        return entry.second.Target == prisoner->GetGUID() || (entry.second.Both && entry.first == prisoner->GetGUID());
+    });
+}
+
+void BotRootOrders::Act(Player* bot)
+{
+    Group const* const group = bot->GetGroup();
+    if (!group || !bot->IsAlive() || !CanAct(bot))
+        return;
+    Order order;
+    uint32 sinceMs = 0;
+    {
+        BotControllerRef const controller = BotControllerRef::OfObject(bot);
+        if (!controller)
+            return;
+        auto const party = controller->RootState().Parties.find(group->GetGUID());
+        if (party == controller->RootState().Parties.end())
+            return;
+        auto const own = party->second.Orders.find(bot->GetGUID());
+        if (own == party->second.Orders.end() || own->second.FiredMs)
+            return;
+        order = own->second;
+        sinceMs = party->second.SinceMs;
+    }
+    auto const row = std::find_if(CATALOGUE.begin(), CATALOGUE.end(), [&](Row const& one) { return one.Spell == order.Spell; });
+    Player* const target = ObjectAccessor::GetPlayer(*bot, order.Target);
+    if (row == CATALOGUE.end() || !target || !BotPullApproachOrders::Imprisoned(target))
+        return;
+    SpellInfo const* const base = sSpellMgr->GetSpellInfo(order.Spell, DIFFICULTY_NONE);
+    Unit::GetCastSpellInfoResult const resolved = static_cast<Unit const*>(bot)->GetCastSpellInfo(base);
+    SpellInfo const* const info = resolved.SpellInfo ? resolved.SpellInfo : base;
+    if (bot->GetSpellHistory()->HasGlobalCooldown(info))
+        return;
+    // A heal under way is finished, and any cast that ends in a moment.
+    for (CurrentSpellTypes const slot : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
+        if (Spell const* const current = bot->GetCurrentSpell(slot))
+        {
+            bool const heals = current->GetSpellInfo()->IsPositive();
+            if ((heals && slot == CURRENT_GENERIC_SPELL) || (current->GetTimer() > 0 && uint32(current->GetTimer()) <= SHORT_CAST_MS))
+                return;
+            bot->InterruptNonMeleeSpells(false);
+            break;
+        }
+    Unit* const aim = row->At == Aim::Enemy ? EnemyFor(bot, info) : row->At == Aim::Ally ? static_cast<Unit*>(target) : bot;
+    SpellCastResult result = SPELL_FAILED_BAD_TARGETS;
+    if (aim)
+    {
+        BotCastSiteScope const castSite(BotCastSite::Rotation);
+        if (row->At == Aim::Enemy)
+            BotAI::FaceForAction(bot, aim);
+        result = bot->CastSpell(aim, info->Id, CastSpellExtraArgs(resolved.TriggerFlag));
+    }
+    uint32 const now = getMSTime();
+    if (BotControllerRef const controller = BotControllerRef::OfObject(bot))
+        if (auto const party = controller->RootState().Parties.find(group->GetGUID()); party != controller->RootState().Parties.end())
+        {
+            if (result != SPELL_CAST_OK)
+            {
+                party->second.Orders.erase(bot->GetGUID());
+                party->second.Failed.emplace(bot->GetGUID(), order.Spell);
+            }
+            else if (auto const own = party->second.Orders.find(bot->GetGUID()); own != party->second.Orders.end())
+                own->second.FiredMs = now ? now : 1;
+        }
+    BotEvent("Combat", "rotation", "root_free").Bot(bot).UInt("spell", info->Id).Str("name", NameOf(info->Id)).Str("target", target->GetName())
+        .UInt("target_guid", target->GetGUID().GetCounter()).Bool("both", order.Both).UInt("after_ms", getMSTimeDiff(sinceMs, now)).Int("cast_result", int32(result))
+        .Bool("still_held", BotPullApproachOrders::Imprisoned(target)).Bool("self_held", BotPullApproachOrders::Imprisoned(bot)).Emit();
+}
+
+bool BotRootOrders::Keeps(Player const* bot, uint32 spell)
+{
+    if (!spell || std::none_of(CATALOGUE.begin(), CATALOGUE.end(), [&](Row const& row) { return row.Spell == spell && row.Price == Rules::Cost::Damage; }))
+        return false;
+    return Rules::KeepsForPrison(BotPullApproachOrders::Imprisoned(bot), BotPullApproachOrders::NextPrisonMs(bot));
+}

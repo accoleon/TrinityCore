@@ -37,6 +37,7 @@
 #include "Player.h"
 #include "Spell.h"
 #include "SpellAuraEffects.h"
+#include "SpellDamageRules.h"
 #include "SpellHistory.h"
 #include "SpellMgr.h"
 #include "ScriptedCreature.h"
@@ -3838,8 +3839,10 @@ class spell_dru_persistence_buff : public AuraScript
     }
 };
 
-// 5487 - Bear Form, 204066 - Lunar Beam, 102558 - Incarnation: Guardian of Ursoc, 164812 - Moonfire
-// Effects these spells carry for a talent do nothing without it; Scintillating Moonlight 238049 gives Moonfire its damage reduction
+// 5487 - Bear Form, 204066 - Lunar Beam, 50334 - Berserk, 102558 - Incarnation: Guardian of Ursoc, 164812 - Moonfire
+// Effects these spells carry for a talent do nothing without it; Scintillating Moonlight 238049 gives Moonfire its damage reduction.
+// The 25 percent damage and 15 percent leech of Berserk and Incarnation (effects 5 to 8) are in neither tooltip and in no logged fight; SimulationCraft
+// leaves them out.
 class spell_dru_talent_effects : public AuraScript
 {
     void CalculateAmount(AuraEffect const* aurEff, SpellEffectValue& amount, bool& /*canBeRecalculated*/) const
@@ -3853,6 +3856,20 @@ class spell_dru_talent_effects : public AuraScript
             { 164812, EFFECT_7,  EFFECT_7,  429538  }, // Moondust
         };
         static constexpr uint32 ScintillatingMoonlight = 238049;
+
+        if ((GetId() == SPELL_DRUID_BERSERK_BEAR || GetId() == SPELL_DRUID_INCARNATION_GUARDIAN)
+            && aurEff->GetEffIndex() >= EFFECT_5 && aurEff->GetEffIndex() <= EFFECT_8)
+        {
+            amount = 0;
+            return;
+        }
+
+        // "Mangle hits up to 3 targets" counts the primary target, which a chain target modifier adds to
+        if (GetId() == SPELL_DRUID_INCARNATION_GUARDIAN && aurEff->GetEffIndex() == EFFECT_11)
+        {
+            amount = std::max<SpellEffectValue>(amount - 1, 0);
+            return;
+        }
 
         Unit const* caster = GetCaster();
         if (!caster)
@@ -5177,6 +5194,21 @@ private:
     GuidUnorderedSet _pulled;
 };
 
+// 211545 - Fury of Elune (damage): "Damage reduced on secondary targets"
+class spell_dru_fury_of_elune_damage : public SpellScript
+{
+    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit const* victim, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        ObjectGuid const* followed = std::any_cast<ObjectGuid>(&GetSpell()->m_customArg);
+        pctMod *= SpellDamageRules::BeamTargetMultiplier(followed && victim->GetGUID() == *followed, GetUnitTargetCountForEffect(EFFECT_0));
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_dru_fury_of_elune_damage::CalculateDamage);
+    }
+};
+
 // 202770 - Fury of Elune (areatrigger 6887)
 // The beam follows the spell's target and damages every enemy around it each half second for the aura's 8 s.
 struct at_dru_fury_of_elune : AreaTriggerAI
@@ -5206,7 +5238,8 @@ struct at_dru_fury_of_elune : AreaTriggerAI
                 if (target->IsAlive())
                     pos = target->GetPosition();
 
-            caster->CastSpell(pos, SPELL_DRUID_FURY_OF_ELUNE_DAMAGE, TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR);
+            caster->CastSpell(pos, SPELL_DRUID_FURY_OF_ELUNE_DAMAGE, CastSpellExtraArgs(TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR)
+                .SetCustomArg(_targetGUID));
             task.Repeat(TickPeriod(caster));
         });
     }
@@ -8687,6 +8720,7 @@ void AddSC_druid_spell_scripts()
     RegisterAreaTriggerAI(at_dru_lunar_beam);
     RegisterAreaTriggerAI(at_dru_ursols_vortex);
     RegisterSpellScript(spell_dru_lunar_beam_damage);
+    RegisterSpellScript(spell_dru_fury_of_elune_damage);
     RegisterAreaTriggerAI(at_dru_fury_of_elune);
     RegisterSpellScript(spell_dru_ascendant_stars_grant);
     RegisterSpellScript(spell_dru_ascendant_stars_spend);

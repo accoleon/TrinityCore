@@ -270,13 +270,13 @@ namespace
     /// in its reach or no path leads there.
     std::optional<float> OutYd(Player* tank, BotShelterState const& state, Unit const* target, BotShelterPlan::Point& out)
     {
-        if (state.Reaches(target->GetAreaId(), target->GetPositionX()))
+        if (state.Reaches(target->GetAreaId(), *target))
             return std::nullopt;
         float yd = 0.0f;
         std::vector<BotShelterPlan::Point> points;
         if (!PathYd(tank, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), yd, nullptr, &points))
             return std::nullopt;
-        return BotShelterPlan::ExposedYd(points, state.fromX, out);
+        return BotShelterPlan::ExposedYd(points, state.edge, out);
     }
 
     /// The shelter the tank walks on to while the hazard would meet its way to \a target: the one nearest the target that it reaches in
@@ -378,7 +378,7 @@ namespace
             auto const it = _party->Members.find(bot);
             return it != _party->Members.end() && it->second.FreesMs && getMSTimeDiff(it->second.FreesMs, getMSTime()) < FREES_HOLD_MS;
         }
-        bool SeeksAtAll(Player const* bot) const { return _party && _party->Active && _party->Seek && bot->GetAreaId() == _party->AreaId && bot->GetPositionX() >= _party->FromX; }
+        bool SeeksAtAll(Player const* bot) const { return _party && _party->Active && _party->Seek && bot->GetAreaId() == _party->AreaId && _party->Edge.PastYd(bot->GetPositionX(), bot->GetPositionY()) >= 0.0f; }
         Order const* OrderOf(ObjectGuid bot) const { return OpenOf(_run.Controller()->OrderBoard(), bot); }
 
     private:
@@ -516,7 +516,7 @@ namespace
         if (run.Tank == bot->GetGUID() || run.Pull.Jail.Wait != BotPullJail::Wait::Cover)
             return false;
         Position const& at = run.Pull.Jail.CoverPos;
-        return BotShelterPlan::WaitsWithPuller(!state.Reaches(bot->GetMap()->GetAreaId(bot->GetPhaseShift(), at), at.GetPositionX()),
+        return BotShelterPlan::WaitsWithPuller(!state.Reaches(bot->GetMap()->GetAreaId(bot->GetPhaseShift(), at), at),
             WalkMs(bot, shelterYd), WalkMs(bot, bot->GetExactDist2d(at)), state.msUntilWind);
     }
 
@@ -758,7 +758,7 @@ namespace
         for (Player* const member : members)
         {
             float yd = 0.0f;
-            if (state.Reaches(member->GetAreaId(), member->GetPositionX())
+            if (state.Reaches(member->GetAreaId(), *member)
                 && ShelterAt(state.shelters, member->GetPositionX(), member->GetPositionY(), INSIDE_MARGIN_YD) < 0
                 && NearestByPath(member, state, IdleOf(member, run), [](BotShelterEllipse const&) { return true; }, yd) >= 0)
                 walkMs = std::max(walkMs, WalkMs(member, yd));
@@ -809,7 +809,7 @@ namespace
 
         party.Active = true;
         party.AreaId = state.areaId;
-        party.FromX = state.fromX;
+        party.Edge = state.edge;
 
         // The party's lead: how long before the hazard it starts for its shelter, from the tank's walk to the nearest one,
         // re-measured in the calm. In a recovery the members are apart, so the longest walk of any of them sets it.
@@ -820,7 +820,7 @@ namespace
             bool measured = false;
             for (Player* const member : members)
             {
-                if ((member != tank && !run.Recovery.Active) || !state.Reaches(member->GetAreaId(), member->GetPositionX()))
+                if ((member != tank && !run.Recovery.Active) || !state.Reaches(member->GetAreaId(), *member))
                     continue;
                 measured = true;
                 float yd = 0.0f;
@@ -871,7 +871,7 @@ namespace
         // A member outside the hazard's area is not moved by the shelter phase and follows as usual.
         for (Player* const member : members)
         {
-            if (!state.Reaches(member->GetAreaId(), member->GetPositionX()) || party.Members[member->GetGUID()].None || BotCrossOrders::IsCrossing(member))
+            if (!state.Reaches(member->GetAreaId(), *member) || party.Members[member->GetGUID()].None || BotCrossOrders::IsCrossing(member))
                 continue;
             // The tank a few steps from the edge of the hazard's reach goes on to its pack.
             float outYd = 0.0f;
@@ -898,7 +898,7 @@ namespace
         if (Group const* const group = bot->GetGroup())
             for (GroupReference const& reference : group->GetMembers())
                 if (Player* const member = reference.GetSource(); member && member != bot && member->IsAlive() && member->GetMap() == bot->GetMap()
-                    && !state.Reaches(member->GetAreaId(), member->GetPositionX()) && member->GetExactDist2d(bot) <= OPEN_TOGETHER_YD)
+                    && !state.Reaches(member->GetAreaId(), *member) && member->GetExactDist2d(bot) <= OPEN_TOGETHER_YD)
                     return true;
         return false;
     }
@@ -929,7 +929,7 @@ namespace
         {
             float const x = bot->GetPositionX() + (entry.X - bot->GetPositionX()) * at / goalYd;
             float const y = bot->GetPositionY() + (entry.Y - bot->GetPositionY()) * at / goalYd;
-            enters = state.Reaches(bot->GetMap()->GetAreaId(bot->GetPhaseShift(), x, y, GroundZ(bot, x, y, bot->GetPositionZ())), x);
+            enters = state.Reaches(bot->GetMap()->GetAreaId(bot->GetPhaseShift(), x, y, GroundZ(bot, x, y, bot->GetPositionZ())), x, y);
         }
         char const* why = "elsewhere";
         float yd = 0.0f;
@@ -1015,9 +1015,9 @@ bool BotShelterOrders::Execute(BotInstanceController& controller, Player* bot, R
     // On a run-back the wait at the edge begins before the cycle does (`BotShelterPlan::OpensArea`).
     if (!ReadState(bot->GetMap(), run, state, run.Recovery.Active) || (state.running && !party->Active))
         return false;
-    if (!state.running && state.Reaches(bot->GetAreaId(), bot->GetPositionX()))
+    if (!state.running && state.Reaches(bot->GetAreaId(), *bot))
         return false;
-    if (!state.Reaches(bot->GetAreaId(), bot->GetPositionX()))
+    if (!state.Reaches(bot->GetAreaId(), *bot))
     {
         if (movementOverridden || bot->GetVictim() || !EntryHolds(bot, run, *party, state, now))
             return false;
@@ -1203,7 +1203,7 @@ bool BotShelterOrders::OwnsMovement(Player* bot)
     if (!bot || !bot->IsInWorld() || !bot->IsAlive())
         return false;
     PartyRef const party(bot);
-    if (party && party->Active && (bot->GetAreaId() != party->AreaId || bot->GetPositionX() < party->FromX))
+    if (party && party->Active && (bot->GetAreaId() != party->AreaId || party->Edge.PastYd(bot->GetPositionX(), bot->GetPositionY()) < 0.0f))
         if (auto const entry = party->Entries.find(bot->GetGUID()); entry != party->Entries.end() && entry->second.Hold
             && getMSTimeDiff(entry->second.EvalMs, getMSTime()) < 4 * ENTRY_EVAL_MS)
             return true;
@@ -1315,7 +1315,7 @@ BotShelterPlan::DrawPause BotShelterOrders::DrawPauses(Player* tank, bool fights
     view.LegsLeft = legsLeft;
     view.Waits = waits;
     view.HeldMs = heldMs;
-    view.InReach = state.Reaches(tank->GetAreaId(), tank->GetPositionX());
+    view.InReach = state.Reaches(tank->GetAreaId(), *tank);
     view.UntilHazardMs = state.msUntilWind;
     view.UntilCalmMs = state.msUntilCalm;
     Position shelter, edge;
@@ -1324,7 +1324,7 @@ BotShelterPlan::DrawPause BotShelterOrders::DrawPauses(Player* tank, bool fights
         view.TooLate = next ? LegEntersTooLate(tank, next, reachYd, now) : stand && WalkEntersTooLate(tank, *stand, now);
     auto const clear = [&](Position const& at)
     {
-        return !state.Reaches(tank->GetMap()->GetAreaId(tank->GetPhaseShift(), at), at.GetPositionX() + EDGE_CLEAR_YD);
+        return tank->GetMap()->GetAreaId(tank->GetPhaseShift(), at) != state.areaId || state.edge.PastYd(at.GetPositionX(), at.GetPositionY()) < -EDGE_CLEAR_YD;
     };
     if (view.TooLate || view.Seeks)
     {
@@ -1355,7 +1355,7 @@ BotShelterPlan::DrawPause BotShelterOrders::DrawPauses(Player* tank, bool fights
             float const share = nextYd > reachYd ? (nextYd - reachYd) / nextYd : 0.0f;
             Position const turn(edge.GetPositionX() + (next->GetPositionX() - edge.GetPositionX()) * share,
                 edge.GetPositionY() + (next->GetPositionY() - edge.GetPositionY()) * share, edge.GetPositionZ());
-            view.LegOutside = !state.Reaches(tank->GetMap()->GetAreaId(tank->GetPhaseShift(), turn), turn.GetPositionX());
+            view.LegOutside = !state.Reaches(tank->GetMap()->GetAreaId(tank->GetPhaseShift(), turn), turn);
         }
     }
     DrawPause const pause = BotShelterPlan::PausesDraw(view);
@@ -1429,7 +1429,7 @@ bool BotShelterOrders::Exposed(Player* bot)
 {
     PartyRef const ref(bot);
     BotShelterState state;
-    return ref && ReadState(bot->GetMap(), ref.RunOf(), state) && state.msUntilWind <= EXPOSED_MS && state.Reaches(bot->GetAreaId(), bot->GetPositionX())
+    return ref && ReadState(bot->GetMap(), ref.RunOf(), state) && state.msUntilWind <= EXPOSED_MS && state.Reaches(bot->GetAreaId(), *bot)
         && ShelterAt(state.shelters, bot->GetPositionX(), bot->GetPositionY(), 0.0f) < 0;
 }
 
@@ -1439,7 +1439,7 @@ bool BotShelterOrders::WindMeets(Player* tank, Unit* target, uint32 stayMs /*= 0
     BotShelterState state;
     if (!ref || !ReadState(tank->GetMap(), ref.RunOf(), state, false, target))
         return false;
-    bool const inReach = state.Reaches(tank->GetAreaId(), tank->GetPositionX());
+    bool const inReach = state.Reaches(tank->GetAreaId(), *tank);
     if (inReach && ref->Seek)
         return true;
     BotShelterPlan::Point out;
@@ -1456,7 +1456,7 @@ bool BotShelterOrders::WindMeets(Player* tank, Unit* target, uint32 stayMs /*= 0
         BotShelterPlan::Point const at = BotShelterPlan::TurnsBackAt(points, reachYd, yd);
         turn.Relocate(at.first, at.second, GroundZ(tank, at.first, at.second, target->GetPositionZ()));
     }
-    bool const turnInReach = state.Reaches(tank->GetMap()->GetAreaId(tank->GetPhaseShift(), turn), turn.GetPositionX());
+    bool const turnInReach = state.Reaches(tank->GetMap()->GetAreaId(tank->GetPhaseShift(), turn), turn);
     if (!inReach && !turnInReach)
         return false;
     float onYd = yd;
@@ -1475,7 +1475,7 @@ bool BotShelterOrders::CalmHolds(Player* tank, std::vector<Position> const& way,
     PartyRef const ref(tank);
     BotShelterState state;
     if (!ref || !ReadState(tank->GetMap(), ref.RunOf(), state) || std::none_of(way.begin(), way.end(), [&](Position const& at)
-        { return state.Reaches(tank->GetMap()->GetAreaId(tank->GetPhaseShift(), at), at.GetPositionX()); }))
+        { return state.Reaches(tank->GetMap()->GetAreaId(tank->GetPhaseShift(), at), at); }))
         return true;
     return !ref->Seek && !BotShelterPlan::Leave(neededMs + AWAY_LEAD_MS, CalmMs(state), state.msUntilWind).Hold;
 }
@@ -1483,7 +1483,7 @@ bool BotShelterOrders::CalmHolds(Player* tank, std::vector<Position> const& way,
 bool BotShelterOrders::LegEntersTooLate(Player* tank, Unit* target, float reachYd, uint32 now)
 {
     PartyRef const ref(tank);
-    if (!ref || !ref->Active || (tank->GetAreaId() == ref->AreaId && tank->GetPositionX() >= ref->FromX))
+    if (!ref || !ref->Active || (tank->GetAreaId() == ref->AreaId && ref->Edge.PastYd(tank->GetPositionX(), tank->GetPositionY()) >= 0.0f))
         return false;
     Party& party = *ref;
     if (party.LegEvalMs && party.LegTarget == target->GetGUID() && getMSTimeDiff(party.LegEvalMs, now) < EVAL_MS)
@@ -1497,7 +1497,7 @@ bool BotShelterOrders::LegEntersTooLate(Player* tank, Unit* target, float reachY
 bool BotShelterOrders::WalkEntersTooLate(Player* tank, Position const& to, uint32 now)
 {
     PartyRef const ref(tank);
-    if (!ref || !ref->Active || (tank->GetAreaId() == ref->AreaId && tank->GetPositionX() >= ref->FromX))
+    if (!ref || !ref->Active || (tank->GetAreaId() == ref->AreaId && ref->Edge.PastYd(tank->GetPositionX(), tank->GetPositionY()) >= 0.0f))
         return false;
     Party& party = *ref;
     if (party.LegEvalMs && party.LegTarget.IsEmpty() && getMSTimeDiff(party.LegEvalMs, now) < EVAL_MS)
@@ -1507,7 +1507,7 @@ bool BotShelterOrders::WalkEntersTooLate(Player* tank, Position const& to, uint3
     party.LegLate = false;
     BotShelterState state;
     float yd = 0.0f;
-    if (!ReadState(tank->GetMap(), ref.RunOf(), state) || !state.Reaches(tank->GetMap()->GetAreaId(tank->GetPhaseShift(), to), to.GetPositionX())
+    if (!ReadState(tank->GetMap(), ref.RunOf(), state) || !state.Reaches(tank->GetMap()->GetAreaId(tank->GetPhaseShift(), to), to)
         || !PathYd(tank, to.GetPositionX(), to.GetPositionY(), to.GetPositionZ(), yd))
         return false;
     float onYd = yd;
@@ -1577,7 +1577,7 @@ bool BotShelterOrders::LeaveHolds(Player* bot, uint32 now, Unit* pullTarget)
     Party& party = *ref;
 
     BotShelterState state;
-    if (!ReadState(bot->GetMap(), run, state, false, pullTarget) || !state.Reaches(bot->GetAreaId(), bot->GetPositionX()))
+    if (!ReadState(bot->GetMap(), run, state, false, pullTarget) || !state.Reaches(bot->GetAreaId(), *bot))
         return false;
     if (party.Seek)
     {

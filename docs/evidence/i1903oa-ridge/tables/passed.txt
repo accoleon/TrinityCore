@@ -1,0 +1,17 @@
+blood         key  1  436s log 434 = 1.01 | Pulverize on others [] on tank 0 | deaths [] | Avatar tries 1
+blood         key  6  602s log 434 = 1.39 | Pulverize on others [] on tank 1 | deaths [90, 465] | Avatar tries 1
+blood         key 11  459s log 434 = 1.06 | Pulverize on others [] on tank 0 | deaths [] | Avatar tries 1
+blood         key 16  462s log 434 = 1.07 | Pulverize on others [(395, 'Zoaevkw', 'healer')] on tank 0 | deaths [] | Avatar tries 1
+log-23320902  key  2  692s log 402 = 1.72 | Pulverize on others [] on tank 0 | deaths [] | Avatar tries 1
+log-23320902  key  7  656s log 402 = 1.63 | Pulverize on others [] on tank 0 | deaths [322] | Avatar tries 1
+log-23320902  key 12  578s log 402 = 1.44 | Pulverize on others [] on tank 0 | deaths [] | Avatar tries 1
+log-23351536  key  3  746s log 337 = 2.21 | Pulverize on others [(480, 'Zooshor', 'healer')] on tank 4 | deaths [449, 449, 483, 488, 542] | Avatar tries 2
+log-23351536  key  8  441s log 337 = 1.31 | Pulverize on others [] on tank 0 | deaths [] | Avatar tries 1
+log-23351536  key 13  692s log 337 = 2.05 | Pulverize on others [(461, 'Zooshor', 'healer')] on tank 2 | deaths [420, 421, 421, 461, 482] | Avatar tries 2
+log-24460440  key  4  608s log 386 = 1.58 | Pulverize on others [(463, 'Zouteig', 'dps'), (586, 'Zoavlei', 'dps')] on tank 0 | deaths [92, 463, 586] | Avatar tries 1
+log-24460440  key  9  736s log 386 = 1.91 | Pulverize on others [] on tank 0 | deaths [] | Avatar tries 1
+log-24460440  key 14  702s log 386 = 1.82 | Pulverize on others [(603, 'Zoelbil', 'healer')] on tank 0 | deaths [] | Avatar tries 1
+log-24953478  key  5  360s log 370 = 0.97 | Pulverize on others [] on tank 0 | deaths [] | Avatar tries 1
+log-24953478  key 10  396s log 370 = 1.07 | Pulverize on others [] on tank 0 | deaths [] | Avatar tries 1
+log-24953478  key 15  352s log 370 = 0.95 | Pulverize on others [] on tank 0 | deaths [] | Avatar tries 1
+keys without a hit on others 11/16 (hits 6) | deaths 16 | Avatar on the first try 14 | median by route {'blood': 1.06, 'log-23320902': 1.63, 'log-23351536': 2.05, 'log-24460440': 1.82, 'log-24953478': 0.97} | window at most 607 s

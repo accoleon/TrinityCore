@@ -17,6 +17,7 @@
 
 #include "BotWayOrders.h"
 #include "BotAI.h"
+#include "BotBurstOrders.h"
 #include "BotDungeonMgrInternal.h"
 #include "BotEventLog.h"
 #include "BotGateOrders.h"
@@ -764,7 +765,8 @@ bool BotWayOrders::Owns(Player* bot)
     float const lookYd = member.WalkedAt ? BotWayRules::WALKED_LOOK_YD : BotWayRules::LOOK_YD;
     Meeting const first = BotWayRules::FirstMeeting(way, speed, bodies, counts, 0.0f, lookYd);
     auto const attacked = [&] { return Attacked(bot); };
-    if (own && (first.Body < 0 || bodies[first.Body].Walks()) && !attacked()
+    // A member that waits is away from the pack its tank fights: it walks round the patrol instead.
+    if (own && (first.Body < 0 || bodies[first.Body].Walks()) && !attacked() && !BotBurstOrders::PackStands(*entry.Controller(), run.Group)
         && BotWayRules::WaitsForPatrol(member.BackMs != 0, getMSTimeDiff(member.BackMs, now), bodies,
             { bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ() }, { member.GoalX, member.GoalY, member.GoalZ }))
     {

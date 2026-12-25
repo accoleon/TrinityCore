@@ -937,6 +937,10 @@ bool BotDungeonMgr::OpenAllowed(Player* bot, Unit* target, char const* kind)
     if (BotAI const* const ai = dynamic_cast<BotAI const*>(bot->GetAI()); ai && ai->OrderedWeakener() == creature && std::strcmp(kind, "pet") != 0)
         return FightsParty(creature, bot->GetGroup());
 
+    // A prison draws nothing and holds its member where the present fight stands, however far the next gather's wait point lies.
+    if (BotPullJail::StrikesInDraw(BotPullChainOrders::HoldsMember(bot, creature), false))
+        return true;
+
     // A member that picks among the gather's creatures takes one the tank has struck before a heavy hitter it has not.
     bool const picks = std::strcmp(kind, "chain_assist") == 0 && std::ranges::any_of(tank->getAttackers(), [&](Unit const* other)
     {

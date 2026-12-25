@@ -75,6 +75,8 @@ public:
     /// Walks \a tank to where the passage that is the party's next thing begins, while the last creatures of a fight die behind it
     /// (`Run::PullState::Leftover`); false when it stands there or no such passage or fight is open.
     static bool WalksToDue(BotInstanceController& controller, Player* tank, Run const& run);
+    /// Whether an open passage is the party's next thing: no route pull is left before it.
+    static bool ComesNext(BotInstanceController& controller, Player* tank, Run& run);
     /// Whether a passage before the route pull \a pull is still open.
     static bool OpenBefore(BotInstanceController& controller, Player* tank, Run const& run, uint32 pull);
     /// Whether a passage of \a run's route leads past \a creature, before or behind the party.

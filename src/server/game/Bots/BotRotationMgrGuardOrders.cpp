@@ -16,6 +16,7 @@
  */
 
 #include "BotRotationMgr.h"
+#include "BotPullApproachOrders.h"
 #include "BotAuraLoss.h"
 #include "BotBlowHeal.h"
 #include "BotBurstOrders.h"
@@ -27,6 +28,7 @@
 #include "BotOrderEmit.h"
 #include "BotQuestMgr.h"
 #include "BotRotationMgrInternal.h"
+#include "BotTankRelief.h"
 #include "BotTimeline.h"
 #include "GameTime.h"
 #include "Group.h"
@@ -248,6 +250,23 @@ namespace
         return false;
     }
 
+    /// Whether \a spell of \a bot is one its plans keep for a moment: an own defensive, an external or group cooldown, or a spell the guard plan names.
+    bool KeptByPlans(Player* bot, uint32 spell)
+    {
+        if (bot->GetGroup() && BotBurstOrders::GuardNames(bot, spell).value_or(false))
+            return true;
+        BotRotationDsl::Program const* const program = RotationProgramOf(bot);
+        if (!program)
+            return false;
+        std::vector<uint32> const own = SelfDeadlySpellsOf(*program);
+        if (std::find(own.begin(), own.end(), spell) != own.end())
+            return true;
+        std::vector<std::tuple<uint32, uint32, uint32>> others;
+        sBotRotationMgr->ExternalsOf(bot, others);
+        sBotRotationMgr->RaidCooldownsOf(bot, others);
+        return std::any_of(others.begin(), others.end(), [&](auto const& one) { return std::get<0>(one) == spell; });
+    }
+
     /// Whether the auras on \a member, whose rest is known, call for its own \a spell now: a short one before they take it below half its health,
     /// a long one when they would take all of it, or leave a healer too little.
     bool AurasCallFor(Player* member, uint32 recoveryMs)
@@ -316,6 +335,16 @@ bool BotRotationMgr::GuardSpellHeld(Player* bot, uint32 spell, Player* saved) co
     // The controller ordered it now: that is its moment.
     if (AssignedGroupCooldown(bot) == spell)
         return false;
+    // The tank of a pack that is about to lose more than it has: what is kept for later goes now, one after the other.
+    if (Player* const subject = saved ? saved : bot; BotPullApproachOrders::ReliefDue(subject))
+    {
+        if (!KeptByPlans(bot, spell))
+            return false;
+        // Its longest defensive is the last answer of a tank that defers its damage: the stun, the shield and the healing go before it.
+        SpellInfo const* const wall = subject == bot ? sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE) : nullptr;
+        bool const wallWaits = wall && BotRotationDetail::SpellRecoveryMs(wall, bot) >= LONGEST_DEFENSIVE_MS && !BotPullApproachOrders::ReliefGrave(subject) && !Dies(subject);
+        return BotTankRelief::Holds(true, wallWaits, wallWaits || CoveredWithout(subject, spell));
+    }
     SpellInfo const* const own = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE);
     uint32 const recoveryOfMs = own ? BotRotationDetail::SpellRecoveryMs(own, bot) : 0;
     bool const onItself = (!saved || saved == bot) && AurasCallFor(bot, recoveryOfMs);
@@ -349,7 +378,7 @@ bool BotRotationMgr::GuardSpellHeld(Player* bot, uint32 spell, Player* saved) co
 
 bool BotRotationMgr::GuardItemHeld(Player* bot, Action what) const
 {
-    return BotBurstOrders::GuardKeptMs(bot, what, 0) && !Dies(bot);
+    return BotBurstOrders::GuardKeptMs(bot, what, 0) && !BotPullApproachOrders::ReliefDue(bot) && !Dies(bot);
 }
 
 void BotRotationMgr::RunGuardOrders(Player* bot)
@@ -422,14 +451,22 @@ void BotRotationMgr::RunGuardOrders(Player* bot)
             held("target_dead");
             continue;
         }
+        // An own cooldown that is cast at an enemy (a guardian summoned beside it) goes at the one the bot fights.
+        bool const atEnemy = target == bot && (info->GetExplicitTargetMask() & TARGET_FLAG_UNIT_ENEMY) && !(info->GetExplicitTargetMask() & TARGET_FLAG_UNIT_ALLY);
+        Unit* const at = atEnemy ? bot->GetVictim() : target;
+        if (!at)
+        {
+            held("no_enemy_in_reach");
+            continue;
+        }
         SpellCastResult result;
         {
             BotCastSiteScope const castSite(BotCastSite::Rotation);
-            result = bot->CastSpell(target, press.Spell);
+            result = bot->CastSpell(at, press.Spell);
             if (result == SPELL_FAILED_SPELL_IN_PROGRESS && breaks)
             {
                 bot->InterruptNonMeleeSpells(false);
-                result = bot->CastSpell(target, press.Spell);
+                result = bot->CastSpell(at, press.Spell);
             }
         }
         if (result != SPELL_CAST_OK)
@@ -606,6 +643,27 @@ void BotRotationMgr::PlanBlowOrders(BotInstanceController& controller, Map* map)
         }
 }
 
+bool BotRotationMgr::CastAssignedDispel(Player* bot, uint32 spell, Unit* bearer)
+{
+    SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE);
+    if (!info || !bot->GetSpellHistory()->IsReady(info))
+        return false;
+    // It waits for the global cooldown: a heal now would take the dispel's time.
+    if (bot->GetSpellHistory()->HasGlobalCooldown(info))
+        return true;
+    SpellCastResult result;
+    {
+        BotCastSiteScope const castSite(BotCastSite::Rotation);
+        result = bot->CastSpell(bearer, spell);
+    }
+    if (result != SPELL_CAST_OK)
+        return false;
+    uint64 const orderId = FireDispelOrder(bot, bearer, info);
+    BotEvent("Combat", "rotation", "dispel_cast").Bot(bot).UInt("spell", spell).Str("target", bearer->GetName()).UInt("target_guid", bearer->GetGUID().GetCounter())
+        .Str("row", "before_blow_heal").UInt("order_id", orderId).Emit();
+    return true;
+}
+
 bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
 {
     if (!bot->IsAlive() || !CanAct(bot))
@@ -698,6 +756,8 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
     for (std::size_t i = 0; i < firstShorts.size(); ++i)
         if (!first[i])
             firstShorts[i] = 0.0f;
+    auto const [dispel, bearer] = AssignedDispel(bot);
+    float const lossPoints = dispel ? float(AssignedDispelLossPct(bot)) * float(bearer->GetMaxHealth()) / 100.0f : 0.0f;
     while (!heals.empty())
     {
         std::optional<std::size_t> best = BotBlowHeal::Pick(firstShorts, heals, landMs, BLOW, self);
@@ -707,6 +767,8 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
         if (!best)
             break;
         BotBlowHeal::Heal const heal = heals[*best];
+        if (lossPoints > 0.0f && BotBlowHeal::DispelFirst(lossPoints, heal, shorts, lands, BLOW) && CastAssignedDispel(bot, dispel, bearer))
+            return true;
         SpellInfo const* const info = sSpellMgr->GetSpellInfo(heal.Spell, DIFFICULTY_NONE);
         // It waits for the global cooldown: another cast now would take the heal's time.
         if (bot->GetSpellHistory()->HasGlobalCooldown(info))

@@ -219,15 +219,16 @@ namespace BotShelterPlan
         return points.back();
     }
 
-    /// The yards of the walk along \a points before it leaves the hazard's reach (world x below \a fromX) for good, and where it leaves it
+    /// The yards of the walk along \a points before it leaves the hazard's reach (past \a edge) for good, and where it leaves it
     /// (\a out). None: the walk ends in its reach.
-    inline std::optional<float> ExposedYd(std::vector<Point> const& points, float fromX, Point& out)
+    inline std::optional<float> ExposedYd(std::vector<Point> const& points, BotShelterEdge const& edge, Point& out)
     {
-        if (points.empty() || points.back().first >= fromX)
+        auto const past = [&edge](Point const& at) { return edge.PastYd(at.first, at.second); };
+        if (points.empty() || past(points.back()) >= 0.0f)
             return std::nullopt;
         std::size_t last = points.size();
         for (std::size_t i = 0; i < points.size(); ++i)
-            if (points[i].first >= fromX)
+            if (past(points[i]) >= 0.0f)
                 last = i;
         if (last == points.size())
         {
@@ -239,7 +240,7 @@ namespace BotShelterPlan
             yd += std::hypot(points[i].first - points[i - 1].first, points[i].second - points[i - 1].second);
         Point const& a = points[last];
         Point const& b = points[last + 1];
-        float const part = (a.first - fromX) / (a.first - b.first);
+        float const part = past(a) / (past(a) - past(b));
         out = { a.first + (b.first - a.first) * part, a.second + (b.second - a.second) * part };
         return yd + std::hypot(out.first - a.first, out.second - a.second);
     }
@@ -254,8 +255,9 @@ namespace BotShelterPlan
     /// Whether a member casting a raise ends the cast (\a castLeftMs) before it walks to its shelter (\a walkMs): the walk still ends before
     /// the hazard (\a untilHazardMs, 0 while it runs).
     constexpr bool RaisesFirst(uint32 castLeftMs, uint32 walkMs, uint32 untilHazardMs) { return castLeftMs + walkMs <= untilHazardMs; }
-    /// Whether a way of \a walkMs to the spot ends before the hazard (\a untilHazardMs, 0 while it runs), or a short part of it later.
-    constexpr uint32 GATHER_LATE_MS = 3000;
+    /// Whether a way of \a walkMs to the spot ends before the hazard (\a untilHazardMs, 0 while it runs), or a short part of it later: logged
+    /// parties run into their first shelter through the hazard's first seconds.
+    constexpr uint32 GATHER_LATE_MS = 4500;
     constexpr bool GatherInTime(uint32 walkMs, uint32 untilHazardMs) { return walkMs <= untilHazardMs + GATHER_LATE_MS; }
     constexpr GatherSeek SeekInGather(bool stands, float spotYd, float standYd, bool inTime)
     {

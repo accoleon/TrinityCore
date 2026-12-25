@@ -21,6 +21,7 @@
 #include "BotBurstOrders.h"
 #include "BotCooldownPlanner.h"
 #include "BotAfterTankOrders.h"
+#include "BotRootOrders.h"
 #include "BotDropPlan.h"
 #include "BotDungeonMgr.h"
 #include "BotGatherCapacity.h"
@@ -175,6 +176,8 @@ struct BotKickBoard
         std::vector<ObjectGuid> Casters;   // the caster of each of Casts
         /// It stops creatures that come at a member (`BotRotationMgr::PlanLooseStops`): Casters are those, Casts is empty.
         bool Loose = false;
+        /// It stuns the pack that swings at the tank (`BotRotationMgr::PlanTankRelief`): Casters are those creatures, Casts is empty.
+        bool Relief = false;
     };
     /// Keyed by bot guid.
     std::map<ObjectGuid, StopOrder> Stops;                           // bot-state: owner BotKickBoard
@@ -669,6 +672,8 @@ public:
     BotTankOrders::State& TankState() { return _tankState; }
     /// The state of the time after a tank's death (`BotAfterTankOrders`), per run.
     BotAfterTankOrders::State& AfterTankState() { return _afterTankState; }
+    /// The answer to prisons that hold members (`BotRootOrders`), per run.
+    BotRootOrders::State& RootState() { return _rootState; }
     /// The patrol lane's state (`BotPatrolOrders`): each member's stand off a patrol's path, per run.
     BotPatrolOrders::State& PatrolState() { return _patrolState; }
     /// The preparation lane's state (`BotPrepOrders`): each run's first gather; its orders are on the order board.
@@ -755,6 +760,8 @@ private:
     BotTankOrders::State _tankState;
     BotPatrolOrders::State _patrolState;
     BotAfterTankOrders::State _afterTankState;
+    BotRootOrders::State _rootState;
+    uint32 _rootLastPlanMs = 0;
     BotPrepOrders::State _prepState;
     BotShelterOrders::State _shelterState;
     BotPlaceOrders::State _placeState;

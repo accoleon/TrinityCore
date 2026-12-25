@@ -215,6 +215,11 @@ namespace BotDungeonPrepRules
         return keystone && !drinks && healthPct >= PULL_HEALER_HEALTH_PCT && HealerLasts(manaPct, PULL_FIGHT_SEC);
     }
 
+    /// Whether the party waits where it stands for a healer below its `ready` line: not when it walks past creatures without a fight next
+    /// (\a passageNext, `BotPassageOrders`). The walk costs no mana, the calm of the dungeon's hazard that holds it runs out meanwhile, and the
+    /// hold comes before the pull behind it.
+    constexpr bool HealerRestsHere(bool ready, bool passageNext) { return !ready && !passageNext; }
+
     /// What a boss asks of the healers, for `BossManaNeed`: 0 where nothing is known.
     struct BossDemand
     {
@@ -298,6 +303,10 @@ namespace BotDungeonPrepRules
     {
         return FewFought(living) || NearlyDead(foughtSec, arriveSec, yd);
     }
+
+    /// Whether a pull may wait for the end of the \a living creatures' fight while the key can spare the seconds. Not for a few, and not for ones that are
+    /// \a nearlyDead when it \a passes the chance of a death beside them: they are dead before the pull stands, and the wait buys nothing.
+    constexpr bool MayEndFirst(std::size_t living, bool nearlyDead, bool passes) { return !FewFought(living) && !(nearlyDead && passes); }
 
     /// Whether a gather of \a taken creatures, beside \a fightingHealth of whole creatures still fought, stays within the
     /// run's bound of \a maxCreatures (0: no bound).
@@ -697,8 +706,11 @@ namespace BotDungeonPrepRules
     /// gathers and has no stand yet (\a draws), nothing attacks the member (\a attacked), and the spawn is within `PASS_WAY_YARDS` of it
     /// (\a yd). The puller circles as it draws, so the way on from the spawn is not measured to it: the member is back before the stand.
     /// Once a use of the spawn came to nothing (\a missed) only a member within `PASS_YARDS` tries again: another walk there ends in the stand.
-    inline constexpr float PASS_YARDS = 15.0f;
-    inline constexpr float PASS_WAY_YARDS = 60.0f;
+    inline constexpr float PASS_YARDS = 5.0f;
+    inline constexpr float PASS_WAY_YARDS = 5.0f;
+    /// Whether a member's way of \a yd to a boon is one it takes while the tank draws or the party fights (\a busy): only a spawn it stands beside.
+    /// The walk leaves it out of the healer's reach, and the fight without it.
+    constexpr bool BoonWayOpen(bool busy, float yd) { return !busy || yd <= PASS_YARDS; }
     constexpr bool BoonOnTheWay(bool onRoute, bool draws, float yd, bool attacked, bool missed)
     {
         return onRoute && draws && !attacked && yd <= (missed ? PASS_YARDS : PASS_WAY_YARDS);

@@ -1,0 +1,12 @@
+23320902 ticks 27 heals 22726
+23351536 ticks 46 heals 22401
+24460440 ticks 64 heals 41352
+24953478 ticks 10 heals 12525
+26968381 ticks 30 heals 12341
+27677950 ticks 101 heals 39659
+dps tombs 73 ticks median 1 most 14 | % of health taken median 27 most 118 | healed meanwhile median 26 | lowest health [24, 28, 29, 31, 40, 40, 42, 43]
+healer tombs 28 ticks median 2.0 most 6 | % of health taken median 30.0 most 69 | healed meanwhile median 38.0 | lowest health [39, 48, 49, 52, 54, 56, 57, 60]
+tank tombs 29 ticks median 1 most 3 | % of health taken median 5.0 most 12 | healed meanwhile median 24.0 | lowest health [54, 57, 63, 65, 66, 68, 71, 74]
+{'dps': 15.5, 'gap': 2.0, 'healer': 14.5, 'tank': 8.1}
+healed by {'self': '51%', 'healer': '36%', 'tank': '3%', 'dps': '3%', 'other': '7%'}
+[('Leech', '11%'), ('Chain Heal', '9%'), ('Flash of Light', '7%'), ('Beacon of Light', '4%'), ('Healing Rain', '4%'), ('Riptide', '4%'), ('Healing Stream Totem', '3%'), ('Preternatural Antivenom', '3%'), ('Vampiric Embrace', '3%'), ('Demonic Healthstone', '2%'), ("Gai Plin's Imperial Brew", '2%'), ('Solace', '2%'), ('Holy Light', '2%'), ('Celestial Fortune', '2%')]

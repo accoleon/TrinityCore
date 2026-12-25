@@ -235,7 +235,7 @@ namespace BotPullChainRules
         return toStand && inCombat && stepCovered && !standCovered;
     }
     /// How long a member waits at the rim of lasting ground that closes its way behind the puller before it crosses: the puller is a second's
-    /// walk further every second, and one that stays is out of the healer's reach, or is the healer.
+    /// walk further every second, and one that stays is out of the healer's reach. The healer itself does not wait (`HealerKeepsUpWithDraw`).
     constexpr uint32 GROUND_HOLD_MS = 1500;
     /// A wait point or stand that lies in lasting ground is taken up to this far beside it.
     constexpr float GROUND_ASIDE_YD = 12.0f;

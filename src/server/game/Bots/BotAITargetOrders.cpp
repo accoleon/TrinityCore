@@ -24,6 +24,7 @@
 #include "BotPassageOrders.h"
 #include "BotPullApproachOrders.h"
 #include "BotPullChainOrders.h"
+#include "BotPullJail.h"
 #include "BotRecoveryOrders.h"
 #include "SpellAuraEffects.h"
 #include "SpellAuras.h"
@@ -327,6 +328,17 @@ namespace
         return {};
     }
 
+    /// Whether \a creature puts up such a shield again and again while it fights.
+    bool RenewsWard(Creature const* creature)
+    {
+        SmartAIEventList const scripts = sSmartScriptMgr->GetScript(int32(creature->GetEntry()), SMART_SCRIPT_TYPE_CREATURE);
+        return std::any_of(scripts.begin(), scripts.end(), [](SmartScriptHolder const& holder)
+        {
+            return holder.event.type == SMART_EVENT_UPDATE_IC && holder.event.minMaxRepeat.repeatMin && holder.action.type == SMART_ACTION_CAST
+                && IsStrikingWard(sSpellMgr->GetSpellInfo(holder.action.cast.spell, DIFFICULTY_NONE));
+        });
+    }
+
     ChallengeModeRun const* RunningKeystone(Map const* map)
     {
         InstanceMap const* const instance = map->ToInstanceMap();
@@ -516,9 +528,9 @@ namespace
                 BotStrikeOrder::Past(*order, progress, priority->GetEntry());
             else if (inOrder)
             {
-                uint32 const entry = BotStrikeOrder::Advance(*order, progress, before.IsEmpty() ? 0 : elapsedMs,
-                    std::any_of(fighters.begin(), fighters.end(), [&](Creature const* creature) { return creature->GetGUID() == before; }),
-                    [&](uint32 kind) { return holds(fighters, kind); }, [&](uint32 kind) { return holds(stack, kind); });
+                auto const on = std::find_if(fighters.begin(), fighters.end(), [&](Creature const* creature) { return creature->GetGUID() == before; });
+                uint32 const entry = BotStrikeOrder::Advance(*order, progress, before.IsEmpty() ? 0 : elapsedMs, on != fighters.end(),
+                    [&](uint32 kind) { return holds(fighters, kind); }, [&](uint32 kind) { return holds(stack, kind); }, on != fighters.end() && RenewsWard(*on));
                 Creature* own = nullptr;
                 for (Creature* const creature : stack)
                     if (creature->GetEntry() == entry && (!own || creature->GetGUID() == before || (own->GetGUID() != before && creature->GetHealth() > own->GetHealth())))
@@ -1166,6 +1178,8 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                     {
                         bool const held = guardLane.HasOpen(caster->GetGUID(), BotOrder::TargetRole::Escort);
                         float const tankYd = fightTank->GetExactDist2d(caster) - caster->GetCombatReach();
+                        if (!BotCasterEscort::TankNear(BotPullApproachOrders::DrawsGather(fightTank), tankYd))
+                            continue;
                         // At the stand a bot as tank pulls such a caster itself while it can.
                         bool const pulled = !held && sBotMgr->IsBotLoggedIn(fightTank->GetGUID()) && BotPullApproachOrders::AtGatherStand(fightTank) && BotTankTools::ReadyPull(fightTank, caster, false);
                         if (!pulled && BotCasterEscort::Straggles(held, tankYd, !caster->isMoving()) && (held || Interruptible(caster, reader)))
@@ -1340,6 +1354,8 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
         auto const tankOf = std::find_if(members.begin(), members.end(), [](Player* member) { return member->IsAlive() && sBotLfgMgr->IsPartyTank(member); });
         Player const* const packTank = tankOf == members.end() ? nullptr : *tankOf;
         bool const packFirst = packTank && BotBurstOrders::PackFirst(controller, groupGuid);
+        // Nor, with a pack at the tank, a summoned creature that stands off alone: nobody of the party has more than one target there.
+        bool const packStands = packTank && BotBurstOrders::PackStands(controller, groupGuid);
         if (!policy && killFirst.empty() && !carryBoss && guards.empty() && summoners.empty() && !priorityEnemy && strikes.empty())
             continue;
 
@@ -1467,15 +1483,24 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                         Player* const held = PrisonerOf(creature, members);
                         if (held)
                             BotPullApproachOrders::NoteJailer(held, creature);
+                        // A cast ends this prison: the damage dealers get the others.
+                        if (held && BotRootOrders::EndsSoon(controller, held))
+                            continue;
                         float const stackYd = StandCleaveYards + (standLane.HasOpen(creature->GetGUID(), BotOrder::TargetRole::Focus) ? StandCleaveSlackYards : 0.0f);
                         bool const away = !held && standTank && standTank->GetExactDist2d(creature) - creature->GetCombatReach() > stackYd;
                         int32 const shared = away ? int32(killFirst.size() + 1 + rank) : int32(rank);
                         bool const tankHeld = held && sBotLfgMgr->IsPartyTank(held);
-                        bool const healerHeld = held && BotAI::ResolveCombatPosture(held) == BotAI::CombatPosture::Healer;
+                        bool const healerHeld = held && BotAI::HoldsHealerPosture(held);
                         bool const inStrike = held && BotHazard::LandsInCastArea(held, held->GetPositionX(), held->GetPositionY());
                         bool const exposed = held && BotShelterOrders::Exposed(held);
+                        // Its jailer's next strike, and what the member needs to walk out of its area.
+                        Creature const* const jailer = held ? BotPullApproachOrders::JailerOf(held) : nullptr;
+                        float strikeYd = 0.0f;
+                        int32 const strikesMs = jailer ? BotPullApproachOrders::JailerStrikesMs(jailer, &strikeYd) : -1;
+                        float const leaveSec = strikesMs < 0 ? 0.0f : BotTargetPlan::LeaveStrikeSec(strikeYd > 0.0f ? strikeYd + held->GetCombatReach() : 0.0f, held->GetExactDist2d(jailer), held->GetSpeed(MOVE_RUN));
+                        bool const coming = leaveSec > 0.0f && strikesMs <= BotPullJail::CLEAR_HOLD_MS;
                         addEnemy(creature, BotTargetPlan::UnitKind::Priority,
-                            held ? BotTargetPlan::PrisonRank(tankHeld, healerHeld, shared, inStrike, exposed) : shared);
+                            held ? BotTargetPlan::PrisonRank(tankHeld, healerHeld, shared, inStrike, exposed, coming) : shared);
                         if (BotTargetPlan::Enemy& enemy = party.Enemies.back(); enemy.Guid == creature->GetGUID())
                         {
                             RepeatedLoss const loss = RepeatedLossOf(creature);
@@ -1504,14 +1529,13 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                                     enemy.OwnPerSec = watched.LossPerSec;
                                 enemy.WatchedSec = float(watched.AtMs - watched.SinceMs) / 1000.0f;
                             }
+                            // A healer outside the next strike heals from its prison and waits like a dealer.
                             // Every dealer strikes the prison of a member that stands in a strike under way or outside a shelter.
                             if (priorityEnemy && held && !inStrike && !exposed)
                             {
                                 BotTargetPlan::Watched const watched = standLane.Watch(creature->GetGUID(), creature->GetHealth(), snapshot.NowMs);
-                                Creature const* const jailer = BotPullApproachOrders::JailerOf(held);
-                                int32 const strikesMs = jailer ? BotPullApproachOrders::JailerStrikesMs(jailer) : -1;
                                 enemy.DueSec = BotTargetPlan::PrisonDueSec(float(snapshot.NowMs - watched.SinceMs) / 1000.0f,
-                                    strikesMs < 0 ? -1.0f : float(strikesMs) / 1000.0f, tankHeld || healerHeld);
+                                    strikesMs < 0 ? -1.0f : float(strikesMs) / 1000.0f, tankHeld || (healerHeld && (coming || strikesMs < 0 || strikesMs > BotPullJail::CLEAR_HOLD_MS)), leaveSec);
                                 enemy.AreaPerSec = areaPerSec;
                                 if (watched.AtMs != watched.SinceMs)
                                     enemy.OwnPerSec = watched.LossPerSec;
@@ -1715,8 +1739,11 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                     bool const summoner = party.Summoner && unit == priorityEnemy;
                     bool const seen = member->IsWithinLOSInMap(unit);
                     bool const ownSpot = seen && yd - unit->GetCombatReach() <= reachYd;
-                    if (dealer.Role == BotTargetPlan::MemberRole::Dealer && BotTargetPlan::LeavesPack(packFirst,
-                            packTank && packTank->GetExactDist2d(unit) - unit->GetCombatReach() > StandSummonerYards, dealer.Ranged, ownSpot, prison(unit)))
+                    if (dealer.Role == BotTargetPlan::MemberRole::Dealer && BotTargetPlan::LeavesPack(
+                            packFirst || (packStands && party.Trash && unit->IsCreature() && !unit->ToCreature()->GetSpawnId()),
+                            packTank && packTank->GetExactDist2d(unit) - unit->GetCombatReach() > StandSummonerYards, dealer.Ranged, ownSpot, prison(unit),
+                            unit->IsCreature() && stragglers.count(unit->ToCreature()) && ai->EscortsCaster(unit->GetGUID()),
+                            packTank && member->GetExactDist2d(packTank) <= reachYd && member->IsWithinLOSInMap(packTank)))
                         continue;
                     float const kickWalkYd = seen
                         ? BotCasterEscort::KickWalkYd(yd - member->GetCombatReach() - unit->GetCombatReach(), kickYd) : yd;
@@ -1730,7 +1757,7 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                             : !BotCasterEscort::GoesToTagged(drawing, tagCreature, taggerLives, drawing && drawRun->Chain.Tagger == member->GetGUID()) ? "taggers"
                             : member->GetHealthPct() < (held ? BotCasterEscort::STAY_HEALTH_PCT : BotCasterEscort::GO_HEALTH_PCT) ? "health"
                             : held || kickWalkYd <= 0.0f ? nullptr
-                            : yd > BotCasterEscort::MaxWalkYd(sBotDungeonMgr->PullGatherPhase(member) == 1) ? "far"
+                            : yd > BotCasterEscort::MaxWalkYd(packTank && BotPullApproachOrders::DrawsGather(packTank)) ? "far"
                             : !BotCasterEscort::KickWayClear(member->GetPositionX(), member->GetPositionY(), unit->GetPositionX(), unit->GetPositionY(), kickWalkYd, unpulledRound(unit))
                                 ? "unpulled" : nullptr;
                         if (dealer.Role == BotTargetPlan::MemberRole::Dealer && dealer.Kicks)
@@ -2201,6 +2228,11 @@ bool BotAI::UpdateCasterEscort()
 
     Player* const tank = ResolveInstanceTank(caster);
     bool const lead = tank && BotCasterEscort::Next(caster->GetVictim() == me, caster->IsNonMeleeSpellCast(false)) == BotCasterEscort::Step::Lead;
+    // The way after the tank is the party's own (the gather's trail, the stand's place): the escort only leaves it the feet.
+    _escortFollows = tank && !lead && me->GetExactDist2d(caster) <= standYd
+        && BotCasterEscort::FollowsTank(!melee, caster->GetVictim() == tank, caster->IsNonMeleeSpellCast(false), me->GetExactDist2d(tank), _escortFollows);
+    if (_escortFollows)
+        return false;
     Position goal = caster->GetPosition();
     float stopYd = standYd;
     if (lead)

@@ -1170,6 +1170,7 @@ private:
     /// until the caster is in the stack, and strikes it once the tank has. It owns the movement; false: no such order.
     bool UpdateCasterEscort();
     Position _escortGoal;           // where the last walk to an ordered target was sent
+    bool _escortFollows = false;    // the escort goes after the tank, its caster in reach (`BotCasterEscort::FollowsTank`)
     ObjectGuid _escortNoWay;        // the ordered target (`UpdateCasterEscort`, `UpdateOrderedWalk`) no walk over the floor leads to
     uint32 _strikeCoveredLogMs = 0;     // the last `strike_covered` row
     bool _escorting = false;        // the last tick's answer of `UpdateCasterEscort`
@@ -1991,7 +1992,7 @@ private:
         float MoveY = 0.0f;
         float MoveZ = 0.0f;
         uint8 Legs = 0;              ///< the legs walked after the first (a detour round a no-go disk ends each at a waypoint)
-        bool ForVictim = false;      ///< the walk brings the victim back into casting reach or sight
+        bool ForVictim = false;      ///< the walk brings the victim back into casting reach or sight, or the bot out of a strike
         bool Launched = false;       ///< the walk's spline ran when it was installed
         bool IslandExit = false;     ///< the walk steps straight, without a path, off a navmesh island
         uint32 IslandTestMs = 0;     ///< when the bot's own stand was last tested for a navmesh island
@@ -2239,9 +2240,13 @@ private:
     uint32 _strikeHoldSpot = 0;
     uint32 _strikeHoldUntilMs = 0;
     bool StrikeHolds() const { return _strikeHoldSpot && int32(_strikeHoldUntilMs - getMSTime()) > 0 && me->IsAlive(); }
+    static constexpr uint32 MUSTER_HOLD_MS = 500;
+    uint32 _musterMs = 0;               // when its order to gather for a prison last held it
     uint32 _hazardStrikeMs = 0;         // when the strike the running escape leaves lands; 0: it leaves none
     /// The bot leaves, or has left, a place a strike is due on that has not landed.
     bool EscapesStrike() const { return _hazardAvoidActive && _hazardStrikeMs && int32(_hazardStrikeMs - getMSTime()) > 0 && me->IsAlive(); }
+    /// Whether it stands by, or walks to, the place its party gathers on for a prison (`BotPlacePlan::Need::Muster`), as of its last update.
+    bool Musters() const { return _musterMs && getMSTimeDiff(_musterMs, getMSTime()) <= MUSTER_HOLD_MS && me->IsAlive(); }
     uint32 _hazardUrgentMs = 0;         // when the running escape became an urgent one (`IsHazardEscapeUrgent`); 0: it is not
     /// A creature's cast area in reach of the bot, kept until its cast has ended (`NoteRootAndStrikes`).
     struct SeenStrike { ObjectGuid Source; uint32 SpellId = 0; int64 LandsAtMs = 0; float X = 0.0f; float Y = 0.0f; float Radius = 0.0f; };

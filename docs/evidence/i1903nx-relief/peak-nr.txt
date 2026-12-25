@@ -1,0 +1,6 @@
+## nr.sqlite
+23320902 log 4.6M/s at 138 s | ac 2.9 at 165 = 0.62 ah 4.1 at 162 = 0.91 am 3.7 at 178 = 0.81 | median 0.81, keys at 0.8: 2 of 3
+23351536 log 5.4M/s at 131 s | ab 2.6 at 116 = 0.47 ag 4.4 at 166 = 0.80 al 3.8 at 153 = 0.71 aq 5.1 at 150 = 0.94 | median 0.76, keys at 0.8: 2 of 4
+24460440 log 5.2M/s at 142 s | aa 3.6 at 185 = 0.69 af none ak 1.7 at 188 = 0.33 ap 3.1 at 187 = 0.59 ar 2.7 at 196 = 0.52 | median 0.55, keys at 0.8: 0 of 5
+24953478 log 3.5M/s at 142 s | ad 3.4 at 113 = 0.99 ai 2.4 at 128 = 0.69 an 3.3 at 135 = 0.96 | median 0.96, keys at 0.8: 2 of 3
+27677950 log 4.7M/s at 96 s | ae 1.8 at 223 = 0.39 aj 3.5 at 165 = 0.75 ao 3.3 at 165 = 0.70 | median 0.70, keys at 0.8: 0 of 3

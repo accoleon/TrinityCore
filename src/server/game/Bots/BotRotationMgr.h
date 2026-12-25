@@ -1001,6 +1001,9 @@ public:
     /// Orders a stop for the creatures that come at a member and that the tank does not answer (`BotPickUpRules::NeedsStop`), and, while
     /// no tank stands, the area stops one after the other: one new stop a party and look, never two for a creature, never one it is immune to.
     void PlanLooseStops(BotInstanceController& controller, Map* map);
+    /// Relieves the tank of a pack whose projected loss is more than its health and healing cover (`BotTankRelief`): a member's area stun that
+    /// takes half the pack, else a run of the tank (`BotPullApproachOrders::ReliefRun`).
+    void PlanTankRelief(BotInstanceController& controller, Map* map);
     /// Whether \a bot holds a stop order it casts from where it stands: its rotation starts nothing until then, whose global
     /// cooldown would outlast the enemy cast.
     bool StopHoldsRotation(Player* bot) const;
@@ -1260,6 +1263,8 @@ public:
     /// The cast site: \a bot's dispel cast \a info at \a target (SPELL_CAST_OK). Fires its order, or records an own
     /// cast. Returns the order id (0: no controller).
     uint64 FireDispelOrder(Player* bot, Unit* target, SpellInfo const* info);
+    /// Casts the bot's ordered dispel, or waits for the global cooldown before it; false when it is on cooldown or the cast fails.
+    bool CastAssignedDispel(Player* bot, uint32 spell, Unit* bearer);
     /// The dispel effect (`Spell::EffectDispel`): \a dispeller's \a spellId tried \a attempts on \a target. Returns the
     /// order id of the cast's record (0: none).
     uint64 NoteDispelOutcome(Unit* dispeller, uint32 spellId, Unit* target, std::vector<BotDispelPlan::Attempt> const& attempts, bool triggered = false);

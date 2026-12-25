@@ -68,6 +68,7 @@ namespace
     /// The walk-out and stand orders are planned this often.
     constexpr uint32 BOT_INSTANCE_POSITION_PLAN_INTERVAL_MS = 100;
     constexpr uint32 BOT_INSTANCE_TANK_PLAN_INTERVAL_MS = 100;
+    constexpr uint32 BOT_INSTANCE_ROOT_PLAN_INTERVAL_MS = 100;
     /// The target orders are planned this often.
     constexpr uint32 BOT_INSTANCE_TARGET_PLAN_INTERVAL_MS = 500;
     // The run's preparation lanes: the keystone start and the guide boons.
@@ -672,6 +673,12 @@ void BotInstanceController::Update(InstanceMap* map, uint32 /*diff*/)
     {
         _resourceBoard.LastPlanMs = now;
         sBotRotationMgr->PlanResourceOrders(*this, map);
+    }
+    // The prisons a cast ends are settled before the damage dealers are given the others.
+    if (map && getMSTimeDiff(_rootLastPlanMs, now) >= BOT_INSTANCE_ROOT_PLAN_INTERVAL_MS)
+    {
+        _rootLastPlanMs = now;
+        BotRootOrders::Plan(*this, map);
     }
     if (map && getMSTimeDiff(_targetBoard.LastPlanMs, now) >= BOT_INSTANCE_TARGET_PLAN_INTERVAL_MS)
     {

@@ -115,6 +115,22 @@ namespace BotTankOrders
         uint32 PatrolNoneMs = 0;        // the last search that found no clear place
     };
 
+    /// The relief of a tank from its pack's swings (`BotTankRelief`): asked by the controller's look, the run carried out by the stand lane.
+    struct ReliefState
+    {
+        uint32 AskedMs = 0;             // the last look that asked for a run (0: none)
+        uint32 StunMs = 0;              // the last area stun ordered
+        uint32 RunMs = 0;               // the last run's start
+        uint32 NoneMs = 0;              // the last look that found no place to run to
+        uint32 NeedMs = 0;              // the start of the need that stands
+        uint32 NeedSeenMs = 0;          // the last look that saw it
+        uint32 Relaunches = 0;          // how often the run under way was taken up again
+        bool Running = false;
+        Position Spot;
+        float AheadPct = 100.0f;        // the projected health it was asked at
+        bool Defers = false;            // the tank defers its damage (`BotTankRelief::Defers`)
+    };
+
     /// The lane's state: the tank each boss is held on, per party, and each tank's tank soak set end.
     struct State
     {
@@ -125,6 +141,7 @@ namespace BotTankOrders
         std::map<ObjectGuid, std::set<ObjectGuid>> Opened;              // bot-state: owner State - party -> bosses given their opening taunt
         std::map<ObjectGuid, GroundStepState> GroundStep;               // bot-state: owner State - tank -> its ground step
         std::map<ObjectGuid, StandStepState> StandStep;                 // bot-state: owner State - tank -> its stand lane
+        std::map<ObjectGuid, ReliefState> Relief;                       // bot-state: owner State - tank -> its relief
         uint32 LastPlanMs = 0;
     };
 

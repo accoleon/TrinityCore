@@ -389,9 +389,6 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
         answer.HealerManaNeed = BotDungeonPrepRules::BossManaNeed(BotGatherCapacity::DemandOf(controller, tank, run, candidate, fighting));
         bossWhy = left.HealerManaPct < answer.HealerManaNeed ? "boss_healer" : !BossTaken(tank, run, candidate) ? "boss_closed"
             : DoorParts(tank, candidate, fighting) ? "boss_door" : !BossHolds(controller, tank, run, candidate, fighting, answer.KillSec, &answer.Chance) ? "boss_projection" : "";
-        // The puller goes to no boss from a jailer's fight, and its party stays with it.
-        if (!*bossWhy && BotPullApproachOrders::JailerKeeps(tank, nullptr, tank->GetExactDist2d(candidate)))
-            bossWhy = "jailer";
         // Asked last: the members go to the boss's floor from the first question on.
         if (!*bossWhy)
             switch (BotBossFloorOrders::Ask(tank, run, candidate, getMSTime()))
@@ -579,8 +576,9 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
             return "fought";
         if (!fits || (!together.Passes && !BotDungeonPrepRules::NearlyDead(together.FoughtSec, together.ArriveSec, answer.Yd)))
             return partySpikes ? "party_spikes" : "projection";
-        // The key has the seconds to end this fight first. The last few creatures are no fight to end: they come along to the next pack.
-        return together.Waits && !BotDungeonPrepRules::FewFought(living) ? "spare" : "";
+        // The key has the seconds to end this fight first, when there is one to end (`BotDungeonPrepRules::MayEndFirst`).
+        return together.Waits && BotDungeonPrepRules::MayEndFirst(living, BotDungeonPrepRules::NearlyDead(together.FoughtSec, together.ArriveSec, answer.Yd), together.Passes)
+            ? "spare" : "";
     };
     if (ender && !BotShelterPlan::FetchesBesideEnder(enderSec, answer.Yd / OVERLAP_WALK_YD_S))
         why = "ends_wind";
@@ -840,6 +838,11 @@ void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMa
             refused(shelters ? "shelter" : "crossing");
             return;
         }
+        if (!BotPullJail::DrawsNext(BotPullApproachOrders::JailerFights(tank)))
+        {
+            refused("jailer");
+            return;
+        }
         uint32 const foughtMs = run.Pull.PackStartedMs ? getMSTimeDiff(run.Pull.PackStartedMs, now) : 0;
         if (!BotDungeonPrepRules::AsksOverlap(left, foughtMs))
         {
@@ -869,11 +872,6 @@ void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMa
         {
             // No boss is begun beside a living summoner (`BeginsBeside`): a pack fetched now for the boss is dead before him.
             refused("carry_summoner");
-            return;
-        }
-        else if (BotPullApproachOrders::JailerKeeps(tank, answer.Boss.IsEmpty() ? answer.Head : nullptr, answer.Yd))
-        {
-            refused("jailer");
             return;
         }
     }
@@ -1566,6 +1564,16 @@ bool BotPrepOrders::HealersHold(BotInstanceController& controller, Player* bot, 
     // A raid's healers cover one another: the raid waits only while most of them are not ready, a party for each.
     if (!BotDungeonPrepRules::HealersKeepWaiting(group->isRaidGroup(), waiting.size(), healers))
         waiting.clear();
+    if (!waiting.empty() && !BotDungeonPrepRules::HealerRestsHere(false, BotPassageOrders::ComesNext(controller, bot, run)))
+    {
+        if (party.HealerPassageLoggedPull != run.Pulls)
+        {
+            party.HealerPassageLoggedPull = run.Pulls;
+            RunRow("pull", "healer_hold", bot, run.Group, run.InstanceId).Str("result", "not_held").Str("why", "passage").UInt("pull_n", run.Pulls)
+                .Real("mana_pct", waiting.front()->GetPowerPct(POWER_MANA)).Real("hp_pct", waiting.front()->GetHealthPct()).Emit();
+        }
+        waiting.clear();
+    }
     std::size_t const lowMana = waiting.size();
 
     // A member lacking a raid buff (`BotRaidBuffs`) that a bot beside it can cast holds the pull until it is recast, as after a wipe. With its

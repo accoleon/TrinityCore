@@ -1877,6 +1877,8 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
         uint32 pullsDoneLine = 0;
         std::vector<uint64> used;
         uint32 usedLine = 0;
+        std::vector<BotStageAction::CooldownLeft> cooldowns;
+        uint32 cooldownLine = 0;
         int32 worldStateId = 0;
         int32 worldStateValue = 0;
         uint32 worldStateLine = 0;
@@ -1944,6 +1946,21 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
                         c.Error(prop.No, Trinity::StringFormat("`used`: '{}' is no spawn id", part));
                 if (used.empty())
                     c.Error(prop.No, "usage: used <creature spawn id> ...");
+                continue;
+            }
+            // `cooldown <Name> <spell id> <seconds>`: a member's spell comes ready this long after `pulls_done` is reached.
+            if (prop.Key == "cooldown" && prop.Nested.empty())
+            {
+                std::vector<std::string> const parts = Words(prop.Rest);
+                Optional<uint32> const spellId = parts.size() == 3 ? Trinity::StringTo<uint32>(parts[1]) : Optional<uint32>();
+                Optional<uint32> const seconds = parts.size() == 3 ? Trinity::StringTo<uint32>(parts[2]) : Optional<uint32>();
+                if (!spellId || !seconds || !*seconds)
+                    c.Error(prop.No, "usage: cooldown <Name> <spell id> <seconds>");
+                else if (!sSpellMgr->GetSpellInfo(*spellId, DIFFICULTY_NONE))
+                    c.Error(prop.No, Trinity::StringFormat("`cooldown`: {} is no spell", *spellId));
+                else
+                    cooldowns.push_back({ parts[0], *spellId, *seconds });
+                cooldownLine = prop.No;
                 continue;
             }
             if (prop.Key == "worldstate" && prop.Nested.empty())
@@ -2045,7 +2062,7 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
             }
             if (prop.Key != "finder" || !prop.Nested.empty())
             {
-                c.Error(prop.No, Trinity::StringFormat("a {} block takes only `finder [<dungeonId>]`, `instance <mapId> <difficulty>`, `travel <mapId> <difficulty>`, `cleared <ids>`, `worldstate <id> <value>`, `keystone_route <name>`, `pulls_done <n>` and `camera <Name> [self|manual]`", block->Kind));
+                c.Error(prop.No, Trinity::StringFormat("a {} block takes only `finder [<dungeonId>]`, `instance <mapId> <difficulty>`, `travel <mapId> <difficulty>`, `cleared <ids>`, `worldstate <id> <value>`, `keystone_route <name>`, `pulls_done <n>`, `used <ids>`, `cooldown <Name> <spell> <seconds>` and `camera <Name> [self|manual]`", block->Kind));
                 continue;
             }
             if (finder)
@@ -2085,8 +2102,13 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
             c.Error(block->No, "`travel` walks the group in from outside: it takes no `cleared` or `worldstate`");
         if (usedLine && !pullsDone)
             c.Error(usedLine, "`used` needs `pulls_done` in the same block");
-        if (pullsDone && (!instance || travel || clearedGiven))
-            c.Error(pullsDoneLine, "`pulls_done` needs `instance` in the same block and takes no `cleared`");
+        if (cooldownLine && !pullsDone)
+            c.Error(cooldownLine, "`cooldown` needs `pulls_done` in the same block");
+        for (BotStageAction::CooldownLeft const& left : cooldowns)
+            if (std::ranges::find(members, left.Name) == members.end())
+                c.Error(cooldownLine, Trinity::StringFormat("`cooldown`: {} is no member of the block", left.Name));
+        if (pullsDone && (!instance || travel))
+            c.Error(pullsDoneLine, "`pulls_done` needs `instance` in the same block");
         if (clearedGiven && !finder && !instance)
             c.Error(clearedLine, "`cleared` needs `finder` or `instance` in the same block");
         if (worldStateGiven && !finder && !instance)
@@ -2132,6 +2154,7 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
         a.KeystoneRoute = keystoneRoute;
         a.PullsDone = pullsDone;
         a.Used = used;
+        a.Cooldowns = cooldowns;
         a.CameraName = camera;
         a.CameraSelf = cameraSelf;
         std::string list;

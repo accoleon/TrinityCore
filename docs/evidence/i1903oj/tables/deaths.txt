@@ -1,0 +1,130 @@
+
+aa blood: read to 2000 s, not finished, 8 deaths, wipes [1732]
+  *   182.6 second gather        Warrior-Arms           Spirit of Hunger: Feast of Misery 1238725 | Spirit of Hunger: Feast of Misery 1238725 586k (59%) | creatures 1, 88 yd from the tank
+  *  1729.5 Nalorakk             Shaman-Elemental       Echo of Nalorakk: Spectral Slash 1255577 | Echo of Nalorakk: Spectral Slash 1255577 1500k (144%) | creatures 1, 4 yd from the tank
+     1731.4 Nalorakk             Rogue-Subtlety         Echo of Nalorakk: Spectral Slash 1255577 | Echo of Nalorakk: Spectral Slash 1255577 1335k (147%) | creatures 1, 4 yd from the tank, dead: Shaman-Elemental
+     1731.9 Nalorakk             Warrior-Arms           Nalorakk: Overwhelming Onslaught 1297793 | Echo of Nalorakk: Spectral Slash 1255577 1161k (116%); Nalorakk: Overwhelming Onslaught 1297793 432k (43%) | creatures 1, 5 yd from the tank, dead: Rogue-Subtlety, Shaman-Elemental
+     1732.9 Nalorakk             Shaman-Elemental       Nalorakk: Overwhelming Onslaught 1297793 | Echo of Nalorakk: Spectral Slash 1255577 1274k (121%); Nalorakk: Overwhelming Onslaught 1297793 802k (76%) | creatures 1, 4 yd from the tank, dead: Rogue-Subtlety, Warrior-Arms
+     1742.0 Nalorakk             DeathKnight-Blood      Echo of Nalorakk: Spectral Slash 1255577 | Echo of Nalorakk: Spectral Slash 1255577 4627k (199%); Nalorakk: Demoralizing Scream 1262253 0k (0%) | creatures 1, dead: Shaman-Elemental, Warrior-Arms
+  *  1910.0 Nalorakk             Rogue-Subtlety         Echo of Nalorakk: Spectral Slash 1255577 | Echo of Nalorakk: Spectral Slash 1255577 2412k (265%); Zul'jarra: Demoralizing Scream 1262253 0k (0%) | creatures 1, 9 yd from the tank, dead: DeathKnight-Blood, Shaman-Elemental, Warrior-Arms
+  *  1941.2 Nalorakk             Paladin-Holy           Echo of Nalorakk: Echoing Fury 1243408 | Echo of Nalorakk: Echoing Fury 1243408 453k (47%) | creatures 0, 30 yd from the tank, dead: DeathKnight-Blood, Rogue-Subtlety, Shaman-Elemental, Warrior-Arms
+
+ab log-23320902: read to 2000 s, not finished, 10 deaths, wipes [1309, 1925]
+  *  1241.8 Sentinel of Winter   Priest-Holy            Sentinel of Winter: Rime Detonation 1263597 | Sentinel of Winter: Frozen Tempest 1235658 802k (87%); Sentinel of Winter: Rime Detonation 1263597 630k (69%) | creatures 1, 0 yd from the tank
+  *  1308.5 Sentinel of Winter   Warrior-Arms           Sentinel of Winter: Frozen Tempest 1235658 | Sentinel of Winter: Frozen Tempest 1235658 600k (62%); Zelgeikab: Rune of Void-Tainted Shell 1287955 8k (1%) | creatures 1, 6 yd from the tank, dead: Priest-Holy
+     1309.2 Sentinel of Winter   Mage-Arcane            The Winter Squall: Harsh Winds 1252825 | Sentinel of Winter: Frozen Tempest 1235658 658k (74%); The Winter Squall: Harsh Winds 1252825 14k (2%) | creatures 2, 3 yd from the tank, dead: Priest-Holy, Warrior-Arms
+     1314.2 Sentinel of Winter   Rogue-Subtlety         The Winter Squall: Harsh Winds 1252825 | The Winter Squall: Harsh Winds 1252825 630k (71%) | creatures 2, 11 yd from the tank, dead: Mage-Arcane, Priest-Holy, Warrior-Arms
+  *  1345.2 Sentinel of Winter   Druid-Guardian         Sentinel of Winter: melee | Fractured Shivercore: Winter's Shroud 1235829 927k (54%); Sentinel of Winter: melee 773k (45%) | creatures 1, dead: Mage-Arcane, Priest-Holy, Rogue-Subtlety, Warrior-Arms
+  *  1886.9 stairs and causeway  Mage-Arcane            Grizzled Warbringer: melee | Grizzled Warbringer: Melee 1311572 511k (57%); Grizzled Warbringer: melee 350k (39%); Stormbound Mystic: Lightning Bolt 1246687 175k (20%) | creatures 13, 5 yd from the tank
+     1897.6 stairs and causeway  Priest-Holy            Stormbound Mystic: Arc Lightning 1297778 | Stormbound Mystic: Arc Lightning 1297778 509k (55%); Stormbound Mystic: Lightning Bolt 1246687 500k (54%); Grizzled Warbringer: Primal Echo 1246957 331k (36%); Magma Totem: Searing Magma 1246825 117k (13%) | creatures 14, 13 yd from the tank, dead: Mage-Arcane
+     1924.4 stairs and causeway  Warrior-Arms           Stormbound Mystic: Arc Lightning 1297778 | Grizzled Warbringer: Primal Echo 1246957 867k (89%); Stormbound Mystic: Arc Lightning 1297778 165k (17%); Zelgeikab: Rune of Void-Tainted Shell 1287955 9k (1%); Stormbound Mystic: Lightning Bolt 1246687 0k (0%) | creatures 13, 3 yd from the tank, dead: Priest-Holy
+     1924.4 stairs and causeway  Rogue-Subtlety         Stormbound Mystic: Arc Lightning 1297778 | Stormbound Mystic: Arc Lightning 1297778 590k (67%); Stormbound Mystic: Lightning Bolt 1246687 488k (55%); Grizzled Warbringer: Primal Echo 1246957 384k (43%); Magma Totem: Searing Magma 1246825 56k (6%) | creatures 13, 10 yd from the tank, dead: Priest-Holy, Warrior-Arms
+     1939.4 stairs and causeway  Druid-Guardian         Stormbound Mystic: Arc Lightning 1297778 | Stormbound Mystic: Arc Lightning 1297778 649k (28%); Stormbound Mystic: Lightning Bolt 1246687 577k (25%); Grizzled Warbringer: Primal Echo 1246957 484k (21%); Ruthless Totemcaller: melee 442k (19%); Bonded Beasttamer: Shoot 1246847 384k (17%) | creatures 13, dead: Priest-Holy, Rogue-Subtlety, Warrior-Arms
+
+ac log-23351536: read to 1990 s, finished 2095 s in_time=False, 7 deaths, wipes [205]
+  *   132.6 second gather        Mage-Arcane            Keen-Eyed Striker: Razor Dive 1238439 | Keen-Eyed Striker: Razor Dive 1238439 852k (88%) | creatures 11, 50 yd from the tank
+      136.2 second gather        Warrior-Arms           Spirit of Hunger: Feast of Misery 1238725 | Keen-Eyed Striker: Razor Dive 1238439 627k (61%); Spirit of Hunger: Feast of Misery 1238725 158k (15%); Shaebraethac: Rune of Void-Tainted Shell 1287955 9k (1%) | creatures 14, 32 yd from the tank, dead: Mage-Arcane
+  *   171.8 second gather        Shaman-Restoration     Keen-Eyed Striker: Razor Dive 1238439 | Keen-Eyed Striker: Razor Dive 1238439 1361k (136%); Spirit of Hunger: Feast of Misery 1238725 302k (30%) | creatures 11, 13 yd from the tank, dead: Warrior-Arms
+      189.6 second gather        Rogue-Subtlety         Spirit of Hunger: Feast of Misery 1238725 | Keen-Eyed Striker: Razor Dive 1238439 315k (37%); Spirit of Hunger: Feast of Misery 1238725 34k (4%) | creatures 11, 6 yd from the tank, dead: Shaman-Restoration
+      205.1 second gather        Druid-Guardian         Earthwhisper Tender: melee | Keen-Eyed Striker: melee 177k (13%); Territorial Matriarch: melee 138k (10%); Earthwhisper Tender: melee 83k (6%); Spirit of Hunger: melee 83k (6%); Thornclaw Gatherer: melee 59k (4%) | creatures 13, dead: Rogue-Subtlety, Shaman-Restoration
+      207.2 second gather        Warrior-Arms           Thornclaw Gatherer: melee | Thornclaw Gatherer: melee 657k (100%) | creatures 10, 8 yd from the tank, dead: Druid-Guardian, Rogue-Subtlety, Shaman-Restoration
+      208.1 second gather        Mage-Arcane            Spirit of Hunger: melee | Spirit of Hunger: melee 484k (100%); Lelflelfloac: Seriously Sharp Seashell 1292299 0k (0%) | creatures 6, 30 yd from the tank, dead: Druid-Guardian, Rogue-Subtlety, Shaman-Restoration, Warrior-Arms
+
+ad log-24460440: read to 2000 s, not finished, 13 deaths, wipes [1049, 1695]
+  *  1035.5 snow field           Monk-Brewmaster        Frostfang: melee | Keinuad: Stagger 124255 646k (50%); Frostfang: Frostbite 1265400 356k (28%); Frostfang: melee 339k (26%); Glacial Revenant: melee 296k (23%); Avatar of Determination: Pulverize 1240280 147k (11%) | creatures 10
+     1037.8 snow field           Monk-Brewmaster        Avatar of Determination: melee | Keinuad: Stagger 124255 534k (41%); Avatar of Determination: melee 430k (33%); Frostfang: Frostbite 1265400 277k (22%); Frostfang: melee 243k (19%); Glacial Revenant: melee 144k (11%) | creatures 11
+     1045.2 snow field           Warlock-Demonology     Avatar of Determination: melee | Avatar of Determination: melee 1423k (140%) | creatures 13, 24 yd from the tank, dead: Monk-Brewmaster
+     1048.6 snow field           Rogue-Subtlety         Glacial Revenant: melee | Frostfang: melee 445k (49%); Avatar of Determination: melee 281k (31%); Glacial Revenant: melee 183k (20%); Frostfang: Frostbite 1265400 115k (13%) | creatures 12, 25 yd from the tank, dead: Monk-Brewmaster, Warlock-Demonology
+     1052.6 snow field           Mage-Arcane            Avatar of Determination: melee | Avatar of Determination: melee 849k (98%); Frigid Mauler: melee 592k (68%); The Winter Squall: Harsh Winds 1252825 139k (16%); Avatar of Determination: Glacial Tomb 1241464 126k (15%) | creatures 12, 17 yd from the tank, dead: Monk-Brewmaster, Rogue-Subtlety, Warlock-Demonology
+     1056.7 snow field           Paladin-Holy           Avatar of Determination: melee | Avatar of Determination: melee 692k (77%); Frostfang: melee 492k (55%); Frigid Mauler: melee 396k (44%); Frostfang: Frostbite 1265400 154k (17%); Glacial Revenant: melee 149k (17%) | creatures 11, 14 yd from the tank, dead: Mage-Arcane, Monk-Brewmaster, Rogue-Subtlety, Warlock-Demonology
+  *  1110.9 snow field           Paladin-Holy           Frostfang: Frostbite 1265400 | Frostfang: melee 542k (60%); Frostfang: Frostbite 1265400 356k (40%) | creatures 2, 26 yd from the tank
+  *  1463.7 ridge                Warlock-Demonology     Avatar of Determination: Glacial Tomb 1241464 | Avatar of Determination: Glacial Tomb 1241464 385k (37%); Terra Rumbler: Rumbling Ward 1296519 192k (19%) | creatures 11, 31 yd from the tank
+  *  1691.8 Sentinel of Winter   Warlock-Demonology     Terra Rumbler: Rumbling Ward 1296519 | Sentinel of Winter: Frozen Tempest 1235658 748k (74%); Fractured Shivercore: Winter's Shroud 1235829 488k (48%); Terra Rumbler: Rumbling Ward 1296519 332k (33%) | creatures 7, 4 yd from the tank
+     1695.4 Sentinel of Winter   Paladin-Holy           Sentinel of Winter: Rime Detonation 1263597 | Sentinel of Winter: Frozen Tempest 1235658 612k (68%); Terra Rumbler: Rumbling Ward 1296519 160k (18%); Sentinel of Winter: Rime Detonation 1263597 155k (17%); Drelbilaead: Rune of Void-Tainted Shell 1287955 2k (0%) | creatures 7, 3 yd from the tank, dead: Warlock-Demonology
+     1695.4 Sentinel of Winter   Monk-Brewmaster        Sentinel of Winter: Rime Detonation 1263597 | Keinuad: Stagger 124255 696k (45%); Sentinel of Winter: Frozen Tempest 1235658 347k (22%); Frostfang: melee 173k (11%); Frostfang: Frostbite 1265400 121k (8%); Terra Rumbler: melee 94k (6%) | creatures 7, dead: Warlock-Demonology
+     1695.5 Sentinel of Winter   Mage-Arcane            Frigid Mauler: melee | Sentinel of Winter: Frozen Tempest 1235658 503k (58%); Frigid Mauler: melee 270k (31%); Terra Rumbler: Rumbling Ward 1296519 110k (13%); Sentinel of Winter: Rime Detonation 1263597 105k (12%) | creatures 7, 4 yd from the tank, dead: Monk-Brewmaster, Paladin-Holy, Warlock-Demonology
+     1696.2 Sentinel of Winter   Rogue-Subtlety         Sentinel of Winter: melee | Sentinel of Winter: melee 385k (43%); Sentinel of Winter: Frozen Tempest 1235658 345k (38%); Sentinel of Winter: Rime Detonation 1263597 303k (34%); Terra Rumbler: Rumbling Ward 1296519 94k (10%) | creatures 6, 9 yd from the tank, dead: Mage-Arcane, Monk-Brewmaster, Paladin-Holy, Warlock-Demonology
+
+ae log-24953478: read to 1619 s, finished 1619 s in_time=True, 0 deaths, wipes []
+
+af blood: read to 1714 s, finished 1714 s in_time=True, 0 deaths, wipes []
+
+ag log-23320902: read to 2000 s, not finished, 2 deaths, wipes []
+  *  1732.0 Loa Speaker Nanea    Warrior-Arms           Loa Speaker Nanea: Earthquake 1247366 | Volatile Totem: Volatile Flames 1309931 612k (63%); Loa Speaker Nanea: Earthquake 1247366 240k (25%); Zelgeikag: Rune of Void-Tainted Shell 1287955 8k (1%) | creatures 1, 17 yd from the tank
+  *  1789.5 Loa Speaker Nanea    Warrior-Arms           Volatile Totem: Volatile Flames 1309931 | Volatile Totem: Volatile Flames 1309931 938k (102%); Zelgeikag: Rune of Void-Tainted Shell 1287955 6k (1%) | creatures 4, 384 yd from the tank
+
+ah log-23351536: read to 1876 s, finished 1891 s in_time=True, 1 deaths, wipes []
+  *   117.6 second gather        Mage-Arcane            Keen-Eyed Striker: Razor Dive 1238439 | Keen-Eyed Striker: Razor Dive 1238439 849k (88%); Lelflelfloah: Seriously Sharp Seashell 1292299 2k (0%) | creatures 8, 26 yd from the tank
+
+ai log-24460440: read to 2000 s, not finished, 5 deaths, wipes []
+  *    94.3 first gather         Monk-Brewmaster        Thornclaw Gatherer: melee | Keinuai: Stagger 124255 1923k (175%); Thornclaw Gatherer: melee 973k (89%); Keen-Eyed Striker: melee 232k (21%); Territorial Matriarch: melee 153k (14%); Earthwhisper Tender: melee 69k (6%) | creatures 13
+      101.1 first gather         Paladin-Holy           Thornclaw Gatherer: melee | Spirit of Hunger: melee 464k (61%); Territorial Matriarch: melee 304k (40%); Thornclaw Gatherer: melee 211k (28%); Thornclaw Gatherer: Rotten Supplies 1297699 92k (12%) | creatures 17, 6 yd from the tank
+      102.9 first gather         Warlock-Demonology     Thornclaw Gatherer: melee | Keen-Eyed Striker: melee 810k (94%); Thornclaw Gatherer: melee 53k (6%) | creatures 17, 8 yd from the tank, dead: Paladin-Holy
+      111.6 first gather         Mage-Arcane            Territorial Matriarch: melee | Earthwhisper Tender: melee 560k (65%); Territorial Matriarch: melee 326k (38%); Thornclaw Gatherer: Rotten Supplies 1297699 112k (13%); Keen-Eyed Striker: Razor Dive 1238440 0k (0%) | creatures 14, 13 yd from the tank
+  *   585.6 The Hoardmonger      Warlock-Demonology     The Hoardmonger: Hearty Bellow 1235125 | The Hoardmonger: Hearty Bellow 1235125 1018k (100%); The Hoardmonger: Toxic Spores 1234846 182k (18%) | creatures 1, 13 yd from the tank
+
+aj log-24953478: read to 1642 s, finished 1657 s in_time=True, 1 deaths, wipes []
+  *  1285.3 stairs and causeway  Shaman-Enhancement     Stormbound Mystic: Lightning Bolt 1246687 | Grizzled Warbringer: Primal Echo 1246957 852k (85%); Stormbound Mystic: Lightning Bolt 1246687 454k (45%); Moumeaj: Rune of Void-Tainted Shell 1287955 10k (1%) | creatures 3, 5 yd from the tank
+
+ak blood: read to 1700 s, finished 1700 s in_time=True, 0 deaths, wipes []
+
+al blood: read to 1738 s, finished 1738 s in_time=True, 0 deaths, wipes []
+
+by place: deaths / that start a group / keys
+  Sentinel of Winter      10   4   2  roles {'healer': 2, 'dps': 6, 'tank': 2}
+  second gather            9   4   3  roles {'dps': 7, 'healer': 1, 'tank': 1}
+  Nalorakk                 7   3   1  roles {'dps': 5, 'tank': 1, 'healer': 1}
+  snow field               7   2   1  roles {'tank': 2, 'dps': 3, 'healer': 2}
+  stairs and causeway      6   2   2  roles {'dps': 4, 'healer': 1, 'tank': 1}
+  first gather             4   1   1  roles {'tank': 1, 'healer': 1, 'dps': 2}
+  Loa Speaker Nanea        2   2   1  roles {'dps': 2}
+  ridge                    1   1   1  roles {'dps': 1}
+  The Hoardmonger          1   1   1  roles {'dps': 1}
+
+by killing blow, all deaths
+    4 Echo of Nalorakk: Spectral Slash 1255577  {'Nalorakk': 4}
+    4 Stormbound Mystic: Arc Lightning 1297778  {'stairs and causeway': 4}
+    4 Thornclaw Gatherer: melee  {'second gather': 1, 'first gather': 3}
+    4 Avatar of Determination: melee  {'snow field': 4}
+    3 Spirit of Hunger: Feast of Misery 1238725  {'second gather': 3}
+    3 Sentinel of Winter: Rime Detonation 1263597  {'Sentinel of Winter': 3}
+    3 Keen-Eyed Striker: Razor Dive 1238439  {'second gather': 3}
+    2 Nalorakk: Overwhelming Onslaught 1297793  {'Nalorakk': 2}
+    2 The Winter Squall: Harsh Winds 1252825  {'Sentinel of Winter': 2}
+    2 Sentinel of Winter: melee  {'Sentinel of Winter': 2}
+    1 Echo of Nalorakk: Echoing Fury 1243408  {'Nalorakk': 1}
+    1 Sentinel of Winter: Frozen Tempest 1235658  {'Sentinel of Winter': 1}
+    1 Grizzled Warbringer: melee  {'stairs and causeway': 1}
+    1 Earthwhisper Tender: melee  {'second gather': 1}
+    1 Spirit of Hunger: melee  {'second gather': 1}
+    1 Frostfang: melee  {'snow field': 1}
+    1 Glacial Revenant: melee  {'snow field': 1}
+    1 Frostfang: Frostbite 1265400  {'snow field': 1}
+    1 Avatar of Determination: Glacial Tomb 1241464  {'ridge': 1}
+    1 Terra Rumbler: Rumbling Ward 1296519  {'Sentinel of Winter': 1}
+    1 Frigid Mauler: melee  {'Sentinel of Winter': 1}
+    1 Loa Speaker Nanea: Earthquake 1247366  {'Loa Speaker Nanea': 1}
+    1 Volatile Totem: Volatile Flames 1309931  {'Loa Speaker Nanea': 1}
+    1 Territorial Matriarch: melee  {'first gather': 1}
+    1 The Hoardmonger: Hearty Bellow 1235125  {'The Hoardmonger': 1}
+
+by killing blow, deaths that start a group
+    3 Keen-Eyed Striker: Razor Dive 1238439  {'second gather': 3}
+    2 Echo of Nalorakk: Spectral Slash 1255577  {'Nalorakk': 2}
+    1 Spirit of Hunger: Feast of Misery 1238725  {'second gather': 1}
+    1 Echo of Nalorakk: Echoing Fury 1243408  {'Nalorakk': 1}
+    1 Sentinel of Winter: Rime Detonation 1263597  {'Sentinel of Winter': 1}
+    1 Sentinel of Winter: Frozen Tempest 1235658  {'Sentinel of Winter': 1}
+    1 Sentinel of Winter: melee  {'Sentinel of Winter': 1}
+    1 Grizzled Warbringer: melee  {'stairs and causeway': 1}
+    1 Frostfang: melee  {'snow field': 1}
+    1 Frostfang: Frostbite 1265400  {'snow field': 1}
+    1 Avatar of Determination: Glacial Tomb 1241464  {'ridge': 1}
+    1 Terra Rumbler: Rumbling Ward 1296519  {'Sentinel of Winter': 1}
+    1 Loa Speaker Nanea: Earthquake 1247366  {'Loa Speaker Nanea': 1}
+    1 Volatile Totem: Volatile Flames 1309931  {'Loa Speaker Nanea': 1}
+    1 Thornclaw Gatherer: melee  {'first gather': 1}
+    1 The Hoardmonger: Hearty Bellow 1235125  {'The Hoardmonger': 1}
+    1 Stormbound Mystic: Lightning Bolt 1246687  {'stairs and causeway': 1}
+
+by specialization [('Warrior-Arms', 8), ('Mage-Arcane', 8), ('Rogue-Subtlety', 7), ('Paladin-Holy', 5), ('Warlock-Demonology', 5), ('Monk-Brewmaster', 4), ('Druid-Guardian', 3), ('Shaman-Elemental', 2), ('Priest-Holy', 2), ('DeathKnight-Blood', 1), ('Shaman-Restoration', 1), ('Shaman-Enhancement', 1)]

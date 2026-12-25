@@ -1,0 +1,52 @@
+blood 1 Colossus Smash -66 | last capacity outcome forced None chance 0.34942948085040904 taken None | fighting 3
+blood 1 Shadow Blades -56 | last capacity outcome forced None chance 0.34942948085040904 taken None | fighting 3
+blood 1 Colossus Smash -34 | last capacity outcome forced None chance 0.34942948085040904 taken None | fighting 2
+blood 1 Avatar -33 | last capacity outcome forced None chance 0.34942948085040904 taken None | fighting 2
+blood 6 Colossus Smash -43 | last capacity outcome forced None chance 0.2621632357566789 taken None | fighting 3
+blood 6 Shadow Blades -23 | last capacity outcome forced None chance 0.2621632357566789 taken None | fighting 5
+blood 6 Colossus Smash -5 | last capacity outcome forced None chance 0.2621632357566789 taken None | fighting 1
+blood 6 Avatar -5 | last capacity outcome forced None chance 0.2621632357566789 taken None | fighting 0
+blood 11 Colossus Smash -70 | last capacity decide forced True chance 0.2487039648656032 taken None | fighting 1
+blood 11 Avatar -69 | last capacity decide forced True chance 0.2487039648656032 taken None | fighting 1
+blood 11 Shadow Blades -44 | last capacity outcome forced None chance 0.2487039648656032 taken None | fighting 3
+blood 11 Colossus Smash -31 | last capacity outcome forced None chance 0.2487039648656032 taken None | fighting 3
+blood 16 Avatar -37 | last capacity outcome forced None chance 0.26547042024593304 taken None | fighting 5
+blood 16 Colossus Smash -35 | last capacity outcome forced None chance 0.26547042024593304 taken None | fighting 5
+blood 16 Shadow Blades -13 | last capacity outcome forced None chance 0.26547042024593304 taken None | fighting 5
+log-23320902 2 Colossus Smash -44 | last capacity outcome forced None chance 0.19243884514930287 taken None | fighting 3
+log-23320902 2 Avatar -14 | last capacity outcome forced None chance 0.19243884514930287 taken None | fighting 3
+log-23320902 2 Colossus Smash -14 | last capacity outcome forced None chance 0.19243884514930287 taken None | fighting 3
+log-23320902 7 Shadow Blades -72 | last capacity None forced None chance None taken None | fighting 2
+log-23320902 7 Colossus Smash -72 | last capacity None forced None chance None taken None | fighting 2
+log-23320902 7 Colossus Smash -35 | last capacity None forced None chance None taken None | fighting 3
+log-23320902 7 Avatar -35 | last capacity None forced None chance None taken None | fighting 3
+log-23320902 12 Colossus Smash -43 | last capacity decide forced True chance 0.34077234575505844 taken None | fighting 10
+log-23320902 12 Colossus Smash -10 | last capacity decide forced True chance 0.34077234575505844 taken None | fighting 2
+log-23320902 12 Avatar -10 | last capacity decide forced True chance 0.34077234575505844 taken None | fighting 2
+log-23351536 3 Avatar -72 | last capacity decide forced True chance 0.26188696338346906 taken None | fighting 3
+log-23351536 3 Colossus Smash -72 | last capacity decide forced True chance 0.26188696338346906 taken None | fighting 3
+log-23351536 8 Colossus Smash -51 | last capacity outcome forced None chance 0.1649578062764414 taken None | fighting 1
+log-23351536 8 Avatar -51 | last capacity outcome forced None chance 0.1649578062764414 taken None | fighting 1
+log-23351536 13 Avatar -67 | last capacity decide forced False chance 0.06762188204494746 taken None | fighting 4
+log-23351536 13 Colossus Smash -67 | last capacity decide forced False chance 0.06762188204494746 taken None | fighting 4
+log-23351536 13 Colossus Smash -40 | last capacity decide forced False chance 0.06762188204494746 taken None | fighting 1
+log-24460440 9 Shadow Blades -53 | last capacity decide forced False chance 0.198251003830208 taken None | fighting 10
+log-24460440 14 Shadow Blades -58 | last capacity decide forced False chance 0.1356321237562237 taken None | fighting 11
+log-24953478 5 Colossus Smash -68 | last capacity decide forced False chance 0.23081468012368045 taken None | fighting 2
+log-24953478 5 Avatar -68 | last capacity decide forced False chance 0.23081468012368045 taken None | fighting 2
+log-24953478 5 Shadow Blades -38 | last capacity decide forced False chance 0.03117240314747802 taken None | fighting 8
+log-24953478 5 Colossus Smash -25 | last capacity decide forced False chance 0.03117240314747802 taken None | fighting 8
+log-24953478 10 Avatar -69 | last capacity decide forced False chance 0.1709152246357375 taken None | fighting 2
+log-24953478 10 Colossus Smash -38 | last capacity decide forced False chance 0.0330645856526822 taken None | fighting 8
+log-24953478 10 Shadow Blades -36 | last capacity decide forced False chance 0.0330645856526822 taken None | fighting 8
+log-24953478 15 Colossus Smash -64 | last capacity decide forced False chance 0.14664420140952233 taken None | fighting 10
+log-24953478 15 Avatar -64 | last capacity decide forced False chance 0.14664420140952233 taken None | fighting 10
+log-24953478 15 Shadow Blades -36 | last capacity decide forced False chance 0.14664420140952233 taken None | fighting 9
+log-24953478 15 Colossus Smash -30 | last capacity decide forced False chance 0.14664420140952233 taken None | fighting 9
+7 ('Avatar', 'chance over .20')
+6 ('Avatar', 'passes')
+11 ('Colossus Smash', 'chance over .20')
+11 ('Colossus Smash', 'passes')
+4 ('Shadow Blades', 'chance over .20')
+6 ('Shadow Blades', 'passes')
+(333, 0)

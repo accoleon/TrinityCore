@@ -1,0 +1,40 @@
+log per s, thousands: health lost 272 absorbed 714 unmitigated 1676 hits 422 | heals got {'Vital Flame': 46, 'Celestial Fortune': 42, "Gai Plin's Imperial Brew": 22, 'Leech': 19, 'Gift of the Ox': 19, 'Flash of Light': 18, 'Word of Glory': 15, 'Holy Light': 11, 'Beacon of Light': 10} sum 235
+     {'Stagger': (120, 238, 138, 49), 'Melee': (272, 1403, 126, 648), 'Feast of Misery': (10, 35, 8, 16), 'Rune of Void-Tainted Shell': (20, 0, 0, 0)} (hits, unmitigated, lost, absorbed)
+  log max hp [(1266802, 1287240)] attackpower/armor sample {'timestamp': 20905957, 'type': 'damage', 'sourceID': 821, 'targetID': 821, 'abilityGameID': 124255, 'fight': 18, 'buffs': '195630.215479.383733.386937.393515.414143.432496.432502.432607.450574.1241059.1287955.1294727.', 'hitType': 1, 'amount': 0, 'unmitigatedAmount': 32376, 'absorbed': 32376, 'isAoE': False, 'tick': True, 'sourceMarker': 6, 'targetMarker': 6}
+heal_done ['id', 'run_id', 't', 'guid', 'instance_id', 'map', 'x', 'y', 'z', 'level', 'spell', 'target', 'amount', 'effective', 'absorbed', 'flags', 'target_hp', 'target_max_hp', 'source']
+no such column: target_guid
+nfw ac per s, thousands: health lost 189 absorbed 726 unmitigated 915 hits 432 | heals got {'?': 0} sum 0
+     {'Melee': (293, 800, 129, 671), 'Stagger': (109, 87, 55, 32), 'Feast of Misery': (10, 27, 5, 22), 'Rune of Void-Tainted Shell': (20, 1, 0, 1)} (hits, unmitigated, lost, absorbed)
+     maxhp 1288760 armor None staggered/s 613 outcomes {'normal': 124, 'dodge': 158, 'miss': 6, 'parry': 5}
+no such column: target_guid
+nfw ag per s, thousands: health lost 192 absorbed 665 unmitigated 857 hits 421 | heals got {'?': 0} sum 0
+     {'Melee': (281, 721, 123, 598), 'Stagger': (107, 87, 59, 28), 'Feast of Misery': (10, 26, 9, 18), 'Earth Bolt': (2, 19, 1, 18), 'Rotten Supplies': (1, 3, 1, 2), 'Rune of Void-Tainted Shell': (20, 1, 0, 1)} (hits, unmitigated, lost, absorbed)
+     maxhp 1289240 armor None staggered/s 562 outcomes {'dodge': 158, 'normal': 104, 'miss': 10, 'parry': 9}
+no such column: target_guid
+nfw ak per s, thousands: health lost 295 absorbed 949 unmitigated 1244 hits 501 | heals got {'?': 0} sum 0
+     {'Melee': (353, 1039, 182, 856), 'Stagger': (113, 136, 89, 47), 'Earth Bolt': (5, 44, 19, 25), 'Feast of Misery': (10, 25, 5, 19), 'Rune of Void-Tainted Shell': (20, 1, 0, 1)} (hits, unmitigated, lost, absorbed)
+     maxhp 1288760 armor None staggered/s 814 outcomes {'dodge': 172, 'normal': 152, 'miss': 17, 'parry': 12}
+no such column: target_guid
+/nk ah per s, thousands: health lost 207 absorbed 737 unmitigated 944 hits 438 | heals got {'?': 0} sum 0
+     {'Melee': (300, 814, 138, 676), 'Stagger': (106, 85, 57, 28), 'Feast of Misery': (10, 26, 9, 17), 'Earth Bolt': (2, 18, 4, 14), 'Rune of Void-Tainted Shell': (20, 1, 0, 1)} (hits, unmitigated, lost, absorbed)
+     maxhp 1288760 armor 1710 staggered/s 630 outcomes {'parry': 7, 'dodge': 162, 'normal': 122, 'miss': 9}
+no such column: target_guid
+/nk ac per s, thousands: health lost 232 absorbed 755 unmitigated 987 hits 454 | heals got {'?': 0} sum 0
+     {'Melee': (314, 845, 157, 688), 'Stagger': (107, 92, 64, 29), 'Feast of Misery': (10, 25, 7, 18), 'Rotten Ground': (1, 6, 2, 3), 'Earth Bolt': (2, 18, 2, 16), 'Rune of Void-Tainted Shell': (20, 1, 0, 1)} (hits, unmitigated, lost, absorbed)
+     maxhp 1287240 armor None staggered/s 655 outcomes {'normal': 128, 'dodge': 168, 'parry': 8, 'miss': 10}
+no such column: target_guid
+/nn ao per s, thousands: health lost 306 absorbed 701 unmitigated 1007 hits 457 | heals got {'?': 0} sum 0
+     {'Melee': (311, 804, 168, 636), 'Stagger': (114, 160, 125, 35), 'Feast of Misery': (10, 25, 7, 18), 'Earth Bolt': (2, 17, 6, 12), 'Rune of Void-Tainted Shell': (20, 1, 0, 1)} (hits, unmitigated, lost, absorbed)
+     maxhp 1289240 armor None staggered/s 620 outcomes {'dodge': 159, 'normal': 127, 'parry': 7, 'miss': 18}
+no such column: target_guid
+/nn ak per s, thousands: health lost 333 absorbed 793 unmitigated 1128 hits 449 | heals got {'?': 0} sum 0
+     {'Melee': (314, 903, 174, 729), 'Stagger': (104, 191, 152, 38), 'Feast of Misery': (10, 25, 7, 18), 'Earth Bolt': (1, 9, 1, 8), 'Rune of Void-Tainted Shell': (20, 1, 0, 1)} (hits, unmitigated, lost, absorbed)
+     maxhp 1288760 armor None staggered/s 703 outcomes {'normal': 137, 'dodge': 166, 'miss': 7, 'parry': 4}
+no such column: target_guid
+/nn ac per s, thousands: health lost 289 absorbed 704 unmitigated 993 hits 440 | heals got {'?': 0} sum 0
+     {'Melee': (295, 790, 145, 645), 'Stagger': (114, 167, 135, 32), 'Feast of Misery': (10, 26, 6, 20), 'Earth Bolt': (1, 9, 2, 6), 'Rune of Void-Tainted Shell': (20, 1, 0, 1)} (hits, unmitigated, lost, absorbed)
+     maxhp 1289240 armor None staggered/s 616 outcomes {'normal': 122, 'dodge': 154, 'miss': 11, 'parry': 8}
+no such column: target_guid
+/nn ag per s, thousands: health lost 282 absorbed 733 unmitigated 1017 hits 451 | heals got {'?': 0} sum 0
+     {'Melee': (313, 829, 146, 681), 'Stagger': (108, 165, 130, 34), 'Feast of Misery': (10, 23, 6, 17), 'Rune of Void-Tainted Shell': (20, 1, 0, 1)} (hits, unmitigated, lost, absorbed)
+     maxhp 1287720 armor 1800 staggered/s 636 outcomes {'normal': 120, 'dodge': 179, 'miss': 5, 'parry': 9}

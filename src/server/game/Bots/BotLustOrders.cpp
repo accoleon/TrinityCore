@@ -19,6 +19,7 @@
 #include "BotBurstOrders.h"
 #include "BotDungeonMgr.h"
 #include "BotDungeonMgrInternal.h"
+#include "BotEncounter.h"
 #include "BotEventLog.h"
 #include "BotGatherCapacity.h"
 #include "BotGuideMgr.h"
@@ -28,6 +29,7 @@
 #include "CombatManager.h"
 #include "Creature.h"
 #include "Group.h"
+#include "InstanceScript.h"
 #include "Map.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
@@ -101,6 +103,17 @@ namespace
         return std::max(cooldown, 0) / 1000.0;
     }
 
+    /// Whether \a map's instance has the encounter of the boss \a entry behind it, whoever killed it.
+    bool EncounterDone(Map* map, uint32 entry)
+    {
+        InstanceMap* const instance = map->ToInstanceMap();
+        InstanceScript const* const script = instance ? instance->GetInstanceScript() : nullptr;
+        return script && std::ranges::any_of(BotEncounter::Policies(), [&](BotEncounter::Policy const& policy)
+        {
+            return policy.MapId == map->GetId() && std::ranges::find(policy.BossEntries, entry) != policy.BossEntries.end() && script->IsEncounterCompleted(policy.DungeonEncounterId);
+        });
+    }
+
     /// The pulls ahead of \a run in route order: the route's pulls with a creature neither dead nor fighting the party, and
     /// the guide's bosses not killed yet behind the pulls that lead to them. A pull carried into its boss adds to the boss.
     std::vector<BotLustSchedule::Pull> PullsAhead(BotInstanceController& controller, Map* map, Group const* group,
@@ -110,7 +123,7 @@ namespace
         if (run.Guide)
             for (BotGuideStep const& step : run.Guide->Steps)
                 if (step.Action == BotGuideAction::Kill && step.NpcId && !run.Walk.GuideKilled.count(step.NpcId)
-                    && !bossesNow.count(step.NpcId) && std::find(bosses.begin(), bosses.end(), step.NpcId) == bosses.end())
+                    && !bossesNow.count(step.NpcId) && !EncounterDone(map, step.NpcId) && std::find(bosses.begin(), bosses.end(), step.NpcId) == bosses.end())
                     bosses.push_back(step.NpcId);
 
         std::map<uint32, double> bossHealth;
@@ -468,6 +481,8 @@ bool BotLustOrders::PotionWaits(Player const* bot)
 
 bool BotLustOrders::BurstWaits(Player const* bot, uint32 spell)
 {
+    if (BotRootOrders::Keeps(bot, spell))
+        return true;
     if (std::optional<bool> const planned = BotBurstOrders::Holds(bot, spell ? BotBurstPlan::Action::Spell : BotBurstPlan::Action::Trinket, spell))
         return *planned;
     Group const* const group = bot->GetGroup();

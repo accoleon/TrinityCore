@@ -1,0 +1,17 @@
+blood         key  1  596s log 434 = 1.38 | Pulverize on others [] on tank 0 | deaths [525] | Avatar tries 1
+blood         key  6  556s log 434 = 1.28 | Pulverize on others [(409, 'Xyuglor', 'dps')] on tank 0 | deaths [] | Avatar tries 1
+blood         key 11  509s log 434 = 1.17 | Pulverize on others [] on tank 0 | deaths [] | Avatar tries 1
+blood         key 16  405s log 434 = 0.93 | Pulverize on others [] on tank 0 | deaths [] | Avatar tries 1
+log-23320902  key  2  900s log 402 = 2.24 | Pulverize on others [(548, 'Xyevlon', 'healer')] on tank 0 | deaths [548, 588, 590] | Avatar tries 2
+log-23320902  key  7  779s log 402 = 1.94 | Pulverize on others [] on tank 0 | deaths [302, 303, 313, 314, 314] | Avatar tries 1
+log-23320902  key 12  602s log 402 = 1.50 | Pulverize on others [] on tank 0 | deaths [] | Avatar tries 1
+log-23351536  key  3  471s log 337 = 1.40 | Pulverize on others [(367, 'Xyoshor', 'healer'), (430, 'Xyaebra', 'dps')] on tank 1 | deaths [430] | Avatar tries 1
+log-23351536  key  8  447s log 337 = 1.32 | Pulverize on others [] on tank 0 | deaths [] | Avatar tries 1
+log-23351536  key 13  534s log 337 = 1.58 | Pulverize on others [(483, 'Xylflel', 'dps'), (518, 'Xyrshos', 'dps')] on tank 2 | deaths [483] | Avatar tries 1
+log-24460440  key  4  608s log 386 = 1.58 | Pulverize on others [(293, 'Xyavlei', 'dps'), (465, 'Xyavlei', 'dps')] on tank 1 | deaths [] | Avatar tries 1
+log-24460440  key  9  734s log 386 = 1.90 | Pulverize on others [] on tank 1 | deaths [460, 462, 482, 485, 488] | Avatar tries 2
+log-24460440  key 14  639s log 386 = 1.66 | Pulverize on others [(413, 'Xyuteig', 'dps')] on tank 0 | deaths [55, 580] | Avatar tries 1
+log-24953478  key  5  659s log 370 = 1.78 | Pulverize on others [(340, 'Xyeidot', 'healer'), (400, 'Xyeidot', 'healer'), (553, 'Xyeidot', 'healer'), (400, 'Xyrdarm', 'dps')] on tank 2 | deaths [415, 416, 418, 419, 437, 560] | Avatar tries 2
+log-24953478  key 10  397s log 370 = 1.07 | Pulverize on others [] on tank 0 | deaths [316, 316] | Avatar tries 1
+log-24953478  key 15  392s log 370 = 1.06 | Pulverize on others [] on tank 0 | deaths [] | Avatar tries 1
+keys without a hit on others 9/16 (hits 13) | deaths 26 | Avatar on the first try 13 | median by route {'blood': 1.23, 'log-23320902': 1.94, 'log-23351536': 1.4, 'log-24460440': 1.66, 'log-24953478': 1.07} | window at most 607 s

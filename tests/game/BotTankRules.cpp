@@ -150,6 +150,11 @@ TEST_CASE("Gather walk: a loose creature is taken back from the walk while a cas
 TEST_CASE("Gather walk: the puller turns back to a loose creature its casts do not reach", "[bottankrules]")
 {
     REQUIRE(TakesBack({ 31.0f, 30.0f, true, true, 0 }) == TakeBack::Turns);
+    REQUIRE(WalksOnForDraw(0.6f));
+    REQUIRE_FALSE(WalksOnForDraw(0.5f));
+    // a member in good health brings it along
+    REQUIRE(TakesBack({ 31.0f, 30.0f, true, true, 9000, 100.0f }) == TakeBack::Runs);
+    REQUIRE(TakesBack({ 31.0f, 30.0f, true, true, 9000, 59.0f }) == TakeBack::Turns);
     REQUIRE(TakesBack({ 20.0f, 30.0f, false, true, 0 }) == TakeBack::Turns);
     // A tank with no taunt.
     REQUIRE(TakesBack({ 5.0f, 0.0f, true, false, 0 }) == TakeBack::Turns);

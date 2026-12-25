@@ -518,7 +518,8 @@ class spell_warr_charge : public SpellScript
     void Register() override
     {
         OnEffectHitTarget += SpellEffectFn(spell_warr_charge::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
-        AfterCast += SpellCastFn(spell_warr_charge::HandleRelentlessPursuit);
+        // Before the charge itself, which a root would refuse.
+        OnCast += SpellCastFn(spell_warr_charge::HandleRelentlessPursuit);
     }
 };
 

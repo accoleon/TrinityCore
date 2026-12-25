@@ -42,8 +42,12 @@ namespace BotCarryRules
     /// its health: walking on it leaves them to that member.
     constexpr unsigned GATHER_STRIKE_MS = 2500;
     constexpr unsigned GATHER_MEMBER_MS = 5000;
-    constexpr bool GatherStrikesOn(unsigned untouched, unsigned onMembers, unsigned sinceJoinedMs, bool drawsOn)
+    /// With the walk to the stand next (\a toStand) both come along to it: the puller waits no longer than its taunted creatures take to turn.
+    constexpr unsigned GATHER_LAST_MS = 1000;
+    constexpr bool GatherStrikesOn(unsigned untouched, unsigned onMembers, unsigned sinceJoinedMs, bool drawsOn, bool toStand = false)
     {
+        if (toStand)
+            return untouched && drawsOn && sinceJoinedMs < GATHER_LAST_MS;
         return (untouched && drawsOn && sinceJoinedMs < GATHER_STRIKE_MS) || (onMembers && sinceJoinedMs < GATHER_MEMBER_MS);
     }
 

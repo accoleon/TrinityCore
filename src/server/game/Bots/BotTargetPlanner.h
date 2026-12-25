@@ -146,26 +146,39 @@ namespace BotTargetPlan
     /// The rank of the prison round a member among the priority creatures, whose own rank is \a shared: the tank's before every
     /// other, since a held tank avoids no hit of the pack, then the healer's, which it cannot break itself; whatever the jailer
     /// casts next lands on the members still held. A member that stands in the area of a creature's cast under way (\a inStrike) comes
-    /// before every member that does not, in the same order among themselves; after those comes a member the instance's hazard
-    /// finds outside a shelter (\a exposed), which has the walk there still before it.
-    constexpr int32 STRIKE_PRISON_RANK = -1000;
+    /// before every member that does not, then one in the area of its jailer's next strike (\a coming); among those the tank is last, which lives
+    /// through a strike that kills the others. After them comes a member the instance's hazard finds outside a shelter (\a exposed), which has the
+    /// walk there still before it.
+    constexpr int32 STRIKE_PRISON_RANK = -3000;
+    constexpr int32 COMING_PRISON_RANK = -1500;
     constexpr int32 EXPOSED_PRISON_RANK = -500;
-    constexpr int32 PrisonRank(bool tank, bool healer, int32 shared, bool inStrike = false, bool exposed = false)
+    constexpr int32 STRUCK_TANK_RANK = 100;
+    constexpr int32 PrisonRank(bool tank, bool healer, int32 shared, bool inStrike = false, bool exposed = false, bool coming = false)
     {
-        return (tank ? -2 : healer ? -1 : shared) + (inStrike ? STRIKE_PRISON_RANK : 0) + (exposed ? EXPOSED_PRISON_RANK : 0);
+        bool const struck = inStrike || coming;
+        return (tank ? (struck ? STRUCK_TANK_RANK : -2) : healer ? -1 : shared) + (inStrike ? STRIKE_PRISON_RANK : coming ? COMING_PRISON_RANK : 0)
+            + (exposed ? EXPOSED_PRISON_RANK : 0);
+    }
+
+    /// The seconds a member \a atYd from the centre of a strike \a strikeYd wide needs from the moment it is free until it stands outside: 0 for one
+    /// outside, or a strike with no area.
+    constexpr float LEAVE_REACT_SEC = 1.0f;
+    constexpr float LeaveStrikeSec(float strikeYd, float atYd, float speed)
+    {
+        return strikeYd <= atYd ? 0.0f : LEAVE_REACT_SEC + (strikeYd - atYd) / std::max(speed, 1.0f);
     }
 
     /// The seconds within which the party's damage is to break a prison \a heldSec after it came, whose member neither stands in a strike under way nor
-    /// outside a shelter: before \a strikeSec, when its caster's next strike lands (negative: not known), and by `PRISON_HOLD_SEC`, for the tank and
+    /// outside a shelter: \a leaveSec, what the member needs to walk out of that strike, before \a strikeSec, when its caster's next one lands (negative: not known), and by `PRISON_HOLD_SEC`, for the tank and
     /// the healer (\a needed) by `NEEDED_PRISON_HOLD_SEC`. The area damage of the stack counts, and only the dealers it is short of turn to the
     /// prison (`Enemy::DueSec`). In stored runs at +19 to +25 the dealers strike the caster whoever is held, half of the prisons stand 5 to
     /// 6.3 s and nine of ten 9.3 s or less.
     constexpr float PRISON_HOLD_SEC = 8.0f;
     constexpr float NEEDED_PRISON_HOLD_SEC = 6.0f;
-    constexpr float PrisonDueSec(float heldSec, float strikeSec, bool needed)
+    constexpr float PrisonDueSec(float heldSec, float strikeSec, bool needed, float leaveSec = 0.0f)
     {
         float const holdSec = (needed ? NEEDED_PRISON_HOLD_SEC : PRISON_HOLD_SEC) - heldSec;
-        return std::max(0.1f, strikeSec >= 0.0f ? std::min(strikeSec, holdSec) : holdSec);
+        return std::max(0.1f, strikeSec >= 0.0f ? std::min(strikeSec - leaveSec, holdSec) : holdSec);
     }
 
     /// One enemy a dealer reaches, and how.
@@ -183,10 +196,12 @@ namespace BotTargetPlan
     };
 
     /// Whether an enemy is none for a dealer while the pack at the tank goes first (\a packFirst, `BotBurstOrders::PackFirst`): it stands off from that pack,
-    /// and the dealer does not strike it from a ranged place of its own. A prison is always one.
-    constexpr bool LeavesPack(bool packFirst, bool offPack, bool ranged, bool fromSpot, bool prison)
+    /// and the dealer does not strike it from a ranged place of its own that the pack is out of reach of (\a packInReach: its area strikes take the pack
+    /// from there, and the one creature that stands off alone). A prison is always one, and so is the caster an \a escort is already on its way
+    /// to: turned back half way it has struck neither, and the caster stands off until the tank has left.
+    constexpr bool LeavesPack(bool packFirst, bool offPack, bool ranged, bool fromSpot, bool prison, bool escort = false, bool packInReach = false)
     {
-        return packFirst && offPack && !prison && !(ranged && fromSpot);
+        return packFirst && offPack && !prison && !escort && !(ranged && fromSpot && !packInReach);
     }
 
     /// A member's role for the target lane: dealers take the focus and the add split; a healer's damage goes only on the

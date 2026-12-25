@@ -22,7 +22,7 @@ using namespace BotPullLead;
 
 TEST_CASE("Pull lead: the puller stands for a healer that lost it", "[botpulllead]")
 {
-    View view{ .Healer = true, .HealerYd = 30.0f, .ApartYdS = 9.0f };
+    View view{ .Healer = true, .HealerYd = 30.0f, .ApartYdS = 9.0f, .PullerPct = 50.0f };
     CHECK_FALSE(Waits(view));
     view.Hurt = true;
     CHECK(Waits(view));
@@ -48,7 +48,7 @@ TEST_CASE("Pull lead: the puller stands for a healer that lost it", "[botpulllea
 
 TEST_CASE("Pull lead: the wait ends with the healer near, with its time, or with the puller hurt", "[botpulllead]")
 {
-    View view{ .Healer = true, .Waiting = true, .HealerYd = 27.0f, .WaitMs = 2000 };
+    View view{ .Healer = true, .Waiting = true, .HealerYd = 27.0f, .PullerPct = 50.0f, .WaitMs = 2000 };
     CHECK(Waits(view));
     view.HealerYd = 25.0f;
     CHECK_FALSE(Waits(view));
@@ -59,13 +59,32 @@ TEST_CASE("Pull lead: the wait ends with the healer near, with its time, or with
     view.WaitsMs = WAITS_MS - 2000;
     CHECK_FALSE(Waits(view));
     view.WaitsMs = 0;
-    view.PullerPct = 50.0f;
+    CHECK(Waits(view));
+    view.PullerPct = 35.0f;
     CHECK_FALSE(Waits(view));
+    // healed up, it goes on
+    view.PullerPct = HEALTHY_PCT;
+    CHECK_FALSE(Waits(view));
+}
+
+TEST_CASE("Pull lead: a puller in good health draws on whatever its lead", "[botpulllead]")
+{
+    for (float healerYd : { 30.0f, 49.0f, 60.0f, 89.0f })
+        for (float apart : { -7.0f, 0.0f, 19.0f })
+            for (bool hurt : { false, true })
+            {
+                View view{ .Healer = true, .HealerYd = healerYd, .ApartYdS = apart, .Hurt = hurt };
+                CHECK_FALSE(Waits(view));
+                view.PullerPct = HEALTHY_PCT;
+                CHECK_FALSE(Waits(view));
+            }
+    View view{ .Healer = true, .HealerYd = 49.0f, .PullerPct = HEALTHY_PCT - 1.0f };
+    CHECK(Waits(view));
 }
 
 TEST_CASE("Pull lead: after a wait the puller walks, and the last yards to the stand are walked", "[botpulllead]")
 {
-    View view{ .Healer = true, .HealerYd = 60.0f, .Hurt = true, .WaitsMs = 6000, .SinceMs = 1000 };
+    View view{ .Healer = true, .HealerYd = 60.0f, .Hurt = true, .PullerPct = 50.0f, .WaitsMs = 6000, .SinceMs = 1000 };
     CHECK_FALSE(Waits(view));
     view.SinceMs = AGAIN_MS;
     CHECK(Waits(view));
@@ -73,6 +92,7 @@ TEST_CASE("Pull lead: after a wait the puller walks, and the last yards to the s
     CHECK_FALSE(Waits(view));
     view.StandYd = 40.0f;
     CHECK(Waits(view));
-    CHECK(SpendsSpeed(20.0f));
-    CHECK_FALSE(SpendsSpeed(30.0f));
+    CHECK(SpendsSpeed(31.0f, false));
+    CHECK_FALSE(SpendsSpeed(33.0f, false));
+    CHECK(SpendsSpeed(45.0f, true));
 }

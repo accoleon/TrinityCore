@@ -1,0 +1,17 @@
+blood         key  1  494s log 434 = 1.14 | Pulverize on others [] on tank 0 | deaths [] | Avatar tries 1
+blood         key  6  496s log 434 = 1.14 | Pulverize on others [(264, 'Zothouk', 'dps')] on tank 0 | deaths [] | Avatar tries 1
+blood         key 11  496s log 434 = 1.14 | Pulverize on others [] on tank 0 | deaths [] | Avatar tries 1
+blood         key 16  402s log 434 = 0.93 | Pulverize on others [] on tank 0 | deaths [86] | Avatar tries 1
+log-23320902  key  2  582s log 402 = 1.45 | Pulverize on others [] on tank 0 | deaths [] | Avatar tries 1
+log-23320902  key  7  650s log 402 = 1.62 | Pulverize on others [] on tank 0 | deaths [] | Avatar tries 1
+log-23320902  key 12  540s log 402 = 1.34 | Pulverize on others [] on tank 0 | deaths [] | Avatar tries 1
+log-23351536  key  3  489s log 337 = 1.45 | Pulverize on others [] on tank 0 | deaths [] | Avatar tries 1
+log-23351536  key  8  506s log 337 = 1.50 | Pulverize on others [] on tank 0 | deaths [] | Avatar tries 1
+log-23351536  key 13  523s log 337 = 1.55 | Pulverize on others [] on tank 1 | deaths [] | Avatar tries 1
+log-24460440  key  4  683s log 386 = 1.77 | Pulverize on others [] on tank 1 | deaths [67, 558, 560] | Avatar tries 1
+log-24460440  key  9  637s log 386 = 1.65 | Pulverize on others [] on tank 2 | deaths [90] | Avatar tries 1
+log-24460440  key 14  691s log 386 = 1.79 | Pulverize on others [] on tank 0 | deaths [] | Avatar tries 1
+log-24953478  key  5  323s log 370 = 0.87 | Pulverize on others [] on tank 0 | deaths [24] | Avatar tries 1
+log-24953478  key 10  334s log 370 = 0.90 | Pulverize on others [] on tank 0 | deaths [] | Avatar tries 1
+log-24953478  key 15  368s log 370 = 1.00 | Pulverize on others [] on tank 0 | deaths [] | Avatar tries 1
+keys without a hit on others 15/16 (hits 1) | deaths 6 | Avatar on the first try 16 | median by route {'blood': 1.14, 'log-23320902': 1.45, 'log-23351536': 1.5, 'log-24460440': 1.77, 'log-24953478': 0.9} | window at most 607 s

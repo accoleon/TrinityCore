@@ -1,0 +1,4 @@
+gather, over 34 yd           n  16 median  244k/s, under 100k/s 3
+gather, wait point unknown   n   3 median   44k/s, under 100k/s 2
+gather, within 34 yd         n   5 median  174k/s, under 100k/s 1
+no gather                    n 350 median  365k/s, under 100k/s 43

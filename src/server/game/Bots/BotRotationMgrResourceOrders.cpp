@@ -34,6 +34,7 @@
 #include "BotMgr.h"
 #include "BotOrderEmit.h"
 #include "BotPullApproachOrders.h"
+#include "BotTankRelief.h"
 #include "BotPullPlan.h"
 #include "BotQuestMgr.h"
 #include "BotResourcePlanner.h"
@@ -203,6 +204,7 @@ void BotRotationMgr::PlanResourceOrders(BotInstanceController& controller, Map* 
 {
     BotAfterTankOrders::Plan(controller, map);
     PlanLooseStops(controller, map);
+    PlanTankRelief(controller, map);
     PlanBattleResOrders(controller, map);
     PlanDefensiveOrders(controller, map);
     BotBurstOrders::Plan(controller, map);
@@ -713,6 +715,11 @@ void BotRotationMgr::PlanDefensiveOrders(BotInstanceController& controller, Map*
                             return false;
                         return BotDefensivePlan::AnsweredByShort(OwnDefensivesOf(player, TankHitSpellsOf(*program), now), landMs, now, config.LeadMs);
                     };
+
+                    // The tank of a pack that the relief sees fall: its next own defensive is ordered at once, one a need.
+                    if (sBotLfgMgr->IsPartyTank(player) && BotPullApproachOrders::ReliefDue(player))
+                        if (BotTankOrders::ReliefState const& relief = controller.TankState().Relief[member.Guid]; getMSTimeDiff(relief.NeedMs, getMSTime()) < BotTankRelief::ANSWERS_MS)
+                            member.Hits.push_back({ member.Guid, 0, now + BotTankRelief::ANSWERS_MS - getMSTimeDiff(relief.NeedMs, getMSTime()), 0.0f, 0 });
 
                     // The predicted hit: the timeline ability that takes the member's projection below the floor once the
                     // claimed externals are walked in, at its first landing on the member. A cast the member still has the time to walk out of is none.
