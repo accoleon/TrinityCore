@@ -1166,11 +1166,11 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             noteBlocked("tactic_hold", castId, rule.Line);
             continue;
         }
-        // A cooldown the party's burst plan names is kept for its window. A row that spends it on a life reads the plan itself
-        // (`burst_waits`) beside the danger it answers.
         // While the named spell itself is on cooldown its button may cast another one in its place (Wild Guardian after Incarnation: Guardian of
         // Ursoc): that one spends nothing of it, and left unused it would take the planned press.
         bool const planned = castId == spellId || bot->GetSpellHistory()->IsReady(spellInfo);
+        // A cooldown the party's burst plan names is kept for its window. A row that spends it on a life reads the plan itself
+        // (`burst_waits`) beside the danger it answers.
         if (planned && !idleState.BurstStep && !(rule.Guard && ExprReferencesGate(*rule.Guard, BotRotationDsl::G_BurstWaits)
                 && (ExprAsksGate(*rule.Guard, BotRotationDsl::G_SelfDeadly) || ExprReferencesGate(*rule.Guard, BotRotationDsl::G_GroupLowestHpPct)))
             && BotBurstOrders::Holds(bot, BotBurstPlan::Action::Spell, spellId).value_or(false))
