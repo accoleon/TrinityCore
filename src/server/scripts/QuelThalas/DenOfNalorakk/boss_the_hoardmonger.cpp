@@ -41,6 +41,7 @@ enum HoardmongerSpells
     SPELL_TOXIC_SPORES              = 1234846,
     SPELL_RAVENOUS_BELLOW           = 1234681,
     SPELL_EARTHSHATTER_SLAM         = 1234021,
+    SPELL_RESOURCEFUL_MEASURES_TOKENS = 1309912, // its points are the health marks
     SPELL_RESOURCEFUL_MEASURES_MEAT = 1235072,
     SPELL_RESOURCEFUL_MEASURES_BONE = 1235075,
     SPELL_RESOURCEFUL_MEASURES_MUSHROOM = 1235076,
@@ -385,6 +386,16 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
             slam.Due = std::max<Milliseconds>(0ms, slam.Due);
             slam.Kind = Target::Victim;
             out.push_back(slam);
+        }
+
+        // A crossed health mark's pile that he has not turned to yet: he takes the one nearest to him then. Its own spell is not known before.
+        if (_measuresStarted < _measuresCrossed)
+        {
+            UpcomingCast pile;
+            pile.SpellId = SPELL_RESOURCEFUL_MEASURES_TOKENS;
+            pile.Due = MeasuresLead + std::max({ MeasuresAfterSupplies - Milliseconds(_cycleMs), Milliseconds(_recoveryMs), 0ms });
+            pile.Kind = Target::Self;
+            out.push_back(pile);
         }
 
         auto const declareWaves = [&out](uint32 ticksDone, Milliseconds nextTick)

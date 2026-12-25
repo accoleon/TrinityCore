@@ -52,6 +52,16 @@ TEST_CASE("BotTankAt::Pick keeps a spot to its health band", "[BotTankAt]")
     CHECK(Pick({}, BOSS, 95.0f, {}) == nullptr);
 }
 
+TEST_CASE("BotTankAt::Pick keeps a band's spot past its end until the cast the end calls for has begun", "[BotTankAt]")
+{
+    constexpr uint32 MARK = 1309912;
+    std::vector<Rule> const rules = { { BOSS, 1.0f, 0.0f, 100.0f, 90.0f, 0, 0 }, { BOSS, 1.0f, 0.0f, 90.0f, 70.0f, MARK, 40000 },
+        { BOSS, 2.0f, 0.0f, 90.0f, 70.0f, 0, 0 } };
+    CHECK(Pick(rules, BOSS, 87.0f, { { MARK, 9000 } }) == &rules[1]);
+    CHECK(Pick(rules, BOSS, 85.0f, { { MARK, 1300 } }) == &rules[1]);
+    CHECK(Pick(rules, BOSS, 85.0f, {}) == &rules[2]);
+}
+
 TEST_CASE("BotTankAt::Pick follows the boss's casts through a cycle", "[BotTankAt]")
 {
     CHECK(At({ { SQUALL, 13000 }, { FROSTSPIKE, 25200 } }) == 1.0f);     // the pull
