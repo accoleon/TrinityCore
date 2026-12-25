@@ -27,6 +27,7 @@
 #include "CharacterPackets.h"
 #include "ChatPackets.h"
 #include "Conversation.h"
+#include "CreatureGroups.h"
 #include "DB2Stores.h"
 #include "DatabaseEnv.h"
 #include "DynamicTree.h"
@@ -3470,6 +3471,28 @@ void InstanceMap::SetInstanceScenario(InstanceScenario* scenario)
 void InstanceMap::DiscardChallengeMode()
 {
     i_challengeModeRun.reset();
+}
+
+void InstanceMap::RestartPatrols()
+{
+    std::vector<Creature*> patrols;
+    for (auto const& [spawnId, creature] : GetCreatureBySpawnIdStore())
+    {
+        if (!creature->IsAlive() || creature->IsInCombat() || creature->IsSummon())
+            continue;
+        CreatureGroup const* const formation = creature->GetFormation();
+        Creature const* const leader = formation && formation->GetLeader() ? formation->GetLeader() : creature;
+        if (leader->GetDefaultMovementType() == WAYPOINT_MOTION_TYPE)
+            patrols.push_back(creature);
+    }
+
+    for (Creature* creature : patrols)
+    {
+        creature->NearTeleportTo(creature->GetRespawnPosition());
+        creature->GetMotionMaster()->Initialize();
+    }
+
+    TC_LOG_INFO("server.mythicplus", "Mythic+: {} patrols of instance {} (map {}) set out from their spawn points", patrols.size(), GetInstanceId(), GetId());
 }
 
 void InstanceMap::StartChallengeMode(std::unique_ptr<ChallengeModeRun> run)

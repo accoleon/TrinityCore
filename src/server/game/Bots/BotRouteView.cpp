@@ -31,6 +31,9 @@
 #include "PathGenerator.h"
 #include "Player.h"
 #include "Timer.h"
+#include <algorithm>
+#include <cmath>
+#include <iterator>
 
 namespace
 {
@@ -147,11 +150,29 @@ std::vector<BotPullApproach::Drop> const& BotRouteView::Drops(Player* asks, Run&
             && map->isInLineOfSight(phase, drop.To.X, drop.To.Y, eye, drop.To.X, drop.To.Y, drop.To.Z + 1.0f, LINEOFSIGHT_ALL_CHECKS,
                 VMAP::ModelIgnoreFlags::Nothing);
     };
-    ground.WalkYd = [&](BotPullApproach::Drop const& drop)
+    auto const walkYd = [&](auto const& from, auto const& to)
     {
         PathGenerator path(asks);
-        path.CalculatePath(drop.From.X, drop.From.Y, drop.From.Z, drop.To.X, drop.To.Y, drop.To.Z);
-        return BotSteer::CompleteWalkYards(path, { drop.To.X, drop.To.Y, drop.To.Z });
+        path.CalculatePath(from.X, from.Y, from.Z, to.X, to.Y, to.Z);
+        return BotSteer::CompleteWalkYards(path, { to.X, to.Y, to.Z });
+    };
+    ground.WalkYd = [&](BotPullApproach::Drop const& drop) { return walkYd(drop.From, drop.To); };
+    // The walked line before and after the stretch in question.
+    std::vector<BotCorridorRules::Stretch> const line = BotCorridorRules::Window(*corridor, 0, upTo);
+    BotCorridorRules::Stretch const* asked = nullptr;
+    ground.Joined = [&](BotPullApproach::Drop const& drop)
+    {
+        auto const leads = [&](auto const& from, auto const& to)
+        {
+            return walkYd(from, to) <= std::hypot(to.X - from.X, to.Y - from.Y) * BotLedgeRules::FAR_TIMES + BotLedgeRules::FAR_YD;
+        };
+        std::vector<BotCorridorRules::Stretch> walked;
+        std::ranges::copy_if(line, std::back_inserter(walked), [](BotCorridorRules::Stretch const& s) { return s.From.X != s.To.X || s.From.Y != s.To.Y; });
+        auto const here = std::ranges::find_if(walked, [&](BotCorridorRules::Stretch const& s) { return s.From.X == asked->From.X && s.From.Y == asked->From.Y
+            && s.To.X == asked->To.X && s.To.Y == asked->To.Y; });
+        if (here == walked.end())
+            return true;
+        return (here == walked.begin() || leads(std::prev(here)->From, drop.From)) && (std::next(here) == walked.end() || leads(drop.To, std::next(here)->To));
     };
     constexpr uint32 AgainMs = 5000;
     for (auto it = corridor->Pulls.begin(); it != corridor->Pulls.end() && it->first <= upTo; ++it)
@@ -172,14 +193,15 @@ std::vector<BotPullApproach::Drop> const& BotRouteView::Drops(Player* asks, Run&
                 continue;
             }
             BotPullApproach::Drop drop;
+            asked = &stretch;
             if (!BotLedgeRules::Find(stretch, ground, drop) || !BotLedgeRules::Add(view.Drops, drop))
                 continue;
-            float const walkYd = ground.WalkYd(drop);
+            float const roundYd = ground.WalkYd(drop);
             BotEvent ev("Group", "route", "ledge");
             ev.Bot(asks).By("framework");
             GroupJoinKey(ev, run.Group, run.InstanceId);
             ev.Str("result", "found").UInt("pull", it->first).Real("from_x", drop.From.X).Real("from_y", drop.From.Y).Real("from_z", drop.From.Z)
-                .Real("to_x", drop.To.X).Real("to_y", drop.To.Y).Real("to_z", drop.To.Z).Real("walk_yd", std::isfinite(walkYd) ? walkYd : -1.0f).Emit();
+                .Real("to_x", drop.To.X).Real("to_y", drop.To.Y).Real("to_z", drop.To.Z).Real("walk_yd", std::isfinite(roundYd) ? roundYd : -1.0f).Emit();
         }
         view.DropsReadMs[it->first] = loaded ? 0 : (now ? now : 1);
     }

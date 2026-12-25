@@ -23,6 +23,7 @@
 #include <algorithm>
 #include <cmath>
 #include <functional>
+#include <iterator>
 #include <vector>
 
 /// The ledges of a corridor on plain values: where the recorded line falls to a lower floor that the navmesh does not join to the upper one, or joins
@@ -57,6 +58,7 @@ namespace BotLedgeRules
         std::function<bool(Point at, float topZ, float bottomZ, Floor& floor)> At;      // a floor between two heights
         std::function<bool(Drop const& drop)> Clear;                                    // nothing stands in the jump's way
         std::function<float(Drop const& drop)> WalkYd;                                  // the walk from the edge to the landing; infinite for none
+        std::function<bool(Drop const& drop)> Joined = [](Drop const&) { return true; };    // the way leads to the edge and on from the landing
     };
 
     inline float JumpYd(Drop const& drop)
@@ -68,6 +70,26 @@ namespace BotLedgeRules
     inline bool WalksFar(Drop const& drop, float walkYd)
     {
         return walkYd > JumpYd(drop) * FAR_TIMES + FAR_YD;
+    }
+
+    /// Whether the floor of \a at leads straight between \a at and a place beside it, as a searched way steps there (\a onto) or on from there. The crest
+    /// of a rock and a shelf in a cliff are floors nothing leads to.
+    inline bool Beside(Ground const& ground, BotPullApproach::WalkPoint const& at, bool onto)
+    {
+        constexpr float RING_YD = 2.5f;
+        constexpr float SameFloorYd = 2.5f;
+        constexpr float DIAGONAL = 0.70710678f;
+        constexpr float ROUND[][2] = { { 1.0f, 0.0f }, { DIAGONAL, DIAGONAL }, { 0.0f, 1.0f }, { -DIAGONAL, DIAGONAL }, { -1.0f, 0.0f },
+            { -DIAGONAL, -DIAGONAL }, { 0.0f, -1.0f }, { DIAGONAL, -DIAGONAL } };
+        return std::any_of(std::begin(ROUND), std::end(ROUND), [&](float const (&way)[2])
+        {
+            Point const beside{ at.X + way[0] * RING_YD, at.Y + way[1] * RING_YD }, here{ at.X, at.Y };
+            Floor floor, end;
+            if (!onto)
+                return ground.Step(here, { at.Z, 0 }, beside, end);
+            return ground.At(beside, at.Z + SameFloorYd, at.Z - SameFloorYd, floor) && ground.Step(beside, floor, here, end)
+                && std::fabs(end.Z - at.Z) <= SameFloorYd;
+        });
     }
 
     /// The ledge on \a stretch; false where its line does not fall, the floor leads down along it, or no floor lies in a jump's reach.
@@ -103,7 +125,8 @@ namespace BotLedgeRules
                 float const fall = drop.From.Z - drop.To.Z;
                 if (fall < MIN_DROP_YD || fall > MAX_DROP_YD)
                     continue;
-                if (ground.Clear(drop) && WalksFar(drop, ground.WalkYd(drop)))
+                if (ground.Clear(drop) && Beside(ground, drop.From, true) && Beside(ground, drop.To, false) && ground.Joined(drop)
+                    && WalksFar(drop, ground.WalkYd(drop)))
                 {
                     found = drop;
                     return true;

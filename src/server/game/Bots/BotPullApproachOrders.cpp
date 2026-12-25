@@ -535,19 +535,22 @@ namespace
     }
 
     /// The puller's way to \a to on its pull \a pull: inside the corridor where it is free there, else `PlanLeg`'s. While a patrol alone shuts
-    /// the corridor the puller waits for it (`PATROL_WAIT_MS`), and \a waits says so.
+    /// the corridor the puller waits for it (`PATROL_WAIT_MS`), and \a waits says so. \a reachYd receives how far from \a to the way ends: 0, \a noticedYd,
+    /// where a creature there notices the puller, or \a tauntYd, from where it taunts it.
     LegWay RouteWay(Player* tank, Run& run, G3D::Vector3 const& from, G3D::Vector3 const& to, WalkWorld const& world, uint32 pull, bool* waits = nullptr,
-        float noticedYd = 0.0f, float* reachYd = nullptr)
+        float noticedYd = 0.0f, float* reachYd = nullptr, float tauntYd = 0.0f)
     {
         BotPullApproach::Point const a{ from.x, from.y }, b{ to.x, to.y };
         LegWay inside = CorridorWay(tank, run, from, to, BotPullApproach::Eased(world.Threats, world.Aggro, a, b), pull);
         // To the creature itself, else to where it notices the puller: another one may stand beside it.
-        if (!inside.Found && !inside.Tried.empty() && noticedYd > 0.0f && reachYd)
-            if (LegWay near = CorridorWay(tank, run, from, to, BotPullApproach::Eased(world.Threats, world.Aggro, a, b), pull, noticedYd); near.Found)
-            {
-                inside = std::move(near);
-                *reachYd = noticedYd;
-            }
+        // From the corridor the puller taunts a creature that stands beside others outside of it, before it leaves the corridor for it.
+        for (float const endsYd : { noticedYd, tauntYd > noticedYd ? tauntYd : 0.0f })
+            if (!inside.Found && !inside.Tried.empty() && endsYd > 0.0f && reachYd)
+                if (LegWay near = CorridorWay(tank, run, from, to, BotPullApproach::Eased(world.Threats, world.Aggro, a, b), pull, endsYd); near.Found)
+                {
+                    inside = std::move(near);
+                    *reachYd = endsYd;
+                }
         if (inside.Found)
         {
             if (waits)
@@ -3630,8 +3633,10 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
             auto const search = [&]
             {
                 // A drawn pack does not beat on a puller that waits for a patrol.
+                float const tauntYd = gather && !AwaitsPlace(tank, run, leg)
+                    ? TauntReachYd(tank, tank->GetExactDist2d(target) / std::max(1.0f, BotPaceOrders::FootSpeed(tank))) : 0.0f;
                 way = RouteWay(tank, run, from, at, world, PullNumberOf(run, leg.Spawn), BotPrepOrders::FightsBesidesLeftover(run, tank) ? nullptr : &waits,
-                    NoticedYd(tank, target), &leg.ReachYd);
+                    NoticedYd(tank, target), &leg.ReachYd, tauntYd);
                 if (waits || way.Found)
                 {
                     if (waits)
@@ -3639,8 +3644,6 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
                     return;
                 }
                 run.Pull.WalkRoundMs = now ? now : 1;
-                float const tauntYd = gather && !AwaitsPlace(tank, run, leg)
-                    ? TauntReachYd(tank, tank->GetExactDist2d(target) / std::max(1.0f, BotPaceOrders::FootSpeed(tank))) : 0.0f;
                 round = RoundLeg(tank, run, from, target, world, marginYd, tauntYd);
                 // Past a creature the logs leave alone nearer than they pass it, outside the radius it notices the puller in, before it is fought.
                 if (!round.Way.Found && !round.Roams && std::ranges::any_of(round.Blockers,

@@ -154,6 +154,21 @@ TEST_CASE("A corridor's fall to a floor that is not joined is a ledge", "[Bots][
     Ground walled = TwoFloors(88.0f, NoWalk);
     walled.Clear = [](Drop const&) { return false; };
     CHECK_FALSE(Find(falls, walled, drop));
+    // A crest or a shelf no floor leads to is none, nor is one the recorded line's own floors do not lead to and on from.
+    Ground crest = TwoFloors(88.0f, NoWalk);
+    crest.Step = [](Point from, Floor const&, Point to, Floor& end)
+    {
+        end.Z = 100.0f;
+        return from.second == 0.0f && to.second == 0.0f && to.first > from.first && to.first <= 45.0f;
+    };
+    CHECK_FALSE(Find(falls, crest, drop));
+    Ground apart = TwoFloors(88.0f, NoWalk);
+    apart.Joined = [](Drop const&) { return false; };
+    CHECK_FALSE(Find(falls, apart, drop));
+    // The next place aside is taken where the first one is a crest.
+    apart.Joined = [](Drop const& at) { return at.From.Y > 1.0f; };
+    REQUIRE(Find(falls, apart, drop));
+    CHECK(drop.From.Y == Catch::Approx(2.0f));
     // A slope the floor leads down is walked.
     Ground slope = TwoFloors(88.0f, NoWalk);
     slope.Step = [](Point, Floor const&, Point to, Floor& end) { end.Z = 100.0f - to.first + 38.0f; return true; };

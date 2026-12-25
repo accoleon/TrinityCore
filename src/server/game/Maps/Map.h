@@ -962,6 +962,8 @@ class TC_GAME_API InstanceMap : public Map
         void StartChallengeMode(std::unique_ptr<ChallengeModeRun> run);
         // destroys the instance's keystone run object as the instance's unload does (GM staging)
         void DiscardChallengeMode();
+        /// Every patrol out of combat stands at its spawn point again and sets out on its path: the countdown of a keystone begins with it.
+        void RestartPatrols();
         InstanceLock const* GetInstanceLock() const { return i_instanceLock; }
         void UpdateInstanceLock(UpdateBossStateSaveDataEvent const& updateSaveDataEvent);
         void UpdateInstanceLock(UpdateAdditionalSaveDataEvent const& updateSaveDataEvent);

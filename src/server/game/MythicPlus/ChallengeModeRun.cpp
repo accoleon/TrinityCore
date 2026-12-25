@@ -98,6 +98,8 @@ ChallengeModeRun::~ChallengeModeRun()
 
 void ChallengeModeRun::Start()
 {
+    _map->RestartPatrols();
+
     _map->DoOnPlayers([this](Player* player)
     {
         SendStart(player);
