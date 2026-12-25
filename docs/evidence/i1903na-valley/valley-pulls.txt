@@ -1,0 +1,107 @@
+1 log-26019547 0.2 pull.route_pull 4242.0,-5251.0  leg   16 12195090 
+1 log-26019547 0.2 pull.chain 4242.0,-5251.0 begin leg     
+1 log-26019547 14.9 pull.approach 4240.0,-5407.0 detour leg 1   12195016 corridor line
+1 log-26019547 15.2 pull.approach 4239.0,-5414.0 detour leg 1   12195016 corridor
+1 log-26019547 23.1 pull.approach 4244.0,-5487.0 detour leg 4   12195090 corridor none; side -1 blocked by Earthwhisper Tender; side 1 blocked by Earthwhisper Tender; round 2 yd to 16 none; round 1 yd to 16 none; past the drawn: corridor line
+1 log-26019547 32.2 pull.chain 4250.0,-5450.0 gathered leg     
+1 log-26019547 88.1 pull.route_pull 4246.0,-5447.0  leg   23 12195041 
+1 log-26019547 88.2 pull.chain 4246.0,-5447.0 begin leg     
+1 log-26019547 88.2 pull.approach 4246.0,-5447.0 blocked leg 0   12195047 corridor none; side -1 path_enters; side 1 blocked by Frostfang; round 2 yd to 16 none; round 2 yd to 28 none; round 1 yd to 16 none; round 1 yd to 28 none through 12195035,12195032,12195031
+1 log-26019547 98.2 pull.chain 4246.0,-5447.0 skip leg  no_way  12195047 
+1 log-26019547 98.2 pull.approach 4246.0,-5447.0 blocked leg 1   12195041 straight path_enters; side 1 blocked by Curious Yearling; side -1 blocked by Curious Yearling; round 2 yd to 16 none; round 2 yd to 28 none; round 1 yd to 16 none; round 1 yd to 28 none through 12195035,12195032,12195031
+1 log-26019547 108.2 pull.chain 4246.0,-5447.0 skip leg  no_way  12195041 
+1 log-26019547 108.2 pull.approach 4246.0,-5447.0 way_pull leg 2   12195051 straight path_enters; side -1 no_path; side 1 no_path; round 2 yd to 16 none; round 2 yd to 28 none; round 1 yd to 16 none; round 1 yd to 28 none through 12195035,12195032,12195031
+1 log-26019547 108.2 pull.route_pull 4246.0,-5447.0  leg   23 12195035 
+1 log-26019547 157.2 pull.route_pull 4247.0,-5605.0  leg   22 12195047 
+1 log-26019547 164.7 pull.chain 4247.0,-5605.0 begin leg     
+1 log-26019547 164.7 pull.approach 4247.0,-5605.0 detour leg 0   12195047 corridor none; side -1 blocked by Territorial Matriarch; side 1 blocked by Territorial Matriarch; round 2 yd clear, ends 16 yd short
+1 log-26019547 196.7 pull.approach 4392.0,-5559.0 detour leg 4   12195057 corridor
+1 log-26019547 197.3 pull.approach 4394.0,-5555.0 detour leg 4   12195057 corridor line
+1 log-26019547 197.6 pull.approach 4394.0,-5553.0 detour leg 4   12195057 corridor line
+1 log-26019547 197.9 pull.approach 4394.0,-5551.0 detour leg 4   12195057 corridor line
+1 log-26019547 203.5 pull.approach 4428.0,-5521.0 detour leg 5   12195065 corridor none
+1 log-26019547 203.8 pull.approach 4429.0,-5519.0 detour leg 5   12195065 corridor none
+1 log-26019547 205.0 pull.approach 4431.0,-5512.0 detour leg 5   12195065 corridor none; side 1 blocked by Glacial Revenant; side -1 blocked by Glacial Revenant; round 2 yd clear, ends 16 yd short
+1 log-26019547 213.4 pull.chain 4465.0,-5513.0 skip leg  skipped  12195091 
+1 log-26019547 222.8 pull.chain 4497.0,-5537.0 stop leg 8 shelter   
+1 log-26019547 361.4 pull.route_pull 4496.0,-5394.0  leg   30 12195072 
+1 log-26019547 361.5 pull.chain 4496.0,-5394.0 begin leg     
+1 log-26019547 366.6 pull.chain 4497.0,-5338.0 skip leg  skipped  12195087 
+1 log-26019547 373.5 pull.chain 4519.0,-5304.0 stop leg 4 shelter   
+2 log-26019547 0.1 pull.route_pull 4242.0,-5251.0  leg   16 12195090 
+2 log-26019547 0.1 pull.chain 4242.0,-5251.0 begin leg     
+2 log-26019547 14.8 pull.approach 4240.0,-5407.0 detour leg 1   12195016 corridor line
+2 log-26019547 15.1 pull.approach 4239.0,-5415.0 detour leg 1   12195016 corridor
+2 log-26019547 18.2 pull.approach 4232.0,-5450.0 detour leg 2   12195013 corridor
+2 log-26019547 22.9 pull.approach 4234.0,-5483.0 detour leg 4   12195090 corridor
+2 log-26019547 23.5 pull.approach 4231.0,-5476.0 detour leg 4   12195090 corridor line
+2 log-26019547 37.1 pull.chain 4254.0,-5458.0 gathered leg     
+2 log-26019547 98.5 pull.route_pull 4241.0,-5448.0  leg   22 12195047 
+2 log-26019547 98.5 pull.chain 4241.0,-5448.0 begin leg     
+2 log-26019547 98.6 pull.approach 4241.0,-5448.0 blocked leg 0   12195047 corridor none; side -1 path_enters; side 1 blocked by Frostfang; round 2 yd to 16 none; round 2 yd to 28 none; round 1 yd to 16 none; round 1 yd to 28 none through 12195035,12195031,12195032
+2 log-26019547 108.6 pull.chain 4241.0,-5448.0 skip leg  no_way  12195047 
+2 log-26019547 108.6 pull.approach 4241.0,-5448.0 blocked leg 1   12195041 straight path_enters; side 1 blocked by Curious Yearling; side -1 blocked by Curious Yearling; round 2 yd to 16 none; round 2 yd to 28 none; round 1 yd to 16 none; round 1 yd to 28 none through 12195035,12195031,12195032
+2 log-26019547 118.7 pull.chain 4241.0,-5448.0 skip leg  no_way  12195041 
+2 log-26019547 118.7 pull.approach 4241.0,-5448.0 way_pull leg 2   12195051 straight path_enters; side -1 no_path; side 1 no_path; round 2 yd to 16 none; round 2 yd to 28 none; round 1 yd to 16 none; round 1 yd to 28 none through 12195035,12195031,12195032
+2 log-26019547 118.7 pull.route_pull 4241.0,-5448.0  leg   22 12195035 
+2 log-26019547 160.6 pull.route_pull 4270.0,-5615.0  leg   22 12195047 
+2 log-26019547 165.6 pull.chain 4270.0,-5615.0 begin leg     
+2 log-26019547 165.6 pull.approach 4270.0,-5615.0 detour leg 0   12195047 corridor none; side -1 blocked by Territorial Matriarch; side 1 blocked by Territorial Matriarch; round 2 yd clear, ends 16 yd short
+2 log-26019547 195.8 pull.approach 4393.0,-5559.0 detour leg 4   12195057 corridor
+2 log-26019547 196.5 pull.approach 4394.0,-5555.0 detour leg 4   12195057 corridor line
+2 log-26019547 196.8 pull.approach 4395.0,-5553.0 detour leg 4   12195057 corridor line
+2 log-26019547 197.1 pull.approach 4395.0,-5551.0 detour leg 4   12195057 corridor line
+2 log-26019547 202.9 pull.approach 4430.0,-5518.0 detour leg 5   12195065 corridor none; side -1 path_enters; side 1 blocked by Terra Rumbler; round 2 yd clear, ends 16 yd short
+2 log-26019547 221.1 pull.chain 4497.0,-5535.0 stop leg 8 shelter   
+3 log-26582959 0.2 pull.route_pull 4242.0,-5251.0  leg   17 12195014 
+3 log-26582959 0.3 pull.chain 4242.0,-5251.0 begin leg     
+3 log-26582959 16.3 pull.approach 4255.0,-5425.0 drawn_first leg 2   12195013 corridor none; side -1 blocked by Earthwhisper Tender; side 1 blocked by Thornclaw Gatherer; round 2 yd to 16 none; round 2 yd to 28 none; round 1 yd to 16 none; round 1 yd to 28 none through 12195020
+3 log-26582959 16.4 pull.approach 4255.0,-5425.0 detour leg 2   12195020 corridor line
+3 log-26582959 16.7 pull.approach 4255.0,-5427.0 detour leg 2   12195020 corridor line
+3 log-26582959 18.9 pull.approach 4261.0,-5452.0 detour leg 3   12195013 corridor none; side -1 blocked by Keen-Eyed Striker; side 1 blocked by Keen-Eyed Striker; round 2 yd clear, ends 16 yd short
+3 log-26582959 41.5 pull.chain 4237.0,-5469.0 gathered leg     
+3 log-26582959 108.8 pull.route_pull 4223.0,-5463.0  leg   23 12195047 
+3 log-26582959 108.8 pull.chain 4223.0,-5463.0 begin leg     
+3 log-26582959 108.8 pull.approach 4223.0,-5463.0 blocked leg 0   12195047 corridor none; side -1 path_enters; side 1 blocked by Frostfang; round 2 yd to 16 none; round 2 yd to 28 none; round 1 yd to 16 none; round 1 yd to 28 none through 12195035,12195031,12195032,12195034
+3 log-26582959 118.9 pull.chain 4223.0,-5463.0 skip leg  no_way  12195047 
+3 log-26582959 118.9 pull.approach 4223.0,-5463.0 blocked leg 1   12195042 straight path_enters; side 1 blocked by Curious Yearling; side -1 blocked by Curious Yearling; round 2 yd to 0 none; round 1 yd to 0 none through 12195035,12195031,12195032,12195034
+3 log-26582959 128.9 pull.chain 4223.0,-5463.0 skip leg  no_way  12195042 
+3 log-26582959 128.9 pull.approach 4223.0,-5463.0 way_pull leg 2   12195051 straight path_enters; side -1 no_path; side 1 no_path; round 2 yd to 16 none; round 2 yd to 28 none; round 1 yd to 16 none; round 1 yd to 28 none through 12195035,12195031,12195032,12195034
+3 log-26582959 128.9 pull.route_pull 4223.0,-5463.0  leg   23 12195035 
+3 log-26582959 168.5 pull.route_pull 4270.0,-5615.0  leg   23 12195047 
+3 log-26582959 168.5 pull.chain 4270.0,-5615.0 begin leg     
+3 log-26582959 168.5 pull.approach 4270.0,-5615.0 detour leg 0   12195047 corridor none; side -1 blocked by Territorial Matriarch; side 1 blocked by Territorial Matriarch; round 2 yd clear, ends 16 yd short
+3 log-26582959 208.5 pull.approach 4393.0,-5559.0 detour leg 6   12195057 corridor
+3 log-26582959 209.1 pull.approach 4394.0,-5555.0 detour leg 6   12195057 corridor line
+3 log-26582959 209.5 pull.approach 4395.0,-5553.0 detour leg 6   12195057 corridor line
+3 log-26582959 214.9 pull.approach 4427.0,-5524.0 detour leg 7   12195065 corridor
+3 log-26582959 235.8 pull.chain 4497.0,-5540.0 stop leg 10 shelter   
+4 log-26582959 0.0 pull.route_pull 4242.0,-5251.0  leg   17 12195014 
+4 log-26582959 0.0 pull.chain 4242.0,-5251.0 begin leg     
+4 log-26582959 16.2 pull.approach 4255.0,-5425.0 drawn_first leg 2   12195013 corridor none; side -1 blocked by Earthwhisper Tender; side 1 blocked by Thornclaw Gatherer; round 2 yd to 16 none; round 2 yd to 28 none; round 1 yd to 16 none; round 1 yd to 28 none through 12195020
+4 log-26582959 16.3 pull.approach 4255.0,-5426.0 detour leg 2   12195020 corridor line
+4 log-26582959 18.7 pull.approach 4260.0,-5449.0 detour leg 3   12195013 corridor none; side -1 blocked by Keen-Eyed Striker; side 1 blocked by Keen-Eyed Striker; round 2 yd clear, ends 16 yd short
+4 log-26582959 22.9 pull.approach 4260.0,-5455.0 detour leg 3   12195013 corridor none; side -1 blocked by Thornclaw Gatherer; side 1 blocked by Earthwhisper Tender; round 2 yd clear, ends 16 yd short
+4 log-26582959 36.4 pull.approach 4248.0,-5510.0 detour leg 3   12195013 corridor line
+4 log-26582959 39.5 pull.approach 4245.0,-5503.0 detour leg 4   12195015 corridor line
+4 log-26582959 39.9 pull.approach 4244.0,-5498.0 detour leg 4   12195015 corridor line
+4 log-26582959 41.4 pull.approach 4252.0,-5496.0 detour leg 4   12195015 corridor line
+4 log-26582959 55.6 pull.chain 4232.0,-5463.0 gathered leg     
+4 log-26582959 116.2 pull.route_pull 4232.0,-5461.0  leg   23 12195047 
+4 log-26582959 116.3 pull.chain 4232.0,-5461.0 begin leg     
+4 log-26582959 116.3 pull.approach 4232.0,-5461.0 blocked leg 0   12195047 corridor none; side -1 path_enters; side 1 blocked by Frostfang; round 2 yd to 16 none; round 2 yd to 28 none; round 1 yd to 16 none; round 1 yd to 28 none through 12195035,12195031,12195032,12195034
+4 log-26582959 126.3 pull.chain 4232.0,-5461.0 skip leg  no_way  12195047 
+4 log-26582959 126.3 pull.approach 4232.0,-5461.0 blocked leg 1   12195042 straight path_enters; side 1 blocked by Curious Yearling; side -1 blocked by Curious Yearling; round 2 yd to 0 none; round 1 yd to 0 none through 12195035,12195031,12195032,12195034
+4 log-26582959 136.3 pull.chain 4232.0,-5461.0 skip leg  no_way  12195042 
+4 log-26582959 136.3 pull.approach 4232.0,-5461.0 way_pull leg 2   12195051 straight path_enters; side -1 no_path; side 1 no_path; round 2 yd to 16 none; round 2 yd to 28 none; round 1 yd to 16 none; round 1 yd to 28 none through 12195035,12195031,12195032,12195034
+4 log-26582959 136.3 pull.route_pull 4232.0,-5461.0  leg   23 12195035 
+4 log-26582959 178.0 pull.route_pull 4266.0,-5615.0  leg   23 12195047 
+4 log-26582959 178.0 pull.chain 4266.0,-5615.0 begin leg     
+4 log-26582959 178.0 pull.approach 4266.0,-5615.0 detour leg 0   12195047 corridor none; side -1 blocked by Territorial Matriarch; side 1 blocked by Territorial Matriarch; round 2 yd clear, ends 16 yd short
+4 log-26582959 191.1 pull.approach 4338.0,-5590.0 detour leg 2   12195041 corridor line
+4 log-26582959 193.5 pull.approach 4327.0,-5599.0 detour leg 4   12195051 corridor line
+4 log-26582959 193.8 pull.approach 4329.0,-5598.0 detour leg 4   12195051 corridor line
+4 log-26582959 209.2 pull.approach 4391.0,-5557.0 detour leg 6   12195057 corridor
+4 log-26582959 209.8 pull.approach 4392.0,-5553.0 detour leg 6   12195057 corridor
+4 log-26582959 210.1 pull.approach 4393.0,-5552.0 detour leg 6   12195057 corridor
+4 log-26582959 210.4 pull.approach 4393.0,-5550.0 detour leg 6   12195057 corridor

@@ -1,0 +1,809 @@
+# stage-library from-report: report 36Q9x2WAbDnG4rBv, fight 28
+# reference: 12825-dungeon-mythic-plus-den-of-nalorakk-36Q9x2WAbDnG4rBv-28.json
+# encounter: Den of Nalorakk (12825), difficulty: difficulty 10, kill, 5 players
+# bot item level (Warcraft Logs average equipped):
+#   Hegei        Monk         Brewmaster     335
+#   Drarkaek     Shaman       Restoration    338
+#   Brelnaek     Warrior      Arms           339
+#   Vishor       Druid        Feral          335
+#   Dredaeteix   Rogue        Outlaw         338
+# races logged (mplus-ref run 26019547): Hegei Dwarf, Drarkaek Orc, Brelnaek NightElf, Vishor NightElf, Dredaeteix Dwarf
+# Drarkaek: Orc, in a group of the Alliance: the server needs AllowTwoSide.Interaction.Group = 1
+# bot names are generated; no player name is in this file
+# logged: race, faction, class, spec, talents, item ids, bonus ids, enchants and gems, item level; derived, assumed and not staged values are named above each bot
+# assumed for every bot: gender
+
+# reference-player: Monk-Brewmaster 1
+# derived: crafted stats of chest, head, waist, hands, shoulder: within 2 of the logged sheet
+# assumed: food 242747: aura 1285644 Hearty Well Fed names no food
+# not staged: the tabard: it has no stats
+# consumables: 242747 aura 1285644, 237371 enchant 7905, 241320 aura 1235057
+# item-levels: head=334 neck=341 shoulder=334 chest=334 waist=334 legs=334 feet=331 wrist=331 hands=334 finger1=334 finger2=331 trinket1=341 trinket2=341 back=334 main_hand=341
+# sheet: item-level 335 strength 269 agility 2520 intellect 619 stamina 66483 armor 1803 | crit 1337 haste 105 mastery 523 versatility 1155 within 2 | flat 50
+bot Hegeiaa Dwarf Male Monk Brewmaster 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CwQAAAAAAAAAAAAAAAAAAAAAAAAAAgZbzYGGzyMzGzMjBAAAAAAYZBzEzMwMM2gxMzMDzmtZGjlhltHYbb2wsAAALzy0ysNzyAAAAYYDMzAmGDAAYA
+  gear
+    head=,id=271519,bonus_id=13335/41/12854/13696/13692/13698/1587/13695,enchant_id=7961,gem_id=240910,crafted_stats=40/49 # stats-from-sheet (within 2)
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240983/240910
+    shoulder=,id=271517,bonus_id=6652/12854/13440/13694/13697/1587,enchant_id=8031,crafted_stats=40/49 # stats-from-sheet (within 2)
+    back=,id=268248,bonus_id=6652/13662/13335/12854
+    chest=,id=271522,bonus_id=6652/13690/13698/12854,enchant_id=7987,crafted_stats=40/32 # stats-from-sheet (within 2)
+    wrist=,id=244576,bonus_id=12214/13667/12497/13751/14001/8960/12384/8795/13836/13696
+    hands=,id=271520,bonus_id=13334/6652/12854/13691/13697/1587,enchant_id=8730,crafted_stats=49/32 # stats-from-sheet (within 2)
+    waist=,id=271516,bonus_id=13335/41/13696/12854/13695,gem_id=240910,crafted_stats=32/40 # stats-from-sheet (within 2)
+    legs=,id=271518,bonus_id=41/13440/13693/13698/12854,enchant_id=8159
+    feet=,id=244569,bonus_id=12214/13667/12497/13751/14001/8960/12384/8795/13836,enchant_id=7993
+    finger1=,id=272148,bonus_id=13668/12854,enchant_id=7967,gem_id=240910
+    finger2=,id=240949,bonus_id=12214/13667/12497/13751/14001/8795/13836,enchant_id=7967,gem_id=240910
+    trinket1=,id=270175,bonus_id=6652/13334/13696/12856
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Hegeiaa 241320 1
+  .bots give Hegeiaa 242747 1
+  .bots give Hegeiaa 237371 1
+  .bots give Hegeiaa 241308 6
+  .bots give Hegeiaa 271884 2
+
+# reference-player: Shaman-Restoration 1
+# derived: crafted stats of feet, chest, legs, hands: within 4 of the logged sheet
+# derived: profession Midnight Alchemy: the player used an object that needs it; its points are not logged
+# assumed: 5 of augment rune 259085: the log shows one at the pull, and a death takes it
+# assumed: food 242747: aura 1285644 Hearty Well Fed names no food
+# assumed: the keystone: the log does not name its holder, the healer has it
+# not staged: the tabard: it has no stats
+# consumables: 259085 aura 1264426, 242747 aura 1285644, 241320 aura 1235057
+# item-levels: head=334 neck=344 shoulder=344 chest=344 waist=334 legs=344 feet=334 wrist=331 hands=334 finger1=331 finger2=334 trinket1=341 trinket2=341 back=344 main_hand=344 off_hand=337
+# sheet: item-level 338 strength 270 agility 617 intellect 3762 stamina 52083 armor 3044 | crit 1154 haste 621 mastery 634 versatility 624 within 4 | flat 75
+bot Drarkaekaa Orc Male Shaman Restoration 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  skill 2906 100/100           # Midnight Alchemy: the player used an object of the dungeon with it
+  talents CgQAAAAAAAAAAAAAAAAAAAAAAAAAAgBAAAAzMzsstMmZmZMzYMjhFYDmxiGbDgZgNMzMMLzMGNLLzMbmxsxixMjhlZZAAwAYmBzMAMGMA
+  gear
+    head=,id=271483,bonus_id=13335/40/13696/13692/13698/12854/13695,enchant_id=8017,gem_id=240894
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240898/240910
+    shoulder=,id=271481,bonus_id=6652/13335/13848/13694/13697/1597,enchant_id=8001
+    back=,id=268253,bonus_id=41/13662/13335/13848
+    chest=,id=271486,bonus_id=13335/40/13846/13848/13690/13698/1597,enchant_id=8013,crafted_stats=49/32 # stats-from-sheet (within 4)
+    shirt=,id=151116
+    wrist=,id=244584,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240914
+    hands=,id=271484,bonus_id=13335/40/12854/14049/13691/13697/1587,crafted_stats=40/32 # stats-from-sheet (within 4)
+    waist=,id=268216,bonus_id=6652/13696/13662/13335/12854/13695,gem_id=240894
+    legs=,id=271482,bonus_id=6652/13335/13848/13693/13698/1597,enchant_id=7937,crafted_stats=49/40 # stats-from-sheet (within 4)
+    feet=,id=271440,bonus_id=40/13662/13335/10844/12854,enchant_id=7993,crafted_stats=32/49 # crafted-stats-unlogged; stats-from-sheet (within 4)
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240910
+    finger2=,id=272148,bonus_id=13668/12854,enchant_id=7967,gem_id=240969
+    trinket1=,id=270162,bonus_id=6652/13335/12856
+    trinket2=,id=281215,bonus_id=40/13334/12856
+    main_hand=,id=271092,bonus_id=43/13335/13848,enchant_id=8689
+    off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8795/13836
+  bags
+    bag1=,id=114821
+  .bots give Drarkaekaa 241320 1
+  .bots give Drarkaekaa 259085 5
+  .bots give Drarkaekaa 242747 1
+  .bots give Drarkaekaa 271887 3
+  .bots give Drarkaekaa 271884 1
+  keystone 586 20
+
+# reference-player: Warrior-Arms 1
+# derived: crafted stats of chest, legs, head, shoulder: within 4 of the logged sheet, which also holds Liquid Luster (item level 278), Venomcursed Ascendance haste, Devastating Power x7
+# assumed: 5 of augment rune 259085: the log shows one at the pull, and a death takes it
+# assumed: food 242747: aura 1285644 Hearty Well Fed names no food
+# consumables: 259085 aura 1264426, 242747 aura 1285644, 241324 aura 1235110
+# item-levels: head=334 neck=344 shoulder=334 chest=344 waist=344 legs=344 feet=331 wrist=331 hands=334 finger1=334 finger2=334 trinket1=344 trinket2=341 back=344 main_hand=344
+# sheet: item-level 339 strength 3238 agility 430 intellect 422 stamina 49976 armor 2856 | crit 960 haste 1063 mastery 830 versatility 185 within 4 | flat 75
+bot Brelnaekaa NightElf Male Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYGzAAAAMMNMzYmZzMzMzwMmZAAAAAMzyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=13334/6652/12854/14049/13695/13692/13698/1587,enchant_id=8017,gem_id=240906,crafted_stats=49/40 # stats-from-sheet (within 4; off the sheet: Liquid Luster (item level 278), Venomcursed Ascendance haste, Devastating Power x7)
+    neck=,id=268265,bonus_id=42/13668/13335/13848/13987,gem_id=240967/240918
+    shoulder=,id=271454,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=32/36 # stats-from-sheet (within 4; off the sheet: Liquid Luster (item level 278), Venomcursed Ascendance haste, Devastating Power x7)
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271459,bonus_id=13335/40/13848/13690/13698/1597,enchant_id=7987,crafted_stats=36/49 # stats-from-sheet (within 4; off the sheet: Liquid Luster (item level 278), Venomcursed Ascendance haste, Devastating Power x7)
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240906
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854,enchant_id=8730
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240892
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=36/32 # stats-from-sheet (within 4; off the sheet: Liquid Luster (item level 278), Venomcursed Ascendance haste, Devastating Power x7)
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240900
+    finger2=,id=273792,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=270173,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268213,bonus_id=41/13335/13848,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Brelnaekaa 241324 1
+  .bots give Brelnaekaa 259085 5
+  .bots give Brelnaekaa 242747 1
+  .bots give Brelnaekaa 271887 6
+  .bots give Brelnaekaa 271884 3
+
+# reference-player: Druid-Feral 1
+# derived: crafted stats of head, chest, legs, hands: within 2 of the logged sheet
+# assumed: food 242747: aura 1285644 Hearty Well Fed names no food
+# assumed: 5 of augment rune 259085: the log shows one at the pull, and a death takes it
+# consumables: 242747 aura 1285644, 259085 aura 1264426, 243734 enchant 8052, 241322 aura 1235108
+# item-levels: head=334 neck=341 shoulder=334 chest=334 waist=334 legs=334 feet=334 wrist=331 hands=334 finger1=334 finger2=334 trinket1=341 trinket2=341 back=331 main_hand=341
+# sheet: item-level 335 strength 265 agility 2676 intellect 620 stamina 47337 armor 1234 | crit 772 haste 901 mastery 1316 versatility 164 within 2 | flat 75
+bot Vishoraa NightElf Female Druid Feral 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CcGAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmZ2YmZmxY2M2mZZGzMmZAAAAYLY2M8AmZUzYWMzMzsMmhBAAAAAwADAAAgmZZWmZmBAsAzMDwCDGAAAzshB
+  gear
+    head=,id=271528,bonus_id=13334/6652/13696/13847/13692/13698/12854/13695,enchant_id=7961,gem_id=240906,crafted_stats=36/32 # stats-from-sheet (within 2)
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240908/240908
+    shoulder=,id=271526,bonus_id=13334/6652/12854/13694/13697/1587,enchant_id=8031
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836
+    chest=,id=271531,bonus_id=13334/6652/14049/13690/13698/12854,enchant_id=7987,crafted_stats=36/49 # stats-from-sheet (within 2)
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240902
+    hands=,id=271529,bonus_id=6652/13335/12854/13691/13697/1587,enchant_id=8730,crafted_stats=49/32 # stats-from-sheet (within 2)
+    waist=,id=268256,bonus_id=6652/13696/13662/13334/12854/13695,gem_id=240906
+    legs=,id=271527,bonus_id=13334/6652/12854/13693/13698/1587,enchant_id=8159,crafted_stats=36/49 # stats-from-sheet (within 2)
+    feet=,id=268247,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=272149,bonus_id=13668/12854,enchant_id=7967,gem_id=240983
+    finger2=,id=281029,bonus_id=41/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=270175,bonus_id=40/13334/13696/12856
+    trinket2=,id=281215,bonus_id=42/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Vishoraa 241322 1
+  .bots give Vishoraa 259085 5
+  .bots give Vishoraa 242747 1
+  .bots give Vishoraa 243734 1
+  .bots give Vishoraa 241288 5
+  .bots give Vishoraa 271884 1
+
+# reference-player: Rogue-Outlaw 1
+# derived: crafted stats of head, hands: within 21 of the logged sheet
+# assumed: food 242747: aura 1285644 Hearty Well Fed names no food
+# assumed: 5 of augment rune 259085: the log shows one at the pull, and a death takes it
+# not staged: the tabard: it has no stats
+# consumables: 242747 aura 1285644, 259085 aura 1264426, 243734 enchant 8052, 241320 aura 1235057
+# item-levels: head=344 neck=344 shoulder=331 chest=334 waist=344 legs=344 feet=334 wrist=331 hands=334 finger1=331 finger2=334 trinket1=341 trinket2=344 back=344 main_hand=344 off_hand=344
+# sheet: item-level 338 strength 517 agility 3035 intellect 421 stamina 47746 armor 1200 | crit 1003 haste 926 mastery 514 versatility 566 within 21 | flat 75
+bot Dredaeteixaa Dwarf Female Rogue Outlaw 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CQQAAAAAAAAAAAAAAAAAAAAAAAgx2MMzMzMzsNzMzMzMjFwMbTLD2mBAAAAAMWmZmhZGzsYmZ2GAAAAGDAGzihBGYWYhWYjBYmBzgB
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7961,gem_id=240890,crafted_stats=49/36 # stats-from-sheet (within 21)
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240906
+    shoulder=,id=244572,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=8031
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/6652/12854/14049/13690/13698/1587,enchant_id=7987
+    shirt=,id=41250
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240890
+    hands=,id=271511,bonus_id=6652/13440/13691/13697/12854,crafted_stats=36/32 # stats-from-sheet (within 21)
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848
+    legs=,id=271509,bonus_id=6652/13335/13848/13693/13698/1597,enchant_id=8159
+    feet=,id=268247,bonus_id=41/13662/13335/12854,enchant_id=7993
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8795/13836,enchant_id=7967,gem_id=240914
+    finger2=,id=268252,bonus_id=6652/13668/13335/12854/13696,enchant_id=7967,gem_id=240906
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270173,bonus_id=42/13335/13848
+    main_hand=,id=268209,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=271093,bonus_id=42/13335/13848,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Dredaeteixaa 241320 1
+  .bots give Dredaeteixaa 259085 5
+  .bots give Dredaeteixaa 242747 1
+  .bots give Dredaeteixaa 243734 2
+  .bots give Dredaeteixaa 271887 6
+  .bots give Dredaeteixaa 271884 1
+
+party Hegeiaa,Drarkaekaa,Brelnaekaa,Vishoraa,Dredaeteixaa
+  instance 2825 mythic
+  cleared 3207
+  keystone_route log-26019547
+
+# stage-library from-report: report 36Q9x2WAbDnG4rBv, fight 28
+# reference: 12825-dungeon-mythic-plus-den-of-nalorakk-36Q9x2WAbDnG4rBv-28.json
+# encounter: Den of Nalorakk (12825), difficulty: difficulty 10, kill, 5 players
+# bot item level (Warcraft Logs average equipped):
+#   Hegei        Monk         Brewmaster     335
+#   Drarkaek     Shaman       Restoration    338
+#   Brelnaek     Warrior      Arms           339
+#   Vishor       Druid        Feral          335
+#   Dredaeteix   Rogue        Outlaw         338
+# races logged (mplus-ref run 26019547): Hegei Dwarf, Drarkaek Orc, Brelnaek NightElf, Vishor NightElf, Dredaeteix Dwarf
+# Drarkaek: Orc, in a group of the Alliance: the server needs AllowTwoSide.Interaction.Group = 1
+# bot names are generated; no player name is in this file
+# logged: race, faction, class, spec, talents, item ids, bonus ids, enchants and gems, item level; derived, assumed and not staged values are named above each bot
+# assumed for every bot: gender
+
+# reference-player: Monk-Brewmaster 1
+# derived: crafted stats of chest, head, waist, hands, shoulder: within 2 of the logged sheet
+# assumed: food 242747: aura 1285644 Hearty Well Fed names no food
+# not staged: the tabard: it has no stats
+# consumables: 242747 aura 1285644, 237371 enchant 7905, 241320 aura 1235057
+# item-levels: head=334 neck=341 shoulder=334 chest=334 waist=334 legs=334 feet=331 wrist=331 hands=334 finger1=334 finger2=331 trinket1=341 trinket2=341 back=334 main_hand=341
+# sheet: item-level 335 strength 269 agility 2520 intellect 619 stamina 66483 armor 1803 | crit 1337 haste 105 mastery 523 versatility 1155 within 2 | flat 50
+bot Hegeiab Dwarf Male Monk Brewmaster 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CwQAAAAAAAAAAAAAAAAAAAAAAAAAAgZbzYGGzyMzGzMjBAAAAAAYZBzEzMwMM2gxMzMDzmtZGjlhltHYbb2wsAAALzy0ysNzyAAAAYYDMzAmGDAAYA
+  gear
+    head=,id=271519,bonus_id=13335/41/12854/13696/13692/13698/1587/13695,enchant_id=7961,gem_id=240910,crafted_stats=40/49 # stats-from-sheet (within 2)
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240983/240910
+    shoulder=,id=271517,bonus_id=6652/12854/13440/13694/13697/1587,enchant_id=8031,crafted_stats=40/49 # stats-from-sheet (within 2)
+    back=,id=268248,bonus_id=6652/13662/13335/12854
+    chest=,id=271522,bonus_id=6652/13690/13698/12854,enchant_id=7987,crafted_stats=40/32 # stats-from-sheet (within 2)
+    wrist=,id=244576,bonus_id=12214/13667/12497/13751/14001/8960/12384/8795/13836/13696
+    hands=,id=271520,bonus_id=13334/6652/12854/13691/13697/1587,enchant_id=8730,crafted_stats=49/32 # stats-from-sheet (within 2)
+    waist=,id=271516,bonus_id=13335/41/13696/12854/13695,gem_id=240910,crafted_stats=32/40 # stats-from-sheet (within 2)
+    legs=,id=271518,bonus_id=41/13440/13693/13698/12854,enchant_id=8159
+    feet=,id=244569,bonus_id=12214/13667/12497/13751/14001/8960/12384/8795/13836,enchant_id=7993
+    finger1=,id=272148,bonus_id=13668/12854,enchant_id=7967,gem_id=240910
+    finger2=,id=240949,bonus_id=12214/13667/12497/13751/14001/8795/13836,enchant_id=7967,gem_id=240910
+    trinket1=,id=270175,bonus_id=6652/13334/13696/12856
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Hegeiab 241320 1
+  .bots give Hegeiab 242747 1
+  .bots give Hegeiab 237371 1
+  .bots give Hegeiab 241308 6
+  .bots give Hegeiab 271884 2
+
+# reference-player: Shaman-Restoration 1
+# derived: crafted stats of feet, chest, legs, hands: within 4 of the logged sheet
+# derived: profession Midnight Alchemy: the player used an object that needs it; its points are not logged
+# assumed: 5 of augment rune 259085: the log shows one at the pull, and a death takes it
+# assumed: food 242747: aura 1285644 Hearty Well Fed names no food
+# assumed: the keystone: the log does not name its holder, the healer has it
+# not staged: the tabard: it has no stats
+# consumables: 259085 aura 1264426, 242747 aura 1285644, 241320 aura 1235057
+# item-levels: head=334 neck=344 shoulder=344 chest=344 waist=334 legs=344 feet=334 wrist=331 hands=334 finger1=331 finger2=334 trinket1=341 trinket2=341 back=344 main_hand=344 off_hand=337
+# sheet: item-level 338 strength 270 agility 617 intellect 3762 stamina 52083 armor 3044 | crit 1154 haste 621 mastery 634 versatility 624 within 4 | flat 75
+bot Drarkaekab Orc Male Shaman Restoration 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  skill 2906 100/100           # Midnight Alchemy: the player used an object of the dungeon with it
+  talents CgQAAAAAAAAAAAAAAAAAAAAAAAAAAgBAAAAzMzsstMmZmZMzYMjhFYDmxiGbDgZgNMzMMLzMGNLLzMbmxsxixMjhlZZAAwAYmBzMAMGMA
+  gear
+    head=,id=271483,bonus_id=13335/40/13696/13692/13698/12854/13695,enchant_id=8017,gem_id=240894
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240898/240910
+    shoulder=,id=271481,bonus_id=6652/13335/13848/13694/13697/1597,enchant_id=8001
+    back=,id=268253,bonus_id=41/13662/13335/13848
+    chest=,id=271486,bonus_id=13335/40/13846/13848/13690/13698/1597,enchant_id=8013,crafted_stats=49/32 # stats-from-sheet (within 4)
+    shirt=,id=151116
+    wrist=,id=244584,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240914
+    hands=,id=271484,bonus_id=13335/40/12854/14049/13691/13697/1587,crafted_stats=40/32 # stats-from-sheet (within 4)
+    waist=,id=268216,bonus_id=6652/13696/13662/13335/12854/13695,gem_id=240894
+    legs=,id=271482,bonus_id=6652/13335/13848/13693/13698/1597,enchant_id=7937,crafted_stats=49/40 # stats-from-sheet (within 4)
+    feet=,id=271440,bonus_id=40/13662/13335/10844/12854,enchant_id=7993,crafted_stats=32/49 # crafted-stats-unlogged; stats-from-sheet (within 4)
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240910
+    finger2=,id=272148,bonus_id=13668/12854,enchant_id=7967,gem_id=240969
+    trinket1=,id=270162,bonus_id=6652/13335/12856
+    trinket2=,id=281215,bonus_id=40/13334/12856
+    main_hand=,id=271092,bonus_id=43/13335/13848,enchant_id=8689
+    off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8795/13836
+  bags
+    bag1=,id=114821
+  .bots give Drarkaekab 241320 1
+  .bots give Drarkaekab 259085 5
+  .bots give Drarkaekab 242747 1
+  .bots give Drarkaekab 271887 3
+  .bots give Drarkaekab 271884 1
+  keystone 586 20
+
+# reference-player: Warrior-Arms 1
+# derived: crafted stats of chest, legs, head, shoulder: within 4 of the logged sheet, which also holds Liquid Luster (item level 278), Venomcursed Ascendance haste, Devastating Power x7
+# assumed: 5 of augment rune 259085: the log shows one at the pull, and a death takes it
+# assumed: food 242747: aura 1285644 Hearty Well Fed names no food
+# consumables: 259085 aura 1264426, 242747 aura 1285644, 241324 aura 1235110
+# item-levels: head=334 neck=344 shoulder=334 chest=344 waist=344 legs=344 feet=331 wrist=331 hands=334 finger1=334 finger2=334 trinket1=344 trinket2=341 back=344 main_hand=344
+# sheet: item-level 339 strength 3238 agility 430 intellect 422 stamina 49976 armor 2856 | crit 960 haste 1063 mastery 830 versatility 185 within 4 | flat 75
+bot Brelnaekab NightElf Male Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYGzAAAAMMNMzYmZzMzMzwMmZAAAAAMzyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=13334/6652/12854/14049/13695/13692/13698/1587,enchant_id=8017,gem_id=240906,crafted_stats=49/40 # stats-from-sheet (within 4; off the sheet: Liquid Luster (item level 278), Venomcursed Ascendance haste, Devastating Power x7)
+    neck=,id=268265,bonus_id=42/13668/13335/13848/13987,gem_id=240967/240918
+    shoulder=,id=271454,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=32/36 # stats-from-sheet (within 4; off the sheet: Liquid Luster (item level 278), Venomcursed Ascendance haste, Devastating Power x7)
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271459,bonus_id=13335/40/13848/13690/13698/1597,enchant_id=7987,crafted_stats=36/49 # stats-from-sheet (within 4; off the sheet: Liquid Luster (item level 278), Venomcursed Ascendance haste, Devastating Power x7)
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240906
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854,enchant_id=8730
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240892
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=36/32 # stats-from-sheet (within 4; off the sheet: Liquid Luster (item level 278), Venomcursed Ascendance haste, Devastating Power x7)
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240900
+    finger2=,id=273792,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=270173,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268213,bonus_id=41/13335/13848,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Brelnaekab 241324 1
+  .bots give Brelnaekab 259085 5
+  .bots give Brelnaekab 242747 1
+  .bots give Brelnaekab 271887 6
+  .bots give Brelnaekab 271884 3
+
+# reference-player: Druid-Feral 1
+# derived: crafted stats of head, chest, legs, hands: within 2 of the logged sheet
+# assumed: food 242747: aura 1285644 Hearty Well Fed names no food
+# assumed: 5 of augment rune 259085: the log shows one at the pull, and a death takes it
+# consumables: 242747 aura 1285644, 259085 aura 1264426, 243734 enchant 8052, 241322 aura 1235108
+# item-levels: head=334 neck=341 shoulder=334 chest=334 waist=334 legs=334 feet=334 wrist=331 hands=334 finger1=334 finger2=334 trinket1=341 trinket2=341 back=331 main_hand=341
+# sheet: item-level 335 strength 265 agility 2676 intellect 620 stamina 47337 armor 1234 | crit 772 haste 901 mastery 1316 versatility 164 within 2 | flat 75
+bot Vishorab NightElf Female Druid Feral 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CcGAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmZ2YmZmxY2M2mZZGzMmZAAAAYLY2M8AmZUzYWMzMzsMmhBAAAAAwADAAAgmZZWmZmBAsAzMDwCDGAAAzshB
+  gear
+    head=,id=271528,bonus_id=13334/6652/13696/13847/13692/13698/12854/13695,enchant_id=7961,gem_id=240906,crafted_stats=36/32 # stats-from-sheet (within 2)
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240908/240908
+    shoulder=,id=271526,bonus_id=13334/6652/12854/13694/13697/1587,enchant_id=8031
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836
+    chest=,id=271531,bonus_id=13334/6652/14049/13690/13698/12854,enchant_id=7987,crafted_stats=36/49 # stats-from-sheet (within 2)
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240902
+    hands=,id=271529,bonus_id=6652/13335/12854/13691/13697/1587,enchant_id=8730,crafted_stats=49/32 # stats-from-sheet (within 2)
+    waist=,id=268256,bonus_id=6652/13696/13662/13334/12854/13695,gem_id=240906
+    legs=,id=271527,bonus_id=13334/6652/12854/13693/13698/1587,enchant_id=8159,crafted_stats=36/49 # stats-from-sheet (within 2)
+    feet=,id=268247,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=272149,bonus_id=13668/12854,enchant_id=7967,gem_id=240983
+    finger2=,id=281029,bonus_id=41/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=270175,bonus_id=40/13334/13696/12856
+    trinket2=,id=281215,bonus_id=42/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Vishorab 241322 1
+  .bots give Vishorab 259085 5
+  .bots give Vishorab 242747 1
+  .bots give Vishorab 243734 1
+  .bots give Vishorab 241288 5
+  .bots give Vishorab 271884 1
+
+# reference-player: Rogue-Outlaw 1
+# derived: crafted stats of head, hands: within 21 of the logged sheet
+# assumed: food 242747: aura 1285644 Hearty Well Fed names no food
+# assumed: 5 of augment rune 259085: the log shows one at the pull, and a death takes it
+# not staged: the tabard: it has no stats
+# consumables: 242747 aura 1285644, 259085 aura 1264426, 243734 enchant 8052, 241320 aura 1235057
+# item-levels: head=344 neck=344 shoulder=331 chest=334 waist=344 legs=344 feet=334 wrist=331 hands=334 finger1=331 finger2=334 trinket1=341 trinket2=344 back=344 main_hand=344 off_hand=344
+# sheet: item-level 338 strength 517 agility 3035 intellect 421 stamina 47746 armor 1200 | crit 1003 haste 926 mastery 514 versatility 566 within 21 | flat 75
+bot Dredaeteixab Dwarf Female Rogue Outlaw 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CQQAAAAAAAAAAAAAAAAAAAAAAAgx2MMzMzMzsNzMzMzMjFwMbTLD2mBAAAAAMWmZmhZGzsYmZ2GAAAAGDAGzihBGYWYhWYjBYmBzgB
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7961,gem_id=240890,crafted_stats=49/36 # stats-from-sheet (within 21)
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240906
+    shoulder=,id=244572,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=8031
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/6652/12854/14049/13690/13698/1587,enchant_id=7987
+    shirt=,id=41250
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240890
+    hands=,id=271511,bonus_id=6652/13440/13691/13697/12854,crafted_stats=36/32 # stats-from-sheet (within 21)
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848
+    legs=,id=271509,bonus_id=6652/13335/13848/13693/13698/1597,enchant_id=8159
+    feet=,id=268247,bonus_id=41/13662/13335/12854,enchant_id=7993
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8795/13836,enchant_id=7967,gem_id=240914
+    finger2=,id=268252,bonus_id=6652/13668/13335/12854/13696,enchant_id=7967,gem_id=240906
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270173,bonus_id=42/13335/13848
+    main_hand=,id=268209,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=271093,bonus_id=42/13335/13848,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Dredaeteixab 241320 1
+  .bots give Dredaeteixab 259085 5
+  .bots give Dredaeteixab 242747 1
+  .bots give Dredaeteixab 243734 2
+  .bots give Dredaeteixab 271887 6
+  .bots give Dredaeteixab 271884 1
+
+party Hegeiab,Drarkaekab,Brelnaekab,Vishorab,Dredaeteixab
+  instance 2825 mythic
+  cleared 3207
+  keystone_route log-26019547
+
+# stage-library from-report: report Rq8vjW6TXLaMwYPA, fight 1
+# reference: 12825-dungeon-mythic-plus-den-of-nalorakk.json
+# encounter: Den of Nalorakk (12825), difficulty: difficulty 10, kill, 5 players
+# bot item level (Warcraft Logs average equipped):
+#   Viadok       Monk         Brewmaster     335
+#   Kukokarn     Shaman       Restoration    338
+#   Tuflashor    Druid        Feral          335
+#   Tretrarreis  Warrior      Arms           339
+#   Saedragliax  Rogue        Outlaw         338
+# races logged (mplus-ref run 26582959): Viadok Dwarf, Kukokarn Orc, Tuflashor NightElf, Tretrarreis NightElf, Saedragliax Dwarf
+# Kukokarn: Orc, in a group of the Alliance: the server needs AllowTwoSide.Interaction.Group = 1
+# bot names are generated; no player name is in this file
+# logged: race, faction, class, spec, talents, item ids, bonus ids, enchants and gems, item level; derived, assumed and not staged values are named above each bot
+# assumed for every bot: gender
+
+# reference-player: Monk-Brewmaster 1
+# derived: crafted stats of chest, head, waist, hands, shoulder: within 2 of the logged sheet, which also holds Liquid Luster (item level 278)
+# assumed: food 242747: aura 1285644 Hearty Well Fed names no food
+# not staged: the tabard: it has no stats
+# consumables: 242747 aura 1285644, 237371 enchant 7905, 241320 aura 1235057
+# item-levels: head=334 neck=341 shoulder=334 chest=334 waist=334 legs=334 feet=331 wrist=331 hands=334 finger1=334 finger2=334 trinket1=341 trinket2=341 back=334 main_hand=341
+# sheet: item-level 335 strength 269 agility 2520 intellect 619 stamina 66597 armor 1803 | crit 1154 haste 215 mastery 818 versatility 963 within 2 | flat 50
+bot Viadokba Dwarf Female Monk Brewmaster 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CwQAAAAAAAAAAAAAAAAAAAAAAAAAAgZbzYGGzyMzGzMjBAAAAAAYZBzEzMwMM2gxMzMDzmtZGjlhltHYbb2wsAAALzy0ysNzyAAAAYYDMzAmGDAAYA
+  gear
+    head=,id=271519,bonus_id=13335/41/12854/13696/13692/13698/1587/13695,enchant_id=7961,gem_id=240910,crafted_stats=40/49 # stats-from-sheet (within 2; off the sheet: Liquid Luster (item level 278))
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240983/240910
+    shoulder=,id=271517,bonus_id=6652/12854/13440/13694/13697/1587,enchant_id=8031,crafted_stats=40/49 # stats-from-sheet (within 2; off the sheet: Liquid Luster (item level 278))
+    back=,id=268248,bonus_id=6652/13662/13335/12854
+    chest=,id=271522,bonus_id=6652/13690/13698/12854,enchant_id=7987,crafted_stats=40/32 # stats-from-sheet (within 2; off the sheet: Liquid Luster (item level 278))
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240910
+    hands=,id=271520,bonus_id=13334/6652/12854/13691/13697/1587,enchant_id=8730,crafted_stats=49/32 # stats-from-sheet (within 2; off the sheet: Liquid Luster (item level 278))
+    waist=,id=271516,bonus_id=13335/41/13696/12854/13695,gem_id=240910,crafted_stats=32/40 # stats-from-sheet (within 2; off the sheet: Liquid Luster (item level 278))
+    legs=,id=271518,bonus_id=41/13440/13693/13698/12854,enchant_id=8159
+    feet=,id=244569,bonus_id=12214/13667/12497/13751/14001/8960/12384/8795/13836,enchant_id=7993
+    finger1=,id=272148,bonus_id=13668/12854,enchant_id=7967,gem_id=240910
+    finger2=,id=281029,bonus_id=41/13668/13334/12854,enchant_id=7967,gem_id=240910
+    trinket1=,id=270175,bonus_id=6652/13334/13696/12856
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Viadokba 241320 1
+  .bots give Viadokba 242747 1
+  .bots give Viadokba 237371 1
+  .bots give Viadokba 241308 6
+  .bots give Viadokba 271884 2
+
+# reference-player: Shaman-Restoration 1
+# derived: crafted stats of feet, chest, legs, hands: within 4 of the logged sheet, which also holds Liquid Luster (item level 295)
+# derived: profession Midnight Alchemy: the player used an object that needs it; its points are not logged
+# assumed: food 242747: aura 1285644 Hearty Well Fed names no food
+# assumed: 5 of augment rune 259085: the log shows one at the pull, and a death takes it
+# assumed: the keystone: the log does not name its holder, the healer has it
+# not staged: the tabard: it has no stats
+# consumables: 242747 aura 1285644, 259085 aura 1264426, 241320 aura 1235057
+# item-levels: head=334 neck=344 shoulder=344 chest=344 waist=334 legs=344 feet=334 wrist=331 hands=334 finger1=331 finger2=334 trinket1=341 trinket2=341 back=344 main_hand=344 off_hand=337
+# sheet: item-level 338 strength 270 agility 617 intellect 3762 stamina 52083 armor 3044 | crit 1154 haste 621 mastery 634 versatility 624 within 4 | flat 75
+bot Kukokarnba Orc Female Shaman Restoration 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  skill 2906 100/100           # Midnight Alchemy: the player used an object of the dungeon with it
+  talents CgQAAAAAAAAAAAAAAAAAAAAAAAAAAgBAAAAzMzsstMmZmZMzYMjhFYDmxiGbDgZgNMzMMLzMGNLLzMbmxsxixMjhlZZAAwAYmBzMAMGMA
+  gear
+    head=,id=271483,bonus_id=13335/40/13696/13692/13698/12854/13695,enchant_id=8017,gem_id=240894
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240898/240910
+    shoulder=,id=271481,bonus_id=6652/13335/13848/13694/13697/1597,enchant_id=8001
+    back=,id=268253,bonus_id=41/13662/13335/13848
+    chest=,id=271486,bonus_id=13335/40/13846/13848/13690/13698/1597,enchant_id=8013,crafted_stats=49/32 # stats-from-sheet (within 4; off the sheet: Liquid Luster (item level 295))
+    shirt=,id=151116
+    wrist=,id=244584,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240914
+    hands=,id=271484,bonus_id=13335/40/12854/14049/13691/13697/1587,crafted_stats=40/32 # stats-from-sheet (within 4; off the sheet: Liquid Luster (item level 295))
+    waist=,id=268216,bonus_id=6652/13696/13662/13335/12854/13695,gem_id=240894
+    legs=,id=271482,bonus_id=6652/13335/13848/13693/13698/1597,enchant_id=7937,crafted_stats=49/40 # stats-from-sheet (within 4; off the sheet: Liquid Luster (item level 295))
+    feet=,id=271440,bonus_id=40/13662/13335/10844/12854,enchant_id=7993,crafted_stats=32/49 # crafted-stats-unlogged; stats-from-sheet (within 4; off the sheet: Liquid Luster (item level 295))
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240910
+    finger2=,id=272148,bonus_id=13668/12854,enchant_id=7967,gem_id=240969
+    trinket1=,id=270162,bonus_id=6652/13335/12856
+    trinket2=,id=281215,bonus_id=40/13334/12856
+    main_hand=,id=271092,bonus_id=43/13335/13848,enchant_id=8689
+    off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8795/13836
+  bags
+    bag1=,id=114821
+  .bots give Kukokarnba 241320 1
+  .bots give Kukokarnba 259085 5
+  .bots give Kukokarnba 242747 1
+  .bots give Kukokarnba 271887 5
+  .bots give Kukokarnba 271884 2
+  keystone 586 20
+
+# reference-player: Druid-Feral 1
+# derived: crafted stats of head, chest, legs, hands: within 2 of the logged sheet
+# assumed: food 242747: aura 1285644 Hearty Well Fed names no food
+# assumed: 5 of augment rune 259085: the log shows one at the pull, and a death takes it
+# consumables: 242747 aura 1285644, 259085 aura 1264426, 243734 enchant 8052, 241322 aura 1235108
+# item-levels: head=334 neck=341 shoulder=334 chest=334 waist=334 legs=334 feet=334 wrist=331 hands=334 finger1=334 finger2=334 trinket1=341 trinket2=341 back=331 main_hand=341
+# sheet: item-level 335 strength 265 agility 2676 intellect 620 stamina 45516 armor 1234 | crit 772 haste 901 mastery 1316 versatility 164 within 2 | flat 75
+bot Tuflashorba NightElf Female Druid Feral 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CcGAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmZ2YmZmxY2M2mZZGzMmZAAAAYLY2M8AmZUzYWMzMzsMmhBAAAAAwADAAAgmZZWmZmBAsAzMDwCDGAAAzshB
+  gear
+    head=,id=271528,bonus_id=13334/6652/13696/13847/13692/13698/12854/13695,enchant_id=7961,gem_id=240906,crafted_stats=36/32 # stats-from-sheet (within 2)
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240908/240908
+    shoulder=,id=271526,bonus_id=13334/6652/12854/13694/13697/1587,enchant_id=8031
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836
+    chest=,id=271531,bonus_id=13334/6652/14049/13690/13698/12854,enchant_id=7987,crafted_stats=36/49 # stats-from-sheet (within 2)
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240902
+    hands=,id=271529,bonus_id=6652/13335/12854/13691/13697/1587,enchant_id=8730,crafted_stats=49/32 # stats-from-sheet (within 2)
+    waist=,id=268256,bonus_id=6652/13696/13662/13334/12854/13695,gem_id=240906
+    legs=,id=271527,bonus_id=13334/6652/12854/13693/13698/1587,enchant_id=8159,crafted_stats=36/49 # stats-from-sheet (within 2)
+    feet=,id=268247,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=272149,bonus_id=13668/12854,enchant_id=7967,gem_id=240983
+    finger2=,id=281029,bonus_id=41/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=270175,bonus_id=40/13334/13696/12856
+    trinket2=,id=281215,bonus_id=42/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Tuflashorba 241322 1
+  .bots give Tuflashorba 259085 5
+  .bots give Tuflashorba 242747 1
+  .bots give Tuflashorba 243734 1
+  .bots give Tuflashorba 241288 5
+
+# reference-player: Warrior-Arms 1
+# derived: crafted stats of chest, legs, shoulder: within 5 of the logged sheet, which also holds Liquid Luster (item level 295)
+# assumed: 5 of augment rune 259085: the log shows one at the pull, and a death takes it
+# assumed: food 242747: aura 1285644 Hearty Well Fed names no food
+# not staged: aura 1303171 Vantus Rune: Tides: it works against one raid boss, and no line gives it
+# not staged: aura 1303187 Vantus Rune: Ula'tek: it works against one raid boss, and no line gives it
+# consumables: 259085 aura 1264426, 242747 aura 1285644, 243734 enchant 8052, 241324 aura 1235110
+# item-levels: head=334 neck=344 shoulder=334 chest=344 waist=344 legs=344 feet=331 wrist=331 hands=334 finger1=334 finger2=334 trinket1=344 trinket2=341 back=344 main_hand=344
+# sheet: item-level 339 strength 3238 agility 430 intellect 422 stamina 49976 armor 2856 | crit 1099 haste 986 mastery 830 versatility 123 within 5 | flat 75
+bot Tretrarreiba NightElf Female Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=13334/6652/12854/14049/13695/13692/13698/1587,enchant_id=8017,gem_id=240906
+    neck=,id=268265,bonus_id=42/13668/13335/13848/13987,gem_id=240967/240918
+    shoulder=,id=271454,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=32/36 # stats-from-sheet (within 5; off the sheet: Liquid Luster (item level 295))
+    back=,id=268253,bonus_id=42/13662/13335/13848
+    chest=,id=271459,bonus_id=13335/40/13848/13690/13698/1597,enchant_id=7987,crafted_stats=36/49 # stats-from-sheet (within 5; off the sheet: Liquid Luster (item level 295))
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240906
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854,enchant_id=8730
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240892
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=49/32 # stats-from-sheet (within 5; off the sheet: Liquid Luster (item level 295))
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240900
+    finger2=,id=273792,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=270173,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268213,bonus_id=41/13335/13848,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Tretrarreiba 241324 1
+  .bots give Tretrarreiba 259085 5
+  .bots give Tretrarreiba 242747 1
+  .bots give Tretrarreiba 243734 1
+  .bots give Tretrarreiba 271887 6
+  .bots give Tretrarreiba 271884 3
+
+# reference-player: Rogue-Outlaw 1
+# derived: crafted stats of head, legs: within 22 of the logged sheet, which also holds Devastating Power x9
+# assumed: 5 of augment rune 259085: the log shows one at the pull, and a death takes it
+# assumed: food 242747: aura 1285644 Hearty Well Fed names no food
+# not staged: the tabard: it has no stats
+# consumables: 259085 aura 1264426, 242747 aura 1285644, 243734 enchant 8052, 241320 aura 1235057
+# item-levels: head=344 neck=344 shoulder=331 chest=334 waist=344 legs=344 feet=334 wrist=331 hands=334 finger1=331 finger2=334 trinket1=341 trinket2=344 back=344 main_hand=344 off_hand=344
+# sheet: item-level 338 strength 517 agility 3035 intellect 421 stamina 47746 armor 1200 | crit 1012 haste 926 mastery 514 versatility 582 within 22 | flat 75
+bot Saedragliaba Dwarf Female Rogue Outlaw 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CQQAAAAAAAAAAAAAAAAAAAAAAAgx2MMzMzMzsNzMzMzMjFwMbTLD2mBAAAAAMLLzMzwMjZWMzMbDAAAAjBAjZxwADMLsQLsxAMzgBG
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7961,gem_id=240890,crafted_stats=36/32 # stats-from-sheet (within 22; off the sheet: Devastating Power x9)
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240906
+    shoulder=,id=244572,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=8031
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/6652/12854/14049/13690/13698/1587,enchant_id=7987
+    shirt=,id=41250
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240890
+    hands=,id=271511,bonus_id=6652/13440/13691/13697/12854
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240914
+    legs=,id=271509,bonus_id=6652/13335/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/49 # stats-from-sheet (within 22; off the sheet: Devastating Power x9)
+    feet=,id=268247,bonus_id=41/13662/13335/12854,enchant_id=7993
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8795/13836,enchant_id=7967,gem_id=240914
+    finger2=,id=268252,bonus_id=6652/13668/13335/12854/13696,enchant_id=7967,gem_id=240906
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270173,bonus_id=42/13335/13848
+    main_hand=,id=268209,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=271093,bonus_id=42/13335/13848,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Saedragliaba 241320 1
+  .bots give Saedragliaba 259085 5
+  .bots give Saedragliaba 242747 1
+  .bots give Saedragliaba 243734 2
+  .bots give Saedragliaba 271887 6
+
+party Viadokba,Kukokarnba,Tuflashorba,Tretrarreiba,Saedragliaba
+  instance 2825 mythic
+  cleared 3207
+  keystone_route log-26582959
+
+# stage-library from-report: report Rq8vjW6TXLaMwYPA, fight 1
+# reference: 12825-dungeon-mythic-plus-den-of-nalorakk.json
+# encounter: Den of Nalorakk (12825), difficulty: difficulty 10, kill, 5 players
+# bot item level (Warcraft Logs average equipped):
+#   Viadok       Monk         Brewmaster     335
+#   Kukokarn     Shaman       Restoration    338
+#   Tuflashor    Druid        Feral          335
+#   Tretrarreis  Warrior      Arms           339
+#   Saedragliax  Rogue        Outlaw         338
+# races logged (mplus-ref run 26582959): Viadok Dwarf, Kukokarn Orc, Tuflashor NightElf, Tretrarreis NightElf, Saedragliax Dwarf
+# Kukokarn: Orc, in a group of the Alliance: the server needs AllowTwoSide.Interaction.Group = 1
+# bot names are generated; no player name is in this file
+# logged: race, faction, class, spec, talents, item ids, bonus ids, enchants and gems, item level; derived, assumed and not staged values are named above each bot
+# assumed for every bot: gender
+
+# reference-player: Monk-Brewmaster 1
+# derived: crafted stats of chest, head, waist, hands, shoulder: within 2 of the logged sheet, which also holds Liquid Luster (item level 278)
+# assumed: food 242747: aura 1285644 Hearty Well Fed names no food
+# not staged: the tabard: it has no stats
+# consumables: 242747 aura 1285644, 237371 enchant 7905, 241320 aura 1235057
+# item-levels: head=334 neck=341 shoulder=334 chest=334 waist=334 legs=334 feet=331 wrist=331 hands=334 finger1=334 finger2=334 trinket1=341 trinket2=341 back=334 main_hand=341
+# sheet: item-level 335 strength 269 agility 2520 intellect 619 stamina 66597 armor 1803 | crit 1154 haste 215 mastery 818 versatility 963 within 2 | flat 50
+bot Viadokbb Dwarf Female Monk Brewmaster 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CwQAAAAAAAAAAAAAAAAAAAAAAAAAAgZbzYGGzyMzGzMjBAAAAAAYZBzEzMwMM2gxMzMDzmtZGjlhltHYbb2wsAAALzy0ysNzyAAAAYYDMzAmGDAAYA
+  gear
+    head=,id=271519,bonus_id=13335/41/12854/13696/13692/13698/1587/13695,enchant_id=7961,gem_id=240910,crafted_stats=40/49 # stats-from-sheet (within 2; off the sheet: Liquid Luster (item level 278))
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240983/240910
+    shoulder=,id=271517,bonus_id=6652/12854/13440/13694/13697/1587,enchant_id=8031,crafted_stats=40/49 # stats-from-sheet (within 2; off the sheet: Liquid Luster (item level 278))
+    back=,id=268248,bonus_id=6652/13662/13335/12854
+    chest=,id=271522,bonus_id=6652/13690/13698/12854,enchant_id=7987,crafted_stats=40/32 # stats-from-sheet (within 2; off the sheet: Liquid Luster (item level 278))
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240910
+    hands=,id=271520,bonus_id=13334/6652/12854/13691/13697/1587,enchant_id=8730,crafted_stats=49/32 # stats-from-sheet (within 2; off the sheet: Liquid Luster (item level 278))
+    waist=,id=271516,bonus_id=13335/41/13696/12854/13695,gem_id=240910,crafted_stats=32/40 # stats-from-sheet (within 2; off the sheet: Liquid Luster (item level 278))
+    legs=,id=271518,bonus_id=41/13440/13693/13698/12854,enchant_id=8159
+    feet=,id=244569,bonus_id=12214/13667/12497/13751/14001/8960/12384/8795/13836,enchant_id=7993
+    finger1=,id=272148,bonus_id=13668/12854,enchant_id=7967,gem_id=240910
+    finger2=,id=281029,bonus_id=41/13668/13334/12854,enchant_id=7967,gem_id=240910
+    trinket1=,id=270175,bonus_id=6652/13334/13696/12856
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Viadokbb 241320 1
+  .bots give Viadokbb 242747 1
+  .bots give Viadokbb 237371 1
+  .bots give Viadokbb 241308 6
+  .bots give Viadokbb 271884 2
+
+# reference-player: Shaman-Restoration 1
+# derived: crafted stats of feet, chest, legs, hands: within 4 of the logged sheet, which also holds Liquid Luster (item level 295)
+# derived: profession Midnight Alchemy: the player used an object that needs it; its points are not logged
+# assumed: food 242747: aura 1285644 Hearty Well Fed names no food
+# assumed: 5 of augment rune 259085: the log shows one at the pull, and a death takes it
+# assumed: the keystone: the log does not name its holder, the healer has it
+# not staged: the tabard: it has no stats
+# consumables: 242747 aura 1285644, 259085 aura 1264426, 241320 aura 1235057
+# item-levels: head=334 neck=344 shoulder=344 chest=344 waist=334 legs=344 feet=334 wrist=331 hands=334 finger1=331 finger2=334 trinket1=341 trinket2=341 back=344 main_hand=344 off_hand=337
+# sheet: item-level 338 strength 270 agility 617 intellect 3762 stamina 52083 armor 3044 | crit 1154 haste 621 mastery 634 versatility 624 within 4 | flat 75
+bot Kukokarnbb Orc Female Shaman Restoration 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  skill 2906 100/100           # Midnight Alchemy: the player used an object of the dungeon with it
+  talents CgQAAAAAAAAAAAAAAAAAAAAAAAAAAgBAAAAzMzsstMmZmZMzYMjhFYDmxiGbDgZgNMzMMLzMGNLLzMbmxsxixMjhlZZAAwAYmBzMAMGMA
+  gear
+    head=,id=271483,bonus_id=13335/40/13696/13692/13698/12854/13695,enchant_id=8017,gem_id=240894
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240898/240910
+    shoulder=,id=271481,bonus_id=6652/13335/13848/13694/13697/1597,enchant_id=8001
+    back=,id=268253,bonus_id=41/13662/13335/13848
+    chest=,id=271486,bonus_id=13335/40/13846/13848/13690/13698/1597,enchant_id=8013,crafted_stats=49/32 # stats-from-sheet (within 4; off the sheet: Liquid Luster (item level 295))
+    shirt=,id=151116
+    wrist=,id=244584,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240914
+    hands=,id=271484,bonus_id=13335/40/12854/14049/13691/13697/1587,crafted_stats=40/32 # stats-from-sheet (within 4; off the sheet: Liquid Luster (item level 295))
+    waist=,id=268216,bonus_id=6652/13696/13662/13335/12854/13695,gem_id=240894
+    legs=,id=271482,bonus_id=6652/13335/13848/13693/13698/1597,enchant_id=7937,crafted_stats=49/40 # stats-from-sheet (within 4; off the sheet: Liquid Luster (item level 295))
+    feet=,id=271440,bonus_id=40/13662/13335/10844/12854,enchant_id=7993,crafted_stats=32/49 # crafted-stats-unlogged; stats-from-sheet (within 4; off the sheet: Liquid Luster (item level 295))
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240910
+    finger2=,id=272148,bonus_id=13668/12854,enchant_id=7967,gem_id=240969
+    trinket1=,id=270162,bonus_id=6652/13335/12856
+    trinket2=,id=281215,bonus_id=40/13334/12856
+    main_hand=,id=271092,bonus_id=43/13335/13848,enchant_id=8689
+    off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8795/13836
+  bags
+    bag1=,id=114821
+  .bots give Kukokarnbb 241320 1
+  .bots give Kukokarnbb 259085 5
+  .bots give Kukokarnbb 242747 1
+  .bots give Kukokarnbb 271887 5
+  .bots give Kukokarnbb 271884 2
+  keystone 586 20
+
+# reference-player: Druid-Feral 1
+# derived: crafted stats of head, chest, legs, hands: within 2 of the logged sheet
+# assumed: food 242747: aura 1285644 Hearty Well Fed names no food
+# assumed: 5 of augment rune 259085: the log shows one at the pull, and a death takes it
+# consumables: 242747 aura 1285644, 259085 aura 1264426, 243734 enchant 8052, 241322 aura 1235108
+# item-levels: head=334 neck=341 shoulder=334 chest=334 waist=334 legs=334 feet=334 wrist=331 hands=334 finger1=334 finger2=334 trinket1=341 trinket2=341 back=331 main_hand=341
+# sheet: item-level 335 strength 265 agility 2676 intellect 620 stamina 45516 armor 1234 | crit 772 haste 901 mastery 1316 versatility 164 within 2 | flat 75
+bot Tuflashorbb NightElf Female Druid Feral 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CcGAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmZ2YmZmxY2M2mZZGzMmZAAAAYLY2M8AmZUzYWMzMzsMmhBAAAAAwADAAAgmZZWmZmBAsAzMDwCDGAAAzshB
+  gear
+    head=,id=271528,bonus_id=13334/6652/13696/13847/13692/13698/12854/13695,enchant_id=7961,gem_id=240906,crafted_stats=36/32 # stats-from-sheet (within 2)
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240908/240908
+    shoulder=,id=271526,bonus_id=13334/6652/12854/13694/13697/1587,enchant_id=8031
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836
+    chest=,id=271531,bonus_id=13334/6652/14049/13690/13698/12854,enchant_id=7987,crafted_stats=36/49 # stats-from-sheet (within 2)
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240902
+    hands=,id=271529,bonus_id=6652/13335/12854/13691/13697/1587,enchant_id=8730,crafted_stats=49/32 # stats-from-sheet (within 2)
+    waist=,id=268256,bonus_id=6652/13696/13662/13334/12854/13695,gem_id=240906
+    legs=,id=271527,bonus_id=13334/6652/12854/13693/13698/1587,enchant_id=8159,crafted_stats=36/49 # stats-from-sheet (within 2)
+    feet=,id=268247,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=272149,bonus_id=13668/12854,enchant_id=7967,gem_id=240983
+    finger2=,id=281029,bonus_id=41/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=270175,bonus_id=40/13334/13696/12856
+    trinket2=,id=281215,bonus_id=42/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Tuflashorbb 241322 1
+  .bots give Tuflashorbb 259085 5
+  .bots give Tuflashorbb 242747 1
+  .bots give Tuflashorbb 243734 1
+  .bots give Tuflashorbb 241288 5
+
+# reference-player: Warrior-Arms 1
+# derived: crafted stats of chest, legs, shoulder: within 5 of the logged sheet, which also holds Liquid Luster (item level 295)
+# assumed: 5 of augment rune 259085: the log shows one at the pull, and a death takes it
+# assumed: food 242747: aura 1285644 Hearty Well Fed names no food
+# not staged: aura 1303171 Vantus Rune: Tides: it works against one raid boss, and no line gives it
+# not staged: aura 1303187 Vantus Rune: Ula'tek: it works against one raid boss, and no line gives it
+# consumables: 259085 aura 1264426, 242747 aura 1285644, 243734 enchant 8052, 241324 aura 1235110
+# item-levels: head=334 neck=344 shoulder=334 chest=344 waist=344 legs=344 feet=331 wrist=331 hands=334 finger1=334 finger2=334 trinket1=344 trinket2=341 back=344 main_hand=344
+# sheet: item-level 339 strength 3238 agility 430 intellect 422 stamina 49976 armor 2856 | crit 1099 haste 986 mastery 830 versatility 123 within 5 | flat 75
+bot Tretrarreibb NightElf Female Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=13334/6652/12854/14049/13695/13692/13698/1587,enchant_id=8017,gem_id=240906
+    neck=,id=268265,bonus_id=42/13668/13335/13848/13987,gem_id=240967/240918
+    shoulder=,id=271454,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=32/36 # stats-from-sheet (within 5; off the sheet: Liquid Luster (item level 295))
+    back=,id=268253,bonus_id=42/13662/13335/13848
+    chest=,id=271459,bonus_id=13335/40/13848/13690/13698/1597,enchant_id=7987,crafted_stats=36/49 # stats-from-sheet (within 5; off the sheet: Liquid Luster (item level 295))
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240906
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854,enchant_id=8730
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240892
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=49/32 # stats-from-sheet (within 5; off the sheet: Liquid Luster (item level 295))
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240900
+    finger2=,id=273792,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=270173,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=268213,bonus_id=41/13335/13848,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Tretrarreibb 241324 1
+  .bots give Tretrarreibb 259085 5
+  .bots give Tretrarreibb 242747 1
+  .bots give Tretrarreibb 243734 1
+  .bots give Tretrarreibb 271887 6
+  .bots give Tretrarreibb 271884 3
+
+# reference-player: Rogue-Outlaw 1
+# derived: crafted stats of head, legs: within 22 of the logged sheet, which also holds Devastating Power x9
+# assumed: 5 of augment rune 259085: the log shows one at the pull, and a death takes it
+# assumed: food 242747: aura 1285644 Hearty Well Fed names no food
+# not staged: the tabard: it has no stats
+# consumables: 259085 aura 1264426, 242747 aura 1285644, 243734 enchant 8052, 241320 aura 1235057
+# item-levels: head=344 neck=344 shoulder=331 chest=334 waist=344 legs=344 feet=334 wrist=331 hands=334 finger1=331 finger2=334 trinket1=341 trinket2=344 back=344 main_hand=344 off_hand=344
+# sheet: item-level 338 strength 517 agility 3035 intellect 421 stamina 47746 armor 1200 | crit 1012 haste 926 mastery 514 versatility 582 within 22 | flat 75
+bot Saedragliabb Dwarf Female Rogue Outlaw 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CQQAAAAAAAAAAAAAAAAAAAAAAAgx2MMzMzMzsNzMzMzMjFwMbTLD2mBAAAAAMLLzMzwMjZWMzMbDAAAAjBAjZxwADMLsQLsxAMzgBG
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7961,gem_id=240890,crafted_stats=36/32 # stats-from-sheet (within 22; off the sheet: Devastating Power x9)
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240906
+    shoulder=,id=244572,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=8031
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/6652/12854/14049/13690/13698/1587,enchant_id=7987
+    shirt=,id=41250
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8795/13836/13696,gem_id=240890
+    hands=,id=271511,bonus_id=6652/13440/13691/13697/12854
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240914
+    legs=,id=271509,bonus_id=6652/13335/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/49 # stats-from-sheet (within 22; off the sheet: Devastating Power x9)
+    feet=,id=268247,bonus_id=41/13662/13335/12854,enchant_id=7993
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8795/13836,enchant_id=7967,gem_id=240914
+    finger2=,id=268252,bonus_id=6652/13668/13335/12854/13696,enchant_id=7967,gem_id=240906
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270173,bonus_id=42/13335/13848
+    main_hand=,id=268209,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=271093,bonus_id=42/13335/13848,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Saedragliabb 241320 1
+  .bots give Saedragliabb 259085 5
+  .bots give Saedragliabb 242747 1
+  .bots give Saedragliabb 243734 2
+  .bots give Saedragliabb 271887 6
+
+party Viadokbb,Kukokarnbb,Tuflashorbb,Tretrarreibb,Saedragliabb
+  instance 2825 mythic
+  cleared 3207
+  keystone_route log-26582959
