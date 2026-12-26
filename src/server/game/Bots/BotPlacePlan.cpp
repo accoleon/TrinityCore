@@ -161,10 +161,11 @@ bool BotPlacePlan::CrossesSleeper(Party const& party, float fromX, float fromY, 
     });
 }
 
-float BotPlacePlan::ReachWalkYd(float awayYd, float healYd, Config const& config)
+float BotPlacePlan::ReachWalkYd(float awayYd, float healYd, Config const& config, bool dying)
 {
     float const missing = Past(awayYd, healYd);
-    return missing > config.ReachWalkMaxYd ? 0.0f : std::min(missing + config.ReachPastYd, config.ReachWalkMaxYd);
+    float const maxYd = dying ? config.DyingWalkMaxYd : config.ReachWalkMaxYd;
+    return missing > maxYd ? 0.0f : std::min(missing + config.ReachPastYd, maxYd);
 }
 
 std::size_t BotPlacePlan::MusterAnchor(Party const& party)
@@ -356,7 +357,7 @@ std::vector<BotPlacePlan::Place> BotPlacePlan::Assign(Party const& party, Config
             for (std::size_t other = 0; other < party.Members.size(); ++other)
                 if (other != index && party.Members[other].Part == (member.Part == Role::Healer ? Role::Tank : Role::Healer))
                     awayYd = std::max(awayYd, Yd(member.X, member.Y, places[other].first, places[other].second));
-            walkMaxYd = ReachWalkYd(awayYd, party.HealYd, config);
+            walkMaxYd = ReachWalkYd(awayYd, party.HealYd, config, member.Dying);
         }
         struct Ranked { float Cost; std::size_t Spot; bool Late; };
         std::vector<Ranked> ranked;

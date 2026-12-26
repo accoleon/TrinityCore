@@ -1993,7 +1993,8 @@ bool BotAI::UpdatePlaceOrder(BotHazard::EscapeQuery const& query)
     BotPlaceOrders::Answer const place = BotPlaceOrders::Standing(me, query);
     if (!place.Order)
         return false;
-    bool const reach = place.Need == BotPlacePlan::Need::Reach;
+    // One that would die without a heal stays in the healer's reach and leaves a long cast for it.
+    bool const reach = place.Need == BotPlacePlan::Need::Reach && !place.Stays;
     // No chase and no kick leads the member off again before the cast it gathers for has landed.
     if (place.Need == BotPlacePlan::Need::Muster)
         _musterMs = getMSTime();

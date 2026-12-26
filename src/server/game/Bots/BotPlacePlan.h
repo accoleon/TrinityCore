@@ -98,6 +98,7 @@ namespace BotPlacePlan
         float Speed = 7.0f;             // yards a second
         float CombatReach = 1.5f;
         float CarriedYd = 0.0f;         // the radius of the circle it carries (0: none)
+        bool Dying = false;             // out of the healer's reach and dead without a heal: its place back there is not bound to its victim
         bool OutOfReach = false;        // the healer does not reach it, or as the healer it does not reach a member (`CountsUnreached`)
         bool Asks = false;              // its own update found a danger it has to leave
         bool HasVictim = false;
@@ -128,9 +129,12 @@ namespace BotPlacePlan
 
     /// Whether the member is called back into the healer's reach: the healer when it does not reach the tank (\a tankUnreached), a ranged member the
     /// healer does not reach (\a unreached), but not one the party has sent out to a use (\a errand). It would walk there and back until the fight ends.
-    constexpr bool CountsUnreached(Role part, bool tankUnreached, bool unreached, bool errand)
+    /// A damage dealer that dies without a heal (\a dying) goes whatever it strikes or does.
+    constexpr bool CountsUnreached(Role part, bool tankUnreached, bool unreached, bool errand, bool dying = false)
     {
-        return part == Role::Healer ? tankUnreached : part == Role::Ranged && unreached && !errand;
+        if (part == Role::Healer)
+            return tankUnreached;
+        return part != Role::Tank && unreached && (dying || (part == Role::Ranged && !errand));
     }
 
     struct Party
@@ -155,6 +159,7 @@ namespace BotPlacePlan
         float RangedSlackYd = 24.0f;    // and for a ranged member and the healer
         float ReachPastYd = 12.0f;      // a walk back into the healer's reach is at most the yards that are missing and this long
         float ReachWalkMaxYd = 30.0f;   // and never longer than this: a member farther off goes on toward its target
+        float DyingWalkMaxYd = 50.0f;   // the longest of a member that dies without a heal
         float ReachStepYd = 3.0f;       // a place back in the healer's reach is at least this far: a shorter step changes nothing
         float HomeSlackYd = 4.0f;       // and to the place of the gather, for the tank
         float RefusedYd = 1.5f;         // a place this near a refused one is refused
@@ -188,7 +193,7 @@ namespace BotPlacePlan
     /// Whether the straight walk to (\a toX, \a toY) leads over the ground of a sleeper that stands. One that begins on it may lead off it.
     bool CrossesSleeper(Party const& party, float fromX, float fromY, float toX, float toY);
     /// The longest walk that answers a member \a awayYd from the healer (the healer: from the tank).
-    float ReachWalkYd(float awayYd, float healYd, Config const& config);
+    float ReachWalkYd(float awayYd, float healYd, Config const& config, bool dying = false);
 
     /// The member the others gather on for a cast that holds them: the tank, else the healer; the count of members when there is neither.
     std::size_t MusterAnchor(Party const& party);

@@ -220,7 +220,7 @@ namespace BotOrder
                     event.Str("role", PositionRoleName(order.Position.Role)).Str("need", order.Position.Need)
                         .Real("spot_x", order.Position.X).Real("spot_y", order.Position.Y)
                         .Int("deadline_in_ms", Diff(order.Position.DeadlineMs, order.StateMs)).Real("travel", order.Position.TravelYd)
-                        .Real("nearest_member_yd", order.Position.ClearYd).Bool("late", order.Position.Late)
+                        .Real("nearest_member_yd", order.Position.ClearYd).Bool("late", order.Position.Late).Bool("dying", order.Position.Dying)
                         .Int("age_ms", Diff(order.StateMs, order.IssuedMs));
                     break;
                 case OrderKind::PullWalk:

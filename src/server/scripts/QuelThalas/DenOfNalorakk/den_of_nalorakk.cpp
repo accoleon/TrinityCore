@@ -1586,7 +1586,7 @@ enum
 };
 
 constexpr float DiveRange = 50.0f;
-constexpr int32 KeepVictimPct = 27;
+constexpr int32 KeepVictimPct = 35;
 constexpr uint32 InFlightMs = 2000;
 constexpr uint32 ApartMs = 3600;
 

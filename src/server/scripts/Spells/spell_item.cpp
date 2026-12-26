@@ -5110,9 +5110,13 @@ namespace ItemRoleMult
     }
 
     // The enemy an item proc strikes: the proc's target when the wearer may attack it; for a healing spell's proc the wearer's
-    // victim or selected enemy, when it already fights the wearer. Any other spell on the wearer itself strikes none.
+    // victim or selected enemy, when it already fights the wearer. Any other spell on the wearer itself strikes none, nor does one on an enemy
+    // that deals no damage (a grip, a taunt): the logged strikes follow a blow or a heal of the wearer.
     Unit* Enemy(Unit* wearer, ProcEventInfo const& eventInfo)
     {
+        DamageInfo const* const damageInfo = eventInfo.GetDamageInfo();
+        if (!eventInfo.GetHealInfo() && (!damageInfo || !damageInfo->GetOriginalDamage()))
+            return nullptr;
         if (Unit* target = eventInfo.GetActionTarget(); target && target != wearer && wearer->IsValidAttackTarget(target))
             return target;
         if (!eventInfo.GetHealInfo())
@@ -5138,6 +5142,11 @@ class spell_item_midnight_aoe_damage_proc : public AuraScript
         return ValidateSpellInfo({ DamageSpell });
     }
 
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        return ItemRoleMult::Enemy(GetTarget(), eventInfo) != nullptr;
+    }
+
     void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
     {
         PreventDefaultAction();
@@ -5155,6 +5164,7 @@ class spell_item_midnight_aoe_damage_proc : public AuraScript
 
     void Register() override
     {
+        DoCheckProc += AuraCheckProcFn(spell_item_midnight_aoe_damage_proc::CheckProc);
         OnEffectProc += AuraEffectProcFn(spell_item_midnight_aoe_damage_proc::HandleProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
     }
 };

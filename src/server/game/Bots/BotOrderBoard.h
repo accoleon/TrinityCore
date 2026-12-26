@@ -243,6 +243,7 @@ namespace BotOrder
         // A place order (`BotPlaceOrders`): what the member needed (`BotPlacePlan::NeedName`), and whether its walk ends after the strike.
         char const* Need = "";
         bool Late = false;
+        bool Dying = false;             // a place in the healer's reach for a member that dies without a heal
     };
 
     /// What a tank order asks of its tank.

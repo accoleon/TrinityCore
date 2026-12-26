@@ -21,6 +21,7 @@
 #include "BotAIInternal.h"
 #include "BotEncounter.h"
 #include "BotGateOrders.h"
+#include "BotHealerReach.h"
 #include "BotInstanceController.h"
 #include "BotLfgMgr.h"
 #include "BotMgr.h"
@@ -62,6 +63,7 @@ namespace
     constexpr uint32 PLACE_NONE_MS = 250;           // a member that got no place is not planned for again before this
     constexpr uint32 PLACE_UNASKED_MS = 1500;       // an order its member does not take up within this is dropped
     constexpr uint32 PLACE_OUT_MS = 1500;           // out of the healer's reach for this long: a place within it
+    constexpr uint32 PLACE_DYING_OUT_MS = 500;      // the same for one that dies without a heal
     constexpr uint32 PLACE_REACH_BOUND_MS = 6000;   // the longest a walk back into the healer's reach is held
     constexpr uint32 PLACE_SLACK_MS = 1500;         // past the walk's time and the deadline: missed
     constexpr float PLACE_TOLERANCE_YD = BotHazard::SPOT_ARRIVED_YD;
@@ -104,6 +106,25 @@ namespace
     {
         return BotRecoveryOrders::Owns(member) || BotShelterOrders::Shelters(member) || BotPullChainOrders::Tagging(member)
             || (!musters && BotPullChainOrders::WaitsForDraw(member)) || BotAI::PartyCircleOf(member);
+    }
+
+    /// Whether \a member, a damage dealer no heal reaches where it is, dies there: of the auras on it, or of what strikes it.
+    bool DiesUnreached(Player* member, Role part)
+    {
+        return part != Role::Healer && part != Role::Tank
+            && BotHealerReach::Dies(sBotRotationMgr->AuraLossOf(member).LowestPct, member->GetHealthPct(), BotWayOrders::Beset(member), false);
+    }
+
+    /// Whether \a member stays where a heal reaches it: harmful auras still take its health, and it is not whole again.
+    bool StaysForHeal(Player* member)
+    {
+        return member->GetHealthPct() < BotHealerReach::STAND_UNTIL_PCT && sBotRotationMgr->AuraLossOf(member).LossPct > 0.0f;
+    }
+
+    /// Whether \a order calls its member, which would die without a heal, back into the healer's reach.
+    bool CallsDying(Order const& order)
+    {
+        return order.Position.Dying && std::string(order.Position.Need) == BotPlacePlan::NeedName(Need::Reach);
     }
 
     Order* OpenOf(BotOrder::Board& board, ObjectGuid bot)
@@ -296,14 +317,19 @@ void BotPlaceOrders::PlanParty(BotInstanceController& controller, ObjectGuid gro
         auto const unreached = [&](Player* mate)
             { return mate != healer && mate->IsInCombat() && (mate->GetExactDist2d(healer) > plan.HealYd || !healer->IsWithinLOSInMap(mate)
                 || BotPlacePlan::Clouded(plan, mate->GetPositionX(), mate->GetPositionY(), healer->GetPositionX(), healer->GetPositionY())); };
-        bool const out = stands && member.Ordered && BotPlacePlan::CountsUnreached(member.Part, member.Part == Role::Healer && unreached(tank),
-            member.Part == Role::Ranged && unreached(players[i]), BotGateOrders::HoldsBot(players[i]));
+        bool const apart = healer && member.Part != Role::Healer && member.Part != Role::Tank && unreached(players[i]);
+        // One that dies there goes at once, whether the tank stands or draws and whatever it waits for.
+        member.Dying = apart && DiesUnreached(players[i], member.Part) && sBotMgr->IsBotLoggedIn(member.Guid) && !OwnedElsewhere(players[i], true);
+        if (member.Dying)
+            member.Ordered = true;
+        bool const out = (stands || member.Dying) && member.Ordered && BotPlacePlan::CountsUnreached(member.Part, member.Part == Role::Healer && unreached(tank),
+            apart, BotGateOrders::HoldsBot(players[i]), member.Dying);
         uint32& since = party.OutMs[member.Guid];
         if (!out)
             since = 0;
         else if (!since)
             since = now ? now : 1;
-        member.OutOfReach = out && getMSTimeDiff(since, now) >= PLACE_OUT_MS;
+        member.OutOfReach = out && getMSTimeDiff(since, now) >= (member.Dying ? PLACE_DYING_OUT_MS : PLACE_OUT_MS);
     }
 
     // The clouds no cast goes in or out of: each area of a caster whose aura keeps a member from casting past its edge.
@@ -325,8 +351,10 @@ void BotPlaceOrders::PlanParty(BotInstanceController& controller, ObjectGuid gro
         // A place beside the anchor of a muster is not bound to the member's victim.
         std::size_t const anchor = plan.MusterInSec >= 0.0f ? BotPlacePlan::MusterAnchor(plan) : players.size();
         bool const musters = anchor < players.size() && players[anchor]->GetExactDist2d(x, y) <= config.MusterYd;
+        // Nor is one that keeps a member alive.
+        bool const free = musters || (plan.Members[index].Dying && plan.Members[index].OutOfReach);
         if (BotHazard::WalkMeetsWanderer(player, seen[index], x, y)
-            || !BotAIDetail::EscapeSpotUsable(player, musters ? BotAIDetail::VictimHold() : holds[index], x, y, z, nullptr, &pathYd))
+            || !BotAIDetail::EscapeSpotUsable(player, free ? BotAIDetail::VictimHold() : holds[index], x, y, z, nullptr, &pathYd))
             return false;
         Player const* const partner = player == healer ? tank : healer;
         if (partner && partner != player && !partner->IsWithinLOS(x, y, z + PLACE_EYE_YD))
@@ -357,6 +385,7 @@ void BotPlaceOrders::PlanParty(BotInstanceController& controller, ObjectGuid gro
         position.ToleranceYd = PLACE_TOLERANCE_YD;
         position.TravelYd = place.WalkYd;
         position.Late = place.Late;
+        position.Dying = plan.Members[place.Member].Dying;
         position.DeadlineMs = now + (place.Why == Need::Muster ? uint32(musterMs) : place.DueSec >= 0.0f ? uint32(place.DueSec * 1000.0f)
             : uint32(place.WalkYd / std::max(1.0f, plan.Members[place.Member].Speed) * 1000.0f) + PLACE_SLACK_MS);
         float nearest = -1.0f;
@@ -413,7 +442,7 @@ void BotPlaceOrders::Plan(BotInstanceController& controller, InstanceMap* map)
         }
         else if (order.State == OrderState::Fired)
         {
-            // A member that stepped out of another's circle stays out until that circle is gone.
+            // A member that stepped out of another's circle stays out until that circle is gone, one that would have died in the healer's reach until it is well.
             bool circle = false;
             if (need == "apart")
                 if (Group const* const group = member->GetGroup())
@@ -421,6 +450,8 @@ void BotPlaceOrders::Plan(BotInstanceController& controller, InstanceMap* map)
                         if (Player* const mate = reference.GetSource(); mate && mate != member && mate->IsAlive() && mate->IsInMap(member))
                             if (BotHazard::CarriedArea carried; CarriesCircle(mate, carried))
                                 circle = true;
+            if (CallsDying(order) && age <= PLACE_KEEP_MS && StaysForHeal(member))
+                circle = true;
             if (!circle)
                 Close(board, order, OrderState::Landed, Reason::None, now);
         }
@@ -464,6 +495,7 @@ namespace
         answer.Z = order.Position.Z;
         answer.PathYd = std::max(order.Position.TravelYd, bot->GetExactDist2d(order.Position.X, order.Position.Y));
         answer.Late = order.Position.Late;
+        answer.Stays = CallsDying(order);
         std::string const need = order.Position.Need;
         for (Need const one : { Need::Hazard, Need::Carried, Need::Apart, Need::Muster, Need::Reach })
             if (need == BotPlacePlan::NeedName(one))
@@ -551,7 +583,7 @@ BotPlaceOrders::Answer BotPlaceOrders::Standing(Player* bot, BotHazard::EscapeQu
     if (need != BotPlacePlan::NeedName(Need::Apart) && need != BotPlacePlan::NeedName(Need::Reach) && !musters)
         return answer;
     uint32 const now = getMSTime();
-    if (OwnedElsewhere(bot, musters) || !StillGood(query, order->Position.X, order->Position.Y))
+    if (OwnedElsewhere(bot, musters || CallsDying(*order)) || !StillGood(query, order->Position.X, order->Position.Y))
         Close(board, *order, OrderState::Cancelled, Reason::Hazard, now);
     else
         TakeUp(board, *order, bot, now, answer);

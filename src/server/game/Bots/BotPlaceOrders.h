@@ -76,6 +76,7 @@ public:
         float Z = 0.0f;
         float PathYd = 0.0f;
         bool Late = false;
+        bool Stays = false;                         // it would die without a heal: it stays at the place
         float ClearYd = 0.0f;                       // the clearance the place was chosen with
         BotPlacePlan::Need Need = BotPlacePlan::Need::None;
     };

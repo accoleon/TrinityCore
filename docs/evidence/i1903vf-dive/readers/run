@@ -1,0 +1,2 @@
+#!/bin/sh
+exec uv run -q --with click --with zstandard --with numpy python3 "$@"

@@ -297,6 +297,10 @@ TEST_CASE("Places: a member far out of the healer's reach goes on toward its tar
     CHECK(ReachWalkYd(44.0f, 38.0f, Rules) == 18.0f);
     CHECK(ReachWalkYd(30.0f, 38.0f, Rules) == Rules.ReachPastYd);     // it lost the sight of it
     CHECK(ReachWalkYd(67.0f, 38.0f, Rules) == Rules.ReachWalkMaxYd);
+    // A member that dies without a heal walks farther for one.
+    CHECK(ReachWalkYd(80.0f, 38.0f, Rules) == 0.0f);
+    CHECK(ReachWalkYd(80.0f, 38.0f, Rules, true) == Rules.DyingWalkMaxYd);
+    CHECK(ReachWalkYd(112.0f, 38.0f, Rules, true) == 0.0f);
     Party party = Fight();
     party.Members[4].X = -127.0f;
     party.Members[4].OutOfReach = true;
@@ -420,6 +424,11 @@ TEST_CASE("BotPlacePlan: a member on an errand is not called back into the heale
     CHECK_FALSE(CountsUnreached(Role::Ranged, false, true, true));
     CHECK_FALSE(CountsUnreached(Role::Ranged, false, false, false));
     CHECK_FALSE(CountsUnreached(Role::Melee, false, true, false));
+    // One that dies without a heal goes whatever it strikes or does; the tank has its pack.
+    CHECK(CountsUnreached(Role::Melee, false, true, false, true));
+    CHECK(CountsUnreached(Role::Ranged, false, true, true, true));
+    CHECK_FALSE(CountsUnreached(Role::Melee, false, false, false, true));
+    CHECK_FALSE(CountsUnreached(Role::Tank, false, true, false, true));
     // The healer follows the tank it does not reach.
     CHECK(CountsUnreached(Role::Healer, true, false, true));
 }
