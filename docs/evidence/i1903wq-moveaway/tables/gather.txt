@@ -1,0 +1,40 @@
+wb.sqlite
+  pd begins 110 lasts 78 s, creatures 18, 2.48M a second, first 75 s 190M; tank takes 173k a second, first 75 s 180k; patrol joined None, deaths 0
+  pg begins 91 lasts 97 s, creatures 18, 1.79M a second, first 75 s 147M; tank takes 210k a second, first 75 s 227k; patrol joined None, deaths 0
+  pe begins 128 lasts 85 s, creatures 16, 2.05M a second, first 75 s 167M; tank takes 141k a second, first 75 s 129k; patrol joined None, deaths 0
+  pc begins 107 lasts 103 s, creatures 16, 1.72M a second, first 75 s 141M; tank takes 231k a second, first 75 s 257k; patrol joined None, deaths 0
+  pa begins 96 lasts 101 s, creatures 19, 1.92M a second, first 75 s 188M; tank takes 219k a second, first 75 s 280k; patrol joined None, deaths 0
+  pb begins 89 lasts 87 s, creatures 18, 2.04M a second, first 75 s 160M; tank takes 172k a second, first 75 s 166k; patrol joined None, deaths 0
+  pf begins 95 lasts 84 s, creatures 17, 2.10M a second, first 75 s 165M; tank takes 202k a second, first 75 s 187k; patrol joined None, deaths 1
+  ph begins 99 lasts 86 s, creatures 17, 2.03M a second, first 75 s 164M; tank takes 199k a second, first 75 s 201k; patrol joined None, deaths 0
+  pi begins 94 lasts 90 s, creatures 17, 1.95M a second, first 75 s 156M; tank takes 175k a second, first 75 s 171k; patrol joined None, deaths 0
+  pk begins 122 lasts 92 s, creatures 16, 1.90M a second, first 75 s 173M; tank takes 137k a second, first 75 s 167k; patrol joined None, deaths 0
+  pj begins 92 lasts 117 s, creatures 19, 1.67M a second, first 75 s 170M; tank takes 194k a second, first 75 s 253k; patrol joined None, deaths 0
+  pn begins 106 lasts 84 s, creatures 17, 2.32M a second, first 75 s 188M; tank takes 212k a second, first 75 s 224k; patrol joined None, deaths 0
+  pl begins 96 lasts 84 s, creatures 17, 2.32M a second, first 75 s 185M; tank takes 242k a second, first 75 s 264k; patrol joined None, deaths 0
+  pm begins 101 lasts 80 s, creatures 17, 2.41M a second, first 75 s 188M; tank takes 164k a second, first 75 s 164k; patrol joined None, deaths 0
+  po begins 127 lasts 90 s, creatures 17, 1.94M a second, first 75 s 159M; tank takes 141k a second, first 75 s 154k; patrol joined None, deaths 0
+  pp begins 146 lasts 94 s, creatures 19, 2.05M a second, first 75 s 191M; tank takes 130k a second, first 75 s 157k; patrol joined None, deaths 0
+wq.sqlite
+  pa begins 19 lasts 74 s, creatures 18, 2.35M a second, first 75 s 174M; tank takes 166k a second, first 75 s 164k; patrol joined None, deaths 0
+  pe begins 19 lasts 88 s, creatures 19, 2.21M a second, first 75 s 182M; tank takes 221k a second, first 75 s 238k; patrol joined None, deaths 0
+  pc begins 18 lasts 90 s, creatures 18, 2.17M a second, first 75 s 178M; tank takes 209k a second, first 75 s 242k; patrol joined None, deaths 0
+  pd begins 28 lasts 88 s, creatures 18, 1.98M a second, first 75 s 172M; tank takes 208k a second, first 75 s 233k; patrol joined None, deaths 0
+  pg begins 19 lasts 90 s, creatures 18, 2.15M a second, first 75 s 184M; tank takes 207k a second, first 75 s 220k; patrol joined None, deaths 0
+  pb begins 19 lasts 78 s, creatures 16, 2.23M a second, first 75 s 173M; tank takes 249k a second, first 75 s 250k; patrol joined None, deaths 0
+  pf begins 18 lasts 79 s, creatures 17, 2.19M a second, first 75 s 171M; tank takes 162k a second, first 75 s 169k; patrol joined None, deaths 0
+  pi begins 27 lasts 114 s, creatures 17, 1.71M a second, first 75 s 191M; tank takes 145k a second, first 75 s 180k; patrol joined None, deaths 0
+  pj begins 18 lasts 103 s, creatures 18, 1.69M a second, first 75 s 169M; tank takes 216k a second, first 75 s 266k; patrol joined None, deaths 0
+  pl begins 19 lasts 82 s, creatures 17, 2.12M a second, first 75 s 169M; tank takes 196k a second, first 75 s 199k; patrol joined None, deaths 0
+  pk begins 19 lasts 82 s, creatures 18, 2.13M a second, first 75 s 169M; tank takes 186k a second, first 75 s 195k; patrol joined None, deaths 0
+  pm begins 19 lasts 81 s, creatures 16, 2.15M a second, first 75 s 172M; tank takes 275k a second, first 75 s 293k; patrol joined None, deaths 0
+  pn begins 19 lasts 88 s, creatures 18, 2.20M a second, first 75 s 179M; tank takes 188k a second, first 75 s 188k; patrol joined None, deaths 0
+  ph begins 19 lasts 75 s, creatures 17, 2.32M a second, first 75 s 174M; tank takes 179k a second, first 75 s 179k; patrol joined None, deaths 0
+  po begins 12 lasts 89 s, creatures 19, 1.96M a second, first 75 s 157M; tank takes 253k a second, first 75 s 287k; patrol joined None, deaths 0
+  pp begins 12 lasts 92 s, creatures 17, 1.89M a second, first 75 s 153M; tank takes 227k a second, first 75 s 229k; patrol joined None, deaths 0
+dps    mean 2.04 -> 2.09 ratio 1.023, median 2.03 -> 2.15 ratio 1.059, p 0.55
+d75    mean 170.82 -> 173.00 ratio 1.013, median 168.61 -> 172.92 ratio 1.026, p 0.64
+taken  mean 183.85 -> 205.46 ratio 1.118, median 184.56 -> 207.38 ratio 1.124, p 0.09
+t75    mean 198.96 -> 220.64 ratio 1.109, median 183.72 -> 224.30 ratio 1.221, p 0.17
+lasts  mean 90.77 -> 87.06 ratio 0.959, median 88.70 -> 88.08 ratio 0.993, p 0.31
+patrol joined 0 of 16 0 of 16 deaths 1 0

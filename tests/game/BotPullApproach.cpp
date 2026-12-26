@@ -938,6 +938,11 @@ TEST_CASE("BotPullApproach: the puller brings its gather to the place of a tank 
     REQUIRE_FALSE(AwaitsPlace(true, true, PLACE_DRAW_YD));
     REQUIRE_FALSE(AwaitsPlace(true, false, 45.0f));
     REQUIRE_FALSE(AwaitsPlace(false, true, 45.0f));
+    // Its rotation leaves that pack alone as long.
+    REQUIRE(StrikeAwaitsPlace(true, false, AwaitsPlace(true, true, 45.0f)));
+    REQUIRE_FALSE(StrikeAwaitsPlace(true, false, AwaitsPlace(true, true, PLACE_DRAW_YD)));
+    REQUIRE_FALSE(StrikeAwaitsPlace(true, true, AwaitsPlace(true, true, 45.0f)));   // it fights already
+    REQUIRE_FALSE(StrikeAwaitsPlace(false, false, AwaitsPlace(true, true, 45.0f))); // no gather is drawn
     REQUIRE(GoesToPlace(true, false, 60.0f, 5.0f));
     REQUIRE_FALSE(GoesToPlace(true, false, 60.0f, -1.0f));      // a creature that waits notices the party there
     REQUIRE(GoesToPlace(true, true, PLACE_NEAR_YD, 5.0f));

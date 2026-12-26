@@ -437,6 +437,7 @@ float BotDungeonMgr::EnemyAreaRadius(SpellInfo const* spell, WorldObject* caster
     if (!spell)
         return 0.0f;
     float radius = 0.0f;
+    bool waves = false;     // a script's strike may be a line from the caster, which reaches what stands in it
     // A self aura that triggers an area spell on every tick (the Felguard's Felstorm 89751 -> 89753, a
     // periodic trigger on the caster) reaches what its triggered spell reaches: one level of trigger is followed.
     auto const scan = [&](SpellInfo const* info, auto const& self, bool followTriggers) -> void
@@ -468,19 +469,21 @@ float BotDungeonMgr::EnemyAreaRadius(SpellInfo const* spell, WorldObject* caster
                 // A cone (Rushing Wind Kick 468179, a 25 yd cone from the caster) reaches what stands in front of the
                 // caster within its radius; it is counted as the full circle round the caster.
                 bool const cone = target.GetSelectionCategory() == TARGET_SELECT_CATEGORY_CONE;
-                if ((target.GetSelectionCategory() != TARGET_SELECT_CATEGORY_AREA && !cone) || target.GetCheckType() != TARGET_CHECK_ENEMY)
+                bool const wave = waves && target.GetSelectionCategory() == TARGET_SELECT_CATEGORY_RECT;
+                if ((target.GetSelectionCategory() != TARGET_SELECT_CATEGORY_AREA && !cone && !wave) || target.GetCheckType() != TARGET_CHECK_ENEMY)
                     continue;
                 float const r = effect.CalcRadius(caster, index).Max;
                 if (r > radius)
                 {
                     radius = r;
-                    casterCentered = cone || effect.TargetA.GetReferenceType() == TARGET_REFERENCE_TYPE_CASTER
+                    casterCentered = cone || wave || effect.TargetA.GetReferenceType() == TARGET_REFERENCE_TYPE_CASTER
                         || effect.TargetA.GetTarget() == TARGET_DEST_CASTER;
                 }
             }
         }
     };
     scan(spell, scan, true);
+    waves = true;
     if (SpellInfo const* const strike = ScriptStrikeOf(spell, caster))
         scan(strike, scan, false);
     return radius;
@@ -491,6 +494,7 @@ bool BotDungeonMgr::AreaStrikesAtOnce(SpellInfo const* spell)
     if (!spell || spell->CalcCastTime() > 0 || spell->IsChanneled() || spell->Speed > 0.0f || spell->LaunchDelay > 0.0f)
         return false;
     bool area = false;
+    bool waves = false;
     bool atOnce = true;
     auto const scan = [&](SpellInfo const* info, auto const& self, bool followTriggers) -> void
     {
@@ -507,7 +511,8 @@ bool BotDungeonMgr::AreaStrikesAtOnce(SpellInfo const* spell)
                     self(triggered, self, false);
             for (SpellImplicitTargetInfo const& target : { effect.TargetA, effect.TargetB })
             {
-                if ((target.GetSelectionCategory() != TARGET_SELECT_CATEGORY_AREA && target.GetSelectionCategory() != TARGET_SELECT_CATEGORY_CONE)
+                bool const wave = waves && target.GetSelectionCategory() == TARGET_SELECT_CATEGORY_RECT;
+                if ((target.GetSelectionCategory() != TARGET_SELECT_CATEGORY_AREA && target.GetSelectionCategory() != TARGET_SELECT_CATEGORY_CONE && !wave)
                     || target.GetCheckType() != TARGET_CHECK_ENEMY)
                     continue;
                 area = true;
@@ -518,6 +523,7 @@ bool BotDungeonMgr::AreaStrikesAtOnce(SpellInfo const* spell)
         }
     };
     scan(spell, scan, true);
+    waves = true;
     for (auto [it, end] = g_strikeAreas.equal_range(spell->Id); it != end; ++it)
         if (SpellInfo const* const strike = sSpellMgr->GetSpellInfo(it->second.Strike, spell->Difficulty))
             scan(strike, scan, false);
@@ -561,6 +567,24 @@ namespace
             return true;
         float const off = std::abs(std::remainder(caster->GetAbsoluteAngle(creature) - caster->GetAbsoluteAngle(target), 2.0f * float(M_PI)));
         return BotAreaReach::ConeReaches(coneDeg, off * 180.0f / float(M_PI), caster->GetExactDist2d(creature), creature->GetCombatReach(), marginYd);
+    }
+
+    /// Half the width of the wave \a spell's script sends from \a caster through its target (Dreadnaught with Overpower), 0 when it sends none.
+    float WaveHalfWidth(SpellInfo const* spell, Unit const* caster)
+    {
+        SpellInfo const* const strike = spell && caster ? ScriptStrikeOf(spell, caster) : nullptr;
+        if (!strike || std::none_of(strike->GetEffects().begin(), strike->GetEffects().end(), [](SpellEffectInfo const& effect)
+            {
+                return effect.IsEffect() && effect.TargetB.GetSelectionCategory() == TARGET_SELECT_CATEGORY_RECT;
+            }))
+            return 0.0f;
+        return strike->Width > 0.0f ? strike->Width / 2.0f : caster->GetCombatReach();
+    }
+
+    bool WaveMayReach(Unit const* caster, float halfWidthYd, Unit const* target, Creature const* creature, float marginYd)
+    {
+        float const off = std::abs(std::remainder(caster->GetAbsoluteAngle(creature) - caster->GetAbsoluteAngle(target), 2.0f * float(M_PI)));
+        return BotAreaReach::LineReaches(halfWidthYd, off * 180.0f / float(M_PI), caster->GetExactDist2d(creature), creature->GetCombatReach(), marginYd);
     }
 }
 
@@ -767,6 +791,8 @@ bool BotDungeonMgr::AreaOpenAllowed(Player* bot, float x, float y, float z, floa
     // A worn proc's answer holds every attack of the member, so it leaves nothing to the tank.
     bool const leaves = bot != tank && std::strcmp(kind, "proc_area") != 0;
     Unit const* const victim = bot->GetVictim();
+    float const waveYd = caster && explicitTarget && explicitTarget != caster
+        ? WaveHalfWidth(sSpellMgr->GetSpellInfo(spellId, bot->GetMap()->GetDifficultyID()), caster) : 0.0f;
     Creature* hit = nullptr;
     // The creatures of the fight the area would turn on the member together (`BotStandOpener::AreaWaits`).
     std::vector<Creature*> unheld;
@@ -777,6 +803,9 @@ bool BotDungeonMgr::AreaOpenAllowed(Player* bot, float x, float y, float z, floa
         float const reachedYd = radius + creature->GetCombatReach() + margin;
         float const creatureYd = creature->GetExactDist(x, y, z);
         if (!BotAreaReach::CircleReaches(creatureYd, radius + walkYd, creature->GetCombatReach(), margin))
+            continue;
+        // The target of the strike that sends the wave is struck by that strike.
+        if (waveYd > 0.0f && creature != explicitTarget && !WaveMayReach(caster, waveYd, explicitTarget, creature, margin))
             continue;
         // Any damage ends the crowd control a member was ordered to hold the creature with.
         if (!BotHoldOrders::Spares(*entry.Controller(), creature, x, y, z, radius + walkYd, margin))

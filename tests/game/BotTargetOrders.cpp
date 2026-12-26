@@ -1247,6 +1247,17 @@ TEST_CASE("Target planner: while the party bursts no melee dealer leaves the sta
         if (order.Target == AwayEffigy)
             REQUIRE(order.Bot == Guid(3));
     REQUIRE(CountOn(plan, AwayEffigy, BotOrder::TargetRole::Focus) == 1);
+    // A cast of it is on a member: a melee dealer whose walk the next casts are worth joins the ranged one.
+    Snapshot landed = burst(true);
+    for (Enemy& enemy : landed.Parties[0].Enemies)
+        if (enemy.Guid == AwayEffigy)
+        {
+            enemy.MemberStacks = 1;
+            enemy.DueSec = enemy.NextCastSec = 6.0f;
+        }
+    Fixture joined;
+    std::vector<Order> const both = joined.PlanAndCommit(landed);
+    REQUIRE(CountOn(both, AwayEffigy, BotOrder::TargetRole::Focus) == 2);
     // No ranged dealer: the melee go as at any other time.
     Fixture none;
     REQUIRE(CountOn(none.PlanAndCommit(burst(false)), AwayEffigy, BotOrder::TargetRole::Focus) >= 1);
@@ -2091,6 +2102,9 @@ TEST_CASE("BotTargetPlan: while the pack goes first a dealer has no target it wo
     STATIC_REQUIRE(BotTargetPlan::LeavesPack(true, true, false, true, false));      // a melee dealer beside it goes back to the pack
     STATIC_REQUIRE_FALSE(BotTargetPlan::LeavesPack(true, true, true, true, false)); // a ranged one strikes it from its place
     STATIC_REQUIRE(BotTargetPlan::LeavesPack(true, true, true, true, false, false, true)); // but not while the pack is in its reach there
+    STATIC_REQUIRE_FALSE(BotTargetPlan::LeavesPack(true, true, true, true, false, false, true, true)); // unless it lowers the maximum health
+    STATIC_REQUIRE(BotTargetPlan::LeavesPack(true, true, true, false, false, false, true, true));   // it does not walk to that one
+    STATIC_REQUIRE(BotTargetPlan::LeavesPack(true, true, false, true, false, false, true, true));   // nor does a melee dealer go
     STATIC_REQUIRE(BotTargetPlan::LeavesPack(true, true, true, false, false));
     STATIC_REQUIRE_FALSE(BotTargetPlan::LeavesPack(true, true, false, false, true));
     STATIC_REQUIRE_FALSE(BotTargetPlan::LeavesPack(true, true, false, false, false, true)); // an escort under way brings its caster in

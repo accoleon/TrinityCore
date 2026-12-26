@@ -1,0 +1,86 @@
+logs
+    log 22537757 effigy 123 s lived 9 | Spirit's fight began 4.5 s before it; first blow -4.5 hits Druid-Guardian spell 99 | Spirit to tank: at begin 8, at effigy 4, 4 s later 4, 8 s 6 | tank walked 7 yd meanwhile
+    log 22980036 effigy 136 s lived 7 | Spirit's fight began 6.3 s before it; first blow -6.3 hits DeathKnight-Blood spell 52212 | Spirit to tank: at begin 21, at effigy 3, 4 s later 7, 8 s 10 | tank walked 14 yd meanwhile
+    log 23320902 effigy 138 s lived 7 | Spirit's fight began 4.7 s before it; first blow -4.7 struck by it Druid-Guardian spell 0 | Spirit to tank: at begin 3, at effigy 3, 4 s later 6, 8 s 2 | tank walked 2 yd meanwhile
+    log 23351536 effigy 117 s lived 8 | Spirit's fight began 4.3 s before it; first blow -4.3 hits Druid-Guardian spell 164812 | Spirit to tank: at begin 6, at effigy 6, 4 s later 4, 8 s 4 | tank walked 6 yd meanwhile
+    log 24460440 effigy 141 s lived 6 | Spirit's fight began 5.8 s before it; first blow -5.8 hits Monk-Brewmaster spell 121253 | Spirit to tank: at begin 7, at effigy 5, 4 s later 10, 8 s 5 | tank walked 4 yd meanwhile
+    log 24884139 effigy 118 s lived 10 | Spirit's fight began 5.8 s before it; first blow -5.8 hits Druid-Guardian spell 164812 | Spirit to tank: at begin 19, at effigy 3, 4 s later 9, 8 s 9 | tank walked 20 yd meanwhile
+    log 24953478 effigy 105 s lived 5 | Spirit's fight began 5.2 s before it; first blow -5.2 struck by it Druid-Guardian spell 0 | Spirit to tank: at begin 8, at effigy 3, 4 s later 10, 8 s 8 | tank walked 7 yd meanwhile
+    log 26019547 effigy 129 s lived 7 | Spirit's fight began 6.2 s before it; first blow -6.2 hits Monk-Brewmaster spell 205523 | Spirit to tank: at begin 10, at effigy 3, 4 s later 6, 8 s 6 | tank walked 5 yd meanwhile
+    log 26135323 effigy 141 s lived 8 | Spirit's fight began 6.0 s before it; first blow -6.0 hits Paladin-Protection spell 433717 | Spirit to tank: at begin 16, at effigy 2, 4 s later 7, 8 s 7 | tank walked 17 yd meanwhile
+    log 26582959 effigy 119 s lived 7 | Spirit's fight began 5.3 s before it; first blow -5.3 hits Monk-Brewmaster spell 205523 | Spirit to tank: at begin 9, at effigy 4, 4 s later 3, 8 s 3 | tank walked 10 yd meanwhile
+    log 26968381 effigy 128 s lived 9 | Spirit's fight began 4.9 s before it; first blow -4.9 hits Shaman-Elemental spell 1259101 | Spirit to tank: at begin 13, at effigy 5, 4 s later 5, 8 s 5 | tank walked 10 yd meanwhile
+    log 26976463 effigy 140 s lived 8 | Spirit's fight began 5.2 s before it; first blow -5.2 struck by it Druid-Guardian spell 0 | Spirit to tank: at begin 8, at effigy 2, 4 s later 7, 8 s 9 | tank walked 9 yd meanwhile
+    log 27177711 effigy 132 s lived 17 | Spirit's fight began 5.2 s before it; first blow -5.2 hits Druid-Guardian spell 414613 | Spirit to tank: at begin 12, at effigy 0, 4 s later 5, 8 s 5 | tank walked 7 yd meanwhile
+    log 27217303 effigy 122 s lived 11 | Spirit's fight began 6.3 s before it; first blow -6.3 hits Druid-Guardian spell 164812 | Spirit to tank: at begin 15, at effigy 4, 4 s later 10, 8 s 8 | tank walked 5 yd meanwhile
+    log 27263458 effigy 117 s lived 9 | Spirit's fight began 5.2 s before it; first blow -5.2 hits Rogue-Subtlety spell 185438 | Spirit to tank: at begin 14, at effigy 5, 4 s later 2, 8 s 5 | tank walked 5 yd meanwhile
+    log 27596246 effigy 133 s lived 10 | Spirit's fight began 6.3 s before it; first blow -6.3 hits Druid-Guardian spell 164812 | Spirit to tank: at begin 17, at effigy 5, 4 s later 4, 8 s 3 | tank walked 5 yd meanwhile
+    log 27648502 effigy 115 s lived 9 | Spirit's fight began 4.6 s before it; first blow -4.6 struck by it DemonHunter-Vengeance spell 0 | Spirit to tank: at begin 4, at effigy 3, 4 s later 6, 8 s 7 | tank walked 5 yd meanwhile
+    log 27677950 effigy 172 s lived 8 | Spirit's fight began 5.8 s before it; first blow -5.8 hits Paladin-Protection spell 275779 | Spirit to tank: at begin 15, at effigy 5, 4 s later 7, 8 s 8 | tank walked 10 yd meanwhile
+    log 27681167 effigy 119 s lived 14 | Spirit's fight began 5.1 s before it; first blow -5.1 struck by it Druid-Guardian spell 0 | Spirit to tank: at begin 5, at effigy 7, 4 s later 3, 8 s 3 | tank walked 4 yd meanwhile
+    log 27700909 effigy 121 s lived 7 | Spirit's fight began 6.0 s before it; first blow -6.0 hits Druid-Guardian spell 1310209 | Spirit to tank: at begin 32, at effigy 2, 4 s later 11, 8 s 5 | tank walked 15 yd meanwhile
+  median: lived 8.3, Spirit to tank at begin 12, at effigy 4, begin to effigy 5.3
+vqa.sqlite
+          vqa cd effigy 112 s lived 13 | Spirit's fight began 5.1 s before it; first blow -3.3 hits Blood spell 50842 | Spirit to tank: at begin 32, at effigy 13, 4 s later 9, 8 s 10 | tank walked 38 yd meanwhile
+          vqa cj effigy 136 s lived 7 | Spirit's fight began 5.2 s before it; first blow -4.8 hits Blood spell 52212 | Spirit to tank: at begin 16, at effigy 4, 4 s later 6, 8 s 7 | tank walked 18 yd meanwhile
+          vqa cm effigy 114 s lived 11 | Spirit's fight began 5.2 s before it; first blow -3.3 hits Blood spell 206930 | Spirit to tank: at begin 28, at effigy 14, 4 s later 7, 8 s 11 | tank walked 35 yd meanwhile
+          vqa cn effigy 110 s lived 8 | Spirit's fight began 5.5 s before it; first blow -4.4 hits Blood spell 195292 | Spirit to tank: at begin 17, at effigy 3, 4 s later 8, 8 s 10 | tank walked 25 yd meanwhile
+          vqa cg effigy 119 s lived 9 | Spirit's fight began 5.4 s before it; first blow -3.7 hits Blood spell 0 | Spirit to tank: at begin 22, at effigy 14, 4 s later 6, 8 s 7 | tank walked 33 yd meanwhile
+          vqa ch effigy 119 s lived 9 | Spirit's fight began 5.0 s before it; first blow -4.8 hits Blood spell 52212 | Spirit to tank: at begin 16, at effigy 10, 4 s later 4, 8 s 7 | tank walked 26 yd meanwhile
+          vqa ck effigy 112 s lived 16 | Spirit's fight began 6.0 s before it; first blow -4.2 hits Blood spell 49998 | Spirit to tank: at begin 24, at effigy 13, 4 s later 12, 8 s 17 | tank walked 34 yd meanwhile
+          vqa cl effigy 112 s lived 20 | Spirit's fight began 5.8 s before it; first blow -3.9 hits Blood spell 206930 | Spirit to tank: at begin 24, at effigy 11, 4 s later 9, 8 s 9 | tank walked 29 yd meanwhile
+          vqa ce effigy 125 s lived 10 | Spirit's fight began 5.5 s before it; first blow -3.7 hits Blood spell 206930 | Spirit to tank: at begin 23, at effigy 15, 4 s later 9, 8 s 10 | tank walked 32 yd meanwhile
+          vqa cf effigy 125 s lived 13 | Spirit's fight began 5.2 s before it; first blow -4.2 hits Blood spell 1310209 | Spirit to tank: at begin 31, at effigy 14, 4 s later 8, 8 s 17 | tank walked 37 yd meanwhile
+          vqa cc effigy 113 s lived 14 | Spirit's fight began 5.8 s before it; first blow -4.8 hits Blood spell 195292 | Spirit to tank: at begin 15, at effigy 12, 4 s later 4, 8 s 4 | tank walked 27 yd meanwhile
+          vqa ca effigy 112 s lived 8 | Spirit's fight began 5.6 s before it; first blow -3.7 hits Blood spell 50842 | Spirit to tank: at begin 25, at effigy 7, 4 s later 5, 8 s 5 | tank walked 29 yd meanwhile
+          vqa cb effigy 120 s lived 16 | Spirit's fight began 5.7 s before it; first blow -2.5 hits Blood spell 50842 | Spirit to tank: at begin 29, at effigy 20, 4 s later 13, 8 s 14 | tank walked 39 yd meanwhile
+          vqa ci effigy 112 s lived 14 | Spirit's fight began 5.4 s before it; first blow -3.0 hits Subtlety spell 459497 | Spirit to tank: at begin 26, at effigy 15, 4 s later 8, 8 s 11 | tank walked 34 yd meanwhile
+  median: lived 12.8, Spirit to tank at begin 24, at effigy 13, begin to effigy 5.5
+vqb.sqlite
+          vqb da effigy 115 s lived 22 | Spirit's fight began 5.5 s before it; first blow -3.6 hits Blood spell 50842 | Spirit to tank: at begin 30, at effigy 17, 4 s later 5, 8 s 4 | tank walked 39 yd meanwhile
+          vqb dc effigy 120 s lived 9 | Spirit's fight began 5.7 s before it; first blow -4.4 hits Blood spell 50842 | Spirit to tank: at begin 28, at effigy 11, 4 s later 7, 8 s 9 | tank walked 32 yd meanwhile
+          vqb di effigy 116 s lived 39 | Spirit's fight began 5.8 s before it; first blow -3.0 hits Elemental spell 77478 | Spirit to tank: at begin 25, at effigy 38, 4 s later 36, 8 s 43 | tank walked 31 yd meanwhile
+          vqb db effigy 120 s lived 11 | Spirit's fight began 5.6 s before it; first blow -3.6 struck by it Blood spell 0 | Spirit to tank: at begin 14, at effigy 3, 4 s later 10, 8 s 10 | tank walked 4 yd meanwhile
+          vqb dd effigy 129 s lived 11 | Spirit's fight began 5.3 s before it; first blow -3.7 hits Blood spell 49998 | Spirit to tank: at begin 28, at effigy 10, 4 s later 5, 8 s 6 | tank walked 27 yd meanwhile
+          vqb de effigy 115 s lived 8 | Spirit's fight began 5.6 s before it; first blow -3.7 hits Blood spell 50842 | Spirit to tank: at begin 27, at effigy 12, 4 s later 4, 8 s 4 | tank walked 34 yd meanwhile
+          vqb dh effigy 131 s lived 9 | Spirit's fight began 5.1 s before it; first blow -5.0 hits Blood spell 52212 | Spirit to tank: at begin 8, at effigy 3, 4 s later 6, 8 s 6 | tank walked 19 yd meanwhile
+          vqb df effigy 113 s lived 8 | Spirit's fight began 5.8 s before it; first blow -3.3 hits Blood spell 49998 | Spirit to tank: at begin 26, at effigy 16, 4 s later 4, 8 s 4 | tank walked 37 yd meanwhile
+          vqb dj effigy 113 s lived 8 | Spirit's fight began 5.2 s before it; first blow -4.1 hits Blood spell 49998 | Spirit to tank: at begin 14, at effigy 8, 4 s later 4, 8 s 5 | tank walked 25 yd meanwhile
+          vqb dk effigy 112 s lived 20 | Spirit's fight began 5.6 s before it; first blow -3.8 hits Blood spell 206930 | Spirit to tank: at begin 31, at effigy 14, 4 s later 4, 8 s 5 | tank walked 39 yd meanwhile
+          vqb dl effigy 127 s lived 6 | Spirit's fight began 5.5 s before it; first blow -4.3 hits Blood spell 206930 | Spirit to tank: at begin 21, at effigy 12, 4 s later 6, 8 s 7 | tank walked 28 yd meanwhile
+          vqb dg effigy 113 s lived 24 | Spirit's fight began 5.4 s before it; first blow -2.9 hits Elemental spell 1310088 | Spirit to tank: at begin 32, at effigy 16, 4 s later 7, 8 s 7 | tank walked 36 yd meanwhile
+          vqb dm effigy 115 s lived 9 | Spirit's fight began 5.8 s before it; first blow -4.3 hits Blood spell 50842 | Spirit to tank: at begin 23, at effigy 14, 4 s later 4, 8 s 14 | tank walked 35 yd meanwhile
+          vqb dn effigy 134 s lived 9 | Spirit's fight began 5.1 s before it; first blow -3.5 hits Blood spell 50842 | Spirit to tank: at begin 28, at effigy 12, 4 s later 4, 8 s 4 | tank walked 33 yd meanwhile
+  median: lived 9.4, Spirit to tank at begin 27, at effigy 12, begin to effigy 5.6
+vx.sqlite
+           vx ye effigy 134 s lived 10 | Spirit's fight began 6.1 s before it; first blow -5.5 hits Blood spell 1310088 | Spirit to tank: at begin 13, at effigy 4, 4 s later 5, 8 s 5 | tank walked 23 yd meanwhile
+           vx yc effigy 185 s lived 14 | Spirit's fight began 5.5 s before it; first blow -4.9 hits Blood spell 52212 | Spirit to tank: at begin 13, at effigy 14, 4 s later 3, 8 s 3 | tank walked 34 yd meanwhile
+           vx yh effigy 118 s lived 10 | Spirit's fight began 5.6 s before it; first blow -4.5 hits Blood spell 49998 | Spirit to tank: at begin 20, at effigy 9, 4 s later 5, 8 s 3 | tank walked 26 yd meanwhile
+           vx yf effigy 129 s lived 11 | Spirit's fight began 5.6 s before it; first blow -3.7 hits Blood spell 206930 | Spirit to tank: at begin 24, at effigy 6, 4 s later 2, 8 s 5 | tank walked 25 yd meanwhile
+           vx yi effigy 116 s lived 9 | Spirit's fight began 5.9 s before it; first blow -5.0 hits Blood spell 1310209 | Spirit to tank: at begin 23, at effigy 11, 4 s later 4, 8 s 4 | tank walked 28 yd meanwhile
+           vx yj effigy 123 s lived 9 | Spirit's fight began 5.3 s before it; first blow -4.0 hits Blood spell 206930 | Spirit to tank: at begin 19, at effigy 9, 4 s later 4, 8 s 4 | tank walked 21 yd meanwhile
+           vx ya effigy 129 s lived 13 | Spirit's fight began 6.0 s before it; first blow -6.0 hits Blood spell 1310088 | Spirit to tank: at begin 27, at effigy 11, 4 s later 4, 8 s 4 | tank walked 28 yd meanwhile
+           vx yb effigy 116 s lived 11 | Spirit's fight began 5.9 s before it; first blow -4.1 hits Blood spell 50842 | Spirit to tank: at begin 30, at effigy 11, 4 s later 9, 8 s 15 | tank walked 36 yd meanwhile
+           vx yd effigy 110 s lived 12 | Spirit's fight began 5.7 s before it; first blow -4.6 hits Blood spell 50842 | Spirit to tank: at begin 19, at effigy 8, 4 s later 11, 8 s 16 | tank walked 25 yd meanwhile
+           vx yg effigy 114 s lived 12 | Spirit's fight began 5.1 s before it; first blow -3.3 hits Blood spell 206930 | Spirit to tank: at begin 26, at effigy 7, 4 s later 7, 8 s 16 | tank walked 25 yd meanwhile
+           vx yk effigy 129 s lived 8 | Spirit's fight began 5.7 s before it; first blow -4.6 struck by it Blood spell 0 | Spirit to tank: at begin 12, at effigy 7, 4 s later 6, 8 s 9 | tank walked 21 yd meanwhile
+           vx yl effigy 123 s lived 12 | Spirit's fight began 5.6 s before it; first blow -3.5 hits Blood spell 49998 | Spirit to tank: at begin 19, at effigy 10, 4 s later 5, 8 s 9 | tank walked 25 yd meanwhile
+           vx ym effigy 112 s lived 8 | Spirit's fight began 5.2 s before it; first blow -4.1 hits Blood spell 50842 | Spirit to tank: at begin 16, at effigy 9, 4 s later 5, 8 s 5 | tank walked 23 yd meanwhile
+           vx yn effigy 117 s lived 11 | Spirit's fight began 6.0 s before it; first blow -3.3 struck by it Blood spell 0 | Spirit to tank: at begin 26, at effigy 12, 4 s later 13, 8 s 11 | tank walked 32 yd meanwhile
+  median: lived 11.0, Spirit to tank at begin 20, at effigy 9, begin to effigy 5.7
+vn.sqlite
+           vn pe effigy 119 s lived 8 | Spirit's fight began 5.4 s before it; first blow -5.3 hits Blood spell 1310209 | Spirit to tank: at begin 19, at effigy 4, 4 s later 7, 8 s 10 | tank walked 27 yd meanwhile
+           vn pa effigy 116 s lived 10 | Spirit's fight began 5.9 s before it; first blow -4.5 hits Blood spell 50842 | Spirit to tank: at begin 17, at effigy 15, 4 s later 8, 8 s 13 | tank walked 21 yd meanwhile
+           vn pb effigy 204 s lived 15 | Spirit's fight began 5.2 s before it; first blow -3.3 hits Blood spell 50842 | Spirit to tank: at begin 26, at effigy 7, 4 s later 9, 8 s 15 | tank walked 7 yd meanwhile
+           vn pd effigy 117 s lived 10 | Spirit's fight began 5.6 s before it; first blow -3.3 hits Subtlety spell 459497 | Spirit to tank: at begin 26, at effigy 13, 4 s later 9, 8 s 9 | tank walked 37 yd meanwhile
+           vn pf effigy 129 s lived 8 | Spirit's fight began 5.5 s before it; first blow -3.5 hits Elemental spell 1310088 | Spirit to tank: at begin 23, at effigy 16, 4 s later 9, 8 s 9 | tank walked 26 yd meanwhile
+           vn pg effigy 110 s lived 11 | Spirit's fight began 5.8 s before it; first blow -3.5 hits Blood spell 52212 | Spirit to tank: at begin 26, at effigy 17, 4 s later 12, 8 s 13 | tank walked 25 yd meanwhile
+           vn ph effigy 132 s lived 9 | Spirit's fight began 5.7 s before it; first blow -3.7 hits Blood spell 49998 | Spirit to tank: at begin 26, at effigy 11, 4 s later 5, 8 s 5 | tank walked 35 yd meanwhile
+           vn pi effigy 121 s lived 17 | Spirit's fight began 5.3 s before it; first blow -5.3 hits Blood spell 1310209 | Spirit to tank: at begin 23, at effigy 6, 4 s later 1, 8 s 1 | tank walked 20 yd meanwhile
+           vn pj effigy 108 s lived 7 | Spirit's fight began 5.2 s before it; first blow -4.4 hits Blood spell 1310088 | Spirit to tank: at begin 18, at effigy 4, 4 s later 4, 8 s 4 | tank walked 18 yd meanwhile
+           vn pl effigy 116 s lived 19 | Spirit's fight began 5.5 s before it; first blow -4.0 hits Blood spell 50842 | Spirit to tank: at begin 14, at effigy 4, 4 s later 5, 8 s 4 | tank walked 22 yd meanwhile
+           vn pm effigy 120 s lived 12 | Spirit's fight began 5.6 s before it; first blow -4.6 struck by it Blood spell 0 | Spirit to tank: at begin 14, at effigy 4, 4 s later 13, 8 s 5 | tank walked 10 yd meanwhile
+           vn pk effigy 121 s lived 11 | Spirit's fight began 5.4 s before it; first blow -3.6 hits Blood spell 50842 | Spirit to tank: at begin 33, at effigy 13, 4 s later 6, 8 s 9 | tank walked 36 yd meanwhile
+           vn pn effigy 147 s lived 6 | Spirit's fight began 5.8 s before it; first blow -5.2 hits Blood spell 52212 | Spirit to tank: at begin 15, at effigy 4, 4 s later 8, 8 s 5 | tank walked 23 yd meanwhile
+           vn pc effigy 126 s lived 10 | Spirit's fight began 5.8 s before it; first blow -2.2 hits Elemental spell 1310209 | Spirit to tank: at begin 25, at effigy 13, 4 s later 2, 8 s 4 | tank walked 30 yd meanwhile
+  median: lived 10.5, Spirit to tank at begin 23, at effigy 11, begin to effigy 5.6

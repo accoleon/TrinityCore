@@ -1,0 +1,25 @@
+logs Raging Squall 1235641 hits 2 a key 0.1 {'Shaman-Restoration': 1, 'Paladin-Protection': 1} immune 1 share median 0.83 max 0.83
+    pairs on one member {}
+logs Raging Squall impact 1235635 hits 0 a key 0.0 {} immune 0 share median None max None
+    pairs on one member {}
+logs Echoing Maul 1242887 hits 393 a key 19.65 {'DemonHunter-Havoc': 20, 'Paladin-Holy': 29, 'Rogue-Subtlety': 85, 'Shaman-Elemental': 19, 'Warrior-Arms': 77, 'DeathKnight-Blood': 1, 'Mage-Arcane': 14, 'Priest-Holy': 4, 'Shaman-Restoration': 67, 'Warlock-Demonology': 9, 'Paladin-Retribution': 13, 'Shaman-Enhancement': 5, 'Rogue-Outlaw': 13, 'Druid-Feral': 13, 'DemonHunter-Devourer': 5, 'DeathKnight-Frost': 10, 'Priest-Shadow': 5, 'Hunter-Survival': 4} immune 6 share median 0.71 max 1.2
+    pairs on one member {}
+ours Raging Squall 1235641 hits 7 a key 0.17 {'Shaman-Elemental': 4, 'DeathKnight-Blood': 2, 'Warrior-Arms': 1} immune 0 share median 0.58 max 0.77
+    pairs on one member {'same instant': 3}
+       (0.0, 'wa-za', 1082.06, 'Shaman-Elemental', 'dps', False, 1.35)
+       (0.0, 'wa-zb', 1171.794, 'DeathKnight-Blood', 'tank', False, 0.66)
+       (0.0, 'wa-zc', 1041.444, 'Shaman-Elemental', 'dps', False, 1.07)
+ours Raging Squall impact 1235635 hits 3 a key 0.07 {'DeathKnight-Blood': 2, 'Paladin-Holy': 1} immune 0 share median 0.81 max 1.28
+    pairs on one member {}
+ours Echoing Maul 1242887 hits 778 a key 18.52 {'Warrior-Arms': 193, 'Paladin-Holy': 198, 'Rogue-Subtlety': 194, 'Shaman-Elemental': 187, 'DeathKnight-Blood': 6} immune 5 share median 0.59 max 1.01
+    pairs on one member {'same instant': 2}
+       (0.01, 'vx-ya', 1651.009, 'Warrior-Arms', 'dps', False, 1.14)
+       (0.02, 'wa-zi', 1514.154, 'DeathKnight-Blood', 'tank', True, 0.57)
+logs 20 keys; Echoing Maul 393 {'Havoc': 20, 'Holy': 33, 'Subtlety': 85, 'Elemental': 19, 'Arms': 77, 'Blood': 1, 'Arcane': 14, 'Restoration': 67, 'Demonology': 9, 'Retribution': 13, 'Enhancement': 5, 'Outlaw': 13, 'Feral': 13, 'Devourer': 5, 'Frost': 10, 'Shadow': 5, 'Survival': 4}
+   yards to its caster: n 393 p10 8 median 17 p90 32 max 47
+   yards to the nearest member: n 393 p10 11 median 15 p90 25 max 41
+   Raging Squall hits 2 pairs within 6 s [key, seconds apart, same member, yards] []
+before 42 keys; Echoing Maul 778 {'Arms': 193, 'Holy': 198, 'Subtlety': 194, 'Elemental': 187, 'Blood': 6}
+   yards to its caster: n 778 p10 17 median 21 p90 30 max 45
+   yards to the nearest member: n 778 p10 10 median 11 p90 23 max 40
+   Raging Squall hits 7 pairs within 6 s [key, seconds apart, same member, yards] [('wa-za', 0.0, True, 0.0), ('wa-zb', 0.0, True, 0.0), ('wa-zc', 0.0, True, 0.0)]

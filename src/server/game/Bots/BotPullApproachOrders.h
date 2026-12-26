@@ -172,6 +172,9 @@ public:
     static bool StandsForHealer(Player const* puller);
     /// Whether \a tank draws its gather, a wait on the way included (`BotTankRelief::Draws`).
     static bool DrawsGather(Player const* tank);
+    /// Whether \a bot, the puller of a gather, leaves \a target alone until it is at the place of its stand: a creature of the pack beside that
+    /// place which nobody fights yet (`BotPullApproach::StrikeAwaitsPlace`).
+    static bool StrikeAwaitsPlace(Player const* bot, Unit const* target);
     /// Whether \a tank runs out of its pack (`BotTankRelief`).
     static bool OnReliefRun(Player const* tank);
     /// Whether the relief sees \a member, the tank of a pack, lose more than its health and healing cover, for at least \a forMs.

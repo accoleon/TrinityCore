@@ -290,6 +290,35 @@ TEST_CASE("Heal projection: a carried aura lands its area as it ends, or at each
     CHECK(LandingsWithin(8000, 1000, 500, 2000) == std::vector<uint32>{ 500, 1500 });
 }
 
+TEST_CASE("Heal projection: a victim that cannot avoid takes every swing whole until it can again", "[bothealproject]")
+{
+    // Four of ten swings land: the stream's average swing is 0.4 of a landed one.
+    CHECK(SwingShare(0.4f, 0, 0) == Approx(1.0f));
+    CHECK(SwingShare(0.4f, 3000, 2999) == Approx(2.5f));
+    CHECK(SwingShare(0.4f, 3000, 3000) == Approx(1.0f));
+    CHECK(SwingShare(1.0f, 3000, 0) == Approx(1.0f));
+    CHECK(SwingShare(0.0f, 3000, 0) == Approx(1.0f));
+
+    BotTimeline::Target target;
+    target.HitUnreduced = 40.0f;
+    target.LandedShare = 0.4f;
+    CHECK(target.SwingAt(0) == Approx(40.0f));
+    CHECK(target.SwingMean(500, 2000, 2.0f) == Approx(40.0f));
+    target.HelplessMs = 3000;
+    CHECK(target.SwingAt(0) == Approx(100.0f));
+    CHECK(target.SwingMean(500, 2000, 2.0f) == Approx(100.0f));
+    CHECK(target.SwingMean(2000, 2000, 2.0f) == Approx(70.0f));       // the second comes after the stun
+    CHECK(target.SwingMean(2000, 2000, 1.25f) == Approx(88.0f));
+}
+
+TEST_CASE("Heal projection: a redirect hands its caster damage until the caster would fall below the redirect's end", "[bothealproject]")
+{
+    CHECK(HandedLeft(100.0f, 100.0f, 20.0f, 0.0f, 20.0f) == Approx(20.0f));
+    CHECK(HandedLeft(100.0f, 100.0f, 20.0f, 60.0f, 20.0f) == Approx(20.0f));
+    CHECK(HandedLeft(100.0f, 100.0f, 20.0f, 70.0f, 20.0f) == Approx(0.0f));
+    CHECK(HandedLeft(35.0f, 100.0f, 20.0f, 0.0f, 20.0f) == Approx(0.0f));
+}
+
 TEST_CASE("Heal projection: a creature that burns the party strikes until the damage ordered on it has it dead", "[bothealproject]")
 {
     // Nobody is ordered on it: it lives on.

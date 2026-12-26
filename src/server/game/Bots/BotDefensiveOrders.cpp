@@ -227,7 +227,7 @@ namespace
                     if (!arrivals || !entry.ArriveMs || entry.ArriveMs > ARRIVES_MS + ageMs)
                         continue;
                     for (uint32 at = std::max(entry.ArriveMs, ageMs); at < std::min(ageMs + out.HorizonMs, entry.EndMs); at += entry.IntervalMs)
-                        out.Hits.push_back({ at - ageMs, swing * target.Taken.At(at), 1, true, false });
+                        out.Hits.push_back({ at - ageMs, target.SwingAt(at) * pct, 1, true, false });
                 }
                 out.Streams.push_back({ 0, swing * target.Taken.At(sBotTimeline->HorizonMs()) * 1000.0f / float(entry.IntervalMs), 1, true, false,
                     entry.EndMs == UINT32_MAX ? UINT32_MAX : entry.EndMs - std::min(entry.EndMs, ageMs) });

@@ -366,9 +366,8 @@ namespace BotRotationDetail
     }
 }
 
-namespace
+namespace BotRotationDetail
 {
-    /// The health of its caster below which the redirect \a info ends (its dummy effect).
     float RedirectEndPct(Player* caster, SpellInfo const* info)
     {
         float endPct = 0.0f;

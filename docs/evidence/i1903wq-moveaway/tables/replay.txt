@@ -1,0 +1,48 @@
+== vu, updates up to 0.1 s
+samples 4240
+kept corridor (now)            mean error 1.35 yd, over 3 yd 690; updates 63043, a polygon twice 665, way 20 percent and 2 yd longer than a new search's 2244, searches from the creature 14754
+new search always              mean error 1.57 yd, over 3 yd 814; updates 63043, a polygon twice 0, way 20 percent and 2 yd longer than a new search's 0, searches from the creature 63043
+new search when the end left   mean error 1.57 yd, over 3 yd 830; updates 63043, a polygon twice 0, way 20 percent and 2 yd longer than a new search's 271, searches from the creature 19614
+samples where the two rules part by 2 yd: 233; the logged place is nearer to the kept corridor 204, to the new rule 29
+== vu, updates up to 0.3 s
+samples 4240
+kept corridor (now)            mean error 1.37 yd, over 3 yd 692; updates 26764, a polygon twice 240, way 20 percent and 2 yd longer than a new search's 952, searches from the creature 6574
+new search always              mean error 1.59 yd, over 3 yd 823; updates 26764, a polygon twice 0, way 20 percent and 2 yd longer than a new search's 0, searches from the creature 26764
+new search when the end left   mean error 1.59 yd, over 3 yd 830; updates 26764, a polygon twice 0, way 20 percent and 2 yd longer than a new search's 84, searches from the creature 9466
+samples where the two rules part by 2 yd: 237; the logged place is nearer to the kept corridor 202, to the new rule 35
+== vn, updates up to 0.1 s
+samples 5532
+kept corridor (now)            mean error 1.19 yd, over 3 yd 665; updates 80328, a polygon twice 3232, way 20 percent and 2 yd longer than a new search's 2988, searches from the creature 18013
+new search always              mean error 1.51 yd, over 3 yd 866; updates 80328, a polygon twice 0, way 20 percent and 2 yd longer than a new search's 0, searches from the creature 80328
+new search when the end left   mean error 1.50 yd, over 3 yd 881; updates 80328, a polygon twice 0, way 20 percent and 2 yd longer than a new search's 230, searches from the creature 28002
+samples where the two rules part by 2 yd: 367; the logged place is nearer to the kept corridor 318, to the new rule 49
+== vn, updates up to 0.3 s
+samples 5532
+kept corridor (now)            mean error 1.22 yd, over 3 yd 679; updates 34139, a polygon twice 1277, way 20 percent and 2 yd longer than a new search's 1309, searches from the creature 8120
+new search always              mean error 1.52 yd, over 3 yd 855; updates 34139, a polygon twice 0, way 20 percent and 2 yd longer than a new search's 0, searches from the creature 34139
+new search when the end left   mean error 1.53 yd, over 3 yd 884; updates 34139, a polygon twice 0, way 20 percent and 2 yd longer than a new search's 94, searches from the creature 13514
+samples where the two rules part by 2 yd: 384; the logged place is nearer to the kept corridor 322, to the new rule 62
+== wb, updates up to 0.1 s
+samples 5953
+kept corridor (now)            mean error 1.12 yd, over 3 yd 693; updates 87796, a polygon twice 1441, way 20 percent and 2 yd longer than a new search's 2579, searches from the creature 22083
+new search always              mean error 1.36 yd, over 3 yd 830; updates 87796, a polygon twice 0, way 20 percent and 2 yd longer than a new search's 0, searches from the creature 87796
+new search when the end left   mean error 1.37 yd, over 3 yd 847; updates 87796, a polygon twice 0, way 20 percent and 2 yd longer than a new search's 224, searches from the creature 32182
+samples where the two rules part by 2 yd: 310; the logged place is nearer to the kept corridor 261, to the new rule 49
+== wb, updates up to 0.3 s
+samples 5953
+kept corridor (now)            mean error 1.14 yd, over 3 yd 690; updates 37286, a polygon twice 666, way 20 percent and 2 yd longer than a new search's 972, searches from the creature 9837
+new search always              mean error 1.36 yd, over 3 yd 825; updates 37286, a polygon twice 0, way 20 percent and 2 yd longer than a new search's 0, searches from the creature 37286
+new search when the end left   mean error 1.37 yd, over 3 yd 842; updates 37286, a polygon twice 0, way 20 percent and 2 yd longer than a new search's 103, searches from the creature 15281
+samples where the two rules part by 2 yd: 300; the logged place is nearer to the kept corridor 257, to the new rule 43
+== wq, updates up to 0.1 s
+samples 2642
+kept corridor (now)            mean error 0.67 yd, over 3 yd 150; updates 38958, a polygon twice 409, way 20 percent and 2 yd longer than a new search's 612, searches from the creature 7172
+new search always              mean error 0.69 yd, over 3 yd 137; updates 38958, a polygon twice 0, way 20 percent and 2 yd longer than a new search's 0, searches from the creature 38958
+new search when the end left   mean error 0.63 yd, over 3 yd 132; updates 38958, a polygon twice 0, way 20 percent and 2 yd longer than a new search's 86, searches from the creature 11914
+samples where the two rules part by 2 yd: 60; the logged place is nearer to the kept corridor 15, to the new rule 45
+== wq, updates up to 0.3 s
+samples 2642
+kept corridor (now)            mean error 0.67 yd, over 3 yd 142; updates 16423, a polygon twice 156, way 20 percent and 2 yd longer than a new search's 232, searches from the creature 3169
+new search always              mean error 0.68 yd, over 3 yd 136; updates 16423, a polygon twice 0, way 20 percent and 2 yd longer than a new search's 0, searches from the creature 16423
+new search when the end left   mean error 0.65 yd, over 3 yd 131; updates 16423, a polygon twice 0, way 20 percent and 2 yd longer than a new search's 24, searches from the creature 5764
+samples where the two rules part by 2 yd: 53; the logged place is nearer to the kept corridor 14, to the new rule 39

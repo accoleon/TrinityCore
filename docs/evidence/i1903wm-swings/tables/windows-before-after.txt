@@ -1,0 +1,24 @@
+
+first logs: plays 20 seconds 2679; two or more creatures at one dealer within 100 ms {2: 1}, largest share 0.00; deaths 0 in 0 plays
+  creatures 9.904 | most_50ms 1.853 | most_100ms 2.133 | most_250ms 2.743 | pct_sec_5_in_100ms 5.002 | gaps_1s_a_minute 7.660 | share_250ms_mean 0.195 | share_250ms_p99 1.338 | share_250ms_max 3.138 | tank_taken_a_second 0.244 | swings_creature_second 0.394 | swings_at_dealers_a_play 1.100
+
+first before: plays 42 seconds 4950; two or more creatures at one dealer within 100 ms {2: 3, 3: 1}, largest share 1.30; deaths 5 in 5 plays
+  creatures 10.596 (1.07) | most_50ms 1.796 (0.97) | most_100ms 2.040 (0.96) | most_250ms 2.668 (0.97) | pct_sec_5_in_100ms 5.071 (1.01) | gaps_1s_a_minute 8.097 (1.06) | share_250ms_mean 0.148 (0.76) | share_250ms_p99 0.652 (0.49) | share_250ms_max 1.105 (0.35) | tank_taken_a_second 0.179 (0.73) | swings_creature_second 0.353 (0.90) | swings_at_dealers_a_play 0.881 (0.80)
+
+first now, build 1: plays 14 seconds 1732; two or more creatures at one dealer within 100 ms {3: 1, 2: 1}, largest share 0.83; deaths 2 in 2 plays
+  creatures 10.555 (1.07) | most_50ms 1.910 (1.03) | most_100ms 2.130 (1.00) | most_250ms 2.698 (0.98) | pct_sec_5_in_100ms 8.083 (1.62) | gaps_1s_a_minute 9.145 (1.19) | share_250ms_mean 0.155 (0.80) | share_250ms_p99 0.692 (0.52) | share_250ms_max 0.993 (0.32) | tank_taken_a_second 0.191 (0.78) | swings_creature_second 0.350 (0.89) | swings_at_dealers_a_play 0.857 (0.78)
+
+first now, build 2: plays 14 seconds 1801; two or more creatures at one dealer within 100 ms {}, largest share 0.00; deaths 2 in 1 plays
+  creatures 10.679 (1.08) | most_50ms 2.043 (1.10) | most_100ms 2.166 (1.02) | most_250ms 2.712 (0.99) | pct_sec_5_in_100ms 8.218 (1.64) | gaps_1s_a_minute 10.594 (1.38) | share_250ms_mean 0.158 (0.81) | share_250ms_p99 0.745 (0.56) | share_250ms_max 1.127 (0.36) | tank_taken_a_second 0.192 (0.79) | swings_creature_second 0.340 (0.86) | swings_at_dealers_a_play 0.571 (0.52)
+
+snow logs: plays 20 seconds 1808; two or more creatures at one dealer within 100 ms {2: 2, 3: 1}, largest share 0.66; deaths 2 in 2 plays
+  creatures 12.884 | most_50ms 2.738 | most_100ms 3.124 | most_250ms 3.948 | pct_sec_5_in_100ms 17.976 | gaps_1s_a_minute 6.770 | share_250ms_mean 0.222 | share_250ms_p99 1.212 | share_250ms_max 2.003 | tank_taken_a_second 0.288 | swings_creature_second 0.424 | swings_at_dealers_a_play 0.900
+
+snow before: plays 42 seconds 3788; two or more creatures at one dealer within 100 ms {}, largest share 0.00; deaths 4 in 1 plays
+  creatures 13.103 (1.02) | most_50ms 2.031 (0.74) | most_100ms 2.330 (0.75) | most_250ms 3.081 (0.78) | pct_sec_5_in_100ms 8.765 (0.49) | gaps_1s_a_minute 7.635 (1.13) | share_250ms_mean 0.173 (0.78) | share_250ms_p99 0.740 (0.61) | share_250ms_max 1.373 (0.69) | tank_taken_a_second 0.217 (0.75) | swings_creature_second 0.338 (0.80) | swings_at_dealers_a_play 0.048 (0.05)
+
+snow now, build 1: plays 14 seconds 1337; two or more creatures at one dealer within 100 ms {}, largest share 0.00; deaths 0 in 0 plays
+  creatures 13.111 (1.02) | most_50ms 1.986 (0.73) | most_100ms 2.325 (0.74) | most_250ms 3.104 (0.79) | pct_sec_5_in_100ms 8.901 (0.50) | gaps_1s_a_minute 7.988 (1.18) | share_250ms_mean 0.178 (0.80) | share_250ms_p99 0.735 (0.61) | share_250ms_max 1.448 (0.72) | tank_taken_a_second 0.221 (0.77) | swings_creature_second 0.343 (0.81) | swings_at_dealers_a_play 0.000 (0.00)
+
+snow now, build 2: plays 14 seconds 1398; two or more creatures at one dealer within 100 ms {}, largest share 0.00; deaths 0 in 0 plays
+  creatures 13.278 (1.03) | most_50ms 2.228 (0.81) | most_100ms 2.514 (0.80) | most_250ms 3.244 (0.82) | pct_sec_5_in_100ms 11.803 (0.66) | gaps_1s_a_minute 8.498 (1.26) | share_250ms_mean 0.200 (0.90) | share_250ms_p99 0.772 (0.64) | share_250ms_max 1.316 (0.66) | tank_taken_a_second 0.257 (0.89) | swings_creature_second 0.338 (0.80) | swings_at_dealers_a_play 0.214 (0.24)

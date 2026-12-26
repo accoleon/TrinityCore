@@ -1862,7 +1862,8 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                     if (dealer.Role == BotTargetPlan::MemberRole::Dealer && BotTargetPlan::LeavesPack(packFirst || alone,
                             packTank && packTank->GetExactDist2d(unit) - unit->GetCombatReach() > StandSummonerYards, dealer.Ranged, ownSpot, prison(unit) || burns(unit),
                             unit->IsCreature() && stragglers.count(unit->ToCreature()) && ai->EscortsCaster(unit->GetGUID()),
-                            packTank && member->GetExactDist2d(packTank) <= reachYd && member->IsWithinLOSInMap(packTank)))
+                            packTank && member->GetExactDist2d(packTank) <= reachYd && member->IsWithinLOSInMap(packTank),
+                            known && BotTargetPlan::Weakens(*known) && !alone))
                         continue;
                     float const kickWalkYd = seen
                         ? BotCasterEscort::KickWalkYd(yd - member->GetCombatReach() - unit->GetCombatReach(), kickYd) : yd;

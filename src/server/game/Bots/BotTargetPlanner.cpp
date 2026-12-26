@@ -672,10 +672,11 @@ namespace BotTargetPlan
             for (Dealer const* dealer : free)
                 killRate += rateOf(*dealer);
             float const strikes = std::min(config.FocusEnemies / float(std::max(party.Fighting, 1u)), 1.0f);
-            // While the party bursts on its gather a creature away from the stack is left to a ranged dealer that strikes it from its place.
+            // While the party bursts on its gather a creature away from the stack is left to a ranged dealer that strikes it from its place, until
+            // a cast of it that lowers the maximum health has landed on a member: that dealer alone does not have it dead in time.
             auto const meleeKept = [&](Dealer const& dealer, Enemy const& enemy)
             {
-                return party.Trash && party.Burst && enemy.Away && !dealer.Ranged && std::any_of(free.begin(), free.end(), [&](Dealer const* other)
+                return party.Trash && party.Burst && enemy.Away && !enemy.MemberStacks && !dealer.Ranged && std::any_of(free.begin(), free.end(), [&](Dealer const* other)
                 {
                     Reach const* const reach = other->Ranged ? ReachOf(*other, enemy.Guid) : nullptr;
                     return reach && !other->Held && !Refused(lane, other->Bot, enemy.Guid, now);

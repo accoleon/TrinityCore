@@ -130,6 +130,15 @@ namespace BotAreaReach
         float const widthDeg = std::asin((reachYd + marginYd) / yd) * 180.0f / 3.14159265f;
         return offDeg <= coneDeg + widthDeg + CONE_SLACK_DEG;
     }
+
+    /// Whether a wave from the caster through its target, \a halfWidthYd yards to either side, may reach a creature \a offDeg degrees
+    /// (0 to 180) off the target's direction, \a yd yards from the caster. A creature that touches the caster is reached.
+    inline bool LineReaches(float halfWidthYd, float offDeg, float yd, float reachYd, float marginYd)
+    {
+        if (yd <= reachYd + marginYd)
+            return true;
+        return offDeg < 90.0f && yd * std::sin(offDeg * 3.14159265f / 180.0f) <= halfWidthYd + reachYd + marginYd;
+    }
 }
 
 #endif

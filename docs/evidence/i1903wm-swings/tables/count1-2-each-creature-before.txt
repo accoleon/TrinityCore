@@ -1,0 +1,31 @@
+logs keys 20
+  interval of one creature: n 48803 median 2.01 mean 2.23 p10 1.98 p90 3.02
+    {1.0: 3, 1.25: 3, 2.0: 74, 2.25: 1, 2.5: 4, 3.0: 2, 3.5: 1, 4.0: 1}
+  arrival within 7 yd to first swing: n 821 median 0.38 p25 0.16 p75 0.61
+  gathers 195: swings at damage dealers in the first 5 s 20 = 0.10 a gather, gathers with one 10
+  at damage dealers, creatures striking one member within 100 ms, a key: {1: 3.05, 2: 0.1, 3: 0.05}; share of health p50 0.32 p90 0.67 max 1.15
+     ('26582959', 661.541, 'Druid-Feral', 3, 0.69)
+     ('24953478', 643.634, 'Rogue-Subtlety', 2, 0.66)
+     ('27648502', 34.14, 'Warrior-Arms', 2, 0.0)
+ours keys 42
+  interval of one creature: n 80255 median 2.09 mean 2.53 p10 1.99 p90 4.04
+    {1.25: 3, 1.75: 3, 2.0: 45, 2.25: 9, 2.5: 17, 2.75: 2, 3.0: 3, 3.25: 2, 3.5: 2, 3.75: 1, 4.0: 1, 4.5: 1, 5.0: 1}
+  arrival within 7 yd to first swing: n 2114 median 0.31 p25 0.11 p75 0.63
+  gathers 446: swings at damage dealers in the first 5 s 20 = 0.04 a gather, gathers with one 11
+  at damage dealers, creatures striking one member within 100 ms, a key: {1: 2.02, 2: 0.26, 3: 0.05, 5: 0.02, 6: 0.02, 8: 0.02}; share of health p50 0.26 p90 0.67 max 1.95
+     ('wa-zk', 665.234, 'Warrior-Arms', 8, 1.95)
+     ('wa-za', 36.348, 'Warrior-Arms', 3, 1.3)
+     ('wa-zk', 667.251, 'Rogue-Subtlety', 6, 1.29)
+     ('vn-pn', 36.396, 'Warrior-Arms', 2, 1.04)
+     ('wa-zk', 666.774, 'Rogue-Subtlety', 2, 0.85)
+     ('wa-zk', 666.884, 'Rogue-Subtlety', 2, 0.53)
+     ('wa-ze', 801.556, 'Rogue-Subtlety', 2, 0.45)
+     ('vx-ye', 35.404, 'Warrior-Arms', 2, 0.27)
+     ('wa-zk', 512.152, 'Warrior-Arms', 2, 0.22)
+     ('wa-ze', 797.808, 'Rogue-Subtlety', 2, 0.0)
+     ('wa-ze', 798.373, 'Rogue-Subtlety', 3, 0.0)
+     ('wa-ze', 799.831, 'Rogue-Subtlety', 2, 0.0)
+     ('wa-ze', 800.373, 'Rogue-Subtlety', 2, 0.0)
+     ('wa-ze', 801.842, 'Rogue-Subtlety', 2, 0.0)
+     ('wa-ze', 803.838, 'Rogue-Subtlety', 2, 0.0)
+     ('wa-zk', 664.721, 'Warrior-Arms', 5, 0.0)

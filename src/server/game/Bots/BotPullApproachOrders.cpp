@@ -3750,6 +3750,22 @@ std::vector<std::vector<BotPatrolRules::TrackPoint>> BotPullApproachOrders::Back
     return ways;
 }
 
+bool BotPullApproachOrders::StrikeAwaitsPlace(Player const* bot, Unit const* target)
+{
+    if (!bot || !target || !target->IsCreature() || !bot->GetMap()->IsDungeon())
+        return false;
+    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
+    if (!entry || entry->Tank != bot->GetGUID() || entry->MapId != bot->GetMapId())
+        return false;
+    Run const& run = *entry;
+    ObjectGuid const guid = target->GetGUID();
+    bool const awaits = std::ranges::any_of(run.Pull.WalkLegs, [&](WalkLeg const& leg)
+    {
+        return (leg.Target == guid || std::ranges::find(leg.Members, guid) != leg.Members.end()) && AwaitsPlace(bot, run, leg);
+    });
+    return BotPullApproach::StrikeAwaitsPlace(run.Pull.WalkGather && !run.Pull.WalkRegroup, target->IsInCombat(), awaits);
+}
+
 bool BotPullApproachOrders::DrawsBoss(Player* tank)
 {
     BotRunRef const entry = BotRunRef::OfBot(tank->GetGUID());

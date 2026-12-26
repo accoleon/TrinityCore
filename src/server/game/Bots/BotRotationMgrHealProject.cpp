@@ -1105,7 +1105,7 @@ namespace
             if (next > windowMs)
                 return 0.0f;
             uint32 const swings = 1 + (windowMs - next) / std::max<uint32>(1, entry.IntervalMs);
-            return target.HitUnreduced * float(swings) * target.Taken.Mean(next + ageMs, entry.IntervalMs, float(swings));
+            return float(swings) * target.SwingMean(next + ageMs, entry.IntervalMs, float(swings));
         }
         if (!periodic)
             return shift(target.ImpactMs) <= windowMs ? target.HitDamage : 0.0f;
@@ -1733,7 +1733,7 @@ float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealPr
                     if (arrive <= swingsMs)
                         ++arriving;
                     arrivingSwings += count;
-                    arrivingPct += count * target.HitUnreduced * target.Taken.Mean(arrive + age, speed, count) * 100.0f / maxHealth;
+                    arrivingPct += count * target.SwingMean(arrive + age, speed, count) * 100.0f / maxHealth;
                     continue;
                 }
                 uint32 const timer = entry.DueMs > age ? entry.DueMs - age : 0;
@@ -1741,7 +1741,7 @@ float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealPr
                     continue;
                 float const count = BotHealProjectMath::SwingsWithin(swingsMs, timer, speed, false);
                 swings += count;
-                swingPct += count * target.HitUnreduced * target.Taken.Mean(timer + age, speed, count) * 100.0f / maxHealth;
+                swingPct += count * target.SwingMean(timer + age, speed, count) * 100.0f / maxHealth;
             }
         }
     }

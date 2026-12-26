@@ -99,8 +99,30 @@ using namespace BotRotationDetail;
 
 using namespace BotRotationDetail;
 
+namespace
+{
+    /// The longest time left of \a unit's auras of \a types; `NEVER_MS` for one without an end.
+    uint32 LongestAuraMs(Unit const* unit, std::initializer_list<AuraType> types)
+    {
+        uint32 longestMs = 0;
+        for (AuraType type : types)
+            for (AuraEffect const* const auraEffect : unit->GetAuraEffectsByType(type))
+            {
+                int32 const left = auraEffect->GetBase()->GetDuration();
+                longestMs = std::max<uint32>(longestMs, left < 0 ? BotHealProjectMath::NEVER_MS : uint32(left));
+            }
+        return longestMs;
+    }
+}
+
 namespace BotRotationDetail
 {
+uint32 HelplessMs(Unit const* unit)
+{
+    return unit->HasUnitState(UNIT_STATE_CONTROLLED)
+        ? LongestAuraMs(unit, { SPELL_AURA_MOD_STUN, SPELL_AURA_MOD_STUN_DISABLE_GRAVITY, SPELL_AURA_MOD_CONFUSE, SPELL_AURA_MOD_FEAR }) : 0;
+}
+
 // The delay before an enemy's next melee swing. `Unit::DoMeleeAttackIfReady` swings only when the unit is
 // not casting, not charging and, for a creature, can melee: the first swing waits for the attack timer and for the
 // bar that holds `UNIT_STATE_CASTING` (a generic spell preparing, a channel that does not allow actions).
@@ -119,22 +141,9 @@ uint32 MeleeHoldMs(Unit* enemy, bool rootToo)
                 holdMs = std::max<uint32>(holdMs, spell->GetTimer() > 0 ? uint32(spell->GetTimer()) : 0);
     }
     // A stun, an incapacitate, a fear: no swing until its aura ends (`UNIT_STATE_CANNOT_AUTOATTACK`); a root holds the walk in.
-    if (enemy->HasUnitState(UNIT_STATE_CONTROLLED) || (rootToo && enemy->HasUnitState(UNIT_STATE_ROOT)))
-    {
-        auto const longest = [&](AuraType type)
-        {
-            for (AuraEffect const* const auraEffect : enemy->GetAuraEffectsByType(type))
-            {
-                int32 const left = auraEffect->GetBase()->GetDuration();
-                holdMs = std::max<uint32>(holdMs, left < 0 ? BotHealProjectMath::NEVER_MS : uint32(left));
-            }
-        };
-        for (AuraType type : { SPELL_AURA_MOD_STUN, SPELL_AURA_MOD_STUN_DISABLE_GRAVITY, SPELL_AURA_MOD_CONFUSE, SPELL_AURA_MOD_FEAR })
-            longest(type);
-        if (rootToo)
-            for (AuraType type : { SPELL_AURA_MOD_ROOT, SPELL_AURA_MOD_ROOT_2 })
-                longest(type);
-    }
+    holdMs = std::max(holdMs, HelplessMs(enemy));
+    if (rootToo && enemy->HasUnitState(UNIT_STATE_CONTROLLED | UNIT_STATE_ROOT))
+        holdMs = std::max(holdMs, LongestAuraMs(enemy, { SPELL_AURA_MOD_ROOT, SPELL_AURA_MOD_ROOT_2 }));
     return holdMs;
 }
 

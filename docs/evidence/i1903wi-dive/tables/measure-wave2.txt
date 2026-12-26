@@ -1,0 +1,35 @@
+wj.sqlite: keys 28, cleared 28 | deaths 1 in 1 keys | falls below 25% 17, 0.203 a party minute | first pull to the second gather's end: median 178.8 s, p90 198.4 | first effigy of it: life median 8.5 s, p90 14.5, over 14 s 4
+vqa.sqlite: keys 14, cleared 14 | deaths 1 in 1 keys | falls below 25% 10, 0.246 a party minute | first pull to the second gather's end: median 174.6 s, p90 187.2 | first effigy of it: life median 12.8 s, p90 15.7, over 14 s 3
+vqb.sqlite: keys 14, cleared 14 | deaths 5 in 2 keys | falls below 25% 12, 0.288 a party minute | first pull to the second gather's end: median 177.7 s, p90 194.7 | first effigy of it: life median 9.4 s, p90 24.4, over 14 s 4
+vx.sqlite: keys 14, cleared 14 | deaths 2 in 2 keys | falls below 25% 7, 0.165 a party minute | first pull to the second gather's end: median 179.8 s, p90 193.4 | first effigy of it: life median 11.0 s, p90 13.2, over 14 s 1
+vn.sqlite: keys 14, cleared 14 | deaths 3 in 2 keys | falls below 25% 15, 0.344 a party minute | first pull to the second gather's end: median 182.6 s, p90 193.5 | first effigy of it: life median 10.5 s, p90 16.6, over 14 s 3
+older sets together: keys 56, cleared 56 | deaths 11 in 7 keys | falls below 25% 44, 0.261 a party minute | first pull to the second gather's end: median 177.2 s, p90 193.4 | first effigy of it: life median 10.6 s, p90 19.5, over 14 s 11
+p: keys with a death 0.259, falls a minute 0.354, length 0.631, effigy life 0.039
+   vg begin 7.8 end 207.6 falls 1 deaths [(98, 'Holy')] effigy life 12.8
+   qa begin 7.8 end 179.1 falls 0 deaths [] effigy life 6.0
+   qf begin 7.9 end 187.7 falls 1 deaths [] effigy life 13.9
+   qc begin 7.8 end 186.6 falls 0 deaths [] effigy life 5.5
+   qh begin 7.9 end 206.3 falls 1 deaths [] effigy life 5.7
+   qk begin 7.9 end 182.6 falls 0 deaths [] effigy life 8.4
+   qb begin 7.9 end 198.0 falls 0 deaths [] effigy life 14.6
+   qj begin 7.8 end 190.4 falls 0 deaths [] effigy life 7.2
+   vd begin 7.9 end 180.1 falls 0 deaths [] effigy life 8.5
+   qd begin 7.3 end 181.4 falls 1 deaths [] effigy life 8.5
+   qi begin 7.3 end 209.5 falls 1 deaths [] effigy life 7.2
+   qg begin 7.4 end 178.3 falls 0 deaths [] effigy life 14.6
+   qe begin 7.3 end 177.7 falls 2 deaths [] effigy life 7.3
+   qm begin 7.3 end 174.1 falls 1 deaths [] effigy life 14.4
+   ql begin 7.4 end 168.0 falls 0 deaths [] effigy life 6.1
+   vc begin 7.3 end 187.9 falls 1 deaths [] effigy life 11.9
+   va begin 7.4 end 196.6 falls 1 deaths [] effigy life 6.0
+   vb begin 7.4 end 171.3 falls 1 deaths [] effigy life 9.0
+   qn begin 7.3 end 180.6 falls 0 deaths [] effigy life 8.8
+   vf begin 7.2 end 192.7 falls 0 deaths [] effigy life 4.5
+   vh begin 7.3 end 183.0 falls 2 deaths [] effigy life 5.7
+   vm begin 7.4 end 184.6 falls 1 deaths [] effigy life 6.7
+   vk begin 8.1 end 190.9 falls 0 deaths [] effigy life 9.1
+   ve begin 7.3 end 184.3 falls 0 deaths [] effigy life 7.2
+   vl begin 7.3 end 200.0 falls 0 deaths [] effigy life 12.8
+   vj begin 7.0 end 190.6 falls 0 deaths [] effigy life 7.3
+   vi begin 7.2 end 192.5 falls 2 deaths [] effigy life 9.8
+   vn begin 7.2 end 180.8 falls 1 deaths [] effigy life 14.5

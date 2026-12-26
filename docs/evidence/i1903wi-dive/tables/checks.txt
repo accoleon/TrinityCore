@@ -1,0 +1,8 @@
+unit tests, commit e64793601df (the code of both waves): All tests passed (823801 assertions in 1882 test cases)
+tidy gate --base 785b22bfa96 --tip slice/i1903wi (e64793601df): tidy: 4 of 4 TU(s) compared in 140 s, 0 checked at the base: 0 new, 11 existing, 0 suppressed
+hotfixes files=89 applied=89 pending=0 newest=bots_2_data_zulaman_ani_talk_durations.sql
+verdict: ok
+rev ok: i1903wi runs 7fc1e9d64dec (its tree HEAD)
+0	FATAL
+0	Missing name
+0	Assertion

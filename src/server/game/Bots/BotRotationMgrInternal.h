@@ -317,6 +317,10 @@ namespace BotRotationDetail
 
 namespace BotRotationDetail
 {
+    /// How long a stun, an incapacitate or a fear still holds \a unit: it neither swings nor dodges, parries or blocks. 0 when free.
+    uint32 HelplessMs(Unit const* unit);
+    /// The health of its caster below which the redirect \a info (Blessing of Sacrifice) ends: its dummy effect.
+    float RedirectEndPct(Player* caster, SpellInfo const* info);
     /// How long \a enemy cannot swing: a cast bar or a stopping channel, a stun, incapacitate or fear (its aura's time
     /// left); with \a rootToo a root as well (it cannot walk in). 0 when free.
     uint32 MeleeHoldMs(Unit* enemy, bool rootToo);

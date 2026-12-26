@@ -26,6 +26,7 @@
 #include "BotGateOrders.h"
 #include "BotHealerReach.h"
 #include "BotEncounter.h"
+#include "BotPullApproachOrders.h"
 #include "BotPullChainOrders.h"
 #include "BotPullPlanOrders.h"
 #include "BotInstanceController.h"
@@ -1480,6 +1481,13 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             && !BotGateOrders::AttackAllowed(bot, castTarget))
         {
             noteGate("only_tank_opens", "errand", 76, castId, gateSpell, rule.Line, castTarget);
+            continue;
+        }
+        // The puller of a gather strikes the pack beside its stand's place from that place, not on the way there.
+        if (castTarget != bot && !orderedCast && (!castInfo->IsPositive() || SpellNeedsEnemyTarget(castInfo))
+            && BotPullApproachOrders::StrikeAwaitsPlace(bot, castTarget))
+        {
+            noteGate("only_tank_opens", "awaits_place", 77, castId, gateSpell, rule.Line, castTarget);
             continue;
         }
         // ... nor on one whose neighbour nobody has pulled a worn proc would strike. While the puller draws a gather that holds for an

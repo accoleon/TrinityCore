@@ -20,6 +20,8 @@
 #include "PathSearchRules.h"
 #include <functional>
 #include <set>
+#include <span>
+#include <vector>
 
 using namespace PathSearchRules;
 
@@ -113,4 +115,23 @@ TEST_CASE("PathSearchRules: a search is run again only when it can answer otherw
     REQUIRE_FALSE(PlainSearchDiffers(false, true, false));  // the start's whole island was seen
     REQUIRE(PlainSearchDiffers(false, true, true));
     REQUIRE(PlainSearchDiffers(true, false, false));
+}
+
+TEST_CASE("PathSearchRules: an older corridor is kept only between two ends that stand on it", "[PathSearchRules]")
+{
+    std::vector<int> const corridor = { 10, 11, 12, 13, 14 };
+    auto const kept = [](std::vector<int> const& polys, int start, int end)
+    {
+        Kept const part = KeptCorridor(std::span<int const>(polys), start, end);
+        return std::vector<int>(polys.begin() + part.First, polys.begin() + part.First + part.Count);
+    };
+    REQUIRE(kept(corridor, 10, 14) == corridor);
+    REQUIRE(kept(corridor, 11, 13) == std::vector<int>{ 11, 12, 13 });
+    REQUIRE(kept(corridor, 12, 12) == std::vector<int>{ 12 });
+    // The chased unit left the corridor: nothing of it is kept, so no way leads over the place where it stood.
+    REQUIRE(kept(corridor, 11, 20).empty());
+    // It turned back behind the mover, or the mover is off the corridor.
+    REQUIRE(kept(corridor, 13, 11).empty());
+    REQUIRE(kept(corridor, 20, 13).empty());
+    REQUIRE(kept({}, 10, 11).empty());
 }

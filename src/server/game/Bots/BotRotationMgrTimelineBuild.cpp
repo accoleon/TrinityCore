@@ -576,6 +576,41 @@ namespace BotRotationDetail
 
 namespace
 {
+    /// The damage \a caster takes for the members it protects with a redirect that stands (SPELL_AURA_SPLIT_DAMAGE_PCT), hit by hit, each a
+    /// share of what lands on them (\a addDamage) while the aura lasts, until the redirect ends itself. An immune caster takes none.
+    void AddHandedDamage(Player* caster, std::vector<Player*> const& members, std::function<void(Player*, std::vector<BotTimeline::PathEvent>&)> const& addDamage,
+        std::vector<BotTimeline::PathEvent>& events)
+    {
+        if (!caster->IsAlive() || caster->IsImmunedToDamage(SPELL_SCHOOL_MASK_ALL))
+            return;
+        float taken = 0.0f;
+        for (Player* const member : members)
+        {
+            if (member == caster)
+                continue;
+            for (AuraEffect const* const split : member->GetAuraEffectsByType(SPELL_AURA_SPLIT_DAMAGE_PCT))
+            {
+                if (split->GetCasterGUID() != caster->GetGUID())
+                    continue;
+                int32 const left = split->GetBase()->GetDuration();
+                float const endPct = RedirectEndPct(caster, split->GetSpellInfo());
+                std::vector<BotTimeline::PathEvent> hits;
+                addDamage(member, hits);
+                std::stable_sort(hits.begin(), hits.end(), [](BotTimeline::PathEvent const& a, BotTimeline::PathEvent const& b) { return a.Ms < b.Ms; });
+                for (BotTimeline::PathEvent const& hit : hits)
+                {
+                    if (left >= 0 && hit.Ms > uint32(left))
+                        break;
+                    float const handed = BotHealProjectMath::HandedLeft(float(caster->GetHealth()), float(caster->GetMaxHealth()), endPct, taken,
+                        hit.Amount * float(split->GetAmount()) / 100.0f);
+                    if (handed <= 0.0f)
+                        break;
+                    taken += handed;
+                    events.push_back({ hit.Ms, 0, handed, -1, 0 });
+                }
+            }
+        }
+    }
 
     /// One party's list on one map: the enemy casts in progress and predicted, the melee streams, and each member's
     /// survival projection. Built on the thread of \a anchor's map.
@@ -1042,9 +1077,11 @@ namespace
                     float landed = 0.0f;
                     if (sBotHealPredict->LandedSwingDamage(enemy->GetEntry(), difficulty, of, damageFactor, landed))
                         target.HitUnreduced = landed;
-                    target.HitUnreduced *= sBotHealPredict->LandedShare(enemy->GetEntry(), difficulty, of);
+                    target.LandedShare = sBotHealPredict->LandedShare(enemy->GetEntry(), difficulty, of);
+                    target.HitUnreduced *= target.LandedShare;
+                    target.HelplessMs = HelplessMs(victimMember);
                 }
-                target.TotalUnreduced = target.HitUnreduced;
+                target.TotalUnreduced = target.HitUnreduced * BotHealProjectMath::SwingShare(target.LandedShare, target.HelplessMs, entry.DueMs);
                 target.SumHits();
                 target.HitDamage = target.Total;
                 entry.Targets.push_back(std::move(target));
@@ -1098,18 +1135,10 @@ namespace
             }
         }
 
-        for (Player* const member : members)
+        // The damage landing on a member, hit by hit at its land time.
+        using Ev = TL::PathEvent;   // Kind: 0 damage, 1 heal, 2 shield
+        auto const addDamage = [&](Player* member, std::vector<Ev>& events)
         {
-            TL::Member projection;
-            projection.Guid = member->GetGUID();
-            projection.Name = member->GetName();
-            projection.Health = member->GetHealth();
-            projection.MaxHealth = std::max<uint64>(1, member->GetMaxHealth());
-            projection.Passing = BotTakenDamage::PassingAuras(member);
-
-            // The damage landing on the member, hit by hit at its land time.
-            using Ev = TL::PathEvent;   // Kind: 0 damage, 1 heal, 2 shield
-            std::vector<Ev> events;
             for (uint32 i = 0; i < list->Entries.size(); ++i)
             {
                 TL::Entry const& entry = list->Entries[i];
@@ -1123,7 +1152,7 @@ namespace
                         if (!entry.InRange || target.HitDamage <= 0.0f)
                             continue;
                         for (uint32 at = entry.DueMs; at <= survivalMs && at < entry.EndMs; at += std::max<uint32>(1, entry.IntervalMs))
-                            events.push_back({ at, 0, target.HitUnreduced * target.Taken.At(at), int32(i), t });
+                            events.push_back({ at, 0, target.SwingAt(at), int32(i), t });
                     }
                     else if (!periodicCounting)
                     {
@@ -1176,6 +1205,21 @@ namespace
                         events.push_back({ tick.LastMs, 0, tick.LastTick(), entryIndex, targetIndex });
                 }
             }
+        };
+
+        for (Player* const member : members)
+        {
+            TL::Member projection;
+            projection.Guid = member->GetGUID();
+            projection.Name = member->GetName();
+            projection.Health = member->GetHealth();
+            projection.MaxHealth = std::max<uint64>(1, member->GetMaxHealth());
+            projection.Passing = BotTakenDamage::PassingAuras(member);
+
+            // What the redirects the member put on others (Blessing of Sacrifice) hand it comes before its own hits of the same moment.
+            std::vector<Ev> events;
+            AddHandedDamage(member, members, addDamage, events);
+            addDamage(member, events);
 
             auto const addPart = [&](char const* kind, std::string const& healer, uint32 spell, std::string const& name, float amount, uint32 at, uint32 ticks)
             {

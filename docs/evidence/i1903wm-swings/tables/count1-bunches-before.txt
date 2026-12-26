@@ -1,0 +1,30 @@
+logs: keys 20 seconds 11113 creatures 9.2 swings a creature and second 0.418
+   w50: mean 1.99 p90 4 p99 9 max 18 | seconds with >=5 5.80 % >=7 2.48 % >=9 1.18 %; per creature 0.217
+   w100: mean 2.23 p90 4 p99 9 max 19 | seconds with >=5 7.68 % >=7 3.02 % >=9 1.38 %; per creature 0.243
+   w250: mean 2.80 p90 5 p99 10 max 19 | seconds with >=5 15.31 % >=7 4.95 % >=9 1.96 %; per creature 0.305
+   gap: p90 0.65 p99 1.57 max 7.85 | gaps of 1 s and more a minute 9.10
+   share of health in 250 ms: median 0.112 p90 0.47 p99 1.16 max 3.14 | >=0.5 9.11 % | taken a second 0.238
+wa: keys 14 seconds 6764 creatures 9.2 swings a creature and second 0.369
+   w50: mean 1.59 p90 3 p99 6 max 17 | seconds with >=5 2.48 % >=7 0.87 % >=9 0.43 %; per creature 0.172
+   w100: mean 1.83 p90 3 p99 7 max 17 | seconds with >=5 3.56 % >=7 1.06 % >=9 0.46 %; per creature 0.197
+   w250: mean 2.40 p90 5 p99 8 max 18 | seconds with >=5 10.56 % >=7 2.47 % >=9 0.62 %; per creature 0.260
+   gap: p90 0.68 p99 1.87 max 7.52 | gaps of 1 s and more a minute 9.62
+   share of health in 250 ms: median 0.124 p90 0.36 p99 0.70 max 1.35 | >=0.5 3.36 % | taken a second 0.197
+vx: keys 14 seconds 6887 creatures 9.3 swings a creature and second 0.366
+   w50: mean 1.63 p90 3 p99 7 max 18 | seconds with >=5 2.99 % >=7 1.38 % >=9 0.68 %; per creature 0.175
+   w100: mean 1.85 p90 3 p99 8 max 18 | seconds with >=5 4.02 % >=7 1.57 % >=9 0.73 %; per creature 0.198
+   w250: mean 2.43 p90 5 p99 8 max 19 | seconds with >=5 10.99 % >=7 2.85 % >=9 0.89 %; per creature 0.260
+   gap: p90 0.69 p99 1.94 max 7.72 | gaps of 1 s and more a minute 9.91
+   share of health in 250 ms: median 0.121 p90 0.37 p99 0.68 max 1.76 | >=0.5 3.96 % | taken a second 0.196
+vn: keys 14 seconds 7147 creatures 9.2 swings a creature and second 0.366
+   w50: mean 1.62 p90 3 p99 7 max 17 | seconds with >=5 2.92 % >=7 1.19 % >=9 0.60 %; per creature 0.176
+   w100: mean 1.83 p90 3 p99 7 max 17 | seconds with >=5 4.10 % >=7 1.39 % >=9 0.64 %; per creature 0.199
+   w250: mean 2.41 p90 5 p99 9 max 18 | seconds with >=5 11.38 % >=7 3.13 % >=9 1.05 %; per creature 0.262
+   gap: p90 0.70 p99 1.94 max 7.92 | gaps of 1 s and more a minute 9.93
+   share of health in 250 ms: median 0.119 p90 0.35 p99 0.67 max 1.38 | >=0.5 3.33 % | taken a second 0.189
+ours: keys 42 seconds 20798 creatures 9.3 swings a creature and second 0.367
+   w50: mean 1.62 p90 3 p99 7 max 18 | seconds with >=5 2.80 % >=7 1.15 % >=9 0.57 %; per creature 0.174
+   w100: mean 1.84 p90 3 p99 7 max 18 | seconds with >=5 3.90 % >=7 1.34 % >=9 0.61 %; per creature 0.198
+   w250: mean 2.41 p90 5 p99 8 max 19 | seconds with >=5 10.98 % >=7 2.82 % >=9 0.86 %; per creature 0.261
+   gap: p90 0.69 p99 1.93 max 7.92 | gaps of 1 s and more a minute 9.82
+   share of health in 250 ms: median 0.121 p90 0.36 p99 0.69 max 1.76 | >=0.5 3.55 % | taken a second 0.194

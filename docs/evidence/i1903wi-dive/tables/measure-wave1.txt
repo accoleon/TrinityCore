@@ -1,0 +1,35 @@
+wi.sqlite: keys 28, cleared 22 | deaths 44 in 13 keys | falls below 25% 95, 0.962 a party minute | first pull to the second gather's end: median 225.0 s, p90 249.1 | first effigy of it: life median 12.6 s, p90 19.2, over 14 s 8
+vqa.sqlite: keys 14, cleared 14 | deaths 1 in 1 keys | falls below 25% 10, 0.246 a party minute | first pull to the second gather's end: median 174.6 s, p90 187.2 | first effigy of it: life median 12.8 s, p90 15.7, over 14 s 3
+vqb.sqlite: keys 14, cleared 14 | deaths 5 in 2 keys | falls below 25% 12, 0.288 a party minute | first pull to the second gather's end: median 177.7 s, p90 194.7 | first effigy of it: life median 9.4 s, p90 24.4, over 14 s 4
+vx.sqlite: keys 14, cleared 14 | deaths 2 in 2 keys | falls below 25% 7, 0.165 a party minute | first pull to the second gather's end: median 179.8 s, p90 193.4 | first effigy of it: life median 11.0 s, p90 13.2, over 14 s 1
+vn.sqlite: keys 14, cleared 14 | deaths 3 in 2 keys | falls below 25% 15, 0.344 a party minute | first pull to the second gather's end: median 182.6 s, p90 193.5 | first effigy of it: life median 10.5 s, p90 16.6, over 14 s 3
+older sets together: keys 56, cleared 56 | deaths 11 in 7 keys | falls below 25% 44, 0.261 a party minute | first pull to the second gather's end: median 177.2 s, p90 193.4 | first effigy of it: life median 10.6 s, p90 19.5, over 14 s 11
+p: keys with a death 0.001, falls a minute 0.000, length 0.000, effigy life 0.060
+   wc begin 7.2 end 167.2 falls 3 deaths [] effigy life 14.5
+   wf begin 7.3 end 269.2 falls 7 deaths [(66, 'Arms'), (92, 'Arms')] effigy life 13.3
+   wi begin 7.5 end None falls 12 deaths [(98, 'Holy'), (115, 'Holy'), (122, 'Elemental'), (129, 'Subtlety'), (132, 'Arms')] effigy life 14.6
+   wl begin 7.4 end 177.9 falls 0 deaths [] effigy life 7.9
+   wk begin 7.2 end 241.2 falls 1 deaths [] effigy life 8.6
+   wm begin 7.6 end 256.7 falls 7 deaths [(98, 'Arms'), (118, 'Arms')] effigy life 14.9
+   wa begin 7.3 end 213.0 falls 4 deaths [(100, 'Holy'), (102, 'Elemental'), (102, 'Arms'), (103, 'Holy'), (103, 'Blood'), (105, 'Subtlety')] effigy life 12.6
+   wj begin 7.6 end None falls 1 deaths [(139, 'Holy')] effigy life 12.0
+   wn begin 7.4 end 265.6 falls 4 deaths [(103, 'Arms')] effigy life 8.2
+   zb begin 7.5 end 212.1 falls 2 deaths [] effigy life 7.1
+   wb begin 7.6 end 218.9 falls 0 deaths [(126, 'Holy')] effigy life None
+   wd begin 7.2 end 236.7 falls 1 deaths [] effigy life 6.4
+   wh begin 7.3 end None falls 7 deaths [(130, 'Holy'), (138, 'Arms'), (138, 'Subtlety')] effigy life 10.7
+   zg begin 7.3 end 193.1 falls 2 deaths [] effigy life 12.9
+   we begin 7.3 end 202.0 falls 0 deaths [] effigy life 8.0
+   wg begin 7.6 end 177.3 falls 1 deaths [] effigy life 9.9
+   zj begin 7.1 end 243.1 falls 1 deaths [] effigy life 16.2
+   zm begin 7.3 end 161.6 falls 5 deaths [(71, 'Blood'), (77, 'Arms'), (80, 'Holy'), (85, 'Blood'), (87, 'Subtlety'), (88, 'Elemental')] effigy life None
+   zn begin 7.5 end 232.5 falls 0 deaths [] effigy life 19.2
+   zc begin 7.5 end None falls 9 deaths [] effigy life 13.3
+   zh begin 7.4 end None falls 7 deaths [(116, 'Arms'), (124, 'Blood'), (125, 'Elemental'), (125, 'Holy'), (126, 'Subtlety'), (212, 'Arms')] effigy life 15.5
+   zd begin 7.3 end 189.6 falls 1 deaths [] effigy life 7.5
+   zf begin 7.3 end 232.3 falls 1 deaths [] effigy life 13.0
+   zk begin 7.3 end 252.3 falls 4 deaths [(93, 'Elemental'), (118, 'Elemental')] effigy life 11.3
+   zi begin 7.3 end 129.6 falls 0 deaths [] effigy life None
+   za begin 7.3 end 232.6 falls 5 deaths [(98, 'Arms'), (102, 'Arms'), (136, 'Blood'), (140, 'Elemental'), (141, 'Holy'), (143, 'Subtlety')] effigy life 21.5
+   ze begin 7.5 end None falls 7 deaths [(94, 'Holy'), (101, 'Arms'), (120, 'Subtlety')] effigy life 22.3
+   zl begin 7.3 end 247.9 falls 3 deaths [] effigy life 5.6

@@ -43,6 +43,7 @@
 #include <cmath>
 #include <limits>
 #include <optional>
+#include <span>
 #include <unordered_map>
 #include <vector>
 
@@ -249,7 +250,7 @@ bool PathGenerator::CalculatePath(float srcX, float srcY, float srcZ, float dest
         RetryAcrossLiquid(start, dest);
     };
     build();
-    // A corridor kept from the previous search (BuildPolyPath's prefix reuse: the mover's poly is on it) was
+    // A corridor kept from the previous search (BuildPolyPath: both ends are on it) was
     // never searched with the door cost toward this end, and a door it crosses (into a cell the previous end lay in)
     // cuts this path at the mover's feet, and every later search keeps the same prefix: the corridor is searched anew.
     if (_corridorReused && _filter.HasDoors() && PathCrossesClosedDoor())
@@ -876,146 +877,21 @@ void PathGenerator::BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 con
         return;
     }
 
-    // look for startPoly/endPoly in current path
-    /// @todo we can merge it with getPathPolyByPosition() loop
-    bool startPolyFound = false;
-    bool endPolyFound = false;
-    uint32 pathStartIndex = 0;
-    uint32 pathEndIndex = 0;
-
-    if (_polyLength)
+    // The older corridor is kept only while both ends stand on it: a part of the shortest corridor is the shortest one between its ends.
+    // An end that left it is searched for from the start. A search from the middle of the old corridor keeps the way to where
+    // the end stood, and a mover that chases walks there first, or back and forth where the joined corridor crosses a polygon twice.
+    PathSearchRules::Kept const kept = PathSearchRules::KeptCorridor(std::span<dtPolyRef const>(_pathPolyRefs, _polyLength), startPoly, endPoly);
+    if (kept.Count)
     {
-        for (; pathStartIndex < _polyLength; ++pathStartIndex)
-        {
-            // here to catch few bugs
-            if (_pathPolyRefs[pathStartIndex] == INVALID_POLYREF)
-            {
-                TC_LOG_ERROR("maps.mmaps", "Invalid poly ref in BuildPolyPath. _polyLength: {}, pathStartIndex: {},"
-                                     " startPos: {}, endPos: {}, mapid: {}",
-                                     _polyLength, pathStartIndex, startPos.toString(), endPos.toString(),
-                                     _source->GetMapId());
-
-                break;
-            }
-
-            if (_pathPolyRefs[pathStartIndex] == startPoly)
-            {
-                startPolyFound = true;
-                break;
-            }
-        }
-
-        for (pathEndIndex = _polyLength-1; pathEndIndex > pathStartIndex; --pathEndIndex)
-            if (_pathPolyRefs[pathEndIndex] == endPoly)
-            {
-                endPolyFound = true;
-                break;
-            }
-    }
-
-    if (startPolyFound && endPolyFound)
-    {
-        TC_LOG_DEBUG("maps.mmaps", "++ BuildPolyPath :: (startPolyFound && endPolyFound)");
+        TC_LOG_DEBUG("maps.mmaps", "++ BuildPolyPath :: the older corridor holds both ends");
         _corridorReused = true;
 
-        // we moved along the path and the target did not move out of our old poly-path
-        // our path is a simple subpath case, we have all the data we need
-        // just "cut" it out
-
-        _polyLength = pathEndIndex - pathStartIndex + 1;
-        memmove(_pathPolyRefs, _pathPolyRefs + pathStartIndex, _polyLength * sizeof(dtPolyRef));
-    }
-    else if (startPolyFound && !endPolyFound)
-    {
-        TC_LOG_DEBUG("maps.mmaps", "++ BuildPolyPath :: (startPolyFound && !endPolyFound)");
-        _corridorReused = true;
-
-        // we are moving on the old path but target moved out
-        // so we have atleast part of poly-path ready
-
-        _polyLength -= pathStartIndex;
-
-        // try to adjust the suffix of the path instead of recalculating entire length
-        // at given interval the target cannot get too far from its last location
-        // thus we have less poly to cover
-        // sub-path of optimal path is optimal
-
-        // take ~80% of the original length
-        /// @todo play with the values here
-        uint32 prefixPolyLength = uint32(_polyLength * 0.8f + 0.5f);
-        memmove(_pathPolyRefs, _pathPolyRefs+pathStartIndex, prefixPolyLength * sizeof(dtPolyRef));
-
-        dtPolyRef suffixStartPoly = _pathPolyRefs[prefixPolyLength-1];
-
-        // we need any point on our suffix start poly to generate poly-path, so we need last poly in prefix data
-        float suffixEndPoint[VERTEX_SIZE];
-        if (dtStatusFailed(_navMeshQuery->closestPointOnPoly(suffixStartPoly, endPoint, suffixEndPoint, nullptr)))
-        {
-            // we can hit offmesh connection as last poly - closestPointOnPoly() don't like that
-            // try to recover by using prev polyref
-            --prefixPolyLength;
-            suffixStartPoly = _pathPolyRefs[prefixPolyLength-1];
-            if (dtStatusFailed(_navMeshQuery->closestPointOnPoly(suffixStartPoly, endPoint, suffixEndPoint, nullptr)))
-            {
-                // suffixStartPoly is still invalid, error state
-                BuildShortcut();
-                _type = PATHFIND_NOPATH;
-                return;
-            }
-        }
-
-        // generate suffix
-        uint32 suffixPolyLength = 0;
-
-        dtStatus dtResult;
-        if (_useRaycast)
-        {
-            TC_LOG_ERROR("maps.mmaps", "PathGenerator::BuildPolyPath() called with _useRaycast with a previous path for unit {}", _source->GetGUID().ToString());
-            BuildShortcut();
-            _type = PATHFIND_NOPATH;
-            return;
-        }
-        else
-        {
-            dtResult = _navMeshQuery->findPath(
-                            suffixStartPoly,    // start polygon
-                            endPoly,            // end polygon
-                            suffixEndPoint,     // start position
-                            endPoint,           // end position
-                            &_filter,            // polygon search filter
-                            _pathPolyRefs + prefixPolyLength - 1,    // [out] path
-                            (int*)&suffixPolyLength,
-                            MAX_PATH_LENGTH - prefixPolyLength);   // max number of polygons in output path
-            // A partial door-cost suffix that met a closed door is searched again without the door cost; a door-cost
-            // search that ran out of nodes is counted (BotPerf path_door_out_of_nodes; acted = the plain corridor replaced it).
-            bool const outOfNodes = _filter.HasDoors() && (dtResult & DT_OUT_OF_NODES);
-            bool const replaced = NeedsPlainResearch(dtResult, suffixPolyLength)
-                && PlainResearch(suffixStartPoly, endPoly, suffixEndPoint, endPoint, _pathPolyRefs + prefixPolyLength - 1, suffixPolyLength,
-                    MAX_PATH_LENGTH - prefixPolyLength, dtResult);
-            if (outOfNodes)
-                BotPerf::CountCall(BotPerf::Id::PathDoorOutOfNodes, replaced);
-        }
-
-        if (!suffixPolyLength || dtStatusFailed(dtResult))
-        {
-            // this is probably an error state, but we'll leave it
-            // and hopefully recover on the next Update
-            // we still need to copy our preffix
-            TC_LOG_ERROR("maps.mmaps", "Path Build failed\n{}", _source->GetDebugInfo());
-        }
-
-        TC_LOG_DEBUG("maps.mmaps", "++  m_polyLength={} prefixPolyLength={} suffixPolyLength={}", _polyLength, prefixPolyLength, suffixPolyLength);
-
-        // new path = prefix + suffix - overlap
-        _polyLength = prefixPolyLength + suffixPolyLength - 1;
+        _polyLength = uint32(kept.Count);
+        memmove(_pathPolyRefs, _pathPolyRefs + kept.First, _polyLength * sizeof(dtPolyRef));
     }
     else
     {
-        TC_LOG_DEBUG("maps.mmaps", "++ BuildPolyPath :: (!startPolyFound && !endPolyFound)");
-
-        // either we have no path at all -> first run
-        // or something went really wrong -> we aren't moving along the path to the target
-        // just generate new path
+        TC_LOG_DEBUG("maps.mmaps", "++ BuildPolyPath :: new search");
 
         // free and invalidate old path data
         Clear();

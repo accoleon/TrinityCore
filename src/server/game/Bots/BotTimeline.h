@@ -22,6 +22,7 @@
 #include "BotTakenCurve.h"
 #include "Define.h"
 #include "ObjectGuid.h"
+#include <algorithm>
 #include <atomic>
 #include <cmath>
 #include <functional>
@@ -96,6 +97,8 @@ public:
         float StrikeUnreduced = 0.0f;   // the first hit of several when the cast strikes before it ticks (0: every hit is the same)
         float Hits = 1.0f;              // hits per cast
         uint32 DurationMs = 0;          // from the first hit to the end of the last tick's period
+        float LandedShare = 1.0f;       // a melee stream: the share of its swings that land on the member, counted in HitUnreduced ...
+        uint32 HelplessMs = 0;          // ... and the time from the build on in which the member can avoid none of them
         bool Halved = false;            // a party interrupt is ready for it
         bool Learned = false;           // HitDamage is the learned per-hit average
         bool LearnedCast = false;       // Total is the learned per-cast average
@@ -104,6 +107,18 @@ public:
         bool OnAura = false;            // a channel in progress whose ticks are already the member's aura (counted from the aura)
         uint32 LeaveMs = 0;             // ms the member needs to walk out of the cast's cone; 0: no cone, or it cannot walk
 
+        /// A melee stream's swing \a ms after the build.
+        float SwingAt(uint32 ms) const { return HitUnreduced * BotHealProjectMath::SwingShare(LandedShare, HelplessMs, ms) * Taken.At(ms); }
+        /// The mean of \a count swings, the first \a firstMs after the build and one each \a intervalMs; a broken count weighs its last by the part.
+        float SwingMean(uint32 firstMs, uint32 intervalMs, float count) const
+        {
+            if (!HelplessMs || count <= 1.0f)
+                return HelplessMs ? SwingAt(firstMs) : HitUnreduced * Taken.Mean(firstMs, intervalMs, count);
+            float sum = 0.0f, left = count;
+            for (uint32 at = firstMs; left > 0.0f; at += intervalMs, left -= 1.0f)
+                sum += SwingAt(at) * std::min(1.0f, left);
+            return sum / count;
+        }
         uint32 HitCount() const { return Hits < 1.5f ? 1 : uint32(std::lround(Hits)); }
         uint32 HitIntervalMs() const { return DurationMs / HitCount(); }
         /// The \a k-th hit of the cast (`Total` is their sum), with the reductions that stand as it is taken.

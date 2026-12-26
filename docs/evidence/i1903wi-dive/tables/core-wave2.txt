@@ -1,0 +1,12 @@
+logs +18 and above: parties 20, deaths to second 230: 0
+   Feast: members struck a cast 5 (mean 4.8), again after 25.5/26.7/27.9 s, casts a party 3.0, hits a member 5 (mean 4.9), interval 1.00 s, hit before reductions 24.4% of maximum, taken 18.3% (p90 25%)
+   Dive: a party 12.5, hits 11 (mean 9.9), interval 1.00 s, before reductions 20.6%, taken 16.7% (p90 23%), at tank 0% healer 26% dps 74%; bleeding at once: mean 1.41, seconds a party with 2 25, 3+ 4
+   both: a member (no tank) under a Feast bleeds from a Dive too 17% (ticks both 0.52 a Feast), a party 1.9 | largest loss to the two in 6 s, share of maximum: median 128% p75 150% p90 165% max 234%
+logs +20 to +22: parties 9, deaths to second 230: 0
+   Feast: members struck a cast 5 (mean 5.0), again after 25.5/26.7/27.9 s, casts a party 2.8, hits a member 5 (mean 4.9), interval 1.00 s, hit before reductions 22.5% of maximum, taken 16.9% (p90 21%)
+   Dive: a party 15.1, hits 11 (mean 10.0), interval 1.00 s, before reductions 20.1%, taken 16.5% (p90 19%), at tank 1% healer 26% dps 74%; bleeding at once: mean 1.44, seconds a party with 2 31, 3+ 5
+   both: a member (no tank) under a Feast bleeds from a Dive too 23% (ticks both 0.69 a Feast), a party 2.6 | largest loss to the two in 6 s, share of maximum: median 122% p75 133% p90 145% max 190%
+wj: parties 28, deaths to second 230: 2
+   Feast: members struck a cast 4 (mean 4.3), again after 25.8/26.8/27.7 s, casts a party 3.3, hits a member 5 (mean 4.8), interval 1.00 s, hit before reductions 14.4% of maximum, taken 14.4% (p90 19%)
+   Dive: a party 11.5, hits 11 (mean 10.0), interval 1.00 s, before reductions 15.4%, taken 15.4% (p90 19%), at tank 0% healer 22% dps 78%; bleeding at once: mean 1.30, seconds a party with 2 20, 3+ 2
+   both: a member (no tank) under a Feast bleeds from a Dive too 26% (ticks both 0.95 a Feast), a party 3.1 | largest loss to the two in 6 s, share of maximum: median 119% p75 145% p90 167% max 235%

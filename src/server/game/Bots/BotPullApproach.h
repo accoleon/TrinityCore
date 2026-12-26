@@ -198,6 +198,9 @@ namespace BotPullApproach
     /// which then fights it short of the place.
     constexpr float PLACE_DRAW_YD = 12.0f;
     constexpr bool AwaitsPlace(bool placed, bool own, float placeYd) { return placed && own && placeYd > PLACE_DRAW_YD; }
+    /// Whether the puller's rotation leaves a creature of that pack alone on the way: its strike would draw the pack as the leg's own does. Once
+    /// the creature fights (\a fights) or the draw is over (\a drawing) nothing is left to wait for.
+    constexpr bool StrikeAwaitsPlace(bool drawing, bool fights, bool awaitsPlace) { return drawing && !fights && awaitsPlace; }
     /// Whether a creature of a later leg that stands in the puller's reach is drawn ahead of its turn. One that plants a creature where it fights
     /// (\a summons, its first \a summonSec after it was drawn, 0: not known) only when the puller stands before that (\a standSec): drawn
     /// sooner it plants it on the way, out of the party's reach at the stand.

@@ -207,10 +207,12 @@ namespace BotTargetPlan
     /// Whether an enemy is none for a dealer while the pack at the tank goes first (\a packFirst, `BotBurstOrders::PackFirst`): it stands off from that pack,
     /// and the dealer does not strike it from a ranged place of its own that the pack is out of reach of (\a packInReach: its area strikes take the pack
     /// from there, and the one creature that stands off alone). A prison is always one, and so is the caster an \a escort is already on its way
-    /// to: turned back half way it has struck neither, and the caster stands off until the tank has left.
-    constexpr bool LeavesPack(bool packFirst, bool offPack, bool ranged, bool fromSpot, bool prison, bool escort = false, bool packInReach = false)
+    /// to: turned back half way it has struck neither, and the caster stands off until the tank has left. One whose repeated cast lowers the
+    /// party's maximum health (\a weakens) stays one for a ranged dealer that strikes it from its place, with the pack in its reach too.
+    constexpr bool LeavesPack(bool packFirst, bool offPack, bool ranged, bool fromSpot, bool prison, bool escort = false, bool packInReach = false,
+        bool weakens = false)
     {
-        return packFirst && offPack && !prison && !escort && !(ranged && fromSpot && !packInReach);
+        return packFirst && offPack && !prison && !escort && !(ranged && fromSpot && (weakens || !packInReach));
     }
 
     /// Whether a summoned creature that stands off alone while the pack stands at the tank is left alone: nobody has more than one target there. One whose

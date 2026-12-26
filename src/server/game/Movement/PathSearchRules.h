@@ -21,6 +21,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <span>
 #include <unordered_set>
 #include <vector>
 
@@ -51,6 +52,24 @@ namespace PathSearchRules
     inline float LeastWayYd(Box const& box, Spot from, Spot to)
     {
         return YardsTo(box, from) + YardsTo(box, to);
+    }
+
+    /// A part of an older corridor: \a Count polygons from \a First on, none when \a Count is 0.
+    struct Kept
+    {
+        std::size_t First = 0;
+        std::size_t Count = 0;
+    };
+
+    /// The part of an older corridor that leads from \a start to \a end. None when one of them is not on it, or the end lies before the start.
+    template <typename Poly>
+    constexpr Kept KeptCorridor(std::span<Poly const> corridor, Poly start, Poly end)
+    {
+        auto const from = std::find(corridor.begin(), corridor.end(), start);
+        auto const to = std::find(from, corridor.end(), end);
+        if (to == corridor.end())
+            return {};
+        return { std::size_t(from - corridor.begin()), std::size_t(to - from) + 1 };
     }
 
     /// Whether a second search, which differs from the first only in what it does with liquid polygons, can answer otherwise: the first

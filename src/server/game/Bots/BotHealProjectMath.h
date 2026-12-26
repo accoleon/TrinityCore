@@ -230,6 +230,20 @@ namespace BotHealProjectMath
         return distance > radius || speed <= 0.0f ? 0 : LEAVE_REACTION_MS + uint32((radius - distance + LEAVE_CLEAR_YD) / speed * 1000.0f);
     }
 
+    /// What a swing due in \a ms takes of the average one of a stream whose average counts the avoided ones (\a landedShare of them land): a
+    /// victim that cannot dodge, parry or block for \a helplessMs more takes every swing of that time whole.
+    inline float SwingShare(float landedShare, uint32 helplessMs, uint32 ms)
+    {
+        return ms < helplessMs && landedShare > 0.0f ? 1.0f / landedShare : 1.0f;
+    }
+
+    /// The part of \a handed damage a redirect still hands its caster, which has taken \a taken of it: the redirect ends before it takes
+    /// the caster from \a health below \a endPct percent of \a maxHealth.
+    inline float HandedLeft(float health, float maxHealth, float endPct, float taken, float handed)
+    {
+        return health - taken - handed < maxHealth * endPct / 100.0f ? 0.0f : handed;
+    }
+
     /// The \a k-th of a cast's \a hits, which deal \a total together: a first hit of \a strike (0: every hit is the same), then
     /// equal shares of what is left.
     inline float HitOfCast(float total, float strike, uint32 hits, uint32 k)

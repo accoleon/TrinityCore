@@ -129,6 +129,16 @@ TEST_CASE("Area reach: an orb's way is tested to its end", "[botareareach]")
     CHECK(tested(5.0f, 0.0f).empty());
 }
 
+TEST_CASE("Area reach: a wave through the target strikes what stands in its line, not beside or behind the caster", "[botareareach]")
+{
+    using BotAreaReach::LineReaches;
+    CHECK(LineReaches(2.5f, 0.0f, 9.0f, 1.0f, 1.0f));
+    CHECK(LineReaches(2.5f, 30.0f, 8.9f, 1.0f, 1.0f));          // 4.45 yd beside the line, its body reaches in
+    CHECK_FALSE(LineReaches(2.5f, 40.0f, 8.9f, 1.0f, 1.0f));
+    CHECK_FALSE(LineReaches(2.5f, 180.0f, 6.0f, 1.0f, 1.0f));   // behind the caster
+    CHECK(LineReaches(2.5f, 180.0f, 1.5f, 1.0f, 1.0f));         // against its body
+}
+
 TEST_CASE("Area reach: a patrol's walk is looked at for as long as the area strikes", "[botareareach]")
 {
     CHECK(BotAreaReach::ProcLookSec(true, 6.0f) == BotAreaReach::PROC_LOOK_SEC);

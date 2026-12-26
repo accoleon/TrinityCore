@@ -341,7 +341,7 @@ class TC_GAME_API PathGenerator
             uint32& polyCount, uint32 maxPolys, dtStatus& status);
         // Whether the door-cost corridor of this findPath result needs the plain re-search (PlainResearch).
         bool NeedsPlainResearch(dtStatus status, uint32 polyCount) const;
-        bool _corridorReused = false;       // the last BuildPolyPath kept part of the previous corridor (the start poly was on it)
+        bool _corridorReused = false;       // the last BuildPolyPath kept part of the previous corridor (both ends were on it)
         bool _builtFromNothing = false;     // the last BuildPolyPath started without an older corridor
         bool _plainSearched = false;        // the last BuildPolyPath ran the plain re-search (PlainPathDoor is not run again)
         GameObject const* _plainDoor = nullptr; // the closed door the re-search's corridor crosses when it did not reach (PlainPathDoor's answer)
