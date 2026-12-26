@@ -151,6 +151,10 @@ TEST_CASE("BotPullChainRules: the wait point is kept near the tank and looked at
     REQUIRE_FALSE(WaitsAtStop(true, true));
     REQUIRE(AddsTrailPoint(3.0f));
     REQUIRE_FALSE(AddsTrailPoint(2.9f));
+    // A dash of 16 yd over open floor is filled, a step is not, nor a leap over what the walk goes round.
+    REQUIRE(FillsTrail(16.0f, 17.0f));
+    REQUIRE_FALSE(FillsTrail(4.0f, 4.0f));
+    REQUIRE_FALSE(FillsTrail(16.0f, 40.0f));
     REQUIRE(PicksWait(0, 0));
     REQUIRE_FALSE(PicksWait(1, 499));
     REQUIRE(PicksWait(1, 500));

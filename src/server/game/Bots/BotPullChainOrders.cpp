@@ -650,6 +650,30 @@ bool BotPullChainOrders::PointClear(Player* bot, Run const& run, float x, float 
     return false;
 }
 
+namespace
+{
+    /// The trail's points over a dash of \a tank from its last point to where it stands (`Rules::FillsTrail`).
+    void FillTrail(Player* tank, std::vector<Position>& trail)
+    {
+        float const straightYd = tank->GetExactDist2d(trail.back());
+        Movement::PointsArray points;
+        if (!Rules::FillsTrail(straightYd, straightYd)
+            || !BotSteer::WalkedPath(tank, trail.back().GetPositionX(), trail.back().GetPositionY(), trail.back().GetPositionZ(), points) || points.size() < 2)
+            return;
+        std::vector<BotWayRules::Step> way;
+        for (G3D::Vector3 const& p : points)
+            way.push_back({ p.x, p.y, p.z });
+        float const wayYd = BotWayRules::LengthOf(way);
+        if (!Rules::FillsTrail(straightYd, wayYd))
+            return;
+        for (float yd = wayYd - Rules::TRAIL_STEP_YD; yd >= Rules::TRAIL_STEP_YD; yd -= Rules::TRAIL_STEP_YD)
+        {
+            BotWayRules::Step const at = BotWayRules::AlongWay(way, yd);
+            trail.emplace_back(at.X, at.Y, at.Z);
+        }
+    }
+}
+
 void BotPullChainOrders::TrailStep(Player* bot, Run& run, uint32 now)
 {
     std::vector<Position>& trail = run.Chain.ChainTrail;
@@ -661,7 +685,10 @@ void BotPullChainOrders::TrailStep(Player* bot, Run& run, uint32 now)
         run.Chain.ChainWaitMs = 0;
     }
     if (!bot->HasUnitState(UNIT_STATE_JUMPING) && Rules::AddsTrailPoint(bot->GetExactDist2d(trail.back())))
+    {
+        FillTrail(bot, trail);
         trail.emplace_back(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+    }
 
     if (!Rules::PicksWait(run.Chain.ChainWaitMs, getMSTimeDiff(run.Chain.ChainWaitMs, now)))
         return;

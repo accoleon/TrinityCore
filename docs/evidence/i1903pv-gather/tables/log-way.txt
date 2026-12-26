@@ -1,0 +1,105 @@
+213043 [{'timestamp': 20893663, 'type': 'damage', 'sourceID': 821, 'targetID': 234, 'targetInstance': 6, 'abilityGameID': 121253, 'fight': 18, 'buffs': '383697.383785.432502.451508.1235057.1294727.', 'hitType': 1, 'amount': 9540, 'mitigated': 4088, 'unmitigatedAmount': 13628, 'isAoE': True, 'resourceActor': 2, 'classResources': [{'amount': 0, 'max': 0, 'type': 1}], 'hitPoints': 18554852, 'maxHitPoints': 18564392, 'attackPower': 0, 'spellPower': 0, 'armor': 1470, 'absorb': 0, 'x': 500222, 'y': 427579, 'facing': -778, 'mapID': 2514, 'versatility': 0, 'avoidance': 0, 'itemLevel': 90, 'sourceMarker': 6}, {'timestamp': 20893663, 'type': 'damage', 'sourceID': 821, 'targetID': 234, 'targetInstance': 3, 'abilityGameID': 121253, 'fight': 18, 'buffs': '383697.383785.432502.451508.1235057.1294727.', 'hitType': 1, 'amount': 21969, 'mitigated': 9415, 'unmitigatedAmount': 31384, 'isAoE': True, 'resourceActor': 2, 'classResources': [{'amount': 0, 'max': 0, 'type': 1}], 'hitPoints': 18542423, 'maxHitPoints': 18564392, 'attackPower': 0, 'spellPower': 0, 'armor': 1470, 'absorb': 0, 'x': 500279, 'y': 427204, 'facing': -530, 'mapID': 2514, 'versatility': 0, 'avoidance': 0, 'itemLevel': 90, 'sourceMarker': 6}]
+8 no tank
+9 no tank
+10 no tank
+11 no tank
+ 12 tank(4981,4322) hp100 in8 0 in15 0 seen 0 engaged-ever 0 | HPal 17 Arc 21 Sub 14 Demo 19 | 
+ 13 tank(4990,4315) hp100 in8 0 in15 0 seen 0 engaged-ever 0 | HPal 23 Arc 20 Sub 21 Demo 19 | 
+ 14 tank(4994,4313) hp100 in8 0 in15 0 seen 0 engaged-ever 0 | HPal 25 Arc 20 Sub 23 Demo 21 | 
+ 15 tank(5000,4294) hp100 in8 0 in15 0 seen 2 engaged-ever 0 | HPal 42 Arc 36 Sub 26 Demo 40 | 
+ 16 tank(5000,4289) hp100 in8 0 in15 1 seen 2 engaged-ever 0 | HPal 30 Arc 29 Sub 23 Demo 39 | 
+ 17 tank(5002,4292) hp100 in8 0 in15 0 seen 3 engaged-ever 2 | HPal 28 Arc 27 Sub 23 Demo 37 | 
+ 18 tank(5008,4319) hp100 in8 0 in15 0 seen 3 engaged-ever 2 | HPal 16 Arc 19 Sub 33 Demo 24 | 
+ 19 tank(5013,4326) hp100 in8 0 in15 1 seen 2 engaged-ever 3 | HPal 12 Arc 18 Sub 32 Demo 22 | 
+ 20 tank(5020,4328) hp100 in8 1 in15 3 seen 3 engaged-ever 3 | HPal 8 Arc 21 Sub 24 Demo 11 | Brew 0.1
+ 21 tank(5024,4327) hp100 in8 2 in15 3 seen 3 engaged-ever 4 | HPal 11 Arc 24 Sub 27 Demo 15 | Brew 0.1
+ 22 tank(5029,4322) hp88 in8 2 in15 3 seen 3 engaged-ever 4 | HPal 3 Arc 29 Sub 14 Demo 20 | Sub 0.2
+ 23 tank(5048,4321) hp79 in8 0 in15 1 seen 5 engaged-ever 4 | HPal 22 Arc 26 Sub 18 Demo 14 | 
+ 24 tank(5054,4321) hp93 in8 1 in15 1 seen 5 engaged-ever 4 | HPal 17 Arc 31 Sub 24 Demo 19 | Brew 0.2
+ 25 tank(5064,4318) hp90 in8 2 in15 2 seen 4 engaged-ever 6 | HPal 9 Arc 42 Sub 20 Demo 10 | 
+ 26 tank(5077,4318) hp100 in8 1 in15 2 seen 4 engaged-ever 6 | HPal 11 Arc 42 Sub 30 Demo 11 | 
+ 27 tank(5088,4322) hp100 in8 0 in15 1 seen 6 engaged-ever 6 | HPal 8 Arc 46 Sub 15 Demo 16 | 
+ 28 tank(5099,4323) hp100 in8 0 in15 0 seen 11 engaged-ever 6 | HPal 12 Arc 46 Sub 26 Demo 15 | 
+ 29 tank(5110,4320) hp100 in8 3 in15 5 seen 11 engaged-ever 6 | HPal 23 Arc 55 Sub 16 Demo 26 | Brew 0.2
+ 30 tank(5119,4318) hp78 in8 5 in15 5 seen 11 engaged-ever 11 | HPal 32 Arc 50 Sub 24 Demo 35 | Brew 0.2
+ 31 tank(5136,4312) hp77 in8 0 in15 3 seen 11 engaged-ever 11 | HPal 28 Arc 53 Sub 32 | 
+ 32 tank(5150,4308) hp76 in8 0 in15 0 seen 12 engaged-ever 11 | HPal 42 Arc 56 Sub 24 Demo 41 | Sub 0.1
+ 33 tank(5158,4309) hp72 in8 0 in15 2 seen 13 engaged-ever 11 | HPal 49 Arc 49 Sub 21 Demo 48 | Sub 0.3
+ 34 tank(5165,4309) hp72 in8 2 in15 3 seen 13 engaged-ever 13 | HPal 54 Arc 46 Sub 28 Demo 55 | Brew 0.2 Sub 0.1
+ 35 tank(5171,4308) hp78 in8 3 in15 3 seen 11 engaged-ever 14 | HPal 42 Arc 48 Sub 26 Demo 61 | 
+ 36 tank(5174,4307) hp77 in8 3 in15 3 seen 11 engaged-ever 14 | HPal 34 Arc 44 Sub 22 Demo 51 | 
+ 37 tank(5156,4304) hp59 in8 5 in15 7 seen 11 engaged-ever 14 | HPal 11 Arc 27 Sub 7 Demo 22 | 
+ 38 tank(5139,4303) hp60 in8 5 in15 7 seen 13 engaged-ever 14 | HPal 18 Arc 24 Sub 14 Demo 19 | HPal 0.1
+ 39 tank(5136,4305) hp49 in8 10 in15 12 seen 15 engaged-ever 14 | HPal 17 Arc 21 Sub 7 Demo 12 | Sub 0.1
+ 40 tank(5140,4302) hp46 in8 7 in15 15 seen 15 engaged-ever 15 | HPal 16 Arc 20 Sub 0 Demo 13 | Sub 0.1 Brew 0.4
+ 41 tank(5141,4300) hp55 in8 9 in15 14 seen 15 engaged-ever 15 | HPal 17 Arc 21 Sub 2 Demo 16 | Brew 0.2 HPal 0.2
+ 42 tank(5141,4299) hp100 in8 13 in15 14 seen 15 engaged-ever 15 | HPal 18 Arc 22 Sub 4 Demo 14 | Brew 0.5 Demo 0.1 Arc 1.6 Sub 0.1
+ 43 tank(5143,4299) hp100 in8 15 in15 16 seen 16 engaged-ever 15 | HPal 9 Arc 19 Sub 6 Demo 16 | Arc 0.7 Brew 2.0 Demo 0.3
+ 44 tank(5143,4299) hp100 in8 15 in15 16 seen 16 engaged-ever 15 | HPal 9 Arc 18 Sub 4 Demo 14 | Demo 0.4 Sub 8.8 Arc 1.6 Brew 0.1 HPal 0.1
+ 45 tank(5146,4300) hp92 in8 15 in15 16 seen 16 engaged-ever 16 | HPal 7 Arc 15 Sub 4 Demo 16 | Sub 0.8 Arc 2.5 Brew 0.9 Demo 0.6
+ 46 tank(5143,4298) hp94 in8 15 in15 16 seen 16 engaged-ever 16 | HPal 8 Arc 18 Sub 4 Demo 15 | Sub 5.5 Arc 2.6 HPal 0.6 Brew 0.1 Demo 0.5
+ 47 tank(5131,4296) hp92 in8 2 in15 16 seen 16 engaged-ever 16 | HPal 15 Arc 30 Sub 15 Demo 4 | Sub 1.1 Brew 0.6 Demo 1.0 HPal 0.1 Arc 1.2
+ 48 tank(5131,4297) hp87 in8 12 in15 16 seen 16 engaged-ever 16 | HPal 6 Arc 27 Sub 13 Demo 5 | Sub 2.9 Brew 0.6 Demo 0.5 HPal 1.0 Arc 4.3
+ 49 tank(5131,4297) hp68 in8 15 in15 16 seen 16 engaged-ever 16 | HPal 4 Arc 23 Sub 10 Demo 6 | Sub 1.2 Demo 1.0 Arc 0.5 Brew 0.5 HPal 0.1
+ 50 tank(5132,4297) hp93 in8 15 in15 16 seen 16 engaged-ever 16 | HPal 6 Arc 21 Sub 7 Demo 7 | HPal 0.1 Sub 3.0 Brew 0.3 Demo 1.1 Arc 0.2
+ 51 tank(5133,4297) hp99 in8 15 in15 16 seen 16 engaged-ever 16 | HPal 7 Arc 18 Sub 5 Demo 11 | Demo 0.8 Sub 1.3 Brew 0.6 Arc 0.9
+ 52 tank(5133,4297) hp85 in8 15 in15 16 seen 16 engaged-ever 16 | HPal 8 Arc 17 Sub 3 Demo 11 | Arc 0.2 Demo 0.9 Brew 0.9 Sub 0.7
+ 53 tank(5134,4296) hp100 in8 16 in15 16 seen 16 engaged-ever 16 | HPal 10 Arc 16 Sub 3 Demo 13 | Sub 3.9 Brew 0.2 Demo 1.1 Arc 0.3
+ 54 tank(5139,4293) hp73 in8 14 in15 15 seen 15 engaged-ever 16 | HPal 12 Arc 12 Sub 4 Demo 18 | Demo 1.1 Brew 0.6 Sub 1.2 HPal 0.4 Arc 0.6
+ 55 tank(5139,4293) hp74 in8 15 in15 15 seen 15 engaged-ever 16 | HPal 8 Arc 12 Sub 2 Demo 17 | Sub 4.1 Demo 3.8 HPal 1.7 Brew 0.3 Arc 2.3
+ 56 tank(5141,4293) hp76 in8 14 in15 15 seen 15 engaged-ever 16 | HPal 11 Arc 9 Sub 3 Demo 18 | Brew 0.7 Demo 1.8 Sub 2.0 Arc 1.7
+ 57 tank(5142,4292) hp91 in8 13 in15 14 seen 14 engaged-ever 16 | HPal 12 Arc 9 Sub 3 Demo 19 | Arc 1.4 Brew 0.7 HPal 0.2 Sub 1.3 Demo 1.9
+ 58 tank(5143,4293) hp74 in8 13 in15 13 seen 13 engaged-ever 16 | HPal 13 Arc 8 Sub 2 Demo 20 | Demo 2.4 Arc 0.8 Brew 0.4 Sub 4.9
+ 59 tank(5142,4292) hp100 in8 13 in15 13 seen 13 engaged-ever 16 | HPal 13 Arc 13 Sub 3 Demo 20 | Brew 0.3 Sub 1.5 Arc 0.5 Demo 1.6
+ 60 tank(5144,4292) hp76 in8 13 in15 13 seen 13 engaged-ever 16 | HPal 14 Arc 13 Sub 5 Demo 21 | Demo 1.7 Arc 0.5 Brew 0.5 Sub 0.9
+ 61 tank(5144,4292) hp77 in8 13 in15 13 seen 13 engaged-ever 16 | HPal 14 Arc 16 Sub 3 Demo 21 | Demo 1.8 Brew 1.2 Sub 1.2 HPal 0.1 Arc 0.9
+ 62 tank(5146,4294) hp72 in8 13 in15 13 seen 13 engaged-ever 16 | HPal 15 Arc 13 Sub 4 Demo 19 | Sub 1.3 Demo 2.5 HPal 0.1 Brew 0.4 Arc 1.1
+ 63 tank(5147,4294) hp99 in8 13 in15 13 seen 13 engaged-ever 16 | HPal 10 Arc 13 Sub 4 Demo 15 | HPal 0.1 Demo 1.6 Arc 1.8 Brew 0.3 Sub 0.4
+ 64 tank(5147,4294) hp65 in8 12 in15 13 seen 13 engaged-ever 16 | HPal 10 Arc 13 Sub 3 Demo 13 | Sub 0.7 Demo 1.9 Brew 0.2 Arc 0.8 HPal 0.1
+ 65 tank(5148,4294) hp100 in8 12 in15 13 seen 13 engaged-ever 16 | HPal 11 Arc 12 Sub 4 Demo 14 | Sub 1.0 Brew 0.6 Arc 0.4 Demo 2.8 HPal 0.2
+ 66 tank(5148,4295) hp92 in8 13 in15 13 seen 13 engaged-ever 16 | HPal 11 Arc 7 Sub 3 Demo 13 | Demo 0.4 Brew 0.9 Arc 3.4 Sub 0.4
+ 67 tank(5148,4297) hp77 in8 13 in15 13 seen 13 engaged-ever 16 | HPal 12 Arc 8 Sub 6 Demo 12 | Sub 0.5 Demo 2.0 Brew 0.5 Arc 1.2
+ 68 tank(5148,4299) hp56 in8 12 in15 13 seen 13 engaged-ever 16 | HPal 12 Arc 10 Sub 6 Demo 10 | Sub 0.9 Demo 1.2 Brew 0.3 Arc 1.1
+ 69 tank(5151,4309) hp43 in8 0 in15 11 seen 13 engaged-ever 16 | HPal 22 Arc 4 Sub 21 Demo 17 | Demo 0.9 Arc 0.9 Brew 0.1 Sub 0.1
+ 70 tank(5149,4303) hp100 in8 12 in15 14 seen 14 engaged-ever 16 | HPal 16 Arc 12 Sub 10 Demo 13 | Demo 0.7 Arc 0.9 Brew 0.3 HPal 0.1 Sub 0.1
+ 71 tank(5149,4302) hp100 in8 13 in15 14 seen 14 engaged-ever 16 | HPal 16 Arc 15 Sub 2 Demo 13 | Demo 1.3 Sub 0.2 Arc 0.4 Brew 0.1
+ 72 tank(5144,4313) hp97 in8 1 in15 14 seen 14 engaged-ever 17 | HPal 23 Arc 18 Sub 11 Demo 15 | Arc 0.1 HPal 0.1 Sub 0.5 Brew 0.1 Demo 0.5
+ 73 tank(5144,4318) hp94 in8 2 in15 14 seen 14 engaged-ever 17 | HPal 22 Arc 20 Sub 13 Demo 18 | Sub 5.8 Brew 0.2 Demo 1.1 Arc 1.7
+ 74 tank(5144,4318) hp85 in8 2 in15 14 seen 14 engaged-ever 17 | HPal 18 Arc 20 Sub 8 Demo 16 | Demo 1.1 Arc 0.7 Sub 0.6 Brew 0.2
+LOG in our coordinates (x=wclY, y=-wclX); distance to the tank; to the stand (4300,-5141)
+12 Brew (4322,-4981) st162 | HPal (4331,-4966) st178 | Arc (4336,-4949) st195 | Sub (4309,-4976) st165 | Demo (4345,-4948) st198
+13 Brew (4322,-4981) st162 | HPal (4331,-4966) st178 | Arc (4329,-4961) st182 | Sub (4309,-4976) st165 | Demo (4334,-4965) st179
+14 Brew (4315,-4990) st151 | HPal (4329,-4972) st172 | Arc (4323,-4972) st170 | Sub (4300,-4974) st167 | Demo (4329,-4977) st166
+15 Brew (4294,-5000) st141 | HPal (4328,-4974) st169 | Arc (4322,-4976) st166 | Sub (4300,-4974) st167 | Demo (4329,-4980) st163
+16 Brew (4289,-5000) st141 | HPal - | Arc - | Sub - | Demo -
+17 Brew (4292,-5002) st139 | HPal - | Arc - | Sub (4301,-4980) st161 | Demo -
+18 Brew (4318,-5008) st134 | HPal (4318,-4993) st149 | Arc (4316,-4990) st152 | Sub (4301,-4980) st161 | Demo (4325,-4985) st158
+19 Brew (4325,-5012) st131 | HPal (4324,-5001) st142 | Arc (4321,-4996) st147 | Sub (4307,-4988) st153 | Demo (4326,-4991) st152
+20 Brew (4327,-5017) st127 | HPal (4324,-5001) st142 | Arc (4321,-4996) st147 | Sub (4307,-4988) st153 | Demo (4326,-4991) st152
+21 Brew (4328,-5024) st121 | HPal (4326,-5012) st131 | Arc (4321,-5000) st143 | Sub (4313,-5001) st141 | Demo (4327,-5009) st135
+22 Brew (4324,-5025) st118 | HPal (4326,-5012) st131 | Arc (4321,-5000) st143 | Sub (4319,-5015) st127 | Demo (4327,-5009) st135
+23 Brew (4322,-5032) st111 | HPal (4322,-5026) st117 | Arc (4330,-5024) st121 | Sub (4319,-5015) st127 | Demo (4325,-5035) st109
+24 Brew (4321,-5050) st94 | HPal (4323,-5036) st107 | Arc (4330,-5024) st121 | Sub (4320,-5030) st113 | Demo (4325,-5035) st109
+25 Brew (4319,-5059) st84 | HPal (4323,-5050) st94 | Arc (4330,-5024) st121 | Sub (4321,-5038) st105 | Demo (4323,-5051) st93
+26 Brew (4318,-5069) st74 | HPal (4323,-5056) st88 | Arc (4325,-5028) st116 | Sub (4321,-5047) st96 | Demo (4324,-5057) st88
+27 Brew (4319,-5081) st63 | HPal (4324,-5068) st77 | Arc (4324,-5042) st102 | Sub (4317,-5074) st70 | Demo (4324,-5068) st77
+28 Brew (4323,-5092) st54 | HPal (4327,-5082) st65 | Arc (4318,-5042) st100 | Sub (4317,-5074) st70 | Demo (4324,-5072) st73
+29 Brew (4322,-5104) st43 | HPal (4326,-5088) st59 | Arc (4322,-5056) st88 | Sub (4321,-5094) st51 | Demo (4329,-5086) st62
+30 Brew (4319,-5116) st31 | HPal (4326,-5088) st59 | Arc (4325,-5070) st75 | Sub (4321,-5094) st51 | Demo (4329,-5086) st62
+31 Brew (4316,-5125) st23 | HPal - | Arc (4325,-5085) st62 | Sub (4322,-5102) st45 | Demo -
+32 Brew (4311,-5140) st11 | HPal - | Arc (4329,-5098) st52 | Sub (4322,-5110) st37 | Demo -
+33 Brew (4307,-5155) st16 | HPal (4324,-5111) st39 | Arc (4330,-5113) st41 | Sub (4314,-5132) st17 | Demo (4323,-5112) st37
+34 Brew (4309,-5161) st22 | HPal (4323,-5112) st37 | Arc (4330,-5113) st41 | Sub (4315,-5135) st16 | Demo (4323,-5112) st37
+35 Brew (4309,-5168) st28 | HPal (4318,-5130) st21 | Arc (4333,-5125) st36 | Sub (4316,-5142) st16 | Demo (4332,-5115) st41
+36 Brew (4308,-5175) st35 | HPal (4318,-5130) st21 | Arc (4329,-5136) st30 | Sub (4311,-5149) st14 | Demo (4332,-5115) st41
+37 Brew (4305,-5163) st22 | HPal (4318,-5142) st18 | Arc (4329,-5137) st29 | Sub (4312,-5156) st19 | Demo (4332,-5131) st34
+38 Brew (4303,-5145) st5 | HPal (4315,-5153) st19 | Arc (4327,-5144) st27 | Sub (4309,-5158) st19 | Demo (4322,-5141) st22
+39 Brew (4303,-5136) st6 | HPal (4314,-5151) st17 | Arc (4323,-5147) st24 | Sub (4306,-5150) st11 | Demo (4319,-5138) st19
+40 Brew (4304,-5138) st4 | HPal (4313,-5151) st17 | Arc (4316,-5152) st20 | Sub (4305,-5142) st5 | Demo (4314,-5132) st17
+41 Brew (4300,-5141) st0 | HPal (4313,-5151) st17 | Arc (4314,-5156) st20 | Sub (4301,-5139) st2 | Demo (4312,-5131) st16
+42 Brew (4299,-5141) st1 | HPal (4313,-5151) st17 | Arc (4314,-5156) st20 | Sub (4299,-5138) st3 | Demo (4311,-5131) st15
+43 Brew (4299,-5142) st2 | HPal (4311,-5148) st13 | Arc (4312,-5157) st20 | Sub (4300,-5137) st4 | Demo (4308,-5129) st14
+44 Brew (4299,-5143) st2 | HPal (4308,-5144) st8 | Arc (4307,-5160) st20 | Sub (4300,-5139) st2 | Demo (4306,-5130) st13
+45 Brew (4300,-5146) st5 | HPal (4307,-5144) st8 | Arc (4307,-5160) st20 | Sub (4303,-5145) st5 | Demo (4302,-5130) st11
+46 Brew (4299,-5146) st5 | HPal (4307,-5142) st7 | Arc (4299,-5161) st20 | Sub (4304,-5145) st5 | Demo (4299,-5128) st13
+47 Brew (4295,-5131) st11 | HPal (4306,-5143) st6 | Arc (4299,-5161) st20 | Sub (4301,-5145) st4 | Demo (4299,-5128) st13

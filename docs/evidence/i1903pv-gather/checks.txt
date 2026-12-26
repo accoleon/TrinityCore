@@ -1,0 +1,18 @@
+$ ./stack.sh rev i1903pv
+rev ok: i1903pv runs 74592e8ffadd (its tree HEAD)
+$ tests/run-offline-tests.sh /build/offline-pv (fresh directory)
+===============================================================================
+All tests passed (765762 assertions in 1614 test cases)
+
+exit 0
+$ wow-sql-migration check --tree stacks/active/i1903pv/tree --stack i1903pv
+world files=1116 applied=1116 pending=0 newest=bots_2_data_zuljan_perfected_guillotine_venomfang.sql
+characters files=138 applied=138 pending=0 newest=bots_2_data_travel_midnight.sql
+auth files=44 applied=44 pending=0 newest=bots_2_data_wth_command.sql
+hotfixes files=89 applied=89 pending=0 newest=bots_2_data_zulaman_ani_talk_durations.sql
+verdict: ok
+$ tidy gate --base 627453fe1afb --tip 74592e8ffadd
+tidy: 11 of 11 TU(s) compared in 373 s, 0 checked at the base: 0 new, 11 existing, 0 suppressed
+exit 0
+$ grep -cE "FATAL|Missing name|Assertion" Server.log
+0

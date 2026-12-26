@@ -1,0 +1,52 @@
+1 34.5 meets {'x': 4310.7, 'y': -5135.0, 'walk_yd': 20, 'closes_sec': 4.6, 'party_late_sec': 0, 'place_sec': 5.9, 'place_yd': 20.0, 'ground': 0, 'ways': 0, 'wakes': 0} from tank {'HPal': 22, 'Arc': 40, 'Demo': 58, 'Sub': 46}
+1 34.5 regroup {'walk_yd': 20.0, 'wait_yd': 20.0} from tank {'HPal': 22, 'Arc': 40, 'Demo': 58, 'Sub': 46}
+1 37.1 stand {'x': 4310.6, 'y': -5136.8} from tank {'HPal': 2, 'Arc': 8, 'Demo': 21, 'Sub': 11}
+1 41.1 gathered {'wait_yd': 2.4} from tank {'HPal': 4, 'Arc': 3, 'Demo': 4, 'Sub': 8}
+2 36.9 meets {'x': 4305.6, 'y': -5141.1, 'walk_yd': 24, 'closes_sec': 3.5, 'party_late_sec': 0, 'place_sec': 5.4, 'place_yd': 12.5, 'ground': 0, 'ways': 0, 'wakes': 0} from tank {'HPal': 16, 'Arc': 4, 'Demo': 14, 'Sub': 51}
+2 39.5 regroup {'walk_yd': 24.0, 'wait_yd': 24.0} from tank {'HPal': 17, 'Arc': 17, 'Demo': 15, 'Sub': 53}
+2 41.1 stand {'x': 4305.5, 'y': -5139.1} from tank {'HPal': 22, 'Arc': 2, 'Demo': 22, 'Sub': 14}
+2 49.1 gathered {'wait_yd': 9.9} from tank {'HPal': 8, 'Arc': 7, 'Demo': 6, 'Sub': 1}
+3 36.1 meets {'x': 4319.1, 'y': -5130.6, 'walk_yd': 16, 'closes_sec': 5.1, 'party_late_sec': 1.0, 'place_sec': 7.6, 'place_yd': 29.4, 'ground': 0, 'ways': 0, 'wakes': 0} from tank {'HPal': 20, 'Arc': 21, 'Demo': 47, 'Sub': 17}
+3 36.1 regroup {'walk_yd': 16.0, 'wait_yd': 16.0} from tank {'HPal': 20, 'Arc': 21, 'Demo': 47, 'Sub': 17}
+3 38.4 stand {'x': 4317.9, 'y': -5129.2} from tank {'HPal': 6, 'Arc': 4, 'Demo': 35, 'Sub': 4}
+3 41.1 gathered {'wait_yd': 2.8} from tank {'HPal': 7, 'Arc': 3, 'Demo': 15, 'Sub': 7}
+4 30.9 joined {} from tank {'HPal': 14, 'Arc': 50, 'Demo': 35, 'Sub': 31}
+4 32.2 joined {} from tank {'HPal': 14, 'Arc': 51, 'Demo': 35, 'Sub': 38}
+4 36.7 meets {'x': 4313.4, 'y': -5126.9, 'walk_yd': 32, 'closes_sec': 4.6, 'party_late_sec': 0, 'place_sec': 8.4, 'place_yd': 27.4, 'ground': 0, 'ways': 0, 'wakes': 0} from tank {'HPal': 28, 'Arc': 35, 'Demo': 53, 'Sub': 53}
+4 36.8 regroup {'walk_yd': 34.7, 'wait_yd': 32.0} from tank {'HPal': 28, 'Arc': 35, 'Demo': 53, 'Sub': 53}
+4 41.1 stand {'x': 4313.0, 'y': -5128.6} from tank {'HPal': 14, 'Arc': 15, 'Demo': 3, 'Sub': 17}
+4 48.1 gathered {'wait_yd': 8.5} from tank {'HPal': 7, 'Arc': 11, 'Demo': 22, 'Sub': 21}
+5 36.3 meets {'x': 4311.4, 'y': -5121.9, 'walk_yd': 4, 'closes_sec': 3.3, 'party_late_sec': 0, 'place_sec': 7.8, 'place_yd': 30.0, 'ground': 0, 'ways': 0, 'wakes': 0} from tank {'HPal': 25, 'Arc': 19, 'Demo': 17, 'Sub': 20}
+5 36.3 regroup {'walk_yd': 4.0, 'wait_yd': 4.0} from tank {'HPal': 25, 'Arc': 19, 'Demo': 17, 'Sub': 20}
+5 36.7 stand {'x': 4310.4, 'y': -5121.0} from tank {'HPal': 23, 'Arc': 16, 'Demo': 14, 'Sub': 18}
+5 40.1 gathered {'wait_yd': 2.7} from tank {'HPal': 8, 'Arc': 7, 'Demo': 7, 'Sub': 7}
+6 36.0 meets {'x': 4309.4, 'y': -5128.8, 'walk_yd': 12, 'closes_sec': 2.8, 'party_late_sec': 0, 'place_sec': 4.6, 'place_yd': 23.3, 'ground': 0, 'ways': 0, 'wakes': 0} from tank {'HPal': 18, 'Arc': 14, 'Demo': 25, 'Sub': 38}
+6 36.0 regroup {'walk_yd': 12.0, 'wait_yd': 12.0} from tank {'HPal': 18, 'Arc': 14, 'Demo': 25, 'Sub': 38}
+6 36.9 stand {'x': 4309.3, 'y': -5130.7} from tank {'HPal': 5, 'Arc': 8, 'Demo': 16, 'Sub': 28}
+6 40.3 gathered {'wait_yd': 4.4} from tank {'HPal': 11, 'Arc': 4, 'Demo': 4, 'Sub': 17}
+7 31.5 meets {'x': 4309.9, 'y': -5121.2, 'walk_yd': 20, 'closes_sec': 5.0, 'party_late_sec': 0, 'place_sec': 6.0, 'place_yd': 29.8, 'ground': 0, 'ways': 0, 'wakes': 0} from tank {'HPal': 34, 'Arc': 12, 'Demo': 45, 'Sub': 36}
+7 31.5 regroup {'walk_yd': 20.0, 'wait_yd': 20.0} from tank {'HPal': 34, 'Arc': 12, 'Demo': 45, 'Sub': 36}
+7 32.3 stand {'x': 4309.7, 'y': -5122.4} from tank {'HPal': 18, 'Arc': 8, 'Demo': 28, 'Sub': 19}
+7 38.3 gathered {'wait_yd': 20.4} from tank {'HPal': 5, 'Arc': 20, 'Demo': 14, 'Sub': 2}
+8 30.1 joined {} from tank {'HPal': 11, 'Arc': 13, 'Demo': 38, 'Sub': 53}
+8 31.4 joined {} from tank {'HPal': 13, 'Arc': 12, 'Demo': 34, 'Sub': 47}
+8 34.3 meets {'x': 4307.2, 'y': -5128.6, 'walk_yd': 12, 'closes_sec': 5.1, 'party_late_sec': 0.4, 'place_sec': 7.4, 'place_yd': 22.1, 'ground': 0, 'ways': 0, 'wakes': 0} from tank {'HPal': 26, 'Arc': 15, 'Demo': 43, 'Sub': 54}
+8 34.3 regroup {'walk_yd': 12.0, 'wait_yd': 12.0} from tank {'HPal': 26, 'Arc': 15, 'Demo': 43, 'Sub': 54}
+8 35.8 stand {'x': 4307.4, 'y': -5130.4} from tank {'HPal': 4, 'Arc': 5, 'Demo': 22, 'Sub': 31}
+8 39.6 gathered {'wait_yd': 16.3} from tank {'HPal': 11, 'Arc': 19, 'Demo': 15, 'Sub': 14}
+9 33.2 meets {'x': 4306.2, 'y': -5130.0, 'walk_yd': 12, 'closes_sec': 4.1, 'party_late_sec': 0.5, 'place_sec': 6.1, 'place_yd': 20.3, 'ground': 0, 'ways': 0, 'wakes': 0} from tank {'HPal': 35, 'Arc': 14, 'Demo': 53, 'Sub': 14}
+9 33.2 regroup {'walk_yd': 12.0, 'wait_yd': 12.0} from tank {'HPal': 35, 'Arc': 14, 'Demo': 53, 'Sub': 14}
+9 33.6 stand {'x': 4305.8, 'y': -5131.9} from tank {'HPal': 20, 'Arc': 5, 'Demo': 38, 'Sub': 4}
+9 38.8 gathered {'wait_yd': 0.1} from tank {'HPal': 7, 'Arc': 0, 'Demo': 18, 'Sub': 10}
+10 31.6 meets {'x': 4307.5, 'y': -5124.6, 'walk_yd': 16, 'closes_sec': 5.6, 'party_late_sec': 0.5, 'place_sec': 5.7, 'place_yd': 25.6, 'ground': 0, 'ways': 0, 'wakes': 0} from tank {'HPal': 28, 'Arc': 43, 'Demo': 62, 'Sub': 31}
+10 31.6 regroup {'walk_yd': 16.0, 'wait_yd': 16.0} from tank {'HPal': 28, 'Arc': 43, 'Demo': 62, 'Sub': 31}
+10 33.6 stand {'x': 4307.7, 'y': -5126.4} from tank {'HPal': 2, 'Arc': 17, 'Demo': 33, 'Sub': 20}
+10 40.3 gathered {'wait_yd': 2.4} from tank {'HPal': 1, 'Arc': 3, 'Demo': 16, 'Sub': 14}
+11 35.1 meets {'x': 4309.9, 'y': -5123.5, 'walk_yd': 8, 'closes_sec': 2.2, 'party_late_sec': 0, 'place_sec': 4.9, 'place_yd': 27.8, 'ground': 0, 'ways': 0, 'wakes': 0} from tank {'HPal': 29, 'Arc': 20, 'Demo': 22, 'Sub': 19}
+11 35.1 regroup {'walk_yd': 8.0, 'wait_yd': 8.0} from tank {'HPal': 29, 'Arc': 20, 'Demo': 22, 'Sub': 19}
+11 36.2 stand {'x': 4309.1, 'y': -5122.2} from tank {'HPal': 24, 'Arc': 18, 'Demo': 19, 'Sub': 18}
+11 37.5 gathered {'wait_yd': 0.9} from tank {'HPal': 24, 'Arc': 6, 'Demo': 9, 'Sub': 15}
+12 34.7 meets {'x': 4318.8, 'y': -5132.4, 'walk_yd': 12, 'closes_sec': 6.1, 'party_late_sec': 0.4, 'place_sec': 5.4, 'place_yd': 28.2, 'ground': 0, 'ways': 1, 'wakes': 0} from tank {'HPal': 28, 'Arc': 35, 'Demo': 48, 'Sub': 6}
+12 34.7 regroup {'walk_yd': 12.0, 'wait_yd': 12.0} from tank {'HPal': 28, 'Arc': 35, 'Demo': 48, 'Sub': 6}
+12 36.2 stand {'x': 4317.5, 'y': -5132.7} from tank {'HPal': 17, 'Arc': 20, 'Demo': 30, 'Sub': 14}
+12 44.3 gathered {'wait_yd': 1.8} from tank {'HPal': 6, 'Arc': 6, 'Demo': 9, 'Sub': 5}

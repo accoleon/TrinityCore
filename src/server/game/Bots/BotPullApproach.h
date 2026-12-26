@@ -230,10 +230,17 @@ namespace BotPullApproach
         Point At;
         float Sec = 0.0f;           // until the pack has closed on the puller there, its walk included
         float WalkYd = 0.0f;
+        float LateSec = 0.0f;       // how long the puller fights there before every member is beside it (`PartyLateSec`)
     };
-    /// The spots on the ways from \a from toward the creatures of \a pack where the puller, \a speed its run speed, has the pack at it at least
-    /// `MEET_SAVES_SEC` sooner than the pack is at \a place, the best first. None for a pack that comes to the place with the puller.
-    TC_GAME_API std::vector<MeetSpot> MeetSpots(Point from, Point place, float speed, std::vector<Comer> const& pack);
+    /// A member this near the puller is with it: the healer reaches both, and what strikes the member is in the puller's reach.
+    constexpr float MEET_PARTY_YD = 25.0f;
+    constexpr float MEET_PARTY_MAX_SEC = 5.0f;  // one that is far off counts no more than this
+    /// How long after the puller, \a walkSec from \a spot, the last of \a members comes within `MEET_PARTY_YD` of the spot.
+    TC_GAME_API float PartyLateSec(Point spot, float walkSec, std::vector<Comer> const& members);
+    /// The spots on the ways from \a from toward the creatures of \a pack and the \a members where the puller, \a speed its run speed, has the pack at
+    /// it and its party beside it at least `MEET_SAVES_SEC` sooner than at \a place, the best first. None for a pack that comes to the place with the
+    /// puller and a party that is there.
+    TC_GAME_API std::vector<MeetSpot> MeetSpots(Point from, Point place, float speed, std::vector<Comer> const& pack, std::vector<Comer> const& members = {});
 
     /// The puller's walk from \a from over the packs of \a stops (`GatherPacks`) to the last of them before \a stand, in yards: it draws
     /// each from \a drawYd off, and walks on to the next from there.
@@ -417,9 +424,23 @@ namespace BotPullApproach
     /// What is left of a way's margin where the pathfinder's walk strays from the searched line.
     constexpr float KeptMargin(float marginYd) { return marginYd / 2.0f; }
 
-    /// Whether the puller looks for the way to a leg without the \a drawn creatures ahead of it, which it goes round where there is room (\a found):
-    /// they run to it and are behind it a moment later, so they close no way.
-    constexpr bool WalksPastDrawn(bool found, std::size_t drawn) { return !found && drawn > 0; }
+    /// The \a drawn creatures ahead of the puller run to it and are behind it a moment later: it goes round them where there is room, but they close
+    /// no way, and a way round them this much longer than the one past them costs more strikes in the back than walking by them does.
+    constexpr float DRAWN_ROUND_YD = 20.0f;
+    /// Whether the puller looks for the way past them: it has none round them (\a found), or one much longer (\a roundYd) than the straight line.
+    constexpr bool LooksPastDrawn(bool found, std::size_t drawn, float roundYd, float straightYd)
+    {
+        return drawn > 0 && (!found || roundYd > straightYd + DRAWN_ROUND_YD);
+    }
+    /// Whether it takes that way (\a pastFound, \a pastYd).
+    constexpr bool WalksPastDrawn(bool found, float roundYd, bool pastFound, float pastYd)
+    {
+        return pastFound && (!found || roundYd > pastYd + DRAWN_ROUND_YD);
+    }
+
+    /// Whether the puller goes to the place of its leg's creature instead of chasing it: a chase moves only a chaser whose victim the creature is
+    /// (\a attacks), and the victim of a puller that takes a loose creature back from its walk is that one.
+    constexpr bool WalksToPlace(bool attacks) { return !attacks; }
 
     /// What the puller does about the creatures that close every way to a leg's creature.
     enum class ClosedWay : uint8

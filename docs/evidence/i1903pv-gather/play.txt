@@ -1,0 +1,21 @@
+20:00:07 rev ok: i1903pv runs 74592e8ffadd (its tree HEAD)
+20:00:09 host load 52.2, longest world tick 40 ms
+20:00:09 staging 12 parties (up to 900 s)
+20:00:41 waiting for the parties to prepare (0 of 12)
+20:01:11 all 12 parties are prepared
+20:01:56 the bots are as staged
+20:03:52 va +20: played to 150 s, forces 84/729, bosses 0
+20:03:52 vb +20: played to 150 s, forces 96/729, bosses 0
+20:03:52 vc +20: played to 150 s, forces 96/729, bosses 0
+20:03:52 vd +20: played to 150 s, forces 51/729, bosses 0
+20:03:52 ve +20: played to 150 s, forces 96/729, bosses 0
+20:03:52 vf +20: played to 150 s, forces 0/0, bosses 0
+20:03:52 vg +20: played to 150 s, forces 96/729, bosses 0
+20:03:52 vh +20: played to 150 s, forces 0/0, bosses 0
+20:03:52 vj +20: played to 150 s, forces 0/0, bosses 0
+20:03:52 vk +20: played to 150 s, forces 96/729, bosses 0
+20:03:52 vl +20: played to 150 s, forces 96/729, bosses 0
+20:04:02 vi +20: played to 150 s, forces 96/729, bosses 0
+20:04:07 saving the archive and the logs
+20:04:07 saved to /home/accoleon/wowmidnight-runtime/evidence/i1903pv-gather/wave
+next: tools/mplus-run/mplus-run report /home/accoleon/wowmidnight-runtime/evidence/i1903pv-gather/wave/bots-events.sqlite.zst --dungeon den-of-nalorakk --out /home/accoleon/wowmidnight-runtime/evidence/i1903pv-gather/wave/report

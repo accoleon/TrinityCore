@@ -135,6 +135,10 @@ namespace BotPullChainRules
     /// Until the tank's trail has its first point the members wait at the stop point; a `Party` stand has its own point.
     constexpr bool WaitsAtStop(bool partyStand, bool trailEmpty) { return !partyStand && trailEmpty; }
     constexpr bool AddsTrailPoint(float lastPointYd) { return lastPointYd >= TRAIL_STEP_YD; }
+    /// Whether the tank dashed since the trail's last point. The members' point lies on the trail behind the tank: without points over the dash it is
+    /// the place the tank left, and they walk back to it. The points go along the tank's walked way \a wayYd to it unless that leads round something.
+    constexpr float TRAIL_DASH_STRETCH = 1.3f;
+    constexpr bool FillsTrail(float lastPointYd, float wayYd) { return lastPointYd >= TRAIL_STEP_YD * 2.0f && wayYd <= lastPointYd * TRAIL_DASH_STRETCH; }
     /// The wait point is looked at again (\a waitMs 0: never yet).
     constexpr bool PicksWait(uint32 waitMs, uint32 sinceMs) { return !waitMs || sinceMs >= WAIT_PICK_MS; }
     /// The tank is near enough to the wait point for the members to keep it, if it stands clear.

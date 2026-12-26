@@ -724,11 +724,25 @@ TEST_CASE("BotPullApproach: drawn creatures that run to the puller close no way"
     std::vector<Threat> const drawn{ { 25.0f, -5.0f, 8.4f, 1 }, { 25.0f, 5.0f, 8.4f, 2 } };
     bool const round = Round(from, 0.0f, to, drawn, passage, config).Found;
     REQUIRE_FALSE(round);
-    REQUIRE(WalksPastDrawn(round, drawn.size()));
-    REQUIRE(Round(from, 0.0f, to, {}, passage, config).Found);
-    // A way round them is taken, and without drawn creatures ahead there is nothing to leave out.
-    REQUIRE_FALSE(WalksPastDrawn(true, drawn.size()));
-    REQUIRE_FALSE(WalksPastDrawn(false, 0));
+    REQUIRE(LooksPastDrawn(round, drawn.size(), 0.0f, 60.0f));
+    RoundWay const past = Round(from, 0.0f, to, {}, passage, config);
+    REQUIRE(past.Found);
+    REQUIRE(WalksPastDrawn(round, 0.0f, past.Found, past.Length));
+    REQUIRE_FALSE(WalksPastDrawn(round, 0.0f, false, 0.0f));
+    // A short way round them is taken, and without drawn creatures ahead there is nothing to leave out.
+    REQUIRE_FALSE(LooksPastDrawn(true, drawn.size(), 75.0f, 62.0f));
+    REQUIRE_FALSE(LooksPastDrawn(false, 0, 0.0f, 60.0f));
+    // One that leads over the hill beside the passage is not, unless the way past them is as long.
+    REQUIRE(LooksPastDrawn(true, drawn.size(), 96.0f, 61.0f));
+    REQUIRE(WalksPastDrawn(true, 96.0f, true, 63.0f));
+    REQUIRE_FALSE(WalksPastDrawn(true, 96.0f, true, 90.0f));
+    REQUIRE_FALSE(WalksPastDrawn(true, 96.0f, false, 0.0f));
+}
+
+TEST_CASE("BotPullApproach: a puller that takes a loose creature back walks on to its leg's creature", "[bots][BotPullApproach]")
+{
+    REQUIRE(WalksToPlace(false));
+    REQUIRE_FALSE(WalksToPlace(true));
 }
 
 TEST_CASE("BotPullApproach: the puller's pet stays with it until the gather stands", "[bots][BotPullApproach]")
@@ -984,4 +998,23 @@ TEST_CASE("BotPullApproach: the puller turns back to a pack that trails it", "[b
     standing.push_back({ { 0.0f, 50.0f }, 0.0f });
     CHECK(ClosesSec(place, standing) < 2.0f);
     CHECK(MeetSpots(from, place, 9.0f, std::vector<Comer>(5, Comer{ { 0.0f, 80.0f }, 0.0f })).empty());
+}
+
+TEST_CASE("BotPullApproach: the puller meets the pack where its party is beside it", "[bots][pull]")
+{
+    Point const from{ 0.0f, 0.0f };
+    // The pack is at the puller, a damage dealer 50 yd behind and a healer beside it.
+    std::vector<Comer> const pack(8, Comer{ { 2.0f, 2.0f }, 7.0f });
+    std::vector<Comer> const members{ { { 0.0f, 50.0f }, 7.0f }, { { 5.0f, 5.0f }, 7.0f } };
+    CHECK(PartyLateSec(from, 0.0f, members) > 3.5f);
+    CHECK(MeetSpots(from, from, 8.0f, pack).empty());
+    std::vector<MeetSpot> const spots = MeetSpots(from, from, 8.0f, pack, members);
+    REQUIRE_FALSE(spots.empty());
+    MeetSpot const& best = spots.front();
+    CHECK(best.At.second >= 8.0f);
+    CHECK(best.LateSec < 0.5f);
+    // A party beside the puller is no reason to turn, and one far off counts no more than the bound.
+    CHECK(MeetSpots(from, from, 8.0f, pack, { members[1] }).empty());
+    CHECK(PartyLateSec(from, 0.0f, { { { 0.0f, 400.0f }, 7.0f } }) == MEET_PARTY_MAX_SEC);
+    CHECK(PartyLateSec(from, 0.0f, {}) == 0.0f);
 }

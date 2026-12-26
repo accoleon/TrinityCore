@@ -118,12 +118,25 @@ namespace BotPullApproach
         return sec[last];
     }
 
-    std::vector<MeetSpot> MeetSpots(Point from, Point place, float speed, std::vector<Comer> const& pack)
+    float PartyLateSec(Point spot, float walkSec, std::vector<Comer> const& members)
+    {
+        float last = 0.0f;
+        for (Comer const& member : members)
+        {
+            float const leftYd = std::max(0.0f, Dist(member.At, spot) - MEET_PARTY_YD);
+            last = std::max(last, leftYd / std::max(1.0f, member.Speed) - walkSec);
+        }
+        return std::min(last, MEET_PARTY_MAX_SEC);
+    }
+
+    std::vector<MeetSpot> MeetSpots(Point from, Point place, float speed, std::vector<Comer> const& pack, std::vector<Comer> const& members)
     {
         float const run = std::max(1.0f, speed);
-        float const placeSec = ClosesSec(place, pack);
+        float const placeSec = ClosesSec(place, pack) + PartyLateSec(place, Dist(from, place) / run, members);
         std::vector<MeetSpot> spots;
-        for (Comer const& comer : pack)
+        std::vector<Comer> toward = pack;
+        toward.insert(toward.end(), members.begin(), members.end());
+        for (Comer const& comer : toward)
         {
             float const yd = Dist(from, comer.At);
             for (float walkYd = 0.0f; walkYd <= std::min(yd, MEET_WALK_YD); walkYd += MEET_STEP_YD)
@@ -133,11 +146,12 @@ namespace BotPullApproach
                 if (Dist(at, place) > MEET_PLACE_YD)
                     continue;
                 float const sec = std::max(walkYd / run, ClosesSec(at, pack));
-                if (sec + MEET_SAVES_SEC <= placeSec)
-                    spots.push_back({ at, sec, walkYd });
+                float const lateSec = PartyLateSec(at, walkYd / run, members);
+                if (sec + lateSec + MEET_SAVES_SEC <= placeSec)
+                    spots.push_back({ at, sec, walkYd, lateSec });
             }
         }
-        std::ranges::stable_sort(spots, {}, [&](MeetSpot const& spot) { return spot.Sec + MEET_PLACE_SEC * Dist(spot.At, place); });
+        std::ranges::stable_sort(spots, {}, [&](MeetSpot const& spot) { return spot.Sec + spot.LateSec + MEET_PLACE_SEC * Dist(spot.At, place); });
         return spots;
     }
 

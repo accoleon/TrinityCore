@@ -2603,7 +2603,13 @@ bool BotPullApproachOrders::MeetsPack(Player* tank, Run& run)
         return false;
     BotPullApproach::Point const from{ tank->GetPositionX(), tank->GetPositionY() };
     BotPullApproach::Point const place = GoesToPlace(tank, run) ? BotPullApproach::Point{ run.Chain.StandPos.GetPositionX(), run.Chain.StandPos.GetPositionY() } : from;
-    std::vector<BotPullApproach::MeetSpot> const spots = BotPullApproach::MeetSpots(from, place, BotPaceOrders::FootSpeed(tank), pack);
+    std::vector<BotPullApproach::Comer> members;
+    if (Group* const group = tank->GetGroup())
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player const* const member = reference.GetSource(); member && member != tank && member->IsAlive() && member->GetMap() == tank->GetMap()
+                && member->GetGUID() != run.Chain.Tagger)
+                members.push_back({ { member->GetPositionX(), member->GetPositionY() }, BotPaceOrders::FootSpeed(member) });
+    std::vector<BotPullApproach::MeetSpot> const spots = BotPullApproach::MeetSpots(from, place, BotPaceOrders::FootSpeed(tank), pack, members);
     if (spots.empty())
         return false;
     std::vector<BotPullApproach::Threat> grounds;
@@ -2643,7 +2649,7 @@ bool BotPullApproachOrders::MeetsPack(Player* tank, Run& run)
             continue;
         }
         RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "meets").UInt("chain", run.Chain.ChainId).Real("x", at.GetPositionX())
-            .Real("y", at.GetPositionY()).Real("walk_yd", spot.WalkYd).Real("closes_sec", spot.Sec).Real("place_sec", BotPullApproach::ClosesSec(place, pack))
+            .Real("y", at.GetPositionY()).Real("walk_yd", spot.WalkYd).Real("closes_sec", spot.Sec).Real("party_late_sec", spot.LateSec).Real("place_sec", BotPullApproach::ClosesSec(place, pack))
             .Real("place_yd", std::hypot(spot.At.first - place.first, spot.At.second - place.second)).UInt("pack", pack.size())
             .UInt("ground", ground).UInt("ways", ways).UInt("wakes", wakes).Real("tank_hp_pct", tank->GetHealthPct()).Emit();
         run.Chain.StandKind = BotDungeonMgr::ChainStandKind::Party;
@@ -4073,16 +4079,35 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
                 }
             };
             search();
-            if (BotPullApproach::WalksPastDrawn(way.Found || waits, world.Threats.size() - standing))
+            bool const foundRound = way.Found || waits;
+            float const roundYd = way.Found ? way.Length + leg.ReachYd : 0.0f;
+            if (BotPullApproach::LooksPastDrawn(foundRound, world.Threats.size() - standing, roundYd, std::hypot(at.x - from.x, at.y - from.y)))
             {
-                std::string const tried = std::move(way.Tried);
+                LegWay const keptWay = way;
+                FloorWay const keptRound = round;
+                WalkWorld const keptWorld = world;
+                float const keptMarginYd = leg.MarginYd, keptReachYd = leg.ReachYd;
+                bool const keptNear = leg.PassesNear;
                 world.Threats.resize(standing);
                 world.Creatures.resize(standing);
                 world.Aggro.resize(standing);
                 round = FloorWay();
+                leg.MarginYd = -1.0f;
+                leg.ReachYd = 0.0f;
                 search();
-                leg.PastDrawn = way.Found;
-                way.Tried = Trinity::StringFormat("{}; past the drawn: {}", tried, way.Tried);
+                leg.PastDrawn = BotPullApproach::WalksPastDrawn(foundRound, roundYd, way.Found, way.Length + leg.ReachYd);
+                if (foundRound && !leg.PastDrawn)
+                {
+                    way = keptWay;
+                    round = keptRound;
+                    world = keptWorld;
+                    leg.MarginYd = keptMarginYd;
+                    leg.ReachYd = keptReachYd;
+                    leg.PassesNear = keptNear;
+                    waits = false;
+                }
+                else
+                    way.Tried = Trinity::StringFormat("{}; past the drawn: {}", keptWay.Tried, way.Tried);
             }
             replan = true;
         }
@@ -7007,6 +7032,12 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
     else if (BotAI::MayMoveBot(tank, MoveOwner::Run, "chain_gather") && (BotAI::UseGatherWalkAbility(tank, target->GetPositionX(),
         target->GetPositionY(), target->GetPositionZ(), run.Pull.WalkRegroup, DrawLeftSec(tank, run), LastLeg(tank, run)) || BotAI::UsePullWalkAbility(tank, target)))
         return finish(true);
+    if (BotPullApproach::WalksToPlace(tank->GetVictim() == target))
+    {
+        if (BotAI::MayMoveBot(tank, MoveOwner::Run, "chain_gather"))
+            BotSteer::MoveTo(tank, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), "pull_takes_back", nullptr, RIDE_TARGET_YD);
+        return finish(true);
+    }
     bool const chasing = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE;
     AbstractFollower* const chase = chasing ? dynamic_cast<AbstractFollower*>(motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE)) : nullptr;
     if ((!chase || chase->GetTarget() != target) && !StandStepping(tank) && BotAI::MayMoveBot(tank, MoveOwner::Run, "chain_gather"))
