@@ -25,6 +25,7 @@
 #include "BotLfgMgr.h"
 #include "BotPerf.h"
 #include "BotRotationMgr.h"
+#include "BotRotationMgrInternal.h"
 #include "BotShelterOrders.h"
 #include "BotSteer.h"
 #include "DatabaseEnv.h"
@@ -1101,6 +1102,19 @@ namespace
         float TowardY = 0.0f;
     };
     std::vector<PendingImpact> g_pendingImpacts;
+
+    /// A ground area that has said when it begins to hurt (`BotHazard::NoteGroundTicks`), under g_spotLock.
+    struct TickingGround
+    {
+        ObjectGuid Ground;
+        ObjectGuid Caster;
+        uint32 MapId = 0;
+        uint32 InstanceId = 0;
+        uint32 TickSpell = 0;
+        int64 ArmsAtMs = 0;
+        int64 EndsAtMs = 0;
+    };
+    std::vector<TickingGround> g_tickingGrounds;
 
     /// The marked players of the casts in progress (`BotHazard::NoteCastMembers`), under g_spotLock.
     BotHazard::CastMarks g_castMarks;
@@ -3224,6 +3238,46 @@ void BotHazard::NotePendingImpact(WorldObject const* caster, float x, float y, f
     if (!entry.Spot)
         entry.Spot = ++g_nextSpot;
     g_pendingImpacts.push_back(entry);
+}
+
+void BotHazard::NoteGroundTicks(AreaTrigger const* ground, uint32 tickSpell, uint32 armsInMs)
+{
+    int64 const now = GameTime::GetGameTimeMS();
+    TickingGround const entry{ ground->GetGUID(), ground->GetCasterGuid(), ground->GetMapId(), ground->GetInstanceId(), tickSpell,
+        now + int64(armsInMs), now + std::max<int64>(ground->GetDuration(), MINUTE * IN_MILLISECONDS) };
+    std::lock_guard<std::mutex> guard(g_spotLock);
+    std::erase_if(g_tickingGrounds, [now](TickingGround const& known) { return now > known.EndsAtMs; });
+    g_tickingGrounds.push_back(entry);
+}
+
+std::optional<BotHazard::GroundTick> BotHazard::NextGroundTick(Player* bot, WorldObject const* ground)
+{
+    if (!ground || !ground->IsAreaTrigger())
+        return {};
+    TickingGround entry;
+    {
+        std::lock_guard<std::mutex> guard(g_spotLock);
+        auto const at = std::find_if(g_tickingGrounds.begin(), g_tickingGrounds.end(), [ground](TickingGround const& known)
+        {
+            return known.Ground == ground->GetGUID() && known.MapId == ground->GetMapId() && known.InstanceId == ground->GetInstanceId();
+        });
+        if (at == g_tickingGrounds.end())
+            return {};
+        entry = *at;
+    }
+    SpellInfo const* const info = sSpellMgr->GetSpellInfo(entry.TickSpell, bot->GetMap()->GetDifficultyID());
+    Unit* const caster = ObjectAccessor::GetUnit(*bot, entry.Caster);
+    if (!info || !caster)
+        return {};
+    GroundTick tick;
+    uint32 periodMs = 0;
+    tick.SpellId = entry.TickSpell;
+    tick.Damage = BotRotationDetail::AuraTickDamage(caster, info, bot, periodMs);
+    tick.InMs = int32(std::max<int64>(entry.ArmsAtMs - int64(GameTime::GetGameTimeMS()), 0)) + int32(periodMs);
+    for (AuraEffect const* const effect : bot->GetAuraEffectsByType(SPELL_AURA_PERIODIC_DAMAGE))
+        if (effect->GetId() == entry.TickSpell && effect->GetCasterGUID() == entry.Caster)
+            tick.InMs = std::max(effect->GetPeriod() - effect->GetPeriodicTimer(), 0);
+    return tick;
 }
 
 void BotHazard::NotePendingImpactToward(WorldObject const* caster, float x, float y, float radius, uint32 spellId, uint32 landsInMs,

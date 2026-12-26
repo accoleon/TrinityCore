@@ -1,0 +1,37 @@
+== tddg.pkl A 270 B 275 dies 50 75
+    0.2 order Mogruntd Stormbound Mystic 307 escort 
+    1.7 order Menvartd Stormbound Mystic 307 escort 
+    4.2 priority_enemy {'party': 7, 'entry': 245139, 'guid': 307, 'health_pct': 97.78414916992188, 'heals': False, 'stack': 4}
+    4.2 order Mireldat Stormbound Mystic 307 focus 
+    4.2 order Mogruntd Stormbound Mystic 307 focus 
+    4.2 order Menvartd Stormbound Mystic 307 focus 
+    5.7 priority_enemy {'party': 7, 'entry': 245146, 'guid': 309, 'health_pct': 99.62264251708984, 'heals': False, 'stack': 5}
+    5.7 order Mireldat Grizzled Warbringer 309 focus 
+    5.7 order Mogruntd Grizzled Warbringer 309 focus 
+    5.7 order Menvartd Grizzled Warbringer 309 focus 
+    6.2 order Mireldat Magma Totem 361 focus 
+    6.2 order Mogruntd Magma Totem 361 focus 
+    7.2 order Mireldat Grizzled Warbringer 309 focus 
+    7.2 order Mogruntd Grizzled Warbringer 309 focus 
+    9.2 order Mogruntd Magma Totem 364 focus 
+    10.2 order Mogruntd Grizzled Warbringer 309 focus 
+    22.3 order Mogruntd Magma Totem 366 focus 
+    22.3 order Menvartd Grizzled Warbringer 309 focus 
+    23.3 order Mogruntd Grizzled Warbringer 309 focus 
+    25.4 order Mireldat Magma Totem 370 focus 
+    27.4 order Mireldat Grizzled Warbringer 309 focus 
+    38.0 order Menvartd Grizzled Warbringer 309 focus 
+    41.0 order Menvartd Magma Totem 374 focus 
+    42.5 order Menvartd Grizzled Warbringer 309 focus 
+    50.0 priority_enemy {'party': 7, 'entry': 245146, 'guid': 311, 'health_pct': 39.2644157409668, 'heals': False, 'stack': 3}
+    50.0 order Mireldat Grizzled Warbringer 311 focus 
+    50.0 order Mogruntd Grizzled Warbringer 311 focus 
+    50.0 order Menvartd Grizzled Warbringer 311 focus 
+    58.2 finish_order {'member': 'Mireldatdg', 'entry': 245146, 'guid': 311, 'health': 6995159, 'area_per_s': 580684.0195434542, 'strikes_per_s': 65138.74771617948, 'left': 1, 'fighting': 1}
+    58.2 finish_order {'member': 'Mogruntdg', 'entry': 245146, 'guid': 311, 'health': 6995159, 'area_per_s': 580684.0195434542, 'strikes_per_s': 383877.1611892355, 'left': 1, 'fighting': 1}
+    58.2 finish_order {'member': 'Menvartdg', 'entry': 245146, 'guid': 311, 'health': 6995159, 'area_per_s': 580684.0195434542, 'strikes_per_s': 246850.8165814715, 'left': 1, 'fighting': 1}
+    72.8 finish_order {'member': 'Mogruntdg', 'entry': 245146, 'guid': 311, 'health': 1113225.838545866, 'area_per_s': 0, 'strikes_per_s': 383877.1611892355, 'left': 1, 'fighting': 1}
+    72.8 order Mireldat Grizzled Warbringer 311 focus 
+    72.8 order Mogruntd Grizzled Warbringer 311 focus 
+    72.8 order Menvartd Grizzled Warbringer 311 focus 
+    73.8 finish_order {'member': 'Menvartdg', 'entry': 245146, 'guid': 311, 'health': 598572.8385458661, 'area_per_s': 0, 'strikes_per_s': 246850.8165814715, 'left': 1, 'fighting': 1}

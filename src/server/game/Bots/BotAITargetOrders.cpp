@@ -433,7 +433,7 @@ namespace
     }
 
     /// The stand's priority enemy among the creatures stacked on \a tank (`BotPriorityEnemy::Pick`), \a held the one struck now; \a stack
-    /// takes those creatures. Null when fewer than `BotPriorityEnemy::MIN_ENEMIES` stand there and no ward stays, while a boss fights, and in a party with a
+    /// takes those creatures. Null when fewer than `BotPriorityEnemy::MIN_ENEMIES` stand there, not two alike ones, and no ward stays, while a boss fights, and in a party with a
     /// real player, whose marks choose the target, outside the fight of one of \a summoners (`BotPriorityEnemy::Summoners`). A summoner is it from the moment
     /// it is in the dealers' reach (`BotPriorityEnemy::StruckNow`), and while the tank draws a gather (\a drawing) nothing else is. \a ordered: nothing
     /// puts one enemy of the stack before the others, and each dealer with a strike order (`BotStrikeOrder`), one of \a struck now, follows that.

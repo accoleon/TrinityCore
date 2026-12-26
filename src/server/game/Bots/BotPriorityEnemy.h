@@ -32,15 +32,16 @@
 /// Every second an enemy lives costs the party its damage (`HarmPerSec`), and the enemy that dies last also holds the party at the
 /// stand: `SECOND_COST` for the one with the most health, falling with the square of the health share. A strike on an enemy is worth
 /// that cost `FOCUS_RATIO` times, and the cleave from beside it is worth the cost of each enemy it reaches once. The enemy worth
-/// most is struck until it is dead or another is worth `HOLD_RATIO` times it, so that alike enemies fall together. The one whose death ends the
+/// most is struck until it is dead or another is worth `HOLD_RATIO` times it. In a large pack the cleave, which reaches the same enemies from beside either
+/// of two alike ones, is most of both worths, so those two are levelled by their health (`Level`) and fall together. The one whose death ends the
 /// hazard that sends the party into shelter comes before every other, beside a single other enemy too. The constants are fitted
 /// to the targets of the damage dealers of stored Mythic Keystone runs at +20 to +25.
 ///
 /// An enemy that the deaths of others enrage (a Territorial Matriarch by each Curious Yearling) costs its damage with the enrage it carries and gets from
 /// those that live still (`Rage`): it is struck to its death before them, while the cleave reaches them.
 ///
-/// An enemy the dungeon's guide names (`Focus`, a `focus` line) is struck from the moment it stands in the stack until it is dead, beside a single other
-/// enemy too: after one that ends the hazard and while no summoner is among them, before one that the deaths of others enrage.
+/// An enemy the dungeon's guide names (`Focus`, a `focus` line) is struck from the moment it stands in the stack until it is dead, two alike ones in turn
+/// (`Level`), beside a single other enemy too: after one that ends the hazard and while no summoner is among them, before one that the deaths of others enrage.
 ///
 /// An enemy that heals the others makes the party deal that damage again: the seconds this takes cost what all of the enemies cost in them (`HealCost`).
 /// An enemy that summons kill-first creatures costs what its next summons do until the area damage of the stand has them dead (`SummonCost`): much
@@ -67,6 +68,10 @@ namespace BotPriorityEnemy
     // An enemy whose enrages, those it carries and those coming to it, add this share of its damage and more comes before the others in a member's own
     // pick too, and one such enemy after the other.
     constexpr double RAGE_FIRST = 0.5;
+    // Of two alike enemies beside each other that outlast the rest, the dealers strike the one with the more health once it leads by this share of
+    // the maximum: struck to its death first, one leaves the other to the party's strikes on a single enemy for as long again. The members of the
+    // stored runs that share themselves out over the two, or turn between them, have the second dead within a few seconds of the first.
+    constexpr double LEVEL_SHARE = 0.06;
     // Fewer enemies than this have no cleave to leave the rest to.
     constexpr std::size_t MIN_ENEMIES = 3;
     // A kill-first creature is to be dead before a cast ends although it lives `CAST_LIFE_SPREAD` times as long as counted, and the dealers'
@@ -272,7 +277,26 @@ namespace BotPriorityEnemy
                 : std::any_of(enemies.begin(), enemies.end(), [areaPerSec](Enemy const& enemy) { return WardStays(enemy, areaPerSec); }));
     }
 
-    /// The index of the enemy to strike, \a held being the one struck now (-1: none); -1 below `MIN_ENEMIES`. \a partyPerSec: `Worth`'s. However few
+    /// Whether \a a and \a b are of one kind by what decides here, and stand in each other's cleave.
+    inline bool Alike(Enemy const& a, Enemy const& b)
+    {
+        return a.MaxHealth > 0.0 && a.MaxHealth == b.MaxHealth && a.HarmPerSec == b.HarmPerSec && a.Caster == b.Caster
+            && std::hypot(a.X - b.X, a.Y - b.Y) <= CLEAVE_YARDS;
+    }
+
+    /// \a pick, or the enemy alike it that leads it by `LEVEL_SHARE` of the maximum health and has the most health of all at the stand: it would be left
+    /// at the end.
+    inline int Level(std::vector<Enemy> const& enemies, int pick)
+    {
+        if (pick < 0 || enemies.empty())
+            return pick;
+        int const most = int(std::max_element(enemies.begin(), enemies.end(), [](Enemy const& a, Enemy const& b) { return a.Health < b.Health; }) - enemies.begin());
+        Enemy const& struck = enemies[std::size_t(pick)];
+        Enemy const& last = enemies[std::size_t(most)];
+        return most != pick && Alike(struck, last) && last.Health - struck.Health > LEVEL_SHARE * last.MaxHealth ? most : pick;
+    }
+
+    /// The index of the enemy to strike, \a held being the one struck now (-1: none); -1 below `MIN_ENEMIES`, but for two alike ones (`Level`). \a partyPerSec: `Worth`'s. However few
     /// the enemies are, one that `Ends` the hazard comes before the others, and of two one whose ward stays (`WardStays` at \a areaPerSec, the damage
     /// a second each enemy takes; the one soonest renewed). In a pack a ward counts by the damage it deals, as every other enemy does: the dealers of the
     /// stored runs strike the Avatar of Determination while a Rumbling Ward stands. Next comes one the guide names (`FocusPick`), however few the enemies
@@ -288,7 +312,7 @@ namespace BotPriorityEnemy
         };
         if (!ends)
             if (int const named = FocusPick(enemies, held); named >= 0 && !summoned())
-                return named;
+                return Level(enemies, named);
         if (areaPerSec > 0.0 && !ends && enemies.size() < MIN_ENEMIES)
         {
             int ward = -1;
@@ -299,7 +323,11 @@ namespace BotPriorityEnemy
                 return ward;
         }
         if (enemies.size() < MIN_ENEMIES && !ends)
-            return -1;
+        {
+            if (enemies.size() != 2 || !Alike(enemies[0], enemies[1]))
+                return -1;
+            return held == 0 || held == 1 ? Level(enemies, held) : enemies[1].Health > enemies[0].Health ? 1 : 0;
+        }
         if (!ends)
             if (int const raging = RagingPick(enemies, held); raging >= 0 && !summoned())
                 return raging;
@@ -309,7 +337,8 @@ namespace BotPriorityEnemy
                 if (!enemies[i].Ends)
                     worth[i] = 0.0;
         int const best = int(std::max_element(worth.begin(), worth.end()) - worth.begin());
-        return held >= 0 && held < int(enemies.size()) && worth[best] <= worth[held] * (ends ? FIRST_HOLD_RATIO : HOLD_RATIO) ? held : best;
+        int const pick = held >= 0 && held < int(enemies.size()) && worth[best] <= worth[held] * (ends ? FIRST_HOLD_RATIO : HOLD_RATIO) ? held : best;
+        return ends ? pick : Level(enemies, pick);
     }
 
     /// A caster this close to the priority enemy (yards beyond its body) is in interrupt reach of the dealers striking that one and needs no

@@ -18,6 +18,7 @@
 #include "GameTime.h"
 #include "BotAIInternal.h"
 #include "BotBoonOrders.h"
+#include "BotDefensiveOrders.h"
 #include "BotEncounterBoss.h"
 #include "BotFloor.h"
 #include "BotFloorRules.h"
@@ -1844,8 +1845,20 @@ bool BotAI::UpdateCombatHazardAvoidance()
     // A bot already standing on its spot moves nowhere, so its cast is not in the way; nor does a rooted one until its root ends.
     if (!arrivedAtSpot && !rooted && me->IsMovementPreventedByCasting())
     {
-        constexpr int32 HAZARD_CAST_GRACE_MS = 500;
         constexpr float HAZARD_SOURCE_LOW_HP_PCT = 20.0f;
+
+        // When the hazard strikes the bot next, what that takes, and how long the bot walks until it is out.
+        std::optional<BotHazard::GroundTick> const tick = BotHazard::NextGroundTick(me, threat->Source);
+        int64 const strikesAtMs = std::max({ threat->StrikesAtMs, threat->CastEndsAtMs, threat->LandsAtMs });
+        int32 const strikeMs = tick ? tick->InMs : strikesAtMs ? int32(std::max<int64>(strikesAtMs - int64(GameTime::GetGameTimeMS()), 0)) : -1;
+        float const strikePct = tick ? tick->Damage * 100.0f / float(std::max<uint64>(me->GetMaxHealth(), 1)) : -1.0f;
+        float centreX = 0.0f, centreY = 0.0f;
+        BotHazard::GetCentre(*threat, centreX, centreY);
+        float const straightYd = std::max(spotYd, 0.1f);
+        float const outYd = threat->Frontal ? straightYd : BotHazard::YardsOut(me->GetPositionX() - centreX, me->GetPositionY() - centreY,
+            (x - me->GetPositionX()) / straightYd, (y - me->GetPositionY()) / straightYd,
+            threat->Radius + threat->SourceReach() + me->GetCombatReach() + BotHazard::COMBAT_TRIGGER_MARGIN);
+        int32 const outMs = int32((outYd + std::max(chosenPathYd - spotYd, 0.0f)) / std::max(me->GetSpeed(MOVE_RUN), 1.0f) * 1000.0f);
 
         for (CurrentSpellTypes const slot : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
         {
@@ -1867,7 +1880,8 @@ bool BotAI::UpdateCombatHazardAvoidance()
 
             char const* why = nullptr;
             float targetHp = -1.0f;
-            if (left <= HAZARD_CAST_GRACE_MS && !areaUrgent)
+            float const aheadPct = left <= BotHazard::CAST_GRACE_MS ? BotDefensiveOrders::AheadPctOf(me, uint32(std::max(left, 0) + BotHazard::CAST_LEAVE_LAG_MS + outMs)) : 0.0f;
+            if (!areaUrgent && BotHazard::FinishesCast(left, outMs, strikeMs, me->GetHealthPct(), aheadPct, strikePct))
                 why = "grace";
             // A party boon's use (Den of Nalorakk's Burn Incense, 4 s) is finished in the ground and left after: a use
             // broken at a gather's stand is not ordered again there.
@@ -1876,11 +1890,9 @@ bool BotAI::UpdateCombatHazardAvoidance()
 
             if (Unit const* const healed = why || slot != CURRENT_GENERIC_SPELL || !info->IsPositive() ? nullptr : spell->m_targets.GetUnitTarget())
             {
-                int64 const strikesAtMs = std::max({ threat->StrikesAtMs, threat->CastEndsAtMs, threat->LandsAtMs });
                 // An arc, a line and a moving effect strike at a time of their own that nothing here knows.
-                int32 const strikeMs = strikesAtMs ? int32(std::max<int64>(strikesAtMs - int64(GameTime::GetGameTimeMS()), 0))
-                    : threat->Frontal || threat->Moving || threat->ReachEntry ? 0 : -1;
-                if (healed->IsAlive() && healed->IsPlayer() && BotHealerReach::FinishesHeal(left, healed->GetHealthPct(), me->GetHealthPct(), strikeMs))
+                int32 const healStrikeMs = strikeMs >= 0 ? strikeMs : threat->Frontal || threat->Moving || threat->ReachEntry ? 0 : -1;
+                if (healed->IsAlive() && healed->IsPlayer() && BotHealerReach::FinishesHeal(left, healed->GetHealthPct(), me->GetHealthPct(), healStrikeMs))
                     why = "heal";
             }
 
@@ -1902,14 +1914,16 @@ bool BotAI::UpdateCombatHazardAvoidance()
                 {
                     _hazardCastKey = spell->m_castId;
                     BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "finish_cast").UInt("spell", info->Id)
-                        .Str("why", why).UInt("left_ms", uint32(std::max(left, 0))).Real("target_hp", targetHp)
+                        .Str("why", why).UInt("left_ms", uint32(std::max(left, 0))).Real("target_hp", targetHp).Int("out_ms", outMs).Int("strike_ms", strikeMs)
+                        .Real("strike_pct", strikePct).Real("ahead_pct", aheadPct).Real("hp_pct", me->GetHealthPct())
                         .Str("source", source).Emit();
                 }
                 continue;
             }
 
             BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "cancel_cast").UInt("spell", info->Id)
-                .UInt("left_ms", uint32(std::max(left, 0))).Str("source", source).Emit();
+                .UInt("left_ms", uint32(std::max(left, 0))).Int("out_ms", outMs).Int("strike_ms", strikeMs).Real("strike_pct", strikePct)
+                .Real("ahead_pct", aheadPct).Real("hp_pct", me->GetHealthPct()).Str("source", source).Emit();
             me->InterruptSpell(slot, slot == CURRENT_CHANNELED_SPELL);
         }
     }

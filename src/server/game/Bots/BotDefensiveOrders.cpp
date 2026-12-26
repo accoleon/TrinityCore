@@ -491,6 +491,13 @@ float BotDefensiveOrders::LastWorthOf(Player* bot, uint32 spell)
     return plan ? Value::WorthPct(Value::WithFelt(plan->Near, lostPct), effect) : 0.0f;
 }
 
+float BotDefensiveOrders::AheadPctOf(Player const* bot, uint32 lengthMs)
+{
+    BotControllerRef const controller = BotControllerRef::OfObject(bot);
+    MemberState const* const plan = controller ? PlanOf(*controller, bot) : nullptr;
+    return plan ? Value::LossPct(plan->Near, 0, lengthMs) : 0.0f;
+}
+
 bool BotDefensiveOrders::WearsStance(Player* bot, uint32 stance)
 {
     Value::Effect const effect = EffectOf(bot, stance);

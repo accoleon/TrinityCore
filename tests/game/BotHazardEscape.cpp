@@ -1304,3 +1304,29 @@ TEST_CASE("Hazard: the members leave the circle of a bearer that keeps its place
     CHECK_FALSE(LeavesCircle(true, 1200, 0));
     CHECK_FALSE(LeavesCircle(true, 8000, 600));
 }
+
+TEST_CASE("Hazard: a cast is finished only when the bot is out before the strike or outlives it", "[bothazard]")
+{
+    // A caster at the centre of a circle that reaches 7.5 yd at it, half a second of its cast left.
+    int32 const outMs = int32(BotHazard::YardsOut(0.0f, 0.0f, 1.0f, 0.0f, 7.5f) / 7.0f * 1000.0f);
+    REQUIRE(outMs == 1071);
+    CHECK_FALSE(FinishesCast(494, outMs, 1500, 64.0f, 0.0f, 64.5f));
+    CHECK(FinishesCast(494, outMs, 2500, 64.0f, 0.0f, 64.5f));
+    CHECK(FinishesCast(100, outMs, 1500, 64.0f, 0.0f, 64.5f));
+    // It outlives the strike, but not with what else is on its way.
+    CHECK(FinishesCast(494, outMs, 1000, 100.0f, 10.0f, 64.5f));
+    CHECK_FALSE(FinishesCast(494, outMs, 1000, 100.0f, 35.0f, 64.5f));
+    // Of a ground that has said nothing the bot keeps clear below half its health.
+    CHECK(FinishesCast(494, outMs, -1, 60.0f, 0.0f, -1.0f));
+    CHECK_FALSE(FinishesCast(494, outMs, -1, 45.0f, 0.0f, -1.0f));
+    // A longer cast is broken off whatever the time.
+    CHECK_FALSE(FinishesCast(501, 0, 5000, 100.0f, 0.0f, 0.0f));
+}
+
+TEST_CASE("Hazard: the way out of a circle along the walk", "[bothazard]")
+{
+    CHECK(BotHazard::YardsOut(5.0f, 0.0f, 1.0f, 0.0f, 7.5f) == Catch::Approx(2.5f));
+    CHECK(BotHazard::YardsOut(5.0f, 0.0f, -1.0f, 0.0f, 7.5f) == Catch::Approx(12.5f));
+    CHECK(BotHazard::YardsOut(0.0f, 4.5f, 1.0f, 0.0f, 7.5f) == Catch::Approx(6.0f));
+    CHECK(BotHazard::YardsOut(8.0f, 0.0f, -1.0f, 0.0f, 7.5f) == 0.0f);
+}

@@ -101,6 +101,54 @@ TEST_CASE("Priority enemy: held until another is worth far more, none below thre
     REQUIRE(Pick({}, -1) == -1);
 }
 
+TEST_CASE("Priority enemy: two alike ones that outlast the rest fall together", "[botpriority]")
+{
+    auto const big = [](double pct, double x = 0.0)
+    {
+        Enemy enemy = Of(35e6 * pct / 100.0, 178794, 180103, false, false, x);
+        enemy.MaxHealth = 35e6;
+        return enemy;
+    };
+    auto const pack = [&](Enemy const& first, Enemy const& second)
+    {
+        std::vector<Enemy> enemies{ first, second };
+        for (int i = 0; i < 6; ++i)
+        {
+            enemies.push_back(Saberfang());
+            enemies.back().Health = 0.4 * enemies.back().Health;
+            enemies.back().MaxHealth = 21.7e6;
+        }
+        return enemies;
+    };
+    // The cleave from beside either is the same, and most of what both are worth in a large pack: the health decides.
+    REQUIRE(Pick(pack(big(60), big(65)), 0) == 0);
+    REQUIRE(Pick(pack(big(60), big(67)), 0) == 1);
+    REQUIRE(Pick(pack(big(60), big(67)), 1) == 1);
+    REQUIRE(Pick(pack(big(67), big(60)), 1) == 0);
+    // One out of the other's cleave is a walk away, and one that a third outlasts holds nobody at the end.
+    REQUIRE(Pick(pack(big(60), big(67, 9.0)), 0) == 0);
+    std::vector<Enemy> outlasted = pack(big(60), big(67));
+    outlasted.push_back(Spirit());
+    REQUIRE(Level(outlasted, 0) == 0);
+    // So do two that the guide names, which come before every other enemy.
+    auto const named = [&](double first, double second)
+    {
+        std::vector<Enemy> enemies = pack(big(first), big(second));
+        enemies[0].Focus = enemies[1].Focus = 1;
+        return enemies;
+    };
+    REQUIRE(Pick(named(60, 65), 0) == 0);
+    REQUIRE(Pick(named(60, 67), 0) == 1);
+    REQUIRE(Pick(named(60, 65), 1) == 1);
+    REQUIRE(Pick(named(67, 60), 1) == 0);
+    // They stay levelled when only the two are left; two of different kinds are each member's own pick.
+    REQUIRE(Pick({ big(20), big(25) }, 0) == 0);
+    REQUIRE(Pick({ big(20), big(27) }, 0) == 1);
+    REQUIRE(Pick({ big(20), big(21) }, -1) == 1);
+    REQUIRE(Pick({ big(20), big(40, 9.0) }, 0) == -1);
+    REQUIRE(Pick({ big(20), Spirit() }, 0) == -1);
+}
+
 TEST_CASE("Priority enemy: one whose summons outlive the area damage comes before every other", "[botpriority]")
 {
     // Whatever is held, and however little health it has left.

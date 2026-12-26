@@ -25,6 +25,7 @@
 #include <algorithm>
 #include <cmath>
 #include <functional>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -569,6 +570,33 @@ namespace BotHazard
     /// area of a creature's cast, when the cast ends. True for a shape without such a time.
     bool OutWhenItLands(EscapeShape const& shape, float fromX, float fromY, float toX, float toY, float speed);
 
+    /// The way out of a circle of \a radius for a bot at (\a x, \a y) from its centre that walks along the unit vector (\a dirX, \a dirY).
+    inline float YardsOut(float x, float y, float dirX, float dirY, float radius)
+    {
+        float const along = x * dirX + y * dirY;
+        float const inside = radius * radius - x * x - y * y;
+        return inside <= 0.0f ? 0.0f : std::sqrt(along * along + inside) - along;
+    }
+
+    /// A cast this near its end may be finished in a hazard before the bot leaves it.
+    constexpr int32 CAST_GRACE_MS = 500;
+    /// From the cast's end to the first step.
+    constexpr int32 CAST_LEAVE_LAG_MS = 250;
+    /// What a strike of unknown damage counts, and the health a bot keeps over what it expects: a forecast is not exact.
+    constexpr float UNKNOWN_STRIKE_PCT = 45.0f;
+    constexpr float CAST_SPARE_PCT = 5.0f;
+    /// Whether a bot finishes its cast, \a leftMs before its end, in a hazard whose edge it reaches in \a walkMs: it is out before the hazard strikes
+    /// in \a strikeMs (negative: not known), or that strike of \a strikePct (negative: not known) and what else it expects until it is out
+    /// (\a aheadPct) leave it alive at \a healthPct. All shares are of its maximum health.
+    constexpr bool FinishesCast(int32 leftMs, int32 walkMs, int32 strikeMs, float healthPct, float aheadPct, float strikePct)
+    {
+        if (leftMs > CAST_GRACE_MS)
+            return false;
+        if (strikeMs >= 0 && leftMs + CAST_LEAVE_LAG_MS + walkMs <= strikeMs)
+            return true;
+        return healthPct - aheadPct - (strikePct < 0.0f ? UNKNOWN_STRIKE_PCT : strikePct) >= CAST_SPARE_PCT;
+    }
+
     /// The time a member that stays in a cast area to break another's prison keeps over its walk out.
     constexpr int32 PRISON_STAY_SPARE_MS = 800;
     /// Whether a member still strikes the prison: the area lands in \a leftMs, and the walk of \a pathYd out of it at \a speed
@@ -874,6 +902,18 @@ namespace BotHazard
     /// that point.
     void NotePendingImpactToward(WorldObject const* caster, float x, float y, float radius, uint32 spellId, uint32 landsInMs,
         float towardX, float towardY);
+
+    /// A scripted ground area says when it begins to hurt: from \a armsInMs from now on it puts the periodic damage \a tickSpell on the players
+    /// inside, whose first tick comes a period after that.
+    void NoteGroundTicks(AreaTrigger const* ground, uint32 tickSpell, uint32 armsInMs);
+    /// The next tick of \a ground on \a bot, which stands in it (none: the ground has not said).
+    struct GroundTick
+    {
+        uint32 SpellId = 0;
+        int32 InMs = 0;
+        float Damage = 0.0f;            // before absorbs
+    };
+    std::optional<GroundTick> NextGroundTick(Player* bot, WorldObject const* ground);
 
     /// The pending impacts (`NotePendingImpact`) announced for `exempt` (the unit they are meant to strike): when the
     /// first still to land does, and the last, in ms from now. False when none is pending.

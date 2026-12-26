@@ -1,0 +1,70 @@
+== log-26968381 +24 pack 10, 243 M, 132 s; first W +57, second +83 (37% then); W 46 M; others dead 45 45 50 52 57 57 83 132
+  +  0 A  100% B  100% alive  5 | M/s A 0.00 B 0.00 others 0.41 | Arms 0/0/134 Bloo 0/0/241 Subt 0/0/33
+  +  3 A  100% B  100% alive  6 | M/s A 0.00 B 0.00 others 2.21 | Arms 0/0/388 Bloo 2/0/136 Elem 0/0/367 Holy 0/0/49 Subt 0/0/1270
+  +  6 A  100% B  100% alive  8 | M/s A 0.05 B 0.01 others 1.19 | Arms 6/0/336 Bloo 9/5/122 Elem 0/0/36 Holy 3/0/46 Subt 28/0/646
+  +  9 A  100% B  100% alive  9 | M/s A 0.26 B 0.19 others 1.12 | Arms 126/58/250 Bloo 66/34/51 Elem 0/22/318 Holy 2/16/42 Subt 70/59/464
+  + 12 A   98% B   99% alive  9 | M/s A 0.51 B 0.28 others 0.91 | Arms 327/91/332 Bloo 139/38/87 Elem 21/138/420 Holy 3/2/15 Subt 20/12/52
+  + 15 A   95% B   97% alive  9 | M/s A 0.61 B 0.45 others 2.09 | Arms 378/133/660 Bloo 99/54/245 Elem 59/215/954 Holy 4/7/24 Subt 71/40/209
+  + 18 A   91% B   94% alive  9 | M/s A 0.97 B 0.47 others 2.84 | Arms 680/247/1661 Bloo 144/46/313 Elem 116/145/680 Holy 1/1/6 Subt 33/35/177
+  + 21 A   84% B   91% alive  9 | M/s A 1.08 B 0.48 others 2.64 | Arms 360/141/571 Bloo 457/171/1111 Elem 184/146/804 Holy 46/10/78 Subt 32/15/71
+  + 24 A   77% B   88% alive  9 | M/s A 1.25 B 0.55 others 2.96 | Arms 460/142/926 Bloo 576/263/1368 Elem 150/121/557 Holy 17/6/50 Subt 48/14/61
+  + 27 A   69% B   84% alive  9 | M/s A 1.76 B 0.90 others 4.53 | Arms 549/139/946 Bloo 668/365/1321 Elem 109/108/507 Holy 19/21/83 Subt 413/267/1668
+  + 30 A   58% B   78% alive  9 | M/s A 1.84 B 1.03 others 4.70 | Arms 314/150/780 Bloo 701/418/1681 Elem 235/231/866 Holy 48/21/89 Subt 539/210/1289
+  + 33 A   46% B   72% alive  9 | M/s A 0.92 B 0.45 others 2.87 | Arms 308/129/818 Bloo 197/66/470 Elem 98/62/422 Holy 10/17/77 Subt 308/175/1082
+  + 36 A   40% B   69% alive  9 | M/s A 0.90 B 0.45 others 2.26 | Arms 272/143/378 Bloo 256/66/541 Elem 71/57/431 Holy 14/16/54 Subt 284/170/857
+  + 39 A   34% B   66% alive  9 | M/s A 1.09 B 0.53 others 3.06 | Arms 162/65/218 Bloo 144/46/397 Elem 274/166/896 Holy 3/4/15 Subt 508/250/1538
+  + 42 A   27% B   62% alive  9 | M/s A 1.25 B 0.78 others 3.42 | Arms 182/37/333 Bloo 38/40/426 Elem 130/115/427 Holy 8/8/29 Subt 888/578/2200
+  + 45 A   19% B   57% alive  8 | M/s A 1.15 B 0.74 others 2.28 | Arms 387/146/457 Bloo 92/42/166 Elem 260/200/607 Holy 65/128/233 Subt 345/220/817
+  + 48 A   11% B   53% alive  8 | M/s A 0.56 B 0.76 others 1.36 | Arms 105/318/265 Bloo 174/65/189 Elem 90/153/342 Holy 69/101/251 Subt 121/124/310
+  + 51 A    8% B   48% alive  7 | M/s A 0.83 B 1.08 others 1.76 | Arms 151/252/307 Bloo 137/61/102 Elem 400/530/975 Holy 55/123/153 Subt 90/111/221
+  + 54 A    2% B   41% alive  6 | M/s A 0.37 B 0.58 others 0.52 | Arms 143/143/130 Bloo 48/67/47 Elem 93/277/240 Holy 47/34/34 Subt 38/56/71
+  + 57 A    0% B   37% alive  4 | M/s A 0.00 B 0.84 others 0.53 | Arms 0/128/173 Bloo 0/93/54 Elem 0/250/108 Holy 0/43/40 Subt 0/329/154
+  + 60 A    0% B   31% alive  3 | M/s A 0.00 B 0.90 others 0.28 | Arms 0/159/106 Bloo 0/62/19 Elem 0/305/18 Holy 0/40/23 Subt 0/338/116
+  + 63 A    0% B   26% alive  3 | M/s A 0.00 B 0.70 others 0.32 | Arms 0/176/108 Bloo 0/106/58 Elem 0/197/133 Holy 0/3/2 Subt 0/215/21
+  + 66 A    0% B   21% alive  3 | M/s A 0.00 B 0.65 others 0.27 | Arms 0/71/107 Bloo 0/114/12 Elem 0/219/83 Holy 0/1/1 Subt 0/246/70
+  + 69 A    0% B   17% alive  3 | M/s A 0.00 B 0.43 others 0.09 | Arms 0/267/81 Bloo 0/26/3 Elem 0/87/3 Holy 0/0/0 Subt 0/52/4
+  + 72 A    0% B   14% alive  3 | M/s A 0.00 B 0.41 others 0.07 | Arms 0/117/25 Bloo 0/77/5 Elem 0/115/15 Holy 0/36/8 Subt 0/62/19
+  + 75 A    0% B   11% alive  3 | M/s A 0.00 B 0.59 others 0.12 | Arms 0/208/55 Bloo 0/39/2 Elem 0/251/61 Holy 0/52/1 Subt 0/36/5
+  + 78 A    0% B    7% alive  3 | M/s A 0.00 B 0.94 others 0.36 | Arms 0/90/41 Bloo 0/71/16 Elem 0/216/14 Holy 0/35/42 Subt 0/528/242
+  + 81 A    0% B    1% alive  3 | M/s A 0.00 B 0.21 others 0.13 | Arms 0/27/10 Bloo 0/38/62 Elem 0/76/3 Holy 0/1/16 Subt 0/73/37
+  + 84 A    0% B    0% alive  1 | M/s A 0.00 B 0.00 others 0.18 | Arms 0/0/4 Bloo 0/0/20 Elem 0/0/13 Holy 0/0/27 Subt 0/0/112
+  + 87 A    0% B    0% alive  1 | M/s A 0.00 B 0.00 others 0.23 | Arms 0/0/87 Bloo 0/0/50 Elem 0/0/42 Holy 0/0/46 Subt 0/0/9
+  + 90 A    0% B    0% alive  1 | M/s A 0.00 B 0.00 others 0.14 | Arms 0/0/25 Bloo 0/0/49 Elem 0/0/37 Holy 0/0/21 Subt 0/0/5
+  + 93 A    0% B    0% alive  1 | M/s A 0.00 B 0.00 others 0.24 | Arms 0/0/76 Bloo 0/0/73 Elem 0/0/81 Holy 0/0/1 Subt 0/0/9
+  + 96 A    0% B    0% alive  1 | M/s A 0.00 B 0.00 others 0.47 | Arms 0/0/288 Bloo 0/0/37 Elem 0/0/116 Holy 0/0/20 Subt 0/0/4
+  + 99 A    0% B    0% alive  1 | M/s A 0.00 B 0.00 others 0.55 | Arms 0/0/163 Bloo 0/0/75 Elem 0/0/47 Holy 0/0/69 Subt 0/0/192
+  +102 A    0% B    0% alive  1 | M/s A 0.00 B 0.00 others 0.18 | Arms 0/0/28 Bloo 0/0/45 Elem 0/0/88 Holy 0/0/2 Subt 0/0/19
+  +105 A    0% B    0% alive  1 | M/s A 0.00 B 0.00 others 0.12 | Arms 0/0/20 Bloo 0/0/38 Elem 0/0/8 Holy 0/0/37 Subt 0/0/18
+  +108 A    0% B    0% alive  1 | M/s A 0.00 B 0.00 others 0.14 | Arms 0/0/54 Bloo 0/0/81 Elem 0/0/4 Holy 0/0/2
+  +111 A    0% B    0% alive  1 | M/s A 0.00 B 0.00 others 0.26 | Arms 0/0/69 Bloo 0/0/136 Elem 0/0/32 Holy 0/0/18 Subt 0/0/9
+  +114 A    0% B    0% alive  1 | M/s A 0.00 B 0.00 others 0.41 | Arms 0/0/133 Bloo 0/0/183 Elem 0/0/69 Holy 0/0/22 Subt 0/0/8
+  +117 A    0% B    0% alive  1 | M/s A 0.00 B 0.00 others 0.38 | Arms 0/0/144 Bloo 0/0/146 Elem 0/0/40 Holy 0/0/48 Subt 0/0/4
+  +120 A    0% B    0% alive  1 | M/s A 0.00 B 0.00 others 0.40 | Arms 0/0/103 Bloo 0/0/202 Elem 0/0/50 Holy 0/0/41 Subt 0/0/7
+  +123 A    0% B    0% alive  1 | M/s A 0.00 B 0.00 others 0.42 | Arms 0/0/79 Bloo 0/0/218 Elem 0/0/57 Holy 0/0/40 Subt 0/0/24
+  +126 A    0% B    0% alive  1 | M/s A 0.00 B 0.00 others 0.34 | Arms 0/0/271 Bloo 0/0/38 Elem 0/0/23 Holy 0/0/12 Subt 0/0/1
+  +129 A    0% B    0% alive  1 | M/s A 0.00 B 0.00 others 0.46 | Arms 0/0/187 Bloo 0/0/79 Elem 0/0/91 Holy 0/0/104
+  +132 A    0% B    0% alive  1 | M/s A 0.00 B 0.00 others 0.03 | Arms 0/0/33 Bloo 0/0/1 Elem 0/0/1 Holy 0/0/0
+== log-23351536 +20 pack 10, 166 M, 67 s; first W +64, second +67 (4% then); W 32 M; others dead 33 40 47 51 55 60 64 67
+  +  0 A  100% B  100% alive  5 | M/s A 0.00 B 0.00 others 0.28 | Guar 0/0/183 Subt 0/0/95
+  +  3 A  100% B  100% alive  9 | M/s A 0.03 B 0.04 others 0.52 | Arms 0/0/106 Guar 11/20/128 Subt 21/17/282
+  +  6 A  100% B  100% alive 10 | M/s A 0.21 B 0.12 others 0.72 | Arca 84/50/307 Arms 55/28/81 Guar 36/23/241 Rest 21/10/30 Subt 12/12/62
+  +  9 A   98% B   98% alive 10 | M/s A 0.59 B 0.74 others 3.60 | Arca 82/279/788 Arms 45/34/205 Guar 89/76/312 Rest 6/6/18 Subt 366/345/2274
+  + 12 A   92% B   91% alive 10 | M/s A 0.81 B 0.72 others 3.63 | Arca 155/312/996 Arms 327/137/418 Guar 107/113/502 Rest 12/6/61 Subt 206/150/1652
+  + 15 A   84% B   85% alive 10 | M/s A 0.74 B 0.81 others 4.12 | Arca 134/329/1035 Arms 133/72/368 Guar 211/169/824 Rest 31/6/93 Subt 233/231/1805
+  + 18 A   77% B   77% alive 10 | M/s A 0.81 B 0.68 others 3.58 | Arca 114/207/747 Arms 258/105/529 Guar 142/146/630 Rest 13/18/108 Subt 285/207/1570
+  + 21 A   70% B   70% alive 10 | M/s A 0.68 B 0.72 others 2.96 | Arca 91/367/544 Arms 299/63/545 Guar 116/65/489 Rest 13/19/138 Subt 162/203/1242
+  + 24 A   63% B   64% alive 10 | M/s A 0.62 B 0.47 others 2.16 | Arca 28/152/141 Arms 323/120/647 Guar 102/105/510 Rest 6/6/76 Subt 159/87/791
+  + 27 A   57% B   59% alive 10 | M/s A 0.47 B 0.57 others 1.71 | Arca 118/362/504 Arms 211/42/467 Guar 46/73/297 Rest 20/20/46 Subt 78/76/399
+  + 30 A   53% B   54% alive 10 | M/s A 0.71 B 0.59 others 2.49 | Arca 117/197/609 Arms 261/148/473 Guar 44/56/263 Rest 2/2/38 Subt 290/185/1104
+  + 33 A   46% B   48% alive  9 | M/s A 0.33 B 0.58 others 1.58 | Arca 78/295/593 Arms 91/79/86 Guar 74/109/415 Rest 0/6/39 Subt 90/91/448
+  + 36 A   43% B   43% alive  9 | M/s A 0.66 B 0.41 others 1.71 | Arca 100/130/471 Arms 202/73/358 Guar 41/63/157 Rest 0/12/57 Subt 312/132/672
+  + 39 A   37% B   39% alive  9 | M/s A 0.33 B 0.54 others 1.21 | Arca 61/339/410 Arms 148/82/379 Guar 13/24/57 Rest 5/10/47 Subt 106/87/319
+  + 42 A   34% B   34% alive  8 | M/s A 0.30 B 0.24 others 0.71 | Arca 63/111/189 Arms 88/7/107 Guar 52/51/155 Rest 22/16/42 Subt 74/52/213
+  + 45 A   31% B   31% alive  8 | M/s A 0.39 B 0.35 others 0.96 | Arca 114/155/293 Arms 153/69/274 Guar 34/47/164 Rest 11/5/16 Subt 79/70/210
+  + 48 A   27% B   28% alive  7 | M/s A 0.53 B 0.38 others 0.80 | Arca 109/156/293 Arms 278/91/196 Guar 18/25/31 Rest 16/10/30 Subt 112/100/250
+  + 51 A   22% B   24% alive  7 | M/s A 0.53 B 0.34 others 0.68 | Arca 85/48/81 Arms 244/92/168 Guar 19/38/68 Rest 17/11/28 Subt 164/151/340
+  + 54 A   17% B   21% alive  6 | M/s A 0.73 B 0.52 others 0.48 | Arca 112/79/20 Arms 247/231/271 Guar 77/56/56 Rest 12/12/12 Subt 282/144/124
+  + 57 A   10% B   16% alive  5 | M/s A 0.52 B 0.55 others 0.39 | Arca 113/185/120 Arms 145/126/118 Guar 91/128/56 Rest 22/16/16 Subt 148/95/76
+  + 60 A    5% B   11% alive  5 | M/s A 0.41 B 0.55 others 0.05 | Arca 28/60/4 Arms 181/238/2 Guar 82/126/3 Rest 28/22/11 Subt 96/104/27
+  + 63 A    1% B    6% alive  4 | M/s A 0.11 B 0.46 others 0.00 | Arca 46/140/0 Arms 9/206/0 Guar 13/37/0 Rest 11/5/0 Subt 32/68/0
+  + 66 A    0% B    1% alive  2 | M/s A 0.00 B 0.15 others 0.00 | Arca 0/62/0 Arms 0/62/0 Guar 0/1/0 Rest 0/2/0 Subt 0/18/0

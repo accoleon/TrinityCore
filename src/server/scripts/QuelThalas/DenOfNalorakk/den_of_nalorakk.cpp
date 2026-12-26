@@ -596,11 +596,16 @@ class spell_den_of_nalorakk_earthquake : public SpellScript
     }
 };
 
-// areatrigger 38933 (Earthquake 1247366, 30 s): the players inside have Earthquake 1247367 from Nanea, from half a second after the
-// landing on: a player it lands on takes its first tick 1.5 s after the landing.
+// areatrigger 38933 (Earthquake 1247366, 30 s): the players inside have Earthquake 1247367 from Nanea, from 1.5 s after the landing on:
+// a player it lands on takes its first tick 2.5 s after the landing.
 struct at_den_of_nalorakk_earthquake : AreaTriggerAI
 {
     using AreaTriggerAI::AreaTriggerAI;
+
+    void OnCreate(Spell const* /*creatingSpell*/) override
+    {
+        BotHazard::NoteGroundTicks(at, SPELL_EARTHQUAKE_AURA, _armsInMs);
+    }
 
     void OnUpdate(uint32 diff) override
     {
@@ -635,7 +640,7 @@ private:
             caster->CastSpell(unit, SPELL_EARTHQUAKE_AURA, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
     }
 
-    uint32 _armsInMs = 500;
+    uint32 _armsInMs = 1500;
 };
 
 // 1309925 - Volatile Totem (Loa Speaker Nanea): three Volatile Totems 272074 (1309924) on places of the arena (volatile_totem_spots.h).
