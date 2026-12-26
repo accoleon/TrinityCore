@@ -128,7 +128,7 @@ namespace BotTankOrders
         bool Running = false;
         Position Spot;
         float AheadPct = 100.0f;        // the projected health it was asked at
-        bool Defers = false;            // the tank defers its damage (`BotTankRelief::Defers`)
+        bool Defers = false;            // the tank defers its damage (`BotTankTools::DefersDamage`)
     };
 
     /// The lane's state: the tank each boss is held on, per party, and each tank's tank soak set end.

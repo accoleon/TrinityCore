@@ -33,10 +33,11 @@ namespace BotTankRelief
     /// The projection looks this far ahead: a deferred pool needs seconds to run down.
     constexpr uint32 AHEAD_MS = 4000;
     /// The healing of the last seconds counts for at most this a second (percent of maximum health): one large heal is no rate, and a tank
-    /// healed up from low health is not healed so again.
-    constexpr float HEAL_MAX_PCT_SEC = 12.0f;
-    /// The tank is relieved when that leaves it less than this.
-    constexpr float UNDER_PCT = 35.0f;
+    /// healed up from low health is not healed so again. The loss is counted before that healing: a lower bound here puts a tank whose brews and
+    /// healer keep up with its pack in need at full health.
+    constexpr float HEAL_MAX_PCT_SEC = 20.0f;
+    /// The tank is relieved when that leaves it less than this: its health swings by a third of its maximum round the projection.
+    constexpr float UNDER_PCT = 50.0f;
     /// Fewer swinging creatures are no pack: their swings are not what kills it.
     constexpr uint32 MIN_ATTACKERS = 5;
     /// An area stun is asked when it takes this share of the creatures that swing at the tank.
@@ -67,11 +68,6 @@ namespace BotTankRelief
     /// ticks are owed whatever the rate says.
     inline float LossPct(Facts const& facts) { return std::max(facts.DeferredPct, std::min(facts.RateLossPct, facts.DueLossPct)); }
 
-    /// Whether the tank defers its damage: a pool that runs on whatever its attackers do. Another tank's loss ends with the swings it
-    /// mitigates, and it holds its pack where it stands.
-    constexpr float DEFERS_PCT = 10.0f;
-    constexpr bool Defers(Facts const& facts) { return facts.DeferredPct >= DEFERS_PCT; }
-
     /// The health the tank is projected at after the look-ahead (percent; below 0: more is lost than it has).
     inline float AheadPct(Facts const& facts)
     {
@@ -84,12 +80,16 @@ namespace BotTankRelief
     /// At a need of less the healing outlasts the loss, and the defensive is away when the pool is at its largest. The loss ahead counts from
     /// `GRAVE_AHEAD_NOW_PCT` down: above it a tank that heals itself by its blows keeps a third of its health or more through the look-ahead.
     constexpr float GRAVE_NOW_PCT = 40.0f;
-    constexpr float GRAVE_AHEAD_PCT = 5.0f;
+    constexpr float GRAVE_AHEAD_PCT = 20.0f;
     constexpr float GRAVE_AHEAD_NOW_PCT = 50.0f;
     constexpr bool Grave(bool defers, float nowPct, float aheadPct)
     {
         return !defers || nowPct <= GRAVE_NOW_PCT || (nowPct <= GRAVE_AHEAD_NOW_PCT && aheadPct < GRAVE_AHEAD_PCT);
     }
+
+    /// Whether the swings of a pack count toward the death the longest defensive waits for by what reaches the tank's health alone (\a defers): the
+    /// rest goes into its pool, whose ticks are counted themselves. At `GRAVE_NOW_PCT` or less they count whole.
+    constexpr bool CountsDeferred(bool defers, float nowPct) { return defers && nowPct > GRAVE_NOW_PCT; }
 
     /// Whether the relief takes the stun \a spell. A pack that comes out of a stun swings all at once. Logged Brewmasters and Warlocks stop casts with
     /// Leg Sweep and Shadowfury and answer their tank's low health with neither.
@@ -106,7 +106,7 @@ namespace BotTankRelief
     /// A need not seen for this long is over; the next one begins anew.
     constexpr uint32 NEED_HOLD_MS = 1000;
 
-    /// Whether the tank runs: it defers its damage, no own defensive nor external is still to go out for it (\a answersLeft, for the need's first
+    /// Whether the tank runs: it defers its damage (another tank's loss ends with the swings it mitigates, and it holds its pack where it stands), no own defensive nor external is still to go out for it (\a answersLeft, for the need's first
     /// `ANSWERS_MS`: \a needMs), no stun is on its way or holds, and the last run is long enough ago (\a sinceRunMs, \a sinceStunMs: the
     /// largest value when there was none).
     constexpr bool Runs(bool defers, bool answersLeft, uint32 needMs, bool stunOrdered, uint32 sinceStunMs, uint32 sinceRunMs)

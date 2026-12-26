@@ -54,10 +54,10 @@ when in_combat and knows(115203) and self_hp_pct <= 35 and ready(115203) -> cast
 when in_combat and knows(115203) and pull_gather == 2 and stand_ms > 0 and melee_attackers_within(8) >= 5 and self_hp_pct <= 40 and not has_aura(120954) and ready(115203) -> cast 115203
 # The stand of a chained gather with a guide stand (`stand_ms` from the stand's start): Invoke Niuzao, the Black Ox 132578 as the pack reaches the
 # stand, and the brews by the health the tank has lost. Purifying Brew heals a fifth of what it clears (Gai Plin's Imperial Brew 383700), and a shield
-# or a heal at full health is lost: with the bank full Purifying Brew goes at a pool of the maximum health, its last charge at 55% health,
-# or at a pool of three times the maximum health, whose ticks alone kill.
+# or a heal at full health is lost: Purifying Brew goes at a pool of the maximum health once 30% health are lost, so that the bank is seldom full; with
+# the bank full 10% are enough, and a pool of two and a half times the maximum health goes at any health: its ticks alone kill.
 when in_combat and knows(132578) and stand_ms > 0 and victim and attackers >= 3 and ready(132578) -> cast 132578
-when in_combat and knows(119582) and stand_ms > 0 and has_aura(124273) and (self_aura_amount_hp_pct(124273, 1) >= 300 or (self_aura_amount_hp_pct(124273, 1) >= 100 and (charges(119582) >= 2 or self_hp_pct <= 55)) or self_hp_pct <= 35) and ready(119582) -> cast 119582
+when in_combat and knows(119582) and stand_ms > 0 and has_aura(124273) and (self_aura_amount_hp_pct(124273, 1) >= 250 or (self_aura_amount_hp_pct(124273, 1) >= 100 and ((charges(119582) >= 2 and self_hp_pct <= 90) or self_hp_pct <= 70)) or self_hp_pct <= 35) and ready(119582) -> cast 119582
 # Celestial Infusion is cast from 80% health down. Black Ox Brew refills the brews from 60% health down once both Purifying Brew charges and
 # Celestial Infusion are spent, so its reset gives the stand another of each when the tank needs them.
 # No Celestial Infusion is cast while its absorb 1241059 is up: a second cast replaces the shield and drops what the first

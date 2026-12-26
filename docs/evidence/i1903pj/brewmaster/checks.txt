@@ -1,0 +1,7 @@
+tests/run-offline-tests.sh: All tests passed (765686 assertions in 1601 test cases)
+rotation migrations: bots/bots_2_data_bot_rotation_generated.sql carries all 54 row(s) of the source (/home/accoleon/wowmidnight-runtime/stacks/active/i1903pj/tree/sql/updates/characters)
+verdict: ok
+tidy gate --base bots --tip slice/i1903pj (f0c748268a7e): 3 of 3 TU(s) compared, 0 new, 11 existing, 0 suppressed
+18:59:30 rev ok: i1903pj runs f0c748268a7e (its tree HEAD)
+0	FATAL
+0	Missing name

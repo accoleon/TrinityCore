@@ -116,3 +116,12 @@ TEST_CASE("A cone strikes an enemy whose body reaches into it", "[bottankfacing]
     REQUIRE_FALSE(BotConeFacing::Hit(0.0f, { 50.0f * Deg, 6.0f, 0.0f }, 22.5f * Deg, 0.0f));
     REQUIRE(ConeReach::Widened(300.0f * Deg, 2.0f, 3.0f) < 360.0f * Deg);
 }
+
+TEST_CASE("Tank facing: a target across the pack is left when most of the pack is behind", "[bottankfacing]")
+{
+    // Sixteen creatures in reach: with the summoner in the swing arc one or seven of them are in front.
+    REQUIRE(BotTankFacing::TurnsFromTarget(1, 16));
+    REQUIRE(BotTankFacing::TurnsFromTarget(7, 16));
+    REQUIRE_FALSE(BotTankFacing::TurnsFromTarget(8, 16));
+    REQUIRE_FALSE(BotTankFacing::TurnsFromTarget(13, 13));
+}

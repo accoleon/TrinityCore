@@ -1,0 +1,22 @@
+18:59:05 restarting the server with Bot.Dungeon.GatherLearn = 0, Bot.Perf.Enable = 1, Bot.AutoLogin.Min = 0, Bot.AutoLogin.Max = 1
+18:59:30 rev ok: i1903pj runs f0c748268a7e (its tree HEAD)
+18:59:31 host load 14.6, longest world tick not measured yet
+18:59:31 staging 12 parties (up to 900 s)
+18:59:48 waiting for the parties to prepare (0 of 12)
+19:00:38 all 12 parties are prepared
+19:00:53 the bots are as staged
+19:03:08 jb +20: played to 150 s, forces 96/729, bosses 0
+19:03:08 jc +20: played to 150 s, forces 104/729, bosses 0
+19:03:08 jd +20: played to 150 s, forces 31/729, bosses 0
+19:03:08 je +20: played to 150 s, forces 96/729, bosses 0
+19:03:08 jf +20: played to 150 s, forces 0/0, bosses 0
+19:03:08 jg +20: played to 150 s, forces 96/729, bosses 0
+19:03:08 jh +20: played to 150 s, forces 104/729, bosses 0
+19:03:08 ji +20: played to 150 s, forces 96/729, bosses 0
+19:03:08 jj +20: played to 150 s, forces 96/729, bosses 0
+19:03:08 jk +20: played to 150 s, forces 8/729, bosses 0
+19:03:08 jl +20: played to 150 s, forces 96/729, bosses 0
+19:03:18 ja +20: played to 150 s, forces 7/729, bosses 0
+19:03:24 saving the archive and the logs
+19:03:24 saved to /home/accoleon/wowmidnight-runtime/evidence/i1903pj/wave
+next: tools/mplus-run/mplus-run report /home/accoleon/wowmidnight-runtime/evidence/i1903pj/wave/bots-events.sqlite.zst --dungeon den-of-nalorakk --out /home/accoleon/wowmidnight-runtime/evidence/i1903pj/wave/report

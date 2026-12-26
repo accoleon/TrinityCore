@@ -1113,9 +1113,7 @@ Unit* BotAI::TankPackTarget(Unit* target)
         return target;
     Creature const* const creature = target->ToCreature();
     if (!creature || target->GetVictim() != me || !target->IsWithinMeleeRange(me) || creature->isWorldBoss()
-        || BotDungeonDetail::IsEncounterBoss(creature)
-        // The party's damage goes into a summoner it strikes early: the tank's strikes stay on it too.
-        || IsEarlySummoner(creature))
+        || BotDungeonDetail::IsEncounterBoss(creature))
         return target;
     std::vector<Unit*> inReach;
     std::vector<float> bearings;
@@ -1133,6 +1131,9 @@ Unit* BotAI::TankPackTarget(Unit* target)
         return BotTankFacing::InFront(facing, bearings);
     };
     uint32 const current = front(target);
+    // The party's damage goes into a summoner it strikes early: the tank's strikes stay on it too, unless that turns its back to the pack.
+    if (IsEarlySummoner(creature) && !BotTankFacing::TurnsFromTarget(current, uint32(inReach.size())))
+        return target;
     Unit* best = target;
     uint32 bestFront = current + 1;
     for (Unit* unit : inReach)

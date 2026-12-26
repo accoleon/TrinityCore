@@ -1,0 +1,54 @@
+LOG             |  5.7/2.2 src13 al13 bh0.00 |  3.3/1.3 src12 al14 bh0.00 |  5.2/1.9 src13 al13 bh0.00 |  5.6/2.4 src13 al13 bh0.00 |  4.9/1.8 src11 al11 bh0.00
+  log deaths [(44, 'Starvation Effigy'), (46, 'Curious Yearling'), (47, 'Curious Yearling'), (68, 'Starvation Effigy'), (81, 'Spirit of Hunger'), (84, 'Earthwhisper Tender'), (98, 'Thornclaw Gatherer'), (99, 'Keen-Eyed Striker'), (99, 'Thornclaw Gatherer'), (102, 'Keen-Eyed Striker'), (102, 'Thornclaw Gatherer'), (102, 'Thornclaw Gatherer'), (102, 'Thornclaw Gatherer'), (102, 'Thornclaw Gatherer'), (102, 'Thornclaw Gatherer'), (106, 'Keen-Eyed Striker'), (107, 'Territorial Matriarch')]
+oq 1 d86        |  5.2/2.0 src13 al15 bh0.00 |  4.9/1.8 src13 al13 bh0.00 |  4.6/2.0 src13 al14 bh0.00 |  4.2/2.6 src13 al14 bh0.26 |  1.1/0.8 src 9 al10 bh0.64
+oq 2 alive      |  5.1/1.7 src12 al16 bh0.00 |  5.2/1.8 src13 al13 bh0.00 |  6.0/2.1 src13 al14 bh0.00 |  3.1/1.2 src13 al14 bh0.00 |  4.3/1.7 src12 al12 bh0.00
+oq 3 d88        |  5.3/2.1 src13 al11 bh0.15 |  5.2/2.2 src13 al11 bh0.13 |  4.0/1.7 src13 al11 bh0.12 |  4.9/1.9 src13 al11 bh0.04 |  0.1/0.1 src 1 al 9 bh0.00
+oq 4 alive      |  5.2/2.1 src14 al16 bh0.06 |  5.5/2.4 src15 al15 bh0.00 |  4.9/1.9 src13 al14 bh0.00 |  5.1/2.4 src14 al14 bh0.00 |  5.2/2.0 src14 al15 bh0.00
+oq 5 d111       |  6.0/2.7 src15 al13 bh0.17 |  5.1/2.1 src14 al12 bh0.18 |  5.5/2.0 src13 al11 bh0.05 |  3.2/1.6 src13 al10 bh0.16 |  6.2/2.7 src13 al11 bh0.00
+oq 6 d88        |  4.9/2.1 src13 al17 bh0.00 |  4.7/1.9 src13 al14 bh0.00 |  4.4/1.6 src13 al13 bh0.00 |  4.5/2.1 src13 al14 bh0.00 |  1.5/0.7 src13 al14 bh0.07
+oq 7 alive      |  6.2/2.4 src15 al15 bh0.06 |  6.2/2.3 src13 al14 bh0.06 |  5.3/2.1 src13 al14 bh0.02 |  4.8/2.2 src12 al13 bh0.00 |  5.2/2.4 src12 al13 bh0.04
+oq 8 d91        |  5.4/2.4 src15 al15 bh0.00 |  4.8/2.3 src13 al13 bh0.12 |  3.5/1.6 src13 al12 bh0.11 |  5.8/2.6 src12 al13 bh0.00 |  0.6/0.4 src 6 al11 bh0.17
+oq 9 alive      |  4.5/2.1 src15 al16 bh0.11 |  5.2/2.0 src13 al13 bh0.00 |  5.1/1.8 src13 al15 bh0.00 |  5.8/2.8 src13 al13 bh0.00 |  3.4/1.3 src13 al13 bh0.00
+oq 10 alive     |  6.6/2.4 src15 al15 bh0.05 |  4.3/1.7 src13 al13 bh0.02 |  3.9/1.5 src13 al14 bh0.00 |  5.1/2.4 src13 al13 bh0.24 |  4.7/1.9 src13 al13 bh0.00
+or 1 d90        |  5.8/2.2 src14 al17 bh0.00 |  4.7/1.9 src13 al15 bh0.04 |  4.8/2.4 src13 al14 bh0.15 |  6.0/3.0 src13 al15 bh0.13 |  0.3/0.1 src 3 al15 bh0.00
+or 2 alive      |  6.1/2.6 src15 al16 bh0.15 |  4.8/1.6 src13 al13 bh0.08 |  5.0/2.5 src13 al14 bh0.14 |  4.9/2.2 src13 al13 bh0.04 |  3.2/1.6 src13 al14 bh0.06
+or 3 alive      |  5.1/2.3 src12 al16 bh0.00 |  4.3/1.8 src15 al15 bh0.00 |  4.9/2.0 src13 al15 bh0.02 |  6.0/2.1 src13 al14 bh0.00 |  4.1/2.0 src13 al13 bh0.05
+or 4 alive      |  6.7/2.5 src15 al17 bh0.06 |  5.0/2.1 src13 al15 bh0.06 |  5.6/2.4 src13 al15 bh0.02 |  4.4/1.9 src13 al16 bh0.00 |  4.2/1.7 src13 al15 bh0.00
+or 5 alive      |  6.2/2.5 src14 al16 bh0.02 |  4.4/1.7 src13 al14 bh0.00 |  6.1/2.3 src13 al14 bh0.00 |  3.6/1.6 src13 al13 bh0.03 |  5.0/2.1 src13 al13 bh0.00
+or 6 d93        |  6.4/2.7 src14 al14 bh0.02 |  6.0/2.3 src13 al11 bh0.10 |  5.6/2.3 src13 al14 bh0.00 |  6.1/2.9 src16 al14 bh0.20 |  4.9/2.9 src16 al14 bh0.37
+or 7 alive      |  4.6/1.9 src12 al16 bh0.02 |  5.2/2.2 src14 al15 bh0.19 |  6.1/2.4 src13 al15 bh0.00 |  5.4/2.0 src13 al14 bh0.02 |  4.3/2.1 src13 al14 bh0.00
+or 8 d100       |  6.5/2.4 src15 al16 bh0.03 |  6.4/2.9 src14 al15 bh0.05 |  3.4/1.4 src13 al14 bh0.00 |  5.5/2.6 src13 al14 bh0.00 |  6.2/2.9 src13 al15 bh0.00
+or 9 d106       |  6.4/2.4 src14 al16 bh0.03 |  6.2/2.3 src13 al13 bh0.03 |  5.2/1.9 src13 al14 bh0.02 |  4.0/1.7 src13 al13 bh0.07 |  6.2/2.8 src13 al14 bh0.11
+or 10 d90       |  5.9/2.1 src13 al15 bh0.10 |  3.8/1.6 src13 al15 bh0.00 |  5.0/2.1 src13 al15 bh0.06 |  5.7/2.6 src13 al15 bh0.21 |  0.6/0.3 src 6 al14 bh0.17
+pc 1 alive      |  6.4/3.6 src14 al16 bh0.25 |  4.8/1.8 src12 al13 bh0.00 |  6.0/2.8 src13 al14 bh0.08 |  3.9/1.6 src13 al13 bh0.00 |  4.4/1.9 src13 al14 bh0.05
+   deaths [(22, 'Snake'), (22, 'Timid Treeho'), (37, 'Timid Treeho'), (55, 'Starvation E'), (59, 'Curious Year'), (59, 'Curious Year'), (78, 'Starvation E')]
+pc 2 alive      |  6.8/3.0 src15 al16 bh0.16 |  6.6/2.8 src15 al15 bh0.00 |  4.7/2.0 src13 al14 bh0.06 |  5.6/2.2 src13 al14 bh0.00 |  3.9/1.4 src13 al14 bh0.00
+   deaths [(22, 'Timid Treeho'), (37, 'Timid Treeho'), (59, 'Starvation E'), (64, 'Curious Year'), (65, 'Curious Year'), (83, 'Starvation E'), (94, 'Snake')]
+pc 3 alive      |  7.0/2.5 src15 al16 bh0.00 |  4.0/1.8 src14 al15 bh0.00 |  5.9/2.4 src13 al14 bh0.02 |  3.2/1.2 src13 al13 bh0.03 |  6.0/2.7 src13 al13 bh0.02
+   deaths [(18, 'Timid Treeho'), (36, 'Timid Treeho'), (54, 'Starvation E'), (62, 'Curious Year'), (63, 'Curious Year'), (80, 'Starvation E'), (95, 'Spirit of Hu')]
+pc 4 d91        |  4.0/1.6 src13 al14 bh0.03 |  5.1/2.2 src13 al12 bh0.00 |  6.4/3.0 src13 al12 bh0.06 |  5.3/2.1 src13 al12 bh0.00 |  1.8/0.8 src13 al11 bh0.00
+   deaths [(19, 'Timid Treeho'), (24, 'Snake'), (37, 'Timid Treeho'), (49, 'Curious Year'), (51, 'Curious Year'), (60, 'Starvation E'), (72, 'Starvation E'), (87, 'Starvation E'), (99, 'Earthwhisper'), (99, 'Keen-Eyed St'), (99, 'Keen-Eyed St'), (99, 'Keen-Eyed St'), (99, 'Spirit of Hu'), (99, 'Territorial '), (99, 'Thornclaw Ga'), (99, 'Thornclaw Ga'), (99, 'Thornclaw Ga'), (99, 'Thornclaw Ga'), (99, 'Thornclaw Ga'), (99, 'Thornclaw Ga'), (99, 'Thornclaw Ga')]
+pc 5 d86        |  4.9/2.1 src13 al20 bh0.00 |  5.3/3.5 src16 al17 bh0.57 |  7.6/4.7 src16 al18 bh0.54 |  5.5/2.6 src14 al18 bh0.00 |  2.8/1.3 src12 al14 bh0.07
+   deaths [(19, 'Timid Treeho'), (38, 'Timid Treeho'), (48, 'Curious Year'), (51, 'Timid Treeho'), (52, 'Curious Year'), (59, 'Starvation E'), (82, 'Curious Year'), (82, 'Curious Year'), (88, 'Spirit of Hu'), (88, 'Starvation E'), (88, 'Starvation E'), (89, 'Keen-Eyed St'), (91, 'Keen-Eyed St')]
+pc 6 alive      |  3.1/1.4 src15 al15 bh0.06 |  5.1/1.5 src13 al15 bh0.04 |  6.3/3.4 src14 al15 bh0.13 |  6.5/2.7 src14 al14 bh0.03 |  4.2/2.1 src13 al13 bh0.02
+   deaths [(19, 'Timid Treeho'), (34, 'Timid Treeho'), (49, 'Starvation E'), (58, 'Curious Year'), (59, 'Curious Year'), (64, 'Snake'), (73, 'Starvation E'), (88, 'Spirit of Hu')]
+pc 7 d94        |  4.9/1.6 src15 al17 bh0.02 |  3.8/1.8 src13 al14 bh0.00 |  6.2/2.9 src13 al14 bh0.05 |  4.6/2.0 src13 al14 bh0.02 |  2.8/1.5 src13 al14 bh0.04
+   deaths [(19, 'Timid Treeho'), (53, 'Timid Treeho'), (58, 'Curious Year'), (58, 'Curious Year'), (68, 'Starvation E'), (95, 'Earthwhisper'), (95, 'Keen-Eyed St'), (95, 'Keen-Eyed St'), (95, 'Keen-Eyed St'), (95, 'Spirit of Hu'), (95, 'Starvation E'), (95, 'Starvation E'), (95, 'Territorial '), (95, 'Thornclaw Ga'), (95, 'Thornclaw Ga'), (95, 'Thornclaw Ga'), (95, 'Thornclaw Ga'), (95, 'Thornclaw Ga'), (95, 'Thornclaw Ga'), (95, 'Thornclaw Ga')]
+pc 8 alive      |  5.0/2.0 src15 al15 bh0.00 |  5.3/2.2 src13 al13 bh0.02 |  6.1/2.9 src13 al14 bh0.02 |  4.8/2.1 src13 al13 bh0.06 |  4.9/1.5 src13 al13 bh0.00
+   deaths [(20, 'Timid Treeho'), (43, 'Timid Treeho'), (49, 'Starvation E'), (58, 'Curious Year'), (58, 'Curious Year'), (80, 'Starvation E'), (95, 'Spirit of Hu'), (98, 'Keen-Eyed St'), (98, 'Keen-Eyed St')]
+pc 9 alive      |  4.2/2.0 src13 al17 bh0.07 |  6.1/2.6 src13 al16 bh0.03 |  4.1/1.9 src11 al14 bh0.00 |  5.4/2.6 src13 al14 bh0.07 |  4.5/1.8 src13 al13 bh0.02
+   deaths [(18, 'Timid Treeho'), (38, 'Timid Treeho'), (50, 'Snake'), (60, 'Starvation E'), (66, 'Curious Year'), (67, 'Curious Year'), (82, 'Starvation E'), (99, 'Spirit of Hu')]
+pc 10 alive     |  4.1/1.7 src15 al16 bh0.00 |  5.2/2.3 src15 al15 bh0.00 |  5.9/2.5 src13 al14 bh0.02 |  4.4/2.2 src13 al13 bh0.23 |  5.3/2.1 src13 al14 bh0.02
+   deaths [(20, 'Timid Treeho'), (41, 'Timid Treeho'), (52, 'Starvation E'), (63, 'Curious Year'), (63, 'Curious Year'), (79, 'Starvation E'), (95, 'Snake'), (96, 'Spirit of Hu')]
+pj 1 d101       |  4.2/2.0 src14 al16 bh0.14 |  4.7/1.6 src13 al15 bh0.00 |  5.6/2.0 src13 al14 bh0.02 |  5.7/2.3 src13 al14 bh0.00 |  6.1/2.8 src13 al13 bh0.02
+pj 2 d112       |  6.3/2.5 src14 al16 bh0.02 |  5.9/2.3 src12 al13 bh0.03 |  5.9/3.0 src13 al14 bh0.02 |  4.7/1.9 src13 al13 bh0.00 |  4.9/2.0 src13 al14 bh0.00
+pj 3 alive      |  5.6/2.4 src15 al16 bh0.11 |  6.4/2.7 src15 al16 bh0.00 |  6.2/2.9 src13 al14 bh0.02 |  6.6/3.1 src15 al17 bh0.15 |  6.2/2.8 src14 al15 bh0.02
+pj 4 d109       |  6.5/2.8 src15 al14 bh0.00 |  3.7/1.5 src13 al12 bh0.05 |  6.4/2.4 src13 al11 bh0.02 |  3.6/1.5 src13 al13 bh0.06 |  5.8/2.9 src16 al15 bh0.16
+pj 5 alive      |  5.5/2.0 src15 al16 bh0.00 |  6.4/2.4 src13 al13 bh0.00 |  5.2/1.7 src13 al14 bh0.02 |  6.1/2.3 src13 al14 bh0.02 |  5.2/2.0 src13 al14 bh0.00
+pj 6 d110       |  6.6/2.9 src14 al17 bh0.11 |  6.6/2.6 src16 al18 bh0.02 |  7.0/3.2 src15 al17 bh0.06 |  4.9/2.2 src16 al17 bh0.12 |  6.7/3.2 src14 al14 bh0.03
+pj 7 alive      |  5.6/2.2 src15 al16 bh0.05 |  4.6/1.9 src14 al15 bh0.02 |  6.0/2.3 src13 al14 bh0.00 |  5.8/2.0 src13 al16 bh0.02 |  3.5/1.7 src13 al13 bh0.00
+pj 8 alive      |  6.7/2.9 src15 al15 bh0.03 |  4.5/2.0 src13 al14 bh0.04 |  6.0/2.6 src13 al13 bh0.00 |  5.2/1.9 src14 al16 bh0.00 |  5.6/2.0 src15 al15 bh0.00
+pj 9 alive      |  5.5/2.4 src15 al16 bh0.02 |  5.9/2.1 src16 al18 bh0.05 |  7.1/2.9 src15 al17 bh0.00 |  6.7/2.8 src15 al16 bh0.03 |  5.1/2.2 src15 al17 bh0.00
+pj 10 alive     |  4.9/2.2 src14 al16 bh0.00 |  5.4/1.8 src13 al13 bh0.04 |  6.0/2.4 src13 al14 bh0.00 |  6.2/2.6 src13 al14 bh0.05 |  5.6/2.4 src13 al13 bh0.00
+pj 11 d100      |  4.9/1.8 src12 al16 bh0.00 |  4.8/2.3 src13 al14 bh0.12 |  6.1/2.9 src13 al13 bh0.00 |  4.3/1.5 src13 al14 bh0.02 |  6.1/2.3 src13 al14 bh0.00
+pj 12 alive     |  5.7/2.4 src15 al16 bh0.04 |  6.6/2.7 src15 al15 bh0.03 |  6.0/1.8 src13 al14 bh0.00 |  3.6/1.4 src13 al15 bh0.00 |  5.0/2.2 src12 al13 bh0.00

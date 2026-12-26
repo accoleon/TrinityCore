@@ -72,6 +72,10 @@ namespace BotTankFacing
             }
         return targetBearing + bestOffset;
     }
+
+    /// Whether the tank turns from a target it strikes for the party's sake to its pack: with the target in its swing arc most of the \a attackers
+    /// that reach it are behind it (\a front in front of it), where it neither dodges nor parries.
+    constexpr bool TurnsFromTarget(unsigned front, unsigned attackers) { return front * 2 < attackers; }
 }
 
 /// A cone or line ability's facing toward a pack, as a free function of the enemies' bearings and distances: the facing that

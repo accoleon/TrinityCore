@@ -26,12 +26,14 @@
 #include "BotDefensiveOrders.h"
 #include "BotDungeonMgr.h"
 #include "BotEventLog.h"
+#include "BotHealPredict.h"
 #include "BotInstanceController.h"
 #include "BotLfgMgr.h"
 #include "BotOrderEmit.h"
 #include "BotQuestMgr.h"
 #include "BotRotationMgrInternal.h"
 #include "BotTankRelief.h"
+#include "BotTankTools.h"
 #include "BotTimeline.h"
 #include "GameTime.h"
 #include "Group.h"
@@ -40,6 +42,7 @@
 #include "ObjectAccessor.h"
 #include "Player.h"
 #include "Spell.h"
+#include "SpellAuraEffects.h"
 #include "SpellHistory.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
@@ -50,6 +53,7 @@
 #include <map>
 #include <memory>
 #include <mutex>
+#include <tuple>
 
 using namespace BotRotationDetail;
 
@@ -205,8 +209,18 @@ namespace
         return next;
     }
 
+    /// The ticks of \a member's own deferred pool within `NearMs`, as beats from now.
+    void AddDeferredTicks(Player* member, std::vector<BotBlowHeal::Beat>& beats)
+    {
+        for (AuraEffect const* const ticks : member->GetAuraEffectsByType(SPELL_AURA_PERIODIC_DAMAGE))
+            if (ticks->GetId() == BotTankTools::DEFER_TICK_SPELL && ticks->GetPeriod() > 0)
+                for (int32 at = std::max(1, ticks->GetPeriod() - ticks->GetPeriodicTimer()); at <= int32(BLOW.NearMs); at += ticks->GetPeriod())
+                    beats.push_back({ uint32(at), float(std::max(0, ticks->GetAmountAsInt())) });
+    }
+
     /// Whether \a member dies within seconds for sure: by hits certain to strike it, against the healing under way and the healer's next heal.
-    bool Dies(Player* member)
+    /// \a deferred: of a hit only what reaches the member's health counts, the rest with the ticks of its pool.
+    bool Dies(Player* member, bool deferred = false)
     {
         if (!member || !member->IsAlive())
             return false;
@@ -224,12 +238,18 @@ namespace
         bool const melee = member->GetHealthPct() <= MELEE_DEATH_PCT;
         std::vector<BotBlowHeal::Beat> beats;
         float absorb = 0.0f;
+        float swingShare = 1.0f, castShare = 1.0f;
+        if (deferred)
+        {
+            std::tie(swingShare, castShare) = HealthSharesOf(sBotHealPredict->Read(member->GetGUID()), float(std::max<uint64>(1, member->GetMaxHealth())));
+            AddDeferredTicks(member, beats);
+        }
         for (BotTimeline::PathEvent const& event : projected->Events)
             if (event.Kind == 2)
                 absorb += event.Amount;
             else if (event.Kind == 0 && event.Ms > ageMs
                 && (Certain(*list, event) || (melee && event.Entry >= 0 && !list->Entries[uint32(event.Entry)].SpellId)))
-                beats.push_back({ event.Ms - ageMs, event.Amount });
+                beats.push_back({ event.Ms - ageMs, event.Amount * (event.Entry >= 0 && !list->Entries[uint32(event.Entry)].SpellId ? swingShare : castShare) });
         Player* const healer = HealerOf(member);
         AddHealsUnderWay(*list, *projected, ageMs, healer && healer->GetCurrentSpell(CURRENT_GENERIC_SPELL), beats);
         float const health = float(member->GetHealth());
@@ -244,6 +264,13 @@ namespace
             }))
             return true;
         return BotBlowHeal::DiesSoon(health, max, absorb, std::move(beats), NextHeal(healer, member), BLOW);
+    }
+
+    /// Whether \a member dies without its own defensive of \a recoveryMs. The longest one of a tank that defers its damage waits for a death its health
+    /// shows: counted whole, the swings of a pack kill such a tank on every pull.
+    bool DiesWithoutOwn(Player* member, uint32 recoveryMs)
+    {
+        return Dies(member, recoveryMs >= LONGEST_DEFENSIVE_MS && BotTankRelief::CountsDeferred(BotTankTools::DefersDamage(member), member->GetHealthPct()));
     }
 
     /// Whether \a member has another answer than the kept \a spell: a defensive of its own that stands, or a ready one its plan leaves free.
@@ -288,7 +315,7 @@ namespace
     /// health: a tank is in danger by the relief's count, and its longest defensive waits until that is grave.
     bool Endangered(Player* member, uint32 recoveryMs)
     {
-        if (Dies(member) || AurasCallFor(member, recoveryMs))
+        if (DiesWithoutOwn(member, recoveryMs) || AurasCallFor(member, recoveryMs))
             return true;
         BotTimeline::View const view = sBotRotationMgr->TimelineViewOf(member);
         bool const deadly = view.Present && view.DeadlyStaying;
@@ -407,9 +434,16 @@ bool BotRotationMgr::GuardSpellHeld(Player* bot, uint32 spell, Player* saved) co
             return false;
         // Its longest defensive is the last answer of a tank that defers its damage: the stun, the shield and the healing go before it.
         SpellInfo const* const wall = subject == bot ? sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE) : nullptr;
-        bool const wallWaits = wall && BotRotationDetail::SpellRecoveryMs(wall, bot) >= LONGEST_DEFENSIVE_MS && !BotPullApproachOrders::ReliefGrave(subject) && !Dies(subject);
+        bool const longest = wall && BotRotationDetail::SpellRecoveryMs(wall, bot) >= LONGEST_DEFENSIVE_MS;
+        bool const grave = longest && BotPullApproachOrders::ReliefGrave(subject);
+        bool const dies = longest && !grave && DiesWithoutOwn(subject, recoveryOfMs);
+        bool const wallWaits = longest && !grave && !dies;
         bool const last = subject->GetHealthPct() <= BotTankRelief::LAST_PCT && Dies(subject);
-        return BotTankRelief::Holds(true, wallWaits, wallWaits || CoveredWithout(subject, spell), last);
+        bool const holds = BotTankRelief::Holds(true, wallWaits, wallWaits || CoveredWithout(subject, spell), last);
+        if (longest && !holds && sBotTimeline->Throttle(Trinity::StringFormat("wall_free:{}", bot->GetGUID().GetCounter()), GameTime::GetGameTimeMS(), 1000))
+            BotEvent("Combat", "rotation", "wall_free").Bot(bot).UInt("spell", spell).Str("why", grave ? "grave" : dies ? "dies" : "last").Real("hp_pct", bot->GetHealthPct())
+                .Bool("defers", BotTankTools::DefersDamage(bot)).Real("pool_pct", float(BotTankTools::DeferredPool(bot)) * 100.0f / float(std::max<uint64>(1, bot->GetMaxHealth()))).Emit();
+        return holds;
     }
     bool const onItself = (!saved || saved == bot) && AurasCallFor(bot, recoveryOfMs);
     if (onItself && recoveryOfMs <= SHORT_DEFENSIVE_MS)
@@ -427,12 +461,12 @@ bool BotRotationMgr::GuardSpellHeld(Player* bot, uint32 spell, Player* saved) co
         if (!program)
             return false;
         std::vector<uint32> const own = SelfDeadlySpellsOf(*program);
-        return std::find(own.begin(), own.end(), spell) != own.end() && ((!onItself && !Dies(bot)) || CoveredWithout(bot, spell));
+        return std::find(own.begin(), own.end(), spell) != own.end() && ((!onItself && !DiesWithoutOwn(bot, recoveryMs)) || CoveredWithout(bot, spell));
     }
     std::vector<std::tuple<uint32, uint32, uint32>> raid;
     RaidCooldownsOf(bot, raid);
     if (std::none_of(raid.begin(), raid.end(), [&](auto const& one) { return std::get<0>(one) == spell; }))
-        return (!onItself && !Dies(saved ? saved : bot)) || CoveredWithout(saved ? saved : bot, spell);
+        return (!onItself && !(saved && saved != bot ? Dies(saved) : DiesWithoutOwn(bot, recoveryOfMs))) || CoveredWithout(saved ? saved : bot, spell);
     if (Group* const group = bot->GetGroup())
         for (GroupReference const& reference : group->GetMembers())
             if (Player* const member = reference.GetSource(); member && member->GetMap() == bot->GetMap() && Dies(member))

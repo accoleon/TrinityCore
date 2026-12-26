@@ -1,0 +1,18 @@
+spec 250 rows 1905 deaths in 4s 0 min<35 2 heal rate median 2 p90 11
+  cap 12 under 35 asked 0.010 right 0.05 found 0.50 deaths 0/0 err 1
+  cap 20 under 35 asked 0.008 right 0.06 found 0.50 deaths 0/0 err 1
+  cap 20 under 50 asked 0.013 right 0.04 found 0.50 deaths 0/0 err 1
+  cap 25 under 50 asked 0.013 right 0.04 found 0.50 deaths 0/0 err 1
+  cap 16 under 45 asked 0.012 right 0.05 found 0.50 deaths 0/0 err 1
+spec 104 rows 1390 deaths in 4s 0 min<35 0 heal rate median 1 p90 10
+  cap 12 under 35 asked 0.003 right 0.00 found 0.00 deaths 0/0 err 0
+  cap 20 under 35 asked 0.003 right 0.00 found 0.00 deaths 0/0 err 0
+  cap 20 under 50 asked 0.006 right 0.00 found 0.00 deaths 0/0 err 0
+  cap 25 under 50 asked 0.006 right 0.00 found 0.00 deaths 0/0 err 0
+  cap 16 under 45 asked 0.005 right 0.00 found 0.00 deaths 0/0 err 0
+spec 268 rows 398 deaths in 4s 1 min<35 9 heal rate median 15 p90 26
+  cap 12 under 35 asked 0.095 right 0.24 found 1.00 deaths 1/1 err -9
+  cap 20 under 35 asked 0.040 right 0.31 found 0.56 deaths 0/1 err 2
+  cap 20 under 50 asked 0.083 right 0.21 found 0.78 deaths 0/1 err 2
+  cap 25 under 50 asked 0.070 right 0.18 found 0.56 deaths 0/1 err 4
+  cap 16 under 45 asked 0.108 right 0.21 found 1.00 deaths 1/1 err -2

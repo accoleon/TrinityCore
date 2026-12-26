@@ -2712,7 +2712,7 @@ void BotRotationMgr::PlanTankRelief(BotInstanceController& controller, Map* map)
 
         BotTankOrders::ReliefState& relief = controller.TankState().Relief[tank->GetGUID()];
         relief.AheadPct = BotTankRelief::AheadPct(facts);
-        relief.Defers = BotTankRelief::Defers(facts);
+        relief.Defers = BotTankTools::DefersDamage(tank);
         if (!relief.NeedSeenMs || getMSTimeDiff(relief.NeedSeenMs, now) > BotTankRelief::NEED_HOLD_MS)
             relief.NeedMs = now ? now : 1;
         relief.NeedSeenMs = now ? now : 1;
@@ -2817,7 +2817,7 @@ void BotRotationMgr::PlanTankRelief(BotInstanceController& controller, Map* map)
             kickBoard.Stops[best.Bot->GetGUID()] = std::move(stop);
             relief.StunMs = now ? now : 1;
         }
-        else if (BotTankRelief::Runs(BotTankRelief::Defers(facts), answersLeft(), getMSTimeDiff(relief.NeedMs, now), false, sinceStun,
+        else if (BotTankRelief::Runs(relief.Defers, answersLeft(), getMSTimeDiff(relief.NeedMs, now), false, sinceStun,
             relief.RunMs ? getMSTimeDiff(relief.RunMs, now) : UINT32_MAX))
         {
             // Asked again with each look until the stand lane has carried it out.

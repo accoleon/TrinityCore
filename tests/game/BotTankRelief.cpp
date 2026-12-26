@@ -25,12 +25,14 @@ TEST_CASE("Tank relief: asked by the projected loss of a tank in a pack, not by 
 {
     // Nine tenths of its health, but the pool and the swings take more than the healing gives.
     Facts const pool{ .NowPct = 90.0f, .RateLossPct = 160.0f, .DueLossPct = 130.0f, .DeferredPct = 60.0f, .HealPctPerSec = 22.0f, .Attackers = 13 };
-    CHECK(AheadPct(pool) == Catch::Approx(8.0f));
+    CHECK(AheadPct(pool) == Catch::Approx(40.0f));
     CHECK(Needs(pool));
     // Half health and a loss the healing answers.
     CHECK_FALSE(Needs({ .NowPct = 50.0f, .RateLossPct = 40.0f, .DueLossPct = 45.0f, .HealPctPerSec = 11.0f, .Attackers = 13 }));
     // The same loss from two creatures is no pack's.
     CHECK_FALSE(Needs({ .NowPct = 90.0f, .RateLossPct = 160.0f, .DueLossPct = 130.0f, .HealPctPerSec = 22.0f, .Attackers = 2 }));
+    // Full health, and healing that keeps up with the pack.
+    CHECK_FALSE(Needs({ .NowPct = 100.0f, .RateLossPct = 122.0f, .DueLossPct = 130.0f, .DeferredPct = 22.0f, .HealPctPerSec = 32.0f, .Attackers = 10 }));
     // One large heal is no rate.
     CHECK(Needs({ .NowPct = 60.0f, .RateLossPct = 130.0f, .DueLossPct = 130.0f, .HealPctPerSec = 80.0f, .Attackers = 9 }));
 }
@@ -48,8 +50,6 @@ TEST_CASE("Tank relief: a stun of half the pack, a run of a tank that defers onc
     CHECK(StunRelieves(7, 13));
     CHECK_FALSE(StunRelieves(6, 13));
     CHECK_FALSE(StunRelieves(0, 0));
-    CHECK(Defers({ .DeferredPct = 45.0f }));
-    CHECK_FALSE(Defers({ .RateLossPct = 90.0f, .DueLossPct = 90.0f }));
     uint32 const never = UINT32_MAX;
     CHECK(Runs(true, false, 0, false, never, never));
     CHECK_FALSE(Runs(false, false, 5000, false, never, never));
@@ -73,6 +73,10 @@ TEST_CASE("Tank relief: the longest defensive of a tank that defers waits for a 
     CHECK_FALSE(Grave(true, 51.0f, 4.0f));
     CHECK(Grave(true, 50.0f, 4.0f));
     CHECK(Grave(false, 85.0f, 24.0f));
+    // The swings count by what reaches the health of a tank that defers them, and whole once it is low.
+    CHECK(CountsDeferred(true, 57.0f));
+    CHECK_FALSE(CountsDeferred(true, 40.0f));
+    CHECK_FALSE(CountsDeferred(false, 57.0f));
 }
 
 TEST_CASE("Tank relief: an attack is never held, a kept defensive waits while another answer covers", "[bottankrelief]")

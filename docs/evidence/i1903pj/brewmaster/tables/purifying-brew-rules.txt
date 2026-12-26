@@ -1,0 +1,38 @@
+recorded casts per min 9.6 sec share health<=75
+now                                  per min  8.8 health median  73 p25  53 pool  144 capped 0.11 taken off+healed a second 16.5 || R 8:  7.4 health median  68 p25  52 p
+full<=70 last<=55                    per min  6.4 health median  55 p25  51 pool  163 capped 0.37 taken off+healed a second 13.6 || R 8:  5.6 health median  54 p25  52 p
+full<=70 last<=65                    per min  6.8 health median  62 p25  59 pool  156 capped 0.33 taken off+healed a second 14.0 || R 8:  6.0 health median  62 p25  59 p
+full<=70 last<=75                    per min  7.8 health median  71 p25  67 pool  148 capped 0.24 taken off+healed a second 15.1 || R 8:  6.6 health median  71 p25  67 p
+full<=75 last<=55                    per min  6.9 health median  60 p25  52 pool  156 capped 0.32 taken off+healed a second 14.2 || R 8:  6.1 health median  54 p25  52 p
+full<=75 last<=65                    per min  7.3 health median  63 p25  59 pool  152 capped 0.29 taken off+healed a second 14.6 || R 8:  6.3 health median  63 p25  59 p
+full<=75 last<=75                    per min  7.8 health median  71 p25  67 pool  148 capped 0.24 taken off+healed a second 15.1 || R 8:  6.6 health median  71 p25  67 p
+full<=80 last<=55                    per min  7.5 health median  62 p25  52 pool  149 capped 0.26 taken off+healed a second 14.7 || R 8:  6.4 health median  55 p25  52 p
+full<=80 last<=65                    per min  7.8 health median  63 p25  60 pool  148 capped 0.23 taken off+healed a second 15.1 || R 8:  6.6 health median  63 p25  60 p
+full<=80 last<=75                    per min  8.2 health median  72 p25  67 pool  141 capped 0.19 taken off+healed a second 15.3 || R 8:  7.0 health median  72 p25  67 p
+full<=75 or 1s full, last<=65        per min  8.6 health median  64 p25  60 pool  142 capped 0.14 taken off+healed a second 15.8 || R 8:  7.4 health median  63 p25  60 p
+full<=75 or 1s full, last<=75        per min  8.9 health median  72 p25  68 pool  139 capped 0.12 taken off+healed a second 16.3 || R 8:  7.6 health median  72 p25  67 p
+full<=75 or 2s full, last<=65        per min  8.4 health median  64 p25  60 pool  146 capped 0.17 taken off+healed a second 15.9 || R 8:  7.2 health median  64 p25  61 p
+full<=75 or 2s full, last<=75        per min  8.6 health median  72 p25  68 pool  141 capped 0.14 taken off+healed a second 15.9 || R 8:  7.4 health median  72 p25  68 p
+full<=75 or 3s full, last<=65        per min  8.3 health median  63 p25  60 pool  147 capped 0.18 taken off+healed a second 15.9 || R 8:  7.0 health median  64 p25  60 p
+full<=75 or 3s full, last<=75        per min  8.5 health median  72 p25  67 pool  141 capped 0.15 taken off+healed a second 15.9 || R 8:  7.3 health median  72 p25  67 p
+full<=75 or 4s full, last<=65        per min  8.2 health median  63 p25  60 pool  148 capped 0.20 taken off+healed a second 15.7 || R 8:  7.0 health median  63 p25  60 p
+full<=75 or 4s full, last<=75        per min  8.5 health median  72 p25  67 pool  141 capped 0.17 taken off+healed a second 15.9 || R 8:  7.3 health median  72 p25  67 p
+full<=75 or 6s full, last<=65        per min  7.8 health median  63 p25  60 pool  147 capped 0.23 taken off+healed a second 15.2 || R 8:  6.7 health median  63 p25  60 p
+full<=75 or 6s full, last<=75        per min  8.2 health median  72 p25  67 pool  143 capped 0.18 taken off+healed a second 15.8 || R 8:  7.0 health median  72 p25  67 p
+---- shorter recharges
+now                                  R4: 13.1 hp  80 p25  54 pool  144 capped 0.16 val 24.4 || R5: 10.9 hp  77 p25  53 pool  141 capped 0.14 val 20.3
+full any last<=65                    R4: 13.4 hp  65 p25  61 pool  145 capped 0.14 val 24.9 || R5: 11.1 hp  64 p25  60 pool  141 capped 0.13 val 20.5
+full any last<=75                    R4: 13.7 hp  73 p25  68 pool  141 capped 0.13 val 25.3 || R5: 11.2 hp  73 p25  68 pool  140 capped 0.12 val 20.7
+full any last<=80                    R4: 13.8 hp  76 p25  70 pool  140 capped 0.13 val 25.8 || R5: 11.3 hp  77 p25  72 pool  138 capped 0.11 val 20.7
+full<=80 last<=65                    R4: 11.0 hp  63 p25  60 pool  153 capped 0.30 val 21.9 || R5:  9.4 hp  63 p25  60 pool  151 capped 0.27 val 18.7
+full<=80 last<=75                    R4: 11.8 hp  72 p25  67 pool  148 capped 0.26 val 23.0 || R5: 10.0 hp  72 p25  67 pool  144 capped 0.23 val 19.2
+full<=85 last<=75                    R4: 12.4 hp  72 p25  68 pool  145 capped 0.22 val 23.7 || R5: 10.5 hp  72 p25  67 pool  143 capped 0.19 val 19.7
+full<=90 last<=75                    R4: 13.0 hp  73 p25  68 pool  142 capped 0.18 val 24.4 || R5: 10.8 hp  72 p25  68 pool  143 capped 0.16 val 20.4
+full<=80 or pool 200, last<=65       R4: 11.1 hp  63 p25  60 pool  154 capped 0.30 val 22.0 || R5:  9.5 hp  63 p25  60 pool  152 capped 0.26 val 18.9
+full<=80 or pool 200, last<=75       R4: 11.8 hp  72 p25  66 pool  149 capped 0.26 val 23.1 || R5: 10.0 hp  72 p25  67 pool  144 capped 0.22 val 19.2
+full<=75 or pool 250, last<=65       R4: 10.2 hp  63 p25  59 pool  157 capped 0.36 val 20.8 || R5:  8.7 hp  63 p25  60 pool  157 capped 0.32 val 17.8
+full<=75 or pool 250, last<=75       R4: 11.0 hp  71 p25  65 pool  153 capped 0.31 val 21.9 || R5:  9.3 hp  71 p25  66 pool  149 capped 0.28 val 18.1
+full<=80 or pool 250, last<=75       R4: 11.8 hp  72 p25  67 pool  148 capped 0.26 val 23.0 || R5: 10.0 hp  72 p25  67 pool  144 capped 0.23 val 19.2
+1s                                   R4: 12.6 hp  64 p25  60 pool  145 capped 0.20 val 23.8 || R5: 10.5 hp  64 p25  60 pool  145 capped 0.18 val 19.7
+2s                                   R4: 12.0 hp  64 p25  60 pool  148 capped 0.24 val 23.0 || R5: 10.1 hp  64 p25  60 pool  146 capped 0.21 val 19.3
+3s                                   R4: 11.6 hp  64 p25  60 pool  149 capped 0.26 val 22.5 || R5:  9.8 hp  63 p25  60 pool  149 capped 0.23 val 19.0

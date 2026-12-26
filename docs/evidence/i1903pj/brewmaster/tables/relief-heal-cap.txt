@@ -1,0 +1,52 @@
+1609 look-ahead 2500 rows; died within 4s 15 min<35 47 min<20 25
+loss now, heal cap 12                  <35: asked 0.22 right 0.12 found 0.85 deaths 14/15 | <20: asked 0.14 right 0.16 found 0.74 deaths 13/15 | <10: asked 0.10 right 0.16 found 0.55 deaths 11/15 | err med -22 mad 23
+loss now, heal cap 20                  <35: asked 0.08 right 0.20 found 0.57 deaths 11/15 | <20: asked 0.06 right 0.25 found 0.47 deaths 10/15 | <10: asked 0.04 right 0.30 found 0.43 deaths 10/15 | err med -1 mad 16
+loss now, heal cap 25                  <35: asked 0.06 right 0.24 found 0.47 deaths 10/15 | <20: asked 0.04 right 0.33 found 0.43 deaths 10/15 | <10: asked 0.03 right 0.33 found 0.30 deaths 10/15 | err med 4 mad 17
+loss now, heal cap 30                  <35: asked 0.05 right 0.25 found 0.40 deaths 10/15 | <20: asked 0.02 right 0.38 found 0.32 deaths 10/15 | <10: asked 0.02 right 0.50 found 0.28 deaths 10/15 | err med 6 mad 17
+loss now, heal cap 40                  <35: asked 0.03 right 0.31 found 0.34 deaths 9/15 | <20: asked 0.02 right 0.47 found 0.30 deaths 9/15 | <10: asked 0.01 right 0.57 found 0.26 deaths 9/15 | err med 8 mad 17
+loss now, heal cap 99                  <35: asked 0.02 right 0.28 found 0.23 deaths 5/15 | <20: asked 0.01 right 0.44 found 0.15 deaths 3/15 | <10: asked 0.00 right 0.62 found 0.11 deaths 3/15 | err med 8 mad 17
+loss now, heal*0.5                     <35: asked 0.20 right 0.10 found 0.70 deaths 12/15 | <20: asked 0.10 right 0.17 found 0.62 deaths 11/15 | <10: asked 0.07 right 0.22 found 0.53 deaths 11/15 | err med -27 mad 20
+loss now, heal*0.6                     <35: asked 0.13 right 0.14 found 0.62 deaths 11/15 | <20: asked 0.07 right 0.23 found 0.53 deaths 11/15 | <10: asked 0.04 right 0.29 found 0.43 deaths 10/15 | err med -19 mad 19
+loss now, heal*0.7                     <35: asked 0.08 right 0.20 found 0.55 deaths 11/15 | <20: asked 0.04 right 0.29 found 0.40 deaths 9/15 | <10: asked 0.03 right 0.35 found 0.38 deaths 9/15 | err med -11 mad 17
+loss now, heal*0.8                     <35: asked 0.05 right 0.23 found 0.43 deaths 9/15 | <20: asked 0.03 right 0.32 found 0.34 deaths 7/15 | <10: asked 0.02 right 0.39 found 0.23 deaths 5/15 | err med -4 mad 16
+rate loss, heal*0.6                    <35: asked 0.19 right 0.11 found 0.70 deaths 11/15 | <20: asked 0.11 right 0.16 found 0.60 deaths 11/15 | <10: asked 0.07 right 0.19 found 0.47 deaths 10/15 | err med -29 mad 17
+rate loss, heal*0.8                    <35: asked 0.08 right 0.17 found 0.47 deaths 9/15 | <20: asked 0.04 right 0.24 found 0.36 deaths 7/15 | <10: asked 0.02 right 0.30 found 0.26 deaths 6/15 | err med -12 mad 14
+rate loss, heal*1                      <35: asked 0.04 right 0.19 found 0.23 deaths 5/15 | <20: asked 0.01 right 0.39 found 0.15 deaths 3/15 | <10: asked 0.01 right 0.60 found 0.13 deaths 3/15 | err med 2 mad 13
+now only                               <35: asked 0.00 right 0.67 found 0.09 deaths 3/15 | <20: asked 0.00 right 1.00 found 0.04 deaths 2/15 | <10: asked 0.00 right 1.00 found 0.02 deaths 1/15 | err med 0 mad 8
+now 25 40 n 5 died4s 1 min<35 3 heal med 24 loss med 28
+now 35 50 n 14 died4s 1 min<35 7 heal med 26 loss med 29
+now 45 60 n 45 died4s 4 min<35 9 heal med 22 loss med 26
+now 55 70 n 90 died4s 3 min<35 8 heal med 21 loss med 24
+now 65 80 n 198 died4s 2 min<35 6 heal med 21 loss med 22
+now 86 101 n 1175 died4s 4 min<35 14 heal med 20 loss med 16
+=== heal cap / under
+12 30 asked 0.18 right 0.13 found 0.81 deaths 14/15 asked at 85+ health 0.36
+12 35 asked 0.22 right 0.12 found 0.85 deaths 14/15 asked at 85+ health 0.38
+12 40 asked 0.25 right 0.11 found 0.89 deaths 14/15 asked at 85+ health 0.41
+12 45 asked 0.29 right 0.09 found 0.91 deaths 14/15 asked at 85+ health 0.42
+12 50 asked 0.34 right 0.08 found 0.91 deaths 14/15 asked at 85+ health 0.46
+12 55 asked 0.39 right 0.07 found 0.94 deaths 15/15 asked at 85+ health 0.48
+16 30 asked 0.11 right 0.17 found 0.64 deaths 12/15 asked at 85+ health 0.28
+16 35 asked 0.13 right 0.16 found 0.74 deaths 13/15 asked at 85+ health 0.28
+16 40 asked 0.15 right 0.15 found 0.77 deaths 13/15 asked at 85+ health 0.31
+16 45 asked 0.17 right 0.14 found 0.81 deaths 14/15 asked at 85+ health 0.34
+16 50 asked 0.21 right 0.12 found 0.87 deaths 14/15 asked at 85+ health 0.36
+16 55 asked 0.25 right 0.10 found 0.87 deaths 14/15 asked at 85+ health 0.38
+20 30 asked 0.07 right 0.22 found 0.55 deaths 11/15 asked at 85+ health 0.24
+20 35 asked 0.08 right 0.20 found 0.57 deaths 11/15 asked at 85+ health 0.24
+20 40 asked 0.10 right 0.17 found 0.60 deaths 11/15 asked at 85+ health 0.24
+20 45 asked 0.12 right 0.17 found 0.66 deaths 12/15 asked at 85+ health 0.25
+20 50 asked 0.14 right 0.15 found 0.72 deaths 13/15 asked at 85+ health 0.26
+20 55 asked 0.16 right 0.14 found 0.77 deaths 13/15 asked at 85+ health 0.29
+25 30 asked 0.05 right 0.26 found 0.45 deaths 10/15 asked at 85+ health 0.20
+25 35 asked 0.06 right 0.24 found 0.47 deaths 10/15 asked at 85+ health 0.18
+25 40 asked 0.07 right 0.22 found 0.51 deaths 10/15 asked at 85+ health 0.19
+25 45 asked 0.08 right 0.22 found 0.57 deaths 11/15 asked at 85+ health 0.19
+25 50 asked 0.09 right 0.19 found 0.57 deaths 11/15 asked at 85+ health 0.19
+25 55 asked 0.11 right 0.17 found 0.60 deaths 11/15 asked at 85+ health 0.20
+30 30 asked 0.04 right 0.26 found 0.34 deaths 10/15 asked at 85+ health 0.21
+30 35 asked 0.05 right 0.25 found 0.40 deaths 10/15 asked at 85+ health 0.19
+30 40 asked 0.05 right 0.25 found 0.47 deaths 10/15 asked at 85+ health 0.18
+30 45 asked 0.06 right 0.24 found 0.51 deaths 10/15 asked at 85+ health 0.16
+30 50 asked 0.07 right 0.21 found 0.51 deaths 10/15 asked at 85+ health 0.14
+30 55 asked 0.08 right 0.18 found 0.51 deaths 10/15 asked at 85+ health 0.13
