@@ -72,8 +72,6 @@ namespace
     using Run = BotPassageOrders::Run;
 
     constexpr uint32 SPELL_STEALTH = 1784;
-    /// The party starts a passage from within this of its first point; the puller walks no further on without it.
-    constexpr float START_YD = 150.0f;
     /// The puller's reading that a passage comes next counts this long.
     constexpr uint32 DUE_MS = 2000;
     /// The party's health is waited for this long (the healers' mana before the pull behind the passage, `BotPrepOrders::HealersHold`), and the passage is given up when it has not begun after the bound.
@@ -385,7 +383,7 @@ bool BotPassageOrders::HoldsPuller(BotInstanceController& controller, Player* ta
         if (passage.Id == party.Due && Open(tank, party, passage))
         {
             Point const& from = passage.Way.front();
-            if (tank->GetExactDist(from.X, from.Y, from.Z) > START_YD)
+            if (!BotPassageRules::PullerWaits(tank->GetExactDist(from.X, from.Y, from.Z)))
                 return false;
             if (!party.HeldSinceMs)
                 party.HeldSinceMs = std::max<uint32>(1, now);
@@ -442,7 +440,7 @@ void BotPassageOrders::Plan(BotInstanceController& controller, Map* map)
         bool const ready = members.size() == tank->GetGroup()->GetMembersCount() && std::all_of(members.begin(), members.end(), [&](Player* member)
         {
             return member->IsAlive() && !member->IsInCombat() && !BotPullApproachOrders::Imprisoned(member) && !BotCrossOrders::IsCrossing(member) && !member->IsBeingTeleported()
-                && member->GetExactDist(from.X, from.Y, from.Z) <= START_YD
+                && BotPassageRules::MemberNear(member->GetExactDist(from.X, from.Y, from.Z))
                 && (rested || member->GetHealthPct() >= REST_HEALTH_PCT);
         });
         if (ready)

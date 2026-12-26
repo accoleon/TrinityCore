@@ -1,0 +1,43 @@
+run 7 instance 8
+22.7 means {"passage": 3, "before_pull": 19, "means": "conceal", "offers": "conceal:ok", "walk_ms": 14354, "from": 1, "ready_ms": 0, "lasts_ms": 15000, "passed": 5}
+34.3 result {"passage": 3, "before_pull": 19, "result": "woken", "means": "conceal", "step": "gather", "ms": 11588, "step_ms": 11588, "passed": 5, "awake": 0, "way_yd": 100.47976684570312, "pull": ""}
+34.3 engaged {"name": "Territorial Matriarch", "spawn_id": 12195008, "victim": "Zoargaesarhs", "in_pack": false, "x": 4220.7568359375, "y": -5491.32373046875}
+34.3 engaged {"name": "Territorial Matriarch", "spawn_id": 12195009, "victim": "Zoargaesarhs", "in_pack": false, "x": 4222.869140625, "y": -5487.1953125}
+34.3 engaged {"name": "Curious Yearling", "spawn_id": 12195010, "victim": "Zoargaesarhs", "in_pack": false, "x": 4215.39990234375, "y": -5487.40185546875}
+34.3 engaged {"name": "Curious Yearling", "spawn_id": 12195011, "victim": "Zoargaesarhs", "in_pack": false, "x": 4216.29736328125, "y": -5489.7578125}
+34.3 engaged {"name": "Curious Yearling", "spawn_id": 12195012, "victim": "Zoargaesarhs", "in_pack": false, "x": 4217.1953125, "y": -5484.75390625}
+34.3 engaged {"name": "Curious Yearling", "spawn_id": 12195013, "victim": "Zoargaesarhs", "in_pack": false, "x": 4220.29296875, "y": -5485.2509765625}
+81.2 means {"passage": 3, "before_pull": 19, "means": "conceal", "offers": "conceal:ok", "walk_ms": 14354, "from": 1, "ready_ms": 0, "lasts_ms": 15000, "passed": 5}
+93.5 step {"passage": 3, "before_pull": 19, "step": "near", "from": 1, "ms": 12257}
+96.5 step {"passage": 3, "before_pull": 19, "step": "take", "means": "conceal", "members": 5, "ms": 15245, "walk_ms": 14354, "way_yd": 100.47976684570312, "placed_ms": 0, "hazard_ms": 0}
+96.7 cast {"passage": 3, "before_pull": 19, "spell": 114018, "result": 0, "ms": 15463}
+96.8 step {"passage": 3, "before_pull": 19, "step": "walk", "means": "conceal", "members": 5, "ms": 15558, "walk_ms": 11411, "way_yd": 100.47976684570312, "placed_ms": 313, "hazard_ms": 0}
+110.9 result {"passage": 3, "before_pull": 19, "result": "passed", "means": "conceal", "step": "walk", "ms": 29645, "step_ms": 14087, "passed": 5, "awake": 0, "way_yd": 100.47976684570312, "pull": ""}
+110.9 route_pull {"route_pull": 19, "previous": 0, "boss": 244100, "name": "Frostfang", "spawn_id": 12195047, "yd": 57.353965759277344, "pack": 3, "added": false}
+111.0 engaged {"name": "Territorial Matriarch", "spawn_id": 12195041, "victim": "Zoinuhs", "in_pack": true, "x": 4313, "y": -5601.7998046875}
+111.1 uncover {"spell": 114018, "concealed": 3, "tank_concealed": false}
+118.3 engaged {"name": "Frostfang", "spawn_id": 12195047, "victim": "Zoinuhs", "in_pack": true, "x": 4335.89990234375, "y": -5636.5}
+118.3 engaged {"name": "Frostfang", "spawn_id": 12195048, "victim": "Zoinuhs", "in_pack": true, "x": 4336.7998046875, "y": -5641.2998046875}
+118.3 engaged {"name": "Frostfang", "spawn_id": 12195049, "victim": "Zoinuhs", "in_pack": true, "x": 4337.7998046875, "y": -5638.60009765625}
+120.7 engaged {"name": "Frostfang", "spawn_id": 12195050, "victim": "Zoinuhs", "in_pack": true, "x": 4386.580078125, "y": -5589.6201171875}
+120.7 engaged {"name": "Frostfang", "spawn_id": 12195051, "victim": "Zoinuhs", "in_pack": true, "x": 4386.580078125, "y": -5593}
+run 6 instance 7
+75.0 result {"passage": 3, "before_pull": 19, "result": "not_begun", "ms": 60001}
+75.0 route_pull {"route_pull": 19, "previous": 0, "boss": 244100, "name": "Frostfang", "spawn_id": 12195047, "yd": 226.9359588623047, "pack": 3, "added": false}
+95.2 route_pull {"route_pull": 19, "previous": 23, "boss": 244100, "name": "Curious Yearling", "spawn_id": 12195035, "yd": 188.78431701660156, "pack": 5, "added": false}
+115.3 engaged {"name": "Territorial Matriarch", "spawn_id": 12195031, "victim": "Zoinuhy", "in_pack": true, "x": 4278.2998046875, "y": -5612.7998046875}
+115.3 engaged {"name": "Frostfang", "spawn_id": 12195032, "victim": "Zoinuhy", "in_pack": true, "x": 4280.830078125, "y": -5607.6201171875}
+115.3 engaged {"name": "Frostfang", "spawn_id": 12195033, "victim": "Zoinuhy", "in_pack": true, "x": 4283.830078125, "y": -5611}
+115.3 engaged {"name": "Curious Yearling", "spawn_id": 12195034, "victim": "Zoinuhy", "in_pack": true, "x": 4280.39990234375, "y": -5618}
+115.3 engaged {"name": "Curious Yearling", "spawn_id": 12195035, "victim": "Zoinuhy", "in_pack": true, "x": 4273.2001953125, "y": -5615.5}
+161.1 route_pull {"route_pull": 19, "previous": 20, "boss": 244100, "name": "Frostfang", "spawn_id": 12195047, "yd": 93.88652801513672, "pack": 3, "added": false}
+164.4 engaged {"name": "Territorial Matriarch", "spawn_id": 12195041, "victim": "Zoinuhy", "in_pack": true, "x": 4313, "y": -5601.7998046875}
+172.5 engaged {"name": "Frostfang", "spawn_id": 12195047, "victim": "Zoinuhy", "in_pack": true, "x": 4335.89990234375, "y": -5636.5}
+172.5 engaged {"name": "Frostfang", "spawn_id": 12195048, "victim": "Zoinuhy", "in_pack": true, "x": 4336.7998046875, "y": -5641.2998046875}
+172.5 engaged {"name": "Frostfang", "spawn_id": 12195049, "victim": "Zoinuhy", "in_pack": true, "x": 4337.7998046875, "y": -5638.60009765625}
+179.2 engaged {"name": "Frostfang", "spawn_id": 12195050, "victim": "Zoinuhy", "in_pack": true, "x": 4386.580078125, "y": -5589.6201171875}
+179.2 engaged {"name": "Frostfang", "spawn_id": 12195051, "victim": "Zoinuhy", "in_pack": true, "x": 4386.580078125, "y": -5593}
+204.6 engaged {"name": "Terra Rumbler", "spawn_id": 12195056, "victim": "Zoinuhy", "in_pack": true, "x": 4439.7001953125, "y": -5520.2998046875}
+204.6 engaged {"name": "Frigid Mauler", "spawn_id": 12195057, "victim": "Zoinuhy", "in_pack": true, "x": 4435.7001953125, "y": -5515.5}
+204.6 engaged {"name": "Glacial Revenant", "spawn_id": 12195058, "victim": "Zoinuhy", "in_pack": true, "x": 4441.89990234375, "y": -5512.7001953125}
+205.8 engaged {"name": "Frigid Mauler", "spawn_id": 12195052, "victim": "Zoinuhy", "in_pack": true, "x": 4413.39990234375, "y": -5534.7998046875}

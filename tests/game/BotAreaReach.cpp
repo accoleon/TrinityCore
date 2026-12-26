@@ -84,3 +84,13 @@ TEST_CASE("Area reach: a tank's hold lasts as long as the creature stands in the
         CHECK_FALSE(ProcAttacks(hold, true, now, true));
     CHECK(ProcAttacks(hold, false, 20000 + PROC_HOLD_GAP_MS, true));
 }
+
+TEST_CASE("Bot area reach: a spell that launches an orb strikes along the whole line", "[botareareach]")
+{
+    // The orb, and the spell whose talent launches one.
+    REQUIRE(BotAreaReach::SendsOrb(true, false, false));
+    REQUIRE(BotAreaReach::SendsOrb(false, true, true));
+    // Without the talent, and any other spell with it.
+    REQUIRE_FALSE(BotAreaReach::SendsOrb(false, true, false));
+    REQUIRE_FALSE(BotAreaReach::SendsOrb(false, false, true));
+}

@@ -49,6 +49,12 @@ namespace BotPassageRules
     constexpr uint32 CONCEAL_RESERVE_MS = 2000;
     /// A member this far ahead of the last one waits for it, so that the party stays inside the concealment's radius.
     constexpr float AHEAD_YD = 8.0f;
+    /// The puller waits for the party at this distance from the way's first point or nearer; the members follow behind it and are near while
+    /// they are no farther off than that.
+    constexpr float START_YD = 150.0f;
+    constexpr float BEHIND_YD = 40.0f;
+    constexpr bool PullerWaits(float yd) { return yd <= START_YD; }
+    constexpr bool MemberNear(float yd) { return yd <= START_YD + BEHIND_YD; }
     /// A point of the way is passed within this, its end is reached within `ARRIVED_YD`.
     constexpr float REACHED_YD = 1.5f;
     constexpr float ARRIVED_YD = 3.0f;

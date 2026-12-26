@@ -186,6 +186,8 @@ struct boss_sentinel_of_winter : public BossAI, public ScriptedCastTimeline
         me->RemoveUnitFlag2(UNIT_FLAG2_REGENERATE_POWER);
         me->SetControlled(false, UNIT_STATE_ROOT);
         me->SetCanMelee(true);
+        // It stands until it is hit: players walk up to it and fight beside it without waking it.
+        me->SetReactState(REACT_DEFENSIVE);
     }
 
     // The hits a running Frozen Tempest still deals, for the bot healer's predictor: its aura is on the boss, and the cast that

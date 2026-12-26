@@ -240,3 +240,13 @@ TEST_CASE("BotPassageRules: a party on a clear way walks on without its concealm
         { 4466.5f, -5460.0f, 18.5f }, { 4472.6f, -5436.0f, 18.5f }, { 4475.5f, -5419.0f, 18.5f } })
         REQUIRE(WayClear(way, { at }));
 }
+
+TEST_CASE("Bot passage: a party behind the puller that waits is near enough to begin", "[botpassage]")
+{
+    // The puller stops where it comes into reach of the way, its followers a few yards behind it.
+    REQUIRE(BotPassageRules::PullerWaits(150.0f));
+    REQUIRE(BotPassageRules::MemberNear(156.0f));
+    REQUIRE_FALSE(BotPassageRules::PullerWaits(156.0f));
+    // A member left far behind holds the party.
+    REQUIRE_FALSE(BotPassageRules::MemberNear(200.0f));
+}

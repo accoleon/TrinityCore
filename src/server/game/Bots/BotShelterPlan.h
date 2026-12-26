@@ -402,6 +402,11 @@ namespace BotShelterPlan
 
     /// Where a member would draw creatures that are not in the fight: the reach of those the run leaves standing, and of
     /// those it fights later.
+    /// Whether a member keeps out of the reach (\a reachYd) of a creature of the party's own pull that is not in the fight: the tank is not
+    /// there, nor goes there. \a tankYd: the tank, or the shelter it walks to, from the creature.
+    constexpr float WITH_TANK_YD = 5.0f;
+    constexpr bool LeavesToTank(bool isTank, float tankYd, float reachYd) { return !isTank && tankYd > reachYd + WITH_TANK_YD; }
+
     struct IdleReach
     {
         std::vector<BotHazard::EscapeShape> Left;

@@ -37,6 +37,13 @@ namespace BotAreaReach
         return strikesAtOnce ? INSTANT_MARGIN_YD : LASTING_MARGIN_YD;
     }
 
+    /// Whether a cast at a target sends an orb down the whole of the caster's line, past that target: the orb itself, or a spell that a worn
+    /// talent lets launch one. The creatures along the line count then, not only those round the target.
+    inline constexpr bool SendsOrb(bool isOrb, bool launchesOrb, bool wearsTalent)
+    {
+        return isOrb || (launchesOrb && wearsTalent);
+    }
+
     /// Whether a creature lies within the circle: \a yd to its centre, \a reachYd its combat reach.
     inline constexpr bool CircleReaches(float yd, float radiusYd, float reachYd, float marginYd)
     {

@@ -993,6 +993,28 @@ TEST_CASE("Shelter: a damage dealer breaks a prison first when it is in shelter 
     REQUIRE_FALSE(FreesFirst(1000, 600000.0, 0.0, 1000, 8200));
 }
 
+TEST_CASE("Shelter: a member leaves the shelter beside an undrawn creature of the pull to the tank", "[botshelter]")
+{
+    using BotShelterPlan::LeavesToTank;
+    // The tank is 70 yd from the creature: the member does not shelter in its reach.
+    REQUIRE(LeavesToTank(false, 70.0f, 20.0f));
+    // The tank stands at it, or its own shelter is there.
+    REQUIRE_FALSE(LeavesToTank(false, 14.0f, 20.0f));
+    REQUIRE_FALSE(LeavesToTank(false, 25.0f, 20.0f));
+    // The tank itself goes where its pull is.
+    REQUIRE_FALSE(LeavesToTank(true, 70.0f, 20.0f));
+
+    // A shelter in that reach is none, the one farther off is taken.
+    BotShelterPlan::IdleReach idle;
+    BotHazard::EscapeShape creature;
+    creature.X = 40.0f;
+    creature.Y = 0.0f;
+    creature.Radius = 20.0f;
+    idle.Left.push_back(creature);
+    REQUIRE(BotShelterPlan::Draws(idle, { 30.0f, 10.0f }, { { 0.0f, 0.0f }, { 30.0f, 10.0f } }) == 2);
+    REQUIRE(BotShelterPlan::Draws(idle, { -30.0f, 0.0f }, { { 0.0f, 0.0f }, { -30.0f, 0.0f } }) == 0);
+}
+
 TEST_CASE("BotShelterPlan: a walk's end keeps the calm its own shelter needs", "[bots][shelter]")
 {
     REQUIRE(EndLeadMs(0, 10000) == 10000);          // no shelter known at the end

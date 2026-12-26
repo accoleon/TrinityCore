@@ -644,6 +644,10 @@ TEST_CASE("Moving hazard: a walk meets a wandering creature on its way, not one 
     // A walk out of its reach does not meet it, a walk through it does.
     CHECK_FALSE(WalkMeets(still, 0.0f, 0.0f, 0.0f, 3.0f, 0.0f, 12.0f, 0.0f, 7.0f, width));
     CHECK(WalkMeets(still, 0.0f, 0.0f, 0.0f, 3.0f, 0.0f, -12.0f, 0.0f, 7.0f, width));
+    // The straight step to a cast 20 yd off grazes a creature that hurts by touch 3.8 yd beside it; a first leg to the other side does not.
+    float const touch = 5.0f;
+    CHECK(WalkMeets(still, 0.0f, 8.0f, 3.8f, 0.0f, 0.0f, 20.0f, 0.0f, 7.0f, touch));
+    CHECK_FALSE(WalkMeets(still, 0.0f, 8.0f, 3.8f, 0.0f, 0.0f, 8.0f, -4.0f, 7.0f, touch));
     // No walk meets nothing.
     CHECK_FALSE(WalkMeets(still, 0.0f, 6.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 7.0f, width));
 }

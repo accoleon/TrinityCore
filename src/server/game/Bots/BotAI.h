@@ -1055,10 +1055,12 @@ private:
     /// A point move to (x, y, z) that goes round the encounter's no-go disk (re-issued at most every 500 ms or on a
     /// new point).
     void EncounterMoveTo(float x, float y, float z, char const* why, bool hazards = true);
+public:
     /// What a walk to (x, y) does about the wandering creatures it would meet (`BotHazard::WalkMeetsWanderer`): nothing, a
     /// point beside them first (written to \a x, \a y), or no way past them now.
     enum class WandererWay : uint8 { Clear, Round, Blocked };
     WandererWay WalkPastWanderers(float& x, float& y) const;
+private:
     /// A movement ability the bot knows and has ready, used at the start of a fight walk to (x, y, z) (`WalkAbilities`), or
     /// to \a target on a walk to the victim: 0 none used, 1 a speed ability (the walk goes on), 2 a teleport, charge or leap
     /// (the walk is issued again from where it lands).

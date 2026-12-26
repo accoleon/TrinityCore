@@ -265,6 +265,8 @@ namespace
     constexpr float RAMPANT_FEROCITY_YD = 8.0f;
     constexpr uint32 SPELL_ARCANE_ORB = 153626;
     constexpr float ARCANE_ORB_WAY_YD = 40.0f;
+    constexpr uint32 SPELL_ARCANE_BARRAGE = 44425;
+    constexpr uint32 SPELL_ORB_BARRAGE = 384858;
     constexpr uint32 SPELL_RAKE = 1822;
     constexpr uint32 SPELL_DOUBLE_CLAWED_RAKE = 391700;
     constexpr float DOUBLE_CLAWED_RAKE_YD = 8.0f;
@@ -1362,18 +1364,26 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 noteGate("only_tank_opens", "area", 70, castId, gateSpell, rule.Line, castTarget);
                 continue;
             }
-            // Arcane Orb flies past its target to the end of its way and strikes all it passes.
-            if (castInfo->Id == SPELL_ARCANE_ORB && castTarget != bot)
+            // Arcane Orb flies past its target to the end of its way and strikes all it passes; with Orb Barrage 384858 an Arcane Barrage
+            // launches one too.
+            if (castTarget != bot && BotAreaReach::SendsOrb(castInfo->Id == SPELL_ARCANE_ORB, castInfo->Id == SPELL_ARCANE_BARRAGE, bot->HasAura(SPELL_ORB_BARRAGE)))
             {
+                float orbRadius = areaRadius;
+                if (castInfo->Id != SPELL_ARCANE_ORB)
+                {
+                    bool centred = false;
+                    SpellInfo const* const orb = sSpellMgr->GetSpellInfo(SPELL_ARCANE_ORB, bot->GetMap()->GetDifficultyID());
+                    orbRadius = orb ? BotDungeonMgr::EnemyAreaRadius(orb, bot, centred) : 0.0f;
+                }
                 Position const end = bot->GetFirstCollisionPosition(ARCANE_ORB_WAY_YD, bot->GetRelativeAngle(castTarget));
                 float const longYd = bot->GetExactDist(end);
                 bool flies = true;
-                for (float yd = areaRadius; flies && yd <= longYd && areaRadius > 0.0f; yd += areaRadius)
+                for (float yd = orbRadius; flies && yd <= longYd && orbRadius > 0.0f; yd += orbRadius)
                 {
                     float const share = yd / longYd;
                     flies = sBotDungeonMgr->AreaOpenAllowed(bot, bot->GetPositionX() + share * (end.GetPositionX() - bot->GetPositionX()),
                         bot->GetPositionY() + share * (end.GetPositionY() - bot->GetPositionY()), bot->GetPositionZ() + share * (end.GetPositionZ() - bot->GetPositionZ()),
-                        areaRadius, "rotation_area", castInfo->Id, true, nullptr, nullptr, BotAreaReach::INSTANT_MARGIN_YD);
+                        orbRadius, "rotation_area", castInfo->Id, true, nullptr, nullptr, BotAreaReach::INSTANT_MARGIN_YD);
                 }
                 if (!flies)
                 {

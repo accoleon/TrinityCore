@@ -940,7 +940,10 @@ namespace
         reach.StepIn = true;
         reach.TravelMs = uint32(walkYd / speed * 1000.0f);
         float const angle = bot->GetAbsoluteAngle(caster);
-        reach.Ground = BotAI::WalkMeetsGround(bot, bot->GetPositionX() + std::cos(angle) * walkYd, bot->GetPositionY() + std::sin(angle) * walkYd);
+        float const toX = bot->GetPositionX() + std::cos(angle) * walkYd;
+        float const toY = bot->GetPositionY() + std::sin(angle) * walkYd;
+        reach.Ground = BotAI::WalkMeetsGround(bot, toX, toY)
+            || (bot->IsInCombat() && bot->GetMap()->IsDungeon() && BotHazard::WalkMeetsWanderer(bot, BotHazard::CollectShared(bot, BotHazard::SEARCH_RANGE), toX, toY));
         return reach;
     }
 
@@ -1638,7 +1641,21 @@ void BotRotationMgr::ExecuteKickOrders(Player* bot, uint32 nowMs)
             else if (BotHazard::StepMeetsStrike(bot, toX, toY))
                 blocked = "strike_on_the_way";
             else
-                bot->GetMotionMaster()->MovePoint(0, toX, toY, toZ);
+            {
+                // Past a creature that wanders and hurts by touch: the first leg of a way round it, or another member kicks.
+                BotAI::WandererWay const way = ai && bot->GetMap()->IsDungeon() ? ai->WalkPastWanderers(toX, toY) : BotAI::WandererWay::Clear;
+                if (way == BotAI::WandererWay::Blocked)
+                {
+                    blocked = "wanderer_on_the_way";
+                    bot->StopMoving();
+                }
+                else
+                {
+                    if (way == BotAI::WandererWay::Round)
+                        bot->UpdateAllowedPositionZ(toX, toY, toZ);
+                    bot->GetMotionMaster()->MovePoint(0, toX, toY, toZ);
+                }
+            }
         }
     }
     else if (active && fit == KICK_IN_RANGE && ai && ai->MoveOwnerLive() == MoveOwner::Kick)

@@ -520,6 +520,33 @@ namespace
             WalkMs(bot, shelterYd), WalkMs(bot, bot->GetExactDist2d(at)), state.msUntilWind);
     }
 
+    /// Adds to \a idle the creatures of the run's pull that are not in the fight and wait for the tank (`BotShelterPlan::LeavesToTank`): a member
+    /// that shelters beside one draws it alone.
+    void AddUndrawn(BotOrder::Board& board, Player* bot, Run const& run, BotShelterPlan::IdleReach& idle)
+    {
+        if (run.Tank == bot->GetGUID())
+            return;
+        Player const* const tank = ObjectAccessor::GetPlayer(*bot, run.Tank);
+        Order const* const lead = OpenOf(board, run.Tank);
+        for (ObjectGuid const& guid : run.Pack)
+        {
+            Creature* const creature = ObjectAccessor::GetCreature(*bot, guid);
+            if (!creature || !creature->IsAlive() || creature->IsInCombat() || !creature->HasReactState(REACT_AGGRESSIVE) || !IsFightableHostile(bot, creature))
+                continue;
+            BotHazard::EscapeShape shape;
+            shape.X = creature->GetPositionX();
+            shape.Y = creature->GetPositionY();
+            shape.Radius = AggroRadius(creature, bot);
+            if (bot->GetExactDist2d(creature) <= shape.Radius)
+                continue;
+            float tankYd = tank && tank->IsAlive() && tank->GetMap() == bot->GetMap() ? tank->GetExactDist2d(creature) : std::numeric_limits<float>::max();
+            if (lead && !lead->Shelter.Wait)
+                tankYd = std::min(tankYd, creature->GetExactDist2d(lead->Shelter.X, lead->Shelter.Y));
+            if (BotShelterPlan::LeavesToTank(false, tankYd, shape.Radius))
+                idle.Left.push_back(shape);
+        }
+    }
+
     /// \a bot's shelter for the seek: the one it stands on unless the tank's lies out of heal reach of it, else the tank's when the member gets there before the hazard,
     /// else its own nearest by path; and its spot there, as a shelter order still to be issued. \a replaced is the member's
     /// order this one takes the place of. None when the member reaches no shelter at all.
@@ -527,7 +554,8 @@ namespace
         Order const* replaced = nullptr)
     {
         bool const isTank = run.Tank == bot->GetGUID();
-        BotShelterPlan::IdleReach const idle = IdleOf(bot, run);
+        BotShelterPlan::IdleReach idle = IdleOf(bot, run);
+        AddUndrawn(board, bot, run, idle);
         // A member whose spot a hazard took looks for another part of the same shelter first, one on its way to another shelter than the
         // tank's for the tank's.
         Order const* const lead = isTank ? nullptr : OpenOf(board, run.Tank);
