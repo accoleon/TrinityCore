@@ -1,0 +1,36 @@
+6 key s 169 after boss -270.4 {'state': 'issued', 'reason': '', 'bot': 'Mireldabc', 'spawn': 11000612, 'fetch': None, 'passing': None, 'walk_ms': None}
+6 key s 169 after boss -270.4 {'state': 'accepted', 'reason': '', 'bot': 'Mireldabc', 'spawn': 11000612, 'fetch': None, 'passing': None, 'walk_ms': None}
+6 key s 173 after boss -266.3 {'state': 'cancelled', 'reason': 'window_closed', 'bot': 'Mireldabc', 'spawn': 11000612, 'fetch': None, 'passing': None, 'walk_ms': None}
+6 key s 439 after boss 0.2 {'state': 'issued', 'reason': '', 'bot': 'Mireldabc', 'spawn': 11000612, 'fetch': None, 'passing': None, 'walk_ms': None}
+6 key s 439 after boss 0.3 {'state': 'accepted', 'reason': '', 'bot': 'Mireldabc', 'spawn': 11000612, 'fetch': None, 'passing': None, 'walk_ms': None}
+6 key s 453 after boss 13.5 {'state': 'fired', 'reason': '', 'bot': 'Mireldabc', 'spawn': 11000612, 'fetch': None, 'passing': None, 'walk_ms': None}
+6 key s 457 after boss 17.6 {'state': 'cancelled', 'reason': 'window_closed', 'bot': 'Mireldabc', 'spawn': 11000612, 'fetch': None, 'passing': None, 'walk_ms': None}
+6 step rows []
+8 key s 458 after boss 0.2 {'state': 'issued', 'reason': '', 'bot': 'Mireldabd', 'spawn': 11000612, 'fetch': None, 'passing': None, 'walk_ms': None}
+8 key s 458 after boss 0.3 {'state': 'accepted', 'reason': '', 'bot': 'Mireldabd', 'spawn': 11000612, 'fetch': None, 'passing': None, 'walk_ms': None}
+8 key s 459 after boss 1.6 {'state': 'cancelled', 'reason': 'window_closed', 'bot': 'Mireldabd', 'spawn': 11000612, 'fetch': None, 'passing': None, 'walk_ms': None}
+8 step rows []
+2 key s 196 after boss -287.2 {'state': 'issued', 'reason': '', 'bot': 'Mireldaba', 'spawn': 11000612, 'fetch': None, 'passing': None, 'walk_ms': None}
+2 key s 196 after boss -287.2 {'state': 'accepted', 'reason': '', 'bot': 'Mireldaba', 'spawn': 11000612, 'fetch': None, 'passing': None, 'walk_ms': None}
+2 key s 198 after boss -284.7 {'state': 'cancelled', 'reason': 'window_closed', 'bot': 'Mireldaba', 'spawn': 11000612, 'fetch': None, 'passing': None, 'walk_ms': None}
+2 key s 483 after boss 0.1 {'state': 'issued', 'reason': '', 'bot': 'Mireldaba', 'spawn': 11000612, 'fetch': None, 'passing': None, 'walk_ms': None}
+2 key s 483 after boss 0.1 {'state': 'accepted', 'reason': '', 'bot': 'Mireldaba', 'spawn': 11000612, 'fetch': None, 'passing': None, 'walk_ms': None}
+2 key s 484 after boss 1.1 {'state': 'cancelled', 'reason': 'window_closed', 'bot': 'Mireldaba', 'spawn': 11000612, 'fetch': None, 'passing': None, 'walk_ms': None}
+2 step rows []
+12 key s 514 after boss 0.2 {'state': 'issued', 'reason': '', 'bot': 'Mireldabf', 'spawn': 11000612, 'fetch': None, 'passing': None, 'walk_ms': None}
+12 key s 514 after boss 0.2 {'state': 'accepted', 'reason': '', 'bot': 'Mireldabf', 'spawn': 11000612, 'fetch': None, 'passing': None, 'walk_ms': None}
+12 key s 519 after boss 4.8 {'state': 'cancelled', 'reason': 'window_closed', 'bot': 'Mireldabf', 'spawn': 11000612, 'fetch': None, 'passing': None, 'walk_ms': None}
+12 step rows []
+4 key s 198 after boss -371.1 {'state': 'issued', 'reason': '', 'bot': 'Mireldabb', 'spawn': 11000612, 'fetch': None, 'passing': None, 'walk_ms': None}
+4 key s 198 after boss -371.1 {'state': 'accepted', 'reason': '', 'bot': 'Mireldabb', 'spawn': 11000612, 'fetch': None, 'passing': None, 'walk_ms': None}
+4 key s 204 after boss -365.5 {'state': 'fired', 'reason': '', 'bot': 'Mireldabb', 'spawn': 11000612, 'fetch': None, 'passing': None, 'walk_ms': None}
+4 key s 208 after boss -361.5 {'state': 'landed', 'reason': '', 'bot': 'Mireldabb', 'spawn': 11000612, 'fetch': None, 'passing': None, 'walk_ms': None}
+4 step rows []
+10 key s 307 after boss -214.0 {'state': 'issued', 'reason': '', 'bot': 'Mireldabe', 'spawn': 11000612, 'fetch': None, 'passing': None, 'walk_ms': None}
+10 key s 307 after boss -214.0 {'state': 'accepted', 'reason': '', 'bot': 'Mireldabe', 'spawn': 11000612, 'fetch': None, 'passing': None, 'walk_ms': None}
+10 key s 312 after boss -208.9 {'state': 'cancelled', 'reason': 'window_closed', 'bot': 'Mireldabe', 'spawn': 11000612, 'fetch': None, 'passing': None, 'walk_ms': None}
+10 key s 521 after boss 0.0 {'state': 'issued', 'reason': '', 'bot': 'Mireldabe', 'spawn': 11000612, 'fetch': None, 'passing': None, 'walk_ms': None}
+10 key s 521 after boss 0.1 {'state': 'accepted', 'reason': '', 'bot': 'Mireldabe', 'spawn': 11000612, 'fetch': None, 'passing': None, 'walk_ms': None}
+10 key s 523 after boss 2.4 {'state': 'cancelled', 'reason': 'window_closed', 'bot': 'Mireldabe', 'spawn': 11000612, 'fetch': None, 'passing': None, 'walk_ms': None}
+10 step rows []
+14 step rows []

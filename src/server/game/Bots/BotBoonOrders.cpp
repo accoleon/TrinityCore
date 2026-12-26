@@ -755,11 +755,13 @@ void BotBoonOrders::Plan(BotInstanceController& controller, InstanceMap* map)
             board.SetState(*open, OrderState::Cancelled, Reason::WindowClosed, now);
             open = nullptr;
         }
-        // A member under way as the tank draws or the party fights turns back.
+        // A member under way as the party fights turns back; one that set out before the tank began to draw goes on.
         bool const busy = puller && (BotPullApproachOrders::DrawsGather(puller) || BotPrepOrders::FightsForErrand(run, puller));
         if (open && !open->Boon.FiredMs)
             if (Player const* const user = ObjectAccessor::GetPlayer(map, open->Bot); user
-                && !BotDungeonPrepRules::BoonWayOpen(busy, std::hypot(spawn.X - user->GetPositionX(), spawn.Y - user->GetPositionY())))
+                && !BotDungeonPrepRules::BoonWayOpen(busy, std::hypot(spawn.X - user->GetPositionX(), spawn.Y - user->GetPositionY()))
+                && !BotDungeonPrepRules::FetchGoesOn(open->Boon.Fetch && !open->Boon.Passing, BotPullApproachOrders::DrawsGather(puller),
+                    run.Chain.StandAtMs != 0, !user->getAttackers().empty()))
             {
                 board.SetState(*open, OrderState::Cancelled, Reason::WindowClosed, now);
                 open = nullptr;
@@ -889,7 +891,7 @@ bool BotBoonOrders::HoldsBot(Player const* bot)
     if (!controller)
         return false;
     for (Order const& view : std::as_const(controller->OrderBoard()).Of(OrderKind::Boon))
-        if (view.Bot == bot->GetGUID() && (view.Boon.AtStand || view.Boon.Passing || (view.Boon.Fetch && !bot->IsInCombat())) && BotOrder::IsOpen(view.State))
+        if (view.Bot == bot->GetGUID() && (view.Boon.AtStand || view.Boon.Passing || (view.Boon.Fetch && (!bot->IsInCombat() || bot->getAttackers().empty()))) && BotOrder::IsOpen(view.State))
             return view.State != OrderState::Fired ? !GroundWait(view, getMSTime()) : bot->HasUnitState(UNIT_STATE_CASTING);
     return false;
 }
@@ -907,7 +909,7 @@ bool BotBoonOrders::Execute(BotInstanceController& controller, Player* bot, Run&
     Map* const map = bot->GetMap();
     // What is left of the pack before does not hold the user (`BotPrepOrders::UpdateLeftover`).
     bool const fights = BotPrepOrders::FightsForErrand(run, bot);
-    bool const usedInFight = order->Boon.AtStand || order->Boon.Passing;
+    bool const usedInFight = order->Boon.AtStand || order->Boon.Passing || (order->Boon.Fetch && bot->getAttackers().empty());
     bool changed = false;
     auto const finish = [&](bool owns)
     {

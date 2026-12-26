@@ -6300,6 +6300,23 @@ class spell_sha_elemental_set_4pc_flowing_elements : public AuraScript
     }
 };
 
+// 1300219 - Flowing Elements
+// A Lightning Bolt, Chain Lightning or Lava Burst spends one stack. The Lava Bursts that Purging Flames or Ascendance fires at other
+// enemies belong to one press and spend none.
+class spell_sha_flowing_elements : public AuraScript
+{
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        Spell const* spell = eventInfo.GetProcSpell();
+        return !spell || (!std::any_cast<ShamanCastEffectiveness>(&spell->m_customArg) && !std::any_cast<AscendanceLavaBurstArg>(&spell->m_customArg));
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_sha_flowing_elements::CheckProc);
+    }
+};
+
 // 1296629 - Shaman Restoration 12.1 Class Set 2pc: a Healing Wave or Chain Heal proc (spell_proc row, the set's
 // procs per minute) places a Healing Rain at the healed ally for effect 0's milliseconds.
 class spell_sha_restoration_set_2pc : public AuraScript
@@ -8756,6 +8773,7 @@ void AddSC_shaman_spell_scripts()
     RegisterSpellScript(spell_sha_ascendance_elemental);
     RegisterSpellScript(spell_sha_ascendance_lava_burst_damage);
     RegisterSpellScript(spell_sha_elemental_set_4pc_flowing_elements);
+    RegisterSpellScript(spell_sha_flowing_elements);
     RegisterSpellScript(spell_sha_restoration_set_2pc);
     RegisterSpellScript(spell_sha_chain_heal_flow_of_the_tides);
     RegisterSpellScript(spell_sha_lively_totems_restoration);

@@ -491,7 +491,7 @@ TEST_CASE("BotDungeonPrepRules: the party pulls on while one damage dealer runs 
 TEST_CASE("BotDungeonPrepRules: a member uses a boon it passes while the gather is drawn", "[bots][dungeonprep]")
 {
     using namespace BotDungeonPrepRules;
-    REQUIRE(BoonOnTheWay(true, true, 4.0f, false, false));
+    REQUIRE(BoonOnTheWay(true, true, 12.0f, false, false));
     // The first incense lies 41 to 55 yd from the members while the puller draws the first gather.
     REQUIRE_FALSE(BoonOnTheWay(true, true, 55.0f, false, false));
     // A use that came to nothing is tried again from beside the spawn only.
@@ -807,7 +807,17 @@ TEST_CASE("Boon: no member walks to one while the tank draws or the party fights
     using BotDungeonPrepRules::BoonWayOpen;
     REQUIRE(BoonWayOpen(false, 60.0f));
     REQUIRE_FALSE(BoonWayOpen(true, 58.0f));
-    REQUIRE(BoonWayOpen(true, 3.0f));
+    REQUIRE(BoonWayOpen(true, 12.0f));
+}
+
+TEST_CASE("Boon: a member that set out between two pulls goes on while the tank draws the next gather", "[botdungeonpreprules]")
+{
+    using BotDungeonPrepRules::FetchGoesOn;
+    REQUIRE(FetchGoesOn(true, true, false, false));
+    REQUIRE_FALSE(FetchGoesOn(false, true, false, false));
+    REQUIRE_FALSE(FetchGoesOn(true, false, false, false));
+    REQUIRE_FALSE(FetchGoesOn(true, true, true, false));
+    REQUIRE_FALSE(FetchGoesOn(true, true, false, true));
 }
 
 TEST_CASE("BotDungeonPrepRules: a pack carried into its boss is drawn whatever is left of the fight", "[bots][dungeonprep]")

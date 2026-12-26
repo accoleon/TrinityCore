@@ -1,0 +1,64 @@
+largest amount seen: 229 1300 all 1300 ours 1300
+costs in the logs {'Cleave': [(200, 1585)], 'Execute': [(0, 1700), (400, 817), (399, 3)], 'Mortal Strike': [(0, 1527), (300, 1365)], 'Heroic Strike': [(200, 620)], 'Slam': [(200, 230)], 'Impending Victory': [(100, 22), (0, 9)], 'Hamstring': [(100, 1)], 'Rend': [(100, 2)]}
+
+(1, 1) mean at a cast, share near the cap: 944 0.37 972 0.38 948 0.35
+  Execute                  n   68 mean  -27.0 median     0 | n  954 mean  -11.9 median     0 | n  495 mean  -11.9 median     0
+  Mortal Strike            n   63 mean  -85.9 median   -35 | n  929 mean  -98.0 median   -36 | n  344 mean -157.7 median  -270
+  Overpower                n   34 mean  150.1 median   119 | n  484 mean  117.0 median     0 | n  328 mean  127.8 median     0
+  Heroic Strike            n   20 mean  -77.6 median  -100 | n  346 mean  -70.3 median  -200 | n  265 mean  -79.8 median  -200
+  Cleave                   n    7 mean -133.9 median  -200 | n  110 mean  -85.4 median  -180 | n  102 mean  -47.0 median     0
+  Slam                     n    4 mean  -30.2 median   -82 | n  125 mean  -75.9 median  -200 | n   94 mean  -55.8 median     0
+  Battle Stance            n    0                            | n   45 mean   61.1 median     0 | n   73 mean   69.8 median     0
+  Defensive Stance         n    2 mean  132.0 median   132 | n   65 mean   74.7 median     0 | n   64 mean   77.8 median     0
+  Colossus Smash           n    7 mean   72.3 median     0 | n  107 mean  128.1 median     0 | n   48 mean   92.6 median     0
+  Bladestorm               n    6 mean   44.0 median     0 | n   66 mean   57.1 median     0 | n   18 mean  179.6 median   120
+  Spell Reflection         n    6 mean   44.0 median     0 | n   69 mean   82.4 median     0 | n   17 mean   67.2 median     0
+  Rallying Cry             n    1 mean   58.0 median    58 | n   11 mean  139.0 median    63 | n   14 mean   17.4 median     0
+  Impending Victory        n    0                            | n   11 mean   15.3 median     0 | n   12 mean  112.1 median   143
+  Pummel                   n    2 mean  132.0 median   132 | n   28 mean   43.4 median     0 | n   10 mean   28.0 median     0
+
+(2, 3) mean at a cast, share near the cap: 995 0.41 1060 0.49 1034 0.47
+  Execute                  n   25 mean   -8.4 median     0 | n  542 mean    8.7 median     0 | n  281 mean   -1.5 median     0
+  Overpower                n   11 mean  144.4 median   236 | n  307 mean  106.5 median     0 | n  199 mean  101.7 median     0
+  Cleave                   n   10 mean    3.9 median    42 | n  234 mean  -79.4 median  -150 | n  198 mean  -76.1 median  -150
+  Mortal Strike            n   26 mean  -99.5 median     0 | n  584 mean  -64.9 median     0 | n  171 mean -145.5 median  -220
+  Heroic Strike            n    9 mean -113.1 median  -200 | n  230 mean  -82.3 median  -200 | n  105 mean  -83.1 median  -200
+  Sweeping Strikes         n    1 mean  235.0 median   235 | n   58 mean   76.2 median     0 | n   54 mean   58.4 median     0
+  Slam                     n    2 mean   32.5 median    32 | n   51 mean  -46.9 median     0 | n   23 mean  -69.0 median  -200
+  Colossus Smash           n    2 mean  121.0 median   121 | n   61 mean  109.2 median     0 | n   23 mean   72.0 median     0
+  Pummel                   n    2 mean    0.0 median     0 | n   56 mean   55.6 median     0 | n   20 mean   79.0 median     0
+  Defensive Stance         n    1 mean   30.0 median    30 | n   36 mean   64.0 median     0 | n   17 mean   56.7 median     0
+  Spell Reflection         n    0                            | n   28 mean   55.2 median     0 | n   15 mean   94.7 median     0
+  Battle Stance            n    0                            | n   17 mean   26.0 median     0 | n   13 mean   36.3 median     0
+  Storm Bolt               n    1 mean    0.0 median     0 | n   11 mean    0.0 median     0 | n    4 mean  127.0 median   122
+
+(4, 6) mean at a cast, share near the cap: 1068 0.54 1158 0.65 1134 0.63
+  Cleave                   n   15 mean  -53.5 median  -100 | n  433 mean  -78.9 median  -150 | n  299 mean  -76.0 median  -130
+  Overpower                n   13 mean   81.8 median     0 | n  291 mean   82.9 median     0 | n  232 mean   74.4 median     0
+  Execute                  n   12 mean   70.3 median    35 | n  370 mean   46.3 median     0 | n  221 mean   44.4 median     0
+  Mortal Strike            n   25 mean  -19.3 median     0 | n  504 mean  -55.7 median     0 | n   98 mean -168.7 median  -250
+  Sweeping Strikes         n    2 mean  253.5 median   254 | n   56 mean   66.0 median     0 | n   55 mean   68.9 median     0
+  Battle Stance            n    0                            | n   16 mean   63.1 median     0 | n   31 mean   64.8 median     0
+  Spell Reflection         n    0                            | n   21 mean   71.8 median     0 | n   27 mean   69.4 median     0
+  Colossus Smash           n    2 mean   50.0 median    50 | n   39 mean   80.6 median     0 | n   25 mean  117.8 median     0
+  Pummel                   n    4 mean   25.0 median     0 | n   62 mean   40.8 median     0 | n   24 mean   65.0 median     0
+  Defensive Stance         n    0                            | n   20 mean   24.1 median     0 | n   21 mean   41.2 median     0
+  Slam                     n    1 mean -200.0 median  -200 | n   26 mean  -20.0 median    42 | n   18 mean  -76.9 median  -175
+  Heroic Strike            n    1 mean  250.0 median   250 | n   28 mean  -99.0 median  -200 | n   16 mean   -5.3 median    43
+  Bladestorm               n    4 mean   66.0 median     0 | n   54 mean   44.8 median     0 | n   13 mean  141.2 median    50
+
+(7, 99) mean at a cast, share near the cap: 1112 0.57 1189 0.71 1188 0.72
+  Cleave                   n   44 mean  -80.9 median  -130 | n  808 mean  -77.8 median  -130 | n  328 mean  -76.5 median   -50
+  Execute                  n   57 mean   16.2 median     0 | n  695 mean   31.9 median     0 | n  275 mean   30.2 median     0
+  Overpower                n   22 mean  118.2 median    90 | n  539 mean   75.2 median     0 | n  210 mean   52.6 median     0
+  Mortal Strike            n   72 mean  -20.8 median     0 | n  875 mean  -30.4 median     0 | n   79 mean -146.7 median  -180
+  Sweeping Strikes         n    9 mean  104.8 median     0 | n  115 mean   46.7 median     0 | n   48 mean   20.8 median     0
+  Pummel                   n   12 mean   19.4 median     0 | n  142 mean   59.3 median     0 | n   38 mean   67.4 median     0
+  Spell Reflection         n    0                            | n   53 mean   37.1 median     0 | n   37 mean   36.9 median     0
+  Colossus Smash           n    9 mean   55.7 median     0 | n   94 mean   66.9 median     0 | n   31 mean  123.1 median    11
+  Bladestorm               n    9 mean   29.4 median     0 | n  120 mean   33.8 median     0 | n   26 mean   62.2 median     0
+  Storm Bolt               n    0                            | n   19 mean   13.9 median     0 | n   16 mean   15.6 median     0
+  Battle Stance            n    1 mean    0.0 median     0 | n   10 mean   44.2 median     0 | n   16 mean   37.5 median     0
+  Defensive Stance         n    0                            | n    7 mean   37.9 median     0 | n   16 mean   24.1 median     0
+  Slam                     n    2 mean -200.0 median  -200 | n   28 mean  -62.1 median  -200 | n   13 mean    2.1 median    43
+  Rallying Cry             n    0                            | n   11 mean   21.5 median     0 | n    9 mean    0.0 median     0

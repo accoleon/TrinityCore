@@ -724,10 +724,13 @@ namespace BotDungeonPrepRules
     /// (\a yd). The puller circles as it draws, so the way on from the spawn is not measured to it: the member is back before the stand.
     /// Once a use of the spawn came to nothing (\a missed) only a member within `PASS_YARDS` tries again: another walk there ends in the stand.
     inline constexpr float PASS_YARDS = 5.0f;
-    inline constexpr float PASS_WAY_YARDS = 5.0f;
-    /// Whether a member's way of \a yd to a boon is one it takes while the tank draws or the party fights (\a busy): only a spawn it stands beside.
-    /// The walk leaves it out of the healer's reach, and the fight without it.
-    constexpr bool BoonWayOpen(bool busy, float yd) { return !busy || yd <= PASS_YARDS; }
+    inline constexpr float PASS_WAY_YARDS = 15.0f;
+    /// Whether a member's way of \a yd to a boon is one it takes while the tank draws or the party fights (\a busy): only a spawn it passes.
+    /// A longer walk leaves it out of the healer's reach, and the fight without it.
+    constexpr bool BoonWayOpen(bool busy, float yd) { return !busy || yd <= PASS_WAY_YARDS; }
+    /// Whether a member that set out alone for a boon between two pulls (\a fetch) goes on as the puller begins the next gather: while that is drawn
+    /// (\a draws), has no stand yet (\a stands), and nothing attacks the member (\a attacked).
+    constexpr bool FetchGoesOn(bool fetch, bool draws, bool stands, bool attacked) { return fetch && draws && !stands && !attacked; }
     constexpr bool BoonOnTheWay(bool onRoute, bool draws, float yd, bool attacked, bool missed)
     {
         return onRoute && draws && !attacked && yd <= (missed ? PASS_YARDS : PASS_WAY_YARDS);

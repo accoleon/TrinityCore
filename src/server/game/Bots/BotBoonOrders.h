@@ -31,9 +31,9 @@ class Player;
 /// usable spawn and a member able to use it are left) and which spawn: the decision is the run's `Gates.Boon*` state, which
 /// the puller reads (`BotDungeonMgr::BoonOf`) to walk the party to the spawn before the route's next pull. A run on a route
 /// is not walked to a spawn away from the puller: one member fetches the boon alone (`Gates.BoonFetch`) while the puller goes
-/// on, through its pulls and fights, and follows after; neither the walk nor a pull waits for it. A member beside a
-/// spawn (`PASS_WAY_YARDS`) that nothing attacks while the puller draws a gather to its stand uses it then (`Gates.BoonPassing`); no member walks
-/// to one while the puller draws or fights (`BotDungeonPrepRules::BoonWayOpen`). Otherwise, once the
+/// on, through its pulls, and follows after; neither the walk nor a pull waits for it (`BotDungeonPrepRules::FetchGoesOn`). A member that passes a
+/// spawn (`PASS_WAY_YARDS`) that nothing attacks while the puller draws a gather to its stand uses it then (`Gates.BoonPassing`); no member sets out
+/// for one while the puller draws or fights (`BotDungeonPrepRules::BoonWayOpen`). Otherwise, once the
 /// puller is as near as its user's walk, form and cast take, the controller picks the user (a member that meets the use now, else one that knows the
 /// boon's form spell; the nearer among equals) and gives it a boon order (`BotOrder::BoonFields`): walk to the spawn,
 /// take the form, use it. The order lands when every living member carries the aura; a use that gives nothing is tried

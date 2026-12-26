@@ -5,7 +5,8 @@
 -- cast phase; ProcFlags, Chance and Charges 0 take the DB2 values).
 -- 443454 Ancestral Swiftness: one charge, the next spell it makes instant.
 -- 1300219 Flowing Elements (Elemental 4pc): one stack per Lightning Bolt, Chain Lightning or Lava Burst
--- (PROC_ATTR_USE_STACKS_FOR_CHARGES); its effect 1 triggers 1300222 on that proc.
+-- (PROC_ATTR_USE_STACKS_FOR_CHARGES); its effect 1 triggers 1300222 on that proc. Its script leaves out the Lava Bursts that
+-- Purging Flames and Ascendance fire at other enemies.
 -- 1300222 Flowing Elements (cost): one charge, the next Earthquake, Earth Shock or Elemental Blast.
 -- 260734 Master of the Elements (buff): one charge (Charges 1; the buff has no DB2 proc data), spent by the Nature or
 -- Frost spell its script's modifier raised.
@@ -24,7 +25,7 @@ INSERT INTO `spell_proc` (`SpellId`, `SpellFamilyName`, `SpellFamilyMask0`, `Spe
 (1296629, 11, 256, 0, 65536, 16384, 2, 2, 0, 0, 0),
 (1300219, 11, 0, 0, 0, 0, 7, 1, 24, 0, 0);
 
-DELETE FROM `spell_script_names` WHERE `spell_id` IN (260734, 1219480, 1296629);
+DELETE FROM `spell_script_names` WHERE `spell_id` IN (260734, 1219480, 1296629, 1300219);
 DELETE FROM `spell_script_names` WHERE (`spell_id`, `ScriptName`) IN ((114050, 'spell_sha_ascendance_elemental'), (191634, 'spell_sha_elemental_set_4pc_flowing_elements'), (285452, 'spell_sha_ascendance_lava_burst_damage'));
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (114050, 'spell_sha_ascendance_elemental'),
@@ -32,4 +33,5 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (260734, 'spell_sha_master_of_the_elements_buff'),
 (285452, 'spell_sha_ascendance_lava_burst_damage'),
 (1219480, 'spell_sha_elemental_set_4pc_flowing_elements'),
-(1296629, 'spell_sha_restoration_set_2pc');
+(1296629, 'spell_sha_restoration_set_2pc'),
+(1300219, 'spell_sha_flowing_elements');

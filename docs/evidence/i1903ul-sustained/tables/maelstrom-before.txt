@@ -1,0 +1,50 @@
+largest amount seen: 229 175 all 175 ours 175
+costs in the logs {'Earthquake': [(60, 105), (0, 54)], 'Elemental Blast': [(0, 110), (90, 78)]}
+
+(1, 1) mean at a cast, share near the cap: 101 0.10 99 0.10 66 0.01
+  Lightning Bolt           n    1 mean    8.0 median     8 | n    4 mean   13.2 median    14 | n  761 mean    9.9 median    12
+  Lava Burst               n    1 mean    6.0 median     6 | n    1 mean    6.0 median     6 | n  654 mean    6.9 median    -6
+  Voltaic Blaze            n    0                            | n    0                            | n  280 mean    9.6 median    15
+  Elemental Blast          n   25 mean  -18.1 median     8 | n   74 mean  -21.3 median     8 | n  272 mean  -54.7 median   -76
+  Stormkeeper              n    3 mean   11.3 median    16 | n    8 mean    9.5 median     4 | n   44 mean    0.1 median     8
+  Spiritwalker's Grace     n    0                            | n    0                            | n   25 mean    2.5 median     8
+  Ancestral Swiftness      n    8 mean    3.5 median     3 | n   32 mean    4.0 median     6 | n   16 mean    5.1 median     0
+  Ghost Wolf               n    1 mean    0.0 median     0 | n    7 mean    5.1 median     0 | n   13 mean    0.8 median     0
+  Chain Lightning          n    0                            | n    0                            | n   12 mean    6.2 median    11
+  Stoneform                n    0                            | n    0                            | n   11 mean  -12.2 median    -8
+
+(2, 3) mean at a cast, share near the cap: 106 0.00 96 0.04 61 0.00
+  Chain Lightning          n    0                            | n    5 mean   17.6 median    16 | n  423 mean    8.3 median    10
+  Lava Burst               n    0                            | n    3 mean    7.3 median     2 | n  339 mean   11.0 median    -4
+  Voltaic Blaze            n    0                            | n    0                            | n  153 mean    6.9 median    15
+  Elemental Blast          n   10 mean  -22.7 median     4 | n   59 mean  -26.1 median     2 | n  148 mean  -63.8 median   -76
+  Lightning Bolt           n    0                            | n    0                            | n   44 mean    2.6 median     9
+  Wind Shear               n    0                            | n   13 mean   14.1 median    14 | n   21 mean   15.5 median     8
+  Stormkeeper              n    1 mean   33.0 median    33 | n    8 mean   17.6 median    24 | n   17 mean    4.0 median     8
+  Ancestral Swiftness      n    5 mean    3.0 median     0 | n   25 mean    3.2 median     2 | n   14 mean   -4.1 median     0
+  Spiritwalker's Grace     n    0                            | n    0                            | n   13 mean    9.2 median     8
+
+(4, 6) mean at a cast, share near the cap: 114 0.18 111 0.20 57 0.01
+  Chain Lightning          n    1 mean   10.0 median    10 | n    4 mean   19.5 median    12 | n  350 mean   13.7 median    13
+  Lava Burst               n    0                            | n    0                            | n  172 mean   15.5 median    14
+  Voltaic Blaze            n    0                            | n    0                            | n  142 mean   16.4 median    21
+  Earthquake               n    6 mean   -7.0 median     3 | n   34 mean  -23.5 median   -36 | n  109 mean  -48.0 median   -60
+  Elemental Blast          n    3 mean  -56.3 median   -79 | n   47 mean  -33.3 median   -42 | n   68 mean  -57.2 median   -74
+  Wind Shear               n    2 mean   37.0 median    37 | n   14 mean   30.5 median    32 | n   35 mean    0.4 median     8
+  Lightning Bolt           n    0                            | n    0                            | n   23 mean    8.9 median    16
+  Stormkeeper              n    0                            | n    9 mean   27.7 median     0 | n   19 mean    4.2 median     0
+  Ancestral Swiftness      n    1 mean   15.0 median    15 | n   17 mean    7.8 median     0 | n   17 mean    6.0 median     0
+  Spiritwalker's Grace     n    0                            | n    0                            | n   11 mean   -0.4 median     0
+  Cleanse Spirit           n    0                            | n    0                            | n   11 mean   -7.8 median     0
+  Ghost Wolf               n    2 mean    9.0 median     9 | n    7 mean    3.7 median     0 | n    4 mean    0.0 median     0
+
+(7, 99) mean at a cast, share near the cap: 101 0.14 99 0.13 51 0.01
+  Chain Lightning          n    2 mean    4.5 median     4 | n   10 mean    8.9 median     5 | n  465 mean   19.8 median    15
+  Earthquake               n   40 mean  -32.5 median   -48 | n  124 mean  -27.9 median   -40 | n  355 mean  -50.0 median   -60
+  Lava Burst               n    4 mean   19.5 median    20 | n    5 mean   17.4 median    19 | n  188 mean   17.9 median    23
+  Voltaic Blaze            n    0                            | n    0                            | n  183 mean   25.7 median    24
+  Wind Shear               n    8 mean   32.6 median    26 | n   30 mean   30.0 median    28 | n   59 mean   -0.5 median     8
+  Capacitor Totem          n    0                            | n    0                            | n   26 mean   -3.5 median     0
+  Ancestral Swiftness      n    7 mean   31.7 median    20 | n   24 mean   17.4 median    10 | n   26 mean    1.6 median     0
+  Stormkeeper              n    6 mean   28.7 median     6 | n   20 mean   37.6 median    38 | n   24 mean   12.8 median     0
+  Elemental Blast          n    2 mean  -87.0 median   -87 | n    8 mean  -33.5 median   -37 | n    6 mean  -82.2 median   -82
