@@ -32,6 +32,8 @@
 #include "BotTankRules.h"
 #include "BotTankTools.h"
 #include "BotWayOrders.h"
+#include "SpellInfo.h"
+#include "SpellMgr.h"
 
 namespace
 {
@@ -1021,8 +1023,8 @@ namespace
         if (!member->IsWithinLOS(tx, ty, tz + 2.0f) || member->GetExactDist2d(tx, ty) > WIND_RUSH_TOTEM_RANGE_YD)
             return false;
         // A creature nobody has pulled notices a totem as it does a member.
-        std::vector<BotPlacePlan::Sleeper> const sleepers = BotWayOrders::SleepersOf(member);
-        if (std::any_of(sleepers.begin(), sleepers.end(), [&](BotPlacePlan::Sleeper const& sleeper) { return std::hypot(tx - sleeper.X, ty - sleeper.Y) < sleeper.Radius; }))
+        SpellInfo const* const totem = sSpellMgr->GetSpellInfo(WIND_RUSH_TOTEM, DIFFICULTY_NONE);
+        if (totem && !BotWayOrders::StandsUnnoticed(member, tx, ty, tz, totem->GetDuration() / 1000.0f))
             return false;
         SpellCastResult const result = member->CastSpell(Position(tx, ty, tz), WIND_RUSH_TOTEM, CastSpellExtraArgs());
         BotEvent("Combat", "encounter", "gather_speed").Bot(member).UInt("spell", WIND_RUSH_TOTEM).Str("tank", tank->GetName())

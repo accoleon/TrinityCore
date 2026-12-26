@@ -502,6 +502,19 @@ namespace BotPullApproach
         return drawn && wayYd > straightYd + DRAWN_ROUND_YD && clearYd < 0.0f;
     }
 
+    /// A patrol the way of a leg meets this soon is gone round; one met later is looked at again on the way.
+    constexpr float TIMED_LOOK_SEC = 12.0f;
+    /// How long before and after the meeting the patrol's places are gone round, and in what steps.
+    constexpr float TIMED_BEFORE_SEC = 2.0f;
+    constexpr float TIMED_AFTER_SEC = 4.0f;
+    constexpr float TIMED_STEP_SEC = 2.0f;
+    /// Whether the puller takes a way round the places of a patrol at the seconds it would meet it: the way passes it farther off (\a clearYd past its
+    /// reach, \a nowClearYd on the way it walks) and is not much longer. It does not wait for the patrol, which costs the strikes of all that is drawn.
+    constexpr bool TakesTimedRound(float clearYd, float nowClearYd, float wayYd, float nowWayYd)
+    {
+        return nowClearYd < 0.0f && clearYd >= std::min(0.0f, nowClearYd + 2.0f) && clearYd > nowClearYd && wayYd <= nowWayYd + DRAWN_ROUND_YD;
+    }
+
     /// Whether the puller goes to the place of its leg's creature instead of chasing it: a chase moves only a chaser whose victim the creature is
     /// (\a attacks), and the victim of a puller that takes a loose creature back from its walk is that one.
     constexpr bool WalksToPlace(bool attacks) { return !attacks; }

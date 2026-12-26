@@ -760,3 +760,13 @@ TEST_CASE("BotPatrolRules: members go on with a puller that still draws", "[bots
     CHECK_FALSE(GoesWithPuller(true, 4, 4));
     CHECK_FALSE(GoesWithPuller(false, 0, 4));
 }
+
+TEST_CASE("Patrol: the first seconds of a walk end between two of its points", "[botpatrol]")
+{
+    std::vector<BotPatrolRules::TrackPoint> const track{ { 0.0f, 0.0f, 0.0f, 0.0f }, { 10.0f, 0.0f, 10.0f, 0.0f }, { 20.0f, 0.0f, 20.0f, 0.0f } };
+    std::vector<BotPatrolRules::TrackPoint> const first = BotPatrolRules::FirstSeconds(track, 15.0f);
+    REQUIRE(first.size() == 3);
+    CHECK(first.back().X == Catch::Approx(15.0f));
+    CHECK(BotPatrolRules::FirstSeconds(track, 30.0f).size() == 3);
+    CHECK(BotPatrolRules::FirstSeconds({ track.front() }, 15.0f).size() == 1);
+}

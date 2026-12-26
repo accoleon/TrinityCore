@@ -317,6 +317,22 @@ namespace BotPatrolRules
         return out;
     }
 
+    /// The first \a sec seconds of the walk \a track.
+    inline std::vector<TrackPoint> FirstSeconds(std::vector<TrackPoint> const& track, float sec)
+    {
+        std::vector<TrackPoint> out;
+        for (TrackPoint const& point : track)
+        {
+            if (point.Sec >= sec && !out.empty())
+            {
+                out.push_back(PlaceAt(track, sec));
+                break;
+            }
+            out.push_back(point);
+        }
+        return out;
+    }
+
     /// How many seconds a party waits before its gather on \a course so that no patrol of \a tracks (each with its reach on the way and at the
     /// stand) comes to it at any of the \a paces: 0 when none comes now, -1 when no wait up to \a maxSec avoids them all (the
     /// projection then counts them) or one comes to the place the party waits at first. Patrols that come at some of the paces only are waited for up

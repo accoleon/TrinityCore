@@ -18,6 +18,8 @@
 #include "BotWayOrders.h"
 #include "BotAI.h"
 #include "BotBurstOrders.h"
+#include "BotDefensiveOrders.h"
+#include "BotDefensiveValue.h"
 #include "BotDungeonMgrInternal.h"
 #include "BotEventLog.h"
 #include "BotGateOrders.h"
@@ -62,7 +64,11 @@ namespace
     constexpr uint32 HOLD_TEST_MS = 400;
     /// The creatures read lie within this of the member that asks.
     constexpr float READ_YD = 150.0f;
-    constexpr float PATROL_SEC = 15.0f;
+    /// The walk of a patrol is read this far ahead: a member's look of `LOOK_YD` begun after the longest wait asked for (`CLEARS_MAX_SEC`).
+    constexpr float PATROL_SEC = 26.0f;
+    constexpr float CLEARS_MAX_SEC = 20.0f;
+    /// The stretch of it the places of the party count.
+    constexpr float SLEEPER_SEC = 15.0f;
     /// A patrol's stretch is laid out for the places of the party in steps of this.
     constexpr float SLEEPER_STEP_YD = 5.0f;
     /// A waypoint is passed within this.
@@ -100,6 +106,14 @@ namespace
                 { Creature const* const creature = ObjectAccessor::GetCreature(*tank, guid); return creature && creature->IsAlive(); });
     }
 
+    /// Whether the puller of \a run waits on the way of a gather for its members or its pack. A hazard's wait has a place of its own.
+    bool WaitsOnDraw(Run const& run)
+    {
+        using BotPullJail::Wait;
+        Wait const wait = run.Pull.Jail.Wait;
+        return run.Pull.WalkGather && !run.Pull.WalkCollapseMs && wait != Wait::None && wait != Wait::Cover && wait != Wait::Hazard;
+    }
+
     /// Whether the lane leads the puller \a tank of \a run now (`BotWayRules::LeadsPuller`).
     bool LeadsTank(Player* tank, BotRunRef const& run)
     {
@@ -113,6 +127,7 @@ namespace
         view.ToGate = BotGateOrders::WalkOf(*run.Controller(), *run, tank) != 0;
         view.Rests = RestsTank(tank, run);
         view.Recovers = BotRecoveryOrders::Owns(tank);
+        view.Waits = WaitsOnDraw(*run);
         return BotWayRules::LeadsPuller(view);
     }
 
@@ -139,6 +154,27 @@ namespace
         return entry;
     }
 
+    /// Where \a creature will be in the next \a sec seconds; one point when it stands.
+    BotWayRules::Track PlacesOf(Creature* creature, float sec)
+    {
+        BotWayRules::Track places;
+        if (uint32 const path = BotDungeonDetail::PatrolPathOf(creature))
+            places = BotDungeonDetail::PatrolTrackOf(creature, path, sec);
+        // A formation's track is its leader's: the creature keeps its place beside it.
+        if (places.empty())
+            places.push_back({ creature->GetPositionX(), creature->GetPositionY(), 0.0f, creature->GetPositionZ() });
+        else
+        {
+            float const dx = creature->GetPositionX() - places[0].X, dy = creature->GetPositionY() - places[0].Y;
+            for (BotPatrolRules::TrackPoint& at : places)
+            {
+                at.X += dx;
+                at.Y += dy;
+            }
+        }
+        return places;
+    }
+
     /// The creatures nobody has pulled round \a bot, read once per `READ_MS` for the run.
     std::vector<Body> const& Bodies(Player* bot, Run& run, uint32 now)
     {
@@ -160,20 +196,7 @@ namespace
                 continue;
             Body body;
             body.Id = spawnId;
-            if (uint32 const path = BotDungeonDetail::PatrolPathOf(creature))
-                body.Places = BotDungeonDetail::PatrolTrackOf(creature, path, PATROL_SEC);
-            // A formation's track is its leader's: the creature keeps its place beside it.
-            if (body.Places.empty())
-                body.Places.push_back({ creature->GetPositionX(), creature->GetPositionY(), 0.0f, creature->GetPositionZ() });
-            else
-            {
-                float const dx = creature->GetPositionX() - body.Places[0].X, dy = creature->GetPositionY() - body.Places[0].Y;
-                for (BotPatrolRules::TrackPoint& at : body.Places)
-                {
-                    at.X += dx;
-                    at.Y += dy;
-                }
-            }
+            body.Places = PlacesOf(creature, PATROL_SEC);
             body.ReachYd = BotDungeonDetail::AggroRadius(creature, bot);
             body.Radius = body.ReachYd + body.Margin();
             body.Unplanned = corridor && stander.In == Run::RouteViewState::Place::Unplanned;
@@ -612,6 +635,7 @@ bool BotWayOrders::Owns(Player* bot)
         return own ? Release(bot, run, member, "moved") : false;
     // An errand given, changed or withdrawn (`BotGateOrders`) makes the goal of the walk the lane leads another one.
     bool const puller = run.Tank == bot->GetGUID();
+    bool const waitsOnDraw = puller && WaitsOnDraw(run);
     uint64 const errand = puller ? BotGateOrders::WalkOf(*entry.Controller(), run, bot) : BotGateOrders::ErrandOf(*entry.Controller(), run, bot);
     if (own && errand != member.Errand)
         return Release(bot, run, member, "errand");
@@ -671,7 +695,7 @@ bool BotWayOrders::Owns(Player* bot)
             std::erase_if(others, [&](Body const& body)
                 { return !body.Walks() && std::hypot(body.Places[0].X - to.X, body.Places[0].Y - to.Y) < body.Radius; });
         }
-        else if (!errand && !goal)
+        else if (!errand && !goal && !waitsOnDraw)
             std::erase_if(others, [](Body const& body) { return body.Walks(); });
         // The yards kept hold for a walk past; one that leads nearer than that is led round the creature's own reach.
         BotWayRules::Step end{ member.GoalX, member.GoalY, member.GoalZ };
@@ -690,12 +714,12 @@ bool BotWayOrders::Owns(Player* bot)
             if (body.Kept)
                 body.Radius = body.KeepYd;
         }
-        if (!errand && !goal && WaitsForMembers(bot, run))
+        if (!errand && !goal && !waitsOnDraw && WaitsForMembers(bot, run))
         {
             Stand(bot);
             return true;
         }
-        if (!own && !goal && LeadsAlongCorridor(bot, run, member, others, errand, now))
+        if (!own && !goal && !waitsOnDraw && LeadsAlongCorridor(bot, run, member, others, errand, now))
             return true;
     }
     bool const narrow = !puller && PassesNarrow(member, now);
@@ -799,7 +823,15 @@ bool BotWayOrders::Owns(Player* bot)
     Meeting const first = BotWayRules::FirstMeeting(way, speed, bodies, counts, 0.0f, lookYd);
     auto const attacked = [&] { return Attacked(bot); };
     Player* const fightingTank = puller || !sBotRotationMgr->IsPartyHealer(bot) ? nullptr : ObjectAccessor::GetPlayer(*bot, run.Tank);
-    bool const needed = fightingTank && BotWayRules::PassesPatrol(true, Attacked(fightingTank), bot->GetExactDist(fightingTank), sBotRotationMgr->HealRange(bot));
+    bool needed = false;
+    if (fightingTank && first.Body >= 0 && bodies[first.Body].Walks() && Attacked(fightingTank))
+        if (float const tankYd = bot->GetExactDist(fightingTank), healYd = sBotRotationMgr->HealRange(bot); tankYd > healYd)
+        {
+            float const clearsSec = BotWayRules::ClearsSec(way, speed, bodies, counts, CLEARS_MAX_SEC);
+            needed = BotWayRules::PassesPatrol(true, true, tankYd, healYd,
+                BotWayRules::LastsSec(fightingTank->GetHealthPct(), BotDefensiveOrders::LostPctOf(fightingTank), BotDefensiveValue::LOST_MS / 1000.0f),
+                (clearsSec < 0.0f ? CLEARS_MAX_SEC : clearsSec) + (tankYd - healYd) / speed);
+        }
     // A member that waits is away from the pack its tank fights: it walks round the patrol instead.
     if (own && !needed && (first.Body < 0 || bodies[first.Body].Walks()) && !attacked() && !BotBurstOrders::PackStands(*entry.Controller(), run.Group)
         && BotWayRules::WaitsForPatrol(member.BackMs != 0, getMSTimeDiff(member.BackMs, now), bodies,
@@ -972,7 +1004,8 @@ bool BotWayOrders::Owns(Player* bot)
             return Release(bot, run, member, "walked_end", &blocker);
     }
     // A drawn creature is on it: standing here it has no answer, the walk goes on (`BotPullChainOrders::ToPuller`).
-    if (attacked() && (mayPass || blocker.Walks() || first.AtYd > BotWayRules::HOLD_YD))
+    // The puller that waits on its way has what attacks it come to it, and stands.
+    if (!waitsOnDraw && attacked() && BotWayRules::AttackedGoesOn(blocker.Walks(), mayPass, first.AtYd, member.HoldMs ? getMSTimeDiff(member.HoldMs, now) : 0))
     {
         if (own)
             return Release(bot, run, member, "attacked", &blocker);
@@ -1114,7 +1147,7 @@ std::vector<BotPlacePlan::Sleeper> BotWayOrders::SleepersOf(Player* bot)
             Creature const* const creature = CreatureOf(bot, body.Id);
             if (!creature || creature->IsInCombat() || std::fabs(creature->GetPositionZ() - bot->GetPositionZ()) > 2.0f * BotWayRules::FLOOR_YD)
                 continue;
-            for (BotPatrolRules::TrackPoint const& at : BotPatrolRules::Spread(body.Places, SLEEPER_STEP_YD))
+            for (BotPatrolRules::TrackPoint const& at : BotPatrolRules::Spread(BotPatrolRules::FirstSeconds(body.Places, SLEEPER_SEC), SLEEPER_STEP_YD))
                 sleepers.push_back({ at.X, at.Y, body.Radius, body.Walks() });
         }
     return sleepers;
@@ -1204,6 +1237,26 @@ bool BotWayOrders::SummonsFit(Player* bot, Unit const* target, float targetYd)
     std::vector<Body> bodies = Bodies(bot, *entry, getMSTime());
     std::erase_if(bodies, [bot](Body const& body) { Creature const* const creature = CreatureOf(bot, body.Id); return !creature || creature->IsInCombat(); });
     return !BotWayRules::SummonsWake(bodies, { bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ() }, SPREAD_YD, STAY_SEC);
+}
+
+bool BotWayOrders::StandsUnnoticed(Player* bot, float x, float y, float z, float sec)
+{
+    BotRunRef const entry = KeyRunOf(bot);
+    if (!entry)
+        return true;
+    std::vector<Body> bodies = Bodies(bot, *entry, getMSTime());
+    std::erase_if(bodies, [&](Body& body)
+    {
+        Creature* const creature = CreatureOf(bot, body.Id);
+        if (!creature || creature->IsInCombat())
+            return true;
+        if (body.Walks())
+            body.Places = PlacesOf(creature, sec);
+        // What it does not see it does not notice; a patrol sees the place from somewhere on its walk.
+        return !body.Walks() && !bot->GetMap()->isInLineOfSight(bot->GetPhaseShift(), body.Places[0].X, body.Places[0].Y, body.Places[0].Z + 2.0f, x, y, z + 2.0f,
+            LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing);
+    });
+    return !BotWayRules::SummonsWake(bodies, { x, y, z }, BotWayRules::PUT_DOWN_YD, sec);
 }
 
 std::vector<BotWayRules::Body> BotWayOrders::Unpulled(Player* tank, BotDungeonMgr::Run& run, uint32 now)

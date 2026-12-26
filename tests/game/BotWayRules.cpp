@@ -298,6 +298,8 @@ TEST_CASE("Way: the puller is led on the walks no plan of its own keeps clear", 
     // Back to the fallen member with the pull's plan still open.
     CHECK(LeadsPuller({ .Planned = true, .Recovers = true }));
     CHECK_FALSE(LeadsPuller({ .Planned = true, .Attacked = true, .Recovers = true }));
+    // It waits on the way of its gather with the pack on it.
+    CHECK(LeadsPuller({ .Planned = true, .Attacked = true, .Waits = true }));
 }
 
 TEST_CASE("Way: the chase past a creature beside the pull meets it and has a way round", "[botway]")
@@ -595,10 +597,14 @@ TEST_CASE("BotWayRules: a creature runs after a walker, not straight to where th
 
 TEST_CASE("Way: the healer of a tank that fights out of its reach goes on through a patrol", "[botway]")
 {
-    CHECK(PassesPatrol(true, true, 81.0f, 40.0f));
-    CHECK_FALSE(PassesPatrol(true, true, 39.0f, 40.0f));
-    CHECK_FALSE(PassesPatrol(true, false, 81.0f, 40.0f));
-    CHECK_FALSE(PassesPatrol(false, true, 81.0f, 40.0f));
+    CHECK(PassesPatrol(true, true, 81.0f, 40.0f, 5.0f, 12.0f));
+    CHECK_FALSE(PassesPatrol(true, true, 39.0f, 40.0f, 5.0f, 12.0f));
+    CHECK_FALSE(PassesPatrol(true, false, 81.0f, 40.0f, 5.0f, 12.0f));
+    CHECK_FALSE(PassesPatrol(false, true, 81.0f, 40.0f, 5.0f, 12.0f));
+    // The tank lives through the wait.
+    CHECK_FALSE(PassesPatrol(true, true, 81.0f, 40.0f, 30.0f, 12.0f));
+    CHECK(LastsSec(60.0f, 30.0f, 3.0f) == Catch::Approx(6.0f));
+    CHECK(LastsSec(5.0f, 0.0f, 3.0f) > 1000.0f);
 }
 
 TEST_CASE("Way: a member goes on past the point of the trail that lies in a creature's reach", "[botway]")
@@ -631,4 +637,35 @@ TEST_CASE("Way: the waits before one creature add up over the walks back between
     CHECK(clock.SinceMs == 1000);
     clock.Note(now, 0.0f, 0.0f);
     CHECK(now - clock.SinceMs >= HoldMaxMs(false, false));
+}
+
+TEST_CASE("Way: the second a patrol has walked out of a member's way", "[botway]")
+{
+    // It crosses the way at 20 yd from the left to the right, at two and a half yards a second.
+    Body patrol{ 1, 10.0f, { { 20.0f, -10.0f, 0.0f, 0.0f }, { 20.0f, 65.0f, 30.0f, 0.0f } } };
+    std::vector<Step> const way{ { 0.0f, 0.0f, 0.0f }, { 40.0f, 0.0f, 0.0f } };
+    CHECK(FirstMeeting(way, 7.0f, { patrol }, Always).Body == 0);
+    float const sec = ClearsSec(way, 7.0f, { patrol }, Always, 20.0f);
+    CHECK(sec > 4.0f);
+    CHECK(sec < 9.0f);
+    CHECK(ClearsSec(way, 7.0f, {}, Always, 20.0f) == 0.0f);
+    CHECK(ClearsSec(way, 7.0f, { Standing(2, 20.0f, 0.0f, 10.0f) }, Always, 20.0f) == -1.0f);
+}
+
+TEST_CASE("Way: a member that is attacked stands before a patrol and lets it go by", "[botway]")
+{
+    CHECK_FALSE(AttackedGoesOn(true, true, 5.0f, 0));
+    CHECK(AttackedGoesOn(true, true, 5.0f, HOLD_ATTACKED_MS));
+    CHECK(AttackedGoesOn(true, false, 20.0f, 0));
+    CHECK(AttackedGoesOn(false, true, 5.0f, 0));
+    CHECK_FALSE(AttackedGoesOn(false, false, 5.0f, 60000));
+}
+
+TEST_CASE("Way: a totem stands for its whole time where a patrol comes by", "[botway]")
+{
+    Body patrol{ 1, 19.5f, { { 60.0f, 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 24.0f, 0.0f } } };
+    patrol.ReachYd = 16.5f;
+    CHECK(SummonsWake({ patrol }, { 10.0f, 0.0f, 0.0f }, PUT_DOWN_YD, 18.0f));
+    CHECK_FALSE(SummonsWake({ patrol }, { 10.0f, 0.0f, 0.0f }, PUT_DOWN_YD, 8.0f));
+    CHECK_FALSE(SummonsWake({ patrol }, { 10.0f, 19.0f, 0.0f }, PUT_DOWN_YD, 18.0f));
 }

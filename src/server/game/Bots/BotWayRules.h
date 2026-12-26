@@ -84,11 +84,27 @@ namespace BotWayRules
         }
     };
 
-    /// Whether a member goes on through a patrol's reach instead of waiting for it: the healer of a tank that fights (\a tankFights) farther off
-    /// (\a tankYd) than a heal reaches (\a healYd). The patrol comes with it to the tank; the tank does not live through the wait.
-    constexpr bool PassesPatrol(bool healer, bool tankFights, float tankYd, float healYd)
+    /// How long a tank at \a healthPct lasts without its healer when it lost \a lostPct of its health in the last \a lostSec.
+    constexpr float LastsSec(float healthPct, float lostPct, float lostSec)
     {
-        return healer && tankFights && tankYd > healYd;
+        return lostPct > 0.0f ? healthPct * lostSec / lostPct : std::numeric_limits<float>::max();
+    }
+
+    /// Whether a member goes on through a patrol's reach instead of waiting for it: the healer of a tank that fights (\a tankFights) farther off
+    /// (\a tankYd) than a heal reaches (\a healYd), when the tank falls (\a tankLastsSec) before the healer that lets the patrol go by reaches
+    /// it (\a reachSec). The patrol comes with it to the tank, so a tank that lives through the wait is better off with the wait.
+    constexpr bool PassesPatrol(bool healer, bool tankFights, float tankYd, float healYd, float tankLastsSec, float reachSec)
+    {
+        return healer && tankFights && tankYd > healYd && tankLastsSec < reachSec;
+    }
+
+    /// How long a member that creatures attack stands before a patrol: they strike it standing or walking, and the patrol walks by.
+    constexpr uint32 HOLD_ATTACKED_MS = 6000;
+    /// Whether a member that creatures attack goes on past the creature its walk meets \a atYd on: \a patrol it walks, held for \a heldMs already;
+    /// \a mayPass the member may walk past it.
+    constexpr bool AttackedGoesOn(bool patrol, bool mayPass, float atYd, uint32 heldMs)
+    {
+        return atYd > HOLD_YD || (patrol ? heldMs >= HOLD_ATTACKED_MS : mayPass);
     }
 
     /// A place to stand is free of every patrol for this long.
@@ -134,12 +150,13 @@ namespace BotWayRules
         bool ToGate = false;        // to a spawn the party uses
         bool Rests = false;         // between two pulls: a walk to the party's regroup, or back from it
         bool Recovers = false;      // the recovery walks it, whatever pull was planned
+        bool Waits = false;         // it waits on the way of a gather for its party or its pack: only its chase of what it drew moves it
     };
     /// Whether the lane leads the puller as it leads a member: on a walk no plan of its own keeps clear, with nothing on it that
     /// needs its moves; the walk to a spawn the party uses goes on with a pack behind it, and is led all the same.
     constexpr bool LeadsPuller(PullerView const& puller)
     {
-        return (puller.Recovers && !puller.Attacked) || (!puller.Planned && (puller.ToGate || (!puller.Attacked && (puller.Chases || puller.Rests))));
+        return puller.Waits || (puller.Recovers && !puller.Attacked) || (!puller.Planned && (puller.ToGate || (!puller.Attacked && (puller.Chases || puller.Rests))));
     }
 
     /// What a puller's walk with its pack strays from the line it was planned on.
@@ -407,6 +424,22 @@ namespace BotWayRules
         return none;
     }
 
+    /// The first second from now on, \a maxSec at most, at which a walk \a way that begins then meets none of \a bodies; -1: none is. The walks of the
+    /// bodies have to be known for that long and the walk itself.
+    template <typename Counts>
+    float ClearsSec(std::vector<Step> const& way, float speed, std::vector<Body> const& bodies, Counts&& counts, float maxSec)
+    {
+        for (float sec = 0.0f; sec <= maxSec; sec += 1.0f)
+        {
+            std::vector<Body> later = bodies;
+            for (Body& body : later)
+                body.Places = BotPatrolRules::Later(body.Places, sec);
+            if (FirstMeeting(way, speed, later, counts).Body < 0)
+                return sec;
+        }
+        return -1.0f;
+    }
+
     /// The points of the tank's walk \a walked (oldest first) that a member at \a from tries, the newest first; only those from \a first on.
     template <typename Points>
     std::vector<std::size_t> WalkedPicks(Points const& walked, Step const& from, std::size_t first)
@@ -490,6 +523,8 @@ namespace BotWayRules
     constexpr float BACK_GAINS_YD = 3.0f;
     constexpr bool StepsBack(float here, float there) { return there > here + BACK_GAINS_YD; }
 
+    /// What a member puts down and does not walk (a totem) stands this far from the place at most.
+    constexpr float PUT_DOWN_YD = 2.0f;
     /// Whether summons called at \a at wake one of \a bodies: they stand up to \a spreadYd round it for \a sec seconds, a patrol walks meanwhile.
     inline bool SummonsWake(std::vector<Body> const& bodies, Step const& at, float spreadYd, float sec)
     {

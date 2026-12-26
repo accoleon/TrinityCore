@@ -57,6 +57,7 @@
 #include "MoveSpline.h"
 #include "ObjectAccessor.h"
 #include "ObjectGuid.h"
+#include "ObjectMgr.h"
 #include "Player.h"
 #include "CreatureAIImpl.h"
 #include "ScriptedCreature.h"
@@ -116,6 +117,28 @@ namespace
             SummonTitle const title = SummonTitle(properties->Title);
             return properties->Control == SUMMON_CATEGORY_PET || title == SummonTitle::Guardian || title == SummonTitle::Minion;
         });
+    }
+
+    /// Mirror Image's script calls the images: no effect of the spell shows them.
+    constexpr uint32 SPELL_MIRROR_IMAGE = 55342;
+
+    /// The effect of \a info that puts down a unit which stands where it appears and which creatures notice (a totem), null for none.
+    SpellEffectInfo const* PutsDown(SpellInfo const* info)
+    {
+        for (SpellEffectInfo const& effect : info->GetEffects())
+        {
+            if (!effect.IsEffect(SPELL_EFFECT_SUMMON) || effect.MiscValue <= 0)
+                continue;
+            SummonPropertiesEntry const* const properties = sSummonPropertiesStore.LookupEntry(uint32(effect.MiscValueB));
+            CreatureTemplate const* const unit = sObjectMgr->GetCreatureTemplate(uint32(effect.MiscValue));
+            if (!properties || !unit || (unit->unit_flags & (UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_IMMUNE_TO_NPC | UNIT_FLAG_UNINTERACTIBLE)))
+                continue;
+            SummonTitle const title = SummonTitle(properties->Title);
+            if (title == SummonTitle::Totem || title == SummonTitle::Lightwell || title == SummonTitle::Statue || title == SummonTitle::WarBanner
+                || (properties->Control != SUMMON_CATEGORY_PET && title == SummonTitle::None))
+                return &effect;
+        }
+        return nullptr;
     }
 
     // Whether a spell moves its caster (a charge, a jump, a leap back). Started while the
@@ -1373,11 +1396,24 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             continue;
         }
         // ... nor on what guardians called now would wake or run past: they fight the member's target by themselves.
-        if (Unit const* const fought = bot->GetVictim(); fought && bot->GetMap()->IsDungeon() && CallsFighters(castInfo)
+        if (Unit const* const fought = bot->GetVictim(); fought && bot->GetMap()->IsDungeon() && (CallsFighters(castInfo) || castInfo->Id == SPELL_MIRROR_IMAGE)
             && !BotWayOrders::SummonsFit(bot, fought, SUMMON_TARGET_YD))
         {
             noteGate("only_tank_opens", "summon", 74, castId, gateSpell, rule.Line, castTarget);
             continue;
+        }
+        // ... nor on what would notice a totem where it is put down, or walk by while it stands there.
+        if (SpellEffectInfo const* const put = bot->GetMap()->IsDungeon() ? PutsDown(castInfo) : nullptr)
+        {
+            Position place = put->TargetA.GetReferenceType() == TARGET_REFERENCE_TYPE_CASTER ? bot->GetPosition() : castTarget->GetPosition();
+            if (action.Kind == BotRotationDsl::ActionKind::CastAt && action.TargetExpr)
+                place = BotRotationDsl::AllyLinkSpot(*action.TargetExpr, ctx).value_or(place);
+            if (!BotWayOrders::StandsUnnoticed(bot, place.GetPositionX(), place.GetPositionY(), place.GetPositionZ(),
+                std::max(0, castInfo->CalcDuration(bot)) / 1000.0f))
+            {
+                noteGate("only_tank_opens", "put_down", 75, castId, gateSpell, rule.Line, castTarget);
+                continue;
+            }
         }
         // ... and an area spell does not start where it would reach one (Multi-Shot, Shuriken Storm, a pet's area):
         // any spell with an enemy area (its own or a periodic trigger's - a self aura reads as positive), the

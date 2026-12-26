@@ -166,6 +166,8 @@ namespace
     constexpr uint32 LEAVE_WALK_MS = 1500;
     /// The current leg's way is checked again this often while it is walked.
     constexpr uint32 LEG_CHECK_MS = 250;
+    /// How often a gather's way is looked at against where the patrols will be.
+    constexpr uint32 TIMED_CHECK_MS = 750;
     /// A pack farther than this from the puller is fought where it stands when its gather's stand is the tank's (`StandsAtPack`).
     constexpr float STAND_AT_PACK_YD = 40.0f;
     /// `WayRound` answers for a target from its last search for this long.
@@ -3462,6 +3464,94 @@ namespace
     }
 }
 
+namespace
+{
+    /// Finds the puller's way to the creature of \a leg round the places of the patrol its way meets first, at the seconds of the meeting. The way is
+    /// \a way when that was found just now, else what is left of the walk (\a walking) with the waypoints \a ahead. True with the new one in \a way
+    /// and \a leg: \a world is what the way goes round.
+    bool RoundTimed(Player* tank, Run& run, G3D::Vector3 const& from, Creature* target, WalkLeg& leg, bool walking,
+        std::vector<BotPullApproach::WalkPoint> const& ahead, WalkWorld const& world, LegWay& way)
+    {
+        G3D::Vector3 const at(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
+        auto const trackOf = [&](std::vector<BotPullApproach::WalkPoint> const& points, float reachYd)
+        {
+            std::vector<BotPatrolRules::TrackPoint> track{ { from.x, from.y, 0.0f, from.z } };
+            for (BotPullApproach::WalkPoint const& p : points)
+                track.push_back({ p.X, p.Y, 0.0f, p.Z });
+            // A way that ends short of the creature ends at its last point.
+            if (reachYd <= 0.0f || points.empty())
+                track.push_back({ at.x, at.y, 0.0f, at.z });
+            return track;
+        };
+        std::vector<BotPatrolRules::TrackPoint> now = trackOf(way.Found ? way.Waypoints : ahead, leg.ReachYd);
+        // The walk under way bends with the floor to its next point.
+        if (walking && !way.Found && now.size() > 1)
+        {
+            std::vector<BotPatrolRules::TrackPoint> bent;
+            for (BotWayRules::Step const& step : BotWayOrders::WalkLeft(tank))
+                bent.push_back({ step.X, step.Y, 0.0f, step.Z });
+            if (bent.size() > 1 && std::hypot(bent.back().X - now[1].X, bent.back().Y - now[1].Y) <= 2.0f)
+            {
+                bent.insert(bent.end(), now.begin() + 2, now.end());
+                now = std::move(bent);
+            }
+        }
+        now = BotPatrolRules::WayOf(std::move(now));
+        Creature* patrol = nullptr;
+        BotPatrolRules::Passing const met = BotPatrolOrders::PassingOn(tank, run, now, patrol);
+        uint32 const path = patrol && met.Met() && met.MeetSec <= BotPullApproach::TIMED_LOOK_SEC ? PatrolPathOf(patrol) : 0;
+        if (!path)
+            return false;
+        WalkWorld there = world;
+        ForecastPatrols(tank, Patrols::None, there, 0.0f, 0.0f);
+        std::vector<BotPatrolRules::TrackPoint> const track = PatrolTrackOf(patrol, path, met.MeetSec + BotPullApproach::TIMED_AFTER_SEC);
+        float const aggro = AggroRadius(patrol, tank);
+        for (float sec = std::max(0.0f, met.MeetSec - BotPullApproach::TIMED_BEFORE_SEC); sec <= met.MeetSec + BotPullApproach::TIMED_AFTER_SEC;
+            sec += BotPullApproach::TIMED_STEP_SEC)
+        {
+            BotPatrolRules::TrackPoint const place = BotPatrolRules::PlaceAt(track, sec);
+            there.Threats.push_back({ place.X, place.Y, aggro + WALK_MARGIN_YD, patrol->GetSpawnId() });
+            there.Creatures.push_back(patrol);
+            there.Aggro.push_back(aggro);
+        }
+        there.Threats = BotPullApproach::Eased(std::move(there.Threats), there.Aggro, { from.x, from.y }, { at.x, at.y });
+        float reachYd = 0.0f, marginYd = -1.0f;
+        LegWay found = RouteWay(tank, run, from, at, there, PullNumberOf(run, leg.Spawn), nullptr, NoticedYd(tank, target), &reachYd);
+        if (!found.Found)
+        {
+            reachYd = 0.0f;
+            FloorWay const round = RoundLeg(tank, run, from, target, there, WALK_MARGIN_YD, 0.0f);
+            std::string const tried = std::move(found.Tried);
+            found = round.Way;
+            found.Tried = Trinity::StringFormat("{}; {}", tried, round.Way.Tried);
+            marginYd = round.MarginYd;
+            reachYd = round.ReachYd;
+        }
+        float clearYd = std::numeric_limits<float>::lowest(), wayYd = 0.0f;
+        if (found.Found)
+        {
+            Creature* by = nullptr;
+            std::vector<BotPatrolRules::TrackPoint> const walk = BotPatrolRules::WayOf(trackOf(found.Waypoints, reachYd));
+            clearYd = BotPatrolOrders::PassingOn(tank, run, walk, by).ClearYd;
+            wayYd = walk.back().Sec;
+        }
+        bool const takes = found.Found && BotPullApproach::TakesTimedRound(clearYd, met.ClearYd, wayYd, now.back().Sec);
+        RunRow("pull", "patrol_round", tank, run.Group, run.InstanceId).Str("result", takes ? "takes" : found.Found ? "no_better" : "none").UInt("leg", run.Pull.WalkLegIdx)
+            .UInt("entry", patrol->GetEntry()).UInt("spawn_id", uint32(patrol->GetSpawnId())).Real("patrol_yd", tank->GetExactDist2d(patrol)).Real("meet_sec", met.MeetSec)
+            .Real("clear_yd", met.ClearYd).Real("way_yd", now.back().Sec).Real("round_clear_yd", found.Found ? clearYd : 0.0f).Real("round_yd", wayYd)
+            .Str("waypoints", WaypointText(found.Waypoints)).Emit();
+        if (!takes)
+            return false;
+        found.Tried += Trinity::StringFormat("; round patrol {} met in {:.1f} s", patrol->GetSpawnId(), met.MeetSec);
+        // What it names on the way is counted in the world the way was planned in before.
+        found.OnWay = -1;
+        way = std::move(found);
+        leg.ReachYd = reachYd;
+        leg.MarginYd = marginYd;
+        return true;
+    }
+}
+
 std::vector<std::vector<BotPatrolRules::TrackPoint>> BotPullApproachOrders::BackWays(Player* tank, Run& run, Position const& from, Position const& to)
 {
     // When the tank sets out on the way is not known yet: a way past the patrols' whole loop, and one past each part of it, for a patrol that walks
@@ -4361,6 +4451,14 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
             replan = true;
         }
     }
+    // A patrol walks into the way by the time the puller is there: the way leads round where it is then.
+    bool timed = false;
+    if (route && gather && (!replan || way.Found) && run.Pull.WalkCarryBoss.IsEmpty() && getMSTimeDiff(run.Pull.WalkTimedMs, now) >= TIMED_CHECK_MS)
+    {
+        run.Pull.WalkTimedMs = now;
+        timed = RoundTimed(tank, run, from, target, leg, order && !replan, ahead, world, way);
+        replan = replan || timed;
+    }
     // Nothing is drawn yet and a patrol holds a member back: the puller stands until the party can come with it.
     if (route && !run.Pull.WalkLegIdx && !BotPrepOrders::FightsBesidesLeftover(run, tank) && BotWayOrders::WaitsForMembers(tank, run))
     {
@@ -4541,7 +4639,7 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
         LegRow(tank, run, run.Pull.WalkLegIdx, target, from, world, way, way.Found ? "detour" : holdNow ? "blocked" : straightAs,
             order ? "walking" : "leg_start");
         leg.Replanned = true;
-        run.Pull.WalkTimed = false;
+        run.Pull.WalkTimed = timed;
         CloseOrder(board, run, OrderState::Cancelled, Reason::OtherOrder, now);
         order = nullptr;
         ahead = want;

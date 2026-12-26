@@ -1108,6 +1108,17 @@ TEST_CASE("BotPullApproach: a lone creature on the way to the next pack is drawn
     CHECK_FALSE(DrawsBeside(true, 73.0f, 120.0f));      // the puller turns back for the next pack
 }
 
+TEST_CASE("PullApproach: the way round where a patrol will be", "[botpull]")
+{
+    using BotPullApproach::TakesTimedRound;
+    CHECK(TakesTimedRound(3.0f, -4.0f, 110.0f, 100.0f));
+    // It passes the patrol farther off, though not outside its reach.
+    CHECK(TakesTimedRound(-1.0f, -6.0f, 110.0f, 100.0f));
+    CHECK_FALSE(TakesTimedRound(-5.0f, -6.0f, 110.0f, 100.0f));
+    CHECK_FALSE(TakesTimedRound(3.0f, -4.0f, 150.0f, 100.0f));
+    CHECK_FALSE(TakesTimedRound(9.0f, 2.0f, 100.0f, 100.0f));
+}
+
 TEST_CASE("BotPullApproach: a gather whose time ran out on the walk to its first creature is decided again", "[bots][pull]")
 {
     CHECK(BotPullApproach::WalksAgain(true, false, 1));

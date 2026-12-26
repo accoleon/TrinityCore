@@ -36,7 +36,7 @@ class Unit;
 /// exists the member takes the tank's own trail, else it stands until the tank has pulled the creature or it has walked by,
 /// `BotWayRules::HOLD_MAX_MS` at most. Before a creature that is on no pull of a route with a corridor it stands until a way exists. Before a creature that stands it goes back to the tank's walk and up it. The hazard escapes and the encounter's moves outrank it.
 /// The puller itself is led on the walks no plan of its own keeps clear (`BotWayRules::LeadsPuller`): a chase of a creature that does not fight
-/// yet, the walk to a gate's spawn and the recovery's walk. It waits for a patrol only; a creature that stands where no way round exists is walked past, except one the corridor keeps it from.
+/// yet, the walk to a gate's spawn, the recovery's walk and what it walks while it waits on the way of a gather. It waits for a patrol only; a creature that stands where no way round exists is walked past, except one the corridor keeps it from.
 class TC_GAME_API BotWayOrders
 {
 public:
@@ -69,6 +69,9 @@ public:
     /// Whether \a bot may call summons that fight: its \a target is alive within \a targetYd, and no creature nobody has pulled notices them where they
     /// appear. Outside a keystone run the target alone counts.
     static bool SummonsFit(Player* bot, Unit const* target, float targetYd);
+    /// Whether nothing \a bot puts down at (\a x, \a y, \a z) for \a sec seconds is noticed there by a creature nobody has pulled, a patrol on its walk
+    /// included: a totem is a unit to them as a member is. True outside a keystone run.
+    static bool StandsUnnoticed(Player* bot, float x, float y, float z, float sec);
     /// The creatures nobody has pulled round the puller \a tank, none of the pull under way, with their combat reach (`BotWayRules::StruckOnWay`).
     static std::vector<BotWayRules::Body> Unpulled(Player* tank, BotDungeonMgr::Run& run, uint32 now);
     /// What is left of \a bot's walk under way; empty: it stands.
