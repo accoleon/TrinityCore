@@ -2379,9 +2379,10 @@ private:
     uint32 _strikeHoldSpot = 0;
     uint32 _strikeHoldUntilMs = 0;
     /// Out of a strike with no walk out: from ground with no way off it (`BotFloor`) the bot jumps down to the first of \a spots on the open floor
-    /// that it reaches before the strike lands. True as it jumps.
+    /// that it reaches before the strike lands; from the open floor it jumps down a ledge toward one and walks the rest. True as it jumps.
     bool JumpOutOfStrike(BotHazard::Hazard const& strike, std::vector<BotHazard::EscapeSpot> const& spots, int32 leftMs);
     uint32 _strikeJumpMs = 0;           // as that jump began (0: none under way)
+    Optional<Position> _strikeWalkOn;       // where the walk goes on after a jump down a ledge
     StuckStrike _stuckStrike;
     bool StrikeHolds() const { return _strikeHoldSpot && int32(_strikeHoldUntilMs - getMSTime()) > 0 && me->IsAlive(); }
     static constexpr uint32 MUSTER_HOLD_MS = 500;

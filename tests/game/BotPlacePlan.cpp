@@ -450,3 +450,10 @@ TEST_CASE("BotPlacePlan: a member on an errand is not called back into the heale
     // The healer follows the tank it does not reach.
     CHECK(CountsUnreached(Role::Healer, true, false, true));
 }
+
+TEST_CASE("Place plan: a place is planned anew for a member that has gone off since", "[BotPlacePlan]")
+{
+    CHECK_FALSE(BotPlacePlan::Strayed(9.0f, 9.0f));
+    CHECK_FALSE(BotPlacePlan::Strayed(9.0f, 3.0f));     // on its way
+    CHECK(BotPlacePlan::Strayed(2.0f, 11.6f));          // across the area from where it was planned
+}

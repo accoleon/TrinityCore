@@ -1,0 +1,4 @@
+update diff ms, every 10 s: n 149 median 7 p95 91 max 160
+update diff ms, every sample (5 s): n 298 median 2 p95 77 max 1207
+host load: median 47 p95 71 max 76
+world updates per window (bot_mgr_update calls), second of the first key at the window's end, median diff and load in it:

@@ -568,33 +568,82 @@ BotAI::StuckStrike BotAI::StuckStrikeOf(Player const* player)
 
 bool BotAI::JumpOutOfStrike(BotHazard::Hazard const& strike, std::vector<BotHazard::EscapeSpot> const& spots, int32 leftMs)
 {
-    if (!me->GetMap()->IsDungeon() || me->HasUnitState(UNIT_STATE_JUMPING | UNIT_STATE_STUNNED | UNIT_STATE_ROOT)
-        || BotFloor::GroundAt(me, me->GetPositionX(), me->GetPositionY(), me->GetPositionZ()) == BotFloor::Ground::Open)
+    if (!me->GetMap()->IsDungeon() || me->HasUnitState(UNIT_STATE_JUMPING | UNIT_STATE_STUNNED | UNIT_STATE_ROOT))
         return false;
     constexpr float RimYd = 2.0f;
+    float const fromX = me->GetPositionX(), fromY = me->GetPositionY(), fromZ = me->GetPositionZ();
+    float const runSpeed = me->GetSpeed(MOVE_RUN);
+    // On the open floor every walk was refused at a ledge: a player jumps down it and walks on.
+    bool const open = BotFloor::GroundAt(me, fromX, fromY, fromZ) == BotFloor::Ground::Open;
+
+    // The steepest yard of the ground on the straight line from (ax, ay, z) to (bx, by); z becomes the ground's height there.
+    auto const steepestYard = [this](float ax, float ay, float& z, float bx, float by)
+    {
+        float steepestYd = 0.0f;
+        uint32 const yards = std::max<uint32>(1, uint32(std::ceil(std::hypot(bx - ax, by - ay))));
+        for (uint32 yard = 1; yard <= yards && steepestYd <= BotFloorRules::STEP_OUT_STEEP_YD; ++yard)
+        {
+            float const share = float(yard) / float(yards);
+            float const beforeZ = z;
+            // The floor is searched downward from the height: it may lie a little above the last yard's.
+            z += BotFloorRules::STEP_OUT_STEEP_YD;
+            me->UpdateAllowedPositionZ(ax + (bx - ax) * share, ay + (by - ay) * share, z);
+            steepestYd = std::max(steepestYd, std::fabs(z - beforeZ));
+        }
+        return steepestYd;
+    };
+    auto const spotClear = [this](float x, float y, float z)
+    {
+        Creature* nearest = nullptr;
+        float margin = 0.0f;
+        return sBotDungeonMgr->MemberSpotClear(me, x, y, z, nearest, margin);
+    };
+    auto const jumpClear = [&](float x, float y, float z)
+    {
+        float const eye = fromZ + RimYd + 1.0f;
+        return me->GetMap()->isInLineOfSight(me->GetPhaseShift(), fromX, fromY, eye, x, y, eye, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing)
+            && me->GetMap()->isInLineOfSight(me->GetPhaseShift(), x, y, eye, x, y, z + 1.0f, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing);
+    };
+    auto const jump = [&](float x, float y, float z, float runYd, char const* what)
+    {
+        me->InterruptNonMeleeSpells(false);
+        BotSteer::Forget(me->GetGUID());
+        me->GetMotionMaster()->MoveJump(EVENT_JUMP, Position(x, y, z, me->GetOrientation()), BotFloorRules::JUMP_SPEED, RimYd);
+        _strikeJumpMs = getMSTime() ? getMSTime() : 1;
+        _strikeWalkOn.reset();
+        BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", what).Str("source", BotHazard::GetSourceName(strike)).UInt("spell_id", strike.SpellId)
+            .Real("run_yd", runYd).Real("drop_yd", fromZ - z).Int("lands_in_ms", leftMs).Real("to_x", x).Real("to_y", y).Emit();
+    };
+
     for (BotHazard::EscapeSpot const& spot : spots)
     {
         float const runYd = me->GetExactDist2d(spot.X, spot.Y);
-        float z = me->GetPositionZ();
-        if (BotFloorRules::StepsOut(runYd, 0.0f, me->GetSpeed(MOVE_RUN), leftMs))
+        if (open)
         {
-            float steepestYd = 0.0f;
-            uint32 const yards = std::max<uint32>(1, uint32(std::ceil(runYd)));
-            for (uint32 yard = 1; yard <= yards && steepestYd <= BotFloorRules::STEP_OUT_STEEP_YD; ++yard)
-            {
-                float const share = float(yard) / float(yards);
-                float const beforeZ = z;
-                float const atX = me->GetPositionX() + (spot.X - me->GetPositionX()) * share;
-                float const atY = me->GetPositionY() + (spot.Y - me->GetPositionY()) * share;
-                // The floor is searched downward from the height: it may lie a little above the last yard's.
-                z += BotFloorRules::STEP_OUT_STEEP_YD;
-                me->UpdateAllowedPositionZ(atX, atY, z);
-                steepestYd = std::max(steepestYd, std::fabs(z - beforeZ));
-            }
-            Creature* near = nullptr;
-            float spare = 0.0f;
-            if (BotFloorRules::StepsOut(runYd, steepestYd, me->GetSpeed(MOVE_RUN), leftMs) && BotFloor::GroundAt(me, spot.X, spot.Y, z) == BotFloor::Ground::Open
-                && me->IsWithinLOS(spot.X, spot.Y, z + RimYd) && sBotDungeonMgr->MemberSpotClear(me, spot.X, spot.Y, z, near, spare) && MayMove(MoveOwner::Hazard, "strike_step"))
+            float const share = runYd > 0.0f ? BotFloorRules::LedgeJumpYd(runYd, runSpeed) / runYd : 0.0f;
+            float const landX = fromX + (spot.X - fromX) * share, landY = fromY + (spot.Y - fromY) * share;
+            float landZ = fromZ;
+            me->UpdateAllowedPositionZ(landX, landY, landZ);
+            if (!BotFloorRules::LedgeOut(runYd, fromZ - landZ, 0.0f, runSpeed, leftMs) || BotFloor::GroundAt(me, landX, landY, landZ) != BotFloor::Ground::Open)
+                continue;
+            float z = landZ;
+            float const steepestYd = steepestYard(landX, landY, z, spot.X, spot.Y);
+            if (!BotFloorRules::LedgeOut(runYd, fromZ - landZ, steepestYd, runSpeed, leftMs) || BotFloor::GroundAt(me, spot.X, spot.Y, z) != BotFloor::Ground::Open
+                || !jumpClear(landX, landY, landZ) || !me->GetMap()->isInLineOfSight(me->GetPhaseShift(), landX, landY, landZ + RimYd, spot.X, spot.Y, z + RimYd,
+                    LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing)
+                || !spotClear(landX, landY, landZ) || !spotClear(spot.X, spot.Y, z) || !MayMove(MoveOwner::Hazard, "strike_ledge"))
+                continue;
+            jump(landX, landY, landZ, runYd, "strike_ledge");
+            if (share < 1.0f)
+                _strikeWalkOn = Position(spot.X, spot.Y, z);
+            return true;
+        }
+        float z = fromZ;
+        if (BotFloorRules::StepsOut(runYd, 0.0f, runSpeed, leftMs))
+        {
+            float const steepestYd = steepestYard(fromX, fromY, z, spot.X, spot.Y);
+            if (BotFloorRules::StepsOut(runYd, steepestYd, runSpeed, leftMs) && BotFloor::GroundAt(me, spot.X, spot.Y, z) == BotFloor::Ground::Open
+                && me->IsWithinLOS(spot.X, spot.Y, z + RimYd) && spotClear(spot.X, spot.Y, z) && MayMove(MoveOwner::Hazard, "strike_step"))
             {
                 me->InterruptNonMeleeSpells(false);
                 BotSteer::Forget(me->GetGUID());
@@ -604,25 +653,13 @@ bool BotAI::JumpOutOfStrike(BotHazard::Hazard const& strike, std::vector<BotHaza
                     .Real("run_yd", runYd).Real("steepest_yd", steepestYd).Int("lands_in_ms", leftMs).Emit();
                 return true;
             }
-            z = me->GetPositionZ();
+            z = fromZ;
         }
         me->UpdateAllowedPositionZ(spot.X, spot.Y, z);
-        if (!BotFloorRules::JumpsOut(runYd, me->GetPositionZ() - z, me->GetSpeed(MOVE_RUN), leftMs) || BotFloor::GroundAt(me, spot.X, spot.Y, z) != BotFloor::Ground::Open)
+        if (!BotFloorRules::JumpsOut(runYd, fromZ - z, runSpeed, leftMs) || BotFloor::GroundAt(me, spot.X, spot.Y, z) != BotFloor::Ground::Open
+            || !jumpClear(spot.X, spot.Y, z) || !spotClear(spot.X, spot.Y, z) || !MayMove(MoveOwner::Hazard, "strike_jump"))
             continue;
-        float const eye = me->GetPositionZ() + RimYd + 1.0f;
-        if (!me->GetMap()->isInLineOfSight(me->GetPhaseShift(), me->GetPositionX(), me->GetPositionY(), eye, spot.X, spot.Y, eye, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing)
-            || !me->GetMap()->isInLineOfSight(me->GetPhaseShift(), spot.X, spot.Y, eye, spot.X, spot.Y, z + 1.0f, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing))
-            continue;
-        Creature* nearest = nullptr;
-        float margin = 0.0f;
-        if (!sBotDungeonMgr->MemberSpotClear(me, spot.X, spot.Y, z, nearest, margin) || !MayMove(MoveOwner::Hazard, "strike_jump"))
-            continue;
-        me->InterruptNonMeleeSpells(false);
-        BotSteer::Forget(me->GetGUID());
-        me->GetMotionMaster()->MoveJump(EVENT_JUMP, Position(spot.X, spot.Y, z, me->GetOrientation()), BotFloorRules::JUMP_SPEED, RimYd);
-        _strikeJumpMs = getMSTime() ? getMSTime() : 1;
-        BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "strike_jump").Str("source", BotHazard::GetSourceName(strike)).UInt("spell_id", strike.SpellId)
-            .Real("run_yd", runYd).Real("drop_yd", me->GetPositionZ() - z).Int("lands_in_ms", leftMs).Emit();
+        jump(spot.X, spot.Y, z, runYd, "strike_jump");
         return true;
     }
     return false;
@@ -639,6 +676,16 @@ bool BotAI::UpdateCombatHazardAvoidance()
         if (me->IsAlive() && (jumpMs < StartMs || (!me->movespline->Finalized() && jumpMs < LongestMs)))
             return true;
         _strikeJumpMs = 0;
+        // Down the ledge: the walk on to the spot the jump was chosen for, over ground tested before it.
+        if (Optional<Position> const walkOn = std::exchange(_strikeWalkOn, {}); walkOn && me->IsAlive()
+            && !me->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_ROOT) && MayMove(MoveOwner::Hazard, "strike_ledge"))
+        {
+            BotSteer::Forget(me->GetGUID());
+            me->GetMotionMaster()->MovePoint(0, *walkOn, false);
+            _strikeJumpMs = getMSTime() ? getMSTime() : 1;
+            BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "strike_ledge_walk").Real("run_yd", me->GetExactDist2d(*walkOn)).Emit();
+            return true;
+        }
     }
     // Two gates on purpose: `Bot.Avoid.Hazards` is the quest layer's own switch
     // and stays the master one, `Bot.Avoid.CombatHazards` lets a live operator

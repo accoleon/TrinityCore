@@ -721,3 +721,37 @@ TEST_CASE("BotWayRules: a patrol comes to a place in the seconds a member stands
     // A creature that stands is no patrol.
     CHECK_FALSE(PatrolComes({ { 2, 15.0f, { { 50.0f, 0.0f, 0.0f, 0.0f } } } }, { 50.0f, 0.0f, 0.0f }, 0.0f, 20.0f));
 }
+
+TEST_CASE("Way rules: a way out of a sleeper's notice does not enter it", "[BotWayRules]")
+{
+    CHECK(BotWayRules::EntersNotice(5.0f, -0.5f, 5.0f));
+    CHECK_FALSE(BotWayRules::EntersNotice(5.0f, 0.5f, 5.0f));
+    CHECK_FALSE(BotWayRules::EntersNotice(-2.2f, -2.2f, 5.0f));
+    CHECK_FALSE(BotWayRules::EntersNotice(-2.2f, -0.5f, 5.0f));
+    CHECK_FALSE(BotWayRules::EntersNotice(-2.6f, -3.6f, 5.0f));     // the way out bends nearer first, clear of the aggro radius
+    CHECK(BotWayRules::EntersNotice(-2.6f, -4.2f, 5.0f));           // it would wake the sleeper
+    CHECK_FALSE(BotWayRules::EntersNotice(-4.5f, -4.5f, 5.0f));     // from inside the aggro radius' edge: out, not nearer
+    CHECK(BotWayRules::EntersNotice(-4.5f, -4.8f, 5.0f));
+    CHECK_FALSE(BotWayRules::EntersNotice(0.88f, -0.5f, 5.0f));     // from the notice's edge as from inside it
+    CHECK(BotWayRules::EntersNotice(0.88f, -4.2f, 5.0f));
+    CHECK(BotWayRules::EntersNotice(1.0f, -0.5f, 5.0f));
+}
+
+TEST_CASE("Way rules: what a creature of the fight summoned is no sleeper", "[BotWayRules]")
+{
+    BotWayRules::Bystander near;
+    near.Aggressive = true;
+    CHECK(BotWayRules::MayBeWoken(near));
+    near.SummonedByCreature = near.SummonerInCombat = near.SummonerHostile = true;
+    CHECK_FALSE(BotWayRules::MayBeWoken(near));
+    near.SummonerInCombat = false;
+    CHECK(BotWayRules::MayBeWoken(near));       // its summoner sleeps too
+    near.SummonerInCombat = true;
+    near.SummonerHostile = false;
+    CHECK(BotWayRules::MayBeWoken(near));
+    near = {};
+    CHECK_FALSE(BotWayRules::MayBeWoken(near));     // it attacks nobody by itself
+    near.Aggressive = true;
+    near.InCombat = true;
+    CHECK_FALSE(BotWayRules::MayBeWoken(near));
+}

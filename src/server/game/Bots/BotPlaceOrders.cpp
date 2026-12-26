@@ -521,10 +521,11 @@ BotPlaceOrders::Answer BotPlaceOrders::Ask(Player* bot, BotHazard::EscapeQuery c
     uint32 const now = getMSTime();
     BotOrder::Board& board = controller->OrderBoard();
     Party& party = controller->PlaceState().Parties[group->GetGUID()];
-    // The place the member has is good as long as nothing hurts there, and for the bearer of a circle no member stands in it.
+    // The place the member has is good as long as nothing hurts there and it has not gone off since it was given it, and for the bearer of a circle no member stands in it.
     auto const good = [&](Order const& order)
     {
-        if (!StillGood(query, order.Position.X, order.Position.Y))
+        if (!StillGood(query, order.Position.X, order.Position.Y)
+            || BotPlacePlan::Strayed(order.Position.TravelYd, bot->GetExactDist2d(order.Position.X, order.Position.Y)))
             return false;
         BotHazard::CarriedArea carried;
         if (need != Need::Carried || !CarriesCircle(bot, carried))

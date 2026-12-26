@@ -22,6 +22,7 @@
 #include "BotPullApproachOrders.h"
 #include "BotDungeonMgrInternal.h"
 #include "BotWayRules.h"
+#include "TemporarySummon.h"
 
 namespace
 {
@@ -110,8 +111,19 @@ bool BotDungeonMgr::ClearOfUnengaged(Player* bot, Run const& run, float x, float
         bool operator()(Unit* unit) const
         {
             Creature* const creature = unit ? unit->ToCreature() : nullptr;
-            return creature && !creature->IsInCombat() && creature->HasReactState(REACT_AGGRESSIVE)
-                && WaitsHostile(Bot, creature, BotWayRules::WAKES_SOON_MS);
+            if (!creature)
+                return false;
+            BotWayRules::Bystander near;
+            near.InCombat = creature->IsInCombat();
+            near.Aggressive = creature->HasReactState(REACT_AGGRESSIVE);
+            if (TempSummon const* const summon = creature->ToTempSummon())
+                if (Unit const* const summoner = summon->GetSummonerUnit(); summoner && summoner->IsCreature())
+                {
+                    near.SummonedByCreature = true;
+                    near.SummonerInCombat = summoner->IsInCombat();
+                    near.SummonerHostile = summoner->IsHostileTo(Bot);
+                }
+            return BotWayRules::MayBeWoken(near) && WaitsHostile(Bot, creature, BotWayRules::WAKES_SOON_MS);
         }
     } check{ bot };
 

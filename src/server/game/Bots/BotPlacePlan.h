@@ -192,6 +192,11 @@ namespace BotPlacePlan
     bool OnSleeper(Party const& party, float x, float y);
     /// Whether the straight walk to (\a toX, \a toY) leads over the ground of a sleeper that stands. One that begins on it may lead off it.
     bool CrossesSleeper(Party const& party, float fromX, float fromY, float toX, float toY);
+    constexpr float STRAYED_YD = 2.0f;
+    /// Whether a member \a nowYd from its place has gone off since the walk there was measured at \a travelYd: the place is not on its way any
+    /// more and may lie across the danger it leaves.
+    inline bool Strayed(float travelYd, float nowYd) { return nowYd > travelYd + STRAYED_YD; }
+
     /// The longest walk that answers a member \a awayYd from the healer (the healer: from the tank).
     float ReachWalkYd(float awayYd, float healYd, Config const& config, bool dying = false);
 

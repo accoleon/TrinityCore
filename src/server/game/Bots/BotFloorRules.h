@@ -19,7 +19,9 @@
 #define TRINITYCORE_BOT_FLOOR_RULES_H
 
 #include "Define.h"
+#include <algorithm>
 #include <cmath>
+#include <vector>
 
 /// The floor decisions of a bot in an instance, on plain values so they are tested offline: whether a small step ends where a
 /// path leads back to the floor it leaves (`BotFloor`), and how a member leaves a piece of ground with no way off
@@ -116,6 +118,26 @@ namespace BotFloorRules
             && (leftMs < 0 || runYd / runSpeed * 1000.0f <= float(leftMs));
     }
 
+    /// The deepest ledge a member jumps down from the open floor: the floor below it is still the party's.
+    constexpr float LEDGE_DROP_YD = 5.0f;
+    /// From the landing to the walk on.
+    constexpr uint32 LAND_WALK_MS = 300;
+    /// How far a member jumps toward a spot \a runYd away when it walks the rest: what a jump down the lowest ledge carries.
+    inline float LedgeJumpYd(float runYd, float runSpeed)
+    {
+        return std::min(runYd, JumpReachYd(JUMP_DOWN_LEAST_YD, runSpeed));
+    }
+    /// Whether a member on the open floor with no walk out of a strike jumps down a ledge \a dropYd high and walks on to a spot \a runYd away:
+    /// no yard after the landing is steeper than \a steepestYd, and it is there before the strike lands, \a leftMs from now.
+    inline bool LedgeOut(float runYd, float dropYd, float steepestYd, float runSpeed, int32 leftMs)
+    {
+        if (runSpeed <= 0.0f || steepestYd > STEP_OUT_STEEP_YD || dropYd < JUMP_DOWN_LEAST_YD || dropYd > LEDGE_DROP_YD)
+            return false;
+        float const jumpYd = LedgeJumpYd(runYd, runSpeed);
+        float const restMs = runYd > jumpYd ? float(LAND_WALK_MS) + (runYd - jumpYd) / runSpeed * 1000.0f : 0.0f;
+        return jumpYd / JUMP_SPEED * 1000.0f + restMs <= float(leftMs);
+    }
+
     enum class Leave : uint8 { Stay, Jump, Teleport };
 
     /// A member on ground with no way off, as the lane sees it.
@@ -129,7 +151,42 @@ namespace BotFloorRules
         float RunYd = 0.0f;             // to that point
         float DropYd = 0.0f;            // the point lies this much lower
         bool Clear = false;             // nothing stands in the jump's way
+        bool StrikeDue = false;         // an area about to strike covers the member: it does not wait
     };
+
+    /// An area about to strike a point, its radius with the member's own reach.
+    struct Strike
+    {
+        float X = 0.0f;
+        float Y = 0.0f;
+        float Radius = 0.0f;
+    };
+    inline bool Struck(std::vector<Strike> const& strikes, float x, float y, float clearYd = 0.0f)
+    {
+        return std::any_of(strikes.begin(), strikes.end(), [&](Strike const& strike) { return std::hypot(x - strike.X, y - strike.Y) <= strike.Radius + clearYd; });
+    }
+
+    constexpr float LAND_CLEAR_YD = 1.0f;
+    /// The place a member is put at (\a x, \a y): that point, or the nearest one round it that no strike covers and \a usable takes. False: none.
+    template<typename Usable>
+    bool LandingClear(std::vector<Strike> const& strikes, float& x, float& y, Usable const& usable)
+    {
+        constexpr uint32 Angles = 12;
+        if (!Struck(strikes, x, y, LAND_CLEAR_YD))
+            return true;
+        for (float const radius : { 2.0f, 4.0f, 6.0f, 8.0f, 10.0f, 13.0f })
+            for (uint32 i = 0; i < Angles; ++i)
+            {
+                float const angle = 2.0f * float(M_PI) * float(i) / float(Angles);
+                float const atX = x + std::cos(angle) * radius, atY = y + std::sin(angle) * radius;
+                if (Struck(strikes, atX, atY, LAND_CLEAR_YD) || !usable(atX, atY))
+                    continue;
+                x = atX;
+                y = atY;
+                return true;
+            }
+        return false;
+    }
 
     constexpr uint32 LEAVE_CLOSED_MS = 4000;
     /// Ground the navmesh leaves out is often walked over; a member that stays on it is stranded.
@@ -137,7 +194,8 @@ namespace BotFloorRules
 
     inline Leave LeaveHow(Stranded const& at, float runSpeed)
     {
-        if (at.FightsHere || at.AtLink || !at.HasFloor || at.SinceMs < (at.OnMesh ? LEAVE_CLOSED_MS : LEAVE_OFF_MESH_MS))
+        if (at.FightsHere || at.AtLink || !at.HasFloor
+            || (!at.StrikeDue && at.SinceMs < (at.OnMesh ? LEAVE_CLOSED_MS : LEAVE_OFF_MESH_MS)))
             return Leave::Stay;
         return at.Clear && at.DropYd <= JUMP_DROP_MAX_YD && at.RunYd <= JumpReachYd(at.DropYd, runSpeed) ? Leave::Jump : Leave::Teleport;
     }

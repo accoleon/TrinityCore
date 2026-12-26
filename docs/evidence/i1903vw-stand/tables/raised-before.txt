@@ -1,0 +1,42 @@
+== i1903vm
+pb blood 132.9 Elemental Poison Spear Volley at 4874.8 -4851.8 -54.2 rej path/long/floor/los 29 0 1 0 late 0 reasons [] neighbour z -59.4 moved 10.2 [('ground', 0.95), ('ground', 2.05)] []  []
+pc blood 92.4 HolyPal Poison Spear Volley at 4735.9 -4864.6 -25.2 rej path/long/floor/los 20 4 0 0 late 0 reasons [('step_up', 1.6)] neighbour z -28.1 moved 1.9 [('ground', 3.43), ('ground', 3.48)] []  []
+strikes with no way out 2
+== i1903uw
+wc blood 93.0 HolyPal Poison Spear Volley at 4738.1 -4864.0 -25.2 rej path/long/floor/los 24 0 0 0 late 0 reasons [('step_up', 1.6)] neighbour z -26.0 moved 13.6 [('ground', 0.11), ('ground', 0.61)] []  []
+strikes with no way out 1
+== i1903uq
+qc log-22980036 263.7 HolyPal Rotten Ground at 4240.4 -5200.6 107.2 rej path/long/floor/los 0 19 0 0 late 17 reasons [] neighbour z 0 moved 4.8 [('ground', 0.24)] []  []
+qg log-22980036 153.7 Elemental Rotten Ground at 4116.5 -5110.6 104.1 rej path/long/floor/los 15 1 1 1 late 12 reasons [] neighbour z 104.1 moved 2.0 [('ground', 0.95)] []  []
+strikes with no way out 2
+== i1903ul
+ub blood 57.2 Arms Rotten Ground at 4331.3 -5142.9 101.0 rej path/long/floor/los 16 0 4 0 late 5 reasons [] neighbour z 101.2 moved 7.8 [('ground', 0.22), ('ground', 0.72), ('ground', 0.88)] []  []
+ub blood 64.8 Subtlety Rotten Ground at 4339.0 -5140.1 100.8 rej path/long/floor/los 17 0 0 0 late 8 reasons [] neighbour z 100.9 moved 3.7 [('ground', 0.91), ('ground', 1.0), ('ground', 1.32)] []  []
+ub blood 64.8 Elemental Rotten Ground at 4338.2 -5141.0 100.8 rej path/long/floor/los 13 1 1 9 late 6 reasons [] neighbour z 101.1 moved 6.5 [('ground', 1.0), ('ground', 1.5), ('ground', 2.36)] []  []
+ub blood 64.9 Arms Rotten Ground at 4338.5 -5140.8 100.8 rej path/long/floor/los 20 0 1 0 late 4 reasons [] neighbour z 100.9 moved 4.6 [('ground', 1.0), ('ground', 1.35), ('ground', 3.22)] []  []
+ub blood 64.9 Blood Rotten Ground at 4338.1 -5140.2 100.8 rej path/long/floor/los 20 0 0 0 late 8 reasons [] neighbour z 101.0 moved 8.9 [] []  []
+ub blood 261.2 HolyPal Rotten Ground at 4235.2 -5203.5 109.8 rej path/long/floor/los 36 0 0 0 late 0 reasons [] neighbour z 108.6 moved 8.0 [('ground', 0.17)] []  []
+ug blood 235.0 Elemental Rotten Ground at 4229.7 -5205.7 108.7 rej path/long/floor/los 1 1 0 25 late 3 reasons [] neighbour z 105.5 moved 12.5 [('ground', 0.01)] []  []
+ug blood 252.1 Subtlety Rotten Ground at 4236.0 -5196.8 98.0 rej path/long/floor/los 5 9 0 1 late 20 reasons [] neighbour z 97.1 moved 5.9 [('ground', 0.12), ('ground', 2.24), ('ground', 2.74)] []  []
+ug blood 1290.4 HolyPal Poison Spear Volley at 4746.6 -4894.3 -29.2 rej path/long/floor/los 28 0 2 0 late 0 reasons [] neighbour z -35.0 moved 0.0 [] []  []
+um blood 56.2 HolyPal Rotten Ground at 4338.5 -5139.3 100.9 rej path/long/floor/los 17 0 1 0 late 12 reasons [] neighbour z 100.8 moved 3.9 [] []  []
+um blood 56.2 Blood Rotten Ground at 4338.4 -5138.7 100.8 rej path/long/floor/los 7 0 0 0 late 17 reasons [] neighbour z 99.8 moved 2.4 [] []  []
+um blood 73.7 Elemental Rotten Ground at 4337.7 -5123.6 101.7 rej path/long/floor/los 6 0 2 19 late 3 reasons [] neighbour z 99.9 moved 8.5 [('ground', 0.8), ('ground', 1.01), ('ground', 1.52)] []  []
+strikes with no way out 12
+== i1903ux
+ug log-22980036 1310.7 Elemental Poison Spear Volley at 4866.2 -4871.7 -54.0 rej path/long/floor/los 29 0 1 0 late 0 reasons [] neighbour z -59.9 moved 9.4 [('ground', 0.05)] []  []
+uh log-22980036 1270.6 Subtlety Poison Spear Volley at 4886.8 -4851.1 -55.5 rej path/long/floor/los 24 0 0 0 late 0 reasons [] neighbour z -55.1 moved 5.3 [('ground', 2.62)] [('teleport', 2.6)] HIT [(1247030, 1666462, 909140, 3.08)]
+ul log-22980036 95.7 Arms Rotten Ground at 4287.0 -5091.4 99.9 rej path/long/floor/los 0 0 0 0 late 24 reasons [] neighbour z 0 moved 12.3 [] []  []
+ul log-22980036 171.1 Subtlety Rotten Ground at 4118.5 -5116.8 102.3 rej path/long/floor/los 18 0 1 0 late 14 reasons [] neighbour z 102.4 moved 8.1 [('ground', 0.21), ('ground', 0.25), ('ground', 0.44)] []  []
+ul log-22980036 171.1 Arms Rotten Ground at 4118.5 -5117.6 102.3 rej path/long/floor/los 15 0 1 0 late 17 reasons [] neighbour z 102.4 moved 4.8 [('ground', 0.25)] []  []
+ul log-22980036 171.1 HolyPal Rotten Ground at 4117.1 -5114.5 105.0 rej path/long/floor/los 23 0 0 0 late 9 reasons [] neighbour z 105.2 moved 1.7 [('ground', 0.21)] []  []
+ul log-22980036 171.1 Blood Rotten Ground at 4116.1 -5112.7 104.1 rej path/long/floor/los 21 2 0 0 late 3 reasons [] neighbour z 104.2 moved 0.0 [] []  []
+ul log-22980036 184.2 HolyPal Rotten Ground at 4115.1 -5121.7 104.1 rej path/long/floor/los 23 1 0 0 late 11 reasons [] neighbour z 101.1 moved 4.1 [('ground', 1.0), ('ground', 2.09), ('ground', 2.59)] []  []
+un log-22980036 63.8 HolyPal Rotten Ground at 4322.6 -5115.9 99.1 rej path/long/floor/los 7 0 0 0 late 17 reasons [] neighbour z 99.6 moved 8.1 [('ground', 0.38), ('ground', 0.67), ('ground', 0.93)] []  []
+un log-22980036 74.0 Subtlety Rotten Ground at 4327.4 -5119.8 99.4 rej path/long/floor/los 36 0 0 0 late 0 reasons [] neighbour z 99.1 moved 6.0 [('ground', 0.48), ('ground', 1.03), ('ground', 1.81)] []  []
+strikes with no way out 10
+== i1903uz
+vc log-22980036 255.3 HolyPal Rotten Ground at 4239.5 -5200.5 107.4 rej path/long/floor/los 3 12 0 0 late 20 reasons [] neighbour z 106.0 moved 3.5 [('ground', 1.03)] []  []
+vd log-22980036 242.1 HolyPal Rotten Ground at 4235.8 -5200.7 109.6 rej path/long/floor/los 0 5 5 0 late 20 reasons [] neighbour z 0 moved 4.3 [('ground', 1.0), ('ground', 2.18), ('ground', 2.22)] []  []
+wd log-23351536 621.5 Arcane Rotten Ground at 4279.9 -5466.4 73.3 rej path/long/floor/los 21 2 0 2 late 5 reasons [] neighbour z 73.3 moved 8.5 [('ground', 0.23)] []  []
+strikes with no way out 3

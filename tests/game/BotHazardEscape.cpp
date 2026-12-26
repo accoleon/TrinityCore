@@ -1344,6 +1344,17 @@ TEST_CASE("Hazard: the way out of a circle along the walk", "[bothazard]")
     CHECK(BotHazard::YardsOut(8.0f, 0.0f, -1.0f, 0.0f, 7.5f) == 0.0f);
 }
 
+TEST_CASE("Escape: a walk goes on through an area about to strike only when it ends outside in time", "[bothazard]")
+{
+    BotHazard::EscapeShape area{ 0.0f, 0.0f, 5.5f };
+    area.StrikesInSec = 2.0f;
+    CHECK(BotHazard::WalksOutOfStrike(area, 5.0f, 0.0f, -8.0f, 0.0f, 8.0f));
+    CHECK_FALSE(BotHazard::WalksOutOfStrike(area, 5.0f, 0.0f, -4.0f, 0.0f, 8.0f));      // it ends inside
+    area.StrikesInSec = 1.4f;
+    CHECK(BotHazard::OutWhenItLands(area, 5.0f, 0.0f, -8.0f, 0.0f, 8.0f));
+    CHECK_FALSE(BotHazard::WalksOutOfStrike(area, 5.0f, 0.0f, -8.0f, 0.0f, 8.0f));      // out with no time to spare
+}
+
 TEST_CASE("A charge does not lead through a creature that strikes at a touch", "[bothazard]")
 {
     BotHazard::EscapeShape touch;

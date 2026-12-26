@@ -1973,6 +1973,14 @@ bool BotHazard::OutWhenItLands(EscapeShape const& shape, float fromX, float from
     return std::hypot(fromX + (toX - fromX) * share - shape.X, fromY + (toY - fromY) * share - shape.Y) > shape.Radius;
 }
 
+bool BotHazard::WalksOutOfStrike(EscapeShape shape, float fromX, float fromY, float toX, float toY, float speed)
+{
+    if (shape.StrikesInSec < 0.0f)
+        return true;
+    shape.StrikesInSec = std::max(0.0f, shape.StrikesInSec - STRIKE_EARLY_SEC);
+    return std::hypot(toX - shape.X, toY - shape.Y) > shape.Radius && OutWhenItLands(shape, fromX, fromY, toX, toY, speed);
+}
+
 bool BotHazard::StepMeetsStrike(Player* bot, float x, float y)
 {
     if (!bot->IsInCombat() || !bot->GetMap()->IsDungeon())

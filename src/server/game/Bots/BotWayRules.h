@@ -226,6 +226,32 @@ namespace BotWayRules
         float Z = 0.0f;
     };
 
+    /// A creature near a place, as the choice of a place to stand or to wait sees it.
+    struct Bystander
+    {
+        bool InCombat = false;
+        bool Aggressive = false;            // it attacks who comes near
+        bool SummonedByCreature = false;
+        bool SummonerInCombat = false;
+        bool SummonerHostile = false;       // to the member
+    };
+    /// Whether \a near may be a sleeper that a member wakes. What a creature of the fight summoned (its totem) is of that fight.
+    inline bool MayBeWoken(Bystander const& near)
+    {
+        return !near.InCombat && near.Aggressive && !(near.SummonedByCreature && near.SummonerInCombat && near.SummonerHostile);
+    }
+
+    /// Whether a walk that begins \a fromMarginYd outside a sleeper's notice (negative: inside it) enters it at a point \a marginYd outside.
+    /// The notice is the aggro radius and \a spareYd more. From inside it, or less than `EdgeYd` outside, the way on may first lead nearer, round a
+    /// corner of the ground: a point counts only when it is nearer than the begin and within `WakesYd` of the aggro radius itself.
+    inline bool EntersNotice(float fromMarginYd, float marginYd, float spareYd)
+    {
+        constexpr float DeeperYd = 0.1f;
+        constexpr float WakesYd = 1.0f;
+        constexpr float EdgeYd = 1.0f;
+        return marginYd < (fromMarginYd < EdgeYd ? std::min(fromMarginYd - DeeperYd, WakesYd - spareYd) : 0.0f);
+    }
+
     /// A boss the instance lets go within `WAKES_SOON_MS` counts as one that waits where a place to stand or to wait is chosen: the party is
     /// still there when it can be woken. One that comes free within `LEAVES_BEFORE_MS` is left by whoever stands in its reach.
     constexpr uint32 WAKES_SOON_MS = 30000;

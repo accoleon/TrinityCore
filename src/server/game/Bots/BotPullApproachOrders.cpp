@@ -6888,10 +6888,17 @@ bool BotPullApproachOrders::GatherWalksThrough(Player* bot, BotHazard::Hazard co
     Position const wait = BotPullChainOrders::MemberWaitOf(bot, *entry);
     float x = 0.0f, y = 0.0f;
     BotHazard::GetCentre(hazard, x, y);
-    // An area that strikes at its time is walked through when the walk is out of it by then.
-    if (hazard.StrikesAtMs && !BotHazard::OutWhenItLands(BotHazard::ShapeOf(bot, hazard), bot->GetPositionX(), bot->GetPositionY(),
-        wait.GetPositionX(), wait.GetPositionY(), BotPaceOrders::FootSpeed(bot)))
-        return false;
+    // An area that strikes at its time is walked through when the walk under way, wherever it leads, is out of it by then.
+    if (hazard.StrikesAtMs)
+    {
+        if (!bot->movespline->Initialized() || bot->movespline->Finalized())
+            return false;
+        G3D::Vector3 const legEnd = bot->movespline->FinalDestination();
+        float endX = legEnd.x, endY = legEnd.y, endZ = legEnd.z;
+        BotSteer::GetWalkTarget(bot->GetGUID(), legEnd, endX, endY, endZ);
+        if (!BotHazard::WalksOutOfStrike(BotHazard::ShapeOf(bot, hazard), bot->GetPositionX(), bot->GetPositionY(), endX, endY, BotPaceOrders::FootSpeed(bot)))
+            return false;
+    }
     return BotPullApproach::MemberWalksThrough(ai && (ai->Escorting() || ai->StrikeWalking()), BotPullChainRules::AtWait(bot->GetExactDist2d(wait)),
         wait.GetExactDist2d(x, y), hazard.Radius, bot->GetCombatReach(), BotPaceOrders::FootSpeed(bot));
 }

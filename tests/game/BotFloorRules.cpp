@@ -135,3 +135,45 @@ TEST_CASE("Floor: a straight walk off a level closed part out of a strike", "[Bo
     CHECK_FALSE(StepsOut(8.0f, 2.4f, 7.0f, 2500));      // a ledge on the way
     CHECK_FALSE(StepsOut(20.0f, 0.0f, 7.0f, 9000));     // too far for a walk without a path
 }
+
+TEST_CASE("Floor: a member an area is about to strike leaves the closed part at once", "[BotFloorRules]")
+{
+    Stranded at;
+    at.OnMesh = true;
+    at.HasFloor = true;
+    at.RunYd = 5.0f;
+    at.SinceMs = 500;
+    CHECK(LeaveHow(at, 7.0f) == Leave::Stay);
+    at.StrikeDue = true;
+    CHECK(LeaveHow(at, 7.0f) == Leave::Teleport);
+    at.FightsHere = true;
+    CHECK(LeaveHow(at, 7.0f) == Leave::Stay);
+}
+
+TEST_CASE("Floor: a member is not put into an area about to strike", "[BotFloorRules]")
+{
+    std::vector<BotFloorRules::Strike> const strikes{ { 0.0f, 0.0f, 5.5f }, { 8.0f, 0.0f, 5.5f } };
+    auto const any = [](float, float) { return true; };
+    float x = 20.0f, y = 0.0f;
+    REQUIRE(BotFloorRules::LandingClear(strikes, x, y, any));
+    CHECK(x == 20.0f);
+    x = 1.0f, y = 0.5f;
+    REQUIRE(BotFloorRules::LandingClear(strikes, x, y, any));
+    CHECK_FALSE(BotFloorRules::Struck(strikes, x, y, BotFloorRules::LAND_CLEAR_YD));
+    x = 1.0f, y = 0.5f;
+    CHECK_FALSE(BotFloorRules::LandingClear(strikes, x, y, [](float, float) { return false; }));
+    CHECK(x == 1.0f);
+}
+
+TEST_CASE("Floor: a member jumps down a ledge of the open floor and walks on out of a strike", "[BotFloorRules]")
+{
+    CHECK(LedgeJumpYd(12.0f, 7.0f) == Catch::Approx(6.55f).margin(0.05f));
+    CHECK(LedgeJumpYd(4.0f, 7.0f) == 4.0f);
+    CHECK(LedgeOut(12.0f, 2.1f, 0.6f, 7.0f, 3000));
+    CHECK_FALSE(LedgeOut(12.0f, 2.1f, 0.6f, 7.0f, 1500));       // too late
+    CHECK_FALSE(LedgeOut(12.0f, 0.4f, 0.6f, 7.0f, 3000));       // no ledge
+    CHECK_FALSE(LedgeOut(12.0f, 9.0f, 0.6f, 7.0f, 3000));       // another floor
+    CHECK_FALSE(LedgeOut(12.0f, 2.1f, 2.4f, 7.0f, 3000));       // a second ledge on the way
+    CHECK(LedgeOut(18.0f, 1.9f, 0.1f, 7.0f, 2900));             // the time bounds the walk, not a length
+    CHECK_FALSE(LedgeOut(20.0f, 1.9f, 0.1f, 7.0f, 2900));
+}

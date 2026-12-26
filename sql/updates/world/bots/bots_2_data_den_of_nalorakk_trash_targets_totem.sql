@@ -1,6 +1,7 @@
 -- Den of Nalorakk (map 2825) trash: targets and timers from stored Mythic Keystone logs (+2 to +25).
 -- Magma Totem 248666 casts Searing Magma 1246821 as it appears, not when something
--- attacks it: its aura strikes one player within 60 yd every 0.25 s from then on.
+-- attacks it: its aura strikes one player within 60 yd every 0.25 s from then on,
+-- never one of the last two it struck (the scripts of 1246821 and 1246825).
 -- Earthwhisper Tender 241814 throws Earth Bolt 1241214 at any player within 40 yd, on its threat list or not, also while
 -- only the tank has struck it: target_param4 1.
 -- Stormbound Mystic 245139 throws Lightning Bolt 1246687 and Arc Lightning 1297778 at a player other than its top threat;
@@ -26,3 +27,8 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (245146, 0, 1, 0, 0, 9700, 12000, 18200, 23500, 11, 1246986, 0, 1, 0, 0, 0, 'Grizzled Warbringer - In Combat - Cast \'Poison Spear Volley\' (mythic+ logs n 261 casts/77 units; mdt,db2,wcl)'),
 (245855, 0, 0, 0, 0, 7500, 8500, 25500, 27900, 11, 1238687, 0, 1, 0, 0, 0, 'Spirit of Hunger - In Combat - Cast \'Feast of Misery\' (mythic+ logs: first 3.6-5.2 s after the first Effigy, repeat 23.9-26.7 s)'),
 (248666, 0, 0, 0, 11, 0, 0, 0, 0, 11, 1246821, 0, 1, 0, 0, 0, 'Magma Totem - On Respawn - Cast \'Searing Magma\'');
+
+DELETE FROM `spell_script_names` WHERE `spell_id` IN (1246821, 1246825);
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(1246821, 'spell_den_of_nalorakk_searing_magma_aura'),
+(1246825, 'spell_den_of_nalorakk_searing_magma_strike');

@@ -21,6 +21,7 @@
 #include "BotPullApproachOrders.h"
 #include "BotPullChainOrders.h"
 #include "BotDungeonMgrInternal.h"
+#include "BotWayRules.h"
 #include "BotAreaReach.h"
 #include "BotStrikeAreas.h"
 #include "BotWayOrders.h"
@@ -209,6 +210,11 @@ Creature* BotDungeonMgr::WalkEntersUnengagedBoss(Unit* mover, std::vector<G3D::V
 
     // The walk is sampled every 2 yd from the mover's own position to the walk's end.
     G3D::Vector3 a(mover->GetPositionX(), mover->GetPositionY(), mover->GetPositionZ());
+    auto const marginAt = [&](Creature* boss, G3D::Vector3 const& p)
+    {
+        return std::fabs(boss->GetPositionZ() - p.z) > BOT_DUNGEON_BOSS_PULL_TRASH_HEIGHT ? std::numeric_limits<float>::max()
+            : boss->GetExactDist2d(p.x, p.y) - (AggroRadius(boss, mover) + BOT_DUNGEON_CLEAR_SPOT_MARGIN);
+    };
     std::vector<G3D::Vector3> walk{ a };
     walk.insert(walk.end(), points.begin(), points.end());
     for (size_t i = 0; i < walk.size(); ++i)
@@ -222,10 +228,10 @@ Creature* BotDungeonMgr::WalkEntersUnengagedBoss(Unit* mover, std::vector<G3D::V
             for (Unit* unit : bosses)
             {
                 Creature* const boss = unit->ToCreature();
-                if (boss == target || std::fabs(boss->GetPositionZ() - p.z) > BOT_DUNGEON_BOSS_PULL_TRASH_HEIGHT)
+                if (boss == target)
                     continue;
-                float const margin = boss->GetExactDist2d(p.x, p.y) - (AggroRadius(boss, mover) + BOT_DUNGEON_CLEAR_SPOT_MARGIN);
-                if (margin < 0.0f)
+                float const margin = marginAt(boss, p);
+                if (BotWayRules::EntersNotice(marginAt(boss, a), margin, BOT_DUNGEON_CLEAR_SPOT_MARGIN))
                 {
                     outX = p.x;
                     outY = p.y;

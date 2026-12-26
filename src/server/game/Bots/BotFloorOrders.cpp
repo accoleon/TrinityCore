@@ -19,12 +19,15 @@
 #include "BotAI.h"
 #include "BotFloor.h"
 #include "BotFloorRules.h"
+#include "BotDungeonMgr.h"
 #include "BotEventLog.h"
 #include "BotGroupEvent.h"
+#include "BotHazardMgr.h"
 #include "BotInstanceController.h"
 #include "BotNavLinks.h"
 #include "BotPerf.h"
 #include "BotSteer.h"
+#include "GameTime.h"
 #include "Group.h"
 #include "GroupMgr.h"
 #include "Map.h"
@@ -45,6 +48,8 @@ namespace
     constexpr float SAMPLE_JUMP_YD = 40.0f;
     // The floor point a member goes back to lies at most this far.
     constexpr float FLOOR_REACH_YD = 60.0f;
+    // A place beside the floor point lies at most this much higher or lower.
+    constexpr float LAND_HEIGHT_YD = 3.0f;
     // A link's mouth this near is the way off.
     constexpr float LINK_NEAR_YD = 5.0f;
     // The jump: the height that clears a rim, the time it may take.
@@ -111,6 +116,19 @@ namespace
                 return true;
         }
         return false;
+    }
+
+    /// The areas about to strike a point near \a bot.
+    std::vector<BotFloorRules::Strike> StrikesNear(Player* bot)
+    {
+        std::vector<BotFloorRules::Strike> strikes;
+        if (!bot->IsInCombat())
+            return strikes;
+        int64 const now = int64(GameTime::GetGameTimeMS());
+        for (BotHazard::Hazard const& hazard : BotHazard::CollectShared(bot, BotHazard::SEARCH_RANGE))
+            if (BotHazard::StrikesPoint(hazard) && hazard.StrikesAtMs > now)
+                strikes.push_back({ hazard.PointX, hazard.PointY, hazard.Radius + bot->GetCombatReach() });
+        return strikes;
     }
 
     bool Teleport(Player* bot, Run const& run, Member& member, char const* why)
@@ -190,11 +208,33 @@ bool BotFloorOrders::Execute(Player* bot, Run& run, uint32 now)
     BotFloorRules::Stranded at;
     at.OnMesh = member.OnMesh;
     at.SinceMs = getMSTimeDiff(member.OffMs, now);
-    if (at.SinceMs < BotFloorRules::LEAVE_CLOSED_MS)
+    std::vector<BotFloorRules::Strike> const strikes = StrikesNear(bot);
+    at.StrikeDue = BotFloorRules::Struck(strikes, member.SampleX, member.SampleY);
+    if (at.SinceMs < BotFloorRules::LEAVE_CLOSED_MS && !at.StrikeDue)
         return false;
     if (member.HasFloor && bot->GetExactDist(member.X, member.Y, member.Z) > FLOOR_REACH_YD)
         member.HasFloor = false;
     at.HasFloor = member.HasFloor || FloorOfParty(bot, run, member);
+    // It is not put into an area about to strike: beside it, or it waits for the strike.
+    if (at.HasFloor)
+    {
+        float const floorX = member.X, floorY = member.Y, floorZ = member.Z;
+        float z = floorZ;
+        float landX = floorX, landY = floorY;
+        if (!BotFloorRules::LandingClear(strikes, landX, landY, [&](float x, float y)
+            {
+                Creature* nearest = nullptr;
+                float margin = 0.0f;
+                z = floorZ;
+                bot->UpdateAllowedPositionZ(x, y, z);
+                return std::fabs(z - floorZ) <= LAND_HEIGHT_YD && BotFloor::GroundAt(bot, x, y, z) == BotFloor::Ground::Open
+                    && BotFloor::SamePart(bot, floorX, floorY, floorZ, x, y, z) && sBotDungeonMgr->MemberSpotClear(bot, x, y, z, nearest, margin);
+            }))
+            return false;
+        member.X = landX;
+        member.Y = landY;
+        member.Z = z;
+    }
     at.AtLink = AtLink(bot);
     at.FightsHere = PartyFightsHere(bot, run, member);
     at.RunYd = bot->GetExactDist2d(member.X, member.Y);

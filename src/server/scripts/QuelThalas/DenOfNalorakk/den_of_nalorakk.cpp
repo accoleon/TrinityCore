@@ -51,10 +51,13 @@
 #include "earthquake_targets.h"
 #include "enemy_recast.h"
 #include "rotten_supplies_target.h"
+#include "searing_magma_target.h"
 #include "volatile_totem_spots.h"
 #include <algorithm>
 #include <any>
+#include <array>
 #include <optional>
+#include <span>
 #include <unordered_map>
 
 namespace DenOfNalorakkTraversalScripts
@@ -1860,8 +1863,59 @@ class spell_den_of_nalorakk_rotten_ground : public SpellScript
     }
 };
 
+namespace DenOfNalorakkSearingMagma
+{
+    enum Spells : uint32
+    {
+        SPELL_SEARING_MAGMA             = 1246821, // on the Magma Totem, casts the strike every 250 ms
+        SPELL_SEARING_MAGMA_STRIKE      = 1246825  // one player within 60 yd
+    };
+}
+
+// 1246821 - Searing Magma (Magma Totem): keeps the last players the totem struck
+class spell_den_of_nalorakk_searing_magma_aura : public AuraScript
+{
+    void Register() override { }
+
+public:
+    std::array<ObjectGuid, SearingMagmaTarget::SPARED> Last;    // the most recent first
+};
+
+// 1246825 - Searing Magma: a random player, not one of the last the totem struck
+class spell_den_of_nalorakk_searing_magma_strike : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ DenOfNalorakkSearingMagma::SPELL_SEARING_MAGMA });
+    }
+
+    void PickTarget(std::list<WorldObject*>& targets) const
+    {
+        Aura const* const aura = GetCaster()->GetAura(DenOfNalorakkSearingMagma::SPELL_SEARING_MAGMA);
+        auto* const magma = aura ? aura->GetScript<spell_den_of_nalorakk_searing_magma_aura>() : nullptr;
+        if (!magma || targets.empty())
+            return;
+
+        SearingMagmaTarget::Spare(targets, std::span<ObjectGuid const>(magma->Last), [](WorldObject const* target) { return target->GetGUID(); });
+        Trinity::Containers::RandomResize(targets, 1);
+        ObjectGuid const struck = targets.front()->GetGUID();
+        if (struck != magma->Last.front())
+        {
+            std::shift_right(magma->Last.begin(), magma->Last.end(), 1);
+            magma->Last.front() = struck;
+        }
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_den_of_nalorakk_searing_magma_strike::PickTarget, EFFECT_0, TARGET_UNIT_SRC_AREA_ENEMY);
+    }
+};
+
 void AddSC_den_of_nalorakk()
 {
+    RegisterSpellScript(spell_den_of_nalorakk_searing_magma_aura);
+    RegisterSpellScript(spell_den_of_nalorakk_searing_magma_strike);
     RegisterSpellScript(spell_den_of_nalorakk_rotten_supplies);
     RegisterSpellScript(spell_den_of_nalorakk_rotten_ground);
     RegisterSpellScript(spell_den_of_nalorakk_burn_incense);

@@ -579,6 +579,9 @@ namespace BotHazard
     /// Whether a bot that starts at (\a fromX, \a fromY) now toward (\a toX, \a toY) at \a speed yards a second is outside \a shape, the
     /// area of a creature's cast, when the cast ends. True for a shape without such a time.
     bool OutWhenItLands(EscapeShape const& shape, float fromX, float fromY, float toX, float toY, float speed);
+    /// The same for a walk that goes on through \a shape: it also ends outside, and has STRIKE_EARLY_SEC to spare.
+    TC_GAME_API bool WalksOutOfStrike(EscapeShape shape, float fromX, float fromY, float toX, float toY, float speed);
+    constexpr float STRIKE_EARLY_SEC = 0.3f;
 
     /// The way out of a circle of \a radius for a bot at (\a x, \a y) from its centre that walks along the unit vector (\a dirX, \a dirY).
     inline float YardsOut(float x, float y, float dirX, float dirY, float radius)
