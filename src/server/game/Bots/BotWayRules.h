@@ -474,14 +474,15 @@ namespace BotWayRules
         return false;
     }
 
-    /// The first creature of \a bodies whose body comes within \a strikeYd of the walk \a way at \a speed; below 0: none. What strikes round the walker
-    /// reaches it there. A body's `ReachYd` is its combat reach here.
-    inline int32 StruckOnWay(std::vector<Step> const& way, float speed, std::vector<Body> const& bodies, float strikeYd)
+    /// The first creature of \a bodies whose body comes within \a strikeYd of the walk \a way at \a speed and stays there \a forSec in all; below 0:
+    /// none. What strikes round the walker reaches it there. A body's `ReachYd` is its combat reach here.
+    inline int32 StruckOnWay(std::vector<Step> const& way, float speed, std::vector<Body> const& bodies, float strikeYd, float forSec = 0.0f)
     {
         if (way.size() < 2 || speed <= 0.0f)
             return -1;
         float const length = LengthOf(way);
         uint32 const steps = uint32(std::ceil(length / STEP_YD));
+        std::vector<float> withinSec(bodies.size(), 0.0f);
         for (uint32 k = 0; k <= steps; ++k)
         {
             float const yd = std::min(float(k) * STEP_YD, length);
@@ -491,11 +492,36 @@ namespace BotWayRules
                 if (bodies[i].Places.empty())
                     continue;
                 BotPatrolRules::TrackPoint const place = BotPatrolRules::PlaceAt(bodies[i].Places, yd / speed);
-                if (std::fabs(at.Z - place.Z) <= FLOOR_YD && std::hypot(at.X - place.X, at.Y - place.Y) <= strikeYd + bodies[i].ReachYd)
+                if (std::fabs(at.Z - place.Z) <= FLOOR_YD && std::hypot(at.X - place.X, at.Y - place.Y) <= strikeYd + bodies[i].ReachYd
+                    && (withinSec[i] += STEP_YD / speed) >= forSec)
                     return int32(i);
             }
         }
         return -1;
+    }
+
+    /// The run of a creature at \a speed from \a from after a walker that goes along \a way at \a walkerSpeed and stands at its end: at every
+    /// moment straight at where the walker is then, so it cuts the walker's corners only by what it is behind. It ends beside the walker.
+    inline std::vector<Step> ChaseOf(Step const& from, float speed, std::vector<Step> const& way, float walkerSpeed)
+    {
+        constexpr float TICK_SEC = 0.5f;
+        constexpr float BESIDE_YD = 3.0f;
+        constexpr uint32 TICKS_MAX = 60;
+        std::vector<Step> run{ from };
+        if (way.empty() || speed <= 0.0f)
+            return run;
+        float const length = LengthOf(way);
+        for (uint32 tick = 1; tick <= TICKS_MAX; ++tick)
+        {
+            Step const& at = run.back();
+            Step const goal = way.size() < 2 ? way.front() : AlongWay(way, std::min(length, walkerSpeed * TICK_SEC * float(tick)));
+            float const yd = std::hypot(goal.X - at.X, goal.Y - at.Y);
+            if (yd <= BESIDE_YD)
+                break;
+            float const share = std::min(1.0f, speed * TICK_SEC / yd);
+            run.push_back({ at.X + (goal.X - at.X) * share, at.Y + (goal.Y - at.Y) * share, at.Z + (goal.Z - at.Z) * share });
+        }
+        return run;
     }
 
     /// Whether a member that stepped back \a sinceBackMs ago (\a stepped: it did) may go on to the waypoint \a at.

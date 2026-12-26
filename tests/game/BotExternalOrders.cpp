@@ -652,24 +652,37 @@ TEST_CASE("External orders: a healer busy with another order keeps its external 
     CHECK(busy(1000) == std::pair(std::size_t(1), Wait::None));
 }
 
-TEST_CASE("External orders: Blessing of Sacrifice waits for low health or a named blow that is near", "[botexternal]")
+TEST_CASE("External orders: Blessing of Sacrifice waits until the member's fall is near", "[botexternal]")
 {
     External sacrifice = ReadyExternal(Sacrifice, 120000, { { Hurt, 24.0f, true, false } });
     sacrifice.Redirects = true;
-    // A named blow in two seconds, met at full health.
-    CHECK(Fight().Tick(With({ Falling(Hurt, 2000, -8.0f) }, { sacrifice })).size() == 1);
-    // One that is still far off.
-    CHECK(Fight().Tick(With({ Falling(Hurt, 5000, -8.0f) }, { sacrifice })).empty());
-    // The swings of a pack at full health, and once they have taken it down.
-    Member struck = Falling(Hurt, 2000, -8.0f);
+    // A fall in a second, met at full health, by a named blow or by swings.
+    CHECK(Fight().Tick(With({ Falling(Hurt, 1000, -8.0f) }, { sacrifice })).size() == 1);
+    Member struck = Falling(Hurt, 1000, -8.0f);
     struck.DriverSpell = 0;
+    CHECK(Fight().Tick(With({ struck }, { sacrifice })).size() == 1);
+    // One that heals may still answer, at low health too; then it comes near.
+    struck = Falling(Hurt, 3500, -8.0f);
+    struck.HealthPct = 55.0f;
     Fight fight;
     CHECK(fight.Tick(With({ struck }, { sacrifice })).empty());
     REQUIRE(fight.Needs.size() == 1);
     CHECK(fight.Needs[0].Why == Wait::Blow);
     CHECK_FALSE(fight.Needs[0].NoCandidate);
-    struck.HealthPct = 65.0f;
+    struck.CrossMs = Now + 1000;
     CHECK(fight.Tick(With({ struck }, { sacrifice })).size() == 1);
+    // With no time known for the fall its health decides.
+    Config const config;
+    struck.CrossMs = 0;
+    CHECK_FALSE(RedirectWaits(struck, Now, config));
+    struck.HealthPct = 90.0f;
+    CHECK(RedirectWaits(struck, Now, config));
+    // So it does for a tank that only its pack's strength puts in need.
+    Member tank = Falling(Hurt, 1000, 95.0f);
+    tank.Tank = tank.Relief = true;
+    CHECK(RedirectWaits(tank, Now, config));
+    tank.HealthPct = 65.0f;
+    CHECK_FALSE(RedirectWaits(tank, Now, config));
     // The whole-fight plan names its moment itself.
     Member planned = Falling(Hurt, 5000, -8.0f);
     planned.PlannedBot = Paladin;

@@ -64,11 +64,18 @@ namespace BotCasterEscort
         return held ? tankYd > STACKED_YD : standing && tankYd > STANDS_OFF_YD;
     }
 
+    /// How far inside its range a ranged interrupt is used.
+    inline constexpr float RANGED_SLACK_YD = 3.0f;
+
     /// An escort goes to a caster only while the tank stands within the healer's reach of it: beyond, the member is alone there. While the tank draws a
     /// gather it moves away from what it has struck, and only a caster beside its way is brought.
     inline constexpr float TANK_NEAR_YD = 50.0f;
     inline constexpr float TANK_NEAR_DRAWING_YD = 25.0f;
-    inline constexpr bool TankNear(bool drawing, float tankYd) { return tankYd <= (drawing ? TANK_NEAR_DRAWING_YD : TANK_NEAR_YD); }
+    /// At the stand a member that interrupts from \a kickYd stands that much nearer to the tank than the caster does.
+    inline constexpr bool TankNear(bool drawing, float tankYd, float kickYd = 0.0f)
+    {
+        return drawing ? tankYd <= TANK_NEAR_DRAWING_YD : tankYd - (kickYd > 8.0f ? kickYd - RANGED_SLACK_YD : 0.0f) <= TANK_NEAR_YD;
+    }
 
     /// How near a member whose interrupt reaches \a reachYd stands to a caster \a dz above or below it, on the flat: on a slope the level
     /// distance alone leaves the caster out of reach.
@@ -84,8 +91,7 @@ namespace BotCasterEscort
     inline constexpr float CLOSE_YD = 10.0f;
 
     /// The walk to where an interrupt of \a kickYd range (0: a melee one) reaches a caster whose edge is \a gapYd away. A ranged one is
-    /// used from RANGED_SLACK_YD inside its range.
-    inline constexpr float RANGED_SLACK_YD = 3.0f;
+    /// used from `RANGED_SLACK_YD` inside its range.
     inline float KickWalkYd(float gapYd, float kickYd)
     {
         return std::max(0.0f, gapYd - (kickYd > 8.0f ? kickYd - RANGED_SLACK_YD : 0.0f));
@@ -103,6 +109,11 @@ namespace BotCasterEscort
     {
         return std::min<std::size_t>(summoner ? 1 : MAX_ESCORTS, dealers > 1 ? dealers - 1 : dealers);
     }
+
+    /// Whether a member goes out while the party strikes a creature that summons: only a ranged one a short walk away. It goes on striking that
+    /// creature from where its interrupt reaches the caster, and the caster stands out of the party's area damage and heals the pack until it is brought.
+    inline constexpr float SUMMONER_WALK_YD = 30.0f;
+    inline constexpr bool LeavesSummoner(bool ranged, float walkYd) { return ranged && walkYd <= SUMMONER_WALK_YD; }
 
     /// The seconds a member's area damage misses the stack while it brings a caster in, \a walkYd from where its interrupt reaches that caster:
     /// a melee one strikes it there for `STRIKE_SEC` and walks back, a ranged one strikes the stack again from the end of its walk.

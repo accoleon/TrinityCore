@@ -246,6 +246,10 @@ namespace BotKickPlan
     /// Whether the pet's interrupt is the one a member kicks with next: it has none of its own, or the pet's is back sooner.
     constexpr bool PetKicks(bool hasOwn, uint32 ownLeftMs, uint32 petLeftMs) { return !hasOwn || petLeftMs < ownLeftMs; }
 
+    /// Whether an open heal, control or deadly cast (\a openDanger 1 to 3) takes the interrupt a member holds for another cast of the same caster
+    /// (\a sameCaster) that has not begun: the member stands beside the caster for it, and the expected cast comes after this one at the earliest.
+    bool BeganInstead(bool openAgainstExpected, bool sameCaster, uint8 openDanger, Config const& config);
+
     /// How far a kicker walks to a cast of \a cost: \a usualYd, to a grave one \a graveYd when that is farther.
     float StepInYd(float cost, float usualYd, float graveYd);
 

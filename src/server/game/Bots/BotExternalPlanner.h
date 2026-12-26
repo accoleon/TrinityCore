@@ -113,6 +113,7 @@ namespace BotExternalPlan
         bool Deadly = false;            // the timeline projects a hit deadly on it that it stays in and no claim lifts: a specific ability, or on a
                                         // member that is no tank any damage
         bool DeadlyAny = false;         // deadly from any source (the tank's `self_deadly`)
+        bool Relief = false;            // a tank in need because its own answers lift nothing off it: `CrossMs` names no fall
         bool OwnAnswers = false;        // one of its own defensives, ready now, keeps it above the floor
         bool HealAnswers = false;       // it outlives the hit from full health, and is not far from it
         bool ThroughCover = false;      // the hit kills through the protection that stands on it
@@ -158,8 +159,8 @@ namespace BotExternalPlan
         float FirstHitPct = 75.0f;      // the pull's first raid damage window is met without an external by a member at this health or more
         float FullHealPct = 40.0f;      // a heal to full is for a member at this health or less
         float AskedOwnPct = 35.0f;      // above it a tank an external row asked for spends its own ready wall first
-        float RedirectHealthPct = 70.0f;    // one that hands its caster the damage goes to a member at this health or less ...
-        uint32 RedirectBlowMs = 3000;   // ... or before a named blow that takes the member below the floor within this
+        uint32 RedirectFallMs = 1500;   // one that hands its caster the damage goes to a member that falls below the floor within this ...
+        float RedirectHealthPct = 70.0f;    // ... and to one whose fall has no known time at this health or less
         uint32 KeepMs = 60000;          // a closed record stays this long
     };
 
@@ -248,7 +249,8 @@ namespace BotExternalPlan
     /// to them, or the share it is handed does (`CasterFalls`).
     bool PressFells(float healthPct, float lowestPct, float handedPct, float endPct, float floorPct);
 
-    /// Whether an external that hands its caster the damage waits for \a member: until its health is low or a named blow that takes it below the floor is near.
+    /// Whether an external that hands its caster the damage waits for \a member: until its fall below the floor is near, or its
+    /// health is low where the time of the fall is not known.
     bool RedirectWaits(Member const& member, uint32 nowMs, Config const& config);
 
     /// One raid damage window still to come, and the members nothing of their own answers in it.

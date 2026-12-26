@@ -18,6 +18,7 @@
 #include "tc_catch2.h"
 #include "BotOrderBoard.h"
 #include "BotPriorityEnemy.h"
+#include "BotCasterEscort.h"
 #include "BotTargetPlanner.h"
 #include "BotOutputModel.h"
 #include <cmath>
@@ -2031,6 +2032,29 @@ TEST_CASE("Target planner: a dealer that reaches the summoner leaves the casters
     REQUIRE(CountOn(plan, PackSpirit, BotOrder::TargetRole::Focus) == 2);
     REQUIRE(f.OpenOf(Guid(1)) != nullptr);
     REQUIRE(f.OpenOf(Guid(1))->Target != PackSpirit);
+}
+
+TEST_CASE("Target planner: a ranged dealer a short walk away brings a caster in while the summoner is struck", "[bottarget]")
+{
+    Snapshot stand = Stand(3200000, 400000.0f, 14.0f, 3);
+    stand.Parties[0].Enemies.back().Escorts = 1;
+    stand.Parties[0].Summoner = true;
+    stand.Parties[0].Priority = PackSpirit;
+    ObjectGuid const caster = stand.Parties[0].Enemies.back().Guid;
+    Fixture melee;
+    REQUIRE(CountOn(melee.PlanAndCommit(stand), caster, BotOrder::TargetRole::Escort) == 0);
+    Dealer& mage = stand.Parties[0].Dealers[0];
+    mage.Ranged = true;
+    mage.Reaches.back().KickWalkYd = 12.0f;
+    Fixture near;
+    std::vector<Order> const plan = near.PlanAndCommit(stand);
+    REQUIRE(CountOn(plan, caster, BotOrder::TargetRole::Escort) == 1);
+    REQUIRE(near.OpenOf(mage.Bot)->Target == caster);
+    REQUIRE(CountOn(plan, PackSpirit, BotOrder::TargetRole::Focus) == 2);
+    // A long walk is not taken from the summoner.
+    mage.Reaches.back().KickWalkYd = BotCasterEscort::SUMMONER_WALK_YD + 1.0f;
+    Fixture far;
+    REQUIRE(CountOn(far.PlanAndCommit(stand), caster, BotOrder::TargetRole::Escort) == 0);
 }
 
 TEST_CASE("Target planner: a dealer's strike order comes before the stand's priority enemy, not before a kill-first creature", "[bottarget]")

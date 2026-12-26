@@ -3672,7 +3672,7 @@ bool BotPullApproachOrders::WaitsForTrail(BotOrder::Board& board, Player* tank, 
         auto const cuts = [strikeYd](Creature const* creature, BotWayRules::Step const& to, std::vector<BotWayRules::Body> const& bodies)
         {
             return BotWayRules::StruckOnWay({ { creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ() }, to },
-                std::max(1.0f, creature->GetSpeed(MOVE_RUN)), bodies, strikeYd);
+                std::max(1.0f, creature->GetSpeed(MOVE_RUN)), bodies, strikeYd, BotTrailWait::STRUCK_SEC);
         };
         std::vector<BotWayRules::Body> bodies;
         std::vector<BotWayRules::Step> ahead;
@@ -3687,10 +3687,9 @@ bool BotPullApproachOrders::WaitsForTrail(BotOrder::Board& board, Player* tank, 
             if (ahead.empty())
             {
                 bodies = BotWayOrders::Unpulled(tank, run, now);
-                std::vector<BotWayRules::Step> const way = BotWayOrders::WalkLeft(tank);
-                float const lengthYd = way.size() > 1 ? std::min(BotWayRules::LengthOf(way), BotTrailWait::AHEAD_YD) : 0.0f;
-                for (float at = BotTrailWait::AHEAD_STEP_YD; at < lengthYd; at += BotTrailWait::AHEAD_STEP_YD)
-                    ahead.push_back(BotWayRules::AlongWay(way, at));
+                ahead = BotWayOrders::WalkLeft(tank);
+                if (ahead.empty())
+                    ahead.push_back(here);
                 Creature const* const next = toStand ? nullptr : ObjectAccessor::GetCreature(*tank, run.Pull.WalkLegs[run.Pull.WalkLegIdx].Target);
                 Position const goal = next ? next->GetPosition() : !toStand ? tank->GetPosition()
                     : run.Chain.StandKind == BotDungeonMgr::ChainStandKind::Party ? run.Chain.StandPos : GatherWait(run);
@@ -3700,14 +3699,12 @@ bool BotPullApproachOrders::WaitsForTrail(BotOrder::Board& board, Player* tank, 
                 break;
             if (cuts(creature, here, bodies) >= 0)
                 continue;
-            for (BotWayRules::Step const& at : ahead)
-                if (int32 const index = cuts(creature, at, bodies); index >= 0)
-                {
-                    struck = bodies[index].Id;
-                    break;
-                }
-            if (!struck)
+            float const speed = std::max(1.0f, creature->GetSpeed(MOVE_RUN));
+            int32 const index = BotWayRules::StruckOnWay(BotWayRules::ChaseOf({ creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ() },
+                speed, ahead, tank->GetSpeed(MOVE_RUN)), speed, bodies, strikeYd, BotTrailWait::STRUCK_SEC);
+            if (index < 0)
                 continue;
+            struck = bodies[index].Id;
             behind = creature;
             view.Carries = view.CutsOn = true;
             view.BehindYd = yd;

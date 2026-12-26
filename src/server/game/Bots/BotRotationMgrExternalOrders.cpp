@@ -635,6 +635,7 @@ void BotRotationMgr::PlanExternalOrders(BotInstanceController& controller, Map* 
                     // The tank of a pack that its own answers did not lift falls now.
                     if (member.Tank && BotPullApproachOrders::ReliefDue(player, BotTankRelief::EXTERNAL_AFTER_MS))
                     {
+                        member.Relief = !member.Deadly;
                         member.Deadly = true;
                         if (!member.CrossMs || BotExternalPlan::After(member.CrossMs, now + config.LateMs))
                             member.CrossMs = now + config.LateMs;
@@ -645,6 +646,7 @@ void BotRotationMgr::PlanExternalOrders(BotInstanceController& controller, Map* 
                         uint32 const deadMs = now + BotBlowHeal::RunsOutMs(member.HealthPct,
                             BotDefensiveOrders::LostPctOf(player) * 1000.0f / float(BotDefensiveValue::LOST_MS), 0.0f);
                         member.Deadly = true;
+                        member.Relief = false;
                         if (!member.CrossMs || BotExternalPlan::After(member.CrossMs, deadMs))
                             member.CrossMs = deadMs;
                     }

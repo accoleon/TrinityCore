@@ -877,6 +877,44 @@ TEST_CASE("Kick planner: a kicker held for a predicted cast kicks an open one th
     }
 }
 
+TEST_CASE("Kick planner: a kicker held for a caster's expected cast kicks the heal that caster began instead", "[botkick]")
+{
+    Snapshot snapshot = Base();
+    snapshot.Kickers = { MakeKicker(1, 0) };
+    snapshot.Needs = { Predicted(Shivercore, 3000) };
+    snapshot.Needs[0].Cost = 1.5f;
+    snapshot.Needs[0].Danger = 1;
+    BotOrder::Board boardOrders;
+    State boardState;
+    Lane board(boardOrders, boardState);
+    PlanInto(snapshot, board);
+    AcceptAll(boardOrders);
+    REQUIRE(Kicks(board).size() == 1);
+
+    SECTION("a heal of the same caster")
+    {
+        snapshot.Needs.push_back(OpenCast(Shivercore, 12, 2500));
+        snapshot.OpenCasts = { Guid(12) };
+        snapshot.Needs[1].Spell = snapshot.Needs[0].Spell + 1;
+        snapshot.Needs[1].Danger = 2;
+        snapshot.Needs[1].Cost = 0.2f;
+        PlanInto(snapshot, board);
+        REQUIRE(Kicks(board).back().Kick.CastId == Guid(12));
+        REQUIRE(Kicks(board).front().State == OrderState::Cancelled);
+    }
+    SECTION("a plain damage cast of it, and a heal of another caster, leave the grave one its kicker")
+    {
+        bool const other = GENERATE(false, true);
+        snapshot.Needs.push_back(OpenCast(other ? Shivercore2 : Shivercore, 12, 2500));
+        snapshot.OpenCasts = { Guid(12) };
+        snapshot.Needs[1].Spell = snapshot.Needs[0].Spell + 1;
+        snapshot.Needs[1].Danger = other ? 2 : 4;
+        snapshot.Needs[1].Cost = 0.2f;
+        PlanInto(snapshot, board);
+        REQUIRE(Kicks(board).size() == 1);
+    }
+}
+
 TEST_CASE("Kick planner: an open cast gets the kicker held for another caster's overdue one", "[botkick]")
 {
     // one interrupt left; it is ordered on the first caster's cast that the timers put at now

@@ -172,10 +172,23 @@ TEST_CASE("Caster escort: a ranged member in reach of a caster that comes after 
     CHECK_FALSE(FollowsTank(false, true, false, 40.0f, false));     // a melee one has to stand beside it
 }
 
-TEST_CASE("Caster escort: only while the tank is near the caster", "[botcasterescort]")
+TEST_CASE("Caster escort: only while the tank is near the caster", "[botescort]")
 {
     REQUIRE(BotCasterEscort::TankNear(false, 46.0f));
     REQUIRE_FALSE(BotCasterEscort::TankNear(false, 86.0f));
     REQUIRE(BotCasterEscort::TankNear(true, 20.0f));
     REQUIRE_FALSE(BotCasterEscort::TankNear(true, 46.0f));
+    // One that interrupts from afar stands between the caster and the tank; while a gather is drawn that counts for nothing.
+    REQUIRE(BotCasterEscort::TankNear(false, 70.0f, 40.0f));
+    REQUIRE_FALSE(BotCasterEscort::TankNear(false, 90.0f, 40.0f));
+    REQUIRE_FALSE(BotCasterEscort::TankNear(false, 70.0f, 5.0f));
+    REQUIRE_FALSE(BotCasterEscort::TankNear(true, 46.0f, 40.0f));
+}
+
+TEST_CASE("Caster escort: while the party strikes a summoner only a ranged member a short walk away goes", "[botescort]")
+{
+    CHECK(BotCasterEscort::LeavesSummoner(true, 0.0f));
+    CHECK(BotCasterEscort::LeavesSummoner(true, BotCasterEscort::SUMMONER_WALK_YD));
+    CHECK_FALSE(BotCasterEscort::LeavesSummoner(true, BotCasterEscort::SUMMONER_WALK_YD + 1.0f));
+    CHECK_FALSE(BotCasterEscort::LeavesSummoner(false, 5.0f));
 }

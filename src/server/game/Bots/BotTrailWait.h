@@ -21,7 +21,7 @@
 #include "Define.h"
 
 /// When the puller of a gather waits for a creature it drew and left behind, on plain values (`BotPullApproachOrders::WaitsForTrail`). The creature
-/// runs straight to the puller, not along the puller's way: the farther it is behind, the more of the way round what waits it cuts off. The party's
+/// runs at the puller, not along the puller's way (`BotWayRules::ChaseOf`): the farther it is behind, the more of the way round what waits it cuts off. The party's
 /// damage over time ticks on it wherever it is, and a tick sets off the strikes of worn procs round it.
 namespace BotTrailWait
 {
@@ -29,9 +29,9 @@ namespace BotTrailWait
     constexpr float BEHIND_YD = 20.0f;
     /// The wait ends with it this near.
     constexpr float CLOSED_YD = 12.0f;
-    /// How far ahead of the puller its walk is looked at.
-    constexpr float AHEAD_YD = 60.0f;
-    constexpr float AHEAD_STEP_YD = 8.0f;
+    /// A creature nobody has pulled is likely struck when the run stays this long within the reach of the strikes. A tick on one creature of the pack
+    /// seldom sets one off, and a wait costs the strikes of all that is drawn for as long as it lasts.
+    constexpr float STRUCK_SEC = 3.0f;
     /// The longest one wait lasts, and all of a gather's: the creatures drawn strike the puller meanwhile.
     constexpr uint32 WAIT_MS = 6000;
     constexpr uint32 WAITS_MS = 10000;
@@ -48,7 +48,7 @@ namespace BotTrailWait
         bool Carries = false;       // a living creature of the party's fight that attacks the puller, with the party's damage over time on it
         float BehindYd = 0.0f;
         bool CutsHere = false;      // its run to where the puller is leads past a creature nobody has pulled
-        bool CutsOn = false;        // its run to a place farther on the puller's walk does
+        bool CutsOn = false;        // its run after the puller, that walks on, does
         float PullerPct = 100.0f;
         uint32 WaitMs = 0;          // this wait
         uint32 WaitsMs = 0;         // the gather's waits before it

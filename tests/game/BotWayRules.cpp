@@ -568,3 +568,27 @@ TEST_CASE("Way: a strike round a creature on its straight run reaches the ones i
     CHECK(StruckOnWay({ { 0.0f, 0.0f, 0.0f }, { 30.0f, 0.0f, 0.0f } }, 7.0f, { stands }, 9.0f) == 0);
     CHECK(StruckOnWay(run, 7.0f, {}, 9.0f) < 0);
 }
+
+TEST_CASE("BotWayRules: a creature runs after a walker, not straight to where the walk ends", "[bots][way]")
+{
+    // The walker goes 60 yd down from 40 yd ahead of the creature; one that waits stands 20 yd off its way, inside the corner.
+    std::vector<Step> const way{ { 40.0f, 0.0f, 0.0f }, { 40.0f, -60.0f, 0.0f } };
+    Step const from{ 0.0f, 0.0f, 0.0f };
+    Body stands;
+    stands.Places = { { 14.0f, -32.0f, 0.0f, 0.0f } };
+    CHECK(StruckOnWay({ from, way.back() }, 7.0f, { stands }, 12.0f) == 0);
+    std::vector<Step> const run = ChaseOf(from, 7.0f, way, 7.0f);
+    CHECK(StruckOnWay(run, 7.0f, { stands }, 12.0f) < 0);
+    CHECK(run.size() > 10);
+    // It ends beside the walker, and one in its real way is struck.
+    CHECK(std::hypot(run.back().X - way.back().X, run.back().Y - way.back().Y) <= 7.0f);
+    stands.Places = { { 25.0f, -20.0f, 0.0f, 0.0f } };
+    CHECK(StruckOnWay(run, 7.0f, { stands }, 12.0f) == 0);
+    // A run that only brushes the reach of the strikes is not likely struck, one that stays in it is.
+    CHECK(StruckOnWay({ { 0.0f, 0.0f, 0.0f }, { 60.0f, 0.0f, 0.0f } }, 6.0f, { stands }, 21.0f, 3.0f) < 0);
+    CHECK(StruckOnWay({ { 0.0f, 0.0f, 0.0f }, { 60.0f, 0.0f, 0.0f } }, 6.0f, { stands }, 24.0f, 2.0f) == 0);
+    // A walker that stands is run to straight.
+    std::vector<Step> const straight = ChaseOf(from, 7.0f, { { 40.0f, 0.0f, 0.0f } }, 7.0f);
+    CHECK(std::fabs(straight.back().Y) < 0.01f);
+    CHECK(straight.back().X > 35.0f);
+}

@@ -1236,6 +1236,14 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
             for (Player* const member : members)
                 if (member->IsAlive() && sBotLfgMgr->IsPartyTank(member))
                     fightTank = member;
+            float farKickYd = 0.0f;     // the longest interrupt of a living ranged member
+            for (Player* const member : members)
+                if (member->IsAlive() && ResolveCombatPosture(member) == CombatPosture::Ranged && !sBotRotationMgr->IsPartyHealer(member))
+                {
+                    uint32 leftMs = 0, recoveryMs = 0;
+                    if (SpellInfo const* const kick = sBotRotationMgr->KickSpellOf(member, leftMs, recoveryMs))
+                        farKickYd = std::max(farKickYd, kick->GetMaxRange(false, member));
+                }
             for (Player* const member : members)
             {
                 if (!member->IsAlive())
@@ -1258,7 +1266,7 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                     {
                         bool const held = guardLane.HasOpen(caster->GetGUID(), BotOrder::TargetRole::Escort);
                         float const tankYd = fightTank->GetExactDist2d(caster) - caster->GetCombatReach();
-                        if (!BotCasterEscort::TankNear(BotPullApproachOrders::DrawsGather(fightTank), tankYd))
+                        if (!BotCasterEscort::TankNear(BotPullApproachOrders::DrawsGather(fightTank), tankYd, farKickYd))
                             continue;
                         // At the stand a bot as tank pulls such a caster itself while it can.
                         bool const pulled = !held && sBotMgr->IsBotLoggedIn(fightTank->GetGUID()) && BotPullApproachOrders::AtGatherStand(fightTank) && BotTankTools::ReadyPull(fightTank, caster, false);
@@ -1865,6 +1873,8 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                             && std::find(drawRun->Chain.Tags.begin(), drawRun->Chain.Tags.end(), creature->GetGUID()) != drawRun->Chain.Tags.end();
                         char const* const why = !ai->IsAssistTargetInReach(unit, false) ? "reach" : BotPullChainOrders::Tagging(member) ? "tags"
                             : !BotCasterEscort::GoesToTagged(drawing, tagCreature, taggerLives, drawing && drawRun->Chain.Tagger == member->GetGUID()) ? "taggers"
+                            : packTank && !BotCasterEscort::TankNear(BotPullApproachOrders::DrawsGather(packTank),
+                                packTank->GetExactDist2d(unit) - unit->GetCombatReach(), kickYd) ? "tank_far"
                             : member->GetHealthPct() < (held ? BotCasterEscort::STAY_HEALTH_PCT : BotCasterEscort::GO_HEALTH_PCT) ? "health"
                             : held || kickWalkYd <= 0.0f ? nullptr
                             : yd > BotCasterEscort::MaxWalkYd(packTank && BotPullApproachOrders::DrawsGather(packTank)) ? "far"

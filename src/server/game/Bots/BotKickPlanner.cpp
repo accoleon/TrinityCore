@@ -597,6 +597,11 @@ namespace BotKickPlan
             && CostStep(expectedCost) < CostStep(PARTY_COST);
     }
 
+    bool BeganInstead(bool openAgainstExpected, bool sameCaster, uint8 openDanger, Config const& config)
+    {
+        return openAgainstExpected && sameCaster && openDanger && openDanger <= config.HealerMaxDanger;
+    }
+
     float StepInYd(float cost, float usualYd, float graveYd) { return cost >= GRAVE_COST ? std::max(usualYd, graveYd) : usualYd; }
 
     bool LongWalkMade(bool wakes, bool endsInGround) { return !wakes && !endsInGround; }
@@ -837,6 +842,9 @@ namespace BotKickPlan
                     if (!need.CastId.IsEmpty() && !other.Open && (OverdueAgainst(other.DueMs, now, other.Danger, other.Cost, need.Cost)
                         || CostStep(other.Cost) < CostStep(need.Cost)
                         || (CostStep(other.Cost) == CostStep(need.Cost) && other.Danger >= need.Danger)))
+                        continue;
+                    // A caster casts one spell at a time: the one it was expected to cast waits for the end of the heal, control or deadly cast it began.
+                    if (BeganInstead(!need.CastId.IsEmpty() && !other.Open, need.Caster == other.Caster, need.Danger, config))
                         continue;
                     if (!conflicts(*kicker, need, other))
                         continue;

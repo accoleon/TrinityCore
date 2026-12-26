@@ -396,9 +396,10 @@ namespace BotExternalPlan
 
     bool RedirectWaits(Member const& member, uint32 nowMs, Config const& config)
     {
-        // The swings of a pack project a member at full health low: they are the heals' to answer until it is.
-        return member.HealthPct > config.RedirectHealthPct
-            && !(member.Deadly && member.DriverSpell && member.CrossMs && Diff(member.CrossMs, nowMs) <= int64(config.RedirectBlowMs));
+        // A fall that is still some way off is the heals' to answer: they land before it, and the caster keeps its health.
+        if (member.Deadly && member.CrossMs && !member.Relief)
+            return Diff(member.CrossMs, nowMs) > int64(config.RedirectFallMs);
+        return member.HealthPct > config.RedirectHealthPct;
     }
 
     bool PressFells(float healthPct, float lowestPct, float handedPct, float endPct, float floorPct)
