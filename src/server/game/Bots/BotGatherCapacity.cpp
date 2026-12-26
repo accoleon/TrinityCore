@@ -135,6 +135,8 @@ namespace
     // The tank brings a gather's packs at this pace; the last one stands on it STACK_SEC after its creatures fight.
     constexpr double GATHER_YD_PER_SEC = 8.0;
     constexpr double STACK_SEC = 4.0;
+    // An errand is open while the controller stamps it each tick; a stamp older than this is of a closed one.
+    constexpr uint32 AWAY_OPEN_MS = 1500;
     // Without a learned mana spend the healer spends its maximum mana over this many seconds of healing.
     constexpr double SEED_MANA_SEC = 90.0;
     // Bloodlust and its kind: counted while a member can cast one and the tank is not sated.
@@ -343,15 +345,21 @@ namespace
         return sum;
     }
 
-    /// The part of the party's damage that is at \a tank's fight: without the dealers out for a boon or a gate's spawn (`Gates.Away`).
+    /// Notes in \a fit the damage dealers out for a boon or a gate's spawn (`Gates.Away`) and the second they strike with \a tank's party again.
     template <typename Run>
-    double PresentDamage(std::vector<Player*> const& members, Player const* tank, Run const& run)
+    void NoteAway(BotGatherCapacity::Model& fit, std::vector<Player*> const& members, Player const* tank, Run const& run)
     {
-        unsigned away = 0;
+        fit.Away = 0;
+        fit.AwaySec = 0.0;
         for (Player* const member : members)
-            if (member != tank && member->IsAlive() && !sBotRotationMgr->IsPartyHealer(member) && run.Gates.Away.count(member->GetGUID()))
-                ++away;
-        return BotGatherProjection::PresentDamage(away);
+        {
+            auto const it = run.Gates.Away.find(member->GetGUID());
+            if (member == tank || !member->IsAlive() || sBotRotationMgr->IsPartyHealer(member) || it == run.Gates.Away.end())
+                continue;
+            ++fit.Away;
+            fit.AwaySec = std::max(fit.AwaySec, BotGatherProjection::ReturnSec(member->GetExactDist2d(tank), GetMSTimeDiffToNow(it->second) < AWAY_OPEN_MS,
+                BotDungeonPrepRules::FETCH_MAX_YARDS, BotDungeonPrepRules::FETCH_RETURN_MS / 1000.0));
+        }
     }
 
     Player* HealerOf(std::vector<Player*> const& members, Player* tank)
@@ -374,6 +382,7 @@ namespace
     /// Starts \a fit: the party's part once, the tank's and the healer's part from their specializations' rows whenever another one stands there.
     void SeedModel(Model& fit, Player* tank, uint32 key)
     {
+        fit.Away = 0;       // who is out is noted anew by each question (`NoteAway`)
         if (!fit.Seeded)
         {
             fit.Seeded = true;
@@ -867,6 +876,8 @@ namespace
         }
         fight.DrawSec = fit.DrawSec;
         fight.D1 = d1;
+        fight.Away = fit.Away;
+        fight.AwaySec = fit.AwaySec;
         fight.AoeExp = fit.AoeExp;
         fight.Lust = lust;
         fight.Burst = PlanBurst(members, tank, fit.DrawSec + burstHeldSec);
@@ -1263,7 +1274,8 @@ bool BotGatherCapacity::FitsBeside(BotInstanceController& controller, Player* ta
     Party& party = controller.GatherCapacity().Parties[run.Group];
     SeedModel(party.Fit, tank, run.PullRoute.KeyLevel ? run.PullRoute.KeyLevel : 2);
     std::vector<Player*> const members = Members(tank);
-    double const d1 = SeedDamage(members, nullptr) * party.Fit.DamageMult * PresentDamage(members, tank, run);
+    double const d1 = SeedDamage(members, nullptr) * party.Fit.DamageMult;
+    NoteAway(party.Fit, members, tank, run);
     std::optional<Position> const at = BotGatherProjection::FightPlace(fighting, next, place);
     if (d1 <= 0.0 || !at)
         return false;
@@ -1749,7 +1761,8 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
     std::vector<Player*> const members = Members(tank);
     std::string perMember;
     double const seedDamage = SeedDamage(members, &perMember);
-    double const d1 = seedDamage * fit.DamageMult * PresentDamage(members, tank, run);
+    double const d1 = seedDamage * fit.DamageMult;
+    NoteAway(fit, members, tank, run);
     // A haste the schedule keeps for a later fight is not one this gather is projected with.
     bool const lust = LustReady(tank, members) && !BotLustOrders::Holds(controller, run.Group);
 
@@ -2019,6 +2032,8 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
                 }
             }
             Model drawn = fit;
+            if (from)
+                drawn.Away = 0;     // they are back before the first part ends
             drawn.DrawSec = DrawSecOf(to - from, walked, STACK_SEC, fit.DrawSec);
             // The haste and the major cooldowns go to the first part.
             FightProj const proj = ProjectFight(drawn, tank, members, std::move(targets), d1, lust && !from, false, 0.0, from ? BotGatherProjection::SIM_HORIZON_SEC : 0.0);
@@ -2239,7 +2254,7 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
         .Real("proj_death_chance", chosenProj.Chance).Real("max_death_chance", parts.Cuts() ? BotGatherProjection::DeathChance(parts.WorstDeaths / BotGatherSpare::FRESH_SEEN) : (beside.empty() ? MAX_DEATH_CHANCE : OVERLAP_MAX_DEATH_CHANCE) * fit.Scale)
         .Str("weakest", chosenProj.Min >= 0.0 && !chosenProj.Members.empty() ? chosenProj.Members[chosenProj.Weakest].Name : std::string())
         .Str("members", projected.str()).Real("proj_inflow", d.ProjInflow).Real("proj_damage", d.ProjDamage).Real("d1", d1)
-        .Real("damage_mult", fit.DamageMult).Real("aoe_exp", fit.AoeExp).Real("tank_reach", fit.Tank.Reach).Real("other_reach", fit.OtherReach)
+        .Real("damage_mult", fit.DamageMult).UInt("away", fit.Away).Real("away_s", fit.AwaySec).Real("aoe_exp", fit.AoeExp).Real("tank_reach", fit.Tank.Reach).Real("other_reach", fit.OtherReach)
         .Real("party_heal", chosenProj.Heal).Real("heal_need", chosenProj.Need)
         .Real("tank_self", fit.TankSelf).Real("other_self", fit.OtherSelf).Real("tank_heal_taken", fit.Tank.HealTaken).Real("tank_heal_dealt", fit.Tank.HealDealt).Real("tank_heal_health", fit.Tank.HealHealth).Real("tank_raw", fit.Tank.Raw).Real("tank_spread", fit.Tank.Spread).Real("tank_reach_slope", fit.Tank.ReachSlope)
         .Real("other_spread", fit.OtherSpread).UInt("tank_spec", fit.TankSpec).UInt("healer_spec", fit.HealerSpec).Str("refused", refused.str()).Real("other_own", fit.OtherOwn).Real("oom_s", chosenProj.OomSec).Real("scale", fit.Scale).UInt("rows_known", known)

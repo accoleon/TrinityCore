@@ -80,6 +80,8 @@ public:
     {
         bool Seeded = false;
         double DamageMult = 1.0;        // M: the party's damage in a stand on one creature over its seeded projection
+        unsigned Away = 0;              // damage dealers out on an errand as `Choose` or `FitsBeside` begins, until AwaySec
+        double AwaySec = 0.0;
         double AoeExp = 0.6;            // a: the exponent of its damage over the creature count of the stand
         std::array<double, CURVE_MAX + 1> CurveDamage = { };   // per count of a stand: the measured damage over the seed
         std::array<double, CURVE_MAX + 1> CurveSec = { };

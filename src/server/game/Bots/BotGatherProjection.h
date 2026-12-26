@@ -134,6 +134,16 @@ namespace BotGatherProjection
     inline constexpr double DEALER_SHARE = 0.25;
     constexpr double PresentDamage(unsigned away) { return away >= 3 ? 1.0 - 3.0 * DEALER_SHARE : 1.0 - away * DEALER_SHARE; }
 
+    constexpr double RUN_YD_PER_SEC = 7.0;
+
+    /// The seconds until a member out on an errand, \a yd from the tank, strikes with the party again: its run back, and while the errand is still
+    /// open (\a fetching) the farthest walk there and back an errand may have (\a errandYd one way). Never more than \a mostSec.
+    constexpr double ReturnSec(double yd, bool fetching, double errandYd, double mostSec)
+    {
+        double const sec = (yd + (fetching ? 2.0 * errandYd : 0.0)) / RUN_YD_PER_SEC;
+        return sec < mostSec ? sec : mostSec;
+    }
+
     /// How many of creatures with \a health are alive in \a sec, struck evenly by a party of \a d1 damage a second on one and \a exp over their count.
     inline std::size_t LivingAt(std::vector<double> health, double d1, double exp, double sec)
     {
@@ -280,6 +290,8 @@ namespace BotGatherProjection
         bool Lust = false;          // the haste comes at the stand
         double LustLeftSec = 0.0;   // it runs already at second 0 for this long
         BurstPlan Burst;
+        unsigned Away = 0;          // damage dealers out of the fight until AwaySec
+        double AwaySec = 0.0;
         double Heal = 0.0;          // what the members can give one another a second, until OomSec (-1: it holds), then AfterOom
         double OomSec = -1.0;
         double AfterOom = 0.0;
@@ -316,7 +328,8 @@ namespace BotGatherProjection
     {
         double const t = sinceStand + fight.DrawSec;
         bool const hasted = (fight.Lust && sinceStand >= 0.0 && sinceStand < LUST_SEC) || t < fight.LustLeftSec;
-        return AoeFactor(double(n), fight.AoeExp) * (hasted ? 1.0 + LUST_BONUS : 1.0) * fight.Burst.At(sinceStand, t);
+        return AoeFactor(double(n), fight.AoeExp) * (hasted ? 1.0 + LUST_BONUS : 1.0) * fight.Burst.At(sinceStand, t)
+            * (t < fight.AwaySec ? PresentDamage(fight.Away) : 1.0);
     }
 
     /// The party's damage on the creatures the tank draws before they stand, over its damage on one: \a alive fight, \a reach of them in its reach.

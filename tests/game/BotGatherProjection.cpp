@@ -125,6 +125,24 @@ TEST_CASE("BotGatherProjection: a dealer out of the gather takes its damage with
     REQUIRE(BotGatherProjection::PresentDamage(9) == 0.25);
 }
 
+TEST_CASE("BotGatherProjection: a dealer on an errand is missing until it is back, not for the whole fight", "[bots][gather]")
+{
+    CHECK(BotGatherProjection::ReturnSec(70.0, false, 100.0, 90.0) == 10.0);
+    CHECK(BotGatherProjection::ReturnSec(0.0, false, 100.0, 90.0) == 0.0);
+    CHECK(BotGatherProjection::ReturnSec(70.0, true, 105.0, 90.0) == 40.0);
+    CHECK(BotGatherProjection::ReturnSec(7000.0, false, 100.0, 90.0) == 90.0);
+
+    BotGatherProjection::Fight fight;
+    fight.D1 = 1.0;
+    fight.AoeExp = 0.6;
+    fight.DrawSec = 10.0;
+    double const all = BotGatherProjection::Pace(fight, 8, 30.0), early = BotGatherProjection::Pace(fight, 8, 5.0);
+    fight.Away = 1;
+    fight.AwaySec = 20.0;
+    CHECK(std::abs(BotGatherProjection::Pace(fight, 8, 5.0) - early * 0.75) < 1e-9);
+    CHECK(std::abs(BotGatherProjection::Pace(fight, 8, 30.0) - all) < 1e-9);
+}
+
 TEST_CASE("BotGatherProjection: the chance of a death rises with the gather and with the key level", "[bots][gather]")
 {
     double before = 0.0;

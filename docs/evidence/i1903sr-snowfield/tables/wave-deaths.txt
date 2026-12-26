@@ -1,0 +1,82 @@
+== rb 179.3 s FIRST Morviksrb Blood | killer Territorial Matriarch 241808 | spell melee | max health 1788076 | to healer 6 yd | to tank -
+   last 6 s (hits, health removed, absorbed): Frostfang Frostbite 1265400 x8 1602916 a634492; Frostfang melee x31 1393161 a1494988; Frigid Mauler melee x5 692715 a583362; Territorial Matriarch melee x5 458261 a1669293; Avatar of Determination melee x2 433338 a449153; Glacial Revenant melee x2 186292 a185413; Terra Rumbler Rumbling Ward 1296519 x3 146329 a132917; Curious Yearling melee x3 67276 a110203; Terra Rumbler melee x2 26943 a246154
+   own [spell, ready in ms]: Icebound Fortitude 48792 89141 ms, Vampiric Blood 55233 40068 ms, Dancing Rune Weapon 49028 89122 ms
+   externals: Mabredasrb Blessing of Sacrifice READY, Mabredasrb Blessing of Protection 107236 ms, Mabredasrb Lay on Hands 23590 ms
+   last defensive_hold 155.1 s: held='' why=under_bar hp 97% ahead 207% ready 1
+   rows of the last 10 s: 178.0 defensive_order by Morviksrb spell=49028 why=global_cooldown result=0 | 178.5 defensive_order by Morviksrb spell=49028 | 174.5 external_wait by Morviksrb why=own_defensive need=asked projected_pct=15.341995239257812 | 178.1 external_wait by Morviksrb why=own_defensive need=deadly projected_pct=0
+== rb 180.0 s following Menvarsrb Arms | killer Glacial Revenant 241876 | spell melee | max health 1000300 | to healer 2 yd | to tank 7 yd
+   last 6 s (hits, health removed, absorbed): Territorial Matriarch melee x1 745864 a0; Frigid Mauler melee x1 418700 a179442; Frostfang melee x1 311471 a0; Terra Rumbler Rumbling Ward 1296519 x3 289965 a41624; Glacial Revenant melee x1 93728 a278745
+   own [spell, ready in ms]: Die by the Sword 118038 81345 ms
+   externals: Mabredasrb Blessing of Sacrifice 119919 ms, Mabredasrb Blessing of Protection 106603 ms, Mabredasrb Lay on Hands 22957 ms
+   last defensive_hold 153.3 s: held='' why=press hp 75% ahead 19% ready 1
+   rows of the last 10 s: 179.9 external_cast by Mabredasrb spell=6940 | 178.7 external_wait by Menvarsrb why=group_cooldown need=deadly projected_pct=-46.65105438232422 | 179.6 external_wait by Menvarsrb why=caster_falls need=deadly projected_pct=-2.7197418212890625
+== rb 180.5 s following Mogrunsrb Elemental | killer Frostfang 241874 | spell Frostbite 1265400 | max health 1044640 | to healer 1 yd | to tank 1 yd
+   last 6 s (hits, health removed, absorbed): Frostfang melee x5 1205110 a3182; Frostfang Frostbite 1265400 x2 459541 a0; Terra Rumbler Rumbling Ward 1296519 x3 276987 a23509; Curious Yearling melee x1 201566 a0
+   own [spell, ready in ms]: Astral Shift 108271 62864 ms
+   externals: Mabredasrb Blessing of Sacrifice 119437 ms, Mabredasrb Blessing of Protection 106121 ms, Mabredasrb Lay on Hands 22475 ms
+   last defensive_hold 153.3 s: held='' why=press hp 76% ahead 18% ready 1
+   rows of the last 10 s: 178.7 external_wait by Mogrunsrb why=group_cooldown need=deadly projected_pct=-18.21427345275879
+== rb 180.6 s following Mireldasrb Subtlety | killer Avatar of Determination 241869 | spell melee | max health 909820 | to healer 12 yd | to tank 7 yd
+   last 6 s (hits, health removed, absorbed): Avatar of Determination melee x1 391580 a0; Frostfang melee x1 278487 a0; Terra Rumbler Rumbling Ward 1296519 x3 256407 a62208; Curious Yearling melee x1 211055 a1988
+   own [spell, ready in ms]: Feint 1966 READY, Cloak of Shadows 31224 READY, Evasion 5277 119931 ms
+   externals: Mabredasrb Blessing of Sacrifice 119253 ms, Mabredasrb Blessing of Protection 105937 ms, Mabredasrb Lay on Hands 22291 ms
+   last defensive_hold 178.4 s: held='5277' why=covered hp 88% ahead 88% ready 1
+   rows of the last 10 s: 178.2 defensive_order by Mireldasrb spell=1966 | 178.7 external_wait by Mireldasrb why=own_defensive need=deadly projected_pct=-6.107124328613281
+== rb 191.4 s following Mabredasrb Holy | killer Avatar of Determination 241869 | spell melee | max health 966400 | to healer - | to tank 360 yd
+   last 6 s (hits, health removed, absorbed): Glacial Revenant melee x6 441957 a613002; Avatar of Determination melee x1 281361 a309132; Glacial Revenant Cryo Surge 1239871 x3 276167 a299821; Frigid Mauler melee x3 222386 a222385; Frostfang melee x3 138308 a227566; Terra Rumbler Rumbling Ward 1296519 x3 45569 a138370
+   own [spell, ready in ms]: Divine Protection 498 5525 ms, Divine Shield 642 198488 ms
+   externals: 
+   rows of the last 10 s: 188.9 external_wait by Mabredasrb why=caster_busy need=deadly projected_pct=-18.567081451416016
+== rc 638.9 s FIRST Mabredasrc Holy | killer Raging Squall 244696 | spell Raging Squall 1235641 | max health 966400 | to healer - | to tank 19 yd
+   last 6 s (hits, health removed, absorbed): Raging Squall Raging Squall 1235641 x2 966400 a273379
+   own [spell, ready in ms]: Divine Protection 498 READY, Divine Shield 642 READY
+   externals: 
+   rows of the last 10 s: none
+== re 230.7 s FIRST Morviksre Blood | killer Avatar of Determination 241869 | spell melee | max health 1719832 | to healer 3 yd | to tank -
+   last 6 s (hits, health removed, absorbed): Frostfang melee x33 1607330 a949521; Avatar of Determination melee x3 992785 a228520; Glacial Revenant melee x8 550763 a457450; Frostfang Frostbite 1265400 x2 493029 a103640; Territorial Matriarch melee x3 335302 a351637; Terra Rumbler Rumbling Ward 1296519 x3 313456 a6666; Frigid Mauler melee x5 256666 a155100; Terra Rumbler melee x2 207600 a0
+   own [spell, ready in ms]: Icebound Fortitude 48792 39543 ms, Vampiric Blood 55233 7122 ms, Dancing Rune Weapon 49028 29234 ms
+   externals: Mabredasre Blessing of Sacrifice 57600 ms, Mabredasre Blessing of Protection 55920 ms, Mabredasre Lay on Hands 197881 ms
+   rows of the last 10 s: none
+== re 231.8 s following Mogrunsre Elemental | killer Frostfang 241874 | spell melee | max health 1041840 | to healer 9 yd | to tank 7 yd
+   last 6 s (hits, health removed, absorbed): Territorial Matriarch melee x1 661464 a0; Frostfang melee x3 354326 a5048; Frostfang Frostbite 1265400 x1 348636 a0; Terra Rumbler Rumbling Ward 1296519 x3 320351 a5046
+   own [spell, ready in ms]: Astral Shift 108271 32152 ms
+   externals: Mabredasre Blessing of Sacrifice 56521 ms, Mabredasre Blessing of Protection 54841 ms, Mabredasre Lay on Hands 196802 ms
+   rows of the last 10 s: none
+== re 232.7 s following Menvarsre Arms | killer Avatar of Determination 241869 | spell melee | max health 1000300 | to healer 8 yd | to tank 8 yd
+   last 6 s (hits, health removed, absorbed): Frostfang melee x2 607552 a0; Avatar of Determination melee x1 355626 a0; Terra Rumbler Rumbling Ward 1296519 x3 354365 a0
+   own [spell, ready in ms]: Die by the Sword 118038 19354 ms
+   externals: Mabredasre Blessing of Sacrifice 55597 ms, Mabredasre Blessing of Protection 53917 ms, Mabredasre Lay on Hands 195878 ms
+   rows of the last 10 s: none
+== re 233.8 s following Morviksre Blood | killer Territorial Matriarch 241808 | spell melee | max health 1781838 | to healer 4 yd | to tank -
+   last 6 s (hits, health removed, absorbed): Frostfang melee x19 1438871 a408663; Avatar of Determination melee x2 538589 a199677; Territorial Matriarch melee x2 532656 a154811; Frostfang Frostbite 1265400 x2 493029 a103640; Terra Rumbler Rumbling Ward 1296519 x2 176498 a47886; Glacial Revenant melee x3 136545 a73523; Frigid Mauler melee x2 47746 a97334; Terra Rumbler melee x1 0 a0
+   own [spell, ready in ms]: Icebound Fortitude 48792 36466 ms, Vampiric Blood 55233 4045 ms, Dancing Rune Weapon 49028 26157 ms
+   externals: Mabredasre Blessing of Sacrifice 54523 ms, Mabredasre Blessing of Protection 52843 ms, Mabredasre Lay on Hands 194804 ms
+   rows of the last 10 s: none
+== re 234.8 s following Mireldasre Subtlety | killer Frigid Mauler 241872 | spell melee | max health 909800 | to healer 5 yd | to tank 2 yd
+   last 6 s (hits, health removed, absorbed): Frigid Mauler melee x1 475312 a0; Frostfang melee x4 413652 a179309; Terra Rumbler Rumbling Ward 1296519 x3 201248 a11921; Glacial Revenant melee x1 140376 a290024; Frostfang Frostbite 1265400 x1 127778 a191665
+   own [spell, ready in ms]: Feint 1966 4155 ms, Cloak of Shadows 31224 62652 ms, Evasion 5277 105549 ms
+   externals: Mabredasre Blessing of Sacrifice 53569 ms, Mabredasre Blessing of Protection 51889 ms, Mabredasre Lay on Hands 193850 ms
+   last defensive_hold 225.5 s: held='' why=press hp 64% ahead 89% ready 1
+   rows of the last 10 s: none
+== re 244.8 s following Mabredasre Holy | killer Avatar of Determination 241869 | spell melee | max health 966400 | to healer - | to tank 282 yd
+   last 6 s (hits, health removed, absorbed): Frostfang Frostbite 1265400 x2 345572 a345571; Frostfang melee x8 304617 a328456; Frigid Mauler melee x3 214659 a523451; Avatar of Determination melee x1 101552 a584004; Glacial Revenant melee x2 0 a0; Terra Rumbler Rumbling Ward 1296519 x3 0 a154234; Glacial Revenant Cryo Surge 1239860 x2 0 a0
+   own [spell, ready in ms]: Divine Protection 498 32768 ms, Divine Shield 642 198045 ms
+   externals: 
+   rows of the last 10 s: none
+== ri 660.1 s FIRST Menvarsri Arms | killer Sentinel of Winter 244100 | spell melee | max health 1000300 | to healer 7 yd | to tank 18 yd
+   last 6 s (hits, health removed, absorbed): Sentinel of Winter melee x1 983544 a1566; Terra Rumbler Rumbling Ward 1296519 x2 217398 a2573
+   own [spell, ready in ms]: Die by the Sword 118038 READY
+   externals: Mabredasri Blessing of Sacrifice READY, Mabredasri Blessing of Protection 73938 ms, Mabredasri Lay on Hands READY
+   last defensive_hold 659.2 s: held='' why=none_ready hp 97% ahead 0% ready 0
+   rows of the last 10 s: none
+== rl 528.9 s FIRST Mogrunsrl Elemental | killer The Winter Squall 250478 | spell Harsh Winter 1309964 | max health 1041480 | to healer 9 yd | to tank 5 yd
+   last 6 s (hits, health removed, absorbed): Glacial Revenant Cryo Surge 1239871 x4 864071 a1705; The Winter Squall Harsh Winter 1309964 x3 408935 a27944; Terra Rumbler Rumbling Ward 1296519 x3 311890 a10592
+   own [spell, ready in ms]: Astral Shift 108271 38957 ms
+   externals: Mabredasrl Blessing of Sacrifice 95803 ms, Mabredasrl Blessing of Protection 202059 ms, Mabredasrl Lay on Hands 214973 ms
+   rows of the last 10 s: 521.6 cast_refused by Mogrunsrl spell=51505 result=unmapped result | 521.8 cast_refused by Mogrunsrl spell=188443 result=unmapped result | 521.8 cast_refused by Mogrunsrl spell=188196 result=unmapped result
+== rl 530.2 s following Mireldasrl Subtlety | killer Terra Rumbler 241911 | spell Rumbling Ward 1296519 | max health 910480 | to healer 9 yd | to tank 7 yd
+   last 6 s (hits, health removed, absorbed): Glacial Revenant Cryo Surge 1239871 x6 1182515 a60092; The Winter Squall Harsh Winter 1309964 x3 561342 a18209; Terra Rumbler Rumbling Ward 1296519 x3 242656 a0; Avatar of Determination Glacial Tomb 1241464 x1 169409 a0
+   own [spell, ready in ms]: Feint 1966 12837 ms, Cloak of Shadows 31224 93748 ms, Evasion 5277 87718 ms
+   externals: Mabredasrl Blessing of Sacrifice 94528 ms, Mabredasrl Blessing of Protection 200784 ms, Mabredasrl Lay on Hands 213698 ms
+   last defensive_hold 514.1 s: held='' why=press hp 85% ahead 26% ready 1
+   rows of the last 10 s: none

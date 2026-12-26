@@ -1,0 +1,56 @@
+candidates 17:103.5/44.5h/48%-  | 17:80.0/69.5d/27%-  | 17:179.0/44.0d/71%-  | 17:112.0/44.0h/54%-  | 17:102.5/43.5h/54%-  | 15:136.0/125.0t/27%-  | 15:137.0/115.5t/29%-  | 15:135.5/88.0t/35%- 
+chosen 17 | 17 | 17 | 17 | 17 | 15 | 15 | 15
+pulls_taken 6 | 6 | 6 | 6 | 6 | 5 | 5 | 5
+route_pulls 10.0,11.0,12.0,13.0,14.0,15.0 | 10.0,11.0,12.0,13.0,14.0,15.0 | 10.0,11.0,12.0,13.0,14.0,15.0 | 10.0,11.0,12.0,13.0,14.0,15.0 | 10.0,11.0,12.0,13.0,14.0,15.0 | 10.0,11.0,12.0,13.0,14.0 | 10.0,11.0,12.0,13.0,14.0 | 10.0,11.0,12.0,13.0,14.0
+reason given | given | given | given | given | spare | spare | spare
+spare_why whole | whole | whole | whole | whole | cut | cut | cut
+spare_s 4.28 | 94 | 19.4 | 142 | 121 | 77.3 | 73 | 105
+spare_share_s 0 | 0 | 0 | 0 | 0 | 34.7 | 31.4 | 53.6
+spare_pace 1.02 | 0.983 | 1.01 | 0.962 | 0.971 | 0.989 | 0.985 | 0.978
+route_left_s 1331 | 1331 | 1331 | 1331 | 1331 | 1.29e+03 | 1.29e+03 | 1331
+parts 1 | 1 | 1 | 1 | 1 | 2 | 2 | 2
+parts_extra_s 0 | 0 | 0 | 0 | 0 | 23.1 | 24.1 | 23.6
+whole_kill_s 104 | 80 | 179 | 112 | 102 | 176 | 183 | 176
+whole_deaths 0.11 | 0.0535 | 0.21 | 0.133 | 0.131 | 0.203 | 0.202 | 0.249
+parts_deaths 0.11 | 0.0535 | 0.21 | 0.133 | 0.131 | 0.0602 | 0.0648 | 0.0803
+proj_kill_s 104 | 80 | 179 | 112 | 102 | 136 | 137 | 136
+proj_draw_s 15.3 | 15.5 | 17.3 | 15.5 | 15.8 | 15.8 | 18.8 | 16.5
+proj_survival_s 44.5 | 69.5 | 44 | 44 | 43.5 | 125 | 116 | 88
+proj_death_chance 0.477 | 0.27 | 0.709 | 0.542 | 0.538 | 0.271 | 0.286 | 0.348
+max_death_chance 0.25 | 0.25 | 0.25 | 0.25 | 0.25 | 0.271 | 0.286 | 0.348
+weakest Mabredasgaa | Menvarsgab | Mireldasgac | Mabredasgad | Mabredasgae | Morviksgaf | Morviksgag | Morviksgah
+proj_inflow 3.95e+05 | 3.87e+05 | 3.92e+05 | 3.95e+05 | 3.8e+05 | 3.18e+05 | 3.32e+05 | 3.98e+05
+proj_damage 4.34e+06 | 5.91e+06 | 3.03e+06 | 4.03e+06 | 4.86e+06 | 2.83e+06 | 3.18e+06 | 2.86e+06
+d1 7.09e+05 | 8.27e+05 | 5.43e+05 | 6.09e+05 | 6.2e+05 | 5.42e+05 | 4.65e+05 | 5.38e+05
+damage_mult 1.37 | 1.6 | 1.4 | 1.57 | 1.6 | 1.4 | 1.2 | 1.39
+aoe_exp 0.594 | 0.648 | 0.561 | 0.621 | 0.639 | 0.562 | 0.618 | 0.569
+tank_reach 0.222 | 0.196 | 0.206 | 0.205 | 0.196 | 0.208 | 0.218 | 0.275
+other_reach 0.524 | 0.602 | 0.579 | 0.596 | 0.579 | 0.554 | 0.569 | 0.606
+party_heal 241200 | 241200 | 2.48e+05 | 241200 | 241200 | 241200 | 241200 | 2.6e+05
+heal_need 0 | 2.07e+04 | 0 | 0 | 1.37e+04 | 0 | 0 | 0
+tank_self 0.555 | 0.533 | 0.676 | 0.632 | 0.625 | 0.662 | 0.622 | 0.611
+other_self 0.369 | 0.442 | 0.321 | 0.34 | 0.482 | 0.37 | 0.38 | 0.366
+tank_heal_taken 0.263 | 0.264 | 0.273 | 0.26 | 0.281 | 0.272 | 0.276 | 0.294
+refused  |  |  |  |  | 15.0:241816,241814:behind | 15.0:241816,241814:behind | 15.0:241816,241814:behind
+other_own 0.761 | 0.457 | 0.695 | 0.732 | 0.471 | 0.708 | 0.913 | 0.712
+oom_s 434 | 559 | 575 | 568 | 571 | 516 | 575 | 523
+burst_ready 0.667 | 0.667 | 0.667 | 0.667 | 1 | 0.667 | 1 | 0.667
+casts_begun 27 | 21 | 50 | 28 | 26 | 45 | 45 | 45
+casts_finished 9.7 | 4.5 | 20.3 | 10.9 | 9.6 | 8.1 | 8.1 | 8.1
+casts_healed 1.68e+07 | 1.68e+07 | 9.39e+07 | 1.68e+07 | 1.68e+07 | 3.67e+07 | 3.67e+07 | 3.67e+07
+aa Mireldasgaa:d:26k:inf:12% Mogrunsgaa:d:41k:inf:12% Menvarsgaa:d:31k:inf:11% Mabredasgaa:h:40k:44.5:13% Morviksgaa:t:255k:inf:13% 
+   Mireldasgaa:40k/spec Mogrunsgaa:239k/spec Menvarsgaa:153k/spec Mabredasgaa:16k/spec Morviksgaa:67k/spec 
+ab Mireldasgab:d:42k:inf:6% Mogrunsgab:d:11k:inf:2% Menvarsgab:d:76k:69.5:11% Mabredasgab:h:29k:inf:4% Morviksgab:t:226k:inf:8% 
+   Mireldasgab:40k/spec Mogrunsgab:239k/spec Menvarsgab:153k/spec Mabredasgab:16k/spec Morviksgab:67k/spec 
+ac Mireldasgac:d:36k:44.0:25% Mogrunsgac:d:45k:inf:22% Menvarsgac:d:35k:inf:21% Mabredasgac:h:37k:inf:23% Morviksgac:t:237k:inf:19% 
+   Mireldasgac:40k/spec Mogrunsgac:239k/spec Menvarsgac:153k/spec Mabredasgac:16k/spec Morviksgac:67k/spec 
+ad Mireldasgad:d:30k:inf:15% Mogrunsgad:d:41k:inf:14% Menvarsgad:d:41k:inf:15% Mabredasgad:h:45k:44.0:17% Morviksgad:t:236k:inf:12% 
+   Mireldasgad:40k/spec Mogrunsgad:239k/spec Menvarsgad:153k/spec Mabredasgad:16k/spec Morviksgad:67k/spec 
+ae Mireldasgae:d:14k:inf:13% Mogrunsgae:d:40k:inf:13% Menvarsgae:d:39k:inf:14% Mabredasgae:h:59k:43.5:21% Morviksgae:t:225k:inf:10% 
+   Mireldasgae:40k/spec Mogrunsgae:239k/spec Menvarsgae:153k/spec Mabredasgae:16k/spec Morviksgae:67k/spec 
+af Mireldasgaf:d:21k:inf:4% Mogrunsgaf:d:26k:inf:4% Menvarsgaf:d:22k:inf:4% Mabredasgaf:h:32k:inf:6% Morviksgaf:t:214k:125.0:13% 
+   Mireldasgaf:40k/spec Mogrunsgaf:239k/spec Menvarsgaf:153k/spec Mabredasgaf:16k/spec Morviksgaf:67k/spec 
+ag Mireldasgag:d:20k:inf:4% Mogrunsgag:d:31k:inf:5% Menvarsgag:d:21k:inf:4% Mabredasgag:h:32k:inf:6% Morviksgag:t:225k:115.5:14% 
+   Mireldasgag:40k/spec Mogrunsgag:239k/spec Menvarsgag:153k/spec Mabredasgag:16k/spec Morviksgag:67k/spec 
+ah Mireldasgah:d:23k:inf:4% Mogrunsgah:d:32k:inf:5% Menvarsgah:d:27k:inf:4% Mabredasgah:h:29k:inf:5% Morviksgah:t:284k:88.0:21% 
+   Mireldasgah:40k/spec Mogrunsgah:239k/spec Menvarsgah:153k/spec Mabredasgah:16k/spec Morviksgah:67k/spec 
