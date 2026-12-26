@@ -1,0 +1,5 @@
+ua storm 2 tank 5 shared others [('Subtlety', 4, 'inside', 5, True)]
+ug storm 2 tank 4 inside others [('Elemental', 3, 'inside', 27, True)]
+uk storm 1 tank 4 inside others [('Subtlety', 5, 'inside', 10, True)]
+uk storm 3 tank none, others [('Arms', 2, 96, False), ('Subtlety', 2, 90, False), ('Holy', 2, 101, False)]
+storms 73 tank via {'shared': 35, 'inside': 27, 'hazard': 9, 'none': 1, 'healer': 1} with a member in another shelter 3 tank without one while a member has one 1 with a late walk 11

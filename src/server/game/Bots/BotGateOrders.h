@@ -120,6 +120,7 @@ public:
         uint32 ShareMs = 0;                 // the last time the errands were shared out, and whether the gate led the walk then
         bool ShareWalked = false;
         std::optional<Position> FoughtAt;   // where the puller stood in the last fight of a route pull
+        uint32 ReserveRow = 0;              // the gate boss whose row of a reserve use is written
         uint32 NoneMs = 0;                  // the last row of a gathering use nobody is sent to while the gate leads
         int8 CallFits = -1;                 // the projection's last answer for a use that calls a creature (-1: not asked)
         uint64 RefusedKey = 0;              // the spawn of the last row of a refusal not counted against it, and when it was written

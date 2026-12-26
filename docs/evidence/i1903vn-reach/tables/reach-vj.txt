@@ -1,0 +1,30 @@
+== ja: beyond reach 69 s, within reach but unseen 31 s | Subtlety 12+19, Elemental 14+7, Arms 10+5, Blood 33+0 | spans of 3 s: 19
+== jb: beyond reach 73 s, within reach but unseen 14 s | Subtlety 0+2, Elemental 36+2, Arms 1+10, Blood 36+0 | spans of 3 s: 11
+== jc: beyond reach 98 s, within reach but unseen 50 s | Subtlety 18+14, Elemental 30+20, Arms 4+16, Blood 46+0 | spans of 3 s: 17
+== jd: beyond reach 60 s, within reach but unseen 16 s | Subtlety 14+7, Elemental 10+6, Arms 6+3, Blood 30+0 | spans of 3 s: 9
+== je: beyond reach 139 s, within reach but unseen 4 s | Subtlety 24+1, Elemental 42+2, Arms 27+1, Blood 46+0 | spans of 3 s: 16
+== jf: beyond reach 69 s, within reach but unseen 10 s | Subtlety 10+2, Elemental 16+4, Arms 24+4, Blood 19+0 | spans of 3 s: 10
+== jg: beyond reach 108 s, within reach but unseen 19 s | Subtlety 14+6, Elemental 24+4, Arms 38+9, Blood 32+0 | spans of 3 s: 16
+== jh: beyond reach 117 s, within reach but unseen 17 s | Subtlety 19+8, Elemental 22+9, Arms 38+0, Blood 38+0 | spans of 3 s: 20
+== ji: beyond reach 172 s, within reach but unseen 21 s | Subtlety 24+13, Elemental 46+2, Arms 37+6, Blood 65+0 | spans of 3 s: 22
+== jj: beyond reach 137 s, within reach but unseen 20 s | Subtlety 56+3, Elemental 14+6, Arms 14+11, Blood 53+0 | spans of 3 s: 18
+== jk: beyond reach 88 s, within reach but unseen 20 s | Subtlety 44+7, Elemental 11+5, Arms 10+8, Blood 23+0 | spans of 3 s: 11
+== jl: beyond reach 115 s, within reach but unseen 22 s | Subtlety 14+5, Elemental 32+8, Arms 30+9, Blood 39+0 | spans of 3 s: 18
+== jm: beyond reach 106 s, within reach but unseen 18 s | Subtlety 22+0, Elemental 35+7, Arms 5+11, Blood 44+0 | spans of 3 s: 19
+== jn: beyond reach 121 s, within reach but unseen 33 s | Subtlety 39+17, Elemental 25+11, Arms 17+5, Blood 40+0 | spans of 3 s: 17
+median per key: beyond reach 107.0 unseen 19.5 both 130.5
+logs' measure ja: 69 s {'Subtlety': 12, 'Elemental': 14, 'Arms': 10, 'Blood': 33}
+logs' measure jb: 71 s {'Subtlety': 2, 'Elemental': 33, 'Arms': 1, 'Blood': 35}
+logs' measure jc: 123 s {'Subtlety': 17, 'Elemental': 34, 'Arms': 12, 'Blood': 60}
+logs' measure jd: 66 s {'Subtlety': 15, 'Elemental': 14, 'Arms': 7, 'Blood': 30}
+logs' measure je: 143 s {'Subtlety': 20, 'Elemental': 47, 'Arms': 27, 'Blood': 49}
+logs' measure jf: 61 s {'Subtlety': 10, 'Elemental': 14, 'Arms': 18, 'Blood': 19}
+logs' measure jg: 116 s {'Subtlety': 22, 'Elemental': 24, 'Arms': 38, 'Blood': 32}
+logs' measure jh: 128 s {'Subtlety': 23, 'Elemental': 23, 'Arms': 42, 'Blood': 40}
+logs' measure ji: 204 s {'Subtlety': 33, 'Elemental': 49, 'Arms': 47, 'Blood': 75}
+logs' measure jj: 139 s {'Subtlety': 54, 'Elemental': 15, 'Arms': 10, 'Blood': 60}
+logs' measure jk: 95 s {'Subtlety': 54, 'Elemental': 9, 'Arms': 9, 'Blood': 23}
+logs' measure jl: 129 s {'Subtlety': 13, 'Elemental': 41, 'Arms': 34, 'Blood': 41}
+logs' measure jm: 127 s {'Subtlety': 25, 'Elemental': 41, 'Arms': 10, 'Blood': 51}
+logs' measure jn: 103 s {'Subtlety': 19, 'Elemental': 28, 'Arms': 19, 'Blood': 37}
+logs' measure, median per key: 119.5

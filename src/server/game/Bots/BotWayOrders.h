@@ -44,6 +44,8 @@ public:
     static bool Owns(Player* bot);
     /// Whether a patrol holds a living member of \a run's party back, or a member steps back from one now.
     static bool HeldByPatrol(Player* tank, BotDungeonMgr::Run const& run);
+    /// Whether the healer of \a tank's party is such a member.
+    static bool HealerHeld(Player* tank, BotDungeonMgr::Run const& run);
     /// Whether the puller \a tank of \a run stands and waits for such a member (`BotCorridorRules::WaitsForMembers`).
     static bool WaitsForMembers(Player* tank, BotDungeonMgr::Run& run);
     /// Whether the lane walks \a member of \a run now.

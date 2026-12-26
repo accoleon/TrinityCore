@@ -898,7 +898,9 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
     run.Gates.FightEnds = fightEnds;
     if (pullerFights && !drawing && !carries)
         party.FoughtAt = puller->GetPosition();
-    leads = BotGateRules::GateLeads(walked || walkFight || fightEnds, pullsLeft.size()) || carries;
+    // The puller that stands until its healer is ready walks for the gate next: the members leave meanwhile.
+    bool const healersHold = !pullerFights && !drawing && BotPrepOrders::HealersHolding(controller, run);
+    leads = BotGateRules::GateLeads(walked || walkFight || fightEnds || healersHold, pullsLeft.size()) || carries;
     // The route's pull has taken the puller from the spawn it walked to: that one is the members' too.
     if (!walked && now >= party.SettleMs)
     {
@@ -1007,6 +1009,21 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
         party.Chosen = 0;
         party.BestMs = 0;
     }
+    float worstPct = 100.0f;
+    for (GroupReference const& reference : group->GetMembers())
+        if (Player const* const member = reference.GetSource(); member && member->IsInWorld() && member->IsAlive() && member->GetMap() == map)
+            worstPct = std::min(worstPct, member->GetHealthPct());
+    // The healer that spends in the fight turns back to a party that needs it.
+    if (pullerFights || drawing)
+        for (Order& order : board.Of(OrderKind::Gate))
+            if (order.Party == run.Group && order.Gate.Errand && BotOrder::IsUnfired(order.State))
+                if (Player* const member = ObjectAccessor::GetPlayer(map, order.Bot); member && sBotRotationMgr->IsPartyHealer(member)
+                    && !BotGateRules::HealerSpends(carries, drawing, worstPct, true))
+                {
+                    board.SetState(order, OrderState::Cancelled, Reason::NeedGone, now);
+                    if (BotAI* const ai = dynamic_cast<BotAI*>(member->GetAI()))
+                        ai->ReleaseMove(MoveOwner::Run, "dungeon_gate_errand");
+                }
     std::vector<uint32> forms;
     if (run.Gates.BoonLacking || run.Gates.BoonActive)
         forms.push_back(run.Gates.BoonPick.FormSpell);
@@ -1021,8 +1038,8 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
             || HeldByOwnSpell(member))
             continue;
         bool const healer = sBotRotationMgr->IsPartyHealer(member);
-        // The puller that draws a pack is the healer's to keep alive.
-        if (healer && (pullerFights || drawing))
+        // The puller that draws a pack is the healer's to keep alive; one that holds the carried pack in good health lets it spend.
+        if (healer && (healersHold || ((pullerFights || drawing) && !BotGateRules::HealerSpends(carries, drawing, worstPct, false))))
             continue;
         if (healer)
             healYd = sBotRotationMgr->HealRange(member);
@@ -1054,7 +1071,60 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
         }
     }
 
+    // A spending spawn a member still walks to is a free member's that is there sooner: its user takes the next one or goes to its party.
+    if (leads)
+    {
+        std::set<std::size_t> taking;
+        for (Order& order : board.Of(OrderKind::Gate))
+        {
+            if (order.Party != run.Group || !order.Gate.Errand || !BotOrder::IsUnfired(order.State))
+                continue;
+            auto const spawn = std::find_if(party.Spawns.begin(), party.Spawns.end(), [&](GateSpawn const& sp) { return sp.Key == order.Gate.SpawnKey; });
+            Player* const user = ObjectAccessor::GetPlayer(map, order.Bot);
+            if (!user || spawn == party.Spawns.end() || gate.Uses[spawn->UseIdx].Part != Part::Spends)
+                continue;
+            float const userYd = user->GetExactDist2d(spawn->X, spawn->Y);
+            for (std::size_t h = 0; h < helpers.size(); ++h)
+            {
+                float const yd = std::hypot(spawn->X - helpers[h].X, spawn->Y - helpers[h].Y);
+                if (taking.count(h) || !BotGateRules::LeavesToMember(userYd, yd, GATE_LEAVE_YD)
+                    || !BotGateRules::ErrandInReach(helpers[h].Rank == 2, puller->GetExactDist2d(spawn->X, spawn->Y), healYd)
+                    || !BotGateRules::ClearWay(helpers[h].X, helpers[h].Y, spawn->X, spawn->Y, threats(), GATE_ROUND_YD))
+                    continue;
+                taking.insert(h);
+                board.SetState(order, OrderState::Cancelled, Reason::OtherOrder, now);
+                if (BotAI* const ai = dynamic_cast<BotAI*>(user->GetAI()))
+                    ai->ReleaseMove(MoveOwner::Run, "dungeon_gate_errand");
+                RunRow("gate", "handed_over", user, run.Group, run.InstanceId).UInt("boss", gate.BossEntry).UInt("spawn", spawn->Key & SPAWN_ID_MASK)
+                    .Real("user_yd", userYd).Real("member_yd", yd).Str("member", members[h]->GetName()).Emit();
+                break;
+            }
+        }
+    }
+
     Wanted wanted = WantedOf(controller, party, run, gate, map, true);
+    // A reserve for a use that needs peace: broken off, it could not be repeated in the next pack's fight.
+    if (leads && !wanted.Gathers)
+    {
+        uint32 peaceOpen = 0, inCombat = 0;
+        for (GateSpawn const& sp : party.Spawns)
+        {
+            GateUse const& use = gate.Uses[sp.UseIdx];
+            if (use.Part != Part::Gathers)
+                continue;
+            if (wanted.Taken.count(sp.Key))
+                peaceOpen += NeedsPeace(use) && !(map->IsGridLoaded(sp.X, sp.Y) && SpawnSpent(map, sp.Key)) ? 1 : 0;
+            else if (!NeedsPeace(use) && Usable(party, gate, sp, map)
+                && BotGateRules::ClearWay(puller->GetPositionX(), puller->GetPositionY(), sp.X, sp.Y, threats(), GATE_ROUND_YD))
+                ++inCombat;
+        }
+        wanted.Gathers = BotGateRules::Reserve(wanted.Gathers, peaceOpen, inCombat);
+        if (wanted.Gathers && party.ReserveRow != gate.BossEntry)
+        {
+            party.ReserveRow = gate.BossEntry;
+            RunRow("gate", "reserve", puller, run.Group, run.InstanceId).UInt("boss", gate.BossEntry).UInt("peace_open", peaceOpen).Emit();
+        }
+    }
     if (leads && !carries && wanted.Spends && FightsAhead(controller, party, puller, run, gate))
         wanted.Spends = 0;
     if (!wanted.Gathers && !wanted.Spends)
@@ -1170,7 +1240,7 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
         std::vector<BotDungeonRoute::Threat> const& met = apart ? nearThreats() : threats();
         for (BotGateRules::Helper const& helper : helpers)
             site.Clear.push_back((leads || BotGateRules::DetourOf(helper.X, helper.Y, site, rallyX, rallyY) <= site.MaxDetourYd)
-                && (helper.Rank != 2 || use.Part == Part::Spends || pullerYd <= BotDungeonPrepRules::FETCH_YARDS)
+                && (helper.Rank != 2 || use.Part == Part::Spends || (!pullerFights && pullerYd <= BotDungeonPrepRules::FETCH_YARDS))
                 && BotGateRules::ErrandInReach(helper.Rank == 2, puller->GetExactDist2d(sp.X, sp.Y), healYd)
                 && (!fightEnds || (BotGateRules::NearFight(leftSec, pullerYd)
                     && BotGateRules::LeavesFightEnd(leftSec, std::hypot(site.X - helper.X, site.Y - helper.Y), footSpeed)))
@@ -1180,7 +1250,8 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
         site.Peace = NeedsPeace(use);
         if (site.Peace)
             for (std::size_t h = 0; h < members.size(); ++h)
-                if (!BotGateRules::PeaceFor(true, members[h]->IsInCombat(), carries || drawing || walkFight))
+                if (!BotGateRules::PeaceFor(true, members[h]->IsInCombat(), BotGateRules::FightLasts(carries || drawing || walkFight,
+                    BotPrepOrders::FightsForErrand(run, members[h]))))
                     site.Clear[h] = false;
         // No patrol notices the member while it stands there.
         if (!guard)
@@ -1359,12 +1430,20 @@ BotGateOrders::GateSpawn const* BotGateOrders::ChooseSpawn(BotInstanceController
 {
     Map* const map = puller->GetMap();
     Wanted const wanted = WantedOf(controller, party, run, gate, map, false);
+    uint32 dealers = 0;
+    if (Group const* const group = puller->GetGroup())
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player* const member = reference.GetSource(); member && member != puller && member->IsInWorld() && member->IsAlive() && member->GetMap() == map
+                && controller.HasMember(member->GetGUID()) && !BotIds::IsRealPlayer(member) && !sBotRotationMgr->IsPartyHealer(member))
+                ++dealers;
     std::vector<GateSpawn const*> open;
     for (GateSpawn const& sp : party.Spawns)
     {
         if (wanted.Taken.count(sp.Key) || !wanted.Of(gate.Uses[sp.UseIdx].Part) || !Usable(party, gate, sp, map))
             continue;
-        if (!BotGateRules::PeaceFor(NeedsPeace(gate.Uses[sp.UseIdx]), puller->IsInCombat(), true))
+        bool const needsPeace = NeedsPeace(gate.Uses[sp.UseIdx]);
+        if (!BotGateRules::PeaceFor(needsPeace, puller->IsInCombat(), true)
+            || (sp.Key != party.Chosen && !BotGateRules::PullerUses(needsPeace, dealers, party.WaitMs ? getMSTimeDiff(party.WaitMs, getMSTime()) : 0)))
             continue;
         if (sp.Key == party.Chosen)
             return &sp;
@@ -1734,7 +1813,8 @@ void BotGateOrders::CarryOutUse(BotInstanceController& controller, Party& party,
     // The fight reached the member before its use, which the core refuses in combat: it is another member's, or this one's after the fight.
     if (errand && NeedsPeace(use) && user->IsInCombat())
     {
-        if (!BotGateRules::PeaceFor(true, true, run.Chain.ChainGathering || run.Gates.WalkFight || run.Carry.Opening.count(target.Of.BossEntry) != 0))
+        if (!BotGateRules::PeaceFor(true, true, BotGateRules::FightLasts(run.Chain.ChainGathering || run.Gates.WalkFight
+            || run.Carry.Opening.count(target.Of.BossEntry) != 0, BotPrepOrders::FightsForErrand(run, user))))
         {
             close(OrderState::Cancelled, Reason::Busy);
             return;
@@ -1768,7 +1848,7 @@ void BotGateOrders::CarryOutUse(BotInstanceController& controller, Party& party,
         BotAI const* const ai = dynamic_cast<BotAI const*>(user->GetAI());
         bool const covered = ai && ai->InLastingGround(live->GetPositionX(), live->GetPositionY());
         // With lasting ground under the object the member clicks from beside it, as far off as the client lets a player.
-        float const reachYd = INTERACTION_DISTANCE + user->GetCombatReach() + live->GetCombatReach();
+        float const reachYd = BotGateRules::CoveredReach(INTERACTION_DISTANCE + user->GetCombatReach() + live->GetCombatReach(), ClickRange(use));
         float const yd = user->GetExactDist2d(live);
         bool const reached = stand ? user->GetExactDist2d(*stand) <= GATE_APART_ARRIVE_YARDS : yd <= GATE_CLICK_YARDS || (covered && yd <= reachYd && !ai->InLastingGround(user->GetPositionX(), user->GetPositionY()));
         if (!reached)

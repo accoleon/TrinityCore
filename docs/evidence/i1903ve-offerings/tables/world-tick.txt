@@ -1,0 +1,9 @@
+update ms from the first key's start: 60 samples, median 11, p95 56, longest 153; host load 20-61
+minute ending -36 s: 30900 world updates, mean 1.1 ms, p95 8 ms, longest 366 ms
+minute ending 28 s: 22509 world updates, mean 2.0 ms, p95 16 ms, longest 108 ms
+minute ending 93 s: 5320 world updates, mean 11.0 ms, p95 33 ms, longest 242 ms
+minute ending 156 s: 23070 world updates, mean 1.9 ms, p95 16 ms, longest 36 ms
+minute ending 221 s: 26681 world updates, mean 1.5 ms, p95 8 ms, longest 66 ms
+minute ending 284 s: 8366 world updates, mean 6.7 ms, p95 33 ms, longest 247 ms
+minute ending 344 s: 4396 world updates, mean 13.4 ms, p95 66 ms, longest 573 ms
+minute ending 409 s: 3273 world updates, mean 18.3 ms, p95 66 ms, longest 83 ms

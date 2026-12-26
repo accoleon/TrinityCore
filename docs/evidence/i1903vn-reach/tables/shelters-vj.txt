@@ -1,0 +1,3 @@
+jl storm 2 tank 5 shared others [('Arms', 4, 'inside', 18, True), ('Subtlety', 4, 'inside', 3, True)]
+jn storm 2 tank 4 inside others [('Arms', 3, 'inside', 4, True)]
+storms 61 tank via {'inside': 20, 'shared': 31, 'hazard': 10} with a member in another shelter 2 tank without one while a member has one 0 with a late walk 18

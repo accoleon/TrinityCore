@@ -1,0 +1,77 @@
+== pa 1083.8 s FIRST Menvarpa Arms | killer Sentinel of Winter 244100 | spell melee | max health 1000300 | to healer 9 yd | to tank 22 yd
+   last 6 s (hits, health removed, absorbed): Sentinel of Winter melee x1 1000300 a0; Terra Rumbler Rumbling Ward 1296519 x3 354149 a0
+   health % over the last 6 s: 1000300 1000300 1000300 1000300 1000300 1000300
+   Forbearance: none
+   last own defensive: Die by the Sword 118038 at 930.6 s (153 s before)
+   last external on it: Blessing of Protection at 972.1 s (112 s before)
+   own [spell, ready in ms]: Die by the Sword 118038 READY
+   externals: Mabredapa Blessing of Sacrifice READY, Mabredapa Blessing of Protection 128268 ms, Mabredapa Lay on Hands READY
+   last defensive_hold 1083.2 s: held='' why=none_ready hp 100% ahead 0% ready 0
+   rows of the last 10 s: 1083.7 external_wait by Menvarpa why=own_defensive need=deadly projected_pct=-23.869176864624023
+== pb 103.3 s FIRST Mireldapb Subtlety | killer Keen-Eyed Striker 241816 | spell Razor Dive 1238439 | max health 910480 | to healer 92 yd | to tank 99 yd
+   last 6 s (hits, health removed, absorbed): Keen-Eyed Striker Razor Dive 1238439 x7 1114995 a8158
+   health % over the last 6 s: 765144 763334 626731 448087 272123 85540
+   Forbearance: none
+   last own defensive: Feint 1966 at 93.4 s (10 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Feint 1966 READY, Cloak of Shadows 31224 105574 ms, Evasion 5277 58228 ms
+   externals: Mabredapb Blessing of Sacrifice READY, Mabredapb Blessing of Protection 209843 ms, Mabredapb Lay on Hands READY
+   last defensive_hold 93.4 s: held='' why=press hp 90% ahead 120% ready 1
+   rows of the last 10 s: 93.4 defensive_order by Mireldapb spell=1966 | 93.3 external_wait by Mireldapb why=kept_for_window need=deadly projected_pct=-8.763245582580566 | 96.4 external_wait by Mireldapb why=kept_for_window need=deadly projected_pct=8.768719673156738
+== pb 226.6 s FIRST Mogrunpb Elemental | killer Earthwhisper Tender 241814 | spell Earth Bolt 1241214 | max health 731248 | to healer 29 yd | to tank 30 yd
+   last 6 s (hits, health removed, absorbed): Earthwhisper Tender Earth Bolt 1241214 x3 1130869 a119265
+   health % over the last 6 s: 682451 703907 304286 698710 729036 731248
+   Forbearance: none
+   last own defensive: Astral Shift 108271 at 207.8 s (19 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Astral Shift 108271 71202 ms
+   externals: Mabredapb Blessing of Sacrifice READY, Mabredapb Blessing of Protection 86551 ms, Mabredapb Lay on Hands READY
+   last defensive_hold 207.8 s: held='' why=press hp 100% ahead 64% ready 1
+   rows of the last 10 s: 219.5 external_wait by Mogrunpb why=kept_for_window need=deadly projected_pct=-9.214909553527832
+== pe 484.2 s FIRST Mogrunpe Elemental | killer The Hoardmonger 241812 | spell Hearty Bellow 1235125 | max health 1041480 | to healer 51 yd | to tank 16 yd
+   last 6 s (hits, health removed, absorbed): The Hoardmonger Hearty Bellow 1235125 x7 1543747 a7316; The Hoardmonger Toxic Spores 1234846 x1 93332 a1963
+   health % over the last 6 s: 832764 693633 461170 324651 185520 115130
+   Forbearance: none
+   last own defensive: Astral Shift 108271 at 396.5 s (88 s before)
+   last external on it: Blessing of Sacrifice at 356.5 s (128 s before)
+   own [spell, ready in ms]: Astral Shift 108271 2287 ms, Earth Elemental 198103 180000 ms
+   externals: Mabredape Blessing of Sacrifice READY, Mabredape Blessing of Protection 97238 ms, Mabredape Lay on Hands READY
+   rows of the last 10 s: 476.6 external_wait by Mogrunpe why=kept_for_window need=deadly projected_pct=3.3840274810791016 | 476.8 external_wait by Mogrunpe why=caster_falls need=deadly projected_pct=3.3840274810791016 | 478.3 external_wait by Mogrunpe why=kept_for_window need=asked projected_pct=65.871826171875
+== pe 1050.2 s FIRST Mabredape Holy | killer Sentinel of Winter 244100 | spell Raging Squall 1235635 | max health 963560 | to healer - | to tank 13 yd
+   last 6 s (hits, health removed, absorbed): Sentinel of Winter Raging Squall 1235635 x1 866500 a362290
+   health % over the last 6 s: 846498 846498 846498 846498 846498 846498
+   Forbearance: none
+   last own defensive: Divine Protection 498 at 1024.1 s (26 s before)
+   last external on it: Lay on Hands at 19.8 s (1030 s before)
+   own [spell, ready in ms]: Divine Protection 498 15965 ms, Divine Shield 642 READY
+   externals: 
+   rows of the last 10 s: 1042.7 external_wait by Mabredape why=own_defensive need=deadly projected_pct=-15.239761352539062
+== pg 808.6 s FIRST Mogrunpg Elemental | killer Avatar of Determination 241869 | spell Glacial Tomb 1241464 | max health 1041480 | to healer 28 yd | to tank 31 yd
+   last 6 s (hits, health removed, absorbed): Avatar of Determination Pulverize 1240280 x1 369187 a248482; Avatar of Determination Glacial Tomb 1241464 x3 238275 a60910; The Winter Squall Harsh Winds 1252825 x3 195932 a40273; Terra Rumbler Rumbling Ward 1296519 x3 116611 a64558
+   health % over the last 6 s: 399085 399085 835088 835088 292787 214052
+   Forbearance: none
+   last own defensive: Astral Shift 108271 at 804.3 s (4 s before)
+   last external on it: Blessing of Sacrifice at 466.6 s (342 s before)
+   own [spell, ready in ms]: Astral Shift 108271 85091 ms
+   externals: Mabredapg Blessing of Sacrifice READY, Mabredapg Blessing of Protection 33628 ms, Mabredapg Lay on Hands READY
+   last defensive_hold 800.8 s: held='' why=press hp 65% ahead 129% ready 1
+   rows of the last 10 s: 798.8 cast_refused by Mogrunpg spell=188196 result=unmapped result | 801.5 cast_refused by Mogrunpg spell=188443 result=unmapped result | 801.5 cast_refused by Mogrunpg spell=188196 result=unmapped result | 806.5 cast_refused by Mogrunpg spell=188443 result=unmapped result | 806.5 cast_refused by Mogrunpg spell=51505 result=unmapped result | 806.5 cast_refused by Mogrunpg spell=188196 result=unmapped result | 806.9 cast_refused by Mogrunpg spell=470411 (-> 470057) result=unmapped result | 800.7 external_wait by Mogrunpg why=caster_falls need=deadly projected_pct=-57.308616638183594
+== pk 782.7 s FIRST Mireldapk Subtlety | killer Avatar of Determination 241869 | spell Glacial Tomb 1241464 | max health 909140 | to healer 27 yd | to tank 33 yd
+   last 6 s (hits, health removed, absorbed): Avatar of Determination Glacial Tomb 1241464 x4 492291 a34217; The Winter Squall Harsh Winds 1252825 x4 419245 a1459; Terra Rumbler Rumbling Ward 1296519 x3 152232 a2194
+   health % over the last 6 s: 174060 754724 528793 383562 142883 98514
+   Forbearance: none
+   last own defensive: Evasion 5277 at 772.0 s (11 s before)
+   last external on it: Lay on Hands at 716.7 s (66 s before)
+   own [spell, ready in ms]: Feint 1966 14780 ms, Cloak of Shadows 31224 38641 ms, Evasion 5277 109314 ms
+   externals: Mabredapk Blessing of Sacrifice READY, Mabredapk Blessing of Protection 141899 ms, Mabredapk Lay on Hands 246177 ms
+   last defensive_hold 775.1 s: held='' why=none_ready hp 26% ahead 26% ready 0
+   rows of the last 10 s: none
+== pm 186.5 s FIRST Mogrunpm Elemental | killer Keen-Eyed Striker 241816 | spell Razor Dive 1238439 | max health 1042240 | to healer 19 yd | to tank 27 yd
+   last 6 s (hits, health removed, absorbed): Keen-Eyed Striker Razor Dive 1238439 x7 1113336 a33357; Spirit of Hunger Feast of Misery 1238725 x2 299356 a0
+   health % over the last 6 s: 540292 225592 99822 381900 208783 130351
+   Forbearance: none
+   last own defensive: Astral Shift 108271 at 125.8 s (61 s before)
+   last external on it: Blessing of Sacrifice at 152.2 s (34 s before)
+   own [spell, ready in ms]: Astral Shift 108271 29273 ms
+   externals: Mabredapm Blessing of Sacrifice 85617 ms, Mabredapm Blessing of Protection 131055 ms, Mabredapm Lay on Hands 190604 ms
+   rows of the last 10 s: 177.8 external_wait by Mogrunpm why=heal need=deadly projected_pct=-2.787753105163574

@@ -1,0 +1,21 @@
+# vn against vj
+keys 14 | without a death 8 | timed 14 | wiped 0 | deaths 8 | without a death outside 530-630 s 8 | median finished 1728 s of 14
+keys 14 | without a death 6 | timed 9 | wiped 5 | deaths 35 | without a death outside 530-630 s 9 | median finished 1752 s of 13
+without a death p 0.706
+timed p 0.041
+wiped p 0.041
+without a death outside the span p 1.0
+# vn against ux
+keys 14 | without a death 8 | timed 14 | wiped 0 | deaths 8 | without a death outside 530-630 s 8 | median finished 1728 s of 14
+keys 14 | without a death 7 | timed 13 | wiped 1 | deaths 15 | without a death outside 530-630 s 8 | median finished 1725 s of 13
+without a death p 1.0
+timed p 1.0
+wiped p 1.0
+without a death outside the span p 1.0
+# vn against uq
+keys 14 | without a death 8 | timed 14 | wiped 0 | deaths 8 | without a death outside 530-630 s 8 | median finished 1728 s of 14
+keys 8 | without a death 5 | timed 8 | wiped 0 | deaths 3 | without a death outside 530-630 s 5 | median finished 1692 s of 8
+without a death p 1.0
+timed p 1.0
+wiped p 1.0
+without a death outside the span p 1.0

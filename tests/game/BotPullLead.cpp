@@ -62,23 +62,53 @@ TEST_CASE("Pull lead: the wait ends with the healer near, with its time, or with
     CHECK(Waits(view));
     view.PullerPct = 35.0f;
     CHECK_FALSE(Waits(view));
-    // healed up, it goes on
+    // healed up, it stands only until the healer is well inside its reach again
     view.PullerPct = HEALTHY_PCT;
+    CHECK(Waits(view));
+    view.HealerYd = HEALTHY_CLOSED_YD;
     CHECK_FALSE(Waits(view));
 }
 
-TEST_CASE("Pull lead: a puller in good health draws on whatever its lead", "[botpulllead]")
+TEST_CASE("Pull lead: a puller in good health stands once its healer falls out of reach", "[botpulllead]")
 {
-    for (float healerYd : { 30.0f, 49.0f, 60.0f, 89.0f })
-        for (float apart : { -7.0f, 0.0f, 19.0f })
-            for (bool hurt : { false, true })
-            {
-                View view{ .Healer = true, .HealerYd = healerYd, .ApartYdS = apart, .Hurt = hurt };
-                CHECK_FALSE(Waits(view));
-                view.PullerPct = HEALTHY_PCT;
-                CHECK_FALSE(Waits(view));
-            }
-    View view{ .Healer = true, .HealerYd = 49.0f, .PullerPct = HEALTHY_PCT - 1.0f };
+    for (bool hurt : { false, true })
+    {
+        View view{ .Healer = true, .HealerYd = 32.0f, .ApartYdS = 9.0f, .Hurt = hurt };
+        CHECK_FALSE(Waits(view));
+        view.HealerYd = 34.0f;
+        CHECK(Waits(view));
+        view.ApartYdS = 0.0f;
+        CHECK_FALSE(Waits(view));
+        view.HealerYd = 43.0f;
+        CHECK(Waits(view));
+        // not where a patrol comes by
+        view.Noticed = true;
+        CHECK_FALSE(Waits(view));
+        view.Noticed = false;
+        // nor for a healer that is ahead of it on the way back
+        view.HealerAhead = true;
+        CHECK_FALSE(Waits(view));
+    }
+}
+
+TEST_CASE("Pull lead: the puller stands for as long as a patrol holds its healer's way", "[botpulllead]")
+{
+    View view{ .Healer = true, .HealerYd = 37.0f, .Held = true };
+    CHECK(Waits(view));
+    view.HealerYd = 35.0f;
+    CHECK_FALSE(Waits(view));
+    view.Waiting = true;
+    view.HealerYd = 28.0f;
+    view.WaitMs = WAIT_MS + 1000;
+    CHECK(Waits(view));
+    view.WaitMs = HELD_WAIT_MS;
+    CHECK_FALSE(Waits(view));
+    // The way is free: the healer closes up within the time of any other wait.
+    view.Held = false;
+    view.HealerYd = 40.0f;
+    view.WaitMs = WAIT_MS;
+    CHECK_FALSE(Waits(view));
+    view.WaitMs = 2000;
     CHECK(Waits(view));
 }
 

@@ -208,11 +208,40 @@ namespace BotGateRules
     /// fight ends before it is there (\a fightLasts: a pack is drawn or carried on).
     constexpr bool PeaceFor(bool needsPeace, bool inCombat, bool fightLasts) { return !needsPeace || !inCombat || !fightLasts; }
 
+    /// Whether a member's fight lasts beyond its walk to a use: a pack is drawn, held or woken (\a packComes) and the member fights more than the last
+    /// creatures of the pack before (\a fightsMore, `BotPrepOrders::FightsForErrand`), which die meanwhile.
+    constexpr bool FightLasts(bool packComes, bool fightsMore) { return packComes && fightsMore; }
+    /// Whether the puller itself uses a spawn: one whose click is refused in combat only where no damage dealer lives (\a dealers), or none came for it
+    /// in PULLER_WAITS_MS. It draws the next pack while a member stands there.
+    inline constexpr uint32 PULLER_WAITS_MS = 20000;
+    constexpr bool PullerUses(bool needsPeace, uint32 dealers, uint32 waitedMs) { return !needsPeace || !dealers || waitedMs >= PULLER_WAITS_MS; }
+
     /// How near its spawn a member clicks on its walk: inside the click's own range (\a rangeYd, 0: none), \a arriveYd at most.
     constexpr float ClickWithin(float rangeYd, float arriveYd, float spareYd)
     {
         return rangeYd > spareYd && rangeYd - spareYd < arriveYd ? rangeYd - spareYd : arriveYd;
     }
+
+    /// How far off its spawn a member clicks that stands beside lasting ground under it: as far as a player may click (\a interactYd) and the click's
+    /// own range (\a rangeYd, 0: none) reach, less \a spareYd.
+    constexpr float CoveredReach(float interactYd, float rangeYd) { return rangeYd > 0.0f && rangeYd < interactYd ? rangeYd : interactYd; }
+
+    /// Whether the healer spends what is gathered while the puller fights: the pack carried into the gate's boss stands (\a carries, not \a drawing)
+    /// and the member worst off has \a worstPct of its health. A healer on its way already (\a was) turns back later than one is sent.
+    inline constexpr float HEALER_SPENDS_PCT = 75.0f;
+    inline constexpr float HEALER_STAYS_PCT = 50.0f;
+    constexpr bool HealerSpends(bool carries, bool drawing, float worstPct, bool was)
+    {
+        return carries && !drawing && worstPct >= (was ? HEALER_STAYS_PCT : HEALER_SPENDS_PCT);
+    }
+
+    /// How many members more than wanted are sent to gathering spawns: one, when a use under way needs peace (\a peaceOpen), nothing else is
+    /// \a wanted and no spawn usable in combat is left (\a inCombat). Once the next pack holds the party a broken use could not be repeated.
+    constexpr uint32 Reserve(uint32 wanted, uint32 peaceOpen, uint32 inCombat) { return !wanted && peaceOpen == 1 && !inCombat ? 1 : 0; }
+
+    /// Whether the pack carried into the gate's boss is left alone again before it is drawn (\a drawn): what is still to be gathered no longer
+    /// needs it drawn (\a gathers, `GathersPack`), because a use that needs peace was broken off.
+    constexpr bool LeavesPack(bool opening, bool drawn, bool gathers) { return opening && !drawn && !gathers; }
 
     /// A drawn creature strikes who stands this near the way it is drawn along.
     constexpr float DRAWN_PAST_YD = 15.0f;

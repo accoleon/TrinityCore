@@ -728,9 +728,8 @@ namespace
                 {
                     index = tankOrder->Shelter.Index;
                     via = "tank";
-                    // What its walk there wakes was weighed when the shelter was chosen for both; past creatures the party left behind
-                    // everybody goes the tank's way, which draws what stands on it.
-                    if (party.SharedIndex == index && (isHealer || PastCreatures(bot, run, state)))
+                    // What the walk there wakes was weighed when the shelter was chosen for the tank and the healer: the party fights it together.
+                    if (BotShelterPlan::PartysShelter(index, party.SharedIndex))
                         idle = {};
                 }
             }
@@ -742,7 +741,9 @@ namespace
             if (shared != index || shared < 0)
                 ShelterRow("shared", bot, run, state).Str("result", shared >= 0 ? "one" : "none").Int("index", shared).Int("stands_in", index)
                     .UInt("tank_ms", chosen.TankMs).UInt("healer_ms", chosen.HealerMs).UInt("draws", chosen.Draws).UInt("apart", chosen.Apart).Emit();
-            party.SharedIndex = shared;
+            // The healer's shelter the tank went to stays the party's.
+            if (shared >= 0 || party.SharedIndex != index)
+                party.SharedIndex = shared;
             // What the walks there wake was weighed for both.
             if (shared >= 0)
                 idle = {};
@@ -782,6 +783,7 @@ namespace
                         index = healers;
                         yd = walkYd;
                         via = "healer";
+                        party.SharedIndex = index;
                         // What its walk there wakes comes to the healer and the party.
                         idle = {};
                     }
@@ -1062,20 +1064,25 @@ namespace
         party.Edge = state.edge;
 
         // The party's lead: how long before the hazard it starts for its shelter, from the tank's walk to the nearest one,
-        // re-measured in the calm. In a recovery the members are apart, so the longest walk of any of them sets it.
+        // re-measured in the calm. In a recovery the members are apart, and a tank without a shelter goes to the healer's: the longest walk of any member sets it.
         if (state.phase == BotShelterState::Phase::Calm && !party.Seek
             && (!party.LeadEvalMs || getMSTimeDiff(party.LeadEvalMs, now) >= EVAL_MS))
         {
             std::vector<uint32> walks;
             bool measured = false;
+            bool tankFinds = false;
             for (Player* const member : members)
             {
-                if ((member != tank && !run.Recovery.Active) || !state.Reaches(member->GetAreaId(), *member))
+                bool const fights = !tank || tank->IsInCombat() || !tank->getAttackers().empty();
+                if ((member != tank && !BotShelterPlan::MeasuresAll(run.Recovery.Active, fights, tankFinds)) || !state.Reaches(member->GetAreaId(), *member))
                     continue;
                 measured = true;
                 float yd = 0.0f;
-                if (ShelterAt(state.shelters, member->GetPositionX(), member->GetPositionY(), INSIDE_MARGIN_YD) < 0
-                    && NearestByPath(member, state, IdleOf(member, run), [](BotShelterEllipse const&) { return true; }, yd) >= 0)
+                bool const inside = ShelterAt(state.shelters, member->GetPositionX(), member->GetPositionY(), INSIDE_MARGIN_YD) >= 0;
+                bool const finds = inside || NearestByPath(member, state, IdleOf(member, run), [](BotShelterEllipse const&) { return true; }, yd) >= 0;
+                if (member == tank)
+                    tankFinds = finds;
+                if (finds && !inside)
                     walks.push_back(WalkMs(member, yd));
             }
             // The tank and the healer end in one shelter: the longer walk of the two to it sets the start.

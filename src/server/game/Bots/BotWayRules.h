@@ -84,18 +84,20 @@ namespace BotWayRules
         }
     };
 
-    /// How long a tank at \a healthPct lasts without its healer when it lost \a lostPct of its health in the last \a lostSec.
+    /// How long a member at \a healthPct lasts without its healer when it lost \a lostPct of its health in the last \a lostSec.
     constexpr float LastsSec(float healthPct, float lostPct, float lostSec)
     {
         return lostPct > 0.0f ? healthPct * lostSec / lostPct : std::numeric_limits<float>::max();
     }
 
-    /// Whether a member goes on through a patrol's reach instead of waiting for it: the healer of a tank that fights (\a tankFights) farther off
-    /// (\a tankYd) than a heal reaches (\a healYd), when the tank falls (\a tankLastsSec) before the healer that lets the patrol go by reaches
-    /// it (\a reachSec). The patrol comes with it to the tank, so a tank that lives through the wait is better off with the wait.
-    constexpr bool PassesPatrol(bool healer, bool tankFights, float tankYd, float healYd, float tankLastsSec, float reachSec)
+    /// Whether the healer goes on through a patrol's reach instead of waiting for it: a member that fights (\a fights) farther off (\a memberYd) than a
+    /// heal reaches (\a healYd), below `PASS_HEALTH_PCT` (\a healthPct), falls (\a lastsSec) before the healer that lets the patrol go by reaches it
+    /// (\a reachSec). The patrol comes with it to the party, which costs more than a wait: a few heavy strikes on a member in good health do not count as its
+    /// fall, since a tank heals itself of them.
+    constexpr float PASS_HEALTH_PCT = 50.0f;
+    constexpr bool PassesPatrol(bool healer, bool fights, float memberYd, float healYd, float healthPct, float lastsSec, float reachSec)
     {
-        return healer && tankFights && tankYd > healYd && tankLastsSec < reachSec;
+        return healer && fights && memberYd > healYd && healthPct < PASS_HEALTH_PCT && lastsSec < reachSec;
     }
 
     /// How long a member that creatures attack stands before a patrol: they strike it standing or walking, and the patrol walks by.

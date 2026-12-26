@@ -108,6 +108,7 @@ namespace BotPullChain
             Position Step;              // the point of its own way it walks to next
             uint32 PullerMs = 0;        // its way to the puller was looked at then; it walks to PullerStep while ToPuller
             bool ToPuller = false;
+            bool ClosesUp = false;      // it stands on its way back to the stand until the healer, or the healer's members, closed up
             uint32 ShortMs = 0;         // its own way to the point behind the puller was looked at then: ShortYd long (negative: it takes the trail)
             float ShortYd = -1.0f;
             Position ShortStep;

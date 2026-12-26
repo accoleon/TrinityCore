@@ -473,6 +473,10 @@ namespace BotShelterPlan
     /// Whether a member leaves the shelter it stands on for the tank's, \a apartYd between their centres (below 0: it stands on none):
     /// the healer and the members it keeps up are out of each other's reach for as long as the hazard runs when the two lie far apart.
     TC_GAME_API bool LeavesForTanks(float apartYd);
+    /// Whether shelter \a index is the one the tank and the healer end in together (\a sharedIndex; -1: none is): chosen for both, or the healer's that the
+    /// tank goes to. A damage dealer goes there past the
+    /// same creatures: alone in another one it is out of the healer's reach until the hazard is over.
+    constexpr bool PartysShelter(int32 index, int32 sharedIndex) { return index >= 0 && index == sharedIndex; }
     /// Whether the members stay with a tank that has no shelter: it fights, or the party has creatures behind it that it passed. A member that goes for a
     /// shelter of its own then meets, alone, what the party passed or what lies ahead.
     constexpr bool HoldsParty(bool tankFights, bool passedCreatures) { return tankFights || passedCreatures; }
@@ -551,15 +555,20 @@ namespace BotShelterPlan
 
     /// Whether a tank with no shelter that serves the healer too goes to the healer's own: nothing fights it (\a fights), so no pack holds it where it
     /// stands, and the shelter nearest to it lies out of heal reach of the healer's (\a apartYd between the two; below 0: it has none), past creatures
-    /// that would be fought there without a heal. Its walk of \a walkMs is the one a shared shelter allows.
+    /// that would be fought there without a heal. Its walk of \a walkMs is the one a shared shelter allows; one with no shelter goes later too, as long as
+    /// the walk leaves it no longer than `FOLLOW_EXPOSED_MS` in the hazard: where it stands it bears all of it, out of the healer's reach.
+    constexpr uint32 FOLLOW_EXPOSED_MS = 8000;
     constexpr bool TankJoinsHealer(bool fights, float apartYd, uint32 walkMs, uint32 untilHazardMs)
     {
-        return !fights && (apartYd < 0.0f || apartYd > HEAL_APART_YD) && InSharedTime(walkMs, untilHazardMs);
+        return !fights && (apartYd < 0.0f ? walkMs <= untilHazardMs + FOLLOW_EXPOSED_MS : apartYd > HEAL_APART_YD && InSharedTime(walkMs, untilHazardMs));
     }
+
+    /// Whose walks set how long before the hazard the seek starts: the tank's, and every member's while the party looks for each other (\a recovering) or its
+    /// tank fights nothing (\a tankFights) and finds no shelter (\a tankFinds) that wakes no creature. It goes to the healer's then, and the walk there is the party's.
+    constexpr bool MeasuresAll(bool recovering, bool tankFights, bool tankFinds) { return recovering || (!tankFights && !tankFinds); }
 
     /// Whether the healer outside the hazard's reach follows the tank in although the hazard is near or on: where the tank shelters
     /// (\a apartYd from the healer's place) lies out of its reach, and its walk of \a walkMs leaves it no longer than `FOLLOW_EXPOSED_MS` in the hazard.
-    constexpr uint32 FOLLOW_EXPOSED_MS = 8000;
     constexpr float FOLLOW_HEALTH_PCT = 80.0f;
     constexpr bool FollowsIn(float apartYd, uint32 walkMs, uint32 untilHazardMs, float healthPct)
     {

@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotCarryOrders.h"
 #include "BotCrossOrders.h"
 #include "BotPrepOrders.h"
 #include "BotShelterOrders.h"
@@ -188,8 +189,10 @@ bool BotPrepOrders::PartyGathered(BotInstanceController& controller, Player* bot
         // keyed run's pull only for one that is neither beside the puller nor ahead of it on the way to the pull.
         if (member->IsAlive() && run.Gates.Away.count(member->GetGUID())
             && !BotDungeonPrepRules::PullWaitsForFetcher(run.PullRoute.KeyLevel != 0, !walk, bot->GetExactDist2d(member), BotDungeonPrepRules::FETCH_YARDS,
-                pull && BotDungeonPrepRules::AheadToPull(!sBotRotationMgr->IsPartyHealer(member), member->IsInCombat(), member->GetExactDist2d(pull),
-                    bot->GetExactDist2d(pull), GatherRadiusFor(bot))))
+                pull && (BotDungeonPrepRules::AheadToPull(!sBotRotationMgr->IsPartyHealer(member), member->IsInCombat(), member->GetExactDist2d(pull),
+                    bot->GetExactDist2d(pull), GatherRadiusFor(bot))
+                    || BotDungeonPrepRules::DrawnWithoutFetcher(!sBotRotationMgr->IsPartyHealer(member), member->IsInCombat(),
+                        run.Carry.Opening.count(BotCarryOrders::IntoOf(run, pull)) != 0))))
             continue;
 
         // The walk's question - a living bot member that stands somewhere. A member on the floor, a real

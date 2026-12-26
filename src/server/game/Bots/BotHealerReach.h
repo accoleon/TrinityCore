@@ -187,6 +187,19 @@ namespace BotHealerReach
         return nearest;
     }
 
+    /// Whether a member on its way back to a gather's stand stops until another has closed up: a damage dealer for the healer, the healer for the
+    /// puller and the members that fight. It is nearer the stand (\a ownStandYd) than the other (\a otherStandYd) and so far from it (\a apartYd) that no
+    /// heal passes between them a few yards on; \a waiting: it stands so already. One farther than `GO_SPAN_YD` is not on that way.
+    constexpr float RESUME_YD = 5.0f;
+    inline bool WaitsOnWayBack(float apartYd, float ownStandYd, float otherStandYd, float healRange, bool waiting)
+    {
+        return ownStandYd < otherStandYd && apartYd <= GO_SPAN_YD && apartYd > KeepYd(healRange) - (waiting ? RESUME_YD : 0.0f);
+    }
+
+    /// Whether such a stop is looked at: the member fights (\a fights), draws no creature of its own (\a draws), and the puller does not stand with the pack yet
+    /// (\a stands). A pack carried to a boss's floor is no exception: nobody is healed on the way there either, and the puller waits for the members only once it stands.
+    constexpr bool MayWaitOnWayBack(bool fights, bool draws, bool stands) { return fights && !draws && !stands; }
+
     /// A heal this near its end is finished in a hazard, for a member below this health, by a healer that stands above its own.
     constexpr int32 FINISH_HEAL_MS = 1000;
     constexpr float FINISH_HEAL_PCT = 60.0f;

@@ -1147,6 +1147,21 @@ TEST_CASE("BotShelterPlan: a tank that fights nothing goes to the healer's shelt
     CHECK_FALSE(TankJoinsHealer(false, 25.0f, 9000, 12000));
     CHECK_FALSE(TankJoinsHealer(true, 130.0f, 9000, 12000));
     CHECK_FALSE(TankJoinsHealer(false, 130.0f, 17000, 12000));
+    // With no shelter of its own it goes with the healer through the hazard's first seconds; alone it would bear all of it.
+    CHECK(TankJoinsHealer(false, -1.0f, 13800, 6000));
+    CHECK_FALSE(TankJoinsHealer(false, 130.0f, 13800, 6000));
+    CHECK_FALSE(TankJoinsHealer(false, -1.0f, 14001, 6000));
+    CHECK_FALSE(TankJoinsHealer(true, -1.0f, 13800, 6000));
+}
+
+TEST_CASE("BotShelterPlan: the healer's walk sets the start when the tank finds no shelter", "[bots][shelter]")
+{
+    using BotShelterPlan::MeasuresAll;
+    CHECK(MeasuresAll(false, false, false));
+    // The tank's own walk does once it finds one; a tank that fights holds the party where it is.
+    CHECK_FALSE(MeasuresAll(false, false, true));
+    CHECK_FALSE(MeasuresAll(false, true, false));
+    CHECK(MeasuresAll(true, true, true));
 }
 
 TEST_CASE("BotShelterPlan: a puller that has drawn nothing goes into the shelter with its party", "[bots][shelter]")
@@ -1248,4 +1263,11 @@ TEST_CASE("BotShelterPlan: a shelter behind passed creatures is none", "[bots][s
     idle.Left.push_back(shape);
     REQUIRE(Draws(idle, { 0.0f, -80.0f }, { { 0.0f, 0.0f }, { 0.0f, -80.0f } }) == 2);
     REQUIRE(Draws(idle, { 0.0f, 60.0f }, { { 0.0f, 0.0f }, { 0.0f, 60.0f } }) == 0);
+}
+
+TEST_CASE("Shelter plan: a damage dealer goes to the shelter chosen for tank and healer", "[botshelterplan]")
+{
+    CHECK(BotShelterPlan::PartysShelter(10, 10));
+    CHECK_FALSE(BotShelterPlan::PartysShelter(2, 10));
+    CHECK_FALSE(BotShelterPlan::PartysShelter(-1, -1));
 }

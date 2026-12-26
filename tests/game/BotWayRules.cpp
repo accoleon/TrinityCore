@@ -595,16 +595,21 @@ TEST_CASE("BotWayRules: a creature runs after a walker, not straight to where th
     CHECK(straight.back().X > 35.0f);
 }
 
-TEST_CASE("Way: the healer of a tank that fights out of its reach goes on through a patrol", "[botway]")
+TEST_CASE("Way: the healer of a member that falls out of its reach goes on through a patrol", "[botway]")
 {
-    CHECK(PassesPatrol(true, true, 81.0f, 40.0f, 5.0f, 12.0f));
-    CHECK_FALSE(PassesPatrol(true, true, 39.0f, 40.0f, 5.0f, 12.0f));
-    CHECK_FALSE(PassesPatrol(true, false, 81.0f, 40.0f, 5.0f, 12.0f));
-    CHECK_FALSE(PassesPatrol(false, true, 81.0f, 40.0f, 5.0f, 12.0f));
-    // The tank lives through the wait.
-    CHECK_FALSE(PassesPatrol(true, true, 81.0f, 40.0f, 30.0f, 12.0f));
+    CHECK(PassesPatrol(true, true, 81.0f, 40.0f, 30.0f, 5.0f, 12.0f));
+    CHECK_FALSE(PassesPatrol(true, true, 39.0f, 40.0f, 30.0f, 5.0f, 12.0f));
+    CHECK_FALSE(PassesPatrol(true, false, 81.0f, 40.0f, 30.0f, 5.0f, 12.0f));
+    CHECK_FALSE(PassesPatrol(false, true, 81.0f, 40.0f, 30.0f, 5.0f, 12.0f));
+    // The member lives through the wait.
+    CHECK_FALSE(PassesPatrol(true, true, 81.0f, 40.0f, 30.0f, 30.0f, 12.0f));
     CHECK(LastsSec(60.0f, 30.0f, 3.0f) == Catch::Approx(6.0f));
     CHECK(LastsSec(5.0f, 0.0f, 3.0f) > 1000.0f);
+    // A tank in full health and a damage dealer that loses half of its own in six seconds.
+    CHECK_FALSE(PassesPatrol(true, true, 74.0f, 40.0f, 100.0f, LastsSec(100.0f, 10.0f, 6.0f), 12.0f));
+    CHECK(PassesPatrol(true, true, 74.0f, 40.0f, 45.0f, LastsSec(45.0f, 50.0f, 6.0f), 12.0f));
+    // One struck hard in good health is not falling: the patrol the healer would bring along is worse than the wait.
+    CHECK_FALSE(PassesPatrol(true, true, 74.0f, 40.0f, 75.0f, LastsSec(75.0f, 50.0f, 6.0f), 12.0f));
 }
 
 TEST_CASE("Way: a member goes on past the point of the trail that lies in a creature's reach", "[botway]")

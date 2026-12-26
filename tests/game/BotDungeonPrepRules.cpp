@@ -563,6 +563,11 @@ TEST_CASE("BotDungeonPrepRules: a boon away from the puller is fetched by one me
     REQUIRE_FALSE(AheadToPull(true, false, 20.0f, 228.0f, 30.0f));      // beside the pack, alone
     REQUIRE_FALSE(AheadToPull(false, false, 90.0f, 228.0f, 30.0f));     // the healer goes with the tank
     REQUIRE_FALSE(AheadToPull(true, true, 90.0f, 228.0f, 30.0f));       // it fights
+    // The pack carried into the boss whose gate the member is away for is drawn without it.
+    REQUIRE(DrawnWithoutFetcher(true, false, true));
+    REQUIRE_FALSE(DrawnWithoutFetcher(false, false, true));     // the healer
+    REQUIRE_FALSE(DrawnWithoutFetcher(true, true, true));       // it fights
+    REQUIRE_FALSE(DrawnWithoutFetcher(true, false, false));     // any other pull
 }
 
 TEST_CASE("BotDungeonPrepRules: a waypoint is behind a puller nearer the next one than the leg is long", "[bots][dungeonprep]")

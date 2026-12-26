@@ -22,8 +22,9 @@
 #include <algorithm>
 
 /// How far the puller of a gather goes ahead of its party's healer, on plain values (`BotPullApproachOrders::WaitsForHealer`). A puller in good health
-/// draws on whatever its lead: the healer closes up at the stand. One that
-/// is hurt stands with what it drew until the healer has closed up.
+/// draws on until its healer falls out of heal reach, and stands with what it drew until that is near again. One that
+/// is hurt keeps a shorter lead once a member is hurt too, and stands until the healer has closed up. A healer whose way a patrol
+/// holds comes no nearer by the puller's drawing on: the puller stands for as long as the way is held.
 namespace BotPullLead
 {
     /// The lead is weighed where the two will be this much later: the healer at the speed it walks now, the puller at its own.
@@ -48,6 +49,15 @@ namespace BotPullLead
     constexpr float HEALTHY_PCT = 60.0f;
     /// Below this one it does not stand on the way either: the stand has its defensives and the party.
     constexpr float PULLER_PCT = 40.0f;
+    /// The lead of a puller in good health: with more the healer reaches neither it nor the members beside it. The wait ends within
+    /// `HEALTHY_CLOSED_YD`, so that it costs the draw a second or two.
+    constexpr float LEAD_HEALTHY_YD = 42.0f;
+    constexpr float HEALTHY_CLOSED_YD = 33.0f;
+    /// A healer whose way is held may be this far, and the wait for it lasts this long: a pack brought to the stand without the healer and the members
+    /// held with it is not fought there either.
+    constexpr float LEAD_HELD_YD = 36.0f;
+    constexpr uint32 HELD_WAIT_MS = 15000;
+    constexpr uint32 HELD_WAITS_MS = 20000;
     /// The puller spends no speed spell on its draw with its healer farther behind.
     constexpr float SPEED_YD = 32.0f;
 
@@ -57,8 +67,11 @@ namespace BotPullLead
         bool Waiting = false;
         float HealerYd = 0.0f;
         float ApartYdS = 0.0f;      // how fast the two part (below 0: the healer closes up)
+        bool Held = false;          // a patrol holds the healer's way to the puller
+        bool Noticed = false;       // a creature nobody has pulled comes to notice the puller where it is
         bool Hurt = false;          // the healer, or a member behind the puller, is hurt or dies of its auras
         float PullerPct = 100.0f;
+        bool HealerAhead = false;   // the healer is nearer the stand the puller walks to: it stops for the puller (`BotHealerReach::WaitsOnWayBack`)
         float StandYd = -1.0f;      // what is left of the walk to the stand; below 0: a creature is still to be drawn
         uint32 WaitMs = 0;          // this wait
         uint32 WaitsMs = 0;         // the gather's waits before it
@@ -67,16 +80,21 @@ namespace BotPullLead
 
     constexpr bool Waits(View const& view)
     {
-        if (!view.Healer || view.HealerYd > FAR_YD || view.PullerPct < PULLER_PCT || view.PullerPct >= HEALTHY_PCT)
+        if (!view.Healer || view.HealerAhead || view.HealerYd > FAR_YD || view.PullerPct < PULLER_PCT)
             return false;
+        bool const healthy = view.PullerPct >= HEALTHY_PCT;
+        uint32 const waitMs = view.Held ? HELD_WAIT_MS : WAIT_MS, waitsMs = view.Held ? HELD_WAITS_MS : WAITS_MS;
         if (view.Waiting)
-            return view.HealerYd > CLOSED_YD && view.WaitMs < WAIT_MS && view.WaitsMs + view.WaitMs < WAITS_MS;
-        if (view.HealerYd <= BEGIN_YD || view.WaitsMs >= WAITS_MS || (view.SinceMs && view.SinceMs < AGAIN_MS))
+            return (view.Held || view.HealerYd > (healthy ? HEALTHY_CLOSED_YD : CLOSED_YD)) && view.WaitMs < waitMs && view.WaitsMs + view.WaitMs < waitsMs;
+        if (view.HealerYd <= BEGIN_YD || view.WaitsMs >= waitsMs || (view.SinceMs && view.SinceMs < AGAIN_MS))
             return false;
         // The rest of a short walk to the stand is walked: the healer comes there.
         if (view.StandYd >= 0.0f && view.StandYd < CLOSED_YD)
             return false;
-        return view.HealerYd + std::max(0.0f, view.ApartYdS) * AHEAD_SEC > (view.Hurt ? LEAD_HURT_YD : LEAD_YD);
+        if ((view.Held || healthy) && view.Noticed)
+            return false;
+        float const leadYd = view.Held ? LEAD_HELD_YD : healthy ? LEAD_HEALTHY_YD : view.Hurt ? LEAD_HURT_YD : LEAD_YD;
+        return view.HealerYd + std::max(0.0f, view.ApartYdS) * AHEAD_SEC > leadYd;
     }
 
     /// \a back: on the way back to the stand, where the healer is.

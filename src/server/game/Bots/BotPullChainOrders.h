@@ -146,6 +146,9 @@ private:
     static bool ToPuller(Player* bot, Run& run);
     /// The same while the puller holds its stand (`BotPullChainRules::GoesToHeldPuller`).
     static bool HeldToPuller(Player* bot, Run& run);
+    /// Whether \a bot stops on its way to the place \a stand of a gather, ahead of its healer or, a healer itself, of those it heals
+    /// (`BotHealerReach::WaitsOnWayBack`).
+    static bool WaitsToCloseUp(Player* bot, Run& run, Position const& stand);
     /// How \a bot gets to a `Party` stand: the yards up the tank's trail and whether that leads nearer (`BotPullChainRules::TrailLeads`);
     /// its own way is looked at again when due (`State::MemberWay`).
     static void WayToStand(Player* bot, Run& run, float& trailYd, bool& trailLeads);

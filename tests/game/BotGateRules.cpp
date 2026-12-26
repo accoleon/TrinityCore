@@ -696,3 +696,46 @@ TEST_CASE("BotGateRules: what needs peace is given first while the other spawns 
     REQUIRE(ShareOut({ { 0.0f, 0.0f } }, { barrel, pool }, 100.0f, 0.0f, 2, 0, 0.0f)[0].Site == 1);
     REQUIRE(ShareOut({ { 0.0f, 0.0f } }, { barrel, pool }, 100.0f, 0.0f, 1, 0, 0.0f)[0].Site == 0);
 }
+
+TEST_CASE("BotGateRules: beside lasting ground a member clicks no farther off than the click's own range", "[bots][gate]")
+{
+    REQUIRE(CoveredReach(7.9f, 5.0f) == 5.0f);
+    REQUIRE(CoveredReach(7.9f, 10.0f) == 7.9f);
+    REQUIRE(CoveredReach(7.9f, 0.0f) == 7.9f);
+}
+
+TEST_CASE("BotGateRules: the healer spends while the puller holds the carried pack and nobody needs it", "[bots][gate]")
+{
+    REQUIRE(HealerSpends(true, false, 90.0f, false));
+    REQUIRE_FALSE(HealerSpends(true, false, 60.0f, false));
+    REQUIRE(HealerSpends(true, false, 60.0f, true));        // on its way already
+    REQUIRE_FALSE(HealerSpends(true, false, 40.0f, true));
+    REQUIRE_FALSE(HealerSpends(true, true, 100.0f, false)); // the pack is still drawn
+    REQUIRE_FALSE(HealerSpends(false, false, 100.0f, false));
+}
+
+TEST_CASE("BotGateRules: a use that needs peace has a reserve where a pack would keep it from being repeated", "[bots][gate]")
+{
+    REQUIRE(Reserve(0, 1, 0) == 1);
+    REQUIRE(Reserve(0, 1, 1) == 0);     // another spawn is usable in combat
+    REQUIRE(Reserve(0, 2, 0) == 0);     // the reserve is on its way
+    REQUIRE(Reserve(1, 1, 0) == 0);     // one is still to be given anyway
+    REQUIRE(Reserve(0, 0, 0) == 0);
+
+    REQUIRE(LeavesPack(true, false, false));
+    REQUIRE_FALSE(LeavesPack(true, true, false));   // drawn already
+    REQUIRE_FALSE(LeavesPack(true, false, true));
+    REQUIRE_FALSE(LeavesPack(false, false, false));
+}
+
+TEST_CASE("BotGateRules: the last creatures of the pack before keep no member from a use that needs peace", "[bots][gate]")
+{
+    REQUIRE(PeaceFor(true, true, FightLasts(true, false)));         // the next pack is drawn, the member fights what is left of the last
+    REQUIRE_FALSE(PeaceFor(true, true, FightLasts(true, true)));    // the drawn pack holds it
+    REQUIRE(PeaceFor(true, true, FightLasts(false, true)));
+
+    REQUIRE_FALSE(PullerUses(true, 3, 5000));   // a damage dealer goes
+    REQUIRE(PullerUses(true, 3, PULLER_WAITS_MS));
+    REQUIRE(PullerUses(true, 0, 0));
+    REQUIRE(PullerUses(false, 3, 0));
+}

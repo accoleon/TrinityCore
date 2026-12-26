@@ -233,3 +233,24 @@ TEST_CASE("Healer reach: no member walks to a creature that parts it from its pa
     CHECK(PartsFromParty(true, 10.0f, 0.0f, 36.0f, 40.0f, 40.0f));
     CHECK_FALSE(PartsFromParty(true, 10.0f, 0.0f, 35.0f, 40.0f, 40.0f));
 }
+
+TEST_CASE("Healer reach: who runs ahead to a gather's stand stops until the other closed up", "[bothealerreach]")
+{
+    // A damage dealer nearer the stand than its healer.
+    CHECK(WaitsOnWayBack(36.0f, 60.0f, 95.0f, 40.0f, false));
+    CHECK_FALSE(WaitsOnWayBack(34.0f, 60.0f, 93.0f, 40.0f, false));
+    CHECK(WaitsOnWayBack(34.0f, 60.0f, 93.0f, 40.0f, true));
+    CHECK_FALSE(WaitsOnWayBack(30.0f, 60.0f, 89.0f, 40.0f, true));
+    // The one behind goes on, so the two never stand for each other.
+    CHECK_FALSE(WaitsOnWayBack(50.0f, 95.0f, 60.0f, 40.0f, false));
+    // One that is not on this way is not waited for.
+    CHECK_FALSE(WaitsOnWayBack(120.0f, 10.0f, 130.0f, 40.0f, true));
+    // Not only the last yards count: a member far ahead of the healer stops wherever it is.
+    CHECK(WaitsOnWayBack(48.0f, 105.0f, 145.0f, 40.0f, false));
+    using BotHealerReach::MayWaitOnWayBack;
+    CHECK(MayWaitOnWayBack(true, false, false));
+    // The puller stands with the pack: everybody goes to it, or on to the boss's floor, which it waits for.
+    CHECK_FALSE(MayWaitOnWayBack(true, false, true));
+    CHECK_FALSE(MayWaitOnWayBack(true, true, false));
+    CHECK_FALSE(MayWaitOnWayBack(false, false, false));
+}

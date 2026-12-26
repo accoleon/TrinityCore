@@ -769,6 +769,10 @@ namespace BotDungeonPrepRules
         return dealer && !fights && yd <= pullerYd && yd >= clearYd;
     }
 
+    /// Whether the pack carried into a boss is drawn without a member away for that boss's gate: a damage dealer (\a dealer) out of combat. The
+    /// pack is projected without it (`BotGatherCapacity`), and it is brought to where the gathered is spent, the member's own way.
+    constexpr bool DrawnWithoutFetcher(bool dealer, bool fights, bool intoGate) { return dealer && !fights && intoGate; }
+
     /// Whether a puller has walked past the waypoint before the next one: it stands no farther from the next waypoint, as
     /// the crow flies (\a yd) and by its walked path (\a pathYd), than the leg between the two is long (\a legYd; the path
     /// may bend by a quarter of it).

@@ -106,6 +106,13 @@ namespace BotCarryRules
     {
         return attackableInMs && ydPerSec > 0.0f && float(attackableInMs) <= 1000.0f * walkYd / ydPerSec + float(LEAVE_EARLY_MS);
     }
+    /// How long before the puller leaves for its boss the members are asked to its floor: they walk there while it still stands.
+    constexpr unsigned MEMBERS_LEAD_MS = 4000;
+    /// \a attackableInMs as the question for the members sees it.
+    constexpr unsigned WithLead(unsigned attackableInMs, unsigned leadMs)
+    {
+        return !attackableInMs ? 0 : attackableInMs > leadMs ? attackableInMs - leadMs : 1;
+    }
 
     /// A carried creature that casts from afar stands off from its boss, out of the cleave on it, and casts on. The puller brings it
     /// in with a pull (Death Grip): a creature whose body is more than PULL_GAP_YD from the boss's and that has stood still for

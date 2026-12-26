@@ -241,10 +241,10 @@ namespace
 
     /// Whether the \a tank may go to \a boss: it can pull it now, or the boss is attackable by the time it is there.
     template <typename Run>
-    bool BossTaken(Player* tank, Run& run, Creature* boss)
+    bool BossTaken(Player* tank, Run& run, Creature* boss, uint32 leadMs = 0)
     {
         return BossPullable(tank, run, boss) || (!BotBossFloorOrders::Begun(run, boss) && !BotCarryOrders::HoldsBoss(run, boss)
-            && BotCarryOrders::LeavesForBoss(tank, run, boss));
+            && BotCarryOrders::LeavesForBoss(tank, run, boss, leadMs));
     }
 
     /// Whether a door that shuts as \a boss is pulled would leave \a tank or a creature of \a fighting outside.
@@ -398,7 +398,7 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
             answer.Yd = tank->GetExactDist2d(candidate);
             return false;
         }
-        bossWhy = left.HealerManaPct < answer.HealerManaNeed ? "boss_healer" : !BossTaken(tank, run, candidate) ? "boss_closed"
+        bossWhy = left.HealerManaPct < answer.HealerManaNeed ? "boss_healer" : !BossTaken(tank, run, candidate, BotCarryRules::MEMBERS_LEAD_MS) ? "boss_closed"
             : DoorParts(tank, candidate, fighting) ? "boss_door" : !BossHolds(controller, tank, run, candidate, fighting, answer.KillSec, &answer.Chance) ? "boss_projection" : "";
         // Asked last: the members go to the boss's floor from the first question on.
         if (!*bossWhy)
@@ -413,6 +413,9 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
                     bossWhy = "boss_floor_none";
                     break;
             }
+        // The members are on their way ahead of the puller, which leaves in its own time.
+        if (!*bossWhy && !BossTaken(tank, run, candidate))
+            bossWhy = "boss_soon";
         // Every creature is inside the boss's door: a member still out is called in.
         if (!*bossWhy && BotBossFloorOrders::AskDoor(tank, run, candidate, getMSTime()) != BotBossFloorRules::Answer::Begins)
             bossWhy = "boss_door_member";
@@ -458,7 +461,7 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
                 continue;
             if (candidate->IsImmuneToPC() && comesFree(entry))
             {
-                if (!BotCarryOrders::LeavesForBoss(tank, run, candidate))
+                if (!BotCarryOrders::LeavesForBoss(tank, run, candidate, BotCarryRules::MEMBERS_LEAD_MS))
                 {
                     refuse(Run::PullState::OVERLAP_BOSS, "boss_wakes");
                     return answer;

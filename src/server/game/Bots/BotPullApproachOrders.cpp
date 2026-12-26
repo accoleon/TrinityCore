@@ -3939,7 +3939,11 @@ bool BotPullApproachOrders::WaitsForHealer(BotOrder::Board& board, Player* tank,
     view.SinceMs = jail.HealerEndMs ? std::max<uint32>(1, getMSTimeDiff(jail.HealerEndMs, now)) : 0;
     bool const toStand = run.Pull.WalkLegIdx >= run.Pull.WalkLegs.size();
     if (toStand)
-        view.StandYd = tank->GetExactDist2d(run.Chain.StandKind == BotDungeonMgr::ChainStandKind::Party ? run.Chain.StandPos : GatherWait(run));
+    {
+        Position const stand = run.Chain.StandKind == BotDungeonMgr::ChainStandKind::Party ? run.Chain.StandPos : GatherWait(run);
+        view.StandYd = tank->GetExactDist2d(stand);
+        view.HealerAhead = healer && healer->GetExactDist2d(stand) < view.StandYd;
+    }
     if (view.Healer)
     {
         view.HealerYd = tank->GetExactDist2d(healer);
@@ -3950,13 +3954,21 @@ bool BotPullApproachOrders::WaitsForHealer(BotOrder::Board& board, Player* tank,
                     && member->GetMap() == tank->GetMap())
                     view.Hurt = member->GetHealthPct() < BotHealerReach::HURT_PCT || sBotRotationMgr->AuraLossOf(member).LowestPct <= BotHealerReach::DYING_PCT;
     }
+    if (view.Healer)
+    {
+        /// How long the place of a wait stays free of a patrol.
+        constexpr float FREE_SEC = 8.0f;
+        view.Held = BotWayOrders::HealerHeld(tank, run);
+        view.Noticed = !waiting && BotPullLead::Waits(view)
+            && !BotWayOrders::StandsUnnoticed(tank, tank->GetPositionX(), tank->GetPositionY(), tank->GetPositionZ(), FREE_SEC, tank->GetCombatReach());
+    }
     bool const waits = BotPullLead::Waits(view);
     if (waiting)
         jail.HeldMs += jail.TickMs ? getMSTimeDiff(jail.TickMs, now) : 0;
     jail.TickMs = waiting || waits ? now : jail.TickMs;
     if (waits != waiting)
         RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", waits ? "healer_wait" : "healer_wait_end").UInt("chain", run.Chain.ChainId)
-            .UInt("leg", run.Pull.WalkLegIdx).UInt("legs", run.Pull.WalkLegs.size()).Real("healer_yd", view.HealerYd).Real("apart_yd_s", view.ApartYdS).Bool("hurt", view.Hurt)
+            .UInt("leg", run.Pull.WalkLegIdx).UInt("legs", run.Pull.WalkLegs.size()).Real("healer_yd", view.HealerYd).Real("apart_yd_s", view.ApartYdS).Bool("hurt", view.Hurt).Bool("healer_held", view.Held)
             .Real("healer_hp_pct", healer ? healer->GetHealthPct() : -1.0f).Real("stand_yd", view.StandYd).UInt("wait_ms", view.WaitMs).UInt("waits_ms", view.WaitsMs)
             .Real("tank_hp_pct", view.PullerPct).Real("seconds", getMSTimeDiff(run.Chain.ChainStartMs, now) / 1000.0).Emit();
     if (!waits)

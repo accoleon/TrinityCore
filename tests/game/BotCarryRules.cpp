@@ -238,3 +238,13 @@ TEST_CASE("Carry rules: a path that is cut short does not end at the boss", "[bo
     CHECK_FALSE(EndsAt({ { 4166.0f, -4972.0f, 87.0f }, { 4283.0f, -5110.0f, 98.0f } }, boss));
     CHECK_FALSE(EndsAt({}, boss));
 }
+
+TEST_CASE("BotCarryRules: the members are asked to a boss's floor before the puller leaves for it", "[bots][carry]")
+{
+    using namespace BotCarryRules;
+    REQUIRE(WithLead(0, MEMBERS_LEAD_MS) == 0);
+    REQUIRE(WithLead(9000, MEMBERS_LEAD_MS) == 5000);
+    REQUIRE(WithLead(3000, MEMBERS_LEAD_MS) == 1);
+    REQUIRE_FALSE(LeavesForBoss(11000, 56.0f, 7.0f));
+    REQUIRE(LeavesForBoss(WithLead(11000, MEMBERS_LEAD_MS), 56.0f, 7.0f));
+}

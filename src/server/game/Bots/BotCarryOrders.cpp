@@ -219,6 +219,12 @@ namespace
                 carry.Opening.erase(entry);
             else if (!run.Wipe && !carry.Opening.count(entry) && Opens(controller, run, tank, boss, route))
                 carry.Opening.insert(entry);
+            else if (carry.Opening.count(entry) && BotGateRules::LeavesPack(true, tank->IsInCombat() || run.Chain.ChainGathering,
+                BotGateOrders::GathersPack(controller, tank, run, entry)))
+            {
+                carry.Opening.erase(entry);
+                RunRow("pull", "carry", tank, run.Group, run.InstanceId).Str("result", "opening_left").UInt("boss", entry).Emit();
+            }
             InstanceScript const* const script = boss ? boss->GetInstanceScript() : nullptr;
             bool const soon = boss && !boss->IsInCombat() && script && BotCarryRules::ComesSoon(script->GetBotBossAttackableInMs(boss));
             bool ready = pullable || soon || carry.Opening.count(entry);
@@ -514,13 +520,13 @@ namespace
     constexpr uint32 WAKE_WALK_KEEP_MS = 1000;
 }
 
-bool BotCarryOrders::LeavesForBoss(Player* tank, Run& run, Creature* boss)
+bool BotCarryOrders::LeavesForBoss(Player* tank, Run& run, Creature* boss, uint32 leadMs)
 {
     if (!boss || !boss->IsAlive() || boss->IsInCombat() || !boss->IsImmuneToPC() || boss->HasUnitFlag(UNIT_FLAG_NON_ATTACKABLE)
         || boss->HasUnitFlag(UNIT_FLAG_UNINTERACTIBLE) || !BotDungeonDetail::WaitsHostile(tank, boss, BotWayRules::WAKES_SOON_MS))
         return false;
     InstanceScript const* const script = boss->GetInstanceScript();
-    uint32 const inMs = script ? script->GetBotBossAttackableInMs(boss) : 0;
+    uint32 const inMs = BotCarryRules::WithLead(script ? script->GetBotBossAttackableInMs(boss) : 0, leadMs);
     float const speed = BotPaceOrders::FootSpeed(tank);
     // The way is looked for only when one twice the straight line would do.
     float const straightYd = tank->GetExactDist2d(boss);

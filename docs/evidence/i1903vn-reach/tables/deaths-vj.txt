@@ -1,0 +1,328 @@
+== jc 822.7 s FIRST Mireldajc Subtlety | killer The Winter Squall 250478 | spell Harsh Winds 1252825 | max health 909140 | to healer 27 yd | to tank 31 yd
+   last 6 s (hits, health removed, absorbed): The Winter Squall Harsh Winds 1252825 x6 611983 a55169; Avatar of Determination Glacial Tomb 1241464 x3 454706 a7246; Terra Rumbler Rumbling Ward 1296519 x3 169705 a0
+   health % over the last 6 s: 557941 532440 671732 617523 347220 243239
+   Forbearance: none
+   last own defensive: Evasion 5277 at 820.9 s (2 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Feint 1966 8250 ms, Cloak of Shadows 31224 23034 ms, Evasion 5277 117822 ms
+   externals: Mabredajc Blessing of Sacrifice 116222 ms, Mabredajc Blessing of Protection READY, Mabredajc Lay on Hands 225319 ms
+   last defensive_hold 820.5 s: held='' why=covered hp 44% ahead 49% ready 1
+   rows of the last 10 s: 816.0 defensive_order by Mireldajc spell=1966 | 818.7 external_wait by Mireldajc why=own_defensive need=deadly projected_pct=7.240288734436035
+== jc 1301.1 s FIRST Mogrunjc Elemental | killer Grizzled Warbringer 245146 | spell Primal Echo 1246957 | max health 1060640 | to healer 15 yd | to tank 21 yd
+   last 6 s (hits, health removed, absorbed): Grizzled Warbringer Primal Echo 1246957 x5 925499 a29046; Magma Totem Searing Magma 1246825 x3 204605 a3595
+   health % over the last 6 s: 595182 476064 354592 236135 241898 137798
+   Forbearance: none
+   last own defensive: Astral Shift 108271 at 1213.6 s (87 s before)
+   last external on it: Blessing of Protection at 518.7 s (782 s before)
+   own [spell, ready in ms]: Astral Shift 108271 2522 ms
+   externals: Mabredajc Blessing of Sacrifice 98940 ms, Mabredajc Blessing of Protection 209607 ms, Mabredajc Lay on Hands 193313 ms
+   rows of the last 10 s: 1295.5 external_wait by Mogrunjc why=group_cooldown need=deadly projected_pct=-0.8358286619186401 | 1296.2 external_wait by Mogrunjc why=heal need=deadly projected_pct=-26.904909133911133
+== jc 1301.4 s following Mabredajc Holy | killer Magma Totem 248666 | spell Searing Magma 1246825 | max health 966400 | to healer - | to tank 33 yd
+   last 6 s (hits, health removed, absorbed): Grizzled Warbringer Primal Echo 1246957 x5 963169 a125391; Magma Totem Searing Magma 1246825 x5 495751 a97178
+   health % over the last 6 s: 966400 966400 951988 870833 870833 540191
+   Forbearance: none
+   last own defensive: Divine Protection 498 at 1280.8 s (21 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Divine Protection 498 21385 ms, Divine Shield 642 READY
+   externals: 
+   last defensive_hold 1280.7 s: held='' why=press hp 86% ahead 15% ready 1
+   rows of the last 10 s: 1294.8 cast_refused by Mabredajc spell=82326 result=SPELL_FAILED_LINE_OF_SIGHT | 1294.8 cast_refused by Mabredajc spell=19750 result=SPELL_FAILED_LINE_OF_SIGHT | 1295.2 external_wait by Mabredajc why=own_defensive need=deadly projected_pct=0.4203907549381256 | 1299.5 external_wait by Mabredajc why=own_defensive need=deadly projected_pct=-11.494049072265625 | 1300.6 external_wait by Mabredajc why=own_defensive need=deadly projected_pct=9.370721817016602
+== jd 570.9 s FIRST Mabredajd Holy | killer The Hoardmonger 241812 | spell Bonespike Slam 1235129 | max health 966400 | to healer - | to tank 9 yd
+   last 6 s (hits, health removed, absorbed): The Hoardmonger Bonespike Slam 1235129 x1 497379 a399993; The Hoardmonger Hearty Bellow 1235125 x4 386872 a86969
+   health % over the last 6 s: 766148 711412 497379
+   Forbearance: none
+   last own defensive: Divine Protection 498 at 556.2 s (15 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Divine Protection 498 27497 ms, Divine Shield 642 READY
+   externals: 
+   rows of the last 10 s: 570.1 external_wait by Mabredajd why=own_defensive need=deadly projected_pct=-168.16571044921875
+== je 108.1 s FIRST Mogrunje Elemental | killer Keen-Eyed Striker 241816 | spell Razor Dive 1238439 | max health 1201336 | to healer 46 yd | to tank 18 yd
+   last 6 s (hits, health removed, absorbed): Keen-Eyed Striker Razor Dive 1238439 x7 1242890 a14031
+   health % over the last 6 s: 642222 447848 854633 659729 278547 91209
+   Forbearance: none
+   last own defensive: Astral Shift 108271 at 55.0 s (53 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Astral Shift 108271 36880 ms
+   externals: Mabredaje Blessing of Sacrifice READY, Mabredaje Blessing of Protection 217485 ms, Mabredaje Lay on Hands READY
+   rows of the last 10 s: none
+== je 138.5 s FIRST Mogrunje Elemental | killer Keen-Eyed Striker 241816 | spell Razor Dive 1238439 | max health 1035821 | to healer 18 yd | to tank 24 yd
+   last 6 s (hits, health removed, absorbed): Spirit of Hunger Feast of Misery 1238725 x5 712880 a253045; Keen-Eyed Striker Razor Dive 1238439 x6 710143 a272253; Earthwhisper Tender Earth Bolt 1241214 x1 405111 a194365
+   health % over the last 6 s: 983392 684631 926299 869098 741009 156489
+   Forbearance: none
+   last own defensive: Astral Shift 108271 at 55.0 s (83 s before)
+   last external on it: Blessing of Sacrifice at 134.3 s (4 s before)
+   own [spell, ready in ms]: Astral Shift 108271 6512 ms
+   externals: Mabredaje Blessing of Sacrifice 115778 ms, Mabredaje Blessing of Protection 187117 ms, Mabredaje Lay on Hands 217778 ms
+   rows of the last 10 s: 134.3 external_cast by Mabredaje spell=6940 | 131.4 external_wait by Mogrunje why=group_cooldown need=deadly projected_pct=-29.406564712524414 | 131.8 external_wait by Mogrunje why=kept_for_window need=asked projected_pct=64.29545593261719 | 132.8 external_wait by Mogrunje why=kept_for_window need=deadly projected_pct=-4.827619552612305 | 133.7 external_wait by Mogrunje why=no_blow_near need=deadly projected_pct=-13.229395866394043 | 136.5 external_wait by Mogrunje why=heal need=deadly projected_pct=-7.695059776306152 | 137.0 external_wait by Mogrunje why=heal need=deadly projected_pct=-9.237364768981934
+== je 160.3 s following Menvarje Arms | killer Spirit of Hunger 245855 | spell Feast of Misery 1238725 | max health 249525 | to healer 2 yd | to tank 10 yd
+   last 6 s (hits, health removed, absorbed): Keen-Eyed Striker Razor Dive 1238439 x6 756184 a190876; Spirit of Hunger Feast of Misery 1238725 x3 371109 a88188
+   health % over the last 6 s: 325038 261934 317073 399239 399239 58745
+   Forbearance: none
+   last own defensive: Die by the Sword 118038 at 134.5 s (26 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Die by the Sword 118038 81937 ms
+   externals: Mabredaje Blessing of Sacrifice 94023 ms, Mabredaje Blessing of Protection 165362 ms, Mabredaje Lay on Hands 151023 ms
+   rows of the last 10 s: 155.3 external_wait by Menvarje why=heal need=deadly projected_pct=-10.843992233276367
+== je 167.1 s following Mireldaje Subtlety | killer Spirit of Hunger 245855 | spell Feast of Misery 1238725 | max health 363919 | to healer 6 yd | to tank 4 yd
+   last 6 s (hits, health removed, absorbed): Spirit of Hunger Feast of Misery 1238725 x6 530000 a321648; Keen-Eyed Striker Razor Dive 1238439 x6 511550 a257914
+   health % over the last 6 s: 500764 438419 436392 428492 188182 37040
+   Forbearance: none
+   last own defensive: Feint 1966 at 160.5 s (7 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Feint 1966 6909 ms, Cloak of Shadows 31224 92698 ms, Evasion 5277 97682 ms
+   externals: Mabredaje Blessing of Sacrifice 87250 ms, Mabredaje Blessing of Protection 158589 ms, Mabredaje Lay on Hands 129250 ms
+   last defensive_hold 154.5 s: held='' why=healed hp 100% ahead 117% ready 1
+   rows of the last 10 s: 160.5 defensive_order by Mireldaje spell=1966 | 158.3 external_wait by Mireldaje why=heal need=deadly projected_pct=-14.122038841247559
+== je 175.2 s following Mabredaje Holy | killer Earthwhisper Tender 241814 | spell Earth Bolt 1241214 | max health 386559 | to healer - | to tank 8 yd
+   last 6 s (hits, health removed, absorbed): Earthwhisper Tender Earth Bolt 1241214 x1 276133 a2024; Keen-Eyed Striker Razor Dive 1238439 x3 259104 a235364
+   health % over the last 6 s: 676480 676480 676480 531520 531520 237881
+   Forbearance: none
+   last own defensive: Divine Protection 498 at 156.0 s (19 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Divine Protection 498 22815 ms, Divine Shield 642 173095 ms
+   externals: 
+   rows of the last 10 s: none
+== je 193.3 s following Morvikje Blood | killer Earthwhisper Tender 241814 | spell Earth Bolt 1241214 | max health 572713 | to healer 17 yd | to tank -
+   last 6 s (hits, health removed, absorbed): Earthwhisper Tender Earth Bolt 1241214 x4 1773112 a40979; Spirit of Hunger Feast of Misery 1238725 x5 639106 a162549; Territorial Matriarch melee x3 0 a298187; Keen-Eyed Striker melee x9 0 a351221; Thornclaw Gatherer melee x6 0 a172776; Spirit of Hunger melee x2 0 a0
+   health % over the last 6 s: 1633570 1074186 1155134 619154 1152660 455285
+   Forbearance: none
+   last own defensive: Vampiric Blood 55233 at 182.1 s (11 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Icebound Fortitude 48792 62255 ms, Vampiric Blood 55233 57869 ms, Dancing Rune Weapon 49028 61522 ms
+   externals: 
+   rows of the last 10 s: none
+== jg 1404.5 s FIRST Menvarjg Arms | killer Loa Speaker Nanea 244889 | spell Earthquake 1247367 | max health 998080 | to healer 13 yd | to tank 13 yd
+   last 6 s (hits, health removed, absorbed): Loa Speaker Nanea Earthquake 1247367 x2 644338 a417893; Volatile Totem Volatile Flames 1309931 x2 431467 a0
+   health % over the last 6 s: 844570 854488 437985 574615 574658 116241
+   Forbearance: none
+   last own defensive: Die by the Sword 118038 at 1311.7 s (93 s before)
+   last external on it: Blessing of Sacrifice at 1098.4 s (306 s before)
+   own [spell, ready in ms]: Die by the Sword 118038 14935 ms
+   externals: Mabredajg Blessing of Sacrifice 111794 ms, Mabredajg Blessing of Protection 118949 ms, Mabredajg Lay on Hands 40575 ms
+   rows of the last 10 s: 1396.3 external_wait by Menvarjg why=caster_busy need=deadly projected_pct=-15.329858779907227
+== jh 577.1 s FIRST Morvikjh Blood | killer Territorial Matriarch 241808 | spell melee | max health 1734631 | to healer 3 yd | to tank -
+   last 6 s (hits, health removed, absorbed): Keen-Eyed Striker melee x6 1028441 a3277; Thornclaw Gatherer melee x16 886439 a499644; Territorial Matriarch melee x6 773189 a1420260; Thornclaw Gatherer Rotten Ground 1297701 x1 345386 a0; Earthwhisper Tender melee x4 250155 a147458
+   health % over the last 6 s: 1551368 1656288 1755859 1755859 1739750 1739750
+   Forbearance: none
+   last own defensive: Dancing Rune Weapon 49028 at 545.4 s (32 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Icebound Fortitude 48792 64788 ms, Vampiric Blood 55233 10511 ms, Dancing Rune Weapon 49028 58015 ms
+   externals: Mabredajh Blessing of Sacrifice 18235 ms, Mabredajh Blessing of Protection 206675 ms, Mabredajh Lay on Hands 232560 ms
+   rows of the last 10 s: none
+== jh 580.9 s following Mogrunjh Elemental | killer Keen-Eyed Striker 241816 | spell Razor Dive 1238439 | max health 1041480 | to healer 19 yd | to tank 17 yd
+   last 6 s (hits, health removed, absorbed): Thornclaw Gatherer melee x4 933868 a0; Keen-Eyed Striker Razor Dive 1238439 x7 616204 a47974; Earthwhisper Tender melee x1 468370 a0; Territorial Matriarch melee x1 402017 a2800; Keen-Eyed Striker melee x1 140264 a0
+   health % over the last 6 s: 775162 1044640 997858 914859 818951 719467 76078
+   Forbearance: none
+   last own defensive: Astral Shift 108271 at 572.2 s (9 s before)
+   last external on it: Blessing of Sacrifice at 475.3 s (106 s before)
+   own [spell, ready in ms]: Astral Shift 108271 80664 ms
+   externals: Mabredajh Blessing of Sacrifice 14431 ms, Mabredajh Blessing of Protection 202871 ms, Mabredajh Lay on Hands 213756 ms
+   last defensive_hold 571.5 s: held='' why=press hp 96% ahead 35% ready 1
+   rows of the last 10 s: none
+== jh 586.7 s following Menvarjh Arms | killer Keen-Eyed Striker 241816 | spell Razor Dive 1238439 | max health 998080 | to healer 14 yd | to tank 12 yd
+   last 6 s (hits, health removed, absorbed): Thornclaw Gatherer melee x15 957961 a169050; Territorial Matriarch melee x5 630643 a212169; Keen-Eyed Striker Razor Dive 1238439 x7 528649 a250193; Keen-Eyed Striker melee x6 439952 a81571; Thornclaw Gatherer Rotten Ground 1297701 x1 188657 a2212; Thornclaw Gatherer Rotten Supplies 1297699 x1 173638 a30641; Earthwhisper Tender melee x2 0 a0
+   health % over the last 6 s: 644117 586316 326359 380247 683425 445161
+   Forbearance: none
+   last own defensive: Die by the Sword 118038 at 581.0 s (6 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Die by the Sword 118038 102317 ms
+   externals: Mabredajh Blessing of Sacrifice 8638 ms, Mabredajh Blessing of Protection 197078 ms, Mabredajh Lay on Hands 192963 ms
+   last defensive_hold 580.9 s: held='' why=press hp 96% ahead 35% ready 1
+   rows of the last 10 s: 581.0 defensive_order by Menvarjh spell=118038
+== jh 588.5 s following Mireldajh Subtlety | killer Thornclaw Gatherer 241813 | spell melee | max health 910480 | to healer 16 yd | to tank 13 yd
+   last 6 s (hits, health removed, absorbed): Thornclaw Gatherer melee x5 773911 a339217; Keen-Eyed Striker melee x2 391160 a1793; Earthwhisper Tender melee x1 232790 a161901; Thornclaw Gatherer Rotten Supplies 1297699 x1 0 a0; Earthwhisper Tender Earth Bolt 1241214 x1 0 a0; Thornclaw Gatherer Rotten Ground 1297701 x1 0 a0
+   health % over the last 6 s: 910480 910480 910480 910480 910480 286530
+   Forbearance: none
+   last own defensive: Feint 1966 at 578.0 s (11 s before)
+   last external on it: Blessing of Protection at 543.9 s (45 s before)
+   own [spell, ready in ms]: Feint 1966 4483 ms, Cloak of Shadows 31224 113140 ms, Evasion 5277 74460 ms
+   externals: Mabredajh Blessing of Sacrifice 6819 ms, Mabredajh Blessing of Protection 195259 ms, Mabredajh Lay on Hands 191144 ms
+   last defensive_hold 586.9 s: held='' why=none_ready hp 100% ahead 532% ready 0
+   rows of the last 10 s: none
+== jh 595.1 s following Mabredajh Holy | killer Thornclaw Gatherer 241813 | spell melee | max health 978280 | to healer - | to tank 14 yd
+   last 6 s (hits, health removed, absorbed): Thornclaw Gatherer melee x15 900489 a973897; Keen-Eyed Striker melee x6 588699 a590436; Earthwhisper Tender Earth Bolt 1241214 x3 538135 a702995; Territorial Matriarch melee x5 318180 a876328; Thornclaw Gatherer Rotten Supplies 1297699 x1 74043 a74043; Thornclaw Gatherer Rotten Ground 1297701 x1 0 a0; Earthwhisper Tender melee x1 0 a0
+   health % over the last 6 s: 963560 963560 963560 823479 376646 978280
+   Forbearance: none
+   last own defensive: Divine Protection 498 at 541.7 s (53 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Divine Protection 498 36481 ms, Divine Shield 642 197999 ms
+   externals: 
+   last defensive_hold 586.9 s: held='' why=press hp 100% ahead 123% ready 1
+   rows of the last 10 s: none
+== jh 628.0 s FIRST Mabredajh Holy | killer Keen-Eyed Striker 241816 | spell melee | max health 966400 | to healer - | to tank 18 yd
+   last 6 s (hits, health removed, absorbed): Thornclaw Gatherer melee x3 688423 a171352; Earthwhisper Tender Earth Bolt 1241214 x1 536220 a2100; Keen-Eyed Striker melee x1 126413 a3845
+   health % over the last 6 s: 561900 259988 781073 660938 379089 126413
+   Forbearance: none
+   last own defensive: Divine Protection 498 at 541.7 s (86 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Divine Protection 498 3587 ms, Divine Shield 642 165105 ms
+   externals: 
+   rows of the last 10 s: none
+== ji 148.0 s FIRST Mabredaji Holy | killer Keen-Eyed Striker 241816 | spell Razor Dive 1238439 | max health 821440 | to healer - | to tank 17 yd
+   last 6 s (hits, health removed, absorbed): Spirit of Hunger Feast of Misery 1238725 x8 1513301 a0; Keen-Eyed Striker Razor Dive 1238439 x6 1047004 a19178; Spirit of Hunger Blessing of Sacrifice 6940 x2 51438 a0
+   health % over the last 6 s: 1128568 1128568 1075337 678825 393859 601609
+   Forbearance: none
+   last own defensive: Divine Protection 498 at 120.9 s (27 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Divine Protection 498 14877 ms, Divine Shield 642 117189 ms
+   externals: 
+   last defensive_hold 120.9 s: held='' why=press hp 100% ahead 151% ready 1
+   rows of the last 10 s: 147.1 external_cast by Mabredaji spell=6940 | 140.9 external_wait by Mabredaji why=group_cooldown need=deadly projected_pct=-6.036788463592529
+== ji 151.6 s following Menvarji Arms | killer Keen-Eyed Striker 241816 | spell Razor Dive 1238439 | max health 850255 | to healer 8 yd | to tank 23 yd
+   last 6 s (hits, health removed, absorbed): Spirit of Hunger Feast of Misery 1238725 x7 1192372 a76061; Keen-Eyed Striker Razor Dive 1238439 x6 934397 a2979
+   health % over the last 6 s: 506361 520591 439400 452411 209040 119575
+   Forbearance: none
+   last own defensive: Die by the Sword 118038 at 131.7 s (20 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Die by the Sword 118038 88067 ms
+   externals: 
+   rows of the last 10 s: 141.9 external_wait by Menvarji why=kept_for_window need=deadly projected_pct=-0.7957003712654114 | 145.2 external_wait by Menvarji why=heal need=deadly projected_pct=5.634893417358398 | 145.7 external_wait by Menvarji why=caster_falls need=deadly projected_pct=-3.374262809753418 | 147.1 external_wait by Menvarji why=caster_busy need=deadly projected_pct=-7.651963710784912
+== ji 173.9 s following Mabredaji Holy | killer Spirit of Hunger 245855 | spell Feast of Misery 1238725 | max health 674604 | to healer - | to tank 7 yd
+   last 6 s (hits, health removed, absorbed): Spirit of Hunger Feast of Misery 1238725 x7 1124647 a122482; Keen-Eyed Striker Razor Dive 1238439 x2 222373 a43346
+   health % over the last 6 s: 963740 873604 741367 851638 588158 395310
+   Forbearance: none
+   last own defensive: Divine Protection 498 at 163.9 s (10 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Divine Protection 498 31101 ms, Divine Shield 642 91325 ms
+   externals: 
+   rows of the last 10 s: 167.5 external_wait by Mabredaji why=heal need=deadly projected_pct=-1.254396915435791
+== ji 174.7 s following Mogrunji Elemental | killer Spirit of Hunger 245855 | spell Feast of Misery 1238725 | max health 1044640 | to healer 7 yd | to tank 12 yd
+   last 6 s (hits, health removed, absorbed): Spirit of Hunger Feast of Misery 1238725 x8 1072661 a83882; Thornclaw Gatherer Rotten Supplies 1297699 x1 137305 a1283
+   health % over the last 6 s: 887944 887944 808881 579970 317643 124060
+   Forbearance: none
+   last own defensive: Astral Shift 108271 at 136.9 s (38 s before)
+   last external on it: Blessing of Sacrifice at 147.1 s (28 s before)
+   own [spell, ready in ms]: Astral Shift 108271 52177 ms
+   externals: 
+   rows of the last 10 s: 171.5 external_wait by Mogrunji why=heal need=deadly projected_pct=2.278747320175171
+== ji 185.6 s following Mireldaji Subtlety | killer Keen-Eyed Striker 241816 | spell Razor Dive 1238439 | max health 364191 | to healer 3 yd | to tank 6 yd
+   last 6 s (hits, health removed, absorbed): Keen-Eyed Striker Razor Dive 1238439 x6 651597 a37623
+   health % over the last 6 s: 358608 381080 278182 207656 152568 81260
+   Forbearance: none
+   last own defensive: Feint 1966 at 181.2 s (4 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Feint 1966 9260 ms, Cloak of Shadows 31224 81001 ms, Evasion 5277 106917 ms
+   externals: 
+   last defensive_hold 180.8 s: held='' why=press hp 59% ahead 266% ready 1
+   rows of the last 10 s: none
+== ji 209.0 s following Morvikji Blood | killer Thornclaw Gatherer 241813 | spell melee | max health 442992 | to healer 3 yd | to tank -
+   last 6 s (hits, health removed, absorbed): Spirit of Hunger melee x5 612163 a361690; Keen-Eyed Striker melee x8 360706 a214035; Territorial Matriarch melee x3 91661 a221496; Thornclaw Gatherer melee x6 64678 a248416; Thornclaw Gatherer Rotten Supplies 1297699 x1 0 a166399; Earthwhisper Tender melee x2 0 a0
+   health % over the last 6 s: 45797 451046 447019 447019 290598 442992
+   Forbearance: none
+   last own defensive: Vampiric Blood 55233 at 188.3 s (21 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Icebound Fortitude 48792 60870 ms, Vampiric Blood 55233 19337 ms, Dancing Rune Weapon 49028 21421 ms
+   externals: 
+   rows of the last 10 s: none
+== jl 536.2 s FIRST Mogrunjl Elemental | killer The Hoardmonger 241812 | spell Hearty Bellow 1235125 | max health 1044640 | to healer 8 yd | to tank 7 yd
+   last 6 s (hits, health removed, absorbed): The Hoardmonger Hearty Bellow 1235125 x1 556678 a48804; The Hoardmonger Putrid Burst 1245593 x1 303773 a305462; The Hoardmonger Toxic Spores 1234846 x1 44057 a47208
+   health % over the last 6 s: 814141 556678
+   Forbearance: none
+   last own defensive: Astral Shift 108271 at 493.5 s (43 s before)
+   last external on it: Blessing of Sacrifice at 453.5 s (83 s before)
+   own [spell, ready in ms]: Astral Shift 108271 47424 ms, Earth Elemental 198103 180000 ms
+   externals: Mabredajl Blessing of Sacrifice 37419 ms, Mabredajl Blessing of Protection 104171 ms, Mabredajl Lay on Hands READY
+   rows of the last 10 s: 530.1 external_wait by Mogrunjl why=heal need=deadly projected_pct=0.15877479314804077
+== jl 573.0 s FIRST Menvarjl Arms | killer The Hoardmonger 241812 | spell Putrid Burst 1245593 | max health 998100 | to healer 31 yd | to tank 13 yd
+   last 6 s (hits, health removed, absorbed): The Hoardmonger Putrid Burst 1245593 x2 799166 a155222; The Hoardmonger Bonespiked 1235405 x2 150760 a41340; The Hoardmonger Toxic Spores 1234846 x1 100094 a0
+   health % over the last 6 s: 998100 998100 998100 998100 955238 792627
+   Forbearance: none
+   last own defensive: Die by the Sword 118038 at 493.6 s (79 s before)
+   last external on it: Blessing of Sacrifice at 125.0 s (448 s before)
+   own [spell, ready in ms]: Die by the Sword 118038 28318 ms
+   externals: 
+   rows of the last 10 s: 572.0 external_wait by Menvarjl why=heal need=deadly projected_pct=-0.109827421605587
+== jl 573.0 s following Mabredajl Holy | killer The Hoardmonger 241812 | spell Putrid Burst 1245593 | max health 963900 | to healer - | to tank 29 yd
+   last 6 s (hits, health removed, absorbed): The Hoardmonger Putrid Burst 1245593 x2 901479 a118695; The Hoardmonger Toxic Spores 1234846 x3 216928 a42226
+   health % over the last 6 s: 953870 890369 890369 823511 823511 901479
+   Forbearance: none
+   last own defensive: Divine Protection 498 at 493.6 s (79 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Divine Protection 498 READY, Divine Shield 642 READY
+   externals: 
+   rows of the last 10 s: 569.9 external_wait by Mabredajl why=own_defensive need=deadly projected_pct=6.883572101593018 | 572.0 external_wait by Mabredajl why=own_defensive need=deadly projected_pct=2.9312710762023926
+== jl 573.0 s following Mireldajl Subtlety | killer The Hoardmonger 241812 | spell Putrid Burst 1245593 | max health 910480 | to healer 28 yd | to tank 10 yd
+   last 6 s (hits, health removed, absorbed): The Hoardmonger Putrid Burst 1245593 x2 910480 a123535; The Hoardmonger Toxic Spores 1234846 x3 142674 a128165; The Hoardmonger Bonespiked 1235405 x1 69407 a19316
+   health % over the last 6 s: 910480 910480 910480 860758 871116 839416
+   Forbearance: none
+   last own defensive: Feint 1966 at 559.9 s (13 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Feint 1966 READY, Cloak of Shadows 31224 103167 ms, Evasion 5277 69322 ms
+   externals: 
+   last defensive_hold 559.5 s: held='' why=press hp 100% ahead 48% ready 1
+   rows of the last 10 s: 569.9 external_wait by Mireldajl why=own_defensive need=deadly projected_pct=-6.644105434417725
+== jl 575.4 s following Mogrunjl Elemental | killer The Hoardmonger 241812 | spell Hearty Bellow 1235125 | max health 1044080 | to healer 37 yd | to tank 21 yd
+   last 6 s (hits, health removed, absorbed): The Hoardmonger Putrid Burst 1245593 x2 1273580 a0; The Hoardmonger Toxic Spores 1234846 x3 285611 a0; The Hoardmonger Hearty Bellow 1235125 x1 120187 a0
+   health % over the last 6 s: 1044063 966666 966666 871269 125769 30952 120187
+   Forbearance: none
+   last own defensive: Astral Shift 108271 at 493.5 s (82 s before)
+   last external on it: Blessing of Sacrifice at 453.5 s (122 s before)
+   own [spell, ready in ms]: Astral Shift 108271 8113 ms, Earth Elemental 198103 180000 ms
+   externals: 
+   rows of the last 10 s: none
+== jl 598.3 s following Morvikjl Blood | killer  0 | spell Spoiled Supplies 1234734 | max health 1788076 | to healer 15 yd | to tank -
+   last 6 s (hits, health removed, absorbed): The Hoardmonger melee x4 424482 a395571; The Hoardmonger Spoiled Supplies 1234734 x1 149935 a184154
+   health % over the last 6 s: 401307 149427 149427 149935 149935 149935 149935
+   Forbearance: none
+   last own defensive: Dancing Rune Weapon 49028 at 573.9 s (24 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Icebound Fortitude 48792 54565 ms, Vampiric Blood 55233 READY, Dancing Rune Weapon 49028 65616 ms
+   externals: 
+   rows of the last 10 s: 596.7 external_wait by Morvikjl why=own_defensive need=deadly projected_pct=-17.889074325561523
+== jm 172.2 s FIRST Mogrunjm Elemental | killer Keen-Eyed Striker 241816 | spell Razor Dive 1238439 | max health 887944 | to healer 22 yd | to tank 22 yd
+   last 6 s (hits, health removed, absorbed): Spirit of Hunger Feast of Misery 1238725 x8 1386739 a51914; Keen-Eyed Striker Razor Dive 1238439 x7 982185 a112030
+   health % over the last 6 s: 966390 694013 413390 344052 282117 27211
+   Forbearance: none
+   last own defensive: Astral Shift 108271 at 138.5 s (34 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Astral Shift 108271 55706 ms
+   externals: Mabredajm Blessing of Sacrifice 93865 ms, Mabredajm Blessing of Protection READY, Mabredajm Lay on Hands 193309 ms
+   rows of the last 10 s: none
+== jm 198.2 s following Mogrunjm Elemental | killer Spirit of Hunger 245855 | spell Feast of Misery 1238725 | max health 887468 | to healer 10 yd | to tank 8 yd
+   last 6 s (hits, health removed, absorbed): Spirit of Hunger Feast of Misery 1238725 x7 1125487 a140490
+   health % over the last 6 s: 887468 887468 887468 712592 583538 290179
+   Forbearance: none
+   last own defensive: Astral Shift 108271 at 138.5 s (60 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Astral Shift 108271 29710 ms
+   externals: Mabredajm Blessing of Sacrifice 67869 ms, Mabredajm Blessing of Protection 223260 ms, Mabredajm Lay on Hands 137313 ms
+   rows of the last 10 s: none
+== jm 208.6 s following Morvikjm Blood | killer Spirit of Hunger 245855 | spell melee | max health 461690 | to healer 2 yd | to tank -
+   last 6 s (hits, health removed, absorbed): Spirit of Hunger melee x6 761187 a482712; Thornclaw Gatherer melee x6 114079 a56513; Earthwhisper Tender melee x3 94678 a94677; Territorial Matriarch melee x3 91034 a543122
+   health % over the last 6 s: 470401 372154 470401 466046 245653 264340
+   Forbearance: none
+   last own defensive: Vampiric Blood 55233 at 200.4 s (8 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Icebound Fortitude 48792 42482 ms, Vampiric Blood 55233 67826 ms, Dancing Rune Weapon 49028 17289 ms
+   externals: Mabredajm Blessing of Sacrifice 57438 ms, Mabredajm Blessing of Protection 212829 ms, Mabredajm Lay on Hands 96882 ms
+   last defensive_hold 182.7 s: held='' why=under_bar hp 29% ahead 165% ready 1
+   rows of the last 10 s: 200.4 defensive_order by Morvikjm spell=55233
+== jm 213.2 s following Menvarjm Arms | killer Spirit of Hunger 245855 | spell melee | max health 848368 | to healer 5 yd | to tank 3 yd
+   last 6 s (hits, health removed, absorbed): Spirit of Hunger melee x3 984074 a241395; Thornclaw Gatherer melee x2 384254 a346253; Territorial Matriarch melee x2 267068 a363186; Earthwhisper Tender melee x1 266909 a406069
+   health % over the last 6 s: 848368 848368 666932 720337 399678 844131
+   Forbearance: none
+   last own defensive: Die by the Sword 118038 at 139.5 s (74 s before)
+   last external on it: Blessing of Sacrifice at 146.0 s (67 s before)
+   own [spell, ready in ms]: Die by the Sword 118038 34025 ms
+   externals: Mabredajm Blessing of Sacrifice 52820 ms, Mabredajm Blessing of Protection 208211 ms, Mabredajm Lay on Hands 92264 ms
+   rows of the last 10 s: none
+== jm 217.4 s following Mabredajm Holy | killer Spirit of Hunger 245855 | spell melee | max health 676480 | to healer - | to tank 2 yd
+   last 6 s (hits, health removed, absorbed): Spirit of Hunger melee x3 414415 a379172; Earthwhisper Tender melee x1 314517 a372245; Territorial Matriarch melee x1 224536 a161014; Thornclaw Gatherer melee x1 59905 a73433
+   health % over the last 6 s: 676480 676480 412210 676480 220293 220293
+   Forbearance: none
+   last own defensive: Divine Protection 498 at 166.1 s (51 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Divine Protection 498 37943 ms, Divine Shield 642 61269 ms
+   externals: 
+   last defensive_hold 213.4 s: held='' why=press hp 54% ahead 15% ready 1
+   rows of the last 10 s: none
+== jm 219.9 s following Mireldajm Subtlety | killer Spirit of Hunger 245855 | spell melee | max health 636860 | to healer 3 yd | to tank 2 yd
+   last 6 s (hits, health removed, absorbed): Spirit of Hunger melee x1 319707 a350832; Earthwhisper Tender melee x1 203933 a205656; Territorial Matriarch melee x1 199776 a393931
+   health % over the last 6 s: 680042 719332 758949 773330 573554 313339
+   Forbearance: none
+   last own defensive: Feint 1966 at 217.8 s (2 s before)
+   last external on it: Blessing of Protection at 181.4 s (38 s before)
+   own [spell, ready in ms]: Feint 1966 8639 ms, Cloak of Shadows 31224 92717 ms, Evasion 5277 62035 ms
+   externals: 
+   last defensive_hold 215.3 s: held='' why=healed hp 93% ahead 45% ready 1
+   rows of the last 10 s: none

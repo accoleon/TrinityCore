@@ -18,8 +18,11 @@
 #include "BotPullChainOrders.h"
 #include "BotAfterTankOrders.h"
 #include "BotAI.h"
+#include "BotBoonOrders.h"
 #include "BotBossFloorOrders.h"
 #include "BotDungeonMgrInternal.h"
+#include "BotGateOrders.h"
+#include "BotHealerReach.h"
 #include "BotInstanceController.h"
 #include "BotOrderEmit.h"
 #include "BotPaceOrders.h"
@@ -382,6 +385,36 @@ bool BotPullChainOrders::HeldToPuller(Player* bot, Run& run)
     return Rules::GoesToHeldPuller(attackers, farYd, bot->GetExactDist2d(tank)) && ToPuller(bot, run);
 }
 
+bool BotPullChainOrders::WaitsToCloseUp(Player* bot, Run& run, Position const& stand)
+{
+    BotPullChain::State::MemberWay& own = run.Chain.MemberWait[bot->GetGUID()];
+    bool const waiting = own.ClosesUp;
+    own.ClosesUp = false;
+    Group* const group = bot->GetGroup();
+    if (!group || !BotHealerReach::MayWaitOnWayBack(bot->IsInCombat(), run.Chain.Tagger == bot->GetGUID(), run.Chain.StandAtMs != 0))
+        return false;
+    bool const heals = sBotRotationMgr->IsPartyHealer(bot);
+    float const ownYd = bot->GetExactDist2d(stand);
+    Player const* waitsFor = nullptr;
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player* const other = reference.GetSource();
+        if (!other || other == bot || !other->IsAlive() || other->GetMap() != bot->GetMap() || !other->IsInCombat())
+            continue;
+        // A member away for a task of its own does not hold the healer.
+        if (heals && other->GetGUID() != run.Tank && (BotBoonOrders::HoldsBot(other) || BotGateOrders::HoldsBot(other)))
+            continue;
+        Player* const healer = heals ? bot : sBotRotationMgr->IsPartyHealer(other) ? other : nullptr;
+        if (healer && BotHealerReach::WaitsOnWayBack(bot->GetExactDist(other), ownYd, other->GetExactDist2d(stand), sBotRotationMgr->HealRange(healer), waiting))
+            waitsFor = other;
+    }
+    own.ClosesUp = waitsFor != nullptr;
+    if (own.ClosesUp && !waiting)
+        RunRow("pull", "chain", bot, run.Group, run.InstanceId).Str("result", "closes_up").UInt("chain", run.Chain.ChainId).Str("for", waitsFor->GetName())
+            .Real("apart_yd", bot->GetExactDist(waitsFor)).Real("stand_yd", ownYd).Real("hp_pct", bot->GetHealthPct()).Emit();
+    return own.ClosesUp;
+}
+
 bool BotPullChainOrders::AheadToStand(Player* bot, Player* tank, Run& run)
 {
     // Before the first creature is drawn the party stays with the puller: a member out ahead of it stands on a patrol's walk, which holds the draw.
@@ -498,6 +531,8 @@ Position BotPullChainOrders::MemberWaitOf(Player* bot, Run& run)
                     .Str("why", "ahead").Real("stand_yd", bot->GetExactDist2d(stand)).Real("walk_yd", own.AheadYd).Real("puller_sec", BotPullApproachOrders::PullerDrawSec(tank, run))
                     .Real("puller_stand_yd", tank->GetExactDist2d(stand)).Real("puller_yd", bot->GetExactDist2d(tank)).Emit();
             own.At = BotPullChain::State::MemberAt::Stand;
+            if (WaitsToCloseUp(bot, run, stand))
+                return bot->GetPosition();
             return own.AheadYd <= Rules::AheadStopYd(melee) + Rules::FOLLOW_AT_YD ? bot->GetPosition() : stand;
         }
         own.At = goes ? BotPullChain::State::MemberAt::Follows : BotPullChain::State::MemberAt::WaitPoint;
@@ -556,6 +591,8 @@ Position BotPullChainOrders::MemberWaitOf(Player* bot, Run& run)
     bool const place = apart && run.Chain.PartyPlaceYd <= 0.0f;
     // A damage dealer that went ahead to the stand keeps off its middle, where the puller brings the pack.
     if (where == Stand && own.Ahead && !floor && standYd <= Rules::AheadStopYd(BotAI::ResolveCombatPosture(bot) == BotAI::CombatPosture::Melee) + Rules::FOLLOW_AT_YD)
+        return bot->GetPosition();
+    if (where == Stand && WaitsToCloseUp(bot, run, stand))
         return bot->GetPosition();
     return where == Stand ? stand : where == Stays ? bot->GetPosition() : where == Follows ? run.Chain.FollowPos : place ? run.Chain.PartyPlace : wait;
 }

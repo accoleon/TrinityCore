@@ -587,16 +587,25 @@ bool BotWayOrders::WaitsForMembers(Player* tank, Run& run)
     return BotCorridorRules::WaitsForMembers(held, tank->IsInCombat(), getMSTimeDiff(view.MembersMs, now), healerAway);
 }
 
+namespace
+{
+    /// Whether \a member of \a tank's party waits for a patrol on its way, or stepped back from one a moment ago.
+    bool HeldMember(Player* tank, Run const& run, ObjectGuid guid, Member const& member, bool healerOnly)
+    {
+        Player const* const living = guid == run.Tank ? nullptr : ObjectAccessor::GetPlayer(*tank, guid);
+        return living && living->IsAlive() && !member.Errand && ((member.BackMs && getMSTimeDiff(member.BackMs, getMSTime()) < BotWayRules::BACK_MS)
+            || (member.SinceMs && member.Holds && member.ByPatrol)) && (!healerOnly || sBotRotationMgr->IsPartyHealer(living));
+    }
+}
+
 bool BotWayOrders::HeldByPatrol(Player* tank, Run const& run)
 {
-    uint32 const now = getMSTime();
-    return std::ranges::any_of(run.Way.Members, [&](auto const& entry)
-    {
-        auto const& [guid, member] = entry;
-        Player const* const living = guid == run.Tank ? nullptr : ObjectAccessor::GetPlayer(*tank, guid);
-        return living && living->IsAlive() && !member.Errand && ((member.BackMs && getMSTimeDiff(member.BackMs, now) < BotWayRules::BACK_MS)
-            || (member.SinceMs && member.Holds && member.ByPatrol));
-    });
+    return std::ranges::any_of(run.Way.Members, [&](auto const& entry) { return HeldMember(tank, run, entry.first, entry.second, false); });
+}
+
+bool BotWayOrders::HealerHeld(Player* tank, Run const& run)
+{
+    return std::ranges::any_of(run.Way.Members, [&](auto const& entry) { return HeldMember(tank, run, entry.first, entry.second, true); });
 }
 
 bool BotWayOrders::Leads(Run const& run, ObjectGuid member)
@@ -827,16 +836,28 @@ bool BotWayOrders::Owns(Player* bot)
     float const lookYd = member.WalkedAt ? BotWayRules::WALKED_LOOK_YD : BotWayRules::LOOK_YD;
     Meeting const first = BotWayRules::FirstMeeting(way, speed, bodies, counts, 0.0f, lookYd);
     auto const attacked = [&] { return Attacked(bot); };
-    Player* const fightingTank = puller || !sBotRotationMgr->IsPartyHealer(bot) ? nullptr : ObjectAccessor::GetPlayer(*bot, run.Tank);
+    // The healer weighs each member that fights out of its reach, the tank among them.
     bool needed = false;
-    if (fightingTank && first.Body >= 0 && bodies[first.Body].Walks() && Attacked(fightingTank))
-        if (float const tankYd = bot->GetExactDist(fightingTank), healYd = sBotRotationMgr->HealRange(bot); tankYd > healYd)
+    if (Group* const group = puller || !sBotRotationMgr->IsPartyHealer(bot) ? nullptr : bot->GetGroup(); group && first.Body >= 0 && bodies[first.Body].Walks())
+    {
+        float const healYd = sBotRotationMgr->HealRange(bot);
+        float clearsSec = -1.0f;
+        for (GroupReference const& reference : group->GetMembers())
         {
-            float const clearsSec = BotWayRules::ClearsSec(way, speed, bodies, counts, CLEARS_MAX_SEC);
-            needed = BotWayRules::PassesPatrol(true, true, tankYd, healYd,
-                BotWayRules::LastsSec(fightingTank->GetHealthPct(), BotDefensiveOrders::LostPctOf(fightingTank), BotDefensiveValue::LOST_MS / 1000.0f),
-                (clearsSec < 0.0f ? CLEARS_MAX_SEC : clearsSec) + (tankYd - healYd) / speed);
+            Player* const member = reference.GetSource();
+            if (needed || !member || member == bot || !member->IsAlive() || member->GetMap() != bot->GetMap() || !Attacked(member))
+                continue;
+            float const memberYd = bot->GetExactDist(member);
+            if (memberYd <= healYd)
+                continue;
+            if (clearsSec < 0.0f)
+                if (clearsSec = BotWayRules::ClearsSec(way, speed, bodies, counts, CLEARS_MAX_SEC); clearsSec < 0.0f)
+                    clearsSec = CLEARS_MAX_SEC;
+            needed = BotWayRules::PassesPatrol(true, true, memberYd, healYd, member->GetHealthPct(),
+                BotWayRules::LastsSec(member->GetHealthPct(), BotDefensiveOrders::LostPctOf(member), BotDefensiveValue::LOST_MS / 1000.0f),
+                clearsSec + (memberYd - healYd) / speed);
         }
+    }
     // A member that waits is away from the pack its tank fights: it walks round the patrol instead.
     if (own && !needed && (first.Body < 0 || bodies[first.Body].Walks()) && !attacked() && !BotBurstOrders::PackStands(*entry.Controller(), run.Group)
         && BotWayRules::WaitsForPatrol(member.BackMs != 0, getMSTimeDiff(member.BackMs, now), bodies,
