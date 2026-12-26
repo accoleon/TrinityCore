@@ -310,9 +310,11 @@ void BotRootOrders::Plan(BotInstanceController& controller, Map* map)
                 release.EndsSlow = row.What != Ends::Root;
                 release.AlsoCaster = row.AlsoCaster && member->HasAura(row.AlsoCaster);
                 release.Kept = BotBurstOrders::KeptForSoak(member, row.Spell) && !BotRotationDetail::DiesSoon(member);
+                BotAI const* const ai = release.ForAlly ? dynamic_cast<BotAI const*>(member->GetAI()) : nullptr;
                 if (release.ForAlly)
                     for (std::size_t other = 0; other < members.size(); ++other)
-                        if (other != i && member->IsWithinDistInMap(members[other], info->GetMaxRange(true, member)) && member->IsWithinLOSInMap(members[other]))
+                        if (other != i && member->IsWithinDistInMap(members[other], info->GetMaxRange(true, member)) && member->IsWithinLOSInMap(members[other])
+                            && !(ai && ai->InterferenceRefuses(members[other])))
                             release.InReach.push_back(other);
                 releases.push_back(std::move(release));
             }
@@ -421,7 +423,8 @@ void BotRootOrders::Act(Player* bot)
             if (result != SPELL_CAST_OK)
             {
                 party->second.Orders.erase(bot->GetGUID());
-                party->second.Failed.emplace(bot->GetGUID(), order.Spell);
+                if (!Rules::AsksAgain(result))
+                    party->second.Failed.emplace(bot->GetGUID(), order.Spell);
             }
             else if (auto const own = party->second.Orders.find(bot->GetGUID()); own != party->second.Orders.end())
                 own->second.FiredMs = now ? now : 1;

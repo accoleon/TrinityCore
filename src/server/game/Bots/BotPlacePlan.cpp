@@ -52,6 +52,7 @@ namespace
     constexpr float MUSTER_YARD_COST = 3.0f;    // from the anchor as a holding cast comes
     constexpr float MUSTER_SLACK_YD = 3.0f;
 
+    constexpr float EDGE_PAST_YD = 0.1f;        // a place at an area's edge lies this far past its clearance
     constexpr std::array<float, 9> OWN_RINGS = { 2.0f, 3.5f, 5.0f, 7.0f, 9.0f, 12.0f, 15.0f, 19.0f, 24.0f };
     constexpr std::array<float, 4> MUSTER_RINGS = { 1.5f, 3.0f, 5.0f, 8.0f };       // round the anchor
     constexpr std::array<float, 2> VICTIM_RINGS = { 0.55f, 0.9f };      // of the reach
@@ -326,11 +327,11 @@ std::vector<BotPlacePlan::Place> BotPlacePlan::Assign(Party const& party, Config
         if (spots.empty())
         {
             queries[index] = QueryOf(party, index, config);
-            auto const ring = [&](float centreX, float centreY, float radius)
+            auto const ring = [&](float centreX, float centreY, float radius, float from = 0.0f)
             {
                 for (uint32 step = 0; step < BotHazard::RING_ANGLES; ++step)
                 {
-                    float const angle = float(2.0 * M_PI) * float(step) / float(BotHazard::RING_ANGLES);
+                    float const angle = from + float(2.0 * M_PI) * float(step) / float(BotHazard::RING_ANGLES);
                     float const x = centreX + std::cos(angle) * radius;
                     float const y = centreY + std::sin(angle) * radius;
                     if (!refused(member, x, y) && !OnSleeper(party, x, y) && !CrossesSleeper(party, member.X, member.Y, x, y)
@@ -343,6 +344,10 @@ std::vector<BotPlacePlan::Place> BotPlacePlan::Assign(Party const& party, Config
                     ring(places[anchor].first, places[anchor].second, radius);
             for (float const radius : OWN_RINGS)
                 ring(member.X, member.Y, radius);
+            // The nearest places out of each area it stands in, the straight way out among them: between two rings the next one is up to 5 yd longer.
+            for (EscapeShape const& shape : queries[index].Shapes)
+                if (float const clearYd = shape.Clearance < 0.0f ? config.ClearYd : shape.Clearance; !shape.Frontal && Inside(shape, member.X, member.Y, clearYd))
+                    ring(shape.X, shape.Y, shape.Radius + clearYd + EDGE_PAST_YD, std::atan2(member.Y - shape.Y, member.X - shape.X));
             if (member.HasVictim && (member.Part == Role::Melee || member.Part == Role::Tank))
                 for (float const share : VICTIM_RINGS)
                     ring(member.VictimX, member.VictimY, member.VictimReachYd * share);

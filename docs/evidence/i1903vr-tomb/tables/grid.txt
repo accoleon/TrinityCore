@@ -1,0 +1,8 @@
+spell radius | n | walk given | path | shortest safe | shortest on the grid | time left ms
+('Raging Squall', 1235635, 4) 513 8.7/7.8 9.0/8.7 6.8/5.6 7.0/6.8 3000 over the grid by >1 yd 0.28 grid over shortest: mean 1.2
+('Pulverize', 1240280, 12) 500 15.0/13.9 15.2/14.8 11.6/11.3 12.0/12.7 4000.0 over the grid by >1 yd 0.29 grid over shortest: mean 1.4
+('Rimeshatter', 1263585, 5) 130 3.5/5.3 3.9/5.4 3.4/4.0 3.5/4.9 -1.0 over the grid by >1 yd 0.19 grid over shortest: mean 0.9
+('', 0, 2.5) 58 3.5/4.6 3.5/4.8 0.5/0.7 2.0/2.1 -1.0 over the grid by >1 yd 0.57 grid over shortest: mean 1.4
+('Shattering Frostspike', 1235795, 4) 18 3.4/3.0 3.4/3.0 2.0/2.1 2.8/2.9 989.5 over the grid by >1 yd 0.06 grid over shortest: mean 0.8
+('Cryo Surge', 1239871, 2.5) 10 3.5/3.8 3.5/4.0 2.9/2.9 3.5/3.5 -1.0 over the grid by >1 yd 0.1 grid over shortest: mean 0.6
+('Cryo Surge', 1239871, 4.5) 7 5.0/5.9 5.1/6.0 3.4/3.4 3.5/4.2 -1 over the grid by >1 yd 0.43 grid over shortest: mean 0.8

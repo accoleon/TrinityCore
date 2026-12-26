@@ -1,0 +1,59 @@
+LOGS waves 30
+ held off the tank {'Shaman-Elemental': 6, 'Rogue-Subtlety': 22, 'Paladin-Holy': 6, 'DemonHunter-Havoc': 8, 'Warrior-Arms': 19, 'Mage-Arcane': 3, 'Priest-Holy': 1, 'Shaman-Restoration': 13, 'Warlock-Demonology': 3, 'Rogue-Outlaw': 3, 'Paladin-Retribution': 3, 'DeathKnight-Frost': 3, 'Priest-Shadow': 2, 'Hunter-Survival': 1}
+ of them within the strike {'Shaman-Elemental': 6, 'Rogue-Subtlety': 22, 'Paladin-Holy': 3, 'DemonHunter-Havoc': 7, 'Warrior-Arms': 19, 'Mage-Arcane': 1, 'Priest-Holy': 0, 'Shaman-Restoration': 12, 'Warlock-Demonology': 3, 'Rogue-Outlaw': 3, 'Paladin-Retribution': 3, 'DeathKnight-Frost': 3, 'Priest-Shadow': 1, 'Hunter-Survival': 1}
+ ticks still in the last second {'Shaman-Elemental': 1, 'Rogue-Subtlety': 0, 'Paladin-Holy': 2, 'DemonHunter-Havoc': 0, 'Warrior-Arms': 1, 'Mage-Arcane': 1, 'Priest-Holy': 0, 'Shaman-Restoration': 2, 'Warlock-Demonology': 0, 'Rogue-Outlaw': 0, 'Paladin-Retribution': 0, 'DeathKnight-Frost': 0, 'Priest-Shadow': 0, 'Hunter-Survival': 0} hit {'Shaman-Elemental': 0, 'Rogue-Subtlety': 0, 'Paladin-Holy': 0, 'DemonHunter-Havoc': 1, 'Warrior-Arms': 0, 'Mage-Arcane': 0, 'Priest-Holy': 0, 'Shaman-Restoration': 1, 'Warlock-Demonology': 1, 'Rogue-Outlaw': 0, 'Paladin-Retribution': 0, 'DeathKnight-Frost': 0, 'Priest-Shadow': 0, 'Hunter-Survival': 0}
+ OWN root enders: (seconds before the landing, in the strike, last tick after the cast, log, landing, members held)
+   ('DeathKnight-Frost', 'Wraith Walk') 2 [(2.6, 'in', -1.4, '27263458', 849, 4), (2.2, 'in', -1.9, '27596246', 958, 4)]
+   ('Paladin-Holy', 'Blessing of Freedom') 3 [(5.2, 'out', -0.8, '22537757', 827, 5), (8.0, 'out', 0.3, '22980036', 760, 3), (2.9, 'in', -3.1, '27681167', 815, 5)]
+   ('Paladin-Holy', 'Divine Shield') 1 [(0.6, 'in', -1.4, '26968381', 854, 5)]
+   ('Priest-Shadow', 'Dispersion') 1 [(8.4, 'out', 1.1, '27677950', 784, 3)]
+   ('Rogue-Subtlety', 'Cloak of Shadows') 2 [(5.4, 'in', -0.7, '26976463', 846, 5), (8.5, 'in', 0.4, '27681167', 753, 3)]
+   ('Rogue-Subtlety', 'Shadow Dance') 10 [(2.0, 'in', -4.1, '23320902', 802, 5), (7.2, 'in', 1.1, '23351536', 778, 5), (4.8, 'in', -1.3, '24953478', 766, 2), (3.0, 'in', -3.1, '26976463', 846, 5), (7.7, 'in', -0.3, '27217303', 859, 3), (7.0, 'in', 3.0, '27217303', 920, 4), (3.6, 'in', -0.4, '27263458', 849, 4), (5.1, 'in', 1.0, '27596246', 958, 4), (3.4, 'in', -0.6, '27648502', 819, 5), (8.1, 'in', 0.1, '27681167', 753, 3)]
+   ('Rogue-Subtlety', 'Shadowstep') 1 [(-0.3, 'in', -4.3, '27217303', 920, 4)]
+   ('Rogue-Subtlety', 'Vanish') 1 [(5.8, 'in', -0.2, '27648502', 756, 4)]
+   ('Shaman-Elemental', 'Spirit Walk') 1 [(2.3, 'in', -1.7, '26968381', 854, 5)]
+   ('Shaman-Restoration', 'Spirit Walk') 2 [(2.6, 'in', -1.5, '26582959', 862, 4), (2.3, 'out', -1.8, '27648502', 819, 5)]
+   ('Warrior-Arms', 'Bladestorm') 10 [(9.2, 'in', 1.1, '23320902', 802, 5), (8.2, 'in', 0.1, '26582959', 862, 4), (9.2, 'in', 1.1, '26968381', 854, 5), (8.8, 'in', 0.8, '26976463', 906, 5), (4.6, 'in', -1.5, '27177711', 832, 4), (2.0, 'in', -4.1, '27177711', 892, 4), (8.4, 'in', 0.3, '27596246', 958, 4), (8.5, 'in', 0.4, '27681167', 753, 3), (1.9, 'in', -4.1, '27681167', 815, 5), (4.7, 'in', -1.4, '27700909', 811, 5)]
+   ('Warrior-Arms', 'Charge') 1 [(-0.3, 'in', -4.3, '27217303', 920, 4)]
+ BY OTHERS at a held member: seconds before the landing
+   ('Shaman-Restoration', 'Chain Heal') 28 [-0.3, -0.3, -0.2, 0.1, 0.2, 0.3, 0.8, 0.9, 1.9, 2.1, 2.7, 3.0]
+   ('Shaman-Restoration', 'Riptide') 13 [0.9, 1.1, 1.7, 2.2, 2.3, 2.7, 2.7, 3.5, 4.0, 5.6, 6.4, 6.9]
+   ('Paladin-Holy', 'Flash of Light') 10 [1.1, 1.9, 3.2, 4.1, 5.3, 5.5, 6.5, 6.5, 6.7, 6.7]
+   ('Paladin-Holy', 'Holy Light') 7 [1.9, 1.9, 2.1, 5.0, 5.5, 6.7, 9.2]
+   ('Shaman-Restoration', 'Healing Wave') 4 [-0.2, 2.0, 3.8, 6.5]
+   ('Paladin-Holy', 'Word of Glory') 3 [-0.2, 1.4, 4.1]
+   ('Paladin-Holy', 'Blessing of Freedom') 2 [5.2, 8.0]
+   ('Priest-Holy', 'Benediction') 2 [3.2, 6.0]
+   ('Shaman-Restoration', 'Purify Spirit') 2 [4.3, 6.8]
+   ('Paladin-Holy', 'Holy Shock') 1 [5.8]
+   ('Priest-Holy', 'Holy Word: Serenity') 1 [5.0]
+   ('Paladin-Holy', 'Cleanse') 1 [6.6]
+   ('Paladin-Retribution', 'Eternal Flame') 1 [-0.2]
+   ('Shaman-Restoration', 'Unleash Life') 1 [6.8]
+ ALL self casts of held members
+   Shaman-Elemental [('Earthquake', 12), ("Light's Potential", 2), ('Astral Shift', 1), ('Stormkeeper', 1), ('Ancestral Swiftness', 1), ('Spirit Walk', 1)]
+   Rogue-Subtlety [('Shuriken Storm', 102), ('Black Powder', 58), ('Secret Technique', 25), ('Shadow Dance', 10), ('Feint', 5), ('Shadow Blades', 3), ("Voracious Heart of Ula'tek", 3), ('Crimson Vial', 2), ('Cloak of Shadows', 2), ('Snowdrift', 2), ('Concentrated Silvermoon Health Potion', 1), ('Evasion', 1), ('Sprint', 1), ('Shadowstep', 1)]
+   Paladin-Holy [('Flash of Light', 5), ('Word of Glory', 3), ('Blessing of Freedom', 3), ('Shield of the Righteous', 3), ('Divine Steed', 2), ('Soulcoiler Ritual Vessel', 1), ('Holy Shock', 1), ('Sacred Weapon', 1), ('Aura Mastery', 1), ('Divine Shield', 1)]
+   DemonHunter-Havoc [('Shattered Souls', 46), ('Death Sweep', 13), ("Reaver's Glaive", 9), ('Essence Break', 5), ('Eye Beam', 4), ('Throw Glaive', 4), ('Blade Dance', 3), ('Metamorphosis', 2), ("Voracious Heart of Ula'tek", 1), ('Immolation Aura', 1), ('Snowdrift', 1)]
+   Warrior-Arms [('Cleave', 31), ('Bladestorm', 10), ('Colossus Smash', 6), ('Snowdrift', 3), ('Avatar', 3), ('Sweeping Strikes', 2), ('Spell Reflection', 1), ('Die by the Sword', 1), ('Shockwave', 1), ('Charge', 1), ('Liquid Luster', 1), ('Berserker Rage', 1), ('Heroic Leap', 1)]
+   Priest-Holy [('Prayer of Mending', 2), ('Liquid Luster', 1), ('Benediction', 1)]
+   Shaman-Restoration [('Healing Stream Totem', 8), ('Riptide', 6), ('Stormstream Totem', 6), ("Nature's Swiftness", 4), ('Chain Heal', 4), ('Ghost Wolf', 3), ('Purify Spirit', 2), ('Spirit Walk', 2), ('Healing Tide Totem', 2), ('Surging Totem', 2), ('Totemic Projection', 1), ('Soulcoiler Ritual Vessel', 1), ('Wind Rush Totem', 1), ('Astral Shift', 1)]
+   Mage-Arcane [('Shimmer', 1), ('Prismatic Barrier', 1)]
+   Warlock-Demonology [('Summon Demonic Tyrant', 1), ('Blood Fury', 1), ('Empowering Venom', 1), ("Light's Potential", 1), ('Singe Magic', 1), ('Soulburn', 1), ('Demonic Healthstone', 1), ('Concentrated Silvermoon Health Potion', 1)]
+   Rogue-Outlaw [('Blade Flurry', 6), ('Feint', 2), ('Snowdrift', 2), ('Adrenaline Rush', 1), ('Keep It Rolling', 1), ('Roll the Bones', 1), ('Sprint', 1)]
+   Paladin-Retribution [('Divine Storm', 7), ('Divine Steed', 1), ('Divine Protection', 1)]
+   DeathKnight-Frost [('Frostscythe', 7), ('Glacial Advance', 7), ('Exterminate', 3), ('Wraith Walk', 2), ("Voracious Heart of Ula'tek", 1), ('Pillar of Frost', 1), ('Raise Dead', 1), ('Breath of Sindragosa', 1), ('Anti-Magic Shell', 1), ("Frostwyrm's Fury", 1)]
+   Priest-Shadow [('Shadowy Apparition', 11), ('Void Volley', 2), ('Dispersion', 1), ('Halo', 1), ('Concentrated Silvermoon Health Potion', 1)]
+   Hunter-Survival [('Raptor Swipe', 1)]
+OURS waves 56
+ held off the tank {'261': 32, '65': 29, '71': 14, '262': 20}
+ of them within the strike {'261': 31, '65': 28, '71': 14, '262': 20}
+ ticks still in the last second {'261': 4, '65': 2, '71': 0, '262': 0} hit {'261': 4, '65': 3, '71': 0, '262': 1}
+ OWN root enders: (seconds before the landing, in the strike, last tick after the cast, log, landing, members held)
+   ('65', 'Blessing of Freedom') 4 [(6.7, 'in', -0.5, 'cc', 355, 3), (4.8, 'in', -1.1, 'dd', 402, 5), (6.8, 'in', 6.9, 'dg', 363, 3), (5.7, 'in', -0.0, 'de', 422, 4)]
+   ('71', 'Bladestorm') 4 [(6.7, 'in', -0.5, 'cc', 355, 3), (5.0, 'in', -0.8, 'ya', 386, 3), (5.7, 'in', -0.3, 'yf', 552, 4), (4.3, 'in', -1.7, 'yd', 558, 2)]
+ BY OTHERS at a held member: seconds before the landing
+   ('65', 'Blessing of Freedom') 3 [4.8, 5.7, 6.8]
+ ALL self casts of held members
+   71 [('Bladestorm', 4)]
+   65 [('Blessing of Freedom', 4)]

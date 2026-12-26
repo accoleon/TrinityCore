@@ -72,6 +72,20 @@ namespace
     float Between(Place const& place, float x, float y) { return std::hypot(place.X - x, place.Y - y); }
 }
 
+TEST_CASE("Places: a member takes the straight way out of a strike", "[botplace]")
+{
+    // 11.1 yd to the edge with its clearance: the rings round the member lie at 9 and 12 yd.
+    Party party;
+    party.Members = { At(Role::Ranged, 4.0f, 1.5f) };
+    party.Members[0].CombatReach = 1.5f;
+    party.Dangers = { Ground(0.0f, 0.0f, 12.0f, 4.0f) };
+    std::vector<Place> const places = Assign(party, Config(), Open);
+    REQUIRE(places.size() == 1);
+    float const straightYd = 12.0f + 1.5f + Config().ClearYd - std::hypot(4.0f, 1.5f);
+    CHECK(places[0].WalkYd < straightYd + 0.3f);
+    CHECK(Between(places[0], 0.0f, 0.0f) > 12.0f + 1.5f + Config().ClearYd);
+}
+
 TEST_CASE("Places: a party that stands well stays", "[botplace]")
 {
     Party party = Fight();

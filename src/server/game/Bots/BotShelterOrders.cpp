@@ -38,6 +38,7 @@
 #include "PathGenerator.h"
 #include "Spell.h"
 #include "SpellInfo.h"
+#include "TemporarySummon.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -1503,13 +1504,28 @@ bool BotShelterOrders::TimeToFree(Player* bot, Unit const* prison, double ratePe
     PartyRef const party(bot);
     BotShelterState state;
     if (!prison || !party || !bot->IsAlive() || !party.SeeksAtAll(bot) || party.RunOf().Tank == bot->GetGUID()
-        || !ReadState(bot->GetMap(), party.RunOf(), state) || state.phase == BotShelterState::Phase::Wind)
+        || !ReadState(bot->GetMap(), party.RunOf(), state))
         return false;
     Order const* const order = party.OrderOf(bot->GetGUID());
     if (!order || !order->Shelter.HasSpot)
         return false;
-    return BotShelterPlan::FreesFirst(WalkMs(bot, bot->GetExactDist2d(prison)), double(prison->GetHealth()), ratePerSec,
-        WalkMs(bot, prison->GetExactDist2d(order->Shelter.X, order->Shelter.Y)), state.msUntilWind);
+    uint32 const backMs = WalkMs(bot, prison->GetExactDist2d(order->Shelter.X, order->Shelter.Y));
+    bool const wind = state.phase == BotShelterState::Phase::Wind;
+    if (!wind && BotShelterPlan::FreesFirst(WalkMs(bot, bot->GetExactDist2d(prison)), double(prison->GetHealth()), ratePerSec, backMs, state.msUntilWind))
+        return true;
+    // Only at arm's length: from range the prison is struck on the way and from the shelter.
+    TempSummon const* const summon = prison->ToTempSummon();
+    Player const* const prisoner = summon ? ObjectAccessor::GetPlayer(*bot, summon->GetSummonerGUID()) : nullptr;
+    Creature const* const jailer = prisoner ? BotPullApproachOrders::JailerOf(prisoner) : nullptr;
+    if (!jailer || BotAI::ResolveCombatPosture(bot) != BotAI::CombatPosture::Melee)
+        return false;
+    float strikeYd = 0.0f;
+    int32 const strikeMs = BotPullApproachOrders::JailerStrikesMs(jailer, &strikeYd);
+    if (strikeMs < 0 || strikeYd <= 0.0f || prisoner->GetExactDist2d(jailer) > strikeYd + prisoner->GetCombatReach())
+        return false;
+    float const outYd = std::max(0.0f, strikeYd + bot->GetCombatReach() + BotHazard::COMBAT_TRIGGER_MARGIN - prison->GetExactDist2d(jailer));
+    uint32 const walkMs = bot->IsWithinMeleeRange(prison) ? 0 : std::max(1u, WalkMs(bot, std::max(0.0f, bot->GetExactDist2d(prison) - bot->GetMeleeRange(prison))));
+    return BotShelterPlan::FreesFromStrike(walkMs, strikeMs, WalkMs(bot, outYd), backMs, wind ? 0 : state.msUntilWind, bot->GetHealthPct());
 }
 
 void BotShelterOrders::Frees(Player* bot)

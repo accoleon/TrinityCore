@@ -1,0 +1,7 @@
+ramb 422 71 12 pull_chain [('pull_chain', None, 0, -10.7, None, '', None), ('place', 'melee', 0, -4.3, None, '', None), ('target', 'focus', 246591, -3.2, None, '', None)]
+ramb 422 261 15 pull_chain [('pull_chain', None, 0, -7.2, None, '', None), ('place', 'melee', 0, -4.3, None, '', None), ('target', 'focus', 246591, -3.2, None, '', None)]
+rame 439 71 15 pull_chain [('pull_chain', None, 0, -7.8, None, '', None), ('place', 'melee', 0, -4.0, None, '', None), ('target', 'guard', 241872, -2.8, None, '', None)]
+rbbg 419 71 15 other [('target', 'focus', 246591, -3.3, None, '', None)]
+rbqf 275 71 15 pull_chain [('pull_chain', None, 0, -7.5, None, '', None), ('target', 'focus', 246591, -3.1, None, '', None)]
+rbqf 275 262 10 pull_chain [('pull_chain', None, 0, -7.5, None, '', None), ('target', 'focus', 246591, -5.7, None, '', None), ('place', 'ranged', 0, -4.0, None, '', None)]
+Counter({'pull_chain': 5, 'other': 1})

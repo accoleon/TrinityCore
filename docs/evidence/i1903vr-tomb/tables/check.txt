@@ -1,0 +1,23 @@
+logs fights 18 without the Avatar [] | deaths 2 in 2 fights, wipes 0 Avatar killed 18
+   median/mean: {'avatar life': '87.4/84.13', 'pack s': '126.8/117.07', 'tombs': '16.0/16.94', 'len': '2.0/2.09', 'ticks': '2.0/1.93', 'off': '0.0/0.28', 'offdmg': '0.0/0.16', 'ward': '182.0/172.22', 'cryo': '10.5/14.33', 'tomb hits': '32.0/32.78'}
+    [('log27648502+20', [(740.7, 'Warrior-Arms')]), ('log27677950+20', [(783.8, 'Warlock-Demonology')])]
+logs +20 to +22 fights 9 without the Avatar [] | deaths 2 in 2 fights, wipes 0 Avatar killed 9
+   median/mean: {'avatar life': '81.3/76.31', 'pack s': '97.7/100.29', 'tombs': '15.0/14.56', 'len': '0.0/2.11', 'ticks': '1.0/1.92', 'off': '0.0/0.22', 'offdmg': '0.0/0.11', 'ward': '106.0/141.44', 'cryo': '9.0/14.44', 'tomb hits': '28.0/28.00'}
+    [('log27648502+20', [(740.7, 'Warrior-Arms')]), ('log27677950+20', [(783.8, 'Warlock-Demonology')])]
+before fights 36 without the Avatar [] | deaths 11 in 8 fights, wipes 0 Avatar killed 36
+   median/mean: {'avatar life': '95.4/97.87', 'pack s': '141.3/144.39', 'tombs': '13.0/13.25', 'len': '0.0/1.41', 'ticks': '1.0/1.63', 'off': '0.0/0.44', 'offdmg': '0.0/0.23', 'ward': '237.5/237.83', 'cryo': '8.0/9.72', 'tomb hits': '20.5/21.56'}
+    [('ul-ua', [(897.4, 262), (959.3, 65)]), ('ul-ub', [(932.9, 262)]), ('ul-ui', [(919.0, 262)]), ('uj-pc', [(853.4, 71)]), ('uj-oc', [(863.3, 261)]), ('uj-ob', [(1022.1, 261), (1030.1, 261)]), ('uj-pg', [(970.8, 262), (1031.0, 261)]), ('uq-qd', [(794.7, 71)])]
+i1903ul fights 14 without the Avatar [] | deaths 4 in 3 fights, wipes 0 Avatar killed 14
+   median/mean: {'avatar life': '94.7/98.02', 'pack s': '143.2/145.06', 'tombs': '13.0/13.00', 'len': '0.0/1.44', 'ticks': '1.0/1.65', 'off': '0.0/0.86', 'offdmg': '0.0/0.41', 'ward': '237.5/236.21', 'cryo': '8.0/8.29', 'tomb hits': '20.5/21.43'}
+    [('ul-ua', [(897.4, 262), (959.3, 65)]), ('ul-ub', [(932.9, 262)]), ('ul-ui', [(919.0, 262)])]
+wave fights 28 without the Avatar [] | deaths 2 in 2 fights, wipes 0 Avatar killed 28
+   median/mean: {'avatar life': '90.9/91.60', 'pack s': '148.6/171.85', 'tombs': '12.0/12.25', 'len': '0.0/1.31', 'ticks': '1.0/1.51', 'off': '0.0/0.21', 'offdmg': '0.0/0.14', 'ward': '221.0/230.61', 'cryo': '8.5/10.18', 'tomb hits': '17.5/18.54'}
+    [('ra-md', [(275.4, 262)]), ('rb-be', [(372.5, 262)])]
+wave, blood fights 16 without the Avatar [] | deaths 1 in 1 fights, wipes 0 Avatar killed 16
+   median/mean: {'avatar life': '90.2/90.93', 'pack s': '141.6/145.07', 'tombs': '12.0/12.12', 'len': '0.0/1.14', 'ticks': '1.0/1.44', 'off': '0.0/0.25', 'offdmg': '0.0/0.18', 'ward': '207.5/211.69', 'cryo': '8.5/8.94', 'tomb hits': '16.5/17.44'}
+    [('rb-be', [(372.5, 262)])]
+wave, log-22980036 fights 12 without the Avatar [] | deaths 1 in 1 fights, wipes 0 Avatar killed 12
+   median/mean: {'avatar life': '92.2/92.50', 'pack s': '196.7/207.55', 'tombs': '12.0/12.42', 'len': '0.0/1.53', 'ticks': '1.0/1.61', 'off': '0.0/0.17', 'offdmg': '0.0/0.10', 'ward': '259.5/255.83', 'cryo': '9.5/11.83', 'tomb hits': '19.5/20.00'}
+    [('ra-md', [(275.4, 262)])]
+fights with a death 2 28 before 8 36 one-sided Fisher p 0.095
+deaths 2 before 11 conditional binomial p 0.033

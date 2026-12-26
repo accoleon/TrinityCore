@@ -131,6 +131,25 @@ TEST_CASE("Root break: a paladin without the talent frees a member at range befo
     REQUIRE(Of(Answers(members, { Freedom(1, true) }, 8000), 1)->Target == 0);
 }
 
+TEST_CASE("Root break: a member the cast does not reach leaves it to another prisoner", "[BotRootBreak]")
+{
+    // The ranged member stands past the edge of an area no cast crosses: the paladin frees a member it reaches, or itself.
+    Release freedom = Freedom(1, true);
+    std::erase(freedom.InReach, std::size_t(4));
+    std::vector<Answer> const answers = Answers(Held(), { freedom }, 6000);
+    REQUIRE(answers.size() == 1);
+    CHECK(answers[0].Target != 4);
+    CHECK(answers[0].Both);
+    freedom.InReach.clear();
+    std::vector<Answer> const own = Answers(Held(), { freedom }, 6000);
+    REQUIRE(own.size() == 1);
+    CHECK(own[0].Target == 1);
+    // A refusal for the place of the two is asked again, any other one is not.
+    CHECK(BotRootBreak::AsksAgain(SPELL_FAILED_VISION_OBSCURED));
+    CHECK(BotRootBreak::AsksAgain(SPELL_FAILED_OUT_OF_RANGE));
+    CHECK_FALSE(BotRootBreak::AsksAgain(SPELL_FAILED_NOT_READY));
+}
+
 TEST_CASE("Root break: one cast for each prisoner and each caster", "[BotRootBreak]")
 {
     std::vector<Answer> answers = Answers(Held(), { Own(2, 100, Cost::Free), Own(2, 227847, Cost::Damage) }, 8000);
@@ -152,6 +171,34 @@ TEST_CASE("Root break: an immunity is for the prisons the damage dealers do not 
     REQUIRE(Answers(members, { Own(3, 31224, Cost::Immunity) }, 8000).size() == 1);
     members[1].Held = false;
     REQUIRE(Answers(members, { Own(3, 31224, Cost::Immunity) }, 8000).empty());
+}
+
+TEST_CASE("Root break: an immunity frees its caster before a strike the party leaves it in", "[BotRootBreak]")
+{
+    std::vector<Prisoner> members = Held();
+    members[0].Held = members[1].Held = members[4].Held = false;
+    std::vector<Release> const cloak = { Own(3, 31224, Cost::Immunity) };
+    // The party still breaks both prisons in time, and with no strike coming the cooldown is kept.
+    REQUIRE(Answers(members, cloak, BotRootBreak::IMMUNITY_MS + 1).empty());
+    REQUIRE(Answers(members, cloak, -1).empty());
+    REQUIRE(Answers(members, cloak, BotRootBreak::IMMUNITY_MS).size() == 1);
+    // Out of the strike it waits for its prison to break.
+    members[3].InStrike = false;
+    REQUIRE(Answers(members, cloak, 2000).empty());
+    members[3].InStrike = true;
+    // A tank stands in the strike in any case.
+    members[3].Tank = true;
+    REQUIRE(Answers(members, cloak, 2000).empty());
+}
+
+TEST_CASE("Root break: a nearly broken prison is not waited for as the strike lands", "[BotRootBreak]")
+{
+    std::vector<Prisoner> members = Held();
+    members[0].Held = members[1].Held = members[4].Held = false;
+    members[3].PrisonPct = 14.0f;
+    std::vector<Release> const cloak = { Own(3, 31224, Cost::Immunity) };
+    REQUIRE(Answers(members, cloak, BotRootBreak::IMMUNITY_MS).empty());
+    REQUIRE(Answers(members, cloak, BotRootBreak::LAST_CAST_MS).size() == 1);
 }
 
 TEST_CASE("Root break: what saves a life waits for the strike", "[BotRootBreak]")

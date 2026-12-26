@@ -1,0 +1,280 @@
+== wcca 365.2 Zulveinrvca tank Zudrelrvca
+  -11 to Avatar 4 to tank 4 tombs at [] {'Frigid Mauler': 220, 'Terra Rumbler': 77, 'Frostfang': 67, 'Glacial Revenant': 45}
+  -10 to Avatar 6 to tank 12 tombs at [3, 5, 6] {'Frigid Mauler': 109, 'Glacial Tomb': 95, 'Frostfang': 68, 'Glacial Revenant': 56}
+  -9 to Avatar 9 to tank 8 tombs at [3, 4, 5, 17] {'Frigid Mauler': 168, 'Frostfang': 156, 'Glacial Tomb': 144, 'Terra Rumbler': 86}
+  -8 to Avatar 9 to tank 3 tombs at [5, 12] {'Frigid Mauler': 225, 'Glacial Tomb': 223, 'Frostfang': 201, 'Glacial Revenant': 139}
+  -7 to Avatar 4 to tank 3 tombs at [10, 7] {'Frigid Mauler': 106, 'Terra Rumbler': 54, 'Frostfang': 45, 'Glacial Revenant': 31}
+  -6 to Avatar 9 to tank 3 tombs at [10, 7] {'Glacial Tomb': 112, 'Frostfang': 89, 'Terra Rumbler': 69, 'The Winter Squall': 44}
+  -5 to Avatar 20 to tank 13 tombs at [10, 7] {'The Winter Squall': 22, 'Frigid Mauler': 8, 'Glacial Tomb': 2, 'Glacial Revenant': 1}
+  -4 to Avatar 27 to tank 21 tombs at [10, 7] {'Frostfang': 11, 'Glacial Revenant': 4, 'Avatar of Determin': 3, 'Terra Rumbler': 3}
+  -3 to Avatar 30 to tank 24 tombs at [10, 7] {'Glacial Tomb': 2, 'Glacial Revenant': 0}
+  -2 to Avatar 30 to tank 24 tombs at [10, 7] {'Avatar of Determin': 7, 'Glacial Revenant': 7, 'Frigid Mauler': 7, 'Frostfang': 7}
+  -1 to Avatar 30 to tank 24 tombs at [10, 7] {'Glacial Tomb': 5}
+  0 to Avatar 30 to tank 24 tombs at [10, 7] {'Frigid Mauler': 15, 'Terra Rumbler': 7, 'Frostfang': 7, 'Avatar of Determin': 3}
+  1 to Avatar 30 to tank 24 tombs at [7] {}
+    -10.5 controller order {'kind': 'place', 'state': 'fired', 'role': 'melee', 'need': 'muster'}
+    -10.5 controller order {'kind': 'place', 'state': 'cancelled', 'reason': 'other_order', 'role': 'melee', 'need': 'muster'}
+    -10.5 controller order {'kind': 'place', 'state': 'issued', 'role': 'melee', 'need': 'muster'}
+    -10.4 controller order {'kind': 'place', 'state': 'accepted', 'role': 'melee', 'need': 'muster'}
+    -9.9 controller order {'kind': 'place', 'state': 'cancelled', 'reason': 'other_order', 'role': 'melee', 'need': 'muster'}
+    -9.9 controller order {'kind': 'place', 'state': 'issued', 'role': 'melee', 'need': 'muster'}
+    -9.7 controller order {'kind': 'place', 'state': 'cancelled', 'reason': 'other_order', 'role': 'melee', 'need': 'muster'}
+    -9.7 controller order {'kind': 'place', 'state': 'issued', 'role': 'melee', 'need': 'muster'}
+    -9.6 avoid hazard {'what': 'root_held'}
+    -9.6 controller order {'kind': 'place', 'state': 'accepted', 'role': 'melee', 'need': 'muster'}
+    -9.6 controller order {'kind': 'place', 'state': 'missed', 'reason': 'range', 'role': 'melee', 'need': 'muster'}
+    -9.5 rotation root_free {'name': 'Bladestorm'}
+    -9.5 avoid hazard {'what': 'root_ended'}
+    -9.4 controller order {'kind': 'target', 'target_entry': 246591, 'state': 'issued', 'role': 'focus'}
+    -9.3 controller order {'kind': 'target', 'target_entry': 246591, 'state': 'accepted', 'role': 'focus'}
+    -8.8 controller order {'kind': 'target', 'target_entry': 246591, 'state': 'fired', 'role': 'focus'}
+    -8.0 encounter walk {'role': 'melee', 'why': 'chase'}
+    -6.6 controller order {'kind': 'shelter', 'state': 'issued', 'path_yd': 27.75017547607422}
+    -6.6 controller order {'kind': 'shelter', 'state': 'accepted', 'path_yd': 27.75017547607422}
+    -5.7 controller order {'kind': 'target', 'target_entry': 246591, 'state': 'landed', 'reason': 'other_order', 'role': 'focus'}
+    -4.0 controller order {'kind': 'shelter', 'state': 'landed', 'path_yd': 27.75017547607422}
+    -4.0 controller order {'kind': 'shelter', 'state': 'issued', 'path_yd': 0.2969665825366974}
+    -3.2 encounter walk {'role': 'melee', 'why': 'move'}
+    -3.2 controller order {'kind': 'shelter', 'state': 'accepted', 'path_yd': 0.2969665825366974}
+    0.0 avoid hazard {'what': 'strike_landed'}
+== wddb 364.8 Zulveinrvdb tank Zudrelrvdb
+  -11 to Avatar 10 to tank 22 tombs at [11] {'Terra Rumbler': 211, 'Avatar of Determin': 203, 'Frostfang': 26, 'Glacial Revenant': 14}
+  -10 to Avatar 7 to tank 17 tombs at [6] {'Terra Rumbler': 122, 'Avatar of Determin': 11, 'Frigid Mauler': 9}
+  -9 to Avatar 2 to tank 10 tombs at [3] {'Terra Rumbler': 324, 'Avatar of Determin': 198, 'The Winter Squall': 93, 'Frigid Mauler': 4}
+  -8 to Avatar 3 to tank 10 tombs at [4, 12, 2, 6, 4] {'Glacial Tomb': 148, 'The Winter Squall': 120, 'Terra Rumbler': 42, 'Avatar of Determin': 41}
+  -7 to Avatar 4 to tank 7 tombs at [2, 11, 2, 5, 2] {'Glacial Tomb': 248, 'Terra Rumbler': 96, 'Frigid Mauler': 79, 'Avatar of Determin': 72}
+  -6 to Avatar 1 to tank 7 tombs at [2, 7, 5] {'Glacial Tomb': 147, 'Frostfang': 99, 'Avatar of Determin': 91, 'Frigid Mauler': 59}
+  -5 to Avatar 0 to tank 6 tombs at [2, 6, 6] {'The Winter Squall': 175, 'Avatar of Determin': 110, 'Frostfang': 90, 'Glacial Tomb': 80}
+  -4 to Avatar 7 to tank 2 tombs at [8, 6, 6] {'Frostfang': 179, 'The Winter Squall': 162, 'Terra Rumbler': 102, 'Avatar of Determin': 77}
+  -3 to Avatar 11 to tank 3 tombs at [12, 6] {'The Winter Squall': 486, 'Frostfang': 205, 'Glacial Tomb': 163, 'Frigid Mauler': 146}
+  -2 to Avatar 12 to tank 8 tombs at [15, 6] {'The Winter Squall': 45, 'Avatar of Determin': 45, 'Glacial Tomb': 5, 'Terra Rumbler': 3}
+  -1 to Avatar 15 to tank 6 tombs at [15, 6] {'The Winter Squall': 15, 'Frigid Mauler': 14, 'Avatar of Determin': 13, 'Frostfang': 11}
+  0 to Avatar 15 to tank 5 tombs at [15, 6] {'The Winter Squall': 426, 'Frigid Mauler': 305, 'Frostfang': 266, 'Terra Rumbler': 161}
+  1 to Avatar 12 to tank 2 tombs at [14] {'Frostfang': 291, 'Frigid Mauler': 208, 'The Winter Squall': 171, 'Avatar of Determin': 112}
+    -10.3 controller order {'kind': 'place', 'state': 'cancelled', 'reason': 'other_order', 'role': 'melee', 'need': 'muster'}
+    -10.3 controller order {'kind': 'place', 'state': 'issued', 'role': 'melee', 'need': 'muster'}
+    -10.3 controller order {'kind': 'place', 'state': 'accepted', 'role': 'melee', 'need': 'muster'}
+    -10.0 controller order {'kind': 'place', 'state': 'cancelled', 'reason': 'other_order', 'role': 'melee', 'need': 'muster'}
+    -10.0 controller order {'kind': 'place', 'state': 'issued', 'role': 'melee', 'need': 'muster'}
+    -10.0 controller order {'kind': 'place', 'state': 'accepted', 'role': 'melee', 'need': 'muster'}
+    -9.8 controller order {'kind': 'place', 'state': 'cancelled', 'reason': 'other_order', 'role': 'melee', 'need': 'muster'}
+    -9.8 controller order {'kind': 'place', 'state': 'issued', 'role': 'melee', 'need': 'muster'}
+    -9.8 controller order {'kind': 'place', 'state': 'accepted', 'role': 'melee', 'need': 'muster'}
+    -9.5 controller order {'kind': 'place', 'state': 'cancelled', 'reason': 'other_order', 'role': 'melee', 'need': 'muster'}
+    -9.5 controller order {'kind': 'place', 'state': 'issued', 'role': 'melee', 'need': 'muster'}
+    -9.5 controller order {'kind': 'place', 'state': 'accepted', 'role': 'melee', 'need': 'muster'}
+    -9.3 controller order {'kind': 'place', 'state': 'cancelled', 'reason': 'other_order', 'role': 'melee', 'need': 'muster'}
+    -9.3 controller order {'kind': 'place', 'state': 'issued', 'role': 'melee', 'need': 'muster'}
+    -9.3 controller order {'kind': 'place', 'state': 'accepted', 'role': 'melee', 'need': 'muster'}
+    -9.0 controller order {'kind': 'place', 'state': 'cancelled', 'reason': 'other_order', 'role': 'melee', 'need': 'muster'}
+    -9.0 controller order {'kind': 'place', 'state': 'issued', 'role': 'melee', 'need': 'muster'}
+    -9.0 controller order {'kind': 'place', 'state': 'accepted', 'role': 'melee', 'need': 'muster'}
+    -9.0 controller order {'kind': 'place', 'state': 'fired', 'role': 'melee', 'need': 'muster'}
+    -8.8 controller order {'kind': 'place', 'state': 'cancelled', 'reason': 'other_order', 'role': 'melee', 'need': 'muster'}
+    -8.8 controller order {'kind': 'place', 'state': 'issued', 'role': 'melee', 'need': 'muster'}
+    -8.8 controller order {'kind': 'place', 'state': 'accepted', 'role': 'melee', 'need': 'muster'}
+    -8.8 controller order {'kind': 'place', 'state': 'cancelled', 'reason': 'other_order', 'role': 'melee', 'need': 'muster'}
+    -8.8 controller order {'kind': 'place', 'state': 'issued', 'role': 'melee', 'need': 'muster'}
+    -8.8 controller order {'kind': 'place', 'state': 'accepted', 'role': 'melee', 'need': 'muster'}
+    -8.7 controller order {'kind': 'target', 'target_entry': 250478, 'state': 'fired', 'role': 'focus'}
+    -8.7 controller order {'kind': 'place', 'state': 'fired', 'role': 'melee', 'need': 'muster'}
+    -8.5 controller order {'kind': 'place', 'state': 'cancelled', 'reason': 'other_order', 'role': 'melee', 'need': 'muster'}
+    -8.5 controller order {'kind': 'place', 'state': 'issued', 'role': 'melee', 'need': 'muster'}
+    -8.5 controller order {'kind': 'place', 'state': 'accepted', 'role': 'melee', 'need': 'muster'}
+    -8.5 controller order {'kind': 'place', 'state': 'fired', 'role': 'melee', 'need': 'muster'}
+    -8.3 controller order {'kind': 'place', 'state': 'cancelled', 'reason': 'other_order', 'role': 'melee', 'need': 'muster'}
+    -8.3 controller order {'kind': 'place', 'state': 'issued', 'role': 'melee', 'need': 'muster'}
+    -8.3 controller order {'kind': 'place', 'state': 'accepted', 'role': 'melee', 'need': 'muster'}
+    -8.3 controller order {'kind': 'place', 'state': 'fired', 'role': 'melee', 'need': 'muster'}
+    -8.1 encounter walk {'role': 'melee', 'why': 'chase'}
+    -8.0 controller order {'kind': 'place', 'state': 'cancelled', 'reason': 'other_order', 'role': 'melee', 'need': 'muster'}
+    -8.0 controller order {'kind': 'place', 'state': 'issued', 'role': 'melee', 'need': 'muster'}
+    -8.0 controller order {'kind': 'place', 'state': 'accepted', 'role': 'melee', 'need': 'muster'}
+    -8.0 controller order {'kind': 'place', 'state': 'fired', 'role': 'melee', 'need': 'muster'}
+    -7.9 avoid hazard {'what': 'root_held'}
+    -7.8 rotation root_free {'name': 'Bladestorm'}
+    -7.8 avoid hazard {'what': 'root_ended'}
+    -7.8 controller order {'kind': 'place', 'state': 'landed', 'role': 'melee', 'need': 'muster'}
+    -7.8 controller order {'kind': 'pull_chain', 'state': 'issued'}
+    -7.8 controller order {'kind': 'pull_chain', 'state': 'accepted'}
+    -7.7 controller order {'kind': 'target', 'target_entry': 250478, 'state': 'landed', 'reason': 'other_order', 'role': 'focus'}
+    -7.7 controller order {'kind': 'target', 'target_entry': 246591, 'state': 'issued', 'role': 'focus'}
+    -7.7 controller order {'kind': 'target', 'target_entry': 246591, 'state': 'accepted', 'role': 'focus'}
+    -7.2 controller order {'kind': 'target', 'target_entry': 246591, 'state': 'fired', 'role': 'focus'}
+    -6.4 controller order {'kind': 'guard', 'spell_name': 'Die by the Sword', 'state': 'issued'}
+    -6.4 controller order {'kind': 'guard', 'spell_name': 'Spell Reflection', 'state': 'issued'}
+    -6.4 controller order {'kind': 'guard', 'spell_name': 'Rallying Cry', 'state': 'issued'}
+    -6.4 controller order {'kind': 'guard', 'spell_name': 'Die by the Sword', 'state': 'accepted'}
+    -6.4 controller order {'kind': 'guard', 'spell_name': 'Spell Reflection', 'state': 'accepted'}
+    -6.4 controller order {'kind': 'guard', 'spell_name': 'Rallying Cry', 'state': 'accepted'}
+    -6.2 controller order {'kind': 'target', 'target_entry': 246591, 'state': 'landed', 'reason': 'other_order', 'role': 'focus'}
+    -6.2 controller order {'kind': 'target', 'target_entry': 241872, 'state': 'issued', 'role': 'guard'}
+    -6.2 controller order {'kind': 'target', 'target_entry': 241872, 'state': 'accepted', 'role': 'guard'}
+    -5.7 controller order {'kind': 'target', 'target_entry': 241872, 'state': 'fired', 'role': 'guard'}
+    -5.2 controller order {'kind': 'target', 'target_entry': 241872, 'state': 'landed', 'reason': 'target_gone', 'role': 'guard'}
+    -5.2 controller order {'kind': 'target', 'target_entry': 246591, 'state': 'issued', 'role': 'focus'}
+    -5.2 controller order {'kind': 'target', 'target_entry': 246591, 'state': 'accepted', 'role': 'focus'}
+    -5.1 controller order {'kind': 'shelter', 'state': 'issued', 'path_yd': 12.148294448852539}
+    -5.1 controller order {'kind': 'shelter', 'state': 'accepted', 'path_yd': 12.148294448852539}
+    -4.7 controller order {'kind': 'guard', 'spell_name': 'Die by the Sword', 'state': 'fired'}
+    -4.7 controller order {'kind': 'target', 'target_entry': 246591, 'state': 'missed', 'reason': 'no_outcome', 'role': 'focus'}
+    -4.7 controller order {'kind': 'target', 'target_entry': 250478, 'state': 'issued', 'role': 'focus'}
+    -4.7 controller order {'kind': 'target', 'target_entry': 250478, 'state': 'accepted', 'role': 'focus'}
+    -3.7 controller order {'kind': 'pull_chain', 'state': 'cancelled', 'reason': 'need_gone'}
+    -3.7 controller order {'kind': 'target', 'target_entry': 250478, 'state': 'fired', 'role': 'focus'}
+    -3.1 controller order {'kind': 'shelter', 'state': 'landed', 'path_yd': 12.148294448852539}
+    -3.1 controller order {'kind': 'shelter', 'state': 'issued', 'path_yd': 5.696634769439697}
+    -3.1 controller order {'kind': 'shelter', 'state': 'accepted', 'path_yd': 5.696634769439697}
+    -2.1 encounter walk {'role': 'melee', 'why': 'chase'}
+    -1.7 avoid hazard {'what': 'ground', 'path_yd': -1}
+    0.0 avoid hazard {'what': 'strike_landed'}
+    0.0 avoid hazard {'what': 'clear'}
+== wdyf 455.8 Menvaryf tank Morvikyf
+  -11 to Avatar 54 to tank 66 tombs at [] {}
+  -10 to Avatar 53 to tank 69 tombs at [] {'Terra Rumbler': 27, 'Frigid Mauler': 24}
+  -9 to Avatar 48 to tank 67 tombs at [] {'Terra Rumbler': 35}
+  -8 to Avatar 38 to tank 61 tombs at [17, 24] {'Terra Rumbler': 96, 'Frigid Mauler': 74}
+  -7 to Avatar 30 to tank 53 tombs at [15, 23] {'Terra Rumbler': 45, 'Frigid Mauler': 1}
+  -6 to Avatar 24 to tank 43 tombs at [10, 18] {'Terra Rumbler': 43, 'Frigid Mauler': 2}
+  -5 to Avatar 22 to tank 33 tombs at [3] {'Frigid Mauler': 43, 'Terra Rumbler': 3}
+  -4 to Avatar 17 to tank 24 tombs at [4] {'Frigid Mauler': 41, 'Glacial Tomb': 18, 'Terra Rumbler': 7}
+  -3 to Avatar 15 to tank 24 tombs at [5] {'Frigid Mauler': 38, 'Terra Rumbler': 4}
+  -2 to Avatar 15 to tank 25 tombs at [5] {'Terra Rumbler': 1, 'Frigid Mauler': 1}
+  -1 to Avatar 16 to tank 26 tombs at [5] {'Terra Rumbler': 95, 'Frigid Mauler': 3}
+  0 to Avatar 15 to tank 25 tombs at [5] {'Frigid Mauler': 207, 'Avatar of Determin': 125, 'Frostfang': 108, 'Terra Rumbler': 74}
+  1 to Avatar 8 to tank 9 tombs at [7, 13] {'Frigid Mauler': 69, 'Frostfang': 59, 'The Winter Squall': 48, 'Avatar of Determin': 23}
+    -9.9 controller order {'kind': 'pull_chain', 'state': 'issued'}
+    -9.9 controller order {'kind': 'pull_chain', 'state': 'accepted'}
+    -9.5 controller order {'kind': 'target', 'target_entry': 250478, 'state': 'issued', 'role': 'focus'}
+    -9.5 controller order {'kind': 'target', 'target_entry': 250478, 'state': 'accepted', 'role': 'focus'}
+    -7.8 avoid hazard {'what': 'root_held'}
+    -7.7 rotation root_free {'name': 'Bladestorm'}
+    -7.7 avoid hazard {'what': 'root_ended'}
+    -7.5 controller order {'kind': 'target', 'target_entry': 250478, 'state': 'missed', 'reason': 'no_outcome', 'role': 'focus'}
+    -7.5 controller order {'kind': 'target', 'target_entry': 241872, 'state': 'issued', 'role': 'guard'}
+    -7.5 controller order {'kind': 'target', 'target_entry': 241872, 'state': 'accepted', 'role': 'guard'}
+    -5.9 controller order {'kind': 'target', 'target_entry': 241872, 'state': 'missed', 'reason': 'no_outcome', 'role': 'guard'}
+    -5.9 controller order {'kind': 'target', 'target_entry': 246591, 'state': 'issued', 'role': 'focus'}
+    -5.9 controller order {'kind': 'target', 'target_entry': 246591, 'state': 'accepted', 'role': 'focus'}
+    -3.4 controller order {'kind': 'target', 'target_entry': 246591, 'state': 'fired', 'role': 'focus'}
+    -3.0 encounter walk {'role': 'melee', 'why': 'chase'}
+    -2.0 controller order {'kind': 'place', 'state': 'issued', 'role': 'melee', 'need': 'hazard'}
+    -2.0 controller order {'kind': 'place', 'state': 'accepted', 'role': 'melee', 'need': 'hazard'}
+    -2.0 avoid hazard {'what': 'ground', 'path_yd': 2.016064167022705}
+    -1.7 controller order {'kind': 'place', 'state': 'fired', 'role': 'melee', 'need': 'hazard'}
+    -1.7 controller order {'kind': 'pull_chain', 'state': 'cancelled', 'reason': 'need_gone'}
+    -1.5 controller order {'kind': 'place', 'state': 'landed', 'role': 'melee', 'need': 'hazard'}
+    -0.6 controller order {'kind': 'shelter', 'state': 'issued'}
+    -0.6 controller order {'kind': 'shelter', 'state': 'accepted'}
+    -0.3 controller order {'kind': 'target', 'target_entry': 246591, 'state': 'landed', 'reason': 'other_order', 'role': 'focus'}
+    0.1 avoid hazard {'what': 'strike_landed'}
+    0.1 avoid hazard {'what': 'clear'}
+== wccc 355 Zulveinrvcc tank Zudrelrvcc
+  -11 to Avatar 4 to tank 18 tombs at [] {'Avatar of Determin': 217, 'Frigid Mauler': 192, 'Frostfang': 120, 'Glacial Revenant': 78}
+  -10 to Avatar 0 to tank 7 tombs at [] {'Frigid Mauler': 182, 'Terra Rumbler': 138, 'Frostfang': 134, 'Glacial Revenant': 93}
+  -9 to Avatar 3 to tank 4 tombs at [] {}
+  -8 to Avatar 4 to tank 2 tombs at [2, 6, 4, 3, 6] {'Frigid Mauler': 177, 'Glacial Tomb': 89, 'Terra Rumbler': 13, 'Avatar of Determin': 7}
+  -7 to Avatar 4 to tank 2 tombs at [2, 6, 4, 3, 6] {'Frostfang': 185, 'Frigid Mauler': 150, 'Glacial Tomb': 146, 'Terra Rumbler': 90}
+  -6 to Avatar 6 to tank 1 tombs at [6] {'Frigid Mauler': 156, 'Frostfang': 151, 'Glacial Tomb': 118, 'Terra Rumbler': 95}
+  -5 to Avatar 13 to tank 7 tombs at [6] {'Glacial Tomb': 123, 'Frostfang': 71, 'Frigid Mauler': 50, 'Terra Rumbler': 49}
+  -4 to Avatar 20 to tank 15 tombs at [6] {'Frostfang': 138, 'Glacial Tomb': 89, 'Frigid Mauler': 52, 'Terra Rumbler': 35}
+  -3 to Avatar 26 to tank 20 tombs at [6] {'Glacial Tomb': 179, 'Frigid Mauler': 14, 'Frostfang': 6, 'Terra Rumbler': 2}
+  -2 to Avatar 30 to tank 24 tombs at [6] {'Frigid Mauler': 15, 'Frostfang': 12, 'Avatar of Determin': 10, 'Glacial Revenant': 10}
+  -1 to Avatar 34 to tank 22 tombs at [] {'Frostfang': 14, 'Frigid Mauler': 2}
+  0 to Avatar 44 to tank 24 tombs at [] {'Frigid Mauler': 10, 'Avatar of Determin': 7, 'Glacial Revenant': 7, 'Terra Rumbler': 3}
+  1 to Avatar 47 to tank 17 tombs at [] {'The Winter Squall': 104, 'Frostfang': 11}
+    -10.5 controller order {'kind': 'target', 'target_entry': 241872, 'state': 'issued', 'role': 'guard'}
+    -10.4 controller order {'kind': 'target', 'target_entry': 241872, 'state': 'accepted', 'role': 'guard'}
+    -9.9 controller order {'kind': 'target', 'target_entry': 241872, 'state': 'fired', 'role': 'guard'}
+    -7.9 encounter walk {'role': 'melee', 'why': 'chase'}
+    -7.9 avoid hazard {'what': 'root_held'}
+    -7.8 controller order {'kind': 'target', 'target_entry': 241872, 'state': 'landed', 'reason': 'other_order', 'role': 'guard'}
+    -7.8 controller order {'kind': 'target', 'target_entry': 246591, 'state': 'issued', 'role': 'focus'}
+    -7.8 controller order {'kind': 'shelter', 'state': 'issued', 'path_yd': 45.83456802368164}
+    -7.8 controller order {'kind': 'place', 'state': 'missed', 'reason': 'range', 'role': 'melee', 'need': 'muster'}
+    -7.3 controller order {'kind': 'target', 'target_entry': 246591, 'state': 'accepted', 'role': 'focus'}
+    -7.3 controller order {'kind': 'shelter', 'state': 'accepted', 'path_yd': 45.83456802368164}
+    -6.7 controller order {'kind': 'target', 'target_entry': 246591, 'state': 'fired', 'role': 'focus'}
+    -6.7 rotation root_free {'name': 'Bladestorm'}
+    -6.2 avoid hazard {'what': 'root_ended'}
+    -6.2 controller order {'kind': 'target', 'target_entry': 246591, 'state': 'landed', 'reason': 'other_order', 'role': 'focus'}
+    -6.2 controller order {'kind': 'target', 'target_entry': 241872, 'state': 'issued', 'role': 'guard'}
+    -5.5 controller order {'kind': 'target', 'target_entry': 241872, 'state': 'accepted', 'role': 'guard'}
+    -5.4 controller order {'kind': 'target', 'target_entry': 241872, 'state': 'missed', 'reason': 'no_outcome', 'role': 'guard'}
+    -5.4 controller order {'kind': 'target', 'target_entry': 246591, 'state': 'issued', 'role': 'focus'}
+    -4.8 controller order {'kind': 'target', 'target_entry': 246591, 'state': 'accepted', 'role': 'focus'}
+    -4.7 controller order {'kind': 'target', 'target_entry': 246591, 'state': 'missed', 'reason': 'no_outcome', 'role': 'focus'}
+    -2.9 controller order {'kind': 'shelter', 'state': 'expired', 'reason': 'deadline', 'path_yd': 45.83456802368164}
+    -2.9 controller order {'kind': 'shelter', 'state': 'issued', 'path_yd': 22.906513214111328}
+    -2.8 controller order {'kind': 'shelter', 'state': 'accepted', 'path_yd': 22.906513214111328}
+    -0.9 avoid hazard {'what': 'strike_stopped'}
+== wcce 359 Zulveinrvce tank Zudrelrvce
+  -11 to Avatar 6 to tank 13 tombs at [] {'Frigid Mauler': 221, 'Avatar of Determin': 212, 'Frostfang': 210, 'Terra Rumbler': 170}
+  -10 to Avatar 4 to tank 11 tombs at [] {'Frostfang': 10, 'Frigid Mauler': 2}
+  -9 to Avatar 8 to tank 12 tombs at [8] {'Frostfang': 11, 'Frigid Mauler': 2}
+  -8 to Avatar 8 to tank 12 tombs at [8, 15, 17] {'Frigid Mauler': 196, 'Frostfang': 170, 'Avatar of Determin': 90, 'Terra Rumbler': 69}
+  -7 to Avatar 8 to tank 11 tombs at [13, 15] {'Glacial Tomb': 199, 'Frostfang': 174, 'Frigid Mauler': 124, 'Glacial Revenant': 83}
+  -6 to Avatar 10 to tank 8 tombs at [8, 7] {'Glacial Tomb': 140, 'Frostfang': 121, 'Frigid Mauler': 89, 'Avatar of Determin': 59}
+  -5 to Avatar 15 to tank 11 tombs at [7, 6] {'Frigid Mauler': 0}
+  -4 to Avatar 22 to tank 17 tombs at [7, 6] {'Frigid Mauler': 11, 'Avatar of Determin': 3, 'Glacial Revenant': 3, 'Terra Rumbler': 3}
+  -3 to Avatar 27 to tank 18 tombs at [7, 6] {'Frostfang': 6, 'Frigid Mauler': 0}
+  -2 to Avatar 30 to tank 15 tombs at [7] {'Frigid Mauler': 6}
+  -1 to Avatar 39 to tank 15 tombs at [] {'Frostfang': 17, 'Glacial Revenant': 6, 'Terra Rumbler': 6, 'Avatar of Determin': 3}
+  0 to Avatar 47 to tank 15 tombs at [] {'The Winter Squall': 56}
+  1 to Avatar 46 to tank 5 tombs at [] {'The Winter Squall': 222, 'Avatar of Determin': 6, 'Glacial Revenant': 6, 'Frigid Mauler': 6}
+    -8.5 encounter walk {'role': 'melee', 'why': 'chase'}
+    -8.5 avoid hazard {'what': 'root_held'}
+    -7.7 rotation root_free {'name': 'Bladestorm'}
+    -7.4 avoid hazard {'what': 'root_ended'}
+    -7.0 controller order {'kind': 'target', 'target_entry': 241872, 'state': 'issued', 'role': 'guard'}
+    -6.9 controller order {'kind': 'target', 'target_entry': 241872, 'state': 'accepted', 'role': 'guard'}
+    -6.4 controller order {'kind': 'target', 'target_entry': 241872, 'state': 'fired', 'role': 'guard'}
+    -6.4 controller order {'kind': 'target', 'target_entry': 241872, 'state': 'landed', 'reason': 'other_order', 'role': 'guard'}
+    -6.4 controller order {'kind': 'target', 'target_entry': 246591, 'state': 'issued', 'role': 'focus'}
+    -6.3 controller order {'kind': 'target', 'target_entry': 246591, 'state': 'accepted', 'role': 'focus'}
+    -5.7 controller order {'kind': 'target', 'target_entry': 246591, 'state': 'fired', 'role': 'focus'}
+    -5.2 controller order {'kind': 'target', 'target_entry': 246591, 'state': 'landed', 'reason': 'other_order', 'role': 'focus'}
+    -3.4 controller order {'kind': 'shelter', 'state': 'expired', 'reason': 'deadline', 'path_yd': 66.6082992553711}
+    -3.4 controller order {'kind': 'shelter', 'state': 'issued', 'path_yd': 23.658493041992188}
+    -3.4 controller order {'kind': 'shelter', 'state': 'accepted', 'path_yd': 23.658493041992188}
+    -2.8 encounter walk {'role': 'melee', 'why': 'move'}
+    -1.4 avoid hazard {'what': 'strike_stopped'}
+== wcca 365.2 Zuuglorrvca tank Zudrelrvca
+  -11 to Avatar 4 to tank 4 tombs at [] {'Frigid Mauler': 155, 'Frostfang': 153, 'Terra Rumbler': 78, 'Avatar of Determin': 77}
+  -10 to Avatar 5 to tank 12 tombs at [3, 5, 6] {'Frigid Mauler': 283, 'Frostfang': 251, 'Avatar of Determin': 126, 'Terra Rumbler': 116}
+  -9 to Avatar 4 to tank 13 tombs at [3, 4, 5, 17] {'Frostfang': 176, 'Frigid Mauler': 94, 'Terra Rumbler': 77, 'Avatar of Determin': 73}
+  -8 to Avatar 3 to tank 9 tombs at [5, 12] {'Frostfang': 105, 'Frigid Mauler': 66, 'Avatar of Determin': 55, 'Glacial Revenant': 37}
+  -7 to Avatar 4 to tank 3 tombs at [10, 7] {'Frostfang': 83, 'Glacial Tomb': 37, 'Glacial Revenant': 34, 'Frigid Mauler': 28}
+  -6 to Avatar 10 to tank 3 tombs at [10, 7] {'Frostfang': 137, 'Frigid Mauler': 106, 'Avatar of Determin': 98, 'Glacial Revenant': 70}
+  -5 to Avatar 22 to tank 15 tombs at [10, 7] {'Frigid Mauler': 77, 'Frostfang': 57, 'Avatar of Determin': 49, 'Glacial Revenant': 42}
+  -4 to Avatar 30 to tank 24 tombs at [10, 7] {'Frigid Mauler': 92, 'Frostfang': 24, 'Avatar of Determin': 20, 'Glacial Tomb': 17}
+  -3 to Avatar 34 to tank 28 tombs at [10, 7] {'Frigid Mauler': 12, 'Frostfang': 3, 'Glacial Tomb': 2, 'Zuuglorrvca': 1}
+  -2 to Avatar 34 to tank 28 tombs at [10, 7] {'Frigid Mauler': 11, 'Avatar of Determin': 8, 'Terra Rumbler': 8, 'Frostfang': 5}
+  -1 to Avatar 34 to tank 28 tombs at [10, 7] {'Frigid Mauler': 11, 'Frostfang': 11, 'Terra Rumbler': 8, 'Avatar of Determin': 3}
+  0 to Avatar 34 to tank 28 tombs at [10, 7] {'Terra Rumbler': 8, 'Avatar of Determin': 3, 'Frostfang': 3, 'Zuuglorrvca': 2}
+  1 to Avatar 34 to tank 28 tombs at [7] {'Frigid Mauler': 11, 'Frostfang': 8}
+    -10.5 controller order {'kind': 'place', 'state': 'fired', 'role': 'ranged', 'need': 'muster'}
+    -10.5 controller order {'kind': 'place', 'state': 'cancelled', 'reason': 'other_order', 'role': 'ranged', 'need': 'muster'}
+    -10.5 controller order {'kind': 'place', 'state': 'issued', 'role': 'ranged', 'need': 'muster'}
+    -10.4 controller order {'kind': 'place', 'state': 'accepted', 'role': 'ranged', 'need': 'muster'}
+    -9.9 controller order {'kind': 'place', 'state': 'cancelled', 'reason': 'other_order', 'role': 'ranged', 'need': 'muster'}
+    -9.9 controller order {'kind': 'place', 'state': 'issued', 'role': 'ranged', 'need': 'muster'}
+    -9.6 avoid hazard {'what': 'root_held'}
+    -9.6 controller order {'kind': 'place', 'state': 'accepted', 'role': 'ranged', 'need': 'muster'}
+    -9.6 controller order {'kind': 'place', 'state': 'missed', 'reason': 'range', 'role': 'ranged', 'need': 'muster'}
+    -9.4 controller order {'kind': 'target', 'target_entry': 246591, 'state': 'issued', 'role': 'focus'}
+    -9.3 controller order {'kind': 'target', 'target_entry': 246591, 'state': 'accepted', 'role': 'focus'}
+    -8.4 avoid hazard {'what': 'root_ended'}
+    -8.3 controller order {'kind': 'target', 'target_entry': 246591, 'state': 'missed', 'reason': 'no_outcome', 'role': 'focus'}
+    -8.3 controller order {'kind': 'target', 'target_entry': 246591, 'state': 'issued', 'role': 'focus'}
+    -8.3 controller order {'kind': 'target', 'target_entry': 246591, 'state': 'accepted', 'role': 'focus'}
+    -6.6 controller order {'kind': 'shelter', 'state': 'issued', 'path_yd': 31.560169219970703}
+    -6.6 controller order {'kind': 'shelter', 'state': 'accepted', 'path_yd': 31.560169219970703}
+    -5.7 controller order {'kind': 'target', 'target_entry': 246591, 'state': 'fired', 'role': 'focus'}
+    -4.0 controller order {'kind': 'shelter', 'state': 'landed', 'path_yd': 31.560169219970703}
+    -4.0 controller order {'kind': 'shelter', 'state': 'issued', 'path_yd': 1.6325719356536865}
+    -3.2 controller order {'kind': 'shelter', 'state': 'accepted', 'path_yd': 1.6325719356536865}
+    -2.4 encounter walk {'role': 'ranged', 'why': 'move'}
+    -1.1 controller order {'kind': 'kick', 'target_entry': 241872, 'spell_name': 'Frigid Roar', 'state': 'issued'}
+    -0.8 controller order {'kind': 'kick', 'target_entry': 241872, 'spell_name': 'Frigid Roar', 'state': 'accepted'}
+    0.0 avoid hazard {'what': 'strike_landed'}

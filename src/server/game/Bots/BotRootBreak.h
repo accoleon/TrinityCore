@@ -19,6 +19,7 @@
 #define TRINITYCORE_BOT_ROOT_BREAK_H
 
 #include "Define.h"
+#include "SharedDefines.h"
 #include <algorithm>
 #include <cstddef>
 #include <vector>
@@ -76,7 +77,7 @@ namespace BotRootBreak
     {
         Free,       // it has no better use
         Damage,     // a damage cooldown that also ends the root: it is worth as much here as anywhere
-        Immunity,   // an immunity with other uses: for a wave that leaves the damage dealers more prisons than they break
+        Immunity,   // an immunity with other uses: for a wave that leaves the damage dealers more prisons than they break, and as the strike comes
         Life,       // what saves its caster from the worst hit: only as the strike comes and nothing else ends the prison
         Moves,      // it also throws its caster across the ground: only out of a strike
         Form        // a change of form: not for a tank, whose form is its armor
@@ -130,15 +131,32 @@ namespace BotRootBreak
         bool Both = false;                      // it frees caster and target
     };
 
+    /// Whether a freeing cast refused with \a result is given out again while its member is still held: what refused it is where the two stand (an area no cast
+    /// crosses the edge of, a wall, the range), and the next plan asks whom the spell reaches from there. Any other refusal ends the spell for this wave.
+    constexpr bool AsksAgain(SpellCastResult result)
+    {
+        return result == SPELL_FAILED_VISION_OBSCURED || result == SPELL_FAILED_LINE_OF_SIGHT || result == SPELL_FAILED_OUT_OF_RANGE;
+    }
+
     /// A prison with less left is broken before a cast at it has gone out.
     constexpr float NEARLY_BROKEN_PCT = 20.0f;
     /// The prisons the damage dealers break before the jailer's strike lands.
     constexpr uint32 DEALERS_BREAK = 2;
     /// The strike is this near when a member spends what saves its life on it.
     constexpr int32 LIFE_MS = 4500;
+    /// The last moment a cast still brings its member out of the jailer's strike: the cast and the walk.
+    constexpr int32 LAST_CAST_MS = LEAVE_MS + int32(REACTION_MS);
+    /// An immunity waits until one step of the rotation before that: until then the party breaks most of the prisons, and what it did not break by then
+    /// holds its member as the strike lands.
+    constexpr int32 IMMUNITY_MS = LAST_CAST_MS + int32(REACTION_MS);
+    /// Whether the jailer's strike catches \a member where it is held unless its prison ends within \a leadMs. The tank stands in the strike in any case.
+    constexpr bool Caught(Prisoner const& member, int32 strikeMs, int32 leadMs)
+    {
+        return member.Held && member.InStrike && !member.Tank && strikeMs >= 0 && strikeMs <= leadMs;
+    }
 
     /// The casts that answer the prisons now, one for each caster and each prisoner at most. First the one that frees two, then every prisoner's own
-    /// cooldown, then the ones for others, then the immunities while more prisons are left than the damage dealers break. One kept for later frees nobody. \a strikeMs: until the
+    /// cooldown, then the ones for others, then the immunities while more prisons are left than the damage dealers break or the strike is about to land on their caster. One kept for later frees nobody. \a strikeMs: until the
     /// jailer's next strike lands (-1: not known). A member held by slows is answered after the prisoners and by what costs little: no immunity.
     inline std::vector<Answer> Answers(std::vector<Prisoner> members, std::vector<Release> const& releases, int32 strikeMs)
     {
@@ -149,7 +167,7 @@ namespace BotRootBreak
             Prisoner const& member = members[i];
             if (member.Freed)
                 return false;
-            return member.Held ? release.EndsRoot && member.PrisonPct > NEARLY_BROKEN_PCT : member.Slowed && release.EndsSlow;
+            return member.Held ? release.EndsRoot && (member.PrisonPct > NEARLY_BROKEN_PCT || Caught(member, strikeMs, LAST_CAST_MS)) : member.Slowed && release.EndsSlow;
         };
         // A tank's form is its armor: it leaves it only while nothing strikes it.
         auto const changesForm = [](Prisoner const& member) { return !member.Tank || (!member.Held && !member.Attacked); };
@@ -210,10 +228,9 @@ namespace BotRootBreak
             uint32 left = 0;
             for (Prisoner const& other : members)
                 left += other.Held && !other.Freed && other.PrisonPct > NEARLY_BROKEN_PCT ? 1 : 0;
-            return member.Held && left > DEALERS_BREAK;
+            return member.Held && (left > DEALERS_BREAK || Caught(member, strikeMs, IMMUNITY_MS));
         });
-        if (strikeMs >= 0 && strikeMs <= LIFE_MS)
-            own(Cost::Life, [](Prisoner const& member) { return member.Held && member.InStrike && !member.Tank; });
+        own(Cost::Life, [&](Prisoner const& member) { return Caught(member, strikeMs, LIFE_MS); });
         return out;
     }
 

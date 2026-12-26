@@ -1,0 +1,74 @@
+holds 202 hit 4
+spec all 202 ended by Counter({'broken': 73, 'Blessing of Freedom': 68, 'Bladestorm': 40, 'Vanish': 10, 'Spirit Walk': 7, 'Cloak of Shadows': 4})
+  at 6 s still held 63 of 73 | ends by itself before 2.3 s 57 later 6 of these hit 0
+  at 5.5 s still held 56 of 73 | ends by itself before 2.3 s 50 later 6 of these hit 0
+  at 5 s still held 47 of 73 | ends by itself before 2.3 s 41 later 6 of these hit 0
+  at 4.5 s still held 36 of 73 | ends by itself before 2.3 s 30 later 6 of these hit 0
+  at 4 s still held 27 of 73 | ends by itself before 2.3 s 21 later 6 of these hit 0
+  at 3.5 s still held 16 of 73 | ends by itself before 2.3 s 10 later 6 of these hit 0
+  at 3.2 s still held 12 of 73 | ends by itself before 2.3 s 6 later 6 of these hit 0
+  at 3 s still held 10 of 73 | ends by itself before 2.3 s 4 later 6 of these hit 0
+  at 2.7 s still held 9 of 73 | ends by itself before 2.3 s 3 later 6 of these hit 0
+  at 2.5 s still held 7 of 73 | ends by itself before 2.3 s 1 later 6 of these hit 0
+spec 261 51 ended by Counter({'broken': 32, 'Vanish': 10, 'Blessing of Freedom': 5, 'Cloak of Shadows': 4})
+  at 6 s still held 28 of 32 | ends by itself before 2.3 s 25 later 3 of these hit 0
+  at 5.5 s still held 24 of 32 | ends by itself before 2.3 s 21 later 3 of these hit 0
+  at 5 s still held 21 of 32 | ends by itself before 2.3 s 18 later 3 of these hit 0
+  at 4.5 s still held 17 of 32 | ends by itself before 2.3 s 14 later 3 of these hit 0
+  at 4 s still held 13 of 32 | ends by itself before 2.3 s 10 later 3 of these hit 0
+  at 3.5 s still held 9 of 32 | ends by itself before 2.3 s 6 later 3 of these hit 0
+  at 3.2 s still held 7 of 32 | ends by itself before 2.3 s 4 later 3 of these hit 0
+  at 3 s still held 6 of 32 | ends by itself before 2.3 s 3 later 3 of these hit 0
+  at 2.7 s still held 5 of 32 | ends by itself before 2.3 s 2 later 3 of these hit 0
+  at 2.5 s still held 4 of 32 | ends by itself before 2.3 s 1 later 3 of these hit 0
+('raac', 380, 261, 8.1, 7.9, '', False)
+('ramd', 275, 261, 7.9, 7.8, 'Vanish', False)
+('ramd', 337, 261, 7.8, 2.3, '', False)
+('raaa', 364, 261, 10.4, 6.5, '', False)
+('raaa', 423, 261, 7.5, 4.5, '', False)
+('raab', 398, 261, 9.4, 3.6, '', False)
+('raab', 458, 261, 7.9, 6.2, '', False)
+('raae', 338, 261, 7.4, 2.6, '', False)
+('raae', 400, 261, 8.6, 3.2, '', False)
+('raaf', 317, 261, 7.8, 6.6, 'Vanish', False)
+('raaf', 379, 261, 7.9, 2.0, '', False)
+('raag', 365, 261, 9.3, 3.7, '', False)
+('raag', 427, 261, 7.7, 3.2, '', False)
+('rama', 380, 261, 9.2, 4.3, '', False)
+('rama', 416, 261, 8.4, 5.8, '', False)
+('raah', 378, 261, 7.7, 6.4, 'Blessing of Freedom', False)
+('raah', 441, 261, 7.9, 5.7, '', False)
+('ramb', 422, 261, 8.3, 8.1, 'Vanish', False)
+('ramb', 482, 261, 8.3, 3.9, '', False)
+('rame', 439, 261, 7.9, 3.1, 'Vanish', False)
+('rame', 498, 261, 7.9, 5.1, '', False)
+('ramf', 262, 261, 8.2, 8.1, 'Vanish', False)
+('ramf', 324, 261, 8.3, 4.6, '', False)
+('ramc', 260, 261, 8.4, 7.2, 'Blessing of Freedom', False)
+('ramc', 319, 261, 7.9, 7.8, 'Cloak of Shadows', False)
+('raad', 427, 261, 7.4, 7.3, 'Cloak of Shadows', False)
+('rbbg', 384, 261, 9.2, 8.9, 'Vanish', False)
+('rbbg', 419, 261, 8.5, 1.5, '', False)
+('rbbh', 379, 261, 9.4, 9.1, 'Vanish', False)
+('rbqb', 400, 261, 7.2, 6.8, '', False)
+('rbqb', 464, 261, 8.5, 5.3, '', False)
+('rbbd', 379, 261, 8.0, 3.6, '', False)
+('rbbd', 440, 261, 7.5, 2.8, '', False)
+('rbba', 365, 261, 7.9, 4.7, '', False)
+('rbba', 428, 261, 7.5, 7.4, 'Cloak of Shadows', False)
+('rbbb', 371, 261, 7.5, 5.2, '', False)
+('rbbb', 434, 261, 8.1, 4.4, '', False)
+('rbbc', 374, 261, 8.7, 3.0, '', False)
+('rbbc', 435, 261, 7.8, 5.9, '', False)
+('rbbe', 373, 261, 7.7, 7.6, 'Vanish', False)
+('rbbe', 436, 261, 8.6, 5.6, '', False)
+('rbbf', 356, 261, 7.9, 7.4, 'Blessing of Freedom', False)
+('rbbf', 417, 261, 8.1, 4.5, '', False)
+('rbqa', 284, 261, 7.8, 7.3, 'Vanish', False)
+('rbqa', 343, 261, 7.9, 7.8, 'Blessing of Freedom', False)
+('rbqd', 290, 261, 7.9, 7.6, 'Blessing of Freedom', False)
+('rbqd', 353, 261, 7.7, 7.6, 'Cloak of Shadows', False)
+('rbqe', 335, 261, 7.5, 4.4, '', False)
+('rbqc', 354, 261, 7.4, 0.9, '', False)
+('rbqf', 275, 261, 7.7, 3.2, 'Vanish', False)
+('rbqf', 334, 261, 7.9, 4.2, '', False)

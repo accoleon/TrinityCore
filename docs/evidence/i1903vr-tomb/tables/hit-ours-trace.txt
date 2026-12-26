@@ -1,0 +1,113 @@
+wc ca 365.2 ('Zuthourvca', 261) ticks [-7.6, -5.6, -3.2, -1.2, 0.4] yd by half seconds [3, 4, 5, 8, 9, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10]
+    0.18 hazard {'what': 'strike_landed', 'spell_id': 1240280, 'edge_yd': -3.55428409576416, 'held': True, 'free_ms': -1, 'escaping': True}
+    0.18 hazard {'what': 'clear'}
+wc cg 366.3 ('Zuaevrvcg', 65) ticks [-6.0] yd by half seconds [5, 2, 2, 2, 3, 6, 10, 12, 14, 14, 12, 12, 10, 5, 2, 2, 5, 10, 12, 12]
+    -8.27 hazard {'what': 'root_held'}
+    -7.93 root_free {'name': 'Blessing of Freedom'}
+    -4.71 hazard {'what': 'root_ended'}
+    -4.71 order {'state': 'issued', 'reason': '', 'need': 'hazard', 'travel': 19.213748931884766, 'late': False}
+    -4.71 order {'state': 'accepted', 'reason': '', 'need': 'hazard', 'travel': 19.213748931884766, 'late': False}
+    -4.20 hazard {'what': 'clear'}
+    -4.20 order {'state': 'landed', 'reason': '', 'need': 'hazard', 'travel': 19.213748931884766, 'late': False}
+    0.05 hazard {'what': 'strike_landed', 'spell_id': 1240280, 'edge_yd': -1.5142250061035156, 'held': False, 'free_ms': 4785, 'escaping': False}
+wd da 357.2 ('Zuaevrvda', 65) ticks [-7.1, -5.1] yd by half seconds [8, 8, 6, 4, 1, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]
+    -8.99 order {'state': 'landed', 'reason': '', 'need': 'muster', 'travel': 2.028137445449829, 'late': False}
+    -8.81 root_free {'name': 'Blessing of Freedom'}
+    -3.84 hazard {'what': 'root_ended'}
+    -3.70 order {'state': 'issued', 'reason': '', 'need': 'hazard', 'travel': 15.449438095092773, 'late': False}
+    -2.18 order {'state': 'cancelled', 'reason': 'need_gone', 'need': 'hazard', 'travel': 15.449438095092773, 'late': False}
+    0.01 hazard {'what': 'strike_landed', 'spell_id': 1240280, 'edge_yd': -9.793701171875, 'held': False, 'free_ms': 3857, 'escaping': False}
+wd db 364.8 ('Zuthourvdb', 261) ticks [-5.9, -3.9, -1.9, 0.1] yd by half seconds [10, 5, 1, 2, 2, 4, 5, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6]
+    -8.82 order {'state': 'cancelled', 'reason': 'other_order', 'need': 'muster', 'travel': 19.62696075439453, 'late': False}
+    -8.82 order {'state': 'issued', 'reason': '', 'need': 'muster', 'travel': 14.97512435913086, 'late': False}
+    -8.81 order {'state': 'accepted', 'reason': '', 'need': 'muster', 'travel': 14.97512435913086, 'late': False}
+    -8.81 hazard {'what': 'place', 'need': 'muster', 'path_yd': 14.97512435913086}
+    -8.78 order {'state': 'cancelled', 'reason': 'other_order', 'need': 'muster', 'travel': 14.97512435913086, 'late': False}
+    -8.78 order {'state': 'issued', 'reason': '', 'need': 'muster', 'travel': 15.15172004699707, 'late': False}
+    -8.77 order {'state': 'accepted', 'reason': '', 'need': 'muster', 'travel': 15.15172004699707, 'late': False}
+    -8.77 hazard {'what': 'place', 'need': 'muster', 'path_yd': 15.15172004699707}
+    -8.53 order {'state': 'cancelled', 'reason': 'other_order', 'need': 'muster', 'travel': 15.15172004699707, 'late': False}
+    -8.53 order {'state': 'issued', 'reason': '', 'need': 'muster', 'travel': 9.60589599609375, 'late': False}
+    -8.52 order {'state': 'accepted', 'reason': '', 'need': 'muster', 'travel': 9.60589599609375, 'late': False}
+    -8.52 hazard {'what': 'place', 'need': 'muster', 'path_yd': 9.60589599609375}
+    -8.28 order {'state': 'cancelled', 'reason': 'other_order', 'need': 'muster', 'travel': 9.60589599609375, 'late': False}
+    -8.28 order {'state': 'issued', 'reason': '', 'need': 'muster', 'travel': 6.389461040496826, 'late': False}
+    -8.27 order {'state': 'accepted', 'reason': '', 'need': 'muster', 'travel': 6.389461040496826, 'late': False}
+    -8.27 hazard {'what': 'place', 'need': 'muster', 'path_yd': 6.389461040496826}
+    -8.03 order {'state': 'cancelled', 'reason': 'other_order', 'need': 'muster', 'travel': 6.389461040496826, 'late': False}
+    -8.03 order {'state': 'issued', 'reason': '', 'need': 'muster', 'travel': 4.963345527648926, 'late': False}
+    -8.02 order {'state': 'accepted', 'reason': '', 'need': 'muster', 'travel': 4.963345527648926, 'late': False}
+    -8.02 hazard {'what': 'place', 'need': 'muster', 'path_yd': 4.963345527648926}
+    -7.94 hazard {'what': 'root_held'}
+    -7.78 order {'state': 'missed', 'reason': 'range', 'need': 'muster', 'travel': 4.963345527648926, 'late': False}
+    0.01 hazard {'what': 'strike_landed', 'spell_id': 1240280, 'edge_yd': -7.757103443145752, 'held': True, 'free_ms': -1, 'escaping': True}
+    0.01 hazard {'what': 'clear'}
+    0.52 hazard {'what': 'root_ended'}
+wd de 422.0 ('Zuthourvde', 261) ticks [-5.7, -3.7, -1.7] yd by half seconds [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 6, 8]
+    -7.67 hazard {'what': 'root_held'}
+    -4.00 hazard {'what': 'stay_for_prison', 'spell_id': 1240280, 'path_yd': 15.278312683105469}
+    -0.40 hazard {'what': 'root_ended'}
+    -0.40 order {'state': 'issued', 'reason': '', 'need': 'hazard', 'travel': 15.260778427124023, 'late': True}
+    -0.40 order {'state': 'accepted', 'reason': '', 'need': 'hazard', 'travel': 15.260778427124023, 'late': True}
+    0.01 hazard {'what': 'strike_landed', 'spell_id': 1240280, 'edge_yd': -5.51553201675415, 'held': False, 'free_ms': 414, 'escaping': True}
+    0.01 hazard {'what': 'clear'}
+    0.01 order {'state': 'landed', 'reason': '', 'need': 'hazard', 'travel': 15.260778427124023, 'late': True}
+wd yf 455.8 ('Mireldayf', 261) ticks [-5.8, -3.8, -1.8, 0.2] yd by half seconds [12, 14, 16, 17, 15, 14, 10, 6, 3, 2, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5]
+    -8.97 order {'state': 'fired', 'reason': '', 'need': 'muster', 'travel': 5.7001447677612305, 'late': False}
+    -8.80 order {'state': 'cancelled', 'reason': 'other_order', 'need': 'muster', 'travel': 5.7001447677612305, 'late': False}
+    -8.80 order {'state': 'issued', 'reason': '', 'need': 'muster', 'travel': 0.6629631519317627, 'late': False}
+    -8.79 order {'state': 'accepted', 'reason': '', 'need': 'muster', 'travel': 0.6629631519317627, 'late': False}
+    -8.79 order {'state': 'fired', 'reason': '', 'need': 'muster', 'travel': 0.6629631519317627, 'late': False}
+    -8.54 order {'state': 'cancelled', 'reason': 'other_order', 'need': 'muster', 'travel': 0.6629631519317627, 'late': False}
+    -8.54 order {'state': 'issued', 'reason': '', 'need': 'muster', 'travel': 3.545747995376587, 'late': False}
+    -8.53 order {'state': 'accepted', 'reason': '', 'need': 'muster', 'travel': 3.545747995376587, 'late': False}
+    -8.53 hazard {'what': 'place', 'need': 'muster', 'path_yd': 3.545747995376587}
+    -8.28 order {'state': 'cancelled', 'reason': 'other_order', 'need': 'muster', 'travel': 3.545747995376587, 'late': False}
+    -8.28 order {'state': 'issued', 'reason': '', 'need': 'muster', 'travel': 2.752722978591919, 'late': False}
+    -8.27 order {'state': 'accepted', 'reason': '', 'need': 'muster', 'travel': 2.752722978591919, 'late': False}
+    -8.27 hazard {'what': 'place', 'need': 'muster', 'path_yd': 2.752722978591919}
+    -8.12 order {'state': 'fired', 'reason': '', 'need': 'muster', 'travel': 2.752722978591919, 'late': False}
+    -8.02 order {'state': 'cancelled', 'reason': 'other_order', 'need': 'muster', 'travel': 2.752722978591919, 'late': False}
+    -8.02 order {'state': 'issued', 'reason': '', 'need': 'muster', 'travel': 2.761467695236206, 'late': False}
+    -8.01 order {'state': 'accepted', 'reason': '', 'need': 'muster', 'travel': 2.761467695236206, 'late': False}
+    -8.01 hazard {'what': 'place', 'need': 'muster', 'path_yd': 2.761467695236206}
+    -7.82 order {'state': 'fired', 'reason': '', 'need': 'muster', 'travel': 2.761467695236206, 'late': False}
+    -7.80 hazard {'what': 'root_held'}
+    -7.76 order {'state': 'landed', 'reason': '', 'need': 'muster', 'travel': 2.761467695236206, 'late': False}
+    0.06 hazard {'what': 'strike_landed', 'spell_id': 1240280, 'edge_yd': -8.317550659179688, 'held': True, 'free_ms': -1, 'escaping': True}
+    0.06 hazard {'what': 'clear'}
+wd yf 552.3 ('Mogrunyf', 262) ticks [-6.0, -4.0] yd by half seconds [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 7, 11, 14, 12, 15, 12, 12]
+    -7.98 hazard {'what': 'root_held'}
+    -4.00 hazard {'what': 'stay_for_prison', 'spell_id': 1240280, 'path_yd': 14.110001564025879}
+    -2.95 hazard {'what': 'root_ended'}
+    -2.95 order {'state': 'issued', 'reason': '', 'need': 'hazard', 'travel': 12.423107147216797, 'late': False}
+    -2.95 order {'state': 'accepted', 'reason': '', 'need': 'hazard', 'travel': 12.423107147216797, 'late': False}
+    -1.59 hazard {'what': 'escape_again', 'spell_id': 1240280}
+    -1.08 hazard {'what': 'escape_again', 'spell_id': 1240280}
+    -0.48 order {'state': 'fired', 'reason': '', 'need': 'hazard', 'travel': 12.423107147216797, 'late': False}
+    -0.46 hazard {'what': 'escape_again', 'spell_id': 1240280}
+    -0.22 order {'state': 'landed', 'reason': '', 'need': 'hazard', 'travel': 12.423107147216797, 'late': False}
+    0.02 hazard {'what': 'strike_landed', 'spell_id': 1240280, 'edge_yd': -1.5007944107055664, 'held': False, 'free_ms': 2960, 'escaping': True}
+    0.02 hazard {'what': 'clear'}
+wd yd 498.5 ('Mabredayd', 65) ticks [-6.0, -4.0] yd by half seconds [12, 6, 3, 2, 3, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6]
+    -8.82 order {'state': 'cancelled', 'reason': 'other_order', 'need': 'muster', 'travel': 13.263080596923828, 'late': False}
+    -8.82 order {'state': 'issued', 'reason': '', 'need': 'muster', 'travel': 9.170031547546387, 'late': False}
+    -8.80 order {'state': 'accepted', 'reason': '', 'need': 'muster', 'travel': 9.170031547546387, 'late': False}
+    -8.80 hazard {'what': 'place', 'need': 'muster', 'path_yd': 9.170031547546387}
+    -8.56 order {'state': 'cancelled', 'reason': 'other_order', 'need': 'muster', 'travel': 9.170031547546387, 'late': False}
+    -8.56 order {'state': 'issued', 'reason': '', 'need': 'muster', 'travel': 7.115575790405273, 'late': False}
+    -8.54 order {'state': 'accepted', 'reason': '', 'need': 'muster', 'travel': 7.115575790405273, 'late': False}
+    -8.54 hazard {'what': 'place', 'need': 'muster', 'path_yd': 7.115575790405273}
+    -8.30 order {'state': 'cancelled', 'reason': 'other_order', 'need': 'muster', 'travel': 7.115575790405273, 'late': False}
+    -8.30 order {'state': 'issued', 'reason': '', 'need': 'muster', 'travel': 5.065544605255127, 'late': False}
+    -8.28 order {'state': 'accepted', 'reason': '', 'need': 'muster', 'travel': 5.065544605255127, 'late': False}
+    -8.28 hazard {'what': 'place', 'need': 'muster', 'path_yd': 5.065544605255127}
+    -8.02 order {'state': 'cancelled', 'reason': 'other_order', 'need': 'muster', 'travel': 5.065544605255127, 'late': False}
+    -8.02 order {'state': 'issued', 'reason': '', 'need': 'muster', 'travel': 3.516181707382202, 'late': False}
+    -8.00 order {'state': 'accepted', 'reason': '', 'need': 'muster', 'travel': 3.516181707382202, 'late': False}
+    -8.00 hazard {'what': 'place', 'need': 'muster', 'path_yd': 3.516181707382202}
+    -7.98 hazard {'what': 'root_held'}
+    -7.78 order {'state': 'missed', 'reason': 'range', 'need': 'muster', 'travel': 3.516181707382202, 'late': False}
+    -7.59 root_free {'name': 'Blessing of Freedom'}
+    -2.31 hazard {'what': 'root_ended'}
+    0.02 hazard {'what': 'strike_landed', 'spell_id': 1240280, 'edge_yd': -7.652472496032715, 'held': False, 'free_ms': 2334, 'escaping': False}

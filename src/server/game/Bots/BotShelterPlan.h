@@ -501,6 +501,17 @@ namespace BotShelterPlan
     constexpr float JOIN_LATE_HEALTH_PCT = 80.0f;
     constexpr uint32 JoinLateMs(float healthPct) { return healthPct >= JOIN_LATE_HEALTH_PCT ? GATHER_LATE_MS : 1000; }
 
+    /// Whether a damage dealer first helps to break the prison of a member that the jailer's strike reaches where it is held (it lands in \a strikeMs;
+    /// below 0: none is coming): that strike costs more than the hazard's first seconds. It strikes the prison for PRISON_STRIKE_MS or more when it walks
+    /// there (\a walkMs, 0: it stands at it), leaves with the time its own way out of the strike takes (\a outMs), and is in its shelter (\a backMs from the
+    /// prison) not later than its health bears.
+    constexpr bool FreesFromStrike(uint32 walkMs, int32 strikeMs, uint32 outMs, uint32 backMs, uint32 untilHazardMs, float healthPct)
+    {
+        int64 const leavesMs = int64(strikeMs) - int64(outMs) - BotHazard::PRISON_STAY_SPARE_MS;
+        return strikeMs >= 0 && leavesMs > (walkMs ? int64(walkMs) + BotHazard::PRISON_STRIKE_MS : 0)
+            && leavesMs + int64(std::max(outMs, backMs)) <= int64(untilHazardMs) + JoinLateMs(healthPct);
+    }
+
     /// Whether a gather's draw goes on through a coming hazard: its stand lies in a shelter (\a standShelters), one the gather's own creatures
     /// open included, and the puller is there over the legs left (\a walkMs) before the hazard or little later. Logged tanks draw on to that shelter
     /// through the hazard's first seconds; a wait on the way costs the warning and the whole hazard with half the pack drawn.

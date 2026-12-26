@@ -1049,6 +1049,25 @@ TEST_CASE("Shelter: a damage dealer breaks a prison first when it is in shelter 
     REQUIRE_FALSE(FreesFirst(1000, 600000.0, 0.0, 1000, 8200));
 }
 
+TEST_CASE("Shelter: a damage dealer stays at a prison a strike is about to reach", "[botshelter]")
+{
+    using BotShelterPlan::FreesFromStrike;
+    // It stands at the prison, the strike lands in 6.6 s and the hazard comes in 6.2 s; 1.2 s out of the strike, 3.2 s to its shelter.
+    REQUIRE(FreesFromStrike(0, 6600, 1200, 3200, 6200, 95.0f));
+    // It leaves in time for its own way out of the strike.
+    REQUIRE_FALSE(FreesFromStrike(0, 2000, 1200, 3200, 1600, 95.0f));
+    REQUIRE(FreesFromStrike(0, 2100, 1200, 3200, 1700, 95.0f));
+    // A walk there pays only when it still strikes the prison.
+    REQUIRE(FreesFromStrike(1000, 6600, 1200, 3200, 6200, 95.0f));
+    REQUIRE_FALSE(FreesFromStrike(1000, 4000, 1200, 3200, 3600, 95.0f));
+    // The hazard is long on by the time it is in its shelter; a member with little health bears less of it.
+    REQUIRE_FALSE(FreesFromStrike(0, 12000, 1200, 3200, 6200, 95.0f));
+    REQUIRE_FALSE(FreesFromStrike(0, 8600, 1200, 3200, 6200, 60.0f));
+    REQUIRE(FreesFromStrike(0, 8600, 1200, 3200, 6200, 95.0f));
+    // No strike is coming.
+    REQUIRE_FALSE(FreesFromStrike(0, -1, 1200, 3200, 6200, 95.0f));
+}
+
 TEST_CASE("Shelter: a member leaves the shelter beside an undrawn creature of the pull to the tank", "[botshelter]")
 {
     using BotShelterPlan::LeavesToTank;

@@ -1,0 +1,77 @@
+holds 220 hit 8
+spec all 220 ended by Counter({'Blessing of Freedom': 76, 'broken': 74, 'Bladestorm': 44, 'Spirit Walk': 11, 'Cloak of Shadows': 8, 'Vanish': 7})
+  at 6 s still held 67 of 74 | ends by itself before 2.3 s 56 later 11 of these hit 4
+  at 5.5 s still held 64 of 74 | ends by itself before 2.3 s 53 later 11 of these hit 4
+  at 5 s still held 57 of 74 | ends by itself before 2.3 s 46 later 11 of these hit 4
+  at 4.5 s still held 44 of 74 | ends by itself before 2.3 s 33 later 11 of these hit 4
+  at 4 s still held 31 of 74 | ends by itself before 2.3 s 20 later 11 of these hit 4
+  at 3.5 s still held 21 of 74 | ends by itself before 2.3 s 10 later 11 of these hit 4
+  at 3.2 s still held 19 of 74 | ends by itself before 2.3 s 8 later 11 of these hit 4
+  at 3 s still held 15 of 74 | ends by itself before 2.3 s 4 later 11 of these hit 4
+  at 2.7 s still held 12 of 74 | ends by itself before 2.3 s 1 later 11 of these hit 4
+  at 2.5 s still held 11 of 74 | ends by itself before 2.3 s 0 later 11 of these hit 4
+spec 261 54 ended by Counter({'broken': 32, 'Cloak of Shadows': 8, 'Blessing of Freedom': 7, 'Vanish': 7})
+  at 6 s still held 29 of 32 | ends by itself before 2.3 s 20 later 9 of these hit 4
+  at 5.5 s still held 27 of 32 | ends by itself before 2.3 s 18 later 9 of these hit 4
+  at 5 s still held 23 of 32 | ends by itself before 2.3 s 14 later 9 of these hit 4
+  at 4.5 s still held 18 of 32 | ends by itself before 2.3 s 9 later 9 of these hit 4
+  at 4 s still held 15 of 32 | ends by itself before 2.3 s 6 later 9 of these hit 4
+  at 3.5 s still held 12 of 32 | ends by itself before 2.3 s 3 later 9 of these hit 4
+  at 3.2 s still held 11 of 32 | ends by itself before 2.3 s 2 later 9 of these hit 4
+  at 3 s still held 9 of 32 | ends by itself before 2.3 s 0 later 9 of these hit 4
+  at 2.7 s still held 9 of 32 | ends by itself before 2.3 s 0 later 9 of these hit 4
+  at 2.5 s still held 9 of 32 | ends by itself before 2.3 s 0 later 9 of these hit 4
+('wcca', 365, 261, 9.6, -9, '', True)
+('wcca', 485, 261, 7.5, 6.9, 'Blessing of Freedom', False)
+('wccd', 368, 261, 8.4, 3.3, '', False)
+('wccd', 429, 261, 7.7, 2.1, '', False)
+('wcce', 359, 261, 7.3, 1.1, '', False)
+('wcce', 420, 261, 8.3, 7.6, 'Blessing of Freedom', False)
+('wccb', 359, 261, 7.5, 5.4, '', False)
+('wccb', 422, 261, 8.3, 4.8, '', False)
+('wccc', 355, 261, 7.4, 6.3, 'Blessing of Freedom', False)
+('wccc', 416, 261, 7.7, 7.2, 'Blessing of Freedom', False)
+('wccf', 340, 261, 8.2, 7.5, 'Vanish', False)
+('wccf', 404, 261, 7.6, 4.0, '', False)
+('wccg', 366, 261, 8.3, 7.8, 'Vanish', False)
+('wccg', 425, 261, 8.0, 3.1, '', False)
+('wcxb', 312, 261, 8.1, 2.0, '', False)
+('wcxb', 374, 261, 7.0, 6.8, 'Cloak of Shadows', False)
+('wcxc', 261, 261, 7.7, 7.3, 'Vanish', False)
+('wcxc', 322, 261, 7.4, 4.0, '', False)
+('wcxd', 254, 261, 8.6, 5.4, '', False)
+('wcxd', 317, 261, 8.3, 8.3, 'Cloak of Shadows', False)
+('wcxe', 303, 261, 8.4, 7.0, '', False)
+('wcxf', 482, 261, 7.7, 3.8, '', False)
+('wcch', 405, 261, 7.9, 3.0, '', False)
+('wcch', 468, 261, 8.0, 4.5, '', False)
+('wcxa', 394, 261, 10.0, -1.0, '', False)
+('wcxa', 429, 261, 8.2, 3.3, 'Blessing of Freedom', False)
+('wdda', 357, 261, 9.1, 8.7, 'Cloak of Shadows', False)
+('wdda', 417, 261, 7.5, 1.7, '', False)
+('wddc', 404, 261, 7.4, 7.4, 'Cloak of Shadows', False)
+('wddc', 440, 261, 7.7, 5.2, '', False)
+('wddd', 341, 261, 9.8, 7.5, '', False)
+('wddd', 402, 261, 7.9, 4.4, '', False)
+('wddb', 365, 261, 7.9, -0.5, '', True)
+('wddb', 427, 261, 7.5, 7.4, 'Vanish', False)
+('wddf', 367, 261, 10.3, 6.5, '', False)
+('wddf', 401, 261, 8.1, 8.0, 'Cloak of Shadows', False)
+('wddg', 363, 261, 7.9, 6.7, 'Vanish', False)
+('wddg', 424, 261, 8.5, 5.2, '', False)
+('wddh', 362, 261, 8.0, 4.8, '', False)
+('wddh', 398, 261, 8.4, 8.4, 'Cloak of Shadows', False)
+('wdde', 361, 261, 8.4, 4.7, '', False)
+('wdde', 422, 261, 7.7, 0.4, '', True)
+('wdya', 326, 261, 10.4, 3.8, '', False)
+('wdya', 386, 261, 7.9, 4.6, '', False)
+('wdyb', 333, 261, 8.6, 8.4, 'Blessing of Freedom', False)
+('wdyb', 393, 261, 8.2, 6.7, 'Cloak of Shadows', False)
+('wdyc', 333, 261, 7.8, 3.8, '', False)
+('wdyc', 395, 261, 8.0, 8.0, 'Cloak of Shadows', False)
+('wdyf', 456, 261, 7.8, -1.1, '', True)
+('wdyf', 552, 261, 8.0, 7.9, 'Vanish', False)
+('wdyd', 498, 261, 8.0, 7.5, 'Vanish', False)
+('wdyd', 558, 261, 8.0, 7.3, 'Blessing of Freedom', False)
+('wdye', 275, 261, 10.1, 5.5, '', False)
+('wdye', 338, 261, 8.5, 5.8, '', False)
