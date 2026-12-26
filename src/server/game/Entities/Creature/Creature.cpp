@@ -169,19 +169,6 @@ CreatureModel const* CreatureTemplate::GetFirstVisibleModel() const
     return &CreatureModel::DefaultVisibleModel;
 }
 
-void CreatureTemplate::InitializeQueryData()
-{
-    QueryData = std::make_unique<std::vector<uint8>[]>(TOTAL_LOCALES);
-
-    for (uint8 loc = LOCALE_enUS; loc < TOTAL_LOCALES; ++loc)
-    {
-        if (!sWorld->getBoolConfig(CONFIG_LOAD_LOCALES) && loc != DEFAULT_LOCALE)
-            continue;
-
-        QueryData[loc] = BuildQueryData(static_cast<LocaleConstant>(loc), DIFFICULTY_NONE);
-    }
-}
-
 std::vector<uint8> CreatureTemplate::BuildQueryData(LocaleConstant loc, Difficulty difficulty) const
 {
     CreatureDifficulty const* creatureDifficulty = GetDifficulty(difficulty);

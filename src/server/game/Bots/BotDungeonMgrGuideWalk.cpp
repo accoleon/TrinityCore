@@ -162,6 +162,8 @@ namespace
             std::unordered_map<uint32, std::vector<BotMapSpawnPoint>> built;
             for (CreatureData const* data : all)
                 built[data->mapId].push_back({ data->spawnId, data->id, data->spawnPoint.GetPositionX(), data->spawnPoint.GetPositionY() });
+            for (auto& [map, spawns] : built)
+                spawns.shrink_to_fit();
 
             BotEvent("Debug", "startup", "map_spawn_index").By("framework").UInt("spawns", all.size()).UInt("maps", built.size())
                 .Int("us", std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count()).Emit();

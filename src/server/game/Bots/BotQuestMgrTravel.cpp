@@ -519,6 +519,8 @@ namespace
             for (CreatureData const* data : all)
                 built[data->id].push_back({ data->mapId, data->spawnPoint.GetPositionX(),
                     data->spawnPoint.GetPositionY(), data->spawnPoint.GetPositionZ(), data->spawnId });
+            for (auto& [entry, spawns] : built)
+                spawns.shrink_to_fit();
 
             BotEvent("Debug", "startup", "creature_spawn_index").By("framework").UInt("spawns", all.size()).UInt("entries", built.size())
                 .Int("us", std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count()).Emit();
@@ -1445,6 +1447,7 @@ namespace BotQuestDetail
     {
         std::sort(v.begin(), v.end());
         v.erase(std::unique(v.begin(), v.end()), v.end());
+        v.shrink_to_fit();
     }
 } // namespace BotQuestDetail
 

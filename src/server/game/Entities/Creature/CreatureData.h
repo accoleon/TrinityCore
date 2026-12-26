@@ -22,6 +22,7 @@
 #include "DBCEnums.h"
 #include "EnumFlag.h"
 #include "Optional.h"
+#include "QueryDataCache.h"
 #include "SharedDefines.h"
 #include "SpawnData.h"
 #include "UnitDefines.h"
@@ -533,7 +534,7 @@ struct TC_GAME_API CreatureTemplate
     uint32  flags_extra;
     uint32  ScriptID;
     std::string StringId;
-    std::unique_ptr<std::vector<uint8>[]> QueryData;
+    QueryDataCache<std::vector<uint8>> QueryData;
     CreatureModel const* GetModelByIdx(uint32 idx) const;
     CreatureModel const* GetRandomValidModel() const;
     CreatureModel const* GetFirstValidModel() const;
@@ -557,9 +558,11 @@ struct TC_GAME_API CreatureTemplate
         return canTameExotic || !IsExotic(creatureDifficulty);
     }
 
-    void InitializeQueryData();
     std::vector<uint8> BuildQueryData(LocaleConstant loc, Difficulty difficulty) const;
-    std::span<uint8 const> GetCachedQueryData(LocaleConstant loc) const { return QueryData[loc]; }
+    std::span<uint8 const> GetCachedQueryData(LocaleConstant loc) const
+    {
+        return QueryData.GetOrBuild(loc, [&] { return BuildQueryData(loc, DIFFICULTY_NONE); });
+    }
 
     CreatureTemplate();
     CreatureTemplate(CreatureTemplate const& other) = delete;

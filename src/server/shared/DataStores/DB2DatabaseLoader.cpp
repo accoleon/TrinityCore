@@ -24,6 +24,7 @@
 #include <cstring>
 
 static char const* nullStr = "";
+static constexpr uint32 MAX_EXPECTED_INDEX_SIZE = 16 * 1024 * 1024;
 
 char* DB2DatabaseLoader::Load(bool custom, uint32& records, char**& indexTable, std::vector<char*>& stringPool, uint32& minId)
 {
@@ -52,6 +53,11 @@ char* DB2DatabaseLoader::Load(bool custom, uint32& records, char**& indexTable, 
 
     if (indexTableSize > records)
     {
+        // The index holds a pointer for every id up to the largest: one row far above the rest costs as much as all of them.
+        if (indexTableSize > MAX_EXPECTED_INDEX_SIZE)
+            TC_LOG_ERROR("sql.sql", "Hotfix table for storage {} has a row with id {}: its index takes {} MB. Use a smaller id.",
+                _storageName, indexTableSize - 1, std::size_t(indexTableSize) * sizeof(char*) / (1024 * 1024));
+
         char** tmpIdxTable = new char*[indexTableSize];
         memset(tmpIdxTable, 0, indexTableSize * sizeof(char*));
         memcpy(tmpIdxTable, indexTable, records * sizeof(char*));

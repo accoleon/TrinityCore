@@ -270,13 +270,21 @@ GossipMenuItemsAddon const* ObjectMgr::GetGossipMenuItemAddon(uint32 menuId, uin
 
 void ObjectMgr::AddLocaleString(std::string_view value, LocaleConstant localeConstant, std::vector<std::string>& data)
 {
+    // A locale without a text takes no memory: GetLocaleString answers an empty text for it either way
+    if (value.empty())
+    {
+        if (data.size() > size_t(localeConstant))
+            data[localeConstant].clear();
+        return;
+    }
+
     if (data.size() <= size_t(localeConstant))
     {
         data.reserve(TOTAL_LOCALES);
         data.resize(localeConstant + 1);
     }
 
-    data[localeConstant] = value.empty() ? "" : value;
+    data[localeConstant] = value;
 }
 
 void ObjectMgr::LoadCreatureLocales()
@@ -11183,22 +11191,20 @@ void ObjectMgr::InitializeQueriesData(QueryDataGroup mask)
         return;
     }
 
-    Trinity::ThreadPool pool;
-
-    // Initialize Query data for creatures
+    // The answers for creatures, gameobjects and quests are built when a client first asks; a reload drops the old ones
     if (mask & QUERY_DATA_CREATURES)
-        for (auto& creatureTemplatePair : _creatureTemplateStore)
-            pool.PostWork([creature = &creatureTemplatePair.second]() { creature->InitializeQueryData(); });
+        for (auto& [_, creature] : _creatureTemplateStore)
+            creature.QueryData.Reset();
 
-    // Initialize Query Data for gameobjects
     if (mask & QUERY_DATA_GAMEOBJECTS)
-        for (auto& gameObjectTemplatePair : _gameObjectTemplateStore)
-            pool.PostWork([gobj = &gameObjectTemplatePair.second]() { gobj->InitializeQueryData(); });
+        for (auto& [_, gobj] : _gameObjectTemplateStore)
+            gobj.QueryData.Reset();
 
-    // Initialize Query Data for quests
     if (mask & QUERY_DATA_QUESTS)
-        for (auto& questTemplatePair : _questTemplates)
-            pool.PostWork([quest = questTemplatePair.second.get()]() { quest->InitializeQueryData(); });
+        for (auto& [_, quest] : _questTemplates)
+            quest->QueryData.Reset();
+
+    Trinity::ThreadPool pool;
 
     // Initialize Quest POI data
     if (mask & QUERY_DATA_POIS)

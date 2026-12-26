@@ -24,6 +24,7 @@
 #include "Hash.h"
 #include "LootItemType.h"
 #include "Optional.h"
+#include "QueryDataCache.h"
 #include "RaceMask.h"
 #include "SharedDefines.h"
 #include "UniqueTrackablePtr.h"
@@ -764,8 +765,8 @@ class TC_GAME_API Quest
         void SetEventIdForQuest(uint16 eventId) { _eventIdForQuest = eventId; }
         uint16 GetEventIdForQuest() const { return _eventIdForQuest; }
 
-        void InitializeQueryData();
         WorldPacket BuildQueryData(LocaleConstant loc, Player* player) const;
+        WorldPacket const& GetCachedQueryData(LocaleConstant loc) const;
 
         void BuildQuestRewards(WorldPackets::Quest::QuestRewards& rewards, Player* player) const;
 
@@ -776,7 +777,7 @@ class TC_GAME_API Quest
 
         std::vector<uint32> DependentPreviousQuests;
         std::vector<uint32> DependentBreadcrumbQuests;
-        std::unique_ptr<WorldPacket[]> QueryData;
+        QueryDataCache<WorldPacket> QueryData;
 
     private:
         uint32 _rewItemsCount = 0;

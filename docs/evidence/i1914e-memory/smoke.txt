@@ -1,0 +1,40 @@
+run (20, 1798325247395, '3448969030e9', None)
+-- quest events by bot
+Arius Guide.quest.objective 8 {"step":15,"quest":28766,"objective":254141,"objective_type":0,"object":49871,"from":0,"to":1,"required":6}
+Marn Guide.quest.objective 7 {"step":15,"quest":28766,"objective":254141,"objective_type":0,"object":49871,"from":0,"to":1,"required":6}
+Taelan Guide.quest.objective 7 {"step":16,"quest":28766,"objective":254141,"objective_type":0,"object":49871,"from":0,"to":1,"required":6}
+Phillip Guide.quest.given_up 2 {"step":468,"quest":66827,"reason":"bound_talk_credits_nothing","then":"fail_step","entry":191293,"tries":6,"detail":"talk to 191293 for que
+Kalvin Guide.quest.problem 2 {"step":657,"quest":93734,"reason":"objective_no_credit","problem_type":"quest","detail":"objective total 0 after 180000 ms; objective 46726
+Kaisa Guide.quest.objective 2 {"step":261,"quest":40219,"objective":284499,"objective_type":2,"object":250978,"from":0,"to":1,"required":1}
+Lumenhald Guide.quest.accepted 1 {"step":344,"quest":91874,"quest_level":86,"from":"npc","entry":252495,"giver_guid":"Creature-0-1-2694-0-252495-0000000002"}
+Lumenhald Guide.quest.mechanic_skip 1 {"step":345,"quest":91874,"kind":"glide_to_point","objective":463624,"creature":247499,"ender":248886,"from_x":812.773193359375,"from_y":362
+Lumenhald Guide.quest.objective 1 {"step":340,"quest":91875,"objective":465054,"objective_type":1,"object":252649,"from":7,"to":8,"required":8}
+Lumenhald Guide.quest.objectives_done 1 {"step":340,"quest":91875}
+Lumenhald Guide.quest.problem 1 {"step":340,"quest":91875,"reason":"step_kills_bot","problem_type":"quest","detail":"died 3 time(s) at this step (kill), no progress","recor
+Lumenhald Guide.quest.turned_in 1 {"step":343,"quest":91875,"quest_level":86,"to":"npc","entry":252495,"xp":15700,"reward_item":0}
+Kaisa Guide.quest.objectives_done 1 {"step":262,"quest":40219}
+Marn Guide.quest.accepted 1 {"step":5,"quest":28766,"quest_level":1,"from":"npc","entry":197,"giver_guid":"Creature-0-1-0-0-197-0000000276"}
+Marn Guide.quest.objectives_done 1 {"step":15,"quest":28766}
+Marn Guide.quest.reward_picked 1 {"step":24,"quest":28766,"item":57255,"choice":-1,"of":0,"package":19156,"why":"sells for 1 copper"}
+Marn Guide.quest.turned_in 1 {"step":24,"quest":28766,"quest_level":2,"to":"npc","entry":197,"xp":400,"reward_item":57255}
+Taelan Guide.quest.accepted 1 {"step":6,"quest":28766,"quest_level":1,"from":"npc","entry":197,"giver_guid":"Creature-0-1-0-0-197-0000000276"}
+Taelan Guide.quest.objectives_done 1 {"step":16,"quest":28766}
+Taelan Guide.quest.reward_picked 1 {"step":32,"quest":28766,"item":57255,"choice":-1,"of":0,"package":19156,"why":"sells for 1 copper"}
+Taelan Guide.quest.turned_in 1 {"step":32,"quest":28766,"quest_level":2,"to":"npc","entry":197,"xp":400,"reward_item":57255}
+Arius Guide.quest.accepted 1 {"step":5,"quest":28766,"quest_level":1,"from":"npc","entry":197,"giver_guid":"Creature-0-1-0-0-197-0000000276"}
+Arius Guide.quest.objectives_done 1 {"step":15,"quest":28766}
+Arius Guide.quest.reward_picked 1 {"step":24,"quest":28766,"item":57255,"choice":-1,"of":0,"package":19156,"why":"sells for 1 copper"}
+Arius Guide.quest.turned_in 1 {"step":24,"quest":28766,"quest_level":2,"to":"npc","entry":197,"xp":400,"reward_item":57255}
+-- damage done by map
+Smoketank 2825 1 2018 7462093
+Smokemage 2825 1 1412 5208719
+Smokehunt 2825 1 545 3387493
+Smokerogue 2825 1 500 3034882
+Lumenhald 2694 None 879 2202177
+Smokeheal 2825 1 52 1076516
+Kaisa 1220 None 504 148353
+Marn 0 None 55 33826
+Taelan 0 None 47 31330
+Arius 0 None 45 29842
+-- encounters
+[]

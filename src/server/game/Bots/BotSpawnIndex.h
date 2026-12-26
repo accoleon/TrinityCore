@@ -48,6 +48,13 @@ namespace BotSpawnIndex
             _byEntry[entry].push_back(spawn);
         }
 
+        /// Returns the room the lists grew beyond their spawns; called once all are added.
+        void ShrinkToFit()
+        {
+            for (auto& [entry, spawns] : _byEntry)
+                spawns.shrink_to_fit();
+        }
+
         std::vector<Spawn> const& Of(uint32 entry) const
         {
             static std::vector<Spawn> const none;

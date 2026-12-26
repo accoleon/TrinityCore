@@ -1,0 +1,16 @@
+bot Smoketank human male deathknight blood 90
+  gear provision tank heroic
+bot Smokeheal dwarf female priest holy 90
+  gear provision healer heroic
+bot Smokemage human male mage frost 90
+  gear provision dps heroic
+bot Smokehunt nightelf male hunter beastmastery 90
+  gear provision dps heroic
+bot Smokerogue human female rogue outlaw 90
+  gear provision dps heroic
+
+bots 3 human male warrior 1
+  goal questing
+
+party Smoketank,Smokeheal,Smokemage,Smokehunt,Smokerogue
+  finder 3051

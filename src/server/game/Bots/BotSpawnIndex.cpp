@@ -39,6 +39,7 @@ namespace
             spawn.SpawnId = spawnId;
             table.Add(data.id, spawn);
         }
+        table.ShrinkToFit();
     }
 }
 

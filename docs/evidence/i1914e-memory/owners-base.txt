@@ -1,0 +1,47 @@
+base 0x55770a1ba000 total MB 7049.023715000334
+  1977.0   28.0%  DB2Manager::LoadStores
+   939.8   41.4%  DB2Manager::IndexLoadedStores
+   624.2   50.2%  InitializeQueriesData packets: quest
+   533.7   57.8%  SpellMgr::LoadSpellInfoStore
+   482.2   64.6%  InitializeQueriesData packets: creature
+   415.1   70.5%  ObjectMgr::LoadCreatureLocales
+   367.8   75.8%  InitializeQueriesData packets: gameobject
+   326.1   80.4%  ObjectMgr::LoadQuestTemplateLocale
+   254.5   84.0%  ObjectMgr::LoadCreatures
+   201.0   86.8%  BotMgr::Initialize
+   170.7   89.3%  ObjectMgr::LoadCreatureTemplates
+   106.4   90.8%  ObjectMgr::LoadQuests
+    62.3   91.7%  LoadLootTables
+    59.9   92.5%  ObjectMgr::LoadCreatureTemplateDifficulty
+    50.7   93.2%  ObjectMgr::LoadGameObjectTemplate
+    46.1   93.9%  ObjectMgr::LoadGameObjectLocales
+    43.6   94.5%  ObjectMgr::LoadGameObjects
+    35.8   95.0%  ScriptMgr::Initialize
+    32.5   95.5%  SmartAIMgr::LoadSmartAIFromDB
+    29.8   95.9%  ObjectMgr::LoadItemTemplates
+    27.3   96.3%  ObjectMgr::LoadQuestObjectivesLocale
+    21.5   96.6%  ObjectMgr::LoadQuestPOI
+    20.9   96.9%  CriteriaMgr::LoadCriteriaList
+    20.0   97.2%  CriteriaMgr::LoadCriteriaModifiersTree
+    14.3   97.4%  WaypointMgr::LoadPaths
+    13.9   97.6%  DatabaseLoader::Process
+    13.9   97.8%  ObjectMgr::LoadQuestOfferRewardLocale
+    11.9   97.9%  TransmogMgr::Load
+     9.9   98.1%  ObjectMgr::LoadEquipmentTemplates
+     8.6   98.2%  InitializeQueriesData packets: quest POI
+     7.8   98.3%  ItemBonusMgr::Load
+     7.6   98.4%  CreatureTextMgr::LoadCreatureTexts
+     6.6   98.5%  ObjectMgr::LoadVendors
+     6.3   98.6%  ObjectMgr::LoadQuestRequestItemsLocale
+     5.8   98.7%  ObjectMgr::LoadCreatureAddons
+     5.6   98.8%  SpellMgr::LoadSpellInfoServerside
+     4.9   98.8%  ObjectMgr::LoadQuestStartersAndEnders
+     4.8   98.9%  DatabaseLoader::AddDatabase<CharacterDatabaseConnection>
+     4.1   98.9%  DatabaseLoader::AddDatabase<WorldDatabaseConnection>
+     3.8   99.0%  TraitMgr::Load
+     3.5   99.1%  ObjectMgr::LoadCreatureQuestItems
+     3.3   99.1%  DatabaseLoader::AddDatabase<LoginDatabaseConnection>
+     3.1   99.1%  ConditionMgr::LoadConditions
+     3.0   99.2%  DatabaseLoader::AddDatabase<HotfixDatabaseConnection>
+     3.0   99.2%  ObjectMgr::LoadGossipMenuItems
+framework (a Bot* frame on the stack): 201.2 MB

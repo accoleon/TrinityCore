@@ -21,6 +21,22 @@
 
 using namespace BotSpawnIndex;
 
+TEST_CASE("The spawn index keeps its spawns in store order when it returns spare room", "[BotSpawnIndex]")
+{
+    Table table;
+    for (uint32 i = 0; i < 100; ++i)
+        table.Add(i % 7, { 0, float(i), 0.0f, 0.0f, 1000 + i });
+    table.ShrinkToFit();
+
+    for (uint32 entry = 0; entry < 7; ++entry)
+    {
+        std::vector<Spawn> const& spawns = table.Of(entry);
+        CHECK(spawns.capacity() == spawns.size());
+        for (std::size_t i = 0; i < spawns.size(); ++i)
+            CHECK(spawns[i].Order == entry + i * 7);
+    }
+}
+
 TEST_CASE("The spawn index answers by entry, map and distance", "[BotSpawnIndex]")
 {
     Table table;

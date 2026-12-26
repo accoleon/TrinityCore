@@ -490,7 +490,7 @@ void PlayerMenu::SendQuestGiverQuestDetails(Quest const* quest, ObjectGuid npcGU
     LocaleConstant localeConstant = _session->GetSessionDbLocaleIndex();
     std::ranges::transform(quest->GetConditionalQuestDescription(), std::back_inserter(packet.ConditionalDescriptionText), [localeConstant](QuestConditionalText const& text)
     {
-        std::string_view content = text.Text[LOCALE_enUS];
+        std::string_view content = ObjectMgr::GetLocaleString(text.Text, LOCALE_enUS);
         ObjectMgr::GetLocaleString(text.Text, localeConstant, content);
         return WorldPackets::Quest::ConditionalQuestText{ text.PlayerConditionId, text.QuestgiverCreatureId, content };
     });
@@ -564,8 +564,8 @@ void PlayerMenu::SendQuestGiverQuestDetails(Quest const* quest, ObjectGuid npcGU
 
 void PlayerMenu::SendQuestQueryResponse(Quest const* quest) const
 {
-    if (quest->QueryData)
-        _session->SendPacket(&quest->QueryData[static_cast<uint32>(_session->GetSessionDbLocaleIndex())]);
+    if (sWorld->getBoolConfig(CONFIG_CACHE_DATA_QUERIES))
+        _session->SendPacket(&quest->GetCachedQueryData(_session->GetSessionDbLocaleIndex()));
     else
     {
         WorldPacket queryPacket = quest->BuildQueryData(_session->GetSessionDbLocaleIndex(), _session->GetPlayer());
@@ -591,7 +591,7 @@ void PlayerMenu::SendQuestGiverOfferReward(Quest const* quest, ObjectGuid npcGUI
     LocaleConstant locale = _session->GetSessionDbLocaleIndex();
     std::ranges::transform(quest->GetConditionalOfferRewardText(), std::back_inserter(packet.ConditionalRewardText), [locale](QuestConditionalText const& text)
     {
-        std::string_view content = text.Text[LOCALE_enUS];
+        std::string_view content = ObjectMgr::GetLocaleString(text.Text, LOCALE_enUS);
         ObjectMgr::GetLocaleString(text.Text, locale, content);
         return WorldPackets::Quest::ConditionalQuestText{ text.PlayerConditionId, text.QuestgiverCreatureId, content };
     });
@@ -668,7 +668,7 @@ void PlayerMenu::SendQuestGiverRequestItems(Quest const* quest, ObjectGuid npcGU
     LocaleConstant locale = _session->GetSessionDbLocaleIndex();
     std::ranges::transform(quest->GetConditionalRequestItemsText(), std::back_inserter(packet.ConditionalCompletionText), [locale](QuestConditionalText const& text)
     {
-        std::string_view content = text.Text[LOCALE_enUS];
+        std::string_view content = ObjectMgr::GetLocaleString(text.Text, LOCALE_enUS);
         ObjectMgr::GetLocaleString(text.Text, locale, content);
         return WorldPackets::Quest::ConditionalQuestText{ text.PlayerConditionId, text.QuestgiverCreatureId, content };
     });

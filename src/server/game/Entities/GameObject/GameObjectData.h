@@ -20,6 +20,7 @@
 
 #include "Common.h"
 #include "QuaternionData.h"
+#include "QueryDataCache.h"
 #include "SharedDefines.h"
 #include "SpawnData.h"
 #include <array>
@@ -894,7 +895,7 @@ struct GameObjectTemplate
     std::string AIName;
     uint32 ScriptId;
     std::string StringId;
-    std::unique_ptr<WorldPacket[]> QueryData;
+    QueryDataCache<WorldPacket> QueryData;
 
     // helpers
     /// A GOOBER with no page text and no gossip menu of its own: using it shows nothing but what its
@@ -1422,8 +1423,8 @@ struct GameObjectTemplate
         }
     }
 
-    void InitializeQueryData();
     WorldPacket BuildQueryData(LocaleConstant loc) const;
+    WorldPacket const& GetCachedQueryData(LocaleConstant loc) const;
 
     GameObjectTemplate();
     GameObjectTemplate(GameObjectTemplate const& other) = delete;

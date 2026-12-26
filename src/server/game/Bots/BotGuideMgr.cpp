@@ -3355,6 +3355,8 @@ namespace
                 _cells[Key(data.mapId, CellOf(data.spawnPoint.GetPositionX()), CellOf(data.spawnPoint.GetPositionY()))]
                     .push_back({ data.spawnPoint.GetPositionX(), data.spawnPoint.GetPositionY(), data.spawnPoint.GetPositionZ(), data.id,
                         data.phaseUseFlags, data.phaseId, data.phaseGroup, order++ });
+            for (auto& [key, spawns] : _cells)
+                spawns.shrink_to_fit();
         }
         static int32 CellOf(float v) { return int32(std::floor(v / CELL_YD)); }
         static uint64 Key(uint32 mapId, int32 cx, int32 cy)

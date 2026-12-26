@@ -663,17 +663,9 @@ bool Quest::IsWorldQuest() const
     return info && (info->Modifiers & 0x510) == 0x100;
 }
 
-void Quest::InitializeQueryData()
+WorldPacket const& Quest::GetCachedQueryData(LocaleConstant loc) const
 {
-    QueryData = std::make_unique<WorldPacket[]>(TOTAL_LOCALES);
-
-    for (uint8 loc = LOCALE_enUS; loc < TOTAL_LOCALES; ++loc)
-    {
-        if (!sWorld->getBoolConfig(CONFIG_LOAD_LOCALES) && loc != DEFAULT_LOCALE)
-            continue;
-
-        QueryData[loc] = BuildQueryData(static_cast<LocaleConstant>(loc), nullptr);
-    }
+    return QueryData.GetOrBuild(loc, [&] { return BuildQueryData(loc, nullptr); });
 }
 
 WorldPacket Quest::BuildQueryData(LocaleConstant loc, Player* player) const
@@ -694,14 +686,14 @@ WorldPacket Quest::BuildQueryData(LocaleConstant loc, Player* player) const
     response.Info.PortraitTurnInName = GetPortraitTurnInName();
     std::ranges::transform(GetConditionalQuestDescription(), std::back_inserter(response.Info.ConditionalQuestDescription), [loc](QuestConditionalText const& text) -> WorldPackets::Quest::ConditionalQuestText
     {
-        std::string_view content = text.Text[LOCALE_enUS];
+        std::string_view content = ObjectMgr::GetLocaleString(text.Text, LOCALE_enUS);
         ObjectMgr::GetLocaleString(text.Text, loc, content);
         return { .PlayerConditionID = text.PlayerConditionId, .QuestGiverCreatureID = text.QuestgiverCreatureId, .Text = content };
     });
 
     std::ranges::transform(GetConditionalQuestCompletionLog(), std::back_inserter(response.Info.ConditionalQuestCompletionLog), [loc](QuestConditionalText const& text) -> WorldPackets::Quest::ConditionalQuestText
     {
-        std::string_view content = text.Text[LOCALE_enUS];
+        std::string_view content = ObjectMgr::GetLocaleString(text.Text, LOCALE_enUS);
         ObjectMgr::GetLocaleString(text.Text, loc, content);
         return { .PlayerConditionID = text.PlayerConditionId, .QuestGiverCreatureID = text.QuestgiverCreatureId, .Text = content };
     });

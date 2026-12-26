@@ -68,17 +68,9 @@ GameObjectTemplate::GameObjectTemplate(GameObjectTemplate&& other) noexcept = de
 GameObjectTemplate& GameObjectTemplate::operator=(GameObjectTemplate&& other) noexcept = default;
 GameObjectTemplate::~GameObjectTemplate() = default;
 
-void GameObjectTemplate::InitializeQueryData()
+WorldPacket const& GameObjectTemplate::GetCachedQueryData(LocaleConstant loc) const
 {
-    QueryData = std::make_unique<WorldPacket[]>(TOTAL_LOCALES);
-
-    for (uint8 loc = LOCALE_enUS; loc < TOTAL_LOCALES; ++loc)
-    {
-        if (!sWorld->getBoolConfig(CONFIG_LOAD_LOCALES) && loc != DEFAULT_LOCALE)
-            continue;
-
-        QueryData[loc] = BuildQueryData(static_cast<LocaleConstant>(loc));
-    }
+    return QueryData.GetOrBuild(loc, [&] { return BuildQueryData(loc); });
 }
 
 WorldPacket GameObjectTemplate::BuildQueryData(LocaleConstant loc) const

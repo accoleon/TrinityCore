@@ -85,7 +85,7 @@ void WorldSession::HandleCreatureQuery(WorldPackets::Query::QueryCreature& packe
             TC_LOG_DEBUG("network", "WORLD: CMSG_QUERY_CREATURE '{}' - Entry: {}.", ci->Name, creatureId);
 
             // Cache only exists for difficulty base
-            if (ci->QueryData && difficulty == DIFFICULTY_NONE)
+            if (sWorld->getBoolConfig(CONFIG_CACHE_DATA_QUERIES) && difficulty == DIFFICULTY_NONE)
                 response.Results.emplace_back(creatureId, ci->GetCachedQueryData(GetSessionDbLocaleIndex()));
             else
                 response.Results.emplace_back(creatureId, ci->BuildQueryData(GetSessionDbLocaleIndex(), difficulty));
@@ -105,8 +105,8 @@ void WorldSession::HandleGameObjectQueryOpcode(WorldPackets::Query::QueryGameObj
 {
     if (GameObjectTemplate const* info = sObjectMgr->GetGameObjectTemplate(packet.GameObjectID))
     {
-        if (info->QueryData)
-            SendPacket(&info->QueryData[static_cast<uint32>(GetSessionDbLocaleIndex())]);
+        if (sWorld->getBoolConfig(CONFIG_CACHE_DATA_QUERIES))
+            SendPacket(&info->GetCachedQueryData(GetSessionDbLocaleIndex()));
         else
         {
             WorldPacket response = info->BuildQueryData(GetSessionDbLocaleIndex());
