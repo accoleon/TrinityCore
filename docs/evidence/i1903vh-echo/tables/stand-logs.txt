@@ -1,0 +1,18 @@
+fights 20 | nearest other Echo to a drop p10 9.3 median 11.2, others within 10 yd 0.26
+  Arms       nearest Echo p5 8.7 p25 12.0 median 15.9, under 4.5 yd 0.3 % | in melee 94 % | drops a fight 3.9, back in melee after median 0.0 p90 1.0 s | {'Charge': 0.21} | {'Die by the Sword': 0.14, 'Rallying Cry': 0.08}
+  Subtlety   nearest Echo p5 8.3 p25 11.3 median 14.3, under 4.5 yd 0.3 % | in melee 93 % | drops a fight 4.3, back in melee after median 0.5 p90 1.7 s | {'Shadowstep': 0.2} | {'Feint': 0.91, 'Cloak of Shadows': 0.09, 'Evasion': 0.06, 'Crimson Vial': 0.06}
+  Restoration nearest Echo p5 8.3 p25 14.4 median 19.2, under 4.5 yd 0.6 % | in melee 19 % | drops a fight 3.4, back in melee after median 4.8 p90 31.8 s | {} | {'Astral Shift': 0.12}
+  Havoc      nearest Echo p5 9.6 p25 13.6 median 16.3, under 4.5 yd 0.0 % | in melee 87 % | drops a fight 1.1, back in melee after median 0.6 p90 1.6 s | {} | {}
+  Holy       nearest Echo p5 9.4 p25 15.2 median 18.6, under 4.5 yd 0.1 % | in melee 53 % | drops a fight 1.6, back in melee after median 2.2 p90 4.3 s | {} | {'Divine Protection': 0.42, 'Divine Shield': 0.09, 'Blessing of Sacrifice': 0.06}
+  Retribution nearest Echo p5 7.4 p25 12.4 median 15.9, under 4.5 yd 0.4 % | in melee 73 % | drops a fight 0.7, back in melee after median 1.0 p90 1.7 s | {} | {'Divine Shield': 0.08}
+  Elemental  nearest Echo p5 8.2 p25 16.9 median 22.6, under 4.5 yd 1.0 % | in melee 15 % | drops a fight 0.9, back in melee after median 6.7 p90 47.7 s | {} | {'Astral Shift': 0.32}
+  Feral      nearest Echo p5 8.7 p25 12.6 median 16.8, under 4.5 yd 0.3 % | in melee 92 % | drops a fight 0.7, back in melee after median 0.0 p90 1.5 s | {} | {}
+  Outlaw     nearest Echo p5 6.7 p25 11.0 median 14.7, under 4.5 yd 0.3 % | in melee 94 % | drops a fight 0.7, back in melee after median 0.4 p90 0.8 s | {'Sprint': 0.08} | {'Feint': 0.69, 'Evasion': 0.23, 'Cloak of Shadows': 0.23}
+  Frost      nearest Echo p5 7.5 p25 10.0 median 12.5, under 4.5 yd 0.2 % | in melee 96 % | drops a fight 0.5, back in melee after median 0.0 p90 1.2 s | {} | {'Anti-Magic Shell': 0.6}
+  Arcane     nearest Echo p5 8.7 p25 13.5 median 19.5, under 4.5 yd 0.0 % | in melee 14 % | drops a fight 0.7, back in melee after median 3.7 p90 24.2 s | {} | {}
+  Blood      nearest Echo p5 7.8 p25 13.7 median 16.6, under 4.5 yd 0.4 % | in melee 96 % | drops a fight 0.0, back in melee after median nan p90 nan s | {} | {}
+  Demonology nearest Echo p5 6.7 p25 13.0 median 18.2, under 4.5 yd 0.0 % | in melee 28 % | drops a fight 0.5, back in melee after median 5.3 p90 34.1 s | {} | {'Dark Pact': 0.33}
+  Devourer   nearest Echo p5 10.2 p25 15.1 median 24.0, under 4.5 yd 0.4 % | in melee 22 % | drops a fight 0.2, back in melee after median 2.2 p90 2.9 s | {} | {}
+  Shadow     nearest Echo p5 10.1 p25 12.4 median 19.1, under 4.5 yd 0.0 % | in melee 16 % | drops a fight 0.2, back in melee after median 3.3 p90 5.0 s | {} | {}
+  Survival   nearest Echo p5 9.8 p25 13.8 median 18.8, under 4.5 yd 0.0 % | in melee 80 % | drops a fight 0.2, back in melee after median 1.1 p90 2.0 s | {} | {}
+  Enhancement nearest Echo p5 11.1 p25 15.1 median 17.0, under 4.5 yd 0.0 % | in melee 65 % | drops a fight 0.2, back in melee after median 1.8 p90 1.9 s | {} | {'Astral Shift': 0.2}

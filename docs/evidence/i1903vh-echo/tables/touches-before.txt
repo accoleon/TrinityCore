@@ -1,0 +1,38 @@
+i1903uq i5   164.7 Subt  at 2.9 yd, Echo  65.7 s old own      next Echoes [8.5, 8.7, 9.3] | crossing walk | walk (-0.16, 'walk_cross', 'chase', 'meets 0 exit 18.7') esc -0.1 | ticks 4 sum 2.80M low 0% DIED
+i1903uq i5   166.8 Subt  at 2.7 yd, Echo   2.8 s old own      next Echoes [8.5, 8.7, 9.4] | escape from another Echo | walk (-1.12, 'walk_hold', 'chase', 'meets 0 exit 24.5') esc -0.12 | ticks 2 sum 2.17M low 0% DIED
+i1903uq i5   170.1 Subt  at 2.9 yd, Echo  96.1 s old own      next Echoes [8.4, 8.7, 9.1] | crossing walk | walk (-2.09, 'walk_cross', 'chase', 'meets 1.8 exit 19.1') esc -0.08 | ticks 1 sum 1.34M low 0% DIED
+i1903uq i5   170.5 Subt  at 2.8 yd, Echo  71.5 s old own      next Echoes [8.5, 8.7, 9.3] | thrown on by the touch before | walk (-2.49, 'walk_cross', 'chase', 'meets 1.8 exit 19.1') esc -0.02 | ticks 1 sum 1.34M low 0% DIED
+i1903uq i8    34.9 Arms  at 2.2 yd, Echo  25.9 s old own      next Echoes [8.5, 9.9, 19.7] | crossing walk | walk (-0.22, 'walk_cross', 'chase', 'meets 0 exit 11.6') esc -0.17 | ticks 8 sum 4.33M low 48%
+i1903uq i8    35.4 Arms  at 2.3 yd, Echo  26.4 s old of Elem  next Echoes [8.4, 9.8, 9.9] | thrown on by the touch before | walk (-0.75, 'walk_cross', 'chase', 'meets 0 exit 11.6') esc -0.22 | ticks 8 sum 4.52M low 48%
+i1903uq i8    35.9 Arms  at 2.9 yd, Echo  26.9 s old own      next Echoes [8.5, 9.9, 19.7] | thrown on by the touch before | walk (-1.27, 'walk_cross', 'chase', 'meets 0 exit 11.6') esc -0.18 | ticks 7 sum 4.29M low 44%
+{'fights': 8, 's': 1573.493, 'kill': 8, 'touches': 7, 'Subt': 4, 'Arms': 3}
+[('crossing walk', 3), ('thrown on by the touch before', 3), ('escape from another Echo', 1)]
+touches a fight 0.88, a member and minute 0.053
+i1903ul i14   34.2 Arms  at 2.8 yd, Echo  25.2 s old of Subt  next Echoes [8.4, 9.9, 9.9] | escape from another Echo | walk None esc -0.07 | ticks 1 sum 0.00M low 64%
+i1903ul i12   34.4 Arms  at 2.5 yd, Echo  25.3 s old of Subt  next Echoes [9.0, 10.3, 11.5] | escape from another Echo | walk (-0.44, 'walk_round', 'chase', 'meets 4.0 exit 16.4') esc -0.14 | ticks 5 sum 4.12M low 0% DIED
+i1903ul i12   35.0 Arms  at 2.8 yd, Echo  26.1 s old of Elem  next Echoes [9.9, 10.0, 10.3] | thrown on by the touch before | walk (-0.4, 'walk_round', 'chase', 'meets 0.4 exit 9.8') esc -0.25 | ticks 4 sum 3.81M low 0% DIED
+i1903ul i12   36.4 Arms  at 2.5 yd, Echo   2.5 s old of Holy  next Echoes [9.0, 12.0, 17.1] | crossing walk | walk (-0.36, 'walk_cross', 'chase', 'meets 0 exit 11.6') esc -0.31 | ticks 4 sum 3.81M low 0% DIED
+i1903ul i12   37.0 Arms  at 0.6 yd, Echo  27.9 s old of Subt  next Echoes [9.0, 10.3, 11.5] | thrown on by the touch before | walk (-0.88, 'walk_cross', 'chase', 'meets 0 exit 11.6') esc -0.2 | ticks 4 sum 3.81M low 0% DIED
+i1903ul i2   208.3 Arms  at 1.8 yd, Echo   2.1 s old of Subt  next Echoes [9.5, 10.5, 10.9] | escape from another Echo | walk None esc -0.26 | ticks 1 sum 0.00M low 100%
+{'fights': 14, 's': 2894.144, 'kill': 14, 'touches': 6, 'Arms': 6}
+[('escape from another Echo', 3), ('thrown on by the touch before', 2), ('crossing walk', 1)]
+touches a fight 0.43, a member and minute 0.025
+i1903uw i5   206.1 Arms  at 2.2 yd, Echo  66.4 s old of Elem  next Echoes [8.4, 8.9, 32.4] | escape from another Echo | walk None esc -0.14 | ticks 1 sum 0.00M low 70%
+{'fights': 14, 's': 2862.254, 'kill': 14, 'touches': 1, 'Arms': 1}
+[('escape from another Echo', 1)]
+touches a fight 0.07, a member and minute 0.004
+i1903uh i9    18.1    62 at 0.6 yd, Echo   9.1 s old own      next Echoes [9.8, 46.9] | escape from another Echo | walk None esc -0.09 | ticks 7 sum 1.26M low 80%
+i1903uh i9    77.4 Subt  at 0.0 yd, Echo   1.8 s old own      next Echoes [8.9, 9.9, 15.8] | stands on its own Echo since the drop | walk None esc -1.75 | ticks 1 sum 0.33M low 42%
+i1903uh i9    77.7   257 at 0.0 yd, Echo   2.1 s old own      next Echoes [9.1, 16.9, 21.4] | stands on its own Echo since the drop | walk None esc -0.28 | ticks 7 sum 1.90M low 39% DIED
+i1903uh i9   108.3    62 at 0.0 yd, Echo   9.3 s old own      next Echoes [9.0, 9.2, 10.0] | escape from another Echo | walk None esc -0.02 | ticks 3 sum 0.78M low 0% DIED
+i1903uh i9   243.1   104 at 2.3 yd, Echo  14.1 s old own      next Echoes [9.2, 15.6, 21.3] | after the Onslaught's throw | walk None esc None | ticks 7 sum 2.34M low 23%
+i1903uh i10   18.0    62 at 0.1 yd, Echo   9.0 s old own      next Echoes [9.8, 53.6] | escape from another Echo | walk None esc -0.07 | ticks 7 sum 1.87M low 61%
+i1903uh i10   83.0    62 at 0.0 yd, Echo   9.0 s old own      next Echoes [10.3, 18.0, 19.8] | escape from another Echo | walk None esc -0.1 | ticks 7 sum 1.82M low 76%
+i1903uh i10  150.2    62 at 0.0 yd, Echo   9.6 s old own      next Echoes [10.1, 21.3, 30.9] | other | walk None esc None | ticks 1 sum 0.33M low 0% DIED
+i1903uh i12   43.3    62 at 0.4 yd, Echo   9.2 s old own      next Echoes [10.5, 19.0, 36.0] | escape from another Echo | walk None esc -0.06 | ticks 7 sum 1.74M low 38%
+i1903uh i12  149.6    62 at 0.0 yd, Echo   9.6 s old own      next Echoes [10.0, 18.8, 25.5] | other | walk None esc None | ticks 7 sum 1.81M low 34%
+i1903uh i14   43.0    62 at 1.9 yd, Echo   9.0 s old own      next Echoes [10.1, 18.7, 28.1] | escape from another Echo | walk None esc 0.01 | ticks 7 sum 1.71M low 34%
+i1903uh i14  149.7    62 at 0.0 yd, Echo   9.1 s old own      next Echoes [10.2, 15.8, 23.4] | other | walk None esc None | ticks 1 sum 0.33M low 0% DIED
+{'fights': 11, 's': 2453.636, 'kill': 10, 'wipe': 1, 'touches': 12, 62: 9, 'Subt': 1, 257: 1, 104: 1}
+[('escape from another Echo', 6), ('other', 3), ('stands on its own Echo since the drop', 2), ("after the Onslaught's throw", 1)]
+touches a fight 1.09, a member and minute 0.059

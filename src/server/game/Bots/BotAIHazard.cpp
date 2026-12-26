@@ -730,6 +730,11 @@ bool BotAI::UpdateCombatHazardAvoidance()
         if (_soakCircle && _soakCircle->StandsGround && !hazard.HasPoint && !hazard.Moving && BotHazard::IsLastingGround(hazard))
             continue;
 
+        // A walk past a creature that strikes at a touch goes on while it stays out of its reach: an escape would turn the bot back between
+        // it and the next one.
+        if (!_hazardAvoidActive && PassesTouch(hazard))
+            continue;
+
         // The cloud of the target a ranged bot closes on for interference is where its casts land from.
         if (!hazard.Frontal && InterferenceCloseKeeps(hazard.Source))
             continue;
@@ -1962,7 +1967,15 @@ bool BotAI::UpdateCombatHazardAvoidance()
             sweepUrgent || coneUrgent || areaUrgent);
         if (!me->GetMap()->IsDungeon() && me->HasUnitState(UNIT_STATE_CHARGING | UNIT_STATE_JUMPING))
             return true;
-        BotSteer::MoveTo(me, x, y, z, "hazard", &issue);
+        if (std::optional<BotGroundWalk::Step> const leg = EscapeBetweenTouches(x, y))
+        {
+            // The leg ends at a corner of the way: the escape sets out again from there.
+            z = me->GetPositionZ();
+            me->UpdateAllowedPositionZ(leg->X, leg->Y, z);
+            BotSteer::MoveTo(me, leg->X, leg->Y, z, "hazard", &issue);
+        }
+        else
+            BotSteer::MoveTo(me, x, y, z, "hazard", &issue);
         // The steering found no walk there (an obstacle the path does not see): the next tick picks another spot.
         if (issue.Blocked)
         {

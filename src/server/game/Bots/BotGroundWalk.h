@@ -34,6 +34,7 @@ namespace BotGroundWalk
         float X = 0.0f;
         float Y = 0.0f;
         float Radius = 0.0f;
+        float Slack = 0.0f;             // the outer yards of Radius that hurt nobody: a way with no other choice may lead through them
     };
 
     struct Config
@@ -105,15 +106,26 @@ namespace BotGroundWalk
     constexpr bool KeepsPlace(bool inReach, bool tank, float touchYd) { return inReach && !tank && touchYd > TOUCH_LEAST_YD; }
 
     /// The next leg of a walk that goes round the areas at a distance: `NextStep` with every area widened by the first of \a marginsYd
-    /// that gives a way clear of them, the widest first; with none it is the last one's. A walk longer than `Config::MaxWalkYd` is
-    /// planned to a point on it out of every area.
+    /// that gives a way clear of them, the widest first, then through the areas' `Disk::Slack`; with none it is the last one's. A walk
+    /// longer than `Config::MaxWalkYd` is planned to a point on it out of every area.
     Step WalkRound(float fromX, float fromY, float toX, float toY, std::vector<Disk> const& disks, std::vector<float> const& marginsYd,
         Config const& config = {});
 
     /// The next leg of a way to (\a toX, \a toY) that stays out of every area widened by one of \a marginsYd, the widest that has such a way
-    /// first; none when every way meets one. The whole way is weighed: of areas side by side, a choice at the first one alone leads to and
+    /// first, then one through the areas' `Disk::Slack`; none when every way meets one. The whole way is weighed: of areas side by side, a choice at the first one alone leads to and
     /// fro before a gap it does not see. A leg is `LEG_LEAST_YD` or longer, a shorter one is no walk.
     constexpr float LEG_LEAST_YD = 1.0f;
+
+    /// The areas as a way between them with no other choice sees them: \a disks without their `Disk::Slack`, one that has none widened by
+    /// \a marginYd. The gaps left are narrow: they are searched on a grid of SLACK_CELL_YD.
+    constexpr float SLACK_CELL_YD = 0.5f;
+    std::vector<Disk> WithoutSlack(std::vector<Disk> disks, float marginYd);
+    bool HasSlack(std::vector<Disk> const& disks);
+
+    /// Whether the walked \a path (its corners, the walker first) passes beside \a touch: no nearer to its centre than the radius without
+    /// `Disk::Slack`, and it ends out of the whole radius.
+    bool PassesBesideTouch(std::vector<std::pair<float, float>> const& path, Disk const& touch);
+
     std::optional<Step> ClearWay(float fromX, float fromY, float toX, float toY, std::vector<Disk> const& disks, std::vector<float> const& marginsYd,
         Config const& config = {});
 

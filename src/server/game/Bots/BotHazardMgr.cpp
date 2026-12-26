@@ -2150,6 +2150,33 @@ bool BotHazard::ChargeMeetsWanderer(Player* bot, float x, float y, WorldObject c
     return WalkMeetsWanderer(bot, except ? WithoutStrikes(hazards) : hazards, x, y, except, ChargeSpeedYd);
 }
 
+bool BotHazard::WayMeetsTouch(std::vector<EscapeShape> const& shapes, float fromX, float fromY, float toX, float toY)
+{
+    constexpr float DeeperYd = 0.1f;
+    float const sx = toX - fromX;
+    float const sy = toY - fromY;
+    float const lengthSq = sx * sx + sy * sy;
+    return std::any_of(shapes.begin(), shapes.end(), [&](EscapeShape const& shape)
+    {
+        if (!shape.Touch || shape.Frontal || shape.HalfWidth > 0.0f)
+            return false;
+        float const share = lengthSq > 0.0f ? std::clamp(((shape.X - fromX) * sx + (shape.Y - fromY) * sy) / lengthSq, 0.0f, 1.0f) : 0.0f;
+        float const nearestYd = std::hypot(fromX + share * sx - shape.X, fromY + share * sy - shape.Y);
+        return nearestYd < shape.Radius + TOUCH_PASS_YD && nearestYd < std::hypot(fromX - shape.X, fromY - shape.Y) - DeeperYd;
+    });
+}
+
+bool BotHazard::ChargeMeetsTouch(Player* bot, float x, float y, WorldObject const* except)
+{
+    if (!bot->IsInCombat())
+        return false;
+    std::vector<EscapeShape> touches;
+    for (Hazard const& hazard : CollectShared(bot, SEARCH_RANGE))
+        if (hazard.ReachEntry && !hazard.Moving && !hazard.Frontal && hazard.Source != except)
+            touches.push_back(ShapeOf(bot, hazard));
+    return WayMeetsTouch(touches, bot->GetPositionX(), bot->GetPositionY(), x, y);
+}
+
 bool BotHazard::IsCastArea(Hazard const& hazard)
 {
     return hazard.TriggerSpellId && !hazard.Frontal && !hazard.HasPoint && hazard.Source && hazard.Source->ToCreature();

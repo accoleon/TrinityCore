@@ -34,9 +34,11 @@ class AreaTrigger;
 class AreaTriggerTemplate;
 class Creature;
 class Player;
+class Spell;
 class SpellInfo;
 class Unit;
 class WorldObject;
+struct Position;
 
 /// The bot framework's *ground*, *area trigger* and *frontal* hazard detector
 ///.
@@ -408,6 +410,10 @@ namespace BotHazard
     /// cast ends.
     bool IsCastArea(Hazard const& hazard);
 
+    /// Whether a charge or a leap of \a bot that lands at (\a x, \a y) leads through the reach of a creature that strikes at a touch
+    /// (`WayMeetsTouch`); \a except is what it charges.
+    bool ChargeMeetsTouch(Player* bot, float x, float y, WorldObject const* except = nullptr);
+
     /// Whether a charge or a leap of \a bot that lands at (x, y) ends inside a creature's running cast area.
     bool LandsInCastArea(Player* bot, float x, float y);
     /// Whether a jump to (\a x, \a y) at \a target lands in the reach of another creature that strikes whoever comes near it.
@@ -518,6 +524,10 @@ namespace BotHazard
     /// The shape of \a hazard for \a bot, in the distance metric `Worst` measures: the radius grown by both combat reaches (a
     /// front arc's and a point's by the bot's own); a moving effect is the line it covers in MOVING_PATH_HORIZON_MS.
     EscapeShape ShapeOf(Player const* bot, Hazard const& hazard);
+
+    /// Whether the straight way from (\a fromX, \a fromY) to (\a toX, \a toY) enters the reach of a creature that strikes at a touch
+    /// (`EscapeShape::Touch`), or leads farther into one it begins in.
+    TC_GAME_API bool WayMeetsTouch(std::vector<EscapeShape> const& shapes, float fromX, float fromY, float toX, float toY);
 
     /// A charge from outside its victim's reach to a point beside it.
     struct ChargeWay
@@ -732,6 +742,9 @@ namespace BotHazard
     constexpr float CLOSE_RELEASE_MARGIN = 1.25f;
     /// The least a melee member's spot and its walk stay off a ground area's edge, when no spot or way at CLOSE_RELEASE_MARGIN is.
     constexpr float EDGE_MARGIN = 0.5f;
+    /// How near a way between creatures that strike at a touch may pass outside their reach when every way farther off is closed.
+    constexpr float TOUCH_PASS_YD = 0.4f;
+    static_assert(TOUCH_PASS_YD < COMBAT_TRIGGER_MARGIN);
 
     /// How far from its target an escape may take a member: the melee band in melee, else as far as it stands. One that \a fightsInMelee
     /// not at all may go `HOLD_RANGED_YD` from it: every heal and spell reaches that far.

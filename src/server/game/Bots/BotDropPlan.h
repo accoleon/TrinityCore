@@ -33,7 +33,8 @@
 /// when the area lands: `Gap` over the area's radius for the yards the bearers stop short. Among those, the bearers get the spots
 /// with the least cost in all: the yards they walk, and the floor the new areas take that was still free
 /// (`Config::CircleYd` yards of walk for a whole circle). Floor taken already costs nothing, nor does what lies past the edge, so the
-/// drops lie side by side along the wall; ground the fight needs next or moves to later (`Keep`) costs more.
+/// drops lie side by side along the wall, as far apart as leaves a way between two of them (`OpenGapYd`); ground the fight needs next or
+/// moves to later (`Keep`) costs more.
 namespace BotDropPlan
 {
     struct Point
@@ -104,6 +105,8 @@ namespace BotDropPlan
         float MemberSpareYd = 2.0f;     // a member that carries none moves meanwhile
         float CircleYd = 28.0f;         // the walk a whole circle of free floor is worth
         float CrossYd = 12.0f;          // ... and a walk that is not through a standing creature's touch
+        float WayYd = 2.25f;            // a way between two standing creatures keeps this far off the touch of each
+        float ClosedYd = 9.0f;          // ... and a gap between two of them that leaves no such way
         uint32_t Beam = 5;              // the best spots of each bearer carried on to the next
         float RefusedYd = 3.0f;         // no other spot this near one the world refused
     };
@@ -119,6 +122,16 @@ namespace BotDropPlan
     constexpr float PairGapYd(float areaYd, Config const& config) { return areaYd + 2.0f * config.StopYd + config.SpareYd; }
     /// The least yards from a spot to a creature that stands: it strikes its area while the bearer waits there.
     constexpr float StandingGapYd(float areaYd, Config const& config) { return areaYd + config.StopYd + config.SpareYd; }
+
+    /// The least yards between two standing creatures that leave a way between them: closer ones shut whoever is behind them in, and a
+    /// member one of them throws lands at the next.
+    constexpr float OpenGapYd(float touchYd, Config const& config) { return 2.0f * (touchYd + config.WayYd); }
+    /// The walk a spot at \a at is worth less for the gaps to \a others that it closes.
+    inline float ClosedCost(Point at, std::vector<Point> const& others, float touchYd, Config const& config)
+    {
+        return touchYd <= 0.0f ? 0.0f : config.ClosedYd * float(std::count_if(others.begin(), others.end(),
+            [&](Point other) { return Yd(at, other) < OpenGapYd(touchYd, config); }));
+    }
 
     /// The yards from \a p to the straight walk from \a a to \a b.
     inline float WalkPassesYd(Point a, Point b, Point p)
@@ -200,7 +213,7 @@ namespace BotDropPlan
                 return;
             bool const touched = std::any_of(need.Standing.begin(), need.Standing.end(), [&](Point standing)
                 { return Yd(bearer.At, standing) > need.TouchYd && WalkPassesYd(bearer.At, at, standing) <= need.TouchYd + config.SpareYd; });
-            out.push_back({ at, walk, walk + (touched ? config.CrossYd : 0.0f) });
+            out.push_back({ at, walk, walk + (touched ? config.CrossYd : 0.0f) + ClosedCost(at, need.Standing, need.TouchYd, config) });
         };
         for (int32_t j = 0; j < floor.Side; ++j)
             for (int32_t i = 0; i < floor.Side; ++i)
@@ -296,6 +309,10 @@ namespace BotDropPlan
                             }
                         return yd;
                     };
+                    std::vector<Point> placed;
+                    for (Spot const& spot : state.Spots)
+                        if (spot.Found)
+                            placed.push_back(spot.At);
                     std::vector<Ranked> top;
                     float const mostSaved = config.CircleYd * 0.6f;
                     for (Ranked const& ranked : candidates[b])
@@ -305,7 +322,7 @@ namespace BotDropPlan
                             break;
                         if (std::any_of(state.Spots.begin(), state.Spots.end(), [&](Spot const& spot) { return spot.Found && Yd(spot.At, ranked.Of.At) < pairGap; }))
                             continue;
-                        Ranked const with{ ranked.Of, ranked.Cost - saved(ranked.Of.At) };
+                        Ranked const with{ ranked.Of, ranked.Cost - saved(ranked.Of.At) + ClosedCost(ranked.Of.At, placed, need.TouchYd, config) };
                         top.insert(std::upper_bound(top.begin(), top.end(), with, [](Ranked const& a, Ranked const& c) { return a.Cost < c.Cost; }), with);
                         if (top.size() > config.Beam)
                             top.pop_back();

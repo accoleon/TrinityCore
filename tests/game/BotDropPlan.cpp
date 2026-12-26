@@ -166,3 +166,34 @@ TEST_CASE("Drops: a bearer walks on past the places the fight moves to", "[botdr
     for (Point const place : later)
         CHECK(Yd(spots[0].At, place) > 14.0f);
 }
+
+TEST_CASE("Drops: two creatures that strike at a touch stand far enough apart for a way between them", "[botdropplan]")
+{
+    Floor const floor = Round(33.0f);
+    Config const config;
+    Config closing;
+    closing.ClosedYd = 0.0f;
+    float const open = OpenGapYd(3.0f, config);
+    CHECK(std::fabs(open - 10.5f) < 0.01f);
+    auto const closed = [&](Config const& with)
+    {
+        Need need = Three();
+        uint32_t gaps = 0;
+        for (uint32_t cast = 0; cast < 4; ++cast)
+        {
+            std::vector<Spot> const spots = Plan(floor, need, with);
+            CheckClear(need, spots);
+            for (Spot const& spot : spots)
+                need.Standing.push_back(spot.At);
+        }
+        for (std::size_t a = 0; a < need.Standing.size(); ++a)
+            for (std::size_t b = a + 1; b < need.Standing.size(); ++b)
+                gaps += Yd(need.Standing[a], need.Standing[b]) < open;
+        return gaps;
+    };
+    CHECK(closed(config) <= 2);
+    CHECK(closed(closing) >= 6);
+    // Without a touch the area alone counts.
+    CHECK(ClosedCost({}, { { 5.0f, 0.0f } }, 0.0f, config) == 0.0f);
+    CHECK(ClosedCost({}, { { 5.0f, 0.0f }, { 11.0f, 0.0f } }, 3.0f, config) == config.ClosedYd);
+}

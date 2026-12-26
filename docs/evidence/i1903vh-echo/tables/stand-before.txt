@@ -1,0 +1,6 @@
+fights 36 | nearest other Echo to a drop p10 8.7 median 9.8, others within 10 yd 0.98
+  Blood      nearest Echo p5 16.6 p25 19.9 median 21.2, under 4.5 yd 0.0 % | in melee 82 % | drops a fight 0.0, back in melee after median nan p90 nan s | {} | {}
+  Holy       nearest Echo p5 9.5 p25 15.1 median 19.2, under 4.5 yd 0.1 % | in melee 68 % | drops a fight 4.7, back in melee after median 2.0 p90 4.3 s | {} | {'Blessing of Protection': 0.06, 'Divine Protection': 0.02}
+  Arms       nearest Echo p5 9.8 p25 15.0 median 18.8, under 4.5 yd 0.3 % | in melee 79 % | drops a fight 4.6, back in melee after median 1.4 p90 3.0 s | {'Charge': 0.45, 'Heroic Leap': 0.31} | {'Rallying Cry': 0.05, 'Die by the Sword': 0.04}
+  Elemental  nearest Echo p5 8.6 p25 17.0 median 20.2, under 4.5 yd 0.1 % | in melee 35 % | drops a fight 5.3, back in melee after median 5.0 p90 6.4 s | {} | {'Astral Shift': 0.02}
+  Subtlety   nearest Echo p5 10.0 p25 15.9 median 18.9, under 4.5 yd 0.1 % | in melee 83 % | drops a fight 4.6, back in melee after median 1.2 p90 2.4 s | {'Shadowstep': 0.26, 'Sprint': 0.05} | {'Crimson Vial': 0.13, 'Feint': 0.05, 'Cloak of Shadows': 0.02, 'Evasion': 0.01}

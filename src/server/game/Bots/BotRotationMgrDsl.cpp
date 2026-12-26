@@ -1170,6 +1170,18 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 noteBlocked("meets_wanderer", castId, rule.Line);
                 continue;
             }
+            // Nor one that rushes through the reach of a creature that strikes at a touch; a teleport passes none.
+            if (!orderedGrave && (castInfo->HasEffect(SPELL_EFFECT_CHARGE) || castInfo->HasEffect(SPELL_EFFECT_CHARGE_DEST)
+                || castInfo->HasEffect(SPELL_EFFECT_JUMP) || castInfo->HasEffect(SPELL_EFFECT_JUMP_DEST))
+                && BotHazard::ChargeMeetsTouch(bot, landX, landY, castTarget))
+            {
+                if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 32u))
+                    FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "meets_touch")
+                        .Str("strategy", strategyName).Str("spell", gateSpell).Str("site", BOT_ROTATION_SITE).UInt("line", rule.Line)
+                        .Str("target", castTarget->GetName()).Real("land_x", landX).Real("land_y", landY).Emit();
+                noteBlocked("meets_touch", castId, rule.Line);
+                continue;
+            }
             // Nor one that has the bot in an area as it strikes, however short the way (a kick that charges from melee reach).
             if (!orderedGrave && BotHazard::ChargeMeetsStrike(bot, landX, landY, sBotLfgMgr->IsPartyTank(bot) ? nullptr : castTarget))
             {

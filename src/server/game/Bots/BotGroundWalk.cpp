@@ -166,6 +166,29 @@ namespace BotGroundWalk
         return step;
     }
 
+    bool HasSlack(std::vector<Disk> const& disks)
+    {
+        return std::any_of(disks.begin(), disks.end(), [](Disk const& disk) { return disk.Slack > 0.0f; });
+    }
+
+    std::vector<Disk> WithoutSlack(std::vector<Disk> disks, float marginYd)
+    {
+        for (Disk& disk : disks)
+        {
+            disk.Radius += disk.Slack > 0.0f ? -disk.Slack : marginYd;
+            disk.Slack = 0.0f;
+        }
+        return disks;
+    }
+
+    bool PassesBesideTouch(std::vector<std::pair<float, float>> const& path, Disk const& touch)
+    {
+        if (path.size() < 2 || std::hypot(path.back().first - touch.X, path.back().second - touch.Y) <= touch.Radius)
+            return false;
+        std::vector<Disk> const reach{ { touch.X, touch.Y, touch.Radius - touch.Slack } };
+        return !Covered(path.front().first, path.front().second, reach) && PathClear(path, reach);
+    }
+
     Step WalkRound(float fromX, float fromY, float toX, float toY, std::vector<Disk> const& disks, std::vector<float> const& marginsYd,
         Config const& config)
     {
@@ -173,27 +196,36 @@ namespace BotGroundWalk
         step.X = toX;
         step.Y = toY;
         step.WayYd = std::hypot(toX - fromX, toY - fromY);
-        std::vector<Disk> wide;
-        for (float const margin : marginsYd)
+        auto const planned = [&](std::vector<Disk> const& wide, Config const& grid)
         {
-            wide = disks;
-            for (Disk& disk : wide)
-                disk.Radius += margin;
             float x = toX, y = toY;
-            if (float const yd = std::hypot(toX - fromX, toY - fromY); yd > config.MaxWalkYd)
+            if (float const yd = std::hypot(toX - fromX, toY - fromY); yd > grid.MaxWalkYd)
             {
-                float at = config.MaxWalkYd * 2.0f / 3.0f;
+                float at = grid.MaxWalkYd * 2.0f / 3.0f;
                 do
                 {
                     x = fromX + (toX - fromX) * at / yd;
                     y = fromY + (toY - fromY) * at / yd;
                     at += 1.0f;
-                } while (at < config.MaxWalkYd && std::any_of(wide.begin(), wide.end(),
+                } while (at < grid.MaxWalkYd && std::any_of(wide.begin(), wide.end(),
                     [&](Disk const& disk) { return std::hypot(x - disk.X, y - disk.Y) <= disk.Radius; }));
             }
-            step = NextStep(fromX, fromY, x, y, wide, config);
+            return NextStep(fromX, fromY, x, y, wide, grid);
+        };
+        for (float const margin : marginsYd)
+        {
+            std::vector<Disk> wide = disks;
+            for (Disk& disk : wide)
+                disk.Radius += margin;
+            step = planned(wide, config);
             if (step.StraightInsideYd <= 0.0f || step.InsideYd <= 0.0f)
                 return step;
+        }
+        if (HasSlack(disks))
+        {
+            Config narrow = config;
+            narrow.CellYd = std::min(config.CellYd, SLACK_CELL_YD);
+            step = planned(WithoutSlack(disks, marginsYd.empty() ? 0.0f : marginsYd.back()), narrow);
         }
         return step;
     }
@@ -201,27 +233,36 @@ namespace BotGroundWalk
     std::optional<Step> ClearWay(float fromX, float fromY, float toX, float toY, std::vector<Disk> const& disks, std::vector<float> const& marginsYd,
         Config const& config)
     {
+        auto const clear = [&](std::vector<Disk> const& wide, Config const& grid) -> std::optional<Step>
+        {
+            Step step = NextStep(fromX, fromY, toX, toY, wide, grid);
+            if (step.InsideYd > 0.0f)
+                return std::nullopt;
+            // From a corner under the walker the way goes on to the next one.
+            if (step.Around && std::hypot(step.X - fromX, step.Y - fromY) < LEG_LEAST_YD)
+            {
+                float const cornerYd = std::hypot(step.X - fromX, step.Y - fromY);
+                Step const on = NextStep(step.X, step.Y, toX, toY, wide, grid);
+                if (on.InsideYd > 0.0f || InsideYards(fromX, fromY, on.X, on.Y, wide) > 0.0f)
+                    return std::nullopt;
+                step = on;
+                step.WayYd += cornerYd;
+            }
+            return step;
+        };
         for (float const margin : marginsYd)
         {
             std::vector<Disk> wide = disks;
             for (Disk& disk : wide)
                 disk.Radius += margin;
-            Step step = NextStep(fromX, fromY, toX, toY, wide, config);
-            if (step.InsideYd > 0.0f)
-                continue;
-            // From a corner under the walker the way goes on to the next one.
-            if (step.Around && std::hypot(step.X - fromX, step.Y - fromY) < LEG_LEAST_YD)
-            {
-                float const cornerYd = std::hypot(step.X - fromX, step.Y - fromY);
-                Step const on = NextStep(step.X, step.Y, toX, toY, wide, config);
-                if (on.InsideYd > 0.0f || InsideYards(fromX, fromY, on.X, on.Y, wide) > 0.0f)
-                    continue;
-                step = on;
-                step.WayYd += cornerYd;
-            }
-            return step;
+            if (std::optional<Step> const step = clear(wide, config))
+                return step;
         }
-        return std::nullopt;
+        if (!HasSlack(disks))
+            return std::nullopt;
+        Config narrow = config;
+        narrow.CellYd = std::min(config.CellYd, SLACK_CELL_YD);
+        return clear(WithoutSlack(disks, marginsYd.empty() ? 0.0f : marginsYd.back()), narrow);
     }
 
     PathMeets FirstGround(std::vector<std::pair<float, float>> const& path, std::vector<Disk> const& disks, float lookYd, float clearYd)

@@ -1062,7 +1062,8 @@ std::optional<BotGroundWalk::Disk> BotAI::TouchArea(BotHazard::Hazard const& haz
     if (hazard.ReachEntry && !hazard.Moving && !hazard.Frontal)
     {
         BotHazard::EscapeShape const shape = BotHazard::ShapeOf(me, hazard);
-        return BotGroundWalk::Disk{ shape.X, shape.Y, shape.Radius + BotHazard::COMBAT_TRIGGER_MARGIN };
+        return BotGroundWalk::Disk{ shape.X, shape.Y, shape.Radius + BotHazard::COMBAT_TRIGGER_MARGIN,
+            BotHazard::COMBAT_TRIGGER_MARGIN - BotHazard::TOUCH_PASS_YD };
     }
     return {};
 }
@@ -1077,6 +1078,44 @@ bool BotAI::InTouchReach(Player* bot, float x, float y)
         if (std::optional<BotGroundWalk::Disk> const touch = ai->TouchArea(hazard))
             touches.push_back(*touch);
     return BotGroundWalk::Covered(x, y, touches);
+}
+
+bool BotAI::PassesTouch(BotHazard::Hazard const& hazard) const
+{
+    // The walk was planned from an earlier place and by whole corners: it may run this much nearer than planned.
+    constexpr float DriftYd = 0.2f;
+    std::optional<BotGroundWalk::Disk> touch = hazard.ReachEntry && !hazard.Moving && !BotHazard::StaysAbout(hazard) ? TouchArea(hazard) : std::nullopt;
+    if (!touch || !me->isMoving() || !me->IsSplineEnabled() || !me->movespline->Initialized() || me->movespline->Finalized()
+        || me->GetMotionMaster()->GetCurrentMovementGeneratorType() == EFFECT_MOTION_TYPE)
+        return false;
+    touch->Slack += DriftYd;
+    std::vector<std::pair<float, float>> path{ { me->GetPositionX(), me->GetPositionY() } };
+    auto const& points = me->movespline->_Spline();
+    for (int32 i = std::max(me->movespline->_currentSplineIdx() + 1, points.first()); i <= points.last(); ++i)
+        path.emplace_back(points.getPoint(i).x, points.getPoint(i).y);
+    return BotGroundWalk::PassesBesideTouch(path, *touch);
+}
+
+std::optional<BotGroundWalk::Step> BotAI::EscapeBetweenTouches(float x, float y) const
+{
+    if (!me->GetMap()->IsDungeon())
+        return {};
+    std::vector<BotHazard::EscapeShape> shapes;
+    std::vector<BotGroundWalk::Disk> touches;
+    for (BotHazard::Hazard const& hazard : BotHazard::CollectShared(me, BotHazard::SEARCH_RANGE))
+        if (hazard.ReachEntry && !hazard.Moving && !BotHazard::StaysAbout(hazard))
+            if (std::optional<BotGroundWalk::Disk> const touch = TouchArea(hazard))
+            {
+                shapes.push_back(BotHazard::ShapeOf(me, hazard));
+                // One the bot stands in is left whichever way is the shortest out.
+                if (me->GetExactDist2d(touch->X, touch->Y) > touch->Radius - touch->Slack)
+                    touches.push_back(*touch);
+            }
+    if (!BotHazard::WayMeetsTouch(shapes, me->GetPositionX(), me->GetPositionY(), x, y))
+        return {};
+    std::optional<BotGroundWalk::Step> const way = BotGroundWalk::ClearWay(me->GetPositionX(), me->GetPositionY(), x, y, touches,
+        { BotHazard::EDGE_MARGIN }, FloorWay());
+    return way && way->Around ? way : std::nullopt;
 }
 
 bool BotAI::WalkMeetsGround(Player const* bot, float x, float y)
@@ -1203,12 +1242,14 @@ BotGroundWalk::GroundLeg BotAI::WalkPastGround(float& x, float& y, float& z, cha
     std::vector<BotGroundWalk::Disk> rim = ground;
     for (BotGroundWalk::Disk& disk : rim)
         disk.Radius += BotHazard::COMBAT_TRIGGER_MARGIN;
+    // Creatures that strike at a touch stand closer together than two such edges: the gap between their reaches is a way too.
+    std::vector<BotGroundWalk::Disk> const touchRim = BotGroundWalk::WithoutSlack(ground, BotHazard::COMBAT_TRIGGER_MARGIN);
 
     uint32 const now = getMSTime();
     float const toX = x, toY = y;
     if (_groundLeg.Ms && getMSTimeDiff(_groundLeg.Ms, now) < LegKeepMs && std::hypot(_groundLeg.ToX - toX, _groundLeg.ToY - toY) <= 1.0f
         && std::hypot(_groundLeg.X - mx, _groundLeg.Y - my) > LegReachedYd
-        && BotGroundWalk::InsideYards(mx, my, _groundLeg.X, _groundLeg.Y, rim) <= 0.0f)
+        && BotGroundWalk::InsideYards(mx, my, _groundLeg.X, _groundLeg.Y, _groundLeg.Between ? touchRim : rim) <= 0.0f)
     {
         x = _groundLeg.X;
         y = _groundLeg.Y;
@@ -1238,23 +1279,26 @@ BotGroundWalk::GroundLeg BotAI::WalkPastGround(float& x, float& y, float& z, cha
         return GroundLeg::Clear;
 
     bool hasRound = false;
+    bool between = false;
     BotGroundWalk::Step leg;
     if (meets.HasExit)
     {
         std::vector<BotGroundWalk::Disk> keepOut = ground;
         BotWayOrders::AddStandingReach(me, meets.X, meets.Y, keepOut);
         leg = BotGroundWalk::WalkRound(mx, my, meets.X, meets.Y, keepOut, { BotHazard::CLOSE_RELEASE_MARGIN }, FloorWay());
+        between = BotGroundWalk::HasSlack(ground) && BotGroundWalk::InsideYards(mx, my, leg.X, leg.Y, rim) > 0.0f;
+        std::vector<BotGroundWalk::Disk> const& edge = between ? touchRim : rim;
         float const legYd = std::hypot(leg.X - mx, leg.Y - my);
         // The start may lie within the wider margin: the leg itself keeps out of the escape's.
         if (legYd >= 1.0f && !BotGroundWalk::LeadsBack(_groundLeg.Starts, leg.X, leg.Y)
-            && BotGroundWalk::InsideYards(mx, my, leg.X, leg.Y, rim) <= 0.0f)
+            && BotGroundWalk::InsideYards(mx, my, leg.X, leg.Y, edge) <= 0.0f)
         {
             float legZ = me->GetPositionZ();
             me->UpdateAllowedPositionZ(leg.X, leg.Y, legZ);
             PathGenerator own(me);
             if (std::fabs(legZ - me->GetPositionZ()) <= std::max(3.0f, legYd * 0.5f) && own.CalculatePath(leg.X, leg.Y, legZ, false)
                 && !(own.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE | PATHFIND_SHORTCUT))
-                && own.GetPathLength() <= legYd * DetourShare + 1.0f && BotGroundWalk::PathClear(cornersOf(own), rim))
+                && own.GetPathLength() <= legYd * DetourShare + 1.0f && BotGroundWalk::PathClear(cornersOf(own), edge))
             {
                 hasRound = true;
                 x = leg.X;
@@ -1270,6 +1314,7 @@ BotGroundWalk::GroundLeg BotAI::WalkPastGround(float& x, float& y, float& z, cha
         _groundLeg.X = x;
         _groundLeg.Y = y;
         _groundLeg.Z = z;
+        _groundLeg.Between = between;
         _groundLeg.HoldMs = 0;
     }
     else

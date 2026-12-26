@@ -1,0 +1,19 @@
+server info every 3 to 5 s from the staging's first second:
+round 1: 104 samples, median 1 p95 38 max 1130 ms
+round 2: 99 samples, median 1 p95 39 max 79 ms
+both: 203 samples, median 1 p95 39 max 1130 ms
+failed samples 0
+world updates a minute, round 2 (round 1 was not asked):
+1798307484 calls=52109 max_us=57455
+1798307534 calls=26895 max_us=525395
+1798307602 calls=14273 max_us=565389
+1798307651 calls=35463 max_us=44088
+1798307719 calls=41571 max_us=38936
+1798307786 calls=17218 max_us=502696
+1798307835 calls=6749 max_us=78296
+1798307901 calls=13174 max_us=55689
+BOTPERF_STALL lines, longest wall ms by round:
+round 1 23 lines, longest 1129 ms at 1798306575
+round 2 25 lines, longest 565 ms at 1798307579
+1|first key began|1798306557|first blow at Nalorakk|1798306689
+1|first key began|1798307578|first blow at Nalorakk|1798307709

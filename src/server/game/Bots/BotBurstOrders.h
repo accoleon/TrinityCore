@@ -33,6 +33,7 @@ class BotInstanceController;
 class Map;
 class Player;
 class SpellInfo;
+class Unit;
 
 /// The two planned lanes of the instance's order board (`BotBurstPlan`). A party on a keystone route with a burst plan (`bot_dungeon_burst`)
 /// presses its major cooldowns, damage potions, on-use trinkets and raid haste in the plan's windows, one order a member and step

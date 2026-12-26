@@ -565,3 +565,56 @@ TEST_CASE("BotGroundWalk: a waypoint in lasting ground is passed beside it", "[b
     // A dry waypoint is reached itself.
     REQUIRE_FALSE(PassesBeside(false, 0.0f, 3.0f));
 }
+
+TEST_CASE("Ground walk: between creatures that strike at a touch a way leads through the gaps their escape edges close", "[botgroundwalk]")
+{
+    // Reach 3 yd, the escape starts 1 yd off it, a way may pass 0.4 yd off it.
+    std::vector<Disk> const touches = { { 5001.9f, -4826.5f, 4.0f, 0.6f }, { 5011.7f, -4828.3f, 4.0f, 0.6f }, { 5014.7f, -4820.5f, 4.0f, 0.6f },
+        { 5017.8f, -4834.5f, 4.0f, 0.6f }, { 5008.8f, -4836.9f, 4.0f, 0.6f }, { 5020.9f, -4826.6f, 4.0f, 0.6f } };
+    std::vector<Disk> reach = touches;
+    for (Disk& disk : reach)
+        disk.Radius = 3.3f;
+    Config floor;
+    floor.Bound = { 4990.0f, -4850.0f, 34.0f };
+    floor.OutsideCostYd = OFF_FLOOR_COST_YD;
+    float const toX = 4998.0f, toY = -4846.0f;
+    float x = 5017.3f, y = -4830.4f;
+    REQUIRE_FALSE(Covered(x, y, reach));
+    std::vector<Disk> solid = touches;
+    for (Disk& disk : solid)
+        disk.Slack = 0.0f;
+    CHECK_FALSE(ClearWay(x, y, toX, toY, solid, { 1.25f, 0.5f }, floor).has_value());
+    for (int i = 0; i < 80 && std::hypot(toX - x, toY - y) >= 0.5f; ++i)
+    {
+        std::optional<Step> const step = ClearWay(x, y, toX, toY, touches, { 1.25f, 0.5f }, floor);
+        REQUIRE(step.has_value());
+        float const leg = std::hypot(step->X - x, step->Y - y);
+        float const go = std::min(leg, 2.0f);
+        float const nx = x + (step->X - x) / leg * go;
+        float const ny = y + (step->Y - y) / leg * go;
+        CHECK(InsideYards(x, y, nx, ny, reach) <= 0.0f);
+        x = nx;
+        y = ny;
+    }
+    CHECK(std::hypot(toX - x, toY - y) < 0.5f);
+}
+
+TEST_CASE("Ground walk: an area without slack is never passed nearer than its margin", "[botgroundwalk]")
+{
+    std::vector<Disk> const mixed = { { 0.0f, 4.2f, 4.0f }, { 0.0f, -4.2f, 4.0f, 0.6f } };
+    std::vector<Disk> const seen = WithoutSlack(mixed, 0.5f);
+    CHECK(seen[0].Radius == 4.5f);
+    CHECK(std::fabs(seen[1].Radius - 3.4f) < 0.001f);
+    CHECK(HasSlack(mixed));
+    CHECK_FALSE(HasSlack(seen));
+}
+
+TEST_CASE("Ground walk: a walk beside a touch goes on, one into it or that ends at its edge does not", "[botgroundwalk]")
+{
+    Disk const touch{ 0.0f, 0.0f, 4.0f, 0.6f };
+    CHECK(PassesBesideTouch({ { -8.0f, 3.6f }, { 8.0f, 3.6f } }, touch));
+    CHECK_FALSE(PassesBesideTouch({ { -8.0f, 3.0f }, { 8.0f, 3.0f } }, touch));
+    CHECK_FALSE(PassesBesideTouch({ { -8.0f, 3.6f }, { 0.0f, 3.6f } }, touch));
+    CHECK_FALSE(PassesBesideTouch({ { 2.0f, 0.0f }, { 8.0f, 0.0f } }, touch));
+    CHECK_FALSE(PassesBesideTouch({ { -8.0f, 3.6f } }, touch));
+}

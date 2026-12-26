@@ -1343,3 +1343,25 @@ TEST_CASE("Hazard: the way out of a circle along the walk", "[bothazard]")
     CHECK(BotHazard::YardsOut(0.0f, 4.5f, 1.0f, 0.0f, 7.5f) == Catch::Approx(6.0f));
     CHECK(BotHazard::YardsOut(8.0f, 0.0f, -1.0f, 0.0f, 7.5f) == 0.0f);
 }
+
+TEST_CASE("A charge does not lead through a creature that strikes at a touch", "[bothazard]")
+{
+    BotHazard::EscapeShape touch;
+    touch.X = 4976.3f;
+    touch.Y = -4832.3f;
+    touch.Radius = 3.0f;
+    touch.Touch = true;
+    BotHazard::EscapeShape own = touch;
+    own.X = 4968.3f;
+    own.Y = -4824.1f;
+    std::vector<BotHazard::EscapeShape> const shapes{ touch, own };
+    CHECK(BotHazard::WayMeetsTouch(shapes, 4968.3f, -4824.1f, 4984.5f, -4841.0f));
+    // Out of the one it stands on, past the other.
+    CHECK_FALSE(BotHazard::WayMeetsTouch(shapes, 4968.3f, -4824.1f, 4986.0f, -4824.0f));
+    // On into the reach it begins in.
+    CHECK(BotHazard::WayMeetsTouch(shapes, 4974.0f, -4832.3f, 4984.0f, -4832.3f));
+    // An area that is no touch is another rule's.
+    std::vector<BotHazard::EscapeShape> area{ touch };
+    area.front().Touch = false;
+    CHECK_FALSE(BotHazard::WayMeetsTouch(area, 4968.3f, -4832.3f, 4984.5f, -4832.3f));
+}

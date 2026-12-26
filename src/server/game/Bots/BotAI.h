@@ -854,6 +854,11 @@ public:
     static bool WalkOutSpotUsable(Player* bot, float x, float y);
     /// Whether (x, y) lies where \a bot's hazard escape leaves a creature that strikes at a touch (`TouchArea`).
     static bool InTouchReach(Player* bot, float x, float y);
+    /// Whether the bot's running walk leads past a creature that strikes at a touch (\a hazard), out of its reach to the walk's end.
+    bool PassesTouch(BotHazard::Hazard const& hazard) const;
+    /// The next leg of an escape to (\a x, \a y) whose straight way enters the reach of such a creature; none when it meets none or no way
+    /// is clear of them.
+    std::optional<BotGroundWalk::Step> EscapeBetweenTouches(float x, float y) const;
     /// Whether (\a x, \a y) is out of reach of the healer of \a bot's party (`BotHealerReach::BeyondHealer`): from the tank's stand at a gather, which
     /// the healer goes to, else from where it is. False in a raid, outside a dungeon and with no living healer.
     static bool BeyondHealer(Player* bot, float x, float y);
@@ -1721,6 +1726,7 @@ private:
         uint32 Ms = 0;                  // when the leg was chosen
         float ToX = 0.0f, ToY = 0.0f;   // the walk's end
         float X = 0.0f, Y = 0.0f, Z = 0.0f; // the leg's
+        bool Between = false;           // the leg leads between creatures that strike at a touch, inside the edge an escape starts at
         uint32 HoldMs = 0;              // since when the walk waits at a rim
         uint32 HoldSeenMs = 0;          // the last tick it did
         uint32 CrossMs = 0;             // when the walk last began to cross
