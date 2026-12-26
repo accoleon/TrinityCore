@@ -380,7 +380,10 @@ namespace BotEncounter
     }
     /// Whether a leg from `fromYd` to `toYd` off the arena's centre ends inside `limitYd`, or at least nearer the centre than it began.
     inline bool LegStaysInArena(float limitYd, float fromYd, float toYd) { return toYd <= limitYd || toYd < fromYd; }
-    /// Whether `unit` is a priority add standing past the rim of `bot`'s arena, by at most AddPastRimMaxYd; `inward` is the
+    /// Whether an add \a addYd from an arena's centre is fought from the centre's side: it stands past the rim, or so near it that a member
+    /// behind it (both reaches off it) would. An add farther out than AddPastRimMaxYd is not followed.
+    inline bool FoughtFromInside(float radius, float addYd, float reachesYd) { return addYd + reachesYd > radius && addYd <= radius + AddPastRimMaxYd; }
+    /// Whether `unit` is a priority add at or past the rim of `bot`'s arena (`FoughtFromInside`); `inward` is the
     /// bearing from it to the arena's centre.
     bool PriorityAddPastRim(Player const* bot, Unit const* unit, float& inward);
 

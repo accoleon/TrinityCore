@@ -294,3 +294,12 @@ TEST_CASE("BotBlowHeal: what the party's plan keeps goes for a member that dies 
     CHECK_FALSE(KeepsForPlan(true, false, false));
     CHECK(KeepsForPlan(true, true, true));                                      // another answer covers it
 }
+
+TEST_CASE("BotBlowHeal: the healer's immunity goes before the heal to full that bars it", "[BotBlowHeal]")
+{
+    CHECK(ImmunityFirst(true, false, true, true));
+    CHECK_FALSE(ImmunityFirst(false, false, true, true));   // the heal is for another member
+    CHECK_FALSE(ImmunityFirst(true, true, true, true));     // a tank keeps its creatures
+    CHECK_FALSE(ImmunityFirst(true, false, false, true));
+    CHECK_FALSE(ImmunityFirst(true, false, true, false));
+}

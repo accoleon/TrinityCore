@@ -1431,8 +1431,13 @@ bool BotAI::StandInSoak(WorldObject const* centre, float radius, std::vector<Bot
     if (Unit const* const victim = me->GetVictim(); victim && ResolveCombatPosture(me) == CombatPosture::Melee)
         std::erase_if(holds, [this, victim](BotSoakPlan::GroundArea const& area)
             { return victim->GetExactDist2d(area.X, area.Y) > me->GetMeleeRange(victim) + area.Radius * 0.5f; });
+    // The pushes of a storm carry a member this far while it stands in the circle: a spot nearer the rim ends past it.
+    constexpr float PushedYd = 3.0f;
+    std::optional<BotSoakPlan::GroundArea> floor;
+    if (BotEncounter::Policy const* const policy = me->GetGroup() ? BotEncounter::ActiveArena(me) : nullptr)
+        floor = BotSoakPlan::GroundArea{ policy->Arena.X, policy->Arena.Y, std::max(policy->Arena.Radius - PushedYd, 0.0f) };
     std::optional<std::pair<float, float>> const stand = BotSoakPlan::CircleStandNear(centre->GetPositionX(), centre->GetPositionY(), radius,
-        touches ? radius * NearShare : radius, ground, holds, { me->GetPositionX(), me->GetPositionY() }, _soakStand);
+        touches ? radius * NearShare : radius, ground, holds, { me->GetPositionX(), me->GetPositionY() }, _soakStand, floor);
     if (!stand)
     {
         _soakStand.reset();

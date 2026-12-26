@@ -2022,3 +2022,22 @@ TEST_CASE("Soak planner: the next member sets out while the first can still fail
         REQUIRE(OpenOrders(f.Lane).front()->Bot == Guid(3));
     }
 }
+
+TEST_CASE("Soak planner: a member of the party's circle at the rim stands on the floor's side", "[botsoak]")
+{
+    // The circle's centre lies 27 yd from the floor's, whose rim (less the pushes) is at 27.
+    std::optional<BotSoakPlan::GroundArea> const floor = BotSoakPlan::GroundArea{ 0.0f, 0.0f, 27.0f };
+    auto const spot = BotSoakPlan::CircleStandNear(26.0f, 0.0f, 8.5f, 8.5f, {}, {}, { 31.0f, 0.0f }, {}, floor);
+    REQUIRE(spot.has_value());
+    CHECK(std::hypot(spot->first, spot->second) <= 27.0f);
+    CHECK(std::hypot(spot->first - 26.0f, spot->second) <= 8.5f);
+    // Once on the floor it stays, and a circle wholly on it asks nobody to move.
+    CHECK((BotSoakPlan::CircleStandNear(26.0f, 0.0f, 8.5f, 8.5f, {}, {}, { 22.0f, 2.0f }, {}, floor) == std::pair{ 22.0f, 2.0f }));
+    CHECK_FALSE(BotSoakPlan::CircleStandNear(10.0f, 0.0f, 8.5f, 8.5f, {}, {}, { 15.0f, 0.0f }, {}, floor).has_value());
+    // A clear spot off the floor is no better than one in an area on it.
+    std::vector<BotSoakPlan::GroundArea> const area{ { 22.0f, 0.0f, 3.0f } };
+    auto const dry = BotSoakPlan::CircleStandNear(26.0f, 0.0f, 8.5f, 8.5f, area, {}, { 31.0f, 0.0f }, {}, floor);
+    REQUIRE(dry.has_value());
+    CHECK(std::hypot(dry->first, dry->second) <= 27.0f);
+    CHECK(std::hypot(dry->first - 22.0f, dry->second) > 3.0f);
+}

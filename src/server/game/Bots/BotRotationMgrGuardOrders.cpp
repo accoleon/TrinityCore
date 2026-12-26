@@ -401,6 +401,24 @@ namespace
         return slot->Empty() ? nullptr : slot.get();
     }
 
+    /// The ready immunity to all damage among \a bot's own answers that \a heal, cast on the bot, would bar: both are kept off by one aura.
+    uint32 ImmunityBarredBy(Player const* bot, BotRotationDsl::Program const& program, SpellInfo const* heal)
+    {
+        uint32 const bar = heal->ExcludeTargetAuraSpell;
+        if (!bar || bot->HasAura(bar))
+            return 0;
+        for (uint32 const spell : SelfDeadlySpellsOf(program))
+        {
+            SpellInfo const* const info = bot->HasSpell(spell) ? sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE) : nullptr;
+            if (!info || (info->ExcludeCasterAuraSpell != bar && info->ExcludeTargetAuraSpell != bar) || !bot->GetSpellHistory()->IsReady(info))
+                continue;
+            if (std::any_of(info->GetEffects().begin(), info->GetEffects().end(), [](SpellEffectInfo const& effect)
+                { return effect.IsAura(SPELL_AURA_SCHOOL_IMMUNITY) && (effect.MiscValue & SPELL_SCHOOL_MASK_ALL) == SPELL_SCHOOL_MASK_ALL; }))
+                return spell;
+        }
+        return 0;
+    }
+
 }
 
 bool BotRotationDetail::FallsNow(Player const* member)
@@ -542,6 +560,19 @@ void BotRotationMgr::RunFullHeal(Player* bot)
             return;
         Player* const target = members[*pick];
         float const healthPct = target->GetHealthPct();
+        uint32 const immunity = target == bot ? ImmunityBarredBy(bot, *program, info) : 0;
+        SpellInfo const* const shell = immunity ? sSpellMgr->GetSpellInfo(immunity, DIFFICULTY_NONE) : nullptr;
+        if (BotBlowHeal::ImmunityFirst(target == bot, falling[*pick].Tank, shell && !BotAI::GlobalCooldownBars(bot, shell), immunity != 0))
+        {
+            if (CastLeftMs(bot))
+                bot->InterruptNonMeleeSpells(false);
+            BotCastSiteScope const castSite(BotCastSite::Rotation);
+            SpellCastResult const shut = bot->CastSpell(bot, immunity);
+            BotEvent("Combat", "rotation", "immunity_first").Bot(bot).Str("what", shut == SPELL_CAST_OK ? "cast" : "refused").UInt("spell", immunity)
+                .UInt("result", uint32(shut)).UInt("before", button->Id).Real("hp_pct", healthPct).Emit();
+            if (shut == SPELL_CAST_OK)
+                return;
+        }
         // It costs no global cooldown, but no cast of its own runs beside it.
         uint32 const castLeftMs = CastLeftMs(bot);
         if (castLeftMs)

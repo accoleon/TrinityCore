@@ -1986,6 +1986,22 @@ namespace
         uint32 DelayMs = 0;
     };
 
+    /// Whether \a unit fights from the place it stands at: it follows nobody.
+    bool FightsFromItsPlace(Unit* unit)
+    {
+        Creature* const creature = unit->ToCreature();
+        if (!creature)
+            return false;
+        ScriptedAI const* const ai = dynamic_cast<ScriptedAI const*>(creature->AI());
+        return creature->IsSessile() || (ai && !ai->IsCombatMovementAllowed());
+    }
+
+    /// Whether the stop of \a hold is one for \a unit (`BotPickUpRules::StopFits`).
+    bool StopFitsOn(SpellInfo const* hold, Unit* unit)
+    {
+        return BotPickUpRules::StopFits(hold->HasAura(SPELL_AURA_MOD_FEAR) || hold->HasAura(SPELL_AURA_MOD_FEAR_2), FightsFromItsPlace(unit));
+    }
+
     bool AppliesCastStop(SpellInfo const* info)
     {
         for (SpellEffectInfo const& effect : info->GetEffects())
@@ -2575,7 +2591,7 @@ void BotRotationMgr::PlanStopOrders(BotInstanceController& controller, Map* map,
                                     continue;
                                 if (o.Caster->GetExactDist(spot) > ability.Radius + o.Caster->GetCombatReach() - STOP_RADIUS_MARGIN_YD)
                                     continue;
-                                if (o.Caster->IsImmunedToSpell(hold, MAX_EFFECT_MASK, member))
+                                if (o.Caster->IsImmunedToSpell(hold, MAX_EFFECT_MASK, member) || !StopFitsOn(hold, o.Caster))
                                     continue;
                                 if (BotKickPlan::Diff(o.Need->EndMs, now) < int64(walkMs + castMs + config.MinRemainingMs))
                                     continue;
@@ -2618,7 +2634,7 @@ void BotRotationMgr::PlanStopOrders(BotInstanceController& controller, Map* map,
                             if (member->GetDistance(o.Caster) > range || (ability.Radius <= 0.0f && CastOutOfRange(member, o.Caster, info, maxYd, atYd))
                                 || !member->IsWithinLOSInMap(o.Caster) || !member->IsValidAttackTarget(o.Caster))
                                 continue;
-                            if (o.Caster->IsImmunedToSpell(hold, MAX_EFFECT_MASK, member))
+                            if (o.Caster->IsImmunedToSpell(hold, MAX_EFFECT_MASK, member) || !StopFitsOn(hold, o.Caster))
                                 continue;
                             if (BotKickPlan::Diff(o.Need->EndMs, now) < int64(castMs + config.MinRemainingMs))
                                 continue;
@@ -2753,7 +2769,7 @@ void BotRotationMgr::PlanLooseStops(BotInstanceController& controller, Map* map)
             BotPickUpRules::Answer answer;
             answer.TankLives = tank != nullptr;
             answer.Taunted = c.Who == taunted || c.Who->HasAuraType(SPELL_AURA_MOD_TAUNT);
-            answer.Moves = !c.Who->IsSessile();
+            answer.Moves = !FightsFromItsPlace(c.Who);
             answer.Held = c.Who->HasUnitState(UNIT_STATE_CONTROLLED | UNIT_STATE_ROOT);
             answer.Ordered = kickBoard.LooseUntil.count(c.Who->GetGUID()) != 0 || BotHoldOrders::IsOrderedHeld(controller, c.Who);
             if (BotPickUpRules::NeedsStop(c.Facts, answer))

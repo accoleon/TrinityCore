@@ -623,7 +623,7 @@ bool PriorityAddPastRim(Player const* bot, Unit const* unit, float& inward)
     float const dx = policy->Arena.X - unit->GetPositionX();
     float const dy = policy->Arena.Y - unit->GetPositionY();
     float const yd = std::hypot(dx, dy);
-    if (yd <= policy->Arena.Radius || yd > policy->Arena.Radius + AddPastRimMaxYd)
+    if (!FoughtFromInside(policy->Arena.Radius, yd, unit->GetCombatReach() + bot->GetCombatReach()))
         return false;
     inward = std::atan2(dy, dx);
     return true;

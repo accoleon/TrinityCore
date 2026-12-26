@@ -89,6 +89,10 @@ namespace BotPickUpRules
         bool Ordered = false;           // a stop is under way for it, or was cast at it in the last seconds
     };
 
+    /// Whether a stop is one for a creature: one that sends it running (\a sendsRunning) is none for a creature that fights from its place
+    /// (\a fromItsPlace). It would leave the spot the party strikes it at, and stand where the run ended.
+    constexpr bool StopFits(bool sendsRunning, bool fromItsPlace) { return !sendsRunning || !fromItsPlace; }
+
     /// Whether \a loose needs a stop of a member. Never a second one for a creature that has one. The tank's strikes answer a creature
     /// beside it, except one whose next blow is deadly: they win its threat too late.
     inline bool NeedsStop(Loose const& loose, Answer const& answer)

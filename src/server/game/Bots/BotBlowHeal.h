@@ -145,6 +145,10 @@ namespace BotBlowHeal
     /// The member that takes a heal to full now: one that dies without it, with this much of its health or less, so that most of the heal goes in. The
     /// tank before the others, then the lowest. While the tank is threatened only it and the healer itself take the heal. Nothing when all live.
     constexpr float FULL_HEAL_PCT = 50.0f;
+    /// Whether the healer's own immunity goes before the heal to full it would cast on itself (\a onItself): it is \a ready, and the heal
+    /// \a bars it. The immunity ends the loss, the healer heals itself behind it, and the heal is left for another member. Not for a tank,
+    /// whose creatures would go for the party.
+    constexpr bool ImmunityFirst(bool onItself, bool tank, bool ready, bool bars) { return onItself && !tank && ready && bars; }
     TC_GAME_API std::optional<std::size_t> FullHealOn(std::vector<Falling> const& members);
 
     /// The ms until a member at \a nowPct that loses \a lossPctPerSec and is healed \a healPctPerSec is out of health; the largest value when it lives.

@@ -141,3 +141,12 @@ TEST_CASE("Loose creatures: the tank and a member with a cast of its own to make
     CHECK_FALSE(FreeForStop(false, true, false));
     CHECK_FALSE(FreeForStop(false, false, true));
 }
+
+TEST_CASE("BotPickUpRules: a stop that sends a creature running is none for one that fights from its place", "[BotPickUpRules]")
+{
+    using BotPickUpRules::StopFits;
+    CHECK_FALSE(StopFits(true, true));
+    CHECK(StopFits(true, false));
+    CHECK(StopFits(false, true));
+    CHECK(StopFits(false, false));
+}

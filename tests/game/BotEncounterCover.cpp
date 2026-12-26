@@ -722,3 +722,12 @@ TEST_CASE("BotEncounter cover: with the covered cast close the tank takes a stan
     REQUIRE(ChooseCoverStand(0.0f, 0.0f, 6.0f, 0.0f, 6.0f, 11.0f, 20.0f, 8.0f, 0.0f, 0.0f, 40.0f, 9.0f, { { 14.0f, 0.0f, 3.0f } }, stand, 0.0f));
     CHECK(std::fabs(stand.Bearing) < 0.01f);
 }
+
+TEST_CASE("BotEncounter::FoughtFromInside keeps members on the centre's side of an add at the rim", "[BotEncounterCover]")
+{
+    using BotEncounter::FoughtFromInside;
+    CHECK_FALSE(FoughtFromInside(30.0f, 20.0f, 3.0f));  // a member behind it still stands on the floor
+    CHECK(FoughtFromInside(30.0f, 28.0f, 3.0f));        // ... and here past the rim
+    CHECK(FoughtFromInside(30.0f, 33.0f, 3.0f));
+    CHECK_FALSE(FoughtFromInside(30.0f, 41.0f, 3.0f));  // too far out to follow
+}

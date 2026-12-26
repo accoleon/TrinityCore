@@ -265,7 +265,8 @@ namespace BotSoakPlan
     }
 
     std::optional<std::pair<float, float>> CircleStand(float x, float y, float radius, std::vector<GroundArea> const& ground,
-        std::vector<GroundArea> const& holds, std::pair<float, float> member, std::optional<std::pair<float, float>> const& held)
+        std::vector<GroundArea> const& holds, std::pair<float, float> member, std::optional<std::pair<float, float>> const& held,
+        std::optional<GroundArea> const& floor)
     {
         constexpr float RingStepYd = 0.5f;
         constexpr uint32 Bearings = 36;
@@ -278,7 +279,7 @@ namespace BotSoakPlan
         auto const worthAt = [&](std::pair<float, float> spot, float insetYd) -> Worth
         {
             auto const over = [spot](GroundArea const& area, float yd) { return std::hypot(spot.first - area.X, spot.second - area.Y) <= yd; };
-            return { std::count_if(ground.begin(), ground.end(), [&](GroundArea const& area) { return over(area, area.Radius); }),
+            return { std::count_if(ground.begin(), ground.end(), [&](GroundArea const& area) { return over(area, area.Radius); }) + (floor && !over(*floor, floor->Radius) ? 1 : 0),
                 std::none_of(holds.begin(), holds.end(), [&](GroundArea const& area) { return over(area, area.Radius - insetYd); }) };
         };
         std::pair<float, float> best{ x, y };
@@ -299,7 +300,8 @@ namespace BotSoakPlan
                 }
             }
         // Nothing in the circle holds and nothing in it hurts: any place is as good.
-        if (bestWorth.second && std::none_of(ground.begin(), ground.end(), [&](GroundArea const& area) { return std::hypot(area.X - x, area.Y - y) < area.Radius + radius; }))
+        bool const onFloor = !floor || std::hypot(floor->X - x, floor->Y - y) + radius <= floor->Radius;
+        if (bestWorth.second && onFloor && std::none_of(ground.begin(), ground.end(), [&](GroundArea const& area) { return std::hypot(area.X - x, area.Y - y) < area.Radius + radius; }))
             return {};
         auto const stays = [&](std::pair<float, float> spot, float slackYd)
         {
@@ -313,13 +315,15 @@ namespace BotSoakPlan
     }
 
     std::optional<std::pair<float, float>> CircleStandNear(float x, float y, float radius, float nearYd, std::vector<GroundArea> const& ground,
-        std::vector<GroundArea> const& holds, std::pair<float, float> member, std::optional<std::pair<float, float>> const& held)
+        std::vector<GroundArea> const& holds, std::pair<float, float> member, std::optional<std::pair<float, float>> const& held,
+        std::optional<GroundArea> const& floor)
     {
-        std::optional<std::pair<float, float>> const near = CircleStand(x, y, nearYd, ground, holds, member, held);
-        if (!near || std::none_of(ground.begin(), ground.end(), [&](GroundArea const& area)
-            { return std::hypot(near->first - area.X, near->second - area.Y) <= area.Radius; }))
+        std::optional<std::pair<float, float>> const near = CircleStand(x, y, nearYd, ground, holds, member, held, floor);
+        bool const offFloor = near && floor && std::hypot(near->first - floor->X, near->second - floor->Y) > floor->Radius;
+        if (!near || (!offFloor && std::none_of(ground.begin(), ground.end(), [&](GroundArea const& area)
+            { return std::hypot(near->first - area.X, near->second - area.Y) <= area.Radius; })))
             return near;
-        return CircleStand(x, y, radius, ground, holds, member, held);
+        return CircleStand(x, y, radius, ground, holds, member, held, floor);
     }
 
     std::optional<std::pair<float, float>> ClearOfTouch(float x, float y, float radius, std::vector<GroundArea> const& touches, float marginYd,

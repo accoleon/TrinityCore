@@ -1124,7 +1124,7 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
                 PickMeleeDpsAngle(target, wantAngle, wantTolerance);
             else
                 _dpsSpot = DpsSpot();
-            // An add past the arena's rim is fought from the centre's side: the floor may end behind it.
+            // An add at the arena's rim or past it is fought from the centre's side: the floor may end behind it.
             if (float inward = 0.0f; !isTank && BotEncounter::PriorityAddPastRim(me, target, inward))
             {
                 wantBehind = true;

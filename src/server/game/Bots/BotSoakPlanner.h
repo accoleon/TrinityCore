@@ -273,9 +273,10 @@ namespace BotSoakPlan
     /// Where a member of the whole party stands in its circle (\a radius round \a x, \a y): a spot of the circle that lies in the
     /// fewest of the lasting areas that hurt (\a ground), among these one in an area that keeps pushes off (\a holds). The member's own
     /// place while no spot is better, else the spot \a held from before while that is still one, else the one nearest the member.
-    /// None while no area of either kind reaches into the circle.
+    /// None while no area of either kind reaches into the circle. A spot off the \a floor of the fight counts as one more area that hurts.
     std::optional<std::pair<float, float>> CircleStand(float x, float y, float radius, std::vector<GroundArea> const& ground,
-        std::vector<GroundArea> const& holds, std::pair<float, float> member, std::optional<std::pair<float, float>> const& held);
+        std::vector<GroundArea> const& holds, std::pair<float, float> member, std::optional<std::pair<float, float>> const& held,
+        std::optional<GroundArea> const& floor = {});
 
     /// Where a lone soaker stands in a circle that creatures striking at a touch (\a touches, each \a marginYd wider than it strikes)
     /// reach into: its own or the nearest spot out of all of them, by the margin where one is and else just out of their strike. None
@@ -286,7 +287,8 @@ namespace BotSoakPlan
     /// `CircleStand` in the part of the circle within \a nearYd of its centre while a spot there lies in none of \a ground, so the
     /// pushes that follow leave the member in the circle; else in all of it.
     std::optional<std::pair<float, float>> CircleStandNear(float x, float y, float radius, float nearYd, std::vector<GroundArea> const& ground,
-        std::vector<GroundArea> const& holds, std::pair<float, float> member, std::optional<std::pair<float, float>> const& held);
+        std::vector<GroundArea> const& holds, std::pair<float, float> member, std::optional<std::pair<float, float>> const& held,
+        std::optional<GroundArea> const& floor = {});
 
     /// Whether nobody but the tank sets out for the touch circle \a cast until the burst of throws under way (`Cast::BurstMs`) has landed, so
     /// the aura does not tick between the throws. \a circles are the party's touch circles nobody has an order for: the other members of
