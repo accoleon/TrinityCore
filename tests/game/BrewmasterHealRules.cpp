@@ -38,6 +38,14 @@ TEST_CASE("A Touch of Death that deals damage empties the Stagger pool", "[Brewm
     REQUIRE(PoolAfterTouchOfDeath(530000.0, 0.0) == 530000.0);
 }
 
+TEST_CASE("Elixir of Determination shields for a share of the last Purifying Brew's clear", "[BrewmasterHeal]")
+{
+    REQUIRE(ElixirOfDeterminationAbsorb(3000000.0, 30.0, 1300000.0, 8.0) == 900000.0);
+    // a small clear, or none yet: the least share of maximum health
+    REQUIRE(ElixirOfDeterminationAbsorb(200000.0, 30.0, 1300000.0, 8.0) == 104000.0);
+    REQUIRE(ElixirOfDeterminationAbsorb(0.0, 30.0, 1300000.0, 8.0) == 104000.0);
+}
+
 TEST_CASE("A sixth Healing Sphere makes the monk take the oldest", "[BrewmasterHeal]")
 {
     REQUIRE(SpheresOverLimit(1) == 0);

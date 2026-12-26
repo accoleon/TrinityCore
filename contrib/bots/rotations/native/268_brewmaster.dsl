@@ -36,13 +36,12 @@ when in_combat and not is_in_instance and knows(119381) and attackers >= 3 and n
 # The wall on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold wall below.
 # While the tank draws a chained gather (`pull_gather` 1) the wall waits for the stand unless the tank is at 35% health.
 # A gather's walk and its walk back (`pull_gather` 1 and 2 before `stand_ms`) spend no wall above 35% health; in the stand the wall
-# waits out its first 20 s, or 6 s at half health with no Celestial Infusion shield up (the opening shield comes first): the pack's
-# damage peaks later, and a wall spent at the stand's first second is on cooldown then.
+# waits for 40% health: the pack's damage peaks late in it, and Purifying Brew, Celestial Infusion and Black Ox Brew answer the health lost before.
 # Outside a chained gather it waits for 40% health (the cast gives 20% of maximum health at once, worth most when little is left), unless one ability alone is the deadly hit: a pack's swings are projected
 # deadly at full health on every pull, while Purifying Brew, Celestial Infusion and the tank's own heals carry the opening, and
 # a wall spent there is on cooldown when the pack is at its worst.
 # A heavy tank hit that Celestial Infusion stands over, or is ready for, gets no wall: the wall is for the one the shield is not back for.
-when in_combat and knows(115203) and self_deadly and (self_hp_pct <= 35 or (pull_gather == 0 and stand_ms <= 0 and (self_hp_pct <= 40 or (any(party_members, is_self and deadly_by_ability) and (tank_hit_ms(90) < 0 or (tank_hit_ms(90) <= 2500 and not has_aura(1241059) and not ready(1241059)))))) or (stand_ms >= 20000 and self_hp_pct <= 60) or (stand_ms >= 6000 and self_hp_pct <= 50 and not has_aura(1241059))) and not has_aura(120954) and ready(115203) -> cast 115203
+when in_combat and knows(115203) and self_deadly and (self_hp_pct <= 35 or (pull_gather == 0 and stand_ms <= 0 and (self_hp_pct <= 40 or (any(party_members, is_self and deadly_by_ability) and (tank_hit_ms(90) < 0 or (tank_hit_ms(90) <= 2500 and not has_aura(1241059) and not ready(1241059)))))) or (stand_ms > 0 and self_hp_pct <= 40)) and not has_aura(120954) and ready(115203) -> cast 115203
 # In the draw and on the walk back a pack that takes half the tank's health within seconds kills it before the 35% rows run: at 60% health or less with
 # the projection at 25% or less and no Celestial Infusion shield standing, the wall is cast.
 when in_combat and knows(115203) and pull_gather >= 1 and stand_ms <= 0 and self_hp_pct <= 60 and projected_hp_pct <= 25 and not has_aura(1241059) and not has_aura(120954) and ready(115203) -> cast 115203
@@ -50,23 +49,21 @@ when in_combat and knows(322507) and self_deadly and not has_aura(322507) and re
 # 4. Defensives: Fortifying Brew 115203; Celestial Infusion 1241059 / Celestial Brew 322507. Expel Harm
 #    322101 sits below Keg Smash (section 9).
 when in_combat and knows(115203) and self_hp_pct <= 35 and ready(115203) -> cast 115203
-# The gather's stand (`pull_gather` 2 once `stand_ms` runs): the pack closes on the tank, Fortifying Brew is for it at 60% health once
-# the stand has run 20 s, or from 6 s at half health with no Celestial Infusion shield up; never on the walk back.
-when in_combat and knows(115203) and pull_gather == 2 and stand_ms > 0 and melee_attackers_within(8) >= 5 and ((stand_ms >= 20000 and self_hp_pct <= 60) or (stand_ms >= 6000 and self_hp_pct <= 50 and not has_aura(1241059))) and not has_aura(120954) and ready(115203) -> cast 115203
-# The stand of a chained gather with a guide stand (`stand_ms` from the stand's start): the cooldowns the gather held, in this
-# order: Invoke Niuzao, the Black Ox 132578 as the pack reaches the stand, Purifying Brew 119582 on a large Stagger the walk
-# built, Celestial Infusion 1241059 a second later.
+# The gather's stand (`pull_gather` 2 once `stand_ms` runs): the pack closes on the tank, Fortifying Brew is for it at 40% health; never on the
+# walk back.
+when in_combat and knows(115203) and pull_gather == 2 and stand_ms > 0 and melee_attackers_within(8) >= 5 and self_hp_pct <= 40 and not has_aura(120954) and ready(115203) -> cast 115203
+# The stand of a chained gather with a guide stand (`stand_ms` from the stand's start): Invoke Niuzao, the Black Ox 132578 as the pack reaches the
+# stand, and the brews by the health the tank has lost. Purifying Brew heals a fifth of what it clears (Gai Plin's Imperial Brew 383700), and a shield
+# or a heal at full health is lost: with the bank full Purifying Brew goes at a pool of the maximum health, its last charge at 55% health,
+# or at a pool of three times the maximum health, whose ticks alone kill.
 when in_combat and knows(132578) and stand_ms > 0 and victim and attackers >= 3 and ready(132578) -> cast 132578
-when in_combat and knows(119582) and stand_ms > 0 and has_aura(124273) and (self_aura_amount_hp_pct(124273, 1) >= 200 or (self_aura_amount_hp_pct(124273, 1) >= 100 and (charges(119582) >= 2 or self_hp_pct <= 50)) or self_hp_pct <= 35) and ready(119582) -> cast 119582
-when in_combat and knows(1241059) and stand_ms > 0 and stand_ms <= 6000 and not has_aura(1241059) and not has_aura(450711) and attackers >= 1 and ready(1241059) -> cast 1241059
-# Purifying Brew clears half of the pool (124273 EFFECT_1 holds it, percent of the maximum health): the last charge is for the pool a wave of the
-# pack leaves behind. With the bank full it goes at a pool of the maximum health, the last one at twice that, or at half health.
-# Celestial Infusion is cast on its cooldown. Black Ox Brew refills the brews once both Purifying Brew charges and Celestial Infusion are spent
-# (SimulationCraft's `black_ox_brew,if=cooldown.celestial_brew.charges_fractional<1`), so its reset gives the stand another Celestial Infusion.
+when in_combat and knows(119582) and stand_ms > 0 and has_aura(124273) and (self_aura_amount_hp_pct(124273, 1) >= 300 or (self_aura_amount_hp_pct(124273, 1) >= 100 and (charges(119582) >= 2 or self_hp_pct <= 55)) or self_hp_pct <= 35) and ready(119582) -> cast 119582
+# Celestial Infusion is cast from 80% health down. Black Ox Brew refills the brews from 60% health down once both Purifying Brew charges and
+# Celestial Infusion are spent, so its reset gives the stand another of each when the tank needs them.
 # No Celestial Infusion is cast while its absorb 1241059 is up: a second cast replaces the shield and drops what the first
 # had left. Black Ox Brew waits for that shield to be spent too, so the charge it grants is cast at once.
-when in_combat and knows(1241059) and stand_ms > 0 and victim and target_distance <= 8 and not has_aura(1241059) and not has_aura(450711) and attackers >= 1 and ready(1241059) -> cast 1241059
-when in_combat and knows(115399) and stand_ms > 0 and charges(119582) == 0 and not ready(1241059) and not has_aura(1241059) and ready(115399) -> cast 115399
+when in_combat and knows(1241059) and stand_ms > 0 and self_hp_pct <= 80 and victim and target_distance <= 8 and not has_aura(1241059) and not has_aura(450711) and attackers >= 1 and ready(1241059) -> cast 1241059
+when in_combat and knows(115399) and stand_ms > 0 and self_hp_pct <= 60 and charges(119582) == 0 and not ready(1241059) and not has_aura(1241059) and ready(115399) -> cast 115399
 # A boss cast that takes most of the bot's health before Stagger lands within 5 s: Celestial Infusion stands over it, and a
 # Purifying Brew charge is left for the Stagger it leaves. The rows below keep a charge of each for it.
 when in_combat and knows(1241059) and tank_hit_ms(90) >= 0 and tank_hit_ms(90) <= 5000 and not has_aura(1241059) and attackers >= 1 and ready(1241059) -> cast 1241059
@@ -77,12 +74,12 @@ when in_combat and knows(1241059) and tank_hit_ms(90) >= 0 and tank_hit_ms(90) <
 # pool near its cap - 95 percent of maximum health (450508 EFFECT_4; the pool holds at most the monk's maximum health,
 # SimulationCraft also asks both charges banked, and the bot has no maximum-charges read) - and as a filler above Keg Smash
 # (section 7) a pool of 10 percent or more, so a pull does not open on an empty pool the last draw expelled. Both
-# draw rows wait for the victim in melee reach: the draw spends 40 percent of the damage the monk deals in its 10 seconds,
+# draw rows wait for 80% health in a gather's stand, and for the victim in melee reach: the draw spends 40 percent of the damage the monk deals in its 10 seconds,
 # and a draw started while the tank chases its target expires with the pool almost whole.
 # While the tank draws a chained gather (`pull_gather` 1) Celestial Infusion waits for the stand unless the tank is at 35%
 # health, or, the walk back included, at 65% with its projection at half health: the brew is back within seconds of the stand.
 when in_combat and knows(1241059) and pull_gather >= 1 and stand_ms <= 0 and self_hp_pct <= 65 and projected_hp_pct <= 50 and not has_aura(1241059) and not has_aura(450711) and ready(1241059) -> cast 1241059
-when in_combat and victim and target_distance <= 8 and knows(1241059) and has_aura(450508) and not has_aura(450711) and self_aura_amount_hp_pct(450508, 4) >= 95 and attackers >= 1 and pull_gather != 1 and not has_aura(1241059) and (tank_hit_ms(90) <= 5000 or tank_hit_ms(90) >= 25000 or charges(1241059) >= 2 or self_hp_pct <= 40) and ready(1241059) -> cast 1241059
+when in_combat and victim and target_distance <= 8 and knows(1241059) and has_aura(450508) and not has_aura(450711) and self_aura_amount_hp_pct(450508, 4) >= 95 and (stand_ms <= 0 or self_hp_pct <= 80) and attackers >= 1 and pull_gather != 1 and not has_aura(1241059) and (tank_hit_ms(90) <= 5000 or tank_hit_ms(90) >= 25000 or charges(1241059) >= 2 or self_hp_pct <= 40) and ready(1241059) -> cast 1241059
 when in_combat and knows(1241059) and not has_aura(1241059) and not has_aura(450711) and attackers >= 1 and self_hp_pct <= 70 and (pull_gather != 1 or self_hp_pct <= 35) and (tank_hit_ms(90) <= 5000 or tank_hit_ms(90) >= 25000 or charges(1241059) >= 2 or self_hp_pct <= 40) and ready(1241059) -> cast 1241059
 when in_combat and knows(322507) and attackers >= 1 and self_hp_pct <= 70 and (pull_gather != 1 or self_hp_pct <= 35) and ready(322507) -> cast 322507
 
@@ -94,7 +91,7 @@ when in_combat and knows(322507) and attackers >= 1 and self_hp_pct <= 70 and (p
 when in_combat and knows(119582) and stand_ms <= 0 and ((has_aura(124273) and ((pull_gather != 1 and (charges(119582) >= 2 or self_aura_amount_hp_pct(124273, 1) >= 200 or (self_aura_amount_hp_pct(124273, 1) >= 100 and self_hp_pct <= 50))) or self_aura_amount_hp_pct(124273, 1) >= 170 or self_hp_pct <= 35)) or (pull_gather != 1 and has_aura(124274) and charges(119582) >= 2)) and (tank_hit_ms(90) < 0 or tank_hit_ms(90) > 3000 or charges(119582) >= 2 or self_hp_pct <= 40) and ready(119582) -> cast 119582
 # Black Ox Brew waits out the gather's walk unless the tank is at 35% health (its 2 min cooldown belongs to the stand).
 # With Celestial Infusion known it also waits for that brew's charge and shield to be spent (as the stand row above).
-when in_combat and knows(115399) and attackers >= 1 and charges(119582) == 0 and (not knows(1241059) or (not ready(1241059) and not has_aura(1241059))) and (pull_gather != 1 or self_hp_pct <= 35) and ready(115399) -> cast 115399
+when in_combat and knows(115399) and attackers >= 1 and charges(119582) == 0 and (not knows(1241059) or (not ready(1241059) and not has_aura(1241059))) and (pull_gather != 1 or self_hp_pct <= 35) and (stand_ms <= 0 or self_hp_pct <= 60) and ready(115399) -> cast 115399
 
 # 6. Short cooldowns: Invoke Niuzao 132578 on a big pack, not while the tank still draws a chained gather (the pack
 #    stands on the tank only once it is brought back).
@@ -149,7 +146,7 @@ when in_combat and knows(115181) and enemies_within(8) >= 1 and (pull_gather != 
 when victim and knows(123986) and pull_gather != 1 and ready(123986) -> cast 123986 victim
 # Celestial Infusion as the Master of Harmony filler (see section 4): a pool of 10 percent of maximum health or more. A higher
 # floor leaves a short boss pull with a single cast.
-when in_combat and victim and target_distance <= 8 and knows(1241059) and has_aura(450508) and not has_aura(450711) and self_aura_amount_hp_pct(450508, 4) >= 10 and attackers >= 1 and pull_gather != 1 and not has_aura(1241059) and (tank_hit_ms(90) <= 5000 or tank_hit_ms(90) >= 25000 or charges(1241059) >= 2 or self_hp_pct <= 40) and ready(1241059) -> cast 1241059
+when in_combat and victim and target_distance <= 8 and knows(1241059) and has_aura(450508) and not has_aura(450711) and self_aura_amount_hp_pct(450508, 4) >= 10 and (stand_ms <= 0 or self_hp_pct <= 80) and attackers >= 1 and pull_gather != 1 and not has_aura(1241059) and (tank_hit_ms(90) <= 5000 or tank_hit_ms(90) >= 25000 or charges(1241059) >= 2 or self_hp_pct <= 40) and ready(1241059) -> cast 1241059
 # It stands above the Keg Smash rows, which always have a cast ready while every Empty Barrel gives a charge back. Keg Smash asks nothing of it: where a
 # cooldown plan holds the brew back the walk goes on to Keg Smash.
 # Keg Smash strikes its target and the enemies within 8 yd of it: the creature within its 15 yd with the most others round

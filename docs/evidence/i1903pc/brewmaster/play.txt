@@ -1,0 +1,24 @@
+18:38:59 restarting the server with Bot.Dungeon.GatherLearn = 0, Bot.Perf.Enable = 1, Bot.AutoLogin.Min = 0, Bot.AutoLogin.Max = 1
+18:39:42 rev ok: i1903pc runs e93395d5641c (its tree HEAD)
+18:39:44 waiting: host load 60.8 (limit 40), longest world tick unknown (limit 200)
+18:39:55 waiting: host load 54.9 (limit 40), longest world tick unknown (limit 200)
+18:40:06 waiting: host load 47.3 (limit 40), longest world tick unknown (limit 200)
+18:40:17 waiting: host load 41.0 (limit 40), longest world tick unknown (limit 200)
+18:40:28 host load 33.2, longest world tick not measured yet
+18:40:28 staging 10 parties (up to 750 s)
+18:40:46 waiting for the parties to prepare (0 of 10)
+18:41:36 all 10 parties are prepared
+18:42:00 the bots are as staged
+18:43:56 pb +20: played to 150 s, forces 96/729, bosses 0
+18:43:56 pd +20: played to 150 s, forces 0/0, bosses 0
+18:43:56 pf +20: played to 150 s, forces 103/729, bosses 0
+18:43:56 pg +20: played to 150 s, forces 0/0, bosses 0
+18:43:56 ph +20: played to 150 s, forces 96/729, bosses 0
+18:44:06 pa +20: played to 150 s, forces 96/729, bosses 0
+18:44:06 pj +20: played to 150 s, forces 96/729, bosses 0
+18:44:16 pc +20: played to 150 s, forces 96/729, bosses 0
+18:44:26 pe +20: played to 150 s, forces 104/729, bosses 0
+18:44:26 pi +20: played to 150 s, forces 96/729, bosses 0
+18:44:32 saving the archive and the logs
+18:44:32 saved to /home/accoleon/wowmidnight-runtime/evidence/i1903pc/wave
+next: tools/mplus-run/mplus-run report /home/accoleon/wowmidnight-runtime/evidence/i1903pc/wave/bots-events.sqlite.zst --dungeon den-of-nalorakk --out /home/accoleon/wowmidnight-runtime/evidence/i1903pc/wave/report

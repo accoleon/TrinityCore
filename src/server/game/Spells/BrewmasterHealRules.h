@@ -18,6 +18,7 @@
 #ifndef TRINITYCORE_BREWMASTER_HEAL_RULES_H
 #define TRINITYCORE_BREWMASTER_HEAL_RULES_H
 
+#include <algorithm>
 #include <cstddef>
 #include <vector>
 
@@ -67,6 +68,13 @@ namespace BrewmasterHealRules
     private:
         std::vector<int> _left;
     };
+
+    /// Elixir of Determination 455139: the shield before the monk's versatility and absorb bonuses. It takes its share of what the last
+    /// Purifying Brew cleared, however long ago that was, not of the sum of several.
+    inline double ElixirOfDeterminationAbsorb(double lastPurified, double sharePct, double maxHealth, double leastPct)
+    {
+        return std::max(lastPurified * sharePct, maxHealth * leastPct) / 100.0;
+    }
 
     /// Touch of Death 325095: the Stagger pool after a Touch of Death that dealt this damage. The tooltip's 200% of the damage
     /// is less than the logged Brewmasters' pools lose: every damaging Touch of Death leaves them empty, whatever it dealt.

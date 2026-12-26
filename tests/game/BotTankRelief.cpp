@@ -67,10 +67,11 @@ TEST_CASE("Tank relief: a stun of half the pack, a run of a tank that defers onc
 TEST_CASE("Tank relief: the longest defensive of a tank that defers waits for a grave need", "[bottankrelief]")
 {
     CHECK_FALSE(Grave(true, 85.0f, 24.0f));
-    CHECK(Grave(true, 50.0f, 24.0f));
+    CHECK_FALSE(Grave(true, 41.0f, 24.0f));
+    CHECK(Grave(true, 40.0f, 24.0f));
     CHECK_FALSE(Grave(true, 85.0f, -23.0f));
-    CHECK_FALSE(Grave(true, 61.0f, 4.0f));
-    CHECK(Grave(true, 60.0f, 4.0f));
+    CHECK_FALSE(Grave(true, 51.0f, 4.0f));
+    CHECK(Grave(true, 50.0f, 4.0f));
     CHECK(Grave(false, 85.0f, 24.0f));
 }
 

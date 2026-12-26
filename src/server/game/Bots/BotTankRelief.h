@@ -83,9 +83,9 @@ namespace BotTankRelief
     /// Whether the need takes the longest defensive of a tank that defers its damage too: it is low, or the loss ahead leaves it next to nothing.
     /// At a need of less the healing outlasts the loss, and the defensive is away when the pool is at its largest. The loss ahead counts from
     /// `GRAVE_AHEAD_NOW_PCT` down: above it a tank that heals itself by its blows keeps a third of its health or more through the look-ahead.
-    constexpr float GRAVE_NOW_PCT = 50.0f;
+    constexpr float GRAVE_NOW_PCT = 40.0f;
     constexpr float GRAVE_AHEAD_PCT = 5.0f;
-    constexpr float GRAVE_AHEAD_NOW_PCT = 60.0f;
+    constexpr float GRAVE_AHEAD_NOW_PCT = 50.0f;
     constexpr bool Grave(bool defers, float nowPct, float aheadPct)
     {
         return !defers || nowPct <= GRAVE_NOW_PCT || (nowPct <= GRAVE_AHEAD_NOW_PCT && aheadPct < GRAVE_AHEAD_PCT);
