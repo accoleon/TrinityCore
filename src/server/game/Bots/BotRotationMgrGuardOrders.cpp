@@ -399,6 +399,11 @@ namespace
 
 }
 
+bool BotRotationDetail::DiesSoon(Player* member)
+{
+    return Dies(member);
+}
+
 bool BotRotationDetail::DiesWithout(Player* member) { return Dies(member) || AurasCallFor(member, LONG_DEFENSIVE_MS); }
 
 bool BotRotationMgr::GuardSpellHeld(Player* bot, uint32 spell, Player* saved) const

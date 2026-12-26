@@ -432,6 +432,17 @@ bool BotRotationMgr::GroupCureUp(BotInstanceController& controller, std::vector<
     });
 }
 
+int64 BotRotationMgr::DispelDueMs(Player* bearer, uint32 aura) const
+{
+    BotControllerRef const controller = BotControllerRef::OfObject(bearer);
+    if (!controller)
+        return 0;
+    for (BotDispelPlan::Need const& need : controller->DispelLane().Needs())
+        if (need.Bearer == bearer->GetGUID() && need.Aura == aura)
+            return need.RemovedMs ? std::max<int64>(1, BotDispelPlan::Diff(need.RemovedMs, GameTime::GetGameTimeMS())) : 0;
+    return 1;
+}
+
 BotRotationMgr::AuraLoss BotRotationMgr::AuraLossOf(Player* bot, uint32 dispelType, uint32 schoolMask) const
 {
     AuraLoss out;

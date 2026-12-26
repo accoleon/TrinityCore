@@ -116,3 +116,13 @@ TEST_CASE("BotFloorRules: how a stranded member leaves", "[BotFloorRules]")
     stays.HasFloor = false;
     REQUIRE(LeaveHow(stays, 7.0f) == Leave::Stay);
 }
+
+TEST_CASE("Floor: a jump down out of a strike", "[BotFloorRules]")
+{
+    CHECK(BotFloorRules::JumpsOut(6.0f, 4.0f, 7.0f, 2500));
+    CHECK(BotFloorRules::JumpsOut(6.0f, 4.0f, 7.0f, -1));
+    CHECK_FALSE(BotFloorRules::JumpsOut(6.0f, 4.0f, 7.0f, 500));       // it lands too late
+    CHECK_FALSE(BotFloorRules::JumpsOut(6.0f, 0.2f, 7.0f, 2500));      // no way down
+    CHECK_FALSE(BotFloorRules::JumpsOut(6.0f, 30.0f, 7.0f, 2500));     // too deep
+    CHECK_FALSE(BotFloorRules::JumpsOut(25.0f, 4.0f, 7.0f, 9000));     // too far
+}

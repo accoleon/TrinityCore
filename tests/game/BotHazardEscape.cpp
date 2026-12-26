@@ -1274,3 +1274,14 @@ TEST_CASE("A jump lands in a creature's reach when the bodies overlap it", "[Bot
     CHECK(BotHazard::InReachOf(6.9f, 5.0f, 2.0f));
     CHECK(!BotHazard::InReachOf(7.0f, 5.0f, 2.0f));
 }
+
+TEST_CASE("Hazard: the members leave the circle of a bearer that keeps its place", "[bothazard]")
+{
+    CHECK(LeavesCircle(true, 8000, 0));
+    CHECK(LeavesCircle(true, -1, 0));
+    CHECK(LeavesCircle(true, 8000, 4000));
+    // A bearer that walks takes it away itself; one about to end or to be dispelled costs no step.
+    CHECK_FALSE(LeavesCircle(false, 8000, 0));
+    CHECK_FALSE(LeavesCircle(true, 1200, 0));
+    CHECK_FALSE(LeavesCircle(true, 8000, 600));
+}

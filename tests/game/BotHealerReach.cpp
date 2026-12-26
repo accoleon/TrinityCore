@@ -149,3 +149,11 @@ TEST_CASE("Healer reach: a stand behind the puller ends once it is out of reach 
         CHECK_FALSE(StandsOnTheWay({ member }, { .Yd = 61.0f }, 40.0f, true, true));
     }
 }
+
+TEST_CASE("Healer reach: the healer's fight is in the area most of its patients stand in", "[bothealerreach]")
+{
+    CHECK(HealsInside(4, 4));
+    CHECK(HealsInside(2, 4));
+    CHECK_FALSE(HealsInside(1, 4));
+    CHECK_FALSE(HealsInside(0, 0));
+}

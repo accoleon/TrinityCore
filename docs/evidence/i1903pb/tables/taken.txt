@@ -1,0 +1,80 @@
+LOGS
+26968381 +24 
+   Ward: ticks 423 pct 4322  Holy:83/950 Subtle:82/1072 Arms:84/1159 Blood:91/320 Elemen:83/820
+   Harsh: ticks 92 pct 1262  Blood:17/108 Elemen:17/292 Arms:17/415 Subtle:21/208 Holy:20/239
+   Cryo: ticks 52 pct 1029  Blood:10/23 Elemen:8/162 Holy:9/199 Arms:9/264 Subtle:16/380
+22537757 +20 
+   Ward: ticks 155 pct 1089  Elemen:31/290 Subtle:31/262 Holy:31/249 Havoc:31/240 Guardi:31/48
+   Harsh: ticks 79 pct 1067  Guardi:16/19 Havoc:16/236 Subtle:16/297 Holy:16/306 Elemen:15/209
+   Cryo: ticks 30 pct 483  Havoc:7/118 Subtle:6/163 Elemen:5/95 Holy:7/89 Guardi:5/17
+23320902 +20 
+   Ward: ticks 185 pct 1601  Subtle:37/394 Arcane:37/338 Arms:37/414 Guardi:37/84 Holy:37/371
+   Harsh: ticks 61 pct 965  Guardi:13/78 Arcane:13/205 Holy:12/211 Subtle:12/240 Arms:11/232
+   Cryo: ticks 84 pct 1508  Arms:20/432 Arcane:22/329 Guardi:11/62 Holy:14/288 Subtle:17/397
+23351536 +20 
+   Ward: ticks 135 pct 1049  Restor:27/231 Arms:27/268 Guardi:27/45 Arcane:27/248 Subtle:27/256
+   Harsh: ticks 77 pct 964  Guardi:16/36 Arcane:16/193 Arms:15/271 Restor:15/212 Subtle:15/253
+   Cryo: ticks 27 pct 409  Arcane:8/116 Arms:4/84 Subtle:6/130 Guardi:6/27 Restor:3/52
+24460440 +20 
+   Ward: ticks 214 pct 1804  Subtle:41/418 Holy:42/386 Demono:42/403 Arcane:42/338 Brewma:47/259
+   Harsh: ticks 69 pct 968  Brewma:15/150 Arcane:14/199 Holy:14/248 Demono:13/162 Subtle:13/208
+   Cryo: ticks 90 pct 1683  Subtle:16/380 Demono:25/519 Brewma:12/152 Arcane:10/156 Holy:27/476
+24953478 +20 
+   Ward: ticks 175 pct 1178  Guardi:35/46 Subtle:35/247 Holy:35/247 Enhanc:35/272 Arms:35/366
+   Harsh: ticks 51 pct 612  Enhanc:11/129 Holy:10/157 Arms:10/194 Guardi:10/19 Subtle:10/113
+   Cryo: ticks 54 pct 945  Guardi:10/32 Holy:6/132 Enhanc:8/146 Arms:14/287 Subtle:16/348
+27648502 +20 
+   Ward: ticks 500 pct 3467  Retrib:100/769 Vengea:100/263 Subtle:100/855 Restor:100/717 Arms:100/863
+   Harsh: ticks 87 pct 953  Vengea:18/77 Subtle:18/290 Restor:17/192 Retrib:20/170 Arms:14/223
+   Cryo: ticks 141 pct 2112  Retrib:30/520 Subtle:29/581 Vengea:28/132 Arms:27/498 Restor:27/380
+27677950 +20 
+   Ward: ticks 542 pct 3861  Restor:107/894 Demono:98/777 Protec:114/397 Shadow:107/934 Surviv:116/860
+   Harsh: ticks 57 pct 681  Protec:15/114 Shadow:14/178 Restor:12/167 Demono:4/43 Surviv:12/180
+   Cryo: ticks 72 pct 1066  Shadow:30/398 Demono:13/243 Restor:14/207 Surviv:13/211 Protec:2/7
+{('Ward', 24): (4322, [4322]), ('Harsh', 24): (1262, [1262]), ('Cryo', 24): (1029, [1029]), ('Ward', 20): (2007, [1089, 1601, 1049, 1804, 1178, 3467, 3861]), ('Harsh', 20): (887, [1067, 965, 964, 968, 612, 953, 681]), ('Cryo', 20): (1172, [483, 1508, 409, 1683, 945, 2112, 1066])}
+OURS /home/accoleon/wowmidnight/stacks/active/i1903pb/logs/worldserver/bots-events.sqlite:2
+aqi blood 
+   Ward: ticks 346 pct 2374  250:70/221 65:70/551 71:70/562 262:70/477 261:66/563
+   Harsh: ticks 55 pct 790  250:4/25 65:11/182 71:13/210 262:14/174 261:13/199
+   Cryo: ticks 64 pct 826  250:8/64 65:12/185 71:9/172 262:27/261 261:8/143
+aqa blood 
+   Ward: ticks 300 pct 2013  250:60/211 65:60/455 71:58/436 262:66/459 261:56/451
+   Harsh: ticks 71 pct 837  250:13/80 65:14/186 71:15/217 262:14/167 261:15/187
+   Cryo: ticks 32 pct 511  250:4/30 65:9/155 71:5/87 262:6/89 261:8/151
+aqm blood 
+   Ward: ticks 355 pct 2507  250:71/276 65:71/571 71:71/588 262:71/498 261:71/574
+   Harsh: ticks 81 pct 1246  250:11/77 65:19/334 71:17/290 262:18/286 261:16/260
+   Cryo: ticks 37 pct 547  250:5/49 65:6/95 71:16/224 262:4/66 261:6/112
+aql blood 
+   Ward: ticks 484 pct 3315  250:98/309 65:98/774 71:98/772 262:98/662 261:92/799
+   Harsh: ticks 75 pct 875  250:16/100 65:16/230 71:16/221 262:17/176 261:10/147
+   Cryo: ticks 69 pct 927  250:10/79 65:13/193 71:20/279 262:11/164 261:15/212
+aqf blood 
+   Ward: ticks 220 pct 1566  250:44/135 65:44/349 71:44/354 262:44/303 261:44/426
+   Harsh: ticks 60 pct 1002  250:1/0 65:15/265 71:15/268 262:15/233 261:14/236
+   Cryo: ticks 55 pct 688  250:9/54 65:11/174 71:8/122 262:13/179 261:14/158
+aqg blood 
+   Ward: ticks 351 pct 2436  250:71/223 65:71/546 71:71/574 262:71/502 261:67/592
+   Harsh: ticks 60 pct 700  250:13/78 65:3/49 71:14/189 262:16/194 261:14/189
+   Cryo: ticks 33 pct 491  250:2/14 65:9/130 71:9/141 262:4/61 261:9/145
+aqk blood 
+   Ward: ticks 261 pct 1889  250:53/231 65:53/417 71:53/416 262:53/381 261:49/444
+   Harsh: ticks 59 pct 811  250:10/76 65:12/206 71:13/208 262:12/131 261:12/188
+   Cryo: ticks 60 pct 891  250:9/70 65:11/172 71:11/185 262:15/208 261:14/256
+aqj blood 
+   Ward: ticks 205 pct 1397  250:41/140 65:41/311 71:41/318 262:41/278 261:41/350
+   Harsh: ticks 58 pct 817  250:12/77 65:11/186 71:12/197 262:11/168 261:12/190
+   Cryo: ticks 20 pct 299  250:3/26 65:5/80 71:5/78 262:4/61 261:3/54
+aqb log-23320902 
+   Ward: ticks 705 pct 4621  104:204/379 257:131/911 71:123/1142 62:122/1062 261:125/1127
+   Harsh: ticks 77 pct 1158  104:16/104 257:15/251 71:16/289 62:15/241 261:15/274
+   Cryo: ticks 131 pct 1666  104:27/108 257:29/377 71:32/556 62:14/214 261:29/411
+aqc log-23351536 
+   Ward: ticks 477 pct 3040  104:99/197 264:99/702 71:96/761 62:90/644 261:93/736
+   Harsh: ticks 46 pct 518  104:14/56 264:8/109 71:9/139 62:8/106 261:7/107
+   Cryo: ticks 59 pct 852  104:5/24 264:22/255 71:9/172 62:6/105 261:17/295
+aqe log-24953478 
+   Ward: ticks 345 pct 2406  104:69/129 65:69/610 71:69/552 263:69/527 261:69/588
+   Harsh: ticks 73 pct 1120  104:15/78 65:15/292 71:15/273 263:14/236 261:14/241
+   Cryo: ticks 76 pct 1151  104:9/40 65:17/311 71:14/241 263:17/274 261:19/285
+{('Ward', 'blood'): (2187, [2374, 2013, 2507, 3315, 1566, 2436, 1889, 1397]), ('Harsh', 'blood'): (885, [790, 837, 1246, 875, 1002, 700, 811, 817]), ('Cryo', 'blood'): (647, [826, 511, 547, 927, 688, 491, 891, 299]), ('Ward', 'log-23320902'): (4621, [4621]), ('Harsh', 'log-23320902'): (1158, [1158]), ('Cryo', 'log-23320902'): (1666, [1666]), ('Ward', 'log-23351536'): (3040, [3040]), ('Harsh', 'log-23351536'): (518, [518]), ('Cryo', 'log-23351536'): (852, [852]), ('Ward', 'log-24953478'): (2406, [2406]), ('Harsh', 'log-24953478'): (1120, [1120]), ('Cryo', 'log-24953478'): (1151, [1151])}

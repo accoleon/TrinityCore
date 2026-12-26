@@ -20,8 +20,10 @@
 #include "AreaTriggerDataStore.h"
 #include "AreaTriggerTemplate.h"
 #include "BotEventLog.h"
+#include "BotHealerReach.h"
 #include "BotLfgMgr.h"
 #include "BotPerf.h"
+#include "BotRotationMgr.h"
 #include "BotShelterOrders.h"
 #include "BotSteer.h"
 #include "DatabaseEnv.h"
@@ -403,8 +405,41 @@ BotHazard::AreaTriggerVerdict BotHazard::ClassifyAreaTriggerHarm(AreaTrigger* ar
     return AreaTriggerVerdict::Hazard;
 }
 
+namespace
+{
+    /// The area no cast enters or leaves that most of the party of the healer \a bot stands in: its patients are there, wherever its own victim is.
+    AreaTrigger const* PatientsArea(Player const* bot)
+    {
+        Group const* const group = bot->GetGroup();
+        if (!group || group->isRaidGroup() || !bot->GetMap()->IsDungeon() || !bot->IsInCombat() || !sBotRotationMgr->IsPartyHealer(bot))
+            return nullptr;
+        uint32 others = 0;
+        std::vector<std::pair<AreaTrigger const*, uint32>> areas;
+        for (GroupReference const& reference : group->GetMembers())
+        {
+            Player const* const member = reference.GetSource();
+            if (!member || member == bot || !member->IsAlive() || !member->IsInMap(bot) || !member->IsInCombat())
+                continue;
+            ++others;
+            for (AuraEffect const* const effect : member->GetAuraEffectsByType(SPELL_AURA_INTERFERE_ALL_TARGETING))
+                for (AreaTrigger const* const area : member->GetInsideAreaTriggers())
+                    if (area->GetCasterGuid() == effect->GetCasterGUID())
+                    {
+                        auto known = std::find_if(areas.begin(), areas.end(), [area](auto const& one) { return one.first == area; });
+                        if (known == areas.end())
+                            known = areas.insert(areas.end(), { area, 0 });
+                        ++known->second;
+                    }
+        }
+        auto const most = std::max_element(areas.begin(), areas.end(), [](auto const& left, auto const& right) { return left.second < right.second; });
+        return most != areas.end() && BotHealerReach::HealsInside(most->second, others) ? most->first : nullptr;
+    }
+}
+
 AreaTrigger const* BotHazard::GetFightArea(Player const* bot)
 {
+    if (AreaTrigger const* const area = PatientsArea(bot))
+        return area;
     Unit const* fought = bot->GetVictim();
     if (!fought)
         if (Group const* const group = bot->GetGroup())
@@ -1504,6 +1539,24 @@ namespace
                 hazard.Wanders = creature.Wanders;
                 if (hazard.Wanders)
                     SetWanderPath(creature.Source, hazard);
+                hazards.push_back(hazard);
+            }
+
+        // A bearer that shelters keeps its place (`BotAI::UpdateHazardAvoidance`): those in its circle leave it, the tank keeps its pack where it is.
+        if (Group const* const group = bot->GetGroup(); group && !group->isRaidGroup() && bot->GetMap()->IsDungeon() && !sBotLfgMgr->IsPartyTank(bot))
+            for (GroupReference const& reference : group->GetMembers())
+            {
+                Player* const member = reference.GetSource();
+                BotHazard::CarriedArea carried;
+                if (!member || member == bot || !member->IsAlive() || !member->IsInMap(bot) || !near(member) || !BotHazard::GetCarriedArea(member, carried)
+                    || carried.Row->Centre != BotHazard::SpellAreaCentre::Bearer || carried.Row->GatherEntry || carried.Row->DropEdge
+                    || !BotHazard::LeavesCircle(BotShelterOrders::Seeking(member), carried.RemainingMs, sBotRotationMgr->DispelDueMs(member, carried.Row->TriggerSpellId)))
+                    continue;
+                BotHazard::Hazard hazard{ member, carried.Radius, false, 0.0f, 0.0f, carried.Row->AreaSpellId };
+                hazard.FromCentre = true;
+                hazard.AuraSpellId = carried.Row->TriggerSpellId;
+                hazard.AuraTriggerSpellId = carried.Row->AreaSpellId;
+                hazard.Inside = bot->GetExactDist2d(member) <= carried.Radius + bot->GetCombatReach() + BotHazard::COMBAT_TRIGGER_MARGIN;
                 hazards.push_back(hazard);
             }
 

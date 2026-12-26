@@ -232,3 +232,17 @@ TEST_CASE("Root break: a slowed member is freed by what ends slows, and by no im
         REQUIRE(Answers(members, { slowEnder(1, 586, Cost::Free, false) }, -1).empty());
     }
 }
+
+TEST_CASE("Root break: an immunity kept for a circle ahead frees nobody", "[BotRootBreak]")
+{
+    std::vector<Prisoner> members(5);
+    members[1].Held = members[1].InStrike = members[1].Healer = true;
+    Release shield = Own(1, 642, Cost::Life);
+    REQUIRE(Of(Answers(members, { shield }, 3000), 1));
+    shield.Kept = true;
+    CHECK(Answers(members, { shield }, 3000).empty());
+    // Another way out goes ahead whether it is kept or not.
+    std::vector<Answer> const answers = Answers(members, { shield, Freedom(1, false) }, 3000);
+    REQUIRE(answers.size() == 1);
+    CHECK(answers[0].Spell == 1044);
+}

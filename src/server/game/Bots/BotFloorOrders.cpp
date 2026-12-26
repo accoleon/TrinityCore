@@ -47,8 +47,7 @@ namespace
     constexpr float FLOOR_REACH_YD = 60.0f;
     // A link's mouth this near is the way off.
     constexpr float LINK_NEAR_YD = 5.0f;
-    // The jump: its ground speed, the height that clears a rim, the time it may take.
-    constexpr float JUMP_SPEED = 8.0f;
+    // The jump: the height that clears a rim, the time it may take.
     constexpr float JUMP_RIM_YD = 2.0f;
     constexpr uint32 JUMP_START_MS = 300;
     constexpr uint32 JUMP_MAX_MS = 5000;
@@ -221,7 +220,7 @@ bool BotFloorOrders::Execute(Player* bot, Run& run, uint32 now)
     if (BotAI* const ai = dynamic_cast<BotAI*>(bot->GetAI()))
         ai->ClaimMove(MoveOwner::Run, "floor_leave", getMSTime() + JUMP_START_MS);
     bot->InterruptNonMeleeSpells(false);
-    bot->GetMotionMaster()->MoveJump(EVENT_JUMP, Position(member.X, member.Y, member.Z, bot->GetOrientation()), JUMP_SPEED, JUMP_RIM_YD);
+    bot->GetMotionMaster()->MoveJump(EVENT_JUMP, Position(member.X, member.Y, member.Z, bot->GetOrientation()), BotFloorRules::JUMP_SPEED, JUMP_RIM_YD);
     member.JumpMs = now ? now : 1;
     FloorRow("leave", bot, run, member).Str("how", "jump").UInt("off_ms", at.SinceMs).Real("run_yd", at.RunYd).Real("drop_yd", at.DropYd)
         .Real("from_x", member.SampleX).Real("from_y", member.SampleY).Real("from_z", member.SampleZ).Emit();

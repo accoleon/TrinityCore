@@ -101,7 +101,7 @@ namespace
             return false;
         for (std::size_t other = 0; other < party.Members.size(); ++other)
             if (other != index && party.Members[other].Part == (member.Part == Role::Healer ? Role::Tank : Role::Healer)
-                && Yd(x, y, places[other].first, places[other].second) > party.HealYd)
+                && (Yd(x, y, places[other].first, places[other].second) > party.HealYd || Clouded(party, x, y, places[other].first, places[other].second)))
                 return false;
         return true;
     }
@@ -199,7 +199,7 @@ BotPlacePlan::Need BotPlacePlan::NeedAt(Party const& party, std::size_t index, f
     if (member.OutOfReach)
         for (std::size_t other = 0; other < party.Members.size(); ++other)
             if (other != index && (member.Part == Role::Healer || party.Members[other].Part == Role::Healer)
-                && Yd(x, y, places[other].first, places[other].second) > config.HealSlackYd)
+                && (Yd(x, y, places[other].first, places[other].second) > config.HealSlackYd || Clouded(party, x, y, places[other].first, places[other].second)))
                 return Need::Reach;
     return Need::None;
 }

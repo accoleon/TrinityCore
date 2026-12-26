@@ -92,6 +92,18 @@ namespace BotFloorRules
     /// The deepest fall a player takes with little damage.
     constexpr float JUMP_DROP_MAX_YD = 20.0f;
 
+    /// The ground speed of a jump off a closed part.
+    constexpr float JUMP_SPEED = 8.0f;
+    /// A spot not lower than this is no way down.
+    constexpr float JUMP_DOWN_LEAST_YD = 1.0f;
+    /// Whether a member with no walk out of a strike jumps down to a spot \a runYd away and \a dropYd lower: a player's jump carries there and it
+    /// lands before the strike does, \a leftMs from now (-1: not known).
+    inline bool JumpsOut(float runYd, float dropYd, float runSpeed, int32 leftMs)
+    {
+        return dropYd >= JUMP_DOWN_LEAST_YD && dropYd <= JUMP_DROP_MAX_YD && runYd <= JumpReachYd(dropYd, runSpeed)
+            && (leftMs < 0 || runYd / JUMP_SPEED * 1000.0f <= float(leftMs));
+    }
+
     enum class Leave : uint8 { Stay, Jump, Teleport };
 
     /// A member on ground with no way off, as the lane sees it.

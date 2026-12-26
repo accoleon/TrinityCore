@@ -396,3 +396,20 @@ TEST_CASE("Places: a bearer keeps to its healer's side of a cloud no cast crosse
     REQUIRE(Of(open, 2));
     CHECK(Between(*Of(open, 2), 0.0f, 0.0f) > 10.0f);
 }
+
+TEST_CASE("Places: a healer outside the cloud its tank stands in steps over the edge", "[botplace]")
+{
+    Party party;
+    party.Clouds.push_back({ 0.0f, 0.0f, 10.0f });
+    party.Members = { At(Role::Tank, 0.0f, 7.0f), At(Role::Healer, 0.0f, 13.0f), At(Role::Ranged, 1.0f, 5.0f) };
+    CHECK_FALSE(Of(Assign(party, Rules, Open), 1));
+    party.Members[1].OutOfReach = true;
+    std::vector<Place> const places = Assign(party, Rules, Open);
+    Place const* const healer = Of(places, 1);
+    REQUIRE(healer);
+    CHECK(healer->Why == Need::Reach);
+    CHECK_FALSE(Clouded(party, healer->X, healer->Y, 0.0f, 7.0f));
+    // On the same side it stays.
+    party.Members[1].Y = 9.0f;
+    CHECK_FALSE(Of(Assign(party, Rules, Open), 1));
+}

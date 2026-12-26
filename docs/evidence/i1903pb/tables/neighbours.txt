@@ -1,0 +1,14 @@
+/home/accoleon/wowmidnight-runtime/cache/telemetry-zst/43b84253b305eeef/bots-events.sqlite:3 blood auras 82 length median 0.5 p90 2.3 over 1.5 s: 9
+   tick s after aura [(0.0, 150), (0.5, 17), (1.0, 7), (1.5, 14), (2.0, 1), (2.5, 11), (3.0, 3), (3.5, 18), (4.5, 5), (5.5, 4), (6, 4)]
+   aura length s [(0, 123), (1, 12), (2, 1), (4, 46), (5, 14), (7, 38)]
+   bearer [((261, 'dps'), 44), ((262, 'dps'), 94), ((65, 'healer'), 39), ((71, 'dps'), 57)]
+   neighbour [((250, 'tank'), 45), ((261, 'dps'), 53), ((262, 'dps'), 29), ((65, 'healer'), 59), ((71, 'dps'), 48)]
+   neighbour [('stood', 164), ('walked', 70)]
+    []
+/home/accoleon/wowmidnight/stacks/active/i1903pb/logs/worldserver/bots-events.sqlite:2 blood auras 87 length median 0.6 p90 2.9 over 1.5 s: 17
+   tick s after aura [(0.0, 184), (0.5, 9), (1.0, 5), (1.5, 3), (2.0, 4), (2.5, 5), (3.0, 1), (3.5, 2), (4.5, 1), (5.5, 3), (6, 2)]
+   aura length s [(0, 139), (1, 23), (2, 29), (3, 11), (4, 3), (7, 2), (9, 12)]
+   bearer [((261, 'dps'), 70), ((262, 'dps'), 52), ((65, 'healer'), 53), ((71, 'dps'), 44)]
+   neighbour [((250, 'tank'), 50), ((261, 'dps'), 41), ((262, 'dps'), 36), ((65, 'healer'), 46), ((71, 'dps'), 46)]
+   neighbour [('stood', 139), ('walked', 80)]
+    []

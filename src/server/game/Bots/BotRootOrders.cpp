@@ -17,6 +17,7 @@
 
 #include "BotRootOrders.h"
 #include "BotAI.h"
+#include "BotBurstOrders.h"
 #include "BotEventLog.h"
 #include "BotInstanceController.h"
 #include "BotLfgMgr.h"
@@ -302,6 +303,7 @@ void BotRootOrders::Plan(BotInstanceController& controller, Map* map)
                 release.EndsRoot = row.What != Ends::Slow;
                 release.EndsSlow = row.What != Ends::Root;
                 release.AlsoCaster = row.AlsoCaster && member->HasAura(row.AlsoCaster);
+                release.Kept = BotBurstOrders::KeptForSoak(member, row.Spell) && !BotRotationDetail::DiesSoon(member);
                 if (release.ForAlly)
                     for (std::size_t other = 0; other < members.size(); ++other)
                         if (other != i && member->IsWithinDistInMap(members[other], info->GetMaxRange(true, member)) && member->IsWithinLOSInMap(members[other]))

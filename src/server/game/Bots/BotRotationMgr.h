@@ -1053,6 +1053,8 @@ public:
     /// gone, % of its maximum health, and the lowest health % it is left with, the party's healing counted. \a schoolMask: only the ticks
     /// that hold no other school.
     struct AuraLoss { float LossPct = 0.0f; float LowestPct = 100.0f; };
+    /// The milliseconds until the dispel plan expects \a aura off \a bearer; 0: nobody takes it off, 1 while the plan has not looked at it yet.
+    int64 DispelDueMs(Player* bearer, uint32 aura) const;
     AuraLoss AuraLossOf(Player* bot, uint32 dispelType = 0, uint32 schoolMask = SPELL_SCHOOL_MASK_ALL) const;
     /// Whether a known hit, or the periodic damage already on \a member, takes health from it: low health alone kills nobody.
     bool LossAhead(Player* member) const;

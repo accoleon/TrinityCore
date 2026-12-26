@@ -102,6 +102,7 @@ namespace BotRootBreak
         std::vector<std::size_t> InReach;       // the other members it reaches now
         bool EndsRoot = true;
         bool EndsSlow = false;
+        bool Kept = false;                      // it is kept for a circle ahead (`BotBurstOrders::KeptForSoak`) and its caster lives without it
     };
 
     struct Answer
@@ -120,7 +121,7 @@ namespace BotRootBreak
     constexpr int32 LIFE_MS = 4500;
 
     /// The casts that answer the prisons now, one for each caster and each prisoner at most. First the one that frees two, then every prisoner's own
-    /// cooldown, then the ones for others, then the immunities while more prisons are left than the damage dealers break. \a strikeMs: until the
+    /// cooldown, then the ones for others, then the immunities while more prisons are left than the damage dealers break. One kept for later frees nobody. \a strikeMs: until the
     /// jailer's next strike lands (-1: not known). A member held by slows is answered after the prisoners and by what costs little: no immunity.
     inline std::vector<Answer> Answers(std::vector<Prisoner> members, std::vector<Release> const& releases, int32 strikeMs)
     {
@@ -171,7 +172,7 @@ namespace BotRootBreak
         auto const own = [&](Cost price, auto const& when)
         {
             for (Release const& release : releases)
-                if (release.Price == price && !release.ForAlly && !spent[release.Caster] && waits(release.Caster, release) && when(members[release.Caster]))
+                if (release.Price == price && !release.ForAlly && !release.Kept && !spent[release.Caster] && waits(release.Caster, release) && when(members[release.Caster]))
                     answer(release, release.Caster);
         };
 

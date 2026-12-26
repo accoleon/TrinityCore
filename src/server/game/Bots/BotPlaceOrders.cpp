@@ -293,7 +293,8 @@ void BotPlaceOrders::PlanParty(BotInstanceController& controller, ObjectGuid gro
     {
         BotPlacePlan::Member& member = plan.Members[i];
         auto const unreached = [&](Player* mate)
-            { return mate != healer && mate->IsInCombat() && (mate->GetExactDist2d(healer) > plan.HealYd || !healer->IsWithinLOSInMap(mate)); };
+            { return mate != healer && mate->IsInCombat() && (mate->GetExactDist2d(healer) > plan.HealYd || !healer->IsWithinLOSInMap(mate)
+                || BotPlacePlan::Clouded(plan, mate->GetPositionX(), mate->GetPositionY(), healer->GetPositionX(), healer->GetPositionY())); };
         bool const out = stands && member.Ordered && (member.Part == Role::Healer ? unreached(tank) : member.Part == Role::Ranged && unreached(players[i]));
         uint32& since = party.OutMs[member.Guid];
         if (!out)

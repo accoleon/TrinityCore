@@ -143,6 +143,9 @@ namespace BotHealerReach
         return StandsToHeal(reached, healRange, standing);
     }
 
+    /// Whether the healer's fight is inside an area whose edge no cast crosses: \a inside of its \a others members stand in it.
+    inline bool HealsInside(uint32 inside, uint32 others) { return inside && inside * 2 >= others; }
+
     /// Whether a ranged member or healer of an instance group stands no nearer to its target than the ranged band's inner edge.
     /// A party's does not: its healer's reach is measured to the members, who stand at the target or on its far side, and a
     /// damage dealer walks out to the band again, its cast cancelled, each time the boss or a mechanic brings it inside. What

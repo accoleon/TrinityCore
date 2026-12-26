@@ -246,7 +246,7 @@ namespace BotHazard
 
     /// The area `bot`'s fight is held in: an area trigger that blocks targeting across its edge (the units inside carry its
     /// caster's SPELL_AURA_INTERFERE_ENEMY_TARGETING / SPELL_AURA_INTERFERE_ALL_TARGETING aura) and holds the bot's victim, or
-    /// with no victim its party tank's; else the area round the creature whose death ends the instance's hazard (`BotShelterOrders::EnderArea`). Outside it the bot has no target, so whatever it costs to stand in, it is no hazard
+    /// with no victim its party tank's; the party's healer's first of all the one most of its patients stand in; else the area round the creature whose death ends the instance's hazard (`BotShelterOrders::EnderArea`). Outside it the bot has no target, so whatever it costs to stand in, it is no hazard
     /// for the bot (`Collect` and `CollectShared` leave it out). Null when there is none.
     AreaTrigger const* GetFightArea(Player const* bot);
 
@@ -1061,6 +1061,14 @@ namespace BotHazard
     /// Whether `bot` carries an aura row's aura, or a creature that fights it is about to end a cast_members cast that may land the
     /// area at it; fills \a carried.
     bool GetCarriedArea(Player* bot, CarriedArea& carried);
+    /// An area that ends or is dispelled this soon is not worth a step.
+    constexpr int32 CIRCLE_LEAST_MS = 1500;
+    /// Whether the members in the circle round a bearer step out of it: the bearer keeps its place (\a stays) and carries the circle for a while
+    /// yet, \a leftMs (-1: it has no end) and until the dispel \a dispelMs from now (0: none is coming).
+    constexpr bool LeavesCircle(bool stays, int32 leftMs, int64 dispelMs)
+    {
+        return stays && (leftMs < 0 || leftMs > CIRCLE_LEAST_MS) && (dispelMs <= 0 || dispelMs > CIRCLE_LEAST_MS);
+    }
 
     /// The aura row of \a auraSpellId (null: the aura carries no area).
     SpellAreaRow const* CarriedAreaRowOf(uint32 auraSpellId);

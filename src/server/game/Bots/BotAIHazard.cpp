@@ -19,6 +19,8 @@
 #include "BotAIInternal.h"
 #include "BotBoonOrders.h"
 #include "BotEncounterBoss.h"
+#include "BotFloor.h"
+#include "BotFloorRules.h"
 #include "BotHealerReach.h"
 #include "BotPerf.h"
 #include "BotPlaceOrders.h"
@@ -549,9 +551,50 @@ bool BotAI::UpdateStrikeHold(std::vector<BotHazard::Hazard> const& hazards)
     return true;
 }
 
+bool BotAI::JumpOutOfStrike(BotHazard::Hazard const& strike, std::vector<BotHazard::EscapeSpot> const& spots, int32 leftMs)
+{
+    if (!me->GetMap()->IsDungeon() || me->HasUnitState(UNIT_STATE_JUMPING | UNIT_STATE_STUNNED | UNIT_STATE_ROOT)
+        || BotFloor::GroundAt(me, me->GetPositionX(), me->GetPositionY(), me->GetPositionZ()) == BotFloor::Ground::Open)
+        return false;
+    constexpr float RimYd = 2.0f;
+    for (BotHazard::EscapeSpot const& spot : spots)
+    {
+        float const runYd = me->GetExactDist2d(spot.X, spot.Y);
+        float z = me->GetPositionZ();
+        me->UpdateAllowedPositionZ(spot.X, spot.Y, z);
+        if (!BotFloorRules::JumpsOut(runYd, me->GetPositionZ() - z, me->GetSpeed(MOVE_RUN), leftMs) || BotFloor::GroundAt(me, spot.X, spot.Y, z) != BotFloor::Ground::Open)
+            continue;
+        float const eye = me->GetPositionZ() + RimYd + 1.0f;
+        if (!me->GetMap()->isInLineOfSight(me->GetPhaseShift(), me->GetPositionX(), me->GetPositionY(), eye, spot.X, spot.Y, eye, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing)
+            || !me->GetMap()->isInLineOfSight(me->GetPhaseShift(), spot.X, spot.Y, eye, spot.X, spot.Y, z + 1.0f, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing))
+            continue;
+        Creature* nearest = nullptr;
+        float margin = 0.0f;
+        if (!sBotDungeonMgr->MemberSpotClear(me, spot.X, spot.Y, z, nearest, margin) || !MayMove(MoveOwner::Hazard, "strike_jump"))
+            continue;
+        me->InterruptNonMeleeSpells(false);
+        BotSteer::Forget(me->GetGUID());
+        me->GetMotionMaster()->MoveJump(EVENT_JUMP, Position(spot.X, spot.Y, z, me->GetOrientation()), BotFloorRules::JUMP_SPEED, RimYd);
+        _strikeJumpMs = getMSTime() ? getMSTime() : 1;
+        BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "strike_jump").Str("source", BotHazard::GetSourceName(strike)).UInt("spell_id", strike.SpellId)
+            .Real("run_yd", runYd).Real("drop_yd", me->GetPositionZ() - z).Int("lands_in_ms", leftMs).Emit();
+        return true;
+    }
+    return false;
+}
+
 bool BotAI::UpdateCombatHazardAvoidance()
 {
     BotPerf::Scope const perfScope(BotPerf::Id::HazardAvoid);
+    if (_strikeJumpMs)
+    {
+        constexpr uint32 StartMs = 300;
+        constexpr uint32 LongestMs = 4000;
+        uint32 const jumpMs = getMSTimeDiff(_strikeJumpMs, getMSTime());
+        if (me->IsAlive() && (jumpMs < StartMs || (!me->movespline->Finalized() && jumpMs < LongestMs)))
+            return true;
+        _strikeJumpMs = 0;
+    }
     // Two gates on purpose: `Bot.Avoid.Hazards` is the quest layer's own switch
     // and stays the master one, `Bot.Avoid.CombatHazards` lets a live operator
     // (or a test's BEFORE/AFTER) turn *only* the combat half off, which is what
@@ -830,7 +873,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
 
     // An aura on the bot that ends in an area spell at the bot (a `bot_hazard_spell_area` aura row) is
     // taken away from every other member before it expires; the effect shapes above are the spot's other bounds. While the party
-    // shelters the bearer keeps its place there: the members' spots lie apart.
+    // shelters the bearer keeps its place there, and the members in its circle step out of it (`BotHazard::LeavesCircle`).
     BotHazard::CarriedArea carried;
     if (!BotShelterOrders::Seeking(me) && BotHazard::GetCarriedArea(me, carried))
     {
@@ -1481,6 +1524,10 @@ bool BotAI::UpdateCombatHazardAvoidance()
                 break;
             if (takeLate())
                 break;
+            if (!rooted && (BotHazard::IsCastArea(*candidate) || BotHazard::StrikesPoint(*candidate))
+                && JumpOutOfStrike(*candidate, relaxedChoice.Safe, int32(std::max<int64>((BotHazard::StrikesPoint(*candidate) ? candidate->StrikesAtMs
+                    : candidate->CastEndsAtMs) - int64(GameTime::GetGameTimeMS()), 0))))
+                return true;
 
             // In a boss encounter a hazard with no fully safe spot is still left, to the spot with the most
             // clearance (the fewest shapes, then the shallowest depth inside them: `BotHazard::ChooseLeastBadSpots`),
