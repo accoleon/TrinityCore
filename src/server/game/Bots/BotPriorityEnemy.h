@@ -44,8 +44,8 @@
 ///
 /// An enemy that heals the others makes the party deal that damage again: the seconds this takes cost what all of the enemies cost in them (`HealCost`).
 /// An enemy that summons kill-first creatures costs what its next summons do until the area damage of the stand has them dead (`SummonCost`): much
-/// when a summon outlives its first cast on the whole party (a Spirit of Hunger's Starvation Effigy), next to nothing when the area damage kills it
-/// as it appears (a Ruthless Totemcaller's Magma Totem).
+/// when a summon outlives its first cast on the whole party (a Spirit of Hunger's Starvation Effigy), next to nothing when it is dead soon after it
+/// appears. One that area damage does not reach (`BotAI::AreaReaches`, a Ruthless Totemcaller's Magma Totem) lives until a dealer has struck it down.
 namespace BotPriorityEnemy
 {
     constexpr double SECOND_COST = 0.08;    // of a member's maximum health
@@ -84,7 +84,7 @@ namespace BotPriorityEnemy
         double RepeatSec = 0.0;
         double Health = 0.0;
         double HarmPerSec = 0.0;        // `Harm`
-        double AreaPerSec = 0.0;        // what it loses to the area damage in the stack
+        double AreaPerSec = 0.0;        // what it loses to the area damage in the stack; to one dealer's strikes when that does not reach it
         // The cast it repeats that takes the share `Loss` of every member's maximum health for `LossHoldSec`: the first ends `LossFirstSec` after it
         // appears, and at most `LossStacks` of them are on a member at once.
         double Loss = 0.0;

@@ -365,6 +365,16 @@ namespace
             }
         double const memberHealth = others ? health / double(others) : 0.0;
         ObjectGuid const ender = BotShelterOrders::EnderOf(tank->GetMap());
+        // What one dealer deals to its target, the mean of them.
+        double strikesPerSec = 0.0;
+        uint32 dealers = 0;
+        for (Player* const member : members)
+            if (member != tank && member->IsAlive() && !sBotRotationMgr->IsPartyHealer(member))
+            {
+                strikesPerSec += BotGatherCapacity::StrikeDamage(tank, member);
+                ++dealers;
+            }
+        strikesPerSec /= double(std::max(dealers, 1u));
         std::vector<BotPriorityEnemy::Enemy> enemies;
         std::vector<double> const rages = sBotRotationMgr->DeathRages(creatures);
         std::vector<double> const enraged = sBotRotationMgr->DeathRages(creatures, true);
@@ -404,8 +414,9 @@ namespace
                     summon.Health = called.Health;
                     if (BotGatherCapacity::TankIncoming(called.Entry, key, rowTank, &rowOthers))
                         summon.HarmPerSec = BotPriorityEnemy::Harm(rowTank, rowOthers, memberHealth);
-                    // The summon is one more creature in the area damage, and nobody strikes it.
-                    summon.AreaPerSec = BotGatherCapacity::DamagePerCreature(tank, members, creatures.size() + 1) * (1.0 - BotGatherProjection::FOCUS_SHARE);
+                    // The summon is one more creature in the area damage, and nobody strikes it; one that damage does not reach a dealer strikes.
+                    summon.AreaPerSec = BotAI::AreaReaches(called.Entry) ? BotGatherCapacity::DamagePerCreature(tank, members, creatures.size() + 1) * (1.0 - BotGatherProjection::FOCUS_SHARE)
+                        : strikesPerSec;
                     RepeatedLoss const loss = RepeatedLossOf(called.Entry, creature);
                     summon.Loss = double(loss.LossPct) / 100.0;
                     summon.LossFirstSec = double(loss.FirstSec);
@@ -580,7 +591,7 @@ namespace
         std::vector<BotFinish::Left> left;
         for (std::size_t i = 0; i < last.size(); ++i)
             left.push_back({ BotGatherCapacity::HealthLeft(last[i]), enemies[i].HarmPerSec,
-                tank->GetExactDist2d(last[i]) - last[i]->GetCombatReach() <= StandCleaveYards ? areaPerSec : 0.0 });
+                tank->GetExactDist2d(last[i]) - last[i]->GetCombatReach() <= StandCleaveYards && BotAI::AreaReaches(last[i]) ? areaPerSec : 0.0 });
         std::vector<Player*> dealers;
         std::vector<BotFinish::Hand> hands;
         for (Player* const member : members)
@@ -1531,6 +1542,11 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
             // summoner, then the kill-first creatures away from the stack.
             Player* standTank = nullptr;
             uint32 killFirstNear = 0, killFirstAway = 0;
+            // The maximum health of the members beside the tank together: what a creature that strikes them all is weighed against.
+            double othersHealth = 0.0;
+            for (Player const* const member : members)
+                if (member->IsAlive() && !sBotLfgMgr->IsPartyTank(member))
+                    othersHealth += double(member->GetMaxHealth());
             if (!summoners.empty() || priorityEnemy)
                 for (Player* const member : members)
                     if (member->IsAlive() && sBotLfgMgr->IsPartyTank(member))
@@ -1581,6 +1597,12 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                             enemy.NextCastSec = casts ? float(cast->GetTimer()) / 1000.0f : (loss.PeriodSec + loss.FirstSec) / 2.0f;
                             enemy.Away = away;
                             enemy.Prison = held != nullptr;
+                            bool const areaReaches = BotAI::AreaReaches(creature);
+                            if (double const burns = held ? 0.0 : BotAI::BurnsParty(creature); burns > 0.0 && othersHealth > 0.0)
+                            {
+                                enemy.BurnPctPerSec = float(100.0 * burns / othersHealth);
+                                enemy.AreaPerSec = areaReaches && !away ? areaPerSec : 0.0f;
+                            }
                             if (priorityEnemy && !held && loss.LossPct > 0.0f)
                             {
                                 BotTargetPlan::Watched const watched = standLane.Watch(creature->GetGUID(), creature->GetHealth(), snapshot.NowMs);
@@ -1592,7 +1614,7 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                                 for (Player const* const member : members)
                                     if (Aura const* const aura = member->IsAlive() ? member->GetAura(loss.Spell) : nullptr)
                                         enemy.MemberStacks = std::max<uint32>(enemy.MemberStacks, aura->GetStackAmount());
-                                enemy.AreaPerSec = areaPerSec;
+                                enemy.AreaPerSec = areaReaches ? areaPerSec : 0.0f;
                                 if (watched.AtMs != watched.SinceMs)
                                     enemy.OwnPerSec = watched.LossPerSec;
                                 enemy.WatchedSec = float(watched.AtMs - watched.SinceMs) / 1000.0f;
@@ -1604,7 +1626,7 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                                 BotTargetPlan::Watched const watched = standLane.Watch(creature->GetGUID(), creature->GetHealth(), snapshot.NowMs);
                                 enemy.DueSec = BotTargetPlan::PrisonDueSec(float(snapshot.NowMs - watched.SinceMs) / 1000.0f,
                                     strikesMs < 0 ? -1.0f : float(strikesMs) / 1000.0f, tankHeld || (healerHeld && (coming || strikesMs < 0 || strikesMs > BotPullJail::CLEAR_HOLD_MS)), leaveSec);
-                                enemy.AreaPerSec = areaPerSec;
+                                enemy.AreaPerSec = areaReaches ? areaPerSec : 0.0f;
                                 if (watched.AtMs != watched.SinceMs)
                                     enemy.OwnPerSec = watched.LossPerSec;
                                 enemy.WatchedSec = float(watched.AtMs - watched.SinceMs) / 1000.0f;
@@ -1714,11 +1736,11 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
         {
             return member->GetGUID() == drawRun->Chain.Tagger && member->IsAlive();
         });
-        // The targets of trash a member walks out to: a guard caster and a kill-first creature away from the stack.
+        // The targets of trash a member walks out to: a guard caster, a kill-first creature away from the stack and one that burns the party.
         std::set<ObjectGuid> walkedTo;
         if (party.Trash)
             for (BotTargetPlan::Enemy const& enemy : party.Enemies)
-                if (enemy.Kind == BotTargetPlan::UnitKind::Guard || (enemy.Kind == BotTargetPlan::UnitKind::Priority && enemy.Away))
+                if (enemy.Kind == BotTargetPlan::UnitKind::Guard || (enemy.Kind == BotTargetPlan::UnitKind::Priority && (enemy.Away || BotTargetPlan::Burns(enemy))))
                     walkedTo.insert(enemy.Guid);
         // The targets a melee dealer walks to, and whether a place beside each is clear of the creatures nobody has pulled. The members of a
         // party share a level, so one answer serves them all.
@@ -1738,6 +1760,11 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
         {
             BotTargetPlan::Enemy const* const enemy = party.FindEnemy(unit->GetGUID());
             return enemy && enemy->Prison;
+        };
+        auto const burns = [&](Unit const* unit)
+        {
+            BotTargetPlan::Enemy const* const enemy = party.FindEnemy(unit->GetGUID());
+            return enemy && BotTargetPlan::Burns(*enemy);
         };
         for (Player* const member : members)
         {
@@ -1809,7 +1836,7 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                     bool const ownSpot = seen && yd - unit->GetCombatReach() <= reachYd;
                     if (dealer.Role == BotTargetPlan::MemberRole::Dealer && BotTargetPlan::LeavesPack(
                             packFirst || (packStands && party.Trash && unit->IsCreature() && !unit->ToCreature()->GetSpawnId()),
-                            packTank && packTank->GetExactDist2d(unit) - unit->GetCombatReach() > StandSummonerYards, dealer.Ranged, ownSpot, prison(unit),
+                            packTank && packTank->GetExactDist2d(unit) - unit->GetCombatReach() > StandSummonerYards, dealer.Ranged, ownSpot, prison(unit) || burns(unit),
                             unit->IsCreature() && stragglers.count(unit->ToCreature()) && ai->EscortsCaster(unit->GetGUID()),
                             packTank && member->GetExactDist2d(packTank) <= reachYd && member->IsWithinLOSInMap(packTank)))
                         continue;
@@ -2018,6 +2045,27 @@ float BotAI::MaxHealthCastYd(Creature const* creature)
     return RepeatedLossOf(creature).ReachYd;
 }
 
+bool BotAI::AreaReaches(Creature const* creature)
+{
+    return !creature->GetSpellOtherImmunityMask().HasFlag(SpellOtherImmunity::AoETarget);
+}
+
+bool BotAI::AreaReaches(uint32 summoned)
+{
+    CreatureTemplate const* const info = sObjectMgr->GetCreatureTemplate(summoned);
+    CreatureImmunities const* const immunities = info ? SpellMgr::GetCreatureImmunities(info->CreatureImmunitiesId) : nullptr;
+    return !immunities || !immunities->Other.HasFlag(SpellOtherImmunity::AoETarget);
+}
+
+double BotAI::BurnsParty(Creature const* creature)
+{
+    if (!BotInstanceController::IsKillFirst(creature->GetMapId(), creature->GetEntry()) || MaxHealthCastYd(creature) > 0.0f)
+        return 0.0;
+    ChallengeModeRun const* const challenge = RunningKeystone(creature->GetMap());
+    double tankPerSec = 0.0, othersPerSec = 0.0;
+    return BotGatherCapacity::TankIncoming(creature->GetEntry(), std::max<uint32>(challenge ? challenge->GetLevel() : 2, 2), tankPerSec, &othersPerSec) ? othersPerSec : 0.0;
+}
+
 bool BotAI::IsEarlySummoner(Unit const* creature) const
 {
     Creature const* const summoner = creature ? creature->ToCreature() : nullptr;
@@ -2055,7 +2103,8 @@ Creature* BotAI::OrderedWeakener() const
     if (!_targetOrder.Accepted || BotOrder::TargetRole(_targetOrder.Role) != BotOrder::TargetRole::Focus)
         return nullptr;
     Creature* const creature = ObjectAccessor::GetCreature(*me, _targetOrder.Target);
-    if (!creature || !creature->IsAlive() || !BotInstanceController::IsKillFirst(me->GetMapId(), creature->GetEntry()) || MaxHealthCastYd(creature) <= 0.0f)
+    if (!creature || !creature->IsAlive() || !BotInstanceController::IsKillFirst(me->GetMapId(), creature->GetEntry())
+        || (MaxHealthCastYd(creature) <= 0.0f && BurnsParty(creature) <= 0.0))
         return nullptr;
     return creature;
 }
@@ -2130,7 +2179,8 @@ bool BotAI::UpdateOrderedWalk()
     BotStrikeWalk::View view;
     view.Ordered = true;
     view.Walking = _strikeWalking;
-    view.HealthPct = me->GetHealthPct();
+    // One that strikes the whole party reaches the member wherever it stands: low health is no reason to stay.
+    view.HealthPct = BurnsParty(target) > 0.0 ? 100.0f : me->GetHealthPct();
     // On the way it goes one yard into its reach, so that a small step of either does not begin the walk again.
     view.Strikes = (melee ? me->IsWithinMeleeRange(target) : me->GetDistance(target) <= PostureReach(me, posture) - (_strikeWalking ? 1.0f : 0.0f))
         && me->IsWithinLOSInMap(target);

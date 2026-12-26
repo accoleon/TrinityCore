@@ -1,0 +1,25 @@
+== w.sqlite: 8 keys
+  magma     0 strikes a key                    7/14.5/46 (n8) mean 33.88 sum 271
+  magma     0 totems a key                     3/3.5/9 (n8) mean 6.00 sum 48
+  magma     caster life s                      35.9/48.7/59.6 (n14) mean 52.30 sum 732
+  magma     casters a key                      1/1/3 (n8) mean 1.75 sum 14
+  magma     first hit on it after summon s     0.161/0.762/1.32 (n45) mean 0.84 sum 38
+  magma     first strike to its death s        0.51/0.914/2.31 (n45) mean 1.35 sum 61
+  magma     life s                             0.932/1.33/2.73 (n45) mean 1.77 sum 80
+  magma     members a tick                     1/1/1.22 (n45) mean 1.07 sum 48
+  magma     members that strike it             1/2/2 (n48) mean 1.65 sum 79
+  magma     s between ticks                    0.199/0.251/0.403 (n205) mean 0.28 sum 57
+  magma     strikes a totem                    1/5/10 (n48) mean 5.65 sum 271
+  magma     ticks a totem                      1/4.5/9 (n48) mean 5.21 sum 250
+  volatile  0 strikes a key                    0/75/120 (n8) mean 75.75 sum 606
+  volatile  0 totems a key                     0/6/9 (n8) mean 6.75 sum 54
+  volatile  caster life s                      69.9/76.9/107 (n7) mean 91.55 sum 641
+  volatile  casters a key                      0/1/1 (n8) mean 0.88 sum 7
+  volatile  first hit on it after summon s     0.501/1.42/4.27 (n54) mean 2.17 sum 117
+  volatile  first strike to its death s        1/4.6/9.63 (n51) mean 4.83 sum 247
+  volatile  life s                             2.89/6.65/12 (n54) mean 7.02 sum 379
+  volatile  members a tick                     4/5/5 (n51) mean 4.88 sum 249
+  volatile  members that strike it             1/2/3 (n54) mean 1.93 sum 104
+  volatile  s between ticks                    2.49/2.5/2.51 (n73) mean 2.50 sum 183
+  volatile  strikes a totem                    5/10/20 (n54) mean 11.22 sum 606
+  volatile  ticks a totem                      1/2/4 (n54) mean 2.30 sum 124

@@ -51,6 +51,7 @@
 #include "earthquake_targets.h"
 #include "enemy_recast.h"
 #include "rotten_supplies_target.h"
+#include "volatile_totem_spots.h"
 #include <algorithm>
 #include <any>
 #include <optional>
@@ -637,7 +638,7 @@ private:
     uint32 _armsInMs = 500;
 };
 
-// 1309925 - Volatile Totem (Loa Speaker Nanea): three Volatile Totems 272074 (1309924) around her.
+// 1309925 - Volatile Totem (Loa Speaker Nanea): three Volatile Totems 272074 (1309924) on places of the arena (volatile_totem_spots.h).
 class spell_den_of_nalorakk_volatile_totem : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -648,11 +649,11 @@ class spell_den_of_nalorakk_volatile_totem : public SpellScript
     void HandleDummy(SpellEffIndex /*effIndex*/)
     {
         Unit* caster = GetCaster();
-        float const start = frand(0.0f, 2.0f * float(M_PI));
-        for (uint32 i = 0; i < VOLATILE_TOTEMS_PER_CAST; ++i)
+        for (DenOfNalorakkVolatileTotem::Spot const& spot : DenOfNalorakkVolatileTotem::Choose({ caster->GetPositionX(), caster->GetPositionY() },
+            VOLATILE_TOTEMS_PER_CAST, [] { return rand_norm(); }))
         {
-            float const angle = start + i * 2.0f * float(M_PI) / VOLATILE_TOTEMS_PER_CAST;
-            Position pos = caster->GetNearPosition(frand(8.0f, 14.0f), angle - caster->GetOrientation());
+            Position pos(spot.X, spot.Y, caster->GetPositionZ());
+            caster->UpdateGroundPositionZ(pos.GetPositionX(), pos.GetPositionY(), pos.m_positionZ);
             caster->CastSpell(pos, SPELL_VOLATILE_TOTEM_SUMMON, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetOriginalCastId(GetSpell()->m_castId));
         }
     }

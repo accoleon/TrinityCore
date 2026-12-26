@@ -1,0 +1,41 @@
+magma instance 9 strikes 50 totems 18 casters fought s [50, 25, 30, 88, 85]
+volatile instance 9 strikes 0 totems 0 casters fought s [74, 112]
+magma instance 10 strikes 65 totems 15 casters fought s [39, 47, 48, 52, 53]
+volatile instance 10 strikes 25 totems 3 casters fought s [119, 89]
+magma instance 11 strikes 103 totems 18 casters fought s [51, 34, 34, 89, 88]
+volatile instance 11 strikes 0 totems 0 casters fought s [80]
+magma instance 12 strikes 63 totems 15 casters fought s [43, 39, 30, 60, 59]
+volatile instance 12 strikes 0 totems 0 casters fought s [63]
+magma instance 13 strikes 9 totems 3 casters fought s [51]
+volatile instance 13 strikes 231 totems 9 casters fought s [108, 105]
+magma instance 14 strikes 42 totems 3 casters fought s [49]
+volatile instance 14 strikes 135 totems 6 casters fought s [101]
+magma instance 15 strikes 28 totems 4 casters fought s [61]
+volatile instance 15 strikes 80 totems 6 casters fought s [64]
+magma instance 16 strikes 11 totems 3 casters fought s [51]
+volatile instance 16 strikes 288 totems 9 casters fought s [85]
+== qe.sqlite: 8 keys
+  magma     0 strikes a key                    9/46/65 (n8) mean 46.38 sum 371
+  magma     0 totems a key                     3/9.5/18 (n8) mean 9.88 sum 79
+  magma     caster life s                      29.9/50.3/84.8 (n24) mean 52.27 sum 1255
+  magma     casters a key                      1/3/5 (n8) mean 3.00 sum 24
+  magma     first hit on it after summon s     0/0.53/153 (n75) mean 41.32 sum 3099
+  magma     first strike to its death s        0/0.577/2.11 (n72) mean 0.94 sum 68
+  magma     life s                             0.327/1.01/2.53 (n55) mean 1.31 sum 72
+  magma     members a tick                     1/1/1.5 (n72) mean 1.16 sum 84
+  magma     members that strike it             1/2/3 (n79) mean 2.03 sum 160
+  magma     s between ticks                    0.168/0.256/0.503 (n239) mean 0.30 sum 72
+  magma     strikes a totem                    1/3/10 (n79) mean 4.70 sum 371
+  magma     ticks a totem                      1/3/8 (n79) mean 3.94 sum 311
+  volatile  0 strikes a key                    0/52.5/231 (n8) mean 94.88 sum 759
+  volatile  0 totems a key                     0/4.5/9 (n8) mean 4.12 sum 33
+  volatile  caster life s                      63.9/88.5/112 (n11) mean 90.79 sum 999
+  volatile  casters a key                      1/1/2 (n8) mean 1.38 sum 11
+  volatile  first hit on it after summon s     0/2.42/22.4 (n26) mean 8.89 sum 231
+  volatile  first strike to its death s        1.32/5.76/21.3 (n22) mean 8.73 sum 192
+  volatile  life s                             1.8/7.33/23.8 (n25) mean 10.08 sum 252
+  volatile  members a tick                     3/5/5 (n29) mean 4.46 sum 129
+  volatile  members that strike it             0/2/4 (n33) mean 2.12 sum 70
+  volatile  s between ticks                    2.47/2.5/2.52 (n148) mean 2.50 sum 370
+  volatile  strikes a totem                    0/15/49 (n33) mean 23.00 sum 759
+  volatile  ticks a totem                      0/3/11 (n33) mean 5.36 sum 177

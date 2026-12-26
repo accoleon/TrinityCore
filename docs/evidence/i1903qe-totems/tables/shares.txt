@@ -1,0 +1,20 @@
+before: 39 full keys keys 39
+  magma     totems a key               log 10.14 ours 11.67 ratio 1.15 share of the gap -7%
+  magma     ticks a totem (its life)   log 8.15 ours 1.00 ratio 0.12 share of the gap 105%
+  magma     members a tick             log 1.10 ours 1.06 ratio 0.97 share of the gap 2%
+  magma     strikes a key log 91.0 ours 12.4 ratio 0.14
+  volatile  totems a key               log 6.86 ours 5.46 ratio 0.80 share of the gap 20%
+  volatile  ticks a totem (its life)   log 1.75 ours 0.68 ratio 0.39 share of the gap 82%
+  volatile  members a tick             log 4.93 ours 5.00 ratio 1.01 share of the gap -1%
+  volatile  strikes a key log 59.1 ours 18.5 ratio 0.31
+wave: 8 parties staged late, to 260 s keys 8
+  magma     totems a key               log 10.14 ours 9.88 ratio 0.97 share of the gap 4%
+  magma     ticks a totem (its life)   log 8.15 ours 3.94 ratio 0.48 share of the gap 108%
+  magma     members a tick             log 1.10 ours 1.19 ratio 1.08 share of the gap -12%
+  magma     strikes a key log 91.0 ours 46.4 ratio 0.51
+  volatile  totems a key               log 6.86 ours 4.12 ratio 0.60 share of the gap -108%
+  volatile  ticks a totem (its life)   log 1.75 ours 5.36 ratio 3.06 share of the gap 237%
+  volatile  members a tick             log 4.93 ours 4.29 ratio 0.87 share of the gap -29%
+  volatile  strikes a key log 59.1 ours 94.9 ratio 1.60
+  rotten    throws a key               log 71.14 ours 59.64 ratio 0.84 share of the gap 9%
+  rotten    ticks a throw              log 0.31 ours 0.05 ratio 0.17 share of the gap 91%

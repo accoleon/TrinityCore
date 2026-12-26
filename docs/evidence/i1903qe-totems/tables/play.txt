@@ -1,0 +1,27 @@
+20:37:25 restarting the server with Bot.Dungeon.GatherLearn = 0, Bot.Perf.Enable = 1, Bot.AutoLogin.Min = 0, Bot.AutoLogin.Max = 1
+20:37:55 rev ok: i1903qe runs 983112799597 (its tree HEAD)
+20:37:57 host load 16.4, longest world tick not measured yet
+20:37:57 staging 16 parties (up to 1200 s)
+20:45:22 all 16 parties are prepared
+20:45:22 ayc +20: played to 260 s, forces 151/729, bosses 0
+20:45:22 ayg +20: played to 260 s, forces 106/729, bosses 0
+20:45:22 ayk +20: played to 260 s, forces 653/729, bosses 0
+20:45:22 ya +20: played to 260 s, forces 171/729, bosses 0
+20:45:22 yb +20: played to 260 s, forces 196/729, bosses 0
+20:45:22 yd +20: played to 260 s, forces 184/729, bosses 0
+20:45:22 ye +20: played to 260 s, forces 146/729, bosses 0
+20:45:22 yf +20: played to 260 s, forces 202/729, bosses 0
+20:45:22 yh +20: played to 260 s, forces 144/729, bosses 0
+20:45:22 yi +20: played to 260 s, forces 731/729, bosses 0
+20:45:22 yj +20: played to 260 s, forces 730/729, bosses 0
+20:46:13 yl +20: played to 260 s, forces 656/729, bosses 0
+20:46:54 ym +20: played to 260 s, forces 731/729, bosses 0
+20:47:06 comparing again: Thianumayb, Lelflelfloyb, Dekeivliayg, Zelgeikayg, Flarideisayg, Drabithayg
+20:47:44 yn +20: played to 260 s, forces 759/729, bosses 0
+20:48:15 a staged bot is not the logged player: Thianumayb: item 271887: 0 in the bags, not 2; Lelflelfloyb: item 241308: 2 in the bags, not 4; Dekeivliayg: item 241308: 3 in the bags, not 5; Zelgeikayg: item 241288: 1 in the bags, not 3; Flarideisayg: item 241308: 3 in the bags, not 5; Drabithayg: item 241308: 3 in the bags, not 5; see /home/accoleon/wowmidnight-runtime/evidence/i1903qe-totems/wave/verify.txt
+20:48:45 ayo +20: played to 260 s, forces 751/729, bosses 0
+20:49:45 yp +20: played to 260 s, forces 713/729, bosses 0
+20:49:50 saving the archive and the logs
+20:49:58 saved to /home/accoleon/wowmidnight-runtime/evidence/i1903qe-totems/wave
+mplus-run: the set is saved, but a staged bot is not the logged player: Thianumayb: item 271887: 0 in the bags, not 2; Lelflelfloyb: item 241308: 2 in the bags, not 4; Dekeivliayg: item 241308: 3 in the bags, not 5; Zelgeikayg: item 241288: 1 in the bags, not 3; Flarideisayg: item 241308: 3 in the bags, not 5; Drabithayg: item 241308: 3 in the bags, not 5; see /home/accoleon/wowmidnight-runtime/evidence/i1903qe-totems/wave/verify.txt
+next: tools/mplus-run/mplus-run report /home/accoleon/wowmidnight-runtime/evidence/i1903qe-totems/wave/bots-events.sqlite.zst --dungeon den-of-nalorakk --out /home/accoleon/wowmidnight-runtime/evidence/i1903qe-totems/wave/report

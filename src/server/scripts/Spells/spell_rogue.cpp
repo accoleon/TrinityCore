@@ -2486,7 +2486,7 @@ namespace RogueSubtlety
 
     // Nimble Flurry 441367: with Flawless Form up an auto attack, Unseen Blade and Coup de Grace, its repeat by a Shadow Clone included,
     // also strike up to EFFECT_1 enemies near the target for EFFECT_2 percent, more by Shadow Blades' EFFECT_0 percent. The copy meets
-    // each enemy's own armor and Fazed.
+    // each enemy's own armor and Fazed, and passes one that area damage does not reach.
     static void SpreadNimbleFlurry(Unit* caster, Unit* victim, SpellInfo const* source, uint32 schoolMask, WeaponAttackType attackType, uint32 damage)
     {
         Aura const* talent = caster->GetAura(NimbleFlurryTalent);
@@ -2506,7 +2506,8 @@ namespace RogueSubtlety
         Cell::VisitAllObjects(victim, searcher, NimbleFlurryRange);
         targets.remove_if([caster, victim](Unit* unit)
         {
-            return unit == victim || !unit->IsInCombat() || !caster->IsValidAttackTarget(unit) || !caster->IsWithinLOSInMap(unit) || unit->IsTotem() || unit->IsCritter();
+            return unit == victim || !unit->IsInCombat() || !caster->IsValidAttackTarget(unit) || !caster->IsWithinLOSInMap(unit) || unit->IsTotem() || unit->IsCritter()
+                || unit->GetSpellOtherImmunityMask().HasFlag(SpellOtherImmunity::AoETarget);
         });
         if (std::size_t const limit = talent->GetEffect(EFFECT_1)->GetAmountAsInt(); targets.size() > limit)
             Trinity::Containers::RandomResize(targets, limit);

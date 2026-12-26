@@ -164,8 +164,15 @@ public:
     bool Escorting() const { return _escorting; }
     /// Whether the last tick's movement was the walk to the creature its target order names (`UpdateOrderedWalk`).
     bool StrikeWalking() const { return _strikeWalking; }
-    /// The living kill-first creature whose repeated cast lowers maximum health that this bot's accepted focus order names; else null.
+    /// The living kill-first creature whose repeated cast lowers maximum health, or that strikes the whole party for as long as it lives
+    /// (`BurnsParty`), that this bot's accepted focus order names; else null.
     Creature* OrderedWeakener() const;
+    /// Whether the party's area damage strikes \a creature, or one of the entry \a summoned: false for one immune to it.
+    static bool AreaReaches(Creature const* creature);
+    static bool AreaReaches(uint32 summoned);
+    /// The damage a second \a creature, one the guide has killed first, deals to the members beside the tank together, wherever they stand
+    /// (`BotGatherCapacity::TankIncoming`); 0: none is known, or its harm is a cast that lowers maximum health.
+    static double BurnsParty(Creature const* creature);
     /// The living summoner (`IsEarlySummoner`) that this bot's accepted focus order names; else null.
     Creature* OrderedSummoner() const;
     /// The interval the non-combat layers of `UpdateAI` run on (`Bot.AI.SlowLayerIntervalMs`, 0: every tick).
@@ -1237,8 +1244,9 @@ private:
     /// already in.
     /// \a leashed false: whatever its distance from the party.
     /// A kill-first creature the party fights whose repeated cast lowers maximum health is kept as far as that cast reaches
-    /// (`BotPriorityEnemy::LeashYd`).
+    /// (`BotPriorityEnemy::LeashYd`), and one that strikes the whole party (`BurnsParty`) for BURNER_LEASH_YD.
     bool IsAssistTargetInReach(Unit* target, bool leashed = true, bool setAside = false);
+    static constexpr float BURNER_LEASH_YD = 60.0f;
     /// The reach of the cast \a creature repeats that lowers the maximum health of the players round it; 0: it has none.
     static float MaxHealthCastYd(Creature const* creature);
     /// Whether this bot holds the ranged healer posture and `target` stands beyond its rotation's damage spell range

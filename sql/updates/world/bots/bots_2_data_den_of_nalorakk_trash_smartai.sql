@@ -3,7 +3,8 @@
 -- Starvation Effigy 245567 (SummonProperties 4873: Faction 0, no UseSummonerFaction) and Volatile Totem 272074 keep their
 -- template faction 35 when summoned (TempSummon::InitStats), so Insatiable Hunger 1238801 / Volatile Flames 1309931
 -- (UNIT_SRC_AREA_ENEMY) find no enemy and players cannot attack them. Magma Totem 248666 needs no change: SummonProperties
--- 5066 has UseSummonerFaction, so it takes the Ruthless Totemcaller's faction 16.
+-- 5066 has UseSummonerFaction, so it takes the Ruthless Totemcaller's faction 16. Area damage does not reach a Magma Totem
+-- (creature_immunities 1771, Immune to AoE): in the Mythic+ logs the area abilities that strike the creatures around one never strike it.
 -- Mother's Wrath 1238053 (effects 0-2, UNIT_DEST_AREA_ENTRY) and Bestial Wrath 1246860 (effect 1) pick their area targets by creature entry.
 
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=13 AND (`SourceGroup`, `SourceEntry`) IN ((2, 1246860), (7, 1238053));
@@ -14,7 +15,7 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry
 UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry` IN (241809, 241814, 241816, 245139, 245145);
 UPDATE `creature_template` SET `AIName`='SmartAI', `CreatureImmunitiesId`=-172 WHERE `entry`=245146;
 UPDATE `creature_template` SET `faction`=16, `AIName`='SmartAI', `CreatureImmunitiesId`=-172 WHERE `entry`=245567;
-UPDATE `creature_template` SET `faction`=35, `AIName`='SmartAI' WHERE `entry`=248666;
+UPDATE `creature_template` SET `faction`=35, `AIName`='SmartAI', `CreatureImmunitiesId`=1771 WHERE `entry`=248666;
 
 DELETE FROM `smart_scripts` WHERE `entryorguid`=241809 AND `source_type`=0;
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `action_type`, `action_param1`, `action_param2`, `target_type`, `comment`) VALUES

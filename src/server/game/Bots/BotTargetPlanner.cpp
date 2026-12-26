@@ -340,6 +340,128 @@ namespace BotTargetPlan
             < CastHarmPct(enemy, waitSec + std::min(walkSec, config.StackWalkSec) + killSec);
     }
 
+    double BurnCost(std::vector<Burner> const& burners, std::vector<BurnHand> const& hands, std::vector<int> const& on, Config const& config)
+    {
+        std::size_t const count = burners.size();
+        double const longestSec = double(config.AwayWaitSec);
+        // When each hand is free again, and the burner it stands at then.
+        std::vector<double> freeSec(hands.size(), 0.0);
+        std::vector<int> at(on);
+        std::vector<double> deadSec(count, -1.0);
+        double cost = 0.0;
+        for (std::size_t b = 0; b < count; ++b)
+        {
+            // The hands on it in the order they arrive: it dies once their damage since then and the area damage reach its health.
+            std::vector<std::pair<double, double>> strikes;
+            for (std::size_t h = 0; h < hands.size(); ++h)
+                if (on[h] == int(b))
+                    strikes.emplace_back(double(std::max(0.0f, hands[h].WalkSec[b])) + (hands[h].On == int(b) ? 0.0 : double(config.ShareReactSec)), hands[h].PerSec);
+            if (strikes.empty())
+                continue;
+            std::sort(strikes.begin(), strikes.end());
+            double left = burners[b].Health, perSec = burners[b].AreaPerSec, sec = 0.0;
+            for (auto const& [arriveSec, rate] : strikes)
+            {
+                if (left <= perSec * (arriveSec - sec))
+                    break;
+                left -= perSec * (arriveSec - sec);
+                sec = arriveSec;
+                perSec += rate;
+            }
+            deadSec[b] = std::min(longestSec, perSec > 0.0 ? sec + left / perSec : longestSec);
+            for (std::size_t h = 0; h < hands.size(); ++h)
+                if (on[h] == int(b))
+                    freeSec[h] = deadSec[b];
+        }
+        // Those nobody was sent to, each by the hand that has one dead first, unless the area damage is sooner.
+        for (;;)
+        {
+            int next = -1, by = -1;
+            double nextSec = 0.0;
+            for (std::size_t b = 0; b < count; ++b)
+            {
+                if (deadSec[b] >= 0.0)
+                    continue;
+                double sec = burners[b].AreaPerSec > 0.0 ? std::min(longestSec, burners[b].Health / burners[b].AreaPerSec) : longestSec;
+                int hand = -1;
+                for (std::size_t h = 0; h < hands.size(); ++h)
+                {
+                    if (at[h] < 0 || hands[h].WalkSec[b] < 0.0f || hands[h].PerSec <= 0.0)
+                        continue;
+                    Burner const& from = burners[std::size_t(at[h])];
+                    double const walkSec = hands[h].WalkSec[b] <= 0.0f ? 0.0 : double(std::hypot(burners[b].X - from.X, burners[b].Y - from.Y) / config.RunYdPerSec);
+                    double const done = freeSec[h] + walkSec + double(config.ShareReactSec) + burners[b].Health / hands[h].PerSec;
+                    if (done < sec)
+                    {
+                        sec = done;
+                        hand = int(h);
+                    }
+                }
+                if (next < 0 || sec < nextSec)
+                {
+                    next = int(b);
+                    nextSec = sec;
+                    by = hand;
+                }
+            }
+            if (next < 0)
+                break;
+            deadSec[std::size_t(next)] = nextSec;
+            if (by >= 0)
+            {
+                freeSec[std::size_t(by)] = nextSec;
+                at[std::size_t(by)] = next;
+            }
+        }
+        for (std::size_t b = 0; b < count; ++b)
+            cost += burners[b].BurnPctPerSec * deadSec[b];
+        for (std::size_t h = 0; h < hands.size(); ++h)
+            if (on[h] >= 0)
+                cost += hands[h].LossPctPerSec * (freeSec[h] + double(std::max(0.0f, hands[h].WalkSec[std::size_t(on[h])])));
+        return cost;
+    }
+
+    std::vector<int> ShareBurners(std::vector<Burner> const& burners, std::vector<BurnHand> const& hands, Config const& config)
+    {
+        std::vector<int> on;
+        for (BurnHand const& hand : hands)
+            on.push_back(hand.On);
+        if (burners.empty())
+            return on;
+        // The change of one hand that saves the most, until none saves anything.
+        double cost = BurnCost(burners, hands, on, config);
+        for (std::size_t turn = 0; turn < hands.size() * (burners.size() + 1); ++turn)
+        {
+            std::size_t bestHand = hands.size();
+            int bestOn = -1;
+            double bestCost = cost - 1e-6;
+            for (std::size_t h = 0; h < hands.size(); ++h)
+            {
+                if (hands[h].On >= 0 || hands[h].PerSec <= 0.0)
+                    continue;
+                int const before = on[h];
+                for (int b = -1; b < int(burners.size()); ++b)
+                {
+                    if (b == before || (b >= 0 && hands[h].WalkSec[std::size_t(b)] < 0.0f))
+                        continue;
+                    on[h] = b;
+                    if (double const changed = BurnCost(burners, hands, on, config); changed < bestCost)
+                    {
+                        bestCost = changed;
+                        bestHand = h;
+                        bestOn = b;
+                    }
+                }
+                on[h] = before;
+            }
+            if (bestHand == hands.size())
+                break;
+            on[bestHand] = bestOn;
+            cost = bestCost;
+        }
+        return on;
+    }
+
     Watched Lane::Watch(ObjectGuid enemy, uint64 health, uint32 nowMs)
     {
         constexpr uint32 SampleMs = 1000;
@@ -543,7 +665,7 @@ namespace BotTargetPlan
             for (Dealer const* dealer : free)
                 if (Order const* const open = lane.OpenOrderOf(dealer->Bot); open && open->Party == party.Guid && open->Pick.Role == TargetRole::Focus)
                     if (Enemy const* const enemy = party.FindEnemy(open->Target); enemy && party.Trash && enemy->Kind == UnitKind::Priority
-                        && enemy->DueSec > 0.0f && !enemy->NoDamage && enemy->Health && ReachOf(*dealer, enemy->Guid)
+                        && (enemy->DueSec > 0.0f || Burns(*enemy)) && !enemy->NoDamage && enemy->Health && ReachOf(*dealer, enemy->Guid)
                         && !Refused(lane, dealer->Bot, enemy->Guid, now))
                         shared[dealer->Bot] = enemy->Guid;
             float killRate = 0.0f;
@@ -682,6 +804,49 @@ namespace BotTargetPlan
                         shared[first->D->Bot] = enemy.Guid;
                 }
             }
+            // The creatures that strike the whole party for as long as they live, shared out among the dealers no other kill-first creature has.
+            std::vector<Enemy const*> burning;
+            for (Enemy const* enemy : byRank)
+                if (party.Trash && Burns(*enemy) && !enemy->NoDamage && enemy->Health)
+                    burning.push_back(enemy);
+            if (!burning.empty())
+            {
+                std::vector<Burner> burners;
+                for (Enemy const* enemy : burning)
+                    burners.push_back({ double(enemy->Health), double(enemy->AreaPerSec), double(enemy->BurnPctPerSec), enemy->X, enemy->Y });
+                // The rest of the fight: the area damage in a dealer's measured rate fell on these.
+                std::size_t const rest = party.Fighting > burning.size() ? party.Fighting - burning.size() : 0;
+                double largest = 0.0;
+                for (Burner const& burner : burners)
+                    largest = std::max(largest, burner.Health);
+                std::vector<Dealer const*> who;
+                std::vector<BurnHand> hands;
+                for (Dealer const* dealer : free)
+                {
+                    BurnHand hand;
+                    if (auto const share = shared.find(dealer->Bot); share != shared.end())
+                    {
+                        auto const on = std::find_if(burning.begin(), burning.end(), [&](Enemy const* enemy) { return enemy->Guid == share->second; });
+                        if (on == burning.end())
+                            continue;
+                        hand.On = int(on - burning.begin());
+                    }
+                    float const enemies = dealer->FocusEnemies > 0.0f ? dealer->FocusEnemies : config.FocusEnemies;
+                    hand.PerSec = killRate > 0.0f ? double(rateOf(*dealer)) * std::min(double(enemies) / double(std::max<std::size_t>(rest, 1)), 1.0) : largest / double(config.BurnerKillSec);
+                    hand.LossPctPerSec = double(config.FightLossPctPerEnemySec) * double(rest) * (killRate > 0.0f ? double(rateOf(*dealer) / killRate) : 1.0 / double(free.size()));
+                    for (Enemy const* enemy : burning)
+                    {
+                        Reach const* const reach = ReachOf(*dealer, enemy->Guid);
+                        hand.WalkSec.push_back(!reach || Refused(lane, dealer->Bot, enemy->Guid, now) ? -1.0f : reach->WalkToStrikeYd() / config.RunYdPerSec);
+                    }
+                    who.push_back(dealer);
+                    hands.push_back(std::move(hand));
+                }
+                std::vector<int> const on = ShareBurners(burners, hands, config);
+                for (std::size_t i = 0; i < who.size(); ++i)
+                    if (on[i] >= 0)
+                        shared[who[i]->Bot] = burning[std::size_t(on[i])]->Guid;
+            }
             std::size_t const maxGuards = party.Trash && party.HasPriority
                 ? std::max<std::size_t>(1, std::size_t(float(free.size()) * config.MaxGuardShare)) : free.size();
             std::size_t guarding = 0;
@@ -711,9 +876,9 @@ namespace BotTargetPlan
                             continue;
                         Order const* const open = lane.OpenOrderOf(dealer->Bot);
                         int const tier = open && open->Target == caster->Guid && open->Pick.Role == TargetRole::Escort ? 0 : !shared.count(dealer->Bot) ? 1 : 2;
-                        // A creature that weakens the party keeps those sent to it.
+                        // A creature that weakens or burns the party keeps those sent to it.
                         if (auto const share = shared.find(dealer->Bot); share != shared.end())
-                            if (Enemy const* const struck = party.FindEnemy(share->second); struck && Weakens(*struck))
+                            if (Enemy const* const struck = party.FindEnemy(share->second); struck && (Weakens(*struck) || Burns(*struck)))
                                 continue;
                         if (!BotCasterEscort::InterruptServes(tier == 0, dealer->KickLeftMs, uint32(reach->WalkToKickYd() / config.RunYdPerSec * 1000.0f)))
                             continue;
@@ -1005,7 +1170,9 @@ namespace BotTargetPlan
                         return beside;
                 Enemy const* first = nullptr;
                 for (Enemy const* enemy : ranked)
-                    if (share != shared.end() ? enemy->Guid == share->second : enemy->DueSec <= 0.0f && open(*enemy))
+                    // One that burns the party has the dealers `ShareBurners` sent.
+                    if (share != shared.end() ? enemy->Guid == share->second
+                        : enemy->DueSec <= 0.0f && (dealer.Role != MemberRole::Dealer || !Burns(*enemy)) && open(*enemy))
                     {
                         first = enemy;
                         break;

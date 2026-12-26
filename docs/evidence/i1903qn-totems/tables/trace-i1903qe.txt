@@ -1,0 +1,163 @@
+(1798260319291, 'log-24953478')
+172.9 ORDER Drivesayp landed other_order Loa Speaker Nanea#315 focus dmg 1134955
+173.6 ++++ totem #329 at 4989,-4822
+173.6 ++++ totem #330 at 4990,-4873
+173.6 ++++ totem #331 at 4986,-4852
+175.0 ORDER Gardarmayp issued  Volatile Totem#331 focus dmg 0
+175.0 ORDER Gardarmayp landed other_order Loa Speaker Nanea#315 focus dmg 2574185
+175.0 ORDER Moumeayp issued  Volatile Totem#331 focus dmg 0
+175.0 ORDER Moumeayp landed other_order Loa Speaker Nanea#315 focus dmg 4764210
+175.0 ORDER Neldrineimyp issued  Volatile Totem#331 focus dmg 0
+175.0 ORDER Neldrineimyp landed other_order Loa Speaker Nanea#315 focus dmg 2258139
+175.0 ORDER Gardarmayp accepted  Volatile Totem#331 focus dmg 0
+175.0 target.assist Gardarmayp {'what': 'attack', 'aided': 'Drivesayp', 'target': 'Volatile Totem', 'entry': 272074, 'reason': "the controller's focus order 146"}
+175.0 target.assist Gardarmayp {'what': 'drop', 'target': 'Loa Speaker Nanea', 'entry': 244889, 'reason': "it switches to 'Volatile Totem' (entry 272074)"}
+175.0 ORDER Moumeayp accepted  Volatile Totem#331 focus dmg 0
+175.0 target.assist Moumeayp {'what': 'attack', 'aided': 'Drivesayp', 'target': 'Volatile Totem', 'entry': 272074, 'reason': "the controller's focus order 147"}
+175.0 target.assist Moumeayp {'what': 'drop', 'target': 'Loa Speaker Nanea', 'entry': 244889, 'reason': "it switches to 'Volatile Totem' (entry 272074)"}
+175.0 target.reach Gardarmayp {'target': 'Loa Speaker Nanea', 'entry': 244889, 'victim': 'Volatile Totem', 'victim_entry': 272074, 'victim_yd': 20.125083923339844, 'in_reach': 1, 'hazard_escape': False}
+175.0 target.reach Moumeayp {'target': 'Loa Speaker Nanea', 'entry': 244889, 'victim': 'Volatile Totem', 'victim_entry': 272074, 'victim_yd': 20.13967514038086, 'in_reach': 1, 'hazard_escape': False}
+175.0 ORDER Neldrineimyp accepted  Volatile Totem#331 focus dmg 0
+175.0 target.assist Neldrineimyp {'what': 'attack', 'aided': 'Drivesayp', 'target': 'Volatile Totem', 'entry': 272074, 'reason': "the controller's focus order 148"}
+175.0 target.assist Neldrineimyp {'what': 'drop', 'target': 'Loa Speaker Nanea', 'entry': 244889, 'reason': "it switches to 'Volatile Totem' (entry 272074)"}
+175.2 target.reach Neldrineimyp {'target': 'Loa Speaker Nanea', 'entry': 244889, 'victim': 'Volatile Totem', 'victim_entry': 272074, 'victim_yd': 14.125198364257812, 'in_reach': 1, 'hazard_escape': False}
+175.5 ORDER Gardarmayp fired  Volatile Totem#331 focus dmg 36225
+175.5 ORDER Gardarmayp issued  Loa Speaker Nanea#315 focus dmg 0
+175.5 ORDER Gardarmayp landed other_order Volatile Totem#331 focus dmg 36225
+175.5 ORDER Moumeayp issued  Loa Speaker Nanea#315 focus dmg 0
+175.5 ORDER Moumeayp missed no_outcome Volatile Totem#331 focus dmg 0
+175.5 ORDER Neldrineimyp issued  Loa Speaker Nanea#315 focus dmg 0
+175.5 ORDER Neldrineimyp missed no_outcome Volatile Totem#331 focus dmg 0
+175.5 ORDER Gardarmayp accepted  Loa Speaker Nanea#315 focus dmg 0
+175.5 target.assist Gardarmayp {'what': 'attack', 'aided': 'Drivesayp', 'target': 'Loa Speaker Nanea', 'entry': 244889, 'reason': "the controller's focus order 150"}
+175.5 target.assist Gardarmayp {'what': 'drop', 'target': 'Volatile Totem', 'entry': 272074, 'reason': "it switches to 'Loa Speaker Nanea' (entry 244889)"}
+175.5 ORDER Moumeayp accepted  Loa Speaker Nanea#315 focus dmg 0
+175.5 ORDER Neldrineimyp accepted  Loa Speaker Nanea#315 focus dmg 0
+175.5 target.assist Moumeayp {'what': 'attack', 'aided': 'Drivesayp', 'target': 'Loa Speaker Nanea', 'entry': 244889, 'reason': "the controller's focus order 151"}
+175.5 target.assist Moumeayp {'what': 'drop', 'target': 'Volatile Totem', 'entry': 272074, 'reason': "it switches to 'Loa Speaker Nanea' (entry 244889)"}
+175.5 target.assist Neldrineimyp {'what': 'attack', 'aided': 'Drivesayp', 'target': 'Loa Speaker Nanea', 'entry': 244889, 'reason': "the controller's focus order 152"}
+175.5 target.assist Neldrineimyp {'what': 'drop', 'target': 'Volatile Totem', 'entry': 272074, 'reason': "it switches to 'Loa Speaker Nanea' (entry 244889)"}
+176.0 ORDER Moumeayp fired  Loa Speaker Nanea#315 focus dmg 149311
+176.0 ORDER Neldrineimyp fired  Loa Speaker Nanea#315 focus dmg 353
+176.5 ORDER Gardarmayp fired  Loa Speaker Nanea#315 focus dmg 11854
+176.5 ORDER Gardarmayp issued  Volatile Totem#331 focus dmg 0
+176.5 ORDER Gardarmayp landed other_order Loa Speaker Nanea#315 focus dmg 11854
+176.5 ORDER Moumeayp issued  Volatile Totem#331 focus dmg 0
+176.5 ORDER Moumeayp landed other_order Loa Speaker Nanea#315 focus dmg 153771
+176.5 ORDER Neldrineimyp issued  Volatile Totem#331 focus dmg 0
+176.5 ORDER Neldrineimyp landed other_order Loa Speaker Nanea#315 focus dmg 10851
+176.5 ORDER Gardarmayp accepted  Volatile Totem#331 focus dmg 0
+176.5 target.assist Gardarmayp {'what': 'attack', 'aided': 'Drivesayp', 'target': 'Volatile Totem', 'entry': 272074, 'reason': "the controller's focus order 156"}
+176.5 target.assist Gardarmayp {'what': 'drop', 'target': 'Loa Speaker Nanea', 'entry': 244889, 'reason': "it switches to 'Volatile Totem' (entry 272074)"}
+176.5 ORDER Moumeayp accepted  Volatile Totem#331 focus dmg 0
+176.5 ORDER Neldrineimyp accepted  Volatile Totem#331 focus dmg 0
+176.5 target.assist Moumeayp {'what': 'attack', 'aided': 'Drivesayp', 'target': 'Volatile Totem', 'entry': 272074, 'reason': "the controller's focus order 157"}
+176.5 target.assist Moumeayp {'what': 'drop', 'target': 'Loa Speaker Nanea', 'entry': 244889, 'reason': "it switches to 'Volatile Totem' (entry 272074)"}
+176.5 target.assist Neldrineimyp {'what': 'attack', 'aided': 'Drivesayp', 'target': 'Volatile Totem', 'entry': 272074, 'reason': "the controller's focus order 158"}
+176.5 target.assist Neldrineimyp {'what': 'drop', 'target': 'Loa Speaker Nanea', 'entry': 244889, 'reason': "it switches to 'Volatile Totem' (entry 272074)"}
+177.0 ORDER Gardarmayp fired  Volatile Totem#331 focus dmg 3228
+177.5 ORDER Moumeayp fired  Volatile Totem#331 focus dmg 171252
+177.6 ---- totem #331 last seen
+177.8 ORDER Neldrineimyp refused target_dead Volatile Totem#331 focus dmg 0
+177.8 target.assist Moumeayp {'what': 'attack', 'aided': 'Drivesayp', 'target': 'Loa Speaker Nanea', 'entry': 244889, 'reason': 'the next of its strike order'}
+177.8 target.assist Moumeayp {'what': 'drop', 'target': 'Volatile Totem', 'entry': 272074, 'reason': 'it died'}
+177.8 target.assist Neldrineimyp {'what': 'attack', 'aided': 'Drivesayp', 'target': 'Loa Speaker Nanea', 'entry': 244889, 'reason': 'pack_most_health'}
+177.8 target.assist Neldrineimyp {'what': 'drop', 'target': 'Volatile Totem', 'entry': 272074, 'reason': 'it died'}
+177.8 target.assist Gardarmayp {'what': 'attack', 'aided': 'Drivesayp', 'target': 'Loa Speaker Nanea', 'entry': 244889, 'reason': 'the next of its strike order'}
+177.8 target.assist Gardarmayp {'what': 'drop', 'target': 'Volatile Totem', 'entry': 272074, 'reason': 'it died'}
+178.0 ORDER Gardarmayp issued  Loa Speaker Nanea#315 focus dmg 0
+178.0 ORDER Gardarmayp landed target_gone Volatile Totem#331 focus dmg 47096
+178.0 ORDER Moumeayp issued  Loa Speaker Nanea#315 focus dmg 0
+178.0 ORDER Moumeayp landed target_gone Volatile Totem#331 focus dmg 267592
+178.0 ORDER Neldrineimyp issued  Loa Speaker Nanea#315 focus dmg 0
+178.0 ORDER Gardarmayp accepted  Loa Speaker Nanea#315 focus dmg 0
+178.0 ORDER Moumeayp accepted  Loa Speaker Nanea#315 focus dmg 0
+178.0 ORDER Neldrineimyp accepted  Loa Speaker Nanea#315 focus dmg 0
+178.5 ORDER Gardarmayp fired  Loa Speaker Nanea#315 focus dmg 353
+178.5 ORDER Moumeayp fired  Loa Speaker Nanea#315 focus dmg 119517
+178.5 ORDER Neldrineimyp fired  Loa Speaker Nanea#315 focus dmg 4593
+197.2 ORDER Gardarmayp issued  Volatile Totem#330 focus dmg 0
+197.2 ORDER Gardarmayp landed other_order Loa Speaker Nanea#315 focus dmg 5473118
+197.2 ORDER Moumeayp issued  Volatile Totem#330 focus dmg 0
+197.2 ORDER Moumeayp landed other_order Loa Speaker Nanea#315 focus dmg 2243640
+197.2 ORDER Neldrineimyp issued  Volatile Totem#330 focus dmg 0
+197.2 ORDER Neldrineimyp landed other_order Loa Speaker Nanea#315 focus dmg 2093292
+197.2 ORDER Gardarmayp accepted  Volatile Totem#330 focus dmg 0
+197.2 target.assist Gardarmayp {'what': 'attack', 'aided': 'Drivesayp', 'target': 'Volatile Totem', 'entry': 272074, 'reason': "the controller's focus order 190"}
+197.2 target.assist Gardarmayp {'what': 'drop', 'target': 'Loa Speaker Nanea', 'entry': 244889, 'reason': "it switches to 'Volatile Totem' (entry 272074)"}
+197.2 target.reach Gardarmayp {'target': 'Loa Speaker Nanea', 'entry': 244889, 'victim': 'Volatile Totem', 'victim_entry': 272074, 'victim_yd': 25.107770919799805, 'in_reach': 1, 'hazard_escape': False}
+197.2 ORDER Moumeayp accepted  Volatile Totem#330 focus dmg 0
+197.2 ORDER Neldrineimyp accepted  Volatile Totem#330 focus dmg 0
+197.2 target.assist Neldrineimyp {'what': 'attack', 'aided': 'Drivesayp', 'target': 'Volatile Totem', 'entry': 272074, 'reason': "the controller's focus order 192"}
+197.2 target.assist Neldrineimyp {'what': 'drop', 'target': 'Loa Speaker Nanea', 'entry': 244889, 'reason': "it switches to 'Volatile Totem' (entry 272074)"}
+197.4 target.reach Neldrineimyp {'target': 'Loa Speaker Nanea', 'entry': 244889, 'victim': 'Volatile Totem', 'victim_entry': 272074, 'victim_yd': 22.33094596862793, 'in_reach': 1, 'hazard_escape': False}
+197.5 ---- totem #330 last seen
+197.7 ORDER Gardarmayp fired  Volatile Totem#330 focus dmg 323568
+197.9 target.assist Moumeayp {'what': 'attack', 'aided': 'Drivesayp', 'target': 'Volatile Totem', 'entry': 272074, 'reason': "the controller's focus order 191"}
+197.9 target.assist Moumeayp {'what': 'drop', 'target': 'Loa Speaker Nanea', 'entry': 244889, 'reason': "it switches to 'Volatile Totem' (entry 272074)"}
+198.3 target.reach Moumeayp {'target': 'Loa Speaker Nanea', 'entry': 244889, 'victim': 'Volatile Totem', 'victim_entry': 272074, 'victim_yd': 27.06071662902832, 'in_reach': 1, 'hazard_escape': False}
+198.4 ORDER Moumeayp refused target_dead Volatile Totem#330 focus dmg 0
+198.4 ORDER Neldrineimyp refused target_dead Volatile Totem#330 focus dmg 0
+198.4 target.assist Moumeayp {'what': 'attack', 'aided': 'Drivesayp', 'target': 'Loa Speaker Nanea', 'entry': 244889, 'reason': "it carries the party's Skull mark"}
+198.4 target.assist Moumeayp {'what': 'drop', 'target': 'Volatile Totem', 'entry': 272074, 'reason': 'it died'}
+198.4 target.assist Neldrineimyp {'what': 'attack', 'aided': 'Drivesayp', 'target': 'Loa Speaker Nanea', 'entry': 244889, 'reason': "it carries the party's Skull mark"}
+198.4 target.assist Neldrineimyp {'what': 'drop', 'target': 'Volatile Totem', 'entry': 272074, 'reason': 'it died'}
+198.4 target.assist Gardarmayp {'what': 'attack', 'aided': 'Drivesayp', 'target': 'Loa Speaker Nanea', 'entry': 244889, 'reason': "it carries the party's Skull mark"}
+198.4 target.assist Gardarmayp {'what': 'drop', 'target': 'Volatile Totem', 'entry': 272074, 'reason': 'it died'}
+198.7 ORDER Gardarmayp landed target_gone Volatile Totem#330 focus dmg 371033
+199.2 ORDER Gardarmayp issued  Loa Speaker Nanea#315 focus dmg 0
+199.2 ORDER Moumeayp issued  Loa Speaker Nanea#315 focus dmg 0
+199.2 ORDER Neldrineimyp issued  Loa Speaker Nanea#315 focus dmg 0
+199.2 ORDER Gardarmayp accepted  Loa Speaker Nanea#315 focus dmg 0
+199.2 ORDER Moumeayp accepted  Loa Speaker Nanea#315 focus dmg 0
+199.2 ORDER Neldrineimyp accepted  Loa Speaker Nanea#315 focus dmg 0
+199.7 ORDER Moumeayp fired  Loa Speaker Nanea#315 focus dmg 9373
+200.2 ORDER Gardarmayp fired  Loa Speaker Nanea#315 focus dmg 47796
+200.2 ORDER Neldrineimyp fired  Loa Speaker Nanea#315 focus dmg 271780
+203.2 ORDER Gardarmayp issued  Volatile Totem#334 focus dmg 0
+203.2 ORDER Gardarmayp landed other_order Loa Speaker Nanea#315 focus dmg 544900
+203.2 ORDER Moumeayp issued  Volatile Totem#334 focus dmg 0
+203.2 ORDER Moumeayp landed other_order Loa Speaker Nanea#315 focus dmg 280920
+203.2 ORDER Neldrineimyp issued  Volatile Totem#334 focus dmg 0
+203.2 ORDER Neldrineimyp landed other_order Loa Speaker Nanea#315 focus dmg 768386
+203.2 ORDER Gardarmayp accepted  Volatile Totem#334 focus dmg 0
+203.2 target.assist Gardarmayp {'what': 'attack', 'aided': 'Drivesayp', 'target': 'Volatile Totem', 'entry': 272074, 'reason': "the controller's focus order 200"}
+203.2 target.assist Gardarmayp {'what': 'drop', 'target': 'Loa Speaker Nanea', 'entry': 244889, 'reason': "it switches to 'Volatile Totem' (entry 272074)"}
+203.2 target.reach Gardarmayp {'target': 'Loa Speaker Nanea', 'entry': 244889, 'victim': 'Volatile Totem', 'victim_entry': 272074, 'victim_yd': 12.51529312133789, 'in_reach': 1, 'hazard_escape': False}
+203.2 ORDER Moumeayp accepted  Volatile Totem#334 focus dmg 0
+203.2 target.assist Moumeayp {'what': 'attack', 'aided': 'Drivesayp', 'target': 'Volatile Totem', 'entry': 272074, 'reason': "the controller's focus order 201"}
+203.2 target.assist Moumeayp {'what': 'drop', 'target': 'Loa Speaker Nanea', 'entry': 244889, 'reason': "it switches to 'Volatile Totem' (entry 272074)"}
+203.2 target.reach Moumeayp {'target': 'Loa Speaker Nanea', 'entry': 244889, 'victim': 'Volatile Totem', 'victim_entry': 272074, 'victim_yd': 12.328062057495117, 'in_reach': 1, 'hazard_escape': False}
+203.2 ORDER Neldrineimyp accepted  Volatile Totem#334 focus dmg 0
+203.2 target.assist Neldrineimyp {'what': 'attack', 'aided': 'Drivesayp', 'target': 'Volatile Totem', 'entry': 272074, 'reason': "the controller's focus order 202"}
+203.2 target.assist Neldrineimyp {'what': 'drop', 'target': 'Loa Speaker Nanea', 'entry': 244889, 'reason': "it switches to 'Volatile Totem' (entry 272074)"}
+203.2 target.reach Neldrineimyp {'target': 'Loa Speaker Nanea', 'entry': 244889, 'victim': 'Volatile Totem', 'victim_entry': 272074, 'victim_yd': 12.39814567565918, 'in_reach': 1, 'hazard_escape': False}
+203.5 ++++ totem #333 at 4969,-4829
+203.5 ++++ totem #334 at 4966,-4867
+203.5 ++++ totem #335 at 4986,-4852
+203.7 ORDER Gardarmayp issued  Volatile Totem#335 focus dmg 0
+203.7 ORDER Gardarmayp missed no_outcome Volatile Totem#334 focus dmg 0
+203.7 ORDER Moumeayp issued  Volatile Totem#335 focus dmg 0
+203.7 ORDER Moumeayp missed no_outcome Volatile Totem#334 focus dmg 0
+203.7 ORDER Neldrineimyp issued  Volatile Totem#335 focus dmg 0
+203.7 ORDER Neldrineimyp missed no_outcome Volatile Totem#334 focus dmg 0
+203.8 ORDER Gardarmayp accepted  Volatile Totem#335 focus dmg 0
+203.8 ORDER Moumeayp accepted  Volatile Totem#335 focus dmg 0
+203.8 ORDER Neldrineimyp accepted  Volatile Totem#335 focus dmg 0
+203.8 target.assist Gardarmayp {'what': 'attack', 'aided': 'Drivesayp', 'target': 'Volatile Totem', 'entry': 272074, 'reason': "the controller's focus order 203"}
+203.8 target.assist Gardarmayp {'what': 'drop', 'target': 'Volatile Totem', 'entry': 272074, 'reason': "it switches to 'Volatile Totem' (entry 272074)"}
+203.8 target.assist Moumeayp {'what': 'attack', 'aided': 'Drivesayp', 'target': 'Volatile Totem', 'entry': 272074, 'reason': "the controller's focus order 204"}
+203.8 target.assist Moumeayp {'what': 'drop', 'target': 'Volatile Totem', 'entry': 272074, 'reason': "it switches to 'Volatile Totem' (entry 272074)"}
+203.8 target.assist Neldrineimyp {'what': 'attack', 'aided': 'Drivesayp', 'target': 'Volatile Totem', 'entry': 272074, 'reason': "the controller's focus order 205"}
+203.8 target.assist Neldrineimyp {'what': 'drop', 'target': 'Volatile Totem', 'entry': 272074, 'reason': "it switches to 'Volatile Totem' (entry 272074)"}
+203.8 target.reach Gardarmayp {'target': 'Loa Speaker Nanea', 'entry': 244889, 'victim': 'Volatile Totem', 'victim_entry': 272074, 'victim_yd': 11.387208938598633, 'in_reach': 1, 'hazard_escape': False}
+203.8 target.reach Moumeayp {'target': 'Loa Speaker Nanea', 'entry': 244889, 'victim': 'Volatile Totem', 'victim_entry': 272074, 'victim_yd': 10.781285285949707, 'in_reach': 1, 'hazard_escape': False}
+203.8 target.reach Neldrineimyp {'target': 'Loa Speaker Nanea', 'entry': 244889, 'victim': 'Volatile Totem', 'victim_entry': 272074, 'victim_yd': 11.03142261505127, 'in_reach': 1, 'hazard_escape': False}
+204.2 ORDER Gardarmayp fired  Volatile Totem#335 focus dmg 2279
+205.3 ORDER Moumeayp fired  Volatile Totem#335 focus dmg 65739
+205.3 ORDER Neldrineimyp fired  Volatile Totem#335 focus dmg 16144
+205.6 ---- totem #329 last seen
+205.6 ---- totem #333 last seen
+205.6 ---- totem #334 last seen
+205.6 ---- totem #335 last seen
+205.8 ORDER Gardarmayp landed dead Volatile Totem#335 focus dmg 130631

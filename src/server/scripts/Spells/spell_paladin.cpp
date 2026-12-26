@@ -371,7 +371,7 @@ namespace Paladin1169
     }
 
     // Divine Guidance: the paladin's next Consecration (a hand cast or Righteous Judgment's) spends the 460822 stacks, deals
-    // stacks x <holy> split across the enemies standing in it, and heals up to e2 allies for a share of the undivided damage.
+    // stacks x <holy> split across the enemies standing in it that area damage reaches, and heals up to e2 allies for a share of the undivided damage.
     void ConsumeDivineGuidance(Unit* paladin, WorldObject* center)
     {
         Aura* stacks = paladin->GetAura(SPELL_DIVINE_GUIDANCE_STACKS);
@@ -397,7 +397,8 @@ namespace Paladin1169
             Unit const* Caster; WorldObject const* Center; float Range;
             bool operator()(Unit const* unit) const
             {
-                return unit->IsAlive() && unit->IsWithinDist(Center, Range, true) && Caster->IsValidAttackTarget(unit);
+                return unit->IsAlive() && unit->IsWithinDist(Center, Range, true) && Caster->IsValidAttackTarget(unit)
+                    && !unit->GetSpellOtherImmunityMask().HasFlag(SpellOtherImmunity::AoETarget);
             }
         } check{ paladin, center, 8.0f };
         std::vector<Unit*> enemies;

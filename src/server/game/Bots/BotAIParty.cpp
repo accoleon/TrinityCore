@@ -586,7 +586,7 @@ void BotAI::UpdateInstanceParty()
     // A member that brings a caster into the stack leaves the wait point and the stand for it.
     // The claim is released only by the tick that ends it: a kick's step-in claims the same owner.
     bool const escorting = UpdateCasterEscort();
-    // So does a damage dealer ordered on a kill-first creature that weakens the party from out of its sight or reach.
+    // So does a damage dealer ordered on a kill-first creature that weakens or burns the party from out of its sight or reach.
     bool const strikeWalking = !escorting && UpdateOrderedWalk();
     // And a melee dealer whose own area aura strikes round it, to the thick of the pack; its target rules run on.
     bool const stormWalking = !escorting && !strikeWalking && UpdateStormWalk();
@@ -857,7 +857,8 @@ bool BotAI::IsAssistTargetInReach(Unit* target, bool leashed, bool setAside)
     Creature const* const creature = target->ToCreature();
     if (!fought || !creature || !BotInstanceController::IsKillFirst(me->GetMapId(), creature->GetEntry()))
         return false;
-    return nearestYd <= BotPriorityEnemy::LeashYd(leash, MaxHealthCastYd(creature));
+    // So is one that strikes the whole party wherever it stands.
+    return nearestYd <= BotPriorityEnemy::LeashYd(leash, BurnsParty(creature) > 0.0 ? BURNER_LEASH_YD : MaxHealthCastYd(creature));
 }
 
 bool BotAI::IsPartyFighting(Unit* target)

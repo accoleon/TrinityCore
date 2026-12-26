@@ -2073,3 +2073,118 @@ TEST_CASE("BotTargetPlan: while the pack goes first a dealer has no target it wo
     STATIC_REQUIRE_FALSE(BotTargetPlan::LeavesPack(true, false, false, false, false));
     STATIC_REQUIRE_FALSE(BotTargetPlan::LeavesPack(false, true, false, false, false));
 }
+
+namespace
+{
+    // Three creatures round a boss, a dealer's walk to each in seconds.
+    Burner MakeBurner(float x, float y, double burnPct = 12.0, double areaPerSec = 0.0)
+    {
+        return { 300000.0, areaPerSec, burnPct, x, y };
+    }
+
+    BurnHand MakeHand(std::vector<float> walkSec, int on = -1, double lossPct = 0.1)
+    {
+        return { 150000.0, lossPct, std::move(walkSec), on };
+    }
+}
+
+TEST_CASE("Target planner: creatures that burn the whole party are shared out, each to the nearest dealer", "[bottarget]")
+{
+    Config const config;
+    std::vector<Burner> const burners = { MakeBurner(0.0f, 20.0f), MakeBurner(20.0f, 0.0f), MakeBurner(-20.0f, 0.0f) };
+    CHECK(ShareBurners(burners, { MakeHand({ 3.0f, 0.5f, 4.0f }), MakeHand({ 0.5f, 3.0f, 3.0f }), MakeHand({ 3.0f, 4.0f, 1.0f }) }, config) == std::vector<int>{ 1, 0, 2 });
+    // A ranged dealer that strikes one from its place has it; the melee dealers walk to the others.
+    CHECK(ShareBurners(burners, { MakeHand({ 3.0f, 2.0f, 3.0f }), MakeHand({ 3.0f, 3.0f, 2.0f }), MakeHand({ 0.0f, 0.0f, 0.0f }) }, config) == std::vector<int>{ 1, 2, 0 });
+}
+
+TEST_CASE("Target planner: more dealers go to one burning creature only when that saves the party more than it costs", "[bottarget]")
+{
+    Config const config;
+    std::vector<Burner> const one = { MakeBurner(0.0f, 0.0f) };
+    CHECK(ShareBurners(one, { MakeHand({ 1.0f }), MakeHand({ 1.0f }), MakeHand({ 1.0f }) }, config) == std::vector<int>{ 0, 0, 0 });
+    // A weak burner beside a large pack: the nearest dealer alone.
+    std::vector<Burner> const weak = { MakeBurner(0.0f, 0.0f, 1.0) };
+    CHECK(ShareBurners(weak, { MakeHand({ 2.0f }, -1, 1.0), MakeHand({ 0.0f }, -1, 1.0), MakeHand({ 2.0f }, -1, 1.0) }, config) == std::vector<int>{ -1, 0, -1 });
+    // One the area damage has dead at once is nobody's.
+    CHECK(ShareBurners({ MakeBurner(0.0f, 0.0f, 1.0, 600000.0) }, { MakeHand({ 1.0f }, -1, 1.0) }, config) == std::vector<int>{ -1 });
+}
+
+TEST_CASE("Target planner: a dealer on a burning creature stays until it is dead, one it does not reach gets nobody", "[bottarget]")
+{
+    Config const config;
+    std::vector<Burner> const burners = { MakeBurner(0.0f, 20.0f), MakeBurner(20.0f, 0.0f) };
+    CHECK(ShareBurners(burners, { MakeHand({ 1.0f, 0.0f }, 0), MakeHand({ 3.0f, 1.0f }) }, config) == std::vector<int>{ 0, 1 });
+    // One on its way is joined by a dealer that stands beside the creature and has it dead before the first is there.
+    CHECK(ShareBurners(burners, { MakeHand({ 3.0f, 0.0f }, 0), MakeHand({ 0.0f, 3.0f }) }, config) == std::vector<int>{ 0, 0 });
+    CHECK(ShareBurners(burners, { MakeHand({ -1.0f, -1.0f }), MakeHand({ 0.0f, -1.0f }) }, config) == std::vector<int>{ -1, 0 });
+    // With one dealer the nearer one is first; the other waits for it and counts by when that is.
+    CHECK(ShareBurners(burners, { MakeHand({ 1.0f, 3.0f }) }, config) == std::vector<int>{ 0 });
+    CHECK(BurnCost(burners, { MakeHand({ 1.0f, 3.0f }) }, { 0 }, config) < BurnCost(burners, { MakeHand({ 1.0f, 3.0f }) }, { 1 }, config));
+    CHECK(BurnCost(burners, { MakeHand({ 1.0f, 3.0f }) }, { 0 }, config) < BurnCost(burners, { MakeHand({ 1.0f, 3.0f }) }, { -1 }, config));
+}
+
+TEST_CASE("Target planner: burning creatures far from the tank have their dealers before the priority enemy", "[bottarget]")
+{
+    Fixture f;
+    ObjectGuid const caller = Guid(520), near = Guid(531), far = Guid(532), farther = Guid(533);
+    auto const burning = [&](ObjectGuid guid, float x, float y, bool away)
+    {
+        Enemy enemy = MakeEnemy(guid, 272074, UnitKind::Priority, away ? 6 : 1, 370000);
+        enemy.Away = away;
+        enemy.BurnPctPerSec = 12.0f;
+        enemy.X = x;
+        enemy.Y = y;
+        return enemy;
+    };
+    auto const dealer = [&](uint64 low, float nearYd, float farYd, float fartherYd)
+    {
+        Dealer d = MakeDealer(low, false, 150000.0f, { caller });
+        d.Reaches.push_back({ near, nearYd, nearYd <= 0.0f, -1.0f, nearYd });
+        d.Reaches.push_back({ far, farYd, false, -1.0f, farYd });
+        d.Reaches.push_back({ farther, fartherYd, false, -1.0f, fartherYd });
+        return d;
+    };
+    Snapshot snapshot = Fight({ burning(near, 5.0f, 0.0f, false), burning(far, 25.0f, 0.0f, true), burning(farther, -30.0f, 0.0f, true),
+        MakeEnemy(caller, 244889, UnitKind::Priority, 5, 20000000) }, { dealer(1, 0.0f, 20.0f, 35.0f), dealer(2, 5.0f, 15.0f, 35.0f), dealer(3, 5.0f, 25.0f, 25.0f) });
+    Party& party = snapshot.Parties.front();
+    party.Trash = true;
+    party.HasPriority = true;
+    party.Priority = caller;
+    party.Fighting = 4;
+    std::vector<Order> plan = f.PlanAndCommit(snapshot);
+    CHECK(CountOn(plan, near, BotOrder::TargetRole::Focus) == 1);
+    CHECK(CountOn(plan, far, BotOrder::TargetRole::Focus) == 1);
+    CHECK(CountOn(plan, farther, BotOrder::TargetRole::Focus) == 1);
+    CHECK(CountOn(plan, caller, BotOrder::TargetRole::Focus) == 0);
+    // The tank steps across the line of the stack: nobody is turned round.
+    ObjectGuid const first = f.OpenOf(Guid(2))->Target;
+    party.Enemies[1].Away = false;
+    party.Enemies[1].Rank = 1;
+    snapshot.NowMs += 500;
+    plan = f.PlanAndCommit(snapshot);
+    CHECK(f.OpenOf(Guid(2))->Target == first);
+    CHECK(CountOn(plan, caller, BotOrder::TargetRole::Focus) == 0);
+    // They are dead: back to the priority enemy.
+    party.Enemies.erase(party.Enemies.begin(), party.Enemies.begin() + 3);
+    party.Fighting = 1;
+    snapshot.NowMs += 500;
+    CHECK(CountOn(f.PlanAndCommit(snapshot), caller, BotOrder::TargetRole::Focus) == 3);
+}
+
+TEST_CASE("Target planner: a weak burning creature in a pack takes one dealer, the others keep the priority enemy", "[bottarget]")
+{
+    Fixture f;
+    ObjectGuid const caller = Guid(520), totem = Guid(531);
+    Enemy burning = MakeEnemy(totem, 248666, UnitKind::Priority, 1, 37000);
+    burning.BurnPctPerSec = 1.2f;
+    Snapshot snapshot = Fight({ burning, MakeEnemy(caller, 245144, UnitKind::Priority, 5, 5000000) },
+        { MakeDealer(1, true, 400000.0f, { caller, totem }), MakeDealer(2, false, 400000.0f, { caller, totem }), MakeDealer(3, false, 400000.0f, { caller, totem }) });
+    Party& party = snapshot.Parties.front();
+    party.Trash = true;
+    party.HasPriority = true;
+    party.Priority = caller;
+    party.Fighting = 9;
+    std::vector<Order> const plan = f.PlanAndCommit(snapshot);
+    CHECK(CountOn(plan, totem, BotOrder::TargetRole::Focus) == 1);
+    CHECK(CountOn(plan, caller, BotOrder::TargetRole::Focus) == 2);
+}

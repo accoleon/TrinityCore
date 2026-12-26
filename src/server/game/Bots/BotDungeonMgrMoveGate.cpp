@@ -933,7 +933,7 @@ bool BotDungeonMgr::OpenAllowed(Player* bot, Unit* target, char const* kind)
         return FightsParty(creature, bot->GetGroup()) && (creature->GetVictim() != tank || !creature->CanHaveThreatList()
             || BotStandOpener::Struck(100.0f * creature->GetThreatManager().GetThreat(tank) / float(std::max<uint64>(creature->GetMaxHealth(), 1))));
 
-    // A kill-first creature that weakens the party neither walks nor strikes: the member ordered on it strikes it wherever it stands.
+    // A kill-first creature that weakens or burns the party neither walks nor strikes: the member ordered on it strikes it wherever it stands.
     if (BotAI const* const ai = dynamic_cast<BotAI const*>(bot->GetAI()); ai && ai->OrderedWeakener() == creature && std::strcmp(kind, "pet") != 0)
         return FightsParty(creature, bot->GetGroup());
 

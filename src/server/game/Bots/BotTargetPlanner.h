@@ -60,7 +60,8 @@
 /// is worth the dealer's walk (`WorthWalk`). Beside a stand's priority enemy (`BotPriorityEnemy`) a kill-first creature
 /// whose repeated cast takes health (`Weakens`) gets as many dealers as the area damage that reaches it is short of having it dead before its next
 /// cast ends (`Enemy::DueSec`), or the first cast after it that can be beaten: at most `BotPriorityEnemy::MostTurning`, by `Dealer::Turn`, before any
-/// guard is given. One goes in any case, wherever it stands and whatever the walk costs, when that damage does not have it dead before its next
+/// guard is given. A kill-first creature that strikes the whole party for as long as it lives (`Burns`), a stand or none, is a dealer's by
+/// `ShareBurners`: several at once are shared out, the dealers no burner is worth stay on the other enemies. Of those that weaken one goes in any case, wherever it stands and whatever the walk costs, when that damage does not have it dead before its next
 /// cast, or `BotPriorityEnemy::STACKS_URGENT` casts are on a member. Nobody is sent only while its summoner is about to die and take it along before
 /// that cast ends (`Enemy::GoneSec`), judged anew at every plan. A dealer sent to one strikes it until it is dead or out of its reach. A dealer that
 /// reaches a summoner of such creatures is neither a guard nor a kicker of a caster that stands off.
@@ -125,6 +126,8 @@ namespace BotTargetPlan
         float AreaPerSec = 0.0f;        // the health a creature of the stack loses a second to the party's area damage
         float OwnPerSec = -1.0f;        // the health this one loses a second, the dealers on it included (negative: not measured yet)
         float WatchedSec = 0.0f;        // how long that has been measured
+        float BurnPctPerSec = 0.0f;     // Priority on trash: what its strikes on the whole party take of a member's maximum health a second,
+                                        // percent, while it lives and wherever the members stand (0: it has none)
         bool HurtsParty = false;        // Carried: a cast it repeats damages the whole party
         bool GuardCaster = false;       // Carried: it stands and has casts that heal or crowd-control; Guard: it has such casts
         uint32 Cleave = 0;              // Guard: how many of the enemies fighting the party a dealer striking it reaches with its area damage
@@ -141,6 +144,12 @@ namespace BotTargetPlan
     inline bool Weakens(Enemy const& enemy)
     {
         return enemy.Kind == UnitKind::Priority && !enemy.Prison && enemy.DueSec > 0.0f && enemy.CastLossPct > 0.0f;
+    }
+
+    /// Whether \a enemy is a kill-first creature that strikes the whole party for as long as it lives: `ShareBurners` has the dealers it gets.
+    inline bool Burns(Enemy const& enemy)
+    {
+        return enemy.Kind == UnitKind::Priority && !enemy.Prison && enemy.BurnPctPerSec > 0.0f && enemy.CastLossPct <= 0.0f;
     }
 
     /// The rank of the prison round a member among the priority creatures, whose own rank is \a shared: the tank's before every
@@ -290,6 +299,7 @@ namespace BotTargetPlan
         float FarWalkSec = 2.0f;        // a dealer that walks longer than this to a kill-first creature away from the stack goes only while
         uint32 FarStrikers = 2;         // fewer than this many are on it: one more kills it little sooner and leaves the stack without its area damage
         float AwayWaitSec = 30.0f;      // a kill-first creature the tank does not bring the stack to is struck no sooner than this
+        float BurnerKillSec = 3.0f;     // one dealer has a creature that `Burns` dead in this time while no dealer's damage is measured
         float ShareReactSec = 1.0f;     // a dealer's turn and first strike at a kill-first creature it shares
         float MaxGuardShare = 0.5f;     // of the living dealers, guards beside a priority enemy (one at least)
         float GuardOffPackShare = 0.25f;    // a guard whose area damage would miss this share of the enemies fought stays with them while the
@@ -313,6 +323,30 @@ namespace BotTargetPlan
     /// walk back is saved then. \a partyShare: the share of the party's damage that walks, 1 when every dealer goes.
     bool WorthWalk(Enemy const& enemy, float walkSec, float killSec, float waitSec, float arrivalSec, uint32 fighting, float partyShare,
         bool burst, Config const& config);
+
+    /// A creature that strikes the whole party for as long as it lives (`Burns`), and a damage dealer that may go to it.
+    struct Burner
+    {
+        double Health = 0.0;
+        double AreaPerSec = 0.0;        // what the party's area damage takes from it a second without a dealer on it
+        double BurnPctPerSec = 0.0;     // `Enemy::BurnPctPerSec`
+        float X = 0.0f;
+        float Y = 0.0f;
+    };
+    struct BurnHand
+    {
+        double PerSec = 0.0;                // its damage a second on one enemy
+        double LossPctPerSec = 0.0;         // what a second without its damage on the rest costs a member, percent of its maximum health
+        std::vector<float> WalkSec;         // to each burner, until its strikes reach it (negative: it does not go there)
+        int On = -1;                        // the burner it strikes already: it stays until that one is dead
+    };
+    /// The burner each of \a hands goes to, -1: none. Every second a burner lives costs each member its strikes, every second a dealer is away the
+    /// damage it deals on the rest: the plan with the lowest cost of the two together has the dealers. A burner nobody is sent to is struck by the
+    /// first dealer done with its own, so that few dealers take one each, the nearest one first, and more than one goes where that saves the
+    /// party more than it costs.
+    std::vector<int> ShareBurners(std::vector<Burner> const& burners, std::vector<BurnHand> const& hands, Config const& config);
+    /// The cost of the plan \a on (`ShareBurners`), percent of a member's maximum health.
+    double BurnCost(std::vector<Burner> const& burners, std::vector<BurnHand> const& hands, std::vector<int> const& on, Config const& config);
 
     /// What the strategy choice reads (see `ChooseStrategy`). Percentages are of a member's maximum health.
     /// The raid's health over a projected fight, every quantity a share of a member's maximum health (the raid's mean
