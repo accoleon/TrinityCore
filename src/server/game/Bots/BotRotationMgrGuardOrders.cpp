@@ -485,6 +485,22 @@ bool BotRotationDetail::DiesWithout(Player* member)
     return BotBlowHeal::DiesWithout(Dies(member), member->GetHealthPct(), sBotRotationMgr->AuraLossOf(member).LowestPct, sBotRotationMgr->IsPartyHealer(member) ? HEALER_SPARE_PCT : 0.0f);
 }
 
+bool BotRotationMgr::DiesUnhealed(Player* member)
+{
+    return Dies(member) || BotRotationDetail::FallsNow(member);
+}
+
+bool BotRotationMgr::FallsAtOnce(Player* member) const
+{
+    if (!member->IsAlive() || member->getAttackers().size() < 2 || !member->GetMap()->IsDungeon() || sBotLfgMgr->IsPartyTank(member))
+        return false;
+    BotPickUpRules::Instant instant;
+    for (Unit* const attacker : member->getAttackers())
+        if (attacker->IsAlive() && attacker->GetVictim() == member && !attacker->HasUnitState(UNIT_STATE_CONTROLLED))
+            instant.Add(LooseFactsOf(nullptr, attacker, member));
+    return instant.Fells();
+}
+
 bool BotRotationMgr::GuardSpellHeld(Player* bot, uint32 spell, Player* saved) const
 {
     // Earth Elemental comes at the moments of the plan that names it, not for a death that is near.
@@ -497,6 +513,9 @@ bool BotRotationMgr::GuardSpellHeld(Player* bot, uint32 spell, Player* saved) co
         return false;
     if (BotBurstOrders::KeptForSoak(bot, spell))
         return !Dies(saved ? saved : bot);
+    // No later use is worth more than a member that the creatures on it fell in one instant.
+    if (FallsAtOnce(saved ? saved : bot))
+        return false;
     // An own defensive goes by what it takes off while it stands, not by the plan's clock.
     if ((!saved || saved == bot) && BotDefensiveOrders::Decides(bot, spell))
         return BotDefensiveOrders::Holds(bot, spell);
@@ -1431,14 +1450,20 @@ Player* BotRotationMgr::AftercarePatient(Player* bot) const
     Group const* const group = bot->GetGroup();
     if (!group || !bot->IsAlive() || bot->IsInCombat() || !bot->GetMap()->IsDungeon() || !IsPartyHealer(bot))
         return nullptr;
+    BotRunRef const run = BotRunRef::OfBot(bot->GetGUID());
+    Player const* const tank = run.Member() && run && !run->Tank.IsEmpty() ? ObjectAccessor::GetPlayer(*bot, run->Tank) : nullptr;
+    bool const tankAhead = tank && tank->IsAlive() && !bot->IsWithinDistInMap(tank, HealRange(bot));
     std::vector<Player*> members;
     std::vector<BotAftercare::Patient> patients;
     for (GroupReference const& reference : group->GetMembers())
         if (Player* const member = reference.GetSource(); member && member->GetMap() == bot->GetMap() && member->IsAlive()
             && bot->IsWithinDistInMap(member, 40.0f) && bot->IsWithinLOSInMap(member))
         {
+            float const lossPct = PeriodicLossPct(member);
+            if (!BotAftercare::Holds(member->GetHealthPct(), lossPct, tankAhead))
+                continue;
             members.push_back(member);
-            patients.push_back({ member->GetHealthPct(), PeriodicLossPct(member) });
+            patients.push_back({ member->GetHealthPct(), lossPct });
         }
     std::optional<std::size_t> const first = BotAftercare::First(patients);
     return first ? members[*first] : nullptr;

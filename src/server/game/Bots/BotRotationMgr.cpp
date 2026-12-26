@@ -3516,6 +3516,9 @@ namespace BotRotationDsl
                 {
                     if (!sBotTimeline->PredictedDefensive())
                         return Value::Num(0);
+                    // The creatures that swing within the next moment take all its health together: no heal comes between, and no order is waited for.
+                    if (sBotRotationMgr->FallsAtOnce(bot))
+                        return Value::Num(1);
                     // The controller timed a defensive to the predicted hit: the rows wait for the order (they answer again
                     // once it is refused, expires or is cancelled).
                     if (sBotRotationMgr->DefensiveOrderHolds(bot))

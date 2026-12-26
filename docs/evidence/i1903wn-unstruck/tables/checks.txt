@@ -1,0 +1,12 @@
+===============================================================================
+All tests passed (823968 assertions in 1905 test cases)
+
+exit 0
+world files=1121 applied=1121 pending=0 newest=bots_2_data_zuljan_perfected_guillotine_venomfang.sql
+characters files=138 applied=138 pending=0 newest=bots_2_data_travel_midnight.sql
+auth files=44 applied=44 pending=0 newest=bots_2_data_wth_command.sql
+hotfixes files=89 applied=89 pending=0 newest=bots_2_data_zulaman_ani_talk_durations.sql
+verdict: ok
+tidy gate --base 4c89abbc9bc --tip dab510992a9:
+tidy: 7 of 7 TU(s) compared in 456 s, 1 checked at the base: 0 new, 11 existing, 0 suppressed
+exit 0

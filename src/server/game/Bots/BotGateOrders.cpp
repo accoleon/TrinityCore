@@ -492,7 +492,17 @@ void BotGateOrders::Plan(BotInstanceController& controller, InstanceMap* map)
             if (Run const* const run = controller.FindRun(order.Party); run && run->Gates.WalkFight
                 && (loss == BotGateRules::Loss::Fighting || loss == BotGateRules::Loss::Beset))
                 PartyOf(controller, *run).BrokenOff.insert(order.Gate.SpawnKey);
-            if (loss != BotGateRules::Loss::None)
+            if (loss == BotGateRules::Loss::None && BotOrder::IsUnfired(order.State) && order.Bot != controller.FindRun(order.Party)->Tank
+                && member->GetExactDist2d(order.Gate.X, order.Gate.Y) > GATE_ARRIVE_YARDS && NeedsHealerAt(member, order.Gate.X, order.Gate.Y))
+            {
+                board.SetState(order, OrderState::Cancelled, Reason::NeedGone, now);
+                if (BotAI* const ai = dynamic_cast<BotAI*>(member->GetAI()))
+                    ai->ReleaseMove(MoveOwner::Run, "dungeon_gate_errand");
+                Run const& run = *controller.FindRun(order.Party);
+                RunRow("gate", "turned_back", member, run.Group, run.InstanceId).UInt("spawn", order.Gate.SpawnKey & SPAWN_ID_MASK).Str("why", "harmed")
+                    .Real("yd", member->GetExactDist2d(order.Gate.X, order.Gate.Y)).Real("hp_pct", member->GetHealthPct()).Emit();
+            }
+            else if (loss != BotGateRules::Loss::None)
                 board.SetState(order, OrderState::Cancelled, loss == BotGateRules::Loss::Dead ? Reason::Dead
                     : loss == BotGateRules::Loss::Controlled ? Reason::Stunned : Reason::Busy, now);
             else if (getMSTimeDiff(order.Gate.AskedMs, now) > order.Gate.BoundMs)
@@ -859,6 +869,35 @@ bool BotGateOrders::FreeForUse(Run const& run, Player const* member)
         return BotGateRules::HoldsUser(attacker->IsAlive(), creature && creature->IsSessile());
     });
     return BotGateRules::FreeInFight(BotPrepOrders::FightsForErrand(run, member), !run.Carry.Opening.empty() || run.Gates.WalkFight || run.Gates.FightEnds, attacked);
+}
+
+namespace
+{
+    /// The yards from the living healer of \a member's party, another than \a member, to the place, and its reach; nothing with none.
+    std::optional<std::pair<float, float>> HealerTo(Player const* member, float x, float y)
+    {
+        Group const* const group = member->GetGroup();
+        if (!group || sBotRotationMgr->IsPartyHealer(member))
+            return std::nullopt;
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player* const healer = reference.GetSource(); healer && healer->IsInWorld() && healer->IsAlive() && healer->GetMap() == member->GetMap()
+                && sBotRotationMgr->IsPartyHealer(healer))
+                return std::pair(healer->GetExactDist2d(x, y), sBotRotationMgr->HealRange(healer));
+        return std::nullopt;
+    }
+}
+
+bool BotGateOrders::NeedsHealerAt(Player* member, float x, float y)
+{
+    std::optional<std::pair<float, float>> const healer = HealerTo(member, x, y);
+    return healer && healer->first > healer->second && BotGateRules::StaysForHeal(sBotRotationMgr->AuraLossOf(member).LossPct, healer->first, healer->second);
+}
+
+bool BotGateOrders::FitForErrand(Player* member, float x, float y)
+{
+    std::optional<std::pair<float, float>> const healer = HealerTo(member, x, y);
+    return BotGateRules::FitForErrand(member->GetHealthPct(), healer && healer->first > healer->second ? sBotRotationMgr->AuraLossOf(member).LossPct : 0.0f,
+        healer ? healer->first : 0.0f, healer ? healer->second : 0.0f);
 }
 
 BotGateRules::MemberState BotGateOrders::StateOf(BotInstanceController& controller, Run const& run, Player* member)
@@ -1300,6 +1339,9 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
                 && BotGateRules::ClearWay(helper.X, helper.Y, site.X, site.Y, met, roundYd)
                 && (BotGateRules::ClearWay(site.X, site.Y, rallyX, rallyY, met, roundYd)
                     || BotGateRules::ClearWay(site.X, site.Y, puller->GetPositionX(), puller->GetPositionY(), met, roundYd)));
+        for (std::size_t h = 0; h < members.size(); ++h)
+            if (site.Clear[h] && !FitForErrand(members[h], site.X, site.Y))
+                site.Clear[h] = false;
         site.Peace = NeedsPeace(use);
         if (site.Peace)
             for (std::size_t h = 0; h < members.size(); ++h)

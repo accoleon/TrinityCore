@@ -90,8 +90,9 @@ when in_combat and pull_gather == 1 and knows(195292) and enemy_cluster_count(8,
 #    (not while the Dancing Rune Weapon buff 81256 is up: rank III is cast after it ends).
 # Dancing Rune Weapon opens Gift of the San'layn (every Heart Strike a Vampiric Strike): inside an instance it is held for
 # the next boss while its pull comes within the cooldown (`boss_reserve`), so a boss pull opens with it, and on the last creatures of a
-# fight for the next stand (`burst_waits`), unless the bot is in danger.
-when in_combat and knows(49028) and enemies_within(8) >= 1 and (pull_gather != 1 or self_hp_pct <= 40) and ((not boss_reserve(49028) and not burst_waits(49028)) or self_deadly or self_hp_pct <= 40) and ready(49028) -> cast 49028
+# fight for the next stand (`burst_waits`), unless the bot is in danger. A creature about to run into the reach of a ready Blood Boil without a
+# strike goes first: a global cooldown spent as it arrives leaves it to the first heal or area strike of another member.
+when in_combat and knows(49028) and enemies_within(8) >= 1 and (self_deadly or self_hp_pct <= 40 or not ready(50842) or not unstruck_enemy(0, 16)) and (pull_gather != 1 or self_hp_pct <= 40) and ((not boss_reserve(49028) and not burst_waits(49028)) or self_deadly or self_hp_pct <= 40) and ready(49028) -> cast 49028
 # Blood Boil opens the window: each rune weapon puts its own Blood Plague on the creatures it strikes.
 when in_combat and pull_gather != 1 and knows(50842) and self_aura_remaining(434153) >= 8500 and enemies_within(10) >= 1 and ready(50842) -> cast 50842
 # The ghoul stands beside the tank while it draws a gather (`BotPullApproachOrders::PetStays`): it is raised at the stand.

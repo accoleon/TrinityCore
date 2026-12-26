@@ -1,0 +1,10 @@
+a gather              logs     wnq      wi  ratio of wnq to the logs | p against wi, all
+swings healer         0.12    0.04    0.09   0.29 | 0.640, 0.640
+swings dps            0.15    0.07    0.12   0.48 | 0.887, 0.887
+share healer          0.03    0.01    0.03   0.40 | 0.686, 0.686
+share dps             0.03    0.04    0.05   1.24 | 0.924, 0.924
+first healer          0.65    1.96    1.95   3.02 | 1.000, 1.000
+first dps             4.10    6.14    6.09   1.50 | 0.974, 0.974
+turned healer            -    0.64    0.75      - | 0.750, 0.750
+turned dps               -    0.29    0.25      - | 0.834, 0.834
+deaths                0.00    0.25    0.02      - | 0.178, 0.178

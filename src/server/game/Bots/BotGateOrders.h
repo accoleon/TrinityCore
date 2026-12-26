@@ -175,6 +175,10 @@ public:
     static bool HoldsBot(Player const* bot);
     /// Whether \a member is on an errand: the party's walk and its next pull do not wait for it.
     static bool OnErrand(BotInstanceController& controller, BotDungeonMgr::Run const& run, Player const* member);
+    /// Whether harmful effects take the health of \a member at a place out of its healer's reach (`BotGateRules::StaysForHeal`).
+    static bool NeedsHealerAt(Player* member, float x, float y);
+    /// Whether \a member is sent off for a use at the place (`BotGateRules::FitForErrand`).
+    static bool FitForErrand(Player* member, float x, float y);
     /// Whether \a bot attacks \a target by itself: always but on an errand away from the puller (`BotGateRules::AttacksOnErrand`).
     static bool AttackAllowed(Player const* bot, Unit const* target);
     /// The key of the spawn \a member is on an errand to, 0 for none.

@@ -135,6 +135,13 @@ namespace
 
 }
 
+bool BotRotationMgr::BeaconOn(Player const* healer, Unit const* member)
+{
+    // Beacon of Light, Beacon of Faith, Beacon of Virtue, Beacon of the Savior
+    static constexpr std::array<uint32, 4> BEACONS = { 53563, 156910, 200025, 1244893 };
+    return std::ranges::any_of(BEACONS, [&](uint32 beacon) { return member->HasAura(beacon, healer->GetGUID()); });
+}
+
 bool BotRotationMgr::HealsForMore(Player const* bot, uint32 spellId, Unit const* member)
 {
     static constexpr uint32 FLASH_OF_LIGHT = 19750;
@@ -142,13 +149,11 @@ bool BotRotationMgr::HealsForMore(Player const* bot, uint32 spellId, Unit const*
     // the Lightsmith's party rotation alone aims its Flash of Light so
     static constexpr uint32 HOLY_BULWARK = 432459;
     static constexpr uint32 RAID_MEMBERS = 10;
-    // Beacon of Light, Beacon of Faith, Beacon of Virtue, Beacon of the Savior
-    static constexpr std::array<uint32, 4> BEACONS = { 53563, 156910, 200025, 1244893 };
     if (spellId != FLASH_OF_LIGHT || !member || !(bot->HasAura(MOMENT_OF_COMPASSION) || bot->HasSpell(MOMENT_OF_COMPASSION)) || !bot->HasSpell(HOLY_BULWARK))
         return false;
     if (Group const* const group = bot->GetGroup(); group && group->GetMembersCount() >= RAID_MEMBERS)
         return false;
-    return std::ranges::any_of(BEACONS, [&](uint32 beacon) { return member->HasAura(beacon, bot->GetGUID()); });
+    return BeaconOn(bot, member);
 }
 
 BotRotationMgr::HealPick BotRotationMgr::ResolvePartyHealTarget(Player* bot, uint8 healBandPct, uint32 healSpellId) const

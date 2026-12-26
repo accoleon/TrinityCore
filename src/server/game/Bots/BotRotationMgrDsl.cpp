@@ -1410,6 +1410,13 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             noteBlocked("guard_plan", castId, rule.Line);
             continue;
         }
+        // A heal that reaches the tank waits for its first strike on the creatures that run at it.
+        if (!orderedCast && castTarget && castTarget->IsPlayer() && sBotRotationMgr->IsPartyHealer(bot) && SpellHealsOrShields(castInfo)
+            && sBotDungeonMgr->HealWaitsForTank(bot, castTarget->ToPlayer()))
+        {
+            noteBlocked("unstruck_pack", castId, rule.Line);
+            continue;
+        }
         // A heal with a cooldown waits for the strike on the party that is ahead.
         if (planned && !orderedCast && castTarget && bot->GetSpellHistory()->IsReady(castInfo) && HealKept(bot, castInfo, castTarget->ToPlayer()))
         {

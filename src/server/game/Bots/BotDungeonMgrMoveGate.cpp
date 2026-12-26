@@ -692,11 +692,14 @@ namespace
         return 100.0f * creature->GetThreatManager().GetThreat(tank) / float(std::max<uint64>(creature->GetMaxHealth(), 1));
     }
 
-    /// The share of \a bot's health a blow of \a creature takes while it attacks the tank and the tank has not struck it; 0 for any other. A
-    /// boss and a creature of an encounter in progress are left out: their own rules hold the damage dealers.
+    /// The share of \a bot's health a blow of \a creature takes while the tank has not struck it and a strike of \a bot would turn it on \a bot
+    /// (`BotStandOpener::TurnsOnStriker`); 0 for any other. A boss and a creature of an encounter in progress are left out: their own rules hold the
+    /// damage dealers.
     float UnstruckBlowShare(Player* bot, Creature* creature, Player const* tank)
     {
-        if (creature->GetVictim() != tank || !creature->CanHaveThreatList() || BotDungeonDetail::IsEncounterBoss(creature)
+        Player const* const victim = creature->GetVictim() ? creature->GetVictim()->ToPlayer() : nullptr;
+        if (!BotStandOpener::TurnsOnStriker(victim == tank, victim && victim != tank && victim != bot && bot->IsInSameGroupWith(victim),
+                victim && creature->IsWithinMeleeRange(victim)) || !creature->CanHaveThreatList() || BotDungeonDetail::IsEncounterBoss(creature)
             || BotStandOpener::Struck(TankThreatPct(creature, tank)))
             return 0.0f;
         if (InstanceScript const* const script = creature->GetInstanceScript(); script && script->IsEncounterInProgress())
@@ -720,7 +723,7 @@ namespace
     /// `BotStandOpener::LeavesToTank` for \a bot and a creature of the fight.
     bool LeavesToTank(BotInstanceController::Run& run, Player* bot, Creature* creature, Player const* tank)
     {
-        float const share = UnstruckBlowShare(bot, creature, tank);
+        float const share = creature->GetVictim() == tank ? UnstruckBlowShare(bot, creature, tank) : 0.0f;
         if (share < BotStandOpener::HEAVY_BLOW_SHARE)
             return false;
         uint32 const now = getMSTime();
@@ -734,6 +737,55 @@ namespace
                 .Real("tank_threat_pct", threatPct).Emit();
         return leaves;
     }
+
+    /// `BotStandOpener::HealerLeaves` for one creature on the tank: the healer opens on none of a keystone's pack before the tank does.
+    bool HealerLeaves(BotInstanceController::Run& run, Player* bot, Creature* creature, Player const* tank)
+    {
+        if (!run.PullRoute.KeyLevel || !sBotRotationMgr->IsPartyHealer(bot) || creature->GetVictim() != tank)
+            return false;
+        float const share = UnstruckBlowShare(bot, creature, tank);
+        bool fresh = false;
+        return share >= BotStandOpener::HEALER_BLOW_SHARE
+            && BotStandOpener::HealerLeaves(share, getMSTimeDiff(LeftSince(run, creature, getMSTime(), fresh), getMSTime()));
+    }
+}
+
+bool BotDungeonMgr::HealWaitsForTank(Player* healer, Player* on)
+{
+    if (!on || !healer->GetMap()->IsDungeon())
+        return false;
+    BotRunRef const entry = BotRunRef::OfBot(healer->GetGUID());
+    if (!entry.Member() || !entry || entry->MapId != healer->GetMapId() || !entry->PullRoute.KeyLevel || entry->Tank.IsEmpty() || entry->Tank == healer->GetGUID())
+        return false;
+    Run& run = *entry;
+    Player* const tank = ObjectAccessor::GetPlayer(*healer, run.Tank);
+    if (!tank || !tank->IsAlive() || (on != tank && !BotRotationMgr::BeaconOn(healer, tank)))
+        return false;
+    float shares = 0.0f;
+    uint32 creatures = 0;
+    for (Unit* const attacker : tank->getAttackers())
+        if (Creature* const creature = attacker && attacker->IsAlive() ? attacker->ToCreature() : nullptr; creature && creature->GetVictim() == tank)
+            if (float const share = UnstruckBlowShare(healer, creature, tank); share > 0.0f)
+            {
+                shares += share;
+                ++creatures;
+            }
+    if (shares < BotStandOpener::HEAVY_BLOW_SHARE)
+        return false;
+    // A hold not asked for in this time is over: the next creatures are waited for anew.
+    constexpr uint32 ASKED_AGAIN_MS = 3000;
+    uint32 const now = getMSTime();
+    auto& [since, asked] = run.Gates.HealHeldMs[healer->GetGUID()];
+    bool const fresh = !asked || getMSTimeDiff(asked, now) > ASKED_AGAIN_MS;
+    if (fresh)
+        since = now;
+    asked = now ? now : 1;
+    bool const waits = BotStandOpener::HealWaits(shares, std::min(tank->GetHealthPct(), on->GetHealthPct()),
+        BotRotationMgr::DiesUnhealed(tank) || (on != tank && BotRotationMgr::DiesUnhealed(on)), getMSTimeDiff(since, now));
+    if (fresh && waits)
+        BotEvent("Combat", "target", "heal_waits").Bot(healer).Str("target", on->GetName()).Real("hp_pct", on->GetHealthPct()).Real("tank_hp_pct", tank->GetHealthPct())
+            .UInt("unstruck", creatures).Real("blow_shares", shares).Real("tank_yd", healer->GetExactDist2d(tank)).Emit();
+    return waits;
 }
 
 namespace
@@ -852,7 +904,8 @@ bool BotDungeonMgr::AreaOpenAllowed(Player* bot, float x, float y, float z, floa
         hit = creature;
         break;
     }
-    if (!hit && unheldShare >= BotStandOpener::HEAVY_BLOW_SHARE)
+    bool const healerLeaves = leaves && sBotRotationMgr->IsPartyHealer(bot);
+    if (!hit && unheldShare >= (healerLeaves ? BotStandOpener::HEALER_BLOW_SHARE : BotStandOpener::HEAVY_BLOW_SHARE))
     {
         uint32 const now = getMSTime();
         uint32 waitedMs = std::numeric_limits<uint32>::max();
@@ -861,7 +914,7 @@ bool BotDungeonMgr::AreaOpenAllowed(Player* bot, float x, float y, float z, floa
             bool fresh = false;
             waitedMs = std::min(waitedMs, getMSTimeDiff(LeftSince(run, creature, now, fresh), now));
         }
-        if (BotStandOpener::AreaWaits(unheldShare, waitedMs))
+        if (BotStandOpener::AreaWaits(unheldShare, waitedMs) || (healerLeaves && BotStandOpener::HealerLeaves(unheldShare, waitedMs)))
             hit = unheld.front();
     }
     // Ground that lasts lies there still as a patrol comes by: none within reach of the whole walk of one the party does not fight.
@@ -1081,14 +1134,14 @@ bool BotDungeonMgr::OpenAllowed(Player* bot, Unit* target, char const* kind)
         Group* const party = bot->GetGroup();
         float const reach = std::strcmp(kind, "pet") == 0 ? BOT_DUNGEON_CHAIN_PET_YD : BOT_DUNGEON_CHAIN_ASSIST_YD;
         return party && FightsParty(creature, party) && creature->GetExactDist2d(run.Chain.ChainWait) <= reach
-            && !WaitsForTank(run, bot, creature, tank) && !(picks && LeavesToTank(run, bot, creature, tank));
+            && !WaitsForTank(run, bot, creature, tank) && !(picks && LeavesToTank(run, bot, creature, tank)) && !HealerLeaves(run, bot, creature, tank);
     }
 
     Group* const group = bot->GetGroup();
     if (!group)
         return true;
     if (FightsParty(creature, group))
-        return !WaitsForTank(run, bot, creature, tank) && !(picks && LeavesToTank(run, bot, creature, tank));
+        return !WaitsForTank(run, bot, creature, tank) && !(picks && LeavesToTank(run, bot, creature, tank)) && !HealerLeaves(run, bot, creature, tank);
     // A keystone affix's caster (an Orb of Ascendance) is summoned into the party's fight, not a pack to pull.
     if (BotRotationMgr::IsAffixCaster(creature->GetEntry()))
         return true;

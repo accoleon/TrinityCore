@@ -504,7 +504,8 @@ namespace
                 float fetcherYd = 0.0f;
                 for (Player* const member : living)
                 {
-                    if (BotIds::IsRealPlayer(member) || !StandUser(controller, run, member) || !BoonCanUse(boon, member, live))
+                    if (BotIds::IsRealPlayer(member) || !StandUser(controller, run, member) || !BoonCanUse(boon, member, live)
+                        || !BotGateOrders::FitForErrand(member, pick->X, pick->Y))
                         continue;
                     bool const meets = BoonMeets(boon, member, live);
                     float const d = std::hypot(pick->X - member->GetPositionX(), pick->Y - member->GetPositionY());
@@ -766,6 +767,14 @@ void BotBoonOrders::Plan(BotInstanceController& controller, InstanceMap* map)
                 board.SetState(*open, OrderState::Cancelled, Reason::WindowClosed, now);
                 open = nullptr;
             }
+        // So does one that harmful effects take the health of, before a spawn out of the healer's reach.
+        if (open && !open->Boon.FiredMs)
+            if (Player* const user = ObjectAccessor::GetPlayer(map, open->Bot); user && open->Bot != run.Tank
+                && std::hypot(spawn.X - user->GetPositionX(), spawn.Y - user->GetPositionY()) > BOON_ARRIVE_YARDS && BotGateOrders::NeedsHealerAt(user, spawn.X, spawn.Y))
+            {
+                board.SetState(*open, OrderState::Cancelled, Reason::WindowClosed, now);
+                open = nullptr;
+            }
         // At a gather's stand the puller holds the pack where it is: the user walks to the spawn from the stand. A stand's
         // use is ordered before the pack collapses on it; in the fight a member near the spawn that no creature attacks goes on
         // with it, its cast between the hits the timeline has for it. After `STAND_BOON_TRIES` it is ordered again between pulls.
@@ -792,6 +801,7 @@ void BotBoonOrders::Plan(BotInstanceController& controller, InstanceMap* map)
                     run.Gates.BoonPassMissed == spawn.Key))
                     continue;
                 if (BotIds::IsRealPlayer(member) || BotCrossOrders::IsCrossing(member) || !controller.HasMember(member->GetGUID())
+                    || (member->GetGUID() != run.Tank && !BotGateOrders::FitForErrand(member, spawn.X, spawn.Y))
                     || ((atStand || fetch) && !StandUser(controller, run, member)) || (atStand && run.Chain.StandAtMs && !inFight(member))
                     || (!atStand && ((!passing && BotPrepOrders::FightsForErrand(run, member)) || BotGateOrders::OnErrand(controller, run, member))))
                     continue;

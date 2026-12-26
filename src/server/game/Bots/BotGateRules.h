@@ -465,6 +465,21 @@ namespace BotGateRules
     /// (\a healYd): the next pull begins while the errands are walked. A spawn on the party's way it uses when the puller is there.
     constexpr bool ErrandInReach(bool healer, float spawnPullerYd, float healYd) { return !healer || spawnPullerYd <= healYd; }
 
+    /// The health from which a member is sent off for a use.
+    inline constexpr float ERRAND_HEALTH_PCT = 70.0f;
+    /// Harmful effects that take this share of a member's maximum health before they end need the healer.
+    inline constexpr float HARMED_LOSS_PCT = 20.0f;
+
+    /// Whether a member with harmful effects on it (\a lossPct of its maximum health still to come) stays in the healer's reach (\a healYd): not at
+    /// a place \a placeHealerYd from the healer.
+    constexpr bool StaysForHeal(float lossPct, float placeHealerYd, float healYd) { return lossPct >= HARMED_LOSS_PCT && placeHealerYd > healYd; }
+
+    /// Whether a member is sent off for a use at a place \a placeHealerYd from the healer.
+    constexpr bool FitForErrand(float healthPct, float lossPct, float placeHealerYd, float healYd)
+    {
+        return healthPct >= ERRAND_HEALTH_PCT && !StaysForHeal(lossPct, placeHealerYd, healYd);
+    }
+
     /// Whether a use that calls a creature (\a calls) is given now: once the gate \a leads the walk nothing is left to wait for, and
     /// before that when the projected fight with the creature in it \a fits the party. Any other use is given at its own timing.
     constexpr bool CallsNow(bool calls, bool leads, bool fits)

@@ -48,6 +48,27 @@ namespace BotPickUpRules
         return std::max(0.0f, loose.VictimGapYd) / std::max(1.0f, loose.SpeedYdSec);
     }
 
+    /// Creatures that reach their victim within this strike it in one instant.
+    constexpr float INSTANT_SEC = 1.0f;
+
+    /// The creatures on one member as its next instant: each one that swings within `INSTANT_SEC` adds its blow.
+    struct Instant
+    {
+        float Share = 0.0f;
+        unsigned Blows = 0;
+
+        void Add(Loose const& loose)
+        {
+            if (loose.SwingShare <= 0.0f || SwingSec(loose) > INSTANT_SEC)
+                return;
+            Share += loose.SwingShare;
+            ++Blows;
+        }
+
+        /// Whether two blows and more of that instant take all the member's health: no heal comes between them.
+        bool Fells() const { return Blows >= 2 && Share >= 1.0f; }
+    };
+
     /// Whether \a a is taken before \a b: the one about to swing, of those the one that hits heavily, then the healer's, then the nearest.
     inline bool Before(Loose const& a, Loose const& b)
     {

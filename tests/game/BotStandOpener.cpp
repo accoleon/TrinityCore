@@ -175,3 +175,36 @@ TEST_CASE("Stand opener: a boss whose fight has begun is left to the tank's firs
     CHECK_FALSE(WaitsForBossStrike(false, true, 0));
     CHECK_FALSE(WaitsForBossStrike(false, false, BotStandOpener::BOSS_STRIKE_WAIT_MS));
 }
+
+TEST_CASE("Stand opener: a creature on its way to another member turns on the one that strikes it", "[botstandopener]")
+{
+    using BotStandOpener::TurnsOnStriker;
+    CHECK(TurnsOnStriker(true, false, true));
+    CHECK(TurnsOnStriker(true, false, false));
+    CHECK(TurnsOnStriker(false, true, false));
+    // It swings at that member already, or it is on the striker itself.
+    CHECK_FALSE(TurnsOnStriker(false, true, true));
+    CHECK_FALSE(TurnsOnStriker(false, false, false));
+}
+
+TEST_CASE("Stand opener: the healer strikes nothing the tank has not struck", "[botstandopener]")
+{
+    using namespace BotStandOpener;
+    CHECK(HealerLeaves(0.3f, 0));
+    CHECK_FALSE(AreaWaits(0.3f, 0));
+    CHECK_FALSE(HealerLeaves(0.1f, 0));
+    CHECK_FALSE(HealerLeaves(0.3f, ARRIVAL_WAIT_MS));
+}
+
+TEST_CASE("Stand opener: a heal that reaches the tank waits for its first strike", "[botstandopener]")
+{
+    using namespace BotStandOpener;
+    // Two Matriarchs and four Yearlings run at the tank, everyone is well.
+    CHECK(HealWaits(1.6f, 90.0f, false, 0));
+    CHECK(HealWaits(1.6f, HEAL_WAIT_PCT, false, HEAL_WAIT_MS - 1));
+    // One light creature, a hurt member, one that dies, a tank that does not strike.
+    CHECK_FALSE(HealWaits(0.3f, 90.0f, false, 0));
+    CHECK_FALSE(HealWaits(1.6f, 59.0f, false, 0));
+    CHECK_FALSE(HealWaits(1.6f, 90.0f, true, 0));
+    CHECK_FALSE(HealWaits(1.6f, 90.0f, false, HEAL_WAIT_MS));
+}

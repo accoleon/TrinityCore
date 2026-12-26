@@ -1274,6 +1274,12 @@ public:
     /// Whether \a bot's heal \a info, one with a cooldown, is kept for after such a strike (`BotBlowHeal::KeepsForStrike`). Every cast of a heal
     /// asks here, the blow orders' and the rows'. \a on: the member a row heals, which gets it all the same when it dies.
     bool HealKept(Player* bot, SpellInfo const* info, Player* on = nullptr);
+    /// Whether a beacon of \a healer stands on \a member: a share of its heals on others reaches that member.
+    static bool BeaconOn(Player const* healer, Unit const* member);
+    /// Whether \a member dies within seconds, the healing under way counted, or falls.
+    static bool DiesUnhealed(Player* member);
+    /// Whether the creatures on \a member, no tank, take all its health in one instant (`BotPickUpRules::Instant`).
+    bool FallsAtOnce(Player* member) const;
     /// Whether the rotation's own lust rows wait for \a bot's party's lust order (`lust_caster` reads false): the party's
     /// pull plan holds a lust entry not yet spent whose window is open, or a lust order of the party is open.
     bool LustOrderHolds(Player* bot) const;

@@ -159,6 +159,36 @@ namespace BotStandOpener
     {
         return blowShares >= HEAVY_BLOW_SHARE && waitedMs < ARRIVAL_WAIT_MS;
     }
+
+    /// Whether a creature the tank has not struck counts for that sum: it attacks the tank (\a onTank), or it still runs at another member than the
+    /// one that strikes (\a onOther, \a reaches its victim). One that already swings at another member is relieved of it by any damage.
+    constexpr bool TurnsOnStriker(bool onTank, bool onOther, bool reaches)
+    {
+        return onTank || (onOther && !reaches);
+    }
+
+    /// The share of its health in blows from which the healer leaves creatures to the tank's first strike: it strikes for damage alone, and what
+    /// turns on it takes its casts as well.
+    inline constexpr float HEALER_BLOW_SHARE = 0.2f;
+
+    /// Whether the healer's own strike or area waits for creatures on the tank that the tank has not struck (\a blowShares, \a waitedMs as `AreaWaits`).
+    constexpr bool HealerLeaves(float blowShares, uint32 waitedMs)
+    {
+        return blowShares >= HEALER_BLOW_SHARE && waitedMs < ARRIVAL_WAIT_MS;
+    }
+
+    /// How long the healer keeps a heal that reaches the tank back for the tank's first strike on what runs at it, and the health from which the tank
+    /// and the healed member can wait for it.
+    inline constexpr uint32 HEAL_WAIT_MS = 2500;
+    inline constexpr float HEAL_WAIT_PCT = 60.0f;
+
+    /// Whether a heal that reaches the tank waits: every creature that attacks the tank without a strike of it turns on the healer by the heal's
+    /// threat, and a blow of each takes \a blowShares of the healer's health together. \a lowestPct: the lower health of tank and healed member,
+    /// \a falls: one of them dies without the heal.
+    constexpr bool HealWaits(float blowShares, float lowestPct, bool falls, uint32 waitedMs)
+    {
+        return blowShares >= HEAVY_BLOW_SHARE && lowestPct >= HEAL_WAIT_PCT && !falls && waitedMs < HEAL_WAIT_MS;
+    }
 }
 
 #endif // TRINITYCORE_BOT_STAND_OPENER_H

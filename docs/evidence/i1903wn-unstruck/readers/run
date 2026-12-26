@@ -1,0 +1,2 @@
+#!/bin/sh
+VF_WORK=/home/accoleon/wowmidnight-runtime/i1903wn-work exec nice -n 19 uv run -q --offline --with click --with zstandard --with numpy python3 "$@"

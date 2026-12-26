@@ -244,6 +244,9 @@ public:
     /// A member with an area spell also leaves alone, for a time, a heavy hitter on the tank that the tank has not struck.
     bool AreaOpenAllowed(Player* bot, float x, float y, float z, float radius, char const* kind, uint32 spellId, bool log = true,
         Unit* caster = nullptr, Unit* explicitTarget = nullptr, float margin = BotAreaReach::LASTING_MARGIN_YD, float walkYd = 0.0f);
+    /// Whether \a healer keeps a heal on \a on back for the tank's first strike (`BotStandOpener::HealWaits`): the heal reaches the tank of a
+    /// keystone, itself or by the healer's beacon.
+    bool HealWaitsForTank(Player* healer, Player* on);
     /// Whether \a bot may attack \a target with a worn proc that strikes round whatever it strikes (`bot_spell_strike_area` rows whose
     /// spell is the aura itself): false while the strike would reach a creature nobody has pulled, `BotAreaReach::PROC_HOLD_MS` at most
     /// (one that stands is let go, else the member never attacks), `BotAreaReach::PATROL_HOLD_MS` for a patrol that walks by. \a strikes: the attack deals damage. The tank is held only
@@ -901,6 +904,8 @@ private:
             std::map<ObjectGuid, ProcHold> ProcHolds;   // bot-state: owner Run
             /// When a member first left a heavy hitter to the tank's first strike (`BotStandOpener::LeavesToTank`).
             std::map<ObjectGuid, uint32> LeftToTankMs;   // bot-state: owner Run
+            /// Per healer, since when it keeps a heal back for the tank's first strike and when it last asked (`HealWaitsForTank`).
+            std::map<ObjectGuid, std::pair<uint32, uint32>> HealHeldMs;   // bot-state: owner Run
             /// Creatures a member's or a member's pet's spell opened on outside the pack (one
             /// `Group.pull.area_hit` row each, for the run).
             std::set<ObjectGuid> OpenHitSeen;   // bot-state: owner Run

@@ -47,3 +47,13 @@ TEST_CASE("Aftercare: the heal that gives the most a second, not beyond what is 
     CHECK_FALSE(Pick({}, 50.0f, 10.0f));
     CHECK_FALSE(Pick(heals, 0.0f, 0.0f));
 }
+
+TEST_CASE("Aftercare: a healer behind its tank stands for a member in danger only", "[botaftercare]")
+{
+    // At full health under a deadly bleed: healed beside the tank, on the way after it otherwise.
+    CHECK(Holds(100.0f, 162.0f, false));
+    CHECK_FALSE(Holds(100.0f, 162.0f, true));
+    CHECK_FALSE(Holds(BEHIND_PCT, 162.0f, true));
+    CHECK(Holds(59.0f, 162.0f, true));
+    CHECK_FALSE(Holds(59.0f, 0.0f, true));
+}

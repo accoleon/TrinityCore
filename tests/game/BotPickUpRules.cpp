@@ -150,3 +150,21 @@ TEST_CASE("BotPickUpRules: a stop that sends a creature running is none for one 
     CHECK(StopFits(false, true));
     CHECK(StopFits(false, false));
 }
+
+TEST_CASE("Pick-up: blows of one instant fell a member", "[botpickuprules]")
+{
+    auto const at = [](float share, float gapYd) { BotPickUpRules::Loose loose; loose.SwingShare = share; loose.VictimGapYd = gapYd; return loose; };
+    BotPickUpRules::Instant instant;
+    instant.Add(at(0.54f, 0.0f));
+    CHECK_FALSE(instant.Fells());
+    // Half a second away; the third comes two seconds later.
+    instant.Add(at(0.3f, 3.5f));
+    instant.Add(at(0.6f, 14.0f));
+    CHECK_FALSE(instant.Fells());
+    instant.Add(at(0.2f, 0.0f));
+    CHECK(instant.Fells());
+    // One blow alone is the forecast's.
+    BotPickUpRules::Instant alone;
+    alone.Add(at(1.4f, 0.0f));
+    CHECK_FALSE(alone.Fells());
+}

@@ -769,3 +769,17 @@ TEST_CASE("Bots: a member on a gate errand leaves its party's fight alone", "[Bo
     CHECK(BotGateRules::AttacksOnErrand(true, 20.0f, false));
     CHECK(BotGateRules::AttacksOnErrand(false, 60.0f, false));
 }
+
+TEST_CASE("Bots: a member that harmful effects take the health of stays in the healer's reach", "[BotGateRules]")
+{
+    using BotGateRules::FitForErrand;
+    using BotGateRules::StaysForHeal;
+    CHECK(FitForErrand(100.0f, 0.0f, 80.0f, 40.0f));
+    CHECK_FALSE(FitForErrand(69.0f, 0.0f, 10.0f, 40.0f));
+    // A bleed of ten ticks: a spawn beside the healer is used under it, one out of its reach is not.
+    CHECK(FitForErrand(90.0f, 150.0f, 30.0f, 40.0f));
+    CHECK_FALSE(FitForErrand(90.0f, 150.0f, 45.0f, 40.0f));
+    CHECK(StaysForHeal(150.0f, 45.0f, 40.0f));
+    // Its last tick keeps nobody.
+    CHECK_FALSE(StaysForHeal(15.0f, 45.0f, 40.0f));
+}
