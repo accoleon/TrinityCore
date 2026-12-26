@@ -1,0 +1,6 @@
+logs: keys 7 {'cast while another stands': 12, 'on the same member': 1, 'cast within 1.5 s of another caster': 10, 'within 1.5 s, same member': 1, 'auras': 86, 'stand >=3 s': 18, 'stand >=5 s': 11}
+   roles {'dps': '74%', 'healer': '26%'}
+   ticks per standing aura by second: bearer ['1.00', '0.98', '0.94', '1.00', '0.93', '0.92', '0.90', '1.00', '0.88', '1.00'] neighbours ['1.13', '0.96', '0.44', '0.33', '0.13', '0.08', '0.20', '0.25', '0.25', '0.43']
+ours: keys 97 {'cast within 1.5 s of another caster': 136, 'within 1.5 s, same member': 54, 'cast while another stands': 96, 'on the same member': 38, 'auras': 1236, 'stand >=3 s': 179, 'stand >=5 s': 113, 'unmatched': 50}
+   roles {'dps': '73%', 'healer': '27%'}
+   ticks per standing aura by second: bearer ['1.00', '0.88', '0.93', '0.92', '0.91', '0.91', '0.90', '0.84', '0.86', '0.90'] neighbours ['1.90', '0.93', '0.87', '0.88', '0.83', '0.81', '0.73', '0.70', '0.48', '0.55']

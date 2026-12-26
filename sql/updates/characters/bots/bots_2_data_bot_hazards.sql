@@ -24,7 +24,7 @@ INSERT INTO `bot_hazard_creature_reach` (`entry`, `reach`, `still_only`, `from_c
 DELETE FROM `bot_hazard_spell_area` WHERE (`trigger_spell_id`, `trigger_kind`) IN ((1234314, 'ground_hold'), (1239860, 'aura'), (1240280, 'cast'), (1242869, 'aura'), (1242976, 'cast'), (1246986, 'cast_spots'), (1266178, 'ground_hold'), (1285425, 'aura'), (1285453, 'aura'), (1287434, 'aura'), (1296722, 'cast_members'));
 INSERT INTO `bot_hazard_spell_area` (`trigger_spell_id`, `trigger_kind`, `area_spell_id`, `gather_entry`, `area_yd`, `by_centre`, `launch_ms`, `comment`) VALUES
 (1234314, 'ground_hold', 1235841, 0, 0, 0, 0, 'Snowdrift (Fractured Shivercore 244759, The Sentinel of Winter): holds against the storm of Frozen Tempest 1235656'),
-(1239860, 'aura', 1239871, 0, 4, 0, 0, 'Den of Nalorakk, Glacial Revenant: Cryo Surge -> 1239871 round the bearer every second'),
+(1239860, 'aura', 1239871, 0, 4, 1, 0, 'Den of Nalorakk, Glacial Revenant: Cryo Surge -> 1239871 round the bearer every second, by the player\'s centre'),
 (1240280, 'cast', 1240280, 0, 0, 0, 0, 'Den of Nalorakk, Avatar of Determination: Pulverize, 12 yd around the Avatar on completion'),
 (1242869, 'aura', 1242887, 247301, 0, 1, 0, 'Echoing Maul mark (Nalorakk): Echo of Nalorakk + 1242887 at the bearer on expiry'),
 (1242976, 'cast', 1242887, 0, 0, 1, 0, 'Echoing Maul (Echo of Nalorakk 247301): 1242887 around the Echo on completion'),

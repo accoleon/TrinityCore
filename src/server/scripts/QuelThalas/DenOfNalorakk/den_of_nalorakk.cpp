@@ -46,6 +46,7 @@
 #include "TemporarySummon.h"
 #include "ThreatManager.h"
 #include "Vehicle.h"
+#include "cryo_surge_target.h"
 #include "den_of_nalorakk.h"
 #include "earthquake_targets.h"
 #include "enemy_recast.h"
@@ -840,6 +841,8 @@ enum
     SPELL_POISON_SPEAR_MISSILE      = 1247028, // TRIGGER_MISSILE (0.5 s delay, SPELL_ATTR9_MISSILE_SPEED_IS_DELAY_IN_SEC) -> 1247030
     SPELL_POISON_SPEAR_DAMAGE       = 1247030, // UNIT_DEST_AREA_ENEMY, 4 yd
     NPC_GRIZZLED_WARBRINGER_RIDER   = 245148,
+    NPC_GLACIAL_REVENANT            = 241876,
+    STORED_CRYO_SURGE_VICTIM        = 1239860, // the Revenant's SmartScript stored-target list (its previous victim) and counter (that cast's game time, ms)
 };
 }
 
@@ -1004,6 +1007,84 @@ class spell_den_of_nalorakk_cryo_surge : public AuraScript
     void Register() override
     {
         OnEffectPeriodic += AuraEffectPeriodicFn(spell_den_of_nalorakk_cryo_surge::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
+    }
+};
+
+// 1239860 - Cryo Surge (the cast): a random player other than the Revenant's victim, alive, in range and sight, by the weights
+// of cryo_surge_target.h. With no such player the SmartAI pick stands. The pick is logged at DEBUG on scripts.nalorakk.
+class spell_den_of_nalorakk_cryo_surge_pick : public SpellScript
+{
+    void OnPrecast() override
+    {
+        Creature* const revenant = GetCaster()->ToCreature();
+        SmartAI* const smart = revenant ? dynamic_cast<SmartAI*>(revenant->AI()) : nullptr;
+        if (!smart)
+            return;
+
+        uint32 const now = GameTime::GetGameTimeMS();
+        ObjectGuid previous;
+        std::unordered_map<ObjectGuid, uint32> sinceOtherMs;
+        std::list<Creature*> revenants;
+        revenant->GetCreatureListWithEntryInGrid(revenants, NPC_GLACIAL_REVENANT, 150.0f);
+        for (Creature* const one : revenants)
+        {
+            SmartAI* const ai = dynamic_cast<SmartAI*>(one->AI());
+            ObjectVector const* const stored = ai ? ai->GetScript()->GetStoredTargetVector(STORED_CRYO_SURGE_VICTIM, *one) : nullptr;
+            if (!stored || stored->empty())
+                continue;
+            ObjectGuid const victim = stored->front()->GetGUID();
+            if (one == revenant)
+            {
+                previous = victim;
+                continue;
+            }
+            uint32 const sinceMs = now - ai->GetScript()->GetCounterValue(STORED_CRYO_SURGE_VICTIM);
+            auto const [known, added] = sinceOtherMs.try_emplace(victim, sinceMs);
+            if (!added)
+                known->second = std::min(known->second, sinceMs);
+        }
+
+        std::vector<Player*> candidates;
+        std::vector<double> weights;
+        for (MapReference const& ref : revenant->GetMap()->GetPlayers())
+        {
+            Player* const player = ref.GetSource();
+            if (!player || player == revenant->GetVictim() || !player->IsAlive() || !revenant->IsValidAttackTarget(player)
+                || !revenant->IsWithinCombatRange(player, GetSpellInfo()->GetMaxRange(false)) || !revenant->IsWithinLOSInMap(player))
+                continue;
+            auto const other = sinceOtherMs.find(player->GetGUID());
+            candidates.push_back(player);
+            weights.push_back(CryoSurgeTarget::Weight(player->GetGUID() == previous, other != sinceOtherMs.end() ? std::optional<uint32>(other->second) : std::nullopt));
+        }
+
+        Spell* const spell = GetSpell();
+        if (!candidates.empty())
+            spell->m_targets.SetUnitTarget(*Trinity::Containers::SelectRandomWeightedContainerElement(candidates, weights));
+        Unit* const picked = spell->m_targets.GetUnitTarget();
+        if (!picked)
+            return;
+        smart->GetScript()->StoreTargetList({ picked }, STORED_CRYO_SURGE_VICTIM);
+        smart->GetScript()->StoreCounter(STORED_CRYO_SURGE_VICTIM, now, 1);
+        TC_LOG_DEBUG("scripts.nalorakk", "[{}] i{} Glacial Revenant {}: Cryo Surge at {} ({} candidates, {} picked lately)", now, revenant->GetInstanceId(),
+            revenant->GetGUID().ToString(), picked->GetName(), candidates.size(), sinceOtherMs.size());
+    }
+
+    void Register() override { }
+};
+
+// 1239871 - Cryo Surge (the burst round the bearer)
+class spell_den_of_nalorakk_cryo_surge_burst : public SpellScript
+{
+    void FilterTargets(std::list<WorldObject*>& targets)
+    {
+        // The area search adds each member's combat reach to the radius.
+        if (WorldLocation const* const dest = GetExplTargetDest())
+            targets.remove_if([dest](WorldObject const* target) { return !CryoSurgeTarget::Strikes(target->GetExactDist2d(*dest)); });
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_den_of_nalorakk_cryo_surge_burst::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ENEMY);
     }
 };
 
@@ -1661,7 +1742,8 @@ void AddSC_den_of_nalorakk()
     RegisterSpellScript(spell_den_of_nalorakk_bestial_wrath);
     RegisterSpellScript(spell_den_of_nalorakk_glacial_tomb);
     RegisterSpellScript(spell_den_of_nalorakk_glacial_tomb_aura);
-    RegisterSpellScript(spell_den_of_nalorakk_cryo_surge);
+    RegisterSpellAndAuraScriptPair(spell_den_of_nalorakk_cryo_surge_pick, spell_den_of_nalorakk_cryo_surge);
+    RegisterSpellScript(spell_den_of_nalorakk_cryo_surge_burst);
     RegisterSpellScript(spell_den_of_nalorakk_snowdrift);
     RegisterSpellScript(spell_den_of_nalorakk_poison_spear_volley);
     RegisterDenOfNalorakkCreatureAI(npc_den_of_nalorakk_glacial_tomb);

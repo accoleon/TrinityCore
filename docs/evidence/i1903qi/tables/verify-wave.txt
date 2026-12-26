@@ -1,0 +1,100 @@
+---- 21:18:19 set.stage, exit 1
+Dekeivliawa (Druid-Guardian 1): as staged
+Naevlonawa (Priest-Holy 1): 1 differences
+  item 271887: 1 in the bags, not 3
+Zelgeikawa (Warrior-Arms 1): 2 differences
+  item 241288: 1 in the bags, not 3
+  versatility 356, not 94 (limit 7)
+Flarideisawa (Mage-Arcane 1): as staged
+Drabithawa (Rogue-Subtlety 1): as staged
+Dekeivliawb (Druid-Guardian 1): 2 differences
+  item 241308: 3 in the bags, not 5
+  stamina 66120, not 64926
+Naevlonawb (Priest-Holy 1): 1 differences
+  item 271887: 1 in the bags, not 3
+Zelgeikawb (Warrior-Arms 1): 2 differences
+  item 241288: 1 in the bags, not 3
+  versatility 232, not 94 (limit 7)
+Flarideisawb (Mage-Arcane 1): as staged
+Drabithawb (Rogue-Subtlety 1): as staged
+Dekeivliawc (Druid-Guardian 1): as staged
+Naevlonawc (Priest-Holy 1): as staged
+Zelgeikawc (Warrior-Arms 1): as staged
+Flarideisawc (Mage-Arcane 1): as staged
+Drabithawc (Rogue-Subtlety 1): as staged
+Dekeivliawd (Druid-Guardian 1): as staged
+Naevlonawd (Priest-Holy 1): 1 differences
+  item 271887: 1 in the bags, not 3
+Zelgeikawd (Warrior-Arms 1): as staged
+Flarideisawd (Mage-Arcane 1): as staged
+Drabithawd (Rogue-Subtlety 1): as staged
+Thianumawe (Druid-Guardian 1): as staged
+Vloshormawe (Shaman-Restoration 1): as staged
+Shaebraethwe (Warrior-Arms 1): as staged
+Lelflelflowe (Mage-Arcane 1): as staged
+Zorshosortwe (Rogue-Subtlety 1): as staged
+Thianumawf (Druid-Guardian 1): as staged
+Vloshormawf (Shaman-Restoration 1): as staged
+Shaebraethwf (Warrior-Arms 1): as staged
+Lelflelflowf (Mage-Arcane 1): as staged
+Zorshosortwf (Rogue-Subtlety 1): as staged
+Thianumawg (Druid-Guardian 1): as staged
+Vloshormawg (Shaman-Restoration 1): as staged
+Shaebraethwg (Warrior-Arms 1): as staged
+Lelflelflowg (Mage-Arcane 1): as staged
+Zorshosortwg (Rogue-Subtlety 1): as staged
+Zodrelawh: as staged
+Zoaevawh: as staged
+Zolveinawh: as staged
+Zouglorawh: as staged
+Zothouawh: as staged
+Zodrelawi: as staged
+Zoaevawi: as staged
+Zolveinawi: as staged
+Zouglorawi: as staged
+Zothouawi: as staged
+Zodrelawj: as staged
+Zoaevawj: as staged
+Zolveinawj: as staged
+Zouglorawj: as staged
+Zothouawj: as staged
+Drivesawk (Druid-Guardian 1): as staged
+Treidothawk (Paladin-Holy 1): as staged
+Neldrineimwk (Warrior-Arms 1): as staged
+Moumeawk (Shaman-Enhancement 1): as staged
+Gardarmawk (Rogue-Subtlety 1): as staged
+Drivesawl (Druid-Guardian 1): as staged
+Treidothawl (Paladin-Holy 1): as staged
+Neldrineimwl (Warrior-Arms 1): as staged
+Moumeawl (Shaman-Enhancement 1): as staged
+Gardarmawl (Rogue-Subtlety 1): as staged
+not answered: armor (.bots stats does not print it): Dekeivliawa, Naevlonawa, Zelgeikawa, Flarideisawa, Drabithawa, Dekeivliawb, Naevlonawb, Zelgeikawb, Flarideisawb, Drabithawb, Dekeivliawc, Naevlonawc, Zelgeikawc, Flarideisawc, Drabithawc, Dekeivliawd, Naevlonawd, Zelgeikawd, Flarideisawd, Drabithawd, Thianumawe, Vloshormawe, Shaebraethwe, Lelflelflowe, Zorshosortwe, Thianumawf, Vloshormawf, Shaebraethwf, Lelflelflowf, Zorshosortwf, Thianumawg, Vloshormawg, Shaebraethwg, Lelflelflowg, Zorshosortwg, Drivesawk, Treidothawk, Neldrineimwk, Moumeawk, Gardarmawk, Drivesawl, Treidothawl, Neldrineimwl, Moumeawl, Gardarmawl
+not answered: the keystone's level (the key's own events have it): Naevlonawa, Naevlonawb, Naevlonawc, Naevlonawd, Vloshormawe, Vloshormawf, Vloshormawg, Zoaevawh, Zoaevawi, Zoaevawj, Treidothawk, Treidothawl
+not answered: the logged sheet (the stage file has no `# sheet:` line): Zodrelawh, Zoaevawh, Zolveinawh, Zouglorawh, Zothouawh, Zodrelawi, Zoaevawi, Zolveinawi, Zouglorawi, Zothouawi, Zodrelawj, Zoaevawj, Zolveinawj, Zouglorawj, Zothouawj
+not answered: crit, haste, mastery, versatility (no set of buffs meets the logged sheet): Drivesawk, Neldrineimwk, Drivesawl, Neldrineimwl
+54 of 60 bots as staged
+---- 21:19:31 verify-again.stage, exit 1
+Dekeivliawa (Druid-Guardian 1): as staged
+Naevlonawa (Priest-Holy 1): 1 differences
+  item 271887: 1 in the bags, not 3
+Zelgeikawa (Warrior-Arms 1): 1 differences
+  item 241288: 1 in the bags, not 3
+Flarideisawa (Mage-Arcane 1): as staged
+Drabithawa (Rogue-Subtlety 1): as staged
+Dekeivliawb (Druid-Guardian 1): 1 differences
+  item 241308: 3 in the bags, not 5
+Naevlonawb (Priest-Holy 1): 1 differences
+  item 271887: 1 in the bags, not 3
+Zelgeikawb (Warrior-Arms 1): 1 differences
+  item 241288: 1 in the bags, not 3
+Flarideisawb (Mage-Arcane 1): as staged
+Drabithawb (Rogue-Subtlety 1): as staged
+Dekeivliawd (Druid-Guardian 1): as staged
+Naevlonawd (Priest-Holy 1): 1 differences
+  item 271887: 1 in the bags, not 3
+Zelgeikawd (Warrior-Arms 1): as staged
+Flarideisawd (Mage-Arcane 1): as staged
+Drabithawd (Rogue-Subtlety 1): as staged
+not answered: armor (.bots stats does not print it): every bot
+not answered: the keystone's level (the key's own events have it): Naevlonawa, Naevlonawb, Naevlonawd
+9 of 15 bots as staged
