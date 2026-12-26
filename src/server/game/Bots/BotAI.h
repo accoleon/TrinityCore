@@ -1695,6 +1695,9 @@ private:
         bool Has = false;
         float X = 0.0f, Y = 0.0f;
         float BossX = 0.0f, BossY = 0.0f;
+        float KnockXY = 0.0f, KnockZ = 0.0f;    // the speeds of the throw among the casts it has ahead
+        bool Thrown = false;            // from where the bot stands it lands beside a creature nobody fights, and another place is free of that
+        uint32 ThrownMs = 0;            // when that was read
     } _coneStand;
     /// The knockback cast the stand was chosen for (`UpdateThrowStand`), and the spot.
     struct ThrowStand

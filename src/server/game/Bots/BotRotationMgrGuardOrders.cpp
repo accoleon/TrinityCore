@@ -379,6 +379,8 @@ bool BotRotationMgr::GuardSpellHeld(Player* bot, uint32 spell, Player* saved) co
     // The controller ordered it now: that is its moment.
     if (AssignedGroupCooldown(bot) == spell)
         return false;
+    if (BotBurstOrders::KeptForSoak(bot, spell))
+        return !Dies(saved ? saved : bot);
     SpellInfo const* const own = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE);
     // A heal to full goes by the health of the member that gets it: its rows ask for that.
     if (own && own->HasEffect(SPELL_EFFECT_HEAL_MAX_HEALTH))
@@ -509,6 +511,11 @@ void BotRotationMgr::RunGuardOrders(Player* bot)
         auto const held = [&](std::string why) { BotBurstOrders::NoteHeld(bot, press.Id, std::move(why)); };
         if (!CanAct(bot))
             return held("stunned");
+        if (press.What == Action::Spell && BotBurstOrders::KeptForSoak(bot, press.Spell) && !Dies(bot))
+        {
+            held("kept_for_soak");
+            continue;
+        }
         if (Player* const covered = press.For == Cover::Party ? nullptr : press.Target.IsEmpty() ? bot : ObjectAccessor::GetPlayer(*bot, press.Target))
         {
             bool const item = press.What == Action::HealthPotion || press.What == Action::Healthstone;

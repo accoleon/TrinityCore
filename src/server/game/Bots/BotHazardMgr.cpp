@@ -2029,6 +2029,23 @@ bool BotHazard::LandsInCastArea(Player* bot, float x, float y)
     return false;
 }
 
+bool BotHazard::LandsInReach(Player* bot, float x, float y, WorldObject const* target)
+{
+    if (!bot->IsInCombat())
+        return false;
+    for (Hazard const& hazard : CollectShared(bot, SEARCH_RANGE))
+    {
+        if (!hazard.ReachEntry || hazard.Frontal || hazard.Source == target)
+            continue;
+        float centreX = 0.0f;
+        float centreY = 0.0f;
+        GetCentre(hazard, centreX, centreY);
+        if (InReachOf(std::hypot(x - centreX, y - centreY), hazard.Radius, bot->GetCombatReach() + hazard.SourceReach()))
+            return true;
+    }
+    return false;
+}
+
 bool BotHazard::GetEscapePoint(Player* bot, Hazard const& hazard, float margin, float buffer, float& x, float& y)
 {
     if (!hazard.Source)

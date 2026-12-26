@@ -30,6 +30,8 @@
 #include "BotTimeline.h"
 #include "BotRotationMgr.h"
 #include "BotRotationMgrInternal.h"
+#include "BotEncounter.h"
+#include "BotSoakPlanner.h"
 #include "Creature.h"
 #include "DatabaseEnv.h"
 #include "Group.h"
@@ -1135,6 +1137,45 @@ std::optional<uint32> BotBurstOrders::GuardKeptMs(Player const* bot, Action what
 {
     BotControllerRef const controller = ControllerOf(bot);
     return controller ? GuardKeptMs(*controller, bot, what, spell) : std::nullopt;
+}
+
+bool BotBurstOrders::KeptForSoak(Player const* bot, uint32 spell)
+{
+    if (std::find(std::begin(BotSoakPlan::SideShells), std::end(BotSoakPlan::SideShells), spell) == std::end(BotSoakPlan::SideShells) || !bot->GetGroup())
+        return false;
+    // A boss whose circles one member takes while another one asks for the whole party.
+    auto const sideCircles = [&](uint32 boss)
+    {
+        for (BotEncounter::Policy const& policy : BotEncounter::Policies())
+        {
+            if (policy.MapId != bot->GetMapId() || std::find(policy.BossEntries.begin(), policy.BossEntries.end(), boss) == policy.BossEntries.end())
+                continue;
+            auto const asks = [&](auto const& soakers) { return std::any_of(policy.Soaks.begin(), policy.Soaks.end(), soakers); };
+            if (asks([](BotEncounter::SoakRule const& rule) { return rule.Soakers == 1; })
+                && asks([](BotEncounter::SoakRule const& rule) { return rule.Soakers >= MAX_GROUP_SIZE; }))
+                return true;
+        }
+        return false;
+    };
+    Creature* fought = nullptr;
+    if (BotEncounter::ActivePolicy(bot, &fought) && fought && sideCircles(fought->GetEntry()))
+        return true;
+    BotControllerRef const controller = ControllerOf(bot);
+    PartyState const* const party = controller ? PartyOf(*controller, bot->GetGroup()->GetGUID(), Kind::Guard) : nullptr;
+    if (!party)
+        return false;
+    Track const& track = party->Of(Kind::Guard);
+    uint32 const now = getMSTime();
+    double const recoverySec = CooldownOf(track, bot, Action::Spell, spell).Sec;
+    for (auto const& [index, anchorInSec] : track.AnchorInSec)
+    {
+        BotBurstPlan::Window const& window = track.Plan->Windows[index];
+        if (window.At != BotBurstPlan::Anchor::Boss || track.Progress[index].At != BotBurstPlan::Phase::Ahead || !sideCircles(window.AnchorId))
+            continue;
+        if (BotBurstPlan::KeptForCircle(false, std::max(0.0, anchorInSec - getMSTimeDiff(party->ProjectedMs, now) / 1000.0), recoverySec))
+            return true;
+    }
+    return false;
 }
 
 std::optional<bool> BotBurstOrders::GuardNames(Player const* bot, uint32 spell)

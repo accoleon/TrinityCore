@@ -1098,6 +1098,16 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 noteBlocked("lands_in_strike", castId, rule.Line);
                 continue;
             }
+            // Nor one that lands beside another creature that strikes whoever comes near it.
+            if (!orderedGrave && !bot->IsWithinMeleeRange(castTarget) && BotHazard::LandsInReach(bot, landX, landY, castTarget))
+            {
+                if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 27u))
+                    FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "lands_in_reach")
+                        .Str("strategy", strategyName).Str("spell", gateSpell).Str("site", BOT_ROTATION_SITE).UInt("line", rule.Line)
+                        .Str("target", castTarget->GetName()).Real("land_x", landX).Real("land_y", landY).Emit();
+                noteBlocked("lands_in_reach", castId, rule.Line);
+                continue;
+            }
             // Nor one that lands inside the area a creature's running cast is about to hit.
             if (!bot->IsWithinMeleeRange(castTarget) && BotHazard::LandsInCastArea(bot, landX, landY))
             {

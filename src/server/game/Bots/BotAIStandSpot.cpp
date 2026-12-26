@@ -81,19 +81,7 @@ namespace
     /// flight); 0 for a spell with none.
     float RadialKnockYd(SpellInfo const* info)
     {
-        float knockYd = 0.0f;
-        for (SpellEffectInfo const& effect : info->GetEffects())
-        {
-            if (!effect.IsEffect(SPELL_EFFECT_KNOCK_BACK) && !effect.IsEffect(SPELL_EFFECT_KNOCK_BACK_DEST))
-                continue;
-            Targets const a = effect.TargetA.GetTarget();
-            if (!effect.IsTargetingArea() || (a != TARGET_DEST_CASTER && a != TARGET_SRC_CASTER && a != TARGET_UNIT_CASTER))
-                continue;
-            float const speedXY = std::fabs(float(effect.MiscValue) * 0.1f);
-            float const speedZ = std::max(0.0f, float(effect.CalcValue()) * 0.1f);
-            knockYd = std::max(knockYd, std::min(60.0f, speedXY * 2.0f * speedZ / Movement::gravity));
-        }
-        return knockYd;
+        return RadialKnockOf(info).LevelYd();
     }
 
     /// How far (yd, horizontal) the knockback a creature casts around itself throws a unit standing at its melee reach:
@@ -725,7 +713,12 @@ bool BotAI::UpdateThrowStand(Unit* target, CombatPosture posture)
             return false;
         _throwStand = ThrowStand();
         _throwStand.Cast = cast->m_castId;
-        std::vector<BotGroundWalk::Disk> const ground = LastingGround(caster);
+        std::vector<BotGroundWalk::Disk> ground = LastingGround(caster);
+        // The creatures the party does not fight yet are ground no flight should end in.
+        std::vector<RestingReach> const resting = RestingReaches(me);
+        for (RestingReach const& one : resting)
+            ground.push_back({ one.X, one.Y, one.Radius });
+        RadialKnock const speeds = RadialKnockOf(cast->GetSpellInfo());
         BotGroundWalk::Throw const knock{ caster->GetPositionX(), caster->GetPositionY(), knockYd };
         float const hereYd = me->GetExactDist2d(caster);
         float const meleeYd = me->GetMeleeRange(caster) - 0.5f;
@@ -742,7 +735,8 @@ bool BotAI::UpdateThrowStand(Unit* target, CombatPosture posture)
         for (std::size_t i = 0; i < std::min(spots.size(), MaxPaths) && !_throwStand.Has; ++i)
         {
             float z = me->GetPositionZ();
-            if (!EscapeSpotUsable(me, free, spots[i].X, spots[i].Y, z))
+            if (ThrownToResting(me, resting, speeds, caster->GetPositionX(), caster->GetPositionY(), spots[i].X, spots[i].Y)
+                || !EscapeSpotUsable(me, free, spots[i].X, spots[i].Y, z))
                 continue;
             _throwStand.Has = true;
             _throwStand.X = spots[i].X;

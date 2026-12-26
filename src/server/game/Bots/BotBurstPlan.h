@@ -250,6 +250,10 @@ namespace BotBurstPlan
     /// time of it (negative: not known, which counts as now).
     TC_GAME_API double StartsInSec(Window const& window, Progress const& progress, double anchorInSec, uint32 nowMs);
 
+    /// Whether an immunity is kept for the circles of a boss that one member takes outside the whole party's: the boss is \a fought, or its fight
+    /// begins in \a bossInSec (negative: not known, or behind the party), before the immunity is back from a use now (\a recoverySec).
+    constexpr bool KeptForCircle(bool fought, double bossInSec, double recoverySec) { return fought || (bossInSec >= 0.0 && bossInSec < recoverySec); }
+
     /// Whether the fight now is safe without a cooldown it could still spend, before a gather of \a ahead creatures: at most half as many still \a fighting, or a
     /// gather whose projection, made without a hold, \a passes. The projection is made as a gather begins and says nothing of its last creatures.
     constexpr bool SafeWithout(std::size_t fighting, std::size_t ahead, bool passes) { return fighting * 2 <= ahead || passes; }

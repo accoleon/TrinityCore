@@ -113,6 +113,9 @@ public:
     /// back for it. The ms until that use; nothing when it is free. \a controller is \a bot's instance's, held by the caller.
     static std::optional<uint32> GuardKeptMs(BotInstanceController& controller, Player const* bot, BotBurstPlan::Action what, uint32 spell);
     static std::optional<uint32> GuardKeptMs(Player const* bot, BotBurstPlan::Action what, uint32 spell);
+    /// Whether \a spell is an immunity \a bot takes a boss's circle with (`BotSoakPlan::SideShells`) and that boss is fought or comes before the
+    /// immunity is back: neither the guard plan nor its rotation spends it, but for a death that is near.
+    static bool KeptForSoak(Player const* bot, uint32 spell);
     /// Whether the guard plan of \a bot's party names \a spell for the bot's specialization; nothing without a plan that names any press for it.
     static std::optional<bool> GuardNames(Player const* bot, uint32 spell);
     /// When the guard plan's cooldowns that cover the whole party still go out in the fight of \a group: ms from now, each that its member has

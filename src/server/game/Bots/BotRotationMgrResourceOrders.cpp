@@ -1078,7 +1078,10 @@ void BotRotationMgr::AnswerThrows(Player* bot)
             std::erase_if(able, [](BotDefensivePlan::Defensive const& defensive) { return ProtectsFromMagicOnly(defensive.Spell); });
         // One the guard plan keeps is spent when no free one saves the bot.
         std::vector<BotDefensivePlan::Defensive> free = able;
-        std::erase_if(free, [&](BotDefensivePlan::Defensive const& defensive) { return BotBurstOrders::GuardKeptMs(bot, BotBurstPlan::Action::Spell, defensive.Spell).has_value(); });
+        std::erase_if(free, [&](BotDefensivePlan::Defensive const& defensive)
+        {
+            return BotBurstOrders::GuardKeptMs(bot, BotBurstPlan::Action::Spell, defensive.Spell).has_value() || BotBurstOrders::KeptForSoak(bot, defensive.Spell);
+        });
         BotDefensivePlan::ThrowAnswer answer = BotDefensivePlan::AnswerThrow(risk, healthPct, free);
         if (!answer.Spell && free.size() < able.size())
             answer = BotDefensivePlan::AnswerThrow(risk, healthPct, able);

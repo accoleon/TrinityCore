@@ -235,6 +235,75 @@ namespace BotAIDetail
         return std::fabs(high - botZ) < std::fabs(own - botZ) ? high : own;
     }
 
+    float RadialKnock::LevelYd() const
+    {
+        return std::min(60.0f, SpeedXY * 2.0f * SpeedZ / float(Movement::gravity));
+    }
+
+    RadialKnock RadialKnockOf(SpellInfo const* info)
+    {
+        RadialKnock knock;
+        for (SpellEffectInfo const& effect : info->GetEffects())
+        {
+            if (!effect.IsEffect(SPELL_EFFECT_KNOCK_BACK) && !effect.IsEffect(SPELL_EFFECT_KNOCK_BACK_DEST))
+                continue;
+            Targets const a = effect.TargetA.GetTarget();
+            if (!effect.IsTargetingArea() || (a != TARGET_DEST_CASTER && a != TARGET_SRC_CASTER && a != TARGET_UNIT_CASTER))
+                continue;
+            RadialKnock const one{ std::fabs(float(effect.MiscValue) * 0.1f), std::max(0.0f, float(effect.CalcValue()) * 0.1f) };
+            if (one.LevelYd() > knock.LevelYd())
+                knock = one;
+        }
+        return knock;
+    }
+
+    std::vector<RestingReach> RestingReaches(Player* bot)
+    {
+        // The farthest throw from the bot's place plus the widest distance a creature notices it at.
+        constexpr float SearchYd = 90.0f;
+        // Creatures shift about their place, and a thrown member runs on a little.
+        constexpr float MarginYd = 5.0f;
+        auto check = [bot](Unit* unit)
+        {
+            Creature* const creature = unit ? unit->ToCreature() : nullptr;
+            return creature && creature->IsAlive() && !creature->IsInCombat() && !creature->HasReactState(REACT_PASSIVE)
+                && creature->IsHostileTo(bot) && bot->IsValidAttackTarget(creature);
+        };
+        std::vector<Unit*> found;
+        Trinity::UnitListSearcher searcher(bot->GetPhaseShift(), found, check);
+        Cell::VisitAllObjects(bot->GetPositionX(), bot->GetPositionY(), bot->GetMap(), searcher, SearchYd);
+        std::vector<RestingReach> resting;
+        for (Unit* const unit : found)
+            resting.push_back({ unit->GetPositionX(), unit->GetPositionY(), unit->GetPositionZ(), unit->ToCreature()->GetAttackDistance(bot) + MarginYd });
+        return resting;
+    }
+
+    bool ThrownToResting(Player* bot, std::vector<RestingReach> const& resting, RadialKnock const& knock, float fromX, float fromY, float x, float y)
+    {
+        if (resting.empty() || knock.SpeedXY <= 0.0f || knock.SpeedZ <= 0.0f)
+            return false;
+        float const angle = std::atan2(y - fromY, x - fromX);
+        float const cosine = std::cos(angle), sine = std::sin(angle);
+        float const startZ = EncounterSpotFloor(bot, x, y);
+        float floorZ = startZ;
+        float const yd = BotGroundWalk::FlightYd(knock.SpeedXY, knock.SpeedZ, float(Movement::gravity), [&](float flown)
+        {
+            constexpr float AboveYd = 6.0f;
+            constexpr float DeepestYd = 60.0f;
+            float const z = bot->GetMap()->GetHeight(bot->GetPhaseShift(), x + cosine * flown, y + sine * flown, startZ + AboveYd, true, DeepestYd);
+            // No floor there: the member stops at the edge of the world it knows.
+            if (z <= INVALID_HEIGHT)
+                return std::numeric_limits<float>::max();
+            floorZ = z;
+            return z - startZ;
+        });
+        float const landX = x + cosine * yd, landY = y + sine * yd;
+        return std::any_of(resting.begin(), resting.end(), [&](RestingReach const& one)
+        {
+            return std::hypot(one.X - landX, one.Y - landY, one.Z - floorZ) <= one.Radius;
+        });
+    }
+
     /// The world's say on a geometry-safe spot: a walkable path of sane length, and for a
     /// bot fighting at range a line of sight to its victim from there. `z` receives the spot's floor. In a
     /// dungeon run, a spot inside an un-engaged hostile's aggro radius is no spot (`BotDungeonMgr::MemberMoveAllowed`,

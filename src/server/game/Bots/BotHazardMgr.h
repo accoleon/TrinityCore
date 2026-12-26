@@ -409,6 +409,10 @@ namespace BotHazard
 
     /// Whether a charge or a leap of \a bot that lands at (x, y) ends inside a creature's running cast area.
     bool LandsInCastArea(Player* bot, float x, float y);
+    /// Whether a jump to (\a x, \a y) at \a target lands in the reach of another creature that strikes whoever comes near it.
+    bool LandsInReach(Player* bot, float x, float y, WorldObject const* target);
+    /// ... for one such reach: \a yd from its centre, \a radius its reach, \a bodyYd what the two bodies add.
+    constexpr bool InReachOf(float yd, float radius, float bodyYd) { return yd < radius + bodyYd; }
 
     /// Where to stand to leave `hazard`: straight away from a ground effect's
     /// centre, sideways off a moving effect's line of travel, or sideways out of a front arc (which keeps the bot next to the
@@ -1008,6 +1012,10 @@ namespace BotHazard
         float const depth = radius + clearance - yd;
         return depth < 0.0f ? 0.0f : (!atEnd && yd > radius ? 1.0f : LeastBadCost(member, atEnd)) + depth;
     }
+    /// ... and a place in the circle another bearer drops counts this many times a member: there each of the two circles hits both.
+    constexpr float LEAST_BAD_BEARER = 3.0f;
+    /// Of two bearers whose drops come too close, the one that keeps its place: the other picks around it.
+    constexpr bool KeepsDrop(bool hasSpot, bool otherHasSpot, bool lower) { return hasSpot && otherHasSpot && lower; }
     /// ... and a walk to it that crosses ground, for a cast_members area.
     constexpr float LEAST_BAD_CROSSING = 5000.0f;
 

@@ -1,0 +1,91 @@
+##### i1903on
+bg blood {'circles': 6, 'empty': 0, 'touches': 0, 'hw_after': 0} Divine Shield at [61] joined the Hoardmonger []
+bf blood {'circles': 6, 'empty': 0, 'touches': 0, 'hw_after': 0} Divine Shield at [] joined the Hoardmonger []
+ba blood {'circles': 6, 'empty': 0, 'touches': 5, 'hw_after': 347} Divine Shield at [56] joined the Hoardmonger []
+bi blood {'circles': 6, 'empty': 0, 'touches': 1, 'hw_after': 0} Divine Shield at [854] joined the Hoardmonger []
+bj blood {'circles': 5, 'empty': 0, 'touches': 0, 'hw_after': 0} Divine Shield at [] joined the Hoardmonger []
+bl blood {'circles': 6, 'empty': 0, 'touches': 0, 'hw_after': 0} Divine Shield at [] joined the Hoardmonger []
+bk blood {'circles': 6, 'empty': 1, 'touches': 0, 'hw_after': 0} Divine Shield at [43] joined the Hoardmonger []
+bm blood {'circles': 6, 'empty': 1, 'touches': 2, 'hw_after': 0} Divine Shield at [672, 1463] joined the Hoardmonger [(353, 'Spirit of Hunger')]
+bb log-23320902 {'circles': 6, 'empty': 0, 'touches': 0, 'hw_after': 0} Divine Shield at [] joined the Hoardmonger [(443, 'Past Self'), (447, 'Past Self'), (523, 'Past Self'), (525, 'Past Self'), (530, 'Past Self')]
+bc log-23351536 {'circles': 5, 'empty': 0, 'touches': 0, 'hw_after': 0} Divine Shield at [] joined the Hoardmonger [(491, 'Past Self'), (494, 'Past Self'), (498, 'Past Self'), (502, 'Past Self'), (582, 'Past Self')]
+bh log-24460440 {'circles': 0, 'empty': 0, 'touches': 0, 'hw_after': 0} Divine Shield at [] joined the Hoardmonger [(590, 'Spirit of Hunger'), (702, 'Thornclaw Gatherer'), (705, 'Thornclaw Gatherer'), (705, 'Earthwhisper Tender'), (739, 'Territorial Matriarch')]
+bd log-24460440 {'circles': 4, 'empty': 1, 'touches': 0, 'hw_after': 0} Divine Shield at [1160] joined the Hoardmonger []
+be log-24953478 {'circles': 5, 'empty': 0, 'touches': 0, 'hw_after': 0} Divine Shield at [485] joined the Hoardmonger []
+total {'circles': 67, 'empty': 3, 'touches': 8, 'hw_after': 347, 'keys': 13}
+
+casts 48 | two bearers apart, yd 48: median 23.8, least 10.3 | bearer to the nearest member, yd 96: median 14.3, least 10.1 | under 11.5 yd: [('bl', 1397.4, 11.5), ('bc', 1644.8, 10.3)]
+places chosen {'ring': 99, 'in_place': 6, 'least_bad': 18, 'carried_no_spot': 3} | ticks of 1247366 100
+
+bg blood fight 252 - 457 s | off the ledge [] | walks for the rule 0 | joined []
+bf blood fight 245 - 434 s | off the ledge [(414, 262, 'thrown yd', 32, 'down', 11)] | walks for the rule 0 | joined []
+ba blood fight 204 - 410 s | off the ledge [(293, 250, 'thrown yd', 34, 'down', 11)] | walks for the rule 0 | joined []
+bi blood fight 265 - 469 s | off the ledge [] | walks for the rule 0 | joined []
+bj blood fight 218 - 406 s | off the ledge [] | walks for the rule 0 | joined []
+bl blood fight 207 - 414 s | off the ledge [] | walks for the rule 0 | joined []
+bk blood fight 250 - 444 s | off the ledge [(339, 65, 'thrown yd', 31, 'down', 8), (339, 261, 'thrown yd', 31, 'down', 8)] | walks for the rule 0 | joined []
+bm blood fight 262 - 483 s | off the ledge [(351, 262, 'thrown yd', 34, 'down', 11)] | walks for the rule 0 | joined [(353, 'Spirit of Hunger')]
+bb log-23320902 fight 345 - 574 s | off the ledge [] | walks for the rule 0 | joined []
+bc log-23351536 fight 442 - 665 s | off the ledge [] | walks for the rule 0 | joined []
+bh log-24460440 fight 583 - 1021 s | off the ledge [(635, 65, 'thrown yd', 34, 'down', 10), (843, 65, 'thrown yd', 33, 'down', 11), (843, 261, 'thrown yd', 33, 'down', 11)] | walks for the rule 0 | joined [(590, 'Spirit of Hunger'), (702, 'Thornclaw Gatherer'), (705, 'Thornclaw Gatherer'), (705, 'Earthwhisper Tender'), (739, 'Territorial Matriarch')]
+bd log-24460440 fight 459 - 712 s | off the ledge [] | walks for the rule 0 | joined []
+be log-24953478 fight 208 - 428 s | off the ledge [(297, 65, 'thrown yd', 33, 'down', 10), (297, 263, 'thrown yd', 33, 'down', 11), (297, 261, 'thrown yd', 33, 'down', 10)] | walks for the rule 0 | joined []
+
+fights 2729
+  515 despawned None party alive
+  58 yielded None party alive
+  40 evaded other party down
+  18 evaded other party alive
+  15 despawned None party down
+  11 yielded None party down
+  5 evaded no_hostiles party down
+  3 evaded no_hostiles party alive
+  2 despawned other party down
+evades with the party alive 21 [('bh', 1090, 'Earthwhisper Tender'), ('bd', 119, 'Thornclaw Gatherer'), ('bd', 119, 'Thornclaw Gatherer'), ('bd', 119, 'Thornclaw Gatherer'), ('bd', 119, 'Thornclaw Gatherer'), ('bd', 119, 'Thornclaw Gatherer'), ('bd', 119, 'Keen-Eyed Striker'), ('bd', 119, 'Territorial Matriarch'), ('bd', 119, 'Keen-Eyed Striker'), ('bd', 119, 'Keen-Eyed Striker'), ('bd', 119, 'Thornclaw Gatherer'), ('bd', 119, 'Earthwhisper Tender'), ('bd', 119, 'Thornclaw Gatherer'), ('bd', 119, 'Starvation Effigy'), ('bd', 1282, 'Avatar of Determination'), ('bc', 115, 'Spirit of Hunger'), ('bc', 1754, 'Loyal Saberfang'), ('bc', 1754, 'Loyal Saberfang'), ('bc', 1754, 'Bonded Beasttamer'), ('bc', 1754, 'Bonded Beasttamer'), ('bc', 1754, 'Stormbound Mystic')]
+of them after a fight (key, second, name, fight s, health %) [('bd', 119, 'Thornclaw Gatherer', 104, 20), ('bd', 119, 'Thornclaw Gatherer', 104, 21), ('bd', 119, 'Thornclaw Gatherer', 101, 23), ('bd', 119, 'Thornclaw Gatherer', 101, 18), ('bd', 119, 'Thornclaw Gatherer', 96, 28), ('bd', 119, 'Keen-Eyed Striker', 96, 6), ('bd', 119, 'Territorial Matriarch', 90, 13), ('bd', 119, 'Keen-Eyed Striker', 90, 2), ('bd', 119, 'Keen-Eyed Striker', 90, 10), ('bd', 119, 'Thornclaw Gatherer', 83, 22), ('bd', 119, 'Earthwhisper Tender', 83, 29), ('bd', 119, 'Thornclaw Gatherer', 83, 26), ('bd', 119, 'Starvation Effigy', 16, 86), ('bc', 1754, 'Loyal Saberfang', 5, 100), ('bc', 1754, 'Loyal Saberfang', 5, 100), ('bc', 1754, 'Bonded Beasttamer', 5, 100), ('bc', 1754, 'Bonded Beasttamer', 5, 100), ('bc', 1754, 'Stormbound Mystic', 5, 100)]
+shifts of a creature beside its victim within a second 10554 over 9 yd 736 over 3 yd up or down 245
+##### i1903os
+ba blood {'circles': 6, 'empty': 0, 'touches': 0, 'hw_after': 0, 'thrown_to_resting":true': 11, 'kept_for_soak': 2} Divine Shield at [37] joined the Hoardmonger []
+bf blood {'circles': 6, 'empty': 0, 'touches': 0, 'hw_after': 0, 'kept_for_soak': 2} Divine Shield at [1491] joined the Hoardmonger []
+bm blood {'circles': 6, 'empty': 0, 'touches': 0, 'hw_after': 0, 'kept_for_soak': 1} Divine Shield at [] joined the Hoardmonger []
+bg blood {'circles': 6, 'empty': 0, 'touches': 0, 'hw_after': 0, 'thrown_to_resting":true': 1, 'kept_for_soak': 1} Divine Shield at [64] joined the Hoardmonger []
+bi blood {'circles': 6, 'empty': 0, 'touches': 0, 'hw_after': 0, 'thrown_to_resting":true': 3, 'kept_for_soak': 2, 'landing_reach': 1} Divine Shield at [1349] joined the Hoardmonger []
+bk blood {'circles': 6, 'empty': 1, 'touches': 0, 'hw_after': 0, 'kept_for_soak': 2} Divine Shield at [] joined the Hoardmonger []
+bj blood {'circles': 6, 'empty': 0, 'touches': 0, 'hw_after': 0, 'kept_for_soak': 2} Divine Shield at [78] joined the Hoardmonger []
+bl blood {'circles': 6, 'empty': 2, 'touches': 0, 'hw_after': 0, 'thrown_to_resting":true': 1, 'kept_for_soak': 1} Divine Shield at [77] joined the Hoardmonger []
+bb log-23320902 {'circles': 8, 'empty': 0, 'touches': 0, 'hw_after': 0} Divine Shield at [] joined the Hoardmonger [(527, 'Past Self')]
+bc log-23351536 {'circles': 9, 'empty': 1, 'touches': 0, 'hw_after': 0, 'thrown_to_resting":true': 1} Divine Shield at [] joined the Hoardmonger [(630, 'Past Self'), (634, 'Past Self'), (636, 'Past Self')]
+bh log-24460440 {'circles': 2, 'empty': 0, 'touches': 0, 'hw_after': 0} Divine Shield at [358] joined the Hoardmonger []
+bd log-24460440 {'circles': 0, 'empty': 0, 'touches': 0, 'hw_after': 0} Divine Shield at [59, 1055, 1473] joined the Hoardmonger []
+be log-24953478 {'circles': 6, 'empty': 0, 'touches': 0, 'hw_after': 0} Divine Shield at [35, 582, 1402] joined the Hoardmonger []
+total {'circles': 73, 'empty': 4, 'touches': 0, 'hw_after': 0, 'thrown_to_resting":true': 17, 'kept_for_soak': 13, 'keys': 13, 'landing_reach': 1}
+
+casts 44 | two bearers apart, yd 44: median 26.0, least 13.8 | bearer to the nearest member, yd 88: median 14.7, least 0.9 | under 11.5 yd: []
+places chosen {'ring': 98, 'in_place': 5, 'carried_no_spot': 4, 'least_bad': 8} | ticks of 1247366 88
+
+ba blood fight 208 - 406 s | off the ledge [(337, 262, 'thrown yd', 30, 'down', 8)] | walks for the rule 11 | joined []
+bf blood fight 321 - 515 s | off the ledge [] | walks for the rule 0 | joined []
+bm blood fight 276 - 477 s | off the ledge [] | walks for the rule 0 | joined []
+bg blood fight 243 - 450 s | off the ledge [] | walks for the rule 1 | joined []
+bi blood fight 282 - 476 s | off the ledge [] | walks for the rule 3 | joined []
+bk blood fight 260 - 461 s | off the ledge [] | walks for the rule 0 | joined []
+bj blood fight 334 - 521 s | off the ledge [] | walks for the rule 0 | joined []
+bl blood fight 354 - 547 s | off the ledge [] | walks for the rule 1 | joined []
+bb log-23320902 fight 348 - 585 s | off the ledge [] | walks for the rule 0 | joined []
+bc log-23351536 fight 575 - 787 s | off the ledge [] | walks for the rule 1 | joined []
+bh log-24460440 fight 612 - 869 s | off the ledge [] | walks for the rule 0 | joined []
+bd log-24460440 fight 726 - 975 s | off the ledge [(815, 266, 'thrown yd', 33, 'down', 9)] | walks for the rule 0 | joined []
+be log-24953478 fight 254 - 446 s | off the ledge [] | walks for the rule 0 | joined []
+
+fights 2827
+  543 despawned None party alive
+  59 evaded other party down
+  56 evaded other party alive
+  46 yielded None party alive
+  7 evaded no_hostiles party down
+  5 despawned other party down
+  5 evaded no_hostiles party alive
+  1 despawned None party down
+evades with the party alive 61 [('bh', 67, 'Territorial Matriarch'), ('bh', 67, 'Curious Yearling'), ('bh', 67, 'Curious Yearling'), ('bh', 126, 'Spirit of Hunger'), ('bh', 127, 'Spirit of Hunger'), ('bh', 128, 'Spirit of Hunger'), ('bh', 133, 'Spirit of Hunger'), ('bh', 134, 'Spirit of Hunger'), ('bh', 144, 'Spirit of Hunger'), ('bh', 146, 'Spirit of Hunger'), ('bh', 438, 'Territorial Matriarch'), ('bh', 438, 'Curious Yearling'), ('bh', 438, 'Curious Yearling'), ('bh', 441, 'Spirit of Hunger'), ('bh', 441, 'Territorial Matriarch'), ('bh', 441, 'Curious Yearling'), ('bh', 441, 'Curious Yearling'), ('bh', 443, 'Spirit of Hunger'), ('bh', 443, 'Territorial Matriarch'), ('bh', 443, 'Curious Yearling'), ('bh', 443, 'Curious Yearling'), ('bh', 448, 'Keen-Eyed Striker'), ('bh', 448, 'Keen-Eyed Striker'), ('bh', 448, 'Keen-Eyed Striker'), ('bh', 451, 'Keen-Eyed Striker'), ('bh', 451, 'Keen-Eyed Striker'), ('bh', 451, 'Keen-Eyed Striker'), ('bh', 454, 'Keen-Eyed Striker'), ('bh', 454, 'Keen-Eyed Striker'), ('bh', 454, 'Keen-Eyed Striker'), ('bh', 594, 'Spirit of Hunger'), ('bh', 595, 'Spirit of Hunger'), ('bh', 596, 'Spirit of Hunger'), ('bh', 597, 'Spirit of Hunger'), ('bh', 1543, 'Glacial Revenant'), ('bh', 1543, 'Glacial Revenant'), ('bh', 1543, 'Terra Rumbler'), ('bh', 1546, 'Glacial Revenant'), ('bh', 1546, 'Glacial Revenant'), ('bh', 1546, 'Terra Rumbler'), ('bm', 1312, 'Magma Totem'), ('bg', 1273, 'Magma Totem'), ('bi', 741, 'Glacial Revenant'), ('bi', 741, 'Glacial Revenant'), ('bk', 1312, 'Magma Totem'), ('bk', 1402, 'Magma Totem'), ('bl', 216, 'Thornclaw Gatherer'), ('bl', 216, 'Earthwhisper Tender'), ('bl', 258, 'Spirit of Hunger'), ('bd', 165, 'Territorial Matriarch'), ('bd', 165, 'Keen-Eyed Striker'), ('bd', 165, 'Keen-Eyed Striker'), ('bd', 634, 'Keen-Eyed Striker'), ('bd', 634, 'Keen-Eyed Striker'), ('bd', 634, 'Keen-Eyed Striker'), ('bc', 219, 'Keen-Eyed Striker'), ('bc', 219, 'Keen-Eyed Striker'), ('bc', 219, 'Keen-Eyed Striker'), ('bc', 228, 'Keen-Eyed Striker'), ('bc', 228, 'Keen-Eyed Striker'), ('bc', 228, 'Keen-Eyed Striker')]
+of them after a fight (key, second, name, fight s, health %) [('bh', 67, 'Territorial Matriarch', 1, 100), ('bh', 438, 'Territorial Matriarch', 2, 100), ('bh', 441, 'Territorial Matriarch', 1, 100), ('bh', 443, 'Territorial Matriarch', 0, 100), ('bh', 594, 'Spirit of Hunger', 4, 100), ('bh', 595, 'Spirit of Hunger', 0, 100), ('bd', 165, 'Territorial Matriarch', 1, 100), ('bd', 165, 'Keen-Eyed Striker', 1, 100), ('bd', 165, 'Keen-Eyed Striker', 1, 100), ('bc', 219, 'Keen-Eyed Striker', 3, 59), ('bc', 219, 'Keen-Eyed Striker', 3, 59), ('bc', 219, 'Keen-Eyed Striker', 3, 56)]
+shifts of a creature beside its victim within a second 11483 over 9 yd 922 over 3 yd up or down 121

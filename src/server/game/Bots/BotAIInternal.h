@@ -435,6 +435,27 @@ namespace BotAIDetail
     };
     float EncounterSpotFloor(Player* bot, float x, float y);
 
+    /// The speeds (yd/s) \a info throws the units around its caster with; none for a spell that throws nobody.
+    struct RadialKnock
+    {
+        float SpeedXY = 0.0f;
+        float SpeedZ = 0.0f;
+
+        /// The flight over level ground.
+        float LevelYd() const;
+    };
+    RadialKnock RadialKnockOf(SpellInfo const* info);
+
+    /// The creatures around \a bot that no party fights yet and that would join: each with the distance it notices the bot at.
+    struct RestingReach
+    {
+        float X = 0.0f, Y = 0.0f, Z = 0.0f;
+        float Radius = 0.0f;
+    };
+    std::vector<RestingReach> RestingReaches(Player* bot);
+    /// Whether \a knock, cast at (\a fromX, \a fromY), throws a member that stands at (\a x, \a y) to a place where one of \a resting notices it.
+    bool ThrownToResting(Player* bot, std::vector<RestingReach> const& resting, RadialKnock const& knock, float fromX, float fromY, float x, float y);
+
     bool EscapeSpotUsable(Player* bot, VictimHold const& hold, float x, float y, float& z, SpotRejects* rejects = nullptr,
         float* pathYd = nullptr);
 

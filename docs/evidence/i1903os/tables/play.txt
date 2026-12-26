@@ -1,0 +1,22 @@
+16:25:02 rev ok: i1903os runs 93d275e8ab08 (its tree HEAD)
+16:25:03 host load 9.9, longest world tick 3 ms
+16:25:03 staging 13 parties (up to 975 s)
+16:25:20 waiting for the parties to prepare (0 of 13)
+16:26:20 all 13 parties are prepared
+16:26:34 the bots are as staged
+16:34:45 bh +20: out of reach of its limit at 519 s, given up, forces 108/729, bosses 0
+16:36:07 bd +20: out of reach of its limit at 578 s, given up, forces 157/729, bosses 0
+16:46:27 bc +20: out of reach of its limit at 1191 s, given up, forces 552/729, bosses 1
+16:47:50 abb +20: out of reach of its limit at 1283 s, given up, forces 540/729, bosses 1
+16:53:22 aba +20: finished in 1621 s, forces 750/729, bosses 3
+16:54:04 be +20: finished in 1650 s, forces 729/729, bosses 3
+16:55:29 abm +20: finished in 1777 s, forces 750/729, bosses 3
+16:55:39 abi +20: finished in 1768 s, forces 750/729, bosses 3
+16:55:39 abk +20: finished in 1770 s, forces 750/729, bosses 3
+16:56:00 abf +20: finished in 1773 s, forces 775/729, bosses 3
+16:56:00 abg +20: finished in 1786 s, forces 775/729, bosses 3
+16:56:10 abl +20: finished in 1804 s, forces 769/729, bosses 3
+16:56:41 abj +20: finished in 1814 s, forces 778/729, bosses 3
+16:56:46 saving the archive and the logs
+16:56:48 saved to /home/accoleon/wowmidnight-runtime/evidence/i1903os/wave
+next: tools/mplus-run/mplus-run report /home/accoleon/wowmidnight-runtime/evidence/i1903os/wave/bots-events.sqlite.zst --dungeon den-of-nalorakk --out /home/accoleon/wowmidnight-runtime/evidence/i1903os/wave/report

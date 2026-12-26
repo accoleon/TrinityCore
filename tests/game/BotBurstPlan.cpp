@@ -644,3 +644,12 @@ TEST_CASE("BotBurstPlan: a saving guard step is a permission", "[BotBurstPlan]")
     CHECK(Presses({}));                                                         // so does what saves nobody
     CHECK(!Presses({ .Saving = true, .Stands = true, .Endangered = true }));    // not over its own aura
 }
+
+TEST_CASE("An immunity a boss's circle needs is kept while a use now would leave the member without it", "[BotBurstPlan]")
+{
+    CHECK(KeptForCircle(true, -1.0, 240.0));        // the boss is fought
+    CHECK(KeptForCircle(false, 0.0, 240.0));
+    CHECK(KeptForCircle(false, 180.0, 240.0));      // he comes before it is back
+    CHECK(!KeptForCircle(false, 240.0, 240.0));     // it is back by then
+    CHECK(!KeptForCircle(false, -1.0, 240.0));      // he lies behind the party
+}

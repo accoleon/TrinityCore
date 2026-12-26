@@ -1,0 +1,18 @@
+$ ./stack.sh rev i1903os   (before the wave; the commits after it hold evidence only)
+rev ok: i1903os runs 93d275e8ab08 (its tree HEAD)
+$ wow-sql-migration check --tree stacks/active/i1903os/tree --stack i1903os
+world files=1116 applied=1116 pending=0 newest=bots_2_data_zuljan_perfected_guillotine_venomfang.sql
+characters files=138 applied=138 pending=0 newest=bots_2_data_travel_midnight.sql
+auth files=44 applied=44 pending=0 newest=bots_2_data_wth_command.sql
+hotfixes files=89 applied=89 pending=0 newest=bots_2_data_zulaman_ani_talk_durations.sql
+verdict: ok
+$ tests
+===============================================================================
+All tests passed (765548 assertions in 1586 test cases)
+
+$ compile_dsl.py --verify-migrations
+rotation migrations: bots/bots_2_data_bot_rotation_generated.sql carries all 54 row(s) of the source (/home/accoleon/wowmidnight-runtime/stacks/active/i1903os/tree/sql/updates/characters)
+$ observe i1903os logs (whole boot)
+0	FATAL
+0	Missing name
+started 2026-12-26T00:22:43.952516239Z restarts 0

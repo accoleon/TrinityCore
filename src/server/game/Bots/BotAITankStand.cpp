@@ -964,7 +964,15 @@ bool BotAI::UpdateConeBossStand(CombatPosture posture)
         stand.TestMs = now + (stand.HasCone ? 400 : 2000);
         // The cone that runs counts as due until it has struck.
         uint32 inMs = std::numeric_limits<uint32>::max();
-        for (BotTankAt::CastDue const& cast : BotTankOrders::CastsDue(boss))
+        std::vector<BotTankAt::CastDue> const casts = BotTankOrders::CastsDue(boss);
+        for (BotTankAt::CastDue const& cast : casts)
+            if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(cast.Spell, me->GetMap()->GetDifficultyID()))
+                if (RadialKnock const knock = RadialKnockOf(info); knock.SpeedXY > stand.KnockXY)
+                {
+                    stand.KnockXY = knock.SpeedXY;
+                    stand.KnockZ = knock.SpeedZ;
+                }
+        for (BotTankAt::CastDue const& cast : casts)
             if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(cast.Spell, me->GetMap()->GetDifficultyID()); info && info->ConeAngle > 0.0f)
                 for (SpellEffectInfo const& effect : info->GetEffects())
                     if (effect.TargetA.GetSelectionCategory() == TARGET_SELECT_CATEGORY_CONE && effect.CalcRadius(boss).Max >= WideConeYd)
@@ -1011,8 +1019,18 @@ bool BotAI::UpdateConeBossStand(CombatPosture posture)
     {
         return BotConeStand::Keeps(std::hypot(x - bossX, y - bossY), offFront(x, y), nearYd, stand.HalfRad, due, slack) && clear(x, y);
     };
+    // A boss that throws the party: a member stands where the throw does not carry it to a creature nobody fights yet.
+    RadialKnock const knock{ stand.KnockXY, stand.KnockZ };
+    constexpr uint32 ThrownEveryMs = 2000;
+    if (knock.SpeedXY > 0.0f && !me->isMoving() && getMSTimeDiff(stand.ThrownMs, now) >= ThrownEveryMs)
+    {
+        stand.ThrownMs = now;
+        stand.Thrown = ThrownToResting(me, RestingReaches(me), knock, bossX, bossY, me->GetPositionX(), me->GetPositionY());
+        if (stand.Thrown)
+            stand.Has = false;
+    }
     MotionMaster* const motion = me->GetMotionMaster();
-    if (fits(me->GetPositionX(), me->GetPositionY(), HereYd))
+    if (!stand.Thrown && fits(me->GetPositionX(), me->GetPositionY(), HereYd))
     {
         if (stand.Has && me->GetExactDist2d(stand.X, stand.Y) > 1.0f && me->isMoving() && fits(stand.X, stand.Y, HereYd))
             return true;
@@ -1061,6 +1079,17 @@ bool BotAI::UpdateConeBossStand(CombatPosture posture)
         std::sort(spots.begin(), spots.end());
         VictimHold const free;
         constexpr std::size_t MaxPaths = 6;
+        if (knock.SpeedXY > 0.0f)
+        {
+            std::vector<RestingReach> const resting = RestingReaches(me);
+            auto const thrown = std::stable_partition(spots.begin(), spots.end(), [&](auto const& spot)
+                { return !ThrownToResting(me, resting, knock, bossX, bossY, std::get<1>(spot), std::get<2>(spot)); });
+            // With no better place the bot keeps the one it has.
+            if (thrown == spots.begin())
+                stand.Thrown = false;
+            else
+                spots.erase(thrown, spots.end());
+        }
         for (std::size_t i = 0; i < std::min(spots.size(), MaxPaths) && !stand.Has; ++i)
         {
             auto const& [yd, x, y] = spots[i];
@@ -1074,7 +1103,9 @@ bool BotAI::UpdateConeBossStand(CombatPosture posture)
         BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", stand.Has ? "cone_stand" : "cone_stand_none").Str("target", boss->GetName())
             .UInt("entry", boss->GetEntry()).Real("boss_yd", std::hypot(bossX - me->GetPositionX(), bossY - me->GetPositionY()))
             .Real("off_front_deg", offFront(me->GetPositionX(), me->GetPositionY()) * 180.0f / float(M_PI)).UInt("spots", uint32(spots.size()))
-            .Real("spot_x", stand.X).Real("spot_y", stand.Y).Bool("boss_moved", bossMoved).Bool("cone_due", due).Emit();
+            .Real("spot_x", stand.X).Real("spot_y", stand.Y).Bool("boss_moved", bossMoved).Bool("cone_due", due).Bool("thrown_to_resting", stand.Thrown).Emit();
+        if (!stand.Has)
+            stand.Thrown = false;
     }
     if (!stand.Has)
         return false;

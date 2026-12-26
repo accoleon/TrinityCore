@@ -199,6 +199,23 @@ namespace BotGroundWalk
         float Cost = 0.0f;
     };
 
+    /// How far a knockback of \a speedXY and \a speedZ (yd/s) carries over a floor that lies \a floorAt(yards flown) above the ground it starts
+    /// from (below it: negative): past a ledge the flight goes on until it meets the lower floor.
+    template <typename Floor>
+    float FlightYd(float speedXY, float speedZ, float gravity, Floor&& floorAt)
+    {
+        constexpr float StepSec = 0.1f;
+        constexpr float LongestSec = 6.0f;
+        float yd = 0.0f;
+        for (float sec = StepSec; speedXY > 0.0f && sec <= LongestSec; sec += StepSec)
+        {
+            yd = speedXY * sec;
+            if (speedZ * sec - gravity * sec * sec / 2.0f <= floorAt(yd))
+                break;
+        }
+        return yd;
+    }
+
     /// The yards inside an area over the first and last `LowYd` of the flight from (\a x, \a y).
     float ThrowLowYards(Throw const& knock, float x, float y, std::vector<Disk> const& disks, ThrowConfig const& config = {});
 

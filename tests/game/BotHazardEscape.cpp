@@ -1252,3 +1252,21 @@ TEST_CASE("Hazard escape: a walk that ends a little short of its spot, out of th
     CHECK_FALSE(BotHazard::ArrivedAtSpot(1.55f, false, false));
     CHECK_FALSE(BotHazard::ArrivedAtSpot(4.0f, false, true));
 }
+
+TEST_CASE("Of two bearers one keeps its drop, and a drop in the other's circle is the worst place among members", "[BotHazardEscape]")
+{
+    CHECK(BotHazard::KeepsDrop(true, true, true));
+    CHECK(!BotHazard::KeepsDrop(true, true, false));
+    CHECK(!BotHazard::KeepsDrop(false, true, true));
+    CHECK(!BotHazard::KeepsDrop(true, false, true));
+    float const member = BotHazard::LeastBadShapeCost(true, true, 5.0f, 10.0f, 3.0f);
+    CHECK(member * BotHazard::LEAST_BAD_BEARER > BotHazard::LeastBadShapeCost(false, true, 5.0f, 10.0f, 3.0f));
+    CHECK(member * BotHazard::LEAST_BAD_BEARER > 2.0f * member);
+}
+
+TEST_CASE("A jump lands in a creature's reach when the bodies overlap it", "[BotHazardEscape]")
+{
+    CHECK(BotHazard::InReachOf(0.3f, 5.0f, 2.0f));
+    CHECK(BotHazard::InReachOf(6.9f, 5.0f, 2.0f));
+    CHECK(!BotHazard::InReachOf(7.0f, 5.0f, 2.0f));
+}

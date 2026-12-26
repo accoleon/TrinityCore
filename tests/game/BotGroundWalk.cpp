@@ -506,3 +506,18 @@ TEST_CASE("BotGroundWalk: a walk whose end lies in lasting ground ends beside it
     // Nothing dry within reach.
     CHECK_FALSE(DryPlace(0.0f, 0.0f, -10.0f, 0.0f, { { 0.0f, 0.0f, 30.0f } }, 12.0f).has_value());
 }
+
+TEST_CASE("A knockback carries farther past a ledge than over level ground", "[BotGroundWalk]")
+{
+    constexpr float Gravity = 19.29f;
+    float const level = FlightYd(20.0f, 10.0f, Gravity, [](float) { return 0.0f; });
+    CHECK(level >= 20.0f);
+    CHECK(level <= 23.0f);
+    // an 11 yd drop five yards from the start
+    float const ledge = FlightYd(20.0f, 10.0f, Gravity, [](float yd) { return yd < 5.0f ? 0.0f : -11.0f; });
+    CHECK(ledge >= 33.0f);
+    CHECK(ledge <= 37.0f);
+    // a wall, and a knock without speed
+    CHECK(FlightYd(20.0f, 10.0f, Gravity, [](float yd) { return yd < 9.0f ? 0.0f : 30.0f; }) <= 10.0f);
+    CHECK(FlightYd(0.0f, 10.0f, Gravity, [](float) { return 0.0f; }) == 0.0f);
+}

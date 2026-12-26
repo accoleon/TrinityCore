@@ -502,6 +502,8 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
     constexpr float CARRIED_BOSS_STAND_YD = 6.0f;       // from a tank at the guide's spot to its boss
     constexpr float CARRIED_GATHER_RANGE = 40.0f;
     constexpr float CARRIED_AWAY_RANGE = 150.0f;
+    // Moves a shape out of every spot's reach.
+    constexpr float BearerAsideYd = 10000.0f;
 
     if (!_carriedActive || _carriedAuraCast != carried.AuraCastId)
     {
@@ -595,6 +597,8 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
     float sumX = 0.0f;
     float sumY = 0.0f;
     uint32 members = 0;
+    // The shapes of the members that have a place for their own area, and whether the bot keeps its place against theirs.
+    std::map<size_t, bool> bearers;
     if (Group const* const group = me->GetGroup())
         for (GroupReference const& reference : group->GetMembers())
         {
@@ -613,6 +617,7 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
                 {
                     mx = sx;
                     my = sy;
+                    bearers.emplace(query.Base.Shapes.size(), BotHazard::KeepsDrop(_carriedHasSpot, true, me->GetGUID() < member->GetGUID()));
                 }
             }
 
@@ -782,14 +787,25 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
     // The boss walks on while the mark runs: a spot chosen beyond it stays.
     bool const beyond = query.HasBeyond;
     query.HasBeyond = false;
-    bool keep = _carriedHasSpot && BotHazard::IsCarriedSpotSafe(query, _carriedX, _carriedY);
+    // Two bearers that both step aside for the other never settle: one keeps its place.
+    BotHazard::CarriedQuery settled = query;
+    if (atEnd)
+        for (auto const& [index, keeps] : bearers)
+            if (keeps)
+                settled.Base.Shapes[index].X += BearerAsideYd;
+    bool keep = _carriedHasSpot && BotHazard::IsCarriedSpotSafe(settled, _carriedX, _carriedY);
     if (!keep && _carriedHasSpot && _carriedLeastBad)
     {
         // A least-bad drop is kept while no member stands inside the area at it.
         keep = true;
-        for (BotHazard::EscapeShape const& shape : memberShapes)
-            if (std::hypot(_carriedX - shape.X, _carriedY - shape.Y) <= carried.Radius + 0.5f)
+        for (size_t i = 0; i < memberShapes.size(); ++i)
+        {
+            auto const bearer = bearers.find(baseShapes + i);
+            if (atEnd && bearer != bearers.end() && bearer->second)
+                continue;
+            if (std::hypot(_carriedX - memberShapes[i].X, _carriedY - memberShapes[i].Y) <= carried.Radius + 0.5f)
                 keep = false;
+        }
     }
     if (!keep && _carriedHasSpot && _carriedNarrow && gatherReach)
     {
@@ -840,7 +856,7 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
             {
                 // The away ranking puts the room's far edge first, past which no spot is walkable; an encounter's drop far
                 // from its no-go disk tries more of them.
-                if (queries++ >= BOT_HAZARD_SPOT_QUERIES * (query.HasMinFrom ? 8 : 4))
+                if (queries++ >= BOT_HAZARD_SPOT_QUERIES * (query.HasMinFrom || atEnd ? 8 : 4))
                     break;
                 float spotZ = 0.0f;
                 if (!EscapeSpotUsable(me, hold, spot.X, spot.Y, spotZ))
@@ -874,7 +890,7 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
                     BotHazard::EscapeShape const& shape = query.Base.Shapes[i];
                     if (!shape.Frontal)
                         total += BotHazard::LeastBadShapeCost(i >= baseShapes && i < memberEnd, atEnd, std::hypot(px - shape.X, py - shape.Y),
-                            shape.Radius, BotHazard::ClearanceOf(query.Base, shape));
+                            shape.Radius, BotHazard::ClearanceOf(query.Base, shape)) * (atEnd && bearers.count(i) ? BotHazard::LEAST_BAD_BEARER : 1.0f);
                 }
                 if (query.HasSide)
                     total += std::hypot(px - query.SideX, py - query.SideY) * 0.05f;
