@@ -160,6 +160,7 @@ namespace BotDispelPlan
         uint32 BarAura = 0;
         ObjectGuid Source;              // the caster of the aura that bars it
         uint32 SinceMs = 0;
+        uint32 ClearMs = 0;             // nothing has barred the healer from the bearer since then, 0 while it is barred
 
         ObjectGuid Walker() const { return BearerWalks ? Bearer : Dispeller; }
         ObjectGuid Toward() const { return BearerWalks ? Dispeller : Bearer; }
@@ -255,6 +256,7 @@ namespace BotDispelPlan
         float StruckSafePct = 50.0f;    // while members of the party die unless healed, a bearer the aura leaves with this much health is cured after them
         uint32 CrossReadyMs = 1500;     // a walk to the other side of an aura that bars targeting starts with the cure back within this
         uint32 CrossMaxMs = 6000;       // ... and ends after this
+        uint32 CrossClearMs = 500;      // on one side it holds its place this long for the order on the bearer
         uint32 GroupBearers = 2;        // a group cure is ordered with this many bearers of its type in reach
     };
 

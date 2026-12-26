@@ -600,3 +600,35 @@ TEST_CASE("Way: the healer of a tank that fights out of its reach goes on throug
     CHECK_FALSE(PassesPatrol(true, false, 81.0f, 40.0f));
     CHECK_FALSE(PassesPatrol(false, true, 81.0f, 40.0f));
 }
+
+TEST_CASE("Way: a member goes on past the point of the trail that lies in a creature's reach", "[botway]")
+{
+    using namespace BotWayRules;
+    // The puller ran by inside the reach of a creature it was gone from before it noticed.
+    std::vector<Step> const trail{ { 0.0f, 0.0f, 0.0f }, { 5.0f, 0.0f, 0.0f }, { 10.0f, 0.0f, 0.0f }, { 15.0f, 0.0f, 0.0f }, { 20.0f, 0.0f, 0.0f }, { 30.0f, -5.0f, 0.0f } };
+    std::vector<Body> const bodies{ Standing(1, 12.0f, 10.0f, 11.0f) };
+    CHECK(PastReach(trail, trail[2], bodies, Always) == 4);
+    CHECK(PastReach(trail, { 14.0f, 1.0f, 0.0f }, bodies, Always) == 4);
+    // Out of its reach, off the trail, or seen by nobody there: the walk stays as it is.
+    CHECK(PastReach(trail, trail[1], bodies, Always) == -1);
+    CHECK(PastReach(trail, { 12.0f, 12.0f, 0.0f }, bodies, Always) == -1);
+    CHECK(PastReach(trail, trail[2], bodies, [](auto const&, auto const&, auto const&) { return false; }) == -1);
+    // The puller itself is still in reach of one: no point is free yet.
+    CHECK(PastReach({ trail.begin(), trail.begin() + 4 }, trail[2], bodies, Always) == -1);
+    // Nor to a point another creature reaches.
+    CHECK(PastReach(trail, trail[2], { bodies[0], Standing(2, 21.0f, 4.0f, 6.0f) }, Always) == 5);
+}
+
+TEST_CASE("Way: the waits before one creature add up over the walks back between them", "[botway]")
+{
+    using namespace BotWayRules;
+    ShutClock clock;
+    uint32 now = 1000;
+    // It stands for two seconds, walks back up the tank's walk for four, and stands there again.
+    for (uint32 stay = 0; stay < 2; ++stay, now += 4000)
+        for (uint32 until = now + WALKED_AFTER_MS; now < until; now += 400)
+            clock.Note(now, stay ? 5.0f : 0.0f, 0.0f);
+    CHECK(clock.SinceMs == 1000);
+    clock.Note(now, 0.0f, 0.0f);
+    CHECK(now - clock.SinceMs >= HoldMaxMs(false, false));
+}

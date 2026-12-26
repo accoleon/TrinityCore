@@ -1463,6 +1463,35 @@ TEST_CASE("Dispel planner: a bearer the healer cannot target gets a walk, and th
     CHECK(Cross(fixture, snapshot).empty());
 }
 
+TEST_CASE("Dispel planner: a walk under way ends when it brings no cure", "[botdispel]")
+{
+    // The cure went to another member meanwhile, before the bar was gone and after it.
+    for (bool const barred : { true, false })
+    {
+        Fixture fixture;
+        BotDispelPlan::Snapshot snapshot = Clouded();
+        REQUIRE(Cross(fixture, snapshot).size() == 1);
+        snapshot.NowMs = Now + 200;
+        snapshot.Agents[0].Spells[0].ReadyInMs = 8000;
+        if (!barred)
+            snapshot.Agents[0].Bars.clear();
+        CHECK(Cross(fixture, snapshot).empty());
+        CHECK_FALSE(fixture.Lane.CrossingOf(HealerA));
+    }
+    // Nothing bars it any more and no order comes, for the bearer is out of its reach: it holds its place a moment only.
+    Fixture fixture;
+    BotDispelPlan::Snapshot snapshot = Clouded();
+    REQUIRE(Cross(fixture, snapshot).size() == 1);
+    snapshot.Agents[0].Bars.clear();
+    BotDispelPlan::Config const config;
+    snapshot.NowMs = Now + 200;
+    CHECK(Cross(fixture, snapshot).size() == 1);
+    snapshot.NowMs = Now + 200 + config.CrossClearMs;
+    CHECK(Cross(fixture, snapshot).size() == 1);
+    snapshot.NowMs += 100;
+    CHECK(Cross(fixture, snapshot).empty());
+}
+
 TEST_CASE("Dispel planner: no walk for a light aura, a cure on cooldown, or a need another member dispels", "[botdispel]")
 {
     {

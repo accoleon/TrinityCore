@@ -440,6 +440,11 @@ void BotDungeonMgr::HoldAnchor(Player* bot, bool movementOverridden)
     if (movementOverridden || bot->GetVictim())
         return;
 
+    // A patrol that comes to the place it waits at finds the party there: it waits beside the walk.
+    if (BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID()); entry && entry->Tank == bot->GetGUID() && entry->MapId == bot->GetMapId())
+        if (BotInstanceController* const controller = entry.Controller(); controller && BotPatrolOrders::HoldsAside(*controller, bot, *entry, getMSTime()))
+            return;
+
     // An anchor walking through a hazard liquid keeps walking to its spline's end: stopped in the liquid it would step
     // back out to the bank it came from (BotAI::UpdateLiquidHazard), and the walk would lead it in again. It holds on
     // the dry ground at the end; a spline that ends in the liquid is the step-out's.

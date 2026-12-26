@@ -281,10 +281,12 @@ namespace
         std::vector<uint64> letGo = std::move(member.LetGo);
         uint32 const letGoMs = member.LetGoMs, backMs = member.BackMs, outMs = member.OutMs, narrowMs = member.NarrowMs;
         uint32 const ledgeMs = member.LedgeMs, keptMs = member.KeptMs;
+        BotWayRules::ShutClock const shut = member.Shut;
         member = Member();
         member.KeptMs = keptMs;
         member.LedgeMs = ledgeMs;
         member.NarrowMs = narrowMs;
+        member.Shut = shut;
         member.BackMs = backMs;
         member.OutMs = outMs;
         member.LetGo = std::move(letGo);
@@ -776,8 +778,21 @@ bool BotWayOrders::Owns(Player* bot)
             return Release(bot, run, member, "too_long");
         }
     }
+    // The next point of the puller's trail lies in the reach of a creature that stands: it goes on to the trail's first one past it.
+    bool past = false;
+    if (followed && member.Target.IsEmpty() && !member.WalkedAt && !errand)
+    {
+        std::vector<BotWayRules::Step> trail;
+        for (std::size_t i = 0; i < followed->size() && i <= run.Chain.FollowIdx; ++i)
+            trail.push_back({ (*followed)[i].GetPositionX(), (*followed)[i].GetPositionY(), (*followed)[i].GetPositionZ() });
+        if (int32 const next = BotWayRules::PastReach(trail, { member.GoalX, member.GoalY, member.GoalZ }, bodies, counts); next >= 0)
+        {
+            std::tie(member.GoalX, member.GoalY, member.GoalZ) = std::tie(trail[next].X, trail[next].Y, trail[next].Z);
+            past = true;
+        }
+    }
     // The whole walk from here: what it meets, each where it is met.
-    if (own)
+    if (own || past)
         way = WalkTo(bot, member.GoalX, member.GoalY, member.GoalZ);
     // Up the tank's walk the whole way must be clear: a way that ends before the same creatures leads it there again.
     float const lookYd = member.WalkedAt ? BotWayRules::WALKED_LOOK_YD : BotWayRules::LOOK_YD;
@@ -798,6 +813,20 @@ bool BotWayOrders::Owns(Player* bot)
         member.WayY = bot->GetPositionY();
         Stand(bot);
         Row(bot, run, member, "patrol_ahead", first.Body < 0 ? nullptr : &bodies[first.Body], first.Body < 0 ? nullptr : &first);
+        return true;
+    }
+    if (first.Body < 0 && past)
+    {
+        if (!own)
+            member.SinceMs = now ? now : 1;
+        member.WayX = member.GoalX;
+        member.WayY = member.GoalY;
+        member.LessYd = 0.0f;
+        member.Holds = false;
+        member.HoldMs = 0;
+        BotSteer::MoveTo(bot, member.GoalX, member.GoalY, member.GoalZ, "way_past");
+        member.SplineId = bot->movespline->GetId();
+        Row(bot, run, member, "past", nullptr, nullptr);
         return true;
     }
     if (first.Body < 0)
@@ -910,6 +939,7 @@ bool BotWayOrders::Owns(Player* bot)
         for (BotPullApproach::Threat const& t : met)
             member.LetGo.push_back(t.Id);
         member.LetGoMs = now ? now : 1;
+        member.Shut = BotWayRules::ShutClock();
         return Release(bot, run, member, "gave_up", &blocker);
     };
     // The puller waits for no creature that stands: the choice of its pull and of its spawn counted what the walk wakes.
@@ -959,7 +989,11 @@ bool BotWayOrders::Owns(Player* bot)
     }
     if (!member.HoldMs)
         member.HoldMs = now ? now : 1;
-    if ((mayPass || blocker.Walks()) && getMSTimeDiff(member.HoldMs, now) >= BotWayRules::HoldMaxMs(blocker.Walks(), member.Pocket))
+    // Walked back up the tank's walk and stopped before the same creature again, it still waits for the first time.
+    if (!blocker.Walks())
+        member.Shut.Note(now, bot->GetPositionX(), bot->GetPositionY());
+    uint32 const heldMs = getMSTimeDiff(blocker.Walks() ? member.HoldMs : member.Shut.SinceMs, now);
+    if ((mayPass || blocker.Walks()) && heldMs >= BotWayRules::HoldMaxMs(blocker.Walks(), member.Pocket))
         return letGo();
     // A patrol that walks on into the place the member stands at: it steps back to one that stays free, the nearest first.
     if (BotWayRules::PatrolReaches(bodies, { bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ() }, BotWayRules::STAND_FREE_SEC))

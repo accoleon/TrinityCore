@@ -946,13 +946,24 @@ namespace BotDispelPlan
             return found != agent.Bars.end() ? &*found : nullptr;
         };
 
+        auto const crossesFor = [&config](Agent const& healer, uint8 type)
+        {
+            return std::any_of(healer.Spells.begin(), healer.Spells.end(),
+                [&](Dispeller const& spell) { return CuresOthers(spell, type) && spell.ReadyInMs <= config.CrossReadyMs; });
+        };
+
         // The walks under way.
         for (Crossing crossing : lane.Crossings())
         {
             Agent const* const healer = snapshot.FindAgent(crossing.Dispeller);
-            if (std::none_of(needs.begin(), needs.end(), [&](Need const& need)
-                    { return need.Bearer == crossing.Bearer && need.Aura == crossing.Aura && need.Caster == crossing.Caster; })
-                || !healer || !healer->Alive || !healer->CanAct || Diff(now, crossing.SinceMs) > int64(config.CrossMaxMs))
+            auto const need = std::find_if(needs.begin(), needs.end(), [&](Need const& one)
+                { return one.Bearer == crossing.Bearer && one.Aura == crossing.Aura && one.Caster == crossing.Caster; });
+            if (need == needs.end() || !healer || !healer->Alive || !healer->CanAct || Diff(now, crossing.SinceMs) > int64(config.CrossMaxMs))
+                continue;
+            // A cure spent on another member meanwhile: the walk brings none, and the walker is needed where it fights.
+            bool const ordered = lane.OpenOrderOn(crossing.Bearer, now, config.OutcomeMs)
+                || std::any_of(orders.begin(), orders.end(), [&](Order const& order) { return order.Target == crossing.Bearer; });
+            if (!ordered && !crossesFor(*healer, need->Type))
                 continue;
             if (Barred const* const bar = barredFrom(*healer, crossing.Bearer))
             {
@@ -965,7 +976,13 @@ namespace BotDispelPlan
                 }
                 crossing.BarAura = bar->Aura;
                 crossing.Source = bar->Source;
+                crossing.ClearMs = 0;
             }
+            else if (!crossing.ClearMs)
+                crossing.ClearMs = now ? now : 1;
+            // On one side without an order: what keeps the healer from the bearer now is no aura a walk leads out of.
+            else if (!ordered && Diff(now, crossing.ClearMs) > int64(config.CrossClearMs))
+                continue;
             out.push_back(crossing);
         }
 
@@ -980,8 +997,7 @@ namespace BotDispelPlan
             {
                 Barred const* const bar = agent.Healer && agent.Party == need->Party && agent.Alive && agent.CanAct && !engaged(agent.Bot)
                     ? barredFrom(agent, need->Bearer) : nullptr;
-                if (!bar || std::none_of(agent.Spells.begin(), agent.Spells.end(), [&](Dispeller const& spell)
-                        { return CuresOthers(spell, need->Type) && spell.ReadyInMs <= config.CrossReadyMs; }))
+                if (!bar || !crossesFor(agent, need->Type))
                     continue;
                 Crosser const who = WhoCrosses(bar->Dispeller, bar->Bearer);
                 if (who == Crosser::None)

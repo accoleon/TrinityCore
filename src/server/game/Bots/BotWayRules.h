@@ -237,6 +237,29 @@ namespace BotWayRules
         return found;
     }
 
+    /// Where a member led along the puller's \a trail (oldest first) goes on to when the point it walks to, \a goal, lies in the reach of a standing
+    /// creature: the puller got by there unnoticed, a member that stops short of it stays behind for good. The first later point of the trail out
+    /// of every reach; -1 where \a goal lies in none or off the trail, or no later point is free.
+    constexpr float ON_TRAIL_YD = 3.0f;
+    template <typename Counts>
+    int32 PastReach(std::vector<Step> const& trail, Step const& goal, std::vector<Body> const& bodies, Counts&& counts)
+    {
+        if (InReachOf(bodies, goal, counts) < 0)
+            return -1;
+        std::size_t at = trail.size();
+        float nearest = ON_TRAIL_YD;
+        for (std::size_t i = 0; i < trail.size(); ++i)
+            if (float const yd = std::hypot(trail[i].X - goal.X, trail[i].Y - goal.Y); yd <= nearest)
+            {
+                nearest = yd;
+                at = i;
+            }
+        for (std::size_t i = at + 1; i < trail.size(); ++i)
+            if (InReachOf(bodies, trail[i], counts) < 0)
+                return int32(i);
+        return -1;
+    }
+
     /// The ends of the straight ways out of every standing creature's reach from \a here, the shortest first. None leads nearer to a creature
     /// \a here is in reach of, nor through another's reach.
     inline std::vector<Step> WaysOut(std::vector<Body> const& bodies, Step const& here)

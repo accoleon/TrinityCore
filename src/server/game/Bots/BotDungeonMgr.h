@@ -1111,6 +1111,7 @@ private:
             uint32 JumpMs = 0;          // it is in the air over one since then
             uint32 KeptMs = 0;          // the puller found no way past a creature the corridor keeps it from since then (`BotWayRules::KEPT_OFF_MS`)
             uint32 NarrowMs = 0;        // it found no way round a creature on no pull at the wider berth since then (`BotWayRules::NARROW_MS`)
+            BotWayRules::ShutClock Shut;    // its waits before standing creatures at one place, over the walks back between them
         };
         struct WayState
         {

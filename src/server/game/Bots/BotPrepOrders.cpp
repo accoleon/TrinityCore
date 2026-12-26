@@ -1675,8 +1675,7 @@ bool BotPrepOrders::HealersHold(BotInstanceController& controller, Player* bot, 
     {
         GiveHold(controller, bot, run, HOLD_HEALERS, now);
         BotDungeonMgr::KeepGuideClocks(run, now);
-        if (movementOverridden || !BotPatrolOrders::HoldsAside(controller, bot, run, now))
-            sBotDungeonMgr->HoldAnchor(bot, movementOverridden);
+        sBotDungeonMgr->HoldAnchor(bot, movementOverridden);
         return true;
     }
 

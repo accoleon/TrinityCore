@@ -16,6 +16,7 @@
  */
 
 #include "BotAIInternal.h"
+#include "BotInstanceLog.h"
 #include "BotSoakOrders.h"
 #include "BotResourcePlanner.h"
 #include "BotSoakPlanner.h"
@@ -1290,6 +1291,8 @@ BotGroundWalk::GroundLeg BotAI::WalkPastGround(float& x, float& y, float& z, cha
             .Real("way_yd", hasRound ? leg.WayYd : -1.0f).UInt("held_ms", _groundLeg.HoldMs ? getMSTimeDiff(_groundLeg.HoldMs, now) : 0)
             .Real("end_x", toX).Real("end_y", toY).Real("leg_x", x).Real("leg_y", y).Emit();
     }
+    if (answer == GroundLeg::Hold)
+        BotInstanceLog::Because("ground_area");
     return answer;
 }
 

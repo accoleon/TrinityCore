@@ -1178,7 +1178,11 @@ bool BotPatrolOrders::WalkHolds(BotInstanceController& controller, Player* pulle
     uint32 const now = getMSTime();
     Pass& pass = controller.PatrolState().Passes[run.Group];
     if (pass.AskedMs && getMSTimeDiff(pass.AskedMs, now) < PASS_ASK_MS)
+    {
+        if (pass.Holds)
+            BotInstanceLog::Because("patrol");
         return pass.Holds;
+    }
     if (pass.SinceMs && getMSTimeDiff(pass.AskedMs, now) > PASS_GAP_MS)
         pass = Pass();
     pass.AskedMs = now ? now : 1;
@@ -1223,5 +1227,7 @@ bool BotPatrolOrders::WalkHolds(BotInstanceController& controller, Player* pulle
             row.UInt("entry", by->GetEntry()).UInt("spawn_id", uint32(by->GetSpawnId())).Real("patrol_yd", puller->GetExactDist2d(by));
         row.Emit();
     }
+    if (pass.Holds)
+        BotInstanceLog::Because("patrol");
     return pass.Holds;
 }
