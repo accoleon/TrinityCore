@@ -250,6 +250,14 @@ TEST_CASE("BotGateRules: between two pulls a spawn passed by is fetched over a l
     REQUIRE(ShareOut({ { 0.0f, 0.0f } }, { barrel }, 0.0f, 0.0f, 1, 0, 40.0f).empty());
 }
 
+TEST_CASE("BotGateRules: while a gather is drawn no member goes to a spawn beyond the healer's reach of the puller's way", "[bots][gate]")
+{
+    REQUIRE(InDrawReach(36.0f, false));
+    REQUIRE_FALSE(InDrawReach(46.0f, false));
+    // The spawns of the place the party leaves are fetched all the same.
+    REQUIRE(InDrawReach(66.0f, true));
+}
+
 TEST_CASE("BotGateRules: the puller leaves its spawn to a member that is there sooner", "[bots][gate]")
 {
     REQUIRE(LeavesToMember(60.0f, 10.0f, 16.0f));

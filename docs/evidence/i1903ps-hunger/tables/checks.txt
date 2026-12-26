@@ -1,0 +1,6 @@
+$ stack.sh rev (wave)          rev ok: i1903ps runs 4c9caf621fb7 (its tree HEAD)
+$ stack.sh rev (last build)    running revision ok: i1903ps runs b074385e7acc (its tree HEAD)
+$ unit tests, both commits     All tests passed (765770 assertions in 1609 test cases)
+$ tidy gate --base 84e75b5f206a --tip b074385e7ac    3 of 3 TU(s) compared: 0 new, 0 existing, 0 suppressed
+$ wow-sql-migration check --stack i1903ps    verdict: ok
+$ observe logs --since-boot, b074385e7acc    0 FATAL, 0 Missing name

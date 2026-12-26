@@ -1,0 +1,33 @@
+wave key 1: starts 81.7 stand 114.5 last kill 181.3 = 66.8 s; Spirits [(110.1, 169.1, 'killed'), (117.0, 118.6, 'evaded')]; Feast ticks {'Guard': 10, 'RSham': 10, 'Arms': 10, 'Arcane': 10, 'Sub': 10}; dive ticks 89
+    deaths []
+    patrol [(81.7, 'no_wait_avoids', -1, '11000565')]
+wave key 2: starts 83.8 stand 114.9 last kill 193.3 = 78.4 s; Spirits [(108.7, 183.6, 'killed'), (117.1, 118.7, 'evaded')]; Feast ticks {'Guard': 15, 'RSham': 15, 'Arms': 10, 'Arcane': 15, 'Sub': 15}; dive ticks 68
+    deaths []
+    patrol [(83.8, 'no_wait_avoids', -1, '11000565')]
+wave key 3: starts 133.4 stand 169.7 last kill 236.5 = 66.8 s; Spirits [(165.0, 224.3, 'killed')]; Feast ticks {'Guard': 10, 'RSham': 10, 'Arms': 5, 'Arcane': 10, 'Sub': 10}; dive ticks 98
+    deaths [(90.3, 'Arms'), (95.5, 'RSham')]
+    patrol [(125.4, 'holds', 8, '11000565'), (133.4, 'goes', 0, '11000565'), (133.9, 'no_wait_avoids', -1, '11000565')]
+wave key 4: starts 79.5 stand 109.6 last kill None = None s; Spirits [(107.6, 175.6, 'evaded')]; Feast ticks {'Guard': 13, 'RSham': 9, 'Arms': 5, 'Arcane': 2, 'Sub': 0}; dive ticks 114
+    deaths [(87.5, 'Arcane'), (111.6, 'Sub'), (129.8, 'Arms'), (147.6, 'Arcane'), (148.7, 'RSham'), (175.6, 'Guard')]
+    patrol [(79.5, 'no_wait_avoids', -1, '11000565')]
+wave key 5: starts 132.3 stand 169.7 last kill 235.7 = 66.0 s; Spirits [(165.0, 211.0, 'killed')]; Feast ticks {'Guard': 10, 'RSham': 10, 'Arms': 5, 'Arcane': 10, 'Sub': 10}; dive ticks 79
+    deaths []
+    patrol [(104.8, 'holds', 28, '11000565'), (132.2, 'goes', 0, '11000565'), (132.8, 'no_wait_avoids', -1, '11000565')]
+wave key 6: starts 77.7 stand 108.3 last kill 171.8 = 63.5 s; Spirits [(106.1, 164.1, 'killed')]; Feast ticks {'Guard': 10, 'RSham': 10, 'Arms': 10, 'Arcane': 10, 'Sub': 10}; dive ticks 58
+    deaths []
+    patrol [(77.8, 'no_wait_avoids', -1, '11000565')]
+wave key 7: starts 133.7 stand 174.2 last kill 247.4 = 73.2 s; Spirits [(171.5, 228.6, 'killed')]; Feast ticks {'Guard': 10, 'RSham': 10, 'Arms': 5, 'Arcane': 10, 'Sub': 10}; dive ticks 107
+    deaths [(85.1, 'Arcane')]
+    patrol [(114.8, 'holds', 20, '11000565'), (133.7, 'goes', 0, '11000565'), (134.2, 'no_wait_avoids', -1, '11000565')]
+wave key 8: starts 132.3 stand 176.6 last kill 251.8 = 75.2 s; Spirits [(171.9, 230.7, 'killed')]; Feast ticks {'Guard': 10, 'RSham': 10, 'Arms': 6, 'Arcane': 10, 'Sub': 10}; dive ticks 98
+    deaths []
+    patrol [(112.6, 'holds', 20, '11000565'), (132.3, 'goes', 0, '11000565'), (132.8, 'no_wait_avoids', -1, '11000565')]
+wave key 9: starts 117.0 stand 154.6 last kill 280.9 = 126.3 s; Spirits [(140.9, 215.0, 'killed'), (146.2, 280.9, 'killed')]; Feast ticks {'Guard': 40, 'RSham': 40, 'Arms': 35, 'Arcane': 30, 'Sub': 35}; dive ticks 103
+    deaths [(208.6, 'Arcane')]
+    patrol [(117.0, 'no_wait_avoids', -1, '11000565')]
+wave key 10: starts 128.6 stand 176.1 last kill 225.0 = 48.9 s; Spirits [(164.2, 205.0, 'killed')]; Feast ticks {'Guard': 10, 'RSham': 10, 'Arms': 5, 'Arcane': 10, 'Sub': 10}; dive ticks 93
+    deaths []
+    patrol [(117.8, 'holds', 12, '11000565'), (128.6, 'goes', 0, '11000565'), (129.1, 'no_wait_avoids', -1, '11000565')]
+keys 10 with a death by 200 s 3 ; by the last kill 3
+stand to last kill, median 66.8 [48.9, 63.5, 66.0, 66.8, 66.8, 73.2, 75.2, 78.4, 126.3]
+Feast ticks a member, median 9.1 worst 36

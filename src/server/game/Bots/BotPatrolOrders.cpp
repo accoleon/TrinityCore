@@ -86,10 +86,11 @@ namespace
     constexpr float GATHER_WAY_STEP_YD = 10.0f;
     constexpr float GATHER_SLOWEST_YD_PER_SEC = 4.0f;
     constexpr float CALL_YD = 10.0f;
-    /// `PlacesOf`: packs nearer each other than this are one place. `GatherHolds`, `DrawHolds`: the longest wait of a pull for the patrols to go by.
-    /// Nobody fights meanwhile, and the projection that chose the pull counts the patrols that join it.
+    /// `PlacesOf`: packs nearer each other than this are one place. `GatherHolds`, `DrawHolds`: the longest wait of a pull for the patrols to go by
+    /// (half a patrol's loop: one that joins lengthens the whole fight), and the longest one for a patrol that is met at some paces only.
     constexpr float PLACE_APART_YD = 15.0f;
-    constexpr uint32 GATHER_WAIT_MS = 12000;
+    constexpr uint32 GATHER_WAIT_MS = 45000;
+    constexpr uint32 GATHER_PART_WAIT_MS = 12000;
     /// `DrawHolds` of a pack that is brought back: the longest wait (half a patrol's loop: a patrol that joins costs the party its whole fight), how far
     /// from its creature the tank draws it, how long it stands there until the pack is on it, and the slower pace the walk is tested at too.
     constexpr uint32 FETCH_WAIT_MS = 45000;
@@ -480,6 +481,7 @@ namespace
             std::vector<BotPatrolRules::Patrol> const patrols = PatrolsBy(tank, run, course.Way, trackSec, &pack, 0.0f, &by);
             Map* const map = tank->GetMap();
             return BotPatrolRules::GatherDelay(course, patrols, { 8.0f, 6.0f, GATHER_SLOWEST_YD_PER_SEC }, maxSec,
+                pass.SinceMs ? maxSec : GATHER_PART_WAIT_MS / 1000,     // a wait that has begun is seen through
                 [&](BotPatrolRules::TrackPoint const& from, BotPatrolRules::TrackPoint const& to) { return InSight(map, tank, from, to); });
         });
     }

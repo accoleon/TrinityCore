@@ -1408,6 +1408,25 @@ enum
 constexpr float DiveRange = 50.0f;
 constexpr int32 KeepVictimPct = 27;
 constexpr uint32 InFlightMs = 2000;
+constexpr uint32 ApartMs = 3600;
+
+/// The other Strikers within 100 yd of \a striker, each with the milliseconds since its last dive.
+std::vector<std::pair<Creature*, uint32>> OtherDives(Creature* striker)
+{
+    std::vector<std::pair<Creature*, uint32>> dives;
+    uint32 const now = GameTime::GetGameTimeMS();
+    for (uint32 entry : { NPC_KEEN_EYED_STRIKER, NPC_KEEN_EYED_STRIKER_2 })
+    {
+        std::list<Creature*> others;
+        striker->GetCreatureListWithEntryInGrid(others, entry, 100.0f);
+        for (Creature* other : others)
+            if (other != striker)
+                if (SmartAI* const smart = dynamic_cast<SmartAI*>(other->AI()))
+                    if (uint32 const dove = smart->GetScript()->GetCounterValue(STORED_VICTIM_ID))
+                        dives.emplace_back(other, now - dove);
+    }
+    return dives;
+}
 }
 
 // 1238440 - Razor Dive (Keen-Eyed Striker 241816/245752)
@@ -1417,8 +1436,18 @@ constexpr uint32 InFlightMs = 2000;
 // KeepVictimPct, else the pick is uniform. The previous victim is kept in the Striker's own SmartScript stored-target
 // list, so it dies with the creature. With no player in reach the SmartAI pick stands. The pick is logged at DEBUG on
 // scripts.nalorakk.
+// No Striker dives within ApartMs of the dive of another one of its entry: the cast is refused, and its SmartAI row tries again until the gap has passed.
 class spell_den_of_nalorakk_razor_dive : public SpellScript
 {
+    SpellCastResult CheckApart()
+    {
+        if (Creature* const striker = GetCaster()->ToCreature())
+            for (auto const& [other, sinceMs] : DenOfNalorakkRazorDive::OtherDives(striker))
+                if (other->GetEntry() == striker->GetEntry() && sinceMs < DenOfNalorakkRazorDive::ApartMs)
+                    return SPELL_FAILED_NOT_READY;
+        return SPELL_CAST_OK;
+    }
+
     void OnPrecast() override
     {
         Creature* const striker = GetCaster()->ToCreature();
@@ -1439,23 +1468,12 @@ class spell_den_of_nalorakk_razor_dive : public SpellScript
         Unit* const top = striker->GetVictim();
         // A player another Striker dove at within InFlightMs counts as bleeding: its bleed has not landed yet (or the dive
         // was dodged), and retail Strikers of one pack land on one player twice within 5 s 2% of the time.
-        uint32 const now = GameTime::GetGameTimeMS();
         GuidUnorderedSet inFlight;
-        for (uint32 entry : { DenOfNalorakkRazorDive::NPC_KEEN_EYED_STRIKER, DenOfNalorakkRazorDive::NPC_KEEN_EYED_STRIKER_2 })
-        {
-            std::list<Creature*> others;
-            striker->GetCreatureListWithEntryInGrid(others, entry, 100.0f);
-            for (Creature* other : others)
-            {
-                if (other == striker)
-                    continue;
-                if (SmartAI* const otherSmart = dynamic_cast<SmartAI*>(other->AI()))
-                    if (now - otherSmart->GetScript()->GetCounterValue(DenOfNalorakkRazorDive::STORED_VICTIM_ID) < DenOfNalorakkRazorDive::InFlightMs)
-                        if (ObjectVector const* stored = otherSmart->GetScript()->GetStoredTargetVector(DenOfNalorakkRazorDive::STORED_VICTIM_ID, *other))
-                            for (WorldObject* victim : *stored)
-                                inFlight.insert(victim->GetGUID());
-            }
-        }
+        for (auto const& [other, sinceMs] : DenOfNalorakkRazorDive::OtherDives(striker))
+            if (sinceMs < DenOfNalorakkRazorDive::InFlightMs)
+                if (ObjectVector const* stored = ENSURE_AI(SmartAI, other->AI())->GetScript()->GetStoredTargetVector(DenOfNalorakkRazorDive::STORED_VICTIM_ID, *other))
+                    for (WorldObject* victim : *stored)
+                        inFlight.insert(victim->GetGUID());
         std::vector<Player*> clean, bleeding;
         for (MapReference const& ref : striker->GetMap()->GetPlayers())
         {
@@ -1495,7 +1513,10 @@ class spell_den_of_nalorakk_razor_dive : public SpellScript
             striker->GetInstanceId(), striker->GetGUID().ToString(), picked->GetName(), how, clean.size(), bleeding.size());
     }
 
-    void Register() override { }
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_den_of_nalorakk_razor_dive::CheckApart);
+    }
 };
 
 namespace DenOfNalorakkRottenSupplies

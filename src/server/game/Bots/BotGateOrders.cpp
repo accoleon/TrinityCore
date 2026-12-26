@@ -30,6 +30,7 @@
 #include "BotOrderEmit.h"
 #include "BotPaceOrders.h"
 #include "BotPatrolOrders.h"
+#include "BotPatrolRules.h"
 #include "BotPrepOrders.h"
 #include "BotPullerOrders.h"
 #include "BotSpawnIndex.h"
@@ -814,6 +815,17 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
         rallyY = pullsLeft.front().GetPositionY();
     }
 
+    // The puller's way over the creatures it still draws to where they are fought.
+    std::vector<BotPatrolRules::TrackPoint> drawWay;
+    if (drawing && !leads)
+    {
+        drawWay.push_back({ puller->GetPositionX(), puller->GetPositionY() });
+        for (std::size_t i = run.Pull.WalkLegIdx; run.Pull.WalkGather && i < run.Pull.WalkLegs.size(); ++i)
+            if (Creature const* const drawn = ObjectAccessor::GetCreature(*puller, run.Pull.WalkLegs[i].Target))
+                drawWay.push_back({ drawn->GetPositionX(), drawn->GetPositionY() });
+        drawWay.push_back({ rallyX, rallyY });
+    }
+
     // The gathering spawns of the stretch the party leaves: they are fetched now, not from further on.
     std::vector<Point> later;
     for (Position const& pull : pullsLeft)
@@ -995,6 +1007,8 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
             continue;
         BotGateRules::Site site;
         bool const dueHere = due(use.Part, sp.X, sp.Y);
+        if (!drawWay.empty() && !BotGateRules::InDrawReach(BotPatrolRules::WalkYd(drawWay, { sp.X, sp.Y }), dueHere))
+            continue;
         site.MaxDetourYd = leads ? 0.0f : BotGateRules::DetourBound(drawing, guard != nullptr, !pullerFights || fightEnds,
             GATE_ROUTE_DETOUR_YD, GATE_GUARD_DETOUR_YD, GATE_BETWEEN_DETOUR_YD, dueHere);
         if (use.Part == Part::Spends && !users.empty())

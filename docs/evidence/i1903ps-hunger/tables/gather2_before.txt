@@ -1,0 +1,27 @@
+ov.sqlite key 11: starts 79.6 stand 111.9 last kill 193.5 = 81.6 s; Spirits [(108.6, 184.8, 'killed'), (113.4, 114.9, 'evaded')]; Feast ticks {'Guard': 15, 'RSham': 15, 'Arms': 10, 'Arcane': 15, 'Sub': 15}; dive ticks 94
+    deaths []
+    patrol [(79.6, 'no_wait_avoids', -1, '11000565')]
+ox.sqlite key 11: starts 106.2 stand 146.6 last kill 229.2 = 82.6 s; Spirits [(138.1, 200.8, 'killed')]; Feast ticks {'Guard': 12, 'RSham': 12, 'Arms': 7, 'Arcane': 12, 'Sub': 12}; dive ticks 125
+    deaths []
+    patrol [(106.2, 'no_wait_avoids', -1, '11000565')]
+oy.sqlite key 11: starts 75.1 stand 104.2 last kill 172.8 = 68.6 s; Spirits [(101.2, 155.4, 'killed'), (110.1, 111.6, 'evaded')]; Feast ticks {'Guard': 10, 'RSham': 10, 'Arms': 10, 'Arcane': 10, 'Sub': 10}; dive ticks 100
+    deaths []
+    patrol [(75.1, 'no_wait_avoids', -1, '11000565')]
+pd.sqlite key 4: starts 106.7 stand 146.3 last kill 247.9 = 101.6 s; Spirits [(137.6, 234.9, 'killed')]; Feast ticks {'Guard': 20, 'RSham': 20, 'Arms': 17, 'Arcane': 5, 'Sub': 20}; dive ticks 107
+    deaths [(136.8, 'Arcane')]
+    patrol [(106.7, 'no_wait_avoids', -1, '11000565')]
+pd.sqlite key 6: starts 97.9 stand 133.9 last kill 219.5 = 85.6 s; Spirits [(128.7, 187.3, 'killed'), (132.5, 134.0, 'evaded'), (135.5, 219.5, 'killed')]; Feast ticks {'Guard': 25, 'RSham': 25, 'Arms': 20, 'Arcane': 25, 'Sub': 25}; dive ticks 107
+    deaths []
+    patrol [(97.9, 'no_wait_avoids', -1, '11000565')]
+pd.sqlite key 9: starts 73.8 stand 110.0 last kill 193.7 = 83.7 s; Spirits [(107.8, 182.0, 'killed')]; Feast ticks {'Guard': 15, 'RSham': 15, 'Arms': 11, 'Arcane': 2, 'Sub': 15}; dive ticks 84
+    deaths [(119.6, 'Arcane')]
+    patrol [(73.8, 'no_wait_avoids', -1, '11000565')]
+pd.sqlite key 10: starts 95.6 stand 124.4 last kill 233.2 = 108.8 s; Spirits [(116.9, 217.2, 'killed'), (120.7, 233.2, 'killed')]; Feast ticks {'Guard': 40, 'RSham': 40, 'Arms': 11, 'Arcane': 40, 'Sub': 35}; dive ticks 123
+    deaths [(184.4, 'Arms')]
+    patrol [(95.6, 'no_wait_avoids', -1, '11000565')]
+pg.sqlite key 9: starts 95.4 stand 129.2 last kill 154.9 = None s; Spirits [(123.1, 187.6, 'evaded'), (128.0, 187.6, 'evaded')]; Feast ticks {'Guard': 22, 'RSham': 8, 'Arms': 13, 'Arcane': 8, 'Sub': 9}; dive ticks 73
+    deaths [(140.4, 'RSham'), (140.7, 'Arcane'), (141.4, 'Sub'), (162.4, 'Arms'), (187.6, 'Guard')]
+    patrol [(95.4, 'no_wait_avoids', -1, '11000565')]
+keys 8 with a death by 200 s 4 ; by the last kill 4
+stand to last kill, median 83.7 [68.6, 81.6, 82.6, 83.7, 85.6, 101.6, 108.8]
+Feast ticks a member, median 13.0 worst 33.2

@@ -327,15 +327,15 @@ TEST_CASE("BotPatrolRules: a gather waits for a patrol that is about to go by, n
     course.FightSec = 60.0f;
     // It crosses the way and does not come back.
     Patrol const crossing{ { { 40.0f, -20.0f, 0.0f }, { 40.0f, 80.0f, 40.0f } }, 16.5f, 24.5f };
-    int32 const wait = GatherDelay(course, { crossing }, { 8.0f }, 20, sees);
+    int32 const wait = GatherDelay(course, { crossing }, { 8.0f }, 20, 20, sees);
     CHECK(wait > 0);
     CHECK(wait <= 20);
     CHECK(Comes(course, Later(crossing.Track, float(wait)), 16.5f, 24.5f, { 8.0f }, sees).Chance == 0.0f);
-    CHECK(GatherDelay(course, { crossing }, { 8.0f }, 4, sees) == -1);
+    CHECK(GatherDelay(course, { crossing }, { 8.0f }, 4, 4, sees) == -1);
     // It stands beside the stand: no wait helps. None comes: no wait.
-    CHECK(GatherDelay(course, { crossing, { { { 100.0f, 10.0f, 0.0f } }, 16.5f, 24.5f } }, { 8.0f }, 20, sees) == -1);
-    CHECK(GatherDelay(course, { { { { 100.0f, 90.0f, 0.0f } }, 16.5f, 24.5f } }, { 8.0f }, 20, sees) == 0);
-    CHECK(GatherDelay(course, {}, { 8.0f }, 20, sees) == 0);
+    CHECK(GatherDelay(course, { crossing, { { { 100.0f, 10.0f, 0.0f } }, 16.5f, 24.5f } }, { 8.0f }, 20, 20, sees) == -1);
+    CHECK(GatherDelay(course, { { { { 100.0f, 90.0f, 0.0f } }, 16.5f, 24.5f } }, { 8.0f }, 20, 20, sees) == 0);
+    CHECK(GatherDelay(course, {}, { 8.0f }, 20, 20, sees) == 0);
 
     std::vector<TrackPoint> const later = Later({ { 0.0f, 0.0f, 0.0f }, { 10.0f, 0.0f, 4.0f }, { 10.0f, 0.0f, 6.0f } }, 2.0f);
     REQUIRE(later.size() == 3);
@@ -355,10 +355,49 @@ TEST_CASE("BotPatrolRules: a pull does not wait at a place the patrol comes to f
     course.FightSec = 60.0f;
     // It walks along the way to the party, stands beside it and goes off: the way is free after 40 s, the party's place is not.
     Patrol const meets{ { { 50.0f, 0.0f, 0.0f }, { 5.0f, 0.0f, 18.0f }, { 5.0f, 200.0f, 98.0f } }, 16.5f, 24.5f };
-    CHECK(GatherDelay(course, { meets }, { 8.0f }, 60, sees) == -1);
+    CHECK(GatherDelay(course, { meets }, { 8.0f }, 60, 60, sees) == -1);
     // The same walk with nobody's place on it: the wait is as long as it needs.
     Patrol const passes{ { { 50.0f, 0.0f, 0.0f }, { 50.0f, 200.0f, 80.0f } }, 16.5f, 24.5f };
-    CHECK(GatherDelay(course, { passes }, { 8.0f }, 60, sees) >= 0);
+    CHECK(GatherDelay(course, { passes }, { 8.0f }, 60, 60, sees) >= 0);
+}
+
+TEST_CASE("BotPatrolRules: a gather across a patrol's walk waits longer for one it meets at every pace", "[bots][patrol]")
+{
+    auto const sees = [](TrackPoint const&, TrackPoint const&) { return true; };
+    // From the fight before over the packs beside the walk of path 24585501 to the stand behind it.
+    GatherCourse course;
+    course.Add(4316.0f, -5090.0f, 0.0f);
+    course.Add(4216.0f, -5141.0f, 0.0f);
+    course.LeadYd = course.Yards();
+    course.Add(4163.0f, -5155.0f, 0.0f);
+    course.Add(4128.0f, -5122.0f, 0.0f);
+    course.TailYd = 45.0f;
+    course.FightSec = 60.0f;
+    auto const delay = [&](float trackSec, uint32 maxSec)
+    {
+        return GatherDelay(course, { { Later(TracedPatrol(400.0f), trackSec), 16.5f, 24.5f } }, { 8.0f, 6.0f, 4.0f }, maxSec, std::min(maxSec, 12u), sees);
+    };
+    auto const chance = [&](float trackSec)
+    {
+        return Comes(course, Later(TracedPatrol(400.0f), trackSec), 16.5f, 24.5f, { 8.0f, 6.0f, 4.0f }, sees).Chance;
+    };
+    // It sets out from its northern end as the party does: they meet at every pace, and the way is free once it is on its way back.
+    float const meets = 38.0f;
+    REQUIRE(chance(meets) == 1.0f);
+    CHECK(delay(meets, 12) == -1);
+    int32 const wait = delay(meets, 45);
+    CHECK(wait > 12);
+    CHECK(wait <= 45);
+    CHECK(chance(meets + float(wait)) == 0.0f);
+    // One it meets at some paces only is waited for no longer than the short wait.
+    int partly = 0;
+    for (float sec = 0.0f; sec < 87.0f; sec += 1.0f)
+        if (float const now = chance(sec); now > 0.0f && now < 1.0f)
+        {
+            ++partly;
+            CHECK(delay(sec, 45) <= 12);
+        }
+    CHECK(partly > 0);
 }
 
 TEST_CASE("BotPatrolRules: only a fight is moved off a patrol's walk", "[bots][patrol]")

@@ -311,7 +311,8 @@ namespace BotPatrolRules
 
     /// How many seconds a party waits before its gather on \a course so that no patrol of \a tracks (each with its reach on the way and at the
     /// stand) comes to it at any of the \a paces: 0 when none comes now, -1 when no wait up to \a maxSec avoids them all (the
-    /// projection then counts them) or one comes to the place the party waits at first.
+    /// projection then counts them) or one comes to the place the party waits at first. Patrols that come at some of the paces only are waited for up
+    /// to \a partSec: such a one mostly passes the party by, and a long wait costs it more.
     struct Patrol
     {
         std::vector<TrackPoint> Track;
@@ -320,8 +321,11 @@ namespace BotPatrolRules
         float PackReach = 0.0f;     // how near it may come to a creature the party strikes (a strike round that one hits it); 0: not asked
     };
     template <class Sees>
-    int32 GatherDelay(GatherCourse const& course, std::vector<Patrol> const& patrols, std::initializer_list<float> paces, uint32 maxSec, Sees&& sees)
+    int32 GatherDelay(GatherCourse const& course, std::vector<Patrol> const& patrols, std::initializer_list<float> paces, uint32 maxSec, uint32 partSec, Sees&& sees)
     {
+        if (partSec < maxSec && std::none_of(patrols.begin(), patrols.end(), [&](Patrol const& patrol)
+            { return Comes(course, patrol.Track, patrol.WalkReach, patrol.StandReach, paces, sees).Chance >= 1.0f; }))
+            maxSec = partSec;
         for (uint32 sec = 0; sec <= maxSec; sec += 2)
         {
             if (sec && !course.Way.empty() && std::any_of(patrols.begin(), patrols.end(), [&](Patrol const& patrol)

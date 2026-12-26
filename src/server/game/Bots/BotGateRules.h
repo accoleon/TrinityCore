@@ -252,6 +252,9 @@ namespace BotGateRules
     inline constexpr float FIGHT_LAST_SEC = 2.0f;
     inline constexpr float FIGHT_LEAVE_YD = 40.0f;
     constexpr bool NearFight(float leftSec, float pullerYd) { return leftSec <= FIGHT_LAST_SEC || pullerYd <= FIGHT_LEAVE_YD; }
+    /// Whether a spawn \a wayYd off the puller's way to the gather it draws and to its stand is fetched meanwhile: the drawn creatures strike every
+    /// member, and one beyond the healer's reach has nobody to heal it. One due where the party fought last (\a due) is behind them.
+    constexpr bool InDrawReach(float wayYd, bool due) { return due || wayYd <= FIGHT_LEAVE_YD; }
     /// Whether a member on its way to a spawn beyond that comes back: it is \a pullerYd from the puller, and the fight goes on for \a leftSec yet.
     constexpr bool ComesBack(float leftSec, float pullerYd, float spawnPullerYd)
     {
