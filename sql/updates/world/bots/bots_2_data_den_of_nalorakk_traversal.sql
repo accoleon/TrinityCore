@@ -131,3 +131,8 @@ DELETE FROM `spawn_group_template` WHERE `groupId` IN (12190, 12191);
 INSERT INTO `spawn_group_template` (`groupId`, `groupName`, `groupFlags`) VALUES
 (12190, 'Den of Nalorakk - snow Ethereal Pyre and Loa Speaker Nanea\'s spirit (Sentinel of Winter done)', 4),
 (12191, 'Den of Nalorakk - Chest of Proven Valor (Nalorakk done)', 4);
+
+-- Gather Berries: the cast's end gathers the clicked Berry Bush.
+DELETE FROM `spell_script_names` WHERE `spell_id`=1239001;
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(1239001, 'spell_den_of_nalorakk_gather_berries');

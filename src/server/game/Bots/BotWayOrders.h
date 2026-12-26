@@ -72,6 +72,12 @@ public:
     /// Whether nothing \a bot puts down at (\a x, \a y, \a z) for \a sec seconds is noticed there by a creature nobody has pulled, a patrol on its walk
     /// included: a totem is a unit to them as a member is. True outside a keystone run.
     static bool StandsUnnoticed(Player* bot, float x, float y, float z, float sec);
+    /// Whether a patrol nobody has pulled notices \a bot at (\a x, \a y, \a z) between \a fromSec and \a toSec from now. False outside a keystone run.
+    static bool PatrolComes(Player* bot, float x, float y, float z, float fromSec, float toSec);
+    /// Whether a creature that can come after \a bot strikes it, or any creature casts at it now.
+    static bool Beset(Player const* bot);
+    /// Whether no healer of \a bot's group reaches it.
+    static bool OutOfHeal(Player const* bot);
     /// The creatures nobody has pulled round the puller \a tank, none of the pull under way, with their combat reach (`BotWayRules::StruckOnWay`).
     static std::vector<BotWayRules::Body> Unpulled(Player* tank, BotDungeonMgr::Run& run, uint32 now);
     /// What is left of \a bot's walk under way; empty: it stands.

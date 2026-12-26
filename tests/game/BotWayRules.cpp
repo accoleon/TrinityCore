@@ -669,3 +669,27 @@ TEST_CASE("Way: a totem stands for its whole time where a patrol comes by", "[bo
     CHECK_FALSE(SummonsWake({ patrol }, { 10.0f, 0.0f, 0.0f }, PUT_DOWN_YD, 8.0f));
     CHECK_FALSE(SummonsWake({ patrol }, { 10.0f, 19.0f, 0.0f }, PUT_DOWN_YD, 18.0f));
 }
+
+TEST_CASE("BotWayRules: a member shot at out of every healer's reach does not wait for a patrol", "[bots][way]")
+{
+    CHECK(LeavesAlone(true, true, true, true, 60.0f));
+    CHECK_FALSE(LeavesAlone(true, true, true, true, 90.0f));
+    CHECK_FALSE(LeavesAlone(true, true, true, false, 60.0f));
+    CHECK_FALSE(LeavesAlone(true, true, false, true, 60.0f));
+    CHECK_FALSE(LeavesAlone(true, false, true, true, 60.0f));
+    CHECK_FALSE(LeavesAlone(false, true, true, true, 60.0f));
+}
+
+TEST_CASE("BotWayRules: a patrol comes to a place in the seconds a member stands there", "[bots][way]")
+{
+    // It walks 5 yd a second along x and is beside the place from second 6 to 14.
+    Body patrol;
+    patrol.Radius = 25.0f;
+    patrol.ReachYd = 20.0f;
+    patrol.Places = { { 0.0f, 0.0f, 0.0f, 0.0f }, { 100.0f, 0.0f, 20.0f, 0.0f } };
+    CHECK_FALSE(PatrolComes({ patrol }, { 50.0f, 0.0f, 0.0f }, 0.0f, 5.0f));
+    CHECK(PatrolComes({ patrol }, { 50.0f, 0.0f, 0.0f }, 5.0f, 12.0f));
+    CHECK_FALSE(PatrolComes({ patrol }, { 50.0f, 0.0f, 0.0f }, 15.0f, 20.0f));
+    // A creature that stands is no patrol.
+    CHECK_FALSE(PatrolComes({ { 2, 15.0f, { { 50.0f, 0.0f, 0.0f, 0.0f } } } }, { 50.0f, 0.0f, 0.0f }, 0.0f, 20.0f));
+}

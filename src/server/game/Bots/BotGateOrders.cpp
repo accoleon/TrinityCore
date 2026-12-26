@@ -38,6 +38,9 @@
 #include "BotWayRules.h"
 #include "ConditionMgr.h"
 #include "PathGenerator.h"
+#include "Spell.h"
+#include "SpellInfo.h"
+#include "SpellMgr.h"
 #include <shared_mutex>
 
 namespace
@@ -105,6 +108,8 @@ namespace
     constexpr uint32 GATE_GUARD_LEAVE_MS = 5000;
     constexpr uint32 GATE_WAIT_MS = 60000;
     constexpr uint32 GATE_ERRAND_WALK_MS = 3000;
+    // A member at a spawn leaves it when a patrol notices it there within this long.
+    constexpr float GATE_PATROL_SEC = 2.0f;
     constexpr float GATE_CLICK_YARDS = 2.0f;
     /// A place apart from its spawn is this far inside the click's reach and this far outside the creatures' reach; the member clicks this near it.
     constexpr float GATE_APART_SPARE_YARDS = 0.5f;
@@ -155,6 +160,64 @@ namespace
                 if (spell->IsChanneled())
                     return info.spellId;
         return 0;
+    }
+
+    /// Whether \a user casts or channels a click spell of the creature \a entry now.
+    bool UsesCreature(Player const* user, uint32 entry)
+    {
+        for (CurrentSpellTypes const type : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
+            if (Spell const* const spell = user->GetCurrentSpell(type))
+                for (auto const& [clicked, info] : sObjectMgr->GetSpellClickInfoMapBounds(entry))
+                    if (info.spellId == spell->GetSpellInfo()->Id)
+                        return true;
+        return false;
+    }
+
+    /// Whether the core refuses the click on \a use in combat.
+    bool NeedsPeace(BotGateOrders::GateUse const& use)
+    {
+        if (use.UseType == 2)
+            for (auto const& [entry, info] : sObjectMgr->GetSpellClickInfoMapBounds(use.Entry))
+                if (SpellInfo const* const spell = sSpellMgr->GetSpellInfo(info.spellId, DIFFICULTY_NONE); spell && spell->HasAttribute(SPELL_ATTR0_NOT_IN_COMBAT_ONLY_PEACEFUL))
+                    return true;
+        return false;
+    }
+
+    /// The shortest range of \a use's click spells from the member's place to the creature's; 0 for none.
+    float ClickRange(BotGateOrders::GateUse const& use)
+    {
+        float yd = 0.0f;
+        if (use.UseType == 2)
+            for (auto const& [entry, info] : sObjectMgr->GetSpellClickInfoMapBounds(use.Entry))
+                if (SpellInfo const* const spell = sSpellMgr->GetSpellInfo(info.spellId, DIFFICULTY_NONE))
+                    if (float const range = spell->GetMaxRange(false); range > 0.0f && (yd <= 0.0f || range < yd))
+                        yd = range;
+        return yd;
+    }
+
+    /// \a user leaves a shapeshift form that refuses a click spell of the creature \a entry.
+    void LeaveForm(Player* user, uint32 entry)
+    {
+        ShapeshiftForm const form = user->GetShapeshiftForm();
+        if (form == FORM_NONE)
+            return;
+        for (auto const& [clicked, info] : sObjectMgr->GetSpellClickInfoMapBounds(entry))
+            if (SpellInfo const* const spell = sSpellMgr->GetSpellInfo(info.spellId, DIFFICULTY_NONE); spell && spell->CheckShapeshift(form) != SPELL_CAST_OK)
+            {
+                user->RemoveAurasByType(SPELL_AURA_MOD_SHAPESHIFT);
+                return;
+            }
+    }
+
+    /// How long a member stands for \a use: its click spell's length, the longest of several (`ReckonedUseMs`).
+    uint32 UseMsOf(BotGateOrders::GateUse const& use)
+    {
+        uint32 ms = 0;
+        if (use.UseType == 2)
+            for (auto const& [entry, info] : sObjectMgr->GetSpellClickInfoMapBounds(use.Entry))
+                if (SpellInfo const* const spell = sSpellMgr->GetSpellInfo(info.spellId, DIFFICULTY_NONE))
+                    ms = std::max(ms, BotGateRules::ReckonedUseMs(spell->CalcCastTime(), spell->IsChanneled() ? uint32(std::max(0, spell->GetMaxDuration())) : 0));
+        return ms;
     }
 
     /// How far from the creature \a live a member's click on it reaches: the shortest range of its click spells.
@@ -363,9 +426,28 @@ void BotGateOrders::Plan(BotInstanceController& controller, InstanceMap* map)
             board.SetState(order, OrderState::Cancelled, Reason::WindowClosed, now);
         else if (order.State == OrderState::Fired)
         {
-            Player const* const user = ObjectAccessor::GetPlayer(map, order.Bot);
-            bool channelling = order.Spell && user && user->HasAura(order.Spell);
-            bool const effect = WorldStateMgr::GetValue(int32(order.Gate.WsId), map) > order.Gate.WsBefore || SpawnSpent(map, order.Gate.SpawnKey);
+            Player* const user = ObjectAccessor::GetPlayer(map, order.Bot);
+            bool channelling = user && ((order.Spell && user->HasAura(order.Spell)) || UsesCreature(user, order.TargetEntry));
+            order.Gate.Begun = order.Gate.Begun || channelling;
+            // Another member's use raises the world state too: one with a stage is over when its own spawn is spent.
+            bool const effect = SpawnSpent(map, order.Gate.SpawnKey) || (!order.Gate.Staged && WorldStateMgr::GetValue(int32(order.Gate.WsId), map) > order.Gate.WsBefore);
+            Run* const userRun = controller.FindRun(order.Party);
+            bool const pullers = order.Bot == userRun->Tank;
+            // A member that is attacked while it stands at its spawn, or is about to be, breaks off and goes to its party.
+            if (channelling && !effect && order.Gate.Errand && !order.Gate.Held
+                && (BotGateRules::LossOf(StateOf(controller, *userRun, user)) == BotGateRules::Loss::Beset
+                    || BotWayOrders::PatrolComes(user, user->GetPositionX(), user->GetPositionY(), user->GetPositionZ(), 0.0f, GATE_PATROL_SEC)))
+            {
+                user->InterruptNonMeleeSpells(false);
+                PartyOf(controller, *userRun).Spent.erase(order.Gate.SpawnKey);
+                RunRow("gate", "broken_off", user, order.Party, userRun->InstanceId).UInt("boss", order.Gate.BossEntry)
+                    .UInt("spawn", order.Gate.SpawnKey & SPAWN_ID_MASK).UInt("ms", getMSTimeDiff(order.StateMs, now)).Emit();
+                board.SetState(order, OrderState::Cancelled, Reason::Busy, now);
+                continue;
+            }
+            // The puller stands for its own use as long as that takes.
+            if (pullers && channelling)
+                PartyOf(controller, *userRun).SettleMs = now + GATE_SETTLE_MS;
             // One member's channel has nothing left to give once the spawn is spent.
             if (channelling && order.Gate.Alone && effect)
             {
@@ -376,7 +458,17 @@ void BotGateOrders::Plan(BotInstanceController& controller, InstanceMap* map)
                 }
                 channelling = false;
             }
-            UseEnd const end = BotGateRules::UseEndOf(effect, channelling, getMSTimeDiff(order.StateMs, now), GATE_SETTLE_MS);
+            uint32 const sinceMs = getMSTimeDiff(order.StateMs, now);
+            UseEnd const end = BotGateRules::UseEndOf(effect, channelling, sinceMs, GATE_SETTLE_MS, order.Gate.Staged && order.Gate.Begun);
+            if (end != UseEnd::Open && order.Gate.Staged)
+            {
+                if (pullers && order.Gate.Begun)
+                    PartyOf(controller, *userRun).SettleMs = now;
+                if (user)
+                    RunRow("gate", "use_end", user, order.Party, userRun->InstanceId).Str("result", end == UseEnd::Landed ? "landed" : "missed")
+                        .UInt("boss", order.Gate.BossEntry).UInt("use_entry", order.TargetEntry).UInt("spawn", order.Gate.SpawnKey & SPAWN_ID_MASK)
+                        .UInt("ms", sinceMs).Bool("begun", order.Gate.Begun).Bool("errand", order.Gate.Errand).Emit();
+            }
             if (end == UseEnd::Landed)
                 board.SetState(order, OrderState::Landed, Reason::None, now);
             else if (end == UseEnd::Missed)
@@ -727,6 +819,7 @@ BotGateRules::MemberState BotGateOrders::StateOf(BotInstanceController& controll
     state.Fighting = !FreeForUse(run, member);
     // Its own leap or charge is no loss of control.
     state.Controlled = member->HasUnitState(UNIT_STATE_CONTROLLED | UNIT_STATE_POSSESSED);
+    state.Beset = BotWayOrders::Beset(member) && BotWayOrders::OutOfHeal(member);
     state.Busy = BotCrossOrders::IsCrossing(member) || member->GetVehicle()
         || (run.Chain.ChainGathering && run.Chain.Tagger == member->GetGUID());
     for (Order const& order : std::as_const(controller.OrderBoard()).Of(OrderKind::Boon))
@@ -1061,6 +1154,11 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
         site.X = sp.X;
         site.Y = sp.Y;
         site.Of = use.Part;
+        uint32 const useMs = UseMsOf(use);
+        site.UseYd = footSpeed * float(useMs) / 1000.0f;
+        // What is drawn past the spawn finds the member there.
+        if (!leads && !guard && BotGateRules::DrawnPast(drawWay, sp.X, sp.Y))
+            continue;
         std::optional<Position> const apart = leads && !guard ? StandOff(puller, use, sp, threats()) : std::nullopt;
         if (apart)
         {
@@ -1079,6 +1177,17 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
                 && BotGateRules::ClearWay(helper.X, helper.Y, site.X, site.Y, met, roundYd)
                 && (BotGateRules::ClearWay(site.X, site.Y, rallyX, rallyY, met, roundYd)
                     || BotGateRules::ClearWay(site.X, site.Y, puller->GetPositionX(), puller->GetPositionY(), met, roundYd)));
+        site.Peace = NeedsPeace(use);
+        if (site.Peace)
+            for (std::size_t h = 0; h < members.size(); ++h)
+                if (!BotGateRules::PeaceFor(true, members[h]->IsInCombat(), carries || drawing || walkFight))
+                    site.Clear[h] = false;
+        // No patrol notices the member while it stands there.
+        if (!guard)
+            for (std::size_t h = 0; h < members.size(); ++h)
+                if (float const walkSec = std::hypot(site.X - helpers[h].X, site.Y - helpers[h].Y) / footSpeed; site.Clear[h]
+                    && BotWayOrders::PatrolComes(members[h], site.X, site.Y, apart ? apart->GetPositionZ() : sp.Z, walkSec, walkSec + float(useMs) / 1000.0f))
+                    site.Clear[h] = false;
         if (hold.Guard)
             for (std::size_t h = 0; h < members.size(); ++h)
                 if (members[h]->GetGUID() != hold.Who.Member)
@@ -1236,7 +1345,8 @@ uint32 BotGateOrders::ClearForMembers(BotInstanceController& controller, Party c
             Player* const member = reference.GetSource();
             // A healer gathers only near the puller, so it is not counted on.
             if (reached || !member || member == puller || !member->IsInWorld() || member->GetMap() != puller->GetMap()
-                || sBotRotationMgr->IsPartyHealer(member) || BotGateRules::LossOf(StateOf(controller, run, member)) != BotGateRules::Loss::None)
+                || sBotRotationMgr->IsPartyHealer(member) || BotGateRules::LossOf(StateOf(controller, run, member)) != BotGateRules::Loss::None
+                || !BotGateRules::PeaceFor(NeedsPeace(use), member->IsInCombat(), true))
                 continue;
             reached = BotGateRules::ClearWay(member->GetPositionX(), member->GetPositionY(), x, y, apart ? nearThreats : threats, GATE_ROUND_YD);
         }
@@ -1253,6 +1363,8 @@ BotGateOrders::GateSpawn const* BotGateOrders::ChooseSpawn(BotInstanceController
     for (GateSpawn const& sp : party.Spawns)
     {
         if (wanted.Taken.count(sp.Key) || !wanted.Of(gate.Uses[sp.UseIdx].Part) || !Usable(party, gate, sp, map))
+            continue;
+        if (!BotGateRules::PeaceFor(NeedsPeace(gate.Uses[sp.UseIdx]), puller->IsInCombat(), true))
             continue;
         if (sp.Key == party.Chosen)
             return &sp;
@@ -1499,7 +1611,7 @@ bool BotGateOrders::CarryOut(BotInstanceController& controller, Player* puller, 
 
     uint32 const heldSpell = HeldClickSpell(target.Of.Uses[target.Spawn.UseIdx]);
     if (Player* const user = ChooseUser(controller, party, puller, run, target.Spawn,
-        target.Of.Uses[target.Spawn.UseIdx].Part == Part::Any ? heldSpell : 0, now))
+        target.Of.Uses[target.Spawn.UseIdx].Part == Part::Any ? heldSpell : 0, heldSpell, now))
         CarryOutUse(controller, party, user, run, target, heldSpell, now, movementOverridden);
     return true;
 }
@@ -1539,13 +1651,15 @@ void BotGateOrders::CarryOutWalk(BotInstanceController& controller, Party& party
     BotSteer::MoveTo(puller, wx, wy, wz, "dungeon_gate");
 }
 
-Player* BotGateOrders::ChooseUser(BotInstanceController& controller, Party const& party, Player* puller, Run const& run, GateSpawn const& spawn, uint32 heldSpell, uint32 now)
+Player* BotGateOrders::ChooseUser(BotInstanceController& controller, Party const& party, Player* puller, Run const& run, GateSpawn const& spawn, uint32 heldSpell, uint32 channel, uint32 now)
 {
     Group* const group = puller->GetGroup();
     if (!group)
         return nullptr;
     std::vector<Player*> members;
     std::vector<BotGateRules::Candidate> candidates;
+    SpellInfo const* const clickSpell = channel ? sSpellMgr->GetSpellInfo(channel, DIFFICULTY_NONE) : nullptr;
+    bool const needsPeace = clickSpell && clickSpell->HasAttribute(SPELL_ATTR0_NOT_IN_COMBAT_ONLY_PEACEFUL);
     for (GroupReference const& reference : group->GetMembers())
     {
         Player* const member = reference.GetSource();
@@ -1555,6 +1669,8 @@ Player* BotGateOrders::ChooseUser(BotInstanceController& controller, Party const
             continue;
         // A member that casts (an earlier use's click among them) is not taken from it.
         if (!heldSpell && member->HasUnitState(UNIT_STATE_CASTING))
+            continue;
+        if (needsPeace && member->IsInCombat())
             continue;
         // A held use: the healers heal the channellers, and a member already channelling holds its channel.
         if (heldSpell && (sBotRotationMgr->IsPartyHealer(member) || BotPrepOrders::FightsForErrand(run, member)
@@ -1579,6 +1695,7 @@ void BotGateOrders::CarryOutUse(BotInstanceController& controller, Party& party,
     Map* const map = user->GetMap();
     // A channel is held by the whole party only where the use has no stage: one that gathers is one member's.
     bool const held = heldSpell && use.Part == Part::Any;
+    float const clickYd = BotGateRules::ClickWithin(ClickRange(use), GATE_ARRIVE_YARDS, GATE_APART_SPARE_YARDS);
     int32 const wsBefore = WorldStateMgr::GetValue(int32(target.Of.WsId), map);
 
     // One open use at a time beside the errands; a held use has one for each member that channels.
@@ -1613,6 +1730,21 @@ void BotGateOrders::CarryOutUse(BotInstanceController& controller, Party& party,
             board.SetState(*order, state, why, now);
     };
 
+    Creature* const live = sp.Type == 2 ? map->GetCreatureBySpawnId(sp.Key & SPAWN_ID_MASK) : nullptr;
+    // The fight reached the member before its use, which the core refuses in combat: it is another member's, or this one's after the fight.
+    if (errand && NeedsPeace(use) && user->IsInCombat())
+    {
+        if (!BotGateRules::PeaceFor(true, true, run.Chain.ChainGathering || run.Gates.WalkFight || run.Carry.Opening.count(target.Of.BossEntry) != 0))
+        {
+            close(OrderState::Cancelled, Reason::Busy);
+            return;
+        }
+        if (user->GetExactDist2d(stand ? stand->GetPositionX() : sp.X, stand ? stand->GetPositionY() : sp.Y) <= (stand ? GATE_APART_ARRIVE_YARDS : clickYd))
+            return;
+    }
+    if (live && user->GetExactDist2d(live) <= (stand ? ClickReach(user, live) : clickYd))
+        LeaveForm(user, use.Entry);
+
     BotTravelMgr::PlanHop plan;
     plan.Kind = use.HasGossip ? 4 : (use.UseType == 1 ? 1 : 2);
     plan.HasSrc = true;
@@ -1629,7 +1761,6 @@ void BotGateOrders::CarryOutUse(BotInstanceController& controller, Party& party,
     std::string summary;
     BotTravelMgr::HopFailReason reason = BotTravelMgr::HopFailReason::None;
     BotTravelMgr::HopOutcome outcome = BotTravelMgr::HopOutcome::Failed;
-    Creature* const live = sp.Type == 2 ? map->GetCreatureBySpawnId(sp.Key & SPAWN_ID_MASK) : nullptr;
     // While the member is in combat and free for the use (`FreeForUse`), the click is the core's spellclick on the creature (the
     // travel hop's use refuses any fight). So is a click from a place apart from the spawn.
     if (((user->IsInCombat() && FreeForUse(run, user)) || stand) && live && !use.HasGossip)
@@ -1669,7 +1800,7 @@ void BotGateOrders::CarryOutUse(BotInstanceController& controller, Party& party,
                 outcome = BotTravelMgr::HopOutcome::Executed;
         }
     }
-    else if (live && !held && user->GetExactDist2d(live) > GATE_ARRIVE_YARDS)
+    else if (live && !held && user->GetExactDist2d(live) > clickYd)
     {
         // The member walks to the creature of its own spawn before the travel hop, which finds that spawn only within its search
         // range of the member.
@@ -1687,7 +1818,7 @@ void BotGateOrders::CarryOutUse(BotInstanceController& controller, Party& party,
         bool effect = WorldStateMgr::GetValue(int32(target.Of.WsId), map) > wsBefore;
         if (!effect && sp.Type == 2)
             if (Creature* const clicked = map->GetCreatureBySpawnId(sp.Key & SPAWN_ID_MASK))
-                effect = !clicked->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK);
+                effect = !clicked->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK) || UsesCreature(user, use.Entry);
         if (effect)
             outcome = BotTravelMgr::HopOutcome::Executed;
     }

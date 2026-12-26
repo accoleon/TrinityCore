@@ -630,3 +630,69 @@ TEST_CASE("BotGateRules::LeavesFight: the spawns the carried pack's gather frees
     // Without a clear one the pack's gather is asked by itself, and the party that does not live through it needs the fight.
     REQUIRE_FALSE(LeavesFight(45.0, 0, 1, 1));
 }
+
+TEST_CASE("BotGateRules: a use counts at the end of its cast or channel, and one broken off is free again", "[bots][gate]")
+{
+    REQUIRE(ReckonedUseMs(3000, 0) == 3000);
+    REQUIRE(ReckonedUseMs(0, 22000) == 11000);
+    // Open while the member casts, whatever the time.
+    REQUIRE(UseEndOf(false, true, 20000, 3500, true) == UseEnd::Open);
+    REQUIRE(UseEndOf(true, false, 12000, 3500, true) == UseEnd::Landed);
+    // The cast was seen and is over without an effect: missed at once. One never seen waits for the settle time.
+    REQUIRE(UseEndOf(false, false, 1000, 3500, true) == UseEnd::Missed);
+    REQUIRE(UseEndOf(false, false, 1000, 3500, false) == UseEnd::Open);
+}
+
+TEST_CASE("BotGateRules: the use's length counts in the share of the spawns", "[bots][gate]")
+{
+    // The long use lies nearer: the quick one is quicker all the same.
+    Site slow{ 20.0f, 0.0f, Part::Gathers, { true, true } };
+    slow.UseYd = 77.0f;
+    Site quick{ 40.0f, 10.0f, Part::Gathers, { true, true } };
+    quick.UseYd = 21.0f;
+    std::vector<Errand> const one = ShareOut({ { 0.0f, 0.0f } }, { slow, quick }, 50.0f, 0.0f, 1, 0, 0.0f);
+    REQUIRE(one.size() == 1);
+    REQUIRE(one[0].Site == 1);
+    // With both wanted each has its member.
+    REQUIRE(ShareOut({ { 0.0f, 0.0f }, { 5.0f, 0.0f } }, { slow, quick }, 50.0f, 0.0f, 2, 0, 0.0f).size() == 2);
+}
+
+TEST_CASE("BotGateRules: a member that is beset out of every healer's reach has no errand", "[bots][gate]")
+{
+    MemberState member;
+    REQUIRE(LossOf(member) == Loss::None);
+    member.Beset = true;
+    REQUIRE(LossOf(member) == Loss::Beset);
+    member.Alive = false;
+    REQUIRE(LossOf(member) == Loss::Dead);
+}
+
+TEST_CASE("BotGateRules: no errand to a spawn the drawn creatures come past", "[bots][gate]")
+{
+    std::vector<BotPatrolRules::TrackPoint> const way{ { 0.0f, 0.0f }, { 50.0f, 0.0f }, { 50.0f, 60.0f } };
+    REQUIRE(DrawnPast(way, 25.0f, 10.0f));
+    REQUIRE(DrawnPast(way, 60.0f, 40.0f));
+    REQUIRE_FALSE(DrawnPast(way, 20.0f, 30.0f));
+    REQUIRE_FALSE(DrawnPast({}, 0.0f, 0.0f));
+}
+
+TEST_CASE("BotGateRules: a use refused in combat is for a member out of the lasting fight, clicked inside its own range", "[bots][gate]")
+{
+    REQUIRE(PeaceFor(false, true, true));
+    REQUIRE(PeaceFor(true, false, true));
+    REQUIRE(PeaceFor(true, true, false));
+    REQUIRE_FALSE(PeaceFor(true, true, true));
+    REQUIRE(ClickWithin(5.0f, 8.0f, 0.5f) == 4.5f);
+    REQUIRE(ClickWithin(10.0f, 8.0f, 0.5f) == 8.0f);
+    REQUIRE(ClickWithin(0.0f, 8.0f, 0.5f) == 8.0f);
+}
+
+TEST_CASE("BotGateRules: what needs peace is given first while the other spawns are not enough", "[bots][gate]")
+{
+    Site pool{ 60.0f, 0.0f, Part::Gathers, { true } };
+    pool.Peace = true;
+    pool.UseYd = 77.0f;
+    Site const barrel{ 10.0f, 0.0f, Part::Gathers, { true } };
+    REQUIRE(ShareOut({ { 0.0f, 0.0f } }, { barrel, pool }, 100.0f, 0.0f, 2, 0, 0.0f)[0].Site == 1);
+    REQUIRE(ShareOut({ { 0.0f, 0.0f } }, { barrel, pool }, 100.0f, 0.0f, 1, 0, 0.0f)[0].Site == 0);
+}

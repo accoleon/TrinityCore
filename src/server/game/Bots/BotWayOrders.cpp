@@ -45,6 +45,10 @@
 #include "ObjectAccessor.h"
 #include "PathGenerator.h"
 #include "Player.h"
+#include "Spell.h"
+#include "SpellDefines.h"
+#include "Group.h"
+#include "CombatManager.h"
 #include "Timer.h"
 #include "WorldSession.h"
 #include <algorithm>
@@ -1003,6 +1007,9 @@ bool BotWayOrders::Owns(Player* bot)
         if (member.WalkedAt)
             return Release(bot, run, member, "walked_end", &blocker);
     }
+    // Shot at on its way back from a use, out of every healer's reach, it does not wait for a patrol: the creature that shoots need not have it for its victim.
+    if (!puller && first.AtYd <= BotWayRules::HOLD_YD && blocker.Walks() && BotWayRules::LeavesAlone(true, run.Gates.Away.count(bot->GetGUID()) != 0, Beset(bot), OutOfHeal(bot), bot->GetHealthPct()))
+        return letGo();
     // A drawn creature is on it: standing here it has no answer, the walk goes on (`BotPullChainOrders::ToPuller`).
     // The puller that waits on its way has what attacks it come to it, and stands.
     if (!waitsOnDraw && attacked() && BotWayRules::AttackedGoesOn(blocker.Walks(), mayPass, first.AtYd, member.HoldMs ? getMSTimeDiff(member.HoldMs, now) : 0))
@@ -1237,6 +1244,51 @@ bool BotWayOrders::SummonsFit(Player* bot, Unit const* target, float targetYd)
     std::vector<Body> bodies = Bodies(bot, *entry, getMSTime());
     std::erase_if(bodies, [bot](Body const& body) { Creature const* const creature = CreatureOf(bot, body.Id); return !creature || creature->IsInCombat(); });
     return !BotWayRules::SummonsWake(bodies, { bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ() }, SPREAD_YD, STAY_SEC);
+}
+
+bool BotWayOrders::PatrolComes(Player* bot, float x, float y, float z, float fromSec, float toSec)
+{
+    BotRunRef const entry = KeyRunOf(bot);
+    if (!entry)
+        return false;
+    std::vector<Body> bodies = Bodies(bot, *entry, getMSTime());
+    std::erase_if(bodies, [&](Body& body)
+    {
+        Creature* const creature = body.Walks() ? CreatureOf(bot, body.Id) : nullptr;
+        if (!creature || creature->IsInCombat())
+            return true;
+        body.Places = PlacesOf(creature, toSec);
+        return false;
+    });
+    return BotWayRules::PatrolComes(bodies, { x, y, z }, fromSec, toSec);
+}
+
+bool BotWayOrders::Beset(Player const* bot)
+{
+    for (auto const& [guid, combat] : bot->GetCombatManager().GetPvECombatRefs())
+    {
+        Creature const* const creature = combat->GetOther(bot)->ToCreature();
+        if (!creature || !creature->IsAlive())
+            continue;
+        if (creature->GetVictim() == bot && !creature->IsSessile())
+            return true;
+        for (CurrentSpellTypes const type : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
+            if (Spell const* const spell = creature->GetCurrentSpell(type); spell && spell->m_targets.GetUnitTarget() == bot)
+                return true;
+    }
+    return false;
+}
+
+bool BotWayOrders::OutOfHeal(Player const* bot)
+{
+    Group const* const group = bot->GetGroup();
+    if (!group)
+        return true;
+    for (GroupReference const& reference : group->GetMembers())
+        if (Player* const member = reference.GetSource(); member && member != bot && member->IsInWorld() && member->GetMap() == bot->GetMap() && member->IsAlive()
+            && sBotRotationMgr->IsPartyHealer(member) && member->GetExactDist(bot) <= sBotRotationMgr->HealRange(member))
+            return false;
+    return true;
 }
 
 bool BotWayOrders::StandsUnnoticed(Player* bot, float x, float y, float z, float sec)

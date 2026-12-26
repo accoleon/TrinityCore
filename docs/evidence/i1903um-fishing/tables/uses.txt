@@ -1,0 +1,19 @@
+ra log-22980036 boss 251: 13 Subtle bush478 landed 3.1s; 171 Subtle barrel469 landed 3.0s; 172 Elemen barrel492 landed 3.0s; 190 Arms pool458 landed 16.1s; 193 Elemen pool498 landed 11.6s; 213 Subtle barrel453 landed 3.3s
+rb log-22980036 boss 293: 13 Subtle bush478 landed 3.2s; 209 Arms barrel469 landed 3.3s; 211 Subtle barrel492 landed 3.0s; 226 Elemen pool458 landed 13.2s; 231 Arms pool498 landed 15.9s; 251 Subtle barrel453 landed 3.2s
+rc log-22980036 boss 286: 13 Subtle bush478 landed 3.2s; 203 Holy barrel492 landed 3.5s; 209 Elemen barrel469 landed 3.2s; 227 Subtle pool498 landed 11.1s; 234 Arms barrel453 landed 3.4s; 238 Elemen pool458 landed 16.5s
+rd log-22980036 boss 371: 13 Subtle bush478 landed 3.1s; 227 Arms barrel492 landed 3.3s; 233 Elemen barrel469 landed 3.2s; 234 Subtle pool458 landed 7.9s; 254 Arms pool498 missed 11.7s; 270 Elemen barrel453 landed 3.3s; 329 Elemen pool498 landed 17.7s
+re log-22980036 boss 250: 13 Subtle bush478 landed 3.1s; 161 Arms barrel492 landed 3.0s; 165 Subtle barrel469 landed 3.0s; 187 Arms pool458 landed 9.3s; 189 Elemen pool498 landed 14.4s; 220 Arms barrel453 landed 3.1s
+rf log-22980036 boss 280: 13 Subtle bush478 landed 3.1s; 167 Subtle barrel469 landed 3.5s; 185 Elemen pool458 landed 8.3s; 195 Arms pool498 landed 10.5s; 209 Elemen barrel492 landed 3.2s; 250 Subtle barrel453 landed 3.4s
+rg log-22980036 boss 258: 13 Subtle bush478 landed 3.1s; 176 Subtle barrel492 missed 2.6s; 178 Elemen barrel469 landed 3.2s; 182 Arms barrel492 landed 3.2s; 191 Subtle pool458 landed 8.8s; 199 Elemen pool498 landed 17.6s; 222 Arms barrel453 landed 3.2s
+rh log-22980036 boss 259: 13 Subtle bush478 landed 3.1s; 172 Subtle barrel469 landed 3.0s; 174 Arms barrel492 landed 3.3s; 189 Elemen pool458 landed 13.3s; 190 Subtle pool498 landed 10.2s; 209 Subtle barrel453 landed 3.4s
+ri log-22980036 boss 361: 13 Subtle bush478 landed 3.3s; 204 Elemen barrel469 landed 3.1s; 219 Subtle pool498 landed 10.3s; 221 Arms pool458 landed 17.9s; 241 Elemen barrel492 landed 3.2s; 285 Arms barrel453 missed 3.2s; 333 Subtle barrel453 landed 3.1s
+sa blood boss 303: 16 Subtle bush478 landed 3.5s; 79 Elemen barrel453 landed 3.2s; 83 Subtle barrel479 landed 3.5s; 166 Subtle barrel469 landed 3.5s; 168 Elemen barrel492 landed 3.0s; 195 Arms pool498 missed 5.9s; 261 Elemen pool498 landed 12.1s
+sb blood boss 228: 16 Subtle bush478 landed 3.1s; 84 Elemen barrel479 landed 3.5s; 84 Arms barrel453 landed 3.4s; 171 Subtle barrel492 landed 3.5s; 174 Elemen barrel469 landed 3.5s; 187 Arms pool458 landed 10.0s
+sc blood boss 246: 16 Subtle bush478 landed 3.0s; 78 Arms barrel453 landed 3.2s; 79 Elemen barrel479 landed 3.5s; 181 Arms barrel492 missed 3.6s; 186 Elemen barrel469 missed 0.7s; 188 Holy barrel492 landed 3.1s; 192 Elemen barrel469 landed 3.5s; 198 Arms pool458 landed 12.8s
+ta log-23351536 boss 255: 14 Subtle bush478 landed 3.2s; 177 Subtle barrel492 landed 3.1s; 178 Arms barrel469 landed 3.3s; 195 Subtle pool458 landed 10.9s; 206 Arcane pool498 landed 14.8s; 216 Arms barrel453 landed 3.5s
+tb log-23351536 boss 289: 14 Subtle bush478 landed 3.1s; 199 Subtle barrel492 missed 1.2s; 200 Arms barrel469 landed 3.0s; 201 Subtle barrel492 landed 3.1s; 224 Subtle pool458 landed 14.8s; 226 Arms pool498 landed 8.5s; 253 Arms barrel453 landed 3.4s
+('barrel', 'landed') 45 median 3.2 s, 3.0-3.5
+('barrel', 'missed') 5 median 2.6 s, 0.7-3.6
+('bush', 'landed') 14 median 3.1 s, 3.0-3.5
+('pool', 'landed') 25 median 12.1 s, 7.9-17.9
+('pool', 'missed') 2 median 8.8 s, 5.9-11.7

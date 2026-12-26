@@ -107,6 +107,15 @@ namespace BotWayRules
         return atYd > HOLD_YD || (patrol ? heldMs >= HOLD_ATTACKED_MS : mayPass);
     }
 
+    /// Whether a member stops waiting for a \a patrol at once: it comes back by itself from a use (\a away), a creature casts at it or strikes it
+    /// (\a beset), no healer reaches it (\a alone) and it has lost health to it. Standing there it lives no longer than what is left lasts. One on its
+    /// way with the party waits: the patrol it wakes comes to all.
+    constexpr float ALONE_HURT_PCT = 75.0f;
+    constexpr bool LeavesAlone(bool patrol, bool away, bool beset, bool alone, float healthPct)
+    {
+        return patrol && away && beset && alone && healthPct < ALONE_HURT_PCT;
+    }
+
     /// A place to stand is free of every patrol for this long.
     constexpr float STAND_FREE_SEC = 8.0f;
     /// A member that stepped back before a patrol goes on to a waypoint for this long only where no patrol comes in `STAND_FREE_SEC`: past it the
@@ -503,6 +512,18 @@ namespace BotWayRules
                 for (float t = 0.0f; t <= sec; t += 0.5f)
                     if (BotPatrolRules::TrackPoint const place = BotPatrolRules::PlaceAt(body.Places, t);
                         std::fabs(at.Z - place.Z) <= FLOOR_YD && std::hypot(at.X - place.X, at.Y - place.Y) < body.Radius)
+                        return true;
+        return false;
+    }
+
+    /// Whether a patrol among \a bodies comes within its own aggro radius of a member at \a at between \a fromSec and \a toSec from now.
+    inline bool PatrolComes(std::vector<Body> const& bodies, Step const& at, float fromSec, float toSec)
+    {
+        for (Body const& body : bodies)
+            if (body.Walks())
+                for (float t = fromSec; t <= toSec; t += 0.5f)
+                    if (BotPatrolRules::TrackPoint const place = BotPatrolRules::PlaceAt(body.Places, t); std::fabs(at.Z - place.Z) <= FLOOR_YD
+                        && std::hypot(at.X - place.X, at.Y - place.Y) < (body.ReachYd > 0.0f ? body.ReachYd : body.Radius))
                         return true;
         return false;
     }

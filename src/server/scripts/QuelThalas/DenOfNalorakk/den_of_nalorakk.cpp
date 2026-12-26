@@ -93,7 +93,9 @@ bool IsBarrelOfApplesGameObject(uint32 entry)
 }
 
 // 244941, 245750 Berry Bush; 245716 Barrel of Apples; 245638, 245698 Salmon Pool - the dream's offerings (spellclick).
-// Each spawn counts once toward 'Offerings Acquired: x/6'. The Keen-Eyed Striker above the first Berry Bush comes for its
+// Each spawn counts once toward 'Offerings Acquired: x/6', when its use ends: Gather Berries and Gather Apples are casts of 3 s
+// (spell_den_of_nalorakk_gather_berries, go_den_of_nalorakk_barrel_of_apples), a Salmon Pool is fished in, out of combat, with a channel of 22 s
+// that gives the fish when it bites. A use that is broken off gives nothing, and the spawn stays. The Keen-Eyed Striker above the first Berry Bush comes for its
 // berries by itself (npc_den_of_nalorakk_berry_striker): the use calls nothing.
 // A Barrel of Apples creature stands inside a Barrel of Apples gameobject, which is what the client interacts with
 // (the creature is untargetable by the client): the gameobject's open (go_den_of_nalorakk_barrel_of_apples) gathers
@@ -102,12 +104,55 @@ struct npc_den_of_nalorakk_offering : public ScriptedAI
 {
     npc_den_of_nalorakk_offering(Creature* creature) : ScriptedAI(creature) { }
 
+    static constexpr uint32 SPELL_GATHER_BERRIES = 1239001;     // 3 s cast
+    static constexpr uint32 SPELL_GATHER_APPLES = 1239300;      // 3 s cast
+    static constexpr float BARREL_SEARCH = 3.0f;
+    // The bite: the spell's data says only that the channel lasts 22 s; logged members stand 8 to 18 s at a pool, the pull of the line included.
+    static constexpr uint32 FISH_BITES_FROM = 7000;
+    static constexpr uint32 FISH_BITES_TO = 18000;
+
     void OnSpellClick(Unit* clicker, bool spellClickHandled) override
     {
         TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: {} spellclicks {} {} (spawn {}), spellclick handled {}",
             clicker->GetName(), me->GetName(), me->GetEntry(), me->GetSpawnId(), spellClickHandled ? 1 : 0);
-        if (Player* player = clicker->ToPlayer())
-            Gather(player, nullptr);
+        Player* player = clicker->ToPlayer();
+        if (!player || !me->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK))
+            return;
+
+        // Gather Apples needs the gameobject for its target: the click on the creature casts it there.
+        if (me->GetEntry() == NPC_BARREL_OF_APPLES)
+        {
+            for (GameObject* barrel : Barrels())
+                if (!barrel->HasFlag(GO_FLAG_NOT_SELECTABLE))
+                {
+                    player->CastSpell(barrel, SPELL_GATHER_APPLES);
+                    break;
+                }
+            return;
+        }
+
+        if (!spellClickHandled)
+            return;
+        if (me->GetEntry() == NPC_BERRY_BUSH_A || me->GetEntry() == NPC_BERRY_BUSH_B)
+            _users[player->GetGUID()] = 0;
+        else if (Spell const* channel = player->GetCurrentSpell(CURRENT_CHANNELED_SPELL))
+        {
+            _users[player->GetGUID()] = urand(FISH_BITES_FROM, FISH_BITES_TO);
+            _fishing = channel->GetSpellInfo()->Id;
+        }
+    }
+
+    /// Whether \a player's last use was of this spawn; it is over with the question.
+    bool EndUse(Player const* player) { return _users.erase(player->GetGUID()) != 0; }
+
+    std::list<GameObject*> Barrels() const
+    {
+        std::list<GameObject*> barrels;
+        FindGameObjectOptions options;
+        options.GameObjectType = GAMEOBJECT_TYPE_GOOBER;
+        me->GetGameObjectListWithOptionsInGrid(barrels, BARREL_SEARCH, options);
+        barrels.remove_if([](GameObject const* barrel) { return !IsBarrelOfApplesGameObject(barrel->GetEntry()); });
+        return barrels;
     }
 
     void Gather(Player* player, GameObject* source)
@@ -116,21 +161,10 @@ struct npc_den_of_nalorakk_offering : public ScriptedAI
             return;
 
         TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: {} gathers {} {} (spawn {}) through {}", player->GetName(), me->GetName(),
-            me->GetEntry(), me->GetSpawnId(), source ? Trinity::StringFormat("gameobject {} (spawn {})", source->GetEntry(), source->GetSpawnId()) : std::string("its spellclick"));
+            me->GetEntry(), me->GetSpawnId(), source ? Trinity::StringFormat("gameobject {} (spawn {})", source->GetEntry(), source->GetSpawnId()) : std::string("its use"));
 
         me->RemoveNpcFlag(UNIT_NPC_FLAG_SPELLCLICK);
         me->RemoveAurasDueToSpell(SPELL_LOOTABLE_OFFERING_VISUAL);
-
-        if (me->GetEntry() == NPC_BARREL_OF_APPLES && !source)
-        {
-            std::list<GameObject*> barrels;
-            FindGameObjectOptions options;
-            options.GameObjectType = GAMEOBJECT_TYPE_GOOBER;
-            me->GetGameObjectListWithOptionsInGrid(barrels, 3.0f, options);
-            for (GameObject* barrel : barrels)
-                if (IsBarrelOfApplesGameObject(barrel->GetEntry()))
-                    barrel->SetFlag(GO_FLAG_NOT_SELECTABLE);
-        }
 
         if (InstanceScript* instance = me->GetInstanceScript())
             instance->SetData(DATA_OFFERING, uint32(me->GetSpawnId()));
@@ -149,7 +183,64 @@ struct npc_den_of_nalorakk_offering : public ScriptedAI
         return true;
     }
 
-    void UpdateAI(uint32 /*diff*/) override { }
+    void UpdateAI(uint32 diff) override
+    {
+        if (!_fishing)
+            return;
+        for (auto it = _users.begin(); it != _users.end();)
+        {
+            Player* player = ObjectAccessor::GetPlayer(*me, it->first);
+            Spell const* channel = player ? player->GetCurrentSpell(CURRENT_CHANNELED_SPELL) : nullptr;
+            if (!channel || channel->GetSpellInfo()->Id != _fishing)
+            {
+                TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: the fishing of {} at {} (spawn {}) is broken off, {} ms before the bite",
+                    player ? player->GetName() : std::string("a player that left"), me->GetEntry(), me->GetSpawnId(), it->second);
+                it = _users.erase(it);
+                continue;
+            }
+            if (it->second > diff)
+            {
+                it->second -= diff;
+                ++it;
+                continue;
+            }
+            it = _users.erase(it);
+            player->FinishSpell(CURRENT_CHANNELED_SPELL);
+            player->RemoveAurasDueToSpell(_fishing);
+            Gather(player, nullptr);
+        }
+    }
+
+private:
+    std::map<ObjectGuid, uint32> _users;    // who uses the spawn; at a Salmon Pool the ms to the bite
+    uint32 _fishing = 0;                    // the channel of a Salmon Pool, once somebody fished in it
+};
+
+// 1239001 - Gather Berries: the cast's end gathers the Berry Bush the caster clicked.
+class spell_den_of_nalorakk_gather_berries : public SpellScript
+{
+    static constexpr float BUSH_SEARCH = 15.0f;
+
+    void HandleAfterCast()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        if (!player)
+            return;
+        for (uint32 entry : { NPC_BERRY_BUSH_A, NPC_BERRY_BUSH_B })
+        {
+            std::list<Creature*> bushes;
+            player->GetCreatureListWithEntryInGrid(bushes, entry, BUSH_SEARCH);
+            for (Creature* bush : bushes)
+                if (npc_den_of_nalorakk_offering* ai = dynamic_cast<npc_den_of_nalorakk_offering*>(bush->AI()))
+                    if (ai->EndUse(player))
+                        ai->Gather(player, nullptr);
+        }
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_den_of_nalorakk_gather_berries::HandleAfterCast);
+    }
 };
 
 // 245752 - Keen-Eyed Striker on its perch above the Berry Bush. As soon as a player is near the bush (the pyre the party wakes
@@ -1757,6 +1848,7 @@ void AddSC_den_of_nalorakk()
     RegisterSpellScript(spell_den_of_nalorakk_rotten_ground);
     RegisterSpellScript(spell_den_of_nalorakk_burn_incense);
     RegisterSpellScript(spell_den_of_nalorakk_placing_offering);
+    RegisterSpellScript(spell_den_of_nalorakk_gather_berries);
     RegisterSpellScript(spell_den_of_nalorakk_bestial_wrath);
     RegisterSpellScript(spell_den_of_nalorakk_glacial_tomb);
     RegisterSpellScript(spell_den_of_nalorakk_glacial_tomb_aura);

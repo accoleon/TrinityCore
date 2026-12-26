@@ -248,7 +248,7 @@ private:
     /// cost a fight and the members reach enough others (`BotGateRules::LeavesFight`).
     static GateSpawn const* ChooseSpawn(BotInstanceController& controller, Party const& party, Player* puller, Run& run, Gate const& gate);
     /// The member that uses \a spawn now, or null.
-    static Player* ChooseUser(BotInstanceController& controller, Party const& party, Player* puller, Run const& run, GateSpawn const& spawn, uint32 heldSpell, uint32 now);
+    static Player* ChooseUser(BotInstanceController& controller, Party const& party, Player* puller, Run const& run, GateSpawn const& spawn, uint32 heldSpell, uint32 channel, uint32 now);
 
     static void CarryOutWalk(BotInstanceController& controller, Party& party, Player* puller, Run const& run, Target const& target,
         uint32 now, bool movementOverridden);

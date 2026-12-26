@@ -429,6 +429,7 @@ namespace BotOrder
         bool Held = false;              // the creature at the spawn is put under a crowd control before the use (`BotHoldOrders`)
         uint32 BoundMs = 0;             // an errand is given up this long after it was asked
         uint32 TryMs = 0;               // the member's last try
+        bool Begun = false;             // the click's cast or channel was seen under way
     };
 
     /// The fields of a hold order (`BotHoldOrders`): the member puts the order's `Target` under the crowd control `Spell`.

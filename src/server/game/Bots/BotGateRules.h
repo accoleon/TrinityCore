@@ -19,6 +19,7 @@
 #define TRINITYCORE_BOT_GATE_RULES_H
 
 #include "BotDungeonRoute.h"
+#include "BotPatrolRules.h"
 #include "Define.h"
 #include <algorithm>
 #include <cmath>
@@ -120,15 +121,16 @@ namespace BotGateRules
     }
 
     /// What became of an executed use: open while its member channels or, without an effect yet, until \a settleMs passed;
-    /// then landed when it had an \a effect (the world state rose or the spawn is spent), else missed.
+    /// then landed when it had an \a effect (the world state rose or the spawn is spent), else missed. One whose cast was seen
+    /// (\a begun) and is over without an effect was broken off: it is missed at once.
     enum class UseEnd : uint8 { Open, Landed, Missed };
-    constexpr UseEnd UseEndOf(bool effect, bool channelling, uint32 sinceMs, uint32 settleMs)
+    constexpr UseEnd UseEndOf(bool effect, bool channelling, uint32 sinceMs, uint32 settleMs, bool begun = false)
     {
         if (channelling)
             return UseEnd::Open;
         if (effect)
             return UseEnd::Landed;
-        return sinceMs < settleMs ? UseEnd::Open : UseEnd::Missed;
+        return !begun && sinceMs < settleMs ? UseEnd::Open : UseEnd::Missed;
     }
 
     // ---- the uses shared out among the members ----
@@ -170,13 +172,14 @@ namespace BotGateRules
         bool Fighting = false;          // it fights more than what is left of the pack before
         bool Controlled = false;        // stunned, feared, confused, ...
         bool Busy = false;              // a link hop, a boon's use, a gather's tag
+        bool Beset = false;             // out of every healer's reach a creature strikes it or casts at it
     };
-    enum class Loss : uint8 { None, NotOrdered, Dead, Fighting, Controlled, Busy };
+    enum class Loss : uint8 { None, NotOrdered, Dead, Fighting, Controlled, Beset, Busy };
     /// Why \a member may not hold a use, `None` when it may. It is asked before the order and on each tick of it.
     constexpr Loss LossOf(MemberState const& member)
     {
         return member.RealPlayer ? Loss::NotOrdered : !member.Alive ? Loss::Dead : member.Controlled ? Loss::Controlled
-            : member.Fighting ? Loss::Fighting : member.Busy ? Loss::Busy : Loss::None;
+            : member.Fighting ? Loss::Fighting : member.Beset ? Loss::Beset : member.Busy ? Loss::Busy : Loss::None;
     }
 
     /// A member without a use. \a Rank: 0 a damage dealer, 1 the one the guide's boon needs, 2 the healer.
@@ -195,7 +198,32 @@ namespace BotGateRules
         std::vector<bool> Clear;
         float MaxDetourYd = 0.0f;       // no longer detour to this spawn (0: `ShareOut`'s own bound)
         bool Apart = false;             // X, Y are a place apart from the spawn, off the creatures beside it (`StandsApart`)
+        bool Peace = false;             // its click is refused in combat
+        float UseYd = 0.0f;             // the use's own length, in the yards a member walks meanwhile
     };
+    /// How long a click's use is reckoned to take: its cast, and half of a channel, which ends at any moment of its length.
+    constexpr uint32 ReckonedUseMs(uint32 castMs, uint32 channelMs) { return castMs + channelMs / 2; }
+
+    /// Whether a member may be sent to a use: one whose click the core refuses in combat (\a needsPeace) is for a member out of combat, or one whose
+    /// fight ends before it is there (\a fightLasts: a pack is drawn or carried on).
+    constexpr bool PeaceFor(bool needsPeace, bool inCombat, bool fightLasts) { return !needsPeace || !inCombat || !fightLasts; }
+
+    /// How near its spawn a member clicks on its walk: inside the click's own range (\a rangeYd, 0: none), \a arriveYd at most.
+    constexpr float ClickWithin(float rangeYd, float arriveYd, float spareYd)
+    {
+        return rangeYd > spareYd && rangeYd - spareYd < arriveYd ? rangeYd - spareYd : arriveYd;
+    }
+
+    /// A drawn creature strikes who stands this near the way it is drawn along.
+    constexpr float DRAWN_PAST_YD = 15.0f;
+    /// Whether the creatures drawn along \a way (the puller's legs, then the place of the fight) come past a member that uses a spawn at (\a x, \a y).
+    inline bool DrawnPast(std::vector<BotPatrolRules::TrackPoint> const& way, float x, float y)
+    {
+        for (std::size_t i = 1; i < way.size(); ++i)
+            if (BotDungeonRoute::ApproachCost(way[i - 1].X, way[i - 1].Y, way[i].X, way[i].Y, { { x, y, DRAWN_PAST_YD } }))
+                return true;
+        return false;
+    }
     /// The order the spawns are given in, the lowest first: a spawn beside a creature nobody pulls waits until no free one is to be had, and
     /// a member spends only when no gathering spawn is left for it.
     constexpr uint8 GivenAs(Part part, bool apart) { return part == Part::Spends ? 2 : apart ? 1 : 0; }
@@ -536,14 +564,22 @@ namespace BotGateRules
     }
 
     /// Shares the spawns out, one for each helper: the damage dealers first, then the next rank; within a rank the pair with
-    /// the shortest way over the spawn to the rally point, the nearer spawn among equals, in the order of `GivenAs`: what is gathered is spent
-    /// in one visit, by those that are done. At most \a gathers and \a spends
+    /// the shortest way over the spawn to the rally point, the use's length counted as way (`Site::UseYd`), the nearer spawn among equals, in the order of `GivenAs`: what is gathered is spent
+    /// in one visit, by those that are done. Where the spawns a member can use in combat are not enough, the missing ones are given first, out of
+    /// those that need peace: the next fight closes them. At most \a gathers and \a spends
     /// spawns of each part, and no detour over \a maxDetourYd (0: no bound).
     inline std::vector<Errand> ShareOut(std::vector<Helper> const& helpers, std::vector<Site> const& sites, float rallyX, float rallyY,
         uint32 gathers, uint32 spends, float maxDetourYd)
     {
         std::vector<Errand> errands;
         std::vector<bool> busy(helpers.size()), taken(sites.size());
+        uint32 const inCombat = uint32(std::count_if(sites.begin(), sites.end(), [](Site const& site)
+            { return site.Of == Part::Gathers && !site.Peace && std::find(site.Clear.begin(), site.Clear.end(), true) != site.Clear.end(); }));
+        uint32 peaceFirst = gathers > inCombat ? gathers - inCombat : 0;
+        auto const orderOf = [&peaceFirst](Site const& site)
+        {
+            return int32(GivenAs(site.Of, site.Apart)) - (peaceFirst && site.Peace && site.Of == Part::Gathers ? 10 : 0);
+        };
         for (uint8 rank = 0; rank <= 2; ++rank)
             while (true)
             {
@@ -565,9 +601,9 @@ namespace BotGateRules
                         if (bound > 0.0f && detour > bound)
                             continue;
                         float const yd = std::hypot(site.X - helpers[h].X, site.Y - helpers[h].Y);
-                        float const trip = yd + std::hypot(rallyX - site.X, rallyY - site.Y);
-                        uint8 const given = GivenAs(site.Of, site.Apart);
-                        uint8 const bestGiven = found ? GivenAs(sites[best.Site].Of, sites[best.Site].Apart) : given;
+                        float const trip = yd + site.UseYd + std::hypot(rallyX - site.X, rallyY - site.Y);
+                        int32 const given = orderOf(site);
+                        int32 const bestGiven = found ? orderOf(sites[best.Site]) : given;
                         if (given > bestGiven)
                             continue;
                         if (found && given == bestGiven && (trip > bestTrip + 0.5f || (trip > bestTrip - 0.5f && yd >= bestYd)))
@@ -582,6 +618,8 @@ namespace BotGateRules
                     break;
                 busy[best.Helper] = true;
                 taken[best.Site] = true;
+                if (peaceFirst && sites[best.Site].Peace)
+                    --peaceFirst;
                 --(sites[best.Site].Of == Part::Gathers ? gathers : spends);
                 errands.push_back(best);
             }
