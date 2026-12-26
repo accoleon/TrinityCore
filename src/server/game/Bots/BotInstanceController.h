@@ -152,7 +152,15 @@ struct BotKickBoard
     /// The open casts the last plan found no kicker for (`BotKickPlan::Unassigned`): they are counted on to land.
     std::set<ObjectGuid> UnkickedCasts;                              // bot-state: owner BotKickBoard
     /// What the dearest cast a caster is seen or expected to make costs, and when that was read; keyed by caster guid.
-    std::map<ObjectGuid, std::pair<float, uint32>> CasterCosts;      // bot-state: owner BotKickBoard
+    /// \a GraveStartMs: when its next grave damage cast begins (`BotKickPlan::GRAVE_COST`); read only while Grave.
+    struct CasterRead
+    {
+        float Cost = 0.0f;
+        uint32 ReadMs = 0;
+        bool Grave = false;
+        uint32 GraveStartMs = 0;
+    };
+    std::map<ObjectGuid, CasterRead> CasterCosts;      // bot-state: owner BotKickBoard
     /// When the controller last planned (`BotRotationMgr::PlanKickOrders`).
     uint32 LastPlanMs = 0;
     /// Keyed by party: the GameTime ms and the run state (`inRun`) of the last `RefreshInterruptRanks` that wrote the

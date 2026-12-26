@@ -21,6 +21,7 @@
 #include "Define.h"
 #include <algorithm>
 #include <limits>
+#include <vector>
 
 /// The pull chain lane's decisions on plain values (`BotPullChainOrders`): where the members wait while the puller draws,
 /// what the tagger does next, whom the gather moves, and when an order of the lane is over.
@@ -372,6 +373,43 @@ namespace BotPullChainRules
             yd = next;
         }
         return yd;
+    }
+
+    /// While the puller draws or brings the pack back, one member with a ready interrupt stays in reach of a caster left behind whose grave
+    /// cast is due (\a dueMs, negative: none is): the puller runs on, and the cast would end with nobody in reach.
+    constexpr float CASTER_BEHIND_YD = 20.0f;
+    constexpr int32 CASTER_DUE_MS = 8000;
+    constexpr bool KeptNear(int32 dueMs, float pullerYd) { return dueMs >= 0 && dueMs <= CASTER_DUE_MS && pullerYd >= CASTER_BEHIND_YD; }
+    /// How far from the caster it stays: a short interrupt (\a rangeYd) a few steps outside its range, which the cast's time covers, a long one
+    /// inside it.
+    constexpr float SHORT_KICK_YD = 15.0f;
+    constexpr float KeptNearYd(float rangeYd) { return rangeYd <= SHORT_KICK_YD ? rangeYd + 6.0f : rangeYd - 4.0f; }
+
+    /// A member that could stay: \a Ready: its interrupt is back when the cast begins; \a WalkYd: what it has to walk; \a HealerYd: from the
+    /// place it would stand to the healer; \a Was: it stays there already.
+    struct Stayer
+    {
+        bool Ready = false;
+        bool Healer = false;
+        bool Attacked = false;      // a creature goes for it
+        float WalkYd = 0.0f;
+        float HealerYd = 0.0f;
+        bool Was = false;
+    };
+    /// The one of \a members that stays with the caster: the one that does already, else the one with the least to walk, never the healer,
+    /// one a creature goes for, or one that would leave the healer's reach \a healYd. \a members' size: nobody.
+    inline std::size_t StayerOf(std::vector<Stayer> const& members, float healYd)
+    {
+        std::size_t best = members.size();
+        for (std::size_t i = 0; i < members.size(); ++i)
+        {
+            Stayer const& member = members[i];
+            if (!member.Ready || member.Healer || member.Attacked || member.HealerYd > healYd)
+                continue;
+            if (best == members.size() || (member.Was != members[best].Was ? member.Was : member.WalkYd < members[best].WalkYd))
+                best = i;
+        }
+        return best;
     }
 
     constexpr bool AtWait(float waitYd) { return waitYd <= MEMBER_YD; }

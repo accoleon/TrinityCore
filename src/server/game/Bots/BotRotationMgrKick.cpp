@@ -157,6 +157,8 @@ namespace
     constexpr float BOT_KICK_RANGED_STEP_YD = 6.0f;
     /// ... and this far to a grave cast.
     constexpr float BOT_KICK_RANGED_GRAVE_STEP_YD = 20.0f;
+    /// What a caster's casts cost is read by others this long after the planner's last reading.
+    constexpr uint32 BOT_KICK_CASTER_READ_MS = 3000;
     /// A walk longer than this is made only past no creature that waits and to no ground area.
     constexpr float BOT_KICK_LONG_WALK_YD = 8.0f;
 
@@ -407,10 +409,18 @@ Unit* BotRotationMgr::AssignedKickCaster(Player* bot) const
 
 float BotRotationMgr::CasterCost(Player* bot, ObjectGuid caster) const
 {
-    constexpr uint32 READ_MS = 3000;
     BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(bot);
     auto const itr = kickBoard->CasterCosts.find(caster);
-    return itr != kickBoard->CasterCosts.end() && GetMSTimeDiffToNow(itr->second.second) <= READ_MS ? itr->second.first : 0.0f;
+    return itr != kickBoard->CasterCosts.end() && GetMSTimeDiffToNow(itr->second.ReadMs) <= BOT_KICK_CASTER_READ_MS ? itr->second.Cost : 0.0f;
+}
+
+int32 BotRotationMgr::GraveCastDueMs(Player* bot, ObjectGuid caster) const
+{
+    BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(bot);
+    auto const itr = kickBoard->CasterCosts.find(caster);
+    if (itr == kickBoard->CasterCosts.end() || !itr->second.Grave || GetMSTimeDiffToNow(itr->second.ReadMs) > BOT_KICK_CASTER_READ_MS)
+        return -1;
+    return int32(std::max<int64>(0, BotKickPlan::Diff(itr->second.GraveStartMs, getMSTime())));
 }
 
 uint32 BotRotationMgr::KickOrderAgeMs(Player* bot, Unit const* caster) const
@@ -1128,10 +1138,56 @@ namespace
         return healed;
     }
 
-    /// What \a caster's cast of \a info costs the party when it completes. \a entry: the timeline's projection of it, or null: then
-    /// the damage the framework has learned of the spell, on its unit target or, with an area, on every member. \a landMs: to its end.
-    float KickNeedCost(KickFight const& fight, Unit* caster, SpellInfo const* info, uint8 danger, BotTimeline::Entry const* entry, uint32 landMs)
+    /// Whom a cast that has not begun is thrown at (`PredictTarget`), how many of them, and the share of the hit its script deals.
+    struct ExpectedAim
     {
+        int32 Target = PT_AREA;
+        uint32 Targets = 1;
+        float DamageShare = 1.0f;
+        ObjectGuid Unit;            // the one member it is thrown at (PT_CAST_BAR)
+    };
+
+    /// The damage of \a caster's cast of \a info that begins later and strikes no area, in members' full healths: its hit on the member it is
+    /// thrown at - the caster's victim, the named one, else the mean over those it picks from - and on the members it jumps to. Where the
+    /// members stand now does not say how many it reaches when it ends: they count as one group.
+    double ExpectedHealths(KickFight const& fight, Unit* caster, SpellInfo const* info, ExpectedAim const& aim, uint32 landMs)
+    {
+        std::vector<double> hits;
+        double first = 0.0;
+        uint32 picked = 0;
+        for (Player* const member : fight.Members)
+        {
+            bool learned = false;
+            double const hit = double(EstimateHitDamage(caster, info, member, nullptr, learned, landMs)) * aim.DamageShare
+                / double(std::max<uint64>(1, member->GetMaxHealth()));
+            hits.push_back(hit);
+            bool const victim = caster->GetVictim() == member;
+            if (aim.Target == PT_CAST_BAR ? member->GetGUID() == aim.Unit : aim.Target == PT_VICTIM ? victim
+                : aim.Target != PT_RANDOM_NOT_TOP || !victim || fight.Members.size() < 2)
+            {
+                first += hit;
+                ++picked;
+            }
+        }
+        first = picked ? first / double(picked) : 0.0;
+        uint32 chain = 1;
+        float amplitude = 1.0f;
+        for (SpellEffectInfo const& effect : info->GetEffects())
+            if (CarriesDamage(effect) && effect.ChainTargets > int32(chain))
+            {
+                chain = uint32(effect.ChainTargets);
+                amplitude = effect.ChainAmplitude > 0.0f ? effect.ChainAmplitude : 1.0f;
+            }
+        return chain > 1 ? BotKickPlan::ChainHealths(first, hits, chain, amplitude) : first * double(std::min(std::max(aim.Targets, 1u), std::max(picked, 1u)));
+    }
+
+    /// What \a caster's cast of \a info costs the party when it completes. \a entry: the timeline's projection of it, or null: then
+    /// the hit expected of the spell, on its unit target and the members it jumps to or, with an area, on every member.
+    /// \a aim: the cast has not begun, whom it is thrown at; null for one that runs. \a landMs: to its end.
+    float KickNeedCost(KickFight const& fight, Unit* caster, SpellInfo const* info, uint8 danger, BotTimeline::Entry const* entry, uint32 landMs,
+        ExpectedAim const* aim = nullptr)
+    {
+        bool const area = info->IsTargetingArea();
         BotKickPlan::CastCostTerms terms;
         terms.PartyDps = fight.PartyDps;
         terms.LossPerSec = fight.LossPerSec;
@@ -1147,7 +1203,11 @@ namespace
                 terms.DamageHealths += damage / double(std::max<uint64>(1, (*member)->GetMaxHealth()));
                 terms.Deaths += target.DeadlyIfUnkicked ? 1 : 0;
             }
-        if (!entry)
+        // The projection spreads a cast at a random member over them and names no jump of it.
+        if (aim && !area && (!entry || std::any_of(info->GetEffects().begin(), info->GetEffects().end(),
+            [](SpellEffectInfo const& effect) { return CarriesDamage(effect) && effect.ChainTargets > 1; })))
+            terms.DamageHealths = std::max(terms.DamageHealths, ExpectedHealths(fight, caster, info, *aim, landMs));
+        else if (!entry)
         {
             Unit const* target = nullptr;
             // The hit is taken as the cast ends: the member's passing reductions standing then count.
@@ -1158,11 +1218,14 @@ namespace
                     target = spell->m_targets.GetUnitTarget();
                     inMs = uint32(std::max<int32>(0, spell->GetTimer()));
                 }
-            bool const area = info->IsTargetingArea();
+            Group const* const group = fight.Members.empty() ? nullptr : fight.Members.front()->GetGroup();
             for (Player* const member : fight.Members)
             {
                 bool learned = false;
-                float const damage = area || (target && member == target) ? EstimateHitDamage(caster, info, member, nullptr, learned, inMs) : 0.0f;
+                uint32 splitOver = 1, damageSplit = 1;
+                float const share = area ? 1.0f : target ? IncomingShare(caster, info, member, group, target->GetGUID(), nullptr, PT_CAST_BAR, 0.0f,
+                    splitOver, damageSplit) : 0.0f;
+                float const damage = share > 0.0f ? EstimateHitDamage(caster, info, member, nullptr, learned, inMs) * share : 0.0f;
                 if (learned)
                     terms.DamageHealths += damage / double(std::max<uint64>(1, member->GetMaxHealth()));
             }
@@ -1247,7 +1310,7 @@ void BotRotationMgr::PlanKickOrders(BotInstanceController& controller, Map* map)
     uint32 const now = getMSTime();
     BotKickPlan::Snapshot snapshot;
     snapshot.NowMs = now;
-    std::erase_if(kickBoard.CasterCosts, [now](auto const& entry) { return BotKickPlan::Diff(now, entry.second.second) > int64(BOT_KICK_CASTER_FORGET_MS); });
+    std::erase_if(kickBoard.CasterCosts, [now](auto const& entry) { return BotKickPlan::Diff(now, entry.second.ReadMs) > int64(BOT_KICK_CASTER_FORGET_MS); });
 
     for (ObjectGuid const& groupGuid : controller.RunGroups())
     {
@@ -1363,7 +1426,8 @@ void BotRotationMgr::PlanKickOrders(BotInstanceController& controller, Map* map)
             }
             else
                 continue;
-            need.Cost = KickNeedCost(fight, caster, info, need.Danger, &entry, need.EndMs - now);
+            ExpectedAim const aim{ .Target = entry.TargetKind };
+            need.Cost = KickNeedCost(fight, caster, info, need.Danger, &entry, need.EndMs - now, need.CastId.IsEmpty() && entry.TargetKind != PT_CAST_BAR ? &aim : nullptr);
             need.Planned = BotPullPlanOrders::PlannedBot(controller, groupGuid, BotPullPlan::EntryKind::Kick, need.Spell, need.CasterEntry,
                 need.StartMs);
             snapshot.Needs.push_back(need);
@@ -1406,7 +1470,8 @@ void BotRotationMgr::PlanKickOrders(BotInstanceController& controller, Map* map)
                 need.EndMs = now + cast.LandMs + waitMs;
                 need.Timer = true;
                 need.Ahead = true;
-                need.Cost = KickNeedCost(fight, enemy, cast.Info, need.Danger, nullptr, cast.LandMs + waitMs);
+                ExpectedAim const aim{ cast.Target, cast.Targets, cast.DamageShare, cast.Unit };
+                need.Cost = KickNeedCost(fight, enemy, cast.Info, need.Danger, nullptr, cast.LandMs + waitMs, &aim);
                 if (!BotKickPlan::KeptAhead(scripted, danger, need.Cost, open != nullptr))
                     continue;
                 need.Planned = BotPullPlanOrders::PlannedBot(controller, groupGuid, BotPullPlan::EntryKind::Kick, need.Spell, need.CasterEntry,
@@ -1464,11 +1529,23 @@ void BotRotationMgr::PlanKickOrders(BotInstanceController& controller, Map* map)
         }
         for (Unit* const caster : casters)
         {
-            float cost = 0.0f;
+            BotKickBoard::CasterRead read;
+            read.ReadMs = now;
             for (std::size_t i = firstNeed; i < snapshot.Needs.size(); ++i)
-                if (snapshot.Needs[i].Caster == caster->GetGUID())
-                    cost = std::max(cost, snapshot.Needs[i].Cost);
-            kickBoard.CasterCosts[caster->GetGUID()] = { cost, now };
+            {
+                BotKickPlan::Need const& need = snapshot.Needs[i];
+                if (need.Caster != caster->GetGUID())
+                    continue;
+                read.Cost = std::max(read.Cost, need.Cost);
+                if (need.Danger > config.HealerMaxDanger && need.Cost >= BOT_KICK_GRAVE_COST
+                    && (!read.Grave || BotKickPlan::Diff(need.StartMs, read.GraveStartMs) < 0))
+                {
+                    read.Grave = true;
+                    read.GraveStartMs = need.StartMs;
+                }
+            }
+            float cost = read.Cost;
+            kickBoard.CasterCosts[caster->GetGUID()] = read;
             // Its interrupt brings the caster to the pack: the kicker walks to it as to a grave cast, whatever the cast costs.
             if (BotPullApproachOrders::BroughtIn(anchor, caster))
                 cost = std::max(cost, BOT_KICK_GRAVE_COST);

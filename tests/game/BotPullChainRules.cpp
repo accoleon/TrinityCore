@@ -470,3 +470,34 @@ TEST_CASE("BotPullChainRules: a step of the way that lies in lasting ground is l
     CHECK_FALSE(StraightToStand(false, true, true, false));     // it waits behind the puller
     CHECK_FALSE(StraightToStand(true, false, true, false));
 }
+
+TEST_CASE("Pull chain: a member with a ready interrupt stays near a caster the puller left behind", "[botpullchain]")
+{
+    using namespace BotPullChainRules;
+    REQUIRE(KeptNear(3000, 40.0f));
+    REQUIRE(KeptNear(0, CASTER_BEHIND_YD));
+    REQUIRE_FALSE(KeptNear(-1, 40.0f));
+    REQUIRE_FALSE(KeptNear(CASTER_DUE_MS + 1, 40.0f));
+    REQUIRE_FALSE(KeptNear(3000, 10.0f));
+    REQUIRE(KeptNearYd(5.0f) == 11.0f);
+    REQUIRE(KeptNearYd(30.0f) == 26.0f);
+
+    Stayer near, far, healer;
+    near.Ready = far.Ready = healer.Ready = true;
+    near.WalkYd = 5.0f;
+    far.WalkYd = 20.0f;
+    healer.Healer = true;
+    REQUIRE(StayerOf({ healer, far, near }, 40.0f) == 2);
+    // The one that stays goes on staying.
+    far.Was = true;
+    REQUIRE(StayerOf({ healer, far, near }, 40.0f) == 1);
+    // Not out of the healer's reach, with a creature on it, or without its interrupt.
+    far.HealerYd = 45.0f;
+    REQUIRE(StayerOf({ healer, far, near }, 40.0f) == 2);
+    near.Attacked = true;
+    REQUIRE(StayerOf({ healer, far, near }, 40.0f) == 3);
+    near.Attacked = false;
+    near.Ready = false;
+    REQUIRE(StayerOf({ healer, far, near }, 40.0f) == 3);
+    REQUIRE(StayerOf({}, 40.0f) == 0);
+}

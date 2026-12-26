@@ -934,6 +934,8 @@ public:
     uint32 KickOrderAgeMs(Player* bot, Unit const* caster) const;
     /// What the dearest cast \a caster makes now or is expected to make costs the party of \a bot (`BotKickPlan::CastCost`); 0: none is known.
     float CasterCost(Player* bot, ObjectGuid caster) const;
+    /// Ms until the next grave damage cast of \a caster begins, 0 while one runs or is overdue; -1: none is expected.
+    int32 GraveCastDueMs(Player* bot, ObjectGuid caster) const;
     /// The enemies of \a bot's party cast about as fast as its interrupts come back (`BotKickBoard::InterruptsShort`).
     bool InterruptsShort(Player* bot) const;
     /// \a creature is one of the casters that start more casts than \a bot's party can interrupt and stop (`BotKickBoard::Overrun`): the

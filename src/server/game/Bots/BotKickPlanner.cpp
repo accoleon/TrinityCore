@@ -466,6 +466,23 @@ namespace BotKickPlan
     /// Costs compared in steps of a tenth of a member's health: smaller differences are left to the danger rank and the end.
     static int64 CostStep(float cost) { return int64(std::lround(cost * 10.0f)); }
 
+    double ChainHealths(double first, std::vector<double> const& hits, uint32 targets, float amplitude)
+    {
+        if (hits.empty() || !targets)
+            return 0.0;
+        double mean = 0.0;
+        for (double const hit : hits)
+            mean += std::min(1.0, hit) / double(hits.size());
+        double healths = std::min(1.0, first);
+        double kept = 1.0;
+        for (std::size_t jump = 1; jump < std::min<std::size_t>(targets, hits.size()); ++jump)
+        {
+            kept *= double(amplitude);
+            healths += mean * kept;
+        }
+        return healths;
+    }
+
     double HealGain(double health, double maxHealth, double amount, double damagePerSec, double landSec, double lastsSec)
     {
         if (health <= damagePerSec * landSec)

@@ -208,6 +208,11 @@ namespace BotKickPlan
     /// The damage as it is, one more member per projected death, and healing as the time the party needs to deal it again at the
     /// health it loses meanwhile. A term whose rates are not measured yet counts a fixed small amount.
     float CastCost(CastCostTerms const& terms);
+
+    /// The damage of a cast that strikes one member and jumps on, in members' full healths. \a first: its hit on the member it is thrown at;
+    /// \a hits: its hit on each living member; \a targets: the members one cast strikes, the first among them (`SpellEffectInfo::ChainTargets`);
+    /// \a amplitude: what each jump keeps of the hit before it. No hit costs more than the member's whole health.
+    double ChainHealths(double first, std::vector<double> const& hits, uint32 targets, float amplitude);
     inline constexpr double LEAST_LOSS_PER_SEC = 0.1;
 
     /// The health a heal of \a amount in all gives back to an enemy of \a maxHealth with \a health now, struck for \a damagePerSec: its first part

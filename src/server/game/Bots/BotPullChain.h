@@ -113,6 +113,9 @@ namespace BotPullChain
             float AheadYd = -1.0f;
             Position AheadStep;
             Position PullerStep;
+            uint32 CasterMs = 0;        // the caster it stays near was looked for then (`BotPullChainOrders::ToCaster`); it walks to CasterStep
+            ObjectGuid Caster;
+            Position CasterStep;
         };
         std::map<ObjectGuid, MemberWay> MemberWait;   // bot-state: owner State
         std::set<uint32> ChainsDone;   // bot-state: owner State

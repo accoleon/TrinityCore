@@ -251,10 +251,112 @@ bool BotPullChainOrders::ToPuller(Player* bot, Run& run)
     return true;
 }
 
+bool BotPullChainOrders::ToCaster(Player* bot, Run& run)
+{
+    BotPullChain::State::MemberWay& own = run.Chain.MemberWait[bot->GetGUID()];
+    uint32 const now = getMSTime();
+    if (own.CasterMs && getMSTimeDiff(own.CasterMs, now) < Rules::PULLER_WAY_MS)
+        return !own.Caster.IsEmpty();
+    own.CasterMs = now ? now : 1;
+    ObjectGuid const was = own.Caster;
+    own.Caster.Clear();
+    Player* const tank = ObjectAccessor::GetPlayer(*bot, run.Tank);
+    if (!run.Pull.WalkGather || run.Pull.WalkCollapseMs || run.Chain.StandAtMs || run.Pull.Jail.Wait != BotPullJail::Wait::None
+        || !tank || !tank->IsAlive() || tank->GetMap() != bot->GetMap() || bot == tank || !bot->GetGroup())
+        return false;
+    // The caster left behind whose grave cast comes first.
+    Creature* caster = nullptr;
+    int32 dueMs = 0;
+    for (ObjectGuid const& guid : run.Pack)
+    {
+        int32 const ms = sBotRotationMgr->GraveCastDueMs(bot, guid);
+        Creature* const creature = ms < 0 ? nullptr : ObjectAccessor::GetCreature(*bot, guid);
+        if (creature && creature->IsAlive() && BotDungeonMgr::FightsParty(creature, bot->GetGroup()) && Rules::KeptNear(ms, tank->GetExactDist2d(creature))
+            && (!caster || ms < dueMs))
+        {
+            caster = creature;
+            dueMs = ms;
+        }
+    }
+    if (!caster)
+        return false;
+    Player* healer = nullptr;
+    std::vector<Player*> members;
+    for (GroupReference const& reference : bot->GetGroup()->GetMembers())
+        if (Player* const member = reference.GetSource(); member && member->IsAlive() && member != tank && member->GetMap() == bot->GetMap()
+            && member->GetGUID() != run.Chain.Tagger)
+        {
+            members.push_back(member);
+            if (sBotRotationMgr->IsPartyHealer(member))
+                healer = member;
+        }
+    std::vector<Rules::Stayer> stayers;
+    float ownKeepYd = 0.0f;
+    std::size_t self = members.size();
+    for (std::size_t i = 0; i < members.size(); ++i)
+    {
+        Player* const member = members[i];
+        Rules::Stayer stayer;
+        uint32 leftMs = 0, cooldownMs = 0;
+        SpellInfo const* const kick = sBotRotationMgr->KickSpellOf(member, leftMs, cooldownMs);
+        float const casterYd = member->GetExactDist2d(caster);
+        float const keepYd = kick ? Rules::KeptNearYd(kick->GetMaxRange(false, member)) : 0.0f;
+        stayer.Ready = kick && int32(leftMs) <= dueMs;
+        stayer.Healer = member == healer;
+        for (Unit const* attacker : member->getAttackers())
+            stayer.Attacked = stayer.Attacked || (attacker && attacker->GetVictim() == member && attacker != caster);
+        stayer.WalkYd = std::max(0.0f, casterYd - keepYd);
+        auto const way = run.Chain.MemberWait.find(member->GetGUID());
+        stayer.Was = member == bot ? was == caster->GetGUID() : way != run.Chain.MemberWait.end() && way->second.Caster == caster->GetGUID();
+        if (healer)
+        {
+            float const part = casterYd > 0.0f ? stayer.WalkYd / casterYd : 0.0f;
+            stayer.HealerYd = healer->GetExactDist2d(member->GetPositionX() + (caster->GetPositionX() - member->GetPositionX()) * part,
+                member->GetPositionY() + (caster->GetPositionY() - member->GetPositionY()) * part);
+        }
+        if (member == bot)
+        {
+            self = i;
+            ownKeepYd = keepYd;
+        }
+        stayers.push_back(stayer);
+    }
+    if (self == members.size() || Rules::StayerOf(stayers, healer ? sBotRotationMgr->HealRange(healer) : std::numeric_limits<float>::max()) != self)
+        return false;
+    own.CasterStep = bot->GetPosition();
+    if (stayers[self].WalkYd > Rules::MEMBER_YD)
+    {
+        Movement::PointsArray points;
+        if (!BotSteer::WalkedPath(bot, caster->GetPositionX(), caster->GetPositionY(), caster->GetPositionZ(), points) || points.size() < 2)
+            return false;
+        std::vector<BotWayRules::Step> way;
+        for (G3D::Vector3 const& p : points)
+            way.push_back({ p.x, p.y, p.z });
+        float const legYd = std::min(BotWayRules::LengthOf(way) - ownKeepYd, Rules::PullerLegYd(BotWayRules::LengthOf(way), [&](float yd)
+        {
+            BotWayRules::Step const at = BotWayRules::AlongWay(way, yd);
+            return PointClear(bot, run, at.X, at.Y, at.Z);
+        }));
+        if (legYd <= 0.0f)
+            return false;
+        BotWayRules::Step const at = BotWayRules::AlongWay(way, legYd);
+        if (BotAI::EndsInGround(bot, at.X, at.Y))
+            return false;
+        own.CasterStep.Relocate(at.X, at.Y, at.Z);
+    }
+    own.Caster = caster->GetGUID();
+    if (was != own.Caster)
+        RunRow("pull", "chain", bot, run.Group, run.InstanceId).Str("result", "member_to_caster").UInt("chain", run.Chain.ChainId)
+            .UInt("entry", caster->GetEntry()).UInt("caster_guid", caster->GetGUID().GetCounter()).Int("due_ms", dueMs)
+            .Real("creature_yd", bot->GetExactDist2d(caster)).Real("walk_yd", stayers[self].WalkYd).Real("puller_yd", tank->GetExactDist2d(caster))
+            .Real("healer_yd", stayers[self].HealerYd).Emit();
+    return true;
+}
+
 std::vector<Position> const* BotPullChainOrders::FollowedTrail(ObjectGuid bot, Run const& run)
 {
     auto const own = run.Chain.MemberWait.find(bot);
-    return Rules::Draws(PhaseOf(run)) && own != run.Chain.MemberWait.end() && own->second.At == BotPullChain::State::MemberAt::Follows
+    return Rules::Draws(PhaseOf(run)) && own != run.Chain.MemberWait.end() && own->second.At == BotPullChain::State::MemberAt::Follows && own->second.Caster.IsEmpty()
         && run.Chain.ChainTrail.size() > 1 ? &run.Chain.ChainTrail : nullptr;
 }
 
@@ -356,6 +458,8 @@ Position BotPullChainOrders::MemberWaitOf(Player* bot, Run& run)
     BotPerf::Scope const perfScope(BotPerf::Id::MemberWait);
     if (ToPuller(bot, run))
         return run.Chain.MemberWait[bot->GetGUID()].PullerStep;
+    if (ToCaster(bot, run))
+        return run.Chain.MemberWait[bot->GetGUID()].CasterStep;
     if (run.Chain.PatrolSpotMs && run.Chain.StandKind != BotPullChain::StandKind::Party && getMSTimeDiff(run.Chain.PatrolSpotMs, getMSTime()) < PATROL_SPOT_KEEP_MS)
         return run.Chain.PatrolSpot;
     // The puller waits out a hazard with what it drew: the members strike it there.
@@ -1115,9 +1219,15 @@ void BotPullChainOrders::WalkToWait(Player* bot, Run const& run, Position const&
         return;
     MotionMaster* const motion = bot->GetMotionMaster();
     MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
-    // A creature is on it: straight to the puller, a leg at a time.
-    if (auto const own = run.Chain.MemberWait.find(bot->GetGUID()); own != run.Chain.MemberWait.end() && own->second.ToPuller)
+    // A creature is on it: straight to the puller, a leg at a time. Or it stays near a caster left behind.
+    if (auto const own = run.Chain.MemberWait.find(bot->GetGUID()); own != run.Chain.MemberWait.end() && (own->second.ToPuller || (!own->second.Caster.IsEmpty() && Rules::Draws(PhaseOf(run)))))
     {
+        if (!own->second.ToPuller && bot->GetExactDist2d(wait) <= Rules::FOLLOW_AT_YD)
+        {
+            if (bot->isMoving() && active == POINT_MOTION_TYPE)
+                Halt(bot, "chain_to_caster");
+            return;
+        }
         if ((active != POINT_MOTION_TYPE || !bot->isMoving()) && BotAI::MayMoveBot(bot, MoveOwner::Run, "chain_to_puller"))
             motion->MovePoint(0, wait.GetPositionX(), wait.GetPositionY(), wait.GetPositionZ(), true);
         return;

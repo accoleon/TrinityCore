@@ -119,6 +119,9 @@ public:
     /// included, so that it arrives with it, and it has a way there (`BotPullChainRules::HasWay`); else the shared wait point. No creature the gather leaves out may reach the stand,
     /// and it stops short of one the puller has still to draw. One a drawn creature goes for goes to the puller (`ToPuller`).
     static Position MemberWaitOf(Player* bot, Run& run);
+    /// Whether \a bot is the member that stays in reach of a caster the puller left behind (`BotPullChainRules::KeptNear`, `StayerOf`); looked at
+    /// again every `PULLER_WAY_MS`.
+    static bool ToCaster(Player* bot, Run& run);
     /// Whether damage dealer \a bot goes to the known place of a stand at the puller by its own way while the puller draws; its way there is
     /// looked at again every `OWN_WAY_MS`.
     static bool AheadToStand(Player* bot, Player* tank, Run& run);

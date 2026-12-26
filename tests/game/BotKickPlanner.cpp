@@ -1503,6 +1503,47 @@ TEST_CASE("Kick planner: an open heal or control goes before a grave damage cast
     }
 }
 
+TEST_CASE("Kick planner: an expected chain cast costs its hit and its jumps, and an open heal goes before it", "[botkick]")
+{
+    std::vector<double> const hits(5, 0.85);
+    // The first member and two jumps.
+    REQUIRE(ChainHealths(0.85, hits, 3, 1.0f) == Catch::Approx(2.55));
+    REQUIRE(ChainHealths(0.85, hits, 3, 0.5f) == Catch::Approx(0.85 * 1.75));
+    REQUIRE(ChainHealths(0.85, hits, 1, 1.0f) == Catch::Approx(0.85));
+    // No more jumps than there are other members, and no hit above a member's whole health.
+    REQUIRE(ChainHealths(0.85, { 0.85, 0.85 }, 5, 1.0f) == Catch::Approx(1.7));
+    REQUIRE(ChainHealths(1.4, std::vector<double>(5, 1.4), 2, 1.0f) == Catch::Approx(2.0));
+    REQUIRE(ChainHealths(0.85, {}, 3, 1.0f) == Catch::Approx(0.0));
+
+    CastCostTerms terms;
+    terms.UnknownDamage = true;
+    REQUIRE(KeptAhead(false, 4, CastCost(terms), false) == false);
+    terms.DamageHealths = ChainHealths(0.85, hits, 3, 1.0f);
+    float const chain = CastCost(terms);
+    REQUIRE(KeptAhead(false, 4, chain, false));
+
+    for (uint8 const danger : { 1, 2, 3 })
+    {
+        Snapshot snapshot = Base();
+        snapshot.Kickers = { MakeKicker(1, 0) };
+        snapshot.Needs = { BoltOf(Shivercore, 0, chain) };
+        BotOrder::Board orders;
+        State state;
+        Lane lane(orders, state);
+        PlanInto(snapshot, lane);
+        AcceptAll(orders);
+        REQUIRE(Kicks(lane).size() == 1);
+        snapshot.OpenCasts = { Guid(21) };
+        snapshot.Needs.push_back(BoltOf(Shivercore2, 21, 0.5f));
+        snapshot.Needs.back().Danger = danger;
+        PlanInto(snapshot, lane);
+        REQUIRE(Kicks(lane).back().Kick.CastId == Guid(21));
+        std::size_t const count = Kicks(lane).size();
+        PlanInto(snapshot, lane);
+        REQUIRE(Kicks(lane).size() == count);
+    }
+}
+
 TEST_CASE("Kick planner: a long walk to a caster passes nothing that waits and ends on clear ground", "[botkick]")
 {
     REQUIRE(LongWalkMade(false, false));
