@@ -461,6 +461,7 @@ void BotAI::UpdateAI(uint32 diff)
         return;
     }
     ReleaseMove(MoveOwner::Liquid);
+    NoteDryPlace();
 
     // A bot whose breath runs low under water swims up for air before any layer acts, whatever its goal, in or out of
     // combat: the surfacing consumes the tick, so no hold, wait or rotation cast keeps it under.

@@ -1,0 +1,267 @@
+
+## pb inst 6 1755.1s later spell 1255577 by Echo of Nalorakk | tank 10 yd healer 10 yd
+   -6.00 hit 1255577 Echo of Nalorakk -298k (abs 22k) hp 70%
+   -4.01 hit 1255577 Echo of Nalorakk -439k (abs 104k) hp 32%
+   -2.01 hit 1255577 Echo of Nalorakk -692k (abs 122k) hp 31%
+   -0.40 hit 1297793 Nalorakk -894k (abs 158k) hp 9%
+   +0.00 hit 1255577 Echo of Nalorakk -450k (abs 199k) hp 0%
+   -8.54 walk {'why': 'area_escape', 'walk_yd': 25.6, 'used': 'Heroic Leap'}
+   -8.27 cast_verified {'spell': 446035}
+   -6.48 hazard {'what': 'ground'}
+   -5.88 external_wait {'why': 'heal', 'projected_pct': -1.9, 'driver_spell': 1297793}
+   -5.72 hazard {'what': 'ground'}
+   -5.69 cast_verified {'spell': 386208}
+   -5.47 external_wait {'why': 'kept_for_window', 'projected_pct': -35.3}
+   -4.28 cast_verified {'spell': 281000}
+   -4.00 hazard {'what': 'ground'}
+   -3.35 cast_verified {'spell': 1269383}
+   -2.42 cast_verified {'spell': 281000}
+   -1.52 cast_verified {'spell': 12294}
+   -0.61 cast_verified {'spell': 281000}
+   +0.00 walk {'why': 'cover', 'walk_yd': 72.5}
+
+## pb inst 6 1956.0s later spell 1255577 by Echo of Nalorakk | tank 4 yd healer 10 yd
+   -5.29 hit 1297793 Nalorakk -177k (abs 33k) hp 70%
+   -4.30 hit 1297793 Nalorakk -145k (abs 2k) hp 68%
+   -4.00 hit 1255577 Echo of Nalorakk -178k (abs 31k) hp 50%
+   -2.01 hit 1255577 Echo of Nalorakk -481k (abs 111k) hp 41%
+   +0.00 hit 1255577 Echo of Nalorakk -411k (abs 107k) hp 0%
+   -8.42 cast_verified {'spell': 386208}
+   -4.96 cast_verified {'spell': 118038}
+   -4.29 hazard {'what': 'ground', 'spell': 'Forceful Slam'}
+   -4.03 hazard {'what': 'ground'}
+   -3.96 hazard {'what': 'ground', 'spell': 'Forceful Slam'}
+   -3.83 external_wait {'why': 'caster_falls', 'projected_pct': 4.0}
+   -2.98 hazard {'what': 'ground'}
+   -2.78 hazard {'what': 'ground', 'spell': 'Forceful Slam'}
+   -0.86 walk {'why': 'move', 'walk_yd': 27.8}
+
+## pg inst 1 574.6s FIRST spell 0 by Territorial Matriarch | tank 24 yd healer 31 yd
+   -0.00 hit 0 Curious Yearling -110k (abs 84k) hp 89%
+   +0.00 hit 0 Curious Yearling -202k (abs 0k) hp 80%
+   +0.00 hit 0 Territorial Matriarch -676k (abs 0k) hp 32%
+   +0.00 hit 0 Territorial Matriarch -403k (abs 0k) hp 0%
+   -8.83 hazard {'what': 'ground', 'spell': 'Rotten Ground'}
+   -7.96 cast_verified {'spell': 1269383}
+   -6.90 cast_verified {'spell': 446035}
+   -5.68 hazard {'what': 'ground', 'spell': 'Rotten Ground'}
+   -5.46 hazard {'what': 'walk_hold', 'caller': 'storm_walk'}
+   -5.45 move_ability {'name': 'Charge', 'why': 'chase', 'result': 'refused', 'walk_yd': 8.1, 'spell': 100}
+   -5.33 walk {'why': 'chase', 'walk_yd': 27.5}
+   -1.01 move_ability {'name': 'Heroic Leap', 'why': 'chase', 'result': 'ok', 'walk_yd': 33.6, 'spell': 6544}
+   +0.00 walk {'why': 'chase', 'walk_yd': 37.4, 'used': 'Heroic Leap'}
+
+## pg inst 11 893.9s FIRST spell 1239871 by Glacial Revenant | tank 3 yd healer 10 yd
+   -4.06 hit 1309964 The Winter Squall -74k (abs 86k) hp 95%
+   -4.00 hit 1239871 Glacial Revenant -110k (abs 62k) hp 84%
+   -3.87 hit 1241464 Avatar of Determination -137k (abs 0k) hp 72%
+   -3.84 hit 1296519 Terra Rumbler -72k (abs 0k) hp 65%
+   -3.00 hit 1239871 Glacial Revenant -146k (abs 0k) hp 55%
+   -2.06 hit 1309964 The Winter Squall -135k (abs 0k) hp 43%
+   -2.00 hit 1239871 Glacial Revenant -144k (abs 0k) hp 30%
+   -1.83 hit 1296519 Terra Rumbler -71k (abs 0k) hp 23%
+   -1.01 hit 1239871 Glacial Revenant -144k (abs 0k) hp 15%
+   -0.06 hit 1309964 The Winter Squall -159k (abs 0k) hp 4%
+   +0.00 hit 1239871 Glacial Revenant -43k (abs 0k) hp 0%
+   -8.93 cast_verified {'spell': 281000}
+   -7.79 cast_verified {'spell': 845}
+   -6.30 move_ability {'name': 'Charge', 'why': 'chase', 'result': 'ok', 'walk_yd': 10.1, 'spell': 100}
+   -5.64 cast_verified {'spell': 12294}
+   -5.27 walk {'why': 'chase', 'walk_yd': 49.3, 'used': 'Charge'}
+   -4.51 cast_verified {'spell': 23920}
+   -4.30 cast_verified {'spell': 845}
+   -3.87 external_wait {'why': 'caster_busy', 'projected_pct': -17.7}
+   -3.70 cast_verified {'spell': 386208}
+   -3.15 cast_verified {'spell': 281000}
+   -0.64 cast_verified {'spell': 386164}
+
+## oy inst 6 1023.8s FIRST spell 1235641 by Raging Squall | tank 27 yd healer 14 yd
+   -1.50 hit 1235641 Raging Squall -696k (abs 23k) hp 30%
+   -0.49 hit 1235641 Raging Squall -504k (abs 20k) hp 29%
+   +0.00 hit 1235641 Raging Squall -291k (abs 3k) hp 0%
+   -8.99 cast_verified {'spell': 1269383}
+   -8.53 walk {'why': 'chase', 'walk_yd': 14.3}
+   -7.85 cast_verified {'spell': 7384}
+   -6.71 cast_verified {'spell': 281000}
+   -5.57 cast_verified {'spell': 281000}
+   -4.73 hazard {'what': 'ground', 'spell': 'Rimeshatter'}
+   -4.44 cast_verified {'spell': 845}
+   -3.71 hazard {'what': 'ground'}
+   -3.58 hazard {'what': 'walk_cross', 'caller': 'chase'}
+   -2.63 hazard {'what': 'ground'}
+   -1.72 hazard {'what': 'ground'}
+   -1.24 hazard {'what': 'ground'}
+   -1.09 cast_verified {'spell': 23920}
+   -0.34 hazard {'what': 'ground'}
+   +0.00 walk {'why': 'hazard_escape', 'walk_yd': 35.0}
+
+## oy inst 9 951.5s later spell 1309964 by The Winter Squall | tank 11 yd healer 14 yd
+   -6.00 hit 1309964 The Winter Squall -198k (abs 0k) hp 26%
+   -4.00 hit 1309964 The Winter Squall -197k (abs 0k) hp 19%
+   -2.46 hit 1296519 Terra Rumbler -91k (abs 0k) hp 21%
+   -2.00 hit 1309964 The Winter Squall -172k (abs 0k) hp 8%
+   -0.46 hit 1296519 Terra Rumbler -73k (abs 0k) hp 10%
+   +0.00 hit 1309964 The Winter Squall -146k (abs 0k) hp 0%
+   -8.11 cast_verified {'spell': 7384}
+   -7.05 cast_verified {'spell': 7384}
+   -6.68 external_wait {'why': 'caster_busy', 'projected_pct': -10.3, 'driver_spell': 1239860}
+   -5.99 cast_verified {'spell': 46968}
+   -4.82 cast_verified {'spell': 845}
+   -3.66 cast_verified {'spell': 281000}
+   -2.48 cast_verified {'spell': 12294}
+   -0.85 cast_verified {'spell': 845}
+   -0.13 cast_verified {'spell': 1464}
+   +0.00 walk {'why': 'move', 'walk_yd': 18.6, 'used': 'Charge'}
+
+## ox inst 6 1606.9s FIRST spell 1255577 by Echo of Nalorakk | tank 20 yd healer 0 yd
+   -6.00 hit 1255577 Echo of Nalorakk -153k (abs 177k) hp 100%
+   -4.00 hit 1255577 Echo of Nalorakk -868k (abs 153k) hp 46%
+   -2.01 hit 1255577 Echo of Nalorakk -868k (abs 153k) hp 13%
+   +0.00 hit 1255577 Echo of Nalorakk -568k (abs 151k) hp 0%
+   -8.80 cast_verified {'spell': 7384}
+   -7.64 cast_verified {'spell': 12294}
+   -6.75 hazard {'what': 'ground', 'spell': 'Forceful Slam'}
+   -6.47 cast_verified {'spell': 167105}
+   -6.41 move_ability {'name': 'Heroic Leap', 'why': 'hazard_escape', 'result': 'ok', 'walk_yd': 12.1, 'spell': 6544}
+   -5.44 hazard {'what': 'ground'}
+   -5.32 hazard {'what': 'ground', 'spell': 'Forceful Slam'}
+   -5.30 cast_verified {'spell': 845}
+   -4.80 hazard {'what': 'ground'}
+   -4.24 cast_verified {'spell': 1269383}
+   -3.19 cast_verified {'spell': 281000}
+   -2.54 walk {'why': 'move', 'walk_yd': 38.9, 'used': 'Heroic Leap'}
+   -2.15 cast_verified {'spell': 446035}
+
+## ox inst 11 45.9s FIRST spell 0 by Territorial Matriarch | tank 7 yd healer 2 yd
+   +0.00 hit 0 Territorial Matriarch -1000k (abs 177k) hp 0%
+   -4.59 cast_verified {'spell': 845}
+   -3.42 cast_verified {'spell': 281000}
+   -2.53 cast_verified {'spell': 7384}
+   -1.21 cast_verified {'spell': 7384}
+   -0.31 cast_verified {'spell': 845}
+   +0.00 walk {'why': 'chase', 'walk_yd': 205.5, 'used': 'Heroic Leap'}
+
+## ox inst 11 1269.0s FIRST spell 1247030 by Grizzled Warbringer | tank 8 yd healer 14 yd
+   -5.04 hit 1246957 Grizzled Warbringer -130k (abs 0k) hp 71%
+   -4.04 hit 1246957 Grizzled Warbringer -130k (abs 0k) hp 63%
+   -3.03 hit 1246957 Grizzled Warbringer -92k (abs 19k) hp 56%
+   +0.00 hit 1247030 Grizzled Warbringer -1000k (abs 22k) hp 0%
+   -5.47 cast_verified {'spell': 1269383}
+   -4.53 cast_verified {'spell': 281000}
+   -3.62 cast_verified {'spell': 281000}
+   -3.02 cast_verified {'spell': 23920}
+   -2.71 cast_verified {'spell': 12294}
+   -1.80 cast_verified {'spell': 281000}
+   -0.80 cast_verified {'spell': 1269383}
+
+## pu inst 1 152.4s FIRST spell 1238725 by Spirit of Hunger | tank 2 yd healer 7 yd
+   -5.84 hit 1238725 Spirit of Hunger -97k (abs 20k) hp 67%
+   -4.84 hit 1238725 Spirit of Hunger -128k (abs 2k) hp 80%
+   -3.84 hit 1238725 Spirit of Hunger -129k (abs 2k) hp 71%
+   -2.98 hit 1238725 Spirit of Hunger -163k (abs 0k) hp 67%
+   -2.84 hit 1238725 Spirit of Hunger -161k (abs 2k) hp 52%
+   -1.99 hit 1238725 Spirit of Hunger -163k (abs 0k) hp 58%
+   -1.83 hit 1238725 Spirit of Hunger -163k (abs 0k) hp 43%
+   -1.00 hit 1238725 Spirit of Hunger -167k (abs 3k) hp 29%
+   -0.41 hit 1297699 Thornclaw Gatherer -168k (abs 0k) hp 15%
+   +0.00 hit 1238725 Spirit of Hunger -162k (abs 0k) hp 0%
+   -8.81 cast_verified {'spell': 7384}
+   -8.40 cast_verified {'spell': 23920}
+   -7.67 cast_verified {'spell': 7384}
+   -6.51 cast_verified {'spell': 845}
+   -5.33 cast_verified {'spell': 281000}
+   -4.17 cast_verified {'spell': 446035}
+   -2.64 external_wait {'why': 'heal', 'projected_pct': 6.8, 'driver_spell': 1238687}
+   +0.00 walk {'why': 'chase', 'walk_yd': 10.3}
+   +0.03 defensive_hit {'ready': {'own': [[118038, 31591, 0]], 'externals': [[97, 6940, 25627], [97, 1022, 125718], [97, 633, 233714]]}, 'projected_pct': 6.8, 'driver_spell': 1238687, 'no_defensive': True}
+
+## pu inst 2 533.9s FIRST spell 0 by Territorial Matriarch | tank 19 yd healer 23 yd
+   -0.00 hit 0 Curious Yearling -207k (abs 2k) hp 79%
+   +0.00 hit 0 Curious Yearling -198k (abs 0k) hp 62%
+   +0.00 hit 0 Territorial Matriarch -614k (abs 0k) hp 0%
+   -5.44 cast_verified {'spell': 1269383}
+   -2.63 hazard {'what': 'walk_round', 'caller': 'follow_stop'}
+   -1.00 move_ability {'name': 'Heroic Leap', 'why': 'chase', 'result': 'ok', 'walk_yd': 34.0, 'spell': 6544}
+   +0.00 walk {'why': 'chase', 'walk_yd': 37.3, 'used': 'Heroic Leap'}
+
+## pu inst 3 1297.7s FIRST spell 1247030 by Grizzled Warbringer | tank 4 yd healer 2 yd
+   -5.16 hit 1246957 Grizzled Warbringer -101k (abs 0k) hp 59%
+   -4.16 hit 1246957 Grizzled Warbringer -101k (abs 0k) hp 88%
+   -3.17 hit 1246957 Grizzled Warbringer -97k (abs 0k) hp 90%
+   +0.00 hit 1247030 Grizzled Warbringer -1000k (abs 0k) hp 0%
+   -8.70 hazard {'what': 'ground', 'spell': 'Poison Spear Volley'}
+   -8.44 hazard {'what': 'ground', 'spell': 'Poison Spear Volley'}
+   -6.89 cast_verified {'spell': 845}
+   -6.56 walk {'why': 'hazard_escape', 'walk_yd': 11.9}
+   -5.90 cast_verified {'spell': 281000}
+   -5.50 hazard {'what': 'ground', 'spell': 'Poison Spear Volley'}
+   -4.54 cast_verified {'spell': 281000}
+   -3.78 cast_verified {'spell': 845}
+   -3.10 hazard {'what': 'ground', 'spell': 'Poison Spear Volley'}
+   -1.97 cast_verified {'spell': 7384}
+   -1.95 hazard {'what': 'ground', 'spell': 'Poison Spear Volley'}
+   -1.08 cast_verified {'spell': 845}
+   -0.40 cast_verified {'spell': 281000}
+   +0.00 walk {'why': 'move', 'walk_yd': 38.6}
+
+## pu inst 5 247.7s FIRST spell 1234681 by The Hoardmonger | tank 63 yd healer 51 yd
+   -5.00 hit 1234681 The Hoardmonger -107k (abs 0k) hp 31%
+   -4.00 hit 1234681 The Hoardmonger -107k (abs 0k) hp 23%
+   -3.00 hit 1234681 The Hoardmonger -107k (abs 0k) hp 16%
+   -2.00 hit 1234681 The Hoardmonger -107k (abs 0k) hp 9%
+   -1.01 hit 1234681 The Hoardmonger -107k (abs 0k) hp 2%
+   +0.00 hit 1234681 The Hoardmonger -69k (abs 0k) hp 0%
+   -8.05 cast_verified {'spell': 386208}
+   -7.83 hazard {'what': 'walk_hold', 'caller': 'chase'}
+   -6.99 external_wait {'why': 'heal', 'projected_pct': -4.9, 'driver_spell': 1234681}
+   -5.71 hazard {'what': 'walk_hold', 'caller': 'chase'}
+   -4.89 defensive_hit {'ready': {'own': [[118038, 16173, 0]], 'externals': [[117, 6940, 0], [117, 1022, 126745], [117, 633, 0]]}, 'projected_pct': -55.6, 'driver_spell': 1234681, 'no_defensive': True}
+   -4.89 defensive_hit {'ready': {'own': [[118038, 16173, 0]], 'externals': [[117, 6940, 0], [117, 1022, 126745], [117, 633, 0]]}, 'projected_pct': -4.9, 'driver_spell': 1234681, 'no_defensive': True}
+   -1.27 move_ability {'name': 'Heroic Leap', 'why': 'chase', 'result': 'landing_los', 'walk_yd': 50.9, 'spell': 6544}
+   -0.26 move_ability {'name': 'Heroic Leap', 'why': 'chase', 'result': 'landing_los', 'walk_yd': 50.9, 'spell': 6544}
+
+## pu inst 7 1405.7s FIRST spell 1297778 by Stormbound Mystic | tank 20 yd healer 1 yd
+   -5.95 hit 1246957 Grizzled Warbringer -84k (abs 19k) hp 92%
+   -4.92 hit 1246957 Grizzled Warbringer -115k (abs 0k) hp 86%
+   -3.94 hit 1246957 Grizzled Warbringer -78k (abs 20k) hp 83%
+   -1.45 hit 1246957 Grizzled Warbringer -365k (abs 2k) hp 63%
+   -0.47 hit 1246957 Grizzled Warbringer -110k (abs 0k) hp 78%
+   +0.00 hit 1297778 Stormbound Mystic -819k (abs 0k) hp 0%
+   -8.59 cast_verified {'spell': 845}
+   -7.71 cast_verified {'spell': 1464}
+   -7.30 cast_verified {'spell': 23920}
+   -6.80 cast_verified {'spell': 1464}
+   -6.79 external_wait {'why': 'kept_for_window', 'projected_pct': -9.6, 'driver_spell': 1297778}
+   -5.88 cast_verified {'spell': 167105}
+   -5.88 cast_verified {'spell': 107574}
+   -4.99 cast_verified {'spell': 46968}
+   -4.14 cast_verified {'spell': 446035}
+   -3.87 hazard {'what': 'ground', 'spell': 'Poison Spear Volley'}
+   -3.87 move_ability {'name': 'Heroic Leap', 'why': 'hazard_escape', 'result': 'refused', 'walk_yd': 12.0, 'spell': 6544}
+   -3.56 hazard {'what': 'ground', 'spell': 'Poison Spear Volley'}
+   -3.14 external_wait {'why': 'kept_for_window', 'projected_pct': -4.2, 'driver_spell': 1297778}
+   -1.99 walk {'why': 'chase', 'walk_yd': 16.1}
+   -0.78 cast_verified {'spell': 845}
+
+## pu inst 8 1367.7s FIRST spell 1297778 by Stormbound Mystic | tank 1 yd healer 8 yd
+   -5.14 hit 1246957 Grizzled Warbringer -116k (abs 0k) hp 58%
+   -4.14 hit 1246957 Grizzled Warbringer -116k (abs 0k) hp 72%
+   -3.14 hit 1246957 Grizzled Warbringer -111k (abs 0k) hp 67%
+   -0.35 hit 1246957 Grizzled Warbringer -370k (abs 0k) hp 63%
+   +0.00 hit 1297778 Stormbound Mystic -628k (abs 0k) hp 0%
+   -8.16 cast_verified {'spell': 46968}
+   -7.01 cast_verified {'spell': 281000}
+   -6.58 cast_verified {'spell': 23920}
+   -6.17 external_wait {'why': 'kept_for_window', 'projected_pct': -6.4, 'driver_spell': 1246957}
+   -6.10 cast_verified {'spell': 281000}
+   -5.18 cast_verified {'spell': 167105}
+   -5.18 cast_verified {'spell': 107574}
+   -4.88 external_wait {'why': 'heal', 'projected_pct': -5.2, 'driver_spell': 1246957}
+   -4.46 external_wait {'why': 'kept_for_window', 'projected_pct': -27.3, 'driver_spell': 1246957}
+   -4.31 cast_verified {'spell': 446035}
+   -3.82 external_wait {'why': 'group_cooldown', 'projected_pct': -12.6, 'driver_spell': 1297778}
+   -3.24 external_wait {'why': 'kept_for_window', 'projected_pct': -11.6, 'driver_spell': 1297778}
+   -1.34 walk {'why': 'hazard_escape', 'walk_yd': 10.9}
+   -0.99 external_wait {'why': 'caster_falls', 'projected_pct': -4.3, 'driver_spell': 1297778}
+   -0.98 cast_verified {'spell': 845}
+   -0.21 cast_verified {'spell': 281000}

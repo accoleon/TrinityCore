@@ -1,0 +1,88 @@
+
+== pu 7 1405.7
+  -9.94 order {"kind": "target", "target_entry": 245146, "state": "fired", "role": "focus", "damage": 1900, "share": 3, "first_damage_in_ms": 797}
+  -9.83 order {"kind": "burst", "state": "accepted", "window": 23, "window_step": 1, "action": "potion", "from_window_ms": 191, "late_ms": 191}
+  -9.83 order {"kind": "burst", "spell": 167105, "state": "accepted", "window": 23, "window_step": 2, "action": "spell", "offset_ms": 3200, "from_window_ms": 191, "late_ms": -2809}
+  -9.83 order {"kind": "burst", "spell": 107574, "state": "accepted", "window": 23, "window_step": 3, "action": "spell", "offset_ms": 3300, "from_window_ms": 191, "late_ms": -2909}
+  -9.83 order {"kind": "burst", "spell": 227847, "state": "accepted", "window": 23, "window_step": 4, "action": "spell", "offset_ms": 4400, "from_window_ms": 191, "late_ms": -4009}
+  -9.83 order {"kind": "burst", "spell": 1295132, "state": "fired", "window": 23, "window_step": 1, "action": "potion", "from_window_ms": 192, "late_ms": 192}
+  -9.41 order {"kind": "pull_chain", "state": "landed", "step": "wait", "chain": 1320, "spot_x": 4868.3, "spot_y": -4857.6, "at_point": true, "age_ms": 10390}
+  -6.79 external_wait {"why": "kept_for_window", "need": "deadly", "driver_spell": 1297778, "projected_pct": -9.6, "cross_in_ms": 5673}
+  -6.21 order {"kind": "burst", "spell": 167105, "state": "fired", "window": 23, "window_step": 2, "action": "spell", "offset_ms": 3200, "from_window_ms": 3811, "late_ms": 811, "held": "not_ready"}
+  -6.19 order {"kind": "burst", "spell": 107574, "state": "fired", "window": 23, "window_step": 3, "action": "spell", "offset_ms": 3300, "from_window_ms": 3832, "late_ms": 732}
+  -4.47 order {"kind": "burst", "spell": 227847, "state": "fired", "window": 23, "window_step": 4, "action": "spell", "offset_ms": 4400, "from_window_ms": 5548, "late_ms": 1348, "held": "not_ready"}
+  -3.88 order {"kind": "place", "state": "issued", "role": "melee", "need": "hazard", "spot_x": 4851.2, "spot_y": -4863.7, "deadline_in_ms": 3000, "travel": 12.0, "nearest_member_yd": 8.8}
+  -3.87 order {"kind": "place", "state": "accepted", "role": "melee", "need": "hazard", "spot_x": 4851.2, "spot_y": -4863.7, "deadline_in_ms": 2996, "travel": 12.0, "nearest_member_yd": 8.8, "age_ms": 4}
+  -3.15 external_wait {"why": "kept_for_window", "need": "deadly", "driver_spell": 1297778, "projected_pct": -4.2, "cross_in_ms": 3160}
+  -2.72 order {"kind": "place", "state": "landed", "role": "melee", "need": "hazard", "spot_x": 4851.2, "spot_y": -4863.7, "deadline_in_ms": 1846, "travel": 12.0, "nearest_member_yd": 8.8, "age_ms": 1154}
+  -1.29 order {"kind": "target", "target_entry": 245146, "state": "landed", "reason": "other_order", "role": "focus", "damage": 2091140, "share": 3, "first_damage_in_ms": 797, "closed_by": "other_order"}
+  -0.98 order {"kind": "external", "spell": 6940, "state": "issued", "need": "deadly", "need_age_ms": 2171, "projected_pct": -6.0, "recovery_ms": 120000, "candidates": 1, "driver_spell": 1297778, "cross_in_ms": 974, "waited": "kept_for_window"}
+  -0.96 order {"kind": "external", "spell": 6940, "state": "accepted", "need": "deadly", "need_age_ms": 2186, "projected_pct": -6.0, "recovery_ms": 120000, "candidates": 1, "driver_spell": 1297778, "cross_in_ms": 959, "waited": "kept_for_window"}
+  -0.01 order {"kind": "external", "spell": 6940, "state": "refused", "reason": "target_dead", "need": "deadly", "need_age_ms": 3138, "projected_pct": -6.0, "recovery_ms": 120000, "candidates": 1, "driver_spell": 1297778, "cross_in_ms": 7, "waited": "kept_for_window"}
+  +0.07 order {"kind": "pull_chain", "state": "cancelled", "reason": "dead", "step": "stack", "chain": 1320, "spot_x": 4869.8, "spot_y": -4856.9, "age_ms": 14939}
+
+== pu 8 1367.7
+  -9.81 order {"kind": "target", "target_entry": 245139, "state": "landed", "reason": "target_gone", "role": "focus", "damage": 293956, "share": 3, "first_damage_in_ms": 880, "closed_by": "target_gone"}
+  -9.81 order {"kind": "target", "target_entry": 245146, "state": "issued", "role": "focus", "share": 3, "first_damage_in_ms": -1}
+  -9.80 order {"kind": "target", "target_entry": 245146, "state": "accepted", "role": "focus", "share": 3, "first_damage_in_ms": -1}
+  -9.31 order {"kind": "target", "target_entry": 245146, "state": "fired", "role": "focus", "damage": 241133, "share": 3, "first_damage_in_ms": 194}
+  -9.29 order {"kind": "burst", "state": "issued", "window": 23, "window_step": 1, "action": "potion"}
+  -9.29 order {"kind": "burst", "spell": 167105, "state": "issued", "window": 23, "window_step": 2, "action": "spell", "offset_ms": 3200, "late_ms": -3000}
+  -9.29 order {"kind": "burst", "spell": 107574, "state": "issued", "window": 23, "window_step": 3, "action": "spell", "offset_ms": 3300, "late_ms": -3100}
+  -9.29 order {"kind": "burst", "spell": 227847, "state": "issued", "window": 23, "window_step": 4, "action": "spell", "offset_ms": 4400, "late_ms": -4200}
+  -9.21 order {"kind": "burst", "state": "accepted", "window": 23, "window_step": 1, "action": "potion", "from_window_ms": 78, "late_ms": 78}
+  -9.21 order {"kind": "burst", "spell": 167105, "state": "accepted", "window": 23, "window_step": 2, "action": "spell", "offset_ms": 3200, "from_window_ms": 78, "late_ms": -2922}
+  -9.21 order {"kind": "burst", "spell": 107574, "state": "accepted", "window": 23, "window_step": 3, "action": "spell", "offset_ms": 3300, "from_window_ms": 78, "late_ms": -3022}
+  -9.21 order {"kind": "burst", "spell": 227847, "state": "accepted", "window": 23, "window_step": 4, "action": "spell", "offset_ms": 4400, "from_window_ms": 78, "late_ms": -4122}
+  -9.21 order {"kind": "burst", "spell": 1295132, "state": "fired", "window": 23, "window_step": 1, "action": "potion", "from_window_ms": 80, "late_ms": 80}
+  -9.09 order {"kind": "pull_chain", "state": "landed", "step": "wait", "chain": 1320, "spot_x": 4868.3, "spot_y": -4857.6, "at_point": true, "age_ms": 8811}
+  -6.14 external_wait {"why": "kept_for_window", "need": "deadly", "driver_spell": 1246957, "projected_pct": -6.4, "cross_in_ms": 5803}
+  -5.46 order {"kind": "burst", "spell": 167105, "state": "fired", "window": 23, "window_step": 2, "action": "spell", "offset_ms": 3200, "from_window_ms": 3830, "late_ms": 830, "held": "not_ready"}
+  -5.46 order {"kind": "burst", "spell": 107574, "state": "fired", "window": 23, "window_step": 3, "action": "spell", "offset_ms": 3300, "from_window_ms": 3837, "late_ms": 737}
+  -4.85 external_wait {"why": "heal", "need": "deadly", "driver_spell": 1246957, "projected_pct": -5.2, "cross_in_ms": 4511}
+  -4.58 order {"kind": "burst", "spell": 227847, "state": "fired", "window": 23, "window_step": 4, "action": "spell", "offset_ms": 4400, "from_window_ms": 4717, "late_ms": 517, "held": "not_ready"}
+  -4.42 external_wait {"why": "kept_for_window", "need": "deadly", "driver_spell": 1246957, "projected_pct": -27.3, "cross_in_ms": 4129}
+  -3.79 external_wait {"why": "group_cooldown", "need": "deadly", "driver_spell": 1297778, "projected_pct": -12.6, "cross_in_ms": 3833}
+  -3.21 external_wait {"why": "kept_for_window", "need": "deadly", "driver_spell": 1297778, "projected_pct": -11.6, "cross_in_ms": 3257}
+  -3.07 order {"kind": "place", "state": "issued", "role": "melee", "need": "hazard", "spot_x": 4862.8, "spot_y": -4865.4, "deadline_in_ms": 3000, "travel": 9.0, "nearest_member_yd": 8.8}
+  -3.07 order {"kind": "place", "state": "accepted", "role": "melee", "need": "hazard", "spot_x": 4862.8, "spot_y": -4865.4, "deadline_in_ms": 2998, "travel": 9.0, "nearest_member_yd": 8.8, "age_ms": 2}
+  -2.23 order {"kind": "place", "state": "landed", "role": "melee", "need": "hazard", "spot_x": 4862.8, "spot_y": -4865.4, "deadline_in_ms": 2159, "travel": 9.0, "nearest_member_yd": 8.8, "age_ms": 841}
+  -0.96 external_wait {"why": "caster_falls", "need": "deadly", "driver_spell": 1297778, "projected_pct": -4.3, "cross_in_ms": 997}
+  +0.07 order {"kind": "pull_chain", "state": "cancelled", "reason": "dead", "step": "stack", "chain": 1320, "spot_x": 4870.2, "spot_y": -4857.0, "age_ms": 13327}
+
+== pu 3 1297.7
+  -8.68 order {"kind": "place", "state": "issued", "role": "melee", "need": "hazard", "spot_x": 4852.6, "spot_y": -4860.4, "deadline_in_ms": 3000, "travel": 12.0, "nearest_member_yd": 8.6}
+  -8.68 order {"kind": "place", "state": "accepted", "role": "melee", "need": "hazard", "spot_x": 4852.6, "spot_y": -4860.4, "deadline_in_ms": 2998, "travel": 12.0, "nearest_member_yd": 8.6, "age_ms": 2}
+  -7.51 order {"kind": "place", "state": "landed", "role": "melee", "need": "hazard", "spot_x": 4852.6, "spot_y": -4860.4, "deadline_in_ms": 1832, "travel": 12.0, "nearest_member_yd": 8.6, "age_ms": 1168}
+  -5.48 order {"kind": "place", "state": "issued", "role": "melee", "need": "hazard", "spot_x": 4853.7, "spot_y": -4862.1, "deadline_in_ms": 1755, "travel": 2, "nearest_member_yd": 1.5}
+  -5.48 order {"kind": "place", "state": "accepted", "role": "melee", "need": "hazard", "spot_x": 4853.7, "spot_y": -4862.1, "deadline_in_ms": 1755, "travel": 2, "nearest_member_yd": 1.5}
+  -5.36 order {"kind": "place", "state": "landed", "role": "melee", "need": "hazard", "spot_x": 4853.7, "spot_y": -4862.1, "deadline_in_ms": 1635, "travel": 2, "nearest_member_yd": 1.5, "age_ms": 120}
+  -5.26 order {"kind": "place", "state": "issued", "role": "melee", "need": "hazard", "spot_x": 4854.5, "spot_y": -4862.8, "deadline_in_ms": 1755, "travel": 2.0, "nearest_member_yd": 1.0}
+  -3.70 order {"kind": "place", "state": "cancelled", "reason": "need_gone", "role": "melee", "need": "hazard", "spot_x": 4854.5, "spot_y": -4862.8, "deadline_in_ms": 194, "travel": 2.0, "nearest_member_yd": 1.0, "age_ms": 1561}
+  -3.09 order {"kind": "place", "state": "issued", "role": "melee", "need": "hazard", "spot_x": 4875.9, "spot_y": -4865.6, "deadline_in_ms": 3000, "travel": 12.0, "nearest_member_yd": 11.1}
+  -3.09 order {"kind": "place", "state": "accepted", "role": "melee", "need": "hazard", "spot_x": 4875.9, "spot_y": -4865.6, "deadline_in_ms": 2997, "travel": 12.0, "nearest_member_yd": 11.1, "age_ms": 3}
+  -1.45 order {"kind": "place", "state": "landed", "role": "melee", "need": "hazard", "spot_x": 4875.9, "spot_y": -4865.6, "deadline_in_ms": 1361, "travel": 12.0, "nearest_member_yd": 11.1, "age_ms": 1639}
+
+== ox 11 1269.0
+  -1.97 order {"kind": "pull_chain", "state": "landed", "step": "stack", "chain": 1300, "spot_x": 4738.1, "spot_y": -4876.4, "age_ms": 48951}
+  -1.54 order {"kind": "target", "target_entry": 245146, "state": "landed", "reason": "need_gone", "role": "focus", "damage": 2718064, "share": 3, "first_damage_in_ms": 111, "closed_by": "need_gone"}
+
+== pg 1 574.6
+  -9.33 order {"kind": "pull_chain", "state": "landed", "step": "stack", "chain": 1100, "spot_x": 4238.2, "spot_y": -5453.8, "age_ms": 42531}
+  -8.94 order {"kind": "target", "target_entry": 241816, "state": "landed", "reason": "need_gone", "role": "focus", "damage": 826622, "share": 3, "first_damage_in_ms": 118, "closed_by": "need_gone"}
+  -8.85 order {"kind": "place", "state": "issued", "role": "melee", "need": "hazard", "spot_x": 4244.1, "spot_y": -5441.5, "deadline_in_ms": 990, "travel": 13.3, "nearest_member_yd": 5.8}
+  -8.85 order {"kind": "place", "state": "accepted", "role": "melee", "need": "hazard", "spot_x": 4244.1, "spot_y": -5441.5, "deadline_in_ms": 989, "travel": 13.3, "nearest_member_yd": 5.8, "age_ms": 1}
+  -8.18 order {"kind": "place", "state": "landed", "role": "melee", "need": "hazard", "spot_x": 4244.1, "spot_y": -5441.5, "deadline_in_ms": 327, "travel": 13.3, "nearest_member_yd": 5.8, "age_ms": 663}
+  -5.69 order {"kind": "place", "state": "issued", "role": "melee", "need": "hazard", "spot_x": 4242.5, "spot_y": -5454.6, "deadline_in_ms": 1708, "travel": 2.0, "nearest_member_yd": 11.0}
+  -5.69 order {"kind": "place", "state": "accepted", "role": "melee", "need": "hazard", "spot_x": 4242.5, "spot_y": -5454.6, "deadline_in_ms": 1708, "travel": 2.0, "nearest_member_yd": 11.0}
+  -5.51 order {"kind": "place", "state": "landed", "role": "melee", "need": "hazard", "spot_x": 4242.5, "spot_y": -5454.6, "deadline_in_ms": 1528, "travel": 2.0, "nearest_member_yd": 11.0, "age_ms": 180}
+
+== pu 2 533.9
+  -8.84 order {"kind": "place", "state": "issued", "role": "melee", "need": "hazard", "spot_x": 4258.9, "spot_y": -5442.2, "deadline_in_ms": 988, "travel": 7.2, "nearest_member_yd": 6.7}
+  -8.84 order {"kind": "place", "state": "accepted", "role": "melee", "need": "hazard", "spot_x": 4258.9, "spot_y": -5442.2, "deadline_in_ms": 986, "travel": 7.2, "nearest_member_yd": 6.7, "age_ms": 2}
+  -8.48 order {"kind": "target", "target_entry": 241816, "state": "landed", "reason": "target_gone", "role": "focus", "damage": 780846, "share": 3, "first_damage_in_ms": 41, "closed_by": "target_gone"}
+  -8.48 order {"kind": "target", "target_entry": 241813, "state": "issued", "role": "focus", "share": 3, "first_damage_in_ms": -1}
+  -8.47 order {"kind": "target", "target_entry": 241813, "state": "accepted", "role": "focus", "share": 3, "first_damage_in_ms": -1}
+  -8.31 order {"kind": "pull_chain", "state": "landed", "step": "stack", "chain": 1100, "spot_x": 4248.5, "spot_y": -5450.2, "age_ms": 43424}
+  -8.26 order {"kind": "place", "state": "landed", "role": "melee", "need": "hazard", "spot_x": 4258.9, "spot_y": -5442.2, "deadline_in_ms": 403, "travel": 7.2, "nearest_member_yd": 6.7, "age_ms": 585}
+  -7.98 order {"kind": "target", "target_entry": 241813, "state": "landed", "reason": "need_gone", "role": "focus", "damage": 45594, "share": 3, "first_damage_in_ms": 34, "closed_by": "need_gone"}

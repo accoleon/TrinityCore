@@ -479,9 +479,11 @@ namespace BotExternalPlan
                     ++attempt;
                 }
 
-            // A member that falls now takes an external kept for a raid damage window too.
-            bool const falls = need->Kind == NeedKind::Asked ? member->HealthPct <= config.AskedOwnPct
-                : member->CrossMs && Diff(member->CrossMs, now) <= int64(config.LateMs);
+            auto const fallsWithin = [&](uint32 ms) { return need->Kind == NeedKind::Asked ? member->HealthPct <= config.AskedOwnPct
+                : member->CrossMs && Diff(member->CrossMs, now) <= int64(ms); };
+            bool const falls = fallsWithin(config.LateMs);
+            // A member that falls soon takes an external kept for a raid damage window too.
+            bool const takesKept = fallsWithin(config.KeptLateMs);
             bool kept = false;
             struct Pick { Agent const* Agent; External const* External; uint32 LastOrderedMs; bool Answers; };
             std::vector<Pick> picks;
@@ -510,7 +512,7 @@ namespace BotExternalPlan
                         || std::find(external.Barred.begin(), external.Barred.end(), need->Target) != external.Barred.end())
                         continue;
                     bool const planned = member->PlannedSpell == external.Spell && member->PlannedBot == agent.Bot;
-                    if (external.KeptForMs && !planned && !falls)
+                    if (external.KeptForMs && !planned && !takesKept)
                     {
                         kept = true;
                         continue;

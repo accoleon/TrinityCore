@@ -238,3 +238,19 @@ TEST_CASE("Defensive value: a kept health goes up right before a heavy blow and 
     // Little lost, nothing taken back.
     CHECK_FALSE(TakesHealthBack(90.0f, 100.0f, Outlook()));
 }
+
+TEST_CASE("Defensive value: two hits of different casters close together count as one", "[botdefensivevalue]")
+{
+    Facts facts;
+    facts.HealthPct = 95.0f;
+    Outlook one;
+    one.Hits = { { 1000, 30.0f, 4, false, true } };
+    CHECK_FALSE(Choose(facts, one, { Wall }, { }).has_value());
+    Outlook pair = one;
+    pair.Hits.push_back({ 1900, 35.0f, 8, false, false });
+    CHECK(InDanger(facts, pair));
+    CHECK(BlowAhead(facts, pair));
+    CHECK(KeepsHealth(95.0f, { .Hits = { { 200, 30.0f, 4, false, true }, { 1100, 35.0f, 8, false, false } } }) == 200);
+    facts.Endangered = InDanger(facts, pair);
+    CHECK(Choose(facts, pair, { Wall }, { }).has_value());
+}

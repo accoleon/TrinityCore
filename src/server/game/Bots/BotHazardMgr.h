@@ -771,10 +771,17 @@ namespace BotHazard
 
     // How long a cast_spots snapshot outlives its strike: the hits and the scan that follows them.
     constexpr int64 SPOT_LINGER_MS = 500;
-    /// When the areas of a cast_spots cast strike (GameTime ms): \a flightMs after the cast ends, and not known (0) once it is past.
-    constexpr int64 SpotsStrikeAtMs(int64 castEndsAtMs, int64 flightMs, int64 nowMs) { return castEndsAtMs + flightMs > nowMs ? castEndsAtMs + flightMs : 0; }
-    // A cast that ends more than this before its timer does is a stopped one.
-    constexpr int64 SPOT_STOPPED_MS = 100;
+    // The strike comes up to this long after its time: the missile lands with a map update.
+    constexpr int64 SPOT_LATE_MS = 200;
+    /// When the areas of a cast_spots cast strike (GameTime ms): \a flightMs after the cast ends, any moment while it is late, and not known (0)
+    /// once it is past.
+    constexpr int64 SpotsStrikeAtMs(int64 castEndsAtMs, int64 flightMs, int64 nowMs)
+    {
+        int64 const strikesAtMs = castEndsAtMs + flightMs;
+        return strikesAtMs > nowMs ? strikesAtMs : flightMs > 0 && nowMs < strikesAtMs + SPOT_LATE_MS ? nowMs + 1 : 0;
+    }
+    // A cast that ends more than this before its timer does is a stopped one. The timer a scan reads is a map update old, and an update may be long.
+    constexpr int64 SPOT_STOPPED_MS = 400;
     /// A cast_spots cast as a scan of its map sees it. The caster's current cast decides, not the clock: a cast ends a map update late, and long
     /// after its timer when the server stood still. \a CastEndsAtMs is the timer's end while it casts, then the first scan that saw it over.
     struct SpotTiming

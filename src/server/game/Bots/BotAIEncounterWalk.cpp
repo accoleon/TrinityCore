@@ -18,6 +18,7 @@
 #include "BotAIInternal.h"
 #include "BotBoonOrders.h"
 #include "BotFloor.h"
+#include "BotGapCloser.h"
 #include "BotGatherKit.h"
 #include "BotGroundWalk.h"
 #include "BotPaceRules.h"
@@ -499,6 +500,36 @@ bool BotAI::UsePaceAbility(Player* bot, uint32 spell, float x, float y, float z)
     return ai && !BotPassageOrders::CastUncovers(bot) && ai->UseWalkAbility(x, y, z, "travel", false, nullptr, spell) != 0;
 }
 
+char const* BotAI::RefusedLanding(float landX, float landY, float landZ, Unit const* chased, bool escapes) const
+{
+    BotGapCloser::Landing landing;
+    landing.Swims = Swims(landX, landY, landZ);
+    landing.SwimsNow = landing.Swims && me->IsInWater();
+    landing.InFight = me->IsInCombat() && me->GetMap()->IsDungeon() && !sBotLfgMgr->IsPartyTank(me) && !sBotRotationMgr->IsPartyHealer(me);
+    landing.Escapes = escapes;
+    if (landing.InFight && !landing.Escapes)
+    {
+        if (Unit* const held = chased ? chased->GetVictim() : nullptr; held && held != me && held->IsPlayer() && sBotLfgMgr->IsPartyTank(held->ToPlayer()))
+        {
+            Position stand;
+            if (!BotPullChainOrders::StackAnchor(me, stand))
+                stand = held->GetPosition();
+            landing.VictimComes = BotPullChainRules::ChargeWaits(chased->isMoving(), true, stand.GetExactDist2d(landX, landY));
+        }
+        if (Group const* const group = me->GetGroup())
+            for (GroupReference const& ref : group->GetMembers())
+                if (Player* const member = ref.GetSource(); member && member->IsAlive() && member->IsInMap(me) && sBotRotationMgr->IsPartyHealer(member))
+                {
+                    float const yd = member->GetExactDist2d(landX, landY);
+                    if (landing.HealerYd >= 0.0f && landing.HealerYd <= yd)
+                        continue;
+                    landing.HealerYd = yd;
+                    landing.HealerNowYd = member->GetExactDist2d(me);
+                }
+    }
+    return BotGapCloser::Refuses(landing);
+}
+
 uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urgent, Unit* target, uint32 only)
 {
     BotPerf::Scope const perf(BotPerf::Id::WalkAbility);
@@ -628,6 +659,8 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
         ax = pathPoints.back().x;
         ay = pathPoints.back().y;
     };
+    bool const escapes = (urgent && !chase) || escape || !strcmp(why, "hazard_escape") || !strcmp(why, "cover");
+    auto const refusedLanding = [&](float landX, float landY, float landZ) { return RefusedLanding(landX, landY, landZ, chase ? target : nullptr, escapes); };
     // The drawn creatures at the gathering tank's heels and round it (`GATHER_*`).
     bool const gatherDrawn = gather && me->IsInCombat();
     bool const regroup = gather && _gatherRegroup;
@@ -775,21 +808,17 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
             float const landAngle = row.Spell == 36554 ? target->GetOrientation() + float(M_PI) : target->GetAbsoluteAngle(me);
             float const landX = target->GetPositionX() + std::cos(landAngle) * target->GetCombatReach();
             float const landY = target->GetPositionY() + std::sin(landAngle) * target->GetCombatReach();
-            Position stack;
-            Unit* const held = tank ? nullptr : target->GetVictim();
-            bool const comes = held && held != me && held->IsPlayer() && sBotLfgMgr->IsPartyTank(held->ToPlayer()) && BotPullChainOrders::StackAnchor(me, stack)
-                && BotPullChainRules::ChargeWaits(target->isMoving(), true, stack.GetExactDist2d(landX, landY));
             BotEncounter::NoGo noGo;
             char const* const refusedCharge = dist > info->GetMaxRange(false, me) ? "range_far"
                 : dist < info->GetMinRange(false) ? "range_near" : !me->IsWithinLOSInMap(target) ? "los"
                 : !me->IsValidAttackTarget(target) ? "invalid_target"
-                : comes ? "comes_to_stand"
                 : BotEncounter::ActiveNoGo(me, noGo) && BotEncounter::InsideNoGo(noGo, landX, landY, me->GetCombatReach()) ? "landing_no_go"
                 : BotHazard::ChargeMeetsWanderer(me, landX, landY, target) ? "wanderer"
                 : BotHazard::ChargeMeetsStrike(me, landX, landY, tank ? nullptr : target) ? "strike"
                 : BotHazard::LandsInCastArea(me, landX, landY) || WayEntersGround(landX, landY) ? "landing_hazard"
                 : BotHazard::LandsInReach(me, landX, landY, target) ? "landing_reach"
-                : BotWayOrders::Wakes(me, landX, landY, target->GetPositionZ()) ? "wakes_unpulled" : nullptr;
+                : BotWayOrders::Wakes(me, landX, landY, target->GetPositionZ()) ? "wakes_unpulled"
+                : refusedLanding(landX, landY, target->GetPositionZ());
             if (refusedCharge)
             {
                 NoteWalkSkip(i, refusedCharge, yd);
@@ -846,6 +875,8 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
                 refused = "strike";
             else if (BotWayOrders::Wakes(me, lx, ly, lz))
                 refused = "wakes_unpulled";
+            else if (char const* const off = refusedLanding(lx, ly, lz))
+                refused = off;
             else
             {
                 PathGenerator path(me);

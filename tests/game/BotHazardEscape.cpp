@@ -915,7 +915,9 @@ TEST_CASE("The spots of a cast that lands at the players' places strike after th
     REQUIRE(BotHazard::SpotsStrikeAtMs(2000, 500, 0) == 2500);
     // The cast is over and the missile is in the air.
     REQUIRE(BotHazard::SpotsStrikeAtMs(2000, 500, 2300) == 2500);
-    REQUIRE(BotHazard::SpotsStrikeAtMs(2000, 500, 2500) == 0);
+    // It is late by a map update: it strikes any moment.
+    REQUIRE(BotHazard::SpotsStrikeAtMs(2000, 500, 2500) == 2501);
+    REQUIRE(BotHazard::SpotsStrikeAtMs(2000, 500, 2700) == 0);
     REQUIRE(BotHazard::SpotsStrikeAtMs(2000, 0, 2300) == 0);
 
     // The spots stay from the cast's start until the scan after the strike, whether or not a scan ran meanwhile.
@@ -935,6 +937,12 @@ TEST_CASE("The spots of a cast that lands at the players' places strike after th
     // Stopped at 800 ms of 2000: no spot strikes.
     BotHazard::SpotTiming stopped{ 2000, 500 };
     REQUIRE_FALSE(stopped.See(false, 0, 800));
+
+    // The cast ended in a long map update: the timer of the last scan still had most of that update left.
+    BotHazard::SpotTiming update{ 2000, 500 };
+    REQUIRE(update.See(true, 250, 1750));
+    REQUIRE(update.See(false, 0, 1800));
+    REQUIRE(update.CastEndsAtMs == 1800);
 }
 
 TEST_CASE("A cast that lands its area at some members sends all but the caster's victim apart in its last seconds", "[Bots][hazard]")

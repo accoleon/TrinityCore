@@ -153,6 +153,7 @@ namespace BotExternalPlan
         uint32 AskGraceMs = 400;        // a row's ask with no order this long falls back to the row's own cast
         uint32 WallGraceMs = 1000;      // a deadly tank with its own wall ready gets no external for this long
         uint32 LateMs = 1000;           // nothing is waited for this long before the member falls: the external goes out
+        uint32 KeptLateMs = 2500;       // one kept for a window goes out this long before the member falls: its caster may be within a cast of its own
         uint32 HealLeadMs = 2000;       // a heal is waited for up to this long before it
         float FirstHitPct = 75.0f;      // the pull's first raid damage window is met without an external by a member at this health or more
         float FullHealPct = 40.0f;      // a heal to full is for a member at this health or less
@@ -307,7 +308,7 @@ namespace BotExternalPlan
     /// an external answers goes first. A need is left to what `WaitsFor` names, and to nobody while the only external would kill its caster (`Need::Why`). A deadly tank with its own wall
     /// ready waits `WallGraceMs` from the need's start. A healer holding an unfired tactic or group cooldown order is busy
     /// (`BotOrder::BusyForOtherKind`). An external kept for a raid damage window (`External::KeptForMs`) goes only to a member that falls within
-    /// `LateMs`, or to a tank asked for at `AskedOwnPct` or less. The healer the pull plan assigned (`Need::Planned`) ranks before every other candidate.
+    /// `KeptLateMs`, or to a tank asked for at `AskedOwnPct` or less. The healer the pull plan assigned (`Need::Planned`) ranks before every other candidate.
     /// \a needs receives the needs with their no-candidate mark.
     std::vector<Order> PlanExternals(Snapshot const& snapshot, Lane const& lane, Config const& config, std::vector<Need>& needs);
 }

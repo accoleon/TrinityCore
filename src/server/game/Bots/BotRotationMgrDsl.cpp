@@ -1110,6 +1110,14 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 noteBlocked("lands_in_reach", castId, rule.Line);
                 continue;
             }
+            // Nor one out of the healer's reach, into water, or at a creature that walks to the tank by itself.
+            if (!orderedCast && !bot->IsWithinMeleeRange(castTarget))
+                if (BotAI const* const lander = dynamic_cast<BotAI const*>(bot->GetAI()))
+                    if (char const* const refused = lander->RefusedLanding(landX, landY, castTarget->GetPositionZ(), castTarget, false))
+                    {
+                        noteGate("landing", refused, 79, castId, gateSpell, rule.Line, castTarget);
+                        continue;
+                    }
             // Nor one that lands inside the area a creature's running cast is about to hit.
             if (!bot->IsWithinMeleeRange(castTarget) && BotHazard::LandsInCastArea(bot, landX, landY))
             {

@@ -468,6 +468,8 @@ public:
     /// bot was teleported.
     bool RegroupUnstick(Player* anchor, uint32 heldMs, char const* hold);
 
+    /// Why a gap closer of the bot that lands at the point is not pressed (`BotGapCloser::Refuses`); \a chased: the creature it goes for.
+    char const* RefusedLanding(float landX, float landY, float landZ, Unit const* chased, bool escapes) const;
 private:
     std::unique_ptr<BotFightMgr::Fight> _fight;
     std::unique_ptr<BotRotationState> _rotationState;
@@ -596,6 +598,11 @@ private:
     /// and stands there; the caller steers (`BotSteer::MoveTo`, whose wider search walks the long way) instead. Tested at
     /// most every 2 s per target.
     bool ChaseFallsShort(Unit* target);
+    /// Whether a unit of the bot's size swims at the point.
+    bool Swims(float x, float y, float z) const;
+    /// Notes the last dry place of a dungeon the bot stood at; a bot in water that no walk leads out of swims back to it.
+    void NoteDryPlace();
+    bool SwimBack();
 
     /// Which player the bot walks behind, or nullptr when there is none. The
     /// group's leader when it is a real player, else the party's first real
@@ -1794,6 +1801,7 @@ private:
     /// `ChaseFallsShort`'s last answer, its target and the next test's time; whether its row was written.
     ObjectGuid _chaseShortTarget;
     uint32 _chaseShortTestMs = 0;
+    WorldLocation _dryPlace;            // `NoteDryPlace`
     bool _chaseShort = false;
     bool _chaseShortLogged = false;
     /// The chase the melee branch last installed (compared by identity: a chase another

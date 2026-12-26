@@ -551,8 +551,8 @@ TEST_CASE("Raid damage windows: the pull's first one and a kept external", "[Bot
     CHECK(kept.Tick(snapshot).empty());
     CHECK(kept.Needs[0].Why == Wait::Kept);
     CHECK_FALSE(kept.Needs[0].NoCandidate);
-    // a member that falls now gets it, and so does the member it is planned for
-    snapshot.Members[0].CrossMs = Now + 900;
+    // a member that falls within a cast of the caster's own gets it, and so does the member it is planned for
+    snapshot.Members[0].CrossMs = Now + 2400;
     CHECK(Fight().Tick(snapshot).size() == 1);
     snapshot.Members[0].CrossMs = Now + 5800;
     snapshot.Members[0].Deadly = false;

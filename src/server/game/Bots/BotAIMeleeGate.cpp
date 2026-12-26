@@ -18,6 +18,7 @@
 #include "BotAIInternal.h"
 #include "BotCrossOrders.h"
 #include "BotFloor.h"
+#include "BotGapCloser.h"
 #include "BotHealerReach.h"
 #include "BotPatrolOrders.h"
 #include "BotPullApproachOrders.h"
@@ -588,6 +589,34 @@ void BotAI::MeleeReachFallback(Unit* target, float& wantAngle, float& wantTolera
         wantAngle = spots[pick].Angle;
         wantTolerance = spots[pick].Tolerance;
     }
+}
+
+bool BotAI::Swims(float x, float y, float z) const
+{
+    return (me->GetMap()->GetLiquidStatus(me->GetPhaseShift(), x, y, z, { }, nullptr, me->GetCollisionHeight()) & MAP_LIQUID_STATUS_SWIMMING) != 0;
+}
+
+void BotAI::NoteDryPlace()
+{
+    if (me->GetMap()->IsDungeon() && me->IsAlive() && !me->IsInWater() && !me->IsFalling() && !me->HasUnitState(UNIT_STATE_JUMPING))
+        _dryPlace = me->GetWorldLocation();
+}
+
+bool BotAI::SwimBack()
+{
+    if (!me->IsInWater() || !me->GetMap()->IsDungeon() || _dryPlace.GetMapId() != me->GetMapId())
+        return false;
+    LiquidData water;
+    if (!me->GetMap()->GetLiquidStatus(me->GetPhaseShift(), me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), { }, &water, me->GetCollisionHeight()))
+        return false;
+    float const placeYd = me->GetExactDist2d(_dryPlace);
+    if (!BotGapCloser::SwimsBack(true, placeYd, _dryPlace.GetPositionZ(), water.level))
+        return false;
+    BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "swim_back").Real("place_yd", placeYd)
+        .Real("rise_yd", _dryPlace.GetPositionZ() - me->GetPositionZ()).Real("over_water_yd", _dryPlace.GetPositionZ() - water.level).Emit();
+    BotSteer::Forget(me->GetGUID());
+    me->GetMotionMaster()->MovePoint(0, _dryPlace, false);
+    return true;
 }
 
 bool BotAI::ChaseFallsShort(Unit* target)
@@ -1420,7 +1449,9 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
                 // A chase whose navmesh path ends short of the target (a tank on a ledge over its enemy, the corridor down longer than the
                 // 74-polygon search) is steered along the wider search's way instead.
                 bool const steered = !MayMove(MoveOwner::Assist, "posture_chase") || BotSteer::SteerBeyondHorizon(me, target, "chase");
-                if (!steered && !inReach && ChaseFallsShort(target))
+                if (!steered && !inReach && ChaseFallsShort(target) && SwimBack())
+                    _meleeChaseGenerator = nullptr;
+                else if (!steered && !inReach && ChaseFallsShort(target))
                     BotSteer::MoveTo(me, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), "chase_short", nullptr, 5.0f);
                 else if (!steered)
                 {
