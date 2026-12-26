@@ -305,6 +305,10 @@ void BotRotationMgr::PlanDispelOrders(BotInstanceController& controller, Map* ma
                         own.push_back({ tick.Amount, tick.FirstMs, uint32(tick.PeriodMs), tick.Ticks, tick.LastShare, tick.LastMs, 0, tick.Taken });
                 application.LossPct = BotAuraLoss::Loss(own) * 100.0f / maxHealth;
                 application.LeftPct = player->GetHealthPct() - application.LossPct;
+                std::vector<BotAuraLoss::Ticks> unserved = own;
+                for (BotAuraLoss::Ticks& tick : unserved)
+                    tick.RemovedMs = config.RecoveryMs;
+                application.UnservedLossPct = BotAuraLoss::Loss(unserved) * 100.0f / maxHealth;
                 application.BurstMs = burstMs;
                 application.StruckMs = BotDispelPlan::StruckLeftMs(struck, application.Bearer);
                 application.Fronts = std::ranges::count_if(player->getAttackers(), [](Unit const* unit) { return unit->IsAlive() && unit->IsCreature(); })
@@ -429,6 +433,7 @@ void BotRotationMgr::PlanDispelOrders(BotInstanceController& controller, Map* ma
 
     board.Sweep(snapshot, config);
     std::vector<BotDispelPlan::Need> needs = BotDispelPlan::FindNeeds(snapshot, board, config);
+    board.Yield(snapshot, needs, config);
     std::vector<BotDispelPlan::Order> orders = BotDispelPlan::PlanDispels(snapshot, board, config, needs);
     BotDispelPlan::ProjectRemovals(snapshot, board, config, orders, needs);
     board.Cross(BotDispelPlan::PlanCrossings(snapshot, board, config, orders, needs));

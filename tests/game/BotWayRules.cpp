@@ -403,6 +403,17 @@ TEST_CASE("Way: a member with no way round a creature on no pull passes it at th
     CHECK(narrow[1].Radius == planned.Radius);
 }
 
+TEST_CASE("Way: the puller's charge minds a creature it does not pull", "[botway]")
+{
+    CHECK(MindsLeap(true, false));
+    CHECK_FALSE(MindsLeap(true, true));
+    // Another member opens nothing: it minds the pull's own creatures too.
+    CHECK(MindsLeap(false, true));
+    CHECK(MindsLeap(false, false));
+    // It lands 8 yd from a patrol that stands at the end of its walk.
+    CHECK(FirstMeeting({ { 0.0f, 0.0f, 0.0f }, { 20.0f, 0.0f, 0.0f } }, 21.0f, { Standing(1, 28.0f, 0.0f, 16.5f) }, Always).Body == 0);
+}
+
 TEST_CASE("Way: the tank's walk between two of its points, either way", "[botway]")
 {
     std::vector<std::array<float, 3>> const walked{ { 0.0f, 0.0f, 0.0f }, { 10.0f, 0.0f, 0.0f }, { 10.0f, 10.0f, 0.0f }, { 20.0f, 10.0f, 0.0f } };

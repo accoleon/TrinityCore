@@ -1877,6 +1877,8 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
         uint32 pullsDoneLine = 0;
         std::vector<uint64> used;
         uint32 usedLine = 0;
+        std::vector<uint64> dead;
+        uint32 deadLine = 0;
         std::vector<BotStageAction::CooldownLeft> cooldowns;
         uint32 cooldownLine = 0;
         int32 worldStateId = 0;
@@ -1931,6 +1933,21 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
                     pullsDone = *number;
                     pullsDoneLine = prop.No;
                 }
+                continue;
+            }
+            // `dead <spawn id> ...`: creature spawns of no pull that are dead by the time `pulls_done` is reached (a pack the route walks past).
+            if (prop.Key == "dead" && prop.Nested.empty())
+            {
+                if (deadLine)
+                    c.Error(prop.No, "`dead` is given twice");
+                deadLine = prop.No;
+                for (std::string const& part : Words(prop.Rest))
+                    if (Optional<uint64> const spawnId = Trinity::StringTo<uint64>(part))
+                        dead.push_back(*spawnId);
+                    else
+                        c.Error(prop.No, Trinity::StringFormat("`dead`: '{}' is no spawn id", part));
+                if (dead.empty())
+                    c.Error(prop.No, "usage: dead <creature spawn id> ...");
                 continue;
             }
             // `used <spawn id> ...`: creature spawns the group has clicked by the time `pulls_done` is reached.
@@ -2062,7 +2079,7 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
             }
             if (prop.Key != "finder" || !prop.Nested.empty())
             {
-                c.Error(prop.No, Trinity::StringFormat("a {} block takes only `finder [<dungeonId>]`, `instance <mapId> <difficulty>`, `travel <mapId> <difficulty>`, `cleared <ids>`, `worldstate <id> <value>`, `keystone_route <name>`, `pulls_done <n>`, `used <ids>`, `cooldown <Name> <spell> <seconds>` and `camera <Name> [self|manual]`", block->Kind));
+                c.Error(prop.No, Trinity::StringFormat("a {} block takes only `finder [<dungeonId>]`, `instance <mapId> <difficulty>`, `travel <mapId> <difficulty>`, `cleared <ids>`, `worldstate <id> <value>`, `keystone_route <name>`, `pulls_done <n>`, `used <ids>`, `dead <ids>`, `cooldown <Name> <spell> <seconds>` and `camera <Name> [self|manual]`", block->Kind));
                 continue;
             }
             if (finder)
@@ -2102,6 +2119,8 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
             c.Error(block->No, "`travel` walks the group in from outside: it takes no `cleared` or `worldstate`");
         if (usedLine && !pullsDone)
             c.Error(usedLine, "`used` needs `pulls_done` in the same block");
+        if (deadLine && !pullsDone)
+            c.Error(deadLine, "`dead` needs `pulls_done` in the same block");
         if (cooldownLine && !pullsDone)
             c.Error(cooldownLine, "`cooldown` needs `pulls_done` in the same block");
         for (BotStageAction::CooldownLeft const& left : cooldowns)
@@ -2154,6 +2173,7 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
         a.KeystoneRoute = keystoneRoute;
         a.PullsDone = pullsDone;
         a.Used = used;
+        a.Dead = dead;
         a.Cooldowns = cooldowns;
         a.CameraName = camera;
         a.CameraSelf = cameraSelf;
@@ -2175,6 +2195,12 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
         {
             a.Text += " used";
             for (uint64 const spawnId : used)
+                a.Text += " " + std::to_string(spawnId);
+        }
+        if (!dead.empty())
+        {
+            a.Text += " dead";
+            for (uint64 const spawnId : dead)
                 a.Text += " " + std::to_string(spawnId);
         }
         if (!cleared.empty())

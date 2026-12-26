@@ -52,7 +52,7 @@ public:
     /// one sent to a gate's spawn by itself: its way is not to the tank.
     static bool InPocket(Player* bot);
     /// The creature nobody has pulled that a straight move of \a bot (a leap, a charge) to (\a x, \a y, \a z) would wake, null
-    /// for none, for the puller and outside a keystone run.
+    /// for none and outside a keystone run. The puller's leap onto the pull it opens wakes none (`BotWayRules::MindsLeap`).
     static Creature* Wakes(Player* bot, float x, float y, float z);
     /// Adds to \a disks the reach of every creature nobody has pulled that stands near \a bot (`BotGroundWalk::KeepsOut`), for a way round lasting
     /// ground to (\a x, \a y): one that leads through such a reach ends in this lane's hold. Nothing for the puller and outside a keystone run.

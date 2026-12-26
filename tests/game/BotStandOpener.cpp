@@ -134,6 +134,19 @@ TEST_CASE("Stand opener: a heavy hitter on the tank is the tank's to strike firs
     CHECK_FALSE(LeavesToTank(true, 0.0f, 0.2f, 0));
 }
 
+TEST_CASE("Stand opener: area damage waits for the pack that runs at the tank", "[botstandopener]")
+{
+    using namespace BotStandOpener;
+    // Three creatures, a fifth of the member's health each: none is heavy, together they kill.
+    CHECK_FALSE(LeavesToTank(true, 0.0f, 0.2f, 0));
+    CHECK(AreaWaits(0.6f, 0));
+    CHECK(AreaWaits(0.6f, ARRIVAL_WAIT_MS - 1));
+    // The tank does not strike them: the wait ends.
+    CHECK_FALSE(AreaWaits(0.6f, ARRIVAL_WAIT_MS));
+    // One of them alone is struck at once.
+    CHECK_FALSE(AreaWaits(0.2f, 0));
+}
+
 TEST_CASE("Stand opener: a hit of a worn effect does not hold a pack creature, any threat holds a boss", "[botstandopener]")
 {
     using BotStandOpener::HoldsByStrike;

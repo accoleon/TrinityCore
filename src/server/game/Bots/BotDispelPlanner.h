@@ -22,6 +22,7 @@
 #include "BotOrderBoard.h"
 #include "Define.h"
 #include "ObjectGuid.h"
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -50,7 +51,8 @@
 /// bearers that cannot help themselves, and a light aura never takes the own cure.
 ///
 /// The needs are served by the auras whose own ticks kill the bearer unless it is healed, then by stacks that lower maximum health (`EXPOSED_STACKS` more on an exposed bearer, which also goes first of the single ones; of two alike the one that carries the pack), then the bearers whose auras' own damage takes `HeavyLossPct` or more
-/// until they end, the one it leaves the least health first, then by age. A bearer whose own cure is ready (`Application::SelfCure`)
+/// until they end, the one with the least health left once a cure spent on another is back (`Need::UnservedPct`) first, then by age. An order
+/// not yet cast gives way to a much graver need that came up after it (`Lane::Yield`). A bearer whose own cure is ready (`Application::SelfCure`)
 /// is left to it for `SelfCureMs`. `ProjectRemovals` gives each need the time the plan expects it gone; a need with none runs
 /// its full time, and the bearer's defensive rows count that loss (`BotAuraLoss.h`). A bearer that still collects the aura
 /// (`Application::Gathers`) gets no single cure before it is done: one cure takes every stack. It counts for a group cure.
@@ -204,6 +206,7 @@ namespace BotDispelPlan
         float LoweredPct = 0.0f;        // ... by this much, all stacks, %
         float LossPct = 0.0f;           // what its ticks take until it ends, % of the bearer's maximum health
         float LeftPct = 100.0f;         // the bearer's health now less that loss
+        std::optional<float> UnservedLossPct;   // what its ticks take while a cure spent on another bearer recovers (`Config::RecoveryMs`); unset: `LossPct`
         float HitRisk = 0.0f;           // what the aura costs the bearer at the hits known to come (`BotSoakPlan::CarryRisk`)
         bool Gathers = false;           // the bearer still collects more of it (`BotSoakPlan::Lane::Gathers`), healthy enough to bear them
         uint32 OpenMs = 0;              // circles that leave more of it on the party stand or fall untouched this long, and the bearer is healthy enough to wait
@@ -240,6 +243,7 @@ namespace BotDispelPlan
         uint32 KeepMs = 60000;          // a closed record stays this long
         float DealerLoweredPct = 25.0f; // a lowered maximum health below this is no work for a damage dealer or a tank
         float HeavyLossPct = 20.0f;     // a need whose aura takes this much until it ends goes before the lighter ones
+        uint32 RecoveryMs = 8000;       // a healer's cure is back this long after its cast: a bearer it passes over loses this much of its aura's ticks
         float SelfCureLossPct = 60.0f;  // the loss the bearer's own cure is spent on (the `aura_loss_pct` of its row)
         uint32 SelfCureMs = 600;        // ... and how long it has for it; within `GraceMs`, so the rows' own walk waits too
         uint32 LandMs = 700;            // an order's expected time from the plan to the aura's end
@@ -268,6 +272,7 @@ namespace BotDispelPlan
         float LoweredPct = 0.0f;        // `Application::LoweredPct`
         float LossPct = 0.0f;           // `Application::LossPct`
         float LeftPct = 100.0f;
+        float UnservedPct = 100.0f;     // the bearer's health once a cure spent on another bearer is back (`Application::UnservedLossPct`)
         float HitRisk = 0.0f;
         bool SelfCure = false;          // the bearer's own cure is ready and the loss is worth it
         bool Exposed = false;           // `Application::Exposed`
@@ -352,6 +357,9 @@ namespace BotDispelPlan
 
         /// The controller's sweep: ack timeouts, bots gone or dead, needs gone, fired orders with no outcome.
         void Sweep(Snapshot const& snapshot, Config const& config);
+        /// An order the healer has not cast yet ends when a graver need came up after it: one that goes before it, that kills its bearer and leaves
+        /// it `HeavyLossPct` less health than the order's bearer has while the cure recovers, and that no other healer can answer now.
+        void Yield(Snapshot const& snapshot, std::vector<Need> const& needs, Config const& config);
         /// Adds the planner's new orders (ids and the issue time are given here) and keeps the needs it planned.
         void Commit(Snapshot const& snapshot, std::vector<Order> orders, std::vector<Need> needs);
 

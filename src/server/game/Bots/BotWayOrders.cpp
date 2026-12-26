@@ -999,13 +999,33 @@ bool BotWayOrders::Owns(Player* bot)
     return true;
 }
 
+namespace
+{
+    /// The keystone run \a bot is a member of.
+    BotRunRef KeyRunOf(Player* bot)
+    {
+        if (!bot || !bot->IsInWorld() || !bot->GetMap()->IsDungeon())
+            return {};
+        BotRunRef entry = BotRunRef::OfBot(bot->GetGUID());
+        if (!entry.Member() || !entry || entry->MapId != bot->GetMapId() || !entry->PullRoute.KeyLevel)
+            return {};
+        return entry;
+    }
+}
+
 Creature* BotWayOrders::Wakes(Player* bot, float x, float y, float z)
 {
-    BotRunRef const entry = RunFor(bot);
-    if (!entry || entry->Tank == bot->GetGUID())
+    BotRunRef const entry = KeyRunOf(bot);
+    if (!entry || entry->Wipe || entry->Ending || entry->Tank.IsEmpty())
         return nullptr;
     uint32 const now = getMSTime();
-    std::vector<Body> const& bodies = Bodies(bot, *entry, now);
+    std::vector<Body> bodies = Bodies(bot, *entry, now);
+    bool const puller = entry->Tank == bot->GetGUID();
+    std::erase_if(bodies, [&](Body const& body)
+    {
+        Creature const* const creature = CreatureOf(bot, body.Id);
+        return !creature || !BotWayRules::MindsLeap(puller, std::find(entry->Pack.begin(), entry->Pack.end(), creature->GetGUID()) != entry->Pack.end());
+    });
     Member const none;
     // A leap or a charge covers the way faster than a run.
     Meeting const meeting = BotWayRules::FirstMeeting({ { bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ() }, { x, y, z } },
@@ -1031,17 +1051,6 @@ void BotWayOrders::AddStandingReach(Player* bot, float x, float y, std::vector<B
 
 namespace
 {
-    /// The keystone run \a bot is a member of.
-    BotRunRef KeyRunOf(Player* bot)
-    {
-        if (!bot || !bot->IsInWorld() || !bot->GetMap()->IsDungeon())
-            return {};
-        BotRunRef entry = BotRunRef::OfBot(bot->GetGUID());
-        if (!entry.Member() || !entry || entry->MapId != bot->GetMapId() || !entry->PullRoute.KeyLevel)
-            return {};
-        return entry;
-    }
-
     /// The bot that owns \a summon, null for any other creature.
     Player* BotOwnerOf(Unit* summon)
     {

@@ -311,6 +311,10 @@ namespace BotWayRules
         return yd;
     }
 
+    /// Whether a leap or a charge minds a creature that waits out of combat: a member minds every one, the \a puller all but those of the pull it
+    /// opens (\a inPack). A charge at a creature that runs in from its draw lands where that one is, beside whatever stands there.
+    constexpr bool MindsLeap(bool puller, bool inPack) { return !puller || !inPack; }
+
     /// The first meeting within `LOOK_YD` of the walk \a way at \a speed with one of \a bodies, each radius less \a lessYd. \a counts is asked of
     /// each place found (the creature sees the member there, it is still out of combat). \a lookYd: how far along the walk is tested.
     template <typename Counts>

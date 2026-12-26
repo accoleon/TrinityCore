@@ -735,6 +735,98 @@ TEST_CASE("Dispel planner: the member an aura leaves the least health is cured f
     CHECK(NeedOf(needs, Dps).RemovedMs == 0);
 }
 
+TEST_CASE("Dispel planner: of two bearers the one worse off while the cure recovers goes first", "[botdispel]")
+{
+    // The aura of the healthier one runs longer, past the time the cure is back.
+    Fixture fixture;
+    BotDispelPlan::Snapshot snapshot = Torments();
+    snapshot.Applications.resize(2);
+    auto const carries = [](BotDispelPlan::Application& application, float health, float loss, float unserved)
+    {
+        application.LossPct = loss;
+        application.LeftPct = health - loss;
+        application.UnservedLossPct = unserved;
+    };
+    carries(snapshot.Applications[0], 70.0f, 136.0f, 136.0f);
+    carries(snapshot.Applications[1], 92.0f, 170.0f, 136.0f);
+    std::vector<BotOrder::Order> const orders = Plan(fixture, snapshot);
+    REQUIRE(orders.size() == 1);
+    CHECK(orders[0].Target == Dps);
+}
+
+TEST_CASE("Dispel planner: a cure not yet cast goes to a much graver bearer that came up after its order", "[botdispel]")
+{
+    BotDispelPlan::Config const config;
+    // A bearer whose aura ends in 3 s, then the healer itself for the aura's whole time.
+    BotDispelPlan::Snapshot snapshot = Torments();
+    snapshot.Applications.resize(1);
+    snapshot.Applications[0].LossPct = 90.0f;
+    snapshot.Applications[0].LeftPct = -9.0f;
+    BotDispelPlan::Application own = Rend(HealerA);
+    own.LossPct = 226.0f;
+    own.LeftPct = -149.0f;
+    own.UnservedLossPct = 180.0f;
+    auto const plan = [&](Fixture& fixture, uint32 nowMs)
+    {
+        snapshot.NowMs = nowMs;
+        fixture.Lane.Yield(snapshot, BotDispelPlan::FindNeeds(snapshot, fixture.Lane, config), config);
+        return Plan(fixture, snapshot);
+    };
+    auto const ordered = [&](Fixture& fixture)
+    {
+        std::vector<BotOrder::Order> const orders = plan(fixture, Now);
+        REQUIRE(orders.size() == 1);
+        REQUIRE(orders[0].Target == Dps);
+        uint64 const id = Only(fixture).Id;
+        fixture.Orders.Ack(id, BotOrder::Reason::None, Now + 50);
+        return id;
+    };
+    SECTION("accepted, not cast")
+    {
+        Fixture fixture;
+        uint64 const id = ordered(fixture);
+        snapshot.Applications.push_back(own);
+        std::vector<BotOrder::Order> const orders = plan(fixture, Now + 200);
+        CHECK(fixture.Lane.Find(id)->State == BotOrder::OrderState::Cancelled);
+        REQUIRE(orders.size() == 1);
+        CHECK(orders[0].Target == HealerA);
+        // It is not taken back.
+        CHECK(plan(fixture, Now + 300).empty());
+    }
+    SECTION("a bearer little worse off, or one the aura does not kill, waits")
+    {
+        Fixture fixture;
+        uint64 const id = ordered(fixture);
+        own.LossPct = 100.0f;
+        own.LeftPct = -20.0f;
+        own.UnservedLossPct.reset();
+        snapshot.Applications.push_back(own);
+        CHECK(plan(fixture, Now + 200).empty());
+        CHECK(fixture.Lane.Find(id)->State == BotOrder::OrderState::Accepted);
+    }
+    SECTION("cast already")
+    {
+        Fixture fixture;
+        uint64 const id = ordered(fixture);
+        fixture.Lane.Fire(HealerA, "healera", Raid, Dps, "dps", NaturesCure, Now + 100);
+        snapshot.Applications.push_back(own);
+        CHECK(plan(fixture, Now + 200).empty());
+        CHECK(fixture.Lane.Find(id)->State == BotOrder::OrderState::Fired);
+    }
+    SECTION("another healer is free for it")
+    {
+        Fixture fixture;
+        uint64 const id = ordered(fixture);
+        snapshot.Members.push_back(MemberOf(HealerB, "healerb", 1));
+        snapshot.Agents.push_back(Healer(HealerB, "healerb", 1, Purify, MagicOnly, { HealerA, Dps }));
+        snapshot.Applications.push_back(own);
+        std::vector<BotOrder::Order> const orders = plan(fixture, Now + 200);
+        CHECK(fixture.Lane.Find(id)->State == BotOrder::OrderState::Accepted);
+        REQUIRE(orders.size() == 1);
+        CHECK(orders[0].Bot == HealerB);
+    }
+}
+
 TEST_CASE("Dispel planner: a late order, or one asked again after it failed, is not counted on", "[botdispel]")
 {
     BotDispelPlan::Config const config;

@@ -1,0 +1,14 @@
+== qt
+blood +20 put 83 ticks median 1 p90 2 loss median 20% p90 37% max 83% over 75%: 3.6% {'tank': 0, 'healer': 24, 'dps': 59} secs beside another 0.1927710843373494
+== rh
+blood +21 put 101 ticks median 1 p90 3 loss median 22% p90 57% max 155% over 75%: 6.9% {'tank': 1, 'healer': 32, 'dps': 68} secs beside another 0.1485148514851485
+== rn
+log-23320902 +20 put 110 ticks median 1.0 p90 8 loss median 26% p90 150% max 205% over 75%: 28.2% {'tank': 0, 'healer': 31, 'dps': 79} secs beside another 0.22727272727272727
+log-24460440 +20 put 64 ticks median 1.0 p90 6 loss median 23% p90 75% max 251% over 75%: 10.9% {'tank': 0, 'healer': 15, 'dps': 49} secs beside another 0.171875
+log-23351536 +20 put 27 ticks median 1 p90 2 loss median 20% p90 37% max 144% over 75%: 3.7% {'tank': 0, 'healer': 7, 'dps': 20} secs beside another 0.14814814814814814
+== rz
+blood +20 put 61 ticks median 1 p90 3 loss median 20% p90 43% max 136% over 75%: 3.3% {'tank': 0, 'healer': 18, 'dps': 43} secs beside another 0.21311475409836064
+blood +21 put 35 ticks median 1 p90 2 loss median 20% p90 33% max 40% over 75%: 0.0% {'tank': 0, 'healer': 9, 'dps': 26} secs beside another 0.11428571428571428
+log-23320902 +20 put 97 ticks median 1 p90 9 loss median 28% p90 144% max 222% over 75%: 26.8% {'tank': 0, 'healer': 28, 'dps': 69} secs beside another 0.20618556701030927
+== log
+log put 36 ticks median 2.0 p90 7 loss median 48% p90 139% max 252% over 75%: 19.4% {'tank': 0, 'healer': 8, 'dps': 28} secs beside another 0.2222222222222222

@@ -457,6 +457,7 @@ namespace BotDispelPlan
             need.LoweredPct = application.LoweredPct;
             need.LossPct = application.LossPct;
             need.LeftPct = application.LeftPct;
+            need.UnservedPct = application.LeftPct + application.LossPct - application.UnservedLossPct.value_or(application.LossPct);
             need.HitRisk = application.HitRisk;
             need.Exposed = application.Exposed || application.Fronts;
             need.Fronts = application.Fronts;
@@ -478,7 +479,8 @@ namespace BotDispelPlan
     namespace
     {
         /// The needs in the order they are served: the deadly ones; the bearers whose maximum health two or more stacks lower, the most stacks first;
-        /// the auras that take `HeavyLossPct` or more, the bearer left with the least first; one stack on an exposed bearer; the need open longest.
+        /// the auras that take `HeavyLossPct` or more, the bearer with the least health left once a cure spent on
+        /// another is back first; one stack on an exposed bearer; the need open longest.
         /// Of two bearers alike whose maximum health is lowered the one that carries the pack goes first.
         std::vector<Need*> InOrder(std::vector<Need>& needs, Config const& config)
         {
@@ -502,8 +504,8 @@ namespace BotDispelPlan
                 bool const heavyA = a->LossPct >= config.HeavyLossPct, heavyB = b->LossPct >= config.HeavyLossPct;
                 if (heavyA != heavyB)
                     return heavyA;
-                if (heavyA && a->LeftPct != b->LeftPct)
-                    return a->LeftPct < b->LeftPct;
+                if (heavyA && a->UnservedPct != b->UnservedPct)
+                    return a->UnservedPct < b->UnservedPct;
                 if (bool const exposedA = a->HealthStacks && a->Exposed, exposedB = b->HealthStacks && b->Exposed; exposedA != exposedB)
                     return exposedA;
                 if (bool const frontsA = a->HealthStacks && a->Fronts, frontsB = b->HealthStacks && b->Fronts; frontsA != frontsB)
@@ -555,6 +557,42 @@ namespace BotDispelPlan
         bool LeftToSelf(Need const& need, uint32 now, Config const& config)
         {
             return need.SelfCure && Diff(now, need.SinceMs) < int64(config.SelfCureMs);
+        }
+    }
+
+    void Lane::Yield(Snapshot const& snapshot, std::vector<Need> const& needs, Config const& config)
+    {
+        uint32 const now = snapshot.NowMs;
+        std::vector<Need> sorted = needs;
+        std::vector<Need*> const ordered = InOrder(sorted, config);
+        for (Order& order : _board.Of(OrderKind::Dispel))
+        {
+            if (order.Why == Reason::Own || !IsUnfired(order.State) || order.Dispel.OutcomeSeen || FindGroupCure(order.Spell))
+                continue;
+            Agent const* const agent = snapshot.FindAgent(order.Bot);
+            auto const served = std::find_if(ordered.begin(), ordered.end(), [&](Need const* need)
+                { return SameApplication(order, need->Bearer, need->Aura, need->Caster); });
+            if (!agent || !agent->Healer || served == ordered.end())
+                continue;
+            auto const answers = [&](Agent const& healer, Need const& need)
+            {
+                return healer.Healer && healer.Party == need.Party && healer.Alive && healer.CanAct && SpellFor(healer, need.Type)
+                    && (healer.Bot == need.Bearer || DistanceTo(healer, need.Bearer) >= 0.0f);
+            };
+            bool const graver = std::any_of(ordered.begin(), served, [&](Need const* need)
+            {
+                return !need->Gathers && !need->WaitMs && !LeftToSelf(*need, now, config) && Deadly(*need, config)
+                    && need->UnservedPct + config.HeavyLossPct <= (*served)->UnservedPct && !OpenOrderOn(need->Bearer, now, config.OutcomeMs)
+                    && answers(*agent, *need)
+                    && std::none_of(snapshot.Agents.begin(), snapshot.Agents.end(), [&](Agent const& other)
+                {
+                    auto orders = Orders();
+                    return other.Bot != agent->Bot && answers(other, *need)
+                        && std::none_of(orders.begin(), orders.end(), [&](Order const& held) { return held.Bot == other.Bot && OpenOrder(held); });
+                });
+            });
+            if (graver)
+                _board.SetState(order, OrderState::Cancelled, Reason::OtherOrder, now);
         }
     }
 

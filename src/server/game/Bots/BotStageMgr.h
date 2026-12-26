@@ -118,6 +118,8 @@ struct BotStageAction
     uint32 PullsDone = 0;
     /// Group: `used <spawn id> ...` - with `pulls_done`: creature spawns the group has clicked by then (a gate's offerings), clicked once those pulls are dead.
     std::vector<uint64> Used;
+    /// Group: `dead <spawn id> ...` - with `pulls_done`: creature spawns of no pull up to it that are dead too, such as a pack the route walks past.
+    std::vector<uint64> Dead;
     /// Group: `cooldown <Name> <spell id> <seconds>` - with `pulls_done`: a spell of a member that comes ready only this long after the placement,
     /// which makes every other one ready.
     struct CooldownLeft
@@ -229,6 +231,8 @@ public:
     /// the party stands ready where one of the last pull's creatures stood, the one farthest from what still waits, and the guided run goes on
     /// at the next boss's order.
     bool StageAfterPull(class Player* leader, uint32 pull, std::string& reply) const;
+    /// The creature spawn \a spawnId of \a leader's map is dead. False when the map has no such creature.
+    static bool KillSpawn(Player* leader, uint64 spawnId, std::string& reply);
     /// \a leader has clicked the creature spawn \a spawnId, which its script then takes as used. False when it takes no click.
     static bool ClickSpawn(class Player* leader, uint64 spawnId, std::string& reply);
 

@@ -1575,6 +1575,8 @@ bool BotStageMgr::StepClear(Lane& lane, BotStageAction const& action, uint32 /*t
             ok = StageAfterPull(leader, a.PullsDone, pulls);
             placed += (placed.empty() ? "" : "; ") + pulls;
         }
+        for (uint64 const spawnId : a.Dead)
+            ok = ok && KillSpawn(leader, spawnId, placed);
         for (uint64 const spawnId : a.Used)
             ok = ok && ClickSpawn(leader, spawnId, placed);
         for (BotStageAction::CooldownLeft const& left : a.Cooldowns)
@@ -2580,6 +2582,25 @@ bool BotStageMgr::StageAfterBoss(Player* leader, uint32 encounter, std::string& 
     reply += Trinity::StringFormat("; {} creature(s) of the route's pulls up to it killed; {} member(s) placed at {:.1f} {:.1f} {:.1f}, {} raised, cooldowns reset",
         killed, members.size(), lane.ClearX, lane.ClearY, lane.ClearZ, raised);
     return true;
+}
+
+bool BotStageMgr::KillSpawn(Player* leader, uint64 spawnId, std::string& reply)
+{
+    CreatureData const* const data = sObjectMgr->GetCreatureData(spawnId);
+    if (!data || data->mapId != leader->GetMapId())
+    {
+        reply += Trinity::StringFormat("; spawn {} is no creature of map {}", spawnId, leader->GetMapId());
+        return false;
+    }
+    leader->GetMap()->LoadGrid(data->spawnPoint.GetPositionX(), data->spawnPoint.GetPositionY());
+    Creature* const creature = leader->GetMap()->GetCreatureBySpawnId(spawnId);
+    if (creature && creature->IsAlive())
+    {
+        creature->SetTappedBy(leader);
+        Unit::Kill(leader, creature, false);
+    }
+    reply += Trinity::StringFormat("; spawn {} {}", spawnId, creature ? "dead" : "not there");
+    return creature != nullptr;
 }
 
 bool BotStageMgr::ClickSpawn(Player* leader, uint64 spawnId, std::string& reply)

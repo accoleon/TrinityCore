@@ -656,31 +656,48 @@ void BotDungeonMgr::NoteOpenHit(WorldObject* caster, Unit* victim, SpellInfo con
 
 namespace
 {
-    /// `BotStandOpener::LeavesToTank` for \a bot and a creature of the fight, a boss and a creature of an encounter in progress left out:
-    /// their own rules hold the damage dealers.
+    /// The tank's threat on \a creature, percent of the creature's maximum health.
+    float TankThreatPct(Creature* creature, Player const* tank)
+    {
+        return 100.0f * creature->GetThreatManager().GetThreat(tank) / float(std::max<uint64>(creature->GetMaxHealth(), 1));
+    }
+
+    /// The share of \a bot's health a blow of \a creature takes while it attacks the tank and the tank has not struck it; 0 for any other. A
+    /// boss and a creature of an encounter in progress are left out: their own rules hold the damage dealers.
+    float UnstruckBlowShare(Player* bot, Creature* creature, Player const* tank)
+    {
+        if (creature->GetVictim() != tank || !creature->CanHaveThreatList() || BotDungeonDetail::IsEncounterBoss(creature)
+            || BotStandOpener::Struck(TankThreatPct(creature, tank)))
+            return 0.0f;
+        if (InstanceScript const* const script = creature->GetInstanceScript(); script && script->IsEncounterInProgress())
+            return 0.0f;
+        float reachYd = 0.0f;
+        return BotRotationMgr::BlowOf(creature, bot, reachYd) / float(std::max<uint64>(bot->GetHealth(), 1));
+    }
+
+    /// Since when a member leaves \a creature to the tank's first strike; \a fresh: from now on.
+    uint32 LeftSince(BotInstanceController::Run& run, Creature const* creature, uint32 now, bool& fresh)
+    {
+        // A creature that went home and is fought again is left to the tank anew.
+        constexpr uint32 FOUGHT_AGAIN_MS = 60000;
+        auto const [since, added] = run.Gates.LeftToTankMs.try_emplace(creature->GetGUID(), now);
+        fresh = added || getMSTimeDiff(since->second, now) > FOUGHT_AGAIN_MS;
+        if (fresh)
+            since->second = now;
+        return since->second;
+    }
+
+    /// `BotStandOpener::LeavesToTank` for \a bot and a creature of the fight.
     bool LeavesToTank(BotInstanceController::Run& run, Player* bot, Creature* creature, Player const* tank)
     {
-        if (creature->GetVictim() != tank || !creature->CanHaveThreatList() || BotDungeonDetail::IsEncounterBoss(creature))
-            return false;
-        float const threatPct = 100.0f * creature->GetThreatManager().GetThreat(tank) / float(std::max<uint64>(creature->GetMaxHealth(), 1));
-        if (BotStandOpener::Struck(threatPct))
-            return false;
-        if (InstanceScript const* const script = creature->GetInstanceScript(); script && script->IsEncounterInProgress())
-            return false;
-        float reachYd = 0.0f;
-        float const share = BotRotationMgr::BlowOf(creature, bot, reachYd) / float(std::max<uint64>(bot->GetHealth(), 1));
+        float const share = UnstruckBlowShare(bot, creature, tank);
         if (share < BotStandOpener::HEAVY_BLOW_SHARE)
             return false;
         uint32 const now = getMSTime();
-        // A creature that went home and is fought again is left to the tank anew.
-        constexpr uint32 FOUGHT_AGAIN_MS = 60000;
-        auto [since, fresh] = run.Gates.LeftToTankMs.try_emplace(creature->GetGUID(), now);
-        if (getMSTimeDiff(since->second, now) > FOUGHT_AGAIN_MS)
-        {
-            since->second = now;
-            fresh = true;
-        }
-        bool const leaves = BotStandOpener::LeavesToTank(true, threatPct, share, getMSTimeDiff(since->second, now));
+        bool fresh = false;
+        uint32 const since = LeftSince(run, creature, now, fresh);
+        float const threatPct = TankThreatPct(creature, tank);
+        bool const leaves = BotStandOpener::LeavesToTank(true, threatPct, share, getMSTimeDiff(since, now));
         if (fresh && leaves)
             BotEvent("Combat", "target", "left_to_tank").Bot(bot).Str("target", creature->GetName()).UInt("entry", creature->GetEntry())
                 .Str("target_guid", creature->GetGUID().ToString()).Real("blow_share", share).Real("tank_yd", tank->GetDistance(creature))
@@ -745,6 +762,9 @@ bool BotDungeonMgr::AreaOpenAllowed(Player* bot, float x, float y, float z, floa
     bool const leaves = bot != tank && std::strcmp(kind, "proc_area") != 0;
     Unit const* const victim = bot->GetVictim();
     Creature* hit = nullptr;
+    // The creatures of the fight the area would turn on the member together (`BotStandOpener::AreaWaits`).
+    std::vector<Creature*> unheld;
+    float unheldShare = 0.0f;
     for (Unit* unit : found)
     {
         Creature* const creature = unit->ToCreature();
@@ -773,7 +793,14 @@ bool BotDungeonMgr::AreaOpenAllowed(Player* bot, float x, float y, float z, floa
         }
         bool const fought = (packCounts && std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) != run.Pack.end()) || FightsParty(creature, group);
         if (fought && (!leaves || !LeavesToTank(run, bot, creature, tank)))
+        {
+            if (float const share = leaves && run.PullRoute.KeyLevel ? UnstruckBlowShare(bot, creature, tank) : 0.0f; share > 0.0f)
+            {
+                unheld.push_back(creature);
+                unheldShare += share;
+            }
             continue;
+        }
         // A keystone affix's caster is summoned into the party's fight, not a pack to pull.
         if (!fought && BotRotationMgr::IsAffixCaster(creature->GetEntry()))
             continue;
@@ -789,6 +816,18 @@ bool BotDungeonMgr::AreaOpenAllowed(Player* bot, float x, float y, float z, floa
             continue;
         hit = creature;
         break;
+    }
+    if (!hit && unheldShare >= BotStandOpener::HEAVY_BLOW_SHARE)
+    {
+        uint32 const now = getMSTime();
+        uint32 waitedMs = std::numeric_limits<uint32>::max();
+        for (Creature* const creature : unheld)
+        {
+            bool fresh = false;
+            waitedMs = std::min(waitedMs, getMSTimeDiff(LeftSince(run, creature, now, fresh), now));
+        }
+        if (BotStandOpener::AreaWaits(unheldShare, waitedMs))
+            hit = unheld.front();
     }
     // Ground that lasts lies there still as a patrol comes by: none within reach of the whole walk of one the party does not fight.
     if (!hit && LaysGround(sSpellMgr->GetSpellInfo(spellId, bot->GetMap()->GetDifficultyID())))

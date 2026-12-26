@@ -62,6 +62,11 @@ when in_combat and knows(192081) and (attackers >= 1 or enemies_within(8) >= 1) 
 # a stack).
 include _kits/soothe_enrage.dsl 2908
 
+# 5b. In the stand, before the short cooldowns: a creature no strike of the bear holds yet turns on the first member that damages it. Moonfire on
+#     one that runs in or stands off keeps Thrash for the moment the pack is in its reach.
+when in_combat and pull_gather != 1 and knows(77758) and unstruck_enemy(0, 8) and ready(77758) -> cast 77758
+when in_combat and pull_gather != 1 and knows(8921) and unstruck_enemy(8, 40) and ready(8921) -> cast 8921 unstruck_enemy(8, 40)
+
 # 6. Short cooldowns: Wild Guardian 1269658, Berserk 50334 / Incarnation 102558, Lunar Beam 204066, none of them on the gather walk.
 # While 1269616 is up the Incarnation button is Wild Guardian 1269658 (the core casts the override; it is never learned): used at once.
 when in_combat and knows(102558) and has_aura(1269616) and ready(102558) -> cast 102558

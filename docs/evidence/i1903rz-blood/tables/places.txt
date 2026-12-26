@@ -1,0 +1,24 @@
+qt.sqlite +20 0-60 s                               keys 8 | M a fight second median 4.171 (3.924 to 4.569) | fight seconds 46 | seconds 60 | damage M 195
+qt.sqlite +20 60-200 s                             keys 8 | M a fight second median 1.715 (1.427 to 2.294) | fight seconds 110 | seconds 140 | damage M 180
+qt.sqlite +20 to The Hoardmonger dead              keys 8 | M a fight second median 1.513 (1.471 to 1.615) | fight seconds 379 | seconds 427 | damage M 572
+qt.sqlite +20 Hoardmonger dead to Sentinel pull    keys 8 | M a fight second median 1.883 (1.752 to 2.166) | fight seconds 488 | seconds 555 | damage M 930
+qt.sqlite +20 Sentinel fight                       keys 8 | M a fight second median 1.203 (1.168 to 1.257) | fight seconds 197 | seconds 197 | damage M 239
+qt.sqlite 20 Effigy 17 stood median 7.9 p90 11.9 s
+rh.sqlite +21 0-60 s                               keys 8 | M a fight second median 4.036 (3.502 to 4.471) | fight seconds 46 | seconds 60 | damage M 189
+rh.sqlite +21 60-200 s                             keys 8 | M a fight second median 2.074 (1.678 to 2.452) | fight seconds 107 | seconds 140 | damage M 217
+rh.sqlite +21 to The Hoardmonger dead              keys 8 | M a fight second median 1.534 (1.330 to 1.681) | fight seconds 418 | seconds 477 | damage M 634
+rh.sqlite +21 Hoardmonger dead to Sentinel pull    keys 8 | M a fight second median 1.875 (1.104 to 2.008) | fight seconds 551 | seconds 627 | damage M 1033
+rh.sqlite +21 Sentinel fight                       keys 8 | M a fight second median 1.202 (1.047 to 1.294) | fight seconds 208 | seconds 208 | damage M 257
+rh.sqlite 21 Effigy 24 stood median 7.7 p90 19.7 s
+rz.sqlite +20 0-60 s                               keys 5 | M a fight second median 3.476 (2.837 to 4.101) | fight seconds 47 | seconds 60 | damage M 164
+rz.sqlite +20 60-200 s                             keys 5 | M a fight second median 1.586 (1.463 to 2.360) | fight seconds 119 | seconds 140 | damage M 207
+rz.sqlite +20 to The Hoardmonger dead              keys 5 | M a fight second median 1.475 (1.405 to 1.521) | fight seconds 387 | seconds 428 | damage M 571
+rz.sqlite +20 Hoardmonger dead to Sentinel pull    keys 5 | M a fight second median 1.862 (1.654 to 1.946) | fight seconds 503 | seconds 597 | damage M 937
+rz.sqlite +20 Sentinel fight                       keys 5 | M a fight second median 1.222 (0.997 to 1.252) | fight seconds 191 | seconds 191 | damage M 234
+rz.sqlite 20 Effigy 10 stood median 10.1 p90 22.4 s
+rz.sqlite +21 0-60 s                               keys 4 | M a fight second median 4.274 (3.782 to 4.455) | fight seconds 47 | seconds 60 | damage M 199
+rz.sqlite +21 60-200 s                             keys 4 | M a fight second median 2.222 (2.095 to 2.387) | fight seconds 101 | seconds 140 | damage M 226
+rz.sqlite +21 to The Hoardmonger dead              keys 4 | M a fight second median 1.554 (1.414 to 1.600) | fight seconds 446 | seconds 540 | damage M 693
+rz.sqlite +21 Hoardmonger dead to Sentinel pull    keys 4 | M a fight second median 1.943 (1.831 to 2.010) | fight seconds 521 | seconds 602 | damage M 1025
+rz.sqlite +21 Sentinel fight                       keys 4 | M a fight second median 1.154 (1.117 to 1.204) | fight seconds 218 | seconds 218 | damage M 254
+rz.sqlite 21 Effigy 26 stood median 9.6 p90 42.6 s

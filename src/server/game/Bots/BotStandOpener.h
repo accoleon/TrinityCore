@@ -123,6 +123,16 @@ namespace BotStandOpener
     {
         return attacksTank && !Struck(tankThreatPct) && blowShare >= HEAVY_BLOW_SHARE && waitedMs < HEAVY_WAIT_MS;
     }
+
+    /// How long a member's area damage leaves lighter creatures that run at the tank to its first strike: they are beside it by then.
+    inline constexpr uint32 ARRIVAL_WAIT_MS = 4000;
+
+    /// Whether a member's area damage waits for creatures the tank has not struck: one alone is no danger, but the area turns all of them on the
+    /// member at once, and a blow of each takes \a blowShares of its health together. \a waitedMs since a member first left the last of them.
+    inline bool AreaWaits(float blowShares, uint32 waitedMs)
+    {
+        return blowShares >= HEAVY_BLOW_SHARE && waitedMs < ARRIVAL_WAIT_MS;
+    }
 }
 
 #endif // TRINITYCORE_BOT_STAND_OPENER_H
