@@ -1,0 +1,77 @@
+## uj.sqlite
+pc 853 s Menvar    longest update   160 ms | one update:   35% in 1 blows {1240280: 1}
+oc 863 s Mirelda   longest update   151 ms | one update:   16% in 1 blows {1241464: 1}
+od 1263 s Mirelda   longest update  2836 ms | one update:  120% in 1 blows {'Volley': 1}
+od 1288 s Menvar    longest update  3352 ms | one update:   71% in 1 blows {'Volley': 1}
+od 1288 s Mirelda   longest update  3352 ms | one update:   85% in 1 blows {'Volley': 1}
+pa 1288 s Mirelda   longest update  3386 ms | one update:   90% in 2 blows {'Magma': 1, 'Volley': 1}
+ob 1022 s Mirelda   longest update   192 ms | one update:   19% in 1 blows {1241464: 1}
+ob 1030 s Mirelda   longest update   171 ms | one update:   15% in 1 blows {1296519: 1}
+oe 1283 s Mirelda   longest update  2852 ms | one update:   56% in 4 blows {'Magma': 4}
+oe 1283 s Mogrun    longest update  2852 ms | one update:   59% in 9 blows {'Magma': 9}
+oe 1283 s Menvar    longest update  2852 ms | one update:   77% in 7 blows {'Magma': 7}
+pf 1263 s Mogrun    longest update  2875 ms | one update:   82% in 6 blows {'Magma': 6}
+pd 1282 s Menvar    longest update  3369 ms | one update:  102% in 5 blows {'Magma': 2, 'Echo': 3}
+og 1259 s Mogrun    longest update  2277 ms | one update:   82% in 3 blows {'Echo': 3}
+og 1264 s Menvar    longest update  2880 ms | one update:  118% in 3 blows {'ArcLightning': 1, 'Echo': 2}
+og 1264 s Mabreda   longest update  2880 ms | one update:   93% in 1 blows {'Volley': 1}
+og 1264 s Mabreda   longest update  2880 ms | one update:   93% in 1 blows {'Volley': 1}
+og 1283 s Morvik    longest update  2411 ms | one update:   92% in 6 blows {'Shoot': 1, 'Echo': 2, 1311572: 1, 'melee': 2}
+og 1283 s Mirelda   longest update  2411 ms | one update:   92% in 10 blows {'Magma': 10}
+pg 230 s Mirelda   longest update   284 ms | one update:   60% in 1 blows {1241214: 1}
+pg 971 s Mogrun    longest update   148 ms | one update:   35% in 1 blows {1240280: 1}
+pg 1031 s Mirelda   longest update   180 ms | one update:  102% in 1 blows {1240280: 1}
+Volley hits (party, second, member, longest update in the 4 s before, ms): [('oa', 1264, 'Mirelda', 2859), ('od', 1288, 'Menvar', 725), ('od', 1263, 'Mirelda', 2836), ('od', 1288, 'Mirelda', 725), ('pa', 1288, 'Mirelda', 2036), ('pf', 1263, 'Mogrun', 2875), ('og', 1264, 'Morvik', 2880), ('og', 1264, 'Morvik', 2880), ('og', 1264, 'Mabreda', 2880), ('og', 1264, 'Menvar', 2880)]
+## ue.sqlite
+ac 218 s Mireldue  longest update   268 ms | one update:   73% in 1 blows {1241214: 1}
+ad 967 s Menvarue  longest update   317 ms | one update:   19% in 1 blows {1239871: 1}
+ad 1026 s Mireldue  longest update   169 ms | one update:   18% in 1 blows {1241464: 1}
+ad 1037 s Mireldue  longest update   191 ms | one update:   16% in 1 blows {1309964: 1}
+ah 228 s Mireldue  longest update   307 ms | one update:   38% in 1 blows {1241214: 1}
+af 920 s Mabredaue longest update   745 ms | one update:   33% in 2 blows {1239871: 1, 1241464: 1}
+af 922 s Mogrunue  longest update   745 ms | one update:   35% in 3 blows {1239871: 1, 1241464: 1, 1292299: 1}
+af 1369 s Menvarue  longest update   124 ms | one update:   81% in 1 blows {'ArcLightning': 1}
+Volley hits (party, second, member, longest update in the 4 s before, ms): []
+## uh.sqlite
+ua 1654 s Mabredaue longest update  1771 ms | one update:  162% in 2 blows {1242887: 2}
+ub 867 s Mireldue  longest update   146 ms | one update:   49% in 1 blows {1240280: 1}
+ub 929 s Mabredaue longest update   247 ms | one update:   82% in 1 blows {1240280: 1}
+ya 67 s Zelgeik   longest update   452 ms | one update:   27% in 2 blows {1287955: 1, 'melee': 1}
+ya 613 s Flarideis longest update   114 ms | one update:  116% in 4 blows {'melee': 2, 1265400: 2}
+ya 613 s Zelgeik   longest update   114 ms | one update:   39% in 2 blows {1239871: 1, 'melee': 1}
+ya 613 s Dekeivli  longest update   114 ms | one update:   41% in 11 blows {1239871: 1, 'melee': 9, 1265400: 1}
+ya 613 s Naevlon   longest update    85 ms | one update:   49% in 1 blows {'melee': 1}
+ya 623 s Drabith   longest update   157 ms | one update:  106% in 7 blows {'melee': 7}
+ya 1565 s Naevlon   longest update   290 ms | one update:   85% in 1 blows {'Shoot': 1}
+ya 1601 s Zelgeik   longest update   170 ms | one update:   13% in 2 blows {1287955: 1, 'Magma': 1}
+ya 1603 s Flarideis longest update   132 ms | one update:   13% in 1 blows {'Magma': 1}
+ya 1616 s Drabith   longest update   228 ms | one update:    9% in 1 blows {'Magma': 1}
+ya 1616 s Dekeivli  longest update   228 ms | one update:   18% in 6 blows {'Magma': 1, 'melee': 5}
+yb 1605 s Naevlon   longest update   217 ms | one update:   36% in 1 blows {1255577: 1}
+yb 1630 s Flarideis longest update   199 ms | one update:   35% in 1 blows {1255577: 1}
+yb 1695 s Drabith   longest update   278 ms | one update:   28% in 1 blows {1297793: 1}
+yb 1758 s Zelgeik   longest update   398 ms | one update:   22% in 1 blows {1297793: 1}
+yb 1776 s Dekeivli  longest update   495 ms | one update:   22% in 1 blows {1255577: 1}
+yc 1690 s Flarideis longest update   421 ms | one update:  107% in 1 blows {1297793: 1}
+yd 816 s Naevlon   longest update   191 ms | one update:  100% in 1 blows {1240280: 1}
+yd 849 s Zelgeik   longest update   164 ms | one update:   30% in 2 blows {1239871: 1, 1296519: 1}
+yd 892 s Drabith   longest update   263 ms | one update:   18% in 1 blows {1241464: 1}
+yd 919 s Flarideis longest update   274 ms | one update:   11% in 2 blows {1296519: 1, 1292299: 1}
+ye 1668 s Naevlon   longest update   884 ms | one update:  132% in 1 blows {1297797: 1}
+ye 1692 s Flarideis longest update   497 ms | one update:   69% in 1 blows {1242887: 1}
+yf 643 s Zelgeik   longest update   159 ms | one update:   14% in 1 blows {1239871: 1}
+yf 671 s Naevlon   longest update   148 ms | one update:   20% in 1 blows {1239871: 1}
+yf 686 s Dekeivli  longest update   147 ms | one update:   44% in 8 blows {'melee': 6, 1265400: 2}
+yf 686 s Flarideis longest update   147 ms | one update:   85% in 3 blows {'melee': 2, 1296519: 1}
+yf 687 s Drabith   longest update   147 ms | one update:  110% in 5 blows {1296519: 1, 'melee': 3, 1265400: 1}
+yg 1618 s Flarideis longest update   261 ms | one update:  111% in 1 blows {1297793: 1}
+Volley hits (party, second, member, longest update in the 4 s before, ms): []
+## tl.sqlite
+na 180 s Menvar    longest update   506 ms | one update:   17% in 1 blows {1238439: 1}
+nd 1439 s Mirelda   longest update   303 ms | one update:   84% in 3 blows {1309931: 3}
+nd 1442 s Mirelda   longest update   215 ms | one update:   84% in 3 blows {1309931: 3}
+nd 1556 s Mirelda   longest update   240 ms | one update:   79% in 1 blows {'Shoot': 1}
+bb 146 s Mabreda   longest update   156 ms | one update:   92% in 2 blows {6940: 1, 1238725: 1}
+Volley hits (party, second, member, longest update in the 4 s before, ms): []
+## tx.sqlite
+Volley hits (party, second, member, longest update in the 4 s before, ms): []

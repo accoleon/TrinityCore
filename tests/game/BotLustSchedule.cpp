@@ -226,6 +226,27 @@ TEST_CASE("BotLustSchedule: the cooldowns wait for the boss the pack is brought 
     CHECK_FALSE(BurstWaits(false, false, 4.0, joined, joined[0].InSec, C));
 }
 
+TEST_CASE("BotLustSchedule: a creature that is beaten and lives on is no fight ahead", "[BotLustSchedule]")
+{
+    CHECK(StillAhead(true, false, false, false));
+    // A creature left behind is fought yet, one that waits friendly for its trial too.
+    CHECK(StillAhead(true, false, false, true));
+    CHECK(StillAhead(true, false, true, false));
+    CHECK_FALSE(StillAhead(true, false, true, true));
+    CHECK_FALSE(StillAhead(true, true, false, true));
+    CHECK_FALSE(StillAhead(false, false, false, false));
+
+    // Counted as a fight, the beaten creature stands between the pack and the boss it is brought to, and nothing is kept for him.
+    Config const burst = BurstConfig(C);
+    Party const party = P();
+    double const pack = Now(5).Worth;
+    Pull boss = Boss(1);
+    boss.Joins = true;
+    CHECK(BurstWaits(false, false, pack, Fights({ boss }, party, 20.0, burst), 90.0, C));
+    boss.Joins = false;
+    CHECK_FALSE(BurstWaits(false, false, pack, Fights({ Pack(34, 0, 1), boss }, party, 20.0, burst), 90.0, C));
+}
+
 TEST_CASE("BotLustSchedule: the cooldowns wait for the rest of the gather the party fights", "[BotLustSchedule]")
 {
     Config const burst = BurstConfig(C);

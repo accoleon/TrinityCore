@@ -114,9 +114,9 @@ namespace
         });
     }
 
-    /// The pulls ahead of \a run in route order: the route's pulls with a creature neither dead nor fighting the party, and
-    /// the guide's bosses not killed yet behind the pulls that lead to them. A pull carried into its boss adds to the boss.
-    std::vector<BotLustSchedule::Pull> PullsAhead(BotInstanceController& controller, Map* map, Group const* group,
+    /// The pulls ahead of \a run in route order: the route's pulls with a creature still ahead (`BotLustSchedule::StillAhead`, friendly as
+    /// \a member sees it), and the guide's bosses not killed yet behind the pulls that lead to them. A pull carried into its boss adds to the boss.
+    std::vector<BotLustSchedule::Pull> PullsAhead(BotInstanceController& controller, Map* map, Group const* group, Player const* member,
         BotInstanceController::Run const& run, double damage, std::set<uint32> const& bossesNow)
     {
         std::vector<uint32> bosses;
@@ -177,6 +177,7 @@ namespace
                 uint32 const into = BotDungeonRoute::CarriedInto(routed, run.PullRoute.KeyLevel);
                 auto const ready = into ? run.Carry.Ready.find(into) : run.Carry.Ready.end();
                 bool const brought = ready != run.Carry.Ready.end() && !ready->second.IsEmpty();
+                bool const reached = routed.Place() <= run.PullRoute.LastPull;
                 BotLustSchedule::Pull pull;
                 pull.Number = routed.Number;
                 pull.WalkYd = PULL_WALK_YD;
@@ -186,18 +187,19 @@ namespace
                     if (range.first == range.second)
                     {
                         // Not loaded: still ahead when the run has not reached its pull, dead or despawned behind it.
-                        if (routed.Place() > run.PullRoute.LastPull)
+                        if (!reached)
                             pull.Health.push_back(unseen);
                     }
                     else
                         for (auto it = range.first; it != range.second; ++it)
-                            if (it->second->IsAlive() && !BotDungeonMgr::FightsParty(it->second, group))
+                            if (BotLustSchedule::StillAhead(it->second->IsAlive(), BotDungeonMgr::FightsParty(it->second, group),
+                                it->second->IsFriendlyTo(member), reached))
                             {
                                 pull.Health.push_back(double(it->second->GetHealth()));
                                 pull.X = it->second->GetPositionX();
                                 pull.Y = it->second->GetPositionY();
                             }
-                            else if (it->second->IsAlive() && brought)
+                            else if (it->second->IsAlive() && brought && BotDungeonMgr::FightsParty(it->second, group))
                             {
                                 joins = true;
                                 carried.push_back(double(it->second->GetHealth()));
@@ -344,7 +346,7 @@ Creature const* BotLustOrders::Update(BotInstanceController& controller, Map* ma
     fight.Creatures = uint32(health.size());
     fight.Sec = BotLustSchedule::KillSec(health, party, config);
     fight.Worth = BotLustSchedule::Worth(health, party, boss, forced, named, config);
-    std::vector<BotLustSchedule::Pull> const ahead = PullsAhead(controller, map, group, *run, party.Damage, bossesNow);
+    std::vector<BotLustSchedule::Pull> const ahead = PullsAhead(controller, map, group, members.front(), *run, party.Damage, bossesNow);
     double const leftSec = BotLustSchedule::RouteSec(ahead, party, config);
     if (state.RouteSec <= 0.0)
     {

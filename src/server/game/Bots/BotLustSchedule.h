@@ -129,6 +129,11 @@ namespace BotLustSchedule
     /// pack as it stands. The fight now is \a forced and \a named, and so is the one with its rest. No creatures: nothing is left of it.
     TC_GAME_API Fight RestOf(uint32 gather, std::vector<double> health, bool forced, bool named, std::vector<Pull> const& pulls, Party const& party,
         Config const& config);
+    /// Whether a creature of a route pull is a fight still ahead: it lives (\a alive), does not fight the party (\a fights), and the party is
+    /// not done with it. One that is beaten, not killed, lives on friendly (\a friendly) on a pull the run has reached (\a reached); one that
+    /// is friendly on a pull the run has not reached turns hostile there.
+    constexpr bool StillAhead(bool alive, bool fights, bool friendly, bool reached) { return alive && !fights && !(friendly && reached); }
+
     /// The projected time of the whole of \a pulls taken in whole gathers at pace 1.
     TC_GAME_API double RouteSec(std::vector<Pull> const& pulls, Party party, Config const& config);
     /// The party's pace: \a elapsedSec since its route was projected at \a startSec, \a leftSec of it still ahead.
