@@ -457,10 +457,10 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             RunFullHeal(bot);
             // The cast that ends a member's prison goes out as the prison lands.
             BotRootOrders::Act(bot);
-            // The party's guard plan comes before the reactive defensives.
-            RunGuardOrders(bot);
+            // A defensive ordered for a hit that is due comes before the steps of the party's guard plan, and those before the reactive defensives.
             RunHealthReturn(bot);
             RunDefensiveOrders(bot);
+            RunGuardOrders(bot);
             AnswerThrows(bot);
             // While no tank stands, and in a raised member's first seconds: its own defensive or its threat drop.
             BotAfterTankOrders::Act(bot);

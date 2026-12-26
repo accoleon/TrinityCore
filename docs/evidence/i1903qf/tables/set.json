@@ -1,0 +1,128 @@
+{
+ "bots_checked": true,
+ "dungeon": "den-of-nalorakk",
+ "ended_early": null,
+ "give_up_s": 2000,
+ "keys": {
+  "aa": {
+   "bosses": 3,
+   "complete": true,
+   "elapsed_s": 1764.268,
+   "ended": 1749.269,
+   "forces": 750,
+   "in_time": true,
+   "level": 20,
+   "need": 729,
+   "result": "finished",
+   "running_s": 1781.6591074466705
+  },
+  "ab": {
+   "bosses": 3,
+   "complete": true,
+   "elapsed_s": 1779.368,
+   "ended": 1779.37,
+   "forces": 736,
+   "in_time": true,
+   "level": 20,
+   "need": 729,
+   "result": "finished",
+   "running_s": 1781.6591074466705
+  },
+  "ac": {
+   "bosses": 3,
+   "complete": true,
+   "elapsed_s": 1669.285,
+   "ended": 1669.286,
+   "forces": 744,
+   "in_time": true,
+   "level": 20,
+   "need": 729,
+   "result": "finished",
+   "running_s": 1781.6591074466705
+  },
+  "ad": {
+   "bosses": 3,
+   "complete": true,
+   "elapsed_s": 1648.537,
+   "ended": 1633.539,
+   "forces": 750,
+   "in_time": true,
+   "level": 20,
+   "need": 729,
+   "result": "finished",
+   "running_s": 1781.7251074314117
+  },
+  "ae": {
+   "bosses": 3,
+   "complete": true,
+   "elapsed_s": 1801.007,
+   "ended": 1771.01,
+   "forces": 750,
+   "in_time": true,
+   "level": 20,
+   "need": 729,
+   "result": "finished",
+   "running_s": 1781.7241072654724
+  },
+  "af": {
+   "bosses": 2,
+   "complete": false,
+   "deaths": 4,
+   "ended": null,
+   "forces": 730,
+   "level": 20,
+   "need": 729,
+   "out_of_reach_s": 1265.812,
+   "result": "out of reach of its limit at 1266 s, given up",
+   "running_s": 1781.7241072654724
+  },
+  "ag": {
+   "bosses": 3,
+   "complete": true,
+   "elapsed_s": 1698.701,
+   "ended": 1698.703,
+   "forces": 736,
+   "in_time": true,
+   "level": 20,
+   "need": 729,
+   "result": "finished",
+   "running_s": 1781.7241072654724
+  },
+  "ah": {
+   "bosses": 3,
+   "complete": true,
+   "elapsed_s": 1708.563,
+   "ended": 1708.564,
+   "forces": 750,
+   "in_time": true,
+   "level": 20,
+   "need": 729,
+   "result": "finished",
+   "running_s": 1781.5311074256897
+  }
+ },
+ "levels": [
+  20,
+  20,
+  20,
+  20,
+  20,
+  20,
+  20,
+  20
+ ],
+ "revision": "rev ok: i1903qf runs d85c81026091 (its tree HEAD)",
+ "routes": [
+  "blood",
+  "blood",
+  "blood",
+  "blood",
+  "blood",
+  "blood",
+  "blood",
+  "blood"
+ ],
+ "slice": "i1903qf",
+ "started": 1798260727,
+ "until_s": null
+}

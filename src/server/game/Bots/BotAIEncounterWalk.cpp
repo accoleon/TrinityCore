@@ -1238,6 +1238,22 @@ bool BotAI::WalkOutSpotUsable(Player* bot, float x, float y)
     return EscapeSpotUsable(bot, noHold, x, y, z);
 }
 
+BotDefensiveValue::Ground BotAI::GroundAt(Player* bot, float x, float y)
+{
+    using BotDefensiveValue::Ground;
+    std::vector<BotHazard::Hazard> const hazards = BotHazard::CollectShared(bot, BotHazard::SEARCH_RANGE);
+    BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(bot);
+    Ground ground = Ground::Clear;
+    for (BotHazard::Hazard const& hazard : hazards)
+        if (EncounterSpotInHazard(bot, { hazard }, policy, x, y))
+        {
+            if (hazard.LandsAtMs || hazard.StrikesAtMs || hazard.CastEndsAtMs)
+                return Ground::Strike;
+            ground = Ground::Area;
+        }
+    return ground;
+}
+
 void BotAI::AckPositionOrders()
 {
     Group const* const group = me->GetGroup();

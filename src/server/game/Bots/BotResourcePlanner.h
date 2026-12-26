@@ -339,6 +339,19 @@ namespace BotDefensivePlan
     /// follow it by \a minLeadMs.
     bool BreaksOwnCast(uint32 castLeftMs, uint32 landMs, uint32 nowMs, uint32 minLeadMs);
 
+    /// Whether the cast of \a spell by the member of \a order answers that order: its own spell does, another defensive only when the hit it is for
+    /// leaves the member above \a floorPct with the \a takesOffPct (% of the maximum health) that one takes off. \a projectedPct: the last prediction
+    /// of that hit; the lower of it and the order's own counts.
+    bool Closes(Order const& order, uint32 spell, float takesOffPct, float projectedPct, float floorPct);
+
+    /// What another defensive takes off a hit that leaves the member at \a projectedPct from \a healthPct, % of the maximum health: what it is worth
+    /// over its whole effect (\a worthPct; 0: not known), its \a share of the hit at least, all of it for an immunity.
+    float TakenOff(float healthPct, float projectedPct, float worthPct, float share);
+
+    /// Whether a cast that holds its caster for the longer of \a globalMs and \a castMs keeps a defensive ordered for a hit at \a landMs from going out
+    /// \a leadMs before it.
+    bool HoldsOrder(uint32 landMs, uint32 nowMs, uint32 globalMs, uint32 castMs, uint32 leadMs);
+
     /// One hit a boss cast deals its victim (game time).
     struct TankHit
     {
@@ -448,6 +461,7 @@ namespace BotDefensivePlan
         uint32 AckTimeoutMs = 600;      // an order not acknowledged within this: refused{unknown}
         uint32 LeadMs = 1500;           // the defensive is fired this long before the hit lands (less for a short aura)
         uint32 MinLeadMs = 300;         // ... and never later than this before it
+        uint32 FreeLeadMs = 600;        // no cast of the member's own holds it from this long before the hit on
         uint32 SameHitMs = 1500;        // two predictions of one caster's ability on one member this close are one hit
         uint32 NeedHoldMs = 1200;       // a hit no longer predicted is kept this long
         uint32 OutcomeMs = 1500;        // a fired order with no aura this long: missed{no_outcome}
@@ -498,9 +512,18 @@ namespace BotDefensivePlan
         std::vector<Need>& Needs() { return _state.Needs; }
         std::vector<Need> const& Needs() const { return _state.Needs; }
 
-        /// \a bot cast its defensive \a spell (SPELL_CAST_OK): its unfired order -> Fired (-> Landed when \a standing). With
-        /// no such order an `Own` record is added. Returns the order id.
-        uint64 Fire(ObjectGuid bot, std::string const& botName, ObjectGuid party, uint32 spell, bool standing, uint32 nowMs);
+        /// What a cast defensive takes off, for the order it may close.
+        struct Protection
+        {
+            float HealthPct = 100.0f;       // its caster's health
+            float WorthPct = 0.0f;          // `Defensive::WorthPct`
+            float Share = 0.0f;             // `Defensive::Share`
+            float FloorPct = 0.0f;          // a hit that leaves less is deadly
+        };
+
+        /// \a bot cast its defensive \a spell (SPELL_CAST_OK): the unfired order it answers (`Closes`) -> Fired (-> Landed when \a standing).
+        /// With no such order an `Own` record is added, and an order it does not answer stays open. Returns the order id.
+        uint64 Fire(ObjectGuid bot, std::string const& botName, ObjectGuid party, uint32 spell, bool standing, uint32 nowMs, Protection const& cast);
 
         /// The controller's sweep: the needs updated from the snapshot's hits and health, then ack timeouts, members dead or
         /// gone, covered or vanished hits, deadlines, outcomes.

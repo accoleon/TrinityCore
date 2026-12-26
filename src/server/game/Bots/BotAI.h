@@ -22,6 +22,7 @@
 #include "ObjectGuid.h"
 #include "BotAssistRules.h"
 #include "BotFightMgr.h"
+#include "BotDefensiveValue.h"
 #include "BotGroundWalk.h"
 #include "BotChargePlan.h"
 #include "BotHazardMgr.h"
@@ -935,7 +936,14 @@ private:
 public:
     /// Whether a cast of \a info by \a bot would still hold it when its soak order's immunity has to go out.
     static bool ShellHoldsCast(Player const* bot, SpellInfo const* info);
-    /// Whether \a bot cannot cast \a info for the global cooldown now: one that runs, or one kept free for its soak order's immunity.
+    /// The defensive \a bot is ordered to fire for a hit at \a landMs (GameTime; \a spell 0: none), read on every tick the order stands.
+    static void KeepFreeForDefensive(Player* bot, uint32 spell, uint32 landMs);
+    /// Whether a cast of \a info by \a bot would still hold it at the last moment that defensive can go out (`BotDefensivePlan::HoldsOrder`).
+    static bool OrderHoldsCast(Player const* bot, SpellInfo const* info);
+    /// What lies at (\a x, \a y) for \a bot now.
+    static BotDefensiveValue::Ground GroundAt(Player* bot, float x, float y);
+    /// Whether \a bot cannot cast \a info for the global cooldown now: one that runs, or one kept free for its soak order's immunity or its
+    /// ordered defensive.
     static bool GlobalCooldownBars(Player const* bot, SpellInfo const* info);
 private:
     /// Walks the bot to within the soak circle round \a centre (a yard and a half off it, on the bot's side), at most
@@ -1565,6 +1573,10 @@ private:
     uint32 _shellDue = 0;
     uint32 _shellDueMs = 0;
     uint32 _shellReadMs = 0;
+    /// The defensive an order waits to fire (0: none), the landing of its hit, and when that was last read (GameTime).
+    uint32 _orderedDefensive = 0;
+    uint32 _orderedLandMs = 0;
+    uint32 _orderedReadMs = 0;
     uint32 _encounterSoakWalkLogMs = 0;             // the last `soak` row of a walk through ground areas
     bool _encounterSoakWalking = false;
     /// The circle for the whole party the bot stands in (`ExecuteSoakOrder`): what it steps out of there keeps it inside.

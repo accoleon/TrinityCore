@@ -1,0 +1,44 @@
+kill cancelled covered 2
+kill cancelled need_gone 37
+kill fired foreign 1
+kill fired intime 475
+kill fired late 6
+kill fired late<1000 5
+kill fired late<500 11
+kill refused cooldown 13
+kill refused dead 1
+low cancelled need_gone 23
+low fired foreign 1
+low fired intime 508
+low fired late 4
+low fired late<1000 10
+low fired late<500 18
+low refused cooldown 7
+not accepted landed own 308
+not accepted missed no_outcome 8
+not accepted refused cooldown 1
+((3, 7, 90), 'Astral Shift', -862, 638, -10)
+((3, 6, 208), 'Astral Shift', -719, 781, -10)
+((3, 3, 227), 'Divine Protection', -1625, -125, -303)
+((3, 3, 229), 'Feint', -1341, 159, -541)
+((3, 3, 274), 'Astral Shift', -1142, 358, -441)
+((3, 3, 275), 'Anti-Magic Shell', -1142, 358, -441)
+((3, 3, 304), 'Evasion', -681, 819, -594)
+((3, 7, 272), 'Evasion', -1175, 325, -236)
+((3, 4, 420), 'Feint', -820, 680, 4156)
+((3, 7, 319), 'Icebound Fortitude', -1521, -21, -333)
+((3, 4, 425), 'Vampiric Blood', -1521, -21, -333)
+((3, 4, 495), 'Feint', -1296, 204, -10)
+((3, 6, 366), 'Astral Shift', -866, 634, -10)
+((3, 5, 847), 'Astral Shift', -747, 753, -10)
+((3, 2, 859), 'Dancing Rune Weapon', -644, 855, -10)
+((3, 1, 1349), 'Dancing Rune Weapon', -549, 950, -10)
+((3, 4, 1810), 'Divine Protection', -1102, 398, -10)
+((3, 4, 2151), 'Astral Shift', -928, 572, -10)
+((3, 2, 1732), 'Astral Shift', -967, 533, -10)
+((3, 5, 1921), 'Astral Shift', -993, 507, -10)
+((3, 6, 1698), 'Astral Shift', -542, 958, -10)
+((3, 2, 1912), 'Feint', -608, 892, -10)
+((3, 1, 2307), 'Astral Shift', -784, 716, -11)
+((3, 3, 2199), 'Astral Shift', -722, 778, -10)
+((3, 6, 2184), 'Feint', -1025, 475, -10)

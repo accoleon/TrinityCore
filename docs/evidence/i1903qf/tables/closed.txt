@@ -1,0 +1,56 @@
+===== (3, 1, 707) bot 113 ordered 48792 closed by 55233
+  515.59 {"order_id": 707, "kind": "defensive", "bot": "Vodrelaa", "party": 1, "target_guid": 113, "target_entry": 0, "spell": 48792, "spell_name": "Icebound Fortitude", "state": "issued", "reason": "", "attempt": 0, "replaces": 0, "caster_guid": 113, "driver_spell": 48792, "land_in_ms": 1500, "fire_in_ms": 0, "fired_lead_ms": 0, "projected_pct": -1.9223251342773438, "duration_ms": 8000, "recovery_ms": 120000}
+  515.61 {"order_id": 707, "kind": "defensive", "bot": "Vodrelaa", "party": 1, "target_guid": 113, "target_entry": 0, "spell": 48792, "spell_name": "Icebound Fortitude", "state": "accepted", "reason": "", "attempt": 0, "replaces": 0, "caster_guid": 113, "driver_spell": 48792, "land_in_ms": 1482, "fire_in_ms": -18, "fired_lead_ms": 0, "projected_pct": -1.9223251342773438, "duration_ms": 8000, "recovery_ms": 120000}
+  515.61 {"order_id": 707, "kind": "defensive", "bot": "Vodrelaa", "party": 1, "target_guid": 113, "target_entry": 0, "spell": 55233, "spell_name": "Vampiric Blood", "state": "fired", "reason": "", "attempt": 0, "replaces": 0, "caster_guid": 113, "driver_spell": 48792, "land_in_ms": 1482, "fire_in_ms": -18, "fired_lead_ms": 1482, "projected_pct": -1.9223251342773438, "duration_ms": 8000, "recovery_ms": 120000}
+     514.16 rotation.cast {"what":"override","spell":206930,"cast_id":433895}
+     514.22 HIT 0 -0% hp 100
+     514.46 rotation.cast_verified {"spell":433895,"target_entry":241814,"target":"Earthwhisper Tender","hp_from":9942953,"hp_to":9481442,"aura":false,"heal_landed":false,"site":"BotRotationMgrDsl.cpp:1913
+     514.56 pull.stand_pack {"group":"Party-0-000000000001","instance_id":1,"chain":1100,"s":11.98,"fighting":9,"near":9,"on_tank":9,"spread_yd":1.2981374263763428,"far_yd":4.956954002380371,"tank_m
+     515.08 pull.stand_pack {"group":"Party-0-000000000001","instance_id":1,"chain":1100,"s":12.508,"fighting":9,"near":9,"on_tank":9,"spread_yd":1.2981374263763428,"far_yd":4.956954002380371,"tank_
+     515.18 controller.defensive_forecast {"ahead_3s_pct":59.78742980957031,"ahead_pct":101.29118347167969,"swings_3s_pct":59.78742980957031,"swings_pct":98.36642456054688,"arriving_3s_pct":0,"arriving_pct":0}
+     515.38 HIT 0 -0% hp 100
+     515.38 rotation.cast_verified {"spell":49998,"target_entry":241814,"target":"Earthwhisper Tender","hp_from":9243154,"hp_to":8528005,"aura":false,"heal_landed":false,"site":"BotRotationMgrDsl.cpp:1913"
+     515.49 rotation.cast {"what":"not_cast","gate":"guard_plan","strategy":"native","spell":"55233","site":"BotRotationMgrDsl.cpp:1258","line":166}
+     515.50 HIT 0 -5% hp 95
+     515.51 HIT 0 -12% hp 84
+     515.59 controller.defensive_hold {"held":"","why":"press","open":true,"endangered":true,"hp_pct":83.60719299316406,"lost_pct":16.392807006835938,"ahead_pct":85.5295181274414,"ahead_3s_pct":54.61661148071
+     515.59 controller.defensive_worth {"spell":48792,"worth_pct":25.658864974975586,"loss_pct":85.5295181274414,"bar_pct":80,"ahead_pct":85.5295181274414,"hp_pct":83.60719299316406,"heal_pct_sec":2.9707264900
+     515.61 timeline.defensive {"spell":55233,"spell_name":"Vampiric Blood","projection_pct":9.350091934204102,"raw_projection_pct":9.350091934204102,"drivers":"cast 'Earthwhisper Tender' spell 1241214
+     515.61 pull.stand_pack {"group":"Party-0-000000000001","instance_id":1,"chain":1100,"s":13.038,"fighting":9,"near":9,"on_tank":9,"spread_yd":1.2663922309875488,"far_yd":4.956954002380371,"tank_
+     515.62 HIT 0 -5% hp 80
+     515.70 controller.guard_spent {"action":"spell","spell":48707,"planned_in_ms":26779,"hp_pct":80.46642303466797}
+     515.70 cooldown.cast {"spell":48707,"line":175,"haste":false,"opener":false,"cooldown_ms":60000,"encounter":false,"in_combat":true,"target_entry":0,"victim_entry":241814}
+     515.80 controller.defensive_hold {"held":"48792","why":"covered","open":false,"endangered":false,"hp_pct":80.46642303466797,"lost_pct":19.53357696533203,"ahead_pct":61.16140365600586,"ahead_3s_pct":41.22
+     516.00 rotation.cast_verified {"spell":48707,"target_entry":0,"target":"Vodrelaa","hp_from":1870767,"hp_to":1925998,"aura":true,"heal_landed":false,"site":"BotRotationMgrDsl.cpp:1913","cast_distance":
+     516.10 HIT 0 -9% hp 72
+     516.10 rotation.interrupt_outcome {"victim_entry":241814,"victim_guid":130,"cast":39417,"spell":1297696,"result":"interrupted","kick_spell":47528}
+     516.10 rotation.cast_unverified {"spell":47528,"site":"BotRotationMgrDsl.cpp:1913","why":"no observable effect (no aura, damage or heal effect)","power_before":877,"runes_before":2}
+     516.10 rotation.interrupt {"what":"kick","victim_entry":241814,"victim_guid":130,"cast_id":39417,"spell":1297696,"rank":0,"remaining_ms":1998,"claim":"claimed","assigned":true,"own_victim":true}
+     516.16 pull.stand_pack {"group":"Party-0-000000000001","instance_id":1,"chain":1100,"s":13.585,"fighting":9,"near":9,"on_tank":9,"spread_yd":1.2014529705047607,"far_yd":4.956954002380371,"tank_
+     516.26 rotation.cast_verified {"spell":195182,"target_entry":241814,"target":"Earthwhisper Tender","hp_from":8457525,"hp_to":8022119,"aura":false,"heal_landed":false,"site":"BotRotationMgrDsl.cpp:1913
+     516.32 HIT 0 -0% hp 72
+     516.59 HIT 0 -5% hp 75
+     516.61 HIT 0 -10% hp 66
+===== (3, 5, 1378) bot 133 ordered 55233 closed by 48707
+  917.97 {"order_id": 1378, "kind": "defensive", "bot": "Vodrelae", "party": 5, "target_guid": 133, "target_entry": 0, "spell": 55233, "spell_name": "Vampiric Blood", "state": "issued", "reason": "", "attempt": 0, "replaces": 0, "caster_guid": 133, "driver_spell": 55233, "land_in_ms": 1500, "fire_in_ms": 0, "fired_lead_ms": 0, "projected_pct": 47.478736877441406, "duration_ms": 10000, "recovery_ms": 90000}
+  917.98 {"order_id": 1378, "kind": "defensive", "bot": "Vodrelae", "party": 5, "target_guid": 133, "target_entry": 0, "spell": 55233, "spell_name": "Vampiric Blood", "state": "accepted", "reason": "", "attempt": 0, "replaces": 0, "caster_guid": 133, "driver_spell": 55233, "land_in_ms": 1490, "fire_in_ms": -10, "fired_lead_ms": 0, "projected_pct": 47.478736877441406, "duration_ms": 10000, "recovery_ms": 90000}
+  917.98 {"order_id": 1378, "kind": "defensive", "bot": "Vodrelae", "party": 5, "target_guid": 133, "target_entry": 0, "spell": 48707, "spell_name": "Anti-Magic Shell", "state": "fired", "reason": "", "attempt": 0, "replaces": 0, "caster_guid": 133, "driver_spell": 55233, "land_in_ms": 1490, "fire_in_ms": -10, "fired_lead_ms": 1490, "projected_pct": 47.478736877441406, "duration_ms": 10000, "recovery_ms": 90000}
+     916.50 cooldown.cast {"spell":46585,"line":1,"haste":false,"opener":false,"cooldown_ms":120000,"encounter":false,"in_combat":true,"target_entry":0,"victim_entry":250478}
+     916.50 rotation.cast_unverified {"spell":46585,"site":"BotRotationMgrDsl.cpp:1913","why":"no observable effect (no aura, damage or heal effect)","power_before":370,"runes_before":1}
+     916.60 HIT 0 -0% hp 77
+     916.60 rotation.cast_verified {"spell":50842,"target_entry":250478,"target":"The Winter Squall","hp_from":9007606,"hp_to":8923554,"aura":false,"heal_landed":false,"site":"BotRotationMgrDsl.cpp:1913","
+     916.77 pull.stand_pack {"group":"Party-0-000000000005","instance_id":5,"chain":1250,"s":23.66,"fighting":2,"near":2,"on_tank":2,"spread_yd":0,"far_yd":4.1064019203186035,"tank_moving":false,"ta
+     917.29 pull.stand_pack {"group":"Party-0-000000000005","instance_id":5,"chain":1250,"s":24.174,"fighting":2,"near":2,"on_tank":2,"spread_yd":0,"far_yd":4.1064019203186035,"tank_moving":false,"t
+     917.48 HIT 1309964 -9% hp 69
+     917.55 rotation.cast_verified {"spell":50842,"target_entry":250478,"target":"The Winter Squall","hp_from":8671348,"hp_to":8539866,"aura":false,"heal_landed":false,"site":"BotRotationMgrDsl.cpp:1913","
+     917.77 controller.defensive_hold {"held":"55233 48707","why":"under_bar","open":false,"endangered":false,"hp_pct":70.69888305664062,"lost_pct":18.965858459472656,"ahead_pct":16.16800880432129,"ahead_3s_p
+     917.82 pull.stand_pack {"group":"Party-0-000000000005","instance_id":5,"chain":1250,"s":24.707,"fighting":2,"near":2,"on_tank":2,"spread_yd":0,"far_yd":4.1064019203186035,"tank_moving":false,"t
+     917.91 HIT 0 -10% hp 61
+     917.97 controller.defensive_hold {"held":"","why":"press","open":true,"endangered":true,"hp_pct":61.08615493774414,"lost_pct":28.57858657836914,"ahead_pct":13.60741901397705,"ahead_3s_pct":10.19282341003
+     917.97 controller.defensive_worth {"spell":55233,"worth_pct":14.468631744384766,"loss_pct":62.69740295410156,"bar_pct":75,"ahead_pct":13.60741901397705,"hp_pct":61.08615493774414,"heal_pct_sec":4.17045450
+     917.98 timeline.defensive {"spell":48707,"spell_name":"Anti-Magic Shell","projection_pct":51.44000244140625,"raw_projection_pct":51.44000244140625,"drivers":"-","by_ability":false,"skipped_for_ext
+     918.06 cooldown.cast {"spell":55233,"line":166,"haste":false,"opener":false,"cooldown_ms":90000,"encounter":false,"in_combat":true,"target_entry":0,"victim_entry":250478}
+     918.36 pull.stand_pack {"group":"Party-0-000000000005","instance_id":5,"chain":1250,"s":25.243,"fighting":2,"near":2,"on_tank":2,"spread_yd":0,"far_yd":4.1064019203186035,"tank_moving":false,"t
+     918.36 rotation.cast_verified {"spell":55233,"target_entry":0,"target":"Vodrelae","hp_from":1070216,"hp_to":1998407,"aura":true,"heal_landed":false,"site":"BotRotationMgrDsl.cpp:1913","cast_distance":
+     918.38 HIT 1296519 -0% hp 86
+     918.51 rotation.cast_verified {"spell":49998,"target_entry":250478,"target":"The Winter Squall","hp_from":8310512,"hp_to":8054409,"aura":false,"heal_landed":false,"site":"BotRotationMgrDsl.cpp:1913","

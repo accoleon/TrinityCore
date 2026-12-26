@@ -1,0 +1,55 @@
+== px
+kill accepted  2
+kill cancelled covered 4
+kill cancelled need_gone 21
+kill expired deadline 2
+kill fired foreign 6
+kill fired intime 371
+kill fired late 15
+kill fired late<1000 47
+kill fired late<500 31
+kill refused cooldown 25
+kill refused dead 3
+low cancelled need_gone 4
+low expired deadline 1
+low fired intime 264
+low fired late 13
+low fired late<1000 29
+low fired late<500 30
+low refused cooldown 6
+not accepted landed  23
+not accepted landed own 256
+== pb
+kill cancelled covered 6
+kill cancelled need_gone 27
+kill fired foreign 3
+kill fired intime 147
+kill fired late 3
+kill fired late<1000 6
+kill fired late<500 6
+kill refused cooldown 11
+kill refused dead 4
+low cancelled need_gone 13
+low fired intime 5
+low fired late<1000 1
+low refused cooldown 2
+not accepted landed  11
+not accepted landed own 1055
+not accepted missed no_outcome 8
+== pd
+kill accepted  1
+kill cancelled need_gone 42
+kill fired foreign 7
+kill fired intime 195
+kill fired late 5
+kill fired late<1000 7
+kill fired late<500 10
+kill refused cooldown 9
+kill refused dead 3
+low cancelled need_gone 15
+low fired intime 8
+low fired late<1000 2
+low refused cooldown 5
+not accepted landed  1
+not accepted landed own 1004
+not accepted missed no_outcome 1

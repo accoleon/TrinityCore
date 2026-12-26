@@ -966,6 +966,19 @@ bool BotRotationMgr::HoldsResurrection(Player* dead) const
     return false;
 }
 
+namespace
+{
+    /// What is left of the cast or channel \a bot has in progress; 0 with none.
+    uint32 OwnCastLeftMs(Player const* bot)
+    {
+        uint32 leftMs = 0;
+        for (CurrentSpellTypes const slot : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
+            if (Spell const* const current = bot->GetCurrentSpell(slot))
+                leftMs = std::max(leftMs, uint32(std::max<int32>(0, current->GetTimer())));
+        return leftMs;
+    }
+}
+
 void BotRotationMgr::RunDefensiveOrders(Player* bot)
 {
     uint32 const now = GameTime::GetGameTimeMS();
@@ -979,6 +992,12 @@ void BotRotationMgr::RunDefensiveOrders(Player* bot)
             if (order.Bot == bot->GetGUID() && order.Why != BotOrder::Reason::Own && BotOrder::IsUnfired(order.State))
                 mine.push_back({ order.Id, order.State, order.Spell, order.Defense.FireAtMs, order.Defense.DeadlineMs });
     }
+    // Its rotation starts nothing that would still hold it at the last moment the first of them can go out.
+    Mine const* next = nullptr;
+    for (Mine const& order : mine)
+        if (order.State == BotOrder::OrderState::Accepted && (!next || BotOrder::After(next->DeadlineMs, order.DeadlineMs)))
+            next = &order;
+    BotAI::KeepFreeForDefensive(bot, next ? next->Spell : 0, next ? next->DeadlineMs : 0);
     if (mine.empty())
         return;
 
@@ -1010,13 +1029,21 @@ void BotRotationMgr::RunDefensiveOrders(Player* bot)
             orders.Ack(id, refusal, now);
         BotOrder::EmitChanges(orders, bot->GetMap());
     }
-    if (!due || !CanAct(bot))
+    if (!due)
         return;
+    auto const held = [&](char const* why, uint32 result)
+    {
+        if (StateFor(bot).RefusalLogged.Due((due->Id << 8) | 65u))
+            BotEvent("Combat", "rotation", "defensive_order").Bot(bot).Str("what", "held").Str("why", why).UInt("spell", due->Spell).UInt("order_id", due->Id)
+                .UInt("result", result).Int("land_in_ms", BotOrder::Diff(due->DeadlineMs, now)).UInt("cast_left_ms", OwnCastLeftMs(bot)).Emit();
+    };
+    if (!CanAct(bot))
+        return held("cannot_act", 0);
 
     // The hit is due: the defensive is cast now (it is off the global cooldown for most specs; one on it waits a tick).
     SpellInfo const* const info = sSpellMgr->GetSpellInfo(due->Spell, DIFFICULTY_NONE);
     if (!info || BotAI::GlobalCooldownBars(bot, info))
-        return;
+        return held("global_cooldown", 0);
     SpellCastResult result;
     {
         BotCastSiteScope const castSite(BotCastSite::Rotation);
@@ -1024,10 +1051,7 @@ void BotRotationMgr::RunDefensiveOrders(Player* bot)
         // A cast of its own that outlasts the wait for the hit is broken for it.
         if (result == SPELL_FAILED_SPELL_IN_PROGRESS)
         {
-            uint32 castLeftMs = 0;
-            for (CurrentSpellTypes const slot : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
-                if (Spell const* const current = bot->GetCurrentSpell(slot))
-                    castLeftMs = std::max(castLeftMs, uint32(std::max<int32>(0, current->GetTimer())));
+            uint32 const castLeftMs = OwnCastLeftMs(bot);
             if (castLeftMs && BotDefensivePlan::BreaksOwnCast(castLeftMs, due->DeadlineMs, now, BotDefensivePlan::Config().MinLeadMs))
             {
                 bot->InterruptNonMeleeSpells(false);
@@ -1038,12 +1062,12 @@ void BotRotationMgr::RunDefensiveOrders(Player* bot)
     if (result == SPELL_CAST_OK)
     {
         BotEvent("Combat", "rotation", "defensive_order").Bot(bot).UInt("spell", due->Spell).UInt("order_id", due->Id)
-            .Int("land_in_ms", BotOrder::Diff(due->DeadlineMs, now)).Real("hp_pct", bot->GetHealthPct()).Emit();
+            .Int("land_in_ms", BotOrder::Diff(due->DeadlineMs, now)).Int("late_ms", BotOrder::Diff(now, due->FireAtMs)).Real("hp_pct", bot->GetHealthPct()).Emit();
         OnTimelineDefensiveCast(bot, info);
+        BotAI::KeepFreeForDefensive(bot, 0, 0);
     }
-    else if (SkipLogOnce(bot, 0xF0000050u | (due->Spell & 0xFFFF)))
-        BotEvent("Combat", "rotation", "defensive_order").Bot(bot).Str("what", "refused").UInt("spell", due->Spell)
-            .UInt("order_id", due->Id).UInt("result", uint32(result)).Emit();
+    else
+        held(result == SPELL_FAILED_SPELL_IN_PROGRESS ? "casting" : "refused", uint32(result));
 }
 
 void BotRotationMgr::RunHealthReturn(Player* bot)
@@ -1055,23 +1079,24 @@ void BotRotationMgr::RunHealthReturn(Player* bot)
     uint32 const now = GameTime::GetGameTimeMS();
     if (landMs && !BotOrder::After(landMs, now))
         return;
-    // The way back leads to the place of the first press: not into what lies there by now.
-    if (!landMs)
-        for (BotDefensiveAura::HealthReturn const& kept : BotDefensiveAura::HEALTH_RETURNS)
-            if (Aura const* const aura = kept.Back == spell ? bot->GetAura(kept.Aura, bot->GetGUID()) : nullptr)
-                if (std::optional<Position> const at = BotDefensiveOrders::KeptPlaceOf(bot); at && aura->GetDuration() > 0 && !BotAI::WalkOutSpotUsable(bot, at->GetPositionX(), at->GetPositionY()))
-                    return;
     float const healthPct = bot->GetHealthPct();
+    // The way back leads to the place of the first press: into what lies there by now only when it gives more than that takes.
+    if (!landMs)
+        if (std::optional<Position> const at = BotDefensiveOrders::KeptPlaceOf(bot))
+            if (BotDefensiveValue::Ground const ground = BotAI::GroundAt(bot, at->GetPositionX(), at->GetPositionY()); !BotDefensiveValue::ReturnsTo(healthPct, ground))
+            {
+                if (StateFor(bot).RefusalLogged.Due((uint64(spell) << 8) | 66u))
+                    BotEvent("Combat", "rotation", "health_return").Bot(bot).Str("what", "waits").Str("why", ground == BotDefensiveValue::Ground::Strike ? "strike_at_place" : "area_at_place")
+                        .UInt("spell", spell).Real("hp_pct", healthPct).Real("place_yd", bot->GetExactDist2d(*at)).Emit();
+                return;
+            }
     SpellCastResult result;
     {
         BotCastSiteScope const castSite(BotCastSite::Rotation);
         result = bot->CastSpell(bot, spell);
         if (result == SPELL_FAILED_SPELL_IN_PROGRESS)
         {
-            uint32 castLeftMs = 0;
-            for (CurrentSpellTypes const slot : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
-                if (Spell const* const current = bot->GetCurrentSpell(slot))
-                    castLeftMs = std::max(castLeftMs, uint32(std::max<int32>(0, current->GetTimer())));
+            uint32 const castLeftMs = OwnCastLeftMs(bot);
             if (!landMs || BotDefensivePlan::BreaksOwnCast(castLeftMs, landMs, now, BotDefensivePlan::Config().MinLeadMs))
             {
                 bot->InterruptNonMeleeSpells(false);
@@ -1088,7 +1113,7 @@ void BotRotationMgr::RunHealthReturn(Player* bot)
         BotEvent("Combat", "rotation", "health_return").Bot(bot).Str("what", landMs ? "kept" : "taken_back").UInt("spell", spell)
             .Int("land_in_ms", landMs ? BotOrder::Diff(landMs, now) : 0).Real("hp_pct", healthPct).Real("hp_after_pct", bot->GetHealthPct()).Emit();
     }
-    else if (SkipLogOnce(bot, 0xF0000060u | (spell & 0xFFFF)))
+    else if (StateFor(bot).RefusalLogged.Due((uint64(spell) << 8) | 67u))
         BotEvent("Combat", "rotation", "health_return").Bot(bot).Str("what", "refused").UInt("spell", spell).UInt("result", uint32(result)).Emit();
 }
 
@@ -1215,11 +1240,23 @@ uint64 BotRotationMgr::FireDefensiveOrder(Player* bot, SpellInfo const* info)
         return 0;
     // A cooldown the burst plan names too is spent on the bot's life: its step has nothing left to press.
     BotBurstOrders::NotePress(bot, BotBurstPlan::Action::Spell, info->Id, true);
+    BotDefensivePlan::Lane::Protection cast;
+    cast.HealthPct = bot->GetHealthPct();
+    cast.FloorPct = float(sBotTimeline->DeadlyFloorPct());
+    if (DefensiveAnswers(bot, info->Id))
+    {
+        cast.WorthPct = BotDefensiveOrders::WorthOf(bot, info->Id);
+        cast.Share = DefensiveShare(info->Id);
+    }
     BotControllerRef const controller = BotControllerRef::OfObject(bot);
     if (!controller)
         return 0;
-    uint64 const id = controller->DefensiveLane().Fire(bot->GetGUID(), bot->GetName(), group->GetGUID(), info->Id,
-        bot->HasAura(info->Id, bot->GetGUID()), GameTime::GetGameTimeMS());
+    BotDefensivePlan::Lane lane = controller->DefensiveLane();
+    uint64 const id = lane.Fire(bot->GetGUID(), bot->GetName(), group->GetGUID(), info->Id, bot->HasAura(info->Id, bot->GetGUID()), GameTime::GetGameTimeMS(), cast);
+    BotOrder::Order const* const open = lane.AcceptedOrderOf(bot->GetGUID());
+    if (open && open->Spell != info->Id)
+        BotEvent("Combat", "rotation", "defensive_order").Bot(bot).Str("what", "stays_open").UInt("spell", open->Spell).UInt("order_id", open->Id)
+            .UInt("cast", info->Id).Real("worth_pct", cast.WorthPct).Real("share", cast.Share).Real("projected_pct", open->Defense.ProjectedPct).Real("hp_pct", cast.HealthPct).Emit();
     BotOrder::EmitChanges(controller->OrderBoard(), bot->GetMap());
     return id;
 }

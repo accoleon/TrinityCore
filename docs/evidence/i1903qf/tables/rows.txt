@@ -1,0 +1,25 @@
+== i1903qf
+held [(('casting', 126), 34), (('refused', 108), 4), (('global_cooldown', 0), 4)]
+fired 971 late over 120 ms 54 over 500 25 under 300 ms before the hit 5
+left open by another defensive 20
+  i4 212.8 ordered 48792 cast 55233 worth 62 share 0.00 projected -169 hp 97 -> ('landed', '', 48792) 0.03
+  i4 299.9 ordered 55233 cast 48707 worth 0 share 0.00 projected -22 hp 99 -> ('landed', '', 55233) 0.00
+  i8 326.4 ordered 55233 cast 48707 worth 0 share 0.00 projected -10 hp 100 -> ('landed', '', 55233) 0.01
+  i3 339.8 ordered 55233 cast 48707 worth 30 share 0.00 projected -52 hp 85 -> ('landed', '', 55233) 0.01
+  i4 340.4 ordered 55233 cast 48707 worth 13 share 0.00 projected -9 hp 98 -> ('landed', '', 55233) 0.01
+  i2 364.5 ordered 48792 cast 55233 worth 31 share 0.00 projected -37 hp 97 -> ('landed', '', 48792) 0.01
+  i4 380.9 ordered 55233 cast 48707 worth 0 share 0.00 projected -5 hp 100 -> ('landed', '', 55233) 0.01
+  i2 404.2 ordered 55233 cast 48707 worth 28 share 0.00 projected -32 hp 100 -> ('landed', '', 55233) 0.01
+  i3 428.4 ordered 1966 cast 5277 worth 13 share 0.00 projected -74 hp 100 -> ('landed', '', 1966) 3.38
+  i6 641.9 ordered 48792 cast 55233 worth 38 share 0.00 projected -78 hp 89 -> ('landed', '', 48792) 0.01
+  i3 818.2 ordered 48792 cast 48707 worth 0 share 0.00 projected 0 hp 54 -> ('landed', '', 48792) 0.01
+  i5 835.4 ordered 1966 cast 5277 worth 50 share 0.00 projected -153 hp 98 -> ('landed', '', 1966) 0.01
+  i5 1108.3 ordered 1966 cast 31224 worth 0 share 0.00 projected 5 hp 50 -> ('cancelled', 'need_gone', 1966) 1.12
+  i4 1168.2 ordered 48792 cast 55233 worth 26 share 0.00 projected -26 hp 89 -> ('landed', '', 48792) 0.01
+  i4 1245.4 ordered 55233 cast 48707 worth 30 share 0.00 projected -57 hp 100 -> ('landed', '', 55233) 0.01
+  i5 1295.1 ordered 48792 cast 55233 worth 19 share 0.00 projected -11 hp 75 -> ('landed', '', 48792) 0.01
+  i7 1320.2 ordered 55233 cast 48707 worth 30 share 0.00 projected -92 hp 100 -> ('landed', '', 55233) 0.01
+  i8 1337.3 ordered 55233 cast 48707 worth 30 share 0.00 projected -100 hp 72 -> ('landed', '', 55233) 0.01
+  i1 1341.0 ordered 55233 cast 48707 worth 20 share 0.00 projected -102 hp 100 -> ('landed', '', 55233) 0.01
+  i6 1638.8 ordered 55233 cast 48707 worth 0 share 0.00 projected -26 hp 100 -> ('landed', '', 55233) 0.01
+health returns []

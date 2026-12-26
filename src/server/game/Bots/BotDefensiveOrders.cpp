@@ -254,6 +254,12 @@ namespace
                     state.KeptPct = healthPct;
                 if (Value::TakesHealthBack(healthPct, state.KeptPct, outlook))
                     state.KeptCast = kept.Back;
+                else if (state.KeptPct - healthPct >= Value::RETURN_GAIN_PCT && nowMs - state.KeptWaitMs >= HELD_REPORT_MS)
+                {
+                    state.KeptWaitMs = nowMs;
+                    BotEvent("Combat", "rotation", "health_return").Bot(player).Str("what", "waits").Str("why", "heavy_hit").UInt("spell", kept.Back).Real("hp_pct", healthPct)
+                        .Real("saved_pct", state.KeptPct).Real("ahead_1s_pct", Value::LossPct(outlook, 0, Value::RETURN_CLEAR_MS + 1)).Emit();
+                }
                 return;
             }
             state.KeptPct = -1.0f;
@@ -277,6 +283,7 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
         state.Losses.emplace_back(nowMs, state.HealthPct - healthPct);
     state.HealthPct = healthPct;
     state.PlannedMs = nowMs;
+    state.Near = Value::Outlook();
     state.Open = false;
     state.KeptButton = state.KeptCast = state.KeptLandMs = 0;
     BotRotationDsl::Program const* const program = RotationProgramOf(player);
@@ -316,6 +323,7 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
     // A creature that walks at any other member strikes it unless the tank takes it: that is a danger, and no measure of the stretch.
     Value::Outlook const near = OutlookOf(controller, player, *list, *projected, nowMs - list->BuiltMs, !tank || !player->isMoving(), false);
     PlanKept(player, near, state, nowMs);
+    state.Near = near;
     Value::Outlook const worst = OutlookOf(controller, player, *list, *projected, nowMs - list->BuiltMs, true, true);
     float const lossPct = Value::LossPct(outlook, 0, Value::WEIGHED_MS);
     if (lossPct > 0.0f && nowMs - state.SampledMs >= Value::SAMPLE_MS)
@@ -432,6 +440,18 @@ bool BotDefensiveOrders::Holds(Player const* bot, uint32 spell)
     if (plan && spell && plan->KeptButton == spell)
         return true;
     return plan && !plan->Open && plan->Spell != spell && std::find(plan->Decides.begin(), plan->Decides.end(), spell) != plan->Decides.end();
+}
+
+float BotDefensiveOrders::WorthOf(Player* bot, uint32 spell)
+{
+    Value::Effect effect = EffectOf(bot, spell);
+    SpellInfo const* const info = effect.Any() ? sSpellMgr->GetSpellInfo(BotDefensiveAura::Of(spell), DIFFICULTY_NONE) : nullptr;
+    if (!info)
+        return 0.0f;
+    effect.DurationMs = uint32(std::max(0, info->GetMaxDuration()));
+    BotControllerRef const controller = BotControllerRef::OfObject(bot);
+    MemberState const* const plan = controller ? PlanOf(*controller, bot) : nullptr;
+    return plan ? Value::WorthPct(plan->Near, effect) : 0.0f;
 }
 
 std::pair<uint32, uint32> BotDefensiveOrders::KeptCastOf(Player const* bot)

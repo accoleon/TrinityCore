@@ -230,6 +230,11 @@ TEST_CASE("Defensive value: a kept health goes up right before a heavy blow and 
     next.Hits.push_back({ 600, 40.0f, 1, false, true });
     CHECK_FALSE(TakesHealthBack(60.0f, 100.0f, next));
     CHECK(TakesHealthBack(40.0f, 100.0f, next));
+    // The place of the first press bars the way back while an area lies there, from half health down only one that strikes.
+    CHECK(ReturnsTo(90.0f, Ground::Clear));
+    CHECK_FALSE(ReturnsTo(60.0f, Ground::Area));
+    CHECK(ReturnsTo(28.0f, Ground::Area));
+    CHECK_FALSE(ReturnsTo(28.0f, Ground::Strike));
     // Little lost, nothing taken back.
     CHECK_FALSE(TakesHealthBack(90.0f, 100.0f, Outlook()));
 }

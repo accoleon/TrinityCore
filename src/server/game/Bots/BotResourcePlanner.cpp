@@ -364,11 +364,17 @@ namespace BotDefensivePlan
         return order && IsDefensive(*order) ? order : nullptr;
     }
 
-    uint64 Lane::Fire(ObjectGuid bot, std::string const& botName, ObjectGuid party, uint32 spell, bool standing, uint32 nowMs)
+    uint64 Lane::Fire(ObjectGuid bot, std::string const& botName, ObjectGuid party, uint32 spell, bool standing, uint32 nowMs, Protection const& cast)
     {
         for (Order const& view : Orders())
             if (view.Bot == bot && view.Why != Reason::Own && IsUnfired(view.State))
             {
+                float projectedPct = view.Defense.ProjectedPct;
+                for (Need const& need : _state.Needs)
+                    if (need.Order == view.Id)
+                        projectedPct = std::min(projectedPct, need.ProjectedPct);
+                if (!Closes(view, spell, TakenOff(cast.HealthPct, projectedPct, cast.WorthPct, cast.Share), projectedPct, cast.FloorPct))
+                    continue;
                 Order& order = *_board.Find(view.Id);
                 order.Defense.FiredMs = nowMs;
                 if (order.Spell != spell)
@@ -941,6 +947,24 @@ namespace BotDefensivePlan
     bool GoesOnEscape(bool holdsInPlace, bool movesCaster, bool onSelf, float share, bool endsForm)
     {
         return onSelf && share > 0.0f && !holdsInPlace && !movesCaster && !endsForm;
+    }
+
+    bool Closes(Order const& order, uint32 spell, float takesOffPct, float projectedPct, float floorPct)
+    {
+        return order.Spell == spell || std::min(order.Defense.ProjectedPct, projectedPct) + takesOffPct > floorPct;
+    }
+
+    float TakenOff(float healthPct, float projectedPct, float worthPct, float share)
+    {
+        float const hitPct = std::max(0.0f, healthPct - projectedPct);
+        return share >= 1.0f ? hitPct + 100.0f : std::max(worthPct, hitPct * std::max(0.0f, share));
+    }
+
+    bool HoldsOrder(uint32 landMs, uint32 nowMs, uint32 globalMs, uint32 castMs, uint32 leadMs)
+    {
+        uint32 const holdsMs = std::max(globalMs, castMs);
+        int64 const leftMs = Diff(landMs, nowMs);
+        return holdsMs && leftMs > 0 && int64(holdsMs) > leftMs - int64(leadMs);
     }
 
     bool BreaksOwnCast(uint32 castLeftMs, uint32 landMs, uint32 nowMs, uint32 minLeadMs)

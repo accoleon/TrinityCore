@@ -171,6 +171,11 @@ namespace BotDefensiveValue
     constexpr uint32 RETURN_CLEAR_MS = 1000;
     bool TakesHealthBack(float healthPct, float savedPct, Outlook const& outlook);
 
+    /// What lies at the place the health is taken back at: nothing, an area that hurts whoever stands in it until it steps out, or one that strikes.
+    enum class Ground : uint8 { Clear, Area, Strike };
+    /// Whether the member goes back there at \a healthPct: from half health down the health is worth more than the steps out of an area cost.
+    constexpr bool ReturnsTo(float healthPct, Ground ground) { return ground == Ground::Clear || (ground == Ground::Area && healthPct <= HALF_PCT); }
+
     /// Of the \a worths and \a bars of the defensives that answer a hit which leaves the member at \a projectedPct: of those that keep it above
     /// `SAVED_PCT` the one the stretch fits best (its worth over its bar), else the one that takes the most off. None when no worth is known.
     constexpr float SAVED_PCT = 5.0f;

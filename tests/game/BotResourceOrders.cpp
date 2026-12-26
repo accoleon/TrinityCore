@@ -291,10 +291,62 @@ TEST_CASE("Defensive orders: the member's own defensive timed to the hit, the sh
     // Accepted, fired with its aura standing: landed.
     CHECK(f.Orders.Ack(id, Reason::None, Now + 300));
     CHECK(f.Lane.AcceptedOrderOf(Mage));
-    CHECK(f.Lane.Fire(Mage, "Mage", Raid, Barrier, true, Now + 3000) == id);
+    CHECK(f.Lane.Fire(Mage, "Mage", Raid, Barrier, true, Now + 3000, {}) == id);
     CHECK(f.Lane.Find(id)->State == OrderState::Landed);
     CHECK(f.Lane.Holds(Mage, Now + 4000));
     CHECK(!f.Lane.Holds(Mage, Now + 6000));
+}
+
+TEST_CASE("Defensive orders: another defensive closes an order only when the hit no longer kills under it", "[botdefensive]")
+{
+    using Cast = BotDefensivePlan::Lane::Protection;
+    constexpr uint32 DarkPact = 108416;
+    auto const accepted = [](DefFixture& f, float projectedPct)
+    {
+        BotDefensivePlan::Snapshot snapshot = DefSnapshot(Now, Now + 4000);
+        snapshot.Members[0].Hits[0].ProjectedPct = projectedPct;
+        REQUIRE(PlanDef(f, snapshot).size() == 1);
+        uint64 const id = f.Orders.All().back().Id;
+        REQUIRE(f.Orders.Ack(id, Reason::None, Now + 10));
+        return id;
+    };
+    // It takes 40 percent off a hit that leaves the member at -63: the order stays and its own spell closes it.
+    DefFixture deadly;
+    uint64 const open = accepted(deadly, -63.0f);
+    CHECK(deadly.Lane.Fire(Mage, "Mage", Raid, DarkPact, true, Now + 3000, Cast{ 80.0f, 40.0f, 0.2f, 10.0f }) != open);
+    REQUIRE(deadly.Lane.AcceptedOrderOf(Mage));
+    CHECK(deadly.Lane.AcceptedOrderOf(Mage)->Id == open);
+    CHECK(deadly.Lane.Fire(Mage, "Mage", Raid, Barrier, true, Now + 3050, Cast{ 80.0f, 0.0f, 0.0f, 10.0f }) == open);
+    // The same one off a hit that leaves -20 keeps the member above the floor.
+    DefFixture answered;
+    uint64 const closed = accepted(answered, -20.0f);
+    CHECK(answered.Lane.Fire(Mage, "Mage", Raid, DarkPact, true, Now + 3000, Cast{ 80.0f, 40.0f, 0.2f, 10.0f }) == closed);
+    CHECK_FALSE(answered.Lane.AcceptedOrderOf(Mage));
+    // An immunity answers any hit, one that takes nothing off it none.
+    DefFixture immune;
+    uint64 const whole = accepted(immune, -300.0f);
+    CHECK(immune.Lane.Fire(Mage, "Mage", Raid, 642, true, Now + 2900, Cast{ 80.0f, 0.0f, 0.0f, 10.0f }) != whole);
+    CHECK(immune.Lane.Fire(Mage, "Mage", Raid, 642, true, Now + 3000, Cast{ 80.0f, 0.0f, 1.0f, 10.0f }) == whole);
+    // The hit is weighed by its last prediction when that is the worse one.
+    DefFixture worse;
+    uint64 const later = accepted(worse, -20.0f);
+    BotDefensivePlan::Snapshot snapshot = DefSnapshot(Now + 500, Now + 4000);
+    snapshot.Members[0].Hits[0].ProjectedPct = -90.0f;
+    worse.Lane.Sweep(snapshot, worse.Config);
+    CHECK(worse.Lane.Fire(Mage, "Mage", Raid, DarkPact, true, Now + 3000, Cast{ 80.0f, 40.0f, 0.2f, 10.0f }) != later);
+
+    CHECK(BotDefensivePlan::TakenOff(80.0f, -20.0f, 0.0f, 0.3f) == Catch::Approx(30.0f));
+    CHECK(BotDefensivePlan::TakenOff(80.0f, -20.0f, 45.0f, 0.3f) == Catch::Approx(45.0f));
+}
+
+TEST_CASE("Defensive orders: no cast holds the member at the last moment its defensive can go out", "[botdefensive]")
+{
+    using BotDefensivePlan::HoldsOrder;
+    CHECK(HoldsOrder(Now + 2000, Now, 1500, 0, 600));       // free again 500 ms before the hit
+    CHECK_FALSE(HoldsOrder(Now + 2100, Now, 1500, 0, 600));
+    CHECK(HoldsOrder(Now + 2100, Now, 1500, 2000, 600));    // its cast outlasts the global cooldown
+    CHECK_FALSE(HoldsOrder(Now + 300, Now, 0, 0, 600));     // what holds nothing goes out beside it
+    CHECK_FALSE(HoldsOrder(Now, Now, 1500, 0, 600));        // the hit has landed
 }
 
 TEST_CASE("Defensive orders: where the worth is known it decides, and the value rule's own hit takes its defensive or none", "[botdefensive]")
@@ -902,7 +954,7 @@ TEST_CASE("Defensive orders: one defensive a hit over a fight of repeated heavy 
                         {
                             readyAt[one.Spell] = now + one.RecoveryMs;
                             standsUntil[one.Spell] = now + one.DurationMs;
-                            f.Lane.Fire(Mage, "Mage", Raid, one.Spell, true, now);
+                            f.Lane.Fire(Mage, "Mage", Raid, one.Spell, true, now, {});
                             break;
                         }
             }

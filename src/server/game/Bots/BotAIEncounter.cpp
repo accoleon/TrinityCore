@@ -17,6 +17,7 @@
 
 #include "BotAIInternal.h"
 #include "BotSoakOrders.h"
+#include "BotResourcePlanner.h"
 #include "BotSoakPlanner.h"
 #include "BotWayOrders.h"
 
@@ -1789,7 +1790,32 @@ bool BotAI::ShellHoldsCast(Player const* bot, SpellInfo const* info)
 
 bool BotAI::GlobalCooldownBars(Player const* bot, SpellInfo const* info)
 {
-    return bot->GetSpellHistory()->HasGlobalCooldown(info) || ShellHoldsCast(bot, info);
+    return bot->GetSpellHistory()->HasGlobalCooldown(info) || ShellHoldsCast(bot, info) || OrderHoldsCast(bot, info);
+}
+
+void BotAI::KeepFreeForDefensive(Player* bot, uint32 spell, uint32 landMs)
+{
+    BotAI* const ai = dynamic_cast<BotAI*>(bot->GetAI());
+    if (!ai)
+        return;
+    ai->_orderedDefensive = spell;
+    ai->_orderedLandMs = landMs;
+    ai->_orderedReadMs = GameTime::GetGameTimeMS();
+}
+
+bool BotAI::OrderHoldsCast(Player const* bot, SpellInfo const* info)
+{
+    // Read on every tick the order stands.
+    constexpr uint32 FreshMs = 500;
+    BotAI const* const ai = dynamic_cast<BotAI const*>(bot->GetAI());
+    if (!ai || !ai->_orderedDefensive || !info || info->Id == ai->_orderedDefensive)
+        return false;
+    uint32 const now = GameTime::GetGameTimeMS();
+    SpellInfo const* const defensive = sSpellMgr->GetSpellInfo(ai->_orderedDefensive, DIFFICULTY_NONE);
+    if (!defensive || getMSTimeDiff(ai->_orderedReadMs, now) > FreshMs)
+        return false;
+    uint32 const globalMs = info->StartRecoveryCategory && info->StartRecoveryCategory == defensive->StartRecoveryCategory ? info->StartRecoveryTime : 0;
+    return BotDefensivePlan::HoldsOrder(ai->_orderedLandMs, now, globalMs, info->CalcCastTime(), BotDefensivePlan::Config().FreeLeadMs);
 }
 
 bool BotAI::UpdateEncounterSoak()

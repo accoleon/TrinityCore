@@ -55,6 +55,8 @@ namespace BotDefensiveOrders
         uint32 KeptLandMs = 0;          // ... the landing of the blow it goes up for (0: it takes the health back)
         float KeptPct = -1.0f;          // the health its standing aura gives back (negative: none stands)
         std::optional<Position> KeptAt;  // ... and the place
+        uint32 KeptWaitMs = 0;          // the last report that the health is not taken back yet
+        BotDefensiveValue::Outlook Near;    // what the last plan expects at the member (nothing: no fight)
         std::map<ObjectGuid, uint32> Circles;   // bot-state: owner MemberState - by bearer, the latest landing reported
     };
 
@@ -71,6 +73,9 @@ namespace BotDefensiveOrders
     /// held or not.
     bool Decides(Player const* bot, uint32 spell);
     bool Holds(Player const* bot, uint32 spell);
+
+    /// What \a bot's own \a spell takes off all that the last plan expects at it while it stands, % of its maximum health (0: not known).
+    float WorthOf(Player* bot, uint32 spell);
 
     /// The cast of its health-returning defensive \a bot is ordered to make now: the spell (0: none) and the landing of the blow it answers (0: it
     /// takes the health back). `NoteKept`: it was cast.
