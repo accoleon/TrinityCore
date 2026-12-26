@@ -20,6 +20,7 @@
 #include "BotBlowHeal.h"
 #include "BotHealProjectMath.h"
 #include <limits>
+#include <string>
 
 using namespace BotBlowHeal;
 
@@ -218,6 +219,35 @@ TEST_CASE("BotBlowHeal: the member a heal to full goes to", "[BotBlowHeal]")
     CHECK(!FullHealOn({ mage, threatened }));
     CHECK(FullHealOn({ mage, threatened, healer }) == 2);
     CHECK(!FullHealOn({}));
+}
+
+TEST_CASE("BotBlowHeal: why a low member gets no heal to full", "[BotBlowHeal]")
+{
+    FullHealFacts const free;
+    CHECK(NoFullHeal(free) == nullptr);
+    auto const why = [&](auto&& change) { FullHealFacts facts = free; change(facts); return std::string(NoFullHeal(facts)); };
+    CHECK(why([](FullHealFacts& facts) { facts.Ready = false; }) == "recovers");
+    CHECK(why([](FullHealFacts& facts) { facts.Bars = true; }) == "barred");
+    CHECK(why([](FullHealFacts& facts) { facts.Acts = false; }) == "cannot_act");
+    CHECK(why([](FullHealFacts& facts) { facts.Reach = false; }) == "out_of_reach");
+    CHECK(why([](FullHealFacts& facts) { facts.Sight = false; }) == "no_sight");
+    CHECK(why([](FullHealFacts& facts) { facts.Targets = false; }) == "parted");
+    CHECK(why([](FullHealFacts& facts) { facts.Free = false; }) == "held");
+    CHECK(why([](FullHealFacts& facts) { facts.TankFirst = true; }) == "tank_threatened");
+    CHECK(why([](FullHealFacts& facts) { facts.Dies = false; }) == "lives");
+    // One that has not recovered is named first: nothing else matters then.
+    CHECK(why([](FullHealFacts& facts) { facts.Ready = facts.Dies = facts.Reach = false; }) == "recovers");
+}
+
+TEST_CASE("BotBlowHeal: a heal that lands after the member's own ticks have killed it is not picked", "[BotBlowHeal]")
+{
+    // A member at 4 percent, a tick of 19 in 530 ms, the blow in 2940: the larger heal takes 1293 ms, the small one none.
+    std::vector<Beat> const ticks = { { 530, 19.0f }, { 1530, 19.0f } };
+    std::optional<std::size_t> const last = DrainedBy(4.0f, 100.0f, 0.0f, ticks, CONFIG);
+    REQUIRE(last == 0);
+    std::vector<Heal> const heals = { { 1, 0, 1293, { 30.0f }, false, 30.0f }, { 2, 0, 0, { 18.0f }, false, 18.0f } };
+    CHECK(Pick({ 90.0f }, heals, 2940, CONFIG) == 0);
+    CHECK(Pick({ 90.0f }, heals, ticks[*last].Ms, CONFIG) == 1);
 }
 
 TEST_CASE("BotBlowHeal: the health of a falling member runs out by its loss and its healing", "[BotBlowHeal]")

@@ -172,6 +172,24 @@ namespace BotBlowHeal
     constexpr bool ImmunityFirst(bool onItself, bool tank, bool ready, bool bars) { return onItself && !tank && ready && bars; }
     TC_GAME_API std::optional<std::size_t> FullHealOn(std::vector<Falling> const& members);
 
+    /// A member at this much of its health or less without the heal to full has the reason named (`NoFullHeal`).
+    constexpr float NAMED_PCT = 25.0f;
+    /// What stands between a low member and the heal to full.
+    struct FullHealFacts
+    {
+        bool Acts = true;               // the healer is not stunned or silenced
+        bool Ready = true;              // the heal has recovered
+        bool Free = true;               // no global cooldown and no order of its own holds the cast
+        bool Bars = false;              // an aura on the member refuses it (Forbearance)
+        bool Reach = true;
+        bool Sight = true;
+        bool Targets = true;            // no aura parts healer and member
+        bool Dies = true;
+        bool TankFirst = false;         // it is kept for the threatened tank
+    };
+    /// Why the heal to full does not go to a member, null when nothing keeps it back.
+    TC_GAME_API char const* NoFullHeal(FullHealFacts const& facts);
+
     /// The ms until a member at \a nowPct that loses \a lossPctPerSec and is healed \a healPctPerSec is out of health; the largest value when it lives.
     TC_GAME_API uint32 RunsOutMs(float nowPct, float lossPctPerSec, float healPctPerSec);
 

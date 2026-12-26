@@ -265,6 +265,10 @@ namespace
             return false;
         if (FallsNow(member))
             return true;
+        // Outside a fight no forecast is kept for it: what is on it decides.
+        if (!member->IsInCombat())
+            if (std::optional<uint32> const deadMs = PeriodicDeathMs(member); deadMs && *deadMs <= BLOW.NearMs)
+                return true;
         BotTimeline::ListPtr list;
         BotTimeline::View const view = sBotRotationMgr->TimelineViewOf(member, nullptr, &list);
         uint32 const now = GameTime::GetGameTimeMS();
@@ -563,7 +567,7 @@ bool BotRotationMgr::GuardItemHeld(Player* bot, Action what) const
 
 void BotRotationMgr::RunFullHeal(Player* bot)
 {
-    if (!bot->IsAlive() || !bot->IsInCombat() || !CanAct(bot))
+    if (!bot->IsAlive())
         return;
     Group* const group = bot->GetGroup();
     if (!group || group->GetMembersCount() > PARTY_MEMBERS)
@@ -572,7 +576,8 @@ void BotRotationMgr::RunFullHeal(Player* bot)
     for (GroupReference const& reference : group->GetMembers())
         if (Player* const one = reference.GetSource(); one && one->GetMap() == bot->GetMap() && one->IsAlive())
             members.push_back(one);
-    if (std::none_of(members.begin(), members.end(), [](Player const* one) { return one->GetHealthPct() <= BotBlowHeal::FULL_HEAL_PCT; }))
+    // A member under a harmful effect that outlasts the fight dies outside one.
+    if (std::none_of(members.begin(), members.end(), [](Player const* one) { return one->GetHealthPct() <= BotBlowHeal::FULL_HEAL_PCT && (one->IsInCombat() || BleedsOut(one)); }))
         return;
     BotRotationDsl::Program const* const program = RotationProgramOf(bot);
     if (!program)
@@ -585,8 +590,14 @@ void BotRotationMgr::RunFullHeal(Player* bot)
         if (!button || !button->HasEffect(SPELL_EFFECT_HEAL_MAX_HEALTH) || !bot->HasSpell(button->Id))
             continue;
         SpellInfo const* const info = static_cast<Unit const*>(bot)->GetCastSpellInfo(button).SpellInfo;
-        if (!info || !bot->GetSpellHistory()->IsReady(button) || !bot->GetSpellHistory()->IsReady(info) || BotAI::GlobalCooldownBars(bot, info))
+        if (!info)
             return;
+        BotBlowHeal::FullHealFacts healer;
+        healer.Acts = CanAct(bot);
+        healer.Ready = bot->GetSpellHistory()->IsReady(button) && bot->GetSpellHistory()->IsReady(info);
+        healer.Free = !BotAI::GlobalCooldownBars(bot, info);
+        bool const casts = healer.Acts && healer.Ready && healer.Free;
+        std::vector<BotBlowHeal::FullHealFacts> facts(members.size(), healer);
         std::vector<BotBlowHeal::Falling> falling(members.size());
         for (std::size_t i = 0; i < members.size(); ++i)
         {
@@ -595,10 +606,29 @@ void BotRotationMgr::RunFullHeal(Player* bot)
             falling[i].Self = one == bot;
             falling[i].Tank = sBotLfgMgr->IsPartyTank(one);
             falling[i].Threatened = falling[i].Tank && !TargetBars(info, one) && BotPullApproachOrders::ReliefDue(one);
-            falling[i].Dies = falling[i].HealthPct <= BotBlowHeal::FULL_HEAL_PCT && !TargetBars(info, one)
-                && (one == bot || (bot->IsWithinDistInMap(one, info->GetMaxRange(true, bot)) && bot->IsWithinLOSInMap(one) && !InterferenceRefuses(bot, one))) && Dies(one);
+            if (falling[i].HealthPct > (casts ? BotBlowHeal::FULL_HEAL_PCT : BotBlowHeal::NAMED_PCT))
+                continue;
+            facts[i].Bars = TargetBars(info, one);
+            facts[i].Reach = one == bot || bot->IsWithinDistInMap(one, info->GetMaxRange(true, bot));
+            facts[i].Sight = one == bot || bot->IsWithinLOSInMap(one);
+            facts[i].Targets = one == bot || !InterferenceRefuses(bot, one);
+            facts[i].Dies = Dies(one);
+            falling[i].Dies = casts && !facts[i].Bars && facts[i].Reach && facts[i].Sight && facts[i].Targets && facts[i].Dies;
         }
+        bool const threatened = std::ranges::any_of(falling, [](BotBlowHeal::Falling const& one) { return one.Tank && one.Threatened; });
         std::optional<std::size_t> const pick = BotBlowHeal::FullHealOn(falling);
+        for (std::size_t i = 0; i < members.size(); ++i)
+        {
+            if (pick == i || falling[i].HealthPct > BotBlowHeal::NAMED_PCT)
+                continue;
+            facts[i].TankFirst = threatened && !falling[i].Tank && !falling[i].Self;
+            char const* const why = BotBlowHeal::NoFullHeal(facts[i]);
+            if (sBotTimeline->Throttle(Trinity::StringFormat("no_full_heal:{}:{}", bot->GetGUID().GetCounter(), members[i]->GetGUID().GetCounter()), GameTime::GetGameTimeMS(), 1000))
+                BotEvent("Combat", "rotation", "full_heal").Bot(bot).Str("what", "declined").Str("why", why ? why : "other_member").UInt("spell", button->Id)
+                    .Str("target", members[i]->GetName()).UInt("target_guid", members[i]->GetGUID().GetCounter()).Real("hp_pct", falling[i].HealthPct)
+                    .UInt("ready_in_ms", ReadyInMs(bot, button)).Bool("dies", facts[i].Dies).Real("lost_pct", BotDefensiveOrders::LostPctOf(members[i]))
+                    .Real("yd", bot->GetDistance(members[i])).Bool("tank", falling[i].Tank).Bool("in_combat", members[i]->IsInCombat()).Emit();
+        }
         if (!pick)
             return;
         Player* const target = members[*pick];
@@ -682,7 +712,7 @@ void BotRotationMgr::PressExternalOrder(Player* bot)
 
 void BotRotationMgr::RunLastAnswer(Player* bot)
 {
-    if (!bot->IsAlive() || !bot->IsInCombat() || !CanAct(bot))
+    if (!bot->IsAlive() || (!bot->IsInCombat() && !BleedsOut(bot)) || !CanAct(bot))
         return;
     Group const* const group = bot->GetGroup();
     if (!group || group->GetMembersCount() > PARTY_MEMBERS || !Dies(bot))
@@ -1135,7 +1165,10 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
                 continue;
             members.push_back(member);
             shorts.push_back(order.Blow.Short);
-            uint32 const inMs = uint32(BotOrder::Diff(order.Blow.LandMs, now));
+            uint32 inMs = uint32(BotOrder::Diff(order.Blow.LandMs, now));
+            // The effects on it may take the last of its health before the blow lands.
+            if (order.Blow.Short > 0.0f && member->GetHealthPct() <= BotBlowHeal::FULL_HEAL_PCT)
+                inMs = std::min(inMs, std::max<uint32>(1, PeriodicDeathMs(member).value_or(inMs)));
             lands.push_back(inMs);
             falls.push_back(order.Blow.Falls);
             runs.push_back(order.Blow.Spell ? 0.0f : order.Blow.Damage);
@@ -1364,6 +1397,24 @@ namespace BotRotationDetail
         return loss * 100.0f / float(std::max<uint64>(1, member->GetMaxHealth()));
     }
 
+    std::optional<uint32> PeriodicDeathMs(Player* member)
+    {
+        std::vector<HostilePeriodicTick> ticks;
+        CollectHostilePeriodicTicks(member, BLOW.DrainMs, ticks);
+        std::vector<BotBlowHeal::Beat> beats;
+        for (HostilePeriodicTick const& tick : ticks)
+        {
+            for (uint32 k = 0; k < tick.Ticks; ++k)
+                beats.push_back({ tick.TickMs(k), tick.TickAt(k) });
+            if (float const last = tick.LastTick(); last > 0.0f)
+                beats.push_back({ tick.LastMs, last });
+        }
+        std::ranges::sort(beats, {}, &BotBlowHeal::Beat::Ms);
+        std::optional<std::size_t> const last = BotBlowHeal::DrainedBy(float(member->GetHealth()), float(member->GetMaxHealth()),
+            std::max(0.0f, float(member->GetTotalAuraModifier(SPELL_AURA_SCHOOL_ABSORB))), beats, BLOW);
+        return last ? std::optional<uint32>(beats[*last].Ms) : std::nullopt;
+    }
+
     bool BleedsOut(Player const* member)
     {
         return member->IsAlive() && !member->IsInCombat() && member->GetMap()->IsDungeon()
@@ -1394,11 +1445,14 @@ bool BotRotationMgr::RunAftercare(Player* bot)
     Player* const patient = AftercarePatient(bot);
     if (!patient || !CanAct(bot) || bot->HasUnitState(UNIT_STATE_CASTING))
         return false;
+    // On its way out of harmful ground it stands for no cast: the ground ends the cast again, and it stays there.
+    BotAI const* const ai = dynamic_cast<BotAI const*>(bot->GetAI());
+    bool const leaves = ai && ai->MoveOwnerLive() == MoveOwner::Hazard;
     // The mount of the way to the next pull refuses every heal (SPELL_FAILED_NOT_MOUNTED).
     if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
         BotTravelMgr::Dismount(bot);
     // A cast needs its feet still, and the heals are read as they are cast from where it stands.
-    if (bot->isMoving())
+    if (bot->isMoving() && !leaves)
         bot->StopMoving();
     if (!bot->IsStandState())
         bot->SetStandState(UNIT_STAND_STATE_STAND);
@@ -1409,6 +1463,8 @@ bool BotRotationMgr::RunAftercare(Player* bot)
         if (patient == bot || bot->IsWithinDistInMap(patient, info->GetMaxRange(true, bot)))
         {
             uint32 const castMs = HealCastMs(bot, info);
+            if (leaves && castMs)
+                continue;
             heals.push_back({ info->Id, castMs, HealAmounts(bot, info, patient, on, castMs, castMs + 1).front() * 100.0f / maxHealth });
         }
     float const lossPct = PeriodicLossPct(patient);

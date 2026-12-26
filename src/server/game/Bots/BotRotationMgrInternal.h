@@ -459,6 +459,8 @@ namespace BotRotationDetail
     /// before its passing damage taken auras, \a Taken the share they leave over time (`TickAt`), \a FirstMs the next tick, \a Ticks the ticks within the look-ahead, \a TickSpell the spell whose hit lands.
     /// What the harmful periodic effects on \a member still take off it, in percent of its health.
     float PeriodicLossPct(Player const* member);
+    /// The ms until the harmful periodic effects on \a member, nothing else counted, take the last of its health; nothing when it outlives them.
+    std::optional<uint32> PeriodicDeathMs(Player* member);
     /// Whether they leave it so little (`BotAftercare::Deadly`) that its party plans its defensives and externals although no fight is on.
     bool BleedsOut(Player const* member);
 

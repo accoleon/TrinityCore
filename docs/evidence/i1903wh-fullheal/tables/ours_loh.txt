@@ -1,0 +1,187 @@
+## vx: keys 14, 57 uses, 4.07 a key, 4.06 in 1700 s; shortest gap 81 s
+   on {'tank': 14, 'self': 14, 'other': 29} health quartiles [26, 35, 40] at 25 or less 12, 25-35 16, 35-50 28, over 50 1 by {'full_heal': 39, 'rotation': 18} lowest in the 8 s after <25: 2
+   stretches below 25 % of 1 s or more: {'on recovery': 2, 'on recovery, died': 1, 'READY unused': 3, 'READY unused, died': 0, 'out of reach': 1, 'out of reach, died': 0, 'used': 1, 'used, died': 0}
+   Mabredayi 670.0 s Blood tank 2.0 s below 25, lowest 6, 6 yd
+   Mabredayd 826.8 s Arms 1.0 s below 25, lowest 21, 3 yd
+   Mabredayn 879.0 s Blood tank 2.5 s below 25, lowest 14, 4 yd
+   death Mabredaye 1407 s Elemental by 1247366 (46 %), 17 yd, healer 83 %, Lay on Hands last 55 s before, Forbearance none
+   death Mabredayc 95 s Holy by 1297701 (25 %), 0 yd, healer 25 %, Lay on Hands never used, Forbearance none
+   death Mabredayg 126 s Elemental by 1238439 (3 %), 11 yd, healer 93 %, Lay on Hands last 3 s before, Forbearance 3 s old
+   death Mabredayk 1515 s Arms by 1297793 (119 %), 43 yd, healer 100 %, Lay on Hands last 833 s before, Forbearance none
+   use Mabredaye 38 s Blood 45% full_heal, lowest after 92
+   use Mabredaye 424 s Holy 26% full_heal, lowest after 76
+   use Mabredaye 742 s Blood 25% full_heal, lowest after 100
+   use Mabredaye 1352 s Holy 28% full_heal, lowest after 88
+   use Mabredayc 177 s Holy 42% full_heal, lowest after 34
+   use Mabredayc 420 s Arms 39% rotation, lowest after 75
+   use Mabredayc 645 s Blood 38% full_heal, lowest after 70
+   use Mabredayc 1721 s Subtlety 10% rotation, lowest after 100
+   use Mabredayh 798 s Subtlety 33% rotation, lowest after 62
+   use Mabredayf 71 s Elemental 48% full_heal, lowest after 68
+   use Mabredayf 544 s Arms 40% rotation, lowest after 65
+   use Mabredayf 756 s Blood 38% full_heal, lowest after 87
+   use Mabredayf 864 s Holy 92% rotation, lowest after 48
+   use Mabredayf 1307 s Arms 36% rotation, lowest after 74
+   use Mabredayf 1438 s Subtlety 20% full_heal, lowest after 100
+   use Mabredayf 1611 s Arms 35% full_heal, lowest after 69
+   use Mabredayi 352 s Arms 43% rotation, lowest after 67
+   use Mabredayi 588 s Arms 39% rotation, lowest after 71
+   use Mabredayi 1275 s Holy 46% full_heal, lowest after 20
+   use Mabredayj 158 s Holy 27% full_heal, lowest after 55
+   use Mabredayj 614 s Blood 24% full_heal, lowest after 61
+   use Mabredayj 1309 s Elemental 27% full_heal, lowest after 56
+   use Mabredaya 37 s Blood 41% full_heal, lowest after 83
+   use Mabredaya 407 s Arms 36% rotation, lowest after 59
+   use Mabredaya 602 s Blood 36% full_heal, lowest after 46
+   use Mabredaya 1481 s Arms 1% full_heal, lowest after 98
+   use Mabredayb 70 s Blood 16% full_heal, lowest after 79
+   use Mabredayb 151 s Elemental 47% full_heal, lowest after 60
+   use Mabredayb 330 s Holy 34% rotation, lowest after 47
+   use Mabredayb 690 s Blood 37% full_heal, lowest after 54
+   use Mabredayb 1014 s Elemental 46% rotation, lowest after 76
+   use Mabredayb 1354 s Elemental 37% rotation, lowest after 40
+   use Mabredayb 1503 s Holy 22% full_heal, lowest after 97
+   use Mabredayd 73 s Blood 24% full_heal, lowest after 52
+   use Mabredayd 446 s Elemental 40% rotation, lowest after 40
+   use Mabredayd 595 s Blood 31% full_heal, lowest after 75
+   use Mabredayg 123 s Elemental 48% full_heal, lowest after 0
+   use Mabredayg 366 s Holy 27% full_heal, lowest after 70
+   use Mabredayg 1640 s Arms 24% full_heal, lowest after 65
+   use Mabredayk 141 s Holy 11% full_heal, lowest after 53
+   use Mabredayk 562 s Arms 29% full_heal, lowest after 80
+   use Mabredayk 681 s Holy 46% full_heal, lowest after 99
+   use Mabredayl 72 s Blood 19% full_heal, lowest after 80
+   use Mabredayl 385 s Arms 38% rotation, lowest after 58
+   use Mabredayl 611 s Blood 27% full_heal, lowest after 36
+   use Mabredayl 860 s Elemental 2% full_heal, lowest after 74
+   use Mabredayl 1310 s Elemental 39% rotation, lowest after 60
+   use Mabredaym 119 s Holy 31% full_heal, lowest after 29
+   use Mabredaym 281 s Holy 29% full_heal, lowest after 90
+   use Mabredaym 1278 s Arms 26% full_heal, lowest after 96
+   use Mabredaym 1455 s Arms 47% full_heal, lowest after 46
+   use Mabredaym 1738 s Subtlety 32% rotation, lowest after 80
+   use Mabredayn 141 s Elemental 48% full_heal, lowest after 100
+   use Mabredayn 489 s Holy 30% full_heal, lowest after 96
+   use Mabredayn 734 s Blood 27% full_heal, lowest after 49
+   use Mabredayn 880 s Arms 44% rotation, lowest after 86
+   use Mabredayn 1428 s Elemental 36% rotation, lowest after 39
+## vn: keys 14, 50 uses, 3.57 a key, 3.50 in 1700 s; shortest gap 122 s
+   on {'other': 26, 'tank': 12, 'self': 12} health quartiles [25, 36, 43] at 25 or less 12, 25-35 12, 35-50 23, over 50 3 by {'full_heal': 36, 'rotation': 14} lowest in the 8 s after <25: 2
+   stretches below 25 % of 1 s or more: {'out of reach': 2, 'out of reach, died': 2, 'on recovery': 8, 'on recovery, died': 3, 'used': 2, 'used, died': 0}
+
+   death Mabredape 484 s Elemental by 1235125 (11 %), 58 yd, healer 83 %, Lay on Hands last 360 s before, Forbearance none
+   death Mabredape 1050 s Holy by 1235635 (128 %), 0 yd, healer 88 %, Lay on Hands last 475 s before, Forbearance none
+   death Mabredapa 1084 s Arms by 0 (100 %), 0 yd, healer 100 %, Lay on Hands last 135 s before, Forbearance none
+   death Mabredapb 103 s Subtlety by 1238439 (12 %), 89 yd, healer 100 %, Lay on Hands never used, Forbearance none
+   death Mabredapb 227 s Elemental by 1241214 (27 %), 18 yd, healer 87 %, Lay on Hands never used, Forbearance none
+   death Mabredapg 809 s Elemental by 1241464 (8 %), 31 yd, healer 100 %, Lay on Hands last 123 s before, Forbearance none
+   death Mabredapm 187 s Elemental by 1238439 (13 %), 20 yd, healer 63 %, Lay on Hands last 31 s before, Forbearance none
+   death Mabredapk 783 s Subtlety by 1241464 (12 %), 27 yd, healer 84 %, Lay on Hands last 6 s before, Forbearance 6 s old
+   use Mabredape 125 s Elemental 47% full_heal, lowest after 46
+   use Mabredape 576 s Blood 40% full_heal, lowest after 43
+   use Mabredape 1180 s Subtlety 29% full_heal, lowest after 100
+   use Mabredapa 124 s Elemental 41% full_heal, lowest after 53
+   use Mabredapa 717 s Blood 37% full_heal, lowest after 59
+   use Mabredapa 949 s Elemental 44% full_heal, lowest after 46
+   use Mabredapa 1093 s Arms 41% rotation, lowest after 93
+   use Mabredapa 1247 s Arms 25% full_heal, lowest after 100
+   use Mabredapa 1447 s Arms 35% full_heal, lowest after 68
+   use Mabredapb 264 s Subtlety 43% full_heal, lowest after 7
+   use Mabredapb 469 s Holy 39% rotation, lowest after 74
+   use Mabredapb 692 s Blood 39% full_heal, lowest after 85
+   use Mabredapb 1417 s Subtlety 22% full_heal, lowest after 64
+   use Mabredapd 591 s Blood 46% full_heal, lowest after 62
+   use Mabredapd 1338 s Elemental 55% rotation, lowest after 44
+   use Mabredapf 79 s Elemental 38% rotation, lowest after 53
+   use Mabredapf 729 s Blood 38% full_heal, lowest after 69
+   use Mabredapf 1378 s Elemental 21% full_heal, lowest after 78
+   use Mabredapf 1573 s Blood 46% full_heal, lowest after 86
+   use Mabredapg 121 s Arms 26% full_heal, lowest after 95
+   use Mabredapg 513 s Elemental 39% rotation, lowest after 64
+   use Mabredapg 686 s Blood 40% full_heal, lowest after 58
+   use Mabredaph 636 s Blood 8% full_heal, lowest after 96
+   use Mabredaph 770 s Arms 34% full_heal, lowest after 82
+   use Mabredaph 1331 s Holy 20% full_heal, lowest after 81
+   use Mabredapi 154 s Elemental 49% full_heal, lowest after 65
+   use Mabredapi 497 s Arms 69% rotation, lowest after 67
+   use Mabredapi 1324 s Elemental 38% rotation, lowest after 63
+   use Mabredapj 140 s Holy 42% full_heal, lowest after 34
+   use Mabredapl 125 s Holy 33% full_heal, lowest after 45
+   use Mabredapl 451 s Holy 32% rotation, lowest after 81
+   use Mabredapl 731 s Blood 19% full_heal, lowest after 62
+   use Mabredapl 864 s Arms 24% rotation, lowest after 66
+   use Mabredapl 1479 s Holy 29% full_heal, lowest after 45
+   use Mabredapm 155 s Holy 26% rotation, lowest after 30
+   use Mabredapm 732 s Blood 47% full_heal, lowest after 79
+   use Mabredapm 879 s Elemental 8% full_heal, lowest after 93
+   use Mabredapm 1313 s Holy 34% full_heal, lowest after 57
+   use Mabredapm 1435 s Holy 45% full_heal, lowest after 31
+   use Mabredapk 585 s Holy 32% rotation, lowest after 100
+   use Mabredapk 777 s Subtlety 19% full_heal, lowest after 0
+   use Mabredapk 1259 s Holy 28% full_heal, lowest after 58
+   use Mabredapn 36 s Arms 4% rotation, lowest after 35
+   use Mabredapn 831 s Arms 49% full_heal, lowest after 74
+   use Mabredapn 1282 s Blood 43% full_heal, lowest after 45
+   use Mabredapc 161 s Arms 25% full_heal, lowest after 62
+   use Mabredapc 685 s Blood 30% full_heal, lowest after 36
+   use Mabredapc 1018 s Elemental 100% rotation, lowest after 38
+   use Mabredapc 1350 s Holy 31% rotation, lowest after 57
+   use Mabredapc 1563 s Subtlety 22% full_heal, lowest after 100
+## vq1: keys 14, 19 uses, 1.36 a key, 3.67 in 1700 s; shortest gap 86 s
+   on {'other': 8, 'tank': 6, 'self': 5} health quartiles [28, 37, 40] at 25 or less 3, 25-35 4, 35-50 12, over 50 0 by {'rotation': 6, 'full_heal': 13} lowest in the 8 s after <25: 1
+   stretches below 25 % of 1 s or more: {'on recovery': 1, 'on recovery, died': 0, 'used': 1, 'used, died': 0}
+
+   death Mabredaci 114 s Elemental by 1238439 (11 %), 53 yd, healer 100 %, Lay on Hands last 77 s before, Forbearance none
+   use Mabredacd 113 s Elemental 37% rotation, lowest after 75
+   use Mabredacd 601 s Blood 21% full_heal, lowest after 52
+   use Mabredacj 383 s Elemental 39% rotation, lowest after 38
+   use Mabredacm 115 s Arms 37% rotation, lowest after 75
+   use Mabredacn 109 s Elemental 4% full_heal, lowest after 78
+   use Mabredacn 455 s Arms 21% full_heal, lowest after 83
+   use Mabredacg 449 s Arms 40% rotation, lowest after 79
+   use Mabredach 153 s Holy 37% full_heal, lowest after 22
+   use Mabredack 147 s Holy 30% rotation, lowest after 46
+   use Mabredacl 133 s Holy 40% full_heal, lowest after 27
+   use Mabredacl 467 s Holy 28% full_heal, lowest after 51
+   use Mabredacl 553 s Blood 41% full_heal, lowest after 77
+   use Mabredacf 134 s Arms 41% full_heal, lowest after 91
+   use Mabredacf 564 s Blood 46% full_heal, lowest after 75
+   use Mabredacc 40 s Blood 40% full_heal, lowest after 64
+   use Mabredaca 122 s Holy 27% full_heal, lowest after 61
+   use Mabredacb 555 s Blood 43% full_heal, lowest after 67
+   use Mabredaci 37 s Blood 36% full_heal, lowest after 79
+   use Mabredaci 517 s Arms 30% rotation, lowest after 42
+## vq2: keys 14, 23 uses, 1.64 a key, 4.39 in 1700 s; shortest gap 93 s
+   on {'self': 8, 'tank': 4, 'other': 11} health quartiles [28, 32, 39] at 25 or less 2, 25-35 13, 35-50 7, over 50 1 by {'full_heal': 14, 'rotation': 9} lowest in the 8 s after <25: 1
+   stretches below 25 % of 1 s or more: {'on recovery': 3, 'on recovery, died': 1, 'healer dead': 2, 'healer dead, died': 2, 'Forbearance': 1, 'Forbearance, died': 0}
+
+   death Mabredada 150 s Holy by 1238725 (18 %), 0 yd, healer 10 %, Lay on Hands last 27 s before, Forbearance 27 s old
+   death Mabredada 165 s Elemental by 1238439 (10 %), 6 yd, healer 0 %, Lay on Hands last 42 s before, Forbearance none
+   death Mabredade 263 s Subtlety by 1234021 (106 %), 12 yd, healer 77 %, Lay on Hands last 115 s before, Forbearance none
+   death Mabredadk 257 s Holy by 1234021 (116 %), 0 yd, healer 76 %, Lay on Hands last 147 s before, Forbearance none
+   death Mabredadg 148 s Holy by 1238439 (18 %), 0 yd, healer 100 %, Lay on Hands last 1 s before, Forbearance 1 s old
+   death Mabredadg 157 s Elemental by 1238439 (17 %), 13 yd, healer 0 %, Lay on Hands last 10 s before, Forbearance none
+   death Mabredadg 174 s Arms by 1238725 (10 %), 9 yd, healer 100 %, Lay on Hands last 27 s before, Forbearance none
+   use Mabredada 123 s Holy 41% full_heal, lowest after 29
+   use Mabredada 488 s Holy 28% full_heal, lowest after 61
+   use Mabredadi 156 s Blood 32% full_heal, lowest after 74
+   use Mabredadi 470 s Arms 37% rotation, lowest after 63
+   use Mabredadd 445 s Elemental 100% rotation, lowest after 67
+   use Mabredadd 624 s Subtlety 30% rotation, lowest after 90
+   use Mabredade 149 s Elemental 44% full_heal, lowest after 59
+   use Mabredade 271 s Subtlety 20% rotation, lowest after 54
+   use Mabredadh 77 s Blood 27% full_heal, lowest after 64
+   use Mabredadf 111 s Arms 34% rotation, lowest after 68
+   use Mabredadf 454 s Arms 33% rotation, lowest after 69
+   use Mabredadj 483 s Holy 30% full_heal, lowest after 92
+   use Mabredadj 576 s Subtlety 28% full_heal, lowest after 89
+   use Mabredadk 111 s Arms 45% full_heal, lowest after 46
+   use Mabredadk 451 s Elemental 39% rotation, lowest after 53
+   use Mabredadl 63 s Blood 36% full_heal, lowest after 92
+   use Mabredadl 387 s Arms 23% full_heal, lowest after 67
+   use Mabredadg 147 s Holy 26% full_heal, lowest after 0
+   use Mabredadg 451 s Holy 27% full_heal, lowest after 60
+   use Mabredadm 125 s Holy 32% rotation, lowest after 59
+   use Mabredadn 89 s Holy 34% rotation, lowest after 66
+   use Mabredadn 467 s Holy 28% full_heal, lowest after 63
+   use Mabredadn 605 s Blood 47% full_heal, lowest after 34

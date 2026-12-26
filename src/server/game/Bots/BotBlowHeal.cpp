@@ -186,6 +186,12 @@ namespace BotBlowHeal
         return best;
     }
 
+    char const* NoFullHeal(FullHealFacts const& facts)
+    {
+        return !facts.Ready ? "recovers" : facts.Bars ? "barred" : !facts.Acts ? "cannot_act" : !facts.Reach ? "out_of_reach" : !facts.Sight ? "no_sight"
+            : !facts.Targets ? "parted" : !facts.Free ? "held" : facts.TankFirst ? "tank_threatened" : !facts.Dies ? "lives" : nullptr;
+    }
+
     uint32 RunsOutMs(float nowPct, float lossPctPerSec, float healPctPerSec)
     {
         float const net = lossPctPerSec - healPctPerSec;

@@ -26,6 +26,7 @@
 #include "BotPerf.h"
 #include "BotAI.h"
 #include "BotBoonOrders.h"
+#include "BotBossFloorOrders.h"
 #include "BotBurstOrders.h"
 #include "BotGateOrders.h"
 #include "BotHoldOrders.h"
@@ -282,6 +283,14 @@ namespace
             float const angle = bot->GetAbsoluteAngle(caster);
             if (BotAI::BeyondHealer(bot, bot->GetPositionX() + std::cos(angle) * walkYd, bot->GetPositionY() + std::sin(angle) * walkYd))
                 why = "beyond_healer";
+        }
+        // The pull that begins shuts the boss's door behind the party: a member outside it stays there for the whole fight.
+        if (why.empty() && bot->GetMap()->IsDungeon())
+        {
+            float const walkYd = KickStepInWalkYd(bot, kick, caster);
+            float const angle = bot->GetAbsoluteAngle(caster);
+            if (BotBossFloorOrders::StepsOut(bot, bot->GetPositionX() + std::cos(angle) * walkYd, bot->GetPositionY() + std::sin(angle) * walkYd, bot->GetPositionZ()))
+                why = "boss_door";
         }
         return why.empty();
     }

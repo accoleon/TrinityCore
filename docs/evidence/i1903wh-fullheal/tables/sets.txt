@@ -1,0 +1,24 @@
+wh: keys 14 timed 14 | without a death 13, deaths 2 | wipes 0 | median 1681 s | falls 12, 0.031 a key minute | below 25 % for 1 s or more 7 | Lay on Hands 3.29 a key | refusals {'parted': 2, 'recovers': 24, 'lives': 6, 'out_of_reach': 3, 'barred': 1, 'no_sight': 1}
+   death: instance 1 second 781.4 Belturoza spell 1241464
+   death: instance 1 second 796.1 Halbriwza spell 1240280
+vx: keys 14 timed 14 | without a death 10, deaths 4 | wipes 0 | median 1711 s | falls 17, 0.043 a key minute | below 25 % for 1 s or more 7 | Lay on Hands 4.07 a key | refusals {}
+   p against wh: timed 1.000, without a death 0.326, deaths a key 0.736, falls 0.406, time 0.450
+   death: instance 3 second 94.7 Mabredayc spell 1297701
+   death: instance 5 second 1407.2 Mogrunye spell 1247366
+   death: instance 7 second 126.4 Mogrunyg spell 1238439
+   death: instance 11 second 1515.0 Menvaryk spell 1297793
+vn: keys 14 timed 14 | without a death 8, deaths 8 | wipes 0 | median 1728 s | falls 19, 0.047 a key minute | below 25 % for 1 s or more 12 | Lay on Hands 3.57 a key | refusals {}
+   p against wh: timed 1.000, without a death 0.077, deaths a key 0.166, falls 0.390, time 0.047
+   death: instance 1 second 1083.8 Menvarpa spell 0
+   death: instance 2 second 103.3 Mireldapb spell 1238439
+   death: instance 2 second 226.6 Mogrunpb spell 1241214
+   death: instance 5 second 484.2 Mogrunpe spell 1235125
+   death: instance 5 second 1050.2 Mabredape spell 1235635
+   death: instance 7 second 808.6 Mogrunpg spell 1241464
+   death: instance 11 second 782.7 Mireldapk spell 1241464
+   death: instance 13 second 186.5 Mogrunpm spell 1238439
+uz: keys 8 timed 8 | without a death 5, deaths 3 | wipes 0 | median 1696 s | falls 11, 0.049 a key minute | below 25 % for 1 s or more 6 | Lay on Hands 4.25 a key | refusals {}
+   p against wh: timed 1.000, without a death 0.117, deaths a key 0.431, falls 0.343, time 0.803
+   death: instance 1 second 802.9 Mireldava spell 1309964
+   death: instance 4 second 1219.6 Mireldavd spell 1247030
+   death: instance 7 second 402.0 Mogrunvg spell 1235125
