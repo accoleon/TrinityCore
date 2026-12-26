@@ -237,6 +237,9 @@ namespace BotPullChainRules
                 return i;
         return next;
     }
+    /// Whether a follower leaves the short way to its place behind the puller for the trail: the short way's step lies in lasting ground
+    /// (\a stepCovered), where the walk has no way out to cross to, and the trail has a point out of it (\a trailDry).
+    constexpr bool LeavesShortWay(bool inCombat, bool stepCovered, bool trailDry) { return inCombat && stepCovered && trailDry; }
     /// Whether a member on its way to the stand (\a toStand) leaves the next step of that way for the stand itself: the step lies in lasting ground
     /// (\a stepCovered), where the walk would wait at the rim for as long as the ground lasts, and the stand does not.
     constexpr bool StraightToStand(bool toStand, bool inCombat, bool stepCovered, bool standCovered)

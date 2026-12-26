@@ -1,0 +1,36 @@
+Morvikwa     healer   65  228.9- 243.4 s  90->93->41 yd  at (4185,-5170) tank (4176,-5078)  chain:stand/closes walks 9.5, chain:stays/too_soon walks 1.5, way:round walks 1.5, chain:wait_point/too_soon walks 1.5
+Morvikwb     healer   65  278.9- 285.9 s  43->55->40 yd  at (4241,-5192) tank (4253,-5246)  chain:stand/closes walks 5.0, owner:hazard:UpdateCombatHazardAvoidance walks 2.0, chain:stand/closes stands 0.5
+Morvikwb     healer   65  361.9- 365.4 s  42->47->44 yd  at (4248,-5216) tank (4256,-5262)  owner:soak:UpdateEncounterSoak walks 2.5, none walks 1.5
+Morvikwc     healer   65   27.9-  33.4 s  40->43->41 yd  at (4328,-5109) tank (4335,-5152)  none walks 6.0
+Morvikwc     healer   65  319.4- 323.9 s  40->51->42 yd  at (4263,-5216) tank (4222,-5246)  none stands 5.0
+Morvikwc     healer   65  398.9- 402.4 s  45->50->42 yd  at (4226,-5251) tank (4271,-5230)  none stands 1.5, none walks 1.5, owner:soak:UpdateEncounterSoak walks 1.0
+Morvikwd     healer   65   34.4-  49.9 s  43->100->43 yd  at (4343,-5055) tank (4330,-5154)  none walks 8.5, ground:chain_wait stands 6.5, owner:hazard:UpdateCombatHazardAvoidance walks 1.0
+Morvikwd     healer   65  310.9- 316.9 s  41->59->42 yd  at (4227,-5195) tank (4266,-5239)  chain:stand/closes stands 2.5, chain:stand/closes walks 2.0, none walks 2.0
+Morvikwd     healer   65  549.4- 555.9 s  43->44->40 yd  at (4237,-5398) tank (4251,-5440)  none walks 7.0
+Morvikwd     dps      71  740.4- 745.4 s  47->55->42 yd  at (4377,-5581) tank (4403,-5532)  none walks 4.5, none stands 1.0
+Morvikwe     healer   65  194.3- 219.3 s  41->138->44 yd  at (4243,-5207) tank (4145,-5109)  owner:boon:BotBoonOrders walks 15.0, chain:stays/too_soon stands 8.5, owner:boon:BotBoonOrders stands 2.0
+Morvikwe     healer   65  407.3- 412.8 s  41->55->41 yd  at (4197,-5222) tank (4250,-5236)  owner:hazard:UpdateCombatHazardAvoidance walks 4.5, owner:hazard:UpdateCombatHazardAvoidance stands 1.5
+Zudrelrcwg   healer   65  229.9- 233.9 s  41->52->46 yd  at (4519,-5301) tank (4489,-5344)  none stands 3.0, none walks 1.5
+Zudrelrcwg   dps     261  172.4- 176.4 s  62->65->64 yd  at (4467,-5460) tank (4468,-5395)  none stands 3.0, none walks 1.5
+Zudrelrcwi   healer   65  442.2- 445.7 s  43->49->42 yd  at (4583,-5234) tank (4579,-5185)  none stands 2.0, none walks 1.5, owner:hazard:UpdateCombatHazardAvoidance walks 0.5
+Zudrelrcwi   dps     261  173.2- 186.7 s  57->63->44 yd  at (4461,-5458) tank (4468,-5395)  shelter stands 11.5, none walks 2.0, none stands 0.5
+Keinuwk      healer   65  290.8- 296.3 s  43->49->41 yd  at (4571,-5228) tank (4543,-5269)  chain:stand/closes stands 5.0, chain:stand/closes walks 1.0
+Keinuwm      healer   65  236.4- 242.4 s  40->53->44 yd  at (4527,-5293) tank (4558,-5250)  chain:stand/closes walks 6.5
+
+seconds by owner (parties)
+   37.5 s  5  healer   29.5  dealers    8.0  none walks
+   24.0 s  5  healer   24.0  dealers    0.0  chain:stand/closes walks
+   16.0 s  4  healer   11.5  dealers    4.5  none stands
+   15.0 s  1  healer   15.0  dealers    0.0  owner:boon:BotBoonOrders walks
+   11.5 s  1  healer    0.0  dealers   11.5  shelter stands
+    8.5 s  1  healer    8.5  dealers    0.0  chain:stays/too_soon stands
+    8.0 s  3  healer    8.0  dealers    0.0  chain:stand/closes stands
+    8.0 s  4  healer    8.0  dealers    0.0  owner:hazard:UpdateCombatHazardAvoidance walks
+    6.5 s  1  healer    6.5  dealers    0.0  ground:chain_wait stands
+    3.5 s  2  healer    3.5  dealers    0.0  owner:soak:UpdateEncounterSoak walks
+    2.0 s  1  healer    2.0  dealers    0.0  owner:boon:BotBoonOrders stands
+    1.5 s  1  healer    1.5  dealers    0.0  chain:stays/too_soon walks
+    1.5 s  1  healer    1.5  dealers    0.0  way:round walks
+    1.5 s  1  healer    1.5  dealers    0.0  owner:hazard:UpdateCombatHazardAvoidance stands
+    1.5 s  1  healer    1.5  dealers    0.0  chain:wait_point/too_soon walks
+    1.0 s  1  healer    1.0  dealers    0.0  chain:follows/draws walks

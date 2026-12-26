@@ -206,9 +206,11 @@ namespace BotCorridorRules
     /// Whether the tank stands and waits: a member stands or steps back for a patrol, nothing fights the party, and the tank has not waited longer
     /// than a patrol takes to walk by.
     constexpr uint32 MEMBERS_WAIT_MS = 9000;
-    constexpr bool WaitsForMembers(bool memberHeldByPatrol, bool fights, uint32 waitedMs)
+    /// For the healer out of its heal reach (\a healerAway) it waits as long as the healer itself does (`BotWayRules::HOLD_PATROL_MS`) and its way after it.
+    constexpr uint32 HEALER_WAIT_MS = 26000;
+    constexpr bool WaitsForMembers(bool memberHeldByPatrol, bool fights, uint32 waitedMs, bool healerAway = false)
     {
-        return memberHeldByPatrol && !fights && waitedMs < MEMBERS_WAIT_MS;
+        return memberHeldByPatrol && !fights && waitedMs < (healerAway ? HEALER_WAIT_MS : MEMBERS_WAIT_MS);
     }
 
     /// What the tank does as it stands outside the corridor.

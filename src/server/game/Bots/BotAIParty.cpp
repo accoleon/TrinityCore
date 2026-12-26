@@ -809,6 +809,10 @@ bool BotAI::IsAssistTargetInReach(Unit* target, bool leashed, bool setAside)
     if (ResolveCombatPosture(me) == CombatPosture::Melee && BotBossFloorOrders::OutOfFloor(me, target))
         return false;
 
+    // Nor one its walk to would part it from its party.
+    if (PartsFromParty(target))
+        return false;
+
     // So is a victim it left out of sight for another enemy, for a while.
     if (auto const blocked = _sightBlocked.find(target->GetGUID());
         blocked != _sightBlocked.end() && getMSTimeDiff(blocked->second, getMSTime()) < BOT_SIGHT_BLOCKED_FORGET_MS)

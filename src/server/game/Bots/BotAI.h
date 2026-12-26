@@ -842,6 +842,11 @@ public:
     static bool WalkOutSpotUsable(Player* bot, float x, float y);
     /// Whether (x, y) lies where \a bot's hazard escape leaves a creature that strikes at a touch (`TouchArea`).
     static bool InTouchReach(Player* bot, float x, float y);
+    /// Whether (\a x, \a y) is out of reach of the healer of \a bot's party (`BotHealerReach::BeyondHealer`): from the tank's stand at a gather, which
+    /// the healer goes to, else from where it is. False in a raid, outside a dungeon and with no living healer.
+    static bool BeyondHealer(Player* bot, float x, float y);
+    /// Whether this member's walk to \a target outside a boss encounter parts it from its party (`BotHealerReach::PartsFromParty`).
+    bool PartsFromParty(Unit const* target) const;
     /// Whether \a bot's straight walk to (x, y) leads through lasting ground.
     static bool WalkMeetsGround(Player const* bot, float x, float y);
     /// Whether (x, y) lies in lasting ground \a bot keeps out of.

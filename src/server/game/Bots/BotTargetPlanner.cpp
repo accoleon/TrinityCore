@@ -894,7 +894,7 @@ namespace BotTargetPlan
                     for (Dealer const* dealer : free)
                     {
                         Reach const* const reach = ReachOf(*dealer, caster->Guid);
-                        if (!reach || dealer->Held || !dealer->Kicks || (strikesSummoner(*dealer) && !BotCasterEscort::LeavesSummoner(dealer->Ranged, reach->WalkToKickYd())) || taken.count(dealer->Bot) || Refused(lane, dealer->Bot, caster->Guid, now))
+                        if (!reach || reach->BeyondHealer || dealer->Held || !dealer->Kicks || (strikesSummoner(*dealer) && !BotCasterEscort::LeavesSummoner(dealer->Ranged, reach->WalkToKickYd())) || taken.count(dealer->Bot) || Refused(lane, dealer->Bot, caster->Guid, now))
                             continue;
                         Order const* const open = lane.OpenOrderOf(dealer->Bot);
                         int const tier = open && open->Target == caster->Guid && open->Pick.Role == TargetRole::Escort ? 0 : !shared.count(dealer->Bot) ? 1 : 2;
@@ -960,7 +960,7 @@ namespace BotTargetPlan
                         || (!caster->Handler.IsEmpty() && dealer->Bot != caster->Handler))
                         continue;
                     Reach const* const reach = ReachOf(*dealer, caster->Guid);
-                    if (!reach)
+                    if (!reach || reach->BeyondHealer)
                         continue;
                     Order const* const open = lane.OpenOrderOf(dealer->Bot);
                     int const tier = open && open->Target == caster->Guid && open->Pick.Role == TargetRole::Guard ? 0 : 1;

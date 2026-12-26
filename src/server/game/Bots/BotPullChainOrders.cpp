@@ -1297,7 +1297,9 @@ void BotPullChainOrders::WalkToWait(Player* bot, Run const& run, Position const&
             BotAI* const ai = dynamic_cast<BotAI*>(bot->GetAI());
             uint32 const dry = !ownWay && along < last && ai && bot->IsInCombat()
                 ? Rules::DryTrailPoint(along, last, [&](uint32 i) { return ai->InLastingGround(trail[i].GetPositionX(), trail[i].GetPositionY()); }) : along;
-            bool const shortWay = follows && own != run.Chain.MemberWait.end() && own->second.ShortYd >= 0.0f;
+            bool const shortWay = follows && own != run.Chain.MemberWait.end() && own->second.ShortYd >= 0.0f
+                && !(ai && Rules::LeavesShortWay(bot->IsInCombat(), ai->InLastingGround(own->second.ShortStep.GetPositionX(), own->second.ShortStep.GetPositionY()),
+                    !ownWay && dry < newest && !ai->InLastingGround(trail[dry].GetPositionX(), trail[dry].GetPositionY())));
             Position const* to = shortWay ? &own->second.ShortStep : aheadWay ? &aheadWay->AheadStep : ownWay ? &own->second.Step : dry < newest ? &trail[dry] : &wait;
             if (own != run.Chain.MemberWait.end() && ai && !aheadWay && Rules::StraightToStand(own->second.At == BotPullChain::State::MemberAt::Stand, bot->IsInCombat(),
                 ai->InLastingGround(to->GetPositionX(), to->GetPositionY()), ai->InLastingGround(wait.GetPositionX(), wait.GetPositionY())))

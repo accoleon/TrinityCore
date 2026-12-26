@@ -1400,6 +1400,7 @@ bool BotAI::UpdatePartyAssist(Player* anchor)
     {
         StopPartyAssist(!target->IsAlive() ? "it died"
             : HealerDamageOutOfReach(target) ? "it stands beyond the healer's damage spell range while another enemy of the fight is within it"
+            : PartsFromParty(target) ? "the walk to it leads out of the party's reach"
             : !IsAssistTargetInReach(target) ? "it left the assist's reach (leash, map or no longer attackable)"
             : !KeepsAssistTarget(target) ? "the party no longer fights it"
             : "it carries a no-damage mark");

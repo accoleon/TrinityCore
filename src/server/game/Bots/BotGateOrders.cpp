@@ -892,6 +892,7 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
         forms.push_back(run.Gates.BoonPick.FormSpell);
     std::vector<Player*> members;
     std::vector<BotGateRules::Helper> helpers;
+    float healYd = 0.0f;
     for (GroupReference const& reference : group->GetMembers())
     {
         Player* const member = reference.GetSource();
@@ -903,6 +904,8 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
         // The puller that draws a pack is the healer's to keep alive.
         if (healer && (pullerFights || drawing))
             continue;
+        if (healer)
+            healYd = sBotRotationMgr->HealRange(member);
         members.push_back(member);
         helpers.push_back({ member->GetPositionX(), member->GetPositionY(),
             uint8(healer ? 2 : !forms.empty() && forms.front() && member->HasSpell(forms.front()) ? 1 : 0) });
@@ -1033,6 +1036,7 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
         for (BotGateRules::Helper const& helper : helpers)
             site.Clear.push_back((leads || BotGateRules::DetourOf(helper.X, helper.Y, site, rallyX, rallyY) <= site.MaxDetourYd)
                 && (helper.Rank != 2 || use.Part == Part::Spends || pullerYd <= BotDungeonPrepRules::FETCH_YARDS)
+                && BotGateRules::ErrandInReach(helper.Rank == 2, puller->GetExactDist2d(sp.X, sp.Y), healYd)
                 && (!fightEnds || (BotGateRules::NearFight(leftSec, pullerYd)
                     && BotGateRules::LeavesFightEnd(leftSec, std::hypot(sp.X - helper.X, sp.Y - helper.Y), footSpeed)))
                 && BotGateRules::ClearWay(helper.X, helper.Y, sp.X, sp.Y, threats(), roundYd)

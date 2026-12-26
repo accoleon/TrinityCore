@@ -1103,6 +1103,9 @@ TEST_CASE("BotShelterPlan: the tank and the healer take one shelter", "[bots][sh
     CHECK(SharedShelter({ { 3, 0, 9000, 0 }, { 5, 1000, 1000, 0 } }, 3, 6000) == 3);
     CHECK(SharedShelter({ { 3, 0, 12000, 0 }, { 5, 1000, 1000, 0 } }, 3, 6000) == 5);
     CHECK(SharedShelter({}, 3, 6000) == -1);
+    // Before the shelter nearest to the tank the one that every other member gets to as well.
+    CHECK(SharedShelter({ { 8, 4000, 3000, 0, 0 }, { 9, 2000, 4000, 0, 2 } }, -1, 8000) == 8);
+    CHECK(SharedShelter({ { 8, 4000, 3000, 1, 0 }, { 9, 2000, 4000, 0, 1 } }, -1, 8000) == 8);
 }
 
 TEST_CASE("BotShelterPlan: the healer follows the tank into the hazard's reach", "[bots][shelter]")
@@ -1115,4 +1118,17 @@ TEST_CASE("BotShelterPlan: the healer follows the tank into the hazard's reach",
     CHECK(FollowsIn(34.0f, 8200, 500, 100.0f));
     CHECK_FALSE(FollowsIn(50.0f, 8200, 100, 100.0f));
     CHECK_FALSE(FollowsIn(50.0f, 7600, 1700, 79.0f));
+}
+
+TEST_CASE("BotShelterPlan: a tank that fights nothing goes to the healer's shelter", "[bots][shelter]")
+{
+    using BotShelterPlan::TankJoinsHealer;
+    // Its nearest lies past the pack, 130 yards from the healer's.
+    CHECK(TankJoinsHealer(false, 130.0f, 9000, 12000));
+    // It reaches none by itself.
+    CHECK(TankJoinsHealer(false, -1.0f, 9000, 12000));
+    // The two are in heal reach of each other, a pack holds it, or the walk is too long.
+    CHECK_FALSE(TankJoinsHealer(false, 25.0f, 9000, 12000));
+    CHECK_FALSE(TankJoinsHealer(true, 130.0f, 9000, 12000));
+    CHECK_FALSE(TankJoinsHealer(false, 130.0f, 17000, 12000));
 }

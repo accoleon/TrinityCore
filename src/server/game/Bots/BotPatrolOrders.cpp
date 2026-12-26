@@ -445,7 +445,11 @@ namespace
     bool Waits(BotPatrolOrders::Pass& pass, Player* tank, Run const& run, char const* walk, uint32 now, uint32 maxMs, Delay const& delayOf)
     {
         if (pass.AskedMs && getMSTimeDiff(pass.AskedMs, now) > PASS_GAP_MS)
+        {
+            uint32 const spentMs = pass.Pulls == run.Pulls ? pass.SpentMs + (pass.SinceMs ? getMSTimeDiff(pass.SinceMs, pass.AskedMs) : 0) : 0;
             pass = BotPatrolOrders::Pass();
+            pass.SpentMs = spentMs;
+        }
         if (pass.AskedMs && getMSTimeDiff(pass.AskedMs, now) < PASS_ASK_MS)
         {
             if (pass.Holds)
@@ -453,6 +457,7 @@ namespace
             return pass.Holds;
         }
         pass.AskedMs = now ? now : 1;
+        pass.Pulls = run.Pulls;
         uint32 const waitedMs = pass.SpentMs + (pass.SinceMs ? getMSTimeDiff(pass.SinceMs, now) : 0);
         bool const held = pass.Holds;
         int32 delay = 0;

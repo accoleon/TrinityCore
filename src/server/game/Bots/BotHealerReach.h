@@ -31,6 +31,19 @@ namespace BotHealerReach
     constexpr float MARGIN_YD = 5.0f;
     /// A member farther than this is not in the healer's fight (it runs back, or fights elsewhere): no stand covers it.
     constexpr float SPAN_YD = 60.0f;
+    /// Whether a damage dealer is not sent to a creature outside the tank's stand: the place it would strike or interrupt it from (\a placeYd from where
+    /// the healer is, or will be) lies out of the healer's reach. The creature comes to the tank once nobody stands with it, and one that does not is met
+    /// by the party.
+    constexpr bool BeyondHealer(float placeYd, float healRange) { return placeYd > healRange; }
+
+    /// Whether a member's walk to a creature (\a walkYd until it strikes it) parts it from its party. The healer keeps the puller in reach
+    /// (\a placePullerYd: from the place it would strike from). A damage dealer goes to nothing that both the healer (\a placeHealerYd) and the puller
+    /// (\a targetPullerYd: to the creature) are out of reach of: what fights beside the puller is the party's fight wherever the healer is.
+    constexpr bool PartsFromParty(bool healer, float walkYd, float placeHealerYd, float placePullerYd, float targetPullerYd, float healRange)
+    {
+        return walkYd > 0.0f && (healer ? placePullerYd > healRange - MARGIN_YD : BeyondHealer(placeHealerYd, healRange) && targetPullerYd > healRange);
+    }
+
     /// With a member the healer reaches below this health the healer casts; it does not walk for one that is not hurt.
     constexpr float HURT_PCT = 50.0f;
 
@@ -56,13 +69,20 @@ namespace BotHealerReach
     /// A member whose auras leave it no more than this much of its health dies of them.
     constexpr float DYING_PCT = 10.0f;
 
+    /// A member out of the healer's reach that enemies strike dies of the next hits below this health.
+    constexpr float STRUCK_DYING_PCT = 40.0f;
+    constexpr bool Dies(float auraLowestPct, float healthPct, bool struck, bool reached)
+    {
+        return auraLowestPct <= DYING_PCT || (struck && !reached && healthPct < STRUCK_DYING_PCT);
+    }
+
     struct Member
     {
         float Yd = 0.0f;
         bool Sees = true;
         bool Passing = false;       // it walks for a mechanic and comes back: the healer does not follow it
         float HealthPct = 100.0f;
-        bool Dying = false;         // the auras on it take its health before they end
+        bool Dying = false;         // `Dies`
     };
 
     /// The distance within which the healer keeps the members, of its heal reach \a healRange.

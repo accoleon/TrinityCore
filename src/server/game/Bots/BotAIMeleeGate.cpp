@@ -681,10 +681,12 @@ bool BotAI::StandsToHealOnTheWay(Player* puller, Player** goesTo)
     Group const* const group = me->GetGroup();
     if (!group || !puller || !me->IsInCombat() || !sBotRotationMgr->IsPartyHealer(me))
         return false;
-    auto const read = [this](Player* member)
+    auto const read = [this, puller](Player* member)
     {
-        return BotHealerReach::Member{ .Yd = me->GetExactDist(member), .Sees = member == me || me->IsWithinLOSInMap(member), .HealthPct = member->GetHealthPct(),
-            .Dying = sBotRotationMgr->AuraLossOf(member).LowestPct <= BotHealerReach::DYING_PCT };
+        BotHealerReach::Member entry{ .Yd = me->GetExactDist(member), .Sees = member == me || me->IsWithinLOSInMap(member), .HealthPct = member->GetHealthPct() };
+        entry.Dying = BotHealerReach::Dies(sBotRotationMgr->AuraLossOf(member).LowestPct, entry.HealthPct, member != puller && member->IsInCombat(),
+            entry.Sees && entry.Yd <= sBotRotationMgr->HealRange(me));
+        return entry;
     };
     std::vector<BotHealerReach::Member> members;
     std::vector<Player*> who;

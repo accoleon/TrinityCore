@@ -206,6 +206,18 @@ namespace BotRecoveryRules
         return view.MembersDown && view.SinceWipeMs < bounds.DownMs ? RunBackWait::MembersDown : RunBackWait::None;
     }
 
+    /// Whether a member that stood up after a death that is no wipe waits where it is for the others: its party's fight is not held (\a held: it goes on
+    /// with a tank and a healer, the member itself counted as the one it is), and a member is still down or fights. They go back together: each that
+    /// comes alone meets the creatures of the lost fight alone.
+    constexpr RunBackWait WaitsForOthers(bool held, bool membersDown, bool membersFight, uint32 waitedMs, RunBackBounds const& bounds = {})
+    {
+        if (held)
+            return RunBackWait::None;
+        if (membersFight && waitedMs < bounds.FightMs)
+            return RunBackWait::MembersFight;
+        return membersDown && waitedMs < bounds.DownMs ? RunBackWait::MembersDown : RunBackWait::None;
+    }
+
     /// What a dead member does: wait for a battle resurrection (an encounter is in progress and a living member holds
     /// one ready with a charge left), wait for a resurrection after the fight (a living carrier of a resurrection is in
     /// reach), wait as a corpse for the boss encounter to end (a kill, or the boss's reset once nobody on the map is left

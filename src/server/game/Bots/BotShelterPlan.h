@@ -480,12 +480,21 @@ namespace BotShelterPlan
         uint32 TankMs = 0;
         uint32 HealerMs = 0;
         uint32 Draws = 0;
+        uint32 Apart = 0;       // the party's other members that do not get there in time or draw creatures on the way, while nothing fights the tank
     };
     /// Whether a member of the pair takes a shelter \a walkMs away: a few seconds of the hazard cost less than all of it out of heal reach.
     constexpr bool InSharedTime(uint32 walkMs, uint32 untilHazardMs) { return GatherInTime(walkMs, untilHazardMs); }
     /// The one shelter of \a options for the tank and the healer: \a keep (the one the tank stands in, or was sent to before) while it serves
-    /// both, else the one that draws least, that the later of the two reaches least late, and nearest to the tank. -1: none serves both.
+    /// both, else the one that leaves the fewest members in another (`Apart`), that draws least, that the later of the two reaches least late, and nearest to the tank. -1: none serves both.
     TC_GAME_API int32 SharedShelter(std::vector<SharedOption> const& options, int32 keep, uint32 untilHazardMs);
+
+    /// Whether a tank with no shelter that serves the healer too goes to the healer's own: nothing fights it (\a fights), so no pack holds it where it
+    /// stands, and the shelter nearest to it lies out of heal reach of the healer's (\a apartYd between the two; below 0: it has none), past creatures
+    /// that would be fought there without a heal. Its walk of \a walkMs is the one a shared shelter allows.
+    constexpr bool TankJoinsHealer(bool fights, float apartYd, uint32 walkMs, uint32 untilHazardMs)
+    {
+        return !fights && (apartYd < 0.0f || apartYd > HEAL_APART_YD) && InSharedTime(walkMs, untilHazardMs);
+    }
 
     /// Whether the healer outside the hazard's reach follows the tank in although the hazard is near or on: where the tank shelters
     /// (\a apartYd from the healer's place) lies out of its reach, and its walk of \a walkMs leaves it no longer than `FOLLOW_EXPOSED_MS` in the hazard.

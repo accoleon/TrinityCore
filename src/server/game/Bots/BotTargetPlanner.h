@@ -198,6 +198,7 @@ namespace BotTargetPlan
         float KickWalkYd = -1.0f;       // the walk until its interrupt reaches it (negative: the whole distance)
         float StrikeWalkYd = -1.0f;     // the walk until its strikes reach it and it sees it (negative: the whole distance)
         bool Frees = false;             // a prison a Held dealer breaks before it goes into shelter (`BotShelterOrders::TimeToFree`)
+        bool BeyondHealer = false;      // the place it strikes or interrupts it from is out of the healer's reach (`BotHealerReach::BeyondHealer`)
 
         float WalkToKickYd() const { return KickWalkYd < 0.0f ? DistanceYd : KickWalkYd; }
         float WalkToStrikeYd() const { return FromSpot ? 0.0f : StrikeWalkYd < 0.0f ? DistanceYd : StrikeWalkYd; }

@@ -592,3 +592,11 @@ TEST_CASE("BotWayRules: a creature runs after a walker, not straight to where th
     CHECK(std::fabs(straight.back().Y) < 0.01f);
     CHECK(straight.back().X > 35.0f);
 }
+
+TEST_CASE("Way: the healer of a tank that fights out of its reach goes on through a patrol", "[botway]")
+{
+    CHECK(PassesPatrol(true, true, 81.0f, 40.0f));
+    CHECK_FALSE(PassesPatrol(true, true, 39.0f, 40.0f));
+    CHECK_FALSE(PassesPatrol(true, false, 81.0f, 40.0f));
+    CHECK_FALSE(PassesPatrol(false, true, 81.0f, 40.0f));
+}

@@ -523,6 +523,13 @@ namespace
     int32 SharedOf(Player* tank, Player* healer, Run const& run, BotShelterState const& state, int32 keep, BotShelterPlan::SharedOption& chosen)
     {
         std::vector<BotShelterPlan::SharedOption> options;
+        // A party that is about to pull starts the pull together: what fights nothing takes the shelter every member gets to.
+        std::vector<std::pair<Player*, BotShelterPlan::IdleReach>> others;
+        if (Group* const group = !tank->IsInCombat() && tank->getAttackers().empty() ? tank->GetGroup() : nullptr)
+            for (GroupReference const& ref : group->GetMembers())
+                if (Player* const member = ref.GetSource(); member && member != tank && member != healer && member->IsInWorld() && member->IsAlive()
+                    && member->GetMap() == tank->GetMap() && state.Reaches(member->GetAreaId(), *member))
+                    others.emplace_back(member, IdleOf(member, run));
         std::pair<Player*, BotShelterPlan::View> const views[] = { { tank, ViewOf(tank, state, IdleOf(tank, run)) }, { healer, ViewOf(healer, state, IdleOf(healer, run)) } };
         for (std::size_t i = 0; i < state.shelters.size(); ++i)
         {
@@ -547,8 +554,20 @@ namespace
                 std::vector<BotHazard::EscapeShape> const shapes = BotShelterPlan::ShapesFor(view, int32(i));
                 serves = shapes.empty() || !BotShelterPlan::SpotsIn(e, shapes, { e.X, e.Y }).empty();
             }
-            if (serves)
-                options.push_back({ int32(i), walkMs[0], walkMs[1], draws });
+            if (!serves)
+                continue;
+            uint32 apart = 0;
+            for (auto const& [member, idle] : others)
+            {
+                if (InEllipse(e, member->GetPositionX(), member->GetPositionY(), INSIDE_MARGIN_YD))
+                    continue;
+                std::vector<BotShelterPlan::Point> points;
+                float yd = 0.0f;
+                if (member->GetExactDist2d(e.X, e.Y) > SEARCH_YD || !PathYd(member, e.X, e.Y, GroundZ(member, e.X, e.Y, member->GetPositionZ()), yd, nullptr, &points)
+                    || !BotShelterPlan::InSharedTime(WalkMs(member, yd), state.msUntilWind) || BotShelterPlan::Draws(idle, { e.X, e.Y }, points))
+                    ++apart;
+            }
+            options.push_back({ int32(i), walkMs[0], walkMs[1], draws, apart });
         }
         int32 const index = BotShelterPlan::SharedShelter(options, keep, state.msUntilWind);
         for (BotShelterPlan::SharedOption const& option : options)
@@ -636,7 +655,7 @@ namespace
             int32 const shared = SharedOf(bot, healer, run, state, index >= 0 ? index : party.SharedIndex, chosen);
             if (shared != index || shared < 0)
                 ShelterRow("shared", bot, run, state).Str("result", shared >= 0 ? "one" : "none").Int("index", shared).Int("stands_in", index)
-                    .UInt("tank_ms", chosen.TankMs).UInt("healer_ms", chosen.HealerMs).UInt("draws", chosen.Draws).Emit();
+                    .UInt("tank_ms", chosen.TankMs).UInt("healer_ms", chosen.HealerMs).UInt("draws", chosen.Draws).UInt("apart", chosen.Apart).Emit();
             party.SharedIndex = shared;
             // What the walks there wake was weighed for both.
             if (shared >= 0)
@@ -657,6 +676,29 @@ namespace
         {
             index = NearestByPath(bot, state, idle, [](BotShelterEllipse const&) { return true; }, yd);
             via = "own";
+            // A tank that fights nothing goes to the healer's shelter instead of one past the pack it was about to pull.
+            if (Player* const healer = isTank ? HealerInReach(bot, state) : nullptr)
+            {
+                int32 healers = ShelterAt(state.shelters, healer->GetPositionX(), healer->GetPositionY(), INSIDE_MARGIN_YD);
+                float healerYd = 0.0f;
+                if (healers < 0)
+                    healers = NearestByPath(healer, state, IdleOf(healer, run), [](BotShelterEllipse const&) { return true; }, healerYd);
+                if (healers >= 0 && healers != index)
+                {
+                    BotShelterEllipse const& to = state.shelters[healers];
+                    float const apartYd = index < 0 ? -1.0f : std::hypot(state.shelters[index].X - to.X, state.shelters[index].Y - to.Y);
+                    float walkYd = 0.0f;
+                    if (PathYd(bot, to.X, to.Y, GroundZ(bot, to.X, to.Y, bot->GetPositionZ()), walkYd)
+                        && BotShelterPlan::TankJoinsHealer(bot->IsInCombat() || !bot->getAttackers().empty(), apartYd, WalkMs(bot, walkYd), state.msUntilWind))
+                    {
+                        index = healers;
+                        yd = walkYd;
+                        via = "healer";
+                        // What its walk there wakes comes to the healer and the party.
+                        idle = {};
+                    }
+                }
+            }
         }
 
         if (index < 0)

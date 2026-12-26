@@ -1,0 +1,27 @@
+Morviksb     healer   65  370.8- 375.8 s  57->57->42 yd  at (4272,-5224) tank (4215,-5220)  none stands 4.0, owner:hazard:UpdateCombatHazardAvoidance walks 1.0, none walks 0.5
+Morviksd     healer   65  148.8- 153.8 s  40->43->43 yd  at (4217,-5180) tank (4177,-5163)  none walks 5.5
+Morviksd     healer   65  390.3- 394.3 s  52->62->43 yd  at (4245,-5258) tank (4246,-5196)  none stands 2.5, none walks 1.5, owner:hazard:UpdateCombatHazardAvoidance walks 0.5
+Morviksd     healer   65  430.3- 433.3 s  42->49->41 yd  at (4266,-5253) tank (4238,-5213)  none stands 3.0, none walks 0.5
+Morviksd     healer   65  611.8- 615.8 s  43->50->44 yd  at (4273,-5610) tank (4318,-5589)  none walks 4.5
+Morviksa     healer   65   29.7-  34.7 s  42->52->41 yd  at (4328,-5106) tank (4339,-5157)  none walks 5.5
+Morviksa     healer   65  208.2- 216.2 s  41->46->41 yd  at (4183,-5137) tank (4205,-5178)  chain:follows/draws walks 8.0, none walks 0.5
+Morviksa     healer   65  468.2- 471.7 s  47->68->41 yd  at (4244,-5252) tank (4259,-5186)  none walks 2.5, none stands 1.5
+Morviksa     healer   65  493.2- 497.7 s  43->48->41 yd  at (4255,-5266) tank (4242,-5220)  none stands 3.5, owner:soak:UpdateEncounterSoak walks 1.0, none walks 0.5
+Morviksa     healer   65  713.7- 719.7 s  41->69->42 yd  at (4421,-5510) tank (4481,-5544)  none stands 3.4, none walks 3.0
+Morviksf     healer   65   30.8-  33.8 s  40->47->41 yd  at (4328,-5111) tank (4339,-5157)  none walks 3.5
+Morvikse     healer   65  359.5- 362.5 s  51->51->44 yd  at (4258,-5239) tank (4208,-5247)  none stands 3.0, none walks 0.5
+Morvikse     healer   65  385.0- 388.5 s  41->52->43 yd  at (4220,-5247) tank (4271,-5237)  owner:soak:UpdateEncounterSoak walks 2.5, none stands 1.5
+Morvikse     healer   65  477.0- 485.5 s  54->57->48 yd  at (4235,-5403) tank (4228,-5460)  none walks 9.0
+Zudrelrcsh   healer   65  163.0- 187.0 s  80->85->40 yd  at (4494,-5534) tank (4458,-5457)  shelter stands 11.0, none walks 8.5, none stands 5.0
+Zudrelrcsj   healer   65  533.5- 545.0 s  44->68->42 yd  at (4517,-5304) tank (4558,-5249)  shelter stands 8.0, chain:stand/closes stands 3.5, chain:stand/closes walks 0.5
+Zudrelrcsl   healer   65  166.9- 188.9 s  87->87->40 yd  at (4492,-5532) tank (4482,-5445)  shelter stands 11.0, none walks 7.0, none stands 4.5
+
+seconds by owner (parties)
+   53.1 s  7  healer   53.1  dealers    0.0  none walks
+   31.9 s  6  healer   31.9  dealers    0.0  none stands
+   30.0 s  3  healer   30.0  dealers    0.0  shelter stands
+    8.0 s  1  healer    8.0  dealers    0.0  chain:follows/draws walks
+    3.5 s  1  healer    3.5  dealers    0.0  chain:stand/closes stands
+    3.5 s  2  healer    3.5  dealers    0.0  owner:soak:UpdateEncounterSoak walks
+    1.5 s  2  healer    1.5  dealers    0.0  owner:hazard:UpdateCombatHazardAvoidance walks
+    0.5 s  1  healer    0.5  dealers    0.0  chain:stand/closes walks

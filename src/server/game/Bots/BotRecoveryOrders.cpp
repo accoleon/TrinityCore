@@ -24,6 +24,7 @@
 #include "BotNavLinks.h"
 #include "BotOrderEmit.h"
 #include "BotPaceOrders.h"
+#include "BotPassageOrders.h"
 #include "BotPatrolOrders.h"
 #include "BotPullApproachOrders.h"
 #include "BotPullerOrders.h"
@@ -478,14 +479,15 @@ bool BotRecoveryOrders::PlanRun(BotInstanceController& controller, InstanceMap* 
                 note(attacker);
         // The creatures the regroup point keeps clear of: the wiped fight's, and every living hostile one whose home is
         // within WIPE_NEARBY_YD of the wipe (a creature the gather dropped from its pack, a patrol), with each point of a
-        // patrol's waypoint path as one of its spots.
+        // patrol's waypoint path as one of its spots. And the creatures a passage leads past, wherever the party died: it regroups before them and
+        // goes past them as a party (`BotPassageOrders`).
         std::vector<Creature const*> clearOf;
         for (ObjectGuid const& guid : rec.WipedPack)
             if (Creature const* const creature = ObjectAccessor::GetCreature(*voice, guid))
                 clearOf.push_back(creature);
         for (auto const& [spawnId, creature] : map->GetCreatureBySpawnIdStore())
             if (creature && creature->IsAlive() && creature->IsHostileTo(voice) && !creature->IsCritter()
-                && creature->GetHomePosition().GetExactDist2d(at) <= WIPE_NEARBY_YD
+                && (creature->GetHomePosition().GetExactDist2d(at) <= WIPE_NEARBY_YD || BotPassageOrders::LeadsPast(run, creature))
                 && std::find(clearOf.begin(), clearOf.end(), creature) == clearOf.end())
                 clearOf.push_back(creature);
         std::vector<BotRecoveryRules::Danger> dangers;
@@ -954,6 +956,25 @@ bool BotRecoveryOrders::Execute(BotInstanceController& controller, Player* bot, 
         view.MembersDown = !run.Recovery.DeadNow.empty();
         view.SinceWipeMs = sinceWipe;
         wait = BotRecoveryRules::WaitBeforeRunBack(view);
+    }
+    else if (f.Step == RecoveryStep::RunBack)
+    {
+        // The member's own place in the fight counts as filled: the fight waits for it.
+        bool tankHolds = bot->GetGUID() == run.Tank;
+        bool healerHolds = HealerOf(bot);
+        bool fights = false;
+        if (Group const* const group = bot->GetGroup())
+            for (GroupReference const& reference : group->GetMembers())
+                if (Player* const member = reference.GetSource(); member && member != bot && member->IsInMap(bot) && member->IsAlive() && Fights(member, run))
+                {
+                    fights = true;
+                    if (!run.Recovery.Released.count(member->GetGUID()))
+                    {
+                        tankHolds = tankHolds || member->GetGUID() == run.Tank;
+                        healerHolds = healerHolds || HealerOf(member);
+                    }
+                }
+        wait = BotRecoveryRules::WaitsForOthers(fights && tankHolds && healerHolds, !run.Recovery.DeadNow.empty(), fights, getMSTimeDiff(order->IssuedMs, now));
     }
     if (wait != BotRecoveryRules::RunBackWait::None)
     {

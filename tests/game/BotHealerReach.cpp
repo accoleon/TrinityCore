@@ -199,3 +199,37 @@ TEST_CASE("Healer reach: the healer goes back to a member that dies out of its r
     CHECK(GoesOnTheWay({ self, { .Yd = 74.0f, .Dying = true } }, { .Yd = 15.0f, .HealthPct = 79.0f }, 40.0f) == -1);
     CHECK(GoesOnTheWay({ self, { .Yd = 74.0f, .Dying = true } }, { .Yd = 36.0f }, 40.0f) == -1);
 }
+
+TEST_CASE("Healer reach: a damage dealer strikes from no place the healer does not reach", "[bothealerreach]")
+{
+    CHECK_FALSE(BeyondHealer(40.0f, 40.0f));
+    CHECK(BeyondHealer(40.5f, 40.0f));
+}
+
+TEST_CASE("Healer reach: a member struck out of reach at low health dies", "[bothealerreach]")
+{
+    // Of its auras, in reach or not.
+    CHECK(Dies(10.0f, 100.0f, false, true));
+    // Of the next hits, where no heal reaches it.
+    CHECK(Dies(100.0f, 24.0f, true, false));
+    CHECK_FALSE(Dies(100.0f, 24.0f, true, true));
+    CHECK_FALSE(Dies(100.0f, 24.0f, false, false));
+    CHECK_FALSE(Dies(100.0f, 40.0f, true, false));
+    // The healer beside a puller that is well goes back to it.
+    Member const puller{ .Yd = 15.0f };
+    CHECK(GoesOnTheWay({ { .Yd = 60.0f, .Sees = false, .HealthPct = 24.0f, .Dying = Dies(100.0f, 24.0f, true, false) } }, puller, 40.0f) == 0);
+    CHECK(GoesOnTheWay({ { .Yd = 60.0f, .Sees = false, .HealthPct = 24.0f, .Dying = Dies(100.0f, 24.0f, false, false) } }, puller, 40.0f) == -1);
+}
+
+TEST_CASE("Healer reach: no member walks to a creature that parts it from its party", "[bothealerreach]")
+{
+    // A damage dealer: the healer reaches it there, or the creature is the puller's.
+    CHECK(PartsFromParty(false, 60.0f, 99.0f, 115.0f, 120.0f, 40.0f));
+    CHECK_FALSE(PartsFromParty(false, 60.0f, 30.0f, 115.0f, 120.0f, 40.0f));
+    CHECK_FALSE(PartsFromParty(false, 60.0f, 99.0f, 10.0f, 5.0f, 40.0f));
+    // What it strikes from where it stands it strikes.
+    CHECK_FALSE(PartsFromParty(false, 0.0f, 99.0f, 115.0f, 120.0f, 40.0f));
+    // The healer keeps the puller in reach, less a step.
+    CHECK(PartsFromParty(true, 10.0f, 0.0f, 36.0f, 40.0f, 40.0f));
+    CHECK_FALSE(PartsFromParty(true, 10.0f, 0.0f, 35.0f, 40.0f, 40.0f));
+}

@@ -339,6 +339,10 @@ namespace BotGateRules
         return false;
     }
 
+    /// Whether a member may have an errand to a spawn \a spawnPullerYd from the puller. The healer goes to one from which it still reaches the puller
+    /// (\a healYd): the next pull begins while the errands are walked. A spawn on the party's way it uses when the puller is there.
+    constexpr bool ErrandInReach(bool healer, float spawnPullerYd, float healYd) { return !healer || spawnPullerYd <= healYd; }
+
     /// Whether a use that calls a creature (\a calls) is given now: once the gate \a leads the walk nothing is left to wait for, and
     /// before that when the projected fight with the creature in it \a fits the party. Any other use is given at its own timing.
     constexpr bool CallsNow(bool calls, bool leads, bool fits)

@@ -105,6 +105,10 @@ TEST_CASE("The tank waits for members a patrol holds", "[Bots][Corridor]")
     CHECK_FALSE(WaitsForMembers(false, false, 0));
     CHECK_FALSE(WaitsForMembers(true, true, 0));
     CHECK_FALSE(WaitsForMembers(true, false, MEMBERS_WAIT_MS));
+    // For the healer out of its heal reach longer.
+    CHECK(WaitsForMembers(true, false, MEMBERS_WAIT_MS, true));
+    CHECK_FALSE(WaitsForMembers(true, false, HEALER_WAIT_MS, true));
+    CHECK_FALSE(WaitsForMembers(true, true, 0, true));
 }
 
 namespace

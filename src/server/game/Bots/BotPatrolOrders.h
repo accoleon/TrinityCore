@@ -73,6 +73,7 @@ public:
         uint32 AskedMs = 0;
         bool Holds = false;
         uint32 SpentMs = 0;     // the waits before the running one (`GatherHolds`, `DrawHolds`)
+        uint32 Pulls = 0;       // the run's pulls when it was last asked: until the next pull the waits add up
         bool NoneLogged = false;
         /// The way to the draw the wait began on. It stands while the tank waits: another way asked in the middle of the wait can turn the
         /// answer and send the tank out as the patrol passes.

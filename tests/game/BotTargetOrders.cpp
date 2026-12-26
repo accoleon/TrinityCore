@@ -2273,3 +2273,25 @@ TEST_CASE("Target planner: a member strikes a burning creature on instead of a h
     STATIC_REQUIRE(StrikesOn(15.0f, 12.0f, 20.0f, 2.0f, 1.0f));         // the creature is dead before
     STATIC_REQUIRE(StrikesOn(5.0f, 12.0f, 20.0f, 2.0f, 6.0f));          // the heal does not suffice
 }
+
+TEST_CASE("Target planner: no guard goes to a caster out of the healer's reach", "[bottarget]")
+{
+    ObjectGuid const Tender = Guid(820);
+    std::vector<Dealer> dealers{ MakeDealer(1, false, 100.0f, { Tender }, 20.0f), MakeDealer(2, false, 100.0f, { Tender }, 30.0f) };
+    dealers[0].Kicks = true;
+    dealers[1].Kicks = true;
+    dealers[0].Reaches[0].BeyondHealer = true;
+    Snapshot snapshot = Fight({ MakeEnemy(Tender, 241814, UnitKind::Guard, 0, 400000) }, dealers);
+    snapshot.Parties[0].Encounter = 0;
+    snapshot.Parties[0].Trash = true;
+    Fixture f;
+    std::vector<Order> const plan = f.PlanAndCommit(snapshot);
+    REQUIRE(plan.size() == 1);
+    CHECK(plan[0].Bot == Guid(2));
+    dealers[1].Reaches[0].BeyondHealer = true;
+    Snapshot none = Fight({ MakeEnemy(Tender, 241814, UnitKind::Guard, 0, 400000) }, dealers);
+    none.Parties[0].Encounter = 0;
+    none.Parties[0].Trash = true;
+    Fixture g;
+    CHECK(g.PlanAndCommit(none).empty());
+}

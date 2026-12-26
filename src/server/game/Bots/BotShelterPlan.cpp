@@ -172,7 +172,8 @@ namespace BotShelterPlan
                 continue;
             if (option.Index == keep)
                 return keep;
-            if (!best || std::make_tuple(option.Draws, lateMs(option), option.TankMs) < std::make_tuple(best->Draws, lateMs(*best), best->TankMs))
+            if (!best || std::make_tuple(option.Apart, option.Draws, lateMs(option), option.TankMs)
+                < std::make_tuple(best->Apart, best->Draws, lateMs(*best), best->TankMs))
                 best = &option;
         }
         return best ? best->Index : -1;

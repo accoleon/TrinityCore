@@ -398,6 +398,10 @@ TEST_CASE("BotPullChainRules: a member's next trail point is one that lasting gr
 
 TEST_CASE("Pull chain: a member with the draw does not wait at the rim of ground", "[botpullchain]")
 {
+    CHECK(LeavesShortWay(true, true, true));
+    CHECK_FALSE(LeavesShortWay(true, true, false));     // the trail is covered as well
+    CHECK_FALSE(LeavesShortWay(true, false, true));
+    CHECK_FALSE(LeavesShortWay(false, true, true));
     CHECK(GroundHoldMs(false, true, 100.0f) == 0);
     CHECK(GroundHoldMs(false, true, GROUND_CROSS_HP_PCT) == 0);
     CHECK(GroundHoldMs(false, true, GROUND_CROSS_HP_PCT - 1.0f) == GROUND_HOLD_MS);

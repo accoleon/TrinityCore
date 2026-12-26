@@ -580,3 +580,10 @@ TEST_CASE("BotGateRules: a spawn a creature off the route stands at is no quicke
     std::vector<Trip> const far{ { 154.0f, TripFightSec(67.0, Wakes::OffRoute), 186 }, { 545.0f, TripFightSec(316.0, Wakes::Nothing), 184 } };
     CHECK(Quickest(far, 8.4) == 0);
 }
+
+TEST_CASE("Gate rules: the healer has no errand from which it does not reach the puller", "[botgate]")
+{
+    CHECK_FALSE(ErrandInReach(true, 157.0f, 40.0f));
+    CHECK(ErrandInReach(true, 40.0f, 40.0f));
+    CHECK(ErrandInReach(false, 157.0f, 40.0f));
+}

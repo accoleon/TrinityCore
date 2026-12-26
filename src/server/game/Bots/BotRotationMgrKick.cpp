@@ -275,6 +275,14 @@ namespace
         // Its burst on the pack comes first: another member goes.
         if (why.empty() && BotBurstOrders::StaysAtPack(bot, caster))
             why = "burst_due";
+        // A damage dealer that walks out of the healer's reach to interrupt is hit there without a heal.
+        if (why.empty() && !sBotLfgMgr->IsPartyTank(bot) && !sBotRotationMgr->IsPartyHealer(bot))
+        {
+            float const walkYd = KickStepInWalkYd(bot, kick, caster);
+            float const angle = bot->GetAbsoluteAngle(caster);
+            if (BotAI::BeyondHealer(bot, bot->GetPositionX() + std::cos(angle) * walkYd, bot->GetPositionY() + std::sin(angle) * walkYd))
+                why = "beyond_healer";
+        }
         return why.empty();
     }
 

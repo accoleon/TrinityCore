@@ -1911,7 +1911,10 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                             : std::max(0.0f, yd - unit->GetCombatReach() - reachYd);
                     bool const frees = dealer.Held && !dealer.Rooted && !fromSpot && dealer.Role == BotTargetPlan::MemberRole::Dealer && prison(unit)
                         && BotShelterOrders::TimeToFree(member, unit, dealer.RatePerSec);
-                    dealer.Reaches.push_back({ unit->GetGUID(), yd, fromSpot, kickWalkYd, strikeWalkYd, frees });
+                    float const placeYd = std::min(yd, dealer.Ranged ? kickWalkYd : std::max(0.0f, yd - unit->GetCombatReach() - reachYd));
+                    float const angle = member->GetAbsoluteAngle(unit);
+                    dealer.Reaches.push_back({ unit->GetGUID(), yd, fromSpot, kickWalkYd, strikeWalkYd, frees, dealer.Role == BotTargetPlan::MemberRole::Dealer
+                        && BotAI::BeyondHealer(member, member->GetPositionX() + placeYd * std::cos(angle), member->GetPositionY() + placeYd * std::sin(angle)) });
                 }
             party.Dealers.push_back(std::move(dealer));
         }

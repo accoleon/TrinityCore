@@ -84,6 +84,13 @@ namespace BotWayRules
         }
     };
 
+    /// Whether a member goes on through a patrol's reach instead of waiting for it: the healer of a tank that fights (\a tankFights) farther off
+    /// (\a tankYd) than a heal reaches (\a healYd). The patrol comes with it to the tank; the tank does not live through the wait.
+    constexpr bool PassesPatrol(bool healer, bool tankFights, float tankYd, float healYd)
+    {
+        return healer && tankFights && tankYd > healYd;
+    }
+
     /// A place to stand is free of every patrol for this long.
     constexpr float STAND_FREE_SEC = 8.0f;
     /// A member that stepped back before a patrol goes on to a waypoint for this long only where no patrol comes in `STAND_FREE_SEC`: past it the

@@ -30,6 +30,7 @@
 #include "BotPullApproachOrders.h"
 #include "BotPullChainRules.h"
 #include "BotRecoveryOrders.h"
+#include "BotRotationMgr.h"
 #include "BotRouteView.h"
 #include "BotShelterOrders.h"
 #include "BotSteer.h"
@@ -548,7 +549,12 @@ bool BotWayOrders::WaitsForMembers(Player* tank, Run& run)
     }
     if (!view.MembersMs)
         view.MembersMs = now ? now : 1;
-    return BotCorridorRules::WaitsForMembers(held, tank->IsInCombat(), getMSTimeDiff(view.MembersMs, now));
+    bool const healerAway = std::ranges::any_of(run.Way.Members, [&](auto const& entry)
+    {
+        Player* const healer = entry.second.SinceMs || entry.second.BackMs ? ObjectAccessor::GetPlayer(*tank, entry.first) : nullptr;
+        return healer && healer->IsAlive() && sBotRotationMgr->IsPartyHealer(healer) && healer->GetExactDist(tank) > sBotRotationMgr->HealRange(healer);
+    });
+    return BotCorridorRules::WaitsForMembers(held, tank->IsInCombat(), getMSTimeDiff(view.MembersMs, now), healerAway);
 }
 
 bool BotWayOrders::HeldByPatrol(Player* tank, Run const& run)
@@ -777,8 +783,10 @@ bool BotWayOrders::Owns(Player* bot)
     float const lookYd = member.WalkedAt ? BotWayRules::WALKED_LOOK_YD : BotWayRules::LOOK_YD;
     Meeting const first = BotWayRules::FirstMeeting(way, speed, bodies, counts, 0.0f, lookYd);
     auto const attacked = [&] { return Attacked(bot); };
+    Player* const fightingTank = puller || !sBotRotationMgr->IsPartyHealer(bot) ? nullptr : ObjectAccessor::GetPlayer(*bot, run.Tank);
+    bool const needed = fightingTank && BotWayRules::PassesPatrol(true, Attacked(fightingTank), bot->GetExactDist(fightingTank), sBotRotationMgr->HealRange(bot));
     // A member that waits is away from the pack its tank fights: it walks round the patrol instead.
-    if (own && (first.Body < 0 || bodies[first.Body].Walks()) && !attacked() && !BotBurstOrders::PackStands(*entry.Controller(), run.Group)
+    if (own && !needed && (first.Body < 0 || bodies[first.Body].Walks()) && !attacked() && !BotBurstOrders::PackStands(*entry.Controller(), run.Group)
         && BotWayRules::WaitsForPatrol(member.BackMs != 0, getMSTimeDiff(member.BackMs, now), bodies,
             { bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ() }, { member.GoalX, member.GoalY, member.GoalZ }))
     {
@@ -829,7 +837,7 @@ bool BotWayOrders::Owns(Player* bot)
     };
     auto const goesOn = [&](float x, float y, float z)
     {
-        return BotWayRules::GoesOn(member.BackMs != 0, getMSTimeDiff(member.BackMs, now), bodies, { x, y, z });
+        return needed || BotWayRules::GoesOn(member.BackMs != 0, getMSTimeDiff(member.BackMs, now), bodies, { x, y, z });
     };
     std::vector<BotPullApproach::Point> const rounds = member.WalkedAt ? std::vector<BotPullApproach::Point>()
         : BotWayRules::RoundPoints(way, met, beside, REACHED_YD);
@@ -906,6 +914,8 @@ bool BotWayOrders::Owns(Player* bot)
     };
     // The puller waits for no creature that stands: the choice of its pull and of its spawn counted what the walk wakes.
     if (puller && !blocker.Walks() && mayPass)
+        return letGo();
+    if (needed && blocker.Walks())
         return letGo();
     // Back to the tank's walk and up it, the newest point reached first: off it the member may stand where every way on is closed.
     // A patrol walks by; a creature that stands does not, whatever the member waits.

@@ -21,6 +21,7 @@
 #include "BotGapCloser.h"
 #include "BotGatherKit.h"
 #include "BotGroundWalk.h"
+#include "BotHealerReach.h"
 #include "BotPaceRules.h"
 #include "BotPassageOrders.h"
 #include "BotPullApproachOrders.h"
@@ -498,6 +499,54 @@ bool BotAI::UsePaceAbility(Player* bot, uint32 spell, float x, float y, float z)
 {
     BotAI* const ai = bot ? dynamic_cast<BotAI*>(bot->GetAI()) : nullptr;
     return ai && !BotPassageOrders::CastUncovers(bot) && ai->UseWalkAbility(x, y, z, "travel", false, nullptr, spell) != 0;
+}
+
+bool BotAI::BeyondHealer(Player* bot, float x, float y)
+{
+    Group const* const group = bot->GetGroup();
+    if (!group || group->isRaidGroup() || !bot->GetMap()->IsDungeon())
+        return false;
+    bool beyond = false;
+    for (GroupReference const& ref : group->GetMembers())
+        if (Player* const healer = ref.GetSource(); healer && healer->IsAlive() && healer->IsInMap(bot) && sBotRotationMgr->IsPartyHealer(healer))
+        {
+            Position place;
+            if (!BotPullChainOrders::StackAnchor(healer, place))
+                place = healer->GetPosition();
+            if (!BotHealerReach::BeyondHealer(place.GetExactDist2d(x, y), sBotRotationMgr->HealRange(healer)))
+                return false;
+            beyond = true;
+        }
+    return beyond;
+}
+
+bool BotAI::PartsFromParty(Unit const* target) const
+{
+    Group const* const group = me->GetGroup();
+    if (!group || group->isRaidGroup() || !me->GetMap()->IsDungeon() || sBotLfgMgr->IsPartyTank(me))
+        return false;
+    if (InstanceScript const* const script = me->GetInstanceScript(); script && script->IsEncounterInProgress())
+        return false;
+    constexpr float RangedReachYd = 30.0f;
+    float const reachYd = ResolveCombatPosture(me) == CombatPosture::Melee ? me->GetMeleeRange(target) : target->GetCombatReach() + RangedReachYd;
+    float const walkYd = std::max(0.0f, me->GetExactDist2d(target) - reachYd);
+    if (walkYd <= 0.0f)
+        return false;
+    float const angle = me->GetAbsoluteAngle(target);
+    Position const place(me->GetPositionX() + walkYd * std::cos(angle), me->GetPositionY() + walkYd * std::sin(angle), me->GetPositionZ());
+    Player const* tank = nullptr;
+    Player* healer = nullptr;
+    for (GroupReference const& ref : group->GetMembers())
+        if (Player* const member = ref.GetSource(); member && member->IsAlive() && member->IsInMap(me))
+        {
+            tank = sBotLfgMgr->IsPartyTank(member) ? member : tank;
+            healer = sBotRotationMgr->IsPartyHealer(member) ? member : healer;
+        }
+    bool const isHealer = healer == me;
+    if (!healer || (isHealer && !tank))
+        return false;
+    return BotHealerReach::PartsFromParty(isHealer, walkYd, !isHealer && BeyondHealer(me, place.GetPositionX(), place.GetPositionY()) ? std::numeric_limits<float>::max() : 0.0f,
+        tank ? tank->GetExactDist2d(place) : 0.0f, tank ? tank->GetExactDist2d(target) : std::numeric_limits<float>::max(), sBotRotationMgr->HealRange(healer));
 }
 
 char const* BotAI::RefusedLanding(float landX, float landY, float landZ, Unit const* chased, bool escapes) const

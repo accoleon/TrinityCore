@@ -647,3 +647,14 @@ TEST_CASE("BotRecoveryRules: who does not go to a fight on the way back", "[bots
     view.Fights = true;
     CHECK_FALSE(JoinsFight(view));
 }
+
+TEST_CASE("BotRecoveryRules: members that stood up after a lost fight go back together", "[bots][recovery]")
+{
+    // A fight with its tank and healer takes the member back at once.
+    CHECK(WaitsForOthers(true, true, true, 0) == RunBackWait::None);
+    CHECK(WaitsForOthers(false, true, true, 0) == RunBackWait::MembersFight);
+    CHECK(WaitsForOthers(false, true, true, 45000) == RunBackWait::MembersDown);
+    CHECK(WaitsForOthers(false, true, false, 0) == RunBackWait::MembersDown);
+    CHECK(WaitsForOthers(false, true, false, 90000) == RunBackWait::None);
+    CHECK(WaitsForOthers(false, false, false, 0) == RunBackWait::None);
+}
