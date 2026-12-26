@@ -680,6 +680,7 @@ namespace BotOrder
         float Need = 0.0f;
         float Short = 0.0f;
         bool Beyond = false;            // it takes more than the maximum health
+        bool Falls = false;             // its first hit alone takes the last of the health (`BotBlowHeal::FallsTo`)
     };
 
     struct Order

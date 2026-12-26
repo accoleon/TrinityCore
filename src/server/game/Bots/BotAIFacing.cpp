@@ -1358,6 +1358,20 @@ void BotAI::NoteKnockback(Unit* unit, float destX, float destY, float destZ, uin
     ai->_knockback = { true, false, now + flightMs + 150, now + 2000, destX, destY, destZ };
 }
 
+bool BotAI::Thrown() const
+{
+    if (!_knockback.Active || _knockback.Landed || me->movespline->Finalized())
+        return false;
+    G3D::Vector3 const& end = me->movespline->FinalDestination();
+    return std::hypot(end.x - _knockback.X, end.y - _knockback.Y) < 1.0f;
+}
+
+bool BotAI::IsThrown(Player const* bot)
+{
+    BotAI const* const ai = dynamic_cast<BotAI const*>(bot->GetAI());
+    return ai && ai->Thrown();
+}
+
 void BotAI::NoteSwingResult(Unit* attacker, uint8 attType, int32 err)
 {
     BotAI* const ai = BotAIOfPlayerUnit(attacker);

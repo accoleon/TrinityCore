@@ -895,6 +895,7 @@ public:
     /// A bot standing on its escape spot has no move to protect, so it casts even while the episode stays open.
     /// The bot answers an encounter soak (`UpdateEncounterSoak` holds its caster).
     bool IsSoaking() const { return !_encounterSoakCaster.IsEmpty(); }
+    static bool IsThrown(Player const* bot);
     bool IsHazardEscaping() const { return (_hazardAvoidActive && !_hazardArrived) || _carriedMoving || _blockMoving; }
     /// Whether the stand's walk to a spot that reaches or sees the victim again is under way (`UpdateStandSpot`): the
     /// rotation starts no cast that holds the bot in place until it gets there.
@@ -2216,6 +2217,8 @@ private:
         float X = 0.0f, Y = 0.0f, Z = 0.0f;
     };
     KnockbackWatch _knockback;
+    /// Whether a knockback carries the bot through the air now.
+    bool Thrown() const;
 
     /// The last answer of `ReachTarget`, kept for `BOT_REACH_TARGET_MS`, and the victim it stood in for.
     ObjectGuid _reachTarget;

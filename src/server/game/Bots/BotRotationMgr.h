@@ -316,6 +316,12 @@ struct BotRotationState
         void clear() { Bucket.clear(); }
     };
     RefusalLogLimiter RefusalLogged;
+    /// The last look at the strikes on the party ahead (`BotRotationMgr::PartyStrikeInMs`), game time.
+    uint32 StrikeLookMs = 0;
+    uint32 StrikeWithinMs = 0;
+    uint32 StrikeAtMs = 0;
+    bool StrikeAhead = false;
+    std::string StrikeHeals;            // the healer's heals with a cooldown at that look, `spell:charges:ms until the next`
     /// NO_POWER logs once per 5 s bucket per spell; one bucket per spell (bounded), not a set key per bucket.
     std::unordered_map<uint32, uint32> NoPowerLogBucket;
     /// `ready_ms`: getMSTime at which the rotation first saw each spell ready in the current combat.
@@ -1259,6 +1265,14 @@ public:
     bool RunBlowOrders(Player* bot, bool casting);
     /// Whether \a bot has an open order to bring a member above what is about to kill it, and reaches it from where it stands.
     bool HealsForLife(Player const* bot) const;
+    /// Whether a healer keeps its place to cast: `HealsForLife`, or it reaches a member that stands low while the auras on it go on taking its health.
+    bool HealsFromPlace(Player* bot) const;
+    /// The time until the next strike on two or more members of \a bot's party other than its tanks that the enemies' scripts and casts announce
+    /// within \a withinMs; 0 with none.
+    uint32 PartyStrikeInMs(Player* bot, uint32 withinMs);
+    /// Whether \a bot's heal \a info, one with a cooldown, is kept for after such a strike (`BotBlowHeal::KeepsForStrike`). Every cast of a heal
+    /// asks here, the blow orders' and the rows'. \a on: the member a row heals, which gets it all the same when it dies.
+    bool HealKept(Player* bot, SpellInfo const* info, Player* on = nullptr);
     /// Whether the rotation's own lust rows wait for \a bot's party's lust order (`lust_caster` reads false): the party's
     /// pull plan holds a lust entry not yet spent whose window is open, or a lust order of the party is open.
     bool LustOrderHolds(Player* bot) const;

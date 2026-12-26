@@ -1319,6 +1319,15 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             noteBlocked("guard_plan", castId, rule.Line);
             continue;
         }
+        // A heal with a cooldown waits for the strike on the party that is ahead.
+        if (planned && !orderedCast && castTarget && bot->GetSpellHistory()->IsReady(castInfo) && HealKept(bot, castInfo, castTarget->ToPlayer()))
+        {
+            if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 91u))
+                FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "strike_ahead")
+                    .Str("strategy", strategyName).Str("spell", gateSpell).Str("site", BOT_ROTATION_SITE).UInt("line", rule.Line).Emit();
+            noteBlocked("strike_ahead", castId, rule.Line);
+            continue;
+        }
         if (!bot->GetSpellHistory()->IsReady(castInfo))
         {
             if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 1u))

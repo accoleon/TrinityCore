@@ -2896,7 +2896,8 @@ namespace BotRotationDsl
                 }
                 case G_WalkRemaining:
                 {
-                    if (!bot->isMoving() || bot->movespline->Finalized())
+                    // A knockback's flight is no walk: a speed spell in it takes the global cooldown and shortens nothing.
+                    if (!bot->isMoving() || bot->movespline->Finalized() || BotAI::IsThrown(bot))
                         return Value::Num(0);
                     G3D::Vector3 const& end = bot->movespline->FinalDestination();
                     return Value::Num(int64(bot->GetExactDist2d(end.x, end.y)));

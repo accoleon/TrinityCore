@@ -985,6 +985,9 @@ bool BotAI::UpdateConeBossStand(CombatPosture posture)
     }
     if (!stand.HasCone)
         return false;
+    // Thrown, it flies to the end: a walk begun or stopped now leaves it in the air.
+    if (Thrown())
+        return true;
 
     // A leaping boss is where it lands.
     float bossX = boss->GetPositionX(), bossY = boss->GetPositionY();
@@ -1047,7 +1050,7 @@ bool BotAI::UpdateConeBossStand(CombatPosture posture)
     if (!MayMove(MoveOwner::Stand, "cone_stand"))
         return true;
     // Until the cone is due a healer keeps its place while a member would die without its heals: a walk stops them.
-    if (!due && sBotRotationMgr->HealsForLife(me))
+    if (!due && (sBotRotationMgr->HealsForLife(me) || (clear(me->GetPositionX(), me->GetPositionY()) && sBotRotationMgr->IsPartyHealer(me) && sBotRotationMgr->HealsFromPlace(me))))
     {
         if (stand.Has && me->isMoving())
             me->StopMoving();

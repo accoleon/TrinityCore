@@ -18,6 +18,7 @@
 #include "tc_catch2.h"
 
 #include "BotBlowHeal.h"
+#include "BotHealProjectMath.h"
 #include <limits>
 
 using namespace BotBlowHeal;
@@ -302,4 +303,49 @@ TEST_CASE("BotBlowHeal: the healer's immunity goes before the heal to full that 
     CHECK_FALSE(ImmunityFirst(true, true, true, true));     // a tank keeps its creatures
     CHECK_FALSE(ImmunityFirst(true, false, false, true));
     CHECK_FALSE(ImmunityFirst(true, false, true, false));
+}
+
+TEST_CASE("BotBlowHeal: a heal with a cooldown is kept for a strike it would miss", "[BotBlowHeal]")
+{
+    REQUIRE(KeepsForStrike(6000, 0, 40000, 45000, CONFIG));
+    REQUIRE(!KeepsForStrike(0, 0, 40000, 45000, CONFIG));       // none ahead
+    REQUIRE(!KeepsForStrike(20000, 0, 40000, 45000, CONFIG));   // too far ahead
+    REQUIRE(!KeepsForStrike(6000, 1, 40000, 45000, CONFIG));    // another charge is left for it
+    REQUIRE(!KeepsForStrike(6000, 0, 5000, 45000, CONFIG));     // the next one is back by then
+    REQUIRE(!KeepsForStrike(3000, 0, 7000, 7000, CONFIG));      // a short one is cast all the time
+
+    // A circle a member is out of before the cast ends is no strike on it; one over the whole room is.
+    REQUIRE(WalksOut(BotHealProjectMath::CircleLeaveMs(5.0f, 8.0f, 7.0f), 3000));
+    REQUIRE(!WalksOut(BotHealProjectMath::CircleLeaveMs(10.0f, 100.0f, 7.0f), 3000));
+    REQUIRE(!WalksOut(0, 3000));
+
+    // The strike alone leaves the first standing; what follows it is healed afterwards.
+    REQUIRE(!FallsTo({ 87.0f, 100.0f, 0.0f, 160.0f, 0.0f, 0.0f }, 60.0f));
+    REQUIRE(FallsTo({ 50.0f, 100.0f, 5.0f, 160.0f, 0.0f, 0.0f }, 60.0f));
+    REQUIRE(!FallsTo({ 50.0f, 100.0f, 5.0f, 160.0f, 0.0f, 20.0f }, 60.0f));
+    REQUIRE(FallsTo({ 87.0f, 100.0f, 0.0f, 160.0f, 30.0f, 0.0f }, 60.0f));
+
+    std::vector<Heal> heals = { { 1, 0, 0, { 300.0f }, true }, { 2, 0, 1300, { 150.0f } } };
+    REQUIRE(Pick({ 100.0f }, heals, 3000, CONFIG) == 1);        // the other one brings it over too
+    REQUIRE(Pick({ 200.0f }, heals, 3000, CONFIG) == 0);        // only the kept one does
+    REQUIRE(Pick({ 100.0f }, heals, 1000, CONFIG) == 0);        // the other one lands too late
+    REQUIRE(Pick({ 400.0f }, heals, 3000, CONFIG) == 1);        // neither does
+    REQUIRE(!Pick({ 400.0f }, heals, 1000, CONFIG));
+
+    REQUIRE(!SpendsOnTank({ { 1300, 150.0f } }, 100.0f, 4000, CONFIG));
+    REQUIRE(SpendsOnTank({ { 1300, 120.0f } }, 100.0f, 4000, CONFIG));
+    REQUIRE(SpendsOnTank({ { 1300, 150.0f } }, 100.0f, 1400, CONFIG));
+    REQUIRE(SpendsOnTank({}, 100.0f, 4000, CONFIG));
+}
+
+TEST_CASE("BotBlowHeal: a member that stands low takes the heal that restores the most", "[BotBlowHeal]")
+{
+    // Both bring it over at once: the small one listed first gives way.
+    std::vector<Heal> const heals = { { 1, 0, 0, { 170.0f } }, { 2, 0, 0, { 410.0f } } };
+    REQUIRE(Pick({ 100.0f }, heals, 3000, CONFIG) == 0);
+    std::vector<Heal> const low = { { 1, 0, 0, { 170.0f }, false, 170.0f }, { 2, 0, 0, { 410.0f }, false, 410.0f } };
+    REQUIRE(Pick({ 100.0f }, low, 3000, CONFIG) == 1);
+    // The healer itself comes first.
+    std::vector<Heal> const two = { { 2, 0, 0, { 410.0f, 0.0f }, false, 410.0f }, { 2, 1, 0, { 0.0f, 410.0f }, false, 410.0f } };
+    REQUIRE(Pick({ 100.0f, 100.0f }, two, 3000, CONFIG, 1) == 1);
 }

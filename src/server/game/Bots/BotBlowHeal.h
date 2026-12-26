@@ -36,6 +36,8 @@ namespace BotBlowHeal
         uint32 DrainMs = 12000;         // damage under way that takes a member's whole health within this time is healed like a blow
         uint32 NearMs = 2000;           // a death farther ahead than this is still the healer's to turn
         float TakenShare = 0.4f;        // a heal that fills less than this share of its amount waits while the blow is farther than TogetherMs
+        uint32 KeepMs = 12000;          // a heal with a cooldown is kept for a strike on several members this near, no longer
+        uint32 LongMs = 20000;          // one that recovers within this is part of the healing between strikes and is never kept
         uint32 TogetherMs = 2500;       // members whose blows land this close to each other are weighed together, a later one after them
     };
 
@@ -96,6 +98,21 @@ namespace BotBlowHeal
     };
     TC_GAME_API Standing StandingOf(Member const& member, Config const& config);
 
+    /// Whether a heal with a cooldown is kept for after a strike on several members \a strikeInMs from now (0: none ahead): spent now it is not back
+    /// by then. \a chargesLeft are those it has after this cast, \a backInMs the time until the next one, \a recoveryMs its whole recovery.
+    TC_GAME_API bool KeepsForStrike(uint32 strikeInMs, uint32 chargesLeft, uint32 backInMs, uint32 recoveryMs, Config const& config);
+
+    /// Whether a member walks out of a strike while it is cast: it needs \a leaveMs for that (0: no way out), and the cast takes \a castMs. A circle
+    /// too wide for that strikes for sure.
+    constexpr bool WalksOut(uint32 leaveMs, uint32 castMs) { return leaveMs && leaveMs <= castMs; }
+
+    /// Whether the \a strike alone, the blow without what follows it, takes the last of a member's health.
+    TC_GAME_API bool FallsTo(Member const& member, float strike);
+
+    /// Whether a kept heal is spent on a falling tank after all: no other heal, \a others as the time each takes and what it gives, lands before
+    /// the tank is dead in \a deadMs and gives what the tank loses meanwhile.
+    TC_GAME_API bool SpendsOnTank(std::vector<std::pair<uint32, float>> const& others, float lossPerSec, uint32 deadMs, Config const& config);
+
     /// One heal of the healer aimed at one member.
     struct Heal
     {
@@ -103,9 +120,13 @@ namespace BotBlowHeal
         std::size_t Target = 0;
         uint32 CastMs = 0;
         std::vector<float> Amounts;     // on each member
+        bool Kept = false;              // `KeepsForStrike`
+        float Restores = 0.0f;          // the missing health it fills on a target below `FULL_HEAL_PCT`, past what that one is short of
     };
     /// The heal to cast now, \a landMs before the blow, for the members' missing healing \a shorts: one that lands in time, first the one
-    /// that brings the most members over, then the one that gives the most of what is missing for its time. The healer, \a self of the members,
+    /// that brings the most members over, then the one that gives the most of what is missing for its time, on a
+    /// member that stands low all it fills. A kept one comes after every other that brings as many over, and is not cast when it brings nobody. The
+    /// healer, \a self of the members,
     /// counts twice: the others live by it. Nothing when none gives any.
     TC_GAME_API std::optional<std::size_t> Pick(std::vector<float> const& shorts, std::vector<Heal> const& heals, uint32 landMs, Config const& config,
         std::size_t self = std::size_t(-1));

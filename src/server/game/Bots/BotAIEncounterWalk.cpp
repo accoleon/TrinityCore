@@ -377,8 +377,7 @@ void BotAI::UpdateFightWalk(uint32 now)
         return;
     }
     G3D::Vector3 const dest = me->movespline->FinalDestination();
-    bool const thrown = type == EFFECT_MOTION_TYPE && _knockback.Active && !_knockback.Landed
-        && std::hypot(dest.x - _knockback.X, dest.y - _knockback.Y) < 1.0f;
+    bool const thrown = type == EFFECT_MOTION_TYPE && Thrown();
     Unit* const victim = me->GetVictim();
     switch (BotGroundWalk::AskInFlight(thrown, !sBotLfgMgr->IsPartyTank(me) && ResolveCombatPosture(me) == CombatPosture::Melee,
         victim && victim->IsAlive() && victim->IsInCombat() && me->IsValidAttackTarget(victim), _hazardAvoidActive || !_encounterSoakCaster.IsEmpty()))

@@ -99,10 +99,30 @@ namespace BotBlowHeal
         return last && certain[*last].Ms <= config.NearMs;
     }
 
+    bool KeepsForStrike(uint32 strikeInMs, uint32 chargesLeft, uint32 backInMs, uint32 recoveryMs, Config const& config)
+    {
+        return strikeInMs && strikeInMs <= config.KeepMs && !chargesLeft && recoveryMs > config.LongMs && backInMs > strikeInMs;
+    }
+
+    bool FallsTo(Member const& member, float strike)
+    {
+        float const absorbLeft = std::max(0.0f, member.Absorb - member.Loss);
+        float const loss = std::max(0.0f, member.Loss - member.Absorb);
+        return std::min(member.Max, member.Health - loss + member.Heals) + absorbLeft <= strike;
+    }
+
+    bool SpendsOnTank(std::vector<std::pair<uint32, float>> const& others, float lossPerSec, uint32 deadMs, Config const& config)
+    {
+        return std::none_of(others.begin(), others.end(), [&](std::pair<uint32, float> const& heal)
+        {
+            return heal.first + config.LandSlackMs <= deadMs && heal.second >= lossPerSec * float(std::max(heal.first, config.GcdMs)) / 1000.0f;
+        });
+    }
+
     std::optional<std::size_t> Pick(std::vector<float> const& shorts, std::vector<Heal> const& heals, uint32 landMs, Config const& config, std::size_t self)
     {
         std::optional<std::size_t> best;
-        std::pair<uint32, float> bestWorth;
+        std::tuple<uint32, bool, float> bestWorth;
         for (std::size_t i = 0; i < heals.size(); ++i)
         {
             Heal const& heal = heals[i];
@@ -117,9 +137,10 @@ namespace BotBlowHeal
                 if (shorts[m] > 0.0f && heal.Amounts[m] >= shorts[m])
                     saved += weight;
             }
-            if (given <= 0.0f)
+            if (given <= 0.0f || (heal.Kept && !saved))
                 continue;
-            std::pair<uint32, float> const worth = { saved, given / float(std::max(heal.CastMs, config.GcdMs)) };
+            given = std::max(given, float(heal.Target == self ? 2 : 1) * heal.Restores);
+            std::tuple<uint32, bool, float> const worth = { saved, !heal.Kept, given / float(std::max(heal.CastMs, config.GcdMs)) };
             if (!best || worth > bestWorth)
             {
                 best = i;

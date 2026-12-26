@@ -82,6 +82,13 @@ namespace
     constexpr float ITEM_HEAL_PCT = 65.0f;
     // The healer stands for a death this near.
     constexpr uint32 STAND_FOR_MS = 5000;
+    // It stands for a member at this health or less whose auras take this much more of it in the time it stands for a death.
+    constexpr float STAND_FOR_PCT = 70.0f;
+    constexpr float STAND_FOR_LOSS_PCT = 15.0f;
+    // A cooldown longer than this answers its own blow or belongs to a plan.
+    constexpr uint32 LONGEST_HEAL_RECOVERY_MS = 60000;
+    // How long a look at the strikes ahead holds.
+    constexpr uint32 STRIKE_LOOK_MS = 250;
     constexpr uint32 SPELL_SPIRIT_LINK_TOTEM = 98008;
     constexpr uint32 SPELL_ANTI_MAGIC_ZONE = 51052;
     // A Lightsmith's Holy Power in a party goes to Word of Glory, which heals the one member for more than Light of Dawn gives it.
@@ -137,7 +144,7 @@ namespace
             if (std::any_of(costs.begin(), costs.end(), [&](SpellPowerCost const& cost) { return cost.Power != POWER_HEALTH && bot->GetPower(cost.Power) < cost.Amount; }))
                 continue;
             // A cooldown of the plan, and a long one of the rotation, answers its own blow.
-            if (info->RecoveryTime > 60000 || BotBurstOrders::GuardKeptMs(bot, Action::Spell, info->Id))
+            if (info->RecoveryTime > LONGEST_HEAL_RECOVERY_MS || BotBurstOrders::GuardKeptMs(bot, Action::Spell, info->Id))
                 continue;
             heals.push_back(info);
         }
@@ -165,6 +172,34 @@ namespace
                 if (members[i] == hit.Member)
                     amounts[i] += hit.Amount;
         return amounts;
+    }
+
+    /// The recovery of a heal of \a bot: the charges it has (one or none without charges) and when the next is back, were it cast now.
+    struct HealRecovery
+    {
+        uint32 Charges = 0;
+        uint32 BackInMs = 0;
+        uint32 WholeMs = 0;
+
+        bool Keepable() const { return WholeMs > BLOW.LongMs && WholeMs <= LONGEST_HEAL_RECOVERY_MS; }
+    };
+    HealRecovery HealRecoveryOf(Player* bot, SpellInfo const* info)
+    {
+        SpellHistory const* const history = bot->GetSpellHistory();
+        HealRecovery recovery;
+        if (uint32 const category = info->ChargeCategoryId; category && history->GetMaxCharges(category) > 0)
+        {
+            recovery.Charges = uint32(std::max<int32>(0, history->GetCharges(category)));
+            recovery.WholeMs = uint32(std::max<int32>(0, history->GetChargeRecoveryTime(category)));
+            uint32 const running = uint32(std::max<int32>(0, history->GetChargeRecoveryRemaining(category)));
+            recovery.BackInMs = running ? running : recovery.WholeMs;
+            return recovery;
+        }
+        recovery.WholeMs = SpellRecoveryMs(info, bot);
+        uint32 const runningMs = ReadyInMs(bot, info);
+        recovery.Charges = runningMs ? 0 : 1;
+        recovery.BackInMs = runningMs ? runningMs : recovery.WholeMs;
+        return recovery;
     }
 
     /// The healing of the timeline's \a member that is under way: the heals being cast and the ticks of those that run, as beats from now.
@@ -977,6 +1012,7 @@ void BotRotationMgr::PlanBlowOrders(BotInstanceController& controller, Map* map)
             order->Blow.Need = standing.Need;
             order->Blow.Short = standing.Short;
             order->Blow.Beyond = standing.Beyond;
+            order->Blow.Falls = !blow || BotBlowHeal::FallsTo(before, on->HitAt(0));
             seen.push_back(order->Id);
         }
     }
@@ -1053,7 +1089,11 @@ bool BotRotationMgr::RunDeadlyDispel(Player* bot, bool casting)
 
 bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
 {
-    if (!bot->IsAlive() || !CanAct(bot))
+    if (!bot->IsAlive())
+        return false;
+    if (Group const* const group = bot->GetGroup(); group && group->GetMembersCount() <= PARTY_MEMBERS && IsPartyHealer(bot))
+        PartyStrikeInMs(bot, BLOW.KeepMs);
+    if (!CanAct(bot))
         return false;
     // The cooldown it was ordered to channel heals every member: no heal of one starts before it.
     if (BotAI const* const ai = dynamic_cast<BotAI const*>(bot->GetAI()); !casting && ai && ai->StandsForGroupCooldown())
@@ -1066,6 +1106,7 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
     std::vector<float> shorts;
     std::vector<float> runs;            // the damage a second that runs on each
     std::vector<uint32> lands;
+    std::vector<bool> falls;            // whether the blow kills it before a heal after it lands
     uint32 landMs = 0;
     {
         BotControllerRef const controller = BotControllerRef::OfObject(bot);
@@ -1086,6 +1127,7 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
             shorts.push_back(order.Blow.Short);
             uint32 const inMs = uint32(BotOrder::Diff(order.Blow.LandMs, now));
             lands.push_back(inMs);
+            falls.push_back(order.Blow.Falls);
             runs.push_back(order.Blow.Spell ? 0.0f : order.Blow.Damage);
             landMs = landMs ? std::min(landMs, inMs) : inMs;
         }
@@ -1102,12 +1144,19 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
     for (SpellInfo const* const info : HealsOf(bot))
     {
         uint32 const castMs = HealCastMs(bot, info);
+        bool const kept = HealKept(bot, info);
         for (std::size_t i = 0; i < members.size(); ++i)
         {
-            if (shorts[i] <= 0.0f || (members[i] != bot && (!bot->IsWithinDistInMap(members[i], info->GetMaxRange(true, bot)) || !bot->IsWithinLOSInMap(members[i]))))
+            // A kept heal is only for one that the strike itself kills: the others get it afterwards.
+            if (shorts[i] <= 0.0f || (kept && !falls[i]) || (members[i] != bot && (!bot->IsWithinDistInMap(members[i], info->GetMaxRange(true, bot)) || !bot->IsWithinLOSInMap(members[i]))))
                 continue;
             std::vector<float> amounts = HealAmounts(bot, info, members[i], members, castMs, landMs);
+            float const restores = members[i]->GetHealthPct() > BotBlowHeal::FULL_HEAL_PCT ? 0.0f
+                : BotBlowHeal::TakenIn(amounts[i], float(members[i]->GetHealth()), float(members[i]->GetMaxHealth()), runs[i], castMs);
             for (std::size_t k = 0; k < amounts.size(); ++k)
+            {
+                if (kept && !falls[k])
+                    amounts[k] = 0.0f;
                 if (runs[k] > 0.0f || members[k]->GetHealthPct() >= HEALED_PCT)
                 {
                     float const full = amounts[k];
@@ -1116,7 +1165,8 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
                         || BotBlowHeal::WaitsForLoss(float(members[k]->GetHealth()), float(members[k]->GetMaxHealth()), castMs, lands[k], BLOW))
                         amounts[k] = 0.0f;
                 }
-            heals.push_back({ info->Id, i, castMs, std::move(amounts) });
+            }
+            heals.push_back({ info->Id, i, castMs, std::move(amounts), kept, restores });
             fastestMs = std::min(fastestMs, castMs);
         }
     }
@@ -1171,8 +1221,15 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
                 // What it misses, and what it loses until the heal is in.
                 float const taken = BotBlowHeal::TakenIn(full, float(tank->GetHealth()), maxHealth, lossPerSec * maxHealth / 100.0f, castMs);
                 if (taken > 0.0f && taken >= full * BLOW.TakenShare)
-                    forTank.push_back({ info->Id, 0, castMs, { taken } });
+                    forTank.push_back({ info->Id, 0, castMs, { taken }, HealKept(bot, info) });
             }
+        std::vector<std::pair<uint32, float>> free;
+        for (BotBlowHeal::Heal const& heal : forTank)
+            if (!heal.Kept)
+                free.emplace_back(heal.CastMs, heal.Amounts.front());
+        if (BotBlowHeal::SpendsOnTank(free, lossPerSec * maxHealth / 100.0f, runsOutMs, BLOW))
+            for (BotBlowHeal::Heal& heal : forTank)
+                heal.Kept = false;
         uint32 firstMs = 0;
         std::vector<BotBlowHeal::Dying> others;
         for (std::size_t i = 0; i < members.size(); ++i)
@@ -1251,7 +1308,7 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
         {
             BotEvent("Combat", "rotation", "blow_heal").Bot(bot).Str("what", "cast").UInt("spell", heal.Spell).Str("target", members[heal.Target]->GetName())
                 .UInt("cast_ms", heal.CastMs).UInt("land_in_ms", landMs).Real("short", shorts[heal.Target]).Real("heals", heal.Amounts[heal.Target])
-                .Real("hp_pct", orderedPct).Emit();
+                .Real("hp_pct", orderedPct).Bool("kept", heal.Kept).Emit();
             return true;
         }
         std::erase_if(heals, [&](BotBlowHeal::Heal const& one) { return one.Spell == heal.Spell && one.Target == heal.Target; });
@@ -1364,4 +1421,117 @@ bool BotRotationMgr::RunAftercare(Player* bot)
         heals.erase(heals.begin() + std::ptrdiff_t(*best));
     }
     return false;
+}
+
+bool BotRotationMgr::HealsFromPlace(Player* bot) const
+{
+    if (HealsForLife(bot))
+        return true;
+    Group* const group = bot->GetGroup();
+    if (!group)
+        return false;
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player* const member = reference.GetSource();
+        if (!member || member->GetMap() != bot->GetMap() || !member->IsAlive() || member->GetHealthPct() > STAND_FOR_PCT
+            || (member != bot && (!bot->IsWithinDistInMap(member, 40.0f) || !bot->IsWithinLOSInMap(member))))
+            continue;
+        std::vector<HostilePeriodicTick> ticks;
+        CollectHostilePeriodicTicks(member, STAND_FOR_MS, ticks);
+        std::vector<BotAuraLoss::Ticks> losses;
+        for (HostilePeriodicTick const& tick : ticks)
+            losses.push_back({ tick.Amount, tick.FirstMs, uint32(tick.PeriodMs), tick.Ticks, tick.LastShare, tick.LastMs, 0, tick.Taken });
+        if (BotAuraLoss::Loss(losses) * 100.0f >= STAND_FOR_LOSS_PCT * float(member->GetMaxHealth()))
+            return true;
+    }
+    return false;
+}
+
+uint32 BotRotationMgr::PartyStrikeInMs(Player* bot, uint32 withinMs)
+{
+    Group* const group = bot->GetGroup();
+    if (!group || !bot->IsInCombat())
+        return 0;
+    BotRotationState& state = StateFor(bot);
+    uint32 const now = GameTime::GetGameTimeMS();
+    if (!state.StrikeLookMs || now - state.StrikeLookMs >= STRIKE_LOOK_MS || state.StrikeWithinMs != withinMs)
+    {
+        // The strike of the last look has landed: what the healer had ready for it.
+        if (state.StrikeAhead && !BotOrder::After(state.StrikeAtMs, now))
+            BotEvent("Combat", "rotation", "blow_heal").Bot(bot).Str("what", "struck").UInt("ago_ms", now - state.StrikeAtMs).Str("heals_ready", state.StrikeHeals).Emit();
+        state.StrikeLookMs = std::max<uint32>(now, 1);
+        state.StrikeWithinMs = withinMs;
+        uint32 nextMs = 0;
+        auto const note = [&](uint32 inMs) { nextMs = nextMs ? std::min(nextMs, std::max<uint32>(inMs, 1)) : std::max<uint32>(inMs, 1); };
+        // A cast that runs; one whose ticks run already has struck.
+        for (BotTimeline::PartyHit const& hit : PartyHits(bot, BLOW.MinPct))
+            if (hit.Casting && hit.InMs && hit.InMs <= withinMs)
+                note(hit.InMs);
+        Map* const map = bot->GetMap();
+        std::vector<Player*> members;
+        std::vector<Unit*> enemies;
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player* const member = reference.GetSource(); member && member->GetMap() == map && member->IsAlive())
+            {
+                if (!sBotLfgMgr->IsPartyTank(member))
+                    members.push_back(member);
+                for (Unit* const attacker : member->getAttackers())
+                    if (attacker && attacker->IsAlive() && attacker->GetMap() == map && std::find(enemies.begin(), enemies.end(), attacker) == enemies.end())
+                        enemies.push_back(attacker);
+                AddTimelineCasters(member, map, enemies);
+            }
+        for (Unit* const enemy : enemies)
+        {
+            std::vector<PredictedCast> casts;
+            CollectPredictedCasts(enemy, withinMs, casts);
+            for (PredictedCast const& cast : casts)
+            {
+                if (cast.Chance < 100 || cast.Info->CanBeInterrupted(bot, enemy))
+                    continue;
+                uint32 struck = 0;
+                for (Player* const member : members)
+                {
+                    uint32 splitOver = 1, damageSplit = 1;
+                    if (IncomingShare(enemy, cast.Info, member, group, cast.Unit, nullptr, cast.Target, cast.MaxDist, splitOver, damageSplit, cast.Targets) < 1.0f || splitOver > 1)
+                        continue;
+                    uint32 const leaveMs = std::max({ ConeLeaveMs(enemy, cast.Info, member, cast.Target, cast.Unit), CasterCircleLeaveMs(enemy, cast.Info, member),
+                        VictimCircleLeaveMs(enemy, cast.Info, member) });
+                    if (BotBlowHeal::WalksOut(leaveMs, cast.LandMs > cast.DueMs ? cast.LandMs - cast.DueMs : 0))
+                        continue;
+                    bool learned = false;
+                    if (UnreducedHitDamage(enemy, cast.Info, member, nullptr, learned, false, damageSplit) * cast.DamageShare * 100.0f >= BLOW.MinPct * float(member->GetMaxHealth()))
+                        ++struck;
+                }
+                if (struck >= 2)
+                    note(cast.LandMs);
+            }
+        }
+        state.StrikeAtMs = now + nextMs;
+        state.StrikeAhead = nextMs != 0;
+        state.StrikeHeals.clear();
+        if (BotRotationDsl::Program const* const program = state.StrikeAhead ? RotationProgramOf(bot) : nullptr)
+        {
+            std::vector<uint32> named;
+            for (BotRotationDsl::Rule const& rule : program->Rules())
+                if (rule.Action.Kind == BotRotationDsl::ActionKind::Cast && bot->HasSpell(rule.Action.SpellId)
+                    && std::find(named.begin(), named.end(), rule.Action.SpellId) == named.end())
+                    if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(rule.Action.SpellId, DIFFICULTY_NONE); info && (IsDirectHealingSpell(info) || ScriptHealOf(bot, info)))
+                        if (HealRecovery const recovery = HealRecoveryOf(bot, info); recovery.Keepable())
+                        {
+                            named.push_back(info->Id);
+                            state.StrikeHeals += Trinity::StringFormat("{}{}:{}:{}", state.StrikeHeals.empty() ? "" : " ", info->Id, recovery.Charges, recovery.BackInMs);
+                        }
+        }
+    }
+    return state.StrikeAhead && BotOrder::After(state.StrikeAtMs, now) ? uint32(BotOrder::Diff(state.StrikeAtMs, now)) : 0;
+}
+
+bool BotRotationMgr::HealKept(Player* bot, SpellInfo const* info, Player* on)
+{
+    Group const* const group = bot->GetGroup();
+    if (!group || group->GetMembersCount() > PARTY_MEMBERS || !IsPartyHealer(bot) || (!IsDirectHealingSpell(info) && !ScriptHealOf(bot, info)))
+        return false;
+    HealRecovery const recovery = HealRecoveryOf(bot, info);
+    return recovery.Keepable() && BotBlowHeal::KeepsForStrike(PartyStrikeInMs(bot, BLOW.KeepMs), recovery.Charges ? recovery.Charges - 1 : 0, recovery.BackInMs,
+        recovery.WholeMs, BLOW) && !Dies(on);
 }
