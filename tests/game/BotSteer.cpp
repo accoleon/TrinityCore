@@ -50,3 +50,12 @@ TEST_CASE("A walked path without a loop is not changed", "[BotSteer]")
     CHECK(BotSteer::CutLoops(round) == 0.0f);
     CHECK(round.size() == 3);
 }
+
+TEST_CASE("BotSteer: a halt ends the walk, the chase and the follow, no jump and no push", "[bots][steer]")
+{
+    CHECK(BotSteer::EndsMove(CHASE_MOTION_TYPE, false));
+    CHECK(BotSteer::EndsMove(POINT_MOTION_TYPE, false));
+    CHECK(BotSteer::EndsMove(FOLLOW_MOTION_TYPE, false));
+    CHECK_FALSE(BotSteer::EndsMove(POINT_MOTION_TYPE, true));
+    CHECK_FALSE(BotSteer::EndsMove(EFFECT_MOTION_TYPE, false));
+}

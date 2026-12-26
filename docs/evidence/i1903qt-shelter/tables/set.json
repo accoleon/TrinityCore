@@ -1,0 +1,128 @@
+{
+ "bots_checked": true,
+ "dungeon": "den-of-nalorakk",
+ "ended_early": null,
+ "give_up_s": 2000,
+ "keys": {
+  "aa": {
+   "bosses": 3,
+   "complete": true,
+   "elapsed_s": 1647.978,
+   "ended": 1647.985,
+   "forces": 750,
+   "in_time": true,
+   "level": 20,
+   "need": 729,
+   "result": "finished",
+   "running_s": 1747.9852797985077
+  },
+  "ab": {
+   "bosses": 3,
+   "complete": true,
+   "elapsed_s": 1689.785,
+   "ended": 1689.789,
+   "forces": 750,
+   "in_time": true,
+   "level": 20,
+   "need": 729,
+   "result": "finished",
+   "running_s": 1747.9352798461914
+  },
+  "ac": {
+   "bosses": 3,
+   "complete": true,
+   "elapsed_s": 1639.256,
+   "ended": 1639.263,
+   "forces": 750,
+   "in_time": true,
+   "level": 20,
+   "need": 729,
+   "result": "finished",
+   "running_s": 1742.1032798290253
+  },
+  "ad": {
+   "bosses": 3,
+   "complete": true,
+   "elapsed_s": 1712.187,
+   "ended": 1712.188,
+   "forces": 750,
+   "in_time": true,
+   "level": 20,
+   "need": 729,
+   "result": "finished",
+   "running_s": 1747.8542799949646
+  },
+  "ae": {
+   "bosses": 3,
+   "complete": true,
+   "elapsed_s": 1709.383,
+   "ended": 1709.388,
+   "forces": 750,
+   "in_time": true,
+   "level": 20,
+   "need": 729,
+   "result": "finished",
+   "running_s": 1747.9252798557281
+  },
+  "af": {
+   "bosses": 3,
+   "complete": true,
+   "elapsed_s": 1722.87,
+   "ended": 1722.875,
+   "forces": 745,
+   "in_time": true,
+   "level": 20,
+   "need": 729,
+   "result": "finished",
+   "running_s": 1747.9252798557281
+  },
+  "ag": {
+   "bosses": 3,
+   "complete": true,
+   "elapsed_s": 1736.664,
+   "ended": 1736.668,
+   "forces": 750,
+   "in_time": true,
+   "level": 20,
+   "need": 729,
+   "result": "finished",
+   "running_s": 1747.9252798557281
+  },
+  "ah": {
+   "bosses": 3,
+   "complete": true,
+   "elapsed_s": 1743.348,
+   "ended": 1743.352,
+   "forces": 736,
+   "in_time": true,
+   "level": 20,
+   "need": 729,
+   "result": "finished",
+   "running_s": 1747.9352798461914
+  }
+ },
+ "levels": [
+  20,
+  20,
+  20,
+  20,
+  20,
+  20,
+  20,
+  20
+ ],
+ "revision": "rev ok: i1903qt runs 1a584bc5ddb9 (its tree HEAD)",
+ "routes": [
+  "blood",
+  "blood",
+  "blood",
+  "blood",
+  "blood",
+  "blood",
+  "blood",
+  "blood"
+ ],
+ "slice": "i1903qt",
+ "started": 1798264973,
+ "until_s": null
+}

@@ -468,6 +468,29 @@ namespace BotShelterPlan
     /// Whether a member leaves the shelter it stands on for the tank's, \a apartYd between their centres (below 0: it stands on none):
     /// the healer and the members it keeps up are out of each other's reach for as long as the hazard runs when the two lie far apart.
     TC_GAME_API bool LeavesForTanks(float apartYd);
+
+    /// One shelter as the tank and the healer see it: the walks of both to it and what sheltering there draws (`Draws`), the larger of the two.
+    struct SharedOption
+    {
+        int32 Index = -1;
+        uint32 TankMs = 0;
+        uint32 HealerMs = 0;
+        uint32 Draws = 0;
+    };
+    /// Whether a member of the pair takes a shelter \a walkMs away: a few seconds of the hazard cost less than all of it out of heal reach.
+    constexpr bool InSharedTime(uint32 walkMs, uint32 untilHazardMs) { return GatherInTime(walkMs, untilHazardMs); }
+    /// The one shelter of \a options for the tank and the healer: \a keep (the one the tank stands in, or was sent to before) while it serves
+    /// both, else the one that draws least, that the later of the two reaches least late, and nearest to the tank. -1: none serves both.
+    TC_GAME_API int32 SharedShelter(std::vector<SharedOption> const& options, int32 keep, uint32 untilHazardMs);
+
+    /// Whether the healer outside the hazard's reach follows the tank in although the hazard is near or on: where the tank shelters
+    /// (\a apartYd from the healer's place) lies out of its reach, and its walk of \a walkMs leaves it no longer than `FOLLOW_EXPOSED_MS` in the hazard.
+    constexpr uint32 FOLLOW_EXPOSED_MS = 8000;
+    constexpr float FOLLOW_HEALTH_PCT = 80.0f;
+    constexpr bool FollowsIn(float apartYd, uint32 walkMs, uint32 untilHazardMs, float healthPct)
+    {
+        return apartYd > HEAL_APART_YD && walkMs <= untilHazardMs + FOLLOW_EXPOSED_MS && healthPct >= FOLLOW_HEALTH_PCT;
+    }
     /// The member's goal: a hazard-free spot of shelter \a first nearest \a prefer, else of another ellipse of the same
     /// shelter, else of the nearest other shelter within `ReachYd`; `Index` -1 when none is hazard-free and reached.
     TC_GAME_API Goal Choose(View const& view, int32 first, Point prefer);

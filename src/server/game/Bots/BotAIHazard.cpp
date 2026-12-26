@@ -532,6 +532,13 @@ bool BotAI::UpdateStrikeHold(std::vector<BotHazard::Hazard> const& hazards)
         { return hazard.Spot == _strikeHoldSpot && hazard.StrikesAtMs > now; }))
     {
         _strikeHoldUntilMs = getMSTime() + 1000;
+        MovementGeneratorType const active = me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
+        if (active == CHASE_MOTION_TYPE || active == POINT_MOTION_TYPE || active == FOLLOW_MOTION_TYPE)
+        {
+            BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "strike_hold_kept").UInt("active_type", uint32(active)).Bool("moving", me->isMoving()).Emit();
+            BotSteer::Halt(me);
+            _meleeChaseGenerator = nullptr;
+        }
         return true;
     }
     _strikeHoldSpot = 0;
@@ -545,8 +552,7 @@ bool BotAI::UpdateStrikeHold(std::vector<BotHazard::Hazard> const& hazards)
         .Real("hazard_yd", BotHazard::GetHazardDistance(me, *strike)).Int("lands_in_ms", int32(strike->StrikesAtMs - now))
         .UInt("active_type", uint32(me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE))).Emit();
     BotSteer::Forget(me->GetGUID());
-    me->GetMotionMaster()->MoveIdle();
-    me->StopMoving();
+    BotSteer::Halt(me);
     _meleeChaseGenerator = nullptr;
     return true;
 }

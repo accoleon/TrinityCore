@@ -1,0 +1,61 @@
+== qf.sqlite 3
+  i3 blood cycle 1 at 643 tank250:1@2/out2 heal65:1@8/out8 dps71:None@None/out12 dps262:1@4/out4 dps261:None@None/out12 | far s 3 before 0 | dead {} | yd 20 23 27 30 33 35 38 39 40 40 40 40 41 35 28 21 14 7 3 3 3 3
+        tank [(-3.9, 'own', 1, 5853, 4000), (44.1, 'own', 4, 2649, 5935)]
+        healer [(1.5, 'own', 1, 6549, 0), (44.1, 'tank', 4, 4325, 5935)]
+  i5 blood cycle 5 at 805 tank250:9@-4/out0 heal65:8@-20/out0 dps71:9@-5/out0 dps262:8@-20/out0 dps261:8@-20/out0 | far s 12 before 5 | dead {71: 1.3} | yd 10 19 26 34 40 47 55 61 65 67 67 67 67 67 67 67 67 67 67 67 67 67
+        tank [(-5.7, 'own', 9, 1960, 5760), (-4.0, 'own', 9, 707, 3979), (44.2, 'own', 9, 2783, 5873)]
+        healer [(-5.7, 'own', 8, 4480, 5760), (-4.0, 'own', 8, 2769, 3979), (44.2, 'tank', 9, 3944, 5873)]
+  i6 blood cycle 6 at 1009 tank250:10@-7/out0 heal65:8@-11/out0 dps71:9@-12/out4 dps262:10@1/out4 dps261:8@-11/out0 | far s 12 before 10 | dead {71: 5.7, 262: 9.2} | yd 95 102 110 116 116 116 116 119 119 119 119 119 119 119 119 119 119 119 119 119 119 119
+        tank [(-16.9, 'own', 10, 10088, 16969), (-3.7, 'inside', 10, 184, 3773), (7.8, 'hazard', -1, 0, 0), (11.3, 'inside', 10, 209, 0), (44.3, 'own', 10, 2126, 5760)]
+        healer [(-16.9, 'idle', 8, 5005, 16969), (-15.8, 'idle', 2, 14081, 15955), (-14.6, 'idle', 8, 6858, 14683), (-3.7, 'inside', 8, 762, 3773), (44.3, 'tank', 10, 1674, 5760)]
+  i6 blood cycle 8 at 1109 tank250:10@-5/out4 heal65:9@8/out6 dps71:11@8/out5 dps262:None@None/out12 dps261:10@-20/out2 | far s 4 before 0 | dead {261: 11.7} | yd 3 3 3 3 3 1 1 1 1 1 1 2 8 11 7 18 30 39 47 52 52 52
+        tank [(-5.9, 'own', 10, 1149, 5934), (-3.9, 'inside', 10, 185, 3910), (0.8, 'hazard', -1, 0, 0), (3.9, 'own', 10, 1922, 0), (44.0, 'own', 10, 349, 5986)]
+        healer [(-5.9, 'tank', 10, 635, 5934), (-3.9, 'tank', 10, 406, 3910), (1.0, 'hazard', -1, 0, 0), (4.1, 'hazard', 9, 4675, 0), (44.0, 'tank', 10, 938, 5986)]
+  i7 blood cycle 1 at 643 tank250:1@2/out2 heal65:None@None/out12 dps71:1@3/out3 dps262:1@1/out1 dps261:1@3/out3 | far s 11 before 0 | dead {} | yd 16 11 15 18 21 23 22 22 22 27 35 42 50 51 51 51 51 51 51 51 51 51
+        tank [(-4.0, 'own', 1, 6224, 4000), (41.8, 'own', 4, 2571, 8204)]
+        healer [(41.8, 'tank', 4, 3275, 8204)]
+  i8 blood cycle 1 at 665 tank250:1@3/out3 heal65:1@11/out11 dps71:1@5/out5 dps262:1@7/out7 dps261:None@None/out12 | far s 6 before 10 | dead {} | yd 40 45 50 53 52 52 55 54 52 51 53 58 60 61 54 47 40 33 26 19 12 5
+        tank [(-4.0, 'own', 1, 5954, 4000), (44.1, 'own', 4, 2835, 5992)]
+        healer [(4.8, 'own', 1, 6620, 0), (44.1, 'tank', 4, 1776, 5992)]
+   {'winds': 40, 'both in one': 39, 'same': 36, 'far s': 48, 'winds far': 6, 'deaths': 4, 'deaths in far winds': 4, 'winds with a death': 3, 'first winds': 8, 'first winds far': 3, 'later winds far': 3, 'at the Winter Squall, not counted': 17} far seconds per wind [(0, 34), (3, 1), (4, 1), (6, 1), (11, 1), (12, 2)]
+== pu.sqlite 3
+  i1 blood cycle 6 at 887 tank250:10@-4/out0 heal65:9@-1/out0 dps71:10@-2/out7 dps262:10@0/out0 dps261:9@0/out0 | far s 12 before 1 | dead {} | yd 24 28 27 24 21 17 7 22 36 49 52 52 52 52 52 52 52 52 52 52 52 52
+        tank [(-5.9, 'own', 10, 1627, 5926), (-3.9, 'own', 10, 398, 3877), (44.1, 'hazard', -1, 0, 5890)]
+        healer [(-5.9, 'tank', 10, 2628, 5926), (-3.9, 'idle', 9, 3263, 3877), (44.2, 'hazard', -1, 0, 5890)]
+  i4 blood cycle 1 at 580 tank250:1@2/out2 heal65:None@None/out12 dps71:1@6/out6 dps262:1@5/out5 dps261:None@None/out12 | far s 11 before 0 | dead {} | yd 30 36 37 35 35 35 36 36 36 36 38 45 53 53 52 53 53 53 53 53 53 53
+        tank [(-3.9, 'own', 1, 6100, 4000), (44.1, 'own', 4, 959, 5924)]
+        healer [(44.1, 'inside', 4, 262, 5924)]
+  i5 blood cycle 1 at 687 tank250:1@2/out2 heal65:1@8/out8 dps71:None@None/out12 dps262:1@3/out3 dps261:1@6/out6 | far s 3 before 0 | dead {} | yd 15 21 25 28 31 32 28 25 32 38 41 44 46 39 32 25 18 11 4 3 3 3
+        tank [(-3.9, 'own', 1, 5862, 4000), (44.1, 'own', 4, 1305, 5950)]
+        healer [(1.9, 'own', 1, 6599, 0), (44.1, 'hazard', -1, 0, 5950), (44.6, 'tank', 4, 3070, 5446)]
+  i5 blood cycle 7 at 987 tank250:9@0/out0 heal65:None@None/out12 dps71:8@7/out7 dps262:8@-6/out0 dps261:8@-2/out0 | far s 5 before 7 | dead {} | yd 21 29 37 46 56 63 67 62 63 57 47 41 41 41 41 38 35 32 28 25 21 18
+        tank [(-11.8, 'own', 10, 12157, 11870), (-3.7, 'own', 9, 3423, 3801), (44.2, 'inside', 9, 187, 5797)]
+        healer [(-11.8, None, None, None, 11870), (-3.7, 'tank', 9, 4876, 3801), (44.2, 'tank', 9, 1383, 5797)]
+  i6 blood cycle 1 at 604 tank250:1@2/out2 heal65:None@None/out12 dps71:None@None/out12 dps262:1@5/out5 dps261:None@None/out12 | far s 12 before 0 | dead {} | yd 27 29 31 32 31 31 33 34 35 36 41 49 56 56 56 56 56 56 56 56 56 56
+        tank [(-4.0, 'own', 1, 5972, 4000), (44.1, 'own', 4, 2454, 5989)]
+        healer [(44.1, 'tank', 4, 2236, 5989)]
+  i7 blood cycle 1 at 652 tank250:1@1/out1 heal65:None@None/out12 dps71:None@None/out12 dps262:1@8/out8 dps261:None@None/out12 | far s 12 before 4 | dead {} | yd 22 18 24 30 35 38 41 44 47 51 53 54 51 51 51 51 51 51 51 51 51 51
+        tank [(-4.0, 'own', 1, 4360, 4000), (42.2, 'own', 4, 4979, 7882)]
+        healer [(42.2, 'tank', 4, 4042, 7882)]
+   {'winds': 49, 'both in one': 45, 'same': 44, 'far s': 55, 'winds far': 6, 'deaths': 0, 'deaths in far winds': 0, 'winds with a death': 0, 'first winds': 8, 'first winds far': 4, 'later winds far': 2, 'at the Winter Squall, not counted': 14} far seconds per wind [(0, 43), (3, 1), (5, 1), (11, 1), (12, 3)]
+== qa.sqlite 5
+  i1 log-23320902 cycle 2 at 733 tank104:8@-5/out0 heal257:2@8/out7 dps71:8@-20/out1 dps62:8@-3/out11 dps261:8@-20/out0 | far s 6 before 0 | dead {62: 14.7} | yd 9 8 9 9 5 2 2 2 4 4 7 12 19 26 33 40 46 51 56 59 59 60
+        tank [(-6.0, 'own', 8, 1137, 5983), (-3.8, 'inside', 8, 150, 3869), (44.2, 'own', 8, 1069, 5935)]
+        healer [(-6.0, 'inside', 8, 496, 5983), (-3.8, 'inside', 8, 378, 3869), (-0.7, 'hazard', 8, 432, 761), (0.4, 'hazard', 2, 8696, 0)]
+  i1 log-23320902 cycle 3 at 783 tank104:None@None/out12 heal257:None@None/out12 dps71:None@None/out12 dps62:None@None/out12 dps261:None@None/out12 | far s 4 before 10 | dead {104: 1.2} | yd 256 256 258 258 258 258 258 258 258 258 258 258 258 258 - 1 1 3 1 2 4 5
+        tank [(-5.9, 'own', 8, 1069, 5935), (-3.8, 'own', 8, 1069, 3865), (-3.2, 'hazard', -1, 0, 3318)]
+        healer []
+  i2 log-23320902 cycle 3 at 862 tank104:8@-20/out0 heal257:8@-20/out0 dps71:8@-20/out0 dps62:8@-20/out0 dps261:None@None/out12 | far s 0 before 0 | dead {261: -8.3} | yd 20 20 16 10 6 5 2 2 2 2 2 3 4 4 4 4 4 5 5 5 5 5
+  i3 log-23320902 cycle 4 at 1276 tank104:None@None/out12 heal257:1@1/out1 dps71:None@None/out12 dps62:None@None/out12 dps261:None@None/out12 | far s 12 before 0 | dead {104: 10.8, 257: 13.3, 71: 14.3, 261: 14.8} | yd 4 4 4 7 8 8 10 16 25 34 44 54 54 54 54 54 54 54 54 54 54 54
+        tank []
+        healer [(-4.0, 'own', 1, 5300, 4000)]
+  i3 log-23320902 cycle 5 at 1343 tank104:1@-1/out0 heal257:1@5/out5 dps71:1@4/out4 dps62:1@10/out10 dps261:1@3/out3 | far s 2 before 1 | dead {} | yd 0 0 0 3 10 9 12 22 35 47 50 42 30 18 5 2 2 2 2 2 2 2
+        tank [(-4.0, 'own', 1, 3650, 4000), (44.0, 'own', 2, 1701, 5986)]
+        healer [(1.0, 'own', 1, 3632, 0), (44.0, 'tank', 2, 3000, 5986)]
+  i9 blood cycle 1 at 687 tank250:1@2/out2 heal65:None@None/out12 dps71:1@2/out2 dps262:1@6/out6 dps261:None@None/out12 | far s 11 before 0 | dead {} | yd 27 29 33 33 33 34 35 36 37 37 39 46 54 54 54 54 54 54 54 54 54 54
+        tank [(-4.0, 'own', 1, 5909, 4000), (44.2, 'inside', 4, 884, 5878)]
+        healer [(44.2, 'tank', 4, 1390, 5878)]
+  i10 blood cycle 1 at 704 tank250:1@3/out3 heal65:None@None/out12 dps71:None@None/out12 dps262:1@9/out9 dps261:1@7/out7 | far s 11 before 0 | dead {} | yd 21 27 35 38 38 40 39 39 39 39 38 43 50 56 56 56 56 56 56 56 56 56
+        tank [(-3.9, 'own', 1, 6265, 4000), (44.3, 'own', 4, 2492, 5774)]
+        healer [(44.3, 'tank', 4, 3861, 5774)]
+   {'winds': 65, 'both in one': 61, 'same': 60, 'far s': 46, 'winds far': 6, 'deaths': 7, 'deaths in far winds': 6, 'winds with a death': 4, 'first winds': 12, 'first winds far': 2, 'later winds far': 4, 'at the Winter Squall, not counted': 21} far seconds per wind [(0, 59), (2, 1), (4, 1), (6, 1), (11, 2), (12, 1)]

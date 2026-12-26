@@ -155,6 +155,26 @@ namespace BotShelterPlan
 {
     bool LeavesForTanks(float apartYd) { return apartYd < 0.0f || apartYd > HEAL_APART_YD; }
 
+    int32 SharedShelter(std::vector<SharedOption> const& options, int32 keep, uint32 untilHazardMs)
+    {
+        auto const lateMs = [untilHazardMs](SharedOption const& option)
+        {
+            uint32 const walkMs = std::max(option.TankMs, option.HealerMs);
+            return walkMs > untilHazardMs ? walkMs - untilHazardMs : 0;
+        };
+        SharedOption const* best = nullptr;
+        for (SharedOption const& option : options)
+        {
+            if (option.Draws > 1 || !InSharedTime(option.TankMs, untilHazardMs) || !InSharedTime(option.HealerMs, untilHazardMs))
+                continue;
+            if (option.Index == keep)
+                return keep;
+            if (!best || std::make_tuple(option.Draws, lateMs(option), option.TankMs) < std::make_tuple(best->Draws, lateMs(*best), best->TankMs))
+                best = &option;
+        }
+        return best ? best->Index : -1;
+    }
+
     std::vector<EscapeShape> ShapesFor(View const& view, int32 index)
     {
         std::vector<EscapeShape> shapes = view.Shapes;

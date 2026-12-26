@@ -77,6 +77,7 @@ public:
         uint32 LastPhase = 0xFF;
         uint32 AreaId = 0;          // the hazard's area
         BotShelterEdge Edge;        // the part of it the hazard reaches (`BotShelterState::edge`)
+        int32 SharedIndex = -1;     // the shelter chosen for the tank and the healer together in this seek, -1: none
         std::map<ObjectGuid, Member> Members;   // bot-state: owner Party - cleared with each seek
         std::map<ObjectGuid, Entry> Entries;    // bot-state: owner Party - dropped with the party's run
         /// The tank's last decision on leaving its shelter in the calm (`LeaveHolds`).

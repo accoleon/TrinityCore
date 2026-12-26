@@ -1,0 +1,11 @@
+== qt.sqlite 3
+  i6 blood cycle 1 at 649 tank250:1@1/out1 heal65:None@None/out12 dps71:None@None/out12 dps262:1@8/out8 dps261:1@2/out2 | far s 12 before 1 | dead {} | yd 11 17 20 23 24 27 31 34 37 40 47 52 52 53 53 53 53 53 53 53 53 53
+        tank [(-3.9, 'own', 1, 4170, 4000), (42.6, 'shared', 4, 4417, 7508)]
+        healer [(42.6, 'tank', 4, 3419, 7508)]
+  i7 blood cycle 1 at 631 tank250:1@1/out1 heal65:None@None/out12 dps71:None@None/out12 dps262:1@11/out11 dps261:None@None/out12 | far s 11 before 0 | dead {} | yd 14 16 19 22 26 27 31 34 37 39 39 46 50 50 50 50 50 50 50 50 50 50
+        tank [(-4.0, 'own', 1, 4244, 4000), (44.2, 'shared', 4, 2000, 5772)]
+        healer [(44.2, 'inside', 4, 686, 5772)]
+  i8 blood cycle 1 at 618 tank250:1@2/out2 heal65:None@None/out12 dps71:None@None/out12 dps262:1@5/out5 dps261:1@4/out4 | far s 11 before 0 | dead {} | yd 27 28 32 32 31 31 32 33 34 34 38 45 52 55 55 55 55 55 55 55 55 55
+        tank [(-4.0, 'own', 1, 6146, 4000), (44.2, 'inside', 4, 0, 5774)]
+        healer [(44.2, 'inside', 4, 104, 5774)]
+   {'winds': 32, 'both in one': 29, 'same': 29, 'far s': 34, 'winds far': 3, 'deaths': 0, 'deaths in far winds': 0, 'winds with a death': 0, 'first winds': 8, 'first winds far': 3, 'later winds far': 0, 'at the Winter Squall, not counted': 16} far seconds per wind [(0, 29), (11, 2), (12, 1)]

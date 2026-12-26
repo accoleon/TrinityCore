@@ -4547,6 +4547,15 @@ float BotSteer::LinkWalkYards(Player const* bot, G3D::Vector3 const& to)
     return best;
 }
 
+void BotSteer::Halt(Player* bot)
+{
+    MotionMaster* const motion = bot->GetMotionMaster();
+    if (EndsMove(motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE), bot->HasUnitState(UNIT_STATE_JUMPING)))
+        motion->Clear(MOTION_PRIORITY_NORMAL);
+    motion->MoveIdle();
+    bot->StopMoving();
+}
+
 void BotSteer::Forget(ObjectGuid guid)
 {
     std::lock_guard<std::mutex> lock(StateLock);

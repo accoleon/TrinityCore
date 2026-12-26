@@ -1,0 +1,69 @@
+qf.sqlite i7 41.31 dps 71 Rotten Ground 1297701 r2.5 held at 3.88 yd, inside 2.43 yd 473 ms later, 74 ms before it lands
+       -331  2.72 metrics.aura {"what":"apply","spell":1269391,"tracked":true,"caster":"Volveinag","self":true,"stacks":1,"max_duration_ms":15000,"remaining_ms":15000}
+         -8  6.17 avoid.hazard {"what":"clear"}
+         -8  6.17 controller.order {"order_id":100,"kind":"place","bot":"Volveinag","party":7,"target_guid":0,"target_entry":0,"spell":0,"spell_name":"","state":"landed","reason":"","attempt":0,"replaces":0,"role":"melee","need":"hazard","spot_x":4319.06982421
+--
+qf.sqlite i5 128.65 dps 262 Rotten Ground 1297701 r2.5 held at 3.96 yd, inside 2.47 yd 251 ms later, 441 ms before it lands
+       -303  3.71 controller.order {"order_id":257,"kind":"place","bot":"Vouglorae","party":5,"target_guid":0,"target_entry":0,"spell":0,"spell_name":"","state":"issued","reason":"","attempt":0,"replaces":0,"role":"ranged","need":"hazard","spot_x":4131.2695312
+       -302  3.71 controller.order {"order_id":257,"kind":"place","bot":"Vouglorae","party":5,"target_guid":0,"target_entry":0,"spell":0,"spell_name":"","state":"accepted","reason":"","attempt":0,"replaces":0,"role":"ranged","need":"hazard","spot_x":4131.26953
+       -302  3.71 avoid.hazard {"what":"ground","source":"Thornclaw Gatherer","spell":"Rotten Ground","spell_id":1297701,"trigger_spell_id":1297701,"reach_entry":0,"aura_spell_id":0,"aura_trigger_spell_id":0,"radius":2.5,"point":true,"hazard_x":4130.5883789062
+--
+qf.sqlite i1 536.23 tank 250 Rotten Ground 1297701 r2.5 held at 4.17 yd, inside 2.48 yd 249 ms later, 209 ms before it lands
+       -385  2.56 owner.refused {"owner":"hazard","asker":"assist","caller":"start_attack","count":1,"flush":false,"owner_caller":"UpdateCombatHazardAvoidance","held_ms":146,"active_type":8}
+       -277  3.44 spacing.out_of_melee {"what":"out","strategy":"native","enemy":"Thornclaw Gatherer","entry":241813,"distance":2.4081649780273438,"out_s":0.007000000216066837,"combat_s":8.920000076293945}
+       -277  3.44 facing.melee_side_facing {"reason":"other","for":"swing","melee_behind":false,"victim_off_facing_deg":50,"move_off_facing_deg":84.4795150756836,"max_victim_off_facing_deg":50,"duration_ms":244,"relaunches":2,"end":"no_swing","unit_state":82,"
+--
+qf.sqlite i2 539.18 tank 250 Rotten Ground 1297701 r2.5 held at 4.03 yd, inside 2.47 yd 213 ms later, 187 ms before it lands
+       -323  3.65 pull.stand_pack {"group":"Party-0-000000000002","instance_id":2,"chain":1100,"s":41.285,"fighting":3,"near":3,"on_tank":3,"spread_yd":0.9280877113342285,"far_yd":4.8048295974731445,"tank_moving":true,"tank_hp_pct":100,"far":"","tank_x":4245.8
+       -264  3.97 spacing.out_of_melee {"what":"out","strategy":"native","enemy":"Thornclaw Gatherer","entry":241813,"distance":2.447421073913574,"out_s":0.008999999612569809,"combat_s":2.813999891281128}
+       -264  3.97 facing.melee_side_facing {"reason":"other","for":"swing","melee_behind":false,"victim_off_facing_deg":49.9999885559082,"move_off_facing_deg":102.22404479980469,"max_victim_off_facing_deg":49.9999885559082,"duration_ms":310,"relaunches":2,"end
+--
+qf.sqlite i7 545.67 healer 65 Rotten Ground 1297701 r2.5 held at 3.84 yd, inside 2.49 yd 465 ms later, 232 ms before it lands
+       -291  3.49 controller.order {"order_id":759,"kind":"place","bot":"Voaevag","party":7,"target_guid":0,"target_entry":0,"spell":0,"spell_name":"","state":"issued","reason":"","attempt":0,"replaces":0,"role":"healer","need":"hazard","spot_x":4224.189453125
+       -288  3.49 controller.order {"order_id":759,"kind":"place","bot":"Voaevag","party":7,"target_guid":0,"target_entry":0,"spell":0,"spell_name":"","state":"accepted","reason":"","attempt":0,"replaces":0,"role":"healer","need":"hazard","spot_x":4224.1894531
+       -288  3.49 avoid.hazard {"what":"ground","source":"Thornclaw Gatherer","spell":"Rotten Ground","spell_id":1297701,"trigger_spell_id":1297701,"reach_entry":0,"aura_spell_id":0,"aura_trigger_spell_id":0,"radius":2.5,"point":true,"hazard_x":4227.4516601562
+--
+qf.sqlite i2 1062.35 dps 261 Raging Squall 1235635 r4.0 held at 5.92 yd, inside 3.97 yd 340 ms later, 1006 ms before it lands
+       -166  7.00 controller.order {"order_id":1332,"kind":"burst","bot":"Vothouab","party":2,"target_guid":0,"target_entry":0,"spell":426591,"spell_name":"Goremaw's Bite","state":"issued","reason":"","attempt":0,"replaces":0,"window":16,"window_step":1,"actio
+       -166  7.00 controller.order {"order_id":1333,"kind":"burst","bot":"Vothouab","party":2,"target_guid":0,"target_entry":0,"spell":185313,"spell_name":"Shadow Dance","state":"issued","reason":"","attempt":0,"replaces":0,"window":16,"window_step":2,"action"
+       -166  7.00 controller.order {"order_id":1334,"kind":"burst","bot":"Vothouab","party":2,"target_guid":0,"target_entry":0,"spell":280719,"spell_name":"Secret Technique","state":"issued","reason":"","attempt":0,"replaces":0,"window":16,"window_step":3,"act
+--
+qf.sqlite i4 1169.71 tank 250 Poison Spear Volley 1247030 r6.0 held at 9.23 yd, inside 5.92 yd 348 ms later, 1693 ms before it lands
+       -308  7.18 controller.defensive_forecast {"ahead_3s_pct":14.187052726745605,"ahead_pct":36.71137237548828,"swings_3s_pct":5.66619873046875,"swings_pct":19.629331588745117,"arriving_3s_pct":0,"arriving_pct":0}
+       -285  7.41 pull.stand_pack {"group":"Party-0-000000000004","instance_id":4,"chain":1300,"s":-12.771,"fighting":5,"near":3,"on_tank":5,"spread_yd":13.492904663085938,"far_yd":41.494991302490234,"tank_moving":true,"tank_hp_pct":93.67090606689453,"far":"24
+       -237  8.00 spacing.out_of_melee {"what":"out","strategy":"native","enemy":"Ruthless Totemcaller","entry":245143,"distance":2.083009719848633,"out_s":0.010999999940395355,"combat_s":1.3680000305175781}
+--
+qf.sqlite i4 1170.32 tank 250 Poison Spear Volley 1247030 r6.0 held at 8.42 yd, inside 5.91 yd 273 ms later, 1162 ms before it lands
+       -389  8.59 pull.stand_pack {"group":"Party-0-000000000004","instance_id":4,"chain":1300,"s":-13.282,"fighting":5,"near":3,"on_tank":5,"spread_yd":13.384631156921387,"far_yd":39.96310043334961,"tank_moving":true,"tank_hp_pct":93.71749877929688,"far":"245
+       -267  7.42 controller.order {"order_id":2190,"kind":"place","bot":"Vodrelad","party":4,"target_guid":0,"target_entry":0,"spell":0,"spell_name":"","state":"issued","reason":"","attempt":0,"replaces":0,"role":"tank","need":"hazard","spot_x":4726.585449218
+       -267  7.42 controller.order {"order_id":2190,"kind":"place","bot":"Vodrelad","party":4,"target_guid":0,"target_entry":0,"spell":0,"spell_name":"","state":"accepted","reason":"","attempt":0,"replaces":0,"role":"tank","need":"hazard","spot_x":4726.5854492
+--
+qf.sqlite i3 1210.88 dps 261 Poison Spear Volley 1247030 r6.0 held at 8.58 yd, inside 5.89 yd 192 ms later, 2108 ms before it lands
+       -296  5.90 controller.defensive_hold {"held":"5277 1966","why":"healed","open":false,"endangered":false,"hp_pct":100,"lost_pct":6.5725860595703125,"ahead_pct":0,"ahead_3s_pct":0,"heal_pct_sec":3.7717349529266357,"ready":2}
+       -294  5.90 controller.order {"order_id":1728,"kind":"burst","bot":"Vothouac","party":3,"target_guid":0,"target_entry":0,"spell":426591,"spell_name":"Goremaw's Bite","state":"issued","reason":"","attempt":0,"replaces":0,"window":21,"window_step":1,"actio
+       -294  5.90 controller.order {"order_id":1729,"kind":"burst","bot":"Vothouac","party":3,"target_guid":0,"target_entry":0,"spell":121471,"spell_name":"Shadow Blades","state":"issued","reason":"","attempt":0,"replaces":0,"window":21,"window_step":2,"action
+--
+qf.sqlite i7 1291.24 healer 65 Poison Spear Volley 1247030 r4.0 held at 5.28 yd, inside 3.97 yd 108 ms later, 1774 ms before it lands
+       -244  6.20 avoid.hazard {"what":"ground","source":"Grizzled Warbringer","spell":"Poison Spear Volley","spell_id":1247030,"trigger_spell_id":1246986,"reach_entry":0,"aura_spell_id":0,"aura_trigger_spell_id":0,"radius":4,"point":true,"hazard_x":4740.08496
+       -174  6.33 facing.melee_side_facing {"reason":"other","for":"swing","melee_behind":false,"victim_off_facing_deg":50,"move_off_facing_deg":40.361907958984375,"max_victim_off_facing_deg":50,"duration_ms":896,"relaunches":7,"end":"no_swing","unit_state":82
+        -11  6.75 avoid.hazard {"what":"clear"}
+--
+qf.sqlite i7 1332.28 healer 65 Poison Spear Volley 1247030 r4.0 held at 5.38 yd, inside 3.95 yd 220 ms later, 1613 ms before it lands
+       -179  6.78 target.reach {"target":"Bonded Beasttamer","entry":245145,"victim":"Ruthless Totemcaller","victim_entry":245143,"victim_yd":2.996001720428467,"in_reach":1,"hazard_escape":true}
+       -148  6.86 avoid.hazard {"what":"ground","source":"Grizzled Warbringer","spell":"Poison Spear Volley","spell_id":1247030,"trigger_spell_id":1246986,"reach_entry":0,"aura_spell_id":0,"aura_trigger_spell_id":0,"radius":4,"point":true,"hazard_x":4862.14501
+        -30  7.22 avoid.hazard {"what":"clear"}
+--
+qf.sqlite i1 1359.15 healer 65 Poison Spear Volley 1247030 r4.0 held at 6.69 yd, inside 3.96 yd 533 ms later, 947 ms before it lands
+        -10  8.64 spacing.posture {"what":"take_spot_behind","target":"Ruthless Totemcaller","entry":245143,"victim":"Vodrelaa"}
+          0  8.64 avoid.hazard {"what":"strike_hold","source":"Grizzled Warbringer","spell_id":1247030,"hazard_x":4874.74951171875,"hazard_y":-4859.453125,"radius":4,"hazard_yd":6.687099456787109,"lands_in_ms":1480,"active_type":5}
+          0  8.64 owner.claim {"owner":"hazard","caller":"UpdateCombatHazardAvoidance","until_ms":1500,"in_combat":true}
+--
+qf.sqlite i1 1359.85 healer 65 Poison Spear Volley 1247030 r4.0 held at 5.36 yd, inside 3.93 yd 149 ms later, 629 ms before it lands
+       -312  7.33 avoid.hazard {"what":"clear"}
+       -312  7.33 controller.order {"order_id":2069,"kind":"place","bot":"Voaevaa","party":1,"target_guid":0,"target_entry":0,"spell":0,"spell_name":"","state":"landed","reason":"","attempt":0,"replaces":0,"role":"healer","need":"hazard","spot_x":4882.82910156
+       -312  7.33 owner.release {"owner":"hazard","caller":"UpdateCombatHazardAvoidance","why":"ended","held_ms":102,"refused":0}
+--
+qf.sqlite i1 1360.13 healer 65 Poison Spear Volley 1247030 r4.0 held at 5.51 yd, inside 3.98 yd 350 ms later, 148 ms before it lands
+       -291  7.20 avoid.hazard {"what":"clear"}
+       -291  7.20 controller.order {"order_id":2070,"kind":"place","bot":"Voaevaa","party":1,"target_guid":0,"target_entry":0,"spell":0,"spell_name":"","state":"landed","reason":"","attempt":0,"replaces":0,"role":"healer","need":"hazard","spot_x":4882.40820312
+       -291  7.20 owner.release {"owner":"hazard","caller":"UpdateCombatHazardAvoidance","why":"ended","held_ms":292,"refused":0}

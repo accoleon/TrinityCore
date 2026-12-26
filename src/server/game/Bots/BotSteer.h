@@ -20,6 +20,7 @@
 
 #include "Define.h"
 #include "ObjectGuid.h"
+#include "MovementDefines.h"
 #include "MoveSplineInitArgs.h"
 #include <cmath>
 #include <initializer_list>
@@ -141,6 +142,11 @@ namespace BotSteer
     /// Drop the bot's steering state (target, leg, blocked back-off): its next MoveTo plans afresh. A walk that something
     /// else ended (a carried ride) must not be taken for the one still running toward the same target.
     TC_GAME_API void Forget(ObjectGuid guid);
+    /// Ends \a bot's walk, chase or follow where it stands. `MotionMaster::MoveIdle` leaves the running generator in place: a chase
+    /// goes on with its target's next step, and a move that has not begun yet begins after the stop. A jump and a push go on.
+    TC_GAME_API void Halt(Player* bot);
+    /// Whether `Halt` ends the running generator \a active (`MOTION_SLOT_ACTIVE`): not a jump, a fall or a push.
+    constexpr bool EndsMove(MovementGeneratorType active, bool jumping) { return !jumping && active != EFFECT_MOTION_TYPE; }
     /// The Steer entry of BotMgr::LogoutBot's teardown list: `Forget` plus the per-bot state a new run
     /// keeps (the walk escape, the walk_reject throttle, the crossed nav link's cooldown, the surface window).
     TC_GAME_API void StopBot(ObjectGuid guid);

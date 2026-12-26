@@ -1026,3 +1026,37 @@ TEST_CASE("BotShelterPlan: a walk's end keeps the calm its own shelter needs", "
     REQUIRE(Leave(19500 + 10000, 38700, 28400).Hold);
     REQUIRE(Leave(19500 + lead, 38700, 23400).Hold);
 }
+
+TEST_CASE("BotShelterPlan: the tank and the healer take one shelter", "[bots][shelter]")
+{
+    using BotShelterPlan::SharedOption;
+    using BotShelterPlan::SharedShelter;
+    // The tank's nearest is out of the healer's time, the next one serves both.
+    std::vector<SharedOption> const far = { { 9, 2000, 14000, 0 }, { 8, 4500, 5000, 0 } };
+    CHECK(SharedShelter(far, -1, 5800) == 8);
+    // One that draws a creature the run leaves standing, for either of them, is none; one fought later comes last.
+    CHECK(SharedShelter({ { 10, 10000, 13500, 2 }, { 8, 5000, 5000, 1 } }, -1, 17000) == 8);
+    CHECK(SharedShelter({ { 10, 10000, 13500, 0 }, { 8, 5000, 5000, 1 } }, -1, 17000) == 10);
+    // Neither comes in time: the one the later of the two reaches first, a few seconds into the hazard at most.
+    CHECK(SharedShelter({ { 9, 2000, 7000, 0 }, { 8, 6200, 1000, 0 } }, -1, 5800) == 8);
+    CHECK(SharedShelter({ { 9, 2000, 10300, 0 } }, -1, 5800) == 9);
+    CHECK(SharedShelter({ { 9, 2000, 10301, 0 } }, -1, 5800) == -1);
+    // Of several both reach in time the tank's nearest.
+    CHECK(SharedShelter({ { 3, 4000, 1000, 0 }, { 5, 1000, 4000, 0 } }, -1, 6000) == 5);
+    // The one the tank stands in, or was sent to, stays while it serves both.
+    CHECK(SharedShelter({ { 3, 0, 9000, 0 }, { 5, 1000, 1000, 0 } }, 3, 6000) == 3);
+    CHECK(SharedShelter({ { 3, 0, 12000, 0 }, { 5, 1000, 1000, 0 } }, 3, 6000) == 5);
+    CHECK(SharedShelter({}, 3, 6000) == -1);
+}
+
+TEST_CASE("BotShelterPlan: the healer follows the tank into the hazard's reach", "[bots][shelter]")
+{
+    using BotShelterPlan::FollowsIn;
+    CHECK(FollowsIn(50.0f, 7600, 1700, 100.0f));
+    // Within reach of the tank it waits outside unharmed.
+    CHECK_FALSE(FollowsIn(30.0f, 7600, 1700, 100.0f));
+    // Too long in the hazard, or hurt already.
+    CHECK(FollowsIn(34.0f, 8200, 500, 100.0f));
+    CHECK_FALSE(FollowsIn(50.0f, 8200, 100, 100.0f));
+    CHECK_FALSE(FollowsIn(50.0f, 7600, 1700, 79.0f));
+}
