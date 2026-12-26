@@ -360,15 +360,15 @@ public:
     /// either of the two rules above, a run that has just landed holds everything
     /// until its whole party is on the map and awake. See that block's own comment.
     static Decision PartyHolds(BotInstanceController& controller, Player* bot, BotDungeonMgr::Run& run, uint32 now, bool beforeWalk,
-        bool movementOverridden, bool engaged = false);
+        bool movementOverridden, bool engaged = false, Creature const* pull = nullptr);
     /// Which advance a gather hold is asked for; each keeps its own clock (`WalkGather` / `PullGather` / `LinkGather`).
     enum class Gather : uint8 { Walk, Pull, UseLink };
     /// The gather hold for a *bot* straggler, bounded by `Bot.Dungeon.GatherTimeoutSeconds`, with its
     /// `Group.lead.regroup` holding / gave_up rows (`hold` = walk / pull / use_link). All but the pull ask the walk's
     /// question (`PartyGathered` \a walk) and stand the anchor while they hold. `PartyHolds` asks it for the walk and the
-    /// pull; it is also asked before the anchor starts a `use` link's hop (`BotCrossOrders::TryCross`).
+    /// pull; it is also asked before the anchor starts a `use` link's hop (`BotCrossOrders::TryCross`). \a pull: the head of the pull that waits.
     static Decision GatherHolds(BotInstanceController& controller, Player* bot, BotDungeonMgr::Run& run, Gather question, uint32 now,
-        bool movementOverridden);
+        bool movementOverridden, Creature const* pull = nullptr);
     /// The party waits this tick, \a hold naming for what: the members far behind (`BotDungeonPrepRules::FAR_BEHIND_YD`) are waited for within one
     /// bound over all holds. True once the bound of a member still far behind is spent, or the next pull goes
     /// without it (`BotDungeonPrepRules::PullsWithout`): the party goes on and it catches up on foot.
@@ -572,7 +572,7 @@ private:
     /// the pull and the walk alike; \a outBlind (optional) names the first such member.
     static bool PartyGathered(BotInstanceController& controller, Player* bot, Run const& run, GatherState& gather, std::string& outWorstName, float& outWorstDistance,
         uint32& outNear, uint32& outMembers, bool& outRecovering, std::string* outBlind = nullptr, bool walk = false,
-        uint32* outCrossing = nullptr, Player** outWorst = nullptr, float radiusOverride = 0.0f);
+        uint32* outCrossing = nullptr, Player** outWorst = nullptr, float radiusOverride = 0.0f, Creature const* pull = nullptr);
 
     /// The human leash's own hold: the throttled call, the
     /// wait, the announced give-up, its grace - and, when they are all spent, the

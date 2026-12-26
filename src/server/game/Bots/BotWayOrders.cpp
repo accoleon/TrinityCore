@@ -342,6 +342,18 @@ namespace
             && BotWayRules::FirstMeeting(way, SpeedOf(bot), bodies, CountsFor(bot, member, now), lessYd, lookYd).Body < 0;
     }
 
+    /// Whether the walk from \a from on to the goal of \a member stays clear of \a blocker over \a lookYd.
+    template <typename Counts>
+    bool LeadsPast(Player* bot, BotWayRules::Step const& from, Member const& member, Body const& blocker, Counts&& counts, float lookYd)
+    {
+        PathGenerator path(bot);
+        path.CalculatePath(from.X, from.Y, from.Z, member.GoalX, member.GoalY, member.GoalZ, false);
+        std::vector<BotWayRules::Step> way;
+        for (G3D::Vector3 const& p : path.GetPath())
+            way.push_back({ p.x, p.y, p.z });
+        return BotWayRules::FirstMeeting(way, SpeedOf(bot), { blocker }, counts, 0.0f, lookYd).Body < 0;
+    }
+
     /// Leads \a bot out of the reach of a creature that waits and is no part of the pull (`BotWayRules::LeavesReach`): it neither stands,
     /// rests nor sets out there. True while it walks out.
     bool WalksOut(BotInstanceController& controller, Player* bot, Run& run, Member& member, std::vector<Body> const& unpulled, uint32 now, bool walking, bool sent)
@@ -837,7 +849,8 @@ bool BotWayOrders::Owns(Player* bot)
         if (yd <= REACHED_YD || yd > 40.0f || std::hypot((*it)[0] - member.GoalX, (*it)[1] - member.GoalY) > hereYd - REACHED_YD)
             continue;
         ++tried;
-        if (float z = (*it)[2]; WalksClear(bot, bodies, member, now, (*it)[0], (*it)[1], z, BotWayRules::MARGIN_YD) && goesOn((*it)[0], (*it)[1], z))
+        if (float z = (*it)[2]; WalksClear(bot, bodies, member, now, (*it)[0], (*it)[1], z, BotWayRules::MARGIN_YD) && goesOn((*it)[0], (*it)[1], z)
+            && LeadsPast(bot, { (*it)[0], (*it)[1], z }, member, blocker, counts, BotWayRules::TrailLookYd(yd, first.AtYd)))
             return walk("trail", (*it)[0], (*it)[1], z, BotWayRules::MARGIN_YD);
     }
     // Nor does the tank's trail lead past it at the wider berth: the walk is issued again and looked at with the nearer one.

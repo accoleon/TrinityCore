@@ -749,8 +749,15 @@ namespace BotDungeonPrepRules
     }
 
     /// Whether a party waits with its next pull for a member away on an errand: in a keyed run (\a keyed) before the pull (\a pulls), not on the
-    /// walk to it, while the member is farther than \a besideYd from the puller (\a yd).
-    constexpr bool PullWaitsForFetcher(bool keyed, bool pulls, float yd, float besideYd) { return keyed && pulls && yd > besideYd; }
+    /// walk to it, while the member is farther than \a besideYd from the puller (\a yd). A damage dealer that is \a ahead of the puller, its errand
+    /// lying toward the pull, is not waited for: the party comes to it, and it would run back only to go the same way again.
+    constexpr bool PullWaitsForFetcher(bool keyed, bool pulls, float yd, float besideYd, bool ahead) { return keyed && pulls && yd > besideYd && !ahead; }
+    /// Whether a member is ahead of the puller on the way to the next pull: a damage dealer (\a dealer) out of combat no farther from it (\a yd) than the
+    /// puller (\a pullerYd), that keeps \a clearYd from the creatures there at least.
+    constexpr bool AheadToPull(bool dealer, bool fights, float yd, float pullerYd, float clearYd)
+    {
+        return dealer && !fights && yd <= pullerYd && yd >= clearYd;
+    }
 
     /// Whether a puller has walked past the waypoint before the next one: it stands no farther from the next waypoint, as
     /// the crow flies (\a yd) and by its walked path (\a pathYd), than the leg between the two is long (\a legYd; the path

@@ -903,7 +903,7 @@ bool BotPullerOrders::PullerCommit(BotInstanceController& controller, Player* bo
     // it and the assist re-acquires whoever catches up. Both live in
     // `BotPrepOrders::PartyHolds`, asked here at the gather check's place.
     switch (BotPrepOrders::PartyHolds(controller, bot, run, now, /*beforeWalk=*/false, movementOverridden,
-        /*engaged=*/!BotPullerRules::OpensFight(picker)))
+        /*engaged=*/!BotPullerRules::OpensFight(picker), target))
     {
         case BotPrepOrders::Decision::Advance:
             break;

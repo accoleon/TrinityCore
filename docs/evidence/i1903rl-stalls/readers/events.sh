@@ -1,0 +1,2 @@
+# ev.sh DB RUN INST FROM TO [name-prefix|tank] : event rows of the span (s of the key)
+sqlite3 -separator ' ' $1 "select printf('%.1f',(e.t-k.started_ms)/1000.0), substr(m.name,1,5)||'/'||m.role, printf('(%.0f,%.0f)',e.x,e.y), e.feature||'.'||e.type, substr(e.payload,1,${7:-230}) from event_row e join keystone_run k on k.run_id=e.run_id and k.instance_id=e.instance_id join keystone_member m on m.keystone_run=k.id and m.guid=e.guid where e.run_id=$2 and e.instance_id=$3 and e.t between k.started_ms+$4*1000 and k.started_ms+$5*1000 and (${6:-1}) order by e.t"

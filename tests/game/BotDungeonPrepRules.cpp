@@ -552,10 +552,17 @@ TEST_CASE("BotDungeonPrepRules: a boon away from the puller is fetched by one me
     REQUIRE_FALSE(FetcherAway(false, 300.0f, 40.0f, 90000, 90000));
 
     // A keyed run's pull waits for it unless it is beside the puller; the walk and a run without a key do not.
-    REQUIRE(PullWaitsForFetcher(true, true, 160.0f, 40.0f));
-    REQUIRE_FALSE(PullWaitsForFetcher(true, true, 35.0f, 40.0f));
-    REQUIRE_FALSE(PullWaitsForFetcher(true, false, 160.0f, 40.0f));
-    REQUIRE_FALSE(PullWaitsForFetcher(false, true, 160.0f, 40.0f));
+    REQUIRE(PullWaitsForFetcher(true, true, 160.0f, 40.0f, false));
+    REQUIRE_FALSE(PullWaitsForFetcher(true, true, 35.0f, 40.0f, false));
+    REQUIRE_FALSE(PullWaitsForFetcher(true, false, 160.0f, 40.0f, false));
+    REQUIRE_FALSE(PullWaitsForFetcher(false, true, 160.0f, 40.0f, false));
+    // Nor for one that is ahead of the puller on the way to the pull.
+    REQUIRE_FALSE(PullWaitsForFetcher(true, true, 160.0f, 40.0f, true));
+    REQUIRE(AheadToPull(true, false, 90.0f, 228.0f, 30.0f));
+    REQUIRE_FALSE(AheadToPull(true, false, 240.0f, 228.0f, 30.0f));     // behind it
+    REQUIRE_FALSE(AheadToPull(true, false, 20.0f, 228.0f, 30.0f));      // beside the pack, alone
+    REQUIRE_FALSE(AheadToPull(false, false, 90.0f, 228.0f, 30.0f));     // the healer goes with the tank
+    REQUIRE_FALSE(AheadToPull(true, true, 90.0f, 228.0f, 30.0f));       // it fights
 }
 
 TEST_CASE("BotDungeonPrepRules: a waypoint is behind a puller nearer the next one than the leg is long", "[bots][dungeonprep]")

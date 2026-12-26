@@ -20,6 +20,7 @@
 #include "BotAI.h"
 #include "BotCrossOrders.h"
 #include "BotDungeonMgrInternal.h"
+#include "BotGuideMgr.h"
 #include "BotForcesOrders.h"
 #include "BotGroupEvent.h"
 #include "BotHoldOrders.h"
@@ -323,13 +324,72 @@ bool BotPassageOrders::LeadsPast(Run const& run, Creature const* creature)
     });
 }
 
-void BotPassageOrders::Cut(BotInstanceController& controller, Player* tank, Run const& run, BotDungeonRoute::Route const& route,
+bool BotPassageOrders::OnWay(Player* tank, Run const& run, Party& party, Passage const& passage, BotDungeonRoute::Pull const* next)
+{
+    constexpr uint32 ASK_MS = 1000;
+    Point const& from = passage.Way.front();
+    if (!BotPassageRules::PullerWaits(tank->GetExactDist(from.X, from.Y, from.Z)))
+        return false;
+    uint32 const now = std::max<uint32>(1, getMSTime());
+    if (party.OnWay == passage.Id && getMSTimeDiff(party.OnWayMs, now) < ASK_MS)
+        return party.LeadsThrough;
+    party.OnWay = passage.Id;
+    party.OnWayMs = now;
+    party.LeadsThrough = false;
+    std::optional<Position> goal;
+    if (next)
+        for (uint64 const spawn : next->Spawns)
+        {
+            auto const range = tank->GetMap()->GetCreatureBySpawnIdStore().equal_range(spawn);
+            for (auto it = range.first; it != range.second && !goal; ++it)
+                if (Creature const* const creature = it->second; creature && creature->IsInWorld() && creature->IsAlive())
+                    goal = creature->GetPosition();
+        }
+    else if (BotGuideStep const* const step = sBotDungeonMgr->CurrentGuideStep(run); step && step->HasWorldCoordinate && step->InstanceMap == run.MapId)
+        if (float z = 0.0f; sBotDungeonMgr->GuideStepZ(tank, run, *step, z))
+            goal = Position(step->WorldX, step->WorldY, z);
+    Movement::PointsArray points;
+    if (!goal || !BotSteer::WalkedPath(tank, goal->GetPositionX(), goal->GetPositionY(), goal->GetPositionZ(), points))
+        return false;
+    std::vector<Point> way;
+    for (G3D::Vector3 const& p : points)
+        way.push_back({ p.x, p.y, p.z });
+    party.LeadsThrough = !BotPassageRules::WayClear(way, ReachesOf(tank, PassedOf(tank->GetMap(), passage)));
+    return party.LeadsThrough;
+}
+
+bool BotPassageOrders::Cut(BotInstanceController& controller, Player* tank, Run const& run, BotDungeonRoute::Route const& route,
     std::vector<std::size_t>& pending)
 {
     std::vector<Passage> const passages = PassagesOf(run);
     if (passages.empty() || !AllBots(tank))
-        return;
+        return false;
     Party& party = PartyOf(controller, run);
+    auto const due = [&party](Passage const& passage)
+    {
+        party.Due = passage.Id;
+        party.DueMs = std::max<uint32>(1, getMSTime());
+    };
+    // A pull is done once none of its creatures lives.
+    auto const done = [&](uint32 number)
+    {
+        auto const pull = std::find_if(route.Pulls.begin(), route.Pulls.end(), [number](BotDungeonRoute::Pull const& of) { return !of.Added && of.Number == number; });
+        return pull != route.Pulls.end() && std::none_of(pull->Spawns.begin(), pull->Spawns.end(), [&](uint64 spawn)
+        {
+            auto const range = tank->GetMap()->GetCreatureBySpawnIdStore().equal_range(spawn);
+            return std::any_of(range.first, range.second, [](auto const& of) { return of.second && of.second->IsInWorld() && of.second->IsAlive(); });
+        });
+    };
+    auto const first = std::find_if(pending.begin(), pending.end(), [&route](std::size_t index) { return !route.Pulls[index].Added; });
+    BotDungeonRoute::Pull const* const next = first != pending.end() ? &route.Pulls[*first] : nullptr;
+    for (Passage const& passage : passages)
+        if ((!next || next->Number > passage.BeforePull) && Open(tank, party, passage) && done(passage.BeforePull)
+            && BotPassageRules::ComesDue(passage.BeforePull, true, next ? next->Number : 0, OnWay(tank, run, party, passage, next)))
+        {
+            due(passage);
+            pending.clear();
+            return true;
+        }
     for (std::size_t i = 0; i < pending.size(); ++i)
         for (Passage const& passage : passages)
         {
@@ -337,13 +397,11 @@ void BotPassageOrders::Cut(BotInstanceController& controller, Player* tank, Run 
             if (pull.Added || passage.BeforePull != pull.Number || !Open(tank, party, passage))
                 continue;
             if (!i)
-            {
-                party.Due = passage.Id;
-                party.DueMs = std::max<uint32>(1, getMSTime());
-            }
+                due(passage);
             pending.resize(i);
-            return;
+            return !i;
         }
+    return false;
 }
 
 bool BotPassageOrders::ComesNext(BotInstanceController& controller, Player* tank, Run& run)
@@ -353,9 +411,7 @@ bool BotPassageOrders::ComesNext(BotInstanceController& controller, Player* tank
         return false;
     std::vector<std::vector<Creature*>> creatures;
     std::vector<std::size_t> pending = BotPullerOrders::PendingRoutePulls(controller, tank, run, *route, creatures, true);
-    bool const more = !pending.empty();
-    Cut(controller, tank, run, *route, pending);
-    return more && pending.empty();
+    return Cut(controller, tank, run, *route, pending);
 }
 
 float BotPassageOrders::DueYd(BotInstanceController& controller, Player* tank, Run const& run)

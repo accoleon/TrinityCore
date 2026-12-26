@@ -353,9 +353,7 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
     std::vector<std::vector<Creature*>> creatures;
     // A pull the party already fights whole is the fight, not the next pull.
     std::vector<std::size_t> pending = BotPullerOrders::PendingRoutePulls(controller, tank, run, *route, creatures, true);
-    bool const more = !pending.empty();
-    BotPassageOrders::Cut(controller, tank, run, *route, pending);
-    if (more && pending.empty())
+    if (BotPassageOrders::Cut(controller, tank, run, *route, pending))
     {
         refuse(0, "passage");
         // The passage begins where the party walks once the fight is over: the puller walks there while its last creatures die.

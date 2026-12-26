@@ -226,6 +226,10 @@ public:
     /// Lets the committed pack go and closes its order.
     static void LetGo(BotInstanceController& controller, Run& run, BotOrder::OrderState state, BotOrder::Reason why, uint32 now);
 
+    /// The state of the instance boss a kill order ends with: its linked encounter's, or the one the instance script
+    /// maps its creature to; TO_BE_DECIDED when neither.
+    static uint32 KillStepBossState(Player* bot, Run const& run, BotGuideStep const& step);
+
 private:
     struct PullPick;
     /// The boss the party's fight waits for (`Run::PullState::OverlapBoss`): picked where it stands, however far the guide's walk to it is.
@@ -338,10 +342,6 @@ private:
     /// `BOT_DUNGEON_RANGED_PULL_BOSS_MARGIN_YD`, reached on the navmesh along such points. False when none.
     static bool PickRangedPullPoint(Player* tank, Run const& run, Creature* target, float range, float& x, float& y, float& z,
         uint32& tested);
-
-    /// The state of the instance boss a kill order ends with: its linked encounter's, or the one the instance script
-    /// maps its creature to; TO_BE_DECIDED when neither.
-    static uint32 KillStepBossState(Player* bot, Run const& run, BotGuideStep const& step);
 
     /// The first boss-room creature (`PickGuideTarget`'s rule) the puller reaches, with its pack in \a outPack;
     /// nullptr when none is left. \a refused is set when the density gate refused one.

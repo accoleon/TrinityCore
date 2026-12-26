@@ -68,8 +68,9 @@ public:
     static uint32 LoadTable();
 
     /// Takes the pulls that come after an open passage off \a pending (indexes into \a route.Pulls); a passage before the first of them
-    /// is the party's next thing.
-    static void Cut(BotInstanceController& controller, Player* tank, Run const& run, BotDungeonRoute::Route const& route, std::vector<std::size_t>& pending);
+    /// is the party's next thing, and one on its way that stayed open behind a pull already done is too (`BotPassageRules::ComesDue`). Whether
+    /// a passage is next.
+    static bool Cut(BotInstanceController& controller, Player* tank, Run const& run, BotDungeonRoute::Route const& route, std::vector<std::size_t>& pending);
     /// The yards from \a tank to where the passage that is the party's next thing begins; below 0 with none.
     static float DueYd(BotInstanceController& controller, Player* tank, Run const& run);
     /// Walks \a tank to where the passage that is the party's next thing begins, while the last creatures of a fight die behind it
@@ -134,6 +135,9 @@ public:
         uint32 Due = 0;                 // the passage that comes next, as the puller read it at `DueMs`
         uint32 DueMs = 0;
         uint32 HeldSinceMs = 0;         // the puller stands for it since then
+        uint32 OnWay = 0;               // the passage whose creatures the party's walk was asked about at `OnWayMs`, and the answer
+        uint32 OnWayMs = 0;
+        bool LeadsThrough = false;
         bool Walks = false;
         ObjectGuid Concealer;           // the member whose concealment is on the party after its passage, and the spell
         uint32 ConcealSpell = 0;
@@ -146,6 +150,9 @@ public:
     };
 
 private:
+    /// Whether \a tank's walk to the party's next goal - the pull \a next, the guide's step with none - leads into the reach of a creature of
+    /// \a passage, near enough to its start for the puller to wait there.
+    static bool OnWay(Player* tank, Run const& run, Party& party, Passage const& passage, BotDungeonRoute::Pull const* next);
     /// \a bot's summons strike nothing during the passage: they are passive, and a totem whose spell reaches a passed creature is dismissed.
     static void QuietSummons(Player* bot, Active& active);
     static void ReleaseSummons(Map* map, Active& active);

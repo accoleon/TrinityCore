@@ -1,0 +1,42 @@
+--- a/tools/mplus-run/archive.py	2026-12-26 01:08:53.323206673 -0800
++++ b/tools/mplus-run/archive.py	2026-12-26 01:08:53.329347350 -0800
+@@ -529,6 +529,18 @@
+         return self.con.execute("select max(max_hp) from creature_combat where run_id=? and instance_id=? and unit in (select id from unit where guid=?)",
+                                 (key.run, key.instance, creature)).fetchone()[0]
+ 
++    def longest_idle(self, key, until_s):
++        """(seconds, the second it began) of the longest time of a key up to second `until_s` in which no creature fought the party; None where the
++        archive does not record the fights."""
++        if not self.con.execute("select 1 from sqlite_master where name='creature_combat'").fetchone():
++            return None
++        end, at, best = key.start_ms + int(until_s * 1000), key.start_ms, (0, key.start_ms)
++        for begin, stop in self.con.execute("select begin_ms, ifnull(end_ms, ?) from creature_combat where run_id=? and instance_id=? and begin_ms<? "
++                                            "order by begin_ms", (end, key.run, key.instance, end)):
++            best, at = max(best, (begin - at, at)), max(at, stop)
++        ms, since = max(best, (end - at, at))
++        return ms / 1000, (since - key.start_ms) / 1000
++
+     def fight_begins(self, key, engaged):
+         """The engagements with the second and the place each creature began to fight at, which its `engaged` row follows; as given where the
+         archive has no such rows."""
+--- a/tools/mplus-run/play.py	2026-12-26 01:08:53.323530565 -0800
++++ b/tools/mplus-run/play.py	2026-12-26 01:08:53.332528178 -0800
+@@ -26,6 +26,7 @@
+ BOOT_S = 300       # a restarted server answers within this many seconds
+ START_S = 420      # a staged party starts its key within this many seconds
+ SILENT_S = 90      # a server that wrote no row for this long has stopped
++STALL_S = 420         # a key in which no creature fought the party for this long is stalled
+ AFTER_S = 5        # the last rows reach the archive
+ STAGE_MIN_S, STAGE_PARTY_S = 600, 75   # the wait for `stack.sh stage`: per party of the stage file, never under the minimum
+ STAGE_MAX_S = 3000                     # `stack.sh stage --timeout` takes no more
+@@ -588,6 +589,10 @@
+         p["result"] = "finished" if p["complete"] else "run ended" if p["ended"] else \
+             "not timed, given up" if running_s >= self.dun.give_up_s else \
+             f"played to {self.until_s} s" if self.until_s and running_s >= self.until_s else "running"
++        if p["result"] == "running" and (idle := db.longest_idle(k, running_s)) and idle[0] >= STALL_S:
++            p |= dict(result=f"stalled: no fight for {idle[0]:.0f} s from {idle[1]:.0f} s, given up", stalled_s=idle[0], stalled_from_s=idle[1])
++        if old and "stalled_s" in old and not p["complete"]:
++            p |= {f: old[f] for f in ("result", "stalled_s", "stalled_from_s")}
+         if p["result"] == "running" and self.reach:
+             done, _ = db.milestones(k)
+             if (reach := self.reach(k.level)) and (at := reach(**done)) is not None and at <= running_s:

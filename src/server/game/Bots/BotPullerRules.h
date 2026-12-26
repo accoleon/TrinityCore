@@ -82,6 +82,9 @@ namespace BotPullerRules
     /// What a clock moves on by when the puller is asked at \a now, \a lastMs (0: never) being the last time.
     constexpr uint32 UnaskedMs(uint32 lastMs, uint32 now) { return lastMs && now - lastMs > ASKED_EACH_MS ? now - lastMs : 0; }
 
+    /// Whether the boss of a kill step, \a state in its instance, still has to die; \a none is the state of a step without a boss.
+    constexpr bool LivingBoss(uint32 state, uint32 done, uint32 none) { return state != done && state != none; }
+
     /// Whether a step the party gets no closer to is given up: a living boss of a keystone run never is, for no key is timed without it.
     constexpr bool GivesStepUp(uint32 idleMs, uint32 timeoutMs, bool keystone, bool livingBoss)
     {

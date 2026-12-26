@@ -130,3 +130,12 @@ TEST_CASE("BotPullerRules: a keystone's living boss is never given up", "[bots][
     REQUIRE_FALSE(GivesStepUp(600000, 60000, true, true));
     REQUIRE_FALSE(GivesStepUp(600000, 0, false, false)); // no bound configured
 }
+
+TEST_CASE("BotPullerRules: the boss of a kill step lives until its encounter is done", "[bots][puller]")
+{
+    constexpr uint32 NotStarted = 0, InProgress = 1, Done = 3, None = 5;
+    REQUIRE(LivingBoss(NotStarted, Done, None));
+    REQUIRE(LivingBoss(InProgress, Done, None));
+    REQUIRE_FALSE(LivingBoss(Done, Done, None));
+    REQUIRE_FALSE(LivingBoss(None, Done, None));
+}

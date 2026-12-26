@@ -474,6 +474,26 @@ TEST_CASE("Way: the yards kept from a creature give way to its own reach where t
     CHECK(KeepsYards(true, KEPT_OFF_MS));
 }
 
+TEST_CASE("Way: a point back along the walk leads past no creature the walk meets", "[botway]")
+{
+    auto const any = [](Body const&, BotPatrolRules::TrackPoint const&, Step const&) { return true; };
+    Body stander;
+    stander.Id = 1;
+    stander.Radius = 20.0f;
+    stander.Places = { { 60.0f, 0.0f, 0.0f, 0.0f } };
+    std::vector<Body> const bodies{ stander };
+    Step const goal{ 200.0f, 0.0f, 0.0f };
+    Meeting const met = FirstMeeting(std::vector<Step>{ { 2.0f, 0.0f, 0.0f }, goal }, 7.0f, bodies, any);
+    REQUIRE(met.Body == 0);
+    // Six yards back the creature lies beyond the yards looked at: the member let go there comes back to where it met it.
+    std::vector<Step> const back{ { -4.0f, 0.0f, 0.0f }, goal };
+    CHECK(FirstMeeting(back, 7.0f, bodies, any).Body < 0);
+    CHECK(FirstMeeting(back, 7.0f, bodies, any, 0.0f, TrailLookYd(6.0f, met.AtYd)).Body == 0);
+    // A point from which the walk goes by at the side leads past it.
+    std::vector<Step> const side{ { 20.0f, 30.0f, 0.0f }, { 100.0f, 30.0f, 0.0f }, goal };
+    CHECK(FirstMeeting(side, 7.0f, bodies, any, 0.0f, TrailLookYd(35.0f, met.AtYd)).Body < 0);
+}
+
 TEST_CASE("Way: the margins taken off for the tank's trail end at the creature's own reach", "[botway]")
 {
     // The tank passed 17 yards off a creature that notices at 16.5: a trail point behind that leads 15.4 yards by it.

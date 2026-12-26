@@ -423,6 +423,11 @@ namespace BotWayRules
             { return std::hypot(at.first - point.first, at.second - point.second) < LEADS_BACK_YD; });
     }
 
+    /// How far along the walk on from a point of the tank's trail, \a pointYd from the member, it is tested: past the place at \a meetingYd of its own
+    /// walk where the member meets the creature. A point that lies back along that walk only takes the creature out of the yards looked at, and the
+    /// member, let go there, walks into the same meeting again.
+    constexpr float TrailLookYd(float pointYd, float meetingYd) { return pointYd + (meetingYd > LOOK_YD ? meetingYd : LOOK_YD) + HOLD_YD; }
+
     /// Whether a patrol among \a bodies comes within its radius of a member that stands at \a at in the next \a sec seconds.
     inline bool PatrolReaches(std::vector<Body> const& bodies, Step const& at, float sec)
     {

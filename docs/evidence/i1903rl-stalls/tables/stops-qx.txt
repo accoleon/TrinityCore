@@ -1,0 +1,26 @@
+qa i1 log-24460440 server_stopped end 2100 out 330 combat 1770 gaps 10 deaths 9
+qb i2 log-24460440 server_stopped end 2100 out 334 combat 1766 gaps 11 deaths 14
+qc i3 log-23351536 over_time end 2097 out 337 combat 1761 gaps 16 deaths 5
+qd i4 log-23351536 in_time end 1832 out 227 combat 1605 gaps 12 deaths 0
+qe i5 log-23320902 over_time end 1945 out 193 combat 1751 gaps 15 deaths 0
+qf i6 log-23320902 server_stopped end 2100 out 246 combat 1854 gaps 13 deaths 10
+qg i7 log-24953478 in_time end 1527 out 165 combat 1362 gaps 11 deaths 1
+qh i8 log-24953478 over_time end 1874 out 180 combat 1694 gaps 15 deaths 7
+qi i9 blood in_time end 1723 out 210 combat 1513 gaps 11 deaths 0
+qj i10 blood in_time end 1742 out 281 combat 1461 gaps 14 deaths 0
+   88 s qj i10 blood    806-   894 tank walked  203 yd stood  34 s deaths60 0 from (4497.93, -5532.33) to (4486.19, -5418.92)
+   88 s qa i1 log-24460440   1679-  1767 tank walked   81 yd stood  78 s deaths60 1 from (4516.07, -5305.18) to (4529.8, -5375.31)
+   75 s qb i2 log-24460440   1764-  1840 tank walked 1233 yd stood   4 s deaths60 2 from (4573.58, -5214.27) to (4586.93, -5213.16)
+   69 s qc i3 log-23351536   1509-  1578 tank walked  725 yd stood  19 s deaths60 5 from (4885.36, -4862.17) to (4797.38, -4868.86)
+   55 s qb i2 log-24460440    237-   292 tank walked  160 yd stood  40 s deaths60 0 from (4123.79, -5106.99) to (4257.25, -5184.9)
+   54 s qa i1 log-24460440    576-   630 tank walked  658 yd stood   8 s deaths60 3 from (4218.54, -5241.46) to (4250.3, -5231.89)
+   53 s qh i8 log-24953478    166-   218 tank walked  233 yd stood  16 s deaths60 0 from (4116.27, -5124.31) to (4259.41, -5182.02)
+   50 s qd i4 log-23351536    182-   232 tank walked  221 yd stood  10 s deaths60 0 from (4125.41, -5112.67) to (4335.21, -5161.72)
+   49 s qf i6 log-23320902    562-   610 tank walked  666 yd stood   8 s deaths60 4 from (4251.74, -5252.55) to (4252.99, -5233.75)
+   45 s qe i5 log-23320902    100-   145 tank walked   91 yd stood  37 s deaths60 0 from (4300.42, -5154.74) to (4229.64, -5186.67)
+   43 s qc i3 log-23351536    842-   886 tank walked  199 yd stood  15 s deaths60 0 from (4498.72, -5533.13) to (4496.13, -5394.48)
+   42 s qa i1 log-24460440    889-   931 tank walked  219 yd stood  19 s deaths60 1 from (4277.47, -5242.34) to (4232.43, -5404.68)
+   42 s qf i6 log-23320902    248-   290 tank walked   95 yd stood  31 s deaths60 0 from (4124.69, -5133.25) to (4218.86, -5139.31)
+   42 s qi i9 blood     82-   124 tank walked  114 yd stood  30 s deaths60 0 from (4300.32, -5174.15) to (4192.66, -5171.86)
+   41 s qj i10 blood    413-   454 tank walked  187 yd stood  17 s deaths60 0 from (4235.51, -5224.48) to (4238.94, -5410.13)
+   41 s qg i7 log-24953478    172-   214 tank walked  149 yd stood  28 s deaths60 0 from (4124.27, -5136.62) to (4260.16, -5182.89)

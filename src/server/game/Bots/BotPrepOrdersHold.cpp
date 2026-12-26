@@ -118,7 +118,7 @@ void BotPrepOrders::TrackAway(BotInstanceController& controller, Map* map, Run& 
 
 bool BotPrepOrders::PartyGathered(BotInstanceController& controller, Player* bot, Run const& run, GatherState& gather, std::string& outWorstName, float& outWorstDistance,
     uint32& outNear, uint32& outMembers, bool& outRecovering, std::string* outBlind, bool walk, uint32* outCrossing,
-    Player** outWorst, float radiusOverride)
+    Player** outWorst, float radiusOverride, Creature const* pull)
 {
     BotPerf::Scope const perfGathered(BotPerf::Id::DungeonPartyGathered);
     float const radius = radiusOverride > 0.0f ? radiusOverride : GatherRadiusFor(bot);
@@ -185,9 +185,11 @@ bool BotPrepOrders::PartyGathered(BotInstanceController& controller, Player* bot
         ++outMembers;
 
         // A member away for the party's boon or a dungeon gate's spawn (`Gates.Away`) comes back by itself: the walk does not wait, and a
-        // keyed run's pull only for one that is not beside the puller.
+        // keyed run's pull only for one that is neither beside the puller nor ahead of it on the way to the pull.
         if (member->IsAlive() && run.Gates.Away.count(member->GetGUID())
-            && !BotDungeonPrepRules::PullWaitsForFetcher(run.PullRoute.KeyLevel != 0, !walk, bot->GetExactDist2d(member), BotDungeonPrepRules::FETCH_YARDS))
+            && !BotDungeonPrepRules::PullWaitsForFetcher(run.PullRoute.KeyLevel != 0, !walk, bot->GetExactDist2d(member), BotDungeonPrepRules::FETCH_YARDS,
+                pull && BotDungeonPrepRules::AheadToPull(!sBotRotationMgr->IsPartyHealer(member), member->IsInCombat(), member->GetExactDist2d(pull),
+                    bot->GetExactDist2d(pull), GatherRadiusFor(bot))))
             continue;
 
         // The walk's question - a living bot member that stands somewhere. A member on the floor, a real
@@ -322,7 +324,7 @@ void BotPrepOrders::MeasureGather(Player* bot, Run const& run, float& outWorstYd
 }
 
 BotPrepOrders::Decision BotPrepOrders::PartyHolds(BotInstanceController& controller, Player* bot, Run& run, uint32 now,
-    bool beforeWalk, bool movementOverridden, bool engaged)
+    bool beforeWalk, bool movementOverridden, bool engaged, Creature const* pull)
 {
     GatherState& gather = PartyOf(controller, run).Gather;
 
@@ -483,7 +485,7 @@ BotPrepOrders::Decision BotPrepOrders::PartyHolds(BotInstanceController& control
         return Decision::Advance;
     }
 
-    return GatherHolds(controller, bot, run, beforeWalk ? Gather::Walk : Gather::Pull, now, movementOverridden);
+    return GatherHolds(controller, bot, run, beforeWalk ? Gather::Walk : Gather::Pull, now, movementOverridden, pull);
 }
 
 bool BotPrepOrders::FarBehindSpent(BotInstanceController& controller, Player* anchor, Run const& run, uint32 now, char const* hold)
@@ -546,7 +548,7 @@ bool BotPrepOrders::FarBehindSpent(BotInstanceController& controller, Player* an
 }
 
 BotPrepOrders::Decision BotPrepOrders::GatherHolds(BotInstanceController& controller, Player* bot, Run& run, Gather question, uint32 now,
-    bool movementOverridden)
+    bool movementOverridden, Creature const* pull)
 {
     GatherState& gather = PartyOf(controller, run).Gather;
     bool const beforeWalk = question != Gather::Pull;
@@ -624,7 +626,7 @@ BotPrepOrders::Decision BotPrepOrders::GatherHolds(BotInstanceController& contro
         : 0.0f;
     bool const gathered = PartyGathered(controller, bot, run, gather, worstName, worstDistance, near, members, recovering, &blind, beforeWalk, &crossing,
         &worst,
-        releaseRadius);
+        releaseRadius, pull);
     // A member whose hop is in flight lands at the link's far mouth: the walk waits there for it (the anchor that
     // crossed first stands at that mouth) instead of walking on while it is in the air - the same hold and bound.
     bool const waitCrossing = beforeWalk && gathered && crossing;

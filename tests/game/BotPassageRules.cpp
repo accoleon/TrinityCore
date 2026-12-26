@@ -250,3 +250,17 @@ TEST_CASE("Bot passage: a party behind the puller that waits is near enough to b
     // A member left far behind holds the party.
     REQUIRE_FALSE(BotPassageRules::MemberNear(200.0f));
 }
+
+TEST_CASE("Bot passage: it comes due before its pull, and behind that pull while the way leads through its creatures", "[botpassage]")
+{
+    REQUIRE(ComesDue(19, false, 19, false));
+    // An earlier pull is left, or the passage's own pull lives and another one comes first.
+    REQUIRE_FALSE(ComesDue(19, false, 18, true));
+    REQUIRE_FALSE(ComesDue(19, false, 24, true));
+    REQUIRE_FALSE(ComesDue(19, false, 0, true));
+    // Its pull is done, its creatures live and stand on the way to a later pull or to the boss.
+    REQUIRE(ComesDue(19, true, 24, true));
+    REQUIRE(ComesDue(19, true, 0, true));
+    REQUIRE_FALSE(ComesDue(19, true, 18, true));
+    REQUIRE_FALSE(ComesDue(19, true, 24, false));
+}

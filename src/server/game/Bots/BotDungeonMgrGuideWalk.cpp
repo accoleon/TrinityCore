@@ -1837,20 +1837,13 @@ BotGuideStep const* BotDungeonMgr::OpenGuideStep(Player* bot, Run& run, uint32 n
         // `kill`), after `Bot.Dungeon.GuideWalkTimeoutSeconds` without
         // progress. Named, and the cursor moves on - a guide row may never
         // hold the run for ever.
-        bool livingBoss = false;
+        // The boss of a kill order, linked to an encounter or named by its creature; in progress it is the party's progress.
+        uint32 const bossState = BotPullerOrders::KillStepBossState(bot, run, *step);
+        bool const livingBoss = BotPullerRules::LivingBoss(bossState, DONE, TO_BE_DECIDED);
+        if (bossState == uint32(IN_PROGRESS))
         {
-            // A linked order's boss in progress is the party's progress.
-            InstanceScript* linkedScript = nullptr;
-            uint32 linkedBoss = 0;
-            if (GuideLinkedEncounter(bot, run, *step, linkedScript, linkedBoss))
-            {
-                livingBoss = linkedScript->GetBossState(linkedBoss) != DONE;
-                if (linkedScript->GetBossState(linkedBoss) == IN_PROGRESS)
-                {
-                    run.Walk.GuideProgressMs = now;
-                    run.Walk.GuideStepMs = now;
-                }
-            }
+            run.Walk.GuideProgressMs = now;
+            run.Walk.GuideStepMs = now;
         }
 
         if (walkTimeoutMs && run.Walk.GuideStepMs)

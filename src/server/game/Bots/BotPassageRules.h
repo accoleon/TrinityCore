@@ -80,6 +80,14 @@ namespace BotPassageRules
         return leftMs && waitedMs < SETTLE_MS && (leftMs == HURTS_OPEN || leftMs <= SETTLE_MS - waitedMs);
     }
 
+    /// Whether the passage before the pull \a before is the party's next thing, the first pull left being \a next (0: none is). A pull \a before that is
+    /// \a done does not close the passage: its creatures live, and a party that has them on its way still (\a onWay: it starts there, or comes back
+    /// after a wipe) goes past them the same way.
+    constexpr bool ComesDue(uint32 before, bool done, uint32 next, bool onWay)
+    {
+        return next == before || (done && onWay && (!next || next > before));
+    }
+
     struct Point
     {
         float X = 0.0f;
