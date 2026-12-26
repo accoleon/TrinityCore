@@ -83,9 +83,8 @@ namespace BotBurstPlan
     void SetLeads(Plan& plan, std::function<bool(Step const&)> const& waits, Config const& config)
     {
         std::map<std::pair<Anchor, uint32>, int64> first;
-        auto const gathers = [](Window const& window) { return window.At == Anchor::Stand || window.OpensBoss(); };
         for (Window const& window : plan.Windows)
-            if (gathers(window))
+            if (window.OpensOnPack())
                 for (Step const& step : window.Steps)
                     if ((step.What == Action::Spell || step.What == Action::Trinket) && waits(step))
                     {
@@ -96,7 +95,7 @@ namespace BotBurstPlan
                     }
         for (Window& window : plan.Windows)
         {
-            auto const it = gathers(window) ? first.find({ window.At, window.AnchorId }) : first.end();
+            auto const it = window.OpensOnPack() ? first.find({ window.At, window.AnchorId }) : first.end();
             window.LeadMs = it != first.end() && it->second > 0 && it->second <= int64(config.MergeMs) ? uint32(it->second) : 0;
         }
     }

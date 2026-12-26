@@ -931,9 +931,10 @@ namespace
                         { return goesNow(step, member) && step.Spec == SpecOf(member) && step.What == Action(order.Burst.Action) && step.Spell == order.Spell; });
                 }, now);
             std::map<std::pair<uint32, uint32>, std::set<ObjectGuid>> taken;
-            // The damage dealers' cooldowns begin with the gathered pack, each member's by its own first.
+            // The damage dealers' cooldowns begin with the gathered pack, each member's by its own first. A boss's first window has waited for the
+            // pack carried to him before it opened, so the logged members' wait for theirs is not waited again.
             std::map<uint32, std::map<uint32, uint32>> moments;
-            if (waits && !stood)
+            if (facts.WaitsForPack && window.OpensOnPack() && !stood)
                 for (Player const* const member : members)
                     if (Deals(member))
                         moments.try_emplace(SpecOf(member), BotBurstPlan::PackMoments(window, SpecOf(member), uint32(std::max<int64>(0, BotOrder::Diff(now, change.StartMs))), CONFIG));

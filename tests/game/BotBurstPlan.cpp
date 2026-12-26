@@ -811,6 +811,15 @@ TEST_CASE("BotBurstPlan: a member's cooldowns begin with the gathered pack", "[B
     CHECK(PackMoments(window, WARRIOR, 0, CONFIG).at(1) == 0);
     CHECK(PackMoments(window, 62, 0, CONFIG).empty());
 
+    // A boss's first window opens with the pack at him: what the logged party held back for its own pack follows the first press.
+    Window const boss{ 3, Anchor::Boss, 246404, 2000, { { ROGUE, 1, Action::Spell, BITE, 100 }, { ROGUE, 2, Action::Spell, BLADES, 7700 }, { WARRIOR, 1, Action::Spell, 107574, 8900 } } };
+    CHECK(boss.OpensOnPack());
+    CHECK(PackMoments(boss, ROGUE, 0, CONFIG).at(1) == 0);
+    CHECK(PackMoments(boss, ROGUE, 0, CONFIG).at(2) == CONFIG.StepGapMs);
+    CHECK(PackMoments(boss, WARRIOR, 0, CONFIG).at(1) == 0);
+    // A later window of the boss keeps the plan's moments.
+    CHECK_FALSE((Window{ 4, Anchor::Boss, 246404, 41000, {} }).OpensOnPack());
+
     // A pack gathered later than the logged one: what is behind goes out with it.
     std::map<uint32, uint32> const late = PackMoments(window, ROGUE, 11500, CONFIG);
     CHECK(late.at(1) == 11000);

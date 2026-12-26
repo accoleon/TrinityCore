@@ -102,6 +102,8 @@ namespace BotBurstPlan
         /// Whether it is the opening of a boss: it starts with his first blow or a few seconds after it, and the creatures carried to him come with it.
         static constexpr int32 OPENING_MS = 5000;
         bool OpensBoss() const { return At == Anchor::Boss && AnchorMs >= 0 && AnchorMs <= OPENING_MS; }
+        /// Whether it opens on a gathered pack: a stand's, or a boss's first with the pack carried to him.
+        bool OpensOnPack() const { return At == Anchor::Stand || OpensBoss(); }
     };
 
     /// The windows of one route in the order of the key.
