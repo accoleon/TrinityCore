@@ -660,7 +660,7 @@ void BotRotationMgr::PlanDefensiveOrders(BotInstanceController& controller, Map*
             if (!group)
                 continue;
             std::vector<Player*> const members = MembersOn(group, map);
-            if (std::none_of(members.begin(), members.end(), [](Player const* member) { return member->IsAlive() && member->IsInCombat(); }))
+            if (std::none_of(members.begin(), members.end(), [](Player const* member) { return member->IsAlive() && (member->IsInCombat() || BleedsOut(member)); }))
                 continue;
             snapshot.Parties.push_back(groupGuid);
 
@@ -942,6 +942,12 @@ void BotRotationMgr::NoteBattleResOutcome(ObjectGuid raiser, Player* target, boo
     BotOrder::EmitChanges(controller->OrderBoard(), target->GetMap());
 }
 
+namespace
+{
+    /// The living members this near a corpse stand in what strikes there.
+    constexpr float STRIKE_WITNESS_YD = 25.0f;
+}
+
 bool BotRotationMgr::HoldsResurrection(Player* dead) const
 {
     Group* const group = dead->GetGroup();
@@ -963,7 +969,18 @@ bool BotRotationMgr::HoldsResurrection(Player* dead) const
         return false;
     std::map<ObjectGuid, uint32>& since = controller->BattleResLane().Own().RequestedMs;
     uint32 const first = since.try_emplace(dead->GetGUID(), now).first->second;
-    if (!BotBattleResRules::Accepts(role, loose, tankLives, uint32(std::max<int64>(0, BotOrder::Diff(now, first)))))
+    // What the living members near it lose a second: strikes on the whole party take the one that stands up as well. The tank's loss is its own swings.
+    float lossPctPerSec = 0.0f;
+    for (Player const* const member : MembersOn(group, dead->GetMap()))
+        if (member->IsAlive() && RoleOf(member) != BotOrder::MemberRole::Tank && member->GetExactDist2d(dead) <= STRIKE_WITNESS_YD)
+        {
+            BotHealPredict::Window const window = sBotHealPredict->Read(member->GetGUID());
+            if (window.Hits > 1)
+                lossPctPerSec = std::max(lossPctPerSec, float(double(window.Damage) * 100.0 / member->GetMaxHealth() * 1000.0
+                    / std::max<uint32>(window.CoveredMs, 1000)));
+        }
+    bool const outlives = BotBattleResRules::OutlivesStrikes(float(dead->GetResurrectRequestHealth()) * 100.0f / float(std::max<uint64>(1, dead->GetMaxHealth())), lossPctPerSec);
+    if (!BotBattleResRules::Accepts(role, loose, tankLives, uint32(std::max<int64>(0, BotOrder::Diff(now, first))), outlives))
         return true;
     since.erase(dead->GetGUID());
     if (first != now)

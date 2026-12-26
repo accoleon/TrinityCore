@@ -1,0 +1,12 @@
+== ef 242.4 s FIRST Menvaref Arms | killer Earthwhisper Tender 241814 | spell Earth Bolt 1241214 | max health 548548 | to healer 35 yd | to tank 44 yd
+   last 6 s (hits, health removed, absorbed): Earthwhisper Tender Earth Bolt 1241214 x2 687053 a164101
+   own [spell, ready in ms]: Die by the Sword 118038 89192 ms
+   externals: Mabredaef Blessing of Sacrifice READY, Mabredaef Blessing of Protection 142300 ms, Mabredaef Lay on Hands READY
+   last defensive_hold 223.6 s: held='' why=full_health hp 100% ahead 98% ready 1
+   rows of the last 10 s: 235.1 cast_refused by Mabredaef spell=6940 result=SPELL_FAILED_LINE_OF_SIGHT | 238.1 cast_refused by Mabredaef spell=6940 result=SPELL_FAILED_LINE_OF_SIGHT | 234.1 external_wait by Menvaref why=heal need=deadly projected_pct=-14.578657150268555
+== fd 145.3 s FIRST Mireldafd Subtlety | killer Volatile Totem 272074 | spell Volatile Flames 1309931 | max health 910480 | to healer 12 yd | to tank 21 yd
+   last 6 s (hits, health removed, absorbed): Volatile Totem Volatile Flames 1309931 x4 590218 a124204
+   own [spell, ready in ms]: Feint 1966 3074 ms, Cloak of Shadows 31224 58846 ms, Evasion 5277 78252 ms
+   externals: Mabredafd Blessing of Sacrifice 118982 ms, Mabredafd Blessing of Protection 195397 ms, Mabredafd Lay on Hands 248302 ms
+   last defensive_hold 119.5 s: held='' why=press hp 100% ahead 75% ready 1
+   rows of the last 10 s: 141.6 external_cast by Mabredafd spell=633 | 144.3 external_cast by Mabredafd spell=6940 | 140.3 external_wait by Mireldafd why=kept_for_window need=deadly projected_pct=-2.7978615760803223 | 142.8 external_wait by Mireldafd why=caster_falls need=deadly projected_pct=0 | 143.0 external_wait by Mireldafd

@@ -451,12 +451,12 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // is older than Bot.Timeline.RefreshMs (the readers keep getting the cached one); out of combat nothing builds.
     if (sBotTimeline->IsEnabled() && bot->GetMap())
     {
-        bool engaged = bot->IsInCombat();
+        bool engaged = bot->IsInCombat() || BleedsOut(bot);
         if (!engaged)
             if (Group const* const group = bot->GetGroup())
                 for (GroupReference const& reference : group->GetMembers())
                     if (Player const* const partyMember = reference.GetSource())
-                        if (partyMember->GetMap() == bot->GetMap() && partyMember->IsInCombat())
+                        if (partyMember->GetMap() == bot->GetMap() && (partyMember->IsInCombat() || BleedsOut(partyMember)))
                         {
                             engaged = true;
                             break;
@@ -646,6 +646,9 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             return;
         }
     }
+    // Harmful effects outlast the fight: the healer's rows wait for combat, its care of a member under them does not.
+    if (RunAftercare(bot))
+        return;
     // A cast out of combat (a buff, Stealth, Ghost Wolf) would end the ride: it waits until the pace lane sets the rider on foot.
     if (BotPaceOrders::Rides(bot))
     {

@@ -107,7 +107,7 @@ TEST_CASE("BotRecoveryRules: a death on the way back from a wipe is no part of i
     CHECK_FALSE(CountsAsWipe(true, true, 4, 1));
     CHECK_FALSE(CountsAsWipe(false, false, 4, 1));
 
-    // Four members fight on: the fifth releases as in any trash fight, though a creature fights the party.
+    // Four members fight on: the fifth is a corpse of any trash fight, a carrier raises it after, though a creature fights the party.
     DeathView view;
     view.Keystone = view.Carrier = view.PartyInCombat = view.RevivalThreatened = true;
     view.RunBackSec = 31.0f;
@@ -115,6 +115,8 @@ TEST_CASE("BotRecoveryRules: a death on the way back from a wipe is no part of i
     view.Wipe = CountsAsWipe(true, false, 4, 1);
     CHECK(DecideDeath(view) == DeathCall::WaitRevivalClear);
     view.Wipe = CountsAsWipe(true, true, 4, 1);
+    CHECK(DecideDeath(view) == DeathCall::WaitRes);
+    view.Carrier = false;
     CHECK(DecideDeath(view) == DeathCall::Release);
 }
 
@@ -196,9 +198,12 @@ TEST_CASE("BotRecoveryRules: a keystone trash fight battle-reses a member of any
     view.Charges = 1;
     view.Carrier = true;
     REQUIRE(DecideDeath(view) == DeathCall::WaitBattleRes);
-    // No cast came within the wait: the member releases.
+    // No cast came within the wait: the carrier raises it after the fight, and with none left it releases.
     view.DeadMs = 90000;
+    REQUIRE(DecideDeath(view) == DeathCall::WaitRes);
+    view.Carrier = false;
     REQUIRE(DecideDeath(view) == DeathCall::Release);
+    view.Carrier = true;
     view.DeadMs = 0;
     // The fight over: the normal resurrection, the charge kept.
     view.PartyInCombat = false;
@@ -390,6 +395,7 @@ TEST_CASE("BotRecoveryRules: a keystone fight's corpse nobody raises runs back w
     view.DeadMs = 29000;
     CHECK(DecideDeath(view) == DeathCall::WaitRes);
     view.DeadMs = 30000;
+    view.Carrier = false;
     CHECK(DecideDeath(view) == DeathCall::Release);
     // A charge that came back is waited for a while longer.
     view.BattleResReady = true;
@@ -400,6 +406,8 @@ TEST_CASE("BotRecoveryRules: a keystone fight's corpse nobody raises runs back w
     view.RaiserComes = true;
     CHECK(DecideDeath(view) == DeathCall::WaitBattleRes);
     view.RaiserComes = false;
+    view.Carrier = true;
+    CHECK(DecideDeath(view) == DeathCall::WaitRes);
     // The fight is about to end, or is over: the carrier raises it.
     view.FightEnds = true;
     CHECK(DecideDeath(view) == DeathCall::WaitRes);
@@ -663,4 +671,30 @@ TEST_CASE("BotRecoveryRules: members that stood up after a lost fight go back to
     CHECK(WaitsForOthers(false, true, false, 0) == RunBackWait::MembersDown);
     CHECK(WaitsForOthers(false, true, false, 90000) == RunBackWait::None);
     CHECK(WaitsForOthers(false, false, false, 0) == RunBackWait::None);
+}
+
+TEST_CASE("Recovery rules: a corpse with a long way back waits for a carrier through the fight", "[botrecovery]")
+{
+    DeathView view;
+    view.Keystone = true;
+    view.PartyInCombat = true;
+    view.Carrier = true;
+    view.RunBackSec = 55.0f;
+    view.DeadMs = 100000;
+    CHECK(DecideDeath(view) == DeathCall::WaitRes);
+    view.DeadMs = 180000;
+    CHECK(DecideDeath(view) == DeathCall::Release);
+    // the fight is over: the carrier has its time from there
+    view.PartyInCombat = false;
+    view.OutOfCombatMs = 5000;
+    CHECK(DecideDeath(view) == DeathCall::WaitRes);
+    view.OutOfCombatMs = 20000;
+    CHECK(DecideDeath(view) == DeathCall::Release);
+    view.PartyInCombat = true;
+    view.DeadMs = 40000;
+    view.Carrier = false;
+    CHECK(DecideDeath(view) == DeathCall::Release);
+    view.Carrier = true;
+    view.RunBackSec = 20.0f;
+    CHECK(DecideDeath(view) == DeathCall::Release);
 }

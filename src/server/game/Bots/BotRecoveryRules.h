@@ -269,6 +269,7 @@ namespace BotRecoveryRules
         uint32 RevivalFightMs = 180000; // and for the end of a living member's fight at most this long
         uint32 FightBattleResMs = 45000; // a corpse of a keystone fight waits this long for a ready battle resurrection with a charge
         uint32 FightResMs = 30000;      // ... and this long, from the death, for a charge to come back or the fight to end
+        uint32 CarrierFightMs = 180000; // a corpse of a keystone fight with a long way back waits this long for a carrier to raise it after the fight
         float FightRunBackSec = 30.0f;  // a keystone fight's corpse with no battle resurrection releases for a way back this short
     };
 
@@ -285,8 +286,9 @@ namespace BotRecoveryRules
     /// for up to `ResWaitMs` from the death and `ResAfterCombatMs` past the fight's end. In a keystone run a member of any
     /// role that dies in a trash fight waits up to `FightBattleResMs` for the battle resurrection (`ResWaitMs` while its raiser is on the way) while a charge and a ready one are
     /// there (the plan raises tank, healer, damage dealer in that order); with none, it releases when the way back from the
-    /// checkpoint is short enough to rejoin the fight (`FightRunBackSec`), and after `FightResMs` in any case: the party fights without it
-    /// and pulls nothing new until it is back. A member whose fight is about to end waits for the carrier.
+    /// checkpoint is short enough to rejoin the fight (`FightRunBackSec`). A long way back leads a lone member past creatures its party
+    /// slipped by: it waits for a carrier up to `CarrierFightMs`, and releases after `FightResMs` only where no carrier lives. The party pulls nothing
+    /// new until it is back. A member whose fight is about to end waits for the carrier.
     inline DeathCall DecideDeath(DeathView const& view, DeathConfig const& config = {})
     {
         if (view.Encounter)
@@ -312,12 +314,16 @@ namespace BotRecoveryRules
                 return DeathCall::WaitBattleRes;
             if (view.FightEnds && view.Carrier)
                 return DeathCall::WaitRes;
-            if ((view.RunBackSec >= 0.0f && view.RunBackSec <= config.FightRunBackSec) || view.DeadMs >= config.FightResMs)
+            if (view.RunBackSec >= 0.0f && view.RunBackSec <= config.FightRunBackSec)
+                return DeathCall::Release;
+            if (view.Carrier && view.DeadMs < config.CarrierFightMs)
+                return DeathCall::WaitRes;
+            if (view.DeadMs >= config.FightResMs)
                 return DeathCall::Release;
         }
         if (!view.Carrier)
             return DeathCall::Release;
-        if (view.DeadMs >= config.ResWaitMs)
+        if (view.DeadMs >= config.ResWaitMs && !(view.Keystone && !view.PartyInCombat && view.OutOfCombatMs < config.ResAfterCombatMs))
             return DeathCall::Release;
         if (!view.PartyInCombat && view.OutOfCombatMs >= config.ResAfterCombatMs)
             return DeathCall::Release;

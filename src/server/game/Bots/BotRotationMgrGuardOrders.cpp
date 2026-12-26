@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotAftercare.h"
 #include "BotRotationMgr.h"
 #include "BotPullApproachOrders.h"
 #include "BotAuraLoss.h"
@@ -35,6 +36,7 @@
 #include "BotTankRelief.h"
 #include "BotTankTools.h"
 #include "BotTimeline.h"
+#include "BotTravelMgr.h"
 #include "GameTime.h"
 #include "Group.h"
 #include "GroupMgr.h"
@@ -1268,5 +1270,98 @@ bool BotRotationMgr::HealsForLife(Player const* bot) const
             if (Player const* const member = ObjectAccessor::GetPlayer(*bot, order.Target); member && member->IsAlive()
                 && (member == bot || (bot->IsWithinDistInMap(member, 40.0f) && bot->IsWithinLOSInMap(member))))
                 return true;
+    return false;
+}
+
+namespace BotRotationDetail
+{
+    float PeriodicLossPct(Player const* member)
+    {
+        // Longer than a periodic effect of a creature runs on once its caster is dead.
+        constexpr uint32 LOOK_AHEAD_MS = 30000;
+        std::vector<HostilePeriodicTick> ticks;
+        CollectHostilePeriodicTicks(const_cast<Player*>(member), LOOK_AHEAD_MS, ticks);
+        float loss = 0.0f;
+        for (HostilePeriodicTick const& tick : ticks)
+            loss += tick.Amount * (float(tick.Ticks) + tick.LastShare);
+        // The effect of a caster that has left the map ticks on for its own amount.
+        for (AuraType const type : { SPELL_AURA_PERIODIC_DAMAGE, SPELL_AURA_PERIODIC_DAMAGE_PERCENT })
+            for (AuraEffect const* const effect : member->GetAuraEffectsByType(type))
+                if (!effect->GetCaster() && !effect->GetSpellInfo()->IsPositive() && effect->GetPeriod() > 0 && effect->GetBase()->GetDuration() > 0)
+                {
+                    float const tick = float(std::max(0, effect->GetAmountAsInt()));
+                    loss += (type == SPELL_AURA_PERIODIC_DAMAGE ? tick : tick * float(member->GetMaxHealth()) / 100.0f)
+                        * float(BotHealProjectMath::PeriodicTicksWithin(effect->GetPeriod() - effect->GetPeriodicTimer(), effect->GetPeriod(),
+                            effect->GetBase()->GetDuration(), LOOK_AHEAD_MS, false));
+                }
+        return loss * 100.0f / float(std::max<uint64>(1, member->GetMaxHealth()));
+    }
+
+    bool BleedsOut(Player const* member)
+    {
+        return member->IsAlive() && !member->IsInCombat() && member->GetMap()->IsDungeon()
+            && BotAftercare::Deadly(member->GetHealthPct(), PeriodicLossPct(member));
+    }
+}
+
+Player* BotRotationMgr::AftercarePatient(Player* bot) const
+{
+    Group const* const group = bot->GetGroup();
+    if (!group || !bot->IsAlive() || bot->IsInCombat() || !bot->GetMap()->IsDungeon() || !IsPartyHealer(bot))
+        return nullptr;
+    std::vector<Player*> members;
+    std::vector<BotAftercare::Patient> patients;
+    for (GroupReference const& reference : group->GetMembers())
+        if (Player* const member = reference.GetSource(); member && member->GetMap() == bot->GetMap() && member->IsAlive()
+            && bot->IsWithinDistInMap(member, 40.0f) && bot->IsWithinLOSInMap(member))
+        {
+            members.push_back(member);
+            patients.push_back({ member->GetHealthPct(), PeriodicLossPct(member) });
+        }
+    std::optional<std::size_t> const first = BotAftercare::First(patients);
+    return first ? members[*first] : nullptr;
+}
+
+bool BotRotationMgr::RunAftercare(Player* bot)
+{
+    Player* const patient = AftercarePatient(bot);
+    if (!patient || !CanAct(bot) || bot->HasUnitState(UNIT_STATE_CASTING))
+        return false;
+    // The mount of the way to the next pull refuses every heal (SPELL_FAILED_NOT_MOUNTED).
+    if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+        BotTravelMgr::Dismount(bot);
+    // A cast needs its feet still, and the heals are read as they are cast from where it stands.
+    if (bot->isMoving())
+        bot->StopMoving();
+    if (!bot->IsStandState())
+        bot->SetStandState(UNIT_STAND_STATE_STAND);
+    float const maxHealth = float(patient->GetMaxHealth());
+    std::vector<Player*> const on = { patient };
+    std::vector<BotAftercare::Heal> heals;
+    for (SpellInfo const* const info : HealsOf(bot))
+        if (patient == bot || bot->IsWithinDistInMap(patient, info->GetMaxRange(true, bot)))
+        {
+            uint32 const castMs = HealCastMs(bot, info);
+            heals.push_back({ info->Id, castMs, HealAmounts(bot, info, patient, on, castMs, castMs + 1).front() * 100.0f / maxHealth });
+        }
+    float const lossPct = PeriodicLossPct(patient);
+    while (std::optional<std::size_t> const best = BotAftercare::Pick(heals, 100.0f - patient->GetHealthPct(), lossPct / 10.0f))
+    {
+        BotAftercare::Heal const heal = heals[*best];
+        if (BotAI::GlobalCooldownBars(bot, sSpellMgr->GetSpellInfo(heal.Spell, DIFFICULTY_NONE)))
+            return true;
+        float const healthPct = patient->GetHealthPct();
+        SpellCastResult result;
+        {
+            BotCastSiteScope const castSite(BotCastSite::Rotation);
+            result = bot->CastSpell(patient, heal.Spell);
+        }
+        BotEvent("Combat", "rotation", "aftercare").Bot(bot).Str("what", result == SPELL_CAST_OK ? "cast" : "refused").UInt("spell", heal.Spell)
+            .Str("target", patient->GetName()).UInt("cast_ms", heal.CastMs).Real("hp_pct", healthPct).Real("loss_pct", lossPct)
+            .Real("heals_pct", heal.Pct).UInt("result", uint32(result)).Emit();
+        if (result == SPELL_CAST_OK)
+            return true;
+        heals.erase(heals.begin() + std::ptrdiff_t(*best));
+    }
     return false;
 }

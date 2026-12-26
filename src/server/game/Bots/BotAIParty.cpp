@@ -664,6 +664,15 @@ void BotAI::UpdateInstanceParty()
             return;
         }
 
+        // A healer whose member still bleeds stands for its casts, and follows once the member is safe.
+        if (sBotRotationMgr->AftercarePatient(me))
+        {
+            StopFollow();
+            if (me->isMoving() && !me->HasUnitState(UNIT_STATE_CASTING))
+                me->StopMoving();
+            return;
+        }
+
         FollowPartyAnchor();
     }
 

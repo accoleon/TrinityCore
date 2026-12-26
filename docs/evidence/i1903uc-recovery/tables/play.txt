@@ -1,0 +1,23 @@
+06:43:33 restarting the server with Bot.Dungeon.GatherLearn = 0, Bot.Perf.Enable = 1, Bot.AutoLogin.Max = 1
+06:44:11 rev ok: i1903uc runs d9cf7227ad31 (its tree HEAD)
+06:44:12 host load 42.8, longest world tick not measured yet
+06:44:12 the bots are NOT checked (--no-verify)
+06:44:12 staging 14 parties (up to 1050 s)
+06:54:02 fa +21: finished in 1873 s, forces 736/729, bosses 1
+06:54:52 fb +21: finished in 1878 s, forces 736/729, bosses 1
+06:55:02 ea +21: played to 540 s, forces 155/729, bosses 1
+06:55:53 eb +21: played to 540 s, forces 148/729, bosses 1
+06:56:23 fc +21: finished in 1912 s, forces 736/729, bosses 1
+06:56:43 ec +21: played to 540 s, forces 176/729, bosses 1
+06:57:23 fd +21: finished in 1935 s, forces 736/729, bosses 1
+06:57:43 ed +21: played to 540 s, forces 201/729, bosses 1
+06:58:03 fe +21: finished in 1909 s, forces 736/729, bosses 1
+06:58:23 ff +21: finished in 1878 s, forces 736/729, bosses 1
+06:58:33 ee +21: played to 540 s, forces 155/729, bosses 1
+06:59:24 ef +21: played to 540 s, forces 198/729, bosses 0
+06:59:24 fg +21: finished in 1887 s, forces 736/729, bosses 1
+07:00:14 eg +21: played to 540 s, forces 213/729, bosses 1
+07:00:19 saving the archive and the logs
+07:00:21 saved to /home/accoleon/wowmidnight-runtime/evidence/i1903uc-recovery/wave
+next: tools/mplus-run/mplus-run report /home/accoleon/wowmidnight-runtime/evidence/i1903uc-recovery/wave/bots-events.sqlite.zst --dungeon den-of-nalorakk --out /home/accoleon/wowmidnight-runtime/evidence/i1903uc-recovery/wave/report
+rc 0

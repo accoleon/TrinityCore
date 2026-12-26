@@ -2200,6 +2200,8 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         }
 
         bool IsResurrectRequested() const { return _resurrectionData.get() != nullptr; }
+        /// The health the player stands up with when it accepts the pending request (0: none is pending).
+        uint32 GetResurrectRequestHealth() const { return _resurrectionData ? _resurrectionData->Health : 0; }
         /// Who offered the resurrection that is waiting for this player's answer
         /// (`_resurrectionData->GUID`, stored by `SetResurrectRequestData`): the
         /// guid a client echoes back in `CMSG_RESURRECT_RESPONSE`. Empty when no

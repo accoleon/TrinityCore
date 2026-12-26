@@ -144,12 +144,25 @@ namespace BotBattleResRules
         return !raiserCasts && !requested && !alive && sinceFiredMs >= INTERRUPTED_MS;
     }
 
+    /// A raiser whose order failed on this death is asked again after this.
+    constexpr uint32 RAISER_AGAIN_MS = 5000;
+
     /// Whether the raised member accepts now. A tank stands up at once. Another waits, up to `ACCEPT_WAIT_MS`, while creatures nobody
     /// tanks fight within `CORPSE_CLEAR_YD` of its corpse.
     constexpr float CORPSE_CLEAR_YD = 10.0f;
     constexpr uint32 ACCEPT_WAIT_MS = 5000;
-    constexpr bool Accepts(Role role, uint32 looseNear, bool tankLives, uint32 requestedMs)
+    /// A raised member's first heal lands within this; strikes that take its raised health before that kill it again.
+    constexpr float FIRST_HEAL_SEC = 2.0f;
+    /// It waits this long for them to end: the request lasts a minute.
+    constexpr uint32 STRUCK_WAIT_MS = 25000;
+
+    /// Whether a member that stands up with \a raisedPct of its health lives through what strikes the living members round it, \a lossPctPerSec.
+    constexpr bool OutlivesStrikes(float raisedPct, float lossPctPerSec) { return raisedPct > lossPctPerSec * FIRST_HEAL_SEC; }
+
+    constexpr bool Accepts(Role role, uint32 looseNear, bool tankLives, uint32 requestedMs, bool outlives = true)
     {
+        if (!outlives && requestedMs < STRUCK_WAIT_MS)
+            return false;
         return role == Role::Tank || tankLives || !looseNear || requestedMs >= ACCEPT_WAIT_MS;
     }
 }

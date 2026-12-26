@@ -104,3 +104,14 @@ TEST_CASE("Battle res rules: the raised member stands up once nobody loose fight
     CHECK_FALSE(Accepts(Role::Healer, 3, false, 1000));
     CHECK(Accepts(Role::Healer, 3, false, ACCEPT_WAIT_MS));
 }
+
+TEST_CASE("Battle res rules: a raised member waits while the strikes on the party outweigh its health", "[botbattleres]")
+{
+    CHECK_FALSE(OutlivesStrikes(20.0f, 16.0f));
+    CHECK(OutlivesStrikes(60.0f, 16.0f));
+    CHECK(OutlivesStrikes(20.0f, 0.0f));
+    CHECK_FALSE(Accepts(Role::Damage, 0, true, 0, false));
+    CHECK_FALSE(Accepts(Role::Tank, 0, false, 10000, false));
+    CHECK(Accepts(Role::Damage, 0, true, STRUCK_WAIT_MS, false));
+    CHECK(Accepts(Role::Damage, 0, true, 0, true));
+}

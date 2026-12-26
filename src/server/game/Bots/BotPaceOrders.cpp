@@ -28,6 +28,7 @@
 #include "BotPullerOrders.h"
 #include "BotQuestMgr.h"
 #include "BotRecoveryRules.h"
+#include "BotRotationMgr.h"
 #include "BotShelterOrders.h"
 #include "BotTravelMgr.h"
 #include "BotWayRules.h"
@@ -170,13 +171,13 @@ namespace
 
     bool Mounted(Player const* player) { return player->IsMounted() || player->HasAuraType(SPELL_AURA_MOUNTED); }
 
-    /// Whether \a member can summon its mount where it stands. A real player mounts by itself.
+    /// Whether \a member can summon its mount where it stands. A real player mounts by itself, and a healer heals a member that still bleeds first.
     bool CanMount(Player* member)
     {
         AreaTableEntry const* const area = sAreaTableStore.LookupEntry(member->GetAreaId());
         return !member->IsInCombat() && !Mounted(member) && !member->GetVehicle() && !member->GetTransport() && !member->HasUnitState(UNIT_STATE_CASTING)
             && member->IsStandState() && member->IsOutdoors() && area && area->GetMountFlags().HasFlag(AreaMountFlags::AllowGroundMounts)
-            && sBotMgr->IsBotLoggedIn(member->GetGUID()) && !sBotQuestMgr->IsResting(member);
+            && sBotMgr->IsBotLoggedIn(member->GetGUID()) && !sBotQuestMgr->IsResting(member) && !sBotRotationMgr->AftercarePatient(member);
     }
 
     /// The way a member has before it, up to the place where it goes on foot.

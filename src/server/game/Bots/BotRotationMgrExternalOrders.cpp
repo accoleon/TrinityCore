@@ -468,7 +468,7 @@ void BotRotationMgr::PlanExternalOrders(BotInstanceController& controller, Map* 
                     if (member->IsInWorld() && member->GetMap() == map)
                     {
                         members.push_back(member);
-                        if (member->IsAlive() && member->IsInCombat())
+                        if (member->IsAlive() && (member->IsInCombat() || BleedsOut(member)))
                             engaged = true;
                     }
             if (members.empty() || !engaged)

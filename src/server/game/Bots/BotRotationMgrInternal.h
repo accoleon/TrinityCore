@@ -457,6 +457,11 @@ namespace BotRotationDetail
     /// One enemy periodic damage aura effect on a member: a damage, percent damage or leech aura, or one whose tick casts a spell that
     /// deals a hit (`PeriodicTickHit`; its tick is that spell's hit by the aura's caster). \a Amount is one tick on the member
     /// before its passing damage taken auras, \a Taken the share they leave over time (`TickAt`), \a FirstMs the next tick, \a Ticks the ticks within the look-ahead, \a TickSpell the spell whose hit lands.
+    /// What the harmful periodic effects on \a member still take off it, in percent of its health.
+    float PeriodicLossPct(Player const* member);
+    /// Whether they leave it so little (`BotAftercare::Deadly`) that its party plans its defensives and externals although no fight is on.
+    bool BleedsOut(Player const* member);
+
     struct HostilePeriodicTick
     {
         AuraEffect const* Effect = nullptr;

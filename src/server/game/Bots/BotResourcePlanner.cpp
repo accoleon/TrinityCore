@@ -272,7 +272,9 @@ namespace BotBattleResPlan
                     // A cast cut short leaves its raiser free to cast again; the third time another one is asked. One that kept its form
                     // is asked again once nothing attacks it.
                     bool const keptForm = order.State == OrderState::Cancelled && order.Why == Reason::Busy;
-                    if (!keptForm && (order.State != OrderState::Missed || order.Why != Reason::NoOutcome || attempt >= 2))
+                    // What kept a raiser from its cast (a heal under way, a short refusal of the corpse) passes: it is asked again.
+                    bool const passed = BotOrder::Diff(snapshot.NowMs, order.StateMs) >= int64(BotBattleResRules::RAISER_AGAIN_MS);
+                    if (!keptForm && !passed && (order.State != OrderState::Missed || order.Why != Reason::NoOutcome || attempt >= 2))
                         failed.insert(order.Bot);
                     ++attempt;
                     replaces = order.Id;
