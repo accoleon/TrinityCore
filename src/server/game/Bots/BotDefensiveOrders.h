@@ -20,7 +20,9 @@
 
 #include "BotDefensiveValue.h"
 #include "ObjectGuid.h"
+#include "Position.h"
 #include <map>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -47,6 +49,13 @@ namespace BotDefensiveOrders
         std::vector<uint32> Held;       // bot-state: owner MemberState - the ready ones kept back, as last reported
         uint32 HeldMs = 0;
         uint8 Verdict = 0;
+        uint32 ForecastMs = 0;          // the last report of what is expected
+        uint32 KeptButton = 0;          // the member's defensive that returns its health (`BotDefensiveAura::HealthReturn`; 0: none)
+        uint32 KeptCast = 0;            // ... what it casts of it now: the button, or the spell that gives the health back (0: nothing)
+        uint32 KeptLandMs = 0;          // ... the landing of the blow it goes up for (0: it takes the health back)
+        float KeptPct = -1.0f;          // the health its standing aura gives back (negative: none stands)
+        std::optional<Position> KeptAt;  // ... and the place
+        std::map<ObjectGuid, uint32> Circles;   // bot-state: owner MemberState - by bearer, the latest landing reported
     };
 
     struct State
@@ -62,6 +71,13 @@ namespace BotDefensiveOrders
     /// held or not.
     bool Decides(Player const* bot, uint32 spell);
     bool Holds(Player const* bot, uint32 spell);
+
+    /// The cast of its health-returning defensive \a bot is ordered to make now: the spell (0: none) and the landing of the blow it answers (0: it
+    /// takes the health back). `NoteKept`: it was cast.
+    std::pair<uint32, uint32> KeptCastOf(Player const* bot);
+    void NoteKept(Player const* bot);
+    /// The place its standing aura takes \a bot back to (none: not known).
+    std::optional<Position> KeptPlaceOf(Player const* bot);
 }
 
 #endif // TRINITYCORE_BOT_DEFENSIVE_ORDERS_H

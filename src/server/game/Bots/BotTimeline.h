@@ -145,11 +145,16 @@ public:
         uint8 KickRank = 0;             // the kick danger rank (1 deadly .. 5 the rest) of an interruptible entry, 0 = not ranked
         std::string KickReason;         // why that rank
         uint32 PeriodMs = 0;            // a periodic effect's tick period
-        uint32 IntervalMs = 0;          // a melee stream: the attack time
+        uint32 IntervalMs = 0;          // a melee stream: the time between two swings
+        uint32 EndMs = UINT32_MAX;      // a melee stream: when its creature is projected dead, ms from the build
         uint32 SchoolMask = 127;        // the schools of its hits (a periodic trigger's: the triggered hit's)
         bool Pierces = false;           // its hits ignore immunities (SPELL_ATTR0_NO_IMMUNITIES)
         bool AreaHit = false;           // its hits are lowered by area damage avoidance (Feint); a leech cast at each member is not
+        ObjectGuid Bearer;              // a circle a member carries: who
         std::vector<Target> Targets;
+
+        /// Of \a windowMs from \a ageMs after the build on, the part before a melee stream's creature is dead.
+        uint32 SwingWindowMs(uint32 ageMs, uint32 windowMs) const { return EndMs == UINT32_MAX ? windowMs : std::min(windowMs, EndMs > ageMs ? EndMs - ageMs : 0u); }
     };
 
     /// One piece of the healing a member is projected to receive.

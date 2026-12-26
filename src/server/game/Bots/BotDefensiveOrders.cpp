@@ -45,6 +45,8 @@ namespace
     constexpr float LEAST_SHARE = 0.095f;
     // A changed reason to keep one back is reported this often at most.
     constexpr uint32 HELD_REPORT_MS = 2000;
+    // What a member is expected to take is reported this often.
+    constexpr uint32 FORECAST_REPORT_MS = 3000;
     // A plan older than this decides nothing.
     constexpr uint32 PLAN_FRESH_MS = 1000;
     // An attacker still on its way counts when it arrives within this.
@@ -189,13 +191,80 @@ namespace
                 {
                     if (!arrivals || !entry.ArriveMs || entry.ArriveMs > ARRIVES_MS + ageMs)
                         continue;
-                    for (uint32 at = std::max(entry.ArriveMs, ageMs); at < ageMs + out.HorizonMs; at += entry.IntervalMs)
+                    for (uint32 at = std::max(entry.ArriveMs, ageMs); at < std::min(ageMs + out.HorizonMs, entry.EndMs); at += entry.IntervalMs)
                         out.Hits.push_back({ at - ageMs, swing * target.Taken.At(at), 1, true, false });
                 }
-                out.Streams.push_back({ 0, swing * target.Taken.At(sBotTimeline->HorizonMs()) * 1000.0f / float(entry.IntervalMs), 1, true, false });
+                out.Streams.push_back({ 0, swing * target.Taken.At(sBotTimeline->HorizonMs()) * 1000.0f / float(entry.IntervalMs), 1, true, false,
+                    entry.EndMs == UINT32_MAX ? UINT32_MAX : entry.EndMs - std::min(entry.EndMs, ageMs) });
             }
         }
         return out;
+    }
+
+    /// Reports what \a player is expected to take, by parts, once in `FORECAST_REPORT_MS`, and each circle a member carries that is about to land on it.
+    void ReportForecast(Player const* player, BotTimeline::List const& list, Value::Outlook const& all, Value::Outlook const& standing,
+        BotDefensiveOrders::MemberState& state, uint32 nowMs)
+    {
+        for (BotTimeline::Entry const& entry : list.Entries)
+        {
+            if (entry.Bearer.IsEmpty())
+                continue;
+            auto const target = std::find_if(entry.Targets.begin(), entry.Targets.end(), [&](BotTimeline::Target const& one) { return one.Member == player->GetGUID(); });
+            uint32 const landsMs = list.BuiltMs + entry.LandMs;
+            // The reckoned landing of one circle moves by less than this, and the ticks of one lie farther apart.
+            constexpr int64 SAME_LANDING_MS = 900;
+            if (target == entry.Targets.end() || landsMs <= nowMs)
+                continue;
+            auto const seen = state.Circles.find(entry.Bearer);
+            if (seen != state.Circles.end() && BotOrder::Diff(landsMs, seen->second) < SAME_LANDING_MS)
+                continue;
+            state.Circles[entry.Bearer] = landsMs;
+            BotEvent("Group", "controller", "carried_ahead").Bot(player).By("framework").UInt("spell", entry.SpellId).UInt("bearer", uint32(entry.Bearer.GetCounter()))
+                .UInt("lands_in_ms", landsMs - nowMs).Real("ahead_pct", target->Total * 100.0f / float(std::max<uint64>(1, player->GetMaxHealth()))).Str("source", entry.Source).Emit();
+        }
+        if (nowMs - state.ForecastMs < FORECAST_REPORT_MS)
+            return;
+        state.ForecastMs = nowMs;
+        auto const swings = [](Value::Outlook const& outlook, uint32 lengthMs)
+        {
+            Value::Outlook melee = outlook;
+            std::erase_if(melee.Hits, [](Value::Incoming const& hit) { return !hit.Melee; });
+            std::erase_if(melee.Streams, [](Value::Incoming const& stream) { return !stream.Melee; });
+            return Value::LossPct(melee, 0, lengthMs);
+        };
+        constexpr uint32 SHORT_MS = Value::BLOW_MS, LONG_MS = Value::WEIGHED_MS;
+        BotEvent("Group", "controller", "defensive_forecast").Bot(player).By("framework").Real("ahead_3s_pct", Value::LossPct(all, 0, SHORT_MS))
+            .Real("ahead_pct", Value::LossPct(all, 0, LONG_MS)).Real("swings_3s_pct", swings(standing, SHORT_MS)).Real("swings_pct", swings(standing, LONG_MS))
+            .Real("arriving_3s_pct", swings(all, SHORT_MS) - swings(standing, SHORT_MS)).Real("arriving_pct", swings(all, LONG_MS) - swings(standing, LONG_MS)).Emit();
+    }
+
+    /// Orders \a player's defensive that returns its health: up right before a heavy blow of \a outlook, taken back once that has landed.
+    void PlanKept(Player const* player, Value::Outlook const& outlook, BotDefensiveOrders::MemberState& state, uint32 nowMs)
+    {
+        for (BotDefensiveAura::HealthReturn const& kept : BotDefensiveAura::HEALTH_RETURNS)
+        {
+            SpellInfo const* const info = player->HasSpell(kept.Button) ? sSpellMgr->GetSpellInfo(kept.Button, DIFFICULTY_NONE) : nullptr;
+            if (!info)
+                continue;
+            state.KeptButton = kept.Button;
+            float const healthPct = player->GetHealthPct();
+            if (player->HasAura(kept.Aura, player->GetGUID()))
+            {
+                if (state.KeptPct < 0.0f)
+                    state.KeptPct = healthPct;
+                if (Value::TakesHealthBack(healthPct, state.KeptPct, outlook))
+                    state.KeptCast = kept.Back;
+                return;
+            }
+            state.KeptPct = -1.0f;
+            state.KeptAt.reset();
+            if (std::optional<uint32> const landsMs = ReadyInMs(player, info) ? std::nullopt : Value::KeepsHealth(healthPct, outlook))
+            {
+                state.KeptCast = kept.Button;
+                state.KeptLandMs = nowMs + std::max<uint32>(1, *landsMs);
+            }
+            return;
+        }
     }
 }
 
@@ -209,22 +278,32 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
     state.HealthPct = healthPct;
     state.PlannedMs = nowMs;
     state.Open = false;
+    state.KeptButton = state.KeptCast = state.KeptLandMs = 0;
     BotRotationDsl::Program const* const program = RotationProgramOf(player);
+    state.Decides.clear();
+    if (program && player->IsAlive())
+        state.Decides = ScopeOf(player, *program);
     if (!program || !player->IsAlive() || !player->IsInCombat())
     {
-        state.Decides.clear();
         state.Spell = 0;
         return;
     }
-    state.Decides = ScopeOf(player, *program);
     BotTimeline::ListPtr list;
     BotTimeline::View const view = sBotRotationMgr->TimelineViewOf(player, nullptr, &list);
     auto const projected = list ? std::find_if(list->Members.begin(), list->Members.end(), [&](BotTimeline::Member const& one) { return one.Guid == player->GetGUID(); })
         : std::vector<BotTimeline::Member>::const_iterator();
-    if (!list || !view.Present || projected == list->Members.end())
+    if (!list)
     {
-        // Nothing is known of what comes: the rows' own conditions decide.
+        // Without a timeline the rows' own conditions decide.
         state.Decides.clear();
+        state.Spell = 0;
+        return;
+    }
+    if (!view.Present || projected == list->Members.end())
+    {
+        PlanKept(player, Value::Outlook(), state, nowMs);
+        // Nothing comes: nothing goes out by a clock.
+        state.Open = healthPct <= Value::HALF_PCT || DiesWithout(player);
         state.Spell = 0;
         return;
     }
@@ -236,6 +315,7 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
         outlook.EndMs = std::max<uint32>(uint32(fightLeftSec * 1000.0f), outlook.HorizonMs);
     // A creature that walks at any other member strikes it unless the tank takes it: that is a danger, and no measure of the stretch.
     Value::Outlook const near = OutlookOf(controller, player, *list, *projected, nowMs - list->BuiltMs, !tank || !player->isMoving(), false);
+    PlanKept(player, near, state, nowMs);
     Value::Outlook const worst = OutlookOf(controller, player, *list, *projected, nowMs - list->BuiltMs, true, true);
     float const lossPct = Value::LossPct(outlook, 0, Value::WEIGHED_MS);
     if (lossPct > 0.0f && nowMs - state.SampledMs >= Value::SAMPLE_MS)
@@ -243,6 +323,8 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
         state.Track.Add(lossPct);
         state.SampledMs = nowMs;
     }
+
+    ReportForecast(player, *list, near, OutlookOf(controller, player, *list, *projected, nowMs - list->BuiltMs, false, false), state, nowMs);
 
     BotRotationMgr::HealProjection projection;
     sBotRotationMgr->ProjectedHealthPct(player, player, &projection, 0, false);
@@ -256,7 +338,7 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
     facts.Deadly = dies;
     facts.Covered = member.CoveredUntilMs && BotOrder::Diff(member.CoveredUntilMs, nowMs) > int64(Value::CHAIN_MS);
     facts.Endangered = Value::InDanger(facts, near);
-    state.Open = dies || facts.Endangered || Value::BlowAhead(facts, worst);
+    bool const blowAhead = Value::BlowAhead(facts, worst);
     // A member in danger presses for all that may reach it, at the rate it loses health now at least.
     if (facts.Endangered)
     {
@@ -287,6 +369,7 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
             ready.push_back(own);
         }
     }
+    state.Open = Value::Opens(facts, blowAhead);
     Value::Verdict verdict = Value::Verdict::NoneReady;
     std::optional<Value::Choice> const choice = Value::Choose(facts, outlook, options, state.Track, &verdict);
     uint32 const spell = choice ? ready[choice->Index].Spell : 0;
@@ -339,12 +422,40 @@ bool BotDefensiveOrders::Decides(Player const* bot, uint32 spell)
 {
     BotControllerRef const controller = BotControllerRef::OfObject(bot);
     MemberState const* const plan = controller ? PlanOf(*controller, bot) : nullptr;
-    return plan && std::find(plan->Decides.begin(), plan->Decides.end(), spell) != plan->Decides.end();
+    return plan && ((spell && plan->KeptButton == spell) || std::find(plan->Decides.begin(), plan->Decides.end(), spell) != plan->Decides.end());
 }
 
 bool BotDefensiveOrders::Holds(Player const* bot, uint32 spell)
 {
     BotControllerRef const controller = BotControllerRef::OfObject(bot);
     MemberState const* const plan = controller ? PlanOf(*controller, bot) : nullptr;
+    if (plan && spell && plan->KeptButton == spell)
+        return true;
     return plan && !plan->Open && plan->Spell != spell && std::find(plan->Decides.begin(), plan->Decides.end(), spell) != plan->Decides.end();
+}
+
+std::pair<uint32, uint32> BotDefensiveOrders::KeptCastOf(Player const* bot)
+{
+    BotControllerRef const controller = BotControllerRef::OfObject(bot);
+    MemberState const* const plan = controller ? PlanOf(*controller, bot) : nullptr;
+    return plan ? std::pair(plan->KeptCast, plan->KeptLandMs) : std::pair<uint32, uint32>();
+}
+
+void BotDefensiveOrders::NoteKept(Player const* bot)
+{
+    BotControllerRef const controller = BotControllerRef::OfObject(bot);
+    if (!controller)
+        return;
+    MemberState& state = controller->ResourceBoard().Worth.Members[bot->GetGUID()];
+    bool const up = state.KeptLandMs != 0;
+    state.KeptPct = up ? bot->GetHealthPct() : -1.0f;
+    state.KeptAt = up ? std::optional<Position>(bot->GetPosition()) : std::nullopt;
+    state.KeptCast = state.KeptLandMs = 0;
+}
+
+std::optional<Position> BotDefensiveOrders::KeptPlaceOf(Player const* bot)
+{
+    BotControllerRef const controller = BotControllerRef::OfObject(bot);
+    MemberState const* const plan = controller ? PlanOf(*controller, bot) : nullptr;
+    return plan ? plan->KeptAt : std::nullopt;
 }

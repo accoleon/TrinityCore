@@ -178,13 +178,23 @@ public:
     void OnEnemyHitAbsorbed(Unit const* attacker, Unit const* victim, SpellInfo const* spell, int32 damageType, uint64 absorbed) const;
     /// The learned per-cast average for one (entry, spell, difficulty): the total damage on one victim,
     /// the hits and the duration (ms) of one cast; false while no cast instance closed.
+    /// Who takes a swing: a creature's blow on one specialization is another's by armor, block and dodge, so each has a row of its own; the
+    /// role's row answers until that one holds enough.
+    struct SwingVictim
+    {
+        bool Tank = false;
+        uint32 Spec = 0;
+        static SwingVictim Of(Player const* player);
+        uint32 RoleKey() const { return Tank ? 1 : 0; }
+        uint32 SpecKey() const { return Spec > 1 ? Spec : RoleKey(); }
+    };
     /// One creature melee swing's outcome on a player (`Unit::AttackerStateUpdate`): landed = hit,
     /// crit, glancing, crushing, block; not landed = miss, dodge, parry, evade, immune. Counted per (creature
-    /// entry, difficulty, victim role tank | other), in memory.
+    /// entry, difficulty, victim), in memory.
     void OnEnemySwing(Unit const* attacker, Unit const* victim, int32 hitOutcome);
     /// The average landed swing for the key as the victim took it (`OnEnemyDamage`'s melee hits: after armor, block and crit,
     /// before the victim's passing damage taken auras and absorbs); false until 10 such hits.
-    bool LandedSwingDamage(uint32 entry, uint8 difficulty, bool victimTank, double factor, float& average) const;
+    bool LandedSwingDamage(uint32 entry, uint8 difficulty, SwingVictim victim, double factor, float& average) const;
     /// What a forecast scores: the member's own periodic damage (a Brewmaster's Stagger ticks), or the hits it takes
     /// (the health applied by every other damage).
     enum class Scored : uint8 { Own = 0, Hits = 1 };
@@ -197,7 +207,7 @@ public:
     /// creatures that turn away, die, are stopped or do not arrive.
     bool ForecastScale(ObjectGuid guid, Scored kind, float& scale) const;
     /// The learned share of swings that land for the key; 1.0 until >= 10 swings were seen.
-    float LandedShare(uint32 entry, uint8 difficulty, bool victimTank) const;
+    float LandedShare(uint32 entry, uint8 difficulty, SwingVictim victim) const;
     bool LearnedCast(uint32 entry, uint32 spellId, uint8 difficulty, double factor, float& total, float& hits, float& durationMs,
         uint32& casts) const;
     /// The spell a tick of the periodic dummy aura \a aura strikes its bearer with: its script casts it, so no data names it. Known
@@ -353,7 +363,10 @@ private:
         uint32 DamageHits = 0;
         double Damage = 0.0;            // at a damage factor of 1, before the victim's passing damage taken auras
     };
-    std::map<std::tuple<uint32, uint8, bool>, SwingRow> _swings;   // under _swingLock
+    void NoteSwingDamage(Unit const* attacker, Unit const* victim, double damage) const;
+    /// The row of \a victim's specialization that holds enough of \a count, else its role's; null with neither. Under _swingLock.
+    SwingRow const* SwingRowOf(uint32 entry, uint8 difficulty, SwingVictim victim, uint32 SwingRow::* count) const;
+    mutable std::map<std::tuple<uint32, uint8, uint32>, SwingRow> _swings;     // by `SwingVictim` key; under _swingLock
     std::map<LearnedKey, LearnedRow> _learned;
     void NoteDummyTick(Unit const* attacker, Unit const* victim, SpellInfo const* hit);
     std::unordered_map<uint32, uint32> _dummyTicks;                // aura -> the spell its ticks strike with; under _learnedLock

@@ -19,6 +19,7 @@
 #include "AreaTrigger.h"
 #include "AreaTriggerDataStore.h"
 #include "AreaTriggerTemplate.h"
+#include "BotAI.h"
 #include "BotEventLog.h"
 #include "BotHealerReach.h"
 #include "BotLfgMgr.h"
@@ -891,6 +892,30 @@ bool BotHazard::GetCarriedArea(Player* bot, CarriedArea& carried)
     return false;
 }
 
+std::vector<BotHazard::CarriedArea> BotHazard::CarriedAurasOf(Player const* bot)
+{
+    std::vector<CarriedArea> out;
+    for (auto const& [spellId, row] : g_auraAreas)
+        if (Aura const* const aura = row.Centre == SpellAreaCentre::Bearer && row.AreaSpellId ? bot->GetAura(spellId) : nullptr; aura && aura->GetDuration() >= 0)
+        {
+            CarriedArea carried;
+            Unit const* const caster = aura->GetCaster();
+            carried.Row = &row;
+            carried.AuraCastId = aura->GetCastId();
+            carried.Caster = aura->GetCasterGUID();
+            carried.Radius = row.CountedRadius(std::max(row.AreaYd, GetAreaSpellRadius(row.AreaSpellId, caster ? static_cast<WorldObject const*>(caster) : bot)));
+            carried.RemainingMs = aura->GetDuration();
+            for (AuraEffect const* const effect : aura->GetAuraEffects())
+                if (effect && effect->GetPeriod() > 0 && (effect->GetAuraType() == SPELL_AURA_PERIODIC_DUMMY || effect->GetAuraType() == SPELL_AURA_PERIODIC_TRIGGER_SPELL))
+                {
+                    carried.PeriodMs = uint32(effect->GetPeriod());
+                    carried.NextMs = uint32(std::max(effect->GetPeriod() - effect->GetPeriodicTimer(), 0));
+                }
+            out.push_back(carried);
+        }
+    return out;
+}
+
 bool BotHazard::IsCarriedSpotSafe(CarriedQuery const& query, float x, float y)
 {
     if (!IsEscapeSpotSafe(query.Base, x, y))
@@ -1015,6 +1040,7 @@ namespace
         uint32 Spot = 0;
         bool FromCentre = false;        // Hazard::FromCentre
         ObjectGuid Exempt;              // a pending impact's own target: no hazard for it
+        bool Carried = false;           // the circle a member brings to its spot: none for the tank and for members that carry one themselves
         int64 LandsAtMs = 0;            // a pending impact: when it lands
         int64 StrikesAtMs = 0;          // Hazard::StrikesAtMs
         int64 CastEndsAtMs = 0;         // Hazard::CastEndsAtMs
@@ -1429,6 +1455,41 @@ namespace
                 scan.Creatures.push_back(hazard);
             }
         }
+
+        // 6) The circles members carry to spots of their own, where they drop them: no other member stands there as they land. A bearer whose circle
+        // the place lane plans walks out of the others itself.
+        if (Player const* const player = reference ? reference->ToPlayer() : nullptr; player && player->GetGroup() && player->GetMap()->IsDungeon())
+            for (GroupReference const& member : player->GetGroup()->GetMembers())
+            {
+                Player const* const bearer = member.GetSource();
+                if (!bearer || !bearer->IsAlive() || !bearer->IsInMap(player))
+                    continue;
+                float x = 0.0f, y = 0.0f;
+                BotAI const* const ai = dynamic_cast<BotAI const*>(bearer->GetAI());
+                if (!ai || !ai->GetCarriedSpot(x, y))
+                    continue;
+                for (BotHazard::CarriedArea const& area : BotHazard::CarriedAurasOf(bearer))
+                {
+                    Creature* const caster = area.Row->GatherEntry || area.Row->DropEdge ? ObjectAccessor::GetCreature(*player, area.Caster) : nullptr;
+                    if (!caster || centre->GetExactDist2d(x, y) > range + area.Radius)
+                        continue;
+                    SharedCreatureHazard hazard{ caster, area.Radius, area.Row->AreaSpellId, area.Row->AreaSpellId };
+                    hazard.HasPoint = true;
+                    hazard.X = x;
+                    hazard.Y = y;
+                    hazard.Spot = uint32(bearer->GetGUID().GetCounter());
+                    hazard.Exempt = bearer->GetGUID();
+                    hazard.Carried = true;
+                    hazard.LandsAtMs = hazard.StrikesAtMs = int64(GameTime::GetGameTimeMS()) + area.RemainingMs;
+                    scan.Creatures.push_back(hazard);
+                }
+            }
+    }
+
+    /// Whether \a bot keeps its place beside another's carried circle: it has a circle and a spot of its own, or the pack follows it.
+    bool StaysWithCarried(Player* bot)
+    {
+        return !BotHazard::CarriedAurasOf(bot).empty() || (sBotLfgMgr->IsPartyTank(bot) && !bot->getAttackers().empty());
     }
 
     /// The per-bot half: what the shared scan means for this bot, plus the ground auras on it.
@@ -1518,7 +1579,7 @@ namespace
 
         for (SharedCreatureHazard const& creature : scan.Creatures)
             if ((creature.HasPoint ? nearPoint(creature.X, creature.Y) : near(creature.Source)) && !creature.Source->IsFriendlyTo(bot)
-                && creature.Exempt != bot->GetGUID() && !BotHazard::PlayerSideCannotHurt(creature.Source, bot, nullptr))
+                && creature.Exempt != bot->GetGUID() && !(creature.Carried && StaysWithCarried(bot)) && !BotHazard::PlayerSideCannotHurt(creature.Source, bot, nullptr))
             {
                 BotHazard::Hazard hazard{ creature.Source, creature.Radius, false, 0.0f, 0.0f, creature.SpellId };
                 hazard.TriggerSpellId = creature.TriggerSpellId;

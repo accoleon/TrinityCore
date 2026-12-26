@@ -370,7 +370,7 @@ void BotAfterTankOrders::Act(Player* bot)
     auto const cast = [&](uint32 spell, char const* what)
     {
         SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE);
-        if (!info || bot->GetSpellHistory()->HasGlobalCooldown(info))
+        if (!info || BotAI::GlobalCooldownBars(bot, info))
             return;
         SpellCastResult result;
         {

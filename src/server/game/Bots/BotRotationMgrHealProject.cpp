@@ -471,7 +471,8 @@ namespace BotRotationDetail
                             centreUnit = caster;
                         else if (smartTarget == PT_CAST_BAR)
                         {
-                            if (effect.TargetA.GetReferenceType() == TARGET_REFERENCE_TYPE_TARGET)
+                            // A predicted cast at a unit lands where that stands, whatever names its destination.
+                            if (effect.TargetA.GetReferenceType() == TARGET_REFERENCE_TYPE_TARGET || effect.TargetA.GetReferenceType() == TARGET_REFERENCE_TYPE_DEST)
                                 centreUnit = unitTarget.IsEmpty() ? nullptr : ObjectAccessor::GetUnit(*caster, unitTarget);
                         }
                         else if (smartTarget == PT_VICTIM)
@@ -494,18 +495,22 @@ namespace BotRotationDetail
                     if (!BotHealProjectMath::InCone(DegToRad(info->ConeAngle), caster->GetAbsoluteAngle(member) - ConeMiddle(caster, smartTarget, unitTarget)))
                         continue;
                 }
-                float const distance = centre ? member->GetExactDist(centre) : member->GetExactDist(centreUnit);
-                if (distance <= radius)
+                // The area reaches the edge of a unit (`WorldObjectSpellAreaTargetCheck`).
+                auto const inside = [&](Unit const* unit)
+                {
+                    return BotHealProjectMath::InCircle(centre ? unit->GetExactDist2d(centre) : unit->GetExactDist2d(centreUnit), radius, unit->GetCombatReach());
+                };
+                if (inside(member))
                 {
                     if (info->HasAttribute(SPELL_ATTR0_CU_SHARE_DAMAGE))
                     {
-                        uint32 inside = 0;
+                        uint32 sharers = 0;
                         auto const count = [&](Unit const* unit)
                         {
                             if (!unit || !unit->IsAlive() || unit->GetMap() != caster->GetMap())
                                 return;
-                            if ((centre ? unit->GetExactDist(centre) : unit->GetExactDist(centreUnit)) <= radius)
-                                ++inside;
+                            if (inside(unit))
+                                ++sharers;
                         };
                         if (group)
                         {
@@ -514,7 +519,7 @@ namespace BotRotationDetail
                         }
                         else
                             count(member);
-                        damageSplit = splitOver = std::max<uint32>(1, inside);
+                        damageSplit = splitOver = std::max<uint32>(1, sharers);
                     }
                     return 1.0f;
                 }
@@ -1096,6 +1101,7 @@ namespace
             if (!entry.InRange)
                 return 0.0f;
             uint32 const next = shift(entry.DueMs);
+            windowMs = entry.SwingWindowMs(ageMs, windowMs);
             if (next > windowMs)
                 return 0.0f;
             uint32 const swings = 1 + (windowMs - next) / std::max<uint32>(1, entry.IntervalMs);
@@ -1717,22 +1723,23 @@ float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealPr
                 if (target.Member != member->GetGUID())
                     continue;
                 uint32 const speed = std::max<uint32>(1, entry.IntervalMs);
+                uint32 const swingsMs = entry.SwingWindowMs(age, lookAheadMs);
                 if (!entry.InRange)
                 {
                     if (entry.ArriveMs == BotHealProjectMath::NEVER_MS)
                         continue;
                     uint32 const arrive = entry.ArriveMs > age ? entry.ArriveMs - age : 0;
-                    float const count = BotHealProjectMath::SwingsWithin(lookAheadMs, arrive, speed, true);
-                    if (arrive <= lookAheadMs)
+                    float const count = BotHealProjectMath::SwingsWithin(swingsMs, arrive, speed, true);
+                    if (arrive <= swingsMs)
                         ++arriving;
                     arrivingSwings += count;
                     arrivingPct += count * target.HitUnreduced * target.Taken.Mean(arrive + age, speed, count) * 100.0f / maxHealth;
                     continue;
                 }
                 uint32 const timer = entry.DueMs > age ? entry.DueMs - age : 0;
-                if (timer > lookAheadMs)
+                if (timer > swingsMs)
                     continue;
-                float const count = BotHealProjectMath::SwingsWithin(lookAheadMs, timer, speed, false);
+                float const count = BotHealProjectMath::SwingsWithin(swingsMs, timer, speed, false);
                 swings += count;
                 swingPct += count * target.HitUnreduced * target.Taken.Mean(timer + age, speed, count) * 100.0f / maxHealth;
             }

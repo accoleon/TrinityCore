@@ -401,6 +401,8 @@ SpellInfo const* BotRotationMgr::NextRotationHeal(Player* bot, BotRotationDsl::P
         // asked first and refused whatever \a gcdBeforeMs says.
         if (!bot->GetSpellHistory()->IsReady(spellInfo))
             continue;
+        if (BotAI::ShellHoldsCast(bot, spellInfo))
+            continue;
         if (bot->GetSpellHistory()->HasGlobalCooldown(spellInfo))
         {
             uint32 const gcdLeftMs = uint32(bot->GetSpellHistory()->GetRemainingGlobalCooldown(spellInfo).count());

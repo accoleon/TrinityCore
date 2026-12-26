@@ -177,6 +177,37 @@ namespace BotHealProjectMath
     }
 
     /// The same for a circle \a radius wide, \a distance from its centre: straight out.
+    /// Whether a unit \a distance from the centre of a circle of \a radius is hit: the circle reaches the edge of its body.
+    inline bool InCircle(float distance, float radius, float combatReach) { return distance <= radius + combatReach; }
+
+    /// When an aura with \a remainingMs left lands its area, up to \a horizonMs: at each tick from \a nextMs on, or without a period as it ends.
+    inline std::vector<uint32> LandingsWithin(uint32 remainingMs, uint32 periodMs, uint32 nextMs, uint32 horizonMs)
+    {
+        std::vector<uint32> out;
+        if (!periodMs && remainingMs <= horizonMs)
+            out.push_back(remainingMs);
+        for (uint32 at = nextMs; periodMs && at <= std::min(remainingMs, horizonMs); at += periodMs)
+            out.push_back(at);
+        return out;
+    }
+
+    /// When a creature with \a health left that lost \a drained over the last \a coveredMs is dead, in ms; never while too little is known.
+    inline uint32 LifetimeMs(float health, float drained, uint32 coveredMs)
+    {
+        constexpr uint32 LEAST_COVERED_MS = 1500;
+        if (coveredMs < LEAST_COVERED_MS || drained <= 0.0f)
+            return UINT32_MAX;
+        double const ms = double(health) / double(drained) * double(coveredMs);
+        return ms >= double(NEVER_MS) ? UINT32_MAX : uint32(ms);
+    }
+
+    /// The time between two swings of a creature that strikes every \a mainMs and, with a second weapon, every \a offMs (0: none).
+    inline uint32 SwingEveryMs(uint32 mainMs, uint32 offMs)
+    {
+        mainMs = std::max<uint32>(1, mainMs);
+        return offMs ? std::max<uint32>(1, uint32(uint64(mainMs) * offMs / (uint64(mainMs) + offMs))) : mainMs;
+    }
+
     inline uint32 CircleLeaveMs(float distance, float radius, float speed)
     {
         return distance > radius || speed <= 0.0f ? 0 : LEAVE_REACTION_MS + uint32((radius - distance + LEAVE_CLEAR_YD) / speed * 1000.0f);

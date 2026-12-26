@@ -176,3 +176,60 @@ TEST_CASE("Defensive value: a member in danger presses without the bar, and the 
     CHECK(LossPct(WithFelt(Outlook(), 30.0f), 0, 8000) == Catch::Approx(80.0f));
     CHECK(LossPct(WithFelt(Pack(12.0f), 30.0f), 0, 8000) == Catch::Approx(96.0f));
 }
+
+TEST_CASE("Defensive value: a stream ends with its creature", "[botdefensivevalue]")
+{
+    Outlook outlook;
+    outlook.HorizonMs = 6000;
+    outlook.Streams = { { 0, 10.0f, 1, true, false }, { 0, 10.0f, 1, true, false, 7000 }, { 0, 10.0f, 1, true, false, 4000 } };
+    CHECK(LossPct(outlook, 0, 8000) == Catch::Approx(30.0f));
+}
+
+TEST_CASE("Defensive value: under one that stands the next is kept until half health", "[botdefensivevalue]")
+{
+    CHECK(Opens({ .HealthPct = 90.0f, .Endangered = true }, false));
+    CHECK_FALSE(Opens({ .HealthPct = 90.0f, .Endangered = true, .Covered = true }, true));
+    CHECK(Opens({ .HealthPct = 50.0f, .Endangered = true, .Covered = true }, false));
+    CHECK(Opens({ .HealthPct = 90.0f, .Deadly = true, .Covered = true }, false));
+    CHECK(Opens({ .HealthPct = 100.0f }, true));
+    CHECK_FALSE(Opens({ .HealthPct = 100.0f }, false));
+}
+
+TEST_CASE("Defensive value: a kept health goes up right before a heavy blow and is taken back after it", "[botdefensivevalue]")
+{
+    // The blow, and the damage that ticks on after it.
+    auto const blowIn = [](uint32 ms)
+    {
+        Outlook out;
+        out.Hits.push_back({ ms, 75.0f, 1, false, true });
+        for (uint32 at = ms + 1000; at < out.HorizonMs; at += 1000)
+            out.Hits.push_back({ at, 13.0f, 1, false, false });
+        return out;
+    };
+    CHECK_FALSE(KeepsHealth(100.0f, blowIn(RETURN_LEAD_MS + 1)).has_value());
+    CHECK(KeepsHealth(100.0f, blowIn(1000)) == std::optional<uint32>(1000));
+    CHECK_FALSE(KeepsHealth(60.0f, blowIn(1000)).has_value());
+    // Ticks and swings alone are none.
+    Outlook ticks;
+    for (uint32 at = 100; at < ticks.HorizonMs; at += 200)
+        ticks.Hits.push_back({ at, 15.0f, 1, false, false });
+    CHECK_FALSE(KeepsHealth(100.0f, ticks).has_value());
+    Outlook swing;
+    swing.Hits.push_back({ 500, 60.0f, 1, true, false });
+    CHECK_FALSE(KeepsHealth(100.0f, swing).has_value());
+    // Two heavy hits that land together are one blow.
+    Outlook pair;
+    pair.Hits = { { 900, 25.0f, 1, false, true }, { 600, 25.0f, 1, false, true } };
+    CHECK(KeepsHealth(100.0f, pair) == std::optional<uint32>(600));
+
+    // Before the blow lands there is nothing to take back, after it the ticks do not delay it.
+    CHECK_FALSE(TakesHealthBack(97.0f, 100.0f, blowIn(400)));
+    CHECK(TakesHealthBack(25.0f, 100.0f, ticks));
+    // Another blow that the member outlives is waited for, one that kills it is not.
+    Outlook next;
+    next.Hits.push_back({ 600, 40.0f, 1, false, true });
+    CHECK_FALSE(TakesHealthBack(60.0f, 100.0f, next));
+    CHECK(TakesHealthBack(40.0f, 100.0f, next));
+    // Little lost, nothing taken back.
+    CHECK_FALSE(TakesHealthBack(90.0f, 100.0f, Outlook()));
+}

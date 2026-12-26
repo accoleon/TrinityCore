@@ -932,6 +932,12 @@ private:
     /// into the circle (the marked member holds still) and marks it fired once it stands there. No value when the
     /// controller does not plan the bot's party.
     Optional<bool> ExecuteSoakOrder();
+public:
+    /// Whether a cast of \a info by \a bot would still hold it when its soak order's immunity has to go out.
+    static bool ShellHoldsCast(Player const* bot, SpellInfo const* info);
+    /// Whether \a bot cannot cast \a info for the global cooldown now: one that runs, or one kept free for its soak order's immunity.
+    static bool GlobalCooldownBars(Player const* bot, SpellInfo const* info);
+private:
     /// Walks the bot to within the soak circle round \a centre (a yard and a half off it, on the bot's side), at most
     /// every half second; stops it once it stands within \a keepYd.
     /// \a startYd (0: \a keepYd): a bot not walking in already stays while it is this near.
@@ -1554,7 +1560,11 @@ private:
     ObjectGuid _encounterSoakCaster;
     ObjectGuid _encounterSoakMarked;
     uint32 _encounterSoakMoveMs = 0;
-    uint32 _soakShellMs = 0;            // the last cast of a side soak's immunity
+    uint32 _soakShellMs = 0;            // the last refused cast of a side soak's immunity
+    /// The immunity a soak order waits for (0: none), when it goes out, and when that was last read (getMSTime).
+    uint32 _shellDue = 0;
+    uint32 _shellDueMs = 0;
+    uint32 _shellReadMs = 0;
     uint32 _encounterSoakWalkLogMs = 0;             // the last `soak` row of a walk through ground areas
     bool _encounterSoakWalking = false;
     /// The circle for the whole party the bot stands in (`ExecuteSoakOrder`): what it steps out of there keeps it inside.

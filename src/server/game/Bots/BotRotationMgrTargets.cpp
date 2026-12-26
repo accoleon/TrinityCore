@@ -128,7 +128,7 @@ float BotRotationMgr::BlowOf(Unit* mob, Player* on, float& reachYd)
     {
         float landed = 0.0f;
         if (creature && sBotHealPredict->LandedSwingDamage(creature->GetEntry(), uint8(creature->GetMap()->GetDifficultyID()),
-            sBotLfgMgr->IsPartyTank(on), ChallengeModeRun::GetDamageFactor(creature), landed))
+            BotHealPredict::SwingVictim::Of(on), ChallengeModeRun::GetDamageFactor(creature), landed))
             return landed;
         return UnreducedSwingDamage(mob, on);
     }

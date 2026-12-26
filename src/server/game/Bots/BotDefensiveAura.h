@@ -51,6 +51,26 @@ namespace BotDefensiveAura
         }
     }
 
+    /// A defensive that keeps its caster's health and place while its aura stands: the button, the aura, and the spell the button is then, which
+    /// ends the aura and gives both back.
+    struct HealthReturn
+    {
+        uint32 Button = 0;
+        uint32 Aura = 0;
+        uint32 Back = 0;
+    };
+    inline constexpr HealthReturn HEALTH_RETURNS[] =
+    {
+        { 342245, 342246, 342247 }      // Alter Time
+    };
+    inline constexpr bool ReturnsHealth(uint32 spell)
+    {
+        for (HealthReturn const& one : HEALTH_RETURNS)
+            if (one.Button == spell)
+                return true;
+        return false;
+    }
+
     /// The aura that gives its caster more health beside a defensive that takes nothing off a hit, and the talent it comes with.
     struct HealthAura
     {

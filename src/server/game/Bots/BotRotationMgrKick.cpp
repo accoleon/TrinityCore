@@ -3010,7 +3010,7 @@ bool BotRotationMgr::ExecuteStopOrder(Player* bot, uint32 nowMs)
     if (bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL))
         bot->InterruptSpell(CURRENT_CHANNELED_SPELL, true);
     // The rotation starts nothing meanwhile (`StopHoldsRotation`).
-    if (bot->GetSpellHistory()->HasGlobalCooldown(info))
+    if (BotAI::GlobalCooldownBars(bot, info))
         return true;
     if (atTarget)
     {
@@ -3134,7 +3134,7 @@ bool BotRotationMgr::PressPurge(Player* bot, uint32 /*nowMs*/)
             continue;
         SpellInfo const* const info = sSpellMgr->GetSpellInfo(spellId, bot->GetMap()->GetDifficultyID());
         if (!info || info->IsPassive() || info->CalcCastTime() > 0 || !DispelsEnemyMagic(info) || !bot->GetSpellHistory()->IsReady(info)
-            || bot->GetSpellHistory()->HasGlobalCooldown(info))
+            || BotAI::GlobalCooldownBars(bot, info))
             continue;
         for (Bearer const& bearer : bearers)
         {

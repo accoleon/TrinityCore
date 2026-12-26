@@ -86,6 +86,51 @@ namespace
 
     // ---- The party enemy ability timeline's builder and readers ----------------------------
 
+    /// The circle a member carries, at the spot it brings it to when it gets there in time, else where it stands.
+    struct CarriedCircle
+    {
+        ObjectGuid Bearer;
+        uint32 SpellId = 0;
+        float X = 0.0f;
+        float Y = 0.0f;
+        float Radius = 0.0f;
+
+        static CarriedCircle Of(Player const* bearer, BotHazard::CarriedArea const& area, uint32 spellId)
+        {
+            CarriedCircle circle{ bearer->GetGUID(), spellId, bearer->GetPositionX(), bearer->GetPositionY(), area.Radius };
+            float x = 0.0f, y = 0.0f;
+            if (BotAI const* const ai = dynamic_cast<BotAI const*>(bearer->GetAI()); ai && ai->GetCarriedSpot(x, y)
+                && bearer->GetExactDist2d(x, y) <= bearer->GetSpeed(MOVE_RUN) * float(std::max(area.RemainingMs, 0)) / 1000.0f + BotHazard::SPOT_ARRIVED_YD)
+            {
+                circle.X = x;
+                circle.Y = y;
+            }
+            return circle;
+        }
+        bool Hits(Unit const* member) const
+        {
+            return member->GetGUID() == Bearer || BotHealProjectMath::InCircle(member->GetExactDist2d(X, Y), Radius, member->GetCombatReach());
+        }
+    };
+
+    /// The time between two swings of \a enemy as its attack timers run: slowed or hastened, a second weapon's swings among them.
+    uint32 SwingIntervalMs(Unit const* enemy)
+    {
+        auto const every = [enemy](WeaponAttackType type)
+        {
+            uint32 const ms = enemy->m_unitData->AttackRoundBaseTime[type];
+            return ms ? ms : enemy->GetBaseAttackTime(type);
+        };
+        return BotHealProjectMath::SwingEveryMs(every(BASE_ATTACK), enemy->haveOffhandWeapon() ? every(OFF_ATTACK) : 0);
+    }
+
+    /// When \a enemy is dead at the rate it loses health now.
+    uint32 DiesInMs(Unit const* enemy)
+    {
+        BotHealPredict::Window const window = sBotHealPredict->Read(enemy->GetGUID());
+        return BotHealProjectMath::LifetimeMs(float(enemy->GetHealth()), float(window.Damage - std::min(window.Damage, window.FirstDamage)), window.CoveredMs);
+    }
+
     bool IsPeriodicDamageEffect(SpellEffectInfo const& effect)
     {
         return effect.IsAura() && (effect.ApplyAuraName == SPELL_AURA_PERIODIC_DAMAGE || effect.ApplyAuraName == SPELL_AURA_PERIODIC_LEECH);
@@ -600,7 +645,7 @@ namespace
         // the cast's whole damage with its periodic ticks and triggered hits.
         auto const fillTargets = [&](TL::Entry& entry, Unit* enemy, SpellInfo const* info, Spell* spell, uint32 landMs,
             int32 smartTarget, float maxDist, uint32 chance, uint32 channelRemainingMs, ObjectGuid unitTarget = ObjectGuid::Empty,
-            float damageShare = 1.0f, uint32 randomTargets = 1)
+            float damageShare = 1.0f, uint32 randomTargets = 1, CarriedCircle const* carried = nullptr)
         {
             bool const castTime = info->CalcCastTime() > 0;
             bool hasHit = false;
@@ -638,7 +683,7 @@ namespace
             for (Player* const member : members)
             {
                 uint32 splitOver = 1, damageSplit = 1;
-                float const share = IncomingShare(enemy, info, member, group,
+                float const share = carried && !info->HasAttribute(SPELL_ATTR0_CU_SHARE_DAMAGE) ? carried->Hits(member) ? 1.0f : 0.0f : IncomingShare(enemy, info, member, group,
                     spell ? spell->m_targets.GetUnitTargetGUID() : unitTarget,
                     spell && spell->m_targets.HasDst() ? spell->m_targets.GetDstPos() : nullptr, smartTarget, maxDist, splitOver, damageSplit,
                     randomTargets);
@@ -816,11 +861,31 @@ namespace
                     list->Entries.push_back(std::move(entry));
             }
 
-            // (c) The casts the enemy's scripts will start.
+            // (c) The casts the enemy's scripts will start, and the circles of its auras on the members: each lands round its bearer as the aura ends.
             if (predict)
             {
                 std::vector<PredictedCast> predicted;
                 CollectPredictedCasts(enemy, horizonMs, predicted);
+                std::vector<CarriedCircle> circles;
+                for (Player* const bearer : members)
+                    for (BotHazard::CarriedArea const& area : BotHazard::CarriedAurasOf(bearer))
+                        if (area.Caster == enemy->GetGUID())
+                            if (SpellInfo const* const hit = sSpellMgr->GetSpellInfo(area.Row->AreaSpellId, map->GetDifficultyID()))
+                            {
+                                circles.push_back(CarriedCircle::Of(bearer, area, hit->Id));
+                                if (std::any_of(predicted.begin(), predicted.end(), [&](PredictedCast const& p) { return p.Unit == bearer->GetGUID() && p.Info->Id == hit->Id; }))
+                                    continue;
+                                for (uint32 const landMs : BotHealProjectMath::LandingsWithin(uint32(area.RemainingMs), area.PeriodMs, area.NextMs, horizonMs))
+                                {
+                                    PredictedCast cast;
+                                    cast.Target = PT_CAST_BAR;
+                                    cast.Info = hit;
+                                    cast.DueMs = cast.LandMs = landMs;
+                                    cast.Source = "carried";
+                                    cast.Unit = bearer->GetGUID();
+                                    predicted.push_back(cast);
+                                }
+                            }
                 for (PredictedCast const& p : predicted)
                 {
                     TL::Entry entry;
@@ -839,7 +904,11 @@ namespace
                     entry.Chance = p.Chance;
                     entry.DueMs = p.DueMs;
                     entry.LandMs = p.LandMs;
-                    fillTargets(entry, enemy, p.Info, nullptr, p.LandMs, p.Target, p.MaxDist, p.Chance, 0, p.Unit, p.DamageShare, p.Targets);
+                    auto const circle = std::find_if(circles.begin(), circles.end(), [&](CarriedCircle const& one) { return one.Bearer == p.Unit && one.SpellId == p.Info->Id; });
+                    if (circle != circles.end())
+                        entry.Bearer = circle->Bearer;
+                    fillTargets(entry, enemy, p.Info, nullptr, p.LandMs, p.Target, p.MaxDist, p.Chance, 0, p.Unit, p.DamageShare, p.Targets,
+                        circle != circles.end() ? &*circle : nullptr);
                     list->Entries.push_back(std::move(entry));
                 }
             }
@@ -863,7 +932,8 @@ namespace
                 entry.Source = "melee";
                 entry.DueMs = swingDelayMs;
                 entry.LandMs = entry.DueMs;
-                entry.IntervalMs = std::max<uint32>(1, enemy->GetBaseAttackTime(BASE_ATTACK));
+                entry.IntervalMs = SwingIntervalMs(enemy);
+                entry.EndMs = DiesInMs(enemy);
                 entry.InRange = enemy->HasUnitState(UNIT_STATE_MELEE_ATTACKING) && enemy->IsWithinMeleeRange(victimMember);
                 // Out of reach (walking in, or chasing a tank that brings a chained gather to its stand): when it arrives.
                 // A creature chasing out of reach arrives after its walk and anything holding it (a cast, a stun, a root);
@@ -899,15 +969,15 @@ namespace
                     target.HitUnreduced = total;
                     target.LearnedCast = true;
                 }
-                // A landed swing on this victim role (a tank's armor and block taken from it, before absorbs) once ten
-                // landed, and every swing is not a landed hit: the learned share of landed swings for this creature and victim role.
+                // A landed swing on this victim (its armor and block taken from it, before absorbs) once ten landed, and every swing
+                // is not a landed hit: the learned share of landed swings for this creature and victim.
                 if (enemy->IsCreature())
                 {
-                    bool const tank = sBotLfgMgr->IsPartyTank(victimMember);
+                    BotHealPredict::SwingVictim const of = BotHealPredict::SwingVictim::Of(victimMember);
                     float landed = 0.0f;
-                    if (sBotHealPredict->LandedSwingDamage(enemy->GetEntry(), difficulty, tank, damageFactor, landed))
+                    if (sBotHealPredict->LandedSwingDamage(enemy->GetEntry(), difficulty, of, damageFactor, landed))
                         target.HitUnreduced = landed;
-                    target.HitUnreduced *= sBotHealPredict->LandedShare(enemy->GetEntry(), difficulty, tank);
+                    target.HitUnreduced *= sBotHealPredict->LandedShare(enemy->GetEntry(), difficulty, of);
                 }
                 target.TotalUnreduced = target.HitUnreduced;
                 target.SumHits();
@@ -987,7 +1057,7 @@ namespace
                     {
                         if (!entry.InRange || target.HitDamage <= 0.0f)
                             continue;
-                        for (uint32 at = entry.DueMs; at <= survivalMs; at += std::max<uint32>(1, entry.IntervalMs))
+                        for (uint32 at = entry.DueMs; at <= survivalMs && at < entry.EndMs; at += std::max<uint32>(1, entry.IntervalMs))
                             events.push_back({ at, 0, target.HitUnreduced * target.Taken.At(at), int32(i), t });
                     }
                     else if (!periodicCounting)

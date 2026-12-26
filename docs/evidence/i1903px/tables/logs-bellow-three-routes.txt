@@ -1,0 +1,135 @@
+=== LOG 23320902 boss 232-431 waves [321.8, 363.0, 401.9]
+-- 321.8 (89 s in)
+  Warrior-Arms         hp 100 abs  36 hits 26+35a           low  70 end 100 taken {'Hearty Bellow': 182, 'Rune of Void-T': 1}
+       -5.3:Execute -4.3:Heroic Strike -3.3:Mortal Strike -2.3:Cleave -1.2:Overpower -1.0:Defensive Stance -0.3:Overpower 0.6:Charge 1.0:Mortal Strike 2.1:Execute 2.9:Battle Stance 3.3:Heroic Strike 4.4:Execute 5.6:Mortal Strike 6.7:Execute 7.9:Overpower 9.0:Overpower 10.2:Mortal Strike
+  Mage-Arcane          hp 100 abs  38 hits 36+44a           low  57 end  70 taken {'Hearty Bellow': 223, 'Refraction': 17, 'Toxic Spores': 8, 'Seriously Shar': 2}
+       -4.4:Arcane Orb -3.2:Arcane Barrage -1.5:Alter Time -1.0:Arcane Missiles 0.8:Alter Time 2.2:Arcane Blast 2.2:Arcane Barrage 3.3:Arcane Explosion 4.5:Arcane Explosion 5.6:Arcane Missiles 8.5:Arcane Blast 8.5:Mirror Image 9.6:Prismatic Barrier
+  Rogue-Subtlety       hp  97 abs  20 hits 15+23a           low  81 end  91 taken {'Hearty Bellow': 129, 'Toxic Spores': 26}
+       -5.3:Evasion -4.4:Backstab -3.3:Backstab -1.8:Backstab -0.8:Feint 0.6:Shadowstep 1.9:Goremaw's Bite 2.7:Voracious Heart of Ula'tek 2.7:Shadow Blades 2.7:Shadow Dance 2.9:Secret Technique 3.4:Secret Technique 3.5:Secret Technique 3.9:Shadowstrike 4.9:Eviscerate 5.9:Eviscerate 6.9:Shadowstrike 7.9:Eviscerate 8.9:Eviscerate 9.9:Shadowstrike 10.9:Coup de Grace
+  Priest-Holy          hp 100 abs  38 hits 33+33a           low  67 end  80 taken {'Hearty Bellow': 185}
+       -5.1:Benediction>Rogue-Sub -2.8:Benediction -2.8:Fade -0.6:Flash Heal 0.4:Holy Word: Serenity>Warrior-A 1.7:Benediction 2.8:Prayer of Mending>Mage-Arca 5.2:Benediction>Rogue-Sub 6.5:Holy Fire 7.9:Flash Heal>Mage-Arca 7.9:Prayer of Mending>Warrior-A 9.2:Holy Word: Serenity>Druid-Gua 10.5:Angelic Feather
+  Druid-Guardian       hp  91 abs  23 hits 8+9a             low  45 end 100 taken {'Melee': 63, 'Hearty Bellow': 54}
+       -5.9:Mangle -5.2:Ironfur -4.8:Thrash -3.6:Mangle -3.5:Ironfur -2.5:Moonfire -1.4:Mangle -1.1:Ironfur -0.3:Lunar Beam 0.9:Wild Charge 1.4:Thrash 2.5:Ironfur 2.9:Moonfire 3.4:Ironfur 4.0:Mangle 5.6:Ironfur 6.1:Thrash 7.5:Cat Form 8.6:Bear Form 9.6:Frenzied Regeneration 10.7:Mangle 10.7:Ironfur
+-- 363.0 (131 s in)
+  Warrior-Arms         hp 100 abs   0 hits 54+10a           low  46 end  87 taken {'Hearty Bellow': 185, 'Rune of Void-T': 1}
+       -5.8:Execute -4.6:Mortal Strike -3.4:Execute -2.2:Execute -1.7:Defensive Stance -1.0:Overpower 0.2:Heroic Strike 0.6:Charge 1.5:Mortal Strike 2.5:Blood Fury 2.5:Avatar 2.8:Colossus Smash 3.4:Battle Stance 3.7:Potion of Recklessness 4.0:Execute 5.2:Bladestorm 5.7:Mortal Strike 6.8:Mortal Strike 9.0:Mortal Strike 10.1:Mortal Strike 10.5:Execute
+  Mage-Arcane          hp 100 abs   0 hits 71+8a            low  29 end  94 taken {'Hearty Bellow': 222, 'Refraction': 12}
+       -4.1:Prismatic Bolt -4.1:Arcane Barrage -3.0:Arcane Missiles -1.0:Arcane Orb 0.1:Prismatic Barrier 1.0:Arcane Barrage 2.2:Arcane Missiles 5.2:Arcane Blast 5.2:Arcane Barrage 6.4:Arcane Missiles 8.2:Arcane Missiles 9.9:Arcane Barrage 10.8:Arcane Missiles
+  Rogue-Subtlety       hp  96 abs   0 hits 41+0a            low  54 end  76 taken {'Hearty Bellow': 147, 'Toxic Spores': 7}
+       -4.7:Backstab -3.3:Shadow Dance -3.3:Secret Technique -2.7:Secret Technique -2.7:Secret Technique -2.3:Shadowstrike -1.3:Coup de Grace -1.0:Feint -0.1:Eviscerate 0.4:Shadowstep 0.9:Shadowstrike 1.9:Eviscerate 2.9:Eviscerate 3.9:Shadowstrike 4.9:Eviscerate 5.9:Eviscerate 7.7:Goremaw's Bite 8.9:Backstab 9.9:Backstab
+  Priest-Holy          hp 100 abs   0 hits 65+0a            low  35 end  90 taken {'Hearty Bellow': 185}
+       -6.0:Benediction>Druid-Gua -3.4:Flash Heal -3.4:Fade -1.8:Apotheosis 0.2:Holy Word: Serenity 2.6:Benediction>Rogue-Sub 2.6:Prayer of Mending>Warrior-A 3.8:Holy Word: Chastise 4.9:Holy Fire 6.0:Holy Fire 7.2:Holy Word: Serenity>Mage-Arca 9.4:Benediction>Rogue-Sub 10.1:Prayer of Mending>Rogue-Sub
+  Druid-Guardian       hp 100 abs  18 hits 2+18a            low  76 end 100 taken {'Hearty Bellow': 58, 'Melee': 37}
+       -5.0:Mangle -4.9:Ironfur -4.0:Moonfire -1.6:Incarnation: Guardian of Ursoc -1.6:Voracious Heart of Ula'tek -1.5:Wild Guardian -1.3:Thrash -0.5:Light's Potential -0.2:Lunar Beam 1.2:Ironfur 1.5:Thrash 2.6:Mangle 3.0:Ironfur 3.6:Thrash 4.6:Mangle 4.9:Ironfur 5.6:Thrash 6.6:Mangle 6.7:Ironfur 7.7:Moonfire 7.9:Ironfur 8.7:Thrash 9.7:Mangle 10.7:Thrash 11.0:Ironfur
+-- 401.9 (170 s in)
+  Warrior-Arms         hp 100 abs   0 hits 53+9a            low  47 end  75 taken {'Hearty Bellow': 189, 'Rune of Void-T': 0}
+       -5.0:Execute -3.8:Mortal Strike -2.5:Execute -1.2:Execute -1.0:Defensive Stance -0.0:Overpower 0.6:Charge 1.4:Mortal Strike 2.6:Execute 3.0:Battle Stance 3.8:Overpower 5.0:Heroic Strike 6.2:Execute 7.4:Overpower 8.7:Mortal Strike 9.9:Execute
+  Mage-Arcane          hp 100 abs   6 hits 70+15a           low  26 end  41 taken {'Hearty Bellow': 233, 'Refraction': 14, 'Seriously Shar': 1}
+       -5.9:Arcane Missiles -2.2:Prismatic Bolt -2.2:Arcane Barrage -0.9:Alter Time -0.7:Arcane Missiles 0.9:Alter Time 1.1:Arcane Missiles 2.9:Arcane Barrage 6.0:Prismatic Bolt 6.1:Arcane Missiles 7.8:Arcane Barrage 9.0:Arcane Orb 10.1:Prismatic Barrier 10.9:Arcane Missiles
+  Rogue-Subtlety       hp 100 abs   0 hits 37+4a            low  50 end  62 taken {'Hearty Bellow': 144}
+       -5.6:Backstab -2.2:Backstab -1.5:Shadow Dance -1.2:Secret Technique -0.9:Feint -0.7:Secret Technique -0.6:Secret Technique -0.2:Shadowstrike 0.3:Shadowstep 0.8:Coup de Grace 2.0:Eviscerate 3.0:Shadowstrike 4.0:Eviscerate 5.0:Shadowstrike 6.0:Eviscerate 7.0:Eviscerate 8.0:Backstab 9.0:Eviscerate 10.0:Backstab 11.0:Backstab
+  Priest-Holy          hp 100 abs   0 hits 66+0a            low  34 end  64 taken {'Hearty Bellow': 190}
+       -3.4:Flash Heal -3.4:Prayer of Mending -2.2:Flash Heal 0.2:Holy Word: Serenity 1.3:Prayer of Mending>Mage-Arca 2.5:Benediction>Warrior-A 4.5:Benediction>Rogue-Sub 4.5:Holy Word: Serenity>Rogue-Sub 5.7:Holy Word: Chastise 6.8:Prayer of Mending>Warrior-A 8.0:Holy Fire 9.2:Holy Fire 10.7:Prayer of Mending>Rogue-Sub
+  Druid-Guardian       hp  93 abs   0 hits 26+4a            low  70 end  78 taken {'Hearty Bellow': 83, 'Melee': 82, 'Toxic Spores': 13}
+       -5.5:Mangle -4.5:Remove Corruption>Warrior-A -4.2:Ironfur -3.5:Mangle -2.5:Thrash -2.3:Ironfur -1.2:Moonfire -0.0:Frenzied Regeneration 1.0:Frenzied Regeneration 2.0:Thrash 3.0:Mangle 3.1:Ironfur 4.1:Lunar Beam 5.1:Moonfire 5.3:Ironfur 6.2:Thrash 7.2:Ironfur 7.3:Mangle 8.4:Moonfire
+=== LOG 24460440 boss 245-465 waves [334.3, 379.1, 414.3, 454.6]
+-- 334.3 (89 s in)
+  Mage-Arcane          hp  87 abs   0 hits 15+9a            low  69 end  81 taken {'Hearty Bellow': 125, 'Refraction': 9, 'Toxic Spores': 5}
+       -5.5:Arcane Missiles -3.8:Arcane Barrage -2.7:Arcane Missiles -1.2:Ice Cold -1.0:Arcane Missiles 0.8:Shimmer 2.6:Arcane Blast 2.6:Arcane Barrage 5.0:Arcane Missiles 6.7:Light's Potential 8.7:Arcane Surge 8.8:Freightrunner's Flask 8.9:Arcane Barrage 9.1:Touch of the Magi 10.1:Arcane Missiles
+  Warlock-Demonology   hp 100 abs  10 hits 35+20a           low  61 end  85 taken {'Hearty Bellow': 163, 'Fel Armor': 2}
+       -4.1:Shadow Bolt -4.1:Call Dreadstalkers -2.5:Hand of Gul'dan -1.6:Unending Resolve 2.4:Infernal Bolt 3.8:Hand of Gul'dan 3.8:Demonbolt 4.9:Demonbolt 7.2:Hand of Gul'dan 7.2:Demonbolt 9.0:Hand of Gul'dan 9.6:Implosion 10.7:Demonbolt
+  Rogue-Subtlety       hp 100 abs   0 hits 34+9a            low  66 end  87 taken {'Hearty Bellow': 144}
+       -5.7:Backstab -2.1:Backstab -0.7:Feint 1.8:Backstab 3.8:Goremaw's Bite 5.1:Voracious Heart of Ula'tek 5.1:Shadow Blades 5.1:Shadow Dance 5.1:Secret Technique 5.6:Secret Technique 5.7:Secret Technique 6.1:Shadowstrike 7.1:Eviscerate 8.6:Eviscerate 9.6:Shadowstrike 10.6:Eviscerate
+  Paladin-Holy         hp  94 abs   2 hits 0+0a!            low  94 end  98 taken {'Blessing of Sa': 15, 'Hearty Bellow': 0, 'Rune of Void-T': 0}
+       -5.5:Flash of Light>Mage-Arca -4.3:Holy Shock -3.0:Word of Glory>Monk-Brew -1.8:Divine Shield -1.1:Blessing of Sacrifice>Mage-Arca 0.9:Holy Light>Mage-Arca 0.9:Flash of Light>Mage-Arca 2.0:Flash of Light>Warlock-D 3.2:Word of Glory>Rogue-Sub 4.4:Judgment 5.6:Word of Glory>Monk-Brew 6.8:Flash of Light>Monk-Brew 7.9:Flash of Light>Warlock-D 9.1:Judgment 9.5:Divine Steed 10.3:Shield of the Righteous
+  Monk-Brewmaster      hp  87 abs   0 hits 26+19a           low  42 end  67 taken {'Melee': 191, 'Hearty Bellow': 125, 'Stagger': 105, 'Toxic Spores': 16}
+       -5.5:Purifying Brew -5.0:Breath of Fire -4.0:Blackout Kick -2.8:Tiger Palm -1.8:Keg Smash -0.8:Breath of Fire 0.2:Celestial Infusion 1.4:Detox>Mage-Arca 2.4:Keg Smash 3.4:Breath of Fire 4.4:Blackout Kick 5.4:Tiger Palm 6.4:Keg Smash 6.9:Light's Potential 7.4:Breath of Fire 8.6:Blackout Kick 9.7:Tiger Palm 10.7:Keg Smash
+-- 379.1 (134 s in)
+  Mage-Arcane          hp 100 abs  34 hits 30+41a           low  54 end  55 taken {'Hearty Bellow': 209, 'Refraction': 12}
+       -5.8:Arcane Barrage -4.8:Arcane Missiles -3.2:Arcane Orb -2.2:Arcane Barrage -1.1:Alter Time -1.0:Arcane Missiles 0.5:Arcane Missiles 0.7:Alter Time 2.0:Arcane Barrage 3.1:Arcane Missiles 4.5:Arcane Missiles 6.4:Arcane Barrage 7.5:Arcane Orb 10.0:Arcane Blast
+  Warlock-Demonology   hp 100 abs  17 hits 31+40a           low  69 end  76 taken {'Hearty Bellow': 200, 'Fel Armor': 2}
+       -4.5:Summon Demonic Tyrant -4.4:Blood Fury -4.4:Empowering Venom -4.4:Light's Potential -3.2:Hand of Gul'dan -2.7:Demonbolt -0.6:Hand of Gul'dan 2.9:Infernal Bolt 4.1:Hand of Gul'dan 5.2:Shadow Bolt 5.7:Hand of Gul'dan 7.2:Ruination 7.2:Demonbolt 9.3:Hand of Gul'dan 9.3:Implosion
+  Rogue-Subtlety       hp 100 abs   3 hits 30+3a            low  65 end  86 taken {'Hearty Bellow': 134}
+       -4.8:Feint -3.6:Shadow Dance -3.5:Coup de Grace -2.3:Shadowstrike -1.6:Evasion -1.3:Secret Technique -0.7:Secret Technique -0.7:Secret Technique -0.3:Eviscerate 0.4:Shadowstep 0.8:Shadowstrike 1.8:Eviscerate 2.8:Eviscerate 4.6:Goremaw's Bite 5.6:Eviscerate 6.7:Backstab 7.7:Backstab 8.7:Coup de Grace 9.9:Backstab 11.0:Backstab
+  Paladin-Holy         hp 100 abs  36 hits 24+36a           low  62 end  88 taken {'Hearty Bellow': 169, 'Rune of Void-T': 1}
+       -5.3:Flash of Light>Mage-Arca -3.5:Liquid Luster -3.3:Holy Light>Rogue-Sub -2.1:Shield of the Righteous -1.4:Divine Protection -0.9:Hammer of Wrath 0.2:Flash of Light>Warlock-D 1.4:Holy Light>Mage-Arca 2.6:Flash of Light>Rogue-Sub 3.7:Flash of Light>Mage-Arca 4.9:Word of Glory>Warlock-D 6.1:Hammer of Wrath 7.0:Word of Glory>Mage-Arca 8.2:Sacred Weapon 9.4:Word of Glory 10.5:Flash of Light>Monk-Brew
+  Monk-Brewmaster      hp  99 abs   0 hits 21+18a           low  65 end  67 taken {'Melee': 193, 'Hearty Bellow': 120, 'Stagger': 48}
+       -5.8:Keg Smash -4.6:Breath of Fire -3.3:Blackout Kick -1.3:Tiger Palm 0.4:Keg Smash 2.3:Breath of Fire 3.3:Invoke Niuzao, the Black Ox 4.2:Blackout Kick 5.3:Tiger Palm 6.3:Keg Smash 7.3:Breath of Fire 8.3:Blackout Kick 9.3:Tiger Palm 10.4:Tiger Palm
+-- 414.3 (169 s in)
+  Mage-Arcane          hp  95 abs   4 hits 56+10a           low  39 end  62 taken {'Hearty Bellow': 194, 'Refraction': 12}
+       -5.8:Arcane Missiles -2.1:Prismatic Bolt -2.1:Arcane Barrage -1.0:Arcane Missiles 0.6:Prismatic Barrier 3.3:Prismatic Bolt 3.3:Arcane Barrage 4.4:Arcane Missiles 5.9:Arcane Missiles 7.7:Arcane Barrage 8.8:Arcane Missiles
+  Warlock-Demonology   hp  81 abs  84 hits 0+65a            low  64 end 100 taken {'Hearty Bellow': 183, 'Fel Armor': 2}
+       -4.5:Hand of Gul'dan -4.4:Demonbolt -3.3:Implosion -2.1:Demonbolt -1.3:Dark Pact 0.2:Call Dreadstalkers 2.3:Hand of Gul'dan 4.4:Ruination 5.6:Shadow Bolt 6.9:Shadow Bolt 8.2:Hand of Gul'dan 9.5:Shadow Bolt 10.8:Shadow Bolt
+  Rogue-Subtlety       hp  90 abs   0 hits 35+0a            low  44 end  85 taken {'Hearty Bellow': 130}
+       -5.8:Eviscerate -4.8:Backstab -1.7:Feint -0.4:Backstab -0.0:Shadowstep 2.5:Crimson Vial 3.5:Backstab 6.0:Shadow Dance 6.0:Secret Technique 6.5:Secret Technique 6.6:Secret Technique 7.0:Shadowstrike 8.1:Coup de Grace 9.3:Eviscerate 10.3:Shadowstrike
+  Paladin-Holy         hp  90 abs   0 hits 65+2a            low  25 end 100 taken {'Hearty Bellow': 184, 'Toxic Spores': 24, 'Rune of Void-T': 0}
+       -5.8:Holy Shock>Monk-Brew -4.7:Judgment -3.5:Word of Glory>Monk-Brew -2.3:Cleanse>Monk-Brew -1.1:Aura Mastery 0.1:Flash of Light 2.3:Flash of Light>Rogue-Sub 3.4:Word of Glory 4.6:Flash of Light>Mage-Arca 5.9:Flash of Light>Mage-Arca 7.3:Word of Glory>Rogue-Sub 8.4:Flash of Light>Warlock-D 9.7:Flash of Light 10.8:Judgment
+  Monk-Brewmaster      hp  80 abs   2 hits 19+15a           low  47 end 100 taken {'Hearty Bellow': 107, 'Stagger': 59, 'Melee': 29}
+       -5.0:Keg Smash -4.1:Purifying Brew -3.8:Breath of Fire -2.6:Blackout Kick -1.6:Tiger Palm -0.6:Keg Smash 0.4:Breath of Fire 1.6:Celestial Infusion 2.6:Blackout Kick 3.6:Tiger Palm 5.7:Chi Burst 6.0:Keg Smash 7.1:Breath of Fire 8.1:Blackout Kick 9.1:Tiger Palm 10.3:Keg Smash
+-- 454.6 (209 s in)
+  Mage-Arcane          hp 100 abs  41 hits 33+47a           low  54 end  76 taken {'Hearty Bellow': 221, 'Refraction': 14}
+       -5.6:Arcane Blast -4.4:Arcane Blast -3.2:Arcane Blast -3.2:Arcane Barrage -2.1:Arcane Missiles -0.5:Arcane Missiles 1.1:Shimmer 1.2:Arcane Barrage 2.4:Prismatic Barrier 3.1:Arcane Missiles 4.6:Arcane Missiles 7.5:Arcane Blast 7.5:Arcane Barrage 8.7:Arcane Missiles 10.3:Arcane Barrage
+  Warlock-Demonology   hp 100 abs  50 hits 21+46a           low  62 end  73 taken {'Hearty Bellow': 190, 'Fel Armor': 2}
+       -4.0:Hand of Gul'dan -3.4:Demonbolt -1.1:Hand of Gul'dan -0.9:Demonbolt 1.6:Demonbolt 3.4:Hand of Gul'dan 5.3:Shadow Bolt 6.5:Shadow Bolt 7.7:Ruination 7.7:Demonbolt 10.5:Burning Rush
+  Rogue-Subtlety       hp 100 abs  42 hits 22+23a           low  37 end  51 taken {'Hearty Bellow': 153}
+       -5.7:Backstab -4.7:Backstab -3.7:Backstab -2.7:Coup de Grace -1.4:Backstab -0.7:Feint 0.3:Shadowstep 0.6:Backstab 2.1:Backstab 4.3:Secret Technique 4.8:Secret Technique 4.9:Secret Technique 5.3:Eviscerate 6.3:Backstab 7.3:Backstab 9.8:Backstab
+  Paladin-Holy         hp 100 abs  60 hits 22+38a           low  38 end  46 taken {'Hearty Bellow': 170, 'Rune of Void-T': 1}
+       -5.8:Soulcoiler Ritual Vessel -3.4:Word of Glory>Mage-Arca -2.3:Holy Shock>Rogue-Sub -1.1:Judgment -0.9:Divine Protection 0.0:Sacred Weapon 1.2:Word of Glory>Mage-Arca 2.4:Holy Shock>Mage-Arca 3.5:Flash of Light>Warlock-D 4.7:Flash of Light>Rogue-Sub 5.9:Judgment 7.1:Word of Glory>Mage-Arca 8.2:Holy Shock 9.4:Judgment 10.6:Word of Glory
+  Monk-Brewmaster      hp  80 abs  54 hits 4+38a            low  48 end  54 taken {'Melee': 155, 'Hearty Bellow': 121, 'Stagger': 59, 'Toxic Spores': 39}
+       -5.7:Purifying Brew -5.2:Detox>Mage-Arca -4.2:Purifying Brew -4.0:Breath of Fire -3.0:Blackout Kick -2.0:Tiger Palm -1.0:Keg Smash 0.0:Breath of Fire 2.0:Blackout Kick 3.0:Tiger Palm 4.0:Keg Smash 5.0:Breath of Fire 6.0:Blackout Kick 6.3:Purifying Brew 7.0:Tiger Palm 8.1:Keg Smash 9.1:Breath of Fire 10.1:Blackout Kick
+=== LOG 23351536 boss 237-465 waves [286.5, 326.5, 366.6, 406.6, 446.7]
+-- 286.5 (49 s in)
+  Warrior-Arms         hp 100 abs   0 hits 48+0a            low  52 end  90 taken {'Hearty Bellow': 148, 'Rune of Void-T': 1}
+       -5.8:Mortal Strike -4.8:Mortal Strike -3.7:Mortal Strike -3.6:Cleave -2.6:Execute -1.6:Overpower -1.1:Die by the Sword -0.6:Cleave 0.7:Charge 1.9:Overpower 2.9:Cleave 4.1:Overpower 5.2:Execute 6.3:Cleave 7.5:Overpower 8.7:Charge 9.3:Overpower 10.5:Heroic Strike
+  Mage-Arcane          hp 100 abs   0 hits 64+7a            low  36 end  61 taken {'Hearty Bellow': 200, 'Rotten Supplie': 17, 'Refraction': 13, 'Seriously Shar': 1}
+       -5.9:Arcane Blast -4.4:Arcane Blast -3.3:Arcane Blast -3.3:Arcane Barrage -2.2:Arcane Missiles -0.6:Alter Time 0.6:Counterspell 1.0:Alter Time 3.2:Prismatic Bolt 3.2:Arcane Barrage 3.5:Touch of the Magi 4.3:Arcane Missiles 5.9:Arcane Missiles 7.6:Arcane Barrage 9.3:Arcane Missiles
+  Rogue-Subtlety       hp 100 abs   4 hits 42+4a            low  58 end  91 taken {'Hearty Bellow': 148}
+       -5.8:Backstab -4.3:Eviscerate -3.3:Backstab -2.3:Backstab -1.5:Feint -1.3:Backstab 0.0:Backstab 0.7:Kick 2.2:Goremaw's Bite 2.5:Shadow Dance 3.5:Secret Technique 4.1:Secret Technique 4.5:Shadowstrike 4.8:Secret Technique 5.5:Eviscerate 6.5:Eviscerate 7.5:Shadowstrike 9.6:Coup de Grace 10.8:Eviscerate
+  Shaman-Restoration   hp  99 abs   0 hits 0+65a            low  57 end  74 taken {'Hearty Bellow': 178, 'Rotten Supplie': 12, 'Toxic Spores': 12, 'Unstable Felhe': 2}
+       -5.3:Riptide -4.0:Healing Stream Totem -4.0:Chain Heal>Druid-Gua -1.6:Chain Heal>Druid-Gua -1.5:Riptide>Warrior-A -0.2:Unstable Felheart Crystal 0.3:Healing Tide Totem 0.3:Chain Heal>Rogue-Sub 2.7:Chain Heal>Warrior-A 4.1:Chain Heal>Mage-Arca 4.1:Riptide>Mage-Arca 5.2:Totemic Projection 5.9:Flame Shock 8.6:Chain Heal 8.8:Lava Burst 10.2:Riptide>Mage-Arca
+  Druid-Guardian       hp 100 abs  18 hits 0+15a            low  85 end  90 taken {'Melee': 57, 'Hearty Bellow': 45, 'Toxic Spores': 9}
+       -5.7:Remove Corruption -5.3:Barkskin -4.5:Moonfire -4.4:Ironfur -3.9:Ironfur -3.5:Thrash -2.4:Frenzied Regeneration -1.3:Lunar Beam -0.2:Moonfire 0.1:Ironfur 0.6:Ironfur 0.7:Wild Charge 0.9:Thrash 1.1:Ironfur 1.9:Moonfire 3.1:Mangle 4.3:Maul 5.4:Thrash 5.6:Ironfur 6.6:Mangle 6.9:Ironfur 7.8:Moonfire 7.9:Ironfur 8.9:Moonfire 9.5:Skull Bash 10.0:Thrash 10.2:Ironfur
+-- 326.5 (89 s in)
+  Warrior-Arms         hp 100 abs   1 hits 55+1a            low  45 end  67 taken {'Hearty Bellow': 167, 'Rotten Supplie': 15, 'Rune of Void-T': 1}
+       -5.3:Pummel -4.8:Cleave -3.8:Execute -2.7:Overpower -1.7:Cleave -0.7:Execute 0.3:Rallying Cry 0.8:Charge 1.6:Cleave 2.8:Execute 4.0:Bladestorm 4.5:Mortal Strike 5.5:Mortal Strike 6.6:Mortal Strike 7.6:Mortal Strike 8.7:Mortal Strike 8.9:Mortal Strike 10.4:Overpower
+  Mage-Arcane          hp 100 abs   0 hits 57+7a            low  37 end  47 taken {'Hearty Bellow': 190, 'Refraction': 10}
+       -5.2:Counterspell -2.8:Prismatic Bolt -2.8:Arcane Barrage -1.6:Arcane Missiles 0.2:Arcane Missiles 2.0:Arcane Barrage 4.8:Arcane Blast 4.8:Arcane Missiles 8.3:Arcane Surge 8.6:Freightrunner's Flask 8.9:Arcane Barrage 9.1:Touch of the Magi 10.0:Arcane Missiles
+  Rogue-Subtlety       hp 100 abs   4 hits 32+4a            low  50 end  62 taken {'Hearty Bellow': 136}
+       -3.8:Backstab -2.8:Eviscerate -1.7:Backstab -0.7:Shuriken Storm -0.6:Feint 0.6:Shadowstep 1.0:Eviscerate 1.5:Kick 2.4:Backstab 3.4:Eviscerate 4.4:Backstab 5.4:Backstab 8.6:Goremaw's Bite 9.1:Shadow Blades 9.1:Voracious Heart of Ula'tek 9.2:Shadow Dance 9.6:Secret Technique 10.2:Secret Technique 10.6:Shadowstrike 10.9:Secret Technique
+  Shaman-Restoration   hp 100 abs   1 hits 53+1a            low  47 end  62 taken {'Hearty Bellow': 161}
+       -5.8:Chain Heal>Druid-Gua -4.1:Flame Shock -1.0:Surging Totem -0.1:Spirit Link Totem -0.1:Chain Heal>Mage-Arca 1.1:Riptide>Warrior-A 2.4:Healing Stream Totem 2.4:Chain Heal>Mage-Arca 3.4:Riptide>Mage-Arca 5.6:Chain Heal 6.1:Flame Shock 9.2:Lava Burst 9.2:Riptide>Rogue-Sub
+  Druid-Guardian       hp 100 abs   9 hits 7+9a             low  74 end 100 taken {'Melee': 50, 'Hearty Bellow': 45, 'Toxic Spores': 7}
+       -5.7:Ironfur -4.9:Thrash -4.8:Ironfur -3.9:Mangle -3.4:Barkskin -2.9:Moonfire -2.2:Ironfur -1.8:Moonfire -0.6:Thrash 0.5:Moonfire 0.7:Wild Charge 1.7:Lunar Beam 2.1:Ironfur 2.9:Moonfire 4.1:Thrash 5.2:Mangle 5.4:Ironfur 6.3:Moonfire 6.6:Ironfur 7.4:Moonfire 8.4:Thrash 9.1:Skull Bash 9.6:Frenzied Regeneration 10.6:Mangle 10.7:Ironfur
+-- 366.6 (129 s in)
+  Warrior-Arms         hp 100 abs   3 hits 45+11a           low  55 end  88 taken {'Hearty Bellow': 170, 'Rune of Void-T': 1}
+       -5.6:Mortal Strike -5.4:Mortal Strike -4.3:Cleave -3.3:Execute -2.3:Execute -1.2:Defensive Stance -1.1:Mortal Strike -0.1:Execute 0.6:Charge 1.7:Cleave 2.6:Battle Stance 2.7:Heroic Strike 3.9:Mortal Strike 5.1:Overpower 6.4:Overpower 8.2:Slam 9.4:Mortal Strike
+  Mage-Arcane          hp 100 abs   0 hits 34+42a           low  66 end 100 taken {'Hearty Bellow': 208, 'Refraction': 13}
+       -3.2:Prismatic Bolt -3.2:Arcane Barrage -2.1:Arcane Missiles -0.5:Alter Time 0.4:Alter Time 2.4:Prismatic Bolt 2.4:Arcane Barrage 3.5:Arcane Missiles 5.1:Arcane Missiles 6.7:Prismatic Barrier 9.4:Prismatic Bolt 9.4:Arcane Barrage 10.5:Arcane Missiles
+  Rogue-Subtlety       hp 100 abs  47 hits 18+21a           low  81 end 100 taken {'Hearty Bellow': 141}
+       -5.6:Shadowstep -5.2:Eviscerate -4.2:Backstab -3.2:Backstab -1.9:Backstab -1.1:Feint -0.7:Shadow Dance -0.6:Secret Technique -0.0:Secret Technique 0.5:Shadowstep 0.6:Shadowstrike 0.7:Secret Technique 1.6:Coup de Grace 2.9:Eviscerate 3.8:Shadowstrike 4.8:Eviscerate 5.9:Eviscerate 7.4:Shuriken Storm 8.4:Eviscerate 9.4:Eviscerate 10.4:Backstab
+  Shaman-Restoration   hp 100 abs  40 hits 31+34a           low  69 end  90 taken {'Hearty Bellow': 178}
+       -5.4:Chain Heal -5.3:Riptide>Druid-Gua -3.6:Poison Cleansing Totem -3.3:Soulcoiler Ritual Vessel -0.9:Riptide>Mage-Arca 0.5:Stormstream Totem 0.5:Chain Heal 1.8:Flame Shock 4.4:Chain Heal>Warrior-A 4.9:Riptide 6.1:Healing Stream Totem 6.1:Chain Heal>Rogue-Sub 8.5:Chain Heal>Warrior-A 8.5:Flame Shock 9.8:Riptide>Rogue-Sub
+  Druid-Guardian       hp 100 abs  25 hits 11+14a           low  74 end 100 taken {'Hearty Bellow': 66, 'Melee': 25}
+       -5.3:Moonfire -4.0:Remove Corruption -2.9:Thrash -2.7:Ironfur -1.8:Mangle -0.7:Thrash -0.4:Ironfur 1.1:Thrash 2.3:Lunar Beam 3.3:Thrash 3.5:Ironfur 4.4:Mangle 5.1:Ironfur 5.5:Thrash 6.5:Moonfire 6.8:Wild Charge 7.6:Thrash 7.8:Ironfur 8.7:Mangle 9.2:Ironfur 9.9:Thrash
+-- 406.6 (169 s in)
+  Warrior-Arms         hp  99 abs   0 hits 49+0a            low  47 end  96 taken {'Hearty Bellow': 150, 'Toxic Spores': 6, 'Rune of Void-T': 1}
+       -5.2:Execute -4.0:Overpower -2.7:Mortal Strike -1.6:Execute -1.5:Die by the Sword -0.4:Heroic Strike 0.9:Charge 1.4:Execute 2.6:Colossus Smash 3.8:Mortal Strike 5.0:Execute 6.1:Execute 7.3:Execute 9.5:Mortal Strike 10.8:Execute
+  Mage-Arcane          hp 100 abs  18 hits 2+20a            low  73 end  91 taken {'Hearty Bellow': 117, 'Refraction': 8, 'Toxic Spores': 6}
+       -4.5:Shimmer -2.3:Prismatic Bolt -2.3:Arcane Barrage -1.4:Ice Cold -1.1:Arcane Missiles 0.6:Arcane Missiles 4.2:Prismatic Bolt 4.2:Arcane Barrage 5.3:Arcane Missiles 8.8:Prismatic Bolt 8.8:Arcane Barrage 10.0:Arcane Missiles
+  Rogue-Subtlety       hp 100 abs 103 hits 0+38a            low  84 end  97 taken {'Hearty Bellow': 136, 'Toxic Spores': 7}
+       -5.3:Shuriken Storm -4.3:Backstab -3.1:Backstab -1.8:Backstab -1.0:Feint -0.3:Shadow Dance 0.4:Secret Technique 0.5:Shadowstep 1.0:Secret Technique 1.4:Shadowstrike 1.7:Secret Technique 2.4:Coup de Grace 3.6:Eviscerate 4.6:Shadowstrike 5.6:Eviscerate 6.6:Eviscerate 7.6:Shadowstrike 9.6:Eviscerate 10.6:Eviscerate
+  Shaman-Restoration   hp 100 abs   0 hits 58+0a            low  32 end  90 taken {'Hearty Bellow': 167, 'Bonespiked': 7}
+       -4.5:Chain Heal -3.5:Riptide>Warrior-A -2.1:Surging Totem -0.8:Unstable Felheart Crystal>Rogue-Sub 0.8:Riptide>Warrior-A 2.9:Chain Heal 4.2:Nature's Swiftness 4.4:Chain Heal>Warrior-A 5.7:Riptide>Mage-Arca 7.0:Stormstream Totem 7.0:Chain Heal 8.0:Flame Shock 9.7:Totemic Projection
+  Druid-Guardian       hp  91 abs   2 hits 17+2a            low  36 end 100 taken {'Melee': 77, 'Hearty Bellow': 68}
+       -6.0:Remove Corruption -4.9:Thrash -3.9:Moonfire -2.7:Mangle -1.6:Moonfire -1.5:Ironfur -0.6:Thrash 0.6:Moonfire 0.7:Wild Charge 2.0:Remove Corruption>Warrior-A 3.1:Moonfire 3.4:Ironfur 4.2:Lunar Beam 5.3:Thrash 6.4:Mangle 6.8:Ironfur 7.6:Moonfire 8.7:Moonfire 9.5:Ironfur 9.9:Thrash 10.9:Moonfire
+-- 446.7 (209 s in)
+  Warrior-Arms         hp 100 abs   1 hits 46+10a           low  45 end  89 taken {'Hearty Bellow': 170, 'Rune of Void-T': 1}
+       -5.1:Mortal Strike -4.9:Heroic Strike -3.9:Execute -2.9:Execute -1.8:Mortal Strike -0.7:Execute -0.6:Defensive Stance 0.6:Charge 1.1:Execute 2.3:Mortal Strike 2.8:Battle Stance 3.4:Execute 4.6:Heroic Strike 5.8:Execute 7.0:Execute 8.7:Mortal Strike 9.9:Execute 11.0:Overpower
+  Mage-Arcane          hp 100 abs  35 hits 26+42a           low  41 end  41 taken {'Hearty Bellow': 196, 'Refraction': 11}
+       -4.4:Prismatic Bolt -4.4:Arcane Barrage -3.2:Arcane Missiles -0.5:Arcane Blast -0.2:Arcane Barrage 0.9:Arcane Orb 3.4:Arcane Blast 4.6:Arcane Blast 5.7:Arcane Blast 6.8:Arcane Blast 8.0:Arcane Blast 9.1:Arcane Blast 9.8:Arcane Barrage 10.3:Shimmer
+  Rogue-Subtlety       hp 100 abs   4 hits 41+4a            low  59 end  67 taken {'Hearty Bellow': 147}
+       -3.0:Shadowstep -2.8:Backstab -1.8:Eviscerate -0.8:Eviscerate -0.6:Feint 0.2:Backstab 2.6:Backstab 3.6:Backstab 4.6:Eviscerate 5.6:Backstab 6.6:Backstab 7.6:Eviscerate 8.6:Shuriken Storm 9.6:Backstab 10.6:Backstab
+  Shaman-Restoration   hp 100 abs   0 hits 38+0a            low  50 end  85 taken {'Hearty Bellow': 105, 'Toxic Spores': 34}
+       -2.7:Healing Wave -1.0:Healing Wave -0.6:Astral Shift 0.4:Healing Tide Totem 0.4:Chain Heal>Mage-Arca 1.4:Riptide 4.3:Chain Heal>Rogue-Sub 4.3:Riptide>Warrior-A 5.8:Healing Stream Totem 5.8:Chain Heal>Mage-Arca 8.2:Chain Heal>Mage-Arca 9.6:Riptide>Warrior-A
+  Druid-Guardian       hp 100 abs   3 hits 14+3a            low  67 end  71 taken {'Hearty Bellow': 61, 'Melee': 32, 'Bonespiked': 7}
+       -5.8:Thrash -4.6:Moonfire -3.5:Moonfire -2.4:Mangle -1.9:Ironfur -1.3:Thrash -1.1:Ironfur -0.2:Moonfire 0.9:Moonfire 2.2:Mangle 2.5:Ironfur 3.3:Thrash 3.6:Ironfur 4.5:Moonfire 5.7:Moonfire 6.8:Mangle 7.4:Ironfur 7.9:Thrash 9.0:Moonfire 10.3:Moonfire 10.6:Ironfur

@@ -17,6 +17,7 @@
 
 #include "tc_catch2.h"
 #include "BotHealProjectMath.h"
+#include "BotTimeline.h"
 
 using namespace BotHealProjectMath;
 using Catch::Approx;
@@ -250,4 +251,41 @@ TEST_CASE("The hardest roll of a hit on a member: the shared mean with nothing o
     CHECK(HardestRoll(500.0f, { 430.0f, 440.0f, 450.0f, 440.0f }) < 540.0f);
     // never under what it has taken
     CHECK(HardestRoll(500.0f, { 700.0f }) == Approx(700.0f));
+}
+
+TEST_CASE("Heal projection: a creature's swings end when it is projected dead", "[bothealproject]")
+{
+    // 400 left at 100 a second.
+    CHECK(LifetimeMs(400.0f, 500.0f, 5000) == 4000);
+    // One hit a moment ago is no rate, and one that loses nothing lives on.
+    CHECK(LifetimeMs(400.0f, 500.0f, 1000) == UINT32_MAX);
+    CHECK(LifetimeMs(400.0f, 0.0f, 5000) == UINT32_MAX);
+
+    BotTimeline::Entry entry;
+    CHECK(entry.SwingWindowMs(500, 8000) == 8000);
+    entry.EndMs = 4000;
+    CHECK(entry.SwingWindowMs(500, 8000) == 3500);
+    CHECK(entry.SwingWindowMs(500, 2000) == 2000);
+    CHECK(entry.SwingWindowMs(4500, 2000) == 0);
+}
+
+TEST_CASE("Heal projection: a second weapon swings between the first one's swings", "[bothealproject]")
+{
+    CHECK(SwingEveryMs(2000, 0) == 2000);
+    CHECK(SwingEveryMs(2000, 2000) == 1000);
+    CHECK(SwingEveryMs(0, 0) == 1);
+}
+
+TEST_CASE("Heal projection: a circle reaches the edge of a member's body", "[bothealproject]")
+{
+    CHECK(InCircle(7.4f, 6.5f, 1.5f));
+    CHECK_FALSE(InCircle(8.1f, 6.5f, 1.5f));
+}
+
+TEST_CASE("Heal projection: a carried aura lands its area as it ends, or at each tick", "[bothealproject]")
+{
+    CHECK(LandingsWithin(4000, 0, 0, 6000) == std::vector<uint32>{ 4000 });
+    CHECK(LandingsWithin(8000, 0, 0, 6000).empty());
+    CHECK(LandingsWithin(2500, 1000, 400, 6000) == std::vector<uint32>{ 400, 1400, 2400 });
+    CHECK(LandingsWithin(8000, 1000, 500, 2000) == std::vector<uint32>{ 500, 1500 });
 }

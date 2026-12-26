@@ -1,0 +1,49 @@
+log-24460440 i1 order 772 spec 268 575.6-579.9 landed shell [] yd (* immune) 3.9 3.0 3.7 6.5 9.5 12.3 15.3 17.8 17.8 17.8 | outside ticks [(578.5, 23), (579.5, 12)] | circle [(1263590, 1, 8, 0)]
+log-24460440 i1 order 955 spec 268 697.6-700.7 landed shell [] yd (* immune) 5.7 5.1 5.6 7.9 10.7 10.7 10.7 | outside ticks [] | circle [(1263590, 1, 0, 0)]
+log-24460440 i1 order 1044 spec 65 764.9-768.8 missed:dead shell [(765.2, 642, 'refused', None, None), (765.7, 642, 'refused', None, None), (766.2, 642, 'refused', None, None), (766.7, 642, 'refused', None, None), (767.2, 642, 'refused', None, None), (767.7, 642, 'refused', None, None), (768.2, 642, 'refused', None, None), (768.7, 642, 'refused', None, None)] yd (* immune) 3.6 10.1 14.8 22.2 24.9 24.9 24.9 24.9 24.7 | outside ticks [(766.4, 57), (767.4, 59), (768.4, 54)] | circle []
+log-24460440 i2 order 813 spec 268 610.0-613.7 cancelled:cast_ended shell [] yd (* immune) 4.0 3.3 1.6 0.9 2.3 4.0 5.8 7.5 8.3 | outside ticks [] | circle []
+log-24460440 i2 order 994 spec 268 727.5-730.2 refused:range shell [] yd (* immune) 6.4 3.3 2.4 4.8 7.9 6.9 | outside ticks [] | circle [(1263597, 5, 60, 0)]
+log-24460440 i2 order 1090 spec 268 792.6-795.3 landed shell [] yd (* immune) 5.5 8.8 12.4 15.2 15.2 15.2 | outside ticks [] | circle [(1263590, 1, 0, 0)]
+log-24460440 i3 order 746 spec 268 704.4-710.3 landed shell [] yd (* immune) 8.7 6.8 3.5 1.9 4.7 8.2 8.5 8.5 8.5 8.5 8.5 8.5 8.5 | outside ticks [] | circle [(1263590, 1, 6, 0)]
+log-24460440 i3 order 928 spec 268 833.4-839.4 landed shell [] yd (* immune) 4.0 5.2 8.5 8.5 8.5 8.5 8.5 8.5 8.5 8.5 8.5 8.5 8.5 | outside ticks [] | circle [(1263590, 1, 0, 0)]
+log-24460440 i4 order 922 spec 268 903.5-909.4 landed shell [] yd (* immune) 7.2 4.1 2.3 2.3 2.3 2.3 2.3 2.3 2.3 2.3 2.3 2.3 | outside ticks [] | circle [(1263590, 1, 2, 0)]
+log-24460440 i4 order 1149 spec 65 1040.3-1043.3 missed:dead shell [(1041.0, 642, 'refused', None, None), (1041.5, 642, 'refused', None, None), (1042.0, 642, 'refused', None, None), (1042.5, 642, 'refused', None, None), (1043.1, 642, 'refused', None, None)] yd (* immune) 4.0 6.0 8.8 12.5 15.2 19.0 21.5 | outside ticks [(1042.3, 82), (1043.3, 6)] | circle [(1263597, 4, 55, 2)]
+log-24460440 i5 order 793 spec 65 664.7-668.4 missed:dead shell [(665.2, 642, 'refused', None, None), (665.7, 642, 'refused', None, None), (666.2, 642, 'refused', None, None), (666.7, 642, 'refused', None, None), (667.2, 642, 'refused', None, None), (667.7, 642, 'refused', None, None), (668.2, 642, 'refused', None, None)] yd (* immune) 3.4 7.9 12.9 17.7 22.9 29.3 34.2 35.4 | outside ticks [(666.4, 63), (667.4, 67), (668.4, 60)] | circle [(1263597, 4, 57, 1)]
+log-24460440 i5 order 849 spec 268 718.0-724.0 landed shell [] yd (* immune) 3.4 3.1 5.8 7.2 7.2 7.2 7.2 7.2 7.2 7.2 7.2 7.2 | outside ticks [] | circle [(1263590, 1, 2, 0)]
+log-24460440 i5 order 1000 spec 65 886.8-888.7 refused:range shell [(888.0, 642, 'refused', None, None), (888.5, 642, 'ok', None, None)] yd (* immune) 3.3 3.3 4.8 8.7 10.2* | outside ticks [(888.6, 0)] | circle []
+log-24460440 i5 order 1074 spec 268 941.4-947.3 landed shell [] yd (* immune) 6.0 5.8 6.9 9.2 9.2 9.2 9.2 9.2 9.2 9.2 9.2 9.2 9.2 | outside ticks [] | circle [(1263590, 1, 5, 0)]
+log-24460440 i6 order 873 spec 268 649.8-653.9 landed shell [] yd (* immune) 4.0 1.5 2.6 6.2 9.7 12.5 15.0 15.0 15.0 | outside ticks [(652.8, 25), (653.8, 23)] | circle [(1263590, 1, 8, 0)]
+log-24460440 i6 order 965 spec 65 708.2-711.8 landed shell [(708.8, 642, 'refused', None, None), (709.3, 642, 'refused', None, None), (709.8, 642, 'refused', None, None), (710.3, 642, 'refused', None, None), (710.8, 642, 'refused', None, None), (711.3, 642, 'refused', None, None), (711.8, 642, 'refused', None, None)] yd (* immune) 5.8 8.5 12.7 17.3 22.0 25.9 25.9 25.9 | outside ticks [] | circle [(1263590, 1, 0, 0)]
+log-24460440 i6 order 1049 spec 65 775.4-779.3 landed shell [(775.9, 642, 'refused', None, None), (776.4, 642, 'refused', None, None), (776.9, 642, 'refused', None, None), (777.4, 642, 'refused', None, None), (777.9, 642, 'refused', None, None), (778.4, 642, 'refused', None, None), (778.9, 642, 'refused', None, None)] yd (* immune) 3.9 6.5 10.4 14.2 17.1 21.0 23.3 23.3 23.3 | outside ticks [(777.2, 66), (778.2, 66), (779.2, 66)] | circle [(1263590, 1, 17, 1)]
+log-24460440 i6 order 1255 spec 268 1024.0-1028.0 landed shell [] yd (* immune) 7.7 6.9 4.3 4.1 6.6 9.6 12.6 12.6 12.6 | outside ticks [] | circle [(1263590, 1, 0, 0)]
+log-24460440 i6 order 1350 spec 65 1091.1-1094.5 landed shell [(1091.5, 642, 'refused', None, None), (1092.0, 642, 'refused', None, None), (1092.5, 642, 'refused', None, None), (1093.0, 642, 'refused', None, None), (1093.5, 642, 'refused', None, None), (1094.0, 642, 'refused', None, None)] yd (* immune) 5.0 9.9 14.0 17.9 21.8 23.8 23.8 | outside ticks [(1094.3, 45)] | circle [(1263590, 1, 14, 0)]
+log-24460440 i7 order 747 spec 261 638.5-640.4 landed shell [] yd (* immune) 3.9 5.6 9.7 10.1 10.1 | outside ticks [] | circle [(1263590, 1, 5, 0)]
+log-24460440 i8 order 1038 spec 268 787.2-789.8 landed shell [] yd (* immune) 7.2 7.4 9.3 10.2 10.2 10.0 | outside ticks [] | circle [(1263590, 1, 0, 0)]
+blood i9 order 424 spec 250 384.9-390.9 landed shell [] yd (* immune) 8.2 8.8 8.8 8.8 8.8 8.8 8.8 8.8 8.8 8.8 8.8 8.8 | outside ticks [] | circle [(1263590, 1, 0, 0)]
+blood i10 order 386 spec 250 395.2-401.2 landed shell [] yd (* immune) 7.5 8.4 9.3 7.5 7.5 7.5 7.5 7.5 7.5 7.5 7.5 7.5 | outside ticks [] | circle [(1263590, 1, 0, 0)]
+blood i11 order 179 spec 250 270.4-276.4 landed shell [] yd (* immune) 3.9 0.9 4.2 7.1 8.6 8.6 8.6 8.6* 8.6* 8.6* 8.6* 8.6* 8.4* | outside ticks [] | circle [(1263590, 1, 0, 0)]
+side orders 24 ends {'landed': 18, 'missed:dead': 3, 'cancelled:cast_ended': 1, 'refused:range': 2} soakers with a tick from outside 8
+  tick from outside i1 578.5 spec 268 23% 
+  tick from outside i1 579.5 spec 268 12% 
+  tick from outside i1 580.5 spec 268 26% 
+  tick from outside i1 581.5 spec 268 14% 
+  tick from outside i1 766.4 spec 65 57% 
+  tick from outside i1 767.4 spec 65 59% 
+  tick from outside i1 768.4 spec 65 54% 
+  tick from outside i4 1042.3 spec 65 82% 
+  tick from outside i4 1043.3 spec 65 6% KILLED
+  tick from outside i5 666.4 spec 65 63% 
+  tick from outside i5 667.1 spec 268 24% 
+  tick from outside i5 667.4 spec 65 67% 
+  tick from outside i5 668.1 spec 268 18% 
+  tick from outside i5 668.4 spec 65 60% KILLED
+  tick from outside i5 669.1 spec 268 17% 
+  tick from outside i5 888.6 spec 65 0% 
+  tick from outside i6 652.8 spec 268 25% 
+  tick from outside i6 653.8 spec 268 23% 
+  tick from outside i6 777.2 spec 65 66% 
+  tick from outside i6 778.2 spec 65 66% 
+  tick from outside i6 779.2 spec 65 66% 
+  tick from outside i6 1094.3 spec 65 45% 
+  tick from outside i6 1095.3 spec 65 49% 
+ticks from outside 23

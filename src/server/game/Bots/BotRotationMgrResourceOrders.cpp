@@ -1015,7 +1015,7 @@ void BotRotationMgr::RunDefensiveOrders(Player* bot)
 
     // The hit is due: the defensive is cast now (it is off the global cooldown for most specs; one on it waits a tick).
     SpellInfo const* const info = sSpellMgr->GetSpellInfo(due->Spell, DIFFICULTY_NONE);
-    if (!info || bot->GetSpellHistory()->HasGlobalCooldown(info))
+    if (!info || BotAI::GlobalCooldownBars(bot, info))
         return;
     SpellCastResult result;
     {
@@ -1046,6 +1046,52 @@ void BotRotationMgr::RunDefensiveOrders(Player* bot)
             .UInt("order_id", due->Id).UInt("result", uint32(result)).Emit();
 }
 
+void BotRotationMgr::RunHealthReturn(Player* bot)
+{
+    auto const [spell, landMs] = BotDefensiveOrders::KeptCastOf(bot);
+    SpellInfo const* const info = spell ? sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE) : nullptr;
+    if (!info || !bot->IsAlive() || !CanAct(bot) || BotAI::GlobalCooldownBars(bot, info))
+        return;
+    uint32 const now = GameTime::GetGameTimeMS();
+    if (landMs && !BotOrder::After(landMs, now))
+        return;
+    // The way back leads to the place of the first press: not into what lies there by now.
+    if (!landMs)
+        for (BotDefensiveAura::HealthReturn const& kept : BotDefensiveAura::HEALTH_RETURNS)
+            if (Aura const* const aura = kept.Back == spell ? bot->GetAura(kept.Aura, bot->GetGUID()) : nullptr)
+                if (std::optional<Position> const at = BotDefensiveOrders::KeptPlaceOf(bot); at && aura->GetDuration() > 0 && !BotAI::WalkOutSpotUsable(bot, at->GetPositionX(), at->GetPositionY()))
+                    return;
+    float const healthPct = bot->GetHealthPct();
+    SpellCastResult result;
+    {
+        BotCastSiteScope const castSite(BotCastSite::Rotation);
+        result = bot->CastSpell(bot, spell);
+        if (result == SPELL_FAILED_SPELL_IN_PROGRESS)
+        {
+            uint32 castLeftMs = 0;
+            for (CurrentSpellTypes const slot : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
+                if (Spell const* const current = bot->GetCurrentSpell(slot))
+                    castLeftMs = std::max(castLeftMs, uint32(std::max<int32>(0, current->GetTimer())));
+            if (!landMs || BotDefensivePlan::BreaksOwnCast(castLeftMs, landMs, now, BotDefensivePlan::Config().MinLeadMs))
+            {
+                bot->InterruptNonMeleeSpells(false);
+                result = bot->CastSpell(bot, spell);
+            }
+        }
+    }
+    if (result == SPELL_CAST_OK)
+    {
+        BotDefensiveOrders::NoteKept(bot);
+        // A step of the burst plan that names it has nothing left to press.
+        if (landMs)
+            BotBurstOrders::NotePress(bot, BotBurstPlan::Action::Spell, spell, true);
+        BotEvent("Combat", "rotation", "health_return").Bot(bot).Str("what", landMs ? "kept" : "taken_back").UInt("spell", spell)
+            .Int("land_in_ms", landMs ? BotOrder::Diff(landMs, now) : 0).Real("hp_pct", healthPct).Real("hp_after_pct", bot->GetHealthPct()).Emit();
+    }
+    else if (SkipLogOnce(bot, 0xF0000060u | (spell & 0xFFFF)))
+        BotEvent("Combat", "rotation", "health_return").Bot(bot).Str("what", "refused").UInt("spell", spell).UInt("result", uint32(result)).Emit();
+}
+
 void BotRotationMgr::AnswerThrows(Player* bot)
 {
     constexpr uint32 LookMs = 2000;
@@ -1074,7 +1120,7 @@ void BotRotationMgr::AnswerThrows(Player* bot)
     std::erase_if(defensives, [&](BotDefensivePlan::Defensive const& defensive)
     {
         SpellInfo const* const info = sSpellMgr->GetSpellInfo(defensive.Spell, DIFFICULTY_NONE);
-        return !info || bot->GetSpellHistory()->HasGlobalCooldown(info);
+        return !info || BotAI::GlobalCooldownBars(bot, info);
     });
 
     for (BotDefensivePlan::ThrowRisk const& risk : risks)
@@ -1425,7 +1471,7 @@ void BotRotationMgr::RunLustOrders(Player* bot)
     if (!due || !CanAct(bot) || bot->IsNonMeleeSpellCast(false))
         return;
     SpellInfo const* const info = sSpellMgr->GetSpellInfo(due->Spell, DIFFICULTY_NONE);
-    if (!info || bot->GetSpellHistory()->HasGlobalCooldown(info))
+    if (!info || BotAI::GlobalCooldownBars(bot, info))
         return;
     SpellCastResult result;
     {
@@ -1503,6 +1549,12 @@ bool BotRotationMgr::RunBurstOrders(Player* bot)
         }
         if (press.What == BotBurstPlan::Action::Spell)
         {
+            // One that returns health is the defensive orders' to press, and to press again.
+            if (BotDefensiveAura::ReturnsHealth(press.Spell) && BotDefensiveOrders::Decides(bot, press.Spell))
+            {
+                BotBurstOrders::NoteHeld(bot, press.Id, "returns_health");
+                continue;
+            }
             SpellInfo const* const info = sSpellMgr->GetSpellInfo(press.Spell, DIFFICULTY_NONE);
             if (!info)
                 continue;

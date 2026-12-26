@@ -290,6 +290,11 @@ void BotHealPredict::OnEnemyHitAbsorbed(Unit const* attacker, Unit const* victim
     if (!IsIncomingEnabled() || !attacker || !victim || !absorbed || !attacker->IsCreature() || attacker->IsControlledByPlayer() || !victim->IsPlayer())
         return;
     NoteGatherIncoming(attacker, victim, spell, damageType, absorbed);
+    // A swing the shields took whole landed as any other: left out, the mean of the rest is too high.
+    if (damageType == DIRECT_DAMAGE && !spell && attacker->GetMap() && FactorKnown(attacker))
+        if (double const unreduced = BotTakenRule::Unreduced(double(absorbed), BotTakenDamage::ShareNow(victim, attacker, BotTakenDamage::KindOf(nullptr, DIRECT_DAMAGE)));
+            unreduced > 0.0)
+            NoteSwingDamage(attacker, victim, BotLearnedDamage::FromHit(unreduced, ChallengeModeRun::GetDamageFactor(attacker), ChallengeModeRun::IsDamageScaled(nullptr, false)).Total);
 }
 
 void BotHealPredict::OnEnemyDamage(Unit const* attacker, Unit const* victim, SpellInfo const* spell, int32 damageType, uint64 amount)
@@ -333,14 +338,9 @@ void BotHealPredict::OnEnemyDamage(Unit const* attacker, Unit const* victim, Spe
         ChallengeModeRun::IsDamageScaled(spell, damageType == DOT));
     uint32 const now = GameTime::GetGameTimeMS();
     uint8 const difficulty = uint8(attacker->GetMap()->GetDifficultyID());
-    // A melee swing as the victim took it, per victim role (`LandedSwingDamage`).
+    // A melee swing as the victim took it, per victim (`LandedSwingDamage`).
     if (!credit && damageType == DIRECT_DAMAGE)
-    {
-        std::lock_guard<std::mutex> lock(_swingLock);
-        SwingRow& row = _swings[{ attacker->GetEntry(), difficulty, sBotLfgMgr->IsPartyTank(victim->ToPlayer()) }];
-        ++row.DamageHits;
-        row.Damage += hit.Total;
-    }
+        NoteSwingDamage(attacker, victim, hit.Total);
     if (!buildsUp)
     {
         // One swing or one direct hit is a whole cast.
@@ -448,21 +448,53 @@ void BotHealPredict::OnEnemySwing(Unit const* attacker, Unit const* victim, int3
             landed = false;
             break;
     }
-    bool const tank = sBotLfgMgr->IsPartyTank(victim->ToPlayer());
+    SwingVictim const of = SwingVictim::Of(victim->ToPlayer());
     std::lock_guard<std::mutex> lock(_swingLock);
-    auto& row = _swings[{ attacker->GetEntry(), uint8(attacker->GetMap()->GetDifficultyID()), tank }];
-    if (landed)
-        ++row.Landed;
-    ++row.Total;
+    for (uint32 const key : { of.RoleKey(), of.SpecKey() })
+    {
+        SwingRow& row = _swings[{ attacker->GetEntry(), uint8(attacker->GetMap()->GetDifficultyID()), key }];
+        row.Landed += landed ? 1 : 0;
+        ++row.Total;
+        if (of.SpecKey() == of.RoleKey())
+            break;
+    }
 }
 
-bool BotHealPredict::LandedSwingDamage(uint32 entry, uint8 difficulty, bool victimTank, double factor, float& average) const
+BotHealPredict::SwingVictim BotHealPredict::SwingVictim::Of(Player const* player)
+{
+    return { sBotLfgMgr->IsPartyTank(player), uint32(player->GetPrimarySpecialization()) };
+}
+
+void BotHealPredict::NoteSwingDamage(Unit const* attacker, Unit const* victim, double damage) const
+{
+    SwingVictim const of = SwingVictim::Of(victim->ToPlayer());
+    std::lock_guard<std::mutex> lock(_swingLock);
+    for (uint32 const key : { of.RoleKey(), of.SpecKey() })
+    {
+        SwingRow& row = _swings[{ attacker->GetEntry(), uint8(attacker->GetMap()->GetDifficultyID()), key }];
+        ++row.DamageHits;
+        row.Damage += damage;
+        if (of.SpecKey() == of.RoleKey())
+            break;
+    }
+}
+
+BotHealPredict::SwingRow const* BotHealPredict::SwingRowOf(uint32 entry, uint8 difficulty, SwingVictim victim, uint32 SwingRow::* count) const
+{
+    constexpr uint32 LEAST_SWINGS = 10;
+    for (uint32 const key : { victim.SpecKey(), victim.RoleKey() })
+        if (auto const itr = _swings.find({ entry, difficulty, key }); itr != _swings.end() && itr->second.*count >= LEAST_SWINGS)
+            return &itr->second;
+    return nullptr;
+}
+
+bool BotHealPredict::LandedSwingDamage(uint32 entry, uint8 difficulty, SwingVictim victim, double factor, float& average) const
 {
     std::lock_guard<std::mutex> lock(_swingLock);
-    auto const itr = _swings.find({ entry, difficulty, victimTank });
-    if (itr == _swings.end() || itr->second.DamageHits < 10)
+    SwingRow const* const row = SwingRowOf(entry, difficulty, victim, &SwingRow::DamageHits);
+    if (!row)
         return false;
-    average = float(itr->second.Damage / double(itr->second.DamageHits) * factor);
+    average = float(row->Damage / double(row->DamageHits) * factor);
     return true;
 }
 
@@ -507,13 +539,11 @@ bool BotHealPredict::ForecastScale(ObjectGuid guid, Scored kind, float& scale) c
     return true;
 }
 
-float BotHealPredict::LandedShare(uint32 entry, uint8 difficulty, bool victimTank) const
+float BotHealPredict::LandedShare(uint32 entry, uint8 difficulty, SwingVictim victim) const
 {
     std::lock_guard<std::mutex> lock(_swingLock);
-    auto const itr = _swings.find({ entry, difficulty, victimTank });
-    if (itr == _swings.end() || itr->second.Total < 10)
-        return 1.0f;
-    return float(itr->second.Landed) / float(itr->second.Total);
+    SwingRow const* const row = SwingRowOf(entry, difficulty, victim, &SwingRow::Total);
+    return row ? float(row->Landed) / float(row->Total) : 1.0f;
 }
 
 bool BotHealPredict::LearnedCast(uint32 entry, uint32 spellId, uint8 difficulty, double factor, float& total, float& hits, float& durationMs,

@@ -375,7 +375,7 @@ bool BotRotationMgr::TryResurrectPartyMember(Player* bot, bool inCombat)
         SpellInfo const* const info = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
         if (!info)
             continue;
-        if (!bot->GetSpellHistory()->IsReady(info) || bot->GetSpellHistory()->HasGlobalCooldown(info))
+        if (!bot->GetSpellHistory()->IsReady(info) || BotAI::GlobalCooldownBars(bot, info))
             continue;
 
         // The same two cast preconditions the rotation applies: a mounted caster can

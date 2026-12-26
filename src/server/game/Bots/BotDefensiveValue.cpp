@@ -46,7 +46,8 @@ namespace BotDefensiveValue
             uint32 const streamsMs = std::max(fromMs, outlook.HorizonMs);
             if (streamsMs < toMs)
                 for (Incoming const& stream : outlook.Streams)
-                    take(stream, stream.Pct * float(toMs - streamsMs) / 1000.0f);
+                    if (uint32 const endMs = std::min(toMs, stream.EndMs); endMs > streamsMs)
+                        take(stream, stream.Pct * float(endMs - streamsMs) / 1000.0f);
         }
     }
 
@@ -100,6 +101,11 @@ namespace BotDefensiveValue
         return facts.HealthPct <= HALF_PCT || facts.HealthPct - std::max(LossPct(outlook, 0, BLOW_MS), facts.LostPct) <= FALLS_LOW_PCT;
     }
 
+    bool Opens(Facts const& facts, bool blowAhead)
+    {
+        return facts.Deadly || (facts.Endangered && (!facts.Covered || facts.HealthPct <= HALF_PCT)) || (blowAhead && !facts.Covered);
+    }
+
     bool BlowAhead(Facts const& facts, Outlook const& outlook)
     {
         float blows = 0.0f;
@@ -118,6 +124,32 @@ namespace BotDefensiveValue
             outlook.Hits.push_back({ at, missing, 1, false, false });
         outlook.Streams.push_back({ 0, missing, 1, false, false });
         return outlook;
+    }
+
+    std::optional<uint32> KeepsHealth(float healthPct, Outlook const& outlook)
+    {
+        if (healthPct < RETURN_HEALTH_PCT)
+            return std::nullopt;
+        float blow = 0.0f;
+        std::optional<uint32> landsMs;
+        for (Incoming const& hit : outlook.Hits)
+        {
+            if (hit.Melee || hit.Pct < HEAVY_PCT || hit.Ms > RETURN_LEAD_MS || hit.Ms >= outlook.EndMs)
+                continue;
+            blow += hit.Pct;
+            landsMs = std::min(landsMs.value_or(hit.Ms), hit.Ms);
+        }
+        return blow >= RETURN_BLOW_PCT ? landsMs : std::nullopt;
+    }
+
+    bool TakesHealthBack(float healthPct, float savedPct, Outlook const& outlook)
+    {
+        if (savedPct - healthPct < RETURN_GAIN_PCT)
+            return false;
+        bool heavy = false;
+        for (Incoming const& hit : outlook.Hits)
+            heavy = heavy || (!hit.Melee && hit.Pct >= HEAVY_PCT && hit.Ms <= RETURN_CLEAR_MS);
+        return !heavy || healthPct - LossPct(outlook, 0, RETURN_CLEAR_MS + 1) <= SAVED_PCT;
     }
 
     char const* NameOf(Verdict verdict)

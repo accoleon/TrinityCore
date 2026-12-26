@@ -459,6 +459,7 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             BotRootOrders::Act(bot);
             // The party's guard plan comes before the reactive defensives.
             RunGuardOrders(bot);
+            RunHealthReturn(bot);
             RunDefensiveOrders(bot);
             AnswerThrows(bot);
             // While no tank stands, and in a raised member's first seconds: its own defensive or its threat drop.
@@ -1222,7 +1223,7 @@ bool BotRotationMgr::RunTacticOrders(Player* bot, Creature* boss, bool debug, bo
     if (!fired)
     {
         // Held by the global cooldown: the rotation casts nothing that would hold the link longer.
-        cast = bot->GetSpellHistory()->HasGlobalCooldown(info);
+        cast = BotAI::GlobalCooldownBars(bot, info);
         return true;
     }
     {

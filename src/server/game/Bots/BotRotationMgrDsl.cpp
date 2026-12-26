@@ -1267,7 +1267,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             noteBlocked("ready", castId, rule.Line);
             continue;
         }
-        if (bot->GetSpellHistory()->HasGlobalCooldown(castInfo))
+        if (BotAI::GlobalCooldownBars(bot, castInfo))
         {
             if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 2u))
                 FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "gcd")

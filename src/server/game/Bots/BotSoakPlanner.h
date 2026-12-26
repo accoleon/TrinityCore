@@ -209,6 +209,9 @@ namespace BotSoakPlan
         float SidePace = 0.85f;         // the share of its run speed that walk is counted at
         uint32 SideOutcomeMs = 200;     // ... that waits this long for the circle's hit to be reported
         uint32 SideSpareMs = 1000;      // ... and the time it is there ahead of the circle's end
+        /// A member that needs its immunity for the stand is asked this much earlier: a global cooldown that has just begun ends within it.
+        uint32 ShellLeadMs = 1500;
+        float ShellWaitInsetYd = 3.0f;  // ... and waits for it this far inside the whole party's circle, so that a push leaves it in there
         /// An areatrigger circle under a pending impact gets its first soaker once the impacts are over, or once this
         /// little of it is left: a soaker does not walk through the impacts still landing round it while it has time.
         uint32 ImpactHoldMs = 6000;
@@ -241,6 +244,9 @@ namespace BotSoakPlan
         float X = 0.0f;
         float Y = 0.0f;
         float OutsideYd = 0.0f;         // how far outside the whole party's circle that is (0: inside both)
+        float WholeX = 0.0f;            // the whole party's circle
+        float WholeY = 0.0f;
+        float WholeYd = 0.0f;
     };
 
     /// The stand of \a cast's soaker beside \a whole, a circle the whole party stands in (round its caster, with a soaker for each of
@@ -290,6 +296,33 @@ namespace BotSoakPlan
 
     /// Whether \a member goes to \a stand under its immunity: that one holds from the edge of the whole party's circle until the soak ends.
     bool Shielded(Member const& member, SideStand const& stand, Config const& config);
+
+    /// A soaker that must have its immunity before it leaves the whole party's circle for its stand.
+    struct ShellWay
+    {
+        float ToWaitYd = 0.0f;          // to the point inside the whole party's circle it waits at (`ShellWait`)
+        float OutYd = 0.0f;             // from there to the stand
+        float OutsideYd = 0.0f;         // the part of it outside
+        float RunSpeed = 7.0f;
+        int32 RemainingMs = 0;          // until the circle ends
+        uint32 ShellMs = 0;             // how long the immunity holds
+        uint32 BusyMs = 0;              // a global cooldown keeps it back this long yet
+        bool Ready = true;              // the immunity has no cooldown of its own and nothing on the member bars it
+    };
+
+    struct ShellStep
+    {
+        uint32 PressInMs = 0;           // the immunity goes out then: once it holds until the member is back inside, at the latest as the member leaves
+        bool GivesUp = false;           // it cannot come in time any more: the member stays inside
+    };
+
+    ShellStep StepOfShell(ShellWay const& way, Config const& config);
+
+    /// Where a soaker waits for its immunity: the point of the whole party's circle nearest its stand, `ShellWaitInsetYd` inside the edge.
+    std::pair<float, float> ShellWait(float wholeX, float wholeY, float wholeYd, float standX, float standY, Config const& config);
+
+    /// Whether a cast that starts now and holds its caster for the longer of \a globalMs and \a castMs is still holding it in \a pressInMs.
+    inline bool HoldsOver(uint32 pressInMs, uint32 globalMs, uint32 castMs) { return (globalMs > castMs ? globalMs : castMs) > pressInMs; }
 
     /// Whether the whole party's circle keeps everyone out of \a cast's: its stand is further outside than any member goes, and none is shielded there.
     bool KeptOut(Cast const& cast, Snapshot const& snapshot, Config const& config);

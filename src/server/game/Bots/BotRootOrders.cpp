@@ -381,7 +381,7 @@ void BotRootOrders::Act(Player* bot)
     SpellInfo const* const base = sSpellMgr->GetSpellInfo(order.Spell, DIFFICULTY_NONE);
     Unit::GetCastSpellInfoResult const resolved = static_cast<Unit const*>(bot)->GetCastSpellInfo(base);
     SpellInfo const* const info = resolved.SpellInfo ? resolved.SpellInfo : base;
-    if (bot->GetSpellHistory()->HasGlobalCooldown(info))
+    if (BotAI::GlobalCooldownBars(bot, info))
         return;
     // A heal under way is finished, and any cast that ends in a moment.
     for (CurrentSpellTypes const slot : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })

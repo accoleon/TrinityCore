@@ -2036,7 +2036,7 @@ static void AbsorbBySchoolAuras(DamageInfo& damageInfo, int32 absorbIgnoringDama
                 // Reduce shield amount
                 absorbAurEff->ChangeAmount(absorbAurEff->GetAmount() - currentAbsorb);
                 // Aura cannot absorb anything more - remove it
-                if (absorbAurEff->GetAmount() <= 0)
+                if (AuraEffect::IsAbsorbSpent(absorbAurEff->GetAmount()))
                     absorbAurEff->GetBase()->Remove(AURA_REMOVE_BY_ENEMY_SPELL);
             }
         }
@@ -2132,7 +2132,7 @@ static void AbsorbBySchoolAuras(DamageInfo& damageInfo, int32 absorbIgnoringDama
                 attacker->GetName(), attacker->GetEntry(), victim->GetName(), originalDamage, hammerAbsorb,
                 hammerEff ? hammerEff->GetAmountAsInt() + hammerAbsorb : -1, hammerEff ? hammerEff->GetAmountAsInt() : -1);
 
-        if (hammerEff && hammerAbsorb && hammerEff->GetAmount() <= 0)
+        if (hammerEff && hammerAbsorb && AuraEffect::IsAbsorbSpent(hammerEff->GetAmount()))
             hammerEff->GetBase()->Remove(AURA_REMOVE_BY_ENEMY_SPELL);
     }
 
@@ -2231,7 +2231,7 @@ static void AbsorbBySchoolAuras(DamageInfo& damageInfo, int32 absorbIgnoringDama
             if (absorbAurEff->GetAmount() >= 0)
             {
                 absorbAurEff->ChangeAmount(absorbAurEff->GetAmount() - currentAbsorb);
-                if ((absorbAurEff->GetAmount() <= 0))
+                if (AuraEffect::IsAbsorbSpent(absorbAurEff->GetAmount()))
                     absorbAurEff->GetBase()->Remove(AURA_REMOVE_BY_ENEMY_SPELL);
             }
         }
@@ -2377,7 +2377,7 @@ static void AbsorbBySchoolAuras(DamageInfo& damageInfo, int32 absorbIgnoringDama
                 // Reduce shield amount
                 absorbAurEff->ChangeAmount(absorbAurEff->GetAmount() - currentAbsorb);
                 // Aura cannot absorb anything more - remove it
-                if (absorbAurEff->GetAmount() <= 0)
+                if (AuraEffect::IsAbsorbSpent(absorbAurEff->GetAmount()))
                     absorbAurEff->GetBase()->Remove(AURA_REMOVE_BY_ENEMY_SPELL);
             }
         }

@@ -60,6 +60,8 @@ class TC_GAME_API AuraEffect
         AuraType GetAuraType() const { return GetSpellEffectInfo().ApplyAuraName; }
         int32 GetAmountAsInt() const { return static_cast<int32>(_amount); }
         SpellEffectValue GetAmount() const { return _amount; }
+        /// Whether an absorb with \a amount left is used up: damage is taken off it in whole points, so a fraction of one absorbs nothing.
+        static constexpr bool IsAbsorbSpent(SpellEffectValue amount) { return amount < 1.0; }
         void SetAmount(SpellEffectValue amount) { _amount = amount; m_canBeRecalculated = false; }
 
         Optional<SpellEffectValue> GetEstimatedAmount() const { return _estimatedAmount; }

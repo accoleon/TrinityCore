@@ -296,6 +296,8 @@ void BotAI::MeleeGatePick(Unit* target, float wantRel, char const* why, Creature
 
     // The spots at melee reach round the target, the wanted angle first, then the nearest ones either side of it.
     BotSpotPicker picker(me);
+    std::vector<BotHazard::Hazard> impacts = BotHazard::CollectShared(me, BotHazard::SEARCH_RANGE);
+    std::erase_if(impacts, [](BotHazard::Hazard const& hazard) { return !BotHazard::IsImpactGround(hazard); });
     float const reach = std::max(0.5f, target->GetCombatReach() + me->GetCombatReach() * 0.5f);
     bool found = false;
     float px = 0.0f, py = 0.0f, pz = 0.0f, pickMargin = 0.0f, offDeg = 0.0f;
@@ -308,7 +310,7 @@ void BotAI::MeleeGatePick(Unit* target, float wantRel, char const* why, Creature
             float x, y, z;
             if (picker.MeleeGround(target, reach, target->GetOrientation() + rel, x, y, z)
                 && z >= target->GetPositionZ() - BOT_LEDGE_DROP_Z_YD
-                && picker.Sees(target, x, y, z) && !picker.InTeleportTrigger(x, y, z)
+                && picker.Sees(target, x, y, z) && !picker.InTeleportTrigger(x, y, z) && !BotHazard::GroundAt(me, impacts, x, y)
                 && (!_meleeGateFailedSet || _meleeGateFailed.GetExactDist(x, y, z) > BOT_MELEE_GATE_FAILED_YD))
             {
                 ++tested;

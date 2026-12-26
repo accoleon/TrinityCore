@@ -39,6 +39,7 @@ namespace BotDefensiveValue
         uint32 Schools = 1;
         bool Melee = false;             // a swing: it can be dodged and parried
         bool Area = false;              // area avoidance lowers it
+        uint32 EndMs = UINT32_MAX;      // a stream: its creature is dead by then
     };
 
     struct Outlook
@@ -137,6 +138,9 @@ namespace BotDefensiveValue
     /// ... or a blow of `HEAVY_PCT` and more anywhere up to the horizon takes it there: nothing is kept back from it, though it is early to press.
     constexpr float HEAVY_PCT = 20.0f;
     bool BlowAhead(Facts const& facts, Outlook const& outlook);
+    /// Whether nothing is kept back from the member: it dies, or it is in danger or has such a blow ahead (\a blowAhead) and none of its own stands.
+    /// Under one that stands the next goes from half health on.
+    bool Opens(Facts const& facts, bool blowAhead);
     /// \a outlook with the loss of the last seconds going on where less than that is expected.
     Outlook WithFelt(Outlook outlook, float lostPct);
 
@@ -154,6 +158,18 @@ namespace BotDefensiveValue
     /// Of the ready \a options the one to press now: it meets its bar and takes the most off. A member in danger gets the one that takes the
     /// most off whatever its bar, one that is projected to die also over another that stands. None while waiting is better; \a verdict says why.
     std::optional<Choice> Choose(Facts const& facts, Outlook const& outlook, std::vector<Effect> const& options, Track const& track, Verdict* verdict = nullptr);
+
+    /// A defensive that keeps its caster's health and gives it back at the second press takes a blow off whole, and nothing of what comes after it:
+    /// it goes up right before a blow of `RETURN_BLOW_PCT` and more, swings apart, that finds its caster at `RETURN_HEALTH_PCT` at least.
+    constexpr float RETURN_BLOW_PCT = 40.0f, RETURN_HEALTH_PCT = 80.0f;
+    constexpr uint32 RETURN_LEAD_MS = 1200;
+    /// The landing (ms from now) of the blow it goes up for now; none while there is no such blow.
+    std::optional<uint32> KeepsHealth(float healthPct, Outlook const& outlook);
+    /// Whether the health \a savedPct is taken back now: it gives `RETURN_GAIN_PCT` at least, and no heavy hit that the member outlives lands within
+    /// `RETURN_CLEAR_MS`, which it would take off too.
+    constexpr float RETURN_GAIN_PCT = 15.0f;
+    constexpr uint32 RETURN_CLEAR_MS = 1000;
+    bool TakesHealthBack(float healthPct, float savedPct, Outlook const& outlook);
 
     /// Of the \a worths and \a bars of the defensives that answer a hit which leaves the member at \a projectedPct: of those that keep it above
     /// `SAVED_PCT` the one the stretch fits best (its worth over its bar), else the one that takes the most off. None when no worth is known.

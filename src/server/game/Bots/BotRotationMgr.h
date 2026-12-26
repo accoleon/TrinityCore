@@ -1207,6 +1207,9 @@ public:
     /// The executor, every engaged tick: \a bot acknowledges its defensive orders and casts the accepted one whose fire
     /// time has come.
     void RunDefensiveOrders(Player* bot);
+    /// The executor, every engaged tick, casting or not: \a bot casts the defensive that returns its health, and takes the health back, as the
+    /// controller ordered (`BotDefensiveOrders::KeptCastOf`).
+    void RunHealthReturn(Player* bot);
     /// Every engaged tick, casting or not, in a party: \a bot answers a hit at random members that would kill it at the health it has left
     /// (`BotDefensivePlan::AnswerThrow`). A tank's own orders answer its hits.
     void AnswerThrows(Player* bot);

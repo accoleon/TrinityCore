@@ -2967,7 +2967,7 @@ namespace BotRotationDsl
                     // it named: with the clause set the cooldown is no obstacle, so the
                     // walk sees what *else* the rule's guard says; empty clause = the
                     // loop's rule, where a running cooldown is "not next".
-                    if (history->HasGlobalCooldown(info)
+                    if (BotAI::GlobalCooldownBars(bot, info)
                         && !(ctx.Clock.IgnoreGcd && ctx.Clock.SpellId == spellId))
                         return Value::Num(0);
 

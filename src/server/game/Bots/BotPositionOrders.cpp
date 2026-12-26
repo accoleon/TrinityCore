@@ -34,6 +34,7 @@
 #include "GroupMgr.h"
 #include "Map.h"
 #include "ObjectAccessor.h"
+#include "MoveSpline.h"
 #include "Player.h"
 #include "Spell.h"
 #include "SpellAuras.h"
@@ -369,7 +370,15 @@ namespace
                 }
         for (Player const* const member : members)
             if (member->IsAlive() && std::find(placed.begin(), placed.end(), member->GetGUID()) == placed.end())
+            {
                 need.Members.push_back({ member->GetPositionX(), member->GetPositionY() });
+                // One that walks stands at the end of its way as the areas land.
+                if (member->movespline->Initialized() && !member->movespline->Finalized())
+                {
+                    G3D::Vector3 const end = member->movespline->FinalDestination();
+                    need.Members.push_back({ end.x, end.y });
+                }
+            }
         BotHazard::CreatureReachRow const* const reach = BotHazard::GetCreatureReach(gatherEntry);
         std::list<Creature*> standing;
         boss->GetCreatureListWithEntryInGrid(standing, gatherEntry, BOT_POSITION_SEARCH_YD);

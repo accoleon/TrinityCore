@@ -1386,6 +1386,20 @@ TEST_CASE("Soak planner: nobody soaks a circle outside the one the whole party s
         REQUIRE((*side)->Bot == healer.Guid);
         REQUIRE((*side)->Soak.Shell == 642);
         REQUIRE((*side)->Soak.OutsideYd == outsideYd);
+        REQUIRE((*side)->Soak.WholeX == eye.X);
+        REQUIRE((*side)->Soak.WholeYd == eye.Radius);
+        // It is asked a global cooldown ahead of the walk, not sooner.
+        BotSoakPlan::SideStand const stand = *BotSoakPlan::SideStandOf(snapshot.Casts[1], snapshot, f.Config);
+        uint32 const walkMs = BotSoakPlan::SideWalkMs(healer, stand, f.Config);
+        snapshot.Casts[1].RemainingMs = int32(walkMs + f.Config.ShellLeadMs) + 1;
+        Fixture early;
+        Plan(early, snapshot);
+        REQUIRE(onSingle(early) == 0);
+        snapshot.Casts[1].RemainingMs -= 1;
+        Fixture due;
+        Plan(due, snapshot);
+        REQUIRE(onSingle(due) == 1);
+        snapshot.Casts[1].RemainingMs = 2500;
         // One that ends on the way there carries nobody.
         healer.SideShellMs = 1200;
         Fixture g;
@@ -1410,6 +1424,61 @@ TEST_CASE("Soak planner: nobody soaks a circle outside the one the whole party s
             member.HealthPct = 30.0f;
         Plan(g, snapshot);
         REQUIRE(onSingle(g) == 0);
+    }
+}
+
+TEST_CASE("Soak planner: a soaker leaves the whole party's circle only under its immunity", "[botsoak]")
+{
+    BotSoakPlan::Config const config;
+    BotSoakPlan::ShellWay way;
+    way.ToWaitYd = 3.5f;
+    way.OutYd = 18.0f;
+    way.OutsideYd = 15.0f;
+    way.RunSpeed = 7.0f;
+    way.RemainingMs = 5000;
+    way.ShellMs = 8000;
+    SECTION("it goes out at once when it holds until the soaker is back")
+    {
+        BotSoakPlan::ShellStep const step = BotSoakPlan::StepOfShell(way, config);
+        REQUIRE(step.PressInMs == 0);
+        REQUIRE_FALSE(step.GivesUp);
+    }
+    SECTION("one too short for that waits, at the latest until the soaker leaves")
+    {
+        way.RemainingMs = 6000;
+        way.ShellMs = 8000;
+        uint32 const covers = BotSoakPlan::StepOfShell(way, config).PressInMs;
+        REQUIRE(covers > 0);
+        REQUIRE(covers < 600);
+        way.ShellMs = 5000;
+        uint32 const leaves = BotSoakPlan::StepOfShell(way, config).PressInMs;
+        REQUIRE(leaves > covers);
+        REQUIRE(float(way.RemainingMs - int32(leaves)) >= way.OutYd / way.RunSpeed * 1000.0f + float(config.SideSpareMs));
+    }
+    SECTION("it stays inside when the immunity cannot come in time")
+    {
+        way.RemainingMs = 3700;
+        way.BusyMs = 1000;
+        REQUIRE_FALSE(BotSoakPlan::StepOfShell(way, config).GivesUp);
+        way.BusyMs = 1300;
+        REQUIRE(BotSoakPlan::StepOfShell(way, config).GivesUp);
+        way.BusyMs = 0;
+        way.Ready = false;
+        REQUIRE(BotSoakPlan::StepOfShell(way, config).GivesUp);
+    }
+    SECTION("it waits inside the edge, on the side of its stand")
+    {
+        auto const [x, y] = BotSoakPlan::ShellWait(10.0f, 20.0f, 10.0f, 10.0f, 45.0f, config);
+        REQUIRE(x == 10.0f);
+        REQUIRE(std::abs(y - (30.0f - config.ShellWaitInsetYd)) < 0.01f);
+    }
+    SECTION("a cast that ends before the immunity goes out is free")
+    {
+        REQUIRE(BotSoakPlan::HoldsOver(0, 1500, 0));
+        REQUIRE(BotSoakPlan::HoldsOver(1499, 1500, 0));
+        REQUIRE(BotSoakPlan::HoldsOver(1600, 1500, 2000));
+        REQUIRE_FALSE(BotSoakPlan::HoldsOver(1500, 1500, 0));
+        REQUIRE_FALSE(BotSoakPlan::HoldsOver(0, 0, 0));
     }
 }
 

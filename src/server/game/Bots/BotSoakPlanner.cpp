@@ -230,6 +230,9 @@ namespace BotSoakPlan
         stand.X = cast.X + (whole.X - cast.X) * share;
         stand.Y = cast.Y + (whole.Y - cast.Y) * share;
         stand.OutsideYd = std::max(apart - towardYd - whole.Radius, 0.0f);
+        stand.WholeX = whole.X;
+        stand.WholeY = whole.Y;
+        stand.WholeYd = whole.Radius;
         return stand;
     }
 
@@ -338,6 +341,26 @@ namespace BotSoakPlan
     {
         float const outMs = stand.OutsideYd / (std::max(member.RunSpeed, 1.0f) * config.SidePace) * 1000.0f;
         return member.SideShell && float(member.SideShellMs) >= outMs + float(config.SideSpareMs);
+    }
+
+    ShellStep StepOfShell(ShellWay const& way, Config const& config)
+    {
+        float const speed = std::max(way.RunSpeed, 1.0f);
+        auto const paced = [&](float yards) { return int64(yards / (speed * config.SidePace) * 1000.0f); };
+        auto const run = [&](float yards) { return int64(yards / speed * 1000.0f); };
+        ShellStep step;
+        step.GivesUp = !way.Ready || std::max(int64(way.BusyMs), run(way.ToWaitYd)) + run(way.OutYd) > int64(way.RemainingMs);
+        int64 const leaveInMs = int64(way.RemainingMs) - paced(way.OutYd) - int64(config.SideSpareMs);
+        int64 const coversInMs = int64(way.RemainingMs) + paced(way.OutsideYd) - int64(way.ShellMs);
+        step.PressInMs = uint32(std::max<int64>(std::min(leaveInMs, coversInMs), 0));
+        return step;
+    }
+
+    std::pair<float, float> ShellWait(float wholeX, float wholeY, float wholeYd, float standX, float standY, Config const& config)
+    {
+        float const apart = std::hypot(standX - wholeX, standY - wholeY);
+        float const share = apart > 0.0f ? std::min(std::max(wholeYd - config.ShellWaitInsetYd, 0.0f) / apart, 1.0f) : 0.0f;
+        return { wholeX + (standX - wholeX) * share, wholeY + (standY - wholeY) * share };
     }
 
     bool KeptOut(Cast const& cast, Snapshot const& snapshot, Config const& config)
@@ -980,13 +1003,17 @@ namespace BotSoakPlan
                     if (!best || rank(member) < rank(*best))
                         best = &member;
                 }
-                if (!best || (stand->OutsideYd > 0.0f && cast.RemainingMs > int32(SideWalkMs(*best, *stand, config))))
+                uint32 const leadMs = stand->OutsideYd > farYd ? config.ShellLeadMs : 0;
+                if (!best || (stand->OutsideYd > 0.0f && cast.RemainingMs > int32(SideWalkMs(*best, *stand, config) + leadMs)))
                     continue;
                 Order order = MakeOrder(*best, cast, planned, 1, false, DistanceTo(*best, cast), now);
                 order.Soak.Side = true;
                 order.Soak.X = stand->X;
                 order.Soak.Y = stand->Y;
                 order.Soak.OutsideYd = stand->OutsideYd;
+                order.Soak.WholeX = stand->WholeX;
+                order.Soak.WholeY = stand->WholeY;
+                order.Soak.WholeYd = stand->WholeYd;
                 if (stand->OutsideYd > farYd)
                     order.Soak.Shell = best->SideShell;
                 if (!toReplace.empty())

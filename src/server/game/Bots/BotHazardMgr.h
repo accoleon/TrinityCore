@@ -991,6 +991,8 @@ namespace BotHazard
         ObjectGuid Caster;              // a cast_members row: the creature that casts
         float Radius = 0.0f;
         int32 RemainingMs = 0;
+        uint32 PeriodMs = 0;            // `CarriedAurasOf`: the aura lands its area at each of its ticks (0: as it ends)
+        uint32 NextMs = 0;              // ... the first of them
     };
 
     /// The part a member has in a cast_members cast.
@@ -1069,6 +1071,9 @@ namespace BotHazard
     {
         return stays && (leftMs < 0 || leftMs > CIRCLE_LEAST_MS) && (dispelMs <= 0 || dispelMs > CIRCLE_LEAST_MS);
     }
+
+    /// Every aura on \a bot that ends in an area spell round it, with the creature that put it there.
+    std::vector<CarriedArea> CarriedAurasOf(Player const* bot);
 
     /// The aura row of \a auraSpellId (null: the aura carries no area).
     SpellAreaRow const* CarriedAreaRowOf(uint32 auraSpellId);

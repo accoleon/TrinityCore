@@ -1512,7 +1512,11 @@ Optional<bool> BotAI::ExecuteSoakOrder()
         float SideY = 0.0f;
         uint32 Shell = 0;
         float OutsideYd = 0.0f;
+        float WholeX = 0.0f;
+        float WholeY = 0.0f;
+        float WholeYd = 0.0f;
     };
+    _shellDue = 0;
     Optional<Mine> mine;
     {
         BotControllerRef const controller = BotControllerRef::OfObject(me);
@@ -1524,7 +1528,7 @@ Optional<bool> BotAI::ExecuteSoakOrder()
         if (BotOrder::Order const* const order = lane.OpenOrderOf(me->GetGUID()))
             mine = Mine{ order->Id, order->State, order->Soak.Caster, order->Target, order->Spell, order->Soak.LandMs,
                 order->Soak.Radius, order->Soak.Rank, order->Soak.Planned, order->Soak.Marked, order->Soak.Side, order->Soak.X, order->Soak.Y,
-                order->Soak.Shell, order->Soak.OutsideYd };
+                order->Soak.Shell, order->Soak.OutsideYd, order->Soak.WholeX, order->Soak.WholeY, order->Soak.WholeYd };
     }
     if (!mine)
         return false;
@@ -1542,12 +1546,35 @@ Optional<bool> BotAI::ExecuteSoakOrder()
     // the controller gives the soak to a member that can.
     bool const inside = mine->Marked || (centre && distance <= mine->Radius);
     BotOrder::Reason refusal = BotOrder::Reason::None;
+    BotSoakPlan::Config const soakConfig;
+    SpellInfo const* const shell = mine->Side && mine->Shell ? sSpellMgr->GetSpellInfo(mine->Shell, DIFFICULTY_NONE) : nullptr;
+    bool const needsShell = shell && !me->HasAura(mine->Shell);
+    std::pair<float, float> const shellWait = needsShell
+        ? BotSoakPlan::ShellWait(mine->WholeX, mine->WholeY, mine->WholeYd, mine->SideX, mine->SideY, soakConfig) : std::pair<float, float>();
+    BotSoakPlan::ShellStep shellStep;
+    if (needsShell)
+    {
+        BotSoakPlan::ShellWay way;
+        way.ToWaitYd = me->GetExactDist2d(shellWait.first, shellWait.second);
+        way.OutYd = std::hypot(mine->SideX - shellWait.first, mine->SideY - shellWait.second);
+        way.OutsideYd = mine->OutsideYd;
+        way.RunSpeed = me->GetSpeed(MOVE_RUN);
+        way.RemainingMs = int32(BotOrder::Diff(mine->LandMs, now));
+        way.ShellMs = uint32(std::max(shell->GetMaxDuration(), 0));
+        // Its own cast that has not ended gives its global cooldown back as it is broken off.
+        Spell const* const own = me->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+        way.BusyMs = own && own->getState() == SPELL_STATE_PREPARING ? 0 : uint32(std::max<int64>(me->GetSpellHistory()->GetRemainingGlobalCooldown(shell).count(), 0));
+        way.Ready = me->GetSpellHistory()->IsReady(shell) && !(shell->ExcludeTargetAuraSpell && me->HasAura(shell->ExcludeTargetAuraSpell));
+        shellStep = BotSoakPlan::StepOfShell(way, soakConfig);
+    }
     if (mine->State != BotOrder::OrderState::Fired)
     {
         if (!me->IsAlive())
             refusal = BotOrder::Reason::Dead;
         else if (centreGone || centre->GetMap() != me->GetMap())
             refusal = BotOrder::Reason::TargetGone;
+        else if (shellStep.GivesUp)
+            refusal = me->GetSpellHistory()->IsReady(shell) ? BotOrder::Reason::Deadline : BotOrder::Reason::Cooldown;
         else if (!inside)
         {
             float const runSeconds = float(std::max<int64>(BotOrder::Diff(mine->LandMs, now) - BOT_SOAK_ORDER_REACTION_MS, 0)) / 1000.0f;
@@ -1600,17 +1627,56 @@ Optional<bool> BotAI::ExecuteSoakOrder()
     // so it goes straight there and stays until the circle ends.
     if (mine->Side)
     {
-        // The immunity goes up as it steps over the edge of the whole party's circle.
-        constexpr float ShellAheadYd = 2.0f;
-        if (mine->Shell && !me->HasAura(mine->Shell) && me->GetExactDist2d(mine->SideX, mine->SideY) <= mine->OutsideYd + ShellAheadYd
-            && (!_soakShellMs || getMSTimeDiff(_soakShellMs, now) >= 500))
+        // It leaves the whole party's circle only under its immunity: until that stands it waits inside, and starts nothing that would
+        // still hold it when the immunity has to go out.
+        bool shielded = !needsShell;
+        if (needsShell)
         {
-            _soakShellMs = now ? now : 1;
-            // Its own cast under way would refuse it.
-            me->InterruptNonMeleeSpells(false);
-            SpellCastResult const result = me->CastSpell(me, mine->Shell, CastSpellExtraArgs());
-            BotEvent("Combat", "encounter", "soak_shell").Bot(me).UInt("spell", mine->Shell).UInt("soak", mine->Spell).Real("outside_yd", mine->OutsideYd)
-                .Str("result", result == SPELL_CAST_OK ? "ok" : "refused").UInt("cast_result", uint32(result)).UInt("order_id", mine->Id).Emit();
+            _shellDue = mine->Shell;
+            _shellDueMs = now + shellStep.PressInMs;
+            _shellReadMs = now;
+            constexpr uint32 RetryMs = 100;
+            if (!shellStep.PressInMs && (!_soakShellMs || getMSTimeDiff(_soakShellMs, now) >= RetryMs))
+            {
+                me->InterruptNonMeleeSpells(false);
+                if (!me->GetSpellHistory()->HasGlobalCooldown(shell))
+                {
+                    SpellCastResult const result = me->CastSpell(me, mine->Shell, CastSpellExtraArgs());
+                    shielded = result == SPELL_CAST_OK;
+                    _soakShellMs = shielded ? 0 : std::max<uint32>(now, 1);
+                    BotEvent("Combat", "encounter", "soak_shell").Bot(me).UInt("spell", mine->Shell).UInt("soak", mine->Spell).Real("outside_yd", mine->OutsideYd)
+                        .Real("whole_yd", me->GetExactDist2d(mine->WholeX, mine->WholeY)).Int("remaining_ms", BotOrder::Diff(mine->LandMs, now))
+                        .Str("result", shielded ? "ok" : "refused").UInt("cast_result", uint32(result)).UInt("order_id", mine->Id).Emit();
+                    if (shielded)
+                    {
+                        _shellDue = 0;
+                        _encounterSoakMoveMs = 0;
+                    }
+                }
+            }
+        }
+        if (!shielded)
+        {
+            if (me->GetExactDist2d(shellWait.first, shellWait.second) <= 0.5f)
+            {
+                if (me->isMoving())
+                    me->StopMoving();
+                return true;
+            }
+            if (_encounterSoakMoveMs && getMSTimeDiff(_encounterSoakMoveMs, now) < (me->isMoving() ? 500u : 100u))
+                return true;
+            _encounterSoakMoveMs = std::max<uint32>(now, 1);
+            float z = me->GetPositionZ();
+            me->UpdateAllowedPositionZ(shellWait.first, shellWait.second, z);
+            float x = shellWait.first, y = shellWait.second;
+            // The way round what lies between stays in the whole party's circle too.
+            if (BotEncounter::DetourFor(me, x, y, z) && std::hypot(x - mine->WholeX, y - mine->WholeY) > mine->WholeYd - 1.0f)
+            {
+                x = shellWait.first;
+                y = shellWait.second;
+            }
+            me->GetMotionMaster()->MovePoint(0, x, y, z);
+            return true;
         }
         if (me->GetExactDist2d(mine->SideX, mine->SideY) <= 0.5f)
         {
@@ -1704,6 +1770,26 @@ Optional<bool> BotAI::ExecuteSoakOrder()
     else
         MoveIntoSoak(centre, OffsetYd, mine->Radius * 0.4f, 0.0f, late, hitOutside ? partyCircle : BotGroundWalk::Disk());
     return true;
+}
+
+bool BotAI::ShellHoldsCast(Player const* bot, SpellInfo const* info)
+{
+    // Read on every tick the order stands.
+    constexpr uint32 FreshMs = 500;
+    BotAI const* const ai = dynamic_cast<BotAI const*>(bot->GetAI());
+    if (!ai || !ai->_shellDue || !info || info->Id == ai->_shellDue)
+        return false;
+    uint32 const now = getMSTime();
+    SpellInfo const* const shell = sSpellMgr->GetSpellInfo(ai->_shellDue, DIFFICULTY_NONE);
+    if (!shell || getMSTimeDiff(ai->_shellReadMs, now) > FreshMs)
+        return false;
+    uint32 const globalMs = info->StartRecoveryCategory && info->StartRecoveryCategory == shell->StartRecoveryCategory ? info->StartRecoveryTime : 0;
+    return BotSoakPlan::HoldsOver(uint32(std::max<int64>(BotOrder::Diff(ai->_shellDueMs, now), 0)), globalMs, info->CalcCastTime());
+}
+
+bool BotAI::GlobalCooldownBars(Player const* bot, SpellInfo const* info)
+{
+    return bot->GetSpellHistory()->HasGlobalCooldown(info) || ShellHoldsCast(bot, info);
 }
 
 bool BotAI::UpdateEncounterSoak()

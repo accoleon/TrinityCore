@@ -508,7 +508,7 @@ void BotRotationMgr::RunFullHeal(Player* bot)
         if (!button || !button->HasEffect(SPELL_EFFECT_HEAL_MAX_HEALTH) || !bot->HasSpell(button->Id))
             continue;
         SpellInfo const* const info = static_cast<Unit const*>(bot)->GetCastSpellInfo(button).SpellInfo;
-        if (!info || !bot->GetSpellHistory()->IsReady(button) || !bot->GetSpellHistory()->IsReady(info) || bot->GetSpellHistory()->HasGlobalCooldown(info))
+        if (!info || !bot->GetSpellHistory()->IsReady(button) || !bot->GetSpellHistory()->IsReady(info) || BotAI::GlobalCooldownBars(bot, info))
             return;
         std::vector<BotBlowHeal::Falling> falling(members.size());
         for (std::size_t i = 0; i < members.size(); ++i)
@@ -580,6 +580,8 @@ void BotRotationMgr::RunGuardOrders(Player* bot)
             if (!item && covered == bot && BotDefensiveOrders::Decides(bot, press.Spell))
             {
                 danger.Saving = true;
+                // A tank's boss moment is one the rule weighs as any other.
+                danger.BossMoment = danger.BossMoment && !sBotLfgMgr->IsPartyTank(bot);
                 danger.Endangered = !BotDefensiveOrders::Holds(bot, press.Spell);
             }
             if (!BotBurstPlan::Presses(danger))
@@ -613,7 +615,7 @@ void BotRotationMgr::RunGuardOrders(Player* bot)
         SpellInfo const* const info = sSpellMgr->GetSpellInfo(press.Spell, DIFFICULTY_NONE);
         if (!info)
             continue;
-        if (bot->GetSpellHistory()->HasGlobalCooldown(info))
+        if (BotAI::GlobalCooldownBars(bot, info))
         {
             held("global_cooldown");
             continue;
@@ -844,7 +846,7 @@ bool BotRotationMgr::CastAssignedDispel(Player* bot, uint32 spell, Unit* bearer)
     if (!info || !bot->GetSpellHistory()->IsReady(info))
         return false;
     // It waits for the global cooldown: a heal now would take the dispel's time.
-    if (bot->GetSpellHistory()->HasGlobalCooldown(info))
+    if (BotAI::GlobalCooldownBars(bot, info))
         return true;
     SpellCastResult result;
     {
@@ -988,7 +990,7 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
             while (std::optional<std::size_t> const best = BotBlowHeal::Pick(misses, forTank, deadMs, BLOW))
             {
                 BotBlowHeal::Heal const heal = forTank[*best];
-                if (bot->GetSpellHistory()->HasGlobalCooldown(sSpellMgr->GetSpellInfo(heal.Spell, DIFFICULTY_NONE)))
+                if (BotAI::GlobalCooldownBars(bot, sSpellMgr->GetSpellInfo(heal.Spell, DIFFICULTY_NONE)))
                     return true;
                 float const orderedPct = tank->GetHealthPct();
                 SpellCastResult result;
@@ -1029,7 +1031,7 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
             return true;
         SpellInfo const* const info = sSpellMgr->GetSpellInfo(heal.Spell, DIFFICULTY_NONE);
         // It waits for the global cooldown: another cast now would take the heal's time.
-        if (bot->GetSpellHistory()->HasGlobalCooldown(info))
+        if (BotAI::GlobalCooldownBars(bot, info))
             return true;
         // An instant heal lands within the cast: the row shows the health it was ordered at.
         float const orderedPct = members[heal.Target]->GetHealthPct();
