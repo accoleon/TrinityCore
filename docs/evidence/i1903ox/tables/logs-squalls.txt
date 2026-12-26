@@ -1,0 +1,16 @@
+== 22537757 casts [941, 1004, 1067, 1130] touches []
+== 23320902 casts [881, 944, 1007] touches []
+== 23351536 casts [880, 942, 1005] touches []
+== 24460440 casts [917, 979, 1042] touches []
+== 24953478 casts [847, 910, 973, 1036] touches []
+== 27648502 casts [871, 934, 997] touches []
+== 27677950 casts [924, 986, 1050] touches []
+== 26968381 casts [992, 1055, 1119, 1182] touches []
+== 26976463 casts [977, 1040, 1103, 1166] touches [(1110, 'Shaman-Restoration', 759872, 7.6)]
+== 27177711 casts [954, 1017, 1080] touches []
+== 27217303 casts [978, 1041, 1104, 1167] touches []
+== 27263458 casts [922, 985, 1048, 1111] touches []
+casts 42 touches 1
+healer walks in 1.5 s after the cast: n 42 median 4.8 p90 10.8 still (under 1 yd) 0.12
+tank walks in 1.5 s after the cast: n 42 median 7.0 p90 15.2 still (under 1 yd) 0.05
+dps walks in 1.5 s after the cast: n 125 median 4.3 p90 9.5 still (under 1 yd) 0.07

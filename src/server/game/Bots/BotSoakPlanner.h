@@ -136,6 +136,7 @@ namespace BotSoakPlan
         int32 RemainingMs = 0;
         uint32 BurstMs = 0;             // a burst of throws at the party is under way: until its last one has landed
         uint32 AgeMs = 0;               // since an areatrigger circle appeared
+        std::vector<std::pair<ObjectGuid, float>> Ways;     // the way of a member to the centre round what hurts between, where it is known
         std::vector<ObjectGuid> Planned;    // the members the pull plan assigned to it ahead (`BotPullPlan`): soakers taken first
     };
 
@@ -188,6 +189,10 @@ namespace BotSoakPlan
         float RiskCost = 6.0f;
         float RiskFloorPct = 10.0f;
         uint32 BurstTurnMs = 2500;      // from one touch circle to the next beside it, for a member that takes several after a burst (`BurstHolds`)
+        /// The first soaker of a circle for one with less than this to spare on its walk may fail it: a push, or what comes across its way, costs
+        /// as much. The next member is asked too as its own last moment to set out comes (`SecondGoes`).
+        uint32 SecondSpareMs = 2000;
+        uint32 SecondLastCallMs = 750;
         uint32 LateMs = 1000;           // no new soaker is ordered once the cast lands within this
         /// A circle for the whole party (`WholeParty`) takes each member off its work only for the walk it needs: its order is
         /// given once the cast's end is no further away than that walk (`WalkInMs`) and this.
@@ -456,6 +461,14 @@ namespace BotSoakPlan
 
     /// Whether an immunity keeps the aura of a circle touched in \a touchMs off \a member.
     inline bool Refuses(Member const& member, uint32 touchMs) { return member.ShellReady || member.ImmuneMs > touchMs; }
+
+    /// The yards \a member walks to the centre of \a cast's circle: its way round what hurts between, else the straight line.
+    float WayYd(Member const& member, Cast const& cast);
+
+    /// Whether the next member sets out for a circle of one soaker beside the one asked first: that one has \a firstWalkMs left to walk and little
+    /// time to spare on it, and the next one, \a nextWalkMs away, cannot wait any longer to be asked. Asked after the first one failed it would
+    /// come too late.
+    bool SecondGoes(int32 remainingMs, uint32 firstWalkMs, uint32 nextWalkMs, Config const& config);
 
     /// The time \a member needs to the edge of \a cast's circle at its full run speed.
     uint32 WalkMs(Member const& member, Cast const& cast);

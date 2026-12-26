@@ -1,0 +1,78 @@
+3|5|2026-12-26 01:32:17.277|109|run_slowed|{"what":"begin","rate":0.009999999776482582,"slows":"1309919 Frigid Roar -100%","left_ms":14970,"lasted_ms":0}
+3|5|2026-12-26 01:32:17.277|108|run_slowed|{"what":"begin","rate":0.009999999776482582,"slows":"1309919 Frigid Roar -100%","left_ms":14960,"lasted_ms":0}
+3||2026-12-26 01:32:17.277||root_wave|{"party":5,"held":0,"slowed":2,"in_strike":0,"strike_ms":-1,"ready":"","instance_id":5}
+3|6|2026-12-26 01:32:17.880|111|run_slowed|{"what":"begin","rate":0.009999999776482582,"slows":"1309919 Frigid Roar -100%","left_ms":14950,"lasted_ms":0}
+3|6|2026-12-26 01:32:17.880|110|run_slowed|{"what":"begin","rate":0.009999999776482582,"slows":"1309919 Frigid Roar -100%","left_ms":14940,"lasted_ms":0}
+3||2026-12-26 01:32:17.880||root_wave|{"party":6,"held":0,"slowed":2,"in_strike":0,"strike_ms":-1,"ready":"","instance_id":6}
+3|7|2026-12-26 01:32:20.6|113|run_slowed|{"what":"begin","rate":0.009999999776482582,"slows":"1309919 Frigid Roar -100%","left_ms":14910,"lasted_ms":0}
+3|7|2026-12-26 01:32:20.6|112|run_slowed|{"what":"begin","rate":0.009999999776482582,"slows":"1309919 Frigid Roar -100%","left_ms":14900,"lasted_ms":0}
+3||2026-12-26 01:32:20.6||root_wave|{"party":7,"held":0,"slowed":2,"in_strike":0,"strike_ms":-1,"ready":"","instance_id":7}
+3|5|2026-12-26 01:32:32.292|109|run_slowed|{"what":"end","rate":1.0199999809265137,"slows":"","left_ms":0,"lasted_ms":15015}
+3|5|2026-12-26 01:32:32.292|108|run_slowed|{"what":"end","rate":1.0199999809265137,"slows":"","left_ms":0,"lasted_ms":15015}
+3|6|2026-12-26 01:32:32.909|111|run_slowed|{"what":"end","rate":1.0199999809265137,"slows":"","left_ms":0,"lasted_ms":15030}
+3|6|2026-12-26 01:32:32.909|110|run_slowed|{"what":"end","rate":1.0199999809265137,"slows":"","left_ms":0,"lasted_ms":15030}
+3|7|2026-12-26 01:32:34.929|113|run_slowed|{"what":"end","rate":1.0199999809265137,"slows":"","left_ms":0,"lasted_ms":14923}
+3|7|2026-12-26 01:32:34.929|112|run_slowed|{"what":"end","rate":1.0199999809265137,"slows":"","left_ms":0,"lasted_ms":14923}
+3|5|2026-12-26 01:32:42.615|109|run_slowed|{"what":"begin","rate":0.009999999776482582,"slows":"1309919 Frigid Roar -100%","left_ms":14959,"lasted_ms":0}
+3|5|2026-12-26 01:32:42.615|108|run_slowed|{"what":"begin","rate":0.009999999776482582,"slows":"1309919 Frigid Roar -100%","left_ms":14949,"lasted_ms":0}
+3||2026-12-26 01:32:42.615||root_wave|{"party":5,"held":0,"slowed":2,"in_strike":0,"strike_ms":-1,"ready":"","instance_id":5}
+3|7|2026-12-26 01:32:45.497|113|run_slowed|{"what":"begin","rate":0.009999999776482582,"slows":"1309919 Frigid Roar -100%","left_ms":14930,"lasted_ms":0}
+3|7|2026-12-26 01:32:45.497|112|run_slowed|{"what":"begin","rate":0.009999999776482582,"slows":"1309919 Frigid Roar -100%","left_ms":14920,"lasted_ms":0}
+3||2026-12-26 01:32:45.497||root_wave|{"party":7,"held":0,"slowed":2,"in_strike":0,"strike_ms":-1,"ready":"","instance_id":7}
+3|6|2026-12-26 01:32:45.819|111|run_slowed|{"what":"begin","rate":0.009999999776482582,"slows":"1309919 Frigid Roar -100%","left_ms":14960,"lasted_ms":0}
+3|6|2026-12-26 01:32:45.819|110|run_slowed|{"what":"begin","rate":0.009999999776482582,"slows":"1309919 Frigid Roar -100%","left_ms":14950,"lasted_ms":0}
+3||2026-12-26 01:32:45.819||root_wave|{"party":6,"held":0,"slowed":2,"in_strike":0,"strike_ms":-1,"ready":"","instance_id":6}
+3|8|2026-12-26 01:33:42.525|115|run_slowed|{"what":"begin","rate":0.009999999776482582,"slows":"1309919 Frigid Roar -100%","left_ms":14960,"lasted_ms":0}
+3|8|2026-12-26 01:33:42.525|114|run_slowed|{"what":"begin","rate":0.009999999776482582,"slows":"1309919 Frigid Roar -100%","left_ms":14950,"lasted_ms":0}
+3||2026-12-26 01:33:42.525||root_wave|{"party":8,"held":0,"slowed":2,"in_strike":0,"strike_ms":-1,"ready":"Druivoneta: Bear Form, Druivonata: Bear Form","instance_id":8}
+3|8|2026-12-26 01:33:42.525|115|root_order|{"spell":5487,"name":"Bear Form","target":"Druivoneta","both":false,"after_ms":0,"strike_ms":-1,"in_strike":false,"slowed":true,"prison_pct":100,"instance_id":8}
+3|8|2026-12-26 01:33:42.525|114|root_order|{"spell":5487,"name":"Bear Form","target":"Druivonata","both":false,"after_ms":0,"strike_ms":-1,"in_strike":false,"slowed":true,"prison_pct":100,"instance_id":8}
+3|8|2026-12-26 01:33:42.535|114|root_free|{"spell":5487,"name":"Bear Form","target":"Druivonata","target_guid":114,"both":false,"after_ms":11,"cast_result":0,"still_held":false,"self_held":false}
+3|8|2026-12-26 01:33:42.625|114|run_slowed|{"what":"end","rate":1.3365209102630615,"slows":"","left_ms":0,"lasted_ms":100}
+3|8|2026-12-26 01:33:42.888|115|root_free|{"spell":5487,"name":"Bear Form","target":"Druivoneta","target_guid":115,"both":false,"after_ms":363,"cast_result":0,"still_held":false,"self_held":false}
+3|8|2026-12-26 01:33:42.927|115|run_slowed|{"what":"end","rate":1.2565209865570068,"slows":"","left_ms":0,"lasted_ms":402}
+3|9|2026-12-26 01:33:45.862|117|run_slowed|{"what":"begin","rate":0.009999999776482582,"slows":"1309919 Frigid Roar -100%","left_ms":15000,"lasted_ms":0}
+3|9|2026-12-26 01:33:45.862|116|run_slowed|{"what":"begin","rate":0.009999999776482582,"slows":"1309919 Frigid Roar -100%","left_ms":14990,"lasted_ms":0}
+3||2026-12-26 01:33:45.862||root_wave|{"party":9,"held":0,"slowed":2,"in_strike":0,"strike_ms":-1,"ready":"Druivonetb: Bear Form, Druivonatb: Bear Form","instance_id":9}
+3|9|2026-12-26 01:33:45.862|117|root_order|{"spell":5487,"name":"Bear Form","target":"Druivonetb","both":false,"after_ms":0,"strike_ms":-1,"in_strike":false,"slowed":true,"prison_pct":100,"instance_id":9}
+3|9|2026-12-26 01:33:45.862|116|root_order|{"spell":5487,"name":"Bear Form","target":"Druivonatb","both":false,"after_ms":0,"strike_ms":-1,"in_strike":false,"slowed":true,"prison_pct":100,"instance_id":9}
+3|9|2026-12-26 01:33:45.872|117|root_free|{"spell":5487,"name":"Bear Form","target":"Druivonetb","target_guid":117,"both":false,"after_ms":11,"cast_result":0,"still_held":false,"self_held":false}
+3|9|2026-12-26 01:33:45.964|117|run_slowed|{"what":"end","rate":1.2565209865570068,"slows":"","left_ms":0,"lasted_ms":102}
+3|9|2026-12-26 01:33:46.553|116|root_free|{"spell":5487,"name":"Bear Form","target":"Druivonatb","target_guid":116,"both":false,"after_ms":692,"cast_result":0,"still_held":false,"self_held":false}
+3|9|2026-12-26 01:33:46.582|116|run_slowed|{"what":"end","rate":1.3365209102630615,"slows":"","left_ms":0,"lasted_ms":721}
+3|10|2026-12-26 01:33:47.808|119|run_slowed|{"what":"begin","rate":0.009999999776482582,"slows":"1309919 Frigid Roar -100%","left_ms":14960,"lasted_ms":0}
+3|10|2026-12-26 01:33:47.808|118|run_slowed|{"what":"begin","rate":0.009999999776482582,"slows":"1309919 Frigid Roar -100%","left_ms":14950,"lasted_ms":0}
+3||2026-12-26 01:33:47.808||root_wave|{"party":10,"held":0,"slowed":2,"in_strike":0,"strike_ms":-1,"ready":"Druivonetc: Bear Form, Druivonatc: Bear Form","instance_id":10}
+3|10|2026-12-26 01:33:47.808|119|root_order|{"spell":5487,"name":"Bear Form","target":"Druivonetc","both":false,"after_ms":0,"strike_ms":-1,"in_strike":false,"slowed":true,"prison_pct":100,"instance_id":10}
+3|10|2026-12-26 01:33:47.808|118|root_order|{"spell":5487,"name":"Bear Form","target":"Druivonatc","both":false,"after_ms":0,"strike_ms":-1,"in_strike":false,"slowed":true,"prison_pct":100,"instance_id":10}
+3|10|2026-12-26 01:33:48.161|119|root_free|{"spell":5487,"name":"Bear Form","target":"Druivonetc","target_guid":119,"both":false,"after_ms":353,"cast_result":0,"still_held":false,"self_held":false}
+3|10|2026-12-26 01:33:48.220|119|run_slowed|{"what":"end","rate":1.3365209102630615,"slows":"","left_ms":0,"lasted_ms":412}
+3|10|2026-12-26 01:33:48.322|118|root_free|{"spell":5487,"name":"Bear Form","target":"Druivonatc","target_guid":118,"both":false,"after_ms":514,"cast_result":0,"still_held":false,"self_held":false}
+3|10|2026-12-26 01:33:48.322|118|run_slowed|{"what":"end","rate":1.3365209102630615,"slows":"","left_ms":0,"lasted_ms":514}
+3|8|2026-12-26 01:34:08.62|115|run_slowed|{"what":"begin","rate":0.009999999776482582,"slows":"1309919 Frigid Roar -100%","left_ms":14940,"lasted_ms":0}
+3|8|2026-12-26 01:34:08.62|114|run_slowed|{"what":"begin","rate":0.009999999776482582,"slows":"1309919 Frigid Roar -100%","left_ms":14930,"lasted_ms":0}
+3||2026-12-26 01:34:08.62||root_wave|{"party":8,"held":0,"slowed":2,"in_strike":0,"strike_ms":-1,"ready":"Druivoneta: Bear Form, Druivonata: Bear Form","instance_id":8}
+3|8|2026-12-26 01:34:08.62|115|root_order|{"spell":5487,"name":"Bear Form","target":"Druivoneta","both":false,"after_ms":0,"strike_ms":-1,"in_strike":false,"slowed":true,"prison_pct":100,"instance_id":8}
+3|8|2026-12-26 01:34:08.62|114|root_order|{"spell":5487,"name":"Bear Form","target":"Druivonata","both":false,"after_ms":0,"strike_ms":-1,"in_strike":false,"slowed":true,"prison_pct":100,"instance_id":8}
+3|8|2026-12-26 01:34:08.72|115|root_free|{"spell":5487,"name":"Bear Form","target":"Druivoneta","target_guid":115,"both":false,"after_ms":10,"cast_result":0,"still_held":false,"self_held":false}
+3|8|2026-12-26 01:34:08.73|114|root_free|{"spell":5487,"name":"Bear Form","target":"Druivonata","target_guid":114,"both":false,"after_ms":11,"cast_result":0,"still_held":false,"self_held":false}
+3|8|2026-12-26 01:34:08.162|115|run_slowed|{"what":"end","rate":1.2565209865570068,"slows":"","left_ms":0,"lasted_ms":100}
+3|8|2026-12-26 01:34:08.162|114|run_slowed|{"what":"end","rate":1.2565209865570068,"slows":"","left_ms":0,"lasted_ms":100}
+3|9|2026-12-26 01:34:12.655|117|run_slowed|{"what":"begin","rate":0.009999999776482582,"slows":"1309919 Frigid Roar -100%","left_ms":14940,"lasted_ms":0}
+3|9|2026-12-26 01:34:12.655|116|run_slowed|{"what":"begin","rate":0.009999999776482582,"slows":"1309919 Frigid Roar -100%","left_ms":14929,"lasted_ms":0}
+3||2026-12-26 01:34:12.655||root_wave|{"party":9,"held":0,"slowed":2,"in_strike":0,"strike_ms":-1,"ready":"Druivonetb: Bear Form, Druivonatb: Bear Form","instance_id":9}
+3|9|2026-12-26 01:34:12.655|117|root_order|{"spell":5487,"name":"Bear Form","target":"Druivonetb","both":false,"after_ms":0,"strike_ms":-1,"in_strike":false,"slowed":true,"prison_pct":100,"instance_id":9}
+3|9|2026-12-26 01:34:12.655|116|root_order|{"spell":5487,"name":"Bear Form","target":"Druivonatb","both":false,"after_ms":0,"strike_ms":-1,"in_strike":false,"slowed":true,"prison_pct":100,"instance_id":9}
+3|9|2026-12-26 01:34:12.665|117|root_free|{"spell":5487,"name":"Bear Form","target":"Druivonetb","target_guid":117,"both":false,"after_ms":10,"cast_result":0,"still_held":false,"self_held":false}
+3|9|2026-12-26 01:34:12.666|116|root_free|{"spell":5487,"name":"Bear Form","target":"Druivonatb","target_guid":116,"both":false,"after_ms":11,"cast_result":0,"still_held":false,"self_held":false}
+3|9|2026-12-26 01:34:12.755|117|run_slowed|{"what":"end","rate":1.2565209865570068,"slows":"","left_ms":0,"lasted_ms":100}
+3|9|2026-12-26 01:34:12.755|116|run_slowed|{"what":"end","rate":1.2565209865570068,"slows":"","left_ms":0,"lasted_ms":100}
+3|10|2026-12-26 01:34:14.544|119|run_slowed|{"what":"begin","rate":0.009999999776482582,"slows":"1309919 Frigid Roar -100%","left_ms":14960,"lasted_ms":0}
+3|10|2026-12-26 01:34:14.544|118|run_slowed|{"what":"begin","rate":0.009999999776482582,"slows":"1309919 Frigid Roar -100%","left_ms":14950,"lasted_ms":0}
+3||2026-12-26 01:34:14.544||root_wave|{"party":10,"held":0,"slowed":2,"in_strike":0,"strike_ms":-1,"ready":"Druivonetc: Bear Form, Druivonatc: Cat Form, Druivonatc: Bear Form","instance_id":10}
+3|10|2026-12-26 01:34:14.544|119|root_order|{"spell":5487,"name":"Bear Form","target":"Druivonetc","both":false,"after_ms":0,"strike_ms":-1,"in_strike":false,"slowed":true,"prison_pct":100,"instance_id":10}
+3|10|2026-12-26 01:34:14.544|118|root_order|{"spell":768,"name":"Cat Form","target":"Druivonatc","both":false,"after_ms":0,"strike_ms":-1,"in_strike":false,"slowed":true,"prison_pct":100,"instance_id":10}
+3|10|2026-12-26 01:34:14.553|119|root_free|{"spell":5487,"name":"Bear Form","target":"Druivonetc","target_guid":119,"both":false,"after_ms":10,"cast_result":0,"still_held":false,"self_held":false}
+3|10|2026-12-26 01:34:14.654|119|run_slowed|{"what":"end","rate":1.3365209102630615,"slows":"","left_ms":0,"lasted_ms":110}
+3|10|2026-12-26 01:34:15.169|118|root_free|{"spell":768,"name":"Cat Form","target":"Druivonatc","target_guid":118,"both":false,"after_ms":625,"cast_result":0,"still_held":false,"self_held":false}
+3|10|2026-12-26 01:34:15.268|118|run_slowed|{"what":"end","rate":1.5865209102630615,"slows":"","left_ms":0,"lasted_ms":724}

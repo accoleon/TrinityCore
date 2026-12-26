@@ -52,7 +52,9 @@ public:
 
     /// Whether a door that shuts as \a boss is pulled would shut between \a object and the boss.
     static bool DoorParts(Creature const* boss, WorldObject const* object);
-    /// `Ask` for a boss whose door shuts: `Waits` while a living member stands outside it, the members' place being the puller's own; bounded as
+    /// Whether it would shut \a member out: where it stands, or where the walk it is on ends.
+    static bool ShutsOut(Creature const* boss, Player const* member);
+    /// `Ask` for a boss whose door shuts: `Waits` while a living member stands outside it or walks out, the members' place being the puller's own; bounded as
     /// `Ask` is. A `door_waits`, `door_ready` or `door_spent` row at each change.
     static BotBossFloorRules::Answer AskDoor(Player* tank, Run& run, Creature const* boss, uint32 now);
 

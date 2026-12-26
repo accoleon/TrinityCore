@@ -30,7 +30,7 @@ class Player;
 
 /// The party's answer to a wave of prisons (a root whose spell summons the creature that has to die for it to end): as they land the controller
 /// reads who is held and who has a spell ready that ends a root, and orders the casts (`BotRootBreak::Answers`). The prisons nobody is ordered to end are
-/// the damage dealers' targets. A member's `held_in_strike` rotation rows stay for the roots that hold no prison and the prisons left.
+/// the damage dealers' targets. A member that slows leave less than half its run speed is answered as one held (`BotRootBreak::HeldBySlow`). A member's `held_in_strike` rotation rows stay for the roots that hold no prison and the prisons left.
 class TC_GAME_API BotRootOrders
 {
 public:
@@ -51,6 +51,7 @@ public:
     struct State
     {
         std::map<ObjectGuid, Party> Parties;                // bot-state: owner State
+        std::map<ObjectGuid, uint32> SlowSinceMs;           // bot-state: owner State - the members slows hold, and since when
     };
 
     static void Plan(BotInstanceController& controller, Map* map);

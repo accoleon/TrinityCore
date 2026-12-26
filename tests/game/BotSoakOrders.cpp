@@ -1806,3 +1806,78 @@ TEST_CASE("BotSoakPlanner: the way to a circle costs the tank little while the b
     tank.Tank = false;
     REQUIRE(BotSoakPlan::AwayCostOf(tank, circle, config) == struck);
 }
+
+TEST_CASE("Soak planner: the next member sets out while the first can still fail", "[botsoak]")
+{
+    BotSoakPlan::Config const config;
+    // The first has 0.6 s to spare after its walk, the next has to go now or never.
+    REQUIRE(BotSoakPlan::SecondGoes(5990, 4600, 4300, config));
+    // The first is as good as there.
+    REQUIRE_FALSE(BotSoakPlan::SecondGoes(5990, 2000, 4300, config));
+    // The next can wait, or is too late already.
+    REQUIRE_FALSE(BotSoakPlan::SecondGoes(5990, 4600, 2000, config));
+    REQUIRE_FALSE(BotSoakPlan::SecondGoes(5990, 4600, 4600, config));
+
+    // A circle for one, 6 s; member 2 walks 23 yd to it, member 3 stands 36 yd off, the tank beside them.
+    BotSoakPlan::Snapshot snapshot;
+    snapshot.NowMs = Now;
+    snapshot.Parties = { Raid };
+    snapshot.Members = { MemberAt(1, 40.0f, true), MemberAt(2, 23.0f), MemberAt(3, 36.0f) };
+    BotSoakPlan::Cast circle;
+    circle.Party = Raid;
+    circle.Caster = circle.CastId = CastA;
+    circle.Spell = 2;
+    circle.Radius = 5.0f;
+    circle.RuleSoakers = 1;
+    circle.AtCaster = true;
+    circle.Standing = true;
+    circle.RemainingMs = 5990;
+    Fixture f;
+
+    SECTION("the first has a long way round: both go, and the one that is there first keeps the circle")
+    {
+        circle.Ways = { { Guid(2), 29.0f } };
+        snapshot.Casts = { circle };
+        Plan(f, snapshot);
+        std::vector<BotSoakPlan::Order const*> const open = OpenOrders(f.Lane);
+        REQUIRE(open.size() == 2);
+        REQUIRE(open[0]->Bot == Guid(2));
+        REQUIRE_FALSE(open[0]->Soak.Second);
+        REQUIRE(open[1]->Bot == Guid(3));
+        REQUIRE(open[1]->Soak.Second);
+        f.Orders.Ack(open[1]->Id, BotOrder::Reason::None, Now + 50);
+        f.Orders.Ack(open[0]->Id, BotOrder::Reason::Range, Now + 50);
+        snapshot.NowMs = Now + 100;
+        Plan(f, snapshot);
+        REQUIRE(OpenOrders(f.Lane).size() == 1);
+        REQUIRE(OpenOrders(f.Lane).front()->Bot == Guid(3));
+    }
+    SECTION("the first arrives: the second is let go")
+    {
+        circle.Ways = { { Guid(2), 29.0f } };
+        snapshot.Casts = { circle };
+        Plan(f, snapshot);
+        uint64 const first = OpenOrders(f.Lane).front()->Id;
+        f.Orders.Ack(first, BotOrder::Reason::None, Now + 50);
+        f.Lane.Fire(first, Now + 100);
+        snapshot.NowMs = Now + 200;
+        Plan(f, snapshot);
+        REQUIRE(OpenOrders(f.Lane).size() == 1);
+        REQUIRE(OpenOrders(f.Lane).front()->Bot == Guid(2));
+    }
+    SECTION("a free way with time to spare asks one member")
+    {
+        snapshot.Members[1].X = 12.0f;
+        snapshot.Casts = { circle };
+        Plan(f, snapshot);
+        REQUIRE(OpenOrders(f.Lane).size() == 1);
+    }
+    SECTION("the member with the shorter walk is asked, not the one that stands nearer")
+    {
+        snapshot.Members[2].X = 26.0f;
+        circle.Ways = { { Guid(2), 40.0f } };
+        snapshot.Casts = { circle };
+        Plan(f, snapshot);
+        REQUIRE(OpenOrders(f.Lane).front()->Bot == Guid(3));
+    }
+}

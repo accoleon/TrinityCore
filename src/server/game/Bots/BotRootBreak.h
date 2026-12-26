@@ -65,10 +65,24 @@ namespace BotRootBreak
         Form        // a change of form: not for a tank, whose form is its armor
     };
 
+    /// A member whose slows leave it less than this share of its run speed walks nowhere: it is held as by a root. Two slows of half
+    /// its speed take all of it.
+    constexpr float HELD_SPEED_RATE = 0.5f;
+    /// A slow that ends sooner is over before a cast that ends it pays.
+    constexpr int32 SLOW_LEAST_MS = 2000;
+    /// Whether slows hold a member: \a slowLeftMs is what is left of the longest one (-1: it has no end).
+    constexpr bool HeldBySlow(float speedRate, bool slowed, int32 slowLeftMs)
+    {
+        return slowed && speedRate < HELD_SPEED_RATE && (slowLeftMs < 0 || slowLeftMs > SLOW_LEAST_MS);
+    }
+
     /// One member of the party as a wave of prisons has landed.
     struct Prisoner
     {
         bool Held = false;
+        bool Slowed = false;        // slows hold it (`HeldBySlow`)
+        bool Walks = false;         // it is slowed on the way to a circle it is ordered to
+        bool Attacked = false;      // an enemy strikes it
         bool Freed = false;         // a cast that ends its prison is under way
         bool InStrike = false;      // the jailer's next strike reaches it where it is held
         bool Tank = false;
@@ -86,6 +100,8 @@ namespace BotRootBreak
         bool ForAlly = false;                   // it may go to another member
         bool AlsoCaster = false;                // cast on another member it frees the caster too
         std::vector<std::size_t> InReach;       // the other members it reaches now
+        bool EndsRoot = true;
+        bool EndsSlow = false;
     };
 
     struct Answer
@@ -105,22 +121,31 @@ namespace BotRootBreak
 
     /// The casts that answer the prisons now, one for each caster and each prisoner at most. First the one that frees two, then every prisoner's own
     /// cooldown, then the ones for others, then the immunities while more prisons are left than the damage dealers break. \a strikeMs: until the
-    /// jailer's next strike lands (-1: not known).
+    /// jailer's next strike lands (-1: not known). A member held by slows is answered after the prisoners and by what costs little: no immunity.
     inline std::vector<Answer> Answers(std::vector<Prisoner> members, std::vector<Release> const& releases, int32 strikeMs)
     {
         std::vector<Answer> out;
         std::vector<bool> spent(members.size(), false);
-        auto const waits = [&](std::size_t i) { return members[i].Held && !members[i].Freed && members[i].PrisonPct > NEARLY_BROKEN_PCT; };
+        auto const waits = [&](std::size_t i, Release const& release)
+        {
+            Prisoner const& member = members[i];
+            if (member.Freed)
+                return false;
+            return member.Held ? release.EndsRoot && member.PrisonPct > NEARLY_BROKEN_PCT : member.Slowed && release.EndsSlow;
+        };
+        // A tank's form is its armor: it leaves it only while nothing strikes it.
+        auto const changesForm = [](Prisoner const& member) { return !member.Tank || (!member.Held && !member.Attacked); };
         auto const ownCast = [&](std::size_t i)
         {
             return !spent[i] && std::any_of(releases.begin(), releases.end(), [&](Release const& release)
             {
-                return release.Caster == i && !release.ForAlly && (release.Price == Cost::Free || release.Price == Cost::Damage || (release.Price == Cost::Form && !members[i].Tank));
+                return release.Caster == i && !release.ForAlly && (release.Price == Cost::Free || release.Price == Cost::Damage || (release.Price == Cost::Form && changesForm(members[i])))
+                    && (members[i].Held ? release.EndsRoot : release.EndsSlow);
             });
         };
         auto const answer = [&](Release const& release, std::size_t target)
         {
-            bool const both = target != release.Caster && release.AlsoCaster && waits(release.Caster);
+            bool const both = target != release.Caster && release.AlsoCaster && waits(release.Caster, release);
             members[target].Freed = true;
             if (both)
                 members[release.Caster].Freed = true;
@@ -132,13 +157,13 @@ namespace BotRootBreak
         auto const worth = [&](std::size_t i)
         {
             Prisoner const& member = members[i];
-            return (ownCast(i) ? 0 : 16) + (member.Tank ? 0 : 8) + (member.InStrike ? 4 : 0) + (member.Healer ? 2 : member.Melee ? 0 : 1);
+            return (member.Held ? 32 : 0) + (ownCast(i) ? 0 : 16) + (member.Tank ? 0 : 8) + (member.InStrike ? 4 : 0) + (member.Healer ? 2 : member.Melee ? 0 : 1);
         };
         auto const best = [&](Release const& release, bool self)
         {
             std::size_t pick = members.size();
             for (std::size_t i = 0; i < members.size(); ++i)
-                if (waits(i) && (i == release.Caster ? self : std::find(release.InReach.begin(), release.InReach.end(), i) != release.InReach.end())
+                if (waits(i, release) && (i == release.Caster ? self : std::find(release.InReach.begin(), release.InReach.end(), i) != release.InReach.end())
                     && (pick == members.size() || worth(i) > worth(pick)))
                     pick = i;
             return pick;
@@ -146,31 +171,31 @@ namespace BotRootBreak
         auto const own = [&](Cost price, auto const& when)
         {
             for (Release const& release : releases)
-                if (release.Price == price && !release.ForAlly && !spent[release.Caster] && waits(release.Caster) && when(members[release.Caster]))
+                if (release.Price == price && !release.ForAlly && !spent[release.Caster] && waits(release.Caster, release) && when(members[release.Caster]))
                     answer(release, release.Caster);
         };
 
         for (Release const& release : releases)
-            if (release.ForAlly && release.AlsoCaster && !spent[release.Caster] && waits(release.Caster))
+            if (release.ForAlly && release.AlsoCaster && !spent[release.Caster] && waits(release.Caster, release))
                 if (std::size_t const target = best(release, false); target < members.size())
                     answer(release, target);
         own(Cost::Damage, [](Prisoner const&) { return true; });
         own(Cost::Free, [](Prisoner const&) { return true; });
-        own(Cost::Form, [](Prisoner const& member) { return !member.Tank; });
+        own(Cost::Form, changesForm);
         for (Release const& release : releases)
             if (release.ForAlly && !spent[release.Caster])
                 if (std::size_t const target = best(release, true); target < members.size())
                     answer(release, target);
-        own(Cost::Moves, [](Prisoner const& member) { return member.InStrike && !member.Tank; });
-        own(Cost::Immunity, [&](Prisoner const&)
+        own(Cost::Moves, [](Prisoner const& member) { return (member.Held ? member.InStrike : member.Walks) && !member.Tank; });
+        own(Cost::Immunity, [&](Prisoner const& member)
         {
             uint32 left = 0;
-            for (std::size_t i = 0; i < members.size(); ++i)
-                left += waits(i) ? 1 : 0;
-            return left > DEALERS_BREAK;
+            for (Prisoner const& other : members)
+                left += other.Held && !other.Freed && other.PrisonPct > NEARLY_BROKEN_PCT ? 1 : 0;
+            return member.Held && left > DEALERS_BREAK;
         });
         if (strikeMs >= 0 && strikeMs <= LIFE_MS)
-            own(Cost::Life, [](Prisoner const& member) { return member.InStrike && !member.Tank; });
+            own(Cost::Life, [](Prisoner const& member) { return member.Held && member.InStrike && !member.Tank; });
         return out;
     }
 

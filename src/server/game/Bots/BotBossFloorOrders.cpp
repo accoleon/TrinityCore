@@ -174,7 +174,7 @@ Rules::Answer BotBossFloorOrders::Ask(Player* tank, Run& run, Creature const* bo
     return answer;
 }
 
-bool BotBossFloorOrders::DoorParts(Creature const* boss, WorldObject const* object)
+static bool DoorPartsAt(Creature const* boss, BotCarryRules::Point const& from)
 {
     InstanceScript const* const script = boss->GetInstanceScript();
     Optional<uint32> const id = script ? script->GetEncounterBossIdOfCreatureEntry(boss->GetEntry()) : Optional<uint32>();
@@ -185,8 +185,23 @@ bool BotBossFloorOrders::DoorParts(Creature const* boss, WorldObject const* obje
     return std::any_of(doors->begin(), doors->end(), [&](ObjectGuid const& guid)
     {
         GameObject const* const door = boss->GetMap()->GetGameObject(guid);
-        return door && BotCarryRules::DoorShutsBetween(point(object), point(boss), point(door));
+        return door && BotCarryRules::DoorShutsBetween(from, point(boss), point(door));
     });
+}
+
+bool BotBossFloorOrders::DoorParts(Creature const* boss, WorldObject const* object)
+{
+    return DoorPartsAt(boss, { object->GetPositionX(), object->GetPositionY(), object->GetPositionZ() });
+}
+
+bool BotBossFloorOrders::ShutsOut(Creature const* boss, Player const* member)
+{
+    if (DoorParts(boss, member))
+        return true;
+    if (!member->movespline->Initialized() || member->movespline->Finalized())
+        return false;
+    G3D::Vector3 const end = member->movespline->FinalDestination();
+    return DoorPartsAt(boss, { end.x, end.y, end.z });
 }
 
 Rules::Answer BotBossFloorOrders::AskDoor(Player* tank, Run& run, Creature const* boss, uint32 now)
@@ -198,7 +213,7 @@ Rules::Answer BotBossFloorOrders::AskDoor(Player* tank, Run& run, Creature const
     std::string far;
     for (GroupReference const& reference : group->GetMembers())
         if (Player const* const member = reference.GetSource(); member && member != tank && member->IsInWorld() && member->IsAlive()
-            && member->GetMap() == boss->GetMap() && DoorParts(boss, member))
+            && member->GetMap() == boss->GetMap() && ShutsOut(boss, member))
         {
             ++outside;
             far = member->GetName();

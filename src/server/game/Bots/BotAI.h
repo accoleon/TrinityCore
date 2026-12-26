@@ -943,11 +943,16 @@ private:
     /// The area a creature that strikes whoever touches it covers for a walk of the bot, out to where an escape from it starts: one that
     /// wanders within a few yards or stands still. None for any other hazard.
     std::optional<BotGroundWalk::Disk> TouchArea(BotHazard::Hazard const& hazard) const;
+    /// The yards of the best way to melee contact with \a target at \a bearing that lie in the reach of such creatures; 0 while the bot itself
+    /// stands in one's reach.
+    float TouchYardsTo(Unit const* target, float bearing) const;
 public:
     /// The longest a walk waits at the rim of lasting ground for a way round it.
     static constexpr uint32 GROUND_HOLD_MAX_MS = 5000;
     /// The same in a fight, on the way to a creature it strikes or a use: a member that waits there does nothing for the party.
     static constexpr uint32 GROUND_HOLD_FIGHT_MS = 1500;
+    /// The yards of \a bot's walk to \a centre round the lasting ground between; the straight line's when none lies there.
+    static float WayYards(Player const* bot, WorldObject const* centre);
     /// Whether a walk to (\a x, \a y) ends in lasting ground, or so near it that an escape starts there.
     bool InLastingGround(float x, float y) const;
     /// The place in melee reach of \a target nearest to the bot's side of it that lies in no ground area, on the floor, in the target's sight

@@ -194,6 +194,7 @@ namespace BotOrder
         bool Side = false;              // the bot leaves the whole party's circle for this one and stands at (X, Y)
         uint32 Shell = 0;               // ... with this immunity of its own, cast as it leaves the whole party's circle (0: none)
         float OutsideYd = 0.0f;         // ... whose edge is this far from (X, Y)
+        bool Second = false;            // another member is asked for the circle already and may come too late: whoever is there first keeps it
         float DistanceYd = 0.0f;        // the bot's distance from the centre when the order was issued
         // A touch circle's choice, with a hit on the whole party known: when it lands and what it takes from the bot, and the lowest
         // health the touch is expected to leave it there (% of its maximum).

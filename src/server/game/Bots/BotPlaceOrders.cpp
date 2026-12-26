@@ -16,6 +16,7 @@
  */
 
 #include "BotPlaceOrders.h"
+#include "AreaTrigger.h"
 #include "BotAI.h"
 #include "BotAIInternal.h"
 #include "BotEncounter.h"
@@ -41,6 +42,7 @@
 #include "ObjectAccessor.h"
 #include "Player.h"
 #include "Spell.h"
+#include "SpellAuraEffects.h"
 #include "Timer.h"
 #include <algorithm>
 #include <cmath>
@@ -300,6 +302,15 @@ void BotPlaceOrders::PlanParty(BotInstanceController& controller, ObjectGuid gro
             since = now ? now : 1;
         member.OutOfReach = out && getMSTimeDiff(since, now) >= PLACE_OUT_MS;
     }
+
+    // The clouds no cast goes in or out of: each area of a caster whose aura keeps a member from casting past its edge.
+    for (Player const* const player : players)
+        for (AuraEffect const* const effect : player->GetAuraEffectsByType(SPELL_AURA_INTERFERE_ALL_TARGETING))
+            if (Unit const* const caster = effect->GetCaster())
+                for (AreaTrigger const* const area : caster->GetAreaTriggers([](AreaTrigger const* trigger) { return trigger->IsInWorld() && !trigger->IsRemoved(); }))
+                    if (player->GetExactDist2d(area) <= area->GetMaxSearchRadius() + player->GetCombatReach()
+                        && std::none_of(plan.Clouds.begin(), plan.Clouds.end(), [area](BotPlacePlan::Cloud const& cloud) { return cloud.X == area->GetPositionX() && cloud.Y == area->GetPositionY(); }))
+                        plan.Clouds.push_back({ area->GetPositionX(), area->GetPositionY(), area->GetMaxSearchRadius() });
 
     plan.Sleepers = BotWayOrders::SleepersOf(asker ? asker : players.front());
 

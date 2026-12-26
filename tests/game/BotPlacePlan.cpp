@@ -373,3 +373,26 @@ TEST_CASE("Places: a danger outranks the gathering for a holding cast", "[botpla
     CHECK_FALSE(Of(places, 1));
     CHECK(Of(places, 2));
 }
+
+TEST_CASE("Places: a bearer keeps to its healer's side of a cloud no cast crosses", "[botplace]")
+{
+    Party party;
+    party.Clouds.push_back({ 0.0f, 0.0f, 10.0f });
+    CHECK(Clouded(party, 0.0f, 7.0f, 0.0f, 12.0f));
+    CHECK_FALSE(Clouded(party, 0.0f, 7.0f, 0.0f, -7.0f));
+    CHECK_FALSE(Clouded(party, 0.0f, 17.0f, 0.0f, -17.0f));
+
+    // All stand in the cloud's north, the bearer among them: the short way out leads over its edge.
+    party.Members = { At(Role::Tank, 0.0f, 7.0f), At(Role::Healer, 1.0f, 6.0f), At(Role::Ranged, 0.5f, 7.5f) };
+    party.Members[2].CarriedYd = 4.0f;
+    std::vector<Place> const places = Assign(party, Rules, Open);
+    Place const* const bearer = Of(places, 2);
+    REQUIRE(bearer);
+    CHECK(bearer->Why == Need::Carried);
+    CHECK(Between(*bearer, 1.0f, 6.0f) > 4.0f);
+    CHECK_FALSE(Clouded(party, bearer->X, bearer->Y, 1.0f, 6.0f));
+    party.Clouds.clear();
+    std::vector<Place> const open = Assign(party, Rules, Open);
+    REQUIRE(Of(open, 2));
+    CHECK(Between(*Of(open, 2), 0.0f, 0.0f) > 10.0f);
+}

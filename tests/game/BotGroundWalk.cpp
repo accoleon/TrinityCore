@@ -521,3 +521,13 @@ TEST_CASE("A knockback carries farther past a ledge than over level ground", "[B
     CHECK(FlightYd(20.0f, 10.0f, Gravity, [](float yd) { return yd < 9.0f ? 0.0f : 30.0f; }) <= 10.0f);
     CHECK(FlightYd(0.0f, 10.0f, Gravity, [](float) { return 0.0f; }) == 0.0f);
 }
+
+TEST_CASE("Ground walk: a member in reach walks through no touch for a better place", "[botgroundwalk]")
+{
+    using BotGroundWalk::KeepsPlace;
+    CHECK(KeepsPlace(true, false, 12.2f));
+    CHECK_FALSE(KeepsPlace(true, false, 0.0f));
+    // Out of reach it has to go, and a tank's place is the fight's.
+    CHECK_FALSE(KeepsPlace(false, false, 12.2f));
+    CHECK_FALSE(KeepsPlace(true, true, 12.2f));
+}

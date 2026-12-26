@@ -204,6 +204,12 @@ BotPlacePlan::Need BotPlacePlan::NeedAt(Party const& party, std::size_t index, f
     return Need::None;
 }
 
+bool BotPlacePlan::Clouded(Party const& party, float ax, float ay, float bx, float by)
+{
+    return std::any_of(party.Clouds.begin(), party.Clouds.end(), [&](Cloud const& cloud)
+        { return (Yd(ax, ay, cloud.X, cloud.Y) <= cloud.Radius) != (Yd(bx, by, cloud.X, cloud.Y) <= cloud.Radius); });
+}
+
 float BotPlacePlan::CostOf(Party const& party, std::size_t index, float x, float y, Places const& places, EscapeQuery const& query,
     Config const& config, bool& late)
 {
@@ -271,7 +277,7 @@ float BotPlacePlan::CostOf(Party const& party, std::size_t index, float x, float
         {
             // The healer's own place counts every member, each for a part.
             float const weight = member.Part == Role::Healer ? 0.5f : 1.0f;
-            cost += weight * (Past(yd, config.HealSlackYd) * HEAL_YARD_COST + (yd > party.HealYd ? OUT_OF_HEAL_COST : 0.0f));
+            cost += weight * (Past(yd, config.HealSlackYd) * HEAL_YARD_COST + (yd > party.HealYd || Clouded(party, x, y, places[other].first, places[other].second) ? OUT_OF_HEAL_COST : 0.0f));
         }
         if (mate.Part == Role::Tank)
             cost += Past(yd, member.Part == Role::Melee ? config.MeleeSlackYd : config.RangedSlackYd) * TANK_YARD_COST;

@@ -295,6 +295,19 @@ namespace BotSoakOrders
             }
         }
 
+        // The way of each member to a circle for one that stands: round what hurts between, as its walk will go.
+        for (BotSoakPlan::Cast& cast : snapshot.Casts)
+        {
+            AreaTrigger const* const circle = cast.Standing && cast.RuleSoakers == 1 && !cast.PreferLowAura
+                ? map->GetAreaTrigger(cast.Caster) : nullptr;
+            if (!circle)
+                continue;
+            for (BotSoakPlan::Member const& member : snapshot.Members)
+                if (member.Party == cast.Party && member.Bot && member.Alive && std::hypot(member.X - cast.X, member.Y - cast.Y) > cast.Radius)
+                    if (Player* const player = ObjectAccessor::GetPlayer(map, member.Guid))
+                        cast.Ways.emplace_back(member.Guid, BotAI::WayYards(player, circle));
+        }
+
         // A small party's touch circles: what a touch does to each member, and the hit on the whole party it may still tick into.
         for (BotSoakPlan::Cast& cast : snapshot.Casts)
         {

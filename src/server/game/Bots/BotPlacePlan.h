@@ -118,10 +118,19 @@ namespace BotPlacePlan
         std::vector<std::pair<float, float>> Refused;   // places its walk was refused to a short while ago
     };
 
+    /// An area whose edge no cast crosses: whoever stands in it reaches only the others in it, whoever stands outside only the others outside.
+    struct Cloud
+    {
+        float X = 0.0f;
+        float Y = 0.0f;
+        float Radius = 0.0f;
+    };
+
     struct Party
     {
         std::vector<Member> Members;    // MAX_MEMBERS at most
         DangerMap Dangers;
+        std::vector<Cloud> Clouds;
         std::vector<Sleeper> Sleepers;
         float HealYd = 38.0f;           // the healer's reach, with a margin
         float MusterInSec = -1.0f;      // until a cast lands that holds every member where it stands (below 0: none is near)
@@ -179,6 +188,9 @@ namespace BotPlacePlan
 
     /// What member \a member needs at (\a x, \a y) with the others at \a places.
     Need NeedAt(Party const& party, std::size_t member, float x, float y, std::vector<std::pair<float, float>> const& places, Config const& config);
+
+    /// Whether the edge of a cloud lies between (\a ax, \a ay) and (\a bx, \a by).
+    bool Clouded(Party const& party, float ax, float ay, float bx, float by);
 
     /// The cost of a place of \a member at (\a x, \a y) with the others at \a places; \a late: the walk ends after a strike.
     float CostOf(Party const& party, std::size_t member, float x, float y, std::vector<std::pair<float, float>> const& places,

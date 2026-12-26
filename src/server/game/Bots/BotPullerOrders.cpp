@@ -16,6 +16,7 @@
  */
 
 #include "BotAssistRules.h"
+#include "BotBossFloorOrders.h"
 #include "BotInstanceLog.h"
 #include "BotCrossOrders.h"
 #include "BotDungeonMgrInternal.h"
@@ -962,6 +963,18 @@ bool BotPullerOrders::PullerCommit(BotInstanceController& controller, Player* bo
     party.PatrolWaitTotalSinceMs = 0;
     party.PatrolWaitDone.clear();
     party.PatrolInPack.clear();
+
+    // The door of a boss's room shuts as the fight begins: nobody is left outside it, or on the way out after the last creature.
+    if (BotPullerRules::OpensFight(picker))
+        if (Creature* const boss = target->ToCreature(); boss && IsEncounterBoss(boss) && !boss->IsInCombat()
+            && !BotBossFloorOrders::DoorParts(boss, bot) && BotBossFloorOrders::AskDoor(bot, run, boss, now) == BotBossFloorRules::Answer::Waits)
+        {
+            BotInstanceLog::Because("boss_door_member");
+            if (run.Guided)
+                run.Walk.GuideProgressMs = now;
+            sBotDungeonMgr->HoldAnchor(bot, movementOverridden);
+            return false;
+        }
 
     // A boss pull opens after the pre-pull phase: the countdown, the members' openers timed to land at the pull.
     if (BotPullerRules::OpensFight(picker))

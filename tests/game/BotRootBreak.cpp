@@ -164,3 +164,71 @@ TEST_CASE("Root break: a damage cooldown is kept for a prison about to land", "[
     REQUIRE_FALSE(BotRootBreak::KeepsForPrison(false, 12000));
     REQUIRE_FALSE(BotRootBreak::KeepsForPrison(false, -1));
 }
+
+TEST_CASE("Root break: slows that leave less than half the run speed hold a member", "[BotRootBreak]")
+{
+    REQUIRE(BotRootBreak::HeldBySlow(0.01f, true, 15000));
+    REQUIRE(BotRootBreak::HeldBySlow(0.49f, true, -1));
+    REQUIRE_FALSE(BotRootBreak::HeldBySlow(0.5f, true, 15000));
+    REQUIRE_FALSE(BotRootBreak::HeldBySlow(0.01f, false, 0));
+    // It is over before a cast pays.
+    REQUIRE_FALSE(BotRootBreak::HeldBySlow(0.01f, true, BotRootBreak::SLOW_LEAST_MS));
+}
+
+TEST_CASE("Root break: a slowed member is freed by what ends slows, and by no immunity", "[BotRootBreak]")
+{
+    auto const slowEnder = [](std::size_t caster, uint32 spell, Cost price, bool root)
+    {
+        Release release = Own(caster, spell, price);
+        release.EndsSlow = true;
+        release.EndsRoot = root;
+        return release;
+    };
+    std::vector<Prisoner> members(5);
+    members[0].Tank = true;
+    members[1].Healer = true;
+    for (Prisoner& member : members)
+        member.Slowed = true;
+
+    SECTION("each its own, a damage cooldown and the immunities stay")
+    {
+        std::vector<Answer> const answers = Answers(members, { slowEnder(0, 48265, Cost::Free, false), slowEnder(1, 586, Cost::Free, false),
+            Own(2, 227847, Cost::Damage), Own(3, 31224, Cost::Immunity), Own(4, 642, Cost::Life) }, 1000);
+        REQUIRE(answers.size() == 2);
+        REQUIRE(Of(answers, 0)->Spell == 48265);
+        REQUIRE(Of(answers, 1)->Spell == 586);
+    }
+    SECTION("the cast for others goes to a prisoner before a slowed member")
+    {
+        Release freedom = Freedom(1, false);
+        freedom.EndsSlow = true;
+        members[1].Slowed = false;
+        members[2].Held = true;
+        members[2].Melee = true;
+        std::vector<Answer> const answers = Answers(members, { freedom }, 8000);
+        REQUIRE(answers.size() == 1);
+        REQUIRE(answers[0].Target == 2);
+    }
+    SECTION("a tank changes its form only while nothing strikes it")
+    {
+        Release const form = slowEnder(0, 768, Cost::Form, true);
+        REQUIRE(Answers(members, { form }, -1).size() == 1);
+        members[0].Attacked = true;
+        REQUIRE(Answers(members, { form }, -1).empty());
+        members[0].Attacked = false;
+        members[0].Held = true;
+        REQUIRE(Answers(members, { form }, -1).empty());
+    }
+    SECTION("what throws its caster across the ground is for the way to a circle")
+    {
+        Release const leap = slowEnder(4, 781, Cost::Moves, true);
+        REQUIRE(Answers(members, { leap }, -1).empty());
+        members[4].Walks = true;
+        REQUIRE(Answers(members, { leap }, -1).size() == 1);
+    }
+    SECTION("what ends slows only is not cast in a prison")
+    {
+        members[1].Held = true;
+        REQUIRE(Answers(members, { slowEnder(1, 586, Cost::Free, false) }, -1).empty());
+    }
+}

@@ -399,6 +399,21 @@ namespace BotSoakPlan
                 _board.SetState(*order, OrderState::Refused, Reason::Unknown, now);
         }
 
+        // Of two members asked for a circle of one the first there keeps it.
+        std::vector<uint64> spare;
+        for (Order const& order : Orders())
+            if (IsUnfired(order.State))
+                for (Order const& other : Orders())
+                    if (other.Id != order.Id && other.Soak.Caster == order.Soak.Caster && other.Soak.CastId == order.Soak.CastId
+                        && other.State == OrderState::Fired && (order.Soak.Second || other.Soak.Second))
+                    {
+                        spare.push_back(order.Id);
+                        break;
+                    }
+        for (uint64 const id : spare)
+            if (Order* const order = Find(id))
+                _board.SetState(*order, OrderState::Cancelled, Reason::Covered, now);
+
         // A human who walked into a circle after its plan is a hit the plan counts on: the bots still walking in beyond the
         // planned hits stand down (covered), the farthest first. A member already in the circle keeps its spot.
         for (Cast const& cast : snapshot.Casts)
@@ -674,9 +689,22 @@ namespace BotSoakPlan
         return best;
     }
 
+    float WayYd(Member const& member, Cast const& cast)
+    {
+        float const straightYd = std::hypot(member.X - cast.X, member.Y - cast.Y);
+        auto const way = std::find_if(cast.Ways.begin(), cast.Ways.end(), [&member](auto const& entry) { return entry.first == member.Guid; });
+        return way == cast.Ways.end() || straightYd <= cast.Radius ? straightYd : std::max(straightYd, way->second);
+    }
+
+    bool SecondGoes(int32 remainingMs, uint32 firstWalkMs, uint32 nextWalkMs, Config const& config)
+    {
+        int64 const nextMs = int64(config.ReactionMs) + nextWalkMs;
+        return remainingMs < int64(firstWalkMs) + config.SecondSpareMs && remainingMs >= nextMs && remainingMs < nextMs + config.SecondLastCallMs;
+    }
+
     uint32 WalkMs(Member const& member, Cast const& cast)
     {
-        float const yards = std::max(std::hypot(member.X - cast.X, member.Y - cast.Y) - cast.Radius, 0.0f);
+        float const yards = std::max(WayYd(member, cast) - cast.Radius, 0.0f);
         return uint32(yards / std::max(member.RunSpeed, 1.0f) * 1000.0f);
     }
 
@@ -996,7 +1024,8 @@ namespace BotSoakPlan
             {
                 if (member.Party != cast.Party || !member.Alive || member.Guid == cast.Marked)
                     continue;
-                float const distance = DistanceTo(member, cast);
+                // The way it really walks, round what hurts on it: a circle near by may be a long way off.
+                float const distance = WayYd(member, cast);
                 if (!member.Bot)
                 {
                     // A human is not ordered; one standing in the circle is a hit the plan counts on.
@@ -1111,8 +1140,33 @@ namespace BotSoakPlan
                 continue;
 
             uint32 const have = open + present;
+            // A circle for one whose soaker is still on its way with little to spare: the next member sets out as its last moment to do so comes.
+            auto const askSecond = [&](Member const* first, uint32 beginsMs)
+            {
+                if (!first || planned != 1 || whole || touch || present || !cast.Standing || DistanceTo(*first, cast) <= cast.Radius)
+                    return;
+                Candidate const* next = nullptr;
+                for (Candidate const& candidate : candidates)
+                    if (candidate.Who != first && candidate.Tier && !candidate.Who->Tank && (!next || candidate.Distance < next->Distance))
+                        next = &candidate;
+                if (!next || !SecondGoes(cast.RemainingMs, beginsMs + WalkMs(*first, cast), WalkMs(*next->Who, cast), config))
+                    return;
+                Order order = MakeOrder(*next->Who, cast, planned, 2, false, next->Distance, now);
+                order.Soak.Second = true;
+                out.push_back(std::move(order));
+                busy.push_back(next->Who->Guid);
+            };
             if (have >= planned)
+            {
+                if (open == 1)
+                    for (Order const& order : lane.Orders())
+                        if (order.Soak.Caster == cast.Caster && order.Soak.CastId == cast.CastId && IsUnfired(order.State) && !order.Soak.Marked)
+                        {
+                            askSecond(snapshot.FindMember(order.Bot), 0);
+                            break;
+                        }
                 continue;
+            }
             // Late in the cast no new soaker is walked in, but back into a circle the whole party stands in; the first plan of a cast
             // always orders.
             if (known && !(whole && cast.Standing) && cast.RemainingMs < int32(config.LateMs))
@@ -1141,6 +1195,7 @@ namespace BotSoakPlan
                 }
                 out.push_back(std::move(order));
                 busy.push_back(member->Guid);
+                askSecond(member, config.ReactionMs);
             }
         }
         return out;

@@ -88,7 +88,7 @@ namespace BotOrder
                 case OrderKind::Soak:
                     event.UInt("caster_guid", order.Soak.Caster.GetCounter()).UInt("cast_id", order.Soak.CastId.GetCounter())
                         .Str("role", order.Soak.Marked ? "marked" : "soaker").UInt("rank", order.Soak.Rank)
-                        .UInt("planned", order.Soak.Planned).Bool("side", order.Soak.Side).Real("radius", order.Soak.Radius)
+                        .UInt("planned", order.Soak.Planned).Bool("side", order.Soak.Side).Bool("second", order.Soak.Second).Real("radius", order.Soak.Radius)
                         .Real("distance", order.Soak.DistanceYd).Int("land_in_ms", Diff(order.Soak.LandMs, order.StateMs));
                     if (order.Soak.HitLossPct > 0.0f)
                         event.UInt("hit_in_ms", order.Soak.HitInMs).Real("hit_loss_pct", order.Soak.HitLossPct).Real("lowest_pct", order.Soak.LowestPct);

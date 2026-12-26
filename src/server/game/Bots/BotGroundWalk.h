@@ -89,6 +89,11 @@ namespace BotGroundWalk
     /// an area counted `InsideCostYd` more and each yard outside `Config::Bound` `OutsideCostYd` more. An end inside an area is still reached.
     Step NextStep(float fromX, float fromY, float toX, float toY, std::vector<Disk> const& disks, Config const& config = {});
 
+    /// Whether a member that strikes its target from where it stands keeps that place although a better one waits elsewhere: the best way
+    /// there leads \a touchYd through the reach of creatures that strike at a touch.
+    constexpr float TOUCH_LEAST_YD = 0.5f;
+    constexpr bool KeepsPlace(bool inReach, bool tank, float touchYd) { return inReach && !tank && touchYd > TOUCH_LEAST_YD; }
+
     /// The next leg of a walk that goes round the areas at a distance: `NextStep` with every area widened by the first of \a marginsYd
     /// that gives a way clear of them, the widest first; with none it is the last one's. A walk longer than `Config::MaxWalkYd` is
     /// planned to a point on it out of every area.

@@ -1355,6 +1355,25 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
                     return;
                 }
             }
+            // Behind the target, or at a drier spot, no strike is worth a walk through what strikes at a touch: in reach the bot stays.
+            if (inReach && wantBehind && BotGroundWalk::KeepsPlace(inReach, isTank, TouchYardsTo(target, target->GetOrientation() + wantAngle)))
+            {
+                MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
+                if ((active == CHASE_MOTION_TYPE || (_meleeGroundWalkMs && active == POINT_MOTION_TYPE)) && MayMove(MoveOwner::Assist, "posture_chase"))
+                {
+                    motion->MoveIdle();
+                    me->StopMoving();
+                    _meleeChaseGenerator = nullptr;
+                    _meleeGroundWalkMs = 0;
+                }
+                if (getMSTimeDiff(_meleeGroundTurnLogMs, now) >= 1000)
+                {
+                    _meleeGroundTurnLogMs = now ? now : 1;
+                    BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "touch_stay").Str("target", target->GetName())
+                        .UInt("entry", target->GetEntry()).Real("target_yd", me->GetExactDist2d(target)).Emit();
+                }
+                return;
+            }
             // The way to the spot goes round the lasting ground areas on it: the chase walks a straight line.
             if ((!inReach || (wantBehind && !ChaseAngle(wantAngle, wantTolerance).IsAngleOkay(target->GetRelativeAngle(me))))
                 && MayMove(MoveOwner::Assist, "posture_chase")

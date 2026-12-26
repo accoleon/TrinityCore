@@ -1073,6 +1073,27 @@ bool BotAI::WalkMeetsGround(Player const* bot, float x, float y)
     return ai && BotGroundWalk::InsideYards(bot->GetPositionX(), bot->GetPositionY(), x, y, ai->LastingGround(nullptr)) > 0.0f;
 }
 
+float BotAI::WayYards(Player const* bot, WorldObject const* centre)
+{
+    float const straightYd = bot->GetExactDist2d(centre);
+    BotAI const* const ai = bot->IsInWorld() ? dynamic_cast<BotAI const*>(bot->GetAI()) : nullptr;
+    return !ai ? straightYd : std::max(straightYd, BotGroundWalk::NextStep(bot->GetPositionX(), bot->GetPositionY(), centre->GetPositionX(),
+        centre->GetPositionY(), ai->LastingGround(centre)).WayYd);
+}
+
+float BotAI::TouchYardsTo(Unit const* target, float bearing) const
+{
+    std::vector<BotGroundWalk::Disk> touches;
+    for (BotHazard::Hazard const& hazard : BotHazard::CollectShared(me, BotHazard::SEARCH_RANGE))
+        if (std::optional<BotGroundWalk::Disk> const touch = hazard.Source != target ? TouchArea(hazard) : std::nullopt)
+            touches.push_back(*touch);
+    if (touches.empty() || BotGroundWalk::Covered(me->GetPositionX(), me->GetPositionY(), touches))
+        return 0.0f;
+    float const contactYd = target->GetCombatReach() + me->GetCombatReach() + CONTACT_DISTANCE;
+    return BotGroundWalk::NextStep(me->GetPositionX(), me->GetPositionY(), target->GetPositionX() + std::cos(bearing) * contactYd,
+        target->GetPositionY() + std::sin(bearing) * contactYd, touches).InsideYd;
+}
+
 std::optional<BotGroundWalk::Disk> BotAI::PartyCircleOf(Player const* bot)
 {
     constexpr uint32 KeepMs = 1000;

@@ -33,9 +33,11 @@
 #include "ObjectAccessor.h"
 #include "Player.h"
 #include "Spell.h"
+#include "SpellAuraEffects.h"
 #include "SpellHistory.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
+#include "StringFormat.h"
 #include "TemporarySummon.h"
 #include "Timer.h"
 #include <algorithm>
@@ -47,6 +49,8 @@ namespace
 {
     /// Whom a spell of the catalogue is cast at.
     enum class Aim : uint8 { Self, Ally, Enemy };
+    /// What a spell of the catalogue ends.
+    enum class Ends : uint8 { Root, Slow, Both };
 
     struct Row
     {
@@ -57,31 +61,33 @@ namespace
         uint32 AlsoCaster = 0;      // the talent with which it frees its caster too when it is cast on another member
         uint32 Blocks = 0;          // an aura that forbids it, or keeps it from ending a root
         uint32 Becomes = 0;         // the spell a talent puts in its place that ends a root as well; any other one does not
+        Ends What = Ends::Root;
     };
 
-    /// The spells of the classes and races that end a root, by the client data and the logged casts that ended one. Not listed, since they end snares
-    /// only or need no longer end anything: Phantasm 108942, Jet Stream 462817, Vengeful Retreat 198793, Demonic Circle: Teleport 48020 without
-    /// Soulburn, Death's Advance 48265, Shimmer 212653, Ice Cold 414658, Avatar 107574, Stampeding Roar 77764, Shadowmeld 58984, Aspect of the Turtle 186265.
-    constexpr std::array<Row, 18> CATALOGUE =
+    /// The spells of the classes and races that end a root, by the client data and the logged casts that ended one, and those that end a slow. Not listed, since they end
+    /// neither or belong to another plan: Jet Stream 462817, Vengeful Retreat 198793, Demonic Circle: Teleport 48020 without Soulburn, Shimmer 212653, Ice Cold 414658, Avatar 107574, Stampeding Roar 77764, Shadowmeld 58984, Aspect of the Turtle 186265.
+    constexpr std::array<Row, 20> CATALOGUE =
     { {
-        { 1044,   Rules::Cost::Free,     Aim::Ally,  0,      305394 },          // Blessing of Freedom; Unbound Freedom
-        { 116841, Rules::Cost::Free,     Aim::Ally },                           // Tiger's Lust
-        { 58875,  Rules::Cost::Free },                                          // Spirit Walk
-        { 212552, Rules::Cost::Moves },                                         // Wraith Walk: its caster does nothing else meanwhile
-        { 20589,  Rules::Cost::Free },                                          // Escape Artist
-        { 100,    Rules::Cost::Free,     Aim::Enemy, 444776, 0, 458386 },       // Charge with Relentless Pursuit, once in 30 seconds
-        { 227847, Rules::Cost::Damage,   Aim::Self,  0,      0, 0, 446035 },    // Bladestorm, and the one a Slayer has in its place
-        { 768,    Rules::Cost::Form,     Aim::Self,  0,      0, 768 },          // Cat Form
-        { 5487,   Rules::Cost::Form,     Aim::Self,  0,      0, 5487 },         // Bear Form
-        { 1953,   Rules::Cost::Moves },                                         // Blink; Shimmer in its place ends none
-        { 781,    Rules::Cost::Moves,    Aim::Self,  109215 },                  // Disengage with Posthaste
-        { 1856,   Rules::Cost::Immunity },                                      // Vanish
-        { 31224,  Rules::Cost::Immunity },                                      // Cloak of Shadows
-        { 642,    Rules::Cost::Life,     Aim::Self,  0,      0, 25771 },        // Divine Shield; Forbearance
-        { 45438,  Rules::Cost::Life,     Aim::Self,  0,      0, 41425 },        // Ice Block; Hypothermia
-        { 47585,  Rules::Cost::Life },                                          // Dispersion
-        { 370960, Rules::Cost::Life },                                          // Emerald Communion
-        { 53271,  Rules::Cost::Free,     Aim::Ally }                            // Master's Call
+        { 1044,   Rules::Cost::Free,     Aim::Ally,  0,      305394, 0, 0, Ends::Both }, // Blessing of Freedom; Unbound Freedom
+        { 116841, Rules::Cost::Free,     Aim::Ally,  0,      0, 0, 0, Ends::Both }, // Tiger's Lust
+        { 58875,  Rules::Cost::Free,     Aim::Self,  0,      0, 0, 0, Ends::Both }, // Spirit Walk
+        { 212552, Rules::Cost::Moves,    Aim::Self,  0,      0, 0, 0, Ends::Both }, // Wraith Walk: its caster does nothing else meanwhile
+        { 20589,  Rules::Cost::Free,     Aim::Self,  0,      0, 0, 0, Ends::Both }, // Escape Artist
+        { 100,    Rules::Cost::Free,     Aim::Enemy, 444776, 0, 458386, 0, Ends::Both }, // Charge with Relentless Pursuit, once in 30 seconds
+        { 227847, Rules::Cost::Damage,   Aim::Self,  0,      0, 0, 446035 }, // Bladestorm, and the one a Slayer has in its place
+        { 768,    Rules::Cost::Form,     Aim::Self,  0,      0, 768, 0, Ends::Both }, // Cat Form
+        { 5487,   Rules::Cost::Form,     Aim::Self,  0,      0, 5487, 0, Ends::Both }, // Bear Form
+        { 1953,   Rules::Cost::Moves }, // Blink; Shimmer in its place ends none
+        { 781,    Rules::Cost::Moves,    Aim::Self,  109215, 0, 0, 0, Ends::Both }, // Disengage with Posthaste
+        { 1856,   Rules::Cost::Immunity }, // Vanish
+        { 31224,  Rules::Cost::Immunity }, // Cloak of Shadows
+        { 642,    Rules::Cost::Life,     Aim::Self,  0,      0, 25771 }, // Divine Shield; Forbearance
+        { 45438,  Rules::Cost::Life,     Aim::Self,  0,      0, 41425 }, // Ice Block; Hypothermia
+        { 47585,  Rules::Cost::Life }, // Dispersion
+        { 370960, Rules::Cost::Life }, // Emerald Communion
+        { 53271,  Rules::Cost::Free,     Aim::Ally }, // Master's Call
+        { 48265,  Rules::Cost::Free,     Aim::Self,  0,      0, 0, 0, Ends::Slow }, // Death's Advance: no slow takes its caster below its own speed
+        { 586,    Rules::Cost::Free,     Aim::Self,  108942, 0, 0, 0, Ends::Slow } // Fade with Phantasm
     } };
 
     constexpr float PRISON_SEARCH_YD = 10.0f;
@@ -92,9 +98,68 @@ namespace
     /// A cast of its own that ends within this is not broken for the freeing one.
     constexpr uint32 SHORT_CAST_MS = 500;
 
+    std::string NameOf(uint32 spell)
+    {
+        SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE);
+        return info ? (*info->SpellName)[LOCALE_enUS] : "";
+    }
+
     bool CanAct(Player const* member)
     {
         return !member->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING);
+    }
+
+    /// The slows on \a member with their amounts, for its rows, and what is left of the longest one (-1: it has no end); false: there is none.
+    bool SlowsOf(Player const* member, int32& leftMs, std::string* names = nullptr)
+    {
+        bool slowed = false;
+        leftMs = 0;
+        for (AuraEffect const* const effect : member->GetAuraEffectsByType(SPELL_AURA_MOD_DECREASE_SPEED))
+        {
+            if (effect->GetAmount() >= 0)
+                continue;
+            int32 const left = effect->GetBase()->GetDuration();
+            leftMs = !slowed ? left : leftMs < 0 || left < 0 ? -1 : std::max(leftMs, left);
+            slowed = true;
+            if (names)
+                *names += Trinity::StringFormat("{}{} {} {}%", names->empty() ? "" : ", ", effect->GetId(), NameOf(effect->GetId()), effect->GetAmount());
+        }
+        return slowed;
+    }
+
+    bool SlowedDown(Player const* member)
+    {
+        int32 leftMs = 0;
+        bool const slowed = SlowsOf(member, leftMs);
+        return Rules::HeldBySlow(member->GetSpeedRate(MOVE_RUN), slowed, leftMs);
+    }
+
+    /// A prison or slows keep \a member where it stands.
+    bool Kept(Player const* member) { return BotPullApproachOrders::Imprisoned(member) || SlowedDown(member); }
+
+    /// Whether \a member is under way to a circle it is ordered to stand in.
+    bool WalksToCircle(BotInstanceController& controller, Player const* member)
+    {
+        BotOrder::Order const* const order = controller.SoakLane().OpenOrderOf(member->GetGUID());
+        return order && order->State != BotOrder::OrderState::Fired;
+    }
+
+    /// A row as slows take a member below `HELD_SPEED_RATE`, with every slow on it, and one as it is over it again.
+    void NoteSlowed(BotRootOrders::State& state, Player const* member, uint32 now)
+    {
+        int32 leftMs = 0;
+        std::string names;
+        bool const slow = member->GetSpeedRate(MOVE_RUN) < Rules::HELD_SPEED_RATE;
+        auto const known = state.SlowSinceMs.find(member->GetGUID());
+        if (slow == (known != state.SlowSinceMs.end()))
+            return;
+        SlowsOf(member, leftMs, &names);
+        BotEvent("Group", "controller", "run_slowed").Bot(member).By("framework").Str("what", slow ? "begin" : "end").Real("rate", member->GetSpeedRate(MOVE_RUN))
+            .Str("slows", names).Int("left_ms", leftMs).UInt("lasted_ms", slow ? 0 : getMSTimeDiff(known->second, now)).Emit();
+        if (slow)
+            state.SlowSinceMs.emplace(member->GetGUID(), now);
+        else
+            state.SlowSinceMs.erase(known);
     }
 
     /// The spell \a member's button casts now, when it can pay for it and it is not on cooldown; null: it cannot.
@@ -151,11 +216,6 @@ namespace
         return members;
     }
 
-    std::string NameOf(uint32 spell)
-    {
-        SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE);
-        return info ? (*info->SpellName)[LOCALE_enUS] : "";
-    }
 }
 
 void BotRootOrders::Plan(BotInstanceController& controller, Map* map)
@@ -171,7 +231,9 @@ void BotRootOrders::Plan(BotInstanceController& controller, Map* map)
             continue;
         std::vector<Player*> const members = LivingMembers(group, map);
         Party& party = state.Parties[groupGuid];
-        if (std::none_of(members.begin(), members.end(), [](Player const* member) { return BotPullApproachOrders::Imprisoned(member); }))
+        for (Player const* const member : members)
+            NoteSlowed(state, member, now);
+        if (std::none_of(members.begin(), members.end(), Kept))
         {
             party = {};
             continue;
@@ -185,7 +247,7 @@ void BotRootOrders::Plan(BotInstanceController& controller, Map* map)
         {
             Order const& order = itr->second;
             Player const* const target = ObjectAccessor::GetPlayer(map, order.Target);
-            bool const held = target && target->IsAlive() && BotPullApproachOrders::Imprisoned(target);
+            bool const held = target && target->IsAlive() && Kept(target);
             bool const late = getMSTimeDiff(order.FiredMs ? order.FiredMs : order.IssuedMs, now) > (order.FiredMs ? EFFECT_MS : ORDER_MS);
             if (held && late)
                 party.Failed.emplace(itr->first, order.Spell);
@@ -206,6 +268,11 @@ void BotRootOrders::Plan(BotInstanceController& controller, Map* map)
             prisoner.Tank = sBotLfgMgr->IsPartyTank(member);
             prisoner.Healer = BotAI::HoldsHealerPosture(member);
             prisoner.Melee = BotAI::ResolveCombatPosture(member) == BotAI::CombatPosture::Melee;
+            prisoner.Slowed = SlowedDown(member);
+            prisoner.Walks = prisoner.Slowed && WalksToCircle(controller, member);
+            prisoner.Attacked = !member->getAttackers().empty();
+            if (!prisoner.Held && prisoner.Slowed)
+                prisoner.Freed = EndsSoon(controller, member);
             if (prisoner.Held)
             {
                 prisoner.PrisonPct = PrisonPct(member);
@@ -225,13 +292,15 @@ void BotRootOrders::Plan(BotInstanceController& controller, Map* map)
             for (Row const& row : CATALOGUE)
             {
                 SpellInfo const* const info = party.Failed.count({ member->GetGUID(), row.Spell }) ? nullptr : ReadySpell(member, row);
-                if (!info || (row.At == Aim::Enemy && (!prisoner.Held || !EnemyFor(member, info))))
+                if (!info || (row.At == Aim::Enemy && ((!prisoner.Held && !prisoner.Slowed) || !EnemyFor(member, info))))
                     continue;
                 Rules::Release release;
                 release.Caster = i;
                 release.Spell = row.Spell;
                 release.Price = row.Price;
                 release.ForAlly = row.At == Aim::Ally;
+                release.EndsRoot = row.What != Ends::Slow;
+                release.EndsSlow = row.What != Ends::Root;
                 release.AlsoCaster = row.AlsoCaster && member->HasAura(row.AlsoCaster);
                 if (release.ForAlly)
                     for (std::size_t other = 0; other < members.size(); ++other)
@@ -248,6 +317,7 @@ void BotRootOrders::Plan(BotInstanceController& controller, Map* map)
                 ready += (ready.empty() ? "" : ", ") + members[release.Caster]->GetName() + ": " + NameOf(release.Spell);
             BotEvent("Group", "controller", "root_wave").By("framework").UInt("party", groupGuid.GetCounter())
                 .UInt("held", uint32(std::count_if(prisoners.begin(), prisoners.end(), [](Rules::Prisoner const& prisoner) { return prisoner.Held; })))
+                .UInt("slowed", uint32(std::count_if(prisoners.begin(), prisoners.end(), [](Rules::Prisoner const& prisoner) { return prisoner.Slowed; })))
                 .UInt("in_strike", uint32(std::count_if(prisoners.begin(), prisoners.end(), [](Rules::Prisoner const& prisoner) { return prisoner.InStrike; })))
                 .Int("strike_ms", strikeMs).Str("ready", ready).UInt("instance_id", map->GetInstanceId()).Emit();
         }
@@ -259,7 +329,7 @@ void BotRootOrders::Plan(BotInstanceController& controller, Map* map)
             order = { target->GetGUID(), answer.Spell, now, 0, answer.Both };
             BotEvent("Group", "controller", "root_order").Bot(caster).By("framework").UInt("spell", answer.Spell).Str("name", NameOf(answer.Spell))
                 .Str("target", target->GetName()).Bool("both", answer.Both).UInt("after_ms", getMSTimeDiff(party.SinceMs, now)).Int("strike_ms", strikeMs)
-                .Bool("in_strike", prisoners[answer.Target].InStrike).Real("prison_pct", prisoners[answer.Target].PrisonPct)
+                .Bool("in_strike", prisoners[answer.Target].InStrike).Bool("slowed", prisoners[answer.Target].Slowed).Real("prison_pct", prisoners[answer.Target].PrisonPct)
                 .UInt("instance_id", map->GetInstanceId()).Emit();
         }
     }
@@ -299,7 +369,7 @@ void BotRootOrders::Act(Player* bot)
     }
     auto const row = std::find_if(CATALOGUE.begin(), CATALOGUE.end(), [&](Row const& one) { return one.Spell == order.Spell; });
     Player* const target = ObjectAccessor::GetPlayer(*bot, order.Target);
-    if (row == CATALOGUE.end() || !target || !BotPullApproachOrders::Imprisoned(target))
+    if (row == CATALOGUE.end() || !target || !Kept(target))
         return;
     SpellInfo const* const base = sSpellMgr->GetSpellInfo(order.Spell, DIFFICULTY_NONE);
     Unit::GetCastSpellInfoResult const resolved = static_cast<Unit const*>(bot)->GetCastSpellInfo(base);
@@ -339,7 +409,7 @@ void BotRootOrders::Act(Player* bot)
         }
     BotEvent("Combat", "rotation", "root_free").Bot(bot).UInt("spell", info->Id).Str("name", NameOf(info->Id)).Str("target", target->GetName())
         .UInt("target_guid", target->GetGUID().GetCounter()).Bool("both", order.Both).UInt("after_ms", getMSTimeDiff(sinceMs, now)).Int("cast_result", int32(result))
-        .Bool("still_held", BotPullApproachOrders::Imprisoned(target)).Bool("self_held", BotPullApproachOrders::Imprisoned(bot)).Emit();
+        .Bool("still_held", Kept(target)).Bool("self_held", Kept(bot)).Emit();
 }
 
 bool BotRootOrders::Keeps(Player const* bot, uint32 spell)

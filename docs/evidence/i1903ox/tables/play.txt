@@ -1,0 +1,23 @@
+17:36:46 restarting the server with Bot.Dungeon.GatherLearn = 0, Bot.Perf.Enable = 1, Bot.AutoLogin.Min = 0, Bot.AutoLogin.Max = 1
+17:37:04 rev ok: i1903ox runs 2fa8fd9e78f4 (its tree HEAD)
+17:37:05 host load 4.9, longest world tick not measured yet
+17:37:06 staging 11 parties (up to 825 s)
+17:37:22 waiting for the parties to prepare (0 of 11)
+17:38:22 all 11 parties are prepared
+17:38:36 the bots are as staged
+17:48:50 aob +20: out of reach of its limit at 617 s, given up, forces 159/729, bosses 0
+18:01:41 aok +20: out of reach of its limit at 1398 s, given up, forces 562/729, bosses 1
+18:06:13 oc +20: out of reach of its limit at 1660 s, given up, forces 592/729, bosses 1
+18:06:34 aog +20: finished in 1697 s, forces 761/729, bosses 3
+18:06:55 oe +20: finished in 1702 s, forces 729/729, bosses 3
+18:07:57 aoi +20: finished in 1766 s, forces 794/729, bosses 3
+18:08:07 aol +20: finished in 1772 s, forces 736/729, bosses 3
+18:08:17 aoa +20: finished in 1789 s, forces 769/729, bosses 3
+18:08:28 aof +20: finished in 1798 s, forces 794/729, bosses 3
+18:08:38 aoj +20: finished in 1823 s, forces 769/729, bosses 3
+18:08:38 aom +20: finished in 1852 s, forces 745/729, bosses 3
+18:08:43 saving the archive and the logs
+18:08:44 saved to /home/accoleon/wowmidnight-runtime/evidence/i1903ox/wave
+next: tools/mplus-run/mplus-run report /home/accoleon/wowmidnight-runtime/evidence/i1903ox/wave/bots-events.sqlite.zst --dungeon den-of-nalorakk --out /home/accoleon/wowmidnight-runtime/evidence/i1903ox/wave/report
+Fri Dec 25 06:08:44 PM PST 2026
+exit 0
