@@ -52,6 +52,7 @@ namespace BotExternalPlan
             case Wait::First:  return "first_window";
             case Wait::Kept:   return "kept_for_window";
             case Wait::Busy:   return "caster_busy";
+            case Wait::Blow:   return "no_blow_near";
             default:           return "";
         }
     }
@@ -393,6 +394,13 @@ namespace BotExternalPlan
         return handedPct > 0.0f && healthPct - handedPct >= endPct && lowestPct - handedPct < floorPct;
     }
 
+    bool RedirectWaits(Member const& member, uint32 nowMs, Config const& config)
+    {
+        // The swings of a pack project a member at full health low: they are the heals' to answer until it is.
+        return member.HealthPct > config.RedirectHealthPct
+            && !(member.Deadly && member.DriverSpell && member.CrossMs && Diff(member.CrossMs, nowMs) <= int64(config.RedirectBlowMs));
+    }
+
     Wait WaitsFor(Snapshot const& snapshot, Member const& member, Need const& need, Config const& config)
     {
         uint32 const now = snapshot.NowMs;
@@ -488,6 +496,7 @@ namespace BotExternalPlan
             struct Pick { Agent const* Agent; External const* External; uint32 LastOrderedMs; bool Answers; };
             std::vector<Pick> picks;
             bool casterFalls = false;
+            bool noBlow = false;
             bool occupied = false;
             for (Agent const& agent : snapshot.Agents)
             {
@@ -531,6 +540,11 @@ namespace BotExternalPlan
                         casterFalls = true;
                         continue;
                     }
+                    if (external.Redirects && !planned && RedirectWaits(*member, now, config))
+                    {
+                        noBlow = true;
+                        continue;
+                    }
                     if (!best || (answers != bestAnswers ? answers : external.RecoveryMs < best->RecoveryMs))
                     {
                         best = &external;
@@ -547,8 +561,8 @@ namespace BotExternalPlan
             }
             if (picks.empty())
             {
-                need->NoCandidate = !casterFalls && !kept && (!occupied || falls);
-                need->Why = casterFalls ? Wait::Caster : kept ? Wait::Kept : occupied ? Wait::Busy : Wait::None;
+                need->NoCandidate = !casterFalls && !kept && !noBlow && (!occupied || falls);
+                need->Why = casterFalls ? Wait::Caster : noBlow ? Wait::Blow : kept ? Wait::Kept : occupied ? Wait::Busy : Wait::None;
                 continue;
             }
             std::sort(picks.begin(), picks.end(), [&](Pick const& a, Pick const& b)

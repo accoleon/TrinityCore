@@ -37,6 +37,11 @@
 /// Plain numbers in, no world read: `BotBurstOrders` fills them, tests/game/BotBurstPlan.cpp checks them.
 namespace BotBurstPlan
 {
+    /// Whether a member goes to no cast away from the pack: it has a press of the burst to make on that pack now or within \a BURST_NEAR_MS (\a dueInMs; none:
+    /// nothing). The walk there and back takes the party's damage window with it.
+    constexpr int64 BURST_NEAR_MS = 2000;
+    constexpr bool StaysForBurst(std::optional<int64> dueInMs, bool atPack) { return dueInMs && *dueInMs <= BURST_NEAR_MS && !atPack; }
+
     enum class Kind : uint8 { Burst = 0, Guard = 1 };
     constexpr std::size_t KINDS = 2;
     TC_GAME_API char const* KindName(Kind kind);

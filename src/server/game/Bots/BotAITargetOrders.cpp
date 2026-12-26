@@ -1845,8 +1845,10 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                     bool const summoner = party.Summoner && unit == priorityEnemy;
                     bool const seen = member->IsWithinLOSInMap(unit);
                     bool const ownSpot = seen && yd - unit->GetCombatReach() <= reachYd;
-                    if (dealer.Role == BotTargetPlan::MemberRole::Dealer && BotTargetPlan::LeavesPack(
-                            packFirst || (packStands && party.Trash && unit->IsCreature() && !unit->ToCreature()->GetSpawnId()),
+                    BotTargetPlan::Enemy const* const known = party.FindEnemy(unit->GetGUID());
+                    bool const alone = BotTargetPlan::LeftAlone(packStands && party.Trash, unit->IsCreature() && !unit->ToCreature()->GetSpawnId(),
+                        known && BotTargetPlan::Weakens(*known), unit->GetHealthPct(), known ? known->MemberStacks : 0);
+                    if (dealer.Role == BotTargetPlan::MemberRole::Dealer && BotTargetPlan::LeavesPack(packFirst || alone,
                             packTank && packTank->GetExactDist2d(unit) - unit->GetCombatReach() > StandSummonerYards, dealer.Ranged, ownSpot, prison(unit) || burns(unit),
                             unit->IsCreature() && stragglers.count(unit->ToCreature()) && ai->EscortsCaster(unit->GetGUID()),
                             packTank && member->GetExactDist2d(packTank) <= reachYd && member->IsWithinLOSInMap(packTank)))

@@ -168,6 +168,15 @@ namespace BotBlowHeal
     /// The tank falls when its health runs out this soon.
     constexpr uint32 TANK_FALLS_MS = 6000;
 
+    /// Whether a member needs a long answer now: it dies for sure (\a dies), or the auras on it leave it no more than \a sparePct.
+    constexpr bool DiesWithout(bool dies, float healthPct, float aurasLowestPct, float sparePct)
+    {
+        return dies || (aurasLowestPct + 1.0f < healthPct && aurasLowestPct <= sparePct);
+    }
+    /// Whether what the party's plan keeps for a later moment stays kept: until the member dies without it (\a dies) or its auras call for it
+    /// (\a aurasCall), and while another answer covers it (\a covered).
+    constexpr bool KeepsForPlan(bool aurasCall, bool dies, bool covered) { return (!aurasCall && !dies) || covered; }
+
     /// Whether the healer, busy for \a startMs, heals each of \a members before it dies, one after the other, the first to die first.
     TC_GAME_API bool HealsAll(uint32 startMs, std::vector<Dying> members, Config const& config);
 

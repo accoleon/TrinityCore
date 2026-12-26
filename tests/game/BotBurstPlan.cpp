@@ -681,3 +681,13 @@ TEST_CASE("An immunity a boss's circle needs is kept while a use now would leave
     CHECK(!KeptForCircle(false, 240.0, 240.0));     // it is back by then
     CHECK(!KeptForCircle(false, -1.0, 240.0));      // he lies behind the party
 }
+
+TEST_CASE("BotBurstPlan: a member with a press due on the pack goes to no cast away from it", "[BotBurstPlan]")
+{
+    STATIC_REQUIRE(BotBurstPlan::StaysForBurst(0, false));
+    STATIC_REQUIRE(BotBurstPlan::StaysForBurst(-5000, false));
+    STATIC_REQUIRE(BotBurstPlan::StaysForBurst(BotBurstPlan::BURST_NEAR_MS, false));
+    STATIC_REQUIRE_FALSE(BotBurstPlan::StaysForBurst(BotBurstPlan::BURST_NEAR_MS + 1, false));
+    STATIC_REQUIRE_FALSE(BotBurstPlan::StaysForBurst(0, true));                 // the caster stands in the pack
+    STATIC_REQUIRE_FALSE(BotBurstPlan::StaysForBurst(std::nullopt, false));
+}

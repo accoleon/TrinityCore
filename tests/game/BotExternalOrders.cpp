@@ -575,6 +575,9 @@ TEST_CASE("External orders: a caster its own hit kills takes over no other membe
     asked.ProjectedPct = 44.0f;
     asked.AskedMs = Now;
     snapshot.Members = { asked };
+    // Asked for at full health, with no blow named: the redirect waits.
+    CHECK(Fight().Tick(snapshot).empty());
+    snapshot.Members[0].HealthPct = 60.0f;
     CHECK(Fight().Tick(snapshot).size() == 1);
     snapshot.Agents[0].Falls = true;
     Fight kept;
@@ -647,4 +650,32 @@ TEST_CASE("External orders: a healer busy with another order keeps its external 
     CHECK(busy(5000) == std::pair(std::size_t(0), Wait::Busy));
     // The member falls now: the external does not wait for the dispel.
     CHECK(busy(1000) == std::pair(std::size_t(1), Wait::None));
+}
+
+TEST_CASE("External orders: Blessing of Sacrifice waits for low health or a named blow that is near", "[botexternal]")
+{
+    External sacrifice = ReadyExternal(Sacrifice, 120000, { { Hurt, 24.0f, true, false } });
+    sacrifice.Redirects = true;
+    // A named blow in two seconds, met at full health.
+    CHECK(Fight().Tick(With({ Falling(Hurt, 2000, -8.0f) }, { sacrifice })).size() == 1);
+    // One that is still far off.
+    CHECK(Fight().Tick(With({ Falling(Hurt, 5000, -8.0f) }, { sacrifice })).empty());
+    // The swings of a pack at full health, and once they have taken it down.
+    Member struck = Falling(Hurt, 2000, -8.0f);
+    struck.DriverSpell = 0;
+    Fight fight;
+    CHECK(fight.Tick(With({ struck }, { sacrifice })).empty());
+    REQUIRE(fight.Needs.size() == 1);
+    CHECK(fight.Needs[0].Why == Wait::Blow);
+    CHECK_FALSE(fight.Needs[0].NoCandidate);
+    struck.HealthPct = 65.0f;
+    CHECK(fight.Tick(With({ struck }, { sacrifice })).size() == 1);
+    // The whole-fight plan names its moment itself.
+    Member planned = Falling(Hurt, 5000, -8.0f);
+    planned.PlannedBot = Paladin;
+    planned.PlannedSpell = Sacrifice;
+    CHECK(Fight().Tick(With({ planned }, { sacrifice })).size() == 1);
+    // One that takes nothing on its caster goes as before.
+    External protection = ReadyExternal(Protection, 300000, { { Hurt, 24.0f, true, false } });
+    CHECK(Fight().Tick(With({ Falling(Hurt, 5000, -8.0f) }, { protection })).size() == 1);
 }

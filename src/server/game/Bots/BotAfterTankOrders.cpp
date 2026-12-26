@@ -220,7 +220,9 @@ void BotAfterTankOrders::Plan(BotInstanceController& controller, Map* map)
                     last.Raise = last.Raise || member->IsResurrectRequested() || controller.BattleResLane().OpenOrderOn(member->GetGUID());
                 else if (uint32 const battleRes = sBotRotationMgr->BattleResSpellOf(member))
                     last.Raise = last.Raise || (Ready(member, battleRes) && script && script->GetCombatResurrectionCharges() > 0);
-            if (!party.LetsGo && Rules::LastLetsGo(last, script && script->IsEncounterInProgress(), getMSTimeDiff(party.AloneMs, now)))
+            if (party.LetsGo)
+                party.LetsGo = Rules::LastStillLetsGo(last, script && script->IsEncounterInProgress());
+            else if (Rules::LastLetsGo(last, script && script->IsEncounterInProgress(), getMSTimeDiff(party.AloneMs, now)))
             {
                 party.LetsGo = true;
                 BotEvent("Group", "controller", "last_lets_go").By("framework").UInt("alone_ms", getMSTimeDiff(party.AloneMs, now))

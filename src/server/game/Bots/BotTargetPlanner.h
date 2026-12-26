@@ -212,6 +212,13 @@ namespace BotTargetPlan
         return packFirst && offPack && !prison && !escort && !(ranged && fromSpot && !packInReach);
     }
 
+    /// Whether a summoned creature that stands off alone while the pack stands at the tank is left alone: nobody has more than one target there. One whose
+    /// repeated cast lowers the party's maximum health wherever it stands (\a weakens) is ended all the same once it was struck or a member carries that.
+    constexpr bool LeftAlone(bool packStands, bool summoned, bool weakens, float healthPct, uint32 memberStacks)
+    {
+        return packStands && summoned && !(weakens && (healthPct < 100.0f || memberStacks > 0));
+    }
+
     /// A member's role for the target lane: dealers take the focus and the add split; a healer's damage goes only on the
     /// focus; a tank takes the focus only while the focus is a priority add and it tanks no other enemy.
     enum class MemberRole : uint8 { Dealer, Healer, Tank };

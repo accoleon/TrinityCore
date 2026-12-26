@@ -135,3 +135,20 @@ TEST_CASE("After the tank: one defensive at a time, a raised tank's before the c
     CHECK_FALSE(RaisedShields(7000, true, 1, 2.0f, 60.0f));
     CHECK_FALSE(RaisedShields(1000, true, 1, 2.0f, 95.0f));
 }
+
+TEST_CASE("After the tank: the last member fights again when somebody can be raised or the boss dies", "[botaftertank]")
+{
+    Hope hope{ .Members = 5, .Living = 1, .FightLeftSec = 600.0f };
+    CHECK(LastStillLetsGo(hope, true));
+    hope.FightLeftSec = -1.0f;                                                  // it casts nothing: the kill time is unknown
+    CHECK(LastStillLetsGo(hope, true));
+    hope.FightLeftSec = 4.0f;
+    CHECK_FALSE(LastStillLetsGo(hope, true));
+    hope.FightLeftSec = 600.0f;
+    hope.Raise = true;
+    CHECK_FALSE(LastStillLetsGo(hope, true));
+    hope.Raise = false;
+    CHECK_FALSE(LastStillLetsGo(hope, false));
+    hope.Living = 2;
+    CHECK_FALSE(LastStillLetsGo(hope, true));
+}

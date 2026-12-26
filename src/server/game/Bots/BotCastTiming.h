@@ -25,6 +25,14 @@
 /// Whether a cast is worth its time, on plain values: a target that dies before the cast lands, and a cast that a kick would cut short.
 namespace BotCastTiming
 {
+    /// When a button is ready: with the spell a talent put in its place, both have to be back, since the server keeps a cooldown on either.
+    constexpr uint32 ReadyInMs(uint32 buttonMs, bool replaced, uint32 castMs) { return replaced ? std::max(buttonMs, castMs) : buttonMs; }
+
+    /// Whether a target left because the bot stood out of its sight stays none for it, \a sinceMs after it was left: until the bot sees it again, and
+    /// for a moment at least, so that one step does not turn it to and fro.
+    constexpr uint32 SIGHT_LEAST_MS = 1000;
+    constexpr bool SightBars(uint32 sinceMs, uint32 forgetMs, bool sees) { return sinceMs < forgetMs && !(sees && sinceMs >= SIGHT_LEAST_MS); }
+
     /// The health a creature loses: a sum that halves every `LOSS_HALF_LIFE_MS`, and since when it is watched.
     constexpr uint32 LOSS_HALF_LIFE_MS = 3000;
     /// A creature first struck this recently has no pace yet.

@@ -1,0 +1,90 @@
+rt key 4 i5 24460440   108.2 Keinute/268T by Territorial Matriarch 0 for 0% | hp 3s/1.5/.5/last 85/61/8/0 under40 1.0s | healer 9yd casts None dead 0 | own [] ext []
+      -1.84 order {'kind': 'blow', 'spell': 0, 'state': 'issued', 'reason': '', 'land_in_ms': 3495, 'need': 0, 'short': 0}
+      -1.49 order {'kind': 'blow', 'spell': 0, 'state': 'accepted', 'reason': '', 'land_in_ms': 3147, 'need': 194360.296875, 'short': 87107.8515625}
+rt key 4 i5 24460440   109.4 Drelbilaete/65H by Keen-Eyed Striker 1238439 for 6% | hp 3s/1.5/.5/last 50/46/7/7 under40 1.0s | healer 0yd casts 82326 dead 1 | own [] ext []
+      -5.79 order {'kind': 'blow', 'spell': 0, 'state': 'issued', 'reason': '', 'land_in_ms': 4121, 'need': 0, 'short': 0}
+      -5.74 order {'kind': 'blow', 'spell': 0, 'state': 'accepted', 'reason': '', 'land_in_ms': 4067, 'need': 192128.109375, 'short': 64185.296875}
+      -4.97 blow_heal {'what': 'cast', 'spell': 19750, 'target': 'Drelbilaete', 'land_in_ms': 1904, 'short': 145322.921875, 'hp_pct': 62.026519775390625}
+      -3.69 blow_heal {'what': 'cast', 'spell': 85673, 'target': 'Drelbilaete', 'land_in_ms': 778, 'short': 112115.5, 'hp_pct': 36.51428985595703}
+      -1.22 blow_heal {'what': 'cast', 'spell': 82326, 'target': 'Drelbilaete', 'land_in_ms': 1287, 'short': 185930.6875, 'hp_pct': 45.607093811035156}
+      -0.99 order {'kind': 'blow', 'spell': 0, 'state': 'issued', 'reason': '', 'land_in_ms': 2423, 'need': 0, 'short': 0}
+      -0.9 order {'kind': 'blow', 'spell': 0, 'state': 'accepted', 'reason': '', 'land_in_ms': 2342, 'need': 1070202.75, 'short': 1157482.875}
+      -0.44 order {'kind': 'blow', 'spell': 0, 'state': 'expired', 'reason': 'target_gone', 'land_in_ms': 519, 'need': 188014.875, 'short': 169519.1875}
+rt key 4 i5 24460440   113.8 Chavleikte/266 by Thornclaw Gatherer 1297699 for 13% | hp 3s/1.5/.5/last 27/9/12/15 under40 4.1s | healer DEAD dead 2 | own [] ext []
+      -4.17 order {'kind': 'blow', 'spell': 0, 'state': 'expired', 'reason': 'deadline', 'land_in_ms': 174, 'need': 199949.671875, 'short': 38390.75}
+rt key 4 i5 24460440   114.5 Vouteiglelte/62 by Spirit of Hunger 0 for 45% | hp 3s/1.5/.5/last 33/41/45/45 under40 0.0s | healer 22yd casts None dead 1 | own [] ext []
+      -5.16 order {'kind': 'blow', 'spell': 0, 'state': 'expired', 'reason': 'deadline', 'land_in_ms': 366, 'need': 204390.453125, 'short': 67701.75}
+rt key 4 i5 24460440   126.4 Krargaesarte/261 by Keen-Eyed Striker 1238439 for 12% | hp 3s/1.5/.5/last 29/29/10/11 under40 11.6s | healer 112yd casts None dead 0 | own [] ext []
+      -3.37 order {'kind': 'blow', 'spell': 0, 'state': 'issued', 'reason': '', 'land_in_ms': 857, 'need': 0, 'short': 0}
+      -3.17 order {'kind': 'blow', 'spell': 0, 'state': 'accepted', 'reason': '', 'land_in_ms': 643, 'need': 215591.4375, 'short': 152009.671875}
+      0.1 order {'kind': 'blow', 'spell': 0, 'state': 'expired', 'reason': 'deadline', 'land_in_ms': -209, 'need': 201059.203125, 'short': 97003.203125}
+rt key 5 i7 24460440    85.1 Drelbilaetg/65H by Spirit of Hunger 1238725 for 18% | hp 3s/1.5/.5/last 43/76/44/18 under40 0.3s | healer 5yd casts None dead 0 | own [] ext []
+      -5.49 blow_heal {'what': 'cast', 'spell': 85673, 'target': 'Drelbilaetg', 'land_in_ms': 4034, 'short': 85051.796875, 'hp_pct': 88.45661926269531}
+      -2.98 blow_heal {'what': 'cast', 'spell': 85673, 'target': 'Drelbilaetg', 'land_in_ms': 2249, 'short': 153862.09375, 'hp_pct': 37.49671173095703}
+      -1.94 blow_heal {'what': 'cast', 'spell': 85673, 'target': 'Drelbilaetg', 'land_in_ms': 1293, 'short': 50431.1875, 'hp_pct': 45.32559585571289}
+      -1.3 full_heal {'what': 'cast', 'spell': 633, 'result': 0, 'target': 'Vouteigleltg', 'hp_pct': 42.79072570800781, 'cast_left_ms': 0}
+rt key 5 i7 24460440   104.9 Keinutg/268T by Earthwhisper Tender 0 for 1% | hp 3s/1.5/.5/last 60/36/0/0 under40 1.7s | healer 105yd casts None dead 0 | own [] ext ['Sacrifice']
+rt key 5 i7 24460440   107.6 Krargaesartg/261 by Thornclaw Gatherer 1297699 for 5% | hp 3s/1.5/.5/last 19/22/1/0 under40 5.2s | healer 91yd casts None dead 1 | own [] ext ['Sacrifice']
+      -4.03 cast_refused {'spell': '6940', 'result': 'SPELL_FAILED_OUT_OF_RANGE', 'target': 'Krargaesartg'}
+rt key 5 i7 24460440   113.4 Chavleiktg/266 by Earthwhisper Tender 1241214 for 45% | hp 3s/1.5/.5/last 77/60/42/42 under40 0.0s | healer 33yd casts 391054 dead 2 | own [] ext ['Sacrifice']
+rt key 5 i7 24460440   115.7 Vouteigleltg/62 by Keen-Eyed Striker 0 for 27% | hp 3s/1.5/.5/last 36/56/80/84 under40 0.0s | healer 21yd casts 391054 dead 2 | own [] ext []
+      -4.45 cast_refused {'spell': '6940', 'result': 'SPELL_FAILED_OUT_OF_RANGE', 'target': 'Vouteigleltg'}
+      -1.61 order {'kind': 'external', 'spell': 6940, 'state': 'fired', 'reason': 'own', 'target': 'Vouteigleltg', 'need': '', 'projected_pct': 100, 'cross_in_ms': -1, 'answers': False, 'waited': ''}
+rt key 5 i7 24460440   117.4 Drelbilaetg/65H by Earthwhisper Tender 1241214 for 20% | hp 3s/1.5/.5/last 84/30/20/20 under40 1.7s | healer 0yd casts 275773 dead 2 | own [] ext []
+      -3.07 order {'kind': 'blow', 'spell': 0, 'state': 'issued', 'reason': '', 'land_in_ms': 3106, 'need': 0, 'short': 0}
+      -2.92 order {'kind': 'blow', 'spell': 0, 'state': 'accepted', 'reason': '', 'land_in_ms': 2954, 'need': 587139.6875, 'short': 202075.6875}
+      -2.44 external_wait {'target': 'Drelbilaetg', 'why': 'own_defensive', 'need': 'deadly', 'projected_pct': -6.126456260681152, 'cross_in_ms': 5545}
+      -2.41 defensive_worth {'spell': 498, 'hp_pct': 83.97261047363281, 'endangered': True}
+      -2.41 defensive_hold {'held': '', 'why': 'press', 'open': True, 'endangered': True, 'hp_pct': 83.97261047363281}
+      -2.41 order {'kind': 'defensive', 'spell': 498, 'state': 'issued', 'reason': '', 'land_in_ms': 1500, 'projected_pct': -14.768882751464844}
+      -2.37 order {'kind': 'defensive', 'spell': 498, 'state': 'accepted', 'reason': '', 'land_in_ms': 1460, 'projected_pct': -14.768882751464844}
+      -2.34 defensive_order {'spell': 498, 'land_in_ms': 1425, 'hp_pct': 83.97261047363281}
+      -2.34 order {'kind': 'defensive', 'spell': 498, 'state': 'fired', 'reason': '', 'land_in_ms': 1425, 'projected_pct': -14.768882751464844}
+      -2.34 order {'kind': 'defensive', 'spell': 498, 'state': 'landed', 'reason': '', 'land_in_ms': 1425, 'projected_pct': -14.768882751464844}
+      -2.34 defensive {'spell': 498, 'hp_pct': 83.97261047363281}
+      -0.77 order {'kind': 'blow', 'spell': 0, 'state': 'issued', 'reason': '', 'land_in_ms': 752, 'need': 0, 'short': 0}
+      -0.75 order {'kind': 'blow', 'spell': 0, 'state': 'accepted', 'reason': '', 'land_in_ms': 730, 'need': 239819.59375, 'short': 226822.5625}
+      -0.32 order {'kind': 'blow', 'spell': 0, 'state': 'expired', 'reason': 'deadline', 'land_in_ms': 305, 'need': 1180215.25, 'short': 885202.9375}
+rt key 5 i7 24460440   130.7 Keinutg/268T by Territorial Matriarch 0 for 1% | hp 3s/1.5/.5/last 10/1/6/0 under40 11.9s | healer 180yd casts None dead 0 | own [] ext []
+rt key 9 i4 24460440   121.4 Keinutd/268T by Territorial Matriarch 0 for 4% | hp 3s/1.5/.5/last 17/25/0/0 under40 1.6s | healer 2yd casts 82326 dead 0 | own [] ext []
+      -3.98 blow_heal {'what': 'tank_first', 'spell': 82326, 'target': 'Keinutd', 'land_in_ms': 1286, 'hp_pct': 52.59458541870117}
+      -0.0 interrupt {'what': 'target_died', 'spell': 82326, 'target': 'Keinutd', 'left_ms': 20}
+rt key 9 i4 24460440   121.5 Vouteigleltd/62 by Thornclaw Gatherer 0 for 56% | hp 3s/1.5/.5/last 59/48/51/0 under40 0.0s | healer 2yd casts 82326 dead 1 | own [] ext []
+      -3.87 blow_heal {'what': 'cast', 'spell': 85673, 'target': 'Vouteigleltd', 'land_in_ms': 1128, 'short': 22537.484375, 'hp_pct': 43.63532638549805}
+      -3.4 order {'kind': 'blow', 'spell': 0, 'state': 'expired', 'reason': 'target_gone', 'land_in_ms': 681, 'need': 180155.90625, 'short': 22537.484375}
+      -0.1 interrupt {'what': 'target_died', 'spell': 82326, 'target': 'Keinutd', 'left_ms': 20}
+rt key 9 i4 24460440   125.4 Chavleiktd/266 by Thornclaw Gatherer 0 for 47% | hp 3s/1.5/.5/last 100/100/100/100 under40 0.0s | healer 11yd casts 53563 dead 1 | own [] ext []
+      -3.96 interrupt {'what': 'target_died', 'spell': 82326, 'target': 'Keinutd', 'left_ms': 20}
+rt key 9 i4 24460440   126.1 Drelbilaetd/65H by Thornclaw Gatherer 0 for 28% | hp 3s/1.5/.5/last 31/51/29/21 under40 0.5s | healer 0yd casts None dead 2 | own [] ext []
+      -4.87 defensive_hold {'held': '498', 'why': 'under_bar', 'open': False, 'endangered': False, 'hp_pct': 57.470977783203125}
+      -4.74 interrupt {'what': 'target_died', 'spell': 82326, 'target': 'Keinutd', 'left_ms': 20}
+      -4.44 defensive_worth {'spell': 498, 'hp_pct': 57.470977783203125, 'endangered': True}
+      -4.44 defensive_hold {'held': '', 'why': 'press', 'open': True, 'endangered': True, 'hp_pct': 57.470977783203125}
+      -4.44 order {'kind': 'defensive', 'spell': 498, 'state': 'issued', 'reason': '', 'land_in_ms': 1500, 'projected_pct': -108.53402709960938}
+      -4.35 order {'kind': 'defensive', 'spell': 498, 'state': 'accepted', 'reason': '', 'land_in_ms': 1381, 'projected_pct': -108.53402709960938}
+      -4.3 order {'kind': 'defensive', 'spell': 498, 'state': 'refused', 'reason': 'cooldown', 'land_in_ms': 1330, 'projected_pct': -108.53402709960938}
+      -1.04 order {'kind': 'blow', 'spell': 0, 'state': 'issued', 'reason': '', 'land_in_ms': 9959, 'need': 0, 'short': 0}
+      -0.89 order {'kind': 'blow', 'spell': 0, 'state': 'accepted', 'reason': '', 'land_in_ms': 9769, 'need': 184805.265625, 'short': 120145.703125}
+      -0.83 order {'kind': 'blow', 'spell': 0, 'state': 'issued', 'reason': '', 'land_in_ms': 4767, 'need': 0, 'short': 0}
+      -0.69 order {'kind': 'blow', 'spell': 0, 'state': 'accepted', 'reason': '', 'land_in_ms': 4609, 'need': 184805.265625, 'short': 60723.203125}
+      -0.4 order {'kind': 'blow', 'spell': 0, 'state': 'expired', 'reason': 'target_gone', 'land_in_ms': 9286, 'need': 184805.265625, 'short': 120145.703125}
+rt key 9 i4 24460440   136.0 Krargaesartd/261 by Keen-Eyed Striker 1238439 for 6% | hp 3s/1.5/.5/last 51/58/29/6 under40 1.0s | healer 190yd casts None dead 0 | own [] ext []
+      -2.64 order {'kind': 'blow', 'spell': 0, 'state': 'issued', 'reason': '', 'land_in_ms': 2292, 'need': 0, 'short': 0}
+      -2.46 order {'kind': 'blow', 'spell': 0, 'state': 'accepted', 'reason': '', 'land_in_ms': 2108, 'need': 208810.09375, 'short': 86591.25}
+      0.09 order {'kind': 'blow', 'spell': 0, 'state': 'expired', 'reason': 'deadline', 'land_in_ms': -89, 'need': 368037.59375, 'short': 314645.59375}
+rt key 9 i4 24460440   150.9 Keinutd/268T by Thornclaw Gatherer 1297699 for 0% | hp 3s/1.5/.5/last 59/53/13/5 under40 1.3s | healer 193yd casts None dead 0 | own [] ext []
+      -5.94 cast_refused {'spell': '19750', 'result': 'SPELL_FAILED_LINE_OF_SIGHT', 'target': 'Keinutd'}
+      -5.78 order {'kind': 'blow', 'spell': 0, 'state': 'issued', 'reason': '', 'land_in_ms': 1463, 'need': 0, 'short': 0}
+      -5.74 order {'kind': 'blow', 'spell': 0, 'state': 'accepted', 'reason': '', 'land_in_ms': 1413, 'need': 1169138.125, 'short': 79350.75}
+      -4.32 order {'kind': 'blow', 'spell': 0, 'state': 'expired', 'reason': 'deadline', 'land_in_ms': 2, 'need': 1485595.125, 'short': 360892.4375}
+      -1.81 order {'kind': 'blow', 'spell': 0, 'state': 'issued', 'reason': '', 'land_in_ms': 976, 'need': 0, 'short': 0}
+      -1.61 order {'kind': 'blow', 'spell': 0, 'state': 'accepted', 'reason': '', 'land_in_ms': 764, 'need': 1337358.125, 'short': 354869}
+      -0.97 cast_refused {'spell': '82326', 'result': 'SPELL_FAILED_LINE_OF_SIGHT', 'target': 'Keinutd'}
+      -0.97 cast_refused {'spell': '19750', 'result': 'SPELL_FAILED_LINE_OF_SIGHT', 'target': 'Keinutd'}
+      -0.96 order {'kind': 'blow', 'spell': 0, 'state': 'issued', 'reason': '', 'land_in_ms': 644, 'need': 0, 'short': 0}
+      -0.76 order {'kind': 'blow', 'spell': 0, 'state': 'accepted', 'reason': '', 'land_in_ms': 431, 'need': 350140.28125, 'short': 105401.953125}
+      -0.76 order {'kind': 'blow', 'spell': 0, 'state': 'expired', 'reason': 'deadline', 'land_in_ms': -96, 'need': 1259536.375, 'short': 773490.375}
+      -0.53 order {'kind': 'blow', 'spell': 0, 'state': 'issued', 'reason': '', 'land_in_ms': 2426, 'need': 0, 'short': 0}
+      -0.34 order {'kind': 'blow', 'spell': 0, 'state': 'accepted', 'reason': '', 'land_in_ms': 2221, 'need': 1161170.5, 'short': 995609.6875}
+      -0.12 order {'kind': 'blow', 'spell': 0, 'state': 'expired', 'reason': 'deadline', 'land_in_ms': -180, 'need': 350140.28125, 'short': 192255.28125}
+keys 14 deaths 18

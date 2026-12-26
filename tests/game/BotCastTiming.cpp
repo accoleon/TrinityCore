@@ -58,3 +58,20 @@ TEST_CASE("BotCastTiming: a kick waits for the bot's own cast while the enemy's 
     REQUIRE_FALSE(KickWaits(800, true, 2496));
     REQUIRE_FALSE(KickWaits(0, false, 2496));
 }
+
+TEST_CASE("BotCastTiming: a button is ready when it and the spell a talent put in its place are", "[BotCastTiming]")
+{
+    STATIC_REQUIRE(BotCastTiming::ReadyInMs(0, false, 0) == 0);
+    STATIC_REQUIRE(BotCastTiming::ReadyInMs(4000, false, 9000) == 4000);        // nothing is in its place
+    STATIC_REQUIRE(BotCastTiming::ReadyInMs(0, true, 9000) == 9000);            // the button shows ready, its spell is not back
+    STATIC_REQUIRE(BotCastTiming::ReadyInMs(9000, true, 0) == 9000);
+}
+
+TEST_CASE("BotCastTiming: a target left out of sight counts again once it is seen", "[BotCastTiming]")
+{
+    STATIC_REQUIRE(BotCastTiming::SightBars(500, 30000, false));
+    STATIC_REQUIRE(BotCastTiming::SightBars(500, 30000, true));                 // one step does not turn it to and fro
+    STATIC_REQUIRE_FALSE(BotCastTiming::SightBars(BotCastTiming::SIGHT_LEAST_MS, 30000, true));
+    STATIC_REQUIRE(BotCastTiming::SightBars(20000, 30000, false));
+    STATIC_REQUIRE_FALSE(BotCastTiming::SightBars(30000, 30000, false));
+}

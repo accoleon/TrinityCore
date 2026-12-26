@@ -59,7 +59,8 @@ namespace
     Value::Effect EffectOf(Player const* bot, uint32 spell, bool last = false)
     {
         Value::Effect effect;
-        SpellInfo const* const info = sSpellMgr->GetSpellInfo(BotDefensiveAura::Of(spell), DIFFICULTY_NONE);
+        SpellInfo const* const button = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE);
+        SpellInfo const* const info = button ? sSpellMgr->GetSpellInfo(BotDefensiveAura::Of(BotRotationDetail::CastOf(bot, button)->Id), DIFFICULTY_NONE) : nullptr;
         if (!info)
             return effect;
         if (last)

@@ -279,3 +279,18 @@ TEST_CASE("BotBlowHeal: an ordered external breaks the healer's cast only when t
     CHECK_FALSE(ExternalBreaksCast(1200, 2500, false));                         // the cast ends in time
     CHECK_FALSE(ExternalBreaksCast(1200, 1000, true));                          // it keeps another alive
 }
+
+TEST_CASE("BotBlowHeal: what the party's plan keeps goes for a member that dies without it", "[BotBlowHeal]")
+{
+    // The auras on it take all it has, or a healer below what it needs.
+    CHECK(DiesWithout(false, 60.0f, 0.0f, 0.0f));
+    CHECK_FALSE(DiesWithout(false, 60.0f, 20.0f, 0.0f));
+    CHECK(DiesWithout(false, 60.0f, 20.0f, 25.0f));
+    CHECK_FALSE(DiesWithout(false, 20.0f, 19.5f, 25.0f));                       // low, and nothing on it takes more
+    CHECK(DiesWithout(true, 100.0f, 100.0f, 0.0f));
+
+    CHECK(KeepsForPlan(false, false, false));
+    CHECK_FALSE(KeepsForPlan(false, true, false));
+    CHECK_FALSE(KeepsForPlan(true, false, false));
+    CHECK(KeepsForPlan(true, true, true));                                      // another answer covers it
+}

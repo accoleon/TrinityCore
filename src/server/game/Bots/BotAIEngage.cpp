@@ -16,6 +16,7 @@
  */
 
 #include "BotAIInternal.h"
+#include "BotCastTiming.h"
 #include "BotEncounterBoss.h"
 
 namespace
@@ -238,7 +239,10 @@ void BotAI::NoteBotEngage(Player* bot, Unit* target)
 void BotAI::DropSightBlockedVictim(uint32 now)
 {
     for (auto itr = _sightBlocked.begin(); itr != _sightBlocked.end();)
-        itr = getMSTimeDiff(itr->second, now) >= BOT_SIGHT_BLOCKED_FORGET_MS ? _sightBlocked.erase(itr) : std::next(itr);
+    {
+        Unit const* const left = ObjectAccessor::GetUnit(*me, itr->first);
+        itr = BotCastTiming::SightBars(getMSTimeDiff(itr->second, now), BOT_SIGHT_BLOCKED_FORGET_MS, left && me->IsWithinLOSInMap(left)) ? std::next(itr) : _sightBlocked.erase(itr);
+    }
 
     // A boss is never left: the stand and the chase bring it back into sight.
     Unit* const victim = me->GetVictim();

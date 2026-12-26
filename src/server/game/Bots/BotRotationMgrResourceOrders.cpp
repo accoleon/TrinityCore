@@ -588,14 +588,16 @@ std::vector<BotDefensivePlan::Defensive> BotRotationDetail::OwnDefensivesOf(Play
         for (uint32 const forbids : { info->ExcludeCasterAuraSpell, info->ExcludeTargetAuraSpell })
             if (Aura const* const aura = forbids ? member->GetAura(forbids) : nullptr; aura && aura->GetDuration() > 0)
                 defensive.ReadyInMs = std::max(defensive.ReadyInMs, uint32(aura->GetDuration()));
-        SpellInfo const* const auraInfo = sSpellMgr->GetSpellInfo(BotDefensiveAura::Of(spell), DIFFICULTY_NONE);
+        // The spell a talent put in its place protects with its own aura.
+        uint32 const castSpell = CastOf(member, info)->Id;
+        SpellInfo const* const auraInfo = sSpellMgr->GetSpellInfo(BotDefensiveAura::Of(castSpell), DIFFICULTY_NONE);
         int32 const duration = (auraInfo ? auraInfo : info)->GetMaxDuration();
         defensive.DurationMs = duration > 0 ? uint32(duration) : 0;
         defensive.RecoveryMs = SpellRecoveryMs(info, member);
         // A guard plan that names Earth Elemental calls it at its own moments: no other order counts on it.
         if (spell == EARTH_ELEMENTAL && BotBurstOrders::GuardNames(member, spell).value_or(false))
             defensive.ReadyInMs = std::max(defensive.ReadyInMs, defensive.RecoveryMs);
-        defensive.Share = DefensiveShare(spell);
+        defensive.Share = DefensiveShare(castSpell);
         if (BotDefensiveAura::HealthAura const health = BotDefensiveAura::HealthOf(spell); health.Aura && member->HasSpell(health.Talent))
             if (SpellInfo const* const more = sSpellMgr->GetSpellInfo(health.Aura, DIFFICULTY_NONE))
                 for (SpellEffectInfo const& effect : more->GetEffects())
@@ -606,8 +608,9 @@ std::vector<BotDefensivePlan::Defensive> BotRotationDetail::OwnDefensivesOf(Play
                         defensive.MoreHealth = true;
                     }
         defensive.SpellHits = AnswersSpellHits(auraInfo ? auraInfo : info);
-        if (Aura const* const aura = member->GetAura(BotDefensiveAura::Of(spell), member->GetGUID()))
-            defensive.StandsUntilMs = nowMs + uint32(aura->GetDuration() > 0 ? aura->GetDuration() : 10000);
+        for (uint32 const standing : { spell, castSpell })
+            if (Aura const* const aura = member->GetAura(BotDefensiveAura::Of(standing), member->GetGUID()))
+                defensive.StandsUntilMs = nowMs + uint32(aura->GetDuration() > 0 ? aura->GetDuration() : 10000);
         out.push_back(defensive);
     }
     return out;
@@ -1045,12 +1048,14 @@ void BotRotationMgr::RunDefensiveOrders(Player* bot)
 
     // The hit is due: the defensive is cast now (it is off the global cooldown for most specs; one on it waits a tick).
     SpellInfo const* const info = sSpellMgr->GetSpellInfo(due->Spell, DIFFICULTY_NONE);
-    if (!info || BotAI::GlobalCooldownBars(bot, info))
+    // The button casts the spell a talent put in its place (Ice Cold for Ice Block).
+    SpellInfo const* const cast = info ? CastOf(bot, info) : nullptr;
+    if (!cast || BotAI::GlobalCooldownBars(bot, cast))
         return held("global_cooldown", 0);
     SpellCastResult result;
     {
         BotCastSiteScope const castSite(BotCastSite::Rotation);
-        result = bot->CastSpell(bot, due->Spell);
+        result = bot->CastSpell(bot, cast->Id);
         // A cast of its own that outlasts the wait for the hit is broken for it.
         if (result == SPELL_FAILED_SPELL_IN_PROGRESS)
         {
@@ -1058,13 +1063,13 @@ void BotRotationMgr::RunDefensiveOrders(Player* bot)
             if (castLeftMs && BotDefensivePlan::BreaksOwnCast(castLeftMs, due->DeadlineMs, now, BotDefensivePlan::Config().MinLeadMs))
             {
                 bot->InterruptNonMeleeSpells(false);
-                result = bot->CastSpell(bot, due->Spell);
+                result = bot->CastSpell(bot, cast->Id);
             }
         }
     }
     if (result == SPELL_CAST_OK)
     {
-        BotEvent("Combat", "rotation", "defensive_order").Bot(bot).UInt("spell", due->Spell).UInt("order_id", due->Id)
+        BotEvent("Combat", "rotation", "defensive_order").Bot(bot).UInt("spell", due->Spell).UInt("cast", cast->Id).UInt("order_id", due->Id)
             .Int("land_in_ms", BotOrder::Diff(due->DeadlineMs, now)).Int("late_ms", BotOrder::Diff(now, due->FireAtMs)).Real("hp_pct", bot->GetHealthPct()).Emit();
         OnTimelineDefensiveCast(bot, info);
         BotAI::KeepFreeForDefensive(bot, 0, 0);
@@ -1148,7 +1153,7 @@ void BotRotationMgr::AnswerThrows(Player* bot)
     std::erase_if(defensives, [&](BotDefensivePlan::Defensive const& defensive)
     {
         SpellInfo const* const info = sSpellMgr->GetSpellInfo(defensive.Spell, DIFFICULTY_NONE);
-        return !info || BotAI::GlobalCooldownBars(bot, info);
+        return !info || BotAI::GlobalCooldownBars(bot, CastOf(bot, info));
     });
 
     for (BotDefensivePlan::ThrowRisk const& risk : risks)
@@ -1176,11 +1181,13 @@ void BotRotationMgr::AnswerThrows(Player* bot)
         if (answer.Spell)
         {
             BotCastSiteScope const castSite(BotCastSite::Rotation);
-            SpellCastResult result = bot->CastSpell(bot, answer.Spell);
+            SpellInfo const* const button = sSpellMgr->GetSpellInfo(answer.Spell, DIFFICULTY_NONE);
+            uint32 const cast = button ? CastOf(bot, button)->Id : answer.Spell;
+            SpellCastResult result = bot->CastSpell(bot, cast);
             if (result == SPELL_FAILED_SPELL_IN_PROGRESS && breaks)
             {
                 bot->InterruptNonMeleeSpells(false);
-                result = bot->CastSpell(bot, answer.Spell);
+                result = bot->CastSpell(bot, cast);
             }
             if (result == SPELL_CAST_OK)
             {

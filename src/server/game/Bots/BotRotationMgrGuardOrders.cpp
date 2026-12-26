@@ -415,7 +415,10 @@ bool BotRotationDetail::DiesSoon(Player* member)
     return Dies(member);
 }
 
-bool BotRotationDetail::DiesWithout(Player* member) { return Dies(member) || AurasCallFor(member, LONG_DEFENSIVE_MS); }
+bool BotRotationDetail::DiesWithout(Player* member)
+{
+    return BotBlowHeal::DiesWithout(Dies(member), member->GetHealthPct(), sBotRotationMgr->AuraLossOf(member).LowestPct, sBotRotationMgr->IsPartyHealer(member) ? HEALER_SPARE_PCT : 0.0f);
+}
 
 bool BotRotationMgr::GuardSpellHeld(Player* bot, uint32 spell, Player* saved) const
 {
@@ -484,7 +487,7 @@ bool BotRotationMgr::GuardSpellHeld(Player* bot, uint32 spell, Player* saved) co
     std::vector<std::tuple<uint32, uint32, uint32>> raid;
     RaidCooldownsOf(bot, raid);
     if (std::none_of(raid.begin(), raid.end(), [&](auto const& one) { return std::get<0>(one) == spell; }))
-        return (!onItself && !(saved && saved != bot ? DiesWithout(saved) : DiesWithoutOwn(bot, recoveryOfMs))) || CoveredWithout(saved ? saved : bot, spell);
+        return BotBlowHeal::KeepsForPlan(onItself, saved && saved != bot ? DiesWithout(saved) : DiesWithoutOwn(bot, recoveryOfMs), CoveredWithout(saved ? saved : bot, spell));
     if (Group* const group = bot->GetGroup())
         for (GroupReference const& reference : group->GetMembers())
             if (Player* const member = reference.GetSource(); member && member->GetMap() == bot->GetMap() && Dies(member))
@@ -697,7 +700,9 @@ void BotRotationMgr::RunGuardOrders(Player* bot)
                     std::vector<uint32> const own = SelfDeadlySpellsOf(*program);
                     danger.Saving = std::find(own.begin(), own.end(), press.Spell) != own.end();
                 }
-            danger.Stands = !item && covered->HasAura(BotDefensiveAura::Of(press.Spell));
+            SpellInfo const* const button = item ? nullptr : sSpellMgr->GetSpellInfo(press.Spell, DIFFICULTY_NONE);
+            danger.Stands = !item && (covered->HasAura(BotDefensiveAura::Of(press.Spell))
+                || (button && covered->HasAura(BotDefensiveAura::Of(CastOf(bot, button)->Id))));
             danger.Endangered = danger.Saving && !danger.BossMoment && (!item || covered->GetHealthPct() <= ITEM_HEAL_PCT) && Endangered(covered, recoveryMs);
             if (!item && covered == bot && BotDefensiveOrders::Decides(bot, press.Spell))
             {
@@ -737,7 +742,7 @@ void BotRotationMgr::RunGuardOrders(Player* bot)
         SpellInfo const* const info = sSpellMgr->GetSpellInfo(press.Spell, DIFFICULTY_NONE);
         if (!info)
             continue;
-        if (BotAI::GlobalCooldownBars(bot, info))
+        if (BotAI::GlobalCooldownBars(bot, CastOf(bot, info)))
         {
             held("global_cooldown");
             continue;
@@ -781,11 +786,12 @@ void BotRotationMgr::RunGuardOrders(Player* bot)
         SpellCastResult result;
         {
             BotCastSiteScope const castSite(BotCastSite::Rotation);
-            result = bot->CastSpell(at, press.Spell);
+            uint32 const cast = CastOf(bot, info)->Id;
+            result = bot->CastSpell(at, cast);
             if (result == SPELL_FAILED_SPELL_IN_PROGRESS && breaks)
             {
                 bot->InterruptNonMeleeSpells(false);
-                result = bot->CastSpell(at, press.Spell);
+                result = bot->CastSpell(at, cast);
             }
         }
         if (result != SPELL_CAST_OK)

@@ -1262,6 +1262,23 @@ std::optional<bool> BotBurstOrders::Holds(Player const* bot, Action what, uint32
     return kept;
 }
 
+bool BotBurstOrders::StaysAtPack(Player const* bot, Unit const* caster)
+{
+    BotControllerRef const controller = ControllerOf(bot);
+    if (!controller || !Deals(bot))
+        return false;
+    PartyState const* const party = PartyOf(*controller, bot->GetGroup()->GetGUID(), Kind::Burst);
+    if (!party || !party->Pack.Stands || party->AtPack.empty())
+        return false;
+    uint32 const now = getMSTime();
+    std::optional<int64> dueInMs;
+    for (Order const& order : controller->OrderBoard().Of(KindOf(Kind::Burst)))
+        if (order.Bot == bot->GetGUID() && BotOrder::IsUnfired(order.State) && AtStand(*party->Of(Kind::Burst).Plan, order.Burst.Window))
+            if (int64 const inMs = BotOrder::Diff(order.Burst.FireAtMs, now); !dueInMs || inMs < *dueInMs)
+                dueInMs = inMs;
+    return BotBurstPlan::StaysForBurst(dueInMs, party->AtPack.count(caster->GetGUID()) != 0);
+}
+
 uint32 BotBurstOrders::LeftShort(Player const* bot, SpellInfo const* cast)
 {
     struct Near { uint32 Spell; uint32 InMs; };

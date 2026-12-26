@@ -66,7 +66,7 @@ namespace BotExternalPlan
 
     /// Why a need has no order yet: something cheaper answers the hit in time, its caster would die of it, the party meets the hit at full
     /// health and outlives it (the pull's first raid damage window), or every external that could is kept for a later raid damage window.
-    enum class Wait : uint8 { None, Own, Heal, Group, Caster, First, Kept, Busy };
+    enum class Wait : uint8 { None, Own, Heal, Group, Caster, First, Kept, Busy, Blow };
     char const* WaitName(Wait wait);
 
     /// One external a healer's rotation casts from its external rows.
@@ -158,6 +158,8 @@ namespace BotExternalPlan
         float FirstHitPct = 75.0f;      // the pull's first raid damage window is met without an external by a member at this health or more
         float FullHealPct = 40.0f;      // a heal to full is for a member at this health or less
         float AskedOwnPct = 35.0f;      // above it a tank an external row asked for spends its own ready wall first
+        float RedirectHealthPct = 70.0f;    // one that hands its caster the damage goes to a member at this health or less ...
+        uint32 RedirectBlowMs = 3000;   // ... or before a named blow that takes the member below the floor within this
         uint32 KeepMs = 60000;          // a closed record stays this long
     };
 
@@ -242,6 +244,9 @@ namespace BotExternalPlan
     /// leave it under \a endPct ends without the damage. A caster its own hit already takes below the floor falls too: its defensive and its health are
     /// what that hit is met with.
     bool CasterFalls(float healthPct, float lowestPct, float handedPct, float endPct, float floorPct);
+
+    /// Whether an external that hands its caster the damage waits for \a member: until its health is low or a named blow that takes it below the floor is near.
+    bool RedirectWaits(Member const& member, uint32 nowMs, Config const& config);
 
     /// One raid damage window still to come, and the members nothing of their own answers in it.
     struct RaidTurn

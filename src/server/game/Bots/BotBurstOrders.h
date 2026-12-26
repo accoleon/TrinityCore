@@ -127,6 +127,9 @@ public:
     /// Whether \a bot's press \a what (\a spell for a cooldown) is kept from its rotation, for an order it has or for a window ahead;
     /// nothing when its party's plan does not name the press for its specialization.
     static std::optional<bool> Holds(Player const* bot, BotBurstPlan::Action what, uint32 spell);
+    /// Whether \a bot, a damage dealer, goes to no cast of \a caster: it has a press to make on the pack at the tank, which \a caster stands away from
+    /// (`BotBurstPlan::StaysForBurst`).
+    static bool StaysAtPack(Player const* bot, Unit const* caster);
     /// The planned spell \a cast would leave \a bot without the resource for while its order is near or due; 0: none.
     static uint32 LeftShort(Player const* bot, SpellInfo const* cast);
 

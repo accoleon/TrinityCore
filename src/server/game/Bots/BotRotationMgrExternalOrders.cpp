@@ -43,6 +43,7 @@
 #include "SpellHistory.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
+#include "BotCastTiming.h"
 #include "BotDefensiveAura.h"
 #include "BotRotationMgrInternal.h"
 #include "BotSoakOrders.h"
@@ -341,7 +342,7 @@ namespace BotRotationDetail
             return uint32(std::clamp<int64>(left, 1, std::numeric_limits<int32>::max()));
         };
         SpellInfo const* const cast = CastOf(player, info);
-        return cast == info ? leftOf(info) : std::max(leftOf(info), leftOf(cast));
+        return BotCastTiming::ReadyInMs(leftOf(info), cast != info, cast != info ? leftOf(cast) : 0);
     }
 
     uint32 SpellRecoveryMs(SpellInfo const* info, Player const* bot) { return RecoveryMsOf(info, bot); }

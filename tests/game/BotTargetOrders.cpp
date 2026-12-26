@@ -2189,6 +2189,16 @@ TEST_CASE("Target planner: a weak burning creature in a pack takes one dealer, t
     CHECK(CountOn(plan, caller, BotOrder::TargetRole::Focus) == 2);
 }
 
+TEST_CASE("BotTargetPlan: a struck creature that lowers the party's maximum health is not left alone", "[BotTargetPlan]")
+{
+    STATIC_REQUIRE(BotTargetPlan::LeftAlone(true, true, false, 50.0f, 0));
+    STATIC_REQUIRE(BotTargetPlan::LeftAlone(true, true, true, 100.0f, 0));      // not begun, nobody carries its cast
+    STATIC_REQUIRE_FALSE(BotTargetPlan::LeftAlone(true, true, true, 56.0f, 0));
+    STATIC_REQUIRE_FALSE(BotTargetPlan::LeftAlone(true, true, true, 100.0f, 1));
+    STATIC_REQUIRE_FALSE(BotTargetPlan::LeftAlone(false, true, false, 100.0f, 0));
+    STATIC_REQUIRE_FALSE(BotTargetPlan::LeftAlone(true, false, false, 100.0f, 0));
+}
+
 TEST_CASE("Target planner: a tank with one other enemy strikes a burning creature beside it", "[bottarget]")
 {
     Config const config;

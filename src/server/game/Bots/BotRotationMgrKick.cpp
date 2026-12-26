@@ -26,6 +26,7 @@
 #include "BotPerf.h"
 #include "BotAI.h"
 #include "BotBoonOrders.h"
+#include "BotBurstOrders.h"
 #include "BotGateOrders.h"
 #include "BotHoldOrders.h"
 #include "BotCombatMetrics.h"
@@ -271,6 +272,9 @@ namespace
             why = "mounted";
         if (why.empty() && FeetHeld(bot))
             why = "feet_held";
+        // Its burst on the pack comes first: another member goes.
+        if (why.empty() && BotBurstOrders::StaysAtPack(bot, caster))
+            why = "burst_due";
         return why.empty();
     }
 
@@ -1776,7 +1780,7 @@ void BotRotationMgr::ExecuteKickOrders(Player* bot, uint32 nowMs)
             }
         }
     }
-    else if (active && fit == KICK_IN_RANGE && ai && ai->MoveOwnerLive() == MoveOwner::Kick)
+    else if (active && fit == KICK_IN_RANGE && ai && ai->MoveOwnerLive() == MoveOwner::Kick && !BotBurstOrders::StaysAtPack(bot, caster))
         ai->ClaimMove(MoveOwner::Kick, "kick_step_in", nowMs + 600);
     else if (active && (!bot->GetVictim() || !bot->IsInCombat()) && bot->IsValidAttackTarget(caster))
     {
