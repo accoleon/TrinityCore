@@ -4547,6 +4547,18 @@ float BotSteer::LinkWalkYards(Player const* bot, G3D::Vector3 const& to)
     return best;
 }
 
+bool BotSteer::EndSlowedLeg(Player* bot)
+{
+    MotionMaster* const motion = bot->GetMotionMaster();
+    if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != POINT_MOTION_TYPE || bot->movespline->Finalized()
+        || bot->movespline->Velocity() >= 0.5f * bot->GetSpeed(MOVE_RUN))
+        return false;
+    motion->Clear(MOTION_PRIORITY_NORMAL);
+    bot->StopMoving();
+    Forget(bot->GetGUID());
+    return true;
+}
+
 void BotSteer::Halt(Player* bot)
 {
     MotionMaster* const motion = bot->GetMotionMaster();

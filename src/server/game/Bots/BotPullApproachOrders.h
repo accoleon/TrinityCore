@@ -118,6 +118,8 @@ public:
     static float StandHealerReach() { return 12.0f; }
     /// Whether \a bot's run is in a chained gather's stand's first `STAND_LANE_MS` (the stand lane's window).
     static bool AtGatherStand(Player* bot);
+    /// Whether \a caster stands off the stand the tank of \a bot's run holds the gather at (`BotPullApproach::BroughtIn`).
+    static bool BroughtIn(Player* bot, Unit const* caster);
     /// Whether \a creature imprisons members: a spell it casts, or one of the same name beside it in the spell data (a script's own
     /// cast), roots its target and summons a creature on it (Glacial Tomb 1241463, 1241464 of Avatar of Determination); read once
     /// per entry. Or it did so before on this server (`NoteJailer`).

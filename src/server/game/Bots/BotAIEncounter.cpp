@@ -1074,6 +1074,12 @@ bool BotAI::WalkMeetsGround(Player const* bot, float x, float y)
     return ai && BotGroundWalk::InsideYards(bot->GetPositionX(), bot->GetPositionY(), x, y, ai->LastingGround(nullptr)) > 0.0f;
 }
 
+bool BotAI::EndsInGround(Player const* bot, float x, float y)
+{
+    BotAI const* const ai = bot->IsInWorld() ? dynamic_cast<BotAI const*>(bot->GetAI()) : nullptr;
+    return ai && BotGroundWalk::Covered(x, y, ai->LastingGround(nullptr));
+}
+
 float BotAI::WayYards(Player const* bot, WorldObject const* centre)
 {
     float const straightYd = bot->GetExactDist2d(centre);

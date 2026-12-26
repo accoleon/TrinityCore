@@ -1,0 +1,56 @@
+member samples in combat {'qu': 47411, ('qu', 'far'): 829, 'tank': 68873, 'tank far': 1868, 'dealer': 196318, 'dealer far': 3914, 'qp': 59083, ('qp', 'far'): 1349, 'qm': 47236, ('qm', 'far'): 1188, 'qa': 60265, ('qa', 'far'): 1270, 'pu': 51196, ('pu', 'far'): 1146}
+qu beyond 40 yd: 1.75%
+qp beyond 40 yd: 2.28%
+qm beyond 40 yd: 2.52%
+qa beyond 40 yd: 2.11%
+pu beyond 40 yd: 2.24%
+who moved away from the tank, its order spells seconds  median s  under 60%  deaths
+healer none                              242   1194      3        16       2
+member none                              122    741      4        15       0
+healer hazard                            151    685      3         9       0
+healer way                                54    592      5         1       0
+healer soak                              221    522      2        35       2
+member hazard                             97    431      2        12       0
+member way                                43    267      4         3       1
+healer run                                13    257     21         1       1
+member kick                               34    181      4         5       1
+member run                                18    131      3         4       4
+healer ride                               13    122     11         0       0
+member shelter own                         6     94     15         4       3
+member soak                               46     90      2         6       0
+healer shelter hazard late                 7     86     11         3       2
+healer shelter own late                   13     71      2         3       2
+healer shelter inside                      6     52      8         1       0
+member patrol hold                         3     48     18         2       1
+healer kick                                6     45      6         1       0
+member shelter hazard late                 4     41      9         4       2
+member shelter inside                      8     41      2         1       0
+member ride                                9     33      3         1       0
+member shelter own late                    8     26      1         0       0
+member shelter hazard                      1     20     20         0       0
+member shelter tank                        2      7      3         0       0
+healer shelter tank                        1      2      2         1       0
+member shelter tank late                   1      2      2         0       0
+healer slowed                              1      1      1         0       0
+deaths
+   qu 2 23320902 1408 10 62 healer run 56.27387678235136 23.48701910142588
+   qu 2 23320902 1416 3 71 member run 54.80705820699455 37.588698005602815
+   qu 2 23320902 1426 1 71 member run 23.876922744555824 23.876922744555824
+   qu 2 23320902 1426 3 62 member run 33.48450857223823 8.870967741935484
+   qu 2 23320902 1427 2 261 member run 75.33482036922784 75.33482036922784
+   qu 2 23320902 1431 1 71 healer none 21.35955786736021 21.35955786736021
+   qu 3 23320902 209 10 62 member shelter hazard late 76.45334982014388 8.061263489208633
+   qu 4 23320902 496 15 261 member shelter own 99.85736836170932 0.4882173864020746
+   qp 2 24953478 728 11 261 member way 97.19638213159651 9.039722906262227
+   qp 10 23320902 886 7 62 member shelter own 100.0 37.32226795312957
+   qp 10 23320902 971 18 71 member patrol hold 89.50105858969927 10.36036036036036
+   qp 11 23320902 488 2 62 healer soak 25.968635099991033 12.815666756344722
+   qm 1 blood 936 13 262 member shelter own 100.0 12.774801244382994
+   qa 1 23320902 736 12 62 healer shelter hazard late 87.84922294941862 3.138114837055529
+   qa 1 23320902 738 17 261 healer shelter hazard late 69.9735951252539 27.24788255223038
+   qa 11 23320902 395 4 62 healer soak 41.437225803917286 10.495691905880143
+   qa 11 23320902 1106 14 261 member shelter hazard late 95.53422031796144 9.73504852177838
+   qa 11 23320902 1276 11 104 healer shelter own late 69.13769404406109 5.712660719426619
+   qa 11 23320902 1288 1 261 healer shelter own late 32.62534566882393 32.62534566882393
+   qa 12 23320902 159 4 71 healer none 76.54810766216356 17.54470454779829
+   pu 8 blood 234 13 71 member kick 100.0 2.3491016282987087

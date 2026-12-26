@@ -235,6 +235,20 @@ namespace BotKickPlan
     /// kicker that could kick would have (`Config::StallMs`, `Config::StallAgeMs`).
     bool CanKickNow(Snapshot const& snapshot, Order const& order, Config const& config);
 
+    /// A cast that costs the party this much of a member's health is grave.
+    constexpr float GRAVE_COST = 0.8f;
+
+    /// How far a kicker walks to a cast of \a cost: \a usualYd, to a grave one \a graveYd when that is farther.
+    float StepInYd(float cost, float usualYd, float graveYd);
+
+    /// Whether a kicker walks farther than the usual step in: its way leads past no creature that waits (\a wakes) and does not end in a
+    /// ground area.
+    bool LongWalkMade(bool wakes, bool endsInGround);
+
+    /// Whether an interrupt is kept for a cast due after the party's timeline: a heal or a control (\a danger 1 to 3) and a grave cast. The next
+    /// cast of a SmartAI caster is not looked for while the same spell runs (\a open); a script's is.
+    bool KeptAhead(bool scripted, int danger, float cost, bool open);
+
     /// Whether \a a is carried out before \a b by a bot that holds both: the cast that costs more, then the one that ends first.
     bool Before(Order const& a, Order const& b);
 

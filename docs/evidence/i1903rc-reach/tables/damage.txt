@@ -1,0 +1,29 @@
+104 rc: 115 216 219 6; qa: 123 231 239 6; qp: 117 222 235 5; qu: 117 221 230 4
+257 rc: 9 16 17 6; qa: 9 16 16 6; qp: 8 16 16 5; qu: 7 14 14 4
+71 rc: 170 319 311 6; qa: 189 354 350 6; qp: 178 338 344 5; qu: 181 340 338 4
+62 rc: 176 331 338 6; qa: 195 366 378 6; qp: 162 308 315 5; qu: 177 332 346 4
+261 rc: 228 428 430 6; qa: 238 445 462 6; qp: 216 411 411 5; qu: 193 364 370 4
+combat seconds rc: 531; qa: 537; qp: 526; qu: 530
+columns: damage M mean, thousand a combat second mean, median, keys
+
+pu 9 shorter than the stretch, left out
+pu 10 shorter than the stretch, left out
+pu 11 shorter than the stretch, left out
+pu 12 shorter than the stretch, left out
+250 rc: 59 162 145 6; qm: 85 201 203 8; qa: 62 157 163 4; pu: 75 189 188 8
+65 rc: 28 78 79 6; qm: 31 73 74 8; qa: 27 69 69 4; pu: 29 74 74 8
+71 rc: 97 269 275 6; qm: 124 294 292 8; qa: 98 253 255 4; pu: 117 297 299 8
+262 rc: 107 295 280 6; qm: 139 331 326 8; qa: 105 270 294 4; pu: 128 323 328 8
+261 rc: 110 306 298 6; qm: 120 283 313 8; qa: 103 263 293 4; pu: 121 307 299 8
+combat seconds rc: 359; qm: 421; qa: 384; pu: 394
+columns: damage M mean, thousand a combat second mean, median, keys
+23320902 spec 104 mean of all keys 216 against 225 of 15 older: -4.1%; members that did not die 216 against 225: -4.1%; standard deviation of the older 26
+23320902 spec 257 mean of all keys 16 against 16 of 15 older: +4.8%; members that did not die 17 against 16: +3.5%; standard deviation of the older 2
+23320902 spec 71 mean of all keys 319 against 345 of 15 older: -7.3%; members that did not die 341 against 373: -8.5%; standard deviation of the older 46
+23320902 spec 62 mean of all keys 331 against 338 of 15 older: -1.9%; members that did not die 331 against 370: -10.4%; standard deviation of the older 69
+23320902 spec 261 mean of all keys 428 against 412 of 15 older: +3.8%; members that did not die 428 against 432: -1.0%; standard deviation of the older 60
+blood spec 250 mean of all keys 162 against 187 of 20 older: -13.4%; members that did not die 162 against 187: -13.4%; standard deviation of the older 26
+blood spec 65 mean of all keys 78 against 73 of 20 older: +7.8%; members that did not die 78 against 73: +7.1%; standard deviation of the older 7
+blood spec 71 mean of all keys 269 against 287 of 20 older: -6.3%; members that did not die 273 against 287: -4.8%; standard deviation of the older 33
+blood spec 262 mean of all keys 295 against 316 of 20 older: -6.5%; members that did not die 295 against 319: -7.4%; standard deviation of the older 46
+blood spec 261 mean of all keys 306 against 289 of 20 older: +5.7%; members that did not die 306 against 297: +2.9%; standard deviation of the older 61

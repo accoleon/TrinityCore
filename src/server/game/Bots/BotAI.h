@@ -403,8 +403,9 @@ public:
     bool StandsForGroupCooldown() const;
     /// Whether this bot channels the group cooldown it was ordered to cast.
     bool ChannelsGroupCooldown() const;
-    /// Whether the healer stands and heals on its way after \a puller (`BotHealerReach::StandsOnTheWay`).
-    bool StandsToHealOnTheWay(Player* puller);
+    /// Whether the healer stands and heals on its way after \a puller (`BotHealerReach::StandsOnTheWay`), or goes back to \a goesTo, a member that dies
+    /// out of its reach (`BotHealerReach::GoesOnTheWay`).
+    bool StandsToHealOnTheWay(Player* puller, Player** goesTo);
     /// A spell of \a caster applied its aura on \a target: when \a caster is a bot holding an external order of \a spellId,
     /// the order's outcome. A non-bot caster or a bot with no order returns at once.
     static void NoteExternalHit(WorldObject const* caster, uint32 spellId, Unit const* target);
@@ -824,6 +825,8 @@ public:
     static bool InTouchReach(Player* bot, float x, float y);
     /// Whether \a bot's straight walk to (x, y) leads through lasting ground.
     static bool WalkMeetsGround(Player const* bot, float x, float y);
+    /// Whether (x, y) lies in lasting ground \a bot keeps out of.
+    static bool EndsInGround(Player const* bot, float x, float y);
     /// Whether \a bot can take a drop that leaves a creature of \a gatherEntry to (x, y): a floor it reaches, in sight of \a anchor, out
     /// of the ground hazards but those creatures' and the other members' own areas (the drops' plan keeps clear of them).
     static bool DropSpotUsable(Player* bot, Player const* anchor, uint32 gatherEntry, float x, float y);
@@ -1994,6 +1997,7 @@ private:
     /// The last `ground_turn` posture line (one a second).
     uint32 _meleeGroundTurnLogMs = 0;
     bool _standsOnTheWay = false;           // a healer behind the puller of a gather stands and heals (`StandsToHealOnTheWay`)
+    ObjectGuid _goesOnTheWay;               // the dying member that healer goes back to
     bool _standsToHeal = false;             // a melee healer out of reach heals from where it stands (`StandsToHeal`)
     uint32 _meleeGroundWalkMs = 0;          // when the last leg round the ground areas was issued; 0: none runs
     uint32 _meleeGroundWalkLogMs = 0;

@@ -502,7 +502,17 @@ namespace BotHazard
         float Clearance = -1.0f;        // >= 0: how far outside this round shape a spot must be, in place of the query's clearance
         float StrikesInSec = -1.0f;     // >= 0: the area of a creature's cast that ends in this time
         bool Touch = false;             // a still creature's reach: it strikes at once whoever comes inside
+        float PassesInSec = -1.0f;      // >= 0: the area goes with a member that carries it and is over in about this time
     };
+
+    /// How long an area a member carries lasts, its aura \a ageMs old with \a leftMs left (-1: no end): it is dispelled, or its bearer steps
+    /// away from the others, soon after it began. One that stands longer than that finds no dispel and runs to its end.
+    constexpr int32 CARRIED_PASS_MS = 2000;
+    constexpr int32 CarriedPassMs(int32 ageMs, int32 leftMs)
+    {
+        int32 const passMs = ageMs < CARRIED_PASS_MS ? CARRIED_PASS_MS : leftMs;
+        return leftMs >= 0 && passMs > leftMs ? leftMs : passMs;
+    }
 
     /// The shape of \a hazard for \a bot, in the distance metric `Worst` measures: the radius grown by both combat reaches (a
     /// front arc's and a point's by the bot's own); a moving effect is the line it covers in MOVING_PATH_HORIZON_MS.

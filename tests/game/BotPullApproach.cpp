@@ -1030,3 +1030,29 @@ TEST_CASE("BotPullApproach: the puller meets the pack where its party is beside 
     CHECK(PartyLateSec(from, 0.0f, { { { 0.0f, 400.0f }, 7.0f } }) == MEET_PARTY_MAX_SEC);
     CHECK(PartyLateSec(from, 0.0f, {}) == 0.0f);
 }
+
+TEST_CASE("BotPullApproach: the caster of a grave cast is pulled in and walked to before another", "[bots][pull]")
+{
+    // The pull: the dearer caster before a farther one, the farther of two that cost alike.
+    REQUIRE(PulledBefore({ 1.9f, 14.0f }, { 0.0f, 25.0f }));
+    REQUIRE_FALSE(PulledBefore({ 0.0f, 25.0f }, { 1.9f, 14.0f }));
+    REQUIRE(PulledBefore({ 0.3f, 25.0f }, { 0.5f, 14.0f }));
+    REQUIRE(PulledBefore({ 1.7f, 25.0f }, { 1.9f, 14.0f }));
+
+    // The walk: the grave caster first, then the nearer one.
+    REQUIRE(WalkedToBefore({ 0.9f, 40.0f }, { 0.0f, 12.0f }));
+    REQUIRE_FALSE(WalkedToBefore({ 0.0f, 12.0f }, { 0.9f, 40.0f }));
+    REQUIRE(WalkedToBefore({ 0.0f, 12.0f }, { 0.3f, 20.0f }));
+
+    REQUIRE(CasterWalkYd(0.5f, 25.0f) == 25.0f);
+    REQUIRE(CasterWalkYd(0.8f, 25.0f) == FAR_CASTER_YD);
+}
+
+TEST_CASE("BotPullApproach: an interrupt brings in a caster that stands off the stand", "[bots][pull]")
+{
+    REQUIRE(BroughtIn(true, true, 45.0f));
+    REQUIRE_FALSE(BroughtIn(true, true, 12.0f));
+    REQUIRE_FALSE(BroughtIn(true, false, 45.0f));      // it walks in already
+    REQUIRE_FALSE(BroughtIn(false, true, 45.0f));      // the party still draws, or carries the pack on
+    REQUIRE_FALSE(BroughtIn(true, true, 60.0f));
+}

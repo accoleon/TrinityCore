@@ -5115,7 +5115,8 @@ namespace
 
 namespace
 {
-    /// The tank pulls the farthest creature that stands off (a caster in its spot) to its stand, instead of a walk to it.
+    /// The tank pulls a creature that stands off (a caster in its spot) to its stand, instead of a walk to it: the one whose cast costs most
+    /// (`BotPullApproach::PulledBefore`). The pull is kept while the caster of a grave cast stands beyond its range: the tank walks to that one.
     void PullStandOff(Player* tank, Run const& run, std::vector<StandUnit> const& units, BotTankOrders::StandStepState& state, uint32 now)
     {
         if (tank->IsNonMeleeSpellCast(false) || (state.PullFailedMs && getMSTimeDiff(state.PullFailedMs, now) < STAND_STEP_GAP_MS))
@@ -5129,32 +5130,42 @@ namespace
                 return;
         }
         StandUnit const* pick = nullptr;
+        BotPullApproach::FarCaster picked;
         uint32 spell = 0;
+        bool graveBeyond = false;
         for (StandUnit const& u : units)
-            if (u.Kind == StandUnitKind::StandOff && u.Yd >= STAND_CASTER_MIN_YD && (!pick || u.Yd > pick->Yd) && !IsEncounterBoss(u.C))
-                if (uint32 const ready = BotTankTools::ReadyPull(tank, u.C))
-                {
-                    pick = &u;
-                    spell = ready;
-                }
-        if (!pick)
+        {
+            if (u.Kind != StandUnitKind::StandOff || u.Yd < STAND_CASTER_MIN_YD || IsEncounterBoss(u.C))
+                continue;
+            BotPullApproach::FarCaster const caster{ sBotRotationMgr->CasterCost(tank, u.C->GetGUID()), u.Yd };
+            if (uint32 const ready = BotTankTools::ReadyPull(tank, u.C); !ready)
+                graveBeyond = graveBeyond || (BotPullApproach::GraveCaster(caster.Cost) && u.Yd <= BotPullApproach::FAR_CASTER_YD);
+            else if (!pick || BotPullApproach::PulledBefore(caster, picked))
+            {
+                pick = &u;
+                picked = caster;
+                spell = ready;
+            }
+        }
+        if (!pick || (graveBeyond && !BotPullApproach::GraveCaster(picked.Cost)))
             return;
         BotAI::FaceForAction(tank, pick->C);
         SpellCastResult const result = tank->CastSpell(pick->C, spell, CastSpellExtraArgs());
         state.PullFailedMs = result == SPELL_CAST_OK ? 0 : (now ? now : 1);
         RunRow("pull", "stand", tank, run.Group, run.InstanceId).Str("result", result == SPELL_CAST_OK ? "pull_in" : "pull_in_failed")
-            .UInt("chain", run.Chain.ChainId).UInt("entry", pick->C->GetEntry()).Real("creature_yd", pick->Yd).UInt("spell", spell)
+            .UInt("chain", run.Chain.ChainId).UInt("entry", pick->C->GetEntry()).Real("creature_yd", pick->Yd).Real("cost", picked.Cost).UInt("spell", spell)
             .UInt("cast_result", uint32(result)).Real("tank_hp_pct", tank->GetHealthPct()).Emit();
     }
 
-    /// The puller of a drawn pack pulls the farthest caster that stands behind it for its cast (`BotPullApproach::PullsTrailing`); the walk goes on.
+    /// The puller of a drawn pack pulls the caster that stands behind it for its cast (`BotPullApproach::PullsTrailing`), the one whose cast costs
+    /// most first; the walk goes on.
     void PullTrailing(Player* tank, Run& run, uint32 now)
     {
         if (!run.PullRoute.KeyLevel || !tank->IsInCombat() || tank->IsNonMeleeSpellCast(false)
             || (run.Pull.TrailPullMs && getMSTimeDiff(run.Pull.TrailPullMs, now) < STAND_STEP_GAP_MS))
             return;
         Creature* pick = nullptr;
-        float pickYd = 0.0f;
+        BotPullApproach::FarCaster picked;
         uint32 spell = 0;
         for (ObjectGuid const& guid : run.Pack)
         {
@@ -5162,12 +5173,13 @@ namespace
             if (!creature || !creature->IsAlive() || IsEncounterBoss(creature) || !BotDungeonMgr::FightsParty(creature, tank->GetGroup()))
                 continue;
             float const yd = tank->GetExactDist2d(creature);
-            if (yd <= pickYd || !BotPullApproach::PullsTrailing(creature->IsNonMeleeSpellCast(false), yd))
+            BotPullApproach::FarCaster const caster{ sBotRotationMgr->CasterCost(tank, guid), yd };
+            if ((pick && !BotPullApproach::PulledBefore(caster, picked)) || !BotPullApproach::PullsTrailing(creature->IsNonMeleeSpellCast(false), yd))
                 continue;
             if (uint32 const ready = BotTankTools::ReadyPull(tank, creature))
             {
                 pick = creature;
-                pickYd = yd;
+                picked = caster;
                 spell = ready;
             }
         }
@@ -5177,7 +5189,7 @@ namespace
         BotAI::FaceForAction(tank, pick);
         SpellCastResult const result = tank->CastSpell(pick, spell, CastSpellExtraArgs());
         RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", result == SPELL_CAST_OK ? "pull_trailing" : "pull_trailing_failed")
-            .UInt("chain", run.Chain.ChainId).UInt("entry", pick->GetEntry()).Real("creature_yd", pickYd).UInt("spell", spell)
+            .UInt("chain", run.Chain.ChainId).UInt("entry", pick->GetEntry()).Real("creature_yd", picked.Yd).UInt("spell", spell)
             .UInt("cast_result", uint32(result)).Real("tank_hp_pct", tank->GetHealthPct()).Emit();
     }
 }
@@ -5654,9 +5666,27 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
         anchor = nullptr;
         state.Anchor = ObjectGuid::Empty;
     }
+    // So does a caster of a grave cast that stands off farther than the tank walks to another: it is left out of every member's reach.
+    auto const walkedTo = [&](StandUnit const& u)
+    {
+        return BotPullApproach::FarCaster{ sBotRotationMgr->CasterCost(tank, u.C->GetGUID()), u.Yd };
+    };
+    auto const opensCaster = [&](StandUnit const& u)
+    {
+        return u.Kind == StandUnitKind::StandOff && u.Yd >= STAND_CASTER_MIN_YD && u.Yd <= BotPullApproach::CasterWalkYd(walkedTo(u).Cost, STAND_CASTER_MAX_YD)
+            && u.C->GetVictim() == tank && AnchorOpen(state, u.C->GetGUID(), now) && tank->IsWithinLOSInMap(u.C);
+    };
+    if (anchor && window && std::string_view(state.AnchorWhy) == "caster" && !BotPullApproach::GraveCaster(sBotRotationMgr->CasterCost(tank, anchor->GetGUID()))
+        && std::any_of(units.begin(), units.end(), [&](StandUnit const& u) { return u.C != anchor && BotPullApproach::GraveCaster(walkedTo(u).Cost) && opensCaster(u); }))
+    {
+        row("stack_end", anchor, state.StackPoint.GetPositionX(), state.StackPoint.GetPositionY());
+        anchor = nullptr;
+        state.Anchor = ObjectGuid::Empty;
+    }
     if (!anchor)
     {
         Creature* pick = nullptr;
+        BotPullApproach::FarCaster picked;
         char const* why = "";
         // The creature whose death ends the hazard before every other: it is struck from inside its own area alone.
         ObjectGuid const ender = BotShelterOrders::EnderOf(tank->GetMap());
@@ -5675,11 +5705,10 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
         };
         if (!pick && window)
             for (StandUnit const& u : units)
-                if (u.Kind == StandUnitKind::StandOff && !waitsForEscort(u.C->GetGUID()) && u.Yd >= STAND_CASTER_MIN_YD && u.Yd <= STAND_CASTER_MAX_YD
-                    && u.C->GetVictim() == tank && AnchorOpen(state, u.C->GetGUID(), now) && tank->IsWithinLOSInMap(u.C)
-                    && (!pick || u.Yd < tank->GetExactDist2d(pick)))
+                if (opensCaster(u) && !waitsForEscort(u.C->GetGUID()) && (!pick || BotPullApproach::WalkedToBefore(walkedTo(u), picked)))
                 {
                     pick = u.C;
+                    picked = walkedTo(u);
                     why = "caster";
                 }
         if (pick)
@@ -6612,6 +6641,15 @@ bool BotPullApproachOrders::AtGatherStand(Player* bot)
         || (!entry->Chain.ChainGathering && !entry->Chain.ChainFighting))
         return false;
     return getMSTimeDiff(entry->Chain.StandAtMs, getMSTime()) <= STAND_LANE_MS;
+}
+
+bool BotPullApproachOrders::BroughtIn(Player* bot, Unit const* caster)
+{
+    if (!AtGatherStand(bot))
+        return false;
+    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
+    Player const* const tank = ObjectAccessor::GetPlayer(*bot, entry->Tank);
+    return tank && tank->IsAlive() && BotPullApproach::BroughtIn(true, !caster->isMoving(), tank->GetExactDist2d(caster));
 }
 
 bool BotPullApproachOrders::StandOwns(Player* tank)

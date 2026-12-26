@@ -1,0 +1,57 @@
+keys 56 heals of the healer at a hazard {('cancel_cast', True): 111, ('cancel_cast', False): 95, ('finish_cast', True): 112}
+cut with less than 1 s left 111 on members under 60%: 8 by [('Avatar of Determination', 3), ('Grizzled Warbringer', 2), ('Flarideisaub', 1), ('carried', 1), ('Echo of Nalorakk', 1)]
+healer health then, median 70.73897711213814 ; the member fell under 20% within 4 s: 1
+   qu 1 1012 2061 849 Grizzled Warbringer Flarideisaua 48 63 53
+   qu 2 230 2061 790 Flarideisaub Flarideisaub 50 89 0
+   qu 2 1220 1262763 613 Grizzled Warbringer Naevlonaub 57 57 44
+   qu 4 349 1262763 734 carried Naevlonaud 51 51 27
+   qu 4 642 2061 648 Avatar of Determination Flarideisaud 54 88 35
+   qm 8 839 82326 725 Avatar of Determination Zolveinqmh 59 94 77
+   pu 5 857 82326 604 Avatar of Determination Zoaevarf 50 50 31
+   pu 7 1697 82326 668 Echo of Nalorakk Zouglorarh 49 78 88
+Cryo Surge stands, s: median 0.7 75th 1.6 90th 5.9 of 733
+orders to another shelter over 20 yd away that come too late 42 by the cover [('Cryo Surge', 29), ('?', 12), ('Pulverize', 1)]
+lowest health within 15 s: median 58, under 20%: 7
+   qu 2 230 257 50 7046 5922 Cryo Surge 49
+   qu 3 205 62 25 3599 3483 ? 0
+   qu 3 206 62 62 8836 2226 Cryo Surge 0
+   qu 6 195 71 63 8011 7506 Cryo Surge 91
+   qu 6 352 62 57 7741 390 ? 0
+   qp 1 854 266 31 4065 2388 Cryo Surge 71
+   qp 1 854 62 36 5131 2388 Cryo Surge 84
+   qp 1 855 65 40 5109 1878 Cryo Surge 74
+   qp 2 726 65 63 8388 2704 ? 44
+   qp 2 726 261 72 7594 2704 Cryo Surge 0
+   qp 2 726 71 64 5018 2196 Cryo Surge 78
+   qp 3 1105 62 21 2945 0 ? 100
+   qp 3 1107 268 25 3361 0 ? 76
+   qp 6 883 257 38 5343 4882 ? 87
+   qp 7 820 71 62 6509 5725 Cryo Surge 84
+   qp 7 820 264 71 10176 5725 Cryo Surge 77
+   qp 7 821 264 74 10530 5208 Cryo Surge 77
+   qm 2 789 262 74 8722 0 Cryo Surge 46
+   qm 2 789 261 67 8382 0 Cryo Surge 44
+   qm 6 846 261 56 6946 4815 Cryo Surge 81
+   qm 6 846 71 56 7532 4815 Cryo Surge 58
+   qm 6 846 65 54 7378 4815 Cryo Surge 48
+   qm 6 847 262 61 5424 3812 Cryo Surge 69
+   qm 6 847 65 54 7378 3812 Cryo Surge 48
+   qm 6 848 262 55 4896 3057 Cryo Surge 69
+   qa 1 732 62 75 10555 761 Cryo Surge 3
+   qa 1 733 71 67 9053 0 Cryo Surge 2
+   qa 1 733 257 62 8696 0 Cryo Surge 8
+   qa 10 806 62 54 7710 5101 Cryo Surge 63
+   qa 11 1102 261 59 5412 0 Cryo Surge 44
+   qa 11 1104 62 67 7546 0 Cryo Surge 54
+   qa 12 869 71 70 7659 0 Cryo Surge 47
+   pu 2 980 262 58 8162 3611 Cryo Surge 71
+   pu 2 980 65 61 8376 3611 Cryo Surge 97
+   pu 3 792 261 86 10669 2496 Cryo Surge 77
+   pu 5 852 262 33 3162 1777 ? 58
+   pu 5 852 65 25 2336 1777 ? 31
+   pu 5 852 262 29 2711 1526 ? 58
+   pu 5 852 262 31 2939 1526 ? 58
+   pu 5 852 262 26 2417 1274 ? 58
+   pu 5 855 261 50 5244 0 Pulverize 34
+   pu 5 858 261 48 5040 0 ? 63
+shelter orders a member gets in one cycle [(1, 255), (2, 1340), (3, 170), (4, 54), (5, 13), (6, 11), (7, 6), (8, 4), (9, 3)]

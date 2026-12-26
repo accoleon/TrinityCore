@@ -374,14 +374,14 @@ namespace BotKickPlan
     namespace
     {
         /// The walk a predicted cast's order leaves time for: none when a live kicker of the need's group stands in reach
-        /// of the caster, else the shortest step-in walk of one.
+        /// of the caster, else the shortest step-in walk of one. One whose interrupt is not back before the cast ends counts for nothing.
         uint32 LeadWalkMs(Snapshot const& snapshot, Need const& need)
         {
             uint32 walk = 0;
             bool any = false;
             for (Kicker const& kicker : snapshot.Kickers)
             {
-                if (kicker.Group != need.Group || !kicker.Alive || !kicker.KickSpell)
+                if (kicker.Group != need.Group || !kicker.Alive || !kicker.KickSpell || Diff(need.EndMs, snapshot.NowMs) <= int64(kicker.CooldownLeftMs))
                     continue;
                 Reach const* const reach = snapshot.FindReach(kicker.Bot, need.Caster);
                 if (!reach)
@@ -561,10 +561,32 @@ namespace BotKickPlan
 
     /// Whether a predicted cast due at \a dueMs that costs \a cost gives its kicker to an open one that costs \a openCost: it is
     /// overdue, and it costs less than twice as much.
-    static bool OverdueAgainst(uint32 dueMs, uint32 nowMs, float cost, float openCost)
+    /// A grave damage cast (\a danger 4 and more) is waited for longer: its caster's walk, lockout and lesser casts hold it back, and it
+    /// comes next.
+    static bool OverdueAgainst(uint32 dueMs, uint32 nowMs, uint8 danger, float cost, float openCost)
     {
         constexpr int64 OVERDUE_MS = 500;
-        return Diff(nowMs, dueMs) > OVERDUE_MS && cost < openCost * OVERDUE_COST;
+        constexpr int64 GRAVE_OVERDUE_MS = 8000;
+        return Diff(nowMs, dueMs) > (danger > 3 && cost >= GRAVE_COST ? GRAVE_OVERDUE_MS : OVERDUE_MS) && cost < openCost * OVERDUE_COST;
+    }
+
+    /// Whether an open heal or control (\a openDanger 1 to 3) of \a openCost goes before a damage cast that has not begun: that one may never come,
+    /// or come when another interrupt is back. One that gives nothing back does not, nor does one before a cast that costs the party several
+    /// members.
+    static bool OpenHealFirst(uint8 openDanger, float openCost, uint8 expectedDanger, float expectedCost, Config const& config)
+    {
+        constexpr float PARTY_COST = 3.0f;
+        return openDanger && openDanger <= config.HealerMaxDanger && expectedDanger > config.HealerMaxDanger && CostStep(openCost) > 0
+            && CostStep(expectedCost) < CostStep(PARTY_COST);
+    }
+
+    float StepInYd(float cost, float usualYd, float graveYd) { return cost >= GRAVE_COST ? std::max(usualYd, graveYd) : usualYd; }
+
+    bool LongWalkMade(bool wakes, bool endsInGround) { return !wakes && !endsInGround; }
+
+    bool KeptAhead(bool scripted, int danger, float cost, bool open)
+    {
+        return (scripted || !open) && (danger <= 3 || cost >= GRAVE_COST);
     }
 
     /// Whether a cast that costs \a cost takes the interrupt of an order not carried out yet on one that costs \a otherCost: it costs at
@@ -795,7 +817,7 @@ namespace BotKickPlan
                         continue;
                     // A cast that runs now goes before a predicted one that costs no more (at the same cost: is no more dangerous),
                     // and before an overdue one unless that costs far more: its caster has not begun it when it was due.
-                    if (!need.CastId.IsEmpty() && !other.Open && (OverdueAgainst(other.DueMs, now, other.Cost, need.Cost)
+                    if (!need.CastId.IsEmpty() && !other.Open && (OverdueAgainst(other.DueMs, now, other.Danger, other.Cost, need.Cost)
                         || CostStep(other.Cost) < CostStep(need.Cost)
                         || (CostStep(other.Cost) == CostStep(need.Cost) && other.Danger >= need.Danger)))
                         continue;
@@ -806,7 +828,9 @@ namespace BotKickPlan
                     if (!need.CastId.IsEmpty() && !other.Open)
                     {
                         Kicker const* const cover = coverOf(other, *kicker);
-                        gives = cover || (other.Danger > config.HealerMaxDanger && other.Cost < need.Cost * OVERDUE_COST);
+                        // A grave one that no other member covers keeps its kicker from a damage cast that is not grave.
+                        gives = cover || OpenHealFirst(need.Danger, need.Cost, other.Danger, other.Cost, config) || (other.Danger > config.HealerMaxDanger
+                            && other.Cost < need.Cost * OVERDUE_COST && (other.Cost < GRAVE_COST || need.Cost >= GRAVE_COST));
                         if (cover)
                         {
                             covers.push_back(other);
@@ -814,7 +838,9 @@ namespace BotKickPlan
                             covers.back().Id = 0;
                         }
                     }
-                    conflict = holdOnly || unable || healerFallback || (!gives && (!other.Id || !TakesFrom(need.Cost, other.Cost)));
+                    // ... and one that has not begun does not take the interrupt back.
+                    bool const keeps = need.CastId.IsEmpty() && other.Open && OpenHealFirst(other.Danger, other.Cost, need.Danger, need.Cost, config);
+                    conflict = holdOnly || unable || healerFallback || keeps || (!gives && (!other.Id || !TakesFrom(need.Cost, other.Cost)));
                     if (conflict)
                         break;
                     takes = true;

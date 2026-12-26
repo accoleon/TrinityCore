@@ -150,10 +150,52 @@ TEST_CASE("Healer reach: a stand behind the puller ends once it is out of reach 
     }
 }
 
+TEST_CASE("Healer reach: a stand for a dying member behind the healer does not turn at one yard", "[bothealerreach]")
+{
+    Member const puller{ .Yd = 41.0f };
+    CHECK(StandsOnTheWay({ { .Yd = 35.1f, .Dying = true } }, puller, 40.0f, false, false));
+    CHECK_FALSE(StandsOnTheWay({ { .Yd = 34.9f, .Dying = true } }, puller, 40.0f, false, false));
+    CHECK(StandsOnTheWay({ { .Yd = 34.9f, .Dying = true } }, puller, 40.0f, true, false));
+    CHECK_FALSE(StandsOnTheWay({ { .Yd = 29.9f, .Dying = true } }, puller, 40.0f, true, false));
+}
+
 TEST_CASE("Healer reach: the healer's fight is in the area most of its patients stand in", "[bothealerreach]")
 {
     CHECK(HealsInside(4, 4));
     CHECK(HealsInside(2, 4));
     CHECK_FALSE(HealsInside(1, 4));
     CHECK_FALSE(HealsInside(0, 0));
+}
+
+TEST_CASE("Healer reach: a heal about to land is finished in a hazard the healer survives", "[bothealerreach]")
+{
+    CHECK(FinishesHeal(790, 50.0f, 89.0f, -1));
+    CHECK_FALSE(FinishesHeal(1001, 50.0f, 89.0f, -1));
+    // The member is not hurt enough, or the healer is hurt itself.
+    CHECK_FALSE(FinishesHeal(790, 60.0f, 89.0f, -1));
+    CHECK_FALSE(FinishesHeal(790, 50.0f, 49.0f, -1));
+    // A strike the healer still walks out of after the heal, and one it does not.
+    CHECK(FinishesHeal(790, 50.0f, 30.0f, 1790));
+    CHECK_FALSE(FinishesHeal(790, 50.0f, 100.0f, 1789));
+}
+
+TEST_CASE("Healer reach: the healer goes back to a member that dies out of its reach behind the puller", "[bothealerreach]")
+{
+    Member const puller{ .Yd = 15.0f };
+    Member const self{ .Yd = 0.0f };
+    CHECK(GoesOnTheWay({ self, { .Yd = 74.0f, .HealthPct = 68.0f, .Dying = true } }, puller, 40.0f) == 1);
+    // The nearest of two.
+    CHECK(GoesOnTheWay({ self, { .Yd = 74.0f, .Dying = true }, { .Yd = 55.0f, .Dying = true } }, puller, 40.0f) == 2);
+    // In reach it is healed from where the healer stands; one out of sight is not in reach.
+    CHECK(GoesOnTheWay({ self, { .Yd = 39.0f, .Dying = true } }, puller, 40.0f) == -1);
+    CHECK(GoesOnTheWay({ self, { .Yd = 20.0f, .Sees = false, .Dying = true } }, puller, 40.0f) == 1);
+    // Not for one that lives, one that comes back from a mechanic, or one too far.
+    CHECK(GoesOnTheWay({ self, { .Yd = 74.0f, .HealthPct = 68.0f } }, puller, 40.0f) == -1);
+    CHECK(GoesOnTheWay({ self, { .Yd = 74.0f, .Passing = true, .Dying = true } }, puller, 40.0f) == -1);
+    CHECK(GoesOnTheWay({ self, { .Yd = 91.0f, .Dying = true } }, puller, 40.0f) == -1);
+    // Another member, the healer itself or the puller needs the heals; the puller is at the end of the reach.
+    CHECK(GoesOnTheWay({ self, { .Yd = 74.0f, .Dying = true }, { .Yd = 10.0f, .HealthPct = 60.0f } }, puller, 40.0f) == -1);
+    CHECK(GoesOnTheWay({ { .HealthPct = 60.0f }, { .Yd = 74.0f, .Dying = true } }, puller, 40.0f) == -1);
+    CHECK(GoesOnTheWay({ self, { .Yd = 74.0f, .Dying = true } }, { .Yd = 15.0f, .HealthPct = 79.0f }, 40.0f) == -1);
+    CHECK(GoesOnTheWay({ self, { .Yd = 74.0f, .Dying = true } }, { .Yd = 36.0f }, 40.0f) == -1);
 }

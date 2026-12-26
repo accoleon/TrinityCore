@@ -621,7 +621,7 @@ namespace
                 float const apartYd = index < 0 ? -1.0f : std::hypot(state.shelters[index].X - e.X, state.shelters[index].Y - e.Y);
                 float const z = GroundZ(bot, e.X, e.Y, bot->GetPositionZ());
                 if (BotShelterPlan::LeavesForTanks(apartYd) && PathYd(bot, e.X, e.Y, z, yd)
-                    && (isHealer ? BotShelterPlan::InSharedTime(WalkMs(bot, yd), state.msUntilWind) : WalkMs(bot, yd) <= state.msUntilWind + 1000))
+                    && (isHealer ? BotShelterPlan::InSharedTime(WalkMs(bot, yd), state.msUntilWind) : WalkMs(bot, yd) <= state.msUntilWind + BotShelterPlan::JoinLateMs(bot->GetHealthPct())))
                 {
                     index = tankOrder->Shelter.Index;
                     via = "tank";
@@ -761,7 +761,7 @@ namespace
     }
 
     /// Whether \a bot, on its way to the shelter of \a f, looks again for the tank's: the tank's order leads to another one, and \a bot gets
-    /// there before the hazard. Asked every WAIT_PLAN_MS.
+    /// there before the hazard or little later (`JoinLateMs`). Asked every WAIT_PLAN_MS.
     bool JoinsTank(BotOrder::Board& board, Player* bot, Run const& run, BotShelterState const& state, BotOrder::ShelterFields& f, uint32 now)
     {
         if (run.Tank == bot->GetGUID() || f.Arrived || !state.msUntilWind || getMSTimeDiff(f.PlanMs, now) < WAIT_PLAN_MS)
@@ -775,7 +775,7 @@ namespace
         if (!PathYd(bot, e.X, e.Y, GroundZ(bot, e.X, e.Y, bot->GetPositionZ()), yd))
             return false;
         return BotOutputModel::Store::RoleOf(bot) == BotOutputModel::Role::Healer ? BotShelterPlan::InSharedTime(WalkMs(bot, yd), state.msUntilWind)
-            : WalkMs(bot, yd) <= state.msUntilWind;
+            : WalkMs(bot, yd) <= state.msUntilWind + BotShelterPlan::JoinLateMs(bot->GetHealthPct());
     }
 
     /// Checks \a bot's open shelter order against the hazards round it: a spot or walk a hazard took is replaced, a waiting
@@ -814,6 +814,9 @@ namespace
             if (!atPuller && !JoinsTank(board, bot, run, state, f, now))
                 return;
         }
+        // The bearer of an area walks too: its circle takes another spot at every look, and each new order turns the member's walk.
+        if (stands && !keeps && !f.Arrived && getMSTimeDiff(order->IssuedMs, now) < WAIT_PLAN_MS)
+            return;
         std::optional<Order> next = Pick(board, bot, run, party, state, now, order);
         if (!next || (keeps && (atPuller ? !next->Shelter.Wait : next->Shelter.Wait || next->Shelter.Index == f.Index)))
             return;

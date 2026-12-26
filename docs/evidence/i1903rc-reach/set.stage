@@ -1,0 +1,2274 @@
+# stage-library from-report: report HW8tLY3q6NQhj9z2, fight 10
+# reference: 12825-dungeon-mythic-plus-den-of-nalorakk-HW8tLY3q6NQhj9z2-10.json
+# encounter: Den of Nalorakk (12825), difficulty: difficulty 10, kill, 5 players
+# bot item level (Warcraft Logs average equipped):
+#   Dekeivlrcaa     Druid        Guardian       332
+#   Naevlonrcaa      Priest       Holy           329
+#   Zelgeikrcaa      Warrior      Arms           332
+#   Flaridercaa    Mage         Arcane         332
+#   Drabithrcaa      Rogue        Subtlety       332
+# races logged (mplus-ref run 23320902): Dekeivlrcaa NightElf, Naevlonrcaa NightElf, Zelgeikrcaa Orc, Flaridercaa Dwarf, Drabithrcaa VoidElf
+# Zelgeikrcaa: Orc, in a group of the Alliance: the server needs AllowTwoSide.Interaction.Group = 1
+# bot names are generated; no player name is in this file
+# logged: race, faction, class, spec, talents, item ids, bonus ids, enchants and gems, item level; derived, assumed and not staged values are named above each bot
+# assumed for every bot: gender
+
+# reference-player: Druid-Guardian 1
+# derived: crafted stats of head, legs, shoulder, hands: within 2 of the logged sheet
+# assumed: Lynxlike Reflexes 1279605: the log shows no tier 2 rune, and it is the one that leaves no event
+# assumed: food 242275: aura 1232585 Well Fed names no food
+# consumables: 242275 aura 1232585, 243733 enchant 8051, 241324 aura 1235110
+# item-levels: head=334 neck=321 shoulder=321 chest=334 waist=334 legs=334 feet=334 wrist=331 hands=321 finger1=334 finger2=334 trinket1=334 trinket2=334 back=331 main_hand=341
+# sheet: item-level 332 strength 265 agility 2480 intellect 619 stamina 64926 armor 3877 | crit 604 haste 1325 mastery 696 versatility 467 within 2 | flat 50
+bot Dekeivlrcaa NightElf Male Druid Guardian 90
+  runes 1279599 1279605 1287555 1279610 1279614
+  talents CgGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmxsYmZMziZxMmZZZgZzwoJamZWmZmZmlxMGAAAAAgZsZAbbzMYMLDgJAAAgNMzDAsYMMgFLAMzAYA
+  gear
+    head=,id=271528,bonus_id=13334/40/13696/13847/13692/13698/12854,enchant_id=7961,crafted_stats=36/49 # stats-from-sheet (within 2)
+    neck=,id=268265,bonus_id=42/13668/13334/13987/12846,gem_id=240983/240862
+    shoulder=,id=271526,bonus_id=13334/13694/6652/13697/12846,enchant_id=8030,crafted_stats=36/32 # stats-from-sheet (within 2)
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836
+    chest=,id=271531,bonus_id=13334/12854/14049/43/13690/13698/1587,enchant_id=7987
+    wrist=,id=244576,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836/13696
+    hands=,id=271529,bonus_id=6652/13440/13691/13697/12846,enchant_id=8727,crafted_stats=36/49 # stats-from-sheet (within 2)
+    waist=,id=251189,bonus_id=13440/41/13695/13662/12699/12854,gem_id=240893
+    legs=,id=271527,bonus_id=13693/13440/6652/13698/12854,enchant_id=8159,crafted_stats=32/36 # stats-from-sheet (within 2)
+    feet=,id=268247,bonus_id=6652/13662/13334/12854,enchant_id=7993
+    finger1=,id=268266,bonus_id=6652/13668/13334/12854,enchant_id=8025,gem_id=240894
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=8025,gem_id=240894
+    trinket1=,id=270175,bonus_id=6652/13334/12854
+    trinket2=,id=270165,bonus_id=40/13334/12854
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8039
+  bags
+    bag1=,id=114821
+  .bots give Dekeivlrcaa 241324 1
+  .bots give Dekeivlrcaa 242275 1
+  .bots give Dekeivlrcaa 243733 1
+  .bots give Dekeivlrcaa 241308 5
+
+# reference-player: Priest-Holy 1
+# derived: crafted stats of legs, shoulder, hands: within 4 of the logged sheet, which also holds flask of item level 278
+# assumed: food 242275: aura 1232585 Well Fed names no food
+# assumed: the keystone: the log does not name its holder, the healer has it
+# not staged: aura 1303171 Vantus Rune: Tides: it works against one raid boss, and no line gives it
+# not staged: aura 1319286 Vantus Rune: Kith'ix: it works against one raid boss, and no line gives it
+# not staged: the tabard: it has no stats
+# consumables: 242275 aura 1232585, 243734 enchant 8052, 241326 aura 1235111
+# item-levels: head=334 neck=341 shoulder=334 chest=334 waist=331 legs=321 feet=334 wrist=331 hands=321 finger1=321 finger2=321 trinket1=334 trinket2=334 back=321 main_hand=341 off_hand=321
+# sheet: item-level 329 strength 358 agility 517 intellect 3547 stamina 43814 armor 690 | crit 916 haste 628 mastery 823 versatility 473 within 4 | flat 50
+bot Naevlonrcaa NightElf Female Priest Holy 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CEQAAAAAAAAAAAAAAAAAAAAAAADAAAAAAYzMzYWGzMmZMMDsMzMzAAAAYYWmhZmZGmxMDgZKAmZBDhxsMAjBWMmZBgZMzYMYGgZmZgB
+  gear
+    head=,id=271874,bonus_id=6652/13696/13662/13334/13846/12854,enchant_id=7961
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240983/240910
+    shoulder=,id=271553,bonus_id=12854/13335/13694/6652/13697,enchant_id=8031,crafted_stats=49/36 # stats-from-sheet (within 4; off the sheet: flask of item level 278)
+    back=,id=193763,bonus_id=13440/6652/13662/12699/12846
+    chest=,id=271558,bonus_id=13690/13440/6652/13698/12854,enchant_id=7987
+    shirt=,id=268274
+    wrist=,id=239648,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836/13696
+    hands=,id=271556,bonus_id=12846/6652/13440/13691/13697/1574,enchant_id=8728,crafted_stats=32/49 # stats-from-sheet (within 4; off the sheet: flask of item level 278)
+    waist=,id=239649,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836/13696
+    legs=,id=271554,bonus_id=12846/6652/13440/13693/13698/1574,enchant_id=7937,crafted_stats=32/49 # stats-from-sheet (within 4; off the sheet: flask of item level 278)
+    feet=,id=268218,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=159459,bonus_id=13440/40/13668/12699/12846,enchant_id=7967,gem_id=240890
+    finger2=,id=251148,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240910
+    trinket1=,id=270162,bonus_id=6652/13334/12854
+    trinket2=,id=270164,bonus_id=6652/13334/13696/12854
+    main_hand=,id=271092,bonus_id=6652/13334/12856,enchant_id=8039
+    off_hand=,id=273779,bonus_id=13440/6652/12699/12846
+  bags
+    bag1=,id=114821
+  .bots give Naevlonrcaa 241326 1
+  .bots give Naevlonrcaa 242275 1
+  .bots give Naevlonrcaa 243734 1
+  .bots give Naevlonrcaa 271887 3
+  keystone 586 20
+
+# reference-player: Warrior-Arms 1
+# derived: crafted stats of chest, legs, head, hands: within 2 of the logged sheet
+# assumed: food 242275: aura 1232585 Well Fed names no food
+# not staged: the tabard: it has no stats
+# consumables: 242275 aura 1232585, 243734 enchant 8052, 241324 aura 1235110
+# item-levels: head=321 neck=321 shoulder=331 chest=334 waist=331 legs=334 feet=331 wrist=331 hands=321 finger1=334 finger2=334 trinket1=341 trinket2=341 back=334 main_hand=341
+# sheet: item-level 332 strength 3089 agility 425 intellect 420 stamina 46193 armor 2700 | crit 1115 haste 788 mastery 891 versatility 94 within 2 | flat 50
+bot Zelgeikrcaa Orc Male Warrior Arms 90
+  runes 1279599 1279604 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphxwMLLzMzMjZGzMAAAAAGLzMwEGLbDsAGwMMBmBbgZGGGMLzsNAzMAYGGA
+  gear
+    head=,id=271456,bonus_id=12846/6652/13440/13695/13692/13698/1574,gem_id=240892,crafted_stats=49/32 # stats-from-sheet (within 2)
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12846,gem_id=240983/240892
+    shoulder=,id=237835,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13334/12854
+    chest=,id=271459,bonus_id=13334/6652/12854/13690/13698/1587,enchant_id=7987,crafted_stats=36/32 # stats-from-sheet (within 2)
+    shirt=,id=167195
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=13691/13697/12846,crafted_stats=32/49 # stats-from-sheet (within 2)
+    waist=,id=237830,bonus_id=12214/13667/12497/13751/14001/8790/13836/13696
+    legs=,id=271455,bonus_id=13334/6652/13708/12854/13693/13698/1587,enchant_id=8163,crafted_stats=32/36 # stats-from-sheet (within 2)
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=251136,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240892
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240892
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270173,bonus_id=6652/13334/12856
+    main_hand=,id=268213,bonus_id=6652/13334/12856,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Zelgeikrcaa 241324 1
+  .bots give Zelgeikrcaa 242275 1
+  .bots give Zelgeikrcaa 243734 1
+  .bots give Zelgeikrcaa 241288 3
+
+# reference-player: Mage-Arcane 1
+# derived: crafted stats of chest, head, legs, hands: within 14 of the logged sheet
+# assumed: 5 of augment rune 259085: the log shows one at the pull, and a death takes it
+# assumed: food 242275: aura 1232585 Well Fed names no food
+# not staged: aura 1303171 Vantus Rune: Tides: it works against one raid boss, and no line gives it
+# not staged: aura 1303187 Vantus Rune: Ula'tek: it works against one raid boss, and no line gives it
+# consumables: 259085 aura 1264426, 242275 aura 1232585, 243734 enchant 8052, 241324 aura 1235110
+# item-levels: head=334 neck=341 shoulder=331 chest=334 waist=334 legs=321 feet=334 wrist=331 hands=321 finger1=331 finger2=334 trinket1=334 trinket2=334 back=331 main_hand=341 off_hand=334
+# sheet: item-level 332 strength 275 agility 420 intellect 3572 stamina 42369 armor 695 | crit 627 haste 888 mastery 832 versatility 557 within 14 | flat 75
+bot Flaridercaa Dwarf Male Mage Arcane 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents C4DAAAAAAAAAAAAAAAAAAAAAAYGmZZmxsgZGamZGAAAGAwMz0sssMDAgNAA2gZmhNLzYmlZMmZmZGWYmZmZGAgBAAYAmZgxAghZmB
+  gear
+    head=,id=271564,bonus_id=13334/6652/13846/12854/13696/13692/13698/1587,enchant_id=8017,crafted_stats=49/32 # stats-from-sheet (within 14)
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240910/240914
+    shoulder=,id=239650,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=8031
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8795/13836
+    chest=,id=271567,bonus_id=6652/13440/13690/13698/12854,enchant_id=7987,crafted_stats=36/49 # stats-from-sheet (within 14)
+    wrist=,id=239648,bonus_id=12214/13667/12497/13751/14001/8792/13836/13696
+    hands=,id=271565,bonus_id=12846/6652/13691/13697/1574,crafted_stats=36/32 # stats-from-sheet (within 14)
+    waist=,id=268232,bonus_id=6652/13696/13662/13334/12854
+    legs=,id=271563,bonus_id=6652/13440/13693/13698/12846,enchant_id=7937,crafted_stats=49/32 # stats-from-sheet (within 14)
+    feet=,id=268218,bonus_id=6652/13662/13335/12854,enchant_id=8019
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8792/13836,enchant_id=7967,gem_id=240967
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=250215,bonus_id=13440/6652/12699/12854
+    trinket2=,id=270164,bonus_id=6652/13334/12854/13696
+    main_hand=,id=271092,bonus_id=6652/13334/12856,enchant_id=8689
+    off_hand=,id=268263,bonus_id=6652/13334/13696/12854
+  bags
+    bag1=,id=114821
+  .bots give Flaridercaa 241324 1
+  .bots give Flaridercaa 259085 5
+  .bots give Flaridercaa 242275 1
+  .bots give Flaridercaa 243734 1
+  .bots give Flaridercaa 241308 5
+
+# reference-player: Rogue-Subtlety 1
+# derived: crafted stats of head, shoulder: within 17 of the logged sheet
+# assumed: food 242275: aura 1232585 Well Fed names no food
+# assumed: 5 of augment rune 259085: the log shows one at the pull, and a death takes it
+# not staged: aura 1303171 Vantus Rune: Tides: it works against one raid boss, and no line gives it
+# not staged: aura 1303187 Vantus Rune: Ula'tek: it works against one raid boss, and no line gives it
+# not staged: the tabard: it has no stats
+# consumables: 242275 aura 1232585, 259085 aura 1264426, 243734 enchant 8052, 241322 aura 1235108
+# item-levels: head=334 neck=341 shoulder=321 chest=334 waist=321 legs=331 feet=331 wrist=331 hands=334 finger1=321 finger2=334 trinket1=341 trinket2=344 back=331 main_hand=341 off_hand=331
+# sheet: item-level 332 strength 512 agility 2699 intellect 423 stamina 42190 armor 1138 | crit 836 haste 961 mastery 941 versatility 359 within 17 | flat 75
+bot Drabithrcaa VoidElf Female Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmxyMzMzMzYwYmtBAAAgBjBMmFDDMwswCtYDzAmZwMGA
+  gear
+    head=,id=271510,bonus_id=13334/6652/13696/13847/13692/13698/12854/13695,enchant_id=7961,gem_id=240898,crafted_stats=36/49 # stats-from-sheet (within 17)
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240967/240900
+    shoulder=,id=271508,bonus_id=13334/13694/6652/13697/12846,enchant_id=8001,crafted_stats=36/40 # stats-from-sheet (within 17)
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8790/13836
+    chest=,id=271513,bonus_id=13334/6652/12854/14049/13690/13698/1587,enchant_id=7987
+    shirt=,id=151116
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240906
+    hands=,id=271511,bonus_id=13335/43/13691/13697/12854,enchant_id=8727
+    waist=,id=268256,bonus_id=6652/13695/13662/13334/12846,gem_id=240892
+    legs=,id=244574,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=8159
+    feet=,id=244569,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7993
+    finger1=,id=277897,bonus_id=6652/13668/12846,enchant_id=7967,gem_id=240918
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=270175,bonus_id=6652/13334/13696/12856
+    trinket2=,id=270173,bonus_id=6652/13335/13848
+    main_hand=,id=271093,bonus_id=6652/13334/12856,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/12497/13751/14001/13771/8960/8790/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Drabithrcaa 241322 1
+  .bots give Drabithrcaa 259085 5
+  .bots give Drabithrcaa 242275 1
+  .bots give Drabithrcaa 243734 2
+  .bots give Drabithrcaa 241308 5
+
+party Dekeivlrcaa,Naevlonrcaa,Zelgeikrcaa,Flaridercaa,Drabithrcaa
+  instance 2825 mythic
+  keystone_route log-23320902
+
+# One party for `mplus-run play`: the group of mplus-ref run 26968381 (nMqTCFLx9XH31vG6#14): Blood Death Knight, Holy Paladin,
+# Arms Warrior, Elemental Shaman, Subtlety Rogue. `play` copies it per key, appends a suffix to the names and sets the key level.
+# Written by stage-library from-report; the races are the logged players', the names are generated.
+
+bot Zudrelrcaa Dwarf Male DeathKnight Blood 90
+  runes 1279599 1279605 1287555 1279609 1279614
+  talents CoPAAAAAAAAAAAAAAAAAAAAAAwMzyYGmxMzMMbzMz0MbzMjZmBAAAAwMMzMzMjZGDAYmZmZGAAADMwMW0YZDw2A2AMjBAAYmBMGA
+  gear
+    head=,id=281239,bonus_id=6652/13696/13662/13335/14049/12854/13695,enchant_id=7991,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240892
+    shoulder=,id=271472,bonus_id=13335/40/13694/13697/12854,enchant_id=7973,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271477,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=32/49
+    shirt=,id=268274
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240890
+    hands=,id=271475,bonus_id=13335/13691/6652/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240890
+    legs=,id=271473,bonus_id=13335/40/13708/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=8019
+    finger1=,id=281029,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240890
+    finger2=,id=268266,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=270175,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=42/13335/12856
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=6241
+  bags
+    bag1=,id=114821
+  .bots give Zudrelrcaa 241324 1
+  .bots give Zudrelrcaa 259085 5
+  .bots give Zudrelrcaa 242747 2
+  .bots give Zudrelrcaa 271884 4
+  .bots give Zudrelrcaa 271887 6
+  .bots give Zudrelrcaa 243734 1
+
+bot Zuaevrcaa Dwarf Female Paladin Holy 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAgZBAmBAYwyAmZWmZmlZMjhFzmZWMTTMMmZmxY2yAwAwGYjNzMAAAwMzyyilZG2YbMD2AmxAAMzAgxY0A
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271465,bonus_id=13335/40/13696/13692/13698/12854/13695,enchant_id=8017,gem_id=240916
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240916
+    shoulder=,id=271463,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271468,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8792/13836/13696,gem_id=240914
+    hands=,id=271466,bonus_id=12854/13335/13691/6652/13697,crafted_stats=32/36
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240916
+    legs=,id=271464,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=7935,crafted_stats=32/36
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=7963
+    finger1=,id=268266,bonus_id=6652/13668/13335/12854,enchant_id=8027,gem_id=240916
+    finger2=,id=159459,bonus_id=13440/6652/13668/12699/12854,enchant_id=8027,gem_id=240914
+    trinket1=,id=270162,bonus_id=40/13335/12856
+    trinket2=,id=270171,bonus_id=6652/13334/12856
+    main_hand=,id=268211,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=268196,bonus_id=6652/13335/12856
+  bags
+    bag1=,id=114821
+  .bots give Zuaevrcaa 241320 1
+  .bots give Zuaevrcaa 259085 5
+  .bots give Zuaevrcaa 242747 2
+  .bots give Zuaevrcaa 271884 3
+  .bots give Zuaevrcaa 241308 5
+  keystone 586 20
+
+bot Zulveinrcaa NightElf Male Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=6652/13335/12854/14049/13696/13692/13698/1587/13695,enchant_id=8017,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240890
+    shoulder=,id=271454,bonus_id=6652/13335/12854/13694/13697/1587,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271459,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=36/32
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=49/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240890
+    finger2=,id=281029,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=281215,bonus_id=6652/13335/12856
+    trinket2=,id=270173,bonus_id=6652/13335/13848
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Zulveinrcaa 241324 1
+  .bots give Zulveinrcaa 259085 5
+  .bots give Zulveinrcaa 242747 2
+  .bots give Zulveinrcaa 271884 3
+  .bots give Zulveinrcaa 271887 7
+  .bots give Zulveinrcaa 243734 1
+
+bot Zuuglorrcaa Dwarf Male Shaman Elemental 90
+  runes 1279599 1279603 1287555 1279610
+  talents CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbLzMGjZZbZMmhZAAAAgFzsBDYAzGTgZBAmlZmZwCaDzsNzyMmZegxsMLzMLDjZmFAgZMAmZMMMA
+  gear
+    head=,id=271483,bonus_id=13335/40/13696/13692/13698/12854,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240908
+    shoulder=,id=271481,bonus_id=6652/13335/13848/13694/13697/1597,enchant_id=8001,crafted_stats=49/40
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271486,bonus_id=6652/13335/13846/13848/13690/13698/1597,enchant_id=7987,crafted_stats=49/40
+    wrist=,id=244584,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240908
+    hands=,id=271484,bonus_id=13334/6652/12854/14049/13691/13697/1587,enchant_id=8727
+    waist=,id=244581,bonus_id=12214/13667/13695/12497/13751/14001/8791/13836/13696,gem_id=240908
+    legs=,id=271482,bonus_id=13335/40/13848/13693/13698/1597,enchant_id=7935,crafted_stats=36/49
+    feet=,id=271440,bonus_id=40/13662/13335/10844/12854,enchant_id=8019,crafted_stats=36/32
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240908
+    finger2=,id=240949,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270164,bonus_id=6652/13335/12856
+    main_hand=,id=271092,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8791/13836
+  bags
+    bag1=,id=114821
+  .bots give Zuuglorrcaa 241326 1
+  .bots give Zuuglorrcaa 259085 5
+  .bots give Zuuglorrcaa 242747 2
+  .bots give Zuuglorrcaa 271884 3
+  .bots give Zuuglorrcaa 241308 6
+
+bot Zuthourcaa Dwarf Female Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279612
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmZbZMzMzMjBjZ2GAAAAGMGwYWMMwAzCL0iNMDYmBjZA
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7959,gem_id=240892,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240967/240902
+    shoulder=,id=271508,bonus_id=13335/41/12854/13694/13697/1587,enchant_id=8001,crafted_stats=49/36
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/41/14049/13690/13698/12854,enchant_id=7987,crafted_stats=32/49
+    wrist=,id=244576,bonus_id=12214/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240902
+    hands=,id=271511,bonus_id=13335/13691/6652/13697/12854,crafted_stats=36/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240902
+    legs=,id=271509,bonus_id=13335/43/13848/13693/13698/1597,enchant_id=8159
+    feet=,id=268261,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240918
+    finger2=,id=158366,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270175,bonus_id=6652/13335/13848
+    main_hand=,id=271093,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/13852/12497/13751/14001/13771/8960/8793/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Zuthourcaa 241322 1
+  .bots give Zuthourcaa 259085 5
+  .bots give Zuthourcaa 242747 2
+  .bots give Zuthourcaa 271884 3
+  .bots give Zuthourcaa 241288 5
+  .bots give Zuthourcaa 271887 1
+  .bots give Zuthourcaa 243734 2
+
+party Zudrelrcaa,Zuaevrcaa,Zulveinrcaa,Zuuglorrcaa,Zuthourcaa
+  instance 2825 mythic
+  keystone_route blood
+  cleared 3207
+  pulls_done 24
+  cooldown Zudrelrcaa 48792 25
+  cooldown Zudrelrcaa 1295132 22
+  cooldown Zudrelrcaa 46585 97
+  cooldown Zudrelrcaa 48707 11
+  cooldown Zuaevrcaa 1291894 5
+  cooldown Zuaevrcaa 31884 9
+  cooldown Zuaevrcaa 1236616 219
+  cooldown Zuaevrcaa 642 132
+  cooldown Zulveinrcaa 1295132 26
+  cooldown Zulveinrcaa 118038 16
+  cooldown Zulveinrcaa 97462 98
+  cooldown Zuuglorrcaa 32182 27
+  cooldown Zuuglorrcaa 191634 4
+  cooldown Zuuglorrcaa 114050 11
+  cooldown Zuuglorrcaa 1236616 29
+  cooldown Zuuglorrcaa 58875 53
+  cooldown Zuthourcaa 426591 15
+  cooldown Zuthourcaa 1236994 28
+  cooldown Zuthourcaa 121471 6
+  cooldown Zuthourcaa 1297761 6
+  cooldown Zuthourcaa 31224 34
+  cooldown Zuthourcaa 5277 16
+
+# stage-library from-report: report HW8tLY3q6NQhj9z2, fight 10
+# reference: 12825-dungeon-mythic-plus-den-of-nalorakk-HW8tLY3q6NQhj9z2-10.json
+# encounter: Den of Nalorakk (12825), difficulty: difficulty 10, kill, 5 players
+# bot item level (Warcraft Logs average equipped):
+#   Dekeivlrcab     Druid        Guardian       332
+#   Naevlonrcab      Priest       Holy           329
+#   Zelgeikrcab      Warrior      Arms           332
+#   Flaridercab    Mage         Arcane         332
+#   Drabithrcab      Rogue        Subtlety       332
+# races logged (mplus-ref run 23320902): Dekeivlrcab NightElf, Naevlonrcab NightElf, Zelgeikrcab Orc, Flaridercab Dwarf, Drabithrcab VoidElf
+# Zelgeikrcab: Orc, in a group of the Alliance: the server needs AllowTwoSide.Interaction.Group = 1
+# bot names are generated; no player name is in this file
+# logged: race, faction, class, spec, talents, item ids, bonus ids, enchants and gems, item level; derived, assumed and not staged values are named above each bot
+# assumed for every bot: gender
+
+# reference-player: Druid-Guardian 1
+# derived: crafted stats of head, legs, shoulder, hands: within 2 of the logged sheet
+# assumed: Lynxlike Reflexes 1279605: the log shows no tier 2 rune, and it is the one that leaves no event
+# assumed: food 242275: aura 1232585 Well Fed names no food
+# consumables: 242275 aura 1232585, 243733 enchant 8051, 241324 aura 1235110
+# item-levels: head=334 neck=321 shoulder=321 chest=334 waist=334 legs=334 feet=334 wrist=331 hands=321 finger1=334 finger2=334 trinket1=334 trinket2=334 back=331 main_hand=341
+# sheet: item-level 332 strength 265 agility 2480 intellect 619 stamina 64926 armor 3877 | crit 604 haste 1325 mastery 696 versatility 467 within 2 | flat 50
+bot Dekeivlrcab NightElf Male Druid Guardian 90
+  runes 1279599 1279605 1287555 1279610 1279614
+  talents CgGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmxsYmZMziZxMmZZZgZzwoJamZWmZmZmlxMGAAAAAgZsZAbbzMYMLDgJAAAgNMzDAsYMMgFLAMzAYA
+  gear
+    head=,id=271528,bonus_id=13334/40/13696/13847/13692/13698/12854,enchant_id=7961,crafted_stats=36/49 # stats-from-sheet (within 2)
+    neck=,id=268265,bonus_id=42/13668/13334/13987/12846,gem_id=240983/240862
+    shoulder=,id=271526,bonus_id=13334/13694/6652/13697/12846,enchant_id=8030,crafted_stats=36/32 # stats-from-sheet (within 2)
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836
+    chest=,id=271531,bonus_id=13334/12854/14049/43/13690/13698/1587,enchant_id=7987
+    wrist=,id=244576,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836/13696
+    hands=,id=271529,bonus_id=6652/13440/13691/13697/12846,enchant_id=8727,crafted_stats=36/49 # stats-from-sheet (within 2)
+    waist=,id=251189,bonus_id=13440/41/13695/13662/12699/12854,gem_id=240893
+    legs=,id=271527,bonus_id=13693/13440/6652/13698/12854,enchant_id=8159,crafted_stats=32/36 # stats-from-sheet (within 2)
+    feet=,id=268247,bonus_id=6652/13662/13334/12854,enchant_id=7993
+    finger1=,id=268266,bonus_id=6652/13668/13334/12854,enchant_id=8025,gem_id=240894
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=8025,gem_id=240894
+    trinket1=,id=270175,bonus_id=6652/13334/12854
+    trinket2=,id=270165,bonus_id=40/13334/12854
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8039
+  bags
+    bag1=,id=114821
+  .bots give Dekeivlrcab 241324 1
+  .bots give Dekeivlrcab 242275 1
+  .bots give Dekeivlrcab 243733 1
+  .bots give Dekeivlrcab 241308 5
+
+# reference-player: Priest-Holy 1
+# derived: crafted stats of legs, shoulder, hands: within 4 of the logged sheet, which also holds flask of item level 278
+# assumed: food 242275: aura 1232585 Well Fed names no food
+# assumed: the keystone: the log does not name its holder, the healer has it
+# not staged: aura 1303171 Vantus Rune: Tides: it works against one raid boss, and no line gives it
+# not staged: aura 1319286 Vantus Rune: Kith'ix: it works against one raid boss, and no line gives it
+# not staged: the tabard: it has no stats
+# consumables: 242275 aura 1232585, 243734 enchant 8052, 241326 aura 1235111
+# item-levels: head=334 neck=341 shoulder=334 chest=334 waist=331 legs=321 feet=334 wrist=331 hands=321 finger1=321 finger2=321 trinket1=334 trinket2=334 back=321 main_hand=341 off_hand=321
+# sheet: item-level 329 strength 358 agility 517 intellect 3547 stamina 43814 armor 690 | crit 916 haste 628 mastery 823 versatility 473 within 4 | flat 50
+bot Naevlonrcab NightElf Female Priest Holy 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CEQAAAAAAAAAAAAAAAAAAAAAAADAAAAAAYzMzYWGzMmZMMDsMzMzAAAAYYWmhZmZGmxMDgZKAmZBDhxsMAjBWMmZBgZMzYMYGgZmZgB
+  gear
+    head=,id=271874,bonus_id=6652/13696/13662/13334/13846/12854,enchant_id=7961
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240983/240910
+    shoulder=,id=271553,bonus_id=12854/13335/13694/6652/13697,enchant_id=8031,crafted_stats=49/36 # stats-from-sheet (within 4; off the sheet: flask of item level 278)
+    back=,id=193763,bonus_id=13440/6652/13662/12699/12846
+    chest=,id=271558,bonus_id=13690/13440/6652/13698/12854,enchant_id=7987
+    shirt=,id=268274
+    wrist=,id=239648,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836/13696
+    hands=,id=271556,bonus_id=12846/6652/13440/13691/13697/1574,enchant_id=8728,crafted_stats=32/49 # stats-from-sheet (within 4; off the sheet: flask of item level 278)
+    waist=,id=239649,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836/13696
+    legs=,id=271554,bonus_id=12846/6652/13440/13693/13698/1574,enchant_id=7937,crafted_stats=32/49 # stats-from-sheet (within 4; off the sheet: flask of item level 278)
+    feet=,id=268218,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=159459,bonus_id=13440/40/13668/12699/12846,enchant_id=7967,gem_id=240890
+    finger2=,id=251148,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240910
+    trinket1=,id=270162,bonus_id=6652/13334/12854
+    trinket2=,id=270164,bonus_id=6652/13334/13696/12854
+    main_hand=,id=271092,bonus_id=6652/13334/12856,enchant_id=8039
+    off_hand=,id=273779,bonus_id=13440/6652/12699/12846
+  bags
+    bag1=,id=114821
+  .bots give Naevlonrcab 241326 1
+  .bots give Naevlonrcab 242275 1
+  .bots give Naevlonrcab 243734 1
+  .bots give Naevlonrcab 271887 3
+  keystone 586 20
+
+# reference-player: Warrior-Arms 1
+# derived: crafted stats of chest, legs, head, hands: within 2 of the logged sheet
+# assumed: food 242275: aura 1232585 Well Fed names no food
+# not staged: the tabard: it has no stats
+# consumables: 242275 aura 1232585, 243734 enchant 8052, 241324 aura 1235110
+# item-levels: head=321 neck=321 shoulder=331 chest=334 waist=331 legs=334 feet=331 wrist=331 hands=321 finger1=334 finger2=334 trinket1=341 trinket2=341 back=334 main_hand=341
+# sheet: item-level 332 strength 3089 agility 425 intellect 420 stamina 46193 armor 2700 | crit 1115 haste 788 mastery 891 versatility 94 within 2 | flat 50
+bot Zelgeikrcab Orc Male Warrior Arms 90
+  runes 1279599 1279604 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphxwMLLzMzMjZGzMAAAAAGLzMwEGLbDsAGwMMBmBbgZGGGMLzsNAzMAYGGA
+  gear
+    head=,id=271456,bonus_id=12846/6652/13440/13695/13692/13698/1574,gem_id=240892,crafted_stats=49/32 # stats-from-sheet (within 2)
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12846,gem_id=240983/240892
+    shoulder=,id=237835,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13334/12854
+    chest=,id=271459,bonus_id=13334/6652/12854/13690/13698/1587,enchant_id=7987,crafted_stats=36/32 # stats-from-sheet (within 2)
+    shirt=,id=167195
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=13691/13697/12846,crafted_stats=32/49 # stats-from-sheet (within 2)
+    waist=,id=237830,bonus_id=12214/13667/12497/13751/14001/8790/13836/13696
+    legs=,id=271455,bonus_id=13334/6652/13708/12854/13693/13698/1587,enchant_id=8163,crafted_stats=32/36 # stats-from-sheet (within 2)
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=251136,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240892
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240892
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270173,bonus_id=6652/13334/12856
+    main_hand=,id=268213,bonus_id=6652/13334/12856,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Zelgeikrcab 241324 1
+  .bots give Zelgeikrcab 242275 1
+  .bots give Zelgeikrcab 243734 1
+  .bots give Zelgeikrcab 241288 3
+
+# reference-player: Mage-Arcane 1
+# derived: crafted stats of chest, head, legs, hands: within 14 of the logged sheet
+# assumed: 5 of augment rune 259085: the log shows one at the pull, and a death takes it
+# assumed: food 242275: aura 1232585 Well Fed names no food
+# not staged: aura 1303171 Vantus Rune: Tides: it works against one raid boss, and no line gives it
+# not staged: aura 1303187 Vantus Rune: Ula'tek: it works against one raid boss, and no line gives it
+# consumables: 259085 aura 1264426, 242275 aura 1232585, 243734 enchant 8052, 241324 aura 1235110
+# item-levels: head=334 neck=341 shoulder=331 chest=334 waist=334 legs=321 feet=334 wrist=331 hands=321 finger1=331 finger2=334 trinket1=334 trinket2=334 back=331 main_hand=341 off_hand=334
+# sheet: item-level 332 strength 275 agility 420 intellect 3572 stamina 42369 armor 695 | crit 627 haste 888 mastery 832 versatility 557 within 14 | flat 75
+bot Flaridercab Dwarf Male Mage Arcane 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents C4DAAAAAAAAAAAAAAAAAAAAAAYGmZZmxsgZGamZGAAAGAwMz0sssMDAgNAA2gZmhNLzYmlZMmZmZGWYmZmZGAgBAAYAmZgxAghZmB
+  gear
+    head=,id=271564,bonus_id=13334/6652/13846/12854/13696/13692/13698/1587,enchant_id=8017,crafted_stats=49/32 # stats-from-sheet (within 14)
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240910/240914
+    shoulder=,id=239650,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=8031
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8795/13836
+    chest=,id=271567,bonus_id=6652/13440/13690/13698/12854,enchant_id=7987,crafted_stats=36/49 # stats-from-sheet (within 14)
+    wrist=,id=239648,bonus_id=12214/13667/12497/13751/14001/8792/13836/13696
+    hands=,id=271565,bonus_id=12846/6652/13691/13697/1574,crafted_stats=36/32 # stats-from-sheet (within 14)
+    waist=,id=268232,bonus_id=6652/13696/13662/13334/12854
+    legs=,id=271563,bonus_id=6652/13440/13693/13698/12846,enchant_id=7937,crafted_stats=49/32 # stats-from-sheet (within 14)
+    feet=,id=268218,bonus_id=6652/13662/13335/12854,enchant_id=8019
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8792/13836,enchant_id=7967,gem_id=240967
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=250215,bonus_id=13440/6652/12699/12854
+    trinket2=,id=270164,bonus_id=6652/13334/12854/13696
+    main_hand=,id=271092,bonus_id=6652/13334/12856,enchant_id=8689
+    off_hand=,id=268263,bonus_id=6652/13334/13696/12854
+  bags
+    bag1=,id=114821
+  .bots give Flaridercab 241324 1
+  .bots give Flaridercab 259085 5
+  .bots give Flaridercab 242275 1
+  .bots give Flaridercab 243734 1
+  .bots give Flaridercab 241308 5
+
+# reference-player: Rogue-Subtlety 1
+# derived: crafted stats of head, shoulder: within 17 of the logged sheet
+# assumed: food 242275: aura 1232585 Well Fed names no food
+# assumed: 5 of augment rune 259085: the log shows one at the pull, and a death takes it
+# not staged: aura 1303171 Vantus Rune: Tides: it works against one raid boss, and no line gives it
+# not staged: aura 1303187 Vantus Rune: Ula'tek: it works against one raid boss, and no line gives it
+# not staged: the tabard: it has no stats
+# consumables: 242275 aura 1232585, 259085 aura 1264426, 243734 enchant 8052, 241322 aura 1235108
+# item-levels: head=334 neck=341 shoulder=321 chest=334 waist=321 legs=331 feet=331 wrist=331 hands=334 finger1=321 finger2=334 trinket1=341 trinket2=344 back=331 main_hand=341 off_hand=331
+# sheet: item-level 332 strength 512 agility 2699 intellect 423 stamina 42190 armor 1138 | crit 836 haste 961 mastery 941 versatility 359 within 17 | flat 75
+bot Drabithrcab VoidElf Female Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmxyMzMzMzYwYmtBAAAgBjBMmFDDMwswCtYDzAmZwMGA
+  gear
+    head=,id=271510,bonus_id=13334/6652/13696/13847/13692/13698/12854/13695,enchant_id=7961,gem_id=240898,crafted_stats=36/49 # stats-from-sheet (within 17)
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240967/240900
+    shoulder=,id=271508,bonus_id=13334/13694/6652/13697/12846,enchant_id=8001,crafted_stats=36/40 # stats-from-sheet (within 17)
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8790/13836
+    chest=,id=271513,bonus_id=13334/6652/12854/14049/13690/13698/1587,enchant_id=7987
+    shirt=,id=151116
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240906
+    hands=,id=271511,bonus_id=13335/43/13691/13697/12854,enchant_id=8727
+    waist=,id=268256,bonus_id=6652/13695/13662/13334/12846,gem_id=240892
+    legs=,id=244574,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=8159
+    feet=,id=244569,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7993
+    finger1=,id=277897,bonus_id=6652/13668/12846,enchant_id=7967,gem_id=240918
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=270175,bonus_id=6652/13334/13696/12856
+    trinket2=,id=270173,bonus_id=6652/13335/13848
+    main_hand=,id=271093,bonus_id=6652/13334/12856,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/12497/13751/14001/13771/8960/8790/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Drabithrcab 241322 1
+  .bots give Drabithrcab 259085 5
+  .bots give Drabithrcab 242275 1
+  .bots give Drabithrcab 243734 2
+  .bots give Drabithrcab 241308 5
+
+party Dekeivlrcab,Naevlonrcab,Zelgeikrcab,Flaridercab,Drabithrcab
+  instance 2825 mythic
+  keystone_route log-23320902
+
+# One party for `mplus-run play`: the group of mplus-ref run 26968381 (nMqTCFLx9XH31vG6#14): Blood Death Knight, Holy Paladin,
+# Arms Warrior, Elemental Shaman, Subtlety Rogue. `play` copies it per key, appends a suffix to the names and sets the key level.
+# Written by stage-library from-report; the races are the logged players', the names are generated.
+
+bot Zudrelrcab Dwarf Male DeathKnight Blood 90
+  runes 1279599 1279605 1287555 1279609 1279614
+  talents CoPAAAAAAAAAAAAAAAAAAAAAAwMzyYGmxMzMMbzMz0MbzMjZmBAAAAwMMzMzMjZGDAYmZmZGAAADMwMW0YZDw2A2AMjBAAYmBMGA
+  gear
+    head=,id=281239,bonus_id=6652/13696/13662/13335/14049/12854/13695,enchant_id=7991,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240892
+    shoulder=,id=271472,bonus_id=13335/40/13694/13697/12854,enchant_id=7973,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271477,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=32/49
+    shirt=,id=268274
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240890
+    hands=,id=271475,bonus_id=13335/13691/6652/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240890
+    legs=,id=271473,bonus_id=13335/40/13708/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=8019
+    finger1=,id=281029,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240890
+    finger2=,id=268266,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=270175,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=42/13335/12856
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=6241
+  bags
+    bag1=,id=114821
+  .bots give Zudrelrcab 241324 1
+  .bots give Zudrelrcab 259085 5
+  .bots give Zudrelrcab 242747 2
+  .bots give Zudrelrcab 271884 4
+  .bots give Zudrelrcab 271887 6
+  .bots give Zudrelrcab 243734 1
+
+bot Zuaevrcab Dwarf Female Paladin Holy 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAgZBAmBAYwyAmZWmZmlZMjhFzmZWMTTMMmZmxY2yAwAwGYjNzMAAAwMzyyilZG2YbMD2AmxAAMzAgxY0A
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271465,bonus_id=13335/40/13696/13692/13698/12854/13695,enchant_id=8017,gem_id=240916
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240916
+    shoulder=,id=271463,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271468,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8792/13836/13696,gem_id=240914
+    hands=,id=271466,bonus_id=12854/13335/13691/6652/13697,crafted_stats=32/36
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240916
+    legs=,id=271464,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=7935,crafted_stats=32/36
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=7963
+    finger1=,id=268266,bonus_id=6652/13668/13335/12854,enchant_id=8027,gem_id=240916
+    finger2=,id=159459,bonus_id=13440/6652/13668/12699/12854,enchant_id=8027,gem_id=240914
+    trinket1=,id=270162,bonus_id=40/13335/12856
+    trinket2=,id=270171,bonus_id=6652/13334/12856
+    main_hand=,id=268211,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=268196,bonus_id=6652/13335/12856
+  bags
+    bag1=,id=114821
+  .bots give Zuaevrcab 241320 1
+  .bots give Zuaevrcab 259085 5
+  .bots give Zuaevrcab 242747 2
+  .bots give Zuaevrcab 271884 3
+  .bots give Zuaevrcab 241308 5
+  keystone 586 20
+
+bot Zulveinrcab NightElf Male Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=6652/13335/12854/14049/13696/13692/13698/1587/13695,enchant_id=8017,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240890
+    shoulder=,id=271454,bonus_id=6652/13335/12854/13694/13697/1587,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271459,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=36/32
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=49/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240890
+    finger2=,id=281029,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=281215,bonus_id=6652/13335/12856
+    trinket2=,id=270173,bonus_id=6652/13335/13848
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Zulveinrcab 241324 1
+  .bots give Zulveinrcab 259085 5
+  .bots give Zulveinrcab 242747 2
+  .bots give Zulveinrcab 271884 3
+  .bots give Zulveinrcab 271887 7
+  .bots give Zulveinrcab 243734 1
+
+bot Zuuglorrcab Dwarf Male Shaman Elemental 90
+  runes 1279599 1279603 1287555 1279610
+  talents CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbLzMGjZZbZMmhZAAAAgFzsBDYAzGTgZBAmlZmZwCaDzsNzyMmZegxsMLzMLDjZmFAgZMAmZMMMA
+  gear
+    head=,id=271483,bonus_id=13335/40/13696/13692/13698/12854,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240908
+    shoulder=,id=271481,bonus_id=6652/13335/13848/13694/13697/1597,enchant_id=8001,crafted_stats=49/40
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271486,bonus_id=6652/13335/13846/13848/13690/13698/1597,enchant_id=7987,crafted_stats=49/40
+    wrist=,id=244584,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240908
+    hands=,id=271484,bonus_id=13334/6652/12854/14049/13691/13697/1587,enchant_id=8727
+    waist=,id=244581,bonus_id=12214/13667/13695/12497/13751/14001/8791/13836/13696,gem_id=240908
+    legs=,id=271482,bonus_id=13335/40/13848/13693/13698/1597,enchant_id=7935,crafted_stats=36/49
+    feet=,id=271440,bonus_id=40/13662/13335/10844/12854,enchant_id=8019,crafted_stats=36/32
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240908
+    finger2=,id=240949,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270164,bonus_id=6652/13335/12856
+    main_hand=,id=271092,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8791/13836
+  bags
+    bag1=,id=114821
+  .bots give Zuuglorrcab 241326 1
+  .bots give Zuuglorrcab 259085 5
+  .bots give Zuuglorrcab 242747 2
+  .bots give Zuuglorrcab 271884 3
+  .bots give Zuuglorrcab 241308 6
+
+bot Zuthourcab Dwarf Female Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279612
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmZbZMzMzMjBjZ2GAAAAGMGwYWMMwAzCL0iNMDYmBjZA
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7959,gem_id=240892,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240967/240902
+    shoulder=,id=271508,bonus_id=13335/41/12854/13694/13697/1587,enchant_id=8001,crafted_stats=49/36
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/41/14049/13690/13698/12854,enchant_id=7987,crafted_stats=32/49
+    wrist=,id=244576,bonus_id=12214/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240902
+    hands=,id=271511,bonus_id=13335/13691/6652/13697/12854,crafted_stats=36/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240902
+    legs=,id=271509,bonus_id=13335/43/13848/13693/13698/1597,enchant_id=8159
+    feet=,id=268261,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240918
+    finger2=,id=158366,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270175,bonus_id=6652/13335/13848
+    main_hand=,id=271093,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/13852/12497/13751/14001/13771/8960/8793/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Zuthourcab 241322 1
+  .bots give Zuthourcab 259085 5
+  .bots give Zuthourcab 242747 2
+  .bots give Zuthourcab 271884 3
+  .bots give Zuthourcab 241288 5
+  .bots give Zuthourcab 271887 1
+  .bots give Zuthourcab 243734 2
+
+party Zudrelrcab,Zuaevrcab,Zulveinrcab,Zuuglorrcab,Zuthourcab
+  instance 2825 mythic
+  keystone_route blood
+  cleared 3207
+  pulls_done 24
+  cooldown Zudrelrcab 48792 25
+  cooldown Zudrelrcab 1295132 22
+  cooldown Zudrelrcab 46585 97
+  cooldown Zudrelrcab 48707 11
+  cooldown Zuaevrcab 1291894 5
+  cooldown Zuaevrcab 31884 9
+  cooldown Zuaevrcab 1236616 219
+  cooldown Zuaevrcab 642 132
+  cooldown Zulveinrcab 1295132 26
+  cooldown Zulveinrcab 118038 16
+  cooldown Zulveinrcab 97462 98
+  cooldown Zuuglorrcab 32182 27
+  cooldown Zuuglorrcab 191634 4
+  cooldown Zuuglorrcab 114050 11
+  cooldown Zuuglorrcab 1236616 29
+  cooldown Zuuglorrcab 58875 53
+  cooldown Zuthourcab 426591 15
+  cooldown Zuthourcab 1236994 28
+  cooldown Zuthourcab 121471 6
+  cooldown Zuthourcab 1297761 6
+  cooldown Zuthourcab 31224 34
+  cooldown Zuthourcab 5277 16
+
+# stage-library from-report: report HW8tLY3q6NQhj9z2, fight 10
+# reference: 12825-dungeon-mythic-plus-den-of-nalorakk-HW8tLY3q6NQhj9z2-10.json
+# encounter: Den of Nalorakk (12825), difficulty: difficulty 10, kill, 5 players
+# bot item level (Warcraft Logs average equipped):
+#   Dekeivlrcac     Druid        Guardian       332
+#   Naevlonrcac      Priest       Holy           329
+#   Zelgeikrcac      Warrior      Arms           332
+#   Flaridercac    Mage         Arcane         332
+#   Drabithrcac      Rogue        Subtlety       332
+# races logged (mplus-ref run 23320902): Dekeivlrcac NightElf, Naevlonrcac NightElf, Zelgeikrcac Orc, Flaridercac Dwarf, Drabithrcac VoidElf
+# Zelgeikrcac: Orc, in a group of the Alliance: the server needs AllowTwoSide.Interaction.Group = 1
+# bot names are generated; no player name is in this file
+# logged: race, faction, class, spec, talents, item ids, bonus ids, enchants and gems, item level; derived, assumed and not staged values are named above each bot
+# assumed for every bot: gender
+
+# reference-player: Druid-Guardian 1
+# derived: crafted stats of head, legs, shoulder, hands: within 2 of the logged sheet
+# assumed: Lynxlike Reflexes 1279605: the log shows no tier 2 rune, and it is the one that leaves no event
+# assumed: food 242275: aura 1232585 Well Fed names no food
+# consumables: 242275 aura 1232585, 243733 enchant 8051, 241324 aura 1235110
+# item-levels: head=334 neck=321 shoulder=321 chest=334 waist=334 legs=334 feet=334 wrist=331 hands=321 finger1=334 finger2=334 trinket1=334 trinket2=334 back=331 main_hand=341
+# sheet: item-level 332 strength 265 agility 2480 intellect 619 stamina 64926 armor 3877 | crit 604 haste 1325 mastery 696 versatility 467 within 2 | flat 50
+bot Dekeivlrcac NightElf Male Druid Guardian 90
+  runes 1279599 1279605 1287555 1279610 1279614
+  talents CgGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmxsYmZMziZxMmZZZgZzwoJamZWmZmZmlxMGAAAAAgZsZAbbzMYMLDgJAAAgNMzDAsYMMgFLAMzAYA
+  gear
+    head=,id=271528,bonus_id=13334/40/13696/13847/13692/13698/12854,enchant_id=7961,crafted_stats=36/49 # stats-from-sheet (within 2)
+    neck=,id=268265,bonus_id=42/13668/13334/13987/12846,gem_id=240983/240862
+    shoulder=,id=271526,bonus_id=13334/13694/6652/13697/12846,enchant_id=8030,crafted_stats=36/32 # stats-from-sheet (within 2)
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836
+    chest=,id=271531,bonus_id=13334/12854/14049/43/13690/13698/1587,enchant_id=7987
+    wrist=,id=244576,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836/13696
+    hands=,id=271529,bonus_id=6652/13440/13691/13697/12846,enchant_id=8727,crafted_stats=36/49 # stats-from-sheet (within 2)
+    waist=,id=251189,bonus_id=13440/41/13695/13662/12699/12854,gem_id=240893
+    legs=,id=271527,bonus_id=13693/13440/6652/13698/12854,enchant_id=8159,crafted_stats=32/36 # stats-from-sheet (within 2)
+    feet=,id=268247,bonus_id=6652/13662/13334/12854,enchant_id=7993
+    finger1=,id=268266,bonus_id=6652/13668/13334/12854,enchant_id=8025,gem_id=240894
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=8025,gem_id=240894
+    trinket1=,id=270175,bonus_id=6652/13334/12854
+    trinket2=,id=270165,bonus_id=40/13334/12854
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8039
+  bags
+    bag1=,id=114821
+  .bots give Dekeivlrcac 241324 1
+  .bots give Dekeivlrcac 242275 1
+  .bots give Dekeivlrcac 243733 1
+  .bots give Dekeivlrcac 241308 5
+
+# reference-player: Priest-Holy 1
+# derived: crafted stats of legs, shoulder, hands: within 4 of the logged sheet, which also holds flask of item level 278
+# assumed: food 242275: aura 1232585 Well Fed names no food
+# assumed: the keystone: the log does not name its holder, the healer has it
+# not staged: aura 1303171 Vantus Rune: Tides: it works against one raid boss, and no line gives it
+# not staged: aura 1319286 Vantus Rune: Kith'ix: it works against one raid boss, and no line gives it
+# not staged: the tabard: it has no stats
+# consumables: 242275 aura 1232585, 243734 enchant 8052, 241326 aura 1235111
+# item-levels: head=334 neck=341 shoulder=334 chest=334 waist=331 legs=321 feet=334 wrist=331 hands=321 finger1=321 finger2=321 trinket1=334 trinket2=334 back=321 main_hand=341 off_hand=321
+# sheet: item-level 329 strength 358 agility 517 intellect 3547 stamina 43814 armor 690 | crit 916 haste 628 mastery 823 versatility 473 within 4 | flat 50
+bot Naevlonrcac NightElf Female Priest Holy 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CEQAAAAAAAAAAAAAAAAAAAAAAADAAAAAAYzMzYWGzMmZMMDsMzMzAAAAYYWmhZmZGmxMDgZKAmZBDhxsMAjBWMmZBgZMzYMYGgZmZgB
+  gear
+    head=,id=271874,bonus_id=6652/13696/13662/13334/13846/12854,enchant_id=7961
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240983/240910
+    shoulder=,id=271553,bonus_id=12854/13335/13694/6652/13697,enchant_id=8031,crafted_stats=49/36 # stats-from-sheet (within 4; off the sheet: flask of item level 278)
+    back=,id=193763,bonus_id=13440/6652/13662/12699/12846
+    chest=,id=271558,bonus_id=13690/13440/6652/13698/12854,enchant_id=7987
+    shirt=,id=268274
+    wrist=,id=239648,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836/13696
+    hands=,id=271556,bonus_id=12846/6652/13440/13691/13697/1574,enchant_id=8728,crafted_stats=32/49 # stats-from-sheet (within 4; off the sheet: flask of item level 278)
+    waist=,id=239649,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836/13696
+    legs=,id=271554,bonus_id=12846/6652/13440/13693/13698/1574,enchant_id=7937,crafted_stats=32/49 # stats-from-sheet (within 4; off the sheet: flask of item level 278)
+    feet=,id=268218,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=159459,bonus_id=13440/40/13668/12699/12846,enchant_id=7967,gem_id=240890
+    finger2=,id=251148,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240910
+    trinket1=,id=270162,bonus_id=6652/13334/12854
+    trinket2=,id=270164,bonus_id=6652/13334/13696/12854
+    main_hand=,id=271092,bonus_id=6652/13334/12856,enchant_id=8039
+    off_hand=,id=273779,bonus_id=13440/6652/12699/12846
+  bags
+    bag1=,id=114821
+  .bots give Naevlonrcac 241326 1
+  .bots give Naevlonrcac 242275 1
+  .bots give Naevlonrcac 243734 1
+  .bots give Naevlonrcac 271887 3
+  keystone 586 20
+
+# reference-player: Warrior-Arms 1
+# derived: crafted stats of chest, legs, head, hands: within 2 of the logged sheet
+# assumed: food 242275: aura 1232585 Well Fed names no food
+# not staged: the tabard: it has no stats
+# consumables: 242275 aura 1232585, 243734 enchant 8052, 241324 aura 1235110
+# item-levels: head=321 neck=321 shoulder=331 chest=334 waist=331 legs=334 feet=331 wrist=331 hands=321 finger1=334 finger2=334 trinket1=341 trinket2=341 back=334 main_hand=341
+# sheet: item-level 332 strength 3089 agility 425 intellect 420 stamina 46193 armor 2700 | crit 1115 haste 788 mastery 891 versatility 94 within 2 | flat 50
+bot Zelgeikrcac Orc Male Warrior Arms 90
+  runes 1279599 1279604 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphxwMLLzMzMjZGzMAAAAAGLzMwEGLbDsAGwMMBmBbgZGGGMLzsNAzMAYGGA
+  gear
+    head=,id=271456,bonus_id=12846/6652/13440/13695/13692/13698/1574,gem_id=240892,crafted_stats=49/32 # stats-from-sheet (within 2)
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12846,gem_id=240983/240892
+    shoulder=,id=237835,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13334/12854
+    chest=,id=271459,bonus_id=13334/6652/12854/13690/13698/1587,enchant_id=7987,crafted_stats=36/32 # stats-from-sheet (within 2)
+    shirt=,id=167195
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=13691/13697/12846,crafted_stats=32/49 # stats-from-sheet (within 2)
+    waist=,id=237830,bonus_id=12214/13667/12497/13751/14001/8790/13836/13696
+    legs=,id=271455,bonus_id=13334/6652/13708/12854/13693/13698/1587,enchant_id=8163,crafted_stats=32/36 # stats-from-sheet (within 2)
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=251136,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240892
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240892
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270173,bonus_id=6652/13334/12856
+    main_hand=,id=268213,bonus_id=6652/13334/12856,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Zelgeikrcac 241324 1
+  .bots give Zelgeikrcac 242275 1
+  .bots give Zelgeikrcac 243734 1
+  .bots give Zelgeikrcac 241288 3
+
+# reference-player: Mage-Arcane 1
+# derived: crafted stats of chest, head, legs, hands: within 14 of the logged sheet
+# assumed: 5 of augment rune 259085: the log shows one at the pull, and a death takes it
+# assumed: food 242275: aura 1232585 Well Fed names no food
+# not staged: aura 1303171 Vantus Rune: Tides: it works against one raid boss, and no line gives it
+# not staged: aura 1303187 Vantus Rune: Ula'tek: it works against one raid boss, and no line gives it
+# consumables: 259085 aura 1264426, 242275 aura 1232585, 243734 enchant 8052, 241324 aura 1235110
+# item-levels: head=334 neck=341 shoulder=331 chest=334 waist=334 legs=321 feet=334 wrist=331 hands=321 finger1=331 finger2=334 trinket1=334 trinket2=334 back=331 main_hand=341 off_hand=334
+# sheet: item-level 332 strength 275 agility 420 intellect 3572 stamina 42369 armor 695 | crit 627 haste 888 mastery 832 versatility 557 within 14 | flat 75
+bot Flaridercac Dwarf Male Mage Arcane 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents C4DAAAAAAAAAAAAAAAAAAAAAAYGmZZmxsgZGamZGAAAGAwMz0sssMDAgNAA2gZmhNLzYmlZMmZmZGWYmZmZGAgBAAYAmZgxAghZmB
+  gear
+    head=,id=271564,bonus_id=13334/6652/13846/12854/13696/13692/13698/1587,enchant_id=8017,crafted_stats=49/32 # stats-from-sheet (within 14)
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240910/240914
+    shoulder=,id=239650,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=8031
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8795/13836
+    chest=,id=271567,bonus_id=6652/13440/13690/13698/12854,enchant_id=7987,crafted_stats=36/49 # stats-from-sheet (within 14)
+    wrist=,id=239648,bonus_id=12214/13667/12497/13751/14001/8792/13836/13696
+    hands=,id=271565,bonus_id=12846/6652/13691/13697/1574,crafted_stats=36/32 # stats-from-sheet (within 14)
+    waist=,id=268232,bonus_id=6652/13696/13662/13334/12854
+    legs=,id=271563,bonus_id=6652/13440/13693/13698/12846,enchant_id=7937,crafted_stats=49/32 # stats-from-sheet (within 14)
+    feet=,id=268218,bonus_id=6652/13662/13335/12854,enchant_id=8019
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8792/13836,enchant_id=7967,gem_id=240967
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=250215,bonus_id=13440/6652/12699/12854
+    trinket2=,id=270164,bonus_id=6652/13334/12854/13696
+    main_hand=,id=271092,bonus_id=6652/13334/12856,enchant_id=8689
+    off_hand=,id=268263,bonus_id=6652/13334/13696/12854
+  bags
+    bag1=,id=114821
+  .bots give Flaridercac 241324 1
+  .bots give Flaridercac 259085 5
+  .bots give Flaridercac 242275 1
+  .bots give Flaridercac 243734 1
+  .bots give Flaridercac 241308 5
+
+# reference-player: Rogue-Subtlety 1
+# derived: crafted stats of head, shoulder: within 17 of the logged sheet
+# assumed: food 242275: aura 1232585 Well Fed names no food
+# assumed: 5 of augment rune 259085: the log shows one at the pull, and a death takes it
+# not staged: aura 1303171 Vantus Rune: Tides: it works against one raid boss, and no line gives it
+# not staged: aura 1303187 Vantus Rune: Ula'tek: it works against one raid boss, and no line gives it
+# not staged: the tabard: it has no stats
+# consumables: 242275 aura 1232585, 259085 aura 1264426, 243734 enchant 8052, 241322 aura 1235108
+# item-levels: head=334 neck=341 shoulder=321 chest=334 waist=321 legs=331 feet=331 wrist=331 hands=334 finger1=321 finger2=334 trinket1=341 trinket2=344 back=331 main_hand=341 off_hand=331
+# sheet: item-level 332 strength 512 agility 2699 intellect 423 stamina 42190 armor 1138 | crit 836 haste 961 mastery 941 versatility 359 within 17 | flat 75
+bot Drabithrcac VoidElf Female Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmxyMzMzMzYwYmtBAAAgBjBMmFDDMwswCtYDzAmZwMGA
+  gear
+    head=,id=271510,bonus_id=13334/6652/13696/13847/13692/13698/12854/13695,enchant_id=7961,gem_id=240898,crafted_stats=36/49 # stats-from-sheet (within 17)
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240967/240900
+    shoulder=,id=271508,bonus_id=13334/13694/6652/13697/12846,enchant_id=8001,crafted_stats=36/40 # stats-from-sheet (within 17)
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8790/13836
+    chest=,id=271513,bonus_id=13334/6652/12854/14049/13690/13698/1587,enchant_id=7987
+    shirt=,id=151116
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240906
+    hands=,id=271511,bonus_id=13335/43/13691/13697/12854,enchant_id=8727
+    waist=,id=268256,bonus_id=6652/13695/13662/13334/12846,gem_id=240892
+    legs=,id=244574,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=8159
+    feet=,id=244569,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7993
+    finger1=,id=277897,bonus_id=6652/13668/12846,enchant_id=7967,gem_id=240918
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=270175,bonus_id=6652/13334/13696/12856
+    trinket2=,id=270173,bonus_id=6652/13335/13848
+    main_hand=,id=271093,bonus_id=6652/13334/12856,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/12497/13751/14001/13771/8960/8790/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Drabithrcac 241322 1
+  .bots give Drabithrcac 259085 5
+  .bots give Drabithrcac 242275 1
+  .bots give Drabithrcac 243734 2
+  .bots give Drabithrcac 241308 5
+
+party Dekeivlrcac,Naevlonrcac,Zelgeikrcac,Flaridercac,Drabithrcac
+  instance 2825 mythic
+  keystone_route log-23320902
+
+# One party for `mplus-run play`: the group of mplus-ref run 26968381 (nMqTCFLx9XH31vG6#14): Blood Death Knight, Holy Paladin,
+# Arms Warrior, Elemental Shaman, Subtlety Rogue. `play` copies it per key, appends a suffix to the names and sets the key level.
+# Written by stage-library from-report; the races are the logged players', the names are generated.
+
+bot Zudrelrcac Dwarf Male DeathKnight Blood 90
+  runes 1279599 1279605 1287555 1279609 1279614
+  talents CoPAAAAAAAAAAAAAAAAAAAAAAwMzyYGmxMzMMbzMz0MbzMjZmBAAAAwMMzMzMjZGDAYmZmZGAAADMwMW0YZDw2A2AMjBAAYmBMGA
+  gear
+    head=,id=281239,bonus_id=6652/13696/13662/13335/14049/12854/13695,enchant_id=7991,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240892
+    shoulder=,id=271472,bonus_id=13335/40/13694/13697/12854,enchant_id=7973,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271477,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=32/49
+    shirt=,id=268274
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240890
+    hands=,id=271475,bonus_id=13335/13691/6652/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240890
+    legs=,id=271473,bonus_id=13335/40/13708/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=8019
+    finger1=,id=281029,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240890
+    finger2=,id=268266,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=270175,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=42/13335/12856
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=6241
+  bags
+    bag1=,id=114821
+  .bots give Zudrelrcac 241324 1
+  .bots give Zudrelrcac 259085 5
+  .bots give Zudrelrcac 242747 2
+  .bots give Zudrelrcac 271884 4
+  .bots give Zudrelrcac 271887 6
+  .bots give Zudrelrcac 243734 1
+
+bot Zuaevrcac Dwarf Female Paladin Holy 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAgZBAmBAYwyAmZWmZmlZMjhFzmZWMTTMMmZmxY2yAwAwGYjNzMAAAwMzyyilZG2YbMD2AmxAAMzAgxY0A
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271465,bonus_id=13335/40/13696/13692/13698/12854/13695,enchant_id=8017,gem_id=240916
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240916
+    shoulder=,id=271463,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271468,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8792/13836/13696,gem_id=240914
+    hands=,id=271466,bonus_id=12854/13335/13691/6652/13697,crafted_stats=32/36
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240916
+    legs=,id=271464,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=7935,crafted_stats=32/36
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=7963
+    finger1=,id=268266,bonus_id=6652/13668/13335/12854,enchant_id=8027,gem_id=240916
+    finger2=,id=159459,bonus_id=13440/6652/13668/12699/12854,enchant_id=8027,gem_id=240914
+    trinket1=,id=270162,bonus_id=40/13335/12856
+    trinket2=,id=270171,bonus_id=6652/13334/12856
+    main_hand=,id=268211,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=268196,bonus_id=6652/13335/12856
+  bags
+    bag1=,id=114821
+  .bots give Zuaevrcac 241320 1
+  .bots give Zuaevrcac 259085 5
+  .bots give Zuaevrcac 242747 2
+  .bots give Zuaevrcac 271884 3
+  .bots give Zuaevrcac 241308 5
+  keystone 586 20
+
+bot Zulveinrcac NightElf Male Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=6652/13335/12854/14049/13696/13692/13698/1587/13695,enchant_id=8017,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240890
+    shoulder=,id=271454,bonus_id=6652/13335/12854/13694/13697/1587,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271459,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=36/32
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=49/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240890
+    finger2=,id=281029,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=281215,bonus_id=6652/13335/12856
+    trinket2=,id=270173,bonus_id=6652/13335/13848
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Zulveinrcac 241324 1
+  .bots give Zulveinrcac 259085 5
+  .bots give Zulveinrcac 242747 2
+  .bots give Zulveinrcac 271884 3
+  .bots give Zulveinrcac 271887 7
+  .bots give Zulveinrcac 243734 1
+
+bot Zuuglorrcac Dwarf Male Shaman Elemental 90
+  runes 1279599 1279603 1287555 1279610
+  talents CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbLzMGjZZbZMmhZAAAAgFzsBDYAzGTgZBAmlZmZwCaDzsNzyMmZegxsMLzMLDjZmFAgZMAmZMMMA
+  gear
+    head=,id=271483,bonus_id=13335/40/13696/13692/13698/12854,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240908
+    shoulder=,id=271481,bonus_id=6652/13335/13848/13694/13697/1597,enchant_id=8001,crafted_stats=49/40
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271486,bonus_id=6652/13335/13846/13848/13690/13698/1597,enchant_id=7987,crafted_stats=49/40
+    wrist=,id=244584,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240908
+    hands=,id=271484,bonus_id=13334/6652/12854/14049/13691/13697/1587,enchant_id=8727
+    waist=,id=244581,bonus_id=12214/13667/13695/12497/13751/14001/8791/13836/13696,gem_id=240908
+    legs=,id=271482,bonus_id=13335/40/13848/13693/13698/1597,enchant_id=7935,crafted_stats=36/49
+    feet=,id=271440,bonus_id=40/13662/13335/10844/12854,enchant_id=8019,crafted_stats=36/32
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240908
+    finger2=,id=240949,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270164,bonus_id=6652/13335/12856
+    main_hand=,id=271092,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8791/13836
+  bags
+    bag1=,id=114821
+  .bots give Zuuglorrcac 241326 1
+  .bots give Zuuglorrcac 259085 5
+  .bots give Zuuglorrcac 242747 2
+  .bots give Zuuglorrcac 271884 3
+  .bots give Zuuglorrcac 241308 6
+
+bot Zuthourcac Dwarf Female Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279612
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmZbZMzMzMjBjZ2GAAAAGMGwYWMMwAzCL0iNMDYmBjZA
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7959,gem_id=240892,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240967/240902
+    shoulder=,id=271508,bonus_id=13335/41/12854/13694/13697/1587,enchant_id=8001,crafted_stats=49/36
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/41/14049/13690/13698/12854,enchant_id=7987,crafted_stats=32/49
+    wrist=,id=244576,bonus_id=12214/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240902
+    hands=,id=271511,bonus_id=13335/13691/6652/13697/12854,crafted_stats=36/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240902
+    legs=,id=271509,bonus_id=13335/43/13848/13693/13698/1597,enchant_id=8159
+    feet=,id=268261,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240918
+    finger2=,id=158366,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270175,bonus_id=6652/13335/13848
+    main_hand=,id=271093,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/13852/12497/13751/14001/13771/8960/8793/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Zuthourcac 241322 1
+  .bots give Zuthourcac 259085 5
+  .bots give Zuthourcac 242747 2
+  .bots give Zuthourcac 271884 3
+  .bots give Zuthourcac 241288 5
+  .bots give Zuthourcac 271887 1
+  .bots give Zuthourcac 243734 2
+
+party Zudrelrcac,Zuaevrcac,Zulveinrcac,Zuuglorrcac,Zuthourcac
+  instance 2825 mythic
+  keystone_route blood
+  cleared 3207
+  pulls_done 24
+  cooldown Zudrelrcac 48792 25
+  cooldown Zudrelrcac 1295132 22
+  cooldown Zudrelrcac 46585 97
+  cooldown Zudrelrcac 48707 11
+  cooldown Zuaevrcac 1291894 5
+  cooldown Zuaevrcac 31884 9
+  cooldown Zuaevrcac 1236616 219
+  cooldown Zuaevrcac 642 132
+  cooldown Zulveinrcac 1295132 26
+  cooldown Zulveinrcac 118038 16
+  cooldown Zulveinrcac 97462 98
+  cooldown Zuuglorrcac 32182 27
+  cooldown Zuuglorrcac 191634 4
+  cooldown Zuuglorrcac 114050 11
+  cooldown Zuuglorrcac 1236616 29
+  cooldown Zuuglorrcac 58875 53
+  cooldown Zuthourcac 426591 15
+  cooldown Zuthourcac 1236994 28
+  cooldown Zuthourcac 121471 6
+  cooldown Zuthourcac 1297761 6
+  cooldown Zuthourcac 31224 34
+  cooldown Zuthourcac 5277 16
+
+# stage-library from-report: report HW8tLY3q6NQhj9z2, fight 10
+# reference: 12825-dungeon-mythic-plus-den-of-nalorakk-HW8tLY3q6NQhj9z2-10.json
+# encounter: Den of Nalorakk (12825), difficulty: difficulty 10, kill, 5 players
+# bot item level (Warcraft Logs average equipped):
+#   Dekeivlrcad     Druid        Guardian       332
+#   Naevlonrcad      Priest       Holy           329
+#   Zelgeikrcad      Warrior      Arms           332
+#   Flaridercad    Mage         Arcane         332
+#   Drabithrcad      Rogue        Subtlety       332
+# races logged (mplus-ref run 23320902): Dekeivlrcad NightElf, Naevlonrcad NightElf, Zelgeikrcad Orc, Flaridercad Dwarf, Drabithrcad VoidElf
+# Zelgeikrcad: Orc, in a group of the Alliance: the server needs AllowTwoSide.Interaction.Group = 1
+# bot names are generated; no player name is in this file
+# logged: race, faction, class, spec, talents, item ids, bonus ids, enchants and gems, item level; derived, assumed and not staged values are named above each bot
+# assumed for every bot: gender
+
+# reference-player: Druid-Guardian 1
+# derived: crafted stats of head, legs, shoulder, hands: within 2 of the logged sheet
+# assumed: Lynxlike Reflexes 1279605: the log shows no tier 2 rune, and it is the one that leaves no event
+# assumed: food 242275: aura 1232585 Well Fed names no food
+# consumables: 242275 aura 1232585, 243733 enchant 8051, 241324 aura 1235110
+# item-levels: head=334 neck=321 shoulder=321 chest=334 waist=334 legs=334 feet=334 wrist=331 hands=321 finger1=334 finger2=334 trinket1=334 trinket2=334 back=331 main_hand=341
+# sheet: item-level 332 strength 265 agility 2480 intellect 619 stamina 64926 armor 3877 | crit 604 haste 1325 mastery 696 versatility 467 within 2 | flat 50
+bot Dekeivlrcad NightElf Male Druid Guardian 90
+  runes 1279599 1279605 1287555 1279610 1279614
+  talents CgGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmxsYmZMziZxMmZZZgZzwoJamZWmZmZmlxMGAAAAAgZsZAbbzMYMLDgJAAAgNMzDAsYMMgFLAMzAYA
+  gear
+    head=,id=271528,bonus_id=13334/40/13696/13847/13692/13698/12854,enchant_id=7961,crafted_stats=36/49 # stats-from-sheet (within 2)
+    neck=,id=268265,bonus_id=42/13668/13334/13987/12846,gem_id=240983/240862
+    shoulder=,id=271526,bonus_id=13334/13694/6652/13697/12846,enchant_id=8030,crafted_stats=36/32 # stats-from-sheet (within 2)
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836
+    chest=,id=271531,bonus_id=13334/12854/14049/43/13690/13698/1587,enchant_id=7987
+    wrist=,id=244576,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836/13696
+    hands=,id=271529,bonus_id=6652/13440/13691/13697/12846,enchant_id=8727,crafted_stats=36/49 # stats-from-sheet (within 2)
+    waist=,id=251189,bonus_id=13440/41/13695/13662/12699/12854,gem_id=240893
+    legs=,id=271527,bonus_id=13693/13440/6652/13698/12854,enchant_id=8159,crafted_stats=32/36 # stats-from-sheet (within 2)
+    feet=,id=268247,bonus_id=6652/13662/13334/12854,enchant_id=7993
+    finger1=,id=268266,bonus_id=6652/13668/13334/12854,enchant_id=8025,gem_id=240894
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=8025,gem_id=240894
+    trinket1=,id=270175,bonus_id=6652/13334/12854
+    trinket2=,id=270165,bonus_id=40/13334/12854
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8039
+  bags
+    bag1=,id=114821
+  .bots give Dekeivlrcad 241324 1
+  .bots give Dekeivlrcad 242275 1
+  .bots give Dekeivlrcad 243733 1
+  .bots give Dekeivlrcad 241308 5
+
+# reference-player: Priest-Holy 1
+# derived: crafted stats of legs, shoulder, hands: within 4 of the logged sheet, which also holds flask of item level 278
+# assumed: food 242275: aura 1232585 Well Fed names no food
+# assumed: the keystone: the log does not name its holder, the healer has it
+# not staged: aura 1303171 Vantus Rune: Tides: it works against one raid boss, and no line gives it
+# not staged: aura 1319286 Vantus Rune: Kith'ix: it works against one raid boss, and no line gives it
+# not staged: the tabard: it has no stats
+# consumables: 242275 aura 1232585, 243734 enchant 8052, 241326 aura 1235111
+# item-levels: head=334 neck=341 shoulder=334 chest=334 waist=331 legs=321 feet=334 wrist=331 hands=321 finger1=321 finger2=321 trinket1=334 trinket2=334 back=321 main_hand=341 off_hand=321
+# sheet: item-level 329 strength 358 agility 517 intellect 3547 stamina 43814 armor 690 | crit 916 haste 628 mastery 823 versatility 473 within 4 | flat 50
+bot Naevlonrcad NightElf Female Priest Holy 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CEQAAAAAAAAAAAAAAAAAAAAAAADAAAAAAYzMzYWGzMmZMMDsMzMzAAAAYYWmhZmZGmxMDgZKAmZBDhxsMAjBWMmZBgZMzYMYGgZmZgB
+  gear
+    head=,id=271874,bonus_id=6652/13696/13662/13334/13846/12854,enchant_id=7961
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240983/240910
+    shoulder=,id=271553,bonus_id=12854/13335/13694/6652/13697,enchant_id=8031,crafted_stats=49/36 # stats-from-sheet (within 4; off the sheet: flask of item level 278)
+    back=,id=193763,bonus_id=13440/6652/13662/12699/12846
+    chest=,id=271558,bonus_id=13690/13440/6652/13698/12854,enchant_id=7987
+    shirt=,id=268274
+    wrist=,id=239648,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836/13696
+    hands=,id=271556,bonus_id=12846/6652/13440/13691/13697/1574,enchant_id=8728,crafted_stats=32/49 # stats-from-sheet (within 4; off the sheet: flask of item level 278)
+    waist=,id=239649,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836/13696
+    legs=,id=271554,bonus_id=12846/6652/13440/13693/13698/1574,enchant_id=7937,crafted_stats=32/49 # stats-from-sheet (within 4; off the sheet: flask of item level 278)
+    feet=,id=268218,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=159459,bonus_id=13440/40/13668/12699/12846,enchant_id=7967,gem_id=240890
+    finger2=,id=251148,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240910
+    trinket1=,id=270162,bonus_id=6652/13334/12854
+    trinket2=,id=270164,bonus_id=6652/13334/13696/12854
+    main_hand=,id=271092,bonus_id=6652/13334/12856,enchant_id=8039
+    off_hand=,id=273779,bonus_id=13440/6652/12699/12846
+  bags
+    bag1=,id=114821
+  .bots give Naevlonrcad 241326 1
+  .bots give Naevlonrcad 242275 1
+  .bots give Naevlonrcad 243734 1
+  .bots give Naevlonrcad 271887 3
+  keystone 586 20
+
+# reference-player: Warrior-Arms 1
+# derived: crafted stats of chest, legs, head, hands: within 2 of the logged sheet
+# assumed: food 242275: aura 1232585 Well Fed names no food
+# not staged: the tabard: it has no stats
+# consumables: 242275 aura 1232585, 243734 enchant 8052, 241324 aura 1235110
+# item-levels: head=321 neck=321 shoulder=331 chest=334 waist=331 legs=334 feet=331 wrist=331 hands=321 finger1=334 finger2=334 trinket1=341 trinket2=341 back=334 main_hand=341
+# sheet: item-level 332 strength 3089 agility 425 intellect 420 stamina 46193 armor 2700 | crit 1115 haste 788 mastery 891 versatility 94 within 2 | flat 50
+bot Zelgeikrcad Orc Male Warrior Arms 90
+  runes 1279599 1279604 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphxwMLLzMzMjZGzMAAAAAGLzMwEGLbDsAGwMMBmBbgZGGGMLzsNAzMAYGGA
+  gear
+    head=,id=271456,bonus_id=12846/6652/13440/13695/13692/13698/1574,gem_id=240892,crafted_stats=49/32 # stats-from-sheet (within 2)
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12846,gem_id=240983/240892
+    shoulder=,id=237835,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13334/12854
+    chest=,id=271459,bonus_id=13334/6652/12854/13690/13698/1587,enchant_id=7987,crafted_stats=36/32 # stats-from-sheet (within 2)
+    shirt=,id=167195
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=13691/13697/12846,crafted_stats=32/49 # stats-from-sheet (within 2)
+    waist=,id=237830,bonus_id=12214/13667/12497/13751/14001/8790/13836/13696
+    legs=,id=271455,bonus_id=13334/6652/13708/12854/13693/13698/1587,enchant_id=8163,crafted_stats=32/36 # stats-from-sheet (within 2)
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=251136,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240892
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240892
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270173,bonus_id=6652/13334/12856
+    main_hand=,id=268213,bonus_id=6652/13334/12856,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Zelgeikrcad 241324 1
+  .bots give Zelgeikrcad 242275 1
+  .bots give Zelgeikrcad 243734 1
+  .bots give Zelgeikrcad 241288 3
+
+# reference-player: Mage-Arcane 1
+# derived: crafted stats of chest, head, legs, hands: within 14 of the logged sheet
+# assumed: 5 of augment rune 259085: the log shows one at the pull, and a death takes it
+# assumed: food 242275: aura 1232585 Well Fed names no food
+# not staged: aura 1303171 Vantus Rune: Tides: it works against one raid boss, and no line gives it
+# not staged: aura 1303187 Vantus Rune: Ula'tek: it works against one raid boss, and no line gives it
+# consumables: 259085 aura 1264426, 242275 aura 1232585, 243734 enchant 8052, 241324 aura 1235110
+# item-levels: head=334 neck=341 shoulder=331 chest=334 waist=334 legs=321 feet=334 wrist=331 hands=321 finger1=331 finger2=334 trinket1=334 trinket2=334 back=331 main_hand=341 off_hand=334
+# sheet: item-level 332 strength 275 agility 420 intellect 3572 stamina 42369 armor 695 | crit 627 haste 888 mastery 832 versatility 557 within 14 | flat 75
+bot Flaridercad Dwarf Male Mage Arcane 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents C4DAAAAAAAAAAAAAAAAAAAAAAYGmZZmxsgZGamZGAAAGAwMz0sssMDAgNAA2gZmhNLzYmlZMmZmZGWYmZmZGAgBAAYAmZgxAghZmB
+  gear
+    head=,id=271564,bonus_id=13334/6652/13846/12854/13696/13692/13698/1587,enchant_id=8017,crafted_stats=49/32 # stats-from-sheet (within 14)
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240910/240914
+    shoulder=,id=239650,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=8031
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8795/13836
+    chest=,id=271567,bonus_id=6652/13440/13690/13698/12854,enchant_id=7987,crafted_stats=36/49 # stats-from-sheet (within 14)
+    wrist=,id=239648,bonus_id=12214/13667/12497/13751/14001/8792/13836/13696
+    hands=,id=271565,bonus_id=12846/6652/13691/13697/1574,crafted_stats=36/32 # stats-from-sheet (within 14)
+    waist=,id=268232,bonus_id=6652/13696/13662/13334/12854
+    legs=,id=271563,bonus_id=6652/13440/13693/13698/12846,enchant_id=7937,crafted_stats=49/32 # stats-from-sheet (within 14)
+    feet=,id=268218,bonus_id=6652/13662/13335/12854,enchant_id=8019
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8792/13836,enchant_id=7967,gem_id=240967
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=250215,bonus_id=13440/6652/12699/12854
+    trinket2=,id=270164,bonus_id=6652/13334/12854/13696
+    main_hand=,id=271092,bonus_id=6652/13334/12856,enchant_id=8689
+    off_hand=,id=268263,bonus_id=6652/13334/13696/12854
+  bags
+    bag1=,id=114821
+  .bots give Flaridercad 241324 1
+  .bots give Flaridercad 259085 5
+  .bots give Flaridercad 242275 1
+  .bots give Flaridercad 243734 1
+  .bots give Flaridercad 241308 5
+
+# reference-player: Rogue-Subtlety 1
+# derived: crafted stats of head, shoulder: within 17 of the logged sheet
+# assumed: food 242275: aura 1232585 Well Fed names no food
+# assumed: 5 of augment rune 259085: the log shows one at the pull, and a death takes it
+# not staged: aura 1303171 Vantus Rune: Tides: it works against one raid boss, and no line gives it
+# not staged: aura 1303187 Vantus Rune: Ula'tek: it works against one raid boss, and no line gives it
+# not staged: the tabard: it has no stats
+# consumables: 242275 aura 1232585, 259085 aura 1264426, 243734 enchant 8052, 241322 aura 1235108
+# item-levels: head=334 neck=341 shoulder=321 chest=334 waist=321 legs=331 feet=331 wrist=331 hands=334 finger1=321 finger2=334 trinket1=341 trinket2=344 back=331 main_hand=341 off_hand=331
+# sheet: item-level 332 strength 512 agility 2699 intellect 423 stamina 42190 armor 1138 | crit 836 haste 961 mastery 941 versatility 359 within 17 | flat 75
+bot Drabithrcad VoidElf Female Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmxyMzMzMzYwYmtBAAAgBjBMmFDDMwswCtYDzAmZwMGA
+  gear
+    head=,id=271510,bonus_id=13334/6652/13696/13847/13692/13698/12854/13695,enchant_id=7961,gem_id=240898,crafted_stats=36/49 # stats-from-sheet (within 17)
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240967/240900
+    shoulder=,id=271508,bonus_id=13334/13694/6652/13697/12846,enchant_id=8001,crafted_stats=36/40 # stats-from-sheet (within 17)
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8790/13836
+    chest=,id=271513,bonus_id=13334/6652/12854/14049/13690/13698/1587,enchant_id=7987
+    shirt=,id=151116
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240906
+    hands=,id=271511,bonus_id=13335/43/13691/13697/12854,enchant_id=8727
+    waist=,id=268256,bonus_id=6652/13695/13662/13334/12846,gem_id=240892
+    legs=,id=244574,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=8159
+    feet=,id=244569,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7993
+    finger1=,id=277897,bonus_id=6652/13668/12846,enchant_id=7967,gem_id=240918
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=270175,bonus_id=6652/13334/13696/12856
+    trinket2=,id=270173,bonus_id=6652/13335/13848
+    main_hand=,id=271093,bonus_id=6652/13334/12856,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/12497/13751/14001/13771/8960/8790/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Drabithrcad 241322 1
+  .bots give Drabithrcad 259085 5
+  .bots give Drabithrcad 242275 1
+  .bots give Drabithrcad 243734 2
+  .bots give Drabithrcad 241308 5
+
+party Dekeivlrcad,Naevlonrcad,Zelgeikrcad,Flaridercad,Drabithrcad
+  instance 2825 mythic
+  keystone_route log-23320902
+
+# One party for `mplus-run play`: the group of mplus-ref run 26968381 (nMqTCFLx9XH31vG6#14): Blood Death Knight, Holy Paladin,
+# Arms Warrior, Elemental Shaman, Subtlety Rogue. `play` copies it per key, appends a suffix to the names and sets the key level.
+# Written by stage-library from-report; the races are the logged players', the names are generated.
+
+bot Zudrelrcad Dwarf Male DeathKnight Blood 90
+  runes 1279599 1279605 1287555 1279609 1279614
+  talents CoPAAAAAAAAAAAAAAAAAAAAAAwMzyYGmxMzMMbzMz0MbzMjZmBAAAAwMMzMzMjZGDAYmZmZGAAADMwMW0YZDw2A2AMjBAAYmBMGA
+  gear
+    head=,id=281239,bonus_id=6652/13696/13662/13335/14049/12854/13695,enchant_id=7991,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240892
+    shoulder=,id=271472,bonus_id=13335/40/13694/13697/12854,enchant_id=7973,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271477,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=32/49
+    shirt=,id=268274
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240890
+    hands=,id=271475,bonus_id=13335/13691/6652/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240890
+    legs=,id=271473,bonus_id=13335/40/13708/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=8019
+    finger1=,id=281029,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240890
+    finger2=,id=268266,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=270175,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=42/13335/12856
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=6241
+  bags
+    bag1=,id=114821
+  .bots give Zudrelrcad 241324 1
+  .bots give Zudrelrcad 259085 5
+  .bots give Zudrelrcad 242747 2
+  .bots give Zudrelrcad 271884 4
+  .bots give Zudrelrcad 271887 6
+  .bots give Zudrelrcad 243734 1
+
+bot Zuaevrcad Dwarf Female Paladin Holy 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAgZBAmBAYwyAmZWmZmlZMjhFzmZWMTTMMmZmxY2yAwAwGYjNzMAAAwMzyyilZG2YbMD2AmxAAMzAgxY0A
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271465,bonus_id=13335/40/13696/13692/13698/12854/13695,enchant_id=8017,gem_id=240916
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240916
+    shoulder=,id=271463,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271468,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8792/13836/13696,gem_id=240914
+    hands=,id=271466,bonus_id=12854/13335/13691/6652/13697,crafted_stats=32/36
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240916
+    legs=,id=271464,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=7935,crafted_stats=32/36
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=7963
+    finger1=,id=268266,bonus_id=6652/13668/13335/12854,enchant_id=8027,gem_id=240916
+    finger2=,id=159459,bonus_id=13440/6652/13668/12699/12854,enchant_id=8027,gem_id=240914
+    trinket1=,id=270162,bonus_id=40/13335/12856
+    trinket2=,id=270171,bonus_id=6652/13334/12856
+    main_hand=,id=268211,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=268196,bonus_id=6652/13335/12856
+  bags
+    bag1=,id=114821
+  .bots give Zuaevrcad 241320 1
+  .bots give Zuaevrcad 259085 5
+  .bots give Zuaevrcad 242747 2
+  .bots give Zuaevrcad 271884 3
+  .bots give Zuaevrcad 241308 5
+  keystone 586 20
+
+bot Zulveinrcad NightElf Male Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=6652/13335/12854/14049/13696/13692/13698/1587/13695,enchant_id=8017,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240890
+    shoulder=,id=271454,bonus_id=6652/13335/12854/13694/13697/1587,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271459,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=36/32
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=49/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240890
+    finger2=,id=281029,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=281215,bonus_id=6652/13335/12856
+    trinket2=,id=270173,bonus_id=6652/13335/13848
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Zulveinrcad 241324 1
+  .bots give Zulveinrcad 259085 5
+  .bots give Zulveinrcad 242747 2
+  .bots give Zulveinrcad 271884 3
+  .bots give Zulveinrcad 271887 7
+  .bots give Zulveinrcad 243734 1
+
+bot Zuuglorrcad Dwarf Male Shaman Elemental 90
+  runes 1279599 1279603 1287555 1279610
+  talents CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbLzMGjZZbZMmhZAAAAgFzsBDYAzGTgZBAmlZmZwCaDzsNzyMmZegxsMLzMLDjZmFAgZMAmZMMMA
+  gear
+    head=,id=271483,bonus_id=13335/40/13696/13692/13698/12854,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240908
+    shoulder=,id=271481,bonus_id=6652/13335/13848/13694/13697/1597,enchant_id=8001,crafted_stats=49/40
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271486,bonus_id=6652/13335/13846/13848/13690/13698/1597,enchant_id=7987,crafted_stats=49/40
+    wrist=,id=244584,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240908
+    hands=,id=271484,bonus_id=13334/6652/12854/14049/13691/13697/1587,enchant_id=8727
+    waist=,id=244581,bonus_id=12214/13667/13695/12497/13751/14001/8791/13836/13696,gem_id=240908
+    legs=,id=271482,bonus_id=13335/40/13848/13693/13698/1597,enchant_id=7935,crafted_stats=36/49
+    feet=,id=271440,bonus_id=40/13662/13335/10844/12854,enchant_id=8019,crafted_stats=36/32
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240908
+    finger2=,id=240949,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270164,bonus_id=6652/13335/12856
+    main_hand=,id=271092,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8791/13836
+  bags
+    bag1=,id=114821
+  .bots give Zuuglorrcad 241326 1
+  .bots give Zuuglorrcad 259085 5
+  .bots give Zuuglorrcad 242747 2
+  .bots give Zuuglorrcad 271884 3
+  .bots give Zuuglorrcad 241308 6
+
+bot Zuthourcad Dwarf Female Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279612
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmZbZMzMzMjBjZ2GAAAAGMGwYWMMwAzCL0iNMDYmBjZA
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7959,gem_id=240892,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240967/240902
+    shoulder=,id=271508,bonus_id=13335/41/12854/13694/13697/1587,enchant_id=8001,crafted_stats=49/36
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/41/14049/13690/13698/12854,enchant_id=7987,crafted_stats=32/49
+    wrist=,id=244576,bonus_id=12214/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240902
+    hands=,id=271511,bonus_id=13335/13691/6652/13697/12854,crafted_stats=36/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240902
+    legs=,id=271509,bonus_id=13335/43/13848/13693/13698/1597,enchant_id=8159
+    feet=,id=268261,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240918
+    finger2=,id=158366,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270175,bonus_id=6652/13335/13848
+    main_hand=,id=271093,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/13852/12497/13751/14001/13771/8960/8793/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Zuthourcad 241322 1
+  .bots give Zuthourcad 259085 5
+  .bots give Zuthourcad 242747 2
+  .bots give Zuthourcad 271884 3
+  .bots give Zuthourcad 241288 5
+  .bots give Zuthourcad 271887 1
+  .bots give Zuthourcad 243734 2
+
+party Zudrelrcad,Zuaevrcad,Zulveinrcad,Zuuglorrcad,Zuthourcad
+  instance 2825 mythic
+  keystone_route blood
+  cleared 3207
+  pulls_done 24
+  cooldown Zudrelrcad 48792 25
+  cooldown Zudrelrcad 1295132 22
+  cooldown Zudrelrcad 46585 97
+  cooldown Zudrelrcad 48707 11
+  cooldown Zuaevrcad 1291894 5
+  cooldown Zuaevrcad 31884 9
+  cooldown Zuaevrcad 1236616 219
+  cooldown Zuaevrcad 642 132
+  cooldown Zulveinrcad 1295132 26
+  cooldown Zulveinrcad 118038 16
+  cooldown Zulveinrcad 97462 98
+  cooldown Zuuglorrcad 32182 27
+  cooldown Zuuglorrcad 191634 4
+  cooldown Zuuglorrcad 114050 11
+  cooldown Zuuglorrcad 1236616 29
+  cooldown Zuuglorrcad 58875 53
+  cooldown Zuthourcad 426591 15
+  cooldown Zuthourcad 1236994 28
+  cooldown Zuthourcad 121471 6
+  cooldown Zuthourcad 1297761 6
+  cooldown Zuthourcad 31224 34
+  cooldown Zuthourcad 5277 16
+
+# stage-library from-report: report HW8tLY3q6NQhj9z2, fight 10
+# reference: 12825-dungeon-mythic-plus-den-of-nalorakk-HW8tLY3q6NQhj9z2-10.json
+# encounter: Den of Nalorakk (12825), difficulty: difficulty 10, kill, 5 players
+# bot item level (Warcraft Logs average equipped):
+#   Dekeivlrcae     Druid        Guardian       332
+#   Naevlonrcae      Priest       Holy           329
+#   Zelgeikrcae      Warrior      Arms           332
+#   Flaridercae    Mage         Arcane         332
+#   Drabithrcae      Rogue        Subtlety       332
+# races logged (mplus-ref run 23320902): Dekeivlrcae NightElf, Naevlonrcae NightElf, Zelgeikrcae Orc, Flaridercae Dwarf, Drabithrcae VoidElf
+# Zelgeikrcae: Orc, in a group of the Alliance: the server needs AllowTwoSide.Interaction.Group = 1
+# bot names are generated; no player name is in this file
+# logged: race, faction, class, spec, talents, item ids, bonus ids, enchants and gems, item level; derived, assumed and not staged values are named above each bot
+# assumed for every bot: gender
+
+# reference-player: Druid-Guardian 1
+# derived: crafted stats of head, legs, shoulder, hands: within 2 of the logged sheet
+# assumed: Lynxlike Reflexes 1279605: the log shows no tier 2 rune, and it is the one that leaves no event
+# assumed: food 242275: aura 1232585 Well Fed names no food
+# consumables: 242275 aura 1232585, 243733 enchant 8051, 241324 aura 1235110
+# item-levels: head=334 neck=321 shoulder=321 chest=334 waist=334 legs=334 feet=334 wrist=331 hands=321 finger1=334 finger2=334 trinket1=334 trinket2=334 back=331 main_hand=341
+# sheet: item-level 332 strength 265 agility 2480 intellect 619 stamina 64926 armor 3877 | crit 604 haste 1325 mastery 696 versatility 467 within 2 | flat 50
+bot Dekeivlrcae NightElf Male Druid Guardian 90
+  runes 1279599 1279605 1287555 1279610 1279614
+  talents CgGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmxsYmZMziZxMmZZZgZzwoJamZWmZmZmlxMGAAAAAgZsZAbbzMYMLDgJAAAgNMzDAsYMMgFLAMzAYA
+  gear
+    head=,id=271528,bonus_id=13334/40/13696/13847/13692/13698/12854,enchant_id=7961,crafted_stats=36/49 # stats-from-sheet (within 2)
+    neck=,id=268265,bonus_id=42/13668/13334/13987/12846,gem_id=240983/240862
+    shoulder=,id=271526,bonus_id=13334/13694/6652/13697/12846,enchant_id=8030,crafted_stats=36/32 # stats-from-sheet (within 2)
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836
+    chest=,id=271531,bonus_id=13334/12854/14049/43/13690/13698/1587,enchant_id=7987
+    wrist=,id=244576,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836/13696
+    hands=,id=271529,bonus_id=6652/13440/13691/13697/12846,enchant_id=8727,crafted_stats=36/49 # stats-from-sheet (within 2)
+    waist=,id=251189,bonus_id=13440/41/13695/13662/12699/12854,gem_id=240893
+    legs=,id=271527,bonus_id=13693/13440/6652/13698/12854,enchant_id=8159,crafted_stats=32/36 # stats-from-sheet (within 2)
+    feet=,id=268247,bonus_id=6652/13662/13334/12854,enchant_id=7993
+    finger1=,id=268266,bonus_id=6652/13668/13334/12854,enchant_id=8025,gem_id=240894
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=8025,gem_id=240894
+    trinket1=,id=270175,bonus_id=6652/13334/12854
+    trinket2=,id=270165,bonus_id=40/13334/12854
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8039
+  bags
+    bag1=,id=114821
+  .bots give Dekeivlrcae 241324 1
+  .bots give Dekeivlrcae 242275 1
+  .bots give Dekeivlrcae 243733 1
+  .bots give Dekeivlrcae 241308 5
+
+# reference-player: Priest-Holy 1
+# derived: crafted stats of legs, shoulder, hands: within 4 of the logged sheet, which also holds flask of item level 278
+# assumed: food 242275: aura 1232585 Well Fed names no food
+# assumed: the keystone: the log does not name its holder, the healer has it
+# not staged: aura 1303171 Vantus Rune: Tides: it works against one raid boss, and no line gives it
+# not staged: aura 1319286 Vantus Rune: Kith'ix: it works against one raid boss, and no line gives it
+# not staged: the tabard: it has no stats
+# consumables: 242275 aura 1232585, 243734 enchant 8052, 241326 aura 1235111
+# item-levels: head=334 neck=341 shoulder=334 chest=334 waist=331 legs=321 feet=334 wrist=331 hands=321 finger1=321 finger2=321 trinket1=334 trinket2=334 back=321 main_hand=341 off_hand=321
+# sheet: item-level 329 strength 358 agility 517 intellect 3547 stamina 43814 armor 690 | crit 916 haste 628 mastery 823 versatility 473 within 4 | flat 50
+bot Naevlonrcae NightElf Female Priest Holy 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CEQAAAAAAAAAAAAAAAAAAAAAAADAAAAAAYzMzYWGzMmZMMDsMzMzAAAAYYWmhZmZGmxMDgZKAmZBDhxsMAjBWMmZBgZMzYMYGgZmZgB
+  gear
+    head=,id=271874,bonus_id=6652/13696/13662/13334/13846/12854,enchant_id=7961
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240983/240910
+    shoulder=,id=271553,bonus_id=12854/13335/13694/6652/13697,enchant_id=8031,crafted_stats=49/36 # stats-from-sheet (within 4; off the sheet: flask of item level 278)
+    back=,id=193763,bonus_id=13440/6652/13662/12699/12846
+    chest=,id=271558,bonus_id=13690/13440/6652/13698/12854,enchant_id=7987
+    shirt=,id=268274
+    wrist=,id=239648,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836/13696
+    hands=,id=271556,bonus_id=12846/6652/13440/13691/13697/1574,enchant_id=8728,crafted_stats=32/49 # stats-from-sheet (within 4; off the sheet: flask of item level 278)
+    waist=,id=239649,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836/13696
+    legs=,id=271554,bonus_id=12846/6652/13440/13693/13698/1574,enchant_id=7937,crafted_stats=32/49 # stats-from-sheet (within 4; off the sheet: flask of item level 278)
+    feet=,id=268218,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=159459,bonus_id=13440/40/13668/12699/12846,enchant_id=7967,gem_id=240890
+    finger2=,id=251148,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240910
+    trinket1=,id=270162,bonus_id=6652/13334/12854
+    trinket2=,id=270164,bonus_id=6652/13334/13696/12854
+    main_hand=,id=271092,bonus_id=6652/13334/12856,enchant_id=8039
+    off_hand=,id=273779,bonus_id=13440/6652/12699/12846
+  bags
+    bag1=,id=114821
+  .bots give Naevlonrcae 241326 1
+  .bots give Naevlonrcae 242275 1
+  .bots give Naevlonrcae 243734 1
+  .bots give Naevlonrcae 271887 3
+  keystone 586 20
+
+# reference-player: Warrior-Arms 1
+# derived: crafted stats of chest, legs, head, hands: within 2 of the logged sheet
+# assumed: food 242275: aura 1232585 Well Fed names no food
+# not staged: the tabard: it has no stats
+# consumables: 242275 aura 1232585, 243734 enchant 8052, 241324 aura 1235110
+# item-levels: head=321 neck=321 shoulder=331 chest=334 waist=331 legs=334 feet=331 wrist=331 hands=321 finger1=334 finger2=334 trinket1=341 trinket2=341 back=334 main_hand=341
+# sheet: item-level 332 strength 3089 agility 425 intellect 420 stamina 46193 armor 2700 | crit 1115 haste 788 mastery 891 versatility 94 within 2 | flat 50
+bot Zelgeikrcae Orc Male Warrior Arms 90
+  runes 1279599 1279604 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphxwMLLzMzMjZGzMAAAAAGLzMwEGLbDsAGwMMBmBbgZGGGMLzsNAzMAYGGA
+  gear
+    head=,id=271456,bonus_id=12846/6652/13440/13695/13692/13698/1574,gem_id=240892,crafted_stats=49/32 # stats-from-sheet (within 2)
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12846,gem_id=240983/240892
+    shoulder=,id=237835,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13334/12854
+    chest=,id=271459,bonus_id=13334/6652/12854/13690/13698/1587,enchant_id=7987,crafted_stats=36/32 # stats-from-sheet (within 2)
+    shirt=,id=167195
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=13691/13697/12846,crafted_stats=32/49 # stats-from-sheet (within 2)
+    waist=,id=237830,bonus_id=12214/13667/12497/13751/14001/8790/13836/13696
+    legs=,id=271455,bonus_id=13334/6652/13708/12854/13693/13698/1587,enchant_id=8163,crafted_stats=32/36 # stats-from-sheet (within 2)
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=251136,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240892
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240892
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270173,bonus_id=6652/13334/12856
+    main_hand=,id=268213,bonus_id=6652/13334/12856,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Zelgeikrcae 241324 1
+  .bots give Zelgeikrcae 242275 1
+  .bots give Zelgeikrcae 243734 1
+  .bots give Zelgeikrcae 241288 3
+
+# reference-player: Mage-Arcane 1
+# derived: crafted stats of chest, head, legs, hands: within 14 of the logged sheet
+# assumed: 5 of augment rune 259085: the log shows one at the pull, and a death takes it
+# assumed: food 242275: aura 1232585 Well Fed names no food
+# not staged: aura 1303171 Vantus Rune: Tides: it works against one raid boss, and no line gives it
+# not staged: aura 1303187 Vantus Rune: Ula'tek: it works against one raid boss, and no line gives it
+# consumables: 259085 aura 1264426, 242275 aura 1232585, 243734 enchant 8052, 241324 aura 1235110
+# item-levels: head=334 neck=341 shoulder=331 chest=334 waist=334 legs=321 feet=334 wrist=331 hands=321 finger1=331 finger2=334 trinket1=334 trinket2=334 back=331 main_hand=341 off_hand=334
+# sheet: item-level 332 strength 275 agility 420 intellect 3572 stamina 42369 armor 695 | crit 627 haste 888 mastery 832 versatility 557 within 14 | flat 75
+bot Flaridercae Dwarf Male Mage Arcane 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents C4DAAAAAAAAAAAAAAAAAAAAAAYGmZZmxsgZGamZGAAAGAwMz0sssMDAgNAA2gZmhNLzYmlZMmZmZGWYmZmZGAgBAAYAmZgxAghZmB
+  gear
+    head=,id=271564,bonus_id=13334/6652/13846/12854/13696/13692/13698/1587,enchant_id=8017,crafted_stats=49/32 # stats-from-sheet (within 14)
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240910/240914
+    shoulder=,id=239650,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=8031
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8795/13836
+    chest=,id=271567,bonus_id=6652/13440/13690/13698/12854,enchant_id=7987,crafted_stats=36/49 # stats-from-sheet (within 14)
+    wrist=,id=239648,bonus_id=12214/13667/12497/13751/14001/8792/13836/13696
+    hands=,id=271565,bonus_id=12846/6652/13691/13697/1574,crafted_stats=36/32 # stats-from-sheet (within 14)
+    waist=,id=268232,bonus_id=6652/13696/13662/13334/12854
+    legs=,id=271563,bonus_id=6652/13440/13693/13698/12846,enchant_id=7937,crafted_stats=49/32 # stats-from-sheet (within 14)
+    feet=,id=268218,bonus_id=6652/13662/13335/12854,enchant_id=8019
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8792/13836,enchant_id=7967,gem_id=240967
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=250215,bonus_id=13440/6652/12699/12854
+    trinket2=,id=270164,bonus_id=6652/13334/12854/13696
+    main_hand=,id=271092,bonus_id=6652/13334/12856,enchant_id=8689
+    off_hand=,id=268263,bonus_id=6652/13334/13696/12854
+  bags
+    bag1=,id=114821
+  .bots give Flaridercae 241324 1
+  .bots give Flaridercae 259085 5
+  .bots give Flaridercae 242275 1
+  .bots give Flaridercae 243734 1
+  .bots give Flaridercae 241308 5
+
+# reference-player: Rogue-Subtlety 1
+# derived: crafted stats of head, shoulder: within 17 of the logged sheet
+# assumed: food 242275: aura 1232585 Well Fed names no food
+# assumed: 5 of augment rune 259085: the log shows one at the pull, and a death takes it
+# not staged: aura 1303171 Vantus Rune: Tides: it works against one raid boss, and no line gives it
+# not staged: aura 1303187 Vantus Rune: Ula'tek: it works against one raid boss, and no line gives it
+# not staged: the tabard: it has no stats
+# consumables: 242275 aura 1232585, 259085 aura 1264426, 243734 enchant 8052, 241322 aura 1235108
+# item-levels: head=334 neck=341 shoulder=321 chest=334 waist=321 legs=331 feet=331 wrist=331 hands=334 finger1=321 finger2=334 trinket1=341 trinket2=344 back=331 main_hand=341 off_hand=331
+# sheet: item-level 332 strength 512 agility 2699 intellect 423 stamina 42190 armor 1138 | crit 836 haste 961 mastery 941 versatility 359 within 17 | flat 75
+bot Drabithrcae VoidElf Female Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmxyMzMzMzYwYmtBAAAgBjBMmFDDMwswCtYDzAmZwMGA
+  gear
+    head=,id=271510,bonus_id=13334/6652/13696/13847/13692/13698/12854/13695,enchant_id=7961,gem_id=240898,crafted_stats=36/49 # stats-from-sheet (within 17)
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240967/240900
+    shoulder=,id=271508,bonus_id=13334/13694/6652/13697/12846,enchant_id=8001,crafted_stats=36/40 # stats-from-sheet (within 17)
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8790/13836
+    chest=,id=271513,bonus_id=13334/6652/12854/14049/13690/13698/1587,enchant_id=7987
+    shirt=,id=151116
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240906
+    hands=,id=271511,bonus_id=13335/43/13691/13697/12854,enchant_id=8727
+    waist=,id=268256,bonus_id=6652/13695/13662/13334/12846,gem_id=240892
+    legs=,id=244574,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=8159
+    feet=,id=244569,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7993
+    finger1=,id=277897,bonus_id=6652/13668/12846,enchant_id=7967,gem_id=240918
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=270175,bonus_id=6652/13334/13696/12856
+    trinket2=,id=270173,bonus_id=6652/13335/13848
+    main_hand=,id=271093,bonus_id=6652/13334/12856,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/12497/13751/14001/13771/8960/8790/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Drabithrcae 241322 1
+  .bots give Drabithrcae 259085 5
+  .bots give Drabithrcae 242275 1
+  .bots give Drabithrcae 243734 2
+  .bots give Drabithrcae 241308 5
+
+party Dekeivlrcae,Naevlonrcae,Zelgeikrcae,Flaridercae,Drabithrcae
+  instance 2825 mythic
+  keystone_route log-23320902
+
+# One party for `mplus-run play`: the group of mplus-ref run 26968381 (nMqTCFLx9XH31vG6#14): Blood Death Knight, Holy Paladin,
+# Arms Warrior, Elemental Shaman, Subtlety Rogue. `play` copies it per key, appends a suffix to the names and sets the key level.
+# Written by stage-library from-report; the races are the logged players', the names are generated.
+
+bot Zudrelrcae Dwarf Male DeathKnight Blood 90
+  runes 1279599 1279605 1287555 1279609 1279614
+  talents CoPAAAAAAAAAAAAAAAAAAAAAAwMzyYGmxMzMMbzMz0MbzMjZmBAAAAwMMzMzMjZGDAYmZmZGAAADMwMW0YZDw2A2AMjBAAYmBMGA
+  gear
+    head=,id=281239,bonus_id=6652/13696/13662/13335/14049/12854/13695,enchant_id=7991,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240892
+    shoulder=,id=271472,bonus_id=13335/40/13694/13697/12854,enchant_id=7973,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271477,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=32/49
+    shirt=,id=268274
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240890
+    hands=,id=271475,bonus_id=13335/13691/6652/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240890
+    legs=,id=271473,bonus_id=13335/40/13708/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=8019
+    finger1=,id=281029,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240890
+    finger2=,id=268266,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=270175,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=42/13335/12856
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=6241
+  bags
+    bag1=,id=114821
+  .bots give Zudrelrcae 241324 1
+  .bots give Zudrelrcae 259085 5
+  .bots give Zudrelrcae 242747 2
+  .bots give Zudrelrcae 271884 4
+  .bots give Zudrelrcae 271887 6
+  .bots give Zudrelrcae 243734 1
+
+bot Zuaevrcae Dwarf Female Paladin Holy 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAgZBAmBAYwyAmZWmZmlZMjhFzmZWMTTMMmZmxY2yAwAwGYjNzMAAAwMzyyilZG2YbMD2AmxAAMzAgxY0A
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271465,bonus_id=13335/40/13696/13692/13698/12854/13695,enchant_id=8017,gem_id=240916
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240916
+    shoulder=,id=271463,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271468,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8792/13836/13696,gem_id=240914
+    hands=,id=271466,bonus_id=12854/13335/13691/6652/13697,crafted_stats=32/36
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240916
+    legs=,id=271464,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=7935,crafted_stats=32/36
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=7963
+    finger1=,id=268266,bonus_id=6652/13668/13335/12854,enchant_id=8027,gem_id=240916
+    finger2=,id=159459,bonus_id=13440/6652/13668/12699/12854,enchant_id=8027,gem_id=240914
+    trinket1=,id=270162,bonus_id=40/13335/12856
+    trinket2=,id=270171,bonus_id=6652/13334/12856
+    main_hand=,id=268211,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=268196,bonus_id=6652/13335/12856
+  bags
+    bag1=,id=114821
+  .bots give Zuaevrcae 241320 1
+  .bots give Zuaevrcae 259085 5
+  .bots give Zuaevrcae 242747 2
+  .bots give Zuaevrcae 271884 3
+  .bots give Zuaevrcae 241308 5
+  keystone 586 20
+
+bot Zulveinrcae NightElf Male Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=6652/13335/12854/14049/13696/13692/13698/1587/13695,enchant_id=8017,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240890
+    shoulder=,id=271454,bonus_id=6652/13335/12854/13694/13697/1587,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271459,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=36/32
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=49/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240890
+    finger2=,id=281029,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=281215,bonus_id=6652/13335/12856
+    trinket2=,id=270173,bonus_id=6652/13335/13848
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Zulveinrcae 241324 1
+  .bots give Zulveinrcae 259085 5
+  .bots give Zulveinrcae 242747 2
+  .bots give Zulveinrcae 271884 3
+  .bots give Zulveinrcae 271887 7
+  .bots give Zulveinrcae 243734 1
+
+bot Zuuglorrcae Dwarf Male Shaman Elemental 90
+  runes 1279599 1279603 1287555 1279610
+  talents CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbLzMGjZZbZMmhZAAAAgFzsBDYAzGTgZBAmlZmZwCaDzsNzyMmZegxsMLzMLDjZmFAgZMAmZMMMA
+  gear
+    head=,id=271483,bonus_id=13335/40/13696/13692/13698/12854,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240908
+    shoulder=,id=271481,bonus_id=6652/13335/13848/13694/13697/1597,enchant_id=8001,crafted_stats=49/40
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271486,bonus_id=6652/13335/13846/13848/13690/13698/1597,enchant_id=7987,crafted_stats=49/40
+    wrist=,id=244584,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240908
+    hands=,id=271484,bonus_id=13334/6652/12854/14049/13691/13697/1587,enchant_id=8727
+    waist=,id=244581,bonus_id=12214/13667/13695/12497/13751/14001/8791/13836/13696,gem_id=240908
+    legs=,id=271482,bonus_id=13335/40/13848/13693/13698/1597,enchant_id=7935,crafted_stats=36/49
+    feet=,id=271440,bonus_id=40/13662/13335/10844/12854,enchant_id=8019,crafted_stats=36/32
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240908
+    finger2=,id=240949,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270164,bonus_id=6652/13335/12856
+    main_hand=,id=271092,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8791/13836
+  bags
+    bag1=,id=114821
+  .bots give Zuuglorrcae 241326 1
+  .bots give Zuuglorrcae 259085 5
+  .bots give Zuuglorrcae 242747 2
+  .bots give Zuuglorrcae 271884 3
+  .bots give Zuuglorrcae 241308 6
+
+bot Zuthourcae Dwarf Female Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279612
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmZbZMzMzMjBjZ2GAAAAGMGwYWMMwAzCL0iNMDYmBjZA
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7959,gem_id=240892,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240967/240902
+    shoulder=,id=271508,bonus_id=13335/41/12854/13694/13697/1587,enchant_id=8001,crafted_stats=49/36
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/41/14049/13690/13698/12854,enchant_id=7987,crafted_stats=32/49
+    wrist=,id=244576,bonus_id=12214/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240902
+    hands=,id=271511,bonus_id=13335/13691/6652/13697/12854,crafted_stats=36/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240902
+    legs=,id=271509,bonus_id=13335/43/13848/13693/13698/1597,enchant_id=8159
+    feet=,id=268261,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240918
+    finger2=,id=158366,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270175,bonus_id=6652/13335/13848
+    main_hand=,id=271093,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/13852/12497/13751/14001/13771/8960/8793/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Zuthourcae 241322 1
+  .bots give Zuthourcae 259085 5
+  .bots give Zuthourcae 242747 2
+  .bots give Zuthourcae 271884 3
+  .bots give Zuthourcae 241288 5
+  .bots give Zuthourcae 271887 1
+  .bots give Zuthourcae 243734 2
+
+party Zudrelrcae,Zuaevrcae,Zulveinrcae,Zuuglorrcae,Zuthourcae
+  instance 2825 mythic
+  keystone_route blood
+  cleared 3207
+  pulls_done 24
+  cooldown Zudrelrcae 48792 25
+  cooldown Zudrelrcae 1295132 22
+  cooldown Zudrelrcae 46585 97
+  cooldown Zudrelrcae 48707 11
+  cooldown Zuaevrcae 1291894 5
+  cooldown Zuaevrcae 31884 9
+  cooldown Zuaevrcae 1236616 219
+  cooldown Zuaevrcae 642 132
+  cooldown Zulveinrcae 1295132 26
+  cooldown Zulveinrcae 118038 16
+  cooldown Zulveinrcae 97462 98
+  cooldown Zuuglorrcae 32182 27
+  cooldown Zuuglorrcae 191634 4
+  cooldown Zuuglorrcae 114050 11
+  cooldown Zuuglorrcae 1236616 29
+  cooldown Zuuglorrcae 58875 53
+  cooldown Zuthourcae 426591 15
+  cooldown Zuthourcae 1236994 28
+  cooldown Zuthourcae 121471 6
+  cooldown Zuthourcae 1297761 6
+  cooldown Zuthourcae 31224 34
+  cooldown Zuthourcae 5277 16
+
+# stage-library from-report: report HW8tLY3q6NQhj9z2, fight 10
+# reference: 12825-dungeon-mythic-plus-den-of-nalorakk-HW8tLY3q6NQhj9z2-10.json
+# encounter: Den of Nalorakk (12825), difficulty: difficulty 10, kill, 5 players
+# bot item level (Warcraft Logs average equipped):
+#   Dekeivlrcaf     Druid        Guardian       332
+#   Naevlonrcaf      Priest       Holy           329
+#   Zelgeikrcaf      Warrior      Arms           332
+#   Flaridercaf    Mage         Arcane         332
+#   Drabithrcaf      Rogue        Subtlety       332
+# races logged (mplus-ref run 23320902): Dekeivlrcaf NightElf, Naevlonrcaf NightElf, Zelgeikrcaf Orc, Flaridercaf Dwarf, Drabithrcaf VoidElf
+# Zelgeikrcaf: Orc, in a group of the Alliance: the server needs AllowTwoSide.Interaction.Group = 1
+# bot names are generated; no player name is in this file
+# logged: race, faction, class, spec, talents, item ids, bonus ids, enchants and gems, item level; derived, assumed and not staged values are named above each bot
+# assumed for every bot: gender
+
+# reference-player: Druid-Guardian 1
+# derived: crafted stats of head, legs, shoulder, hands: within 2 of the logged sheet
+# assumed: Lynxlike Reflexes 1279605: the log shows no tier 2 rune, and it is the one that leaves no event
+# assumed: food 242275: aura 1232585 Well Fed names no food
+# consumables: 242275 aura 1232585, 243733 enchant 8051, 241324 aura 1235110
+# item-levels: head=334 neck=321 shoulder=321 chest=334 waist=334 legs=334 feet=334 wrist=331 hands=321 finger1=334 finger2=334 trinket1=334 trinket2=334 back=331 main_hand=341
+# sheet: item-level 332 strength 265 agility 2480 intellect 619 stamina 64926 armor 3877 | crit 604 haste 1325 mastery 696 versatility 467 within 2 | flat 50
+bot Dekeivlrcaf NightElf Male Druid Guardian 90
+  runes 1279599 1279605 1287555 1279610 1279614
+  talents CgGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmxsYmZMziZxMmZZZgZzwoJamZWmZmZmlxMGAAAAAgZsZAbbzMYMLDgJAAAgNMzDAsYMMgFLAMzAYA
+  gear
+    head=,id=271528,bonus_id=13334/40/13696/13847/13692/13698/12854,enchant_id=7961,crafted_stats=36/49 # stats-from-sheet (within 2)
+    neck=,id=268265,bonus_id=42/13668/13334/13987/12846,gem_id=240983/240862
+    shoulder=,id=271526,bonus_id=13334/13694/6652/13697/12846,enchant_id=8030,crafted_stats=36/32 # stats-from-sheet (within 2)
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836
+    chest=,id=271531,bonus_id=13334/12854/14049/43/13690/13698/1587,enchant_id=7987
+    wrist=,id=244576,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836/13696
+    hands=,id=271529,bonus_id=6652/13440/13691/13697/12846,enchant_id=8727,crafted_stats=36/49 # stats-from-sheet (within 2)
+    waist=,id=251189,bonus_id=13440/41/13695/13662/12699/12854,gem_id=240893
+    legs=,id=271527,bonus_id=13693/13440/6652/13698/12854,enchant_id=8159,crafted_stats=32/36 # stats-from-sheet (within 2)
+    feet=,id=268247,bonus_id=6652/13662/13334/12854,enchant_id=7993
+    finger1=,id=268266,bonus_id=6652/13668/13334/12854,enchant_id=8025,gem_id=240894
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=8025,gem_id=240894
+    trinket1=,id=270175,bonus_id=6652/13334/12854
+    trinket2=,id=270165,bonus_id=40/13334/12854
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8039
+  bags
+    bag1=,id=114821
+  .bots give Dekeivlrcaf 241324 1
+  .bots give Dekeivlrcaf 242275 1
+  .bots give Dekeivlrcaf 243733 1
+  .bots give Dekeivlrcaf 241308 5
+
+# reference-player: Priest-Holy 1
+# derived: crafted stats of legs, shoulder, hands: within 4 of the logged sheet, which also holds flask of item level 278
+# assumed: food 242275: aura 1232585 Well Fed names no food
+# assumed: the keystone: the log does not name its holder, the healer has it
+# not staged: aura 1303171 Vantus Rune: Tides: it works against one raid boss, and no line gives it
+# not staged: aura 1319286 Vantus Rune: Kith'ix: it works against one raid boss, and no line gives it
+# not staged: the tabard: it has no stats
+# consumables: 242275 aura 1232585, 243734 enchant 8052, 241326 aura 1235111
+# item-levels: head=334 neck=341 shoulder=334 chest=334 waist=331 legs=321 feet=334 wrist=331 hands=321 finger1=321 finger2=321 trinket1=334 trinket2=334 back=321 main_hand=341 off_hand=321
+# sheet: item-level 329 strength 358 agility 517 intellect 3547 stamina 43814 armor 690 | crit 916 haste 628 mastery 823 versatility 473 within 4 | flat 50
+bot Naevlonrcaf NightElf Female Priest Holy 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CEQAAAAAAAAAAAAAAAAAAAAAAADAAAAAAYzMzYWGzMmZMMDsMzMzAAAAYYWmhZmZGmxMDgZKAmZBDhxsMAjBWMmZBgZMzYMYGgZmZgB
+  gear
+    head=,id=271874,bonus_id=6652/13696/13662/13334/13846/12854,enchant_id=7961
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240983/240910
+    shoulder=,id=271553,bonus_id=12854/13335/13694/6652/13697,enchant_id=8031,crafted_stats=49/36 # stats-from-sheet (within 4; off the sheet: flask of item level 278)
+    back=,id=193763,bonus_id=13440/6652/13662/12699/12846
+    chest=,id=271558,bonus_id=13690/13440/6652/13698/12854,enchant_id=7987
+    shirt=,id=268274
+    wrist=,id=239648,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836/13696
+    hands=,id=271556,bonus_id=12846/6652/13440/13691/13697/1574,enchant_id=8728,crafted_stats=32/49 # stats-from-sheet (within 4; off the sheet: flask of item level 278)
+    waist=,id=239649,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836/13696
+    legs=,id=271554,bonus_id=12846/6652/13440/13693/13698/1574,enchant_id=7937,crafted_stats=32/49 # stats-from-sheet (within 4; off the sheet: flask of item level 278)
+    feet=,id=268218,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=159459,bonus_id=13440/40/13668/12699/12846,enchant_id=7967,gem_id=240890
+    finger2=,id=251148,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240910
+    trinket1=,id=270162,bonus_id=6652/13334/12854
+    trinket2=,id=270164,bonus_id=6652/13334/13696/12854
+    main_hand=,id=271092,bonus_id=6652/13334/12856,enchant_id=8039
+    off_hand=,id=273779,bonus_id=13440/6652/12699/12846
+  bags
+    bag1=,id=114821
+  .bots give Naevlonrcaf 241326 1
+  .bots give Naevlonrcaf 242275 1
+  .bots give Naevlonrcaf 243734 1
+  .bots give Naevlonrcaf 271887 3
+  keystone 586 20
+
+# reference-player: Warrior-Arms 1
+# derived: crafted stats of chest, legs, head, hands: within 2 of the logged sheet
+# assumed: food 242275: aura 1232585 Well Fed names no food
+# not staged: the tabard: it has no stats
+# consumables: 242275 aura 1232585, 243734 enchant 8052, 241324 aura 1235110
+# item-levels: head=321 neck=321 shoulder=331 chest=334 waist=331 legs=334 feet=331 wrist=331 hands=321 finger1=334 finger2=334 trinket1=341 trinket2=341 back=334 main_hand=341
+# sheet: item-level 332 strength 3089 agility 425 intellect 420 stamina 46193 armor 2700 | crit 1115 haste 788 mastery 891 versatility 94 within 2 | flat 50
+bot Zelgeikrcaf Orc Male Warrior Arms 90
+  runes 1279599 1279604 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphxwMLLzMzMjZGzMAAAAAGLzMwEGLbDsAGwMMBmBbgZGGGMLzsNAzMAYGGA
+  gear
+    head=,id=271456,bonus_id=12846/6652/13440/13695/13692/13698/1574,gem_id=240892,crafted_stats=49/32 # stats-from-sheet (within 2)
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12846,gem_id=240983/240892
+    shoulder=,id=237835,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13334/12854
+    chest=,id=271459,bonus_id=13334/6652/12854/13690/13698/1587,enchant_id=7987,crafted_stats=36/32 # stats-from-sheet (within 2)
+    shirt=,id=167195
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=13691/13697/12846,crafted_stats=32/49 # stats-from-sheet (within 2)
+    waist=,id=237830,bonus_id=12214/13667/12497/13751/14001/8790/13836/13696
+    legs=,id=271455,bonus_id=13334/6652/13708/12854/13693/13698/1587,enchant_id=8163,crafted_stats=32/36 # stats-from-sheet (within 2)
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=251136,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240892
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240892
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270173,bonus_id=6652/13334/12856
+    main_hand=,id=268213,bonus_id=6652/13334/12856,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Zelgeikrcaf 241324 1
+  .bots give Zelgeikrcaf 242275 1
+  .bots give Zelgeikrcaf 243734 1
+  .bots give Zelgeikrcaf 241288 3
+
+# reference-player: Mage-Arcane 1
+# derived: crafted stats of chest, head, legs, hands: within 14 of the logged sheet
+# assumed: 5 of augment rune 259085: the log shows one at the pull, and a death takes it
+# assumed: food 242275: aura 1232585 Well Fed names no food
+# not staged: aura 1303171 Vantus Rune: Tides: it works against one raid boss, and no line gives it
+# not staged: aura 1303187 Vantus Rune: Ula'tek: it works against one raid boss, and no line gives it
+# consumables: 259085 aura 1264426, 242275 aura 1232585, 243734 enchant 8052, 241324 aura 1235110
+# item-levels: head=334 neck=341 shoulder=331 chest=334 waist=334 legs=321 feet=334 wrist=331 hands=321 finger1=331 finger2=334 trinket1=334 trinket2=334 back=331 main_hand=341 off_hand=334
+# sheet: item-level 332 strength 275 agility 420 intellect 3572 stamina 42369 armor 695 | crit 627 haste 888 mastery 832 versatility 557 within 14 | flat 75
+bot Flaridercaf Dwarf Male Mage Arcane 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents C4DAAAAAAAAAAAAAAAAAAAAAAYGmZZmxsgZGamZGAAAGAwMz0sssMDAgNAA2gZmhNLzYmlZMmZmZGWYmZmZGAgBAAYAmZgxAghZmB
+  gear
+    head=,id=271564,bonus_id=13334/6652/13846/12854/13696/13692/13698/1587,enchant_id=8017,crafted_stats=49/32 # stats-from-sheet (within 14)
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240910/240914
+    shoulder=,id=239650,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=8031
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8795/13836
+    chest=,id=271567,bonus_id=6652/13440/13690/13698/12854,enchant_id=7987,crafted_stats=36/49 # stats-from-sheet (within 14)
+    wrist=,id=239648,bonus_id=12214/13667/12497/13751/14001/8792/13836/13696
+    hands=,id=271565,bonus_id=12846/6652/13691/13697/1574,crafted_stats=36/32 # stats-from-sheet (within 14)
+    waist=,id=268232,bonus_id=6652/13696/13662/13334/12854
+    legs=,id=271563,bonus_id=6652/13440/13693/13698/12846,enchant_id=7937,crafted_stats=49/32 # stats-from-sheet (within 14)
+    feet=,id=268218,bonus_id=6652/13662/13335/12854,enchant_id=8019
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8792/13836,enchant_id=7967,gem_id=240967
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=250215,bonus_id=13440/6652/12699/12854
+    trinket2=,id=270164,bonus_id=6652/13334/12854/13696
+    main_hand=,id=271092,bonus_id=6652/13334/12856,enchant_id=8689
+    off_hand=,id=268263,bonus_id=6652/13334/13696/12854
+  bags
+    bag1=,id=114821
+  .bots give Flaridercaf 241324 1
+  .bots give Flaridercaf 259085 5
+  .bots give Flaridercaf 242275 1
+  .bots give Flaridercaf 243734 1
+  .bots give Flaridercaf 241308 5
+
+# reference-player: Rogue-Subtlety 1
+# derived: crafted stats of head, shoulder: within 17 of the logged sheet
+# assumed: food 242275: aura 1232585 Well Fed names no food
+# assumed: 5 of augment rune 259085: the log shows one at the pull, and a death takes it
+# not staged: aura 1303171 Vantus Rune: Tides: it works against one raid boss, and no line gives it
+# not staged: aura 1303187 Vantus Rune: Ula'tek: it works against one raid boss, and no line gives it
+# not staged: the tabard: it has no stats
+# consumables: 242275 aura 1232585, 259085 aura 1264426, 243734 enchant 8052, 241322 aura 1235108
+# item-levels: head=334 neck=341 shoulder=321 chest=334 waist=321 legs=331 feet=331 wrist=331 hands=334 finger1=321 finger2=334 trinket1=341 trinket2=344 back=331 main_hand=341 off_hand=331
+# sheet: item-level 332 strength 512 agility 2699 intellect 423 stamina 42190 armor 1138 | crit 836 haste 961 mastery 941 versatility 359 within 17 | flat 75
+bot Drabithrcaf VoidElf Female Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmxyMzMzMzYwYmtBAAAgBjBMmFDDMwswCtYDzAmZwMGA
+  gear
+    head=,id=271510,bonus_id=13334/6652/13696/13847/13692/13698/12854/13695,enchant_id=7961,gem_id=240898,crafted_stats=36/49 # stats-from-sheet (within 17)
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240967/240900
+    shoulder=,id=271508,bonus_id=13334/13694/6652/13697/12846,enchant_id=8001,crafted_stats=36/40 # stats-from-sheet (within 17)
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8790/13836
+    chest=,id=271513,bonus_id=13334/6652/12854/14049/13690/13698/1587,enchant_id=7987
+    shirt=,id=151116
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240906
+    hands=,id=271511,bonus_id=13335/43/13691/13697/12854,enchant_id=8727
+    waist=,id=268256,bonus_id=6652/13695/13662/13334/12846,gem_id=240892
+    legs=,id=244574,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=8159
+    feet=,id=244569,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7993
+    finger1=,id=277897,bonus_id=6652/13668/12846,enchant_id=7967,gem_id=240918
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=270175,bonus_id=6652/13334/13696/12856
+    trinket2=,id=270173,bonus_id=6652/13335/13848
+    main_hand=,id=271093,bonus_id=6652/13334/12856,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/12497/13751/14001/13771/8960/8790/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Drabithrcaf 241322 1
+  .bots give Drabithrcaf 259085 5
+  .bots give Drabithrcaf 242275 1
+  .bots give Drabithrcaf 243734 2
+  .bots give Drabithrcaf 241308 5
+
+party Dekeivlrcaf,Naevlonrcaf,Zelgeikrcaf,Flaridercaf,Drabithrcaf
+  instance 2825 mythic
+  keystone_route log-23320902
+
+# One party for `mplus-run play`: the group of mplus-ref run 26968381 (nMqTCFLx9XH31vG6#14): Blood Death Knight, Holy Paladin,
+# Arms Warrior, Elemental Shaman, Subtlety Rogue. `play` copies it per key, appends a suffix to the names and sets the key level.
+# Written by stage-library from-report; the races are the logged players', the names are generated.
+
+bot Zudrelrcaf Dwarf Male DeathKnight Blood 90
+  runes 1279599 1279605 1287555 1279609 1279614
+  talents CoPAAAAAAAAAAAAAAAAAAAAAAwMzyYGmxMzMMbzMz0MbzMjZmBAAAAwMMzMzMjZGDAYmZmZGAAADMwMW0YZDw2A2AMjBAAYmBMGA
+  gear
+    head=,id=281239,bonus_id=6652/13696/13662/13335/14049/12854/13695,enchant_id=7991,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240892
+    shoulder=,id=271472,bonus_id=13335/40/13694/13697/12854,enchant_id=7973,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271477,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=32/49
+    shirt=,id=268274
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240890
+    hands=,id=271475,bonus_id=13335/13691/6652/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240890
+    legs=,id=271473,bonus_id=13335/40/13708/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=8019
+    finger1=,id=281029,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240890
+    finger2=,id=268266,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=270175,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=42/13335/12856
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=6241
+  bags
+    bag1=,id=114821
+  .bots give Zudrelrcaf 241324 1
+  .bots give Zudrelrcaf 259085 5
+  .bots give Zudrelrcaf 242747 2
+  .bots give Zudrelrcaf 271884 4
+  .bots give Zudrelrcaf 271887 6
+  .bots give Zudrelrcaf 243734 1
+
+bot Zuaevrcaf Dwarf Female Paladin Holy 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAgZBAmBAYwyAmZWmZmlZMjhFzmZWMTTMMmZmxY2yAwAwGYjNzMAAAwMzyyilZG2YbMD2AmxAAMzAgxY0A
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271465,bonus_id=13335/40/13696/13692/13698/12854/13695,enchant_id=8017,gem_id=240916
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240916
+    shoulder=,id=271463,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271468,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8792/13836/13696,gem_id=240914
+    hands=,id=271466,bonus_id=12854/13335/13691/6652/13697,crafted_stats=32/36
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240916
+    legs=,id=271464,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=7935,crafted_stats=32/36
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=7963
+    finger1=,id=268266,bonus_id=6652/13668/13335/12854,enchant_id=8027,gem_id=240916
+    finger2=,id=159459,bonus_id=13440/6652/13668/12699/12854,enchant_id=8027,gem_id=240914
+    trinket1=,id=270162,bonus_id=40/13335/12856
+    trinket2=,id=270171,bonus_id=6652/13334/12856
+    main_hand=,id=268211,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=268196,bonus_id=6652/13335/12856
+  bags
+    bag1=,id=114821
+  .bots give Zuaevrcaf 241320 1
+  .bots give Zuaevrcaf 259085 5
+  .bots give Zuaevrcaf 242747 2
+  .bots give Zuaevrcaf 271884 3
+  .bots give Zuaevrcaf 241308 5
+  keystone 586 20
+
+bot Zulveinrcaf NightElf Male Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=6652/13335/12854/14049/13696/13692/13698/1587/13695,enchant_id=8017,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240890
+    shoulder=,id=271454,bonus_id=6652/13335/12854/13694/13697/1587,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271459,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=36/32
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=49/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240890
+    finger2=,id=281029,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=281215,bonus_id=6652/13335/12856
+    trinket2=,id=270173,bonus_id=6652/13335/13848
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Zulveinrcaf 241324 1
+  .bots give Zulveinrcaf 259085 5
+  .bots give Zulveinrcaf 242747 2
+  .bots give Zulveinrcaf 271884 3
+  .bots give Zulveinrcaf 271887 7
+  .bots give Zulveinrcaf 243734 1
+
+bot Zuuglorrcaf Dwarf Male Shaman Elemental 90
+  runes 1279599 1279603 1287555 1279610
+  talents CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbLzMGjZZbZMmhZAAAAgFzsBDYAzGTgZBAmlZmZwCaDzsNzyMmZegxsMLzMLDjZmFAgZMAmZMMMA
+  gear
+    head=,id=271483,bonus_id=13335/40/13696/13692/13698/12854,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240908
+    shoulder=,id=271481,bonus_id=6652/13335/13848/13694/13697/1597,enchant_id=8001,crafted_stats=49/40
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271486,bonus_id=6652/13335/13846/13848/13690/13698/1597,enchant_id=7987,crafted_stats=49/40
+    wrist=,id=244584,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240908
+    hands=,id=271484,bonus_id=13334/6652/12854/14049/13691/13697/1587,enchant_id=8727
+    waist=,id=244581,bonus_id=12214/13667/13695/12497/13751/14001/8791/13836/13696,gem_id=240908
+    legs=,id=271482,bonus_id=13335/40/13848/13693/13698/1597,enchant_id=7935,crafted_stats=36/49
+    feet=,id=271440,bonus_id=40/13662/13335/10844/12854,enchant_id=8019,crafted_stats=36/32
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240908
+    finger2=,id=240949,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270164,bonus_id=6652/13335/12856
+    main_hand=,id=271092,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8791/13836
+  bags
+    bag1=,id=114821
+  .bots give Zuuglorrcaf 241326 1
+  .bots give Zuuglorrcaf 259085 5
+  .bots give Zuuglorrcaf 242747 2
+  .bots give Zuuglorrcaf 271884 3
+  .bots give Zuuglorrcaf 241308 6
+
+bot Zuthourcaf Dwarf Female Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279612
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmZbZMzMzMjBjZ2GAAAAGMGwYWMMwAzCL0iNMDYmBjZA
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7959,gem_id=240892,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240967/240902
+    shoulder=,id=271508,bonus_id=13335/41/12854/13694/13697/1587,enchant_id=8001,crafted_stats=49/36
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/41/14049/13690/13698/12854,enchant_id=7987,crafted_stats=32/49
+    wrist=,id=244576,bonus_id=12214/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240902
+    hands=,id=271511,bonus_id=13335/13691/6652/13697/12854,crafted_stats=36/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240902
+    legs=,id=271509,bonus_id=13335/43/13848/13693/13698/1597,enchant_id=8159
+    feet=,id=268261,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240918
+    finger2=,id=158366,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270175,bonus_id=6652/13335/13848
+    main_hand=,id=271093,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/13852/12497/13751/14001/13771/8960/8793/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Zuthourcaf 241322 1
+  .bots give Zuthourcaf 259085 5
+  .bots give Zuthourcaf 242747 2
+  .bots give Zuthourcaf 271884 3
+  .bots give Zuthourcaf 241288 5
+  .bots give Zuthourcaf 271887 1
+  .bots give Zuthourcaf 243734 2
+
+party Zudrelrcaf,Zuaevrcaf,Zulveinrcaf,Zuuglorrcaf,Zuthourcaf
+  instance 2825 mythic
+  keystone_route blood
+  cleared 3207
+  pulls_done 24
+  cooldown Zudrelrcaf 48792 25
+  cooldown Zudrelrcaf 1295132 22
+  cooldown Zudrelrcaf 46585 97
+  cooldown Zudrelrcaf 48707 11
+  cooldown Zuaevrcaf 1291894 5
+  cooldown Zuaevrcaf 31884 9
+  cooldown Zuaevrcaf 1236616 219
+  cooldown Zuaevrcaf 642 132
+  cooldown Zulveinrcaf 1295132 26
+  cooldown Zulveinrcaf 118038 16
+  cooldown Zulveinrcaf 97462 98
+  cooldown Zuuglorrcaf 32182 27
+  cooldown Zuuglorrcaf 191634 4
+  cooldown Zuuglorrcaf 114050 11
+  cooldown Zuuglorrcaf 1236616 29
+  cooldown Zuuglorrcaf 58875 53
+  cooldown Zuthourcaf 426591 15
+  cooldown Zuthourcaf 1236994 28
+  cooldown Zuthourcaf 121471 6
+  cooldown Zuthourcaf 1297761 6
+  cooldown Zuthourcaf 31224 34
+  cooldown Zuthourcaf 5277 16
+

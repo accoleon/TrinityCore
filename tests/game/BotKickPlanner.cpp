@@ -1194,7 +1194,7 @@ TEST_CASE("Kick planner: an open cast nobody else takes gets the interrupt kept 
 {
     Snapshot snapshot = Base();
     snapshot.Kickers = { MakeKicker(1, 0) };
-    snapshot.Needs = { BoltOf(Shivercore, 0, 0.8f) };
+    snapshot.Needs = { BoltOf(Shivercore, 0, 0.7f) };
     BotOrder::Board orders;
     State state;
     Lane lane(orders, state);
@@ -1329,4 +1329,205 @@ TEST_CASE("Kick planner: the healer walks the last yards for a cast nobody else 
     snapshot.Reaches[0] = InRange(1, Shivercore);
     plan = PlanKicks(snapshot, lane, Config());
     REQUIRE(plan[0].Bot == Guid(1));
+}
+
+TEST_CASE("Kick planner: a grave expected cast keeps its interrupt from a cast that is not grave", "[botkick]")
+{
+    Snapshot snapshot = Base();
+    snapshot.Kickers = { MakeKicker(1, 0) };
+    snapshot.Needs = { BoltOf(Shivercore, 0, 0.9f) };
+    BotOrder::Board orders;
+    State state;
+    Lane lane(orders, state);
+    PlanInto(snapshot, lane);
+    AcceptAll(orders);
+    REQUIRE(Kicks(lane).size() == 1);
+    snapshot.Needs.push_back(BoltOf(Shivercore2, 21, 0.5f));
+    snapshot.OpenCasts = { Guid(21) };
+
+    SECTION("nobody else has one")
+    {
+        PlanInto(snapshot, lane);
+        REQUIRE(Kicks(lane).size() == 1);
+        REQUIRE(Kicks(lane).front().State == OrderState::Accepted);
+    }
+    SECTION("overdue for a second it still does")
+    {
+        for (int i = 0; i < 10; ++i)
+        {
+            Later(snapshot, 100);
+            snapshot.Needs[1].EndMs = snapshot.NowMs + 2400;
+            PlanInto(snapshot, lane);
+        }
+        REQUIRE(Kicks(lane).size() == 1);
+    }
+    SECTION("a grave cast that runs takes it")
+    {
+        snapshot.Needs[1].Cost = 0.8f;
+        PlanInto(snapshot, lane);
+        REQUIRE(Kicks(lane).back().Kick.CastId == Guid(21));
+    }
+}
+
+TEST_CASE("Kick planner: two casters of the same grave cast get two interrupts", "[botkick]")
+{
+    Snapshot snapshot = Base();
+    snapshot.Kickers = { MakeKicker(1, 0), MakeKicker(2, 1), MakeKicker(3, 2) };
+    snapshot.Reaches.clear();
+    for (uint64 bot : { 1, 2, 3 })
+        for (ObjectGuid caster : { Shivercore, Shivercore2 })
+            snapshot.Reaches.push_back(InRange(bot, caster));
+    ObjectGuid const third = Guid(502);
+    snapshot.Reaches.push_back(InRange(1, third));
+    snapshot.Reaches.push_back(InRange(2, third));
+    snapshot.Reaches.push_back(InRange(3, third));
+    snapshot.AliveCasters.push_back(third);
+    // Both grave casts come later; a lesser one runs now and takes the one interrupt that is left.
+    snapshot.Needs = { BoltOf(Shivercore, 0, 0.9f), BoltOf(Shivercore2, 0, 0.9f), BoltOf(third, 31, 0.5f) };
+    for (std::size_t i = 0; i < 2; ++i)
+    {
+        snapshot.Needs[i].Ahead = true;
+        snapshot.Needs[i].StartMs = snapshot.NowMs + 6000;
+        snapshot.Needs[i].EndMs = snapshot.NowMs + 10000;
+    }
+    snapshot.OpenCasts = { Guid(31) };
+    BotOrder::Board orders;
+    State state;
+    Lane lane(orders, state);
+    PlanInto(snapshot, lane);
+    REQUIRE(Kicks(lane).size() == 1);
+    REQUIRE(Kicks(lane).front().Kick.CastId == Guid(31));
+
+    // The last interrupt is spent: the next lesser cast is let through.
+    snapshot.Kickers.pop_back();
+    BotOrder::Board fresh;
+    State freshState;
+    Lane second(fresh, freshState);
+    PlanInto(snapshot, second);
+    REQUIRE(Kicks(second).empty());
+}
+
+TEST_CASE("Kick planner: a grave cast is walked to from farther and looked for sooner", "[botkick]")
+{
+    REQUIRE(StepInYd(0.5f, 20.0f, 35.0f) == 20.0f);
+    REQUIRE(StepInYd(0.8f, 20.0f, 35.0f) == 35.0f);
+    REQUIRE(StepInYd(0.9f, 40.0f, 35.0f) == 40.0f);
+
+    REQUIRE(KeptAhead(false, 2, 0.1f, false));
+    REQUIRE_FALSE(KeptAhead(false, 2, 0.9f, true));
+    REQUIRE(KeptAhead(false, 4, 0.9f, false));
+    REQUIRE_FALSE(KeptAhead(false, 4, 0.5f, false));
+    REQUIRE(KeptAhead(true, 4, 0.9f, true));
+}
+
+TEST_CASE("Kick planner: an open heal or control goes before a grave damage cast that has not begun", "[botkick]")
+{
+    Snapshot snapshot = Base();
+    snapshot.Kickers = { MakeKicker(1, 0) };
+    snapshot.Needs = { BoltOf(Shivercore, 0, 0.9f) };
+    BotOrder::Board orders;
+    State state;
+    Lane lane(orders, state);
+    PlanInto(snapshot, lane);
+    AcceptAll(orders);
+    REQUIRE(Kicks(lane).size() == 1);
+    snapshot.OpenCasts = { Guid(21) };
+
+    SECTION("it is not let through, whatever its danger of the three and however little it costs")
+    {
+        for (uint8 const danger : { 1, 2, 3 })
+        {
+            BotOrder::Board fresh;
+            State freshState;
+            Lane own(fresh, freshState);
+            snapshot.Needs = { BoltOf(Shivercore, 0, 0.9f) };
+            PlanInto(snapshot, own);
+            AcceptAll(fresh);
+            snapshot.Needs.push_back(BoltOf(Shivercore2, 21, 0.2f));
+            snapshot.Needs.back().Danger = danger;
+            PlanInto(snapshot, own);
+            REQUIRE(Kicks(own).back().Kick.CastId == Guid(21));
+            REQUIRE(Kicks(own).front().State == OrderState::Cancelled);
+            // The cast that has not begun does not take the interrupt back.
+            snapshot.Needs[0].Cost = 1.9f;
+            std::size_t const orders = Kicks(own).size();
+            PlanInto(snapshot, own);
+            REQUIRE(Kicks(own).size() == orders);
+        }
+    }
+    SECTION("nor when the interrupt is only held for a cast that comes later")
+    {
+        BotOrder::Board fresh;
+        State freshState;
+        Lane own(fresh, freshState);
+        snapshot.Needs = { BoltOf(Shivercore, 0, 0.9f), BoltOf(Shivercore2, 21, 0.5f) };
+        snapshot.Needs[0].Ahead = true;
+        snapshot.Needs[0].StartMs = snapshot.NowMs + 6000;
+        snapshot.Needs[0].EndMs = snapshot.NowMs + 10000;
+        snapshot.Needs[1].Danger = 2;
+        PlanInto(snapshot, own);
+        REQUIRE(Kicks(own).back().Kick.CastId == Guid(21));
+    }
+    SECTION("a heal that gives nothing back is let through")
+    {
+        snapshot.Needs.push_back(BoltOf(Shivercore2, 21, 0.0f));
+        snapshot.Needs.back().Danger = 2;
+        PlanInto(snapshot, lane);
+        REQUIRE(Kicks(lane).size() == 1);
+        REQUIRE(Kicks(lane).front().State == OrderState::Accepted);
+    }
+    SECTION("an expected cast that costs the party several members keeps its interrupt")
+    {
+        BotOrder::Board fresh;
+        State freshState;
+        Lane own(fresh, freshState);
+        snapshot.Needs = { BoltOf(Shivercore, 0, 4.6f) };
+        PlanInto(snapshot, own);
+        AcceptAll(fresh);
+        snapshot.Needs.push_back(BoltOf(Shivercore2, 21, 0.5f));
+        snapshot.Needs.back().Danger = 2;
+        PlanInto(snapshot, own);
+        REQUIRE(Kicks(own).size() == 1);
+    }
+    SECTION("a grave cast that runs keeps its interrupt")
+    {
+        snapshot.Needs = { BoltOf(Shivercore, 20, 0.9f), BoltOf(Shivercore2, 21, 0.5f) };
+        snapshot.Needs.back().Danger = 2;
+        snapshot.OpenCasts = { Guid(20), Guid(21) };
+        BotOrder::Board fresh;
+        State freshState;
+        Lane own(fresh, freshState);
+        PlanInto(snapshot, own);
+        REQUIRE(Kicks(own).size() == 1);
+        REQUIRE(Kicks(own).front().Kick.CastId == Guid(20));
+    }
+}
+
+TEST_CASE("Kick planner: a long walk to a caster passes nothing that waits and ends on clear ground", "[botkick]")
+{
+    REQUIRE(LongWalkMade(false, false));
+    REQUIRE_FALSE(LongWalkMade(true, false));
+    REQUIRE_FALSE(LongWalkMade(false, true));
+}
+
+TEST_CASE("Kick planner: the walk to an expected cast begins in time for a member whose interrupt is back", "[botkick]")
+{
+    Snapshot snapshot = Base();
+    // One stands in reach with its interrupt spent, the other has it and 18 yards to walk.
+    snapshot.Kickers = { MakeKicker(1, 0, 14000), MakeKicker(2, 1) };
+    Reach walk;
+    walk.Bot = Guid(2);
+    walk.Caster = Shivercore;
+    walk.StepIn = true;
+    walk.TravelMs = 2600;
+    snapshot.Reaches = { InRange(1, Shivercore), walk };
+    snapshot.Needs = { BoltOf(Shivercore, 0, 0.9f) };
+    snapshot.Needs[0].StartMs = snapshot.NowMs + Config().PredictLeadMs + 2000;
+    snapshot.Needs[0].EndMs = snapshot.Needs[0].StartMs + 4000;
+    BotOrder::Board orders;
+    State state;
+    Lane lane(orders, state);
+    PlanInto(snapshot, lane);
+    REQUIRE(Kicks(lane).size() == 1);
+    REQUIRE(Kicks(lane).front().Bot == Guid(2));
 }

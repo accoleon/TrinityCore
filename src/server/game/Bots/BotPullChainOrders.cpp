@@ -1128,9 +1128,25 @@ void BotPullChainOrders::WalkToWait(Player* bot, Run const& run, Position const&
         case Rules::WaitMove::Walk:
         {
             // A cooldown the party was promised, and the heals of a member that goes down, come before the next step.
+            Player* goesTo = nullptr;
             if (BotAI* const self = dynamic_cast<BotAI*>(bot->GetAI()); self && bot->IsInCombat() && (self->StandsForGroupCooldown()
-                || self->StandsToHealOnTheWay(ObjectAccessor::GetPlayer(*bot, run.Tank))))
+                || self->StandsToHealOnTheWay(ObjectAccessor::GetPlayer(*bot, run.Tank), &goesTo)))
             {
+                if (goesTo)
+                {
+                    bool const going = active == POINT_MOTION_TYPE && bot->isMoving() && !bot->movespline->Finalized()
+                        && goesTo->GetExactDist2d(bot->movespline->FinalDestination().x, bot->movespline->FinalDestination().y) <= Rules::GROUND_ASIDE_YD;
+                    float x = goesTo->GetPositionX(), y = goesTo->GetPositionY(), z = goesTo->GetPositionZ();
+                    if (!going && BotAI::MayMoveBot(bot, MoveOwner::Run, "chain_heal_go"))
+                    {
+                        self->EndOffGround(x, y, z, Rules::GROUND_ASIDE_YD);
+                        if (self->WalkPastGround(x, y, z, "chain_heal_go", Rules::GroundHoldMs(false, false, bot->GetHealthPct())) != BotGroundWalk::GroundLeg::Hold)
+                            motion->MovePoint(0, x, y, z, true);
+                        else if (bot->isMoving())
+                            bot->StopMoving();
+                    }
+                    break;
+                }
                 if (bot->isMoving() && BotAI::MayMoveBot(bot, MoveOwner::Run, "chain_heal"))
                 {
                     motion->MoveIdle();

@@ -1,0 +1,91 @@
+
+## pu 3 blood t=1475.3 g661 near 22 home 86 motion 5 share [0.79, 0.9, 0.71] kill 0 after 4.001
+  mem [(250, 39, '100%'), (65, 19, '100%'), (71, 21, '100%'), (262, 20, '100%'), (261, 23, '100%')]
+  kicks [(-11.9, 250, 1246687, 'self', 'interrupt'), (-4.9, 262, 1246687, 'self', 'interrupt')]
+    0.04  kick_unassigned {'spell': 1297778, 'end_in_ms': 3959, 'why': 'Zodrelarc:out_of_reach(41),Zolveinarc:out_of_reach(23),Zouglorarc:cooldown,Zothouarc:out_of_reach(26)'}
+
+## pu 7 blood t=1401.7 g633 near 39 home 1 motion 5 share [0.82, 0.5, 0.72] kill 1 after 4.005
+  mem [(250, 42, '100%'), (65, 44, '90%'), (71, 40, '87%'), (262, 43, '92%'), (261, 39, '95%')]
+  kicks [(-14.0, 262, 1246687, 632, 'interrupt'), (-8.4, 71, 1246687, 632, 'interrupt'), (-1.6, 250, 1297778, 632, 'interrupt')]
+    0.07  kick_unassigned {'spell': 1297778, 'end_in_ms': 3936, 'why': 'Zodrelarg:cooldown,Zolveinarg:cooldown,Zouglorarg:out_of_reach(39),Zothouarg:out_of_reach(35)'}
+
+## pu 6 blood t=1448.3 g624 near 11 home 49 motion 5 share [0.71, 0.0, 0.37] kill 0 after 4.004
+  mem [(250, 36, '100%'), (65, 11, '100%'), (71, 33, '100%'), (262, 17, '100%'), (261, 42, '100%')]
+  kicks [(-4.9, 262, 1246687, 'self', 'interrupt')]
+    0.1  kick_unassigned {'spell': 1297778, 'end_in_ms': 3899, 'why': 'Zodrelarf:out_of_reach(32),Zolveinarf:out_of_reach(30),Zouglorarf:cooldown,Zothouarf:out_of_reach(38)'}
+
+## pu 6 blood t=1475.0 g624 near 15 home 159 motion 5 share [0.3, 0.0, 0.0] kill 0 after 4.005
+  mem [(250, 39, '100%'), (65, 37, '100%'), (71, 24, '100%'), (262, 15, '100%'), (261, 27, '100%')]
+  kicks [(-8.2, 262, 1246687, 'self', 'interrupt')]
+    0.03  kick_unassigned {'spell': 1297778, 'end_in_ms': 3969, 'why': 'Zodrelarf:out_of_reach(34),Zolveinarf:out_of_reach(21),Zouglorarf:cooldown,Zothouarf:out_of_reach(24)'}
+    3.28 262 order 1246687 issued  att0 step0 cost0.53 due733 own0
+
+## pu 8 blood t=1363.7 g632 near 26 home 6 motion 5 share [0.23, 0.63, 0.6] kill 1 after 4.004
+  mem [(250, 41, '94%'), (65, 43, '100%'), (71, 34, '71%'), (262, 26, '61%'), (261, 34, '96%')]
+  kicks [(-11.8, 250, 1246687, 631, 'interrupt'), (-5.8, 71, 1246687, 631, 'interrupt'), (-4.9, 262, 1246687, 'self', 'interrupt'), (0.9, 261, 1297778, 631, 'interrupt')]
+    0.07  kick_unassigned {'spell': 1297778, 'end_in_ms': 3933, 'why': 'Zodrelarh:out_of_reach(37),Zolveinarh:cooldown,Zouglorarh:cooldown,Zothouarh:cheaper_order'}
+    2.62 262 stop_cast {'spell': 192058, 'why': 'cast', 'casts': 0}
+
+## qf 4 blood t=1419.4 g681 near 23 home 56 motion 5 share [1.04] kill 0 after 4.007
+  mem [(250, 27, '100%'), (65, 23, '100%'), (71, 37, '100%'), (262, 44, '100%'), (261, 50, '100%')]
+  kicks [(-5.8, 250, 1246687, 'self', 'interrupt')]
+    0.1  kick_unassigned {'spell': 1297778, 'end_in_ms': 3904, 'why': 'Vodrelad:cooldown,Volveinad:out_of_reach(35),Vouglorad:out_of_reach(43),Vothouad:out_of_reach(49)'}
+
+## qf 5 blood t=1548.0 g659 near 30 home 35 motion 5 share [] kill 0 after 4.006
+  mem [(250, 53, '100%'), (65, 29, '82%'), (71, 81, '100%'), (262, 85, '100%'), (261, 66, '100%')]
+  kicks [(-9.5, 250, 1246687, 'self', 'interrupt')]
+    0.08  kick_unassigned {'spell': 1297778, 'end_in_ms': 3919, 'why': 'Vodrelae:out_of_reach(52),Volveinae:out_of_reach(82),Vouglorae:out_of_reach(87),Vothouae:out_of_reach(64)'}
+
+## qf 7 blood t=1494.7 g607 near 23 home 80 motion 5 share [] kill 0 after 4.006
+  mem [(250, 50, '100%'), (65, 24, '99%'), (71, 32, '100%'), (262, 21, '100%'), (261, 33, '100%')]
+  kicks [(-11.9, 250, 1246687, 'self', 'interrupt'), (-4.9, 262, 1246687, 'self', 'interrupt')]
+    0.01  kick_unassigned {'spell': 1297778, 'end_in_ms': 3990, 'why': 'Vodrelag:out_of_reach(53),Volveinag:out_of_reach(33),Vouglorag:cooldown,Vothouag:out_of_reach(35)'}
+
+## qf 2 blood t=1558.5 g625 near 39 home 51 motion 5 share [] kill 0 after 4.005
+  mem [(250, 41, '100%'), (65, 53, '100%'), (71, 24, '100%'), (262, 59, '100%'), (261, 51, '100%')]
+  kicks [(-5.4, 250, 1246687, 'self', 'interrupt')]
+    0.05  kick_unassigned {'spell': 1297778, 'end_in_ms': 3950, 'why': 'Vodrelab:cooldown,Volveinab:out_of_reach(20),Vouglorab:out_of_reach(57),Vothouab:out_of_reach(48)'}
+
+## qf 2 blood t=1584.0 g625 near 7 home 156 motion 5 share [0.84] kill 0 after 4.006
+  mem [(250, 38, '95%'), (65, 18, '100%'), (71, 26, '100%'), (262, 7, '100%'), (261, 29, '100%')]
+  kicks [(-8.0, 262, 1246687, 'self', 'interrupt')]
+    0.0  stop_order {'bot': 'Vouglorab', 'spell': 192058, 'covers': 1, 'walk_yd': 0, 'casts': '245139:1297778', 'end_in_ms': 4000}
+    0.0  kick_unassigned {'spell': 1297778, 'end_in_ms': 4000, 'why': 'Vodrelab:out_of_reach(36),Volveinab:out_of_reach(22),Vouglorab:cooldown,Vothouab:out_of_reach(26)'}
+    1.17 262 stop_cast {'spell': 192058, 'why': 'cast', 'casts': 1}
+    3.26 262 order 1246687 issued  att0 step0 cost0.51 due748 own0
+
+## qf 8 blood t=1501.8 g619 near 4 home 98 motion 5 share [0.83, 0.0] kill 0 after 4.006
+  mem [(250, 36, '100%'), (65, 9, '100%'), (71, 25, '100%'), (262, 64, '100%'), (261, 2, '100%')]
+  kicks [(-12.7, 250, 1246687, 'self', 'interrupt'), (-7.0, 261, 1246687, 'self', 'interrupt')]
+    0.0  kick_unassigned {'spell': 1297778, 'end_in_ms': 4000, 'why': 'Vodrelah:out_of_reach(40),Volveinah:out_of_reach(25),Vouglorah:out_of_reach(65),Vothouah:cooldown'}
+
+## qm 2 blood t=1560.0 g648 near 33 home 120 motion 5 share [0.0, 0.53] kill 0 after 4.005
+  mem [(250, 46, '100%'), (65, 33, '100%'), (71, 32, '100%'), (262, 47, '100%'), (261, 34, '100%')]
+  kicks []
+    0.06  kick_unassigned {'spell': 1297778, 'end_in_ms': 3940, 'why': 'Zodrelqmb:out_of_reach(43),Zolveinqmb:out_of_reach(29),Zouglorqmb:out_of_reach(44),Zothouqmb:out_of_reach(31)'}
+    1.74 262 order 1297778 issued  att0 step1 cost1.94 due0 own1
+    2.25 262 kick_refused {'why': 'no_los', 'spell': 1297778, 'left_ms': 1748}
+    2.25 262 order 1297778 refused range att0 step1 cost1.94 due-510 own1
+
+## qm 5 blood t=1474.6 g611 near 20 home 88 motion 5 share [1.03, 0.67, 0.62] kill 0 after 4.01
+  mem [(250, 43, '100%'), (65, 20, '100%'), (71, 50, '100%'), (262, 17, '100%'), (261, 25, '100%')]
+  kicks [(-11.9, 250, 1246687, 'self', 'interrupt'), (-4.9, 262, 1246687, 'self', 'interrupt')]
+    0.09  kick_unassigned {'spell': 1297778, 'end_in_ms': 3911, 'why': 'Zodrelqme:out_of_reach(46),Zolveinqme:out_of_reach(55),Zouglorqme:cooldown,Zothouqme:out_of_reach(29)'}
+
+## qa 8 blood t=1418.8 g611 near 33 home 2 motion 5 share [0.31, 0.81, 0.0] kill 0 after 4.001
+  mem [(250, 46, '100%'), (65, 41, '100%'), (71, 41, '100%'), (262, 33, '60%'), (261, 41, '100%')]
+  kicks [(-9.6, 250, 1246687, 610, 'interrupt'), (-3.2, 262, 1246687, 610, 'interrupt'), (1.8, 71, 1297778, 610, 'interrupt')]
+    0.0  kick_unassigned {'spell': 1297778, 'end_in_ms': 4000, 'why': 'Zodrelarh:out_of_reach(43),Zolveinarh:out_of_reach(37),Zouglorarh:cooldown,Zothouarh:out_of_reach(37)'}
+
+## qn 1 log-24460440 t=168.2 g307 near 15 home 26 motion 5 share [0.65, 1.07, 0.84] kill 0 after 4.003
+  mem [(268, 25, '93%'), (65, 16, '97%'), (62, 28, '88%'), (266, 23, '100%'), (261, 20, '98%')]
+  kicks [(-10.4, 62, 1246687, 'self', 'interrupt'), (-8.8, 261, 1246687, 306, 'interrupt'), (0.4, 268, 1297778, 306, 'interrupt')]
+    -0.23 261 stop_cast {'spell': 2094, 'why': 'cast', 'casts': 1}
+    0.06  kick_unassigned {'spell': 1297778, 'end_in_ms': 3939, 'why': 'Keinuna:conflict,Vouteiglelna:cooldown,Krargaesarna:cooldown'}
+
+## qn 1 log-24460440 t=197.0 g306 near 2 home 8 motion 5 share [0.39, 0.0, 0.8] kill 0 after 4.007
+  mem [(268, 4, '95%'), (65, 6, '100%'), (62, 2, '100%'), (266, 7, '100%'), (261, 2, '98%')]
+  kicks [(-14.3, 62, 1246687, 307, 'interrupt'), (-12.4, 268, 1246687, 'self', 'interrupt'), (-6.1, 261, 1246687, 'self', 'interrupt'), (-1.7, 65, 1246687, 307, 'interrupt'), (3.3, 268, 1297778, 307, 'interrupt')]
+    1.63 268 order 1297778 cancelled other_order att0 step0 cost0.90 due-1656 own1
+    1.73  kick_unassigned {'spell': 1297778, 'end_in_ms': 2273, 'why': 'Keinuna:conflict,Vouteiglelna:cooldown,Krargaesarna:cooldown'}
+    3.28 62 order 1246687 issued  att0 step0 cost0.48 due727 own0

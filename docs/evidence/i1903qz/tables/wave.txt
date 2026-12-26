@@ -1,0 +1,24 @@
+(245139, 1246687) begun 242 {'interrupt': 166, 'other': 61, 'completed': 15} compl 0.062 tankyd 3.9 share 0.4 0.55 after 1.2 keys 12
+(244889, 1290205) begun 133 {'completed': 12, 'interrupt': 119, 'other': 2} compl 0.090 tankyd 3.8 share 0.3 0.4 after 1.2 keys 12
+(245139, 1297778) begun 73 {'interrupt': 63, 'other': 8, 'completed': 2} compl 0.027 tankyd 3.8 share 0.7 0.86 after 1.5 keys 12
+before Arc, tank distance 0 30 {'interrupt': 181, 'other': 22, 'completed': 3}
+before Arc, tank distance 30 999 {'interrupt': 13, 'completed': 13, 'other': 4}
+wave Arc, tank distance 0 30 {'interrupt': 63, 'other': 8, 'completed': 2}
+wave Arc, tank distance 30 999 {}
+last Mystic cast s {1: 121.7, 2: 123.5, 3: 115.2, 4: 124.1, 5: 120.2, 6: 317.0, 7: 336.2, 8: 311.8, 9: 336.6, 10: 84.3, 11: 73.7, 12: 67.6}
+spells Counter({1246687: 242, 1290205: 133, 1297778: 73})
+-- 6 65.4
+   -11.5 23 1246687 other None None
+   -9.1 56 1246687 interrupt 268 1.2
+   -8.7 23 1246687 other None None
+   -3.6 23 1246687 interrupt 261 0.682
+   -1.8 56 1297778 other None None
+   0.0 56 1297778 completed None 4.004
+-- 7 205.6
+   -15.1 306 1246687 interrupt 268 1.018
+   -13.4 307 1246687 other None None
+   -10.4 307 1246687 interrupt 261 0.634
+   -9.0 306 1246687 completed None 2.504
+   -5.3 306 1297778 interrupt 62 2.989
+   -3.7 307 1246687 completed None 2.508
+   0.0 307 1297778 completed None 4.0

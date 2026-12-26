@@ -1803,6 +1803,10 @@ BotHazard::EscapeShape BotHazard::ShapeOf(Player const* bot, Hazard const& hazar
     // An area at a point strikes when its missile lands, a creature's cast area when the cast ends.
     if (int64 const strikesAtMs = StrikesPoint(hazard) ? hazard.StrikesAtMs : hazard.CastEndsAtMs)
         shape.StrikesInSec = float(std::max<int64>(strikesAtMs - int64(GameTime::GetGameTimeMS()), 0)) / 1000.0f;
+    Player const* const bearer = hazard.AuraSpellId && hazard.Source ? hazard.Source->ToPlayer() : nullptr;
+    if (Aura const* const aura = bearer ? bearer->GetAura(hazard.AuraSpellId) : nullptr)
+        if (int32 const passMs = CarriedPassMs(aura->GetDuration() < 0 ? CARRIED_PASS_MS : aura->GetMaxDuration() - aura->GetDuration(), aura->GetDuration()); passMs >= 0)
+            shape.PassesInSec = float(passMs) / 1000.0f;
     if (hazard.HalfWidth > 0.0f)
     {
         // A line hits a target whose body reaches into it: its half width and its length grow by the bot's reach.

@@ -932,6 +932,8 @@ public:
     Unit* AssignedKickCaster(Player* bot) const;
     /// How long ago the controller gave \a bot its kick order on \a caster, in ms (0: no accepted order).
     uint32 KickOrderAgeMs(Player* bot, Unit const* caster) const;
+    /// What the dearest cast \a caster makes now or is expected to make costs the party of \a bot (`BotKickPlan::CastCost`); 0: none is known.
+    float CasterCost(Player* bot, ObjectGuid caster) const;
     /// The enemies of \a bot's party cast about as fast as its interrupts come back (`BotKickBoard::InterruptsShort`).
     bool InterruptsShort(Player* bot) const;
     /// \a creature is one of the casters that start more casts than \a bot's party can interrupt and stop (`BotKickBoard::Overrun`): the

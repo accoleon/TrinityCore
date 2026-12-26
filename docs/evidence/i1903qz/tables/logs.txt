@@ -1,0 +1,71 @@
+logs Counter({'22537757': 352, '24460440': 329, '27677950': 307, '23351536': 296, '27648502': 284, '24953478': 277, '23320902': 275})
+(241814, 1241214, 'Earth Bolt') begun 246 {'interrupt': 154, 'other': 19, 'completed': 59, 'died': 14} tankyd 5.7 share med/max 0.5 0.72 | after 1.3 d0 5.6 d1 4.8
+     [(('Subtlety', 'Kick'), 37), (('Guardian', 'Skull Bash'), 26), (('Arms', 'Pummel'), 15), (('Brewmaster', 'Spear Hand Strike'), 13), (('Protection', "Avenger's Shield"), 10), (('Arcane', 'Counterspell'), 9), (('Elemental', 'Wind Shear'), 7), (('Survival', 'Muzzle'), 6), (('pet:Ghaagrom', 'Spell Lock'), 5), (('Enhancement', 'Wind Shear'), 5), (('Protection', 'Rebuke'), 5), (('Restoration', 'Wind Shear'), 4), (('Havoc', 'Disrupt'), 3), (('Vengeance', 'Disrupt'), 3)]
+    ctrl [(('Protection', "Avenger's Shield"), 5), (('Holy', 'Blinding Light'), 2), (('Guardian', 'Incapacitating Roar'), 2), (('Arcane', 'Polymorph'), 2), (('Arms', 'Storm Bolt'), 1), (('Arms', 'Bladestorm'), 1), (('Brewmaster', 'Ring of Peace'), 1), (('Holy', 'Hammer of Justice'), 1)]
+(241872, 1309919, 'Frigid Roar') begun 146 {'interrupt': 129, 'completed': 8, 'died': 5, 'other': 4} tankyd 4.3 share med/max None 0 | after 1.1 d0 4.5 d1 4.2
+(245139, 1246687, 'Lightning Bolt') begun 141 {'interrupt': 79, 'other': 20, 'completed': 36, 'died': 6} tankyd 4.2 share med/max 0.5 0.73 | after 1.3 d0 5.8 d1 3.8
+     [(('Subtlety', 'Kick'), 20), (('Guardian', 'Skull Bash'), 10), (('Arms', 'Pummel'), 9), (('Vengeance', 'Disrupt'), 5), (('Arcane', 'Counterspell'), 4), (('Brewmaster', 'Spear Hand Strike'), 4), (('Enhancement', 'Wind Shear'), 4), (('Survival', 'Muzzle'), 4), (('Elemental', 'Wind Shear'), 3), (('Havoc', 'Disrupt'), 3), (('Restoration', 'Wind Shear'), 3), (('Retribution', 'Rebuke'), 3), (('Protection', "Avenger's Shield"), 2), (('Protection', 'Rebuke'), 2)]
+    ctrl [(('Guardian', 'Incapacitating Roar'), 2), (('Arms', 'Storm Bolt'), 2), (('Arms', 'Bladestorm'), 2), (('Guardian', 'Typhoon'), 1), (('Elemental', 'Thunderstorm'), 1), (('Arcane', 'Supernova'), 1), (('Brewmaster', 'Ring of Peace'), 1), (('Brewmaster', 'Leg Sweep'), 1)]
+(244759, 1235829, "Winter's Shroud") begun 100 {'completed': 6, 'other': 22, 'interrupt': 62, 'died': 10} tankyd 4.8 share med/max 0.4 0.49 | after 1.8 d0 5.5 d1 3.7
+(241814, 1297696, 'Healing Breeze') begun 89 {'interrupt': 55, 'completed': 5, 'other': 25, 'died': 4} tankyd 4.4 share med/max None 0 | after 1.4 d0 5.2 d1 5.2
+(244889, 1290205, 'Lightning Bolt') begun 79 {'interrupt': 68, 'completed': 11} tankyd 3.7 share med/max 0.4 0.53 | after 1.1 d0 4.2 d1 3.9
+(245139, 1297778, 'Arc Lightning') begun 54 {'other': 11, 'interrupt': 39, 'completed': 1, 'died': 3} tankyd 4.0 share med/max 0.4 0.9 | after 1.3 d0 5.5 d1 4.7
+     [(('Subtlety', 'Kick'), 7), (('Arms', 'Pummel'), 6), (('Elemental', 'Wind Shear'), 4), (('Havoc', 'Disrupt'), 3), (('Arcane', 'Counterspell'), 3), (('Guardian', 'Skull Bash'), 3), (('Restoration', 'Wind Shear'), 3), (('Retribution', 'Rebuke'), 3), (('Brewmaster', 'Spear Hand Strike'), 2), (('pet:Ghaagrom', 'Spell Lock'), 2), (('pet:Shaazhum', 'Spell Lock'), 1), (('Protection', "Avenger's Shield"), 1), (('Protection', 'Rebuke'), 1)]
+    ctrl [(('Subtlety', 'Blind'), 3), (('Arms', 'Storm Bolt'), 3), (('Subtlety', 'Kidney Shot'), 3), (('Arms', 'Bladestorm'), 2), (('Retribution', 'Blinding Light'), 2), (('Protection', "Avenger's Shield"), 2), (('Guardian', 'Incapacitating Roar'), 1), (('Retribution', 'Hammer of Justice'), 1)]
+(245567, 1238801, 'Insatiable Hunger') begun 28 {'completed': 8, 'died': 8, 'other': 12} tankyd 5.5 share med/max None 0 | after None d0 None d1 None
+(245752, 1239394, 'Scavenge') begun 6 {'other': 1, 'interrupt': 1, 'completed': 4} tankyd 164.0 share med/max None 0 | after 2.1 d0 4.6 d1 3.7
+ARC
+22537757 1262.3 (151, 3) tank 11.4 near 6.8 [6.8, 11.4, 12.1, 16.0, 26.5] other   None None None None [('Subtlety', 'Blind', 0.6)]
+22537757 1267.9 (151, 3) tank 26.2 near 17.9 [17.9, 19.5, 19.6, 26.2, 28.0] interrupt Subtlety Kick 1.89 19.5 4.8 None 
+22537757 1298.2 (151, 3) tank 2.1 near 2.1 [2.1, 2.4, 7.4, 11.2, 15.8] other   None None None None []
+22537757 1301.4 (151, 3) tank 7.7 near 4.5 [4.5, 7.7, 7.9, 8.3, 11.8] interrupt Havoc Disrupt 0.39 7.9 7.9 None 
+22537757 1260.6 (151, 4) tank 42.3 near 34.3 [34.3, 37.3, 40.5, 42.1, 42.3] other   None None None None [('Subtlety', 'Blind', 2.3)]
+22537757 1263.4 (151, 4) tank 21.9 near 10.0 [10.0, 14.6, 21.9, 33.0, 36.4] interrupt Elemental Wind Shear 0.73 33.0 25.9 None 
+22537757 1289.7 (151, 4) tank 5.1 near 5.1 [5.1, 9.9, 10.0, 10.9, 14.0] interrupt Elemental Wind Shear 1.1 9.9 9.6 None 
+22537757 1320.2 (151, 4) tank 3.4 near 3.4 [3.4, 6.9, 7.3, 7.4, 10.8] interrupt Havoc Disrupt 1.45 7.4 4.9 None 
+22537757 1460.5 (151, 2) tank 12.7 near 6.7 [6.7, 12.7, 24.9, 29.3, 34.6] interrupt Elemental Wind Shear 1.43 34.6 31.9 None 
+22537757 1484.8 (151, 2) tank 20.1 near 4.2 [4.2, 5.9, 15.8, 20.1] interrupt Havoc Disrupt 0.5 4.2 4.2 None 
+22537757 1511.6 (151, 2) tank 3.6 near 2.1 [2.1, 2.9, 3.6, 3.8, 5.2] interrupt Elemental Wind Shear 1.38 5.2 5.2 None 
+22537757 1537.1 (151, 2) tank 3.5 near 2.6 [2.6, 2.9, 3.5, 4.5, 5.8] interrupt Subtlety Kick 2.73 2.9 6.3 None 
+23320902 1166.5 (545, 1) tank 4.2 near 3.4 [3.4, 4.2, 8.2, 11.8, 27.9] interrupt Arcane Counterspell 1.63 27.9 8.8 None 
+23320902 1194.5 (545, 1) tank 2.8 near 2.8 [2.8, 3.1, 6.0, 8.3, 11.3] interrupt Arcane Counterspell 1.98 11.3 11.3 None 
+23320902 1170.9 (545, 2) tank 1.5 near 1.5 [1.5, 3.3, 3.4, 7.8, 16.7] interrupt Arms Pummel 1.69 3.3 1.9 None 
+23320902 1196.8 (545, 2) tank 5.8 near 2.8 [2.8, 4.2, 5.8, 7.7, 8.9] interrupt Guardian Skull Bash 1.51 5.8 5.8 None 
+23320902 1233.3 (545, 3) tank 4.5 near 4.5 [4.5, 5.2, 5.2, 10.0, 15.1] interrupt Arcane Counterspell 2.15 15.1 5.7 None 
+23320902 1266.0 (545, 3) tank 2.4 near 2.4 [2.4, 6.1, 8.6, 11.2, 16.2] interrupt Arms Pummel 1.04 6.1 3.7 None 
+23351536 1174.1 (1615, 1) tank 4.5 near 1.4 [1.4, 4.5, 5.3, 6.1, 8.7] other   None None None None [('Guardian', 'Incapacitating Roar', 2.8), ('Arms', 'Storm Bolt', 3.1)]
+23351536 1177.5 (1615, 1) tank 11.0 near 11.0 [11.0, 11.0, 11.6, 12.4, 13.4] interrupt Guardian Skull Bash 1.27 11.0 9.8 None 
+23351536 1181.5 (1615, 2) tank 3.0 near 2.3 [2.3, 3.0, 3.1, 8.4, 9.6] interrupt Restoration Wind Shear 1.77 8.4 8.8 None 
+23351536 1349.7 (1615, 3) tank 50.3 near 50.3 [50.3, 59.7] completed   4.01 None None [0.9, 0.01, 0.37] 
+23351536 1382.5 (1615, 3) tank 3.2 near 3.2 [3.2, 8.5, 12.3, 13.8, 17.3] interrupt Guardian Skull Bash 2.41 3.2 4.9 None 
+24460440 1206.7 (867, 2) tank 3.7 near 1.3 [1.3, 3.7, 5.0, 5.9, 6.3] interrupt Brewmaster Spear Hand Strike 1.09 3.7 1.8 None 
+24460440 1229.8 (867, 2) tank 3.0 near 1.0 [1.0, 3.0, 4.6, 5.1, 6.6] interrupt Subtlety Kick 2.03 1.0 1.0 None 
+24460440 1198.6 (867, 3) tank 7.3 near 7.3 [7.3, 8.3, 9.0, 10.4, 13.3] interrupt pet:Ghaagrom Spell Lock 0.62 7.7 2.6 None 
+24460440 1221.7 (867, 3) tank 2.3 near 2.3 [2.3, 2.8, 5.5, 5.6, 6.1] interrupt pet:Ghaagrom Spell Lock 3.08 None None None 
+24460440 1279.6 (867, 4) tank 2.6 near 2.6 [2.6, 4.4, 10.5, 20.8, 27.1] interrupt Subtlety Kick 0.74 4.4 4.4 None 
+24460440 1302.7 (867, 4) tank 3.0 near 3.0 [3.0, 3.9, 8.6, 9.1, 25.9] interrupt Brewmaster Spear Hand Strike 1.0 3.0 5.1 None 
+24953478 1141.7 (233, 1) tank 4.1 near 2.3 [2.3, 4.1, 4.1, 5.4, 5.8] interrupt Arms Pummel 1.37 2.3 4.5 None 
+24953478 1145.4 (233, 2) tank 11.8 near 2.2 [2.2, 10.0, 10.7, 11.0, 11.8] interrupt Subtlety Kick 0.94 2.2 3.0 None 
+24953478 1174.5 (233, 2) tank 3.7 near 0.6 [0.6, 2.9, 3.2, 3.4, 3.7] died   None None None None []
+24953478 1217.0 (233, 3) tank 3.1 near 3.0 [3.0, 3.1, 4.2, 6.5, 28.9] interrupt Arms Pummel 1.27 3.0 2.4 None 
+27648502 1095.0 (293, 1) tank 2.9 near 2.9 [2.9, 3.8, 6.0, 6.1, 6.7] other   None None None None [('Arms', 'Bladestorm', 0.9), ('Arms', 'Storm Bolt', 2.0), ('Retribution', 'Blinding Light', 2.9)]
+27648502 1098.4 (293, 1) tank 7.0 near 4.4 [4.4, 7.0, 8.5, 8.7, 8.7] other   None None None None [('Subtlety', 'Kidney Shot', 3.0)]
+27648502 1109.3 (293, 1) tank 6.2 near 1.1 [1.1, 4.1, 5.6, 6.2, 10.7] interrupt Retribution Rebuke 1.06 4.1 3.1 None 
+27648502 1092.6 (293, 2) tank 2.3 near 1.9 [1.9, 2.3, 5.1, 6.8, 6.8] interrupt Arms Pummel 0.62 1.9 2.2 None 
+27648502 1119.2 (293, 2) tank 2.1 near 2.1 [2.1, 2.3, 7.6, 8.7, 12.5] other   None None None None [('Subtlety', 'Blind', 2.6)]
+27648502 1122.6 (293, 2) tank 4.0 near 3.3 [3.3, 4.0, 4.3, 11.4, 11.7] died   None None None None []
+27648502 1158.9 (293, 3) tank 35.7 near 28.9 [28.9, 30.5, 30.8, 32.1, 35.7] interrupt Subtlety Kick 3.21 30.8 1.9 None 
+27648502 1184.8 (293, 3) tank 2.6 near 2.6 [2.6, 3.3, 3.9, 4.2, 4.8] interrupt Arms Pummel 0.91 3.3 2.7 None 
+27648502 1224.9 (293, 4) tank 3.3 near 2.6 [2.6, 3.3, 6.0, 6.3, 6.6] interrupt Retribution Rebuke 1.0 6.3 3.0 None 
+27648502 1258.6 (293, 4) tank 4.4 near 2.2 [2.2, 2.2, 4.4, 6.1, 11.4] other   None None None None [('Retribution', 'Blinding Light', 3.5)]
+27648502 1266.2 (293, 4) tank 7.4 near 3.1 [3.1, 5.0, 7.3, 7.4, 15.2] died   None None None None [('Subtlety', 'Kidney Shot', 0.0), ('Arms', 'Bladestorm', 2.8), ('Arms', 'Storm Bolt', 4.0)]
+27648502 1267.2 (293, 4) tank 6.2 near 3.1 [3.1, 5.0, 6.1, 6.2, 12.9] interrupt Subtlety Kick 0.83 3.1 2.4 None 
+27648502 1228.5 (293, 5) tank 7.2 near 2.4 [2.4, 7.2, 8.3, 8.5, 8.9] other   None None None None [('Retribution', 'Hammer of Justice', 2.6), ('Subtlety', 'Kidney Shot', 2.9)]
+27648502 1237.1 (293, 5) tank 6.0 near 2.0 [2.0, 4.3, 6.0, 6.1, 6.2] interrupt Restoration Wind Shear 1.47 6.1 6.2 None 
+27648502 1262.6 (293, 5) tank 4.0 near 2.2 [2.2, 2.7, 4.0, 5.0, 7.1] interrupt Retribution Rebuke 3.37 5.0 2.2 None 
+27677950 1216.8 (544, 3) tank 3.7 near 3.2 [3.2, 3.7, 4.9, 8.1, 9.1] interrupt pet:Shaazhum Spell Lock 0.97 2.4 2.5 None 
+27677950 1209.9 (544, 4) tank 6.6 near 6.6 [6.6, 8.5, 9.5, 12.6, 13.7] interrupt Protection Avenger's Shield 0.52 6.6 5.2 None 
+27677950 1236.6 (544, 4) tank 4.8 near 4.6 [4.6, 4.8, 5.9, 9.3, 10.8] other   None None None None []
+27677950 1267.4 (544, 5) tank 3.4 near 3.4 [3.4, 5.5, 9.9, 10.1, 14.6] other   None None None None [('Protection', "Avenger's Shield", 0.5), ('Protection', "Avenger's Shield", 2.8)]
+27677950 1271.0 (544, 5) tank 2.4 near 2.4 [2.4, 6.8, 8.3, 9.8, 12.7] interrupt Restoration Wind Shear 1.57 12.7 10.0 None 
+27677950 1297.7 (544, 5) tank 3.0 near 3.0 [3.0, 7.0, 7.8, 11.6, 23.0] interrupt Protection Rebuke 1.06 3.0 3.6 None 

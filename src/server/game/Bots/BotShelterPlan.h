@@ -468,6 +468,10 @@ namespace BotShelterPlan
     /// Whether a member leaves the shelter it stands on for the tank's, \a apartYd between their centres (below 0: it stands on none):
     /// the healer and the members it keeps up are out of each other's reach for as long as the hazard runs when the two lie far apart.
     TC_GAME_API bool LeavesForTanks(float apartYd);
+    /// How long after the hazard began a member may come to the tank's shelter instead of one of its own out of heal reach: a member with this
+    /// much health bears a few seconds of the hazard, and alone nobody heals or dispels it until the hazard is over.
+    constexpr float JOIN_LATE_HEALTH_PCT = 80.0f;
+    constexpr uint32 JoinLateMs(float healthPct) { return healthPct >= JOIN_LATE_HEALTH_PCT ? 2500 : 1000; }
 
     /// One shelter as the tank and the healer see it: the walks of both to it and what sheltering there draws (`Draws`), the larger of the two.
     struct SharedOption

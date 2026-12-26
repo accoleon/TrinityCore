@@ -354,6 +354,37 @@ namespace BotPullApproach
     constexpr float TRAIL_PULL_YD = 12.0f;
     constexpr bool PullsTrailing(bool casts, float yd) { return casts && yd >= TRAIL_PULL_YD; }
 
+    /// A caster fighting the party as the tank's pull and its walk rank it: what its dearest cast costs (in a member's health,
+    /// `BotKickPlan::CastCost`) and how far off it stands.
+    struct FarCaster { float Cost = 0.0f; float Yd = 0.0f; };
+
+    /// Whether a cast of \a cost is one the party cannot let through (`BotKickPlan::GRAVE_COST`).
+    constexpr float FAR_GRAVE_COST = 0.8f;
+    constexpr bool GraveCaster(float cost) { return cost >= FAR_GRAVE_COST; }
+
+    /// Whether the tank's pull goes to \a a before \a b: the caster whose cast costs more (in whole grave casts), then the farther one.
+    constexpr bool PulledBefore(FarCaster const& a, FarCaster const& b)
+    {
+        int const costA = int(a.Cost / FAR_GRAVE_COST), costB = int(b.Cost / FAR_GRAVE_COST);
+        return costA != costB ? costA > costB : a.Yd > b.Yd;
+    }
+
+    /// Whether the tank walks its pack to \a a before \a b: to the caster of a grave cast first, then to the nearer one.
+    constexpr bool WalkedToBefore(FarCaster const& a, FarCaster const& b)
+    {
+        return GraveCaster(a.Cost) != GraveCaster(b.Cost) ? GraveCaster(a.Cost) : a.Yd < b.Yd;
+    }
+
+    /// How far the tank walks its pack to a caster that stands off: \a usualYd, to the caster of a grave cast its whole cast range. Left there
+    /// it goes on casting, out of every member's reach.
+    constexpr float FAR_CASTER_YD = 50.0f;
+    constexpr float CasterWalkYd(float cost, float usualYd) { return GraveCaster(cost) ? FAR_CASTER_YD : usualYd; }
+
+    /// Whether a caster stands off the stand of a gather: the tank holds the pack there (\a stand) and it stands still BRING_YD or more away. An
+    /// interrupt of any of its casts brings it in, so its kicker walks to it as to a grave cast.
+    constexpr float BRING_YD = 20.0f;
+    constexpr bool BroughtIn(bool stand, bool still, float tankYd) { return stand && still && tankYd >= BRING_YD && tankYd <= FAR_CASTER_YD; }
+
     /// How far from the creature it fetches to a fight the puller turns back, for the time the hazard leaves it: where its pull of \a rangeYd
     /// reaches the creature. Above SOONER_KEY_MAX the whole way is counted, and the pull waits for the next calm.
     constexpr float FetchReachYd(unsigned keyLevel, float rangeYd)

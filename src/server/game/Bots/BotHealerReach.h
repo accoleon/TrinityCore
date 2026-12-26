@@ -132,7 +132,7 @@ namespace BotHealerReach
             { return member.Dying && member.Sees && member.Yd <= healRange && member.HealthPct < STAND_UNTIL_PCT; }))
             return true;
         if (puller.Yd <= std::max(span, WAY_SPAN_YD) && std::any_of(members.begin(), members.end(), [&](Member const& member)
-            { return member.Dying && Counts(member) && (!member.Sees || member.Yd > KeepYd(healRange)); }))
+            { return member.Dying && Counts(member) && (!member.Sees || member.Yd > KeepYd(healRange) - (standing ? MARGIN_YD : 0.0f)); }))
             return true;
         if (puller.Yd > span)
             return false;
@@ -141,6 +141,43 @@ namespace BotHealerReach
             if (member.Sees && member.Yd <= healRange)
                 reached.push_back(member);
         return StandsToHeal(reached, healRange, standing);
+    }
+
+    /// How far off a dying member the healer goes back to on the way of a gather: the two walk toward each other.
+    constexpr float GO_SPAN_YD = 90.0f;
+    /// The index of the member a healer behind the \a puller of a gather goes to instead of standing or following: the nearest that dies of the auras
+    /// on it out of the healer's reach or sight. Nobody it reaches (\a members, itself among them) needs its heals, and the puller is well and stays in
+    /// reach. -1: none.
+    inline int32 GoesOnTheWay(std::vector<Member> const& members, Member const& puller, float healRange)
+    {
+        if (puller.HealthPct < STAND_UNTIL_PCT || puller.Yd > KeepYd(healRange) || !puller.Sees)
+            return -1;
+        int32 nearest = -1;
+        for (std::size_t i = 0; i < members.size(); ++i)
+        {
+            Member const& member = members[i];
+            if (member.Yd <= healRange && member.Sees)
+            {
+                if (member.HealthPct < STAND_BELOW_PCT)
+                    return -1;
+            }
+            else if (member.Dying && !member.Passing && member.Yd <= GO_SPAN_YD && (nearest < 0 || member.Yd < members[nearest].Yd))
+                nearest = int32(i);
+        }
+        return nearest;
+    }
+
+    /// A heal this near its end is finished in a hazard, for a member below this health, by a healer that stands above its own.
+    constexpr int32 FINISH_HEAL_MS = 1000;
+    constexpr float FINISH_HEAL_PCT = 60.0f;
+    constexpr float FINISH_OWN_PCT = 50.0f;
+    /// The step out of the hazard after the heal.
+    constexpr int32 FINISH_LEAVE_MS = 1000;
+    /// Whether the healer finishes its heal, \a leftMs before its end, before it leaves a hazard: \a strikeMs until that strikes (-1: it hurts for as
+    /// long as the healer stands in it).
+    constexpr bool FinishesHeal(int32 leftMs, float targetPct, float ownPct, int32 strikeMs)
+    {
+        return leftMs <= FINISH_HEAL_MS && targetPct < FINISH_HEAL_PCT && (strikeMs < 0 ? ownPct >= FINISH_OWN_PCT : strikeMs >= leftMs + FINISH_LEAVE_MS);
     }
 
     /// Whether the healer's fight is inside an area whose edge no cast crosses: \a inside of its \a others members stand in it.

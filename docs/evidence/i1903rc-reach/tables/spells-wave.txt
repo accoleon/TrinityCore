@@ -1,0 +1,18 @@
+member samples in combat {'rc': 26390, ('rc', 'far'): 586, 'tank': 6903, 'tank far': 130, 'dealer': 19487, 'dealer far': 456}
+rc beyond 40 yd: 2.22%
+who moved away from the tank, its order spells seconds  median s  under 60%  deaths
+healer none                               47    134      2         5       0
+member way                                 8    109     10         2       1
+member none                               17    102      3         2       0
+healer soak                               20     59      3         5       1
+member soak                               16     38      2         1       0
+healer way                                 5     34      3         0       0
+member shelter inside                      2     26     13         0       0
+member hazard                              8     22      2         1       0
+member kick                                2     22     11         0       0
+healer hazard                             10     21      1         0       0
+member shelter own                         1     14     14         1       0
+member ride                                2      5      2         0       0
+deaths
+   rc 1 23320902 154 8 71 member way 100.0 20.564947261956366
+   rc 12 23320902 430 4 71 healer soak 30.62322040193125 14.1405315066232

@@ -1834,6 +1834,16 @@ bool BotAI::UpdateCombatHazardAvoidance()
             else if (BotBoonOrders::HoldsBot(me))
                 why = "boon_use";
 
+            if (Unit const* const healed = why || slot != CURRENT_GENERIC_SPELL || !info->IsPositive() ? nullptr : spell->m_targets.GetUnitTarget())
+            {
+                int64 const strikesAtMs = std::max({ threat->StrikesAtMs, threat->CastEndsAtMs, threat->LandsAtMs });
+                // An arc, a line and a moving effect strike at a time of their own that nothing here knows.
+                int32 const strikeMs = strikesAtMs ? int32(std::max<int64>(strikesAtMs - int64(GameTime::GetGameTimeMS()), 0))
+                    : threat->Frontal || threat->Moving || threat->ReachEntry ? 0 : -1;
+                if (healed->IsAlive() && healed->IsPlayer() && BotHealerReach::FinishesHeal(left, healed->GetHealthPct(), me->GetHealthPct(), strikeMs))
+                    why = "heal";
+            }
+
             if (Unit* const sourceUnit = threat->Source->ToUnit())
             {
                 bool const targeted = spell->m_targets.GetUnitTargetGUID() == sourceUnit->GetGUID()

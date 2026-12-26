@@ -142,6 +142,9 @@ namespace BotSteer
     /// Drop the bot's steering state (target, leg, blocked back-off): its next MoveTo plans afresh. A walk that something
     /// else ended (a carried ride) must not be taken for the one still running toward the same target.
     TC_GAME_API void Forget(ObjectGuid guid);
+    /// Ends \a bot's walk that was launched at less than half its present speed: a launched leg keeps the pace it began with, so one begun
+    /// under a slow crawls on after it. Whoever ordered the walk orders it again. False: it walks at its speed, or not at all.
+    TC_GAME_API bool EndSlowedLeg(Player* bot);
     /// Ends \a bot's walk, chase or follow where it stands. `MotionMaster::MoveIdle` leaves the running generator in place: a chase
     /// goes on with its target's next step, and a move that has not begun yet begins after the stop. A jump and a push go on.
     TC_GAME_API void Halt(Player* bot);

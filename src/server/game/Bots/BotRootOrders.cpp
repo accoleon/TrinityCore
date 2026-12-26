@@ -24,6 +24,7 @@
 #include "BotMgr.h"
 #include "BotPullApproachOrders.h"
 #include "BotRotationMgr.h"
+#include "BotSteer.h"
 #include "BotRotationMgrInternal.h"
 #include "CellImpl.h"
 #include "Creature.h"
@@ -151,7 +152,7 @@ namespace
     }
 
     /// A row as slows take a member below `HELD_SPEED_RATE`, with every slow on it, and one as it is over it again.
-    void NoteSlowed(BotRootOrders::State& state, Player const* member, uint32 now)
+    void NoteSlowed(BotRootOrders::State& state, Player* member, uint32 now)
     {
         int32 leftMs = 0;
         std::string names;
@@ -161,7 +162,7 @@ namespace
             return;
         SlowsOf(member, leftMs, &names);
         BotEvent("Group", "controller", "run_slowed").Bot(member).By("framework").Str("what", slow ? "begin" : "end").Real("rate", member->GetSpeedRate(MOVE_RUN))
-            .Str("slows", names).Int("left_ms", leftMs).UInt("lasted_ms", slow ? 0 : getMSTimeDiff(known->second, now)).Emit();
+            .Str("slows", names).Int("left_ms", leftMs).UInt("lasted_ms", slow ? 0 : getMSTimeDiff(known->second, now)).Bool("leg_ended", !slow && BotSteer::EndSlowedLeg(member)).Emit();
         if (slow)
             state.SlowSinceMs.emplace(member->GetGUID(), now);
         else
@@ -237,7 +238,7 @@ void BotRootOrders::Plan(BotInstanceController& controller, Map* map)
             continue;
         std::vector<Player*> const members = LivingMembers(group, map);
         Party& party = state.Parties[groupGuid];
-        for (Player const* const member : members)
+        for (Player* const member : members)
             NoteSlowed(state, member, now);
         if (std::none_of(members.begin(), members.end(), Kept))
         {

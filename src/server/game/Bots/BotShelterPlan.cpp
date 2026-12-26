@@ -124,8 +124,11 @@ namespace
         return false;
     }
 
-    /// Whether only running casts that end in an area cover shelter \a index, and the member that lets them land outside stands in it
-    /// before the instance hazard begins, or no later than in shelter \a other, \a otherYd away. A little later still counts where the other one lies
+    /// When \a shape is over: a cast that ends in an area, or an area a member carries; below 0: it stays.
+    float OverInSec(EscapeShape const& shape) { return shape.StrikesInSec >= 0.0f ? shape.StrikesInSec : shape.PassesInSec; }
+
+    /// Whether only running casts that end in an area and areas other members carry cover shelter \a index, and the member that lets them pass
+    /// outside stands in it before the instance hazard begins, or no later than in shelter \a other, \a otherYd away. A little later still counts where the other one lies
     /// out of heal reach (`LeavesForTanks`): a few seconds of the hazard cost less than the whole of it apart.
     bool StrikePasses(View const& view, int32 index, Point prefer, std::vector<EscapeShape> const& idle, int32 other, float otherYd)
     {
@@ -133,8 +136,8 @@ namespace
         float strikeSec = -1.0f;
         std::erase_if(after.Shapes, [&strikeSec](EscapeShape const& shape)
         {
-            strikeSec = std::max(strikeSec, shape.StrikesInSec);
-            return shape.StrikesInSec >= 0.0f;
+            strikeSec = std::max(strikeSec, OverInSec(shape));
+            return OverInSec(shape) >= 0.0f;
         });
         Goal back;
         if (strikeSec < 0.0f || !GoalIn(after, index, prefer, std::numeric_limits<float>::max(), idle, back))
@@ -143,7 +146,7 @@ namespace
         // The way back starts at the strike's edge, not where the member stands inside it.
         float backYd = back.PathYd;
         for (EscapeShape const& shape : view.Shapes)
-            if (shape.StrikesInSec >= 0.0f && !shape.Frontal)
+            if (OverInSec(shape) >= 0.0f && !shape.Frontal)
                 backYd = std::max(backYd, shape.Radius - Dist(back.Spot, { shape.X, shape.Y }));
         float const lateSec = LeavesForTanks(Dist({ view.Shelters[index].X, view.Shelters[index].Y }, { view.Shelters[other].X, view.Shelters[other].Y }))
             ? float(GATHER_LATE_MS) / 1000.0f : 0.0f;
@@ -334,7 +337,10 @@ namespace BotShelterPlan
 
     bool Keep(View const& view, Goal& goal)
     {
-        std::vector<EscapeShape> const shapes = ShapesFor(view, goal.Index);
+        std::vector<EscapeShape> shapes = ShapesFor(view, goal.Index);
+        // An area a member carries is over before one still on its way comes to it.
+        std::erase_if(shapes, [&view](EscapeShape const& shape)
+            { return shape.PassesInSec >= 0.0f && Dist(view.Bot, { shape.X, shape.Y }) - shape.Radius >= shape.PassesInSec * std::max(view.SpeedYd, 1.0f); });
         if (shapes.empty())
         {
             goal.HasLeg = false;

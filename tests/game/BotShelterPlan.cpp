@@ -239,6 +239,56 @@ TEST_CASE("BotShelterPlan: a strike that lands in time keeps the member at its s
     REQUIRE(Choose(view, 0, { 0.0f, 0.0f }).Index == 1);
 }
 
+TEST_CASE("BotShelterPlan: an area a member carries keeps the member at its shelter", "[bots][shelter]")
+{
+    EscapeShape carried = Ground(0.0f, 0.0f, 6.0f);
+    carried.PassesInSec = 2.0f;
+    View view = At({ 2.0f, 0.0f }, { Shelter(0.0f, 0.0f, 5.0f, 5.0f, 3), Shelter(62.0f, 0.0f, 5.0f, 5.0f, 4) }, { carried });
+    view.ReachYd = 100.0f;
+    // The hazard is near, or on: the walk to the other shelter lies in it for longer than the area lasts.
+    view.HazardInSec = 2.2f;
+    CHECK(Choose(view, 0, { 0.0f, 0.0f }).Index == -1);
+    view.HazardInSec = 0.0f;
+    CHECK(Choose(view, 0, { 0.0f, 0.0f }).Index == -1);
+    // A part of the shelter the area leaves free comes first.
+    view.Shelters[0] = Shelter(8.0f, 0.0f, 14.0f, 14.0f, 3);
+    CHECK(Choose(view, 0, { 8.0f, 0.0f }).Index == 0);
+    // An area nobody ends is left for another shelter reached sooner.
+    view.Shelters[0] = Shelter(0.0f, 0.0f, 5.0f, 5.0f, 3);
+    view.Shapes[0].PassesInSec = 12.0f;
+    CHECK(Choose(view, 0, { 0.0f, 0.0f }).Index == 1);
+    // Ground that stays covers it for good.
+    view.Shapes[0].PassesInSec = -1.0f;
+    CHECK(Choose(view, 0, { 0.0f, 0.0f }).Index == 1);
+}
+
+TEST_CASE("BotShelterPlan: a walk to a shelter goes on toward an area that is over before it comes there", "[bots][shelter]")
+{
+    EscapeShape carried = Ground(0.0f, 0.0f, 6.0f);
+    carried.PassesInSec = 2.0f;
+    View view = At({ 30.0f, 0.0f }, { Shelter(0.0f, 0.0f, 5.0f, 5.0f, 3) }, { carried });
+    Goal goal;
+    goal.Index = 0;
+    goal.Spot = { 0.0f, 0.0f };
+    CHECK(Keep(view, goal));
+    view.Bot = { 12.0f, 0.0f };
+    CHECK_FALSE(Keep(view, goal));
+    view.Bot = { 30.0f, 0.0f };
+    view.Shapes[0].PassesInSec = -1.0f;
+    CHECK_FALSE(Keep(view, goal));
+}
+
+TEST_CASE("BotHazard: how long an area a member carries lasts", "[bots][hazard]")
+{
+    CHECK(BotHazard::CarriedPassMs(0, 10000) == BotHazard::CARRIED_PASS_MS);
+    CHECK(BotHazard::CarriedPassMs(1900, 8100) == BotHazard::CARRIED_PASS_MS);
+    // Nobody has ended it: it runs to its end.
+    CHECK(BotHazard::CarriedPassMs(2000, 8000) == 8000);
+    CHECK(BotHazard::CarriedPassMs(500, 700) == 700);
+    CHECK(BotHazard::CarriedPassMs(0, -1) == BotHazard::CARRIED_PASS_MS);
+    CHECK(BotHazard::CarriedPassMs(5000, -1) == -1);
+}
+
 TEST_CASE("BotShelterPlan: a shelter that draws an idle creature comes after one that draws none", "[bots][shelter]")
 {
     std::vector<BotShelterEllipse> const shelters{ Shelter(0, 0, 5, 5, 1), Shelter(-50, 0, 5, 5, 2) };
@@ -663,6 +713,12 @@ TEST_CASE("BotShelterPlan: a member leaves its shelter for the tank's only when 
     REQUIRE_FALSE(LeavesForTanks(12.0f));       // two parts of one shelter, or neighbours
     REQUIRE_FALSE(LeavesForTanks(HEAL_APART_YD));
     REQUIRE(LeavesForTanks(66.0f));
+}
+
+TEST_CASE("BotShelterPlan: a healthy member comes a little late to the tank's shelter", "[bots][shelter]")
+{
+    CHECK(BotShelterPlan::JoinLateMs(80.0f) == 2500);
+    CHECK(BotShelterPlan::JoinLateMs(79.0f) == 1000);
 }
 
 TEST_CASE("BotShelterPlan: a pack beyond the hazard's reach asks for the walk out of it only", "[bots][shelter]")
