@@ -29,6 +29,7 @@
 #include <memory>
 #include <mutex>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <vector>
 
@@ -73,6 +74,9 @@ public:
 
     enum class Shape : uint8 { Single, MultiHit, Periodic, Area };
     static char const* ShapeName(Shape shape);
+
+    /// The source of the strikes a creature makes on the whole party for as long as it lives.
+    static constexpr char const* BURN_SOURCE = "burn";
 
     /// One entry's damage on one member.
     struct Target
@@ -123,7 +127,7 @@ public:
         std::string CasterName;
         uint32 SpellId = 0;             // 0 = a melee swing stream
         std::string SpellName;
-        char const* Source = "";        // cast_bar | update_ic | health_pct | boss_event | melee
+        char const* Source = "";        // cast_bar | update_ic | health_pct | boss_event | carried | burn | melee
         uint32 EventId = 0;
         int32 TargetKind = 4;           // PredictTarget
         float MaxDist = 0.0f;
@@ -145,14 +149,15 @@ public:
         uint8 KickRank = 0;             // the kick danger rank (1 deadly .. 5 the rest) of an interruptible entry, 0 = not ranked
         std::string KickReason;         // why that rank
         uint32 PeriodMs = 0;            // a periodic effect's tick period
-        uint32 IntervalMs = 0;          // a melee stream: the time between two swings
-        uint32 EndMs = UINT32_MAX;      // a melee stream: when its creature is projected dead, ms from the build
+        uint32 IntervalMs = 0;          // a melee stream, a creature that burns the party: the time between two strikes
+        uint32 EndMs = UINT32_MAX;      // ... when its creature is projected dead, ms from the build
         uint32 SchoolMask = 127;        // the schools of its hits (a periodic trigger's: the triggered hit's)
         bool Pierces = false;           // its hits ignore immunities (SPELL_ATTR0_NO_IMMUNITIES)
         bool AreaHit = false;           // its hits are lowered by area damage avoidance (Feint); a leech cast at each member is not
         ObjectGuid Bearer;              // a circle a member carries: who
         std::vector<Target> Targets;
 
+        bool Burns() const { return std::string_view(Source) == BURN_SOURCE; }
         /// Of \a windowMs from \a ageMs after the build on, the part before a melee stream's creature is dead.
         uint32 SwingWindowMs(uint32 ageMs, uint32 windowMs) const { return EndMs == UINT32_MAX ? windowMs : std::min(windowMs, EndMs > ageMs ? EndMs - ageMs : 0u); }
     };

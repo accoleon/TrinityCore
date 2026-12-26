@@ -1017,6 +1017,7 @@ namespace BotHazard
         int32 RemainingMs = 0;
         uint32 PeriodMs = 0;            // `CarriedAurasOf`: the aura lands its area at each of its ticks (0: as it ends)
         uint32 NextMs = 0;              // ... the first of them
+        bool Marked = false;            // a cast_members row: the cast's script has marked this member
     };
 
     /// The part a member has in a cast_members cast.

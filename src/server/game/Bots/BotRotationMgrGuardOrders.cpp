@@ -838,11 +838,12 @@ void BotRotationMgr::PlanBlowOrders(BotInstanceController& controller, Map* map)
                 continue;
             float const health = float(player->GetHealth());
             auto const strikesIn = [&](BotTimeline::PathEvent const& event) { return event.Kind == 0 && event.Ms > ageMs && Certain(*list, event); };
-            // The first known blow on the member: a cast the server has announced, certain to strike it.
+            // The first known blow on the member: a cast the server has announced, a circle it carries, a strike of a creature that burns the party.
             BotTimeline::Entry const* blow = nullptr;
             BotTimeline::Target const* on = nullptr;
             for (BotTimeline::Entry const& entry : list->Entries)
-                if (std::string_view const source = entry.Source; entry.SpellId && entry.Chance >= 100 && (source == "cast_bar" || source == "boss_event"))
+                if (std::string_view const source = entry.Source; entry.SpellId && entry.Chance >= 100 && (source == "cast_bar" || source == "boss_event"
+                    || entry.Burns() || entry.Bearer == member.Guid))
                     for (BotTimeline::Target const& target : entry.Targets)
                         if (target.Member == member.Guid && target.SplitOver <= 1 && target.ImpactMs > ageMs && !target.OnAura
                             && target.HitAt(0) * 100.0f >= BLOW.MinPct * float(member.MaxHealth) && (!on || target.ImpactMs < on->ImpactMs))

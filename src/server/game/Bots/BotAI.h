@@ -173,6 +173,20 @@ public:
     /// The damage a second \a creature, one the guide has killed first, deals to the members beside the tank together, wherever they stand
     /// (`BotGatherCapacity::TankIncoming`); 0: none is known, or its harm is a cast that lowers maximum health.
     static double BurnsParty(Creature const* creature);
+    /// The strike such a creature makes on every member each `PeriodMs`, the next in `NextMs`, by its own periodic aura: the damage on a member beside
+    /// the tank and on the tank. None: it strikes by no such aura.
+    struct BurnStrike
+    {
+        SpellInfo const* Aura = nullptr;
+        uint32 PeriodMs = 0;
+        uint32 NextMs = 0;
+        float OnOthers = 0.0f;
+        float OnTank = 0.0f;
+    };
+    static std::optional<BurnStrike> BurnStrikeOf(Creature const* creature);
+    /// When \a creature is dead, ms from now: at the rate it loses health, else by the damage of \a members whose accepted order names it (their
+    /// way to it included); UINT32_MAX: not known.
+    static uint32 BurnerDiesInMs(Creature const* creature, std::vector<Player*> const& members);
     /// The living creatures within \a rangeYd that fight \a player and burn the party (`BurnsParty`).
     static std::vector<Creature*> BurnersOf(Player const* player, float rangeYd);
     /// Whether this bot, ordered on a creature that burns the party and striking it, goes on instead of healing itself for \a healPct of its
@@ -2421,6 +2435,7 @@ private:
     float _blockMoveY = 0.0f;        // the spot was chosen with the members kept out of the area's radius only
     float _carriedX = 0.0f;
     float _carriedY = 0.0f;
+    float _carriedZ = 0.0f;          // the height the spot was chosen at
     /// Start of the current death/ghost recovery, 0 when alive.
     uint32 _corpseRecoveryStartMs = 0;
     /// The graveyard the current graveyard revive teleports the dead bot to; the revive waits for the landing.

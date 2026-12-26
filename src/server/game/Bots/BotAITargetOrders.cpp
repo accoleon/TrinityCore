@@ -21,6 +21,8 @@
 #include "BotFloor.h"
 #include "BotGateOrders.h"
 #include "BotHazardMgr.h"
+#include "BotHealPredict.h"
+#include "BotHealProjectMath.h"
 #include "BotHoldOrders.h"
 #include "BotPassageOrders.h"
 #include "BotPullApproachOrders.h"
@@ -2073,13 +2075,73 @@ bool BotAI::AreaReaches(uint32 summoned)
     return !immunities || !immunities->Other.HasFlag(SpellOtherImmunity::AoETarget);
 }
 
+namespace
+{
+    // The damage a second of a creature on the members beside the tank is that of a party's four together.
+    constexpr uint32 MEMBERS_BESIDE_TANK = 4;
+    // A member ordered on a creature turns and strikes it for the first time after this.
+    constexpr uint32 ORDERED_STRIKE_MS = 1000;
+
+    /// The damage a second on the tank and on the members beside it together of a creature that burns the party.
+    std::pair<double, double> BurnRates(Creature const* creature)
+    {
+        ChallengeModeRun const* const challenge = RunningKeystone(creature->GetMap());
+        double tankPerSec = 0.0, othersPerSec = 0.0;
+        if (!BotGatherCapacity::TankIncoming(creature->GetEntry(), std::max<uint32>(challenge ? challenge->GetLevel() : 2, 2), tankPerSec, &othersPerSec))
+            return { 0.0, 0.0 };
+        return { tankPerSec, othersPerSec };
+    }
+}
+
 double BotAI::BurnsParty(Creature const* creature)
 {
     if (!BotInstanceController::IsKillFirst(creature->GetMapId(), creature->GetEntry()) || MaxHealthCastYd(creature) > 0.0f)
         return 0.0;
-    ChallengeModeRun const* const challenge = RunningKeystone(creature->GetMap());
-    double tankPerSec = 0.0, othersPerSec = 0.0;
-    return BotGatherCapacity::TankIncoming(creature->GetEntry(), std::max<uint32>(challenge ? challenge->GetLevel() : 2, 2), tankPerSec, &othersPerSec) ? othersPerSec : 0.0;
+    return BurnRates(creature).second;
+}
+
+std::optional<BotAI::BurnStrike> BotAI::BurnStrikeOf(Creature const* creature)
+{
+    if (BurnsParty(creature) <= 0.0)
+        return std::nullopt;
+    for (AuraEffect const* const effect : creature->GetAuraEffectsByType(SPELL_AURA_PERIODIC_TRIGGER_SPELL))
+        if (effect->GetCasterGUID() == creature->GetGUID() && effect->GetPeriod() > 0)
+        {
+            auto const [tankPerSec, othersPerSec] = BurnRates(creature);
+            float const periodSec = float(effect->GetPeriod()) / 1000.0f;
+            BurnStrike strike;
+            strike.Aura = effect->GetSpellInfo();
+            strike.PeriodMs = uint32(effect->GetPeriod());
+            strike.NextMs = uint32(std::max(1, effect->GetPeriod() - effect->GetPeriodicTimer()));
+            strike.OnOthers = float(othersPerSec) * periodSec / float(MEMBERS_BESIDE_TANK);
+            strike.OnTank = float(tankPerSec) * periodSec;
+            return strike;
+        }
+    return std::nullopt;
+}
+
+uint32 BotAI::BurnerDiesInMs(Creature const* creature, std::vector<Player*> const& members)
+{
+    BotHealPredict::Window const window = sBotHealPredict->Read(creature->GetGUID());
+    uint32 const measuredMs = BotHealProjectMath::LifetimeMs(float(creature->GetHealth()), float(window.Damage - std::min(window.Damage, window.FirstDamage)), window.CoveredMs);
+    if (measuredMs != UINT32_MAX)
+        return measuredMs;
+    float perSec = 0.0f;
+    uint32 startMs = UINT32_MAX;
+    for (Player* const member : members)
+    {
+        BotAI const* const ai = dynamic_cast<BotAI const*>(member->GetAI());
+        if (!ai || ai->OrderedWeakener() != creature)
+            continue;
+        float const rate = ai->FightDamageRate();
+        if (rate <= 0.0f)
+            continue;
+        perSec += rate;
+        float const walkYd = std::max(0.0f, member->GetDistance(creature) - (ResolveCombatPosture(member) == CombatPosture::Melee ? 0.0f : ai->PostureReach(member, ResolveCombatPosture(member))));
+        uint32 const walkMs = uint32(walkYd / std::max(1.0f, member->GetSpeed(MOVE_RUN)) * 1000.0f);
+        startMs = std::min(startMs, member->GetVictim() == creature && !walkMs ? 0 : walkMs + ORDERED_STRIKE_MS);
+    }
+    return BotHealProjectMath::OrderedDeathMs(float(creature->GetHealth()), perSec, startMs);
 }
 
 bool BotAI::IsEarlySummoner(Unit const* creature) const
@@ -2131,17 +2193,14 @@ bool BotAI::StrikesBurnerOn(float healPct) const
     if (!ordered || ordered != me->GetVictim() || BurnsParty(ordered) <= 0.0
         || !(ResolveCombatPosture(me) == CombatPosture::Melee ? me->IsWithinMeleeRange(ordered) : me->IsWithinLOSInMap(ordered)))
         return false;
-    // The next strike of every such creature: the period and the time left of the aura it strikes by.
     double strike = 0.0;
     float strikeSec = std::numeric_limits<float>::max();
     for (Creature const* const burner : BurnersOf(me, SIZE_OF_GRIDS))
-        for (AuraEffect const* const effect : burner->GetAuraEffectsByType(SPELL_AURA_PERIODIC_TRIGGER_SPELL))
-            if (effect->GetCasterGUID() == burner->GetGUID() && effect->GetPeriod() > 0)
-            {
-                strike += BurnsParty(burner) * double(effect->GetPeriod()) / 1000.0;
-                strikeSec = std::min(strikeSec, float(effect->GetPeriodicTimer()) / 1000.0f);
-                break;
-            }
+        if (std::optional<BurnStrike> const next = BurnStrikeOf(burner))
+        {
+            strike += double(next->OnOthers) * MEMBERS_BESIDE_TANK;
+            strikeSec = std::min(strikeSec, float(next->NextMs) / 1000.0f);
+        }
     double othersHealth = 0.0;
     if (Group const* const group = me->GetGroup())
         for (GroupReference const& reference : group->GetMembers())

@@ -57,7 +57,7 @@ namespace BotDefensiveOrders
         std::optional<Position> KeptAt;  // ... and the place
         uint32 KeptWaitMs = 0;          // the last report that the health is not taken back yet
         BotDefensiveValue::Outlook Near;    // what the last plan expects at the member (nothing: no fight)
-        std::map<ObjectGuid, uint32> Circles;   // bot-state: owner MemberState - by bearer, the latest landing reported
+        std::map<ObjectGuid, uint32> Circles;   // bot-state: owner MemberState - by bearer or burning creature, the latest landing reported
     };
 
     struct State

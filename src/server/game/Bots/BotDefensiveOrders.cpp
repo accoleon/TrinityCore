@@ -192,10 +192,18 @@ namespace
         }
         for (BotTimeline::Entry const& entry : list.Entries)
         {
-            if (entry.SpellId || !entry.IntervalMs)
+            if (!entry.IntervalMs)
                 continue;
             for (BotTimeline::Target const& target : entry.Targets)
             {
+                // A creature that burns the party strikes on past the horizon while it lives.
+                if (entry.SpellId)
+                {
+                    if (target.Member == member.Guid && target.HitUnreduced > 0.0f && entry.EndMs > sBotTimeline->HorizonMs())
+                        out.Streams.push_back({ 0, target.HitUnreduced * pct * target.Taken.At(sBotTimeline->HorizonMs()) * 1000.0f / float(entry.IntervalMs), entry.SchoolMask, false,
+                            entry.AreaHit, entry.EndMs == UINT32_MAX ? UINT32_MAX : entry.EndMs - std::min(entry.EndMs, ageMs) });
+                    continue;
+                }
                 if (target.Member != member.Guid || target.HitUnreduced <= 0.0f)
                     continue;
                 float const swing = target.HitUnreduced * pct;
@@ -214,13 +222,16 @@ namespace
         return out;
     }
 
-    /// Reports what \a player is expected to take, by parts, once in `FORECAST_REPORT_MS`, and each circle a member carries that is about to land on it.
+    /// Reports what \a player is expected to take, by parts, once in `FORECAST_REPORT_MS`, and each circle a member carries and
+    /// each strike of a creature that burns the party that is about to land on it.
     void ReportForecast(Player const* player, BotTimeline::List const& list, Value::Outlook const& all, Value::Outlook const& standing,
         BotDefensiveOrders::MemberState& state, uint32 nowMs)
     {
         for (BotTimeline::Entry const& entry : list.Entries)
         {
-            if (entry.Bearer.IsEmpty())
+            bool const burns = entry.Burns();
+            ObjectGuid const from = burns ? entry.Caster : entry.Bearer;
+            if (from.IsEmpty())
                 continue;
             auto const target = std::find_if(entry.Targets.begin(), entry.Targets.end(), [&](BotTimeline::Target const& one) { return one.Member == player->GetGUID(); });
             uint32 const landsMs = list.BuiltMs + entry.LandMs;
@@ -228,12 +239,12 @@ namespace
             constexpr int64 SAME_LANDING_MS = 900;
             if (target == entry.Targets.end() || landsMs <= nowMs)
                 continue;
-            auto const seen = state.Circles.find(entry.Bearer);
+            auto const seen = state.Circles.find(from);
             if (seen != state.Circles.end() && BotOrder::Diff(landsMs, seen->second) < SAME_LANDING_MS)
                 continue;
-            state.Circles[entry.Bearer] = landsMs;
-            BotEvent("Group", "controller", "carried_ahead").Bot(player).By("framework").UInt("spell", entry.SpellId).UInt("bearer", uint32(entry.Bearer.GetCounter()))
-                .UInt("lands_in_ms", landsMs - nowMs).Real("ahead_pct", target->Total * 100.0f / float(std::max<uint64>(1, player->GetMaxHealth()))).Str("source", entry.Source).Emit();
+            state.Circles[from] = landsMs;
+            BotEvent("Group", "controller", burns ? "burn_ahead" : "carried_ahead").Bot(player).By("framework").UInt("spell", entry.SpellId).UInt("bearer", uint32(from.GetCounter()))
+                .UInt("lands_in_ms", landsMs - nowMs).Real("ahead_pct", (burns ? target->HitDamage : target->Total) * 100.0f / float(std::max<uint64>(1, player->GetMaxHealth()))).Str("source", entry.Source).Emit();
         }
         if (nowMs - state.ForecastMs < FORECAST_REPORT_MS)
             return;

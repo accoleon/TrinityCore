@@ -1210,7 +1210,7 @@ float BotRotationMgr::SureCastPct(Unit* member, uint32 horizonMs) const
     float total = 0.0f;
     for (BotTimeline::Entry const& entry : list->Entries)
     {
-        if (!entry.SpellId || !entry.Boss || entry.Interruptible || entry.Chance < 100 || (!predict && !IsCastBarSource(entry)))
+        if (!entry.SpellId || (!entry.Boss && !entry.Burns()) || entry.Interruptible || entry.Chance < 100 || (!predict && !IsCastBarSource(entry)))
             continue;
         for (BotTimeline::Target const& target : entry.Targets)
         {

@@ -964,6 +964,7 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
                 _carriedHasSpot = true;
                 _carriedX = held->first;
                 _carriedY = held->second;
+                _carriedZ = me->GetPositionZ();
                 return MoveToCarriedSpot();
             }
             _carriedHasSpot = false;
@@ -974,6 +975,7 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
         _carriedHasSpot = true;
         _carriedX = x;
         _carriedY = y;
+        _carriedZ = z;
         BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "carried").UInt("spell_id", carried.Row->TriggerSpellId)
             .Str("spell", BotHazard::GetSpellName(carried.Row->TriggerSpellId)).UInt("area_spell_id", carried.Row->AreaSpellId)
             .Real("radius", carried.Radius).UInt("remaining_ms", uint32(std::max(carried.RemainingMs, 0))).Str("chosen", chosen).Str("own_why", ownWhy)
@@ -1020,6 +1022,7 @@ Optional<bool> BotAI::ExecuteCarriedPlace(BotHazard::CarriedArea const& carried,
     _carriedLeastBad = false;
     _carriedX = place.X;
     _carriedY = place.Y;
+    _carriedZ = me->GetPositionZ();
     if (_placeOrderId != place.Order)
     {
         _placeOrderId = place.Order;
@@ -1082,7 +1085,8 @@ bool BotAI::MoveToCarriedSpot()
     constexpr float CARRIED_SPOT_ARRIVED_YD = 0.5f;   // under the chooser's shortest step
     constexpr int32 CARRIED_CAST_GRACE_MS = 500;
 
-    float z = me->GetPositionZ();
+    // From below the spot the search for its floor ends under the room, and the walk leads away from it.
+    float z = std::max(me->GetPositionZ(), _carriedZ);
     me->UpdateAllowedPositionZ(_carriedX, _carriedY, z);
     bool const arrived = BotTravelMgr::InReach(me, _carriedX, _carriedY, z, CARRIED_SPOT_ARRIVED_YD);
     _carriedMoving = !arrived;
@@ -1217,6 +1221,7 @@ Optional<bool> BotAI::ExecuteCarriedOrder(BotHazard::CarriedArea const& carried)
     _carriedHasSpot = true;
     _carriedX = mine->Position.X;
     _carriedY = mine->Position.Y;
+    _carriedZ = me->GetPositionZ();
     if (_carriedOrderId != mine->Id)
     {
         _carriedOrderId = mine->Id;

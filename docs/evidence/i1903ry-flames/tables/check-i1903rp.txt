@@ -1,0 +1,32 @@
+  1 log-24953478 +21: 125 s, lost, 13 deaths, strikes of 20 percent ahead 0 of 107, group cooldowns [('warrior arms', 'Rallying Cry', 1)]
+  2 log-24953478 +21: 106 s, lost, 31 deaths, strikes of 20 percent ahead 0 of 90, group cooldowns [('paladin holy', 'Aura Mastery', 1)]
+  3 log-24953478 +21: 97 s, won, 0 deaths, strikes of 20 percent ahead 0 of 44, group cooldowns []
+  4 log-24953478 +21: 89 s, won, 0 deaths, strikes of 20 percent ahead 0 of 46, group cooldowns []
+  5 log-24953478 +21: 90 s, won, 0 deaths, strikes of 20 percent ahead 0 of 54, group cooldowns []
+  6 log-24953478 +21: 96 s, won, 0 deaths, strikes of 20 percent ahead 0 of 43, group cooldowns []
+  7 log-23320902 +21: 97 s, won, 0 deaths, strikes of 20 percent ahead 0 of 43, group cooldowns [('priest holy', 'Divine Hymn', 1), ('warrior arms', 'Rallying Cry', 1)]
+  8 log-23320902 +21: 93 s, won, 2 deaths, strikes of 20 percent ahead 0 of 44, group cooldowns [('priest holy', 'Divine Hymn', 1), ('warrior arms', 'Rallying Cry', 1)]
+  9 log-24460440 +21: 155 s, won, 3 deaths, strikes of 20 percent ahead 0 of 70, group cooldowns [('paladin holy', 'Aura Mastery', 1)]
+ 10 log-24460440 +21: 109 s, won, 0 deaths, strikes of 20 percent ahead 0 of 52, group cooldowns []
+ 11 blood +21: 71 s, won, 0 deaths, strikes of 20 percent ahead 0 of 26, group cooldowns []
+ 12 blood +21: 137 s, won, 1 deaths, strikes of 20 percent ahead 0 of 55, group cooldowns [('paladin holy', 'Aura Mastery', 1), ('warrior arms', 'Rallying Cry', 1)]
+
+first tries won 10, without a death 7; ahead 0 of 674 = 0.00 {'Earthquake landing': '0 of 154', 'Volatile Flames': '0 of 515', 'Earthquake patch': '0 of 5'}
+
+presses a 100 s of her fight, wave / logs
+  druid guardian: all 2.14 / 0.82 = 2.63; Barkskin 1.64/0.82, Survival Instincts 0.50/0.00
+  paladin holy: all 3.45 / 2.23 = 1.55; Aura Mastery 0.28/1.11, Blessing of Sacrifice 0.74/0.00, Divine Protection 2.14/0.56, Divine Shield 0.19/0.00, Lay on Hands 0.09/0.56
+  warrior arms: all 1.40 / 1.15 = 1.22; Die by the Sword 1.00/0.92, Rallying Cry 0.40/0.23
+  shaman enhancement: all 1.16 / 1.22 = 0.95; Astral Shift 1.16/1.22
+  rogue subtlety: all 9.02 / 5.83 = 1.55; Cloak of Shadows 0.47/0.58, Crimson Vial 2.37/0.87, Evasion 0.87/0.00, Feint 5.30/4.37
+  priest holy: all 6.84 / 2.45 = 2.79; Desperate Prayer 1.58/0.00, Divine Hymn 1.05/0.00, Fade 3.16/2.45, Guardian Spirit 1.05/0.00
+  mage arcane: all 5.29 / 2.68 = 1.97; Mirror Image 1.54/0.38, Prismatic Barrier 3.75/2.30
+  monk brewmaster: all 0.00 / 0.35 = 0.00; Fortifying Brew 0.00/0.35
+  warlock demonology: all 0.76 / 0.57 = 1.33; Unresolving Resolve 0.76/0.57
+  deathknight blood: all 0.48 / 0.00; Anti-Magic Shell 0.48/0.00
+  shaman elemental: all 1.44 / 0.00; Astral Shift 1.44/0.00
+
+damage before reductions, percent of maximum health a member and strike, median wave / logs
+  Volatile Flames: 21.7 / 28.7 = 0.76 (1407, 375)
+  Earthquake landing: 54.7 / 68.0 = 0.80 (156, 76)
+  Earthquake patch: 72.8 / 52.2 = 1.40 (5, 5)

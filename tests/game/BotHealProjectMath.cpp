@@ -289,3 +289,20 @@ TEST_CASE("Heal projection: a carried aura lands its area as it ends, or at each
     CHECK(LandingsWithin(2500, 1000, 400, 6000) == std::vector<uint32>{ 400, 1400, 2400 });
     CHECK(LandingsWithin(8000, 1000, 500, 2000) == std::vector<uint32>{ 500, 1500 });
 }
+
+TEST_CASE("Heal projection: a creature that burns the party strikes until the damage ordered on it has it dead", "[bothealproject]")
+{
+    // Nobody is ordered on it: it lives on.
+    CHECK(OrderedDeathMs(400000.0f, 0.0f, 0) == UINT32_MAX);
+    // One dealer in reach, and two that begin a second from now.
+    CHECK(OrderedDeathMs(400000.0f, 100000.0f, 0) == 4000);
+    CHECK(OrderedDeathMs(400000.0f, 200000.0f, 1000) == 3000);
+
+    // Every 2.5 s, the first now due in 2.5 s, over the next 6 s.
+    CHECK(StrikesWithin(2500, 2500, UINT32_MAX, 6000) == 2);
+    CHECK(StrikesWithin(100, 2500, UINT32_MAX, 6000) == 3);
+    CHECK(StrikesWithin(2500, 2500, 4000, 6000) == 1);      // dead before the second
+    CHECK(StrikesWithin(2500, 2500, 2500, 6000) == 0);      // dead before the first
+    CHECK(StrikesWithin(7000, 8000, UINT32_MAX, 6000) == 0);
+    CHECK(StrikesWithin(1000, 0, UINT32_MAX, 6000) == 0);
+}

@@ -617,6 +617,10 @@ namespace
                     enemies.push_back(attacker);
         for (Player* const partyMember : members)
             AddTimelineCasters(partyMember, map, enemies);
+        for (Player* const partyMember : members)
+            for (Creature* const burner : BotAI::BurnersOf(partyMember, SIZE_OF_GRIDS))
+                if (std::find(enemies.begin(), enemies.end(), burner) == enemies.end())
+                    enemies.push_back(burner);
 
         int8 interruptReady = -1;
         auto const partyInterruptReady = [&]() -> bool
@@ -868,7 +872,12 @@ namespace
                 CollectPredictedCasts(enemy, horizonMs, predicted);
                 std::vector<CarriedCircle> circles;
                 for (Player* const bearer : members)
-                    for (BotHazard::CarriedArea const& area : BotHazard::CarriedAurasOf(bearer))
+                {
+                    std::vector<BotHazard::CarriedArea> areas = BotHazard::CarriedAurasOf(bearer);
+                    // The circle its cast under way leaves at each member it has marked.
+                    if (BotHazard::CarriedArea marked; BotHazard::GetCarriedArea(bearer, marked) && marked.Marked && marked.Caster == enemy->GetGUID() && marked.Row->AreaSpellId)
+                        areas.push_back(marked);
+                    for (BotHazard::CarriedArea const& area : areas)
                         if (area.Caster == enemy->GetGUID())
                             if (SpellInfo const* const hit = sSpellMgr->GetSpellInfo(area.Row->AreaSpellId, map->GetDifficultyID()))
                             {
@@ -886,6 +895,7 @@ namespace
                                     predicted.push_back(cast);
                                 }
                             }
+                }
                 for (PredictedCast const& p : predicted)
                 {
                     TL::Entry entry;
@@ -912,6 +922,47 @@ namespace
                     list->Entries.push_back(std::move(entry));
                 }
             }
+
+            // (d) The strikes on every member of a creature that burns the party, for as long as it lives.
+            if (Creature const* const burner = predict ? enemy->ToCreature() : nullptr)
+                if (std::optional<BotAI::BurnStrike> const strike = BotAI::BurnStrikeOf(burner))
+                {
+                    uint32 const endMs = BotAI::BurnerDiesInMs(burner, members);
+                    if (uint32 const strikes = BotHealProjectMath::StrikesWithin(strike->NextMs, strike->PeriodMs, endMs, horizonMs))
+                    {
+                        TL::Entry entry;
+                        entry.Caster = enemy->GetGUID();
+                        entry.CasterEntry = enemy->GetEntry();
+                        entry.CasterName = enemy->GetName();
+                        entry.SpellId = strike->Aura->Id;
+                        entry.SpellName = (*strike->Aura->SpellName)[LOCALE_enUS];
+                        entry.Source = BotTimeline::BURN_SOURCE;
+                        entry.TargetKind = PT_AREA;
+                        entry.Shape = TL::Shape::Area;
+                        entry.DueMs = entry.LandMs = strike->NextMs;
+                        entry.PeriodMs = entry.IntervalMs = strike->PeriodMs;
+                        entry.EndMs = endMs;
+                        entry.SchoolMask = strike->Aura->GetSchoolMask();
+                        entry.AreaHit = true;
+                        for (Player* const member : members)
+                        {
+                            TL::Target target;
+                            target.Member = member->GetGUID();
+                            target.Name = member->GetName();
+                            target.Share = 1.0f;
+                            target.ImpactMs = target.LaunchMs = target.TickStartMs = strike->NextMs;
+                            target.Hits = float(strikes);
+                            target.DurationMs = strikes * strike->PeriodMs;
+                            target.HitUnreduced = sBotLfgMgr->IsPartyTank(member) ? strike->OnTank : strike->OnOthers;
+                            target.TotalUnreduced = target.HitUnreduced * float(strikes);
+                            target.Taken = BotTakenDamage::CurveOf(member, enemy, BotTakenDamage::KindOf(strike->Aura, SPELL_DIRECT_DAMAGE));
+                            target.HitDamage = target.HitUnreduced * target.Taken.At(strike->NextMs);
+                            target.SumHits();
+                            entry.Targets.push_back(std::move(target));
+                        }
+                        list->Entries.push_back(std::move(entry));
+                    }
+                }
 
             // (b) The melee swing stream on a member.
             Unit* const victim = enemy->GetVictim();

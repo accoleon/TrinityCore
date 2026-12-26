@@ -1480,7 +1480,7 @@ public:
         uint32 sumWithinMs = std::numeric_limits<uint32>::max()) const;
 
     /// The part of `IncomingCastPct` that is certain to land on \a member: the casts of a boss that hit it whatever the party does (no
-    /// kick, no draw among several members, no cone it walks out of, no chance below 100), before absorbs.
+    /// kick, no draw among several members, no cone it walks out of, no chance below 100) and the strikes of a creature that burns the party, before absorbs.
     float SureCastPct(Unit* member, uint32 horizonMs) const;
 
 private:

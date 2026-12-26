@@ -879,9 +879,10 @@ bool BotHazard::GetCarriedArea(Player* bot, CarriedArea& carried)
         if (!cast)
             continue;
         auto const row = g_memberAreas.find(cast->GetSpellInfo()->Id);
-        if (row == g_memberAreas.end()
-            || !MembersWalkApart(cast->GetTimer(), caster->GetVictim() == bot, CastMarkOf(caster, row->first, bot->GetGUID())))
+        CastMark const mark = row != g_memberAreas.end() ? CastMarkOf(caster, row->first, bot->GetGUID()) : CastMark::None;
+        if (row == g_memberAreas.end() || !MembersWalkApart(cast->GetTimer(), caster->GetVictim() == bot, mark))
             continue;
+        carried.Marked = mark == CastMark::Marked;
         carried.Row = &row->second;
         carried.AuraCastId = cast->m_castId;
         carried.Caster = caster->GetGUID();

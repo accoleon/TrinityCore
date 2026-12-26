@@ -201,6 +201,23 @@ namespace BotHealProjectMath
         return ms >= double(NEVER_MS) ? UINT32_MAX : uint32(ms);
     }
 
+    /// When a creature of \a health is dead by the damage ordered on it: \a perSec together, begun \a startMs from now; UINT32_MAX with none.
+    inline uint32 OrderedDeathMs(float health, float perSec, uint32 startMs)
+    {
+        if (perSec <= 0.0f)
+            return UINT32_MAX;
+        double const ms = double(startMs) + double(health) / double(perSec) * 1000.0;
+        return ms >= double(NEVER_MS) ? UINT32_MAX : uint32(ms);
+    }
+
+    /// The strikes a creature that lives until \a endMs makes within \a horizonMs: every \a periodMs, the first in \a firstMs.
+    inline uint32 StrikesWithin(uint32 firstMs, uint32 periodMs, uint32 endMs, uint32 horizonMs)
+    {
+        if (!periodMs || firstMs > horizonMs || firstMs >= endMs)
+            return 0;
+        return 1 + (std::min(horizonMs, endMs - 1) - firstMs) / periodMs;
+    }
+
     /// The time between two swings of a creature that strikes every \a mainMs and, with a second weapon, every \a offMs (0: none).
     inline uint32 SwingEveryMs(uint32 mainMs, uint32 offMs)
     {

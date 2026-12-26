@@ -263,3 +263,26 @@ TEST_CASE("BotDefensiveValue: the last answer of a dying member", "[BotDefensive
     CHECK_FALSE(LastAnswer({ 0.0f, LEAST_WORTH_PCT - 0.5f }, std::nullopt));    // none bears on what strikes
     CHECK_FALSE(LastAnswer({}, std::nullopt));
 }
+
+TEST_CASE("Defensive value: a long reduction is worth every strike of the creatures that burn the party", "[botdefensivevalue]")
+{
+    // Three creatures strike in 2.5 s, two of them again in 5 s and one lives past the horizon.
+    Outlook outlook;
+    outlook.HorizonMs = 6000;
+    for (uint32 const at : { 2500u, 2500u, 2500u, 5000u, 5000u })
+        outlook.Hits.push_back({ at, 20.0f, 4, false, true });
+    outlook.Streams.push_back({ 0, 8.0f, 4, false, true });
+    Effect shift;
+    shift.Share = 0.4f;
+    shift.DurationMs = 12000;
+    shift.RecoveryMs = 90000;
+    CHECK(WorthPct(outlook, shift) == Catch::Approx(0.4f * (100.0f + 16.0f)));
+
+    Facts facts;
+    facts.HealPctPerSec = 3.0f;
+    CHECK(Choose(facts, outlook, { shift }, Track()).has_value());
+    // The creatures are dead after one strike of one of them: the healing answers it.
+    outlook.Hits.resize(1);
+    outlook.Streams.clear();
+    CHECK_FALSE(Choose(facts, outlook, { shift }, Track()).has_value());
+}
