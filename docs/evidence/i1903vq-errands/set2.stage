@@ -1,0 +1,2100 @@
+# Fourteen keys of route log-22980036 at +21, from the entrance until The Hoardmonger is dead: one party's build, gear and consumables.
+bot Morvikda Dwarf Male DeathKnight Blood 90
+  runes 1279599 1279605 1287555 1279609 1279614
+  talents CoPAAAAAAAAAAAAAAAAAAAAAAwMzyYGmxMzMMbzMz0MbzMjZmBAAAAwMMzMzMjZGDAYmZmZGAAADMwMW0YZDw2A2AMjBAAYmBMGA
+  gear
+    head=,id=281239,bonus_id=6652/13696/13662/13335/14049/12854/13695,enchant_id=7991,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240892
+    shoulder=,id=271472,bonus_id=13335/40/13694/13697/12854,enchant_id=7973,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271477,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=32/49
+    shirt=,id=268274
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240890
+    hands=,id=271475,bonus_id=13335/13691/6652/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240890
+    legs=,id=271473,bonus_id=13335/40/13708/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=8019
+    finger1=,id=281029,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240890
+    finger2=,id=268266,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=270175,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=42/13335/12856
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=6241
+  bags
+    bag1=,id=114821
+  .bots give Morvikda 241324 1
+  .bots give Morvikda 259085 5
+  .bots give Morvikda 242747 2
+  .bots give Morvikda 271884 4
+  .bots give Morvikda 271887 6
+  .bots give Morvikda 243734 1
+
+bot Mabredada Dwarf Female Paladin Holy 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAgZBAmBAYwyAmZWmZmlZMjhFzmZWMTTMMmZmxY2yAwAwGYjNzMAAAwMzyyilZG2YbMD2AmxAAMzAgxY0A
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271465,bonus_id=13335/40/13696/13692/13698/12854/13695,enchant_id=8017,gem_id=240916
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240916
+    shoulder=,id=271463,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271468,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8792/13836/13696,gem_id=240914
+    hands=,id=271466,bonus_id=12854/13335/13691/6652/13697,crafted_stats=32/36
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240916
+    legs=,id=271464,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=7935,crafted_stats=32/36
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=7963
+    finger1=,id=268266,bonus_id=6652/13668/13335/12854,enchant_id=8027,gem_id=240916
+    finger2=,id=159459,bonus_id=13440/6652/13668/12699/12854,enchant_id=8027,gem_id=240914
+    trinket1=,id=270162,bonus_id=40/13335/12856
+    trinket2=,id=270171,bonus_id=6652/13334/12856
+    main_hand=,id=268211,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=268196,bonus_id=6652/13335/12856
+  bags
+    bag1=,id=114821
+  .bots give Mabredada 241320 1
+  .bots give Mabredada 259085 5
+  .bots give Mabredada 242747 2
+  .bots give Mabredada 271884 3
+  .bots give Mabredada 241308 5
+  keystone 586 21
+
+bot Menvarda NightElf Male Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=6652/13335/12854/14049/13696/13692/13698/1587/13695,enchant_id=8017,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240890
+    shoulder=,id=271454,bonus_id=6652/13335/12854/13694/13697/1587,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271459,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=36/32
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=49/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240890
+    finger2=,id=281029,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=281215,bonus_id=6652/13335/12856
+    trinket2=,id=270173,bonus_id=6652/13335/13848
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Menvarda 241324 1
+  .bots give Menvarda 259085 5
+  .bots give Menvarda 242747 2
+  .bots give Menvarda 271884 3
+  .bots give Menvarda 271887 7
+  .bots give Menvarda 243734 1
+
+bot Mogrunda Dwarf Male Shaman Elemental 90
+  runes 1279599 1279603 1287555 1279610
+  talents CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbLzMGjZZbZMmhZAAAAgFzsBDYAzGTgZBAmlZmZwCaDzsNzyMmZegxsMLzMLDjZmFAgZMAmZMMMA
+  gear
+    head=,id=271483,bonus_id=13335/40/13696/13692/13698/12854,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240908
+    shoulder=,id=271481,bonus_id=6652/13335/13848/13694/13697/1597,enchant_id=8001,crafted_stats=49/40
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271486,bonus_id=6652/13335/13846/13848/13690/13698/1597,enchant_id=7987,crafted_stats=49/40
+    wrist=,id=244584,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240908
+    hands=,id=271484,bonus_id=13334/6652/12854/14049/13691/13697/1587,enchant_id=8727
+    waist=,id=244581,bonus_id=12214/13667/13695/12497/13751/14001/8791/13836/13696,gem_id=240908
+    legs=,id=271482,bonus_id=13335/40/13848/13693/13698/1597,enchant_id=7935,crafted_stats=36/49
+    feet=,id=271440,bonus_id=40/13662/13335/10844/12854,enchant_id=8019,crafted_stats=36/32
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240908
+    finger2=,id=240949,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270164,bonus_id=6652/13335/12856
+    main_hand=,id=271092,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8791/13836
+  bags
+    bag1=,id=114821
+  .bots give Mogrunda 241326 1
+  .bots give Mogrunda 259085 5
+  .bots give Mogrunda 242747 2
+  .bots give Mogrunda 271884 3
+  .bots give Mogrunda 241308 6
+
+bot Mireldada Dwarf Female Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279612
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmZbZMzMzMjBjZ2GAAAAGMGwYWMMwAzCL0iNMDYmBjZA
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7959,gem_id=240892,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240967/240902
+    shoulder=,id=271508,bonus_id=13335/41/12854/13694/13697/1587,enchant_id=8001,crafted_stats=49/36
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/41/14049/13690/13698/12854,enchant_id=7987,crafted_stats=32/49
+    wrist=,id=244576,bonus_id=12214/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240902
+    hands=,id=271511,bonus_id=13335/13691/6652/13697/12854,crafted_stats=36/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240902
+    legs=,id=271509,bonus_id=13335/43/13848/13693/13698/1597,enchant_id=8159
+    feet=,id=268261,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240918
+    finger2=,id=158366,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270175,bonus_id=6652/13335/13848
+    main_hand=,id=271093,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/13852/12497/13751/14001/13771/8960/8793/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Mireldada 241322 1
+  .bots give Mireldada 259085 5
+  .bots give Mireldada 242747 2
+  .bots give Mireldada 271884 3
+  .bots give Mireldada 241288 5
+  .bots give Mireldada 271887 1
+  .bots give Mireldada 243734 2
+
+party Morvikda,Mabredada,Menvarda,Mogrunda,Mireldada
+  instance 2825 mythic
+  keystone_route log-22980036
+
+bot Morvikdb Dwarf Male DeathKnight Blood 90
+  runes 1279599 1279605 1287555 1279609 1279614
+  talents CoPAAAAAAAAAAAAAAAAAAAAAAwMzyYGmxMzMMbzMz0MbzMjZmBAAAAwMMzMzMjZGDAYmZmZGAAADMwMW0YZDw2A2AMjBAAYmBMGA
+  gear
+    head=,id=281239,bonus_id=6652/13696/13662/13335/14049/12854/13695,enchant_id=7991,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240892
+    shoulder=,id=271472,bonus_id=13335/40/13694/13697/12854,enchant_id=7973,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271477,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=32/49
+    shirt=,id=268274
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240890
+    hands=,id=271475,bonus_id=13335/13691/6652/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240890
+    legs=,id=271473,bonus_id=13335/40/13708/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=8019
+    finger1=,id=281029,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240890
+    finger2=,id=268266,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=270175,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=42/13335/12856
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=6241
+  bags
+    bag1=,id=114821
+  .bots give Morvikdb 241324 1
+  .bots give Morvikdb 259085 5
+  .bots give Morvikdb 242747 2
+  .bots give Morvikdb 271884 4
+  .bots give Morvikdb 271887 6
+  .bots give Morvikdb 243734 1
+
+bot Mabredadb Dwarf Female Paladin Holy 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAgZBAmBAYwyAmZWmZmlZMjhFzmZWMTTMMmZmxY2yAwAwGYjNzMAAAwMzyyilZG2YbMD2AmxAAMzAgxY0A
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271465,bonus_id=13335/40/13696/13692/13698/12854/13695,enchant_id=8017,gem_id=240916
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240916
+    shoulder=,id=271463,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271468,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8792/13836/13696,gem_id=240914
+    hands=,id=271466,bonus_id=12854/13335/13691/6652/13697,crafted_stats=32/36
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240916
+    legs=,id=271464,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=7935,crafted_stats=32/36
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=7963
+    finger1=,id=268266,bonus_id=6652/13668/13335/12854,enchant_id=8027,gem_id=240916
+    finger2=,id=159459,bonus_id=13440/6652/13668/12699/12854,enchant_id=8027,gem_id=240914
+    trinket1=,id=270162,bonus_id=40/13335/12856
+    trinket2=,id=270171,bonus_id=6652/13334/12856
+    main_hand=,id=268211,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=268196,bonus_id=6652/13335/12856
+  bags
+    bag1=,id=114821
+  .bots give Mabredadb 241320 1
+  .bots give Mabredadb 259085 5
+  .bots give Mabredadb 242747 2
+  .bots give Mabredadb 271884 3
+  .bots give Mabredadb 241308 5
+  keystone 586 21
+
+bot Menvardb NightElf Male Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=6652/13335/12854/14049/13696/13692/13698/1587/13695,enchant_id=8017,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240890
+    shoulder=,id=271454,bonus_id=6652/13335/12854/13694/13697/1587,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271459,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=36/32
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=49/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240890
+    finger2=,id=281029,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=281215,bonus_id=6652/13335/12856
+    trinket2=,id=270173,bonus_id=6652/13335/13848
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Menvardb 241324 1
+  .bots give Menvardb 259085 5
+  .bots give Menvardb 242747 2
+  .bots give Menvardb 271884 3
+  .bots give Menvardb 271887 7
+  .bots give Menvardb 243734 1
+
+bot Mogrundb Dwarf Male Shaman Elemental 90
+  runes 1279599 1279603 1287555 1279610
+  talents CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbLzMGjZZbZMmhZAAAAgFzsBDYAzGTgZBAmlZmZwCaDzsNzyMmZegxsMLzMLDjZmFAgZMAmZMMMA
+  gear
+    head=,id=271483,bonus_id=13335/40/13696/13692/13698/12854,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240908
+    shoulder=,id=271481,bonus_id=6652/13335/13848/13694/13697/1597,enchant_id=8001,crafted_stats=49/40
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271486,bonus_id=6652/13335/13846/13848/13690/13698/1597,enchant_id=7987,crafted_stats=49/40
+    wrist=,id=244584,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240908
+    hands=,id=271484,bonus_id=13334/6652/12854/14049/13691/13697/1587,enchant_id=8727
+    waist=,id=244581,bonus_id=12214/13667/13695/12497/13751/14001/8791/13836/13696,gem_id=240908
+    legs=,id=271482,bonus_id=13335/40/13848/13693/13698/1597,enchant_id=7935,crafted_stats=36/49
+    feet=,id=271440,bonus_id=40/13662/13335/10844/12854,enchant_id=8019,crafted_stats=36/32
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240908
+    finger2=,id=240949,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270164,bonus_id=6652/13335/12856
+    main_hand=,id=271092,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8791/13836
+  bags
+    bag1=,id=114821
+  .bots give Mogrundb 241326 1
+  .bots give Mogrundb 259085 5
+  .bots give Mogrundb 242747 2
+  .bots give Mogrundb 271884 3
+  .bots give Mogrundb 241308 6
+
+bot Mireldadb Dwarf Female Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279612
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmZbZMzMzMjBjZ2GAAAAGMGwYWMMwAzCL0iNMDYmBjZA
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7959,gem_id=240892,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240967/240902
+    shoulder=,id=271508,bonus_id=13335/41/12854/13694/13697/1587,enchant_id=8001,crafted_stats=49/36
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/41/14049/13690/13698/12854,enchant_id=7987,crafted_stats=32/49
+    wrist=,id=244576,bonus_id=12214/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240902
+    hands=,id=271511,bonus_id=13335/13691/6652/13697/12854,crafted_stats=36/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240902
+    legs=,id=271509,bonus_id=13335/43/13848/13693/13698/1597,enchant_id=8159
+    feet=,id=268261,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240918
+    finger2=,id=158366,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270175,bonus_id=6652/13335/13848
+    main_hand=,id=271093,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/13852/12497/13751/14001/13771/8960/8793/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Mireldadb 241322 1
+  .bots give Mireldadb 259085 5
+  .bots give Mireldadb 242747 2
+  .bots give Mireldadb 271884 3
+  .bots give Mireldadb 241288 5
+  .bots give Mireldadb 271887 1
+  .bots give Mireldadb 243734 2
+
+party Morvikdb,Mabredadb,Menvardb,Mogrundb,Mireldadb
+  instance 2825 mythic
+  keystone_route log-22980036
+
+bot Morvikdc Dwarf Male DeathKnight Blood 90
+  runes 1279599 1279605 1287555 1279609 1279614
+  talents CoPAAAAAAAAAAAAAAAAAAAAAAwMzyYGmxMzMMbzMz0MbzMjZmBAAAAwMMzMzMjZGDAYmZmZGAAADMwMW0YZDw2A2AMjBAAYmBMGA
+  gear
+    head=,id=281239,bonus_id=6652/13696/13662/13335/14049/12854/13695,enchant_id=7991,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240892
+    shoulder=,id=271472,bonus_id=13335/40/13694/13697/12854,enchant_id=7973,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271477,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=32/49
+    shirt=,id=268274
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240890
+    hands=,id=271475,bonus_id=13335/13691/6652/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240890
+    legs=,id=271473,bonus_id=13335/40/13708/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=8019
+    finger1=,id=281029,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240890
+    finger2=,id=268266,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=270175,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=42/13335/12856
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=6241
+  bags
+    bag1=,id=114821
+  .bots give Morvikdc 241324 1
+  .bots give Morvikdc 259085 5
+  .bots give Morvikdc 242747 2
+  .bots give Morvikdc 271884 4
+  .bots give Morvikdc 271887 6
+  .bots give Morvikdc 243734 1
+
+bot Mabredadc Dwarf Female Paladin Holy 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAgZBAmBAYwyAmZWmZmlZMjhFzmZWMTTMMmZmxY2yAwAwGYjNzMAAAwMzyyilZG2YbMD2AmxAAMzAgxY0A
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271465,bonus_id=13335/40/13696/13692/13698/12854/13695,enchant_id=8017,gem_id=240916
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240916
+    shoulder=,id=271463,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271468,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8792/13836/13696,gem_id=240914
+    hands=,id=271466,bonus_id=12854/13335/13691/6652/13697,crafted_stats=32/36
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240916
+    legs=,id=271464,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=7935,crafted_stats=32/36
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=7963
+    finger1=,id=268266,bonus_id=6652/13668/13335/12854,enchant_id=8027,gem_id=240916
+    finger2=,id=159459,bonus_id=13440/6652/13668/12699/12854,enchant_id=8027,gem_id=240914
+    trinket1=,id=270162,bonus_id=40/13335/12856
+    trinket2=,id=270171,bonus_id=6652/13334/12856
+    main_hand=,id=268211,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=268196,bonus_id=6652/13335/12856
+  bags
+    bag1=,id=114821
+  .bots give Mabredadc 241320 1
+  .bots give Mabredadc 259085 5
+  .bots give Mabredadc 242747 2
+  .bots give Mabredadc 271884 3
+  .bots give Mabredadc 241308 5
+  keystone 586 21
+
+bot Menvardc NightElf Male Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=6652/13335/12854/14049/13696/13692/13698/1587/13695,enchant_id=8017,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240890
+    shoulder=,id=271454,bonus_id=6652/13335/12854/13694/13697/1587,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271459,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=36/32
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=49/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240890
+    finger2=,id=281029,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=281215,bonus_id=6652/13335/12856
+    trinket2=,id=270173,bonus_id=6652/13335/13848
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Menvardc 241324 1
+  .bots give Menvardc 259085 5
+  .bots give Menvardc 242747 2
+  .bots give Menvardc 271884 3
+  .bots give Menvardc 271887 7
+  .bots give Menvardc 243734 1
+
+bot Mogrundc Dwarf Male Shaman Elemental 90
+  runes 1279599 1279603 1287555 1279610
+  talents CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbLzMGjZZbZMmhZAAAAgFzsBDYAzGTgZBAmlZmZwCaDzsNzyMmZegxsMLzMLDjZmFAgZMAmZMMMA
+  gear
+    head=,id=271483,bonus_id=13335/40/13696/13692/13698/12854,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240908
+    shoulder=,id=271481,bonus_id=6652/13335/13848/13694/13697/1597,enchant_id=8001,crafted_stats=49/40
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271486,bonus_id=6652/13335/13846/13848/13690/13698/1597,enchant_id=7987,crafted_stats=49/40
+    wrist=,id=244584,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240908
+    hands=,id=271484,bonus_id=13334/6652/12854/14049/13691/13697/1587,enchant_id=8727
+    waist=,id=244581,bonus_id=12214/13667/13695/12497/13751/14001/8791/13836/13696,gem_id=240908
+    legs=,id=271482,bonus_id=13335/40/13848/13693/13698/1597,enchant_id=7935,crafted_stats=36/49
+    feet=,id=271440,bonus_id=40/13662/13335/10844/12854,enchant_id=8019,crafted_stats=36/32
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240908
+    finger2=,id=240949,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270164,bonus_id=6652/13335/12856
+    main_hand=,id=271092,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8791/13836
+  bags
+    bag1=,id=114821
+  .bots give Mogrundc 241326 1
+  .bots give Mogrundc 259085 5
+  .bots give Mogrundc 242747 2
+  .bots give Mogrundc 271884 3
+  .bots give Mogrundc 241308 6
+
+bot Mireldadc Dwarf Female Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279612
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmZbZMzMzMjBjZ2GAAAAGMGwYWMMwAzCL0iNMDYmBjZA
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7959,gem_id=240892,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240967/240902
+    shoulder=,id=271508,bonus_id=13335/41/12854/13694/13697/1587,enchant_id=8001,crafted_stats=49/36
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/41/14049/13690/13698/12854,enchant_id=7987,crafted_stats=32/49
+    wrist=,id=244576,bonus_id=12214/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240902
+    hands=,id=271511,bonus_id=13335/13691/6652/13697/12854,crafted_stats=36/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240902
+    legs=,id=271509,bonus_id=13335/43/13848/13693/13698/1597,enchant_id=8159
+    feet=,id=268261,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240918
+    finger2=,id=158366,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270175,bonus_id=6652/13335/13848
+    main_hand=,id=271093,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/13852/12497/13751/14001/13771/8960/8793/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Mireldadc 241322 1
+  .bots give Mireldadc 259085 5
+  .bots give Mireldadc 242747 2
+  .bots give Mireldadc 271884 3
+  .bots give Mireldadc 241288 5
+  .bots give Mireldadc 271887 1
+  .bots give Mireldadc 243734 2
+
+party Morvikdc,Mabredadc,Menvardc,Mogrundc,Mireldadc
+  instance 2825 mythic
+  keystone_route log-22980036
+
+bot Morvikdd Dwarf Male DeathKnight Blood 90
+  runes 1279599 1279605 1287555 1279609 1279614
+  talents CoPAAAAAAAAAAAAAAAAAAAAAAwMzyYGmxMzMMbzMz0MbzMjZmBAAAAwMMzMzMjZGDAYmZmZGAAADMwMW0YZDw2A2AMjBAAYmBMGA
+  gear
+    head=,id=281239,bonus_id=6652/13696/13662/13335/14049/12854/13695,enchant_id=7991,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240892
+    shoulder=,id=271472,bonus_id=13335/40/13694/13697/12854,enchant_id=7973,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271477,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=32/49
+    shirt=,id=268274
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240890
+    hands=,id=271475,bonus_id=13335/13691/6652/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240890
+    legs=,id=271473,bonus_id=13335/40/13708/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=8019
+    finger1=,id=281029,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240890
+    finger2=,id=268266,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=270175,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=42/13335/12856
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=6241
+  bags
+    bag1=,id=114821
+  .bots give Morvikdd 241324 1
+  .bots give Morvikdd 259085 5
+  .bots give Morvikdd 242747 2
+  .bots give Morvikdd 271884 4
+  .bots give Morvikdd 271887 6
+  .bots give Morvikdd 243734 1
+
+bot Mabredadd Dwarf Female Paladin Holy 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAgZBAmBAYwyAmZWmZmlZMjhFzmZWMTTMMmZmxY2yAwAwGYjNzMAAAwMzyyilZG2YbMD2AmxAAMzAgxY0A
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271465,bonus_id=13335/40/13696/13692/13698/12854/13695,enchant_id=8017,gem_id=240916
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240916
+    shoulder=,id=271463,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271468,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8792/13836/13696,gem_id=240914
+    hands=,id=271466,bonus_id=12854/13335/13691/6652/13697,crafted_stats=32/36
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240916
+    legs=,id=271464,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=7935,crafted_stats=32/36
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=7963
+    finger1=,id=268266,bonus_id=6652/13668/13335/12854,enchant_id=8027,gem_id=240916
+    finger2=,id=159459,bonus_id=13440/6652/13668/12699/12854,enchant_id=8027,gem_id=240914
+    trinket1=,id=270162,bonus_id=40/13335/12856
+    trinket2=,id=270171,bonus_id=6652/13334/12856
+    main_hand=,id=268211,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=268196,bonus_id=6652/13335/12856
+  bags
+    bag1=,id=114821
+  .bots give Mabredadd 241320 1
+  .bots give Mabredadd 259085 5
+  .bots give Mabredadd 242747 2
+  .bots give Mabredadd 271884 3
+  .bots give Mabredadd 241308 5
+  keystone 586 21
+
+bot Menvardd NightElf Male Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=6652/13335/12854/14049/13696/13692/13698/1587/13695,enchant_id=8017,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240890
+    shoulder=,id=271454,bonus_id=6652/13335/12854/13694/13697/1587,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271459,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=36/32
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=49/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240890
+    finger2=,id=281029,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=281215,bonus_id=6652/13335/12856
+    trinket2=,id=270173,bonus_id=6652/13335/13848
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Menvardd 241324 1
+  .bots give Menvardd 259085 5
+  .bots give Menvardd 242747 2
+  .bots give Menvardd 271884 3
+  .bots give Menvardd 271887 7
+  .bots give Menvardd 243734 1
+
+bot Mogrundd Dwarf Male Shaman Elemental 90
+  runes 1279599 1279603 1287555 1279610
+  talents CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbLzMGjZZbZMmhZAAAAgFzsBDYAzGTgZBAmlZmZwCaDzsNzyMmZegxsMLzMLDjZmFAgZMAmZMMMA
+  gear
+    head=,id=271483,bonus_id=13335/40/13696/13692/13698/12854,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240908
+    shoulder=,id=271481,bonus_id=6652/13335/13848/13694/13697/1597,enchant_id=8001,crafted_stats=49/40
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271486,bonus_id=6652/13335/13846/13848/13690/13698/1597,enchant_id=7987,crafted_stats=49/40
+    wrist=,id=244584,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240908
+    hands=,id=271484,bonus_id=13334/6652/12854/14049/13691/13697/1587,enchant_id=8727
+    waist=,id=244581,bonus_id=12214/13667/13695/12497/13751/14001/8791/13836/13696,gem_id=240908
+    legs=,id=271482,bonus_id=13335/40/13848/13693/13698/1597,enchant_id=7935,crafted_stats=36/49
+    feet=,id=271440,bonus_id=40/13662/13335/10844/12854,enchant_id=8019,crafted_stats=36/32
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240908
+    finger2=,id=240949,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270164,bonus_id=6652/13335/12856
+    main_hand=,id=271092,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8791/13836
+  bags
+    bag1=,id=114821
+  .bots give Mogrundd 241326 1
+  .bots give Mogrundd 259085 5
+  .bots give Mogrundd 242747 2
+  .bots give Mogrundd 271884 3
+  .bots give Mogrundd 241308 6
+
+bot Mireldadd Dwarf Female Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279612
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmZbZMzMzMjBjZ2GAAAAGMGwYWMMwAzCL0iNMDYmBjZA
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7959,gem_id=240892,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240967/240902
+    shoulder=,id=271508,bonus_id=13335/41/12854/13694/13697/1587,enchant_id=8001,crafted_stats=49/36
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/41/14049/13690/13698/12854,enchant_id=7987,crafted_stats=32/49
+    wrist=,id=244576,bonus_id=12214/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240902
+    hands=,id=271511,bonus_id=13335/13691/6652/13697/12854,crafted_stats=36/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240902
+    legs=,id=271509,bonus_id=13335/43/13848/13693/13698/1597,enchant_id=8159
+    feet=,id=268261,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240918
+    finger2=,id=158366,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270175,bonus_id=6652/13335/13848
+    main_hand=,id=271093,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/13852/12497/13751/14001/13771/8960/8793/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Mireldadd 241322 1
+  .bots give Mireldadd 259085 5
+  .bots give Mireldadd 242747 2
+  .bots give Mireldadd 271884 3
+  .bots give Mireldadd 241288 5
+  .bots give Mireldadd 271887 1
+  .bots give Mireldadd 243734 2
+
+party Morvikdd,Mabredadd,Menvardd,Mogrundd,Mireldadd
+  instance 2825 mythic
+  keystone_route log-22980036
+
+bot Morvikde Dwarf Male DeathKnight Blood 90
+  runes 1279599 1279605 1287555 1279609 1279614
+  talents CoPAAAAAAAAAAAAAAAAAAAAAAwMzyYGmxMzMMbzMz0MbzMjZmBAAAAwMMzMzMjZGDAYmZmZGAAADMwMW0YZDw2A2AMjBAAYmBMGA
+  gear
+    head=,id=281239,bonus_id=6652/13696/13662/13335/14049/12854/13695,enchant_id=7991,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240892
+    shoulder=,id=271472,bonus_id=13335/40/13694/13697/12854,enchant_id=7973,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271477,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=32/49
+    shirt=,id=268274
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240890
+    hands=,id=271475,bonus_id=13335/13691/6652/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240890
+    legs=,id=271473,bonus_id=13335/40/13708/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=8019
+    finger1=,id=281029,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240890
+    finger2=,id=268266,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=270175,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=42/13335/12856
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=6241
+  bags
+    bag1=,id=114821
+  .bots give Morvikde 241324 1
+  .bots give Morvikde 259085 5
+  .bots give Morvikde 242747 2
+  .bots give Morvikde 271884 4
+  .bots give Morvikde 271887 6
+  .bots give Morvikde 243734 1
+
+bot Mabredade Dwarf Female Paladin Holy 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAgZBAmBAYwyAmZWmZmlZMjhFzmZWMTTMMmZmxY2yAwAwGYjNzMAAAwMzyyilZG2YbMD2AmxAAMzAgxY0A
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271465,bonus_id=13335/40/13696/13692/13698/12854/13695,enchant_id=8017,gem_id=240916
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240916
+    shoulder=,id=271463,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271468,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8792/13836/13696,gem_id=240914
+    hands=,id=271466,bonus_id=12854/13335/13691/6652/13697,crafted_stats=32/36
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240916
+    legs=,id=271464,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=7935,crafted_stats=32/36
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=7963
+    finger1=,id=268266,bonus_id=6652/13668/13335/12854,enchant_id=8027,gem_id=240916
+    finger2=,id=159459,bonus_id=13440/6652/13668/12699/12854,enchant_id=8027,gem_id=240914
+    trinket1=,id=270162,bonus_id=40/13335/12856
+    trinket2=,id=270171,bonus_id=6652/13334/12856
+    main_hand=,id=268211,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=268196,bonus_id=6652/13335/12856
+  bags
+    bag1=,id=114821
+  .bots give Mabredade 241320 1
+  .bots give Mabredade 259085 5
+  .bots give Mabredade 242747 2
+  .bots give Mabredade 271884 3
+  .bots give Mabredade 241308 5
+  keystone 586 21
+
+bot Menvarde NightElf Male Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=6652/13335/12854/14049/13696/13692/13698/1587/13695,enchant_id=8017,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240890
+    shoulder=,id=271454,bonus_id=6652/13335/12854/13694/13697/1587,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271459,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=36/32
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=49/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240890
+    finger2=,id=281029,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=281215,bonus_id=6652/13335/12856
+    trinket2=,id=270173,bonus_id=6652/13335/13848
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Menvarde 241324 1
+  .bots give Menvarde 259085 5
+  .bots give Menvarde 242747 2
+  .bots give Menvarde 271884 3
+  .bots give Menvarde 271887 7
+  .bots give Menvarde 243734 1
+
+bot Mogrunde Dwarf Male Shaman Elemental 90
+  runes 1279599 1279603 1287555 1279610
+  talents CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbLzMGjZZbZMmhZAAAAgFzsBDYAzGTgZBAmlZmZwCaDzsNzyMmZegxsMLzMLDjZmFAgZMAmZMMMA
+  gear
+    head=,id=271483,bonus_id=13335/40/13696/13692/13698/12854,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240908
+    shoulder=,id=271481,bonus_id=6652/13335/13848/13694/13697/1597,enchant_id=8001,crafted_stats=49/40
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271486,bonus_id=6652/13335/13846/13848/13690/13698/1597,enchant_id=7987,crafted_stats=49/40
+    wrist=,id=244584,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240908
+    hands=,id=271484,bonus_id=13334/6652/12854/14049/13691/13697/1587,enchant_id=8727
+    waist=,id=244581,bonus_id=12214/13667/13695/12497/13751/14001/8791/13836/13696,gem_id=240908
+    legs=,id=271482,bonus_id=13335/40/13848/13693/13698/1597,enchant_id=7935,crafted_stats=36/49
+    feet=,id=271440,bonus_id=40/13662/13335/10844/12854,enchant_id=8019,crafted_stats=36/32
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240908
+    finger2=,id=240949,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270164,bonus_id=6652/13335/12856
+    main_hand=,id=271092,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8791/13836
+  bags
+    bag1=,id=114821
+  .bots give Mogrunde 241326 1
+  .bots give Mogrunde 259085 5
+  .bots give Mogrunde 242747 2
+  .bots give Mogrunde 271884 3
+  .bots give Mogrunde 241308 6
+
+bot Mireldade Dwarf Female Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279612
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmZbZMzMzMjBjZ2GAAAAGMGwYWMMwAzCL0iNMDYmBjZA
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7959,gem_id=240892,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240967/240902
+    shoulder=,id=271508,bonus_id=13335/41/12854/13694/13697/1587,enchant_id=8001,crafted_stats=49/36
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/41/14049/13690/13698/12854,enchant_id=7987,crafted_stats=32/49
+    wrist=,id=244576,bonus_id=12214/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240902
+    hands=,id=271511,bonus_id=13335/13691/6652/13697/12854,crafted_stats=36/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240902
+    legs=,id=271509,bonus_id=13335/43/13848/13693/13698/1597,enchant_id=8159
+    feet=,id=268261,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240918
+    finger2=,id=158366,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270175,bonus_id=6652/13335/13848
+    main_hand=,id=271093,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/13852/12497/13751/14001/13771/8960/8793/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Mireldade 241322 1
+  .bots give Mireldade 259085 5
+  .bots give Mireldade 242747 2
+  .bots give Mireldade 271884 3
+  .bots give Mireldade 241288 5
+  .bots give Mireldade 271887 1
+  .bots give Mireldade 243734 2
+
+party Morvikde,Mabredade,Menvarde,Mogrunde,Mireldade
+  instance 2825 mythic
+  keystone_route log-22980036
+
+bot Morvikdf Dwarf Male DeathKnight Blood 90
+  runes 1279599 1279605 1287555 1279609 1279614
+  talents CoPAAAAAAAAAAAAAAAAAAAAAAwMzyYGmxMzMMbzMz0MbzMjZmBAAAAwMMzMzMjZGDAYmZmZGAAADMwMW0YZDw2A2AMjBAAYmBMGA
+  gear
+    head=,id=281239,bonus_id=6652/13696/13662/13335/14049/12854/13695,enchant_id=7991,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240892
+    shoulder=,id=271472,bonus_id=13335/40/13694/13697/12854,enchant_id=7973,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271477,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=32/49
+    shirt=,id=268274
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240890
+    hands=,id=271475,bonus_id=13335/13691/6652/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240890
+    legs=,id=271473,bonus_id=13335/40/13708/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=8019
+    finger1=,id=281029,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240890
+    finger2=,id=268266,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=270175,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=42/13335/12856
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=6241
+  bags
+    bag1=,id=114821
+  .bots give Morvikdf 241324 1
+  .bots give Morvikdf 259085 5
+  .bots give Morvikdf 242747 2
+  .bots give Morvikdf 271884 4
+  .bots give Morvikdf 271887 6
+  .bots give Morvikdf 243734 1
+
+bot Mabredadf Dwarf Female Paladin Holy 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAgZBAmBAYwyAmZWmZmlZMjhFzmZWMTTMMmZmxY2yAwAwGYjNzMAAAwMzyyilZG2YbMD2AmxAAMzAgxY0A
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271465,bonus_id=13335/40/13696/13692/13698/12854/13695,enchant_id=8017,gem_id=240916
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240916
+    shoulder=,id=271463,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271468,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8792/13836/13696,gem_id=240914
+    hands=,id=271466,bonus_id=12854/13335/13691/6652/13697,crafted_stats=32/36
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240916
+    legs=,id=271464,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=7935,crafted_stats=32/36
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=7963
+    finger1=,id=268266,bonus_id=6652/13668/13335/12854,enchant_id=8027,gem_id=240916
+    finger2=,id=159459,bonus_id=13440/6652/13668/12699/12854,enchant_id=8027,gem_id=240914
+    trinket1=,id=270162,bonus_id=40/13335/12856
+    trinket2=,id=270171,bonus_id=6652/13334/12856
+    main_hand=,id=268211,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=268196,bonus_id=6652/13335/12856
+  bags
+    bag1=,id=114821
+  .bots give Mabredadf 241320 1
+  .bots give Mabredadf 259085 5
+  .bots give Mabredadf 242747 2
+  .bots give Mabredadf 271884 3
+  .bots give Mabredadf 241308 5
+  keystone 586 21
+
+bot Menvardf NightElf Male Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=6652/13335/12854/14049/13696/13692/13698/1587/13695,enchant_id=8017,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240890
+    shoulder=,id=271454,bonus_id=6652/13335/12854/13694/13697/1587,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271459,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=36/32
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=49/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240890
+    finger2=,id=281029,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=281215,bonus_id=6652/13335/12856
+    trinket2=,id=270173,bonus_id=6652/13335/13848
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Menvardf 241324 1
+  .bots give Menvardf 259085 5
+  .bots give Menvardf 242747 2
+  .bots give Menvardf 271884 3
+  .bots give Menvardf 271887 7
+  .bots give Menvardf 243734 1
+
+bot Mogrundf Dwarf Male Shaman Elemental 90
+  runes 1279599 1279603 1287555 1279610
+  talents CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbLzMGjZZbZMmhZAAAAgFzsBDYAzGTgZBAmlZmZwCaDzsNzyMmZegxsMLzMLDjZmFAgZMAmZMMMA
+  gear
+    head=,id=271483,bonus_id=13335/40/13696/13692/13698/12854,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240908
+    shoulder=,id=271481,bonus_id=6652/13335/13848/13694/13697/1597,enchant_id=8001,crafted_stats=49/40
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271486,bonus_id=6652/13335/13846/13848/13690/13698/1597,enchant_id=7987,crafted_stats=49/40
+    wrist=,id=244584,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240908
+    hands=,id=271484,bonus_id=13334/6652/12854/14049/13691/13697/1587,enchant_id=8727
+    waist=,id=244581,bonus_id=12214/13667/13695/12497/13751/14001/8791/13836/13696,gem_id=240908
+    legs=,id=271482,bonus_id=13335/40/13848/13693/13698/1597,enchant_id=7935,crafted_stats=36/49
+    feet=,id=271440,bonus_id=40/13662/13335/10844/12854,enchant_id=8019,crafted_stats=36/32
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240908
+    finger2=,id=240949,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270164,bonus_id=6652/13335/12856
+    main_hand=,id=271092,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8791/13836
+  bags
+    bag1=,id=114821
+  .bots give Mogrundf 241326 1
+  .bots give Mogrundf 259085 5
+  .bots give Mogrundf 242747 2
+  .bots give Mogrundf 271884 3
+  .bots give Mogrundf 241308 6
+
+bot Mireldadf Dwarf Female Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279612
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmZbZMzMzMjBjZ2GAAAAGMGwYWMMwAzCL0iNMDYmBjZA
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7959,gem_id=240892,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240967/240902
+    shoulder=,id=271508,bonus_id=13335/41/12854/13694/13697/1587,enchant_id=8001,crafted_stats=49/36
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/41/14049/13690/13698/12854,enchant_id=7987,crafted_stats=32/49
+    wrist=,id=244576,bonus_id=12214/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240902
+    hands=,id=271511,bonus_id=13335/13691/6652/13697/12854,crafted_stats=36/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240902
+    legs=,id=271509,bonus_id=13335/43/13848/13693/13698/1597,enchant_id=8159
+    feet=,id=268261,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240918
+    finger2=,id=158366,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270175,bonus_id=6652/13335/13848
+    main_hand=,id=271093,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/13852/12497/13751/14001/13771/8960/8793/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Mireldadf 241322 1
+  .bots give Mireldadf 259085 5
+  .bots give Mireldadf 242747 2
+  .bots give Mireldadf 271884 3
+  .bots give Mireldadf 241288 5
+  .bots give Mireldadf 271887 1
+  .bots give Mireldadf 243734 2
+
+party Morvikdf,Mabredadf,Menvardf,Mogrundf,Mireldadf
+  instance 2825 mythic
+  keystone_route log-22980036
+
+bot Morvikdg Dwarf Male DeathKnight Blood 90
+  runes 1279599 1279605 1287555 1279609 1279614
+  talents CoPAAAAAAAAAAAAAAAAAAAAAAwMzyYGmxMzMMbzMz0MbzMjZmBAAAAwMMzMzMjZGDAYmZmZGAAADMwMW0YZDw2A2AMjBAAYmBMGA
+  gear
+    head=,id=281239,bonus_id=6652/13696/13662/13335/14049/12854/13695,enchant_id=7991,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240892
+    shoulder=,id=271472,bonus_id=13335/40/13694/13697/12854,enchant_id=7973,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271477,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=32/49
+    shirt=,id=268274
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240890
+    hands=,id=271475,bonus_id=13335/13691/6652/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240890
+    legs=,id=271473,bonus_id=13335/40/13708/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=8019
+    finger1=,id=281029,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240890
+    finger2=,id=268266,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=270175,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=42/13335/12856
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=6241
+  bags
+    bag1=,id=114821
+  .bots give Morvikdg 241324 1
+  .bots give Morvikdg 259085 5
+  .bots give Morvikdg 242747 2
+  .bots give Morvikdg 271884 4
+  .bots give Morvikdg 271887 6
+  .bots give Morvikdg 243734 1
+
+bot Mabredadg Dwarf Female Paladin Holy 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAgZBAmBAYwyAmZWmZmlZMjhFzmZWMTTMMmZmxY2yAwAwGYjNzMAAAwMzyyilZG2YbMD2AmxAAMzAgxY0A
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271465,bonus_id=13335/40/13696/13692/13698/12854/13695,enchant_id=8017,gem_id=240916
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240916
+    shoulder=,id=271463,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271468,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8792/13836/13696,gem_id=240914
+    hands=,id=271466,bonus_id=12854/13335/13691/6652/13697,crafted_stats=32/36
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240916
+    legs=,id=271464,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=7935,crafted_stats=32/36
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=7963
+    finger1=,id=268266,bonus_id=6652/13668/13335/12854,enchant_id=8027,gem_id=240916
+    finger2=,id=159459,bonus_id=13440/6652/13668/12699/12854,enchant_id=8027,gem_id=240914
+    trinket1=,id=270162,bonus_id=40/13335/12856
+    trinket2=,id=270171,bonus_id=6652/13334/12856
+    main_hand=,id=268211,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=268196,bonus_id=6652/13335/12856
+  bags
+    bag1=,id=114821
+  .bots give Mabredadg 241320 1
+  .bots give Mabredadg 259085 5
+  .bots give Mabredadg 242747 2
+  .bots give Mabredadg 271884 3
+  .bots give Mabredadg 241308 5
+  keystone 586 21
+
+bot Menvardg NightElf Male Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=6652/13335/12854/14049/13696/13692/13698/1587/13695,enchant_id=8017,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240890
+    shoulder=,id=271454,bonus_id=6652/13335/12854/13694/13697/1587,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271459,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=36/32
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=49/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240890
+    finger2=,id=281029,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=281215,bonus_id=6652/13335/12856
+    trinket2=,id=270173,bonus_id=6652/13335/13848
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Menvardg 241324 1
+  .bots give Menvardg 259085 5
+  .bots give Menvardg 242747 2
+  .bots give Menvardg 271884 3
+  .bots give Menvardg 271887 7
+  .bots give Menvardg 243734 1
+
+bot Mogrundg Dwarf Male Shaman Elemental 90
+  runes 1279599 1279603 1287555 1279610
+  talents CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbLzMGjZZbZMmhZAAAAgFzsBDYAzGTgZBAmlZmZwCaDzsNzyMmZegxsMLzMLDjZmFAgZMAmZMMMA
+  gear
+    head=,id=271483,bonus_id=13335/40/13696/13692/13698/12854,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240908
+    shoulder=,id=271481,bonus_id=6652/13335/13848/13694/13697/1597,enchant_id=8001,crafted_stats=49/40
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271486,bonus_id=6652/13335/13846/13848/13690/13698/1597,enchant_id=7987,crafted_stats=49/40
+    wrist=,id=244584,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240908
+    hands=,id=271484,bonus_id=13334/6652/12854/14049/13691/13697/1587,enchant_id=8727
+    waist=,id=244581,bonus_id=12214/13667/13695/12497/13751/14001/8791/13836/13696,gem_id=240908
+    legs=,id=271482,bonus_id=13335/40/13848/13693/13698/1597,enchant_id=7935,crafted_stats=36/49
+    feet=,id=271440,bonus_id=40/13662/13335/10844/12854,enchant_id=8019,crafted_stats=36/32
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240908
+    finger2=,id=240949,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270164,bonus_id=6652/13335/12856
+    main_hand=,id=271092,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8791/13836
+  bags
+    bag1=,id=114821
+  .bots give Mogrundg 241326 1
+  .bots give Mogrundg 259085 5
+  .bots give Mogrundg 242747 2
+  .bots give Mogrundg 271884 3
+  .bots give Mogrundg 241308 6
+
+bot Mireldadg Dwarf Female Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279612
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmZbZMzMzMjBjZ2GAAAAGMGwYWMMwAzCL0iNMDYmBjZA
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7959,gem_id=240892,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240967/240902
+    shoulder=,id=271508,bonus_id=13335/41/12854/13694/13697/1587,enchant_id=8001,crafted_stats=49/36
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/41/14049/13690/13698/12854,enchant_id=7987,crafted_stats=32/49
+    wrist=,id=244576,bonus_id=12214/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240902
+    hands=,id=271511,bonus_id=13335/13691/6652/13697/12854,crafted_stats=36/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240902
+    legs=,id=271509,bonus_id=13335/43/13848/13693/13698/1597,enchant_id=8159
+    feet=,id=268261,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240918
+    finger2=,id=158366,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270175,bonus_id=6652/13335/13848
+    main_hand=,id=271093,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/13852/12497/13751/14001/13771/8960/8793/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Mireldadg 241322 1
+  .bots give Mireldadg 259085 5
+  .bots give Mireldadg 242747 2
+  .bots give Mireldadg 271884 3
+  .bots give Mireldadg 241288 5
+  .bots give Mireldadg 271887 1
+  .bots give Mireldadg 243734 2
+
+party Morvikdg,Mabredadg,Menvardg,Mogrundg,Mireldadg
+  instance 2825 mythic
+  keystone_route log-22980036
+
+bot Morvikdh Dwarf Male DeathKnight Blood 90
+  runes 1279599 1279605 1287555 1279609 1279614
+  talents CoPAAAAAAAAAAAAAAAAAAAAAAwMzyYGmxMzMMbzMz0MbzMjZmBAAAAwMMzMzMjZGDAYmZmZGAAADMwMW0YZDw2A2AMjBAAYmBMGA
+  gear
+    head=,id=281239,bonus_id=6652/13696/13662/13335/14049/12854/13695,enchant_id=7991,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240892
+    shoulder=,id=271472,bonus_id=13335/40/13694/13697/12854,enchant_id=7973,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271477,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=32/49
+    shirt=,id=268274
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240890
+    hands=,id=271475,bonus_id=13335/13691/6652/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240890
+    legs=,id=271473,bonus_id=13335/40/13708/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=8019
+    finger1=,id=281029,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240890
+    finger2=,id=268266,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=270175,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=42/13335/12856
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=6241
+  bags
+    bag1=,id=114821
+  .bots give Morvikdh 241324 1
+  .bots give Morvikdh 259085 5
+  .bots give Morvikdh 242747 2
+  .bots give Morvikdh 271884 4
+  .bots give Morvikdh 271887 6
+  .bots give Morvikdh 243734 1
+
+bot Mabredadh Dwarf Female Paladin Holy 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAgZBAmBAYwyAmZWmZmlZMjhFzmZWMTTMMmZmxY2yAwAwGYjNzMAAAwMzyyilZG2YbMD2AmxAAMzAgxY0A
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271465,bonus_id=13335/40/13696/13692/13698/12854/13695,enchant_id=8017,gem_id=240916
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240916
+    shoulder=,id=271463,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271468,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8792/13836/13696,gem_id=240914
+    hands=,id=271466,bonus_id=12854/13335/13691/6652/13697,crafted_stats=32/36
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240916
+    legs=,id=271464,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=7935,crafted_stats=32/36
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=7963
+    finger1=,id=268266,bonus_id=6652/13668/13335/12854,enchant_id=8027,gem_id=240916
+    finger2=,id=159459,bonus_id=13440/6652/13668/12699/12854,enchant_id=8027,gem_id=240914
+    trinket1=,id=270162,bonus_id=40/13335/12856
+    trinket2=,id=270171,bonus_id=6652/13334/12856
+    main_hand=,id=268211,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=268196,bonus_id=6652/13335/12856
+  bags
+    bag1=,id=114821
+  .bots give Mabredadh 241320 1
+  .bots give Mabredadh 259085 5
+  .bots give Mabredadh 242747 2
+  .bots give Mabredadh 271884 3
+  .bots give Mabredadh 241308 5
+  keystone 586 21
+
+bot Menvardh NightElf Male Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=6652/13335/12854/14049/13696/13692/13698/1587/13695,enchant_id=8017,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240890
+    shoulder=,id=271454,bonus_id=6652/13335/12854/13694/13697/1587,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271459,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=36/32
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=49/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240890
+    finger2=,id=281029,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=281215,bonus_id=6652/13335/12856
+    trinket2=,id=270173,bonus_id=6652/13335/13848
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Menvardh 241324 1
+  .bots give Menvardh 259085 5
+  .bots give Menvardh 242747 2
+  .bots give Menvardh 271884 3
+  .bots give Menvardh 271887 7
+  .bots give Menvardh 243734 1
+
+bot Mogrundh Dwarf Male Shaman Elemental 90
+  runes 1279599 1279603 1287555 1279610
+  talents CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbLzMGjZZbZMmhZAAAAgFzsBDYAzGTgZBAmlZmZwCaDzsNzyMmZegxsMLzMLDjZmFAgZMAmZMMMA
+  gear
+    head=,id=271483,bonus_id=13335/40/13696/13692/13698/12854,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240908
+    shoulder=,id=271481,bonus_id=6652/13335/13848/13694/13697/1597,enchant_id=8001,crafted_stats=49/40
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271486,bonus_id=6652/13335/13846/13848/13690/13698/1597,enchant_id=7987,crafted_stats=49/40
+    wrist=,id=244584,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240908
+    hands=,id=271484,bonus_id=13334/6652/12854/14049/13691/13697/1587,enchant_id=8727
+    waist=,id=244581,bonus_id=12214/13667/13695/12497/13751/14001/8791/13836/13696,gem_id=240908
+    legs=,id=271482,bonus_id=13335/40/13848/13693/13698/1597,enchant_id=7935,crafted_stats=36/49
+    feet=,id=271440,bonus_id=40/13662/13335/10844/12854,enchant_id=8019,crafted_stats=36/32
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240908
+    finger2=,id=240949,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270164,bonus_id=6652/13335/12856
+    main_hand=,id=271092,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8791/13836
+  bags
+    bag1=,id=114821
+  .bots give Mogrundh 241326 1
+  .bots give Mogrundh 259085 5
+  .bots give Mogrundh 242747 2
+  .bots give Mogrundh 271884 3
+  .bots give Mogrundh 241308 6
+
+bot Mireldadh Dwarf Female Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279612
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmZbZMzMzMjBjZ2GAAAAGMGwYWMMwAzCL0iNMDYmBjZA
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7959,gem_id=240892,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240967/240902
+    shoulder=,id=271508,bonus_id=13335/41/12854/13694/13697/1587,enchant_id=8001,crafted_stats=49/36
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/41/14049/13690/13698/12854,enchant_id=7987,crafted_stats=32/49
+    wrist=,id=244576,bonus_id=12214/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240902
+    hands=,id=271511,bonus_id=13335/13691/6652/13697/12854,crafted_stats=36/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240902
+    legs=,id=271509,bonus_id=13335/43/13848/13693/13698/1597,enchant_id=8159
+    feet=,id=268261,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240918
+    finger2=,id=158366,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270175,bonus_id=6652/13335/13848
+    main_hand=,id=271093,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/13852/12497/13751/14001/13771/8960/8793/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Mireldadh 241322 1
+  .bots give Mireldadh 259085 5
+  .bots give Mireldadh 242747 2
+  .bots give Mireldadh 271884 3
+  .bots give Mireldadh 241288 5
+  .bots give Mireldadh 271887 1
+  .bots give Mireldadh 243734 2
+
+party Morvikdh,Mabredadh,Menvardh,Mogrundh,Mireldadh
+  instance 2825 mythic
+  keystone_route log-22980036
+
+bot Morvikdi Dwarf Male DeathKnight Blood 90
+  runes 1279599 1279605 1287555 1279609 1279614
+  talents CoPAAAAAAAAAAAAAAAAAAAAAAwMzyYGmxMzMMbzMz0MbzMjZmBAAAAwMMzMzMjZGDAYmZmZGAAADMwMW0YZDw2A2AMjBAAYmBMGA
+  gear
+    head=,id=281239,bonus_id=6652/13696/13662/13335/14049/12854/13695,enchant_id=7991,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240892
+    shoulder=,id=271472,bonus_id=13335/40/13694/13697/12854,enchant_id=7973,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271477,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=32/49
+    shirt=,id=268274
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240890
+    hands=,id=271475,bonus_id=13335/13691/6652/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240890
+    legs=,id=271473,bonus_id=13335/40/13708/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=8019
+    finger1=,id=281029,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240890
+    finger2=,id=268266,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=270175,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=42/13335/12856
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=6241
+  bags
+    bag1=,id=114821
+  .bots give Morvikdi 241324 1
+  .bots give Morvikdi 259085 5
+  .bots give Morvikdi 242747 2
+  .bots give Morvikdi 271884 4
+  .bots give Morvikdi 271887 6
+  .bots give Morvikdi 243734 1
+
+bot Mabredadi Dwarf Female Paladin Holy 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAgZBAmBAYwyAmZWmZmlZMjhFzmZWMTTMMmZmxY2yAwAwGYjNzMAAAwMzyyilZG2YbMD2AmxAAMzAgxY0A
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271465,bonus_id=13335/40/13696/13692/13698/12854/13695,enchant_id=8017,gem_id=240916
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240916
+    shoulder=,id=271463,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271468,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8792/13836/13696,gem_id=240914
+    hands=,id=271466,bonus_id=12854/13335/13691/6652/13697,crafted_stats=32/36
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240916
+    legs=,id=271464,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=7935,crafted_stats=32/36
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=7963
+    finger1=,id=268266,bonus_id=6652/13668/13335/12854,enchant_id=8027,gem_id=240916
+    finger2=,id=159459,bonus_id=13440/6652/13668/12699/12854,enchant_id=8027,gem_id=240914
+    trinket1=,id=270162,bonus_id=40/13335/12856
+    trinket2=,id=270171,bonus_id=6652/13334/12856
+    main_hand=,id=268211,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=268196,bonus_id=6652/13335/12856
+  bags
+    bag1=,id=114821
+  .bots give Mabredadi 241320 1
+  .bots give Mabredadi 259085 5
+  .bots give Mabredadi 242747 2
+  .bots give Mabredadi 271884 3
+  .bots give Mabredadi 241308 5
+  keystone 586 21
+
+bot Menvardi NightElf Male Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=6652/13335/12854/14049/13696/13692/13698/1587/13695,enchant_id=8017,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240890
+    shoulder=,id=271454,bonus_id=6652/13335/12854/13694/13697/1587,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271459,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=36/32
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=49/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240890
+    finger2=,id=281029,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=281215,bonus_id=6652/13335/12856
+    trinket2=,id=270173,bonus_id=6652/13335/13848
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Menvardi 241324 1
+  .bots give Menvardi 259085 5
+  .bots give Menvardi 242747 2
+  .bots give Menvardi 271884 3
+  .bots give Menvardi 271887 7
+  .bots give Menvardi 243734 1
+
+bot Mogrundi Dwarf Male Shaman Elemental 90
+  runes 1279599 1279603 1287555 1279610
+  talents CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbLzMGjZZbZMmhZAAAAgFzsBDYAzGTgZBAmlZmZwCaDzsNzyMmZegxsMLzMLDjZmFAgZMAmZMMMA
+  gear
+    head=,id=271483,bonus_id=13335/40/13696/13692/13698/12854,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240908
+    shoulder=,id=271481,bonus_id=6652/13335/13848/13694/13697/1597,enchant_id=8001,crafted_stats=49/40
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271486,bonus_id=6652/13335/13846/13848/13690/13698/1597,enchant_id=7987,crafted_stats=49/40
+    wrist=,id=244584,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240908
+    hands=,id=271484,bonus_id=13334/6652/12854/14049/13691/13697/1587,enchant_id=8727
+    waist=,id=244581,bonus_id=12214/13667/13695/12497/13751/14001/8791/13836/13696,gem_id=240908
+    legs=,id=271482,bonus_id=13335/40/13848/13693/13698/1597,enchant_id=7935,crafted_stats=36/49
+    feet=,id=271440,bonus_id=40/13662/13335/10844/12854,enchant_id=8019,crafted_stats=36/32
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240908
+    finger2=,id=240949,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270164,bonus_id=6652/13335/12856
+    main_hand=,id=271092,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8791/13836
+  bags
+    bag1=,id=114821
+  .bots give Mogrundi 241326 1
+  .bots give Mogrundi 259085 5
+  .bots give Mogrundi 242747 2
+  .bots give Mogrundi 271884 3
+  .bots give Mogrundi 241308 6
+
+bot Mireldadi Dwarf Female Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279612
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmZbZMzMzMjBjZ2GAAAAGMGwYWMMwAzCL0iNMDYmBjZA
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7959,gem_id=240892,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240967/240902
+    shoulder=,id=271508,bonus_id=13335/41/12854/13694/13697/1587,enchant_id=8001,crafted_stats=49/36
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/41/14049/13690/13698/12854,enchant_id=7987,crafted_stats=32/49
+    wrist=,id=244576,bonus_id=12214/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240902
+    hands=,id=271511,bonus_id=13335/13691/6652/13697/12854,crafted_stats=36/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240902
+    legs=,id=271509,bonus_id=13335/43/13848/13693/13698/1597,enchant_id=8159
+    feet=,id=268261,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240918
+    finger2=,id=158366,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270175,bonus_id=6652/13335/13848
+    main_hand=,id=271093,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/13852/12497/13751/14001/13771/8960/8793/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Mireldadi 241322 1
+  .bots give Mireldadi 259085 5
+  .bots give Mireldadi 242747 2
+  .bots give Mireldadi 271884 3
+  .bots give Mireldadi 241288 5
+  .bots give Mireldadi 271887 1
+  .bots give Mireldadi 243734 2
+
+party Morvikdi,Mabredadi,Menvardi,Mogrundi,Mireldadi
+  instance 2825 mythic
+  keystone_route log-22980036
+
+bot Morvikdj Dwarf Male DeathKnight Blood 90
+  runes 1279599 1279605 1287555 1279609 1279614
+  talents CoPAAAAAAAAAAAAAAAAAAAAAAwMzyYGmxMzMMbzMz0MbzMjZmBAAAAwMMzMzMjZGDAYmZmZGAAADMwMW0YZDw2A2AMjBAAYmBMGA
+  gear
+    head=,id=281239,bonus_id=6652/13696/13662/13335/14049/12854/13695,enchant_id=7991,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240892
+    shoulder=,id=271472,bonus_id=13335/40/13694/13697/12854,enchant_id=7973,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271477,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=32/49
+    shirt=,id=268274
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240890
+    hands=,id=271475,bonus_id=13335/13691/6652/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240890
+    legs=,id=271473,bonus_id=13335/40/13708/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=8019
+    finger1=,id=281029,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240890
+    finger2=,id=268266,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=270175,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=42/13335/12856
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=6241
+  bags
+    bag1=,id=114821
+  .bots give Morvikdj 241324 1
+  .bots give Morvikdj 259085 5
+  .bots give Morvikdj 242747 2
+  .bots give Morvikdj 271884 4
+  .bots give Morvikdj 271887 6
+  .bots give Morvikdj 243734 1
+
+bot Mabredadj Dwarf Female Paladin Holy 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAgZBAmBAYwyAmZWmZmlZMjhFzmZWMTTMMmZmxY2yAwAwGYjNzMAAAwMzyyilZG2YbMD2AmxAAMzAgxY0A
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271465,bonus_id=13335/40/13696/13692/13698/12854/13695,enchant_id=8017,gem_id=240916
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240916
+    shoulder=,id=271463,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271468,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8792/13836/13696,gem_id=240914
+    hands=,id=271466,bonus_id=12854/13335/13691/6652/13697,crafted_stats=32/36
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240916
+    legs=,id=271464,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=7935,crafted_stats=32/36
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=7963
+    finger1=,id=268266,bonus_id=6652/13668/13335/12854,enchant_id=8027,gem_id=240916
+    finger2=,id=159459,bonus_id=13440/6652/13668/12699/12854,enchant_id=8027,gem_id=240914
+    trinket1=,id=270162,bonus_id=40/13335/12856
+    trinket2=,id=270171,bonus_id=6652/13334/12856
+    main_hand=,id=268211,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=268196,bonus_id=6652/13335/12856
+  bags
+    bag1=,id=114821
+  .bots give Mabredadj 241320 1
+  .bots give Mabredadj 259085 5
+  .bots give Mabredadj 242747 2
+  .bots give Mabredadj 271884 3
+  .bots give Mabredadj 241308 5
+  keystone 586 21
+
+bot Menvardj NightElf Male Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=6652/13335/12854/14049/13696/13692/13698/1587/13695,enchant_id=8017,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240890
+    shoulder=,id=271454,bonus_id=6652/13335/12854/13694/13697/1587,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271459,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=36/32
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=49/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240890
+    finger2=,id=281029,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=281215,bonus_id=6652/13335/12856
+    trinket2=,id=270173,bonus_id=6652/13335/13848
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Menvardj 241324 1
+  .bots give Menvardj 259085 5
+  .bots give Menvardj 242747 2
+  .bots give Menvardj 271884 3
+  .bots give Menvardj 271887 7
+  .bots give Menvardj 243734 1
+
+bot Mogrundj Dwarf Male Shaman Elemental 90
+  runes 1279599 1279603 1287555 1279610
+  talents CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbLzMGjZZbZMmhZAAAAgFzsBDYAzGTgZBAmlZmZwCaDzsNzyMmZegxsMLzMLDjZmFAgZMAmZMMMA
+  gear
+    head=,id=271483,bonus_id=13335/40/13696/13692/13698/12854,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240908
+    shoulder=,id=271481,bonus_id=6652/13335/13848/13694/13697/1597,enchant_id=8001,crafted_stats=49/40
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271486,bonus_id=6652/13335/13846/13848/13690/13698/1597,enchant_id=7987,crafted_stats=49/40
+    wrist=,id=244584,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240908
+    hands=,id=271484,bonus_id=13334/6652/12854/14049/13691/13697/1587,enchant_id=8727
+    waist=,id=244581,bonus_id=12214/13667/13695/12497/13751/14001/8791/13836/13696,gem_id=240908
+    legs=,id=271482,bonus_id=13335/40/13848/13693/13698/1597,enchant_id=7935,crafted_stats=36/49
+    feet=,id=271440,bonus_id=40/13662/13335/10844/12854,enchant_id=8019,crafted_stats=36/32
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240908
+    finger2=,id=240949,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270164,bonus_id=6652/13335/12856
+    main_hand=,id=271092,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8791/13836
+  bags
+    bag1=,id=114821
+  .bots give Mogrundj 241326 1
+  .bots give Mogrundj 259085 5
+  .bots give Mogrundj 242747 2
+  .bots give Mogrundj 271884 3
+  .bots give Mogrundj 241308 6
+
+bot Mireldadj Dwarf Female Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279612
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmZbZMzMzMjBjZ2GAAAAGMGwYWMMwAzCL0iNMDYmBjZA
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7959,gem_id=240892,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240967/240902
+    shoulder=,id=271508,bonus_id=13335/41/12854/13694/13697/1587,enchant_id=8001,crafted_stats=49/36
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/41/14049/13690/13698/12854,enchant_id=7987,crafted_stats=32/49
+    wrist=,id=244576,bonus_id=12214/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240902
+    hands=,id=271511,bonus_id=13335/13691/6652/13697/12854,crafted_stats=36/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240902
+    legs=,id=271509,bonus_id=13335/43/13848/13693/13698/1597,enchant_id=8159
+    feet=,id=268261,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240918
+    finger2=,id=158366,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270175,bonus_id=6652/13335/13848
+    main_hand=,id=271093,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/13852/12497/13751/14001/13771/8960/8793/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Mireldadj 241322 1
+  .bots give Mireldadj 259085 5
+  .bots give Mireldadj 242747 2
+  .bots give Mireldadj 271884 3
+  .bots give Mireldadj 241288 5
+  .bots give Mireldadj 271887 1
+  .bots give Mireldadj 243734 2
+
+party Morvikdj,Mabredadj,Menvardj,Mogrundj,Mireldadj
+  instance 2825 mythic
+  keystone_route log-22980036
+
+bot Morvikdk Dwarf Male DeathKnight Blood 90
+  runes 1279599 1279605 1287555 1279609 1279614
+  talents CoPAAAAAAAAAAAAAAAAAAAAAAwMzyYGmxMzMMbzMz0MbzMjZmBAAAAwMMzMzMjZGDAYmZmZGAAADMwMW0YZDw2A2AMjBAAYmBMGA
+  gear
+    head=,id=281239,bonus_id=6652/13696/13662/13335/14049/12854/13695,enchant_id=7991,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240892
+    shoulder=,id=271472,bonus_id=13335/40/13694/13697/12854,enchant_id=7973,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271477,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=32/49
+    shirt=,id=268274
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240890
+    hands=,id=271475,bonus_id=13335/13691/6652/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240890
+    legs=,id=271473,bonus_id=13335/40/13708/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=8019
+    finger1=,id=281029,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240890
+    finger2=,id=268266,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=270175,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=42/13335/12856
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=6241
+  bags
+    bag1=,id=114821
+  .bots give Morvikdk 241324 1
+  .bots give Morvikdk 259085 5
+  .bots give Morvikdk 242747 2
+  .bots give Morvikdk 271884 4
+  .bots give Morvikdk 271887 6
+  .bots give Morvikdk 243734 1
+
+bot Mabredadk Dwarf Female Paladin Holy 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAgZBAmBAYwyAmZWmZmlZMjhFzmZWMTTMMmZmxY2yAwAwGYjNzMAAAwMzyyilZG2YbMD2AmxAAMzAgxY0A
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271465,bonus_id=13335/40/13696/13692/13698/12854/13695,enchant_id=8017,gem_id=240916
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240916
+    shoulder=,id=271463,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271468,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8792/13836/13696,gem_id=240914
+    hands=,id=271466,bonus_id=12854/13335/13691/6652/13697,crafted_stats=32/36
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240916
+    legs=,id=271464,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=7935,crafted_stats=32/36
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=7963
+    finger1=,id=268266,bonus_id=6652/13668/13335/12854,enchant_id=8027,gem_id=240916
+    finger2=,id=159459,bonus_id=13440/6652/13668/12699/12854,enchant_id=8027,gem_id=240914
+    trinket1=,id=270162,bonus_id=40/13335/12856
+    trinket2=,id=270171,bonus_id=6652/13334/12856
+    main_hand=,id=268211,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=268196,bonus_id=6652/13335/12856
+  bags
+    bag1=,id=114821
+  .bots give Mabredadk 241320 1
+  .bots give Mabredadk 259085 5
+  .bots give Mabredadk 242747 2
+  .bots give Mabredadk 271884 3
+  .bots give Mabredadk 241308 5
+  keystone 586 21
+
+bot Menvardk NightElf Male Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=6652/13335/12854/14049/13696/13692/13698/1587/13695,enchant_id=8017,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240890
+    shoulder=,id=271454,bonus_id=6652/13335/12854/13694/13697/1587,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271459,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=36/32
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=49/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240890
+    finger2=,id=281029,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=281215,bonus_id=6652/13335/12856
+    trinket2=,id=270173,bonus_id=6652/13335/13848
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Menvardk 241324 1
+  .bots give Menvardk 259085 5
+  .bots give Menvardk 242747 2
+  .bots give Menvardk 271884 3
+  .bots give Menvardk 271887 7
+  .bots give Menvardk 243734 1
+
+bot Mogrundk Dwarf Male Shaman Elemental 90
+  runes 1279599 1279603 1287555 1279610
+  talents CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbLzMGjZZbZMmhZAAAAgFzsBDYAzGTgZBAmlZmZwCaDzsNzyMmZegxsMLzMLDjZmFAgZMAmZMMMA
+  gear
+    head=,id=271483,bonus_id=13335/40/13696/13692/13698/12854,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240908
+    shoulder=,id=271481,bonus_id=6652/13335/13848/13694/13697/1597,enchant_id=8001,crafted_stats=49/40
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271486,bonus_id=6652/13335/13846/13848/13690/13698/1597,enchant_id=7987,crafted_stats=49/40
+    wrist=,id=244584,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240908
+    hands=,id=271484,bonus_id=13334/6652/12854/14049/13691/13697/1587,enchant_id=8727
+    waist=,id=244581,bonus_id=12214/13667/13695/12497/13751/14001/8791/13836/13696,gem_id=240908
+    legs=,id=271482,bonus_id=13335/40/13848/13693/13698/1597,enchant_id=7935,crafted_stats=36/49
+    feet=,id=271440,bonus_id=40/13662/13335/10844/12854,enchant_id=8019,crafted_stats=36/32
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240908
+    finger2=,id=240949,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270164,bonus_id=6652/13335/12856
+    main_hand=,id=271092,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8791/13836
+  bags
+    bag1=,id=114821
+  .bots give Mogrundk 241326 1
+  .bots give Mogrundk 259085 5
+  .bots give Mogrundk 242747 2
+  .bots give Mogrundk 271884 3
+  .bots give Mogrundk 241308 6
+
+bot Mireldadk Dwarf Female Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279612
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmZbZMzMzMjBjZ2GAAAAGMGwYWMMwAzCL0iNMDYmBjZA
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7959,gem_id=240892,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240967/240902
+    shoulder=,id=271508,bonus_id=13335/41/12854/13694/13697/1587,enchant_id=8001,crafted_stats=49/36
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/41/14049/13690/13698/12854,enchant_id=7987,crafted_stats=32/49
+    wrist=,id=244576,bonus_id=12214/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240902
+    hands=,id=271511,bonus_id=13335/13691/6652/13697/12854,crafted_stats=36/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240902
+    legs=,id=271509,bonus_id=13335/43/13848/13693/13698/1597,enchant_id=8159
+    feet=,id=268261,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240918
+    finger2=,id=158366,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270175,bonus_id=6652/13335/13848
+    main_hand=,id=271093,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/13852/12497/13751/14001/13771/8960/8793/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Mireldadk 241322 1
+  .bots give Mireldadk 259085 5
+  .bots give Mireldadk 242747 2
+  .bots give Mireldadk 271884 3
+  .bots give Mireldadk 241288 5
+  .bots give Mireldadk 271887 1
+  .bots give Mireldadk 243734 2
+
+party Morvikdk,Mabredadk,Menvardk,Mogrundk,Mireldadk
+  instance 2825 mythic
+  keystone_route log-22980036
+
+bot Morvikdl Dwarf Male DeathKnight Blood 90
+  runes 1279599 1279605 1287555 1279609 1279614
+  talents CoPAAAAAAAAAAAAAAAAAAAAAAwMzyYGmxMzMMbzMz0MbzMjZmBAAAAwMMzMzMjZGDAYmZmZGAAADMwMW0YZDw2A2AMjBAAYmBMGA
+  gear
+    head=,id=281239,bonus_id=6652/13696/13662/13335/14049/12854/13695,enchant_id=7991,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240892
+    shoulder=,id=271472,bonus_id=13335/40/13694/13697/12854,enchant_id=7973,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271477,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=32/49
+    shirt=,id=268274
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240890
+    hands=,id=271475,bonus_id=13335/13691/6652/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240890
+    legs=,id=271473,bonus_id=13335/40/13708/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=8019
+    finger1=,id=281029,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240890
+    finger2=,id=268266,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=270175,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=42/13335/12856
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=6241
+  bags
+    bag1=,id=114821
+  .bots give Morvikdl 241324 1
+  .bots give Morvikdl 259085 5
+  .bots give Morvikdl 242747 2
+  .bots give Morvikdl 271884 4
+  .bots give Morvikdl 271887 6
+  .bots give Morvikdl 243734 1
+
+bot Mabredadl Dwarf Female Paladin Holy 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAgZBAmBAYwyAmZWmZmlZMjhFzmZWMTTMMmZmxY2yAwAwGYjNzMAAAwMzyyilZG2YbMD2AmxAAMzAgxY0A
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271465,bonus_id=13335/40/13696/13692/13698/12854/13695,enchant_id=8017,gem_id=240916
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240916
+    shoulder=,id=271463,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271468,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8792/13836/13696,gem_id=240914
+    hands=,id=271466,bonus_id=12854/13335/13691/6652/13697,crafted_stats=32/36
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240916
+    legs=,id=271464,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=7935,crafted_stats=32/36
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=7963
+    finger1=,id=268266,bonus_id=6652/13668/13335/12854,enchant_id=8027,gem_id=240916
+    finger2=,id=159459,bonus_id=13440/6652/13668/12699/12854,enchant_id=8027,gem_id=240914
+    trinket1=,id=270162,bonus_id=40/13335/12856
+    trinket2=,id=270171,bonus_id=6652/13334/12856
+    main_hand=,id=268211,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=268196,bonus_id=6652/13335/12856
+  bags
+    bag1=,id=114821
+  .bots give Mabredadl 241320 1
+  .bots give Mabredadl 259085 5
+  .bots give Mabredadl 242747 2
+  .bots give Mabredadl 271884 3
+  .bots give Mabredadl 241308 5
+  keystone 586 21
+
+bot Menvardl NightElf Male Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=6652/13335/12854/14049/13696/13692/13698/1587/13695,enchant_id=8017,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240890
+    shoulder=,id=271454,bonus_id=6652/13335/12854/13694/13697/1587,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271459,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=36/32
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=49/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240890
+    finger2=,id=281029,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=281215,bonus_id=6652/13335/12856
+    trinket2=,id=270173,bonus_id=6652/13335/13848
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Menvardl 241324 1
+  .bots give Menvardl 259085 5
+  .bots give Menvardl 242747 2
+  .bots give Menvardl 271884 3
+  .bots give Menvardl 271887 7
+  .bots give Menvardl 243734 1
+
+bot Mogrundl Dwarf Male Shaman Elemental 90
+  runes 1279599 1279603 1287555 1279610
+  talents CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbLzMGjZZbZMmhZAAAAgFzsBDYAzGTgZBAmlZmZwCaDzsNzyMmZegxsMLzMLDjZmFAgZMAmZMMMA
+  gear
+    head=,id=271483,bonus_id=13335/40/13696/13692/13698/12854,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240908
+    shoulder=,id=271481,bonus_id=6652/13335/13848/13694/13697/1597,enchant_id=8001,crafted_stats=49/40
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271486,bonus_id=6652/13335/13846/13848/13690/13698/1597,enchant_id=7987,crafted_stats=49/40
+    wrist=,id=244584,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240908
+    hands=,id=271484,bonus_id=13334/6652/12854/14049/13691/13697/1587,enchant_id=8727
+    waist=,id=244581,bonus_id=12214/13667/13695/12497/13751/14001/8791/13836/13696,gem_id=240908
+    legs=,id=271482,bonus_id=13335/40/13848/13693/13698/1597,enchant_id=7935,crafted_stats=36/49
+    feet=,id=271440,bonus_id=40/13662/13335/10844/12854,enchant_id=8019,crafted_stats=36/32
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240908
+    finger2=,id=240949,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270164,bonus_id=6652/13335/12856
+    main_hand=,id=271092,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8791/13836
+  bags
+    bag1=,id=114821
+  .bots give Mogrundl 241326 1
+  .bots give Mogrundl 259085 5
+  .bots give Mogrundl 242747 2
+  .bots give Mogrundl 271884 3
+  .bots give Mogrundl 241308 6
+
+bot Mireldadl Dwarf Female Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279612
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmZbZMzMzMjBjZ2GAAAAGMGwYWMMwAzCL0iNMDYmBjZA
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7959,gem_id=240892,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240967/240902
+    shoulder=,id=271508,bonus_id=13335/41/12854/13694/13697/1587,enchant_id=8001,crafted_stats=49/36
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/41/14049/13690/13698/12854,enchant_id=7987,crafted_stats=32/49
+    wrist=,id=244576,bonus_id=12214/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240902
+    hands=,id=271511,bonus_id=13335/13691/6652/13697/12854,crafted_stats=36/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240902
+    legs=,id=271509,bonus_id=13335/43/13848/13693/13698/1597,enchant_id=8159
+    feet=,id=268261,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240918
+    finger2=,id=158366,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270175,bonus_id=6652/13335/13848
+    main_hand=,id=271093,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/13852/12497/13751/14001/13771/8960/8793/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Mireldadl 241322 1
+  .bots give Mireldadl 259085 5
+  .bots give Mireldadl 242747 2
+  .bots give Mireldadl 271884 3
+  .bots give Mireldadl 241288 5
+  .bots give Mireldadl 271887 1
+  .bots give Mireldadl 243734 2
+
+party Morvikdl,Mabredadl,Menvardl,Mogrundl,Mireldadl
+  instance 2825 mythic
+  keystone_route log-22980036
+
+bot Morvikdm Dwarf Male DeathKnight Blood 90
+  runes 1279599 1279605 1287555 1279609 1279614
+  talents CoPAAAAAAAAAAAAAAAAAAAAAAwMzyYGmxMzMMbzMz0MbzMjZmBAAAAwMMzMzMjZGDAYmZmZGAAADMwMW0YZDw2A2AMjBAAYmBMGA
+  gear
+    head=,id=281239,bonus_id=6652/13696/13662/13335/14049/12854/13695,enchant_id=7991,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240892
+    shoulder=,id=271472,bonus_id=13335/40/13694/13697/12854,enchant_id=7973,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271477,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=32/49
+    shirt=,id=268274
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240890
+    hands=,id=271475,bonus_id=13335/13691/6652/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240890
+    legs=,id=271473,bonus_id=13335/40/13708/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=8019
+    finger1=,id=281029,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240890
+    finger2=,id=268266,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=270175,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=42/13335/12856
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=6241
+  bags
+    bag1=,id=114821
+  .bots give Morvikdm 241324 1
+  .bots give Morvikdm 259085 5
+  .bots give Morvikdm 242747 2
+  .bots give Morvikdm 271884 4
+  .bots give Morvikdm 271887 6
+  .bots give Morvikdm 243734 1
+
+bot Mabredadm Dwarf Female Paladin Holy 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAgZBAmBAYwyAmZWmZmlZMjhFzmZWMTTMMmZmxY2yAwAwGYjNzMAAAwMzyyilZG2YbMD2AmxAAMzAgxY0A
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271465,bonus_id=13335/40/13696/13692/13698/12854/13695,enchant_id=8017,gem_id=240916
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240916
+    shoulder=,id=271463,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271468,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8792/13836/13696,gem_id=240914
+    hands=,id=271466,bonus_id=12854/13335/13691/6652/13697,crafted_stats=32/36
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240916
+    legs=,id=271464,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=7935,crafted_stats=32/36
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=7963
+    finger1=,id=268266,bonus_id=6652/13668/13335/12854,enchant_id=8027,gem_id=240916
+    finger2=,id=159459,bonus_id=13440/6652/13668/12699/12854,enchant_id=8027,gem_id=240914
+    trinket1=,id=270162,bonus_id=40/13335/12856
+    trinket2=,id=270171,bonus_id=6652/13334/12856
+    main_hand=,id=268211,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=268196,bonus_id=6652/13335/12856
+  bags
+    bag1=,id=114821
+  .bots give Mabredadm 241320 1
+  .bots give Mabredadm 259085 5
+  .bots give Mabredadm 242747 2
+  .bots give Mabredadm 271884 3
+  .bots give Mabredadm 241308 5
+  keystone 586 21
+
+bot Menvardm NightElf Male Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=6652/13335/12854/14049/13696/13692/13698/1587/13695,enchant_id=8017,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240890
+    shoulder=,id=271454,bonus_id=6652/13335/12854/13694/13697/1587,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271459,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=36/32
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=49/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240890
+    finger2=,id=281029,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=281215,bonus_id=6652/13335/12856
+    trinket2=,id=270173,bonus_id=6652/13335/13848
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Menvardm 241324 1
+  .bots give Menvardm 259085 5
+  .bots give Menvardm 242747 2
+  .bots give Menvardm 271884 3
+  .bots give Menvardm 271887 7
+  .bots give Menvardm 243734 1
+
+bot Mogrundm Dwarf Male Shaman Elemental 90
+  runes 1279599 1279603 1287555 1279610
+  talents CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbLzMGjZZbZMmhZAAAAgFzsBDYAzGTgZBAmlZmZwCaDzsNzyMmZegxsMLzMLDjZmFAgZMAmZMMMA
+  gear
+    head=,id=271483,bonus_id=13335/40/13696/13692/13698/12854,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240908
+    shoulder=,id=271481,bonus_id=6652/13335/13848/13694/13697/1597,enchant_id=8001,crafted_stats=49/40
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271486,bonus_id=6652/13335/13846/13848/13690/13698/1597,enchant_id=7987,crafted_stats=49/40
+    wrist=,id=244584,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240908
+    hands=,id=271484,bonus_id=13334/6652/12854/14049/13691/13697/1587,enchant_id=8727
+    waist=,id=244581,bonus_id=12214/13667/13695/12497/13751/14001/8791/13836/13696,gem_id=240908
+    legs=,id=271482,bonus_id=13335/40/13848/13693/13698/1597,enchant_id=7935,crafted_stats=36/49
+    feet=,id=271440,bonus_id=40/13662/13335/10844/12854,enchant_id=8019,crafted_stats=36/32
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240908
+    finger2=,id=240949,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270164,bonus_id=6652/13335/12856
+    main_hand=,id=271092,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8791/13836
+  bags
+    bag1=,id=114821
+  .bots give Mogrundm 241326 1
+  .bots give Mogrundm 259085 5
+  .bots give Mogrundm 242747 2
+  .bots give Mogrundm 271884 3
+  .bots give Mogrundm 241308 6
+
+bot Mireldadm Dwarf Female Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279612
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmZbZMzMzMjBjZ2GAAAAGMGwYWMMwAzCL0iNMDYmBjZA
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7959,gem_id=240892,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240967/240902
+    shoulder=,id=271508,bonus_id=13335/41/12854/13694/13697/1587,enchant_id=8001,crafted_stats=49/36
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/41/14049/13690/13698/12854,enchant_id=7987,crafted_stats=32/49
+    wrist=,id=244576,bonus_id=12214/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240902
+    hands=,id=271511,bonus_id=13335/13691/6652/13697/12854,crafted_stats=36/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240902
+    legs=,id=271509,bonus_id=13335/43/13848/13693/13698/1597,enchant_id=8159
+    feet=,id=268261,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240918
+    finger2=,id=158366,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270175,bonus_id=6652/13335/13848
+    main_hand=,id=271093,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/13852/12497/13751/14001/13771/8960/8793/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Mireldadm 241322 1
+  .bots give Mireldadm 259085 5
+  .bots give Mireldadm 242747 2
+  .bots give Mireldadm 271884 3
+  .bots give Mireldadm 241288 5
+  .bots give Mireldadm 271887 1
+  .bots give Mireldadm 243734 2
+
+party Morvikdm,Mabredadm,Menvardm,Mogrundm,Mireldadm
+  instance 2825 mythic
+  keystone_route log-22980036
+
+bot Morvikdn Dwarf Male DeathKnight Blood 90
+  runes 1279599 1279605 1287555 1279609 1279614
+  talents CoPAAAAAAAAAAAAAAAAAAAAAAwMzyYGmxMzMMbzMz0MbzMjZmBAAAAwMMzMzMjZGDAYmZmZGAAADMwMW0YZDw2A2AMjBAAYmBMGA
+  gear
+    head=,id=281239,bonus_id=6652/13696/13662/13335/14049/12854/13695,enchant_id=7991,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240892
+    shoulder=,id=271472,bonus_id=13335/40/13694/13697/12854,enchant_id=7973,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271477,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=32/49
+    shirt=,id=268274
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240890
+    hands=,id=271475,bonus_id=13335/13691/6652/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240890
+    legs=,id=271473,bonus_id=13335/40/13708/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=8019
+    finger1=,id=281029,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240890
+    finger2=,id=268266,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=270175,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=42/13335/12856
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=6241
+  bags
+    bag1=,id=114821
+  .bots give Morvikdn 241324 1
+  .bots give Morvikdn 259085 5
+  .bots give Morvikdn 242747 2
+  .bots give Morvikdn 271884 4
+  .bots give Morvikdn 271887 6
+  .bots give Morvikdn 243734 1
+
+bot Mabredadn Dwarf Female Paladin Holy 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAgZBAmBAYwyAmZWmZmlZMjhFzmZWMTTMMmZmxY2yAwAwGYjNzMAAAwMzyyilZG2YbMD2AmxAAMzAgxY0A
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271465,bonus_id=13335/40/13696/13692/13698/12854/13695,enchant_id=8017,gem_id=240916
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240916
+    shoulder=,id=271463,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271468,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8792/13836/13696,gem_id=240914
+    hands=,id=271466,bonus_id=12854/13335/13691/6652/13697,crafted_stats=32/36
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240916
+    legs=,id=271464,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=7935,crafted_stats=32/36
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=7963
+    finger1=,id=268266,bonus_id=6652/13668/13335/12854,enchant_id=8027,gem_id=240916
+    finger2=,id=159459,bonus_id=13440/6652/13668/12699/12854,enchant_id=8027,gem_id=240914
+    trinket1=,id=270162,bonus_id=40/13335/12856
+    trinket2=,id=270171,bonus_id=6652/13334/12856
+    main_hand=,id=268211,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=268196,bonus_id=6652/13335/12856
+  bags
+    bag1=,id=114821
+  .bots give Mabredadn 241320 1
+  .bots give Mabredadn 259085 5
+  .bots give Mabredadn 242747 2
+  .bots give Mabredadn 271884 3
+  .bots give Mabredadn 241308 5
+  keystone 586 21
+
+bot Menvardn NightElf Male Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=6652/13335/12854/14049/13696/13692/13698/1587/13695,enchant_id=8017,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240890
+    shoulder=,id=271454,bonus_id=6652/13335/12854/13694/13697/1587,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271459,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=36/32
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=49/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240890
+    finger2=,id=281029,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=281215,bonus_id=6652/13335/12856
+    trinket2=,id=270173,bonus_id=6652/13335/13848
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Menvardn 241324 1
+  .bots give Menvardn 259085 5
+  .bots give Menvardn 242747 2
+  .bots give Menvardn 271884 3
+  .bots give Menvardn 271887 7
+  .bots give Menvardn 243734 1
+
+bot Mogrundn Dwarf Male Shaman Elemental 90
+  runes 1279599 1279603 1287555 1279610
+  talents CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbLzMGjZZbZMmhZAAAAgFzsBDYAzGTgZBAmlZmZwCaDzsNzyMmZegxsMLzMLDjZmFAgZMAmZMMMA
+  gear
+    head=,id=271483,bonus_id=13335/40/13696/13692/13698/12854,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240908
+    shoulder=,id=271481,bonus_id=6652/13335/13848/13694/13697/1597,enchant_id=8001,crafted_stats=49/40
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271486,bonus_id=6652/13335/13846/13848/13690/13698/1597,enchant_id=7987,crafted_stats=49/40
+    wrist=,id=244584,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240908
+    hands=,id=271484,bonus_id=13334/6652/12854/14049/13691/13697/1587,enchant_id=8727
+    waist=,id=244581,bonus_id=12214/13667/13695/12497/13751/14001/8791/13836/13696,gem_id=240908
+    legs=,id=271482,bonus_id=13335/40/13848/13693/13698/1597,enchant_id=7935,crafted_stats=36/49
+    feet=,id=271440,bonus_id=40/13662/13335/10844/12854,enchant_id=8019,crafted_stats=36/32
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240908
+    finger2=,id=240949,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270164,bonus_id=6652/13335/12856
+    main_hand=,id=271092,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8791/13836
+  bags
+    bag1=,id=114821
+  .bots give Mogrundn 241326 1
+  .bots give Mogrundn 259085 5
+  .bots give Mogrundn 242747 2
+  .bots give Mogrundn 271884 3
+  .bots give Mogrundn 241308 6
+
+bot Mireldadn Dwarf Female Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279612
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmZbZMzMzMjBjZ2GAAAAGMGwYWMMwAzCL0iNMDYmBjZA
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7959,gem_id=240892,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240967/240902
+    shoulder=,id=271508,bonus_id=13335/41/12854/13694/13697/1587,enchant_id=8001,crafted_stats=49/36
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/41/14049/13690/13698/12854,enchant_id=7987,crafted_stats=32/49
+    wrist=,id=244576,bonus_id=12214/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240902
+    hands=,id=271511,bonus_id=13335/13691/6652/13697/12854,crafted_stats=36/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240902
+    legs=,id=271509,bonus_id=13335/43/13848/13693/13698/1597,enchant_id=8159
+    feet=,id=268261,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240918
+    finger2=,id=158366,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270175,bonus_id=6652/13335/13848
+    main_hand=,id=271093,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/13852/12497/13751/14001/13771/8960/8793/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Mireldadn 241322 1
+  .bots give Mireldadn 259085 5
+  .bots give Mireldadn 242747 2
+  .bots give Mireldadn 271884 3
+  .bots give Mireldadn 241288 5
+  .bots give Mireldadn 271887 1
+  .bots give Mireldadn 243734 2
+
+party Morvikdn,Mabredadn,Menvardn,Mogrundn,Mireldadn
+  instance 2825 mythic
+  keystone_route log-22980036

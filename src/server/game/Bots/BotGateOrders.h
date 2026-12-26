@@ -115,6 +115,7 @@ public:
         uint32 Uses = 0;
         uint32 UsedMs = 0;                  // when the last use was executed
         std::map<uint64, uint32> ErrandFails;   // bot-state: owner Party - the errands to a spawn that ran out of time
+        std::set<uint64> BrokenOff;         // the spawns a creature kept a member from in the fight a gate's walk woke
         std::set<uint64> NoErrand;          // the spawns no member is sent to any more: the puller's
         uint32 WaitMs = 0;                  // since when the puller waits at the spending spawns with none to use
         uint32 ShareMs = 0;                 // the last time the errands were shared out, and whether the gate led the walk then
@@ -174,6 +175,8 @@ public:
     static bool HoldsBot(Player const* bot);
     /// Whether \a member is on an errand: the party's walk and its next pull do not wait for it.
     static bool OnErrand(BotInstanceController& controller, BotDungeonMgr::Run const& run, Player const* member);
+    /// Whether \a bot attacks \a target by itself: always but on an errand away from the puller (`BotGateRules::AttacksOnErrand`).
+    static bool AttackAllowed(Player const* bot, Unit const* target);
     /// The key of the spawn \a member is on an errand to, 0 for none.
     static uint64 ErrandOf(BotInstanceController& controller, BotDungeonMgr::Run const& run, Player const* member);
     /// The key of the spawn the puller \a puller walks to for the party, 0 for none.

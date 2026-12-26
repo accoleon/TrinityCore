@@ -23,6 +23,7 @@
 #include "BotAI.h"
 #include "BotCombatMetrics.h"
 #include "BotDungeonMgr.h"
+#include "BotGateOrders.h"
 #include "BotHealerReach.h"
 #include "BotEncounter.h"
 #include "BotPullChainOrders.h"
@@ -1444,6 +1445,13 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             && !sBotDungeonMgr->OpenAllowed(bot, castTarget, "rotation"))
         {
             noteGate("only_tank_opens", "target", 68, castId, gateSpell, rule.Line, castTarget);
+            continue;
+        }
+        // A member on its way to a gate's spawn away from the puller strikes only what attacks it.
+        if (castTarget != bot && !orderedKick && !orderedCast && (!castInfo->IsPositive() || SpellNeedsEnemyTarget(castInfo))
+            && !BotGateOrders::AttackAllowed(bot, castTarget))
+        {
+            noteGate("only_tank_opens", "errand", 76, castId, gateSpell, rule.Line, castTarget);
             continue;
         }
         // ... nor on one whose neighbour nobody has pulled a worn proc would strike. While the puller draws a gather that holds for an

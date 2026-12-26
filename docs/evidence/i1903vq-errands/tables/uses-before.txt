@@ -1,0 +1,47 @@
+log-uses.json 194 uses
+ berry: 34; user in a fight itself 4, struck 1; party fighting without it 16; tank 30 yd, 90% 46, max 76; healer 34 yd, 90% 57, max 92
+    in a fight itself: tank 21 yd, 90% 42, max 63; farther than 40 yd from the tank 2
+    party in a fight (20): tank 29 yd, 90% 58, max 76; farther than 40 yd 6, 60 yd 2
+    on the trip beyond 30 yd: strikes creatures 10, is struck 9, first blow of the party on a creature 1 [('24748409', 21, ['Keen-Eyed Striker'])]
+ barrel: 144; user in a fight itself 93, struck 13; party fighting without it 28; tank 14 yd, 90% 59, max 175; healer 12 yd, 90% 48, max 137
+    in a fight itself: tank 12 yd, 90% 48, max 107; farther than 40 yd from the tank 16
+    party in a fight (116): tank 13 yd, 90% 54, max 175; farther than 40 yd 23, 60 yd 8
+    on the trip beyond 30 yd: strikes creatures 16, is struck 6, first blow of the party on a creature 1 [('24748409', 68, ['Starvation Effigy'])]
+ pool: 16; user in a fight itself 13, struck 2; party fighting without it 0; tank 17 yd, 90% 83, max 132; healer 16 yd, 90% 99, max 131
+    in a fight itself: tank 15 yd, 90% 36, max 49; farther than 40 yd from the tank 2
+    party in a fight (13): tank 15 yd, 90% 36, max 49; farther than 40 yd 2, 60 yd 0
+    on the trip beyond 30 yd: strikes creatures 0, is struck 1, first blow of the party on a creature 0 []
+use-all.json 952 uses
+ berry: 78; user in a fight itself 0, struck 0; party fighting without it 31; tank 14 yd, 90% 43, max 45; healer 23 yd, 90% 33, max 36
+    in a fight itself: tank -; farther than 40 yd from the tank 0
+    party in a fight (31): tank 38 yd, 90% 44, max 45; farther than 40 yd 12, 60 yd 0
+    on the trip beyond 30 yd: strikes creatures 34, is struck 18, first blow of the party on a creature 1 [('vf', 13, ['Thornclaw Gatherer'])]
+ barrel: 270; user in a fight itself 211, struck 57; party fighting without it 49; tank 19 yd, 90% 71, max 130; healer 19 yd, 90% 64, max 120
+    in a fight itself: tank 15 yd, 90% 39, max 83; farther than 40 yd from the tank 21
+    party in a fight (260): tank 19 yd, 90% 67, max 85; farther than 40 yd 55, 60 yd 38
+    on the trip beyond 30 yd: strikes creatures 77, is struck 41, first blow of the party on a creature 1 [('wd', 244, ['Earthwhisper Tender'])]
+ pool: 137; user in a fight itself 20, struck 3; party fighting without it 33; tank 51 yd, 90% 99, max 142; healer 59 yd, 90% 104, max 145
+    in a fight itself: tank 71 yd, 90% 96, max 100; farther than 40 yd from the tank 14
+    party in a fight (53): tank 60 yd, 90% 110, max 142; farther than 40 yd 29, 60 yd 26
+    on the trip beyond 30 yd: strikes creatures 23, is struck 10, first blow of the party on a creature 0 []
+ urn: 467; user in a fight itself 94, struck 22; party fighting without it 184; tank 43 yd, 90% 133, max 186; healer 37 yd, 90% 132, max 172
+    in a fight itself: tank 30 yd, 90% 56, max 166; farther than 40 yd from the tank 22
+    party in a fight (278): tank 36 yd, 90% 133, max 186; farther than 40 yd 121, 60 yd 75
+    on the trip beyond 30 yd: strikes creatures 99, is struck 44, first blow of the party on a creature 4 [('qe', 202, ['Earthwhisper Tender']), ('qe', 207, ['Earthwhisper Tender']), ('qe', 211, ['Earthwhisper Tender']), ('qf', 218, ['Earthwhisper Tender'])]
+errand-all.json 1034 uses
+ berry: 78; user in a fight itself 0, struck 0; party fighting without it 2; tank 10 yd, 90% 16, max 17; healer 2 yd, 90% 6, max 9
+    in a fight itself: tank -; farther than 40 yd from the tank 0
+    party in a fight (2): tank 6 yd, 90% 4, max 7; farther than 40 yd 0, 60 yd 0
+    on the trip beyond 30 yd: strikes creatures 29, is struck 17, first blow of the party on a creature 1 [('vf', 8, ['Thornclaw Gatherer'])]
+ barrel: 303; user in a fight itself 243, struck 71; party fighting without it 56; tank 8 yd, 90% 45, max 118; healer 9 yd, 90% 35, max 109
+    in a fight itself: tank 7 yd, 90% 20, max 72; farther than 40 yd from the tank 5
+    party in a fight (299): tank 8 yd, 90% 45, max 118; farther than 40 yd 39, 60 yd 12
+    on the trip beyond 30 yd: strikes creatures 84, is struck 53, first blow of the party on a creature 3 [('wd', 238, ['Earthwhisper Tender']), ('vn', 262, ['Keen-Eyed Striker']), ('vn', 272, ['Keen-Eyed Striker'])]
+ pool: 159; user in a fight itself 118, struck 15; party fighting without it 17; tank 8 yd, 90% 40, max 162; healer 5 yd, 90% 37, max 161
+    in a fight itself: tank 8 yd, 90% 19, max 78; farther than 40 yd from the tank 2
+    party in a fight (135): tank 8 yd, 90% 40, max 162; farther than 40 yd 13, 60 yd 10
+    on the trip beyond 30 yd: strikes creatures 32, is struck 9, first blow of the party on a creature 0 []
+ urn: 494; user in a fight itself 200, struck 41; party fighting without it 116; tank 25 yd, 90% 99, max 161; healer 21 yd, 90% 101, max 151
+    in a fight itself: tank 17 yd, 90% 50, max 151; farther than 40 yd from the tank 29
+    party in a fight (316): tank 21 yd, 90% 82, max 161; farther than 40 yd 87, 60 yd 54
+    on the trip beyond 30 yd: strikes creatures 97, is struck 35, first blow of the party on a creature 2 [('qe', 205, ['Earthwhisper Tender']), ('qf', 195, ['Earthwhisper Tender'])]

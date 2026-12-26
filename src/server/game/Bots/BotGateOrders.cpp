@@ -489,6 +489,9 @@ void BotGateOrders::Plan(BotInstanceController& controller, InstanceMap* map)
             Player* const member = ObjectAccessor::GetPlayer(map, order.Bot);
             BotGateRules::Loss const loss = member ? BotGateRules::LossOf(StateOf(controller, *controller.FindRun(order.Party), member))
                 : BotGateRules::Loss::NotOrdered;
+            if (Run const* const run = controller.FindRun(order.Party); run && run->Gates.WalkFight
+                && (loss == BotGateRules::Loss::Fighting || loss == BotGateRules::Loss::Beset))
+                PartyOf(controller, *run).BrokenOff.insert(order.Gate.SpawnKey);
             if (loss != BotGateRules::Loss::None)
                 board.SetState(order, OrderState::Cancelled, loss == BotGateRules::Loss::Dead ? Reason::Dead
                     : loss == BotGateRules::Loss::Controlled ? Reason::Stunned : Reason::Busy, now);
@@ -539,6 +542,23 @@ uint64 BotGateOrders::ErrandOf(BotInstanceController& controller, Run const& run
 bool BotGateOrders::OnErrand(BotInstanceController& controller, Run const& run, Player const* member)
 {
     return ErrandOf(controller, run, member) != 0;
+}
+
+bool BotGateOrders::AttackAllowed(Player const* bot, Unit const* target)
+{
+    if (!bot->GetMap() || !bot->GetMap()->IsDungeon())
+        return true;
+    BotControllerRef const controller = BotControllerRef::OfObject(bot);
+    if (!controller)
+        return true;
+    for (Order const& order : std::as_const(controller->OrderBoard()).Of(OrderKind::Gate))
+        if (order.Bot == bot->GetGUID() && order.Gate.Errand && BotOrder::IsOpen(order.State))
+        {
+            Run const* const run = controller->FindRun(order.Party);
+            Player const* const puller = run ? ObjectAccessor::GetPlayer(*bot, run->Tank) : nullptr;
+            return !puller || BotGateRules::AttacksOnErrand(true, bot->GetExactDist2d(puller), target->GetVictim() == bot);
+        }
+    return true;
 }
 
 bool BotGateOrders::HoldsBot(Player const* bot)
@@ -892,6 +912,8 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
         RunRow("gate", "walk_fight", puller, run.Group, run.InstanceId).UInt("boss", gate.BossEntry).Bool("begins", walkFight)
             .UInt("spawn", party.Chosen & SPAWN_ID_MASK).Emit();
     run.Gates.WalkFight = walkFight;
+    if (!walkFight)
+        party.BrokenOff.clear();
     // In the last seconds of a fight the members leave for the spawns.
     float const leftSec = BotAfterTankOrders::FightLeftSec(controller, run.Group);
     bool const fightEnds = BotGateRules::FightEnds(run.Gates.FightEnds, pullerFights && !drawing && !carries && !walkFight, leftSec);
@@ -1154,7 +1176,8 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
     for (GateSpawn const& sp : party.Spawns)
     {
         GateUse const& use = gate.Uses[sp.UseIdx];
-        if (use.Part == Part::Any || sp.Key == party.Chosen || party.NoErrand.count(sp.Key) || wanted.Taken.count(sp.Key) || !wanted.Of(use.Part) || !Usable(party, gate, sp, map))
+        if (use.Part == Part::Any || sp.Key == party.Chosen || party.NoErrand.count(sp.Key) || wanted.Taken.count(sp.Key)
+            || !BotGateRules::GivenInWalkFight(walkFight, party.BrokenOff.count(sp.Key) != 0) || !wanted.Of(use.Part) || !Usable(party, gate, sp, map))
             continue;
         float const pullerYd = std::hypot(sp.X - puller->GetPositionX(), sp.Y - puller->GetPositionY());
         if (use.Wakes && std::min(pullerYd, std::hypot(sp.X - rallyX, sp.Y - rallyY)) > GATE_WAKES_YD)

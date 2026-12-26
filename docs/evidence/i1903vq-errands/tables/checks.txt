@@ -1,0 +1,9 @@
+tidy: 13 of 13 TU(s) compared in 162 s, 0 checked at the base: 0 new, 34 existing, 5 suppressed
+exit 0
+running revision ok: i1903vq runs d6d9149c6daa (its tree HEAD)
+exit 0
+world files=1121 applied=1121 pending=0 newest=bots_2_data_zuljan_perfected_guillotine_venomfang.sql
+characters files=138 applied=138 pending=0 newest=bots_2_data_travel_midnight.sql
+auth files=44 applied=44 pending=0 newest=bots_2_data_wth_command.sql
+hotfixes files=89 applied=89 pending=0 newest=bots_2_data_zulaman_ani_talk_durations.sql
+verdict: ok

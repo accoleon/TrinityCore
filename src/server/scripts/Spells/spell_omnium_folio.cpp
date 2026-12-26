@@ -212,9 +212,14 @@ Unit* RuneEnemy(Unit* caster, Unit* hit)
 }
 
 // The enemy the triggering spell acts on. A spell on the caster itself (a movement ability, a stance, a self buff) has none and
-// sends no damaging rune: the caster's victim may stand far away and not be in the fight yet.
+// sends no damaging rune: the caster's victim may stand far away and not be in the fight yet. Nor does a spell that deals the enemy no
+// damage, at once or over time (an interrupt, a grip, a taunt).
 Unit* StruckEnemy(Unit* caster, ProcEventInfo const& eventInfo)
 {
+    DamageInfo const* const damageInfo = eventInfo.GetDamageInfo();
+    SpellInfo const* const spellInfo = eventInfo.GetSpellInfo();
+    if ((!damageInfo || !damageInfo->GetOriginalDamage()) && !(spellInfo && spellInfo->HasAura(SPELL_AURA_PERIODIC_DAMAGE)))
+        return nullptr;
     Unit* hostile = eventInfo.GetActionTarget();
     return hostile && caster->IsValidAttackTarget(hostile) ? hostile : nullptr;
 }

@@ -1,0 +1,20 @@
+== round 1
+update ms from the first key's start: 60 samples, median 10, p95 44, longest 262; host load 23-61
+    -22 s: ai_instance_tick 182000/60s, bot_mgr_update 45112/60s, lfg_world_tick 45113/60s, map_update_0 5634/60s, map_update_1 3703/60s, map_update_1515 5635/60s, map_update_2444 5635/60s, map_update_2694 5633/
+     42 s: ai_instance_tick 365470/60s, bot_mgr_update 21966/60s, lfg_world_tick 21966/60s, map_update_0 5221/60s, map_update_1 5221/60s, map_update_1515 5221/60s, map_update_2444 5221/60s, map_update_2694 5221/
+    106 s: ai_instance_tick 337540/60s, bot_mgr_update 11699/60s, lfg_world_tick 11699/60s, map_update_0 4822/60s, map_update_1 4822/60s, map_update_1515 4822/60s, map_update_2444 4822/60s, map_update_2694 4822/
+    170 s: ai_instance_tick 413634/60s, bot_mgr_update 27798/60s, lfg_world_tick 27798/60s, map_update_0 5935/60s, map_update_1 5935/60s, map_update_1515 5935/60s, map_update_2444 5935/60s, map_update_2694 5935/
+    230 s: ai_instance_tick 348880/60s, bot_mgr_update 9453/60s, lfg_world_tick 9453/60s, map_update_0 4984/60s, map_update_1 4984/60s, map_update_1515 4984/60s, map_update_2444 4984/60s, map_update_2694 4984/60
+    290 s: ai_instance_tick 216090/60s, bot_mgr_update 3908/60s, lfg_world_tick 3908/60s, map_update_0 3087/60s, map_update_1 3087/60s, map_update_1515 3087/60s, map_update_2444 3087/60s, map_update_2694 3087/60
+    355 s: ai_instance_tick 323750/60s, bot_mgr_update 18639/60s, lfg_world_tick 18639/60s, map_update_0 4625/60s, map_update_1 4625/60s, map_update_1515 4625/60s, map_update_2444 4625/60s, map_update_2694 4625/
+    420 s: ai_instance_tick 353640/60s, bot_mgr_update 22225/60s, lfg_world_tick 22225/60s, map_update_0 5052/60s, map_update_1 5052/60s, map_update_1515 5052/60s, map_update_2444 5052/60s, map_update_2694 5052/
+== round 2
+update ms from the first key's start: 62 samples, median 1, p95 23, longest 78; host load 15-39
+    -25 s: ai_instance_tick 147188/60s, bot_mgr_update 33402/60s, lfg_world_tick 33403/60s, map_update_0 3180/60s, map_update_1 3179/60s, map_update_1515 5257/60s, map_update_2694 5257/60s, map_update_609 6360/6
+     36 s: ai_instance_tick 402850/60s, bot_mgr_update 28548/60s, lfg_world_tick 28548/60s, map_update_0 5755/60s, map_update_1 5755/60s, map_update_1515 5755/60s, map_update_2694 5755/60s, map_update_609 11510/
+    101 s: ai_instance_tick 220500/60s, bot_mgr_update 4298/60s, lfg_world_tick 4298/60s, map_update_0 3150/60s, map_update_1 3150/60s, map_update_1515 3150/60s, map_update_2694 3150/60s, map_update_609 6300/60s
+    164 s: ai_instance_tick 416220/60s, bot_mgr_update 28284/60s, lfg_world_tick 28284/60s, map_update_0 5946/60s, map_update_1 5946/60s, map_update_1515 5946/60s, map_update_2694 5946/60s, map_update_609 11892/
+    228 s: ai_instance_tick 406304/60s, bot_mgr_update 33913/60s, lfg_world_tick 33913/60s, map_update_0 5971/60s, map_update_1 5971/60s, map_update_1515 5971/60s, map_update_2694 5971/60s, map_update_609 11942/
+    291 s: ai_instance_tick 404416/60s, bot_mgr_update 23348/60s, lfg_world_tick 23348/60s, map_update_0 5903/60s, map_update_1 5903/60s, map_update_1515 5903/60s, map_update_2694 5903/60s, map_update_609 11806/
+    355 s: ai_instance_tick 415711/60s, bot_mgr_update 36019/60s, lfg_world_tick 36019/60s, map_update_0 5952/60s, map_update_1 5952/60s, map_update_1515 5952/60s, map_update_2694 5952/60s, map_update_609 11904/
+    420 s: ai_instance_tick 383600/60s, bot_mgr_update 19301/60s, lfg_world_tick 19301/60s, map_update_0 5480/60s, map_update_1 5480/60s, map_update_1220 1636/60s, map_update_1515 5480/60s, map_update_2694 5480/

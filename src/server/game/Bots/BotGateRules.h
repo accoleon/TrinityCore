@@ -577,6 +577,16 @@ namespace BotGateRules
     /// Whether a creature that attacks a member on its way to a use holds it: a \a sessile one stays where it is, and the walk leaves it.
     constexpr bool HoldsUser(bool alive, bool sessile) { return alive && !sessile; }
 
+    /// Whether a spawn is given to a member while the fight the walk to it woke lasts (\a walkFight): not one a creature already kept a member
+    /// from in that fight (\a brokenOff), which would keep the next one from it too, away from tank and healer.
+    constexpr bool GivenInWalkFight(bool walkFight, bool brokenOff) { return !walkFight || !brokenOff; }
+
+    /// How far from the puller a member on an errand has left its party's fight.
+    inline constexpr float ERRAND_APART_YD = 30.0f;
+    /// Whether a member attacks a creature by itself: one on an errand (\a errand) \a pullerYd from the puller leaves alone what fights
+    /// others and only defends itself (\a onMember), so what it struck carries nothing past creatures nobody has pulled.
+    constexpr bool AttacksOnErrand(bool errand, float pullerYd, bool onMember) { return !errand || pullerYd <= ERRAND_APART_YD || onMember; }
+
     /// Whether a member is free for a use: it fights nothing but what is left of the last pack, or the puller holds the pack
     /// carried into the gate's boss (\a carries) and no creature that holds it (`HoldsUser`) attacks the member.
     constexpr bool FreeInFight(bool fights, bool carries, bool attacked)

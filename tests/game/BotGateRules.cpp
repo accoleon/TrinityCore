@@ -739,3 +739,16 @@ TEST_CASE("BotGateRules: the last creatures of the pack before keep no member fr
     REQUIRE(PullerUses(true, 0, 0));
     REQUIRE(PullerUses(false, 3, 0));
 }
+
+TEST_CASE("Bots: a member on a gate errand leaves its party's fight alone", "[BotGateRules]")
+{
+    // A spawn a creature kept a member from is given to nobody while that fight lasts, and to a free member after it.
+    CHECK(BotGateRules::GivenInWalkFight(true, false));
+    CHECK_FALSE(BotGateRules::GivenInWalkFight(true, true));
+    CHECK(BotGateRules::GivenInWalkFight(false, true));
+
+    CHECK_FALSE(BotGateRules::AttacksOnErrand(true, 60.0f, false));
+    CHECK(BotGateRules::AttacksOnErrand(true, 60.0f, true));
+    CHECK(BotGateRules::AttacksOnErrand(true, 20.0f, false));
+    CHECK(BotGateRules::AttacksOnErrand(false, 60.0f, false));
+}

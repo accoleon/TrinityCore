@@ -1,0 +1,45 @@
+== w1
+== ci 114.4 s FIRST Mogrunci Elemental | killer Keen-Eyed Striker 241816 | spell Razor Dive 1238439 | max health 1044640 | to healer 49 yd | to tank 4 yd
+   last 6 s (hits, health removed, absorbed): Keen-Eyed Striker Razor Dive 1238439 x7 1244941 a12176
+   own [spell, ready in ms]: Astral Shift 108271 3406 ms
+   externals: Mabredaci Blessing of Sacrifice READY, Mabredaci Blessing of Protection 199624 ms, Mabredaci Lay on Hands 69650 ms
+   rows of the last 10 s: 111.1 external_wait by Mogrunci why=group_cooldown need=deadly projected_pct=-14.848207473754883
+== w2
+== da 150.2 s FIRST Mabredada Holy | killer Spirit of Hunger 245855 | spell Feast of Misery 1238725 | max health 386559 | to healer - | to tank 8 yd
+   last 6 s (hits, health removed, absorbed): Keen-Eyed Striker Razor Dive 1238439 x6 968859 a43676; Spirit of Hunger Feast of Misery 1238725 x5 947958 a0
+   own [spell, ready in ms]: Divine Protection 498 6937 ms, Divine Shield 642 104366 ms
+   externals: 
+   rows of the last 10 s: 148.2 external_wait by Mabredada why=heal need=deadly projected_pct=-22.95619010925293
+== da 164.8 s following Mogrunda Elemental | killer Keen-Eyed Striker 241816 | spell Razor Dive 1238439 | max health 885904 | to healer 6 yd | to tank 9 yd
+   last 6 s (hits, health removed, absorbed): Keen-Eyed Striker Razor Dive 1238439 x7 1211476 a10814
+   own [spell, ready in ms]: Astral Shift 108271 67740 ms
+   externals: 
+   last defensive_hold 141.8 s: held='' why=full_health hp 100% ahead 94% ready 1
+   rows of the last 10 s: none
+== de 263.4 s FIRST Mireldade Subtlety | killer The Hoardmonger 241812 | spell Earthshatter Slam 1234021 | max health 909820 | to healer 12 yd | to tank 12 yd
+   last 6 s (hits, health removed, absorbed): The Hoardmonger Earthshatter Slam 1234021 x1 909820 a50344; The Hoardmonger Ravenous Bellow 1234681 x4 236148 a25697
+   own [spell, ready in ms]: Feint 1966 READY, Cloak of Shadows 31224 READY, Evasion 5277 READY
+   externals: Mabredade Blessing of Sacrifice 2810 ms, Mabredade Blessing of Protection 71158 ms, Mabredade Lay on Hands 2152 ms
+   last defensive_hold 262.8 s: held='5277' why=healed hp 100% ahead 0% ready 1
+   rows of the last 10 s: 258.1 defensive_order by Mireldade spell=1966
+== dg 147.8 s FIRST Mabredadg Holy | killer Keen-Eyed Striker 241816 | spell Razor Dive 1238439 | max health 386559 | to healer - | to tank 8 yd
+   last 6 s (hits, health removed, absorbed): Spirit of Hunger Feast of Misery 1238725 x3 506714 a12234; Keen-Eyed Striker Razor Dive 1238439 x2 349935 a0; Spirit of Hunger Blessing of Sacrifice 6940 x3 113756 a0
+   own [spell, ready in ms]: Divine Protection 498 23540 ms, Divine Shield 642 134827 ms
+   externals: 
+   rows of the last 10 s: 140.2 external_cast by Mabredadg spell=6940 | 144.4 external_wait by Mabredadg why=group_cooldown need=deadly projected_pct=-4.351847171783447 | 145.6 external_wait by Mabredadg why=heal need=deadly projected_pct=-5.94418478012085
+== dg 157.0 s following Mogrundg Elemental | killer Keen-Eyed Striker 241816 | spell Razor Dive 1238439 | max health 887944 | to healer 14 yd | to tank 13 yd
+   last 6 s (hits, health removed, absorbed): Keen-Eyed Striker Razor Dive 1238439 x7 1201471 a11430; Mogrundg Seriously Sharp Seashell 1292299 x1 0 a1869
+   own [spell, ready in ms]: Astral Shift 108271 50572 ms
+   externals: 
+   rows of the last 10 s: none
+== dg 173.8 s following Menvardg Arms | killer Spirit of Hunger 245855 | spell Feast of Misery 1238725 | max health 250075 | to healer 10 yd | to tank 8 yd
+   last 6 s (hits, health removed, absorbed): Keen-Eyed Striker Razor Dive 1238439 x5 399453 a402364; Spirit of Hunger Feast of Misery 1238725 x3 224191 a147267
+   own [spell, ready in ms]: Die by the Sword 118038 84451 ms
+   externals: Mabredadg Blessing of Sacrifice 86329 ms, Mabredadg Blessing of Protection 166366 ms, Mabredadg Lay on Hands 210029 ms
+   rows of the last 10 s: none
+== dk 257.5 s FIRST Mabredadk Holy | killer The Hoardmonger 241812 | spell Earthshatter Slam 1234021 | max health 966400 | to healer - | to tank 15 yd
+   last 6 s (hits, health removed, absorbed): The Hoardmonger Earthshatter Slam 1234021 x1 735924 a382920; The Hoardmonger Ravenous Bellow 1234681 x4 231065 a216625; Thornclaw Gatherer Rotten Supplies 1297699 x1 173497 a23211
+   own [spell, ready in ms]: Divine Protection 498 READY, Divine Shield 642 READY
+   externals: 
+   last defensive_hold 235.8 s: held='' why=none_ready hp 100% ahead 11% ready 0
+   rows of the last 10 s: none
