@@ -131,3 +131,13 @@ TEST_CASE("Loose creatures: the prison round a member is not loose, whoever stri
     CHECK_FALSE(IsLoose(true, true, false));
     CHECK_FALSE(IsLoose(false, false, false));
 }
+
+TEST_CASE("Loose creatures: the tank and a member with a cast of its own to make are not asked for a stop", "[botpickup]")
+{
+    // the tank, brings a member back, holds a creature
+    using BotPickUpRules::FreeForStop;
+    CHECK(FreeForStop(false, false, false));
+    CHECK_FALSE(FreeForStop(true, false, false));
+    CHECK_FALSE(FreeForStop(false, true, false));
+    CHECK_FALSE(FreeForStop(false, false, true));
+}

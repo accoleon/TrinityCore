@@ -771,14 +771,19 @@ namespace BotTankOrders
                     if (tank)
                     {
                         spot = { rule->X, rule->Y, ObjectGuid::Empty };
-                        if (!rule->CastSpell && !policy->PriorityAdds.empty())
+                        if (!policy->PriorityAdds.empty())
                         {
                             Order const* held = nullptr;
                             for (Order const& order : board.Of(OrderKind::Tank))
                                 if (BotOrder::IsOpen(order.State) && IsTank(order, TankRole::At) && order.Target == boss->GetGUID()
                                     && order.Bot == tank->GetGUID() && !order.Tank.Beside.IsEmpty())
                                     held = &order;
-                            spot = BesideStillAdd(*policy, members, tank, boss, held, now).value_or(spot);
+                            if (std::optional<AtSpot> const beside = BesideStillAdd(*policy, members, tank, boss, held, now))
+                            {
+                                Creature* const add = map->GetCreature(beside->Beside);
+                                if (BotTankAt::StaysBeside(rule->CastSpell != 0, add && BotEncounter::IsPriorityAddInCombat(add)))
+                                    spot = *beside;
+                            }
                         }
                     }
                     cancelIf([&](Order const& order)
@@ -799,7 +804,7 @@ namespace BotTankOrders
                         order.Party = groupGuid;
                         order.Target = boss->GetGUID();
                         order.TargetEntry = boss->GetEntry();
-                        order.Spell = rule->CastSpell;
+                        order.Spell = spot.Beside.IsEmpty() ? rule->CastSpell : 0;
                         order.Tank.Role = TankRole::At;
                         order.Tank.BossName = boss->GetName();
                         order.Tank.X = spot.X;

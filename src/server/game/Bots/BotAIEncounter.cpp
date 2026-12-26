@@ -1014,6 +1014,12 @@ float BotAI::ArenaLimitAt(BotEncounter::Policy const& policy, float x, float y) 
     return limit;
 }
 
+float BotAI::ArenaYardsOf(WorldObject const* place) const
+{
+    BotEncounter::Policy const* const policy = me->GetGroup() ? BotEncounter::ActiveArena(me) : nullptr;
+    return policy ? place->GetExactDist2d(policy->Arena.X, policy->Arena.Y) : 0.0f;
+}
+
 bool BotAI::UpdateEncounterArena()
 {
     BotPerf::Scope const perfScope(BotPerf::Id::EncounterArena);
@@ -1390,7 +1396,7 @@ void BotAI::MoveIntoSoak(WorldObject const* centre, float offsetYd, float keepYd
         dz = z;
     }
     else
-        BotEncounter::DetourFor(me, dx, dy, dz);
+        BotEncounter::DetourFor(me, dx, dy, dz, true, ArenaYardsOf(centre));
     if (UseWalkAbility(dx, dy, dz, "soak") != 2)
         me->GetMotionMaster()->MovePoint(0, dx, dy, dz);
 }
@@ -1499,7 +1505,7 @@ bool BotAI::StandOffTouch(WorldObject const* centre, float radius, std::vector<B
     float z = me->GetPositionZ();
     me->UpdateAllowedPositionZ(x, y, z);
     if (!straight)
-        BotEncounter::DetourFor(me, x, y, z);
+        BotEncounter::DetourFor(me, x, y, z, true, ArenaYardsOf(centre));
     me->GetMotionMaster()->MovePoint(0, x, y, z);
     return true;
 }

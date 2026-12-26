@@ -1,0 +1,19 @@
+i1 blood +21 kill 200 s Banish {} squall strikes 0 boss leaves at [20.1, 19.1, 18.9] Glacial Torment 5.4 a minute, 1.52M a minute soaked 5 Rime Detonation ['114.8']
+i2 blood +21 kill 200 s Banish {} squall strikes 1 boss leaves at [25.9, 18.9, 18.9] Glacial Torment 6.9 a minute, 1.92M a minute soaked 6 Rime Detonation []
+i3 blood +21 kill 201 s Banish {} squall strikes 3 boss leaves at [21.1, 19.1, 18.9] Glacial Torment 5.4 a minute, 1.54M a minute soaked 6 Rime Detonation []
+i4 blood +21 kill 198 s Banish {} squall strikes 0 boss leaves at [20.1, 21.1, 18.9] Glacial Torment 5.4 a minute, 1.57M a minute soaked 6 Rime Detonation []
+i6 log-24460440 +20 kill 243 s Banish {'landed': 4} squall strikes 2 boss leaves at [20.6, 18.6, 99, 23.4] Glacial Torment 6.7 a minute, 1.55M a minute soaked 7 Rime Detonation []
+i7 log-24460440 +20 kill 232 s Banish {'landed': 4} squall strikes 2 boss leaves at [19.6, 20.6, 19.6, 19.4] Glacial Torment 7.3 a minute, 1.94M a minute soaked 6 Rime Detonation []
+i8 log-24460440 +20 kill 261 s Banish {'landed': 4} squall strikes 7 boss leaves at [21.6, 31.6, 21.6, 38.4] Glacial Torment 7.1 a minute, 1.72M a minute soaked 7 Rime Detonation []
+i5 log-24460440 +20 kill 264 s Banish {'landed': 4} squall strikes 2 boss leaves at [18.4, 21.4, 20.1, 19.1] Glacial Torment 6.6 a minute, 1.82M a minute soaked 7 Rime Detonation []
+i9 log-23320902 +20 kill 231 s Banish {} squall strikes 2 boss leaves at [21.6, 19.6, 18.6, 19.4] Glacial Torment 13.5 a minute, 3.51M a minute soaked 6 Rime Detonation []
+i10 log-23320902 +20 kill 223 s Banish {} squall strikes 0 boss leaves at [19.4, 19.4, 20.4, 20.1] Glacial Torment 12.4 a minute, 3.25M a minute soaked 6 Rime Detonation []
+i12 log-23351536 +20 kill 198 s Banish {} squall strikes 0 boss leaves at [19.1, 19.1, 19.1] Glacial Torment 7.3 a minute, 1.82M a minute soaked 5 Rime Detonation ['45.7']
+i11 log-23320902 +20 kill 214 s Banish {} squall strikes 0 boss leaves at [19.4, 19.4, 19.1] Glacial Torment 11.8 a minute, 3.02M a minute soaked 6 Rime Detonation []
+i13 log-23351536 +20 kill 206 s Banish {} squall strikes 0 boss leaves at [20.6, 19.6, 19.4] Glacial Torment 7.0 a minute, 1.88M a minute soaked 6 Rime Detonation []
+i14 log-23351536 +20 kill 200 s Banish {} squall strikes 0 boss leaves at [19.6, 19.6, 18.6] Glacial Torment 7.5 a minute, 1.77M a minute soaked 6 Rime Detonation []
+Banish orders {'landed': 16}
+boss leaves: median 19.6 latest 99 later than 24 s [('i2 blood +21', 0, 25.9), ('i6 log-24460440 +20', 2, 99), ('i8 log-24460440 +20', 1, 31.6), ('i8 log-24460440 +20', 3, 38.4)]
+squall strikes a fight [0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 2, 3, 7]
+Glacial Torment ticks a minute: median 7.1, damage 1.82M
+Rimeshatter soaks 85 Rime Detonation waves 2

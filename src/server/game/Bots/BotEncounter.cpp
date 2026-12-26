@@ -1071,21 +1071,16 @@ ArenaRule const* HurtingArena(Creature const* boss)
 namespace
 {
     /// The end of a walk outside the engaged arena moves to its rim on the end's bearing from the centre. True when moved.
-    bool ArenaClamp(Player* bot, float& x, float& y, float& z)
+    bool ArenaClamp(Player* bot, float& x, float& y, float& z, float placeYd)
     {
         Policy const* const policy = ActiveArena(bot);
         if (!policy)
             return false;
         ArenaRule const& arena = policy->Arena;
-        float const dx = x - arena.X;
-        float const dy = y - arena.Y;
-        float const yd = std::hypot(dx, dy);
         // A spot the guide places the tank at (`tank_at`) is floor, past the rim too.
         constexpr float TankSpotYd = 2.0f;
-        if (yd <= arena.Radius || BotTankAt::SpotNear(policy->TankAts, x, y, TankSpotYd))
+        if (BotTankAt::SpotNear(policy->TankAts, x, y, TankSpotYd) || !KeepOnFloor(arena.X, arena.Y, arena.Radius, placeYd, x, y))
             return false;
-        x = arena.X + dx / yd * arena.Radius;
-        y = arena.Y + dy / yd * arena.Radius;
         if (!WaypointFloor(bot, x, y, z))
         {
             z = bot->GetPositionZ();
@@ -1476,11 +1471,11 @@ bool FrontShapeHeld(Player const* bot)
     return it != FrontHoldMs.end() && uint32(GameTime::GetGameTimeMS()) - it->second <= FrontHoldKeepMs;
 }
 
-bool DetourFor(Player* bot, float& x, float& y, float& z, bool hazards)
+bool DetourFor(Player* bot, float& x, float& y, float& z, bool hazards, float placeYd)
 {
     if (!bot)
         return false;
-    bool const clamped = ArenaClamp(bot, x, y, z);
+    bool const clamped = ArenaClamp(bot, x, y, z, placeYd);
     bool const noGo = NoGoDetourFor(bot, x, y, z, hazards);
     bool const front = hazards && FrontShapeDetour(bot, x, y, z);
     return noGo || clamped || front;

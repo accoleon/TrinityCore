@@ -2755,7 +2755,7 @@ void BotRotationMgr::PlanLooseStops(BotInstanceController& controller, Map* map)
             answer.Taunted = c.Who == taunted || c.Who->HasAuraType(SPELL_AURA_MOD_TAUNT);
             answer.Moves = !c.Who->IsSessile();
             answer.Held = c.Who->HasUnitState(UNIT_STATE_CONTROLLED | UNIT_STATE_ROOT);
-            answer.Ordered = kickBoard.LooseUntil.count(c.Who->GetGUID()) != 0;
+            answer.Ordered = kickBoard.LooseUntil.count(c.Who->GetGUID()) != 0 || BotHoldOrders::IsOrderedHeld(controller, c.Who);
             if (BotPickUpRules::NeedsStop(c.Facts, answer))
                 needs.push_back(&c);
         }
@@ -2810,8 +2810,8 @@ void BotRotationMgr::PlanLooseStops(BotInstanceController& controller, Map* map)
         };
         for (Player* const member : members)
         {
-            // The tank answers with its taunt and strikes; a member with a battle resurrection order casts that first.
-            if (member == tank || controller.BattleResLane().AcceptedOrderOf(member->GetGUID()))
+            if (!BotPickUpRules::FreeForStop(member == tank, controller.BattleResLane().AcceptedOrderOf(member->GetGUID()) != nullptr,
+                BotHoldOrders::HoldsBot(member)))
                 continue;
             for (StopAbility const& ability : StopTable())
                 if (ability.Class == member->GetClass())

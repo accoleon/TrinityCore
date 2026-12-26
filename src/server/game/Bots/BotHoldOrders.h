@@ -74,6 +74,8 @@ public:
     static bool Execute(BotInstanceController& controller, Player* bot, Run const& run, uint32 now, bool movementOverridden);
     /// Whether \a bot is on its way to a hold: the party layer gives the order its movement and the rotation waits.
     static bool HoldsBot(Player const* bot);
+    /// Whether an open hold order names \a creature.
+    static bool IsOrderedHeld(BotInstanceController& controller, Creature const* creature);
     /// Whether an area of \a radius round (\a x, \a y, \a z) leaves \a creature's ordered control alone (true: none stands).
     static bool Spares(BotInstanceController& controller, Creature const* creature, float x, float y, float z, float radius, float margin);
 

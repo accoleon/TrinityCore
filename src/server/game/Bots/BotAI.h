@@ -1118,12 +1118,25 @@ private:
     /// new point).
     void EncounterMoveTo(float x, float y, float z, char const* why, bool hazards = true);
 public:
+    /// The next leg of a tank's whole way to (\a x, \a y) clear of the lasting ground, of creatures that strike at a touch and of the areas
+    /// about to strike a point, written to \a x, \a y. False when nothing lies on the straight way, or no way is clear.
+    bool ClearTankWay(float& x, float& y);
+    struct TankWay
+    {
+        float ToX = 0.0f;
+        float ToY = 0.0f;
+        uint32 Ms = 0;                  // when it was searched, 0: never
+        std::optional<std::pair<float, float>> Leg;
+    };
+    TankWay _tankWay;
     /// What a walk to (x, y) does about the wandering creatures it would meet (`BotHazard::WalkMeetsWanderer`): nothing, a
     /// point beside them first (written to \a x, \a y), or no way past them now.
     enum class WandererWay : uint8 { Clear, Round, Blocked };
     WandererWay WalkPastWanderers(float& x, float& y) const;
     /// How far from the arena's centre the bot may stand at (\a x, \a y): the rim, and past it at its add or its guide spot.
     float ArenaLimitAt(BotEncounter::Policy const& policy, float x, float y) const;
+    /// How far \a place lies from the centre of the engaged encounter's arena; 0 without one.
+    float ArenaYardsOf(WorldObject const* place) const;
 private:
     /// A movement ability the bot knows and has ready, used at the start of a fight walk to (x, y, z) (`WalkAbilities`), or
     /// to \a target on a walk to the victim: 0 none used, 1 a speed ability (the walk goes on), 2 a teleport, charge or leap

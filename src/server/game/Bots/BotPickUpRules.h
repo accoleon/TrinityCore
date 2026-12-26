@@ -100,6 +100,10 @@ namespace BotPickUpRules
         return !answer.Taunted && (loose.TankYd > TANK_STRIKES_YD || loose.SwingShare >= DEADLY_SHARE);
     }
 
+    /// Whether a member is asked for a stop: the tank answers with its taunt and strikes, and one with an order to bring a member back or to
+    /// hold a creature casts that first.
+    constexpr bool FreeForStop(bool tank, bool bringsBack, bool holds) { return !tank && !bringsBack && !holds; }
+
     /// One ability of one member against the creatures that need a stop.
     struct Stop
     {

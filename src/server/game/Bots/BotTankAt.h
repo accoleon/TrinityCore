@@ -51,6 +51,11 @@ namespace BotTankAt
         bool SpotsTaken = false;        // it runs and lands where each player stood as it began: the tank may leave
     };
 
+    /// Whether the boss is held beside an add of the encounter that fights from where it stands: one that still fights keeps it there through
+    /// the casts that have a spot of their own, so it dies sooner and the party is near what it leaves. The place of a dead one is held only
+    /// until such a spot is due.
+    constexpr bool StaysBeside(bool spotForCast, bool addFights) { return addFights || !spotForCast; }
+
     inline bool Holds(Rule const& rule, float healthPct, std::vector<CastDue> const& due)
     {
         if (healthPct > rule.FromPct || healthPct <= rule.ToPct)

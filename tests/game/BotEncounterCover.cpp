@@ -197,6 +197,22 @@ TEST_CASE("BotEncounter cover: the tank turns to the nearest bearing whose lane 
     REQUIRE(CoverBearing(0.1f, 0.0f, 0.2f, clear) == Catch::Approx(0.1f));
 }
 
+TEST_CASE("BotEncounter::KeepOnFloor lets a soaker walk to a circle past the arena's rim", "[BotEncounterCover]")
+{
+    using BotEncounter::KeepOnFloor;
+    float x = 40.0f, y = 0.0f;
+    CHECK(KeepOnFloor(0.0f, 0.0f, 30.0f, 0.0f, x, y));          // no place past the rim: back to it
+    CHECK(x == Catch::Approx(30.0f));
+    x = 38.0f;
+    CHECK_FALSE(KeepOnFloor(0.0f, 0.0f, 30.0f, 39.0f, x, y));   // on the way to a circle 39 yd out
+    CHECK(x == Catch::Approx(38.0f));
+    x = 45.0f;
+    CHECK(KeepOnFloor(0.0f, 0.0f, 30.0f, 39.0f, x, y));         // farther out than the circle
+    CHECK(x == Catch::Approx(39.0f));
+    x = 20.0f;
+    CHECK_FALSE(KeepOnFloor(0.0f, 0.0f, 30.0f, 0.0f, x, y));
+}
+
 TEST_CASE("BotEncounter::AddArenaLimit lets a member reach an add at the arena's rim", "[BotEncounterCover]")
 {
     using BotEncounter::AddArenaLimit;

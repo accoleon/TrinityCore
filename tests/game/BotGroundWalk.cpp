@@ -531,3 +531,29 @@ TEST_CASE("Ground walk: a member in reach walks through no touch for a better pl
     CHECK_FALSE(KeepsPlace(false, false, 12.2f));
     CHECK_FALSE(KeepsPlace(true, true, 12.2f));
 }
+
+TEST_CASE("BotGroundWalk::ClearWay leads a tank out of a corner closed by areas about to land", "[BotGroundWalk]")
+{
+    std::vector<Disk> const disks = { { 4605.0f, -5190.1f, 5.5f }, { 4600.4f, -5195.6f, 5.5f }, { 4601.0f, -5194.0f, 5.5f }, { 4594.0f, -5205.0f, 5.5f } };
+    Config floor;
+    floor.Bound = { 4587.5f, -5209.5f, 29.0f };
+    floor.OutsideCostYd = OFF_FLOOR_COST_YD;
+    float const toX = 4566.0f, toY = -5182.5f;
+    float x = 4607.4f, y = -5198.8f;
+    float walked = 0.0f;
+    for (int i = 0; i < 60 && std::hypot(toX - x, toY - y) >= 0.5f; ++i)
+    {
+        std::optional<Step> const step = ClearWay(x, y, toX, toY, disks, { 1.25f, 0.5f }, TankWay(floor));
+        REQUIRE(step.has_value());
+        float const leg = std::hypot(step->X - x, step->Y - y);
+        float const go = std::min(leg, 2.8f);
+        float const nx = x + (step->X - x) / leg * go;
+        float const ny = y + (step->Y - y) / leg * go;
+        CHECK(InsideYards(x, y, nx, ny, disks) <= 0.0f);
+        walked += go;
+        x = nx;
+        y = ny;
+    }
+    CHECK(std::hypot(toX - x, toY - y) < 0.5f);
+    CHECK(walked < 75.0f);
+}

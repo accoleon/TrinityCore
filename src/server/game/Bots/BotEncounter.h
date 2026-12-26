@@ -22,6 +22,7 @@
 #include "Define.h"
 #include "ObjectGuid.h"
 #include <algorithm>
+#include <cmath>
 #include <string>
 #include <vector>
 
@@ -296,7 +297,22 @@ namespace BotEncounter
     /// round it, a walk from outside to a point inside it stops at the rim, and a walk that starts inside the disk grown
     /// by the bot's clearance and would go deeper leaves by the nearest rim point. A walk that crosses a ground hazard
     /// of the fight goes round it, and one that ends inside it stops at its edge on the bot's side. True when rewritten.
-    bool DetourFor(Player* bot, float& x, float& y, float& z, bool hazards = true);
+    /// \a placeYd: how far from the arena's centre the place lies the bot is ordered to, the walk's bound there past the rim (`KeepOnFloor`).
+    bool DetourFor(Player* bot, float& x, float& y, float& z, bool hazards = true, float placeYd = 0.0f);
+    /// Moves (\a x, \a y) onto the floor round (\a centreX, \a centreY) on its own bearing when it lies past \a radius and past \a placeYd.
+    /// The floor is wider than its circle on some sides, and a circle to soak lies on it: its soaker walks as far out as that. True when moved.
+    inline bool KeepOnFloor(float centreX, float centreY, float radius, float placeYd, float& x, float& y)
+    {
+        float const dx = x - centreX;
+        float const dy = y - centreY;
+        float const yd = std::hypot(dx, dy);
+        float const limit = std::max(radius, placeYd);
+        if (yd <= limit)
+            return false;
+        x = centreX + dx / yd * limit;
+        y = centreY + dy / yd * limit;
+        return true;
+    }
     /// Whether the straight way from `bot` to (x, y) enters an announced line or cone the bot does not stand in.
     bool WalkEntersFrontShape(Player* bot, float x, float y);
     /// Whether the last walk of `bot` waits where it stands for an announced line or cone it has no way round (a detour

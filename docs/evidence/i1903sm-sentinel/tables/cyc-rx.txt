@@ -1,0 +1,277 @@
+## rx i8 log-23320902 +20 kill 239 s tank Mon-Brew
+ cycle 0 at 28.3 boss -12(4600,-5197) -6(4587,-5202) +0(4582,-5191) +5(4572,-5192) +10(4572,-5192) +20(4572,-5192) tank -6(4582,-5196) +0(4580,-5184) +5(4565,-5194) +10(4565,-5194) +20(4565,-5194)
+   core (4568,-5195) dead +8.5 killed boss yd at +2 15, at death 6; dmg {'Rog-Subt': '43%', 'Mag-Arca': '21%', 'War-Demo': '20%', 'Pal-Holy': '10%', 'Mon-Brew': '3%'}; players yd at spawn [('1', 'Rog-Subt'), ('13', 'Mon-Brew'), ('13', 'Pal-Holy'), ('22', 'Mag-Arca'), ('24', 'War-Demo')] banish [3.0]
+   core (4597,-5187) dead +46.8 killed boss yd at +2 15, at death 43; dmg {'War-Demo': '45%', 'Mag-Arca': '41%', 'Pal-Holy': '12%', 'Rog-Subt': '0%'}; players yd at spawn [('19', 'Mon-Brew'), ('20', 'Pal-Holy'), ('31', 'Rog-Subt'), ('7', 'War-Demo'), ('8', 'Mag-Arca')] banish [3.0]
+   RIMESHATTER +14.5 Pal-Holy at (4573,-5194), yd from there 6..1 s before ['6', '0', '0', '0', '0', '0'], move casts []
+   RIME DETONATION +52.8 Pal-Holy at (4582,-5213), yd from there 6..1 s before ['14', '21', '16', '13', '9', '3'], move casts []
+   RIME DETONATION +52.8 Rog-Subt at (4567,-5226), yd from there 6..1 s before ['9', '7', '1', '1', '1', '1'], move casts []
+   RIME DETONATION +52.8 War-Demo at (4588,-5214), yd from there 6..1 s before ['16', '10', '4', '2', '2', '1'], move casts []
+   RIME DETONATION +52.8 Mag-Arca at (4585,-5214), yd from there 6..1 s before ['9', '8', '2', '0', '0', '0'], move casts []
+   RIME DETONATION +52.8 Mon-Brew at (4568,-5203), yd from there 6..1 s before ['31', '30', '26', '20', '13', '6'], move casts []
+ cycle 1 at 91.3 boss -12(4575,-5225) -6(4570,-5210) +0(4576,-5191) +5(4572,-5188) +10(4572,-5188) +20(4572,-5188) tank -6(4569,-5201) +0(4579,-5184) +5(4566,-5182) +10(4571,-5185) +20(4566,-5182)
+   core (4562,-5184) dead +8.6 killed boss yd at +2 16, at death 10; dmg {'Rog-Subt': '46%', 'Pal-Holy': '23%', 'Mag-Arca': '17%', 'War-Demo': '8%', 'Mon-Brew': '2%'}; players yd at spawn [('13', 'Mon-Brew'), ('15', 'Rog-Subt'), ('18', 'Pal-Holy'), ('37', 'Mag-Arca'), ('39', 'War-Demo')] banish [3.4]
+   core (4589,-5198) dead +42.1 killed boss yd at +2 14, at death 13; dmg {'Mag-Arca': '38%', 'War-Demo': '31%', 'Rog-Subt': '21%', 'Pal-Holy': '7%', 'Mon-Brew': '0%'}; players yd at spawn [('15', 'Pal-Holy'), ('16', 'War-Demo'), ('17', 'Mag-Arca'), ('17', 'Mon-Brew'), ('18', 'Rog-Subt')] banish [3.4]
+   RIMESHATTER +14.6 Pal-Holy at (4566,-5189), yd from there 6..1 s before ['3', '0', '0', '0', '0', '0'], move casts []
+   RIMESHATTER +48.1 Pal-Holy at (4590,-5199), yd from there 6..1 s before ['0', '0', '0', '0', '0', '0'], move casts []
+ cycle 2 at 154.4 boss -12(4597,-5187) -6(4589,-5199) +0(4583,-5191) +5(4572,-5191) +10(4572,-5191) +20(4572,-5191) tank -6(4582,-5197) +0(4580,-5184) +5(4565,-5193) +10(4565,-5193) +20(4565,-5194)
+   core (4569,-5196) dead +11.8 killed boss yd at +2 15, at death 6; dmg {'Rog-Subt': '27%', 'Mag-Arca': '25%', 'War-Demo': '23%', 'Pal-Holy': '16%', 'Mon-Brew': '6%'}; players yd at spawn [('11', 'Rog-Subt'), ('12', 'Pal-Holy'), ('14', 'Mon-Brew'), ('22', 'Mag-Arca'), ('22', 'War-Demo')] banish [3.0]
+   core (4597,-5185) dead +43.2 killed boss yd at +2 15, at death 45; dmg {'Mag-Arca': '40%', 'War-Demo': '36%', 'Pal-Holy': '23%', 'Rog-Subt': '0%'}; players yd at spawn [('10', 'Mag-Arca'), ('10', 'War-Demo'), ('19', 'Mon-Brew'), ('19', 'Pal-Holy'), ('21', 'Rog-Subt')] banish [3.0]
+   RIMESHATTER +17.7 Mon-Brew at (4567,-5194), yd from there 6..1 s before ['2', '1', '0', '0', '0', '0'], move casts []
+   RIME DETONATION +49.2 War-Demo at (4586,-5221), yd from there 6..1 s before ['17', '12', '11', '11', '10', '7'], move casts [] KILLED
+   RIME DETONATION +49.2 Mag-Arca at (4579,-5211), yd from there 6..1 s before ['9', '4', '4', '4', '4', '4'], move casts []
+   RIME DETONATION +49.2 Rog-Subt at (4568,-5223), yd from there 6..1 s before ['9', '9', '9', '9', '9', '6'], move casts []
+   RIME DETONATION +49.2 Mon-Brew at (4571,-5225), yd from there 6..1 s before ['8', '8', '8', '8', '8', '6'], move casts []
+   RIME DETONATION +49.2 Pal-Holy at (4588,-5176), yd from there 6..1 s before ['11', '9', '9', '9', '9', '9'], move casts []
+ cycle 3 at 217.5 boss -12(4575,-5225) -6(4569,-5207) +0(4575,-5190) +5(4571,-5188) +10(4571,-5188) +20(4585,-5194) tank -6(4569,-5199) +0(4579,-5184) +5(4565,-5183) +10(4570,-5186) +20(4591,-5198)
+   core (4562,-5183) dead +7.2 killed boss yd at +2 14, at death 10; dmg {'Rog-Subt': '50%', 'Mag-Arca': '44%', 'Mon-Brew': '4%'}; players yd at spawn [('13', 'Mon-Brew'), ('27', 'Pal-Holy'), ('29', 'Mag-Arca'), ('4', 'Rog-Subt'), ('45', 'War-Demo')] banish []
+   core (4588,-5198) dead +21.2 killed boss yd at +2 16, at death 5; dmg {'Mag-Arca': '69%', 'Rog-Subt': '23%', 'Mon-Brew': '6%'}; players yd at spawn [('12', 'Mag-Arca'), ('17', 'Mon-Brew'), ('22', 'Pal-Holy'), ('24', 'War-Demo'), ('26', 'Rog-Subt')] banish []
+   RIMESHATTER +13.2 Mon-Brew at (4570,-5186), yd from there 6..1 s before ['5', '2', '0', '0', '0', '0'], move casts []
+## rx i9 log-23320902 +20 kill 230 s tank Mon-Brew
+ cycle 0 at 28.2 boss -12(4600,-5196) -6(4604,-5195) +0(4604,-5195) +5(4605,-5194) +10(4611,-5202) +20(4611,-5202) tank -6(4609,-5190) +0(4611,-5191) +5(4611,-5192) +10(4615,-5209) +20(4615,-5209)
+   core (4597,-5182) dead +48.5 killed boss yd at +2 15, at death 48; dmg {'War-Demo': '21%', 'Mag-Arca': '21%', '145': '19%', '143': '17%', '144': '6%'}; players yd at spawn [('17', 'Mon-Brew'), ('18', 'Pal-Holy'), ('25', 'Rog-Subt'), ('8', 'War-Demo'), ('9', 'Mag-Arca')] banish [4.5]
+   core (4612,-5208) dead +10.7 killed boss yd at +2 15, at death 5; dmg {'Rog-Subt': '27%', '144': '25%', '143': '20%', 'Mag-Arca': '10%', 'War-Demo': '8%'}; players yd at spawn [('13', 'Pal-Holy'), ('17', 'Mon-Brew'), ('26', 'War-Demo'), ('27', 'Mag-Arca'), ('6', 'Rog-Subt')] banish [4.5]
+   RIMESHATTER +16.7 Pal-Holy at (4612,-5203), yd from there 6..1 s before ['3', '0', '0', '0', '0', '0'], move casts []
+   RIME DETONATION +54.5 Pal-Holy at (4577,-5217), yd from there 6..1 s before ['12', '10', '10', '10', '9', '6'], move casts []
+   RIME DETONATION +54.5 War-Demo at (4597,-5216), yd from there 6..1 s before ['6', '2', '2', '2', '0', '0'], move casts []
+   RIME DETONATION +54.5 Mag-Arca at (4581,-5214), yd from there 6..1 s before ['6', '2', '2', '2', '2', '0'], move casts []
+   RIME DETONATION +54.5 Rog-Subt at (4576,-5218), yd from there 6..1 s before ['10', '8', '8', '8', '11', '8'], move casts [] KILLED
+   RIME DETONATION +54.5 Mon-Brew at (4568,-5190), yd from there 6..1 s before ['40', '33', '26', '20', '13', '7'], move casts []
+ cycle 1 at 91.3 boss -12(4583,-5228) -6(4571,-5198) +0(4573,-5191) +5(4573,-5191) +10(4573,-5191) +20(4573,-5191) tank -6(4568,-5190) +0(4579,-5183) +5(4577,-5190) +10(4577,-5190) +20(4577,-5190)
+   core (4561,-5183) dead +10.6 killed boss yd at +2 15, at death 15; dmg {'Rog-Subt': '14%', '124': '12%', '145': '10%', '123': '10%', 'Pal-Holy': '8%'}; players yd at spawn [('13', 'Pal-Holy'), ('18', 'Mon-Brew'), ('21', 'Rog-Subt'), ('37', 'Mag-Arca'), ('49', 'War-Demo')] banish [3.7]
+   core (4585,-5199) dead +38.4 killed boss yd at +2 15, at death 13; dmg {'Rog-Subt': '26%', '145': '17%', '143': '15%', 'Mag-Arca': '11%', '144': '10%'}; players yd at spawn [('11', 'Rog-Subt'), ('13', 'Mon-Brew'), ('15', 'Mag-Arca'), ('19', 'Pal-Holy'), ('20', 'War-Demo')] banish [3.7]
+   RIMESHATTER +16.6 Pal-Holy at (4564,-5191), yd from there 6..1 s before ['7', '0', '0', '0', '0', '0'], move casts []
+   RIMESHATTER +44.4 Pal-Holy at (4578,-5200), yd from there 6..1 s before ['6', '1', '0', '0', '0', '0'], move casts []
+ cycle 2 at 154.4 boss -12(4597,-5191) -6(4579,-5191) +0(4579,-5191) +5(4570,-5194) +10(4570,-5194) +20(4570,-5194) tank -6(4574,-5186) +0(4579,-5183) +5(4563,-5196) +10(4563,-5196) +20(4563,-5196)
+   core (4564,-5191) dead +11.3 killed boss yd at +2 14, at death 6; dmg {'Mag-Arca': '32%', 'War-Demo': '26%', 'Rog-Subt': '21%', 'Pal-Holy': '15%', 'Mon-Brew': '4%'}; players yd at spawn [('0', 'Rog-Subt'), ('19', 'Pal-Holy'), ('27', 'Mag-Arca'), ('31', 'War-Demo'), ('9', 'Mon-Brew')] banish [3.4]
+   core (4594,-5190) dead +47.0 killed boss yd at +2 16, at death 39; dmg {'War-Demo': '53%', 'Mag-Arca': '24%', 'Pal-Holy': '21%'}; players yd at spawn [('14', 'Pal-Holy'), ('21', 'Mon-Brew'), ('30', 'Rog-Subt'), ('8', 'War-Demo'), ('9', 'Mag-Arca')] banish [3.4]
+   RIMESHATTER +17.3 Pal-Holy at (4568,-5196), yd from there 6..1 s before ['6', '3', '0', '0', '0', '0'], move casts []
+   RIME DETONATION +53.0 Pal-Holy at (4572,-5209), yd from there 6..1 s before ['12', '17', '13', '13', '12', '5'], move casts []
+   RIME DETONATION +53.0 War-Demo at (4574,-5217), yd from there 6..1 s before ['9', '10', '6', '2', '1', '0'], move casts []
+   RIME DETONATION +53.0 Mag-Arca at (4582,-5219), yd from there 6..1 s before ['9', '9', '6', '0', '0', '0'], move casts []
+   RIME DETONATION +53.0 Rog-Subt at (4578,-5219), yd from there 6..1 s before ['5', '8', '7', '7', '7', '6'], move casts []
+   RIME DETONATION +53.0 Mon-Brew at (4572,-5206), yd from there 6..1 s before ['27', '27', '20', '7', '11', '7'], move casts []
+ cycle 3 at 218.5 boss -12(4575,-5223) -6(4573,-5206) +0(4574,-5193) +5(4572,-5193) +10(4572,-5193) +20- tank -6(4574,-5198) +0(4579,-5184) +5(4564,-5194) +10(4568,-5195) +20-
+   core (4560,-5188) dead +9.4 killed boss yd at +2 15, at death 13; dmg {'Mag-Arca': '42%', 'Rog-Subt': '33%', 'War-Demo': '11%', 'Pal-Holy': '10%', 'Mon-Brew': '1%'}; players yd at spawn [('14', 'Mon-Brew'), ('14', 'Pal-Holy'), ('32', 'War-Demo'), ('37', 'Mag-Arca'), ('4', 'Rog-Subt')] banish [2.7]
+   core (4589,-5198) dead +11.5 despawned boss yd at +2 15, at death 17; dmg {'Mon-Brew': '100%'}; players yd at spawn [('16', 'Mon-Brew'), ('19', 'Pal-Holy'), ('22', 'Mag-Arca'), ('24', 'War-Demo'), ('26', 'Rog-Subt')] banish [2.7]
+## rx i10 log-23320902 +20 kill 253 s tank Mon-Brew
+ cycle 0 at 28.2 boss -12(4600,-5196) -6(4595,-5205) +0(4583,-5191) +5(4573,-5192) +10(4573,-5192) +20(4573,-5192) tank -6(4587,-5204) +0(4580,-5184) +5(4565,-5194) +10(4565,-5194) +20(4565,-5194)
+   core (4570,-5197) dead +8.6 killed boss yd at +2 14, at death 6; dmg {'139': '21%', '138': '21%', 'Rog-Subt': '19%', 'Mag-Arca': '17%', 'War-Demo': '6%'}; players yd at spawn [('13', 'Mon-Brew'), ('13', 'Pal-Holy'), ('2', 'Rog-Subt'), ('34', 'War-Demo'), ('37', 'Mag-Arca')] banish [3.3]
+   core (4597,-5185) dead +54.5 killed boss yd at +2 17, at death 36; dmg {'140': '27%', 'War-Demo': '25%', 'Mag-Arca': '20%', '138': '10%', '139': '8%'}; players yd at spawn [('19', 'Mon-Brew'), ('20', 'Mag-Arca'), ('20', 'Pal-Holy'), ('21', 'War-Demo'), ('32', 'Rog-Subt')] banish [3.3]
+   RIMESHATTER +14.6 Pal-Holy at (4572,-5200), yd from there 6..1 s before ['1', '0', '0', '0', '0', '0'], move casts []
+   RIMESHATTER +60.5 Pal-Holy at (4589,-5187), yd from there 6..1 s before ['13', '9', '2', '0', '0', '0'], move casts []
+ cycle 1 at 91.3 boss -12(4575,-5225) -6(4577,-5201) +0(4577,-5191) +5(4572,-5188) +10(4572,-5188) +20(4572,-5188) tank -6(4575,-5193) +0(4579,-5184) +5(4566,-5184) +10(4567,-5185) +20(4567,-5184)
+   core (4563,-5187) dead +9.4 killed boss yd at +2 15, at death 9; dmg {'140': '14%', '124': '12%', 'Rog-Subt': '10%', '123': '10%', '137': '8%'}; players yd at spawn [('11', 'Mon-Brew'), ('13', 'Pal-Holy'), ('32', 'War-Demo'), ('34', 'Mag-Arca'), ('4', 'Rog-Subt')] banish [3.1]
+   core (4592,-5195) dead +41.6 killed boss yd at +2 15, at death 8; dmg {'140': '26%', 'Rog-Subt': '17%', 'Mag-Arca': '15%', '138': '11%', 'War-Demo': '10%'}; players yd at spawn [('17', 'Mag-Arca'), ('17', 'Pal-Holy'), ('18', 'War-Demo'), ('19', 'Mon-Brew'), ('27', 'Rog-Subt')] banish [3.1]
+   RIMESHATTER +15.4 Mon-Brew at (4571,-5184), yd from there 6..1 s before ['6', '2', '0', '0', '0', '0'], move casts []
+   RIMESHATTER +47.6 Pal-Holy at (4595,-5200), yd from there 6..1 s before ['2', '2', '1', '1', '1', '0'], move casts []
+ cycle 2 at 154.4 boss -12(4597,-5188) -6(4584,-5195) +0(4582,-5191) +5(4572,-5192) +10(4572,-5192) +20(4572,-5192) tank -6(4577,-5189) +0(4579,-5184) +5(4564,-5194) +10(4564,-5194) +20(4565,-5194)
+   core (4567,-5195) dead +13.5 killed boss yd at +2 15, at death 6; dmg {'War-Demo': '28%', 'Mag-Arca': '24%', 'Rog-Subt': '21%', 'Pal-Holy': '16%', 'Mon-Brew': '9%'}; players yd at spawn [('13', 'Mon-Brew'), ('16', 'Pal-Holy'), ('3', 'Rog-Subt'), ('39', 'War-Demo'), ('44', 'Mag-Arca')] banish [2.6]
+   core (4596,-5187) dead +44.0 killed boss yd at +2 15, at death 43; dmg {'Mag-Arca': '34%', 'War-Demo': '32%', 'Pal-Holy': '29%', 'Mon-Brew': '3%'}; players yd at spawn [('15', 'War-Demo'), ('17', 'Mag-Arca'), ('18', 'Pal-Holy'), ('19', 'Mon-Brew'), ('27', 'Rog-Subt')] banish [2.6]
+   RIMESHATTER +19.5 Mon-Brew at (4567,-5192), yd from there 6..1 s before ['3', '0', '0', '0', '0', '0'], move casts []
+   RIMESHATTER +50.0 Pal-Holy at (4590,-5179), yd from there 6..1 s before ['7', '4', '2', '0', '0', '0'], move casts []
+ cycle 3 at 217.5 boss -12(4575,-5225) -6(4569,-5199) +0(4574,-5189) +5(4574,-5189) +10(4573,-5189) +20(4593,-5207) tank -6(4569,-5190) +0(4579,-5183) +5(4575,-5191) +10(4565,-5190) +20(4600,-5211)
+   core (4563,-5179) dead +7.1 killed boss yd at +2 15, at death 15; dmg {'Rog-Subt': '58%', 'Mag-Arca': '24%', 'War-Demo': '10%', 'Pal-Holy': '7%'}; players yd at spawn [('11', 'Rog-Subt'), ('13', 'Pal-Holy'), ('17', 'Mon-Brew'), ('33', 'War-Demo'), ('39', 'Mag-Arca')] banish []
+   core (4585,-5199) dead +18.4 killed boss yd at +2 15, at death 8; dmg {'Mag-Arca': '51%', 'War-Demo': '31%', 'Pal-Holy': '12%', 'Rog-Subt': '3%', 'Mon-Brew': '0%'}; players yd at spawn [('10', 'Mag-Arca'), ('13', 'Mon-Brew'), ('18', 'War-Demo'), ('19', 'Pal-Holy'), ('21', 'Rog-Subt')] banish []
+   RIMESHATTER +13.1 Mon-Brew at (4565,-5190), yd from there 6..1 s before ['10', '3', '0', '0', '0', '0'], move casts []
+   RIMESHATTER +24.4 Pal-Holy at (4603,-5205), yd from there 6..1 s before ['5', '0', '0', '0', '0', '0'], move casts []
+## rx i6 log-24953478 +20 kill 211 s tank Dru-Guar
+ cycle 0 at 28.2 boss -12(4600,-5196) -6(4574,-5187) +0(4574,-5187) +5(4576,-5187) +10(4580,-5192) +20(4580,-5197) tank -6(4571,-5183) +0(4578,-5183) +5(4574,-5193) +10(4587,-5199) +20(4587,-5200)
+   core (4566,-5179) dead +7.2 killed boss yd at +2 11, at death 13; dmg {'Sha-Enha': '65%', 'Rog-Subt': '23%', 'War-Arms': '7%', 'Pal-Holy': '3%', 'Dru-Guar': '0%'}; players yd at spawn [('11', 'Sha-Enha'), ('16', 'Dru-Guar'), ('4', 'Rog-Subt'), ('7', 'War-Arms'), ('9', 'Pal-Holy')] banish []
+   core (4585,-5197) dead +12.8 killed boss yd at +2 15, at death 5; dmg {'Sha-Enha': '43%', 'War-Arms': '35%', 'Rog-Subt': '13%', 'Dru-Guar': '4%', 'Pal-Holy': '2%'}; players yd at spawn [('12', 'Dru-Guar'), ('15', 'Sha-Enha'), ('17', 'Pal-Holy'), ('19', 'War-Arms'), ('22', 'Rog-Subt')] banish []
+   RIMESHATTER +13.1 Pal-Holy at (4563,-5187), yd from there 6..1 s before ['6', '3', '3', '3', '3', '1'], move casts []
+   RIMESHATTER +18.8 Dru-Guar at (4579,-5199), yd from there 6..1 s before ['7', '1', '0', '0', '0', '0'], move casts []
+ cycle 1 at 91.3 boss -12(4579,-5226) -6(4578,-5202) +0(4578,-5191) +5(4572,-5192) +10(4572,-5192) +20(4587,-5193) tank -6(4575,-5193) +0(4579,-5185) +5(4565,-5192) +10(4565,-5192) +20(4595,-5194)
+   core (4563,-5188) dead +11.8 killed boss yd at +2 12, at death 10; dmg {'Sha-Enha': '33%', 'Pal-Holy': '27%', 'War-Arms': '17%', 'Rog-Subt': '16%', 'Dru-Guar': '6%'}; players yd at spawn [('10', 'Dru-Guar'), ('13', 'War-Arms'), ('16', 'Pal-Holy'), ('16', 'Sha-Enha'), ('39', 'Rog-Subt')] banish []
+   core (4593,-5194) dead +21.1 killed boss yd at +2 18, at death 5; dmg {'140': '14%', 'Sha-Enha': '12%', '145': '10%', 'War-Arms': '10%', '137': '8%'}; players yd at spawn [('15', 'Sha-Enha'), ('16', 'Pal-Holy'), ('17', 'War-Arms'), ('21', 'Dru-Guar'), ('25', 'Rog-Subt')] banish []
+   RIMESHATTER +17.8 Pal-Holy at (4570,-5191), yd from there 6..1 s before ['6', '0', '0', '0', '0', '0'], move casts []
+   RIMESHATTER +27.1 Dru-Guar at (4598,-5195), yd from there 6..1 s before ['3', '3', '3', '6', '7', '1'], move casts []
+ cycle 2 at 154.4 boss -12(4597,-5192) -6(4575,-5185) +0(4575,-5185) +5(4575,-5185) +10(4578,-5194) +20(4578,-5194) tank -6(4571,-5183) +0(4578,-5184) +5(4574,-5193) +10(4583,-5200) +20(4584,-5200)
+   core (4571,-5178) dead +6.8 killed boss yd at +2 7, at death 8; dmg {'Sha-Enha': '52%', 'War-Arms': '27%', 'Pal-Holy': '9%', 'Rog-Subt': '7%', 'Dru-Guar': '3%'}; players yd at spawn [('15', 'Dru-Guar'), ('6', 'Rog-Subt'), ('8', 'Sha-Enha'), ('9', 'Pal-Holy'), ('9', 'War-Arms')] banish []
+   core (4582,-5198) dead +9.7 killed boss yd at +2 15, at death 5; dmg {'Sha-Enha': '50%', 'Rog-Subt': '27%', 'War-Arms': '11%', 'Dru-Guar': '8%', 'Pal-Holy': '1%'}; players yd at spawn [('10', 'Dru-Guar'), ('13', 'Pal-Holy'), ('14', 'War-Arms'), ('15', 'Sha-Enha'), ('16', 'Rog-Subt')] banish []
+   RIMESHATTER +12.8 Pal-Holy at (4575,-5182), yd from there 6..1 s before ['2', '0', '0', '0', '0', '0'], move casts []
+   RIMESHATTER +15.7 Dru-Guar at (4584,-5199), yd from there 6..1 s before ['2', '0', '0', '0', '0', '0'], move casts []
+## rx i1 log-24460440 +20 wipe 392 s tank Mon-Brew
+ cycle 0 at 28.2 boss -12(4600,-5196) -6(4604,-5195) +0(4604,-5195) +5(4608,-5197) +10(4608,-5197) +20(4605,-5202) tank -6(4602,-5201) +0(4610,-5191) +5(4615,-5201) +10(4615,-5201) +20(4599,-5208)
+   core (4615,-5196) dead +11.6 killed boss yd at +2 11, at death 7; dmg {'War-Demo': '36%', 'Mag-Arca': '34%', 'Rog-Subt': '11%', 'Mon-Brew': '9%', 'Pal-Holy': '7%'}; players yd at spawn [('12', 'Rog-Subt'), ('18', 'Pal-Holy'), ('21', 'Mag-Arca'), ('21', 'War-Demo'), ('8', 'Mon-Brew')] banish []
+   core (4589,-5193) dead +36.0 killed boss yd at +2 15, at death 18; dmg {'War-Demo': '48%', 'Mag-Arca': '36%', 'Rog-Subt': '11%', 'Mon-Brew': '3%'}; players yd at spawn [('10', 'War-Demo'), ('17', 'Rog-Subt'), ('21', 'Mon-Brew'), ('8', 'Mag-Arca'), ('9', 'Pal-Holy')] banish []
+   RIMESHATTER +17.6 Mon-Brew at (4611,-5202), yd from there 6..1 s before ['4', '2', '2', '2', '1', '0'], move casts []
+   RIMESHATTER +42.0 Rog-Subt at (4585,-5206), yd from there 6..1 s before ['7', '6', '6', '6', '5', '1'], move casts []
+ cycle 1 at 91.3 boss -12(4582,-5226) -6(4569,-5191) +0(4572,-5188) +5(4572,-5188) +10(4572,-5188) +20(4574,-5191) tank -6(4570,-5184) +0(4579,-5183) +5(4575,-5190) +10(4575,-5190) +20(4578,-5198)
+   core (4566,-5179) dead +11.8 killed boss yd at +2 11, at death 11; dmg {'Rog-Subt': '64%', 'Mag-Arca': '32%', 'Mon-Brew': '2%'}; players yd at spawn [('15', 'Mon-Brew'), ('37', 'Pal-Holy'), ('42', 'War-Demo'), ('43', 'Mag-Arca'), ('5', 'Rog-Subt')] banish []
+   core (4581,-5200) dead +18.2 killed boss yd at +2 15, at death 15; dmg {'Mag-Arca': '50%', 'Rog-Subt': '49%'}; players yd at spawn [('12', 'Mon-Brew'), ('17', 'War-Demo'), ('18', 'Pal-Holy'), ('21', 'Mag-Arca'), ('22', 'Rog-Subt')] banish []
+   RIMESHATTER +17.8 Mon-Brew at (4566,-5189), yd from there 6..1 s before ['9', '3', '0', '0', '0', '0'], move casts []
+   RIMESHATTER +24.2 Mon-Brew at (4589,-5198), yd from there 6..1 s before ['22', '16', '10', '4', '0', '0'], move casts []
+ cycle 2 at 154.4 boss -12(4598,-5193) -6(4574,-5188) +0(4573,-5188) +5(4573,-5188) +10(4573,-5188) +20(4573,-5188) tank -6(4570,-5183) +0(4578,-5183) +5(4576,-5190) +10(4576,-5190) +20(4568,-5187)
+   core (4565,-5180) dead +15.3 killed boss yd at +2 11, at death 11; dmg {'Rog-Subt': '67%', 'Mag-Arca': '30%', 'Mon-Brew': '2%'}; players yd at spawn [('1', 'Rog-Subt'), ('15', 'Mon-Brew'), ('26', 'Mag-Arca'), ('37', 'Pal-Holy'), ('41', 'War-Demo')] banish []
+   core (4584,-5199) dead +38.9 killed boss yd at +2 15, at death 17; dmg {'Mag-Arca': '65%', 'Rog-Subt': '34%', 'Mon-Brew': '0%'}; players yd at spawn [('11', 'Mon-Brew'), ('15', 'Pal-Holy'), ('15', 'War-Demo'), ('16', 'Mag-Arca'), ('25', 'Rog-Subt')] banish []
+   RIMESHATTER +21.3 Mon-Brew at (4568,-5187), yd from there 6..1 s before ['9', '2', '0', '0', '0', '0'], move casts []
+   RIMESHATTER +44.9 Rog-Subt at (4580,-5197), yd from there 6..1 s before ['4', '0', '0', '0', '0', '0'], move casts []
+ cycle 3 at 217.6 boss -12(4576,-5225) -6(4568,-5191) +0(4572,-5187) +5(4572,-5187) +10(4572,-5187) +20(4572,-5187) tank -6(4569,-5184) +0(4578,-5184) +5(4575,-5190) +10(4575,-5190) +20(4566,-5188)
+   core (4568,-5181) dead +15.8 killed boss yd at +2 8, at death 8; dmg {'Mag-Arca': '49%', 'Rog-Subt': '36%', 'Mon-Brew': '13%'}; players yd at spawn [('12', 'Mon-Brew'), ('34', 'Pal-Holy'), ('39', 'War-Demo'), ('43', 'Mag-Arca'), ('6', 'Rog-Subt')] banish []
+   core (4580,-5200) dead +28.7 killed boss yd at +2 15, at death 15; dmg {'Mag-Arca': '65%', 'Rog-Subt': '34%'}; players yd at spawn [('11', 'Mon-Brew'), ('18', 'Rog-Subt'), ('18', 'War-Demo'), ('19', 'Pal-Holy'), ('22', 'Mag-Arca')] banish []
+   RIMESHATTER +21.8 Mon-Brew at (4566,-5188), yd from there 6..1 s before ['9', '2', '0', '0', '0', '0'], move casts []
+   RIMESHATTER +34.4 Mon-Brew at (4585,-5195), yd from there 6..1 s before ['16', '16', '16', '13', '6', '1'], move casts []
+ cycle 4 at 280.7 boss -12(4598,-5192) -6(4584,-5195) +0(4582,-5191) +5(4571,-5191) +10(4571,-5191) +20(4571,-5191) tank -6(4578,-5189) +0(4580,-5184) +5(4564,-5193) +10(4564,-5193) +20(4566,-5193)
+   core (4568,-5196) dead +13.6 killed boss yd at +2 15, at death 6; dmg {'Rog-Subt': '62%', 'Mag-Arca': '31%', 'Mon-Brew': '6%'}; players yd at spawn [('13', 'Mon-Brew'), ('2', 'Rog-Subt'), ('27', 'Mag-Arca'), ('30', 'War-Demo'), ('31', 'Pal-Holy')] banish []
+   core (4596,-5186) dead +28.4 killed boss yd at +2 15, at death 22; dmg {'Mag-Arca': '100%'}; players yd at spawn [('19', 'Mon-Brew'), ('22', 'War-Demo'), ('32', 'Rog-Subt'), ('8', 'Mag-Arca'), ('9', 'Pal-Holy')] banish []
+   RIMESHATTER +19.6 Mon-Brew at (4564,-5194), yd from there 6..1 s before ['1', '0', '0', '0', '0', '0'], move casts []
+   RIME DETONATION +34.4 Rog-Subt at (4570,-5189), yd from there 6..1 s before ['0', '0', '0', '0', '0', '0'], move casts []
+   RIME DETONATION +34.4 Mon-Brew at (4575,-5190), yd from there 6..1 s before ['0', '0', '0', '0', '0', '0'], move casts []
+   RIME DETONATION +34.4 Mag-Arca at (4573,-5190), yd from there 6..1 s before ['0', '0', '0', '0', '0', '0'], move casts [] KILLED
+ cycle 5 at 343.8 boss -12(4574,-5189) -6(4574,-5189) +0(4574,-5189) +5(4574,-5189) +10(4574,-5189) +20(4574,-5189) tank -6(4570,-5198) +0(4570,-5198) +5(4570,-5198) +10(4570,-5198) +20(4570,-5198)
+   core (4588,-5195) dead +48.3 despawned boss yd at +2 15, at death 10; dmg {'Rog-Subt': '93%', 'Mon-Brew': '6%'}; players yd at spawn [('11', 'Pal-Holy'), ('15', 'War-Demo'), ('16', 'Mag-Arca'), ('17', 'Mon-Brew'), ('18', 'Rog-Subt')] banish []
+   core (4560,-5183) dead +48.3 despawned boss yd at +2 15, at death 20; dmg {'Rog-Subt': '51%', 'Mon-Brew': '48%'}; players yd at spawn [('14', 'Mag-Arca'), ('16', 'Rog-Subt'), ('17', 'Mon-Brew'), ('41', 'Pal-Holy'), ('43', 'War-Demo')] banish []
+## rx i5 log-23320902 +20 kill 270 s tank Dru-Guar
+ cycle 0 at 28.2 boss -12(4601,-5196) -6(4574,-5189) +0(4574,-5189) +5(4574,-5189) +10(4574,-5189) +20(4580,-5196) tank -6(4571,-5184) +0(4578,-5184) +5(4573,-5194) +10(4573,-5194) +20(4586,-5201)
+   core (4562,-5180) dead +11.4 killed boss yd at +2 15, at death 15; dmg {'Rog-Subt': '50%', 'Mag-Arca': '29%', 'War-Arms': '12%', 'Pri-Holy': '7%', 'Dru-Guar': '1%'}; players yd at spawn [('12', 'War-Arms'), ('13', 'Rog-Subt'), ('18', 'Dru-Guar'), ('34', 'Mag-Arca'), ('34', 'Pri-Holy')] banish []
+   core (4585,-5199) dead +16.9 killed boss yd at +2 15, at death 6; dmg {'Mag-Arca': '42%', 'War-Arms': '36%', 'Dru-Guar': '10%', 'Pri-Holy': '5%', 'Rog-Subt': '4%'}; players yd at spawn [('13', 'Dru-Guar'), ('13', 'Mag-Arca'), ('13', 'Pri-Holy'), ('17', 'Rog-Subt'), ('18', 'War-Arms')] banish []
+   RIME DETONATION +17.4 Dru-Guar at (4586,-5201), yd from there 6..1 s before ['14', '6', '0', '0', '0', '0'], move casts []
+   RIME DETONATION +17.4 War-Arms at (4582,-5195), yd from there 6..1 s before ['1', '3', '5', '5', '5', '5'], move casts []
+   RIME DETONATION +17.4 Rog-Subt at (4564,-5189), yd from there 6..1 s before ['5', '1', '1', '1', '1', '1'], move casts []
+   RIME DETONATION +17.4 Mag-Arca at (4595,-5189), yd from there 6..1 s before ['0', '0', '0', '0', '0', '0'], move casts []
+   RIME DETONATION +17.4 Pri-Holy at (4592,-5192), yd from there 6..1 s before ['3', '3', '3', '3', '3', '3'], move casts []
+   RIMESHATTER +22.9 War-Arms at (4582,-5205), yd from there 6..1 s before ['9', '10', '3', '0', '0', '0'], move casts []
+ cycle 1 at 91.3 boss -12(4578,-5225) -6(4572,-5192) +0(4574,-5189) +5(4574,-5189) +10(4574,-5189) +20(4577,-5192) tank -6(4571,-5184) +0(4578,-5183) +5(4575,-5191) +10(4575,-5191) +20(4583,-5198)
+   core (4562,-5179) dead +11.7 killed boss yd at +2 15, at death 15; dmg {'Rog-Subt': '60%', 'Mag-Arca': '14%', 'War-Arms': '13%', 'Pri-Holy': '7%', 'Dru-Guar': '2%'}; players yd at spawn [('17', 'Dru-Guar'), ('36', 'Pri-Holy'), ('4', 'Rog-Subt'), ('42', 'Mag-Arca'), ('8', 'War-Arms')] banish []
+   core (4586,-5198) dead +20.7 killed boss yd at +2 15, at death 5; dmg {'Mag-Arca': '39%', 'War-Arms': '34%', 'Rog-Subt': '12%', 'Pri-Holy': '8%', 'Dru-Guar': '5%'}; players yd at spawn [('13', 'Dru-Guar'), ('21', 'Pri-Holy'), ('23', 'War-Arms'), ('26', 'Rog-Subt'), ('27', 'Mag-Arca')] banish []
+   RIMESHATTER +17.7 Dru-Guar at (4565,-5189), yd from there 6..1 s before ['10', '1', '0', '0', '0', '0'], move casts []
+   RIMESHATTER +26.7 Dru-Guar at (4579,-5194), yd from there 6..1 s before ['10', '2', '0', '0', '0', '0'], move casts []
+ cycle 2 at 154.4 boss -12(4597,-5192) -6(4575,-5185) +0(4575,-5185) +5(4575,-5185) +10(4575,-5185) +20(4579,-5194) tank -6(4572,-5183) +0(4578,-5183) +5(4574,-5193) +10(4574,-5193) +20(4584,-5201)
+   core (4570,-5179) dead +10.4 killed boss yd at +2 7, at death 7; dmg {'Rog-Subt': '37%', 'Mag-Arca': '28%', 'War-Arms': '23%', 'Pri-Holy': '9%', 'Dru-Guar': '1%'}; players yd at spawn [('13', 'Dru-Guar'), ('22', 'Pri-Holy'), ('24', 'Mag-Arca'), ('7', 'Rog-Subt'), ('8', 'War-Arms')] banish []
+   core (4584,-5198) dead +18.3 killed boss yd at +2 15, at death 6; dmg {'War-Arms': '36%', 'Rog-Subt': '25%', 'Mag-Arca': '25%', 'Dru-Guar': '8%', 'Pri-Holy': '3%'}; players yd at spawn [('11', 'Dru-Guar'), ('14', 'Pri-Holy'), ('14', 'War-Arms'), ('16', 'Rog-Subt'), ('17', 'Mag-Arca')] banish []
+   RIMESHATTER +16.4 Pri-Holy at (4575,-5182), yd from there 6..1 s before ['17', '12', '2', '0', '0', '0'], move casts []
+   RIMESHATTER +24.2 Pri-Holy at (4586,-5188), yd from there 6..1 s before ['13', '7', '2', '2', '2', '1'], move casts []
+ cycle 3 at 217.5 boss -12(4578,-5225) -6(4572,-5191) +0(4574,-5188) +5(4574,-5188) +10(4574,-5188) +20(4574,-5188) tank -6(4571,-5183) +0(4579,-5183) +5(4576,-5191) +10(4576,-5191) +20(4576,-5191)
+   core (4563,-5178) dead +22.3 killed boss yd at +2 15, at death 15; dmg {'Mag-Arca': '57%', 'Pri-Holy': '17%', 'War-Arms': '16%', 'Dru-Guar': '5%', 'Rog-Subt': '3%'}; players yd at spawn [('17', 'Dru-Guar'), ('37', 'Pri-Holy'), ('4', 'War-Arms'), ('42', 'Mag-Arca'), ('7', 'Rog-Subt')] banish []
+   core (4585,-5199) dead +36.0 killed boss yd at +2 15, at death 13; dmg {'Mag-Arca': '75%', 'Dru-Guar': '11%', 'Rog-Subt': '7%', 'War-Arms': '4%', 'Pri-Holy': '1%'}; players yd at spawn [('13', 'Dru-Guar'), ('20', 'Pri-Holy'), ('23', 'Rog-Subt'), ('25', 'Mag-Arca'), ('27', 'War-Arms')] banish []
+   RIMESHATTER +28.3 Dru-Guar at (4569,-5181), yd from there 6..1 s before ['12', '4', '0', '0', '0', '0'], move casts []
+   RIMESHATTER +42.0 Pri-Holy at (4584,-5201), yd from there 6..1 s before ['14', '5', '0', '0', '0', '0'], move casts []
+## rx i7 log-23351536 +20 kill 211 s tank Dru-Guar
+ cycle 0 at 28.2 boss -12(4600,-5196) -6(4598,-5204) +0(4584,-5190) +5(4575,-5194) +10(4573,-5194) +20(4594,-5187) tank -6(4590,-5205) +0(4581,-5184) +5(4569,-5198) +10(4565,-5196) +20(4601,-5184)
+   core (4572,-5198) dead +8.2 killed boss yd at +2 14, at death 5; dmg {'War-Arms': '34%', 'Mag-Arca': '33%', 'Rog-Subt': '21%', 'Dru-Guar': '6%', 'Sha-Rest': '4%'}; players yd at spawn [('12', 'Dru-Guar'), ('14', 'War-Arms'), ('20', 'Rog-Subt'), ('21', 'Sha-Rest'), ('24', 'Mag-Arca')] banish []
+   core (4597,-5182) dead +21.0 killed boss yd at +2 16, at death 6; dmg {'Mag-Arca': '42%', 'War-Arms': '30%', 'Sha-Rest': '17%', 'Rog-Subt': '7%', 'Dru-Guar': '2%'}; players yd at spawn [('13', 'Rog-Subt'), ('13', 'Sha-Rest'), ('19', 'War-Arms'), ('20', 'Dru-Guar'), ('8', 'Mag-Arca')] banish []
+   RIMESHATTER +14.2 Dru-Guar at (4565,-5196), yd from there 6..1 s before ['4', '0', '0', '0', '0', '0'], move casts []
+   RIMESHATTER +27.0 Dru-Guar at (4599,-5191), yd from there 6..1 s before ['8', '0', '0', '0', '0', '0'], move casts []
+ cycle 1 at 91.3 boss -12(4579,-5225) -6(4577,-5200) +0(4577,-5191) +5(4571,-5187) +10(4571,-5187) +20(4583,-5189) tank -6(4574,-5191) +0(4579,-5184) +5(4565,-5183) +10(4565,-5182) +20(4592,-5190)
+   core (4563,-5187) dead +10.9 killed boss yd at +2 14, at death 9; dmg {'Rog-Subt': '34%', 'Mag-Arca': '22%', 'Dru-Guar': '18%', 'War-Arms': '14%', 'Sha-Rest': '10%'}; players yd at spawn [('15', 'War-Arms'), ('16', 'Rog-Subt'), ('33', 'Mag-Arca'), ('33', 'Sha-Rest'), ('9', 'Dru-Guar')] banish []
+   core (4592,-5195) dead +19.1 killed boss yd at +2 16, at death 17; dmg {'Mag-Arca': '73%', 'Rog-Subt': '11%', 'Sha-Rest': '11%', 'War-Arms': '3%', 'Dru-Guar': '0%'}; players yd at spawn [('15', 'Rog-Subt'), ('15', 'War-Arms'), ('21', 'Dru-Guar'), ('30', 'Mag-Arca'), ('30', 'Sha-Rest')] banish []
+   RIMESHATTER +16.9 Dru-Guar at (4565,-5190), yd from there 6..1 s before ['7', '0', '0', '0', '0', '0'], move casts []
+   RIMESHATTER +25.1 Dru-Guar at (4598,-5194), yd from there 6..1 s before ['13', '6', '5', '5', '5', '1'], move casts []
+ cycle 2 at 154.4 boss -12(4597,-5190) -6(4574,-5187) +0(4574,-5187) +5(4574,-5187) +10(4579,-5196) +20(4579,-5196) tank -6(4571,-5184) +0(4578,-5184) +5(4576,-5194) +10(4584,-5203) +20(4584,-5203)
+   core (4566,-5179) dead +8.0 killed boss yd at +2 11, at death 12; dmg {'Rog-Subt': '41%', 'Mag-Arca': '28%', 'War-Arms': '23%', 'Sha-Rest': '3%', 'Dru-Guar': '1%'}; players yd at spawn [('11', 'Rog-Subt'), ('17', 'Dru-Guar'), ('36', 'Mag-Arca'), ('37', 'Sha-Rest'), ('9', 'War-Arms')] banish []
+   core (4584,-5198) dead +16.7 killed boss yd at +2 15, at death 6; dmg {'War-Arms': '32%', 'Mag-Arca': '31%', 'Rog-Subt': '13%', 'Sha-Rest': '12%', 'Dru-Guar': '9%'}; players yd at spawn [('10', 'Dru-Guar'), ('13', 'Mag-Arca'), ('13', 'Sha-Rest'), ('16', 'Rog-Subt'), ('17', 'War-Arms')] banish []
+   RIMESHATTER +14.0 Rog-Subt at (4562,-5188), yd from there 6..1 s before ['7', '3', '3', '3', '3', '1'], move casts []
+   RIMESHATTER +22.7 Sha-Rest at (4577,-5199), yd from there 6..1 s before ['21', '19', '12', '5', '0', '0'], move casts []
+## rx i2 log-24460440 +20 kill 240 s tank Mon-Brew
+ cycle 0 at 28.2 boss -12(4600,-5196) -6(4589,-5204) +0(4582,-5191) +5(4572,-5192) +10(4572,-5192) +20(4601,-5203) tank -6(4582,-5199) +0(4580,-5184) +5(4565,-5194) +10(4565,-5194) +20(4608,-5199)
+   core (4567,-5195) dead +10.6 killed boss yd at +2 14, at death 5; dmg {'War-Demo': '35%', 'Mag-Arca': '27%', 'Rog-Subt': '18%', 'Mon-Brew': '10%', 'Pal-Holy': '8%'}; players yd at spawn [('12', 'Rog-Subt'), ('13', 'Mon-Brew'), ('16', 'Pal-Holy'), ('22', 'Mag-Arca'), ('44', 'War-Demo')] banish []
+   core (4597,-5187) dead +26.7 killed boss yd at +2 16, at death 16; dmg {'War-Demo': '48%', 'Mag-Arca': '31%', 'Mon-Brew': '7%', 'Pal-Holy': '6%', 'Rog-Subt': '5%'}; players yd at spawn [('18', 'Pal-Holy'), ('18', 'Rog-Subt'), ('18', 'War-Demo'), ('19', 'Mon-Brew'), ('8', 'Mag-Arca')] banish []
+   RIMESHATTER +16.6 Pal-Holy at (4563,-5198), yd from there 6..1 s before ['6', '0', '0', '0', '0', '0'], move casts []
+   RIMESHATTER +32.7 Mon-Brew at (4607,-5195), yd from there 6..1 s before ['4', '1', '0', '0', '0', '0'], move casts []
+ cycle 1 at 91.3 boss -12(4582,-5227) -6(4586,-5209) +0(4581,-5191) +5(4572,-5191) +10(4572,-5191) +20(4572,-5191) tank -6(4583,-5202) +0(4580,-5184) +5(4564,-5193) +10(4564,-5193) +20(4564,-5193)
+   core (4567,-5194) dead +11.3 killed boss yd at +2 14, at death 6; dmg {'Rog-Subt': '48%', 'Mag-Arca': '18%', 'Pal-Holy': '16%', 'War-Demo': '10%', 'Mon-Brew': '6%'}; players yd at spawn [('12', 'Rog-Subt'), ('13', 'Mon-Brew'), ('15', 'Pal-Holy'), ('26', 'Mag-Arca'), ('42', 'War-Demo')] banish [4.0]
+   core (4596,-5189) dead +46.7 killed boss yd at +2 16, at death 1; dmg {'Mag-Arca': '43%', 'War-Demo': '26%', 'Rog-Subt': '16%', 'Pal-Holy': '8%', 'Mon-Brew': '5%'}; players yd at spawn [('18', 'Pal-Holy'), ('19', 'Mon-Brew'), ('20', 'Rog-Subt'), ('31', 'Mag-Arca'), ('37', 'War-Demo')] banish [4.0]
+   RIMESHATTER +17.3 Pal-Holy at (4567,-5198), yd from there 6..1 s before ['3', '0', '0', '0', '0', '0'], move casts []
+   RIMESHATTER +52.7 Mon-Brew at (4595,-5180), yd from there 6..1 s before ['13', '7', '2', '2', '2', '1'], move casts []
+ cycle 2 at 154.4 boss -12(4597,-5190) -6(4581,-5183) +0(4580,-5183) +5(4579,-5189) +10(4579,-5189) +20(4579,-5189) tank -6(4574,-5184) +0(4579,-5183) +5(4578,-5197) +10(4578,-5197) +20(4578,-5197)
+   core (4577,-5198) dead +40.4 killed boss yd at +2 13, at death 27; dmg {'Mag-Arca': '39%', 'War-Demo': '22%', 'Pal-Holy': '18%', 'Rog-Subt': '15%', 'Mon-Brew': '3%'}; players yd at spawn [('2', 'Rog-Subt'), ('21', 'War-Demo'), ('28', 'Mag-Arca'), ('29', 'Pal-Holy'), ('9', 'Mon-Brew')] banish [2.6]
+   core (4581,-5179) dead +11.4 killed boss yd at +2 6, at death 10; dmg {'War-Demo': '43%', 'Rog-Subt': '36%', 'Mag-Arca': '13%', 'Pal-Holy': '6%', 'Mon-Brew': '1%'}; players yd at spawn [('10', 'Mon-Brew'), ('21', 'Rog-Subt'), ('28', 'Mag-Arca'), ('30', 'Pal-Holy'), ('9', 'War-Demo')] banish [2.6]
+   RIMESHATTER +17.4 Pal-Holy at (4579,-5184), yd from there 6..1 s before ['3', '0', '0', '0', '0', '0'], move casts []
+   RIMESHATTER +46.4 Pal-Holy at (4580,-5201), yd from there 6..1 s before ['5', '0', '0', '0', '0', '0'], move casts []
+ cycle 3 at 217.5 boss -12(4576,-5225) -6(4567,-5192) +0(4572,-5187) +5(4572,-5187) +10(4572,-5187) +20(4572,-5186) tank -6(4569,-5184) +0(4578,-5183) +5(4574,-5188) +10(4574,-5188) +20(4573,-5187)
+   core (4568,-5181) dead +11.0 killed boss yd at +2 8, at death 8; dmg {'War-Demo': '33%', 'Mag-Arca': '23%', 'Rog-Subt': '17%', 'Pal-Holy': '14%', 'Mon-Brew': '10%'}; players yd at spawn [('10', 'Mon-Brew'), ('10', 'Pal-Holy'), ('10', 'Rog-Subt'), ('32', 'Mag-Arca'), ('37', 'War-Demo')] banish [3.4]
+   core (4581,-5199) dead +22.3 despawned boss yd at +2 15, at death 16; dmg {'Pal-Holy': '70%', 'War-Demo': '29%'}; players yd at spawn [('13', 'Mon-Brew'), ('14', 'War-Demo'), ('16', 'Pal-Holy'), ('16', 'Rog-Subt'), ('9', 'Mag-Arca')] banish [3.4]
+   RIMESHATTER +17.0 Mon-Brew at (4572,-5187), yd from there 6..1 s before ['3', '0', '0', '0', '0', '0'], move casts []
+## rx i3 log-24460440 +20 kill 252 s tank Mon-Brew
+ cycle 0 at 28.2 boss -12(4600,-5196) -6(4586,-5197) +0(4581,-5191) +5(4581,-5190) +10(4581,-5188) +20(4581,-5188) tank -6(4581,-5191) +0(4581,-5184) +5(4582,-5182) +10(4582,-5181) +20(4582,-5181)
+   core (4582,-5206) dead +40.1 killed boss yd at +2 15, at death 12; dmg {'Rog-Subt': '42%', 'Mag-Arca': '31%', 'War-Demo': '13%', 'Pal-Holy': '11%', 'Mon-Brew': '1%'}; players yd at spawn [('10', 'Rog-Subt'), ('18', 'War-Demo'), ('19', 'Mon-Brew'), ('20', 'Mag-Arca'), ('8', 'Pal-Holy')] banish [3.7]
+   core (4579,-5180) dead +14.1 killed boss yd at +2 11, at death 9; dmg {'Mag-Arca': '37%', 'War-Demo': '35%', 'Mon-Brew': '11%', 'Rog-Subt': '8%', 'Pal-Holy': '6%'}; players yd at spawn [('17', 'Mag-Arca'), ('17', 'Rog-Subt'), ('17', 'War-Demo'), ('20', 'Pal-Holy'), ('7', 'Mon-Brew')] banish [3.7]
+   RIMESHATTER +20.1 Pal-Holy at (4575,-5182), yd from there 6..1 s before ['5', '0', '0', '0', '0', '0'], move casts []
+   RIMESHATTER +46.1 Pal-Holy at (4584,-5205), yd from there 6..1 s before ['0', '0', '0', '0', '0', '0'], move casts []
+ cycle 1 at 91.3 boss -12(4577,-5225) -6(4568,-5191) +0(4572,-5187) +5(4572,-5187) +10(4572,-5187) +20(4572,-5187) tank -6(4569,-5184) +0(4579,-5183) +5(4576,-5189) +10(4574,-5187) +20(4575,-5188)
+   core (4568,-5181) dead +9.6 killed boss yd at +2 8, at death 8; dmg {'Rog-Subt': '42%', 'War-Demo': '29%', 'Pal-Holy': '15%', 'Mag-Arca': '8%', 'Mon-Brew': '4%'}; players yd at spawn [('10', 'Pal-Holy'), ('11', 'Mon-Brew'), ('45', 'Mag-Arca'), ('45', 'War-Demo'), ('9', 'Rog-Subt')] banish [3.5]
+   core (4580,-5199) dead +48.6 killed boss yd at +2 15, at death 19; dmg {'War-Demo': '36%', 'Mag-Arca': '35%', 'Pal-Holy': '17%', 'Rog-Subt': '10%'}; players yd at spawn [('12', 'Mon-Brew'), ('16', 'Pal-Holy'), ('18', 'Rog-Subt'), ('24', 'Mag-Arca'), ('24', 'War-Demo')] banish [3.5]
+   RIMESHATTER +15.6 Mon-Brew at (4568,-5182), yd from there 6..1 s before ['10', '3', '0', '0', '0', '0'], move casts []
+   RIMESHATTER +54.6 Pal-Holy at (4584,-5205), yd from there 6..1 s before ['3', '4', '4', '0', '0', '0'], move casts []
+ cycle 2 at 154.4 boss -12(4596,-5190) -6(4586,-5194) +0(4583,-5191) +5(4573,-5192) +10(4573,-5192) +20(4578,-5193) tank -6(4579,-5189) +0(4580,-5184) +5(4565,-5194) +10(4565,-5194) +20(4587,-5196)
+   core (4570,-5197) dead +10.8 killed boss yd at +2 14, at death 6; dmg {'Mag-Arca': '37%', 'War-Demo': '23%', 'Pal-Holy': '16%', 'Rog-Subt': '15%', 'Mon-Brew': '7%'}; players yd at spawn [('10', 'Rog-Subt'), ('13', 'Mon-Brew'), ('30', 'War-Demo'), ('32', 'Mag-Arca'), ('9', 'Pal-Holy')] banish []
+   core (4597,-5184) dead +30.0 killed boss yd at +2 16, at death 13; dmg {'War-Demo': '52%', 'Mag-Arca': '35%', 'Pal-Holy': '9%', 'Rog-Subt': '2%'}; players yd at spawn [('12', 'War-Demo'), ('13', 'Mag-Arca'), ('19', 'Mon-Brew'), ('20', 'Rog-Subt'), ('21', 'Pal-Holy')] banish []
+   RIMESHATTER +16.8 Mon-Brew at (4569,-5200), yd from there 6..1 s before ['6', '1', '0', '0', '0', '0'], move casts []
+ cycle 3 at 217.5 boss -12(4583,-5228) -6(4590,-5223) +0(4586,-5203) +5(4574,-5200) +10(4574,-5200) +20(4574,-5200) tank -6(4589,-5215) +0(4580,-5184) +5(4567,-5203) +10(4567,-5203) +20(4566,-5203)
+   core (4572,-5207) dead +10.2 killed boss yd at +2 13, at death 7; dmg {'War-Demo': '34%', 'Rog-Subt': '31%', 'Mag-Arca': '17%', 'Pal-Holy': '10%', 'Mon-Brew': '6%'}; players yd at spawn [('12', 'Mag-Arca'), ('12', 'War-Demo'), ('15', 'Mon-Brew'), ('16', 'Pal-Holy'), ('2', 'Rog-Subt')] banish [3.6]
+   core (4601,-5199) dead +34.9 despawned boss yd at +2 19, at death 27; dmg {'War-Demo': '87%', 'Pal-Holy': '12%'}; players yd at spawn [('17', 'Pal-Holy'), ('27', 'Mon-Brew'), ('32', 'Rog-Subt'), ('32', 'War-Demo'), ('33', 'Mag-Arca')] banish [3.6]
+   RIMESHATTER +16.2 Pal-Holy at (4572,-5207), yd from there 6..1 s before ['2', '0', '0', '0', '0', '0'], move casts []
+## rx i4 log-23320902 +20 kill 235 s tank Dru-Guar
+ cycle 0 at 28.2 boss -12(4601,-5196) -6(4574,-5186) +0(4574,-5186) +5(4574,-5186) +10(4578,-5194) +20(4578,-5195) tank -6(4571,-5183) +0(4579,-5183) +5(4575,-5193) +10(4583,-5201) +20(4583,-5201)
+   core (4570,-5180) dead +8.1 killed boss yd at +2 7, at death 8; dmg {'Rog-Subt': '38%', 'Mag-Arca': '31%', 'War-Arms': '18%', 'Pri-Holy': '8%', 'Dru-Guar': '2%'}; players yd at spawn [('10', 'War-Arms'), ('14', 'Dru-Guar'), ('25', 'Mag-Arca'), ('26', 'Pri-Holy'), ('7', 'Rog-Subt')] banish []
+   core (4582,-5199) dead +13.6 killed boss yd at +2 15, at death 6; dmg {'Mag-Arca': '55%', 'Rog-Subt': '30%', 'Pri-Holy': '7%', 'Dru-Guar': '6%', 'War-Arms': '0%'}; players yd at spawn [('13', 'War-Arms'), ('15', 'Mag-Arca'), ('15', 'Pri-Holy'), ('16', 'Rog-Subt'), ('9', 'Dru-Guar')] banish []
+   RIMESHATTER +14.1 War-Arms at (4567,-5182), yd from there 6..1 s before ['5', '8', '14', '3', '0', '0'], move casts [('-4.2', 'Charge')]
+   RIMESHATTER +19.6 Pri-Holy at (4577,-5194), yd from there 6..1 s before ['17', '16', '7', '0', '0', '0'], move casts []
+ cycle 1 at 91.3 boss -12(4578,-5225) -6(4579,-5196) +0(4578,-5191) +5(4573,-5192) +10(4573,-5192) +20(4589,-5189) tank -6(4576,-5189) +0(4579,-5184) +5(4564,-5194) +10(4569,-5192) +20(4596,-5189)
+   core (4563,-5189) dead +9.4 killed boss yd at +2 13, at death 10; dmg {'Rog-Subt': '48%', 'Mag-Arca': '22%', 'War-Arms': '14%', 'Pri-Holy': '9%', 'Dru-Guar': '5%'}; players yd at spawn [('10', 'Dru-Guar'), ('26', 'Pri-Holy'), ('30', 'Mag-Arca'), ('4', 'Rog-Subt'), ('5', 'War-Arms')] banish []
+   core (4593,-5193) dead +20.5 killed boss yd at +2 17, at death 6; dmg {'Mag-Arca': '51%', 'War-Arms': '28%', 'Rog-Subt': '11%', 'Pri-Holy': '8%', 'Dru-Guar': '1%'}; players yd at spawn [('21', 'Dru-Guar'), ('26', 'War-Arms'), ('27', 'Rog-Subt'), ('31', 'Pri-Holy'), ('36', 'Mag-Arca')] banish []
+   RIMESHATTER +15.4 Dru-Guar at (4571,-5190), yd from there 6..1 s before ['8', '1', '0', '0', '0', '0'], move casts []
+   RIMESHATTER +26.5 Dru-Guar at (4592,-5197), yd from there 6..1 s before ['6', '1', '0', '0', '0', '0'], move casts []
+ cycle 2 at 154.4 boss -12(4597,-5189) -6(4575,-5183) +0(4575,-5183) +5(4575,-5183) +10(4575,-5183) +20(4577,-5192) tank -6(4571,-5183) +0(4579,-5184) +5(4578,-5186) +10(4578,-5186) +20(4577,-5200)
+   core (4575,-5179) dead +10.4 killed boss yd at +2 4, at death 4; dmg {'War-Arms': '37%', 'Mag-Arca': '34%', 'Rog-Subt': '11%', 'Pri-Holy': '10%', 'Dru-Guar': '7%'}; players yd at spawn [('24', 'Mag-Arca'), ('24', 'Pri-Holy'), ('7', 'Dru-Guar'), ('7', 'Rog-Subt'), ('7', 'War-Arms')] banish []
+   core (4576,-5198) dead +20.3 killed boss yd at +2 15, at death 6; dmg {'War-Arms': '45%', 'Mag-Arca': '26%', 'Rog-Subt': '20%', 'Dru-Guar': '4%', 'Pri-Holy': '3%'}; players yd at spawn [('12', 'Dru-Guar'), ('12', 'Mag-Arca'), ('13', 'Rog-Subt'), ('13', 'War-Arms'), ('14', 'Pri-Holy')] banish []
+   RIMESHATTER +16.4 Pri-Holy at (4581,-5188), yd from there 6..1 s before ['13', '8', '1', '1', '0', '0'], move casts []
+   RIMESHATTER +26.3 Dru-Guar at (4577,-5200), yd from there 6..1 s before ['1', '0', '0', '0', '0', '0'], move casts []
+ cycle 3 at 217.5 boss -12(4576,-5225) -6(4568,-5192) +0(4572,-5187) +5(4572,-5187) +10(4572,-5187) +20(4572,-5187) tank -6(4570,-5184) +0(4578,-5183) +5(4575,-5194) +10(4575,-5194) +20(4576,-5188)
+   core (4566,-5178) dead +13.3 killed boss yd at +2 11, at death 11; dmg {'Mag-Arca': '28%', 'War-Arms': '28%', 'Rog-Subt': '27%', 'Pri-Holy': '11%', 'Dru-Guar': '3%'}; players yd at spawn [('11', 'Rog-Subt'), ('11', 'War-Arms'), ('18', 'Dru-Guar'), ('43', 'Pri-Holy'), ('47', 'Mag-Arca')] banish []
+   core (4581,-5199) dead +17.8 despawned boss yd at +2 15, at death 15; dmg {'Mag-Arca': '47%', 'Rog-Subt': '17%', 'Dru-Guar': '16%', 'Pri-Holy': '10%', 'War-Arms': '7%'}; players yd at spawn [('16', 'Rog-Subt'), ('18', 'Pri-Holy'), ('18', 'War-Arms'), ('22', 'Mag-Arca'), ('9', 'Dru-Guar')] banish []
+## rx i13 log-24953478 +20 kill 188 s tank Dru-Guar
+ cycle 0 at 28.2 boss -12(4591,-5208) -6(4572,-5189) +0(4572,-5189) +5(4572,-5189) +10(4579,-5196) +20(4579,-5196) tank -6(4571,-5183) +0(4578,-5184) +5(4574,-5193) +10(4584,-5200) +20(4585,-5201)
+   core (4565,-5181) dead +5.8 killed boss yd at +2 11, at death 11; dmg {'Rog-Subt': '52%', 'Sha-Enha': '37%', 'Pal-Holy': '4%', 'War-Arms': '4%', 'Dru-Guar': '1%'}; players yd at spawn [('12', 'War-Arms'), ('14', 'Pal-Holy'), ('15', 'Dru-Guar'), ('17', 'Sha-Enha'), ('9', 'Rog-Subt')] banish []
+   core (4583,-5200) dead +9.6 killed boss yd at +2 15, at death 5; dmg {'Sha-Enha': '48%', 'Rog-Subt': '33%', 'Dru-Guar': '8%', 'War-Arms': '5%', 'Pal-Holy': '3%'}; players yd at spawn [('10', 'Sha-Enha'), ('11', 'Dru-Guar'), ('13', 'Pal-Holy'), ('14', 'War-Arms'), ('17', 'Rog-Subt')] banish []
+   RIMESHATTER +11.8 Pal-Holy at (4575,-5182), yd from there 6..1 s before ['8', '2', '0', '0', '0', '0'], move casts []
+   RIMESHATTER +15.6 Dru-Guar at (4583,-5198), yd from there 6..1 s before ['3', '0', '0', '0', '0', '0'], move casts []
+ cycle 1 at 91.3 boss -12(4577,-5225) -6(4567,-5204) +0(4574,-5190) +5(4574,-5190) +10(4574,-5190) +20(4582,-5196) tank -6(4568,-5195) +0(4579,-5183) +5(4577,-5194) +10(4577,-5194) +20(4579,-5201)
+   core (4562,-5180) dead +10.6 killed boss yd at +2 15, at death 15; dmg {'Sha-Enha': '29%', 'Rog-Subt': '26%', 'War-Arms': '25%', 'Pal-Holy': '17%', 'Dru-Guar': '1%'}; players yd at spawn [('12', 'Pal-Holy'), ('13', 'Sha-Enha'), ('19', 'Dru-Guar'), ('5', 'Rog-Subt'), ('9', 'War-Arms')] banish []
+   core (4586,-5199) dead +17.5 killed boss yd at +2 15, at death 5; dmg {'War-Arms': '52%', 'Sha-Enha': '18%', 'Rog-Subt': '17%', 'Dru-Guar': '7%', 'Pal-Holy': '4%'}; players yd at spawn [('11', 'Dru-Guar'), ('19', 'Pal-Holy'), ('19', 'Sha-Enha'), ('22', 'War-Arms'), ('26', 'Rog-Subt')] banish []
+   RIMESHATTER +16.6 Pal-Holy at (4567,-5185), yd from there 6..1 s before ['3', '0', '0', '0', '0', '0'], move casts []
+   RIMESHATTER +23.4 Dru-Guar at (4579,-5201), yd from there 6..1 s before ['8', '1', '0', '0', '0', '0'], move casts []
+ cycle 2 at 154.4 boss -12(4598,-5193) -6(4575,-5185) +0(4575,-5186) +5(4575,-5186) +10(4576,-5190) +20(4579,-5194) tank -6(4572,-5183) +0(4579,-5183) +5(4574,-5193) +10(4580,-5198) +20(4583,-5197)
+   core (4570,-5180) dead +9.1 killed boss yd at +2 8, at death 8; dmg {'Sha-Enha': '59%', 'War-Arms': '12%', 'Pal-Holy': '11%', 'Rog-Subt': '9%', 'Dru-Guar': '6%'}; players yd at spawn [('14', 'Dru-Guar'), ('7', 'Rog-Subt'), ('7', 'Sha-Enha'), ('7', 'War-Arms'), ('8', 'Pal-Holy')] banish []
+   core (4584,-5198) dead +13.3 killed boss yd at +2 15, at death 6; dmg {'Sha-Enha': '55%', 'Rog-Subt': '20%', 'Dru-Guar': '13%', 'Pal-Holy': '6%', 'War-Arms': '4%'}; players yd at spawn [('11', 'Dru-Guar'), ('15', 'Pal-Holy'), ('15', 'War-Arms'), ('16', 'Rog-Subt'), ('16', 'Sha-Enha')] banish []
+   RIMESHATTER +15.1 Pal-Holy at (4572,-5183), yd from there 6..1 s before ['0', '0', '0', '0', '0', '0'], move casts []
+   RIMESHATTER +19.3 Dru-Guar at (4584,-5191), yd from there 6..1 s before ['9', '3', '2', '2', '2', '2'], move casts []
+## rx i1 log-24460440 +20 kill 234 s tank Mon-Brew
+ cycle 0 at 28.2 boss -12(4600,-5196) -6(4591,-5204) +0(4583,-5191) +5(4572,-5191) +10(4572,-5191) +20(4597,-5185) tank -6(4584,-5200) +0(4580,-5184) +5(4565,-5193) +10(4565,-5193) +20(4604,-5184)
+   core (4569,-5196) dead +12.8 killed boss yd at +2 14, at death 6; dmg {'Mag-Arca': '33%', 'War-Demo': '27%', 'Rog-Subt': '20%', 'Pal-Holy': '10%', 'Mon-Brew': '8%'}; players yd at spawn [('14', 'Mon-Brew'), ('16', 'Pal-Holy'), ('21', 'Rog-Subt'), ('38', 'Mag-Arca'), ('38', 'War-Demo')] banish []
+   core (4597,-5186) dead +31.7 killed boss yd at +2 16, at death 1; dmg {'Mag-Arca': '47%', 'War-Demo': '42%', 'Pal-Holy': '4%', 'Rog-Subt': '4%', 'Mon-Brew': '0%'}; players yd at spawn [('10', 'Rog-Subt'), ('18', 'Pal-Holy'), ('19', 'Mag-Arca'), ('19', 'Mon-Brew'), ('19', 'War-Demo')] banish []
+   RIMESHATTER +18.8 Pal-Holy at (4575,-5199), yd from there 6..1 s before ['6', '0', '0', '0', '0', '0'], move casts []
+ cycle 1 at 91.3 boss -12(4580,-5225) -6(4582,-5206) +0(4580,-5191) +5(4575,-5191) +10(4571,-5192) +20(4588,-5188) tank -6(4579,-5198) +0(4580,-5184) +5(4566,-5192) +10(4563,-5194) +20(4596,-5186)
+   core (4565,-5191) dead +10.3 killed boss yd at +2 14, at death 6; dmg {'Rog-Subt': '29%', 'War-Demo': '24%', 'Mag-Arca': '23%', 'Pal-Holy': '14%', 'Mon-Brew': '7%'}; players yd at spawn [('17', 'Pal-Holy'), ('29', 'Mag-Arca'), ('34', 'War-Demo'), ('4', 'Rog-Subt'), ('8', 'Mon-Brew')] banish []
+   core (4595,-5191) dead +18.0 killed boss yd at +2 16, at death 8; dmg {'Mag-Arca': '42%', 'War-Demo': '23%', 'Rog-Subt': '20%', 'Pal-Holy': '7%', 'Mon-Brew': '5%'}; players yd at spawn [('15', 'Pal-Holy'), ('22', 'Mon-Brew'), ('26', 'Rog-Subt'), ('36', 'Mag-Arca'), ('41', 'War-Demo')] banish []
+   RIMESHATTER +16.3 Pal-Holy at (4560,-5197), yd from there 6..1 s before ['7', '1', '0', '0', '0', '0'], move casts []
+   RIMESHATTER +24.0 Pal-Holy at (4592,-5200), yd from there 6..1 s before ['16', '6', '0', '0', '0', '0'], move casts []
+ cycle 2 at 154.4 boss -12(4597,-5188) -6(4581,-5183) +0(4581,-5183) +5(4580,-5184) +10(4580,-5184) +20(4580,-5184) tank -6(4577,-5184) +0(4579,-5183) +5(4579,-5183) +10(4579,-5183) +20(4579,-5183)
+   core (4583,-5197) dead +48.0 killed boss yd at +2 14, at death 28; dmg {'War-Demo': '31%', 'Mag-Arca': '30%', 'Pal-Holy': '20%', 'Rog-Subt': '15%', 'Mon-Brew': '2%'}; players yd at spawn [('10', 'Mon-Brew'), ('12', 'Pal-Holy'), ('17', 'Rog-Subt'), ('8', 'Mag-Arca'), ('9', 'War-Demo')] banish [2.8]
+   core (4580,-5179) dead +11.3 killed boss yd at +2 5, at death 5; dmg {'Mag-Arca': '30%', 'Rog-Subt': '27%', 'War-Demo': '26%', 'Pal-Holy': '10%', 'Mon-Brew': '5%'}; players yd at spawn [('12', 'Mon-Brew'), ('20', 'Mag-Arca'), ('22', 'War-Demo'), ('5', 'Rog-Subt'), ('7', 'Pal-Holy')] banish [2.8]
+   RIMESHATTER +17.3 Pal-Holy at (4583,-5182), yd from there 6..1 s before ['2', '2', '1', '1', '1', '0'], move casts []
+   RIMESHATTER +54.0 Pal-Holy at (4576,-5200), yd from there 6..1 s before ['7', '7', '7', '6', '2', '0'], move casts []
+ cycle 3 at 217.5 boss -12(4577,-5225) -6(4578,-5203) +0(4578,-5192) +5(4573,-5190) +10(4572,-5190) +20- tank -6(4575,-5195) +0(4579,-5184) +5(4566,-5186) +10(4566,-5185) +20(4568,-5185)
+   core (4563,-5189) dead +11.4 killed boss yd at +2 13, at death 9; dmg {'Rog-Subt': '29%', 'Mag-Arca': '27%', 'War-Demo': '26%', 'Pal-Holy': '10%', 'Mon-Brew': '5%'}; players yd at spawn [('1', 'Rog-Subt'), ('10', 'Mon-Brew'), ('14', 'Pal-Holy'), ('30', 'War-Demo'), ('31', 'Mag-Arca')] banish [3.0]
+   core (4592,-5195) dead +16.9 despawned boss yd at +2 17, at death 21; dmg {'Mag-Arca': '100%'}; players yd at spawn [('18', 'Pal-Holy'), ('20', 'Mon-Brew'), ('30', 'Rog-Subt'), ('30', 'War-Demo'), ('33', 'Mag-Arca')] banish [3.0]
+## rx i14 log-23351536 +20 kill 211 s tank Dru-Guar
+ cycle 0 at 28.2 boss -12(4579,-5222) -6(4570,-5192) +0(4573,-5188) +5(4573,-5188) +10(4573,-5188) +20(4573,-5188) tank -6(4570,-5184) +0(4578,-5184) +5(4574,-5192) +10(4574,-5192) +20(4573,-5190)
+   core (4566,-5179) dead +10.7 killed boss yd at +2 11, at death 11; dmg {'War-Arms': '40%', 'Mag-Arca': '26%', 'Rog-Subt': '18%', 'Dru-Guar': '7%', 'Sha-Rest': '6%'}; players yd at spawn [('15', 'Dru-Guar'), ('37', 'Sha-Rest'), ('39', 'Mag-Arca'), ('4', 'War-Arms'), ('8', 'Rog-Subt')] banish []
+   core (4582,-5199) dead +17.2 killed boss yd at +2 15, at death 15; dmg {'Mag-Arca': '43%', 'Rog-Subt': '30%', 'War-Arms': '18%', 'Sha-Rest': '5%', 'Dru-Guar': '1%'}; players yd at spawn [('11', 'Dru-Guar'), ('12', 'Sha-Rest'), ('13', 'Mag-Arca'), ('19', 'Rog-Subt'), ('22', 'War-Arms')] banish []
+   RIMESHATTER +16.6 Dru-Guar at (4569,-5186), yd from there 6..1 s before ['7', '1', '0', '0', '0', '0'], move casts []
+   RIMESHATTER +23.2 Sha-Rest at (4592,-5200), yd from there 6..1 s before ['3', '1', '0', '0', '0', '0'], move casts []
+ cycle 1 at 91.3 boss -12(4597,-5190) -6(4574,-5188) +0(4574,-5187) +5(4574,-5187) +10(4574,-5187) +20(4574,-5187) tank -6(4571,-5184) +0(4578,-5184) +5(4574,-5195) +10(4574,-5195) +20(4569,-5186)
+   core (4566,-5179) dead +10.7 killed boss yd at +2 11, at death 11; dmg {'Rog-Subt': '40%', 'War-Arms': '37%', 'Sha-Rest': '12%', 'Mag-Arca': '8%', 'Dru-Guar': '2%'}; players yd at spawn [('11', 'War-Arms'), ('17', 'Dru-Guar'), ('25', 'Mag-Arca'), ('27', 'Sha-Rest'), ('8', 'Rog-Subt')] banish []
+   core (4584,-5198) dead +16.6 killed boss yd at +2 15, at death 15; dmg {'Rog-Subt': '39%', 'War-Arms': '27%', 'Mag-Arca': '23%', 'Dru-Guar': '4%', 'Sha-Rest': '3%'}; players yd at spawn [('11', 'Dru-Guar'), ('16', 'War-Arms'), ('18', 'Rog-Subt'), ('19', 'Sha-Rest'), ('20', 'Mag-Arca')] banish []
+   RIMESHATTER +16.7 Dru-Guar at (4569,-5186), yd from there 6..1 s before ['10', '1', '0', '0', '0', '0'], move casts []
+   RIMESHATTER +22.6 War-Arms at (4583,-5200), yd from there 6..1 s before ['1', '0', '0', '0', '0', '0'], move casts []
+ cycle 2 at 154.4 boss -12(4576,-5225) -6(4568,-5191) +0(4572,-5187) +5(4572,-5187) +10(4572,-5187) +20(4577,-5194) tank -6(4570,-5184) +0(4578,-5183) +5(4574,-5194) +10(4574,-5194) +20(4584,-5198)
+   core (4568,-5180) dead +10.8 killed boss yd at +2 7, at death 7; dmg {'Rog-Subt': '34%', 'Mag-Arca': '31%', 'War-Arms': '24%', 'Sha-Rest': '8%', 'Dru-Guar': '1%'}; players yd at spawn [('14', 'Dru-Guar'), ('39', 'Sha-Rest'), ('43', 'Mag-Arca'), ('8', 'Rog-Subt'), ('9', 'War-Arms')] banish []
+   core (4580,-5199) dead +18.6 killed boss yd at +2 15, at death 11; dmg {'Rog-Subt': '30%', 'Mag-Arca': '27%', 'War-Arms': '25%', 'Dru-Guar': '8%', 'Sha-Rest': '7%'}; players yd at spawn [('17', 'Sha-Rest'), ('18', 'Rog-Subt'), ('18', 'War-Arms'), ('22', 'Mag-Arca'), ('9', 'Dru-Guar')] banish []
+   RIMESHATTER +16.8 Dru-Guar at (4572,-5185), yd from there 6..1 s before ['8', '1', '0', '0', '0', '0'], move casts []
+   RIMESHATTER +24.6 Dru-Guar at (4584,-5198), yd from there 6..1 s before ['4', '0', '0', '0', '0', '0'], move casts []
+('log-23320902', 20) cycles 20 first dead med 10.4 max 22.3; second med 37.2 p90 48.5 max 54.5; boss yd at second death med 10.442281902971523
+('log-23351536', 20) cycles 6 first dead med 10.7 max 10.9; second med 17.9 p90 21.0 max 21.0; boss yd at second death med 12.942645435590126
+('log-24460440', 20) cycles 13 first dead med 11.3 max 14.1; second med 36.0 p90 48.0 max 48.6; boss yd at second death med 15.96692706330729
+('log-24953478', 20) cycles 6 first dead med 8.1 max 11.8; second med 13.1 p90 21.1 max 21.1; boss yd at second death med 5.407818339596869
+Rime Detonation waves {('rx', 8, 3, 'log-23320902', 0): 5, ('rx', 8, 3, 'log-23320902', 2): 5, ('rx', 9, 3, 'log-23320902', 0): 5, ('rx', 9, 3, 'log-23320902', 2): 5, ('rx', 1, 3, 'log-24460440', 4): 3, ('rx', 5, 3, 'log-23320902', 0): 5}

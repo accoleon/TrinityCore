@@ -379,6 +379,14 @@ bool BotHoldOrders::HoldsBot(Player const* bot)
     return false;
 }
 
+bool BotHoldOrders::IsOrderedHeld(BotInstanceController& controller, Creature const* creature)
+{
+    for (Order const& order : std::as_const(controller.OrderBoard()).Of(OrderKind::Hold))
+        if (order.Target == creature->GetGUID() && BotOrder::IsOpen(order.State))
+            return true;
+    return false;
+}
+
 bool BotHoldOrders::Spares(BotInstanceController& controller, Creature const* creature, float x, float y, float z, float radius, float margin)
 {
     if (creature->IsImmunedToDamage(SPELL_SCHOOL_MASK_ALL))

@@ -1168,6 +1168,42 @@ BotAI::WandererWay BotAI::WalkPastWanderers(float& x, float& y) const
     return WandererWay::Blocked;
 }
 
+bool BotAI::ClearTankWay(float& x, float& y)
+{
+    // A way is searched this often.
+    constexpr uint32 AgainMs = 400;
+    // A disk nobody enters and an announced line or cone have ways of their own (`StandWalkDest`).
+    BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(me);
+    if ((policy && policy->NoGoRadius > 0.0f) || BotEncounter::FrontShapeHeld(me))
+        return false;
+    std::vector<BotGroundWalk::Disk> ground = LastingGround(nullptr);
+    for (BotHazard::Hazard const& hazard : BotHazard::CollectShared(me, BotHazard::SEARCH_RANGE))
+        if (BotHazard::StrikesPoint(hazard) && !hazard.HasToward && hazard.HalfWidth <= 0.0f)
+        {
+            BotHazard::EscapeShape const shape = BotHazard::ShapeOf(me, hazard);
+            ground.push_back({ shape.X, shape.Y, shape.Radius });
+        }
+    if (BotGroundWalk::InsideYards(me->GetPositionX(), me->GetPositionY(), x, y, ground) <= 0.0f)
+    {
+        _tankWay.Ms = 0;
+        return false;
+    }
+    uint32 const now = getMSTime();
+    if (!_tankWay.Ms || _tankWay.ToX != x || _tankWay.ToY != y || getMSTimeDiff(_tankWay.Ms, now) >= AgainMs)
+    {
+        _tankWay = { x, y, now ? now : 1, std::nullopt };
+        std::optional<BotGroundWalk::Step> const way = BotGroundWalk::ClearWay(me->GetPositionX(), me->GetPositionY(), x, y, ground,
+            { BotHazard::CLOSE_RELEASE_MARGIN, BotHazard::EDGE_MARGIN }, BotGroundWalk::TankWay(FloorWay()));
+        if (way && way->Around && me->IsWithinLOS(way->X, way->Y, EncounterSpotFloor(me, way->X, way->Y) + 2.0f))
+            _tankWay.Leg = std::pair(way->X, way->Y);
+    }
+    // At the leg's end the next one is searched.
+    if (!_tankWay.Leg || me->GetExactDist2d(_tankWay.Leg->first, _tankWay.Leg->second) < 0.5f)
+        return false;
+    std::tie(x, y) = *_tankWay.Leg;
+    return true;
+}
+
 void BotAI::EncounterMoveTo(float x, float y, float z, char const* why, bool hazards)
 {
     // The owner of the encounter's move, by its kind.
@@ -1179,8 +1215,13 @@ void BotAI::EncounterMoveTo(float x, float y, float z, char const* why, bool haz
     uint32 const now = getMSTime();
     float tx = x;
     float ty = y;
+    // A tank on its way to a spot goes the whole way clear of what lies there and of what is about to land, when there is one.
+    bool const clearWay = hazards && !strcmp(why, "tank_at") && ClearTankWay(tx, ty);
+    if (clearWay)
+        z = EncounterSpotFloor(me, tx, ty);
     // Round the no-go disk and the fight's ground hazards; a waypoint under the bot is no walk (`StandWalkDest`).
-    StandWalkDest(me, tx, ty, z, hazards);
+    else
+        StandWalkDest(me, tx, ty, z, hazards);
     // An announced line or cone with no way round: the walk waits where it stands until it has landed.
     if (me->GetExactDist2d(tx, ty) < 1.0f && BotEncounter::FrontShapeHeld(me))
     {
@@ -1191,7 +1232,7 @@ void BotAI::EncounterMoveTo(float x, float y, float z, char const* why, bool haz
     }
     // Past the wandering creatures on the way, or a wait until they have gone by. A walk back into the arena goes on: what
     // lies outside it hurts all the while.
-    if (hazards && owner != MoveOwner::Cover)
+    if (hazards && !clearWay && owner != MoveOwner::Cover)
     {
         constexpr uint32 WandererWaitMaxMs = 3000;
         float wx = tx;

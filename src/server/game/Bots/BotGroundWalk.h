@@ -51,6 +51,16 @@ namespace BotGroundWalk
     constexpr float FLOOR_RIM_YD = 1.0f;
     constexpr float OFF_FLOOR_COST_YD = 24.0f;
 
+    /// The way of a tank out of the areas round it to a far spot may lead this far round, on a coarser grid.
+    constexpr float TANK_WAY_MARGIN_YD = 20.0f;
+    constexpr float TANK_WAY_CELL_YD = 1.5f;
+    constexpr Config TankWay(Config floor)
+    {
+        floor.MarginYd = TANK_WAY_MARGIN_YD;
+        floor.CellYd = TANK_WAY_CELL_YD;
+        return floor;
+    }
+
     /// Ground farther along a walk's path than this is met on a later leg.
     constexpr float LOOK_YD = 20.0f;
 

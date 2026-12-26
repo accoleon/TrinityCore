@@ -178,3 +178,12 @@ TEST_CASE("Tank spots: the boss is brought beside an add that fights from where 
         REQUIRE_FALSE(BesideSpot(boss, tank, add, StandYd, [](float, float) { return false; }).has_value());
     }
 }
+
+TEST_CASE("Tank spots: an add that still fights keeps the boss through a cast with a spot of its own", "[BotTankAt]")
+{
+    // the spot is one for a cast, the add fights
+    CHECK(BotTankAt::StaysBeside(true, true));
+    CHECK(BotTankAt::StaysBeside(false, true));
+    CHECK(BotTankAt::StaysBeside(false, false));
+    CHECK_FALSE(BotTankAt::StaysBeside(true, false));
+}
