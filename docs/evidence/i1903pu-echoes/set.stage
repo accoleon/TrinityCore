@@ -1,0 +1,1809 @@
+# Eight parties of raider.io run 26968381 (route blood) on whole keys, and four of them that start before the last gather ahead of Nalorakk.
+
+bot Zodrelara Dwarf Male DeathKnight Blood 90
+  runes 1279599 1279605 1287555 1279609 1279614
+  talents CoPAAAAAAAAAAAAAAAAAAAAAAwMzyYGmxMzMMbzMz0MbzMjZmBAAAAwMMzMzMjZGDAYmZmZGAAADMwMW0YZDw2A2AMjBAAYmBMGA
+  gear
+    head=,id=281239,bonus_id=6652/13696/13662/13335/14049/12854/13695,enchant_id=7991,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240892
+    shoulder=,id=271472,bonus_id=13335/40/13694/13697/12854,enchant_id=7973,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271477,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=32/49
+    shirt=,id=268274
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240890
+    hands=,id=271475,bonus_id=13335/13691/6652/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240890
+    legs=,id=271473,bonus_id=13335/40/13708/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=8019
+    finger1=,id=281029,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240890
+    finger2=,id=268266,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=270175,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=42/13335/12856
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=6241
+  bags
+    bag1=,id=114821
+  .bots give Zodrelara 241324 1
+  .bots give Zodrelara 259085 5
+  .bots give Zodrelara 242747 2
+  .bots give Zodrelara 271884 4
+  .bots give Zodrelara 271887 6
+  .bots give Zodrelara 243734 1
+
+bot Zoaevara Dwarf Female Paladin Holy 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAgZBAmBAYwyAmZWmZmlZMjhFzmZWMTTMMmZmxY2yAwAwGYjNzMAAAwMzyyilZG2YbMD2AmxAAMzAgxY0A
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271465,bonus_id=13335/40/13696/13692/13698/12854/13695,enchant_id=8017,gem_id=240916
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240916
+    shoulder=,id=271463,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271468,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8792/13836/13696,gem_id=240914
+    hands=,id=271466,bonus_id=12854/13335/13691/6652/13697,crafted_stats=32/36
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240916
+    legs=,id=271464,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=7935,crafted_stats=32/36
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=7963
+    finger1=,id=268266,bonus_id=6652/13668/13335/12854,enchant_id=8027,gem_id=240916
+    finger2=,id=159459,bonus_id=13440/6652/13668/12699/12854,enchant_id=8027,gem_id=240914
+    trinket1=,id=270162,bonus_id=40/13335/12856
+    trinket2=,id=270171,bonus_id=6652/13334/12856
+    main_hand=,id=268211,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=268196,bonus_id=6652/13335/12856
+  bags
+    bag1=,id=114821
+  .bots give Zoaevara 241320 1
+  .bots give Zoaevara 259085 5
+  .bots give Zoaevara 242747 2
+  .bots give Zoaevara 271884 3
+  .bots give Zoaevara 241308 5
+  keystone 586 20
+
+bot Zolveinara NightElf Male Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=6652/13335/12854/14049/13696/13692/13698/1587/13695,enchant_id=8017,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240890
+    shoulder=,id=271454,bonus_id=6652/13335/12854/13694/13697/1587,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271459,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=36/32
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=49/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240890
+    finger2=,id=281029,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=281215,bonus_id=6652/13335/12856
+    trinket2=,id=270173,bonus_id=6652/13335/13848
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Zolveinara 241324 1
+  .bots give Zolveinara 259085 5
+  .bots give Zolveinara 242747 2
+  .bots give Zolveinara 271884 3
+  .bots give Zolveinara 271887 7
+  .bots give Zolveinara 243734 1
+
+bot Zouglorara Dwarf Male Shaman Elemental 90
+  runes 1279599 1279603 1287555 1279610
+  talents CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbLzMGjZZbZMmhZAAAAgFzsBDYAzGTgZBAmlZmZwCaDzsNzyMmZegxsMLzMLDjZmFAgZMAmZMMMA
+  gear
+    head=,id=271483,bonus_id=13335/40/13696/13692/13698/12854,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240908
+    shoulder=,id=271481,bonus_id=6652/13335/13848/13694/13697/1597,enchant_id=8001,crafted_stats=49/40
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271486,bonus_id=6652/13335/13846/13848/13690/13698/1597,enchant_id=7987,crafted_stats=49/40
+    wrist=,id=244584,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240908
+    hands=,id=271484,bonus_id=13334/6652/12854/14049/13691/13697/1587,enchant_id=8727
+    waist=,id=244581,bonus_id=12214/13667/13695/12497/13751/14001/8791/13836/13696,gem_id=240908
+    legs=,id=271482,bonus_id=13335/40/13848/13693/13698/1597,enchant_id=7935,crafted_stats=36/49
+    feet=,id=271440,bonus_id=40/13662/13335/10844/12854,enchant_id=8019,crafted_stats=36/32
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240908
+    finger2=,id=240949,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270164,bonus_id=6652/13335/12856
+    main_hand=,id=271092,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8791/13836
+  bags
+    bag1=,id=114821
+  .bots give Zouglorara 241326 1
+  .bots give Zouglorara 259085 5
+  .bots give Zouglorara 242747 2
+  .bots give Zouglorara 271884 3
+  .bots give Zouglorara 241308 6
+
+bot Zothouara Dwarf Female Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279612
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmZbZMzMzMjBjZ2GAAAAGMGwYWMMwAzCL0iNMDYmBjZA
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7959,gem_id=240892,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240967/240902
+    shoulder=,id=271508,bonus_id=13335/41/12854/13694/13697/1587,enchant_id=8001,crafted_stats=49/36
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/41/14049/13690/13698/12854,enchant_id=7987,crafted_stats=32/49
+    wrist=,id=244576,bonus_id=12214/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240902
+    hands=,id=271511,bonus_id=13335/13691/6652/13697/12854,crafted_stats=36/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240902
+    legs=,id=271509,bonus_id=13335/43/13848/13693/13698/1597,enchant_id=8159
+    feet=,id=268261,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240918
+    finger2=,id=158366,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270175,bonus_id=6652/13335/13848
+    main_hand=,id=271093,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/13852/12497/13751/14001/13771/8960/8793/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Zothouara 241322 1
+  .bots give Zothouara 259085 5
+  .bots give Zothouara 242747 2
+  .bots give Zothouara 271884 3
+  .bots give Zothouara 241288 5
+  .bots give Zothouara 271887 1
+  .bots give Zothouara 243734 2
+
+party Zodrelara,Zoaevara,Zolveinara,Zouglorara,Zothouara
+  instance 2825 mythic
+  keystone_route blood
+
+bot Zodrelarb Dwarf Male DeathKnight Blood 90
+  runes 1279599 1279605 1287555 1279609 1279614
+  talents CoPAAAAAAAAAAAAAAAAAAAAAAwMzyYGmxMzMMbzMz0MbzMjZmBAAAAwMMzMzMjZGDAYmZmZGAAADMwMW0YZDw2A2AMjBAAYmBMGA
+  gear
+    head=,id=281239,bonus_id=6652/13696/13662/13335/14049/12854/13695,enchant_id=7991,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240892
+    shoulder=,id=271472,bonus_id=13335/40/13694/13697/12854,enchant_id=7973,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271477,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=32/49
+    shirt=,id=268274
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240890
+    hands=,id=271475,bonus_id=13335/13691/6652/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240890
+    legs=,id=271473,bonus_id=13335/40/13708/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=8019
+    finger1=,id=281029,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240890
+    finger2=,id=268266,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=270175,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=42/13335/12856
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=6241
+  bags
+    bag1=,id=114821
+  .bots give Zodrelarb 241324 1
+  .bots give Zodrelarb 259085 5
+  .bots give Zodrelarb 242747 2
+  .bots give Zodrelarb 271884 4
+  .bots give Zodrelarb 271887 6
+  .bots give Zodrelarb 243734 1
+
+bot Zoaevarb Dwarf Female Paladin Holy 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAgZBAmBAYwyAmZWmZmlZMjhFzmZWMTTMMmZmxY2yAwAwGYjNzMAAAwMzyyilZG2YbMD2AmxAAMzAgxY0A
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271465,bonus_id=13335/40/13696/13692/13698/12854/13695,enchant_id=8017,gem_id=240916
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240916
+    shoulder=,id=271463,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271468,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8792/13836/13696,gem_id=240914
+    hands=,id=271466,bonus_id=12854/13335/13691/6652/13697,crafted_stats=32/36
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240916
+    legs=,id=271464,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=7935,crafted_stats=32/36
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=7963
+    finger1=,id=268266,bonus_id=6652/13668/13335/12854,enchant_id=8027,gem_id=240916
+    finger2=,id=159459,bonus_id=13440/6652/13668/12699/12854,enchant_id=8027,gem_id=240914
+    trinket1=,id=270162,bonus_id=40/13335/12856
+    trinket2=,id=270171,bonus_id=6652/13334/12856
+    main_hand=,id=268211,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=268196,bonus_id=6652/13335/12856
+  bags
+    bag1=,id=114821
+  .bots give Zoaevarb 241320 1
+  .bots give Zoaevarb 259085 5
+  .bots give Zoaevarb 242747 2
+  .bots give Zoaevarb 271884 3
+  .bots give Zoaevarb 241308 5
+  keystone 586 20
+
+bot Zolveinarb NightElf Male Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=6652/13335/12854/14049/13696/13692/13698/1587/13695,enchant_id=8017,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240890
+    shoulder=,id=271454,bonus_id=6652/13335/12854/13694/13697/1587,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271459,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=36/32
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=49/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240890
+    finger2=,id=281029,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=281215,bonus_id=6652/13335/12856
+    trinket2=,id=270173,bonus_id=6652/13335/13848
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Zolveinarb 241324 1
+  .bots give Zolveinarb 259085 5
+  .bots give Zolveinarb 242747 2
+  .bots give Zolveinarb 271884 3
+  .bots give Zolveinarb 271887 7
+  .bots give Zolveinarb 243734 1
+
+bot Zouglorarb Dwarf Male Shaman Elemental 90
+  runes 1279599 1279603 1287555 1279610
+  talents CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbLzMGjZZbZMmhZAAAAgFzsBDYAzGTgZBAmlZmZwCaDzsNzyMmZegxsMLzMLDjZmFAgZMAmZMMMA
+  gear
+    head=,id=271483,bonus_id=13335/40/13696/13692/13698/12854,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240908
+    shoulder=,id=271481,bonus_id=6652/13335/13848/13694/13697/1597,enchant_id=8001,crafted_stats=49/40
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271486,bonus_id=6652/13335/13846/13848/13690/13698/1597,enchant_id=7987,crafted_stats=49/40
+    wrist=,id=244584,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240908
+    hands=,id=271484,bonus_id=13334/6652/12854/14049/13691/13697/1587,enchant_id=8727
+    waist=,id=244581,bonus_id=12214/13667/13695/12497/13751/14001/8791/13836/13696,gem_id=240908
+    legs=,id=271482,bonus_id=13335/40/13848/13693/13698/1597,enchant_id=7935,crafted_stats=36/49
+    feet=,id=271440,bonus_id=40/13662/13335/10844/12854,enchant_id=8019,crafted_stats=36/32
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240908
+    finger2=,id=240949,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270164,bonus_id=6652/13335/12856
+    main_hand=,id=271092,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8791/13836
+  bags
+    bag1=,id=114821
+  .bots give Zouglorarb 241326 1
+  .bots give Zouglorarb 259085 5
+  .bots give Zouglorarb 242747 2
+  .bots give Zouglorarb 271884 3
+  .bots give Zouglorarb 241308 6
+
+bot Zothouarb Dwarf Female Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279612
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmZbZMzMzMjBjZ2GAAAAGMGwYWMMwAzCL0iNMDYmBjZA
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7959,gem_id=240892,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240967/240902
+    shoulder=,id=271508,bonus_id=13335/41/12854/13694/13697/1587,enchant_id=8001,crafted_stats=49/36
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/41/14049/13690/13698/12854,enchant_id=7987,crafted_stats=32/49
+    wrist=,id=244576,bonus_id=12214/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240902
+    hands=,id=271511,bonus_id=13335/13691/6652/13697/12854,crafted_stats=36/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240902
+    legs=,id=271509,bonus_id=13335/43/13848/13693/13698/1597,enchant_id=8159
+    feet=,id=268261,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240918
+    finger2=,id=158366,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270175,bonus_id=6652/13335/13848
+    main_hand=,id=271093,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/13852/12497/13751/14001/13771/8960/8793/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Zothouarb 241322 1
+  .bots give Zothouarb 259085 5
+  .bots give Zothouarb 242747 2
+  .bots give Zothouarb 271884 3
+  .bots give Zothouarb 241288 5
+  .bots give Zothouarb 271887 1
+  .bots give Zothouarb 243734 2
+
+party Zodrelarb,Zoaevarb,Zolveinarb,Zouglorarb,Zothouarb
+  instance 2825 mythic
+  keystone_route blood
+
+bot Zodrelarc Dwarf Male DeathKnight Blood 90
+  runes 1279599 1279605 1287555 1279609 1279614
+  talents CoPAAAAAAAAAAAAAAAAAAAAAAwMzyYGmxMzMMbzMz0MbzMjZmBAAAAwMMzMzMjZGDAYmZmZGAAADMwMW0YZDw2A2AMjBAAYmBMGA
+  gear
+    head=,id=281239,bonus_id=6652/13696/13662/13335/14049/12854/13695,enchant_id=7991,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240892
+    shoulder=,id=271472,bonus_id=13335/40/13694/13697/12854,enchant_id=7973,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271477,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=32/49
+    shirt=,id=268274
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240890
+    hands=,id=271475,bonus_id=13335/13691/6652/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240890
+    legs=,id=271473,bonus_id=13335/40/13708/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=8019
+    finger1=,id=281029,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240890
+    finger2=,id=268266,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=270175,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=42/13335/12856
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=6241
+  bags
+    bag1=,id=114821
+  .bots give Zodrelarc 241324 1
+  .bots give Zodrelarc 259085 5
+  .bots give Zodrelarc 242747 2
+  .bots give Zodrelarc 271884 4
+  .bots give Zodrelarc 271887 6
+  .bots give Zodrelarc 243734 1
+
+bot Zoaevarc Dwarf Female Paladin Holy 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAgZBAmBAYwyAmZWmZmlZMjhFzmZWMTTMMmZmxY2yAwAwGYjNzMAAAwMzyyilZG2YbMD2AmxAAMzAgxY0A
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271465,bonus_id=13335/40/13696/13692/13698/12854/13695,enchant_id=8017,gem_id=240916
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240916
+    shoulder=,id=271463,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271468,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8792/13836/13696,gem_id=240914
+    hands=,id=271466,bonus_id=12854/13335/13691/6652/13697,crafted_stats=32/36
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240916
+    legs=,id=271464,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=7935,crafted_stats=32/36
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=7963
+    finger1=,id=268266,bonus_id=6652/13668/13335/12854,enchant_id=8027,gem_id=240916
+    finger2=,id=159459,bonus_id=13440/6652/13668/12699/12854,enchant_id=8027,gem_id=240914
+    trinket1=,id=270162,bonus_id=40/13335/12856
+    trinket2=,id=270171,bonus_id=6652/13334/12856
+    main_hand=,id=268211,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=268196,bonus_id=6652/13335/12856
+  bags
+    bag1=,id=114821
+  .bots give Zoaevarc 241320 1
+  .bots give Zoaevarc 259085 5
+  .bots give Zoaevarc 242747 2
+  .bots give Zoaevarc 271884 3
+  .bots give Zoaevarc 241308 5
+  keystone 586 20
+
+bot Zolveinarc NightElf Male Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=6652/13335/12854/14049/13696/13692/13698/1587/13695,enchant_id=8017,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240890
+    shoulder=,id=271454,bonus_id=6652/13335/12854/13694/13697/1587,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271459,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=36/32
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=49/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240890
+    finger2=,id=281029,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=281215,bonus_id=6652/13335/12856
+    trinket2=,id=270173,bonus_id=6652/13335/13848
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Zolveinarc 241324 1
+  .bots give Zolveinarc 259085 5
+  .bots give Zolveinarc 242747 2
+  .bots give Zolveinarc 271884 3
+  .bots give Zolveinarc 271887 7
+  .bots give Zolveinarc 243734 1
+
+bot Zouglorarc Dwarf Male Shaman Elemental 90
+  runes 1279599 1279603 1287555 1279610
+  talents CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbLzMGjZZbZMmhZAAAAgFzsBDYAzGTgZBAmlZmZwCaDzsNzyMmZegxsMLzMLDjZmFAgZMAmZMMMA
+  gear
+    head=,id=271483,bonus_id=13335/40/13696/13692/13698/12854,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240908
+    shoulder=,id=271481,bonus_id=6652/13335/13848/13694/13697/1597,enchant_id=8001,crafted_stats=49/40
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271486,bonus_id=6652/13335/13846/13848/13690/13698/1597,enchant_id=7987,crafted_stats=49/40
+    wrist=,id=244584,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240908
+    hands=,id=271484,bonus_id=13334/6652/12854/14049/13691/13697/1587,enchant_id=8727
+    waist=,id=244581,bonus_id=12214/13667/13695/12497/13751/14001/8791/13836/13696,gem_id=240908
+    legs=,id=271482,bonus_id=13335/40/13848/13693/13698/1597,enchant_id=7935,crafted_stats=36/49
+    feet=,id=271440,bonus_id=40/13662/13335/10844/12854,enchant_id=8019,crafted_stats=36/32
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240908
+    finger2=,id=240949,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270164,bonus_id=6652/13335/12856
+    main_hand=,id=271092,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8791/13836
+  bags
+    bag1=,id=114821
+  .bots give Zouglorarc 241326 1
+  .bots give Zouglorarc 259085 5
+  .bots give Zouglorarc 242747 2
+  .bots give Zouglorarc 271884 3
+  .bots give Zouglorarc 241308 6
+
+bot Zothouarc Dwarf Female Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279612
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmZbZMzMzMjBjZ2GAAAAGMGwYWMMwAzCL0iNMDYmBjZA
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7959,gem_id=240892,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240967/240902
+    shoulder=,id=271508,bonus_id=13335/41/12854/13694/13697/1587,enchant_id=8001,crafted_stats=49/36
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/41/14049/13690/13698/12854,enchant_id=7987,crafted_stats=32/49
+    wrist=,id=244576,bonus_id=12214/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240902
+    hands=,id=271511,bonus_id=13335/13691/6652/13697/12854,crafted_stats=36/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240902
+    legs=,id=271509,bonus_id=13335/43/13848/13693/13698/1597,enchant_id=8159
+    feet=,id=268261,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240918
+    finger2=,id=158366,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270175,bonus_id=6652/13335/13848
+    main_hand=,id=271093,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/13852/12497/13751/14001/13771/8960/8793/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Zothouarc 241322 1
+  .bots give Zothouarc 259085 5
+  .bots give Zothouarc 242747 2
+  .bots give Zothouarc 271884 3
+  .bots give Zothouarc 241288 5
+  .bots give Zothouarc 271887 1
+  .bots give Zothouarc 243734 2
+
+party Zodrelarc,Zoaevarc,Zolveinarc,Zouglorarc,Zothouarc
+  instance 2825 mythic
+  keystone_route blood
+
+bot Zodrelard Dwarf Male DeathKnight Blood 90
+  runes 1279599 1279605 1287555 1279609 1279614
+  talents CoPAAAAAAAAAAAAAAAAAAAAAAwMzyYGmxMzMMbzMz0MbzMjZmBAAAAwMMzMzMjZGDAYmZmZGAAADMwMW0YZDw2A2AMjBAAYmBMGA
+  gear
+    head=,id=281239,bonus_id=6652/13696/13662/13335/14049/12854/13695,enchant_id=7991,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240892
+    shoulder=,id=271472,bonus_id=13335/40/13694/13697/12854,enchant_id=7973,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271477,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=32/49
+    shirt=,id=268274
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240890
+    hands=,id=271475,bonus_id=13335/13691/6652/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240890
+    legs=,id=271473,bonus_id=13335/40/13708/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=8019
+    finger1=,id=281029,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240890
+    finger2=,id=268266,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=270175,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=42/13335/12856
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=6241
+  bags
+    bag1=,id=114821
+  .bots give Zodrelard 241324 1
+  .bots give Zodrelard 259085 5
+  .bots give Zodrelard 242747 2
+  .bots give Zodrelard 271884 4
+  .bots give Zodrelard 271887 6
+  .bots give Zodrelard 243734 1
+
+bot Zoaevard Dwarf Female Paladin Holy 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAgZBAmBAYwyAmZWmZmlZMjhFzmZWMTTMMmZmxY2yAwAwGYjNzMAAAwMzyyilZG2YbMD2AmxAAMzAgxY0A
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271465,bonus_id=13335/40/13696/13692/13698/12854/13695,enchant_id=8017,gem_id=240916
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240916
+    shoulder=,id=271463,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271468,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8792/13836/13696,gem_id=240914
+    hands=,id=271466,bonus_id=12854/13335/13691/6652/13697,crafted_stats=32/36
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240916
+    legs=,id=271464,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=7935,crafted_stats=32/36
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=7963
+    finger1=,id=268266,bonus_id=6652/13668/13335/12854,enchant_id=8027,gem_id=240916
+    finger2=,id=159459,bonus_id=13440/6652/13668/12699/12854,enchant_id=8027,gem_id=240914
+    trinket1=,id=270162,bonus_id=40/13335/12856
+    trinket2=,id=270171,bonus_id=6652/13334/12856
+    main_hand=,id=268211,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=268196,bonus_id=6652/13335/12856
+  bags
+    bag1=,id=114821
+  .bots give Zoaevard 241320 1
+  .bots give Zoaevard 259085 5
+  .bots give Zoaevard 242747 2
+  .bots give Zoaevard 271884 3
+  .bots give Zoaevard 241308 5
+  keystone 586 20
+
+bot Zolveinard NightElf Male Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=6652/13335/12854/14049/13696/13692/13698/1587/13695,enchant_id=8017,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240890
+    shoulder=,id=271454,bonus_id=6652/13335/12854/13694/13697/1587,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271459,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=36/32
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=49/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240890
+    finger2=,id=281029,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=281215,bonus_id=6652/13335/12856
+    trinket2=,id=270173,bonus_id=6652/13335/13848
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Zolveinard 241324 1
+  .bots give Zolveinard 259085 5
+  .bots give Zolveinard 242747 2
+  .bots give Zolveinard 271884 3
+  .bots give Zolveinard 271887 7
+  .bots give Zolveinard 243734 1
+
+bot Zouglorard Dwarf Male Shaman Elemental 90
+  runes 1279599 1279603 1287555 1279610
+  talents CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbLzMGjZZbZMmhZAAAAgFzsBDYAzGTgZBAmlZmZwCaDzsNzyMmZegxsMLzMLDjZmFAgZMAmZMMMA
+  gear
+    head=,id=271483,bonus_id=13335/40/13696/13692/13698/12854,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240908
+    shoulder=,id=271481,bonus_id=6652/13335/13848/13694/13697/1597,enchant_id=8001,crafted_stats=49/40
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271486,bonus_id=6652/13335/13846/13848/13690/13698/1597,enchant_id=7987,crafted_stats=49/40
+    wrist=,id=244584,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240908
+    hands=,id=271484,bonus_id=13334/6652/12854/14049/13691/13697/1587,enchant_id=8727
+    waist=,id=244581,bonus_id=12214/13667/13695/12497/13751/14001/8791/13836/13696,gem_id=240908
+    legs=,id=271482,bonus_id=13335/40/13848/13693/13698/1597,enchant_id=7935,crafted_stats=36/49
+    feet=,id=271440,bonus_id=40/13662/13335/10844/12854,enchant_id=8019,crafted_stats=36/32
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240908
+    finger2=,id=240949,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270164,bonus_id=6652/13335/12856
+    main_hand=,id=271092,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8791/13836
+  bags
+    bag1=,id=114821
+  .bots give Zouglorard 241326 1
+  .bots give Zouglorard 259085 5
+  .bots give Zouglorard 242747 2
+  .bots give Zouglorard 271884 3
+  .bots give Zouglorard 241308 6
+
+bot Zothouard Dwarf Female Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279612
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmZbZMzMzMjBjZ2GAAAAGMGwYWMMwAzCL0iNMDYmBjZA
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7959,gem_id=240892,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240967/240902
+    shoulder=,id=271508,bonus_id=13335/41/12854/13694/13697/1587,enchant_id=8001,crafted_stats=49/36
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/41/14049/13690/13698/12854,enchant_id=7987,crafted_stats=32/49
+    wrist=,id=244576,bonus_id=12214/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240902
+    hands=,id=271511,bonus_id=13335/13691/6652/13697/12854,crafted_stats=36/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240902
+    legs=,id=271509,bonus_id=13335/43/13848/13693/13698/1597,enchant_id=8159
+    feet=,id=268261,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240918
+    finger2=,id=158366,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270175,bonus_id=6652/13335/13848
+    main_hand=,id=271093,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/13852/12497/13751/14001/13771/8960/8793/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Zothouard 241322 1
+  .bots give Zothouard 259085 5
+  .bots give Zothouard 242747 2
+  .bots give Zothouard 271884 3
+  .bots give Zothouard 241288 5
+  .bots give Zothouard 271887 1
+  .bots give Zothouard 243734 2
+
+party Zodrelard,Zoaevard,Zolveinard,Zouglorard,Zothouard
+  instance 2825 mythic
+  keystone_route blood
+
+bot Zodrelare Dwarf Male DeathKnight Blood 90
+  runes 1279599 1279605 1287555 1279609 1279614
+  talents CoPAAAAAAAAAAAAAAAAAAAAAAwMzyYGmxMzMMbzMz0MbzMjZmBAAAAwMMzMzMjZGDAYmZmZGAAADMwMW0YZDw2A2AMjBAAYmBMGA
+  gear
+    head=,id=281239,bonus_id=6652/13696/13662/13335/14049/12854/13695,enchant_id=7991,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240892
+    shoulder=,id=271472,bonus_id=13335/40/13694/13697/12854,enchant_id=7973,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271477,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=32/49
+    shirt=,id=268274
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240890
+    hands=,id=271475,bonus_id=13335/13691/6652/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240890
+    legs=,id=271473,bonus_id=13335/40/13708/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=8019
+    finger1=,id=281029,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240890
+    finger2=,id=268266,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=270175,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=42/13335/12856
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=6241
+  bags
+    bag1=,id=114821
+  .bots give Zodrelare 241324 1
+  .bots give Zodrelare 259085 5
+  .bots give Zodrelare 242747 2
+  .bots give Zodrelare 271884 4
+  .bots give Zodrelare 271887 6
+  .bots give Zodrelare 243734 1
+
+bot Zoaevare Dwarf Female Paladin Holy 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAgZBAmBAYwyAmZWmZmlZMjhFzmZWMTTMMmZmxY2yAwAwGYjNzMAAAwMzyyilZG2YbMD2AmxAAMzAgxY0A
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271465,bonus_id=13335/40/13696/13692/13698/12854/13695,enchant_id=8017,gem_id=240916
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240916
+    shoulder=,id=271463,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271468,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8792/13836/13696,gem_id=240914
+    hands=,id=271466,bonus_id=12854/13335/13691/6652/13697,crafted_stats=32/36
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240916
+    legs=,id=271464,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=7935,crafted_stats=32/36
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=7963
+    finger1=,id=268266,bonus_id=6652/13668/13335/12854,enchant_id=8027,gem_id=240916
+    finger2=,id=159459,bonus_id=13440/6652/13668/12699/12854,enchant_id=8027,gem_id=240914
+    trinket1=,id=270162,bonus_id=40/13335/12856
+    trinket2=,id=270171,bonus_id=6652/13334/12856
+    main_hand=,id=268211,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=268196,bonus_id=6652/13335/12856
+  bags
+    bag1=,id=114821
+  .bots give Zoaevare 241320 1
+  .bots give Zoaevare 259085 5
+  .bots give Zoaevare 242747 2
+  .bots give Zoaevare 271884 3
+  .bots give Zoaevare 241308 5
+  keystone 586 20
+
+bot Zolveinare NightElf Male Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=6652/13335/12854/14049/13696/13692/13698/1587/13695,enchant_id=8017,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240890
+    shoulder=,id=271454,bonus_id=6652/13335/12854/13694/13697/1587,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271459,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=36/32
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=49/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240890
+    finger2=,id=281029,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=281215,bonus_id=6652/13335/12856
+    trinket2=,id=270173,bonus_id=6652/13335/13848
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Zolveinare 241324 1
+  .bots give Zolveinare 259085 5
+  .bots give Zolveinare 242747 2
+  .bots give Zolveinare 271884 3
+  .bots give Zolveinare 271887 7
+  .bots give Zolveinare 243734 1
+
+bot Zouglorare Dwarf Male Shaman Elemental 90
+  runes 1279599 1279603 1287555 1279610
+  talents CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbLzMGjZZbZMmhZAAAAgFzsBDYAzGTgZBAmlZmZwCaDzsNzyMmZegxsMLzMLDjZmFAgZMAmZMMMA
+  gear
+    head=,id=271483,bonus_id=13335/40/13696/13692/13698/12854,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240908
+    shoulder=,id=271481,bonus_id=6652/13335/13848/13694/13697/1597,enchant_id=8001,crafted_stats=49/40
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271486,bonus_id=6652/13335/13846/13848/13690/13698/1597,enchant_id=7987,crafted_stats=49/40
+    wrist=,id=244584,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240908
+    hands=,id=271484,bonus_id=13334/6652/12854/14049/13691/13697/1587,enchant_id=8727
+    waist=,id=244581,bonus_id=12214/13667/13695/12497/13751/14001/8791/13836/13696,gem_id=240908
+    legs=,id=271482,bonus_id=13335/40/13848/13693/13698/1597,enchant_id=7935,crafted_stats=36/49
+    feet=,id=271440,bonus_id=40/13662/13335/10844/12854,enchant_id=8019,crafted_stats=36/32
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240908
+    finger2=,id=240949,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270164,bonus_id=6652/13335/12856
+    main_hand=,id=271092,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8791/13836
+  bags
+    bag1=,id=114821
+  .bots give Zouglorare 241326 1
+  .bots give Zouglorare 259085 5
+  .bots give Zouglorare 242747 2
+  .bots give Zouglorare 271884 3
+  .bots give Zouglorare 241308 6
+
+bot Zothouare Dwarf Female Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279612
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmZbZMzMzMjBjZ2GAAAAGMGwYWMMwAzCL0iNMDYmBjZA
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7959,gem_id=240892,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240967/240902
+    shoulder=,id=271508,bonus_id=13335/41/12854/13694/13697/1587,enchant_id=8001,crafted_stats=49/36
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/41/14049/13690/13698/12854,enchant_id=7987,crafted_stats=32/49
+    wrist=,id=244576,bonus_id=12214/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240902
+    hands=,id=271511,bonus_id=13335/13691/6652/13697/12854,crafted_stats=36/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240902
+    legs=,id=271509,bonus_id=13335/43/13848/13693/13698/1597,enchant_id=8159
+    feet=,id=268261,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240918
+    finger2=,id=158366,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270175,bonus_id=6652/13335/13848
+    main_hand=,id=271093,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/13852/12497/13751/14001/13771/8960/8793/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Zothouare 241322 1
+  .bots give Zothouare 259085 5
+  .bots give Zothouare 242747 2
+  .bots give Zothouare 271884 3
+  .bots give Zothouare 241288 5
+  .bots give Zothouare 271887 1
+  .bots give Zothouare 243734 2
+
+party Zodrelare,Zoaevare,Zolveinare,Zouglorare,Zothouare
+  instance 2825 mythic
+  keystone_route blood
+
+bot Zodrelarf Dwarf Male DeathKnight Blood 90
+  runes 1279599 1279605 1287555 1279609 1279614
+  talents CoPAAAAAAAAAAAAAAAAAAAAAAwMzyYGmxMzMMbzMz0MbzMjZmBAAAAwMMzMzMjZGDAYmZmZGAAADMwMW0YZDw2A2AMjBAAYmBMGA
+  gear
+    head=,id=281239,bonus_id=6652/13696/13662/13335/14049/12854/13695,enchant_id=7991,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240892
+    shoulder=,id=271472,bonus_id=13335/40/13694/13697/12854,enchant_id=7973,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271477,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=32/49
+    shirt=,id=268274
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240890
+    hands=,id=271475,bonus_id=13335/13691/6652/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240890
+    legs=,id=271473,bonus_id=13335/40/13708/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=8019
+    finger1=,id=281029,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240890
+    finger2=,id=268266,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=270175,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=42/13335/12856
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=6241
+  bags
+    bag1=,id=114821
+  .bots give Zodrelarf 241324 1
+  .bots give Zodrelarf 259085 5
+  .bots give Zodrelarf 242747 2
+  .bots give Zodrelarf 271884 4
+  .bots give Zodrelarf 271887 6
+  .bots give Zodrelarf 243734 1
+
+bot Zoaevarf Dwarf Female Paladin Holy 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAgZBAmBAYwyAmZWmZmlZMjhFzmZWMTTMMmZmxY2yAwAwGYjNzMAAAwMzyyilZG2YbMD2AmxAAMzAgxY0A
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271465,bonus_id=13335/40/13696/13692/13698/12854/13695,enchant_id=8017,gem_id=240916
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240916
+    shoulder=,id=271463,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271468,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8792/13836/13696,gem_id=240914
+    hands=,id=271466,bonus_id=12854/13335/13691/6652/13697,crafted_stats=32/36
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240916
+    legs=,id=271464,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=7935,crafted_stats=32/36
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=7963
+    finger1=,id=268266,bonus_id=6652/13668/13335/12854,enchant_id=8027,gem_id=240916
+    finger2=,id=159459,bonus_id=13440/6652/13668/12699/12854,enchant_id=8027,gem_id=240914
+    trinket1=,id=270162,bonus_id=40/13335/12856
+    trinket2=,id=270171,bonus_id=6652/13334/12856
+    main_hand=,id=268211,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=268196,bonus_id=6652/13335/12856
+  bags
+    bag1=,id=114821
+  .bots give Zoaevarf 241320 1
+  .bots give Zoaevarf 259085 5
+  .bots give Zoaevarf 242747 2
+  .bots give Zoaevarf 271884 3
+  .bots give Zoaevarf 241308 5
+  keystone 586 20
+
+bot Zolveinarf NightElf Male Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=6652/13335/12854/14049/13696/13692/13698/1587/13695,enchant_id=8017,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240890
+    shoulder=,id=271454,bonus_id=6652/13335/12854/13694/13697/1587,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271459,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=36/32
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=49/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240890
+    finger2=,id=281029,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=281215,bonus_id=6652/13335/12856
+    trinket2=,id=270173,bonus_id=6652/13335/13848
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Zolveinarf 241324 1
+  .bots give Zolveinarf 259085 5
+  .bots give Zolveinarf 242747 2
+  .bots give Zolveinarf 271884 3
+  .bots give Zolveinarf 271887 7
+  .bots give Zolveinarf 243734 1
+
+bot Zouglorarf Dwarf Male Shaman Elemental 90
+  runes 1279599 1279603 1287555 1279610
+  talents CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbLzMGjZZbZMmhZAAAAgFzsBDYAzGTgZBAmlZmZwCaDzsNzyMmZegxsMLzMLDjZmFAgZMAmZMMMA
+  gear
+    head=,id=271483,bonus_id=13335/40/13696/13692/13698/12854,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240908
+    shoulder=,id=271481,bonus_id=6652/13335/13848/13694/13697/1597,enchant_id=8001,crafted_stats=49/40
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271486,bonus_id=6652/13335/13846/13848/13690/13698/1597,enchant_id=7987,crafted_stats=49/40
+    wrist=,id=244584,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240908
+    hands=,id=271484,bonus_id=13334/6652/12854/14049/13691/13697/1587,enchant_id=8727
+    waist=,id=244581,bonus_id=12214/13667/13695/12497/13751/14001/8791/13836/13696,gem_id=240908
+    legs=,id=271482,bonus_id=13335/40/13848/13693/13698/1597,enchant_id=7935,crafted_stats=36/49
+    feet=,id=271440,bonus_id=40/13662/13335/10844/12854,enchant_id=8019,crafted_stats=36/32
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240908
+    finger2=,id=240949,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270164,bonus_id=6652/13335/12856
+    main_hand=,id=271092,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8791/13836
+  bags
+    bag1=,id=114821
+  .bots give Zouglorarf 241326 1
+  .bots give Zouglorarf 259085 5
+  .bots give Zouglorarf 242747 2
+  .bots give Zouglorarf 271884 3
+  .bots give Zouglorarf 241308 6
+
+bot Zothouarf Dwarf Female Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279612
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmZbZMzMzMjBjZ2GAAAAGMGwYWMMwAzCL0iNMDYmBjZA
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7959,gem_id=240892,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240967/240902
+    shoulder=,id=271508,bonus_id=13335/41/12854/13694/13697/1587,enchant_id=8001,crafted_stats=49/36
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/41/14049/13690/13698/12854,enchant_id=7987,crafted_stats=32/49
+    wrist=,id=244576,bonus_id=12214/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240902
+    hands=,id=271511,bonus_id=13335/13691/6652/13697/12854,crafted_stats=36/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240902
+    legs=,id=271509,bonus_id=13335/43/13848/13693/13698/1597,enchant_id=8159
+    feet=,id=268261,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240918
+    finger2=,id=158366,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270175,bonus_id=6652/13335/13848
+    main_hand=,id=271093,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/13852/12497/13751/14001/13771/8960/8793/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Zothouarf 241322 1
+  .bots give Zothouarf 259085 5
+  .bots give Zothouarf 242747 2
+  .bots give Zothouarf 271884 3
+  .bots give Zothouarf 241288 5
+  .bots give Zothouarf 271887 1
+  .bots give Zothouarf 243734 2
+
+party Zodrelarf,Zoaevarf,Zolveinarf,Zouglorarf,Zothouarf
+  instance 2825 mythic
+  keystone_route blood
+
+bot Zodrelarg Dwarf Male DeathKnight Blood 90
+  runes 1279599 1279605 1287555 1279609 1279614
+  talents CoPAAAAAAAAAAAAAAAAAAAAAAwMzyYGmxMzMMbzMz0MbzMjZmBAAAAwMMzMzMjZGDAYmZmZGAAADMwMW0YZDw2A2AMjBAAYmBMGA
+  gear
+    head=,id=281239,bonus_id=6652/13696/13662/13335/14049/12854/13695,enchant_id=7991,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240892
+    shoulder=,id=271472,bonus_id=13335/40/13694/13697/12854,enchant_id=7973,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271477,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=32/49
+    shirt=,id=268274
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240890
+    hands=,id=271475,bonus_id=13335/13691/6652/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240890
+    legs=,id=271473,bonus_id=13335/40/13708/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=8019
+    finger1=,id=281029,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240890
+    finger2=,id=268266,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=270175,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=42/13335/12856
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=6241
+  bags
+    bag1=,id=114821
+  .bots give Zodrelarg 241324 1
+  .bots give Zodrelarg 259085 5
+  .bots give Zodrelarg 242747 2
+  .bots give Zodrelarg 271884 4
+  .bots give Zodrelarg 271887 6
+  .bots give Zodrelarg 243734 1
+
+bot Zoaevarg Dwarf Female Paladin Holy 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAgZBAmBAYwyAmZWmZmlZMjhFzmZWMTTMMmZmxY2yAwAwGYjNzMAAAwMzyyilZG2YbMD2AmxAAMzAgxY0A
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271465,bonus_id=13335/40/13696/13692/13698/12854/13695,enchant_id=8017,gem_id=240916
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240916
+    shoulder=,id=271463,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271468,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8792/13836/13696,gem_id=240914
+    hands=,id=271466,bonus_id=12854/13335/13691/6652/13697,crafted_stats=32/36
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240916
+    legs=,id=271464,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=7935,crafted_stats=32/36
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=7963
+    finger1=,id=268266,bonus_id=6652/13668/13335/12854,enchant_id=8027,gem_id=240916
+    finger2=,id=159459,bonus_id=13440/6652/13668/12699/12854,enchant_id=8027,gem_id=240914
+    trinket1=,id=270162,bonus_id=40/13335/12856
+    trinket2=,id=270171,bonus_id=6652/13334/12856
+    main_hand=,id=268211,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=268196,bonus_id=6652/13335/12856
+  bags
+    bag1=,id=114821
+  .bots give Zoaevarg 241320 1
+  .bots give Zoaevarg 259085 5
+  .bots give Zoaevarg 242747 2
+  .bots give Zoaevarg 271884 3
+  .bots give Zoaevarg 241308 5
+  keystone 586 20
+
+bot Zolveinarg NightElf Male Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=6652/13335/12854/14049/13696/13692/13698/1587/13695,enchant_id=8017,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240890
+    shoulder=,id=271454,bonus_id=6652/13335/12854/13694/13697/1587,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271459,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=36/32
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=49/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240890
+    finger2=,id=281029,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=281215,bonus_id=6652/13335/12856
+    trinket2=,id=270173,bonus_id=6652/13335/13848
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Zolveinarg 241324 1
+  .bots give Zolveinarg 259085 5
+  .bots give Zolveinarg 242747 2
+  .bots give Zolveinarg 271884 3
+  .bots give Zolveinarg 271887 7
+  .bots give Zolveinarg 243734 1
+
+bot Zouglorarg Dwarf Male Shaman Elemental 90
+  runes 1279599 1279603 1287555 1279610
+  talents CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbLzMGjZZbZMmhZAAAAgFzsBDYAzGTgZBAmlZmZwCaDzsNzyMmZegxsMLzMLDjZmFAgZMAmZMMMA
+  gear
+    head=,id=271483,bonus_id=13335/40/13696/13692/13698/12854,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240908
+    shoulder=,id=271481,bonus_id=6652/13335/13848/13694/13697/1597,enchant_id=8001,crafted_stats=49/40
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271486,bonus_id=6652/13335/13846/13848/13690/13698/1597,enchant_id=7987,crafted_stats=49/40
+    wrist=,id=244584,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240908
+    hands=,id=271484,bonus_id=13334/6652/12854/14049/13691/13697/1587,enchant_id=8727
+    waist=,id=244581,bonus_id=12214/13667/13695/12497/13751/14001/8791/13836/13696,gem_id=240908
+    legs=,id=271482,bonus_id=13335/40/13848/13693/13698/1597,enchant_id=7935,crafted_stats=36/49
+    feet=,id=271440,bonus_id=40/13662/13335/10844/12854,enchant_id=8019,crafted_stats=36/32
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240908
+    finger2=,id=240949,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270164,bonus_id=6652/13335/12856
+    main_hand=,id=271092,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8791/13836
+  bags
+    bag1=,id=114821
+  .bots give Zouglorarg 241326 1
+  .bots give Zouglorarg 259085 5
+  .bots give Zouglorarg 242747 2
+  .bots give Zouglorarg 271884 3
+  .bots give Zouglorarg 241308 6
+
+bot Zothouarg Dwarf Female Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279612
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmZbZMzMzMjBjZ2GAAAAGMGwYWMMwAzCL0iNMDYmBjZA
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7959,gem_id=240892,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240967/240902
+    shoulder=,id=271508,bonus_id=13335/41/12854/13694/13697/1587,enchant_id=8001,crafted_stats=49/36
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/41/14049/13690/13698/12854,enchant_id=7987,crafted_stats=32/49
+    wrist=,id=244576,bonus_id=12214/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240902
+    hands=,id=271511,bonus_id=13335/13691/6652/13697/12854,crafted_stats=36/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240902
+    legs=,id=271509,bonus_id=13335/43/13848/13693/13698/1597,enchant_id=8159
+    feet=,id=268261,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240918
+    finger2=,id=158366,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270175,bonus_id=6652/13335/13848
+    main_hand=,id=271093,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/13852/12497/13751/14001/13771/8960/8793/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Zothouarg 241322 1
+  .bots give Zothouarg 259085 5
+  .bots give Zothouarg 242747 2
+  .bots give Zothouarg 271884 3
+  .bots give Zothouarg 241288 5
+  .bots give Zothouarg 271887 1
+  .bots give Zothouarg 243734 2
+
+party Zodrelarg,Zoaevarg,Zolveinarg,Zouglorarg,Zothouarg
+  instance 2825 mythic
+  keystone_route blood
+
+bot Zodrelarh Dwarf Male DeathKnight Blood 90
+  runes 1279599 1279605 1287555 1279609 1279614
+  talents CoPAAAAAAAAAAAAAAAAAAAAAAwMzyYGmxMzMMbzMz0MbzMjZmBAAAAwMMzMzMjZGDAYmZmZGAAADMwMW0YZDw2A2AMjBAAYmBMGA
+  gear
+    head=,id=281239,bonus_id=6652/13696/13662/13335/14049/12854/13695,enchant_id=7991,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240892
+    shoulder=,id=271472,bonus_id=13335/40/13694/13697/12854,enchant_id=7973,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271477,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=32/49
+    shirt=,id=268274
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240890
+    hands=,id=271475,bonus_id=13335/13691/6652/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240890
+    legs=,id=271473,bonus_id=13335/40/13708/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=8019
+    finger1=,id=281029,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240890
+    finger2=,id=268266,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=270175,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=42/13335/12856
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=6241
+  bags
+    bag1=,id=114821
+  .bots give Zodrelarh 241324 1
+  .bots give Zodrelarh 259085 5
+  .bots give Zodrelarh 242747 2
+  .bots give Zodrelarh 271884 4
+  .bots give Zodrelarh 271887 6
+  .bots give Zodrelarh 243734 1
+
+bot Zoaevarh Dwarf Female Paladin Holy 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAgZBAmBAYwyAmZWmZmlZMjhFzmZWMTTMMmZmxY2yAwAwGYjNzMAAAwMzyyilZG2YbMD2AmxAAMzAgxY0A
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271465,bonus_id=13335/40/13696/13692/13698/12854/13695,enchant_id=8017,gem_id=240916
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240916
+    shoulder=,id=271463,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271468,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8792/13836/13696,gem_id=240914
+    hands=,id=271466,bonus_id=12854/13335/13691/6652/13697,crafted_stats=32/36
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240916
+    legs=,id=271464,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=7935,crafted_stats=32/36
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=7963
+    finger1=,id=268266,bonus_id=6652/13668/13335/12854,enchant_id=8027,gem_id=240916
+    finger2=,id=159459,bonus_id=13440/6652/13668/12699/12854,enchant_id=8027,gem_id=240914
+    trinket1=,id=270162,bonus_id=40/13335/12856
+    trinket2=,id=270171,bonus_id=6652/13334/12856
+    main_hand=,id=268211,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=268196,bonus_id=6652/13335/12856
+  bags
+    bag1=,id=114821
+  .bots give Zoaevarh 241320 1
+  .bots give Zoaevarh 259085 5
+  .bots give Zoaevarh 242747 2
+  .bots give Zoaevarh 271884 3
+  .bots give Zoaevarh 241308 5
+  keystone 586 20
+
+bot Zolveinarh NightElf Male Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=6652/13335/12854/14049/13696/13692/13698/1587/13695,enchant_id=8017,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240890
+    shoulder=,id=271454,bonus_id=6652/13335/12854/13694/13697/1587,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271459,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=36/32
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=49/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240890
+    finger2=,id=281029,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=281215,bonus_id=6652/13335/12856
+    trinket2=,id=270173,bonus_id=6652/13335/13848
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Zolveinarh 241324 1
+  .bots give Zolveinarh 259085 5
+  .bots give Zolveinarh 242747 2
+  .bots give Zolveinarh 271884 3
+  .bots give Zolveinarh 271887 7
+  .bots give Zolveinarh 243734 1
+
+bot Zouglorarh Dwarf Male Shaman Elemental 90
+  runes 1279599 1279603 1287555 1279610
+  talents CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbLzMGjZZbZMmhZAAAAgFzsBDYAzGTgZBAmlZmZwCaDzsNzyMmZegxsMLzMLDjZmFAgZMAmZMMMA
+  gear
+    head=,id=271483,bonus_id=13335/40/13696/13692/13698/12854,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240908
+    shoulder=,id=271481,bonus_id=6652/13335/13848/13694/13697/1597,enchant_id=8001,crafted_stats=49/40
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271486,bonus_id=6652/13335/13846/13848/13690/13698/1597,enchant_id=7987,crafted_stats=49/40
+    wrist=,id=244584,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240908
+    hands=,id=271484,bonus_id=13334/6652/12854/14049/13691/13697/1587,enchant_id=8727
+    waist=,id=244581,bonus_id=12214/13667/13695/12497/13751/14001/8791/13836/13696,gem_id=240908
+    legs=,id=271482,bonus_id=13335/40/13848/13693/13698/1597,enchant_id=7935,crafted_stats=36/49
+    feet=,id=271440,bonus_id=40/13662/13335/10844/12854,enchant_id=8019,crafted_stats=36/32
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240908
+    finger2=,id=240949,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270164,bonus_id=6652/13335/12856
+    main_hand=,id=271092,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8791/13836
+  bags
+    bag1=,id=114821
+  .bots give Zouglorarh 241326 1
+  .bots give Zouglorarh 259085 5
+  .bots give Zouglorarh 242747 2
+  .bots give Zouglorarh 271884 3
+  .bots give Zouglorarh 241308 6
+
+bot Zothouarh Dwarf Female Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279612
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmZbZMzMzMjBjZ2GAAAAGMGwYWMMwAzCL0iNMDYmBjZA
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7959,gem_id=240892,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240967/240902
+    shoulder=,id=271508,bonus_id=13335/41/12854/13694/13697/1587,enchant_id=8001,crafted_stats=49/36
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/41/14049/13690/13698/12854,enchant_id=7987,crafted_stats=32/49
+    wrist=,id=244576,bonus_id=12214/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240902
+    hands=,id=271511,bonus_id=13335/13691/6652/13697/12854,crafted_stats=36/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240902
+    legs=,id=271509,bonus_id=13335/43/13848/13693/13698/1597,enchant_id=8159
+    feet=,id=268261,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240918
+    finger2=,id=158366,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270175,bonus_id=6652/13335/13848
+    main_hand=,id=271093,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/13852/12497/13751/14001/13771/8960/8793/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Zothouarh 241322 1
+  .bots give Zothouarh 259085 5
+  .bots give Zothouarh 242747 2
+  .bots give Zothouarh 271884 3
+  .bots give Zothouarh 241288 5
+  .bots give Zothouarh 271887 1
+  .bots give Zothouarh 243734 2
+
+party Zodrelarh,Zoaevarh,Zolveinarh,Zouglorarh,Zothouarh
+  instance 2825 mythic
+  keystone_route blood
+
+bot Zodrelata Dwarf Male DeathKnight Blood 90
+  runes 1279599 1279605 1287555 1279609 1279614
+  talents CoPAAAAAAAAAAAAAAAAAAAAAAwMzyYGmxMzMMbzMz0MbzMjZmBAAAAwMMzMzMjZGDAYmZmZGAAADMwMW0YZDw2A2AMjBAAYmBMGA
+  gear
+    head=,id=281239,bonus_id=6652/13696/13662/13335/14049/12854/13695,enchant_id=7991,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240892
+    shoulder=,id=271472,bonus_id=13335/40/13694/13697/12854,enchant_id=7973,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271477,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=32/49
+    shirt=,id=268274
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240890
+    hands=,id=271475,bonus_id=13335/13691/6652/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240890
+    legs=,id=271473,bonus_id=13335/40/13708/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=8019
+    finger1=,id=281029,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240890
+    finger2=,id=268266,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=270175,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=42/13335/12856
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=6241
+  bags
+    bag1=,id=114821
+  .bots give Zodrelata 241324 1
+  .bots give Zodrelata 259085 5
+  .bots give Zodrelata 242747 2
+  .bots give Zodrelata 271884 4
+  .bots give Zodrelata 271887 6
+  .bots give Zodrelata 243734 1
+
+bot Zoaevata Dwarf Female Paladin Holy 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAgZBAmBAYwyAmZWmZmlZMjhFzmZWMTTMMmZmxY2yAwAwGYjNzMAAAwMzyyilZG2YbMD2AmxAAMzAgxY0A
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271465,bonus_id=13335/40/13696/13692/13698/12854/13695,enchant_id=8017,gem_id=240916
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240916
+    shoulder=,id=271463,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271468,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8792/13836/13696,gem_id=240914
+    hands=,id=271466,bonus_id=12854/13335/13691/6652/13697,crafted_stats=32/36
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240916
+    legs=,id=271464,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=7935,crafted_stats=32/36
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=7963
+    finger1=,id=268266,bonus_id=6652/13668/13335/12854,enchant_id=8027,gem_id=240916
+    finger2=,id=159459,bonus_id=13440/6652/13668/12699/12854,enchant_id=8027,gem_id=240914
+    trinket1=,id=270162,bonus_id=40/13335/12856
+    trinket2=,id=270171,bonus_id=6652/13334/12856
+    main_hand=,id=268211,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=268196,bonus_id=6652/13335/12856
+  bags
+    bag1=,id=114821
+  .bots give Zoaevata 241320 1
+  .bots give Zoaevata 259085 5
+  .bots give Zoaevata 242747 2
+  .bots give Zoaevata 271884 3
+  .bots give Zoaevata 241308 5
+  keystone 586 20
+
+bot Zolveinata NightElf Male Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=6652/13335/12854/14049/13696/13692/13698/1587/13695,enchant_id=8017,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240890
+    shoulder=,id=271454,bonus_id=6652/13335/12854/13694/13697/1587,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271459,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=36/32
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=49/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240890
+    finger2=,id=281029,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=281215,bonus_id=6652/13335/12856
+    trinket2=,id=270173,bonus_id=6652/13335/13848
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Zolveinata 241324 1
+  .bots give Zolveinata 259085 5
+  .bots give Zolveinata 242747 2
+  .bots give Zolveinata 271884 3
+  .bots give Zolveinata 271887 7
+  .bots give Zolveinata 243734 1
+
+bot Zouglorata Dwarf Male Shaman Elemental 90
+  runes 1279599 1279603 1287555 1279610
+  talents CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbLzMGjZZbZMmhZAAAAgFzsBDYAzGTgZBAmlZmZwCaDzsNzyMmZegxsMLzMLDjZmFAgZMAmZMMMA
+  gear
+    head=,id=271483,bonus_id=13335/40/13696/13692/13698/12854,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240908
+    shoulder=,id=271481,bonus_id=6652/13335/13848/13694/13697/1597,enchant_id=8001,crafted_stats=49/40
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271486,bonus_id=6652/13335/13846/13848/13690/13698/1597,enchant_id=7987,crafted_stats=49/40
+    wrist=,id=244584,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240908
+    hands=,id=271484,bonus_id=13334/6652/12854/14049/13691/13697/1587,enchant_id=8727
+    waist=,id=244581,bonus_id=12214/13667/13695/12497/13751/14001/8791/13836/13696,gem_id=240908
+    legs=,id=271482,bonus_id=13335/40/13848/13693/13698/1597,enchant_id=7935,crafted_stats=36/49
+    feet=,id=271440,bonus_id=40/13662/13335/10844/12854,enchant_id=8019,crafted_stats=36/32
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240908
+    finger2=,id=240949,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270164,bonus_id=6652/13335/12856
+    main_hand=,id=271092,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8791/13836
+  bags
+    bag1=,id=114821
+  .bots give Zouglorata 241326 1
+  .bots give Zouglorata 259085 5
+  .bots give Zouglorata 242747 2
+  .bots give Zouglorata 271884 3
+  .bots give Zouglorata 241308 6
+
+bot Zothouata Dwarf Female Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279612
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmZbZMzMzMjBjZ2GAAAAGMGwYWMMwAzCL0iNMDYmBjZA
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7959,gem_id=240892,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240967/240902
+    shoulder=,id=271508,bonus_id=13335/41/12854/13694/13697/1587,enchant_id=8001,crafted_stats=49/36
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/41/14049/13690/13698/12854,enchant_id=7987,crafted_stats=32/49
+    wrist=,id=244576,bonus_id=12214/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240902
+    hands=,id=271511,bonus_id=13335/13691/6652/13697/12854,crafted_stats=36/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240902
+    legs=,id=271509,bonus_id=13335/43/13848/13693/13698/1597,enchant_id=8159
+    feet=,id=268261,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240918
+    finger2=,id=158366,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270175,bonus_id=6652/13335/13848
+    main_hand=,id=271093,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/13852/12497/13751/14001/13771/8960/8793/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Zothouata 241322 1
+  .bots give Zothouata 259085 5
+  .bots give Zothouata 242747 2
+  .bots give Zothouata 271884 3
+  .bots give Zothouata 241288 5
+  .bots give Zothouata 271887 1
+  .bots give Zothouata 243734 2
+
+party Zodrelata,Zoaevata,Zolveinata,Zouglorata,Zothouata
+  instance 2825 mythic
+  keystone_route blood
+  cleared 3207,3208
+  pulls_done 34
+
+bot Zodrelatb Dwarf Male DeathKnight Blood 90
+  runes 1279599 1279605 1287555 1279609 1279614
+  talents CoPAAAAAAAAAAAAAAAAAAAAAAwMzyYGmxMzMMbzMz0MbzMjZmBAAAAwMMzMzMjZGDAYmZmZGAAADMwMW0YZDw2A2AMjBAAYmBMGA
+  gear
+    head=,id=281239,bonus_id=6652/13696/13662/13335/14049/12854/13695,enchant_id=7991,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240892
+    shoulder=,id=271472,bonus_id=13335/40/13694/13697/12854,enchant_id=7973,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271477,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=32/49
+    shirt=,id=268274
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240890
+    hands=,id=271475,bonus_id=13335/13691/6652/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240890
+    legs=,id=271473,bonus_id=13335/40/13708/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=8019
+    finger1=,id=281029,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240890
+    finger2=,id=268266,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=270175,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=42/13335/12856
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=6241
+  bags
+    bag1=,id=114821
+  .bots give Zodrelatb 241324 1
+  .bots give Zodrelatb 259085 5
+  .bots give Zodrelatb 242747 2
+  .bots give Zodrelatb 271884 4
+  .bots give Zodrelatb 271887 6
+  .bots give Zodrelatb 243734 1
+
+bot Zoaevatb Dwarf Female Paladin Holy 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAgZBAmBAYwyAmZWmZmlZMjhFzmZWMTTMMmZmxY2yAwAwGYjNzMAAAwMzyyilZG2YbMD2AmxAAMzAgxY0A
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271465,bonus_id=13335/40/13696/13692/13698/12854/13695,enchant_id=8017,gem_id=240916
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240916
+    shoulder=,id=271463,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271468,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8792/13836/13696,gem_id=240914
+    hands=,id=271466,bonus_id=12854/13335/13691/6652/13697,crafted_stats=32/36
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240916
+    legs=,id=271464,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=7935,crafted_stats=32/36
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=7963
+    finger1=,id=268266,bonus_id=6652/13668/13335/12854,enchant_id=8027,gem_id=240916
+    finger2=,id=159459,bonus_id=13440/6652/13668/12699/12854,enchant_id=8027,gem_id=240914
+    trinket1=,id=270162,bonus_id=40/13335/12856
+    trinket2=,id=270171,bonus_id=6652/13334/12856
+    main_hand=,id=268211,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=268196,bonus_id=6652/13335/12856
+  bags
+    bag1=,id=114821
+  .bots give Zoaevatb 241320 1
+  .bots give Zoaevatb 259085 5
+  .bots give Zoaevatb 242747 2
+  .bots give Zoaevatb 271884 3
+  .bots give Zoaevatb 241308 5
+  keystone 586 20
+
+bot Zolveinatb NightElf Male Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=6652/13335/12854/14049/13696/13692/13698/1587/13695,enchant_id=8017,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240890
+    shoulder=,id=271454,bonus_id=6652/13335/12854/13694/13697/1587,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271459,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=36/32
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=49/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240890
+    finger2=,id=281029,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=281215,bonus_id=6652/13335/12856
+    trinket2=,id=270173,bonus_id=6652/13335/13848
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Zolveinatb 241324 1
+  .bots give Zolveinatb 259085 5
+  .bots give Zolveinatb 242747 2
+  .bots give Zolveinatb 271884 3
+  .bots give Zolveinatb 271887 7
+  .bots give Zolveinatb 243734 1
+
+bot Zougloratb Dwarf Male Shaman Elemental 90
+  runes 1279599 1279603 1287555 1279610
+  talents CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbLzMGjZZbZMmhZAAAAgFzsBDYAzGTgZBAmlZmZwCaDzsNzyMmZegxsMLzMLDjZmFAgZMAmZMMMA
+  gear
+    head=,id=271483,bonus_id=13335/40/13696/13692/13698/12854,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240908
+    shoulder=,id=271481,bonus_id=6652/13335/13848/13694/13697/1597,enchant_id=8001,crafted_stats=49/40
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271486,bonus_id=6652/13335/13846/13848/13690/13698/1597,enchant_id=7987,crafted_stats=49/40
+    wrist=,id=244584,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240908
+    hands=,id=271484,bonus_id=13334/6652/12854/14049/13691/13697/1587,enchant_id=8727
+    waist=,id=244581,bonus_id=12214/13667/13695/12497/13751/14001/8791/13836/13696,gem_id=240908
+    legs=,id=271482,bonus_id=13335/40/13848/13693/13698/1597,enchant_id=7935,crafted_stats=36/49
+    feet=,id=271440,bonus_id=40/13662/13335/10844/12854,enchant_id=8019,crafted_stats=36/32
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240908
+    finger2=,id=240949,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270164,bonus_id=6652/13335/12856
+    main_hand=,id=271092,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8791/13836
+  bags
+    bag1=,id=114821
+  .bots give Zougloratb 241326 1
+  .bots give Zougloratb 259085 5
+  .bots give Zougloratb 242747 2
+  .bots give Zougloratb 271884 3
+  .bots give Zougloratb 241308 6
+
+bot Zothouatb Dwarf Female Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279612
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmZbZMzMzMjBjZ2GAAAAGMGwYWMMwAzCL0iNMDYmBjZA
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7959,gem_id=240892,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240967/240902
+    shoulder=,id=271508,bonus_id=13335/41/12854/13694/13697/1587,enchant_id=8001,crafted_stats=49/36
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/41/14049/13690/13698/12854,enchant_id=7987,crafted_stats=32/49
+    wrist=,id=244576,bonus_id=12214/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240902
+    hands=,id=271511,bonus_id=13335/13691/6652/13697/12854,crafted_stats=36/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240902
+    legs=,id=271509,bonus_id=13335/43/13848/13693/13698/1597,enchant_id=8159
+    feet=,id=268261,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240918
+    finger2=,id=158366,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270175,bonus_id=6652/13335/13848
+    main_hand=,id=271093,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/13852/12497/13751/14001/13771/8960/8793/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Zothouatb 241322 1
+  .bots give Zothouatb 259085 5
+  .bots give Zothouatb 242747 2
+  .bots give Zothouatb 271884 3
+  .bots give Zothouatb 241288 5
+  .bots give Zothouatb 271887 1
+  .bots give Zothouatb 243734 2
+
+party Zodrelatb,Zoaevatb,Zolveinatb,Zougloratb,Zothouatb
+  instance 2825 mythic
+  keystone_route blood
+  cleared 3207,3208
+  pulls_done 34
+
+bot Zodrelatc Dwarf Male DeathKnight Blood 90
+  runes 1279599 1279605 1287555 1279609 1279614
+  talents CoPAAAAAAAAAAAAAAAAAAAAAAwMzyYGmxMzMMbzMz0MbzMjZmBAAAAwMMzMzMjZGDAYmZmZGAAADMwMW0YZDw2A2AMjBAAYmBMGA
+  gear
+    head=,id=281239,bonus_id=6652/13696/13662/13335/14049/12854/13695,enchant_id=7991,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240892
+    shoulder=,id=271472,bonus_id=13335/40/13694/13697/12854,enchant_id=7973,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271477,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=32/49
+    shirt=,id=268274
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240890
+    hands=,id=271475,bonus_id=13335/13691/6652/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240890
+    legs=,id=271473,bonus_id=13335/40/13708/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=8019
+    finger1=,id=281029,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240890
+    finger2=,id=268266,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=270175,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=42/13335/12856
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=6241
+  bags
+    bag1=,id=114821
+  .bots give Zodrelatc 241324 1
+  .bots give Zodrelatc 259085 5
+  .bots give Zodrelatc 242747 2
+  .bots give Zodrelatc 271884 4
+  .bots give Zodrelatc 271887 6
+  .bots give Zodrelatc 243734 1
+
+bot Zoaevatc Dwarf Female Paladin Holy 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAgZBAmBAYwyAmZWmZmlZMjhFzmZWMTTMMmZmxY2yAwAwGYjNzMAAAwMzyyilZG2YbMD2AmxAAMzAgxY0A
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271465,bonus_id=13335/40/13696/13692/13698/12854/13695,enchant_id=8017,gem_id=240916
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240916
+    shoulder=,id=271463,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271468,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8792/13836/13696,gem_id=240914
+    hands=,id=271466,bonus_id=12854/13335/13691/6652/13697,crafted_stats=32/36
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240916
+    legs=,id=271464,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=7935,crafted_stats=32/36
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=7963
+    finger1=,id=268266,bonus_id=6652/13668/13335/12854,enchant_id=8027,gem_id=240916
+    finger2=,id=159459,bonus_id=13440/6652/13668/12699/12854,enchant_id=8027,gem_id=240914
+    trinket1=,id=270162,bonus_id=40/13335/12856
+    trinket2=,id=270171,bonus_id=6652/13334/12856
+    main_hand=,id=268211,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=268196,bonus_id=6652/13335/12856
+  bags
+    bag1=,id=114821
+  .bots give Zoaevatc 241320 1
+  .bots give Zoaevatc 259085 5
+  .bots give Zoaevatc 242747 2
+  .bots give Zoaevatc 271884 3
+  .bots give Zoaevatc 241308 5
+  keystone 586 20
+
+bot Zolveinatc NightElf Male Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=6652/13335/12854/14049/13696/13692/13698/1587/13695,enchant_id=8017,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240890
+    shoulder=,id=271454,bonus_id=6652/13335/12854/13694/13697/1587,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271459,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=36/32
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=49/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240890
+    finger2=,id=281029,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=281215,bonus_id=6652/13335/12856
+    trinket2=,id=270173,bonus_id=6652/13335/13848
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Zolveinatc 241324 1
+  .bots give Zolveinatc 259085 5
+  .bots give Zolveinatc 242747 2
+  .bots give Zolveinatc 271884 3
+  .bots give Zolveinatc 271887 7
+  .bots give Zolveinatc 243734 1
+
+bot Zougloratc Dwarf Male Shaman Elemental 90
+  runes 1279599 1279603 1287555 1279610
+  talents CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbLzMGjZZbZMmhZAAAAgFzsBDYAzGTgZBAmlZmZwCaDzsNzyMmZegxsMLzMLDjZmFAgZMAmZMMMA
+  gear
+    head=,id=271483,bonus_id=13335/40/13696/13692/13698/12854,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240908
+    shoulder=,id=271481,bonus_id=6652/13335/13848/13694/13697/1597,enchant_id=8001,crafted_stats=49/40
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271486,bonus_id=6652/13335/13846/13848/13690/13698/1597,enchant_id=7987,crafted_stats=49/40
+    wrist=,id=244584,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240908
+    hands=,id=271484,bonus_id=13334/6652/12854/14049/13691/13697/1587,enchant_id=8727
+    waist=,id=244581,bonus_id=12214/13667/13695/12497/13751/14001/8791/13836/13696,gem_id=240908
+    legs=,id=271482,bonus_id=13335/40/13848/13693/13698/1597,enchant_id=7935,crafted_stats=36/49
+    feet=,id=271440,bonus_id=40/13662/13335/10844/12854,enchant_id=8019,crafted_stats=36/32
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240908
+    finger2=,id=240949,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270164,bonus_id=6652/13335/12856
+    main_hand=,id=271092,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8791/13836
+  bags
+    bag1=,id=114821
+  .bots give Zougloratc 241326 1
+  .bots give Zougloratc 259085 5
+  .bots give Zougloratc 242747 2
+  .bots give Zougloratc 271884 3
+  .bots give Zougloratc 241308 6
+
+bot Zothouatc Dwarf Female Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279612
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmZbZMzMzMjBjZ2GAAAAGMGwYWMMwAzCL0iNMDYmBjZA
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7959,gem_id=240892,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240967/240902
+    shoulder=,id=271508,bonus_id=13335/41/12854/13694/13697/1587,enchant_id=8001,crafted_stats=49/36
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/41/14049/13690/13698/12854,enchant_id=7987,crafted_stats=32/49
+    wrist=,id=244576,bonus_id=12214/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240902
+    hands=,id=271511,bonus_id=13335/13691/6652/13697/12854,crafted_stats=36/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240902
+    legs=,id=271509,bonus_id=13335/43/13848/13693/13698/1597,enchant_id=8159
+    feet=,id=268261,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240918
+    finger2=,id=158366,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270175,bonus_id=6652/13335/13848
+    main_hand=,id=271093,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/13852/12497/13751/14001/13771/8960/8793/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Zothouatc 241322 1
+  .bots give Zothouatc 259085 5
+  .bots give Zothouatc 242747 2
+  .bots give Zothouatc 271884 3
+  .bots give Zothouatc 241288 5
+  .bots give Zothouatc 271887 1
+  .bots give Zothouatc 243734 2
+
+party Zodrelatc,Zoaevatc,Zolveinatc,Zougloratc,Zothouatc
+  instance 2825 mythic
+  keystone_route blood
+  cleared 3207,3208
+  pulls_done 34
+
+bot Zodrelatd Dwarf Male DeathKnight Blood 90
+  runes 1279599 1279605 1287555 1279609 1279614
+  talents CoPAAAAAAAAAAAAAAAAAAAAAAwMzyYGmxMzMMbzMz0MbzMjZmBAAAAwMMzMzMjZGDAYmZmZGAAADMwMW0YZDw2A2AMjBAAYmBMGA
+  gear
+    head=,id=281239,bonus_id=6652/13696/13662/13335/14049/12854/13695,enchant_id=7991,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240892
+    shoulder=,id=271472,bonus_id=13335/40/13694/13697/12854,enchant_id=7973,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271477,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=32/49
+    shirt=,id=268274
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240890
+    hands=,id=271475,bonus_id=13335/13691/6652/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240890
+    legs=,id=271473,bonus_id=13335/40/13708/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=8019
+    finger1=,id=281029,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240890
+    finger2=,id=268266,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=270175,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=42/13335/12856
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=6241
+  bags
+    bag1=,id=114821
+  .bots give Zodrelatd 241324 1
+  .bots give Zodrelatd 259085 5
+  .bots give Zodrelatd 242747 2
+  .bots give Zodrelatd 271884 4
+  .bots give Zodrelatd 271887 6
+  .bots give Zodrelatd 243734 1
+
+bot Zoaevatd Dwarf Female Paladin Holy 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAgZBAmBAYwyAmZWmZmlZMjhFzmZWMTTMMmZmxY2yAwAwGYjNzMAAAwMzyyilZG2YbMD2AmxAAMzAgxY0A
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271465,bonus_id=13335/40/13696/13692/13698/12854/13695,enchant_id=8017,gem_id=240916
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240916
+    shoulder=,id=271463,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271468,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8792/13836/13696,gem_id=240914
+    hands=,id=271466,bonus_id=12854/13335/13691/6652/13697,crafted_stats=32/36
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240916
+    legs=,id=271464,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=7935,crafted_stats=32/36
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=7963
+    finger1=,id=268266,bonus_id=6652/13668/13335/12854,enchant_id=8027,gem_id=240916
+    finger2=,id=159459,bonus_id=13440/6652/13668/12699/12854,enchant_id=8027,gem_id=240914
+    trinket1=,id=270162,bonus_id=40/13335/12856
+    trinket2=,id=270171,bonus_id=6652/13334/12856
+    main_hand=,id=268211,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=268196,bonus_id=6652/13335/12856
+  bags
+    bag1=,id=114821
+  .bots give Zoaevatd 241320 1
+  .bots give Zoaevatd 259085 5
+  .bots give Zoaevatd 242747 2
+  .bots give Zoaevatd 271884 3
+  .bots give Zoaevatd 241308 5
+  keystone 586 20
+
+bot Zolveinatd NightElf Male Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=6652/13335/12854/14049/13696/13692/13698/1587/13695,enchant_id=8017,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240890
+    shoulder=,id=271454,bonus_id=6652/13335/12854/13694/13697/1587,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271459,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=36/32
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=49/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240890
+    finger2=,id=281029,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=281215,bonus_id=6652/13335/12856
+    trinket2=,id=270173,bonus_id=6652/13335/13848
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Zolveinatd 241324 1
+  .bots give Zolveinatd 259085 5
+  .bots give Zolveinatd 242747 2
+  .bots give Zolveinatd 271884 3
+  .bots give Zolveinatd 271887 7
+  .bots give Zolveinatd 243734 1
+
+bot Zougloratd Dwarf Male Shaman Elemental 90
+  runes 1279599 1279603 1287555 1279610
+  talents CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbLzMGjZZbZMmhZAAAAgFzsBDYAzGTgZBAmlZmZwCaDzsNzyMmZegxsMLzMLDjZmFAgZMAmZMMMA
+  gear
+    head=,id=271483,bonus_id=13335/40/13696/13692/13698/12854,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240908
+    shoulder=,id=271481,bonus_id=6652/13335/13848/13694/13697/1597,enchant_id=8001,crafted_stats=49/40
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271486,bonus_id=6652/13335/13846/13848/13690/13698/1597,enchant_id=7987,crafted_stats=49/40
+    wrist=,id=244584,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240908
+    hands=,id=271484,bonus_id=13334/6652/12854/14049/13691/13697/1587,enchant_id=8727
+    waist=,id=244581,bonus_id=12214/13667/13695/12497/13751/14001/8791/13836/13696,gem_id=240908
+    legs=,id=271482,bonus_id=13335/40/13848/13693/13698/1597,enchant_id=7935,crafted_stats=36/49
+    feet=,id=271440,bonus_id=40/13662/13335/10844/12854,enchant_id=8019,crafted_stats=36/32
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240908
+    finger2=,id=240949,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270164,bonus_id=6652/13335/12856
+    main_hand=,id=271092,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8791/13836
+  bags
+    bag1=,id=114821
+  .bots give Zougloratd 241326 1
+  .bots give Zougloratd 259085 5
+  .bots give Zougloratd 242747 2
+  .bots give Zougloratd 271884 3
+  .bots give Zougloratd 241308 6
+
+bot Zothouatd Dwarf Female Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279612
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmZbZMzMzMjBjZ2GAAAAGMGwYWMMwAzCL0iNMDYmBjZA
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7959,gem_id=240892,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240967/240902
+    shoulder=,id=271508,bonus_id=13335/41/12854/13694/13697/1587,enchant_id=8001,crafted_stats=49/36
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/41/14049/13690/13698/12854,enchant_id=7987,crafted_stats=32/49
+    wrist=,id=244576,bonus_id=12214/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240902
+    hands=,id=271511,bonus_id=13335/13691/6652/13697/12854,crafted_stats=36/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240902
+    legs=,id=271509,bonus_id=13335/43/13848/13693/13698/1597,enchant_id=8159
+    feet=,id=268261,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240918
+    finger2=,id=158366,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270175,bonus_id=6652/13335/13848
+    main_hand=,id=271093,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/13852/12497/13751/14001/13771/8960/8793/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Zothouatd 241322 1
+  .bots give Zothouatd 259085 5
+  .bots give Zothouatd 242747 2
+  .bots give Zothouatd 271884 3
+  .bots give Zothouatd 241288 5
+  .bots give Zothouatd 271887 1
+  .bots give Zothouatd 243734 2
+
+party Zodrelatd,Zoaevatd,Zolveinatd,Zougloratd,Zothouatd
+  instance 2825 mythic
+  keystone_route blood
+  cleared 3207,3208
+  pulls_done 34

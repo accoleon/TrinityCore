@@ -1176,8 +1176,8 @@ private:
     /// reason it cannot), reports the damage dealt to its target and keeps `_targetOrder`. Returns the accepted order's
     /// target to damage (null: no order, a refusal or a hold).
     Unit* RunTargetOrder();
-    /// Whether this damage dealer has the accepted order to break another member's prison and reaches it.
-    bool StrikesPrison() const;
+    /// The prison of another member this damage dealer has the accepted order to break; null: it has none.
+    Creature* OrderedPrison() const;
     HeldTargetOrder _targetOrder;
     /// Carries out an accepted escort order (`BotOrder::TargetRole::Escort`): walks to the caster, stays in its interrupt's reach
     /// until the caster is in the stack, and strikes it once the tank has. It owns the movement; false: no such order.

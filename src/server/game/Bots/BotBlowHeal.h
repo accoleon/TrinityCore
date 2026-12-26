@@ -110,9 +110,20 @@ namespace BotBlowHeal
     TC_GAME_API std::optional<std::size_t> Pick(std::vector<float> const& shorts, std::vector<Heal> const& heals, uint32 landMs, Config const& config,
         std::size_t self = std::size_t(-1));
 
+    /// A member that dies in \a DeadMs without a heal, and the cast time of the healer's fastest heal on it.
+    struct Dying
+    {
+        uint32 DeadMs = 0;
+        uint32 HealMs = 0;
+    };
+
     /// Whether the healer's ordered dispel goes before its \a heal: the aura takes \a lossPoints more of its bearer's health than the heal gives of
     /// what is \a shorts, unless that heal brings a member over a blow, by \a landMs, that leaves no time for the heal after the dispel.
     TC_GAME_API bool DispelFirst(float lossPoints, Heal const& heal, std::vector<float> const& shorts, std::vector<uint32> const& landMs, Config const& config);
+
+    /// Whether the healer's ordered dispel goes before the heal on the falling \a tank: the aura takes \a lossPoints, all the \a health its bearer
+    /// has left, and the tank still lives until a heal cast after the dispel.
+    TC_GAME_API bool DeadlyDispelFirst(float lossPoints, float health, Dying const& tank, Config const& config);
 
     /// A member a heal to full may go to.
     struct Falling
@@ -134,12 +145,6 @@ namespace BotBlowHeal
     /// The tank falls when its health runs out this soon.
     constexpr uint32 TANK_FALLS_MS = 6000;
 
-    /// A member that dies in \a DeadMs without a heal, and the cast time of the healer's fastest heal on it.
-    struct Dying
-    {
-        uint32 DeadMs = 0;
-        uint32 HealMs = 0;
-    };
     /// Whether the healer, busy for \a startMs, heals each of \a members before it dies, one after the other, the first to die first.
     TC_GAME_API bool HealsAll(uint32 startMs, std::vector<Dying> members, Config const& config);
 

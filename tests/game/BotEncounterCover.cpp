@@ -354,6 +354,28 @@ TEST_CASE("BotEncounter cover: a member that fights in melee reach leaves it for
     REQUIRE(std::hypot(x - CasterX, y - CasterY) <= melee.CasterYd);
 }
 
+TEST_CASE("BotEncounter cover: the covered spot lies off every touch, not only the throw from it", "[BotEncounter]")
+{
+    // The cover landed among three Echoes: the nearest spot with a clear throw is one the member would have to leave at once.
+    constexpr float CasterX = 4991.5f, CasterY = -4849.5f, CoverX = 4984.0f, CoverY = -4858.6f;
+    std::vector<BotEncounter::CoverReach> const reaches = { { 4981.79f, -4855.02f, 3.0f }, { 4990.13f, -4859.59f, 3.0f }, { 4982.7f, -4863.4f, 3.0f } };
+    std::vector<BotEncounter::CoverThrowLimit> const limits = { { 4.0f, 14.0f }, { 8.0f, 100.0f } };
+    auto const nearestYd = [&](float x, float y)
+    {
+        float yd = 100.0f;
+        for (BotEncounter::CoverReach const& reach : reaches)
+            yd = std::min(yd, std::hypot(x - reach.X, y - reach.Y) - reach.Radius);
+        return yd;
+    };
+    float x = 0.0f, y = 0.0f;
+    // The throw goes 1 yd here, so that only the place itself decides.
+    REQUIRE(BotEncounter::CoverThrowWithin(limits, CoverX, CoverY, CasterX, CasterY, 2.5f, 0.61f, 1.0f, 0.5f, 4981.0f, -4857.0f, reaches, x, y, 1.0f).has_value());
+    CHECK(nearestYd(x, y) >= 1.0f);
+    // Where no spot is that far off, one that is clear at all is taken.
+    REQUIRE(BotEncounter::CoverThrowWithin(limits, CoverX, CoverY, CasterX, CasterY, 2.5f, 0.61f, 1.0f, 0.5f, 4981.0f, -4857.0f, reaches, x, y, 50.0f).has_value());
+    CHECK(nearestYd(x, y) >= 0.5f);
+}
+
 TEST_CASE("BotEncounter cover: a member beside a clear slot has arrived only where its own throw is clear", "[BotEncounter]")
 {
     // The slot's throw passes the Echo, the one from a yard beside it meets it.
@@ -496,6 +518,19 @@ TEST_CASE("BotEncounter cover: a slot is on the floor under a cover that hangs a
     REQUIRE(CoverThrowSpot(10.0f, 0.0f, 0.0f, 0.0f, 0.0f, 8.0f, 1.0f, 60.0f, 0.0f, 0.5f, 8.0f, 0.0f, touch, x, y));
     CHECK(std::hypot(x - 10.0f, y) >= 4.5f);
     CHECK(InCover(10.0f, 0.0f, 0.0f, 0.0f, x, y, 1.0f, 8.0f, 1.0f));
+}
+
+TEST_CASE("BotEncounter cover: the places the fight still moves to go by the boss's health", "[BotEncounter]")
+{
+    CHECK(BotEncounter::CoverPlacesAhead(NalorakkSpots, 1, 100.0f, 0.0f).size() == 5);
+    auto const places = BotEncounter::CoverPlacesAhead(NalorakkSpots, 1, 50.0f, 0.0f);
+    REQUIRE(places.size() == 3);
+    CHECK(places.front().first == 4991.5f + BotEncounter::CoverPastTankYd);
+    CHECK(places.front().second == -4849.5f);
+    CHECK(BotEncounter::CoverPlacesAhead(NalorakkSpots, 1, 0.0f, 0.0f).empty());
+    CHECK(BotEncounter::CoverPlacesAhead(NalorakkSpots, 2, 100.0f, 0.0f).empty());
+    // A place for a cast is no place of the walk.
+    CHECK(BotEncounter::CoverPlacesAhead({ { 1, 0.0f, 0.0f, 100.0f, 0.0f, 7 } }, 1, 50.0f, 0.0f).empty());
 }
 
 TEST_CASE("BotEncounter cover: Nalorakk is led along the wall and back over the floor as in the logged kills", "[BotEncounter]")

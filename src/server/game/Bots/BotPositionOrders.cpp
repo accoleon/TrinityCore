@@ -302,6 +302,8 @@ namespace
         constexpr float DROP_HEAL_MARGIN_YD = 3.0f;     // inside the healer's reach by this much
         constexpr float DROP_BOSS_STAND_YD = 6.0f;      // from a tank at the guide's spot to its boss
         constexpr float DROP_KEEP_WEIGHT = 2.0f;
+        constexpr float DROP_AHEAD_YD = 14.0f;          // the cover's throw and a drop's touch past it, round each place the fight moves to
+        constexpr float DROP_AHEAD_WEIGHT = 4.0f;
         constexpr float DROP_LANE_YD = 24.0f;           // past its tank the cover's leap and the throw end about this far from the boss
         constexpr float DROP_LANE_HALF_YD = 7.0f;
 
@@ -408,6 +410,9 @@ namespace
             need.Keep.push_back({ next, ringYd, DROP_KEEP_WEIGHT });
             if (!policy.Covers.empty())
                 need.Lanes.push_back({ next, side, DROP_LANE_YD, DROP_LANE_HALF_YD });
+            // A drop lies there for two of the caster's cycles, and the fight walks on meanwhile: the guide's places still to come stay free too.
+            for (auto const& [x, y] : BotEncounter::CoverPlacesAhead(policy.TankAts, boss->GetEntry(), boss->GetHealthPct(), side))
+                need.Keep.push_back({ { x, y }, DROP_AHEAD_YD, DROP_AHEAD_WEIGHT });
         }
 
         std::vector<BotDropPlan::Spot> const spots = BotDropPlan::PlanUsable(board.Floor, need, BotDropPlan::Config(),

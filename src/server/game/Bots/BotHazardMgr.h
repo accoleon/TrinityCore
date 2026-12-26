@@ -564,6 +564,13 @@ namespace BotHazard
     /// Whether a member still strikes the prison: the area lands in \a leftMs, and the walk of \a pathYd out of it at \a speed
     /// yards a second ends PRISON_STAY_SPARE_MS or more before that.
     constexpr bool StaysForPrison(int32 leftMs, float pathYd, float speed) { return EscapeBudgetYd(speed, leftMs, PRISON_STAY_SPARE_MS) > pathYd; }
+    /// A walk to a prison pays when this much time is left at it.
+    constexpr int32 PRISON_STRIKE_MS = 1000;
+    /// Whether a member \a toYd short of the prison goes to it first: it strikes it for PRISON_STRIKE_MS and still leaves in time, over \a outYd.
+    constexpr bool WalksToPrison(int32 leftMs, float toYd, float outYd, float speed)
+    {
+        return EscapeBudgetYd(speed, leftMs, PRISON_STAY_SPARE_MS + PRISON_STRIKE_MS) > toYd + outYd;
+    }
 
     struct EscapeQuery
     {

@@ -143,6 +143,11 @@ namespace BotBlowHeal
         return lossPoints > gives;
     }
 
+    bool DeadlyDispelFirst(float lossPoints, float health, Dying const& tank, Config const& config)
+    {
+        return lossPoints > 0.0f && lossPoints >= health && HealsAll(config.GcdMs, { tank }, config);
+    }
+
     std::optional<std::size_t> FullHealOn(std::vector<Falling> const& members)
     {
         bool const threatened = std::any_of(members.begin(), members.end(), [](Falling const& one) { return one.Tank && one.Threatened; });

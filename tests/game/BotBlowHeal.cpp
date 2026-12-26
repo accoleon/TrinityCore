@@ -172,6 +172,18 @@ TEST_CASE("BotBlowHeal: an ordered dispel goes before a heal that gives less tha
     CHECK(DispelFirst(240.0f, heal, { 90.0f, 0.0f }, { 1000, 9000 }, CONFIG));
 }
 
+TEST_CASE("BotBlowHeal: the dispel of an aura that kills its bearer goes before the heal on the falling tank", "[BotBlowHeal]")
+{
+    // The tank dies in 5.8 s, the aura takes more than twice the bearer's health.
+    CHECK(DeadlyDispelFirst(231.0f, 60.0f, { 5782, 1101 }, CONFIG));
+    CHECK(DeadlyDispelFirst(60.0f, 60.0f, { 5782, 1101 }, CONFIG));
+    // The bearer lives through the aura, or nothing is ordered.
+    CHECK_FALSE(DeadlyDispelFirst(59.0f, 60.0f, { 5782, 1101 }, CONFIG));
+    CHECK_FALSE(DeadlyDispelFirst(0.0f, 0.0f, { 5782, 1101 }, CONFIG));
+    // The tank would not live until the heal after the dispel.
+    CHECK_FALSE(DeadlyDispelFirst(231.0f, 60.0f, { 2200, 1101 }, CONFIG));
+}
+
 TEST_CASE("BotBlowHeal: the member a heal to full goes to", "[BotBlowHeal]")
 {
     Falling const tank{ 40.0f, true, true, false, true }, mage{ 10.0f, true, false, false, false }, healer{ 15.0f, true, false, true, false };

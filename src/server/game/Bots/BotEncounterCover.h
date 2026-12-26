@@ -68,6 +68,19 @@ namespace BotEncounter
         return walk;
     }
 
+    constexpr float CoverPastTankYd = 4.0f;      // a cover that leaps behind the tank lands this far past it
+
+    /// Where the party stands from now on: past each spot of \a rules that places \a bossEntry by its health alone and is not behind it at
+    /// \a healthPct, on the \a side the tank holds the boss from.
+    inline std::vector<std::pair<float, float>> CoverPlacesAhead(std::vector<BotTankAt::Rule> const& rules, uint32 bossEntry, float healthPct, float side)
+    {
+        std::vector<std::pair<float, float>> places;
+        for (BotTankAt::Rule const& rule : rules)
+            if (rule.BossEntry == bossEntry && !rule.CastSpell && rule.ToPct < healthPct)
+                places.emplace_back(rule.X + std::cos(side) * CoverPastTankYd, rule.Y + std::sin(side) * CoverPastTankYd);
+        return places;
+    }
+
     /// How far past the boss, against its tank's `side`, a drop lies at least: beside the boss, or where the boss will stand once its tank is
     /// at the guide's `spot`, `standYd` from it.
     inline float DropBeyondYd(float bossX, float bossY, float side, BotTankAt::Rule const* spot, float standYd)
@@ -369,10 +382,10 @@ namespace BotEncounter
     }
 
     /// The covered spot nearest the member at (fromX, fromY) from which the throw of `throwYd` straight away from the caster keeps `marginYd`
-    /// off every reach: up to `deepYd` from where the protection opens (`frontYd` before the cover) and `casterYd` from the caster. False
-    /// when there is none.
+    /// off every reach and which itself lies `standYd` off them: up to `deepYd` from where the protection opens (`frontYd` before the cover)
+    /// and `casterYd` from the caster. False when there is none.
     inline bool CoverThrowSpot(float coverX, float coverY, float casterX, float casterY, float frontYd, float deepYd, float halfArc, float casterYd,
-        float throwYd, float marginYd, float fromX, float fromY, std::vector<CoverReach> const& reaches, float& x, float& y)
+        float throwYd, float marginYd, float fromX, float fromY, std::vector<CoverReach> const& reaches, float& x, float& y, float standYd = 0.0f)
     {
         constexpr float StepYd = 0.5f;
         constexpr float FrontMinYd = 1.0f;
@@ -386,7 +399,7 @@ namespace BotEncounter
                 float const walk = std::hypot(px - fromX, py - fromY);
                 if ((best >= 0.0f && walk >= best) || std::hypot(px - casterX, py - casterY) > casterYd
                     || !InCover(coverX, coverY, casterX, casterY, px, py, FrontMinYd, deepYd, halfArc, frontYd)
-                    || ThrowClearYd(casterX, casterY, px, py, throwYd, reaches) < marginYd)
+                    || ThrowClearYd(casterX, casterY, px, py, throwYd, reaches) < marginYd || LaneClearYd(px, py, 0.0f, 0.0f, reaches) < standYd)
                     continue;
                 best = walk;
                 x = px;
@@ -403,15 +416,16 @@ namespace BotEncounter
     };
 
     /// The first of `limits` that has a `CoverThrowSpot`, and that spot: a member that fights in melee reach leaves it for the covered
-    /// cast rather than be thrown into a reach.
+    /// cast rather than be thrown into a reach. One `standYd` off every reach comes first: nearer than that the member has to leave again.
     inline std::optional<CoverThrowLimit> CoverThrowWithin(std::vector<CoverThrowLimit> const& limits, float coverX, float coverY, float casterX,
         float casterY, float frontYd, float halfArc, float throwYd, float marginYd, float fromX, float fromY, std::vector<CoverReach> const& reaches,
-        float& x, float& y)
+        float& x, float& y, float standYd = 0.0f)
     {
-        for (CoverThrowLimit const& limit : limits)
-            if (CoverThrowSpot(coverX, coverY, casterX, casterY, frontYd, limit.DeepYd, halfArc, limit.CasterYd, throwYd, marginYd, fromX, fromY,
-                reaches, x, y))
-                return limit;
+        for (float const offYd : { standYd, 0.0f })
+            for (CoverThrowLimit const& limit : limits)
+                if (CoverThrowSpot(coverX, coverY, casterX, casterY, frontYd, limit.DeepYd, halfArc, limit.CasterYd, throwYd, marginYd, fromX, fromY,
+                    reaches, x, y, offYd))
+                    return limit;
         return std::nullopt;
     }
 

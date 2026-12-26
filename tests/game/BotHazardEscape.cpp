@@ -603,6 +603,17 @@ TEST_CASE("A member breaks another's prison in a cast area until its walk out ne
     CHECK_FALSE(StaysForPrison(0, 0.0f, 7.0f));
 }
 
+TEST_CASE("A member a few steps from the prison it is ordered to break goes to it before it leaves the cast area", "[bothazard]")
+{
+    // Pulverize has 4 s left; the prison is 7 yd on, the way out from it 12 yd.
+    CHECK(WalksToPrison(4000, 7.0f, 12.0f, 9.6f));
+    // At a slower run it would strike it for less than a second.
+    CHECK_FALSE(WalksToPrison(4000, 7.0f, 12.0f, 7.0f));
+    CHECK(WalksToPrison(4000, 2.0f, 12.0f, 7.0f));
+    CHECK_FALSE(WalksToPrison(3000, 7.0f, 12.0f, 9.6f));
+    CHECK_FALSE(WalksToPrison(0, 0.5f, 0.0f, 9.6f));
+}
+
 TEST_CASE("A front arc hits a member inside the caster's body whatever its bearing", "[BotHazardEscape]")
 {
     float const half = float(M_PI) / 4.0f;

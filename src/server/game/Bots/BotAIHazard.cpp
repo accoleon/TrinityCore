@@ -1652,18 +1652,26 @@ bool BotAI::UpdateCombatHazardAvoidance()
     _strikeHoldSpot = 0;
 
     // A damage dealer that strikes the prison of another member inside a creature's cast area leaves late: the walk out is
-    // shorter than the cast, and the prisoner cannot leave until its prison is broken.
-    if (!_hazardAvoidActive && BotHazard::IsCastArea(*threat) && StrikesPrison())
+    // shorter than the cast, and the prisoner cannot leave until its prison is broken. One a few steps from that prison goes to it first.
+    if (Creature const* const prison = !_hazardAvoidActive && BotHazard::IsCastArea(*threat) ? OrderedPrison() : nullptr)
         if (Spell const* const cast = threat->Source->ToUnit()->GetCurrentSpell(CURRENT_GENERIC_SPELL))
         {
             float const walkYd = std::max(chosenPathYd, std::hypot(x - me->GetPositionX(), y - me->GetPositionY()));
-            if (BotHazard::StaysForPrison(cast->GetTimer(), walkYd, me->GetSpeed(MOVE_RUN)))
+            float const toYd = ResolveCombatPosture(me) == CombatPosture::Melee && !me->IsWithinMeleeRange(prison)
+                ? std::max(0.5f, me->GetExactDist2d(prison) - me->GetMeleeRange(prison)) : 0.0f;
+            float centreX = 0.0f, centreY = 0.0f;
+            BotHazard::GetCentre(*threat, centreX, centreY);
+            // From the prison the edge is this far at most, unless what blocks the straight way makes it longer.
+            float const outYd = std::max(walkYd, threat->Radius + me->GetCombatReach() + BotHazard::COMBAT_TRIGGER_MARGIN - prison->GetExactDist2d(centreX, centreY));
+            if (toYd > 0.0f ? BotHazard::WalksToPrison(cast->GetTimer(), toYd, outYd, me->GetSpeed(MOVE_RUN))
+                : BotHazard::StaysForPrison(cast->GetTimer(), walkYd, me->GetSpeed(MOVE_RUN)))
             {
                 if (!_hazardStayMs || getMSTimeDiff(_hazardStayMs, nowMs) > 5000)
                 {
                     _hazardStayMs = nowMs ? nowMs : 1;
                     BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "stay_for_prison").Str("source", BotHazard::GetSourceName(*threat))
-                        .UInt("spell_id", threat->SpellId).Int("cast_left_ms", cast->GetTimer()).Real("path_yd", walkYd).Emit();
+                        .UInt("spell_id", threat->SpellId).Int("cast_left_ms", cast->GetTimer()).Real("path_yd", walkYd)
+                        .Real("to_yd", toYd).Emit();
                 }
                 return false;
             }

@@ -148,3 +148,21 @@ TEST_CASE("Drops: a spot the world refuses is planned again, all of them togethe
         CHECK_FALSE(spot.Found);
     CHECK(PlanUsable(Floor(), need, Config(), off).size() == 3);
 }
+
+TEST_CASE("Drops: a bearer walks on past the places the fight moves to", "[botdropplan]")
+{
+    Floor const floor = Round(30.0f);
+    Need need;
+    need.AreaYd = AREA;
+    need.TouchYd = 3.0f;
+    need.Bearers.resize(1);
+    need.Bearers[0].At = { 10.0f, 0.0f };
+    need.Bearers[0].ReachYd = 40.0f;
+    std::vector<Point> const later = { { 0.0f, 0.0f }, { -8.0f, 0.0f } };
+    for (Point const place : later)
+        need.Keep.push_back({ place, 14.0f, 4.0f });
+    std::vector<Spot> const spots = Plan(floor, need);
+    CheckClear(need, spots);
+    for (Point const place : later)
+        CHECK(Yd(spots[0].At, place) > 14.0f);
+}

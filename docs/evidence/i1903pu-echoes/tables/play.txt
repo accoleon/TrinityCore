@@ -1,0 +1,22 @@
+20:03:31 rev ok: i1903pu runs 9d4aa3f598ab (its tree HEAD)
+20:03:32 host load 23.3, longest world tick not measured yet
+20:03:32 staging 12 parties (up to 1200 s)
+20:07:28 all 12 parties are prepared
+20:08:57 comparing again: Zodrelatc
+20:10:05 a staged bot is not the logged player: Zodrelatc: main_hand enchant 3368, not 6241; see /home/accoleon/wowmidnight-runtime/evidence/i1903pu-echoes/wave/verify.txt
+20:11:14 ata +20: finished in 2046 s, forces 755/729, bosses 1
+20:11:54 atb +20: finished in 2026 s, forces 755/729, bosses 1
+20:12:46 atc +20: finished in 2034 s, forces 755/729, bosses 1
+20:13:50 atd +20: finished in 2045 s, forces 755/729, bosses 1
+20:28:09 are +20: out of reach of its limit at 1388 s, given up, forces 580/729, bosses 1
+20:32:19 ard +20: finished in 1645 s, forces 750/729, bosses 3
+20:32:40 arf +20: finished in 1669 s, forces 750/729, bosses 3
+20:33:01 arc +20: finished in 1718 s, forces 750/729, bosses 3
+20:33:53 arh +20: finished in 1751 s, forces 771/729, bosses 3
+20:34:35 arg +20: finished in 1797 s, forces 755/729, bosses 3
+20:35:16 ara +20: finished in 1849 s, forces 808/729, bosses 3
+20:35:16 arb +20: finished in 1833 s, forces 750/729, bosses 3
+20:35:21 saving the archive and the logs
+20:35:22 saved to /home/accoleon/wowmidnight-runtime/evidence/i1903pu-echoes/wave
+mplus-run: the set is saved, but a staged bot is not the logged player: Zodrelatc: main_hand enchant 3368, not 6241; see /home/accoleon/wowmidnight-runtime/evidence/i1903pu-echoes/wave/verify.txt
+next: tools/mplus-run/mplus-run report /home/accoleon/wowmidnight-runtime/evidence/i1903pu-echoes/wave/bots-events.sqlite.zst --dungeon den-of-nalorakk --out /home/accoleon/wowmidnight-runtime/evidence/i1903pu-echoes/wave/report

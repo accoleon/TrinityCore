@@ -735,6 +735,61 @@ TEST_CASE("Dispel planner: the member an aura leaves the least health is cured f
     CHECK(NeedOf(needs, Dps).RemovedMs == 0);
 }
 
+TEST_CASE("Dispel planner: a late order, or one asked again after it failed, is not counted on", "[botdispel]")
+{
+    BotDispelPlan::Config const config;
+    BotDispelPlan::Snapshot snapshot = Raid25();
+    snapshot.Agents.pop_back();                                 // one healer alone
+    auto const plan = [&](Fixture& fixture, uint32 nowMs)
+    {
+        snapshot.NowMs = nowMs;
+        std::vector<BotDispelPlan::Need> needs = BotDispelPlan::FindNeeds(snapshot, fixture.Lane, config);
+        std::vector<BotOrder::Order> const orders = BotDispelPlan::PlanDispels(snapshot, fixture.Lane, config, needs);
+        BotDispelPlan::ProjectRemovals(snapshot, fixture.Lane, config, orders, needs);
+        fixture.Lane.Commit(snapshot, orders, needs);
+        return orders.size();
+    };
+    Fixture fixture;
+    CHECK(fixture.Lane.DueMs(Bearer, EssenceRend, Now, config) == 1);      // not looked at yet
+    REQUIRE(plan(fixture, Now) == 1);
+    CHECK(fixture.Lane.DueMs(Bearer, EssenceRend, Now, config) == int64(config.LandMs));
+    uint64 const id = Only(fixture).Id;
+    fixture.Orders.Ack(id, BotOrder::Reason::None, Now + 50);
+    // Each plan expects the open order anew; past its time it is late.
+    plan(fixture, Now + 900);
+    CHECK(fixture.Lane.DueMs(Bearer, EssenceRend, Now + 900, config) > 0);
+    plan(fixture, Now + 1100);
+    CHECK(fixture.Lane.DueMs(Bearer, EssenceRend, Now + 1100, config) == 0);
+    // Refused and asked again of the same healer.
+    fixture.Orders.Ack(id, BotOrder::Reason::Busy, Now + 1500);
+    REQUIRE(plan(fixture, Now + 1550) == 1);
+    CHECK(fixture.Lane.DueMs(Bearer, EssenceRend, Now + 1550, config) == 0);
+}
+
+TEST_CASE("Dispel planner: a refused order given to another healer is counted on", "[botdispel]")
+{
+    BotDispelPlan::Config const config;
+    BotDispelPlan::Snapshot snapshot = Raid25();
+    Fixture fixture;
+    for (uint32 const nowMs : { Now, Now + 1550 })
+    {
+        snapshot.NowMs = nowMs;
+        std::vector<BotDispelPlan::Need> needs = BotDispelPlan::FindNeeds(snapshot, fixture.Lane, config);
+        std::vector<BotOrder::Order> const orders = BotDispelPlan::PlanDispels(snapshot, fixture.Lane, config, needs);
+        REQUIRE(orders.size() == 1);
+        CHECK(orders[0].Bot == (nowMs == Now ? HealerA : HealerB));
+        BotDispelPlan::ProjectRemovals(snapshot, fixture.Lane, config, orders, needs);
+        fixture.Lane.Commit(snapshot, orders, needs);
+        CHECK(fixture.Lane.DueMs(Bearer, EssenceRend, nowMs, config) == int64(config.LandMs));
+        if (nowMs == Now)
+        {
+            uint64 const id = Only(fixture).Id;
+            fixture.Orders.Ack(id, BotOrder::Reason::None, Now + 50);
+            fixture.Orders.Ack(id, BotOrder::Reason::Busy, Now + 1500);
+        }
+    }
+}
+
 TEST_CASE("Dispel planner: the bearer the aura costs most at the coming hits is cured first, one that still collects it last", "[botdispel]")
 {
     BotDispelPlan::Config const config;

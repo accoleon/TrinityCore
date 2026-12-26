@@ -52,6 +52,16 @@ namespace BotRootBreak
         return Due(true, int32(untilHazardMs), walkMs + HELPER_MS, rootLeftMs);
     }
 
+    /// A freed member needs about this long to step out of the jailer's strike.
+    constexpr int32 LEAVE_MS = 2000;
+    /// Whether the helper finishes its heal, \a castLeftMs before its end, ahead of the cast that ends the prison: not when the prisoner stands in
+    /// the strike and that lands, in \a strikeMs (-1: none is coming), before it could walk out after the heal. A strike too near to leave
+    /// changes nothing.
+    constexpr bool FinishesHeal(int32 castLeftMs, bool inStrike, int32 strikeMs)
+    {
+        return !inStrike || strikeMs < int32(REACTION_MS) || strikeMs >= castLeftMs + LEAVE_MS;
+    }
+
     // ---- The answer to prisons that hold members: who is freed by which cast ----------------------------------------------------
 
     /// What a spell that ends a root costs its caster.

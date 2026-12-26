@@ -383,12 +383,20 @@ void BotRootOrders::Act(Player* bot)
     SpellInfo const* const info = resolved.SpellInfo ? resolved.SpellInfo : base;
     if (BotAI::GlobalCooldownBars(bot, info))
         return;
-    // A heal under way is finished, and any cast that ends in a moment.
+    int32 strikeMs = -1;
+    bool inStrike = false;
+    if (Creature const* const jailer = BotPullApproachOrders::Imprisoned(target) ? BotPullApproachOrders::JailerOf(target) : nullptr)
+    {
+        float yd = 0.0f;
+        strikeMs = BotPullApproachOrders::JailerStrikesMs(jailer, &yd);
+        inStrike = strikeMs >= 0 && yd > 0.0f && target->GetExactDist2d(jailer) <= yd + target->GetCombatReach();
+    }
+    // A heal under way is finished while the prisoner still gets out after it, and any cast that ends in a moment.
     for (CurrentSpellTypes const slot : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
         if (Spell const* const current = bot->GetCurrentSpell(slot))
         {
             bool const heals = current->GetSpellInfo()->IsPositive();
-            if ((heals && slot == CURRENT_GENERIC_SPELL) || (current->GetTimer() > 0 && uint32(current->GetTimer()) <= SHORT_CAST_MS))
+            if ((heals && slot == CURRENT_GENERIC_SPELL && Rules::FinishesHeal(current->GetTimer(), inStrike, strikeMs)) || (current->GetTimer() > 0 && uint32(current->GetTimer()) <= SHORT_CAST_MS))
                 return;
             bot->InterruptNonMeleeSpells(false);
             break;

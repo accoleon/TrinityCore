@@ -186,7 +186,8 @@ bool BotAI::UpdateEncounterCover()
         yd = rule->StandYd;
     }
     // The still creatures whose reach hurts a member standing there (an Echo of Nalorakk's touch). Until the covered cast's
-    // first hit is near, a member inside one leaves it first (the hazard escape runs) and no slot lies inside one.
+    // first hit is near, a member inside one leaves it first (the hazard escape runs) and no slot lies inside one. One that only passes a
+    // reach walks on: its way leads round the reach, and the escape would send it back at every step.
     bool const hitFar = hitInMs > COVER_HIT_NEAR_MS;
     std::vector<BotHazard::Hazard> reaches;
     {
@@ -194,7 +195,7 @@ bool BotAI::UpdateEncounterCover()
             if (hazard.ReachEntry && hazard.Source && !hazard.Frontal)
                 reaches.push_back(hazard);
         for (BotHazard::Hazard const& hazard : reaches)
-            if (hitFar && BotHazard::GetHazardDistance(me, hazard) <= hazard.Radius + BotHazard::COMBAT_TRIGGER_MARGIN)
+            if (hitFar && BotHazard::GetHazardDistance(me, hazard) <= hazard.Radius)
             {
                 if (_coverReachLogMs == 0 || getMSTimeDiff(_coverReachLogMs, getMSTime()) > 3000)
                 {
@@ -342,7 +343,7 @@ bool BotAI::UpdateEncounterCover()
             float px = 0.0f;
             float py = 0.0f;
             if (std::optional<BotEncounter::CoverThrowLimit> const limit = BotEncounter::CoverThrowWithin(limits, coverX, coverY, casterX, casterY,
-                frontYd, rule->HalfArc, COVER_THROW_YD, COVER_THROW_MARGIN_YD, me->GetPositionX(), me->GetPositionY(), thrown, px, py))
+                frontYd, rule->HalfArc, COVER_THROW_YD, COVER_THROW_MARGIN_YD, me->GetPositionX(), me->GetPositionY(), thrown, px, py, COVER_REACH_CLEAR_YD))
             {
                 float pz = coverFloorZ;
                 me->UpdateAllowedPositionZ(px, py, pz);

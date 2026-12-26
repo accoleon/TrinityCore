@@ -196,6 +196,7 @@ namespace BotDispelPlan
         float SelfCureLossPct = 60.0f;  // the loss the bearer's own cure is spent on (the `aura_loss_pct` of its row)
         uint32 SelfCureMs = 600;        // ... and how long it has for it; within `GraceMs`, so the rows' own walk waits too
         uint32 LandMs = 700;            // an order's expected time from the plan to the aura's end
+        uint32 LateMs = 1000;           // an order that has not removed the aura this long after it was issued is late
         uint32 OwnCureWaitMs = 1000;    // a healer's cure back within this is waited for before the bearer spends its own
         /// While a burst of throws lands, a healer's global cooldown gives a member about this much, % of its maximum health: an aura that takes
         /// less until the burst is over is cured after it.
@@ -305,6 +306,9 @@ namespace BotDispelPlan
         Order const* AcceptedOrderOf(ObjectGuid bot) const;
         /// What \a order's aura still takes from its bearer as of the last plan (`Need::LossPct`), 0 when no need of it is open.
         float LossOf(Order const& order) const;
+        /// The milliseconds until \a aura is expected off \a bearer; 0: nobody is counted on to take it off, 1 while the plan has not looked at it yet.
+        /// An order that is late, one asked again of a bot that failed this need, and a cure expected after a failed order are not counted on.
+        int64 DueMs(ObjectGuid bearer, uint32 aura, uint32 nowMs, Config const& config) const;
         /// Whether \a bearer has needs and all of them are `Light`, a bleed left out (nobody else's cure takes it): no work for a bot that is not a healer.
         bool OnlyLight(ObjectGuid bearer, Config const& config) const;
         /// Whether the last plan covered \a party.

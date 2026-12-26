@@ -33,7 +33,7 @@
 /// when the area lands: `Gap` over the area's radius for the yards the bearers stop short. Among those, the bearers get the spots
 /// with the least cost in all: the yards they walk, and the floor the new areas take that was still free
 /// (`Config::CircleYd` yards of walk for a whole circle). Floor taken already costs nothing, nor does what lies past the edge, so the
-/// drops lie side by side along the wall; ground the fight needs next (`Keep`) costs more.
+/// drops lie side by side along the wall; ground the fight needs next or moves to later (`Keep`) costs more.
 namespace BotDropPlan
 {
     struct Point
@@ -102,7 +102,7 @@ namespace BotDropPlan
         float StopYd = 0.5f;            // a bearer stops at most this short of its spot
         float SpareYd = 0.25f;
         float MemberSpareYd = 2.0f;     // a member that carries none moves meanwhile
-        float CircleYd = 14.0f;         // the walk a whole circle of free floor is worth
+        float CircleYd = 28.0f;         // the walk a whole circle of free floor is worth
         float CrossYd = 12.0f;          // ... and a walk that is not through a standing creature's touch
         uint32_t Beam = 5;              // the best spots of each bearer carried on to the next
         float RefusedYd = 3.0f;         // no other spot this near one the world refused

@@ -327,6 +327,29 @@ namespace BotDispelPlan
         return nullptr;
     }
 
+    int64 Lane::DueMs(ObjectGuid bearer, uint32 aura, uint32 nowMs, Config const& config) const
+    {
+        auto const need = std::find_if(_state.Needs.begin(), _state.Needs.end(), [&](Need const& one) { return one.Bearer == bearer && one.Aura == aura; });
+        if (need == _state.Needs.end())
+            return 1;
+        if (!need->RemovedMs)
+            return 0;
+        Order const* open = nullptr;
+        std::vector<ObjectGuid> failed;
+        for (Order const& order : Orders())
+        {
+            if (order.Why == Reason::Own || !SameApplication(order, bearer, aura, need->Caster) || order.Dispel.NeedSinceMs != need->SinceMs)
+                continue;
+            if (IsOpen(order.State))
+                open = &order;
+            else if (BotOrder::IsFailed(order.State))
+                failed.push_back(order.Bot);
+        }
+        if (open ? Diff(nowMs, open->IssuedMs) > int64(config.LateMs) || std::find(failed.begin(), failed.end(), open->Bot) != failed.end() : !failed.empty())
+            return 0;
+        return std::max<int64>(1, Diff(need->RemovedMs, nowMs));
+    }
+
     float Lane::LossOf(Order const& order) const
     {
         for (Need const& need : _state.Needs)

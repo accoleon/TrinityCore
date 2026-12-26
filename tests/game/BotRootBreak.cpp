@@ -41,6 +41,19 @@ TEST_CASE("Root break: a root that ends in time by itself keeps the cooldown", "
     REQUIRE(BotRootBreak::Due(true, 2400, 2000, -1));
 }
 
+TEST_CASE("Root break: the heal under way gives way to the freeing cast the strike leaves no time for", "[BotRootBreak]")
+{
+    using BotRootBreak::FinishesHeal;
+    // The strike lands 1.2 s from now, the heal has 0.9 s left: after it the member no longer gets out.
+    REQUIRE_FALSE(FinishesHeal(930, true, 1188));
+    REQUIRE_FALSE(FinishesHeal(930, true, 2900));
+    REQUIRE(FinishesHeal(930, true, 2930));
+    // Outside the strike, with none known, or with one too near to leave the heal is worth more.
+    REQUIRE(FinishesHeal(930, false, 1188));
+    REQUIRE(FinishesHeal(930, true, -1));
+    REQUIRE(FinishesHeal(930, true, 400));
+}
+
 TEST_CASE("Root break: a member rooted outside its shelter", "[BotRootBreak]")
 {
     using BotRootBreak::DueForShelter;

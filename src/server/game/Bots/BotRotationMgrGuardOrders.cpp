@@ -949,7 +949,9 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
         return true;
     }
 
-    // The tank that falls has the next heal unless another member dies by it (`BotBlowHeal::TankFirst`).
+    auto const [dispel, bearer] = AssignedDispel(bot);
+    float const lossPoints = dispel ? float(AssignedDispelLossPct(bot)) * float(bearer->GetMaxHealth()) / 100.0f : 0.0f;
+    // The tank that falls has the next heal unless another member dies by it (`BotBlowHeal::TankFirst`), or by an aura the healer is to dispel.
     if (Player* const tank = FallingTankOf(bot))
     {
         auto const [lossPerSec, runsOutMs] = TankLossOf(tank);
@@ -986,6 +988,8 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
         auto const quickest = std::min_element(forTank.begin(), forTank.end(), [](BotBlowHeal::Heal const& a, BotBlowHeal::Heal const& b) { return a.CastMs < b.CastMs; });
         if (firstMs && quickest != forTank.end() && BotBlowHeal::TankFirst({ deadMs, quickest->CastMs }, others, BLOW))
         {
+            if (dispel && BotBlowHeal::DeadlyDispelFirst(lossPoints, float(bearer->GetHealth()), { deadMs, quickest->CastMs }, BLOW) && CastAssignedDispel(bot, dispel, bearer))
+                return true;
             std::vector<float> const misses = { maxHealth };
             while (std::optional<std::size_t> const best = BotBlowHeal::Pick(misses, forTank, deadMs, BLOW))
             {
@@ -1016,8 +1020,6 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
     for (std::size_t i = 0; i < firstShorts.size(); ++i)
         if (!first[i])
             firstShorts[i] = 0.0f;
-    auto const [dispel, bearer] = AssignedDispel(bot);
-    float const lossPoints = dispel ? float(AssignedDispelLossPct(bot)) * float(bearer->GetMaxHealth()) / 100.0f : 0.0f;
     while (!heals.empty())
     {
         std::optional<std::size_t> best = BotBlowHeal::Pick(firstShorts, heals, landMs, BLOW, self);

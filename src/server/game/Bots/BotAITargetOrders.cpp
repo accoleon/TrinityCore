@@ -1827,20 +1827,19 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
     BotOrder::EmitChanges(controller.OrderBoard(), map);
 }
 
-bool BotAI::StrikesPrison() const
+Creature* BotAI::OrderedPrison() const
 {
     Group const* const group = me->GetGroup();
-    CombatPosture const posture = ResolveCombatPosture(me);
-    if (!group || !_targetOrder.Accepted || posture == CombatPosture::Healer || sBotLfgMgr->IsPartyTank(me))
-        return false;
-    Creature const* const prison = ObjectAccessor::GetCreature(*me, _targetOrder.Target);
-    if (!prison || !prison->IsAlive() || (posture == CombatPosture::Melee && !me->IsWithinMeleeRange(prison)))
-        return false;
+    if (!group || !_targetOrder.Accepted || ResolveCombatPosture(me) == CombatPosture::Healer || sBotLfgMgr->IsPartyTank(me))
+        return nullptr;
+    Creature* const prison = ObjectAccessor::GetCreature(*me, _targetOrder.Target);
+    if (!prison || !prison->IsAlive())
+        return nullptr;
     std::vector<Player*> members;
     for (GroupReference const& reference : group->GetMembers())
         if (Player* const member = reference.GetSource(); member && member != me && member->IsInMap(me))
             members.push_back(member);
-    return PrisonerOf(prison, members) != nullptr;
+    return PrisonerOf(prison, members) ? prison : nullptr;
 }
 
 Unit* BotAI::RunTargetOrder()
