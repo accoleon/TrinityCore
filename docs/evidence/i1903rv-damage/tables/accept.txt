@@ -1,0 +1,26 @@
+
+## blood: log 1215 M in 517 fight s, 2.35 M a fight s, {'DeathKnig': 0.401, 'Warrior-A': 0.595, 'Rogue-Sub': 0.633, 'Shaman-El': 0.593, 'Paladin-H': 0.127}
+qt         +20 all     keys 8  M 832  fight s 468  out s 152  M/fight s 1.78 (log 0.76)  M of the log 0.68  deaths [0, 0, 0, 0, 0, 0, 0, 0] {'DeathKnig': 0.275, 'Warrior-A': 0.425, 'Shaman-El': 0.457, 'Paladin-H': 0.126, 'Rogue-Sub': 0.494}
+rh         +21 all     keys 8  M 885  fight s 470  out s 150  M/fight s 1.89 (log 0.80)  M of the log 0.73  deaths [0, 3, 0, 1, 0, 1, 1, 0] {'DeathKnig': 0.294, 'Warrior-A': 0.428, 'Shaman-El': 0.504, 'Rogue-Sub': 0.532, 'Paladin-H': 0.129}
+rm         +20 all     keys 2  M 841  fight s 492  out s 128  M/fight s 1.71 (log 0.73)  M of the log 0.69  deaths [0, 1] {'DeathKnig': 0.275, 'Shaman-El': 0.431, 'Warrior-A': 0.414, 'Rogue-Sub': 0.462, 'Paladin-H': 0.132}
+rv         +21 all     keys 5  M 875  fight s 451  out s 169  M/fight s 1.93 (log 0.82)  M of the log 0.72  deaths [0, 10, 0, 0, 0] {'Warrior-A': 0.44, 'DeathKnig': 0.331, 'Shaman-El': 0.508, 'Rogue-Sub': 0.524, 'Paladin-H': 0.125}
+rv         +21 no wipe keys 4  M 949  fight s 467  out s 153  M/fight s 2.03 (log 0.87)  M of the log 0.78  deaths [0, 0, 0, 0] {'Warrior-A': 0.476, 'DeathKnig': 0.331, 'Shaman-El': 0.538, 'Rogue-Sub': 0.556, 'Paladin-H': 0.132}
+
+## log-23320902: log 1031 M in 471 fight s, 2.19 M a fight s, {'Druid-Gua': 0.285, 'Rogue-Sub': 0.774, 'Mage-Arca': 0.57, 'Warrior-A': 0.526, 'Priest-Ho': 0.034}
+qx         +20 all     keys 2  M 666  fight s 407  out s 213  M/fight s 1.63 (log 0.75)  M of the log 0.65  deaths [0, 5] {'Rogue-Sub': 0.51, 'Mage-Arca': 0.391, 'Druid-Gua': 0.268, 'Warrior-A': 0.445, 'Priest-Ho': 0.018}
+qx         +20 no wipe keys 1  M 753  fight s 449  out s 171  M/fight s 1.68 (log 0.77)  M of the log 0.73  deaths [0] {'Rogue-Sub': 0.519, 'Mage-Arca': 0.418, 'Druid-Gua': 0.261, 'Warrior-A': 0.46, 'Priest-Ho': 0.02}
+rm         +20 all     keys 3  M 747  fight s 455  out s 165  M/fight s 1.65 (log 0.75)  M of the log 0.72  deaths [2, 1, 0] {'Druid-Gua': 0.256, 'Mage-Arca': 0.431, 'Warrior-A': 0.403, 'Rogue-Sub': 0.524, 'Priest-Ho': 0.032}
+rv         +20 all     keys 3  M 680  fight s 452  out s 168  M/fight s 1.51 (log 0.69)  M of the log 0.66  deaths [6, 0, 0] {'Mage-Arca': 0.325, 'Druid-Gua': 0.248, 'Rogue-Sub': 0.485, 'Warrior-A': 0.416, 'Priest-Ho': 0.032}
+rv         +20 no wipe keys 2  M 726  fight s 472  out s 148  M/fight s 1.55 (log 0.71)  M of the log 0.70  deaths [0, 0] {'Druid-Gua': 0.245, 'Warrior-A': 0.408, 'Mage-Arca': 0.377, 'Rogue-Sub': 0.482, 'Priest-Ho': 0.034}
+
+## log-24460440: log 840 M in 454 fight s, 1.85 M a fight s, {'Monk-Brew': 0.207, 'Rogue-Sub': 0.656, 'Paladin-H': 0.053, 'Warlock-D': 0.475, 'Mage-Arca': 0.46}
+qx         +20 all     keys 2  M 596  fight s 412  out s 208  M/fight s 1.45 (log 0.78)  M of the log 0.71  deaths [0, 5] {'Monk-Brew': 0.196, 'Paladin-H': 0.071, 'Rogue-Sub': 0.486, 'Warlock-D': 0.329, 'Mage-Arca': 0.366}
+qx         +20 no wipe keys 1  M 604  fight s 431  out s 189  M/fight s 1.40 (log 0.76)  M of the log 0.72  deaths [0] {'Monk-Brew': 0.189, 'Paladin-H': 0.07, 'Rogue-Sub': 0.462, 'Warlock-D': 0.307, 'Mage-Arca': 0.374}
+rm         +20 all     keys 3  M 605  fight s 430  out s 190  M/fight s 1.41 (log 0.76)  M of the log 0.72  deaths [0, 5, 5] {'Monk-Brew': 0.194, 'Paladin-H': 0.073, 'Rogue-Sub': 0.465, 'Warlock-D': 0.281, 'Mage-Arca': 0.393}
+rm         +20 no wipe keys 1  M 604  fight s 446  out s 174  M/fight s 1.35 (log 0.73)  M of the log 0.72  deaths [0] {'Monk-Brew': 0.183, 'Paladin-H': 0.072, 'Rogue-Sub': 0.456, 'Warlock-D': 0.228, 'Mage-Arca': 0.417}
+rv         +20 all     keys 2  M 631  fight s 448  out s 172  M/fight s 1.41 (log 0.76)  M of the log 0.75  deaths [0, 0] {'Monk-Brew': 0.188, 'Paladin-H': 0.07, 'Warlock-D': 0.305, 'Rogue-Sub': 0.452, 'Mage-Arca': 0.394}
+
+## log-24953478: log 1111 M in 489 fight s, 2.27 M a fight s, {'Druid-Gua': 0.279, 'Rogue-Sub': 0.808, 'Warrior-A': 0.494, 'Paladin-H': 0.112, 'Shaman-En': 0.578}
+qx         +20 all     keys 2  M 994  fight s 466  out s 154  M/fight s 2.13 (log 0.94)  M of the log 0.90  deaths [0, 0] {'Shaman-En': 0.607, 'Warrior-A': 0.446, 'Druid-Gua': 0.299, 'Rogue-Sub': 0.664, 'Paladin-H': 0.115}
+rm         +20 all     keys 2  M 1084  fight s 500  out s 120  M/fight s 2.17 (log 0.95)  M of the log 0.98  deaths [0, 0] {'Druid-Gua': 0.299, 'Shaman-En': 0.575, 'Paladin-H': 0.122, 'Rogue-Sub': 0.692, 'Warrior-A': 0.479}
+rv         +20 all     keys 2  M 1059  fight s 487  out s 133  M/fight s 2.17 (log 0.96)  M of the log 0.95  deaths [0, 0] {'Shaman-En': 0.658, 'Druid-Gua': 0.31, 'Warrior-A': 0.424, 'Rogue-Sub': 0.654, 'Paladin-H': 0.129}

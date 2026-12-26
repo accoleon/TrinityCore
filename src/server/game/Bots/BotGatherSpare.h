@@ -21,6 +21,7 @@
 #include "BotGatherProjection.h"
 #include "Define.h"
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <functional>
 #include <vector>
@@ -42,9 +43,13 @@ namespace BotGatherSpare
     constexpr double PACE_WEIGHT_SEC = 600.0;
     constexpr double PACE_LEAST = 0.8;
     constexpr double PACE_MOST = 1.3;
-    // Deaths seen over the deaths projected: a gather that begins with nothing else fighting, and a pull that joins a fight.
-    constexpr double FRESH_SEEN = 0.35;
-    constexpr double BESIDE_SEEN = 1.0;
+    // The key level the ways' paces were read at, what a creature's health grows by with each level, and the part of a key spent in fights.
+    constexpr uint32 PACE_KEY_LEVEL = 20;
+    constexpr double LEVEL_HEALTH = 1.1;
+    constexpr double FIGHT_SHARE = 0.88;
+    // Fights with a death over the deaths projected: a gather that begins with nothing else fighting, and a pull that joins a fight.
+    constexpr double FRESH_SEEN = 0.17;
+    constexpr double BESIDE_SEEN = 0.28;
     // What one avoided death may cost: the spare seconds over this, for a whole route ahead. Lower values spend the seconds on the early gathers,
     // which hold little, and leave none for the pulls that join a fight.
     constexpr double ROUTE_AVOIDED = 0.45;
@@ -66,6 +71,28 @@ namespace BotGatherSpare
                 break;
         }
         return forces || bosses ? at : 0.0;
+    }
+
+    /// The second of the log of \a way a key with \a forces and \a bosses is at: `LogSec`, but forces beyond those of the log's last boss count no more
+    /// than their share of the whole way. One creature more than the log had is not worth its walk to the next gather.
+    inline double AtSec(Way const& way, uint32 forces, uint32 bosses)
+    {
+        double at = LogSec(way, forces, bosses);
+        if (way.Places.empty() || !way.Places.back().Forces)
+            return at;
+        Place boss;
+        for (Place const& place : way.Places)
+            if (place.Bosses <= bosses && place.Bosses > boss.Bosses)
+                boss = place;
+        if (boss.Bosses == bosses && bosses && forces >= boss.Forces)
+            at = std::min(at, boss.Sec + double(forces - boss.Forces) * way.Places.back().Sec / double(way.Places.back().Forces));
+        return at;
+    }
+
+    /// \a pace, read at PACE_KEY_LEVEL, for a key of \a keyLevel: the fights last as much longer as the creatures have more health.
+    inline double PaceAt(double pace, uint32 keyLevel)
+    {
+        return pace * (1.0 + FIGHT_SHARE * (std::pow(LEVEL_HEALTH, double(keyLevel) - double(PACE_KEY_LEVEL)) - 1.0));
     }
 
     /// The seconds the log still needed from there.

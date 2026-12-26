@@ -53,6 +53,28 @@ TEST_CASE("A key's own pace moves the way's, a wipe within bounds", "[Bots][BotG
     CHECK(SpareSec(1920.0, 500.0, 1000.0, 1.1) == Approx(1920.0 - 500.0 - 1100.0 - RESERVE_SEC));
 }
 
+TEST_CASE("Forces beyond those of the last boss count by their share of the way", "[Bots][BotGatherSpare]")
+{
+    // The log's next gather dies 400 s after its boss: ten forces more are not that gather.
+    CHECK(LogSec(LogWay, 310, 1) == Approx(900.0));
+    CHECK(AtSec(LogWay, 310, 1) == Approx(500.0 + 10.0 * 1000.0 / 729.0));
+    CHECK(AtSec(LogWay, 300, 1) == Approx(500.0));
+    // Before the first boss, and with fewer forces than the log had at its boss, the log's own second stands.
+    CHECK(AtSec(LogWay, 40, 0) == Approx(100.0));
+    CHECK(AtSec(LogWay, 250, 1) == Approx(LogSec(LogWay, 250, 1)));
+    CHECK(AtSec(Way(), 10, 1) == Approx(LogSec(Way(), 10, 1)));
+}
+
+TEST_CASE("A higher key is slower by its fights", "[Bots][BotGatherSpare]")
+{
+    CHECK(PaceAt(0.94, PACE_KEY_LEVEL) == Approx(0.94));
+    CHECK(PaceAt(1.0, PACE_KEY_LEVEL + 1) == Approx(1.0 + FIGHT_SHARE * 0.1));
+    CHECK(PaceAt(1.0, PACE_KEY_LEVEL - 1) < 1.0);
+    // The seconds a key can spare at a level are not there a level higher.
+    CHECK(SpareSec(1920.0, 0.0, 1822.0, PaceAt(0.94, 20)) > 100.0);
+    CHECK(SpareSec(1920.0, 0.0, 1822.0, PaceAt(0.94, 21)) < 10.0);
+}
+
 TEST_CASE("The spare seconds are shared out by the deaths they avoid", "[Bots][BotGatherSpare]")
 {
     CHECK(ShareSec(0.0, 0.2, 1.0) == Approx(0.0));

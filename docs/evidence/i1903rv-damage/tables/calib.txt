@@ -1,0 +1,88 @@
+('beside', 0) n 15 mean projected deaths 0.05  gathers with a death 0.33  deaths 0.67
+('beside', 1) n 26 mean projected deaths 0.18  gathers with a death 0.15  deaths 0.35
+('beside', 2) n 48 mean projected deaths 0.28  gathers with a death 0.00  deaths 0.00
+('beside', 3) n 50 mean projected deaths 0.42  gathers with a death 0.10  deaths 0.52
+('beside', 4) n 11 mean projected deaths 0.55  gathers with a death 0.18  deaths 0.55
+('beside', 5) n 2 mean projected deaths 0.78  gathers with a death 0.00  deaths 0.00
+('beside', 6) n 2 mean projected deaths 0.99  gathers with a death 0.00  deaths 0.00
+('beside', 7) n 1 mean projected deaths 1.23  gathers with a death 0.00  deaths 0.00
+('beside', 9) n 2 mean projected deaths 3.05  gathers with a death 0.00  deaths 0.00
+('fresh', 0) n 27 mean projected deaths 0.06  gathers with a death 0.04  deaths 0.04
+('fresh', 1) n 122 mean projected deaths 0.16  gathers with a death 0.02  deaths 0.06
+('fresh', 2) n 97 mean projected deaths 0.28  gathers with a death 0.04  deaths 0.07
+('fresh', 3) n 63 mean projected deaths 0.42  gathers with a death 0.13  deaths 0.75
+('fresh', 4) n 70 mean projected deaths 0.59  gathers with a death 0.06  deaths 0.11
+('fresh', 5) n 9 mean projected deaths 0.78  gathers with a death 0.11  deaths 0.11
+('fresh', 6) n 11 mean projected deaths 0.99  gathers with a death 0.27  deaths 1.64
+('fresh', 7) n 4 mean projected deaths 1.35  gathers with a death 0.25  deaths 0.50
+('blood', 1010, 20, 15, 'given', 'f') n 20 proj 0.24 with death 0 deaths 0  sec 76
+('blood', 1010, 21, 15, 'given', 'f') n 8 proj 0.33 with death 0 deaths 0  sec 85
+('blood', 1060, 20, 8, 'capacity', 'b') n 2 proj 0.20 with death 0 deaths 0  sec 83
+('blood', 1060, 20, 9, 'full', 'b') n 3 proj 0.18 with death 0 deaths 0  sec 111
+('blood', 1060, 20, 9, 'given', 'b') n 10 proj 0.24 with death 1 deaths 1  sec 101
+('blood', 1060, 20, 9, 'given', 'f') n 4 proj 0.23 with death 0 deaths 0  sec 96
+('blood', 1060, 21, 9, 'given', 'b') n 7 proj 0.26 with death 0 deaths 0  sec 101
+('blood', 1100, 20, 9, 'spare', 'f') n 23 proj 0.12 with death 0 deaths 0  sec 74
+('blood', 1100, 21, 9, 'spare', 'f') n 7 proj 0.15 with death 0 deaths 0  sec 78
+('blood', 1160, 20, 21, 'given', 'b') n 14 proj 0.38 with death 0 deaths 0  sec 150
+('blood', 1160, 20, 21, 'worth', 'b') n 8 proj 0.42 with death 0 deaths 0  sec 146
+('blood', 1160, 21, 21, 'given', 'b') n 8 proj 0.43 with death 0 deaths 0  sec 155
+('blood', 1250, 20, 7, 'capacity', 'b') n 3 proj 0.19 with death 1 deaths 1  sec 182
+('blood', 1250, 20, 8, 'given', 'b') n 8 proj 0.20 with death 0 deaths 0  sec 196
+('blood', 1250, 20, 8, 'given', 'f') n 8 proj 0.22 with death 1 deaths 1  sec 180
+('blood', 1250, 21, 8, 'given', 'b') n 4 proj 0.23 with death 0 deaths 0  sec 236
+('blood', 1250, 21, 8, 'given', 'f') n 3 proj 0.27 with death 0 deaths 0  sec 227
+('blood', 1300, 20, 5, 'given', 'f') n 21 proj 0.13 with death 0 deaths 0  sec 67
+('blood', 1300, 21, 5, 'given', 'f') n 16 proj 0.18 with death 0 deaths 0  sec 77
+('blood', 1320, 20, 8, 'given', 'f') n 27 proj 0.34 with death 0 deaths 0  sec 84
+('blood', 1320, 21, 8, 'given', 'f') n 55 proj 0.59 with death 0 deaths 0  sec 127
+('log-23320902', 12010, 20, 16, 'given', 'f') n 16 proj 0.43 with death 1 deaths 1  sec 114
+('log-23320902', 12010, 21, 16, 'given', 'f') n 3 proj 0.53 with death 0 deaths 0  sec 109
+('log-23320902', 12080, 20, 11, 'given', 'b') n 2 proj 0.61 with death 0 deaths 0  sec 109
+('log-23320902', 12080, 20, 11, 'given', 'f') n 14 proj 1.00 with death 4 deaths 15  sec 118
+('log-23320902', 12080, 21, 11, 'given', 'f') n 2 proj 0.73 with death 0 deaths 0  sec 115
+('log-23320902', 12120, 20, 14, 'given', 'f') n 10 proj 0.19 with death 0 deaths 0  sec 111
+('log-23320902', 12170, 20, 14, 'given', 'b') n 4 proj 0.43 with death 0 deaths 0  sec 102
+('log-23320902', 12170, 20, 14, 'given', 'f') n 8 proj 0.36 with death 0 deaths 0  sec 115
+('log-23320902', 12220, 20, 14, 'given', 'b') n 11 proj 0.49 with death 7 deaths 32  sec 213
+('log-23320902', 12280, 20, 9, 'given', 'b') n 3 proj 0.73 with death 0 deaths 0  sec 113
+('log-23320902', 12280, 20, 9, 'given', 'f') n 7 proj 0.49 with death 4 deaths 6  sec 137
+('log-23320902', 12320, 20, 6, 'given', 'b') n 4 proj 1.88 with death 0 deaths 0  sec 111
+('log-23320902', 12320, 20, 6, 'given', 'f') n 5 proj 0.94 with death 1 deaths 6  sec 133
+('log-23320902', 12350, 20, 5, 'given', 'f') n 6 proj 0.48 with death 0 deaths 0  sec 65
+('log-23320902', 12370, 20, 10, 'given', 'b') n 5 proj 0.44 with death 0 deaths 0  sec 102
+('log-23351536', 10010, 20, 18, 'given', 'f') n 4 proj 0.26 with death 0 deaths 0  sec 87
+('log-23351536', 10100, 20, 12, 'given', 'f') n 3 proj 0.33 with death 0 deaths 0  sec 98
+('log-23351536', 10160, 20, 15, 'spare', 'f') n 2 proj 0.14 with death 0 deaths 0  sec 86
+('log-23351536', 10160, 20, 17, 'given', 'f') n 5 proj 0.26 with death 0 deaths 0  sec 116
+('log-23351536', 10220, 20, 23, 'given', 'b') n 2 proj 0.29 with death 0 deaths 0  sec 158
+('log-23351536', 10220, 20, 23, 'given', 'f') n 4 proj 0.27 with death 0 deaths 0  sec 160
+('log-23351536', 10310, 20, 8, 'given', 'f') n 7 proj 0.23 with death 1 deaths 4  sec 211
+('log-23351536', 10380, 20, 8, 'given', 'f') n 6 proj 0.36 with death 1 deaths 5  sec 114
+('log-24460440', 11010, 20, 15, 'given', 'f') n 11 proj 0.55 with death 2 deaths 6  sec 126
+('log-24460440', 11010, 21, 15, 'given', 'f') n 3 proj 0.50 with death 3 deaths 26  sec 153
+('log-24460440', 11080, 20, 9, 'given', 'f') n 11 proj 0.29 with death 1 deaths 3  sec 123
+('log-24460440', 11080, 21, 9, 'given', 'b') n 3 proj 0.33 with death 0 deaths 0  sec 139
+('log-24460440', 11130, 20, 5, 'given', 'b') n 2 proj 0.25 with death 0 deaths 0  sec 70
+('log-24460440', 11130, 20, 11, 'spare', 'f') n 4 proj 0.04 with death 0 deaths 0  sec 105
+('log-24460440', 11190, 20, 10, 'given', 'f') n 2 proj 0.17 with death 0 deaths 0  sec 120
+('log-24460440', 11240, 20, 11, 'given', 'f') n 3 proj 0.15 with death 1 deaths 2  sec 150
+('log-24460440', 11290, 20, 8, 'given', 'f') n 3 proj 0.36 with death 1 deaths 2  sec 191
+('log-24460440', 11340, 20, 5, 'given', 'f') n 3 proj 0.17 with death 0 deaths 0  sec 106
+('log-24953478', 9010, 20, 15, 'given', 'f') n 11 proj 0.15 with death 0 deaths 0  sec 73
+('log-24953478', 9010, 21, 15, 'given', 'f') n 6 proj 0.19 with death 0 deaths 0  sec 93
+('log-24953478', 9070, 20, 11, 'given', 'b') n 11 proj 0.35 with death 0 deaths 0  sec 93
+('log-24953478', 9070, 21, 11, 'given', 'b') n 5 proj 0.41 with death 0 deaths 0  sec 110
+('log-24953478', 9120, 20, 17, 'given', 'f') n 12 proj 0.29 with death 0 deaths 0  sec 117
+('log-24953478', 9120, 21, 17, 'given', 'f') n 5 proj 0.54 with death 0 deaths 0  sec 113
+('log-24953478', 9180, 20, 19, 'given', 'b') n 7 proj 0.34 with death 0 deaths 0  sec 138
+('log-24953478', 9180, 20, 19, 'given', 'f') n 2 proj 0.33 with death 0 deaths 0  sec 128
+('log-24953478', 9180, 21, 19, 'given', 'b') n 3 proj 0.46 with death 0 deaths 0  sec 150
+('log-24953478', 9250, 20, 8, 'given', 'b') n 3 proj 0.10 with death 0 deaths 0  sec 123
+('log-24953478', 9250, 20, 8, 'given', 'f') n 6 proj 0.04 with death 1 deaths 1  sec 56
+('log-24953478', 9280, 20, 7, 'spare', 'f') n 2 proj 0.21 with death 0 deaths 0  sec 102
+('log-24953478', 9280, 20, 8, 'given', 'b') n 4 proj 0.27 with death 0 deaths 0  sec 117
+('log-24953478', 9330, 20, 5, 'given', 'f') n 7 proj 0.14 with death 0 deaths 0  sec 63
+('log-24953478', 9330, 21, 5, 'given', 'f') n 4 proj 0.13 with death 1 deaths 1  sec 67
+('log-24953478', 9350, 20, 10, 'given', 'b') n 7 proj 0.04 with death 4 deaths 9  sec 117
+('log-24953478', 9350, 21, 10, 'given', 'b') n 4 proj 0.07 with death 0 deaths 0  sec 125

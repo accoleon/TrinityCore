@@ -1,0 +1,25 @@
+blood seconds without a blow: log 44 ours 87; one creature: log 89 ours 160; seven and more: log 174 ours 148
+log-23320902 seconds without a blow: log 66 ours 71; one creature: log 160 ours 161; seven and more: log 231 ours 197
+log-24460440 seconds without a blow: log 85 ours 110; one creature: log 145 ours 165; seven and more: log 203 ours 122
+log-24953478 seconds without a blow: log 73 ours 57; one creature: log 157 ours 158; seven and more: log 257 ours 256
+route          spec                  log M ours M |    mix   rate (of it idle)
+log-23320902   Rogue-Subtlety          366    238 |     36     92 (   26)
+log-24953478   Rogue-Subtlety          396    346 |     -5     55 (   22)
+log-24460440   Warlock-Demonology      216    122 |     46     48 (   -1)
+blood          Warrior-Arms            310    202 |     61     47 (   15)
+log-23320902   Mage-Arcane             269    197 |     26     46 (  -16)
+log-23320902   Warrior-Arms            248    184 |     22     41 (   19)
+blood          DeathKnight-Blood       210    140 |     47     23 (    0)
+log-24460440   Rogue-Subtlety          299    202 |     80     18 (   -5)
+log-24953478   Warrior-Arms            242    240 |     -5      7 (   -1)
+blood          Rogue-Subtlety          328    250 |     71      6 (  -18)
+log-23320902   Druid-Guardian          137    121 |     11      5 (    0)
+log-24953478   Shaman-Enhancement      283    288 |     -6      1 (  -24)
+log-23320902   Priest-Holy              16     15 |      2     -1 (   -3)
+log-24460440   Mage-Arcane             209    170 |     44     -5 (   -9)
+log-24953478   Paladin-Holy             55     61 |     -1     -6 (    3)
+log-24460440   Monk-Brewmaster          97     86 |     19     -8 (   -0)
+blood          Shaman-Elemental        307    237 |     80    -11 (  -17)
+log-24953478   Druid-Guardian          139    152 |     -3    -11 (    0)
+log-24460440   Paladin-Holy             24     32 |      4    -12 (   -1)
+blood          Paladin-Holy             66     61 |     19    -14 (   -6)

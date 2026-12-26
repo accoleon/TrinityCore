@@ -1,0 +1,60 @@
+
+## blood rh.sqlite keys 8
+damage M: log 1220 ours 891
+  0-0   sec log   44 ours    87 | M/s log  0.00 ours  0.00 | DeathKnig 0.00/0.00 Paladin-H 0.00/0.00 Rogue-Sub 0.00/0.00 Shaman-El 0.00/0.00 Warrior-A 0.00/0.00
+  1-1   sec log   89 ours   160 | M/s log  0.72 ours  0.67 | DeathKnig 0.08/0.10 Paladin-H 0.04/0.03 Rogue-Sub 0.19/0.22 Shaman-El 0.17/0.18 Warrior-A 0.18/0.20
+  2-3   sec log   90 ours    73 | M/s log  1.04 ours  0.79 | DeathKnig 0.13/0.17 Paladin-H 0.07/0.05 Rogue-Sub 0.18/0.26 Shaman-El 0.19/0.18 Warrior-A 0.22/0.38
+  4-6   sec log  223 ours   151 | M/s log  1.49 ours  1.41 | DeathKnig 0.25/0.29 Paladin-H 0.09/0.06 Rogue-Sub 0.38/0.34 Shaman-El 0.40/0.39 Warrior-A 0.30/0.41
+  7-10  sec log   62 ours   101 | M/s log  2.92 ours  2.49 | DeathKnig 0.37/0.53 Paladin-H 0.16/0.14 Rogue-Sub 0.74/0.85 Shaman-El 0.64/0.62 Warrior-A 0.57/0.78
+ 11-99  sec log  112 ours    47 | M/s log  4.91 ours  5.53 | DeathKnig 0.92/0.79 Paladin-H 0.42/0.33 Rogue-Sub 1.57/1.40 Shaman-El 1.50/1.34 Warrior-A 1.12/1.07
+our rates over the log seconds: 1220 M; log rates over our seconds: 942 M
+
+## blood rm.sqlite keys 2
+damage M: log 1220 ours 847
+  0-0   sec log   44 ours    50 | M/s log  0.00 ours  0.00 | DeathKnig 0.00/0.00 Paladin-H 0.00/0.00 Rogue-Sub 0.00/0.00 Shaman-El 0.00/0.00 Warrior-A 0.00/0.00
+  1-1   sec log   89 ours   152 | M/s log  0.72 ours  0.66 | DeathKnig 0.08/0.10 Paladin-H 0.05/0.03 Rogue-Sub 0.19/0.22 Shaman-El 0.16/0.18 Warrior-A 0.19/0.20
+  2-3   sec log   90 ours   114 | M/s log  1.04 ours  0.82 | DeathKnig 0.12/0.17 Paladin-H 0.07/0.05 Rogue-Sub 0.18/0.26 Shaman-El 0.23/0.18 Warrior-A 0.22/0.38
+  4-6   sec log  223 ours   139 | M/s log  1.49 ours  1.17 | DeathKnig 0.20/0.29 Paladin-H 0.09/0.06 Rogue-Sub 0.29/0.34 Shaman-El 0.31/0.39 Warrior-A 0.28/0.41
+  7-10  sec log   62 ours   107 | M/s log  2.92 ours  2.33 | DeathKnig 0.37/0.53 Paladin-H 0.15/0.14 Rogue-Sub 0.68/0.85 Shaman-El 0.57/0.62 Warrior-A 0.57/0.78
+ 11-99  sec log  112 ours    58 | M/s log  4.91 ours  4.16 | DeathKnig 0.76/0.79 Paladin-H 0.38/0.33 Rogue-Sub 1.12/1.40 Shaman-El 1.01/1.34 Warrior-A 0.88/1.07
+our rates over the log seconds: 1004 M; log rates over our seconds: 1031 M
+
+## blood qt.sqlite keys 8
+damage M: log 1220 ours 837
+  0-0   sec log   44 ours    83 | M/s log  0.00 ours  0.00 | DeathKnig 0.00/0.00 Paladin-H 0.00/0.00 Rogue-Sub 0.00/0.00 Shaman-El 0.00/0.00 Warrior-A 0.00/0.00
+  1-1   sec log   89 ours   144 | M/s log  0.72 ours  0.67 | DeathKnig 0.08/0.10 Paladin-H 0.04/0.03 Rogue-Sub 0.19/0.22 Shaman-El 0.17/0.18 Warrior-A 0.20/0.20
+  2-3   sec log   90 ours    98 | M/s log  1.04 ours  0.87 | DeathKnig 0.14/0.17 Paladin-H 0.06/0.05 Rogue-Sub 0.20/0.26 Shaman-El 0.21/0.18 Warrior-A 0.26/0.38
+  4-6   sec log  223 ours   168 | M/s log  1.49 ours  1.26 | DeathKnig 0.20/0.29 Paladin-H 0.08/0.06 Rogue-Sub 0.35/0.34 Shaman-El 0.31/0.39 Warrior-A 0.32/0.41
+  7-10  sec log   62 ours    81 | M/s log  2.92 ours  2.63 | DeathKnig 0.42/0.53 Paladin-H 0.19/0.14 Rogue-Sub 0.74/0.85 Shaman-El 0.69/0.62 Warrior-A 0.59/0.78
+ 11-99  sec log  112 ours    46 | M/s log  4.91 ours  4.99 | DeathKnig 0.85/0.79 Paladin-H 0.40/0.33 Rogue-Sub 1.45/1.40 Shaman-El 1.33/1.34 Warrior-A 0.97/1.07
+our rates over the log seconds: 1142 M; log rates over our seconds: 918 M
+
+## log-23320902 rm.sqlite keys 3
+damage M: log 1037 ours 755
+  0-0   sec log   66 ours    71 | M/s log  0.00 ours  0.00 | Druid-Gua 0.00/0.00 Mage-Arca 0.00/0.00 Priest-Ho 0.00/0.00 Rogue-Sub 0.00/0.00 Warrior-A 0.00/0.00
+  1-1   sec log  160 ours   161 | M/s log  0.59 ours  0.55 | Druid-Gua 0.06/0.08 Mage-Arca 0.13/0.15 Priest-Ho 0.02/0.02 Rogue-Sub 0.17/0.17 Warrior-A 0.18/0.18
+  2-3   sec log   98 ours   143 | M/s log  0.61 ours  0.69 | Druid-Gua 0.09/0.10 Mage-Arca 0.18/0.16 Priest-Ho 0.03/0.01 Rogue-Sub 0.20/0.17 Warrior-A 0.18/0.17
+  4-6   sec log   65 ours    47 | M/s log  1.17 ours  0.59 | Druid-Gua 0.10/0.14 Mage-Arca 0.17/0.26 Priest-Ho 0.02/0.01 Rogue-Sub 0.16/0.44 Warrior-A 0.12/0.31
+  7-10  sec log  121 ours    95 | M/s log  2.70 ours  1.89 | Druid-Gua 0.32/0.33 Mage-Arca 0.59/0.78 Priest-Ho 0.03/0.07 Rogue-Sub 0.54/0.86 Warrior-A 0.41/0.66
+ 11-99  sec log  110 ours   102 | M/s log  4.36 ours  3.55 | Druid-Gua 0.62/0.59 Mage-Arca 0.84/1.08 Priest-Ho 0.05/0.04 Rogue-Sub 1.20/1.72 Warrior-A 0.84/0.94
+our rates over the log seconds: 812 M; log rates over our seconds: 939 M
+
+## log-24460440 rm.sqlite keys 3
+damage M: log 846 ours 612
+  0-0   sec log   85 ours   110 | M/s log  0.00 ours  0.00 | Mage-Arca 0.00/0.00 Monk-Brew 0.00/0.00 Paladin-H 0.00/0.00 Rogue-Sub 0.00/0.00 Warlock-D 0.00/0.00
+  1-1   sec log  145 ours   165 | M/s log  0.58 ours  0.56 | Mage-Arca 0.16/0.16 Monk-Brew 0.07/0.07 Paladin-H 0.04/0.03 Rogue-Sub 0.18/0.15 Warlock-D 0.11/0.17
+  2-3   sec log   55 ours    74 | M/s log  0.39 ours  0.53 | Mage-Arca 0.14/0.09 Monk-Brew 0.09/0.07 Paladin-H 0.03/0.02 Rogue-Sub 0.14/0.05 Warlock-D 0.12/0.15
+  4-6   sec log  132 ours   150 | M/s log  1.27 ours  1.13 | Mage-Arca 0.32/0.36 Monk-Brew 0.18/0.17 Paladin-H 0.06/0.03 Rogue-Sub 0.35/0.39 Warlock-D 0.22/0.33
+  7-10  sec log   67 ours    47 | M/s log  2.13 ours  1.55 | Mage-Arca 0.35/0.47 Monk-Brew 0.21/0.21 Paladin-H 0.09/0.09 Rogue-Sub 0.71/0.95 Warlock-D 0.20/0.40
+ 11-99  sec log  136 ours    75 | M/s log  3.16 ours  3.16 | Mage-Arca 0.91/0.75 Monk-Brew 0.40/0.34 Paladin-H 0.12/0.07 Rogue-Sub 1.01/1.17 Warlock-D 0.70/0.83
+our rates over the log seconds: 793 M; log rates over our seconds: 652 M
+
+## log-24953478 rm.sqlite keys 2
+damage M: log 1115 ours 1089
+  0-0   sec log   73 ours    57 | M/s log  0.00 ours  0.00 | Druid-Gua 0.00/0.00 Paladin-H 0.00/0.00 Rogue-Sub 0.00/0.00 Shaman-En 0.00/0.00 Warrior-A 0.00/0.00
+  1-1   sec log  157 ours   158 | M/s log  0.63 ours  0.63 | Druid-Gua 0.08/0.08 Paladin-H 0.04/0.04 Rogue-Sub 0.18/0.19 Shaman-En 0.16/0.17 Warrior-A 0.16/0.16
+  2-3   sec log   66 ours    80 | M/s log  1.10 ours  1.01 | Druid-Gua 0.12/0.14 Paladin-H 0.06/0.05 Rogue-Sub 0.28/0.26 Shaman-En 0.29/0.35 Warrior-A 0.26/0.30
+  4-6   sec log   67 ours    68 | M/s log  1.18 ours  0.64 | Druid-Gua 0.16/0.18 Paladin-H 0.02/0.05 Rogue-Sub 0.13/0.31 Shaman-En 0.14/0.33 Warrior-A 0.19/0.31
+  7-10  sec log   78 ours    75 | M/s log  2.35 ours  2.33 | Druid-Gua 0.32/0.27 Paladin-H 0.11/0.10 Rogue-Sub 0.74/0.91 Shaman-En 0.54/0.54 Warrior-A 0.62/0.53
+ 11-99  sec log  179 ours   182 | M/s log  3.80 ours  3.81 | Druid-Gua 0.53/0.47 Paladin-H 0.23/0.19 Rogue-Sub 1.27/1.43 Shaman-En 1.04/0.95 Warrior-A 0.75/0.76
+our rates over the log seconds: 1071 M; log rates over our seconds: 1136 M

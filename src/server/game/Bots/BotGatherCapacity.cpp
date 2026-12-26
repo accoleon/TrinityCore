@@ -1239,6 +1239,7 @@ BotGatherCapacity::Spare BotGatherCapacity::SpareOf(Player const* tank, BotDunge
             return out;
         way = it->second;
     }
+    way.Pace = BotGatherSpare::PaceAt(way.Pace, run.PullRoute.KeyLevel);
     uint64 forces = 0, needed = 0;
     if (!scenario->GetProgressBar(forces, needed) || !needed)
         return out;
@@ -1246,10 +1247,10 @@ BotGatherCapacity::Spare BotGatherCapacity::SpareOf(Player const* tank, BotDunge
     for (uint32 id = 0; id < script->GetEncounterCount(); ++id)
         bosses += script->GetBossState(id) == DONE ? 1 : 0;
     uint32 const enough = uint32(std::min(forces, needed));
-    double const elapsedSec = challenge->GetElapsedMs() / 1000.0, logSec = BotGatherSpare::LogSec(way, enough, bosses);
+    double const elapsedSec = challenge->GetElapsedMs() / 1000.0, logSec = BotGatherSpare::AtSec(way, enough, bosses);
     double const playedSec = elapsedSec - challenge->GetPenaltyMs() / 1000.0;
     out.Known = true;
-    out.LeftSec = BotGatherSpare::LeftSec(way, enough, bosses);
+    out.LeftSec = way.Places.back().Sec - logSec;
     out.Pace = BotGatherSpare::PaceOf(way, playedSec, logSec);
     out.Sec = BotGatherSpare::SpareSec(challenge->GetTimeLimitMs() / 1000.0, elapsedSec, out.LeftSec, out.Pace);
     out.RouteLeft = way.Places.back().Sec > 0.0 ? out.LeftSec / way.Places.back().Sec : 0.0;
