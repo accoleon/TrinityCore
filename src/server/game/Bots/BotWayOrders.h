@@ -61,6 +61,10 @@ public:
     static std::vector<BotPlacePlan::Sleeper> SleepersOf(Player* bot);
     /// The creature nobody has pulled that \a bot's walk to (\a x, \a y, \a z) would wake, null for none and outside a keystone run.
     static Creature* WalkMeets(Player* bot, float x, float y, float z);
+    /// As `WalkMeets`, of the creatures that stand alone, each at the nearer berth the lane allows where the wider one has no way.
+    static Creature* StandingMeets(Player* bot, float x, float y, float z);
+    /// Whether the lane keeps \a member of \a run standing before a creature that stands: it found no way round it.
+    static bool HeldByStanding(BotDungeonMgr::Run const& run, ObjectGuid member);
     /// \a way: the walk of \a summon after its owner. One that would wake a creature nobody has pulled is replaced by a walk along the tank's own;
     /// false when that would wake one too: the summon stands. True with \a way as it is for any other creature than a bot's summon in a keystone run.
     static bool LeadsSummon(Unit* summon, Unit* owner, Movement::PointsArray& way);

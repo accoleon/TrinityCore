@@ -31,17 +31,21 @@
 #include "BotRaidBuffs.h"
 #include "BotRecoveryRules.h"
 #include "BotRotationMgr.h"
+#include "BotWayOrders.h"
 #include "Group.h"
 #include "GroupMgr.h"
 #include "InstanceScript.h"
 #include "MotionMaster.h"
 #include "ObjectAccessor.h"
+#include "Spell.h"
 #include "SpellHistory.h"
+#include "SpellInfo.h"
 #include "SpellMgr.h"
 #include "WaypointManager.h"
 #include <algorithm>
 #include <cmath>
 #include <set>
+#include <tuple>
 
 namespace
 {
@@ -75,6 +79,10 @@ namespace
     constexpr uint32 RUN_BACK_STUCK_MS = 20000;
     // A running walk is re-issued this often (a point move that ended short of its target).
     constexpr uint32 WALK_REISSUE_MS = 6000;
+    // A member that stands before creatures nobody has pulled tests its walk again this often.
+    constexpr uint32 SHUT_TEST_MS = 1000;
+    // The reach of the creatures nobody has pulled is read again this often while a member is down.
+    constexpr uint32 STANDING_READ_MS = 2000;
     // The regroup holds a member within this of the point.
     constexpr float REGROUP_HOLD_YD = 4.0f;
     // A recovery that has not resumed after this ends as if it had (the party is not held for good).
@@ -169,6 +177,20 @@ namespace
         if (!at || route.empty())
             return 0;
         return BotRecoveryRules::NearestIndex(route, at->Location.GetPositionX(), at->Location.GetPositionY(), at->Location.GetPositionZ());
+    }
+
+    /// Reads the creatures that stand unpulled on \a corpse's map into \a rec with the berth the way lane gives them, a patrol left out: it walks on.
+    void ReadStanding(Run::RecoveryState& rec, Player* corpse, uint32 now)
+    {
+        if (rec.StandingMs && getMSTimeDiff(rec.StandingMs, now) < STANDING_READ_MS)
+            return;
+        rec.StandingMs = now ? now : 1;
+        rec.Standing.clear();
+        for (auto const& [spawnId, creature] : corpse->GetMap()->GetCreatureBySpawnIdStore())
+            if (creature && creature->IsAlive() && !creature->IsInCombat() && !creature->IsInEvadeMode() && !creature->IsCritter() && !creature->IsCivilian()
+                && creature->HasReactState(REACT_AGGRESSIVE) && creature->IsHostileTo(corpse) && !BotDungeonDetail::PatrolPathOf(creature))
+                rec.Standing.push_back({ { creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ() }, BotDungeonDetail::AggroRadius(creature, corpse)
+                    + BotWayRules::MARGIN_YD + BotCorridorRules::UNPLANNED_MARGIN_YD });
     }
 
     /// Whether a nav link joins the route's points \a near and \a far.
@@ -451,7 +473,10 @@ bool BotRecoveryOrders::PlanRun(BotInstanceController& controller, InstanceMap* 
     if (partyInCombat)
         rec.CombatEndMs = 0;
     else if (!rec.CombatEndMs)
+    {
         rec.CombatEndMs = now ? now : 1;
+        rec.AtTank = false;
+    }
 
     // A wipe re-forms a stretch of route before the wiped pull, set once when the latch closes on it.
     if (run.Wipe && !rec.Wipe)
@@ -521,8 +546,44 @@ bool BotRecoveryOrders::PlanRun(BotInstanceController& controller, InstanceMap* 
     // fights there), and once the fight is over the carrier raises the dead there. With no corpse seen (a member raised in
     // the fight) the party re-forms on its tank.
     for (Player* const corpse : dead)
-        if (!rec.DeathAt.count(corpse->GetGUID()))
+        if (!rec.DeathAt.count(corpse->GetGUID()) || !rec.DeadNow.count(corpse->GetGUID()))
             rec.DeathAt[corpse->GetGUID()] = { corpse->GetPositionX(), corpse->GetPositionY(), corpse->GetPositionZ() };
+    // The point goes with the dead: a corpse raised or released gives it to the next one, and a member that died once more lies elsewhere.
+    auto const movePoint = [&](Player* anchor, char const* why, std::array<float, 3> const& at)
+    {
+        std::tie(rec.X, rec.Y, rec.Z) = std::tie(at[0], at[1], at[2]);
+        rec.HasPoint = true;
+        rec.RouteGoal = uint32(BotRecoveryRules::NearestIndex(rec.Route, rec.X, rec.Y, rec.Z));
+        for (Player* const member : living)
+            if (Order* const order = OpenOf(board, member->GetGUID()); order && (order->Recovery.Step == RecoveryStep::RunBack || order->Recovery.Step == RecoveryStep::Regroup))
+            {
+                order->Recovery.X = rec.X;
+                order->Recovery.Y = rec.Y;
+                order->Recovery.Z = rec.Z;
+                order->Recovery.RouteGoal = rec.RouteGoal;
+                order->Recovery.BestMs = 0;
+            }
+        RecoveryRow("point", anchor, run).Str("why", why).Str("anchor", anchor->GetName()).Real("x", rec.X).Real("y", rec.Y).Real("z", rec.Z)
+            .UInt("route_goal", rec.RouteGoal).UInt("route_points", uint32(rec.Route.size())).Emit();
+    };
+    if (!dead.empty() && !living.empty() && !rec.Wipe)
+    {
+        Player const* const from = tank && tank->IsAlive() ? tank : living.front();
+        std::vector<float> yards;
+        std::size_t at = dead.size();
+        for (std::size_t i = 0; i < dead.size(); ++i)
+        {
+            yards.push_back(from->GetExactDist(dead[i]));
+            if (rec.HasPoint && dead[i]->GetGUID() == rec.PointOf && rec.DeadNow.count(rec.PointOf))
+                at = i;
+        }
+        if (at == dead.size())
+        {
+            Player* const corpse = dead[BotRecoveryRules::CorpseToRaise(yards, at)];
+            rec.PointOf = corpse->GetGUID();
+            movePoint(corpse, "corpse", rec.DeathAt[rec.PointOf]);
+        }
+    }
     if (!rec.HasPoint && !living.empty() && (!partyInCombat || !rec.DeathAt.empty()))
     {
         Player* anchor = nullptr;
@@ -550,28 +611,15 @@ bool BotRecoveryOrders::PlanRun(BotInstanceController& controller, InstanceMap* 
             .UInt("route_points", uint32(rec.Route.size())).Emit();
     }
 
-    // Nobody is down any more and the fight is over: the party re-forms where its tank stands, and who still runs back comes there. The place
+    // Nobody is down any more: the party re-forms where its tank stands once the fight is over, and who still runs back comes there, in the fight too. The place
     // of the death may lie beside a pack that waits, and the party has gone on from it.
     if (!dead.empty())
         rec.AtTank = false;
-    else if (rec.HasPoint && !rec.Wipe && !rec.AtTank && !partyInCombat && tank && tank->IsAlive() && !rec.Released.count(tank->GetGUID()))
+    else if (rec.HasPoint && !rec.Wipe && tank && tank->IsAlive() && !rec.Released.count(tank->GetGUID())
+        && BotRecoveryRules::PointsAtTank(rec.AtTank, partyInCombat, !rec.Released.empty(), tank->GetExactDist(rec.X, rec.Y, rec.Z)))
     {
         rec.AtTank = true;
-        rec.X = tank->GetPositionX();
-        rec.Y = tank->GetPositionY();
-        rec.Z = tank->GetPositionZ();
-        rec.RouteGoal = uint32(BotRecoveryRules::NearestIndex(rec.Route, rec.X, rec.Y, rec.Z));
-        for (Player* const member : living)
-            if (Order* const order = OpenOf(board, member->GetGUID()); order && (order->Recovery.Step == RecoveryStep::RunBack || order->Recovery.Step == RecoveryStep::Regroup))
-            {
-                order->Recovery.X = rec.X;
-                order->Recovery.Y = rec.Y;
-                order->Recovery.Z = rec.Z;
-                order->Recovery.RouteGoal = rec.RouteGoal;
-                order->Recovery.BestMs = 0;
-            }
-        RecoveryRow("point", tank, run).Str("why", "tank").Str("anchor", tank->GetName()).Real("x", rec.X).Real("y", rec.Y).Real("z", rec.Z)
-            .UInt("route_goal", rec.RouteGoal).UInt("route_points", uint32(rec.Route.size())).Emit();
+        movePoint(tank, "tank", { tank->GetPositionX(), tank->GetPositionY(), tank->GetPositionZ() });
     }
 
     // The dead: each corpse's call.
@@ -623,22 +671,31 @@ bool BotRecoveryOrders::PlanRun(BotInstanceController& controller, InstanceMap* 
         view.OutOfCombatMs = rec.CombatEndMs ? getMSTimeDiff(rec.CombatEndMs, now) : 0;
         Player* carrier = nullptr;
         for (Player* const member : living)
-            if (sBotRotationMgr->ResurrectSpellOf(member) && member->GetExactDist2d(corpse) <= reach)
-            {
+            if (sBotRotationMgr->ResurrectSpellOf(member) && member->GetExactDist2d(corpse) <= reach
+                && (!carrier || member->GetExactDist2d(corpse) < carrier->GetExactDist2d(corpse)))
                 carrier = member;
-                break;
-            }
         view.Carrier = carrier != nullptr;
+        view.CarrierYd = carrier ? carrier->GetExactDist2d(corpse) : 0.0f;
         if (keystone && partyInCombat)
             if (float const yards = BotRecoveryRules::RouteYards(rec.Route, ReleaseIndex(run, corpse),
                 BotRecoveryRules::NearestIndex(rec.Route, corpse->GetPositionX(), corpse->GetPositionY(), corpse->GetPositionZ()), RUN_BACK_HOP_YD); yards >= 0.0f)
                 view.RunBackSec = BotPaceOrders::WayBackSec(run, corpse, ReleaseIndex(run, corpse),
                     BotRecoveryRules::NearestIndex(rec.Route, corpse->GetPositionX(), corpse->GetPositionY(), corpse->GetPositionZ()), yards);
+        if (view.RunBackSec >= 0.0f)
+        {
+            ReadStanding(rec, corpse, now);
+            view.WayShut = BotRecoveryRules::RouteShut(rec.Route, ReleaseIndex(run, corpse),
+                BotRecoveryRules::NearestIndex(rec.Route, corpse->GetPositionX(), corpse->GetPositionY(), corpse->GetPositionZ()), rec.Standing, WIPE_CLEAR_FLOOR_YD);
+        }
         // The battle resurrection plan's answer for this corpse (`BotBattleResRules::CallOf`), which needs its way back.
         BotBattleResPlan::State& raise = controller.BattleResLane().Own();
-        raise.RunBackSec[corpse->GetGUID()] = view.RunBackSec;
+        raise.RunBackSec[corpse->GetGUID()] = view.WayShut ? -1.0f : view.RunBackSec;
         view.RaiserComes = std::any_of(raise.Approaches.begin(), raise.Approaches.end(), [corpse](auto const& entry)
             { return entry.second.Walks && entry.second.Target == corpse->GetGUID(); });
+        for (Player* const member : living)
+            if (Spell const* const spell = member->GetCurrentSpell(CURRENT_GENERIC_SPELL))
+                view.RaiserComes |= spell->m_targets.GetUnitTargetGUID() == corpse->GetGUID()
+                    && (spell->GetSpellInfo()->HasEffect(SPELL_EFFECT_RESURRECT) || spell->GetSpellInfo()->HasEffect(SPELL_EFFECT_RESURRECT_WITH_AURA));
         for (Order const& cast : std::as_const(board).Of(OrderKind::BattleRes))
             view.RaiserComes |= BotOrder::IsOpen(cast.State) && cast.Target == corpse->GetGUID();
         if (auto const answer = raise.Calls.find(corpse->GetGUID()); answer != raise.Calls.end())
@@ -660,7 +717,7 @@ bool BotRecoveryOrders::PlanRun(BotInstanceController& controller, InstanceMap* 
                 .Bool("all_dead", view.AllDead).Bool("encounter", encounter).Bool("keystone", keystone).UInt("charges", charges)
                 .Bool("battle_res_ready", battleResReady).Str("carrier", carrier ? carrier->GetName() : std::string())
                 .Bool("charge_kept", view.ChargeKept).Bool("raiser_comes", view.RaiserComes).Bool("party_in_combat", partyInCombat).UInt("dead_ms", view.DeadMs).UInt("out_of_combat_ms", view.OutOfCombatMs)
-                .Real("run_back_s", view.RunBackSec).UInt("revival_threat", threat ? threat->GetEntry() : 0).Real("revival_threat_yd", threat ? threatYd : -1.0f)
+                .Real("run_back_s", view.RunBackSec).Bool("way_shut", view.WayShut).Real("carrier_yd", carrier ? view.CarrierYd : -1.0f).UInt("revival_threat", threat ? threat->GetEntry() : 0).Real("revival_threat_yd", threat ? threatYd : -1.0f)
                 .UInt("last_death_ms", view.LastDeathMs)
                 .UInt("order_id", order.Id).Emit();
         }
@@ -701,8 +758,13 @@ bool BotRecoveryOrders::PlanRun(BotInstanceController& controller, InstanceMap* 
     rec.Holds.clear();
     std::vector<Player*> stopped;
     for (Player* const member : living)
-        if (rec.Released.count(member->GetGUID()) && Fights(member, run))
-            stopped.push_back(member);
+        if (rec.Released.count(member->GetGUID()))
+        {
+            Order const* const own = OpenOf(board, member->GetGUID());
+            bool const stands = own && own->Recovery.Step == RecoveryStep::RunBack && own->Recovery.ShutMs;
+            if (Fights(member, run) || (stands && BotRecoveryRules::NeedsEscort(getMSTimeDiff(own->Recovery.ShutMs, now), partyInCombat)))
+                stopped.push_back(member);
+        }
     bool const tankGoes = tank && tank->IsAlive() && (!rec.Released.count(tank->GetGUID()) || Fights(tank, run));
     if (rec.HasPoint)
     {
@@ -749,7 +811,8 @@ bool BotRecoveryOrders::PlanRun(BotInstanceController& controller, InstanceMap* 
                 {
                     order.Recovery.RouteAt = uint32(BotRecoveryRules::NearestIndex(rec.Route, member->GetPositionX(),
                         member->GetPositionY(), member->GetPositionZ()));
-                    order.Recovery.Detail = Trinity::StringFormat("{:.0f} yd to {}, who fights on the way back", join.FighterYd, fighter->GetName());
+                    order.Recovery.Detail = Trinity::StringFormat("{:.0f} yd to {}, who is stopped on the way back", join.FighterYd, fighter->GetName());
+                    RecoveryRow("join", member, run).Str("to", fighter->GetName()).Real("yd", join.FighterYd).Bool("fights", Fights(fighter, run)).Emit();
                 }
                 order.Recovery.X = fighter->GetPositionX();
                 order.Recovery.Y = fighter->GetPositionY();
@@ -759,7 +822,11 @@ bool BotRecoveryOrders::PlanRun(BotInstanceController& controller, InstanceMap* 
                 continue;
             }
             if (join.Joins)
+            {
                 board.SetState(*open, OrderState::Landed, Reason::None, now);
+                // The party re-forms here, where the stopped member is, not at the place it came from.
+                rec.AtTank = false;
+            }
             if (!partyInCombat)
             {
                 Give(board, member, run, RecoveryStep::Regroup, now);
@@ -1057,6 +1124,51 @@ bool BotRecoveryOrders::Execute(BotInstanceController& controller, Player* bot, 
             {
                 f.BestYd = yd;
                 f.BestMs = now ? now : 1;
+            }
+        }
+        // No way round the creatures that stand ahead: the member waits for its party there. Neither the next waypoint nor a place on the route
+        // beyond them is an answer to that.
+        if (!joins)
+        {
+            bool const laneHolds = BotWayOrders::HeldByStanding(run, bot->GetGUID());
+            bool stands = BotRecoveryRules::StandsBefore(laneHolds, f.ShutMs != 0, true);
+            Creature const* before = nullptr;
+            if (stands && !laneHolds && getMSTimeDiff(f.ShutTestMs, now) >= SHUT_TEST_MS)
+            {
+                f.ShutTestMs = now;
+                before = BotWayOrders::StandingMeets(bot, gx, gy, gz);
+                stands = BotRecoveryRules::StandsBefore(false, true, before != nullptr);
+            }
+            if (stands)
+            {
+                if (!f.ShutMs)
+                {
+                    f.ShutMs = now ? now : 1;
+                    f.ShutTestMs = now;
+                    before = BotWayOrders::StandingMeets(bot, gx, gy, gz);
+                    RecoveryRow("shut", bot, run).UInt("order_id", order->Id).UInt("before", before ? before->GetEntry() : 0)
+                        .UInt("route_at", f.RouteAt).Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY()).Emit();
+                }
+                f.BestMs = now ? now : 1;
+                f.StillMs = 0;
+                f.WalkTarget = 0xFFFFFFFF;
+                if (!laneHolds && !movementOverridden)
+                {
+                    if (ai)
+                        ai->ClaimMove(MoveOwner::Run, "dungeon_run_back_shut", getMSTime() + 1000);
+                    if (bot->isMoving() && BotAI::MayMoveBot(bot, MoveOwner::Run, "dungeon_run_back_shut"))
+                    {
+                        bot->GetMotionMaster()->MoveIdle();
+                        bot->StopMoving();
+                    }
+                }
+                return finish(true);
+            }
+            if (f.ShutMs)
+            {
+                RecoveryRow("shut_end", bot, run).UInt("order_id", order->Id).Real("seconds", getMSTimeDiff(f.ShutMs, now) / 1000.0).Emit();
+                f.ShutMs = 0;
+                f.BestMs = 0;
             }
         }
         float const pointYd = bot->GetExactDist(f.X, f.Y, f.Z);

@@ -517,6 +517,8 @@ namespace BotOrder
         uint32 WipeHeldMs = 0;          // a wipe's run-back held where the member stood up (getMSTime(); 0: not held)
         bool WipeReleased = false;      // a wait there has ended: it runs back (`BotRecoveryRules::HoldRangeYd`)
         uint8 WipeWait = 0;             // what it waits for there (`BotRecoveryRules::RunBackWait`)
+        uint32 ShutMs = 0;              // the run-back stands before creatures nobody has pulled since then (0: it does not)
+        uint32 ShutTestMs = 0;          // and when its walk was last tested against them
         std::string Detail;
     };
 

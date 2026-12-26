@@ -698,3 +698,110 @@ TEST_CASE("Recovery rules: a corpse with a long way back waits for a carrier thr
     view.RunBackSec = 20.0f;
     CHECK(DecideDeath(view) == DeathCall::Release);
 }
+
+TEST_CASE("Recovery rules: a short way back past a standing creature is no reason to release", "[botrecovery]")
+{
+    DeathView view;
+    view.Keystone = true;
+    view.PartyInCombat = true;
+    view.Carrier = true;
+    view.RunBackSec = 20.0f;
+    view.DeadMs = 40000;
+    CHECK(DecideDeath(view) == DeathCall::Release);
+    view.WayShut = true;
+    CHECK(DecideDeath(view) == DeathCall::WaitRes);
+    view.DeadMs = 180000;
+    CHECK(DecideDeath(view) == DeathCall::Release);
+    // Nobody is left to raise it.
+    view.DeadMs = 40000;
+    view.Carrier = false;
+    CHECK(DecideDeath(view) == DeathCall::Release);
+}
+
+TEST_CASE("Recovery rules: after the fight a corpse waits as long as its carrier walks", "[botrecovery]")
+{
+    DeathView view;
+    view.Keystone = true;
+    view.Carrier = true;
+    view.CarrierYd = 125.0f;
+    view.DeadMs = 100000;
+    view.OutOfCombatMs = 44000;
+    CHECK(DecideDeath(view) == DeathCall::WaitRes);
+    view.OutOfCombatMs = 45000;
+    CHECK(DecideDeath(view) == DeathCall::Release);
+    view.CarrierYd = 0.0f;
+    view.OutOfCombatMs = 20000;
+    CHECK(DecideDeath(view) == DeathCall::Release);
+}
+
+TEST_CASE("Recovery rules: the party goes to the nearest corpse and stays with it while it lies there", "[botrecovery]")
+{
+    CHECK(CorpseToRaise({ 80.0f, 12.0f, 30.0f }, 3) == 1);
+    CHECK(CorpseToRaise({ 80.0f, 12.0f, 30.0f }, 0) == 0);
+    CHECK(CorpseToRaise({}, 0) == 0);
+}
+
+TEST_CASE("Recovery rules: a route is shut where a standing creature's reach covers it on the same floor", "[botrecovery]")
+{
+    std::vector<Point> const route{ { 0, 0, 0 }, { 6, 0, 0 }, { 12, 0, 0 }, { 18, 0, 0 }, { 24, 0, 0 } };
+    std::vector<Danger> const beside{ { { 12, 10, 0 }, 11.0f } };
+    CHECK(RouteShut(route, 0, 4, beside, 12.0f));
+    CHECK(RouteShut(route, 4, 0, beside, 12.0f));
+    CHECK_FALSE(RouteShut(route, 0, 1, beside, 12.0f));
+    CHECK_FALSE(RouteShut(route, 0, 4, { { { 12, 10, 0 }, 9.0f } }, 12.0f));
+    CHECK_FALSE(RouteShut(route, 0, 4, { { { 12, 0, 30 }, 11.0f } }, 12.0f));
+    CHECK_FALSE(RouteShut({}, 0, 0, beside, 12.0f));
+}
+
+TEST_CASE("Recovery rules: a member alone stands before creatures it cannot get round until its party comes", "[botrecovery]")
+{
+    CHECK(StandsBefore(true, false, false));
+    // The lane's bound has run out, the creatures still stand there.
+    CHECK(StandsBefore(false, true, true));
+    CHECK_FALSE(StandsBefore(false, true, false));
+    // A walk the lane leads round is no stand.
+    CHECK_FALSE(StandsBefore(false, false, true));
+    CHECK_FALSE(NeedsEscort(ESCORT_AFTER_MS - 1, false));
+    CHECK(NeedsEscort(ESCORT_AFTER_MS, false));
+    CHECK_FALSE(NeedsEscort(60000, true));
+}
+
+TEST_CASE("Recovery rules: a member that dies after the fight has the whole wait, and a cast under way is waited out", "[botrecovery]")
+{
+    DeathView view;
+    view.Keystone = true;
+    view.Carrier = true;
+    view.OutOfCombatMs = 60000;
+    view.DeadMs = 6000;
+    CHECK(DecideDeath(view) == DeathCall::WaitRes);
+    view.DeadMs = 20000;
+    CHECK(DecideDeath(view) == DeathCall::Release);
+    view.RaiserComes = true;
+    CHECK(DecideDeath(view) == DeathCall::WaitRes);
+    view.Carrier = false;
+    CHECK(DecideDeath(view) == DeathCall::Release);
+}
+
+TEST_CASE("Recovery rules: a member on its way back comes to its tank, not to where it died", "[botrecovery]")
+{
+    CHECK(PointsAtTank(false, true, true, 370.0f));
+    CHECK_FALSE(PointsAtTank(false, true, false, 5.0f));
+    CHECK(PointsAtTank(false, false, false, 5.0f));
+    // It stays while the tank is near it, and follows while somebody runs.
+    CHECK_FALSE(PointsAtTank(true, true, true, POINT_FOLLOWS_YD));
+    CHECK(PointsAtTank(true, true, true, POINT_FOLLOWS_YD + 1.0f));
+    CHECK_FALSE(PointsAtTank(true, false, false, 90.0f));
+}
+
+TEST_CASE("Recovery rules: a raise under way is waited out when a new fight begins, however short the way back", "[botrecovery]")
+{
+    DeathView view;
+    view.Keystone = true;
+    view.PartyInCombat = true;
+    view.Carrier = true;
+    view.RunBackSec = 25.0f;
+    view.DeadMs = 3000;
+    CHECK(DecideDeath(view) == DeathCall::Release);
+    view.RaiserComes = true;
+    CHECK(DecideDeath(view) == DeathCall::WaitRes);
+}

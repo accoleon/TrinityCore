@@ -1,0 +1,37 @@
+== pd
+720.5|Mogrunpd|revived|4252.0|-5284.0|{"how":"dungeon_entrance","dead_ms":14222,"offset_yd":0,"step":19,"deaths_at_step":1,"offset_tried":0,"offset_not_clear":0,"offset_no_floor":0,"offset_no_walk":0,"at_map":2825,"at_x":4252,"at_
+1055.2|Mogrunpd|died|4425.0|-5502.0|{"cause":"self","env_type":0,"killer_entry":0,"killer_guid":"","killer_name":"","killer_level":0,
+1057.2|Morvikpd|resurrect|4424.0|-5507.0|{"what":"raised","target":"Mogrunpd","spell":61999,"in_combat":true,"distance":1.4629931449890137,"map":2825,"order_id":1211}
+1057.2|Mogrunpd|resurrection_answer|4425.0|-5502.0|{"what":"accepted","resurrecter":"Morvikpd","resurrecter_guid":"Player-1-0000007E","battle_res":true}
+1057.3|Mogrunpd|revived|4424.0|-5507.0|{"how":"resurrected_by_player","dead_ms":2020,"offset_yd":0,"step":19,"deaths_at_step":0,"offset_tried":0,"offset_not_clear":0,"offset_no_floor":0,"offset_no_walk":0}
+1059.4|Mogrunpd|died|4425.0|-5502.0|{"cause":"self","env_type":0,"killer_entry":0,"killer_guid":"","killer_name":"","killer_level":0,
+1094.9|Mabredapd|resurrect|4421.0|-5509.0|{"what":"raised","target":"Mogrunpd","spell":7328,"in_combat":false,"distance":4.320443153381348,"map":2825,"order_id":0}
+1102.7|Mogrunpd|resurrection_answer|4425.0|-5502.0|{"what":"accepted","resurrecter":"Mabredapd","resurrecter_guid":"Player-1-0000007F","battle_res":false}
+1102.7|Mogrunpd|revived|4421.0|-5509.0|{"how":"resurrected_by_player","dead_ms":43222,"offset_yd":0,"step":19,"deaths_at_step":0,"offset_tried":0,"offset_not_clear":0,"offset_no_floor":0,"offset_no_walk":0}
+== pe
+950.7|Mogrunpe|died|4520.0|-5303.0|{"cause":"self","env_type":0,"killer_entry":0,"killer_guid":"","killer_name":"","killer_level":0,
+953.3|Morvikpe|resurrect|4520.0|-5300.0|{"what":"raised","target":"Mogrunpe","spell":61999,"in_combat":true,"distance":0,"map":2825,"order_id":1333}
+954.0|Mogrunpe|resurrection_answer|4520.0|-5303.0|{"what":"accepted","resurrecter":"Morvikpe","resurrecter_guid":"Player-1-00000088","battle_res":true}
+954.0|Mogrunpe|revived|4520.0|-5300.0|{"how":"resurrected_by_player","dead_ms":3282,"offset_yd":0,"step":27,"deaths_at_step":0,"offset_tried":0,"offset_not_clear":0,"offset_no_floor":0,"offset_no_walk":0}
+957.1|Mogrunpe|died|4530.0|-5294.0|{"cause":"self","env_type":0,"killer_entry":0,"killer_guid":"","killer_name":"","killer_level":0,
+960.0|Mabredape|resurrect|4521.0|-5298.0|{"what":"raised","target":"Mogrunpe","spell":391054,"in_combat":true,"distance":7.90505313873291,"map":2825,"order_id":1347}
+961.5|Mogrunpe|resurrection_answer|4530.0|-5294.0|{"what":"accepted","resurrecter":"Mabredape","resurrecter_guid":"Player-1-00000089","battle_res":true}
+961.5|Mogrunpe|revived|4521.0|-5298.0|{"how":"resurrected_by_player","dead_ms":4407,"offset_yd":0,"step":27,"deaths_at_step":0,"offset_tried":0,"offset_not_clear":0,"offset_no_floor":0,"offset_no_walk":0}
+== pf
+844.5|Mogrunpf|died|4458.0|-5469.0|{"cause":"self","env_type":0,"killer_entry":0,"killer_guid":"","killer_name":"","killer_level":0,
+846.3|Morvikpf|resurrect|4456.0|-5459.0|{"what":"raised","target":"Mogrunpf","spell":61999,"in_combat":true,"distance":7.275472640991211,"map":2825,"order_id":1115}
+846.3|Mogrunpf|resurrection_answer|4458.0|-5469.0|{"what":"accepted","resurrecter":"Morvikpf","resurrecter_guid":"Player-1-00000092","battle_res":true}
+846.3|Mogrunpf|revived|4456.0|-5459.0|{"how":"resurrected_by_player","dead_ms":1771,"offset_yd":0,"step":26,"deaths_at_step":0,"offset_tried":0,"offset_not_clear":0,"offset_no_floor":0,"offset_no_walk":0}
+848.9|Mogrunpf|died|4458.0|-5454.0|{"cause":"self","env_type":0,"killer_entry":0,"killer_guid":"","killer_name":"","killer_level":0,
+876.6|Mabredapf|resurrect|4458.0|-5454.0|{"what":"raised","target":"Mogrunpf","spell":7328,"in_combat":false,"distance":0,"map":2825,"order_id":0}
+884.1|Mogrunpf|resurrection_answer|4458.0|-5454.0|{"what":"accepted","resurrecter":"Mabredapf","resurrecter_guid":"Player-1-00000093","battle_res":false}
+884.1|Mogrunpf|revived|4458.0|-5454.0|{"how":"resurrected_by_player","dead_ms":35203,"offset_yd":0,"step":26,"deaths_at_step":0,"offset_tried":0,"offset_not_clear":0,"offset_no_floor":0,"offset_no_walk":0}
+== pg
+743.1|Mogrunpg|died|4500.0|-5529.0|{"cause":"self","env_type":0,"killer_entry":0,"killer_guid":"","killer_name":"","killer_level":0,
+751.5|Morvikpg|resurrect|4498.0|-5534.0|{"what":"raised","target":"Mogrunpg","spell":61999,"in_combat":true,"distance":2.011779308319092,"map":2825,"order_id":983}
+751.5|Mogrunpg|resurrection_answer|4500.0|-5529.0|{"what":"accepted","resurrecter":"Morvikpg","resurrecter_guid":"Player-1-0000009C","battle_res":true}
+751.6|Mogrunpg|revived|4498.0|-5534.0|{"how":"resurrected_by_player","dead_ms":8462,"offset_yd":0,"step":33,"deaths_at_step":0,"offset_tried":0,"offset_not_clear":0,"offset_no_floor":0,"offset_no_walk":0}
+753.3|Mogrunpg|died|4500.0|-5529.0|{"cause":"self","env_type":0,"killer_entry":0,"killer_guid":"","killer_name":"","killer_level":0,
+755.1|Mabredapg|resurrect|4491.0|-5530.0|{"what":"raised","target":"Mogrunpg","spell":391054,"in_combat":true,"distance":6.752808570861816,"map":2825,"order_id":993}
+756.7|Mogrunpg|resurrection_answer|4500.0|-5529.0|{"what":"accepted","resurrecter":"Mabredapg","resurrecter_guid":"Player-1-0000009D","battle_res":true}
+756.7|Mogrunpg|revived|4491.0|-5530.0|{"how":"resurrected_by_player","dead_ms":3387,"offset_yd":0,"step":33,"deaths_at_step":0,"offset_tried":0,"offset_not_clear":0,"offset_no_floor":0,"offset_no_walk":0}

@@ -1,0 +1,45 @@
+36.3|Menvarpz|kill|4129.0|-5126.0|{"hp_pct":100,"in_combat":true}
+36.3|Mireldapz|resurrect|4137.0|-5116.0|{"what":"known","known_spells":258,"out_of_combat":0,"battle_res":0}
+36.3|Menvarpz|died|4129.0|-5126.0|{"cause":"self","env_type":0,"killer_entry":0,"killer_guid":"","killer_name":"","killer_level":0,
+36.3|Mogrunpz|resurrect|4131.0|-5127.0|{"what":"known","known_spells":234,"out_of_combat":2008,"battle_res":0}
+36.3|Mabredapz|resurrect|4137.0|-5120.0|{"what":"known","known_spells":263,"out_of_combat":7328,"battle_res":391054}
+36.3|Morvikpz|resurrect|4129.0|-5120.0|{"what":"known","known_spells":252,"out_of_combat":0,"battle_res":61999}
+36.4|Mireldapz|start|4137.0|-5115.0|{"dead":1,"members":5,"in_combat":true,"route_points":38}
+36.4|Menvarpz|point|4129.0|-5126.0|{"why":"corpse","anchor":"Menvarpz","x":4129.39990234375,"y":-5125.89990234375,"z":101.23750305175781,"route_goal":37,"route_points":38}
+36.4|Menvarpz|call|4129.0|-5126.0|{"call":"wait_battle_res","wipe":false,"all_dead":false,"encounter":false,"keystone":true,"charges":1,"battle_res_ready":true,"carrier":"Mogrunpz","charge_kept":false,"raiser_comes":false,"party_in_combat":true,"dead_ms":0,"out_of_combat_ms":0,"run_back_s":33.226860
+38.7|Morvikpz|resurrect|4131.0|-5110.0|{"what":"raised","target":"Menvarpz","spell":61999,"in_combat":true,"distance":13.003482818603516,"map":2825,"order_id":59}
+38.7|Menvarpz|resurrection_answer|4129.0|-5126.0|{"what":"accepted","resurrecter":"Morvikpz","resurrecter_guid":"Player-1-00000060","battle_res":true}
+38.7|Menvarpz|revived|4131.0|-5110.0|{"how":"resurrected_by_player","dead_ms":2388,"offset_yd":0,"step":0,"deaths_at_step":0,"offset_tried":0,"offset_not_clear":0,"offset_no_floor":0,"offset_no_walk":0}
+39.0|Menvarpz|resurrect|4131.0|-5112.0|{"what":"known","known_spells":237,"out_of_combat":0,"battle_res":0}
+39.0|Mireldapz|resume|4131.0|-5120.0|{"seconds":2.533,"wipe":false,"in_fight":true,"run_backs":0}
+45.8|Menvarpz|kill|4133.0|-5115.0|{"hp_pct":86.42282104492188,"in_combat":true}
+45.8|Menvarpz|died|4133.0|-5115.0|{"cause":"self","env_type":0,"killer_entry":0,"killer_guid":"","killer_name":"","killer_level":0,
+46.0|Mireldapz|start|4132.0|-5115.0|{"dead":1,"members":5,"in_combat":true,"route_points":40}
+46.0|Menvarpz|point|4133.0|-5115.0|{"why":"corpse","anchor":"Menvarpz","x":4132.56103515625,"y":-5114.6513671875,"z":99.27766418457031,"route_goal":38,"route_points":40}
+46.0|Menvarpz|call|4133.0|-5115.0|{"call":"wait_res","wipe":false,"all_dead":false,"encounter":false,"keystone":true,"charges":0,"battle_res_ready":true,"carrier":"Mabredapz","charge_kept":false,"raiser_comes":false,"party_in_combat":true,"dead_ms":0,"out_of_combat_ms":0,"run_back_s":33.721797943115
+96.3|Mireldapz|resurrect|4142.0|-5122.0|{"what":"known","known_spells":258,"out_of_combat":0,"battle_res":0}
+108.1|Mireldapz|resurrect|4131.0|-5116.0|{"what":"no_spell","target":"Menvarpz"}
+108.1|Mogrunpz|resurrect|4134.0|-5113.0|{"what":"refused","target":"Menvarpz","spell":2008,"result":75}
+108.2|Mabredapz|resurrect|4133.0|-5118.0|{"what":"raised","target":"Menvarpz","spell":7328,"in_combat":false,"distance":0.331382155418396,"map":2825,"order_id":0}
+115.4|Menvarpz|resurrection_answer|4133.0|-5115.0|{"what":"accepted","resurrecter":"Mabredapz","resurrecter_guid":"Player-1-00000061","battle_res":false}
+115.4|Menvarpz|revived|4133.0|-5118.0|{"how":"resurrected_by_player","dead_ms":69560,"offset_yd":0,"step":0,"deaths_at_step":0,"offset_tried":0,"offset_not_clear":0,"offset_no_floor":0,"offset_no_walk":0}
+115.7|Morvikpz|point|4133.0|-5115.0|{"why":"tank","anchor":"Morvikpz","x":4132.56103515625,"y":-5114.6513671875,"z":99.27766418457031,"route_goal":43,"route_points":44}
+115.7|Menvarpz|resurrect|4131.0|-5119.0|{"what":"known","known_spells":237,"out_of_combat":0,"battle_res":0}
+115.7|Mireldapz|resume_state|4133.0|-5115.0|{"state":"top_up","seconds":69.657,"buffs_missing":1,"lacking":"Menvarpz: Skyfury","bound":false}
+119.2|Mireldapz|resume_state|4173.0|-5159.0|{"state":"gather","seconds":73.18,"buffs_missing":1,"lacking":"Menvarpz: Skyfury","bound":false}
+121.3|Mireldapz|kill|4160.0|-5149.0|{"hp_pct":100,"in_combat":false}
+121.3|Mireldapz|died|4160.0|-5149.0|{"cause":"self","env_type":0,"killer_entry":0,"killer_guid":"","killer_name":"","killer_level":0,
+121.7|Mabredapz|resurrect|4133.0|-5118.0|{"what":"raised","target":"Mireldapz","spell":7328,"in_combat":false,"distance":37.92789077758789,"map":2825,"order_id":0}
+121.7|Mireldapz|point|4160.0|-5149.0|{"why":"corpse","anchor":"Mireldapz","x":4159.8916015625,"y":-5149.486328125,"z":99.56158447265625,"route_goal":32,"route_points":44}
+121.7|Mireldapz|call|4160.0|-5149.0|{"call":"wait_res","wipe":false,"all_dead":false,"encounter":false,"keystone":true,"charges":0,"battle_res_ready":true,"carrier":"Mabredapz","charge_kept":false,"raiser_comes":false,"party_in_combat":false,"dead_ms":0,"out_of_combat_ms":13580,"run_back_s":-1,"way_
+128.3|Mireldapz|call|4160.0|-5149.0|{"call":"release","wipe":false,"all_dead":false,"encounter":false,"keystone":true,"charges":0,"battle_res_ready":true,"carrier":"Mogrunpz","charge_kept":false,"raiser_comes":false,"party_in_combat":false,"dead_ms":6544,"out_of_combat_ms":20124,"run_back_s":-1,"way
+129.3|Mireldapz|resurrection_answer|4160.0|-5149.0|{"what":"accepted","resurrecter":"Mabredapz","resurrecter_guid":"Player-1-00000061","battle_res":false}
+129.3|Mireldapz|revived|4133.0|-5118.0|{"how":"resurrected_by_player","dead_ms":7997,"offset_yd":0,"step":0,"deaths_at_step":0,"offset_tried":0,"offset_not_clear":0,"offset_no_floor":0,"offset_no_walk":0}
+129.8|Morvikpz|point|4160.0|-5149.0|{"why":"tank","anchor":"Morvikpz","x":4159.8916015625,"y":-5149.486328125,"z":99.56158447265625,"route_goal":32,"route_points":49}
+133.8|Mireldapz|resume_state|4154.0|-5143.0|{"state":"top_up","seconds":87.783,"buffs_missing":3,"lacking":"Mireldapz: Battle Shout/Skyfury; Menvarpz: Skyfury","bound":false}
+133.9|Mireldapz|arrived|4155.0|-5143.0|{"seconds":4.136,"route_points":49,"route_goal":32,"order_id":145}
+136.3|Mireldapz|resume_state|4169.0|-5157.0|{"state":"gather","seconds":90.296,"buffs_missing":3,"lacking":"Mireldapz: Battle Shout/Skyfury; Menvarpz: Skyfury","bound":false}
+144.9|Mireldapz|resume_state|4167.0|-5156.0|{"state":"top_up","seconds":98.826,"buffs_missing":3,"lacking":"Mireldapz: Battle Shout/Skyfury; Menvarpz: Skyfury","bound":false}
+156.4|Mireldapz|resurrect|4160.0|-5149.0|{"what":"known","known_spells":258,"out_of_combat":0,"battle_res":0}
+170.0|Mireldapz|resume_state|4160.0|-5149.0|{"state":"go","seconds":123.975,"buffs_missing":1,"lacking":"Mireldapz: Battle Shout","bound":false}
+170.0|Mireldapz|resume|4160.0|-5149.0|{"seconds":123.975,"wipe":false,"bound":false,"run_backs":1,"x":4159.8916015625,"y":-5149.486328125}

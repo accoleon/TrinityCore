@@ -1015,6 +1015,9 @@ private:
             float Z = 0.0f;
             uint32 RouteGoal = 0;           // the route point of the regroup (the route's size: none)
             bool AtTank = false;            // nobody is down any more: the point is where the tank stood then
+            ObjectGuid PointOf;             // the corpse the party goes to
+            std::vector<BotRecoveryRules::Danger> Standing;   // bot-state: owner Run - the reach of the creatures nobody has pulled, for the dead's ways back
+            uint32 StandingMs = 0;          // when they were read
             uint32 GatheredMs = 0;          // every member stood at the point since then (0: not yet)
             uint32 CombatEndMs = 0;         // the living party left combat then (0: in combat, or never seen)
             uint8 Resume = 0xFF;            // the last resume state written (`BotRecoveryRules::Resume`)

@@ -3551,6 +3551,24 @@ class spell_gen_trigger_exclude_target_aura_spell : public SpellScript
     }
 };
 
+// 160029 - Resurrecting
+/// Marks a dead player with a resurrection to answer, and bars another one meanwhile. It stays on a dead player and through its next death, so
+/// its tick takes it off once the player lives or no resurrection waits for an answer.
+class spell_gen_resurrecting : public AuraScript
+{
+    void HandlePeriodic(AuraEffect const* /*aurEff*/)
+    {
+        Player const* const player = GetTarget()->ToPlayer();
+        if (!player || player->IsAlive() || !player->IsResurrectRequested())
+            Remove();
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_gen_resurrecting::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
+    }
+};
+
 enum PvPTrinketTriggeredSpells
 {
     SPELL_WILL_OF_THE_FORSAKEN_COOLDOWN_TRIGGER         = 72752,
@@ -6125,6 +6143,7 @@ void AddSC_generic_spell_scripts()
     RegisterSpellScript(spell_gen_remove_on_health_pct);
     RegisterSpellScript(spell_gen_remove_on_full_health);
     RegisterSpellScript(spell_gen_remove_on_full_health_pct);
+    RegisterSpellScript(spell_gen_resurrecting);
     RegisterSpellScript(spell_gen_revive_self);
     RegisterSpellScript(spell_gen_seaforium_blast);
     RegisterSpellScript(spell_gen_spectator_cheer_trigger);

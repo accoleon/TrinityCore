@@ -92,6 +92,7 @@
 #define BOT_ROTATION_SITE __FILE_NAME__ ":" BOT_ROTATION_STR(__LINE__)
 
 #include "BotRotationMgrInternal.h"
+#include "BotRecoveryOrders.h"
 
 using namespace BotRotationDetail;
 
@@ -553,8 +554,8 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     if (!bot->IsInCombat() && sBotVendorMgr->IsSummoning(bot))
         return;
     // A member using the party's boon at a gather's stand holds its rotation until the use's cast ends: a form shift or
-    // a cast would end the boon's form or break its cast.
-    if (BotBoonOrders::HoldsBot(bot) || BotGateOrders::HoldsBot(bot) || BotHoldOrders::HoldsBot(bot) || BotPassageOrders::HoldsBot(bot))
+    // a cast would end the boon's form or break its cast. While the run's recovery keeps the member no such use begins: it raises, heals and rebuffs.
+    if ((!BotRecoveryOrders::Owns(bot) && (BotBoonOrders::HoldsBot(bot) || BotGateOrders::HoldsBot(bot))) || BotHoldOrders::HoldsBot(bot) || BotPassageOrders::HoldsBot(bot))
     {
         diag(14, "boon_use");
         return;

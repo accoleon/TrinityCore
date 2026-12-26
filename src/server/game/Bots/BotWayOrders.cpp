@@ -1172,6 +1172,25 @@ Creature* BotWayOrders::WalkMeets(Player* bot, float x, float y, float z)
     return meeting.Body < 0 ? nullptr : CreatureOf(bot, bodies[meeting.Body].Id);
 }
 
+Creature* BotWayOrders::StandingMeets(Player* bot, float x, float y, float z)
+{
+    BotRunRef const entry = KeyRunOf(bot);
+    if (!entry)
+        return nullptr;
+    uint32 const now = getMSTime();
+    std::vector<Body> bodies = BotWayRules::Narrowed(Bodies(bot, *entry, now), BotCorridorRules::UNPLANNED_MARGIN_YD);
+    std::erase_if(bodies, [](Body const& body) { return body.Walks(); });
+    Member const none;
+    Meeting const meeting = BotWayRules::FirstMeeting(WalkTo(bot, x, y, z), SpeedOf(bot), bodies, CountsFor(bot, none, now));
+    return meeting.Body < 0 ? nullptr : CreatureOf(bot, bodies[meeting.Body].Id);
+}
+
+bool BotWayOrders::HeldByStanding(Run const& run, ObjectGuid member)
+{
+    auto const led = run.Way.Members.find(member);
+    return led != run.Way.Members.end() && led->second.SinceMs && led->second.Holds && !led->second.ByPatrol;
+}
+
 bool BotWayOrders::LeadsSummon(Unit* summon, Unit* owner, Movement::PointsArray& way)
 {
     Player* const bot = BotOwnerOf(summon);

@@ -87,7 +87,7 @@ namespace BotRecoveryRules
         return (wipe && encounter) || (ordered && !fights);
     }
 
-    /// A living member as the walk to a member that fights on its way back reads it.
+    /// A living member as the walk to a member that fights on its way back, or stands before a pack there (`NeedsEscort`), reads it.
     struct JoinView
     {
         bool Encounter = false;         // a boss encounter is in progress: its room is shut, and who fights in it is no straggler
@@ -95,7 +95,7 @@ namespace BotRecoveryRules
         bool RunsBack = false;          // the member runs back itself: the route leads it there
         bool Fights = false;
         bool Joins = false;             // it is on that walk already
-        float FighterYd = -1.0f;        // to the nearest member that fights on its way back (negative: none)
+        float FighterYd = -1.0f;        // to the nearest member that fights or is stopped on its way back (negative: none)
     };
 
     /// The walk begins from this far off, and ends where the assist takes the fight over.
@@ -254,7 +254,43 @@ namespace BotRecoveryRules
         uint32 LastDeathMs = 0;         // how long ago the last of the party's dead died: the same for each of them
         uint32 OutOfCombatMs = 0;       // how long the living party has been out of combat (0 while in combat)
         float RunBackSec = -1.0f;       // the way back from the release point to the corpse (< 0: not known)
+        bool WayShut = false;           // a creature nobody has pulled stands where its reach covers that way (`RouteShut`)
+        float CarrierYd = 0.0f;         // from the nearest living carrier to the corpse
     };
+
+    /// A party walks back to a corpse this fast, its turns and the mount-less start included.
+    constexpr float WALK_TO_CORPSE_YD_S = 5.0f;
+
+    /// How long after the fight a corpse waits for the raise of a carrier \a carrierYd away: \a baseMs for the cast, and the walk to it.
+    constexpr uint32 CarrierComesMs(uint32 baseMs, float carrierYd)
+    {
+        return baseMs + (carrierYd > 0.0f ? uint32(carrierYd / WALK_TO_CORPSE_YD_S * 1000.0f) : 0u);
+    }
+
+    /// Which of the dead the party goes to: \a at, the one it goes to already, while that one is down; else the nearest by \a yards.
+    /// The number of the dead when there are none.
+    inline std::size_t CorpseToRaise(std::vector<float> const& yards, std::size_t at)
+    {
+        if (at < yards.size())
+            return at;
+        return std::size_t(std::min_element(yards.begin(), yards.end()) - yards.begin());
+    }
+
+    /// Whether the party's point is set to where its tank stands, nobody being down: once the fight is over, or in it for a member on its way
+    /// back (\a runsBack), whose own place of death is where nobody is. While one runs the point follows a tank that went \a tankYd from it.
+    constexpr float POINT_FOLLOWS_YD = 30.0f;
+    constexpr bool PointsAtTank(bool atTank, bool partyInCombat, bool runsBack, float tankYd)
+    {
+        return atTank ? runsBack && tankYd > POINT_FOLLOWS_YD : !partyInCombat || runsBack;
+    }
+
+    /// What a run-back does with its walk when creatures nobody has pulled stand before it. The way lane leads it round them; where that lane
+    /// holds it (\a laneHolds) there is no way round, and it stays there, past the lane's own bound, while its walk would still wake one (\a wakes).
+    constexpr bool StandsBefore(bool laneHolds, bool stands, bool wakes) { return laneHolds || (stands && wakes); }
+
+    /// The party comes for a member that has stood before such creatures this long: a way round found meanwhile needs nobody.
+    constexpr uint32 ESCORT_AFTER_MS = 3000;
+    constexpr bool NeedsEscort(uint32 standsMs, bool partyInCombat) { return !partyInCombat && standsMs >= ESCORT_AFTER_MS; }
 
     /// Whether a corpse is the wipe's while its latch is on (\a wipe): one of a member that stood up from it and died once more (\a again)
     /// while most of the party lives is a death in a fight, raised or released as in any other.
@@ -288,7 +324,8 @@ namespace BotRecoveryRules
     /// there (the plan raises tank, healer, damage dealer in that order); with none, it releases when the way back from the
     /// checkpoint is short enough to rejoin the fight (`FightRunBackSec`). A long way back leads a lone member past creatures its party
     /// slipped by: it waits for a carrier up to `CarrierFightMs`, and releases after `FightResMs` only where no carrier lives. The party pulls nothing
-    /// new until it is back. A member whose fight is about to end waits for the carrier.
+    /// new until it is back. A short way back that a standing creature's reach covers (`WayShut`) counts as a long one. A member whose fight is about to
+    /// end waits for the carrier, after the fight for its walk as well (`CarrierComesMs`), and for a cast that is under way.
     inline DeathCall DecideDeath(DeathView const& view, DeathConfig const& config = {})
     {
         if (view.Encounter)
@@ -307,14 +344,17 @@ namespace BotRecoveryRules
             return (fights || view.RevivalThreatened) && view.LastDeathMs < (fights ? config.RevivalFightMs : config.RevivalHoldMs)
                 ? DeathCall::WaitRevivalClear : DeathCall::Release;
         }
+        // A member that died after the fight has its whole wait: it counts from the later of the two.
+        uint32 const calmMs = std::min(view.OutOfCombatMs, view.DeadMs);
+        uint32 const afterFightMs = CarrierComesMs(config.ResAfterCombatMs, view.Keystone ? view.CarrierYd : 0.0f);
         if (view.Keystone && view.PartyInCombat)
         {
             if (view.BattleResReady && view.Charges > 0 && !view.ChargeKept
                 && view.DeadMs < (view.RaiserComes ? config.ResWaitMs : config.FightBattleResMs))
                 return DeathCall::WaitBattleRes;
-            if (view.FightEnds && view.Carrier)
+            if ((view.FightEnds || (view.RaiserComes && view.DeadMs < config.CarrierFightMs)) && view.Carrier)
                 return DeathCall::WaitRes;
-            if (view.RunBackSec >= 0.0f && view.RunBackSec <= config.FightRunBackSec)
+            if (view.RunBackSec >= 0.0f && view.RunBackSec <= config.FightRunBackSec && !(view.WayShut && view.Carrier && view.DeadMs < config.CarrierFightMs))
                 return DeathCall::Release;
             if (view.Carrier && view.DeadMs < config.CarrierFightMs)
                 return DeathCall::WaitRes;
@@ -323,9 +363,11 @@ namespace BotRecoveryRules
         }
         if (!view.Carrier)
             return DeathCall::Release;
-        if (view.DeadMs >= config.ResWaitMs && !(view.Keystone && !view.PartyInCombat && view.OutOfCombatMs < config.ResAfterCombatMs))
+        if (view.RaiserComes && view.DeadMs < config.CarrierFightMs)
+            return DeathCall::WaitRes;
+        if (view.DeadMs >= config.ResWaitMs && !(view.Keystone && !view.PartyInCombat && calmMs < afterFightMs))
             return DeathCall::Release;
-        if (!view.PartyInCombat && view.OutOfCombatMs >= config.ResAfterCombatMs)
+        if (!view.PartyInCombat && calmMs >= afterFightMs)
             return DeathCall::Release;
         return DeathCall::WaitRes;
     }
@@ -499,6 +541,21 @@ namespace BotRecoveryRules
         Point At;
         float ReachYd = 0.0f;
     };
+
+    /// Whether the route from \a from to \a to leads through the reach of one of \a standing on its own floor. A hop is no walk: only its ends count.
+    inline bool RouteShut(std::vector<Point> const& route, std::size_t from, std::size_t to, std::vector<Danger> const& standing, float floorYd)
+    {
+        if (from >= route.size() || to >= route.size())
+            return false;
+        for (std::size_t i = from;; i = RouteStep(i, to))
+        {
+            for (Danger const& danger : standing)
+                if (std::fabs(route[i][2] - danger.At[2]) <= floorYd && std::hypot(route[i][0] - danger.At[0], route[i][1] - danger.At[1]) < danger.ReachYd)
+                    return true;
+            if (i == to)
+                return false;
+        }
+    }
 
     /// The regroup point after a wipe: the last route point toward \a goal that the walk from \a from (where the released
     /// members stand up) reaches without entering a danger; \a from itself when the next point is in one. \a blocker is the
