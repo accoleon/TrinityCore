@@ -1,0 +1,22 @@
+ra k5 23351536  235.6 245855 Spirit of Hunger 11000565 (4182,-5142) tgt=Thianumarj vic=Thianumarj+0.0 plan=[0.0] hit={'dt': 0.54, 'by': 'Thianumarj', 'spell': 1286970, 'src': None} area=[] beside=[] life=53killed deaths=0
+       16.4 tank 104 way/BotWayOrders@-7.9 | 18.2 dps 261 way/BotWayOrders@-3.5 | 20.5 dps 71 way/BotWayOrders@-1.7
+ra k5 23351536  298.9 245855 Spirit of Hunger 11000593 (4249,-5166) tgt=Thianumarj vic=Thianumarj+0.0 plan=[0.0] hit={'dt': 0.05, 'by': 'Thianumarj', 'spell': 164812, 'src': None} area=[] beside=[] life=54killed deaths=0
+       16.2 tank 104 way/BotWayOrders@-4.6 | 23.2 healer 264 way/BotWayOrders@-0.4 | 26.8 dps 71 way/BotWayOrders@-0.3
+ra k6 24460440   79.8 241809 Curious Yearling 11000557 (4265,-5148) tgt=Vouteiglelrf vic=Vouteiglelrf+0.0 plan=[] hit={'dt': 0.0, 'by': 'Vouteiglelrf', 'spell': 153640, 'src': None} area=[(153640, 'Vouteiglelrf', False, 43.25082778930664)] beside=[('Curious Yearling', 0.0, 6), ('Territorial Matriarch', 0.0, 3)] life=33killed deaths=0
+       21.6 dps 266 hazard/UpdateCombatHazardAvoidance@-0.5 | 24.2 healer 65 hazard/UpdateCombatHazardAvoidance@-1.8 | 25.0 dps 261 hazard/UpdateCombatHazardAvoidance@-1.7
+ra k6 24460440   79.8 241809 Curious Yearling 11000567 (4265,-5154) tgt=Vouteiglelrf vic=Vouteiglelrf+0.0 plan=[1.0] hit=None area=[] beside=[('Curious Yearling', 0.0, 6), ('Territorial Matriarch', 0.0, 3)] life=36killed deaths=0
+       23.7 healer 65 hazard/UpdateCombatHazardAvoidance@-1.8 | 24.5 dps 261 hazard/UpdateCombatHazardAvoidance@-1.7 | 24.8 dps 266 hazard/UpdateCombatHazardAvoidance@-0.5
+ra k6 24460440   79.8 241808 Territorial Matriarch 11000551 (4265,-5151) tgt=Keinurf vic=Vouteiglelrf+0.0 plan=[] hit={'dt': 0.0, 'by': 'Vouteiglelrf', 'spell': 153640, 'src': None} area=[] beside=[('Curious Yearling', 0.0, 3), ('Curious Yearling', 0.0, 3)] life=66killed deaths=0
+       22.9 dps 266 hazard/UpdateCombatHazardAvoidance@-0.5 | 23.5 healer 65 hazard/UpdateCombatHazardAvoidance@-1.8 | 24.3 dps 261 hazard/UpdateCombatHazardAvoidance@-1.7
+ra k7 24460440  229.2 241814 Earthwhisper Tender 11000601 (4144,-5072) tgt=Keinurg vic=Keinurg+0.0 plan=[] hit=None area=[] beside=[('Thornclaw Gatherer', -1.0, 11), ('Earthwhisper Tender', 0.0, 6)] life=46killed deaths=0
+       16.5 tank 268 stand/stand_step@-8.3 | 26.6 dps 266 - | 26.8 dps 62 way/BotWayOrders@-1.2
+ra k7 24460440  229.2 241814 Earthwhisper Tender 11000600 (4138,-5070) tgt=Keinurg vic=Keinurg+0.0 plan=[] hit=None area=[] beside=[('Thornclaw Gatherer', -1.0, 12), ('Earthwhisper Tender', 0.0, 6)] life=49killed deaths=0
+       16.5 tank 268 stand/stand_step@-8.3 | 27.2 dps 266 - | 27.3 dps 62 way/BotWayOrders@-1.2
+ra k7 24460440  230.2 241813 Thornclaw Gatherer 11000594 (4146,-5072) tgt=Keinurg vic=Keinurg+0.0 plan=[] hit={'dt': 0.36, 'by': 'Keinurg', 'spell': 121253, 'src': None} area=[] beside=[('Thornclaw Gatherer', -2.0, 12), ('Earthwhisper Tender', -1.0, 2), ('Earthwhisper Tender', -1.0, 7)] life=54killed deaths=0
+       10.8 tank 268 stand/stand_step@-9.3 | 26.0 dps 266 - | 26.1 dps 62 way/BotWayOrders@-2.2
+ra k10 23351536  136.9 245855 Spirit of Hunger 11000565 (4194,-5151) tgt=Shaebraethri vic=Shaebraethri+0.0 plan=[0.0] hit={'dt': 0.0, 'by': 'Shaebraethri', 'spell': 1306639, 'src': None} area=[(1306639, 'Shaebraethri', False, 20.11302947998047)] beside=[] life=162evaded deaths=5
+       19.1 dps 71 - | 19.4 healer 264 - | 19.9 dps 62 way/BotWayOrders@-4.3
+ra k11 24953478   98.1 245855 Spirit of Hunger 11000593 (4249,-5166) tgt=Neldrineimrk vic=Neldrineimrk+0.0 plan=[1.1] hit={'dt': 0.0, 'by': 'Neldrineimrk', 'spell': 1310209, 'src': None} area=[(1310209, 'Neldrineimrk', False, 86.1448745727539)] beside=[] life=67evaded deaths=5
+       70.3 healer 65 - | 76.3 dps 71 - | 79.3 dps 261 -
+ra k11 24953478  119.6 245855 Spirit of Hunger 11000565 (4164,-5122) tgt=Treidothark vic=Treidothark+0.0 plan=[] hit={'dt': 0.0, 'by': 'Treidothark', 'spell': 432616, 'src': None} area=[(1310209, 'Treidothark', False, 35.17833709716797)] beside=[] life=214evaded deaths=13
+       31.9 healer 65 - | 39.6 dps 263 - | 39.8 dps 71 kick/kick_step_in@-11.0

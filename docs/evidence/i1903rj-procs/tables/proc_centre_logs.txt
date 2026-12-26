@@ -1,0 +1,58 @@
+logs 36
+Acidbrood Scourge {'bursts': 9899, 'no own hit': 7219, 'direct': 1778, 'tick only': 902}
+   caster to nearest struck: median 3.8 90% 10.6 99% 27.0 max 95.6 over 40 yd 20 of 9531
+   struck from the ticked creature: median 1.9 95% 6.5 99% 8.6 max 13.5
+   ticks [('Rune of Lingering', 288), ('Moonfire', 168), ('Venomfang', 121), ('Rend', 117), ('Deep Wounds', 109), ('Thrash', 78), ('Flame Shock', 66), ('Rip', 51), ('Vicious Brambles', 49), ('Laceration', 39), ('Soulscar', 37), ('Sun Sear', 37)]
+Sacred Weapon {'bursts': 2218, 'no own hit': 1371, 'direct': 788, 'tick only': 59}
+   caster to nearest struck: median 4.7 90% 12.3 99% 28.2 max 40.5 over 40 yd 1 of 2128
+   struck from the ticked creature: median 2.0 95% 6.2 99% 8.0 max 9.2
+   ticks [('Rune of Lingering', 34), ('Refining Fire', 34), ('Venomfang', 7)]
+Void Eruption {'bursts': 15378, 'no own hit': 1629, 'direct': 10110, 'tick only': 3639}
+   caster to nearest struck: median 4.1 90% 12.9 99% 31.4 max 91.9 over 40 yd 55 of 14846
+   struck from the ticked creature: median 1.9 95% 8.4 99% 10.9 max 16.8
+   ticks [('Rend', 804), ('Deep Wounds', 766), ('Moonfire', 748), ('Flame Shock', 699), ('Thrash', 405), ('Rip', 293), ('Rune of Lingering', 287), ('Vicious Brambles', 193), ('Sun Sear', 177), ('Soulscar', 160), ('Blood Plague', 158), ('Frost Fever', 158)]
+Venomfang Burst {'bursts': 12823, 'direct': 2516, 'tick only': 3958, 'no own hit': 6349}
+   caster to nearest struck: median 3.5 90% 8.5 99% 26.8 max 72.3 over 40 yd 40 of 12597
+   struck from the ticked creature: median 2.0 95% 7.1 99% 9.5 max 20.6
+   ticks [('Venomfang', 3696), ('Rend', 545), ('Deep Wounds', 534), ('Rune of Lingering', 429), ('Sun Sear', 146), ('Soulscar', 92), ('Blood Plague', 83), ('Hypopyrexia', 65), ('Expurgation', 54), ('Refining Fire', 46), ('Wildfire Bomb', 45), ('Sanctified Armaments', 43)]
+far 72
+('22770889', 'Void Eruption', 446.5, 48, 'direct', ['Frozen Orb'])
+('22781707', 'Venomfang Burst', 24.6, 50, '-', [])
+('22781707', 'Void Eruption', 25.6, 51, 'tick', ['Blood Plague'])
+('22781707', 'Venomfang Burst', 583.4, 64, 'tick', ['Venomfang'])
+('22781707', 'Venomfang Burst', 588.8, 47, '-', [])
+('22870493', 'Venomfang Burst', 703.4, 51, '-', [])
+('22870493', 'Acidbrood Scourge', 707.3, 69, '-', [])
+('24884139', 'Void Eruption', 26.2, 55, 'tick', ['Moonfire'])
+('24884139', 'Void Eruption', 1426.9, 45, 'tick', ['Burning Wound'])
+('24953478', 'Void Eruption', 31.4, 70, 'tick', ['Moonfire'])
+('24953478', 'Void Eruption', 200.0, 57, 'tick', ['Moonfire'])
+('25841969', 'Acidbrood Scourge', 110.5, 49, '-', [])
+('26019547', 'Venomfang Burst', 113.8, 53, '-', [])
+('26019547', 'Venomfang Burst', 116.5, 59, 'tick', ['Venomfang'])
+('26019547', 'Void Eruption', 119.2, 55, 'tick', ['Deep Wounds'])
+('26019547', 'Venomfang Burst', 120.9, 53, '-', [])
+('26135323', 'Venomfang Burst', 35.2, 66, '-', [])
+('26150616', 'Void Eruption', 29.1, 66, 'tick', ['Moonfire'])
+('26582959', 'Venomfang Burst', 115.8, 61, 'tick', ['Venomfang'])
+('26582959', 'Venomfang Burst', 118.4, 68, 'tick', ['Venomfang'])
+('26582959', 'Venomfang Burst', 670.2, 51, '-', [])
+('26582959', 'Venomfang Burst', 671.7, 49, '-', [])
+('26582959', 'Venomfang Burst', 671.8, 48, 'tick', ['Deep Wounds'])
+('26582959', 'Venomfang Burst', 672.8, 45, 'tick', ['Deep Wounds', 'Venomfang', 'Deep Wounds'])
+('26582959', 'Venomfang Burst', 672.9, 49, '-', [])
+('26582959', 'Venomfang Burst', 788.3, 54, '-', [])
+('26968381', 'Void Eruption', 1561.9, 50, 'direct', ['Death and Decay'])
+('26968381', 'Void Eruption', 1562.7, 51, 'direct', ['Death and Decay', 'Death and Decay', 'Death and Decay'])
+('26976463', 'Void Eruption', 937.4, 46, 'tick', ['Moonfire'])
+('26976463', 'Acidbrood Scourge', 1444.5, 45, '-', [])
+('26976463', 'Void Eruption', 1447.3, 47, 'tick', ['Moonfire', 'Moonfire'])
+('27177711', 'Void Eruption', 647.7, 47, 'tick', ['Moonfire'])
+('27177711', 'Void Eruption', 656.7, 47, 'tick', ['Thrash', 'Thrash'])
+('27177711', 'Void Eruption', 931.6, 52, 'tick', ['Moonfire'])
+('27177711', 'Void Eruption', 932.2, 53, 'tick', ['Moonfire'])
+('27177711', 'Void Eruption', 933.1, 57, 'tick', ['Moonfire'])
+('27217303', 'Venomfang Burst', 936.4, 60, '-', [])
+('27217303', 'Venomfang Burst', 936.9, 65, '-', [])
+('27217303', 'Venomfang Burst', 937.4, 72, 'tick', ['Venomfang'])
+('27217303', 'Void Eruption', 949.7, 70, 'tick', ['Moonfire'])

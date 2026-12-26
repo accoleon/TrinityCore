@@ -173,8 +173,8 @@ namespace
                     at.Y += dy;
                 }
             }
-            body.Radius = BotDungeonDetail::AggroRadius(creature, bot);
-            body.Radius += body.Margin();
+            body.ReachYd = BotDungeonDetail::AggroRadius(creature, bot);
+            body.Radius = body.ReachYd + body.Margin();
             body.Unplanned = corridor && stander.In == Run::RouteViewState::Place::Unplanned;
             // Nobody wants the fight with such a creature: a wider berth than round one the party comes for.
             if (body.Unplanned && !body.Walks())
@@ -943,6 +943,17 @@ bool BotWayOrders::Owns(Player* bot)
     {
         constexpr uint32 Bearings = 8;
         float const away = std::atan2(bot->GetPositionY() - first.Place.Y, bot->GetPositionX() - first.Place.X);
+        float const hereYd = BotWayRules::PatrolClearance(bodies, { bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ() }, BotWayRules::STAND_FREE_SEC);
+        float bestYd = hereYd;
+        BotWayRules::Step best;
+        auto const back = [&](float x, float y, float z)
+        {
+            uint32 const holdMs = member.HoldMs;
+            walk("back", x, y, z, 0.5f);
+            member.HoldMs = holdMs;
+            member.BackMs = now ? now : 1;
+            return true;
+        };
         for (float const yd : { 6.0f, 12.0f, 18.0f })
             for (uint32 b = 0; b < Bearings; ++b)
             {
@@ -951,14 +962,20 @@ bool BotWayOrders::Owns(Player* bot)
                 float const x = bot->GetPositionX() + yd * std::cos(angle);
                 float const y = bot->GetPositionY() + yd * std::sin(angle);
                 float z = bot->GetPositionZ();
-                if (!WalksClear(bot, bodies, member, now, x, y, z, 0.5f) || BotWayRules::PatrolReaches(bodies, { x, y, z }, BotWayRules::STAND_FREE_SEC))
+                if (!WalksClear(bot, bodies, member, now, x, y, z, 0.5f))
                     continue;
-                uint32 const holdMs = member.HoldMs;
-                walk("back", x, y, z, 0.5f);
-                member.HoldMs = holdMs;
-                member.BackMs = now ? now : 1;
-                return true;
+                float const clearYd = BotWayRules::PatrolClearance(bodies, { x, y, z }, BotWayRules::STAND_FREE_SEC);
+                if (clearYd >= 0.0f)
+                    return back(x, y, z);
+                if (clearYd > bestYd)
+                {
+                    bestYd = clearYd;
+                    best = { x, y, z };
+                }
             }
+        // No place is free of it: the one it passes farthest from.
+        if (BotWayRules::StepsBack(hereYd, bestYd))
+            return back(best.X, best.Y, best.Z);
     }
     member.Holds = true;
     member.ByPatrol = blocker.Walks();
@@ -1106,4 +1123,38 @@ bool BotWayOrders::SummonWakes(Unit* summon, Unit const* target)
     return BotWayRules::FirstMeeting({ { summon->GetPositionX(), summon->GetPositionY(), summon->GetPositionZ() },
         { target->GetPositionX(), target->GetPositionY(), target->GetPositionZ() } }, std::max(7.0f, summon->GetSpeed(MOVE_RUN)), bodies,
         CountsFor(bot, none, now)).Body >= 0;
+}
+
+bool BotWayOrders::SummonsFit(Player* bot, Unit const* target, float targetYd)
+{
+    /// How far round their owner summons appear, and how long a patrol's walk past the place counts.
+    constexpr float SPREAD_YD = 3.0f;
+    constexpr float STAY_SEC = 8.0f;
+    if (!bot || !target || !target->IsAlive() || !bot->IsInMap(target) || bot->GetDistance(target) > targetYd)
+        return false;
+    BotRunRef const entry = KeyRunOf(bot);
+    if (!entry)
+        return true;
+    std::vector<Body> bodies = Bodies(bot, *entry, getMSTime());
+    std::erase_if(bodies, [bot](Body const& body) { Creature const* const creature = CreatureOf(bot, body.Id); return !creature || creature->IsInCombat(); });
+    return !BotWayRules::SummonsWake(bodies, { bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ() }, SPREAD_YD, STAY_SEC);
+}
+
+std::vector<BotWayRules::Body> BotWayOrders::Unpulled(Player* tank, BotDungeonMgr::Run& run, uint32 now)
+{
+    std::vector<Body> bodies = Bodies(tank, run, now);
+    std::erase_if(bodies, [&](Body& body)
+    {
+        Creature const* const creature = CreatureOf(tank, body.Id);
+        if (!creature || creature->IsInCombat() || std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) != run.Pack.end())
+            return true;
+        body.ReachYd = creature->GetCombatReach();
+        return false;
+    });
+    return bodies;
+}
+
+std::vector<BotWayRules::Step> BotWayOrders::WalkLeft(Player const* bot)
+{
+    return bot->movespline->Finalized() ? std::vector<BotWayRules::Step>{} : SplineLeft(bot);
 }

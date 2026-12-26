@@ -1,0 +1,11 @@
+ra k5 23351536 235.6 Spirit of Hunger 565 plan [0.0] | -1.4 route_skip/ ; -1.4 patrol_pass/holds ; -0.0 pull/pulling*
+ra k5 23351536 298.9 Spirit of Hunger 593 plan [0.0] | +0.0 sight_pull/started ; +0.0 pull/pulling*
+ra k6 24460440 79.8 Curious Yearling 557 plan [] | -33.8 route_skip/ ; +0.0 area_hit/ ; +0.0 add/ ; +0.4 carry/woken
+ra k6 24460440 79.8 Curious Yearling 567 plan [1.0] | -33.8 route_skip/ ; +0.0 add/ ; +0.4 carry/woken ; +1.0 chain/member_to_puller
+ra k6 24460440 79.8 Territorial Matriarch 551 plan [] | -33.8 route_skip/ ; -9.6 open_refused/rotation_area ; -5.8 open_refused/rotation_area ; -2.5 open_refused/rotation_area ; -2.0 open_refused/rotation_area ; +0.0 add/ ; +0.4 carry/woken
+ra k7 24460440 229.2 Earthwhisper Tender 601 plan [] | -5.7 approach/detour* ; -1.0 move_refused/chase* ; -1.0 sight_pull/released* ; -0.9 open_refused/rotation_area ; -0.6 move_refused/melee_chase* ; -0.6 melee_gate/* ; +0.0 add/ ; +0.4 sight_pull/released
+ra k7 24460440 229.2 Earthwhisper Tender 600 plan [] | -5.8 route_skip/ ; -5.7 approach/detour* ; +0.0 add/
+ra k7 24460440 230.2 Thornclaw Gatherer 594 plan [] | -6.7 approach/blocked* ; -6.7 approach/detour* ; -1.0 move_refused/kick_step_in* ; -0.9 melee_gate/* ; -0.6 sight_pull/released* ; +0.0 add/
+ra k10 23351536 136.9 Spirit of Hunger 565 plan [0.0] | -19.5 patrol_pass/no_wait_avoids* ; -19.5 capacity/decide* ; -19.5 approach/blocked* ; -2.0 patrol_stand/no_spot ; -1.5 move_refused/melee_chase* ; -1.5 melee_gate/* ; +0.0 area_hit/ ; +0.1 chain/member_to_puller
+ra k11 24953478 98.1 Spirit of Hunger 593 plan [1.1] | -23.8 route_skip/ ; +0.0 area_hit/ ; +1.1 chain/member_to_puller ; +2.3 chain/member_to_puller
+ra k11 24953478 119.6 Spirit of Hunger 565 plan [] | -23.5 chain/regroup* ; -8.0 open_refused/rotation_area ; -4.9 open_refused/rotation_area ; -0.0 area_hit/ ; -0.0 add/

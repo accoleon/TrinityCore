@@ -20,6 +20,7 @@
 
 #include "BotGroundWalk.h"
 #include "BotPlacePlan.h"
+#include "BotWayRules.h"
 #include "MoveSplineInitArgs.h"
 #include "BotDungeonMgr.h"
 #include "Define.h"
@@ -65,6 +66,13 @@ public:
     static bool LeadsSummon(Unit* summon, Unit* owner, Movement::PointsArray& way);
     /// Whether \a summon's walk to \a target would wake such a creature.
     static bool SummonWakes(Unit* summon, Unit const* target);
+    /// Whether \a bot may call summons that fight: its \a target is alive within \a targetYd, and no creature nobody has pulled notices them where they
+    /// appear. Outside a keystone run the target alone counts.
+    static bool SummonsFit(Player* bot, Unit const* target, float targetYd);
+    /// The creatures nobody has pulled round the puller \a tank, none of the pull under way, with their combat reach (`BotWayRules::StruckOnWay`).
+    static std::vector<BotWayRules::Body> Unpulled(Player* tank, BotDungeonMgr::Run& run, uint32 now);
+    /// What is left of \a bot's walk under way; empty: it stands.
+    static std::vector<BotWayRules::Step> WalkLeft(Player const* bot);
 };
 
 #endif // TRINITYCORE_BOT_WAY_ORDERS_H

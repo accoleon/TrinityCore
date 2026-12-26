@@ -43,6 +43,7 @@
 #include "BotPickUpRules.h"
 #include "BotStandOpener.h"
 #include "BotTankFacing.h"
+#include "BotWayOrders.h"
 #include "CellImpl.h"
 #include "CharacterCache.h"
 #include "CharacterDatabase.h"
@@ -992,6 +993,8 @@ namespace BotRotationDsl
         { "victim_walking_add",      G_VictimWalkingAdd,     false },
         // Yards from the bot to its victim, edge to edge (0 with no victim): a `self` step's own target is the bot.
         { "victim_distance",         G_VictimDistance,       false },
+        // The victim lives within Args[0] yards and no creature nobody has pulled notices summons called here (`BotWayOrders::SummonsFit`).
+        { "summons_fit",             G_SummonsFit,           false, 1 },
         // Yards from the bot's own live summon of the given creature entry to its victim; -1 with no such summon or no victim.
         { "own_summon_distance",     G_OwnSummonDistance,    false, 1 },
         // Hostile in-combat units within the second argument's yards of the bot's own live summon of the given creature entry; -1 with no such summon.
@@ -3153,6 +3156,8 @@ namespace BotRotationDsl
                 case G_VictimMaxHp:         return Value::Num(victim ? int64(victim->GetMaxHealth()) : 0);
                 case G_VictimWalkingAdd:    return Value::Num(BotEncounter::IsWalkingSpreadAdd(victim) ? 1 : 0);
                 case G_VictimDistance:      return Value::Num(victim ? int64(bot->GetDistance(victim)) : 0);
+                case G_SummonsFit:
+                    return Value::Num(victim && BotWayOrders::SummonsFit(bot, victim, float(EvalNumber(*node.Args[0], ctx, element))) ? 1 : 0);
                 case G_OwnSummonDistance:
                 {
                     if (node.Args.empty() || !victim)

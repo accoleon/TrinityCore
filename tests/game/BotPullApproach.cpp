@@ -17,6 +17,7 @@
 
 #include "tc_catch2.h"
 #include "BotPullApproach.h"
+#include "BotWayRules.h"
 #include <algorithm>
 #include <cmath>
 
@@ -1055,4 +1056,28 @@ TEST_CASE("BotPullApproach: an interrupt brings in a caster that stands off the 
     REQUIRE_FALSE(BroughtIn(true, false, 45.0f));      // it walks in already
     REQUIRE_FALSE(BroughtIn(false, true, 45.0f));      // the party still draws, or carries the pack on
     REQUIRE_FALSE(BroughtIn(true, true, 60.0f));
+}
+
+TEST_CASE("BotPullApproach::Eased keeps a walk back the slack off a creature its draw stands beside", "[BotPullApproach]")
+{
+    // The walk begins 13 yd off a creature with an aggro range of 11 and a disk of 16: with the slack in its range it comes no nearer than that.
+    std::vector<Threat> const threats{ { 13.0f, 0.0f, 16.0f, 1 } };
+    Point const from{ 0.0f, 0.0f }, to{ 60.0f, 0.0f };
+    float const slackYd = BotWayRules::REACH_SLACK_YD;
+    REQUIRE(slackYd > 0.0f);
+    float const bare = Eased(threats, { 11.0f }, from, to)[0].Radius;
+    float const kept = Eased(threats, { 11.0f + slackYd }, from, to)[0].Radius;
+    CHECK(bare == Catch::Approx(11.0f));
+    CHECK(kept == Catch::Approx(std::min(11.0f + slackYd, 12.5f)));
+    CHECK(kept > bare);
+}
+
+TEST_CASE("BotPullApproach::HoldsOnWalked", "[BotPullApproach]")
+{
+    // A stand at the pack without a clear place there: the pack comes to a place the tank walked.
+    CHECK(HoldsOnWalked(false, true, false));
+    // A clear place was found, the walked ones were tried already, or only a patrol comes by later.
+    CHECK_FALSE(HoldsOnWalked(true, true, false));
+    CHECK_FALSE(HoldsOnWalked(false, false, false));
+    CHECK_FALSE(HoldsOnWalked(false, true, true));
 }

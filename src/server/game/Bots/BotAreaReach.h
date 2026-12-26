@@ -44,6 +44,15 @@ namespace BotAreaReach
         return isOrb || (launchesOrb && wearsTalent);
     }
 
+    /// The next yard of an orb's way of \a longYd to test after \a yd: a step of the orb's radius on, and its end last. Below 0: the way is tested.
+    /// Its end strikes as the rest of it does, wherever a step falls.
+    inline constexpr float NextOrbYd(float yd, float radiusYd, float longYd)
+    {
+        if (radiusYd <= 0.0f || yd >= longYd)
+            return -1.0f;
+        return yd + radiusYd < longYd ? yd + radiusYd : longYd;
+    }
+
     /// Whether a creature lies within the circle: \a yd to its centre, \a reachYd its combat reach.
     inline constexpr bool CircleReaches(float yd, float radiusYd, float reachYd, float marginYd)
     {

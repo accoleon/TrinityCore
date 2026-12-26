@@ -239,6 +239,23 @@ TEST_CASE("The party healer's Nature's Swiftness opens the heals for an endanger
     CHECK(order == std::vector<std::string>{ "378081", "5394", "61295", "73685", "1064", "8004" });
 }
 
+TEST_CASE("The Arcane mage calls its images for a pack or its own health, and only where they wake nothing", "[BotRotationDsl]")
+{
+    fs::path const root(BOT_ROTATIONS_DIR);
+    std::istringstream rows(RotationText(root, root / "native" / "62_arcane.dsl", nullptr));
+    uint32 images = 0;
+    for (std::string row; std::getline(rows, row);)
+    {
+        if (row.rfind("when ", 0) != 0 || row.find("-> cast 55342 ") == std::string::npos)
+            continue;
+        ++images;
+        INFO(row);
+        CHECK(row.find(" and summons_fit(40) and ") != std::string::npos);
+        CHECK(row.find("(self_hp_pct <= 60 or self_deadly or ((boss_fight or enemy_cluster_count(12, 40) >= 5)") != std::string::npos);
+    }
+    CHECK(images == 1);
+}
+
 TEST_CASE("The Lightsmith beside a tank that defers its damage heals before it attacks", "[BotRotationDsl]")
 {
     fs::path const root(BOT_ROTATIONS_DIR);

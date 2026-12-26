@@ -1,0 +1,2 @@
+DB=$1
+sqlite3 -readonly $DB "select k.id,round((e.t-k.started_ms)/1000.0,1),json_extract(payload,'\$.result'),json_extract(payload,'\$.entry'),json_extract(payload,'\$.struck_spawn'),round(json_extract(payload,'\$.behind_yd'),1),json_extract(payload,'\$.wait_ms'),round(json_extract(payload,'\$.tank_hp_pct')) from event_row e join keystone_run k on k.run_id=e.run_id and k.instance_id=e.instance_id where k.run_id=(select max(run_id) from keystone_run) and e.feature='pull' and e.type='chain' and json_extract(payload,'\$.result') like 'trail_wait%' order by k.id,e.t"

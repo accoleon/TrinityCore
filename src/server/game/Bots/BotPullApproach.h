@@ -442,6 +442,10 @@ namespace BotPullApproach
     /// waypoint is a rim point of the threat's disk every 30 degrees, a yard outside it. At most \a maxWaypoints per plan.
     TC_GAME_API std::vector<Plan> Plans(Point from, Point to, std::vector<Threat> const& threats, uint32 maxWaypoints = 12);
 
+    /// Whether the tank's own walk is tried for the place a pull is held at, after the places at the pack: for a stand at the pack too, once none
+    /// there is clear of a creature that waits and is no part of the pull. A patrol that only comes near later is timed instead.
+    constexpr bool HoldsOnWalked(bool found, bool atPack, bool patrolOnly) { return !found && atPack && !patrolOnly; }
+
     /// \a threats as the walk from \a from to \a to can keep out of them: a disk that holds \a from ends short of it (outside the
     /// creature's own aggro radius, \a aggro, the walk may come a few yards nearer, inside it no nearer), and one that holds \a to
     /// ends short of it as well, but no nearer the creature than that radius.

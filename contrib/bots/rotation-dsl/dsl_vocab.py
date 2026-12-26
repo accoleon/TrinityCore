@@ -129,6 +129,7 @@ GATES: dict[str, tuple[str, int]] = {
     "own_summon_allies": ("int", 2),          # alive group members within N yd of the bot's own live summon (creature entry); -1 when none
     "own_summon_count": ("int", 1),           # the bot's own live summons of the creature entry within 100 yd
     "victim_distance": ("int", 0),            # yards from the bot to its victim, edge to edge
+    "summons_fit": ("bool", 1),               # the victim lives within N yd and no unpulled creature notices summons called at the bot
     # The victim carries a movement slow from anyone (a second slow changes nothing: the strongest one holds).
     "victim_slowed": ("bool", 0),
     # The victim's stun diminishing level (0 none).

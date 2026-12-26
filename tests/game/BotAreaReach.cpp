@@ -17,6 +17,7 @@
 
 #include "tc_catch2.h"
 #include "BotAreaReach.h"
+#include <vector>
 
 TEST_CASE("Area reach: an area that strikes at once is not widened as one that lasts", "[botareareach]")
 {
@@ -93,4 +94,23 @@ TEST_CASE("Bot area reach: a spell that launches an orb strikes along the whole 
     // Without the talent, and any other spell with it.
     REQUIRE_FALSE(BotAreaReach::SendsOrb(false, true, false));
     REQUIRE_FALSE(BotAreaReach::SendsOrb(false, false, true));
+}
+
+TEST_CASE("Area reach: an orb's way is tested to its end", "[botareareach]")
+{
+    auto const tested = [](float radiusYd, float longYd)
+    {
+        std::vector<float> yards;
+        for (float yd = BotAreaReach::NextOrbYd(0.0f, radiusYd, longYd); yd > 0.0f; yd = BotAreaReach::NextOrbYd(yd, radiusYd, longYd))
+            yards.push_back(yd);
+        return yards;
+    };
+    // The way ends a hair before a step: its end is tested all the same.
+    CHECK(tested(5.0f, 39.99f) == std::vector<float>{ 5.0f, 10.0f, 15.0f, 20.0f, 25.0f, 30.0f, 35.0f, 39.99f });
+    CHECK(tested(5.0f, 40.0f).back() == 40.0f);
+    CHECK(tested(5.0f, 40.0f).size() == 8);
+    // A wall right behind the target.
+    CHECK(tested(5.0f, 3.0f) == std::vector<float>{ 3.0f });
+    CHECK(tested(0.0f, 40.0f).empty());
+    CHECK(tested(5.0f, 0.0f).empty());
 }

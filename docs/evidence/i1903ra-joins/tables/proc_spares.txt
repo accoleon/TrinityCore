@@ -1,0 +1,139 @@
+skip 22759760 stored run 22759760 has no Warcraft Logs fight
+skip 27702609 stored run 27702609 has no Warcraft Logs fight
+logs 36
+22537757 creatures 159 standing at a shared home 75
+22770889 creatures 139 standing at a shared home 50
+22781707 creatures 132 standing at a shared home 57
+22870493 creatures 138 standing at a shared home 63
+22980036 creatures 144 standing at a shared home 64
+23320902 creatures 138 standing at a shared home 66
+23351536 creatures 151 standing at a shared home 71
+23598250 creatures 124 standing at a shared home 52
+24309606 creatures 128 standing at a shared home 58
+24460440 creatures 150 standing at a shared home 63
+24748409 creatures 115 standing at a shared home 51
+24884139 creatures 145 standing at a shared home 63
+24953478 creatures 143 standing at a shared home 77
+25841969 creatures 257 standing at a shared home 67
+25942770 creatures 126 standing at a shared home 65
+26019547 creatures 156 standing at a shared home 72
+26135323 creatures 147 standing at a shared home 78
+26150616 creatures 161 standing at a shared home 68
+26582959 creatures 160 standing at a shared home 76
+26772604 creatures 156 standing at a shared home 71
+26968381 creatures 148 standing at a shared home 52
+26976463 creatures 155 standing at a shared home 63
+27177711 creatures 154 standing at a shared home 59
+27217303 creatures 156 standing at a shared home 53
+27263458 creatures 152 standing at a shared home 60
+27294038 creatures 156 standing at a shared home 67
+27351116 creatures 148 standing at a shared home 71
+27415251 creatures 127 standing at a shared home 52
+27421393 creatures 131 standing at a shared home 41
+27453127 creatures 122 standing at a shared home 60
+27545258 creatures 131 standing at a shared home 67
+27596246 creatures 167 standing at a shared home 74
+27648502 creatures 155 standing at a shared home 71
+27677950 creatures 164 standing at a shared home 76
+27681167 creatures 160 standing at a shared home 62
+27700909 creatures 154 standing at a shared home 76
+Nimble Flurry {'in the fight within 6: not struck': 116310, 'in the fight within 6: struck': 173413, 'spared within 6': 38, 'spared within 8': 72, 'spared within 10': 109, 'struck, untouched before': 2}
+Acidbrood Scourge {'in the fight within 6: struck': 23616, 'in the fight within 6: not struck': 5612, 'spared within 6': 6, 'spared within 8': 9, 'spared within 10': 28, 'alone': 3, 'struck, untouched before': 8}
+Void Eruption {'in the fight within 6: not struck': 9044, 'in the fight within 6: struck': 33169, 'spared within 6': 15, 'spared within 8': 18, 'spared within 10': 32, 'struck, untouched before': 74, 'alone': 4}
+Sacred Weapon {'in the fight within 6: struck': 5302, 'in the fight within 6: not struck': 1185, 'spared within 10': 3, 'struck, untouched before': 2, 'spared within 6': 1, 'spared within 8': 1}
+Venomfang Burst {'in the fight within 6: struck': 32512, 'in the fight within 6: not struck': 8308, 'spared within 6': 2, 'spared within 8': 5, 'spared within 10': 9, 'struck, untouched before': 1}
+distinct creatures spared within 6 yd Counter({'Nimble Flurry': 4, 'Void Eruption': 3, 'Acidbrood Scourge': 2, 'Venomfang Burst': 1, 'Sacred Weapon': 1})
+by creature [(('Nimble Flurry', 'Snow Orb Stalker'), 38), (('Void Eruption', 'Snow Orb Stalker'), 15), (('Acidbrood Scourge', 'Snow Orb Stalker'), 6), (('Venomfang Burst', 'Snow Orb Stalker'), 2), (('Sacred Weapon', 'Snow Orb Stalker'), 1)]
+seconds before first touch, median {'Void Eruption': 10.0, 'Venomfang Burst': 110.8, 'Acidbrood Scourge': 13.4, 'Nimble Flurry': 85.7, 'Sacred Weapon': 70.0}
+('22537757', 1454.4, 'Acidbrood Scourge', 'Bonded Beasttamer', 4, 5.5)
+('22781707', 171.5, 'Void Eruption', 'Curious Yearling', 8, 6.2)
+('22781707', 435.7, 'Void Eruption', 'Terra Rumbler', 5, 9.3)
+('22781707', 435.7, 'Void Eruption', 'Glacial Revenant', 5, 9.3)
+('22781707', 592.4, 'Nimble Flurry', 'Ruthless Totemcaller', 4, 0.4)
+('22980036', 573.4, 'Venomfang Burst', 'Curious Yearling', 17, 8.4)
+('23320902', 129.6, 'Acidbrood Scourge', 'Curious Yearling', 5, 2.6)
+('23320902', 129.6, 'Acidbrood Scourge', 'Curious Yearling', 6, 2.6)
+('23320902', 537.0, 'Void Eruption', 'Territorial Matriarch', 13, 5.1)
+('23320902', 611.3, 'Void Eruption', 'Terra Rumbler', 2, 6.3)
+('23320902', 611.3, 'Void Eruption', 'Frigid Mauler', 2, 6.3)
+('23351536', 97.3, 'Void Eruption', 'Keen-Eyed Striker', 6, 4.8)
+('23351536', 97.3, 'Void Eruption', 'Keen-Eyed Striker', 7, 4.6)
+('23351536', 819.4, 'Void Eruption', 'Frigid Mauler', 8, 8.0)
+('23351536', 1330.5, 'Void Eruption', 'Loyal Saberfang', 3, 3.5)
+('23351536', 1330.5, 'Void Eruption', 'Bonded Beasttamer', 2, 5.5)
+('23351536', 1330.5, 'Void Eruption', 'Bonded Beasttamer', 3, 6.2)
+('23351536', 1330.5, 'Void Eruption', 'Loyal Saberfang', 1, 3.4)
+('23598250', 563.2, 'Void Eruption', 'Terra Rumbler', 3, 9.3)
+('23598250', 563.2, 'Void Eruption', 'Glacial Revenant', 4, 8.3)
+('23598250', 820.1, 'Void Eruption', 'Ruthless Totemcaller', 4, 7.4)
+('23598250', 820.1, 'Void Eruption', 'Ruthless Totemcaller', 5, 5.0)
+('23598250', 820.1, 'Void Eruption', 'Loyal Saberfang', 4, 5.0)
+('23598250', 824.9, 'Void Eruption', 'Grizzled Warbringer', 3, 9.6)
+('24884139', 32.8, 'Void Eruption', 'Thornclaw Gatherer', 12, 3.5)
+('24884139', 32.8, 'Void Eruption', 'Thornclaw Gatherer', 10, 3.5)
+('24884139', 38.3, 'Void Eruption', 'Thornclaw Gatherer', 11, 5.9)
+('24884139', 97.8, 'Void Eruption', 'Keen-Eyed Striker', 5, 4.8)
+('24884139', 97.8, 'Void Eruption', 'Keen-Eyed Striker', 6, 4.6)
+('24884139', 113.7, 'Acidbrood Scourge', 'Thornclaw Gatherer', 14, 4.7)
+('24884139', 793.1, 'Void Eruption', 'Glacial Revenant', 5, 9.4)
+('24884139', 912.7, 'Void Eruption', 'Frigid Mauler', 6, 8.0)
+('24884139', 1163.1, 'Nimble Flurry', 'Ruthless Totemcaller', 2, 2.5)
+('24884139', 1294.0, 'Void Eruption', 'Grizzled Warbringer', 3, 6.8)
+('24953478', 1134.6, 'Void Eruption', 'Loyal Saberfang', 2, 3.4)
+('24953478', 1134.6, 'Void Eruption', 'Loyal Saberfang', 3, 3.5)
+('24953478', 1138.0, 'Sacred Weapon', 'Ruthless Totemcaller', 4, 7.7)
+('26019547', 13.2, 'Void Eruption', 'Thornclaw Gatherer', 6, 9.5)
+('26150616', 99.0, 'Void Eruption', 'Keen-Eyed Striker', 6, 4.8)
+('26150616', 105.2, 'Void Eruption', 'Curious Yearling', 4, 3.0)
+('26150616', 105.2, 'Void Eruption', 'Curious Yearling', 5, 2.6)
+('26150616', 105.2, 'Void Eruption', 'Curious Yearling', 6, 2.6)
+('26582959', 12.5, 'Void Eruption', 'Thornclaw Gatherer', 6, 9.4)
+('26968381', 20.2, 'Acidbrood Scourge', 'Keen-Eyed Striker', 1, 7.4)
+('26968381', 670.8, 'Void Eruption', 'Glacial Revenant', 1, 7.2)
+('26968381', 670.8, 'Void Eruption', 'Terra Rumbler', 1, 8.0)
+('26976463', 12.3, 'Void Eruption', 'Thornclaw Gatherer', 6, 9.3)
+('26976463', 231.3, 'Acidbrood Scourge', 'Thornclaw Gatherer', 8, 5.0)
+('26976463', 231.3, 'Acidbrood Scourge', 'Thornclaw Gatherer', 10, 5.0)
+('26976463', 647.3, 'Void Eruption', 'Territorial Matriarch', 13, 5.9)
+('26976463', 647.3, 'Void Eruption', 'Curious Yearling', 18, 7.6)
+('27177711', 11.6, 'Void Eruption', 'Thornclaw Gatherer', 6, 9.4)
+('27177711', 1196.9, 'Acidbrood Scourge', 'Ruthless Totemcaller', 3, 6.0)
+('27177711', 1392.0, 'Void Eruption', 'Loyal Saberfang', 2, 3.4)
+('27177711', 1392.0, 'Void Eruption', 'Loyal Saberfang', 3, 3.5)
+('27217303', 108.3, 'Void Eruption', 'Thornclaw Gatherer', 7, 4.5)
+('27217303', 108.3, 'Void Eruption', 'Curious Yearling', 6, 4.8)
+('27217303', 531.8, 'Void Eruption', 'Thornclaw Gatherer', 18, 8.7)
+('27263458', 112.0, 'Void Eruption', 'Spirit of Hunger', 2, 6.6)
+('27263458', 208.6, 'Void Eruption', 'Curious Yearling', 11, 3.1)
+('27263458', 208.6, 'Void Eruption', 'Curious Yearling', 12, 3.1)
+('27351116', 34.6, 'Void Eruption', 'Keen-Eyed Striker', 2, 4.2)
+('27351116', 34.6, 'Void Eruption', 'Keen-Eyed Striker', 3, 4.2)
+('27351116', 193.5, 'Void Eruption', 'Curious Yearling', 7, 3.4)
+('27351116', 193.5, 'Void Eruption', 'Curious Yearling', 8, 2.8)
+('27351116', 376.2, 'Void Eruption', 'Keen-Eyed Striker', 4, 5.8)
+('27415251', 347.9, 'Void Eruption', 'Keen-Eyed Striker', 8, 6.3)
+('27545258', 38.8, 'Void Eruption', 'Thornclaw Gatherer', 11, 7.4)
+('27545258', 287.7, 'Void Eruption', 'Thornclaw Gatherer', 17, 6.2)
+('27545258', 349.1, 'Void Eruption', 'Curious Yearling', 14, 5.2)
+('27545258', 405.8, 'Void Eruption', 'Terra Rumbler', 2, 7.0)
+('27545258', 405.8, 'Void Eruption', 'Glacial Revenant', 1, 7.6)
+('27596246', 242.8, 'Void Eruption', 'Curious Yearling', 12, 3.0)
+('27596246', 242.8, 'Void Eruption', 'Territorial Matriarch', 7, 3.0)
+('27596246', 1006.9, 'Void Eruption', 'Frigid Mauler', 8, 8.0)
+('27596246', 1588.5, 'Void Eruption', 'Bonded Beasttamer', 3, 5.5)
+('27596246', 1588.5, 'Void Eruption', 'Loyal Saberfang', 1, 3.5)
+('27596246', 1588.5, 'Void Eruption', 'Loyal Saberfang', 3, 3.4)
+('27596246', 1588.5, 'Void Eruption', 'Bonded Beasttamer', 2, 6.2)
+('27677950', 155.4, 'Void Eruption', 'Keen-Eyed Striker', 5, 4.6)
+('27677950', 155.4, 'Void Eruption', 'Keen-Eyed Striker', 6, 4.8)
+('27677950', 496.7, 'Sacred Weapon', 'Keen-Eyed Striker', 8, 6.3)
+('27681167', 476.4, 'Void Eruption', 'Keen-Eyed Striker', 4, 6.3)
+('27700909', 115.0, 'Void Eruption', 'Spirit of Hunger', 1, 6.0)
+('27700909', 615.7, 'Void Eruption', 'Glacial Revenant', 1, 6.9)
+('27700909', 615.7, 'Void Eruption', 'Terra Rumbler', 2, 6.3)
+('27700909', 1347.7, 'Void Eruption', 'Loyal Saberfang', 2, 3.4)
+SPARED
+('Acidbrood Scourge', '26976463', 231.3, 'Earthwhisper Tender', 4, 9.4, 2, 6.2)
+('Void Eruption', '23320902', 537.0, 'Curious Yearling', 13, 10.2, 3, 1.1)
+('Void Eruption', '23320902', 537.0, 'Curious Yearling', 14, 10.8, 3, 1.1)
+('Void Eruption', '27677950', 284.3, 'The Hoardmonger', 0, 6.9, 3, 1.3)

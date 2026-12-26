@@ -641,6 +641,11 @@ private:
                 uint32 HealerSinceMs = 0;   // the wait for the healer under way (`Wait::Healer`)
                 uint32 HealerEndMs = 0;     // when the last one ended (0: none was)
                 uint32 HealerMs = 0;        // the gather's ended ones
+                ObjectGuid Trail;           // the creature behind that the puller waits for (`Wait::Trail`)
+                uint32 TrailSinceMs = 0;
+                uint32 TrailEndMs = 0;      // when the last such wait ended (0: none was)
+                uint32 TrailMs = 0;         // the gather's ended ones
+                uint32 TrailCheckMs = 0;
             };
             JailState Jail;
             /// The caster that stands off from the stand and that the puller interrupts at its feet before it goes there.

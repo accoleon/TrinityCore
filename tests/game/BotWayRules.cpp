@@ -473,3 +473,67 @@ TEST_CASE("Way: the yards kept from a creature give way to its own reach where t
     CHECK_FALSE(KeepsYards(true, KEPT_OFF_MS - 1));
     CHECK(KeepsYards(true, KEPT_OFF_MS));
 }
+
+TEST_CASE("Way: the margins taken off for the tank's trail end at the creature's own reach", "[botway]")
+{
+    // The tank passed 17 yards off a creature that notices at 16.5: a trail point behind that leads 15.4 yards by it.
+    Body spirit = Standing(11000593, 0.0f, 0.0f, 17.0f);
+    spirit.ReachYd = 16.5f;
+    std::vector<Step> const nearer{ { -30.0f, 15.4f, 0.0f }, { 30.0f, 15.4f, 0.0f } };
+    CHECK(FirstMeeting(nearer, 7.0f, { spirit }, Always, MARGIN_YD).Body == 0);
+    std::vector<Step> const tanks{ { -30.0f, 17.1f, 0.0f }, { 30.0f, 17.1f, 0.0f } };
+    CHECK(FirstMeeting(tanks, 7.0f, { spirit }, Always, MARGIN_YD).Body < 0);
+    // Where the margin is whole it is taken off as before.
+    spirit.Radius = 21.5f;
+    CHECK(spirit.Less(MARGIN_YD) == Catch::Approx(19.5f));
+    CHECK(spirit.Less(0.5f) == Catch::Approx(21.0f));
+    // A radius that is less than the reach already (a walk that starts inside it) is not widened.
+    spirit.Radius = 12.0f;
+    CHECK(spirit.Less(MARGIN_YD) == Catch::Approx(12.0f));
+}
+
+TEST_CASE("Way: a member that finds no place free of a patrol takes the one it passes farthest from", "[botway]")
+{
+    // The patrol comes along the x axis at 2.5 yd/s, its radius is 19.5 yards.
+    Body const patrol{ 11000565, 19.5f, { { 22.0f, 0.0f, 0.0f, 0.0f }, { -8.0f, 0.0f, 12.0f, 0.0f } } };
+    float const here = PatrolClearance({ patrol }, { 0.0f, 0.0f, 0.0f }, STAND_FREE_SEC);
+    float const aside = PatrolClearance({ patrol }, { 0.0f, 12.0f, 0.0f }, STAND_FREE_SEC);
+    CHECK(here < -17.0f);
+    CHECK(aside < 0.0f);
+    CHECK(StepsBack(here, aside));
+    CHECK_FALSE(StepsBack(aside, aside + 2.0f));
+    CHECK(PatrolClearance({ patrol }, { 0.0f, 25.0f, 0.0f }, STAND_FREE_SEC) > 0.0f);
+    // Standing creatures and other floors do not count.
+    CHECK(PatrolClearance({ Standing(1, 0.0f, 0.0f, 10.0f) }, { 0.0f, 0.0f, 0.0f }, STAND_FREE_SEC) > 1000.0f);
+    CHECK(PatrolClearance({ patrol }, { 0.0f, 0.0f, 20.0f }, STAND_FREE_SEC) > 1000.0f);
+}
+
+TEST_CASE("Way: summons are not called where a creature nobody has pulled notices them", "[botway]")
+{
+    Body spirit = Standing(11000593, 0.0f, 0.0f, 21.5f);
+    spirit.ReachYd = 16.5f;
+    CHECK(SummonsWake({ spirit }, { 19.0f, 0.0f, 0.0f }, 3.0f, 8.0f));
+    CHECK_FALSE(SummonsWake({ spirit }, { 20.0f, 0.0f, 0.0f }, 3.0f, 8.0f));
+    CHECK_FALSE(SummonsWake({ spirit }, { 5.0f, 0.0f, 20.0f }, 3.0f, 8.0f));
+    // A patrol counts where it walks while they stand there.
+    Body patrol{ 11000565, 19.5f, { { 40.0f, 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 16.0f, 0.0f } } };
+    patrol.ReachYd = 16.5f;
+    CHECK(SummonsWake({ patrol }, { 5.0f, 0.0f, 0.0f }, 3.0f, 8.0f));
+    CHECK_FALSE(SummonsWake({ patrol }, { 5.0f, 0.0f, 0.0f }, 3.0f, 2.0f));
+}
+
+TEST_CASE("Way: a strike round a creature on its straight run reaches the ones it passes", "[botway]")
+{
+    Body stands = Standing(1, 30.0f, 10.0f, 10.5f);
+    stands.ReachYd = 1.5f;
+    std::vector<Step> const run{ { 0.0f, 0.0f, 0.0f }, { 60.0f, 0.0f, 0.0f } };
+    // Its place and its body count, not its aggro range.
+    CHECK(StruckOnWay(run, 7.0f, { stands }, 9.0f) == 0);
+    CHECK(StruckOnWay(run, 7.0f, { stands }, 8.0f) < 0);
+    // The run ends before it, or passes a floor above it.
+    CHECK(StruckOnWay({ { 0.0f, 0.0f, 0.0f }, { 20.0f, 0.0f, 0.0f } }, 7.0f, { stands }, 9.0f) < 0);
+    CHECK(StruckOnWay({ { 0.0f, 0.0f, 30.0f }, { 60.0f, 0.0f, 30.0f } }, 7.0f, { stands }, 9.0f) < 0);
+    // Its body is at the far end of the run's last step.
+    CHECK(StruckOnWay({ { 0.0f, 0.0f, 0.0f }, { 30.0f, 0.0f, 0.0f } }, 7.0f, { stands }, 9.0f) == 0);
+    CHECK(StruckOnWay(run, 7.0f, {}, 9.0f) < 0);
+}

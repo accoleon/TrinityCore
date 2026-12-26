@@ -23,6 +23,7 @@
 #include "Define.h"
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <utility>
 #include <vector>
 
@@ -134,6 +135,11 @@ namespace BotWayRules
         return (puller.Recovers && !puller.Attacked) || (!puller.Planned && (puller.ToGate || (!puller.Attacked && (puller.Chases || puller.Rests))));
     }
 
+    /// What a puller's walk with its pack strays from the line it was planned on.
+    constexpr float REACH_SLACK_YD = 1.0f;
+    /// The yards past a creature's own reach that no margin taken off a radius goes below.
+    constexpr float PASSED_YD = 0.5f;
+
     /// A creature nobody has pulled: its aggro radius with the margin and its walk from now on (one point when it stands).
     struct Body
     {
@@ -143,14 +149,16 @@ namespace BotWayRules
         float KeepYd = 0.0f;                    // the puller keeps this far from it (its radius at least)
         bool Unplanned = false;                 // on no pull of a route with a corridor
         bool Kept = false;                      // the corridor's table names the yards kept from it
+        float ReachYd = 0.0f;                   // its aggro radius alone: no walk is led nearer, whatever is taken off the margins
 
         bool Walks() const { return Places.size() > 1; }
+        /// `Radius` with \a lessYd taken off, `PASSED_YD` past the creature's own reach at least.
+        float Less(float lessYd) const { return std::max(Radius - lessYd, std::min(Radius, ReachYd > 0.0f ? ReachYd + PASSED_YD : 0.0f)); }
         float Margin() const { return Walks() ? PATROL_MARGIN_YD : MARGIN_YD; }
     };
 
     /// The radius of a standing creature for a member that goes with the puller of a draw: where the puller walked by nearer than the margins
     /// round the creature's own reach (\a passedYd, its nearest point) and was not noticed, the member walks by too.
-    constexpr float PASSED_YD = 0.5f;
     inline float PassedRadius(float radius, float reachYd, float passedYd)
     {
         return std::min(radius, std::max(reachYd + PASSED_YD, passedYd - PASSED_YD));
@@ -356,7 +364,7 @@ namespace BotWayRules
                 Body const& body = bodies[n.Body];
                 BotPatrolRules::TrackPoint const at = BotPatrolRules::PlaceAt(body.Places, yd / speed);
                 float const away = std::hypot(member.X - at.X, member.Y - at.Y);
-                if (away >= body.Radius - lessYd || away >= n.StartYd - CLOSER_YD || std::fabs(member.Z - at.Z) > FLOOR_YD)
+                if (away >= body.Less(lessYd) || away >= n.StartYd - CLOSER_YD || std::fabs(member.Z - at.Z) > FLOOR_YD)
                     continue;
                 if (counts(body, at, member))
                     return { n.Body, yd, at, member };
@@ -425,6 +433,60 @@ namespace BotWayRules
                         std::fabs(at.Z - place.Z) <= FLOOR_YD && std::hypot(at.X - place.X, at.Y - place.Y) < body.Radius)
                         return true;
         return false;
+    }
+
+    /// The least yards a patrol among \a bodies keeps outside its radius of a member that stands at \a at in the next \a sec seconds; negative inside it.
+    inline float PatrolClearance(std::vector<Body> const& bodies, Step const& at, float sec)
+    {
+        float least = std::numeric_limits<float>::max();
+        for (Body const& body : bodies)
+            if (body.Walks())
+                for (float t = 0.0f; t <= sec; t += 0.5f)
+                    if (BotPatrolRules::TrackPoint const place = BotPatrolRules::PlaceAt(body.Places, t); std::fabs(at.Z - place.Z) <= FLOOR_YD)
+                        least = std::min(least, std::hypot(at.X - place.X, at.Y - place.Y) - body.Radius);
+        return least;
+    }
+
+    /// Whether a member that finds no place free of a patrol steps to one that is \a there clear instead of staying where it is \a here clear.
+    constexpr float BACK_GAINS_YD = 3.0f;
+    constexpr bool StepsBack(float here, float there) { return there > here + BACK_GAINS_YD; }
+
+    /// Whether summons called at \a at wake one of \a bodies: they stand up to \a spreadYd round it for \a sec seconds, a patrol walks meanwhile.
+    inline bool SummonsWake(std::vector<Body> const& bodies, Step const& at, float spreadYd, float sec)
+    {
+        for (Body const& body : bodies)
+        {
+            float const reach = (body.ReachYd > 0.0f ? body.ReachYd : body.Radius) + spreadYd;
+            for (float t = 0.0f; t <= (body.Walks() ? sec : 0.0f); t += 0.5f)
+                if (BotPatrolRules::TrackPoint const place = BotPatrolRules::PlaceAt(body.Places, t);
+                    std::fabs(at.Z - place.Z) <= FLOOR_YD && std::hypot(at.X - place.X, at.Y - place.Y) < reach)
+                    return true;
+        }
+        return false;
+    }
+
+    /// The first creature of \a bodies whose body comes within \a strikeYd of the walk \a way at \a speed; below 0: none. What strikes round the walker
+    /// reaches it there. A body's `ReachYd` is its combat reach here.
+    inline int32 StruckOnWay(std::vector<Step> const& way, float speed, std::vector<Body> const& bodies, float strikeYd)
+    {
+        if (way.size() < 2 || speed <= 0.0f)
+            return -1;
+        float const length = LengthOf(way);
+        uint32 const steps = uint32(std::ceil(length / STEP_YD));
+        for (uint32 k = 0; k <= steps; ++k)
+        {
+            float const yd = std::min(float(k) * STEP_YD, length);
+            Step const at = AlongWay(way, yd);
+            for (std::size_t i = 0; i < bodies.size(); ++i)
+            {
+                if (bodies[i].Places.empty())
+                    continue;
+                BotPatrolRules::TrackPoint const place = BotPatrolRules::PlaceAt(bodies[i].Places, yd / speed);
+                if (std::fabs(at.Z - place.Z) <= FLOOR_YD && std::hypot(at.X - place.X, at.Y - place.Y) <= strikeYd + bodies[i].ReachYd)
+                    return int32(i);
+            }
+        }
+        return -1;
     }
 
     /// Whether a member that stepped back \a sinceBackMs ago (\a stepped: it did) may go on to the waypoint \a at.

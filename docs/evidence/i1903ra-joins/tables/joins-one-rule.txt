@@ -1,0 +1,52 @@
+ra keys 12 events 5 creatures 9 events a key 0.42 creatures a key 0.75 {'60-140': 4, '140-260': 1}
+   k6 80 s Yearling557+Yearling567+Matriarch551 first hit (153640, None, 'Vouteiglelrf', 0.0) nearest (21.6, 'dps', 'hazard/UpdateCombatHazardAvoidance@-0.5') deaths 0
+   k7 229 s Tender601+Tender600+Gatherer594 first hit (121253, None, 'Keinurg', 0.36) nearest (10.8, 'tank', 'stand/stand_step@-9.3') deaths 0
+   k10 137 s Hunger565 first hit (1306639, None, 'Shaebraethri', 0.0) nearest (19.1, 'dps', '-') deaths 5
+   k11 98 s Hunger593 first hit (1310209, None, 'Neldrineimrk', 0.0) nearest (70.3, 'healer', '-') deaths 5
+   k11 120 s Hunger565 first hit (432616, None, 'Treidothark', 0.0) nearest (31.9, 'healer', '-') deaths 13
+qa keys 12 events 6 creatures 8 events a key 0.50 creatures a key 0.67 {'140-260': 4, '60-140': 2}
+   k4 231 s Hunger565 first hit None nearest (14.3, 'dps', '-') deaths 0
+   k5 102 s Yearling567+Matriarch551+Yearling557 first hit (1306639, None, 'Zodrelari', 0.0) nearest (47.3, 'dps', '-') deaths 0
+   k5 106 s Hunger593 first hit (1310209, None, 'Zolveinari', 0.0) nearest (39.3, 'dps', '-') deaths 0
+   k5 245 s Hunger565 first hit (1310209, None, 'Zodrelari', 0.0) nearest (22.1, 'dps', 'way/BotWayOrders@-1.3') deaths 0
+   k6 228 s Hunger565 first hit None nearest (15.5, 'tank', 'ride/BotPaceOrders@-5.5') deaths 5
+   k6 247 s Hunger593 first hit (432616, None, 'Treidothark', 0.0) nearest (18.6, 'dps', 'boon/BotBoonOrders@-2.9') deaths 5
+qp keys 12 events 7 creatures 11 events a key 0.58 creatures a key 0.92 {'140-260': 2, '260-420': 3, '60-140': 2}
+   k3 198 s Hunger565 first hit None nearest (35.4, 'dps', '-') deaths 0
+   k4 289 s Gatherer564+Tender592+Gatherer562 first hit None nearest (18.8, 'healer', '-') deaths 0
+   k5 313 s Hunger593 first hit (1286970, None, 'Dekeivliazb', 0.2) nearest (15.4, 'healer', 'way/BotWayOrders@-4.6') deaths 0
+   k6 285 s Hunger593 first hit None nearest (16.3, 'tank', '-') deaths 0
+   k9 128 s Hunger593 first hit None nearest (21.5, 'dps', 'way/BotWayOrders@-3.2') deaths 10
+   k9 151 s Hunger565 first hit None nearest (8.8, 'dps', 'hazard/UpdateCombatHazardAvoidance@-7.3') deaths 10
+   k12 110 s Yearling567+Matriarch551+Yearling557 first hit (1306639, None, 'Moumeazh', 0.0) nearest (44.6, 'dps', 'way/BotWayOrders@-3.3') deaths 0
+qc keys 12 events 5 creatures 10 events a key 0.42 creatures a key 0.83 {'0-60': 1, '60-140': 2, '140-260': 2}
+   k4 29 s Tender528+Gatherer508 first hit None nearest (24.9, 'dps', '-') deaths 5
+   k5 85 s Striker545 first hit (153640, None, 'Vouteiglelae', 0.0) nearest (21.9, 'healer', 'hazard/UpdateCombatHazardAvoidance@-4.2') deaths 0
+   k6 175 s Tender601+Tender600+Gatherer594 first hit None nearest (27.1, 'tank', '-') deaths 0
+   k10 155 s Hunger565 first hit None nearest (20.4, 'healer', 'way/BotWayOrders@-0.7') deaths 0
+   k11 65 s Gatherer553+Tender566+Gatherer558 first hit None nearest (20.7, 'dps', 'hazard/UpdateCombatHazardAvoidance@-4.2') deaths 0
+qm keys 8 events 5 creatures 11 events a key 0.62 creatures a key 1.38 {'140-260': 3, '60-140': 1, '260-420': 1}
+   k1 222 s Tender601+Tender600+Gatherer603 first hit (1310088, None, 'Zodrelqma', 0.0) nearest (10.7, 'tank', '-') deaths 0
+   k2 120 s Hunger565 first hit (459497, None, 'Zothouqmd', 0.49) nearest (15.0, 'tank', 'stand/stand_step@-2.0') deaths 0
+   k3 232 s Hunger565 first hit (1306639, None, 'Zodrelqmb', 0.0) nearest (40.7, 'healer', 'hazard/UpdateCombatHazardAvoidance@-1.5') deaths 0
+   k3 265 s Striker580+Striker585+Striker579 first hit None nearest (19.0, 'healer', '-') deaths 0
+   k4 216 s Tender601+Gatherer603+Tender600 first hit (1286970, None, 'Zodrelqmg', 0.5) nearest (16.9, 'tank', '-') deaths 0
+qf keys 8 events 2 creatures 4 events a key 0.25 creatures a key 0.50 {'140-260': 1, '260-420': 1}
+   k4 197 s Tender601+Tender600+Gatherer603 first hit (1310088, None, 'Vodrelaf', 0.18) nearest (5.6, 'tank', '-') deaths 0
+   k4 348 s Hunger565 first hit None nearest (14.5, 'healer', 'way/BotWayOrders@-3.3') deaths 0
+qn keys 8 events 0 creatures 0 events a key 0.00 creatures a key 0.00 {}
+qi keys 12 events 11 creatures 19 events a key 0.92 creatures a key 1.58 {'0-60': 4, '140-260': 5, '260-420': 2}
+   k1 48 s Yearling023+Yearling024 first hit (1310088, None, 'Dekeivliawa', 0.0) nearest (23.5, 'tank', '-') deaths 0
+   k2 48 s Yearling023+Yearling024 first hit (1310088, None, 'Dekeivliawb', 0.0) nearest (23.8, 'tank', '-') deaths 0
+   k2 221 s Mauler071+Mauler072 first hit (7268, None, 'Flarideisawb', 0.24) nearest (16.0, 'tank', '-') deaths 0
+   k3 48 s Yearling023+Yearling024 first hit (1310088, None, 'Dekeivliawc', 0.0) nearest (23.0, 'tank', '-') deaths 0
+   k3 372 s Determination065 first hit (1310088, None, 'Dekeivliawc', 0.17) nearest (15.9, 'tank', '-') deaths 0
+   k4 48 s Yearling023+Yearling024 first hit (1310088, None, 'Dekeivliawd', 0.0) nearest (22.7, 'tank', '-') deaths 0
+   k8 181 s Yearling043 first hit (1306639, None, 'Zodrelawh', 0.0) nearest (1.7, 'tank', '-') deaths 0
+   k8 183 s Yearling042 first hit (1310209, None, 'Zothouawh', 0.0) nearest (3.4, 'healer', '-') deaths 0
+   k9 143 s Yearling043+Yearling042 first hit (1310209, None, 'Zouglorawi', 0.0) nearest (7.7, 'dps', '-') deaths 0
+   k10 156 s Yearling043+Yearling042 first hit (1310209, None, 'Zouglorawj', 0.0) nearest (10.8, 'healer', '-') deaths 0
+   k10 365 s Revenant070+Revenant069 first hit (1310088, None, 'Zodrelawj', 0.24) nearest (9.1, 'dps', '-') deaths 2
+qx keys 10 events 2 creatures 6 events a key 0.20 creatures a key 0.60 {'140-260': 2}
+   k7 230 s Gatherer564+Tender592+Gatherer562 first hit None nearest (19.5, 'healer', 'way/BotWayOrders@-9.5') deaths 0
+   k8 242 s Gatherer564+Tender592+Gatherer562 first hit None nearest (19.0, 'healer', 'hazard/UpdateCombatHazardAvoidance@-2.8') deaths 0

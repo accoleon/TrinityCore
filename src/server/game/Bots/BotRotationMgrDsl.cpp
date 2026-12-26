@@ -38,6 +38,7 @@
 #include "BotMgr.h"
 #include "BotQuestMgr.h"
 #include "BotVendorMgr.h"
+#include "BotWayOrders.h"
 #include "BotAggroMap.h"
 #include "BotTankTools.h"
 #include "BotTargetMgr.h"
@@ -100,6 +101,22 @@ namespace
     /// How far a caster may walk while its own caster-centred area aura (Starfall 191034, a periodic trigger round the
     /// caster) still ticks: the area-open test reaches this much further for such a spell.
     constexpr float BOT_FOLLOWING_AREA_WALK_YD = 15.0f;
+
+    /// Guardians are called with the caster's target within this.
+    constexpr float SUMMON_TARGET_YD = 40.0f;
+
+    /// Whether \a info summons guardians that fight by themselves; a totem, a companion and a vehicle do not.
+    bool CallsFighters(SpellInfo const* info)
+    {
+        return std::any_of(info->GetEffects().begin(), info->GetEffects().end(), [](SpellEffectInfo const& effect)
+        {
+            SummonPropertiesEntry const* const properties = effect.IsEffect(SPELL_EFFECT_SUMMON) ? sSummonPropertiesStore.LookupEntry(uint32(effect.MiscValueB)) : nullptr;
+            if (!properties)
+                return false;
+            SummonTitle const title = SummonTitle(properties->Title);
+            return properties->Control == SUMMON_CATEGORY_PET || title == SummonTitle::Guardian || title == SummonTitle::Minion;
+        });
+    }
 
     // Whether a spell moves its caster (a charge, a jump, a leap back). Started while the
     // caster is already on a charge or jump spline, it replaces that spline's movement generator
@@ -1343,6 +1360,13 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             noteGate("only_tank_opens", "worn_proc", 69, castId, gateSpell, rule.Line, castTarget);
             continue;
         }
+        // ... nor on what guardians called now would wake or run past: they fight the member's target by themselves.
+        if (Unit const* const fought = bot->GetVictim(); fought && bot->GetMap()->IsDungeon() && CallsFighters(castInfo)
+            && !BotWayOrders::SummonsFit(bot, fought, SUMMON_TARGET_YD))
+        {
+            noteGate("only_tank_opens", "summon", 74, castId, gateSpell, rule.Line, castTarget);
+            continue;
+        }
         // ... and an area spell does not start where it would reach one (Multi-Shot, Shuriken Storm, a pet's area):
         // any spell with an enemy area (its own or a periodic trigger's - a self aura reads as positive), the
         // tank's too (`AreaOpenAllowed` lets the tank's pack and whatever fights the party through).
@@ -1386,7 +1410,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 Position const end = bot->GetFirstCollisionPosition(ARCANE_ORB_WAY_YD, bot->GetRelativeAngle(castTarget));
                 float const longYd = bot->GetExactDist(end);
                 bool flies = true;
-                for (float yd = orbRadius; flies && yd <= longYd && orbRadius > 0.0f; yd += orbRadius)
+                for (float yd = BotAreaReach::NextOrbYd(0.0f, orbRadius, longYd); flies && yd > 0.0f; yd = BotAreaReach::NextOrbYd(yd, orbRadius, longYd))
                 {
                     float const share = yd / longYd;
                     flies = sBotDungeonMgr->AreaOpenAllowed(bot, bot->GetPositionX() + share * (end.GetPositionX() - bot->GetPositionX()),

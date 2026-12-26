@@ -18,6 +18,7 @@
 #include "BotGatherCapacity.h"
 #include "BotPaceOrders.h"
 #include "BotPatrolOrders.h"
+#include "BotPullApproach.h"
 #include "BotPullApproachOrders.h"
 #include "BotDungeonMgrInternal.h"
 #include "BotWayRules.h"
@@ -225,6 +226,7 @@ void BotDungeonMgr::PickHoldSpot(Player* bot, Run& run, Creature* head)
             break;
         candidates.push_back(*it);
     }
+    std::vector<std::array<float, 3>> const walked = candidates;
 
     // The head's own point is the last candidate: when every point the tank walked lies across a patrol's path from the
     // pack, the fight is held where the pack stands.
@@ -276,7 +278,7 @@ void BotDungeonMgr::PickHoldSpot(Player* bot, Run& run, Creature* head)
     float bestMargin = -std::numeric_limits<float>::max();
     size_t bestIndex = 0;
     bool found = false;
-    for (size_t i = 0; i < candidates.size(); ++i)
+    auto const tests = [&](size_t i)
     {
         ++tried;
         Creature* nearest = nullptr;
@@ -305,7 +307,7 @@ void BotDungeonMgr::PickHoldSpot(Player* bot, Run& run, Creature* head)
             bestNearest = nearest;
             bestMargin = margin;
             found = true;
-            break;
+            return;
         }
         // None clear: the one with the widest margin is the spot.
         if (margin > bestMargin)
@@ -314,7 +316,9 @@ void BotDungeonMgr::PickHoldSpot(Player* bot, Run& run, Creature* head)
             bestNearest = nearest;
             bestIndex = i;
         }
-    }
+    };
+    for (size_t i = 0; i < candidates.size() && !found; ++i)
+        tests(i);
 
     // Every point walked and the head's own lie near a patrol's walk: the nearest free point round the head. None: the
     // candidate the patrol comes near last.
@@ -339,8 +343,18 @@ void BotDungeonMgr::PickHoldSpot(Player* bot, Run& run, Creature* head)
         tried += tested;
     }
 
-    // Every point walked lies in reach of a creature that waits and is no part of the pull: the nearest clear one round the tank.
-    if (!found && !atPack && reachedIndex.empty())
+    // No place at the pack is out of reach of a creature that waits and is no part of the pull: the pack comes to a place the tank walked, as any other.
+    if (BotPullApproach::HoldsOnWalked(found, atPack, !reachedIndex.empty()))
+        for (std::array<float, 3> const& at : walked)
+        {
+            candidates.push_back(at);
+            tests(candidates.size() - 1);
+            if (found)
+                break;
+        }
+
+    // Every point walked lies in reach of such a creature: the nearest clear one round the tank.
+    if (!found && reachedIndex.empty())
         if (Position spot; BotPullApproachOrders::WaitPlaceMoves(bot, run, bot->GetPosition(), spot)
             && !BotPatrolOrders::DrawCrossedBy(bot, head, patrols, { spot.GetPositionX(), spot.GetPositionY(), spot.GetPositionZ() }))
         {
