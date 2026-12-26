@@ -221,6 +221,14 @@ namespace BotDefensiveValue
         return best;
     }
 
+    std::optional<std::size_t> LastAnswer(std::vector<float> const& worths, std::optional<uint32> lastPressMs)
+    {
+        if (worths.empty() || (lastPressMs && *lastPressMs < LAST_AFTER_MS))
+            return std::nullopt;
+        auto const best = std::max_element(worths.begin(), worths.end());
+        return *best >= LEAST_WORTH_PCT ? std::optional<std::size_t>(std::size_t(best - worths.begin())) : std::nullopt;
+    }
+
     std::optional<std::size_t> Fittest(float projectedPct, std::vector<float> const& worths, std::vector<float> const& bars)
     {
         std::optional<std::size_t> best;

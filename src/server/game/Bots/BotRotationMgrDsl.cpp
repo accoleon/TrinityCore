@@ -1764,7 +1764,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             if (char const* const externalRow = ExternalRowKind(rule))
             {
                 // An external row's cast fires its order on the controller's board (or is recorded as the bot's own).
-                uint64 const orderId = FireExternalOrder(bot, castTarget, castInfo);
+                uint64 const orderId = FireExternalOrder(bot, castTarget, spellInfo);
                 FightSpan(BotEvent("Combat", "rotation", "external_cast").Bot(bot), bot).UInt("spell", castId)
                     .Str("target", castTarget->GetName()).UInt("target_guid", castTarget->GetGUID().GetCounter()).UInt("line", rule.Line)
                     .Str("row", externalRow).UInt("order_id", orderId).Real("target_hp_pct", castTarget->GetHealthPct()).Emit();

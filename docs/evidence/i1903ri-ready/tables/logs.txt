@@ -1,0 +1,153 @@
+keys 17 minutes 466
+| spell | caster | presses | a minute | tank/self | health at press p10/p25/median/p75/p90 | 1 s, 2 s, 4 s before (median) | s since over 70 (median) | taken 3 s before, 3 s after (median) |
+| Frenzied Regeneration 22842 | Druid-Feral | 36 | 0.638 | 0/36 | 40/52/75/100/100 | 100, 100, 100 | 0.4 | 44, 70 |
+| Frenzied Regeneration 22842 | Druid-Guardian | 777 | 2.585 | 777/777 | 55/67/82/98/100 | 83, 90, 95 | 0.4 | 27, 42 |
+| Barkskin 22812 | Druid-Feral | 41 | 0.727 | 0/41 | 66/78/100/100/100 | 100, 100, 100 | 0.4 | 0, 55 |
+| Barkskin 22812 | Druid-Guardian | 304 | 1.011 | 304/304 | 58/72/86/100/100 | 89, 93, 96 | 0.5 | 19, 30 |
+| Celestial Infusion 1241059 | Monk-Brewmaster | 180 | 2.152 | 180/180 | 49/68/85/97/100 | 86, 84, 87 | 0.2 | 53, 177 |
+| Incarnation 102558 | Druid-Guardian | 142 | 0.472 | 142/142 | 65/76/89/100/100 | 92, 92, 97 | 0.4 | 12, 39 |
+| Vampiric Blood 55233 | DeathKnight-Blood | 85 | 1.540 | 85/85 | 55/73/92/100/100 | 96, 97, 100 | 0.5 | 24, 44 |
+| Survival Instincts 61336 | Druid-Feral | 13 | 0.230 | 0/13 | 54/63/94/100/100 | 100, 100, 100 | 0.4 | 46, 50 |
+| Survival Instincts 61336 | Druid-Guardian | 62 | 0.206 | 62/62 | 42/56/73/93/100 | 78, 87, 91 | 0.7 | 41, 24 |
+| Spirit Link Totem 98008 | Shaman-Restoration | 43 | 0.141 | 0/43 | 51/64/85/100/100 | 85, 93, 95 | 0.4 | 17, 51 |
+| Dancing Rune Weapon 49028 | DeathKnight-Blood | 31 | 0.562 | 31/31 | 60/72/86/100/100 | 87, 100, 98 | 1.0 | 10, 38 |
+| Divine Shield 642 | Paladin-Holy | 18 | 0.134 | 0/18 | 64/69/91/100/100 | 91, 95, 89 | 1.4 | 0, 0 |
+| Divine Shield 642 | Paladin-Protection | 3 | 0.111 | 3/3 | 22/22/37/37/37 | 46, 90, 75 | 1.5 | 87, 0 |
+| Divine Shield 642 | Paladin-Retribution | 6 | 0.107 | 0/6 | 30/39/63/90/98 | 75, 80, 83 | 0.4 | 51, 0 |
+| Blessing of Sacrifice 6940 | Paladin-Holy | 19 | 0.141 | 5/0 | 36/70/99/100/100 | 89, 94, 100 | 0.6 | 12, 53 |
+| Blessing of Sacrifice 6940 | Paladin-Protection | 5 | 0.185 | 0/0 | 45/63/100/100/100 | 96, 99, 100 | 0.4 | 5, 43 |
+| Blessing of Sacrifice 6940 | Paladin-Retribution | 3 | 0.054 | 0/0 | 43/43/65/65/65 | 59, 54, 58 | 2.5 | 3, 0 |
+| Icebound Fortitude 48792 | DeathKnight-Blood | 12 | 0.217 | 12/12 | 49/64/82/100/100 | 84, 96, 99 | 0.4 | 18, 65 |
+| Icebound Fortitude 48792 | DeathKnight-Frost | 14 | 0.240 | 0/14 | 36/57/83/100/100 | 92, 88, 94 | 1.3 | 0, 69 |
+| Fortifying Brew 115203 | Monk-Brewmaster | 22 | 0.263 | 22/22 | 47/56/73/89/96 | 80, 75, 92 | 0.1 | 116, 268 |
+| Blessing of Protection 1022 | Paladin-Holy | 8 | 0.059 | 1/2 | 46/50/83/89/96 | 89, 91, 98 | 1.1 | 18, 1 |
+| Blessing of Protection 1022 | Paladin-Retribution | 6 | 0.107 | 0/6 | 31/64/69/76/100 | 83, 100, 100 | 0.9 | 16, 0 |
+| Lay on Hands 633 | Paladin-Holy | 11 | 0.082 | 2/3 | 11/20/35/53/64 | 35, 52, 78 | 2.5 | 70, 4 |
+| Lay on Hands 633 | Paladin-Retribution | 2 | 0.036 | 0/1 | 22/22/22/22/22 | 61, 54, 53 | 2.1 | 53, 50 |
+| Ardent Defender 31850 | Paladin-Protection | 13 | 0.481 | 13/13 | 36/52/63/87/99 | 62, 61, 77 | 1.7 | 55, 26 |
+| Guardian Spirit 47788 | Priest-Holy | 3 | 0.111 | 1/1 | 50/50/92/92/92 | 70, 73, 95 | 0.9 | 34, 74 |
+| Lay on Hands 471195 | Paladin-Holy | 2 | 0.015 | 0/1 | 22/22/22/22/22 | 31, 63, 86 | 2.5 | 76, 60 |
+| Lay on Hands 471195 | Paladin-Protection | 1 | 0.037 | 1/1 | 64/64/64/64/64 | 46, 82, 66 | 1.0 | 40, 40 |
+| Blessing of Spellwarding 204018 | Paladin-Protection | 3 | 0.111 | 2/2 | 51/51/60/60/60 | 70, 96, 100 | 0.8 | 71, 46 |
+  Lay on Hands 22980036 273 on Paladin-Holy self hp 84>51>35>35, before 48% Spoiled Supplies, after 48% Spoiled Supplies
+  Lay on Hands 22980036 529 on DeathKnight-Blood  hp 76>49>0>11, before 134% Melee, after 161% Melee
+  Lay on Hands 24460440 80 on Paladin-Holy self hp 100>81>63>53, before 101% Rotten Supplies, after 20% Feast of Misery
+  Lay on Hands 24460440 721 on Rogue-Subtlety  hp 100>74>30>35, before 68% Cryo Surge, after 0% 
+  Lay on Hands 24460440 1427 on Rogue-Subtlety  hp 68>52>27>36, before 48% Earthquake, after 0% 
+  Lay on Hands 24884139 37 on Rogue-Subtlety  hp 62>52>37>22, before 50% Razor Dive, after 50% Razor Dive
+  Lay on Hands 26968381 62 on Rogue-Subtlety  hp 100>100>81>4, before 122% Rotten Ground, after 0% Rotten Ground
+  Lay on Hands 26968381 477 on Paladin-Holy self hp 78>74>55>64, before 70% Spoiled Supplies, after 65% Toxic Spores
+  Lay on Hands 26968381 1283 on Shaman-Elemental  hp 66>52>37>20, before 54% Searing Magma, after 0% 
+  Lay on Hands 26968381 1482 on Rogue-Subtlety  hp 100>81>92>23, before 87% Volatile Flames, after 40% Volatile Flames
+  Lay on Hands 27217303 1316 on Paladin-Retribution self hp 45>55>85>33, before 56% Primal Echo, after 50% Primal Echo
+  Lay on Hands 27681167 440 on Druid-Guardian  hp 70>50>18>57, before 62% Melee, after 4% Toxic Spores
+  Lay on Hands 27681167 1325 on Warrior-Arms  hp 44>17>17>72, before 84% Volatile Flames, after 0% 
+  Lay on Hands 24953478 893 on Paladin-Holy self hp 72>26>22>22, before 82% Rime Detonation, after 15% Frozen Tempest
+  Lay on Hands 24953478 1290 on Rogue-Subtlety  hp 100>100>39>44, before 70% Volatile Flames, after 105% Lightning Bolt
+  Lay on Hands 27677950 216 on Paladin-Protection self hp 66>82>46>64, before 40% Melee, after 40% Melee
+  Blessing of Sacrifice 22980036 167 on Shaman-Elemental  hp 68>68>68>73, before 30% Razor Dive, after 107% Feast of Misery
+  Blessing of Sacrifice 22980036 532 on DeathKnight-Blood  hp 0>25>100>99, before 92% Melee, after 48% Melee
+  Blessing of Sacrifice 22980036 984 on Warrior-Arms  hp 100>81>83>74, before 43% Glacial Torment, after 23% Glacial Torment
+  Blessing of Sacrifice 24460440 82 on Warlock-Demonology  hp 88>71>44>36, before 45% Feast of Misery, after 48% Razor Dive
+  Blessing of Sacrifice 24460440 333 on Mage-Arcane  hp 100>86>86>71, before 30% Toxic Spores, after 35% Hearty Bellow
+  Blessing of Sacrifice 24460440 701 on Warlock-Demonology  hp 100>100>74>53, before 49% Cryo Surge, after 99% Cryo Surge
+  Blessing of Sacrifice 24460440 1203 on Monk-Brewmaster  hp 61>93>62>70, before 109% Shoot, after 335% Shoot
+  Blessing of Sacrifice 24953478 946 on Rogue-Subtlety  hp 100>100>100>100, before 0% , after 18% Frozen Tempest
+  Blessing of Sacrifice 24953478 1519 on Shaman-Enhancement  hp 68>100>100>100, before 0% , after 72% Echoing Maul
+  Blessing of Sacrifice 26968381 447 on Shaman-Elemental  hp 100>100>100>100, before 0% , after 100% Hearty Bellow
+  Blessing of Sacrifice 26968381 580 on DeathKnight-Blood  hp 100>100>100>99, before 3% Melee, after 117% Melee
+  Blessing of Sacrifice 26968381 1378 on Warrior-Arms  hp 100>100>100>100, before 0% , after 66% Primal Echo
+  Blessing of Sacrifice 26968381 1586 on Shaman-Elemental  hp 100>100>100>100, before 0% , after 108% Echoing Maul
+  Blessing of Sacrifice 26968381 1805 on Shaman-Elemental  hp 98>100>100>100, before 0% , after 98% Echoing Maul
+  Blessing of Sacrifice 27217303 353 on Shaman-Restoration  hp 58>54>59>65, before 50% Spoiled Supplies, after 0% Toxic Spores
+  Blessing of Sacrifice 27217303 478 on Shaman-Restoration  hp 0>0>34>43, before 0% , after 0% Toxic Spores
+  Blessing of Sacrifice 27217303 1634 on Shaman-Restoration  hp 100>100>100>99, before 3% Unstable Felheart Crystal, after 104% Echoing Maul
+  Blessing of Sacrifice 27677950 324 on Priest-Shadow  hp 76>99>96>100, before 5% Toxic Spores, after 0% 
+  Blessing of Sacrifice 27677950 406 on Hunter-Survival  hp 100>80>81>63, before 42% Spoiled Supplies, after 43% Spoiled Supplies
+  Blessing of Sacrifice 27677950 703 on Priest-Shadow  hp 50>34>28>45, before 45% Cryo Surge, after 41% Glacial Tomb
+  Blessing of Sacrifice 27677950 1310 on Priest-Shadow  hp 100>100>100>100, before 0% , after 66% Primal Echo
+  Blessing of Sacrifice 27677950 1479 on Priest-Shadow  hp 100>100>100>100, before 0% , after 77% Echoing Maul
+  Blessing of Sacrifice 27681167 66 on Rogue-Subtlety  hp 84>72>88>86, before 43% Razor Dive, after 53% Feast of Misery
+  Blessing of Sacrifice 27681167 271 on Shaman-Elemental  hp 56>56>56>35, before 94% Spoiled Supplies, after 0% Toxic Spores
+  Blessing of Sacrifice 27681167 392 on Shaman-Elemental  hp 44>44>44>44, before 0% , after 0% Toxic Spores
+  Blessing of Sacrifice 27681167 529 on Druid-Guardian  hp 100>94>89>100, before 12% Melee, after 35% Melee
+  Blessing of Sacrifice 27681167 682 on Druid-Guardian  hp 100>100>100>100, before 0% Melee, after 42% Melee
+  Blessing of Protection 22980036 71 on Paladin-Holy self hp 90>86>70>59, before 68% Rotten Supplies, after 40% Rotten Ground
+  Blessing of Protection 22980036 1068 on DeathKnight-Blood  hp 100>100>100>100, before 0% , after 0% 
+  Blessing of Protection 24460440 506 on Mage-Arcane  hp 100>100>97>83, before 17% Razor Dive, after 2% Refraction
+  Blessing of Protection 24884139 311 on Paladin-Retribution self hp 57>50>40>31, before 32% Ravenous Bellow, after 0% 
+  Blessing of Protection 24884139 1324 on Paladin-Retribution self hp 64>64>64>64, before 0% , after 0% Primal Echo
+  Blessing of Protection 24953478 103 on Warrior-Arms  hp 100>64>68>50, before 57% Razor Dive, after 0% 
+  Blessing of Protection 24953478 569 on Shaman-Enhancement  hp 85>61>39>46, before 50% Razor Dive, after 9% Rumbling Ward
+  Blessing of Protection 26968381 543 on Paladin-Holy self hp 100>100>100>89, before 19% Razor Dive, after 0% 
+  Blessing of Protection 27217303 321 on Paladin-Retribution self hp 100>100>100>100, before 0% Rune of Void-Tainted Shell, after 0% Rune of Void-Tainted Shell
+  Blessing of Protection 27217303 702 on Paladin-Retribution self hp 100>100>67>69, before 39% Cryo Surge, after 25% Rumbling Ward
+  Blessing of Protection 27217303 1269 on Paladin-Retribution self hp 100>100>100>100, before 0% Rune of Void-Tainted Shell, after 0% Primal Echo
+  Blessing of Protection 27217303 1647 on Paladin-Retribution self hp 100>100>100>76, before 31% Overwhelming Onslaught, after 0% Overwhelming Onslaught
+  Blessing of Protection 27681167 67 on Shaman-Elemental  hp 83>83>83>87, before 15% Feast of Misery, after 50% Feast of Misery
+  Blessing of Protection 27681167 1188 on Shaman-Elemental  hp 96>96>96>96, before 0% , after 0% Primal Echo
+  Spirit Link Totem 23351536 40 on Shaman-Restoration self hp 100>100>94>97, before 17% Feast of Misery, after 42% Feast of Misery
+  Spirit Link Totem 23351536 326 on Shaman-Restoration self hp 100>100>100>100, before 0% , after 85% Hearty Bellow
+  Spirit Link Totem 23351536 1182 on Shaman-Restoration self hp 100>100>100>100, before 0% , after 69% Primal Echo
+  Spirit Link Totem 23351536 1518 on Shaman-Restoration self hp 100>100>100>100, before 0% , after 43% Echoing Maul
+  Spirit Link Totem 24884139 151 on Shaman-Restoration self hp 53>53>53>90, before 10% Feast of Misery, after 76% Earth Bolt
+  Spirit Link Totem 24884139 826 on Shaman-Restoration self hp 92>73>60>60, before 32% Harsh Winter, after 51% Harsh Winter
+  Spirit Link Totem 26019547 823 on Shaman-Restoration self hp 92>93>67>67, before 31% Harsh Winter, after 32% Harsh Winter
+  Spirit Link Totem 26019547 1247 on Shaman-Restoration self hp 85>66>52>51, before 106% Primal Echo, after 13% Primal Echo
+  Spirit Link Totem 26019547 1728 on Shaman-Restoration self hp 100>100>100>89, before 15% Searing Magma, after 0% 
+  Spirit Link Totem 26582959 158 on Shaman-Restoration self hp 95>72>63>38, before 53% Feast of Misery, after 19% Rotten Supplies
+  Spirit Link Totem 26582959 398 on Shaman-Restoration self hp 90>100>100>100, before 0% , after 107% Hearty Bellow
+  Spirit Link Totem 26582959 800 on Shaman-Restoration self hp 64>91>78>70, before 48% Glacial Tomb, after 114% Pulverize
+  Spirit Link Totem 26582959 1238 on Shaman-Restoration self hp 100>100>44>23, before 106% Primal Echo, after 29% Primal Echo
+  Spirit Link Totem 26582959 1435 on Shaman-Restoration self hp 100>100>59>64, before 45% Spectral Slash, after 169% Spectral Slash
+  Spirit Link Totem 26582959 1629 on Shaman-Restoration self hp 80>83>85>85, before 0% , after 29% Overwhelming Onslaught
+  Spirit Link Totem 26976463 38 on Shaman-Restoration self hp 100>100>100>92, before 16% Feast of Misery, after 74% Feast of Misery
+  Spirit Link Totem 26976463 355 on Shaman-Restoration self hp 100>100>100>100, before 0% , after 99% Hearty Bellow
+  Spirit Link Totem 26976463 858 on Shaman-Restoration self hp 81>79>84>89, before 51% Harsh Winter, after 60% Glacial Tomb
+  Spirit Link Totem 26976463 1241 on Shaman-Restoration self hp 100>70>73>77, before 30% Searing Magma, after 82% Primal Echo
+  Spirit Link Totem 27177711 344 on Shaman-Restoration self hp 100>100>100>100, before 0% , after 114% Hearty Bellow
+  Spirit Link Totem 27177711 842 on Shaman-Restoration self hp 70>63>73>63, before 64% Cryo Surge, after 43% Glacial Tomb
+  Spirit Link Totem 27177711 1234 on Shaman-Restoration self hp 100>100>100>100, before 0% , after 97% Primal Echo
+  Spirit Link Totem 27217303 126 on Shaman-Restoration self hp 100>100>100>100, before 14% Rotten Supplies, after 50% Feast of Misery
+  Spirit Link Totem 27217303 486 on Shaman-Restoration self hp 45>54>58>66, before 0% , after 110% Hearty Bellow
+  Spirit Link Totem 27217303 716 on Shaman-Restoration self hp 100>100>100>100, before 11% Rumbling Ward, after 40% Glacial Tomb
+  Spirit Link Totem 27217303 1144 on Shaman-Restoration self hp 100>100>89>45, before 82% Frozen Tempest, after 31% Frozen Tempest
+  Spirit Link Totem 27217303 1443 on Shaman-Restoration self hp 100>100>100>100, before 0% , after 71% Volatile Flames
+  Spirit Link Totem 27263458 154 on Shaman-Restoration self hp 93>69>70>54, before 55% Feast of Misery, after 0% 
+  Spirit Link Totem 27263458 802 on Shaman-Restoration self hp 94>100>87>73, before 40% Harsh Winter, after 68% Glacial Tomb
+  Spirit Link Totem 27263458 1349 on Shaman-Restoration self hp 100>100>100>74, before 49% Volatile Flames, after 28% Volatile Flames
+  Spirit Link Totem 27263458 1589 on Shaman-Restoration self hp 100>100>100>100, before 0% , after 0% 
+  Spirit Link Totem 27596246 63 on Shaman-Restoration self hp 75>75>75>89, before 12% Feast of Misery, after 65% Feast of Misery
+  Spirit Link Totem 27596246 519 on Shaman-Restoration self hp 48>79>87>87, before 14% Toxic Spores, after 96% Hearty Bellow
+  Spirit Link Totem 27596246 912 on Shaman-Restoration self hp 82>82>82>80, before 36% Harsh Winter, after 48% Cryo Surge
+  Spirit Link Totem 27596246 1157 on Shaman-Restoration self hp 81>79>51>52, before 115% Rimeshatter, after 67% Frozen Tempest
+  Spirit Link Totem 27596246 1537 on Shaman-Restoration self hp 33>33>75>75, before 89% Volatile Flames, after 52% Volatile Flames
+  Spirit Link Totem 27596246 1804 on Shaman-Restoration self hp 100>72>91>94, before 36% Echoing Fury, after 32% Echoing Fury
+  Spirit Link Totem 27677950 198 on Shaman-Restoration self hp 100>100>100>100, before 0% , after 0% 
+  Spirit Link Totem 27677950 693 on Shaman-Restoration self hp 79>80>80>75, before 15% Rumbling Ward, after 46% Cryo Surge
+  Spirit Link Totem 27677950 1026 on Shaman-Restoration self hp 100>100>100>100, before 6% Frozen Tempest, after 39% Frozen Tempest
+  Spirit Link Totem 27677950 1312 on Shaman-Restoration self hp 63>82>52>71, before 43% Primal Echo, after 13% Primal Echo
+  Spirit Link Totem 27700909 410 on Shaman-Restoration self hp 35>50>55>38, before 73% Toxic Spores, after 90% Hearty Bellow
+  Spirit Link Totem 27700909 1212 on Shaman-Restoration self hp 0>0>79>63, before 53% Searing Magma, after 71% Primal Echo
+  Guardian Spirit 23320902 585 on Druid-Guardian  hp 95>53>70>92, before 59% Frostbite, after 98% Frostbite
+  Guardian Spirit 23320902 947 on Mage-Arcane  hp 93>73>48>50, before 34% Glacial Torment, after 63% Glacial Torment
+  Guardian Spirit 23320902 1550 on Priest-Holy self hp 100>100>100>100, before 0% , after 74% Echoing Maul
+deaths 18 with one ready 15 Lay on Hands ready 7
+   22980036 264 Warrior-Arms Earth Bolt hp 2 s before 84, .5 s 81 ['Lay on Hands']
+   22980036 906 Warrior-Arms Frozen Tempest hp 2 s before 96, .5 s 36 ['Blessing of Sacrifice', 'Blessing of Protection']
+   22980036 1226 Paladin-Holy Volatile Flames hp 2 s before 55, .5 s 55 ['Lay on Hands (own)']
+   23320902 1446 Mage-Arcane Spectral Slash hp 2 s before 61, .5 s 20 []
+   24884139 478 Paladin-Retribution Rotten Supplies hp 2 s before 43, .5 s 3 ['Spirit Link Totem', 'Divine Shield (own)']
+   24884139 812 DemonHunter-Havoc Pulverize hp 2 s before 69, .5 s 94 ['Lay on Hands', 'Blessing of Protection', 'Spirit Link Totem']
+   24953478 644 Rogue-Subtlety Frostbite hp 2 s before 100, .5 s 100 ['Lay on Hands', 'Blessing of Sacrifice']
+   26976463 611 Shaman-Restoration Razor Dive hp 2 s before 30, .5 s 18 ['Spirit Link Totem (own)']
+   26976463 1482 Shaman-Restoration Echoing Maul hp 2 s before 100, .5 s 100 ['Spirit Link Totem (own)']
+   27217303 474 Shaman-Restoration Spoiled Supplies hp 2 s before 54, .5 s 48 ['Lay on Hands', 'Spirit Link Totem (own)']
+   27263458 1401 Shaman-Restoration Echoing Maul hp 2 s before 100, .5 s 100 []
+   27596246 1535 Rogue-Subtlety Volatile Flames hp 2 s before 51, .5 s 51 ['Spirit Link Totem']
+   27596246 1543 DeathKnight-Frost Volatile Flames hp 2 s before 73, .5 s 17 []
+   27677950 784 Warlock-Demonology Pulverize hp 2 s before 69, .5 s 56 ['Lay on Hands', 'Blessing of Protection']
+   27677950 1395 Hunter-Survival Lightning Bolt hp 2 s before 59, .5 s 64 ['Lay on Hands', 'Blessing of Protection']
+   27681167 480 Warrior-Arms Melee hp 2 s before 43, .5 s 43 ['Blessing of Protection']
+   27700909 1199 Rogue-Subtlety Searing Magma hp 2 s before 51, .5 s 7 ['Spirit Link Totem']
+   27700909 1197 Shaman-Restoration Primal Echo hp 2 s before 84, .5 s 19 ['Spirit Link Totem (own)']

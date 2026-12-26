@@ -176,6 +176,12 @@ namespace BotDefensiveValue
     /// Whether the member goes back there at \a healthPct: from half health down the health is worth more than the steps out of an area cost.
     constexpr bool ReturnsTo(float healthPct, Ground ground) { return ground == Ground::Clear || (ground == Ground::Area && healthPct <= HALF_PCT); }
 
+    /// The last answer of a member that dies: of the ready \a options the one that takes the most off what is expected (its place in the list),
+    /// whatever its bar and whatever plan keeps it. None beside one of its own pressed within `LAST_AFTER_MS`, which has yet to show, and none
+    /// that takes off less than `LEAST_WORTH_PCT`.
+    constexpr uint32 LAST_AFTER_MS = 1000;
+    std::optional<std::size_t> LastAnswer(std::vector<float> const& worths, std::optional<uint32> lastPressMs);
+
     /// Of the \a worths and \a bars of the defensives that answer a hit which leaves the member at \a projectedPct: of those that keep it above
     /// `SAVED_PCT` the one the stretch fits best (its worth over its bar), else the one that takes the most off. None when no worth is known.
     constexpr float SAVED_PCT = 5.0f;

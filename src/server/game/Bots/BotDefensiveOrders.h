@@ -77,6 +77,13 @@ namespace BotDefensiveOrders
     /// What \a bot's own \a spell takes off all that the last plan expects at it while it stands, % of its maximum health (0: not known).
     float WorthOf(Player* bot, uint32 spell);
 
+    /// ... and as the last answer of a dying \a bot, at the rate it loses health now: an immunity and a cooldown that is pressed for its attack
+    /// count with what they take off too.
+    float LastWorthOf(Player* bot, uint32 spell);
+
+    /// The health \a player lost over the last `BotDefensiveValue::LOST_MS`, percent, by the last plan of its party of five (0: no such plan).
+    float LostPctOf(Player const* player);
+
     /// The cast of its health-returning defensive \a bot is ordered to make now: the spell (0: none) and the landing of the blow it answers (0: it
     /// takes the health back). `NoteKept`: it was cast.
     std::pair<uint32, uint32> KeptCastOf(Player const* bot);

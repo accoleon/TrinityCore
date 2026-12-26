@@ -254,3 +254,12 @@ TEST_CASE("Defensive value: two hits of different casters close together count a
     facts.Endangered = InDanger(facts, pair);
     CHECK(Choose(facts, pair, { Wall }, { }).has_value());
 }
+
+TEST_CASE("BotDefensiveValue: the last answer of a dying member", "[BotDefensiveValue]")
+{
+    CHECK(LastAnswer({ 12.0f, 60.0f, 0.0f }, std::nullopt) == 1);               // the one that takes the most off
+    CHECK_FALSE(LastAnswer({ 12.0f, 60.0f }, LAST_AFTER_MS - 1));               // one was pressed a moment ago
+    CHECK(LastAnswer({ 12.0f, 60.0f }, LAST_AFTER_MS) == 1);                    // it did not hold
+    CHECK_FALSE(LastAnswer({ 0.0f, LEAST_WORTH_PCT - 0.5f }, std::nullopt));    // none bears on what strikes
+    CHECK_FALSE(LastAnswer({}, std::nullopt));
+}

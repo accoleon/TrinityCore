@@ -55,16 +55,28 @@ namespace
     constexpr float SCRIPTED_HEALTH_PCT = 30.0f;
 
     /// What the aura of \a spell takes off by its client data and the talents of \a bot; nothing for an immunity, which its own rules keep, and for an aura that is
-    /// pressed for its attack.
-    Value::Effect EffectOf(Player const* bot, uint32 spell)
+    /// pressed for its attack. \a last: as the last answer of a dying member these count too.
+    Value::Effect EffectOf(Player const* bot, uint32 spell, bool last = false)
     {
         Value::Effect effect;
         SpellInfo const* const info = sSpellMgr->GetSpellInfo(BotDefensiveAura::Of(spell), DIFFICULTY_NONE);
-        if (!info || info->HasAura(SPELL_AURA_SCHOOL_IMMUNITY) || info->HasAura(SPELL_AURA_MOD_ATTACKER_SPELL_HIT_CHANCE) || info->HasAura(SPELL_AURA_MOD_MELEE_RANGED_CASTING_HASTE)
+        if (!info)
+            return effect;
+        if (last)
+        {
+            for (SpellEffectInfo const& part : info->GetEffects())
+                if (part.IsAura(SPELL_AURA_SCHOOL_IMMUNITY) || (part.IsAura(SPELL_AURA_MOD_ATTACKER_SPELL_HIT_CHANCE) && part.CalcValue(bot) <= -100))
+                {
+                    effect.Share = 1.0f;
+                    effect.Schools = uint32(part.MiscValue);
+                    return effect;
+                }
+        }
+        else if (info->HasAura(SPELL_AURA_SCHOOL_IMMUNITY) || info->HasAura(SPELL_AURA_MOD_ATTACKER_SPELL_HIT_CHANCE) || info->HasAura(SPELL_AURA_MOD_MELEE_RANGED_CASTING_HASTE)
             || info->HasAreaAuraEffect())
             return effect;
         for (SpellEffectInfo const& part : info->GetEffects())
-            if (part.IsAura(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE) && part.CalcValue(bot) > 0)
+            if (!last && part.IsAura(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE) && part.CalcValue(bot) > 0)
                 return effect;
         for (SpellEffectInfo const& part : info->GetEffects())
         {
@@ -452,6 +464,31 @@ float BotDefensiveOrders::WorthOf(Player* bot, uint32 spell)
     BotControllerRef const controller = BotControllerRef::OfObject(bot);
     MemberState const* const plan = controller ? PlanOf(*controller, bot) : nullptr;
     return plan ? Value::WorthPct(plan->Near, effect) : 0.0f;
+}
+
+float BotDefensiveOrders::LastWorthOf(Player* bot, uint32 spell)
+{
+    Value::Effect effect = EffectOf(bot, spell, true);
+    SpellInfo const* const info = effect.Any() ? sSpellMgr->GetSpellInfo(BotDefensiveAura::Of(spell), DIFFICULTY_NONE) : nullptr;
+    if (!info)
+        return 0.0f;
+    effect.DurationMs = uint32(std::max(0, info->GetMaxDuration()));
+    float const lostPct = LostPctOf(bot);
+    BotControllerRef const controller = BotControllerRef::OfObject(bot);
+    MemberState const* const plan = controller ? PlanOf(*controller, bot) : nullptr;
+    return plan ? Value::WorthPct(Value::WithFelt(plan->Near, lostPct), effect) : 0.0f;
+}
+
+float BotDefensiveOrders::LostPctOf(Player const* player)
+{
+    BotControllerRef const controller = BotControllerRef::OfObject(player);
+    MemberState const* const plan = controller ? PlanOf(*controller, player) : nullptr;
+    float lost = 0.0f;
+    if (plan)
+        for (auto const& [atMs, pct] : plan->Losses)
+            if (GameTime::GetGameTimeMS() - atMs <= Value::LOST_MS)
+                lost += pct;
+    return lost;
 }
 
 std::pair<uint32, uint32> BotDefensiveOrders::KeptCastOf(Player const* bot)

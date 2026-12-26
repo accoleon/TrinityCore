@@ -50,6 +50,7 @@
 #include "Timer.h"
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -218,12 +219,15 @@ namespace
                     beats.push_back({ uint32(at), float(std::max(0, ticks->GetAmountAsInt())) });
     }
 
-    /// Whether \a member dies within seconds for sure: by hits certain to strike it, against the healing under way and the healer's next heal.
+    /// Whether \a member dies within seconds for sure: by hits certain to strike it, against the healing under way and the healer's next heal, or
+    /// as fast as it has just lost its health (`FallsNow`).
     /// \a deferred: of a hit only what reaches the member's health counts, the rest with the ticks of its pool.
     bool Dies(Player* member, bool deferred = false)
     {
         if (!member || !member->IsAlive())
             return false;
+        if (FallsNow(member))
+            return true;
         BotTimeline::ListPtr list;
         BotTimeline::View const view = sBotRotationMgr->TimelineViewOf(member, nullptr, &list);
         uint32 const now = GameTime::GetGameTimeMS();
@@ -399,6 +403,13 @@ namespace
 
 }
 
+bool BotRotationDetail::FallsNow(Player const* member)
+{
+    // The health is read first: the plan's losses are asked for a member that is low alone.
+    return member->IsAlive() && member->IsInCombat() && member->GetHealthPct() <= BotBlowHeal::FALLS_PCT
+        && BotBlowHeal::FallsByLoss(member->GetHealthPct(), BotDefensiveOrders::LostPctOf(member), BotDefensiveValue::LOST_MS);
+}
+
 bool BotRotationDetail::DiesSoon(Player* member)
 {
     return Dies(member);
@@ -413,6 +424,8 @@ bool BotRotationMgr::GuardSpellHeld(Player* bot, uint32 spell, Player* saved) co
         return true;
     // The controller ordered it now: that is its moment.
     if (AssignedGroupCooldown(bot) == spell)
+        return false;
+    if (auto const [ordered, member] = AssignedExternal(bot); ordered == spell && saved && member == saved)
         return false;
     if (BotBurstOrders::KeptForSoak(bot, spell))
         return !Dies(saved ? saved : bot);
@@ -471,7 +484,7 @@ bool BotRotationMgr::GuardSpellHeld(Player* bot, uint32 spell, Player* saved) co
     std::vector<std::tuple<uint32, uint32, uint32>> raid;
     RaidCooldownsOf(bot, raid);
     if (std::none_of(raid.begin(), raid.end(), [&](auto const& one) { return std::get<0>(one) == spell; }))
-        return (!onItself && !(saved && saved != bot ? Dies(saved) : DiesWithoutOwn(bot, recoveryOfMs))) || CoveredWithout(saved ? saved : bot, spell);
+        return (!onItself && !(saved && saved != bot ? DiesWithout(saved) : DiesWithoutOwn(bot, recoveryOfMs))) || CoveredWithout(saved ? saved : bot, spell);
     if (Group* const group = bot->GetGroup())
         for (GroupReference const& reference : group->GetMembers())
             if (Player* const member = reference.GetSource(); member && member->GetMap() == bot->GetMap() && Dies(member))
@@ -541,6 +554,115 @@ void BotRotationMgr::RunFullHeal(Player* bot)
         if (result == SPELL_CAST_OK)
             OnTimelineExternalCast(bot, target, button, false);
         return;
+    }
+}
+
+void BotRotationMgr::PressExternalOrder(Player* bot)
+{
+    auto const [spell, unit] = AssignedExternal(bot);
+    Player* const target = unit ? unit->ToPlayer() : nullptr;
+    SpellInfo const* const button = target ? sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE) : nullptr;
+    if (!button || !bot->IsAlive() || !CanAct(bot))
+        return;
+    SpellInfo const* const info = CastOf(bot, button);
+    if (info->CalcCastTime() > 0 || info->IsChanneled() || ReadyInMs(bot, button) || BotAI::GlobalCooldownBars(bot, info) || TargetBars(info, target)
+        || InterferenceRefuses(bot, target))
+        return;
+    uint32 const castLeftMs = CastLeftMs(bot);
+    if (castLeftMs)
+    {
+        // The group cooldown it was ordered to channel heals every member.
+        if (BotAI const* const ai = dynamic_cast<BotAI const*>(bot->GetAI()); ai && ai->ChannelsGroupCooldown())
+            return;
+        // Without a known moment the member's health decides.
+        uint32 deadInMs = target->GetHealthPct() <= BotBlowHeal::FULL_HEAL_PCT ? 0 : std::numeric_limits<uint32>::max();
+        if (BotControllerRef const controller = BotControllerRef::OfObject(bot))
+            if (BotExternalPlan::Order const* const order = controller->ExternalLane().AcceptedOrderOf(bot->GetGUID()); order && order->External.CrossMs)
+                deadInMs = uint32(std::max<int64>(0, BotOrder::Diff(order->External.CrossMs, GameTime::GetGameTimeMS())));
+        if (!BotBlowHeal::ExternalBreaksCast(castLeftMs, deadInMs, CastSaves(bot)))
+            return;
+        bot->InterruptNonMeleeSpells(false);
+    }
+    float const healthPct = target->GetHealthPct();
+    SpellCastResult result;
+    {
+        BotCastSiteScope const castSite(BotCastSite::Rotation);
+        result = bot->CastSpell(target, info->Id);
+    }
+    if (result != SPELL_CAST_OK)
+    {
+        if (StateFor(bot).RefusalLogged.Due((uint64(spell) << 8) | 69u))
+            BotEvent("Combat", "rotation", "external_refused").Bot(bot).UInt("spell", spell).Str("target", target->GetName())
+                .UInt("target_guid", target->GetGUID().GetCounter()).UInt("result", uint32(result)).UInt("cast_left_ms", castLeftMs).Emit();
+        return;
+    }
+    uint64 const orderId = FireExternalOrder(bot, target, button);
+    BotEvent("Combat", "rotation", "external_cast").Bot(bot).UInt("spell", spell).Str("target", target->GetName()).UInt("target_guid", target->GetGUID().GetCounter())
+        .UInt("line", 0).Str("row", "order").UInt("order_id", orderId).UInt("cast_left_ms", castLeftMs).Real("target_hp_pct", healthPct).Emit();
+    BotBurstOrders::NotePress(bot, Action::Spell, spell, false);
+    OnTimelineExternalCast(bot, target, button, true);
+}
+
+void BotRotationMgr::RunLastAnswer(Player* bot)
+{
+    if (!bot->IsAlive() || !bot->IsInCombat() || bot->GetHealthPct() > BotBlowHeal::FULL_HEAL_PCT || !CanAct(bot))
+        return;
+    Group const* const group = bot->GetGroup();
+    if (!group || group->GetMembersCount() > PARTY_MEMBERS || !Dies(bot))
+        return;
+    BotRotationDsl::Program const* const program = RotationProgramOf(bot);
+    if (!program)
+        return;
+    uint32 const now = GameTime::GetGameTimeMS();
+    bool const tank = sBotLfgMgr->IsPartyTank(bot);
+    std::vector<uint32> ready;
+    std::vector<float> worths;
+    std::optional<uint32> lastPressMs;
+    for (BotDefensivePlan::Defensive const& own : OwnDefensivesOf(bot, SelfDeadlySpellsOf(*program), now))
+    {
+        if (own.StandsUntilMs)
+        {
+            uint32 const leftMs = uint32(std::max<int64>(0, BotOrder::Diff(own.StandsUntilMs, now)));
+            uint32 const sinceMs = own.DurationMs > leftMs ? own.DurationMs - leftMs : 0;
+            lastPressMs = std::min(lastPressMs.value_or(sinceMs), sinceMs);
+            continue;
+        }
+        SpellInfo const* const info = own.ReadyInMs || own.Spell == EARTH_ELEMENTAL ? nullptr : sSpellMgr->GetSpellInfo(own.Spell, DIFFICULTY_NONE);
+        // The attackers of an immune tank turn to the others.
+        if (!info || info->CalcCastTime() > 0 || BotAI::GlobalCooldownBars(bot, CastOf(bot, info)) || (tank && info->HasAura(SPELL_AURA_SCHOOL_IMMUNITY)))
+            continue;
+        ready.push_back(own.Spell);
+        worths.push_back(BotDefensiveOrders::LastWorthOf(bot, own.Spell));
+    }
+    uint32 const castLeftMs = CastLeftMs(bot);
+    if (castLeftMs && CastSaves(bot))
+        return;
+    while (std::optional<std::size_t> const best = BotDefensiveValue::LastAnswer(worths, lastPressMs))
+    {
+        SpellInfo const* const button = sSpellMgr->GetSpellInfo(ready[*best], DIFFICULTY_NONE);
+        float const healthPct = bot->GetHealthPct();
+        SpellCastResult result;
+        {
+            BotCastSiteScope const castSite(BotCastSite::Rotation);
+            SpellInfo const* const info = CastOf(bot, button);
+            result = bot->CastSpell(bot, info->Id);
+            if (result == SPELL_FAILED_SPELL_IN_PROGRESS)
+            {
+                bot->InterruptNonMeleeSpells(false);
+                result = bot->CastSpell(bot, info->Id);
+            }
+        }
+        if (result == SPELL_CAST_OK || StateFor(bot).RefusalLogged.Due((uint64(button->Id) << 8) | 68u))
+            BotEvent("Combat", "rotation", "last_answer").Bot(bot).Str("what", result == SPELL_CAST_OK ? "cast" : "refused").UInt("spell", button->Id)
+                .UInt("result", uint32(result)).Real("worth_pct", worths[*best]).Real("hp_pct", healthPct).Real("lost_pct", BotDefensiveOrders::LostPctOf(bot))
+                .UInt("ready", uint32(ready.size())).UInt("cast_left_ms", castLeftMs).Emit();
+        if (result == SPELL_CAST_OK)
+        {
+            BotBurstOrders::NotePress(bot, Action::Spell, button->Id, false);
+            OnTimelineDefensiveCast(bot, button);
+            return;
+        }
+        worths[*best] = 0.0f;
     }
 }
 

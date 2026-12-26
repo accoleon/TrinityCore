@@ -22,6 +22,8 @@
 #include "BotEncounterReport.h"
 #include "BotAI.h"
 #include "BotAfterTankOrders.h"
+#include "BotBlowHeal.h"
+#include "BotDefensiveOrders.h"
 #include "BotEventLog.h"
 #include "BotExternalPlanner.h"
 #include "BotPullPlanOrders.h"
@@ -268,7 +270,7 @@ namespace
         SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE);
         if (!info || !bot->HasSpell(spell))
             return Reason::NotKnown;
-        if (!bot->GetSpellHistory()->IsReady(info))
+        if (BotRotationDetail::ReadyInMs(bot, info))
             return Reason::Cooldown;
         if (!target || !target->IsAlive() || !target->IsInWorld() || target->GetMap() != bot->GetMap())
             return Reason::TargetDead;
@@ -320,15 +322,26 @@ namespace BotRotationDetail
         return uint32(std::max({ cooldown, category, 0 }));
     }
 
+    SpellInfo const* CastOf(Player const* player, SpellInfo const* info)
+    {
+        SpellInfo const* const cast = static_cast<Unit const*>(player)->GetCastSpellInfo(info).SpellInfo;
+        return cast && !cast->IsPassive() ? cast : info;
+    }
+
     uint32 ReadyInMs(Player const* player, SpellInfo const* info)
     {
         SpellHistory const* const history = player->GetSpellHistory();
-        if (history->IsReady(info))
-            return 0;
-        int64 left = std::chrono::duration_cast<Milliseconds>(history->GetRemainingCooldown(info)).count();
-        if (info->ChargeCategoryId)
-            left = std::max<int64>(left, std::chrono::duration_cast<Milliseconds>(history->GetNextChargeRemaining(info->ChargeCategoryId)).count());
-        return uint32(std::clamp<int64>(left, 1, std::numeric_limits<int32>::max()));
+        auto const leftOf = [&](SpellInfo const* spell) -> uint32
+        {
+            if (history->IsReady(spell))
+                return 0;
+            int64 left = std::chrono::duration_cast<Milliseconds>(history->GetRemainingCooldown(spell)).count();
+            if (spell->ChargeCategoryId)
+                left = std::max<int64>(left, std::chrono::duration_cast<Milliseconds>(history->GetNextChargeRemaining(spell->ChargeCategoryId)).count());
+            return uint32(std::clamp<int64>(left, 1, std::numeric_limits<int32>::max()));
+        };
+        SpellInfo const* const cast = CastOf(player, info);
+        return cast == info ? leftOf(info) : std::max(leftOf(info), leftOf(cast));
     }
 
     uint32 SpellRecoveryMs(SpellInfo const* info, Player const* bot) { return RecoveryMsOf(info, bot); }
@@ -601,6 +614,15 @@ void BotRotationMgr::PlanExternalOrders(BotInstanceController& controller, Map* 
                         if (!member.CrossMs || BotExternalPlan::After(member.CrossMs, now + config.LateMs))
                             member.CrossMs = now + config.LateMs;
                     }
+                    // One that loses the last of its health is in need whatever strikes it, and its fall is as near as its health lasts.
+                    if (BotRotationDetail::FallsNow(player))
+                    {
+                        uint32 const deadMs = now + BotBlowHeal::RunsOutMs(member.HealthPct,
+                            BotDefensiveOrders::LostPctOf(player) * 1000.0f / float(BotDefensiveValue::LOST_MS), 0.0f);
+                        member.Deadly = true;
+                        if (!member.CrossMs || BotExternalPlan::After(member.CrossMs, deadMs))
+                            member.CrossMs = deadMs;
+                    }
                     // A boss hit planned on this member (the cooldown lane's upcoming tank hits) lands soon: it is asked for
                     // ahead, so the external stands when the hit lands.
                     if (!member.AskedMs)
@@ -687,6 +709,7 @@ void BotRotationMgr::RunExternalOrders(Player* bot)
     }
     if (ai)
         ai->SetExternalOrder(holdSpell);
+    PressExternalOrder(bot);
 }
 
 std::optional<bool> BotRotationMgr::ExternalOrderGate(Player* bot, Unit* target, uint32 spell)

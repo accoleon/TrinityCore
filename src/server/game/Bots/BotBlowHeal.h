@@ -150,6 +150,21 @@ namespace BotBlowHeal
     /// The ms until a member at \a nowPct that loses \a lossPctPerSec and is healed \a healPctPerSec is out of health; the largest value when it lives.
     TC_GAME_API uint32 RunsOutMs(float nowPct, float lossPctPerSec, float healPctPerSec);
 
+    /// A member at `FALLS_PCT` of its health or less that loses it as fast as over the last seconds is dead within `FALLS_MS`, before the
+    /// healer's next heal lands: whatever strikes it, known ahead or not.
+    constexpr float FALLS_PCT = 30.0f;
+    constexpr uint32 FALLS_MS = 1200;
+    /// Whether a member at \a healthPct that lost \a lostPct over the last \a overMs falls that way.
+    TC_GAME_API bool FallsByLoss(float healthPct, float lostPct, uint32 overMs);
+
+    /// Whether an ordered external breaks the healer's own cast, \a castLeftMs of it left: the member is dead (\a deadInMs) before the external
+    /// could follow the cast by `PRESS_SPARE_MS`, and the cast itself keeps nobody alive (\a saves).
+    constexpr uint32 PRESS_SPARE_MS = 300;
+    constexpr bool ExternalBreaksCast(uint32 castLeftMs, uint32 deadInMs, bool saves)
+    {
+        return !saves && castLeftMs + PRESS_SPARE_MS >= deadInMs;
+    }
+
     /// The tank falls when its health runs out this soon.
     constexpr uint32 TANK_FALLS_MS = 6000;
 

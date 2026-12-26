@@ -172,6 +172,11 @@ namespace BotBlowHeal
         return net <= 0.0f || ms >= 3600000.0f ? std::numeric_limits<uint32>::max() : uint32(ms);
     }
 
+    bool FallsByLoss(float healthPct, float lostPct, uint32 overMs)
+    {
+        return healthPct <= FALLS_PCT && lostPct > 0.0f && overMs && RunsOutMs(healthPct, lostPct * 1000.0f / float(overMs), 0.0f) <= FALLS_MS;
+    }
+
     bool HealsAll(uint32 startMs, std::vector<Dying> members, Config const& config)
     {
         std::sort(members.begin(), members.end(), [](Dying const& a, Dying const& b) { return a.DeadMs < b.DeadMs; });

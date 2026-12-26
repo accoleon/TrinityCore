@@ -307,7 +307,7 @@ namespace BotExternalPlan
     /// one that comes back soonest, so the longer ones are kept for the next need; then the healer ordered least recently. Of several needs one
     /// an external answers goes first. A need is left to what `WaitsFor` names, and to nobody while the only external would kill its caster (`Need::Why`). A deadly tank with its own wall
     /// ready waits `WallGraceMs` from the need's start. A healer holding an unfired tactic or group cooldown order is busy
-    /// (`BotOrder::BusyForOtherKind`). An external kept for a raid damage window (`External::KeptForMs`) goes only to a member that falls within
+    /// (`BotOrder::BusyForOtherKind`) for a member with time left. An external kept for a raid damage window (`External::KeptForMs`) goes only to a member that falls within
     /// `KeptLateMs`, or to a tank asked for at `AskedOwnPct` or less. The healer the pull plan assigned (`Need::Planned`) ranks before every other candidate.
     /// \a needs receives the needs with their no-candidate mark.
     std::vector<Order> PlanExternals(Snapshot const& snapshot, Lane const& lane, Config const& config, std::vector<Need>& needs);

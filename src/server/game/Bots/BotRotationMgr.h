@@ -1151,6 +1151,9 @@ public:
     /// The executor, every engaged tick: \a bot accepts its issued external order or refuses it with the reason, and
     /// refuses an accepted one it can no longer cast or its row has not cast in time.
     void RunExternalOrders(Player* bot);
+    /// Casts the accepted external order of \a bot at once when it is an instant, whatever row the rotation is at. Its own cast ends first
+    /// unless the member is dead by then (`BotBlowHeal::ExternalBreaksCast`).
+    void PressExternalOrder(Player* bot);
     /// `external_claimed` / `target_external_claimed` on a map with a controller, for \a bot's external row on \a target:
     /// blocked while an external's aura or the tank's own wall stands on \a target, while an order on it belongs to
     /// another bot or an external fired at it is in flight, and for a short grace while the planner has not ordered
@@ -1234,6 +1237,9 @@ public:
     /// Every engaged tick, casting or not: \a bot's heal to full (Lay on Hands) on the member of its party that dies without it
     /// (`BotBlowHeal::FullHealOn`), over a cast of its own.
     void RunFullHeal(Player* bot);
+    /// Every engaged tick, casting or not: the last answer of a \a bot that dies at half its health or less, the ready defensive of its own that
+    /// takes the most off what is expected (`BotDefensiveValue::LastAnswer`), whatever plan keeps it, over a cast of its own.
+    void RunLastAnswer(Player* bot);
     /// Whether \a bot's \a spell is kept for its next use in the guard plan: not while \a saved (the bot itself when null; any member of the
     /// party for a cooldown that covers it) dies by its projection. Called with the instance's controller held or not.
     bool GuardSpellHeld(Player* bot, uint32 spell, Player* saved) const;

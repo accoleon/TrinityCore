@@ -261,3 +261,21 @@ TEST_CASE("BotBlowHeal: the heal under way on the falling tank is kept over a la
     CHECK(TankHealStands(1490, 2600));
     CHECK_FALSE(TankHealStands(1490, 1200));                                    // the blow comes first
 }
+
+TEST_CASE("BotBlowHeal: a low member that loses its last health at the rate of the last seconds falls", "[BotBlowHeal]")
+{
+    // 25 percent left, 70 lost over three seconds: dead in 1.07 s.
+    CHECK(FallsByLoss(25.0f, 70.0f, 3000));
+    CHECK_FALSE(FallsByLoss(25.0f, 40.0f, 3000));                               // 1.9 s: the next heal lands before
+    CHECK_FALSE(FallsByLoss(FALLS_PCT + 1.0f, 100.0f, 3000));                   // not low yet
+    CHECK_FALSE(FallsByLoss(5.0f, 0.0f, 3000));                                 // low, and nothing strikes it
+    CHECK_FALSE(FallsByLoss(5.0f, 10.0f, 0));
+}
+
+TEST_CASE("BotBlowHeal: an ordered external breaks the healer's cast only when the member does not live to its end", "[BotBlowHeal]")
+{
+    CHECK(ExternalBreaksCast(1200, 1000, false));
+    CHECK(ExternalBreaksCast(1200, 1200 + PRESS_SPARE_MS, false));
+    CHECK_FALSE(ExternalBreaksCast(1200, 2500, false));                         // the cast ends in time
+    CHECK_FALSE(ExternalBreaksCast(1200, 1000, true));                          // it keeps another alive
+}

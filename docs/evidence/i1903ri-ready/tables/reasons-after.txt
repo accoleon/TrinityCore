@@ -1,0 +1,20 @@
+deaths 45 ; Lay on Hands listed ready and not ready: 0
+
+| external | healer raised at the entrance | 2 |
+    ri i5 24953478 297.1 Gardarmarze/261 by Spirit of Hunger 1238725 10% hp 91/39/33/41 under 40 for 0.0 s, healer 250 yd, 0 dead: ['Blessing of Sacrifice']
+    ri i5 24953478 357.2 Drivesarkze/104T by Curious Yearling 0 4% hp 24/37/4/4 under 40 for 2.0 s, healer 250 yd, 0 dead: ['Blessing of Sacrifice']
+
+| external | out of range | 1 |
+    ri i9 24460440 213.4 Krargaesarzi/261 by Keen-Eyed Striker 0 5% hp 3/4/5/0 under 40 for 5.7 s, healer 53 yd, 0 dead: ['Lay on Hands', 'Blessing of Sacrifice']
+
+| own | one blow from 60 percent and more | 1 |
+    ri i8 24460440 140.1 Krargaesarzh/261 by Keen-Eyed Striker 0 100% hp 100/100/100/0 under 40 for 0.0 s, healer 13 yd, 0 dead: ['Feint']
+
+| own | ordered, refused dead | 1 |
+    ri i9 24460440 181.2 Vouteiglelzi/62 by Thornclaw Gatherer 1297699 15% hp 100/100/53/39 under 40 for 0.2 s, healer 17 yd, 0 dead: ['Prismatic Barrier']
+
+| own | not ordered, not held | 1 |
+    ri i11 23320902 596.6 Naevlonrczk/257 by The Hoardmonger 1234734 40% hp 59/42/42/40 under 40 for 0.0 s, healer 5 yd, 1 dead: ['Desperate Prayer']
+
+| own | last of the party | 1 |
+    ri i12 23320902 423.3 Dekeivlrczl/104T by The Hoardmonger 1235125 10% hp 20/6/6/7 under 40 for 4.1 s, healer dead, 4 dead: ['Survival Instincts', 'Incarnation']

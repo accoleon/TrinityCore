@@ -574,6 +574,9 @@ std::vector<BotDefensivePlan::Defensive> BotRotationDetail::OwnDefensivesOf(Play
         SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE);
         if (!info || !member->HasSpell(spell))
             continue;
+        // The button of a spell another of the list replaces casts that one.
+        if (SpellInfo const* const cast = CastOf(member, info); cast != info && std::find(spells.begin(), spells.end(), cast->Id) != spells.end())
+            continue;
         // Earth Elemental is called at a boss only.
         if (InstanceScript const* const instance = spell == EARTH_ELEMENTAL && member->GetInstanceId() ? const_cast<Player*>(member)->GetInstanceScript() : nullptr;
             instance && !instance->IsEncounterInProgress())

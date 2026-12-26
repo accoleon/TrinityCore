@@ -496,9 +496,9 @@ namespace BotExternalPlan
                 if (std::find(failed.begin(), failed.end(), agent.Bot) != failed.end()
                     || std::find(agent.InReach.begin(), agent.InReach.end(), need->Target) == agent.InReach.end())
                     continue;
-                // One that finishes another order first still has its external for the member.
+                // One that finishes another order first still has its external for the member; one that falls now does not wait for that.
                 if (std::find(busy.begin(), busy.end(), agent.Bot) != busy.end()
-                    || BotOrder::BusyForOtherKind(lane.Board(), agent.Bot, OrderKind::External))
+                    || (!falls && BotOrder::BusyForOtherKind(lane.Board(), agent.Bot, OrderKind::External)))
                 {
                     occupied |= std::any_of(agent.Externals.begin(), agent.Externals.end(), [&](External const& external)
                         { return !external.ReadyInMs && (external.SelfOk || agent.Bot != need->Target) && (external.TankOk || !member->Tank); });

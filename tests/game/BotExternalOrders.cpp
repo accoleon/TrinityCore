@@ -641,10 +641,10 @@ TEST_CASE("External orders: a healer busy with another order keeps its external 
         dispel.Target = Other;
         dispel.Spell = 4987;
         fight.Orders.Issue(std::move(dispel), Now);
-        CHECK(fight.Tick(With({ Falling(Hurt, inMs, -8.0f) }, externals)).empty());
-        return std::pair(fight.Needs[0].Why, fight.Needs[0].NoCandidate);
+        std::size_t const orders = fight.Tick(With({ Falling(Hurt, inMs, -8.0f) }, externals)).size();
+        return std::pair(orders, fight.Needs[0].Why);
     };
-    CHECK(busy(5000) == std::pair(Wait::Busy, false));
-    // the member falls now: the row's own cast may answer it
-    CHECK(busy(1000).second);
+    CHECK(busy(5000) == std::pair(std::size_t(0), Wait::Busy));
+    // The member falls now: the external does not wait for the dispel.
+    CHECK(busy(1000) == std::pair(std::size_t(1), Wait::None));
 }

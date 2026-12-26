@@ -460,6 +460,7 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             // A defensive ordered for a hit that is due comes before the steps of the party's guard plan, and those before the reactive defensives.
             RunHealthReturn(bot);
             RunDefensiveOrders(bot);
+            RunLastAnswer(bot);
             RunGuardOrders(bot);
             AnswerThrows(bot);
             // While no tank stands, and in a raised member's first seconds: its own defensive or its threat drop.

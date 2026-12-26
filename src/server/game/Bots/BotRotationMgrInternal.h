@@ -267,7 +267,10 @@ namespace BotRotationDetail
     /// `raid_cooldown_window` opens this long before the window of a cast in progress, so a stance or a shield stands at its hit.
     constexpr uint32 BOT_RAID_WINDOW_LEAD_MS = 1500;
 
-    /// The time until \a player can cast \a info again: its cooldown or, with no charge left, its next charge; 0 when ready.
+    /// The spell \a player's button \a info casts: the one a talent or an aura puts in its place, else \a info.
+    SpellInfo const* CastOf(Player const* player, SpellInfo const* info);
+    /// The time until \a player can cast \a info again: its cooldown or, with no charge left, its next charge; 0 when ready. A button that casts
+    /// another spell starts that one's cooldown: both have to be ready.
     uint32 ReadyInMs(Player const* player, SpellInfo const* info);
 
     /// The elemental of a Shaman that taunts, and adds health to its caster with Primordial Bond.
@@ -280,7 +283,9 @@ namespace BotRotationDetail
     // on \a target refuses \a bot's non-melee casts at \a target (`BotAI::InterferenceRefuses`): a friendly
     // heal or buff selector skips such a member like one out of range or line of sight.
     bool InterferenceRefuses(Player* bot, Unit const* target);
-    /// Whether \a member dies within seconds of hits certain to strike it, the healing under way counted.
+    /// Whether \a member loses the last of its health as fast as over the last seconds (`BotBlowHeal::FallsByLoss`).
+    bool FallsNow(Player const* member);
+    /// Whether \a member dies within seconds of hits certain to strike it, the healing under way counted, or falls (`FallsNow`).
     bool DiesSoon(Player* member);
     /// \a bot cast its pre-pull opener for the countdown under way: `prepull_opener` is false for it until the next one.
     void NotePrePullOpenerCast(Player* bot);
