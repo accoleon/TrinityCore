@@ -32,6 +32,16 @@ namespace BotAreaReach
     /// How far off its aim the caster may still be turned when a cone is cast, degrees.
     inline constexpr float CONE_SLACK_DEG = 10.0f;
 
+    /// The margin of an area that is laid on the ground and stays where it lies: the creature beside it may take a step.
+    inline constexpr float LYING_MARGIN_YD = 1.5f;
+    /// The radius \a yd of such an area as a test with `LASTING_MARGIN_YD` is to be asked, 0 for no area.
+    inline constexpr float LyingYd(float yd) { return yd > 0.0f ? yd + LYING_MARGIN_YD - LASTING_MARGIN_YD : 0.0f; }
+
+    /// Whether a heal that may lay a striking area beside a creature nobody has pulled is left for another one: not when its target, at
+    /// \a healthPct, needs it.
+    inline constexpr float HEAL_WAITS_PCT = 50.0f;
+    inline constexpr bool HealWaits(float healthPct) { return healthPct >= HEAL_WAITS_PCT; }
+
     inline constexpr float MarginYd(bool strikesAtOnce)
     {
         return strikesAtOnce ? INSTANT_MARGIN_YD : LASTING_MARGIN_YD;

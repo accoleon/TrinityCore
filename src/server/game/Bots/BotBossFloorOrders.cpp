@@ -17,6 +17,7 @@
 
 #include "BotBossFloorOrders.h"
 #include "BotAI.h"
+#include "BotAreaReach.h"
 #include "BotCarryRules.h"
 #include "BotDungeonMgrInternal.h"
 #include "BotEncounter.h"
@@ -25,6 +26,7 @@
 #include "BotPaceOrders.h"
 #include "BotSteer.h"
 #include "BotTankTools.h"
+#include "BotWayOrders.h"
 #include "Creature.h"
 #include "GameObject.h"
 #include "Group.h"
@@ -72,6 +74,26 @@ namespace
         return float(firstMs) / 1000.0f;
     }
 
+    /// `Rules::KeepYd` for the members of the \a tank's party and \a boss, which may be one no player can attack yet.
+    float BossKeepYd(Player const* tank, Creature const* boss)
+    {
+        /// The cooldowns' phoenix (Invocation: Arcane Phoenix) appears up to this far from its mage.
+        constexpr uint32 TALENT_ARCANE_PHOENIX = 448658, NPC_ARCANE_PHOENIX = 223453;
+        constexpr float PHOENIX_BESIDE_YD = 3.0f;
+        float const noticeYd = BotDungeonDetail::AggroRadius(boss, tank);
+        float strikeYd = 0.0f, calledYd = 0.0f;
+        if (Group const* const group = tank->GetGroup())
+            for (GroupReference const& reference : group->GetMembers())
+                if (Player const* const member = reference.GetSource(); member && member->IsInWorld() && member->IsAlive() && member->GetMap() == tank->GetMap())
+                {
+                    if (float const yd = BotDungeonMgr::HealingAreaStrikeYd(member); yd > 0.0f)
+                        strikeYd = std::max(strikeYd, yd + boss->GetCombatReach() + BotAreaReach::LYING_MARGIN_YD);
+                    if (member->HasAura(TALENT_ARCANE_PHOENIX))
+                        calledYd = noticeYd + PHOENIX_BESIDE_YD + BotWayOrders::SummonedReach(NPC_ARCANE_PHOENIX) - tank->GetCombatReach();
+                }
+        return Rules::KeepYd(noticeYd, strikeYd, calledYd);
+    }
+
     /// Whether the puller asks for the \a boss of the floor's state, walks to it, or its opener is on the way.
     bool BeginsBoss(Run const& run, Creature const* boss)
     {
@@ -85,7 +107,8 @@ bool BotBossFloorOrders::Find(Player* tank, Run const& run, Creature const* boss
     std::vector<ObjectGuid> const& own, Position& place)
 {
     Map* const map = tank->GetMap();
-    for (Rules::Point const& at : Rules::Places(floor, { stand.GetPositionX(), stand.GetPositionY() }))
+    Rules::Point const from{ stand.GetPositionX(), stand.GetPositionY() };
+    for (Rules::Point const& at : Rules::KeptFirst(Rules::Places(floor, from), from, { boss->GetPositionX(), boss->GetPositionY() }, BossKeepYd(tank, boss)))
     {
         float const z = map->GetHeight(tank->GetPhaseShift(), at.X, at.Y, boss->GetPositionZ() + 3.0f, true, 10.0f);
         if (z <= INVALID_HEIGHT || std::fabs(z - boss->GetPositionZ()) > LEVEL_YD)

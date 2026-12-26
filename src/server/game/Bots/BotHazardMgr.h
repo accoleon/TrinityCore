@@ -143,6 +143,7 @@ namespace BotHazard
                                         // (GameTime ms); 0 for every other hazard
         int64 StrikesAtMs = 0;          // when an area at a point strikes: `LandsAtMs`, or the end of the cast that stored the
                                         // spot (a cast_spots row); 0 for every other hazard
+        int64 StrikesByMs = 0;          // the latest that strike may come: past `StrikesAtMs` while it is late (`StrikeDelay`)
         int64 CastEndsAtMs = 0;         // a creature's cast that ends in an area round it: when it does; 0 for every other hazard
         // A scripted impact whose ground the fight leaves for another part of the floor (`NotePendingImpact` with a toward
         // point): the escape out of it goes toward (TowardX, TowardY), never away from it.
@@ -368,6 +369,9 @@ namespace BotHazard
     /// Whether the straight walk between two points at \a speed (yd/s) stands in the circle when it lands in \a landsInSec, and
     /// deeper in it than at the start.
     TC_GAME_API bool WalkMeetsImpact(float centreX, float centreY, float radius, float landsInSec, float fromX, float fromY, float toX, float toY, float speed);
+    /// The same for a strike that comes at any moment from \a landsInSec to \a latestSec.
+    TC_GAME_API bool WalkMeetsLateImpact(float centreX, float centreY, float radius, float landsInSec, float latestSec, float fromX, float fromY, float toX, float toY,
+        float speed);
 
     /// Whether \a hazard is the area of a creature's cast at a point whose strike is still to come (not a scripted impact, `LandsAtMs`).
     inline bool StrikesPoint(Hazard const& hazard) { return hazard.HasPoint && hazard.StrikesAtMs && !hazard.Frontal && !hazard.LandsAtMs; }
@@ -848,12 +852,30 @@ namespace BotHazard
     constexpr int64 SPOT_LINGER_MS = 500;
     // The strike comes up to this long after its time: the missile lands with a map update.
     constexpr int64 SPOT_LATE_MS = 200;
-    /// When the areas of a cast_spots cast strike (GameTime ms): \a flightMs after the cast ends, any moment while it is late, and not known (0)
-    /// once it is past.
-    constexpr int64 SpotsStrikeAtMs(int64 castEndsAtMs, int64 flightMs, int64 nowMs)
+    // No strike is waited for longer than this past its time.
+    constexpr int64 STRIKE_LATE_MAX_MS = 3000;
+    /// How late a strike may come. What leads to it (a throw, a missile) runs on the clock of its map, which a long update moves on in one step:
+    /// each such step shifts the strike by as much at most. The scans of the map see the steps.
+    struct StrikeDelay
     {
-        int64 const strikesAtMs = castEndsAtMs + flightMs;
-        return strikesAtMs > nowMs ? strikesAtMs : flightMs > 0 && nowMs < strikesAtMs + SPOT_LATE_MS ? nowMs + 1 : 0;
+        int64 SeenMs = 0;
+        int64 LateMs = 0;
+
+        constexpr void See(int64 nowMs, bool counts = true)
+        {
+            if (counts && SeenMs && nowMs - SeenMs > SPOT_LATE_MS)
+                LateMs = std::min(LateMs + nowMs - SeenMs, STRIKE_LATE_MAX_MS);
+            SeenMs = nowMs;
+        }
+        constexpr int64 LatestMs(int64 dueMs) const { return dueMs + SPOT_LATE_MS + LateMs; }
+    };
+    /// When an area due at \a dueMs strikes that has not struck yet: any moment while it is late, and not known (0) after \a latestMs.
+    constexpr int64 StrikeAtMs(int64 dueMs, int64 latestMs, int64 nowMs) { return dueMs > nowMs ? dueMs : nowMs < latestMs ? nowMs + 1 : 0; }
+    /// When the areas of a cast_spots cast strike (GameTime ms): \a flightMs after the cast ends, \a lateMs more at most (`StrikeDelay`).
+    constexpr int64 SpotsStrikeAtMs(int64 castEndsAtMs, int64 flightMs, int64 nowMs, int64 lateMs = 0)
+    {
+        int64 const dueMs = castEndsAtMs + flightMs;
+        return StrikeAtMs(dueMs, flightMs > 0 ? dueMs + SPOT_LATE_MS + lateMs : dueMs, nowMs);
     }
     // A cast that ends more than this before its timer does is a stopped one. The timer a scan reads is a map update old, and an update may be long.
     constexpr int64 SPOT_STOPPED_MS = 400;
@@ -864,20 +886,26 @@ namespace BotHazard
         int64 CastEndsAtMs = 0;
         int64 FlightMs = 0;             // SpellAreaRow::FlightMs
         bool Ended = false;
+        int64 EarliestMs = 0;           // the earliest end any scan read: a timer read after a long update still has that update left
+        StrikeDelay Delay;
 
         /// Takes in what a scan sees (\a casting: the caster is still at this cast, with \a timerMs left) and returns whether its spots stay.
         constexpr bool See(bool casting, int64 timerMs, int64 nowMs)
         {
+            Delay.See(nowMs, Ended);
             if (casting)
+            {
                 CastEndsAtMs = nowMs + (timerMs > 0 ? timerMs : 0);
+                EarliestMs = EarliestMs ? std::min(EarliestMs, CastEndsAtMs) : CastEndsAtMs;
+            }
             else if (!Ended)
             {
-                if (nowMs + SPOT_STOPPED_MS < CastEndsAtMs)
+                if (nowMs + SPOT_STOPPED_MS < (EarliestMs ? EarliestMs : CastEndsAtMs))
                     return false;
                 Ended = true;
                 CastEndsAtMs = nowMs;
             }
-            return !Ended || nowMs <= CastEndsAtMs + FlightMs + SPOT_LINGER_MS;
+            return !Ended || nowMs <= CastEndsAtMs + FlightMs + SPOT_LINGER_MS + Delay.LateMs;
         }
     };
     // An entry of a map that no longer scans is dropped this long after its cast's end.
@@ -939,6 +967,9 @@ namespace BotHazard
     /// that point.
     void NotePendingImpactToward(WorldObject const* caster, float x, float y, float radius, uint32 spellId, uint32 landsInMs,
         float towardX, float towardY);
+
+    /// The area spell \a spellId has struck at (x, y): the strike announced there, a `cast_spots` spot or a pending impact, is over.
+    void NoteStruck(WorldObject const* caster, float x, float y, uint32 spellId);
 
     /// A scripted ground area says when it begins to hurt: from \a armsInMs from now on it puts the periodic damage \a tickSpell on the players
     /// inside, whose first tick comes a period after that.

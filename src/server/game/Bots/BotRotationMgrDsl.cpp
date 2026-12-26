@@ -121,7 +121,7 @@ namespace
     }
 
     /// The spells by which a spell's script calls fighters: no effect of the spell itself shows them.
-    std::vector<uint32> ScriptCalls(uint32 spellId)
+    std::vector<uint32> ScriptCalls(Player const* bot, uint32 spellId)
     {
         switch (spellId)
         {
@@ -129,6 +129,9 @@ namespace
                 return { 321686 };
             case 104316: // Call Dreadstalkers: the Dreadstalkers, the Gloomhound or the Vilefiend
                 return { 364750, 455465, 1251781 };
+            case 365350: // Arcane Surge and Combustion with Invocation: Arcane Phoenix
+            case 190319:
+                return bot->HasAura(448658) ? std::vector<uint32>{ 448659 } : std::vector<uint32>{};
             default:
                 return {};
         }
@@ -137,7 +140,7 @@ namespace
     /// The fighters \a info calls for \a bot, by an effect of its own or by its script; none for a spell that calls nobody.
     std::optional<BotWayRules::Called> CalledBy(Player const* bot, SpellInfo const* info)
     {
-        std::vector<uint32> const scripted = ScriptCalls(info->Id);
+        std::vector<uint32> const scripted = ScriptCalls(bot, info->Id);
         if (scripted.empty() && !CallsFighters(info))
             return {};
         BotWayRules::Called called;
@@ -484,12 +487,37 @@ namespace
     }
 
     /// The radius in which the rain \a spell puts down strikes enemies, 0 for none: Healing Rain 73920, the Surging Totem's
-    /// 444995 and the totem moved by Totemic Projection 108287 carry Acid Rain 378597 for a shaman with the talent 378443. The
-    /// rain lies still, so `AreaOpenAllowed`'s margin for a moving caster is taken off all but a yard and a half.
+    /// 444995 and the totem moved by Totemic Projection 108287.
     float AcidRainYd(Player const* bot, SpellInfo const* spell)
     {
-        constexpr float RAIN_YD = 11.0f, MOVING_YD = 3.5f;
-        return (spell->Id == 73920 || spell->Id == 444995 || spell->Id == 108287) && bot->HasAura(378443) ? RAIN_YD - MOVING_YD : 0.0f;
+        return spell->Id == 73920 || spell->Id == 444995 || spell->Id == 108287 ? BotAreaReach::LyingYd(BotDungeonMgr::HealingAreaStrikeYd(bot)) : 0.0f;
+    }
+
+    /// Whether the heal \a spell of \a bot on \a target may lay an area that also strikes enemies and reaches a creature nobody has pulled: the Restoration
+    /// set 1296629 lets Healing Wave and Chain Heal lay a Healing Rain at a healed ally, Chain Heal at one it jumps to as well.
+    bool HealLaysOnSleeper(Player* bot, SpellInfo const* spell, Unit const* target)
+    {
+        constexpr uint32 SPELL_HEALING_WAVE = 77472, SPELL_CHAIN_HEAL = 1064, SPELL_HEALING_RAIN = 73920, AURA_RESTORATION_SET = 1296629;
+        /// How far Chain Heal jumps.
+        constexpr float JUMP_YD = 12.5f;
+        if ((spell->Id != SPELL_HEALING_WAVE && spell->Id != SPELL_CHAIN_HEAL) || !bot->GetMap()->IsDungeon() || !bot->HasAura(AURA_RESTORATION_SET))
+            return false;
+        float const radius = BotAreaReach::LyingYd(BotDungeonMgr::HealingAreaStrikeYd(bot));
+        if (radius <= 0.0f || !BotAreaReach::HealWaits(target->GetHealthPct()))
+            return false;
+        auto const reaches = [&](Unit const* healed)
+        {
+            return !sBotDungeonMgr->AreaOpenAllowed(bot, healed->GetPositionX(), healed->GetPositionY(), healed->GetPositionZ(), radius, "set_rain",
+                SPELL_HEALING_RAIN);
+        };
+        if (reaches(target))
+            return true;
+        if (Group const* const group = spell->Id == SPELL_CHAIN_HEAL ? bot->GetGroup() : nullptr)
+            for (GroupReference const& reference : group->GetMembers())
+                if (Player const* const member = reference.GetSource(); member && member != target && member->IsInWorld() && member->GetMap() == bot->GetMap()
+                    && member->IsAlive() && !member->IsFullHealth() && member->GetExactDist(target) <= JUMP_YD && reaches(member))
+                    return true;
+        return false;
     }
 
     // The conjure log. A rotation cast of Conjure Refreshment (190336) or Create Healthstone
@@ -1515,11 +1543,20 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                     }))
                 walkYd = BOT_FOLLOWING_AREA_WALK_YD;
             Unit const* const centre = casterCentered || castTarget == bot ? static_cast<Unit const*>(bot) : castTarget;
-            if (areaRadius > 0.0f && !sBotDungeonMgr->AreaOpenAllowed(bot, centre->GetPositionX(), centre->GetPositionY(),
-                    centre->GetPositionZ(), areaRadius, "rotation_area", castInfo->Id, true, bot, castTarget,
+            // An area cast at a spot instead of a member lands there.
+            Position place = centre->GetPosition();
+            if (areaRadius > 0.0f && action.Kind == BotRotationDsl::ActionKind::CastAt && action.TargetExpr)
+                place = BotRotationDsl::AllyLinkSpot(*action.TargetExpr, ctx).value_or(place);
+            if (areaRadius > 0.0f && !sBotDungeonMgr->AreaOpenAllowed(bot, place.GetPositionX(), place.GetPositionY(),
+                    place.GetPositionZ(), areaRadius, "rotation_area", castInfo->Id, true, bot, castTarget,
                     BotAreaReach::MarginYd(walkYd <= 0.0f && BotDungeonMgr::AreaStrikesAtOnce(castInfo)), walkYd))
             {
                 noteGate("only_tank_opens", "area", 70, castId, gateSpell, rule.Line, castTarget);
+                continue;
+            }
+            if (HealLaysOnSleeper(bot, castInfo, castTarget))
+            {
+                noteGate("only_tank_opens", "set_rain", 80, castId, gateSpell, rule.Line, castTarget);
                 continue;
             }
             if (areaRadius > 0.0f && !sBotDungeonMgr->AreaProcsSpare(bot, centre, areaRadius))

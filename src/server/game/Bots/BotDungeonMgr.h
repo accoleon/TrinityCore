@@ -258,6 +258,8 @@ public:
     bool ProcSpares(Player* bot, Unit const* target);
     /// The largest radius of a worn proc's strike round its target among the members of \a member's party on its map; 0 without one.
     static float WornProcYd(Player const* member);
+    /// The radius in which the healing area \a healer lays on the ground also strikes enemies, 0 for none: Healing Rain with Acid Rain 378443.
+    static float HealingAreaStrikeYd(Player const* healer);
     /// Whether \a spell's enemy areas all strike in the tick it is cast (instant, no projectile, area trigger, periodic trigger or script
     /// that takes their targets): `BotAreaReach::MarginYd`.
     static bool AreaStrikesAtOnce(SpellInfo const* spell);

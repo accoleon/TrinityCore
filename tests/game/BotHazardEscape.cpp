@@ -938,7 +938,8 @@ TEST_CASE("The spots of a cast that lands at the players' places strike after th
     REQUIRE(spots.See(true, 1000, 1000));
     REQUIRE(spots.See(false, 0, 2300));
     REQUIRE(spots.CastEndsAtMs == 2300);
-    REQUIRE(spots.See(false, 0, 3300));
+    for (int64 now = 2500; now <= 3300; now += 200)
+        REQUIRE(spots.See(false, 0, now));
     REQUIRE_FALSE(spots.See(false, 0, 3301));
 
     // The server stood still for 3 s: the cast still runs, and its spots strike after it.
@@ -956,6 +957,46 @@ TEST_CASE("The spots of a cast that lands at the players' places strike after th
     REQUIRE(update.See(true, 250, 1750));
     REQUIRE(update.See(false, 0, 1800));
     REQUIRE(update.CastEndsAtMs == 1800);
+}
+
+TEST_CASE("A strike is over when it has landed, not when its time has passed", "[Bots][hazard]")
+{
+    // The server stood still in the cast: the scan after it reads a timer with the whole pause left, and the cast ends in that update. It was not stopped.
+    BotHazard::SpotTiming paused{ 2000, 1000 };
+    REQUIRE(paused.See(true, 1000, 1000));
+    REQUIRE(paused.See(true, 757, 1243));
+    REQUIRE(paused.See(true, 757, 2387));
+    REQUIRE(paused.CastEndsAtMs == 3144);
+    REQUIRE(paused.See(false, 0, 2420));
+    REQUIRE(paused.CastEndsAtMs == 2420);
+    REQUIRE(paused.Delay.LateMs == 0);
+    // One stopped early in its cast after such a pause strikes nobody.
+    BotHazard::SpotTiming stopped{ 2000, 1000 };
+    REQUIRE(stopped.See(true, 2000, 1000));
+    REQUIRE_FALSE(stopped.See(false, 0, 2300));
+
+    // A pause between the throw and the landing holds the strike up by as much at most: any moment until then.
+    REQUIRE(paused.See(false, 0, 3020));
+    REQUIRE(paused.Delay.LateMs == 600);
+    REQUIRE(BotHazard::SpotsStrikeAtMs(2420, 1000, 3500, 600) == 3501);
+    REQUIRE(BotHazard::SpotsStrikeAtMs(2420, 1000, 4219, 600) == 4220);
+    REQUIRE(BotHazard::SpotsStrikeAtMs(2420, 1000, 4220, 600) == 0);
+    REQUIRE(paused.See(false, 0, 3220));
+    REQUIRE(paused.Delay.LateMs == 600);
+
+    // Updates of the usual length hold nothing up, and no pause for more than the bound.
+    BotHazard::StrikeDelay delay;
+    for (int64 now = 1000; now <= 3000; now += 200)
+        delay.See(now);
+    REQUIRE(delay.LatestMs(3000) == 3200);
+    delay.See(33000);
+    REQUIRE(delay.LatestMs(3000) == 3200 + BotHazard::STRIKE_LATE_MAX_MS);
+
+    // Before a late strike no walk goes into its circle, though it is outside at the first moment the strike may come.
+    REQUIRE_FALSE(BotHazard::WalkMeetsImpact(0.0f, 0.0f, 5.5f, 0.0f, -7.0f, 0.0f, 0.0f, 0.0f, 7.0f));
+    REQUIRE(BotHazard::WalkMeetsLateImpact(0.0f, 0.0f, 5.5f, 0.0f, 0.5f, -7.0f, 0.0f, 0.0f, 0.0f, 7.0f));
+    REQUIRE_FALSE(BotHazard::WalkMeetsLateImpact(0.0f, 0.0f, 5.5f, 0.0f, 0.5f, -7.0f, 0.0f, -14.0f, 0.0f, 7.0f));
+    REQUIRE(BotHazard::WalkMeetsLateImpact(0.0f, 0.0f, 5.5f, 1.0f, 1.0f, -10.0f, 0.0f, 10.0f, 0.0f, 7.0f));
 }
 
 TEST_CASE("A cast that lands its area at some members sends all but the caster's victim apart in its last seconds", "[Bots][hazard]")

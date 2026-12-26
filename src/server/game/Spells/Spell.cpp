@@ -4062,6 +4062,10 @@ void Spell::_cast(bool skipCheck)
                 if (Unit* const unit = ObjectAccessor::GetUnit(*m_caster, target.TargetGUID))
                     BotPositionOrders::NoteAreaHit(m_caster, m_spellInfo->Id, unit);
 
+    // An announced area strikes where the bots expect it: the strike is over (`BotHazard::NoteStruck`).
+    if (!m_caster->IsPlayer() && m_targets.HasDst() && !m_spellInfo->LaunchDelay && !m_spellInfo->Speed && m_caster->GetMap()->IsDungeon())
+        BotHazard::NoteStruck(m_caster, m_targets.GetDstPos()->GetPositionX(), m_targets.GetDstPos()->GetPositionY(), m_spellInfo->Id);
+
     // CAST SPELL
     m_spellState = SPELL_STATE_LAUNCHED;
 

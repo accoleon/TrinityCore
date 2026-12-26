@@ -1,0 +1,356 @@
+== bb blood 131.2 s FIRST Mogruntbb Elemental | killer Stormbound Mystic 245139 | spell Arc Lightning 1297778 | max health 1058220 | to healer 5 yd | to tank 6 yd
+   last 6 s (hits, health removed, absorbed): Stormbound Mystic Arc Lightning 1297778 x1 735091 a0; Grizzled Warbringer Primal Echo 1246957 x2 611318 a2344
+   health (points) over the last 6 s: 896920 1044640 1041480 569433 723095
+   Forbearance: none
+   last own defensive: Astral Shift 108271 at 41.9 s (89 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Astral Shift 108271 700 ms
+   externals: 
+   rows of the last 10 s: 128.6 external_wait by Mogruntbb why=kept_for_window need=deadly projected_pct=-1.0434263944625854 | 128.7 external_wait by Mogruntbb why=caster_falls need=deadly projected_pct=-8.192211151123047 | 128.8 external_wait by Mogruntbb why=kept_for_window need=deadly projected_pct=-6.618946552276611 | 128.9 external_wait by Mogruntbb why=caster_falls need=deadly projected_pct=-25.380830764770508 | 129.5 external_wait by Mogruntbb why=kept_for_window need=deadly projected_pct=-13.437871932983398
+== bb blood 131.2 s following Mabredatbb HolyPal | killer Stormbound Mystic 245139 | spell Arc Lightning 1297778 | max health 963900 | to healer - | to tank 3 yd
+   last 6 s (hits, health removed, absorbed): Stormbound Mystic Arc Lightning 1297778 x1 963560 a0; Grizzled Warbringer Primal Echo 1246957 x2 551587 a0
+   health (points) over the last 6 s: 675137 964280 964280 536030 964280
+   Forbearance: none
+   last own defensive: Divine Shield 642 at 128.9 s (2 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Divine Protection 498 READY, Divine Shield 642 READY
+   externals: 
+   rows of the last 10 s: 128.9 defensive_order by Mabredatbb spell=642 why=global_cooldown result=0 | 128.6 external_wait by Mabredatbb why=own_defensive need=deadly projected_pct=-35.76512908935547
+== bb blood 264.4 s FIRST Mireldatbb Subtlety | killer Volatile Totem 272074 | spell Volatile Flames 1309931 | max health 909140 | to healer 13 yd | to tank 27 yd
+   last 6 s (hits, health removed, absorbed): Volatile Totem Volatile Flames 1309931 x6 1493479 a27866
+   health (points) over the last 6 s: 910480 717731
+   Forbearance: none
+   last own defensive: Feint 1966 at 248.5 s (16 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Feint 1966 READY, Cloak of Shadows 31224 READY, Evasion 5277 READY
+   externals: Mabredatbb Blessing of Sacrifice 4948 ms, Mabredatbb Blessing of Protection 29688 ms, Mabredatbb Lay on Hands READY
+   last defensive_hold 261.2 s: held='' why=press hp 79% ahead 161% ready 2
+   rows of the last 10 s: 261.2 external_wait by Mireldatbb why=own_defensive need=deadly projected_pct=-15.8374605178833
+== bc blood 261.2 s FIRST Mireldatbc Subtlety | killer Loa Speaker Nanea 244889 | spell Lightning Bolt 1290205 | max health 909140 | to healer 3 yd | to tank 6 yd
+   last 6 s (hits, health removed, absorbed): Volatile Totem Volatile Flames 1309931 x7 811781 a301970; Loa Speaker Nanea Lightning Bolt 1290205 x1 235167 a0
+   health (points) over the last 6 s: 787527 0
+   Forbearance: none
+   last own defensive: Feint 1966 at 252.8 s (8 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Feint 1966 READY, Cloak of Shadows 31224 79963 ms, Evasion 5277 38416 ms
+   externals: Mabredatbc Blessing of Sacrifice 15100 ms, Mabredatbc Blessing of Protection 49022 ms, Mabredatbc Lay on Hands READY
+   last defensive_hold 252.8 s: held='' why=press hp 100% ahead 121% ready 1
+   rows of the last 10 s: 252.8 defensive_order by Mireldatbc spell=1966 | 252.7 external_wait by Mireldatbc why=own_defensive need=deadly projected_pct=-11.503761291503906
+== be 22980036 271.2 s FIRST Mogruntbe Elemental | killer Loa Speaker Nanea 244889 | spell Earthquake 1247367 | max health 1218531 | to healer 10 yd | to tank 25 yd
+   last 6 s (hits, health removed, absorbed): Volatile Totem Volatile Flames 1309931 x7 1511560 a52601; Loa Speaker Nanea Earthquake 1247367 x1 536701 a2866
+   health (points) over the last 6 s: 1218531 1218531 763447 787537 741737 764790
+   Forbearance: none
+   last own defensive: Astral Shift 108271 at 234.0 s (37 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Astral Shift 108271 52958 ms
+   externals: Mabredatbe Blessing of Sacrifice 117110 ms, Mabredatbe Blessing of Protection 105548 ms, Mabredatbe Lay on Hands 209505 ms
+   rows of the last 10 s: 265.3 external_wait by Mogruntbe why=caster_falls need=deadly projected_pct=2.600996732711792
+== be 22980036 385.0 s FIRST Menvartbe Arms | killer Nalorakk 246404 | spell melee | max health 1000300 | to healer 13 yd | to tank 35 yd
+   last 6 s (hits, health removed, absorbed): Nalorakk melee x1 1000300 a0
+   health (points) over the last 6 s: 1000300 1000300 1000300 1000300 1000300 1000300
+   Forbearance: none
+   last own defensive: Die by the Sword 118038 at 265.6 s (119 s before)
+   last external on it: Blessing of Sacrifice at 268.7 s (116 s before)
+   own [spell, ready in ms]: Die by the Sword 118038 READY
+   externals: Mabredatbe Blessing of Sacrifice 3143 ms, Mabredatbe Blessing of Protection READY, Mabredatbe Lay on Hands 199409 ms
+   last defensive_hold 383.7 s: held='118038' why=full_health hp 100% ahead 35% ready 1
+   rows of the last 10 s: none
+== bf 22980036 253.0 s FIRST Mogruntbf Elemental | killer Loa Speaker Nanea 244889 | spell Earthquake 1247367 | max health 1041840 | to healer 9 yd | to tank 3 yd
+   last 6 s (hits, health removed, absorbed): Loa Speaker Nanea Earthquake 1247366 x2 824594 a23028; Loa Speaker Nanea Earthquake 1247367 x2 750164 a0
+   health (points) over the last 6 s: 1042240 1041840 1041840
+   Forbearance: none
+   last own defensive: Astral Shift 108271 at 153.2 s (100 s before)
+   last external on it: Blessing of Protection at 131.5 s (121 s before)
+   own [spell, ready in ms]: Astral Shift 108271 READY
+   externals: Mabredatbf Blessing of Sacrifice READY, Mabredatbf Blessing of Protection 119291 ms, Mabredatbf Lay on Hands READY
+   last defensive_hold 250.3 s: held='108271' why=under_bar hp 100% ahead 51% ready 1
+   rows of the last 10 s: none
+== bf 22980036 253.0 s following Menvartbf Arms | killer Loa Speaker Nanea 244889 | spell Earthquake 1247367 | max health 998100 | to healer 2 yd | to tank 7 yd
+   last 6 s (hits, health removed, absorbed): Loa Speaker Nanea Earthquake 1247366 x2 700090 a151567; Loa Speaker Nanea Earthquake 1247367 x1 359775 a0
+   health (points) over the last 6 s: 998100 998100 998100
+   Forbearance: none
+   last own defensive: Die by the Sword 118038 at 151.1 s (102 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Die by the Sword 118038 6583 ms
+   externals: Mabredatbf Blessing of Sacrifice READY, Mabredatbf Blessing of Protection 119291 ms, Mabredatbf Lay on Hands READY
+   rows of the last 10 s: none
+== bf 22980036 253.1 s following Mabredatbf HolyPal | killer Loa Speaker Nanea 244889 | spell Earthquake 1247367 | max health 966400 | to healer - | to tank 6 yd
+   last 6 s (hits, health removed, absorbed): Loa Speaker Nanea Earthquake 1247366 x2 794440 a225751; Loa Speaker Nanea Earthquake 1247367 x2 486287 a790533
+   health (points) over the last 6 s: 966400 966400 966400
+   Forbearance: none
+   last own defensive: Divine Protection 498 at 176.1 s (77 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Divine Protection 498 7904 ms, Divine Shield 642 READY
+   externals: 
+   rows of the last 10 s: none
+== bf 22980036 255.2 s following Mireldatbf Subtlety | killer Loa Speaker Nanea 244889 | spell Earthquake 1247366 | max health 910480 | to healer 0 yd | to tank 6 yd
+   last 6 s (hits, health removed, absorbed): Loa Speaker Nanea Earthquake 1247366 x2 910480 a96960
+   health (points) over the last 6 s: 910480 0
+   Forbearance: none
+   last own defensive: Feint 1966 at 235.9 s (19 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Feint 1966 READY, Cloak of Shadows 31224 READY, Evasion 5277 4485 ms
+   externals: 
+   last defensive_hold 243.2 s: held='1966' why=healed hp 100% ahead 0% ready 1
+   rows of the last 10 s: none
+== bf 22980036 296.3 s FIRST Mabredatbf HolyPal | killer Volatile Totem 272074 | spell Volatile Flames 1309931 | max health 963720 | to healer - | to tank 6 yd
+   last 6 s (hits, health removed, absorbed): Volatile Totem Volatile Flames 1309931 x9 1557923 a145155
+   health (points) over the last 6 s: 963720 856121 856121 963720 134175 361756
+   Forbearance: none
+   last own defensive: Divine Protection 498 at 262.2 s (34 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Divine Protection 498 7574 ms, Divine Shield 642 172911 ms
+   externals: 
+   rows of the last 10 s: none
+== bf 22980036 333.1 s FIRST Morviktbf Blood | killer Volatile Totem 272074 | spell Volatile Flames 1309931 | max health 1766754 | to healer 6 yd | to tank -
+   last 6 s (hits, health removed, absorbed): Volatile Totem Volatile Flames 1309931 x11 1011669 a936675; Loa Speaker Nanea Lightning Bolt 1290205 x1 1 a460979
+   health (points) over the last 6 s: 365089 77975 1 1 32458 43740
+   Forbearance: none
+   last own defensive: Dancing Rune Weapon 49028 at 329.3 s (4 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Icebound Fortitude 48792 65158 ms, Vampiric Blood 55233 43414 ms, Dancing Rune Weapon 49028 86243 ms
+   externals: 
+   last defensive_hold 304.5 s: held='' why=press hp 74% ahead 78% ready 1
+   rows of the last 10 s: 328.5 defensive_order by Morviktbf spell=49028 why=global_cooldown result=0 | 329.2 defensive_order by Morviktbf spell=49028 why=global_cooldown result=0 | 329.3 defensive_order by Morviktbf spell=49028
+== bk 22980036 264.7 s FIRST Mogrunbk Elemental | killer Sentinel of Winter 244100 | spell Raging Squall 1235635 | max health 1044640 | to healer 10 yd | to tank 7 yd
+   last 6 s (hits, health removed, absorbed): Sentinel of Winter Raging Squall 1235635 x1 1044640 a42597
+   health (points) over the last 6 s: 1044640 1044640
+   Forbearance: none
+   last own defensive: Astral Shift 108271 at 195.0 s (70 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Astral Shift 108271 20340 ms, Earth Elemental 198103 180000 ms
+   externals: 
+   rows of the last 10 s: none
+== bk 22980036 264.7 s following Menvarbk Arms | killer Sentinel of Winter 244100 | spell Raging Squall 1235635 | max health 998100 | to healer 15 yd | to tank 10 yd
+   last 6 s (hits, health removed, absorbed): Sentinel of Winter Raging Squall 1235635 x1 998100 a81330
+   health (points) over the last 6 s: 998100 998100
+   Forbearance: none
+   last own defensive: Die by the Sword 118038 at 176.0 s (89 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Die by the Sword 118038 19351 ms
+   externals: 
+   rows of the last 10 s: none
+== bk 22980036 264.7 s following Mabredabk HolyPal | killer Sentinel of Winter 244100 | spell Raging Squall 1235635 | max health 966400 | to healer - | to tank 15 yd
+   last 6 s (hits, health removed, absorbed): Sentinel of Winter Raging Squall 1235635 x1 936037 a101744
+   health (points) over the last 6 s: 936037 936037
+   Forbearance: none
+   last own defensive: Divine Protection 498 at 254.4 s (10 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Divine Protection 498 31728 ms, Divine Shield 642 READY
+   externals: 
+   last defensive_hold 254.1 s: held='' why=under_bar hp 87% ahead 0% ready 1
+   rows of the last 10 s: none
+== bk 22980036 354.1 s FIRST Mireldabk Subtlety | killer Fractured Shivercore 244759 | spell Winter's Shroud 1235829 | max health 909140 | to healer 15 yd | to tank 29 yd
+   last 6 s (hits, health removed, absorbed): Fractured Shivercore Winter's Shroud 1235829 x4 1634259 a100965
+   health (points) over the last 6 s: 751849 544999 658743 848192 382891 547558
+   Forbearance: none
+   last own defensive: Feint 1966 at 345.3 s (9 s before)
+   last external on it: Blessing of Sacrifice at 316.5 s (38 s before)
+   own [spell, ready in ms]: Feint 1966 6113 ms, Cloak of Shadows 31224 105862 ms, Evasion 5277 76778 ms
+   externals: Mabredabk Blessing of Sacrifice 82399 ms, Mabredabk Blessing of Protection READY, Mabredabk Lay on Hands 155192 ms
+   last defensive_hold 327.3 s: held='' why=press hp 100% ahead 146% ready 1
+   rows of the last 10 s: 345.3 defensive_order by Mireldabk spell=1966 | 345.2 external_wait by Mireldabk why=own_defensive need=deadly projected_pct=-30.329063415527344 | 349.4 external_wait by Mireldabk why=heal need=deadly projected_pct=-20.038883209228516
+== bk 22980036 356.5 s following Mabredabk HolyPal | killer Fractured Shivercore 244759 | spell Winter's Shroud 1235829 | max health 963020 | to healer - | to tank 25 yd
+   last 6 s (hits, health removed, absorbed): Fractured Shivercore Winter's Shroud 1235829 x4 2055502 a537247
+   health (points) over the last 6 s: 965860 506660 832375 963020 397092 963020
+   Forbearance: none
+   last own defensive: Divine Shield 642 at 316.1 s (40 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Divine Protection 498 29862 ms, Divine Shield 642 169564 ms
+   externals: 
+   rows of the last 10 s: 351.8 external_wait by Mabredabk why=heal need=deadly projected_pct=-23.0906982421875
+== bk 22980036 368.7 s following Morvikbk Blood | killer Fractured Shivercore 244759 | spell Winter's Shroud 1235829 | max health 1734631 | to healer 25 yd | to tank -
+   last 6 s (hits, health removed, absorbed): Fractured Shivercore Winter's Shroud 1235829 x5 2256467 a1011806; Sentinel of Winter Frozen Tempest 1235658 x5 850481 a449925; Frostfang Frostbite 1265400 x1 246918 a182355; Frigid Mauler melee x6 0 a636726; Frostfang melee x6 0 a143305
+   health (points) over the last 6 s: 1750692 1750692 1227625 1572514 291728 340310
+   Forbearance: none
+   last own defensive: Icebound Fortitude 48792 at 360.9 s (8 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Icebound Fortitude 48792 READY, Vampiric Blood 55233 4704 ms, Dancing Rune Weapon 49028 READY
+   externals: 
+   last defensive_hold 354.9 s: held='' why=press hp 69% ahead 243% ready 1
+   rows of the last 10 s: 360.9 defensive_order by Morvikbk spell=48792 | 362.1 external_wait by Morvikbk why=own_defensive need=deadly projected_pct=-3.2178919315338135 | 364.0 external_wait by Morvikbk why=own_defensive need=deadly projected_pct=-12.126483917236328 | 364.6 external_wait by Morvikbk why=own_defensive need=deadly projected_pct=-9.673891067504883 | 365.9 external_wait by Morvikbk why=own_defensive need=deadly projected_pct=-34.51567077636719 | 366.5 external_wait by Morvikbk why=own_defensive need=deadly projected_pct=-6.825414180755615 | 367.6 external_wait by Morvikbk why=own_defensive need=deadly projected_pct=-9.848663330078125 | 368.2 external_wait by Morvikbk why=own_defensive need=deadly projected_pct=-5.208980560302734
+== dl 22980036 260.8 s FIRST Mogrundl Elemental | killer Sentinel of Winter 244100 | spell Raging Squall 1235635 | max health 1057820 | to healer 11 yd | to tank 7 yd
+   last 6 s (hits, health removed, absorbed): Sentinel of Winter Raging Squall 1235635 x2 1025859 a345842; Mogrundl Seriously Sharp Seashell 1292299 x4 1387 a4961
+   health (points) over the last 6 s: 1027061 1025859
+   Forbearance: none
+   last own defensive: none in the key
+   last external on it: none in the key
+   own [spell, ready in ms]: Astral Shift 108271 READY, Earth Elemental 198103 180000 ms
+   externals: Mabredadl Blessing of Sacrifice READY, Mabredadl Blessing of Protection READY, Mabredadl Lay on Hands READY
+   last defensive_hold 251.6 s: held='108271' why=healed hp 93% ahead 0% ready 1
+   rows of the last 10 s: none
+== dl 22980036 260.8 s following Menvardl Arms | killer Sentinel of Winter 244100 | spell Raging Squall 1235635 | max health 1000300 | to healer 11 yd | to tank 12 yd
+   last 6 s (hits, health removed, absorbed): Sentinel of Winter Raging Squall 1235635 x2 1020026 a391903
+   health (points) over the last 6 s: 997720 997720
+   Forbearance: none
+   last own defensive: none in the key
+   last external on it: none in the key
+   own [spell, ready in ms]: Die by the Sword 118038 READY
+   externals: Mabredadl Blessing of Sacrifice READY, Mabredadl Blessing of Protection READY, Mabredadl Lay on Hands READY
+   last defensive_hold 258.2 s: held='' why=none_ready hp 100% ahead 0% ready 0
+   rows of the last 10 s: none
+== dl 22980036 261.1 s following Mireldadl Subtlety | killer Sentinel of Winter 244100 | spell Raging Squall 1235635 | max health 910480 | to healer 11 yd | to tank 11 yd
+   last 6 s (hits, health removed, absorbed): Sentinel of Winter Raging Squall 1235635 x1 910480 a417366
+   health (points) over the last 6 s: 910480 0
+   Forbearance: none
+   last own defensive: Cloak of Shadows 31224 at 250.2 s (11 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Feint 1966 READY, Cloak of Shadows 31224 108852 ms, Evasion 5277 READY
+   externals: Mabredadl Blessing of Sacrifice READY, Mabredadl Blessing of Protection READY, Mabredadl Lay on Hands READY
+   last defensive_hold 250.3 s: held='5277 1966' why=healed hp 100% ahead 0% ready 2
+   rows of the last 10 s: none
+== fl 22980036 261.2 s FIRST Mogrunfl Elemental | killer Sentinel of Winter 244100 | spell Raging Squall 1235635 | max health 1057820 | to healer 9 yd | to tank 9 yd
+   last 6 s (hits, health removed, absorbed): Sentinel of Winter Raging Squall 1235635 x1 1057820 a21156
+   health (points) over the last 6 s: 1057820 1057820
+   Forbearance: none
+   last own defensive: none in the key
+   last external on it: none in the key
+   own [spell, ready in ms]: Astral Shift 108271 READY, Earth Elemental 198103 180000 ms
+   externals: 
+   last defensive_hold 251.5 s: held='108271' why=healed hp 100% ahead 0% ready 1
+   rows of the last 10 s: none
+== fl 22980036 261.2 s following Mabredafl HolyPal | killer Sentinel of Winter 244100 | spell Raging Squall 1235635 | max health 963900 | to healer - | to tank 15 yd
+   last 6 s (hits, health removed, absorbed): Sentinel of Winter Raging Squall 1235635 x1 963900 a81904
+   health (points) over the last 6 s: 932052 963900
+   Forbearance: none
+   last own defensive: Divine Protection 498 at 252.4 s (9 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Divine Protection 498 33403 ms, Divine Shield 642 READY
+   externals: 
+   last defensive_hold 252.4 s: held='' why=press hp 97% ahead 133% ready 1
+   rows of the last 10 s: 252.4 defensive_order by Mabredafl spell=498 | 252.4 external_wait by Mabredafl why=own_defensive need=deadly projected_pct=-3.3607442378997803
+== fl 22980036 261.2 s following Menvarfl Arms | killer Sentinel of Winter 244100 | spell Raging Squall 1235635 | max health 1000300 | to healer 11 yd | to tank 7 yd
+   last 6 s (hits, health removed, absorbed): Sentinel of Winter Raging Squall 1235635 x1 1000300 a0
+   health (points) over the last 6 s: 857454 1000300
+   Forbearance: none
+   last own defensive: Die by the Sword 118038 at 252.7 s (8 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Die by the Sword 118038 99403 ms
+   externals: 
+   last defensive_hold 252.4 s: held='' why=waits hp 67% ahead 141% ready 1
+   rows of the last 10 s: 252.5 external_wait by Menvarfl why=caster_busy need=deadly projected_pct=-3.451439619064331 | 253.6 external_wait by Menvarfl why=caster_falls need=deadly projected_pct=-3.5528812408447266
+== fl 22980036 263.7 s following Mireldafl Subtlety | killer Sentinel of Winter 244100 | spell Raging Squall 1235635 | max health 910480 | to healer 11 yd | to tank 8 yd
+   last 6 s (hits, health removed, absorbed): Sentinel of Winter Raging Squall 1235635 x1 910480 a142138
+   health (points) over the last 6 s: 910480 0
+   Forbearance: none
+   last own defensive: Cloak of Shadows 31224 at 252.7 s (11 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Feint 1966 READY, Cloak of Shadows 31224 109422 ms, Evasion 5277 109422 ms
+   externals: 
+   last defensive_hold 252.6 s: held='1966' why=covered hp 100% ahead 0% ready 1
+   rows of the last 10 s: none
+== fl 22980036 301.6 s FIRST Mabredafl HolyPal | killer Fractured Shivercore 244759 | spell Winter's Shroud 1235829 | max health 965860 | to healer - | to tank 1 yd
+   last 6 s (hits, health removed, absorbed): Fractured Shivercore Winter's Shroud 1235829 x3 775723 a510344; Sentinel of Winter Frozen Tempest 1235658 x3 332280 a248191
+   health (points) over the last 6 s: 980600 965860 878578 965860 965860 859408 316565
+   Forbearance: none
+   last own defensive: Divine Protection 498 at 300.2 s (1 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Divine Protection 498 40568 ms, Divine Shield 642 READY
+   externals: 
+   last defensive_hold 299.7 s: held='' why=press hp 94% ahead 296% ready 1
+   rows of the last 10 s: 300.2 defensive_order by Mabredafl spell=498 | 297.7 external_wait by Mabredafl why=first_window need=deadly projected_pct=-2.6260907649993896
+== fl 22980036 314.7 s following Morvikfl Blood | killer Frostfang 241874 | spell melee | max health 2238233 | to healer 1 yd | to tank -
+   last 6 s (hits, health removed, absorbed): Fractured Shivercore Winter's Shroud 1235829 x2 1049601 a256418; Frigid Mauler melee x6 624350 a873545; Frostfang Frostbite 1265400 x1 547359 a0; Sentinel of Winter melee x2 447082 a0; Frostfang melee x9 253231 a345373
+   health (points) over the last 6 s: 2277057 2277057 2277057 2277057 393587 409477
+   Forbearance: none
+   last own defensive: Vampiric Blood 55233 at 307.2 s (7 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Icebound Fortitude 48792 READY, Vampiric Blood 55233 67521 ms, Dancing Rune Weapon 49028 READY
+   externals: 
+   rows of the last 10 s: none
+== di 23351536 294.9 s FIRST Vloshormdi RestoSh | killer Sentinel of Winter 244100 | spell Frozen Tempest 1297749 | max health 1105236 | to healer - | to tank 21 yd
+   last 6 s (hits, health removed, absorbed): Sentinel of Winter Frozen Tempest 1297749 x5 1402415 a80780; Sentinel of Winter Frozen Tempest 1235658 x6 543286 a0
+   health (points) over the last 6 s: 695515 557976 491808 823045 472775
+   Forbearance: none
+   last own defensive: Astral Shift 108271 at 287.4 s (7 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Astral Shift 108271 82702 ms
+   externals: 
+   last defensive_hold 282.3 s: held='' why=none_ready hp 100% ahead 0% ready 0
+   rows of the last 10 s: 287.4 defensive_order by Vloshormdi spell=108271
+== di 23351536 317.4 s following Shaebraetdi Arms | killer Sentinel of Winter 244100 | spell Glacial Torment 1235549 | max health 1101019 | to healer 15 yd | to tank 18 yd
+   last 6 s (hits, health removed, absorbed): Sentinel of Winter Glacial Torment 1235549 x4 963151 a188011
+   health (points) over the last 6 s: 528826 417211 441123 354383 366641 119214 155752
+   Forbearance: none
+   last own defensive: Die by the Sword 118038 at 287.4 s (30 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Die by the Sword 118038 77965 ms
+   externals: 
+   rows of the last 10 s: none
+== di 23351536 376.5 s FIRST Lelflelfldi Arcane | killer Sentinel of Winter 244100 | spell Glacial Torment 1235549 | max health 881860 | to healer 26 yd | to tank 16 yd
+   last 6 s (hits, health removed, absorbed): Sentinel of Winter Glacial Torment 1235549 x3 350077 a206100; Lelflelfldi Refraction 1309786 x5 89777 a0
+   health (points) over the last 6 s: 427472 415735 250424 233034 51101 29471
+   Forbearance: none
+   last own defensive: Mirror Image 55342 at 369.0 s (8 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Ice Block 45438 133031 ms, Prismatic Barrier 235450 1736 ms, Mirror Image 55342 52178 ms
+   externals: 
+   rows of the last 10 s: none
+== di 23351536 404.2 s following Zorshosordi Subtlety | killer Fractured Shivercore 244759 | spell Winter's Shroud 1235829 | max health 854000 | to healer 35 yd | to tank 5 yd
+   last 6 s (hits, health removed, absorbed): Fractured Shivercore Winter's Shroud 1235829 x2 568224 a46937
+   health (points) over the last 6 s: 500274 557816 557816 370716 380412 380425
+   Forbearance: none
+   last own defensive: Feint 1966 at 396.2 s (8 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Feint 1966 6246 ms, Cloak of Shadows 31224 84384 ms, Evasion 5277 11774 ms
+   externals: 
+   last defensive_hold 389.9 s: held='' why=press hp 65% ahead 26% ready 1
+   rows of the last 10 s: 395.9 external_wait by Zorshosordi why=heal need=deadly projected_pct=1.0844409465789795
+== dj 23351536 296.4 s FIRST Shaebraetdj Arms | killer Sentinel of Winter 244100 | spell Raging Squall 1235635 | max health 1229211 | to healer 11 yd | to tank 11 yd
+   last 6 s (hits, health removed, absorbed): Sentinel of Winter Raging Squall 1235635 x1 1229211 a254929; Sentinel of Winter Glacial Torment 1235549 x3 636421 a142125
+   health (points) over the last 6 s: 1175631 1073782 1229211 1166699 1229211 1030103 1229211
+   Forbearance: none
+   last own defensive: Die by the Sword 118038 at 270.0 s (26 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Die by the Sword 118038 81643 ms
+   externals: 
+   rows of the last 10 s: 289.3 external_wait by Shaebraetdj why=group_cooldown need=deadly projected_pct=-31.09537124633789
+== dj 23351536 296.4 s following Vloshormdj RestoSh | killer Sentinel of Winter 244100 | spell Raging Squall 1235635 | max health 1311915 | to healer - | to tank 5 yd
+   last 6 s (hits, health removed, absorbed): Sentinel of Winter Raging Squall 1235635 x1 1192409 a0; Sentinel of Winter Rimeshatter 1263590 x1 119874 a92300
+   health (points) over the last 6 s: 1311915 1294110 1311915 1311915 1311915 1311915 1192409
+   Forbearance: none
+   last own defensive: Astral Shift 108271 at 270.0 s (26 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Astral Shift 108271 63644 ms
+   externals: 
+   last defensive_hold 266.9 s: held='' why=none_ready hp 100% ahead 16% ready 0
+   rows of the last 10 s: none
+== dj 23351536 296.4 s following Zorshosordj Subtlety | killer Sentinel of Winter 244100 | spell Raging Squall 1235635 | max health 1115067 | to healer 10 yd | to tank 11 yd
+   last 6 s (hits, health removed, absorbed): Sentinel of Winter Raging Squall 1235635 x1 1115067 a90238
+   health (points) over the last 6 s: 1017086 1115067 1115067 1115067 1115067 1115067 1115067
+   Forbearance: none
+   last own defensive: Cloak of Shadows 31224 at 289.4 s (7 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Feint 1966 READY, Cloak of Shadows 31224 112487 ms, Evasion 5277 98474 ms
+   externals: 
+   last defensive_hold 289.4 s: held='1966' why=healed hp 79% ahead 0% ready 1
+   rows of the last 10 s: 289.3 external_wait by Zorshosordj why=group_cooldown need=deadly projected_pct=-11.833514213562012
+== dj 23351536 315.5 s following Lelflelfldj Arcane | killer Fractured Shivercore 244759 | spell Winter's Shroud 1235829 | max health 881860 | to healer 26 yd | to tank 23 yd
+   last 6 s (hits, health removed, absorbed): Fractured Shivercore Winter's Shroud 1235829 x2 749765 a84052; Lelflelfldj Refraction 1309786 x3 82089 a0
+   health (points) over the last 6 s: 498653 478350 454849 455688 456527 456527
+   Forbearance: none
+   last own defensive: Prismatic Barrier 235450 at 300.6 s (15 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Ice Block 45438 63592 ms, Prismatic Barrier 235450 14534 ms, Mirror Image 55342 34442 ms
+   externals: 
+   rows of the last 10 s: none
+== dj 23351536 344.6 s following Thianumdj Guardian | killer Fractured Shivercore 244759 | spell Winter's Shroud 1235829 | max health 2098272 | to healer 7 yd | to tank -
+   last 6 s (hits, health removed, absorbed): Fractured Shivercore Winter's Shroud 1235829 x4 2237521 a11760; Sentinel of Winter Frozen Tempest 1235658 x4 888970 a56966; Frigid Mauler melee x2 348024 a4847; Sentinel of Winter melee x2 262654 a0
+   health (points) over the last 6 s: 1773834 1896608 1082062 993011 806940 1122547
+   Forbearance: none
+   last own defensive: Barkskin 22812 at 327.1 s (18 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Survival Instincts 61336 64384 ms, Barkskin 22812 16320 ms, Incarnation: Guardian of Ursoc 102558 149805 ms
+   externals: 
+   last defensive_hold 315.5 s: held='' why=press hp 80% ahead 56% ready 1
+   rows of the last 10 s: 337.3 external_wait by Thianumdj why=own_defensive need=deadly projected_pct=-9.609598159790039 | 339.0 external_wait by Thianumdj why=heal need=deadly projected_pct=-4.696383953094482 | 340.0 external_wait by Thianumdj why=own_defensive need=deadly projected_pct=-12.6179780960083 | 342.6 external_wait by Thianumdj why=heal need=deadly projected_pct=-4.995748043060303
+== fj 23351536 338.3 s FIRST Zorshosorfj Subtlety | killer Sentinel of Winter 244100 | spell melee | max health 940148 | to healer 16 yd | to tank 31 yd
+   last 6 s (hits, health removed, absorbed): Sentinel of Winter melee x1 940148 a0
+   health (points) over the last 6 s: 938674 939400 939400 939400 939400 938674
+   Forbearance: none
+   last own defensive: none in the key
+   last external on it: none in the key
+   own [spell, ready in ms]: Feint 1966 READY, Cloak of Shadows 31224 READY, Evasion 5277 READY
+   externals: 
+   last defensive_hold 337.4 s: held='5277 1966' why=healed hp 100% ahead 0% ready 2
+   rows of the last 10 s: none

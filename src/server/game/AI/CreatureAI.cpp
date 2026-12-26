@@ -126,6 +126,12 @@ void CreatureAI::MoveInLineOfSight(Unit* who)
     if (me->IsEngaged())
         return;
 
+    // A player's guardian that acts like a pet begins no fight of its own: it fights what its summoner fights (OnOwnerCombatInteraction).
+    if (me->IsGuardian() && !who->IsInCombat())
+        if (TempSummon const* guardian = me->ToTempSummon(); guardian && guardian->m_Properties && guardian->GetOwnerGUID().IsPlayer()
+            && guardian->m_Properties->GetFlags().HasFlag(SummonPropertiesFlags::GuardianActsLikePet))
+            return;
+
     if (me->HasReactState(REACT_AGGRESSIVE) && me->CanStartAttack(who, false) && (me->IsAggroGracePeriodExpired() || me->GetMap()->Instanceable()))
     {
         BotInstanceLog::WakeScope const woken("notice");

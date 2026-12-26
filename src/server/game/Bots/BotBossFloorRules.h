@@ -47,6 +47,11 @@ namespace BotBossFloorRules
     constexpr float RINGS_IN_YD[] = { 8.0f, 5.0f };
     constexpr unsigned BEARINGS = 24;
 
+    /// The yards from the waiting boss that the members' place keeps: \a noticeYd in which it notices a member, \a strikeYd in which a healing area laid at
+    /// the members strikes it (0: they lay none), and \a calledYd in which it notices what a member's cooldown calls beside it (0: nothing).
+    constexpr float KEEP_SLACK_YD = 1.0f;
+    constexpr float KeepYd(float noticeYd, float strikeYd, float calledYd) { return std::max({ noticeYd, strikeYd, calledYd }) + KEEP_SLACK_YD; }
+
     /// The places on \a floor to look at, in order: ring by ring, on each the one nearest \a stand first. There the pack is fought until the
     /// boss begins, and the members on the floor are to reach it.
     inline std::vector<Point> Places(Floor const& floor, Point const& stand)
@@ -66,6 +71,18 @@ namespace BotBossFloorRules
                 places.push_back({ floor.Centre.X + radius * std::cos(angle), floor.Centre.Y + radius * std::sin(angle) });
             }
         }
+        return places;
+    }
+
+    /// \a places as they are looked at round a \a boss that is not to be woken: as they come when the first keeps \a keepYd from it, else those that do
+    /// first, the nearest to the \a stand before the others.
+    inline std::vector<Point> KeptFirst(std::vector<Point> places, Point const& stand, Point const& boss, float keepYd)
+    {
+        auto const yd = [](Point const& a, Point const& b) { return std::hypot(a.X - b.X, a.Y - b.Y); };
+        if (places.empty() || yd(places.front(), boss) >= keepYd)
+            return places;
+        auto const kept = std::stable_partition(places.begin(), places.end(), [&](Point const& at) { return yd(at, boss) >= keepYd; });
+        std::stable_sort(places.begin(), kept, [&](Point const& a, Point const& b) { return yd(a, stand) < yd(b, stand); });
         return places;
     }
 

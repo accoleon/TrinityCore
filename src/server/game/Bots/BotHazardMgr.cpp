@@ -1045,6 +1045,7 @@ namespace
         bool Carried = false;           // the circle a member brings to its spot: none for the tank and for members that carry one themselves
         int64 LandsAtMs = 0;            // a pending impact: when it lands
         int64 StrikesAtMs = 0;          // Hazard::StrikesAtMs
+        int64 StrikesByMs = 0;          // Hazard::StrikesByMs
         int64 CastEndsAtMs = 0;         // Hazard::CastEndsAtMs
         bool HasToward = false;         // ... and the point its escape goes toward
         float TowardX = 0.0f;
@@ -1097,7 +1098,11 @@ namespace
         float SweepBeamHalf = 0.0f;
         float SweepBeamHalfWidth = 0.0f;
         int64 SweepStartMs = 0;
+        BotHazard::StrikeDelay Delay;
         bool HasToward = false;         // NotePendingImpactToward: the point its escape goes toward
+
+        /// Until when it is waited for: an impact at a point until it was seen to land, a front or a sweep for its time.
+        int64 EndsMs() const { return HalfAngle > 0.0f || HalfWidth > 0.0f || Turn != 0.0f ? LandsAtMs : Delay.LatestMs(LandsAtMs); }
         float TowardX = 0.0f;
         float TowardY = 0.0f;
     };
@@ -1414,7 +1419,8 @@ namespace
                 Creature* const caster = ObjectAccessor::GetCreature(*centre, entry.Caster);
                 if (!caster)
                     continue;
-                int64 const strikesAtMs = BotHazard::SpotsStrikeAtMs(entry.Timing.CastEndsAtMs, entry.Timing.FlightMs, now);
+                int64 const strikesAtMs = BotHazard::SpotsStrikeAtMs(entry.Timing.CastEndsAtMs, entry.Timing.FlightMs, now, entry.Timing.Delay.LateMs);
+                int64 const strikesByMs = std::max(strikesAtMs, entry.Timing.Delay.LatestMs(entry.Timing.CastEndsAtMs + entry.Timing.FlightMs));
                 for (SpotCast::Point const& point : entry.Points)
                     if (centre->GetExactDist2d(point.X, point.Y) <= range + entry.Radius)
                     {
@@ -1424,6 +1430,7 @@ namespace
                         hazard.Y = point.Y;
                         hazard.Spot = point.Spot;
                         hazard.StrikesAtMs = strikesAtMs;
+                        hazard.StrikesByMs = strikesAtMs == now + 1 ? strikesByMs : strikesAtMs;
                         scan.Creatures.push_back(hazard);
                     }
             }
@@ -1433,7 +1440,14 @@ namespace
         {
             int64 const now = GameTime::GetGameTimeMS();
             std::lock_guard<std::mutex> guard(g_spotLock);
-            std::erase_if(g_pendingImpacts, [now](PendingImpact const& entry) { return now > entry.LandsAtMs; });
+            std::erase_if(g_pendingImpacts, [&](PendingImpact& entry)
+            {
+                // Only a scan of its own map sees that map's updates.
+                if (entry.MapId != centre->GetMapId() || entry.InstanceId != centre->GetInstanceId())
+                    return now > entry.LandsAtMs + BotHazard::SPOT_FORGOTTEN_MS;
+                entry.Delay.See(now);
+                return now > entry.EndsMs();
+            });
             for (PendingImpact const& entry : g_pendingImpacts)
             {
                 if (entry.MapId != centre->GetMapId() || entry.InstanceId != centre->GetInstanceId()
@@ -1472,8 +1486,11 @@ namespace
                 hazard.Y = entry.Y;
                 hazard.Spot = entry.Spot;
                 hazard.Exempt = entry.Exempt;
-                hazard.LandsAtMs = entry.LandsAtMs;
-                hazard.StrikesAtMs = entry.LandsAtMs;
+                hazard.LandsAtMs = BotHazard::StrikeAtMs(entry.LandsAtMs, entry.EndsMs(), now);
+                if (!hazard.LandsAtMs)
+                    continue;
+                hazard.StrikesAtMs = hazard.LandsAtMs;
+                hazard.StrikesByMs = hazard.LandsAtMs == entry.LandsAtMs ? hazard.LandsAtMs : entry.EndsMs();
                 hazard.HasToward = entry.HasToward;
                 hazard.TowardX = entry.TowardX;
                 hazard.TowardY = entry.TowardY;
@@ -1618,6 +1635,7 @@ namespace
                 hazard.FromCentre = creature.FromCentre;
                 hazard.LandsAtMs = creature.LandsAtMs;
                 hazard.StrikesAtMs = creature.StrikesAtMs;
+                hazard.StrikesByMs = std::max(creature.StrikesAtMs, creature.StrikesByMs);
                 hazard.CastEndsAtMs = creature.CastEndsAtMs;
                 hazard.HasToward = creature.HasToward;
                 hazard.TowardX = creature.TowardX;
@@ -1948,7 +1966,8 @@ bool BotHazard::WalkMeetsWanderer(Player const* bot, std::vector<Hazard> const& 
     int64 const now = int64(GameTime::GetGameTimeMS());
     for (Hazard const& hazard : hazards)
         if (hazard.StrikesAtMs > now && hazard.HasPoint && !hazard.HasToward && !hazard.Frontal && hazard.HalfWidth <= 0.0f
-            && WalkMeetsImpact(hazard.PointX, hazard.PointY, hazard.Radius + bot->GetCombatReach(), float(hazard.StrikesAtMs - now) / 1000.0f,
+            && WalkMeetsLateImpact(hazard.PointX, hazard.PointY, hazard.Radius + bot->GetCombatReach(), float(hazard.StrikesAtMs - now) / 1000.0f,
+                float(hazard.StrikesByMs - now) / 1000.0f,
                 bot->GetPositionX(), bot->GetPositionY(), x, y, speed > 0.0f ? speed : bot->GetSpeed(MOVE_RUN)))
             return true;
     return false;
@@ -1962,6 +1981,16 @@ bool BotHazard::WalkMeetsImpact(float centreX, float centreY, float radius, floa
     float const share = walkYd > 0.01f ? std::min(1.0f, speed * landsInSec / walkYd) : 1.0f;
     float const atLanding = std::hypot(fromX + (toX - fromX) * share - centreX, fromY + (toY - fromY) * share - centreY);
     return atLanding < radius && atLanding < std::hypot(fromX - centreX, fromY - centreY) - DeeperYd;
+}
+
+bool BotHazard::WalkMeetsLateImpact(float centreX, float centreY, float radius, float landsInSec, float latestSec, float fromX, float fromY, float toX, float toY,
+    float speed)
+{
+    constexpr float StepSec = 0.1f;
+    for (float sec = landsInSec; sec < latestSec; sec += StepSec)
+        if (WalkMeetsImpact(centreX, centreY, radius, sec, fromX, fromY, toX, toY, speed))
+            return true;
+    return WalkMeetsImpact(centreX, centreY, radius, std::max(landsInSec, latestSec), fromX, fromY, toX, toY, speed);
 }
 
 bool BotHazard::OutWhenItLands(EscapeShape const& shape, float fromX, float fromY, float toX, float toY, float speed)
@@ -2034,10 +2063,15 @@ namespace
             return false;
         int64 const now = int64(GameTime::GetGameTimeMS());
         for (BotHazard::Hazard const& hazard : BotHazard::CollectShared(bot, BotHazard::SEARCH_RANGE))
-            if (hazard.StrikesAtMs > now && hazard.HasPoint && !hazard.HasToward && !hazard.Frontal && hazard.HalfWidth <= 0.0f
-                && BotHazard::PathMeetsImpact(hazard.PointX, hazard.PointY, hazard.Radius + bot->GetCombatReach() + BotHazard::COMBAT_TRIGGER_MARGIN,
-                    float(hazard.StrikesAtMs - now) / 1000.0f + STRIKE_TIME_SLACK_SEC, path, speed))
-                return true;
+        {
+            if (hazard.StrikesAtMs <= now || !hazard.HasPoint || hazard.HasToward || hazard.Frontal || hazard.HalfWidth > 0.0f)
+                continue;
+            float const latestSec = float(hazard.StrikesByMs - now) / 1000.0f + STRIKE_TIME_SLACK_SEC;
+            for (float sec = float(hazard.StrikesAtMs - now) / 1000.0f + STRIKE_TIME_SLACK_SEC; sec <= latestSec + 0.01f; sec += 0.1f)
+                if (BotHazard::PathMeetsImpact(hazard.PointX, hazard.PointY, hazard.Radius + bot->GetCombatReach() + BotHazard::COMBAT_TRIGGER_MARGIN,
+                        sec, path, speed))
+                    return true;
+        }
         return false;
     }
 }
@@ -2074,8 +2108,10 @@ BotHazard::Hazard const* BotHazard::StrikeAhead(Player* bot, std::vector<Hazard>
     if (BotSteer::GetWalkTarget(bot->GetGUID(), end, x, y, z))
         path.emplace_back(x, y);
     for (Hazard const& hazard : hazards)
-        if (strikes(hazard) && WaitsForStrike(hazard.PointX, hazard.PointY, hazard.Radius + bot->GetCombatReach() + COMBAT_TRIGGER_MARGIN,
-            float(hazard.StrikesAtMs - now) / 1000.0f, path, bot->GetSpeed(MOVE_RUN)))
+        if (strikes(hazard) && (WaitsForStrike(hazard.PointX, hazard.PointY, hazard.Radius + bot->GetCombatReach() + COMBAT_TRIGGER_MARGIN,
+            float(hazard.StrikesAtMs - now) / 1000.0f, path, bot->GetSpeed(MOVE_RUN))
+            || (hazard.StrikesByMs > hazard.StrikesAtMs && WaitsForStrike(hazard.PointX, hazard.PointY,
+                hazard.Radius + bot->GetCombatReach() + COMBAT_TRIGGER_MARGIN, STRIKE_HOLD_NEAR_SEC, path, bot->GetSpeed(MOVE_RUN)))))
             return &hazard;
     return nullptr;
 }
@@ -3273,6 +3309,31 @@ void BotHazard::NotePendingImpact(WorldObject const* caster, float x, float y, f
     if (!entry.Spot)
         entry.Spot = ++g_nextSpot;
     g_pendingImpacts.push_back(entry);
+}
+
+void BotHazard::NoteStruck(WorldObject const* caster, float x, float y, uint32 spellId)
+{
+    // Two spots of one cast lie this near each other when both players stood on one place: they strike in the same update.
+    constexpr float SAME_YD = 0.5f;
+    // What lands sooner than this before its time is another strike of the same spell.
+    constexpr int64 SOONER_MS = 500;
+    int64 const now = GameTime::GetGameTimeMS();
+    uint32 const mapId = caster->GetMapId();
+    uint32 const instanceId = caster->GetInstanceId();
+    std::lock_guard<std::mutex> guard(g_spotLock);
+    std::erase_if(g_spotCasts, [&](SpotCast& entry)
+    {
+        if (entry.MapId != mapId || entry.InstanceId != instanceId || entry.AreaSpellId != spellId || !entry.Timing.Ended
+            || now + SOONER_MS < entry.Timing.CastEndsAtMs + entry.Timing.FlightMs)
+            return false;
+        std::erase_if(entry.Points, [&](SpotCast::Point const& point) { return std::hypot(point.X - x, point.Y - y) <= SAME_YD; });
+        return entry.Points.empty();
+    });
+    std::erase_if(g_pendingImpacts, [&](PendingImpact const& entry)
+    {
+        return entry.MapId == mapId && entry.InstanceId == instanceId && entry.SpellId == spellId && now >= entry.LandsAtMs
+            && entry.EndsMs() != entry.LandsAtMs && std::hypot(entry.X - x, entry.Y - y) <= SAME_YD;
+    });
 }
 
 void BotHazard::NoteGroundTicks(AreaTrigger const* ground, uint32 tickSpell, uint32 armsInMs)

@@ -928,6 +928,14 @@ namespace
     }
 }
 
+float BotDungeonMgr::HealingAreaStrikeYd(Player const* healer)
+{
+    constexpr uint32 TALENT_ACID_RAIN = 378443, SPELL_ACID_RAIN = 378597;
+    SpellInfo const* const strike = healer->HasAura(TALENT_ACID_RAIN) ? sSpellMgr->GetSpellInfo(SPELL_ACID_RAIN, healer->GetMap()->GetDifficultyID()) : nullptr;
+    bool casterCentered = false;
+    return strike ? EnemyAreaRadius(strike, const_cast<Player*>(healer), casterCentered) : 0.0f;
+}
+
 bool BotDungeonMgr::ProcSpares(Player* bot, Unit const* target)
 {
     float radius = 0.0f;

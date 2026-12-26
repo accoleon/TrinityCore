@@ -128,3 +128,17 @@ TEST_CASE("Area reach: an orb's way is tested to its end", "[botareareach]")
     CHECK(tested(0.0f, 40.0f).empty());
     CHECK(tested(5.0f, 0.0f).empty());
 }
+
+TEST_CASE("Bot area reach: a healing area that strikes is laid clear of what waits, and the heal that may lay it waits for nobody in need", "[botareareach]")
+{
+    using namespace BotAreaReach;
+    // Healing Rain of 13 yd beside a creature of 6 yd: it reaches 19 yd, and is asked for with a step more.
+    float const asked = LyingYd(13.0f);
+    CHECK(CircleReaches(18.64f, asked, 6.0f, LASTING_MARGIN_YD));
+    CHECK(CircleReaches(20.4f, asked, 6.0f, LASTING_MARGIN_YD));
+    CHECK_FALSE(CircleReaches(20.6f, asked, 6.0f, LASTING_MARGIN_YD));
+    CHECK(LyingYd(0.0f) == 0.0f);
+    CHECK(HealWaits(90.0f));
+    CHECK(HealWaits(50.0f));
+    CHECK_FALSE(HealWaits(49.0f));
+}

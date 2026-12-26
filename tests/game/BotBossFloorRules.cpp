@@ -56,6 +56,30 @@ TEST_CASE("Boss floor rules: the members' place is on the floor, on the pack's s
     CHECK(Yd(places[BEARINGS - 1], Arena.Centre) < Yd(places[BEARINGS], Arena.Centre) - 2.0f);
 }
 
+TEST_CASE("Boss floor rules: the place keeps what the members lay and call from the waiting boss", "[botbossfloor]")
+{
+    // The boss notices a member at 16.5 yd; a healing area of 13 yd strikes its body of 6 yd at 19 yd, and a phoenix appears 3 yd beside its mage.
+    CHECK(KeepYd(16.5f, 0.0f, 0.0f) == 17.5f);
+    CHECK(KeepYd(16.5f, 20.5f, 0.0f) == 21.5f);
+    CHECK(KeepYd(16.5f, 0.0f, 19.6f) == Catch::Approx(20.6f));
+    constexpr Floor Round{ { 4587.5f, -5209.5f }, 30.0f };
+    std::vector<Point> const places = Places(Round, Stand);
+    float const nearYd = Yd(places.front(), Boss);
+    CHECK(nearYd == Catch::Approx(18.65f).margin(0.2f));
+    // A party that lays nothing goes where it always did.
+    std::vector<Point> const plain = KeptFirst(places, Stand, Boss, 17.5f);
+    CHECK(Yd(plain.front(), places.front()) == 0.0f);
+    // The others go to the outer ring on the stand's side, not round the floor.
+    std::vector<Point> const kept = KeptFirst(places, Stand, Boss, 21.5f);
+    REQUIRE(kept.size() == places.size());
+    CHECK(Yd(kept.front(), Boss) >= 21.5f);
+    CHECK(Yd(kept.front(), Stand) < Yd(places.front(), Stand));
+    CHECK(OutYd(Round, kept.front()) == 0.0f);
+    // No place keeps that far: they are looked at as they come.
+    CHECK(Yd(KeptFirst(places, Stand, Boss, 90.0f).front(), places.front()) == 0.0f);
+    CHECK(KeptFirst({}, Stand, Boss, 20.0f).empty());
+}
+
 TEST_CASE("Boss floor rules: a floor smaller than the rings has no place", "[botbossfloor]")
 {
     CHECK(Places({ { 0.0f, 0.0f }, 5.0f }, { 20.0f, 0.0f }).empty());
