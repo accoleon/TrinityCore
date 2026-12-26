@@ -62,6 +62,9 @@ namespace BotPullChain
         /// When the gather's first creature fought the party (0: none yet), and what the jail waits had taken by then.
         uint32 ContactMs = 0;
         uint32 ContactHeldMs = 0;
+        /// What the walk to the gather's first creature has stood for a patrol or in a shelter (`BotPullChainRules::WalkWaited`), and the last look.
+        uint32 WalkWaitMs = 0;
+        uint32 WalkTickMs = 0;
         float ChainStopX = 0.0f;
         float ChainStopY = 0.0f;
         float ChainStopZ = 0.0f;

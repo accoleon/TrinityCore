@@ -41,7 +41,19 @@ namespace BotPullChainRules
     constexpr uint32 GATHER_GRACE_MS = 5000;
     constexpr uint32 GATHER_BACK_MS = 30000;
 
-    /// How long a gather has run, the waits before a jailer's leg not counted.
+    /// The most of a gather's waits on its walk to the first creature that its bound does not count.
+    constexpr uint32 WALK_WAIT_MAX_MS = 60000;
+
+    /// The waits of a gather's walk to its first creature after a tick of \a elapsedMs: \a waits is whether the puller stood for a
+    /// patrol or in a shelter then, \a contact whether a creature of the gather fights already (the draw's own bound runs from there).
+    constexpr uint32 WalkWaited(uint32 waitedMs, uint32 elapsedMs, bool waits, bool contact)
+    {
+        if (!waits || contact || waitedMs >= WALK_WAIT_MAX_MS)
+            return waitedMs;
+        return elapsedMs < WALK_WAIT_MAX_MS - waitedMs ? waitedMs + elapsedMs : WALK_WAIT_MAX_MS;
+    }
+
+    /// How long a gather has run, the waits before a jailer's leg and those of its walk (`WalkWaited`) not counted.
     struct GatherClock
     {
         bool Carry = false;

@@ -1,0 +1,14 @@
+ca blood 109 stop:  | 388 pause:shelter 4 | 416 jail_wait:party 8 | 416 jail_go:none 8 | 567 through:goes_on walk 19196 | 578 jail_wait:party 2 | 578 jail_go:none 2 | 581 jail_wait:party 3 | 585 stop:shelter 4
+cb blood 197 pause:shelter 4 | 222 jail_wait:party 7 | 222 jail_go:none 7 | 312 stop:  | 413 through:goes_on walk 12166
+cc blood 374 stop:  | 416 pause:shelter 4 | 442 jail_wait:party 7 | 443 jail_go:none 7 | 443 jail_wait:party 8 | 443 jail_go:none 8 | 544 stop:  | 596 through:goes_on walk 19163 | 610 stop:shelter 4
+cd blood 161 pause:shelter 4 | 185 jail_wait:party 7 | 185 jail_go:none 7 | 277 stop:  | 291 through:goes_on walk 19197 | 310 stop:shelter 4
+ce blood 143 stop:  | 203 stop:timeout 1 | 254 pause:shelter 4 | 285 jail_wait:party 8 | 286 jail_go:none 8 | 288 jail_wait:prison 8 | 297 jail_go:none 8 | 301 pause:shelter 8 | 303 stop:tank_health 8 | 303 stop:shelter 9 | 362 stop:  | 533 pause:shelter 0 | 537 stop:shelter 0 | 548 through:goes_on walk 6753
+cf blood 184 pause:shelter 4 | 299 stop:  | 314 through:goes_on walk 19175 | 321 jail_wait:party 2 | 325 jail_go:none 2 | 332 stop:shelter 4
+cg blood 112 stop:  | 488 pause:shelter 4 | 511 jail_wait:party 6 | 511 jail_go:none 6 | 512 jail_wait:party 7 | 512 jail_go:none 7
+ch 22980036 0 stop:  | 150 pause:shelter 6 | 174 jail_wait:party 8 | 174 jail_go:none 8 | 176 jail_wait:party 10 | 177 jail_go:none 10 | 265 stop:  | 282 through:goes_on walk 19168 | 291 jail_wait:party 2 | 294 jail_go:none 2 | 299 stop:shelter 4 | 624 stop: 
+ci 22980036 47 stop:  | 140 pause:shelter 6 | 165 jail_wait:party 10 | 168 jail_go:none 10 | 265 stop:  | 379 through:goes_on walk 5237 | 383 stop:shelter 2 | 427 stop: 
+cj 22980036 48 stop:  | 188 pause:shelter 6 | 212 jail_wait:party 8 | 212 jail_go:none 8 | 215 jail_wait:party 10 | 216 jail_go:none 10 | 368 through:goes_on walk 19135 | 378 jail_wait:party 3 | 386 stop:shelter 4
+ck 22980036 152 pause:shelter 6 | 178 jail_wait:party 10 | 332 through:goes_on walk 19174 | 348 stop:shelter 4
+cl 22980036 46 stop:  | 149 pause:shelter 6 | 170 jail_wait:party 8 | 171 jail_go:none 8 | 171 jail_wait:party 8 | 172 jail_go:none 8 | 173 jail_wait:party 9 | 174 jail_go:none 9 | 175 jail_wait:party 10 | 175 jail_go:none 10 | 290 through:goes_on walk 12997 | 299 stop:shelter 4 | 406 stop: 
+cm 22980036 1 stop:  | 164 pause:shelter 6 | 192 jail_wait:party 10 | 192 jail_go:none 10 | 292 stop:  | 429 through:goes_on walk 13184
+cn 22980036 113 stop:  | 152 pause:shelter 6 | 178 jail_wait:party 10 | 180 jail_go:none 10 | 267 stop:  | 281 through:goes_on walk 19156 | 299 stop:shelter 4 | 616 stop: 

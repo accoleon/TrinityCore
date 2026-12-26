@@ -1203,4 +1203,49 @@ TEST_CASE("BotShelterPlan: a member waits the hazard out beside its fighting tan
     CHECK_FALSE(StaysBesideTank(false, 4.0f, 54.0f));
     CHECK_FALSE(StaysBesideTank(true, 4.0f, 25.0f));
     CHECK_FALSE(StaysBesideTank(true, 45.0f, 54.0f));
+    // Past creatures it left behind the party stays together though its tank fights nothing: a shelter 103 yd back is not a member's own to take.
+    CHECK(StaysBesideTank(HoldsParty(false, true), 8.0f, 103.0f));
+    CHECK_FALSE(StaysBesideTank(HoldsParty(false, false), 8.0f, 103.0f));
+    CHECK_FALSE(StaysBesideTank(HoldsParty(false, true), 8.0f, 25.0f));
+}
+
+TEST_CASE("BotShelterPlan: a draw goes on through the hazard to the shelter at its stand", "[bots][shelter]")
+{
+    // The stand at the last creature, which opens a shelter there: 98 yd over the legs left at 8.5 yd/s, the hazard in 12 s.
+    REQUIRE(DrawsThrough(true, 11500, 12000, 100.0f));
+    // A little into the hazard is accepted from a healthy puller only.
+    REQUIRE(DrawsThrough(true, 11500, 7500, 100.0f));
+    REQUIRE_FALSE(DrawsThrough(true, 11500, 7500, 60.0f));
+    REQUIRE_FALSE(DrawsThrough(true, 11500, 6500, 100.0f));
+    // A stand in the open is no end for it.
+    REQUIRE_FALSE(DrawsThrough(false, 1000, 12000, 100.0f));
+
+    // A creature off the straight way adds its detour, one on it nothing.
+    REQUIRE(DrawYd({ 0.0f, 0.0f }, {}, { 100.0f, 0.0f }, 110.0f) == 110.0f);
+    REQUIRE(DrawYd({ 0.0f, 0.0f }, { { 50.0f, 0.0f } }, { 100.0f, 0.0f }, 110.0f) == 110.0f);
+    REQUIRE(DrawYd({ 0.0f, 0.0f }, { { 0.0f, 30.0f } }, { 40.0f, 0.0f }, 40.0f) == 80.0f);
+
+    // Through it the puller does not pause; before its first creature it shelters with its party all the same.
+    DrawView view;
+    view.InReach = view.Seeks = view.Fights = view.LegsLeft = true;
+    view.UntilHazardMs = 6000;
+    view.UntilCalmMs = 17200;
+    view.ShelterMs = 2000;
+    REQUIRE(PausesDraw(view) == DrawPause::Shelter);
+    view.Through = true;
+    REQUIRE(PausesDraw(view) == DrawPause::None);
+    view.Fights = false;
+    REQUIRE(PausesDraw(view) == DrawPause::Shelter);
+}
+
+TEST_CASE("BotShelterPlan: a shelter behind passed creatures is none", "[bots][shelter]")
+{
+    IdleReach idle;
+    BotHazard::EscapeShape shape;
+    shape.X = 0.0f;
+    shape.Y = -80.0f;
+    shape.Radius = PASSED_SHELTER_YD;
+    idle.Left.push_back(shape);
+    REQUIRE(Draws(idle, { 0.0f, -80.0f }, { { 0.0f, 0.0f }, { 0.0f, -80.0f } }) == 2);
+    REQUIRE(Draws(idle, { 0.0f, 60.0f }, { { 0.0f, 0.0f }, { 0.0f, 60.0f } }) == 0);
 }

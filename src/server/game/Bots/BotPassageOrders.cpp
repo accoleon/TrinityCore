@@ -897,6 +897,20 @@ bool BotPassageOrders::Underway(BotInstanceController& controller, Run const& ru
     return party != parties.end() && party->second.Walks && (party->second.Now.Nears || party->second.Now.At != Step::Gather);
 }
 
+bool BotPassageOrders::PassedBefore(BotInstanceController& controller, Player const* bot, Run const& run, float x, float y)
+{
+    auto const& parties = controller.PassageState().Parties;
+    auto const party = parties.find(run.Group);
+    if (party == parties.end() || party->second.Over.empty())
+        return false;
+    for (Passage const& passage : PassagesOf(run))
+        if (party->second.Over.count(passage.Id) && BotPassageRules::LiesBehind(passage.Way, bot->GetPositionX(), bot->GetPositionY(), x, y))
+            if (std::vector<Creature*> const passed = PassedOf(bot->GetMap(), passage); std::any_of(passed.begin(), passed.end(),
+                [](Creature const* creature) { return !creature->IsInCombat(); }))
+                return true;
+    return false;
+}
+
 bool BotPassageOrders::HoldsBot(Player const* bot)
 {
     if (!bot || !bot->IsAlive() || !bot->GetMap() || !bot->GetMap()->IsDungeon())

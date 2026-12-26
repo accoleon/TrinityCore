@@ -2132,7 +2132,8 @@ namespace
             if (asks && (!jail.HazardCheckMs || getMSTimeDiff(jail.HazardCheckMs, now) >= LEG_CHECK_MS))
             {
                 jail.HazardCheckMs = now ? now : 1;
-                jail.HazardMeets = BotShelterOrders::WindMeets(tank, target, view.JailerFights ? BotPullJail::PauseMs(view) : BotPullJail::TOGETHER_MS);
+                jail.HazardMeets = BotShelterOrders::WindMeets(tank, target, view.JailerFights ? BotPullJail::PauseMs(view) : BotPullJail::TOGETHER_MS)
+                    && (view.JailerFights || !BotShelterOrders::DrawsThrough(tank));
             }
             view.HazardMeets = jail.HazardMeets;
         }
@@ -3132,6 +3133,8 @@ void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* 
         run.Chain.ChainStartMs = now ? now : 1;
         run.Chain.ContactMs = 0;
         run.Chain.ContactHeldMs = 0;
+        run.Chain.WalkWaitMs = 0;
+        run.Chain.WalkTickMs = 0;
         run.Chain.FollowSet = false;
         run.Chain.PartyPlaceAsked = false;
         run.Chain.PartyPlaceSet = false;
@@ -3911,7 +3914,7 @@ bool BotPullApproachOrders::WaitsForTrail(BotOrder::Board& board, Player* tank, 
 bool BotPullApproachOrders::SeeksInGather(BotOrder::Board& board, Player* tank, Run& run, uint32 now)
 {
     // A pack carried to a boss closes at the boss, and a puller nothing attacks walks to its shelter by its own order.
-    if (!run.Pull.WalkCarryBoss.IsEmpty() || !tank->IsInCombat())
+    if (!run.Pull.WalkCarryBoss.IsEmpty() || !tank->IsInCombat() || BotShelterOrders::DrawsThrough(tank))
         return false;
     // Outside the hazard's reach the creatures drawn are fought where the puller stands, while the next pack would lead it into the hazard.
     Creature* const next = !run.Pull.WalkRegroup && run.Pull.WalkLegIdx < run.Pull.WalkLegs.size()
@@ -3970,6 +3973,9 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
             run.Chain.ContactMs = now ? now : 1;
             run.Chain.ContactHeldMs = run.Pull.Jail.HeldMs;
         }
+        run.Chain.WalkWaitMs = BotPullChainRules::WalkWaited(run.Chain.WalkWaitMs, run.Chain.WalkTickMs ? getMSTimeDiff(run.Chain.WalkTickMs, now) : 0,
+            controller.PatrolState().Gathers[run.Group].Holds || BotShelterOrders::OwnsMovement(tank), run.Chain.ContactMs != 0);
+        run.Chain.WalkTickMs = now ? now : 1;
         if (!BotPullApproach::StopsDraw(tank->GetHealthPct(), -1.0f))
             run.Pull.WalkLowMs = 0;
         else if (!run.Pull.WalkLowMs)

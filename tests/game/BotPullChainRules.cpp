@@ -78,6 +78,20 @@ TEST_CASE("BotPullChainRules: the gather's bound counts from its first fight, th
     REQUIRE_FALSE(GatherSpent({ false, true, 71000, 45000 }, 1));
 }
 
+TEST_CASE("BotPullChainRules: the walk to a gather's first creature does not spend its bound on a patrol or in a shelter", "[bots][pullchain]")
+{
+    // A tick that stands counts as a wait, one that walks does not, and the draw's own bound runs from its first fight.
+    REQUIRE(WalkWaited(0, 500, true, false) == 500);
+    REQUIRE(WalkWaited(500, 500, false, false) == 500);
+    REQUIRE(WalkWaited(500, 500, true, true) == 500);
+    // 16 s in a shelter and 24 s for a patrol of 60 s: 20 s of the walk are spent.
+    uint32 const waited = WalkWaited(WalkWaited(0, 16000, true, false), 24000, true, false);
+    REQUIRE_FALSE(GatherSpent({ false, false, 60000 - waited, 0 }));
+    // The waits themselves are bounded.
+    REQUIRE(WalkWaited(59900, 500, true, false) == WALK_WAIT_MAX_MS);
+    REQUIRE(WalkWaited(WALK_WAIT_MAX_MS, 500, true, false) == WALK_WAIT_MAX_MS);
+}
+
 TEST_CASE("BotPullChainRules: the gather moves the members within its bound, never the tank", "[bots][pullchain]")
 {
     GatherClock const late{ false, true, 75000, 49999 }, over{ false, true, 75000, 50000 };

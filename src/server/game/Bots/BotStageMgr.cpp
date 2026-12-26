@@ -404,12 +404,26 @@ bool BotStageMgr::Start(std::string const& file, std::string& error, std::string
 
     // Lanes between barriers form a segment; the barrier closing it runs once every lane of it is done.
     std::set<std::string> laneNames;
+    bool inGroups = false;
     run->Segments.emplace_back();
     for (size_t i = 0; i < run->Plan.Actions.size(); ++i)
     {
         BotStageAction const& action = run->Plan.Actions[i];
         if (action.Type == BotStageAction::Kind::Refused)
             continue;
+        // Groups that enter an instance one after another in the file go there side by side: a keystone run whose bosses die once its
+        // clock runs holds its line until then, and no group plays while another is still placed.
+        bool const entersInstance = action.Lane.empty() && action.Instance;
+        if (entersInstance != inGroups && !run->Segments.back().Lanes.empty())
+            run->Segments.emplace_back();
+        inGroups = entersInstance;
+        if (entersInstance)
+        {
+            run->Segments.back().Lanes.emplace_back();
+            run->Segments.back().Lanes.back().Name = action.Members.empty() ? action.Text : action.Members.front();
+            run->Segments.back().Lanes.back().Actions.push_back(i);
+            continue;
+        }
         if (action.Lane.empty())
         {
             run->Segments.back().Barrier = i;

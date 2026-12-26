@@ -93,6 +93,8 @@ public:
     static bool HoldsBot(Player const* bot);
     /// Whether the party of \a run is on its way: past the start, where it waited for the calm that holds the walk.
     static bool Underway(BotInstanceController& controller, Run const& run);
+    /// Whether (\a x, \a y) lies behind creatures of \a run's route that \a bot has passed and that still stand there without a fight.
+    static bool PassedBefore(BotInstanceController& controller, Player const* bot, Run const& run, float x, float y);
     /// Whether \a bot's passage lays a concealment or walks under it: a cast of its own would take it off.
     static bool CastUncovers(Player const* bot);
 

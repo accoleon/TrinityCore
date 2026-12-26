@@ -156,6 +156,19 @@ namespace BotPassageRules
         return 0;
     }
 
+    /// Whether a place at (\a x, \a y) lies behind the creatures of a passage a member at (\a ownX, \a ownY) has passed on \a way: the member is
+    /// nearer to the way's end, the place to its start.
+    inline bool LiesBehind(std::vector<Point> const& way, float ownX, float ownY, float x, float y)
+    {
+        if (way.size() < 2)
+            return false;
+        auto const past = [&](float atX, float atY)
+        {
+            return std::hypot(way.back().X - atX, way.back().Y - atY) < std::hypot(way.front().X - atX, way.front().Y - atY);
+        };
+        return past(ownX, ownY) && !past(x, y);
+    }
+
     /// How far along \a way a member at (\a x, \a y) on its walk to the point \a next is.
     inline float ProgressOf(std::vector<Point> const& way, std::size_t next, float x, float y)
     {

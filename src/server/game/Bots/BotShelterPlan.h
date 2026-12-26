@@ -315,12 +315,13 @@ namespace BotShelterPlan
         uint32 UntilCalmMs = 0;             // until the coming or current hazard ends
         uint32 ShelterMs = NO_WAY_MS;       // the walk to the puller's shelter
         uint32 EdgeMs = NO_WAY_MS;          // the walk back out of the reach
+        bool Through = false;               // the draw ends in the shelter at its stand in time (`DrawsThrough`)
     };
     /// Outside the reach a wait lasts as long as the seek. Inside, a shelter reached in time comes first: it lies on the way on. Else the puller takes the nearer way out of the hazard, unless the hazard ends
     /// before it is there.
     constexpr DrawPause PausesDraw(DrawView const& view)
     {
-        if (!view.LegsLeft || view.HeldMs >= DRAW_PAUSE_MAX_MS)
+        if (!view.LegsLeft || view.HeldMs >= DRAW_PAUSE_MAX_MS || (view.Through && view.Fights))
             return DrawPause::None;
         // Before the first creature is drawn the puller goes into the shelter with its party: drawing on it stands in another one alone.
         if (!view.Fights)
@@ -472,7 +473,10 @@ namespace BotShelterPlan
     /// Whether a member leaves the shelter it stands on for the tank's, \a apartYd between their centres (below 0: it stands on none):
     /// the healer and the members it keeps up are out of each other's reach for as long as the hazard runs when the two lie far apart.
     TC_GAME_API bool LeavesForTanks(float apartYd);
-    /// Whether a member waits the hazard out beside its \a fighting tank instead of in a shelter \a goalYd from the tank, out of heal reach of it: it is in
+    /// Whether the members stay with a tank that has no shelter: it fights, or the party has creatures behind it that it passed. A member that goes for a
+    /// shelter of its own then meets, alone, what the party passed or what lies ahead.
+    constexpr bool HoldsParty(bool tankFights, bool passedCreatures) { return tankFights || passedCreatures; }
+    /// Whether a member waits the hazard out beside its \a fighting tank (`HoldsParty`) instead of in a shelter \a goalYd from the tank, out of heal reach of it: it is in
     /// that reach now (\a hereYd). The fight goes on without the shelter's healer, and the hazard costs less than that.
     constexpr bool StaysBesideTank(bool fighting, float hereYd, float goalYd) { return fighting && hereYd <= HEAL_APART_YD && goalYd > HEAL_APART_YD; }
     /// Whether a member out of heal reach of its \a fighting tank (\a hereYd) goes back to the tank instead of into a shelter that lies out of that reach too
@@ -492,6 +496,33 @@ namespace BotShelterPlan
     /// much health bears a few seconds of the hazard, and alone nobody heals or dispels it until the hazard is over.
     constexpr float JOIN_LATE_HEALTH_PCT = 80.0f;
     constexpr uint32 JoinLateMs(float healthPct) { return healthPct >= JOIN_LATE_HEALTH_PCT ? GATHER_LATE_MS : 1000; }
+
+    /// Whether a gather's draw goes on through a coming hazard: its stand lies in a shelter (\a standShelters), one the gather's own creatures
+    /// open included, and the puller is there over the legs left (\a walkMs) before the hazard or little later. Logged tanks draw on to that shelter
+    /// through the hazard's first seconds; a wait on the way costs the warning and the whole hazard with half the pack drawn.
+    constexpr bool DrawsThrough(bool standShelters, uint32 walkMs, uint32 untilHazardMs, float healthPct)
+    {
+        return standShelters && walkMs <= untilHazardMs + JoinLateMs(healthPct);
+    }
+
+    /// The yards of a draw from \a from over the creatures left (\a legs) to its stand, whose way without them is \a wayYd long: each creature adds
+    /// its detour from the straight line.
+    inline float DrawYd(Point const& from, std::vector<Point> const& legs, Point const& stand, float wayYd)
+    {
+        auto const yd = [](Point const& a, Point const& b) { return std::hypot(a.first - b.first, a.second - b.second); };
+        Point at = from;
+        float sum = 0.0f;
+        for (Point const& leg : legs)
+        {
+            sum += yd(at, leg);
+            at = leg;
+        }
+        return wayYd + std::max(0.0f, sum + yd(at, stand) - yd(from, stand));
+    }
+
+    /// A shelter behind creatures the party has passed without a fight counts as watched by one of them this far round its centre: the way back
+    /// to it wakes them.
+    constexpr float PASSED_SHELTER_YD = 3.0f;
 
     /// One shelter as the tank and the healer see it: the walks of both to it and what sheltering there draws (`Draws`), the larger of the two.
     struct SharedOption

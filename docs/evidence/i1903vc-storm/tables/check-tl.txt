@@ -1,0 +1,16 @@
+ba blood        gather 611 Maulers 830 boss 1026 | snow field 219 ridge 196 sum 415 | passage [] | woken [12195062, 12195063, 12195064] | timeouts [] | quiet ['750-775 (84 yd)'] | deaths []
+bb blood        gather 683 Maulers 1079 boss 1434 | snow field 395 ridge 356 sum 751 | passage [] | woken [12195062, 12195063, 12195064, 12195069, 12195070] | timeouts ['986 chain 1250 s 60'] | quiet ['814-849 (92 yd)', '909-953 (32 yd)', '964-1027 (80 yd)', '1156-1180 (37 yd)'] | deaths ['65 146']
+bc blood        gather 578 Maulers 831 boss 988 | snow field 253 ridge 157 sum 410 | passage [] | woken [12195062, 12195063, 12195064, 12195069, 12195070] | timeouts [] | quiet ['713-745 (86 yd)', '795-825 (34 yd)'] | deaths []
+bd blood        gather 585 Maulers 936 boss 1113 | snow field 351 ridge 178 sum 529 | passage [] | woken [12195062, 12195063, 12195064, 12195069, 12195070] | timeouts [] | quiet ['733-833 (263 yd)', '880-901 (54 yd)'] | deaths []
+be blood        gather 651 Maulers 873 boss 1078 | snow field 222 ridge 205 sum 427 | passage [] | woken [12195062, 12195063, 12195064, 12195069, 12195070] | timeouts [] | quiet [] | deaths []
+bf blood        gather 643 Maulers 955 boss 1184 | snow field 312 ridge 229 sum 541 | passage [] | woken [12195062, 12195063, 12195064, 12195069, 12195070] | timeouts [] | quiet ['866-901 (32 yd)', '912-939 (72 yd)'] | deaths []
+bg blood        gather 546 Maulers 792 boss 976 | snow field 247 ridge 183 sum 430 | passage [] | woken [12195062, 12195063, 12195064, 12195069, 12195070] | timeouts [] | quiet [] | deaths []
+na log-22980036 gather 773 Maulers 926 boss 1095 | snow field 153 ridge 169 sum 322 | passage ['passed/conceal awake 0 at 925'] | woken [] | timeouts [] | quiet [] | deaths ['71 180']
+nb log-22980036 gather 670 Maulers 827 boss 988 | snow field 157 ridge 161 sum 318 | passage ['passed/conceal awake 0 at 825'] | woken [] | timeouts [] | quiet ['804-828 (109 yd)'] | deaths []
+nc log-22980036 gather 639 Maulers 810 boss 1012 | snow field 172 ridge 201 sum 373 | passage ['passed/conceal awake 0 at 798'] | woken [12195069, 12195070] | timeouts [] | quiet [] | deaths []
+nd log-22980036 gather 708 Maulers 860 boss 998 | snow field 152 ridge 138 sum 290 | passage ['passed/conceal awake 0 at 858'] | woken [] | timeouts [] | quiet [] | deaths []
+ne log-22980036 gather 664 Maulers 816 boss 956 | snow field 152 ridge 140 sum 293 | passage ['passed/conceal awake 0 at 814'] | woken [] | timeouts [] | quiet [] | deaths []
+nf log-22980036 gather 661 Maulers 818 boss 980 | snow field 157 ridge 162 sum 319 | passage ['passed/conceal awake 0 at 816'] | woken [] | timeouts [] | quiet ['785-818 (124 yd)'] | deaths []
+ng log-22980036 gather 639 Maulers 840 boss 978 | snow field 201 ridge 138 sum 339 | passage ['passed/conceal awake 0 at 838'] | woken [] | timeouts [] | quiet ['808-840 (117 yd)'] | deaths []
+blood: 7 keys, median snow field 253 (max 395), ridge 196, sum 430; keys with a death 1, deaths 1, timeouts 1, quiet stretches 11
+log-22980036: 7 keys, median snow field 157 (max 201), ridge 161, sum 319; keys with a death 1, deaths 1, timeouts 0, quiet stretches 3

@@ -127,7 +127,7 @@ Rules::GatherClock BotPullChainOrders::ClockOf(Run const& run, uint32 now)
     Rules::GatherClock clock;
     clock.Carry = !run.Pull.WalkCarryBoss.IsEmpty();
     clock.Contact = run.Chain.ContactMs != 0;
-    clock.StartMs = since(run.Chain.ChainStartMs, heldMs);
+    clock.StartMs = since(run.Chain.ChainStartMs, heldMs + (clock.Carry ? 0 : run.Chain.WalkWaitMs));
     if (clock.Contact)
         clock.ContactMs = since(run.Chain.ContactMs, heldMs > run.Chain.ContactHeldMs ? heldMs - run.Chain.ContactHeldMs : 0);
     return clock;

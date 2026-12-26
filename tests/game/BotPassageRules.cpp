@@ -287,3 +287,14 @@ TEST_CASE("Bot passage: the pack of a passage that failed or never began is the 
     REQUIRE_FALSE(BecomesPull(Result::Passed, true));
     REQUIRE_FALSE(BecomesPull(Result::Woken, true));
 }
+
+TEST_CASE("BotPassageRules: what lies behind the creatures a member has passed", "[bots][passage]")
+{
+    std::vector<Point> const way{ { 0.0f, 0.0f }, { 0.0f, 30.0f }, { 0.0f, 65.0f } };
+    // At the way's end: a place beyond its start lies behind, one ahead does not.
+    REQUIRE(LiesBehind(way, 0.0f, 65.0f, -50.0f, 5.0f));
+    REQUIRE_FALSE(LiesBehind(way, 0.0f, 65.0f, -20.0f, 100.0f));
+    // Nobody at the start has passed them yet.
+    REQUIRE_FALSE(LiesBehind(way, 0.0f, 0.0f, -50.0f, 5.0f));
+    REQUIRE_FALSE(LiesBehind({}, 0.0f, 65.0f, 0.0f, 0.0f));
+}
