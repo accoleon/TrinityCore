@@ -1559,7 +1559,8 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 noteGate("only_tank_opens", "set_rain", 80, castId, gateSpell, rule.Line, castTarget);
                 continue;
             }
-            if (areaRadius > 0.0f && !sBotDungeonMgr->AreaProcsSpare(bot, centre, areaRadius))
+            if (areaRadius > 0.0f && !sBotDungeonMgr->AreaProcsSpare(bot, centre, areaRadius,
+                BotAreaReach::ProcLookSec(BotDungeonMgr::AreaStrikesAtOnce(castInfo), std::max(0, castInfo->CalcDuration(bot)) / 1000.0f)))
             {
                 noteGate("only_tank_opens", "worn_proc", 69, castId, gateSpell, rule.Line, castTarget);
                 continue;

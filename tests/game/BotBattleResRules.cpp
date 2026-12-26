@@ -115,3 +115,16 @@ TEST_CASE("Battle res rules: a raised member waits while the strikes on the part
     CHECK(Accepts(Role::Damage, 0, true, STRUCK_WAIT_MS, false));
     CHECK(Accepts(Role::Damage, 0, true, 0, true));
 }
+
+TEST_CASE("Battle res rules: a raised member of any role stays down under an announced strike, and a while on harmful ground", "[botbattleres]")
+{
+    for (Role const role : { Role::Tank, Role::Healer, Role::Damage })
+    {
+        CHECK(Accepts(role, 0, true, 0, true, Over::Nothing));
+        CHECK_FALSE(Accepts(role, 0, true, 0, true, Over::Strike));
+        CHECK_FALSE(Accepts(role, 0, true, ACCEPT_WAIT_MS, true, Over::Strike));
+        CHECK(Accepts(role, 0, true, STRUCK_WAIT_MS, true, Over::Strike));
+        CHECK_FALSE(Accepts(role, 0, true, ACCEPT_WAIT_MS - 1, true, Over::Ground));
+        CHECK(Accepts(role, 0, true, ACCEPT_WAIT_MS, true, Over::Ground));
+    }
+}

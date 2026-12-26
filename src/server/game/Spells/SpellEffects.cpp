@@ -3825,12 +3825,19 @@ void Spell::EffectResurrect()
     if (player->IsResurrectRequested())       // already have one active request
         return;
 
-    uint32 health = player->CountPctFromMaxHealth(effectValue);
+    // A resurrection in combat (Rebirth 20484, Raise Ally 61999, Intercession 391054) restores the mana of this effect and the health of its second one.
+    bool const inCombat = m_spellInfo->HasAttribute(SPELL_ATTR8_ENFORCE_IN_COMBAT_RESSURECTION_LIMIT);
+    int32 healthPct = effectValue;
+    if (inCombat && effectInfo->EffectIndex == EFFECT_0 && m_spellInfo->GetEffects().size() > EFFECT_1)
+        if (int32 const second = m_spellInfo->GetEffect(EFFECT_1).CalcValue(m_caster); second > 0)
+            healthPct = second;
+
+    uint32 health = player->CountPctFromMaxHealth(healthPct);
     uint32 mana   = CalculatePct(player->GetMaxPower(POWER_MANA), effectValue);
 
     ExecuteLogEffectResurrect(effectInfo->Effect, player);
 
-    player->SetResurrectRequestData(m_caster, health, mana, 0, m_spellInfo->HasAttribute(SPELL_ATTR8_ENFORCE_IN_COMBAT_RESSURECTION_LIMIT));
+    player->SetResurrectRequestData(m_caster, health, mana, 0, inCombat);
     SendResurrectRequest(player);
 }
 

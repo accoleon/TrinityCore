@@ -253,7 +253,7 @@ public:
     bool PatrolComesBy(Player* bot, float x, float y, float z, float radius, float sec);
     /// Whether an area strike of \a bot, no tank, sets off no worn proc round a struck creature that a patrol nobody fights walks by: the proc
     /// strikes round every creature the area strikes, not only round the one the spell is cast at.
-    bool AreaProcsSpare(Player* bot, Unit const* centre, float radius);
+    bool AreaProcsSpare(Player* bot, Unit const* centre, float radius, float lookSec);
     /// Whether the strikes \a bot's worn procs set off round \a target reach no creature nobody has pulled.
     bool ProcSpares(Player* bot, Unit const* target);
     /// The largest radius of a worn proc's strike round its target among the members of \a member's party on its map; 0 without one.

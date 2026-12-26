@@ -17,6 +17,7 @@
 
 #include "tc_catch2.h"
 #include "BotTrailWait.h"
+#include "BotWayRules.h"
 
 namespace
 {
@@ -84,4 +85,17 @@ TEST_CASE("Trail wait: the puller walks between two waits and waits only so long
     CHECK(Waits(view));
     view.WaitsMs = WAITS_MS;
     CHECK_FALSE(Waits(view));
+}
+
+TEST_CASE("Trail wait: a short run past a patrol counts, the same run past a creature that stands does not", "[bottrailwait]")
+{
+    using namespace BotWayRules;
+    std::vector<Step> const run{ { 0.0f, 0.0f, 0.0f }, { 60.0f, 0.0f, 0.0f } };
+    Body patrol;
+    patrol.Places = { { 30.0f, 10.0f, 0.0f, 0.0f }, { 30.0f, 11.0f, 60.0f, 0.0f } };
+    Body stands;
+    stands.Places = { { 30.0f, 10.0f, 0.0f, 0.0f } };
+    CHECK(StruckOnWay(run, 8.0f, { patrol }, 14.0f, STRUCK_SEC, PATROL_STRUCK_SEC) == 0);
+    CHECK(StruckOnWay(run, 8.0f, { stands }, 14.0f, STRUCK_SEC, PATROL_STRUCK_SEC) < 0);
+    CHECK(StruckOnWay(run, 8.0f, { patrol }, 14.0f, STRUCK_SEC) < 0);
 }

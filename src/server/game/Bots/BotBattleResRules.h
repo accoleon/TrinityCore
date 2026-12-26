@@ -159,8 +159,21 @@ namespace BotBattleResRules
     /// Whether a member that stands up with \a raisedPct of its health lives through what strikes the living members round it, \a lossPctPerSec.
     constexpr bool OutlivesStrikes(float raisedPct, float lossPctPerSec) { return raisedPct > lossPctPerSec * FIRST_HEAL_SEC; }
 
-    constexpr bool Accepts(Role role, uint32 looseNear, bool tankLives, uint32 requestedMs, bool outlives = true)
+    /// What lies over the corpse: a strike that is announced for a moment (a cast area, a missile's point, a circle round a member), or an area
+    /// that hurts for as long as it lies there.
+    enum class Over : uint8 { Nothing, Strike, Ground };
+
+    /// Whether the member stays down for it, whatever its role: a strike is over soon, so it waits as long as for the strikes on the party;
+    /// ground may outlast the request, so it waits `ACCEPT_WAIT_MS` and walks out of it then.
+    constexpr bool HoldsForStrike(Over over, uint32 requestedMs)
     {
+        return over == Over::Strike ? requestedMs < STRUCK_WAIT_MS : over == Over::Ground && requestedMs < ACCEPT_WAIT_MS;
+    }
+
+    constexpr bool Accepts(Role role, uint32 looseNear, bool tankLives, uint32 requestedMs, bool outlives = true, Over over = Over::Nothing)
+    {
+        if (HoldsForStrike(over, requestedMs))
+            return false;
         if (!outlives && requestedMs < STRUCK_WAIT_MS)
             return false;
         return role == Role::Tank || tankLives || !looseNear || requestedMs >= ACCEPT_WAIT_MS;

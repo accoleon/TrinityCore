@@ -78,6 +78,14 @@ namespace BotAreaReach
     /// How far ahead a patrol's walk is looked at for a worn proc's strike, which comes with a later hit of the attack too, and for an orb on its way.
     inline constexpr float PROC_LOOK_SEC = 2.0f;
     inline constexpr float ORB_LOOK_SEC = 3.0f;
+    /// An area that lasts (Earthquake) sets off procs at each of its ticks: the walk is looked at for its time, this long at most.
+    inline constexpr float LASTING_LOOK_SEC = 8.0f;
+    constexpr float ProcLookSec(bool strikesAtOnce, float lastsSec)
+    {
+        if (strikesAtOnce || lastsSec <= 0.0f)
+            return PROC_LOOK_SEC;
+        return lastsSec + PROC_LOOK_SEC < LASTING_LOOK_SEC ? lastsSec + PROC_LOOK_SEC : LASTING_LOOK_SEC;
+    }
     /// A strike asked about again after this long with no creature in it is a new hold.
     inline constexpr uint32 PROC_HOLD_GAP_MS = 3000;
 

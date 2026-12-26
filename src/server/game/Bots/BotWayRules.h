@@ -621,7 +621,8 @@ namespace BotWayRules
 
     /// The first creature of \a bodies whose body comes within \a strikeYd of the walk \a way at \a speed and stays there \a forSec in all; below 0:
     /// none. What strikes round the walker reaches it there. A body's `ReachYd` is its combat reach here.
-    inline int32 StruckOnWay(std::vector<Step> const& way, float speed, std::vector<Body> const& bodies, float strikeYd, float forSec = 0.0f)
+    inline int32 StruckOnWay(std::vector<Step> const& way, float speed, std::vector<Body> const& bodies, float strikeYd, float forSec = 0.0f,
+        float walkerSec = -1.0f)
     {
         if (way.size() < 2 || speed <= 0.0f)
             return -1;
@@ -638,7 +639,7 @@ namespace BotWayRules
                     continue;
                 BotPatrolRules::TrackPoint const place = BotPatrolRules::PlaceAt(bodies[i].Places, yd / speed);
                 if (std::fabs(at.Z - place.Z) <= FLOOR_YD && std::hypot(at.X - place.X, at.Y - place.Y) <= strikeYd + bodies[i].ReachYd
-                    && (withinSec[i] += STEP_YD / speed) >= forSec)
+                    && (withinSec[i] += STEP_YD / speed) >= (walkerSec >= 0.0f && bodies[i].Walks() ? walkerSec : forSec))
                     return int32(i);
             }
         }

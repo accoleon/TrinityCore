@@ -946,6 +946,45 @@ namespace
 {
     /// The living members this near a corpse stand in what strikes there.
     constexpr float STRIKE_WITNESS_YD = 25.0f;
+    /// A living member this near the corpse knows the strikes and the ground that reach it.
+    constexpr float STRIKE_SEEN_YD = 35.0f;
+
+    /// What lies over the corpse of \a dead, and its spell in \a spell: the hazards the nearest living member knows, and the circles members carry.
+    BotBattleResRules::Over OverCorpse(Player* dead, uint32& spell)
+    {
+        using BotBattleResRules::Over;
+        Player* witness = nullptr;
+        for (Player* const member : MembersOn(dead->GetGroup(), dead->GetMap()))
+        {
+            if (!member->IsAlive())
+                continue;
+            for (BotHazard::CarriedArea const& carried : BotHazard::CarriedAurasOf(member))
+                if (member->GetExactDist2d(dead) <= carried.Radius + dead->GetCombatReach())
+                {
+                    spell = carried.Row->AreaSpellId;
+                    return Over::Strike;
+                }
+            if (member->GetExactDist2d(dead) <= STRIKE_SEEN_YD && (!witness || member->GetExactDist2d(dead) < witness->GetExactDist2d(dead)))
+                witness = member;
+        }
+        Over over = Over::Nothing;
+        if (!witness)
+            return over;
+        for (BotHazard::Hazard const& hazard : BotHazard::CollectShared(witness, STRIKE_SEEN_YD))
+        {
+            BotHazard::EscapeQuery query;
+            query.Shapes.push_back(BotHazard::ShapeOf(dead, hazard));
+            if (BotHazard::IsEscapeSpotSafe(query, dead->GetPositionX(), dead->GetPositionY()))
+                continue;
+            bool const strikes = query.Shapes.front().StrikesInSec >= 0.0f || hazard.LandsAtMs;
+            if (over == Over::Nothing || strikes)
+                spell = hazard.SpellId;
+            over = strikes ? Over::Strike : Over::Ground;
+            if (strikes)
+                break;
+        }
+        return over;
+    }
 }
 
 bool BotRotationMgr::HoldsResurrection(Player* dead) const
@@ -980,12 +1019,14 @@ bool BotRotationMgr::HoldsResurrection(Player* dead) const
                     / std::max<uint32>(window.CoveredMs, 1000)));
         }
     bool const outlives = BotBattleResRules::OutlivesStrikes(float(dead->GetResurrectRequestHealth()) * 100.0f / float(std::max<uint64>(1, dead->GetMaxHealth())), lossPctPerSec);
-    if (!BotBattleResRules::Accepts(role, loose, tankLives, uint32(std::max<int64>(0, BotOrder::Diff(now, first))), outlives))
+    uint32 overSpell = 0;
+    BotBattleResRules::Over const over = OverCorpse(dead, overSpell);
+    if (!BotBattleResRules::Accepts(role, loose, tankLives, uint32(std::max<int64>(0, BotOrder::Diff(now, first))), outlives, over))
         return true;
     since.erase(dead->GetGUID());
     if (first != now)
         BotEvent("Combat", "death", "resurrection_waited").Bot(dead).Int("ms", BotOrder::Diff(now, first)).UInt("loose", loose)
-            .Bool("tank_lives", tankLives).Emit();
+            .Bool("tank_lives", tankLives).UInt("over", uint32(over)).UInt("over_spell", overSpell).Emit();
     return false;
 }
 

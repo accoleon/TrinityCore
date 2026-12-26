@@ -980,7 +980,7 @@ bool BotDungeonMgr::PatrolComesBy(Player* bot, float x, float y, float z, float 
     return entry.Member() && entry && entry->MapId == bot->GetMapId() && BotPatrolOrders::ComesBy(bot, *entry, x, y, z, radius, sec);
 }
 
-bool BotDungeonMgr::AreaProcsSpare(Player* bot, Unit const* centre, float radius)
+bool BotDungeonMgr::AreaProcsSpare(Player* bot, Unit const* centre, float radius, float lookSec)
 {
     if (!bot->GetMap()->IsDungeon() || sBotLfgMgr->IsPartyTank(bot))
         return true;
@@ -988,13 +988,16 @@ bool BotDungeonMgr::AreaProcsSpare(Player* bot, Unit const* centre, float radius
     if (!WornStrike(bot, procYd))
         return true;
     float const reachYd = procYd + BotAreaReach::INSTANT_MARGIN_YD;
-    if (!PatrolComesBy(bot, centre->GetPositionX(), centre->GetPositionY(), centre->GetPositionZ(), radius + reachYd, BotAreaReach::PROC_LOOK_SEC))
+    if (!PatrolComesBy(bot, centre->GetPositionX(), centre->GetPositionY(), centre->GetPositionZ(), radius + reachYd, lookSec))
         return true;
     BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
-    for (ObjectGuid const& guid : entry->Pack)
-        if (Creature const* const struck = ObjectAccessor::GetCreature(*bot, guid); struck && struck->IsAlive() && struck->IsInCombat()
+    if (!entry.Member() || !entry)
+        return true;
+    // What the party fights counts whether or not the pull planned it: a Starvation Effigy called in the fight is struck too.
+    for (Unit const* const struck : BotAI::PartyFightEnemies(bot))
+        if (struck && struck->IsAlive() && struck->IsInCombat()
             && struck->GetExactDist2d(centre) <= radius + struck->GetCombatReach()
-            && PatrolComesBy(bot, struck->GetPositionX(), struck->GetPositionY(), struck->GetPositionZ(), reachYd, BotAreaReach::PROC_LOOK_SEC))
+            && PatrolComesBy(bot, struck->GetPositionX(), struck->GetPositionY(), struck->GetPositionZ(), reachYd, lookSec))
             return false;
     return true;
 }

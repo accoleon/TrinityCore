@@ -129,6 +129,14 @@ TEST_CASE("Area reach: an orb's way is tested to its end", "[botareareach]")
     CHECK(tested(5.0f, 0.0f).empty());
 }
 
+TEST_CASE("Area reach: a patrol's walk is looked at for as long as the area strikes", "[botareareach]")
+{
+    CHECK(BotAreaReach::ProcLookSec(true, 6.0f) == BotAreaReach::PROC_LOOK_SEC);
+    CHECK(BotAreaReach::ProcLookSec(false, 0.0f) == BotAreaReach::PROC_LOOK_SEC);
+    CHECK(BotAreaReach::ProcLookSec(false, 4.0f) == 4.0f + BotAreaReach::PROC_LOOK_SEC);
+    CHECK(BotAreaReach::ProcLookSec(false, 30.0f) == BotAreaReach::LASTING_LOOK_SEC);
+}
+
 TEST_CASE("Bot area reach: a healing area that strikes is laid clear of what waits, and the heal that may lay it waits for nobody in need", "[botareareach]")
 {
     using namespace BotAreaReach;

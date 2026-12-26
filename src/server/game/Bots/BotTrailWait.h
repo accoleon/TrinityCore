@@ -32,6 +32,8 @@ namespace BotTrailWait
     /// A creature nobody has pulled is likely struck when the run stays this long within the reach of the strikes. A tick on one creature of the pack
     /// seldom sets one off, and a wait costs the strikes of all that is drawn for as long as it lasts.
     constexpr float STRUCK_SEC = 3.0f;
+    /// The same for a creature on a patrol, which costs the party its whole fight when it joins: a run past it is short, for it walks too.
+    constexpr float PATROL_STRUCK_SEC = 1.0f;
     /// The longest one wait lasts, and all of a gather's: the creatures drawn strike the puller meanwhile.
     constexpr uint32 WAIT_MS = 6000;
     constexpr uint32 WAITS_MS = 10000;
