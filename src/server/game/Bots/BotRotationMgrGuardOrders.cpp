@@ -840,7 +840,7 @@ void BotRotationMgr::PlanBlowOrders(BotInstanceController& controller, Map* map)
         }
 }
 
-bool BotRotationMgr::CastAssignedDispel(Player* bot, uint32 spell, Unit* bearer)
+bool BotRotationMgr::CastAssignedDispel(Player* bot, uint32 spell, Unit* bearer, char const* before)
 {
     SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE);
     if (!info || !bot->GetSpellHistory()->IsReady(info))
@@ -857,8 +857,36 @@ bool BotRotationMgr::CastAssignedDispel(Player* bot, uint32 spell, Unit* bearer)
         return false;
     uint64 const orderId = FireDispelOrder(bot, bearer, info);
     BotEvent("Combat", "rotation", "dispel_cast").Bot(bot).UInt("spell", spell).Str("target", bearer->GetName()).UInt("target_guid", bearer->GetGUID().GetCounter())
-        .Str("row", "before_blow_heal").UInt("order_id", orderId).Emit();
+        .Str("row", before).UInt("order_id", orderId).Emit();
     return true;
+}
+
+bool BotRotationMgr::RunDeadlyDispel(Player* bot, bool casting)
+{
+    if (!bot->IsAlive() || !CanAct(bot) || !DeadlyDispelWaits(bot))
+        return false;
+    if (casting)
+    {
+        // The group cooldown it was ordered to channel heals every member: it is no cast of one member's.
+        if (BotAI const* const ai = dynamic_cast<BotAI const*>(bot->GetAI()); ai && ai->ChannelsGroupCooldown())
+            return false;
+        // Broken under the global cooldown it would only be lost earlier.
+        SpellInfo const* const info = sSpellMgr->GetSpellInfo(AssignedDispel(bot).first, DIFFICULTY_NONE);
+        uint32 const leftMs = CastLeftMs(bot);
+        if (!info || BotAI::GlobalCooldownBars(bot, info) || !BotBlowHeal::DispelBreaksCast(leftMs, CastSaves(bot)))
+            return false;
+        Spell const* const generic = bot->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+        Spell const* const running = generic ? generic : bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
+        BotEvent("Combat", "rotation", "interrupt").Bot(bot).Str("what", "deadly_dispel").UInt("spell", running ? running->GetSpellInfo()->Id : 0)
+            .UInt("left_ms", leftMs).Emit();
+        bot->InterruptNonMeleeSpells(false);
+    }
+    // The cooldown it was ordered to channel heals every member.
+    else if (uint32 const ordered = AssignedGroupCooldown(bot))
+        if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(ordered, DIFFICULTY_NONE); info && bot->GetSpellHistory()->IsReady(info))
+            return false;
+    auto const [spell, bearer] = AssignedDispel(bot);
+    return spell && CastAssignedDispel(bot, spell, bearer, "deadly");
 }
 
 bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
@@ -951,6 +979,21 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
 
     auto const [dispel, bearer] = AssignedDispel(bot);
     float const lossPoints = dispel ? float(AssignedDispelLossPct(bot)) * float(bearer->GetMaxHealth()) / 100.0f : 0.0f;
+    // What each member would not miss with the aura off.
+    std::vector<float> removed(members.size(), 0.0f);
+    if (dispel)
+        if (auto const [aura, caster] = AssignedDispelAura(bot); aura)
+            for (std::size_t i = 0; i < members.size(); ++i)
+                if (members[i] == bearer)
+                {
+                    std::vector<HostilePeriodicTick> ticks;
+                    CollectHostilePeriodicTicks(bearer, lands[i], ticks);
+                    std::vector<BotAuraLoss::Ticks> own;
+                    for (HostilePeriodicTick const& tick : ticks)
+                        if (tick.Effect->GetId() == aura && tick.Effect->GetCasterGUID() == caster)
+                            own.push_back({ tick.Amount, tick.FirstMs, uint32(tick.PeriodMs), tick.Ticks, tick.LastShare, tick.LastMs, 0, tick.Taken });
+                    removed[i] = BotAuraLoss::Loss(own);
+                }
     // The tank that falls has the next heal unless another member dies by it (`BotBlowHeal::TankFirst`), or by an aura the healer is to dispel.
     if (Player* const tank = FallingTankOf(bot))
     {
@@ -988,7 +1031,7 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
         auto const quickest = std::min_element(forTank.begin(), forTank.end(), [](BotBlowHeal::Heal const& a, BotBlowHeal::Heal const& b) { return a.CastMs < b.CastMs; });
         if (firstMs && quickest != forTank.end() && BotBlowHeal::TankFirst({ deadMs, quickest->CastMs }, others, BLOW))
         {
-            if (dispel && BotBlowHeal::DeadlyDispelFirst(lossPoints, float(bearer->GetHealth()), { deadMs, quickest->CastMs }, BLOW) && CastAssignedDispel(bot, dispel, bearer))
+            if (dispel && BotBlowHeal::DeadlyDispelFirst(lossPoints, float(bearer->GetHealth()), { deadMs, quickest->CastMs }, BLOW) && CastAssignedDispel(bot, dispel, bearer, "before_tank_heal"))
                 return true;
             std::vector<float> const misses = { maxHealth };
             while (std::optional<std::size_t> const best = BotBlowHeal::Pick(misses, forTank, deadMs, BLOW))
@@ -1029,7 +1072,7 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
         if (!best)
             break;
         BotBlowHeal::Heal const heal = heals[*best];
-        if (lossPoints > 0.0f && BotBlowHeal::DispelFirst(lossPoints, heal, shorts, lands, BLOW) && CastAssignedDispel(bot, dispel, bearer))
+        if (lossPoints > 0.0f && BotBlowHeal::DispelFirst(lossPoints, heal, shorts, lands, removed, BLOW) && CastAssignedDispel(bot, dispel, bearer, "before_blow_heal"))
             return true;
         SpellInfo const* const info = sSpellMgr->GetSpellInfo(heal.Spell, DIFFICULTY_NONE);
         // It waits for the global cooldown: another cast now would take the heal's time.

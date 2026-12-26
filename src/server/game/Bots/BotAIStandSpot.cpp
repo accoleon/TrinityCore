@@ -19,6 +19,8 @@
 #include "BotPullJail.h"
 #include "BotAIInternal.h"
 #include "BotHealerReach.h"
+#include "BotDispelPlanner.h"
+#include "BotInstanceController.h"
 
 namespace
 {
@@ -300,14 +302,112 @@ void BotAI::ReleaseInterferenceClose(char const* reason, Unit const* target)
     _nextInterferenceMoveMs = 0;
 }
 
+namespace
+{
+    /// Whether \a source is \a caster or an area trigger of it.
+    bool ComesFrom(WorldObject const* source, ObjectGuid caster)
+    {
+        if (caster.IsEmpty() || !source)
+            return false;
+        AreaTrigger const* const areaTrigger = source->ToAreaTrigger();
+        return source->GetGUID() == caster || (areaTrigger && areaTrigger->GetCasterGuid() == caster);
+    }
+}
+
 bool BotAI::InterferenceCloseKeeps(WorldObject const* source) const
 {
-    if (_interferenceTarget.IsEmpty() || !source)
+    return ComesFrom(source, _interferenceTarget) || ComesFrom(source, _crossingSource);
+}
+
+uint32 BotAI::InterferenceBetween(Unit const* target, ObjectGuid& source) const
+{
+    source.Clear();
+    uint32 auraId = 0;
+    if (!InterferenceRefusesCasts(target, auraId))
+        return 0;
+    for (Unit const* unit : { static_cast<Unit const*>(me), target })
+        for (AuraType const type : { SPELL_AURA_INTERFERE_ENEMY_TARGETING, SPELL_AURA_INTERFERE_ALL_TARGETING })
+            for (AuraEffect const* effect : unit->GetAuraEffectsByType(type))
+                if (effect->GetId() == auraId && !(unit == me ? target : me)->HasAura(auraId, effect->GetCasterGUID()))
+                    source = effect->GetCasterGUID();
+    return auraId;
+}
+
+bool BotAI::CanCross(Unit const* other, ObjectGuid source) const
+{
+    if (!me->IsAlive() || !other || me->HasUnitState(UNIT_STATE_ROOT | UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING)
+        || me->HasAuraType(SPELL_AURA_MOD_ROOT) || me->HasAuraType(SPELL_AURA_MOD_ROOT_2))
         return false;
-    if (source->GetGUID() == _interferenceTarget)
-        return true;
-    AreaTrigger const* const areaTrigger = source->ToAreaTrigger();
-    return areaTrigger && areaTrigger->GetCasterGuid() == _interferenceTarget;
+    switch (MoveOwnerLive())
+    {
+        case MoveOwner::Liquid:
+        case MoveOwner::Breath:
+        case MoveOwner::Soak:
+        case MoveOwner::Intercept:
+        case MoveOwner::Arena:
+        case MoveOwner::WalkOut:
+        case MoveOwner::Cover:
+        case MoveOwner::Way:
+        case MoveOwner::Ride:
+            return false;
+        default:
+            break;
+    }
+    constexpr uint32 AheadMs = 1000;
+    constexpr float StepYd = 5.0f;
+    std::vector<BotHazard::Hazard> hazards = BotHazard::CollectShared(me, BotHazard::SEARCH_RANGE);
+    std::erase_if(hazards, [&](BotHazard::Hazard const& hazard)
+        { return hazard.Source == me || (!hazard.Frontal && ComesFrom(hazard.Source, source)) || BotHazard::ImpactNotDue(me, hazard); });
+    if (std::ranges::any_of(hazards, [](BotHazard::Hazard const& hazard) { return hazard.Inside; }))
+        return false;
+    float const yd = std::min(StepYd, me->GetExactDist2d(other));
+    float const angle = me->GetAbsoluteAngle(other);
+    return !EncounterSpotHazardAhead(me, hazards, nullptr, me->GetPositionX() + std::cos(angle) * yd, me->GetPositionY() + std::sin(angle) * yd, AheadMs);
+}
+
+bool BotAI::UpdateDispelCrossing()
+{
+    BotDispelPlan::Crossing crossing;
+    if (me->IsAlive() && me->IsInCombat())
+        if (BotControllerRef const controller = BotControllerRef::OfObject(me))
+            if (BotDispelPlan::Crossing const* const ordered = controller->DispelLane().CrossingOf(me->GetGUID()))
+                crossing = *ordered;
+    bool const asked = !crossing.Bearer.IsEmpty();
+    Unit* const other = asked ? ObjectAccessor::GetUnit(*me, crossing.Toward()) : nullptr;
+    bool const goes = other && other->IsAlive() && CanCross(other, crossing.Source);
+    uint32 const now = getMSTime();
+    if (!goes)
+    {
+        if (!_crossingSource.IsEmpty())
+        {
+            BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "crossing_end").Str("why", asked ? "held" : "need_gone")
+                .UInt("ms", getMSTimeDiff(_crossingSinceMs, now)).Emit();
+            _crossingSource.Clear();
+            ReleaseMove(MoveOwner::Stand);
+        }
+        return false;
+    }
+    ObjectGuid source;
+    uint32 const bar = InterferenceBetween(other, source);
+    if (_crossingSource.IsEmpty())
+    {
+        _crossingSinceMs = now;
+        BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "crossing").Str("toward", other->GetName()).Bool("bearer", crossing.BearerWalks)
+            .UInt("aura", crossing.Aura).UInt("bar_aura", crossing.BarAura).Bool("inside", me->HasAura(crossing.BarAura, crossing.Source))
+            .Real("yd", me->GetExactDist2d(other)).Emit();
+    }
+    _crossingSource = crossing.Source;
+    // The escape gives the feet up: what it leaves is the cloud itself, or its place apart from the others.
+    ReleaseMove(MoveOwner::Hazard, "crossing");
+    ClaimMove(MoveOwner::Stand, "UpdateDispelCrossing", now + MOVE_CLAIM_HOLD_MS);
+    if (bar)
+        EncounterMoveTo(other->GetPositionX(), other->GetPositionY(), other->GetPositionZ(), "dispel_crossing", false);
+    else if (me->isMoving() && MayMove(MoveOwner::Stand, "dispel_crossing"))
+    {
+        me->GetMotionMaster()->MoveIdle();
+        me->StopMoving();
+    }
+    return true;
 }
 
 bool BotAI::UpdateInterferenceClose(Unit* target)

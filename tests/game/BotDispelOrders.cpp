@@ -1285,3 +1285,147 @@ TEST_CASE("Dispel planner: a healer that was busy or stunned is asked again at o
     snapshot.NowMs = Now + 100;
     CHECK(Plan(fixture, snapshot).at(0).Bot == HealerB);
 }
+
+namespace
+{
+    constexpr uint32 Cloud = 777;
+    constexpr uint32 WarlockCure = 89808;
+
+    /// The healer stands outside a cloud that bars targeting, the bearer of a deadly aura inside it with two others.
+    BotDispelPlan::Snapshot Clouded()
+    {
+        BotDispelPlan::Snapshot snapshot = Raid25();
+        snapshot.Agents.pop_back();
+        snapshot.Applications[0].LossPct = 190.0f;
+        snapshot.Applications[0].LeftPct = -90.0f;
+        BotDispelPlan::Agent& healer = snapshot.Agents[0];
+        healer.InReach.clear();
+        BotDispelPlan::Barred bar;
+        bar.Member = Bearer;
+        bar.Aura = Cloud;
+        bar.Source = Boss;
+        bar.Dispeller = { true, false, false, 1 };
+        bar.Bearer = { true, false, true, 2 };
+        healer.Bars = { bar };
+        return snapshot;
+    }
+
+    std::vector<BotDispelPlan::Crossing> Cross(Fixture& fixture, BotDispelPlan::Snapshot const& snapshot)
+    {
+        BotDispelPlan::Config const config;
+        std::vector<BotDispelPlan::Need> needs = BotDispelPlan::FindNeeds(snapshot, fixture.Lane, config);
+        std::vector<BotOrder::Order> const orders = BotDispelPlan::PlanDispels(snapshot, fixture.Lane, config, needs);
+        std::vector<BotDispelPlan::Crossing> const crossings = BotDispelPlan::PlanCrossings(snapshot, fixture.Lane, config, orders, needs);
+        fixture.Lane.Commit(snapshot, orders, needs);
+        fixture.Lane.Cross(crossings);
+        return crossings;
+    }
+}
+
+TEST_CASE("Dispel planner: who walks to the other's side of an aura that bars targeting", "[botdispel]")
+{
+    using BotDispelPlan::Crosser;
+    using BotDispelPlan::Side;
+    using BotDispelPlan::WhoCrosses;
+    // The one that leaves fewer members behind.
+    CHECK(WhoCrosses(Side{ true, false, false, 0 }, Side{ true, false, true, 3 }) == Crosser::Dispeller);
+    CHECK(WhoCrosses(Side{ true, false, true, 3 }, Side{ true, false, false, 0 }) == Crosser::Bearer);
+    CHECK(WhoCrosses(Side{ true, false, false, 3 }, Side{ true, false, true, 0 }) == Crosser::Bearer);
+    // Of two alike the one outside walks in.
+    CHECK(WhoCrosses(Side{ true, false, false, 1 }, Side{ true, false, true, 1 }) == Crosser::Dispeller);
+    CHECK(WhoCrosses(Side{ true, false, true, 1 }, Side{ true, false, false, 1 }) == Crosser::Bearer);
+    // Never the tank, nor one that cannot walk.
+    CHECK(WhoCrosses(Side{ true, false, true, 3 }, Side{ true, true, false, 0 }) == Crosser::Dispeller);
+    CHECK(WhoCrosses(Side{ false, false, false, 0 }, Side{ true, false, true, 3 }) == Crosser::Bearer);
+    CHECK(WhoCrosses(Side{ false, false, false, 0 }, Side{ true, true, true, 3 }) == Crosser::None);
+}
+
+TEST_CASE("Dispel planner: a bearer the healer cannot target gets a walk, and the order once the bar is gone", "[botdispel]")
+{
+    Fixture fixture;
+    BotDispelPlan::Snapshot snapshot = Clouded();
+    std::vector<BotDispelPlan::Crossing> crossings = Cross(fixture, snapshot);
+    CHECK(Count(fixture) == 0);
+    REQUIRE(crossings.size() == 1);
+    CHECK(crossings[0].Walker() == HealerA);
+    CHECK(crossings[0].Toward() == Bearer);
+    REQUIRE(fixture.Lane.CrossingOf(HealerA));
+    CHECK_FALSE(fixture.Lane.CrossingOf(Bearer));
+
+    // The other one takes over when the walker is held, and keeps the walk.
+    snapshot.NowMs = Now + 200;
+    snapshot.Agents[0].Bars[0].Dispeller.Walks = false;
+    CHECK(Cross(fixture, snapshot).at(0).Walker() == Bearer);
+    snapshot.NowMs = Now + 400;
+    snapshot.Agents[0].Bars[0].Dispeller.Walks = true;
+    CHECK(Cross(fixture, snapshot).at(0).Walker() == Bearer);
+
+    // On one side: the order goes out, and the walker holds its place until the aura is off.
+    snapshot.NowMs = Now + 600;
+    snapshot.Agents[0].InReach = { { Bearer, 9.0f } };
+    snapshot.Agents[0].Bars.clear();
+    CHECK(Cross(fixture, snapshot).size() == 1);
+    CHECK(Only(fixture).Bot == HealerA);
+    snapshot.NowMs = Now + 800;
+    snapshot.Applications.clear();
+    CHECK(Cross(fixture, snapshot).empty());
+}
+
+TEST_CASE("Dispel planner: no walk for a light aura, a cure on cooldown, or a need another member dispels", "[botdispel]")
+{
+    {
+        Fixture fixture;
+        BotDispelPlan::Snapshot snapshot = Clouded();
+        snapshot.Applications[0].LossPct = 10.0f;
+        snapshot.Applications[0].LeftPct = 80.0f;
+        CHECK(Cross(fixture, snapshot).empty());
+    }
+    {
+        Fixture fixture;
+        BotDispelPlan::Snapshot snapshot = Clouded();
+        snapshot.Agents[0].Spells[0].ReadyInMs = 5000;
+        CHECK(Cross(fixture, snapshot).empty());
+    }
+    {
+        Fixture fixture;
+        BotDispelPlan::Snapshot snapshot = Clouded();
+        snapshot.Members.push_back(MemberOf(Dps, "dps", 1));
+        BotDispelPlan::Agent dealer = Healer(Dps, "dps", 1, WarlockCure, MagicOnly, { Bearer });
+        dealer.Healer = false;
+        snapshot.Agents.push_back(dealer);
+        CHECK(Cross(fixture, snapshot).empty());
+        CHECK(Only(fixture).Bot == Dps);
+    }
+}
+
+TEST_CASE("Dispel planner: an aura that kills its bearer does not wait for a healer whose cure is recovering", "[botdispel]")
+{
+    for (float const loss : { 190.0f, 50.0f })
+    {
+        Fixture fixture;
+        BotDispelPlan::Snapshot snapshot = Raid25();
+        snapshot.Agents.pop_back();
+        snapshot.Agents[0].Spells[0].ReadyInMs = 5000;
+        snapshot.Applications[0].LossPct = loss;
+        snapshot.Applications[0].LeftPct = 100.0f - loss;
+        snapshot.Members.push_back(MemberOf(Dps, "dps", 1));
+        BotDispelPlan::Agent dealer = Healer(Dps, "dps", 1, WarlockCure, MagicOnly, { Bearer });
+        dealer.Healer = false;
+        snapshot.Agents.push_back(dealer);
+        CHECK(Plan(fixture, snapshot).size() == (loss > 100.0f ? 1u : 0u));
+    }
+}
+
+TEST_CASE("Dispel planner: a refusal for barred targeting is named and passes", "[botdispel]")
+{
+    CHECK(std::string(BotOrder::ReasonName(BotOrder::Reason::Interference)) == "interference");
+    CHECK(BotOrder::Passes(BotOrder::Reason::Interference));
+    // The healer is asked again as soon as it reaches the bearer.
+    Fixture fixture;
+    BotDispelPlan::Snapshot snapshot = Raid25();
+    snapshot.Agents.pop_back();
+    Plan(fixture, snapshot);
+    REQUIRE(fixture.Orders.Ack(Only(fixture).Id, BotOrder::Reason::Interference, Now + 20));
+    snapshot.NowMs = Now + 100;
+    REQUIRE(Plan(fixture, snapshot).size() == 1);
+}

@@ -401,6 +401,8 @@ public:
     void SetGroupCooldownOrder(uint32 spellId);
     /// Whether the bot stands still for the cooldown its accepted order asks for: one with a cast time or a channel, which a step refuses or ends.
     bool StandsForGroupCooldown() const;
+    /// Whether this bot channels the group cooldown it was ordered to cast.
+    bool ChannelsGroupCooldown() const;
     /// Whether the healer stands and heals on its way after \a puller (`BotHealerReach::StandsOnTheWay`).
     bool StandsToHealOnTheWay(Player* puller);
     /// A spell of \a caster applied its aura on \a target: when \a caster is a bot holding an external order of \a spellId,
@@ -866,6 +868,11 @@ public:
         uint32 auraId = 0;
         return InterferenceRefusesCasts(target, auraId);
     }
+    /// The aura that bars this bot's casts at \a target, 0 for none; \a source receives its caster.
+    uint32 InterferenceBetween(Unit const* target, ObjectGuid& source) const;
+    /// Whether this bot can walk towards \a other through the cloud of \a source: nothing holds it, no stronger layer moves it, and no other
+    /// effect strikes it where it stands or on its first steps.
+    bool CanCross(Unit const* other, ObjectGuid source) const;
     /// The escape is one the bot barely makes out of a cast's front arc: no cast goes out before it is out, an instant would end the
     /// form or take the global cooldown of the spell that carries it.
     bool IsHazardEscapeUrgent() const { return _hazardUrgentMs && IsHazardEscaping(); }
@@ -1885,7 +1892,13 @@ private:
     /// The ranged and healer postures' close into an interference cloud; true while it owns the bot's movement.
     bool UpdateInterferenceClose(Unit* target);
     void ReleaseInterferenceClose(char const* reason, Unit const* target);
-    /// True when \a source (a hazard's source) is an area trigger of the target the close holds the bot on.
+    /// The walk of the dispel lane that brings a healer and the bearer of a deadly aura to one side of an aura that bars targeting
+    /// (`BotDispelPlan::Crossing`), and the stand there until the dispel; true while it owns the bot's movement.
+    bool UpdateDispelCrossing();
+    ObjectGuid _crossingSource;         // the caster of the aura crossed, empty when no walk is under way
+    uint32 _crossingSinceMs = 0;
+    /// True when \a source (a hazard's source) is the target the close holds the bot on or the caster of the aura it crosses, or an area
+    /// trigger of theirs.
     bool InterferenceCloseKeeps(WorldObject const* source) const;
 
     /// The party healer's spot, anchored on the party's tank (`UpdateHealerSpot`): a point on a

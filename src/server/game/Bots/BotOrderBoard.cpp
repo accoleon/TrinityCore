@@ -227,6 +227,7 @@ namespace BotOrder
             case Reason::NoCharge:         return "no_charge";
             case Reason::Sated:            return "sated";
             case Reason::Held:             return "held";
+            case Reason::Interference:     return "interference";
         }
         return "unknown";
     }

@@ -597,6 +597,9 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         // The healer drops a heal nobody needs before a timed blow.
         if (RunBlowOrders(bot, true))
             return;
+        // A cast that keeps nobody alive gives way to the dispel of an aura that kills its bearer.
+        if (RunDeadlyDispel(bot, true))
+            return;
         if (CastingKickException(bot))
         {
             BotEvent("Combat", "rotation", "interrupt").Bot(bot).Str("what", "casting_cancel").Emit();
@@ -659,6 +662,12 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         return;
     // A member short of a timed blow comes before every other cast of the healer.
     if (RunBlowOrders(bot, false))
+    {
+        nextAction = now + ROTATION_INTERVAL_MS;
+        return;
+    }
+    // The dispel of an aura that kills its bearer comes before the burst plan, the trinkets and the rows.
+    if (RunDeadlyDispel(bot, false))
     {
         nextAction = now + ROTATION_INTERVAL_MS;
         return;

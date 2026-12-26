@@ -61,7 +61,9 @@ namespace BotOrder
         // a lust order's member carries an exhaustion aura (Sated, Exhaustion, Temporal Displacement, ...)
         Sated,
         // a dispel held back: the bearer's carried aura has not released its walk-out hold
-        Held
+        Held,
+        // an aura that bars targeting stands on one of the bot and its target, not on both
+        Interference
     };
 
     /// The tactic verbs, in `BotEncounter::Tactic`'s values.
@@ -89,7 +91,7 @@ namespace BotOrder
     inline bool Passes(Reason reason)
     {
         return reason == Reason::Range || reason == Reason::LineOfSight || reason == Reason::Direction || reason == Reason::Stunned
-            || reason == Reason::Silenced || reason == Reason::Pacified || reason == Reason::Busy;
+            || reason == Reason::Silenced || reason == Reason::Pacified || reason == Reason::Busy || reason == Reason::Interference;
     }
     /// \a a is later than \a b on the wrapping millisecond clock.
     inline bool After(uint32 a, uint32 b) { return int32(a - b) > 0; }

@@ -119,7 +119,15 @@ namespace BotBlowHeal
 
     /// Whether the healer's ordered dispel goes before its \a heal: the aura takes \a lossPoints more of its bearer's health than the heal gives of
     /// what is \a shorts, unless that heal brings a member over a blow, by \a landMs, that leaves no time for the heal after the dispel.
-    TC_GAME_API bool DispelFirst(float lossPoints, Heal const& heal, std::vector<float> const& shorts, std::vector<uint32> const& landMs, Config const& config);
+    /// \a removed: what of each member's shortfall is the aura's own ticks, which the dispel takes off with it.
+    TC_GAME_API bool DispelFirst(float lossPoints, Heal const& heal, std::vector<float> const& shorts, std::vector<uint32> const& landMs,
+        std::vector<float> const& removed, Config const& config);
+
+    /// Whether a cast in progress is broken for the dispel of an aura that kills its bearer: it keeps nobody alive and does not end in a moment.
+    constexpr bool DispelBreaksCast(uint32 leftMs, bool saves)
+    {
+        return !saves && leftMs > 500;
+    }
 
     /// Whether the healer's ordered dispel goes before the heal on the falling \a tank: the aura takes \a lossPoints, all the \a health its bearer
     /// has left, and the tank still lives until a heal cast after the dispel.

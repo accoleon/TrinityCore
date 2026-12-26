@@ -391,6 +391,9 @@ void BotRootOrders::Act(Player* bot)
         strikeMs = BotPullApproachOrders::JailerStrikesMs(jailer, &yd);
         inStrike = strikeMs >= 0 && yd > 0.0f && target->GetExactDist2d(jailer) <= yd + target->GetCombatReach();
     }
+    constexpr uint32 DispelGcdMs = 1500;
+    if (info->StartRecoveryTime && Rules::DispelFirst(DispelGcdMs, inStrike, strikeMs) && sBotRotationMgr->DeadlyDispelWaits(bot))
+        return;
     // A heal under way is finished while the prisoner still gets out after it, and any cast that ends in a moment.
     for (CurrentSpellTypes const slot : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
         if (Spell const* const current = bot->GetCurrentSpell(slot))

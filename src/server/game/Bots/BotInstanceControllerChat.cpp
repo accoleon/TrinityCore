@@ -75,6 +75,7 @@ namespace
             case Reason::Busy:              return "busy";
             case Reason::Deadline:          return "too late";
             case Reason::Sated:             return "sated";
+            case Reason::Interference:      return "cannot target it";
             case Reason::NotCasting:
             case Reason::NotInterruptible:
             case Reason::Immune:

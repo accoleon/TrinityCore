@@ -23,6 +23,7 @@
 #include "BotEncounter.h"
 #include "BotEventLog.h"
 #include "BotInstanceController.h"
+#include "BotLfgMgr.h"
 #include "BotMgr.h"
 #include "BotOrderEmit.h"
 #include "GameTime.h"
@@ -165,6 +166,19 @@ namespace
         return false;
     }
 
+    /// How \a member stands to \a aura of \a source, which bars targeting between it and \a other.
+    BotDispelPlan::Side SideOf(Player* member, Player const* other, std::vector<Player*> const& members, uint32 aura, ObjectGuid source)
+    {
+        BotDispelPlan::Side side;
+        side.Tank = sBotLfgMgr->IsPartyTank(member);
+        side.Inside = member->HasAura(aura, source);
+        BotAI* const ai = dynamic_cast<BotAI*>(member->GetAI());
+        side.Walks = ai && ai->CanCross(other, source);
+        side.Mates = uint32(std::ranges::count_if(members, [&](Player const* one)
+            { return one != member && one != other && one->IsAlive() && one->HasAura(aura, source) == side.Inside; }));
+        return side;
+    }
+
     BotDispelPlan::Reason DispelOrderRefusal(Player* bot, uint32 spell, Unit* target)
     {
         using Reason = BotDispelPlan::Reason;
@@ -185,6 +199,8 @@ namespace
             return Reason::Range;
         if (target != bot && !bot->IsWithinLOSInMap(target))
             return Reason::LineOfSight;
+        if (target != bot && !info->HasAttribute(SPELL_ATTR2_IGNORE_LINE_OF_SIGHT) && InterferenceRefuses(bot, target))
+            return Reason::Interference;
         // An encounter's carried aura leaves its area where the debuff ends, dispelled or not: the cure waits while the
         // bearer stands where the walk-out hold has not released, whatever it was when the order was issued.
         if (DispelHeldOn(target, TypeMaskOf(info, bot)))
@@ -399,7 +415,14 @@ void BotRotationMgr::PlanDispelOrders(BotInstanceController& controller, Map* ma
             if (agent.Alive)
                 for (Player* const bearer : bearers)
                     if (bearer != member && member->IsWithinDistInMap(bearer, reach) && member->IsWithinLOSInMap(bearer))
-                        agent.InReach.push_back({ bearer->GetGUID(), member->GetExactDist(bearer) });
+                    {
+                        ObjectGuid source;
+                        BotAI const* const ai = dynamic_cast<BotAI const*>(member->GetAI());
+                        if (uint32 const bar = ai ? ai->InterferenceBetween(bearer, source) : 0)
+                            agent.Bars.push_back({ bearer->GetGUID(), bar, source, SideOf(member, bearer, members, bar, source), SideOf(bearer, member, members, bar, source) });
+                        else
+                            agent.InReach.push_back({ bearer->GetGUID(), member->GetExactDist(bearer) });
+                    }
             snapshot.Agents.push_back(std::move(agent));
         }
     }
@@ -408,6 +431,7 @@ void BotRotationMgr::PlanDispelOrders(BotInstanceController& controller, Map* ma
     std::vector<BotDispelPlan::Need> needs = BotDispelPlan::FindNeeds(snapshot, board, config);
     std::vector<BotDispelPlan::Order> orders = BotDispelPlan::PlanDispels(snapshot, board, config, needs);
     BotDispelPlan::ProjectRemovals(snapshot, board, config, orders, needs);
+    board.Cross(BotDispelPlan::PlanCrossings(snapshot, board, config, orders, needs));
     board.Commit(snapshot, std::move(orders), std::move(needs));
     BotOrder::EmitChanges(controller.OrderBoard(), map);
 }
@@ -564,6 +588,23 @@ double BotRotationMgr::AssignedDispelLossPct(Player* bot) const
     BotDispelPlan::Lane const lane = controller->DispelLane();
     BotDispelPlan::Order const* const order = lane.AcceptedOrderOf(bot->GetGUID());
     return order ? lane.LossOf(*order) : 0.0;
+}
+
+std::pair<uint32, ObjectGuid> BotRotationMgr::AssignedDispelAura(Player* bot) const
+{
+    BotControllerRef const controller = BotControllerRef::OfObject(bot);
+    BotDispelPlan::Order const* const order = controller ? controller->DispelLane().AcceptedOrderOf(bot->GetGUID()) : nullptr;
+    return order ? std::pair(order->Dispel.Aura, order->Dispel.AuraCaster) : std::pair(0u, ObjectGuid::Empty);
+}
+
+bool BotRotationMgr::DeadlyDispelWaits(Player* bot) const
+{
+    auto const [spell, bearer] = AssignedDispel(bot);
+    if (!spell)
+        return false;
+    SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE);
+    return info && info->StartRecoveryTime && AssignedDispelLossPct(bot) >= double(bearer->GetHealthPct())
+        && DispelOrderRefusal(bot, spell, bearer) == BotDispelPlan::Reason::None;
 }
 
 uint64 BotRotationMgr::FireDispelOrder(Player* bot, Unit* target, SpellInfo const* info)

@@ -104,11 +104,13 @@ namespace
             .Who(unit->GetVictim());
     }
 
-    /// An aura `member_aura` holds: a beneficial one that comes and goes. The effect types are not asked: a third of the buffs
-    /// that change damage do it through a dummy effect a script reads.
+    /// An aura `member_aura` holds: a beneficial one that comes and goes, or one that bars targeting between those that carry it and those
+    /// that do not. The other effect types are not asked: a third of the buffs that change damage do it through a dummy effect a script reads.
     bool IsRecordedAura(AuraApplication const* application)
     {
-        return application->IsPositive() && !application->GetBase()->IsPassive();
+        Aura const* const aura = application->GetBase();
+        return !aura->IsPassive() && (application->IsPositive() || aura->HasEffectType(SPELL_AURA_INTERFERE_ENEMY_TARGETING)
+            || aura->HasEffectType(SPELL_AURA_INTERFERE_ALL_TARGETING));
     }
 
     /// Whether a player of the map fights \a creature; false for a player's own pet, guardian or totem.

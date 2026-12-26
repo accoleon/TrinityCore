@@ -106,13 +106,20 @@ namespace BotDispelPlan
         return need.HealthStacks && !need.Fronts && need.LoweredPct < config.DealerLoweredPct && need.LossPct < config.HeavyLossPct && need.HitRisk < 1.0f;
     }
 
-    namespace
+    bool Deadly(Need const& need, Config const& config)
     {
-        /// Whether \a need's ticks kill its bearer unless it is healed: alone before the aura ends, or at the hits to come.
-        bool Deadly(Need const& need, Config const& config)
-        {
-            return need.HitRisk >= 1.0f || (need.LossPct >= config.HeavyLossPct && need.LeftPct <= 0.0f);
-        }
+        return need.HitRisk >= 1.0f || (need.LossPct >= config.HeavyLossPct && need.LeftPct <= 0.0f);
+    }
+
+    Crosser WhoCrosses(Side const& dispeller, Side const& bearer)
+    {
+        bool const dispellerWalks = dispeller.Walks && !dispeller.Tank;
+        bool const bearerWalks = bearer.Walks && !bearer.Tank;
+        if (!dispellerWalks || !bearerWalks)
+            return dispellerWalks ? Crosser::Dispeller : bearerWalks ? Crosser::Bearer : Crosser::None;
+        if (dispeller.Mates != bearer.Mates)
+            return dispeller.Mates < bearer.Mates ? Crosser::Dispeller : Crosser::Bearer;
+        return dispeller.Inside ? Crosser::Bearer : Crosser::Dispeller;
     }
 
     bool WorthOwnCure(Need const& need, Config const& config)
@@ -317,6 +324,12 @@ namespace BotDispelPlan
         _state.Parties = snapshot.Parties;
         for (Order& order : orders)
             _board.Issue(std::move(order), snapshot.NowMs);
+    }
+
+    Crossing const* Lane::CrossingOf(ObjectGuid bot) const
+    {
+        auto const found = std::find_if(_state.Crossings.begin(), _state.Crossings.end(), [bot](Crossing const& one) { return one.Walker() == bot; });
+        return found != _state.Crossings.end() ? &*found : nullptr;
     }
 
     Order const* Lane::AcceptedOrderOf(ObjectGuid bot) const
@@ -729,7 +742,7 @@ namespace BotDispelPlan
                         && Diff(now, order.StateMs) < int64(config.RetryHoldMs))
                     {
                         failed.push_back(order.Bot);
-                        if (order.Why == Reason::Busy || order.Why == Reason::Stunned || order.Why == Reason::Silenced)
+                        if (order.Why == Reason::Busy || order.Why == Reason::Stunned || order.Why == Reason::Silenced || order.Why == Reason::Interference)
                             waited.push_back(order.Bot);
                     }
                     if (order.Id > replaces)
@@ -778,9 +791,9 @@ namespace BotDispelPlan
                         && std::any_of(agent.Spells.begin(), agent.Spells.end(), [&](Dispeller const& spell) { return CuresOthers(spell, need->Type); }))
                         healerOwns = true;
 
-            // Lowered maximum health makes the party's next hit deadly: such a need the healer cannot answer now (its spell on
-            // cooldown or spent on another bearer, the bearer out of reach) goes to the other dispellers at once.
-            if (healerOwns && need->HealthStacks)
+            // Lowered maximum health makes the party's next hit deadly, and some auras kill by their own ticks: such a need the healer cannot
+            // answer now (its spell on cooldown or spent on another bearer, the bearer out of reach) goes to the other dispellers at once.
+            if (healerOwns && (need->HealthStacks || Deadly(*need, config)))
                 healerOwns = std::any_of(snapshot.Agents.begin(), snapshot.Agents.end(), [&](Agent const& agent)
                 {
                     return agent.Healer && agent.Party == need->Party && agent.Alive && agent.CanAct && SpellFor(agent, need->Type)
@@ -876,6 +889,77 @@ namespace BotDispelPlan
             busy.push_back(order.Bot);
             planned.push_back(need->Bearer);
             out.push_back(std::move(order));
+        }
+        return out;
+    }
+
+    std::vector<Crossing> PlanCrossings(Snapshot const& snapshot, Lane const& lane, Config const& config, std::vector<Order> const& orders,
+        std::vector<Need> const& needs)
+    {
+        uint32 const now = snapshot.NowMs;
+        std::vector<Crossing> out;
+        auto const engaged = [&out](ObjectGuid guid)
+        {
+            return std::any_of(out.begin(), out.end(), [guid](Crossing const& one) { return one.Bearer == guid || one.Dispeller == guid; });
+        };
+        auto const barredFrom = [](Agent const& agent, ObjectGuid bearer) -> Barred const*
+        {
+            auto const found = std::find_if(agent.Bars.begin(), agent.Bars.end(), [bearer](Barred const& one) { return one.Member == bearer; });
+            return found != agent.Bars.end() ? &*found : nullptr;
+        };
+
+        // The walks under way.
+        for (Crossing crossing : lane.Crossings())
+        {
+            Agent const* const healer = snapshot.FindAgent(crossing.Dispeller);
+            if (std::none_of(needs.begin(), needs.end(), [&](Need const& need)
+                    { return need.Bearer == crossing.Bearer && need.Aura == crossing.Aura && need.Caster == crossing.Caster; })
+                || !healer || !healer->Alive || !healer->CanAct || Diff(now, crossing.SinceMs) > int64(config.CrossMaxMs))
+                continue;
+            if (Barred const* const bar = barredFrom(*healer, crossing.Bearer))
+            {
+                if (!(crossing.BearerWalks ? bar->Bearer : bar->Dispeller).Walks)
+                {
+                    Crosser const who = WhoCrosses(bar->Dispeller, bar->Bearer);
+                    if (who == Crosser::None)
+                        continue;
+                    crossing.BearerWalks = who == Crosser::Bearer;
+                }
+                crossing.BarAura = bar->Aura;
+                crossing.Source = bar->Source;
+            }
+            out.push_back(crossing);
+        }
+
+        std::vector<Need> sorted = needs;
+        for (Need const* const need : InOrder(sorted, config))
+        {
+            if (need->Gathers || (!Deadly(*need, config) && need->LossPct < config.HeavyLossPct) || engaged(need->Bearer)
+                || lane.OpenOrderOn(need->Bearer, now, config.OutcomeMs)
+                || std::any_of(orders.begin(), orders.end(), [&](Order const& order) { return order.Target == need->Bearer; }))
+                continue;
+            for (Agent const& agent : snapshot.Agents)
+            {
+                Barred const* const bar = agent.Healer && agent.Party == need->Party && agent.Alive && agent.CanAct && !engaged(agent.Bot)
+                    ? barredFrom(agent, need->Bearer) : nullptr;
+                if (!bar || std::none_of(agent.Spells.begin(), agent.Spells.end(), [&](Dispeller const& spell)
+                        { return CuresOthers(spell, need->Type) && spell.ReadyInMs <= config.CrossReadyMs; }))
+                    continue;
+                Crosser const who = WhoCrosses(bar->Dispeller, bar->Bearer);
+                if (who == Crosser::None)
+                    continue;
+                Crossing crossing;
+                crossing.Bearer = need->Bearer;
+                crossing.Aura = need->Aura;
+                crossing.Caster = need->Caster;
+                crossing.Dispeller = agent.Bot;
+                crossing.BearerWalks = who == Crosser::Bearer;
+                crossing.BarAura = bar->Aura;
+                crossing.Source = bar->Source;
+                crossing.SinceMs = now;
+                out.push_back(crossing);
+                break;
+            }
         }
         return out;
     }

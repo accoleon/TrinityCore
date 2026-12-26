@@ -906,11 +906,16 @@ void BotAI::SetGroupCooldownOrder(uint32 spellId)
     _groupOrderCastId.Clear();
 }
 
+bool BotAI::ChannelsGroupCooldown() const
+{
+    Spell const* const channel = me->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
+    return _groupOrderSpell && channel && channel->GetSpellInfo()->Id == _groupOrderSpell;
+}
+
 bool BotAI::StandsForGroupCooldown() const
 {
     SpellInfo const* const info = _groupOrderSpell ? sSpellMgr->GetSpellInfo(_groupOrderSpell, me->GetMap()->GetDifficultyID()) : nullptr;
-    if (Spell const* const channel = me->GetCurrentSpell(CURRENT_CHANNELED_SPELL); info && channel && channel->GetSpellInfo()->Id == info->Id
-        && !info->IsMoveAllowedChannel())
+    if (info && !info->IsMoveAllowedChannel() && ChannelsGroupCooldown())
         return true;
     return info && !me->GetSpellHistory()->HasCooldown(info) && (info->IsChanneled() ? !info->IsMoveAllowedChannel() : info->CalcCastTime() > 0);
 }

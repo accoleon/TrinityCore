@@ -161,15 +161,36 @@ TEST_CASE("BotBlowHeal: an ordered dispel goes before a heal that gives less tha
 {
     // The heal gives 100 of the 150 missing: an aura that takes more goes first, one that takes less waits.
     Heal const heal{ 19750, 0, 1500, { 100.0f, 0.0f } };
-    CHECK(DispelFirst(240.0f, heal, { 150.0f, 0.0f }, { 5000, 9000 }, CONFIG));
-    CHECK_FALSE(DispelFirst(80.0f, heal, { 150.0f, 0.0f }, { 5000, 9000 }, CONFIG));
+    CHECK(DispelFirst(240.0f, heal, { 150.0f, 0.0f }, { 5000, 9000 }, {}, CONFIG));
+    CHECK_FALSE(DispelFirst(80.0f, heal, { 150.0f, 0.0f }, { 5000, 9000 }, {}, CONFIG));
     // What it gives beyond the missing health counts nothing.
-    CHECK(DispelFirst(80.0f, heal, { 60.0f, 0.0f }, { 5000, 9000 }, CONFIG));
+    CHECK(DispelFirst(80.0f, heal, { 60.0f, 0.0f }, { 5000, 9000 }, {}, CONFIG));
     // It saves a member from a blow that leaves no time for both; with time for both, or saving nobody, the dispel goes first.
-    CHECK_FALSE(DispelFirst(240.0f, heal, { 90.0f, 0.0f }, { 2000, 9000 }, CONFIG));
-    CHECK(DispelFirst(240.0f, heal, { 90.0f, 0.0f }, { 3000, 9000 }, CONFIG));
-    CHECK(DispelFirst(240.0f, heal, { 150.0f, 0.0f }, { 2000, 9000 }, CONFIG));
-    CHECK(DispelFirst(240.0f, heal, { 90.0f, 0.0f }, { 1000, 9000 }, CONFIG));
+    CHECK_FALSE(DispelFirst(240.0f, heal, { 90.0f, 0.0f }, { 2000, 9000 }, {}, CONFIG));
+    CHECK(DispelFirst(240.0f, heal, { 90.0f, 0.0f }, { 3000, 9000 }, {}, CONFIG));
+    CHECK(DispelFirst(240.0f, heal, { 150.0f, 0.0f }, { 2000, 9000 }, {}, CONFIG));
+    CHECK(DispelFirst(240.0f, heal, { 90.0f, 0.0f }, { 1000, 9000 }, {}, CONFIG));
+}
+
+TEST_CASE("BotBlowHeal: what an aura's own ticks take from its bearer is no reason to heal it before the dispel", "[BotBlowHeal]")
+{
+    // The heal would save the bearer from the aura's ticks alone, and leaves no time for the dispel first: the dispel saves it too.
+    Heal const heal{ 19750, 0, 1500, { 100.0f, 0.0f } };
+    CHECK_FALSE(DispelFirst(240.0f, heal, { 90.0f, 0.0f }, { 2000, 9000 }, {}, CONFIG));
+    CHECK(DispelFirst(240.0f, heal, { 90.0f, 0.0f }, { 2000, 9000 }, { 90.0f, 0.0f }, CONFIG));
+    CHECK(DispelFirst(240.0f, heal, { 90.0f, 0.0f }, { 2000, 9000 }, { 120.0f, 0.0f }, CONFIG));
+    // Something else takes a part of it: the heal still comes first.
+    CHECK_FALSE(DispelFirst(240.0f, heal, { 90.0f, 0.0f }, { 2000, 9000 }, { 60.0f, 0.0f }, CONFIG));
+    // Another member's shortfall is not the aura's.
+    Heal const other{ 19750, 1, 1500, { 0.0f, 100.0f } };
+    CHECK_FALSE(DispelFirst(240.0f, other, { 90.0f, 90.0f }, { 2000, 2000 }, { 90.0f, 0.0f }, CONFIG));
+}
+
+TEST_CASE("BotBlowHeal: a cast that keeps nobody alive is broken for a deadly dispel", "[BotBlowHeal]")
+{
+    CHECK(DispelBreaksCast(1400, false));
+    CHECK_FALSE(DispelBreaksCast(1400, true));
+    CHECK_FALSE(DispelBreaksCast(400, false));      // it ends in a moment
 }
 
 TEST_CASE("BotBlowHeal: the dispel of an aura that kills its bearer goes before the heal on the falling tank", "[BotBlowHeal]")

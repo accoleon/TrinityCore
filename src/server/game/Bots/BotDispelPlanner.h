@@ -55,6 +55,10 @@
 /// its full time, and the bearer's defensive rows count that loss (`BotAuraLoss.h`). A bearer that still collects the aura
 /// (`Application::Gathers`) gets no single cure before it is done: one cure takes every stack. It counts for a group cure.
 ///
+/// A bearer the healer cannot target, because an aura that bars targeting stands on one of the two alone, is in nobody's reach: another
+/// member dispels it, or one of the two walks to the other's side (`PlanCrossings`). An aura that kills its bearer goes to the other
+/// dispellers at once when the healer cannot answer it now.
+///
 /// Nothing here reads the world: the instance controller builds a `Snapshot` on the instance map's worker, the planner
 /// is a function of it and the board, the executor (each bot's tick) acknowledges and the `assigned_dispel` rows fire,
 /// and the dispel effect reports the outcome. Times are `GameTime::GetGameTimeMS()` milliseconds.
@@ -117,6 +121,48 @@ namespace BotDispelPlan
         float DistanceYd = 0.0f;
     };
 
+    /// How one of two members that cannot target each other stands to the aura that bars it.
+    struct Side
+    {
+        bool Walks = false;             // a bot that can move, and that nothing stronger moves or holds
+        bool Tank = false;
+        bool Inside = false;            // it carries the aura
+        uint32 Mates = 0;               // the other living members on its side
+    };
+
+    /// One bearer a bot's dispel would reach, were it not for an aura that bars targeting: one of the two carries it, the other does not.
+    struct Barred
+    {
+        ObjectGuid Member;
+        uint32 Aura = 0;                // the aura that bars it
+        ObjectGuid Source;              // ... and its caster
+        Side Dispeller;
+        Side Bearer;
+    };
+
+    /// Who walks to the other's side of an aura that bars targeting.
+    enum class Crosser : uint8 { None, Dispeller, Bearer };
+
+    /// The one of \a dispeller and \a bearer that loses less by the walk: never the tank and none that cannot walk; the one that leaves fewer
+    /// members behind, who are out of its reach afterwards; of two alike the one outside the aura.
+    Crosser WhoCrosses(Side const& dispeller, Side const& bearer);
+
+    /// A walk that brings a healer and the bearer of an aura it cannot target to one side.
+    struct Crossing
+    {
+        ObjectGuid Bearer;
+        uint32 Aura = 0;
+        ObjectGuid Caster;
+        ObjectGuid Dispeller;
+        bool BearerWalks = false;
+        uint32 BarAura = 0;
+        ObjectGuid Source;              // the caster of the aura that bars it
+        uint32 SinceMs = 0;
+
+        ObjectGuid Walker() const { return BearerWalks ? Bearer : Dispeller; }
+        ObjectGuid Toward() const { return BearerWalks ? Dispeller : Bearer; }
+    };
+
     /// One bot that may be ordered.
     struct Agent
     {
@@ -130,6 +176,7 @@ namespace BotDispelPlan
         bool TankAssigned = false;      // a healer assigned to a tank: chosen after the healers that are not
         std::vector<Dispeller> Spells;
         std::vector<Reach> InReach;     // the bearers it reaches now; the bot itself is not listed
+        std::vector<Barred> Bars;     // the bearers it does not reach only because an aura bars targeting
     };
 
     /// One member of a run party.
@@ -202,6 +249,8 @@ namespace BotDispelPlan
         /// less until the burst is over is cured after it.
         float BurstHealPct = 25.0f;
         float StruckSafePct = 50.0f;    // while members of the party die unless healed, a bearer the aura leaves with this much health is cured after them
+        uint32 CrossReadyMs = 1500;     // a walk to the other side of an aura that bars targeting starts with the cure back within this
+        uint32 CrossMaxMs = 6000;       // ... and ends after this
         uint32 GroupBearers = 2;        // a group cure is ordered with this many bearers of its type in reach
     };
 
@@ -255,9 +304,13 @@ namespace BotDispelPlan
     /// lowers maximum health does not wait.
     uint32 HealsFirstMs(Application const& application, Config const& config);
 
-    /// The dispel lane's own state: the needs the last plan kept and the parties it covered.
+    /// Whether \a need's ticks kill its bearer unless it is healed: alone before the aura ends, or at the hits to come.
+    bool Deadly(Need const& need, Config const& config);
+
+    /// The dispel lane's own state: the needs the last plan kept, the parties it covered and the walks it wants.
     struct State
     {
+        std::vector<Crossing> Crossings;        // bot-state: owner State
         std::vector<Need> Needs;                // bot-state: owner State
         std::vector<ObjectGuid> Parties;        // bot-state: owner State
     };
@@ -302,6 +355,12 @@ namespace BotDispelPlan
         /// Adds the planner's new orders (ids and the issue time are given here) and keeps the needs it planned.
         void Commit(Snapshot const& snapshot, std::vector<Order> orders, std::vector<Need> needs);
 
+        /// Keeps the walks of `PlanCrossings`.
+        void Cross(std::vector<Crossing> crossings) { _state.Crossings = std::move(crossings); }
+        std::vector<Crossing> const& Crossings() const { return _state.Crossings; }
+        /// The walk \a bot is asked for (null: none).
+        Crossing const* CrossingOf(ObjectGuid bot) const;
+
         /// The unfired order \a bot holds and has accepted (null: none).
         Order const* AcceptedOrderOf(ObjectGuid bot) const;
         /// What \a order's aura still takes from its bearer as of the last plan (`Need::LossPct`), 0 when no need of it is open.
@@ -334,6 +393,11 @@ namespace BotDispelPlan
     /// ordered to it, named on the bearer waiting longest, and the single cures go on for the other bearers. A group cure is
     /// never a single cure's candidate and does not make its healer the need's owner. \a needs receives the needs with their no-candidate mark.
     std::vector<Order> PlanDispels(Snapshot const& snapshot, Lane const& lane, Config const& config, std::vector<Need>& needs);
+
+    /// The walks for the needs that kill or take `HeavyLossPct` and that nobody dispels because an aura bars the healer's targeting: one for each
+    /// healer. A walk goes on, with the same walker while it can walk, until its need ends: the walker holds its place on the other's side.
+    std::vector<Crossing> PlanCrossings(Snapshot const& snapshot, Lane const& lane, Config const& config, std::vector<Order> const& orders,
+        std::vector<Need> const& needs);
 
     /// Sets each need's `RemovedMs`: the open orders of \a lane and \a orders land in `LandMs`, the rest wait for the healer (with no
     /// healer that cures the type, any member) whose cure is back first, in the order the needs are served.

@@ -1253,6 +1253,14 @@ public:
     std::pair<uint32, Unit*> AssignedDispel(Player* bot) const;
     /// What the ticks of that order's aura still take from the bearer until it ends, % of its maximum health (0: no order).
     double AssignedDispelLossPct(Player* bot) const;
+    /// That order's aura and its caster (0: no order).
+    std::pair<uint32, ObjectGuid> AssignedDispelAura(Player* bot) const;
+    /// Whether \a bot's next global cooldown belongs to its ordered dispel: the aura takes all the health its bearer has left, and the spell
+    /// is ready and reaches it.
+    bool DeadlyDispelWaits(Player* bot) const;
+    /// Casts that dispel ahead of the burst plan, the rows and the trinkets, or waits for the global cooldown before it; with \a casting it
+    /// breaks a cast in progress that keeps nobody alive (`BotBlowHeal::DispelBreaksCast`). True when the tick is spent.
+    bool RunDeadlyDispel(Player* bot, bool casting);
     /// The enrage a creature of \a entry gives the creatures round it when it dies (its SmartAI's cast on death).
     std::vector<BotEnrageRules::DeathEnrage> DeathEnrages(uint32 entry) const;
     /// The share of its damage that the enrages a dispel takes off add to each of \a creatures: those it carries and those the deaths of the
@@ -1272,7 +1280,7 @@ public:
     /// cast. Returns the order id (0: no controller).
     uint64 FireDispelOrder(Player* bot, Unit* target, SpellInfo const* info);
     /// Casts the bot's ordered dispel, or waits for the global cooldown before it; false when it is on cooldown or the cast fails.
-    bool CastAssignedDispel(Player* bot, uint32 spell, Unit* bearer);
+    bool CastAssignedDispel(Player* bot, uint32 spell, Unit* bearer, char const* before);
     /// The dispel effect (`Spell::EffectDispel`): \a dispeller's \a spellId tried \a attempts on \a target. Returns the
     /// order id of the cast's record (0: none).
     uint64 NoteDispelOutcome(Unit* dispeller, uint32 spellId, Unit* target, std::vector<BotDispelPlan::Attempt> const& attempts, bool triggered = false);

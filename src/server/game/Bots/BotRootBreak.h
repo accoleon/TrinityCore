@@ -62,6 +62,13 @@ namespace BotRootBreak
         return !inStrike || strikeMs < int32(REACTION_MS) || strikeMs >= castLeftMs + LEAVE_MS;
     }
 
+    /// Whether the helper's ordered dispel of an aura that kills its bearer takes the global cooldown before the cast that ends the prison: not
+    /// when the prisoner stands in the strike and would no longer walk out of it after the dispel's global cooldown.
+    constexpr bool DispelFirst(uint32 gcdMs, bool inStrike, int32 strikeMs)
+    {
+        return FinishesHeal(int32(gcdMs), inStrike, strikeMs);
+    }
+
     // ---- The answer to prisons that hold members: who is freed by which cast ----------------------------------------------------
 
     /// What a spell that ends a root costs its caster.

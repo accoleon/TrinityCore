@@ -259,3 +259,14 @@ TEST_CASE("Root break: an immunity kept for a circle ahead frees nobody", "[BotR
     REQUIRE(answers.size() == 1);
     CHECK(answers[0].Spell == 1044);
 }
+
+TEST_CASE("BotRootBreak: a deadly dispel takes the global cooldown before the cast that frees a prisoner", "[BotRootBreak]")
+{
+    using BotRootBreak::DispelFirst;
+    // Nothing strikes the prisoner, or late enough that it walks out after the dispel.
+    CHECK(DispelFirst(1500, false, 800));
+    CHECK(DispelFirst(1500, true, -1));
+    CHECK(DispelFirst(1500, true, 3500));
+    // It would still stand in the strike.
+    CHECK_FALSE(DispelFirst(1500, true, 3400));
+}

@@ -759,6 +759,11 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
             NoteWalkSkip(i, "gcd", yd);
             continue;
         }
+        if (info->StartRecoveryTime && sBotRotationMgr->DeadlyDispelWaits(me))
+        {
+            NoteWalkSkip(i, "dispel_first", yd);
+            continue;
+        }
         if (speedCast && !urgent && BotBoonOrders::KeepsSpeed(me, std::max(info->RecoveryTime, info->CategoryRecoveryTime)))
         {
             NoteWalkSkip(i, "kept_for_way_on", yd);

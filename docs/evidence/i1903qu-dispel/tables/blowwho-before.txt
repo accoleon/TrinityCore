@@ -1,0 +1,47 @@
+pu.sqlite 3 0.75 cast loss 62 82326 cast_ms 1293 land 2236 short 31 heals 32 hp 84 ON BEARER ('dps',) failed
+qa.sqlite 12 0.34 tank_first loss 172 85673 cast_ms 0 land 4648 short 0 heals 31 hp 82 other ('tank',) fired
+qa.sqlite 6 0.86 tank_first loss 187 2061 cast_ms 1083 land 4060 short 0 heals 12 hp 75 other ('tank',) failed
+qa.sqlite 6 0.97 tank_first loss 156 33076 cast_ms 0 land 2953 short 0 heals 26 hp 68 other ('tank',) failed
+qa.sqlite 5 0.88 tank_first loss 249 2050 cast_ms 0 land 3063 short 0 heals 50 hp 58 other ('tank',) failed
+qa.sqlite 2 0.69 tank_first loss 63 1262763 cast_ms 1101 land 3911 short 0 heals 20 hp 74 other ('tank',) failed
+qa.sqlite 2 0.91 cast loss 235 2061 cast_ms 1227 land 2080 short 4 heals 12 hp 85 ON BEARER ('dps',) failed
+qf.sqlite 4 1.15 cast loss 188 82326 cast_ms 1293 land 1859 short 22 heals 26 hp 66 ON BEARER ('healer',) failed
+qf.sqlite 2 1.02 cast loss 204 82326 cast_ms 1293 land 1937 short 5 heals 27 hp 95 ON BEARER ('dps',) failed
+qf.sqlite 4 1.0 cast loss 185 82326 cast_ms 1280 land 1985 short 15 heals 28 hp 97 ON BEARER ('dps',) failed
+qf.sqlite 7 0.49 cast loss 192 82326 cast_ms 1280 land 1436 short 18 heals 27 hp 66 ON BEARER ('dps',) failed
+qf.sqlite 7 1.78 cast loss 192 85673 cast_ms 0 land 1376 short 10 heals 20 hp 61 other ('dps',) failed
+qf.sqlite 2 0.68 cast loss 202 19750 cast_ms 0 land 378 short 10 heals 17 hp 54 ON BEARER ('dps',) failed
+qf.sqlite 2 0.35 cast loss 182 85673 cast_ms 0 land 1087 short 21 heals 22 hp 36 other ('dps',) failed
+qf.sqlite 6 0.78 cast loss 65 19750 cast_ms 0 land 1119 short 12 heals 18 hp 30 ON BEARER ('dps',) failed
+qf.sqlite 6 0.92 cast loss 145 85673 cast_ms 0 land 598 short 7 heals 30 hp 40 ON BEARER ('healer',) failed
+qf.sqlite 6 1.06 cast loss 220 82326 cast_ms 1295 land 1851 short 11 heals 30 hp 94 ON BEARER ('healer',) failed
+qi.sqlite 1 1.07 cast loss 108 2061 cast_ms 1147 land 1567 short 9 heals 11 hp 94 ON BEARER ('dps',) failed
+qi.sqlite 2 1.36 cast loss 197 1262763 cast_ms 1257 land 1202 short 21 heals 23 hp 47 ON BEARER ('healer',) failed
+qi.sqlite 2 2.0 cast loss 197 1262763 cast_ms 1257 land 1568 short 12 heals 20 hp 55 other ('dps',) failed
+qi.sqlite 2 1.25 cast loss 155 1262763 cast_ms 1131 land 1575 short 17 heals 23 hp 80 ON BEARER ('healer',) failed
+qi.sqlite 2 0.03 cast loss 162 2061 cast_ms 1101 land 2129 short 10 heals 16 hp 100 ON BEARER ('dps',) fired
+qi.sqlite 2 0.76 cast loss 141 1262763 cast_ms 1131 land 1911 short 15 heals 16 hp 83 other ('dps',) failed
+qi.sqlite 3 1.17 cast loss 176 1262763 cast_ms 1131 land 1768 short 18 heals 19 hp 83 ON BEARER ('dps',) failed
+qi.sqlite 1 0.14 cast loss 162 1262763 cast_ms 920 land 1228 short 12 heals 30 hp 61 ON BEARER ('healer',) failed
+qi.sqlite 1 1.35 cast loss 162 1262763 cast_ms 920 land 1122 short 10 heals 31 hp 59 ON BEARER ('healer',) failed
+qi.sqlite 3 0.56 cast loss 253 1262763 cast_ms 1224 land 1342 short 13 heals 21 hp 62 other ('healer',) failed
+qi.sqlite 8 0.85 cast loss 155 82326 cast_ms 1007 land 2105 short 9 heals 29 hp 87 ON BEARER ('dps',) failed
+qi.sqlite 11 0.29 tank_first loss 179 85673 cast_ms 0 land 1681 short 0 heals 34 hp 78 other ('tank',) failed
+qi.sqlite 7 0.21 cast loss 138 77472 cast_ms 1426 land 1700 short 11 heals 12 hp 76 ON BEARER ('dps',) failed
+qi.sqlite 11 1.0 cast loss 231 19750 cast_ms 0 land 987 short 12 heals 17 hp 60 ON BEARER ('dps',) failed
+qi.sqlite 12 0.61 cast loss 92 85673 cast_ms 0 land 1092 short 16 heals 21 hp 78 ON BEARER ('dps',) failed
+qi.sqlite 8 0.72 cast loss 172 82326 cast_ms 1293 land 2242 short 21 heals 27 hp 81 ON BEARER ('dps',) fired
+qi.sqlite 11 0.89 cast loss 181 82326 cast_ms 1023 land 2028 short 19 heals 29 hp 88 ON BEARER ('dps',) failed
+qi.sqlite 11 1.92 cast loss 181 82326 cast_ms 1036 land 2003 short 3 heals 30 hp 97 other ('dps',) failed
+qi.sqlite 10 0.03 tank_first loss 132 82326 cast_ms 1309 land 1947 short 0 heals 28 hp 62 other ('tank',) fired
+qi.sqlite 10 0.88 cast loss 203 85673 cast_ms 0 land 1088 short 12 heals 28 hp 67 ON BEARER ('healer',) failed
+qi.sqlite 4 1.01 cast loss 229 2050 cast_ms 0 land 925 short 25 heals 42 hp 48 ON BEARER ('dps',) failed
+qi.sqlite 10 0.91 cast loss 186 82326 cast_ms 1326 land 2016 short 9 heals 30 hp 97 ON BEARER ('healer',) fired
+15 cast on the bearer dps failed
+8 cast on the bearer healer failed
+5 tank_first on another tank failed
+5 cast on another dps failed
+2 tank_first on another tank fired
+2 cast on the bearer dps fired
+1 cast on another healer failed
+1 cast on the bearer healer fired

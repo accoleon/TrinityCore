@@ -1,0 +1,628 @@
+qu 23320902 i1 204.1 s Cryo Surge on Flarideisaua stood 7.0 s, dispel; loss 23%; healer  9 yd, cloud healer/bearer out/out
+      order 6.27-7.02 Naevlonaua Purify landed  try 0
+         -0.50 cast override  2061 -> 
+          0.79 blow_heal cast  2061 -> Flarideisaua
+          1.96 blow_heal cast  2061 -> Flarideisaua
+          3.12 blow_heal cast  2061 -> Flarideisaua
+          5.73 blow_heal cast  2050 -> Flarideisaua
+qu 23320902 i1 211.7 s Cryo Surge on Drabithaua stood 8.3 s, dispel; loss 34%; healer  6 yd, cloud healer/bearer out/out
+      order 7.44-8.26 Naevlonaua Purify landed  try 0
+          0.73 blow_heal cast  33076 -> Drabithaua
+          2.17 blow_heal cast  1262763 -> Drabithaua
+          4.59 blow_heal cast  1262763 -> Drabithaua
+          5.87 posture ranged   -> Frostfang
+qu 23320902 i1 221.5 s Cryo Surge on Flarideisaua stood 10.0 s, expire; loss 0%; healer  10 yd, cloud healer/bearer out/out
+          0.69 cast not_cast guard_plan 586 -> 
+          2.95 blow_heal cast  1262763 -> Flarideisaua
+          4.19 blow_heal cast  1262763 -> Flarideisaua
+          6.06 posture ranged   -> Frostfang
+          7.94 blow_heal cast  33076 -> Flarideisaua
+qu 23320902 i1 225.8 s Cryo Surge on Drabithaua stood 2.4 s, dispel; loss 187%; healer  4 yd, cloud healer/bearer out/out
+      order 2.21-2.42 Naevlonaua Purify landed  try 0
+qu 23320902 i1 232.9 s Cryo Surge on Naevlonaua (healer) stood 4.3 s, dispel; loss 120%; healer  0 yd, cloud healer/bearer out/out
+      order 3.38-4.33 Naevlonaua Purify landed  try 0
+          0.01 cast not_cast guard_plan 586 -> 
+          0.01 cast not_cast guard_plan 19236 -> 
+          0.21 cast moving_cast  586 -> 
+          0.37 cast moving_cast  132157 -> 
+          1.82 blow_heal cast  33076 -> Naevlonaua
+          3.08 cast override  2061 -> 
+qu 23320902 i1 242.9 s Cryo Surge on Drabithaua stood 2.7 s, dispel; loss 134%; healer  9 yd, cloud healer/bearer out/out
+      order 2.46-2.69 Naevlonaua Purify landed  try 0
+qu 23320902 i1 247.0 s Cryo Surge on Flarideisaua stood 10.0 s, expire; loss 0%; healer  12 yd, cloud healer/bearer out/out
+          0.10 cast override  2061 -> 
+          0.62 posture ranged   -> Frostfang
+          2.45 blow_heal cast  2061 -> Flarideisaua
+          4.45 blow_heal cast  2061 -> Flarideisaua
+          5.63 blow_heal cast  33076 -> Flarideisaua
+          8.48 blow_heal cast  2050 -> Flarideisaua
+          9.51 cast not_cast guard_plan 586 -> 
+qu 23320902 i1 542.2 s Glacial Torment on Naevlonaua (healer) stood 8.9 s, dispel; loss 97%; healer  0 yd, cloud healer/bearer out/out
+      order 8.10-8.90 Naevlonaua Purify landed  try 0
+         -0.55 cast not_cast burst_plan 88625 -> 
+          0.05 cast not_cast guard_plan 586 -> 
+          0.05 cast moving_cast  527 -> 
+          0.25 cast moving_cast  586 -> 
+          1.47 blow_heal cast  1262763 -> Naevlonaua
+          2.00 posture ranged   -> Sentinel of Winter
+          2.01 posture arena_sample   -> 
+          2.61 blow_heal cast  1262763 -> Naevlonaua
+          6.34 blow_heal cast  2050 -> Naevlonaua
+          7.02 posture arena_sample   -> 
+          7.62 cast face_hold  14914 -> Sentinel of Winter
+          8.90 cast face_hold_end  14914 -> 
+qu 23320902 i1 605.3 s Glacial Torment on Naevlonaua (healer) stood 8.9 s, dispel; loss 121%; healer  0 yd, cloud healer/bearer out/out
+      order 8.74-8.86 Naevlonaua Purify landed  try 0
+         -0.45 posture arena_sample   -> 
+          1.71 posture ranged   -> Fractured Shivercore
+          1.82 blow_heal cast  2050 -> Naevlonaua
+          3.02 blow_heal cast  1262763 -> Naevlonaua
+          4.20 cast override  2061 -> 
+          4.56 posture arena_sample   -> 
+          5.25 cast moving_cast  33076 -> 
+          6.62 blow_heal cast  2061 -> Naevlonaua
+qu 23320902 i1 668.4 s Glacial Torment on Naevlonaua (healer) stood 9.2 s, dispel; loss 100%; healer  0 yd, cloud healer/bearer out/out
+      order 8.64-9.24 Naevlonaua Purify landed  try 0
+         -1.09 posture arena_sample   -> 
+         -1.08 cast face_hold_end  585 -> 
+         -1.08 cast face_hold  585 -> Sentinel of Winter
+         -0.95 cast face_hold_end  585 -> 
+          1.95 blow_heal cast  1262763 -> Naevlonaua
+          3.37 blow_heal cast  33076 -> Naevlonaua
+          3.51 posture ranged   -> Sentinel of Winter
+          3.92 posture arena_sample   -> 
+          4.57 blow_heal cast  2050 -> Naevlonaua
+          5.66 cast not_cast burst_plan 88625 -> 
+          6.26 blow_heal cast  1262763 -> Naevlonaua
+          7.23 cast face_hold  14914 -> Sentinel of Winter
+          8.29 cast face_hold_end  14914 -> 
+          8.29 blow_heal cast  2061 -> Naevlonaua
+          8.92 posture arena_sample   -> 
+qu 23320902 i1 731.5 s Glacial Torment on Naevlonaua (healer) stood 8.6 s, dispel; loss 117%; healer  0 yd, cloud healer/bearer out/out
+      order 8.20-8.61 Naevlonaua Purify landed  try 0
+          0.86 posture arena_sample   -> 
+          1.50 posture ranged   -> Sentinel of Winter
+          1.60 blow_heal cast  2050 -> Naevlonaua
+          3.01 blow_heal cast  1262763 -> Naevlonaua
+          5.87 posture arena_sample   -> 
+          6.06 cast moving_cast  88625 -> 
+          7.00 posture boss_stand_sample   -> 
+          7.46 blow_heal cast  2061 -> Naevlonaua
+qu 23320902 i2 177.5 s Cryo Surge on Zelgeikaub stood 3.6 s, dispel; loss 126%; healer  15 yd, cloud healer/bearer out/out
+      order 3.11-3.61 Naevlonaub Purify landed  try 0
+qu 23320902 i2 193.2 s Cryo Surge on Drabithaub stood 5.5 s, dispel; loss 106%; healer  8 yd, cloud healer/bearer out/out
+      order 5.12-5.48 Naevlonaub Purify landed  try 0
+         -0.29 cast override  2061 -> 
+          0.14 blow_heal cast  1262763 -> Drabithaub
+          4.04 blow_heal cast  2050 -> Drabithaub
+          4.51 posture ranged   -> Avatar of Determination
+qu 23320902 i2 214.6 s Cryo Surge on Naevlonaub (healer) stood 4.3 s, dispel; loss 159%; healer  0 yd, cloud healer/bearer out/out
+      order 3.90-4.25 Naevlonaub Purify landed  try 0
+qu 23320902 i2 219.4 s Cryo Surge on Drabithaub stood 8.4 s, dispel; loss 64%; healer  13 yd, cloud healer/bearer out/out
+      order 7.51-8.36 Naevlonaub Purify landed  try 0
+         -0.53 posture healer_spot out_of_range  -> 
+         -0.53 posture ranged   -> Avatar of Determination
+         -0.33 cast not_cast gcd 121536 -> 
+          0.92 posture stand_walk_end   -> Avatar of Determination
+          1.07 blow_heal cast  1262763 -> Drabithaub
+          1.47 blow_heal cast  1262763 -> Drabithaub
+          2.69 cast override  2061 -> 
+          5.00 blow_heal cast  1262763 -> Drabithaub
+          6.07 cast not_cast guard_plan 586 -> 
+          7.28 blow_heal cast  2061 -> Drabithaub
+qu 23320902 i2 229.9 s Cryo Surge on Flarideisaub stood 4.0 s, death DIED; loss 0%; healer  0 yd, cloud healer/bearer out/out
+         -1.00 posture ranged   -> Avatar of Determination
+          2.02 cast moving_cast  33076 -> 
+          3.29 cast override  2061 -> 
+qu 23320902 i2 234.4 s Cryo Surge on Zelgeikaub stood 2.9 s, dispel DIED; loss 190%; healer  1 yd, cloud healer/bearer out/out
+      order 1.44-2.85 Naevlonaub Purify landed  try 0
+qu 23320902 i2 250.2 s Cryo Surge on Naevlonaub (healer) stood 3.6 s, death; loss 0%; healer  0 yd, cloud healer/bearer out/out
+          0.58 cast override  2061 -> 
+          2.21 cast override  2061 -> 
+qu 23320902 i2 343.4 s Cryo Surge on Zelgeikaub stood 4.0 s, death DIED; loss 0%; healer  5 yd, cloud healer/bearer out/out
+qu 23320902 i2 754.0 s Glacial Torment on Naevlonaub (healer) stood 8.1 s, dispel; loss 102%; healer  0 yd, cloud healer/bearer out/out
+      order 8.05-8.10 Naevlonaub Purify landed  try 0
+          0.03 cast not_cast guard_plan 586 -> 
+          0.03 cast moving_cast  527 -> 
+          1.24 blow_heal cast  2050 -> Naevlonaub
+          1.99 posture ranged   -> Sentinel of Winter
+          2.00 posture arena_sample   -> 
+          2.46 blow_heal cast  1262763 -> Zelgeikaub
+          3.66 blow_heal cast  1262763 -> Zelgeikaub
+          4.70 blow_heal cast  33076 -> Naevlonaub
+          5.86 cast moving_cast  33076 -> 
+          7.00 posture arena_sample   -> 
+          7.06 blow_heal cast  2061 -> Naevlonaub
+qu 23320902 i2 817.1 s Glacial Torment on Drabithaub stood 8.8 s, dispel; loss 134%; healer  16 yd, cloud healer/bearer out/out
+      order 8.43-8.81 Naevlonaub Purify landed  try 0
+         -1.02 cast face_hold_end  14914 -> 
+         -0.82 cast not_cast gcd 121536 -> 
+         -0.46 posture arena_sample   -> 
+          2.37 posture ranged   -> Sentinel of Winter
+          3.81 blow_heal cast  2050 -> Drabithaub
+          4.54 posture arena_sample   -> 
+          5.87 cast not_cast burst_plan 88625 -> 
+          6.28 blow_heal cast  1262763 -> Drabithaub
+qu 23320902 i2 880.2 s Glacial Torment on Drabithaub stood 9.6 s, dispel; loss 114%; healer  7 yd, cloud healer/bearer out/out
+      order 8.71-9.61 Naevlonaub Purify landed  try 0
+         -1.16 cast face_hold  585 -> Sentinel of Winter
+         -0.80 cast face_hold_end  585 -> 
+         -0.80 cast face_hold  585 -> Sentinel of Winter
+         -0.79 cast face_hold_end  585 -> 
+          0.33 posture arena_sample   -> 
+          1.50 posture ranged   -> Sentinel of Winter
+          2.03 blow_heal cast  2050 -> Naevlonaub
+          4.53 blow_heal cast  1262763 -> Drabithaub
+          5.33 posture arena_sample   -> 
+          5.48 cast not_cast hazard_escape 14914 -> 
+          5.68 cast moving_cast  33076 -> 
+          6.75 blow_heal cast  1262763 -> Drabithaub
+          7.71 blow_heal cast  2061 -> Naevlonaub
+          8.66 blow_heal cast  2061 -> Naevlonaub
+qu 23320902 i2 943.3 s Glacial Torment on Naevlonaub (healer) stood 8.7 s, dispel; loss 120%; healer  0 yd, cloud healer/bearer out/out
+      order 8.09-8.73 Naevlonaub Purify landed  try 0
+         -1.39 posture arena_sample   -> 
+          0.00 cast not_cast guard_plan 586 -> 
+          0.00 cast moving_cast  527 -> 
+          0.41 cast moving_cast  47788 -> 
+          1.41 blow_heal cast  2061 -> Naevlonaub
+          1.50 posture ranged   -> Sentinel of Winter
+          3.62 posture arena_sample   -> 
+          5.06 cast not_cast hazard_escape 2061 (-> 1262763) -> 
+          6.07 cast moving_cast  1262763 -> 
+          6.07 cast override  2061 -> 
+          8.62 posture arena_sample   -> 
+qu 23320902 i3 185.2 s Cryo Surge on Flarideisauc stood 7.3 s, dispel; loss 57%; healer  31 yd, cloud healer/bearer out/out
+      order 7.05-7.28 Naevlonauc Purify landed  try 0
+         -1.00 posture ranged   -> Glacial Revenant
+          0.52 posture healer_spot out_of_range  -> 
+          3.33 cast moving_cast  200183 -> 
+          3.45 posture stand_walk_end   -> Glacial Revenant
+          4.75 blow_heal cast  33076 -> Flarideisauc
+          6.02 cast override  2061 -> 
+qu 23320902 i3 196.0 s Cryo Surge on Zelgeikauc stood 5.1 s, dispel; loss 102%; healer  5 yd, cloud healer/bearer out/out
+      order 4.50-5.14 Naevlonauc Purify landed  try 0
+          0.36 blow_heal cast  1262763 -> Zelgeikauc
+          4.03 blow_heal cast  2061 -> Zelgeikauc
+qu 23320902 i3 202.8 s Cryo Surge on Drabithauc stood 10.0 s, expire; loss 63%; healer  5 yd, cloud healer/bearer out/out
+      order 6.33-8.47 Naevlonauc Purify expired deadline try 0
+          0.36 cast not_cast guard_plan 586 -> 
+          3.41 blow_heal cast  2050 -> Drabithauc
+          4.44 cast not_cast guard_plan 586 -> 
+          4.67 cast override  2061 -> 
+          5.80 cast override  2061 -> 
+qu 23320902 i3 223.8 s Cryo Surge on Zelgeikauc stood 10.0 s, expire; loss 0%; healer  6 yd, cloud healer/bearer out/out
+         -1.14 cast override  2061 -> 
+          0.03 cast override  2061 -> 
+          2.60 blow_heal cast  33076 -> Naevlonauc
+          5.22 blow_heal cast  2061 -> Zelgeikauc
+          6.17 posture ranged   -> Glacial Revenant
+          7.53 blow_heal cast  1262763 -> Zelgeikauc
+qu 23320902 i3 225.3 s Cryo Surge on Naevlonauc (healer) stood 2.3 s, dispel; loss 210%; healer  0 yd, cloud healer/bearer out/out
+      order 1.55-2.33 Naevlonauc Purify landed  try 0
+qu 23320902 i3 244.3 s Cryo Surge on Drabithauc stood 10.0 s, expire; loss 0%; healer  10 yd, cloud healer/bearer out/out
+         -0.26 cast override  2061 -> 
+          1.07 blow_heal cast  1262763 -> Drabithauc
+          2.21 blow_heal cast  1262763 -> Zelgeikauc
+          4.76 blow_heal cast  2061 -> Drabithauc
+          5.64 posture ranged   -> Glacial Revenant
+          5.89 blow_heal cast  2061 -> Drabithauc
+          7.04 cast not_cast guard_plan 586 -> 
+          8.07 cast not_cast guard_plan 586 -> 
+          8.31 cast moving_cast  33076 -> 
+          9.59 cast override  2061 -> 
+qu 23320902 i3 267.7 s Cryo Surge on Naevlonauc (healer) stood 4.7 s, death; loss 0%; healer  0 yd, cloud healer/bearer out/out
+qu 23320902 i3 501.1 s Cryo Surge on Zelgeikauc stood 7.2 s, dispel; loss 57%; healer  12 yd, cloud healer/bearer out/out
+      order 7.03-7.19 Naevlonauc Purify landed  try 0
+          0.42 blow_heal cast  2050 -> Zelgeikauc
+          3.72 posture healer_spot lost_sight  -> 
+          3.83 posture stand_walk_end   -> Glacial Revenant
+          4.11 blow_heal cast  1262763 -> Zelgeikauc
+          5.67 posture ranged   -> Glacial Revenant
+          6.05 blow_heal cast  1262763 -> Zelgeikauc
+qu 23320902 i3 872.4 s Glacial Torment on Drabithauc stood 8.9 s, dispel; loss 135%; healer  10 yd, cloud healer/bearer out/out
+      order 8.16-8.86 Naevlonauc Purify landed  try 0
+         -0.05 cast not_cast burst_plan 88625 -> 
+          1.63 cast override  2061 -> 
+          2.00 posture arena_sample   -> 
+          2.00 posture ranged   -> Sentinel of Winter
+          2.77 cast override  2061 -> 
+          3.92 cast face_hold  585 -> Sentinel of Winter
+          5.07 cast face_hold_end  585 -> 
+          5.07 blow_heal cast  33076 -> Drabithauc
+          5.27 cast not_cast guard_plan 586 -> 
+          6.38 blow_heal cast  1262763 -> Drabithauc
+          7.00 posture arena_sample   -> 
+          7.56 cast face_hold  14914 -> Sentinel of Winter
+          8.86 cast face_hold_end  14914 -> 
+qu 23320902 i3 935.5 s Glacial Torment on Drabithauc stood 8.7 s, dispel; loss 128%; healer  2 yd, cloud healer/bearer out/out
+      order 8.33-8.71 Naevlonauc Purify landed  try 0
+         -1.14 cast moving_cast  33076 -> 
+         -0.81 posture arena_sample   -> 
+          0.77 posture stand_walk_end   -> Sentinel of Winter
+          1.50 posture ranged   -> Sentinel of Winter
+          1.68 blow_heal cast  1262763 -> Naevlonauc
+          2.80 blow_heal cast  2050 -> Drabithauc
+          4.20 posture arena_sample   -> 
+          4.21 blow_heal cast  33076 -> Naevlonauc
+          6.29 blow_heal cast  2050 -> Naevlonauc
+          7.57 cast override  2061 -> 
+qu 23320902 i3 998.7 s Glacial Torment on Zelgeikauc stood 11.6 s, dispel; loss 104%; healer  7 yd, cloud healer/bearer out/out
+      order 10.30-11.56 Naevlonauc Purify landed  try 0
+         -0.67 cast face_hold_end  585 -> 
+         -0.67 cast not_cast burst_plan 88625 -> 
+         -0.67 cast face_hold  585 -> Sentinel of Winter
+         -0.67 cast face_hold_end  585 -> 
+          1.15 posture arena_sample   -> 
+          1.49 posture ranged   -> Sentinel of Winter
+          2.15 blow_heal cast  33076 -> Naevlonauc
+          3.57 blow_heal cast  2050 -> Naevlonauc
+          4.98 blow_heal cast  1262763 -> Naevlonauc
+          6.14 cast moving_cast  88625 -> 
+          6.16 posture arena_sample   -> 
+          6.47 posture boss_stand_sample   -> 
+          7.57 blow_heal cast  2061 -> Zelgeikauc
+          8.74 blow_heal cast  33076 -> Naevlonauc
+         10.15 blow_heal cast  2050 -> Zelgeikauc
+         11.17 posture arena_sample   -> 
+         11.50 posture ranged   -> Sentinel of Winter
+qu 23320902 i3 1061.8 s Glacial Torment on Zelgeikauc stood 9.0 s, dispel; loss 139%; healer  8 yd, cloud healer/bearer out/out
+      order 8.95-9.01 Naevlonauc Purify landed  try 0
+         -1.21 cast not_cast gcd 121536 -> 
+         -0.77 posture arena_sample   -> 
+          0.03 cast not_cast guard_plan 586 -> 
+          1.48 posture ranged   -> Sentinel of Winter
+          2.28 blow_heal cast  2050 -> Naevlonauc
+          3.94 cast override  2061 -> 
+          4.23 posture arena_sample   -> 
+          5.17 cast moving_cast  33076 -> 
+          6.59 blow_heal cast  33076 -> Naevlonauc
+          7.80 cast face_hold  14914 -> Sentinel of Winter
+          9.01 cast face_hold_end  14914 -> 
+qu 23320902 i4 186.4 s Cryo Surge on Naevlonaud (healer) stood 6.8 s, dispel; loss 98%; healer  0 yd, cloud healer/bearer out/out
+      order 5.87-6.81 Naevlonaud Purify landed  try 0
+         -0.14 posture ranged   -> Glacial Revenant
+          0.33 cast not_cast hazard_escape 2061 (-> 1262763) -> 
+          0.74 blow_heal cast  1262763 -> Naevlonaud
+          3.17 blow_heal cast  2050 -> Naevlonaud
+          4.38 cast moving_cast  33076 -> 
+          5.58 blow_heal cast  33076 -> Naevlonaud
+qu 23320902 i4 207.3 s Cryo Surge on Zelgeikaud stood 7.0 s, death DIED; loss 0%; healer  5 yd, cloud healer/bearer out/out
+          1.22 blow_heal cast  2061 -> Zelgeikaud
+          1.42 cast moving_cast  132157 -> 
+          2.70 cast moving_cast  132157 -> 
+          2.90 cast moving_cast  586 -> 
+          5.41 posture ranged   -> Glacial Revenant
+          6.82 blow_heal cast  1262763 -> Zelgeikaud
+qu 23320902 i4 208.7 s Cryo Surge on Naevlonaud (healer) stood 4.0 s, dispel DIED; loss 135%; healer  0 yd, cloud healer/bearer out/out
+      order 4.02-4.04 Naevlonaud Purify landed  try 0
+         -0.14 blow_heal cast  2061 -> Zelgeikaud
+          0.06 cast moving_cast  132157 -> 
+          1.34 cast moving_cast  132157 -> 
+          1.54 cast moving_cast  586 -> 
+qu 23320902 i4 228.4 s Cryo Surge on Drabithaud stood 9.0 s, death DIED; loss 0%; healer dead since 16 s 6 yd, cloud healer/bearer out/out
+         -1.07 cast override  2061 -> 
+qu 23320902 i4 229.6 s Cryo Surge on Flarideisaud stood 2.9 s, death DIED; loss 0%; healer dead since 17 s 3 yd, cloud healer/bearer out/out
+qu 23320902 i4 323.1 s Cryo Surge on Flarideisaud stood 7.5 s, expire; loss 70%; healer  9 yd, cloud healer/bearer out/out
+      order 0.13-2.27 Naevlonaud Purify expired deadline try 0
+         -1.20 posture healer_spot out_of_range  -> 
+         -1.18 cast moving_cast  33076 -> 
+          0.10 blow_heal cast  2050 -> Flarideisaud
+          0.24 posture ranged   -> Frigid Mauler
+          2.49 cast moving_cast  47788 -> 
+          2.68 posture stand_walk_end   -> Frigid Mauler
+          3.10 cast not_cast guard_plan 586 -> 
+          3.54 cast override  2061 -> 
+          6.09 cast moving_cast  2050 -> 
+          7.35 cast override  2061 -> 
+qu 23320902 i4 345.8 s Cryo Surge on Naevlonaud (healer) stood 5.7 s, dispel; loss 95%; healer  0 yd, cloud healer/bearer out/out
+      order 5.62-5.67 Naevlonaud Purify landed  try 0
+         -0.69 posture ranged   -> Frostfang
+          0.04 cast not_cast guard_plan 19236 -> 
+          1.86 blow_heal cast  33076 -> Naevlonaud
+          3.23 blow_heal cast  1262763 -> Naevlonaud
+          3.65 cast not_cast hazard_escape 2061 (-> 1262763) -> 
+          4.26 blow_heal cast  1262763 -> Naevlonaud
+          4.46 blow_heal cast  1262763 -> Naevlonaud
+          4.66 cast override  2061 -> 
+          4.86 cast override  2061 -> 
+          5.06 cast override  2061 -> 
+          5.26 cast override  2061 -> 
+          5.46 cast override  2061 -> 
+qu 23320902 i4 363.9 s Cryo Surge on Zelgeikaud stood 10.0 s, expire; loss 0%; healer  18 yd, cloud healer/bearer out/out
+          2.21 blow_heal cast  2050 -> Zelgeikaud
+          3.44 cast override  2061 -> 
+          4.55 blow_heal cast  1262763 -> Flarideisaud
+          4.91 posture ranged   -> Frostfang
+          5.75 blow_heal cast  2061 -> Flarideisaud
+          6.96 blow_heal cast  2061 -> Zelgeikaud
+          8.48 cast not_cast guard_plan 586 -> 
+qu 23320902 i4 367.6 s Cryo Surge on Flarideisaud stood 4.4 s, dispel; loss 139%; healer  18 yd, cloud healer/bearer out/out
+      order 3.66-4.35 Naevlonaud Purify landed  try 0
+         -0.28 cast override  2061 -> 
+          0.83 blow_heal cast  1262763 -> Flarideisaud
+          1.19 posture ranged   -> Frostfang
+          2.03 blow_heal cast  2061 -> Flarideisaud
+          3.24 blow_heal cast  2061 -> Zelgeikaud
+qu 23320902 i4 775.0 s Glacial Torment on Drabithaud stood 8.9 s, dispel; loss 148%; healer  9 yd, cloud healer/bearer out/out
+      order 8.20-8.86 Naevlonaud Purify landed  try 0
+          1.20 cast moving_cast  47788 -> 
+          1.43 cast moving_cast  2050 -> 
+          2.00 posture ranged   -> Sentinel of Winter
+          2.01 posture arena_sample   -> 
+          3.89 cast not_cast burst_plan 88625 -> 
+          3.89 cast face_hold  585 -> Sentinel of Winter
+          5.01 cast face_hold_end  585 -> 
+          5.01 blow_heal cast  1262763 -> Drabithaud
+          5.21 cast not_cast guard_plan 586 -> 
+          6.42 blow_heal cast  1262763 -> Drabithaud
+          7.01 posture arena_sample   -> 
+          7.57 cast face_hold  14914 -> Sentinel of Winter
+          8.86 cast face_hold_end  14914 -> 
+qu 23320902 i4 838.1 s Glacial Torment on Flarideisaud stood 10.0 s, dispel; loss 136%; healer  13 yd, cloud healer/bearer out/out
+      order 8.82-9.96 Naevlonaud Purify landed  try 0
+         -1.34 cast not_cast gcd 121536 -> 
+         -1.05 posture arena_sample   -> 
+          1.50 posture ranged   -> Sentinel of Winter
+          2.14 blow_heal cast  1262763 -> Flarideisaud
+          3.40 cast override  2061 -> 
+          3.95 posture arena_sample   -> 
+          4.53 blow_heal cast  2061 -> Flarideisaud
+          4.86 posture boss_stand_sample   -> 
+          6.07 blow_heal cast  2050 -> Drabithaud
+          8.74 blow_heal cast  1262763 -> Drabithaud
+          8.96 posture arena_sample   -> 
+qu 23320902 i4 901.2 s Glacial Torment on Naevlonaud (healer) stood 9.1 s, dispel; loss 98%; healer  0 yd, cloud healer/bearer out/out
+      order 8.52-9.14 Naevlonaud Purify landed  try 0
+         -0.95 cast face_hold_end  585 -> 
+         -0.95 cast face_hold  585 -> Sentinel of Winter
+         -0.94 cast face_hold_end  585 -> 
+          0.06 cast not_cast guard_plan 586 -> 
+          0.67 cast moving_cast  10060 -> 
+          1.50 posture ranged   -> Sentinel of Winter
+          1.89 blow_heal cast  1262763 -> Naevlonaud
+          3.24 posture arena_sample   -> 
+          4.06 blow_heal cast  2061 -> Naevlonaud
+          6.28 blow_heal cast  1262763 -> Naevlonaud
+          7.23 blow_heal cast  2061 -> Naevlonaud
+          8.18 blow_heal cast  2061 -> Naevlonaud
+          8.24 posture arena_sample   -> 
+          8.54 posture boss_stand_sample   -> 
+qu 23320902 i4 964.3 s Glacial Torment on Flarideisaud stood 8.5 s, dispel; loss 126%; healer  9 yd, cloud healer/bearer out/out
+      order 8.16-8.53 Naevlonaud Purify landed  try 0
+          0.19 posture arena_sample   -> 
+          0.28 cast moving_cast  586 -> 
+          0.48 cast moving_cast  47788 -> 
+          1.50 posture ranged   -> Sentinel of Winter
+          1.50 blow_heal cast  33076 -> Naevlonaud
+          2.91 blow_heal cast  2061 -> Naevlonaud
+          4.05 blow_heal cast  2061 -> Flarideisaud
+          5.19 posture arena_sample   -> 
+          6.00 cast moving_cast  2050 -> 
+          6.17 posture boss_stand_sample   -> 
+          7.27 cast face_hold  14914 -> Sentinel of Winter
+          8.53 cast face_hold_end  14914 -> 
+qu 23351536 i5 532.6 s Glacial Torment on Shaebraethue stood 9.6 s, dispel; loss 130%; healer  22 yd, cloud healer/bearer out/out
+      order 8.14-9.58 Vloshormaue Purify Spirit landed  try 0
+         -1.26 cast moving_cast  73685 -> 
+          0.06 cast moving_cast  77130 -> 
+          1.48 blow_heal cast  61295 -> Shaebraethue
+          1.80 posture arena_sample   -> 
+          2.37 posture ranged   -> Sentinel of Winter
+          2.88 blow_heal cast  77472 -> Shaebraethue
+          6.18 blow_heal cast  61295 -> Shaebraethue
+          6.81 posture arena_sample   -> 
+          8.12 blow_heal cast  77472 -> Shaebraethue
+qu 23351536 i5 658.8 s Glacial Torment on Lelflelfloue stood 8.3 s, dispel; loss 59%; healer  19 yd, cloud healer/bearer out/out
+      order 8.19-8.26 Vloshormaue Purify Spirit landed  try 0
+         -0.51 cast face_hold_end  51505 -> 
+         -0.51 cast face_hold  51505 -> Sentinel of Winter
+         -0.50 cast face_hold_end  51505 -> 
+          0.90 cast moving_cast  378081 -> 
+          1.10 cast not_cast gcd 8004 (-> 77472) -> 
+          1.28 cast moving_cast  77472 -> 
+          1.28 cast override  8004 -> 
+          1.49 cast not_cast gcd 5394 (-> 1267068) -> 
+          2.49 blow_heal cast  73685 -> Lelflelfloue
+          3.30 posture arena_sample   -> 
+          3.41 posture boss_stand_sample   -> 
+          3.51 posture ranged   -> Sentinel of Winter
+          3.68 cast override  5394 -> 
+          4.69 blow_heal cast  61295 -> Lelflelfloue
+          6.11 blow_heal cast  61295 -> Lelflelfloue
+qu 23351536 i6 348.6 s Cryo Surge on Shaebraethuf stood 10.0 s, expire; loss 0%; healer  7 yd, cloud healer/bearer IN/IN
+          0.39 blow_heal cast  73685 -> Shaebraethuf
+          1.82 blow_heal cast  61295 -> Shaebraethuf
+          3.22 blow_heal cast  61295 -> Vloshormauf
+          6.01 cast moving_cast  79206 -> 
+          6.21 cast moving_cast  77472 -> 
+          6.21 cast override  8004 -> 
+          9.00 blow_heal cast  61295 -> Shaebraethuf
+qu 23351536 i6 350.3 s Cryo Surge on Vloshormauf (healer) stood 5.9 s, dispel; loss 87%; healer  0 yd, cloud healer/bearer IN/IN
+      order 5.29-5.87 Vloshormauf Purify Spirit landed  try 0
+         -1.32 blow_heal cast  73685 -> Shaebraethuf
+          0.10 blow_heal cast  61295 -> Shaebraethuf
+          1.51 blow_heal cast  61295 -> Vloshormauf
+          4.30 cast moving_cast  79206 -> 
+          4.50 cast moving_cast  77472 -> 
+          4.50 cast override  8004 -> 
+qu 23351536 i6 369.5 s Cryo Surge on Lelflelflouf stood 3.0 s, death DIED; loss 0%; healer  29 yd, cloud healer/bearer IN/out
+          1.05 blow_heal cast  73685 -> Shaebraethuf
+          2.46 blow_heal cast  61295 -> Zorshosortuf
+qu 23351536 i6 410.7 s Cryo Surge on Zorshosortuf stood 4.5 s, death DIED; loss 0%; healer  274 yd, cloud healer/bearer out/out
+qu 23351536 i6 708.6 s Glacial Torment on Shaebraethuf stood 9.0 s, dispel; loss 128%; healer  1 yd, cloud healer/bearer out/out
+      order 8.07-9.02 Vloshormauf Purify Spirit landed  try 0
+          0.06 cast moving_cast  77130 -> 
+          0.38 posture arena_sample   -> 
+          1.48 blow_heal cast  73685 -> Shaebraethuf
+          1.68 cast moving_cast  108287 -> 
+          2.33 posture ranged   -> Sentinel of Winter
+          2.89 blow_heal cast  77472 -> Shaebraethuf
+          4.23 blow_heal cast  61295 -> Shaebraethuf
+          4.85 posture healer_spot reach_margin  -> 
+          5.39 posture arena_sample   -> 
+          6.12 blow_heal cast  61295 -> Shaebraethuf
+          6.48 posture stand_walk_end   -> Sentinel of Winter
+          7.63 cast override  8004 -> 
+qu 23351536 i7 532.6 s Glacial Torment on Shaebraethug stood 8.4 s, dispel; loss 129%; healer  6 yd, cloud healer/bearer out/out
+      order 8.08-8.37 Vloshormaug Purify Spirit landed  try 0
+          0.00 cast moving_cast  77130 -> 
+          1.41 blow_heal cast  61295 -> Lelflelfloug
+          2.34 posture ranged   -> Sentinel of Winter
+          2.81 blow_heal cast  73685 -> Shaebraethug
+          3.49 posture arena_sample   -> 
+          4.24 blow_heal cast  77472 -> Shaebraethug
+          5.58 cast moving_cast  5394 -> 
+          6.59 blow_heal cast  77472 -> Shaebraethug
+qu 23351536 i7 595.7 s Glacial Torment on Vloshormaug (healer) stood 2.5 s, dispel; loss 180%; healer  0 yd, cloud healer/bearer out/out
+      order 2.37-2.54 Vloshormaug Stoneform landed  try 0
+qu 23351536 i7 595.7 s Glacial Torment on Shaebraethug stood 2.3 s, dispel; loss 282%; healer  10 yd, cloud healer/bearer out/out
+      order 0.00-1.51 Vloshormaug Purify Spirit refused busy try 0
+      order 1.54-2.33 Vloshormaug Purify Spirit landed  try 1
+qu 23351536 i7 658.9 s Glacial Torment on Vloshormaug (healer) stood 9.1 s, dispel; loss 101%; healer  0 yd, cloud healer/bearer out/out
+      order 8.12-9.14 Vloshormaug Purify Spirit landed  try 0
+         -0.78 cast face_hold_end  51505 -> 
+         -0.77 cast face_hold  51505 -> Sentinel of Winter
+         -0.77 cast face_hold_end  51505 -> 
+          0.04 cast moving_cast  77130 -> 
+          1.28 posture arena_sample   -> 
+          1.46 blow_heal cast  61295 -> Vloshormaug
+          2.32 posture ranged   -> Sentinel of Winter
+          2.89 blow_heal cast  77472 -> Vloshormaug
+          6.18 blow_heal cast  73685 -> Vloshormaug
+          6.29 posture arena_sample   -> 
+          6.58 posture boss_stand_sample   -> 
+qu blood i8 425.4 s Cryo Surge on Zolveinauh stood 10.0 s, expire; loss 0%; healer  1 yd, cloud healer/bearer out/out
+         -1.22 cast moving_cast  4987 -> 
+          0.00 posture way_heal_stand   -> Zodrelauh
+          0.12 blow_heal cast  82326 -> Zolveinauh
+          1.63 posture way_heal_stand_end   -> Zodrelauh
+          2.80 cast moving_cast  85673 -> 
+          4.01 blow_heal cast  85673 -> Zolveinauh
+          5.19 cast moving_cast  19750 -> 
+qu blood i8 641.2 s Glacial Torment on Zouglorauh stood 6.3 s, dispel; loss 133%; healer  12 yd, cloud healer/bearer out/out
+      order 6.16-6.33 Zoaevauh Cleanse landed  try 0
+          0.08 posture arena_sample   -> 
+          1.50 posture melee   -> Sentinel of Winter
+          1.50 posture geometry   -> Sentinel of Winter
+          2.52 blow_heal cast  85673 -> Zouglorauh
+          4.92 blow_heal cast  82326 -> Zouglorauh
+          5.08 posture arena_sample   -> 
+          5.12 cast moving_cast  20473 -> 
+          5.96 posture behind_in_hazard   -> Sentinel of Winter
+qu blood i8 704.3 s Glacial Torment on Zolveinauh stood 8.0 s, dispel; loss 136%; healer  1 yd, cloud healer/bearer out/out
+      order 6.89-8.05 Zoaevauh Cleanse landed  try 0
+          1.49 posture melee   -> Sentinel of Winter
+          1.49 posture geometry   -> Sentinel of Winter
+          2.04 blow_heal cast  82326 -> Zolveinauh
+          2.59 posture arena_sample   -> 
+          3.25 blow_heal cast  82326 -> Zolveinauh
+          5.68 cast moving_cast  275773 -> 
+          6.01 posture behind_in_hazard   -> Sentinel of Winter
+          7.60 posture arena_sample   -> 
+qu blood i10 484.9 s Cryo Surge on Zothouauj stood 7.3 s, dispel; loss 42%; healer  7 yd, cloud healer/bearer out/out
+      order 6.35-7.31 Zoaevauj Cleanse landed  try 0
+          1.47 blow_heal cast  82326 -> Zothouauj
+qu blood i10 639.2 s Glacial Torment on Zothouauj stood 7.4 s, dispel; loss 169%; healer  35 yd, cloud healer/bearer out/out
+      order 6.94-7.43 Zoaevauj Cleanse landed  try 0
+         -1.49 cast moving_cast  415091 -> 
+          2.12 blow_heal cast  85673 -> Zothouauj
+          2.32 cast moving_cast  6940 -> 
+          3.29 cast not_cast out_of_range 275773 -> Sentinel of Winter
+          4.62 cast not_cast out_of_range 275773 -> Sentinel of Winter
+          4.62 cast moving_cast  20473 -> 
+          5.07 posture arena_sample   -> 
+          5.79 cast not_cast hazard_escape 19750 -> 
+          5.79 cast not_cast hazard_escape 20473 -> 
+          5.79 cast not_cast hazard_escape 85673 -> 
+          5.79 cast not_cast hazard_escape 275773 -> 
+          6.21 blow_heal cast  85673 -> Zothouauj
+qu 24953478 i11 272.3 s Cryo Surge on Neldrineimuk stood 4.1 s, dispel; loss 103%; healer  14 yd, cloud healer/bearer out/out
+      order 3.62-4.13 Treidothauk Cleanse landed  try 0
+          0.25 cast moving_cast  85673 -> 
+          1.48 cast not_cast burst_plan 432459 (-> 432472) -> 
+          1.48 cast moving_cast  20473 -> 
+          1.68 cast moving_cast  31884 -> 
+          2.71 cast override  432459 -> 
+          2.89 posture melee   -> Glacial Revenant
+          2.89 posture geometry   -> Glacial Revenant
+qu 24953478 i11 334.6 s Cryo Surge on Gardarmauk stood 2.5 s, dispel; loss 136%; healer  3 yd, cloud healer/bearer out/out
+      order 1.79-2.55 Treidothauk Cleanse landed  try 0
+qu 24953478 i11 457.0 s Glacial Torment on Moumeauk stood 7.8 s, dispel; loss 121%; healer  0 yd, cloud healer/bearer out/out
+      order 6.64-7.76 Treidothauk Cleanse landed  try 0
+          0.63 posture arena_sample   -> 
+          1.78 blow_heal cast  82326 -> Moumeauk
+          3.00 blow_heal cast  82326 -> Moumeauk
+          3.36 posture melee   -> Sentinel of Winter
+          3.36 posture geometry   -> Sentinel of Winter
+          4.63 blow_heal cast  85673 -> Moumeauk
+          5.64 posture arena_sample   -> 
+          6.13 cast moving_cast  1241413 -> 
+          6.13 cast override  275773 -> 
+          6.41 posture behind_in_hazard   -> Sentinel of Winter
+qu 24953478 i11 520.1 s Glacial Torment on Moumeauk stood 6.4 s, dispel; loss 139%; healer  1 yd, cloud healer/bearer out/out
+      order 6.17-6.37 Treidothauk Cleanse landed  try 0
+         -0.06 posture arena_sample   -> 
+          1.33 blow_heal cast  85673 -> Moumeauk
+          1.51 posture melee   -> Sentinel of Winter
+          1.51 posture geometry   -> Sentinel of Winter
+          2.55 blow_heal cast  19750 -> Moumeauk
+          3.77 blow_heal cast  82326 -> Moumeauk
+          4.95 posture arena_sample   -> 
+          5.15 cast moving_cast  275773 -> 
+          6.17 posture behind_in_hazard   -> Sentinel of Winter
+qu 24953478 i11 583.2 s Glacial Torment on Moumeauk stood 6.8 s, dispel; loss 120%; healer  0 yd, cloud healer/bearer out/out
+      order 6.63-6.79 Treidothauk Cleanse landed  try 0
+         -0.99 posture arena_sample   -> 
+          1.50 posture melee   -> Sentinel of Winter
+          1.50 posture geometry   -> Sentinel of Winter
+          1.81 blow_heal cast  82326 -> Moumeauk
+          4.01 posture arena_sample   -> 
+          4.39 blow_heal cast  85673 -> Moumeauk
+          5.57 cast moving_cast  20473 -> 
+          5.95 posture behind_in_hazard   -> Sentinel of Winter
+qu 24953478 i12 302.5 s Cryo Surge on Neldrineimul stood 2.2 s, dispel; loss 156%; healer  9 yd, cloud healer/bearer out/out
+      order 2.16-2.17 Treidothaul Cleanse landed  try 0
+qu 24953478 i12 551.3 s Glacial Torment on Treidothaul (healer) stood 7.5 s, dispel; loss 152%; healer  0 yd, cloud healer/bearer out/out
+      order 6.95-7.51 Treidothaul Cleanse landed  try 0
+         -0.04 posture arena_sample   -> 
+          1.80 posture melee   -> Sentinel of Winter
+          1.80 posture geometry   -> Sentinel of Winter
+          2.23 blow_heal cast  85673 -> Treidothaul
+          3.65 blow_heal cast  82326 -> Neldrineimul
+          4.96 posture arena_sample   -> 
+          5.04 blow_heal cast  85673 -> Treidothaul
+          6.01 posture behind_in_hazard   -> Sentinel of Winter
+          6.28 blow_heal cast  19750 -> Treidothaul
+qu 24953478 i12 614.4 s Glacial Torment on Moumeaul stood 7.5 s, dispel; loss 126%; healer  0 yd, cloud healer/bearer out/out
+      order 7.12-7.49 Treidothaul Cleanse landed  try 0
+          1.49 posture melee   -> Sentinel of Winter
+          1.49 posture geometry   -> Sentinel of Winter
+          2.49 blow_heal cast  82326 -> Moumeaul
+          2.54 posture arena_sample   -> 
+          5.07 blow_heal cast  85673 -> Moumeaul
+          6.00 posture behind_in_hazard   -> Sentinel of Winter
+          6.26 blow_heal cast  19750 -> Moumeaul
+qu 24953478 i12 677.5 s Glacial Torment on Moumeaul stood 7.6 s, dispel; loss 144%; healer  0 yd, cloud healer/bearer out/out
+      order 7.42-7.62 Treidothaul Cleanse landed  try 0
+          0.60 posture arena_sample   -> 
+          1.50 posture melee   -> Sentinel of Winter
+          1.50 posture geometry   -> Sentinel of Winter
+          2.62 blow_heal cast  85673 -> Moumeaul
+          3.84 blow_heal cast  19750 -> Moumeaul
+          5.04 blow_heal cast  85673 -> Moumeaul
+          5.61 posture arena_sample   -> 
+          6.03 posture behind_in_hazard   -> Sentinel of Winter
+          6.25 blow_heal cast  82326 -> Moumeaul
+{'auras': 324, 'dispel': 284, 'other': 20, 'over 2 s': 73, 'over 4 s': 59, 'expire': 9, 'death': 11}
+orders on auras over 2 s: {('expired', 'deadline'): 2, ('refused', 'busy'): 1}
+Cryo Surge                   death    n   11 median  3.99 p90  6.99 max   9.0 over 4 s 4
+Cryo Surge                   dispel   n  148 median  0.65 p90  4.13 max   8.4 over 4 s 16
+Cryo Surge                   expire   n    9 median  9.99 p90 10.00 max  10.0 over 4 s 9
+Cryo Surge                   other    n   20 median  0.10 p90  0.21 max   0.3 over 4 s 0
+Glacial Torment              dispel   n  125 median  0.60 p90  8.86 max  15.1 over 4 s 32
+Glacial Torment              expire   n    7 median 15.99 p90 16.10 max  16.1 over 4 s 7
+Glacial Torment              other    n   10 median  0.49 p90  6.54 max   6.5 over 4 s 1
+Razor Dive                   dispel   n   20 median  0.14 p90  0.83 max   1.0 over 4 s 0
+Razor Dive                   expire   n   28 median 10.00 p90 10.00 max  10.0 over 4 s 28
+Razor Dive                   other    n    5 median  1.05 p90  4.23 max   4.2 over 4 s 1

@@ -515,6 +515,14 @@ void BotAI::UpdateInstanceParty()
             StrikeFromHeldSpot(anchor, true);
     };
 
+    // The healer and a member that dies unless dispelled come to one side of an aura that bars targeting: the place such an aura's
+    // bearer keeps apart from the others waits until it is off.
+    if (UpdateDispelCrossing())
+    {
+        strikePassing();
+        return;
+    }
+
     if (mechanic(MoveOwner::Hazard, "UpdateCombatHazardAvoidance", UpdateCombatHazardAvoidance()))
     {
         if (_carriedActive && _carriedHasSpot && !_carriedMoving && !_hazardAvoidActive && !BotRecoveryOrders::Owns(me))
