@@ -1,0 +1,216 @@
+== na log-22980036
+   chain 16010 (18): first blows 14-34 s on 18 | decided 7 s 9/9 pulls, 18 of 18 creatures, parts 1, given/no_pace, death chance 0.37 kill 103 s | 36 s gathered alive 18 of 18
+   chain 16100 (12): first blows 91-113 s on 12 | decided 84 s 4/4 pulls, 12 of 12 creatures, parts 1, given/beside, death chance 0.35 kill 92 s | 115 s gathered alive 13 of 13
+   chain 16160 (17): first blows 674-693 s on 17 | decided 631 s 6/6 pulls, 17 of 17 creatures, parts 1, given/no_pace, death chance 0.48 kill 86 s | 698 s gathered alive 17 of 17
+   chain 16220 (23): first blows 773-832 s on 23 | decided 761 s 9/9 pulls, 23 of 23 creatures, parts 1, given/beside, death chance 0.38 kill 118 s | 836 s gathered alive 22 of 23
+   chain 16310 (8): first blows 926-1021 s on 8 | decided 925 s 4/4 pulls, 8 of 8 creatures, parts 1, given/no_pace, death chance 0.42 kill 93 s | 939 s stop alive None of None
+   chain 16360 (5): first blows 1339-1344 s on 5 | decided 1336 s 2/2 pulls, 5 of 5 creatures, parts 1, given/no_pace, death chance 0.19 kill 70 s | 1351 s gathered alive 6 of 6
+   chain 16380 (8): first blows 1416-1419 s on 8 | decided 1416 s 2/2 pulls, 8 of 8 creatures, parts 1, given/no_pace, death chance 0.38 kill 78 s | 1426 s gathered alive 10 of 10
+   passage 1 911 s means conceal offers conceal:ok
+   passage 2 1312 s means walk offers walk:ok hold:ok
+   passage 3 1392 s means conceal offers conceal:ok
+   passage 1 925 s result passed means conceal awake 0 14 s pull 
+   passage 2 1336 s result passed means walk awake 0 24 s pull 
+   passage 3 1416 s result passed means conceal awake 0 24 s pull 
+   damage 2538 M in 1691 fight s = 1.50 M a fight second
+== nb log-22980036
+   chain 16010 (18): first blows 14-37 s on 18 | decided 7 s 9/9 pulls, 18 of 18 creatures, parts 1, given/no_pace, death chance 0.37 kill 103 s | 44 s gathered alive 19 of 19
+   chain 16100 (12): first blows 97-115 s on 12 | decided 87 s 4/4 pulls, 12 of 12 creatures, parts 1, given/beside, death chance 0.37 kill 92 s | 125 s collapse_bound alive None of None; 125 s gathered alive 12 of 12
+   chain 16160 (17): first blows 561-581 s on 17 | decided 545 s 6/6 pulls, 17 of 17 creatures, parts 1, given/no_pace, death chance 0.44 kill 78 s | 587 s gathered alive 17 of 17
+   chain 16220 (23): first blows 670-724 s on 23 | decided 660 s 9/9 pulls, 23 of 23 creatures, parts 1, given/beside, death chance 0.31 kill 112 s | 726 s gathered alive 20 of 23
+   chain 16310 (8): first blows 827-879 s on 8 | decided 827 s 4/4 pulls, 8 of 8 creatures, parts 1, given/no_pace, death chance 0.29 kill 82 s | 884 s gathered alive 8 of 8
+   chain 16360 (5): first blows 1233-1237 s on 5 | decided 1229 s 2/2 pulls, 5 of 5 creatures, parts 1, given/no_pace, death chance 0.16 kill 68 s | 1245 s gathered alive 6 of 6
+   chain 16380 (8): first blows 1312-1315 s on 8 | decided 1312 s 2/2 pulls, 8 of 8 creatures, parts 1, given/no_pace, death chance 0.35 kill 78 s | 1320 s gathered alive 12 of 12
+   passage 1 809 s means conceal offers conceal:ok
+   passage 2 1205 s means walk offers walk:ok hold:ok
+   passage 3 1295 s means conceal offers conceal:ok
+   passage 1 825 s result passed means conceal awake 0 16 s pull 
+   passage 2 1229 s result passed means walk awake 0 24 s pull 
+   passage 3 1312 s result passed means conceal awake 0 17 s pull 
+   damage 2586 M in 1559 fight s = 1.66 M a fight second
+== nc log-22980036
+   chain 16010 (18): first blows 14-32 s on 18 | decided 7 s 9/9 pulls, 18 of 18 creatures, parts 1, given/no_pace, death chance 0.37 kill 103 s | 42 s collapse_bound alive None of None; 42 s gathered alive 18 of 18
+   chain 16100 (12): first blows 82-103 s on 12 | decided 76 s 4/4 pulls, 12 of 12 creatures, parts 1, given/beside, death chance 0.33 kill 94 s | 113 s collapse_bound alive None of None; 113 s gathered alive 13 of 13
+   chain 16160 (17): first blows 543-563 s on 17 | decided 527 s 6/6 pulls, 17 of 17 creatures, parts 1, given/no_pace, death chance 0.48 kill 87 s | 565 s gathered alive 17 of 17
+   chain 16220 (23): first blows 639-693 s on 23 | decided 631 s 9/9 pulls, 23 of 23 creatures, parts 1, given/beside, death chance 0.29 kill 108 s | 696 s gathered alive 19 of 23
+   chain 16310 (8): first blows 810-886 s on 8 | decided 876 s 3/3 pulls, 6 of 6 creatures, parts 1, given/no_pace, death chance 0.35 kill 96 s | 892 s gathered alive 6 of 6
+   chain 16360 (5): first blows 1264-1269 s on 5 | decided 1261 s 2/2 pulls, 5 of 5 creatures, parts 1, given/no_pace, death chance 0.15 kill 64 s | 1277 s gathered alive 6 of 6
+   chain 16380 (8): first blows 1342-1347 s on 8 | decided 1342 s 2/2 pulls, 8 of 8 creatures, parts 1, given/no_pace, death chance 0.37 kill 78 s | 1356 s collapse_bound alive None of None; 1356 s gathered alive 10 of 10
+   passage 1 776 s means conceal offers conceal:ok
+   passage 2 1237 s means walk offers walk:ok hold:nobody
+   passage 3 1326 s means conceal offers conceal:ok
+   passage 1 798 s result passed means conceal awake 0 21 s pull 
+   passage 2 1261 s result passed means walk awake 0 24 s pull 
+   passage 3 1342 s result passed means conceal awake 0 16 s pull 
+   damage 2560 M in 1627 fight s = 1.57 M a fight second
+== nd log-22980036
+   chain 16010 (18): first blows 14-33 s on 18 | decided 7 s 9/9 pulls, 18 of 18 creatures, parts 1, given/no_pace, death chance 0.37 kill 103 s | 36 s gathered alive 18 of 18
+   chain 16100 (12): first blows 93-126 s on 12 | decided 85 s 4/4 pulls, 12 of 12 creatures, parts 1, given/beside, death chance 0.42 kill 100 s | 131 s gathered alive 13 of 13
+   chain 16160 (17): first blows 589-610 s on 17 | decided 575 s 6/6 pulls, 17 of 17 creatures, parts 1, given/no_pace, death chance 0.50 kill 88 s | 619 s gathered alive 17 of 17
+   chain 16220 (23): first blows 708-763 s on 23 | decided 693 s 9/9 pulls, 23 of 23 creatures, parts 1, given/beside, death chance 0.34 kill 122 s | 766 s gathered alive 23 of 23
+   chain 16310 (8): first blows 860-876 s on 8 | decided 859 s 4/4 pulls, 8 of 8 creatures, parts 1, given/no_pace, death chance 0.26 kill 92 s | 876 s stop alive None of None
+   chain 16360 (5): first blows 1249-1253 s on 5 | decided 1246 s 2/2 pulls, 5 of 5 creatures, parts 1, given/no_pace, death chance 0.15 kill 67 s | 1263 s gathered alive 6 of 6
+   chain 16380 (8): first blows 1331-1335 s on 8 | decided 1331 s 2/2 pulls, 8 of 8 creatures, parts 1, given/no_pace, death chance 0.34 kill 78 s | 1343 s collapse_bound alive None of None; 1343 s gathered alive 10 of 10
+   passage 1 844 s means conceal offers conceal:ok
+   passage 2 1221 s means walk offers walk:ok hold:ok
+   passage 3 1309 s means conceal offers conceal:ok
+   passage 1 858 s result passed means conceal awake 0 14 s pull 
+   passage 2 1246 s result passed means walk awake 0 24 s pull 
+   passage 3 1331 s result passed means conceal awake 0 21 s pull 
+   damage 2593 M in 1678 fight s = 1.55 M a fight second
+== ne log-22980036
+   chain 16010 (18): first blows 14-34 s on 18 | decided 7 s 9/9 pulls, 18 of 18 creatures, parts 1, given/no_pace, death chance 0.37 kill 103 s | 41 s gathered alive 19 of 19
+   chain 16100 (12): first blows 88-107 s on 12 | decided 83 s 4/4 pulls, 12 of 12 creatures, parts 1, given/beside, death chance 0.32 kill 91 s | 117 s collapse_bound alive None of None; 117 s gathered alive 13 of 13
+   chain 16160 (17): first blows 553-574 s on 17 | decided 530 s 6/6 pulls, 17 of 17 creatures, parts 1, given/no_pace, death chance 0.50 kill 81 s | 580 s gathered alive 17 of 17
+   chain 16220 (23): first blows 664-720 s on 23 | decided 646 s 9/9 pulls, 23 of 23 creatures, parts 1, given/beside, death chance 0.31 kill 106 s | 721 s gathered alive 21 of 23
+   chain 16310 (8): first blows 816-832 s on 8 | decided 815 s 4/4 pulls, 8 of 8 creatures, parts 1, given/no_pace, death chance 0.26 kill 89 s | 833 s stop alive None of None
+   chain 16360 (5): first blows 1209-1214 s on 5 | decided 1205 s 2/2 pulls, 5 of 5 creatures, parts 1, given/no_pace, death chance 0.15 kill 63 s | 1220 s gathered alive 6 of 6
+   chain 16380 (8): first blows 1293-1297 s on 8 | decided 1293 s 2/2 pulls, 8 of 8 creatures, parts 1, given/no_pace, death chance 0.35 kill 74 s | 1305 s collapse_bound alive None of None; 1305 s gathered alive 10 of 10
+   passage 1 801 s means conceal offers conceal:ok
+   passage 2 1180 s means walk offers walk:ok hold:nobody
+   passage 3 1274 s means conceal offers conceal:ok
+   passage 1 814 s result passed means conceal awake 0 13 s pull 
+   passage 2 1205 s result passed means walk awake 0 25 s pull 
+   passage 3 1293 s result passed means conceal awake 0 18 s pull 
+   damage 2530 M in 1599 fight s = 1.58 M a fight second
+== nf log-22980036
+   chain 16010 (18): first blows 14-35 s on 18 | decided 7 s 9/9 pulls, 18 of 18 creatures, parts 1, given/no_pace, death chance 0.37 kill 103 s | 42 s gathered alive 19 of 19
+   chain 16100 (12): first blows 98-120 s on 12 | decided 90 s 4/4 pulls, 12 of 12 creatures, parts 1, given/beside, death chance 0.40 kill 94 s | 126 s gathered alive 13 of 13
+   chain 16160 (17): first blows 562-582 s on 17 | decided 548 s 6/6 pulls, 17 of 17 creatures, parts 1, given/no_pace, death chance 0.50 kill 87 s | 585 s gathered alive 17 of 17
+   chain 16220 (23): first blows 661-735 s on 23 | decided 648 s 9/9 pulls, 23 of 23 creatures, parts 1, given/beside, death chance 0.29 kill 118 s | 735 s stop alive None of None
+   chain 16310 (8): first blows 818-911 s on 8 | decided 817 s 4/4 pulls, 8 of 8 creatures, parts 1, given/no_pace, death chance 0.22 kill 90 s | 831 s stop alive None of None
+   chain 16360 (5): first blows 1222-1227 s on 5 | decided 1219 s 2/2 pulls, 5 of 5 creatures, parts 1, given/no_pace, death chance 0.14 kill 70 s | 1233 s gathered alive 6 of 6
+   chain 16380 (8): first blows 1300-1303 s on 8 | decided 1300 s 2/2 pulls, 8 of 8 creatures, parts 1, given/no_pace, death chance 0.34 kill 78 s | 1312 s collapse_bound alive None of None; 1312 s gathered alive 10 of 10
+   passage 1 785 s means conceal offers conceal:ok
+   passage 2 1195 s means walk offers walk:ok hold:ok
+   passage 3 1282 s means conceal offers conceal:ok
+   passage 1 816 s result passed means conceal awake 0 31 s pull 
+   passage 2 1219 s result passed means walk awake 0 24 s pull 
+   passage 3 1300 s result passed means conceal awake 0 18 s pull 
+   damage 2525 M in 1545 fight s = 1.63 M a fight second
+== ng log-22980036
+   chain 16010 (18): first blows 14-36 s on 18 | decided 7 s 9/9 pulls, 18 of 18 creatures, parts 1, given/no_pace, death chance 0.37 kill 103 s | 48 s collapse_bound alive None of None; 48 s gathered alive 18 of 18
+   chain 16100 (12): first blows 101-119 s on 12 | decided 94 s 4/4 pulls, 12 of 12 creatures, parts 1, given/beside, death chance 0.40 kill 90 s | 121 s gathered alive 14 of 14
+   chain 16160 (17): first blows 541-561 s on 17 | decided 527 s 6/6 pulls, 17 of 17 creatures, parts 1, given/no_pace, death chance 0.48 kill 90 s | 565 s gathered alive 17 of 17
+   chain 16220 (23): first blows 639-711 s on 23 | decided 624 s 9/9 pulls, 23 of 23 creatures, parts 1, given/beside, death chance 0.29 kill 120 s | 711 s stop alive None of None
+   chain 16310 (8): first blows 840-852 s on 8 | decided 839 s 4/4 pulls, 8 of 8 creatures, parts 1, given/no_pace, death chance 0.27 kill 90 s | 853 s stop alive None of None
+   chain 16360 (5): first blows 1223-1227 s on 5 | decided 1219 s 2/2 pulls, 5 of 5 creatures, parts 1, given/no_pace, death chance 0.15 kill 66 s | 1231 s gathered alive 6 of 6
+   chain 16380 (8): first blows 1303-1308 s on 8 | decided 1303 s 2/2 pulls, 8 of 8 creatures, parts 1, given/no_pace, death chance 0.36 kill 80 s | 1317 s gathered alive 10 of 10
+   passage 1 825 s means conceal offers conceal:ok
+   passage 2 1195 s means walk offers walk:ok hold:ok
+   passage 3 1286 s means conceal offers conceal:ok
+   passage 1 838 s result passed means conceal awake 0 13 s pull 
+   passage 2 1219 s result passed means walk awake 0 24 s pull 
+   passage 3 1303 s result passed means conceal awake 0 16 s pull 
+   damage 2514 M in 1595 fight s = 1.58 M a fight second
+== ba blood
+   chain 1010 (15): first blows 14-37 s on 15 | decided 7 s 5/5 pulls, 15 of 15 creatures, parts 1, given/whole, death chance 0.28 kill 78 s | 46 s gathered alive 15 of 15
+   chain 1060 (9): first blows 112-127 s on 9 | decided 93 s 3/3 pulls, 9 of 9 creatures, parts 1, given/whole, death chance 0.33 kill 77 s | 136 s gathered alive 12 of 12
+   chain 1100 (17): first blows 501-516 s on 17 | decided 484 s 6/6 pulls, 17 of 17 creatures, parts 1, given/whole, death chance 0.40 kill 91 s | 521 s gathered alive 17 of 17
+   chain 1160 (21): first blows 611-676 s on 21 | decided 593 s 9/9 pulls, 21 of 21 creatures, parts 1, given/whole, death chance 0.33 kill 104 s | 678 s gathered alive 21 of 21
+   chain 1250 (8): first blows 830-866 s on 8 | decided 815 s 4/4 pulls, 8 of 8 creatures, parts 1, given/beside, death chance 0.20 kill 90 s | 873 s gathered alive 8 of 8
+   chain 1300 (5): first blows 1274-1280 s on 5 | decided 1271 s 2/2 pulls, 5 of 5 creatures, parts 1, given/whole, death chance 0.15 kill 72 s | 1285 s gathered alive 6 of 6
+   chain 1320 (8): first blows 1358-1362 s on 8 | decided 1357 s 2/2 pulls, 8 of 8 creatures, parts 1, given/whole, death chance 0.33 kill 82 s | 1370 s collapse_bound alive None of None; 1370 s gathered alive 10 of 10
+   passage 1 1247 s means walk offers walk:ok hold:nobody
+   passage 2 1346 s means conceal offers conceal:ok
+   passage 1 1271 s result passed means walk awake 0 24 s pull 
+   passage 2 1357 s result passed means conceal awake 0 11 s pull 
+   124 s joined chain 1060 creatures 1 fighting 7 death chance 1.00 deaths in 30 s 0
+   624 s joined chain 1160 creatures 1 fighting 7 death chance 0.31 deaths in 30 s 0
+   625 s joined chain 1160 creatures 2 fighting 8 death chance 0.31 deaths in 30 s 0
+   829 s joined chain 1250 creatures 2 fighting 2 death chance 0.20 deaths in 30 s 0
+   damage 2442 M in 1669 fight s = 1.46 M a fight second
+== bb blood
+   chain 1010 (15): first blows 13-36 s on 15 | decided 7 s 5/5 pulls, 15 of 15 creatures, parts 1, given/whole, death chance 0.28 kill 78 s | 45 s collapse_bound alive None of None; 45 s gathered alive 15 of 15
+   chain 1060 (9): first blows 98-251 s on 9 | decided 86 s 3/3 pulls, 9 of 9 creatures, parts 1, given/whole, death chance 0.24 kill 77 s | 117 s gathered alive 9 of 9
+   chain 1100 (17): first blows 588-602 s on 17 | decided 571 s 6/6 pulls, 17 of 17 creatures, parts 1, given/whole, death chance 0.53 kill 114 s | 605 s gathered alive 17 of 17
+   chain 1160 (21): first blows 683-745 s on 21 | decided 664 s 9/9 pulls, 21 of 21 creatures, parts 1, given/beside, death chance 0.41 kill 154 s | 749 s gathered alive 19 of 21
+   chain 1250 (8): first blows 1079-1330 s on 8 | decided 926 s 4/4 pulls, 8 of 8 creatures, parts 1, given/whole, death chance 0.34 kill 93 s | 986 s stop alive None of None; 986 s timeout alive 0 of 0
+   chain 1300 (5): first blows 1673-1679 s on 5 | decided 1669 s 2/2 pulls, 5 of 5 creatures, parts 1, given/whole, death chance 0.31 kill 75 s | 1683 s gathered alive 6 of 6
+   chain 1320 (8): first blows 1750-1753 s on 8 | decided 1749 s 2/2 pulls, 8 of 8 creatures, parts 1, given/whole, death chance 0.58 kill 84 s | 1758 s gathered alive 10 of 10
+   passage 1 1645 s means walk offers walk:ok hold:ok
+   passage 2 1733 s means conceal offers conceal:ok
+   passage 1 1669 s result passed means walk awake 0 24 s pull 
+   passage 2 1749 s result passed means conceal awake 0 16 s pull 
+   306 s joined chain 2147725460 creatures 1 fighting 5 death chance 0.01 deaths in 30 s 0
+   698 s joined chain 1160 creatures 2 fighting 8 death chance 0.34 deaths in 30 s 0
+   damage 2386 M in 1666 fight s = 1.43 M a fight second
+== bc blood
+   chain 1010 (15): first blows 15-33 s on 15 | decided 7 s 5/5 pulls, 15 of 15 creatures, parts 1, given/whole, death chance 0.28 kill 78 s | 39 s gathered alive 15 of 15
+   chain 1060 (9): first blows 102-112 s on 9 | decided 84 s 3/3 pulls, 9 of 9 creatures, parts 1, given/beside, death chance 0.19 kill 90 s | 116 s gathered alive 10 of 10
+   chain 1100 (17): first blows 484-497 s on 17 | decided 466 s 6/6 pulls, 17 of 17 creatures, parts 1, given/whole, death chance 0.30 kill 90 s | 499 s gathered alive 17 of 17
+   chain 1160 (21): first blows 578-649 s on 21 | decided 559 s 9/9 pulls, 21 of 21 creatures, parts 1, given/beside, death chance 0.34 kill 126 s | 648 s stop alive None of None; 653 s stop alive None of None
+   chain 1250 (8): first blows 831-845 s on 8 | decided 789 s 4/4 pulls, 8 of 8 creatures, parts 1, given/beside, death chance 0.20 kill 86 s | 853 s gathered alive 10 of 10
+   chain 1300 (5): first blows 1228-1235 s on 5 | decided 1225 s 2/2 pulls, 5 of 5 creatures, parts 1, given/whole, death chance 0.15 kill 67 s | 1243 s gathered alive 6 of 6
+   chain 1320 (8): first blows 1325-1329 s on 8 | decided 1324 s 2/2 pulls, 8 of 8 creatures, parts 1, given/whole, death chance 0.36 kill 76 s | 1333 s gathered alive 10 of 10
+   passage 1 1201 s means walk offers walk:ok hold:ok
+   passage 2 1311 s means conceal offers conceal:ok
+   passage 1 1224 s result passed means walk awake 0 24 s pull 
+   passage 2 1324 s result passed means conceal awake 0 13 s pull 
+   590 s joined chain 1160 creatures 1 fighting 7 death chance 0.27 deaths in 30 s 0
+   831 s joined chain 1250 creatures 2 fighting 4 death chance 0.28 deaths in 30 s 0
+   damage 2434 M in 1578 fight s = 1.54 M a fight second
+== bd blood
+   chain 1010 (15): first blows 13-32 s on 15 | decided 7 s 5/5 pulls, 15 of 15 creatures, parts 1, given/whole, death chance 0.28 kill 78 s | 35 s gathered alive 15 of 15
+   chain 1060 (9): first blows 115-124 s on 9 | decided 94 s 3/3 pulls, 9 of 9 creatures, parts 1, given/whole, death chance 0.32 kill 76 s | 128 s gathered alive 10 of 10
+   chain 1100 (17): first blows 474-486 s on 17 | decided 459 s 6/6 pulls, 17 of 17 creatures, parts 1, given/whole, death chance 0.54 kill 108 s | 488 s gathered alive 17 of 17
+   chain 1160 (21): first blows 585-644 s on 21 | decided 566 s 9/9 pulls, 21 of 21 creatures, parts 1, given/beside, death chance 0.44 kill 144 s | 645 s gathered alive 20 of 22
+   chain 1250 (8): first blows 936-948 s on 8 | decided 876 s 4/4 pulls, 8 of 8 creatures, parts 1, given/beside, death chance 0.32 kill 100 s | 955 s stop alive None of None
+   chain 1300 (5): first blows 1359-1365 s on 5 | decided 1356 s 2/2 pulls, 5 of 5 creatures, parts 1, given/whole, death chance 0.19 kill 72 s | 1370 s gathered alive 6 of 6
+   chain 1320 (8): first blows 1453-1457 s on 8 | decided 1452 s 2/2 pulls, 8 of 8 creatures, parts 1, given/whole, death chance 0.43 kill 82 s | 1466 s collapse_bound alive None of None; 1466 s gathered alive 10 of 10
+   passage 1 1334 s means walk offers walk:ok hold:nobody
+   passage 2 1437 s means conceal offers conceal:ok
+   passage 1 1356 s result passed means walk awake 0 22 s pull 
+   passage 2 1451 s result passed means conceal awake 0 14 s pull 
+   179 s joined chain 2147725460 creatures 3 fighting 8 death chance -1.00 deaths in 30 s 0
+   599 s joined chain 1160 creatures 2 fighting 8 death chance 0.37 deaths in 30 s 0
+   929 s joined chain 1250 creatures 2 fighting 2 death chance 0.37 deaths in 30 s 0
+   damage 2488 M in 1658 fight s = 1.50 M a fight second
+== be blood
+   chain 1010 (15): first blows 15-34 s on 15 | decided 7 s 5/5 pulls, 15 of 15 creatures, parts 1, given/whole, death chance 0.28 kill 78 s | 40 s gathered alive 15 of 15
+   chain 1060 (9): first blows 124-134 s on 9 | decided 78 s 3/3 pulls, 9 of 9 creatures, parts 1, given/beside, death chance 0.19 kill 88 s | 135 s gathered alive 9 of 9
+   chain 1100 (17): first blows 544-559 s on 17 | decided 523 s 6/6 pulls, 17 of 17 creatures, parts 1, given/whole, death chance 0.45 kill 94 s | 561 s gathered alive 17 of 17
+   chain 1160 (21): first blows 651-717 s on 21 | decided 633 s 9/9 pulls, 21 of 21 creatures, parts 1, given/whole, death chance 0.39 kill 108 s | 720 s gathered alive 21 of 23
+   chain 1250 (8): first blows 873-918 s on 8 | decided 861 s 4/4 pulls, 8 of 8 creatures, parts 1, given/beside, death chance 0.30 kill 93 s | 923 s gathered alive 8 of 8
+   chain 1300 (5): first blows 1324-1330 s on 5 | decided 1320 s 2/2 pulls, 5 of 5 creatures, parts 1, given/whole, death chance 0.18 kill 70 s | 1335 s gathered alive 6 of 6
+   chain 1320 (8): first blows 1415-1418 s on 8 | decided 1414 s 2/2 pulls, 8 of 8 creatures, parts 1, given/whole, death chance 0.41 kill 80 s | 1421 s gathered alive 11 of 11
+   passage 1 1296 s means walk offers walk:ok hold:ok
+   passage 2 1388 s means conceal offers conceal:ok
+   passage 1 1320 s result passed means walk awake 0 24 s pull 
+   passage 2 1414 s result passed means conceal awake 0 27 s pull 
+   195 s joined chain 2147725460 creatures 1 fighting 1 death chance 0.06 deaths in 30 s 0
+   667 s joined chain 1160 creatures 2 fighting 8 death chance 0.33 deaths in 30 s 0
+   damage 2474 M in 1661 fight s = 1.49 M a fight second
+== bf blood
+   chain 1010 (15): first blows 14-35 s on 15 | decided 7 s 5/5 pulls, 15 of 15 creatures, parts 1, given/whole, death chance 0.28 kill 78 s | 41 s gathered alive 15 of 15
+   chain 1060 (9): first blows 92-103 s on 9 | decided 77 s 3/3 pulls, 9 of 9 creatures, parts 1, given/beside, death chance 0.15 kill 88 s | 113 s collapse_bound alive None of None; 113 s gathered alive 11 of 11
+   chain 1100 (17): first blows 534-546 s on 17 | decided 519 s 6/6 pulls, 17 of 17 creatures, parts 1, given/whole, death chance 0.40 kill 84 s | 550 s gathered alive 17 of 17
+   chain 1160 (21): first blows 643-705 s on 21 | decided 622 s 9/9 pulls, 21 of 21 creatures, parts 1, given/beside, death chance 0.28 kill 108 s | 708 s gathered alive 21 of 23
+   chain 1250 (8): first blows 955-966 s on 8 | decided 887 s 4/4 pulls, 8 of 8 creatures, parts 1, given/whole, death chance 0.29 kill 84 s | 947 s stop alive None of None; 967 s stop alive None of None
+   chain 1300 (5): first blows 1423-1429 s on 5 | decided 1420 s 2/2 pulls, 5 of 5 creatures, parts 1, given/whole, death chance 0.16 kill 70 s | 1434 s gathered alive 6 of 6
+   chain 1320 (8): first blows 1504-1507 s on 8 | decided 1503 s 2/2 pulls, 8 of 8 creatures, parts 1, given/whole, death chance 0.34 kill 79 s | 1516 s gathered alive 10 of 10
+   passage 1 1396 s means walk offers walk:ok hold:ok
+   passage 2 1491 s means conceal offers conceal:ok
+   passage 1 1420 s result passed means walk awake 0 24 s pull 
+   passage 2 1503 s result passed means conceal awake 0 12 s pull 
+   194 s joined chain 2147725460 creatures 1 fighting 3 death chance 0.04 deaths in 30 s 0
+   655 s joined chain 1160 creatures 1 fighting 7 death chance 0.24 deaths in 30 s 0
+   660 s joined chain 1160 creatures 2 fighting 8 death chance 0.25 deaths in 30 s 0
+   939 s joined chain 1250 creatures 2 fighting 2 death chance 0.29 deaths in 30 s 0
+   damage 2497 M in 1704 fight s = 1.46 M a fight second
+== bg blood
+   chain 1010 (15): first blows 13-34 s on 15 | decided 7 s 5/5 pulls, 15 of 15 creatures, parts 1, given/whole, death chance 0.28 kill 78 s | 37 s gathered alive 15 of 15
+   chain 1060 (9): first blows 93-106 s on 9 | decided 75 s 3/3 pulls, 9 of 9 creatures, parts 1, given/beside, death chance 0.15 kill 90 s | 108 s gathered alive 9 of 9
+   chain 1100 (17): first blows 450-464 s on 17 | decided 434 s 6/6 pulls, 17 of 17 creatures, parts 1, given/whole, death chance 0.27 kill 83 s | 466 s gathered alive 17 of 17
+   chain 1160 (21): first blows 546-605 s on 21 | decided 531 s 9/9 pulls, 21 of 21 creatures, parts 1, given/beside, death chance 0.31 kill 118 s | 608 s gathered alive 19 of 21
+   chain 1250 (8): first blows 792-813 s on 8 | decided 789 s 4/4 pulls, 8 of 8 creatures, parts 1, given/whole, death chance 0.30 kill 90 s | 819 s gathered alive 8 of 8
+   chain 1300 (5): first blows 1218-1224 s on 5 | decided 1215 s 2/2 pulls, 5 of 5 creatures, parts 1, given/whole, death chance 0.19 kill 70 s | 1227 s gathered alive 6 of 6
+   chain 1320 (8): first blows 1302-1305 s on 8 | decided 1301 s 2/2 pulls, 8 of 8 creatures, parts 1, given/whole, death chance 0.43 kill 82 s | 1309 s gathered alive 10 of 10
+   passage 1 1191 s means walk offers walk:ok hold:ok
+   passage 2 1283 s means conceal offers conceal:ok
+   passage 1 1215 s result passed means walk awake 0 24 s pull 
+   passage 2 1301 s result passed means conceal awake 0 17 s pull 
+   558 s joined chain 1160 creatures 1 fighting 7 death chance 0.25 deaths in 30 s 0
+   damage 2438 M in 1625 fight s = 1.50 M a fight second
+ALL blood {'1010 keys': 7, '1010 cut at first': 0, '1010 never decided': 0, '1060 keys': 7, '1060 cut at first': 0, '1060 never decided': 0, '1100 keys': 7, '1100 cut at first': 0, '1100 never decided': 0, '1160 keys': 7, '1160 cut at first': 0, '1160 never decided': 0, '1250 keys': 7, '1250 cut at first': 0, '1250 never decided': 0, '1300 keys': 7, '1300 cut at first': 0, '1300 never decided': 0, '1320 keys': 7, '1320 cut at first': 0, '1320 never decided': 0, 'passage 1 passed': 7, 'passage 2 passed': 7, 'joins': 18, 'joined creatures': 29}
+ALL log-22980036 {'16010 keys': 7, '16010 cut at first': 0, '16010 never decided': 0, '16100 keys': 7, '16100 cut at first': 0, '16100 never decided': 0, '16160 keys': 7, '16160 cut at first': 0, '16160 never decided': 0, '16220 keys': 7, '16220 cut at first': 0, '16220 never decided': 0, '16310 keys': 7, '16310 cut at first': 0, '16310 never decided': 0, '16360 keys': 7, '16360 cut at first': 0, '16360 never decided': 0, '16380 keys': 7, '16380 cut at first': 0, '16380 never decided': 0, 'passage 1 passed': 7, 'passage 2 passed': 7, 'passage 3 passed': 7}

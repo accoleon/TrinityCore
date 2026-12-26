@@ -1,0 +1,64 @@
+## log-22980036 wave: keys ['na', 'nb', 'nc', 'nd', 'ne', 'nf', 'ng']   (lost s: fight / out of combat / wiped / total, median; worst total; keys that finished the place)
+   start                     +0 /    -1 /    +0 /    -1; worst    -1; 7
+   first gather             -11 /    -8 /    +0 /   -19; worst   -10; 7
+   second gather            +70 /   +26 /    +0 /   +88; worst  +180; 7
+   third gather              -6 /    +0 /    +0 /    -6; worst   +12; 7
+   The Hoardmonger          +23 /    +0 /    +0 /   +23; worst   +32; 7
+   walk to the valley        +0 /    +2 /    +0 /    +2; worst   +26; 7
+   valley                    +4 /    -6 /    +0 /    -3; worst   +17; 7
+   snow field               -17 /   +11 /    +0 /    -9; worst   +35; 7
+   ridge                    +39 /    +5 /    +0 /   +46; worst   +86; 7
+   Sentinel of Winter       +24 /    +0 /    +0 /   +24; worst   +33; 7
+   walk to the stairs        +1 /   -29 /    +0 /   -28; worst   -26; 7
+   stairs and causeway      +67 /   +33 /    +0 /  +101; worst  +104; 7
+   Loa Speaker Nanea        +40 /   -23 /    +0 /   +17; worst  +192; 7
+   Nalorakk                 +27 /    +0 /    +0 /   +27; worst   +42; 7
+   sum of the medians +262; largest: stairs and causeway +101, second gather +88, ridge +46
+## log-22980036 sg: keys []   (lost s: fight / out of combat / wiped / total, median; worst total; keys that finished the place)
+   start                  no key finished it
+   first gather           no key finished it
+   second gather          no key finished it
+   third gather           no key finished it
+   The Hoardmonger        no key finished it
+   walk to the valley     no key finished it
+   valley                 no key finished it
+   snow field             no key finished it
+   ridge                  no key finished it
+   Sentinel of Winter     no key finished it
+   walk to the stairs     no key finished it
+   stairs and causeway    no key finished it
+   Loa Speaker Nanea      no key finished it
+   Nalorakk               no key finished it
+   sum of the medians +0; largest: 
+## blood wave: keys ['ba', 'bb', 'bc', 'bd', 'be', 'bf', 'bg']   (lost s: fight / out of combat / wiped / total, median; worst total; keys that finished the place)
+   start                     +0 /    -1 /    +0 /    -1; worst    -1; 7
+   first gather             -16 /    +7 /    +0 /   -10; worst   +13; 7
+   second gather             +1 /    -6 /    +0 /    -7; worst  +115; 7
+   third gather              +8 /    +0 /    +0 /    +8; worst   +74; 7
+   The Hoardmonger          +26 /    +0 /    +0 /   +26; worst   +28; 7
+   walk to the valley        +0 /    -3 /    +0 /    -3; worst   +24; 7
+   valley                    +0 /    +1 /    +0 /    +5; worst    +8; 7
+   snow field               +61 /   +58 /    +0 /   +87; worst  +229; 7
+   ridge                    +81 /    +0 /    +0 /   +81; worst  +241; 7
+   Sentinel of Winter       +21 /    +0 /    +0 /   +21; worst   +28; 7
+   walk to the stairs        +0 /   -28 /    +0 /   -27; worst   -26; 7
+   stairs and causeway      +62 /   +33 /    +0 /   +95; worst  +108; 7
+   Loa Speaker Nanea        +48 /   -23 /    +0 /   +25; worst   +55; 7
+   Nalorakk                 +29 /    +0 /    +0 /   +29; worst   +32; 6
+   sum of the medians +329; largest: stairs and causeway +95, snow field +87, ridge +81
+## blood sg: keys ['sgaa', 'sgab', 'sgac', 'sgad', 'sgae', 'sgaf', 'sgag', 'sgah']   (lost s: fight / out of combat / wiped / total, median; worst total; keys that finished the place)
+   start                     +0 /    -2 /    +0 /    -2; worst    -1; 8
+   first gather             -16 /    +6 /    +0 /    -2; worst   +13; 8
+   second gather            +14 /    -6 /    +0 /   +18; worst   +26; 8
+   third gather              -6 /    +0 /    +0 /    -6; worst   +19; 8
+   The Hoardmonger          +14 /    +0 /    +0 /   +14; worst   +35; 8
+   walk to the valley        +0 /    -0 /    +0 /    -0; worst   +19; 8
+   valley                    +7 /    -2 /    +0 /    +6; worst   +36; 8
+   snow field               +63 /   +18 /    +0 /   +80; worst  +182; 8
+   ridge                    +62 /    +0 /    +0 /  +105; worst  +738; 8
+   Sentinel of Winter       +23 /    +0 /    +0 /   +24; worst   +44; 8
+   walk to the stairs        +0 /   -30 /    +0 /   -30; worst   -29; 8
+   stairs and causeway      +60 /   +26 /    +0 /   +87; worst  +108; 6
+   Loa Speaker Nanea        +36 /   -23 /    +0 /   +18; worst  +450; 6
+   Nalorakk                 +27 /    +0 /    +0 /   +27; worst   +35; 5
+   sum of the medians +340; largest: ridge +105, stairs and causeway +87, snow field +80

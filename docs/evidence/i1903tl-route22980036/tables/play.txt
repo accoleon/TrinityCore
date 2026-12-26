@@ -1,0 +1,22 @@
+05:12:22 rev ok: i1903tl runs 76dcd2266c98 (its tree HEAD)
+05:12:23 host load 25.2, longest world tick not measured yet
+05:12:23 staging 14 parties (up to 1050 s)
+05:13:49 the bots are as staged
+05:42:32 nb +21: finished in 1721 s, forces 792/729, bosses 3
+05:42:42 bg +21: finished in 1734 s, forces 750/729, bosses 3
+05:42:42 nf +21: finished in 1729 s, forces 792/729, bosses 3
+05:42:52 ng +21: finished in 1737 s, forces 800/729, bosses 3
+05:43:13 ne +21: finished in 1762 s, forces 792/729, bosses 3
+05:43:33 bc +21: finished in 1782 s, forces 750/729, bosses 3
+05:43:44 nc +21: finished in 1794 s, forces 799/729, bosses 3
+05:44:04 ba +21: finished in 1816 s, forces 761/729, bosses 3
+05:44:25 be +21: finished in 1833 s, forces 770/729, bosses 3
+05:44:59 na +21: finished in 1879 s, forces 825/729, bosses 3
+05:45:52 bd +21: finished in 1916 s, forces 750/729, bosses 3
+05:45:52 bf +21: finished in 1919 s, forces 775/729, bosses 3
+05:46:12 nd +21: finished in 1985 s, forces 792/729, bosses 3
+05:47:13 bb +21: not timed, given up, forces 782/729, bosses 2
+05:47:18 saving the archive and the logs
+05:47:21 saved to /home/accoleon/wowmidnight-runtime/evidence/i1903tl-route22980036/wave
+next: tools/mplus-run/mplus-run report /home/accoleon/wowmidnight-runtime/evidence/i1903tl-route22980036/wave/bots-events.sqlite.zst --dungeon den-of-nalorakk --out /home/accoleon/wowmidnight-runtime/evidence/i1903tl-route22980036/wave/report
+exit 0

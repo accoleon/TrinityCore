@@ -1,0 +1,8 @@
+PASS  1  db  91 == 91  SELECT COUNT(*) FROM bot_dungeon_pull_chain WHERE map_id=282
+PASS  2  db  7 == 7  SELECT COUNT(*) FROM bot_dungeon_chain_stand WHERE map_id=28
+PASS  3  db  3 == 3  SELECT COUNT(DISTINCT before_pull) FROM bot_dungeon_passage 
+PASS  4  db  41 == 41  SELECT COUNT(DISTINCT pull) FROM bot_dungeon_corridor WHERE 
+PASS  5  db  20 == 20  SELECT COUNT(DISTINCT `window`) FROM bot_dungeon_burst WHERE
+PASS  6  db  50 == 50  SELECT COUNT(DISTINCT `window`) FROM bot_dungeon_guard WHERE
+PASS  7  db  2 == 2  SELECT COUNT(*) FROM bot_dungeon_lust WHERE map_id=2825 AND 
+check: 7 passed, 0 failed

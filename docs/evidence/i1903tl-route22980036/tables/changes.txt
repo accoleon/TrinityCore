@@ -1,0 +1,71 @@
+na: totems 6 life median 4.9 s longest 6.3 s; damage on them: Arms 41%, Elemental 29%, Subtlety 16%, Blood 13%, Holy 2%
+    Blessing of Sacrifice 6 (0.193/min), Lay on Hands 2 (0.064/min); external_wait {'own_defensive': 47, 'group_cooldown': 8, 'heal': 6, 'no_blow_near': 19, 'caster_falls': 23, 'first_window': 2, 'kept_for_window': 20, 'caster_busy': 13}; refused {('6940', 'SPELL_FAILED_OUT_OF_RANGE'): 1}
+    healer over 40 yd from the fighting tank 30 s of 1634 s; spans of 3 s and more: ['600-604', '680-690']
+    over 45 s without a blow: ["627-675 s (tank walked 184 yd, reasons {'walk': 1, 'ground_area': 1, 'moves': 1})"]
+    Blood Fury casts 0
+nb: totems 6 life median 4.4 s longest 5.2 s; damage on them: Subtlety 37%, Elemental 33%, Arms 19%, Blood 11%
+    Blessing of Sacrifice 6 (0.209/min), Lay on Hands 4 (0.139/min); external_wait {'own_defensive': 50, 'kept_for_window': 20, 'heal': 9, 'first_window': 4, 'group_cooldown': 4, 'no_blow_near': 24, 'caster_falls': 14, 'caster_busy': 9}; refused {}
+    healer over 40 yd from the fighting tank 26 s of 1518 s; spans of 3 s and more: ['471-475', '567-577']
+    over 45 s without a blow: none
+    Blood Fury casts 0
+nc: totems 9 life median 3.6 s longest 6.3 s; damage on them: Elemental 30%, Subtlety 27%, Arms 24%, Blood 17%, Holy 2%
+    Blessing of Sacrifice 8 (0.268/min), Lay on Hands 2 (0.067/min); external_wait {'own_defensive': 43, 'no_blow_near': 16, 'kept_for_window': 19, 'heal': 12, 'first_window': 1, 'group_cooldown': 3, 'caster_falls': 6, 'caster_busy': 12}; refused {}
+    healer over 40 yd from the fighting tank 54 s of 1584 s; spans of 3 s and more: ['95-102', '460-464', '550-559', '645-671']
+    over 45 s without a blow: none
+    Blood Fury casts 0
+nd: totems 15 life median 5.8 s longest 12.7 s; damage on them: Elemental 37%, Arms 32%, Blood 21%, Subtlety 7%, Holy 3%
+    Blessing of Sacrifice 6 (0.186/min), Lay on Hands 3 (0.093/min); external_wait {'kept_for_window': 16, 'own_defensive': 58, 'heal': 14, 'no_blow_near': 33, 'group_cooldown': 8, 'caster_busy': 11, 'first_window': 2, 'caster_falls': 23}; refused {('6940', 'SPELL_FAILED_LINE_OF_SIGHT'): 1}
+    healer over 40 yd from the fighting tank 16 s of 1634 s; spans of 3 s and more: ['544-549', '596-603']
+    over 45 s without a blow: ["183-236 s (tank walked 297 yd, reasons {'healers': 1, 'moves': 6, 'walk': 5})", "1601-1700 s (tank walked 136 yd, reasons {'walk': 1, 'moves': 1})"]
+    Blood Fury casts 0
+ne: totems 9 life median 5.3 s longest 9.7 s; damage on them: Elemental 42%, Arms 20%, Subtlety 19%, Blood 19%, Holy 0%
+    Blessing of Sacrifice 6 (0.204/min), Lay on Hands 4 (0.136/min); external_wait {'kept_for_window': 23, 'own_defensive': 40, 'heal': 4, 'group_cooldown': 4, 'first_window': 4, 'caster_falls': 12, 'caster_busy': 11, 'no_blow_near': 18}; refused {}
+    healer over 40 yd from the fighting tank 42 s of 1574 s; spans of 3 s and more: ['519-523', '560-570', '940-953']
+    over 45 s without a blow: none
+    Blood Fury casts 0
+nf: totems 9 life median 3.7 s longest 7.7 s; damage on them: Elemental 32%, Blood 24%, Arms 21%, Subtlety 18%, Holy 4%
+    Blessing of Sacrifice 7 (0.243/min), Lay on Hands 5 (0.173/min); external_wait {'own_defensive': 60, 'no_blow_near': 18, 'kept_for_window': 24, 'caster_falls': 21, 'group_cooldown': 6, 'heal': 9, 'caster_busy': 11}; refused {}
+    healer over 40 yd from the fighting tank 26 s of 1531 s; spans of 3 s and more: ['29-36', '570-576']
+    over 45 s without a blow: none
+    Blood Fury casts 0
+ng: totems 9 life median 5.1 s longest 7.2 s; damage on them: Elemental 30%, Arms 24%, Subtlety 23%, Blood 21%, Holy 2%
+    Blessing of Sacrifice 7 (0.242/min), Lay on Hands 4 (0.138/min); external_wait {'own_defensive': 49, 'no_blow_near': 19, 'caster_falls': 10, 'kept_for_window': 16, 'group_cooldown': 9, 'first_window': 2, 'caster_busy': 11, 'heal': 6}; refused {}
+    healer over 40 yd from the fighting tank 32 s of 1554 s; spans of 3 s and more: ['112-119', '477-481', '547-557']
+    over 45 s without a blow: none
+    Blood Fury casts 0
+ba: totems 9 life median 4.7 s longest 11.2 s; damage on them: Subtlety 28%, Elemental 27%, Arms 27%, Blood 16%, Holy 2%
+    Blessing of Sacrifice 5 (0.165/min), Lay on Hands 3 (0.099/min); external_wait {'own_defensive': 45, 'kept_for_window': 20, 'no_blow_near': 17, 'caster_falls': 12, 'group_cooldown': 9, 'heal': 11, 'caster_busy': 14}; refused {('6940', 'SPELL_FAILED_OUT_OF_RANGE'): 1}
+    healer over 40 yd from the fighting tank 26 s of 1643 s; spans of 3 s and more: ['111-124']
+    over 45 s without a blow: none
+    Blood Fury casts 0
+bb: totems 9 life median 3.6 s longest 5.1 s; damage on them: Elemental 38%, Subtlety 25%, Arms 21%, Blood 16%, Holy 1%
+    Blessing of Sacrifice 6 (0.180/min), Lay on Hands 3 (0.090/min); external_wait {'own_defensive': 39, 'kept_for_window': 17, 'no_blow_near': 24, 'caster_falls': 9, 'group_cooldown': 7, 'heal': 5, 'first_window': 2, 'caster_busy': 10}; refused {}
+    healer over 40 yd from the fighting tank 24 s of 1618 s; spans of 3 s and more: ['1410-1421', '1934-1937']
+    over 45 s without a blow: ["198-251 s (tank walked 82 yd, reasons {'healers': 1, 'walk': 1, 'patrol': 1, 'moves': 1})", "964-1027 s (tank walked 80 yd, reasons {'patrol': 3, 'none': 1, 'walk': 2, 'shelter_wait': 2, 'moves': 4, 'shelter': 1, 'gather_stand': 1})"]
+    Blood Fury casts 0
+bc: totems 9 life median 5.3 s longest 11.1 s; damage on them: Elemental 38%, Arms 30%, Blood 16%, Subtlety 12%, Holy 4%
+    Blessing of Sacrifice 6 (0.202/min), Lay on Hands 4 (0.135/min); external_wait {'kept_for_window': 17, 'own_defensive': 57, 'heal': 14, 'first_window': 1, 'caster_busy': 12, 'no_blow_near': 10, 'caster_falls': 7, 'group_cooldown': 6}; refused {}
+    healer over 40 yd from the fighting tank 26 s of 1531 s; spans of 3 s and more: ['28-34', '375-378', '842-846', '1304-1307']
+    over 45 s without a blow: none
+    Blood Fury casts 0
+bd: totems 12 life median 5.5 s longest 10.6 s; damage on them: Elemental 38%, Arms 24%, Blood 21%, Subtlety 16%, Holy 2%
+    Blessing of Sacrifice 7 (0.219/min), Lay on Hands 4 (0.125/min); external_wait {'own_defensive': 46, 'kept_for_window': 33, 'no_blow_near': 15, 'first_window': 4, 'caster_falls': 8, 'heal': 13, 'group_cooldown': 8, 'caster_busy': 17}; refused {}
+    healer over 40 yd from the fighting tank 7 s of 1628 s; spans of 3 s and more: []
+    over 45 s without a blow: ["733-833 s (tank walked 263 yd, reasons {'moves': 11, 'patrol': 2, 'walk': 3, 'shelter_wait': 1, 'shelter': 2, 'none': 3})"]
+    Blood Fury casts 0
+be: totems 9 life median 4.0 s longest 9.9 s; damage on them: Elemental 37%, Arms 35%, Blood 14%, Subtlety 9%, Holy 5%
+    Blessing of Sacrifice 5 (0.164/min), Lay on Hands 4 (0.131/min); external_wait {'own_defensive': 46, 'kept_for_window': 28, 'no_blow_near': 20, 'heal': 13, 'caster_falls': 8, 'group_cooldown': 2, 'caster_busy': 10}; refused {}
+    healer over 40 yd from the fighting tank 10 s of 1626 s; spans of 3 s and more: ['211-218']
+    over 45 s without a blow: none
+    Blood Fury casts 0
+bf: totems 9 life median 4.2 s longest 9.5 s; damage on them: Arms 35%, Elemental 28%, Subtlety 20%, Blood 14%, Holy 3%
+    Blessing of Sacrifice 8 (0.250/min), Lay on Hands 5 (0.156/min); external_wait {'own_defensive': 50, 'kept_for_window': 13, 'no_blow_near': 6, 'heal': 10, 'caster_falls': 3, 'caster_busy': 9, 'group_cooldown': 1}; refused {}
+    healer over 40 yd from the fighting tank 22 s of 1684 s; spans of 3 s and more: ['962-967', '1266-1269']
+    over 45 s without a blow: none
+    Blood Fury casts 0
+bg: totems 6 life median 3.9 s longest 5.0 s; damage on them: Arms 31%, Elemental 28%, Blood 23%, Subtlety 16%, Holy 1%
+    Blessing of Sacrifice 8 (0.277/min), Lay on Hands 5 (0.173/min); external_wait {'kept_for_window': 8, 'own_defensive': 59, 'no_blow_near': 11, 'caster_falls': 7, 'heal': 8, 'group_cooldown': 9, 'caster_busy': 9, 'first_window': 2}; refused {('6940', 'SPELL_FAILED_LINE_OF_SIGHT'): 1}
+    healer over 40 yd from the fighting tank 11 s of 1580 s; spans of 3 s and more: ['28-33', '331-335']
+    over 45 s without a blow: none
+    Blood Fury casts 0
+ALL: 14 keys; healer far 351 s; stands over 45 s 6; Blessing of Sacrifice 0.214/min, Lay on Hands 0.122/min; totems 126 median life 4.6 s; external_wait {'own_defensive': 689, 'group_cooldown': 84, 'heal': 134, 'no_blow_near': 250, 'caster_falls': 163, 'first_window': 24, 'kept_for_window': 274, 'caster_busy': 159}; damage on totems: Elemental 34%, Arms 28%, Subtlety 18%, Blood 18%, Holy 2%

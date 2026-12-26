@@ -1,0 +1,7 @@
+db "SELECT COUNT(*) FROM bot_dungeon_pull_chain WHERE map_id=2825 AND route=16" == 91
+db "SELECT COUNT(*) FROM bot_dungeon_chain_stand WHERE map_id=2825 AND chain DIV 1000=16" == 7
+db "SELECT COUNT(DISTINCT before_pull) FROM bot_dungeon_passage WHERE map_id=2825 AND route=16" == 3
+db "SELECT COUNT(DISTINCT pull) FROM bot_dungeon_corridor WHERE map_id=2825 AND route_id=16" == 41
+db "SELECT COUNT(DISTINCT `window`) FROM bot_dungeon_burst WHERE map_id=2825 AND route=16" == 20
+db "SELECT COUNT(DISTINCT `window`) FROM bot_dungeon_guard WHERE map_id=2825 AND route=16" == 50
+db "SELECT COUNT(*) FROM bot_dungeon_lust WHERE map_id=2825 AND route=16" == 2
