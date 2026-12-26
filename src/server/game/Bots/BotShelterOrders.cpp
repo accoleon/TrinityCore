@@ -1477,7 +1477,13 @@ bool BotShelterOrders::CalmHolds(Player* tank, std::vector<Position> const& way,
     if (!ref || !ReadState(tank->GetMap(), ref.RunOf(), state) || std::none_of(way.begin(), way.end(), [&](Position const& at)
         { return state.Reaches(tank->GetMap()->GetAreaId(tank->GetPhaseShift(), at), at); }))
         return true;
-    return !ref->Seek && !BotShelterPlan::Leave(neededMs + AWAY_LEAD_MS, CalmMs(state), state.msUntilWind).Hold;
+    // From the way's end the party has a shelter to reach before the hazard: as far off as the nearest one lies.
+    uint32 shelterMs = 0;
+    float yd = 0.0f;
+    int32 to = -1;
+    if (ShelterYdFrom(tank, state, IdleOf(tank, ref.RunOf(), nullptr), way.back().GetPositionX(), way.back().GetPositionY(), way.back().GetPositionZ(), yd, to))
+        shelterMs = WalkMs(tank, yd) + PullSlackMs(state, to);
+    return !ref->Seek && !BotShelterPlan::Leave(neededMs + BotShelterPlan::EndLeadMs(shelterMs, AWAY_LEAD_MS), CalmMs(state), state.msUntilWind).Hold;
 }
 
 bool BotShelterOrders::LegEntersTooLate(Player* tank, Unit* target, float reachYd, uint32 now)

@@ -992,3 +992,15 @@ TEST_CASE("Shelter: a damage dealer breaks a prison first when it is in shelter 
     REQUIRE_FALSE(FreesFirst(0, 100000.0, 900000.0, 0, 0));
     REQUIRE_FALSE(FreesFirst(1000, 600000.0, 0.0, 1000, 8200));
 }
+
+TEST_CASE("BotShelterPlan: a walk's end keeps the calm its own shelter needs", "[bots][shelter]")
+{
+    REQUIRE(EndLeadMs(0, 10000) == 10000);          // no shelter known at the end
+    REQUIRE(EndLeadMs(14000, 10000) == 10000);
+    uint32 const lead = EndLeadMs(5500, 10000);     // one 25 yd off
+    REQUIRE(lead == 5500);
+    // A walk of 19.5 s with 28.4 s of a 38.7 s calm left goes; the longest lead holds it for the next calm.
+    REQUIRE_FALSE(Leave(19500 + lead, 38700, 28400).Hold);
+    REQUIRE(Leave(19500 + 10000, 38700, 28400).Hold);
+    REQUIRE(Leave(19500 + lead, 38700, 23400).Hold);
+}

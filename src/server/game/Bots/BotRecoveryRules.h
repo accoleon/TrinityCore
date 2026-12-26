@@ -141,8 +141,11 @@ namespace BotRecoveryRules
     /// A creature of the fight this near the revival point is on a member the moment it stands up.
     constexpr float REVIVAL_FIGHT_YD = 50.0f;
 
-    /// Whether a creature \a pointYd from the revival point endangers a member that stands up there: a living member still fights it,
-    /// at any distance (a member that stands up joins that fight, and the creature turns to it when the last fighter dies); it still
+    /// ... and one a living member still fights is so within this: farther off neither sees the other.
+    constexpr float REVIVAL_SIGHT_YD = 120.0f;
+
+    /// Whether a creature \a pointYd from the revival point endangers a member that stands up there: a living member still fights it
+    /// within REVIVAL_SIGHT_YD (the creature turns to the member that stood up when the last fighter dies); it still
     /// fights or walks home within REVIVAL_FIGHT_YD; or it stands where its aggro radius \a aggroYd reaches the point. A pack that
     /// went home does not.
     constexpr bool ThreatensRevival(WipedCreature const& c, float pointYd, float aggroYd)
@@ -150,7 +153,7 @@ namespace BotRecoveryRules
         if (!c.Alive)
             return false;
         bool const fought = c.InCombat && !c.Evading && c.MemberNear;
-        return fought || (pointYd <= REVIVAL_FIGHT_YD && StillResets(c)) || (!c.Evading && pointYd <= aggroYd);
+        return (fought && pointYd <= REVIVAL_SIGHT_YD) || (pointYd <= REVIVAL_FIGHT_YD && StillResets(c)) || (!c.Evading && pointYd <= aggroYd);
     }
 
     /// A member's attacker is a fight of the recovery's when it stands within \a reachYd, or comes from within twice that. One
@@ -598,7 +601,8 @@ namespace BotRecoveryRules
 
     /// Whether a party whose fight goes on is whole again: nobody is dead, every member stands within FIGHT_BACK_YD of the tank (none is
     /// on its way back from a release) and has FIGHT_BACK_HEALTH_PCT of its health. The recovery of a death then ends in the fight, and the
-    /// run plans on as in any fight; a wipe's recovery regroups first. \a members: `DistanceYd` is from the tank.
+    /// run plans on as in any fight; a wipe's recovery regroups first: the pack that wiped the party may hold it in combat from afar, and the
+    /// party would walk back into all of it. \a members: `DistanceYd` is from the tank.
     constexpr float FIGHT_BACK_YD = 45.0f;
     constexpr float FIGHT_BACK_HEALTH_PCT = 60.0f;
     inline bool WholeInFight(bool wipe, bool partyInCombat, std::vector<MemberReady> const& members)

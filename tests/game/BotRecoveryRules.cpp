@@ -118,6 +118,8 @@ TEST_CASE("BotRecoveryRules: what endangers the revival point", "[bots][recovery
     REQUIRE(ThreatensRevival(fights, 3.0f, 20.0f));
     REQUIRE(ThreatensRevival(fights, 50.0f, 20.0f));
     REQUIRE(ThreatensRevival(fights, 55.0f, 20.0f));                     // the last members still fight it out of reach of the point
+    REQUIRE(ThreatensRevival(fights, 119.0f, 20.0f));
+    REQUIRE_FALSE(ThreatensRevival(fights, 248.0f, 20.0f));              // the dead need not wait for a fight that far off
     WipedCreature const chases = { true, true, false, true, false };     // no member near it: only its distance counts
     REQUIRE(ThreatensRevival(chases, 50.0f, 20.0f));
     REQUIRE_FALSE(ThreatensRevival(chases, 51.0f, 20.0f));

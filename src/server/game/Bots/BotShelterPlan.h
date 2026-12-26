@@ -196,6 +196,9 @@ namespace BotShelterPlan
         return {};
     }
 
+    /// What a walk's end keeps of the calm: the \a shelterMs to the shelter next to it (0: none known there), at most \a awayMs.
+    constexpr uint32 EndLeadMs(uint32 shelterMs, uint32 awayMs) { return shelterMs && shelterMs < awayMs ? shelterMs : awayMs; }
+
     /// The place on the walk along \a points that lies \a reachYd of it before its end, and the yards to there (\a yd): its start when the
     /// whole walk is shorter.
     inline Point TurnsBackAt(std::vector<Point> const& points, float reachYd, float& yd)

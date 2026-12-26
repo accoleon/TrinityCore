@@ -1188,6 +1188,7 @@ private:
             uint32 GuideClockOrder = UINT32_MAX;
             uint32 GuideStepMs = 0;
             uint32 GuideProgressMs = 0;
+            uint32 GuideAskedMs = 0;        // when the puller was last asked for its step (`BotPullerRules::UnaskedMs`)
             float GuideBestDistance = 0.0f;
             /// The guide walk's progress measures (BotTravelMgr::ReadWalkProgress: the 3D distance, the navmesh
             /// path left while the puller is off the point's floor); `GuideBestDistance` 0 restarts them.

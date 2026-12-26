@@ -76,6 +76,18 @@ namespace BotPullerRules
         return HoldStep::GiveUp;
     }
 
+    /// The guide's give-up clocks measure the walk to a step, so they stand still while the puller is not asked for it: a passage, a
+    /// crossing or a recovery owns the party then.
+    constexpr uint32 ASKED_EACH_MS = 2000;
+    /// What a clock moves on by when the puller is asked at \a now, \a lastMs (0: never) being the last time.
+    constexpr uint32 UnaskedMs(uint32 lastMs, uint32 now) { return lastMs && now - lastMs > ASKED_EACH_MS ? now - lastMs : 0; }
+
+    /// Whether a step the party gets no closer to is given up: a living boss of a keystone run never is, for no key is timed without it.
+    constexpr bool GivesStepUp(uint32 idleMs, uint32 timeoutMs, bool keystone, bool livingBoss)
+    {
+        return timeoutMs && idleMs >= timeoutMs && !(keystone && livingBoss);
+    }
+
     /// The committed pack is deferred behind a carry: something of it lives, and all that lives waits and fights nobody.
     constexpr bool CarryDefers(uint32 waiting, uint32 other) { return waiting && !other; }
 

@@ -114,3 +114,19 @@ TEST_CASE("BotPullerRules: a creature deeper below the floor than the taunt reac
     REQUIRE(TauntReachesBelow(12.0f, 30.0f));
     REQUIRE_FALSE(TauntReachesBelow(158.0f, 30.0f));
 }
+
+TEST_CASE("BotPullerRules: the give-up clock stands still while the puller is not asked", "[bots][puller]")
+{
+    REQUIRE(UnaskedMs(0, 90000) == 0);                  // never asked: the clock begins now
+    REQUIRE(UnaskedMs(10000, 10400) == 0);              // asked tick by tick
+    REQUIRE(UnaskedMs(10000, 71441) == 61441);          // the party walked a passage for a minute
+}
+
+TEST_CASE("BotPullerRules: a keystone's living boss is never given up", "[bots][puller]")
+{
+    REQUIRE(GivesStepUp(60000, 60000, false, true));
+    REQUIRE(GivesStepUp(60000, 60000, true, false));    // no boss, or a dead one
+    REQUIRE_FALSE(GivesStepUp(59999, 60000, true, false));
+    REQUIRE_FALSE(GivesStepUp(600000, 60000, true, true));
+    REQUIRE_FALSE(GivesStepUp(600000, 0, false, false)); // no bound configured
+}

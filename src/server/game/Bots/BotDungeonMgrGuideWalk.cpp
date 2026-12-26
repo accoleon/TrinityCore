@@ -1740,6 +1740,11 @@ BotGuideStep const* BotDungeonMgr::OpenGuideStep(Player* bot, Run& run, uint32 n
 {
     BotGuideStep const* step = CurrentGuideStep(run);
     uint32 const walkTimeoutMs = uint32(std::max(0, sBotConfig->Dungeon.GuideWalkTimeoutSeconds)) * 1000u;
+    if (uint32 const unaskedMs = BotPullerRules::UnaskedMs(run.Walk.GuideAskedMs, now))
+        for (uint32* const clock : { &run.Walk.GuideStepMs, &run.Walk.GuideProgressMs })
+            if (*clock)
+                *clock = std::min(now, *clock + unaskedMs);
+    run.Walk.GuideAskedMs = now;
 
     // Several rows can be disposed of in one tick (a row the party already
     // stands on whose arrive-hold has run out, a row whose point cannot be
@@ -1832,14 +1837,19 @@ BotGuideStep const* BotDungeonMgr::OpenGuideStep(Player* bot, Run& run, uint32 n
         // `kill`), after `Bot.Dungeon.GuideWalkTimeoutSeconds` without
         // progress. Named, and the cursor moves on - a guide row may never
         // hold the run for ever.
+        bool livingBoss = false;
         {
             // A linked order's boss in progress is the party's progress.
             InstanceScript* linkedScript = nullptr;
             uint32 linkedBoss = 0;
-            if (GuideLinkedEncounter(bot, run, *step, linkedScript, linkedBoss) && linkedScript->GetBossState(linkedBoss) == IN_PROGRESS)
+            if (GuideLinkedEncounter(bot, run, *step, linkedScript, linkedBoss))
             {
-                run.Walk.GuideProgressMs = now;
-                run.Walk.GuideStepMs = now;
+                livingBoss = linkedScript->GetBossState(linkedBoss) != DONE;
+                if (linkedScript->GetBossState(linkedBoss) == IN_PROGRESS)
+                {
+                    run.Walk.GuideProgressMs = now;
+                    run.Walk.GuideStepMs = now;
+                }
             }
         }
 
@@ -1848,7 +1858,7 @@ BotGuideStep const* BotDungeonMgr::OpenGuideStep(Player* bot, Run& run, uint32 n
             bool const noPoint = !step->HasWorldCoordinate || step->InstanceMap != run.MapId;
             uint32 const idleSince = noPoint ? run.Walk.GuideStepMs : run.Walk.GuideProgressMs;
 
-            if (idleSince && now - idleSince >= walkTimeoutMs)
+            if (idleSince && BotPullerRules::GivesStepUp(now - idleSince, walkTimeoutMs, bot->GetMap()->IsMythicPlus(), livingBoss))
             {
                 DungeonGuideRow("failed", bot, run.Guide->Key, *step, run.Group, run.InstanceId)
                     .Str("reason", noPoint ? "no_point_target_absent" : "no_progress")
