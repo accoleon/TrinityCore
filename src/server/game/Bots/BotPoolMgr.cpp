@@ -36,6 +36,7 @@
 #include "WorldSession.h"
 #include <algorithm>
 #include <ranges>
+#include <tuple>
 #include <vector>
 
 namespace
@@ -1105,13 +1106,21 @@ void BotPoolMgr::WriteRosterRow(BotRosterEntry const& entry)
     BotPerf::Timed(BotPerf::Id::SyncDirectWrite, [&] { CharacterDatabase.DirectExecute(stmt); });
 }
 
-bool BotPoolMgr::ResolveAccountIds(uint32 gameAccountId, uint32& bnetAccountId, std::string& bnetEmail) const
+bool BotPoolMgr::ResolveAccountIds(uint32 gameAccountId, uint32& bnetAccountId, std::string& bnetEmail)
 {
+    if (auto const known = _bnetAccounts.find(gameAccountId); known != _bnetAccounts.end())
+    {
+        std::tie(bnetAccountId, bnetEmail) = known->second;
+        return true;
+    }
+
+    BotPerf::Scope const perfScope(BotPerf::Id::SyncBotAccount);
     bnetAccountId = Battlenet::AccountMgr::GetIdByGameAccount(gameAccountId);
-    if (!bnetAccountId)
+    if (!bnetAccountId || !Battlenet::AccountMgr::GetName(bnetAccountId, bnetEmail))
         return false;
 
-    return Battlenet::AccountMgr::GetName(bnetAccountId, bnetEmail);
+    _bnetAccounts.emplace(gameAccountId, std::pair(bnetAccountId, bnetEmail));
+    return true;
 }
 
 uint32 BotPoolMgr::CountEnabled() const

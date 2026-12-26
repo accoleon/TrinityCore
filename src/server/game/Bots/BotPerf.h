@@ -118,7 +118,7 @@ namespace BotPerf
         SyncFindStep,           // CharacterDatabase.PQuery for a guide step not in the route cache (BotGuideMgr::FindStepById)
         SyncRoster,             // BotPoolMgr::LoadRoster's CharacterDatabase.Query (world thread, every roster reload)
         SyncBotLogin,           // the per-login CharacterDatabase.Query set: goal, route, rotation, stored goal
-        SyncBotAccount,         // BotMgr::EnsureBotGameAccount's LoginDatabase queries (bot creation)
+        SyncBotAccount,         // LoginDatabase queries: BotMgr::EnsureBotGameAccount (bot creation), BotPoolMgr::ResolveAccountIds (first login)
         SyncOnceIndex,          // the read-once smart_scripts / areatrigger indexes (first use, then cached)
         SyncDirectWrite,        // CharacterDatabase.DirectExecute from bot code (route stop, LFG seat keep, problem marks)
         EncounterActivePolicy,  // BotEncounter::ActivePolicy on a dungeon map (map threads); acted = a policy was engaged

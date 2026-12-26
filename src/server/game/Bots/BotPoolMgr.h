@@ -292,7 +292,8 @@ private:
     void RecordLoginFailure(ObjectGuid guid, LoginState& state, std::string const& reason);
     void ParkBot(ObjectGuid guid, std::string const& reason, std::string const& detail, uint32 attempts, uint32 account);
     void WriteRosterRow(BotRosterEntry const& entry);
-    bool ResolveAccountIds(uint32 gameAccountId, uint32& bnetAccountId, std::string& bnetEmail) const;
+    /// The Battle.net account of a game account, from the login database the first time and from `_bnetAccounts` after that.
+    bool ResolveAccountIds(uint32 gameAccountId, uint32& bnetAccountId, std::string& bnetEmail);
     uint32 CountEnabled() const;
     uint32 CountOnlineEnabled() const;
     uint32 CountPendingLogins() const;
@@ -303,6 +304,8 @@ private:
     std::map<ObjectGuid, BotRosterEntry> _roster;   // bot-state: kept world-thread the persisted roster (character_bot_roster) the pool logs bots in from
     /// Retry bookkeeping per bot the pool tried to log in.
     std::map<ObjectGuid, LoginState> _logins;   // bot-state: kept world-thread the pool's login retry bookkeeping, which brings an enabled bot back after a logout
+    /// Id and email of the Battle.net account per game account: a relogin does not make the world thread wait for the login database.
+    std::map<uint32, std::pair<uint32, std::string>> _bnetAccounts;   // bot-state: kept world-thread a game account keeps its Battle.net account
     /// Enabled bots that are kept online beyond `Bot.AutoLogin.Max` because a
     /// wait's fill holds them (`SetBotHeld`).
     void EraseHeld(ObjectGuid guid);
