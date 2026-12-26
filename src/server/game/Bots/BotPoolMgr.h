@@ -305,7 +305,7 @@ private:
     /// Retry bookkeeping per bot the pool tried to log in.
     std::map<ObjectGuid, LoginState> _logins;   // bot-state: kept world-thread the pool's login retry bookkeeping, which brings an enabled bot back after a logout
     /// Id and email of the Battle.net account per game account: a relogin does not make the world thread wait for the login database.
-    std::map<uint32, std::pair<uint32, std::string>> _bnetAccounts;   // bot-state: kept world-thread a game account keeps its Battle.net account
+    std::map<uint32, std::pair<uint32, std::string>> _bnetAccounts;
     /// Enabled bots that are kept online beyond `Bot.AutoLogin.Max` because a
     /// wait's fill holds them (`SetBotHeld`).
     void EraseHeld(ObjectGuid guid);

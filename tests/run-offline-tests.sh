@@ -11,6 +11,9 @@
 #   (the builder container has network) and checked against the sha256 below, and catch2/catch_all.hpp is written
 #   as a one-line include of the former; objects and the `tests` binary land there too. Extra arguments go to the test binary (`"[BotRotationDsl]"`, `-l`).
 set -euo pipefail
+
+# The compiles leave the processor to the game servers of the same host.
+renice -n 19 $$ >/dev/null
 W=$1; shift || true
 S=/src; B=/build
 FLAGS=$(grep -E '^CXX_(DEFINES|INCLUDES)' $B/src/server/game/CMakeFiles/game.dir/flags.make | sed 's/^[A-Z_]* = //' | tr '\n' ' ')
