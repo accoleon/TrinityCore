@@ -1314,7 +1314,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             ai && ((ai->IsHazardEscapeUrgent() && (!orderedCast || movesCaster)
                 && !BotDefensivePlan::GoesOnEscape(BotAI::CastHoldsInPlace(bot, castInfo), movesCaster, castTarget == bot,
                     BotRotationDetail::DefensiveShare(castId), castInfo->CheckShapeshift(bot->GetShapeshiftForm()) != SPELL_CAST_OK))
-                || (ai->IsHazardEscaping() && !bot->HasUnitState(UNIT_STATE_ROOT) && BotAI::CastHoldsInPlace(bot, castInfo))))
+                || (BotAI::LeavesOnFoot(bot) && BotAI::CastHoldsInPlace(bot, castInfo))))
         {
             if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 7u))
                 FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "hazard_escape")

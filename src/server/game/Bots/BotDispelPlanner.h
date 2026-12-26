@@ -419,6 +419,7 @@ namespace BotDispelPlan
         float HealthPct = 100.0f;
         bool Falls = false;             // what is known to land on it takes it below the floor
         std::optional<Barred> Bar;      // the aura that bars the healer from it; none: the healer reaches it
+        bool Far = false;               // it stands out of the healer's range or sight as well: it comes to the healer, whose walk leaves the others
     };
     /// A member across the edge of such an aura needs the healer at this health or when it falls, and until it is above the other.
     constexpr float CROSS_BELOW_PCT = 50.0f, CROSS_UNTIL_PCT = 65.0f;

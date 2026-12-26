@@ -378,6 +378,10 @@ bool BotRotationMgr::TryResurrectPartyMember(Player* bot, bool inCombat)
         if (!bot->GetSpellHistory()->IsReady(info) || BotAI::GlobalCooldownBars(bot, info))
             continue;
 
+        // On its way out of harmful ground or a strike it stops for no raise: the walk ends the cast, and the stop ends the walk.
+        if (BotAI::LeavesOnFoot(bot) && BotAI::CastHoldsInPlace(bot, info))
+            continue;
+
         // The same two cast preconditions the rotation applies: a mounted caster can
         // cast nothing that is not mount-allowed, and the target must be in front. A bot in the air on a flight leg
         // casts after the landing (BotTravelMgr::OnFlightLeg).

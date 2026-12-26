@@ -1291,26 +1291,90 @@ TEST_CASE("Shelter plan: a damage dealer goes to the shelter chosen for tank and
     CHECK_FALSE(BotShelterPlan::PartysShelter(-1, -1));
 }
 
-TEST_CASE("BotShelterPlan: a strike over the party's shelter that lands in time does not send it to another one", "[bots][shelter]")
+TEST_CASE("BotShelterPlan: a member joins the party's shelter by the time in the hazard its walk adds", "[bots][shelter]")
 {
-    using BotShelterPlan::GATHER_LATE_MS;
-    using BotShelterPlan::ServesInTime;
+    // The hazard runs and both shelters are as far: the one the healer reaches.
+    CHECK(JoinsParty(4100, 4100, 0, 66.0f));
+    CHECK(JoinsParty(4200, 3700, 0, 75.0f));
+    CHECK_FALSE(JoinsParty(5200, 3700, 0, 75.0f));
+    // A healthy member bears more of it, up to a bound.
+    CHECK(JoinsParty(5200, 1800, 400, 100.0f));
+    CHECK_FALSE(JoinsParty(10000, 4300, 900, 100.0f));
+    CHECK_FALSE(JoinsParty(9500, 6000, 1000, 100.0f));
+    // One in its own shelter adds the whole walk; one with none stands in all of the hazard.
+    CHECK_FALSE(JoinsParty(5000, 0, 0, 100.0f));
+    CHECK(JoinsParty(10900, 11200, 0, 50.0f));
+    // Before the hazard only what is late counts.
+    CHECK(JoinsParty(8400, 1000, 4000, 100.0f));
+    CHECK_FALSE(JoinsParty(8400, 1000, 4000, 60.0f));
+}
+
+TEST_CASE("BotShelterPlan: a held member keeps its order to a shelter", "[bots][shelter]")
+{
+    CHECK(WaitsForRelease(true, false));
+    CHECK_FALSE(WaitsForRelease(true, true));
+    CHECK_FALSE(WaitsForRelease(false, false));
+}
+
+TEST_CASE("BotShelterPlan: a member waits at the edge of the hazard on its way", "[bots][shelter]")
+{
+    View view = At({ 0.0f, 0.0f }, { Shelter(40.0f, 0.0f, 6.0f, 6.0f, 1) }, { Ground(38.0f, 0.0f, 12.0f) });
+    std::optional<Point> const place = WaitPlace(view, 0);
+    REQUIRE(place.has_value());
+    CHECK(place->first > 22.0f);
+    CHECK(place->first < 26.0f);
+    CHECK(Clear(view.Shapes, *place, SPOT_CLEARANCE_YD));
+    // An idle creature on the way ends it sooner; one that stands at the edge, or inside, stays there.
+    view.Idle.Left.push_back(Ground(15.0f, 0.0f, 5.0f));
+    REQUIRE(WaitPlace(view, 0).has_value());
+    CHECK(WaitPlace(view, 0)->first < 10.0f);
+    view.Idle.Left.clear();
+    view.Bot = *place;
+    CHECK_FALSE(WaitPlace(view, 0).has_value());
+    view.Bot = { 30.0f, 0.0f };
+    CHECK_FALSE(WaitPlace(view, 0).has_value());
+    CHECK_FALSE(WaitPlace(view, -1).has_value());
+}
+
+TEST_CASE("BotShelterPlan: a strike over the party's shelter is waited for when another shelter is no nearer", "[bots][shelter]")
+{
+    // The party's shelter 29 yd one way under a strike, another one 29 yd the other way, the hazard running.
+    EscapeShape strike = Ground(29.0f, 0.0f, 12.0f);
+    strike.StrikesInSec = 2.4f;
+    View view = At({ 0.0f, 0.0f }, { Shelter(29.0f, 0.0f, 6.0f, 6.0f, 1), Shelter(-29.0f, 0.0f, 6.0f, 6.0f, 2) }, { strike });
+    view.HazardInSec = 0.0f;
+    view.HealthPct = 60.0f;
+    CHECK(Choose(view, 0, { 29.0f, 0.0f }).Index == -1);
+    // One that still takes long to land sends the member to the other.
+    view.Shapes.front().StrikesInSec = 6.0f;
+    CHECK(Choose(view, 0, { 29.0f, 0.0f }).Index == 1);
+}
+
+TEST_CASE("BotShelterPlan: a member ahead of its tank steps back over the edge of the hazard's reach", "[bots][shelter]")
+{
+    CHECK(StepsBack(true, false, 900, 7600, 4000));
+    // In time for a shelter, with a tank that is in, in a fight, or with the shelter nearer than the edge it goes on.
+    CHECK_FALSE(StepsBack(true, false, 900, 3500, 4000));
+    CHECK_FALSE(StepsBack(false, false, 900, 7600, 4000));
+    CHECK_FALSE(StepsBack(true, true, 900, 7600, 4000));
+    CHECK_FALSE(StepsBack(true, false, 8000, 7600, 4000));
+}
+
+TEST_CASE("BotShelterPlan: the shelter the pair stands in stays the party's when a strike over it is over sooner than another one is reached", "[bots][shelter]")
+{
     EscapeShape strike = Ground(0.0f, 0.0f, 12.0f);
-    strike.StrikesInSec = 3.0f;
-    View view = At({ 2.0f, 0.0f }, { Shelter(0.0f, 0.0f, 5.0f, 5.0f, 3), Shelter(68.0f, 0.0f, 5.0f, 5.0f, 4) }, { strike });
-    // It lands before the hazard begins, or before the member is there.
-    view.HazardInSec = 3.0f;
-    CHECK(ServesInTime(view, 0, 0, false));
-    view.HazardInSec = 1.0f;
-    CHECK_FALSE(ServesInTime(view, 0, 0, false));
-    CHECK(ServesInTime(view, 0, 3000, false));
-    // The shelter the pair is in serves it a little later too.
-    CHECK(ServesInTime(view, 0, 0, true));
-    view.Shapes[0].StrikesInSec = 1.1f + float(GATHER_LATE_MS) / 1000.0f;
-    CHECK_FALSE(ServesInTime(view, 0, 0, true));
+    strike.StrikesInSec = 3.5f;
+    View view = At({ 2.0f, 0.0f }, { Shelter(0.0f, 0.0f, 5.0f, 5.0f, 1), Shelter(68.0f, 0.0f, 5.0f, 5.0f, 2) }, { strike });
+    view.SpeedYd = 8.0f;
+    CHECK(ClearsInMs(view, 1) == 0u);
+    std::optional<uint32> const clear = ClearsInMs(view, 0);
+    REQUIRE(clear.has_value());
+    CHECK(*clear == 5000u);
+    // Kept while the hazard has run for a few seconds at most; else the one the pair is in soonest.
+    CHECK(SharedShelter({ { 0, 0, 0, 0, 0, *clear }, { 1, 6600, 5700, 0 } }, 0, 4000) == 0);
+    CHECK(SharedShelter({ { 0, 1200, 1500, 0, 0, *clear }, { 1, 6600, 5700, 0 } }, -1, 4000) == 0);
+    CHECK(SharedShelter({ { 0, 0, 0, 0, 0, 9000 }, { 1, 6600, 5700, 0 } }, 0, 4000) == 1);
     // Ground that stays rules it out.
     view.Shapes[0].StrikesInSec = -1.0f;
-    view.HazardInSec = 30.0f;
-    CHECK_FALSE(ServesInTime(view, 0, 0, true));
-    CHECK(ServesInTime(view, 1, 0, false));
+    CHECK_FALSE(ClearsInMs(view, 0).has_value());
 }

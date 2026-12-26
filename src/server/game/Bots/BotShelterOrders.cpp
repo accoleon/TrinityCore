@@ -45,6 +45,7 @@
 #include <optional>
 #include <string_view>
 #include <tuple>
+#include <utility>
 
 namespace
 {
@@ -61,6 +62,7 @@ namespace
     constexpr uint32 MIN_LEAD_MS = 6000;    // the seek starts at least this long before the hazard
     constexpr uint32 RELOG_MS = 5000;       // a held leave decision is written again after this
     constexpr uint32 KEEP_MS = 60000;       // a closed shelter order stays on the board this long
+    constexpr uint32 NONE_AGAIN_MS = 1000;  // and for one that found none and no way back to its tank
     constexpr uint32 WAIT_PLAN_MS = 500;    // a shelter is looked for this often for a member waiting outside a hazard
     constexpr float SEARCH_YD = 120.0f;     // shelters farther than this in a straight line are not path-tested
     constexpr float ENTRY_PROBE_YD = 15.0f; // a member whose walk enters the hazard's area within this far stands at its edge
@@ -453,6 +455,7 @@ namespace
         view.Idle = std::move(idle);
         view.Shelters = state.shelters;
         view.SpeedYd = std::max(baseMoveSpeed[MOVE_RUN], bot->GetSpeed(MOVE_RUN));
+        view.HealthPct = bot->GetHealthPct();
         view.ReachYd = float(state.msUntilCalm) / 1000.0f * view.SpeedYd;
         view.HazardInSec = float(state.msUntilWind) / 1000.0f;
         view.Path = [bot](BotShelterPlan::Point from, BotShelterPlan::Point to, std::vector<BotShelterPlan::Point>& points, float& yd)
@@ -490,10 +493,19 @@ namespace
         f.Side = goal.Side;
     }
 
-    /// A waiting member's spot: where it stands once that is clear of every hazard, kept while it stays clear.
-    void WaitWhereClear(Player* bot, BotShelterPlan::View const& view, BotOrder::ShelterFields& f)
+    /// A waiting member's spot: on the way to the party's shelter \a toward (-1: none), before the first hazard on it (`BotShelterPlan::WaitPlace`), else where it
+    /// stands once that is clear of every hazard, kept while it stays clear.
+    void WaitWhereClear(Player* bot, BotShelterPlan::View const& view, BotOrder::ShelterFields& f, int32 toward)
     {
         std::vector<BotHazard::EscapeShape> const shapes = BotShelterPlan::ShapesFor(view, -1);
+        if (std::optional<BotShelterPlan::Point> const place = BotShelterPlan::WaitPlace(view, toward))
+        {
+            f.HasSpot = true;
+            f.X = place->first;
+            f.Y = place->second;
+            f.Z = GroundZ(bot, f.X, f.Y, bot->GetPositionZ());
+            return;
+        }
         if (f.HasSpot && BotShelterPlan::Clear(shapes, { f.X, f.Y }, BotShelterPlan::WALK_CLEARANCE_YD))
             return;
         f.HasSpot = BotShelterPlan::Clear(shapes, view.Bot, BotShelterPlan::WALK_CLEARANCE_YD);
@@ -558,6 +570,7 @@ namespace
             BotShelterEllipse const& e = state.shelters[i];
             uint32 walkMs[2] = {};
             uint32 draws = 0;
+            uint32 clearMs = 0;
             bool serves = true;
             for (std::size_t m = 0; m < 2 && serves; ++m)
             {
@@ -573,7 +586,9 @@ namespace
                     draws = std::max(draws, BotShelterPlan::Draws(view.Idle, { e.X, e.Y }, points));
                 }
                 walkMs[m] = WalkMs(member, yd);
-                serves = BotShelterPlan::ServesInTime(view, int32(i), walkMs[m], int32(i) == keep);
+                std::optional<uint32> const clears = BotShelterPlan::ClearsInMs(view, int32(i));
+                serves = clears.has_value();
+                clearMs = std::max(clearMs, clears.value_or(0));
             }
             if (!serves)
                 continue;
@@ -588,7 +603,7 @@ namespace
                     || !BotShelterPlan::InSharedTime(WalkMs(member, yd), state.msUntilWind) || BotShelterPlan::Draws(idle, { e.X, e.Y }, points))
                     ++apart;
             }
-            options.push_back({ int32(i), walkMs[0], walkMs[1], draws, apart });
+            options.push_back({ int32(i), walkMs[0], walkMs[1], draws, apart, clearMs });
         }
         int32 const index = BotShelterPlan::SharedShelter(options, keep, state.msUntilWind);
         for (BotShelterPlan::SharedOption const& option : options)
@@ -696,6 +711,32 @@ namespace
         return order && !order->Shelter.Wait && order->Shelter.Index == index;
     }
 
+    /// Whether something holds \a bot where it stands, so that no order moves it.
+    bool HeldInPlace(Player const* bot)
+    {
+        return bot->HasUnitState(UNIT_STATE_ROOT | UNIT_STATE_STUNNED) || bot->HasAuraType(SPELL_AURA_MOD_ROOT) || bot->HasAuraType(SPELL_AURA_MOD_ROOT_2);
+    }
+
+    /// The shelter the open order of \a run's tank leads to when \a bot is another member; -1: none.
+    int32 TanksShelter(BotOrder::Board& board, Player const* bot, Run const& run, BotShelterState const& state)
+    {
+        Order const* const order = run.Tank == bot->GetGUID() ? nullptr : OpenOf(board, run.Tank);
+        return order && !order->Shelter.Wait && std::size_t(order->Shelter.Index) < state.shelters.size() ? order->Shelter.Index : -1;
+    }
+
+    /// Whether \a bot goes to the tank's shelter, \a walkMs over \a points away, instead of its own, \a ownMs() away (`BotShelterPlan::JoinsParty`). Late for the
+    /// hazard it is on the way alone: the walk wakes no idle creature (\a idle).
+    template <typename OwnMs>
+    bool JoinsTanks(Player const* bot, BotShelterState const& state, uint32 walkMs, OwnMs ownMs, std::vector<BotShelterPlan::Point> const& points,
+        BotShelterPlan::IdleReach const& idle)
+    {
+        bool const healer = BotOutputModel::Store::RoleOf(bot) == BotOutputModel::Role::Healer;
+        if (healer ? BotShelterPlan::InSharedTime(walkMs, state.msUntilWind) : walkMs <= state.msUntilWind + BotShelterPlan::JoinLateMs(bot->GetHealthPct()))
+            return true;
+        return !points.empty() && !BotShelterPlan::Draws(idle, points.back(), points)
+            && BotShelterPlan::JoinsParty(walkMs, ownMs(), state.msUntilWind, bot->GetHealthPct());
+    }
+
     /// \a bot's shelter for the seek: the tank's is chosen for it and the healer together (`SharedOf`). Another member's is the one it stands on unless the tank's lies out of heal reach of it, else the tank's when the member gets there before the hazard,
     /// else its own nearest by path; and its spot there, as a shelter order still to be issued. \a replaced is the member's
     /// order this one takes the place of. None when the member reaches no shelter at all.
@@ -717,16 +758,22 @@ namespace
         float yd = 0.0f;
         char const* via = moved ? "hazard" : "inside";
         if (!isTank && !moved)
-            if (Order const* const tankOrder = OpenOf(board, run.Tank); tankOrder && !tankOrder->Shelter.Wait
-                && tankOrder->Shelter.Index != index && std::size_t(tankOrder->Shelter.Index) < state.shelters.size())
+            if (int32 const tanks = TanksShelter(board, bot, run, state); tanks >= 0 && tanks != index)
             {
-                BotShelterEllipse const& e = state.shelters[tankOrder->Shelter.Index];
+                BotShelterEllipse const& e = state.shelters[tanks];
                 float const apartYd = index < 0 ? -1.0f : std::hypot(state.shelters[index].X - e.X, state.shelters[index].Y - e.Y);
                 float const z = GroundZ(bot, e.X, e.Y, bot->GetPositionZ());
-                if (BotShelterPlan::LeavesForTanks(apartYd) && PathYd(bot, e.X, e.Y, z, yd)
-                    && (isHealer ? BotShelterPlan::InSharedTime(WalkMs(bot, yd), state.msUntilWind) : WalkMs(bot, yd) <= state.msUntilWind + BotShelterPlan::JoinLateMs(bot->GetHealthPct())))
+                std::vector<BotShelterPlan::Point> points;
+                // The way to a shelter of its own: none while it stands in one, the rest of the hazard when it finds none.
+                auto const ownMs = [&]() -> uint32
                 {
-                    index = tankOrder->Shelter.Index;
+                    float ownYd = 0.0f;
+                    return index >= 0 ? 0 : NearestByPath(bot, state, idle, [](BotShelterEllipse const&) { return true; }, ownYd) >= 0 ? WalkMs(bot, ownYd) : state.msUntilCalm;
+                };
+                if (BotShelterPlan::LeavesForTanks(apartYd) && PathYd(bot, e.X, e.Y, z, yd, nullptr, &points)
+                    && JoinsTanks(bot, state, WalkMs(bot, yd), ownMs, points, idle))
+                {
+                    index = tanks;
                     via = "tank";
                     // What the walk there wakes was weighed when the shelter was chosen for the tank and the healer: the party fights it together.
                     if (BotShelterPlan::PartysShelter(index, party.SharedIndex))
@@ -740,7 +787,8 @@ namespace
                 BotShelterPlan::KeptShelter(index, party.SharedIndex, StandShelter(bot, run, state)), chosen);
             if (shared != index || shared < 0)
                 ShelterRow("shared", bot, run, state).Str("result", shared >= 0 ? "one" : "none").Int("index", shared).Int("stands_in", index)
-                    .UInt("tank_ms", chosen.TankMs).UInt("healer_ms", chosen.HealerMs).UInt("draws", chosen.Draws).UInt("apart", chosen.Apart).Emit();
+                    .UInt("tank_ms", chosen.TankMs).UInt("healer_ms", chosen.HealerMs).UInt("draws", chosen.Draws).UInt("apart", chosen.Apart)
+                    .UInt("clear_ms", chosen.ClearMs).Emit();
             // The healer's shelter the tank went to stays the party's.
             if (shared >= 0 || party.SharedIndex != index)
                 party.SharedIndex = shared;
@@ -791,8 +839,60 @@ namespace
             }
         }
 
+        Order order;
+        order.Kind = OrderKind::Shelter;
+        order.Bot = bot->GetGUID();
+        order.BotName = bot->GetName();
+        order.Party = run.Group;
+        order.Shelter.Cycle = state.cycle;
+        if (replaced)
+        {
+            order.Replaces = replaced->Id;
+            order.Attempt = uint8(std::min<uint32>(replaced->Attempt + 1, 255));
+        }
+        // A member out of heal reach of its fighting tank, with no shelter within that reach either, goes back to the tank.
+        auto const goesBack = [&](BotShelterPlan::View const& view) -> bool
+        {
+            Player const* const tank = isTank || GoesThere(board, run.Tank, index) ? nullptr : ObjectAccessor::GetPlayer(*bot, run.Tank);
+            if (!tank || !tank->IsAlive())
+                return false;
+            float const goalYd = index < 0 ? -1.0f : std::hypot(state.shelters[index].X - tank->GetPositionX(), state.shelters[index].Y - tank->GetPositionY());
+            float const hereYd = bot->GetExactDist2d(tank);
+            BotOrder::ShelterFields back = order.Shelter;
+            if (!BotShelterPlan::ReturnsToTank(tank->IsInCombat(), hereYd, goalYd, 0, state.msUntilWind, 0) || !PlaceAtTank(bot, tank, view, back)
+                || !BotShelterPlan::ReturnsToTank(true, hereYd, goalYd, back.EtaMs, state.msUntilWind, BotShelterPlan::JoinLateMs(bot->GetHealthPct())))
+                return false;
+            back.Wait = true;
+            back.Via = "back";
+            back.PlanMs = now;
+            back.Hazards = uint32(BotShelterPlan::ShapesFor(view, -1).size());
+            order.Shelter = back;
+            return true;
+        };
+        // Ahead of a tank that still stands outside the hazard's reach it waits beside it, not in a shelter of its own.
+        if (Player const* const tank = isTank || moved || ShelterAt(state.shelters, bot->GetPositionX(), bot->GetPositionY(), 0.0f) >= 0 ? nullptr
+            : ObjectAccessor::GetPlayer(*bot, run.Tank); tank && tank->IsAlive() && std::isfinite(state.edge.At))
+        {
+            constexpr float OUTSIDE_YD = 2.0f;
+            float const backYd = state.edge.PastYd(bot->GetPositionX(), bot->GetPositionY()) + OUTSIDE_YD;
+            if (BotShelterPlan::StepsBack(!state.Reaches(tank->GetAreaId(), *tank), bot->IsInCombat() || tank->IsInCombat(), WalkMs(bot, backYd),
+                index < 0 ? state.msUntilCalm : WalkMs(bot, yd) + SLACK_MS, state.msUntilWind))
+            {
+                BotOrder::ShelterFields& f = order.Shelter;
+                f.Wait = true;
+                f.Via = "edge";
+                f.PlanMs = now;
+                f.HasSpot = true;
+                f.X = bot->GetPositionX() - state.edge.NormalX * backYd;
+                f.Y = bot->GetPositionY() - state.edge.NormalY * backYd;
+                f.Z = GroundZ(bot, f.X, f.Y, bot->GetPositionZ());
+                f.PathYd = backYd;
+                f.EtaMs = WalkMs(bot, backYd);
+                return order;
+            }
+        }
         if (index < 0)
-            return std::nullopt;
+            return goesBack(ViewOf(bot, state, idle)) ? std::optional<Order>(order) : std::nullopt;
 
         BotShelterEllipse const& e = state.shelters[index];
         // The party stands in a ring round the tank's spot, the shelter's centre while no hazard covers it: the pack, the tank
@@ -804,18 +904,6 @@ namespace
             if (Order const* const tankOrder = OpenOf(board, run.Tank); tankOrder && !tankOrder->Shelter.Wait && tankOrder->Shelter.Index == index)
                 centre = { tankOrder->Shelter.X, tankOrder->Shelter.Y };
             spot = BotShelterPlan::MemberSpot(e, centre, SlotOf(bot));
-        }
-
-        Order order;
-        order.Kind = OrderKind::Shelter;
-        order.Bot = bot->GetGUID();
-        order.BotName = bot->GetName();
-        order.Party = run.Group;
-        order.Shelter.Cycle = state.cycle;
-        if (replaced)
-        {
-            order.Replaces = replaced->Id;
-            order.Attempt = uint8(std::min<uint32>(replaced->Attempt + 1, 255));
         }
 
         BotShelterPlan::View const view = ViewOf(bot, state, idle);
@@ -838,22 +926,8 @@ namespace
                 bot->GetExactDist2d(tank), std::hypot(state.shelters[index].X - tank->GetPositionX(), state.shelters[index].Y - tank->GetPositionY()))
                 && !GoesThere(board, run.Tank, index))
                 index = -1;
-        if (Player const* const tank = isTank || GoesThere(board, run.Tank, index) ? nullptr : ObjectAccessor::GetPlayer(*bot, run.Tank); tank && tank->IsAlive())
-        {
-            float const goalYd = index < 0 ? -1.0f : std::hypot(state.shelters[index].X - tank->GetPositionX(), state.shelters[index].Y - tank->GetPositionY());
-            float const hereYd = bot->GetExactDist2d(tank);
-            BotOrder::ShelterFields back = order.Shelter;
-            if (BotShelterPlan::ReturnsToTank(tank->IsInCombat(), hereYd, goalYd, 0, state.msUntilWind, 0) && PlaceAtTank(bot, tank, view, back)
-                && BotShelterPlan::ReturnsToTank(true, hereYd, goalYd, back.EtaMs, state.msUntilWind, BotShelterPlan::JoinLateMs(bot->GetHealthPct())))
-            {
-                back.Wait = true;
-                back.Via = "back";
-                back.PlanMs = now;
-                back.Hazards = uint32(BotShelterPlan::ShapesFor(view, -1).size());
-                order.Shelter = back;
-                return order;
-            }
-        }
+        if (goesBack(view))
+            return order;
         if (index < 0)
         {
             // Every shelter it reaches in time is covered, or lies out of its fighting tank's reach: it waits outside the hazard.
@@ -861,7 +935,7 @@ namespace
             order.Shelter.HasSpot = false;
             order.Shelter.Via = "hazard";
             order.Shelter.PlanMs = now;
-            WaitWhereClear(bot, view, order.Shelter);
+            WaitWhereClear(bot, view, order.Shelter, isTank ? party.SharedIndex : TanksShelter(board, bot, run, state));
         }
         else
         {
@@ -916,22 +990,23 @@ namespace
             .UInt("order_id", issued.Id).UInt("replaces", issued.Replaces).Emit();
     }
 
-    /// Whether \a bot, on its way to the shelter of \a f, looks again for the tank's: the tank's order leads to another one, and \a bot gets
-    /// there before the hazard or little later (`JoinLateMs`). Asked every WAIT_PLAN_MS.
+    /// Whether \a bot, on its way to the shelter of \a f, looks again for the tank's, before the hazard and while it runs: the tank's order leads to another one out of
+    /// heal reach of it, and the walk there is worth it (`JoinsTanks`). Asked every WAIT_PLAN_MS.
     bool JoinsTank(BotOrder::Board& board, Player* bot, Run const& run, BotShelterState const& state, BotOrder::ShelterFields& f, uint32 now)
     {
-        if (run.Tank == bot->GetGUID() || f.Arrived || !state.msUntilWind || getMSTimeDiff(f.PlanMs, now) < WAIT_PLAN_MS)
-            return false;
-        Order const* const tankOrder = OpenOf(board, run.Tank);
-        if (!tankOrder || tankOrder->Shelter.Wait || tankOrder->Shelter.Index == f.Index || std::size_t(tankOrder->Shelter.Index) >= state.shelters.size())
+        int32 const tanks = TanksShelter(board, bot, run, state);
+        if (f.Arrived || tanks < 0 || tanks == f.Index || getMSTimeDiff(f.PlanMs, now) < WAIT_PLAN_MS)
             return false;
         f.PlanMs = now;
-        BotShelterEllipse const& e = state.shelters[tankOrder->Shelter.Index];
-        float yd = 0.0f;
-        if (!PathYd(bot, e.X, e.Y, GroundZ(bot, e.X, e.Y, bot->GetPositionZ()), yd))
+        BotShelterEllipse const& e = state.shelters[tanks];
+        // Once the hazard runs, only a shelter apart from the party's is left for it.
+        if (!state.msUntilWind && std::size_t(f.Index) < state.shelters.size()
+            && !BotShelterPlan::LeavesForTanks(std::hypot(state.shelters[f.Index].X - e.X, state.shelters[f.Index].Y - e.Y)))
             return false;
-        return BotOutputModel::Store::RoleOf(bot) == BotOutputModel::Role::Healer ? BotShelterPlan::InSharedTime(WalkMs(bot, yd), state.msUntilWind)
-            : WalkMs(bot, yd) <= state.msUntilWind + BotShelterPlan::JoinLateMs(bot->GetHealthPct());
+        float yd = 0.0f;
+        std::vector<BotShelterPlan::Point> points;
+        return PathYd(bot, e.X, e.Y, GroundZ(bot, e.X, e.Y, bot->GetPositionZ()), yd, nullptr, &points)
+            && JoinsTanks(bot, state, WalkMs(bot, yd), [&] { return WalkMs(bot, bot->GetExactDist2d(f.X, f.Y)); }, points, IdleOf(bot, run));
     }
 
     /// Checks \a bot's open shelter order against the hazards round it: a spot or walk a hazard took is replaced, a waiting
@@ -939,8 +1014,10 @@ namespace
     void Recheck(BotOrder::Board& board, Player* bot, Run const& run, BotShelterOrders::Party& party, BotShelterState const& state, uint64 id, uint32 now)
     {
         Order* const order = board.Find(id);
-        BotShelterPlan::View const view = ViewOf(bot, state);
         BotOrder::ShelterFields& f = order->Shelter;
+        if (BotShelterPlan::WaitsForRelease(HeldInPlace(bot), ShelterAt(state.shelters, bot->GetPositionX(), bot->GetPositionY(), 0.0f) >= 0))
+            return;
+        BotShelterPlan::View const view = ViewOf(bot, state);
         if (f.Wait)
         {
             // On its way back to the tank the place goes with the tank; within reach of it the member waits like any other.
@@ -951,13 +1028,18 @@ namespace
                 f.Via = "hazard";
                 f.HasSpot = false;
             }
-            if (!back)
-                WaitWhereClear(bot, view, f);
             if (getMSTimeDiff(f.PlanMs, now) < WAIT_PLAN_MS)
+            {
+                if (!back)
+                    WaitWhereClear(bot, view, f, -1);
                 return;
+            }
             f.PlanMs = now;
+            BotShelterPlan::View const walk = ViewOf(bot, state, IdleOf(bot, run));
             if (back)
-                PlaceAtTank(bot, tank, ViewOf(bot, state, IdleOf(bot, run)), f);
+                PlaceAtTank(bot, tank, walk, f);
+            else
+                WaitWhereClear(bot, walk, f, run.Tank == bot->GetGUID() ? party.SharedIndex : TanksShelter(board, bot, run, state));
             if (std::optional<Order> next = Pick(board, bot, run, party, state, now, order); next && !next->Shelter.Wait)
             {
                 board.SetState(*order, OrderState::Cancelled, Reason::NeedGone, now);
@@ -1074,7 +1156,7 @@ namespace
             for (Player* const member : members)
             {
                 bool const fights = !tank || tank->IsInCombat() || !tank->getAttackers().empty();
-                if ((member != tank && !BotShelterPlan::MeasuresAll(run.Recovery.Active, fights, tankFinds)) || !state.Reaches(member->GetAreaId(), *member))
+                if (((!tank || member != tank) && !BotShelterPlan::MeasuresAll(run.Recovery.Active, fights, tankFinds)) || !state.Reaches(member->GetAreaId(), *member))
                     continue;
                 measured = true;
                 float yd = 0.0f;
@@ -1141,7 +1223,9 @@ namespace
         // A member outside the hazard's area is not moved by the shelter phase and follows as usual.
         for (Player* const member : members)
         {
-            if (!state.Reaches(member->GetAreaId(), *member) || party.Members[member->GetGUID()].None || BotCrossOrders::IsCrossing(member))
+            BotShelterOrders::Member& seeker = party.Members[member->GetGUID()];
+            // One that found no shelter is asked again: its party draws the creatures on its way into the fight.
+            if (!state.Reaches(member->GetAreaId(), *member) || (seeker.None && getMSTimeDiff(seeker.NoneMs, now) < NONE_AGAIN_MS) || BotCrossOrders::IsCrossing(member))
                 continue;
             // The tank a few steps from the edge of the hazard's reach goes on to its pack.
             float outYd = 0.0f;
@@ -1152,10 +1236,15 @@ namespace
             if (Order const* const open = OpenOf(board, member->GetGUID()))
                 Recheck(board, member, run, party, state, open->Id, now);
             else if (std::optional<Order> order = Pick(board, member, run, party, state, now))
+            {
+                seeker.None = false;
                 Issue(board, member, run, state, std::move(*order), now);
+            }
             else
             {
-                party.Members[member->GetGUID()].None = true;
+                seeker.NoneMs = now;
+                if (std::exchange(seeker.None, true))
+                    continue;
                 ShelterRow("target", member, run, state).Str("result", "none").Real("x", member->GetPositionX())
                     .Real("y", member->GetPositionY()).Emit();
             }
@@ -1461,6 +1550,16 @@ bool BotShelterOrders::EntersNow(Player* bot)
         return false;
     return state.phase == BotShelterState::Phase::Wind
         || state.msUntilWind <= WalkMs(bot, bot->GetExactDist2d(order->Shelter.X, order->Shelter.Y)) + ENTER_SLACK_MS;
+}
+
+bool BotShelterOrders::LeadsPast(Player* bot, float x, float y)
+{
+    if (!EntersNow(bot))
+        return false;
+    Order const* const order = PartyRef(bot).OrderOf(bot->GetGUID());
+    BotShelterState state;
+    return order && ReadState(bot->GetMap(), PartyRef(bot).RunOf(), state) && std::size_t(order->Shelter.Index) < state.shelters.size()
+        && !InEllipse(state.shelters[order->Shelter.Index], x, y, 0.0f);
 }
 
 bool BotShelterOrders::PartySeeks(Player* bot)

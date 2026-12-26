@@ -50,6 +50,7 @@ public:
     struct Member
     {
         bool None = false;          // no shelter is reachable: the member follows as usual
+        uint32 NoneMs = 0;          // when that was last looked at, getMSTime()
         bool HoldLogged = false;    // the member's row as the hazard starts is written
         uint32 FreesMs = 0;         // when it last was on its way to break a member's prison first, getMSTime() (`Frees`)
     };
@@ -145,6 +146,8 @@ public:
     /// Whether the hazard is on, or starts before \a bot could still wait and reach its shelter in time: its walk then goes on into
     /// a pack nobody has pulled.
     static bool EntersNow(Player* bot);
+    /// Whether \a bot must enter its shelter now (`EntersNow`) while a walk to (\a x, \a y) leads it elsewhere: not to the shelter's spot.
+    static bool LeadsPast(Player* bot, float x, float y);
     /// The shelter spot of the run's tank (or the waypoint of its walk there) while the party seeks shelter, false otherwise.
     static bool TankSpot(Player* tank, float& x, float& y, float& z);
     /// The spot a gather of \a tank is brought to while the party seeks shelter; false without one, and for a shelter that only opens with

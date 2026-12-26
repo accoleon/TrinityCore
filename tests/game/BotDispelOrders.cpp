@@ -1577,6 +1577,12 @@ TEST_CASE("Dispel planner: the healer and a low member come to one side of an au
     // The healer leaves no member that stands lower, nor goes when it is the lowest itself.
     CHECK_FALSE(PlanHealCrossing(healer, 90.0f, { across(patient(low, 40.0f), rooted), patient(other, 30.0f) }, nullptr, 1000, config).has_value());
     CHECK_FALSE(PlanHealCrossing(healer, 25.0f, { across(patient(low, 40.0f), rooted) }, nullptr, 1000, config).has_value());
+    // One out of the healer's range as well comes to it; held, nobody goes. It holds no healer back from another member.
+    auto const far = [](Patient one) { one.Far = true; return one; };
+    crossing = PlanHealCrossing(healer, 90.0f, { far(across(patient(low, 40.0f), free)) }, nullptr, 1000, config);
+    REQUIRE(crossing.has_value());
+    CHECK(crossing->Walker() == low);
+    CHECK_FALSE(PlanHealCrossing(healer, 90.0f, { far(across(patient(low, 40.0f), Side{ false, false, false, 0 })) }, nullptr, 1000, config).has_value());
 
     // On one side the walker stays for the casts, then goes back to its own place.
     Crossing under = *PlanHealCrossing(healer, 90.0f, { across(patient(low, 40.0f), rooted) }, nullptr, 1000, config);

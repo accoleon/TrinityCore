@@ -1,0 +1,32 @@
+== logs fights 18 killed 0 deaths 3 in 3
+    life median 209.14 mean 185.61 p90 240.80 
+    pack median 97.23 mean 100.96 p90 118.94 
+    dps median 3.76 mean 3.92 p90 5.23 
+    adps median 2.93 mean 3.04 p90 3.79 
+       22537757 [(654.3, 'DemonHunter-Havoc')]
+       27648502 [(740.7, 'Warrior-Arms')]
+       27677950 [(783.8, 'Warlock-Demonology')]
+== ra+rb log route fights 12 killed 12 deaths 1 in 1
+    life median 92.24 mean 92.50 p90 98.17 
+    pack median 156.76 mean 156.87 p90 167.56 
+    dps median 1.83 mean 1.79 p90 1.89 
+    adps median 2.14 mean 2.11 p90 2.30 
+       ra-md [(275.4, 262)]
+== wt fights 28 killed 28 deaths 5 in 4
+    life median 87.07 mean 90.19 p90 100.96 p 0.504
+    pack median 132.10 mean 135.17 p90 152.68 p 0.001
+    dps median 1.67 mean 1.67 p90 1.91 p 0.155
+    adps median 2.19 mean 2.07 p90 2.42 p 0.748
+       wt-tm [(392.3, 71)]
+       wt-tc [(532.6, 71)]
+       wt-vd [(311.4, 262), (311.8, 71)]
+       wt-vh [(314.3, 262)]
+deaths a fight, one-sided binomial p 0.882
+== wu fights 28 killed 28 deaths 2 in 2
+    life median 91.55 mean 90.90 p90 98.41 p 0.449
+    pack median 139.44 mean 139.91 p90 154.34 p 0.011
+    dps median 1.60 mean 1.62 p90 1.88 p 0.040
+    adps median 2.09 mean 2.02 p90 2.41 p 0.401
+       wu-vk [(317.4, 262)]
+       wu-vb [(254.4, 262)]
+deaths a fight, one-sided binomial p 0.657

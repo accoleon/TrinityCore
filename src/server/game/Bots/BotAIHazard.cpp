@@ -148,6 +148,14 @@ bool BotAI::CastHoldsInPlace(Player const* bot, SpellInfo const* spell)
         || (spell->IsChanneled() && !spell->IsMoveAllowedChannel());
 }
 
+bool BotAI::LeavesOnFoot(Player const* bot)
+{
+    constexpr uint32 PLACE_WALK_MS = 300;   // the walk is looked at every update
+    BotAI const* const ai = bot ? dynamic_cast<BotAI const*>(bot->GetAI()) : nullptr;
+    return ai && !bot->HasUnitState(UNIT_STATE_ROOT)
+        && (ai->IsHazardEscaping() || (ai->_placeWalkMs && getMSTimeDiff(ai->_placeWalkMs, getMSTime()) < PLACE_WALK_MS));
+}
+
 bool BotAI::UpdateLiquidHazard(uint32 now)
 {
     // The master hazard switch (`Bot.Avoid.Hazards`), as the quest and the combat layers read it.
@@ -2109,6 +2117,7 @@ bool BotAI::UpdatePlaceOrder(BotHazard::EscapeQuery const& query)
     // No chase and no kick leads the member off again before the cast it gathers for has landed.
     if (place.Need == BotPlacePlan::Need::Muster)
         _musterMs = getMSTime();
+    _placeWalkMs = 0;
     if (me->GetExactDist2d(place.X, place.Y) <= BotHazard::SPOT_ARRIVED_YD)
     {
         BotPlaceOrders::Arrived(me, place.Order);
@@ -2134,6 +2143,8 @@ bool BotAI::UpdatePlaceOrder(BotHazard::EscapeQuery const& query)
                 .UInt("left_ms", uint32(std::max(spell->GetTimer(), 0))).Str("source", "place").Emit();
             me->InterruptSpell(slot, slot == CURRENT_CHANNELED_SPELL);
         }
+    if (!reach)
+        _placeWalkMs = std::max<uint32>(getMSTime(), 1);
     if (_placeOrderId != place.Order)
     {
         _placeOrderId = place.Order;

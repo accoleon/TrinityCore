@@ -436,6 +436,7 @@ namespace BotShelterPlan
         float ReachYd = 0.0f;       // the walk the member ends before the instance hazard does: another shelter lies within it
         float HazardInSec = 0.0f;   // the instance hazard begins in this time (0: it runs)
         float SpeedYd = 7.0f;       // the member's run, yards a second
+        float HealthPct = 100.0f;   // how much longer in the hazard it bears for the party's shelter (`JoinLateMs`)
     };
 
     /// Where a member goes: its spot, and the waypoint it walks to first when the straight way there enters a hazard.
@@ -500,6 +501,24 @@ namespace BotShelterPlan
     /// much health bears a few seconds of the hazard, and alone nobody heals or dispels it until the hazard is over.
     constexpr float JOIN_LATE_HEALTH_PCT = 80.0f;
     constexpr uint32 JoinLateMs(float healthPct) { return healthPct >= JOIN_LATE_HEALTH_PCT ? GATHER_LATE_MS : 1000; }
+    /// Whether a member goes to the party's shelter, \a walkMs away, instead of its own, \a ownMs away and out of heal reach of it: what counts is the time in the
+    /// hazard the longer walk adds to that of the walk to its own (`JoinLateMs`). A walk that adds some ends no later than `JOIN_EXPOSED_MS` after the
+    /// hazard began. A member with no shelter of its own stands in the hazard to its end: that is its \a ownMs.
+    constexpr uint32 JOIN_EXPOSED_MS = 8000;
+    constexpr bool JoinsParty(uint32 walkMs, uint32 ownMs, uint32 untilHazardMs, float healthPct)
+    {
+        return walkMs <= untilHazardMs + JoinLateMs(healthPct) || walkMs <= ownMs
+            || (walkMs <= ownMs + JoinLateMs(healthPct) && walkMs <= untilHazardMs + JOIN_EXPOSED_MS);
+    }
+    /// Whether a member that crossed the edge of the hazard's reach ahead of its tank steps back over it, \a backMs away, and goes in with the party after the hazard: the
+    /// tank still stands outside, nobody fights, and the walk to a shelter, \a shelterMs, ends too late for the hazard.
+    constexpr bool StepsBack(bool tankOutside, bool fights, uint32 backMs, uint32 shelterMs, uint32 untilHazardMs)
+    {
+        return tankOutside && !fights && shelterMs > untilHazardMs && backMs < shelterMs;
+    }
+    /// Whether a member's order to a shelter stands although a hazard covers its way: a prison or a root holds it (\a held) outside every shelter (\a inside), so another
+    /// one is no nearer, and the hazard may be over once it walks.
+    constexpr bool WaitsForRelease(bool held, bool inside) { return held && !inside; }
 
     /// Whether a damage dealer first helps to break the prison of a member that the jailer's strike reaches where it is held (it lands in \a strikeMs;
     /// below 0: none is coming): that strike costs more than the hazard's first seconds. It strikes the prison for PRISON_STRIKE_MS or more when it walks
@@ -547,13 +566,13 @@ namespace BotShelterPlan
         uint32 HealerMs = 0;
         uint32 Draws = 0;
         uint32 Apart = 0;       // the party's other members that do not get there in time or draw creatures on the way, while nothing fights the tank
+        uint32 ClearMs = 0;     // until the last strike over it is over and a member back in it: neither stands in it sooner (`ClearsInMs`)
     };
+    /// When shelter \a index has a hazard-free spot for \a view's member: 0 at once; else when the running casts and the areas members carry that cover it are over,
+    /// with the walk back from their edge. None: ground that stays covers it.
+    TC_GAME_API std::optional<uint32> ClearsInMs(View const& view, int32 index);
     /// Whether a member of the pair takes a shelter \a walkMs away: a few seconds of the hazard cost less than all of it out of heal reach.
     constexpr bool InSharedTime(uint32 walkMs, uint32 untilHazardMs) { return GatherInTime(walkMs, untilHazardMs); }
-    /// Whether shelter \a index has a hazard-free spot for \a view's member when it is needed: a strike, or an area a member carries, that is over before the instance
-    /// hazard begins or the member's walk of \a walkMs ends covers none. The shelter the pair is in or was sent to (\a kept) may stay covered `GATHER_LATE_MS`
-    /// longer: the way to another one and back costs more.
-    TC_GAME_API bool ServesInTime(View const& view, int32 index, uint32 walkMs, bool kept);
     /// The one shelter of \a options for the tank and the healer: \a keep (the one the tank stands in, or was sent to before) while it serves
     /// both, else the one that leaves the fewest members in another (`Apart`), that draws least, that the later of the two reaches least late, and nearest to the tank. -1: none serves both.
     TC_GAME_API int32 SharedShelter(std::vector<SharedOption> const& options, int32 keep, uint32 untilHazardMs);
@@ -592,6 +611,9 @@ namespace BotShelterPlan
     /// The member's goal: a hazard-free spot of shelter \a first nearest \a prefer, else of another ellipse of the same
     /// shelter, else of the nearest other shelter within `ReachYd`; `Index` -1 when none is hazard-free and reached.
     TC_GAME_API Goal Choose(View const& view, int32 first, Point prefer);
+    /// Where the member waits for a hazard on its way to shelter \a index to pass: the last place of the walk there that lies out of every hazard and out of the
+    /// reach of the idle creatures. None: it stands in one already, no walk leads there, or the first step enters one.
+    TC_GAME_API std::optional<Point> WaitPlace(View const& view, int32 index);
     /// Whether the goal is chosen again with what the walks there wake: the walk to shelter \a first was weighed for both and needs no second look
     /// (\a weighed: false), and a strike over it sends the member to another one, \a chosen.
     constexpr bool WeighsAgain(int32 first, int32 chosen, bool weighed) { return !weighed && chosen >= 0 && chosen != first; }

@@ -1028,7 +1028,7 @@ namespace BotDispelPlan
         // The lowest the healer would leave behind.
         float reachedPct = healerPct;
         for (Patient const& patient : patients)
-            if (!patient.Bar)
+            if (!patient.Bar && !patient.Far)
                 reachedPct = std::min(reachedPct, patient.HealthPct);
 
         Patient const* lowest = nullptr;
@@ -1039,7 +1039,8 @@ namespace BotDispelPlan
             if (!(goesOn ? patient.HealthPct < CROSS_UNTIL_PCT || patient.Falls : patient.Bar && (patient.HealthPct <= CROSS_BELOW_PCT || patient.Falls)))
                 continue;
             // On one side the walker holds its place: the other's own order would lead it back over the edge.
-            Crosser const who = patient.Bar ? WhoCrosses(patient.Bar->Dispeller, patient.Bar->Bearer) : under->BearerWalks ? Crosser::Bearer : Crosser::Dispeller;
+            Crosser const who = patient.Bar && patient.Far ? patient.Bar->Bearer.Walks && !patient.Bar->Bearer.Tank ? Crosser::Bearer : Crosser::None
+                : patient.Bar ? WhoCrosses(patient.Bar->Dispeller, patient.Bar->Bearer) : under->BearerWalks ? Crosser::Bearer : Crosser::Dispeller;
             if (who == Crosser::None || (who == Crosser::Dispeller && patient.Bar && reachedPct <= CROSS_BELOW_PCT && reachedPct <= patient.HealthPct))
                 continue;
             if (!lowest || patient.HealthPct < lowest->HealthPct)

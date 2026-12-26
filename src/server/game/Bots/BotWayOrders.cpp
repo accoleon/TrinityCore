@@ -653,6 +653,9 @@ bool BotWayOrders::Owns(Player* bot)
     uint64 const errand = puller ? BotGateOrders::WalkOf(*entry.Controller(), run, bot) : BotGateOrders::ErrandOf(*entry.Controller(), run, bot);
     if (own && errand != member.Errand)
         return Release(bot, run, member, "errand");
+    // A walk led round creatures before the instance hazard came near gives way to the shelter.
+    if (own && member.Target.IsEmpty() && BotShelterOrders::LeadsPast(bot, member.GoalX, member.GoalY))
+        return Release(bot, run, member, "shelter");
 
     std::vector<Position> const* const followed = puller ? nullptr : BotPullChainOrders::FollowedTrail(bot->GetGUID(), run);
     bool const walking = bot->movespline->Initialized() && !bot->movespline->Finalized() && !bot->movespline->isParabolic();

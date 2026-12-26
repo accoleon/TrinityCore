@@ -1,0 +1,10 @@
+wt tm 392.3 71 Avatar of Determination by (1241464, 19) hp [67, 67, 40, 40, 9, 56, 24, 28] yd healer 35 tank 60 Forbearance None
+      {(65, 'external_refused', 6940, 71): 1, (65, 'full_heal', 633, 71): 17, (65, 'full_heal', 633, 'lives'): 2, (65, 'external_refused', 633, 71): 2, (71, 'none', None, 'empty'): 1, (71, 'used', 1295247, None): 1, (71, 'none', None, 'cooldown'): 1}
+wt tc 532.6 71 Terra Rumbler by (1296519, 8) hp [77, 100, 71, 73, 44, 48, 36, 25] yd healer 5 tank 11 Forbearance None
+      {(65, 'full_heal', 633, 'recovers'): 2, (65, 'defensive_hold', None, 'healed'): 1, (65, 'defensive_hold', None, 'under_bar'): 1, (71, 'none', None, 'empty'): 1, (71, 'none', None, 'casting_disabled'): 1}
+wt vd 311.4 262 Avatar of Determination by (1241464, 16) hp [49, 71, 71, 43, 44, 61, 45, 16] yd healer 56 tank 54 Forbearance None
+      {(65, 'full_heal', 633, 'recovers'): 7, (262, 'none', None, 'cooldown'): 2, (262, 'none', None, 'empty'): 1, (262, 'used', 1295247, None): 1}
+wt vd 311.8 71 Terra Rumbler by (1296519, 2) hp [67, 72, 49, 52, 34, 38, 12, 17] yd healer 52 tank 53 Forbearance None
+      {(65, 'full_heal', 633, 'recovers'): 7, (71, 'none', None, 'empty'): 1, (71, 'used', 1295247, None): 1, (71, 'none', None, 'cooldown'): 1}
+wt vh 314.3 262 Terra Rumbler by (1296519, 7) hp [52, 35, 69, 54, 45, 30, 22, 7] yd healer 59 tank 58 Forbearance None
+      {(65, 'defensive', 642, None): 1, (65, 'defensive_hold', None, 'healed'): 1, (65, 'full_heal', 633, 'out_of_reach'): 3, (262, 'none', None, 'empty'): 1, (262, 'used', 1295247, None): 1, (262, 'none', None, 'cooldown'): 1}

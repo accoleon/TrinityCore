@@ -39,6 +39,7 @@
 #include "SpellMgr.h"
 #include "BotRootOrders.h"
 #include "BotRotationMgrInternal.h"
+#include "BotShelterOrders.h"
 #include <algorithm>
 #include <optional>
 
@@ -233,9 +234,14 @@ namespace
             std::vector<BotDispelPlan::Patient> patients;
             for (Player* const member : members)
             {
-                if (member == healer || !member->IsInCombat() || !healer->IsWithinDistInMap(member, reach) || !healer->IsWithinLOSInMap(member))
+                if (member == healer || !member->IsInCombat())
+                    continue;
+                bool const far = !healer->IsWithinDistInMap(member, reach) || !healer->IsWithinLOSInMap(member);
+                // One the shelter from an instance hazard keeps away comes when that is over.
+                if (far && BotShelterOrders::Seeking(member))
                     continue;
                 BotDispelPlan::Patient patient;
+                patient.Far = far;
                 patient.Member = member->GetGUID();
                 patient.HealthPct = member->GetHealthPct();
                 BotTimeline::View const view = sBotRotationMgr->TimelineViewOf(member);
@@ -243,6 +249,8 @@ namespace
                 ObjectGuid source;
                 if (uint32 const bar = ai->InterferenceBetween(member, source))
                     patient.Bar = BotDispelPlan::Barred{ patient.Member, bar, source, SideOf(healer, member, members, bar, source), SideOf(member, healer, members, bar, source) };
+                else if (far)
+                    continue;
                 patients.push_back(std::move(patient));
             }
             auto const under = std::ranges::find_if(lane.Crossings(), [healer](BotDispelPlan::Crossing const& one) { return one.Heals && one.Dispeller == healer->GetGUID(); });

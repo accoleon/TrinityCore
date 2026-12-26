@@ -143,14 +143,20 @@ namespace
         if (strikeSec < 0.0f || !GoalIn(after, index, prefer, std::numeric_limits<float>::max(), idle, back))
             return false;
         float const speed = std::max(view.SpeedYd, 1.0f);
-        // The way back starts at the strike's edge, not where the member stands inside it.
+        // The way back starts at the strike's edge, not where the member stands inside it. One outside walks up to that edge meanwhile (`WaitPlace`).
         float backYd = back.PathYd;
+        float nearYd = 0.0f;
         for (EscapeShape const& shape : view.Shapes)
             if (OverInSec(shape) >= 0.0f && !shape.Frontal)
                 backYd = std::max(backYd, shape.Radius - Dist(back.Spot, { shape.X, shape.Y }));
-        float const lateSec = LeavesForTanks(Dist({ view.Shelters[index].X, view.Shelters[index].Y }, { view.Shelters[other].X, view.Shelters[other].Y }))
-            ? float(GATHER_LATE_MS) / 1000.0f : 0.0f;
-        return strikeSec + backYd / speed <= std::max(view.HazardInSec + lateSec, otherYd / speed);
+        if (std::optional<Point> const place = WaitPlace(view, index))
+            nearYd = std::min(backYd, Dist(view.Bot, *place));
+        float const backSec = std::max(backYd / speed, strikeSec + (backYd - nearYd) / speed);
+        bool const apart = LeavesForTanks(Dist({ view.Shelters[index].X, view.Shelters[index].Y }, { view.Shelters[other].X, view.Shelters[other].Y }));
+        if (!apart)
+            return backSec <= std::max(view.HazardInSec, otherYd / speed);
+        return backSec <= std::max(view.HazardInSec + float(GATHER_LATE_MS) / 1000.0f, otherYd / speed)
+            || JoinsParty(uint32(backSec * 1000.0f), uint32(otherYd / speed * 1000.0f), uint32(view.HazardInSec * 1000.0f), view.HealthPct);
     }
 }
 
@@ -158,26 +164,38 @@ namespace BotShelterPlan
 {
     bool LeavesForTanks(float apartYd) { return apartYd < 0.0f || apartYd > HEAL_APART_YD; }
 
-    bool ServesInTime(View const& view, int32 index, uint32 walkMs, bool kept)
+    std::optional<uint32> ClearsInMs(View const& view, int32 index)
     {
-        float const neededSec = std::max(view.HazardInSec, float(walkMs) / 1000.0f) + (kept ? float(GATHER_LATE_MS) / 1000.0f : 0.0f);
-        std::vector<EscapeShape> shapes = ShapesFor(view, index);
-        std::erase_if(shapes, [neededSec](EscapeShape const& shape) { return OverInSec(shape) >= 0.0f && OverInSec(shape) <= neededSec; });
         BotShelterEllipse const& e = view.Shelters[index];
-        return shapes.empty() || !SpotsIn(e, shapes, { e.X, e.Y }).empty();
+        Point const centre{ e.X, e.Y };
+        std::vector<EscapeShape> shapes = ShapesFor(view, index);
+        if (shapes.empty() || !SpotsIn(e, shapes, centre).empty())
+            return 0;
+        float sec = 0.0f;
+        for (EscapeShape const& shape : shapes)
+            if (OverInSec(shape) >= 0.0f)
+            {
+                float const backYd = shape.Frontal ? 0.0f : std::max(0.0f, shape.Radius - Dist(centre, { shape.X, shape.Y }));
+                sec = std::max(sec, OverInSec(shape) + backYd / std::max(view.SpeedYd, 1.0f));
+            }
+        std::erase_if(shapes, [](EscapeShape const& shape) { return OverInSec(shape) >= 0.0f; });
+        if (!shapes.empty() && SpotsIn(e, shapes, centre).empty())
+            return std::nullopt;
+        return uint32(sec * 1000.0f);
     }
 
     int32 SharedShelter(std::vector<SharedOption> const& options, int32 keep, uint32 untilHazardMs)
     {
         auto const lateMs = [untilHazardMs](SharedOption const& option)
         {
-            uint32 const walkMs = std::max(option.TankMs, option.HealerMs);
+            uint32 const walkMs = std::max({ option.TankMs, option.HealerMs, option.ClearMs });
             return walkMs > untilHazardMs ? walkMs - untilHazardMs : 0;
         };
         SharedOption const* best = nullptr;
         for (SharedOption const& option : options)
         {
-            if (option.Draws > 1 || !InSharedTime(option.TankMs, untilHazardMs) || !InSharedTime(option.HealerMs, untilHazardMs))
+            if (option.Draws > 1 || !InSharedTime(option.TankMs, untilHazardMs) || !InSharedTime(option.HealerMs, untilHazardMs)
+                || !InSharedTime(option.ClearMs, untilHazardMs))
                 continue;
             if (option.Index == keep)
                 return keep;
@@ -343,6 +361,34 @@ namespace BotShelterPlan
             }
         }
         return Goal();
+    }
+
+    std::optional<Point> WaitPlace(View const& view, int32 index)
+    {
+        if (index < 0 || std::size_t(index) >= view.Shelters.size())
+            return std::nullopt;
+        std::vector<EscapeShape> const hazards = ShapesFor(view, index);
+        std::vector<EscapeShape> idle = view.Idle.Left;
+        idle.insert(idle.end(), view.Idle.Later.begin(), view.Idle.Later.end());
+        auto const clear = [&](Point at) { return Clear(hazards, at, SPOT_CLEARANCE_YD) && Clear(idle, at, WALK_CLEARANCE_YD); };
+        std::vector<Point> points;
+        float yd = 0.0f;
+        if (!clear(view.Bot) || !view.Path(view.Bot, { view.Shelters[index].X, view.Shelters[index].Y }, points, yd))
+            return std::nullopt;
+        std::optional<Point> last;
+        for (std::size_t i = 0; i + 1 < points.size(); ++i)
+        {
+            uint32 const steps = std::max<uint32>(1, uint32(std::ceil(Dist(points[i], points[i + 1]) / WALK_STEP_YD)));
+            for (uint32 step = 1; step <= steps; ++step)
+            {
+                float const t = float(step) / float(steps);
+                Point const at{ points[i].first + t * (points[i + 1].first - points[i].first), points[i].second + t * (points[i + 1].second - points[i].second) };
+                if (!clear(at))
+                    return last;
+                last = at;
+            }
+        }
+        return last;
     }
 
     bool Keep(View const& view, Goal& goal)

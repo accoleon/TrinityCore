@@ -1182,10 +1182,14 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
     if (std::none_of(shorts.begin(), shorts.end(), [](float missing) { return missing > 0.0f; }))
         return false;
 
+    // On its way out of harmful ground or a strike it heals with what it casts on the move: the walk cancels the rest.
+    bool const leaves = !casting && BotAI::LeavesOnFoot(bot);
     std::vector<BotBlowHeal::Heal> heals;
     uint32 fastestMs = landMs + 1;
     for (SpellInfo const* const info : HealsOf(bot))
     {
+        if (leaves && BotAI::CastHoldsInPlace(bot, info))
+            continue;
         uint32 const castMs = HealCastMs(bot, info);
         bool const kept = HealKept(bot, info);
         for (std::size_t i = 0; i < members.size(); ++i)
@@ -1257,7 +1261,7 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
         std::vector<Player*> const on = { tank };
         std::vector<BotBlowHeal::Heal> forTank;
         for (SpellInfo const* const info : HealsOf(bot))
-            if (bot->IsWithinDistInMap(tank, info->GetMaxRange(true, bot)))
+            if (bot->IsWithinDistInMap(tank, info->GetMaxRange(true, bot)) && !(leaves && BotAI::CastHoldsInPlace(bot, info)))
             {
                 uint32 const castMs = HealCastMs(bot, info);
                 float const full = HealAmounts(bot, info, tank, on, castMs, castMs + 1).front();

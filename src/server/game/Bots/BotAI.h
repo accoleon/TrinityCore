@@ -950,6 +950,9 @@ public:
     /// Whether \a spell, cast now, holds \a bot in place (the test
     /// `Unit::IsMovementPreventedByCasting` applies to a running cast).
     static bool CastHoldsInPlace(Player const* bot, SpellInfo const* spell);
+    /// Whether \a bot is on its way out of a hazard, or to the place its controller ordered, so that a cast that holds it in place would stop that walk and be cancelled
+    /// by it. A held bot walks nowhere yet, and casts.
+    static bool LeavesOnFoot(Player const* bot);
     /// Whether \a bot fights a boss encounter: \a victim is a dungeon or world boss, or the instance has an
     /// encounter in progress.
     static bool InBossEncounter(Player const* bot, Unit const* victim);
@@ -2425,6 +2428,7 @@ private:
     uint32 _breathHoldOffMs = 0;        // an episode that arrived still under water: the next one waits from here
     float _breathX = 0.0f, _breathY = 0.0f, _breathZ = 0.0f;
     bool _hazardHasMove = false;
+    uint32 _placeWalkMs = 0;            // when the walk to an ordered place that no cast delays was last under way, getMSTime()
     uint64 _placeOrderId = 0;           // the place order last taken up: its row is written once
     // The last ground hazard the bot stepped out of (centre, radius, when): a melee damage dealer in reach whose spot
     // behind its target lies in it keeps its spot instead of walking back into it (UpdateCombatPosture).
