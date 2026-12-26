@@ -751,3 +751,12 @@ TEST_CASE("BotPatrolRules: a way back is free only when the tank may also sprint
         for (float const pace : { 10.5f, 8.4f, 5.9f })
             CHECK(clear(pace, float(wait)) > 0.0f);
 }
+
+TEST_CASE("BotPatrolRules: members go on with a puller that still draws", "[bots][patrol]")
+{
+    using BotPatrolRules::GoesWithPuller;
+    CHECK(GoesWithPuller(true, 2, 4));
+    // At the stand, and in a fight nobody draws to, they stand aside for a patrol.
+    CHECK_FALSE(GoesWithPuller(true, 4, 4));
+    CHECK_FALSE(GoesWithPuller(false, 0, 4));
+}

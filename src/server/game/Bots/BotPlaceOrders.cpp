@@ -20,6 +20,7 @@
 #include "BotAI.h"
 #include "BotAIInternal.h"
 #include "BotEncounter.h"
+#include "BotGateOrders.h"
 #include "BotInstanceController.h"
 #include "BotLfgMgr.h"
 #include "BotMgr.h"
@@ -295,7 +296,8 @@ void BotPlaceOrders::PlanParty(BotInstanceController& controller, ObjectGuid gro
         auto const unreached = [&](Player* mate)
             { return mate != healer && mate->IsInCombat() && (mate->GetExactDist2d(healer) > plan.HealYd || !healer->IsWithinLOSInMap(mate)
                 || BotPlacePlan::Clouded(plan, mate->GetPositionX(), mate->GetPositionY(), healer->GetPositionX(), healer->GetPositionY())); };
-        bool const out = stands && member.Ordered && (member.Part == Role::Healer ? unreached(tank) : member.Part == Role::Ranged && unreached(players[i]));
+        bool const out = stands && member.Ordered && BotPlacePlan::CountsUnreached(member.Part, member.Part == Role::Healer && unreached(tank),
+            member.Part == Role::Ranged && unreached(players[i]), BotGateOrders::HoldsBot(players[i]));
         uint32& since = party.OutMs[member.Guid];
         if (!out)
             since = 0;

@@ -1,0 +1,168 @@
+== xd
+   0.1 BEAR (4458,-4915) gate.open. boss=241812 world_state=921911 value=0 needed=1 spawns=14
+   0.1 BEAR (4458,-4915) gate.called.fits use_entry=244941 spawn=11000478 calls_entry=245752 arrive_s=24.3 proj_kill_s=39.5 proj_survival_s=-1 drawing=False puller_yd=174.4
+   0.1 BEAR (4458,-4915) gate.pick. boss=241812 use_entry=245716 spawn=11000479 cost=34 yd=278.1 nearest_spawn=11000478 nearest_cost=0 candidates=8 threats=181 costs=11000478:0:174 11000458:187:294 11000498:158:330 11000492:207:389 11000479:34:278 11000469:155:402 11000453:34:303 11000480:96:297 trips=11000478:439:92 11000458:469:119 
+   0.1 BEAR (4458,-4915) boon.skip. boss=241812 use_entry=257419 aura=1271545 spawn=11000454 reason=far walker=Lelflelflxd yd=162.4
+   7.2 ROGU (4353,-4954) gate.errand. boss=241812 use_entry=244941 spawn=11000478 yd=62.9 detour_yd=34.8 leads=False due_here=False fight_left_s=-1 puller_yd=4.6 gathers_left=6 spends_left=0 hold_spell=6770
+   8.5 BEAR (4336,-4962) boon.skip. boss=241812 use_entry=257419 aura=1271545 spawn=11000454 reason=guarded walker=Lelflelflxd guard_entry=241813 guard=Thornclaw Gatherer
+   8.5 BEAR (4336,-4962) boon.skip. boss=241812 use_entry=257419 aura=1271545 spawn=11000612 reason=far walker=Lelflelflxd yd=262.8
+  13.3 ROGU (4297,-4982) gate.use.used boss=241812 use_type=creature use_entry=244941 spawn=11000478 x=4297.0 y=-4982.3 z=96.3 summary=spellclicked creature 244941 'Berry Bush' (spawn 11000478) held_spell=0 errand=True
+ 242.2 WARR (4261,-5128) gate.errand. boss=241812 use_entry=245716 spawn=11000492 yd=137.9 detour_yd=22.1 leads=False due_here=True fight_left_s=7.8 puller_yd=128.5 gathers_left=5 spends_left=1 hold_spell=0
+ 251.4 WARR (4125,-5115) gate.use.used boss=241812 use_type=creature use_entry=245716 spawn=11000492 x=4124.0 y=-5115.1 z=101.2 summary=spellclicked in combat held_spell=0 errand=True
+ 254.3 ROGU (4143,-5103) gate.errand. boss=241812 use_entry=245716 spawn=11000469 yd=36.1 detour_yd=64.3 leads=False due_here=True fight_left_s=4.8 puller_yd=4.0 gathers_left=4 spends_left=2 hold_spell=0
+ 259.6 ROGU (4117,-5127) gate.use.used boss=241812 use_type=creature use_entry=245716 spawn=11000469 x=4115.5 y=-5127.0 z=104.6 summary=spellclicked in combat held_spell=0 errand=True
+ 261.1 BEAR (4139,-5105) boon.pick. boss=241812 use_entry=257419 spawn=11000612 aura=1271545 refresh_s=0 lacking=5 usable=2 at=fetch walker=Lelflelflxd yd=78.9
+ 272.2 MAGE (4188,-5174) boon.use.used boss=241812 use_type=creature use_entry=257419 spawn=11000612 aura=1271545 order_id=438 tries=1 summary=spellclicked creature 257419 'Warding Incense' (spawn 11000612)
+ 278.0 MAGE (4188,-5173) gate.errand. boss=241812 use_entry=245638 spawn=11000458 yd=90.7 detour_yd=88.5 leads=False due_here=False fight_left_s=-1 puller_yd=84.1 gathers_left=3 spends_left=3 hold_spell=0
+ 286.0 MAGE (4213,-5092) gate.use.used boss=241812 use_type=creature use_entry=245638 spawn=11000458 x=4219.1 y=-5087.8 z=89.5 summary=spellclicked creature 245638 'Salmon Pool' (spawn 11000458) held_spell=1239040 errand=True
+ 323.2 BEAR (4139,-5102) gate.none. boss=241812 gathers_left=2 helpers=3 ways=11000498:000 11000479:000 11000453:000 11000480:000
+ 323.2 BEAR (4139,-5102) gate.pick. boss=241812 use_entry=245716 spawn=11000479 cost=96 yd=220.0 nearest_spawn=11000498 nearest_cost=146 candidates=10 threats=150 costs=11000498:146:128 11000479:96:219 11000453:206:186 11000480:114:133 12190015:0:153 12190014:0:154 12190013:0:160 12190012:0:162 12190011:0:163 12190010:0:168 trips=1100
+ 331.1 BEAR (4200,-5131) gate.pick. boss=241812 use_entry=245716 spawn=11000479 cost=106 yd=153.2 nearest_spawn=11000498 nearest_cost=152 candidates=10 threats=150 costs=11000498:152:61 11000479:106:153 11000453:214:118 11000480:280:162 12190015:0:96 12190014:0:95 12190013:0:101 12190012:0:101 12190011:0:101 12190010:0:107 trips=11000
+ 333.2 BEAR (4218,-5135) gate.none. boss=241812 gathers_left=1 helpers=4 ways=11000498:0000 11000453:0000 11000480:0000
+ 343.3 BEAR (4281,-5139) gate.none. boss=241812 gathers_left=1 helpers=4 ways=11000498:0000 11000453:0000 11000480:0000
+ 351.3 BEAR (4332,-5161) gate.walk_fight. boss=241812 begins=True spawn=11000479
+ 351.8 WARR (4327,-5157) gate.errand. boss=241812 use_entry=245821 spawn=12190011 yd=87.6 detour_yd=0.2 leads=True due_here=False fight_left_s=-1 puller_yd=6.9 gathers_left=1 spends_left=4 hold_spell=0
+ 351.8 MAGE (4326,-5156) gate.errand. boss=241812 use_entry=245716 spawn=11000453 yd=27.7 detour_yd=1.1 leads=True due_here=True fight_left_s=-1 puller_yd=7.9 gathers_left=1 spends_left=4 hold_spell=0
+ 351.8 ROGU (4329,-5157) gate.errand. boss=241812 use_entry=245821 spawn=12190012 yd=96.1 detour_yd=0.5 leads=True due_here=False fight_left_s=-1 puller_yd=5.0 gathers_left=1 spends_left=4 hold_spell=0
+ 353.3 MAGE (4309,-5178) gate.use.used boss=241812 use_type=creature use_entry=245716 spawn=11000453 x=4309.0 y=-5178.6 z=100.2 summary=spellclicked in combat held_spell=0 errand=True
+ 354.3 MAGE (4309,-5178) gate.errand. boss=241812 use_entry=245716 spawn=11000479 yd=39.9 detour_yd=78.0 leads=True due_here=True fight_left_s=-1 puller_yd=27.1 gathers_left=1 spends_left=3 hold_spell=0
+ 354.8 BEAR (4327,-5160) gate.walk_fight. boss=241812 begins=False spawn=0
+ 357.4 MAGE (4347,-5171) gate.use.used boss=241812 use_type=creature use_entry=245716 spawn=11000479 x=4348.3 y=-5170.2 z=104.5 summary=spellclicked in combat held_spell=0 errand=True
+ 358.3 MAGE (4344,-5167) gate.errand. boss=241812 use_entry=245821 spawn=12190010 yd=98.8 detour_yd=2.5 leads=True due_here=False fight_left_s=-1 puller_yd=18.9 gathers_left=0 spends_left=3 hold_spell=0
+ 360.1 ROGU (4254,-5218) gate.use.used boss=241812 use_type=creature use_entry=245821 spawn=12190012 x=4253.6 y=-5217.5 z=109.3 summary=spellclicked in combat held_spell=0 errand=True
+ 362.9 ROGU (4250,-5213) gate.errand. boss=241812 use_entry=245821 spawn=12190014 yd=6.6 detour_yd=8.3 leads=True due_here=False fight_left_s=-1 puller_yd=91.1 gathers_left=0 spends_left=3 hold_spell=0
+ 363.9 ROGU (4245,-5215) gate.use.used boss=241812 use_type=creature use_entry=245821 spawn=12190014 x=4244.5 y=-5215.7 z=109.3 summary=spellclicked in combat held_spell=0 errand=True
+ 366.9 ROGU (4245,-5208) gate.errand. boss=241812 use_entry=245821 spawn=12190013 yd=13.8 detour_yd=7.4 leads=True due_here=False fight_left_s=-1 puller_yd=92.3 gathers_left=0 spends_left=2 hold_spell=0
+ 368.6 ROGU (4247,-5219) gate.use.used boss=241812 use_type=creature use_entry=245821 spawn=12190013 x=4247.2 y=-5221.2 z=109.3 summary=spellclicked in combat held_spell=0 errand=True
+ 370.5 WARR (4259,-5212) gate.use.used boss=241812 use_type=creature use_entry=245821 spawn=12190011 x=4259.5 y=-5212.9 z=109.3 summary=spellclicked in combat held_spell=0 errand=True
+ 371.4 ROGU (4246,-5213) gate.errand. boss=241812 use_entry=245821 spawn=12190015 yd=8.6 detour_yd=13.6 leads=True due_here=False fight_left_s=-1 puller_yd=94.4 gathers_left=0 spends_left=1 hold_spell=0
+ 372.7 ROGU (4240,-5218) gate.use.used boss=241812 use_type=creature use_entry=245821 spawn=12190015 x=4239.6 y=-5218.8 z=109.3 summary=spellclicked in combat held_spell=0 errand=True
+ 382.8 MAGE (4261,-5219) gate.use.used boss=241812 use_type=creature use_entry=245821 spawn=12190010 x=4260.7 y=-5219.5 z=109.3 summary=spellclicked in combat held_spell=0 errand=True
+ 401.6 BEAR (4318,-5164) gate.done. boss=241812 world_state=921911 value=1 needed=1 uses=12 s=74.7
+== xe
+   0.0 BEAR (4458,-4915) gate.open. boss=241812 world_state=921911 value=0 needed=1 spawns=14
+   0.0 BEAR (4458,-4915) gate.called.fits use_entry=244941 spawn=11000478 calls_entry=245752 arrive_s=24.8 proj_kill_s=40 proj_survival_s=-1 drawing=False puller_yd=174.4
+   0.1 BEAR (4458,-4915) gate.pick. boss=241812 use_entry=245716 spawn=11000479 cost=34 yd=278.1 nearest_spawn=11000478 nearest_cost=0 candidates=8 threats=181 costs=11000478:0:174 11000458:187:294 11000498:158:330 11000492:207:389 11000479:34:278 11000469:155:402 11000453:34:303 11000480:96:297 trips=11000478:439:92 11000458:469:119 
+   0.1 BEAR (4458,-4915) boon.skip. boss=241812 use_entry=257419 aura=1271545 spawn=11000454 reason=far walker=Shaebraetxe yd=167.0
+   7.3 ROGU (4353,-4955) gate.errand. boss=241812 use_entry=244941 spawn=11000478 yd=62.3 detour_yd=35.7 leads=False due_here=False fight_left_s=-1 puller_yd=6.2 gathers_left=6 spends_left=0 hold_spell=6770
+   8.3 BEAR (4336,-4961) boon.skip. boss=241812 use_entry=257419 aura=1271545 spawn=11000454 reason=guarded walker=Shaebraetxe guard_entry=241813 guard=Thornclaw Gatherer
+   8.3 BEAR (4336,-4961) boon.skip. boss=241812 use_entry=257419 aura=1271545 spawn=11000612 reason=far walker=Shaebraetxe yd=274.3
+  13.1 ROGU (4297,-4982) gate.use.used boss=241812 use_type=creature use_entry=244941 spawn=11000478 x=4297.0 y=-4982.3 z=96.3 summary=spellclicked creature 244941 'Berry Bush' (spawn 11000478) held_spell=0 errand=True
+  83.7 BEAR (4314,-5083) boon.pick. boss=241812 use_entry=257419 spawn=11000454 aura=1271545 refresh_s=0 lacking=5 usable=2 at=fetch walker=Shaebraetxe yd=52.4
+  89.6 WARR (4329,-5026) boon.use.used boss=241812 use_type=creature use_entry=257419 spawn=11000454 aura=1271545 order_id=199 tries=1 summary=spellclicked creature 257419 'Warding Incense' (spawn 11000454)
+ 218.2 ROGU (4147,-5118) gate.errand. boss=241812 use_entry=245716 spawn=11000469 yd=32.7 detour_yd=51.6 leads=True due_here=True fight_left_s=3.2 puller_yd=7.7 gathers_left=5 spends_left=0 hold_spell=0
+ 219.7 WARR (4147,-5118) gate.errand. boss=241812 use_entry=245638 spawn=11000458 yd=78.6 detour_yd=67.9 leads=True due_here=True fight_left_s=1.6 puller_yd=8.1 gathers_left=4 spends_left=0 hold_spell=0
+ 219.7 MAGE (4128,-5111) gate.errand. boss=241812 use_entry=245716 spawn=11000492 yd=5.8 detour_yd=5.9 leads=True due_here=True fight_left_s=1.6 puller_yd=28.2 gathers_left=4 spends_left=0 hold_spell=0
+ 220.7 MAGE (4124,-5115) gate.use.used boss=241812 use_type=creature use_entry=245716 spawn=11000492 x=4124.0 y=-5115.1 z=101.2 summary=spellclicked in combat held_spell=0 errand=True
+ 221.8 ROGU (4120,-5126) gate.use.used boss=241812 use_type=creature use_entry=245716 spawn=11000469 x=4115.5 y=-5127.0 z=104.6 summary=spellclicked creature 245716 'Barrel of Apples' (spawn 11000469), taken by its script held_spell=0 errand=True
+ 223.8 WARR (4215,-5091) gate.use.used boss=241812 use_type=creature use_entry=245638 spawn=11000458 x=4219.1 y=-5087.8 z=89.5 summary=spellclicked creature 245638 'Salmon Pool' (spawn 11000458) held_spell=1239040 errand=True
+ 230.6 BEAR (4154,-5122) gate.none. boss=241812 gathers_left=2 helpers=4 ways=11000498:0000 11000479:0000 11000453:0000 11000480:0000
+ 230.7 BEAR (4154,-5122) gate.pick. boss=241812 use_entry=245716 spawn=11000479 cost=104 yd=200.5 nearest_spawn=11000498 nearest_cost=146 candidates=10 threats=150 costs=11000498:146:105 11000479:104:200 11000453:206:165 11000480:252:150 12190015:0:129 12190014:0:130 12190013:0:136 12190012:0:138 12190011:0:139 12190010:0:144 trips=11
+ 240.9 BEAR (4223,-5137) gate.none. boss=241812 gathers_left=1 helpers=4 ways=11000498:0000 11000453:0000 11000480:0000
+ 251.0 BEAR (4291,-5146) gate.none. boss=241812 gathers_left=1 helpers=4 ways=11000498:0000 11000453:0000 11000480:0000
+ 257.0 BEAR (4321,-5153) gate.pick. boss=241812 use_entry=245716 spawn=11000479 cost=40 yd=32.2 nearest_spawn=11000453 nearest_cost=40 candidates=10 threats=150 costs=11000498:184:75 11000479:40:32 11000453:40:28 11000480:196:238 12190015:40:105 12190014:40:99 12190013:40:100 12190012:40:93 12190011:40:86 12190010:40:90 trips=11000498
+ 259.1 BEAR (4334,-5161) gate.walk_fight. boss=241812 begins=True spawn=11000479
+ 259.1 WARR (4327,-5156) gate.errand. boss=241812 use_entry=245716 spawn=11000453 yd=28.6 detour_yd=0.9 leads=True due_here=True fight_left_s=-1 puller_yd=8.8 gathers_left=1 spends_left=4 hold_spell=0
+ 259.1 ROGU (4327,-5156) gate.errand. boss=241812 use_entry=245821 spawn=12190011 yd=88.5 detour_yd=0.2 leads=True due_here=False fight_left_s=-1 puller_yd=9.3 gathers_left=1 spends_left=4 hold_spell=0
+ 260.1 MAGE (4325,-5155) gate.errand. boss=241812 use_entry=245821 spawn=12190012 yd=95.0 detour_yd=0.6 leads=True due_here=False fight_left_s=-1 puller_yd=11.7 gathers_left=0 spends_left=3 hold_spell=0
+ 260.6 WARR (4309,-5179) gate.use.used boss=241812 use_type=creature use_entry=245716 spawn=11000453 x=4309.0 y=-5178.6 z=100.2 summary=spellclicked in combat held_spell=0 errand=True
+ 261.6 WARR (4312,-5177) gate.errand. boss=241812 use_entry=245716 spawn=11000479 yd=37.3 detour_yd=72.5 leads=True due_here=True fight_left_s=-1 puller_yd=33.4 gathers_left=1 spends_left=3 hold_spell=0
+ 262.1 BEAR (4346,-5163) gate.walk_fight. boss=241812 begins=False spawn=0
+ 265.9 WARR (4342,-5169) gate.use.used boss=241812 use_type=creature use_entry=245716 spawn=11000479 x=4348.3 y=-5170.2 z=104.5 summary=spellclicked in combat held_spell=0 errand=True
+ 266.6 WARR (4340,-5168) gate.errand. boss=241812 use_entry=245821 spawn=12190010 yd=94.1 detour_yd=2.6 leads=True due_here=False fight_left_s=-1 puller_yd=8.9 gathers_left=0 spends_left=2 hold_spell=0
+ 266.9 ROGU (4260,-5213) gate.use.used boss=241812 use_type=creature use_entry=245821 spawn=12190011 x=4259.5 y=-5212.9 z=109.3 summary=spellclicked in combat held_spell=0 errand=True
+ 269.6 ROGU (4262,-5208) gate.errand. boss=241812 use_entry=245821 spawn=12190013 yd=20.0 detour_yd=10.2 leads=True due_here=False fight_left_s=-1 puller_yd=95.0 gathers_left=0 spends_left=3 hold_spell=0
+ 272.4 ROGU (4248,-5221) gate.use.used boss=241812 use_type=creature use_entry=245821 spawn=12190013 x=4247.2 y=-5221.2 z=109.3 summary=spellclicked in combat held_spell=0 errand=True
+ 275.2 ROGU (4247,-5215) gate.errand. boss=241812 use_entry=245821 spawn=12190014 yd=2.6 detour_yd=4.2 leads=True due_here=False fight_left_s=-1 puller_yd=111.7 gathers_left=0 spends_left=2 hold_spell=0
+ 275.7 ROGU (4245,-5215) gate.use.used boss=241812 use_type=creature use_entry=245821 spawn=12190014 x=4244.5 y=-5215.7 z=109.3 summary=spellclicked in combat held_spell=0 errand=True
+ 278.7 ROGU (4245,-5207) gate.errand. boss=241812 use_entry=245821 spawn=12190015 yd=12.7 detour_yd=12.4 leads=True due_here=False fight_left_s=-1 puller_yd=110.1 gathers_left=0 spends_left=1 hold_spell=0
+ 280.5 ROGU (4240,-5218) gate.use.used boss=241812 use_type=creature use_entry=245821 spawn=12190015 x=4239.6 y=-5218.8 z=109.3 summary=spellclicked in combat held_spell=0 errand=True
+ 288.3 WARR (4261,-5219) gate.use.used boss=241812 use_type=creature use_entry=245821 spawn=12190010 x=4260.7 y=-5219.5 z=109.3 summary=spellclicked in combat held_spell=0 errand=True
+ 301.3 MAGE (4275,-5178) gate.errand. boss=241812 use_entry=245821 spawn=12190012 yd=44.9 detour_yd=1.3 leads=True due_here=False fight_left_s=-1 puller_yd=74.9 gathers_left=0 spends_left=1 hold_spell=0
+ 329.0 MAGE (4306,-5171) gate.errand. boss=241812 use_entry=245821 spawn=12190012 yd=70.0 detour_yd=0.6 leads=True due_here=False fight_left_s=-1 puller_yd=41.8 gathers_left=0 spends_left=1 hold_spell=0
+ 344.1 MAGE (4254,-5217) gate.use.used boss=241812 use_type=creature use_entry=245821 spawn=12190012 x=4253.6 y=-5217.5 z=109.3 summary=spellclicked in combat held_spell=0 errand=True
+ 362.6 BEAR (4330,-5157) gate.done. boss=241812 world_state=921911 value=1 needed=1 uses=12 s=126.0
+== xf
+   0.1 BEAR (4458,-4915) gate.open. boss=241812 world_state=921911 value=0 needed=1 spawns=14
+   0.1 BEAR (4458,-4915) gate.called.fits use_entry=244941 spawn=11000478 calls_entry=245752 arrive_s=24.9 proj_kill_s=40 proj_survival_s=-1 drawing=False puller_yd=174.5
+   0.1 BEAR (4458,-4915) gate.pick. boss=241812 use_entry=245716 spawn=11000479 cost=34 yd=278.1 nearest_spawn=11000478 nearest_cost=0 candidates=8 threats=181 costs=11000478:0:174 11000458:187:294 11000498:158:330 11000492:207:389 11000479:34:278 11000469:155:402 11000453:34:303 11000480:96:297 trips=11000478:439:92 11000458:469:119 
+   0.2 BEAR (4459,-4914) boon.skip. boss=241812 use_entry=257419 aura=1271545 spawn=11000454 reason=far walker=Shaebraetxf yd=167.4
+   7.5 ROGU (4353,-4948) gate.errand. boss=241812 use_entry=244941 spawn=11000478 yd=65.5 detour_yd=32.4 leads=False due_here=False fight_left_s=-1 puller_yd=12.2 gathers_left=6 spends_left=0 hold_spell=6770
+   8.5 BEAR (4332,-4964) boon.skip. boss=241812 use_entry=257419 aura=1271545 spawn=11000454 reason=guarded walker=Lelflelflxf guard_entry=241813 guard=Thornclaw Gatherer
+   8.5 BEAR (4332,-4964) boon.skip. boss=241812 use_entry=257419 aura=1271545 spawn=11000612 reason=far walker=Lelflelflxf yd=254.6
+  12.8 ROGU (4297,-4982) gate.use.used boss=241812 use_type=creature use_entry=244941 spawn=11000478 x=4297.0 y=-4982.3 z=96.3 summary=spellclicked creature 244941 'Berry Bush' (spawn 11000478) held_spell=0 errand=True
+  84.9 BEAR (4304,-5078) boon.pick. boss=241812 use_entry=257419 spawn=11000454 aura=1271545 refresh_s=0 lacking=5 usable=2 at=fetch walker=Lelflelflxf yd=62.4
+  94.9 MAGE (4330,-5026) boon.use.used boss=241812 use_type=creature use_entry=257419 spawn=11000454 aura=1271545 order_id=211 tries=1 summary=spellclicked creature 257419 'Warding Incense' (spawn 11000454)
+ 260.2 ROGU (4279,-5114) gate.errand. boss=241812 use_entry=245716 spawn=11000492 yd=154.8 detour_yd=210.5 leads=True due_here=True fight_left_s=7.7 puller_yd=146.5 gathers_left=5 spends_left=0 hold_spell=0
+ 266.3 WARR (4128,-5123) gate.errand. boss=241812 use_entry=245716 spawn=11000469 yd=13.4 detour_yd=21.3 leads=True due_here=True fight_left_s=1.3 puller_yd=5.9 gathers_left=4 spends_left=0 hold_spell=0
+ 268.3 MAGE (4141,-5129) gate.errand. boss=241812 use_entry=245638 spawn=11000458 yd=88.3 detour_yd=80.8 leads=True due_here=True fight_left_s=1.0 puller_yd=13.6 gathers_left=3 spends_left=0 hold_spell=0
+ 268.3 WARR (4116,-5127) gate.use.used boss=241812 use_type=creature use_entry=245716 spawn=11000469 x=4115.5 y=-5127.0 z=104.6 summary=spellclicked in combat held_spell=0 errand=True
+ 297.2 ROGU (4131,-5118) gate.use.used boss=241812 use_type=creature use_entry=245716 spawn=11000492 x=4124.0 y=-5115.1 z=101.2 summary=spellclicked creature 245716 'Barrel of Apples' (spawn 11000492), taken by its script held_spell=0 errand=True
+ 302.1 BEAR (4132,-5119) gate.pick. boss=241812 use_entry=245716 spawn=11000479 cost=104 yd=222.0 nearest_spawn=11000498 nearest_cost=152 candidates=10 threats=150 costs=11000498:152:126 11000479:104:222 11000453:212:186 11000480:116:150 12190015:0:146 12190014:0:148 12190013:0:154 12190012:0:156 12190011:0:158 12190010:0:163 trips=11
+ 304.9 BEAR (4136,-5119) gate.pick. boss=241812 use_entry=245716 spawn=11000479 cost=104 yd=218.7 nearest_spawn=11000498 nearest_cost=152 candidates=10 threats=150 costs=11000498:152:123 11000479:104:218 11000453:212:183 11000480:116:150 12190015:0:143 12190014:0:145 12190013:0:151 12190012:0:153 12190011:0:155 12190010:0:160 trips=11
+ 307.5 MAGE (4167,-5105) gate.errand. boss=241812 use_entry=245638 spawn=11000458 yd=54.7 detour_yd=47.9 leads=True due_here=True fight_left_s=-1 puller_yd=33.7 gathers_left=3 spends_left=0 hold_spell=0
+ 307.5 BEAR (4137,-5120) gate.pick. boss=241812 use_entry=245716 spawn=11000479 cost=104 yd=217.6 nearest_spawn=11000498 nearest_cost=152 candidates=10 threats=150 costs=11000498:152:122 11000479:104:217 11000453:212:182 11000480:116:150 12190015:0:142 12190014:0:144 12190013:0:150 12190012:0:152 12190011:0:154 12190010:0:159 trips=11
+ 316.8 MAGE (4211,-5089) gate.use.used boss=241812 use_type=creature use_entry=245638 spawn=11000458 x=4219.1 y=-5087.8 z=89.5 summary=spellclicked creature 245638 'Salmon Pool' (spawn 11000458) held_spell=1239040 errand=True
+ 317.6 BEAR (4210,-5133) gate.none. boss=241812 gathers_left=1 helpers=4 ways=11000498:0000 11000453:0000 11000480:0000
+ 324.7 BEAR (4216,-5134) gate.pick. boss=241812 use_entry=245716 spawn=11000479 cost=104 yd=137.5 nearest_spawn=11000498 nearest_cost=152 candidates=10 threats=150 costs=11000498:152:47 11000479:104:137 11000453:212:103 11000480:224:169 12190015:0:87 12190014:0:86 12190013:0:92 12190012:152:91 12190011:152:90 12190010:152:96 trips=110
+ 327.6 BEAR (4236,-5137) gate.none. boss=241812 gathers_left=1 helpers=4 ways=11000498:0000 11000453:0000 11000480:0000
+ 337.7 BEAR (4298,-5146) gate.none. boss=241812 gathers_left=1 helpers=4 ways=11000498:0000 11000453:0000 11000480:0000
+ 343.2 BEAR (4334,-5161) gate.walk_fight. boss=241812 begins=True spawn=11000479
+ 344.7 WARR (4342,-5165) gate.errand. boss=241812 use_entry=245821 spawn=12190010 yd=98.3 detour_yd=2.7 leads=True due_here=False fight_left_s=-1 puller_yd=9.2 gathers_left=1 spends_left=4 hold_spell=0
+ 344.7 ROGU (4344,-5165) gate.errand. boss=241812 use_entry=245821 spawn=12190011 yd=96.5 detour_yd=0.0 leads=True due_here=False fight_left_s=-1 puller_yd=10.3 gathers_left=1 spends_left=4 hold_spell=0
+ 345.2 WARR (4333,-5158) gate.errand. boss=241812 use_entry=245716 spawn=11000479 yd=19.5 detour_yd=26.2 leads=True due_here=True fight_left_s=-1 puller_yd=3.3 gathers_left=2 spends_left=3 hold_spell=0
+ 345.7 BEAR (4338,-5162) gate.walk_fight. boss=241812 begins=False spawn=0
+ 347.2 ROGU (4345,-5167) gate.errand. boss=241812 use_entry=245821 spawn=12190011 yd=96.5 detour_yd=0.0 leads=True due_here=False fight_left_s=-1 puller_yd=5.6 gathers_left=1 spends_left=4 hold_spell=0
+ 347.3 WARR (4347,-5169) gate.use.used boss=241812 use_type=creature use_entry=245716 spawn=11000479 x=4348.3 y=-5170.2 z=104.5 summary=spellclicked in combat held_spell=0 errand=True
+ 348.2 WARR (4344,-5166) gate.errand. boss=241812 use_entry=245821 spawn=12190012 yd=104.4 detour_yd=0.3 leads=True due_here=False fight_left_s=-1 puller_yd=4.8 gathers_left=1 spends_left=4 hold_spell=0
+ 349.7 ROGU (4341,-5166) gate.errand. boss=241812 use_entry=245821 spawn=12190010 yd=96.4 detour_yd=2.6 leads=True due_here=False fight_left_s=-1 puller_yd=7.8 gathers_left=1 spends_left=4 hold_spell=0
+ 351.7 BEAR (4348,-5163) gate.none. boss=241812 gathers_left=1 helpers=3 ways=11000498:000 11000453:000 11000480:000 12190015:000 12190014:000 12190013:000 12190012:000 12190011:000 12190010:000
+ 352.2 ROGU (4343,-5167) gate.errand. boss=241812 use_entry=245821 spawn=12190011 yd=95.6 detour_yd=0.0 leads=True due_here=False fight_left_s=-1 puller_yd=6.2 gathers_left=1 spends_left=5 hold_spell=0
+ 353.2 WARR (4346,-5164) gate.errand. boss=241812 use_entry=245821 spawn=12190012 yd=106.8 detour_yd=0.3 leads=True due_here=False fight_left_s=-1 puller_yd=1.3 gathers_left=1 spends_left=4 hold_spell=0
+ 354.7 ROGU (4345,-5162) gate.errand. boss=241812 use_entry=245821 spawn=12190012 yd=106.8 detour_yd=0.3 leads=True due_here=False fight_left_s=-1 puller_yd=2.8 gathers_left=1 spends_left=5 hold_spell=0
+ 355.2 WARR (4346,-5164) gate.errand. boss=241812 use_entry=245821 spawn=12190011 yd=99.7 detour_yd=0.0 leads=True due_here=False fight_left_s=-1 puller_yd=1.3 gathers_left=1 spends_left=5 hold_spell=0
+ 355.7 ROGU (4346,-5163) gate.errand. boss=241812 use_entry=245821 spawn=12190012 yd=107.0 detour_yd=0.3 leads=True due_here=False fight_left_s=-1 puller_yd=1.8 gathers_left=1 spends_left=4 hold_spell=0
+ 360.8 ROGU (4345,-5164) gate.errand. boss=241812 use_entry=245821 spawn=12190012 yd=105.9 detour_yd=0.3 leads=True due_here=False fight_left_s=-1 puller_yd=1.3 gathers_left=1 spends_left=4 hold_spell=0
+ 364.3 ROGU (4345,-5165) gate.errand. boss=241812 use_entry=245821 spawn=12190012 yd=105.8 detour_yd=0.3 leads=True due_here=False fight_left_s=-1 puller_yd=1.2 gathers_left=1 spends_left=4 hold_spell=0
+ 370.8 ROGU (4347,-5166) gate.errand. boss=241812 use_entry=245821 spawn=12190012 yd=106.2 detour_yd=0.3 leads=True due_here=False fight_left_s=-1 puller_yd=2.1 gathers_left=1 spends_left=4 hold_spell=0
+ 372.3 WARR (4345,-5165) gate.errand. boss=241812 use_entry=245821 spawn=12190011 yd=98.1 detour_yd=0.0 leads=True due_here=False fight_left_s=-1 puller_yd=3.9 gathers_left=1 spends_left=4 hold_spell=0
+ 373.3 BEAR (4349,-5167) gate.none. boss=241812 gathers_left=1 helpers=2 ways=11000498:00 11000453:00 11000480:00 12190015:00 12190014:00 12190013:00 12190012:00 12190011:00 12190010:00
+ 373.8 ROGU (4342,-5167) gate.errand. boss=241812 use_entry=245821 spawn=12190011 yd=94.7 detour_yd=0.0 leads=True due_here=False fight_left_s=-1 puller_yd=6.4 gathers_left=1 spends_left=5 hold_spell=0
+ 375.8 ROGU (4343,-5167) gate.errand. boss=241812 use_entry=245821 spawn=12190011 yd=95.5 detour_yd=0.0 leads=True due_here=False fight_left_s=-1 puller_yd=5.5 gathers_left=1 spends_left=5 hold_spell=0
+ 376.8 ROGU (4343,-5167) gate.errand. boss=241812 use_entry=245821 spawn=12190011 yd=95.1 detour_yd=0.0 leads=True due_here=False fight_left_s=-1 puller_yd=4.9 gathers_left=1 spends_left=5 hold_spell=0
+ 378.3 WARR (4342,-5167) gate.errand. boss=241812 use_entry=245821 spawn=12190011 yd=94.6 detour_yd=0.0 leads=True due_here=False fight_left_s=-1 puller_yd=5.3 gathers_left=1 spends_left=5 hold_spell=0
+ 378.3 ROGU (4343,-5167) gate.errand. boss=241812 use_entry=245821 spawn=12190012 yd=103.0 detour_yd=0.3 leads=True due_here=False fight_left_s=-1 puller_yd=4.3 gathers_left=1 spends_left=5 hold_spell=0
+ 379.3 ROGU (4343,-5167) gate.errand. boss=241812 use_entry=245821 spawn=12190011 yd=95.3 detour_yd=0.0 leads=True due_here=False fight_left_s=-1 puller_yd=4.7 gathers_left=1 spends_left=5 hold_spell=0
+ 380.3 WARR (4344,-5166) gate.errand. boss=241812 use_entry=245821 spawn=12190012 yd=104.3 detour_yd=0.3 leads=True due_here=False fight_left_s=-1 puller_yd=3.5 gathers_left=1 spends_left=5 hold_spell=0
+ 380.3 ROGU (4343,-5167) gate.errand. boss=241812 use_entry=245821 spawn=12190011 yd=95.0 detour_yd=0.0 leads=True due_here=False fight_left_s=-1 puller_yd=4.9 gathers_left=1 spends_left=5 hold_spell=0
+ 381.3 WARR (4343,-5167) gate.errand. boss=241812 use_entry=245821 spawn=12190011 yd=95.1 detour_yd=0.0 leads=True due_here=False fight_left_s=-1 puller_yd=4.8 gathers_left=1 spends_left=5 hold_spell=0
+ 381.3 ROGU (4343,-5167) gate.errand. boss=241812 use_entry=245821 spawn=12190012 yd=102.5 detour_yd=0.3 leads=True due_here=False fight_left_s=-1 puller_yd=5.0 gathers_left=1 spends_left=5 hold_spell=0
+ 382.3 WARR (4343,-5167) gate.errand. boss=241812 use_entry=245821 spawn=12190012 yd=102.6 detour_yd=0.3 leads=True due_here=False fight_left_s=-1 puller_yd=4.7 gathers_left=1 spends_left=5 hold_spell=0
+ 382.3 ROGU (4343,-5167) gate.errand. boss=241812 use_entry=245821 spawn=12190011 yd=95.1 detour_yd=0.0 leads=True due_here=False fight_left_s=-1 puller_yd=4.9 gathers_left=1 spends_left=5 hold_spell=0
+ 383.4 WARR (4343,-5167) gate.errand. boss=241812 use_entry=245821 spawn=12190012 yd=102.6 detour_yd=0.3 leads=True due_here=False fight_left_s=-1 puller_yd=4.7 gathers_left=1 spends_left=4 hold_spell=0
+ 383.9 BEAR (4347,-5166) gate.none. boss=241812 gathers_left=1 helpers=3 ways=11000498:000 11000453:000 11000480:000 12190015:000 12190014:000 12190013:000 12190012:000 12190011:000 12190010:000
+ 384.4 WARR (4343,-5167) gate.errand. boss=241812 use_entry=245821 spawn=12190011 yd=95.2 detour_yd=0.0 leads=True due_here=False fight_left_s=-1 puller_yd=4.7 gathers_left=1 spends_left=5 hold_spell=0
+ 384.9 ROGU (4344,-5167) gate.errand. boss=241812 use_entry=245821 spawn=12190011 yd=96.0 detour_yd=0.0 leads=True due_here=False fight_left_s=-1 puller_yd=3.8 gathers_left=1 spends_left=5 hold_spell=0
+ 385.4 WARR (4343,-5167) gate.errand. boss=241812 use_entry=245821 spawn=12190012 yd=102.6 detour_yd=0.3 leads=True due_here=False fight_left_s=-1 puller_yd=4.7 gathers_left=1 spends_left=4 hold_spell=0
+ 386.4 WARR (4343,-5167) gate.errand. boss=241812 use_entry=245821 spawn=12190012 yd=102.6 detour_yd=0.3 leads=True due_here=False fight_left_s=-1 puller_yd=4.7 gathers_left=1 spends_left=4 hold_spell=0
+ 387.4 WARR (4343,-5167) gate.errand. boss=241812 use_entry=245821 spawn=12190011 yd=95.3 detour_yd=0.0 leads=True due_here=False fight_left_s=-1 puller_yd=4.7 gathers_left=1 spends_left=5 hold_spell=0
+ 389.4 ROGU (4342,-5172) gate.errand. boss=241812 use_entry=245821 spawn=12190011 yd=92.3 detour_yd=0.0 leads=True due_here=False fight_left_s=-1 puller_yd=8.6 gathers_left=1 spends_left=5 hold_spell=0
+ 389.9 WARR (4341,-5171) gate.errand. boss=241812 use_entry=245821 spawn=12190012 yd=99.1 detour_yd=0.3 leads=True due_here=False fight_left_s=-1 puller_yd=9.0 gathers_left=1 spends_left=4 hold_spell=0
+ 393.9 ROGU (4345,-5162) gate.errand. boss=241812 use_entry=245821 spawn=12190010 yd=102.3 detour_yd=2.8 leads=True due_here=False fight_left_s=-1 puller_yd=6.1 gathers_left=1 spends_left=5 hold_spell=0
+ 394.4 WARR (4345,-5162) gate.errand. boss=241812 use_entry=245821 spawn=12190010 yd=102.0 detour_yd=2.8 leads=True due_here=False fight_left_s=-1 puller_yd=6.3 gathers_left=1 spends_left=5 hold_spell=0
+ 394.9 BEAR (4345,-5167) gate.none. boss=241812 gathers_left=1 helpers=3 ways=11000498:000 11000453:000 11000480:000 12190015:000 12190014:000 12190013:000 12190012:000 12190011:000 12190010:000
+ 395.4 WARR (4345,-5162) gate.errand. boss=241812 use_entry=245821 spawn=12190010 yd=102.3 detour_yd=2.7 leads=True due_here=False fight_left_s=-1 puller_yd=7.0 gathers_left=1 spends_left=5 hold_spell=0
+ 395.9 MAGE (4338,-5158) gate.errand. boss=241812 use_entry=245716 spawn=11000453 yd=35.6 detour_yd=0.0 leads=True due_here=True fight_left_s=-1 puller_yd=10.4 gathers_left=1 spends_left=4 hold_spell=0
+ 395.9 ROGU (4347,-5164) gate.errand. boss=241812 use_entry=245821 spawn=12190011 yd=100.7 detour_yd=0.0 leads=True due_here=False fight_left_s=-1 puller_yd=11.7 gathers_left=1 spends_left=4 hold_spell=0
+ 399.0 MAGE (4309,-5178) gate.use.used boss=241812 use_type=creature use_entry=245716 spawn=11000453 x=4309.0 y=-5178.6 z=100.2 summary=spellclicked in combat held_spell=0 errand=True
+ 399.9 MAGE (4314,-5173) gate.errand. boss=241812 use_entry=245821 spawn=12190012 yd=75.1 detour_yd=0.5 leads=True due_here=False fight_left_s=-1 puller_yd=17.3 gathers_left=0 spends_left=4 hold_spell=0
+ 411.0 WARR (4261,-5220) gate.use.used boss=241812 use_type=creature use_entry=245821 spawn=12190010 x=4260.7 y=-5219.5 z=109.3 summary=spellclicked in combat held_spell=0 errand=True
+ 412.5 ROGU (4259,-5212) gate.use.used boss=241812 use_type=creature use_entry=245821 spawn=12190011 x=4259.5 y=-5212.9 z=109.3 summary=spellclicked in combat held_spell=0 errand=True
+ 413.0 MAGE (4254,-5217) gate.use.used boss=241812 use_type=creature use_entry=245821 spawn=12190012 x=4253.6 y=-5217.5 z=109.3 summary=spellclicked in combat held_spell=0 errand=True
+ 414.0 WARR (4262,-5208) gate.errand. boss=241812 use_entry=245821 spawn=12190013 yd=20.0 detour_yd=10.2 leads=True due_here=False fight_left_s=-1 puller_yd=16.9 gathers_left=0 spends_left=3 hold_spell=0
+ 415.5 ROGU (4265,-5189) gate.errand. boss=241812 use_entry=245821 spawn=12190014 yd=33.6 detour_yd=8.4 leads=True due_here=False fight_left_s=-1 puller_yd=6.7 gathers_left=0 spends_left=2 hold_spell=0
+ 417.0 MAGE (4274,-5183) gate.errand. boss=241812 use_entry=245821 spawn=12190015 yd=49.4 detour_yd=19.4 leads=True due_here=False fight_left_s=-1 puller_yd=17.4 gathers_left=0 spends_left=1 hold_spell=0
+ 417.0 WARR (4248,-5221) gate.use.used boss=241812 use_type=creature use_entry=245821 spawn=12190013 x=4247.2 y=-5221.2 z=109.3 summary=spellclicked in combat held_spell=0 errand=True
+ 418.5 ROGU (4244,-5216) gate.use.used boss=241812 use_type=creature use_entry=245821 spawn=12190014 x=4244.5 y=-5215.7 z=109.3 summary=spellclicked in combat held_spell=0 errand=True
+ 424.6 MAGE (4240,-5218) gate.use.used boss=241812 use_type=creature use_entry=245821 spawn=12190015 x=4239.6 y=-5218.8 z=109.3 summary=spellclicked in combat held_spell=0 errand=True
+ 442.6 BEAR (4247,-5244) gate.done. boss=241812 world_state=921911 value=1 needed=1 uses=12 s=130.8

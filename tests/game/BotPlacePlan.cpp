@@ -413,3 +413,13 @@ TEST_CASE("Places: a healer outside the cloud its tank stands in steps over the 
     party.Members[1].Y = 9.0f;
     CHECK_FALSE(Of(Assign(party, Rules, Open), 1));
 }
+
+TEST_CASE("BotPlacePlan: a member on an errand is not called back into the healer's reach", "[bots][placeplan]")
+{
+    CHECK(CountsUnreached(Role::Ranged, false, true, false));
+    CHECK_FALSE(CountsUnreached(Role::Ranged, false, true, true));
+    CHECK_FALSE(CountsUnreached(Role::Ranged, false, false, false));
+    CHECK_FALSE(CountsUnreached(Role::Melee, false, true, false));
+    // The healer follows the tank it does not reach.
+    CHECK(CountsUnreached(Role::Healer, true, false, true));
+}

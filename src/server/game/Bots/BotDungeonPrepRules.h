@@ -304,6 +304,13 @@ namespace BotDungeonPrepRules
         return FewFought(living) || NearlyDead(foughtSec, arriveSec, yd);
     }
 
+    /// The same for a next pack that is \a carried into its boss: the creatures fought go there with it and die beside the boss, so neither their
+    /// health nor the seconds a wait for their end would take speak against it.
+    constexpr bool LeavesFought(bool carried, double foughtSec, std::size_t living, double arriveSec, float yd)
+    {
+        return carried || FoughtHolds(foughtSec, living, arriveSec, yd);
+    }
+
     /// Whether a pull may wait for the end of the \a living creatures' fight while the key can spare the seconds. Not for a few, and not for ones that are
     /// \a nearlyDead when it \a passes the chance of a death beside them: they are dead before the pull stands, and the wait buys nothing.
     constexpr bool MayEndFirst(std::size_t living, bool nearlyDead, bool passes) { return !FewFought(living) && !(nearlyDead && passes); }

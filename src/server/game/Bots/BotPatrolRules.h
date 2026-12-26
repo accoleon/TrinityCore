@@ -43,6 +43,10 @@ namespace BotPatrolRules
         float Z = 0.0f;
     };
 
+    /// Whether the members stay with the puller although a patrol comes to where they stand: it is \a drawing a gather and has walked \a leg of its
+    /// \a legs, so the fight is elsewhere in a moment. One that stands aside is left behind in the patrol's way.
+    constexpr bool GoesWithPuller(bool drawing, std::size_t leg, std::size_t legs) { return drawing && leg < legs; }
+
     /// The patrol's place on its \a track at \a sec (its last point after the track's end), its height with it.
     inline TrackPoint PlaceAt(std::vector<TrackPoint> const& track, float sec)
     {

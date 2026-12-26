@@ -98,7 +98,7 @@ namespace BotPlacePlan
         float Speed = 7.0f;             // yards a second
         float CombatReach = 1.5f;
         float CarriedYd = 0.0f;         // the radius of the circle it carries (0: none)
-        bool OutOfReach = false;        // the healer does not reach it, or as the healer it does not reach a member
+        bool OutOfReach = false;        // the healer does not reach it, or as the healer it does not reach a member (`CountsUnreached`)
         bool Asks = false;              // its own update found a danger it has to leave
         bool HasVictim = false;
         float VictimX = 0.0f;
@@ -125,6 +125,13 @@ namespace BotPlacePlan
         float Y = 0.0f;
         float Radius = 0.0f;
     };
+
+    /// Whether the member is called back into the healer's reach: the healer when it does not reach the tank (\a tankUnreached), a ranged member the
+    /// healer does not reach (\a unreached), but not one the party has sent out to a use (\a errand). It would walk there and back until the fight ends.
+    constexpr bool CountsUnreached(Role part, bool tankUnreached, bool unreached, bool errand)
+    {
+        return part == Role::Healer ? tankUnreached : part == Role::Ranged && unreached && !errand;
+    }
 
     struct Party
     {

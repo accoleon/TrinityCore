@@ -1026,6 +1026,11 @@ bool BotPatrolOrders::StandSpot(Player* member, float& x, float& y, float& z)
 
     uint32 const now = getMSTime();
     Stand& stand = entry.Controller()->PatrolState().Stands[run.Group][member->GetGUID()];
+    if (BotPatrolRules::GoesWithPuller(run.Pull.WalkGather && run.Chain.ChainGathering, run.Pull.WalkLegIdx, run.Pull.WalkLegs.size()))
+    {
+        stand.UntilMs = 0;
+        return false;
+    }
     if (stand.UntilMs && int32(stand.UntilMs - now) > 0 && (stand.Far || member->GetExactDist2d(stand.X, stand.Y) > 1.0f))
     {
         x = stand.X;

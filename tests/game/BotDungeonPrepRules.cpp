@@ -809,3 +809,13 @@ TEST_CASE("Boon: no member walks to one while the tank draws or the party fights
     REQUIRE_FALSE(BoonWayOpen(true, 58.0f));
     REQUIRE(BoonWayOpen(true, 3.0f));
 }
+
+TEST_CASE("BotDungeonPrepRules: a pack carried into its boss is drawn whatever is left of the fight", "[bots][dungeonprep]")
+{
+    // Six creatures at full health, the next pack a few seconds away.
+    REQUIRE_FALSE(FoughtHolds(153.0, 6, 2.5, 60.0f));
+    CHECK_FALSE(LeavesFought(false, 153.0, 6, 2.5, 60.0f));
+    CHECK(LeavesFought(true, 153.0, 6, 2.5, 60.0f));
+    // Any other pack follows the health left.
+    CHECK(LeavesFought(false, 8.0, 4, 5.5, 77.0f));
+}

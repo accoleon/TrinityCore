@@ -591,12 +591,15 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
         answer.ShareSec = together.ShareSec;
         answer.FoughtSec = together.FoughtSec;
         answer.ArriveSec = together.ArriveSec;
-        if (!BotDungeonPrepRules::FoughtHolds(together.FoughtSec, living, together.ArriveSec, answer.Yd))
+        bool const carried = BotCarryOrders::IntoOf(run, pack.front()) != 0;
+        if (!BotDungeonPrepRules::LeavesFought(carried, together.FoughtSec, living, together.ArriveSec, answer.Yd))
             return "fought";
-        if (!endsBefore())
+        if (!carried && !endsBefore())
             return "left_lives";
         if (!fits || (!together.Passes && !BotDungeonPrepRules::NearlyDead(together.FoughtSec, together.ArriveSec, answer.Yd)))
             return partySpikes ? "party_spikes" : "projection";
+        if (carried)
+            return "";
         // The key has the seconds to end this fight first, when there is one to end (`BotDungeonPrepRules::MayEndFirst`).
         return together.Waits && BotDungeonPrepRules::MayEndFirst(living, BotDungeonPrepRules::NearlyDead(together.FoughtSec, together.ArriveSec, answer.Yd), together.Passes)
             ? "spare" : "";
