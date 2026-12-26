@@ -127,7 +127,7 @@ public:
         std::string CasterName;
         uint32 SpellId = 0;             // 0 = a melee swing stream
         std::string SpellName;
-        char const* Source = "";        // cast_bar | update_ic | health_pct | boss_event | carried | burn | melee
+        char const* Source = "";        // cast_bar | update_ic | health_pct | boss_event | carried | stuck | burn | melee
         uint32 EventId = 0;
         int32 TargetKind = 4;           // PredictTarget
         float MaxDist = 0.0f;

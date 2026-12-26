@@ -334,7 +334,7 @@ namespace BotBurstPlan
         bool const restIsFar = !pack.Undrawn && at >= config.PackShareLate * all && at >= config.PackShare * double(pack.At + pack.Soon);
         if (!pack.Stands || !pack.At || (!whole && !restIsFar))
             return PackIs::Away;
-        if (double(pack.At) < config.PackLeft * double(pack.Most))
+        if (!pack.Boss && double(pack.At) < config.PackLeft * double(pack.Most))
             return PackIs::Few;
         return pack.Health < config.PackHealth ? PackIs::Worn : PackIs::Gathered;
     }

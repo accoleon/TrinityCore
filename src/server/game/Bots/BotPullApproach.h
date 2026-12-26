@@ -348,6 +348,13 @@ namespace BotPullApproach
     constexpr bool FetchesPack(bool keystone, bool party, std::size_t legs, std::size_t members) { return keystone && party && legs == 1 && members > 0; }
     constexpr bool DrawsFrom(bool fetches, float yd) { return !fetches || yd <= FETCH_NEAR_YD; }
 
+    /// Whether the puller draws a creature that stands alone (\a alone) as it comes past it and not from range: another pack of the gather waits
+    /// \a nextYd behind it, \a turnDeg off the way to it. Drawn from range the creature comes back toward the puller and stands for its first cast on the
+    /// way they came, behind the pull it is to be fought in.
+    constexpr float BESIDE_NEXT_YD = 30.0f;
+    constexpr float BESIDE_TURN_DEG = 60.0f;
+    constexpr bool DrawsBeside(bool alone, float nextYd, float turnDeg) { return alone && nextYd >= BESIDE_NEXT_YD && turnDeg <= BESIDE_TURN_DEG; }
+
     /// Whether the puller of a drawn pack pulls a caster of it to itself on the walk to the stand: the creature stands for its cast (\a casts)
     /// TRAIL_PULL_YD or more behind (\a yd). Left to its casts it falls out of the pull's range and comes to the stand half a minute after
     /// the pack, in reach of the patrols and of the packs beside the way.

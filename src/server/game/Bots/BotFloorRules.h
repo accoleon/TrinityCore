@@ -104,6 +104,18 @@ namespace BotFloorRules
             && (leftMs < 0 || runYd / JUMP_SPEED * 1000.0f <= float(leftMs));
     }
 
+    /// The longest straight walk off a closed part, and the steepest yard of it.
+    constexpr float STEP_OUT_MAX_YD = 15.0f;
+    constexpr float STEP_OUT_STEEP_YD = 1.6f;
+    /// Whether a member with no walk out of a strike, on a closed part of the navmesh level with the floor beside it (the top of a stone, a sunken
+    /// slab), walks straight to a spot \a runYd away: no yard of the ground between is steeper than \a steepestYd, and it is there before the
+    /// strike lands, \a leftMs from now (-1: not known).
+    constexpr bool StepsOut(float runYd, float steepestYd, float runSpeed, int32 leftMs)
+    {
+        return runYd <= STEP_OUT_MAX_YD && steepestYd <= STEP_OUT_STEEP_YD && runSpeed > 0.0f
+            && (leftMs < 0 || runYd / runSpeed * 1000.0f <= float(leftMs));
+    }
+
     enum class Leave : uint8 { Stay, Jump, Teleport };
 
     /// A member on ground with no way off, as the lane sees it.

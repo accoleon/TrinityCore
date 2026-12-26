@@ -896,6 +896,20 @@ namespace
                                 }
                             }
                 }
+                // A strike at a point that a member stands in with no way out.
+                for (Player* const member : members)
+                    if (BotAI::StuckStrike const stuck = BotAI::StuckStrikeOf(member); stuck.SpellId && stuck.Caster == enemy->GetGUID())
+                        if (SpellInfo const* const hit = sSpellMgr->GetSpellInfo(stuck.SpellId, map->GetDifficultyID()))
+                        {
+                            circles.push_back({ member->GetGUID(), hit->Id, member->GetPositionX(), member->GetPositionY(), 0.0f });
+                            PredictedCast cast;
+                            cast.Target = PT_CAST_BAR;
+                            cast.Info = hit;
+                            cast.DueMs = cast.LandMs = uint32(stuck.LandsAtMs - int64(GameTime::GetGameTimeMS()));
+                            cast.Source = "stuck";
+                            cast.Unit = member->GetGUID();
+                            predicted.push_back(cast);
+                        }
                 for (PredictedCast const& p : predicted)
                 {
                     TL::Entry entry;

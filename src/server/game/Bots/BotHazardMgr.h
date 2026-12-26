@@ -1082,6 +1082,9 @@ namespace BotHazard
     /// The players a cast_members cast of \a caster that has just begun lands on in \a landsInMs, when its script picks them at its
     /// begin and the players see them marked.
     void NoteCastMembers(Unit const* caster, uint32 spellId, GuidVector const& members, uint32 landsInMs);
+    /// Where the areas of a cast_spots cast land, from the script that throws them, as it begins \a cast. A member on the move is
+    /// elsewhere by the next scan: without this the scan takes the places it finds the members at then.
+    void NoteCastSpots(Creature const* caster, Spell const* cast, std::vector<Position> const& spots);
     /// \a member's part in the cast of \a spellId that \a caster has in progress.
     CastMark CastMarkOf(Unit const* caster, uint32 spellId, ObjectGuid member);
 

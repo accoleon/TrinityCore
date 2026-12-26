@@ -266,7 +266,7 @@ namespace BotRecoveryRules
         uint32 ResAfterCombatMs = 20000; // and by this from the end of the fight (the carrier raises out of combat)
         uint32 EncounterHoldMs = 180000; // a corpse waits for a boss encounter's end at most this long from the death (a wipe: the party's last)
         uint32 RevivalHoldMs = 45000;   // a wipe's corpses wait for a clear revival point at most this long from the party's last death
-        uint32 RevivalFightMs = 90000;  // and this long while a living member still fights
+        uint32 RevivalFightMs = 180000; // and for the end of a living member's fight at most this long
         uint32 FightBattleResMs = 45000; // a corpse of a keystone fight waits this long for a ready battle resurrection with a charge
         uint32 FightResMs = 30000;      // ... and this long, from the death, for a charge to come back or the fight to end
         float FightRunBackSec = 30.0f;  // a keystone fight's corpse with no battle resurrection releases for a way back this short
@@ -279,8 +279,9 @@ namespace BotRecoveryRules
     /// dies (or disengages) the boss resets, the encounter ends and the corpses release together; a corpse dead longer
     /// than `EncounterHoldMs` in an encounter releases (a carrier's resurrection after the fight is still waited for).
     /// Out of an encounter a wipe (the latch, or nobody left standing) releases everyone together once no
-    /// creature `ThreatensRevival`, at the latest `RevivalHoldMs` after the party's last death (`RevivalFightMs` while a living member
-    /// fights on: a spell that strikes the whole map hits those released to the entrance), and a carrier is waited
+    /// creature `ThreatensRevival`, at the latest `RevivalHoldMs` after the party's last death. While a living member fights on they wait for that
+    /// fight's end, wherever it is, at most `RevivalFightMs`: they would wait for it at the entrance as well (`WaitBeforeRunBack`), and a spell
+    /// that strikes the whole map kills them there again. A carrier is waited
     /// for up to `ResWaitMs` from the death and `ResAfterCombatMs` past the fight's end. In a keystone run a member of any
     /// role that dies in a trash fight waits up to `FightBattleResMs` for the battle resurrection (`ResWaitMs` while its raiser is on the way) while a charge and a ready one are
     /// there (the plan raises tank, healer, damage dealer in that order); with none, it releases when the way back from the
@@ -300,8 +301,9 @@ namespace BotRecoveryRules
         }
         if (view.Wipe || view.AllDead)
         {
-            uint32 const holdMs = view.PartyInCombat && !view.AllDead ? config.RevivalFightMs : config.RevivalHoldMs;
-            return view.RevivalThreatened && view.LastDeathMs < holdMs ? DeathCall::WaitRevivalClear : DeathCall::Release;
+            bool const fights = view.PartyInCombat && !view.AllDead;
+            return (fights || view.RevivalThreatened) && view.LastDeathMs < (fights ? config.RevivalFightMs : config.RevivalHoldMs)
+                ? DeathCall::WaitRevivalClear : DeathCall::Release;
         }
         if (view.Keystone && view.PartyInCombat)
         {

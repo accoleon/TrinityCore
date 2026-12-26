@@ -184,6 +184,16 @@ public:
         float OnTank = 0.0f;
     };
     static std::optional<BurnStrike> BurnStrikeOf(Creature const* creature);
+    /// A strike at a point the bot stands in and found no way out of, looked for last at `SeenMs`.
+    struct StuckStrike
+    {
+        ObjectGuid Caster;
+        uint32 SpellId = 0;
+        int64 LandsAtMs = 0;
+        int64 SeenMs = 0;
+    };
+    /// That strike of \a player while it is still ahead (none: a SpellId of 0).
+    static StuckStrike StuckStrikeOf(Player const* player);
     /// When \a creature is dead, ms from now: at the rate it loses health, else by the damage of \a members whose accepted order names it (their
     /// way to it included); UINT32_MAX: not known.
     static uint32 BurnerDiesInMs(Creature const* creature, std::vector<Player*> const& members);
@@ -2348,6 +2358,7 @@ private:
     /// that it reaches before the strike lands. True as it jumps.
     bool JumpOutOfStrike(BotHazard::Hazard const& strike, std::vector<BotHazard::EscapeSpot> const& spots, int32 leftMs);
     uint32 _strikeJumpMs = 0;           // as that jump began (0: none under way)
+    StuckStrike _stuckStrike;
     bool StrikeHolds() const { return _strikeHoldSpot && int32(_strikeHoldUntilMs - getMSTime()) > 0 && me->IsAlive(); }
     static constexpr uint32 MUSTER_HOLD_MS = 500;
     uint32 _musterMs = 0;               // when its order to gather for a prison last held it

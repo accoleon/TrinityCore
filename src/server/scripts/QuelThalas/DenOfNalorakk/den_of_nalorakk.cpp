@@ -1213,6 +1213,8 @@ class spell_den_of_nalorakk_poison_spear_volley : public SpellScript
             if (Unit* victim = ref->GetVictim())
                 if (victim->IsPlayer() && caster->IsWithinDist(victim, 100.0f))
                     _spots.push_back(victim->GetPosition());
+        if (Creature const* creature = caster->ToCreature())
+            BotHazard::NoteCastSpots(creature, GetSpell(), _spots);
     }
 
     void HandleDummy(SpellEffIndex /*effIndex*/)

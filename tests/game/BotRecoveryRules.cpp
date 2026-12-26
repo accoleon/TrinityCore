@@ -79,16 +79,22 @@ TEST_CASE("BotRecoveryRules: a wipe's corpses wait longer while a member fights 
     view.DeadMs = 109666;
     view.LastDeathMs = 45296;
     REQUIRE(DecideDeath(view) == DeathCall::WaitRevivalClear);
-    view.LastDeathMs = 89999;
+    view.LastDeathMs = 179999;
     REQUIRE(DecideDeath(view) == DeathCall::WaitRevivalClear);
-    // The fight ends: all release.
+    // The fight goes on far from the revival point: a spell that strikes the whole map would kill them there.
     view.RevivalThreatened = false;
+    REQUIRE(DecideDeath(view) == DeathCall::WaitRevivalClear);
+    // The fight ends, or the last member dies: all release.
+    view.PartyInCombat = false;
     REQUIRE(DecideDeath(view) == DeathCall::Release);
+    view.PartyInCombat = view.AllDead = true;
+    REQUIRE(DecideDeath(view) == DeathCall::Release);
+    view.AllDead = false;
     // The bound.
-    view.RevivalThreatened = true;
-    view.LastDeathMs = 90000;
+    view.LastDeathMs = 180000;
     REQUIRE(DecideDeath(view) == DeathCall::Release);
-    // No living member fights: the shorter bound.
+    // No living member fights, a creature stands at the point: the shorter bound.
+    view.RevivalThreatened = true;
     view.LastDeathMs = 45000;
     view.PartyInCombat = false;
     REQUIRE(DecideDeath(view) == DeathCall::Release);

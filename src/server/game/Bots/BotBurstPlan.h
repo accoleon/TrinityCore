@@ -180,6 +180,7 @@ namespace BotBurstPlan
         double Health = 0.0;            // the mean share of their health the creatures at the tank have left
         uint32 StoodMs = 0;             // how long the stand has lasted
         uint32 Soon = 0;                // of those not at the tank yet, the ones that walk up and are there within `Config::PackSoonMs`
+        bool Boss = false;              // a boss is at the tank: it is worth the burst by itself, whatever is left of the creatures before it
     };
     /// Whether a creature \a yd from the tank that moves at \a speed yards a second is within \a atYd of it before `Config::PackSoonMs` is over.
     TC_GAME_API bool ComesSoon(float yd, float speed, float atYd, Config const& config);

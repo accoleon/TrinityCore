@@ -1467,6 +1467,29 @@ namespace
 
     /// The puller draws the leg's creature on its walk (\a stops: from where it stands then): a pull on the pack's caster, else what
     /// `BotTankRules::DrawsWith` names. `BotTankRules::RunsIn`: whether it goes on into the pack.
+    /// Whether the puller draws the creature of the gather's leg \a index beside it (`BotPullApproach::DrawsBeside`); not where the walk up to it
+    /// wakes others.
+    bool DrawnBeside(Player* tank, Run& run, std::size_t index, Creature const* target)
+    {
+        if (!run.PullRoute.KeyLevel || !run.Pull.WalkGather || index >= run.Pull.WalkLegs.size() || target->IsInCombat())
+            return false;
+        bool const alone = std::ranges::none_of(run.Pull.WalkLegs[index].Members, [&](ObjectGuid const& guid)
+        {
+            Creature const* const member = ObjectAccessor::GetCreature(*tank, guid);
+            return member && member->IsAlive() && member->GetVehicleBase() != target;
+        });
+        Creature const* next = nullptr;
+        for (std::size_t i = index + 1; alone && !next && i < run.Pull.WalkLegs.size(); ++i)
+            if (Creature const* const creature = ObjectAccessor::GetCreature(*tank, run.Pull.WalkLegs[i].Target); creature && creature->IsAlive() && !creature->IsInCombat())
+                next = creature;
+        if (!next)
+            return false;
+        float const turn = std::fabs(Position::NormalizeOrientation(target->GetAbsoluteAngle(next) - tank->GetAbsoluteAngle(target)));
+        float const turnDeg = std::min(turn, 2.0f * float(M_PI) - turn) * 180.0f / float(M_PI);
+        return BotPullApproach::DrawsBeside(alone, target->GetExactDist2d(next), turnDeg)
+            && !WayWakes(tank, run, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
+    }
+
     Drew RangedDraw(Player* tank, Run& run, Creature* target, WalkLeg& leg, uint32 now, bool stops)
     {
         if (tank->IsNonMeleeSpellCast(false) || (leg.DrawFailedMs && getMSTimeDiff(leg.DrawFailedMs, now) < leg.DrawRetryMs))
@@ -4192,7 +4215,7 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
             auto const search = [&]
             {
                 // A drawn pack does not beat on a puller that waits for a patrol.
-                float const tauntYd = gather && !AwaitsPlace(tank, run, leg)
+                float const tauntYd = gather && !AwaitsPlace(tank, run, leg) && !DrawnBeside(tank, run, run.Pull.WalkLegIdx, target)
                     ? TauntReachYd(tank, tank->GetExactDist2d(target) / std::max(1.0f, BotPaceOrders::FootSpeed(tank))) : 0.0f;
                 way = RouteWay(tank, run, from, at, world, PullNumberOf(run, leg.Spawn), BotPrepOrders::FightsBesidesLeftover(run, tank) ? nullptr : &waits,
                     NoticedYd(tank, target), &leg.ReachYd, tauntYd);
@@ -7033,7 +7056,7 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
         if (!movementOverridden && StrikesPassed(tank, run))
             return finish(true);
         if (Drew const drew = !movementOverridden && !target->IsInCombat() && run.Pull.WalkLegIdx < run.Pull.WalkLegs.size()
-                && !AwaitsPlace(tank, run, run.Pull.WalkLegs[run.Pull.WalkLegIdx])
+                && !AwaitsPlace(tank, run, run.Pull.WalkLegs[run.Pull.WalkLegIdx]) && !DrawnBeside(tank, run, run.Pull.WalkLegIdx, target)
             ? RangedDraw(tank, run, target, run.Pull.WalkLegs[run.Pull.WalkLegIdx], now, LastLeg(tank, run)) : Drew::No; drew != Drew::No)
         {
             // After a strike it runs on into the pack, whose other creatures its area strikes meet there.
@@ -7135,7 +7158,8 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
         return finish(true);
     }
     if (run.Pull.WalkGather && target && !order->Walk.Open && !target->IsInCombat() && run.Pull.WalkLegIdx < run.Pull.WalkLegs.size()
-        && EndsFar(run.Pull.WalkLegs[run.Pull.WalkLegIdx], target, tank) && !WalksOnWithoutTaunt(tank, run, target))
+        && EndsFar(run.Pull.WalkLegs[run.Pull.WalkLegIdx], target, tank) && !WalksOnWithoutTaunt(tank, run, target)
+        && !DrawnBeside(tank, run, run.Pull.WalkLegIdx, target))
     {
         if (!order->Walk.ArrivedMs)
             order->Walk.ArrivedMs = now ? now : 1;
@@ -7214,6 +7238,15 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
     bool const rides = BotPaceOrders::Rides(tank);
     if (!rides && (tank->IsMounted() || tank->HasAuraType(SPELL_AURA_MOUNTED)))
         BotTravelMgr::Dismount(tank);
+    // Drawn beside it: no strike from range on the way there.
+    if (!rides && !movementOverridden && !tank->IsWithinMeleeRange(target) && DrawnBeside(tank, run, run.Pull.WalkLegIdx, target))
+    {
+        if (tank->GetVictim() == target)
+            tank->AttackStop();
+        if (BotAI::MayMoveBot(tank, MoveOwner::Run, "chain_gather"))
+            BotSteer::MoveTo(tank, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), "pull_beside", nullptr, 1.0f);
+        return finish(true);
+    }
     // A loose creature it takes back from the walk stays its victim meanwhile.
     if (!rides && tank->GetVictim() != target && !(run.Pull.WalkGather && run.Pull.WalkSecureSinceMs))
         tank->Attack(target, true);

@@ -1,0 +1,3 @@
+9f9b0ca233d (the wave's commit), full suite in a fresh directory: All tests passed (822720 assertions in 1750 test cases)
+a38224a6524, full suite linked with the libgame.a of 9f9b0ca233d: 1 failed, the new case (the old rule was linked)
+a38224a6524, full suite with BotBurstPlan.cpp and BotBurstOrders.cpp compiled from it, the rest of libgame.a from 9f9b0ca233d: All tests passed (822724 assertions in 1751 test cases)

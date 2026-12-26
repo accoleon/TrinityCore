@@ -165,15 +165,17 @@ namespace BotGatherKit
 
     /// A speed spell on the gather walk: with creatures drawn (\a drawn) once \a pack of them attack the tank within the
     /// pack distance (\a packMin or more), or on the walk back; never on the walk to the first pack. With \a drawLeftSec, the
-    /// draw still ahead, under \a keepSec it waits for the walk back.
-    inline Pace SpeedPace(bool drawn, unsigned pack, bool regroup, unsigned packMin = 2, float drawLeftSec = 60.0f, float keepSec = 10.0f)
+    /// draw still ahead, under \a keepSec it waits for the walk back. A leg of \a legYd as long as LONG_RUN_YD to the next pack is worth it with
+    /// a single creature drawn: that pack is met sooner, and the walk back is shorter than the leg.
+    constexpr float LONG_RUN_YD = 35.0f;
+    inline Pace SpeedPace(bool drawn, unsigned pack, bool regroup, unsigned packMin = 2, float drawLeftSec = 60.0f, float keepSec = 10.0f, float legYd = 0.0f)
     {
         if (!drawn)
             return Pace::Hold;
         if (regroup)
             return Pace::Regroup;
         if (pack < packMin)
-            return Pace::Hold;
+            return legYd >= LONG_RUN_YD ? Pace::LongLeg : Pace::Hold;
         return drawLeftSec < keepSec ? Pace::KeepCharge : Pace::Pack;
     }
 

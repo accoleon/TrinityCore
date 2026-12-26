@@ -1105,6 +1105,40 @@ namespace
     /// The marked players of the casts in progress (`BotHazard::NoteCastMembers`), under g_spotLock.
     BotHazard::CastMarks g_castMarks;
 
+    /// Stores the snapshot of a cast_spots cast: its areas land at \a spots, \a castMs from now on its cast ends. Under g_spotLock.
+    void PushSpotCast(Creature const* caster, Spell const* cast, BotHazard::SpellAreaRow const& row, std::vector<std::pair<Position, std::string>> const& spots,
+        int32 castMs, bool scripted, int64 now)
+    {
+        SpotCast entry;
+        entry.MapId = caster->GetMapId();
+        entry.InstanceId = caster->GetInstanceId();
+        entry.CastId = cast->m_castId;
+        entry.Caster = caster->GetGUID();
+        entry.TriggerSpellId = row.TriggerSpellId;
+        entry.AreaSpellId = row.AreaSpellId;
+        entry.Radius = BotHazard::GetAreaSpellRadius(row.AreaSpellId, caster);
+        entry.Timing.FlightMs = row.FlightMs;
+        entry.Timing.See(true, castMs, now);
+        std::string players;
+        for (auto const& [at, name] : spots)
+        {
+            uint32 spot = ++g_nextSpot;
+            if (!spot)
+                spot = ++g_nextSpot;
+            entry.Points.push_back({ at.GetPositionX(), at.GetPositionY(), spot });
+            players += Trinity::StringFormat(" {}({:.1f},{:.1f})", name, at.GetPositionX(), at.GetPositionY());
+        }
+        int32 const elapsedMs = cast->GetCastTime() - castMs;
+        TC_LOG_INFO("bots", "Bot hazards: cast_spots snapshot: {} (entry {}) casts {} ({} ms into a {} ms cast, {}): {} spot(s) of {} ({:.1f} yd):{}",
+            caster->GetGUID().ToString(), caster->GetEntry(), row.TriggerSpellId, elapsedMs, cast->GetCastTime(), scripted ? "from its script" : "seen",
+            uint32(entry.Points.size()), row.AreaSpellId, entry.Radius, players);
+        BotEvent("Combat", "avoid", "hazard").By("framework").Str("what", "spot_snapshot").UInt("trigger_spell_id", row.TriggerSpellId)
+            .UInt("area_spell_id", row.AreaSpellId).Str("caster_guid", caster->GetGUID().ToString()).UInt("caster_entry", caster->GetEntry())
+            .UInt("map", caster->GetMapId()).UInt("instance", caster->GetInstanceId()).Int("cast_elapsed_ms", elapsedMs).Bool("scripted", scripted)
+            .UInt("spots", uint32(entry.Points.size())).Real("radius", entry.Radius).Str("players", players).Emit();
+        g_spotCasts.push_back(std::move(entry));
+    }
+
     /// Record (first sight) or refresh (later sights) the snapshot of a cast_spots cast.
     void NoteSpotCast(Creature* caster, Spell const* cast, BotHazard::SpellAreaRow const& row, int64 now)
     {
@@ -1116,37 +1150,13 @@ namespace
                 return;
             }
 
-        SpotCast entry;
-        entry.MapId = caster->GetMapId();
-        entry.InstanceId = caster->GetInstanceId();
-        entry.CastId = cast->m_castId;
-        entry.Caster = caster->GetGUID();
-        entry.TriggerSpellId = row.TriggerSpellId;
-        entry.AreaSpellId = row.AreaSpellId;
-        entry.Radius = BotHazard::GetAreaSpellRadius(row.AreaSpellId, caster);
-        entry.Timing.FlightMs = row.FlightMs;
-        entry.Timing.See(true, cast->GetTimer(), now);
-        std::string players;
+        std::vector<std::pair<Position, std::string>> spots;
         for (ThreatReference const* reference : caster->GetThreatManager().GetUnsortedThreatList())
             if (Unit* const victim = reference->GetVictim())
                 if (victim->IsPlayer() && caster->IsWithinDist(victim, BotHazard::SPOT_SNAPSHOT_RANGE))
-                {
-                    uint32 spot = ++g_nextSpot;
-                    if (!spot)
-                        spot = ++g_nextSpot;
-                    entry.Points.push_back({ victim->GetPositionX(), victim->GetPositionY(), spot });
-                    players += Trinity::StringFormat(" {}({:.1f},{:.1f})", victim->GetName(), victim->GetPositionX(), victim->GetPositionY());
-                }
-        TC_LOG_INFO("bots", "Bot hazards: cast_spots snapshot: {} (entry {}) casts {} ({} ms into a {} ms cast): {} spot(s) of {} ({:.1f} yd):{}",
-            caster->GetGUID().ToString(), caster->GetEntry(), row.TriggerSpellId, cast->GetCastTime() - cast->GetTimer(), cast->GetCastTime(),
-            uint32(entry.Points.size()), row.AreaSpellId, entry.Radius, players);
-        BotEvent("Combat", "avoid", "hazard").By("framework").Str("what", "spot_snapshot").UInt("trigger_spell_id", row.TriggerSpellId)
-            .UInt("area_spell_id", row.AreaSpellId).Str("caster_guid", caster->GetGUID().ToString()).UInt("caster_entry", caster->GetEntry())
-            .UInt("map", caster->GetMapId()).UInt("instance", caster->GetInstanceId()).Int("cast_elapsed_ms", cast->GetCastTime() - cast->GetTimer())
-            .UInt("spots", uint32(entry.Points.size())).Real("radius", entry.Radius).Str("players", players).Emit();
-        g_spotCasts.push_back(std::move(entry));
+                    spots.emplace_back(victim->GetPosition(), victim->GetName());
+        PushSpotCast(caster, cast, row, spots, cast->GetTimer(), false, now);
     }
-
 
     /// A creature casting a front-arc spell right now; whether it is hostile to a bot and in reach of it is
     /// asked per bot.
@@ -3259,6 +3269,19 @@ void BotHazard::NoteCastMembers(Unit const* caster, uint32 spellId, GuidVector c
     int64 const now = int64(GameTime::GetGameTimeMS());
     std::lock_guard<std::mutex> guard(g_spotLock);
     g_castMarks.Note({ caster->GetInstanceId(), caster->GetGUID(), spellId }, members, now + int64(landsInMs), now);
+}
+
+void BotHazard::NoteCastSpots(Creature const* caster, Spell const* cast, std::vector<Position> const& spots)
+{
+    auto const row = g_spotAreas.find(cast->GetSpellInfo()->Id);
+    if (row == g_spotAreas.end())
+        return;
+    std::vector<std::pair<Position, std::string>> named;
+    for (Position const& spot : spots)
+        named.emplace_back(spot, "spot");
+    std::lock_guard<std::mutex> guard(g_spotLock);
+    // The cast's timer is set once its script has been asked: the whole cast is ahead.
+    PushSpotCast(caster, cast, row->second, named, cast->GetCastTime(), true, int64(GameTime::GetGameTimeMS()));
 }
 
 BotHazard::CastMark BotHazard::CastMarkOf(Unit const* caster, uint32 spellId, ObjectGuid member)

@@ -165,3 +165,14 @@ TEST_CASE("BotGatherKit: a health link lands between the lowest member and the o
     REQUIRE(BestLink({ { 0.0f, 0.0f }, { 30.0f, 0.0f } }, 0, caster, 10.0f, 40.0f).Count == 1);
     REQUIRE(BestLink({}, 0, caster, 10.0f, 40.0f).Count == 0);
 }
+
+TEST_CASE("BotGatherKit: a speed spell on a long leg with one creature drawn", "[bots][gather]")
+{
+    REQUIRE(BotGatherKit::SpeedPace(true, 1, false, 2, 9.0f, 10.0f, 60.0f) == BotGatherKit::Pace::LongLeg);
+    REQUIRE(BotGatherKit::SpeedPace(true, 0, false, 2, 9.0f, 10.0f, 60.0f) == BotGatherKit::Pace::LongLeg);
+    REQUIRE(BotGatherKit::SpeedPace(true, 1, false, 2, 9.0f, 10.0f, 20.0f) == BotGatherKit::Pace::Hold);
+    // Nothing drawn: the walk between two pulls has its own rule.
+    REQUIRE(BotGatherKit::SpeedPace(false, 0, false, 2, 9.0f, 10.0f, 60.0f) == BotGatherKit::Pace::Hold);
+    // The pack about the tank keeps the rule of its own.
+    REQUIRE(BotGatherKit::SpeedPace(true, 3, false, 2, 5.0f, 10.0f, 60.0f) == BotGatherKit::Pace::KeepCharge);
+}

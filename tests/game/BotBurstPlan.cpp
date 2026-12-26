@@ -212,6 +212,16 @@ TEST_CASE("BotBurstPlan: a pack is gathered with its creatures at the tank, aliv
     REQUIRE(Gathers({ true, 0, 0, 0, 0, 0.0 }, CONFIG) == PackIs::Away);
 }
 
+TEST_CASE("BotBurstPlan: a boss at the tank is worth the burst though the pack before it was larger", "[BotBurstPlan]")
+{
+    // The fight went on from a pack of ten to the boss without a pause.
+    REQUIRE(Gathers({ true, 1, 1, 0, 10, 0.98, 87000, 0, false }, CONFIG) == PackIs::Few);
+    REQUIRE(Gathers({ true, 1, 1, 0, 10, 0.98, 87000, 0, true }, CONFIG) == PackIs::Gathered);
+    // It still has to be at the tank with most of what fights, and to have health left.
+    REQUIRE(Gathers({ true, 1, 6, 0, 10, 0.98, 87000, 0, true }, CONFIG) == PackIs::Away);
+    REQUIRE(Gathers({ true, 1, 1, 0, 10, 0.2, 87000, 0, true }, CONFIG) == PackIs::Worn);
+}
+
 TEST_CASE("BotBurstPlan: the burst waits for the creatures that are about to arrive, not for the ones far off", "[BotBurstPlan]")
 {
     // Six of eight are at the tank. Two walk up and are there in a moment.

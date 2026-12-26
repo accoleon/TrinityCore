@@ -252,6 +252,7 @@ namespace
                 continue;
             }
             party.AtPack.insert(guid);
+            party.Pack.Boss |= BotDungeonDetail::IsEncounterBoss(creature);
             health += double(creature->GetHealthPct()) / 100.0;
         }
         if (run.Chain.ChainGathering)
@@ -465,7 +466,7 @@ namespace
             .UInt("window", window.Number).Str("anchor", BotBurstPlan::AnchorName(window.At)).UInt("anchor_id", window.AnchorId)
             .Real("anchor_s", window.AnchorMs / 1000.0).Real("lead_s", window.LeadMs / 1000.0).UInt("opening", progress.Openings).Bool("early", progress.Early)
             .Str("pack", BotBurstPlan::PackName(BotBurstPlan::Gathers(party.Pack, CONFIG))).Bool("stands", party.Pack.Stands).UInt("at_tank", party.Pack.At)
-            .UInt("fighting", party.Pack.Fighting).UInt("undrawn", party.Pack.Undrawn).UInt("most", party.Pack.Most).Real("pack_hp", party.Pack.Health).UInt("stood_ms", party.Pack.StoodMs).UInt("soon", party.Pack.Soon)
+            .UInt("fighting", party.Pack.Fighting).UInt("undrawn", party.Pack.Undrawn).UInt("most", party.Pack.Most).Real("pack_hp", party.Pack.Health).UInt("stood_ms", party.Pack.StoodMs).UInt("soon", party.Pack.Soon).Bool("boss", party.Pack.Boss)
             .Int("late_ms", progress.StartMs ? BotOrder::Diff(now, progress.StartMs) : 0).Emit();
     }
 

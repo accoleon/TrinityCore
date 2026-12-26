@@ -1091,3 +1091,12 @@ TEST_CASE("BotPullApproach: a drawn pack is not led a long way round across a pa
     CHECK_FALSE(RoundPastPatrol(true, 70.0f, 55.0f, -3.0f));
     CHECK_FALSE(RoundPastPatrol(false, 101.0f, 55.0f, -3.0f));
 }
+
+TEST_CASE("BotPullApproach: a lone creature on the way to the next pack is drawn beside it", "[bots][pullapproach]")
+{
+    using BotPullApproach::DrawsBeside;
+    CHECK(DrawsBeside(true, 73.0f, 15.0f));
+    CHECK_FALSE(DrawsBeside(false, 73.0f, 15.0f));      // a pack is drawn from range
+    CHECK_FALSE(DrawsBeside(true, 20.0f, 15.0f));       // the next pack stands beside it
+    CHECK_FALSE(DrawsBeside(true, 73.0f, 120.0f));      // the puller turns back for the next pack
+}

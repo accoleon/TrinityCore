@@ -89,7 +89,7 @@ namespace
     /// within GATHER_HEELS_YD (about to swing), or for a leg of GATHER_LONG_LEG_YD or more, at most once per
     /// GATHER_DASH_SPACING_MS either way; no charge is kept for the walk back (speed spells, the
     /// tank's and the party's, carry it). A speed spell waits for the pack: two or more creatures attacking it
-    /// within GATHER_PACK_YD, or the walk back; a draw with less than GATHER_SPEED_KEEP_SEC left keeps it for the walk back,
+    /// within GATHER_PACK_YD, a leg of `BotGatherKit::LONG_RUN_YD`, or the walk back; a draw with less than GATHER_SPEED_KEEP_SEC left keeps it for the walk back,
     /// where the whole pack is behind the tank, unless a second charge is banked. The reach the tank still draws from is its
     /// rotation's own (`BotTankTools::GatherTag`).
     constexpr float GATHER_HEELS_YD = 8.0f;
@@ -779,7 +779,7 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
             BotGatherKit::Pace decided = BotGatherKit::Pace::Hold;
             if (speedCast)
                 decided = BotGatherKit::SpeedPace(gatherDrawn, pack, regroup, GATHER_PACK_MIN, _gatherDrawLeftSec,
-                    BotTankRules::SpeedKeepSec(charges, GATHER_SPEED_KEEP_SEC));
+                    BotTankRules::SpeedKeepSec(charges, GATHER_SPEED_KEEP_SEC), yd);
             else if (gatherDrawn)
                 decided = BotGatherKit::DashPace(heels, yd, _gatherDashMs ? getMSTimeDiff(_gatherDashMs, now) : 0, charges, regroup,
                     BotGatherKit::LongLegYd(_gatherLastLeg, GATHER_LONG_LEG_YD, row.RangeYd,

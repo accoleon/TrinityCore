@@ -126,3 +126,12 @@ TEST_CASE("Floor: a jump down out of a strike", "[BotFloorRules]")
     CHECK_FALSE(BotFloorRules::JumpsOut(6.0f, 30.0f, 7.0f, 2500));     // too deep
     CHECK_FALSE(BotFloorRules::JumpsOut(25.0f, 4.0f, 7.0f, 9000));     // too far
 }
+
+TEST_CASE("Floor: a straight walk off a level closed part out of a strike", "[BotFloorRules]")
+{
+    CHECK(StepsOut(8.0f, 1.1f, 7.0f, 2500));
+    CHECK(StepsOut(8.0f, 0.0f, 7.0f, -1));
+    CHECK_FALSE(StepsOut(8.0f, 1.1f, 7.0f, 900));       // it lands before the member is there
+    CHECK_FALSE(StepsOut(8.0f, 2.4f, 7.0f, 2500));      // a ledge on the way
+    CHECK_FALSE(StepsOut(20.0f, 0.0f, 7.0f, 9000));     // too far for a walk without a path
+}

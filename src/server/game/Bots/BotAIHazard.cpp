@@ -557,6 +557,14 @@ bool BotAI::UpdateStrikeHold(std::vector<BotHazard::Hazard> const& hazards)
     return true;
 }
 
+BotAI::StuckStrike BotAI::StuckStrikeOf(Player const* player)
+{
+    constexpr int64 FRESH_MS = 500;
+    BotAI const* const ai = dynamic_cast<BotAI const*>(player->GetAI());
+    int64 const now = int64(GameTime::GetGameTimeMS());
+    return ai && ai->_stuckStrike.SpellId && ai->_stuckStrike.LandsAtMs > now && now - ai->_stuckStrike.SeenMs <= FRESH_MS ? ai->_stuckStrike : StuckStrike();
+}
+
 bool BotAI::JumpOutOfStrike(BotHazard::Hazard const& strike, std::vector<BotHazard::EscapeSpot> const& spots, int32 leftMs)
 {
     if (!me->GetMap()->IsDungeon() || me->HasUnitState(UNIT_STATE_JUMPING | UNIT_STATE_STUNNED | UNIT_STATE_ROOT)
@@ -567,6 +575,36 @@ bool BotAI::JumpOutOfStrike(BotHazard::Hazard const& strike, std::vector<BotHaza
     {
         float const runYd = me->GetExactDist2d(spot.X, spot.Y);
         float z = me->GetPositionZ();
+        if (BotFloorRules::StepsOut(runYd, 0.0f, me->GetSpeed(MOVE_RUN), leftMs))
+        {
+            float steepestYd = 0.0f;
+            uint32 const yards = std::max<uint32>(1, uint32(std::ceil(runYd)));
+            for (uint32 yard = 1; yard <= yards && steepestYd <= BotFloorRules::STEP_OUT_STEEP_YD; ++yard)
+            {
+                float const share = float(yard) / float(yards);
+                float const beforeZ = z;
+                float const atX = me->GetPositionX() + (spot.X - me->GetPositionX()) * share;
+                float const atY = me->GetPositionY() + (spot.Y - me->GetPositionY()) * share;
+                // The floor is searched downward from the height: it may lie a little above the last yard's.
+                z += BotFloorRules::STEP_OUT_STEEP_YD;
+                me->UpdateAllowedPositionZ(atX, atY, z);
+                steepestYd = std::max(steepestYd, std::fabs(z - beforeZ));
+            }
+            Creature* near = nullptr;
+            float spare = 0.0f;
+            if (BotFloorRules::StepsOut(runYd, steepestYd, me->GetSpeed(MOVE_RUN), leftMs) && BotFloor::GroundAt(me, spot.X, spot.Y, z) == BotFloor::Ground::Open
+                && me->IsWithinLOS(spot.X, spot.Y, z + RimYd) && sBotDungeonMgr->MemberSpotClear(me, spot.X, spot.Y, z, near, spare) && MayMove(MoveOwner::Hazard, "strike_step"))
+            {
+                me->InterruptNonMeleeSpells(false);
+                BotSteer::Forget(me->GetGUID());
+                me->GetMotionMaster()->MovePoint(0, spot.X, spot.Y, z, false);
+                _strikeJumpMs = getMSTime() ? getMSTime() : 1;
+                BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "strike_step").Str("source", BotHazard::GetSourceName(strike)).UInt("spell_id", strike.SpellId)
+                    .Real("run_yd", runYd).Real("steepest_yd", steepestYd).Int("lands_in_ms", leftMs).Emit();
+                return true;
+            }
+            z = me->GetPositionZ();
+        }
         me->UpdateAllowedPositionZ(spot.X, spot.Y, z);
         if (!BotFloorRules::JumpsOut(runYd, me->GetPositionZ() - z, me->GetSpeed(MOVE_RUN), leftMs) || BotFloor::GroundAt(me, spot.X, spot.Y, z) != BotFloor::Ground::Open)
             continue;
@@ -1611,7 +1649,9 @@ bool BotAI::UpdateCombatHazardAvoidance()
         if (takeLate())
             break;
 
-        // This one cannot be left: drop it and ask the next candidate.
+        // This one cannot be left: drop it and ask the next candidate. What it does to the bot is ahead of it (`StuckStrikeOf`).
+        if (BotHazard::StrikesPoint(*candidate) && candidate->Inside)
+            _stuckStrike = { source, candidate->SpellId, candidate->StrikesAtMs, int64(GameTime::GetGameTimeMS()) };
         LogEscapeRefused(me, *candidate, hold, choice.Candidates, uint32(choice.Safe.size()), _hazardRefusedLogged, refusedNow,
             rejects, relaxedSafe);
         candidates.erase(std::remove_if(candidates.begin(), candidates.end(),

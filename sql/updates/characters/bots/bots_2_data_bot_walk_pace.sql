@@ -12,7 +12,7 @@ INSERT INTO `bot_walk_pace` (`spec_id`, `ordinal`, `spell`, `min_yd`, `kept_for`
 (0, 6, 2983, 50, 'boss', 60, 0, 'Sprint'),
 (0, 7, 6544, 40, 'fight', 5, 0, 'Heroic Leap: back as the next pack is reached'),
 (0, 8, 190784, 40, 'boss', 20, 1, 'Divine Steed'),
-(0, 9, 48265, 40, 'boss', 20, 0, 'Death\'s Advance'),
+(0, 9, 48265, 40, 'boss', 20, 1, 'Death\'s Advance: the next gather uses one'),
 (0, 10, 195072, 30, 'none', 0, 1, 'Fel Rush'),
 (0, 11, 189110, 40, 'none', 0, 1, 'Infernal Strike'),
 (0, 12, 212653, 30, 'none', 0, 1, 'Shimmer'),
