@@ -376,9 +376,18 @@ namespace BotSoakOrders
 
         lane.Sweep(snapshot, config);
         std::vector<BotSoakPlan::Gathering> gathering;
-        std::vector<BotSoakPlan::Order> orders = BotSoakPlan::PlanSoaks(snapshot, lane, config, &gathering);
+        std::vector<BotSoakPlan::Unasked> unasked;
+        std::vector<BotSoakPlan::Order> orders = BotSoakPlan::PlanSoaks(snapshot, lane, config, &gathering, &unasked);
         lane.SetGathering(std::move(gathering));
         lane.Commit(snapshot, std::move(orders));
+        for (BotSoakPlan::Unasked const& circle : lane.NoteUnasked(unasked))
+            if (BotSoakPlan::Cast const* const cast = snapshot.FindCast(circle.Caster, circle.CastId))
+            {
+                std::optional<BotSoakPlan::SideStand> const stand = BotSoakPlan::SideStandOf(*cast, snapshot, config);
+                BotEvent("Group", "controller", "soak_unasked").Guid(circle.Caster).By("framework").UInt("spell", cast->Spell)
+                    .UInt("cast_id", circle.CastId.GetCounter()).Str("why", circle.Why).Int("remaining_ms", cast->RemainingMs).Real("x", cast->X)
+                    .Real("y", cast->Y).Real("outside_yd", stand ? stand->OutsideYd : 0.0f).UInt("instance_id", map->GetInstanceId()).Emit();
+            }
         BotOrder::EmitChanges(controller.OrderBoard(), map);
     }
 
@@ -462,6 +471,6 @@ namespace BotSoakOrders
             .UInt("caster_entry", unit && unit->IsCreature() ? unit->GetEntry() : 0).UInt("cast_id", castId.GetCounter())
             .UInt("spell", spellId).UInt("planned", result.Planned).UInt("ordered", result.Ordered)
             .UInt("landed", result.Landed).UInt("missed", result.Missed).UInt("unordered", result.Unordered)
-            .UInt("hits", uint32(landedOn.size())).Emit();
+            .UInt("hits", uint32(landedOn.size())).Str("unasked", result.Unasked).Emit();
     }
 }

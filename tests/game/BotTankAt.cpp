@@ -132,3 +132,49 @@ TEST_CASE("Tank spots: the tank walks only while the boss comes along", "[bottan
     REQUIRE_FALSE(BotTankAt::Follows(false, true, true, false));
     REQUIRE(BotTankAt::Follows(false, true, true, true));
 }
+
+TEST_CASE("Tank spots: the boss is brought beside an add that fights from where it stands", "[bottankat]")
+{
+    constexpr float StandYd = 7.0f;
+    auto const anywhere = [](float, float) { return true; };
+    auto const endYd = [](std::pair<float, float> boss, std::pair<float, float> spot, std::pair<float, float> add)
+    {
+        auto const [x, y] = BossEnd(boss, spot, StandYd);
+        return std::hypot(x - add.first, y - add.second);
+    };
+
+    SECTION("the add most damage dealers fight, of equals the nearest")
+    {
+        REQUIRE(PickStillAdd({}, 0.0f, 0.0f) == -1);
+        REQUIRE(PickStillAdd({ { 15.0f, 0.0f, 0 }, { 8.0f, 0.0f, 0 } }, 0.0f, 0.0f) == 1);
+        REQUIRE(PickStillAdd({ { 15.0f, 0.0f, 2 }, { 8.0f, 0.0f, 1 } }, 0.0f, 0.0f) == 0);
+    }
+    SECTION("the boss stops short of its tank, and does not move for one within its reach")
+    {
+        REQUIRE((BossEnd({ 0.0f, 0.0f }, { 5.0f, 0.0f }, StandYd) == std::pair(0.0f, 0.0f)));
+        REQUIRE(std::abs(BossEnd({ 0.0f, 0.0f }, { 17.0f, 0.0f }, StandYd).first - 10.0f) < 0.01f);
+    }
+    SECTION("an add 15 yd from the boss: the tank goes to it, the boss comes beside it")
+    {
+        std::pair<float, float> const boss{ 0.0f, 0.0f }, tank{ -5.0f, 0.0f }, add{ 15.0f, 0.0f };
+        std::optional<std::pair<float, float>> const spot = BesideSpot(boss, tank, add, StandYd, anywhere);
+        REQUIRE(spot.has_value());
+        REQUIRE(endYd(boss, *spot, add) <= BesideYd + 0.1f);
+        REQUIRE(std::hypot(spot->first - add.first, spot->second - add.second) <= 6.0f);
+    }
+    SECTION("a boss beside the add already keeps its tank where it stands")
+    {
+        std::pair<float, float> const tank{ -5.0f, 0.0f };
+        REQUIRE((BesideSpot({ 0.0f, 0.0f }, tank, { 4.0f, 0.0f }, StandYd, anywhere) == tank));
+    }
+    SECTION("a spot nobody can stand at is not taken, and with none there is no order")
+    {
+        std::pair<float, float> const boss{ 0.0f, 0.0f }, tank{ -5.0f, 0.0f }, add{ 15.0f, 0.0f };
+        auto const nearSide = [](float x, float) { return x <= 14.0f; };
+        std::optional<std::pair<float, float>> const spot = BesideSpot(boss, tank, add, StandYd, nearSide);
+        REQUIRE(spot.has_value());
+        REQUIRE(spot->first <= 14.0f);
+        REQUIRE(endYd(boss, *spot, add) < 9.0f);
+        REQUIRE_FALSE(BesideSpot(boss, tank, add, StandYd, [](float, float) { return false; }).has_value());
+    }
+}

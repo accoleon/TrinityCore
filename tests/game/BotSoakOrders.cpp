@@ -1876,6 +1876,78 @@ TEST_CASE("BotSoakPlanner: the way to a circle costs the tank little while the b
     REQUIRE(BotSoakPlan::AwayCostOf(tank, circle, config) == struck);
 }
 
+TEST_CASE("Soak planner: a circle nobody is ordered into has a reason", "[botsoak]")
+{
+    BotSoakPlan::Snapshot snapshot;
+    snapshot.NowMs = Now;
+    snapshot.Parties = { Raid };
+    for (uint64 i = 1; i <= 5; ++i)
+        snapshot.Members.push_back(MemberAt(i, 2.0f, i == 1, i == 2));
+    BotSoakPlan::Cast eye;
+    eye.Party = Raid;
+    eye.Caster = Guid(600);
+    eye.CastId = Guid(601);
+    eye.Spell = 1;
+    eye.Radius = 10.0f;
+    eye.RuleSoakers = 5;
+    eye.AtCaster = true;
+    eye.Standing = true;
+    eye.RemainingMs = 8000;
+    BotSoakPlan::Cast single = eye;
+    single.Caster = Guid(602);
+    single.CastId = Guid(603);
+    single.Spell = 2;
+    single.Radius = 5.0f;
+    single.RuleSoakers = 1;
+    single.X = 15.0f;
+    single.RemainingMs = 6000;
+
+    Fixture f;
+    auto const plan = [&]
+    {
+        std::vector<BotSoakPlan::Unasked> unasked;
+        f.Lane.Sweep(snapshot, f.Config);
+        std::vector<BotSoakPlan::Order> orders = BotSoakPlan::PlanSoaks(snapshot, f.Lane, f.Config, nullptr, &unasked);
+        f.Lane.Commit(snapshot, std::move(orders));
+        return f.Lane.NoteUnasked(unasked);
+    };
+    auto const landed = [&] { return f.Lane.Land(single.Caster, single.CastId, {}, snapshot.NowMs).Unasked; };
+
+    SECTION("its soaker sets out later, told once, and forgotten with the order")
+    {
+        snapshot.Casts = { eye, single };
+        std::vector<BotSoakPlan::Unasked> const fresh = plan();
+        REQUIRE(fresh.size() == 1);
+        REQUIRE(fresh.front().Why == "waits");
+        snapshot.NowMs += 100;
+        REQUIRE(plan().empty());
+        snapshot.Casts[1].RemainingMs = 2000;
+        REQUIRE(plan().empty());
+        REQUIRE(landed().empty());
+    }
+    SECTION("it lies further outside than anybody goes")
+    {
+        single.X = 30.0f;
+        snapshot.Casts = { eye, single };
+        REQUIRE(plan().front().Why == "far");
+        REQUIRE(landed() == "far");
+    }
+    SECTION("what keeps each member is named")
+    {
+        for (BotSoakPlan::Member& member : snapshot.Members)
+            member.HealthPct = 30.0f;
+        snapshot.Members[4].CanMove = false;
+        snapshot.Casts = { eye, single };
+        REQUIRE(plan().front().Why == "nobody: M1 health, M2 health, M3 health, M4 health, M5 held");
+    }
+    SECTION("without the whole party's circle nobody may reach it")
+    {
+        single.X = 90.0f;
+        snapshot.Casts = { single };
+        REQUIRE(plan().front().Why == "nobody: M1 walk, M2 walk, M3 walk, M4 walk, M5 walk");
+    }
+}
+
 TEST_CASE("Soak planner: the next member sets out while the first can still fail", "[botsoak]")
 {
     BotSoakPlan::Config const config;

@@ -1,0 +1,15 @@
+log-23320902 i13 229.4 s into the fight, core age 10.9 yards {268: 21, 65: 19, 62: 36, 266: 26, 261: 26}
+    order for core (649, 37508) [(-1.9, 261, 'refused', 'range')]
+     [(-1.9, 261, 'kick_refused', 'touch_at_step_in')]
+log-23320902 i14 167.5 s into the fight, core age 12.1 yards {268: 27, 65: 29, 62: 8, 266: 11, 261: 31}
+     []
+log-24460440 i3 41.3 s into the fight, core age 12.1 yards {268: 4, 65: 22, 62: 18, 266: 9, 261: 18}
+    order for core (763, 51266) [(-1.2, 261, 'cancelled', 'caster_dead')]
+     []
+log-24460440 i3 224.6 s into the fight, core age 6.0 yards {268: 33, 65: 29, 62: 36, 266: 37, 261: 29}
+    order for core (1030, 79679) [(-2.5, 62, 'fired', ''), (-2.5, 62, 'landed', '')]
+     []
+log-24460440 i3 229.4 s into the fight, core age 10.9 yards {268: 25, 65: 30, 62: 36, 266: 37, 261: 27}
+    order for core (1030, 0) [(-2.1, 268, 'issued', ''), (-1.5, 268, 'cancelled', 'caster_dead')]
+     []
+fights 14 casts stopped 138 reasons [('no line', 4), ('kick_refused:touch_at_step_in', 1)]

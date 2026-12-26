@@ -17,6 +17,7 @@
 
 #include "BotTankOrders.h"
 #include "BotAI.h"
+#include "BotAIInternal.h"
 #include "BotDungeonMgrInternal.h"
 #include "BotEncounter.h"
 #include "BotEventLog.h"
@@ -230,6 +231,67 @@ namespace
         float const holdY = (tankAt.Walks ? boss->GetPositionY() : tankAt.PlaceY) + std::sin(tankAt.Side) * standYd;
         lead.TurnYd = tankAt.Walks ? tank->GetExactDist2d(holdX, holdY) : std::hypot(pullX - holdX, pullY - holdY);
         tankAt.Walks = BotEncounter::CoverWalks(tankAt.Walks, boss->HasUnitState(UNIT_STATE_ROOT), lead, BotTankOrders::CoverDueSec(boss, policy));
+    }
+
+    /// A spot of a `tank_at` order.
+    struct AtSpot
+    {
+        float X = 0.0f;
+        float Y = 0.0f;
+        ObjectGuid Beside;
+    };
+
+    /// The spot that brings \a boss beside a priority add which fights from where it stands: the party strikes both at once, its melee
+    /// reach the add's casts, and what the add leaves as it dies lies near the boss. \a held: the tank's open order of this kind. Its spot stays
+    /// while its add lives, and once no add does until the guide names a spot for a cast. None with no such add, or no spot to stand at.
+    std::optional<AtSpot> BesideStillAdd(BotEncounter::Policy const& policy, std::vector<Player*> const& members, Player* tank, Creature* boss,
+        Order const* held, uint32 now)
+    {
+        constexpr float SearchYd = 45.0f;
+        // A boss that came to stand farther from the add than this is brought again, not sooner than this after the last order.
+        constexpr float AgainYd = BotTankAt::BesideYd + 3.0f;
+        constexpr uint32 AgainMs = 2000;
+        // The spot is this clear of the creatures nobody can stand by.
+        constexpr float ClearYd = 7.0f;
+        constexpr float TankSpotYd = 2.0f;
+        std::vector<Creature*> adds;
+        std::vector<BotTankAt::StillAdd> stills;
+        for (uint32 const entry : policy.PriorityAdds)
+        {
+            std::vector<Creature*> found;
+            boss->GetCreatureListWithEntryInGrid(found, entry, SearchYd);
+            for (Creature* const add : found)
+            {
+                if (!BotEncounter::IsPriorityAddInCombat(add) || !BotAI::BossHoldsItsGround(add))
+                    continue;
+                // The add the tank already goes to counts one fighter more, so an even party does not send it back and forth.
+                uint32 fighters = held && held->Tank.Beside == add->GetGUID() ? 1 : 0;
+                for (Player const* const member : members)
+                    if (member != tank && member->IsAlive() && member->GetVictim() == add)
+                        ++fighters;
+                adds.push_back(add);
+                stills.push_back({ add->GetPositionX(), add->GetPositionY(), fighters });
+            }
+        }
+        std::optional<AtSpot> const kept = held ? std::optional<AtSpot>({ held->Tank.X, held->Tank.Y, held->Tank.Beside }) : std::nullopt;
+        int32 const pick = BotTankAt::PickStillAdd(stills, tank->GetPositionX(), tank->GetPositionY());
+        if (pick < 0)
+            return kept;
+        Creature* const add = adds[pick];
+        if (kept && kept->Beside == add->GetGUID() && (held->State != OrderState::Fired || boss->isMoving() || boss->HasUnitState(UNIT_STATE_ROOT)
+            || boss->GetExactDist2d(add) <= AgainYd || BotOrder::Diff(now, held->IssuedMs) < int64(AgainMs)))
+            return kept;
+        std::vector<BotHazard::Hazard> const hazards = BotHazard::CollectShared(tank, BotHazard::SEARCH_RANGE);
+        std::optional<std::pair<float, float>> const spot = BotTankAt::BesideSpot({ boss->GetPositionX(), boss->GetPositionY() },
+            { tank->GetPositionX(), tank->GetPositionY() }, { add->GetPositionX(), add->GetPositionY() }, tank->GetMeleeRange(boss), [&](float x, float y)
+            {
+                bool const floor = policy.Arena.Radius <= 0.0f || std::hypot(x - policy.Arena.X, y - policy.Arena.Y) <= policy.Arena.Radius
+                    || BotTankAt::SpotNear(policy.TankAts, x, y, TankSpotYd);
+                return floor && BotHazard::WandererYards(boss, x, y, ClearYd) >= ClearYd && !BotAIDetail::EncounterSpotInHazard(tank, hazards, &policy, x, y);
+            });
+        if (!spot)
+            return kept;
+        return AtSpot{ spot->first, spot->second, add->GetGUID() };
     }
 }
 
@@ -705,10 +767,24 @@ namespace BotTankOrders
                         casts ? BotTankOrders::CastsDue(boss) : std::vector<BotTankAt::CastDue>(),
                         [boss](float x, float y) { return BotHazard::WandererYards(boss, x, y, SpotClearYd); }, SpotClearYd, heldX, heldY);
                     Player* const tank = rule ? findTank(next[boss->GetGUID()]) : nullptr;
+                    AtSpot spot;
+                    if (tank)
+                    {
+                        spot = { rule->X, rule->Y, ObjectGuid::Empty };
+                        if (!rule->CastSpell && !policy->PriorityAdds.empty())
+                        {
+                            Order const* held = nullptr;
+                            for (Order const& order : board.Of(OrderKind::Tank))
+                                if (BotOrder::IsOpen(order.State) && IsTank(order, TankRole::At) && order.Target == boss->GetGUID()
+                                    && order.Bot == tank->GetGUID() && !order.Tank.Beside.IsEmpty())
+                                    held = &order;
+                            spot = BesideStillAdd(*policy, members, tank, boss, held, now).value_or(spot);
+                        }
+                    }
                     cancelIf([&](Order const& order)
                     {
                         return order.Party == groupGuid && order.Tank.Role == TankRole::At && order.Target == boss->GetGUID()
-                            && (!tank || order.Bot != tank->GetGUID() || order.Tank.X != rule->X || order.Tank.Y != rule->Y);
+                            && (!tank || order.Bot != tank->GetGUID() || order.Tank.X != spot.X || order.Tank.Y != spot.Y || order.Tank.Beside != spot.Beside);
                     }, Reason::NeedGone);
                     if (!tank)
                         continue;
@@ -726,8 +802,9 @@ namespace BotTankOrders
                         order.Spell = rule->CastSpell;
                         order.Tank.Role = TankRole::At;
                         order.Tank.BossName = boss->GetName();
-                        order.Tank.X = rule->X;
-                        order.Tank.Y = rule->Y;
+                        order.Tank.X = spot.X;
+                        order.Tank.Y = spot.Y;
+                        order.Tank.Beside = spot.Beside;
                         issue(std::move(order));
                     }
                     if (!policy->Covers.empty() && policy->Arena.Radius > 0.0f)

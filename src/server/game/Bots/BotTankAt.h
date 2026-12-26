@@ -20,6 +20,9 @@
 
 #include "Define.h"
 #include <algorithm>
+#include <cmath>
+#include <optional>
+#include <utility>
 #include <vector>
 
 /// Where the tank holds a boss: the guide's `tank_at` lines, without the game world.
@@ -114,6 +117,75 @@ namespace BotTankAt
     inline bool Follows(bool rooted, bool chases, bool casting, bool spotForCast)
     {
         return !rooted && chases && (!casting || spotForCast);
+    }
+
+    /// An add of the encounter that fights from where it stands, and the damage dealers on it.
+    struct StillAdd
+    {
+        float X = 0.0f;
+        float Y = 0.0f;
+        uint32 Fighters = 0;
+    };
+
+    /// The add the tank brings its boss to: the one most damage dealers fight, of equals the one nearest (\a x, \a y); -1 with none.
+    inline int32 PickStillAdd(std::vector<StillAdd> const& adds, float x, float y)
+    {
+        int32 best = -1;
+        for (std::size_t i = 0; i < adds.size(); ++i)
+        {
+            auto const yards = [x, y](StillAdd const& add) { return std::hypot(add.X - x, add.Y - y); };
+            if (best < 0 || adds[i].Fighters > adds[best].Fighters
+                || (adds[i].Fighters == adds[best].Fighters && yards(adds[i]) < yards(adds[best])))
+                best = int32(i);
+        }
+        return best;
+    }
+
+    /// Where a boss that follows its tank to \a spot comes to stand: \a standYd from it on the straight way, or where it is.
+    inline std::pair<float, float> BossEnd(std::pair<float, float> boss, std::pair<float, float> spot, float standYd)
+    {
+        float const yards = std::hypot(boss.first - spot.first, boss.second - spot.second);
+        if (yards <= standYd)
+            return boss;
+        float const share = standYd / yards;
+        return { spot.first + (boss.first - spot.first) * share, spot.second + (boss.second - spot.second) * share };
+    }
+
+    /// The boss counts as beside an add within this.
+    inline constexpr float BesideYd = 5.0f;
+
+    /// Where the tank stands to bring its \a boss beside \a add, so that one area holds both: of the spots round the add and the tank's own
+    /// place, \a usable ones only, that with the boss's way short of `BesideYd` and the tank's walk smallest together. None when none is usable.
+    template <typename Usable>
+    std::optional<std::pair<float, float>> BesideSpot(std::pair<float, float> boss, std::pair<float, float> tank, std::pair<float, float> add,
+        float standYd, Usable const& usable)
+    {
+        constexpr float RingStepYd = 2.0f;
+        constexpr uint32 Rings = 3;
+        constexpr uint32 Bearings = 16;
+        // A yard the boss lacks counts for this many yards of walk.
+        constexpr float ApartWeight = 4.0f;
+        std::optional<std::pair<float, float>> best;
+        float bestCost = 0.0f;
+        auto const weigh = [&](std::pair<float, float> spot)
+        {
+            auto const [endX, endY] = BossEnd(boss, spot, standYd);
+            float const cost = ApartWeight * std::max(std::hypot(endX - add.first, endY - add.second) - BesideYd, 0.0f)
+                + std::hypot(spot.first - tank.first, spot.second - tank.second);
+            if ((best && cost >= bestCost) || !usable(spot.first, spot.second))
+                return;
+            best = spot;
+            bestCost = cost;
+        };
+        weigh(tank);
+        weigh(add);
+        for (uint32 ring = 1; ring <= Rings; ++ring)
+            for (uint32 i = 0; i < Bearings; ++i)
+            {
+                float const angle = float(i) * 2.0f * float(M_PI) / float(Bearings);
+                weigh({ add.first + float(ring) * RingStepYd * std::cos(angle), add.second + float(ring) * RingStepYd * std::sin(angle) });
+            }
+        return best;
     }
 
     /// The rule whose spot is nearest (\a x, \a y) within \a yards; null when none is.

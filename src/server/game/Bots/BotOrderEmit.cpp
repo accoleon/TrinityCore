@@ -129,6 +129,8 @@ namespace BotOrder
                         .Int("land_in_ms", order.Tank.LandMs ? Diff(order.Tank.LandMs, order.StateMs) : 0)
                         .Int("deadline_in_ms", order.Tank.DeadlineMs ? Diff(order.Tank.DeadlineMs, order.StateMs) : 0)
                         .Real("land_yd", order.Tank.LandYd);
+                    if (!order.Tank.Beside.IsEmpty())
+                        event.UInt("beside_guid", order.Tank.Beside.GetCounter()).UInt("beside_entry", order.Tank.Beside.GetEntry());
                     if (order.Tank.HasPlace)
                         event.Real("place_x", order.Tank.PlaceX).Real("place_y", order.Tank.PlaceY).Real("side", order.Tank.Side);
                     break;

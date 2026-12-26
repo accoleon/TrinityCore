@@ -338,6 +338,16 @@ namespace BotSoakPlan
         uint8 Planned = 0;
         bool Resolved = false;
         uint32 ResolvedMs = 0;
+        std::string Unasked;            // why nobody had an order for it on the last plan (`Unasked::Why`), empty while somebody has
+    };
+
+    /// A circle of one soaker nobody has an order for after a plan, and why.
+    struct Unasked
+    {
+        ObjectGuid Caster;
+        ObjectGuid CastId;
+        std::string Why;                // "far": further outside the whole party's circle than anybody goes; "waits": its soaker sets out later;
+                                        // "impact": what still lands round it; "late"; "nobody" with what keeps each member
     };
 
     /// The key a cast not begun yet is planned under (`Cast::Projected`): one per cast of its caster's schedule.
@@ -387,6 +397,7 @@ namespace BotSoakPlan
         uint32 Landed = 0;              // ordered members it hit
         uint32 Missed = 0;              // ordered members it did not hit
         uint32 Unordered = 0;           // members it hit with no order
+        std::string Unasked;            // why nobody was ordered into it, when nobody was
     };
 
     /// The hits planned for \a cast with \a alive living members in its party: a marked circle takes `MarkedShare` of
@@ -436,6 +447,9 @@ namespace BotSoakPlan
         /// \a caster's cast \a castId landed and its area hit \a hit: each open order of the cast -> Landed when its bot
         /// is in \a hit, Missed{range} otherwise.
         LandResult Land(ObjectGuid caster, ObjectGuid castId, std::vector<ObjectGuid> const& hit, uint32 nowMs);
+
+        /// Notes why the circles of \a unasked have no order; returns those whose reason is new.
+        std::vector<Unasked> NoteUnasked(std::vector<Unasked> const& unasked);
 
         /// The controller's sweep: ack timeouts, bots gone or dead, casts that stopped or ended with no report.
         void Sweep(Snapshot const& snapshot, Config const& config);
@@ -534,8 +548,9 @@ namespace BotSoakPlan
     /// (`BestTouchMs`). Another member is chosen only for a planned one dead, refused or out of reach. A replacement of a failed order
     /// carries its id in `Replaces` and its attempt + 1. A one-soaker circle beside the whole party's (`SideStandOf`) takes a member off
     /// that one: a tank before a damage dealer when the stand is outside, the healer last, then the shortest walk.
-    /// \a gathering (when given) receives the members still collecting circles.
-    std::vector<Order> PlanSoaks(Snapshot const& snapshot, Lane const& lane, Config const& config, std::vector<Gathering>* gathering = nullptr);
+    /// \a gathering (when given) receives the members still collecting circles, \a unasked the circles of one soaker left without an order.
+    std::vector<Order> PlanSoaks(Snapshot const& snapshot, Lane const& lane, Config const& config, std::vector<Gathering>* gathering = nullptr,
+        std::vector<Unasked>* unasked = nullptr);
 }
 
 #endif // TRINITYCORE_BOT_SOAK_PLANNER_H

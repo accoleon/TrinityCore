@@ -268,6 +268,7 @@ namespace BotOrder
         float CloseYd = 0.0f;           // a taunt of a boss that holds its ground: from inside its melee reach less this
         float X = 0.0f;                 // a soak's impact, or the spot of a home or a guide's `tank_at`
         float Y = 0.0f;
+        ObjectGuid Beside;              // a spot that brings the boss to this add, which fights from where it stands (empty: the guide's spot)
         bool HasPlace = false;          // a `tank_at` spot under a cover rule: where the boss stands with its tank there, the side
         float PlaceX = 0.0f;            // the tank holds it from, and whether the tank leads it there now (`BotEncounter::CoverWalks`)
         float PlaceY = 0.0f;

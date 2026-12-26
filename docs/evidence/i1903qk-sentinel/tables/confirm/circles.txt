@@ -1,0 +1,24 @@
+blood i10 end 253.9 free yd from boss 13.2 n=1 deton (0, None, None) [('healer', 65, [(-5.9, 'issued'), (-5.8, 'fired'), (0.0, 'landed')], False)]
+blood i10 end 263.1 storm+5.1 yd from boss 1.9 n=1 deton (0, None, None) [('tank', 268, [(-6.0, 'issued'), (-5.2, 'fired'), (0.0, 'landed')], True)]
+blood i10 end 315.4 free yd from boss 15.0 n=1 deton (0, None, None) [('healer', 65, [(-5.9, 'issued'), (-5.9, 'fired'), (-0.0, 'landed')], False)]
+blood i10 end 324.0 storm+2.8 yd from boss 12.1 n=1 deton (0, None, None) [('tank', 268, [(-6.0, 'issued'), (-5.9, 'fired'), (-0.0, 'landed')], True)]
+blood i10 end 378.6 free yd from boss 30.7 n=1 deton (0, None, None) [('healer', 65, [(-5.9, 'issued'), (-5.5, 'fired'), (0.0, 'landed')], False)]
+blood i10 end 391.4 storm+7.1 yd from boss 3.7 n=1 deton (0, None, None) [('tank', 268, [(-5.9, 'issued'), (-5.7, 'fired'), (-0.0, 'landed')], True)]
+blood i10 end 439.5 free yd from boss 7.8 n=1 deton (0, None, None) [('healer', 65, [(-6.0, 'issued'), (-5.9, 'fired'), (0.0, 'landed')], False)]
+blood i10 end 446.9 free yd from boss 9.2 n=1 deton (0, None, None) [('tank', 268, [(-5.9, 'issued'), (-5.0, 'fired'), (0.0, 'landed')], False)]
+blood i11 end 361.8 storm+5.0 yd from boss 6.6 n=1 deton (0, None, None) [('tank', 104, [(-6.0, 'issued'), (-5.3, 'fired'), (-0.0, 'landed')], True)]
+blood i11 end 367.0 storm+10.2 yd from boss 21.6 n=0 deton (5, 72, 0) [('tank', 104, [(-3.4, 'issued'), (-1.6, 'refused:range')], True)]
+blood i11 end 412.2 free yd from boss 9.2 n=1 deton (0, None, None) [('tank', 104, [(-5.9, 'issued'), (-5.6, 'fired'), (-0.0, 'landed')], False)]
+blood i11 end 424.4 storm+4.4 yd from boss 6.5 n=1 deton (0, None, None) [('tank', 104, [(-6.0, 'issued'), (-6.0, 'fired'), (0.0, 'landed')], True)]
+blood i11 end 479.2 free yd from boss 15.2 n=1 deton (0, None, None) [('healer', 257, [(-6.0, 'issued'), (-4.4, 'fired'), (-0.0, 'landed')], False)]
+blood i11 end 484.8 storm+1.8 yd from boss 8.3 n=1 deton (0, None, None) [('tank', 104, [(-5.9, 'issued'), (-5.4, 'fired'), (0.0, 'landed')], False)]
+blood i12 end 367.9 free yd from boss 13.6 n=1 deton (0, None, None) [('healer', 264, [(-6.0, 'issued'), (-4.9, 'fired'), (-0.0, 'landed')], False)]
+blood i12 end 376.6 storm+0.9 yd from boss 10.9 n=1 deton (0, None, None) [('tank', 104, [(-6.0, 'issued'), (-5.9, 'fired'), (0.0, 'landed')], False)]
+blood i12 end 430.1 free yd from boss 22.3 n=1 deton (0, None, None) [('healer', 264, [(-5.9, 'issued'), (-3.9, 'fired'), (0.0, 'landed')], False)]
+blood i12 end 440.2 storm+1.4 yd from boss 2.7 n=1 deton (0, None, None) [('tank', 104, [(-5.9, 'issued'), (-5.7, 'fired'), (-0.0, 'landed')], False)]
+blood i12 end 494.5 free yd from boss 13.7 n=1 deton (0, None, None) [('healer', 264, [(-6.0, 'issued'), (-4.6, 'fired'), (0.0, 'landed')], False)]
+blood i12 end 505.4 storm+3.5 yd from boss 14.4 n=1 deton (0, None, None) [('tank', 104, [(-1.8, 'issued'), (-1.2, 'fired'), (-0.0, 'landed')], True)]
+c3 circles 20
+   ('free', 'ordered', 'soaked') 10
+   ('storm', 'ordered', 'EMPTY') 1
+   ('storm', 'ordered', 'soaked') 9
