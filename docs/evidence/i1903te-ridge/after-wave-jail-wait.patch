@@ -1,0 +1,13 @@
+diff --git a/src/server/game/Bots/BotPullApproachOrders.cpp b/src/server/game/Bots/BotPullApproachOrders.cpp
+index 4d5d341f99f..d5b02288272 100644
+--- a/src/server/game/Bots/BotPullApproachOrders.cpp
++++ b/src/server/game/Bots/BotPullApproachOrders.cpp
+@@ -2101,7 +2101,7 @@ namespace
+             view.HazardMeets = jail.HazardMeets;
+         }
+         view.PartyMs = jail.PartyMs;
+-        view.HeldMs = jail.HeldMs;
++        view.HeldMs = jail.HeldMs - std::min(jail.HeldMs, run.Chain.ContactHeldMs);   // the waits since the first contact
+         BotPullJail::Wait const wait = BotPullJail::Decide(view);
+         if (wait != before)
+             RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", wait == BotPullJail::Wait::None ? "jail_go"

@@ -84,3 +84,15 @@ TEST_CASE("BotFinish: a boss waits for what is left, not for the pack brought to
     CHECK(SettledMs(12000, false) == 12000);
     CHECK(SettledMs(SETTLE_LONG_MS, true) == SETTLE_LONG_MS);
 }
+
+TEST_CASE("BotFinish: the last creature of a fight does not hold the puller", "[bots][finish]")
+{
+    using BotFinish::EndSec;
+    using BotFinish::LeavesLastOne;
+    // One creature lives: nothing else is to end.
+    CHECK(LeavesLastOne(EndSec({ }, 10.0, 1.0)));
+    CHECK(LeavesLastOne(EndSec({ 20.0 }, 10.0, 1.0)));
+    CHECK(LeavesLastOne(EndSec({ 30.0 }, 10.0, 1.0)));
+    CHECK_FALSE(LeavesLastOne(EndSec({ 50.0 }, 10.0, 1.0)));
+    CHECK_FALSE(LeavesLastOne(EndSec({ 5.0 }, 0.0, 1.0)));
+}

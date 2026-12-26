@@ -328,7 +328,7 @@ public:
     static double HealthLeft(Creature const* creature);
     /// The seconds until \a creatures are dead at the damage of the living damage dealers of \a tank's party, who stay with them while it is away
     /// (`BotFinish::EndSec`).
-    static double EndSec(Player* tank, std::vector<Creature*> const& creatures);
+    static double EndSec(Player* tank, std::vector<Creature*> const& creatures, bool butOne = false);
     /// Read `characters.bot_gather_incoming`, `bot_gather_tank`, `bot_gather_healer` and `bot_dungeon_pace` (boot).
     static void LoadIncoming();
     /// True while \a group's open decision is `forced` (its creatures in \a creatures when given).

@@ -560,7 +560,7 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
     auto const endsBefore = [&]()
     {
         answer.EndSec = BotGatherCapacity::EndSec(tank, fighting);
-        return !living || BotFinish::EndsBeforePack(answer.EndSec, answer.ArriveSec);
+        return !living || BotFinish::EndsBeforePack(answer.EndSec, answer.ArriveSec) || BotFinish::LeavesLastOne(BotGatherCapacity::EndSec(tank, fighting, true));
     };
     // What the commit would gather is what is asked: the whole of it, or the part the party takes beside this fight. A pack of no chain is asked alone.
     auto const drawnWhy = [&]() -> std::string
@@ -867,7 +867,7 @@ void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMa
             refused(shelters ? "shelter" : "crossing");
             return;
         }
-        if (!BotPullJail::DrawsNext(BotPullApproachOrders::JailerFights(tank)))
+        if (!BotPullJail::DrawsNext(BotPullApproachOrders::JailerHolds(tank)))
         {
             refused("jailer");
             return;

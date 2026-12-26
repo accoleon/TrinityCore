@@ -151,6 +151,8 @@ public:
     /// prison is broken with the others' when it stands in the stack, and by nobody when it does not. In the +19 to +25 references
     /// the Restoration Shaman stands 3.5 yd from the party's middle at each Glacial Tomb (nine of ten: 6.9 yd or less).
     static bool JailerFights(Player* bot);
+    /// Whether one of them keeps the next pull from that fight: one that is not `BotPullJail::NearlyDead`.
+    static bool JailerHolds(Player* bot);
     /// A strike round a jailer that fights \a bot's party.
     struct JailerStrike
     {

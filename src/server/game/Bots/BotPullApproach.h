@@ -298,6 +298,10 @@ namespace BotPullApproach
     /// Whether that ends the gather where the puller stands, to be decided again beside what joined: nothing of it is drawn yet (\a drew), and
     /// the walk to its stand leads through the packs it leaves out.
     constexpr bool JoinedEndsGather(bool stops, bool drew) { return stops && !drew; }
+    /// Whether a gather whose time is \a spent on the walk to its first creature is decided again from where the puller stands: nothing of it is
+    /// drawn (\a drew), so its packs still stand as the route gathers them. After WALKS_MAX walks its packs are pulled one by one.
+    constexpr uint32 WALKS_MAX = 3;
+    constexpr bool WalksAgain(bool spent, bool drew, uint32 walks) { return spent && !drew && walks < WALKS_MAX; }
 
     /// Whether the puller's own pet stays with it: while it draws a gather and brings it to the stand (\a gathers, \a stands: not there yet). A pet
     /// beside a drawn creature runs with it past packs the puller keeps clear of, and they turn on it.
@@ -347,6 +351,10 @@ namespace BotPullApproach
     constexpr float FETCH_NEAR_YD = 20.0f;
     constexpr bool FetchesPack(bool keystone, bool party, std::size_t legs, std::size_t members) { return keystone && party && legs == 1 && members > 0; }
     constexpr bool DrawsFrom(bool fetches, float yd) { return !fetches || yd <= FETCH_NEAR_YD; }
+    /// How far from the creature the way to a draw may end for the puller's taunt of \a tauntYd: not farther than it draws from (`DrawsFrom`), or it
+    /// stands there and draws nothing.
+    constexpr float FETCH_SLACK_YD = 2.0f;
+    constexpr float DrawEndYd(bool fetches, float tauntYd) { return fetches && tauntYd > FETCH_NEAR_YD - FETCH_SLACK_YD ? FETCH_NEAR_YD - FETCH_SLACK_YD : tauntYd; }
 
     /// Whether the puller draws a creature that stands alone (\a alone) as it comes past it and not from range: another pack of the gather waits
     /// \a nextYd behind it, \a turnDeg off the way to it. Drawn from range the creature comes back toward the puller and stands for its first cast on the
@@ -497,6 +505,10 @@ namespace BotPullApproach
     /// Whether the puller goes to the place of its leg's creature instead of chasing it: a chase moves only a chaser whose victim the creature is
     /// (\a attacks), and the victim of a puller that takes a loose creature back from its walk is that one.
     constexpr bool WalksToPlace(bool attacks) { return !attacks; }
+
+    /// Whether a failed search round the creatures asks once more what the least margin alone allows: it names nobody its cheapest way wakes
+    /// (\a wakesNobody), and no walk it tried came to a creature (\a cameTo).
+    constexpr bool TriesFree(bool wakesNobody, bool cameTo) { return wakesNobody && !cameTo; }
 
     /// Whether a waiting pack that closes every way to a leg's creature keeps the puller standing for good: nothing drawn fights (\a fights), no other
     /// leg can be walked first (\a anotherLeg), and the gather is not the one that draws that pack (\a carries).

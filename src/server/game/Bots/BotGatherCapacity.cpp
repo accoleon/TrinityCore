@@ -1549,7 +1549,7 @@ double BotGatherCapacity::HealthLeft(Creature const* creature)
     return double(creature->GetHealth()) + AbsorbOf(creature);
 }
 
-double BotGatherCapacity::EndSec(Player* tank, std::vector<Creature*> const& creatures)
+double BotGatherCapacity::EndSec(Player* tank, std::vector<Creature*> const& creatures, bool butOne)
 {
     std::vector<Player*> dealers;
     for (Player* const member : Members(tank))
@@ -1559,6 +1559,8 @@ double BotGatherCapacity::EndSec(Player* tank, std::vector<Creature*> const& cre
     for (Creature const* const creature : creatures)
         if (creature->IsAlive())
             healths.push_back(HealthLeft(creature));
+    if (butOne && !healths.empty())
+        healths.erase(std::max_element(healths.begin(), healths.end()));
     auto const [mult, exponent] = MeasuredDamage(tank);
     return BotFinish::EndSec(std::move(healths), SeedDamage(dealers, nullptr) * mult, exponent);
 }

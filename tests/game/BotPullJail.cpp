@@ -174,9 +174,9 @@ TEST_CASE("BotPullJail: on the way to a far pull the puller stands for each pris
     view.StoodMs = PRISON_PAUSE_MS;
     CHECK(Decide(view) == Wait::None);
     view.StoodMs = 0;
-    view.HeldMs = HELD_MAX_MS;
+    view.FoughtHeldMs = HELD_MAX_MS;
     CHECK(Decide(view) == Wait::None);
-    view.HeldMs = 0;
+    view.FoughtHeldMs = 0;
     view.LegYd = DRAW_YD;                   // the creature is drawn from here
     CHECK(Decide(view) == Wait::None);
 }
@@ -238,10 +238,37 @@ TEST_CASE("BotPullJail: no next pull while a jailer fights, and a prison is stru
 {
     CHECK_FALSE(DrawsNext(true));
     CHECK(DrawsNext(false));
+    // One about to fall holds nobody.
+    CHECK(BotPullJail::NearlyDead(4.0f));
+    CHECK_FALSE(BotPullJail::NearlyDead(20.0f));
 
     // The prison lies too far from the gather's wait point for any other creature there.
     CHECK(StrikesInDraw(true, false));
     CHECK(StrikesInDraw(true, true));
     CHECK_FALSE(StrikesInDraw(false, false));
     CHECK(StrikesInDraw(false, true));
+}
+
+TEST_CASE("BotPullJail: what a gather waited before its first creature fought keeps no further leg from it", "[bots][pulljail]")
+{
+    CHECK(HeldFighting(true, 35200, 35200) == 0);
+    CHECK(HeldFighting(true, 41000, 35200) == 5800);
+    // Nothing fought yet, or no gather: every wait counts. A count started anew never falls below none.
+    CHECK(HeldFighting(false, 35200, 0) == 35200);
+    CHECK(HeldFighting(false, 4000, 35200) == 4000);
+    CHECK(HeldFighting(true, 4000, 35200) == 0);
+
+    View view = Beside();
+    view.PrisonMs = 16000;
+    view.Dealers = view.Near = view.Close = 3;
+    view.HeldMs = HELD_MAX_MS + 200;
+    CHECK(Decide(view) == Wait::None);
+    // The bound still ends a wait that would last.
+    view.FoughtHeldMs = HELD_MAX_MS;
+    CHECK(Decide(view) == Wait::Leave);
+    // The wait before the jailer's own leg counts all of them.
+    View first = Ahead();
+    first.HazardMeets = true;
+    first.HeldMs = HELD_MAX_MS;
+    CHECK(Decide(first) == Wait::None);
 }

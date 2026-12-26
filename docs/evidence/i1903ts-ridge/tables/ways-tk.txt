@@ -1,0 +1,41 @@
+kc: == kc
+kc: 103.0   chain begin   yd 0 wp None hold None
+kc: 103.0 way blocked/plan head 12195071 from (4364,-5570) by 12195069 r 20 line 2.5798873901367188
+kc: 103.0 way detour/plan head 12195078 from (4485,-5411) by None r 0 line None
+kc: 103.0 way blocked/leg_start head 12195071 from (4364,-5570) by 12195069 r 20 line 2.5798873901367188
+kc: 104.2 way detour/walking head 12195071 from (4364,-5570) by 12195069 r 19 line 1.3638678789138794
+kc: 120.3 way blocked/leg_start head 12195071 from (4402,-5532) by 12195069 r 20 line 10.327813148498535
+kc: 125.3 way detour/walking head 12195071 from (4402,-5532) by 12195069 r 20 line 10.323821067810059
+kc: 125.3   patrol no_wait_avoids draw wait -1 12195070,12195069
+kc: 125.9 way detour/walking head 12195071 from (4404,-5529) by 12195069 r 20 line 12.447905540466309
+kc: 127.3   patrol holds draw wait 44 12195070,12195069
+kc: 129.2 way detour/walking head 12195071 from (4411,-5523) by 12195069 r 20 line 11.531601905822754
+kc: 131.7 way detour/walking head 12195071 from (4411,-5523) by 12195069 r 20 line 12.24755859375
+kc: 131.8   patrol no_wait_avoids draw wait -1 12195070,12195069
+kc: 133.2 way blocked/walking head 12195071 from (4421,-5517) by None r 0 line None
+kc: 139.4 way detour/walking head 12195071 from (4421,-5517) by 12195069 r 20 line 12.109419822692871
+kc: 141.2 way detour/walking head 12195071 from (4442,-5512) by 12195070 r 20 line 5.207638263702393
+kc: 142.9   patrol no_wait_avoids draw wait -1 12195070,12195069
+kc: 161.6 way detour/leg_start head 12195071 from (4492,-5498) by 12195068 r 14 line 10.456830978393555
+kc: 161.8   ENGAGED 12195066 Terra Rumbler
+kc: 161.8   ENGAGED 12195067 Glacial Revenant
+kc: 161.8   ENGAGED 12195068 Glacial Revenant
+kc: 161.9   chain joined   yd 0 wp None hold None
+kc: 221.6   chain begin   yd 0 wp None hold None
+kc: 221.6 way detour/plan head 12195078 from (4491,-5412) by None r 0 line None
+kc: 230.2   ENGAGED 12195071 Frigid Mauler
+kc: 230.2   ENGAGED 12195072 Frigid Mauler
+kc: 232.8 way detour/leg_start head 12195078 from (4495,-5444) by None r 0 line None
+kc: 233.1 way detour/walking head 12195078 from (4494,-5443) by None r 0 line None
+kc: 235.7   chain joined   yd 0 wp None hold None
+kc: 238.2   ENGAGED 12195077 Frostfang
+ki: == ki
+ki: 129.8   chain begin   yd 0 wp None hold None
+ki: 129.8 way blocked/plan head 12195071 from (4364,-5571) by 12195069 r 20 line 2.367616653442383
+ki: 129.8 way detour/plan head 12195078 from (4485,-5411) by None r 0 line None
+ki: 129.8 way blocked/leg_start head 12195071 from (4364,-5571) by 12195069 r 20 line 2.367616653442383
+ki: 131.0 way detour/walking head 12195071 from (4364,-5571) by 12195069 r 18 line 1.1224870681762695
+ki: 147.1 way blocked/leg_start head 12195071 from (4402,-5532) by 12195069 r 20 line 10.331474304199219
+ki: 150.8 way detour/walking head 12195071 from (4402,-5532) by 12195069 r 20 line 10.32747745513916
+ki: 150.8   patrol no_wait_avoids draw wait -1 12195070,12195069
+ki: 151.1 way detour/walking head 12195071 from (4404,-5532) by 12195069 r 20 line 9.80502986907959

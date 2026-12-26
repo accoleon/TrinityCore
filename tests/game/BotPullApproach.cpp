@@ -584,6 +584,13 @@ TEST_CASE("BotPullApproach::Round asks the floor about once a cell, also when no
     REQUIRE(Round({ 0.0f, 0.0f }, 0.0f, { 60.0f, 0.0f }, {}, step).Found);
 }
 
+TEST_CASE("BotPullApproach::TriesFree: a failed search that names no creature asks for the least margin's own way", "[BotPullApproach]")
+{
+    CHECK(TriesFree(true, false));
+    CHECK_FALSE(TriesFree(false, false));   // its cheapest way wakes a creature: that one closes the way
+    CHECK_FALSE(TriesFree(true, true));     // the pathfinder's walk came to one
+}
+
 TEST_CASE("BotPullApproach::AtClosedWay", "[BotPullApproach]")
 {
     // own first, gather, joins, fights, another leg, roams
@@ -1099,6 +1106,27 @@ TEST_CASE("BotPullApproach: a lone creature on the way to the next pack is drawn
     CHECK_FALSE(DrawsBeside(false, 73.0f, 15.0f));      // a pack is drawn from range
     CHECK_FALSE(DrawsBeside(true, 20.0f, 15.0f));       // the next pack stands beside it
     CHECK_FALSE(DrawsBeside(true, 73.0f, 120.0f));      // the puller turns back for the next pack
+}
+
+TEST_CASE("BotPullApproach: a gather whose time ran out on the walk to its first creature is decided again", "[bots][pull]")
+{
+    CHECK(BotPullApproach::WalksAgain(true, false, 1));
+    CHECK(BotPullApproach::WalksAgain(true, false, 2));
+    // Its packs are pulled one by one after that, and a gather that drew a creature fights what it has.
+    CHECK_FALSE(BotPullApproach::WalksAgain(true, false, BotPullApproach::WALKS_MAX));
+    CHECK_FALSE(BotPullApproach::WalksAgain(true, true, 1));
+    CHECK_FALSE(BotPullApproach::WalksAgain(false, false, 1));
+}
+
+TEST_CASE("BotPullApproach: the way to a fetched pack ends where the puller draws it from", "[bots][pull]")
+{
+    using BotPullApproach::DrawEndYd;
+    using BotPullApproach::DrawsFrom;
+    CHECK(DrawsFrom(true, DrawEndYd(true, 28.0f)));
+    CHECK_FALSE(DrawsFrom(true, 28.0f));
+    CHECK(DrawEndYd(true, 8.0f) == 8.0f);
+    CHECK(DrawEndYd(true, 0.0f) == 0.0f);
+    CHECK(DrawEndYd(false, 28.0f) == 28.0f);
 }
 
 TEST_CASE("BotPullApproach: a waiting pack that shuts the only way of a gather is not waited for", "[bots][pullapproach]")

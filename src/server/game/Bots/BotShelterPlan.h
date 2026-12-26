@@ -320,8 +320,12 @@ namespace BotShelterPlan
     /// before it is there.
     constexpr DrawPause PausesDraw(DrawView const& view)
     {
-        if (!view.Fights || !view.LegsLeft || view.HeldMs >= DRAW_PAUSE_MAX_MS)
+        if (!view.LegsLeft || view.HeldMs >= DRAW_PAUSE_MAX_MS)
             return DrawPause::None;
+        // Before the first creature is drawn the puller goes into the shelter with its party: drawing on it stands in another one alone.
+        if (!view.Fights)
+            return view.InReach && view.Seeks && !view.LegOutside && view.ShelterMs != NO_WAY_MS && GatherInTime(view.ShelterMs, view.UntilHazardMs)
+                ? DrawPause::Shelter : DrawPause::None;
         if (!view.InReach)
             return view.TooLate || (view.Waits && view.Seeks && !view.LegOutside) ? DrawPause::Here : DrawPause::None;
         if (!view.Seeks || view.LegOutside)
@@ -468,10 +472,26 @@ namespace BotShelterPlan
     /// Whether a member leaves the shelter it stands on for the tank's, \a apartYd between their centres (below 0: it stands on none):
     /// the healer and the members it keeps up are out of each other's reach for as long as the hazard runs when the two lie far apart.
     TC_GAME_API bool LeavesForTanks(float apartYd);
+    /// Whether a member waits the hazard out beside its \a fighting tank instead of in a shelter \a goalYd from the tank, out of heal reach of it: it is in
+    /// that reach now (\a hereYd). The fight goes on without the shelter's healer, and the hazard costs less than that.
+    constexpr bool StaysBesideTank(bool fighting, float hereYd, float goalYd) { return fighting && hereYd <= HEAL_APART_YD && goalYd > HEAL_APART_YD; }
+    /// Whether a member out of heal reach of its \a fighting tank (\a hereYd) goes back to the tank instead of into a shelter that lies out of that reach too
+    /// (\a goalYd from the tank; below 0: it has none). The walk of \a walkMs may end a little after the hazard began (\a lateMs): logged members that
+    /// fell behind run to their tank through its first seconds.
+    constexpr bool ReturnsToTank(bool fighting, float hereYd, float goalYd, uint32 walkMs, uint32 untilHazardMs, uint32 lateMs)
+    {
+        return fighting && hereYd > HEAL_APART_YD && (goalYd < 0.0f || goalYd > HEAL_APART_YD) && walkMs <= untilHazardMs + lateMs;
+    }
+    /// The way back ends this near to the tank; the member waits this far from it.
+    constexpr float BACK_YD = 15.0f;
+    constexpr float BACK_STAND_YD = 5.0f;
+    /// Whether the tank's own fight moves it, not its shelter order: a victim that does not fight yet (\a victimFights) does not lead a puller out of the
+    /// shelter it waits in before it draws on (\a waits).
+    constexpr bool TankFights(bool victimFights, bool waits) { return victimFights || !waits; }
     /// How long after the hazard began a member may come to the tank's shelter instead of one of its own out of heal reach: a member with this
     /// much health bears a few seconds of the hazard, and alone nobody heals or dispels it until the hazard is over.
     constexpr float JOIN_LATE_HEALTH_PCT = 80.0f;
-    constexpr uint32 JoinLateMs(float healthPct) { return healthPct >= JOIN_LATE_HEALTH_PCT ? 2500 : 1000; }
+    constexpr uint32 JoinLateMs(float healthPct) { return healthPct >= JOIN_LATE_HEALTH_PCT ? GATHER_LATE_MS : 1000; }
 
     /// One shelter as the tank and the healer see it: the walks of both to it and what sheltering there draws (`Draws`), the larger of the two.
     struct SharedOption
@@ -487,6 +507,16 @@ namespace BotShelterPlan
     /// The one shelter of \a options for the tank and the healer: \a keep (the one the tank stands in, or was sent to before) while it serves
     /// both, else the one that leaves the fewest members in another (`Apart`), that draws least, that the later of the two reaches least late, and nearest to the tank. -1: none serves both.
     TC_GAME_API int32 SharedShelter(std::vector<SharedOption> const& options, int32 keep, uint32 untilHazardMs);
+
+    /// The shelter `SharedShelter` keeps: the one the pair was sent to before (\a shared) or the tank stands in (\a inside); at the start of a seek
+    /// the one at the stand the tank brings its drawn pack to (\a stand). A shelter nearer to the healer turns the tank back from its
+    /// stand and the creatures there, with the pack behind it. -1: none.
+    constexpr int32 KeptShelter(int32 inside, int32 shared, int32 stand)
+    {
+        return shared < 0 && stand >= 0 ? stand : inside >= 0 ? inside : shared;
+    }
+    /// A shelter whose rim lies this near to a stand is the stand's.
+    constexpr float STAND_SHELTER_YD = 5.0f;
 
     /// Whether a tank with no shelter that serves the healer too goes to the healer's own: nothing fights it (\a fights), so no pack holds it where it
     /// stands, and the shelter nearest to it lies out of heal reach of the healer's (\a apartYd between the two; below 0: it has none), past creatures
@@ -507,6 +537,9 @@ namespace BotShelterPlan
     /// The member's goal: a hazard-free spot of shelter \a first nearest \a prefer, else of another ellipse of the same
     /// shelter, else of the nearest other shelter within `ReachYd`; `Index` -1 when none is hazard-free and reached.
     TC_GAME_API Goal Choose(View const& view, int32 first, Point prefer);
+    /// Whether the goal is chosen again with what the walks there wake: the walk to shelter \a first was weighed for both and needs no second look
+    /// (\a weighed: false), and a strike over it sends the member to another one, \a chosen.
+    constexpr bool WeighsAgain(int32 first, int32 chosen, bool weighed) { return !weighed && chosen >= 0 && chosen != first; }
     /// Whether the member keeps \a goal: its spot is still hazard-free and a hazard-free walk leads there. Updates the
     /// waypoint of the walk.
     TC_GAME_API bool Keep(View const& view, Goal& goal);

@@ -551,7 +551,7 @@ namespace BotOrder
         float PathYd = 0.0f;            // the walk when the order was issued, and its time at the run speed
         uint32 EtaMs = 0;
         char const* Via = "";           // inside (it stood there) | tank (the tank's shelter) | own (its nearest) | hazard (a
-                                        // ground hazard took its spot or the walk there)
+                                        // ground hazard took its spot or the walk there) | back (its way back beside the tank)
         bool Arrived = false;           // the member stood inside the shelter
         bool Wait = false;              // no shelter is hazard-free: the spot is where the member stands clear of the hazard
         bool HasSpot = true;            // a waiting member still inside the hazard has no spot yet (its escape moves it out)

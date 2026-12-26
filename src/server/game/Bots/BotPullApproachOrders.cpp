@@ -613,6 +613,13 @@ namespace
         return std::max(0.0f, info->GetMaxRange(false, tank) - DRAW_SLACK_YD);
     }
 
+    /// Whether \a leg to \a target is the one pack the puller fetches to the party's stand (`BotPullApproach::FetchesPack`).
+    bool Fetches(Run const& run, Creature const* target, WalkLeg const& leg)
+    {
+        return run.Pull.WalkGather && !IsEncounterBoss(target) && BotPullApproach::FetchesPack(run.PullRoute.KeyLevel != 0,
+            run.Chain.StandKind == BotDungeonMgr::ChainStandKind::Party, run.Pull.WalkLegs.size(), leg.Members.size());
+    }
+
     /// Whether the leg's way ends outside its creature's aggro radius: only the taunt draws it from there, a step nearer wakes others.
     bool EndsFar(WalkLeg const& leg, Creature const* target, Player const* tank)
     {
@@ -657,6 +664,7 @@ namespace
         bool searched = false, throughAsked = false;
         float triedMargin = 0.0f;
         std::vector<uint32> through;
+        BotPullApproach::RoundWay free;         // the least margin's cheapest way, when it wakes nobody
         auto const search = [&](std::vector<BotPullApproach::Threat> const& disks)
         {
             BotPerf::Scope const scope(BotPerf::Id::PullWay);
@@ -708,11 +716,42 @@ namespace
             BotPullApproach::RoundWay const cheapest = search(BotPullApproach::Eased(world.Within(ROUND_MARGIN_YD), world.Aggro, a, b));
             config.InsideCost = 0.0f;
             through = cheapest.Entered;
+            if (cheapest.Found && through.empty())
+                free = cheapest;
             if (!cheapest.Found && !round.Found)
             {
                 out.Way.Tried += ", no floor leads there";
                 break;
             }
+        }
+        // Every search spares more than its margin: where only that closes the ways, the least margin's own one is walked. What the walk there,
+        // or the straight one no way is left but, comes to closes the way: nobody is walked into because the search named no creature.
+        if (BotPullApproach::TriesFree(through.empty(), entered >= 0))
+        {
+            threats = BotPullApproach::Eased(world.Within(BotPullApproach::KeptMargin(ROUND_MARGIN_YD)), world.Aggro, a, b);
+            char const* why = "";
+            bool ok = free.Found;
+            G3D::Vector3 cur = from;
+            for (BotPullApproach::WalkPoint const& point : free.Waypoints)
+            {
+                float endZ = point.Z;
+                ok = ok && (BotLedgeRules::LandsAt(config.Drops, point) || LegClear(tank, cur, point.X, point.Y, point.Z, threats, endZ, why, &entered));
+                cur = G3D::Vector3(point.X, point.Y, endZ);
+            }
+            float endZ = to.z;
+            ok = ok && (noticedYd > 0.0f || LegClear(tank, cur, to.x, to.y, to.z, threats, endZ, why, &entered));
+            if (ok)
+            {
+                out.Way.Found = true;
+                out.Way.Waypoints = free.Waypoints;
+                out.Way.Length = free.Length;
+                out.MarginYd = BotPullApproach::KeptMargin(ROUND_MARGIN_YD);
+                out.ReachYd = noticedYd;
+                out.Way.Tried += "; the least margin's own way";
+                return out;
+            }
+            if (entered < 0)
+                LegClear(tank, from, to.x, to.y, to.z, threats, endZ, why, &entered);
         }
         // The search finds a way the pathfinder does not walk: the creature its walk comes to.
         if (through.empty() && entered >= 0)
@@ -1494,8 +1533,7 @@ namespace
     {
         if (tank->IsNonMeleeSpellCast(false) || (leg.DrawFailedMs && getMSTimeDiff(leg.DrawFailedMs, now) < leg.DrawRetryMs))
             return Drew::No;
-        bool const fetches = run.Pull.WalkGather && !IsEncounterBoss(target) && BotPullApproach::FetchesPack(run.PullRoute.KeyLevel != 0,
-            run.Chain.StandKind == BotDungeonMgr::ChainStandKind::Party, run.Pull.WalkLegs.size(), leg.Members.size());
+        bool const fetches = Fetches(run, target, leg);
         if (!BotPullApproach::DrawsFrom(fetches, tank->GetExactDist2d(target)))
             return Drew::No;
         uint32 spell = 0;
@@ -2056,7 +2094,7 @@ namespace
         float const besideYd = BesideJailerYd(tank, run, target);
         view.LegJails = besideYd >= 0.0f || LegJails(tank, leg);
         bool const fights = BotPullApproachOrders::JailerFights(tank);
-        view.JailerFights = BotPullJail::Holds(fights, fights && JailersLeft(tank, run), run.Pull.OverlapPull != 0);
+        view.JailerFights = BotPullJail::Holds(fights && BotPullApproachOrders::JailerHolds(tank), fights && JailersLeft(tank, run), run.Pull.OverlapPull != 0);
         view.Waiting = jail.Wait == BotPullJail::Wait::Party;
         view.Beside = run.Pull.OverlapBoss.IsEmpty();
         view.UnderWay = jail.UnderWay == leg.Target;
@@ -2096,6 +2134,7 @@ namespace
         }
         view.PartyMs = jail.PartyMs;
         view.HeldMs = jail.HeldMs;
+        view.FoughtHeldMs = BotPullJail::HeldFighting(run.Pull.WalkGather && run.Chain.ContactMs, jail.HeldMs, run.Chain.ContactHeldMs);
         BotPullJail::Wait const wait = BotPullJail::Decide(view);
         if (wait != before)
             RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", wait == BotPullJail::Wait::None ? "jail_go"
@@ -2103,6 +2142,7 @@ namespace
                 .UInt("entry", target->GetEntry()).Str("name", target->GetName()).UInt("spawn_id", uint32(target->GetSpawnId()))
                 .UInt("leg", run.Pull.WalkLegIdx).Bool("leg_jails", view.LegJails).Bool("jailer_fights", view.JailerFights).Real("leg_yd", view.LegYd)
                 .UInt("dealers", view.Dealers).UInt("near", view.Near).UInt("close", view.Close).UInt("party_ms", view.PartyMs).UInt("held_ms", view.HeldMs)
+                .UInt("fought_held_ms", view.FoughtHeldMs).Bool("hazard_meets", view.HazardMeets)
                 .Bool("under_way", view.UnderWay).Int("prison_ms", view.PrisonMs).Bool("prisoned", view.Prisoned)
                 .Real("tank_hp_pct", tank->GetHealthPct()).Real("seconds", getMSTimeDiff(run.Chain.ChainStartMs, now) / 1000.0).Emit();
         jail.Wait = wait == BotPullJail::Wait::Leave ? BotPullJail::Wait::None : wait;
@@ -3482,7 +3522,8 @@ bool BotPullApproachOrders::PausesInGather(BotOrder::Board& board, Player* tank,
     if (toStand)
         pause = BotShelterPlan::PausesWalk(BotShelterOrders::DrawPauses(tank, BotPrepOrders::FightsBesidesLeftover(run, tank), true, nullptr, 0.0f,
             run.Chain.ChainTrail, paused, jail.HeldMs, now, spot, &run.Chain.StandPos));
-    if (run.Pull.WalkCarryBoss.IsEmpty() && !run.Pull.WalkRegroup && run.Pull.WalkLegIdx < run.Pull.WalkLegs.size() && tank->IsInCombat())
+    if (run.Pull.WalkCarryBoss.IsEmpty() && !run.Pull.WalkRegroup && run.Pull.WalkLegIdx < run.Pull.WalkLegs.size()
+        && (tank->IsInCombat() || BotShelterOrders::Seeking(tank)))
     {
         auto const undrawn = [&](ObjectGuid const& guid) -> Creature*
         {
@@ -3855,6 +3896,13 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
                 run.Chain.ChainsDone.erase(run.Chain.GuideChain);
                 return EndPlan(board, tank, run, now, "joined_first", OrderState::Cancelled, Reason::OtherOrder, "joined_first");
             }
+            if (run.Pull.WalkCarryBoss.IsEmpty() && run.Chain.GuideChain
+                && BotPullApproach::WalksAgain(std::string_view(stop) == "timeout", run.Chain.ContactMs != 0, run.Chain.ChainWalks[run.Chain.GuideChain] + 1))
+            {
+                ++run.Chain.ChainWalks[run.Chain.GuideChain];
+                run.Chain.ChainsDone.erase(run.Chain.GuideChain);
+                return EndPlan(board, tank, run, now, "walks_again", OrderState::Expired, Reason::Deadline, "walks_again");
+            }
             CloseOrder(board, run, std::string_view(stop) == "timeout" ? OrderState::Expired : OrderState::Cancelled,
                 std::string_view(stop) == "timeout" ? Reason::Deadline : Reason::OtherOrder, now);
             run.Pull.WalkStopWhy = stop;
@@ -4157,7 +4205,7 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
     if (order && order->Walk.ArrivedMs)
         return;   // the puller stands at its creature and draws it: nothing is in the way any more
     // A pull that is no gather, walked to beside a jailer's fight, stops for the prisons on its way alone (`JailerKeeps` let it go).
-    bool const besideJail = !gather && run.Pull.OverlapPull && run.Pull.OverlapBoss.IsEmpty() && JailerFights(tank);
+    bool const besideJail = !gather && run.Pull.OverlapPull && run.Pull.OverlapBoss.IsEmpty() && JailerHolds(tank);
     if (besideJail && run.Pull.Jail.UnderWay.IsEmpty() && tank->GetExactDist2d(target) > BotPullJail::WALK_ON_YD)
         run.Pull.Jail.UnderWay = leg.Target;
     if (gather || (besideJail && !run.Pull.Jail.UnderWay.IsEmpty()))
@@ -4227,7 +4275,8 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
             {
                 // A drawn pack does not beat on a puller that waits for a patrol.
                 float const tauntYd = gather && !AwaitsPlace(tank, run, leg) && !DrawnBeside(tank, run, run.Pull.WalkLegIdx, target)
-                    ? TauntReachYd(tank, tank->GetExactDist2d(target) / std::max(1.0f, BotPaceOrders::FootSpeed(tank))) : 0.0f;
+                    ? BotPullApproach::DrawEndYd(Fetches(run, target, leg),
+                        TauntReachYd(tank, tank->GetExactDist2d(target) / std::max(1.0f, BotPaceOrders::FootSpeed(tank)))) : 0.0f;
                 way = RouteWay(tank, run, from, at, world, PullNumberOf(run, leg.Spawn), BotPrepOrders::FightsBesidesLeftover(run, tank) ? nullptr : &waits,
                     NoticedYd(tank, target), &leg.ReachYd, tauntYd);
                 if (waits || way.Found)
@@ -6721,6 +6770,12 @@ namespace
 bool BotPullApproachOrders::JailerFights(Player* bot)
 {
     return !JailersOf(bot).empty();
+}
+
+bool BotPullApproachOrders::JailerHolds(Player* bot)
+{
+    std::set<Creature*> const jailers = JailersOf(bot);
+    return std::any_of(jailers.begin(), jailers.end(), [](Creature const* jailer) { return !BotPullJail::NearlyDead(jailer->GetHealthPct()); });
 }
 
 std::optional<BotPullApproachOrders::JailerStrike> BotPullApproachOrders::KeepsClearOf(Player* bot)

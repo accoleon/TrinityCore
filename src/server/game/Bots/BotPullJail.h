@@ -105,7 +105,16 @@ namespace BotPullJail
         uint32 Close = 0;           // of them within CLOSE_YD
         uint32 PartyMs = 0;         // waited for the party before this leg
         uint32 HeldMs = 0;          // all waits of the gather
+        uint32 FoughtHeldMs = 0;    // of them those since its first creature fought (`HeldFighting`)
     };
+
+    /// The waits of a gather that count against a further leg: those since its first creature fought. A hazard the party waited out before that kept
+    /// no drawn creature waiting. \a contactHeldMs is what the gather had waited at that contact; a walk that is no gather, or has fought nothing yet
+    /// (\a contact false), counts all of \a heldMs.
+    constexpr uint32 HeldFighting(bool contact, uint32 heldMs, uint32 contactHeldMs)
+    {
+        return contact ? heldMs - std::min(heldMs, contactHeldMs) : heldMs;
+    }
 
     /// How long the walk to the leg stands still for a prison that lands before its end.
     constexpr uint32 PauseMs(View const& view)
@@ -122,10 +131,10 @@ namespace BotPullJail
                 return Wait::None;
             bool const prison = view.StoodMs < PRISON_PAUSE_MS && (view.Prisoned || (view.PrisonMs >= 0 && uint32(view.PrisonMs) <= PRISON_STAND_MS));
             if (view.UnderWay)
-                return prison && view.HeldMs < HELD_MAX_MS ? Wait::Prison : Wait::None;
+                return prison && view.FoughtHeldMs < HELD_MAX_MS ? Wait::Prison : Wait::None;
             if (view.LegYd > WALK_ON_YD)
             {
-                if (!view.Beside || (view.PrisonMs < 0 && !view.Prisoned) || view.HazardMeets || view.HeldMs >= HELD_MAX_MS)
+                if (!view.Beside || (view.PrisonMs < 0 && !view.Prisoned) || view.HazardMeets || view.FoughtHeldMs >= HELD_MAX_MS)
                     return Wait::Leave;
                 if (prison)
                     return Wait::Prison;
@@ -147,8 +156,14 @@ namespace BotPullJail
     /// on from (\a allLeft: no other jailer fights) die to the dealers behind it, unless the next pull is brought to them (\a overlap).
     constexpr bool Holds(bool fights, bool allLeft, bool overlap) { return fights && (overlap || !allLeft); }
 
+    /// The share of its health at which a jailer counts as dead for the next pull: the dealers end it before the puller
+    /// stands at the next pack.
+    inline constexpr float NEARLY_DEAD_PCT = 5.0f;
+    constexpr bool NearlyDead(float healthPct) { return healthPct <= NEARLY_DEAD_PCT; }
+
     /// Whether the puller draws the next pull while a jailer fights the party: it does not. The prisons and strikes
-    /// of such a creature leave the party no room for a second pack; the next pull waits for its death.
+    /// of such a creature leave the party no room for a second pack; the next pull waits for its death, or until it is
+    /// `NearlyDead`: the tanks of stored runs set out as it falls.
     constexpr bool DrawsNext(bool jailerFights) { return !jailerFights; }
 
     /// Whether a member strikes a creature while the puller draws a gather: a prison that holds a member (\a prison) wherever the gather's wait point lies, since

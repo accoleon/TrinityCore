@@ -717,7 +717,7 @@ TEST_CASE("BotShelterPlan: a member leaves its shelter for the tank's only when 
 
 TEST_CASE("BotShelterPlan: a healthy member comes a little late to the tank's shelter", "[bots][shelter]")
 {
-    CHECK(BotShelterPlan::JoinLateMs(80.0f) == 2500);
+    CHECK(BotShelterPlan::JoinLateMs(80.0f) == GATHER_LATE_MS);
     CHECK(BotShelterPlan::JoinLateMs(79.0f) == 1000);
 }
 
@@ -1108,6 +1108,22 @@ TEST_CASE("BotShelterPlan: the tank and the healer take one shelter", "[bots][sh
     CHECK(SharedShelter({ { 8, 4000, 3000, 1, 0 }, { 9, 2000, 4000, 0, 1 } }, -1, 8000) == 8);
 }
 
+TEST_CASE("BotShelterPlan: a tank that brings its pack to a stand takes the shelter there", "[bots][shelter]")
+{
+    CHECK(KeptShelter(-1, -1, 12) == 12);
+    CHECK(KeptShelter(10, -1, 12) == 12);       // it walks through another one on its way
+    // Once the pair was sent to one the seek stays with it.
+    CHECK(KeptShelter(10, 10, 12) == 10);
+    CHECK(KeptShelter(-1, 10, 12) == 10);
+    // No stand with a shelter: the one it stands in, else the one chosen before.
+    CHECK(KeptShelter(9, 10, -1) == 9);
+    CHECK(KeptShelter(-1, 10, -1) == 10);
+    CHECK(KeptShelter(-1, -1, -1) == -1);
+    // The healer reaches the stand's a little into the hazard and another one before it: the stand's is taken. Too late for the healer, it is not.
+    CHECK(SharedShelter({ { 10, 4300, 1300 }, { 12, 1200, 8700 } }, KeptShelter(-1, -1, 12), 6900) == 12);
+    CHECK(SharedShelter({ { 10, 4300, 1300 }, { 12, 1200, 11500 } }, KeptShelter(-1, -1, 12), 6900) == 10);
+}
+
 TEST_CASE("BotShelterPlan: the healer follows the tank into the hazard's reach", "[bots][shelter]")
 {
     using BotShelterPlan::FollowsIn;
@@ -1131,4 +1147,60 @@ TEST_CASE("BotShelterPlan: a tank that fights nothing goes to the healer's shelt
     CHECK_FALSE(TankJoinsHealer(false, 25.0f, 9000, 12000));
     CHECK_FALSE(TankJoinsHealer(true, 130.0f, 9000, 12000));
     CHECK_FALSE(TankJoinsHealer(false, 130.0f, 17000, 12000));
+}
+
+TEST_CASE("BotShelterPlan: a puller that has drawn nothing goes into the shelter with its party", "[bots][shelter]")
+{
+    DrawView view{ .InReach = true, .Seeks = true, .LegsLeft = true, .UntilHazardMs = 10700, .UntilCalmMs = 21900, .ShelterMs = 7600, .EdgeMs = 1000 };
+    CHECK(PausesDraw(view) == DrawPause::Shelter);
+    // It stays there while the hazard lasts.
+    view.ShelterMs = 0;
+    view.UntilHazardMs = 0;
+    CHECK(PausesDraw(view) == DrawPause::Shelter);
+    // It draws on where nobody seeks, the pack is met outside the hazard's reach, or no shelter is reached in time.
+    view.Seeks = false;
+    CHECK(PausesDraw(view) == DrawPause::None);
+    view.Seeks = true;
+    view.LegOutside = true;
+    CHECK(PausesDraw(view) == DrawPause::None);
+    view.LegOutside = false;
+    view.ShelterMs = 9000;
+    CHECK(PausesDraw(view) == DrawPause::None);
+    view.ShelterMs = NO_WAY_MS;
+    CHECK(PausesDraw(view) == DrawPause::None);
+}
+
+TEST_CASE("BotShelterPlan: a strike over the shelter both go to does not send one past the creatures beside another", "[bots][shelter]")
+{
+    CHECK(WeighsAgain(5, 6, false));
+    CHECK_FALSE(WeighsAgain(5, 5, false));
+    CHECK_FALSE(WeighsAgain(5, 6, true));
+    CHECK_FALSE(WeighsAgain(5, -1, false));     // it waits outside the strike
+}
+
+TEST_CASE("BotShelterPlan: a member that fell behind its fighting tank goes back to it", "[bots][shelter]")
+{
+    // Its own shelter lies as far from the tank, or it has none; the walk ends in the hazard's first seconds.
+    CHECK(ReturnsToTank(true, 60.0f, 54.0f, 8500, 5000, GATHER_LATE_MS));
+    CHECK(ReturnsToTank(true, 60.0f, -1.0f, 8500, 5000, GATHER_LATE_MS));
+    CHECK_FALSE(ReturnsToTank(true, 60.0f, 54.0f, 9600, 5000, GATHER_LATE_MS));   // too far: its own shelter
+    CHECK_FALSE(ReturnsToTank(true, 60.0f, 20.0f, 8500, 5000, GATHER_LATE_MS));   // its shelter is in the tank's reach
+    CHECK_FALSE(ReturnsToTank(true, 20.0f, 54.0f, 2000, 5000, GATHER_LATE_MS));   // it is there: `StaysBesideTank`
+    CHECK_FALSE(ReturnsToTank(false, 60.0f, 54.0f, 8500, 5000, GATHER_LATE_MS));
+}
+
+TEST_CASE("BotShelterPlan: a victim that does not fight yet leads no waiting puller out of its shelter", "[bots][shelter]")
+{
+    CHECK_FALSE(TankFights(false, true));
+    CHECK(TankFights(true, true));
+    CHECK(TankFights(false, false));
+}
+
+TEST_CASE("BotShelterPlan: a member waits the hazard out beside its fighting tank instead of in a shelter out of heal reach", "[bots][shelter]")
+{
+    CHECK(StaysBesideTank(true, 4.0f, 54.0f));
+    // The tank fights nothing, the shelter is in reach, or the member is apart already: it takes the shelter.
+    CHECK_FALSE(StaysBesideTank(false, 4.0f, 54.0f));
+    CHECK_FALSE(StaysBesideTank(true, 4.0f, 25.0f));
+    CHECK_FALSE(StaysBesideTank(true, 45.0f, 54.0f));
 }

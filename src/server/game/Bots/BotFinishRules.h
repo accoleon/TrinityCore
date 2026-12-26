@@ -118,6 +118,11 @@ namespace BotFinish
     /// Whether a pack is fetched beside creatures dead in \a endSec, the puller at that pack after \a arriveSec: they are dead before it stands at the party.
     constexpr bool EndsBeforePack(double endSec, double arriveSec) { return endSec <= arriveSec + DRAG_SEC; }
 
+    /// Whether the puller leaves a fight for the next pack while one creature lives on: the others are dead in \a othersSec, before it is out of the dealers' reach. The one
+    /// left follows the puller it fights, or stands and casts, which needs no tank.
+    constexpr double LAST_ONE_SEC = 4.0;
+    constexpr bool LeavesLastOne(double othersSec) { return othersSec <= LAST_ONE_SEC; }
+
     /// Whether a boss waits for the end of a fight: \a others creatures live that no plan brings to it, and none of the pack that the route carries into it
     /// (\a carried) fights. Beside that pack they are part of the boss's pull.
     constexpr bool BossWaits(unsigned carried, unsigned others) { return others && !carried; }
