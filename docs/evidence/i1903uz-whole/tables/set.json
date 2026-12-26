@@ -1,0 +1,310 @@
+{
+ "bots_checked": {
+  "unanswered": "the party of Lelflelflwb was first read after its key had started; the party of Lelflelflwc was first read after its key had started; the party of Lelflelflwd was first read after its key had started"
+ },
+ "dungeon": "den-of-nalorakk",
+ "ended_early": null,
+ "give_up_s": 2000,
+ "keys": {
+  "va": {
+   "bosses": 3,
+   "complete": true,
+   "elapsed_s": 1724.853,
+   "ended": 1709.861,
+   "forces": 775,
+   "in_time": true,
+   "level": 21,
+   "need": 729,
+   "no_fight": {
+    "from_s": 188.448,
+    "long": false,
+    "over_s": 240,
+    "seconds": 45.028,
+    "to_s": 233.476
+   },
+   "result": "finished",
+   "running_s": 2009.2024447917938
+  },
+  "vb": {
+   "bosses": 3,
+   "complete": true,
+   "elapsed_s": 1766.037,
+   "ended": 1766.043,
+   "forces": 789,
+   "in_time": true,
+   "level": 21,
+   "need": 729,
+   "no_fight": {
+    "from_s": 1228.25,
+    "long": false,
+    "over_s": 240,
+    "seconds": 34.725,
+    "to_s": 1262.975
+   },
+   "result": "finished",
+   "running_s": 2009.1804449558258
+  },
+  "vc": {
+   "bosses": 3,
+   "complete": true,
+   "elapsed_s": 1666.194,
+   "ended": 1666.204,
+   "forces": 794,
+   "in_time": true,
+   "level": 21,
+   "need": 729,
+   "no_fight": {
+    "from_s": 1121.769,
+    "long": false,
+    "over_s": 240,
+    "seconds": 33.757,
+    "to_s": 1155.526
+   },
+   "result": "finished",
+   "running_s": 2009.1914448738098
+  },
+  "vd": {
+   "bosses": 3,
+   "complete": true,
+   "elapsed_s": 1743.058,
+   "ended": 1728.055,
+   "forces": 789,
+   "in_time": true,
+   "level": 21,
+   "need": 729,
+   "no_fight": {
+    "from_s": 1171.191,
+    "long": false,
+    "over_s": 240,
+    "seconds": 33.634,
+    "to_s": 1204.825
+   },
+   "result": "finished",
+   "running_s": 2009.15944480896
+  },
+  "ve": {
+   "bosses": 3,
+   "complete": true,
+   "elapsed_s": 1616.528,
+   "ended": 1616.517,
+   "forces": 769,
+   "in_time": true,
+   "level": 21,
+   "need": 729,
+   "no_fight": {
+    "from_s": 1079.525,
+    "long": false,
+    "over_s": 240,
+    "seconds": 33.268,
+    "to_s": 1112.793
+   },
+   "result": "finished",
+   "running_s": 2009.2454450130463
+  },
+  "vf": {
+   "bosses": 3,
+   "complete": true,
+   "elapsed_s": 1791.66,
+   "ended": 1791.669,
+   "forces": 789,
+   "in_time": true,
+   "level": 21,
+   "need": 729,
+   "no_fight": {
+    "from_s": 1239.144,
+    "long": false,
+    "over_s": 240,
+    "seconds": 33.293,
+    "to_s": 1272.437
+   },
+   "result": "finished",
+   "running_s": 2009.190444946289
+  },
+  "vg": {
+   "bosses": 3,
+   "complete": true,
+   "elapsed_s": 1640.464,
+   "ended": 1625.491,
+   "forces": 775,
+   "in_time": true,
+   "level": 21,
+   "need": 729,
+   "no_fight": {
+    "from_s": 1117.524,
+    "long": false,
+    "over_s": 240,
+    "seconds": 33.929,
+    "to_s": 1151.453
+   },
+   "result": "finished",
+   "running_s": 2009.15944480896
+  },
+  "vh": {
+   "bosses": 3,
+   "complete": true,
+   "elapsed_s": 1643.686,
+   "ended": 1643.699,
+   "forces": 775,
+   "in_time": true,
+   "level": 21,
+   "need": 729,
+   "no_fight": {
+    "from_s": 1111.871,
+    "long": false,
+    "over_s": 240,
+    "seconds": 33.534,
+    "to_s": 1145.405
+   },
+   "result": "finished",
+   "running_s": 2009.1894450187683
+  },
+  "wa": {
+   "bosses": 3,
+   "complete": true,
+   "elapsed_s": 1776.123,
+   "ended": 1761.124,
+   "forces": 775,
+   "in_time": true,
+   "level": 20,
+   "need": 729,
+   "no_fight": {
+    "from_s": 1172.49,
+    "long": false,
+    "over_s": 240,
+    "seconds": 40.0,
+    "to_s": 1212.49
+   },
+   "result": "finished",
+   "running_s": 2000.2494449615479
+  },
+  "wb": {
+   "bosses": 2,
+   "complete": false,
+   "ended": null,
+   "forces": 763,
+   "level": 20,
+   "need": 729,
+   "no_fight": {
+    "from_s": 765.204,
+    "long": false,
+    "over_s": 240,
+    "seconds": 43.682,
+    "to_s": 808.886
+   },
+   "result": "not timed, given up",
+   "running_s": 2003.5754449367523
+  },
+  "wc": {
+   "bosses": 3,
+   "complete": true,
+   "elapsed_s": 1796.955,
+   "ended": 1796.956,
+   "forces": 769,
+   "in_time": true,
+   "level": 20,
+   "need": 729,
+   "no_fight": {
+    "from_s": 788.892,
+    "long": false,
+    "over_s": 240,
+    "seconds": 56.213,
+    "to_s": 845.105
+   },
+   "result": "finished",
+   "running_s": 2000.1974449157715
+  },
+  "wd": {
+   "bosses": 3,
+   "complete": true,
+   "elapsed_s": 1729.351,
+   "ended": 1729.364,
+   "forces": 763,
+   "in_time": true,
+   "level": 20,
+   "need": 729,
+   "no_fight": {
+    "from_s": 191.653,
+    "long": false,
+    "over_s": 240,
+    "seconds": 41.281,
+    "to_s": 232.934
+   },
+   "result": "finished",
+   "running_s": 2003.0734448432922
+  },
+  "we": {
+   "bosses": 3,
+   "complete": true,
+   "elapsed_s": 1811.427,
+   "ended": 1811.424,
+   "forces": 756,
+   "in_time": true,
+   "level": 20,
+   "need": 729,
+   "no_fight": {
+    "from_s": 776.331,
+    "long": false,
+    "over_s": 240,
+    "seconds": 42.513,
+    "to_s": 818.844
+   },
+   "result": "finished",
+   "running_s": 2005.15944480896
+  },
+  "wf": {
+   "bosses": 3,
+   "complete": true,
+   "elapsed_s": 1808.068,
+   "ended": 1793.075,
+   "forces": 775,
+   "in_time": true,
+   "level": 20,
+   "need": 729,
+   "no_fight": {
+    "from_s": 322.555,
+    "long": false,
+    "over_s": 240,
+    "seconds": 45.982,
+    "to_s": 368.537
+   },
+   "result": "finished",
+   "running_s": 2002.8794448375702
+  }
+ },
+ "levels": [
+  21,
+  21,
+  21,
+  21,
+  21,
+  21,
+  21,
+  21,
+  20,
+  20,
+  20,
+  20,
+  20,
+  20
+ ],
+ "revision": "rev ok: i1903uz runs 950e6fe1b59e (its tree HEAD)",
+ "routes": [
+  "log-22980036",
+  "log-22980036",
+  "log-22980036",
+  "log-22980036",
+  "log-22980036",
+  "log-22980036",
+  "log-22980036",
+  "log-22980036",
+  "log-23351536",
+  "log-23351536",
+  "log-23351536",
+  "log-23351536",
+  "log-23351536",
+  "log-23351536"
+ ],
+ "slice": "i1903uz",
+ "started": 1798302568,
+ "until_s": null
+}

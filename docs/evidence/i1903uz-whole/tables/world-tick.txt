@@ -1,0 +1,38 @@
+update diff ms, every 10 s: n 153 median 10 p95 38 max 87
+update diff ms, every sample (5 s): n 306 median 10 p95 38 max 235
+host load: median 43 p95 62 max 75
+world updates per window (bot_mgr_update calls), second of the first key at the window's end, median diff and load in it:
+  08:29:28 to second   -79:  55931 updates
+  08:30:33 to second   -14:  35465 updates
+  08:31:37 to second    50:  20666 updates | diff median 1 max 70 ms | load 49
+  08:32:38 to second   111:   7862 updates | diff median 15 max 38 ms | load 42
+  08:33:43 to second   176:  10316 updates | diff median 8 max 31 ms | load 49
+  08:34:48 to second   241:  26322 updates | diff median 1 max 49 ms | load 34
+  08:35:52 to second   305:  12402 updates | diff median 1 max 29 ms | load 42
+  08:36:55 to second   368:  36216 updates | diff median 1 max 2 ms | load 22
+  08:38:01 to second   434:  32024 updates | diff median 6 max 26 ms | load 25
+  08:39:06 to second   499:   7231 updates | diff median 6 max 24 ms | load 36
+  08:40:11 to second   564:  18857 updates | diff median 12 max 34 ms | load 38
+  08:41:15 to second   628:  13005 updates | diff median 1 max 25 ms | load 31
+  08:42:20 to second   693:  21003 updates | diff median 6 max 33 ms | load 32
+  08:43:24 to second   757:  31072 updates | diff median 1 max 1 ms | load 26
+  08:44:25 to second   818:   9860 updates | diff median 13 max 64 ms | load 37
+  08:45:26 to second   879:   2801 updates | diff median 32 max 87 ms | load 53
+  08:46:31 to second   944:  10139 updates | diff median 10 max 29 ms | load 49
+  08:47:35 to second  1008:  26572 updates | diff median 1 max 2 ms | load 34
+  08:48:39 to second  1072:  32827 updates | diff median 1 max 10 ms | load 21
+  08:49:41 to second  1134:  14188 updates | diff median 11 max 17 ms | load 38
+  08:50:42 to second  1195:   7043 updates | diff median 14 max 21 ms | load 59
+  08:51:42 to second  1255:   5804 updates | diff median 10 max 41 ms | load 59
+  08:52:42 to second  1315:   5988 updates | diff median 12 max 28 ms | load 56
+  08:53:47 to second  1380:  14427 updates | diff median 2 max 15 ms | load 46
+  08:54:53 to second  1446:  29218 updates | diff median 1 max 1 ms | load 29
+  08:55:58 to second  1511:  28252 updates | diff median 12 max 26 ms | load 35
+  08:56:58 to second  1571:   4566 updates | diff median 12 max 42 ms | load 54
+  08:58:00 to second  1633:   5698 updates | diff median 26 max 70 ms | load 60
+  08:59:01 to second  1694:   2057 updates | diff median 23 max 63 ms | load 70
+  09:00:02 to second  1755:   4096 updates | diff median 15 max 235 ms | load 63
+  09:01:07 to second  1820:   6074 updates | diff median 12 max 36 ms | load 56
+  09:02:13 to second  1886:  10836 updates | diff median 11 max 25 ms | load 47
+  09:03:13 to second  1946:   6594 updates | diff median 13 max 57 ms | load 53
+  09:04:19 to second  2012:  10901 updates | diff median 1 max 112 ms | load 44

@@ -160,6 +160,12 @@ namespace
         "  begin_ms INTEGER NOT NULL, begin_hp INTEGER, max_hp INTEGER, begin_x REAL, begin_y REAL, begin_z REAL, end_ms INTEGER,"
         "  end_by TEXT, reason TEXT, end_hp INTEGER, end_x REAL, end_y REAL, end_z REAL, killer INTEGER);"
         "CREATE INDEX IF NOT EXISTS creature_combat_instance ON creature_combat (instance_id, begin_ms);"
+        // Why such a fight began, one row per `creature_combat` row: how notice (it came within notice_yd, the range that counts both
+        // combat reaches) / assist (caller called it) / aid (it helps caller) / other (a blow, a spell or a script), the enemy that brought it in (a member, a
+        // pet, a totem), that one's owner's guid and its distance and place.
+        "CREATE TABLE IF NOT EXISTS creature_woken ("
+        "  combat INTEGER PRIMARY KEY, run_id INTEGER NOT NULL, instance_id INTEGER NOT NULL, how TEXT NOT NULL, enemy INTEGER, owner INTEGER,"
+        "  enemy_yd REAL, enemy_x REAL, enemy_y REAL, notice_yd REAL, caller INTEGER);"
         // One keystone run, INSERTed when its timer starts and UPDATEd at its end: result in_time / over_time / abandoned /
         // unloaded / server_stopped; run_ended_by the reason of the party's own run end (`Group.run.end`).
         "CREATE TABLE IF NOT EXISTS keystone_run ("

@@ -1,0 +1,28 @@
+08:27:13 restarting the server with Bot.Dungeon.GatherLearn = 0, Bot.Perf.Enable = 1, Bot.AutoLogin.Min = 0, Bot.AutoLogin.Max = 1
+08:28:30 rev ok: i1903uz runs 950e6fe1b59e (its tree HEAD)
+08:28:31 waiting: host load 56.8 (limit 48), longest world tick unknown (limit 200)
+08:28:42 waiting: host load 56.5 (limit 48), longest world tick unknown (limit 200)
+08:28:54 waiting: host load 63.8 (limit 48), longest world tick unknown (limit 200)
+08:29:05 waiting: host load 58.2 (limit 48), longest world tick unknown (limit 200)
+08:29:17 waiting: host load 55.7 (limit 48), longest world tick unknown (limit 200)
+08:29:28 host load 47.9, longest world tick 109 ms
+08:29:28 staging 14 parties (up to 1050 s)
+08:32:23 the check of the bots gave no answer (the party of Lelflelflwb was first read after its key had started; the party of Lelflelflwc was first read after its key had started; the party of Lelflelflwd was first read after its key had started); see /home/accoleon/wowmidnight-runtime/evidence/i1903uz-whole/wave/verify.txt
+08:57:45 ve +21: finished in 1617 s, forces 769/729, bosses 3
+08:57:55 vg +21: finished in 1640 s, forces 775/729, bosses 3
+08:58:17 vh +21: finished in 1644 s, forces 775/729, bosses 3
+08:58:37 vc +21: finished in 1666 s, forces 794/729, bosses 3
+08:59:19 va +21: finished in 1725 s, forces 775/729, bosses 3
+08:59:39 vd +21: finished in 1743 s, forces 789/729, bosses 3
+08:59:50 wd +20: finished in 1729 s, forces 763/729, bosses 3
+09:00:20 wa +20: finished in 1776 s, forces 775/729, bosses 3
+09:00:21 vb +21: finished in 1766 s, forces 789/729, bosses 3
+09:00:41 vf +21: finished in 1792 s, forces 789/729, bosses 3
+09:00:51 wf +20: finished in 1808 s, forces 775/729, bosses 3
+09:01:02 wc +20: finished in 1797 s, forces 769/729, bosses 3
+09:01:12 we +20: finished in 1811 s, forces 756/729, bosses 3
+09:04:16 wb +20: not timed, given up, forces 763/729, bosses 2
+09:04:22 saving the archive and the logs
+09:04:39 saved to /home/accoleon/wowmidnight-runtime/evidence/i1903uz-whole/wave
+mplus-run: the set is saved, but the check of the bots gave no answer (the party of Lelflelflwb was first read after its key had started; the party of Lelflelflwc was first read after its key had started; the party of Lelflelflwd was first read after its key had started); see /home/accoleon/wowmidnight-runtime/evidence/i1903uz-whole/wave/verify.txt
+next: tools/mplus-run/mplus-run report /home/accoleon/wowmidnight-runtime/evidence/i1903uz-whole/wave/bots-events.sqlite.zst --dungeon den-of-nalorakk --out /home/accoleon/wowmidnight-runtime/evidence/i1903uz-whole/wave/report

@@ -127,7 +127,10 @@ void CreatureAI::MoveInLineOfSight(Unit* who)
         return;
 
     if (me->HasReactState(REACT_AGGRESSIVE) && me->CanStartAttack(who, false) && (me->IsAggroGracePeriodExpired() || me->GetMap()->Instanceable()))
+    {
+        BotInstanceLog::WakeScope const woken("notice");
         me->EngageWithTarget(who);
+    }
 }
 
 void CreatureAI::OnOwnerCombatInteraction(Unit* target)

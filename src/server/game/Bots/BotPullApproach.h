@@ -515,6 +515,27 @@ namespace BotPullApproach
         return nowClearYd < 0.0f && clearYd >= std::min(0.0f, nowClearYd + 2.0f) && clearYd > nowClearYd && wayYd <= nowWayYd + DRAWN_ROUND_YD;
     }
 
+    /// Whether the puller leads the drawn pack round the whole walk of a patrol that is no part of the pull: its way enters the patrol's notice range
+    /// somewhere on that walk (\a crosses), and the one that stays off it (\a found) is not much longer. The pack and the party trail the puller for many
+    /// seconds, so a way that only misses the patrol itself still brings them, and all that strikes round them, to it.
+    constexpr bool KeepsOffWalk(bool crosses, bool found, float wayYd, float nowWayYd)
+    {
+        return crosses && found && wayYd <= nowWayYd + DRAWN_ROUND_YD;
+    }
+
+    /// Whether a later pack of the gather whose way stays off the patrol's walk is drawn before the next one, whose way leads through it: the walk over it
+    /// (\a overYd) is not much longer than the straight one (\a straightYd).
+    constexpr float OFF_WALK_OVER_YD = 40.0f;
+    constexpr bool OffWalkFirst(float overYd, float straightYd) { return overYd <= straightYd + OFF_WALK_OVER_YD; }
+
+    /// Whether the creature of a leg has walked out of the puller's taunt (\a reachYd, 0: it is not ready) since the way to the draw was planned: the
+    /// puller goes after it, and where no way leads there it waits for the creature's walk to bring it back.
+    constexpr bool WalkedOff(float yd, float reachYd) { return reachYd > 0.0f && yd > reachYd; }
+    /// How long the puller stays at the draw's place: the bound \a inReachMs of a creature within its reach that does not come, longer for one that
+    /// walked off: a pacing creature stands at the far end of its walk and comes back, and a pull of its own costs far more.
+    constexpr unsigned WALKED_OFF_MS = 12000;
+    constexpr unsigned AtDrawMs(bool walkedOff, unsigned inReachMs) { return walkedOff && inReachMs < WALKED_OFF_MS ? WALKED_OFF_MS : inReachMs; }
+
     /// Whether the puller goes to the place of its leg's creature instead of chasing it: a chase moves only a chaser whose victim the creature is
     /// (\a attacks), and the victim of a puller that takes a loose creature back from its walk is that one.
     constexpr bool WalksToPlace(bool attacks) { return !attacks; }

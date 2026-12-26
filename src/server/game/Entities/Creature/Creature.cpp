@@ -16,6 +16,7 @@
  */
 
 #include "Creature.h"
+#include "BotInstanceLog.h"
 #include "BotPerf.h"
 #include "BattlegroundMgr.h"
 #include "ChallengeModeRun.h"
@@ -292,6 +293,7 @@ bool AssistDelayEvent::Execute(uint64 /*e_time*/, uint32 /*p_time*/)
             if (assistant && assistant->CanAssistTo(&m_owner, victim))
             {
                 assistant->SetNoCallAssistance(true);
+                BotInstanceLog::WakeScope const woken("assist", &m_owner);
                 assistant->EngageWithTarget(victim);
             }
         }

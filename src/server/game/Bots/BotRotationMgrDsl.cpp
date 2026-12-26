@@ -119,8 +119,47 @@ namespace
         });
     }
 
-    /// Mirror Image's script calls the images: no effect of the spell shows them.
-    constexpr uint32 SPELL_MIRROR_IMAGE = 55342;
+    /// The spells by which a spell's script calls fighters: no effect of the spell itself shows them.
+    std::vector<uint32> ScriptCalls(uint32 spellId)
+    {
+        switch (spellId)
+        {
+            case 55342: // Mirror Image
+                return { 321686 };
+            case 104316: // Call Dreadstalkers: the Dreadstalkers, the Gloomhound or the Vilefiend
+                return { 364750, 455465, 1251781 };
+            default:
+                return {};
+        }
+    }
+
+    /// The fighters \a info calls for \a bot, by an effect of its own or by its script; none for a spell that calls nobody.
+    std::optional<BotWayRules::Called> CalledBy(Player const* bot, SpellInfo const* info)
+    {
+        std::vector<uint32> const scripted = ScriptCalls(info->Id);
+        if (scripted.empty() && !CallsFighters(info))
+            return {};
+        BotWayRules::Called called;
+        auto const add = [&](SpellInfo const* by)
+        {
+            for (SpellEffectInfo const& effect : by->GetEffects())
+            {
+                CreatureTemplate const* const unit = effect.IsEffect(SPELL_EFFECT_SUMMON) && effect.MiscValue > 0
+                    ? sObjectMgr->GetCreatureTemplate(uint32(effect.MiscValue)) : nullptr;
+                if (!unit)
+                    continue;
+                called.OffsetYd = std::max(called.OffsetYd, effect.CalcRadius().Max);
+                called.ReachMoreYd = std::max(called.ReachMoreYd, BotWayOrders::SummonedReach(unit->Entry) - bot->GetCombatReach());
+                // A caster fights from where it appears.
+                called.Runs = called.Runs || unit->unit_class != UNIT_CLASS_MAGE;
+            }
+        };
+        add(info);
+        for (uint32 const id : scripted)
+            if (SpellInfo const* const by = sSpellMgr->GetSpellInfo(id, DIFFICULTY_NONE))
+                add(by);
+        return called;
+    }
 
     /// The effect of \a info that puts down a unit which stands where it appears and which creatures notice (a totem), null for none.
     SpellEffectInfo const* PutsDown(SpellInfo const* info)
@@ -1405,8 +1444,9 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             continue;
         }
         // ... nor on what guardians called now would wake or run past: they fight the member's target by themselves.
-        if (Unit const* const fought = bot->GetVictim(); fought && bot->GetMap()->IsDungeon() && (CallsFighters(castInfo) || castInfo->Id == SPELL_MIRROR_IMAGE)
-            && !BotWayOrders::SummonsFit(bot, fought, SUMMON_TARGET_YD))
+        std::optional<BotWayRules::Called> const called = bot->GetMap()->IsDungeon() ? CalledBy(bot, castInfo) : std::nullopt;
+        if (Unit const* const fought = bot->GetVictim() ? bot->GetVictim() : castTarget != bot && bot->IsValidAttackTarget(castTarget) ? castTarget : nullptr;
+            called && fought && !BotWayOrders::SummonsFit(bot, fought, SUMMON_TARGET_YD, *called))
         {
             noteGate("only_tank_opens", "summon", 74, castId, gateSpell, rule.Line, castTarget);
             continue;
@@ -1417,8 +1457,17 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             Position place = put->TargetA.GetReferenceType() == TARGET_REFERENCE_TYPE_CASTER ? bot->GetPosition() : castTarget->GetPosition();
             if (action.Kind == BotRotationDsl::ActionKind::CastAt && action.TargetExpr)
                 place = BotRotationDsl::AllyLinkSpot(*action.TargetExpr, ctx).value_or(place);
+            else if (put->TargetA.GetReferenceType() == TARGET_REFERENCE_TYPE_CASTER && put->TargetA.GetDirectionType() != TARGET_DIR_NONE)
+            {
+                /// How far from its caster a totem without a radius of its own stands (`Spell::SelectImplicitCasterDestTargets`).
+                constexpr float BESIDE_YD = 3.0f;
+                float const beside = std::max(put->HasRadius(SpellTargetIndex::TargetA) ? put->CalcRadius().Max : BESIDE_YD, bot->GetCombatReach());
+                float const bearing = bot->GetOrientation() + put->TargetA.CalcDirectionAngle();
+                place.m_positionX += beside * std::cos(bearing);
+                place.m_positionY += beside * std::sin(bearing);
+            }
             if (!BotWayOrders::StandsUnnoticed(bot, place.GetPositionX(), place.GetPositionY(), place.GetPositionZ(),
-                std::max(0, castInfo->CalcDuration(bot)) / 1000.0f))
+                std::max(0, castInfo->CalcDuration(bot)) / 1000.0f, BotWayOrders::SummonedReach(uint32(put->MiscValue))))
             {
                 noteGate("only_tank_opens", "put_down", 75, castId, gateSpell, rule.Line, castTarget);
                 continue;

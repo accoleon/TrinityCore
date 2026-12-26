@@ -1,0 +1,27 @@
+wave log-22980036 first gather keys 8 median 83.0 va:83 vb:83 vc:83 vd:88 ve:75 vf:89 vg:79 vh:99
+wave log-22980036 second gather keys 8 median 102.0 va:136 vb:95 vc:132 vd:97 ve:112 vf:92 vg:107 vh:95
+wave log-22980036 third gather keys 8 median 42.0 va:43 vb:56 vc:37 vd:57 ve:37 vf:47 vg:32 vh:41
+wave log-23351536 first gather keys 6 median 82.0 wa:74 wb:106 wc:111 wd:78 we:74 wf:86
+wave log-23351536 second gather keys 6 median 115.5 wa:140 wb:108 wc:107 wd:144 we:112 wf:119
+wave log-23351536 third gather keys 6 median 50.0 wa:50 wb:50 wc:46 wd:44 we:64 wf:152
+uq log-22980036 first gather keys 8 median 81.0 qa:76 qb:73 qc:97 qd:84 qe:78 qf:93 qg:67 qh:95
+uq log-22980036 second gather keys 8 median 106.0 qa:108 qb:103 qc:123 qd:104 qe:110 qf:101 qg:109 qh:101
+uq log-22980036 third gather keys 8 median 37.5 qa:40 qb:34 qc:43 qd:27 qe:38 qf:48 qg:37 qh:34
+tz blood first gather keys 2 median 97.0 tzo:84 tzp:110
+tz blood second gather keys 2 median 75.5 tzo:82 tzp:69
+tz blood third gather keys 2 median 60.5 tzo:44 tzp:77*
+tz log-23351536 first gather keys 9 median 97 za:97 zb:109 zc:125 zd:132 ze:82 zf:115 zg:88 zh:80 zi:81
+tz log-23351536 second gather keys 9 median 150 za:150 zb:137 zc:133 zd:133 ze:197 zf:166 zg:231 zh:171 zi:145
+tz log-23351536 third gather keys 9 median 54 za:44 zb:51 zc:43 zd:90 ze:114 zf:60 zg:64 zh:38 zi:54
+tz log-24460440 first gather keys 3 median 140 zj:126 zk:144 zl:140
+tz log-24460440 second gather keys 3 median 118 zj:146 zk:118 zl:87
+tz log-24460440 third gather keys 3 median 48 zj:34 zk:48 zl:53
+uk blood first gather keys 3 median 94 ul:111 um:76 un:94
+uk blood second gather keys 3 median 80 ul:75 um:80 un:96
+uk blood third gather keys 3 median 56 ul:108 um:56 un:54
+uk log-23351536 first gather keys 7 median 89 ua:93 ub:75 uc:91 ud:99 ue:89 uf:74 ug:83
+uk log-23351536 second gather keys 7 median 196 ua:196 ub:144 uc:232 ud:316* ue:171 uf:188 ug:230
+uk log-23351536 third gather keys 6 median 53.5 ua:56 ub:68 uc:43 ue:67 uf:44 ug:51
+uk log-24460440 first gather keys 4 median 137.0 uh:129 ui:160 uj:132 uk:142
+uk log-24460440 second gather keys 4 median 114.5 uh:132 ui:281* uj:83 uk:97
+uk log-24460440 third gather keys 3 median 65 uh:65 uj:95 uk:43

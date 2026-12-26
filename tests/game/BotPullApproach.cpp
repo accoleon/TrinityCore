@@ -1119,6 +1119,34 @@ TEST_CASE("PullApproach: the way round where a patrol will be", "[botpull]")
     CHECK_FALSE(TakesTimedRound(9.0f, 2.0f, 100.0f, 100.0f));
 }
 
+TEST_CASE("BotPullApproach: a gather is led round the whole walk of a patrol", "[bots][pull]")
+{
+    using BotPullApproach::KeepsOffWalk;
+    CHECK(KeepsOffWalk(true, true, 88.0f, 72.0f));
+    CHECK(KeepsOffWalk(true, true, 60.0f, 72.0f));
+    CHECK_FALSE(KeepsOffWalk(false, true, 60.0f, 72.0f));       // the way is off the walk already
+    CHECK_FALSE(KeepsOffWalk(true, false, 0.0f, 72.0f));        // the floor leaves no room beside it
+    CHECK_FALSE(KeepsOffWalk(true, true, 72.0f + BotPullApproach::DRAWN_ROUND_YD + 1.0f, 72.0f));
+}
+
+TEST_CASE("BotPullApproach: the pack off the patrol's walk is drawn before the one behind it", "[bots][pull]")
+{
+    using BotPullApproach::OffWalkFirst;
+    CHECK(OffWalkFirst(138.0f, 109.0f));
+    CHECK_FALSE(OffWalkFirst(170.0f, 109.0f));      // it lies the other way
+}
+
+TEST_CASE("BotPullApproach: a creature that walked out of the taunt's reach is gone after or waited for", "[bots][pull]")
+{
+    using namespace BotPullApproach;
+    CHECK(WalkedOff(35.0f, 30.0f));
+    CHECK_FALSE(WalkedOff(29.0f, 30.0f));
+    CHECK_FALSE(WalkedOff(35.0f, 0.0f));        // no taunt is ready: another rule walks on
+    CHECK(AtDrawMs(false, 2500) == 2500);
+    CHECK(AtDrawMs(true, 2500) == WALKED_OFF_MS);
+    CHECK(AtDrawMs(true, WALKED_OFF_MS + 2000) == WALKED_OFF_MS + 2000);
+}
+
 TEST_CASE("BotPullApproach: a gather whose time ran out on the walk to its first creature is decided again", "[bots][pull]")
 {
     CHECK(BotPullApproach::WalksAgain(true, false, 1));

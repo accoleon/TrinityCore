@@ -606,6 +606,7 @@ private:
                 uint32 JoinedMs = 0;        // a gather: when the leg's pack joined the fight (0: not yet)
                 bool PastDrawn = false;     // the drawn creatures ahead of the puller closed every way to it: it walks past them
                 bool PassesNear = false;    // it passes the creatures the logs leave alone nearer than they do, outside their aggro radius
+                bool WalkAsked = false;     // its way leads through a patrol's walk: a later leg off that walk was looked for once
                 bool Closed = false;        // creatures that stand close every way to it and the party does not live through them now
                 float MarginYd = -1.0f;     // the margin past the aggro radius its way round keeps (negative: the walk's own)
                 float ReachYd = 0.0f;       // its way round ends this near the creature, which notices the puller or is taunted from there (0: at it)

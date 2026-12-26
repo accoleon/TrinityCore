@@ -74,6 +74,19 @@ public:
     /// \a creature entered combat with its first enemy, or left it with its last.
     void CombatChanged(Creature* creature, bool inCombat);
     void NoteKilled(Creature* creature, Unit* killer);
+
+    /// While one lives, a creature that enters combat does so for \a how (a literal), called by \a caller when it answers another's call.
+    class TC_GAME_API WakeScope
+    {
+    public:
+        explicit WakeScope(char const* how, Unit const* caller = nullptr);
+        ~WakeScope();
+        WakeScope(WakeScope const&) = delete;
+        WakeScope& operator=(WakeScope const&) = delete;
+    private:
+        char const* _outerHow;
+        Unit const* _outerCaller;
+    };
     void NoteEvade(Creature* creature, EvadeReason why);
 
     /// An aura of \a player was applied, changed its stacks or ends.

@@ -17,6 +17,7 @@
 
 #include "SmartAI.h"
 #include "AreaTrigger.h"
+#include "BotInstanceLog.h"
 #include "ConditionMgr.h"
 #include "Creature.h"
 #include "CreatureGroups.h"
@@ -484,6 +485,7 @@ bool SmartAI::AssistPlayerInCombatAgainst(Unit* who)
     // too far away and no free sight
     if (me->IsWithinDistInMap(who, SMART_MAX_AID_DIST) && me->IsWithinLOSInMap(who))
     {
+        BotInstanceLog::WakeScope const woken("aid", who);
         me->EngageWithTarget(who);
         return true;
     }

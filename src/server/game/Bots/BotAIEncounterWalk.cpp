@@ -1004,6 +1004,7 @@ namespace
 {
     constexpr uint32 STAMPEDING_ROAR = 106898;
     constexpr uint32 WIND_RUSH_TOTEM = 192077;
+    constexpr uint32 WIND_RUSH_TOTEM_UNIT = 97285;
     constexpr float STAMPEDING_ROAR_YD = 15.0f;   // 106898's radius (EffectRadiusIndex 18)
     constexpr float WIND_RUSH_TOTEM_RANGE_YD = 40.0f;
     constexpr float WIND_RUSH_TOTEM_AHEAD_YD = 6.0f;
@@ -1023,7 +1024,7 @@ namespace
             return false;
         // A creature nobody has pulled notices a totem as it does a member.
         SpellInfo const* const totem = sSpellMgr->GetSpellInfo(WIND_RUSH_TOTEM, DIFFICULTY_NONE);
-        if (totem && !BotWayOrders::StandsUnnoticed(member, tx, ty, tz, totem->GetDuration() / 1000.0f))
+        if (totem && !BotWayOrders::StandsUnnoticed(member, tx, ty, tz, totem->GetDuration() / 1000.0f, BotWayOrders::SummonedReach(WIND_RUSH_TOTEM_UNIT)))
             return false;
         SpellCastResult const result = member->CastSpell(Position(tx, ty, tz), WIND_RUSH_TOTEM, CastSpellExtraArgs());
         BotEvent("Combat", "encounter", "gather_speed").Bot(member).UInt("spell", WIND_RUSH_TOTEM).Str("tank", tank->GetName())

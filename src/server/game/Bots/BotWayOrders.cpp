@@ -43,6 +43,7 @@
 #include "MotionMaster.h"
 #include "MoveSpline.h"
 #include "ObjectAccessor.h"
+#include "ObjectMgr.h"
 #include "PathGenerator.h"
 #include "Player.h"
 #include "Spell.h"
@@ -1250,10 +1251,9 @@ bool BotWayOrders::SummonWakes(Unit* summon, Unit const* target)
         CountsFor(bot, none, now)).Body >= 0;
 }
 
-bool BotWayOrders::SummonsFit(Player* bot, Unit const* target, float targetYd)
+bool BotWayOrders::SummonsFit(Player* bot, Unit const* target, float targetYd, BotWayRules::Called const& called)
 {
-    /// How far round their owner summons appear, and how long a patrol's walk past the place counts.
-    constexpr float SPREAD_YD = 3.0f;
+    /// How long a patrol's walk past the summons counts.
     constexpr float STAY_SEC = 8.0f;
     if (!bot || !target || !target->IsAlive() || !bot->IsInMap(target) || bot->GetDistance(target) > targetYd)
         return false;
@@ -1262,7 +1262,8 @@ bool BotWayOrders::SummonsFit(Player* bot, Unit const* target, float targetYd)
         return true;
     std::vector<Body> bodies = Bodies(bot, *entry, getMSTime());
     std::erase_if(bodies, [bot](Body const& body) { Creature const* const creature = CreatureOf(bot, body.Id); return !creature || creature->IsInCombat(); });
-    return !BotWayRules::SummonsWake(bodies, { bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ() }, SPREAD_YD, STAY_SEC);
+    return !BotWayRules::CalledWake(bodies, { bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ() },
+        { target->GetPositionX(), target->GetPositionY(), target->GetPositionZ() }, called, STAY_SEC);
 }
 
 bool BotWayOrders::PatrolComes(Player* bot, float x, float y, float z, float fromSec, float toSec)
@@ -1310,7 +1311,17 @@ bool BotWayOrders::OutOfHeal(Player const* bot)
     return true;
 }
 
-bool BotWayOrders::StandsUnnoticed(Player* bot, float x, float y, float z, float sec)
+float BotWayOrders::SummonedReach(uint32 entry)
+{
+    float reach = 0.0f;
+    if (CreatureTemplate const* const unit = sObjectMgr->GetCreatureTemplate(entry))
+        for (CreatureModel const& model : unit->Models)
+            if (CreatureModelInfo const* const info = sObjectMgr->GetCreatureModelInfo(model.CreatureDisplayID))
+                reach = std::max(reach, info->combat_reach * std::max(1.0f, model.DisplayScale));
+    return reach > 0.0f ? reach : DEFAULT_PLAYER_COMBAT_REACH;
+}
+
+bool BotWayOrders::StandsUnnoticed(Player* bot, float x, float y, float z, float sec, float reachYd)
 {
     BotRunRef const entry = KeyRunOf(bot);
     if (!entry)
@@ -1327,7 +1338,8 @@ bool BotWayOrders::StandsUnnoticed(Player* bot, float x, float y, float z, float
         return !body.Walks() && !bot->GetMap()->isInLineOfSight(bot->GetPhaseShift(), body.Places[0].X, body.Places[0].Y, body.Places[0].Z + 2.0f, x, y, z + 2.0f,
             LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing);
     });
-    return !BotWayRules::SummonsWake(bodies, { x, y, z }, BotWayRules::PUT_DOWN_YD, sec);
+    return !BotWayRules::SummonsWake(bodies, { x, y, z }, BotWayRules::PUT_DOWN_YD + BotWayRules::NOTICE_SLACK_YD
+        + reachYd - bot->GetCombatReach(), sec);
 }
 
 std::vector<BotWayRules::Body> BotWayOrders::Unpulled(Player* tank, BotDungeonMgr::Run& run, uint32 now)

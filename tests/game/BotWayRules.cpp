@@ -661,6 +661,29 @@ TEST_CASE("Way: a member that is attacked stands before a patrol and lets it go 
     CHECK_FALSE(AttackedGoesOn(false, false, 5.0f, 60000));
 }
 
+TEST_CASE("Way: called fighters wake a creature by their own size, on their way and beside their target", "[botway]")
+{
+    Body spirit = Standing(1, 0.0f, 0.0f, 21.5f);
+    spirit.ReachYd = 16.5f;
+    Step const far{ 60.0f, 0.0f, 0.0f };
+    // Beside the caster: 16.5 yd, 3 for where they appear, 1 of slack.
+    CHECK(CalledWake({ spirit }, { 20.0f, 0.0f, 0.0f }, far, { 3.0f, 0.0f, true }, 8.0f));
+    CHECK_FALSE(CalledWake({ spirit }, { 21.0f, 0.0f, 0.0f }, far, { 3.0f, 0.0f, true }, 8.0f));
+    // A larger one that appears further off is noticed from further.
+    CHECK(CalledWake({ spirit }, { 23.0f, 0.0f, 0.0f }, far, { 5.0f, 1.7f, true }, 8.0f));
+    CHECK_FALSE(CalledWake({ spirit }, { 24.5f, 0.0f, 0.0f }, far, { 5.0f, 1.7f, true }, 8.0f));
+    // The way to a target on the creature's other side, and the target's own place.
+    CHECK(CalledWake({ spirit }, { -30.0f, 0.0f, 0.0f }, { 30.0f, 0.0f, 0.0f }, { 3.0f, 0.0f, true }, 8.0f));
+    CHECK(CalledWake({ spirit }, { 40.0f, 0.0f, 0.0f }, { 15.0f, 0.0f, 0.0f }, { 3.0f, 0.0f, true }, 8.0f));
+    CHECK_FALSE(CalledWake({ spirit }, { 40.0f, 0.0f, 0.0f }, { 15.0f, 0.0f, 0.0f }, { 3.0f, 0.0f, false }, 8.0f));
+    CHECK_FALSE(CalledWake({ spirit }, { 40.0f, 0.0f, 20.0f }, { 15.0f, 0.0f, 20.0f }, { 3.0f, 0.0f, true }, 8.0f));
+    // A patrol that comes by the target while they fight it.
+    Body patrol{ 2, 19.5f, { { 60.0f, 0.0f, 0.0f, 0.0f }, { 20.0f, 0.0f, 8.0f, 0.0f } } };
+    patrol.ReachYd = 16.5f;
+    CHECK(CalledWake({ patrol }, { -20.0f, 0.0f, 0.0f }, { 5.0f, 0.0f, 0.0f }, { 3.0f, 0.0f, true }, 8.0f));
+    CHECK_FALSE(CalledWake({ patrol }, { -20.0f, 0.0f, 0.0f }, { 5.0f, 0.0f, 0.0f }, { 3.0f, 0.0f, true }, 4.0f));
+}
+
 TEST_CASE("Way: a totem stands for its whole time where a patrol comes by", "[botway]")
 {
     Body patrol{ 1, 19.5f, { { 60.0f, 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 24.0f, 0.0f } } };

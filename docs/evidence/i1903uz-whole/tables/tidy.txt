@@ -1,0 +1,4 @@
+tidy: existing src/server/game/AI/ScriptedAI/ScriptedCreature.h:306: bugprone-return-const-ref-from-parameter: returning a constant reference parameter may cause use-after-free when the parameter is constructed from a temporary (in RAID_MODE) [fp:86f03aa9f4aa]
+tidy: existing src/server/scripts/Spells/spell_shaman.cpp:570: bugprone-unchecked-optional-access: unchecked access to optional value (in GetActor) [fp:568f1626e1aa]
+tidy: existing src/server/scripts/Spells/spell_shaman.cpp:8769: clang-analyzer-cplusplus.NewDeleteLeaks: Potential memory leak (in AddSC_shaman_spell_scripts) [fp:5d344da63a02]
+tidy: 11 of 11 TU(s) compared in 195 s, 0 checked at the base: 0 new, 13 existing, 5 suppressed

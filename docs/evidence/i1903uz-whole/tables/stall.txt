@@ -1,0 +1,5 @@
+uz keys 14 party gaps>=1s 2 largest 1000 | deaths 5 after a gap 0 | keys without a death that is not after a gap 9 
+   []
+== gaps of 1000 ms and more, per key
+wd gaps (second, ms) [(1584.113, 1000)]
+wf gaps (second, ms) [(1583.939, 1000)]

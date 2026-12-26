@@ -286,6 +286,24 @@ void BotInstanceLog::SampleCreatures()
     }
 }
 
+namespace
+{
+    thread_local char const* WakeHow = nullptr;
+    thread_local Unit const* WakeCaller = nullptr;
+}
+
+BotInstanceLog::WakeScope::WakeScope(char const* how, Unit const* caller) : _outerHow(WakeHow), _outerCaller(WakeCaller)
+{
+    WakeHow = how;
+    WakeCaller = caller;
+}
+
+BotInstanceLog::WakeScope::~WakeScope()
+{
+    WakeHow = _outerHow;
+    WakeCaller = _outerCaller;
+}
+
 void BotInstanceLog::Open(Creature* creature)
 {
     Fight& fight = _fights[creature->GetGUID()];
@@ -297,6 +315,20 @@ void BotInstanceLog::Open(Creature* creature)
           SV::Integer(BotDungeonDetail::IsEncounterBoss(creature) ? 1 : 0), SV::Integer(BotEventLog::NowMs()), SV::Integer(int64(creature->GetHealth())),
           SV::Integer(int64(creature->GetMaxHealth())), SV::Number(creature->GetPositionX()), SV::Number(creature->GetPositionY()),
           SV::Number(creature->GetPositionZ()) });
+
+    Unit* enemy = nullptr;
+    for (auto const& [guid, reference] : creature->GetCombatManager().GetPvECombatRefs())
+        if (Unit* const other = reference->GetOther(creature); other->IsControlledByPlayer() && (!enemy || creature->GetExactDist(other) < creature->GetExactDist(enemy)))
+            enemy = other;
+    if (!enemy)
+        return;
+    sBotEventLog->PushSql("INSERT OR IGNORE INTO creature_woken (combat, run_id, instance_id, how, enemy, owner, enemy_yd, enemy_x, enemy_y, notice_yd, caller) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        { SV::Integer(int64(fight.Id)), SV::RunId(), SV::Integer(_map->GetInstanceId()), SV::Str(WakeHow ? WakeHow : "other"),
+          SV::Integer(int64(sBotEventLog->UnitId(enemy))), SV::Integer(int64(enemy->GetCharmerOrOwnerOrOwnGUID().GetCounter())),
+          SV::Number(creature->GetExactDist(enemy)), SV::Number(enemy->GetPositionX()), SV::Number(enemy->GetPositionY()),
+          SV::Number(creature->GetAttackDistance(enemy) + creature->GetCombatReach() + enemy->GetCombatReach()),
+          WakeCaller ? SV::Integer(int64(sBotEventLog->UnitId(WakeCaller))) : SV::Nul() });
 }
 
 void BotInstanceLog::End(Fight const& fight, Creature const* creature, int64 endMs, char const* by)

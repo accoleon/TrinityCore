@@ -1,0 +1,7 @@
+sa prev kill 94 first in 85 last in 102 last kill 183 next in 231 | walk -9 draw 17 fight 81 after 48 | first in to next 146 | 1.88M/s total 186M n 12 entries {85: 3, 92: 5, 102: 4} | patrol [] deaths []
+sc prev kill 87 first in 86 last in 105 last kill 169 next in 219 | walk -2 draw 19 fight 64 after 50 | first in to next 133 | 2.14M/s total 179M n 12 entries {86: 3, 94: 5, 105: 4} | patrol [] deaths []
+sb prev kill 103 first in 101 last in 201 last kill 229 next in 289 | walk -2 draw 100 fight 27 after 60 | first in to next 188 | 1.43M/s total 183M n 12 entries {101: 3, 108: 5, 118: 3, 201: 1} | patrol [] deaths []
+sd prev kill 86 first in 124 last in 198 last kill 254 next in 284 | walk 38 draw 75 fight 56 after 30 | first in to next 160 | 1.58M/s total 206M n 13 entries {124: 5, 132: 1, 134: 3, 198: 4} | patrol [] deaths []
+sa  23351536 from 83 to 102 least 0 yd, 9 s under 16.5, 12 s under 20 | [(163, -22), (140, -36), (120, -51), (104, -66), (90, -50), (71, -34), (54, -20)]
+sc  23351536 from 84 to 105 least 3 yd, 9 s under 16.5, 12 s under 20 | [(173, -22), (154, -31), (130, -41), (113, -59), (95, -63), (76, -45), (58, -28), (43, -9)]
+sb  23351536 from 99 to 118 least 16 yd, 1 s under 16.5, 7 s under 20 | [(163, -23), (145, -34), (121, -46), (110, -64), (87, -66), (67, -59), (53, -45)]

@@ -544,8 +544,39 @@ namespace BotWayRules
     constexpr float BACK_GAINS_YD = 3.0f;
     constexpr bool StepsBack(float here, float there) { return there > here + BACK_GAINS_YD; }
 
-    /// What a member puts down and does not walk (a totem) stands this far from the place at most.
-    constexpr float PUT_DOWN_YD = 2.0f;
+    /// What a member puts down and does not walk (a totem) stands this far from the place its spell names at most.
+    constexpr float PUT_DOWN_YD = 1.0f;
+    /// What is added to a creature's own notice range for a unit called or put down beside it.
+    constexpr float NOTICE_SLACK_YD = 1.0f;
+
+    /// Fighters a spell calls: how far from the caster they appear, their combat reach past the caster's own (the notice range counts it),
+    /// and whether they run to the caster's target or fight it from where they appear.
+    struct Called
+    {
+        float OffsetYd = 3.0f;
+        float ReachMoreYd = 0.0f;
+        bool Runs = false;
+    };
+    constexpr float CALLED_YD_SEC = 10.0f;
+    /// Whether fighters \a called at \a from wake one of \a bodies where they appear, on their way to \a to, or beside it for \a sec seconds
+    /// from the call; a patrol walks meanwhile.
+    inline bool CalledWake(std::vector<Body> const& bodies, Step const& from, Step const& to, Called const& called, float sec)
+    {
+        float const way = called.Runs ? std::hypot(to.X - from.X, to.Y - from.Y) : 0.0f;
+        for (float t = 0.0f; t <= sec; t += 0.25f)
+        {
+            float const gone = way > 0.0f ? std::min(1.0f, CALLED_YD_SEC * t / way) : 0.0f;
+            Step const at{ from.X + (to.X - from.X) * gone, from.Y + (to.Y - from.Y) * gone, from.Z + (to.Z - from.Z) * gone };
+            for (Body const& body : bodies)
+            {
+                float const reach = (body.ReachYd > 0.0f ? body.ReachYd : body.Radius) + called.ReachMoreYd + called.OffsetYd * (1.0f - gone) + NOTICE_SLACK_YD;
+                if (BotPatrolRules::TrackPoint const place = BotPatrolRules::PlaceAt(body.Places, body.Walks() ? t : 0.0f);
+                    std::fabs(at.Z - place.Z) <= FLOOR_YD && std::hypot(at.X - place.X, at.Y - place.Y) < reach)
+                    return true;
+            }
+        }
+        return false;
+    }
     /// Whether summons called at \a at wake one of \a bodies: they stand up to \a spreadYd round it for \a sec seconds, a patrol walks meanwhile.
     inline bool SummonsWake(std::vector<Body> const& bodies, Step const& at, float spreadYd, float sec)
     {

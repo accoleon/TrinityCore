@@ -1,0 +1,10 @@
+tb none
+ta prev kill 115 first in 126 last in 152 last kill 221 next in 264 | walk 11 draw 26 fight 69 after 43 | first in to next 138 | 1.87M/s total 177M n 12 entries {126: 3, 139: 5, 146: 3, 152: 1} | patrol [(152, 152, 'evaded')] deaths []
+tc prev kill 142 first in 206 last in 222 last kill 295 next in 341 | walk 64 draw 15 fight 73 after 46 | first in to next 135 | 2.03M/s total 180M n 12 entries {206: 3, 213: 5, 219: 3, 222: 1} | patrol [] deaths [(90, 'dps'), (93, 'dps')]
+td prev kill 109 first in 131 last in 232 last kill 351 next in 273 | walk 22 draw 101 fight 119 after -78 | first in to next 143 | 1.18M/s total 259M n 13 entries {131: 5, 137: 3, 140: 1, 232: 4} | patrol [] deaths []
+tb  23351536 from 404 to 424 least 19 yd, 0 s under 16.5, 2 s under 20 | [(174, -21), (151, -36), (132, -53), (115, -68), (95, -71), (71, -61), (55, -48), (28, -28)]
+ta* 23351536 from 125 to 146 least 19 yd, 0 s under 16.5, 8 s under 20 | [(169, -19), (146, -34), (118, -50), (110, -64), (111, -62), (105, -68), (79, -66), (54, -47)]
+tc  23351536 from 205 to 219 least 17 yd, 0 s under 16.5, 3 s under 20 | [(174, -14), (147, -28), (124, -44), (100, -69), (64, -56), (45, -38)]
+tb 23351536 deaths [(59.4, 'Arms', 'Thornclaw Gatherer', 1297701), (67.4, 'RestoSh', 'Thornclaw Gatherer', 1297701), (71.4, 'Subtlety', 'Keen-Eyed Striker', 1238439), (82.7, 'Arcane', 'Lelflelfltb', 1309786), (83.7, 'Arcane', 'Keen-Eyed Striker', 1238439), (109.5, 'Guardian', 'Territorial Matriarch', 0), (111.3, 'RestoSh', 'Thornclaw Gatherer', 1297699), (115.6, 'Arms', 'Thornclaw Gatherer', 0), (130.8, 'Subtlety', 'Spirit of Hunger', 0)]
+ta 23351536 151.8 (78, -39) for 0 evaded | woken ('notice', 'Mirror Image', 16.454078674316406, 16.5, None) | blows [] | members [(27, 'RestoSh', (52, -46)), (42, 'Arcane', (37, -31)), (50, 'Arms', (29, -30)), (54, 'Guardian', (29, -15)), (58, 'Subtlety', (21, -26))] | pack [(28, 'Keen-Eyed Striker'), (36, 'Keen-Eyed Striker'), (38, 'Keen-Eyed Striker'), (45, 'Territorial Matriarch')]
+tc 23351536 deaths [(89.9, 'Subtlety', 'Spirit of Hunger', 1238725), (92.6, 'Arcane', 'Keen-Eyed Striker', 1238439)]

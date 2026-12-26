@@ -71,11 +71,13 @@ public:
     /// Whether \a summon's walk to \a target would wake such a creature.
     static bool SummonWakes(Unit* summon, Unit const* target);
     /// Whether \a bot may call summons that fight: its \a target is alive within \a targetYd, and no creature nobody has pulled notices them where they
-    /// appear. Outside a keystone run the target alone counts.
-    static bool SummonsFit(Player* bot, Unit const* target, float targetYd);
+    /// appear, on their way to the target or beside it (`BotWayRules::CalledWake`). Outside a keystone run the target alone counts.
+    static bool SummonsFit(Player* bot, Unit const* target, float targetYd, BotWayRules::Called const& called = {});
+    /// The combat reach a summoned \a entry has, the largest of its models.
+    static float SummonedReach(uint32 entry);
     /// Whether nothing \a bot puts down at (\a x, \a y, \a z) for \a sec seconds is noticed there by a creature nobody has pulled, a patrol on its walk
-    /// included: a totem is a unit to them as a member is. True outside a keystone run.
-    static bool StandsUnnoticed(Player* bot, float x, float y, float z, float sec);
+    /// included: a totem is a unit to them as a member is, noticed by its own combat reach \a reachYd. True outside a keystone run.
+    static bool StandsUnnoticed(Player* bot, float x, float y, float z, float sec, float reachYd);
     /// Whether a patrol nobody has pulled notices \a bot at (\a x, \a y, \a z) between \a fromSec and \a toSec from now. False outside a keystone run.
     static bool PatrolComes(Player* bot, float x, float y, float z, float fromSec, float toSec);
     /// Whether a creature that can come after \a bot strikes it, or any creature casts at it now.

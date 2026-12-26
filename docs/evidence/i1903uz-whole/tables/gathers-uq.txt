@@ -1,0 +1,40 @@
+qa 22980036 gather 1: begin 7 drawn 40 collapsed 42 cleared 92 | n 18 | deaths [] | tank to patrol walk 122.8 yd | healer-tank max 30 yd
+qa 22980036 gather 2: begin 82 drawn 114 collapsed 111 cleared 174 | n 12 | deaths [] | tank to patrol walk 0.7 yd | healer-tank max 44 yd
+qa 22980036 gather 3: begin 188 drawn 202 collapsed 218 cleared 286 | n 6 | deaths [] | tank to patrol walk 22.8 yd | healer-tank max 25 yd
+qa 22980036 whole key: tank least yards to the patrol walk 0.7
+qb 22980036 gather 1: begin 7 drawn 41 collapsed 39 cleared 102 | n 18 | deaths [] | tank to patrol walk 121.7 yd | healer-tank max 30 yd
+qb 22980036 gather 2: begin 79 drawn 114 collapsed 114 cleared 170 | n 12 | deaths [] | tank to patrol walk 1.8 yd | healer-tank max 21 yd
+qb 22980036 gather 3: begin 172 drawn 191 collapsed 205 cleared 287 | n 6 | deaths [] | tank to patrol walk 4.2 yd | healer-tank max 23 yd
+qb 22980036 whole key: tank least yards to the patrol walk 1.8
+qc 22980036 gather 1: begin 7 drawn 39 collapsed 44 cleared 100 | n 18 | deaths [] | tank to patrol walk 119.1 yd | healer-tank max 34 yd
+qc 22980036 gather 2: begin 100 drawn 137 collapsed 140 cleared 216 | n 12 | deaths [(153, 'Elemental')] | tank to patrol walk 0.7 yd | healer-tank max 94 yd
+qc 22980036 gather 3: begin 219 drawn 236 collapsed 248 cleared 327 | n 6 | deaths [] | tank to patrol walk 19.3 yd | healer-tank max 26 yd
+qc 22980036 whole key: tank least yards to the patrol walk 0.7
+qd 22980036 gather 1: begin 7 drawn 38 collapsed 36 cleared 94 | n 18 | deaths [] | tank to patrol walk 127.0 yd | healer-tank max 34 yd
+qd 22980036 gather 2: begin 90 drawn 119 collapsed 120 cleared 185 | n 12 | deaths [] | tank to patrol walk 4.3 yd | healer-tank max 63 yd
+qd 22980036 gather 3: begin 195 drawn 203 collapsed 219 cleared 280 | n 6 | deaths [] | tank to patrol walk 17.5 yd | healer-tank max 24 yd
+qd 22980036 whole key: tank least yards to the patrol walk 4.3
+qe 22980036 gather 1: begin 7 drawn 39 collapsed 36 cleared 132 | n 18 | deaths [] | tank to patrol walk 121.9 yd | healer-tank max 27 yd
+qe 22980036 gather 2: begin 85 drawn 114 collapsed 115 cleared 216 | n 12 | deaths [] | tank to patrol walk 0.2 yd | healer-tank max 57 yd
+qe 22980036 gather 3: begin 181 drawn 206 collapsed 218 cleared 284 | n 6 | deaths [] | tank to patrol walk 14.1 yd | healer-tank max 27 yd
+qe 22980036 whole key: tank least yards to the patrol walk 0.2
+qf 22980036 gather 1: begin 7 drawn 39 collapsed 40 cleared 100 | n 18 | deaths [] | tank to patrol walk 125.1 yd | healer-tank max 35 yd
+qf 22980036 gather 2: begin 97 drawn 128 collapsed 130 cleared 223 | n 12 | deaths [] | tank to patrol walk 3.7 yd | healer-tank max 31 yd
+qf 22980036 gather 3: begin 190 drawn 211 collapsed 222 cleared 296 | n 6 | deaths [] | tank to patrol walk 12.2 yd | healer-tank max 27 yd
+qf 22980036 whole key: tank least yards to the patrol walk 3.7
+qg 22980036 gather 1: begin 7 drawn 38 collapsed 39 cleared 98 | n 18 | deaths [] | tank to patrol walk 126.4 yd | healer-tank max 24 yd
+qg 22980036 gather 2: begin 74 drawn 114 collapsed 110 cleared 172 | n 12 | deaths [] | tank to patrol walk 0.5 yd | healer-tank max 53 yd
+qg 22980036 gather 3: begin 173 drawn 191 collapsed 209 cleared 276 | n 6 | deaths [] | tank to patrol walk 6.0 yd | healer-tank max 27 yd
+qg 22980036 whole key: tank least yards to the patrol walk 0.5
+qh 22980036 gather 1: begin 7 drawn 39 collapsed 43 cleared 94 | n 18 | deaths [] | tank to patrol walk 125.8 yd | healer-tank max 39 yd
+qh 22980036 gather 2: begin 100 drawn 135 collapsed 139 cleared 205 | n 12 | deaths [] | tank to patrol walk 0.4 yd | healer-tank max 83 yd
+qh 22980036 gather 3: begin 191 drawn 212 collapsed 227 cleared 289 | n 6 | deaths [] | tank to patrol walk 4.9 yd | healer-tank max 46 yd
+qh 22980036 whole key: tank least yards to the patrol walk 0.4
+
+medians, seconds after the gather's begin (keys with a value): drawn, collapsed, cleared; keys with a death; deaths
+22980036 gather 1: keys 8 | drawn (32, 8) | collapsed (32, 8) | cleared (92, 8) | keys with a death 0 | deaths 0 | begins at (median) 7
+22980036 gather 2: keys 8 | drawn (33, 8) | collapsed (34, 8) | cleared (101, 8) | keys with a death 1 | deaths 1 | begins at (median) 88
+22980036 gather 3: keys 8 | drawn (19, 8) | collapsed (32, 8) | cleared (103, 8) | keys with a death 0 | deaths 0 | begins at (median) 189
+
+joins of patrol 11000565: 1 keys ['qa']
+   ('qa', '22980036', 117.4, 5, 'evaded', None, [])
