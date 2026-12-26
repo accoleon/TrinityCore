@@ -61,7 +61,8 @@
 /// whose repeated cast takes health (`Weakens`) gets as many dealers as the area damage that reaches it is short of having it dead before its next
 /// cast ends (`Enemy::DueSec`), or the first cast after it that can be beaten: at most `BotPriorityEnemy::MostTurning`, by `Dealer::Turn`, before any
 /// guard is given. A kill-first creature that strikes the whole party for as long as it lives (`Burns`), a stand or none, is a dealer's by
-/// `ShareBurners`: several at once are shared out, the dealers no burner is worth stay on the other enemies. Of those that weaken one goes in any case, wherever it stands and whatever the walk costs, when that damage does not have it dead before its next
+/// `ShareBurners`: several at once are shared out, the dealers no burner is worth stay on the other enemies; a tank that holds one other enemy
+/// at most is a hand for one beside it (`TankBurns`). Of those that weaken one goes in any case, wherever it stands and whatever the walk costs, when that damage does not have it dead before its next
 /// cast, or `BotPriorityEnemy::STACKS_URGENT` casts are on a member. Nobody is sent only while its summoner is about to die and take it along before
 /// that cast ends (`Enemy::GoneSec`), judged anew at every plan. A dealer sent to one strikes it until it is dead or out of its reach. A dealer that
 /// reaches a summoner of such creatures is neither a guard nor a kicker of a caster that stands off.
@@ -301,6 +302,7 @@ namespace BotTargetPlan
         float AwayWaitSec = 30.0f;      // a kill-first creature the tank does not bring the stack to is struck no sooner than this
         float BurnerKillSec = 3.0f;     // one dealer has a creature that `Burns` dead in this time while no dealer's damage is measured
         float ShareReactSec = 1.0f;     // a dealer's turn and first strike at a kill-first creature it shares
+        float TankBurnWalkYd = 12.0f;   // a tank with one other enemy at most, which comes along, walks this far to a creature that `Burns`
         float MaxGuardShare = 0.5f;     // of the living dealers, guards beside a priority enemy (one at least)
         float GuardOffPackShare = 0.25f;    // a guard whose area damage would miss this share of the enemies fought stays with them while the
                                         // caster comes by itself or a ranged dealer's interrupt reaches it
@@ -345,6 +347,18 @@ namespace BotTargetPlan
     /// first dealer done with its own, so that few dealers take one each, the nearest one first, and more than one goes where that saves the
     /// party more than it costs.
     std::vector<int> ShareBurners(std::vector<Burner> const& burners, std::vector<BurnHand> const& hands, Config const& config);
+    /// Whether the tank takes a share of the creatures that `Burns`: beside them it holds \a others enemies, and the way to one is \a walkYd.
+    constexpr bool TankBurns(std::size_t others, float walkYd, Config const& config)
+    {
+        return others <= 1 && walkYd <= config.TankBurnWalkYd;
+    }
+    /// Whether a member that strikes a creature which burns the party goes on striking it instead of healing itself for \a healPct of its
+    /// health: every second that creature lives costs each member. It heals only when that alone has it outlive the next strike (\a strikePct
+    /// in \a strikeSec), which the creature lives to make (\a killSec).
+    constexpr bool StrikesOn(float healthPct, float healPct, float strikePct, float strikeSec, float killSec)
+    {
+        return healthPct > strikePct || healthPct + healPct <= strikePct || killSec <= strikeSec;
+    }
     /// The cost of the plan \a on (`ShareBurners`), percent of a member's maximum health.
     double BurnCost(std::vector<Burner> const& burners, std::vector<BurnHand> const& hands, std::vector<int> const& on, Config const& config);
 

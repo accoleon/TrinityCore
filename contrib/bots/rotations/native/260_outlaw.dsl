@@ -36,7 +36,7 @@ include _kits/defend_hp.dsl 5277 21 35
 when in_combat and knows(31224) and ready(31224) and aura_loss_pct(1) >= 60 and not defensive_held -> cast 31224
 # Crimson Vial 185311 on a hurt rogue (a heal over 4 s, 30 s cooldown, off the raid damage plan): the reference Outlaw casts it
 # 0.9 to 6.5 s after The Hoardmonger's third to sixth bellow.
-when in_combat and knows(185311) and ready(185311) and not has_aura(185311) and self_hp_pct <= 60 and affordable(185311) -> cast 185311 self
+when in_combat and knows(185311) and ready(185311) and not has_aura(185311) and self_hp_pct <= 60 and affordable(185311) and not burner_first(10) -> cast 185311 self
 # A hit already aimed at the rogue (a mark it carries): Feint as it is about to land, Cloak of Shadows and then Evasion when Feint is
 # not back. The reference rogues have Feint up at 31 of 34 Echoing Maul marks. The two rows below leave Feint alone while it would run
 # out before the next hit at members picked at random and not be back for it.

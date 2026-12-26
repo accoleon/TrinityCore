@@ -1756,6 +1756,17 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                 itr->second = sBotDungeonMgr->MeleeSpotOpen(member, unit);
             return itr->second;
         };
+        // Whether lasting harmful ground covers every place a melee member could strike the creature from.
+        std::map<Unit const*, bool> covered;
+        auto const meleeCovered = [&](Player const* member, BotAI const* ai, Unit const* unit)
+        {
+            if (member->IsWithinMeleeRange(unit))
+                return false;
+            auto const [itr, fresh] = covered.try_emplace(unit, false);
+            if (float x = 0.0f, y = 0.0f, z = 0.0f; fresh)
+                itr->second = !ai->DryStrikePlace(unit, x, y, z);
+            return itr->second;
+        };
         auto const prison = [&](Unit const* unit)
         {
             BotTargetPlan::Enemy const* const enemy = party.FindEnemy(unit->GetGUID());
@@ -1873,12 +1884,15 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                         continue;
                     else if (dealer.Role == BotTargetPlan::MemberRole::Dealer && !dealer.Ranged && !standsBeside(member, unit))
                         continue;
+                    else if (!dealer.Ranged && dealer.Role != BotTargetPlan::MemberRole::Healer && burns(unit) && meleeCovered(member, ai, unit))
+                        continue;
                     else if (walkedTo.count(unit->GetGUID()) && yd - unit->GetCombatReach() > reachYd && !wayClear(member, unit))
                         continue;
                     bool const fromSpot = ownSpot;
                     // A ranged dealer's walk to a creature away from the stack ends at the first point that sees it.
                     float strikeWalkYd = -1.0f;
-                    if (!fromSpot && dealer.Role == BotTargetPlan::MemberRole::Dealer && walkedTo.count(unit->GetGUID()))
+                    if (!fromSpot && (dealer.Role == BotTargetPlan::MemberRole::Dealer || (dealer.Role == BotTargetPlan::MemberRole::Tank && burns(unit)))
+                        && walkedTo.count(unit->GetGUID()))
                         strikeWalkYd = dealer.Ranged ? BotStrikeWalk::WalkYd(yd - unit->GetCombatReach(), reachYd, [&](float walkedYd) { return SeesAfter(member, unit, walkedYd); })
                             : std::max(0.0f, yd - unit->GetCombatReach() - reachYd);
                     bool const frees = dealer.Held && !dealer.Rooted && !fromSpot && dealer.Role == BotTargetPlan::MemberRole::Dealer && prison(unit)
@@ -2109,6 +2123,45 @@ Creature* BotAI::OrderedWeakener() const
     return creature;
 }
 
+bool BotAI::StrikesBurnerOn(float healPct) const
+{
+    Creature const* const ordered = OrderedWeakener();
+    if (!ordered || ordered != me->GetVictim() || BurnsParty(ordered) <= 0.0
+        || !(ResolveCombatPosture(me) == CombatPosture::Melee ? me->IsWithinMeleeRange(ordered) : me->IsWithinLOSInMap(ordered)))
+        return false;
+    // The next strike of every such creature: the period and the time left of the aura it strikes by.
+    double strike = 0.0;
+    float strikeSec = std::numeric_limits<float>::max();
+    for (Creature const* const burner : BurnersOf(me, SIZE_OF_GRIDS))
+        for (AuraEffect const* const effect : burner->GetAuraEffectsByType(SPELL_AURA_PERIODIC_TRIGGER_SPELL))
+            if (effect->GetCasterGUID() == burner->GetGUID() && effect->GetPeriod() > 0)
+            {
+                strike += BurnsParty(burner) * double(effect->GetPeriod()) / 1000.0;
+                strikeSec = std::min(strikeSec, float(effect->GetPeriodicTimer()) / 1000.0f);
+                break;
+            }
+    double othersHealth = 0.0;
+    if (Group const* const group = me->GetGroup())
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player const* const member = reference.GetSource(); member && member->IsInMap(me) && member->IsAlive() && !sBotLfgMgr->IsPartyTank(member))
+                othersHealth += double(member->GetMaxHealth());
+    float const rate = FightDamageRate();
+    float const killSec = rate > 0.0f ? float(double(ordered->GetHealth()) / double(rate)) : std::numeric_limits<float>::max();
+    return BotTargetPlan::StrikesOn(me->GetHealthPct(), healPct, othersHealth > 0.0 ? float(100.0 * strike / othersHealth) : 0.0f, strikeSec, killSec);
+}
+
+std::vector<Creature*> BotAI::BurnersOf(Player const* player, float rangeYd)
+{
+    std::vector<Creature*> burners;
+    if (!player->IsInCombat() || !player->GetMap()->IsDungeon())
+        return burners;
+    for (auto const& [guid, reference] : player->GetCombatManager().GetPvECombatRefs())
+        if (Creature* const creature = Object::ToCreature(reference->GetOther(player)); creature && creature->IsAlive()
+            && player->GetExactDist2d(creature) <= rangeYd && BurnsParty(creature) > 0.0)
+            burners.push_back(creature);
+    return burners;
+}
+
 bool BotAI::WalkToStrike(float x, float y, float z, Position const& goal, bool walking, char const* caller)
 {
     MotionMaster* const motion = me->GetMotionMaster();
@@ -2164,8 +2217,10 @@ bool BotAI::DryStrikePlace(Unit const* target, float& x, float& y, float& z) con
 
 bool BotAI::UpdateOrderedWalk()
 {
-    Creature* const target = me->IsAlive() && !sBotLfgMgr->IsPartyTank(me) && !sBotRotationMgr->IsPartyHealer(me) ? OrderedWeakener() : nullptr;
-    if (!target || !me->IsValidAttackTarget(target) || CarriesNoDamageMark(target) || BotBossFloorOrders::OutOfFloor(me, target) || BotShelterOrders::OwnsMovement(me) || BotPullChainOrders::Tagging(me)
+    Creature* const target = me->IsAlive() && !sBotRotationMgr->IsPartyHealer(me) ? OrderedWeakener() : nullptr;
+    // A tank goes only to one that burns the party, and what it holds comes along.
+    bool const tank = sBotLfgMgr->IsPartyTank(me);
+    if (!target || (tank && BurnsParty(target) <= 0.0) || !me->IsValidAttackTarget(target) || CarriesNoDamageMark(target) || BotBossFloorOrders::OutOfFloor(me, target) || BotShelterOrders::OwnsMovement(me) || BotPullChainOrders::Tagging(me)
         || me->HasUnitState(UNIT_STATE_ROOT))
         return false;
     if (InstanceScript const* const script = me->GetInstanceScript(); script && script->IsEncounterInProgress())
@@ -2184,7 +2239,7 @@ bool BotAI::UpdateOrderedWalk()
     // On the way it goes one yard into its reach, so that a small step of either does not begin the walk again.
     view.Strikes = (melee ? me->IsWithinMeleeRange(target) : me->GetDistance(target) <= PostureReach(me, posture) - (_strikeWalking ? 1.0f : 0.0f))
         && me->IsWithinLOSInMap(target);
-    view.Chased = std::any_of(me->getAttackers().begin(), me->getAttackers().end(), [&](Unit const* attacker)
+    view.Chased = !tank && std::any_of(me->getAttackers().begin(), me->getAttackers().end(), [&](Unit const* attacker)
     {
         Creature const* const creature = attacker->ToCreature();
         return attacker != target && creature && creature->IsAlive() && creature->CanMelee();

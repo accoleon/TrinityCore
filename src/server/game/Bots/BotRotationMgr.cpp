@@ -1200,6 +1200,12 @@ namespace BotRotationDsl
         // The creature a tank strikes at range because its own strikes have not won it: it fights the party between the first and the
         // second argument's yards from the bot (`FindUnstruckEnemy`).
         { "unstruck_enemy",          G_UnstruckEnemy,        false, 2 },
+        // The creature within the argument's yards that strikes the whole party for as long as it lives (`FindBurningEnemy`).
+        { "burning_enemy",           G_BurningEnemy,         false, 1 },
+        // Whether the bot strikes such a creature on instead of healing itself for the argument's percent (`BotAI::StrikesBurnerOn`), and
+        // whether area damage reaches the bot's victim (`BotAI::AreaReaches`).
+        { "burner_first",            G_BurnerFirst,          false, 1 },
+        { "victim_takes_area",       G_VictimTakesArea,      false },
         // The most fighting enemies one of the bot's shapes strikes at its facing now (`BotPackFacing::Struck`): a cone of the
         // first argument's yards and the second argument's degrees (90 when absent), and its recent cone and line abilities
         // (`BotAI::PackShapes`).
@@ -1408,7 +1414,8 @@ namespace BotRotationDsl
         { "ally_link",               TargetKind::PointerGate },
         { "enemy_cluster",           TargetKind::PointerGate },
         { "healthiest_enemy",        TargetKind::PointerGate },
-        { "unstruck_enemy",          TargetKind::PointerGate }
+        { "unstruck_enemy",          TargetKind::PointerGate },
+        { "burning_enemy",           TargetKind::PointerGate }
     };
 
     Unit* Context::UnitFor(TargetKind kind) const
@@ -2592,6 +2599,23 @@ namespace BotRotationDsl
                     continue;
                 if (!best || unit->GetHealth() > best->GetHealth() || (unit->GetHealth() == best->GetHealth() && unit == bot->GetVictim()))
                     best = unit;
+            }
+            return best;
+        }
+
+        /// `burning_enemy(range)`: the creature that strikes the whole party for as long as it lives, within \a range yd and sight of the bot: the
+        /// bot's victim when it is one, else the one with the least health left.
+        Unit* FindBurningEnemy(Player* bot, float range)
+        {
+            Creature* best = nullptr;
+            for (Creature* const burner : BotAI::BurnersOf(bot, range))
+            {
+                if (!bot->IsValidAttackTarget(burner) || !bot->IsWithinLOSInMap(burner))
+                    continue;
+                if (burner == bot->GetVictim())
+                    return burner;
+                if (!best || burner->GetHealth() < best->GetHealth())
+                    best = burner;
             }
             return best;
         }
@@ -4008,6 +4032,18 @@ namespace BotRotationDsl
                 }
                 case G_HealthiestEnemy:
                     return Value::Unit_(node.Args.empty() ? nullptr : FindHealthiestEnemy(bot, float(EvalNumber(*node.Args[0], ctx, element))));
+                case G_BurningEnemy:
+                    return Value::Unit_(node.Args.empty() ? nullptr : FindBurningEnemy(bot, float(EvalNumber(*node.Args[0], ctx, element))));
+                case G_BurnerFirst:
+                {
+                    BotAI const* const ai = dynamic_cast<BotAI const*>(bot->GetAI());
+                    return Value::Num(ai && !node.Args.empty() && ai->StrikesBurnerOn(float(EvalNumber(*node.Args[0], ctx, element))) ? 1 : 0);
+                }
+                case G_VictimTakesArea:
+                {
+                    Creature const* const victim = Object::ToCreature(bot->GetVictim());
+                    return Value::Num(!victim || BotAI::AreaReaches(victim) ? 1 : 0);
+                }
                 case G_UnstruckEnemy:
                     return Value::Unit_(node.Args.size() < 2 ? nullptr : FindUnstruckEnemy(bot, float(EvalNumber(*node.Args[0], ctx, element)),
                         float(EvalNumber(*node.Args[1], ctx, element))));

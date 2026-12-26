@@ -29,7 +29,7 @@ include _kits/break_root.dsl 58875
 
 # 8004 Healing Surge: the self-heal at low health, standing still (it has a cast time); ahead of the damage rules.
 # Only without a living healer in the party: one cast heals about a tenth of the shaman's health for a whole damage cast.
-when knows(8004) and self_level >= 4 and ready(8004) and in_combat and self_hp_pct <= 50 and not is_moving and count(party_members, alive and role == healer) == 0 -> cast 8004 self
+when knows(8004) and self_level >= 4 and ready(8004) and in_combat and self_hp_pct <= 50 and not is_moving and count(party_members, alive and role == healer) == 0 and not burner_first(12) -> cast 8004 self
 # step 0: 57994 Wind Shear
 include _kits/kick.dsl 57994 12
 # The controller's dispel order (BotDispelPlan) names Cleanse Spirit 51886 when the party's healer cannot take the application.

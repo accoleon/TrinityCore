@@ -292,6 +292,12 @@ GATES.update({
     # The creature that fights the party between Args[0] (reach to reach) and Args[1] yd from the bot, in sight, and that the
     # bot has not struck: one that shoots or casts from where it stands first, then the nearest (a tank's ranged strike).
     "unstruck_enemy":              ("ptr",  2),
+    # The creature within Args[0] yd and sight of the bot that strikes the whole party for as long as it lives (`BotAI::BurnsParty`): the
+    # bot's victim when it is one, else the one with the least health left.
+    "burning_enemy":               ("ptr",  1),
+    # Whether the bot strikes such a creature on instead of healing itself for Args[0] percent of its health (`BotTargetPlan::StrikesOn`).
+    "burner_first":                ("bool", 1),
+    "victim_takes_area":           ("bool", 0),   # area damage reaches the bot's victim (no area immunity)
     # The most fighting enemies one of the bot's shapes strikes at its facing now (BotPackFacing::Struck): a cone of
     # Args[0] yd and Args[1] degrees (90 when absent), and its recent cone and line abilities (BotAI::PackShapes).
     "enemies_in_front":            ("int",  1),

@@ -1,0 +1,2054 @@
+# Twelve parties at +21 before the last gather in front of Loa Speaker Nanea: see readers/make_stage.py.
+
+bot Drivesarpa NightElf Female Druid Guardian 90
+  runes 1279599 1279604 1287555 1279610 1279614
+  talents CgGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmxsYmZMziZxMmZZZgZzwoJamZWmZmZmlxMAAAAAAMjNDYbbmBjZZAMBAAAshZGgFjhBsYBgZGAD
+  gear
+    head=,id=271528,bonus_id=13334/42/13847/13695/13692/13698/12854,enchant_id=8017,gem_id=240983
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240906/240906
+    shoulder=,id=272244,bonus_id=13662/12854,enchant_id=7973
+    back=,id=268253,bonus_id=6652/13662/13334/12854
+    chest=,id=271531,bonus_id=13334/14049/43/13690/13698/12854,enchant_id=7987
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240906
+    hands=,id=271529,bonus_id=6652/13691/13697/12846
+    waist=,id=244573,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    legs=,id=271527,bonus_id=13334/13693/6652/13698/12854,enchant_id=8159
+    feet=,id=268247,bonus_id=6652/13662/13334/12854,enchant_id=8019
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240906
+    finger2=,id=268252,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270165,bonus_id=6652/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Drivesarpa 241324 1
+  .bots give Drivesarpa 242275 2
+  .bots give Drivesarpa 243734 1
+  .bots give Drivesarpa 241308 5
+
+bot Treidotharpa Dwarf Female Paladin Holy 90
+  runes 1279599 1279604 1287555 1279613 1279614
+  skill 2906 100/100           # Midnight Alchemy: the player used an object of the dungeon with it
+  talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAgZBAmBAYwywwMzyMzsMYMsMzmZWMaixMmZGGzWGAGA2AbsZmBAAAmZWWWsMzwGbYwGDmhhZAMzAwMGjGA
+  gear
+    head=,id=271465,bonus_id=13334/6652/14049/13696/13692/13698/12854,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240983/240898
+    shoulder=,id=271463,bonus_id=12846/6652/13694/13697/1574,enchant_id=8031,crafted_stats=49/36 # stats-from-sheet (within 3)
+    back=,id=268253,bonus_id=6652/13662/13334/12854
+    chest=,id=268222,bonus_id=6652/13662/13334/12854,enchant_id=7987
+    shirt=,id=151116
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836/13696
+    hands=,id=271466,bonus_id=13691/13697/12854,crafted_stats=32/36 # stats-from-sheet (within 3)
+    waist=,id=268259,bonus_id=6652/13696/13662/13334/12854
+    legs=,id=271464,bonus_id=12846/13334/6652/13708/13693/13698/1574,enchant_id=7935,crafted_stats=49/36 # stats-from-sheet (within 3)
+    feet=,id=268245,bonus_id=6652/13662/13334/12854,enchant_id=7963
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=8025,gem_id=240916
+    finger2=,id=240949,bonus_id=12214/13667/12497/13751/14001/8792/13836,enchant_id=8025,gem_id=240916
+    trinket1=,id=270162,bonus_id=6652/13334/12846
+    trinket2=,id=281215,bonus_id=40/13334/12856
+    main_hand=,id=237843,bonus_id=12214/13667/13852/12497/13751/14001/13771/8960/8792/13836,enchant_id=8689
+    off_hand=,id=268196,bonus_id=6652/13334/12856
+  bags
+    bag1=,id=114821
+  .bots give Treidotharpa 241320 1
+  .bots give Treidotharpa 259085 5
+  .bots give Treidotharpa 242747 2
+  .bots give Treidotharpa 271887 5
+  keystone 586 21
+
+bot Neldrineirpa Human Male Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFz8AzMzAAAAMMNMGzMbmZmZGzMmZAAAAAMWmZgJMW2GYBMgZYCMD2AzMMMYWMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=12846/13334/6652/14049/13696/13692/13698/1574,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240906/240983
+    shoulder=,id=271454,bonus_id=6652/13335/13694/13697/12854,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13334/12854
+    chest=,id=271459,bonus_id=13334/42/13690/13698/12854,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=12854/13691/13697/1587
+    waist=,id=268259,bonus_id=6652/13696/13662/13334/12854
+    legs=,id=271455,bonus_id=13334/6652/13708/13693/13698/12854,enchant_id=8159
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240906
+    finger2=,id=273792,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240906
+    trinket1=,id=270173,bonus_id=6652/13334/12848
+    trinket2=,id=281215,bonus_id=6652/13334/12854
+    main_hand=,id=268213,bonus_id=6652/13334/12856,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Neldrineirpa 241326 1
+  .bots give Neldrineirpa 242275 2
+  .bots give Neldrineirpa 243734 1
+  .bots give Neldrineirpa 241288 5
+
+bot Moumearpa Orc Male Shaman Enhancement 90
+  runes 1279599 1279604 1287555 1279609 1279614
+  talents CcQAAAAAAAAAAAAAAAAAAAAAAMzMzgZmZmZmhZmZAAAAAAAAA2AsZGDbwCMDDNYBgZZGzYssYsxMz2YZmZmZwyYGAgZYMzwIwMDGMGA
+  gear
+    head=,id=271483,bonus_id=6652/13335/12854/13696/13692/13698/1587/13695,enchant_id=8017,gem_id=240906
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240983/240906
+    shoulder=,id=271481,bonus_id=13334/6652/13694/13697/13696/12854,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13334/12854
+    chest=,id=271486,bonus_id=13334/6652/13846/13690/13698/12854,enchant_id=7987,crafted_stats=49/36 # stats-from-sheet (within 3)
+    wrist=,id=244584,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240906
+    hands=,id=281238,bonus_id=6652/13662/13334/14049/12854
+    waist=,id=268216,bonus_id=6652/13696/13662/13335/12854/13695,gem_id=240906
+    legs=,id=271482,bonus_id=13334/6652/12854/13693/13698/1587,enchant_id=8159,crafted_stats=49/36 # stats-from-sheet (within 3)
+    feet=,id=268258,bonus_id=41/13662/13335/12854,enchant_id=7963
+    finger1=,id=272147,bonus_id=13668/12854,enchant_id=7967,gem_id=240906
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270175,bonus_id=40/13334/12856
+    main_hand=,id=268209,bonus_id=41/13334/12856,enchant_id=8689
+    off_hand=,id=237850,bonus_id=12214/13852/12497/13751/14001/13771/8960/8793/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Moumearpa 241324 1
+  .bots give Moumearpa 243191 1
+  .bots give Moumearpa 242747 2
+  .bots give Moumearpa 241288 5
+
+bot Gardarmarpa Dwarf Male Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279612 1279614
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmZbZMzMzMjBjZ2GAAAAGMGwYWMMwAzCL0iNMDYmBzYA
+  gear
+    head=,id=271510,bonus_id=13334/6652/13696/13847/13692/13698/12854/13695,enchant_id=7961,gem_id=240898,crafted_stats=32/36 # stats-from-sheet (within 5)
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240983/240898
+    shoulder=,id=244572,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=8031
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8793/13836
+    chest=,id=271513,bonus_id=13334/6652/14049/13690/13698/12854,enchant_id=7987,crafted_stats=32/49 # stats-from-sheet (within 5)
+    shirt=,id=2575
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8793/13836/13696,gem_id=240908
+    hands=,id=271511,bonus_id=6652/13440/13691/13697/12854,crafted_stats=36/32 # stats-from-sheet (within 5)
+    waist=,id=271507,bonus_id=6652/13335/12854/13696/1587
+    legs=,id=271509,bonus_id=6652/13440/13693/13698/12854,enchant_id=8159,crafted_stats=36/49 # stats-from-sheet (within 5)
+    feet=,id=244569,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=7993
+    finger1=,id=251194,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240898
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240898
+    trinket1=,id=270175,bonus_id=6652/13334/12856
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=271093,bonus_id=6652/13334/12856,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/13667/13852/12497/13751/14001/12693/8960/8793/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Gardarmarpa 241322 1
+  .bots give Gardarmarpa 259085 5
+  .bots give Gardarmarpa 242747 2
+  .bots give Gardarmarpa 243734 2
+  .bots give Gardarmarpa 241308 1
+  .bots give Gardarmarpa 241288 4
+
+party Drivesarpa,Treidotharpa,Neldrineirpa,Moumearpa,Gardarmarpa
+  instance 2825 mythic
+  keystone_route log-24953478
+  cleared 3207,3208
+  pulls_done 36
+  cooldown Drivesarpa 77761 63
+  cooldown Drivesarpa 22812 18
+  cooldown Treidotharpa 1291894 53
+  cooldown Drivesarpa 1236616 71
+  cooldown Drivesarpa 102558 28
+  cooldown Treidotharpa 31884 58
+  cooldown Treidotharpa 1295132 184
+  cooldown Drivesarpa 204066 18
+  cooldown Neldrineirpa 107574 5
+  cooldown Gardarmarpa 1236994 180
+  cooldown Neldrineirpa 167105 12
+  cooldown Neldrineirpa 1236994 254
+  cooldown Moumearpa 1236994 239
+  cooldown Moumearpa 33697 59
+  cooldown Moumearpa 1297761 30
+  cooldown Moumearpa 114051 61
+  cooldown Neldrineirpa 446035 3
+  cooldown Treidotharpa 115750 44
+  cooldown Treidotharpa 31821 50
+  cooldown Moumearpa 108271 42
+  cooldown Treidotharpa 642 37
+  cooldown Treidotharpa 391054 41
+  cooldown Treidotharpa 471195 83
+
+bot Drivesarpb NightElf Female Druid Guardian 90
+  runes 1279599 1279604 1287555 1279610 1279614
+  talents CgGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmxsYmZMziZxMmZZZgZzwoJamZWmZmZmlxMAAAAAAMjNDYbbmBjZZAMBAAAshZGgFjhBsYBgZGAD
+  gear
+    head=,id=271528,bonus_id=13334/42/13847/13695/13692/13698/12854,enchant_id=8017,gem_id=240983
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240906/240906
+    shoulder=,id=272244,bonus_id=13662/12854,enchant_id=7973
+    back=,id=268253,bonus_id=6652/13662/13334/12854
+    chest=,id=271531,bonus_id=13334/14049/43/13690/13698/12854,enchant_id=7987
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240906
+    hands=,id=271529,bonus_id=6652/13691/13697/12846
+    waist=,id=244573,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    legs=,id=271527,bonus_id=13334/13693/6652/13698/12854,enchant_id=8159
+    feet=,id=268247,bonus_id=6652/13662/13334/12854,enchant_id=8019
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240906
+    finger2=,id=268252,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270165,bonus_id=6652/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Drivesarpb 241324 1
+  .bots give Drivesarpb 242275 2
+  .bots give Drivesarpb 243734 1
+  .bots give Drivesarpb 241308 5
+
+bot Treidotharpb Dwarf Female Paladin Holy 90
+  runes 1279599 1279604 1287555 1279613 1279614
+  skill 2906 100/100           # Midnight Alchemy: the player used an object of the dungeon with it
+  talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAgZBAmBAYwywwMzyMzsMYMsMzmZWMaixMmZGGzWGAGA2AbsZmBAAAmZWWWsMzwGbYwGDmhhZAMzAwMGjGA
+  gear
+    head=,id=271465,bonus_id=13334/6652/14049/13696/13692/13698/12854,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240983/240898
+    shoulder=,id=271463,bonus_id=12846/6652/13694/13697/1574,enchant_id=8031,crafted_stats=49/36 # stats-from-sheet (within 3)
+    back=,id=268253,bonus_id=6652/13662/13334/12854
+    chest=,id=268222,bonus_id=6652/13662/13334/12854,enchant_id=7987
+    shirt=,id=151116
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836/13696
+    hands=,id=271466,bonus_id=13691/13697/12854,crafted_stats=32/36 # stats-from-sheet (within 3)
+    waist=,id=268259,bonus_id=6652/13696/13662/13334/12854
+    legs=,id=271464,bonus_id=12846/13334/6652/13708/13693/13698/1574,enchant_id=7935,crafted_stats=49/36 # stats-from-sheet (within 3)
+    feet=,id=268245,bonus_id=6652/13662/13334/12854,enchant_id=7963
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=8025,gem_id=240916
+    finger2=,id=240949,bonus_id=12214/13667/12497/13751/14001/8792/13836,enchant_id=8025,gem_id=240916
+    trinket1=,id=270162,bonus_id=6652/13334/12846
+    trinket2=,id=281215,bonus_id=40/13334/12856
+    main_hand=,id=237843,bonus_id=12214/13667/13852/12497/13751/14001/13771/8960/8792/13836,enchant_id=8689
+    off_hand=,id=268196,bonus_id=6652/13334/12856
+  bags
+    bag1=,id=114821
+  .bots give Treidotharpb 241320 1
+  .bots give Treidotharpb 259085 5
+  .bots give Treidotharpb 242747 2
+  .bots give Treidotharpb 271887 5
+  keystone 586 21
+
+bot Neldrineirpb Human Male Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFz8AzMzAAAAMMNMGzMbmZmZGzMmZAAAAAMWmZgJMW2GYBMgZYCMD2AzMMMYWMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=12846/13334/6652/14049/13696/13692/13698/1574,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240906/240983
+    shoulder=,id=271454,bonus_id=6652/13335/13694/13697/12854,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13334/12854
+    chest=,id=271459,bonus_id=13334/42/13690/13698/12854,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=12854/13691/13697/1587
+    waist=,id=268259,bonus_id=6652/13696/13662/13334/12854
+    legs=,id=271455,bonus_id=13334/6652/13708/13693/13698/12854,enchant_id=8159
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240906
+    finger2=,id=273792,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240906
+    trinket1=,id=270173,bonus_id=6652/13334/12848
+    trinket2=,id=281215,bonus_id=6652/13334/12854
+    main_hand=,id=268213,bonus_id=6652/13334/12856,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Neldrineirpb 241326 1
+  .bots give Neldrineirpb 242275 2
+  .bots give Neldrineirpb 243734 1
+  .bots give Neldrineirpb 241288 5
+
+bot Moumearpb Orc Male Shaman Enhancement 90
+  runes 1279599 1279604 1287555 1279609 1279614
+  talents CcQAAAAAAAAAAAAAAAAAAAAAAMzMzgZmZmZmhZmZAAAAAAAAA2AsZGDbwCMDDNYBgZZGzYssYsxMz2YZmZmZwyYGAgZYMzwIwMDGMGA
+  gear
+    head=,id=271483,bonus_id=6652/13335/12854/13696/13692/13698/1587/13695,enchant_id=8017,gem_id=240906
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240983/240906
+    shoulder=,id=271481,bonus_id=13334/6652/13694/13697/13696/12854,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13334/12854
+    chest=,id=271486,bonus_id=13334/6652/13846/13690/13698/12854,enchant_id=7987,crafted_stats=49/36 # stats-from-sheet (within 3)
+    wrist=,id=244584,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240906
+    hands=,id=281238,bonus_id=6652/13662/13334/14049/12854
+    waist=,id=268216,bonus_id=6652/13696/13662/13335/12854/13695,gem_id=240906
+    legs=,id=271482,bonus_id=13334/6652/12854/13693/13698/1587,enchant_id=8159,crafted_stats=49/36 # stats-from-sheet (within 3)
+    feet=,id=268258,bonus_id=41/13662/13335/12854,enchant_id=7963
+    finger1=,id=272147,bonus_id=13668/12854,enchant_id=7967,gem_id=240906
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270175,bonus_id=40/13334/12856
+    main_hand=,id=268209,bonus_id=41/13334/12856,enchant_id=8689
+    off_hand=,id=237850,bonus_id=12214/13852/12497/13751/14001/13771/8960/8793/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Moumearpb 241324 1
+  .bots give Moumearpb 243191 1
+  .bots give Moumearpb 242747 2
+  .bots give Moumearpb 241288 5
+
+bot Gardarmarpb Dwarf Male Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279612 1279614
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmZbZMzMzMjBjZ2GAAAAGMGwYWMMwAzCL0iNMDYmBzYA
+  gear
+    head=,id=271510,bonus_id=13334/6652/13696/13847/13692/13698/12854/13695,enchant_id=7961,gem_id=240898,crafted_stats=32/36 # stats-from-sheet (within 5)
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240983/240898
+    shoulder=,id=244572,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=8031
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8793/13836
+    chest=,id=271513,bonus_id=13334/6652/14049/13690/13698/12854,enchant_id=7987,crafted_stats=32/49 # stats-from-sheet (within 5)
+    shirt=,id=2575
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8793/13836/13696,gem_id=240908
+    hands=,id=271511,bonus_id=6652/13440/13691/13697/12854,crafted_stats=36/32 # stats-from-sheet (within 5)
+    waist=,id=271507,bonus_id=6652/13335/12854/13696/1587
+    legs=,id=271509,bonus_id=6652/13440/13693/13698/12854,enchant_id=8159,crafted_stats=36/49 # stats-from-sheet (within 5)
+    feet=,id=244569,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=7993
+    finger1=,id=251194,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240898
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240898
+    trinket1=,id=270175,bonus_id=6652/13334/12856
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=271093,bonus_id=6652/13334/12856,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/13667/13852/12497/13751/14001/12693/8960/8793/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Gardarmarpb 241322 1
+  .bots give Gardarmarpb 259085 5
+  .bots give Gardarmarpb 242747 2
+  .bots give Gardarmarpb 243734 2
+  .bots give Gardarmarpb 241308 1
+  .bots give Gardarmarpb 241288 4
+
+party Drivesarpb,Treidotharpb,Neldrineirpb,Moumearpb,Gardarmarpb
+  instance 2825 mythic
+  keystone_route log-24953478
+  cleared 3207,3208
+  pulls_done 36
+  cooldown Drivesarpb 77761 63
+  cooldown Drivesarpb 22812 18
+  cooldown Treidotharpb 1291894 53
+  cooldown Drivesarpb 1236616 71
+  cooldown Drivesarpb 102558 28
+  cooldown Treidotharpb 31884 58
+  cooldown Treidotharpb 1295132 184
+  cooldown Drivesarpb 204066 18
+  cooldown Neldrineirpb 107574 5
+  cooldown Gardarmarpb 1236994 180
+  cooldown Neldrineirpb 167105 12
+  cooldown Neldrineirpb 1236994 254
+  cooldown Moumearpb 1236994 239
+  cooldown Moumearpb 33697 59
+  cooldown Moumearpb 1297761 30
+  cooldown Moumearpb 114051 61
+  cooldown Neldrineirpb 446035 3
+  cooldown Treidotharpb 115750 44
+  cooldown Treidotharpb 31821 50
+  cooldown Moumearpb 108271 42
+  cooldown Treidotharpb 642 37
+  cooldown Treidotharpb 391054 41
+  cooldown Treidotharpb 471195 83
+
+bot Drivesarpc NightElf Female Druid Guardian 90
+  runes 1279599 1279604 1287555 1279610 1279614
+  talents CgGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmxsYmZMziZxMmZZZgZzwoJamZWmZmZmlxMAAAAAAMjNDYbbmBjZZAMBAAAshZGgFjhBsYBgZGAD
+  gear
+    head=,id=271528,bonus_id=13334/42/13847/13695/13692/13698/12854,enchant_id=8017,gem_id=240983
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240906/240906
+    shoulder=,id=272244,bonus_id=13662/12854,enchant_id=7973
+    back=,id=268253,bonus_id=6652/13662/13334/12854
+    chest=,id=271531,bonus_id=13334/14049/43/13690/13698/12854,enchant_id=7987
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240906
+    hands=,id=271529,bonus_id=6652/13691/13697/12846
+    waist=,id=244573,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    legs=,id=271527,bonus_id=13334/13693/6652/13698/12854,enchant_id=8159
+    feet=,id=268247,bonus_id=6652/13662/13334/12854,enchant_id=8019
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240906
+    finger2=,id=268252,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270165,bonus_id=6652/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Drivesarpc 241324 1
+  .bots give Drivesarpc 242275 2
+  .bots give Drivesarpc 243734 1
+  .bots give Drivesarpc 241308 5
+
+bot Treidotharpc Dwarf Female Paladin Holy 90
+  runes 1279599 1279604 1287555 1279613 1279614
+  skill 2906 100/100           # Midnight Alchemy: the player used an object of the dungeon with it
+  talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAgZBAmBAYwywwMzyMzsMYMsMzmZWMaixMmZGGzWGAGA2AbsZmBAAAmZWWWsMzwGbYwGDmhhZAMzAwMGjGA
+  gear
+    head=,id=271465,bonus_id=13334/6652/14049/13696/13692/13698/12854,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240983/240898
+    shoulder=,id=271463,bonus_id=12846/6652/13694/13697/1574,enchant_id=8031,crafted_stats=49/36 # stats-from-sheet (within 3)
+    back=,id=268253,bonus_id=6652/13662/13334/12854
+    chest=,id=268222,bonus_id=6652/13662/13334/12854,enchant_id=7987
+    shirt=,id=151116
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836/13696
+    hands=,id=271466,bonus_id=13691/13697/12854,crafted_stats=32/36 # stats-from-sheet (within 3)
+    waist=,id=268259,bonus_id=6652/13696/13662/13334/12854
+    legs=,id=271464,bonus_id=12846/13334/6652/13708/13693/13698/1574,enchant_id=7935,crafted_stats=49/36 # stats-from-sheet (within 3)
+    feet=,id=268245,bonus_id=6652/13662/13334/12854,enchant_id=7963
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=8025,gem_id=240916
+    finger2=,id=240949,bonus_id=12214/13667/12497/13751/14001/8792/13836,enchant_id=8025,gem_id=240916
+    trinket1=,id=270162,bonus_id=6652/13334/12846
+    trinket2=,id=281215,bonus_id=40/13334/12856
+    main_hand=,id=237843,bonus_id=12214/13667/13852/12497/13751/14001/13771/8960/8792/13836,enchant_id=8689
+    off_hand=,id=268196,bonus_id=6652/13334/12856
+  bags
+    bag1=,id=114821
+  .bots give Treidotharpc 241320 1
+  .bots give Treidotharpc 259085 5
+  .bots give Treidotharpc 242747 2
+  .bots give Treidotharpc 271887 5
+  keystone 586 21
+
+bot Neldrineirpc Human Male Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFz8AzMzAAAAMMNMGzMbmZmZGzMmZAAAAAMWmZgJMW2GYBMgZYCMD2AzMMMYWMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=12846/13334/6652/14049/13696/13692/13698/1574,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240906/240983
+    shoulder=,id=271454,bonus_id=6652/13335/13694/13697/12854,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13334/12854
+    chest=,id=271459,bonus_id=13334/42/13690/13698/12854,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=12854/13691/13697/1587
+    waist=,id=268259,bonus_id=6652/13696/13662/13334/12854
+    legs=,id=271455,bonus_id=13334/6652/13708/13693/13698/12854,enchant_id=8159
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240906
+    finger2=,id=273792,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240906
+    trinket1=,id=270173,bonus_id=6652/13334/12848
+    trinket2=,id=281215,bonus_id=6652/13334/12854
+    main_hand=,id=268213,bonus_id=6652/13334/12856,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Neldrineirpc 241326 1
+  .bots give Neldrineirpc 242275 2
+  .bots give Neldrineirpc 243734 1
+  .bots give Neldrineirpc 241288 5
+
+bot Moumearpc Orc Male Shaman Enhancement 90
+  runes 1279599 1279604 1287555 1279609 1279614
+  talents CcQAAAAAAAAAAAAAAAAAAAAAAMzMzgZmZmZmhZmZAAAAAAAAA2AsZGDbwCMDDNYBgZZGzYssYsxMz2YZmZmZwyYGAgZYMzwIwMDGMGA
+  gear
+    head=,id=271483,bonus_id=6652/13335/12854/13696/13692/13698/1587/13695,enchant_id=8017,gem_id=240906
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240983/240906
+    shoulder=,id=271481,bonus_id=13334/6652/13694/13697/13696/12854,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13334/12854
+    chest=,id=271486,bonus_id=13334/6652/13846/13690/13698/12854,enchant_id=7987,crafted_stats=49/36 # stats-from-sheet (within 3)
+    wrist=,id=244584,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240906
+    hands=,id=281238,bonus_id=6652/13662/13334/14049/12854
+    waist=,id=268216,bonus_id=6652/13696/13662/13335/12854/13695,gem_id=240906
+    legs=,id=271482,bonus_id=13334/6652/12854/13693/13698/1587,enchant_id=8159,crafted_stats=49/36 # stats-from-sheet (within 3)
+    feet=,id=268258,bonus_id=41/13662/13335/12854,enchant_id=7963
+    finger1=,id=272147,bonus_id=13668/12854,enchant_id=7967,gem_id=240906
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270175,bonus_id=40/13334/12856
+    main_hand=,id=268209,bonus_id=41/13334/12856,enchant_id=8689
+    off_hand=,id=237850,bonus_id=12214/13852/12497/13751/14001/13771/8960/8793/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Moumearpc 241324 1
+  .bots give Moumearpc 243191 1
+  .bots give Moumearpc 242747 2
+  .bots give Moumearpc 241288 5
+
+bot Gardarmarpc Dwarf Male Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279612 1279614
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmZbZMzMzMjBjZ2GAAAAGMGwYWMMwAzCL0iNMDYmBzYA
+  gear
+    head=,id=271510,bonus_id=13334/6652/13696/13847/13692/13698/12854/13695,enchant_id=7961,gem_id=240898,crafted_stats=32/36 # stats-from-sheet (within 5)
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240983/240898
+    shoulder=,id=244572,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=8031
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8793/13836
+    chest=,id=271513,bonus_id=13334/6652/14049/13690/13698/12854,enchant_id=7987,crafted_stats=32/49 # stats-from-sheet (within 5)
+    shirt=,id=2575
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8793/13836/13696,gem_id=240908
+    hands=,id=271511,bonus_id=6652/13440/13691/13697/12854,crafted_stats=36/32 # stats-from-sheet (within 5)
+    waist=,id=271507,bonus_id=6652/13335/12854/13696/1587
+    legs=,id=271509,bonus_id=6652/13440/13693/13698/12854,enchant_id=8159,crafted_stats=36/49 # stats-from-sheet (within 5)
+    feet=,id=244569,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=7993
+    finger1=,id=251194,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240898
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240898
+    trinket1=,id=270175,bonus_id=6652/13334/12856
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=271093,bonus_id=6652/13334/12856,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/13667/13852/12497/13751/14001/12693/8960/8793/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Gardarmarpc 241322 1
+  .bots give Gardarmarpc 259085 5
+  .bots give Gardarmarpc 242747 2
+  .bots give Gardarmarpc 243734 2
+  .bots give Gardarmarpc 241308 1
+  .bots give Gardarmarpc 241288 4
+
+party Drivesarpc,Treidotharpc,Neldrineirpc,Moumearpc,Gardarmarpc
+  instance 2825 mythic
+  keystone_route log-24953478
+  cleared 3207,3208
+  pulls_done 36
+  cooldown Drivesarpc 77761 63
+  cooldown Drivesarpc 22812 18
+  cooldown Treidotharpc 1291894 53
+  cooldown Drivesarpc 1236616 71
+  cooldown Drivesarpc 102558 28
+  cooldown Treidotharpc 31884 58
+  cooldown Treidotharpc 1295132 184
+  cooldown Drivesarpc 204066 18
+  cooldown Neldrineirpc 107574 5
+  cooldown Gardarmarpc 1236994 180
+  cooldown Neldrineirpc 167105 12
+  cooldown Neldrineirpc 1236994 254
+  cooldown Moumearpc 1236994 239
+  cooldown Moumearpc 33697 59
+  cooldown Moumearpc 1297761 30
+  cooldown Moumearpc 114051 61
+  cooldown Neldrineirpc 446035 3
+  cooldown Treidotharpc 115750 44
+  cooldown Treidotharpc 31821 50
+  cooldown Moumearpc 108271 42
+  cooldown Treidotharpc 642 37
+  cooldown Treidotharpc 391054 41
+  cooldown Treidotharpc 471195 83
+
+bot Drivesarpd NightElf Female Druid Guardian 90
+  runes 1279599 1279604 1287555 1279610 1279614
+  talents CgGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmxsYmZMziZxMmZZZgZzwoJamZWmZmZmlxMAAAAAAMjNDYbbmBjZZAMBAAAshZGgFjhBsYBgZGAD
+  gear
+    head=,id=271528,bonus_id=13334/42/13847/13695/13692/13698/12854,enchant_id=8017,gem_id=240983
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240906/240906
+    shoulder=,id=272244,bonus_id=13662/12854,enchant_id=7973
+    back=,id=268253,bonus_id=6652/13662/13334/12854
+    chest=,id=271531,bonus_id=13334/14049/43/13690/13698/12854,enchant_id=7987
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240906
+    hands=,id=271529,bonus_id=6652/13691/13697/12846
+    waist=,id=244573,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    legs=,id=271527,bonus_id=13334/13693/6652/13698/12854,enchant_id=8159
+    feet=,id=268247,bonus_id=6652/13662/13334/12854,enchant_id=8019
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240906
+    finger2=,id=268252,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270165,bonus_id=6652/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Drivesarpd 241324 1
+  .bots give Drivesarpd 242275 2
+  .bots give Drivesarpd 243734 1
+  .bots give Drivesarpd 241308 5
+
+bot Treidotharpd Dwarf Female Paladin Holy 90
+  runes 1279599 1279604 1287555 1279613 1279614
+  skill 2906 100/100           # Midnight Alchemy: the player used an object of the dungeon with it
+  talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAgZBAmBAYwywwMzyMzsMYMsMzmZWMaixMmZGGzWGAGA2AbsZmBAAAmZWWWsMzwGbYwGDmhhZAMzAwMGjGA
+  gear
+    head=,id=271465,bonus_id=13334/6652/14049/13696/13692/13698/12854,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240983/240898
+    shoulder=,id=271463,bonus_id=12846/6652/13694/13697/1574,enchant_id=8031,crafted_stats=49/36 # stats-from-sheet (within 3)
+    back=,id=268253,bonus_id=6652/13662/13334/12854
+    chest=,id=268222,bonus_id=6652/13662/13334/12854,enchant_id=7987
+    shirt=,id=151116
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836/13696
+    hands=,id=271466,bonus_id=13691/13697/12854,crafted_stats=32/36 # stats-from-sheet (within 3)
+    waist=,id=268259,bonus_id=6652/13696/13662/13334/12854
+    legs=,id=271464,bonus_id=12846/13334/6652/13708/13693/13698/1574,enchant_id=7935,crafted_stats=49/36 # stats-from-sheet (within 3)
+    feet=,id=268245,bonus_id=6652/13662/13334/12854,enchant_id=7963
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=8025,gem_id=240916
+    finger2=,id=240949,bonus_id=12214/13667/12497/13751/14001/8792/13836,enchant_id=8025,gem_id=240916
+    trinket1=,id=270162,bonus_id=6652/13334/12846
+    trinket2=,id=281215,bonus_id=40/13334/12856
+    main_hand=,id=237843,bonus_id=12214/13667/13852/12497/13751/14001/13771/8960/8792/13836,enchant_id=8689
+    off_hand=,id=268196,bonus_id=6652/13334/12856
+  bags
+    bag1=,id=114821
+  .bots give Treidotharpd 241320 1
+  .bots give Treidotharpd 259085 5
+  .bots give Treidotharpd 242747 2
+  .bots give Treidotharpd 271887 5
+  keystone 586 21
+
+bot Neldrineirpd Human Male Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFz8AzMzAAAAMMNMGzMbmZmZGzMmZAAAAAMWmZgJMW2GYBMgZYCMD2AzMMMYWMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=12846/13334/6652/14049/13696/13692/13698/1574,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240906/240983
+    shoulder=,id=271454,bonus_id=6652/13335/13694/13697/12854,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13334/12854
+    chest=,id=271459,bonus_id=13334/42/13690/13698/12854,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=12854/13691/13697/1587
+    waist=,id=268259,bonus_id=6652/13696/13662/13334/12854
+    legs=,id=271455,bonus_id=13334/6652/13708/13693/13698/12854,enchant_id=8159
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240906
+    finger2=,id=273792,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240906
+    trinket1=,id=270173,bonus_id=6652/13334/12848
+    trinket2=,id=281215,bonus_id=6652/13334/12854
+    main_hand=,id=268213,bonus_id=6652/13334/12856,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Neldrineirpd 241326 1
+  .bots give Neldrineirpd 242275 2
+  .bots give Neldrineirpd 243734 1
+  .bots give Neldrineirpd 241288 5
+
+bot Moumearpd Orc Male Shaman Enhancement 90
+  runes 1279599 1279604 1287555 1279609 1279614
+  talents CcQAAAAAAAAAAAAAAAAAAAAAAMzMzgZmZmZmhZmZAAAAAAAAA2AsZGDbwCMDDNYBgZZGzYssYsxMz2YZmZmZwyYGAgZYMzwIwMDGMGA
+  gear
+    head=,id=271483,bonus_id=6652/13335/12854/13696/13692/13698/1587/13695,enchant_id=8017,gem_id=240906
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240983/240906
+    shoulder=,id=271481,bonus_id=13334/6652/13694/13697/13696/12854,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13334/12854
+    chest=,id=271486,bonus_id=13334/6652/13846/13690/13698/12854,enchant_id=7987,crafted_stats=49/36 # stats-from-sheet (within 3)
+    wrist=,id=244584,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240906
+    hands=,id=281238,bonus_id=6652/13662/13334/14049/12854
+    waist=,id=268216,bonus_id=6652/13696/13662/13335/12854/13695,gem_id=240906
+    legs=,id=271482,bonus_id=13334/6652/12854/13693/13698/1587,enchant_id=8159,crafted_stats=49/36 # stats-from-sheet (within 3)
+    feet=,id=268258,bonus_id=41/13662/13335/12854,enchant_id=7963
+    finger1=,id=272147,bonus_id=13668/12854,enchant_id=7967,gem_id=240906
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270175,bonus_id=40/13334/12856
+    main_hand=,id=268209,bonus_id=41/13334/12856,enchant_id=8689
+    off_hand=,id=237850,bonus_id=12214/13852/12497/13751/14001/13771/8960/8793/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Moumearpd 241324 1
+  .bots give Moumearpd 243191 1
+  .bots give Moumearpd 242747 2
+  .bots give Moumearpd 241288 5
+
+bot Gardarmarpd Dwarf Male Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279612 1279614
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmZbZMzMzMjBjZ2GAAAAGMGwYWMMwAzCL0iNMDYmBzYA
+  gear
+    head=,id=271510,bonus_id=13334/6652/13696/13847/13692/13698/12854/13695,enchant_id=7961,gem_id=240898,crafted_stats=32/36 # stats-from-sheet (within 5)
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240983/240898
+    shoulder=,id=244572,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=8031
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8793/13836
+    chest=,id=271513,bonus_id=13334/6652/14049/13690/13698/12854,enchant_id=7987,crafted_stats=32/49 # stats-from-sheet (within 5)
+    shirt=,id=2575
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8793/13836/13696,gem_id=240908
+    hands=,id=271511,bonus_id=6652/13440/13691/13697/12854,crafted_stats=36/32 # stats-from-sheet (within 5)
+    waist=,id=271507,bonus_id=6652/13335/12854/13696/1587
+    legs=,id=271509,bonus_id=6652/13440/13693/13698/12854,enchant_id=8159,crafted_stats=36/49 # stats-from-sheet (within 5)
+    feet=,id=244569,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=7993
+    finger1=,id=251194,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240898
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240898
+    trinket1=,id=270175,bonus_id=6652/13334/12856
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=271093,bonus_id=6652/13334/12856,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/13667/13852/12497/13751/14001/12693/8960/8793/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Gardarmarpd 241322 1
+  .bots give Gardarmarpd 259085 5
+  .bots give Gardarmarpd 242747 2
+  .bots give Gardarmarpd 243734 2
+  .bots give Gardarmarpd 241308 1
+  .bots give Gardarmarpd 241288 4
+
+party Drivesarpd,Treidotharpd,Neldrineirpd,Moumearpd,Gardarmarpd
+  instance 2825 mythic
+  keystone_route log-24953478
+  cleared 3207,3208
+  pulls_done 36
+  cooldown Drivesarpd 77761 63
+  cooldown Drivesarpd 22812 18
+  cooldown Treidotharpd 1291894 53
+  cooldown Drivesarpd 1236616 71
+  cooldown Drivesarpd 102558 28
+  cooldown Treidotharpd 31884 58
+  cooldown Treidotharpd 1295132 184
+  cooldown Drivesarpd 204066 18
+  cooldown Neldrineirpd 107574 5
+  cooldown Gardarmarpd 1236994 180
+  cooldown Neldrineirpd 167105 12
+  cooldown Neldrineirpd 1236994 254
+  cooldown Moumearpd 1236994 239
+  cooldown Moumearpd 33697 59
+  cooldown Moumearpd 1297761 30
+  cooldown Moumearpd 114051 61
+  cooldown Neldrineirpd 446035 3
+  cooldown Treidotharpd 115750 44
+  cooldown Treidotharpd 31821 50
+  cooldown Moumearpd 108271 42
+  cooldown Treidotharpd 642 37
+  cooldown Treidotharpd 391054 41
+  cooldown Treidotharpd 471195 83
+
+bot Drivesarpe NightElf Female Druid Guardian 90
+  runes 1279599 1279604 1287555 1279610 1279614
+  talents CgGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmxsYmZMziZxMmZZZgZzwoJamZWmZmZmlxMAAAAAAMjNDYbbmBjZZAMBAAAshZGgFjhBsYBgZGAD
+  gear
+    head=,id=271528,bonus_id=13334/42/13847/13695/13692/13698/12854,enchant_id=8017,gem_id=240983
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240906/240906
+    shoulder=,id=272244,bonus_id=13662/12854,enchant_id=7973
+    back=,id=268253,bonus_id=6652/13662/13334/12854
+    chest=,id=271531,bonus_id=13334/14049/43/13690/13698/12854,enchant_id=7987
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240906
+    hands=,id=271529,bonus_id=6652/13691/13697/12846
+    waist=,id=244573,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    legs=,id=271527,bonus_id=13334/13693/6652/13698/12854,enchant_id=8159
+    feet=,id=268247,bonus_id=6652/13662/13334/12854,enchant_id=8019
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240906
+    finger2=,id=268252,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270165,bonus_id=6652/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Drivesarpe 241324 1
+  .bots give Drivesarpe 242275 2
+  .bots give Drivesarpe 243734 1
+  .bots give Drivesarpe 241308 5
+
+bot Treidotharpe Dwarf Female Paladin Holy 90
+  runes 1279599 1279604 1287555 1279613 1279614
+  skill 2906 100/100           # Midnight Alchemy: the player used an object of the dungeon with it
+  talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAgZBAmBAYwywwMzyMzsMYMsMzmZWMaixMmZGGzWGAGA2AbsZmBAAAmZWWWsMzwGbYwGDmhhZAMzAwMGjGA
+  gear
+    head=,id=271465,bonus_id=13334/6652/14049/13696/13692/13698/12854,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240983/240898
+    shoulder=,id=271463,bonus_id=12846/6652/13694/13697/1574,enchant_id=8031,crafted_stats=49/36 # stats-from-sheet (within 3)
+    back=,id=268253,bonus_id=6652/13662/13334/12854
+    chest=,id=268222,bonus_id=6652/13662/13334/12854,enchant_id=7987
+    shirt=,id=151116
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836/13696
+    hands=,id=271466,bonus_id=13691/13697/12854,crafted_stats=32/36 # stats-from-sheet (within 3)
+    waist=,id=268259,bonus_id=6652/13696/13662/13334/12854
+    legs=,id=271464,bonus_id=12846/13334/6652/13708/13693/13698/1574,enchant_id=7935,crafted_stats=49/36 # stats-from-sheet (within 3)
+    feet=,id=268245,bonus_id=6652/13662/13334/12854,enchant_id=7963
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=8025,gem_id=240916
+    finger2=,id=240949,bonus_id=12214/13667/12497/13751/14001/8792/13836,enchant_id=8025,gem_id=240916
+    trinket1=,id=270162,bonus_id=6652/13334/12846
+    trinket2=,id=281215,bonus_id=40/13334/12856
+    main_hand=,id=237843,bonus_id=12214/13667/13852/12497/13751/14001/13771/8960/8792/13836,enchant_id=8689
+    off_hand=,id=268196,bonus_id=6652/13334/12856
+  bags
+    bag1=,id=114821
+  .bots give Treidotharpe 241320 1
+  .bots give Treidotharpe 259085 5
+  .bots give Treidotharpe 242747 2
+  .bots give Treidotharpe 271887 5
+  keystone 586 21
+
+bot Neldrineirpe Human Male Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFz8AzMzAAAAMMNMGzMbmZmZGzMmZAAAAAMWmZgJMW2GYBMgZYCMD2AzMMMYWMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=12846/13334/6652/14049/13696/13692/13698/1574,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240906/240983
+    shoulder=,id=271454,bonus_id=6652/13335/13694/13697/12854,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13334/12854
+    chest=,id=271459,bonus_id=13334/42/13690/13698/12854,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=12854/13691/13697/1587
+    waist=,id=268259,bonus_id=6652/13696/13662/13334/12854
+    legs=,id=271455,bonus_id=13334/6652/13708/13693/13698/12854,enchant_id=8159
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240906
+    finger2=,id=273792,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240906
+    trinket1=,id=270173,bonus_id=6652/13334/12848
+    trinket2=,id=281215,bonus_id=6652/13334/12854
+    main_hand=,id=268213,bonus_id=6652/13334/12856,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Neldrineirpe 241326 1
+  .bots give Neldrineirpe 242275 2
+  .bots give Neldrineirpe 243734 1
+  .bots give Neldrineirpe 241288 5
+
+bot Moumearpe Orc Male Shaman Enhancement 90
+  runes 1279599 1279604 1287555 1279609 1279614
+  talents CcQAAAAAAAAAAAAAAAAAAAAAAMzMzgZmZmZmhZmZAAAAAAAAA2AsZGDbwCMDDNYBgZZGzYssYsxMz2YZmZmZwyYGAgZYMzwIwMDGMGA
+  gear
+    head=,id=271483,bonus_id=6652/13335/12854/13696/13692/13698/1587/13695,enchant_id=8017,gem_id=240906
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240983/240906
+    shoulder=,id=271481,bonus_id=13334/6652/13694/13697/13696/12854,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13334/12854
+    chest=,id=271486,bonus_id=13334/6652/13846/13690/13698/12854,enchant_id=7987,crafted_stats=49/36 # stats-from-sheet (within 3)
+    wrist=,id=244584,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240906
+    hands=,id=281238,bonus_id=6652/13662/13334/14049/12854
+    waist=,id=268216,bonus_id=6652/13696/13662/13335/12854/13695,gem_id=240906
+    legs=,id=271482,bonus_id=13334/6652/12854/13693/13698/1587,enchant_id=8159,crafted_stats=49/36 # stats-from-sheet (within 3)
+    feet=,id=268258,bonus_id=41/13662/13335/12854,enchant_id=7963
+    finger1=,id=272147,bonus_id=13668/12854,enchant_id=7967,gem_id=240906
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270175,bonus_id=40/13334/12856
+    main_hand=,id=268209,bonus_id=41/13334/12856,enchant_id=8689
+    off_hand=,id=237850,bonus_id=12214/13852/12497/13751/14001/13771/8960/8793/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Moumearpe 241324 1
+  .bots give Moumearpe 243191 1
+  .bots give Moumearpe 242747 2
+  .bots give Moumearpe 241288 5
+
+bot Gardarmarpe Dwarf Male Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279612 1279614
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmZbZMzMzMjBjZ2GAAAAGMGwYWMMwAzCL0iNMDYmBzYA
+  gear
+    head=,id=271510,bonus_id=13334/6652/13696/13847/13692/13698/12854/13695,enchant_id=7961,gem_id=240898,crafted_stats=32/36 # stats-from-sheet (within 5)
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240983/240898
+    shoulder=,id=244572,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=8031
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8793/13836
+    chest=,id=271513,bonus_id=13334/6652/14049/13690/13698/12854,enchant_id=7987,crafted_stats=32/49 # stats-from-sheet (within 5)
+    shirt=,id=2575
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8793/13836/13696,gem_id=240908
+    hands=,id=271511,bonus_id=6652/13440/13691/13697/12854,crafted_stats=36/32 # stats-from-sheet (within 5)
+    waist=,id=271507,bonus_id=6652/13335/12854/13696/1587
+    legs=,id=271509,bonus_id=6652/13440/13693/13698/12854,enchant_id=8159,crafted_stats=36/49 # stats-from-sheet (within 5)
+    feet=,id=244569,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=7993
+    finger1=,id=251194,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240898
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240898
+    trinket1=,id=270175,bonus_id=6652/13334/12856
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=271093,bonus_id=6652/13334/12856,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/13667/13852/12497/13751/14001/12693/8960/8793/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Gardarmarpe 241322 1
+  .bots give Gardarmarpe 259085 5
+  .bots give Gardarmarpe 242747 2
+  .bots give Gardarmarpe 243734 2
+  .bots give Gardarmarpe 241308 1
+  .bots give Gardarmarpe 241288 4
+
+party Drivesarpe,Treidotharpe,Neldrineirpe,Moumearpe,Gardarmarpe
+  instance 2825 mythic
+  keystone_route log-24953478
+  cleared 3207,3208
+  pulls_done 36
+  cooldown Drivesarpe 77761 63
+  cooldown Drivesarpe 22812 18
+  cooldown Treidotharpe 1291894 53
+  cooldown Drivesarpe 1236616 71
+  cooldown Drivesarpe 102558 28
+  cooldown Treidotharpe 31884 58
+  cooldown Treidotharpe 1295132 184
+  cooldown Drivesarpe 204066 18
+  cooldown Neldrineirpe 107574 5
+  cooldown Gardarmarpe 1236994 180
+  cooldown Neldrineirpe 167105 12
+  cooldown Neldrineirpe 1236994 254
+  cooldown Moumearpe 1236994 239
+  cooldown Moumearpe 33697 59
+  cooldown Moumearpe 1297761 30
+  cooldown Moumearpe 114051 61
+  cooldown Neldrineirpe 446035 3
+  cooldown Treidotharpe 115750 44
+  cooldown Treidotharpe 31821 50
+  cooldown Moumearpe 108271 42
+  cooldown Treidotharpe 642 37
+  cooldown Treidotharpe 391054 41
+  cooldown Treidotharpe 471195 83
+
+bot Drivesarpf NightElf Female Druid Guardian 90
+  runes 1279599 1279604 1287555 1279610 1279614
+  talents CgGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmxsYmZMziZxMmZZZgZzwoJamZWmZmZmlxMAAAAAAMjNDYbbmBjZZAMBAAAshZGgFjhBsYBgZGAD
+  gear
+    head=,id=271528,bonus_id=13334/42/13847/13695/13692/13698/12854,enchant_id=8017,gem_id=240983
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240906/240906
+    shoulder=,id=272244,bonus_id=13662/12854,enchant_id=7973
+    back=,id=268253,bonus_id=6652/13662/13334/12854
+    chest=,id=271531,bonus_id=13334/14049/43/13690/13698/12854,enchant_id=7987
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240906
+    hands=,id=271529,bonus_id=6652/13691/13697/12846
+    waist=,id=244573,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    legs=,id=271527,bonus_id=13334/13693/6652/13698/12854,enchant_id=8159
+    feet=,id=268247,bonus_id=6652/13662/13334/12854,enchant_id=8019
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240906
+    finger2=,id=268252,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270165,bonus_id=6652/13334/12856
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Drivesarpf 241324 1
+  .bots give Drivesarpf 242275 2
+  .bots give Drivesarpf 243734 1
+  .bots give Drivesarpf 241308 5
+
+bot Treidotharpf Dwarf Female Paladin Holy 90
+  runes 1279599 1279604 1287555 1279613 1279614
+  skill 2906 100/100           # Midnight Alchemy: the player used an object of the dungeon with it
+  talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAgZBAmBAYwywwMzyMzsMYMsMzmZWMaixMmZGGzWGAGA2AbsZmBAAAmZWWWsMzwGbYwGDmhhZAMzAwMGjGA
+  gear
+    head=,id=271465,bonus_id=13334/6652/14049/13696/13692/13698/12854,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240983/240898
+    shoulder=,id=271463,bonus_id=12846/6652/13694/13697/1574,enchant_id=8031,crafted_stats=49/36 # stats-from-sheet (within 3)
+    back=,id=268253,bonus_id=6652/13662/13334/12854
+    chest=,id=268222,bonus_id=6652/13662/13334/12854,enchant_id=7987
+    shirt=,id=151116
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836/13696
+    hands=,id=271466,bonus_id=13691/13697/12854,crafted_stats=32/36 # stats-from-sheet (within 3)
+    waist=,id=268259,bonus_id=6652/13696/13662/13334/12854
+    legs=,id=271464,bonus_id=12846/13334/6652/13708/13693/13698/1574,enchant_id=7935,crafted_stats=49/36 # stats-from-sheet (within 3)
+    feet=,id=268245,bonus_id=6652/13662/13334/12854,enchant_id=7963
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=8025,gem_id=240916
+    finger2=,id=240949,bonus_id=12214/13667/12497/13751/14001/8792/13836,enchant_id=8025,gem_id=240916
+    trinket1=,id=270162,bonus_id=6652/13334/12846
+    trinket2=,id=281215,bonus_id=40/13334/12856
+    main_hand=,id=237843,bonus_id=12214/13667/13852/12497/13751/14001/13771/8960/8792/13836,enchant_id=8689
+    off_hand=,id=268196,bonus_id=6652/13334/12856
+  bags
+    bag1=,id=114821
+  .bots give Treidotharpf 241320 1
+  .bots give Treidotharpf 259085 5
+  .bots give Treidotharpf 242747 2
+  .bots give Treidotharpf 271887 5
+  keystone 586 21
+
+bot Neldrineirpf Human Male Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFz8AzMzAAAAMMNMGzMbmZmZGzMmZAAAAAMWmZgJMW2GYBMgZYCMD2AzMMMYWMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=12846/13334/6652/14049/13696/13692/13698/1574,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240906/240983
+    shoulder=,id=271454,bonus_id=6652/13335/13694/13697/12854,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13334/12854
+    chest=,id=271459,bonus_id=13334/42/13690/13698/12854,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=12854/13691/13697/1587
+    waist=,id=268259,bonus_id=6652/13696/13662/13334/12854
+    legs=,id=271455,bonus_id=13334/6652/13708/13693/13698/12854,enchant_id=8159
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240906
+    finger2=,id=273792,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240906
+    trinket1=,id=270173,bonus_id=6652/13334/12848
+    trinket2=,id=281215,bonus_id=6652/13334/12854
+    main_hand=,id=268213,bonus_id=6652/13334/12856,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Neldrineirpf 241326 1
+  .bots give Neldrineirpf 242275 2
+  .bots give Neldrineirpf 243734 1
+  .bots give Neldrineirpf 241288 5
+
+bot Moumearpf Orc Male Shaman Enhancement 90
+  runes 1279599 1279604 1287555 1279609 1279614
+  talents CcQAAAAAAAAAAAAAAAAAAAAAAMzMzgZmZmZmhZmZAAAAAAAAA2AsZGDbwCMDDNYBgZZGzYssYsxMz2YZmZmZwyYGAgZYMzwIwMDGMGA
+  gear
+    head=,id=271483,bonus_id=6652/13335/12854/13696/13692/13698/1587/13695,enchant_id=8017,gem_id=240906
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240983/240906
+    shoulder=,id=271481,bonus_id=13334/6652/13694/13697/13696/12854,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13334/12854
+    chest=,id=271486,bonus_id=13334/6652/13846/13690/13698/12854,enchant_id=7987,crafted_stats=49/36 # stats-from-sheet (within 3)
+    wrist=,id=244584,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240906
+    hands=,id=281238,bonus_id=6652/13662/13334/14049/12854
+    waist=,id=268216,bonus_id=6652/13696/13662/13335/12854/13695,gem_id=240906
+    legs=,id=271482,bonus_id=13334/6652/12854/13693/13698/1587,enchant_id=8159,crafted_stats=49/36 # stats-from-sheet (within 3)
+    feet=,id=268258,bonus_id=41/13662/13335/12854,enchant_id=7963
+    finger1=,id=272147,bonus_id=13668/12854,enchant_id=7967,gem_id=240906
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270175,bonus_id=40/13334/12856
+    main_hand=,id=268209,bonus_id=41/13334/12856,enchant_id=8689
+    off_hand=,id=237850,bonus_id=12214/13852/12497/13751/14001/13771/8960/8793/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Moumearpf 241324 1
+  .bots give Moumearpf 243191 1
+  .bots give Moumearpf 242747 2
+  .bots give Moumearpf 241288 5
+
+bot Gardarmarpf Dwarf Male Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279612 1279614
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmZbZMzMzMjBjZ2GAAAAGMGwYWMMwAzCL0iNMDYmBzYA
+  gear
+    head=,id=271510,bonus_id=13334/6652/13696/13847/13692/13698/12854/13695,enchant_id=7961,gem_id=240898,crafted_stats=32/36 # stats-from-sheet (within 5)
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240983/240898
+    shoulder=,id=244572,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=8031
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8793/13836
+    chest=,id=271513,bonus_id=13334/6652/14049/13690/13698/12854,enchant_id=7987,crafted_stats=32/49 # stats-from-sheet (within 5)
+    shirt=,id=2575
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8793/13836/13696,gem_id=240908
+    hands=,id=271511,bonus_id=6652/13440/13691/13697/12854,crafted_stats=36/32 # stats-from-sheet (within 5)
+    waist=,id=271507,bonus_id=6652/13335/12854/13696/1587
+    legs=,id=271509,bonus_id=6652/13440/13693/13698/12854,enchant_id=8159,crafted_stats=36/49 # stats-from-sheet (within 5)
+    feet=,id=244569,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=7993
+    finger1=,id=251194,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240898
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240898
+    trinket1=,id=270175,bonus_id=6652/13334/12856
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=271093,bonus_id=6652/13334/12856,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/13667/13852/12497/13751/14001/12693/8960/8793/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Gardarmarpf 241322 1
+  .bots give Gardarmarpf 259085 5
+  .bots give Gardarmarpf 242747 2
+  .bots give Gardarmarpf 243734 2
+  .bots give Gardarmarpf 241308 1
+  .bots give Gardarmarpf 241288 4
+
+party Drivesarpf,Treidotharpf,Neldrineirpf,Moumearpf,Gardarmarpf
+  instance 2825 mythic
+  keystone_route log-24953478
+  cleared 3207,3208
+  pulls_done 36
+  cooldown Drivesarpf 77761 63
+  cooldown Drivesarpf 22812 18
+  cooldown Treidotharpf 1291894 53
+  cooldown Drivesarpf 1236616 71
+  cooldown Drivesarpf 102558 28
+  cooldown Treidotharpf 31884 58
+  cooldown Treidotharpf 1295132 184
+  cooldown Drivesarpf 204066 18
+  cooldown Neldrineirpf 107574 5
+  cooldown Gardarmarpf 1236994 180
+  cooldown Neldrineirpf 167105 12
+  cooldown Neldrineirpf 1236994 254
+  cooldown Moumearpf 1236994 239
+  cooldown Moumearpf 33697 59
+  cooldown Moumearpf 1297761 30
+  cooldown Moumearpf 114051 61
+  cooldown Neldrineirpf 446035 3
+  cooldown Treidotharpf 115750 44
+  cooldown Treidotharpf 31821 50
+  cooldown Moumearpf 108271 42
+  cooldown Treidotharpf 642 37
+  cooldown Treidotharpf 391054 41
+  cooldown Treidotharpf 471195 83
+
+bot Dekeivlirpg NightElf Male Druid Guardian 90
+  runes 1279599 1279605 1287555 1279610 1279614
+  talents CgGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmxsYmZMziZxMmZZZgZzwoJamZWmZmZmlxMGAAAAAgZsZAbbzMYMLDgJAAAgNMzDAsYMMgFLAMzAYA
+  gear
+    head=,id=271528,bonus_id=13334/40/13696/13847/13692/13698/12854,enchant_id=7961,crafted_stats=36/49 # stats-from-sheet (within 2)
+    neck=,id=268265,bonus_id=42/13668/13334/13987/12846,gem_id=240983/240862
+    shoulder=,id=271526,bonus_id=13334/13694/6652/13697/12846,enchant_id=8030,crafted_stats=36/32 # stats-from-sheet (within 2)
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836
+    chest=,id=271531,bonus_id=13334/12854/14049/43/13690/13698/1587,enchant_id=7987
+    wrist=,id=244576,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836/13696
+    hands=,id=271529,bonus_id=6652/13440/13691/13697/12846,enchant_id=8727,crafted_stats=36/49 # stats-from-sheet (within 2)
+    waist=,id=251189,bonus_id=13440/41/13695/13662/12699/12854,gem_id=240893
+    legs=,id=271527,bonus_id=13693/13440/6652/13698/12854,enchant_id=8159,crafted_stats=32/36 # stats-from-sheet (within 2)
+    feet=,id=268247,bonus_id=6652/13662/13334/12854,enchant_id=7993
+    finger1=,id=268266,bonus_id=6652/13668/13334/12854,enchant_id=8025,gem_id=240894
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=8025,gem_id=240894
+    trinket1=,id=270175,bonus_id=6652/13334/12854
+    trinket2=,id=270165,bonus_id=40/13334/12854
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8039
+  bags
+    bag1=,id=114821
+  .bots give Dekeivlirpg 241324 1
+  .bots give Dekeivlirpg 242275 2
+  .bots give Dekeivlirpg 243733 1
+  .bots give Dekeivlirpg 241308 5
+
+bot Naevlonrpg NightElf Female Priest Holy 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CEQAAAAAAAAAAAAAAAAAAAAAAADAAAAAAYzMzYWGzMmZMMDsMzMzAAAAYYWmhZmZGmxMDgZKAmZBDhxsMAjBWMmZBgZMzYMYGgZmZgB
+  gear
+    head=,id=271874,bonus_id=6652/13696/13662/13334/13846/12854,enchant_id=7961
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240983/240910
+    shoulder=,id=271553,bonus_id=12854/13335/13694/6652/13697,enchant_id=8031,crafted_stats=49/36 # stats-from-sheet (within 4; off the sheet: flask of item level 278)
+    back=,id=193763,bonus_id=13440/6652/13662/12699/12846
+    chest=,id=271558,bonus_id=13690/13440/6652/13698/12854,enchant_id=7987
+    shirt=,id=268274
+    wrist=,id=239648,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836/13696
+    hands=,id=271556,bonus_id=12846/6652/13440/13691/13697/1574,enchant_id=8728,crafted_stats=32/49 # stats-from-sheet (within 4; off the sheet: flask of item level 278)
+    waist=,id=239649,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836/13696
+    legs=,id=271554,bonus_id=12846/6652/13440/13693/13698/1574,enchant_id=7937,crafted_stats=32/49 # stats-from-sheet (within 4; off the sheet: flask of item level 278)
+    feet=,id=268218,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=159459,bonus_id=13440/40/13668/12699/12846,enchant_id=7967,gem_id=240890
+    finger2=,id=251148,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240910
+    trinket1=,id=270162,bonus_id=6652/13334/12854
+    trinket2=,id=270164,bonus_id=6652/13334/13696/12854
+    main_hand=,id=271092,bonus_id=6652/13334/12856,enchant_id=8039
+    off_hand=,id=273779,bonus_id=13440/6652/12699/12846
+  bags
+    bag1=,id=114821
+  .bots give Naevlonrpg 241326 1
+  .bots give Naevlonrpg 242275 2
+  .bots give Naevlonrpg 243734 1
+  .bots give Naevlonrpg 271887 3
+  keystone 586 21
+
+bot Zelgeikrpg Orc Male Warrior Arms 90
+  runes 1279599 1279604 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphxwMLLzMzMjZGzMAAAAAGLzMwEGLbDsAGwMMBmBbgZGGGMLzsNAzMAYGGA
+  gear
+    head=,id=271456,bonus_id=12846/6652/13440/13695/13692/13698/1574,gem_id=240892,crafted_stats=49/32 # stats-from-sheet (within 2)
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12846,gem_id=240983/240892
+    shoulder=,id=237835,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13334/12854
+    chest=,id=271459,bonus_id=13334/6652/12854/13690/13698/1587,enchant_id=7987,crafted_stats=36/32 # stats-from-sheet (within 2)
+    shirt=,id=167195
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=13691/13697/12846,crafted_stats=32/49 # stats-from-sheet (within 2)
+    waist=,id=237830,bonus_id=12214/13667/12497/13751/14001/8790/13836/13696
+    legs=,id=271455,bonus_id=13334/6652/13708/12854/13693/13698/1587,enchant_id=8163,crafted_stats=32/36 # stats-from-sheet (within 2)
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=251136,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240892
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240892
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270173,bonus_id=6652/13334/12856
+    main_hand=,id=268213,bonus_id=6652/13334/12856,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Zelgeikrpg 241324 1
+  .bots give Zelgeikrpg 242275 2
+  .bots give Zelgeikrpg 243734 1
+  .bots give Zelgeikrpg 241288 3
+
+bot Flarideisrpg Dwarf Male Mage Arcane 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents C4DAAAAAAAAAAAAAAAAAAAAAAYGmZZmxsgZGamZGAAAGAwMz0sssMDAgNAA2gZmhNLzYmlZMmZmZGWYmZmZGAgBAAYAmZgxAghZmB
+  gear
+    head=,id=271564,bonus_id=13334/6652/13846/12854/13696/13692/13698/1587,enchant_id=8017,crafted_stats=49/32 # stats-from-sheet (within 14)
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240910/240914
+    shoulder=,id=239650,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=8031
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8795/13836
+    chest=,id=271567,bonus_id=6652/13440/13690/13698/12854,enchant_id=7987,crafted_stats=36/49 # stats-from-sheet (within 14)
+    wrist=,id=239648,bonus_id=12214/13667/12497/13751/14001/8792/13836/13696
+    hands=,id=271565,bonus_id=12846/6652/13691/13697/1574,crafted_stats=36/32 # stats-from-sheet (within 14)
+    waist=,id=268232,bonus_id=6652/13696/13662/13334/12854
+    legs=,id=271563,bonus_id=6652/13440/13693/13698/12846,enchant_id=7937,crafted_stats=49/32 # stats-from-sheet (within 14)
+    feet=,id=268218,bonus_id=6652/13662/13335/12854,enchant_id=8019
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8792/13836,enchant_id=7967,gem_id=240967
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=250215,bonus_id=13440/6652/12699/12854
+    trinket2=,id=270164,bonus_id=6652/13334/12854/13696
+    main_hand=,id=271092,bonus_id=6652/13334/12856,enchant_id=8689
+    off_hand=,id=268263,bonus_id=6652/13334/13696/12854
+  bags
+    bag1=,id=114821
+  .bots give Flarideisrpg 241324 1
+  .bots give Flarideisrpg 259085 5
+  .bots give Flarideisrpg 242275 2
+  .bots give Flarideisrpg 243734 1
+  .bots give Flarideisrpg 241308 5
+
+bot Drabithrpg VoidElf Female Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmxyMzMzMzYwYmtBAAAgBjBMmFDDMwswCtYDzAmZwMGA
+  gear
+    head=,id=271510,bonus_id=13334/6652/13696/13847/13692/13698/12854/13695,enchant_id=7961,gem_id=240898,crafted_stats=36/49 # stats-from-sheet (within 17)
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240967/240900
+    shoulder=,id=271508,bonus_id=13334/13694/6652/13697/12846,enchant_id=8001,crafted_stats=36/40 # stats-from-sheet (within 17)
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8790/13836
+    chest=,id=271513,bonus_id=13334/6652/12854/14049/13690/13698/1587,enchant_id=7987
+    shirt=,id=151116
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240906
+    hands=,id=271511,bonus_id=13335/43/13691/13697/12854,enchant_id=8727
+    waist=,id=268256,bonus_id=6652/13695/13662/13334/12846,gem_id=240892
+    legs=,id=244574,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=8159
+    feet=,id=244569,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7993
+    finger1=,id=277897,bonus_id=6652/13668/12846,enchant_id=7967,gem_id=240918
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=270175,bonus_id=6652/13334/13696/12856
+    trinket2=,id=270173,bonus_id=6652/13335/13848
+    main_hand=,id=271093,bonus_id=6652/13334/12856,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/12497/13751/14001/13771/8960/8790/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Drabithrpg 241322 1
+  .bots give Drabithrpg 259085 5
+  .bots give Drabithrpg 242275 2
+  .bots give Drabithrpg 243734 2
+  .bots give Drabithrpg 241308 5
+
+party Dekeivlirpg,Naevlonrpg,Zelgeikrpg,Flarideisrpg,Drabithrpg
+  instance 2825 mythic
+  keystone_route log-23320902
+  cleared 3207,3208
+  pulls_done 38
+  cooldown Dekeivlirpg 204066 9
+  cooldown Dekeivlirpg 102558 85
+  cooldown Dekeivlirpg 1297761 74
+  cooldown Naevlonrpg 1291894 87
+  cooldown Drabithrpg 426591 24
+  cooldown Drabithrpg 1236616 184
+  cooldown Drabithrpg 1297761 70
+  cooldown Drabithrpg 121471 70
+  cooldown Naevlonrpg 200183 47
+  cooldown Flarideisrpg 55342 61
+  cooldown Naevlonrpg 10060 7
+  cooldown Dekeivlirpg 1236616 237
+  cooldown Flarideisrpg 1236616 185
+  cooldown Flarideisrpg 365350 66
+  cooldown Flarideisrpg 1250533 69
+  cooldown Zelgeikrpg 20572 67
+  cooldown Zelgeikrpg 107574 7
+  cooldown Zelgeikrpg 167105 6
+  cooldown Zelgeikrpg 446035 4
+  cooldown Naevlonrpg 64843 8
+  cooldown Zelgeikrpg 46968 12
+
+bot Dekeivlirph NightElf Male Druid Guardian 90
+  runes 1279599 1279605 1287555 1279610 1279614
+  talents CgGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZmxsYmZMziZxMmZZZgZzwoJamZWmZmZmlxMGAAAAAgZsZAbbzMYMLDgJAAAgNMzDAsYMMgFLAMzAYA
+  gear
+    head=,id=271528,bonus_id=13334/40/13696/13847/13692/13698/12854,enchant_id=7961,crafted_stats=36/49 # stats-from-sheet (within 2)
+    neck=,id=268265,bonus_id=42/13668/13334/13987/12846,gem_id=240983/240862
+    shoulder=,id=271526,bonus_id=13334/13694/6652/13697/12846,enchant_id=8030,crafted_stats=36/32 # stats-from-sheet (within 2)
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836
+    chest=,id=271531,bonus_id=13334/12854/14049/43/13690/13698/1587,enchant_id=7987
+    wrist=,id=244576,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836/13696
+    hands=,id=271529,bonus_id=6652/13440/13691/13697/12846,enchant_id=8727,crafted_stats=36/49 # stats-from-sheet (within 2)
+    waist=,id=251189,bonus_id=13440/41/13695/13662/12699/12854,gem_id=240893
+    legs=,id=271527,bonus_id=13693/13440/6652/13698/12854,enchant_id=8159,crafted_stats=32/36 # stats-from-sheet (within 2)
+    feet=,id=268247,bonus_id=6652/13662/13334/12854,enchant_id=7993
+    finger1=,id=268266,bonus_id=6652/13668/13334/12854,enchant_id=8025,gem_id=240894
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=8025,gem_id=240894
+    trinket1=,id=270175,bonus_id=6652/13334/12854
+    trinket2=,id=270165,bonus_id=40/13334/12854
+    main_hand=,id=268215,bonus_id=6652/13334/13846/12856,enchant_id=8039
+  bags
+    bag1=,id=114821
+  .bots give Dekeivlirph 241324 1
+  .bots give Dekeivlirph 242275 2
+  .bots give Dekeivlirph 243733 1
+  .bots give Dekeivlirph 241308 5
+
+bot Naevlonrph NightElf Female Priest Holy 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CEQAAAAAAAAAAAAAAAAAAAAAAADAAAAAAYzMzYWGzMmZMMDsMzMzAAAAYYWmhZmZGmxMDgZKAmZBDhxsMAjBWMmZBgZMzYMYGgZmZgB
+  gear
+    head=,id=271874,bonus_id=6652/13696/13662/13334/13846/12854,enchant_id=7961
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240983/240910
+    shoulder=,id=271553,bonus_id=12854/13335/13694/6652/13697,enchant_id=8031,crafted_stats=49/36 # stats-from-sheet (within 4; off the sheet: flask of item level 278)
+    back=,id=193763,bonus_id=13440/6652/13662/12699/12846
+    chest=,id=271558,bonus_id=13690/13440/6652/13698/12854,enchant_id=7987
+    shirt=,id=268274
+    wrist=,id=239648,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836/13696
+    hands=,id=271556,bonus_id=12846/6652/13440/13691/13697/1574,enchant_id=8728,crafted_stats=32/49 # stats-from-sheet (within 4; off the sheet: flask of item level 278)
+    waist=,id=239649,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836/13696
+    legs=,id=271554,bonus_id=12846/6652/13440/13693/13698/1574,enchant_id=7937,crafted_stats=32/49 # stats-from-sheet (within 4; off the sheet: flask of item level 278)
+    feet=,id=268218,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=159459,bonus_id=13440/40/13668/12699/12846,enchant_id=7967,gem_id=240890
+    finger2=,id=251148,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240910
+    trinket1=,id=270162,bonus_id=6652/13334/12854
+    trinket2=,id=270164,bonus_id=6652/13334/13696/12854
+    main_hand=,id=271092,bonus_id=6652/13334/12856,enchant_id=8039
+    off_hand=,id=273779,bonus_id=13440/6652/12699/12846
+  bags
+    bag1=,id=114821
+  .bots give Naevlonrph 241326 1
+  .bots give Naevlonrph 242275 2
+  .bots give Naevlonrph 243734 1
+  .bots give Naevlonrph 271887 3
+  keystone 586 21
+
+bot Zelgeikrph Orc Male Warrior Arms 90
+  runes 1279599 1279604 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphxwMLLzMzMjZGzMAAAAAGLzMwEGLbDsAGwMMBmBbgZGGGMLzsNAzMAYGGA
+  gear
+    head=,id=271456,bonus_id=12846/6652/13440/13695/13692/13698/1574,gem_id=240892,crafted_stats=49/32 # stats-from-sheet (within 2)
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12846,gem_id=240983/240892
+    shoulder=,id=237835,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13334/12854
+    chest=,id=271459,bonus_id=13334/6652/12854/13690/13698/1587,enchant_id=7987,crafted_stats=36/32 # stats-from-sheet (within 2)
+    shirt=,id=167195
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=13691/13697/12846,crafted_stats=32/49 # stats-from-sheet (within 2)
+    waist=,id=237830,bonus_id=12214/13667/12497/13751/14001/8790/13836/13696
+    legs=,id=271455,bonus_id=13334/6652/13708/12854/13693/13698/1587,enchant_id=8163,crafted_stats=32/36 # stats-from-sheet (within 2)
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=251136,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240892
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240892
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270173,bonus_id=6652/13334/12856
+    main_hand=,id=268213,bonus_id=6652/13334/12856,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Zelgeikrph 241324 1
+  .bots give Zelgeikrph 242275 2
+  .bots give Zelgeikrph 243734 1
+  .bots give Zelgeikrph 241288 3
+
+bot Flarideisrph Dwarf Male Mage Arcane 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents C4DAAAAAAAAAAAAAAAAAAAAAAYGmZZmxsgZGamZGAAAGAwMz0sssMDAgNAA2gZmhNLzYmlZMmZmZGWYmZmZGAgBAAYAmZgxAghZmB
+  gear
+    head=,id=271564,bonus_id=13334/6652/13846/12854/13696/13692/13698/1587,enchant_id=8017,crafted_stats=49/32 # stats-from-sheet (within 14)
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240910/240914
+    shoulder=,id=239650,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=8031
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8960/12384/8795/13836
+    chest=,id=271567,bonus_id=6652/13440/13690/13698/12854,enchant_id=7987,crafted_stats=36/49 # stats-from-sheet (within 14)
+    wrist=,id=239648,bonus_id=12214/13667/12497/13751/14001/8792/13836/13696
+    hands=,id=271565,bonus_id=12846/6652/13691/13697/1574,crafted_stats=36/32 # stats-from-sheet (within 14)
+    waist=,id=268232,bonus_id=6652/13696/13662/13334/12854
+    legs=,id=271563,bonus_id=6652/13440/13693/13698/12846,enchant_id=7937,crafted_stats=49/32 # stats-from-sheet (within 14)
+    feet=,id=268218,bonus_id=6652/13662/13335/12854,enchant_id=8019
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8792/13836,enchant_id=7967,gem_id=240967
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=250215,bonus_id=13440/6652/12699/12854
+    trinket2=,id=270164,bonus_id=6652/13334/12854/13696
+    main_hand=,id=271092,bonus_id=6652/13334/12856,enchant_id=8689
+    off_hand=,id=268263,bonus_id=6652/13334/13696/12854
+  bags
+    bag1=,id=114821
+  .bots give Flarideisrph 241324 1
+  .bots give Flarideisrph 259085 5
+  .bots give Flarideisrph 242275 2
+  .bots give Flarideisrph 243734 1
+  .bots give Flarideisrph 241308 5
+
+bot Drabithrph VoidElf Female Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmxyMzMzMzYwYmtBAAAgBjBMmFDDMwswCtYDzAmZwMGA
+  gear
+    head=,id=271510,bonus_id=13334/6652/13696/13847/13692/13698/12854/13695,enchant_id=7961,gem_id=240898,crafted_stats=36/49 # stats-from-sheet (within 17)
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240967/240900
+    shoulder=,id=271508,bonus_id=13334/13694/6652/13697/12846,enchant_id=8001,crafted_stats=36/40 # stats-from-sheet (within 17)
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8790/13836
+    chest=,id=271513,bonus_id=13334/6652/12854/14049/13690/13698/1587,enchant_id=7987
+    shirt=,id=151116
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240906
+    hands=,id=271511,bonus_id=13335/43/13691/13697/12854,enchant_id=8727
+    waist=,id=268256,bonus_id=6652/13695/13662/13334/12846,gem_id=240892
+    legs=,id=244574,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=8159
+    feet=,id=244569,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7993
+    finger1=,id=277897,bonus_id=6652/13668/12846,enchant_id=7967,gem_id=240918
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240906
+    trinket1=,id=270175,bonus_id=6652/13334/13696/12856
+    trinket2=,id=270173,bonus_id=6652/13335/13848
+    main_hand=,id=271093,bonus_id=6652/13334/12856,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/12497/13751/14001/13771/8960/8790/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Drabithrph 241322 1
+  .bots give Drabithrph 259085 5
+  .bots give Drabithrph 242275 2
+  .bots give Drabithrph 243734 2
+  .bots give Drabithrph 241308 5
+
+party Dekeivlirph,Naevlonrph,Zelgeikrph,Flarideisrph,Drabithrph
+  instance 2825 mythic
+  keystone_route log-23320902
+  cleared 3207,3208
+  pulls_done 38
+  cooldown Dekeivlirph 204066 9
+  cooldown Dekeivlirph 102558 85
+  cooldown Dekeivlirph 1297761 74
+  cooldown Naevlonrph 1291894 87
+  cooldown Drabithrph 426591 24
+  cooldown Drabithrph 1236616 184
+  cooldown Drabithrph 1297761 70
+  cooldown Drabithrph 121471 70
+  cooldown Naevlonrph 200183 47
+  cooldown Flarideisrph 55342 61
+  cooldown Naevlonrph 10060 7
+  cooldown Dekeivlirph 1236616 237
+  cooldown Flarideisrph 1236616 185
+  cooldown Flarideisrph 365350 66
+  cooldown Flarideisrph 1250533 69
+  cooldown Zelgeikrph 20572 67
+  cooldown Zelgeikrph 107574 7
+  cooldown Zelgeikrph 167105 6
+  cooldown Zelgeikrph 446035 4
+  cooldown Naevlonrph 64843 8
+  cooldown Zelgeikrph 46968 12
+
+bot Keinurpi Dwarf Male Monk Brewmaster 90
+  runes 1279599 1279604 1287555 1279609 1279614
+  talents CwQAAAAAAAAAAAAAAAAAAAAAAAAAAgZbzYGGzyMzGzMjBAAAAAAYZBzEzMwMY2gxMzMDzGzMmZZYZ7B22mNMLAAwysMtMbzsMAAAAG2AzMgpxAAAG
+  gear
+    head=,id=271519,bonus_id=12854/13696/13692/13698/1587,enchant_id=7961
+    neck=,id=251234,bonus_id=6652/13668/12854,gem_id=240967
+    shoulder=,id=244572,bonus_id=12214/13667/12497/13751/14001/8795/13836,enchant_id=8031
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8795/13836
+    chest=,id=271522,bonus_id=6652/13690/13698/12854,enchant_id=7987,crafted_stats=40/49 # stats-from-sheet (within 2)
+    wrist=,id=271515,bonus_id=12846/6652/13440/13695/1574,gem_id=240902,crafted_stats=40/32 # stats-from-sheet (within 2)
+    hands=,id=271520,bonus_id=12846/40/13440/13691/13697/1574,enchant_id=8727,crafted_stats=40/32 # stats-from-sheet (within 2)
+    waist=,id=271516,bonus_id=41/12854/13696/13695/1587,gem_id=240890,crafted_stats=40/32 # stats-from-sheet (within 2)
+    legs=,id=271518,bonus_id=13693/13440/6652/13698/12854,enchant_id=8163
+    feet=,id=244569,bonus_id=12214/13667/12497/13751/14001/8795/13836,enchant_id=7993
+    finger1=,id=251513,bonus_id=12214/13667/8960/12497/13751/14001/13836,enchant_id=7967,gem_id=240910
+    finger2=,id=251148,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240914
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=250245,bonus_id=6652/12856
+    main_hand=,id=245771,bonus_id=12214/13667/13852/12497/13751/14004/13771/8960/8795/13836,enchant_id=8039
+  bags
+    bag1=,id=114821
+  .bots give Keinurpi 241320 1
+  .bots give Keinurpi 242275 2
+  .bots give Keinurpi 243734 1
+  .bots give Keinurpi 241308 4
+  .bots give Keinurpi 271884 2
+
+bot Drelbilaerpi Dwarf Male Paladin Holy 90
+  runes 1279599 1279604 1287555 1279613 1279614
+  talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAALAwMAAwyAmZWmZmlZMjhFzmZWMTTMmxMzMGzWGAGA2AbsZmBAAAmZWWWsMzwGbjZwGwMGAgZGAmxY0A
+  gear
+    head=,id=271465,bonus_id=13334/6652/14049/13696/13692/13698/12854,enchant_id=8017
+    neck=,id=268265,bonus_id=42/13668/13334/13987/12856,gem_id=240892/240892
+    shoulder=,id=271463,bonus_id=6652/13440/13694/13697/12846,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13334/12854
+    chest=,id=271468,bonus_id=6652/13440/13690/13698/12846,enchant_id=7987
+    wrist=,id=268239,bonus_id=6652/13695/13662/13335/12854,gem_id=240892
+    hands=,id=237836,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836
+    waist=,id=268244,bonus_id=6652/13696/13662/13334/12854
+    legs=,id=271464,bonus_id=13334/6652/13708/13693/13698/12854,enchant_id=7935
+    feet=,id=268245,bonus_id=6652/13662/13334/12854,enchant_id=8019
+    finger1=,id=252258,bonus_id=13440/6652/13668/12699/12846,enchant_id=8025,gem_id=240892
+    finger2=,id=240949,bonus_id=12214/13667/12497/13751/14001/8795/13836,enchant_id=8027,gem_id=240983
+    trinket1=,id=270162,bonus_id=6652/13334/12856
+    trinket2=,id=281215,bonus_id=6652/13334/12854
+    main_hand=,id=237843,bonus_id=12214/13667/13852/12497/13751/14001/12693/8960/8792/13836,enchant_id=8039
+    off_hand=,id=268196,bonus_id=6652/13335/12856
+  bags
+    bag1=,id=114821
+  .bots give Drelbilaerpi 241324 1
+  .bots give Drelbilaerpi 5232 1
+  .bots give Drelbilaerpi 242277 2
+  .bots give Drelbilaerpi 271887 5
+  keystone 586 21
+
+bot Vouteiglerpi Nightborne Male Mage Arcane 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents C4DAAAAAAAAAAAAAAAAAAAAAAYGmZZmxsgZGamxAAAwAAmZmmlllZAAsBAwGjZmhNLzYmlZMmxMzwGzMzMzAAMAAADwMDMzAghZmB
+  gear
+    head=,id=271564,bonus_id=13334/40/13846/13695/13692/13698/12854,enchant_id=8017,gem_id=240983,crafted_stats=49/32 # stats-from-sheet (within 2)
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12854,gem_id=240916/240916
+    shoulder=,id=271562,bonus_id=13335/13694/6652/13697/12854,enchant_id=8001
+    back=,id=251132,bonus_id=6652/13662/12854
+    chest=,id=271567,bonus_id=6652/13335/13690/13698/12854,enchant_id=7987,crafted_stats=49/32 # stats-from-sheet (within 2)
+    shirt=,id=44693
+    wrist=,id=239648,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8792/13836/13696,gem_id=240916
+    hands=,id=239653,bonus_id=12214/13667/12497/13751/14001/8792/13836
+    waist=,id=268257,bonus_id=6652/13696/13662/13335/12854/13695,gem_id=240916
+    legs=,id=271563,bonus_id=13334/6652/14049/13693/13698/12854,enchant_id=7935,crafted_stats=49/32 # stats-from-sheet (within 2)
+    feet=,id=239654,bonus_id=12214/13667/12497/13751/14001/8795/13836,enchant_id=7963
+    finger1=,id=268266,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240916
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240916
+    trinket1=,id=250215,bonus_id=6652/12856
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=271092,bonus_id=43/13334/12856,enchant_id=8689
+    off_hand=,id=245769,bonus_id=12214/13852/12497/13751/14001/13771/8960/8792/13836
+  bags
+    bag1=,id=114821
+  .bots give Vouteiglerpi 241320 1
+  .bots give Vouteiglerpi 242747 2
+  .bots give Vouteiglerpi 243734 1
+  .bots give Vouteiglerpi 241308 5
+
+bot Chavleikrpi Orc Female Warlock Demonology 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CoQAAAAAAAAAAAAAAAAAAAAAAwMmZGNbMz2MzY2GAAAAAAAwYGDLwAbDL0wixMjlZZmZGzAAzMmZGzMAjZMjNAAwYmZGDDLzYAD
+  gear
+    head=,id=271546,bonus_id=13334/6652/13846/12854/13696/13692/13698/1587,enchant_id=7991
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240967/240906
+    shoulder=,id=271544,bonus_id=12854/13694/13697/1587,enchant_id=7973,crafted_stats=49/32 # stats-from-sheet (within 6)
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271549,bonus_id=6652/13335/13690/13698/12854,enchant_id=7987,crafted_stats=32/49 # stats-from-sheet (within 6)
+    shirt=,id=10052
+    wrist=,id=239648,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240890
+    hands=,id=271547,bonus_id=6652/13691/13697/12854,enchant_id=8727,crafted_stats=32/49 # stats-from-sheet (within 6)
+    waist=,id=268257,bonus_id=6652/13696/13662/13334/12854
+    legs=,id=271545,bonus_id=13334/6652/12854/14049/13693/13698/1587,enchant_id=7935
+    feet=,id=268218,bonus_id=6652/13662/13335/12854,enchant_id=8019
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240916
+    finger2=,id=268252,bonus_id=6652/13668/13334/13696/12854,enchant_id=7967,gem_id=240900
+    trinket1=,id=273796,bonus_id=13440/6652/12699/12856
+    trinket2=,id=270167,bonus_id=40/13334/12856
+    main_hand=,id=271092,bonus_id=6652/13334/12856,enchant_id=8039
+    off_hand=,id=245769,bonus_id=12214/13667/13852/12497/13751/14001/12693/8960/8790/13836
+  bags
+    bag1=,id=114821
+  .bots give Chavleikrpi 241326 1
+  .bots give Chavleikrpi 242747 2
+  .bots give Chavleikrpi 243734 1
+  .bots give Chavleikrpi 241308 5
+  .bots give Chavleikrpi 271884 1
+
+bot Krargaesarpi Dwarf Female Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279612 1279614
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmZbZMjZmZMYMz2AAAAwgxAGzihBGYWYhWshZAzMYmZA
+  gear
+    head=,id=271510,bonus_id=13334/6652/13696/13847/13692/13698/12854/13695,enchant_id=8017,gem_id=240908,crafted_stats=32/36 # stats-from-sheet (within 4)
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240908
+    shoulder=,id=271508,bonus_id=6652/13335/13694/13697/12854,enchant_id=8001,crafted_stats=49/36 # stats-from-sheet (within 4)
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/12854/42/14049/13690/13698/1587,enchant_id=7987,crafted_stats=36/32 # stats-from-sheet (within 4)
+    shirt=,id=268274
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240908
+    hands=,id=271511,bonus_id=6652/13335/13691/13697/12854,enchant_id=8729,crafted_stats=36/49 # stats-from-sheet (within 4)
+    waist=,id=268256,bonus_id=41/13696/13662/13335/13848
+    legs=,id=268225,bonus_id=6652/13662/13335/13848,enchant_id=8159
+    feet=,id=268247,bonus_id=6652/13662/13335/12854,enchant_id=7963
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240908
+    finger2=,id=272149,bonus_id=13668/12854,enchant_id=7967,gem_id=240902
+    trinket1=,id=270175,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=6652/13335/12856
+    main_hand=,id=271093,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/13852/12497/13751/14001/13771/8960/8791/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Krargaesarpi 241326 1
+  .bots give Krargaesarpi 242747 2
+  .bots give Krargaesarpi 243734 2
+  .bots give Krargaesarpi 241308 1
+  .bots give Krargaesarpi 241288 4
+  .bots give Krargaesarpi 271884 1
+
+party Keinurpi,Drelbilaerpi,Vouteiglerpi,Chavleikrpi,Krargaesarpi
+  instance 2825 mythic
+  keystone_route log-24460440
+  cleared 3207,3208
+  pulls_done 37
+  cooldown Drelbilaerpi 1295132 28
+  cooldown Vouteiglerpi 1236616 174
+  cooldown Keinurpi 132578 52
+  cooldown Chavleikrpi 1276452 53
+  cooldown Chavleikrpi 265187 8
+  cooldown Drelbilaerpi 31821 49
+  cooldown Chavleikrpi 33702 56
+  cooldown Chavleikrpi 1293316 68
+  cooldown Chavleikrpi 1236616 248
+  cooldown Chavleikrpi 1271802 71
+  cooldown Drelbilaerpi 633 50
+  cooldown Chavleikrpi 108416 26
+  cooldown Drelbilaerpi 642 183
+  cooldown Drelbilaerpi 6940 52
+  cooldown Keinurpi 322109 88
+  cooldown Drelbilaerpi 1291894 90
+  cooldown Krargaesarpi 1236994 177
+  cooldown Drelbilaerpi 255647 34
+  cooldown Krargaesarpi 2983 118
+  cooldown Vouteiglerpi 55342 49
+  cooldown Krargaesarpi 114018 278
+  cooldown Keinurpi 115203 74
+  cooldown Chavleikrpi 1295247 283
+
+bot Keinurpj Dwarf Male Monk Brewmaster 90
+  runes 1279599 1279604 1287555 1279609 1279614
+  talents CwQAAAAAAAAAAAAAAAAAAAAAAAAAAgZbzYGGzyMzGzMjBAAAAAAYZBzEzMwMY2gxMzMDzGzMmZZYZ7B22mNMLAAwysMtMbzsMAAAAG2AzMgpxAAAG
+  gear
+    head=,id=271519,bonus_id=12854/13696/13692/13698/1587,enchant_id=7961
+    neck=,id=251234,bonus_id=6652/13668/12854,gem_id=240967
+    shoulder=,id=244572,bonus_id=12214/13667/12497/13751/14001/8795/13836,enchant_id=8031
+    back=,id=239656,bonus_id=12214/13667/12497/13751/14001/8795/13836
+    chest=,id=271522,bonus_id=6652/13690/13698/12854,enchant_id=7987,crafted_stats=40/49 # stats-from-sheet (within 2)
+    wrist=,id=271515,bonus_id=12846/6652/13440/13695/1574,gem_id=240902,crafted_stats=40/32 # stats-from-sheet (within 2)
+    hands=,id=271520,bonus_id=12846/40/13440/13691/13697/1574,enchant_id=8727,crafted_stats=40/32 # stats-from-sheet (within 2)
+    waist=,id=271516,bonus_id=41/12854/13696/13695/1587,gem_id=240890,crafted_stats=40/32 # stats-from-sheet (within 2)
+    legs=,id=271518,bonus_id=13693/13440/6652/13698/12854,enchant_id=8163
+    feet=,id=244569,bonus_id=12214/13667/12497/13751/14001/8795/13836,enchant_id=7993
+    finger1=,id=251513,bonus_id=12214/13667/8960/12497/13751/14001/13836,enchant_id=7967,gem_id=240910
+    finger2=,id=251148,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240914
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=250245,bonus_id=6652/12856
+    main_hand=,id=245771,bonus_id=12214/13667/13852/12497/13751/14004/13771/8960/8795/13836,enchant_id=8039
+  bags
+    bag1=,id=114821
+  .bots give Keinurpj 241320 1
+  .bots give Keinurpj 242275 2
+  .bots give Keinurpj 243734 1
+  .bots give Keinurpj 241308 4
+  .bots give Keinurpj 271884 2
+
+bot Drelbilaerpj Dwarf Male Paladin Holy 90
+  runes 1279599 1279604 1287555 1279613 1279614
+  talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAALAwMAAwyAmZWmZmlZMjhFzmZWMTTMmxMzMGzWGAGA2AbsZmBAAAmZWWWsMzwGbjZwGwMGAgZGAmxY0A
+  gear
+    head=,id=271465,bonus_id=13334/6652/14049/13696/13692/13698/12854,enchant_id=8017
+    neck=,id=268265,bonus_id=42/13668/13334/13987/12856,gem_id=240892/240892
+    shoulder=,id=271463,bonus_id=6652/13440/13694/13697/12846,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13334/12854
+    chest=,id=271468,bonus_id=6652/13440/13690/13698/12846,enchant_id=7987
+    wrist=,id=268239,bonus_id=6652/13695/13662/13335/12854,gem_id=240892
+    hands=,id=237836,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836
+    waist=,id=268244,bonus_id=6652/13696/13662/13334/12854
+    legs=,id=271464,bonus_id=13334/6652/13708/13693/13698/12854,enchant_id=7935
+    feet=,id=268245,bonus_id=6652/13662/13334/12854,enchant_id=8019
+    finger1=,id=252258,bonus_id=13440/6652/13668/12699/12846,enchant_id=8025,gem_id=240892
+    finger2=,id=240949,bonus_id=12214/13667/12497/13751/14001/8795/13836,enchant_id=8027,gem_id=240983
+    trinket1=,id=270162,bonus_id=6652/13334/12856
+    trinket2=,id=281215,bonus_id=6652/13334/12854
+    main_hand=,id=237843,bonus_id=12214/13667/13852/12497/13751/14001/12693/8960/8792/13836,enchant_id=8039
+    off_hand=,id=268196,bonus_id=6652/13335/12856
+  bags
+    bag1=,id=114821
+  .bots give Drelbilaerpj 241324 1
+  .bots give Drelbilaerpj 5232 1
+  .bots give Drelbilaerpj 242277 2
+  .bots give Drelbilaerpj 271887 5
+  keystone 586 21
+
+bot Vouteiglerpj Nightborne Male Mage Arcane 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents C4DAAAAAAAAAAAAAAAAAAAAAAYGmZZmxsgZGamxAAAwAAmZmmlllZAAsBAwGjZmhNLzYmlZMmxMzwGzMzMzAAMAAADwMDMzAghZmB
+  gear
+    head=,id=271564,bonus_id=13334/40/13846/13695/13692/13698/12854,enchant_id=8017,gem_id=240983,crafted_stats=49/32 # stats-from-sheet (within 2)
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12854,gem_id=240916/240916
+    shoulder=,id=271562,bonus_id=13335/13694/6652/13697/12854,enchant_id=8001
+    back=,id=251132,bonus_id=6652/13662/12854
+    chest=,id=271567,bonus_id=6652/13335/13690/13698/12854,enchant_id=7987,crafted_stats=49/32 # stats-from-sheet (within 2)
+    shirt=,id=44693
+    wrist=,id=239648,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8792/13836/13696,gem_id=240916
+    hands=,id=239653,bonus_id=12214/13667/12497/13751/14001/8792/13836
+    waist=,id=268257,bonus_id=6652/13696/13662/13335/12854/13695,gem_id=240916
+    legs=,id=271563,bonus_id=13334/6652/14049/13693/13698/12854,enchant_id=7935,crafted_stats=49/32 # stats-from-sheet (within 2)
+    feet=,id=239654,bonus_id=12214/13667/12497/13751/14001/8795/13836,enchant_id=7963
+    finger1=,id=268266,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240916
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240916
+    trinket1=,id=250215,bonus_id=6652/12856
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=271092,bonus_id=43/13334/12856,enchant_id=8689
+    off_hand=,id=245769,bonus_id=12214/13852/12497/13751/14001/13771/8960/8792/13836
+  bags
+    bag1=,id=114821
+  .bots give Vouteiglerpj 241320 1
+  .bots give Vouteiglerpj 242747 2
+  .bots give Vouteiglerpj 243734 1
+  .bots give Vouteiglerpj 241308 5
+
+bot Chavleikrpj Orc Female Warlock Demonology 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CoQAAAAAAAAAAAAAAAAAAAAAAwMmZGNbMz2MzY2GAAAAAAAwYGDLwAbDL0wixMjlZZmZGzAAzMmZGzMAjZMjNAAwYmZGDDLzYAD
+  gear
+    head=,id=271546,bonus_id=13334/6652/13846/12854/13696/13692/13698/1587,enchant_id=7991
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240967/240906
+    shoulder=,id=271544,bonus_id=12854/13694/13697/1587,enchant_id=7973,crafted_stats=49/32 # stats-from-sheet (within 6)
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271549,bonus_id=6652/13335/13690/13698/12854,enchant_id=7987,crafted_stats=32/49 # stats-from-sheet (within 6)
+    shirt=,id=10052
+    wrist=,id=239648,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240890
+    hands=,id=271547,bonus_id=6652/13691/13697/12854,enchant_id=8727,crafted_stats=32/49 # stats-from-sheet (within 6)
+    waist=,id=268257,bonus_id=6652/13696/13662/13334/12854
+    legs=,id=271545,bonus_id=13334/6652/12854/14049/13693/13698/1587,enchant_id=7935
+    feet=,id=268218,bonus_id=6652/13662/13335/12854,enchant_id=8019
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240916
+    finger2=,id=268252,bonus_id=6652/13668/13334/13696/12854,enchant_id=7967,gem_id=240900
+    trinket1=,id=273796,bonus_id=13440/6652/12699/12856
+    trinket2=,id=270167,bonus_id=40/13334/12856
+    main_hand=,id=271092,bonus_id=6652/13334/12856,enchant_id=8039
+    off_hand=,id=245769,bonus_id=12214/13667/13852/12497/13751/14001/12693/8960/8790/13836
+  bags
+    bag1=,id=114821
+  .bots give Chavleikrpj 241326 1
+  .bots give Chavleikrpj 242747 2
+  .bots give Chavleikrpj 243734 1
+  .bots give Chavleikrpj 241308 5
+  .bots give Chavleikrpj 271884 1
+
+bot Krargaesarpj Dwarf Female Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279612 1279614
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmZbZMjZmZMYMz2AAAAwgxAGzihBGYWYhWshZAzMYmZA
+  gear
+    head=,id=271510,bonus_id=13334/6652/13696/13847/13692/13698/12854/13695,enchant_id=8017,gem_id=240908,crafted_stats=32/36 # stats-from-sheet (within 4)
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240908
+    shoulder=,id=271508,bonus_id=6652/13335/13694/13697/12854,enchant_id=8001,crafted_stats=49/36 # stats-from-sheet (within 4)
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/12854/42/14049/13690/13698/1587,enchant_id=7987,crafted_stats=36/32 # stats-from-sheet (within 4)
+    shirt=,id=268274
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240908
+    hands=,id=271511,bonus_id=6652/13335/13691/13697/12854,enchant_id=8729,crafted_stats=36/49 # stats-from-sheet (within 4)
+    waist=,id=268256,bonus_id=41/13696/13662/13335/13848
+    legs=,id=268225,bonus_id=6652/13662/13335/13848,enchant_id=8159
+    feet=,id=268247,bonus_id=6652/13662/13335/12854,enchant_id=7963
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240908
+    finger2=,id=272149,bonus_id=13668/12854,enchant_id=7967,gem_id=240902
+    trinket1=,id=270175,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=6652/13335/12856
+    main_hand=,id=271093,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/13852/12497/13751/14001/13771/8960/8791/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Krargaesarpj 241326 1
+  .bots give Krargaesarpj 242747 2
+  .bots give Krargaesarpj 243734 2
+  .bots give Krargaesarpj 241308 1
+  .bots give Krargaesarpj 241288 4
+  .bots give Krargaesarpj 271884 1
+
+party Keinurpj,Drelbilaerpj,Vouteiglerpj,Chavleikrpj,Krargaesarpj
+  instance 2825 mythic
+  keystone_route log-24460440
+  cleared 3207,3208
+  pulls_done 37
+  cooldown Drelbilaerpj 1295132 28
+  cooldown Vouteiglerpj 1236616 174
+  cooldown Keinurpj 132578 52
+  cooldown Chavleikrpj 1276452 53
+  cooldown Chavleikrpj 265187 8
+  cooldown Drelbilaerpj 31821 49
+  cooldown Chavleikrpj 33702 56
+  cooldown Chavleikrpj 1293316 68
+  cooldown Chavleikrpj 1236616 248
+  cooldown Chavleikrpj 1271802 71
+  cooldown Drelbilaerpj 633 50
+  cooldown Chavleikrpj 108416 26
+  cooldown Drelbilaerpj 642 183
+  cooldown Drelbilaerpj 6940 52
+  cooldown Keinurpj 322109 88
+  cooldown Drelbilaerpj 1291894 90
+  cooldown Krargaesarpj 1236994 177
+  cooldown Drelbilaerpj 255647 34
+  cooldown Krargaesarpj 2983 118
+  cooldown Vouteiglerpj 55342 49
+  cooldown Krargaesarpj 114018 278
+  cooldown Keinurpj 115203 74
+  cooldown Chavleikrpj 1295247 283
+
+bot Zodrelarpk Dwarf Male DeathKnight Blood 90
+  runes 1279599 1279605 1287555 1279609 1279614
+  talents CoPAAAAAAAAAAAAAAAAAAAAAAwMzyYGmxMzMMbzMz0MbzMjZmBAAAAwMMzMzMjZGDAYmZmZGAAADMwMW0YZDw2A2AMjBAAYmBMGA
+  gear
+    head=,id=281239,bonus_id=6652/13696/13662/13335/14049/12854/13695,enchant_id=7991,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240892
+    shoulder=,id=271472,bonus_id=13335/40/13694/13697/12854,enchant_id=7973,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271477,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=32/49
+    shirt=,id=268274
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240890
+    hands=,id=271475,bonus_id=13335/13691/6652/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240890
+    legs=,id=271473,bonus_id=13335/40/13708/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=8019
+    finger1=,id=281029,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240890
+    finger2=,id=268266,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=270175,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=42/13335/12856
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=6241
+  bags
+    bag1=,id=114821
+  .bots give Zodrelarpk 241324 1
+  .bots give Zodrelarpk 259085 5
+  .bots give Zodrelarpk 242747 2
+  .bots give Zodrelarpk 271884 4
+  .bots give Zodrelarpk 271887 6
+  .bots give Zodrelarpk 243734 1
+
+bot Zoaevarpk Dwarf Female Paladin Holy 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAgZBAmBAYwyAmZWmZmlZMjhFzmZWMTTMMmZmxY2yAwAwGYjNzMAAAwMzyyilZG2YbMD2AmxAAMzAgxY0A
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271465,bonus_id=13335/40/13696/13692/13698/12854/13695,enchant_id=8017,gem_id=240916
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240916
+    shoulder=,id=271463,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271468,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8792/13836/13696,gem_id=240914
+    hands=,id=271466,bonus_id=12854/13335/13691/6652/13697,crafted_stats=32/36
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240916
+    legs=,id=271464,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=7935,crafted_stats=32/36
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=7963
+    finger1=,id=268266,bonus_id=6652/13668/13335/12854,enchant_id=8027,gem_id=240916
+    finger2=,id=159459,bonus_id=13440/6652/13668/12699/12854,enchant_id=8027,gem_id=240914
+    trinket1=,id=270162,bonus_id=40/13335/12856
+    trinket2=,id=270171,bonus_id=6652/13334/12856
+    main_hand=,id=268211,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=268196,bonus_id=6652/13335/12856
+  bags
+    bag1=,id=114821
+  .bots give Zoaevarpk 241320 1
+  .bots give Zoaevarpk 259085 5
+  .bots give Zoaevarpk 242747 2
+  .bots give Zoaevarpk 271884 3
+  .bots give Zoaevarpk 241308 5
+  keystone 586 21
+
+bot Zolveinarpk NightElf Male Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=6652/13335/12854/14049/13696/13692/13698/1587/13695,enchant_id=8017,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240890
+    shoulder=,id=271454,bonus_id=6652/13335/12854/13694/13697/1587,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271459,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=36/32
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=49/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240890
+    finger2=,id=281029,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=281215,bonus_id=6652/13335/12856
+    trinket2=,id=270173,bonus_id=6652/13335/13848
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Zolveinarpk 241324 1
+  .bots give Zolveinarpk 259085 5
+  .bots give Zolveinarpk 242747 2
+  .bots give Zolveinarpk 271884 3
+  .bots give Zolveinarpk 271887 7
+  .bots give Zolveinarpk 243734 1
+
+bot Zouglorarpk Dwarf Male Shaman Elemental 90
+  runes 1279599 1279603 1287555 1279610
+  talents CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbLzMGjZZbZMmhZAAAAgFzsBDYAzGTgZBAmlZmZwCaDzsNzyMmZegxsMLzMLDjZmFAgZMAmZMMMA
+  gear
+    head=,id=271483,bonus_id=13335/40/13696/13692/13698/12854,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240908
+    shoulder=,id=271481,bonus_id=6652/13335/13848/13694/13697/1597,enchant_id=8001,crafted_stats=49/40
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271486,bonus_id=6652/13335/13846/13848/13690/13698/1597,enchant_id=7987,crafted_stats=49/40
+    wrist=,id=244584,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240908
+    hands=,id=271484,bonus_id=13334/6652/12854/14049/13691/13697/1587,enchant_id=8727
+    waist=,id=244581,bonus_id=12214/13667/13695/12497/13751/14001/8791/13836/13696,gem_id=240908
+    legs=,id=271482,bonus_id=13335/40/13848/13693/13698/1597,enchant_id=7935,crafted_stats=36/49
+    feet=,id=271440,bonus_id=40/13662/13335/10844/12854,enchant_id=8019,crafted_stats=36/32
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240908
+    finger2=,id=240949,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270164,bonus_id=6652/13335/12856
+    main_hand=,id=271092,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8791/13836
+  bags
+    bag1=,id=114821
+  .bots give Zouglorarpk 241326 1
+  .bots give Zouglorarpk 259085 5
+  .bots give Zouglorarpk 242747 2
+  .bots give Zouglorarpk 271884 3
+  .bots give Zouglorarpk 241308 6
+
+bot Zothouarpk Dwarf Female Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279612
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmZbZMzMzMjBjZ2GAAAAGMGwYWMMwAzCL0iNMDYmBjZA
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7959,gem_id=240892,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240967/240902
+    shoulder=,id=271508,bonus_id=13335/41/12854/13694/13697/1587,enchant_id=8001,crafted_stats=49/36
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/41/14049/13690/13698/12854,enchant_id=7987,crafted_stats=32/49
+    wrist=,id=244576,bonus_id=12214/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240902
+    hands=,id=271511,bonus_id=13335/13691/6652/13697/12854,crafted_stats=36/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240902
+    legs=,id=271509,bonus_id=13335/43/13848/13693/13698/1597,enchant_id=8159
+    feet=,id=268261,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240918
+    finger2=,id=158366,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270175,bonus_id=6652/13335/13848
+    main_hand=,id=271093,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/13852/12497/13751/14001/13771/8960/8793/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Zothouarpk 241322 1
+  .bots give Zothouarpk 259085 5
+  .bots give Zothouarpk 242747 2
+  .bots give Zothouarpk 271884 3
+  .bots give Zothouarpk 241288 5
+  .bots give Zothouarpk 271887 1
+  .bots give Zothouarpk 243734 2
+
+party Zodrelarpk,Zoaevarpk,Zolveinarpk,Zouglorarpk,Zothouarpk
+  instance 2825 mythic
+  keystone_route blood
+  cleared 3207,3208
+  pulls_done 32
+  cooldown Zodrelarpk 55233 3
+  cooldown Zoaevarpk 1291894 81
+  cooldown Zolveinarpk 1295132 256
+  cooldown Zodrelarpk 1295247 180
+  cooldown Zodrelarpk 48792 71
+  cooldown Zouglorarpk 32182 264
+  cooldown Zodrelarpk 1295132 255
+  cooldown Zodrelarpk 49039 61
+  cooldown Zodrelarpk 1297761 61
+  cooldown Zodrelarpk 49028 61
+  cooldown Zouglorarpk 1236616 275
+  cooldown Zoaevarpk 31884 77
+  cooldown Zoaevarpk 1236616 195
+  cooldown Zothouarpk 426591 23
+  cooldown Zolveinarpk 167105 20
+  cooldown Zolveinarpk 107574 19
+  cooldown Zolveinarpk 446035 5
+  cooldown Zothouarpk 121471 69
+  cooldown Zothouarpk 1297761 69
+  cooldown Zouglorarpk 79206 63
+  cooldown Zodrelarpk 46585 32
+  cooldown Zolveinarpk 118038 105
+  cooldown Zouglorarpk 108271 49
+  cooldown Zoaevarpk 633 89
+  cooldown Zoaevarpk 498 5
+  cooldown Zodrelarpk 48743 5
+  cooldown Zothouarpk 5277 105
+  cooldown Zolveinarpk 97462 85
+  cooldown Zoaevarpk 642 213
+  cooldown Zoaevarpk 6940 105
+  cooldown Zouglorarpk 198103 9
+  cooldown Zothouarpk 114018 305
+  cooldown Zothouarpk 1295132 277
+
+bot Zodrelarpl Dwarf Male DeathKnight Blood 90
+  runes 1279599 1279605 1287555 1279609 1279614
+  talents CoPAAAAAAAAAAAAAAAAAAAAAAwMzyYGmxMzMMbzMz0MbzMjZmBAAAAwMMzMzMjZGDAYmZmZGAAADMwMW0YZDw2A2AMjBAAYmBMGA
+  gear
+    head=,id=281239,bonus_id=6652/13696/13662/13335/14049/12854/13695,enchant_id=7991,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240892
+    shoulder=,id=271472,bonus_id=13335/40/13694/13697/12854,enchant_id=7973,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271477,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=32/49
+    shirt=,id=268274
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240890
+    hands=,id=271475,bonus_id=13335/13691/6652/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240890
+    legs=,id=271473,bonus_id=13335/40/13708/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=8019
+    finger1=,id=281029,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240890
+    finger2=,id=268266,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=270175,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=42/13335/12856
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=6241
+  bags
+    bag1=,id=114821
+  .bots give Zodrelarpl 241324 1
+  .bots give Zodrelarpl 259085 5
+  .bots give Zodrelarpl 242747 2
+  .bots give Zodrelarpl 271884 4
+  .bots give Zodrelarpl 271887 6
+  .bots give Zodrelarpl 243734 1
+
+bot Zoaevarpl Dwarf Female Paladin Holy 90
+  runes 1279599 1279603 1287555 1279613 1279614
+  talents CEEAAAAAAAAAAAAAAAAAAAAAAAAAgZBAmBAYwyAmZWmZmlZMjhFzmZWMTTMMmZmxY2yAwAwGYjNzMAAAwMzyyilZG2YbMD2AmxAAMzAgxY0A
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271465,bonus_id=13335/40/13696/13692/13698/12854/13695,enchant_id=8017,gem_id=240916
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240916
+    shoulder=,id=271463,bonus_id=13335/40/12854/13694/13697/1587,enchant_id=8001,crafted_stats=36/32
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271468,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8792/13836/13696,gem_id=240914
+    hands=,id=271466,bonus_id=12854/13335/13691/6652/13697,crafted_stats=32/36
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240916
+    legs=,id=271464,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=7935,crafted_stats=32/36
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8792/13836,enchant_id=7963
+    finger1=,id=268266,bonus_id=6652/13668/13335/12854,enchant_id=8027,gem_id=240916
+    finger2=,id=159459,bonus_id=13440/6652/13668/12699/12854,enchant_id=8027,gem_id=240914
+    trinket1=,id=270162,bonus_id=40/13335/12856
+    trinket2=,id=270171,bonus_id=6652/13334/12856
+    main_hand=,id=268211,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=268196,bonus_id=6652/13335/12856
+  bags
+    bag1=,id=114821
+  .bots give Zoaevarpl 241320 1
+  .bots give Zoaevarpl 259085 5
+  .bots give Zoaevarpl 242747 2
+  .bots give Zoaevarpl 271884 3
+  .bots give Zoaevarpl 241308 5
+  keystone 586 21
+
+bot Zolveinarpl NightElf Male Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFzYmZGAAAghphZGzMbmZmZGmxMDAAAAgxyMDMhxy2ALgBMDTgZwGYmhhBzyMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=6652/13335/12854/14049/13696/13692/13698/1587/13695,enchant_id=8017,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240890
+    shoulder=,id=271454,bonus_id=6652/13335/12854/13694/13697/1587,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271459,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=36/32
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=6652/13335/13691/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848
+    legs=,id=271455,bonus_id=6652/13335/13708/13848/13693/13698/1597,enchant_id=8163,crafted_stats=49/32
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240890
+    finger2=,id=281029,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=281215,bonus_id=6652/13335/12856
+    trinket2=,id=270173,bonus_id=6652/13335/13848
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Zolveinarpl 241324 1
+  .bots give Zolveinarpl 259085 5
+  .bots give Zolveinarpl 242747 2
+  .bots give Zolveinarpl 271884 3
+  .bots give Zolveinarpl 271887 7
+  .bots give Zolveinarpl 243734 1
+
+bot Zouglorarpl Dwarf Male Shaman Elemental 90
+  runes 1279599 1279603 1287555 1279610
+  talents CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbLzMGjZZbZMmhZAAAAgFzsBDYAzGTgZBAmlZmZwCaDzsNzyMmZegxsMLzMLDjZmFAgZMAmZMMMA
+  gear
+    head=,id=271483,bonus_id=13335/40/13696/13692/13698/12854,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240908
+    shoulder=,id=271481,bonus_id=6652/13335/13848/13694/13697/1597,enchant_id=8001,crafted_stats=49/40
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271486,bonus_id=6652/13335/13846/13848/13690/13698/1597,enchant_id=7987,crafted_stats=49/40
+    wrist=,id=244584,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240908
+    hands=,id=271484,bonus_id=13334/6652/12854/14049/13691/13697/1587,enchant_id=8727
+    waist=,id=244581,bonus_id=12214/13667/13695/12497/13751/14001/8791/13836/13696,gem_id=240908
+    legs=,id=271482,bonus_id=13335/40/13848/13693/13698/1597,enchant_id=7935,crafted_stats=36/49
+    feet=,id=271440,bonus_id=40/13662/13335/10844/12854,enchant_id=8019,crafted_stats=36/32
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240908
+    finger2=,id=240949,bonus_id=12214/13667/12497/13751/14001/8791/13836,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270164,bonus_id=6652/13335/12856
+    main_hand=,id=271092,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237831,bonus_id=12214/13667/13852/12497/13751/14001/8960/12384/8791/13836
+  bags
+    bag1=,id=114821
+  .bots give Zouglorarpl 241326 1
+  .bots give Zouglorarpl 259085 5
+  .bots give Zouglorarpl 242747 2
+  .bots give Zouglorarpl 271884 3
+  .bots give Zouglorarpl 241308 6
+
+bot Zothouarpl Dwarf Female Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279612
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmZbZMzMzMjBjZ2GAAAAGMGwYWMMwAzCL0iNMDYmBjZA
+  skill 2906 100/100           # Midnight Alchemy: burns Warding Incense (PlayerCondition 149611 asks 25)
+  gear
+    head=,id=271510,bonus_id=6652/13335/13696/13847/13848/13692/13698/1597/13695,enchant_id=7959,gem_id=240892,crafted_stats=36/49
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240967/240902
+    shoulder=,id=271508,bonus_id=13335/41/12854/13694/13697/1587,enchant_id=8001,crafted_stats=49/36
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/41/14049/13690/13698/12854,enchant_id=7987,crafted_stats=32/49
+    wrist=,id=244576,bonus_id=12214/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240902
+    hands=,id=271511,bonus_id=13335/13691/6652/13697/12854,crafted_stats=36/32
+    waist=,id=268256,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240902
+    legs=,id=271509,bonus_id=13335/43/13848/13693/13698/1597,enchant_id=8159
+    feet=,id=268261,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240918
+    finger2=,id=158366,bonus_id=13440/6652/13668/12699/12854,enchant_id=7967,gem_id=240908
+    trinket1=,id=281215,bonus_id=6652/13334/12856
+    trinket2=,id=270175,bonus_id=6652/13335/13848
+    main_hand=,id=271093,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/13852/12497/13751/14001/13771/8960/8793/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Zothouarpl 241322 1
+  .bots give Zothouarpl 259085 5
+  .bots give Zothouarpl 242747 2
+  .bots give Zothouarpl 271884 3
+  .bots give Zothouarpl 241288 5
+  .bots give Zothouarpl 271887 1
+  .bots give Zothouarpl 243734 2
+
+party Zodrelarpl,Zoaevarpl,Zolveinarpl,Zouglorarpl,Zothouarpl
+  instance 2825 mythic
+  keystone_route blood
+  cleared 3207,3208
+  pulls_done 32
+  cooldown Zodrelarpl 55233 3
+  cooldown Zoaevarpl 1291894 81
+  cooldown Zolveinarpl 1295132 256
+  cooldown Zodrelarpl 1295247 180
+  cooldown Zodrelarpl 48792 71
+  cooldown Zouglorarpl 32182 264
+  cooldown Zodrelarpl 1295132 255
+  cooldown Zodrelarpl 49039 61
+  cooldown Zodrelarpl 1297761 61
+  cooldown Zodrelarpl 49028 61
+  cooldown Zouglorarpl 1236616 275
+  cooldown Zoaevarpl 31884 77
+  cooldown Zoaevarpl 1236616 195
+  cooldown Zothouarpl 426591 23
+  cooldown Zolveinarpl 167105 20
+  cooldown Zolveinarpl 107574 19
+  cooldown Zolveinarpl 446035 5
+  cooldown Zothouarpl 121471 69
+  cooldown Zothouarpl 1297761 69
+  cooldown Zouglorarpl 79206 63
+  cooldown Zodrelarpl 46585 32
+  cooldown Zolveinarpl 118038 105
+  cooldown Zouglorarpl 108271 49
+  cooldown Zoaevarpl 633 89
+  cooldown Zoaevarpl 498 5
+  cooldown Zodrelarpl 48743 5
+  cooldown Zothouarpl 5277 105
+  cooldown Zolveinarpl 97462 85
+  cooldown Zoaevarpl 642 213
+  cooldown Zoaevarpl 6940 105
+  cooldown Zouglorarpl 198103 9
+  cooldown Zothouarpl 114018 305
+  cooldown Zothouarpl 1295132 277
+

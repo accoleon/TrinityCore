@@ -21,7 +21,9 @@ include _shared/trinkets.dsl
 include _shared/leaving_shaman.dsl
 
 # 8004 Healing Surge: the self-heal at low health, standing still (it has a cast time); ahead of the damage rules.
-when knows(8004) and self_level >= 4 and ready(8004) and in_combat and self_hp_pct <= 50 and not is_moving -> cast 8004 self
+# Only without a living healer in the party, one cast heals about a tenth of the shaman's health for a whole damage cast, and not while the shaman
+# strikes a creature that burns the party until it is dead.
+when knows(8004) and self_level >= 4 and ready(8004) and in_combat and self_hp_pct <= 50 and not is_moving and count(party_members, alive and role == healer) == 0 and not burner_first(12) -> cast 8004 self
 # step 0: 57994 Wind Shear
 include _kits/kick.dsl 57994 12
 # The controller's dispel order (BotDispelPlan) names Cleanse Spirit 51886 when the party's healer cannot take the application.
@@ -73,16 +75,18 @@ when knows(454009) and knows(197214) and ready(197214) and victim and in_combat 
 when knows(454009) and knows(197214) and ready(197214) and victim and in_combat and has_aura(1218125) and (aura_stacks(344179) >= 9 or (self_aura_remaining(1218125) < 4000 and aura_stacks(344179) >= 5)) -> cast 197214 victim
 # Ascendance: Windstrike (the Stormstrike button) with any Maelstrom Weapon to discharge
 when knows(454009) and knows(17364) and ready(17364) and victim and in_combat and has_aura(114051) and aura_stacks(344179) > 0 -> cast 17364 victim
+# Lightning Bolt (Tempest while 454015 is up) at a creature that burns the party, on the way to it or where no melee place at it is free of harmful ground
+when knows(454009) and knows(188196) and ready(188196) and in_combat and burning_enemy(40) and aura_stacks(344179) >= 5 -> cast 188196 burning_enemy(40)
 # a full Maelstrom Weapon before it overflows: Tempest (the Lightning Bolt button while 454015 is up), then Chain Lightning with two or more enemies, else Lightning Bolt
 when knows(454009) and knows(188196) and ready(188196) and victim and in_combat and has_aura(454015) and aura_stacks(344179) >= 9 -> cast 188196 victim
 when knows(454009) and knows(188443) and ready(188443) and victim and in_combat and target_enemies_within(10) >= 2 and aura_stacks(344179) >= 9 -> cast 188443 victim
 when knows(454009) and knows(188196) and ready(188196) and victim and in_combat and aura_stacks(344179) >= 9 -> cast 188196 victim
-when knows(454009) and knows(187874) and ready(187874) and victim and in_combat -> cast 187874 victim
+when knows(454009) and knows(187874) and ready(187874) and victim and victim_takes_area and in_combat -> cast 187874 victim
 when knows(454009) and knows(17364) and ready(17364) and victim and in_combat and (has_aura(114051) or has_aura(466772)) -> cast 17364 victim
 # An empowered Chain Lightning (Arc Discharge 470532) is instant and is cast twice
 when knows(454009) and knows(188443) and ready(188443) and victim and in_combat and has_aura(470532) and aura_stacks(344179) >= 5 -> cast 188443 victim
 when knows(454009) and knows(17364) and ready(17364) and victim and in_combat -> cast 17364 victim
-when knows(454009) and knows(197214) and ready(197214) and victim and in_combat and not has_aura(1218125) -> cast 197214 victim
+when knows(454009) and knows(197214) and ready(197214) and victim and victim_takes_area and in_combat and not has_aura(1218125) -> cast 197214 victim
 when knows(454009) and knows(188443) and ready(188443) and victim and in_combat and target_enemies_within(10) >= 2 and aura_stacks(344179) >= 5 -> cast 188443 victim
 when knows(454009) and knows(188196) and ready(188196) and victim and in_combat and aura_stacks(344179) >= 5 -> cast 188196 victim
 when knows(454009) and knows(60103) and ready(60103) and victim and in_combat -> cast 60103 victim
@@ -97,6 +101,7 @@ when knows(454009) and knows(60103) and ready(60103) and victim and in_combat ->
 # the Hot Hand Lava Lash, Chain Lightning in place of Lightning Bolt. Ascendance is off in this build. Opener steps that cannot
 # run: the pre-cast Crash Lightning and the pre-pot Potion of Recklessness (no pre-pull hook); the rest run in the opener's order below.
 # step 9: 197214 Sundering ahead of the Hot Hand Lava Lash with two or more enemies (AoE rule 3), outside the Primordial Storm window
+when not knows(454009) and knows(188196) and knows(187880) and ready(188196) and in_combat and burning_enemy(40) and aura_stacks(344179) >= 5 -> cast 188196 burning_enemy(40)
 when not knows(454009) and knows(197214) and self_level >= 10 and ready(197214) and victim and in_combat and target_enemies_within(10) >= 2 and not has_aura(1218125) -> cast 197214 victim
 # step 10: 384352 Doom Winds ahead of Lava Lash with two or more enemies (AoE rule 4); Doom Winds (60 s) is held for the next
 # boss while its pull comes within the cooldown (`boss_reserve`), here and at step 13
@@ -104,13 +109,13 @@ when not knows(454009) and knows(384352) and self_level >= 10 and ready(384352) 
 # step 11: 60103 Lava Lash with Hot Hand or Whirling Fire
 when not knows(454009) and knows(60103) and self_level >= 11 and ready(60103) and victim and in_combat and (has_aura(215785) or has_aura(453405)) -> cast 60103 victim
 # step 12: 197214 Sundering on cooldown after the Hot Hand Lava Lash, outside the Primordial Storm window (inside it, Sundering resolves to Primordial Storm)
-when not knows(454009) and knows(197214) and self_level >= 10 and ready(197214) and victim and in_combat and not has_aura(1218125) -> cast 197214 victim
+when not knows(454009) and knows(197214) and self_level >= 10 and ready(197214) and victim and victim_takes_area and in_combat and not has_aura(1218125) -> cast 197214 victim
 # step 13: 384352 Doom Winds
 when not knows(454009) and knows(384352) and self_level >= 10 and ready(384352) and in_combat and not own_aura_up(384352) and not boss_reserve(384352) -> cast 384352
 # step 14: 1218090 Primordial Storm (cast through Sundering 197214) at 10 Maelstrom Weapon, or 5 when the window ends
 when not knows(454009) and knows(197214) and ready(197214) and victim and in_combat and has_aura(1218125) and (aura_stacks(344179) >= 10 or (self_aura_remaining(1218125) < 3500 and aura_stacks(344179) >= 5)) -> cast 197214 victim
 # step 15: 187874 Crash Lightning on cooldown (Storm Unleashed: overlapping applications)
-when not knows(454009) and knows(187874) and self_level >= 10 and ready(187874) and victim and in_combat and (knows(1262713) or not has_aura(1252415) or has_aura(466772)) -> cast 187874 victim
+when not knows(454009) and knows(187874) and self_level >= 10 and ready(187874) and victim and victim_takes_area and in_combat and (knows(1262713) or not has_aura(1252415) or has_aura(466772)) -> cast 187874 victim
 # step 16: 17364 Stormstrike during Doom Winds (Thorim's Invocation discharges Lightning Bolt)
 when not knows(454009) and knows(17364) and self_level >= 10 and ready(17364) and victim and in_combat and knows(384444) and has_aura(466772) -> cast 17364 victim
 # step 17: 188443 Chain Lightning at 10 Maelstrom Weapon, or 5+ under the two Lightning Bolt conditions below, with two or more enemies near the victim

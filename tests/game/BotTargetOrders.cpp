@@ -2188,3 +2188,54 @@ TEST_CASE("Target planner: a weak burning creature in a pack takes one dealer, t
     CHECK(CountOn(plan, totem, BotOrder::TargetRole::Focus) == 1);
     CHECK(CountOn(plan, caller, BotOrder::TargetRole::Focus) == 2);
 }
+
+TEST_CASE("Target planner: a tank with one other enemy strikes a burning creature beside it", "[bottarget]")
+{
+    Config const config;
+    STATIC_REQUIRE(TankBurns(1, 5.0f, Config{}));
+    STATIC_REQUIRE_FALSE(TankBurns(2, 5.0f, Config{}));
+    STATIC_REQUIRE_FALSE(TankBurns(1, 25.0f, Config{}));
+
+    ObjectGuid const caller = Guid(520), totem = Guid(531), other = Guid(532);
+    auto const planned = [&](float tankYd, bool second)
+    {
+        Fixture f;
+        Enemy burning = MakeEnemy(totem, 272074, UnitKind::Priority, 1, 400000);
+        burning.BurnPctPerSec = 9.0f;
+        std::vector<Enemy> enemies = { burning, MakeEnemy(caller, 244889, UnitKind::Priority, 5, 20000000) };
+        if (second)
+            enemies.push_back(MakeEnemy(other, 244890, UnitKind::Priority, 6, 20000000));
+        Dealer tank = MakeDealer(9, false, 80000.0f, { caller });
+        tank.Role = MemberRole::Tank;
+        tank.Tanking = caller;
+        tank.Reaches.push_back({ totem, tankYd, tankYd <= 0.0f, -1.0f, tankYd });
+        Snapshot snapshot = Fight(enemies, { MakeDealer(1, false, 150000.0f, { caller, totem }), tank });
+        Party& party = snapshot.Parties.front();
+        party.Trash = true;
+        party.HasPriority = true;
+        party.Priority = caller;
+        party.Fighting = uint32(enemies.size());
+        f.PlanAndCommit(snapshot);
+        Order const* const open = f.OpenOf(Guid(9));
+        return open && open->Target == totem;
+    };
+    CHECK(planned(0.0f, false));
+    CHECK(planned(8.0f, false));
+    CHECK_FALSE(planned(30.0f, false));     // too far from the enemy it holds
+    CHECK_FALSE(planned(0.0f, true));       // two others: it keeps them
+}
+
+TEST_CASE("Target planner: a burning creature whose melee places are covered is left to a ranged dealer", "[bottarget]")
+{
+    Config const config;
+    std::vector<Burner> const burners = { MakeBurner(0.0f, 20.0f), MakeBurner(20.0f, 0.0f) };
+    CHECK(ShareBurners(burners, { MakeHand({ -1.0f, 1.0f }), MakeHand({ 1.0f, 0.5f }) }, config) == std::vector<int>{ 1, 0 });
+}
+
+TEST_CASE("Target planner: a member strikes a burning creature on instead of a heal that saves nobody", "[bottarget]")
+{
+    STATIC_REQUIRE(StrikesOn(45.0f, 12.0f, 20.0f, 2.0f, 6.0f));         // it outlives the next strike
+    STATIC_REQUIRE_FALSE(StrikesOn(15.0f, 12.0f, 20.0f, 2.0f, 6.0f));   // the heal has it outlive the strike
+    STATIC_REQUIRE(StrikesOn(15.0f, 12.0f, 20.0f, 2.0f, 1.0f));         // the creature is dead before
+    STATIC_REQUIRE(StrikesOn(5.0f, 12.0f, 20.0f, 2.0f, 6.0f));          // the heal does not suffice
+}

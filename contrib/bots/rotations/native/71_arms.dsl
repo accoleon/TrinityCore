@@ -72,7 +72,7 @@ when knows(386164) and ready(386164) and not has_aura(386164) and not raid_coold
 # reference has a press at five of its six bursts and reflects a throw with each.
 when in_combat and knows(23920) and ready(23920) and not has_aura(23920) and reflectable_throw_ms >= 0 and reflectable_throw_ms <= 300 -> cast 23920 self
 when in_combat and knows(23920) and ready(23920) and not has_aura(23920) and projected_loss_pct(800) >= 10 and projected_loss_pct(5000) >= 25 and (reflectable_throw_ms < 0 or reflectable_throw_ms > 24000) and (random_hit_ms < 0 or random_hit_ms > 24000) -> cast 23920 self
-when in_combat and victim and knows(202168) and ready(202168) and self_hp_pct <= 50 and affordable(202168) -> cast 202168 victim
+when in_combat and victim and knows(202168) and ready(202168) and self_hp_pct <= 50 and affordable(202168) and not burner_first(30) -> cast 202168 victim
 # step 2: 6673 Battle Shout
 when knows(6673) and self_level >= 10 and ready(6673) and any(party_members, hp_pct > 0 and distance <= 40 and not has_aura(6673)) and not weapon_imbued(6673) and not poison_class_up(6673) and not heal_not_needed(6673) and not dot_still_running(6673) -> cast 6673
 # Battle Stance 386164 (lasts until cancelled): +3% critical strike chance and +3% critical damage of the Arms strikes;
@@ -125,7 +125,7 @@ when knows(7384) and ready(7384) and in_combat and victim and target_enemies_wit
 when knows(260708) and ready(260708) and in_combat and target_enemies_within(8) >= 2 -> cast 260708
 # Rend 388539 through Cleave (Cleave inflicts Rend on every target hit when Rend is known), SimulationCraft's slayer_st
 # `cleave,if=dot.rend_dot.remains<=gcd|cooldown.colossus_smash.remains<2&dot.rend_dot.remains<=10`; Rend itself without Cleave.
-when knows(845) and knows(772) and ready(845) and in_combat and victim and affordable(845) and (target_aura_remaining(388539) <= 1500 or (cd_remaining(167105) < 2000 and target_aura_remaining(388539) <= 10000)) and target_distance <= 8 -> cast 845 victim
+when knows(845) and knows(772) and ready(845) and in_combat and victim and affordable(845) and victim_takes_area and (target_aura_remaining(388539) <= 1500 or (cd_remaining(167105) < 2000 and target_aura_remaining(388539) <= 10000)) and target_distance <= 8 -> cast 845 victim
 when knows(772) and not knows(845) and ready(772) and in_combat and victim and affordable(772) and target_aura_remaining(388539) <= 1500 -> cast 772 victim
 # Inside an instance a major cooldown (a cooldown over 60 s) is held for the next boss while its pull comes within the cooldown (`boss_reserve`); outside an instance it is used as before.
 # Below, the target stands alone or with one other: outside a boss fight the three cooldowns are not spent on a creature met on the way to
@@ -160,7 +160,7 @@ when knows(163201) and ready(163201) and in_combat and victim and (has_aura(5243
 when knows(7384) and ready(7384) and in_combat and victim -> cast 7384 victim
 when knows(163201) and ready(163201) and in_combat and victim and (target_hp_pct < 20 or (knows(281001) and target_hp_pct < 35)) and affordable(163201) -> cast 163201 victim
 # slayer_st `cleave,if=active_enemies=2|dot.rend_dot.remains<=5` after Overpower; Rend alone when Cleave is not talented.
-when knows(845) and ready(845) and in_combat and affordable(845) and (target_enemies_within(8) >= 2 or (knows(772) and target_aura_remaining(388539) <= 5000)) and target_distance <= 8 -> cast 845 victim
+when knows(845) and ready(845) and in_combat and affordable(845) and victim_takes_area and (target_enemies_within(8) >= 2 or (knows(772) and target_aura_remaining(388539) <= 5000)) and target_distance <= 8 -> cast 845 victim
 when knows(772) and not knows(845) and ready(772) and in_combat and victim and affordable(772) and target_aura_remaining(388539) <= 5000 -> cast 772 victim
 # Whirlwind 1680 is Cleave for a warrior who knows it: like Cleave it strikes from where the warrior stands.
 when knows(1680) and ready(1680) and in_combat and affordable(1680) and target_enemies_within(8) >= 3 and target_distance <= 8 -> cast 1680

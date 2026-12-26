@@ -842,6 +842,28 @@ namespace BotTargetPlan
                     who.push_back(dealer);
                     hands.push_back(std::move(hand));
                 }
+                for (Dealer const* member : others)
+                {
+                    if (member->Role != MemberRole::Tank)
+                        continue;
+                    BurnHand hand;
+                    if (Order const* const open = lane.OpenOrderOf(member->Bot); open && open->Party == party.Guid)
+                    {
+                        auto const on = std::find_if(burning.begin(), burning.end(), [&](Enemy const* enemy) { return enemy->Guid == open->Target; });
+                        if (on != burning.end() && ReachOf(*member, open->Target))
+                            hand.On = int(on - burning.begin());
+                    }
+                    hand.PerSec = member->RatePerSec;
+                    hand.LossPctPerSec = double(config.FightLossPctPerEnemySec) * double(rest) * (killRate > 0.0f ? double(member->RatePerSec / killRate) : 0.0);
+                    for (Enemy const* enemy : burning)
+                    {
+                        Reach const* const reach = ReachOf(*member, enemy->Guid);
+                        hand.WalkSec.push_back(!reach || member->Held || !TankBurns(rest, reach->WalkToStrikeYd(), config) || Refused(lane, member->Bot, enemy->Guid, now)
+                            ? -1.0f : reach->WalkToStrikeYd() / config.RunYdPerSec);
+                    }
+                    who.push_back(member);
+                    hands.push_back(std::move(hand));
+                }
                 std::vector<int> const on = ShareBurners(burners, hands, config);
                 for (std::size_t i = 0; i < who.size(); ++i)
                     if (on[i] >= 0)
@@ -1235,7 +1257,7 @@ namespace BotTargetPlan
                 if (member->Role == MemberRole::Tank)
                 {
                     Enemy const* const own = targetOf(*member, focus);
-                    if (!own || own->Kind != UnitKind::Priority || (!member->Tanking.IsEmpty() && member->Tanking != own->Guid))
+                    if (!own || own->Kind != UnitKind::Priority || (!member->Tanking.IsEmpty() && member->Tanking != own->Guid && !shared.count(member->Bot)))
                         continue;
                     give(*member, *own, TargetRole::Focus, ++focusShare, 0, 0.0f);
                     continue;

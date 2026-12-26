@@ -1,0 +1,18 @@
+ 1 log-24953478  evaded    125 s (1.52 of the log)  deaths 13  waves 33 (log 5)  life by order [4.3, 7.8, 17.1]
+ 2 log-24953478  evaded    106 s (1.29 of the log)  deaths 31  waves 35 (log 5)  life by order [4.6, 5.3, 9.9]
+ 3 log-24953478  yielded    97 s (1.18 of the log)  deaths  0  waves  9 (log 5)  life by order [3.2, 5.2, 9.3]
+ 4 log-24953478  yielded    89 s (1.08 of the log)  deaths  0  waves  9 (log 5)  life by order [2.8, 7.1, 8.9]
+ 5 log-24953478  yielded    90 s (1.10 of the log)  deaths  0  waves 13 (log 5)  life by order [4.0, 5.3, 9.8]
+ 6 log-24953478  yielded    96 s (1.17 of the log)  deaths  0  waves  8 (log 5)  life by order [4.4, 6.3, 7.6]
+ 7 log-23320902  yielded    97 s (1.19 of the log)  deaths  0  waves  8 (log 5)  life by order [2.6, 4.8, 9.1]
+ 8 log-23320902  yielded    93 s (1.14 of the log)  deaths  2  waves 12 (log 5)  life by order [2.9, 4.8, 13.3]
+ 9 log-24460440  yielded   155 s (1.58 of the log)  deaths  3  waves 15 (log 10)  life by order [2.8, 4.5, 9.0]
+10 log-24460440  yielded   109 s (1.11 of the log)  deaths  0  waves  8 (log 10)  life by order [2.3, 7.0, 7.4]
+11 blood         yielded    71 s (0.61 of the log)  deaths  0  waves  5 (log 7)  life by order [3.2, 4.7, 7.4]
+12 blood         yielded   137 s (1.17 of the log)  deaths  1  waves 11 (log 7)  life by order [4.0, 4.9, 6.5]
+
+log-24953478  first tries won 4 of 6, without a death 4; life median 5.8 / log 5.4 = 1.07; third 8.9 / 8.6 = 1.04; waves median 11.0 / 5 = 2.20; seconds 96 / 82 = 1.17
+log-23320902  first tries won 2 of 2, without a death 1; life median 5.2 / log 4.3 = 1.22; third 9.1 / 7.2 = 1.27; waves median 10.0 / 5 = 2.00; seconds 95 / 81 = 1.17
+log-24460440  first tries won 2 of 2, without a death 1; life median 5.4 / log 5.4 = 0.99; third 8.2 / 9.2 = 0.89; waves median 11.5 / 10 = 1.15; seconds 132 / 98 = 1.35
+blood         first tries won 2 of 2, without a death 1; life median 4.9 / log 5.2 = 0.95; third 6.5 / 7.0 = 0.93; waves median 8.0 / 7 = 1.14; seconds 104 / 117 = 0.89
+summons a fight: log {'log-24953478': 2, 'log-23320902': 2, 'log-24460440': 3, 'blood': 3} wave [('24953478', 3), ('24953478', 2), ('24953478', 3), ('24953478', 3), ('24953478', 3), ('24953478', 3), ('23320902', 3), ('23320902', 3), ('24460440', 5), ('24460440', 3), ('blood', 2), ('blood', 4)]

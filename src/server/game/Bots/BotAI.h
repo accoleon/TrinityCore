@@ -173,6 +173,11 @@ public:
     /// The damage a second \a creature, one the guide has killed first, deals to the members beside the tank together, wherever they stand
     /// (`BotGatherCapacity::TankIncoming`); 0: none is known, or its harm is a cast that lowers maximum health.
     static double BurnsParty(Creature const* creature);
+    /// The living creatures within \a rangeYd that fight \a player and burn the party (`BurnsParty`).
+    static std::vector<Creature*> BurnersOf(Player const* player, float rangeYd);
+    /// Whether this bot, ordered on a creature that burns the party and striking it, goes on instead of healing itself for \a healPct of its
+    /// maximum health (`BotTargetPlan::StrikesOn`).
+    bool StrikesBurnerOn(float healPct) const;
     /// The living summoner (`IsEarlySummoner`) that this bot's accepted focus order names; else null.
     Creature* OrderedSummoner() const;
     /// The interval the non-combat layers of `UpdateAI` run on (`Bot.AI.SlowLayerIntervalMs`, 0: every tick).

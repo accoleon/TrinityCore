@@ -1,0 +1,17 @@
+== i1903rp-nanea bots-events.sqlite
+ route ='log-24953478' {'dps': '85%', 'healer': '6%', 'tank': '8%'}
+   orders on a totem refused: Counter({'range': 4, 'target_dead': 3, 'dead': 2})
+   casts in 8 fights: {'Cleave': 27, 'Feint': 4, 'Crimson Vial': 13, 'Crash Lightning': 42, 'Impending Victory': 3, 'Astral Shift': 1}
+ route ='blood' {'dps': '77%', 'healer': '4%', 'tank': '20%'}
+   orders on a totem refused: Counter()
+   casts in 2 fights: {'Cleave': 5, 'Feint': 2, 'Cloak of Shadows': 1, 'Crimson Vial': 2}
+ route  not in ('log-24953478','blood') {'dps': '87%', 'healer': '3%', 'tank': '10%'}
+   orders on a totem refused: Counter({'target_dead': 6, 'range': 1})
+   casts in 4 fights: {'Cleave': 4, 'Feint': 5, 'Crimson Vial': 9, 'Impending Victory': 1, 'Cloak of Shadows': 2}
+== rp rk.sqlite
+ route ='log-24953478' {'dps': '93%', 'healer': '1%', 'tank': '6%'}
+   orders on a totem refused: Counter({'range': 22, 'dead': 1})
+   casts in 5 fights: {'Cleave': 11, 'Feint': 3, 'Crimson Vial': 7, 'Crash Lightning': 25, 'Impending Victory': 2, 'Cloak of Shadows': 1}
+ route ='blood' {'dps': '93%', 'healer': '0%', 'tank': '7%'}
+   orders on a totem refused: Counter({'range': 7, 'target_dead': 3})
+   casts in 7 fights: {'Cleave': 24, 'Feint': 3, 'Crimson Vial': 6, 'Impending Victory': 4}
