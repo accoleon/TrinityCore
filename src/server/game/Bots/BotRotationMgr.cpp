@@ -1269,6 +1269,8 @@ namespace BotRotationDsl
         // `defensive_held`: the rule's own defensive is kept for the party's next raid damage window, which comes before
         // the defensive's cooldown would end, while the bot is not projected to die before it (`DefensiveHeldForWindow`).
         { "defensive_held",          G_DefensiveHeld,        false },
+        // `stance_due(ID)`: the damage expected at the bot in a party of five asks for its stance ID (`BotDefensiveOrders::WearsStance`).
+        { "stance_due",              G_StanceDue,            false, 1 },
         // `aura_loss_pct(N)`: what the enemy periodic damage on the bot of dispel type N (0: any) takes, % of its maximum health,
         // until each aura ends or the dispel plan expects it gone; `aura_lowest_pct`: the lowest health % all of it leaves the
         // bot, the healing it receives counted (`AuraLossOf`).
@@ -3558,6 +3560,8 @@ namespace BotRotationDsl
                     return Value::Num(sBotRotationMgr->GroupCooldownBlocked(bot, ctx.StepSpell) ? 1 : 0);
                 case G_DefensiveHeld:
                     return Value::Num(sBotRotationMgr->DefensiveHeldForWindow(bot, ctx.StepSpell) ? 1 : 0);
+                case G_StanceDue:
+                    return Value::Num(!node.Args.empty() && BotDefensiveOrders::WearsStance(bot, uint32(EvalNumber(*node.Args[0], ctx, element))) ? 1 : 0);
                 case G_AuraLossPct:
                     return Value::Num(node.Args.empty() ? 0
                         : int64(sBotRotationMgr->AuraLossOf(bot, uint32(EvalNumber(*node.Args[0], ctx, element))).LossPct));

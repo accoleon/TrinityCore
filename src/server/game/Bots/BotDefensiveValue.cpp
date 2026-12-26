@@ -126,6 +126,16 @@ namespace BotDefensiveValue
         return outlook;
     }
 
+    bool WearsStance(Outlook const& outlook, Effect const& stance, bool worn, bool endangered, uint32 changeMs)
+    {
+        constexpr uint32 STEP_MS = 500;
+        float const taken = worn ? 1.0f - stance.Share : 1.0f;
+        for (uint32 fromMs = 0; fromMs <= (worn ? changeMs : 0); fromMs += STEP_MS)
+            if (float const loss = LossPct(outlook, fromMs, BLOW_MS, &stance); loss >= BLOW_PCT * taken || (endangered && loss * stance.Share >= LEAST_WORTH_PCT * taken))
+                return true;
+        return false;
+    }
+
     std::optional<uint32> KeepsHealth(float healthPct, Outlook const& outlook)
     {
         if (healthPct < RETURN_HEALTH_PCT)

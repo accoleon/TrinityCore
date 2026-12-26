@@ -264,6 +264,15 @@ namespace BotBurstPlan
                 ++state.Openings;
                 change(index, Phase::Open, Event::Opened);
             }
+        // Whether a window before \a index hangs on the same pull and was played in this fight.
+        auto const later = [&](std::size_t index)
+        {
+            for (std::size_t i = 0; i < index; ++i)
+                if (plan.Windows[i].At == Anchor::Stand && plan.Windows[i].AnchorId == plan.Windows[index].AnchorId && progress[i].At == Phase::Open
+                    && progress[i].AnchoredMs == progress[index].AnchoredMs)
+                    return true;
+            return false;
+        };
         for (std::size_t i = 0; i < plan.Windows.size(); ++i)
         {
             Progress& state = progress[i];
@@ -271,11 +280,18 @@ namespace BotBurstPlan
                 continue;
             if (waits(i))
             {
-                if (facts.Gathered && !state.PackMs)
+                bool const again = later(i);
+                if (again && !facts.Gathered && facts.Remains == PackIs::Few)
+                {
+                    change(i, Phase::Over, Event::Passed);
+                    continue;
+                }
+                bool const gathered = facts.Gathered || (again && facts.Remains == PackIs::Gathered);
+                if (gathered && !state.PackMs)
                     state.PackMs = std::max(facts.NowMs, 1u);
                 // What is left of the log's distance to the stand counts from the gathered pack, which must still be there.
                 int32 const fromPackMs = FromPackMs(plan.Windows[i]);
-                bool const opens = facts.Gathered && Reached(state.PackMs + std::max(fromPackMs, 0), facts.NowMs)
+                bool const opens = gathered && Reached(state.PackMs + std::max(fromPackMs, 0), facts.NowMs)
                     && (state.Stood || plan.Windows[i].LeadMs || Reached(state.AnchoredMs + plan.Windows[i].AnchorMs, facts.NowMs));
                 // A pack gathered faster than the logged one opens the window first: what does not wait for it keeps its own time.
                 if (!state.Stood && (opens || Reached(state.AnchoredMs + plan.Windows[i].AnchorMs, facts.NowMs)))
@@ -327,6 +343,11 @@ namespace BotBurstPlan
         return speed > 0.0f && (yd - atYd) * 1000.0f <= speed * float(config.PackSoonMs);
     }
 
+    bool Follows(uint32 cameMs, uint32 stoodMs, Config const& config)
+    {
+        return stoodMs && cameMs && Reached(stoodMs + config.GapMs, cameMs);
+    }
+
     PackIs Gathers(Pack const& pack, Config const& config)
     {
         double const at = double(pack.At), all = double(pack.Fighting + pack.Undrawn);
@@ -337,6 +358,14 @@ namespace BotBurstPlan
         if (!pack.Boss && double(pack.At) < config.PackLeft * double(pack.Most))
             return PackIs::Few;
         return pack.Health < config.PackHealth ? PackIs::Worn : PackIs::Gathered;
+    }
+
+    PackIs Remains(Pack const& pack, Config const& config)
+    {
+        double const least = pack.Boss ? 0.0 : config.PackLeft * double(pack.Most);
+        if (double(pack.Fighting + pack.Undrawn) < least)
+            return PackIs::Few;
+        return pack.Stands && pack.At && double(pack.At) >= least ? PackIs::Gathered : PackIs::Away;
     }
 
     Cooldown BeforeUse(Cooldown cooldown)

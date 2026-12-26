@@ -103,6 +103,16 @@ namespace BotAssistRules
         return view.Fought || (view.Ordered && TakesOrdered(view.Fought, view.MayOpen)) || (view.Tank && view.Threatened);
     }
 
+    /// Tank and healer strike the enemy of a stand with the most health left, while the damage dealers' single-target abilities go to their priority
+    /// enemy: of two alike ones the second would be left at the end. They leave one with \a held health for one with \a most only when that is this
+    /// many times as much.
+    constexpr double HEALTHIEST_RATIO = 1.2;
+    constexpr bool LeavesForHealthiest(double held, double most) { return most > held * HEALTHIEST_RATIO; }
+
+    /// Whether the tank at a stand is free for that: no creature in its reach attacks another member (\a loose), and the one it strikes is not about to
+    /// leave it (\a slips). Its area abilities hold the rest.
+    constexpr bool TankIsFree(bool loose, bool slips) { return !loose && !slips; }
+
     /// A creature of the pack a puller still gathers, as a member that waits for it reads it. Its pick and its drop read the same view.
     struct GatheredView
     {

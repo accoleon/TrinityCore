@@ -2167,6 +2167,15 @@ bool BotAI::IsEarlySummoner(Unit const* creature) const
     return controller && controller->TargetLane().IsSummoner(group->GetGUID(), summoner->GetGUID());
 }
 
+Creature* BotAI::PartyPriorityEnemy() const
+{
+    Group const* const group = me->GetGroup();
+    BotControllerRef const controller = group ? BotControllerRef::OfObject(me) : BotControllerRef();
+    ObjectGuid const guid = controller ? controller->TargetLane().PriorityOf(group->GetGUID()) : ObjectGuid::Empty;
+    Creature* const enemy = guid.IsEmpty() ? nullptr : ObjectAccessor::GetCreature(*me, guid);
+    return enemy && enemy->IsAlive() ? enemy : nullptr;
+}
+
 bool BotAI::IsRaging(Unit const* creature) const
 {
     Group const* const group = me->GetGroup();

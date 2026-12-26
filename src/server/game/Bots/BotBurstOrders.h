@@ -88,6 +88,8 @@ public:
         std::set<ObjectGuid> AtPack;                            // bot-state: owner PartyState - its creatures at the tank
         uint32 PackChainMs = 0;                                 // the start of the gather Pack.Most is of (0: of none)
         uint32 PackStandMs = 0;                                 // since when the tank has stood with it (0: it does not)
+        uint32 PackStoodMs = 0;                                 // when the tank first stood with it (0: not yet)
+        std::map<ObjectGuid, uint32> PackCame;                  // bot-state: owner PartyState - its creatures -> when each came to the fight
         uint32 ProjectedMs = 0;                                 // when that was read
         uint32 FightMs = 0;                                     // a creature last fought the party
         bool Wiped = false;

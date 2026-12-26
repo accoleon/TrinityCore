@@ -239,3 +239,15 @@ TEST_CASE("BotAssistRules: a step out of a danger does not change an ordered tar
     CHECK_FALSE(KeepsOrder(false, true, false, false, 0));
     CHECK_FALSE(KeepsOrder(true, true, false, true, 0));                // its own prison first
 }
+
+TEST_CASE("BotAssistRules: tank and healer strike the enemy that would be left at the end", "[bots][assist]")
+{
+    // The priority enemy at half its health, the one like it untouched.
+    CHECK(LeavesForHealthiest(17.0, 34.0));
+    CHECK_FALSE(LeavesForHealthiest(34.0, 34.0));
+    CHECK_FALSE(LeavesForHealthiest(30.0, 34.0));   // alike enemies do not pull them to and fro
+    CHECK(LeavesForHealthiest(0.0, 1.0));           // nothing in reach is struck yet
+    CHECK(TankIsFree(false, false));
+    CHECK_FALSE(TankIsFree(true, false));           // a creature on another member first
+    CHECK_FALSE(TankIsFree(false, true));           // its own is about to leave it
+}

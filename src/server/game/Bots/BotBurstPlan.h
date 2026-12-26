@@ -139,6 +139,8 @@ namespace BotBurstPlan
         uint32 Openings = 0;
     };
 
+    enum class PackIs : uint8 { Gathered, Away, Few, Worn };
+
     /// What the party does now. Times are `getMSTime()`.
     struct Facts
     {
@@ -147,6 +149,7 @@ namespace BotBurstPlan
         bool Wiped = false;             // the party has just wiped
         bool WaitsForPack = false;      // the windows of a stand open with the pack gathered (the burst plan)
         bool Gathered = false;          // it is (`Gathers`)
+        PackIs Remains = PackIs::Away;  // what is left of it for a later window of the same stand (`Remains`)
         std::map<uint32, uint32> Stands;    // the route pulls that fight at a stand -> since when
         std::map<uint32, uint32> Parts;     // the route pulls that are away or dead while the rest of their gather stands -> since when
         std::map<uint32, uint32> Bosses;    // the bosses that fight the party -> their first blow
@@ -176,7 +179,7 @@ namespace BotBurstPlan
         uint32 At = 0;                  // the creatures at the tank
         uint32 Fighting = 0;            // the creatures in the fight
         uint32 Undrawn = 0;             // those of the gather that do not fight yet
-        uint32 Most = 0;                // the most that Fighting and Undrawn came to in this gather
+        uint32 Most = 0;                // the most that Fighting and Undrawn came to in this gather, or since its last creature died (`Follows`)
         double Health = 0.0;            // the mean share of their health the creatures at the tank have left
         uint32 StoodMs = 0;             // how long the stand has lasted
         uint32 Soon = 0;                // of those not at the tank yet, the ones that walk up and are there within `Config::PackSoonMs`
@@ -184,10 +187,16 @@ namespace BotBurstPlan
     };
     /// Whether a creature \a yd from the tank that moves at \a speed yards a second is within \a atYd of it before `Config::PackSoonMs` is over.
     TC_GAME_API bool ComesSoon(float yd, float speed, float atYd, Config const& config);
-    enum class PackIs : uint8 { Gathered, Away, Few, Worn };
+    /// Whether what fights now is the next pack in the same fight and not the rest of the one that stood first at \a stoodMs (0: none did): the
+    /// longest there of its creatures came at \a cameMs, once the drawn ones had stood `Config::GapMs`.
+    TC_GAME_API bool Follows(uint32 cameMs, uint32 stoodMs, Config const& config);
     TC_GAME_API char const* PackName(PackIs pack);
     /// Whether \a pack is worth the damage dealers' burst now. One that is not may still become it, or the window waits for the next stand.
     TC_GAME_API PackIs Gathers(Pack const& pack, Config const& config);
+    /// What \a pack is to a later window of the stand whose first one was played on it. That window holds the cooldowns that are back by then, which the
+    /// logged party uses on the pack as it is, so its health does not count: `Gathered` while enough creatures stand at the tank, `Few` once the fight
+    /// has no more than its last ones, `Away` while they are on their way.
+    TC_GAME_API PackIs Remains(Pack const& pack, Config const& config);
 
     /// `Stood`: the moment of a window that waits for its pack has come, and what does not wait is ordered; `Opened` follows with the pack gathered.
     /// `NotGathered`: the fight ended before that, and the window is ahead again. `Reached` and `Moved`: the anchor of a window opened before it has happened, or its projected time is another; the window starts by it.
@@ -202,7 +211,8 @@ namespace BotBurstPlan
     };
 
     /// The first of a gather's windows opens at the stand of a part of it; a window that hangs on another pull of the gather waits for that
-    /// pull, and is passed when that pull stood along with the first.
+    /// pull, and is passed when that pull stood along with the first. A later window of the same pull, once the first was played in this fight, opens
+    /// at its time with what is left of the pack (`Remains`), and is passed when only the last creatures are left, so that it keeps nothing for them.
     /// Moves \a progress (one entry a window) on to \a facts and returns what changed, in the order of the key.
     TC_GAME_API std::vector<Change> Advance(Plan const& plan, std::vector<Progress>& progress, Facts const& facts, Config const& config);
 

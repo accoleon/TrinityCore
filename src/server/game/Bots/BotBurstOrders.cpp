@@ -225,13 +225,17 @@ namespace
         {
             party.PackChainMs = run.Chain.ChainStartMs;
             party.PackStandMs = 0;
+            party.PackStoodMs = 0;
+            party.PackCame.clear();
             party.Pack = {};
         }
         if (!stands)
             party.PackStandMs = 0;
         else if (!party.PackStandMs)
             party.PackStandMs = std::max(now, 1u);
-        uint32 const most = party.Pack.Most;
+        if (!party.PackStoodMs)
+            party.PackStoodMs = party.PackStandMs;
+        uint32 most = party.Pack.Most, cameMs = 0;
         party.Pack = {};
         party.AtPack.clear();
         Player const* const tank = ObjectAccessor::GetPlayer(map, run.Tank);
@@ -243,6 +247,9 @@ namespace
                 || (!creature->GetSpawnId() && std::find(run.Pack.begin(), run.Pack.end(), guid) == run.Pack.end()))
                 continue;
             ++party.Pack.Fighting;
+            uint32 const at = party.PackCame.try_emplace(guid, std::max(now, 1u)).first->second;
+            if (!cameMs || getMSTimeDiff(at, now) > getMSTimeDiff(cameMs, now))
+                cameMs = at;
             if (!tank || !tank->IsAlive())
                 continue;
             if (float const yd = tank->GetExactDist2d(creature); yd > PACK_YD)
@@ -259,6 +266,11 @@ namespace
             for (ObjectGuid const& guid : run.Pack)
                 if (Creature const* const creature = map->GetCreature(guid); creature && creature->IsAlive() && !BotDungeonMgr::FightsParty(creature, group))
                     ++party.Pack.Undrawn;
+        if (!party.Pack.Undrawn && BotBurstPlan::Follows(cameMs, party.PackStoodMs, CONFIG))
+        {
+            most = 0;
+            party.PackStoodMs = std::max(now, 1u);
+        }
         party.Pack.Stands = stands;
         party.Pack.StoodMs = party.PackStandMs ? getMSTimeDiff(party.PackStandMs, now) : 0;
         party.Pack.At = uint32(party.AtPack.size());
@@ -296,6 +308,8 @@ namespace
             party.Bosses.clear();
             party.Pack = {};
             party.PackStandMs = 0;
+            party.PackStoodMs = 0;
+            party.PackCame.clear();
             party.AtPack.clear();
             return;
         }
@@ -998,11 +1012,14 @@ namespace
             party.Bosses.clear();
             party.Pack = {};
             party.PackStandMs = 0;
+            party.PackStoodMs = 0;
+            party.PackCame.clear();
             party.AtPack.clear();
             if (!facts.Wiped)
                 return;
         }
         facts.Gathered = BotBurstPlan::Gathers(party.Pack, CONFIG) == BotBurstPlan::PackIs::Gathered;
+        facts.Remains = BotBurstPlan::Remains(party.Pack, CONFIG);
         for (Kind const kind : BOTH)
             if (party.Of(kind).Plan)
                 PlanTrack(controller, kind, party, map, members, tank, run, facts, now);

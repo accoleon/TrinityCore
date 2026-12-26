@@ -157,6 +157,8 @@ public:
     bool EscortsCaster(ObjectGuid caster) const;
     /// Whether \a creature is a summoner this bot's party strikes early, as the controller's last plan has it (`BotPriorityEnemy::Summoners`).
     bool IsEarlySummoner(Unit const* creature) const;
+    /// The living enemy this bot's party strikes with its single-target abilities, as the controller's last plan has it (`BotPriorityEnemy`); else null.
+    Creature* PartyPriorityEnemy() const;
     /// Whether the deaths of others enrage \a creature so much that this bot's party strikes it first (`BotPriorityEnemy::RAGE_FIRST`), as the
     /// controller's last plan has it.
     bool IsRaging(Unit const* creature) const;

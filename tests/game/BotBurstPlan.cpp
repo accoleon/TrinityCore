@@ -745,3 +745,92 @@ TEST_CASE("BotBurstPlan: a member with a press due on the pack goes to no cast a
     STATIC_REQUIRE_FALSE(BotBurstPlan::StaysForBurst(0, true));                 // the caster stands in the pack
     STATIC_REQUIRE_FALSE(BotBurstPlan::StaysForBurst(std::nullopt, false));
 }
+
+TEST_CASE("BotBurstPlan: a later window of a stand asks for what is left of the pack, not for its health", "[BotBurstPlan]")
+{
+    Pack pack;
+    pack.Stands = true;
+    pack.Most = 8;
+    pack.Fighting = 5;
+    pack.At = 5;
+    pack.Health = 0.2;
+    REQUIRE(Gathers(pack, CONFIG) == PackIs::Worn);
+    REQUIRE(Remains(pack, CONFIG) == PackIs::Gathered);
+    SECTION("they are on their way to the tank")
+    {
+        pack.At = 1;
+        REQUIRE(Remains(pack, CONFIG) == PackIs::Away);
+    }
+    SECTION("only the last ones fight")
+    {
+        pack.Fighting = 2;
+        pack.At = 2;
+        REQUIRE(Remains(pack, CONFIG) == PackIs::Few);
+        pack.Undrawn = 3;
+        REQUIRE(Remains(pack, CONFIG) == PackIs::Away);
+    }
+    SECTION("a boss is enough alone")
+    {
+        pack.Boss = true;
+        pack.Fighting = 1;
+        pack.At = 1;
+        REQUIRE(Remains(pack, CONFIG) == PackIs::Gathered);
+    }
+}
+
+TEST_CASE("BotBurstPlan: the second window of a stand opens on the worn pack and is passed for its last creatures", "[BotBurstPlan]")
+{
+    Plan plan;
+    plan.Windows.push_back({ 1, Anchor::Stand, 5, 0, { { ROGUE, 1, Action::Spell, BLADES, 0 } } });
+    plan.Windows.push_back({ 2, Anchor::Stand, 5, 17000, { { ROGUE, 1, Action::Spell, 185313, 0 } } });
+    std::vector<Progress> progress;
+    Facts facts = Fight(1000);
+    facts.WaitsForPack = true;
+    facts.Stands[5] = 1000;
+    // Before the first window was played the pack has to be gathered for the second one too.
+    facts.Remains = PackIs::Gathered;
+    facts.NowMs = 30000;
+    std::vector<Change> changes = Advance(plan, progress, facts, CONFIG);
+    REQUIRE(std::none_of(changes.begin(), changes.end(), [](Change const& change) { return change.What == Event::Opened; }));
+    facts.Gathered = true;
+    changes = Advance(plan, progress, facts, CONFIG);
+    REQUIRE(std::any_of(changes.begin(), changes.end(), [](Change const& change) { return change.Window == 0 && change.What == Event::Opened; }));
+    facts.Gathered = false;
+    SECTION("at its time, with the pack worn")
+    {
+        facts.NowMs = 46999;
+        REQUIRE(Advance(plan, progress, facts, CONFIG).empty());
+        facts.NowMs = 47000;
+        changes = Advance(plan, progress, facts, CONFIG);
+        REQUIRE(changes.size() == 1);
+        REQUIRE(Is(changes, 0, 1, Event::Opened));
+    }
+    SECTION("the rest is on its way")
+    {
+        facts.NowMs = 50000;
+        facts.Remains = PackIs::Away;
+        REQUIRE(Advance(plan, progress, facts, CONFIG).empty());
+    }
+    SECTION("the last creatures")
+    {
+        facts.NowMs = 40000;
+        facts.Remains = PackIs::Few;
+        changes = Advance(plan, progress, facts, CONFIG);
+        REQUIRE(changes.size() == 1);
+        REQUIRE(Is(changes, 0, 1, Event::Passed));
+    }
+}
+
+TEST_CASE("BotBurstPlan: a creature that comes to a fight long under way is the next pack once the first is dead", "[BotBurstPlan]")
+{
+    // The tank stood at 10 s. The rest of its pack came before that and a little after it.
+    CHECK_FALSE(Follows(4000, 10000, CONFIG));
+    CHECK_FALSE(Follows(10000 + CONFIG.GapMs - 1, 10000, CONFIG));
+    // The one that is drawn from the pack's last creatures on.
+    CHECK(Follows(80000, 10000, CONFIG));
+    CHECK_FALSE(Follows(80000, 0, CONFIG));     // nothing stood yet: the gather goes on
+    CHECK_FALSE(Follows(0, 10000, CONFIG));     // nothing fights
+    // Counted by itself it is worth the burst, counted with the dead ones it is not.
+    REQUIRE(Gathers({ true, 1, 1, 0, 10, 0.98 }, CONFIG) == PackIs::Few);
+    REQUIRE(Gathers({ true, 1, 1, 0, 1, 0.98 }, CONFIG) == PackIs::Gathered);
+}

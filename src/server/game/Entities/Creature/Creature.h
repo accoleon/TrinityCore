@@ -465,6 +465,8 @@ class TC_GAME_API Creature : public Unit, public GridObject<Creature>, public Ma
         void SetTarget(ObjectGuid const& guid) override;
         void DoNotReacquireSpellFocusTarget();
         void SetSpellFocus(Spell const* focusSpell, WorldObject const* target);
+        /// Whether a creature stands for a cast: it faces the cast's target, or movement interrupts the cast. A cast with neither goes off on the run.
+        static constexpr bool StandsForCast(bool hasTarget, bool channeled, bool movementInterrupts) { return hasTarget || channeled || movementInterrupts; }
         bool HasSpellFocus(Spell const* focusSpell = nullptr) const override;
         void ReleaseSpellFocus(Spell const* focusSpell = nullptr, bool withDelay = true);
 

@@ -81,6 +81,9 @@ namespace BotDefensiveOrders
     /// count with what they take off too.
     float LastWorthOf(Player* bot, uint32 spell);
 
+    /// Whether \a bot stands in its own \a stance now by what the last plan expects at it (`BotDefensiveValue::WearsStance`); false without a plan.
+    bool WearsStance(Player* bot, uint32 stance);
+
     /// The health \a player lost over the last `BotDefensiveValue::LOST_MS`, percent, by the last plan of its party of five (0: no such plan).
     float LostPctOf(Player const* player);
 

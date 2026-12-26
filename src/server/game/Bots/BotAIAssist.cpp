@@ -794,6 +794,19 @@ BotAI::AssistPick BotAI::ResolveTankThreatPick(Player* anchor, Unit* current)
             take(*summoner, summoner->Hold == TankHold::Loose ? summoner->LooseOn : me, "it summons kill-first creatures, at the gather's stand");
             return pick;
         }
+        // Beside the damage dealers' priority enemy the tank strikes the one with the most health left, which would be left at the end.
+        if (best && BotAssistRules::TankIsFree(rank(*best) > 0, curInReach && cur->Hold == TankHold::Slipping) && PartyPriorityEnemy())
+        {
+            TankThreatEntry const* healthiest = nullptr;
+            for (TankThreatEntry const& entry : view)
+                if (me->IsWithinMeleeRange(entry.Mob) && (!healthiest || entry.Mob->GetHealth() > healthiest->Mob->GetHealth()))
+                    healthiest = &entry;
+            if (healthiest && BotAssistRules::LeavesForHealthiest(curInReach ? double(cur->Mob->GetHealth()) : 0.0, double(healthiest->Mob->GetHealth())))
+            {
+                take(*healthiest, me, "it has the most health left, at the gather's stand");
+                return pick;
+            }
+        }
         if (curInReach && (!best || rank(*best) < 2 || rank(*cur) == 2))
         {
             take(*cur, cur->Hold == TankHold::Loose ? cur->LooseOn : me, "it is in melee reach at the gather's stand");
@@ -1452,6 +1465,24 @@ bool BotAI::UpdatePartyAssist(Player* anchor)
         {
             StopPartyAssist(Trinity::StringFormat("'{}' (entry {}) has far more health left", largest->GetName(), largest->GetEntry()).c_str());
             target = nullptr;
+        }
+    if (target && !ordered && !leftover && sBotRotationMgr->IsPartyHealer(me) && getMSTimeDiff(_assistTargetSinceMs, getMSTime()) >= ChainFocusHoldMs && PartyPriorityEnemy())
+        if (Player const* const tank = ResolveInstanceTank(target))
+        {
+            Unit* healthiest = nullptr;
+            for (Unit* const enemy : PartyFightEnemies(me))
+                if ((!healthiest || enemy->GetHealth() > healthiest->GetHealth()) && enemy->GetExactDist2d(tank) - enemy->GetCombatReach() <= ChainStackYards
+                    && chainUsable(enemy) && !IsSetAside(enemy->GetGUID()) && !HealerDamageOutOfReach(enemy) && me->IsWithinLOSInMap(enemy))
+                    healthiest = enemy;
+            if (healthiest && healthiest != target && BotAssistRules::LeavesForHealthiest(double(target->GetHealth()), double(healthiest->GetHealth())))
+            {
+                StopPartyAssist(Trinity::StringFormat("'{}' (entry {}) has more health left", healthiest->GetName(), healthiest->GetEntry()).c_str());
+                target = healthiest;
+                _assistTarget = target->GetGUID();
+                _assistTargetSinceMs = getMSTime();
+                BotEvent("Combat", "target", "assist").Bot(me).Str("what", "attack").Str("aided", tank->GetName())
+                    .Str("target", target->GetName()).UInt("entry", target->GetEntry()).Str("reason", "stand_most_health").Emit();
+            }
         }
     if (chainFocus && !target && !ordered)
     {

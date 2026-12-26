@@ -16,6 +16,7 @@
  */
 
 #include "tc_catch2.h"
+#include "Creature.h"
 #include "CreatureMeleePlace.h"
 
 using namespace CreatureMeleePlace;
@@ -34,4 +35,12 @@ TEST_CASE("A creature steps apart from another one beside it", "[CreatureMeleePl
     CHECK(StepChancePct(3.0f) == 0.0f);
     // One step at an ordinary distance clears the other's place.
     CHECK(3.5f * STEP_RADIANS > BESIDE_YD);
+}
+
+TEST_CASE("A creature runs on through a cast on itself that movement does not interrupt", "[CreatureMeleePlace]")
+{
+    CHECK_FALSE(Creature::StandsForCast(false, false, false));
+    CHECK(Creature::StandsForCast(false, false, true));
+    CHECK(Creature::StandsForCast(true, false, false));     // it faces its target
+    CHECK(Creature::StandsForCast(false, true, false));
 }

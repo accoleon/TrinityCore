@@ -286,3 +286,22 @@ TEST_CASE("Defensive value: a long reduction is worth every strike of the creatu
     outlook.Streams.clear();
     CHECK_FALSE(Choose(facts, outlook, { shift }, Track()).has_value());
 }
+
+TEST_CASE("Defensive value: a stance is worn for the blow ahead and left with nothing to come", "[botdefensivevalue]")
+{
+    Effect const Stance{ .Share = 0.15f };
+    constexpr uint32 CHANGE_MS = 3000;
+    auto const blow = [](uint32 ms, float pct) { Outlook out; out.Hits.push_back({ ms, pct, 8, false, true }); return out; };
+    CHECK_FALSE(WearsStance(Outlook(), Stance, false, false, CHANGE_MS));
+    CHECK_FALSE(WearsStance(Outlook(), Stance, true, true, CHANGE_MS));
+    CHECK(WearsStance(blow(2500, 45.0f), Stance, false, false, CHANGE_MS));
+    // Too early to put it on, too late to come back to it after leaving it.
+    CHECK_FALSE(WearsStance(blow(5000, 45.0f), Stance, false, false, CHANGE_MS));
+    CHECK(WearsStance(blow(5000, 45.0f), Stance, true, false, CHANGE_MS));
+    // The worn stance has taken its share off the same blow.
+    CHECK(WearsStance(blow(2500, 45.0f * 0.85f), Stance, true, false, CHANGE_MS));
+    // A lighter one is worth it in danger only.
+    CHECK_FALSE(WearsStance(blow(2500, 20.0f), Stance, false, false, CHANGE_MS));
+    CHECK(WearsStance(blow(2500, 20.0f), Stance, false, true, CHANGE_MS));
+    CHECK_FALSE(WearsStance(blow(2500, 5.0f), Stance, false, true, CHANGE_MS));
+}

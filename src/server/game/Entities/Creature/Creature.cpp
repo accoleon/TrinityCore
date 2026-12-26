@@ -3828,6 +3828,10 @@ void Creature::SetSpellFocus(Spell const* focusSpell, WorldObject const* target)
     if (!target && (!focusSpell->GetCastTime() && !spellInfo->IsChanneled()))
         return;
 
+    // a focus holds the creature in place (Creature::IsMovementPreventedByCasting)
+    if (!StandsForCast(target != nullptr, spellInfo->IsChanneled(), spellInfo->InterruptFlags.HasFlag(SpellInterruptFlags::Movement)))
+        return;
+
     // store pre-cast values for target and orientation (used to later restore)
     if (!_spellFocusInfo.Delay)
     { // only overwrite these fields if we aren't transitioning from one spell focus to another

@@ -1,0 +1,12 @@
+ability strikes>=20 / a forecast in the 3 s before / ahead3>=20 / >=40
+1246957 [111, 100, 100, 88]
+1309931 [70, 70, 49, 43]
+1247366 [47, 46, 46, 46]
+melee [3, 3, 1, 1]
+1311572 [2, 2, 2, 2]
+1247367 [2, 2, 2, 2]
+forecast 0 1 n 744 came mean 2 >=20: 0.03 >=40: 0.01
+forecast 1 20 n 79 came mean 14 >=20: 0.18 >=40: 0.04
+forecast 20 40 n 88 came mean 24 >=20: 0.7 >=40: 0.08
+forecast 40 80 n 191 came mean 47 >=20: 0.96 >=40: 0.74
+forecast 80 999 n 11 came mean 71 >=20: 1.0 >=40: 0.91
