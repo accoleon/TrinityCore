@@ -461,7 +461,7 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
                 comes[i] = true;
             char const* const why = seed == waiting.size() ? "boss_closed" : !wayClear(candidate, comes) ? "boss_way"
                 : BotPatrolOrders::WalkMeets(tank, run, candidate->GetPositionX(), candidate->GetPositionY()) ? "boss_patrol"
-                : ender && !BotShelterPlan::FetchesBesideEnder(enderSec, tank->GetExactDist2d(candidate) / OVERLAP_WALK_YD_S) ? "boss_ends_wind"
+                : ender && !BotShelterPlan::FetchesBesideEnder(enderSec, tank->GetExactDist2d(candidate) / OVERLAP_WALK_YD_S, true) ? "boss_ends_wind"
                 : BotShelterOrders::WindMeets(tank, candidate) ? "boss_wind" : bossFits(candidate) ? "" : bossWhy;
             if (*why)
             {
@@ -580,7 +580,7 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
         return together.Waits && BotDungeonPrepRules::MayEndFirst(living, BotDungeonPrepRules::NearlyDead(together.FoughtSec, together.ArriveSec, answer.Yd), together.Passes)
             ? "spare" : "";
     };
-    if (ender && !BotShelterPlan::FetchesBesideEnder(enderSec, answer.Yd / OVERLAP_WALK_YD_S))
+    if (ender && !BotShelterPlan::FetchesBesideEnder(enderSec, answer.Yd / OVERLAP_WALK_YD_S, packBoss != nullptr))
         why = "ends_wind";
     else if (!(ender && BotShelterPlan::EndsBefore(enderSec, untilHazardMs)) && BotShelterOrders::WindMeets(tank, pack.front(), 0,
         BotPullApproach::FetchReachYd(run.PullRoute.KeyLevel, BotTankTools::GatherTag(tank).RangeYd)))

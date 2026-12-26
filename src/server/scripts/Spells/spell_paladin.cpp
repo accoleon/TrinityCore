@@ -3340,12 +3340,19 @@ class spell_pal_item_t6_trinket : public AuraScript
 
 // 633 - Lay on Hands
 // 471195 - Lay on Hands (from 387791 - Empyreal Ward)
+// Effect 0 heals for the paladin's maximum health, which no healing bonus changes; effect 1 holds the percentage of the tooltip.
 class spell_pal_lay_on_hands : public SpellScript
 {
     bool Validate(SpellInfo const* spellInfo) override
     {
         return ValidateSpellInfo({ SPELL_PALADIN_FORBEARANCE })
-            && spellInfo->ExcludeTargetAuraSpell == SPELL_PALADIN_IMMUNE_SHIELD_MARKER;
+            && spellInfo->ExcludeTargetAuraSpell == SPELL_PALADIN_IMMUNE_SHIELD_MARKER
+            && ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+    }
+
+    void PreventTooltipHeal(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
     }
 
     void TriggerForbearance() const
@@ -3358,6 +3365,7 @@ class spell_pal_lay_on_hands : public SpellScript
 
     void Register() override
     {
+        OnEffectHitTarget += SpellEffectFn(spell_pal_lay_on_hands::PreventTooltipHeal, EFFECT_1, SPELL_EFFECT_HEAL_PCT);
         AfterHit += SpellHitFn(spell_pal_lay_on_hands::TriggerForbearance);
     }
 };

@@ -1,0 +1,13 @@
+== Purifying Brew
+24460440 20 brews 107 pool% n 107: p10 54 p25 97 p50 131 p75 195 p90 234 | tick k n 107: p10 35 p25 62 p50 85 p75 130 p90 150 | hp n 107: p10 40 p25 49 p50 64 p75 89 p90 98
+   gap before the next brew n 106: p10 3 p25 5 p50 9 p75 14 p90 26 pairs within 3 s 6 within 4.5 19 of 106
+   lone brews pool% n 72: p10 54 p25 82 p50 130 p75 209 p90 241 | second of a pair pool% n 19: p10 61 p25 92 p50 137 p75 166 p90 207 hp n 19: p10 42 p25 43 p50 56 p75 71 p90 92
+     pool 0-60: 632 s, 13 brews, 1.2/min;     pool 60-100: 319 s, 15 brews, 2.8/min;     pool 100-150: 295 s, 33 brews, 6.7/min;     pool 150-200: 140 s, 21 brews, 9.0/min;     pool 200-300: 62 s, 24 brews, 23.4/min;     pool 300-999: 2 s, 1 brews, 30.0/min;
+26019547 24 brews 219 pool% n 219: p10 35 p25 68 p50 124 p75 193 p90 258 | tick k n 219: p10 27 p25 50 p50 92 p75 143 p90 205 | hp n 218: p10 48 p25 64 p50 78 p75 91 p90 100
+   gap before the next brew n 218: p10 3 p25 4 p50 6 p75 9 p90 14 pairs within 3 s 24 within 4.5 75 of 218
+   lone brews pool% n 96: p10 22 p25 53 p50 91 p75 148 p90 232 | second of a pair pool% n 75: p10 57 p25 83 p50 140 p75 231 p90 276 hp n 75: p10 45 p25 64 p50 77 p75 87 p90 97
+     pool 0-60: 558 s, 45 brews, 4.8/min;     pool 60-100: 324 s, 45 brews, 8.3/min;     pool 100-150: 260 s, 54 brews, 12.5/min;     pool 150-200: 164 s, 24 brews, 8.8/min;     pool 200-300: 134 s, 42 brews, 18.8/min;     pool 300-999: 24 s, 9 brews, 22.5/min;
+26582959 24 brews 219 pool% n 219: p10 41 p25 76 p50 141 p75 222 p90 274 | tick k n 219: p10 31 p25 53 p50 106 p75 159 p90 203 | hp n 219: p10 42 p25 54 p50 73 p75 92 p90 100
+   gap before the next brew n 218: p10 3 p25 4 p50 6 p75 9 p90 12 pairs within 3 s 19 within 4.5 68 of 218
+   lone brews pool% n 104: p10 36 p25 64 p50 129 p75 207 p90 266 | second of a pair pool% n 68: p10 66 p25 94 p50 160 p75 231 p90 290 hp n 68: p10 40 p25 53 p50 73 p75 92 p90 100
+     pool 0-60: 524 s, 39 brews, 4.5/min;     pool 60-100: 276 s, 41 brews, 8.9/min;     pool 100-150: 282 s, 41 brews, 8.7/min;     pool 150-200: 166 s, 30 brews, 10.8/min;     pool 200-300: 139 s, 53 brews, 22.9/min;     pool 300-999: 22 s, 15 brews, 41.9/min;

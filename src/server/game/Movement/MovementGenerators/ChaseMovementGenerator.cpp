@@ -19,12 +19,14 @@
 #include "BotEventLog.h"
 #include "Creature.h"
 #include "CreatureAI.h"
+#include "CreatureMeleePlace.h"
 #include "G3DPosition.hpp"
 #include "Log.h"
 #include "MotionMaster.h"
 #include "MoveSpline.h"
 #include "MoveSplineInit.h"
 #include "PathGenerator.h"
+#include "Random.h"
 #include "StringFormat.h"
 #include "Unit.h"
 
@@ -67,7 +69,7 @@ static void DoMovementInform(Unit* owner, Unit* target)
 }
 
 ChaseMovementGenerator::ChaseMovementGenerator(Unit *target, Optional<ChaseRange> range, Optional<ChaseAngle> angle) : AbstractFollower(ASSERT_NOTNULL(target)), _range(range),
-    _angle(angle), _rangeCheckTimer(RANGE_CHECK_INTERVAL)
+    _angle(angle), _rangeCheckTimer(RANGE_CHECK_INTERVAL), _placeTimer(CreatureMeleePlace::LOOK_MS)
 {
     Priority = MOTION_PRIORITY_NORMAL;
     Flags = MOVEMENTGENERATOR_FLAG_INITIALIZATION_PENDING;
@@ -351,8 +353,51 @@ bool ChaseMovementGenerator::Update(Unit* owner, uint32 diff)
         }
     }
 
+    if (Creature* const cOwner = owner->ToCreature(); cOwner && !_range && !_angle && !owner->HasUnitState(UNIT_STATE_CHASE_MOVE))
+        StepApart(cOwner, target, diff);
+
     // and then, finally, we're done for the tick
     return true;
+}
+
+void ChaseMovementGenerator::StepApart(Creature* owner, Unit* target, uint32 diff)
+{
+    _placeTimer.Update(diff);
+    if (!_placeTimer.Passed())
+        return;
+    _placeTimer.Reset(CreatureMeleePlace::LOOK_MS);
+
+    if (!owner->movespline->Finalized() || owner->IsControlledByPlayer() || owner->IsDungeonBoss() || owner->isWorldBoss() || !owner->CanMelee()
+        || owner->IsIgnoringChaseRange() || owner->HasFlag(CREATURE_STATIC_FLAG_4_DONT_REPOSITION_WITH_FRIENDS_IN_COMBAT)
+        || owner->IsFlying() || owner->IsInWater() || !owner->IsWithinMeleeRange(target))
+        return;
+
+    float nearestYd = CreatureMeleePlace::BESIDE_YD;
+    for (Unit const* const attacker : target->getAttackers())
+        if (attacker != owner && attacker->IsCreature() && attacker->IsAlive())
+            nearestYd = std::min(nearestYd, owner->GetExactDist2d(attacker));
+    float const chance = CreatureMeleePlace::StepChancePct(nearestYd);
+    if (chance <= 0.0f || !roll_chance(chance))
+        return;
+
+    float const angle = target->GetAbsoluteAngle(owner) + (urand(0, 1) ? CreatureMeleePlace::STEP_RADIANS : -CreatureMeleePlace::STEP_RADIANS);
+    float const yards = target->GetExactDist2d(owner);
+    float const x = target->GetPositionX() + yards * std::cos(angle), y = target->GetPositionY() + yards * std::sin(angle);
+    float z = owner->GetPositionZ();
+    owner->UpdateAllowedPositionZ(x, y, z);
+
+    // Only a plain way round the victim, to a place it swings from.
+    PathGenerator path(owner);
+    if (!path.CalculatePath(x, y, z) || path.GetPathType() != PATHFIND_NORMAL
+        || path.GetPathLength() > CreatureMeleePlace::WAY_FACTOR * std::max(1.0f, owner->GetExactDist(x, y, z))
+        || !target->IsWithinLOS(x, y, z + owner->GetCollisionHeight() / 2.0f))
+        return;
+
+    Movement::MoveSplineInit init(owner);
+    init.MovebyPath(path.GetPath());
+    init.SetWalk(true);
+    init.SetFacing(target);
+    init.Launch();
 }
 
 void ChaseMovementGenerator::ResetShortPath(float dist)

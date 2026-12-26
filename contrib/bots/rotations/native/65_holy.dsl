@@ -77,11 +77,10 @@ when knows(4987) and ready(4987) and in_combat and dispel_magic_disease_poison -
 # Item 766: on the tank (the blessing cannot be cast on the paladin itself), when the tank's health
 # 2.5 s ahead is at or below 30 percent and the paladin is above 80 percent.
 when knows(6940) and ready(6940) and in_combat and self_hp_pct > 80 and group_tank and target_projected_hp_pct <= 30 and not target_external_claimed -> cast 6940 group_tank
-# step 2: 633 Lay on Hands
-# On the health a member has now: a projection of 25 percent took it at 60 to 100 percent, most of it lost over full health, and left none for a member
-# that was low. The logged player's four came at 4, 20, 23 and 64 percent. Forbearance 25771 forbids it.
-when knows(633) and self_level >= 14 and ready(633) and in_combat -> cast 633 first(party_members, alive and distance <= 40 and hp_pct <= 20 and not has_aura(25771))
-when knows(633) and self_level >= 14 and ready(633) and in_combat -> cast 633 first(party_members, alive and distance <= 40 and hp_pct <= 35 and not has_aura(25771))
+# step 2: 633 Lay on Hands goes on the member that dies without it (`BotBlowHeal::FullHealOn`, before every row and over a cast). The rows below are for
+# a fight that projection does not see: at 20 percent health with its loss ahead deadly, the tank before the others. Forbearance 25771 forbids it.
+when knows(633) and self_level >= 14 and ready(633) and in_combat -> cast 633 first(party_members, alive and role == tank and distance <= 40 and hp_pct <= 20 and deadly and not has_aura(25771))
+when knows(633) and self_level >= 14 and ready(633) and in_combat -> cast 633 first(party_members, alive and distance <= 40 and hp_pct <= 20 and deadly and not has_aura(25771))
 # step 5: 31884 Avenging Wrath / 216331 Avenging Crusader, on cooldown in combat (retail Holy casts Avenging Wrath
 # 0.52 times per minute, on its cooldown). Item 1118: no Tyr's Deliverance 200652 row (no talent tree carries it).
 # Inside an instance a major cooldown (a cooldown over 60 s) is held for the next boss while its pull comes within the cooldown (`boss_reserve`); outside an instance it is used as before.
@@ -138,11 +137,16 @@ when group_members >= 10 and knows(432459) and knows(415091) and ready(415091) a
 # Word of Glory for a member below 70 percent (the logged player casts it with the lowest member at 42 to 71 percent, quartiles, Shield of the Righteous at 72 to 98).
 # The casts at the enemy below wait for `group_lowest_hp_pct` 60 now and for no member projected below 50: a tank that defers its damage reads healthy while
 # its pool takes it down, and the heals begun once its health has dropped come late.
+# At 3 or 4 Holy Power the empowered Flash of Light goes before it, as the logged paladins cast the two after a Holy Light: it heals as much and brings the
+# Holy Power that lets Word of Glory follow at 5.
 # While Avenging Wrath stands, Blessing of the Forge 433011 repeats every Shield of the Righteous as Forge's Reckoning, which makes it worth nearly three of the
 # others: Word of Glory is for a member that is low now. In three logged Lightsmith keys the spender in Avenging Wrath is Word of Glory in 33 of 44 casts with the
 # lowest member below 60 percent, 14 of 31 at 60 to 70, 37 of 218 above.
-when group_members >= 3 and group_members < 10 and knows(432459) and knows(85673) and ready(85673) and (power(9) >= 3 or has_aura(223819)) and not (has_aura(31884) and knows(433011)) and target_projected_hp_pct < 70 -> cast 85673 party_member
+when group_members >= 3 and group_members < 10 and knows(432459) and knows(85673) and ready(85673) and (power(9) >= 3 or has_aura(223819)) and not (has_aura(31884) and knows(433011)) and target_projected_hp_pct < 70 and (power(9) >= 5 or has_aura(223819) or not has_aura(54149) or target_projected_hp_pct < 35) -> cast 85673 party_member
 when group_members >= 3 and group_members < 10 and knows(432459) and knows(85673) and ready(85673) and (power(9) >= 3 or has_aura(223819)) and has_aura(31884) and knows(433011) and (group_lowest_hp_pct < 60 or target_projected_hp_pct < 50) -> cast 85673 party_member
+# Beside a tank that defers its damage (Stagger 115069) and holds a pack of five or more, every member's next loss is large and the paladin keeps healing at any health:
+# the logged one spends its Holy Power on Word of Glory more often than on Shield of the Righteous there, and attacks with fewer enemies as the paladins of tanks that mitigate do.
+when group_members >= 3 and group_members < 10 and knows(432459) and knows(85673) and ready(85673) and (power(9) >= 3 or has_aura(223819)) and (any(party_members, role == tank and has_aura(115069)) and enemies_within(15) >= 5) and target_projected_hp_pct < 90 and (power(9) >= 5 or has_aura(223819) or not has_aura(54149)) -> cast 85673 party_member
 # Holy Armaments (2 shared charges; Valiance shortens them with each Infusion of Light spent) give 3 Holy Power: with 2 or less, at any health. The talent teaches
 # Holy Bulwark 432459; after one the override 432478 turns the button into Sacred Weapon 432472 and back, and the engine casts what the button casts now. The
 # paladin bears each one whatever its target (Solidarity), so an armament that still stands on it gives Infusion of Light either way. Cast on itself it is never
@@ -155,7 +159,7 @@ when group_members >= 3 and group_members < 10 and knows(432459) and ready(43245
 when group_members >= 3 and group_members < 10 and knows(432459) and ready(432459) and victim and in_combat and power(9) <= 2 and (has_aura(432478) or random_hit_ms < 0 or (random_hit_ms <= 10000 and not ready(498))) -> cast 432459 self
 # Hammer of Wrath 1241413 is the Judgment button while Avenging Wrath runs (Hammer of Wrath 1241288): ahead of the heals that are no emergency. The logged player casts it at
 # every health above 50 percent alike, 40 of 46 with Infusion of Light (2 Holy Power).
-when group_members >= 3 and group_members < 10 and knows(432459) and knows(1241288) and has_aura(31884) and knows(275773) and ready(275773) and victim and in_combat and power(9) <= 3 and group_lowest_hp_pct >= 60 and not any(party_members, alive and projected_hp_pct < 50) -> cast 275773 victim
+when group_members >= 3 and group_members < 10 and knows(432459) and knows(1241288) and has_aura(31884) and knows(275773) and ready(275773) and victim and in_combat and power(9) <= 3 and group_lowest_hp_pct >= 60 and not any(party_members, alive and projected_hp_pct < 50) and (group_lowest_hp_pct >= 80 or not (any(party_members, role == tank and has_aura(115069)) and enemies_within(15) >= 5)) -> cast 275773 victim
 # Hand of Divinity 414273 (two casts with each Avenging Wrath) makes Holy Light instant and cheaper: spent on a hurt member before it runs out, after the Infusion
 # of Light that the last one granted.
 when group_members < 10 and knows(82326) and ready(82326) and in_combat and has_aura(414273) and target_projected_hp_pct < 90 and (not knows(432459) or not has_aura(54149) or target_projected_hp_pct < 60) -> cast 82326 party_member
@@ -168,11 +172,13 @@ when group_members >= 3 and group_members < 10 and knows(432459) and knows(82326
 # 60 percent it gives its global cooldown to the heals (3.0 a minute at 50-75, 2.2 at 35-50, 7 to 9 above). At 5 Holy Power the spender comes first.
 # The heal choice takes a member with one of the paladin's beacons for it while nobody else is in danger (Moment of Compassion 387786: half as much again).
 when group_members >= 3 and group_members < 10 and knows(432459) and knows(19750) and ready(19750) and has_aura(54149) and in_combat and power(9) < 5 and target_projected_hp_pct < 90 -> cast 19750 party_member
+# Beside a tank that defers its damage the empowered Flash of Light goes on any member that has room for it.
+when group_members >= 3 and group_members < 10 and knows(432459) and knows(19750) and ready(19750) and has_aura(54149) and in_combat and power(9) < 5 and (any(party_members, role == tank and has_aura(115069)) and enemies_within(15) >= 5) and target_projected_hp_pct < 98 -> cast 19750 party_member
 # Judgment gives 1 Holy Power, 2 with Infusion of Light, which it takes when no member wants the Flash of Light above. In a row at the enemy the `target_` gates read
 # the enemy's health, so the party's is asked with `group_lowest_hp_pct`.
-when group_members >= 3 and group_members < 10 and knows(432459) and knows(275773) and ready(275773) and victim and in_combat and group_lowest_hp_pct >= 60 and not any(party_members, alive and projected_hp_pct < 50) and (power(9) <= 3 or (power(9) == 4 and not has_aura(54149))) and (not has_aura(54149) or group_lowest_hp_pct >= 80) -> cast 275773 victim
+when group_members >= 3 and group_members < 10 and knows(432459) and knows(275773) and ready(275773) and victim and in_combat and group_lowest_hp_pct >= 60 and not any(party_members, alive and projected_hp_pct < 50) and (power(9) <= 3 or (power(9) == 4 and not has_aura(54149))) and (not has_aura(54149) or group_lowest_hp_pct >= 80) and (group_lowest_hp_pct >= 80 or not (any(party_members, role == tank and has_aura(115069)) and enemies_within(15) >= 5)) -> cast 275773 victim
 # Divine Purpose 223819 makes the next spender free, whatever the Holy Power (163 of the 502 logged spenders cost nothing).
-when group_members >= 3 and group_members < 10 and knows(432459) and knows(415091) and ready(415091) and victim and in_combat and victim_distance <= 5 and (power(9) >= 3 or has_aura(223819)) and group_lowest_hp_pct >= 60 and not any(party_members, alive and projected_hp_pct < 50) -> cast 415091 victim
+when group_members >= 3 and group_members < 10 and knows(432459) and knows(415091) and ready(415091) and victim and in_combat and victim_distance <= 5 and (power(9) >= 3 or has_aura(223819)) and group_lowest_hp_pct >= 60 and not any(party_members, alive and projected_hp_pct < 50) and ((power(9) >= 5 and group_lowest_hp_pct >= 90 and not any(party_members, alive and projected_hp_pct < 80)) or not (any(party_members, role == tank and has_aura(115069)) and enemies_within(15) >= 5)) -> cast 415091 victim
 # A hurt member gets Holy Light before any Holy Shock while Infusion of Light is away: with the set's four pieces it grants Infusion, whose two charges
 # (Inflorescence of the Sunwell 392907) are the next two Flash of Light, and the three together give the Holy Power for a Word of Glory. The logged player's
 # 97 Holy Light and 197 Flash of Light run in that order and none of its Flash of Light is a plain one. Holy Shock is the global cooldown nothing else wants.
@@ -180,8 +186,8 @@ when group_members >= 3 and group_members < 10 and knows(432459) and knows(82326
 # Behind a tank that draws its gather there is no creature to strike: Holy Shock goes on the tank for its Holy Power, as the logged player casts it on the way.
 when group_members >= 3 and group_members < 10 and knows(432459) and knows(20473) and ready(20473) and not victim and pull_gather == 1 and in_combat and group_tank and group_lowest_hp_pct >= 60 and power(9) < 5 -> cast 20473 group_tank
 when group_members >= 3 and group_members < 10 and knows(432459) and knows(20473) and ready(20473) and victim and in_combat and group_lowest_hp_pct >= 60 and not any(party_members, alive and projected_hp_pct < 50) and power(9) < 5 -> cast 20473 victim
-# Light of Dawn: 5 Holy Power, 3+ hurt members inside its 15 yd radius around the paladin (a party; the raid row is above).
-when group_members < 10 and knows(85222) and not has_aura(387178) and ready(85222) and power(9) >= 5 and count(party_members, hp_pct < 95 and distance <= 15) >= 3 -> cast 85222
+# Light of Dawn (not under Lightsmith, whose Holy Power goes to Word of Glory in a party): 5 Holy Power, 3+ hurt members inside its 15 yd radius around the paladin (a party; the raid row is above).
+when group_members < 10 and not knows(432459) and knows(85222) and not has_aura(387178) and ready(85222) and power(9) >= 5 and count(party_members, hp_pct < 95 and distance <= 15) >= 3 -> cast 85222
 # Eternal Flame (Herald of the Sun) / Word of Glory at 5 Holy Power on the hurt member.
 when group_members < 10 and knows(156322) and ready(156322) and power(9) >= 5 and target_projected_hp_pct < 95 -> cast 156322 party_member
 when knows(85673) and ready(85673) and power(9) >= 5 and target_projected_hp_pct < 95 -> cast 85673 party_member
@@ -200,7 +206,7 @@ when knows(19750) and ready(19750) and target_projected_hp_pct < 50 -> cast 1975
 when is_in_instance and not in_combat and group_members < 10 and knows(19750) and ready(19750) and self_mana_pct >= 50 and target_projected_hp_pct < 85 -> cast 19750 party_member
 # The Holy Power spenders at 3+ (raid: the band above; Lightsmith's Word of Glory only below 60 percent, else Shield of the Righteous).
 when group_members >= 10 and knows(85222) and ready(85222) and power(9) >= 3 and count(party_members, hp_pct < 80 and distance <= 40) >= 4 -> cast 85222
-when group_members < 10 and knows(85222) and not has_aura(387178) and ready(85222) and power(9) >= 3 and count(party_members, hp_pct < 90 and distance <= 15) >= 3 -> cast 85222
+when group_members < 10 and not knows(432459) and knows(85222) and not has_aura(387178) and ready(85222) and power(9) >= 3 and count(party_members, hp_pct < 90 and distance <= 15) >= 3 -> cast 85222
 when group_members < 10 and knows(156322) and ready(156322) and power(9) >= 3 and target_projected_hp_pct < 85 -> cast 156322 party_member
 when group_members >= 10 and knows(432459) and knows(85673) and ready(85673) and power(9) >= 3 and target_projected_hp_pct < 60 -> cast 85673 party_member
 when group_members >= 10 and knows(432459) and knows(415091) and ready(415091) and victim and in_combat and victim_distance <= 5 and power(9) >= 3 -> cast 415091 victim
@@ -213,14 +219,17 @@ when knows(85673) and ready(85673) and power(9) >= 3 and target_projected_hp_pct
 when group_members < 10 and knows(82326) and ready(82326) and in_combat and self_mana_pct >= 30 and target_projected_hp_pct < 75 and not ready(20473) and not has_aura(54149) -> cast 82326 party_member
 when (group_members < 10 or knows(387879) or knows(1271221)) and knows(82326) and ready(82326) and in_combat and self_mana_pct >= 40 and target_projected_hp_pct < 60 -> cast 82326 party_member
 when group_members < 10 and knows(19750) and ready(19750) and in_combat and target_projected_hp_pct < 90 -> cast 19750 party_member
-# step 10: 53563 Beacon of Light. In a party the two beacons stand on two damage dealers, a ranged one first: the tank gets the direct heals, which no beacon it
-# carries copies, and stands at full health, where a copy is lost. Beacon of Light goes back to the ranged dealer once that one can carry it again.
-when knows(53563) and not knows(200025) and self_level >= 16 and ready(53563) and group_members < 10 and not any(party_members, role == damage and is_ranged and has_aura(53563)) -> cast 53563 first(party_members, role == damage and is_ranged and not is_self and alive and distance <= 40 and not has_aura(156910))
-when knows(53563) and not knows(200025) and self_level >= 16 and ready(53563) and group_members < 10 and not any(party_members, role == damage and has_aura(53563)) -> cast 53563 first(party_members, role == damage and not is_self and alive and distance <= 40 and not has_aura(156910))
+# step 10: 53563 Beacon of Light. In a party the two beacons stand on two damage dealers, the ranged ones first: a tank that mitigates its damage stands at full
+# health, where a copy is lost. A tank that defers its damage is the member with the most health missing: it carries Beacon of Light, which copies every heal of the
+# others to it and makes its own Flash of Light half as strong again (Moment of Compassion 387786). Beacon of Light goes back to its bearer once that one can carry it again.
+when knows(53563) and not knows(200025) and self_level >= 16 and ready(53563) and group_members < 10 and not any(party_members, role == tank and has_aura(53563)) -> cast 53563 first(party_members, role == tank and has_aura(115069) and alive and distance <= 40)
+when knows(53563) and not knows(200025) and self_level >= 16 and ready(53563) and group_members < 10 and not any(party_members, role == tank and has_aura(115069)) and not any(party_members, role == damage and is_ranged and has_aura(53563)) -> cast 53563 first(party_members, role == damage and is_ranged and not is_self and alive and distance <= 40 and not has_aura(156910))
+when knows(53563) and not knows(200025) and self_level >= 16 and ready(53563) and group_members < 10 and not any(party_members, role == tank and has_aura(115069)) and not any(party_members, role == damage and has_aura(53563)) -> cast 53563 first(party_members, role == damage and not is_self and alive and distance <= 40 and not has_aura(156910))
 # In a raid, or without a damage dealer, on a tank, recast only while no tank carries it: one beacon moves between two tanks,
 # so "a tank lacks it" recast it every global cooldown in a two-tank raid.
 when knows(53563) and not knows(200025) and self_level >= 16 and ready(53563) and (group_members >= 10 or not any(party_members, role == damage)) and any(party_members, role == tank) and not any(party_members, role == tank and has_aura(53563)) -> cast 53563 first(party_members, role == tank)
-# Beacon of Faith 156910: the second beacon, on another damage dealer; in a raid, or with fewer than two of them, on a member that carries neither.
+# Beacon of Faith 156910: the second beacon, on another damage dealer, a ranged one first (a melee one restores its own health and loses more of the copies); in a raid, or with fewer than two of them, on a member that carries neither.
+when knows(156910) and ready(156910) and group_members >= 3 and group_members < 10 and any(party_members, has_aura(53563)) and not any(party_members, role == damage and is_ranged and has_aura(156910)) -> cast 156910 first(party_members, role == damage and is_ranged and not is_self and alive and distance <= 40 and not has_aura(53563))
 when knows(156910) and ready(156910) and group_members >= 3 and group_members < 10 and any(party_members, has_aura(53563)) and not any(party_members, role == damage and has_aura(156910)) -> cast 156910 first(party_members, role == damage and not is_self and alive and distance <= 40 and not has_aura(53563))
 when knows(156910) and ready(156910) and group_members >= 3 and (group_members >= 10 or count(party_members, role == damage) < 2) and any(party_members, has_aura(53563)) and not any(party_members, has_aura(156910)) -> cast 156910 first(party_members, not has_aura(53563) and distance <= 40)
 # Beacon of Virtue 200025 (the talent replaces Beacon of Light): a short beacon on an injured ally and the injured allies

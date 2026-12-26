@@ -322,10 +322,17 @@ namespace BotBurstPlan
         return "unknown";
     }
 
+    bool ComesSoon(float yd, float speed, float atYd, Config const& config)
+    {
+        return speed > 0.0f && (yd - atYd) * 1000.0f <= speed * float(config.PackSoonMs);
+    }
+
     PackIs Gathers(Pack const& pack, Config const& config)
     {
-        double const share = !pack.Undrawn && pack.StoodMs >= config.PackLateMs ? config.PackShareLate : config.PackShare;
-        if (!pack.Stands || !pack.At || double(pack.At) < share * double(pack.Fighting + pack.Undrawn))
+        double const at = double(pack.At), all = double(pack.Fighting + pack.Undrawn);
+        bool const whole = at >= config.PackShare * all;
+        bool const restIsFar = !pack.Undrawn && at >= config.PackShareLate * all && at >= config.PackShare * double(pack.At + pack.Soon);
+        if (!pack.Stands || !pack.At || (!whole && !restIsFar))
             return PackIs::Away;
         if (double(pack.At) < config.PackLeft * double(pack.Most))
             return PackIs::Few;

@@ -17,6 +17,7 @@
 
 #include "BotBlowHeal.h"
 #include <algorithm>
+#include <limits>
 #include <tuple>
 
 namespace BotBlowHeal
@@ -140,6 +141,51 @@ namespace BotBlowHeal
                 return false;
         }
         return lossPoints > gives;
+    }
+
+    std::optional<std::size_t> FullHealOn(std::vector<Falling> const& members)
+    {
+        bool const threatened = std::any_of(members.begin(), members.end(), [](Falling const& one) { return one.Tank && one.Threatened; });
+        std::optional<std::size_t> best;
+        for (std::size_t i = 0; i < members.size(); ++i)
+        {
+            Falling const& one = members[i];
+            if (!one.Dies || one.HealthPct > FULL_HEAL_PCT || (threatened && !one.Tank && !one.Self))
+                continue;
+            if (!best || std::make_tuple(!one.Tank, one.HealthPct) < std::make_tuple(!members[*best].Tank, members[*best].HealthPct))
+                best = i;
+        }
+        return best;
+    }
+
+    uint32 RunsOutMs(float nowPct, float lossPctPerSec, float healPctPerSec)
+    {
+        float const net = lossPctPerSec - healPctPerSec;
+        float const ms = net > 0.0f ? std::max(0.0f, nowPct) / net * 1000.0f : 0.0f;
+        return net <= 0.0f || ms >= 3600000.0f ? std::numeric_limits<uint32>::max() : uint32(ms);
+    }
+
+    bool HealsAll(uint32 startMs, std::vector<Dying> members, Config const& config)
+    {
+        std::sort(members.begin(), members.end(), [](Dying const& a, Dying const& b) { return a.DeadMs < b.DeadMs; });
+        uint32 atMs = startMs;
+        for (Dying const& one : members)
+        {
+            if (atMs + one.HealMs + config.LandSlackMs > one.DeadMs)
+                return false;
+            atMs += std::max(one.HealMs, config.GcdMs);
+        }
+        return true;
+    }
+
+    bool TankFirst(Dying const& tank, std::vector<Dying> const& others, Config const& config)
+    {
+        if (!HealsAll(0, { tank }, config))
+            return false;
+        if (HealsAll(std::max(tank.HealMs, config.GcdMs), others, config))
+            return true;
+        Dying const& first = *std::min_element(others.begin(), others.end(), [](Dying const& a, Dying const& b) { return a.DeadMs < b.DeadMs; });
+        return !HealsAll(std::max(first.HealMs, config.GcdMs), { tank }, config);
     }
 
     bool DropsCast(std::vector<float> const& shorts, std::vector<float> const& amounts, uint32 castLeftMs, uint32 fastestMs, uint32 landMs,

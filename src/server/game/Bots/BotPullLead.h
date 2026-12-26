@@ -22,7 +22,7 @@
 #include <algorithm>
 
 /// How far the puller of a gather goes ahead of its party's healer, on plain values (`BotPullApproachOrders::WaitsForHealer`). A puller in good health
-/// draws on whatever its lead: the logged one runs its whole draw with the healer up to 49 yd behind, and the healer closes up at the stand. One that
+/// draws on whatever its lead: the healer closes up at the stand. One that
 /// is hurt stands with what it drew until the healer has closed up.
 namespace BotPullLead
 {
@@ -48,7 +48,7 @@ namespace BotPullLead
     constexpr float HEALTHY_PCT = 60.0f;
     /// Below this one it does not stand on the way either: the stand has its defensives and the party.
     constexpr float PULLER_PCT = 40.0f;
-    /// The puller spends no speed spell on its draw with its healer farther behind: the logged one rolls on at 31 yd.
+    /// The puller spends no speed spell on its draw with its healer farther behind.
     constexpr float SPEED_YD = 32.0f;
 
     struct View

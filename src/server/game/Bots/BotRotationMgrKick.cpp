@@ -1803,7 +1803,6 @@ namespace
         uint32 HoldSpell = 0;
         float Radius = 0.0f;
         uint32 DelayMs = 0;
-        bool Thrown = false;    // its area lies round its target: ordered for the tank's relief alone (`PlanTankRelief`)
     };
 
     bool AppliesCastStop(SpellInfo const* info)
@@ -1845,7 +1844,6 @@ namespace
                 { CLASS_DEMON_HUNTER, 179057, true, false },                // Chaos Nova
                 { CLASS_PRIEST, 8122, true, false },                        // Psychic Scream
                 { CLASS_WARLOCK, 5484, true, false },                       // Howl of Terror
-                { CLASS_WARLOCK, 30283, true, true, 0, 0.0f, 1500, true },  // Shadowfury (thrown at a unit's place after its cast)
                 { CLASS_WARLOCK, 6789, false, true },                       // Mortal Coil
                 { CLASS_ROGUE, 2094, false, true },                         // Blind
                 { CLASS_ROGUE, 408, false, true },                          // Kidney Shot
@@ -2039,7 +2037,7 @@ BotGatherProjection::CastAnswer BotRotationMgr::PartyCastAnswer(std::vector<Play
             answer.Interrupts.push_back({ std::max(1.0, cooldownMs / 1000.0), leftMs / 1000.0, IsPartyHealer(member) });
         for (StopAbility const& ability : StopTable())
         {
-            if (ability.Class != member->GetClass() || ability.Thrown || !member->HasSpell(ability.Spell))
+            if (ability.Class != member->GetClass() || !member->HasSpell(ability.Spell))
                 continue;
             SpellInfo const* const info = sSpellMgr->GetSpellInfo(ability.Spell, DIFFICULTY_NONE);
             SpellInfo const* const hold = sSpellMgr->GetSpellInfo(ability.HoldSpell ? ability.HoldSpell : ability.Spell, DIFFICULTY_NONE);
@@ -2284,7 +2282,7 @@ void BotRotationMgr::PlanStopOrders(BotInstanceController& controller, Map* map,
 
         auto const readyStop = [&](Player* member, StopAbility const& ability)
         {
-            if (ability.Class != member->GetClass() || ability.Thrown || !member->HasSpell(ability.Spell))
+            if (ability.Class != member->GetClass() || !member->HasSpell(ability.Spell))
                 return false;
             SpellInfo const* const info = sSpellMgr->GetSpellInfo(ability.Spell, DIFFICULTY_NONE);
             SpellInfo const* const hold = sSpellMgr->GetSpellInfo(ability.HoldSpell ? ability.HoldSpell : ability.Spell, DIFFICULTY_NONE);
@@ -2635,7 +2633,7 @@ void BotRotationMgr::PlanLooseStops(BotInstanceController& controller, Map* map)
             if (member == tank || controller.BattleResLane().AcceptedOrderOf(member->GetGUID()))
                 continue;
             for (StopAbility const& ability : StopTable())
-                if (ability.Class == member->GetClass() && !ability.Thrown)
+                if (ability.Class == member->GetClass())
                     consider(member, ability);
             for (uint32 const spell : BotAfterTankOrders::PushSpells())
                 if (SpellInfo const* const info = member->HasSpell(spell) ? sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE) : nullptr)
@@ -2765,7 +2763,7 @@ void BotRotationMgr::PlanTankRelief(BotInstanceController& controller, Map* map)
             }
             for (StopAbility const& ability : StopTable())
             {
-                if (ability.Class != member->GetClass() || ability.Radius <= 0.0f || !member->HasSpell(ability.Spell))
+                if (ability.Class != member->GetClass() || ability.Radius <= 0.0f || !BotTankRelief::TakesStun(ability.Spell) || !member->HasSpell(ability.Spell))
                     continue;
                 SpellInfo const* const info = sSpellMgr->GetSpellInfo(ability.Spell, DIFFICULTY_NONE);
                 SpellInfo const* const hold = sSpellMgr->GetSpellInfo(ability.HoldSpell ? ability.HoldSpell : ability.Spell, DIFFICULTY_NONE);
@@ -2777,8 +2775,6 @@ void BotRotationMgr::PlanTankRelief(BotInstanceController& controller, Map* map)
                     paid = paid && (price.Amount <= 0 || member->GetPower(price.Power) >= price.Amount);
                 if (!paid)
                     continue;
-                // Thrown at a creature the area lies round it; a cone and a circle lie round the member.
-                bool const thrown = ability.Thrown;
                 Creature* const middle = *std::min_element(pack.begin(), pack.end(), [&](Creature const* a, Creature const* b)
                 {
                     auto const spread = [&](Creature const* from)
@@ -2790,13 +2786,12 @@ void BotRotationMgr::PlanTankRelief(BotInstanceController& controller, Map* map)
                     };
                     return spread(a) < spread(b);
                 });
-                if ((thrown || !ability.Area) && (!member->IsWithinLOSInMap(middle) || (thrown && member->GetDistance(middle) > info->GetMaxRange(false, member))))
+                if (!ability.Area && !member->IsWithinLOSInMap(middle))
                     continue;
                 Pick pick{ member, &ability, middle, {} };
-                WorldObject const* const centre = thrown ? static_cast<WorldObject const*>(middle) : member;
                 for (Creature* const creature : pack)
                 {
-                    if (creature->GetDistance(centre) > ability.Radius - (thrown ? 0.0f : STOP_RADIUS_MARGIN_YD) || creature->IsImmunedToSpell(hold, MAX_EFFECT_MASK, member))
+                    if (creature->GetDistance(member) > ability.Radius - STOP_RADIUS_MARGIN_YD || creature->IsImmunedToSpell(hold, MAX_EFFECT_MASK, member))
                         continue;
                     if (!ability.Area && std::cos(member->GetAbsoluteAngle(creature) - member->GetAbsoluteAngle(middle)) < 0.7f)
                         continue;

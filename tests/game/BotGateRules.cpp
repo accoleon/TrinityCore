@@ -519,6 +519,16 @@ TEST_CASE("BotGateRules: in the last seconds of a fight a member leaves for a sp
     REQUIRE_FALSE(LeavesFightEnd(8.0f, 25.0f, 7.0f));
     REQUIRE(LeavesFightEnd(4.0f, 25.0f, 7.0f));
 
+    // Far from the puller it goes only at the very end: the fight outlasts its estimate.
+    REQUIRE(NearFight(7.0f, 40.0f));
+    REQUIRE_FALSE(NearFight(7.0f, 139.0f));
+    REQUIRE(NearFight(2.0f, 139.0f));
+    // One sent there comes back when the fight goes on, unless it is most of the way; one nearby does not.
+    REQUIRE(ComesBack(12.0f, 30.0f, 139.0f));
+    REQUIRE_FALSE(ComesBack(6.0f, 30.0f, 139.0f));
+    REQUIRE_FALSE(ComesBack(12.0f, 90.0f, 139.0f));
+    REQUIRE_FALSE(ComesBack(12.0f, 30.0f, 35.0f));
+
     // One at a time, the longest way first; everybody at the very end.
     std::vector<Helper> const helpers{ { 0, 0 }, { 0, 0 } };
     std::vector<Site> const sites{ { 25, 0, Part::Gathers, { true, true } }, { 90, 0, Part::Gathers, { true, true } } };

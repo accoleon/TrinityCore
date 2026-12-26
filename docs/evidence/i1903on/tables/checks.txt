@@ -1,0 +1,9 @@
+$ worldserver --version
+TrinityCore rev. 40d3d6973ca3 2026-12-25 15:27:01 -0800 (slice/i1903on branch) (Linux, x86_64, Release, Static)
+$ ./stack.sh rev i1903on
+rev ok: i1903on runs 40d3d6973ca3 (its tree HEAD)
+$ wow-sql-migration check --tree stacks/active/i1903on/tree --stack i1903on
+hotfixes files=89 applied=89 pending=0 newest=bots_2_data_zulaman_ani_talk_durations.sql
+verdict: ok
+$ tests
+All tests passed (765348 assertions in 1568 test cases)

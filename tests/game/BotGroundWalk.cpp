@@ -230,7 +230,7 @@ TEST_CASE("A thrown melee dealer asks for a way back to its victim, not on to th
 {
     CHECK(AskInFlight(false, true, true, false) == FlightAsk::Walk);
     CHECK(AskInFlight(true, true, true, false) == FlightAsk::Return);
-    CHECK(AskInFlight(true, true, true, true) == FlightAsk::Nothing);
+    CHECK(AskInFlight(true, true, true, true) == FlightAsk::Nothing);     // it leaves an area, or its circle is behind it
     CHECK(AskInFlight(true, true, false, false) == FlightAsk::Nothing);
     CHECK(AskInFlight(true, false, true, false) == FlightAsk::Nothing);
 }

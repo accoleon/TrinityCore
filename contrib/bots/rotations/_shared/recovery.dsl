@@ -45,6 +45,9 @@ when not in_combat and not is_moving and (resting or not movement_is_mounted) an
 # In-combat emergency (user 2026-10-18 'HS<35, potion<25'): a healthstone first (no potion
 # cooldown), then the strongest heal potion; a mana potion at 20 % mana for a mana user (heal and
 # mana potions share one cooldown, so the engine's fall-through keeps them apart).
+# A tank takes them earlier while its loss ahead is deadly: a pack takes half its health at once. The healthstone comes first, the potion when it was not enough.
+when in_combat and self_hp_pct < 50 and self_deadly and group_members >= 3 and any(party_members, is_self and role == tank) -> use_item healthstone
+when in_combat and self_hp_pct < 40 and self_deadly and group_members >= 3 and group_members < 10 and not encounter_in_progress and any(party_members, is_self and role == tank) -> use_item heal_potion
 when in_combat and self_hp_pct < 35 -> use_item healthstone
 # A potion comes back after five minutes, once a boss fight: in a party's encounter it is kept until the health left goes within
 # a second, so it is not gone when a later hit finds the bot with nothing else.

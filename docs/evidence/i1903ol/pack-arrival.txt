@@ -1,0 +1,63 @@
+# i1903oh
+ 1 24460440 stop 35.4 0.8 near +10.5 (key 45.9) slowed in the draw 3 | no meeting []
+ 2 24460440 stop 33.7 0.8 near +10.0 (key 43.7) slowed in the draw 0 | no meeting []
+ 3 24460440 stop 33.6 0.8 near +14.0 (key 47.6) slowed in the draw 2 | no meeting []
+ 4 24460440 stop 37.8 0.8 near +10.0 (key 47.8) slowed in the draw 5 | no meeting []
+ 5 24460440 stop 34.6 0.8 near +17.0 (key 51.6) slowed in the draw 10 | no meeting []
+ 6 24460440 stop 43.6 0.8 near +5.5 (key 49.1) slowed in the draw 1 | no meeting []
+ 7 24460440 stop 46.0 0.8 near +7.0 (key 53.0) slowed in the draw 10 | no meeting []
+ 8 24460440 stop 42.6 0.8 near +5.5 (key 48.1) slowed in the draw 2 | no meeting []
+ 9 24460440 stop 32.2 0.8 near +14.0 (key 46.2) slowed in the draw 5 | no meeting []
+ 10 24460440 stop 43.2 0.8 near +8.0 (key 51.2) slowed in the draw 0 | no meeting []
+== log-24460440 stop 36.6 0.8 near after the stop: median 10.0 [5.5, 5.5, 7.0, 8.0, 10.0, 10.0, 10.5, 14.0, 14.0, 17.0] by key second 48.0
+
+# i1903ok
+ 1 24460440 stop 34.9 0.8 near +11.5 (key 46.4) slowed in the draw 1 | no meeting []
+ 2 24460440 stop 45.2 0.8 near +4.5 (key 49.7) slowed in the draw 1 | no meeting []
+ 3 24460440 stop 44.0 0.8 near +12.5 (key 56.5) slowed in the draw 8 | no meeting []
+ 4 24460440 stop 38.5 0.8 near +14.5 (key 53.0) slowed in the draw 3 | no meeting []
+ 5 24460440 stop 41.8 0.8 near +8.5 (key 50.3) slowed in the draw 4 | no meeting []
+ 6 24460440 stop 38.0 0.8 near +10.0 (key 48.0) slowed in the draw 13 | no meeting []
+ 7 24460440 stop 44.7 0.8 near +9.5 (key 54.2) slowed in the draw 7 | no meeting []
+ 8 24460440 stop 43.6 0.8 near +8.0 (key 51.6) slowed in the draw 3 | no meeting []
+ 9 24460440 stop 37.8 0.8 near +7.0 (key 44.8) slowed in the draw 5 | no meeting []
+ 10 24460440 stop 44.8 0.8 near +6.5 (key 51.3) slowed in the draw 5 | no meeting []
+ 11 23320902 stop 36.4 0.8 near +7.5 (key 43.9) slowed in the draw 0 | no meeting []
+ 12 23320902 stop 35.0 0.8 near +13.0 (key 48.0) slowed in the draw 0 | no meeting []
+ 13 23351536 stop 26.9 0.8 near +4.5 (key 31.4) slowed in the draw 0 | no meeting []
+ 14 23351536 stop 31.4 0.8 near +7.0 (key 38.4) slowed in the draw 0 | no meeting []
+ 15 24953478 stop 49.5 0.8 near +12.5 (key 62.0) slowed in the draw 0 | no meeting []
+ 16 24953478 stop 36.7 0.8 near +12.5 (key 49.2) slowed in the draw 0 | no meeting []
+ 17 27677950 stop 24.6 0.8 near +-1.0 (key 23.6) slowed in the draw 0 | no meeting []
+ 18 27677950 stop 30.0 0.8 near +-1.0 (key 29.0) slowed in the draw 0 | no meeting []
+== log-24460440 stop 42.7 0.8 near after the stop: median 9.0 [4.5, 6.5, 7.0, 8.0, 8.5, 9.5, 10.0, 11.5, 12.5, 14.5] by key second 50.8
+== log-23320902 stop 35.7 0.8 near after the stop: median 10.25 [7.5, 13.0] by key second 46.0
+== log-23351536 stop 29.1 0.8 near after the stop: median 5.75 [4.5, 7.0] by key second 34.9
+== log-24953478 stop 43.1 0.8 near after the stop: median 12.5 [12.5, 12.5] by key second 55.6
+== log-27677950 stop 27.3 0.8 near after the stop: median -1.0 [-1.0, -1.0] by key second 26.3
+
+# i1903ol
+ 1 24460440 stop 42.8 0.8 near +2.0 (key 44.8) slowed in the draw 2 | meets: walk 20 yd, closes 2.7 s for 4.3 at the place, 19 yd from it
+ 2 24460440 stop 34.6 0.8 near +9.0 (key 43.6) slowed in the draw 2 | meets: walk 8 yd, closes 4.2 s for 5.7 at the place, 19 yd from it
+ 3 24460440 stop 44.0 0.8 near +6.0 (key 50.0) slowed in the draw 0 | meets: walk 16 yd, closes 2.4 s for 5.7 at the place, 29 yd from it
+ 4 24460440 stop 43.0 0.8 near +4.5 (key 47.5) slowed in the draw 0 | meets: walk 12 yd, closes 3.4 s for 5.7 at the place, 30 yd from it
+ 5 24460440 stop 45.1 0.8 near +5.5 (key 50.6) slowed in the draw 4 | meets: walk 16 yd, closes 2.2 s for 5.7 at the place, 30 yd from it
+ 6 24460440 stop 41.6 0.8 near +4.5 (key 46.1) slowed in the draw 5 | meets: walk 16 yd, closes 4.7 s for 8.1 at the place, 29 yd from it
+ 7 24460440 stop 35.2 0.8 near +6.0 (key 41.2) slowed in the draw 7 | meets: walk 20 yd, closes 4.0 s for 7.0 at the place, 30 yd from it
+ 8 24460440 stop 36.4 0.8 near +7.5 (key 43.9) slowed in the draw 2 | meets: walk 12 yd, closes 5.0 s for 7.3 at the place, 22 yd from it
+ 9 24460440 stop 45.0 0.8 near +1.5 (key 46.5) slowed in the draw 12 | meets: walk 4 yd, closes 0.5 s for 2.1 at the place, 13 yd from it
+ 10 24460440 stop 36.4 0.8 near +8.0 (key 44.4) slowed in the draw 1 | meets: walk 4 yd, closes 4.6 s for 6.2 at the place, 18 yd from it
+ 11 23320902 stop 34.1 0.8 near +16.5 (key 50.6) slowed in the draw 0 | no meeting []
+ 12 23320902 stop 40.6 0.8 near +5.0 (key 45.6) slowed in the draw 0 | meets: walk 24 yd, closes 5.1 s for 8.0 at the place, 27 yd from it
+ 13 23351536 stop 30.4 0.8 near +7.0 (key 37.4) slowed in the draw 0 | meets: walk 4 yd, closes 3.2 s for 4.5 at the place, 13 yd from it
+ 14 23351536 stop 27.6 0.8 near +6.5 (key 34.1) slowed in the draw 0 | meets: walk 4 yd, closes 3.7 s for 6.5 at the place, 20 yd from it
+ 15 24953478 stop 38.8 0.8 near +2.5 (key 41.3) slowed in the draw 0 | meets: walk 28 yd, closes 5.3 s for 9.7 at the place, 30 yd from it
+ 16 24953478 stop 39.7 0.8 near +2.5 (key 42.2) slowed in the draw 0 | meets: walk 24 yd, closes 5.3 s for 8.7 at the place, 27 yd from it
+ 17 27677950 stop 23.9 0.8 near +-0.5 (key 23.4) slowed in the draw 0 | no meeting []
+ 18 27677950 stop 21.3 0.8 near +1.0 (key 22.3) slowed in the draw 0 | no meeting []
+== log-24460440 stop 42.2 0.8 near after the stop: median 5.75 [1.5, 2.0, 4.5, 4.5, 5.5, 6.0, 6.0, 7.5, 8.0, 9.0] by key second 45.5
+== log-23320902 stop 37.4 0.8 near after the stop: median 10.75 [5.0, 16.5] by key second 48.1
+== log-23351536 stop 29.0 0.8 near after the stop: median 6.75 [6.5, 7.0] by key second 35.7
+== log-24953478 stop 39.2 0.8 near after the stop: median 2.5 [2.5, 2.5] by key second 41.7
+== log-27677950 stop 22.6 0.8 near after the stop: median 0.25 [-0.5, 1.0] by key second 22.9
+

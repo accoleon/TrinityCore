@@ -247,9 +247,18 @@ namespace BotGateRules
     {
         return leftSec <= yd / (yardsPerSec > 1.0f ? yardsPerSec : 1.0f) + FIGHT_ENDS_SPARE_SEC;
     }
+    /// ... and whether it goes that far from it: until the fight's last FIGHT_LAST_SEC only to a spawn \a pullerYd or less from the puller, within the
+    /// healer's reach. The party's damage falls with the member that leaves and with each creature that dies, so the fight outlasts its estimate.
+    inline constexpr float FIGHT_LAST_SEC = 2.0f;
+    inline constexpr float FIGHT_LEAVE_YD = 40.0f;
+    constexpr bool NearFight(float leftSec, float pullerYd) { return leftSec <= FIGHT_LAST_SEC || pullerYd <= FIGHT_LEAVE_YD; }
+    /// Whether a member on its way to a spawn beyond that comes back: it is \a pullerYd from the puller, and the fight goes on for \a leftSec yet.
+    constexpr bool ComesBack(float leftSec, float pullerYd, float spawnPullerYd)
+    {
+        return spawnPullerYd > FIGHT_LEAVE_YD && pullerYd <= 2.0f * FIGHT_LEAVE_YD && leftSec > FIGHT_ENDS_SEC;
+    }
     /// The errand given in a fight that ends: one member at a time (\a away: one is out), the longest way first, because the party waits for that
     /// one the longest; all of them in its last FIGHT_LAST_SEC.
-    inline constexpr float FIGHT_LAST_SEC = 2.0f;
     inline std::vector<Errand> AtFightEnd(std::vector<Errand> errands, std::vector<Helper> const& helpers, std::vector<Site> const& sites, float leftSec, bool away)
     {
         if (leftSec <= FIGHT_LAST_SEC || errands.empty())

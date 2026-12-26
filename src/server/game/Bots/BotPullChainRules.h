@@ -80,6 +80,10 @@ namespace BotPullChainRules
     /// (\a reaches) stops there: a large creature stands farther than `COMPACT_NEAR_YD`, and steps away from it only lead the
     /// tank off its damage dealers.
     constexpr bool Straggles(float yd, bool reaches) { return yd > COMPACT_NEAR_YD && yd <= STRAGGLER_YD && !reaches; }
+    /// Whether the pack still walks up to the stand: more than this share of the \a coming creatures are farther off than `STRAGGLER_YD` (\a far).
+    /// The tank's compacting steps lead away from the pack and wait until then: each lengthens the way of every creature behind.
+    constexpr float WALKS_UP_SHARE = 0.2f;
+    constexpr bool PackWalksUp(uint32 far, uint32 coming) { return float(far) > WALKS_UP_SHARE * float(coming); }
     /// Whether the tank's step to a spot \a spotYd from a summoner of kill-first creatures waits: the summoner stands in its own cast
     /// inside the tank's melee reach \a reachYd, so it does not follow, and the spot is outside that reach.
     constexpr bool StepLeavesSummoner(float hereYd, float spotYd, float reachYd) { return hereYd <= reachYd && spotYd > reachYd; }
@@ -235,8 +239,14 @@ namespace BotPullChainRules
         return toStand && inCombat && stepCovered && !standCovered;
     }
     /// How long a member waits at the rim of lasting ground that closes its way behind the puller before it crosses: the puller is a second's
-    /// walk further every second, and one that stays is out of the healer's reach. The healer itself does not wait (`HealerKeepsUpWithDraw`).
+    /// walk further every second, and one that stays is out of the healer's reach. The healer itself does not wait (`HealerKeepsUpWithDraw`),
+    /// nor does a member that goes with the draw or to its stand (\a withDraw) with the health to cross.
     constexpr uint32 GROUND_HOLD_MS = 1500;
+    constexpr float GROUND_CROSS_HP_PCT = 50.0f;
+    constexpr uint32 GroundHoldMs(bool healerKeepsUp, bool withDraw, float healthPct)
+    {
+        return healerKeepsUp || (withDraw && healthPct >= GROUND_CROSS_HP_PCT) ? 0 : GROUND_HOLD_MS;
+    }
     /// A wait point or stand that lies in lasting ground is taken up to this far beside it.
     constexpr float GROUND_ASIDE_YD = 12.0f;
 
@@ -303,6 +313,31 @@ namespace BotPullChainRules
     /// Whether the member has a way to the stand: its own, the trail's, or the stand is beside it. Without one it stays on the trail:
     /// the straight way may end before creatures nobody draws.
     constexpr bool HasWay(float ownYd, bool trailLeads, float standYd) { return ownYd >= 0.0f || trailLeads || standYd <= OWN_WAY_STAND_YD; }
+
+    /// A damage dealer goes to the known place of a stand at the puller by its own way, while the puller still draws on past it, once it would come
+    /// there (\a memberSec) after the puller (\a pullerSec), or near the place no more than this long before it: until then it goes with the puller,
+    /// for a member out by itself takes what the drawn creatures shoot, out of the healer's reach. One that left for it (\a left) goes on, and stands
+    /// before a creature the puller has yet to draw. The whole of the way must be \a open: nothing stands on it but what the puller draws before
+    /// the member comes there (`DrawnInTime`).
+    constexpr float AHEAD_LEAD_SEC = 4.0f;
+    constexpr float AHEAD_NEAR_YD = 40.0f;
+    /// The first of the way it walks is clear of what is not drawn (\a clearYd): two samples of it, or all of it. The puller draws the rest open ahead of it.
+    constexpr float AHEAD_CLEAR_YD = OWN_WAY_STEP_YD * 2.0f;
+    constexpr bool GoesAhead(bool left, bool open, float pullerSec, float memberSec, float wayYd, float clearYd)
+    {
+        return open && wayYd >= 0.0f && (left || (memberSec + (wayYd <= AHEAD_NEAR_YD ? AHEAD_LEAD_SEC : 0.0f) >= pullerSec && (clearYd >= AHEAD_CLEAR_YD || clearYd >= wayYd)));
+    }
+    constexpr float AHEAD_DRAW_SEC = 2.0f;
+    constexpr bool DrawnInTime(float drawSec, float memberSec) { return drawSec <= memberSec + AHEAD_DRAW_SEC; }
+    /// It stops short of the place, where the pack will stand: a ranged member at its casting distance, a melee member beside it.
+    constexpr float AHEAD_RANGED_YD = 18.0f;
+    constexpr float AHEAD_MELEE_YD = 8.0f;
+    constexpr float AheadStopYd(bool melee) { return melee ? AHEAD_MELEE_YD : AHEAD_RANGED_YD; }
+    /// The yards of its next leg on that way; 0: it is there.
+    constexpr float AheadLegYd(float wayYd, float clearYd, float stopYd)
+    {
+        return std::max(0.0f, std::min({ OWN_WAY_STEP_YD * OWN_WAY_LEG_STEPS, clearYd, wayYd - stopYd }));
+    }
 
     /// A member a drawn creature goes for while the puller draws goes to the puller, whose strikes and taunt take it over: nobody
     /// answers it at the wait point. The tagger brings its own packs to the stand.

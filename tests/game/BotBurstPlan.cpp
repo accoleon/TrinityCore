@@ -200,7 +200,8 @@ TEST_CASE("BotBurstPlan: a pack is gathered with its creatures at the tank, aliv
     REQUIRE(Gathers({ true, 4, 13, 5, 18, 1.0 }, CONFIG) == PackIs::Away);
     // All that fight are at the tank and a part is still to be drawn.
     REQUIRE(Gathers({ true, 13, 13, 5, 18, 1.0 }, CONFIG) == PackIs::Away);
-    REQUIRE(Gathers({ true, 14, 18, 0, 18, 1.0 }, CONFIG) == PackIs::Away);
+    // The last four walk up.
+    REQUIRE(Gathers({ true, 14, 18, 0, 18, 1.0, 0, 4 }, CONFIG) == PackIs::Away);
     REQUIRE(Gathers({ true, 15, 18, 0, 18, 0.95 }, CONFIG) == PackIs::Gathered);
     // The tank walks on with them.
     REQUIRE(Gathers({ false, 18, 18, 0, 18, 1.0 }, CONFIG) == PackIs::Away);
@@ -211,16 +212,24 @@ TEST_CASE("BotBurstPlan: a pack is gathered with its creatures at the tank, aliv
     REQUIRE(Gathers({ true, 0, 0, 0, 0, 0.0 }, CONFIG) == PackIs::Away);
 }
 
-TEST_CASE("BotBurstPlan: the last creatures on their way hold the burst for a short time only", "[BotBurstPlan]")
+TEST_CASE("BotBurstPlan: the burst waits for the creatures that are about to arrive, not for the ones far off", "[BotBurstPlan]")
 {
-    // Six of eight are at the tank, two walk up.
-    REQUIRE(Gathers({ true, 6, 8, 0, 8, 0.95, CONFIG.PackLateMs - 1 }, CONFIG) == PackIs::Away);
-    REQUIRE(Gathers({ true, 6, 8, 0, 8, 0.95, CONFIG.PackLateMs }, CONFIG) == PackIs::Gathered);
-    // Half of the pack is not worth it, however long the stand lasts.
-    REQUIRE(Gathers({ true, 4, 8, 0, 8, 0.95, 60000 }, CONFIG) == PackIs::Away);
+    // Six of eight are at the tank. Two walk up and are there in a moment.
+    REQUIRE(Gathers({ true, 6, 8, 0, 8, 0.95, 60000, 2 }, CONFIG) == PackIs::Away);
+    // One of them is far off, or stands and casts: six of seven come to be there.
+    REQUIRE(Gathers({ true, 6, 8, 0, 8, 0.95, 0, 1 }, CONFIG) == PackIs::Gathered);
+    REQUIRE(Gathers({ true, 6, 8, 0, 8, 0.95, 0, 0 }, CONFIG) == PackIs::Gathered);
+    // Five of eight are not worth it, however long the stand lasts.
+    REQUIRE(Gathers({ true, 5, 8, 0, 8, 0.95, 60000, 0 }, CONFIG) == PackIs::Away);
     // A part of the gather is still to be drawn: the tank is not done.
-    REQUIRE(Gathers({ true, 6, 6, 2, 8, 0.95, 60000 }, CONFIG) == PackIs::Away);
-    REQUIRE(Gathers({ false, 6, 8, 0, 8, 0.95, 60000 }, CONFIG) == PackIs::Away);
+    REQUIRE(Gathers({ true, 6, 6, 2, 8, 0.95, 60000, 0 }, CONFIG) == PackIs::Away);
+    REQUIRE(Gathers({ false, 6, 8, 0, 8, 0.95, 60000, 0 }, CONFIG) == PackIs::Away);
+
+    float const seconds = float(CONFIG.PackSoonMs) / 1000.0f;
+    REQUIRE(ComesSoon(8.0f + 6.0f * seconds, 6.0f, 8.0f, CONFIG));
+    REQUIRE_FALSE(ComesSoon(8.5f + 6.0f * seconds, 6.0f, 8.0f, CONFIG));
+    REQUIRE_FALSE(ComesSoon(8.0f + 6.0f * seconds, 3.0f, 8.0f, CONFIG));    // slowed
+    REQUIRE_FALSE(ComesSoon(10.0f, 0.0f, 8.0f, CONFIG));
 }
 
 TEST_CASE("BotBurstPlan: the raid haste is tried longer than a member's own cooldown", "[BotBurstPlan]")
@@ -625,4 +634,13 @@ TEST_CASE("BotBurstPlan: a member's cooldowns begin with the gathered pack", "[B
     CHECK(late.at(2) == 11400);
     CHECK(late.at(4) == 11600);
     CHECK(late.at(5) == 14600);
+}
+
+TEST_CASE("BotBurstPlan: a saving guard step is a permission", "[BotBurstPlan]")
+{
+    CHECK(!Presses({ .Saving = true }));
+    CHECK(Presses({ .Saving = true, .Endangered = true }));
+    CHECK(Presses({ .Saving = true, .BossMoment = true }));                     // a known hit keeps its moment
+    CHECK(Presses({}));                                                         // so does what saves nobody
+    CHECK(!Presses({ .Saving = true, .Stands = true, .Endangered = true }));    // not over its own aura
 }

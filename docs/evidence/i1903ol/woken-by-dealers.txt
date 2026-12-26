@@ -1,0 +1,25 @@
+# i1903ok
+  log-23320902 key 11 18.6 Keen-Eyed Striker 245752 spawn 11000596 victim Flarideisak in_pack True
+  log-23320902 key 12 17.5 Keen-Eyed Striker 245752 spawn 11000596 victim Drabithal in_pack True
+  log-23351536 key 13 25.8 Starvation Effigy 245567 spawn 0 victim Shaebraetham in_pack False
+  log-24460440 key 1 28.5 Starvation Effigy 245567 spawn 0 victim Vouteiglelaa in_pack False
+  log-24460440 key 4 29.4 Starvation Effigy 245567 spawn 0 victim Vouteiglelad in_pack False
+  log-24460440 key 9 29.4 Starvation Effigy 245567 spawn 0 victim Krargaesarai in_pack False
+  log-27677950 key 18 19.6 Thornclaw Gatherer 241813 spawn 11000508 victim Diatorar in_pack True
+7 ['dps', 'healer', 'tank']
+# i1903ol
+  log-23320902 key 11 17.6 Keen-Eyed Striker 245752 spawn 11000596 victim Flarideisak in_pack True
+  log-23320902 key 12 17.6 Keen-Eyed Striker 245752 spawn 11000596 victim Flarideisal in_pack True
+  log-24460440 key 1 28.9 Starvation Effigy 245567 spawn 0 victim Vouteiglelaa in_pack False
+  log-24460440 key 2 29.2 Starvation Effigy 245567 spawn 0 victim Krargaesarab in_pack False
+  log-24460440 key 6 27.4 Starvation Effigy 245567 spawn 0 victim Vouteiglelaf in_pack False
+  log-24460440 key 7 28.1 Starvation Effigy 245567 spawn 0 victim Krargaesarag in_pack False
+  log-24460440 key 8 29.4 Starvation Effigy 245567 spawn 0 victim Vouteiglelah in_pack False
+  log-24460440 key 9 44.0 Spirit of Hunger 245855 spawn 11000504 victim Vouteiglelai in_pack True
+  log-27677950 key 17 19.5 Thornclaw Gatherer 241813 spawn 11000508 victim Diatoraq in_pack True
+  log-27677950 key 18 19.6 Thornclaw Gatherer 241813 spawn 11000508 victim Diatorar in_pack True
+10 ['dps', 'healer', 'tank']
+## ok
+engaged outside the pack before the stop, all victims: {('log-24460440', 'Starvation Effigy', 245567, 0): 5, ('log-24460440', 'Thornclaw Gatherer', 241813, 11000508): 1, ('log-24460440', 'Earthwhisper Tender', 241814, 11000528): 1, ('log-23351536', 'Starvation Effigy', 245567, 0): 2}
+## ol
+engaged outside the pack before the stop, all victims: {('log-24460440', 'Starvation Effigy', 245567, 0): 6, ('log-23351536', 'Starvation Effigy', 245567, 0): 2}

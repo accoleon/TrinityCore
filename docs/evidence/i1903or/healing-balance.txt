@@ -1,0 +1,26 @@
+LOG type {(True, 'heal'): 307, (True, 'absorbed'): 63, (False, 'absorbed'): 825, (False, 'heal'): 261, (True, 'removebuff'): 0, (False, 'removebuff'): 0}
+dmg to health {'Brewmaster': 305, 'Demonology': 76, 'Subtlety': 57, 'Holy': 94, 'Arcane': 61} absorbed {'Brewmaster': 798, 'Demonology': 34, 'Subtlety': 13, 'Holy': 20, 'Arcane': 40}
+Demonology {('Holy', 'heal'): 56, ('self', 'heal'): 15, ('self', 'ABS'): 12, ('Brewmaster', 'heal'): 6, ('Holy', 'ABS'): 5}
+Holy {('Holy', 'heal'): 88, ('Holy', 'ABS'): 20, ('Brewmaster', 'heal'): 6}
+Brewmaster {('self', 'ABS'): 770, ('self', 'heal'): 197, ('Holy', 'heal'): 80, ('Holy', 'ABS'): 28}
+Subtlety {('Holy', 'heal'): 28, ('self', 'heal'): 27, ('self', 'ABS'): 12, ('Brewmaster', 'heal'): 4, ('Holy', 'ABS'): 1}
+Arcane {('Holy', 'heal'): 55, ('self', 'ABS'): 32, ('Holy', 'ABS'): 8, ('self', 'heal'): 5, ('Brewmaster', 'heal'): 1}
+pal {('heal', 'Flash of Light'): 85, ('heal', 'Beacon of Light'): 67, ('heal', 'Holy Light'): 52, ('heal', 'Word of Glory'): 48, ('absorbed', 'Holy Bulwark'): 35, ('absorbed', 'Beacon of the Savior'): 11, ('heal', 'Divine Guidance'): 10, ('heal', 'Holy Shock'): 10, ('absorbed', 'Glistening Radiance'): 9, ('heal', 'Lay on Hands'): 8, ('heal', 'Hammer and Anvil'): 6, ('heal', 'Sacred Word'): 3, ('heal', 'Selfless Healer'): 3, ('heal', 'Brought to Light'): 3, ('absorbed', 'Greater Judgment'): 3, ('absorbed', 'Saved by the Light'): 3, ('heal', 'Light of Dawn'): 3, ('heal', 'Holy Ritual'): 2, ('heal', 'Sacred Weapon'): 2, ('heal', 'Rune of Unleashed Fire'): 2, ('heal', 'Lightforged Blessing'): 2, ('absorbed', 'Lesser Bulwark'): 1, ('heal', 'Radiant Aura'): 1, ('absorbed', 'Rune of Void-Tainted Shell'): 1}
+
+om 466 dmg to health {'Brewmaster': 255, 'Holy': 44, 'Arcane': 57, 'Demonology': 73, 'Subtlety': 36} absorbed {'Brewmaster': 712, 'Holy': 17, 'Arcane': 10, 'Demonology': 14, 'Subtlety': 17} health change {'Brewmaster': -4, 'Holy': -2, 'Arcane': -4, 'Demonology': -2, 'Subtlety': -2}
+Holy {'Holy': 40, 'Brewmaster': 2, 'Demonology': 0}
+Subtlety {'self': 17, 'Holy': 16, 'Brewmaster': 3, 'Demonology': 0}
+Brewmaster {'self': 188, 'Holy': 65, 'Demonology': 0}
+Demonology {'Holy': 50, 'self': 20, 'Brewmaster': 3}
+Arcane {'Holy': 44, 'self': 5, 'Brewmaster': 4, 'Demonology': 0}
+pal {'Word of Glory': 58, 'Beacon of Light': 38, 'Flash of Light': 32, 'Holy Light': 27, 'Hammer and Anvil': 11, 'Holy Ritual': 10, 'Lay on Hands': 9, 'Light of Dawn': 8, 'Lightforged Blessing': 5, 'Sacred Weapon': 3, 'Selfless Healer': 3, 'Holy Shock': 3, 'Brought to Light': 2, 'Divine Guidance': 2, 'Healthstone': 1, 'Sacred Word': 1, 'Lesser Weapon': 1, 'Radiant Aura': 1, 'Refreshing Drink': 0}
+absorbs by spell {'Stagger': 612, 'Holy Bulwark': 40, 'Celestial Infusion': 38, 'Soulcoil Barrier': 12, 'Elixir of Determination': 11, 'Unknown Ability': 10, 'Beacon of the Savior': 9, 'Exhilarating Execution': 8, 'Glistening Radiance': 5, 'Rune of Void-Tainted Shell': 5, "Yu'lon's Grace": 4, 'Dark Pact': 3, 'Greater Judgment': 3, 'Lesser Bulwark': 3}
+
+oq 482 dmg to health {'Brewmaster': 271, 'Holy': 60, 'Arcane': 62, 'Demonology': 70, 'Subtlety': 28} absorbed {'Brewmaster': 742, 'Holy': 21, 'Arcane': 13, 'Demonology': 15, 'Subtlety': 17} health change {'Brewmaster': -8, 'Holy': -2, 'Arcane': -4, 'Demonology': -4, 'Subtlety': -1}
+Holy {'Holy': 54, 'Brewmaster': 4, 'Demonology': 0}
+Subtlety {'Holy': 14, 'self': 13, 'Brewmaster': 1, 'Demonology': 0}
+Brewmaster {'self': 203, 'Holy': 62, 'Demonology': 0}
+Demonology {'Holy': 52, 'self': 18, 'Brewmaster': 2}
+Arcane {'Holy': 49, 'self': 7, 'Brewmaster': 4, 'Demonology': 0}
+pal {'Word of Glory': 53, 'Flash of Light': 44, 'Beacon of Light': 41, 'Holy Light': 28, 'Hammer and Anvil': 12, 'Lay on Hands': 10, 'Light of Dawn': 7, 'Holy Shock': 6, 'Holy Ritual': 6, 'Selfless Healer': 5, 'Lightforged Blessing': 4, 'Sacred Weapon': 4, 'Divine Guidance': 3, 'Brought to Light': 2, 'Lesser Weapon': 1, 'Healthstone': 1, 'Sacred Word': 1, 'Radiant Aura': 1, 'Refreshing Drink': 0}
+absorbs by spell {'Stagger': 643, 'Celestial Infusion': 43, 'Holy Bulwark': 39, 'Soulcoil Barrier': 19, 'Elixir of Determination': 11, 'Beacon of the Savior': 9, 'Exhilarating Execution': 9, 'Glistening Radiance': 6, 'Rune of Void-Tainted Shell': 5, 'Unknown Ability': 5, "Yu'lon's Grace": 5, 'Dark Pact': 4, 'Prismatic Barrier': 3, 'Greater Judgment': 2}

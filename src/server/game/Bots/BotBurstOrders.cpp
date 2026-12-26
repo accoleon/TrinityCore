@@ -241,8 +241,14 @@ namespace
                 || (!creature->GetSpawnId() && std::find(run.Pack.begin(), run.Pack.end(), guid) == run.Pack.end()))
                 continue;
             ++party.Pack.Fighting;
-            if (!tank || !tank->IsAlive() || tank->GetExactDist2d(creature) > PACK_YD)
+            if (!tank || !tank->IsAlive())
                 continue;
+            if (float const yd = tank->GetExactDist2d(creature); yd > PACK_YD)
+            {
+                if (creature->isMoving() && BotBurstPlan::ComesSoon(yd, creature->GetSpeed(MOVE_RUN), PACK_YD, CONFIG))
+                    ++party.Pack.Soon;
+                continue;
+            }
             party.AtPack.insert(guid);
             health += double(creature->GetHealthPct()) / 100.0;
         }
@@ -433,7 +439,7 @@ namespace
             .UInt("window", window.Number).Str("anchor", BotBurstPlan::AnchorName(window.At)).UInt("anchor_id", window.AnchorId)
             .Real("anchor_s", window.AnchorMs / 1000.0).Real("lead_s", window.LeadMs / 1000.0).UInt("opening", progress.Openings).Bool("early", progress.Early)
             .Str("pack", BotBurstPlan::PackName(BotBurstPlan::Gathers(party.Pack, CONFIG))).Bool("stands", party.Pack.Stands).UInt("at_tank", party.Pack.At)
-            .UInt("fighting", party.Pack.Fighting).UInt("undrawn", party.Pack.Undrawn).UInt("most", party.Pack.Most).Real("pack_hp", party.Pack.Health).UInt("stood_ms", party.Pack.StoodMs)
+            .UInt("fighting", party.Pack.Fighting).UInt("undrawn", party.Pack.Undrawn).UInt("most", party.Pack.Most).Real("pack_hp", party.Pack.Health).UInt("stood_ms", party.Pack.StoodMs).UInt("soon", party.Pack.Soon)
             .Int("late_ms", progress.StartMs ? BotOrder::Diff(now, progress.StartMs) : 0).Emit();
     }
 
@@ -975,12 +981,14 @@ namespace
                 PlanTrack(controller, kind, party, map, members, tank, run, facts, now);
     }
 
-    /// Whether \a spell is a healer's heal that is back within a minute: it goes to the member that needs it when it does, never by the second
-    /// of a logged run.
+    /// Whether \a spell is a heal to full, or a healer's heal that is back within a minute: it goes to the member that needs it when it does, never
+    /// by the second of a logged run.
     bool HealsByNeed(uint32 spec, uint32 spell)
     {
         ChrSpecializationEntry const* const entry = sChrSpecializationStore.LookupEntry(spec);
         SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE);
+        if (info && info->HasEffect(SPELL_EFFECT_HEAL_MAX_HEALTH))
+            return true;
         if (!entry || entry->GetRole() != ChrSpecializationRole::Healer || !info || !BotRotationDetail::IsDirectHealingSpell(info))
             return false;
         SpellCategoryEntry const* const charges = info->ChargeCategoryId ? sSpellCategoryStore.LookupEntry(info->ChargeCategoryId) : nullptr;
@@ -1287,7 +1295,8 @@ std::vector<BotBurstOrders::Press> BotBurstOrders::DueOf(Player const* bot, Kind
     {
         Order const* const order = board.Find(step->Id);
         bool const reaches = kind == Kind::Burst && party && Reaches(*controller, *party, bot->GetMap(), const_cast<Player*>(bot), bot->GetGroup()->GetGUID(), order->Burst.Window);
-        due.push_back({ step->Id, step->What, step->Spell, uint32(std::max<int64>(0, BotOrder::Diff(now, step->FireAtMs))), reaches, order->Target, Cover(order->Burst.For) });
+        due.push_back({ step->Id, step->What, step->Spell, uint32(std::max<int64>(0, BotOrder::Diff(now, step->FireAtMs))), reaches, order->Target, Cover(order->Burst.For),
+            party && !AtStand(*party->Of(kind).Plan, order->Burst.Window) });
     }
     return due;
 }

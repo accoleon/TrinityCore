@@ -831,8 +831,10 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
         return spawn != party.Spawns.end() && due(gate.Uses[spawn->UseIdx].Part, spawn->X, spawn->Y);
     };
 
-    // The route's gather is drawn or fought: a member that is not as good as at its spawn turns back.
-    if (!leads && !fightEnds && (drawing || pullerFights))
+    // The route's gather is drawn or fought: a member that is not as good as at its spawn turns back. So does one sent far off in the last
+    // seconds of a fight that goes on after all.
+    bool const fightDrags = fightEnds && leftSec > BotGateRules::FIGHT_ENDS_SEC;
+    if ((!leads && !fightEnds && (drawing || pullerFights)) || fightDrags)
         for (Order& order : board.Of(OrderKind::Gate))
             if (order.Party == run.Group && order.Gate.Errand && BotOrder::IsUnfired(order.State))
                 if (Player* const member = ObjectAccessor::GetPlayer(map, order.Bot))
@@ -842,7 +844,8 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
                     site.Y = order.Gate.Y;
                     float const detourYd = BotGateRules::DetourOf(member->GetPositionX(), member->GetPositionY(), site, rallyX, rallyY);
                     float const leftYd = member->GetExactDist2d(order.Gate.X, order.Gate.Y);
-                    if (!BotGateRules::TurnsBack(drawing, pullerFights, detourYd,
+                    if (fightDrags ? !BotGateRules::ComesBack(leftSec, member->GetExactDist2d(puller), std::hypot(order.Gate.X - puller->GetPositionX(), order.Gate.Y - puller->GetPositionY()))
+                        || leftYd <= GATE_ARRIVE_YARDS : !BotGateRules::TurnsBack(drawing, pullerFights, detourYd,
                         BotGateRules::DetourBound(drawing, false, false, GATE_ROUTE_DETOUR_YD, GATE_GUARD_DETOUR_YD, GATE_BETWEEN_DETOUR_YD, orderDue(order)),
                         leftYd, GATE_ARRIVE_YARDS))
                         continue;
@@ -1016,7 +1019,8 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
         for (BotGateRules::Helper const& helper : helpers)
             site.Clear.push_back((leads || BotGateRules::DetourOf(helper.X, helper.Y, site, rallyX, rallyY) <= site.MaxDetourYd)
                 && (helper.Rank != 2 || use.Part == Part::Spends || pullerYd <= BotDungeonPrepRules::FETCH_YARDS)
-                && (!fightEnds || BotGateRules::LeavesFightEnd(leftSec, std::hypot(sp.X - helper.X, sp.Y - helper.Y), footSpeed))
+                && (!fightEnds || (BotGateRules::NearFight(leftSec, pullerYd)
+                    && BotGateRules::LeavesFightEnd(leftSec, std::hypot(sp.X - helper.X, sp.Y - helper.Y), footSpeed)))
                 && BotGateRules::ClearWay(helper.X, helper.Y, sp.X, sp.Y, threats(), roundYd)
                 && (BotGateRules::ClearWay(sp.X, sp.Y, rallyX, rallyY, threats(), roundYd)
                     || BotGateRules::ClearWay(sp.X, sp.Y, puller->GetPositionX(), puller->GetPositionY(), threats(), roundYd)));

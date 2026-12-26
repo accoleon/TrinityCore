@@ -1,0 +1,73 @@
+om log-24460440 keys 10 tank dead 6 s 466
+   healing k/s: heals {'tank': 65, 'other': 149} absorbs {'tank': 29, 'other': 27} both: all 270 tank 94 | damage to health {'tank': 255, 65: 44, 62: 57, 266: 73, 261: 36} absorb spells {432607: 40, 1245369: 9, 1241866: 5, 1239002: 3}
+   casts/min {'WoG': 12.1, 'FoL': 9.4, 'SotR': 9.0, 'HL': 8.1, 'HS': 6.4, 'J': 4.5, 'HoW': 4.4, 'Arm': 3.3, 'LoD': 1.4, 'LoH': 0.1}
+   overheal {'FoL': 0.59, 'HL': 0.62, 'WoG': 0.39, 'LoH': 0.79} beacon {268: (10, 0.44), 65: (8, 0.3), 261: (10, 0.83), 266: (10, 0.53), 62: (9, 0.42)}
+   mana at the end [46, 96, 96, 98] | key, tank dead, k/s [(1, 66, 217), (2, 106, 301), (3, 92, 234), (4, None, 228), (5, None, 301), (6, 101, 245), (7, None, 242), (8, 128, 356), (9, None, 294), (10, 92, 257)]
+om log-24953478 keys 2 tank dead 0 s 100
+   healing k/s: heals {'other': 61, 'tank': 0} absorbs {'tank': 10, 'other': 29} both: all 100 tank 10 | damage to health {'tank': 3, 65: 15, 71: 21, 263: 44, 261: 3} absorb spells {432607: 35, 1245369: 3, 1239002: 2}
+   casts/min {'SotR': 13.2, 'HS': 10.2, 'WoG': 6.6, 'FoL': 6.6, 'HoW': 4.8, 'J': 4.2, 'Arm': 2.4, 'LoD': 1.2, 'HL': 0.6}
+   overheal {'FoL': 0.77, 'HL': 0.63, 'WoG': 0.46} beacon {263: (2, 0.84), 65: (1, 1.0), 261: (2, 1.0), 71: (2, 0.68)}
+   mana at the end [83, 100] | key, tank dead, k/s [(15, None, 137), (16, None, 64)]
+oq log-24460440 keys 10 tank dead 5 s 482
+   healing k/s: heals {'tank': 62, 'other': 168} absorbs {'tank': 25, 'other': 31} both: all 286 tank 87 | damage to health {'tank': 271, 65: 60, 62: 62, 266: 70, 261: 28} absorb spells {1245369: 9, 432607: 39, 1241866: 6, 1239002: 2}
+   casts/min {'WoG': 12.2, 'FoL': 12.1, 'HL': 9.2, 'SotR': 8.5, 'HS': 5.7, 'Arm': 3.6, 'J': 3.6, 'HoW': 3.5, 'LoD': 1.4, 'LoH': 0.1}
+   overheal {'FoL': 0.57, 'HL': 0.56, 'WoG': 0.42, 'LoH': 0.78} beacon {268: (10, 0.48), 62: (10, 0.5), 65: (10, 0.45), 261: (10, 0.84), 266: (10, 0.52)}
+   mana at the end [48, 51, 98, 99, 100] | key, tank dead, k/s [(1, 86, 241), (2, None, 273), (3, 88, 251), (4, None, 280), (5, 112, 301), (6, 88, 315), (7, None, 306), (8, 92, 310), (9, None, 332), (10, None, 256)]
+oq log-24953478 keys 2 tank dead 0 s 100
+   healing k/s: heals {'other': 102, 'tank': 14} absorbs {'tank': 11, 'other': 29} both: all 156 tank 25 | damage to health {'tank': 32, 65: 21, 71: 45, 263: 63, 261: 6} absorb spells {432607: 35, 1245369: 4, 1239002: 1}
+   casts/min {'HS': 10.8, 'WoG': 9.6, 'SotR': 7.8, 'FoL': 7.8, 'HoW': 4.8, 'HL': 3.6, 'J': 3.0, 'Arm': 2.4, 'LoD': 1.8}
+   overheal {'FoL': 0.71, 'HL': 0.54, 'WoG': 0.45} beacon {263: (2, 0.63), 65: (1, 0.49), 261: (2, 0.89), 104: (2, 0.99), 71: (2, 0.47)}
+   mana at the end [62, 97] | key, tank dead, k/s [(15, None, 171), (16, None, 141)]
+or log-24460440 keys 10 tank dead 5 s 493
+   healing k/s: heals {'tank': 83, 'other': 151} absorbs {'tank': 26, 'other': 33} both: all 293 tank 109 | damage to health {'tank': 286, 65: 47, 62: 54, 266: 78, 261: 37} absorb spells {432607: 40, 1241866: 7, 1245369: 9, 1239002: 3}
+   casts/min {'WoG': 19.0, 'FoL': 9.6, 'HL': 8.5, 'HS': 8.0, 'HoW': 4.1, 'J': 3.5, 'Arm': 3.3, 'SotR': 2.7, 'LoH': 0.2}
+   overheal {'FoL': 0.51, 'HL': 0.56, 'WoG': 0.45, 'LoH': 0.32} beacon {268: (10, 0.5), 62: (10, 0.27), 261: (10, 0.64), 65: (9, 0.52), 266: (10, 0.51)}
+   mana at the end [11, 19, 45, 52, 93] | key, tank dead, k/s [(1, 90, 220), (2, None, 351), (3, None, 294), (4, None, 328), (5, None, 255), (6, 93, 309), (7, None, 300), (8, 101, 364), (9, 107, 305), (10, 91, 194)]
+or log-24953478 keys 2 tank dead 0 s 100
+   healing k/s: heals {'other': 42, 'tank': 2} absorbs {'tank': 15, 'other': 15} both: all 73 tank 17 | damage to health {'tank': 15, 65: 9, 71: 14, 263: 29, 261: 9} absorb spells {432607: 23, 1245369: 4, 1239002: 2}
+   casts/min {'SotR': 15.0, 'HS': 9.6, 'HoW': 5.4, 'J': 4.8, 'FoL': 3.6, 'WoG': 3.0, 'Arm': 2.4, 'HL': 2.4}
+   overheal {'FoL': 0.8, 'HL': 0.83, 'WoG': 0.61} beacon {263: (2, 0.72), 71: (2, 1.0), 261: (2, 0.89)}
+   mana at the end [89, 100] | key, tank dead, k/s [(15, None, 58), (16, None, 88)]
+log 22537757 mana % of the paladin at 40/60/90/130 s [97, 100, 100, 100]
+log 22980036 mana % of the paladin at 40/60/90/130 s [100, 97, 84, 86]
+log 24460440 mana % of the paladin at 40/60/90/130 s [93, 85, 55, 43]
+log 24953478 mana % of the paladin at 40/60/90/130 s [97, 100, 99, 100]
+log 26968381 mana % of the paladin at 40/60/90/130 s [99, 100, 100, 100]
+log 27681167 mana % of the paladin at 40/60/90/130 s [88, 98, 91, 94]
+oq [('24460440', 1, [100, 91, 60, 100]), ('24460440', 2, [83, 85, 76, 100]), ('24460440', 3, [89, 93, 60, None]), ('24460440', 4, [90, 86, 64, 48]), ('24460440', 5, [93, 94, 84, 100]), ('24460440', 6, [94, 96, 89, 82]), ('24460440', 7, [100, 93, 62, 98]), ('24460440', 8, [83, 77, 27, 100]), ('24460440', 9, [95, 89, 76, 51]), ('24460440', 10, [95, 100, 71, 99]), ('24953478', 15, [91, 96, 84, 62]), ('24953478', 16, [93, 99, 95, 97])]
+   median at 90, 130 s [67.5, 99]
+or [('24460440', 1, [100, 96, 63, 85]), ('24460440', 2, [100, 82, 50, 52]), ('24460440', 3, [96, 88, 57, 93]), ('24460440', 4, [87, 85, 11, 11]), ('24460440', 5, [94, 75, 44, 45]), ('24460440', 6, [99, 99, 84, None]), ('24460440', 7, [98, 99, 74, 19]), ('24460440', 8, [100, 89, 62, 41]), ('24460440', 9, [99, 85, 65, 50]), ('24460440', 10, [92, 100, 90, 100]), ('24953478', 15, [93, 99, 99, 89]), ('24953478', 16, [100, 99, 99, 100])]
+   median at 90, 130 s [62.5, 50]
+oq beacon heals by bearer: n, overheal {261: (768, 0.83), 266: (721, 0.58), 65: (117, 0.41), 62: (118, 0.5), 268: (149, 0.45)}
+   all 0.63
+oq Lay on Hands [(2383786, 898200), (2170676, 898200), (1470911, 627984), (2759518, 897120), (3162255, 897120), (2754475, 897120), (2503268, 898200), (2211108, 897120), (2213857, 762552), (2273158, 898200)]
+    1 tank dead 86 largest Stagger tick k 257 in the last 3 s 257
+    2 tank dead None largest Stagger tick k 134 in the last 3 s None
+    3 tank dead 88 largest Stagger tick k 177 in the last 3 s 106
+    4 tank dead None largest Stagger tick k 191 in the last 3 s None
+    5 tank dead 112 largest Stagger tick k 203 in the last 3 s 176
+    6 tank dead 88 largest Stagger tick k 254 in the last 3 s 254
+    7 tank dead None largest Stagger tick k 221 in the last 3 s None
+    8 tank dead 92 largest Stagger tick k 295 in the last 3 s 175
+    9 tank dead None largest Stagger tick k 204 in the last 3 s None
+    10 tank dead None largest Stagger tick k 153 in the last 3 s None
+or beacon heals by bearer: n, overheal {266: (925, 0.59), 268: (743, 0.49), 65: (93, 0.52), 261: (87, 0.63), 62: (81, 0.3)}
+   all 0.53
+or Lay on Hands [(898200, 898200), (897120, 897120), (898200, 898200), (897120, 897120), (897120, 897120), (898200, 898200), (896780, 896780), (898200, 898200), (898200, 898200)]
+    1 tank dead 90 largest Stagger tick k 247 in the last 3 s 213
+    2 tank dead None largest Stagger tick k 177 in the last 3 s None
+    3 tank dead None largest Stagger tick k 161 in the last 3 s None
+    4 tank dead None largest Stagger tick k 245 in the last 3 s None
+    5 tank dead None largest Stagger tick k 187 in the last 3 s None
+    6 tank dead 93 largest Stagger tick k 328 in the last 3 s 328
+    7 tank dead None largest Stagger tick k 226 in the last 3 s None
+    8 tank dead 101 largest Stagger tick k 237 in the last 3 s 237
+    9 tank dead 107 largest Stagger tick k 181 in the last 3 s 133
+    10 tank dead 91 largest Stagger tick k 209 in the last 3 s 176
+335 Counter({65: 75, 261: 62, 62: 55, 266: 54, 71: 29, 268: 15, 263: 15, 264: 13, 258: 10, 255: 4, 257: 3})
+periodic spells [(1238439, 234), (1287955, 60), (124255, 15), (1297701, 4), (6940, 4), (1292299, 2)]
+0 2000 26 taken all/pred 0.69 periodic/pred 0.2 health now 0.58 share taking >=0.8 pred 0.38 killed 2
+2000 4000 77 taken all/pred 0.85 periodic/pred 0.38 health now 0.82 share taking >=0.8 pred 0.55 killed 3
+4000 7000 173 taken all/pred 0.97 periodic/pred 0.78 health now 0.9 share taking >=0.8 pred 0.63 killed 9
+7000 12500 59 taken all/pred 1.55 periodic/pred 1.22 health now 0.88 share taking >=0.8 pred 0.85 killed 2
+[('melee',), ('spell',), ('periodic',), ('other',)]

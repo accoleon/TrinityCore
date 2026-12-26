@@ -1,0 +1,15 @@
+##### om
+ key 1 dead 66 (s before death, healed, tank %, blow lands in ms) [(-6.0, 'other', 100, 2009), (-3.1, 'other', 100, 1423), (-2.0, 'other', 100, 915), (-1.0, 'tank', 71, 10)]
+ key 2 dead 106 (s before death, healed, tank %, blow lands in ms) [(-5.4, 'other', 90, 2953), (-4.2, 'tank', 63, 3135), (-4.0, 'tank', 63, 2965), (-2.6, 'other', 56, 1649), (-0.2, 'other', 12, 179)]
+ key 3 dead 92 (s before death, healed, tank %, blow lands in ms) [(-4.3, 'other', 84, 2783), (-1.7, 'tank', 86, 2711)]
+ key 6 dead 101 (s before death, healed, tank %, blow lands in ms) []
+ key 8 dead 128 (s before death, healed, tank %, blow lands in ms) [(-3.5, 'other', 60, 1940)]
+ key 10 dead 92 (s before death, healed, tank %, blow lands in ms) [(-5.6, 'other', 99, 1416), (-4.4, 'other', 93, 569), (-3.0, 'other', 97, 1179)]
+ last 6 s: {'other': 11, 'tank': 4} | tank under 60 %: {'died': {'tank': 4, 'other': 5}, 'alive': {'tank': 4, 'other': 1}}
+##### oq
+ key 1 dead 86 (s before death, healed, tank %, blow lands in ms) [(-5.1, 'other', 97, 2403), (-3.8, 'other', 79, 3996), (-2.7, 'other', 93, 319), (-2.5, 'other', 87, 1116)]
+ key 3 dead 88 (s before death, healed, tank %, blow lands in ms) [(-5.8, 'other', 92, 2226), (-4.6, 'other', 100, 1804), (-3.4, 'other', 70, 1789), (-2.2, 'other', 95, 2143), (-1.0, 'other', 44, 1370)]
+ key 5 dead 112 (s before death, healed, tank %, blow lands in ms) [(-5.9, 'other', 54, 1658), (-4.7, 'other', 95, 3443), (-3.5, 'tank', 62, 3237), (-2.3, 'other', 72, 2029), (-1.1, 'other', 46, 1857)]
+ key 6 dead 88 (s before death, healed, tank %, blow lands in ms) [(-4.7, 'tank', 65, 3681), (-3.5, 'other', 48, 2480), (-2.3, 'other', 67, 1990), (-0.9, 'tank', 18, 1957)]
+ key 8 dead 92 (s before death, healed, tank %, blow lands in ms) [(-3.8, 'tank', 81, 4423), (-1.3, 'tank', 32, 2236)]
+ last 6 s: {'other': 15, 'tank': 5} | tank under 60 %: {'died': {'other': 8, 'tank': 8}, 'alive': {'other': 4, 'tank': 2}}

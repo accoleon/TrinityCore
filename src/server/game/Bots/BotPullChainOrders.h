@@ -119,6 +119,9 @@ public:
     /// included, so that it arrives with it, and it has a way there (`BotPullChainRules::HasWay`); else the shared wait point. No creature the gather leaves out may reach the stand,
     /// and it stops short of one the puller has still to draw. One a drawn creature goes for goes to the puller (`ToPuller`).
     static Position MemberWaitOf(Player* bot, Run& run);
+    /// Whether damage dealer \a bot goes to the known place of a stand at the puller by its own way while the puller draws; its way there is
+    /// looked at again every `OWN_WAY_MS`.
+    static bool AheadToStand(Player* bot, Player* tank, Run& run);
     /// The yards of \a bot's own walked way to \a stand when it takes it (`BotPullChainRules::TakesOwnWay`), else -1; \a step: the point
     /// of it the member walks to next.
     static float OwnWayYd(Player* bot, Run const& run, Position const& stand, float trailYd, Position& step,

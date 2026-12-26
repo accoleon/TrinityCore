@@ -297,6 +297,23 @@ TEST_CASE("Defensive orders: the member's own defensive timed to the hit, the sh
     CHECK(!f.Lane.Holds(Mage, Now + 6000));
 }
 
+TEST_CASE("Defensive orders: a member that a prison holds before the hit fires its defensive ahead of the prison", "[botdefensive]")
+{
+    DefFixture f;
+    BotDefensivePlan::Snapshot snapshot = DefSnapshot(Now, Now + 10000);
+    snapshot.Members[0].PrisonMs = Now + 1800;
+    std::vector<BotDefensivePlan::Order> const orders = PlanDef(f, snapshot);
+    REQUIRE(orders.size() == 1);
+    CHECK(orders[0].Spell == Barrier);
+    CHECK(orders[0].Defense.FireAtMs == Now + 1800 - BotDefensivePlan::PRISON_LEAD_MS);
+
+    using BotDefensivePlan::FireBeforePrison;
+    CHECK(FireBeforePrison(Now + 8500, Now + 10000, 0, 8000, Now) == Now + 8500);               // no prison
+    CHECK(FireBeforePrison(Now + 8500, Now + 10000, Now + 11000, 8000, Now) == Now + 8500);     // it lands after the hit
+    CHECK(FireBeforePrison(Now + 8500, Now + 10000, Now + 500, 16000, Now) == Now);
+    CHECK_FALSE(FireBeforePrison(Now + 8500, Now + 10000, Now + 1500, 8000, Now));              // over before the hit
+}
+
 TEST_CASE("Defensive orders: a defensive kept for a later window answers a hit that kills without it", "[botdefensive]")
 {
     BotDefensivePlan::Snapshot snapshot = DefSnapshot(Now, Now + 4000);

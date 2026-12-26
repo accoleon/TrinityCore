@@ -1,0 +1,283 @@
+===== 22537757  528 FoL:13 HL: 5 WoG:21 SotR:16 J:13 HoW: 5 HS:17 Arm: 5 Cl: 1
+ cpm-ish; targets of heals {'FoL': {'other': 36, 'self': 24, 'tank': 9}, 'HL': {'other': 16, 'self': 6, 'tank': 5}, 'WoG': {'other': 65, 'self': 27, 'tank': 23}, 'HS': {'self': 8, 'other': 18, 'enemy': 62, 'tank': 5}}
+ low  0- 35   13 FoL:30 HL: 7 WoG:30 SotR: 7 HS:15
+        P>=3|DP    6 FoL:16 WoG:66 SotR:16
+ low 35- 50   36 FoL:30 HL:11 WoG:47 SotR: 2 J: 2 Arm: 2
+        P>=3|DP   29 FoL:24 HL: 3 WoG:58 SotR: 3 J: 3 Arm: 3
+ low 50- 65   78 FoL:26 HL: 5 WoG:39 SotR: 1 J: 5 HoW: 2 HS:11 Arm: 5 Cl: 2
+        P>=3|DP   53 FoL:22 WoG:58 SotR: 1 J: 1 HoW: 1 HS: 7 Arm: 3 Cl: 1
+        P<3 iol   15 FoL:60 HL:13 J:13 HS:13
+        P<3 no iol   10 HL:20 J:10 HoW:10 HS:30 Arm:20 Cl:10
+ low 65- 80  110 FoL:12 HL: 8 WoG:24 SotR:10 J:16 HoW: 2 HS:16 Arm: 6 Cl: 1
+        P>=3|DP   82 FoL:10 HL: 4 WoG:32 SotR:14 J:13 HoW: 2 HS:13 Arm: 4 Cl: 2
+        P<3 iol   14 FoL:35 HL: 7 J:28 HoW: 7 HS:21
+        P<3 no iol   14 HL:28 J:21 HS:28 Arm:21
+ low 80- 90  125 FoL:11 HL: 1 WoG:15 SotR:21 J:15 HoW: 8 HS:16 Arm: 8 Cl: 2
+        P>=3|DP   84 FoL: 3 HL: 1 WoG:22 SotR:32 J:13 HoW: 5 HS:16 Arm: 2 Cl: 2
+        P<3 iol   30 FoL:33 J:16 HoW:13 HS:20 Arm:13 Cl: 3
+        P<3 no iol   11 FoL: 9 HL: 9 J:27 HoW: 9 HS: 9 Arm:36
+ low 90- 97   61 FoL: 4 HL: 3 WoG:16 SotR:24 J:16 HoW: 4 HS:26 Arm: 3
+        P>=3|DP   45 HL: 2 WoG:22 SotR:33 J:17 HoW: 4 HS:17 Arm: 2
+        P<3 iol   12 FoL:25 J:16 HoW: 8 HS:41 Arm: 8
+ low 97-101  105 FoL: 1 HL: 4 WoG: 6 SotR:27 J:17 HoW: 9 HS:25 Arm: 6
+        P>=3|DP   85 FoL: 2 HL: 4 WoG: 8 SotR:34 J:16 HoW: 9 HS:17 Arm: 7
+        P<3 iol   14 J:14 HoW:14 HS:64 Arm: 7
+        P<3 no iol    6 HL:16 J:33 HS:50
+===== 22980036  434 FoL:19 HL: 7 WoG: 6 SotR:24 J:13 HoW: 6 HS:12 Arm: 5 Cl: 2
+ cpm-ish; targets of heals {'FoL': {'other': 58, 'self': 19, 'tank': 8}, 'HL': {'other': 24, 'self': 5, 'tank': 5}, 'WoG': {'tank': 9, 'other': 15, 'self': 5}, 'HS': {'enemy': 40, 'other': 12, 'tank': 3}}
+ low  0- 35   22 FoL:36 HL:13 WoG:18 SotR: 4 J: 4 HoW: 4 HS: 9 Cl: 9
+        P>=3|DP   16 FoL:37 HL: 6 WoG:25 SotR: 6 J: 6 HoW: 6 HS: 6 Cl: 6
+ low 35- 50   50 FoL:30 HL:12 WoG:16 SotR:12 J: 2 HoW: 6 HS: 2 Arm: 8 Cl:10
+        P>=3|DP   33 FoL:33 HL: 9 WoG:21 SotR:12 HoW: 6 Arm: 9 Cl: 9
+        P<3 no iol   14 FoL:21 HL:21 WoG: 7 SotR:14 J: 7 HoW: 7 Arm: 7 Cl: 7
+ low 50- 65   83 FoL:36 HL:13 WoG:12 SotR:14 J: 6 HoW: 3 HS: 7 Arm: 4 Cl: 2
+        P>=3|DP   59 FoL:35 HL:13 WoG:13 SotR:18 J: 3 HoW: 5 HS: 3 Arm: 5 Cl: 1
+        P<3 no iol   24 FoL:37 HL:12 WoG: 8 SotR: 4 J:12 HS:16 Arm: 4 Cl: 4
+ low 65- 80  107 FoL:22 HL: 5 WoG: 3 SotR:28 J: 8 HoW:12 HS:14 Arm: 3 Cl: 0
+        P>=3|DP   71 FoL:18 HL: 5 WoG: 4 SotR:38 J: 5 HoW:11 HS:14 Arm: 2
+        P<3 no iol   35 FoL:31 HL: 5 WoG: 2 SotR: 8 J:14 HoW:14 HS:11 Arm: 5 Cl: 2
+ low 80- 90   74 FoL:10 HL: 6 WoG: 4 SotR:29 J:25 HoW: 5 HS:13 Arm: 4
+        P>=3|DP   46 FoL:13 HL: 2 WoG: 6 SotR:45 J:19 HoW: 6 HS: 6
+        P<3 no iol   26 FoL: 7 HL:11 SotR: 3 J:34 HoW: 3 HS:26 Arm:11
+ low 90- 97   38 HL: 5 SotR:44 J:18 HoW: 2 HS:21 Arm: 7
+        P>=3|DP   18 HL:11 SotR:61 J:11 HS: 5 Arm:11
+        P<3 no iol   19 SotR:31 J:26 HS:36 Arm: 5
+ low 97-101   60 HL: 1 SotR:33 J:30 HoW: 3 HS:21 Arm:10
+        P>=3|DP   27 HL: 3 SotR:51 J:25 HoW: 3 HS:14
+        P<3 iol    8 J:37 HoW:12 HS:37 Arm:12
+        P<3 no iol   25 SotR:24 J:32 HS:24 Arm:20
+===== 24460440  479 FoL:32 HL: 9 WoG:21 SotR: 8 J: 8 HoW: 2 HS:10 Arm: 5 Cl: 2
+ cpm-ish; targets of heals {'FoL': {'other': 60, 'self': 31, 'tank': 63}, 'HL': {'other': 22, 'self': 11, 'tank': 13}, 'WoG': {'tank': 49, 'other': 32, 'self': 20}, 'HS': {'tank': 12, 'enemy': 19, 'self': 7, 'other': 10}}
+ low  0- 35   12 FoL:33 HL: 8 WoG:33 J: 8 Cl: 8
+        P>=3|DP   10 FoL:30 WoG:40 J:10 Cl:10
+ low 35- 50   32 FoL:46 HL:28 WoG: 6 J: 3 HS: 9 Arm: 3
+        P>=3|DP   19 FoL:47 HL:21 WoG:10 J: 5 HS: 5 Arm: 5
+        P<3 no iol    9 FoL:22 HL:55 HS:22
+ low 50- 65  111 FoL:32 HL:13 WoG:25 SotR: 5 J: 4 HoW: 0 HS: 7 Arm: 6 Cl: 4
+        P>=3|DP   82 FoL:34 HL: 7 WoG:34 SotR: 7 J: 4 HoW: 1 HS: 2 Arm: 3 Cl: 4
+        P<3 iol   11 FoL:54 HL:18 J: 9 HS: 9 Arm: 9
+        P<3 no iol   18 FoL:11 HL:38 HS:27 Arm:16 Cl: 5
+ low 65- 80  161 FoL:35 HL:10 WoG:22 SotR: 8 J: 8 HoW: 0 HS: 7 Arm: 3 Cl: 2
+        P>=3|DP  131 FoL:38 HL: 6 WoG:27 SotR:10 J: 5 HoW: 0 HS: 5 Arm: 2 Cl: 3
+        P<3 iol    8 FoL:50 J:37 Arm:12
+        P<3 no iol   22 FoL: 9 HL:40 J:18 HS:22 Arm: 9
+ low 80- 90   94 FoL:25 HL: 3 WoG:18 SotR:10 J: 9 HoW: 6 HS:19 Arm: 5 Cl: 2
+        P>=3|DP   70 FoL:22 HL: 1 WoG:24 SotR:14 J: 8 HoW: 5 HS:17 Arm: 2 Cl: 2
+        P<3 iol   11 FoL:72 HoW:18 HS: 9
+        P<3 no iol   13 HL:15 J:23 HS:38 Arm:23
+ low 90- 97   44 FoL:22 HL: 2 WoG:27 SotR:13 J:18 HoW: 2 HS: 6 Arm: 6
+        P>=3|DP   35 FoL:22 HL: 2 WoG:34 SotR:17 J:17 HoW: 2 Arm: 2
+        P<3 no iol    7 J:28 HS:42 Arm:28
+ low 97-101   25 FoL:32 WoG: 8 SotR:20 J: 8 HoW: 8 HS:16 Arm: 8
+        P>=3|DP   15 FoL:26 WoG:13 SotR:33 J: 6 HoW: 6 HS:13
+        P<3 no iol    6 J:16 HoW:16 HS:33 Arm:33
+===== 24953478  418 FoL:14 HL: 3 WoG:10 SotR:26 J:15 HoW: 6 HS:15 Arm: 5 Cl: 1
+ cpm-ish; targets of heals {'FoL': {'other': 42, 'self': 12, 'tank': 7}, 'HL': {'other': 8, 'self': 3, 'tank': 2}, 'WoG': {'other': 34, 'tank': 6, 'self': 4}, 'HS': {'other': 12, 'enemy': 46, 'self': 3, 'tank': 4}}
+ low  0- 35    2 FoL:50 HS:50
+ low 35- 50   28 FoL:39 HL: 3 WoG:35 SotR: 3 J: 7 HS: 3 Cl: 7
+        P>=3|DP   22 FoL:31 WoG:45 SotR: 4 J: 9 HS: 4 Cl: 4
+ low 50- 65   64 FoL:21 HL: 3 WoG:26 SotR:10 J: 6 HoW: 6 HS:14 Arm: 6 Cl: 4
+        P>=3|DP   45 FoL:15 WoG:37 SotR:15 J: 8 HoW: 4 HS: 6 Arm: 4 Cl: 6
+        P<3 iol    9 FoL:77 HS:22
+        P<3 no iol   10 HL:20 HoW:20 HS:40 Arm:20
+ low 65- 80  101 FoL:21 HL: 4 WoG:10 SotR:21 J:13 HoW: 7 HS:14 Arm: 2 Cl: 0
+        P>=3|DP   63 FoL:20 HL: 1 WoG:17 SotR:34 J: 7 HoW: 6 HS: 7 Arm: 1 Cl: 1
+        P<3 iol   24 FoL:37 J:16 HoW:16 HS:20 Arm: 8
+        P<3 no iol   14 HL:28 J:35 HS:35
+ low 80- 90   66 FoL:10 HL: 6 WoG: 6 SotR:27 J:18 HoW: 7 HS:12 Arm: 9 Cl: 3
+        P>=3|DP   42 FoL: 9 WoG: 9 SotR:42 J:16 HoW:11 HS: 4 Arm: 4
+        P<3 iol   15 FoL:20 HL: 6 J:33 HS:20 Arm: 6 Cl:13
+        P<3 no iol    9 HL:33 HS:33 Arm:33
+ low 90- 97   49 FoL: 4 WoG: 2 SotR:40 J:22 HoW:16 HS:10 Arm: 4
+        P>=3|DP   39 WoG: 2 SotR:51 J:25 HoW:12 HS: 2 Arm: 5
+        P<3 iol    7 FoL:28 J:14 HoW:28 HS:28
+ low 97-101  108 FoL: 3 HL: 0 WoG: 0 SotR:38 J:21 HoW: 1 HS:24 Arm: 8
+        P>=3|DP   73 FoL: 1 HL: 1 WoG: 1 SotR:57 J:19 HoW: 1 HS:10 Arm: 6
+        P<3 iol   19 FoL:15 J: 5 HoW: 5 HS:63 Arm:10
+        P<3 no iol   16 J:50 HS:37 Arm:12
+===== 26968381  508 FoL:16 HL: 7 WoG:10 SotR:28 J:12 HoW: 4 HS:12 Arm: 4 Cl: 1
+ cpm-ish; targets of heals {'FoL': {'other': 58, 'self': 21, 'tank': 6}, 'HL': {'self': 9, 'other': 26, 'tank': 5}, 'WoG': {'other': 31, 'self': 16, 'tank': 7}, 'HS': {'other': 6, 'self': 8, 'enemy': 47, 'tank': 1}}
+ low  0- 35   18 FoL:27 HL: 5 WoG:33 J: 5 HS: 5 Cl:11
+        P>=3|DP   11 FoL:18 WoG:54 Cl:18
+ low 35- 50   38 FoL:39 HL: 2 WoG:39 SotR: 5 HS: 7 Arm: 5
+        P>=3|DP   21 FoL:14 WoG:71 SotR: 9 Arm: 4
+        P<3 iol    9 FoL:77 HL:11 HS:11
+        P<3 no iol    8 FoL:62 HS:25 Arm:12
+ low 50- 65   74 FoL:25 HL:18 WoG:18 SotR:12 J: 4 HoW: 2 HS:12 Arm: 1 Cl: 4
+        P>=3|DP   49 FoL:30 HL: 8 WoG:28 SotR:18 HoW: 4 HS: 6 Cl: 4
+        P<3 iol   10 FoL:30 HL:30 J:20 HS:20
+        P<3 no iol   15 FoL: 6 HL:46 J: 6 HS:26 Arm: 6 Cl: 6
+ low 65- 80  119 FoL:26 HL:10 WoG:11 SotR:26 J: 9 HoW: 3 HS: 7 Arm: 3 Cl: 2
+        P>=3|DP   83 FoL:24 HL: 6 WoG:16 SotR:37 J: 7 HoW: 1 HS: 3 Arm: 1 Cl: 2
+        P<3 iol   25 FoL:40 HL: 8 J: 8 HoW:12 HS:20 Arm: 8 Cl: 4
+        P<3 no iol   11 FoL: 9 HL:45 J:27 HS: 9 Arm: 9
+ low 80- 90   99 FoL:14 HL: 6 WoG: 4 SotR:30 J:22 HoW: 5 HS:12 Arm: 5 Cl: 1
+        P>=3|DP   65 FoL:12 HL: 3 WoG: 6 SotR:46 J:16 HoW: 1 HS: 7 Arm: 4 Cl: 1
+        P<3 iol   21 FoL:28 J:33 HoW:19 HS:19
+        P<3 no iol   13 HL:30 J:30 HS:23 Arm:15
+ low 90- 97   56 FoL: 1 HL: 5 SotR:58 J:10 HoW: 7 HS:10 Arm: 5
+        P>=3|DP   45 FoL: 2 HL: 4 SotR:73 J:11 HoW: 4 HS: 2 Arm: 2
+        P<3 iol    8 HL:12 HoW:25 HS:37 Arm:25
+ low 97-101  104 HL: 2 WoG: 0 SotR:38 J:19 HoW: 7 HS:21 Arm: 8 Cl: 0
+        P>=3|DP   66 WoG: 1 SotR:60 J:16 HoW: 6 HS: 6 Arm: 7 Cl: 1
+        P<3 iol   20 HL:10 J:15 HoW:20 HS:50 Arm: 5
+        P<3 no iol   18 HL: 5 J:33 HS:44 Arm:16
+===== 27681167  412 FoL:15 HL: 7 WoG:11 SotR:25 J:14 HoW: 4 HS:13 Arm: 5 Cl: 1
+ cpm-ish; targets of heals {'FoL': {'other': 47, 'self': 11, 'tank': 7}, 'HL': {'tank': 6, 'other': 19, 'self': 6}, 'WoG': {'other': 28, 'self': 9, 'tank': 10}, 'HS': {'enemy': 53, 'self': 1}}
+ low  0- 35   14 FoL:35 HL: 7 WoG:42 HoW: 7 Arm: 7
+        P>=3|DP    8 FoL:37 WoG:50 Arm:12
+ low 35- 50   31 FoL:48 HL:19 WoG: 9 SotR:19 Cl: 3
+        P>=3|DP   16 FoL:37 HL:12 WoG:12 SotR:31 Cl: 6
+        P<3 no iol   12 FoL:58 HL:33 SotR: 8
+ low 50- 65   68 FoL:32 HL:16 WoG:20 SotR: 8 J: 7 HoW: 1 HS: 7 Arm: 4 Cl: 1
+        P>=3|DP   31 FoL:32 HL: 3 WoG:38 SotR:12 J: 9 Arm: 3
+        P<3 iol    7 FoL:14 HL:28 SotR:14 J:14 HS:14 Arm:14
+        P<3 no iol   30 FoL:36 HL:26 WoG: 6 SotR: 3 J: 3 HoW: 3 HS:13 Arm: 3 Cl: 3
+ low 65- 80  102 FoL:16 HL: 9 WoG:13 SotR:20 J:13 HoW: 5 HS:11 Arm: 3 Cl: 3
+        P>=3|DP   48 FoL:16 HL: 4 WoG:22 SotR:37 J:10 HS: 2 Arm: 2 Cl: 4
+        P<3 no iol   49 FoL:18 HL:12 WoG: 6 SotR: 6 J:18 HoW:10 HS:20 Arm: 4 Cl: 4
+ low 80- 90   89 FoL: 4 HL: 2 WoG:10 SotR:30 J:19 HoW: 6 HS:15 Arm: 8 Cl: 2
+        P>=3|DP   44 WoG:18 SotR:59 J:15 HoW: 2 HS: 4
+        P<3 no iol   40 FoL: 7 HL: 5 WoG: 2 SotR: 2 J:25 HoW:10 HS:27 Arm:15 Cl: 5
+ low 90- 97   48 FoL: 4 HL: 2 SotR:37 J:27 HoW: 6 HS:14 Arm: 8
+        P>=3|DP   23 SotR:78 J:21
+        P<3 no iol   24 FoL: 8 HL: 4 J:33 HoW:12 HS:29 Arm:12
+ low 97-101   60 WoG: 1 SotR:48 J:15 HoW: 3 HS:26 Arm: 5
+        P>=3|DP   33 WoG: 3 SotR:81 J: 6 HS: 9
+        P<3 no iol   24 SotR: 8 J:20 HoW: 8 HS:50 Arm:12
+#### all
+AW0 low  0- 35   69 FoL:34 HL: 8 WoG:30 SotR: 2 J: 4 HoW: 1 HS: 5 Arm: 1 Cl: 5
+        P>=5   17 FoL:17 HL: 5 WoG:47 SotR:11 J: 5 HS: 5 Cl: 5
+        P3-4|DP   33 FoL:39 HL: 3 WoG:39 J: 6 Arm: 3 Cl: 6
+        P<3 iol   12 FoL:50 HL:16 WoG: 8 J: 8 HS:16
+        P<3 no iol   14 FoL:35 HL:21 WoG: 7 HoW: 7 HS: 7 Cl: 7
+AW0 low 35- 50  176 FoL:38 HL:11 WoG:27 SotR: 7 J: 2 HoW: 1 HS: 3 Arm: 3 Cl: 2
+        P>=5   48 FoL:25 HL: 6 WoG:47 SotR: 8 J: 2 HS: 2 Arm: 2 Cl: 6
+        P3-4|DP   76 FoL:32 HL: 9 WoG:31 SotR: 9 J: 3 HoW: 1 HS: 2 Arm: 5 Cl: 1
+        P<3 iol   18 FoL:94 WoG: 5
+        P<3 no iol   43 FoL:39 HL:27 WoG: 2 SotR: 6 J: 2 HoW: 2 HS: 9 Arm: 4 Cl: 2
+AW0 low 50- 65  375 FoL:29 HL:11 WoG:25 SotR: 6 J: 6 HoW: 0 HS:10 Arm: 5 Cl: 3
+        P>=5  108 FoL:29 HL: 7 WoG:38 SotR: 8 J: 4 HoW: 0 HS: 6 Arm: 0 Cl: 2
+        P3-4|DP  157 FoL:28 HL: 4 WoG:36 SotR: 8 J: 5 HoW: 1 HS: 5 Arm: 5 Cl: 3
+        P<3 iol   41 FoL:51 HL:12 SotR: 2 J:14 HS:14 Arm: 4
+        P<3 no iol   95 FoL:24 HL:25 WoG: 4 SotR: 2 J: 6 HoW: 1 HS:24 Arm: 8 Cl: 4
+AW0 low 65- 80  567 FoL:23 HL: 7 WoG:16 SotR:16 J:14 HoW: 2 HS:12 Arm: 4 Cl: 1
+        P>=5  137 FoL:11 HL: 2 WoG:30 SotR:34 J: 7 HoW: 2 HS: 7 Arm: 2 Cl: 1
+        P3-4|DP  254 FoL:30 HL: 4 WoG:20 SotR:17 J:11 HoW: 1 HS: 9 Arm: 2 Cl: 2
+        P<3 iol   55 FoL:40 HL: 5 J:23 HoW: 1 HS:21 Arm: 7
+        P<3 no iol  137 FoL:16 HL:16 WoG: 2 SotR: 4 J:21 HoW: 7 HS:21 Arm: 7 Cl: 2
+AW0 low 80- 90  423 FoL:12 HL: 4 WoG: 8 SotR:23 J:23 HoW: 2 HS:16 Arm: 6 Cl: 2
+        P>=5   92 FoL: 7 WoG:19 SotR:46 J:10 HoW: 1 HS:11 Cl: 2
+        P3-4|DP  183 FoL:11 HL: 2 WoG:11 SotR:32 J:22 HoW: 1 HS:13 Arm: 2 Cl: 1
+        P<3 iol   54 FoL:38 HL: 1 J:33 HoW: 1 HS:12 Arm: 7 Cl: 3
+        P<3 no iol  102 FoL: 5 HL:12 WoG: 0 SotR: 1 J:28 HoW: 4 HS:26 Arm:16 Cl: 1
+AW0 low 90- 97  236 FoL: 7 HL: 2 WoG: 7 SotR:35 J:23 HoW: 1 HS:16 Arm: 5
+        P>=5   53 FoL: 1 HL: 1 WoG:18 SotR:52 J:20 HS: 1 Arm: 1
+        P3-4|DP  115 FoL: 6 HL: 5 WoG: 6 SotR:46 J:23 HS: 7 Arm: 2
+        P<3 iol   19 FoL:31 J:15 HS:36 Arm:15
+        P<3 no iol   57 FoL: 3 HL: 1 SotR:10 J:28 HoW: 5 HS:40 Arm:10
+AW0 low 97-101  346 FoL: 2 HL: 1 WoG: 2 SotR:33 J:26 HoW: 0 HS:25 Arm: 7
+        P>=5   66 FoL: 1 WoG: 6 SotR:66 J:10 HS:12 Arm: 3
+        P3-4|DP  158 FoL: 2 HL: 1 WoG: 3 SotR:43 J:27 HS:15 Arm: 6
+        P<3 iol   47 FoL:10 HL: 4 J:23 HS:55 Arm: 6
+        P<3 no iol   87 HL: 1 SotR: 9 J:34 HoW: 2 HS:39 Arm:13
+AW1 low  0- 35   12 FoL:25 HL: 8 WoG:25 HoW: 8 HS:16 Cl: 8
+        P3-4|DP    6 FoL:33 WoG:33 Cl:16
+AW1 low 35- 50   39 FoL:35 HL:17 WoG:17 SotR: 7 HoW: 2 HS: 5 Arm: 5 Cl: 7
+        P>=5   13 FoL:15 HL:15 WoG:30 SotR:23 Arm: 7 Cl: 7
+        P3-4|DP   14 FoL:50 HL: 7 WoG:21 HoW: 7 Arm: 7 Cl: 7
+        P<3 iol   10 FoL:50 HL:10 HS:20 Cl:20
+AW1 low 50- 65  103 FoL:30 HL:14 WoG:18 SotR:16 HoW: 9 HS: 4 Arm: 2 Cl: 2
+        P>=5   31 FoL:22 HL: 9 WoG:35 SotR:25 HoW: 3 Cl: 3
+        P3-4|DP   56 FoL:35 HL: 7 WoG:21 SotR:17 HoW:10 HS: 3 Arm: 1 Cl: 1
+        P<3 iol   11 FoL:45 HL:36 HS:18
+        P<3 no iol   12 HL:41 HoW:25 HS: 8 Arm:16 Cl: 8
+AW1 low 65- 80  133 FoL:21 HL:13 WoG: 8 SotR:27 HoW:13 HS: 8 Arm: 3 Cl: 3
+        P>=5   32 FoL:21 HL: 3 WoG:15 SotR:43 HoW: 3 Arm: 3 Cl: 9
+        P3-4|DP   76 FoL:22 HL: 9 WoG: 9 SotR:31 HoW:11 HS:10 Arm: 2 Cl: 2
+        P<3 iol   22 FoL:27 HL: 9 HoW:36 HS:13 Arm: 9 Cl: 4
+        P<3 no iol    8 HL:100
+AW1 low 80- 90  124 FoL:13 HL: 3 WoG:14 SotR:27 HoW:20 HS:10 Arm: 8 Cl: 0
+        P>=5   27 FoL:11 WoG:40 SotR:37 HoW:11
+        P3-4|DP   63 FoL:12 HL: 1 WoG:14 SotR:42 HoW:19 HS: 3 Arm: 6
+        P<3 iol   30 FoL:23 HL: 3 HoW:33 HS:26 Arm:10 Cl: 3
+        P<3 no iol   10 HL:20 HoW:10 HS:30 Arm:40
+AW1 low 90- 97   60 FoL: 1 HL: 3 WoG: 8 SotR:43 HoW:28 HS: 8 Arm: 6
+        P>=5   20 WoG:15 SotR:65 HoW:20
+        P3-4|DP   29 WoG:10 SotR:55 HoW:20 HS: 3 Arm:10
+        P<3 iol   12 FoL: 8 HL: 8 HoW:50 HS:25 Arm: 8
+AW1 low 97-101  116 FoL: 3 HL: 4 WoG: 4 SotR:42 HoW:20 HS:16 Arm: 7 Cl: 0
+        P>=5   28 HL: 3 WoG: 7 SotR:75 HoW:10 HS: 3
+        P3-4|DP   64 FoL: 3 HL: 4 WoG: 4 SotR:48 HoW:20 HS:10 Arm: 6 Cl: 1
+        P<3 iol   21 FoL: 9 HoW:38 HS:42 Arm: 9
+        P<3 no iol    8 HL:12 HoW:12 HS:37 Arm:37
+transition
+HS [('J', 117), ('SotR', 67), ('WoG', 51), ('HoW', 35), ('FoL', 27), ('HL', 23), ('HS', 22), ('Arm', 10)]
+Arm [('SotR', 71), ('WoG', 43), ('FoL', 11), ('J', 9), ('Cl', 5), ('HS', 4), ('HoW', 2), ('Arm', 1)]
+WoG [('FoL', 85), ('HL', 75), ('HS', 68), ('J', 54), ('Arm', 43), ('WoG', 23), ('HoW', 16), ('Cl', 6)]
+HL [('FoL', 126), ('J', 16), ('WoG', 13), ('HoW', 12), ('SotR', 8), ('HS', 7), ('Cl', 4), ('Arm', 2)]
+FoL [('FoL', 150), ('WoG', 130), ('J', 71), ('HL', 35), ('SotR', 35), ('HoW', 26), ('HS', 22), ('Arm', 13)]
+HoW [('SotR', 91), ('WoG', 15), ('HS', 10), ('FoL', 5), ('HL', 5), ('Arm', 5), ('Cl', 2)]
+SotR [('HS', 157), ('SotR', 138), ('J', 72), ('Arm', 57), ('FoL', 47), ('HoW', 41), ('HL', 29), ('WoG', 28)]
+J [('SotR', 169), ('HS', 62), ('WoG', 57), ('FoL', 24), ('Arm', 11), ('Cl', 10), ('HL', 6)]
+LoH [('FoL', 4), ('Arm', 1), ('HL', 1), ('WoG', 1), ('HS', 1)]
+Cl [('WoG', 16), ('FoL', 14), ('HL', 8), ('J', 6), ('HS', 4), ('SotR', 4), ('Arm', 1), ('LoH', 1)]
+first gather 24460440
+32.1 HL other thp 64 tank 80 low 64 other P 2        8 1.0
+33.5 FoL other thp 68 tank 76 low 68 other P 3 IoL       8 0.91
+35.4 FoL other thp 74 tank 78 low 74 other P 4 IoL      bos 4 0.92
+36.6 WoG other thp 86 tank 74 low 74 tank P 5       bos 8 0.92
+38.9 HL other thp 58 tank 57 low 57 tank P 2   AW HoD    8 0.93
+40.0 FoL other thp 76 tank 39 low 39 tank P 3 IoL  AW HoD bol   8 0.89
+41.0 FoL other thp 90 tank 47 low 47 tank P 4 IoL  AW HoD bol   10 0.89
+41.9 WoG other thp 88 tank 67 low 67 tank P 5   AW HoD bol   14 0.9
+42.9 HL self thp 78 tank 100 low 78 self P 2   AW HoD    14 0.9
+43.8 FoL self thp 86 tank 100 low 71 other P 3 IoL  AW     14 0.86
+44.7 FoL other thp 67 tank 100 low 67 other P 4 IoL  AW  bol   14 0.86
+45.6 WoG other thp 100 tank 93 low 88 self P 5 IoL  AW     14 0.86
+46.4 HoW enemy thp -1 tank 86 low 86 tank P 2 IoL  AW     13 0.86
+47.4 HS enemy thp -1 tank 92 low 86 self P 4 IoL  AW     13 0.86
+48.3 SotR self thp 70 tank 88 low 70 self P 5 IoL  AW     13 0
+50.0 WoG self thp 54 tank 64 low 54 self P 2 IoL DP AW    bos 15 0.89
+50.9 FoL self thp 86 tank 93 low 82 other P 2 IoL  AW     15 0.9
+51.8 HL self thp 72 tank 93 low 72 self P 3   AW     15 0.91
+52.8 FoL other thp 69 tank 85 low 58 self P 4   AW   bof  15 0.81
+53.8 FoL self thp 100 tank 95 low 87 other P 5 IoL  AW    bos 15 0.81
+54.7 HoW enemy thp -1 tank 63 low 63 tank P 5   AW     15 0.82
+55.5 SotR self thp 100 tank 74 low 74 tank P 5 IoL  AW     15 0
+56.4 FoL tank thp 70 tank 70 low 70 tank P 2 IoL DP      15 0.83
+57.3 FoL tank thp 72 tank 72 low 72 tank P 3 IoL DP     bos 15 0.84
+58.2 WoG tank thp 70 tank 70 low 70 tank P 4  DP      15 0.84
+59.1 FoL tank thp 70 tank 70 low 70 tank P 4 IoL       14 0.84
+60.0 FoL other thp 72 tank 92 low 72 other P 5 IoL     bof bos 13 0.85
+60.9 WoG other thp 100 tank 64 low 64 tank P 5      bof  12 0.85
+61.8 J enemy thp -1 tank 76 low 76 tank P 2        13 0.85
+63.4 WoG tank thp 70 tank 70 low 53 other P 3       bos 13 0.85
+64.2 HL other thp 55 tank 69 low 55 other P 0      bof bos 13 0.86
+65.3 FoL self thp 69 tank 48 low 22 other P 1        13 0.76
+66.2 FoL tank thp 94 tank 94 low 84 other P 2 IoL       13 0.76
+67.1 WoG self thp 87 tank 69 low 69 tank P 3       bos 13 0.77
+68.3 HS self thp 73 tank 50 low 50 tank P 0        13 0.77
+69.2 HL tank thp 39 tank 39 low 39 tank P 1       bos 13 0.77
+70.2 FoL other thp 65 tank 48 low 48 tank P 2        13 0.67
+71.1 FoL self thp 78 tank 100 low 78 self P 3 IoL      bos 12 0.67
+72.0 J enemy thp -1 tank 100 low 90 other P 4        12 0.67
+73.2 WoG self thp 78 tank 88 low 78 self P 5 IoL      bos 12 0.67
+74.2 HS self thp 85 tank 81 low 81 tank P 2 IoL       8 0.67
+75.1 FoL self thp 82 tank 84 low 82 self P 3 IoL      bos 10 0.66
+77.4 WoG self thp 60 tank 81 low 60 self P 4 IoL       12 0.66
+78.3 FoL self thp 43 tank 72 low 43 self P 1 IoL       12 0.67
+79.3 HS other thp 47 tank 70 low 47 other P 2     bol   12 0.67
+80.0 LoH self thp 53 tank 67 low 49 other P 3       bos 12 0.7
+80.4 WoG self thp 81 tank 41 low 33 other P 3        12 0.71
+82.8 HL other thp 70 tank 24 low 24 tank P 0 IoL    bol   12 0.72
+84.1 FoL tank thp 82 tank 82 low 45 other P 1 IoL       12 0.62
+85.3 FoL other thp 59 tank 73 low 59 other P 2 IoL     bof bos 12 0.63
+86.4 WoG other thp 86 tank 74 low 74 tank P 3     bol   12 0.63
+87.7 HL other thp 52 tank 47 low 47 tank P 0      bof  13 0.64
+89.0 FoL tank thp 71 tank 71 low 38 other P 1        13 0.55
+90.2 FoL other thp 73 tank 76 low 73 other P 2 IoL    bol   13 0.55
+91.4 WoG tank thp 40 tank 40 low 40 tank P 3       bos 13 0.56
+92.5 Arm tank thp 74 tank 74 low 74 tank P 0       bos 13 0.56
+93.7 WoG tank thp 88 tank 88 low 85 other P 3       bos 12 0.57
+94.9 HS other thp 88 tank 85 low 85 tank P 0      bof bos 11 0.57

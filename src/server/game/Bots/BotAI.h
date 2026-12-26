@@ -1129,7 +1129,7 @@ public:
     /// A speed ability of the gather's tagger on its walk to its creature at (\a x, \a y, \a z).
     static void UseTagWalkAbility(Player* bot, float x, float y, float z);
     /// A speed ability of a member that fell behind the puller of a draw, on its walk to (\a x, \a y, \a z).
-    static void UseFollowWalkAbility(Player* bot, float x, float y, float z);
+    static void UseFollowWalkAbility(Player* bot, float x, float y, float z, bool clearWay = false);
 private:
 public:
     /// True while the bot walks out of an encounter cast aimed at it (`UpdateEncounterWalkOut`).
@@ -1547,6 +1547,7 @@ private:
     ObjectGuid _encounterSoakCaster;
     ObjectGuid _encounterSoakMarked;
     uint32 _encounterSoakMoveMs = 0;
+    uint32 _soakShellMs = 0;            // the last cast of a side soak's immunity
     uint32 _encounterSoakWalkLogMs = 0;             // the last `soak` row of a walk through ground areas
     bool _encounterSoakWalking = false;
     /// The circle for the whole party the bot stands in (`ExecuteSoakOrder`): what it steps out of there keeps it inside.

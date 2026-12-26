@@ -1222,6 +1222,9 @@ public:
     /// The executor of \a bot's guard orders (`bot_dungeon_guard`), every engaged tick, casting or not: each due defensive, external, healing
     /// cooldown, health potion or healthstone, over the rotation. It breaks a cast of its own as `BotBurstPlan::BreaksCast` allows.
     void RunGuardOrders(Player* bot);
+    /// Every engaged tick, casting or not: \a bot's heal to full (Lay on Hands) on the member of its party that dies without it
+    /// (`BotBlowHeal::FullHealOn`), over a cast of its own.
+    void RunFullHeal(Player* bot);
     /// Whether \a bot's \a spell is kept for its next use in the guard plan: not while \a saved (the bot itself when null; any member of the
     /// party for a cooldown that covers it) dies by its projection. Called with the instance's controller held or not.
     bool GuardSpellHeld(Player* bot, uint32 spell, Player* saved) const;

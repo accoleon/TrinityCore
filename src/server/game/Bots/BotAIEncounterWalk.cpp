@@ -377,7 +377,7 @@ void BotAI::UpdateFightWalk(uint32 now)
         && std::hypot(dest.x - _knockback.X, dest.y - _knockback.Y) < 1.0f;
     Unit* const victim = me->GetVictim();
     switch (BotGroundWalk::AskInFlight(thrown, !sBotLfgMgr->IsPartyTank(me) && ResolveCombatPosture(me) == CombatPosture::Melee,
-        victim && victim->IsAlive() && victim->IsInCombat() && me->IsValidAttackTarget(victim), _hazardAvoidActive))
+        victim && victim->IsAlive() && victim->IsInCombat() && me->IsValidAttackTarget(victim), _hazardAvoidActive || !_encounterSoakCaster.IsEmpty()))
     {
         case BotGroundWalk::FlightAsk::Return:
             UseWalkAbility(victim->GetPositionX(), victim->GetPositionY(), victim->GetPositionZ(), "thrown", false, victim);
@@ -535,7 +535,9 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
     bool const escape = tank && !target && urgent && !strcmp(why, "area_escape");
     // A gather tagger's walk to its creature starts before the party's fight reaches it.
     // So does a member's walk behind the puller; it spends speed alone, a leap off the puller's trail lands beside what is not drawn.
-    bool const follow = !tank && !target && !strcmp(why, "follow");
+    // On its own clear way to the stand it blinks too: the landing is asked for what is not drawn.
+    bool const standWay = !tank && !target && !strcmp(why, "stand_way");
+    bool const follow = standWay || (!tank && !target && !strcmp(why, "follow"));
     bool const tag = follow || (!tank && !target && !strcmp(why, "tag"));
     if (char const* const gate = target ? (tank ? nullptr : !me->IsInCombat() ? "bot_out_of_combat"
             : !target->IsInCombat() ? "victim_out_of_combat" : nullptr)
@@ -657,7 +659,7 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
         }
         bool const speed = row.Kind == WalkAbilityKind::SelfSpeed || row.Kind == WalkAbilityKind::GroupSpeed
             || row.Kind == WalkAbilityKind::GroundSpeed;
-        if (follow && !speed)
+        if (follow && !speed && !(standWay && row.Kind == WalkAbilityKind::ForwardTeleport))
         {
             NoteWalkSkip(i, "not_applicable", yd);
             continue;
@@ -1010,10 +1012,10 @@ void BotAI::UseTagWalkAbility(Player* bot, float x, float y, float z)
         ai->UseWalkAbility(x, y, z, "tag", false, nullptr);
 }
 
-void BotAI::UseFollowWalkAbility(Player* bot, float x, float y, float z)
+void BotAI::UseFollowWalkAbility(Player* bot, float x, float y, float z, bool clearWay)
 {
     if (BotAI* const ai = bot ? dynamic_cast<BotAI*>(bot->GetAI()) : nullptr)
-        ai->UseWalkAbility(x, y, z, "follow", false, nullptr);
+        ai->UseWalkAbility(x, y, z, clearWay ? "stand_way" : "follow", false, nullptr);
 }
 
 bool BotAI::UseGatherWalkAbility(Player* bot, float x, float y, float z, bool regroup, float drawLeftSec, bool lastLeg)

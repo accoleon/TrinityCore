@@ -131,7 +131,17 @@ public:
     static Creature* JailerOf(Player const* prisoner);
     /// Ms until the next hostile cast of \a jailer that is no prison ends, by its SmartAI timers; -1 when they tell none.
     /// \a radiusYd: how far that cast strikes round the jailer itself, 0 for one that strikes elsewhere.
-    static int32 JailerStrikesMs(Creature const* jailer, float* radiusYd = nullptr);
+    /// \a spellId: that cast.
+    static int32 JailerStrikesMs(Creature const* jailer, float* radiusYd = nullptr, uint32* spellId = nullptr);
+    /// The strike round itself a jailer of \a member lands while the prison it lands first may still hold that one.
+    struct PrisonStrike
+    {
+        Creature* Jailer = nullptr;
+        uint32 Spell = 0;
+        uint32 PrisonMs = 0;            // from now until the prison lands
+        uint32 StrikeMs = 0;            // ... and the strike
+    };
+    static std::optional<PrisonStrike> StrikeInPrison(Player const* member);
 
     /// The creature \a cast summons round each member it imprisons (a prison the party breaks); 0 for another cast.
     static uint32 PrisonEntry(SpellInfo const* cast);
@@ -269,6 +279,9 @@ private:
     static float PlaceMarginYd(Player* tank, BotDungeonMgr::Run const& run, Position const& place, std::vector<Creature*> const& own);
     /// Whether \a tank, its gather drawn, brings it to the place of its `Tank` stand.
     static bool GoesToPlace(Player* tank, BotDungeonMgr::Run const& run);
+    /// Whether \a tank, the gather of its `Tank` stand drawn, turns back to a pack that trails it (`BotPullApproach::MeetSpots`): the stand is a `Party`
+    /// one then, where they meet. The spot and the way to it lie out of lasting ground and wake nothing.
+    static bool MeetsPack(Player* tank, BotDungeonMgr::Run& run);
     /// Whether the puller of a `Tank` stand, its last pack drawn, brings the gather away from where it stands: a creature that is no part of
     /// it waits within its aggro radius, the members' spread and the clear margin of that place, and a clear place is near. The stand
     /// is a `Party` one there then.

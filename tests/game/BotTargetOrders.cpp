@@ -1805,13 +1805,13 @@ TEST_CASE("BotTargetPlan: the healer's prison is broken after the tank's and bef
     REQUIRE(PrisonRank(false, false, 3) == 3);
     // A dealer about to be struck is freed before a tank that is not.
     REQUIRE(PrisonRank(false, false, 3, true) < PrisonRank(true, false, 0));
-    // Among the struck the healer goes first and the tank, which lives through it, last.
+    // Among the struck the tank goes first, then the healer.
     REQUIRE(PrisonRank(false, true, 0, true) < PrisonRank(false, false, 0, true));
-    REQUIRE(PrisonRank(false, false, 5, true) < PrisonRank(true, false, 0, true));
+    REQUIRE(PrisonRank(true, false, 0, true) < PrisonRank(false, true, 0, true));
     // One in the area of its jailer's next strike goes after those and before all others.
     REQUIRE(PrisonRank(true, false, 0, true, true) < PrisonRank(false, true, 0, false, true, true));
     REQUIRE(PrisonRank(true, false, 0, false, false, true) < PrisonRank(false, true, 0, false, true));
-    REQUIRE(PrisonRank(false, false, 3, false, false, true) < PrisonRank(true, false, 0, false, false, true));
+    REQUIRE(PrisonRank(true, false, 0, false, false, true) < PrisonRank(false, false, 3, false, false, true));
     // A dealer the hazard finds outside a shelter is freed before a sheltered tank, after a member about to be struck.
     REQUIRE(PrisonRank(false, false, 3, false, true) < PrisonRank(true, false, 0));
     REQUIRE(PrisonRank(false, false, 3, true) < PrisonRank(true, false, 0, false, true));

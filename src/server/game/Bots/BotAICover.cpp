@@ -33,7 +33,6 @@ namespace
     constexpr float COVER_FRONT_ARRIVED_YD = 1.0f; // ... with a stand before the cover, whose protection narrows toward the caster
     constexpr uint32 COVER_LEAD_MS = 3000;         // the window opens this long before the caster's announced cast starts
     constexpr uint32 COVER_SLACK_MS = 1500;        // and stays open this long after the announced cast's end
-    constexpr float COVER_FLOOR_STEP_YD = 3.0f;    // a slot whose floor lies further than this from the cover's is off its floor
     constexpr uint32 COVER_HIT_NEAR_MS = 1500;     // the covered cast's first hit this near: the cover outranks the hazard escape
     constexpr float COVER_REACH_CLEAR_YD = 1.5f;   // a slot stands this far outside a still creature's reach
     constexpr float COVER_THROW_YD = 11.0f;        // the covered cast's end throws the members this far straight away from the caster
@@ -224,15 +223,40 @@ bool BotAI::UpdateEncounterCover()
     CoverPosition(cover, coverX, coverY);
     float x = 0.0f;
     float y = 0.0f;
-    float z = cover->GetPositionZ();
+    // The ground under the cover: one that lands or leaps hangs above it.
+    float coverFloorZ = cover->GetPositionZ();
+    cover->UpdateAllowedPositionZ(coverX, coverY, coverFloorZ);
+    float z = coverFloorZ;
     // A slot off the cover's floor (past a ledge, over a drop) is walked to and never reached: the slot moves in toward
     // the cover, then onto the line behind it, until its floor is the cover's. A slot inside a still creature's reach is
-    // turned along the arc (the tank's line does not turn) before it is given up.
+    // turned along the arc (the tank's line does not turn), then left for the nearest covered spot out of every reach, before it is given up.
     {
         float const halfArc = tank ? 0.0f : rule->HalfArc;
         bool placed = false;
         for (bool const needClear : { true, false })
         {
+            if (!needClear && !tank && !reaches.empty())
+            {
+                std::vector<BotEncounter::CoverReach> touches;
+                for (BotHazard::Hazard const& hazard : reaches)
+                {
+                    BotEncounter::CoverReach touch;
+                    BotHazard::GetCentre(hazard, touch.X, touch.Y);
+                    touch.Radius = hazard.Radius + me->GetCombatReach() + hazard.SourceReach();
+                    touches.push_back(touch);
+                }
+                if (BotEncounter::CoverThrowSpot(coverX, coverY, caster->GetPositionX(), caster->GetPositionY(), BotEncounter::CoverFront(yd),
+                    COVER_THROW_FAR_YD, rule->HalfArc, COVER_SEARCH_YD, 0.0f, COVER_REACH_CLEAR_YD, me->GetPositionX(), me->GetPositionY(), touches, x, y))
+                {
+                    z = coverFloorZ;
+                    me->UpdateAllowedPositionZ(x, y, z);
+                    if (BotEncounter::OnCoverFloor(z, coverFloorZ))
+                    {
+                        placed = true;
+                        break;
+                    }
+                }
+            }
             for (float const arcShare : { 1.0f, 0.5f, 0.0f })
             {
                 for (float const share : { 1.0f, 0.75f, 0.5f, 0.3f })
@@ -256,9 +280,9 @@ bool BotAI::UpdateEncounterCover()
                         }
                         if (needClear && !clearOfReaches(x, y))
                             continue;
-                        z = cover->GetPositionZ();
+                        z = coverFloorZ;
                         me->UpdateAllowedPositionZ(x, y, z);
-                        if (std::fabs(z - cover->GetPositionZ()) <= COVER_FLOOR_STEP_YD)
+                        if (BotEncounter::OnCoverFloor(z, coverFloorZ))
                         {
                             placed = true;
                             break;
@@ -320,9 +344,9 @@ bool BotAI::UpdateEncounterCover()
             if (std::optional<BotEncounter::CoverThrowLimit> const limit = BotEncounter::CoverThrowWithin(limits, coverX, coverY, casterX, casterY,
                 frontYd, rule->HalfArc, COVER_THROW_YD, COVER_THROW_MARGIN_YD, me->GetPositionX(), me->GetPositionY(), thrown, px, py))
             {
-                float pz = cover->GetPositionZ();
+                float pz = coverFloorZ;
                 me->UpdateAllowedPositionZ(px, py, pz);
-                if (std::fabs(pz - cover->GetPositionZ()) <= COVER_FLOOR_STEP_YD)
+                if (BotEncounter::OnCoverFloor(pz, coverFloorZ))
                 {
                     x = px;
                     y = py;
@@ -455,6 +479,9 @@ bool BotAI::UpdateTankCoverStand(Creature* boss, BotEncounter::Policy const& pol
             BotEncounter::CoverStandSpot(stand, bossX, bossY, standYd, pullYd, BotEncounter::CoverLedYd, holdX, holdY);
             chosen = me->GetExactDist2d(holdX, holdY) <= runYd;
         }
+        // With no way past the reaches to where the boss is led from, it is not led: the tank takes the widest lane it has.
+        if (chosen && walks && std::hypot(spot->Tank.PlaceX - bossX, spot->Tank.PlaceY - bossY) > BotEncounter::CoverLedYd)
+            chosen = BotEncounter::CoverPullSpotClear(spot->Tank.PlaceX, spot->Tank.PlaceY, bossX, bossY, pullYd, me->GetPositionX(), me->GetPositionY(), reaches).has_value();
         if (chosen && !same)
         {
             stand.Straight = walks;
@@ -497,8 +524,11 @@ bool BotAI::UpdateTankCoverStand(Creature* boss, BotEncounter::Policy const& pol
     float y = 0.0f;
     BotEncounter::CoverStandSpot(_coverStand, bossX, bossY, standYd, pullYd, BotEncounter::CoverLedYd, x, y);
     if (_coverStand.Straight && std::hypot(_coverStand.BossX - bossX, _coverStand.BossY - bossY) > BotEncounter::CoverLedYd)
-        std::tie(x, y) = BotEncounter::CoverPullSpotClear(_coverStand.BossX, _coverStand.BossY, bossX, bossY, pullYd, me->GetPositionX(),
-            me->GetPositionY(), reaches);
+    {
+        if (std::optional<std::pair<float, float>> const clear = BotEncounter::CoverPullSpotClear(_coverStand.BossX, _coverStand.BossY, bossX, bossY, pullYd,
+            me->GetPositionX(), me->GetPositionY(), reaches))
+            std::tie(x, y) = *clear;
+    }
     else if (!_coverStand.Straight)
     {
         // Led on by a stand of its own choice: the tank steps in while there is still time for it before the covered cast.

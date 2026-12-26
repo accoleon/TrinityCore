@@ -424,7 +424,13 @@ namespace BotDefensivePlan
         std::vector<Defensive> Defensives;
         std::vector<Hit> Hits;
         std::vector<FightUse> Fight;    // its whole-fight plan: a defensive kept for a later window answers no other hit
+        uint32 PrisonMs = 0;            // a prison lands on it then, in which it casts no defensive (0: none known)
     };
+
+    /// When a member fires a defensive of \a durationMs (0: not known) for a hit at \a landMs that it would else fire at \a fireAtMs, with a prison
+    /// that lands on it at \a prisonMs (0: none) before that: PRISON_LEAD_MS ahead of the prison. None when its aura ends before the hit then.
+    inline constexpr uint32 PRISON_LEAD_MS = 1000;
+    std::optional<uint32> FireBeforePrison(uint32 fireAtMs, uint32 landMs, uint32 prisonMs, uint32 durationMs, uint32 nowMs);
 
     struct Snapshot
     {

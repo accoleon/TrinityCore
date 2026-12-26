@@ -1,0 +1,47 @@
+# i1903om
+ key 1: tank dead 66.1 worst moment 66.1 at 0 percent, Stagger tick before it 214k (peak of the key 215k)
+   log-24460440 key 1 spec 268 dead 66.1: health at -3..0 100 100 100 100 71 59 | Fortifying Brew pressed 33.2 s before, Celestial Infusion pressed 0.2 s before, Healthstone pressed 1.4 s before, health potion pressed 0.4 s before, Lay on Hands pressed 4.0 s before, Blessing of Sacrifice pressed 14.7 s before, healer hp 100 | Purifying Brew s before [13.0, 10.8, 4.7] | Forbearance on tank False
+ key 2: tank dead 106.2 worst moment 106.2 at 0 percent, Stagger tick before it 159k (peak of the key 244k)
+   log-24460440 key 2 spec 268 dead 106.2: health at -3..0 54 56 93 82 76 23 | Fortifying Brew pressed 41.8 s before, Celestial Infusion pressed 26.0 s before, Healthstone pressed 13.6 s before, health potion pressed 16.4 s before, Lay on Hands pressed 57.0 s before, Blessing of Sacrifice pressed 25.0 s before, healer hp 84 | Purifying Brew s before [18.1, 11.1, 2.6] | Forbearance on tank False
+ key 3: tank dead 92.4 worst moment 92.4 at 0 percent, Stagger tick before it 287k (peak of the key 335k)
+   log-24460440 key 3 spec 268 dead 92.4: health at -3..0 83 99 86 100 55 20 | Fortifying Brew pressed 29.6 s before, Celestial Infusion pressed 13.7 s before, Healthstone pressed 1.0 s before, health potion pressed 6.9 s before, Lay on Hands pressed 55.7 s before, Blessing of Sacrifice pressed 15.5 s before, healer hp 100 | Purifying Brew s before [13.4, 11.0, 3.5] | Forbearance on tank False
+ key 4: tank alive worst moment 98.3 at 39 percent, Stagger tick before it 100k (peak of the key 137k)
+ key 5: tank alive worst moment 80.9 at 34 percent, Stagger tick before it 147k (peak of the key 209k)
+ key 6: tank dead 100.7 worst moment 100.7 at 0 percent, Stagger tick before it 203k (peak of the key 221k)
+   log-24460440 key 6 spec 268 dead 100.7: health at -3..0 81 62 37 55 43 22 | Fortifying Brew pressed 38.5 s before, Celestial Infusion pressed 19.9 s before, Healthstone pressed 8.5 s before, health potion pressed 11.9 s before, Lay on Hands pressed 38.0 s before, Blessing of Sacrifice pressed 18.8 s before, healer hp 83 | Purifying Brew s before [18.5, 11.4, 5.4] | Forbearance on tank False
+ key 7: tank alive worst moment 97.3 at 45 percent, Stagger tick before it 93k (peak of the key 147k)
+ key 8: tank dead 128.0 worst moment 128.0 at 0 percent, Stagger tick before it 216k (peak of the key 234k)
+   log-24460440 key 8 spec 268 dead 128.0: health at -3..0 89 100 100 100 80 92 | Fortifying Brew pressed 46.5 s before, Celestial Infusion pressed 10.8 s before, Healthstone pressed 43.7 s before, health potion pressed 33.5 s before, Lay on Hands pressed 77.9 s before, Blessing of Sacrifice pressed 43.2 s before, healer hp 100 | Purifying Brew s before [11.6, 9.2, 1.5] | Forbearance on tank False
+ key 9: tank alive worst moment 95.8 at 57 percent, Stagger tick before it 151k (peak of the key 194k)
+ key 10: tank dead 92.4 worst moment 92.4 at 0 percent, Stagger tick before it 91k (peak of the key 144k)
+   log-24460440 key 10 spec 268 dead 92.4: health at -3..0 97 80 79 64 71 70 | Fortifying Brew pressed 35.7 s before, Celestial Infusion pressed 19.4 s before, Healthstone pressed 1.9 s before, health potion READY (never pressed), Lay on Hands pressed 15.0 s before, Blessing of Sacrifice pressed 33.7 s before, healer hp 0 dead | Purifying Brew s before [18.6, 13.0, 8.2] | Forbearance on tank False
+24460440: tank alive 4 of 10
+median Stagger tick before the worst moment 155k; keys [214, 159, 287, 100, 147, 203, 93, 216, 151, 91]
+log-23320902 deaths [(11, 122, 71)]
+log-23351536 deaths [(14, 127, 62)]
+log-24953478 deaths []
+log-27677950 deaths []
+deaths on the other routes 2 ; 24460440 27
+presses of Lay on Hands 633 and Fortifying Brew 115203: route, key, spell, s, presser, target, health of the target, projection
+   ('log-24460440', 1, 115203, 32.9, 268, 268, 65, 49.06648635864258)
+   ('log-24460440', 1, 633, 62.2, 65, 268, 40, None)
+   ('log-24460440', 2, 633, 49.2, 65, 62, 43, None)
+   ('log-24460440', 2, 115203, 64.4, 268, 268, 77, -11.434326171875)
+   ('log-24460440', 3, 633, 36.7, 65, 62, 29, None)
+   ('log-24460440', 3, 115203, 62.8, 268, 268, 66, -12.442109107971191)
+   ('log-24460440', 4, 115203, 69.3, 268, 268, 95, -71.30691528320312)
+   ('log-24460440', 4, 633, 69.9, 65, 268, 44, None)
+   ('log-24460440', 5, 115203, 49.3, 268, 268, 89, -10.13020133972168)
+   ('log-24460440', 5, 633, 64.3, 65, 268, 47, None)
+   ('log-24460440', 6, 115203, 62.2, 268, 268, 83, -1.137776494026184)
+   ('log-24460440', 6, 633, 62.8, 65, 268, 50, None)
+   ('log-24460440', 7, 115203, 63.6, 268, 268, 92, -13.09617805480957)
+   ('log-24460440', 7, 633, 68.4, 65, 268, 44, None)
+   ('log-24460440', 8, 115203, 81.5, 268, 268, 94, -1.5240155458450317)
+   ('log-24460440', 8, 633, 50.1, 65, 268, 43, None)
+   ('log-24460440', 9, 633, 55.9, 65, 62, 68, -0.09308929741382599)
+   ('log-24460440', 9, 115203, 64.7, 268, 268, 86, -12.253154754638672)
+   ('log-24460440', 10, 115203, 56.7, 268, 268, 85, -10.550501823425293)
+   ('log-24460440', 10, 633, 77.4, 65, 62, 43, None)
+   ('log-27677950', 17, 633, 42.8, 66, 264, 40, None)
+   ('log-27677950', 18, 633, 35.6, 66, 255, 46, None)

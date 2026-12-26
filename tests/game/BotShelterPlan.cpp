@@ -732,6 +732,8 @@ TEST_CASE("BotShelterPlan: the creature whose death ends the hazard is killed be
     REQUIRE_FALSE(FetchesBesideEnder(12.1, 13.4));
     REQUIRE_FALSE(FetchesBesideEnder(5.6, 13.4));
     REQUIRE(FetchesBesideEnder(4.0, 13.4));
+    // A boss waits for its death.
+    REQUIRE_FALSE(FetchesBesideEnder(3.0, 13.4, true));
     REQUIRE_FALSE(FetchesBesideEnder(4.0, 7.9));
     REQUIRE_FALSE(FetchesBesideEnder(-1.0, 7.9));
     // Dead before the hazard comes again, it keeps no pull waiting.

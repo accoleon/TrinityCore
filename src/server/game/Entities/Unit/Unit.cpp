@@ -51,6 +51,7 @@
 #include "CreatureAIImpl.h"
 #include "CreatureAIFactory.h"
 #include "CreatureGroups.h"
+#include "CreatureMeleePlace.h"
 #include "CreatureMissChance.h"
 #include "DB2Stores.h"
 #include "ExtraAttackRules.h"
@@ -2438,6 +2439,7 @@ void Unit::DoMeleeAttackIfReady()
 
         return {};
     };
+    uint32 const retryMs = CreatureMeleePlace::SwingRetryMs(IsCreature() && !IsControlledByPlayer());
 
     if (isAttackReady(BASE_ATTACK))
     {
@@ -2454,7 +2456,7 @@ void Unit::DoMeleeAttackIfReady()
             resetAttackTimer(BASE_ATTACK);
         }
         else
-            setAttackTimer(BASE_ATTACK, 100);
+            setAttackTimer(BASE_ATTACK, retryMs);
 
         if (Player* attackerPlayer = ToPlayer())
         {
@@ -2478,7 +2480,7 @@ void Unit::DoMeleeAttackIfReady()
             resetAttackTimer(OFF_ATTACK);
         }
         else
-            setAttackTimer(OFF_ATTACK, 100);
+            setAttackTimer(OFF_ATTACK, retryMs);
 
         // The off hand's swing check (the core sends it no swing error).
         if (GetTypeId() == TYPEID_PLAYER)

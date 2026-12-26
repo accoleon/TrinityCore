@@ -114,6 +114,42 @@ namespace BotBlowHeal
     /// what is \a shorts, unless that heal brings a member over a blow, by \a landMs, that leaves no time for the heal after the dispel.
     TC_GAME_API bool DispelFirst(float lossPoints, Heal const& heal, std::vector<float> const& shorts, std::vector<uint32> const& landMs, Config const& config);
 
+    /// A member a heal to full may go to.
+    struct Falling
+    {
+        float HealthPct = 100.0f;
+        bool Dies = false;              // before the healer's next heal turns it (`DiesSoon`)
+        bool Tank = false;
+        bool Self = false;
+        bool Threatened = false;        // of the tank: its loss ahead outruns its healing
+    };
+    /// The member that takes a heal to full now: one that dies without it, with this much of its health or less, so that most of the heal goes in. The
+    /// tank before the others, then the lowest. While the tank is threatened only it and the healer itself take the heal. Nothing when all live.
+    constexpr float FULL_HEAL_PCT = 50.0f;
+    TC_GAME_API std::optional<std::size_t> FullHealOn(std::vector<Falling> const& members);
+
+    /// The ms until a member at \a nowPct that loses \a lossPctPerSec and is healed \a healPctPerSec is out of health; the largest value when it lives.
+    TC_GAME_API uint32 RunsOutMs(float nowPct, float lossPctPerSec, float healPctPerSec);
+
+    /// The tank falls when its health runs out this soon.
+    constexpr uint32 TANK_FALLS_MS = 6000;
+
+    /// A member that dies in \a DeadMs without a heal, and the cast time of the healer's fastest heal on it.
+    struct Dying
+    {
+        uint32 DeadMs = 0;
+        uint32 HealMs = 0;
+    };
+    /// Whether the healer, busy for \a startMs, heals each of \a members before it dies, one after the other, the first to die first.
+    TC_GAME_API bool HealsAll(uint32 startMs, std::vector<Dying> members, Config const& config);
+
+    /// Whether the healer's next heal goes on its falling \a tank before the \a others that die without one: they are all healed in time after it, or
+    /// the tank does not live until the heal after the first of them. A tank that no heal reaches in time gives way: the others live by theirs.
+    TC_GAME_API bool TankFirst(Dying const& tank, std::vector<Dying> const& others, Config const& config);
+
+    /// Whether a heal under way on the falling tank, in \a castLeftMs, is kept over a blow on another member in \a landMs: every heal that lands before it.
+    constexpr bool TankHealStands(uint32 castLeftMs, uint32 landMs) { return castLeftMs < landMs; }
+
     /// Whether the healer drops its cast that ends in \a castLeftMs and gives \a amounts: it gives none of what is missing, and a heal of
     /// \a fastestMs lands before the blow when begun now and no longer when begun after it.
     TC_GAME_API bool DropsCast(std::vector<float> const& shorts, std::vector<float> const& amounts, uint32 castLeftMs, uint32 fastestMs, uint32 landMs,

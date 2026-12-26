@@ -565,7 +565,8 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
         zuljarra->UpdateAllowedPositionZ(dest.GetPositionX(), dest.GetPositionY(), z);
         // A gap in the floor behind the tank gives another surface's height: Forceful Slam at her place would then miss a
         // tank who stands on it, and Nalorakk's next casts would not reach her.
-        dest.m_positionZ = NalorakkMythicCycle::BarrierLandingZ(tank->GetPositionZ(), z);
+        // The floor is read at Nalorakk's feet: the tank may be in the air, thrown by an Echo's touch.
+        dest.m_positionZ = NalorakkMythicCycle::BarrierLandingZ(me->GetPositionZ(), z);
         zuljarra->RemoveUnitFlag(UNIT_FLAG_STUNNED);
         zuljarra->GetMotionMaster()->Clear();
         // Defensive Stance is a channel her movement interrupts (ChannelInterruptFlags 0x1018): she raises it as she lands.

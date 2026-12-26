@@ -113,6 +113,15 @@ TEST_CASE("BotPullChainRules: a creature that reaches the tank with its swing is
     CHECK_FALSE(Straggles(STRAGGLER_YD + 1.0f, false));
 }
 
+TEST_CASE("BotPullChainRules: the compacting steps wait while the pack still walks up", "[bots][pullchain]")
+{
+    CHECK(PackWalksUp(7, 15));
+    CHECK(PackWalksUp(4, 15));
+    // The last ones are not waited for.
+    CHECK_FALSE(PackWalksUp(3, 15));
+    CHECK_FALSE(PackWalksUp(0, 0));
+}
+
 TEST_CASE("BotPullChainRules: the tank does not step away from a summoner that stands in its own cast", "[bots][pullchain]")
 {
     // From its side to a stack point ten yards off.
@@ -373,6 +382,38 @@ TEST_CASE("BotPullChainRules: a member's next trail point is one that lasting gr
     CHECK(DryTrailPoint(4, 9, covers(6, 7)) == 4);
     CHECK(DryTrailPoint(4, 9, covers(4, 9)) == 4);    // all of them: the walk crosses after its hold
     STATIC_REQUIRE(BotPullChainRules::GROUND_HOLD_MS < 5000);
+}
+
+TEST_CASE("Pull chain: a member with the draw does not wait at the rim of ground", "[botpullchain]")
+{
+    CHECK(GroundHoldMs(false, true, 100.0f) == 0);
+    CHECK(GroundHoldMs(false, true, GROUND_CROSS_HP_PCT) == 0);
+    CHECK(GroundHoldMs(false, true, GROUND_CROSS_HP_PCT - 1.0f) == GROUND_HOLD_MS);
+    CHECK(GroundHoldMs(false, false, 100.0f) == GROUND_HOLD_MS);
+    CHECK(GroundHoldMs(true, false, 10.0f) == 0);    // the healer goes with the draw at any health
+}
+
+TEST_CASE("Pull chain: a damage dealer goes ahead to the place of the stand", "[botpullchain]")
+{
+    CHECK(GoesAhead(false, true, 9.0f, 5.0f, 35.0f, 24.0f));
+    CHECK_FALSE(GoesAhead(false, true, 10.0f, 5.0f, 35.0f, 24.0f));     // it would stand there alone for longer: it goes with the puller
+    CHECK_FALSE(GoesAhead(false, true, 27.0f, 25.0f, 175.0f, 24.0f));   // far from the place it goes with the puller while that is as fast
+    CHECK(GoesAhead(false, true, 24.0f, 25.0f, 175.0f, 24.0f));         // the puller is there before it: the short way brings it there soonest
+    CHECK(GoesAhead(true, true, 25.0f, 10.0f, 70.0f, 24.0f));           // one that left for it goes on
+    CHECK_FALSE(GoesAhead(false, true, 10.0f, 10.0f, 70.0f, 8.0f));     // an undrawn creature a step ahead: it does not leave the puller's trail
+    CHECK(GoesAhead(true, true, 10.0f, 10.0f, 70.0f, 0.0f));            // once on its way it waits there for the draw
+    CHECK_FALSE(GoesAhead(true, false, 10.0f, 10.0f, 70.0f, 24.0f));    // a creature on the way that is drawn too late, or not at all
+    CHECK(GoesAhead(false, true, 3.0f, 1.0f, 6.0f, 6.0f));              // the way left is shorter than that, and clear
+    CHECK_FALSE(GoesAhead(true, true, 10.0f, 0.0f, -1.0f, 0.0f));
+    CHECK(DrawnInTime(8.0f, 11.0f));
+    CHECK(DrawnInTime(8.0f, 6.0f));
+    CHECK_FALSE(DrawnInTime(30.0f, 6.0f));
+
+    CHECK(AheadLegYd(150.0f, 24.0f, AheadStopYd(false)) == 24.0f);
+    CHECK(AheadLegYd(150.0f, 16.0f, AheadStopYd(false)) == 16.0f);
+    CHECK(AheadLegYd(30.0f, 24.0f, AheadStopYd(false)) == 30.0f - AHEAD_RANGED_YD);
+    CHECK(AheadLegYd(12.0f, 24.0f, AheadStopYd(false)) == 0.0f);
+    CHECK(AheadLegYd(12.0f, 24.0f, AheadStopYd(true)) == 12.0f - AHEAD_MELEE_YD);
 }
 
 TEST_CASE("Pull chain: the party goes with the puller", "[botpullchain]")

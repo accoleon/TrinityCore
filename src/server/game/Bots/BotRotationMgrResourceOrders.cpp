@@ -71,6 +71,8 @@ namespace
     constexpr float BOT_BATTLE_RES_HAZARD_SEARCH_YD = 15.0f;
     /// A tank above this health leaves a declared hit of this much of its maximum health to the short mitigation its rotation casts for it.
     constexpr float BOT_DEFENSIVE_ANSWERED_HEALTH_PCT = 40.0f;
+    /// A prison that lands within this is one to press a defensive ahead of.
+    constexpr uint32 BOT_DEFENSIVE_PRISON_AHEAD_MS = 2000;
     constexpr float BOT_DEFENSIVE_ANSWERED_HIT_PCT = 90.0f;
     /// An open external order on a member counts as its cover this long ahead.
     constexpr uint32 BOT_DEFENSIVE_EXTERNAL_ORDER_COVER_MS = 8000;
@@ -720,6 +722,20 @@ void BotRotationMgr::PlanDefensiveOrders(BotInstanceController& controller, Map*
                     if (sBotLfgMgr->IsPartyTank(player) && BotPullApproachOrders::ReliefDue(player))
                         if (BotTankOrders::ReliefState const& relief = controller.TankState().Relief[member.Guid]; getMSTimeDiff(relief.NeedMs, getMSTime()) < BotTankRelief::ANSWERS_MS)
                             member.Hits.push_back({ member.Guid, 0, now + BotTankRelief::ANSWERS_MS - getMSTimeDiff(relief.NeedMs, getMSTime()), 0.0f, 0 });
+
+                    // A prison lands on it: in there it casts no defensive, so what the jailer strikes it with next is answered before.
+                    if (int32 const prisonMs = BotPullApproachOrders::NextPrisonMs(player); prisonMs >= 0)
+                        member.PrisonMs = now + std::max(prisonMs, 1);
+                    if (std::optional<BotPullApproachOrders::PrisonStrike> const strike = sBotLfgMgr->IsPartyTank(player) ? BotPullApproachOrders::StrikeInPrison(player) : std::nullopt;
+                        strike && strike->PrisonMs <= BOT_DEFENSIVE_PRISON_AHEAD_MS)
+                        if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(strike->Spell, map->GetDifficultyID()))
+                        {
+                            bool learned = false;
+                            float const max = float(std::max<uint64>(1, player->GetMaxHealth()));
+                            float const left = float(player->GetHealth()) - EstimateHitDamage(strike->Jailer, info, player, nullptr, learned, strike->StrikeMs);
+                            if (left < max * float(sBotTimeline->DeadlyFloorPct()) / 100.0f)
+                                member.Hits.push_back({ strike->Jailer->GetGUID(), strike->Spell, now + strike->StrikeMs, left * 100.0f / max });
+                        }
 
                     // The predicted hit: the timeline ability that takes the member's projection below the floor once the
                     // claimed externals are walked in, at its first landing on the member. A cast the member still has the time to walk out of is none.

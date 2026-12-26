@@ -470,14 +470,32 @@ TEST_CASE("BotEncounter cover: the tank leads the boss past its place beside a s
                 std::hypot(to.first - lead.TankX, to.second - lead.TankY), lead.Reaches);
         };
         REQUIRE(wayClear(CoverPullSpot(lead.PlaceX, lead.PlaceY, lead.BossX, lead.BossY, 10.9f)) < 0.0f);
-        auto const spot = CoverPullSpotClear(lead.PlaceX, lead.PlaceY, lead.BossX, lead.BossY, 10.9f, lead.TankX, lead.TankY, lead.Reaches);
+        auto const clear = CoverPullSpotClear(lead.PlaceX, lead.PlaceY, lead.BossX, lead.BossY, 10.9f, lead.TankX, lead.TankY, lead.Reaches);
+        REQUIRE(clear.has_value());
+        auto const spot = *clear;
         CHECK(wayClear(spot) >= 0.0f);
         CHECK(std::hypot(spot.first - lead.PlaceX, spot.second - lead.PlaceY) == Catch::Approx(10.9f).margin(0.01f));
     }
-    // A free floor, and one with no clear spot, keep the boss's way.
+    // A free floor keeps the boss's way; with no clear spot there is none.
     auto const straight = CoverPullSpot(0.0f, 0.0f, -10.0f, 0.0f, 11.0f);
-    CHECK(CoverPullSpotClear(0.0f, 0.0f, -10.0f, 0.0f, 11.0f, 5.0f, 0.0f, {}) == straight);
-    CHECK(CoverPullSpotClear(0.0f, 0.0f, -10.0f, 0.0f, 11.0f, 5.0f, 0.0f, { { 11.0f, 0.0f, 12.0f } }) == straight);
+    CHECK((CoverPullSpotClear(0.0f, 0.0f, -10.0f, 0.0f, 11.0f, 5.0f, 0.0f, {}) == straight));
+    CHECK_FALSE(CoverPullSpotClear(0.0f, 0.0f, -10.0f, 0.0f, 11.0f, 5.0f, 0.0f, { { 11.0f, 0.0f, 12.0f } }).has_value());
+}
+
+TEST_CASE("BotEncounter cover: a slot is on the floor under a cover that hangs above it", "[BotEncounter]")
+{
+    using namespace BotEncounter;
+    CHECK(OnCoverFloor(-23.4f, -23.4f));
+    CHECK(OnCoverFloor(-25.0f, -23.4f));
+    CHECK_FALSE(OnCoverFloor(-23.4f, -19.4f));
+    CHECK_FALSE(OnCoverFloor(-65.0f, -23.4f));
+
+    // Beside a creature that hurts at a touch the covered spots out of its reach are the ones left.
+    std::vector<CoverReach> const touch = { { 10.0f, 0.0f, 4.0f } };
+    float x = 0.0f, y = 0.0f;
+    REQUIRE(CoverThrowSpot(10.0f, 0.0f, 0.0f, 0.0f, 0.0f, 8.0f, 1.0f, 60.0f, 0.0f, 0.5f, 8.0f, 0.0f, touch, x, y));
+    CHECK(std::hypot(x - 10.0f, y) >= 4.5f);
+    CHECK(InCover(10.0f, 0.0f, 0.0f, 0.0f, x, y, 1.0f, 8.0f, 1.0f));
 }
 
 TEST_CASE("BotEncounter cover: Nalorakk is led along the wall and back over the floor as in the logged kills", "[BotEncounter]")

@@ -108,6 +108,10 @@ namespace BotPullChain
             uint32 ShortMs = 0;         // its own way to the point behind the puller was looked at then: ShortYd long (negative: it takes the trail)
             float ShortYd = -1.0f;
             Position ShortStep;
+            bool Ahead = false;         // it goes to the place of a stand at the puller by its own way (`BotPullChainOrders::AheadToStand`)
+            uint32 AheadMs = 0;         // that way was looked at then: AheadYd long, to AheadStep next
+            float AheadYd = -1.0f;
+            Position AheadStep;
             Position PullerStep;
         };
         std::map<ObjectGuid, MemberWay> MemberWait;   // bot-state: owner State

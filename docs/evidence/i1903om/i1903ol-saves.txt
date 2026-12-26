@@ -1,0 +1,45 @@
+# i1903ol
+ key 1: tank dead 90.9 worst moment 90.9 at 0 percent, Stagger tick before it 153k (peak of the key 182k)
+   log-24460440 key 1 spec 268 dead 90.9: health at -3..0 94 90 88 50 32 39 | Fortifying Brew pressed 25.0 s before, Celestial Infusion pressed 5.1 s before, Healthstone pressed 48.2 s before, health potion pressed 4.5 s before, Lay on Hands READY (never pressed), Blessing of Sacrifice pressed 6.2 s before, healer hp 9 | Purifying Brew s before [17.7, 12.0, 3.4] | Forbearance on tank False
+ key 2: tank dead 86.8 worst moment 86.8 at 0 percent, Stagger tick before it 152k (peak of the key 221k)
+   log-24460440 key 2 spec 268 dead 86.8: health at -3..0 100 100 100 63 73 60 | Fortifying Brew pressed 28.9 s before, Celestial Infusion pressed 13.5 s before, Healthstone pressed 3.9 s before, health potion pressed 8.6 s before, Lay on Hands pressed 12.5 s before, Blessing of Sacrifice pressed 12.5 s before, healer hp 100 | Purifying Brew s before [15.1, 9.7, 3.2] | Forbearance on tank False
+ key 3: tank alive worst moment 112.4 at 39 percent, Stagger tick before it 142k (peak of the key 200k)
+ key 4: tank dead 105.6 worst moment 105.6 at 0 percent, Stagger tick before it 203k (peak of the key 212k)
+   log-24460440 key 4 spec 268 dead 105.6: health at -3..0 80 56 46 33 29 19 | Fortifying Brew pressed 29.6 s before, Celestial Infusion pressed 19.2 s before, Healthstone pressed 6.5 s before, health potion pressed 19.0 s before, Lay on Hands pressed 22.9 s before, Blessing of Sacrifice pressed 21.0 s before, healer hp 100 | Purifying Brew s before [21.7, 16.1, 6.0] | Forbearance on tank False
+ key 5: tank alive worst moment 99.9 at 31 percent, Stagger tick before it 236k (peak of the key 236k)
+ key 6: tank dead 99.0 worst moment 99.0 at 0 percent, Stagger tick before it 112k (peak of the key 168k)
+   log-24460440 key 6 spec 268 dead 99.0: health at -3..0 60 58 57 33 25 19 | Fortifying Brew pressed 37.3 s before, Celestial Infusion pressed 22.0 s before, Healthstone pressed 7.6 s before, health potion pressed 13.7 s before, Lay on Hands pressed 10.3 s before, Blessing of Sacrifice pressed 21.3 s before, healer hp 100 | Purifying Brew s before [20.4, 15.0, 8.3] | Forbearance on tank False
+ key 7: tank dead 71.6 worst moment 71.6 at 0 percent, Stagger tick before it 203k (peak of the key 309k)
+   log-24460440 key 7 spec 268 dead 71.6: health at -3..0 59 100 92 76 86 81 | Fortifying Brew pressed 38.2 s before, Celestial Infusion pressed 5.0 s before, Healthstone pressed 5.9 s before, health potion READY (never pressed), Lay on Hands READY (never pressed), Blessing of Sacrifice pressed 18.6 s before, healer hp 100 | Purifying Brew s before [15.6, 9.7, 3.9] | Forbearance on tank False
+ key 8: tank dead 72.7 worst moment 72.7 at 0 percent, Stagger tick before it 130k (peak of the key 130k)
+   log-24460440 key 8 spec 268 dead 72.7: health at -3..0 91 100 88 100 100 73 | Fortifying Brew pressed 9.2 s before, Celestial Infusion pressed 19.5 s before, Healthstone READY (never pressed), health potion READY (never pressed), Lay on Hands READY (never pressed), Blessing of Sacrifice pressed 12.4 s before, healer hp 100 | Purifying Brew s before [18.6, 11.9, 6.5] | Forbearance on tank False
+ key 9: tank dead 103.4 worst moment 103.4 at 0 percent, Stagger tick before it 270k (peak of the key 270k)
+   log-24460440 key 9 spec 268 dead 103.4: health at -3..0 44 65 53 33 49 30 | Fortifying Brew pressed 27.6 s before, Celestial Infusion pressed 16.0 s before, Healthstone pressed 5.4 s before, health potion pressed 14.9 s before, Lay on Hands pressed 18.0 s before, Blessing of Sacrifice pressed 16.9 s before, healer hp 100 | Purifying Brew s before [19.5, 15.7, 8.9] | Forbearance on tank False
+ key 10: tank dead 93.9 worst moment 93.9 at 0 percent, Stagger tick before it 154k (peak of the key 188k)
+   log-24460440 key 10 spec 268 dead 93.9: health at -3..0 100 100 100 43 29 24 | Fortifying Brew pressed 32.8 s before, Celestial Infusion pressed 15.6 s before, Healthstone pressed 24.6 s before, health potion pressed 14.0 s before, Lay on Hands pressed 17.3 s before, Blessing of Sacrifice pressed 29.5 s before, healer hp 46 | Purifying Brew s before [15.8, 10.6, 5.3] | Forbearance on tank False
+24460440: tank alive 2 of 10
+median Stagger tick before the worst moment 153k; keys [153, 152, 142, 203, 236, 112, 203, 130, 270, 154]
+log-23320902 deaths [(11, 45, 71)]
+log-23351536 deaths [(14, 62, 62)]
+log-24953478 deaths []
+log-27677950 deaths []
+deaths on the other routes 2 ; 24460440 38
+presses of Lay on Hands 633 and Fortifying Brew 115203: route, key, spell, s, presser, target, health of the target, projection
+   ('log-24460440', 1, 115203, 65.9, 268, 268, 70, -4.92446756362915)
+   ('log-24460440', 2, 115203, 57.9, 268, 268, 93, -11.136201858520508)
+   ('log-24460440', 2, 633, 74.3, 65, 65, 100, 92.3394546508789)
+   ('log-24460440', 3, 115203, 79.4, 268, 268, 97, -0.46438050270080566)
+   ('log-24460440', 3, 633, 101.0, 65, 266, 30, -1.6308255195617676)
+   ('log-24460440', 4, 115203, 76.0, 268, 268, 66, -11.177191734313965)
+   ('log-24460440', 4, 633, 82.7, 65, 65, 70, 50.33607482910156)
+   ('log-24460440', 5, 115203, 67.1, 268, 268, 61, -10.513551712036133)
+   ('log-24460440', 5, 633, 84.7, 65, 65, 32, 75.30370330810547)
+   ('log-24460440', 6, 115203, 61.6, 268, 268, 74, -4.3975629806518555)
+   ('log-24460440', 6, 633, 88.7, 65, 62, 29, 9.71123218536377)
+   ('log-24460440', 7, 633, 71.6, 65, 65, 100, None)
+   ('log-24460440', 7, 115203, 33.4, 268, 268, 80, -3.1765267848968506)
+   ('log-24460440', 8, 115203, 63.5, 268, 268, 75, -15.13029670715332)
+   ('log-24460440', 9, 115203, 75.8, 268, 268, 68, -7.74275541305542)
+   ('log-24460440', 9, 633, 85.4, 65, 65, 68, 33.10080337524414)
+   ('log-24460440', 10, 115203, 61.1, 268, 268, 95, -2.8797614574432373)
+   ('log-24460440', 10, 633, 76.6, 65, 65, 100, 29.820667266845703)

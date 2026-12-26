@@ -58,13 +58,12 @@ namespace BotBurstPlan
         uint32 SoonMs = 1500;           // a spell that is back this soon keeps its place before the member's next one
         uint32 MergeMs = 15000;         // two stands' windows closer than this are one stand of the party
         uint32 EarlyOpenMs = 15000;     // a window opened before its anchor waits this long out of combat past the anchor's projected time for it
-        // When a pack is gathered, by the long cooldowns of logged damage dealers at their gathers: nine of ten were pressed with 88 percent or more
-        // of the pack under them, none on creatures with less than 45 percent of their health on average, or on under 37 percent of the gather's creatures.
+        // When a pack is gathered: a long cooldown is for a whole pack at high health, not for its first creatures nor for its last health.
         double PackShare = 0.8;         // this share of the creatures in the fight and still to be drawn stands at the tank
-        // The last ones to arrive, slowed or held on their way, are not waited for: from this long after the stand began on a smaller share of a pack
-        // that is drawn whole is enough.
-        uint32 PackLateMs = 4000;
-        double PackShareLate = 0.6;
+        // The last ones of a pack that is drawn whole, slowed or held on their way, are not waited for once this share of it is there and the first
+        // share holds for those at the tank and those that come to it within this time: the first seconds of the burst strike as many as a later one.
+        uint32 PackSoonMs = 3000;
+        double PackShareLate = 0.65;
         double PackLeft = 0.35;         // and they are this share of the most the pack counted
         double PackHealth = 0.45;       // with this mean share of their health
         uint32 ComeMs = 10000;          // the damage dealers come to the pack this long from its stand on, before the window opens
@@ -174,7 +173,10 @@ namespace BotBurstPlan
         uint32 Most = 0;                // the most that Fighting and Undrawn came to in this gather
         double Health = 0.0;            // the mean share of their health the creatures at the tank have left
         uint32 StoodMs = 0;             // how long the stand has lasted
+        uint32 Soon = 0;                // of those not at the tank yet, the ones that walk up and are there within `Config::PackSoonMs`
     };
+    /// Whether a creature \a yd from the tank that moves at \a speed yards a second is within \a atYd of it before `Config::PackSoonMs` is over.
+    TC_GAME_API bool ComesSoon(float yd, float speed, float atYd, Config const& config);
     enum class PackIs : uint8 { Gathered, Away, Few, Worn };
     TC_GAME_API char const* PackName(PackIs pack);
     /// Whether \a pack is worth the damage dealers' burst now. One that is not may still become it, or the window waits for the next stand.
@@ -200,6 +202,18 @@ namespace BotBurstPlan
     /// Whether a press due since \a lateMs breaks the member's own cast that runs \a castLeftMs more: it does once waiting for the cast's end
     /// would take the press \a boundMs past its moment, and never a cast that \a saves a member or stops an enemy's.
     TC_GAME_API bool BreaksCast(uint32 lateMs, uint32 castLeftMs, bool saves, uint32 boundMs = 1500);
+
+    /// How a guard step whose moment has come finds the member it covers.
+    struct Danger
+    {
+        bool Saving = false;            // the step is a defensive, an external, a health potion or a healthstone, back after a minute or more
+        bool BossMoment = false;        // it hangs on a boss's first blow: the moment is that of a known hit
+        bool Stands = false;            // its aura is still on the member
+        bool Endangered = false;        // the member's projection calls for it
+    };
+    /// Whether the step is pressed. A saving one is a permission: at a pack its moment passes while the member is in no danger, and the cooldown
+    /// stays for a danger outside the window. None is spent over its own aura.
+    constexpr bool Presses(Danger const& danger) { return !danger.Stands && (!danger.Saving || danger.BossMoment || danger.Endangered); }
 
     /// What a guard step is for: itself, one other member, or the party.
     enum class Cover : uint8 { Self, Member, Party };

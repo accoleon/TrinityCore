@@ -80,6 +80,22 @@ namespace
             return shell && player->GetSpellHistory()->IsReady(shell) && BotSoakOrders::KeepsOff(shell, touch);
         });
     }
+
+    /// The immunity of `SideShells` that keeps a spell of \a outside's school off \a player, standing or ready, and how long it holds.
+    std::pair<uint32, uint32> SideShellOf(Player const* player, SpellInfo const* outside)
+    {
+        for (uint32 const spell : BotSoakPlan::SideShells)
+        {
+            SpellInfo const* const shell = player->HasSpell(spell) ? sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE) : nullptr;
+            if (!shell || !BotSoakOrders::KeepsOff(shell, outside))
+                continue;
+            if (Aura const* const aura = player->GetAura(spell))
+                return { spell, uint32(std::max(aura->GetDuration(), 0)) };
+            if (player->GetSpellHistory()->IsReady(shell) && !(shell->ExcludeTargetAuraSpell && player->HasAura(shell->ExcludeTargetAuraSpell)))
+                return { spell, uint32(std::max(shell->GetMaxDuration(), 0)) };
+        }
+        return { 0, 0 };
+    }
 }
 
 namespace BotSoakOrders
@@ -313,6 +329,18 @@ namespace BotSoakOrders
                     aura.LeftMs = std::max(aura.LeftMs, uint32(std::max(it->second->GetBase()->GetDuration(), 0)));
                 member.Touches.push_back(aura);
             }
+        }
+
+        // What waits outside the whole party's circle is of its cast's school: an immunity to that carries a member through it.
+        for (BotSoakPlan::Cast const& cast : snapshot.Casts)
+        {
+            uint32 const alive = uint32(std::count_if(snapshot.Members.begin(), snapshot.Members.end(), [&cast](BotSoakPlan::Member const& member) { return member.Party == cast.Party && member.Alive; }));
+            SpellInfo const* const outside = BotSoakPlan::WholeParty(cast, alive) ? sSpellMgr->GetSpellInfo(cast.Spell, map->GetDifficultyID()) : nullptr;
+            if (!outside)
+                continue;
+            for (BotSoakPlan::Member& member : snapshot.Members)
+                if (Player* const player = member.Party == cast.Party && member.Alive && member.Bot ? ObjectAccessor::GetPlayer(map, member.Guid) : nullptr)
+                    std::tie(member.SideShell, member.SideShellMs) = SideShellOf(player, outside);
         }
 
         // Until when circles nobody has touched stand or fall.

@@ -1,0 +1,18 @@
+##### om
+24460440, tank alive at 130 s: 4 of 10 | instance, tank dead at, party deaths [(1, 66.146, 8), (2, 106.19, 5), (3, 92.397, 6), (4, None, 0), (5, None, 0), (6, 100.743, 1), (7, None, 0), (8, 128.007, 2), (9, None, 0), (10, 92.392, 5)]
+deaths on the other routes: 2 [('log-23320902', 11, 122, 71), ('log-23351536', 14, 127, 62)]
+full-unison stuns 10 median share in 0.3 s after {0: (0.92, 10), 2: (0.92, 9), 4: (0.83, 9), 6: (0.91, 9), 8: (0.91, 6), 10: (0.95, 6), 12: (1.0, 5), 14: (0.81, 4)}
+swing intervals %: {2.0: 80.4, 2.1: 2.4, 2.2: 1.3, 2.3: 1.6, 2.4: 3.8, 2.5: 0.6, 2.6: 0.5, 2.7: 0.6, 2.8: 0.7, 3.2: 0.5, 3.3: 0.4, 3.5: 0.4, 3.6: 0.5, 3.8: 0.5, 3.9: 0.6, 4.0: 1.1, 4.2: 0.7, 4.3: 0.4, 4.4: 0.5, 4.5: 0.7} n 5290
+swings/s on the tank 40 s to 115 s or its death: median 4.50 [5.4, 5.2, 5.0, 4.5, 4.4, 5.0, 4.4, 4.5, 4.3, 4.4] landed 42% of 2883
+yards to the nearest other: median 0.09, within 0.5 yd 0.79 (n 3693)
+Celestial Infusion refused by the plan: {'log-24460440': 48} | casts in the ten keys 23 {1: 2, 2: 2, 3: 1, 4: 3, 5: 3, 6: 3, 7: 2, 8: 3, 9: 2, 10: 2}
+tank relief answers {'stun': 33, 'run': 25} | area stuns cast {46968: 2, 192058: 1, 119381: 14, 30283: 11}
+##### oq
+24460440, tank alive at 130 s: 5 of 10 | instance, tank dead at, party deaths [(1, 86.434, 8), (2, None, 0), (3, 88.269, 7), (4, None, 0), (5, 111.677, 5), (6, 88.378, 7), (7, None, 0), (8, 91.615, 5), (9, None, 0), (10, None, 0)]
+deaths on the other routes: 1 [('log-23351536', 14, 122, 62)]
+full-unison stuns 2 median share in 0.3 s after {0: (1.0, 2), 2: (0.88, 2), 4: (0.88, 2), 6: (0.91, 2), 8: (0.88, 2), 10: (0.72, 2), 12: (0.72, 2), 14: (0.69, 2)}
+swing intervals %: {2.0: 85.2, 2.1: 0.5, 2.2: 0.7, 2.3: 0.7, 2.4: 2.3, 2.5: 3.3, 3.0: 1.7, 3.5: 1.3, 4.0: 1.3, 4.5: 0.9} n 5474
+swings/s on the tank 40 s to 115 s or its death: median 5.06 [5.2, 4.0, 5.4, 4.6, 5.1, 5.2, 5.0, 5.2, 5.0, 4.5] landed 42% of 2986
+yards to the nearest other: median 0.57, within 0.5 yd 0.45 (n 3652)
+Celestial Infusion refused by the plan: {} | casts in the ten keys 28 {1: 2, 2: 3, 3: 2, 4: 4, 5: 2, 6: 4, 7: 3, 8: 2, 9: 4, 10: 2}
+tank relief answers {'stun': 2, 'run': 30} | area stuns cast {46968: 4}

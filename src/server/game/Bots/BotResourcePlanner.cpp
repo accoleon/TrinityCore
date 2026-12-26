@@ -888,6 +888,16 @@ namespace BotDefensivePlan
         return int64(readyInMs) <= std::max<int64>(0, Diff(fireAtMs, nowMs));
     }
 
+    std::optional<uint32> FireBeforePrison(uint32 fireAtMs, uint32 landMs, uint32 prisonMs, uint32 durationMs, uint32 nowMs)
+    {
+        if (!prisonMs || !After(landMs, prisonMs) || !After(fireAtMs + PRISON_LEAD_MS, prisonMs))
+            return fireAtMs;
+        uint32 const early = After(prisonMs - PRISON_LEAD_MS, nowMs) ? prisonMs - PRISON_LEAD_MS : nowMs;
+        if (durationMs && !After(early + durationMs, landMs))
+            return std::nullopt;
+        return early;
+    }
+
     bool PullForward(Snapshot const& snapshot, Lane& lane, Need& need, Config const& config)
     {
         uint32 const now = snapshot.NowMs;
@@ -1025,7 +1035,14 @@ namespace BotDefensivePlan
                 if (defensive.DurationMs && defensive.DurationMs < lead + 500)
                     lead = defensive.DurationMs > config.MinLeadMs + 500 ? defensive.DurationMs - 500 : config.MinLeadMs;
                 lead = std::max(lead, config.MinLeadMs);
-                uint32 const fireAt = After(need.LandMs - lead, now) ? need.LandMs - lead : now;
+                std::optional<uint32> const fires = FireBeforePrison(After(need.LandMs - lead, now) ? need.LandMs - lead : now, need.LandMs, member->PrisonMs,
+                    defensive.DurationMs, now);
+                if (!fires)
+                {
+                    passed("ends_in_prison");
+                    continue;
+                }
+                uint32 const fireAt = *fires;
                 if (Diff(fireAt, now) < int64(defensive.ReadyInMs))
                 {
                     passed(Trinity::StringFormat("not_ready({})", defensive.ReadyInMs));

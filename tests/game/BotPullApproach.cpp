@@ -957,3 +957,31 @@ TEST_CASE("BotPullApproach: the wait for creatures the logs leave alone outlasts
     closes = {};
     CHECK(closes.Seen(60000) == 0);
 }
+
+TEST_CASE("BotPullApproach: the puller turns back to a pack that trails it", "[bots][pull]")
+{
+    Point const from{ 0.0f, 0.0f };
+    Point const place{ 0.0f, -10.0f };
+    // Five beside it, ten strung out 30 to 48 yd behind.
+    std::vector<Comer> trailing(5, Comer{ { 2.0f, 2.0f }, 6.4f });
+    for (int i = 0; i < 10; ++i)
+        trailing.push_back({ { 0.0f, 30.0f + 2.0f * float(i) }, 6.4f });
+    std::vector<MeetSpot> const spots = MeetSpots(from, place, 9.0f, trailing);
+    REQUIRE_FALSE(spots.empty());
+    MeetSpot const& best = spots.front();
+    CHECK(best.At.second >= 12.0f);
+    CHECK(best.At.second <= MEET_PLACE_YD + place.second);
+    CHECK(best.WalkYd <= MEET_WALK_YD);
+    CHECK(best.Sec + 2.0f < ClosesSec(place, trailing));
+    for (MeetSpot const& spot : spots)
+        CHECK(std::hypot(spot.At.first - place.first, spot.At.second - place.second) <= MEET_PLACE_YD);
+
+    // A pack that runs beside it goes to the place with it.
+    std::vector<Comer> const beside(12, Comer{ { 3.0f, 3.0f }, 8.0f });
+    CHECK(MeetSpots(from, place, 9.0f, beside).empty());
+    // Creatures that do not come are no reason to turn, and of a few of them the share does not wait.
+    std::vector<Comer> standing = beside;
+    standing.push_back({ { 0.0f, 50.0f }, 0.0f });
+    CHECK(ClosesSec(place, standing) < 2.0f);
+    CHECK(MeetSpots(from, place, 9.0f, std::vector<Comer>(5, Comer{ { 0.0f, 80.0f }, 0.0f })).empty());
+}

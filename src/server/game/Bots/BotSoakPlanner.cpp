@@ -334,10 +334,21 @@ namespace BotSoakPlan
         return config.SideSpareMs + uint32(yards / (std::max(member.RunSpeed, 1.0f) * config.SidePace) * 1000.0f);
     }
 
+    bool Shielded(Member const& member, SideStand const& stand, Config const& config)
+    {
+        float const outMs = stand.OutsideYd / (std::max(member.RunSpeed, 1.0f) * config.SidePace) * 1000.0f;
+        return member.SideShell && float(member.SideShellMs) >= outMs + float(config.SideSpareMs);
+    }
+
     bool KeptOut(Cast const& cast, Snapshot const& snapshot, Config const& config)
     {
         std::optional<SideStand> const stand = SideStandOf(cast, snapshot, config);
-        return stand && (stand->OutsideYd > std::max(config.SideOutsideYd, config.SideOutsideTankYd) || cast.RuleSoakers > 1);
+        if (!stand || cast.RuleSoakers > 1)
+            return stand.has_value();
+        // A member under way has part of its immunity behind it: it is asked to hold only as it sets out.
+        return stand->OutsideYd > std::max(config.SideOutsideYd, config.SideOutsideTankYd)
+            && std::none_of(snapshot.Members.begin(), snapshot.Members.end(), [&](Member const& member)
+                { return member.Party == cast.Party && member.Bot && member.Alive && member.SideShell; });
     }
 
     void Lane::Sweep(Snapshot const& snapshot, Config const& config)
@@ -919,6 +930,7 @@ namespace BotSoakPlan
                     { return member.Party == cast.Party && member.Alive && !member.Bot && DistanceTo(member, cast) <= cast.Radius; }))
                     continue;
                 Member const* best = nullptr;
+                float const farYd = std::max(config.SideOutsideYd, config.SideOutsideTankYd);
                 auto const rank = [&](Member const& member)
                 {
                     return std::make_tuple(member.Healer, (fromDealers || stand->OutsideYd > 0.0f) && !member.Tank, SideWalkMs(member, *stand, config), member.Guid);
@@ -927,7 +939,8 @@ namespace BotSoakPlan
                 {
                     if (member.Party != cast.Party || !member.Bot || !member.Alive || !member.CanMove
                         || (stand->OutsideYd > 0.0f && member.HealthPct < (member.Tank ? config.TankSoakHealthPct : config.SideHealthPct))
-                        || stand->OutsideYd > (member.Tank ? config.SideOutsideTankYd : config.SideOutsideYd)
+                        || (stand->OutsideYd > (member.Tank ? config.SideOutsideTankYd : config.SideOutsideYd)
+                            && (stand->OutsideYd <= farYd || !Shielded(member, *stand, config)))
                         || int64(SideWalkMs(member, *stand, config)) > int64(cast.RemainingMs) + config.SideSpareMs
                         || std::find(failedBots.begin(), failedBots.end(), member.Guid) != failedBots.end()
                         || std::any_of(out.begin(), out.end(), [&](Order const& order) { return order.Bot == member.Guid && order.Soak.Side; }))
@@ -945,6 +958,9 @@ namespace BotSoakPlan
                 order.Soak.Side = true;
                 order.Soak.X = stand->X;
                 order.Soak.Y = stand->Y;
+                order.Soak.OutsideYd = stand->OutsideYd;
+                if (stand->OutsideYd > farYd)
+                    order.Soak.Shell = best->SideShell;
                 if (!toReplace.empty())
                 {
                     order.Replaces = toReplace.front()->Id;

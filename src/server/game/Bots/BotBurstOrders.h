@@ -137,6 +137,7 @@ public:
         bool InReach = false;           // the member's strikes reach what the window is for: the pack at the tank, else any enemy
         ObjectGuid Target;              // the member it is cast on (empty: the bot itself, or no target)
         BotBurstPlan::Cover For = BotBurstPlan::Cover::Self;    // of a guard step
+        bool BossMoment = false;        // its window hangs on a boss
     };
     static std::vector<Press> DueOf(Player const* bot, BotBurstPlan::Kind kind);
     /// Whether the damage dealers of \a group have the pack at the tank before any other target now (`BotBurstPlan::PackFirst`).

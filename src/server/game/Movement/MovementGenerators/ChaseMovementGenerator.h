@@ -25,6 +25,7 @@
 #include "Position.h"
 #include "Timer.h"
 
+class Creature;
 class PathGenerator;
 class Unit;
 
@@ -71,6 +72,10 @@ class ChaseMovementGenerator : public MovementGenerator, public AbstractFollower
         float _shortBestDist = 0.0f;
         bool _shortReported = false;
         void ResetShortPath(float dist);
+
+        // Creatures on one victim step apart (CreatureMeleePlace): the time to the next look for one beside this one.
+        TimeTracker _placeTimer;
+        void StepApart(Creature* owner, Unit* target, uint32 diff);
 };
 
 #endif

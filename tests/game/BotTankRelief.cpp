@@ -83,6 +83,8 @@ TEST_CASE("Tank relief: an attack is never held, a kept defensive waits while an
     CHECK_FALSE(Holds(true, false, false));
     // The longest defensive before its moment.
     CHECK(Holds(true, true, false));
+    // At the last moment nothing is held.
+    CHECK_FALSE(Holds(true, true, true, true));
 }
 
 TEST_CASE("Tank relief: the run leads away from the pack and past no member at range", "[bottankrelief]")
@@ -118,4 +120,24 @@ TEST_CASE("Tank relief: the healer follows a run out of its reach", "[bottankrel
     CHECK(StandsOnTheWay(hurt, { .Yd = 25.0f, .HealthPct = 40.0f }, healRange, false, false));
     CHECK_FALSE(StandsOnTheWay(hurt, { .Yd = 42.0f, .HealthPct = 40.0f }, healRange, true, false));
     CHECK_FALSE(StandsToHeal({ { .Yd = 10.0f, .HealthPct = 60.0f }, { .Yd = 42.0f, .HealthPct = 40.0f } }, healRange, true));
+}
+
+TEST_CASE("Tank relief: Leg Sweep and Shadowfury stop casts and do not answer the tank's low health", "[bottankrelief]")
+{
+    CHECK_FALSE(TakesStun(SPELL_LEG_SWEEP));
+    CHECK_FALSE(TakesStun(SPELL_SHADOWFURY));
+    CHECK(TakesStun(192058));       // Capacitor Totem
+    CHECK(TakesStun(179057));       // Chaos Nova
+}
+
+TEST_CASE("Tank relief: no plan keeps a tank's mitigation back", "[bottankrelief]")
+{
+    // Celestial Infusion: a shield that answers hits, its charge back after a minute and a half.
+    CHECK(Mitigates(false, true, 90000));
+    CHECK(Mitigates(false, true, 0));
+    // A wall is mitigation while it is back soon; an attack never is.
+    CHECK(Mitigates(true, false, SHORT_DEFENSIVE_MS));
+    CHECK_FALSE(Mitigates(true, false, 120000));
+    CHECK_FALSE(Mitigates(true, false, 0));
+    CHECK_FALSE(Mitigates(false, false, 8000));
 }

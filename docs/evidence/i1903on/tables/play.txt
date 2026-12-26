@@ -1,0 +1,88 @@
+15:27:46 rev ok: i1903on runs 40d3d6973ca3 (its tree HEAD)
+15:27:47 host load 13.8, longest world tick not measured yet
+15:27:47 staging 13 parties (up to 975 s)
+15:28:11 waiting for the parties to prepare (0 of 13)
+15:29:11 all 13 parties are prepared
+mplus-run: a staged bot is not the logged player, see /home/accoleon/wowmidnight-runtime/evidence/i1903on/wave/verify.txt; --no-verify plays on:
+d
+Lelflelflobc (Mage-Arcane 1): as staged
+Zorshosortbc (Rogue-Subtlety 1): as staged
+Keinuabd (Monk-Brewmaster 1): as staged
+Drelbilaeabd (Paladin-Holy 1): as staged
+Vouteiglelbd (Mage-Arcane 1): as staged
+Chavleikabd (Warlock-Demonology 1): as staged
+Krargaesarbd (Rogue-Subtlety 1): as staged
+Drivesabe (Druid-Guardian 1): as staged
+Treidothabe (Paladin-Holy 1): as staged
+Neldrineimbe (Warrior-Arms 1): as staged
+Moumeabe (Shaman-Enhancement 1): as staged
+Gardarmabe (Rogue-Subtlety 1): as staged
+Zodrelabf: as staged
+Zoaevabf: as staged
+Zolveinabf: as staged
+Zouglorabf: as staged
+Zothouabf: 1 differences
+  item 243734: 0 in the bags, not 2
+Zodrelabg: as staged
+Zoaevabg: as staged
+Zolveinabg: as staged
+Zouglorabg: as staged
+Zothouabg: 1 differences
+  item 243734: 0 in the bags, not 2
+Keinuabh (Monk-Brewmaster 1): as staged
+Drelbilaeabh (Paladin-Holy 1): as staged
+Vouteiglelbh (Mage-Arcane 1): as staged
+Chavleikabh (Warlock-Demonology 1): as staged
+Krargaesarbh (Rogue-Subtlety 1): as staged
+Zodrelabi: as staged
+Zoaevabi: as staged
+Zolveinabi: as staged
+Zouglorabi: as staged
+Zothouabi: 1 differences
+  item 243734: 0 in the bags, not 2
+Zodrelabj: as staged
+Zoaevabj: as staged
+Zolveinabj: as staged
+Zouglorabj: as staged
+Zothouabj: 1 differences
+  item 243734: 0 in the bags, not 2
+Zodrelabk: as staged
+Zoaevabk: as staged
+Zolveinabk: as staged
+Zouglorabk: as staged
+Zothouabk: 1 differences
+  item 243734: 0 in the bags, not 2
+Zodrelabl: as staged
+Zoaevabl: as staged
+Zolveinabl: as staged
+Zouglorabl: as staged
+Zothouabl: 1 differences
+  item 243734: 0 in the bags, not 2
+Zodrelabm: as staged
+Zoaevabm: as staged
+Zolveinabm: as staged
+Zouglorabm: as staged
+Zothouabm: 1 differences
+  item 243734: 0 in the bags, not 2
+not answered: the logged sheet (the stage file has no `# sheet:` line): Zodrelaba, Zoaevaba, Zolveinaba, Zougloraba, Zothouaba, Zodrelabf, Zoaevabf, Zolveinabf, Zouglorabf, Zothouabf, Zodrelabg, Zoaevabg, Zolveinabg, Zouglorabg, Zothouabg, Zodrelabi, Zoaevabi, Zolveinabi, Zouglorabi, Zothouabi, Zodrelabj, Zoaevabj, Zolveinabj, Zouglorabj, Zothouabj, Zodrelabk, Zoaevabk, Zolveinabk, Zouglorabk, Zothouabk, Zodrelabl, Zoaevabl, Zolveinabl, Zouglorabl, Zothouabl, Zodrelabm, Zoaevabm, Zolveinabm, Zouglorabm, Zothouabm
+not answered: the keystone's level (the key's own events have it): Zoaevaba, Naevlonabb, Vloshormabc, Drelbilaeabd, Treidothabe, Zoaevabf, Zoaevabg, Drelbilaeabh, Zoaevabi, Zoaevabj, Zoaevabk, Zoaevabl, Zoaevabm
+not answered: armor (.bots stats does not print it): Dekeivliabb, Naevlonabb, Zelgeikabb, Flarideisabb, Drabithabb, Thianumabc, Vloshormabc, Shaebraethbc, Lelflelflobc, Zorshosortbc, Keinuabd, Drelbilaeabd, Vouteiglelbd, Chavleikabd, Krargaesarbd, Drivesabe, Treidothabe, Neldrineimbe, Moumeabe, Gardarmabe, Keinuabh, Drelbilaeabh, Vouteiglelbh, Chavleikabh, Krargaesarbh
+not answered: crit, haste, mastery, versatility (no set of buffs meets the logged sheet): Drelbilaeabd, Drivesabe, Neldrineimbe, Drelbilaeabh
+57 of 65 bots as staged
+15:33:27 the oils named above are on both weapons (enchantment 8052): the wave plays on, followed by work/watch.py
+watching (4, '2026-12-25T23:27:15.425136234Z')
+15:53:41 bh +20: run ended, forces 363/729, bosses 1
+15:55:42 be +20: finished in 1591 s, forces 729/729, bosses 3
+15:55:52 abf +20: finished in 1602 s, forces 736/729, bosses 3
+15:56:42 aba +20: finished in 1679 s, forces 750/729, bosses 3
+15:56:52 abj +20: finished in 1658 s, forces 750/729, bosses 3
+15:57:12 abl +20: finished in 1698 s, forces 750/729, bosses 3
+15:58:33 abk +20: finished in 1786 s, forces 731/729, bosses 3
+15:59:03 abg +20: finished in 1847 s, forces 750/729, bosses 3
+15:59:33 abi +20: finished in 1815 s, forces 750/729, bosses 3
+16:00:03 abm +20: finished in 1935 s, forces 775/729, bosses 3
+16:02:34 bd +20: not timed, given up, forces 600/729, bosses 1
+16:02:44 abb +20: not timed, given up, forces 657/729, bosses 2
+16:02:44 bc +20: not timed, given up, forces 817/729, bosses 2
+16:02:50 saved to /home/accoleon/wowmidnight-runtime/evidence/i1903on/wave
+early: None

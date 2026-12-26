@@ -1,0 +1,11 @@
+log none moves                     n   3  0s 1.00(3)  2s 0.50(1)  4s 0.40(1)  6s 0.36(1)  8s 0.36(1) 10s 0.42(1) 12s 0.42(1) 14s 0.45(1) 16s 0.42(1) 18s 0.42(1)
+log none stands                    n   2  0s 0.96(2)  2s 0.85(2)  4s 0.53(2)  6s 0.53(2)  8s 0.47(2) 10s 0.44(1) 12s 0.50(1) 14s 0.50(1) 16s 0.67(1) 18s 0.67(1)
+log slow moves                     n   2  0s 1.00(2)  2s 0.91(1)  4s 0.58(1)  6s 0.76(2)  8s 0.40(1) 10s 0.36(1) 12s - 14s 0.43(1) 16s - 18s 0.70(1)
+log slow stands                    n   7  0s 1.00(7)  2s 0.89(7)  4s 0.86(7)  6s 0.83(7)  8s 0.71(5) 10s 0.70(5) 12s 0.67(5) 14s 0.67(5) 16s 0.56(5) 18s 0.49(4)
+ours moves                         n  23  0s 1.00(23)  2s 1.00(17)  4s 0.96(14)  6s 0.96(14)  8s 0.82(11) 10s 0.91(10) 12s 0.92(10) 14s 0.83(7) 16s 0.77(4) 18s 0.70(3)
+ours stands                        n  29  0s 1.00(29)  2s 1.00(24)  4s 1.00(23)  6s 1.00(22)  8s 1.00(17) 10s 1.00(17) 12s 1.00(17) 14s 0.96(16) 16s 0.88(13) 18s 0.85(12)
+logs         moments  3284 yd to tank p10/50/90 2.4/3.8/5.8 | sd of distance in a pack 0.4/0.9/1.8 | yd to the nearest other 0.2/0.7/2.0, within 0.5 yd 0.35 | one side (1) or all round (0) 0.6/0.9/1.0
+logs 18+     moments  2366 yd to tank p10/50/90 2.6/3.9/5.8 | sd of distance in a pack 0.4/0.9/1.7 | yd to the nearest other 0.1/0.7/1.9, within 0.5 yd 0.36 | one side (1) or all round (0) 0.6/0.9/1.0
+ours om      moments   408 yd to tank p10/50/90 2.3/4.1/5.8 | sd of distance in a pack 0.4/0.7/1.6 | yd to the nearest other 0.0/0.1/0.9, within 0.5 yd 0.78 | one side (1) or all round (0) 0.8/1.0/1.0
+ours ol      moments   374 yd to tank p10/50/90 2.2/3.9/5.5 | sd of distance in a pack 0.4/0.7/1.5 | yd to the nearest other 0.0/0.1/0.9, within 0.5 yd 0.79 | one side (1) or all round (0) 0.8/1.0/1.0
+ours oj      moments  1035 yd to tank p10/50/90 2.7/4.2/5.7 | sd of distance in a pack 0.3/0.7/1.4 | yd to the nearest other 0.0/0.2/1.0, within 0.5 yd 0.77 | one side (1) or all round (0) 0.9/1.0/1.0

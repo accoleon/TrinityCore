@@ -107,6 +107,8 @@ namespace BotSoakPlan
         std::vector<TouchAura> Touches; // what each aura a cast's `PreferLowAura` names does to it, where it is known
         uint32 ImmuneMs = 0;            // an immunity that keeps those auras off it stands this long yet
         bool ShellReady = false;        // ... or is its own to cast as it steps on a circle (`TouchShells`)
+        uint32 SideShell = 0;           // an immunity (`SideShells`) that keeps off it what waits outside the whole party's circle: ready, or standing
+        uint32 SideShellMs = 0;         // ... for this long
 
         TouchAura const* TouchOf(uint32 aura) const;
         /// The stacks of \a aura the member carries (0 when it is not listed).
@@ -281,7 +283,10 @@ namespace BotSoakPlan
     /// reached in time that way. Until then the circle is no other member's to spare the tank the way (`Config::AwayTankCost`).
     bool BurstHolds(Cast const& cast, std::vector<Cast const*> const& circles, std::vector<Member> const& members, Config const& config);
 
-    /// Whether the whole party's circle keeps everyone out of \a cast's: its stand is further outside than any member goes.
+    /// Whether \a member goes to \a stand under its immunity: that one holds from the edge of the whole party's circle until the soak ends.
+    bool Shielded(Member const& member, SideStand const& stand, Config const& config);
+
+    /// Whether the whole party's circle keeps everyone out of \a cast's: its stand is further outside than any member goes, and none is shielded there.
     bool KeptOut(Cast const& cast, Snapshot const& snapshot, Config const& config);
 
     /// One cast the lane tracks: its key, when it lands and whether its hit was reported.
@@ -441,6 +446,12 @@ namespace BotSoakPlan
     inline constexpr uint32 TouchShells[] =
     {
         48707,                          // Anti-Magic Shell: no harmful magic effect is applied
+    };
+
+    /// The immunities a member walks out of the whole party's circle with, to a circle no other member goes to: it moves and heals under them.
+    inline constexpr uint32 SideShells[] =
+    {
+        642,                            // Divine Shield
     };
 
     /// Whether an immunity keeps the aura of a circle touched in \a touchMs off \a member.

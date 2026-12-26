@@ -1,0 +1,28 @@
+16:06:37 rev ok: i1903or runs d86c81adb126 (its tree HEAD)
+16:06:38 host load 9.3, longest world tick not measured yet
+16:06:38 staging 18 parties (up to 1350 s)
+16:06:55 waiting for the parties to prepare (0 of 18)
+16:08:05 all 18 parties are prepared
+16:08:29 the bots are as staged
+16:09:55 aa +20: played to 130 s, forces 0/0, bosses 0
+16:09:55 ac +20: played to 130 s, forces 96/729, bosses 0
+16:09:55 ae +20: played to 130 s, forces 96/729, bosses 0
+16:09:55 af +20: played to 130 s, forces 0/0, bosses 0
+16:09:55 ag +20: played to 130 s, forces 86/729, bosses 0
+16:10:05 ah +20: played to 130 s, forces 96/729, bosses 0
+16:10:05 ai +20: played to 130 s, forces 96/729, bosses 0
+16:10:05 ak +20: played to 130 s, forces 80/729, bosses 0
+16:10:15 ab +20: played to 130 s, forces 96/729, bosses 0
+16:10:15 ad +20: played to 130 s, forces 96/729, bosses 0
+16:10:15 aj +20: played to 130 s, forces 7/729, bosses 0
+16:10:15 al +20: played to 130 s, forces 85/729, bosses 0
+16:10:15 am +20: played to 130 s, forces 106/729, bosses 0
+16:10:15 an +20: played to 130 s, forces 106/729, bosses 0
+16:10:15 ao +20: played to 130 s, forces 78/729, bosses 0
+16:10:15 ap +20: played to 130 s, forces 78/729, bosses 0
+16:10:15 aq +20: played to 130 s, forces 59/729, bosses 0
+16:10:25 ar +20: played to 130 s, forces 59/729, bosses 0
+16:10:30 saving the archive and the logs
+16:10:31 saved to /home/accoleon/wowmidnight-runtime/evidence/i1903or/wave
+next: tools/mplus-run/mplus-run report /home/accoleon/wowmidnight-runtime/evidence/i1903or/wave/bots-events.sqlite.zst --dungeon den-of-nalorakk --out /home/accoleon/wowmidnight-runtime/evidence/i1903or/wave/report
+exit 0

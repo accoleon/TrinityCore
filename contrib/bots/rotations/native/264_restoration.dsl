@@ -90,8 +90,9 @@ include _kits/dispel_heavy.dsl 77130 40
 # the least health; it consumes a ready Nature's Swiftness.
 when knows(77130) and ready(77130) and in_combat and group_members < 10 and any(party_members, alive and distance <= 40 and (projected_hp_pct <= 0 or (hp_pct <= 80 and projected_hp_pct <= 20) or (hp_pct <= 50 and projected_hp_pct <= 35)) and (dispellable_dot(1) or dispellable_dot(2))) -> cast 77130 lowest_hp(party_members, alive and distance <= 40 and (projected_hp_pct <= 0 or (hp_pct <= 80 and projected_hp_pct <= 20) or (hp_pct <= 50 and projected_hp_pct <= 35)) and (dispellable_dot(1) or dispellable_dot(2)))
 # Nature's Swiftness 378081 first, off the global cooldown: the Healing Wave below takes it, so the largest direct heal lands at
-# once instead of after its cast, and the Stormstream Totem it grants is the next heal.
-when knows(378081) and ready(378081) and in_combat and group_members < 10 and not has_aura(378081) and any(party_members, alive and distance <= 40 and (projected_hp_pct <= 0 or (hp_pct <= 80 and projected_hp_pct <= 20) or (hp_pct <= 50 and projected_hp_pct <= 35))) -> cast 378081 self
+# once instead of after its cast, and the Stormstream Totem it grants is the next heal. The burst plan keeps it for its next hit unless
+# a member is at 80 percent or less: that one dies before the planned hit comes.
+when knows(378081) and ready(378081) and in_combat and group_members < 10 and not has_aura(378081) and (not burst_waits(378081) or group_lowest_hp_pct <= 80) and any(party_members, alive and distance <= 40 and (projected_hp_pct <= 0 or (hp_pct <= 80 and projected_hp_pct <= 20) or (hp_pct <= 50 and projected_hp_pct <= 35))) -> cast 378081 self
 # The instant heals go first: a granted Stormstream Totem (its Stormswell reaches the injured members), Riptide, then Unleash
 # Life, whose bonus the Chain Heal or Healing Wave after it takes (no Riptide in between). None of them takes a ready Nature's Swiftness.
 when knows(5394) and has_aura(1267089) and in_combat and group_members < 10 and not has_aura(378081) and any(party_members, alive and distance <= 40 and (projected_hp_pct <= 0 or (hp_pct <= 80 and projected_hp_pct <= 20) or (hp_pct <= 50 and projected_hp_pct <= 35))) -> cast 5394 self

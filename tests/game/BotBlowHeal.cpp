@@ -18,6 +18,7 @@
 #include "tc_catch2.h"
 
 #include "BotBlowHeal.h"
+#include <limits>
 
 using namespace BotBlowHeal;
 
@@ -171,6 +172,46 @@ TEST_CASE("BotBlowHeal: an ordered dispel goes before a heal that gives less tha
     CHECK(DispelFirst(240.0f, heal, { 90.0f, 0.0f }, { 1000, 9000 }, CONFIG));
 }
 
+TEST_CASE("BotBlowHeal: the member a heal to full goes to", "[BotBlowHeal]")
+{
+    Falling const tank{ 40.0f, true, true, false, true }, mage{ 10.0f, true, false, false, false }, healer{ 15.0f, true, false, true, false };
+    CHECK(FullHealOn({ mage, tank }) == 1);                                     // the tank before a lower member
+    CHECK(FullHealOn({ mage, healer }) == 0);                                   // else the lowest
+    CHECK(!FullHealOn({ { 30.0f, false, true, false, true } }));                // low, but the next heal turns it
+    CHECK(!FullHealOn({ { FULL_HEAL_PCT + 1.0f, true, true, false, true } }));  // half the heal would go over
+    // A threatened tank keeps it from the others, not from the healer.
+    Falling const threatened{ 70.0f, false, true, false, true };
+    CHECK(!FullHealOn({ mage, threatened }));
+    CHECK(FullHealOn({ mage, threatened, healer }) == 2);
+    CHECK(!FullHealOn({}));
+}
+
+TEST_CASE("BotBlowHeal: the health of a falling member runs out by its loss and its healing", "[BotBlowHeal]")
+{
+    CHECK(RunsOutMs(96.0f, 28.0f, 12.0f) == 6000);
+    CHECK(RunsOutMs(48.0f, 28.0f, 12.0f) == 3000);
+    CHECK(RunsOutMs(48.0f, 12.0f, 12.0f) == std::numeric_limits<uint32>::max());
+    CHECK(RunsOutMs(0.0f, 20.0f, 0.0f) == 0);
+}
+
+TEST_CASE("BotBlowHeal: the next heal goes on the falling tank unless another member dies by it", "[BotBlowHeal]")
+{
+    // The other lives until its own heal after the tank's: the tank has the time between.
+    CHECK(TankFirst({ 6000, 1300 }, { { 4000, 1200 } }, CONFIG));
+    CHECK(TankFirst({ 2000, 1300 }, { { 4000, 1200 } }, CONFIG));
+    // Now it does not, and the tank lives until the heal after it.
+    CHECK_FALSE(TankFirst({ 6000, 1300 }, { { 2600, 1200 } }, CONFIG));
+    // One of the two dies: the party lives by its tank, when a heal still reaches it.
+    CHECK(TankFirst({ 2500, 1300 }, { { 2600, 1200 } }, CONFIG));
+    CHECK_FALSE(TankFirst({ 1400, 1300 }, { { 2600, 1200 } }, CONFIG));
+    // Each of the others needs its own cast: two that die together leave the tank no time, one after the other they do.
+    CHECK_FALSE(TankFirst({ 9000, 1300 }, { { 3000, 1200 }, { 3000, 1200 } }, CONFIG));
+    CHECK(TankFirst({ 9000, 1300 }, { { 5000, 1200 }, { 3000, 1200 } }, CONFIG));
+    CHECK(TankFirst({ 6000, 1300 }, {}, CONFIG));
+    CHECK(HealsAll(0, { { 3000, 1200 }, { 1400, 1200 } }, CONFIG));
+    CHECK_FALSE(HealsAll(1000, { { 3000, 1200 }, { 1400, 1200 } }, CONFIG));
+}
+
 TEST_CASE("Blow heal: a cast on a member at full health waits for its first loss", "[botblowheal]")
 {
     REQUIRE(WaitsForLoss(100.0f, 100.0f, 1400, 5500, CONFIG));
@@ -178,4 +219,12 @@ TEST_CASE("Blow heal: a cast on a member at full health waits for its first loss
     // a cast begun a second later would land after the blow
     REQUIRE(!WaitsForLoss(100.0f, 100.0f, 1400, 2500, CONFIG));
     REQUIRE(!WaitsForLoss(100.0f, 100.0f, 0, 5500, CONFIG));
+}
+
+TEST_CASE("BotBlowHeal: the heal under way on the falling tank is kept over a later blow", "[BotBlowHeal]")
+{
+    // Without the rule the cast is dropped: it gives nothing of what the other member misses, and that heal fits only when begun now.
+    REQUIRE(DropsCast({ 300.0f }, { 0.0f }, 1490, 1500, 2600, CONFIG));
+    CHECK(TankHealStands(1490, 2600));
+    CHECK_FALSE(TankHealStands(1490, 1200));                                    // the blow comes first
 }

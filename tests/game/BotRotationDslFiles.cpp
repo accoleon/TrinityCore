@@ -239,6 +239,49 @@ TEST_CASE("The party healer's Nature's Swiftness opens the heals for an endanger
     CHECK(order == std::vector<std::string>{ "378081", "5394", "61295", "73685", "1064", "8004" });
 }
 
+TEST_CASE("The Lightsmith beside a tank that defers its damage heals before it attacks", "[BotRotationDsl]")
+{
+    fs::path const root(BOT_ROTATIONS_DIR);
+    std::istringstream rows(RotationText(root, root / "native" / "65_holy.dsl", nullptr));
+    std::string const defers = "any(party_members, role == tank and has_aura(115069))";
+    std::string const pack = "(" + defers + " and enemies_within(15) >= 5)";
+    std::vector<std::string> healing, attacks, beacons;
+    for (std::string row; std::getline(rows, row);)
+    {
+        if (row.rfind("when ", 0) != 0)
+            continue;
+        std::string const action = row.substr(row.rfind("-> ") + 3);
+        std::string const spell = action.substr(0, action.find(' ', action.find(' ') + 1));
+        INFO(row);
+        if (row.find("group_members >= 3 and group_members < 10 and knows(432459)") != std::string::npos && row.find(pack) != std::string::npos)
+        {
+            if (row.find("not " + pack) == std::string::npos)
+            {
+                healing.push_back(spell);
+                // With Infusion of Light up and the Holy Power not full, Flash of Light goes before Word of Glory.
+                if (spell == "cast 85673")
+                    CHECK(row.find("(power(9) >= 5 or has_aura(223819) or not has_aura(54149))") != std::string::npos);
+            }
+            else
+                attacks.push_back(spell);
+        }
+        // Its Holy Power goes to Word of Glory in a party.
+        if (spell == "cast 85222" && row.find("group_members < 10") != std::string::npos)
+            CHECK(row.find("not knows(432459)") != std::string::npos);
+        if ((spell == "cast 53563" || spell == "cast 156910") && row.find("group_members < 10") != std::string::npos)
+        {
+            std::string const target = action.substr(action.find("first("));
+            beacons.push_back(spell + (target.find("role == tank") != std::string::npos ? " tank" : target.find("is_ranged") != std::string::npos ? " ranged" : " any"));
+            // No damage dealer takes Beacon of Light from the tank that needs it.
+            if (spell == "cast 53563" && target.find("role == tank") == std::string::npos)
+                CHECK(row.find("not " + defers) != std::string::npos);
+        }
+    }
+    CHECK(healing == std::vector<std::string>{ "cast 85673", "cast 19750" });
+    CHECK(attacks == std::vector<std::string>{ "cast 275773", "cast 275773", "cast 415091" });
+    CHECK(beacons == std::vector<std::string>{ "cast 53563 tank", "cast 53563 ranged", "cast 53563 any", "cast 156910 ranged", "cast 156910 any" });
+}
+
 TEST_CASE("Blood strikes every pack of a gather walk before Bone Shield and keeps its Runes for the next", "[BotRotationDsl]")
 {
     fs::path const root(BOT_ROTATIONS_DIR);

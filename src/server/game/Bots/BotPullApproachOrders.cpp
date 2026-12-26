@@ -1128,7 +1128,7 @@ namespace
     /// The gather's end: the puller stands until this share of the creatures fighting the party
     /// stands within `COLLAPSE_YD` of it (the reference's packs close to 6-9 yd round the tank before its area damage), or
     /// `COLLAPSE_MS` passes.
-    constexpr float COLLAPSE_YD = 8.0f;
+    constexpr float COLLAPSE_YD = BotPullApproach::MEET_NEAR_YD;
     /// A `Party` stand's own pack: the creatures within this of its spot (the first gather's Earthwhisper Tender 11000528
     /// stands 13 yd from it). The reference party fights them at the stand as the Brewmaster walks the pack back; drawn
     /// first, the Tender casts Earth Bolt at the puller from its spot for the whole gather.
@@ -1143,7 +1143,11 @@ namespace
     // A stand moved to a summoner keeps this far from it (the puller draws it last on the way back to the stand).
     constexpr float STAND_SUMMONER_MIN_YD = 8.0f;
 
-    constexpr float COLLAPSE_SHARE = 0.8f;
+    // How many of the spots to meet the pack at are looked at, the best first, and how much longer than the straight line the way to one may be.
+    constexpr uint32 MEET_TESTS = 12;
+    constexpr float MEET_STRETCH = 1.25f;
+
+    constexpr float COLLAPSE_SHARE = BotPullApproach::MEET_SHARE;
     constexpr uint32 COLLAPSE_MS = 8000;
     /// Where the gather in progress is brought to: the members' wait point, on the walk back to a `Party` stand the stand itself
     /// (the members take it later than the puller turns back, `MembersClose`).
@@ -2584,6 +2588,74 @@ bool BotPullApproachOrders::GoesToPlace(Player* tank, Run const& run)
             PlaceMarginYd(tank, run, run.Chain.StandPos, {}));
 }
 
+bool BotPullApproachOrders::MeetsPack(Player* tank, Run& run)
+{
+    if (!run.PullRoute.KeyLevel || run.Chain.StandKind != BotDungeonMgr::ChainStandKind::Tank || !run.Pull.WalkCarryBoss.IsEmpty()
+        || !run.Pull.WalkStopWhy.empty())
+        return false;
+    std::vector<BotPullApproach::Comer> pack;
+    for (ObjectGuid const& guid : run.Pack)
+        if (Creature const* const creature = ObjectAccessor::GetCreature(*tank, guid); creature && creature->IsAlive()
+            && BotDungeonMgr::FightsParty(creature, tank->GetGroup()))
+            pack.push_back({ { creature->GetPositionX(), creature->GetPositionY() },
+                creature->IsSessile() || creature->HasUnitState(UNIT_STATE_ROOT) ? 0.0f : creature->GetSpeed(MOVE_RUN) });
+    if (pack.empty())
+        return false;
+    BotPullApproach::Point const from{ tank->GetPositionX(), tank->GetPositionY() };
+    BotPullApproach::Point const place = GoesToPlace(tank, run) ? BotPullApproach::Point{ run.Chain.StandPos.GetPositionX(), run.Chain.StandPos.GetPositionY() } : from;
+    std::vector<BotPullApproach::MeetSpot> const spots = BotPullApproach::MeetSpots(from, place, BotPaceOrders::FootSpeed(tank), pack);
+    if (spots.empty())
+        return false;
+    std::vector<BotPullApproach::Threat> grounds;
+    for (BotHazard::Hazard const& hazard : BotHazard::CollectShared(tank, BotHazard::SEARCH_RANGE))
+        if (StandGround(hazard))
+        {
+            float x = 0.0f, y = 0.0f;
+            BotHazard::GetCentre(hazard, x, y);
+            grounds.push_back({ x, y, hazard.Radius + tank->GetCombatReach() });
+        }
+    bool const inGround = BotPullApproach::StandsIn(from, grounds);
+    uint32 tested = 0, ground = 0, ways = 0, wakes = 0;
+    for (BotPullApproach::MeetSpot const& spot : spots)
+    {
+        if (BotPullApproach::StandsIn(spot.At, grounds) || (!inGround && BotPullApproach::EndsAtGround(from, spot.At, grounds)))
+        {
+            ++ground;
+            continue;
+        }
+        if (++tested > MEET_TESTS)
+            break;
+        Movement::PointsArray way;
+        float wayYd = 0.0f;
+        if (spot.WalkYd > 0.0f && BotSteer::WalkedPath(tank, spot.At.first, spot.At.second, tank->GetPositionZ(), way))
+            for (std::size_t i = 1; i < way.size(); ++i)
+                wayYd += (way[i] - way[i - 1]).length();
+        if (spot.WalkYd > 0.0f && (way.size() < 2 || wayYd > MEET_STRETCH * spot.WalkYd
+            || std::hypot(way.back().x - spot.At.first, way.back().y - spot.At.second) > BotPullApproach::STAND_LEAVE_MIN_YD))
+        {
+            ++ways;
+            continue;
+        }
+        Position const at(spot.At.first, spot.At.second, way.empty() ? tank->GetPositionZ() : way.back().z);
+        if (!BotPullApproach::HoldsPlace(PlaceMarginYd(tank, run, at, {})) || WayWakes(tank, run, at.GetPositionX(), at.GetPositionY(), at.GetPositionZ()))
+        {
+            ++wakes;
+            continue;
+        }
+        RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "meets").UInt("chain", run.Chain.ChainId).Real("x", at.GetPositionX())
+            .Real("y", at.GetPositionY()).Real("walk_yd", spot.WalkYd).Real("closes_sec", spot.Sec).Real("place_sec", BotPullApproach::ClosesSec(place, pack))
+            .Real("place_yd", std::hypot(spot.At.first - place.first, spot.At.second - place.second)).UInt("pack", pack.size())
+            .UInt("ground", ground).UInt("ways", ways).UInt("wakes", wakes).Real("tank_hp_pct", tank->GetHealthPct()).Emit();
+        run.Chain.StandKind = BotDungeonMgr::ChainStandKind::Party;
+        run.Chain.StandPos = at;
+        run.Chain.StandMoved = true;
+        return true;
+    }
+    RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "meets_none").UInt("chain", run.Chain.ChainId).UInt("spots", spots.size())
+        .UInt("ground", ground).UInt("ways", ways).UInt("wakes", wakes).Emit();
+    return false;
+}
+
 void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* tank, Run& run, uint32 now)
 {
     Creature* const head = ObjectAccessor::GetCreature(*tank, run.Pull.WalkHead);
@@ -3809,7 +3881,10 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
             if (handed)
                 return;
         }
-        // A `Tank` stand with a place: the puller brings the pack there, and the members, who came with it, go there too.
+        // A `Tank` stand: the puller turns back to a pack that trails it and stands where they meet, near the place. The members go there too.
+        if (MeetsPack(tank, run))
+            run.Chain.TankPlace = false;
+        // One with a place: the puller brings the pack there, and the members, who came with it, go there too.
         if (GoesToPlace(tank, run))
         {
             RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "to_place").UInt("chain", run.Chain.ChainId)
@@ -5884,10 +5959,18 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
     bool const atAnchor = anchor && std::string_view(state.AnchorWhy) == "immobile";
     Position const& centre = atAnchor ? state.StackPoint : state.Origin;
     float const driftYd = atAnchor ? STAND_ANCHOR_DRIFT_YD : STAND_DRIFT_YD;
-    state.Gate = !loose ? (coming ? "tight" : "no_coming") : anchor && !atAnchor ? "caster_anchor"
+    uint32 comers = 0, far = 0;
+    for (StandUnit const& u : units)
+        if (u.Kind == StandUnitKind::Coming)
+        {
+            ++comers;
+            far += u.Yd > BotPullChainRules::STRAGGLER_YD ? 1 : 0;
+        }
+    bool const walksUp = !atAnchor && BotPullChainRules::PackWalksUp(far, comers);
+    state.Gate = !loose ? (coming ? "tight" : "no_coming") : walksUp ? "walks_up" : anchor && !atAnchor ? "caster_anchor"
         : !atAnchor && standMs > STAND_COMPACT_MS ? "late" : busy ? "busy"
         : state.StepMs && getMSTimeDiff(state.StepMs, now) < STAND_STEP_GAP_MS ? "gap" : "";
-    if (loose && (!anchor || atAnchor) && (atAnchor || standMs <= STAND_COMPACT_MS) && !busy
+    if (loose && !walksUp && (!anchor || atAnchor) && (atAnchor || standMs <= STAND_COMPACT_MS) && !busy
         && (!state.StepMs || getMSTimeDiff(state.StepMs, now) >= STAND_STEP_GAP_MS))
     {
         // Back from the pack (the coming creatures then close from the front), and sideways away from the stragglers' side
@@ -6321,7 +6404,7 @@ namespace
     }
 }
 
-int32 BotPullApproachOrders::JailerStrikesMs(Creature const* jailer, float* radiusYd)
+int32 BotPullApproachOrders::JailerStrikesMs(Creature const* jailer, float* radiusYd, uint32* spellId)
 {
     SmartAI const* const ai = dynamic_cast<SmartAI const*>(jailer->AI());
     if (!ai)
@@ -6333,6 +6416,8 @@ int32 BotPullApproachOrders::JailerStrikesMs(Creature const* jailer, float* radi
         {
             if (radiusYd)
                 *radiusYd = yd;
+            if (spellId)
+                *spellId = spell->GetSpellInfo()->Id;
             return std::max(spell->GetTimer(), 0);
         }
     int32 next = -1;
@@ -6344,6 +6429,8 @@ int32 BotPullApproachOrders::JailerStrikesMs(Creature const* jailer, float* radi
                     next = ms;
                     if (radiusYd)
                         *radiusYd = StrikeRadiusYd(jailer, info);
+                    if (spellId)
+                        *spellId = info->Id;
                 }
     return next;
 }
@@ -6434,6 +6521,28 @@ int32 BotPullApproachOrders::NextPrisonMs(Player const* bot)
         if (int32 const ms = PrisonLandsMs(jailer); ms >= 0 && (next < 0 || ms < next))
             next = ms;
     return next;
+}
+
+std::optional<BotPullApproachOrders::PrisonStrike> BotPullApproachOrders::StrikeInPrison(Player const* member)
+{
+    std::optional<PrisonStrike> first;
+    for (Creature* const jailer : JailersOf(member))
+    {
+        int32 const prisonMs = PrisonLandsMs(jailer);
+        PrisonStrike strike;
+        float yd = 0.0f;
+        int32 const strikesMs = JailerStrikesMs(jailer, &yd, &strike.Spell);
+        SpellInfo const* const info = strikesMs >= 0 && yd > 0.0f ? sSpellMgr->GetSpellInfo(strike.Spell, DIFFICULTY_NONE) : nullptr;
+        if (prisonMs < 0 || !info || (first && uint32(prisonMs) >= first->PrisonMs))
+            continue;
+        strike.Jailer = jailer;
+        strike.PrisonMs = uint32(prisonMs);
+        // It casts one after the other.
+        strike.StrikeMs = uint32(std::max(strikesMs, prisonMs + int32(info->CalcCastTime())));
+        if (strike.StrikeMs - strike.PrisonMs <= uint32(BotPullJail::CLEAR_HOLD_MS))
+            first = strike;
+    }
+    return first;
 }
 
 bool BotPullApproachOrders::Imprisoned(Player const* member)

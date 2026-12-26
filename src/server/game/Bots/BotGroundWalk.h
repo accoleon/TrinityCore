@@ -169,10 +169,10 @@ namespace BotGroundWalk
     };
 
     /// A thrown member's spline ends where it lands, away from its victim, so an ability toward that end carries it off. A melee dealer
-    /// goes back to a victim that fights unless it is leaving an area (\a escaping); any other lands first.
-    constexpr FlightAsk AskInFlight(bool thrown, bool meleeDealer, bool victimFights, bool escaping)
+    /// goes back to a victim that fights unless it is leaving an area or holds a soak's circle (\a elsewhere); any other lands first.
+    constexpr FlightAsk AskInFlight(bool thrown, bool meleeDealer, bool victimFights, bool elsewhere)
     {
-        return !thrown ? FlightAsk::Walk : meleeDealer && victimFights && !escaping ? FlightAsk::Return : FlightAsk::Nothing;
+        return !thrown ? FlightAsk::Walk : meleeDealer && victimFights && !elsewhere ? FlightAsk::Return : FlightAsk::Nothing;
     }
 
     /// A knockback about to land: every unit is thrown \a Yd straight away from (\a X, \a Y).

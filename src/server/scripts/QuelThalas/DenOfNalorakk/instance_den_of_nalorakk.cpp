@@ -129,9 +129,9 @@ constexpr uint32 WINDS_PERIOD_MS = 50000;
 constexpr uint32 WINDS_BEGIN_MS  = 4000;
 constexpr uint32 WINDS_END_MS    = 15200;
 constexpr uint32 WINDS_TICK_MS   = 250;
-// The wind reaches Enduring Winter past this line, which crosses the way from the dream's edge to the first shelters: in the logged
-// keys it parts the members the wind strikes from those that stand a whole wind out in the open snow without a tick. The cycle starts
-// as the first player crosses it: at the logged cycle starts the foremost member stands 2 to 10 yd past it.
+// The wind reaches Enduring Winter past this line, which crosses the way from the dream's edge to the first shelters: it
+// parts the members the wind strikes from those that stand a whole wind out in the open snow without a tick. The cycle starts
+// as the first player crosses it.
 constexpr BotShelterEdge WINDS_EDGE = { 0.45399f, 0.89101f, -2978.3f };
 // Reported as Nalorakk's time to attackable while Nanea's intro runs: longer than any pre-pull countdown.
 constexpr uint32 INTRO_WAIT_MS   = 60000;

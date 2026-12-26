@@ -1,0 +1,32 @@
+##### oq
+24460440, tank alive at 130 s: 5 of 10 | instance, tank dead at, party deaths [(1, 86.434, 8), (2, None, 0), (3, 88.269, 7), (4, None, 0), (5, 111.677, 5), (6, 88.378, 7), (7, None, 0), (8, 91.615, 5), (9, None, 0), (10, None, 0)]
+deaths on the other routes: 1 [('log-23351536', 14, 122, 62)]
+full-unison stuns 2 median share in 0.3 s after {0: (1.0, 2), 2: (0.88, 2), 4: (0.88, 2), 6: (0.91, 2), 8: (0.88, 2), 10: (0.72, 2), 12: (0.72, 2), 14: (0.69, 2)}
+swing intervals %: {2.0: 85.2, 2.1: 0.5, 2.2: 0.7, 2.3: 0.7, 2.4: 2.3, 2.5: 3.3, 3.0: 1.7, 3.5: 1.3, 4.0: 1.3, 4.5: 0.9} n 5474
+swings/s on the tank 40 s to 115 s or its death: median 5.06 [5.2, 4.0, 5.4, 4.6, 5.1, 5.2, 5.0, 5.2, 5.0, 4.5] landed 42% of 2986
+yards to the nearest other: median 0.57, within 0.5 yd 0.45 (n 3652)
+Celestial Infusion refused by the plan: {} | casts in the ten keys 28 {1: 2, 2: 3, 3: 2, 4: 4, 5: 2, 6: 4, 7: 3, 8: 2, 9: 4, 10: 2}
+tank relief answers {'stun': 2, 'run': 30} | area stuns cast {46968: 4}
+##### or
+24460440, tank alive at 130 s: 5 of 10 | instance, tank dead at, party deaths [(1, 90.347, 5), (2, None, 0), (3, None, 0), (4, None, 0), (5, None, 0), (6, 93.47, 13), (7, None, 0), (8, 100.657, 4), (9, 106.667, 1), (10, 90.619, 6)]
+deaths on the other routes: 1 [('log-23351536', 13, 110, 62)]
+full-unison stuns 3 median share in 0.3 s after {0: (1.0, 3), 2: (1.0, 3), 4: (1.0, 3), 6: (0.57, 3), 8: (0.57, 3), 10: (0.55, 2), 12: (0.5, 3), 14: (0.5, 3)}
+swing intervals %: {2.0: 86.6, 2.2: 0.6, 2.3: 0.6, 2.4: 1.9, 2.5: 3.0, 3.0: 2.0, 3.5: 0.9, 4.0: 1.0, 4.5: 0.9} n 5660
+swings/s on the tank 40 s to 115 s or its death: median 5.07 [5.7, 5.0, 4.5, 5.0, 4.8, 5.9, 4.5, 5.4, 5.1, 5.4] landed 43% of 3273
+yards to the nearest other: median 0.59, within 0.5 yd 0.43 (n 3757)
+Celestial Infusion refused by the plan: {} | casts in the ten keys 35 {1: 3, 2: 4, 3: 4, 4: 4, 5: 4, 6: 2, 7: 4, 8: 4, 9: 4, 10: 2}
+tank relief answers {'stun': 4, 'run': 29} | area stuns cast {46968: 3, 192058: 2}
+##### oq
+ key 1 dead 86 (s before death, healed, tank %, blow lands in ms) [(-5.1, 'other', 97, 2403), (-3.8, 'other', 79, 3996), (-2.7, 'other', 93, 319), (-2.5, 'other', 87, 1116)]
+ key 3 dead 88 (s before death, healed, tank %, blow lands in ms) [(-5.8, 'other', 92, 2226), (-4.6, 'other', 100, 1804), (-3.4, 'other', 70, 1789), (-2.2, 'other', 95, 2143), (-1.0, 'other', 44, 1370)]
+ key 5 dead 112 (s before death, healed, tank %, blow lands in ms) [(-5.9, 'other', 54, 1658), (-4.7, 'other', 95, 3443), (-3.5, 'tank', 62, 3237), (-2.3, 'other', 72, 2029), (-1.1, 'other', 46, 1857)]
+ key 6 dead 88 (s before death, healed, tank %, blow lands in ms) [(-4.7, 'tank', 65, 3681), (-3.5, 'other', 48, 2480), (-2.3, 'other', 67, 1990), (-0.9, 'tank', 18, 1957)]
+ key 8 dead 92 (s before death, healed, tank %, blow lands in ms) [(-3.8, 'tank', 81, 4423), (-1.3, 'tank', 32, 2236)]
+ last 6 s: {'other': 15, 'tank': 5} | tank under 60 %: {'died': {'other': 8, 'tank': 8}, 'alive': {'other': 4, 'tank': 2}}
+##### or
+ key 1 dead 90 (s before death, healed, tank %, blow lands in ms) [(-5.0, 'tank', 90, 3336), (-3.7, 'other', 82, 958), (-2.4, 'tank', 59, 439)]
+ key 6 dead 93 (s before death, healed, tank %, blow lands in ms) [(-4.9, 'tank', 88, 2696), (-3.4, 'tank', 51, 1255), (-2.2, 'tank', 76, 45)]
+ key 8 dead 101 (s before death, healed, tank %, blow lands in ms) []
+ key 9 dead 107 (s before death, healed, tank %, blow lands in ms) [(-3.7, 'other', 87, 1911), (-2.5, 'other', 82, 1710), (-1.1, 'tank', 39, 6272)]
+ key 10 dead 91 (s before death, healed, tank %, blow lands in ms) [(-5.1, 'tank', 92, 2775), (-3.7, 'other', 60, 1425), (-2.5, 'other', 74, 1426), (-1.3, 'other', 63, 846), (-0.1, 'other', 23, 623)]
+ last 6 s: {'tank': 7, 'other': 7} | tank under 60 %: {'died': {'tank': 10, 'other': 3}, 'alive': {'other': 2, 'tank': 1}}

@@ -1,0 +1,488 @@
+KEY 1 dead 66.146
+   -5.97         PAL rotation.blow_heal what=cast spell=85673 target=Drelbilaeaa cast_ms=0 land_in_ms=2009 short=124918.640625 heals=323186 hp_pct=39.6313362121582
+   -5.96 melee Thornclaw Ga -0 (stg 0) hp 100
+   -5.96         TANK rotation.cast_verified spell=100780 target=Spirit of Hunger
+   -5.74         TANK controller.tank_relief answer=run spell=0 attackers=13 loss_pct=136.6566162109375 ahead_pct=11.3433837890625
+   -5.54 STAG -62 (stg 0) hp 88
+   -5.54         PAL order blow 0  issued  
+   -5.54         PAL order blow 0  issued  
+   -5.33 1287955 -0 (stg 1) hp 90
+   -5.14 melee Territorial  -76 (stg 493) hp 85
+   -5.14 melee Keen-Eyed St -0 (stg 0) hp 100
+   -5.13 melee Thornclaw Ga -0 (stg 0) hp 100
+   -5.07 melee Earthwhisper -0 (stg 0) hp 100
+   -5.04         PAL controller.guard_spent action=spell spell=642 hp_pct=77.14077758789062
+   -5.04         PAL order defensive 642  fired  
+   -5.04         PAL order defensive 642  landed  
+   -5.04         PAL timeline.defensive spell=642 hp_pct=77.14077758789062
+   -5.04 STAG -114 (stg 0) hp 65
+   -4.95         TANK rotation.cast_verified spell=100780 target=Spirit of Hunger
+   -4.93         PAL order blow 0  issued  
+   -4.93         PAL order blow 0  issued  
+   -4.93         PAL order blow 0  fired  
+   -4.92 melee Thornclaw Ga -0 (stg 0) hp 100
+   -4.92 melee Thornclaw Ga -56 (stg 299) hp 83
+   -4.92 melee Keen-Eyed St -68 (stg 307) hp 79
+   -4.92 melee Thornclaw Ga -0 (stg 0) hp 97
+   -4.92 melee Thornclaw Ga -65 (stg 303) hp 77
+   -4.92 melee Keen-Eyed St -0 (stg 0) hp 91
+   -4.92 melee Thornclaw Ga -64 (stg 311) hp 71
+   -4.74         TANK rotation.cast_unverified spell=119582 target=Keinuaa why=the deferred damage did not drop by a quarter
+   -4.72         PAL order blow 0  issued  
+   -4.54 STAG -120 (stg 0) hp 63
+   -4.32 1287955 -0 (stg 1) hp 65
+   -4.12         PAL rotation.cast what=not_cast gate=hazard_escape spell=19750
+   -4.05 STAG -105 (stg 0) hp 51
+   -3.99 1238725 -39 (stg 78) hp 40
+   -3.80         PAL rotation.cast_unverified spell=20473 target=Chavleikaa why=no aura from the cast's triggered spell on the target
+   -3.78         TANK rotation.cast_verified spell=121253 target=Spirit of Hunger
+   -3.55 melee Thornclaw Ga -0 (stg 0) hp 100
+   -3.54 STAG -0 (stg 0) hp 100
+   -3.32 1287955 -0 (stg 1) hp 100
+   -3.09         PAL order blow 0  issued  
+   -3.07         PAL rotation.blow_heal what=cast spell=82326 target=Chavleikaa cast_ms=1034 land_in_ms=1423 short=506380.3125 heals=374778 hp_pct=80.10242462158203
+   -3.04 STAG -0 (stg 0) hp 100
+   -3.00 1238725 -0 (stg 72) hp 100
+   -2.94         TANK rotation.cast_unverified spell=115181 why=the core applied nothing measurable (no health change and no aura)
+   -2.66 melee Territorial  -0 (stg 0) hp 100
+   -2.66 melee Keen-Eyed St -0 (stg 299) hp 100
+   -2.66 melee Thornclaw Ga -0 (stg 301) hp 100
+   -2.55 STAG -0 (stg 0) hp 100
+   -2.51 melee Thornclaw Ga -0 (stg 302) hp 100
+   -2.51 melee Thornclaw Ga -0 (stg 313) hp 100
+   -2.51 melee Keen-Eyed St -0 (stg 0) hp 100
+   -2.51 melee Thornclaw Ga -0 (stg 0) hp 100
+   -2.51 melee Thornclaw Ga -0 (stg 312) hp 100
+   -2.51 melee Keen-Eyed St -0 (stg 311) hp 100
+   -2.51 melee Thornclaw Ga -0 (stg 306) hp 100
+   -2.04 STAG -0 (stg 0) hp 100
+   -2.02         PAL rotation.blow_heal what=cast spell=82326 target=Krargaesaraa cast_ms=1021 land_in_ms=915 short=129582.5078125 heals=148334.015625 hp_pct=100
+   -2.00 1238725 -54 (stg 72) hp 84
+   -1.93         TANK rotation.cast_verified spell=205523 target=Spirit of Hunger
+   -1.85         PAL order blow 0  issued  
+   -1.55 STAG -177 (stg 0) hp 45
+   -1.14 melee Thornclaw Ga -0 (stg 0) hp 100
+   -1.04 STAG -177 (stg 0) hp 45
+   -1.00 1238725 -78 (stg 73) hp 40
+   -1.00         PAL rotation.blow_heal what=cast spell=85222 target=Keinuaa cast_ms=0 land_in_ms=10 short=36238.125 heals=45796 hp_pct=49.4090461730957
+   -0.93         TANK rotation.cast_unverified spell=100780 why=the core applied nothing measurable (no health change and no aura)
+   -0.54 STAG -163 (stg 0) hp 8
+   -0.40         TANK controller.guard_spent action=health_potion spell=1295247 hp_pct=100
+   -0.38 melee Earthwhisper -0 (stg 0) hp 100
+   -0.25 melee Territorial  -0 (stg 0) hp 100
+   -0.25 melee Keen-Eyed St -111 (stg 278) hp 66
+   -0.25 melee Thornclaw Ga -0 (stg 0) hp 66
+   -0.22         TANK controller.guard_spent action=spell spell=1241059 hp_pct=79.271240234375
+   -0.11 melee Thornclaw Ga -0 (stg 0) hp 79
+   -0.11 melee Thornclaw Ga -68 (stg 285) hp 58
+   -0.11 melee Keen-Eyed St -0 (stg 0) hp 58
+   -0.11 melee Thornclaw Ga -64 (stg 306) hp 38
+   -0.11 melee Thornclaw Ga -64 (stg 316) hp 33
+   -0.11 melee Keen-Eyed St -0 (stg 0) hp 48
+   -0.11 melee Thornclaw Ga -0 (stg 0) hp 48
+   -0.04 STAG -150 (stg 0) hp 10
+    0.00 1238725 -31 (stg 77) hp 0
+KEY 2 dead 106.19
+   -5.90 melee Spirit of Hu -0 (stg 0) hp 87
+   -5.64         TANK rotation.cast_verified spell=205523 target=Spirit of Hunger
+   -5.58 STAG -108 (stg 0) hp 83
+   -5.58 1287955 -0 (stg 1) hp 83
+   -5.44         PAL rotation.blow_heal what=cast spell=85673 target=Chavleikab cast_ms=0 land_in_ms=2953 short=145076.625 heals=257102 hp_pct=69.8677978515625
+   -5.35         PAL order blow 0  issued  
+   -5.07 STAG -91 (stg 0) hp 77
+   -4.96 melee Territorial  -0 (stg 0) hp 78
+   -4.96 melee Keen-Eyed St -0 (stg 0) hp 78
+   -4.96 melee Keen-Eyed St -0 (stg 0) hp 78
+   -4.96 melee Keen-Eyed St -96 (stg 285) hp 70
+   -4.86 melee Thornclaw Ga -0 (stg 0) hp 84
+   -4.86 melee Thornclaw Ga -0 (stg 0) hp 84
+   -4.86 melee Thornclaw Ga -97 (stg 273) hp 76
+   -4.86 melee Thornclaw Ga -0 (stg 0) hp 76
+   -4.86 melee Thornclaw Ga -0 (stg 0) hp 76
+   -4.86 melee Thornclaw Ga -0 (stg 0) hp 76
+   -4.86 melee Thornclaw Ga -95 (stg 283) hp 69
+   -4.63         TANK rotation.cast_verified spell=100780 target=Spirit of Hunger
+   -4.58 1287955 -0 (stg 1) hp 70
+   -4.57 STAG -129 (stg 0) hp 60
+   -4.21         PAL rotation.blow_heal what=tank_first spell=82326 target=Keinuab cast_ms=1344 land_in_ms=3135 short=727851 heals=317729 hp_pct=63.52315139770508
+   -4.20         PAL rotation.blow_heal what=drops_cast spell=82326 land_in_ms=996
+   -4.20     heal 143924 +46 by tank
+   -4.07 STAG -85 (stg 0) hp 61
+   -4.00         PAL rotation.blow_heal what=tank_first spell=82326 target=Keinuab cast_ms=1344 land_in_ms=2965 short=766339 heals=317729 hp_pct=60.536712646484375
+   -3.70         PAL order blow 0  issued  
+   -3.57 STAG -129 (stg 0) hp 54
+   -3.57 1287955 -0 (stg 1) hp 54
+   -3.08         PAL order blow 0  issued  
+   -3.08 STAG -110 (stg 0) hp 44
+   -3.00 1238725 -5 (stg 72) hp 44
+   -2.96 melee Territorial  -0 (stg 0) hp 44
+   -2.95 melee Keen-Eyed St -82 (stg 296) hp 37
+   -2.95 melee Keen-Eyed St -81 (stg 306) hp 30
+   -2.95 melee Keen-Eyed St -0 (stg 0) hp 30
+   -2.91     heal 383701 +414 by tank
+   -2.85 melee Thornclaw Ga -0 (stg 0) hp 69
+   -2.85 melee Thornclaw Ga -55 (stg 257) hp 64
+   -2.85 melee Thornclaw Ga -0 (stg 0) hp 64
+   -2.85 melee Thornclaw Ga -0 (stg 0) hp 64
+   -2.85 melee Thornclaw Ga -0 (stg 0) hp 64
+   -2.85 melee Thornclaw Ga -0 (stg 0) hp 64
+   -2.85 melee Thornclaw Ga -86 (stg 287) hp 56
+   -2.81         TANK rotation.cast_unverified spell=100780 why=the core applied nothing measurable (no health change and no aura)
+   -2.76         PAL controller.external_wait target=Drelbilaeab why=heal
+   -2.67 melee Earthwhisper -0 (stg 0) hp 56
+   -2.65     heal 82326 +478 by pal
+   -2.65         PAL rotation.blow_heal what=cast spell=19750 target=Chavleikab cast_ms=0 land_in_ms=1649 short=114462.2265625 heals=170934 hp_pct=47.98379135131836
+   -2.61         TANK rotation.cast_verified spell=119582 target=Keinuab why=
+   -2.57 STAG -82 (stg 0) hp 93
+   -2.07 STAG -46 (stg 0) hp 88
+   -2.01 1238725 -84 (stg 70) hp 81
+   -1.59         TANK rotation.cast_verified spell=205523 target=Spirit of Hunger
+   -1.57 STAG -71 (stg 0) hp 76
+   -1.26         PAL order blow 0  issued  
+   -1.06 STAG -71 (stg 0) hp 71
+   -1.05         PAL order blow 0  issued  
+   -1.01 1238725 -88 (stg 69) hp 63
+   -0.95 melee Territorial  -0 (stg 0) hp 63
+   -0.95 melee Keen-Eyed St -88 (stg 286) hp 55
+   -0.95 melee Keen-Eyed St -86 (stg 292) hp 47
+   -0.95     heal 124507 +21 by tank
+   -0.95 melee Keen-Eyed St -0 (stg 0) hp 50
+   -0.75 melee Thornclaw Ga -0 (stg 0) hp 50
+   -0.75 melee Thornclaw Ga -84 (stg 295) hp 43
+   -0.75 melee Thornclaw Ga -83 (stg 304) hp 35
+   -0.75 melee Thornclaw Ga -0 (stg 0) hp 38
+   -0.75 melee Thornclaw Ga -0 (stg 0) hp 38
+   -0.75 melee Thornclaw Ga -87 (stg 325) hp 30
+   -0.75 melee Thornclaw Ga -84 (stg 328) hp 23
+   -0.75     heal 124507 +21 by tank
+   -0.67 melee Earthwhisper -0 (stg 0) hp 23
+   -0.60     heal 143924 +30 by tank
+   -0.57 STAG -159 (stg 0) hp 12
+   -0.57         PAL order blow 0  issued  
+   -0.57         PAL order blow 0  issued  
+   -0.48         TANK rotation.cast_verified spell=100780 target=Spirit of Hunger
+   -0.17         PAL rotation.blow_heal what=cast spell=85673 target=Drelbilaeab cast_ms=0 land_in_ms=179 short=61659.109375 heals=216707 hp_pct=40.017337799072266
+   -0.07 STAG -123 (stg 0) hp 1
+    0.00 1238725 -8 (stg 79) hp 0
+KEY 3 dead 92.397
+   -5.99 STAG -264 (stg 0) hp 80
+   -5.56     heal 19750 +208 by pal
+   -5.56     heal 216521 +36 by tank
+   -5.50 STAG -89 (stg 0) hp 93
+   -5.31         TANK rotation.cast_verified spell=205523 target=Spirit of Hunger
+   -5.00 1287955 -0 (stg 1) hp 97
+   -4.99 STAG -219 (stg 0) hp 80
+   -4.63         TANK rotation.cast what=not_cast gate=out_of_range spell=100780 target=Spirit of Hunger
+   -4.50 STAG -219 (stg 0) hp 67
+   -4.28         PAL rotation.blow_heal what=cast spell=82326 target=Krargaesarac cast_ms=1341 land_in_ms=2783 short=59485.3984375 heals=280048.25 hp_pct=92.967529296875
+   -4.01 1287955 -0 (stg 1) hp 69
+   -4.00 STAG -197 (stg 0) hp 54
+   -3.87         PAL order blow 0  issued  
+   -3.87         PAL order blow 0  issued  
+   -3.81     heal 383701 +561 by tank
+   -3.76         PAL rotation.cast_verified spell=19750 target=Keinuac
+   -3.51         TANK rotation.cast_verified spell=119582 target=Keinuac why=
+   -3.49 STAG -79 (stg 0) hp 94
+   -3.05 1238725 -54 (stg 70) hp 91
+   -3.04 melee Territorial  -0 (stg 0) hp 91
+   -3.04 melee Keen-Eyed St -107 (stg 287) hp 83
+   -3.04 melee Keen-Eyed St -0 (stg 0) hp 83
+   -3.04 melee Keen-Eyed St -0 (stg 0) hp 83
+   -3.01 1287955 -2 (stg 1) hp 83
+   -3.00 STAG -88 (stg 0) hp 76
+   -2.94 melee Thornclaw Ga -0 (stg 0) hp 86
+   -2.94 melee Thornclaw Ga -107 (stg 299) hp 78
+   -2.94 melee Thornclaw Ga -0 (stg 0) hp 80
+   -2.94 melee Thornclaw Ga -0 (stg 0) hp 80
+   -2.94 melee Thornclaw Ga -103 (stg 299) hp 72
+   -2.94 melee Thornclaw Ga -0 (stg 0) hp 72
+   -2.94 melee Thornclaw Ga -101 (stg 310) hp 65
+   -2.94     heal 124507 +21 by tank
+   -2.94     heal 124507 +22 by tank
+   -2.94     heal 85673 +416 by pal
+   -2.69         TANK rotation.cast_verified spell=100780 target=Territorial Matriarch
+   -2.63         PAL rotation.cast_verified spell=85673 target=Keinuac
+   -2.50 STAG -129 (stg 0) hp 89
+   -2.35     heal 143924 +38 by tank
+   -2.22         PAL order blow 0  issued  
+   -2.04 1238725 -97 (stg 70) hp 86
+   -2.00 1287955 -2 (stg 1) hp 86
+   -2.00 STAG -127 (stg 0) hp 76
+   -1.78 melee Earthwhisper -0 (stg 0) hp 76
+   -1.72     heal 85673 +305 by pal
+   -1.72         PAL rotation.blow_heal what=tank_first spell=85673 target=Keinuac cast_ms=0 land_in_ms=2711 short=562565 heals=228528 hp_pct=76.34835052490234
+   -1.50 STAG -116 (stg 0) hp 91
+   -1.39         TANK order guard 1241059  refused cooldown 
+   -1.26         TANK rotation.cast_verified spell=205523 target=Territorial Matriarch
+   -1.05 1238725 -84 (stg 70) hp 87
+   -1.03 melee Territorial  -187 (stg 518) hp 72
+   -1.03 melee Keen-Eyed St -105 (stg 321) hp 64
+   -1.03 melee Keen-Eyed St -100 (stg 323) hp 56
+   -1.03 melee Keen-Eyed St -99 (stg 323) hp 55
+   -1.03     heal 124507 +46 by tank
+   -1.03     heal 216521 +32 by tank
+   -1.00 1287955 -2 (stg 1) hp 55
+   -0.99 STAG -183 (stg 0) hp 38
+   -0.95     heal 6262 +274 by tank
+   -0.93 melee Thornclaw Ga -96 (stg 312) hp 54
+   -0.93 melee Thornclaw Ga -96 (stg 315) hp 52
+   -0.93 melee Thornclaw Ga -91 (stg 316) hp 44
+   -0.93 melee Thornclaw Ga -91 (stg 330) hp 36
+   -0.93 melee Thornclaw Ga -89 (stg 331) hp 32
+   -0.93     heal 124507 +44 by tank
+   -0.93     heal 216521 +31 by tank
+   -0.93     heal 124507 +45 by tank
+   -0.93 melee Thornclaw Ga -86 (stg 335) hp 24
+   -0.93 melee Thornclaw Ga -86 (stg 338) hp 20
+   -0.93     heal 124507 +45 by tank
+   -0.76         PAL order blow 0  issued  
+   -0.50 STAG -144 (stg 0) hp 7
+   -0.25         TANK rotation.cast_verified spell=100780 target=Spirit of Hunger
+   -0.07     heal 433722 +21 by 122
+   -0.07     heal 469435 +30 by 122
+   -0.06         TANK rotation.cast_unverified spell=115546 target=Thornclaw Gatherer why=no aura from the cast's triggered spell on the target
+   -0.04 1238725 -44 (stg 79) hp 5
+   -0.01 1287955 -1 (stg 2) hp 5
+    0.00 STAG -54 (stg 0) hp 0
+KEY 6 dead 100.743
+   -5.85     heal 19750 +507 by pal
+   -5.85     heal 216521 +355 by tank
+   -5.78         TANK rotation.cast_verified spell=115181 target=Spirit of Hunger
+   -5.68     heal 383701 +76 by tank
+   -5.55 melee Earthwhisper -119 (stg 298) hp 91
+   -5.55     heal 124507 +22 by tank
+   -5.50 STAG -87 (stg 0) hp 87
+   -5.37         TANK rotation.cast_verified spell=119582 target=Keinuaf why=
+   -5.08     heal 124507 +22 by tank
+   -5.00 STAG -55 (stg 0) hp 89
+   -4.88 melee Thornclaw Ga -0 (stg 0) hp 89
+   -4.88 melee Thornclaw Ga -105 (stg 285) hp 81
+   -4.88 melee Thornclaw Ga -101 (stg 291) hp 73
+   -4.88 melee Thornclaw Ga -0 (stg 0) hp 73
+   -4.88 melee Thornclaw Ga -0 (stg 0) hp 73
+   -4.88 melee Thornclaw Ga -103 (stg 312) hp 65
+   -4.88 melee Thornclaw Ga -0 (stg 0) hp 69
+   -4.88     heal 124507 +46 by tank
+   -4.78 melee Territorial  -0 (stg 0) hp 69
+   -4.78 melee Keen-Eyed St -0 (stg 0) hp 69
+   -4.78 melee Keen-Eyed St -99 (stg 310) hp 62
+   -4.78 melee Keen-Eyed St -0 (stg 0) hp 62
+   -4.77         TANK rotation.cast_verified spell=205523 target=Thornclaw Gatherer
+   -4.64     heal 85673 +216 by pal
+   -4.64     heal 216521 +151 by tank
+   -4.64     heal 85222 +28 by pal
+   -4.50 STAG -132 (stg 0) hp 87
+   -4.04         PAL rotation.cast_verified spell=19750 target=Keinuaf
+   -4.04         PAL rotation.cast_verified spell=85673 target=Keinuaf
+   -4.00 STAG -132 (stg 0) hp 90
+   -3.76         TANK rotation.cast_verified spell=100780 target=Keen-Eyed Striker
+   -3.55 melee Earthwhisper -0 (stg 0) hp 92
+   -3.54         TANK controller.tank_relief answer=run spell=0 attackers=12 loss_pct=147.19772338867188 ahead_pct=-7.625358581542969
+   -3.50 STAG -132 (stg 0) hp 81
+   -3.18     heal 143924 +22 by tank
+   -3.00 STAG -132 (stg 0) hp 77
+   -2.87 melee Thornclaw Ga -0 (stg 0) hp 77
+   -2.87 melee Thornclaw Ga -97 (stg 288) hp 70
+   -2.87 melee Thornclaw Ga -0 (stg 0) hp 70
+   -2.87 melee Thornclaw Ga -93 (stg 288) hp 63
+   -2.87 melee Thornclaw Ga -0 (stg 0) hp 63
+   -2.87 melee Thornclaw Ga -94 (stg 306) hp 55
+   -2.87 melee Thornclaw Ga -0 (stg 0) hp 62
+   -2.87     heal 124507 +48 by tank
+   -2.87     heal 216521 +33 by tank
+   -2.78 melee Territorial  -0 (stg 0) hp 62
+   -2.78 melee Keen-Eyed St -95 (stg 311) hp 54
+   -2.77 melee Keen-Eyed St -0 (stg 0) hp 54
+   -2.77 melee Keen-Eyed St -91 (stg 312) hp 47
+   -2.76         TANK rotation.cast_verified spell=100780 target=Keen-Eyed Striker
+   -2.50 STAG -181 (stg 0) hp 36
+   -2.22     heal 19750 +215 by pal
+   -2.22     heal 216521 +151 by tank
+   -2.01 STAG -181 (stg 0) hp 53
+   -1.98     heal 143924 +27 by tank
+   -1.62         PAL rotation.cast_verified spell=19750 target=Krargaesaraf
+   -1.51 STAG -181 (stg 0) hp 43
+   -1.03     heal 433722 +23 by pal
+   -1.03         PAL rotation.cast_unverified spell=432472 why=no observable effect (no aura, damage or heal effect)
+   -1.00 STAG -139 (stg 0) hp 36
+   -0.87 melee Thornclaw Ga -0 (stg 0) hp 36
+   -0.87 melee Thornclaw Ga -70 (stg 283) hp 30
+   -0.87 melee Thornclaw Ga -0 (stg 0) hp 34
+   -0.87 melee Thornclaw Ga -79 (stg 303) hp 28
+   -0.87 melee Thornclaw Ga -0 (stg 0) hp 28
+   -0.87 melee Thornclaw Ga -77 (stg 304) hp 22
+   -0.87 melee Thornclaw Ga -0 (stg 0) hp 22
+   -0.87     heal 124507 +48 by tank
+   -0.78 melee Territorial  -125 (stg 508) hp 13
+   -0.78 melee Keen-Eyed St -0 (stg 0) hp 16
+   -0.78     heal 124507 +23 by tank
+   -0.72         TANK rotation.cast_verified spell=205523 target=Territorial Matriarch
+   -0.64         TANK order guard 1241059  refused cooldown 
+   -0.50 STAG -203 (stg 0) hp 2
+   -0.42         PAL rotation.cast_unverified spell=19750 why=the core applied nothing measurable (no health change and no aura)
+    0.00 STAG -29 (stg 0) hp 0
+KEY 8 dead 128.007
+   -6.00 STAG -126 (stg 0) hp 82
+   -5.65         TANK rotation.cast_verified spell=121253 target=Spirit of Hunger
+   -5.63 melee Earthwhisper -106 (stg 298) hp 73
+   -5.61     heal 124507 +46 by tank
+   -5.61     heal 124507 +44 by tank
+   -5.61     heal 216521 +31 by tank
+   -5.57 melee Spirit of Hu -0 (stg 0) hp 93
+   -5.48 STAG -160 (stg 0) hp 71
+   -5.31     heal 428486 +34 by 135
+   -5.21     heal 433722 +26 by pal
+   -5.21     heal 433722 +26 by pal
+   -5.11     heal 143924 +20 by 135
+   -4.99 STAG -160 (stg 0) hp 74
+   -4.99     heal 1265145 +25 by tank
+   -4.79         TANK rotation.cast_verified spell=115181 target=Spirit of Hunger
+   -4.71     heal 19750 +118 by pal
+   -4.50 STAG -157 (stg 0) hp 78
+   -4.39 melee Territorial  -149 (stg 482) hp 57
+   -4.19         PAL rotation.cast_verified spell=19750 target=Keinuah
+   -4.11 melee Keen-Eyed St -0 (stg 0) hp 60
+   -4.10 melee Keen-Eyed St -51 (stg 256) hp 53
+   -4.10 melee Keen-Eyed St -0 (stg 0) hp 53
+   -4.10 melee Thornclaw Ga -0 (stg 0) hp 53
+   -4.10 melee Thornclaw Ga -81 (stg 281) hp 42
+   -4.10 melee Thornclaw Ga -77 (stg 283) hp 31
+   -4.10 melee Thornclaw Ga -0 (stg 0) hp 31
+   -4.10 melee Thornclaw Ga -0 (stg 0) hp 31
+   -4.10 melee Thornclaw Ga -0 (stg 316) hp 31
+   -4.10 melee Thornclaw Ga -0 (stg 0) hp 34
+   -4.10     heal 124507 +22 by tank
+   -4.08     heal 124507 +44 by tank
+   -4.02         PAL order blow 0  issued  
+   -4.01     heal 1265145 +25 by tank
+   -3.99 STAG -0 (stg 0) hp 52
+   -3.76         TANK rotation.cast_verified spell=205523 target=Spirit of Hunger
+   -3.49 STAG -0 (stg 0) hp 64
+   -3.46     heal 85222 +31 by pal
+   -3.46     heal 85222 +117 by pal
+   -3.46         PAL rotation.blow_heal what=cast spell=85222 target=Krargaesarah cast_ms=0 land_in_ms=1940 short=182997.4375 heals=31380 hp_pct=93.654541015625
+   -3.20     heal 433722 +26 by pal
+   -3.06     heal 1263408 +72 by tank
+   -3.05         TANK rotation.cast_unverified spell=116705 why=no observable effect (no aura, damage or heal effect)
+   -2.99 STAG -0 (stg 0) hp 100
+   -2.91         PAL rotation.cast_verified spell=19750 target=Keinuah
+   -2.77         TANK rotation.cast_verified spell=100780 target=Spirit of Hunger
+   -2.76         PAL order blow 0  issued  
+   -2.50 STAG -0 (stg 0) hp 100
+   -2.39 melee Territorial  -0 (stg 0) hp 100
+   -2.30     heal 428486 +35 by 135
+   -2.09 melee Thornclaw Ga -0 (stg 0) hp 100
+   -2.09 melee Thornclaw Ga -0 (stg 0) hp 100
+   -2.09 melee Thornclaw Ga -0 (stg 278) hp 100
+   -2.09 melee Thornclaw Ga -0 (stg 280) hp 100
+   -2.09 melee Thornclaw Ga -0 (stg 0) hp 100
+   -2.09 melee Thornclaw Ga -0 (stg 285) hp 100
+   -2.09 melee Thornclaw Ga -0 (stg 289) hp 100
+   -2.00 STAG -110 (stg 0) hp 84
+   -1.91         PAL rotation.cast_verified spell=53563 target=Vouteiglelah
+   -1.84     heal 383701 +110 by tank
+   -1.75         TANK rotation.cast_verified spell=100780 target=Spirit of Hunger
+   -1.53         TANK rotation.cast_verified spell=119582 target=Keinuah why=
+   -1.52     heal 1265595 +29 by pal
+   -1.50 STAG -86 (stg 0) hp 88
+   -1.36 melee Keen-Eyed St -0 (stg 0) hp 88
+   -1.36 melee Keen-Eyed St -0 (stg 0) hp 88
+   -1.36 melee Keen-Eyed St -100 (stg 276) hp 74
+   -1.36     heal 124507 +46 by tank
+   -1.05 melee Earthwhisper -104 (stg 302) hp 66
+   -1.04     heal 85673 +243 by pal
+   -1.04     heal 53652 +28 by pal
+   -1.04     heal 53652 +65 by pal
+   -1.00 STAG -106 (stg 0) hp 85
+   -0.92     heal 124507 +46 by tank
+   -0.73         PAL rotation.cast_verified spell=85673 target=Keinuah
+   -0.49 STAG -106 (stg 0) hp 77
+   -0.37 melee Territorial  -0 (stg 0) hp 79
+   -0.31         TANK rotation.cast_verified spell=100780 target=Spirit of Hunger
+   -0.28 melee Spirit of Hu -147 (stg 469) hp 59
+   -0.09 melee Thornclaw Ga -0 (stg 0) hp 62
+   -0.09 melee Thornclaw Ga -85 (stg 278) hp 50
+   -0.09 melee Thornclaw Ga -89 (stg 291) hp 49
+   -0.09 melee Thornclaw Ga -84 (stg 297) hp 37
+   -0.09     heal 124507 +46 by tank
+   -0.09     heal 216521 +32 by tank
+   -0.09     heal 124507 +22 by tank
+   -0.09 melee Thornclaw Ga -0 (stg 0) hp 42
+   -0.09 melee Thornclaw Ga -83 (stg 304) hp 30
+   -0.09 melee Thornclaw Ga -84 (stg 328) hp 19
+   -0.09     heal 124507 +44 by tank
+    0.00 STAG -176 (stg 0) hp 0
+KEY 10 dead 92.392
+   -5.98         PAL order blow 0  issued  
+   -5.79 STAG -24 (stg 0) hp 96
+   -5.77         PAL order blow 0  issued  
+   -5.76     heal 53652 +22 by 107
+   -5.65         PAL rotation.blow_heal what=cast spell=19750 target=Chavleikaj cast_ms=0 land_in_ms=1416 short=96065.25 heals=106790 hp_pct=80.85023498535156
+   -5.50         PAL order blow 0  issued  
+   -5.48 1287955 -0 (stg 1) hp 98
+   -5.30 STAG -38 (stg 0) hp 95
+   -5.08         TANK rotation.cast_verified spell=115078 target=Earthwhisper Tender
+   -4.87     heal 143924 +91 by 110
+   -4.85 1238725 -0 (stg 59) hp 98
+   -4.79 STAG -34 (stg 0) hp 93
+   -4.67         TANK order guard 1241059  refused cooldown 
+   -4.51 1287955 -0 (stg 1) hp 93
+   -4.41         PAL rotation.blow_heal what=cast spell=19750 target=Drelbilaeaj cast_ms=1171 land_in_ms=569 short=19095.234375 heals=44294 hp_pct=60.92954635620117
+   -4.29 STAG -30 (stg 0) hp 92
+   -4.25     heal 428486 +63 by 110
+   -4.06         TANK rotation.cast_verified spell=205523 target=Territorial Matriarch
+   -3.85 1238725 -59 (stg 66) hp 85
+   -3.85         PAL order blow 0  issued  
+   -3.79 STAG -32 (stg 0) hp 81
+   -3.67     heal 143924 +81 by 110
+   -3.62     heal 441590 +64 by pal
+   -3.51 1287955 -0 (stg 1) hp 91
+   -3.29 STAG -28 (stg 0) hp 87
+   -3.28     heal 441590 +31 by pal
+   -3.26     heal 428486 +21 by 110
+   -3.13     heal 82326 +155 by 107
+   -3.04         TANK rotation.cast_verified spell=100780 target=Territorial Matriarch
+   -3.03         PAL rotation.blow_heal what=cast spell=85673 target=Chavleikaj cast_ms=0 land_in_ms=1179 short=62979.1328125 heals=288291 hp_pct=45.82530212402344
+   -2.85 1238725 -91 (stg 69) hp 85
+   -2.80 STAG -32 (stg 0) hp 80
+   -2.51 1287955 -2 (stg 1) hp 82
+   -2.47     heal 143924 +39 by 110
+   -2.29 STAG -31 (stg 0) hp 78
+   -2.00 melee Territorial  -0 (stg 0) hp 80
+   -2.00 melee Keen-Eyed St -94 (stg 276) hp 66
+   -2.00 melee Keen-Eyed St -0 (stg 0) hp 66
+   -2.00 melee Keen-Eyed St -90 (stg 287) hp 54
+   -2.00 melee Thornclaw Ga -0 (stg 0) hp 59
+   -2.00 melee Thornclaw Ga -0 (stg 0) hp 59
+   -2.00 melee Thornclaw Ga -88 (stg 295) hp 47
+   -2.00     heal 124507 +22 by tank
+   -2.00 melee Thornclaw Ga -0 (stg 0) hp 47
+   -2.00 melee Thornclaw Ga -85 (stg 305) hp 35
+   -2.00     heal 124507 +23 by tank
+   -2.00 melee Thornclaw Ga -0 (stg 0) hp 38
+   -1.99         PAL order blow 0  issued  
+   -1.92     heal 6262 +177 by tank
+   -1.91     heal 53652 +50 by 107
+   -1.90 melee Thornclaw Ga -0 (stg 0) hp 63
+   -1.86 1238725 -0 (stg 74) hp 63
+   -1.79 STAG -0 (stg 0) hp 64
+   -1.52 1287955 -0 (stg 1) hp 64
+   -1.29 STAG -0 (stg 0) hp 65
+   -1.28     heal 124507 +48 by tank
+   -1.27     heal 143924 +70 by 110
+   -1.26     heal 428486 +48 by 110
+   -0.85 1238725 -0 (stg 69) hp 71
+   -0.79 STAG -13 (stg 0) hp 70
+   -0.51 1287955 -0 (stg 1) hp 70
+   -0.30 STAG -68 (stg 0) hp 59
+   -0.14     heal 185311 +38 by 110
+   -0.07     heal 143924 +37 by 110
+   -0.01         TANK rotation.cast_verified spell=121253 target=Keen-Eyed Striker
+   -0.00 melee Territorial  -141 (stg 472) hp 32
+   -0.00 melee Keen-Eyed St -0 (stg 0) hp 41
+   -0.00 melee Keen-Eyed St -83 (stg 308) hp 25
+   -0.00     heal 124507 +47 by tank
+    0.00 melee Keen-Eyed St -80 (stg 315) hp 14
+    0.00 melee Thornclaw Ga -0 (stg 0) hp 14
+    0.00 melee Thornclaw Ga -70 (stg 317) hp 0
+    0.00     heal 124507 +23 by tank

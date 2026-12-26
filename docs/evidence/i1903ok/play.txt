@@ -1,0 +1,67 @@
+14:36:20 restarting the server with Bot.Dungeon.GatherLearn = 0, Bot.Perf.Enable = 1, Bot.AutoLogin.Min = 0, Bot.AutoLogin.Max = 1
+14:36:38 rev ok: i1903ok runs ce5951818a93 (its tree HEAD)
+14:36:39 host load 4.7, longest world tick not measured yet
+14:36:39 staging 18 parties (up to 1200 s)
+14:36:57 waiting for the parties to prepare (0 of 18)
+14:38:17 all 18 parties are prepared
+mplus-run: a staged bot is not the logged player, see /home/accoleon/wowmidnight-runtime/evidence/i1903ok/wave/verify.txt; --no-verify plays on:
+k-Demonology 1): as staged
+Krargaesarah (Rogue-Subtlety 1): as staged
+Keinuai (Monk-Brewmaster 1): as staged
+Drelbilaeai (Paladin-Holy 1): as staged
+Vouteiglelai (Mage-Arcane 1): as staged
+Chavleikai (Warlock-Demonology 1): as staged
+Krargaesarai (Rogue-Subtlety 1): as staged
+Keinuaj (Monk-Brewmaster 1): as staged
+Drelbilaeaj (Paladin-Holy 1): as staged
+Vouteiglelaj (Mage-Arcane 1): as staged
+Chavleikaj (Warlock-Demonology 1): as staged
+Krargaesaraj (Rogue-Subtlety 1): as staged
+Dekeivliak (Druid-Guardian 1): as staged
+Naevlonak (Priest-Holy 1): as staged
+Zelgeikak (Warrior-Arms 1): as staged
+Flarideisak (Mage-Arcane 1): as staged
+Drabithak (Rogue-Subtlety 1): as staged
+Dekeivlial (Druid-Guardian 1): as staged
+Naevlonal (Priest-Holy 1): as staged
+Zelgeikal (Warrior-Arms 1): as staged
+Flarideisal (Mage-Arcane 1): as staged
+Drabithal (Rogue-Subtlety 1): as staged
+Thianumam (Druid-Guardian 1): as staged
+Vloshormam (Shaman-Restoration 1): as staged
+Shaebraetham (Warrior-Arms 1): as staged
+Lelflelfloam (Mage-Arcane 1): as staged
+Zorshosortam (Rogue-Subtlety 1): as staged
+Thianuman (Druid-Guardian 1): as staged
+Vloshorman (Shaman-Restoration 1): as staged
+Shaebraethan (Warrior-Arms 1): as staged
+Lelflelfloan (Mage-Arcane 1): as staged
+Zorshosortan (Rogue-Subtlety 1): as staged
+Drivesao (Druid-Guardian 1): 1 differences
+  item 242275: 1 of 2 in the bags and nothing of it on the bot
+Treidothao (Paladin-Holy 1): 1 differences
+  item 242747: 1 of 2 in the bags and nothing of it on the bot
+Neldrineimao (Warrior-Arms 1): 1 differences
+  item 242275: 1 of 2 in the bags and nothing of it on the bot
+Moumeao (Shaman-Enhancement 1): as staged
+Gardarmao (Rogue-Subtlety 1): as staged
+Drivesap (Druid-Guardian 1): as staged
+Treidothap (Paladin-Holy 1): as staged
+Neldrineimap (Warrior-Arms 1): as staged
+Moumeap (Shaman-Enhancement 1): as staged
+Gardarmap (Rogue-Subtlety 1): as staged
+Flidreithaq (Paladin-Protection 1): as staged
+Maefeithaq (Shaman-Restoration 1): as staged
+Diatoraq (Priest-Shadow 1): as staged
+Koukianaq (Warlock-Demonology 1): as staged
+Mekrashiasaq (Hunter-Survival 1): as staged
+Flidreithar (Paladin-Protection 1): as staged
+Maefeithar (Shaman-Restoration 1): as staged
+Diatorar (Priest-Shadow 1): as staged
+Koukianar (Warlock-Demonology 1): as staged
+Mekrashiasar (Hunter-Survival 1): as staged
+not answered: armor (.bots stats does not print it): every bot
+not answered: the keystone's level (the key's own events have it): Drelbilaeaa, Drelbilaeab, Drelbilaeac, Drelbilaead, Drelbilaeae, Drelbilaeaf, Drelbilaeag, Drelbilaeah, Drelbilaeai, Drelbilaeaj, Naevlonak, Naevlonal, Vloshormam, Vloshorman, Treidothao, Treidothap, Maefeithaq, Maefeithar
+not answered: crit, haste, mastery, versatility (no set of buffs meets the logged sheet): Drelbilaeaa, Drelbilaeab, Drelbilaeac, Drelbilaead, Drelbilaeae, Drelbilaeaf, Drelbilaeag, Drelbilaeah, Drelbilaeai, Drelbilaeaj, Drivesao, Neldrineimao, Drivesap, Neldrineimap, Mekrashiasaq, Mekrashiasar
+87 of 90 bots as staged
+exit 2

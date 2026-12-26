@@ -114,13 +114,13 @@ constexpr float BarrierFront = 3.5f;
 constexpr float BarrierHalfArc = 1.0471976f;
 constexpr float BarrierRange = 20.0f;
 
-// The height Zul'jarra lands at behind the tank, who stands on the arena's floor at \a tankZ: the ground found there, unless
+// The height Zul'jarra lands at behind the tank, on the arena's floor whose height at Nalorakk is \a floorZ: the ground found there, unless
 // it is another surface above or below that floor.
 constexpr float BarrierLandingStep = 3.0f;
 
-constexpr float BarrierLandingZ(float tankZ, float groundZ)
+constexpr float BarrierLandingZ(float floorZ, float groundZ)
 {
-    return groundZ - tankZ > BarrierLandingStep || tankZ - groundZ > BarrierLandingStep ? tankZ : groundZ;
+    return groundZ - floorZ > BarrierLandingStep || floorZ - groundZ > BarrierLandingStep ? floorZ : groundZ;
 }
 
 // Her longest leap (the arena's width at 20 yd a second) ends within this of being sent.

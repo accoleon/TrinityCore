@@ -42,9 +42,8 @@ INSERT INTO `bot_gather_incoming` (`entry`, `key_level`, `source`, `tank_dps`, `
 (250478, 24, 'wcl:Rq8vjW6TXLaMwYPA#1', 104463, 480000, 0.35, 808000, 0, 10, 0.17, 422000, 33),
 (272074, 24, 'wcl:Rq8vjW6TXLaMwYPA#1', 151262, 494027, 1, 0, 0, 0, 0.17, -1, 26);
 
--- other_dps of the creatures of the first two gathers of Den of Nalorakk, the median of seven logged +20 runs over their first 260 seconds:
--- what the members beside the tank take from one, absorbed included, over the seconds it lives. The other columns are the +24 rows' at the
--- level multiplier's ratio (1.1^-4).
+-- other_dps of the creatures of the first two gathers of Den of Nalorakk: what the members beside the tank take from one, absorbed included,
+-- over the seconds it lives. The other columns are the rows of the higher key level at the level multiplier's ratio (1.1 a level).
 DELETE FROM `bot_gather_incoming` WHERE `key_level`=20 AND `source`='wcl:+20' AND `entry` IN (241813, 241814, 241816, 245855);
 INSERT INTO `bot_gather_incoming` (`entry`, `key_level`, `source`, `tank_dps`, `other_dps`, `other_scatter`, `other_spike`, `spike_from_s`, `spike_fights`, `spike_stack`, `other_drop`, `weight_s`) VALUES
 (241813, 20, 'wcl:+20', 60081, 14996, 1, 285500, 0, 10, 0.17, 333311, 60),

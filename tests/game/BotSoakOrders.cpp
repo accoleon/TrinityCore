@@ -1364,6 +1364,34 @@ TEST_CASE("Soak planner: nobody soaks a circle outside the one the whole party s
         REQUIRE(onSingle(f) == 1);
         REQUIRE(OpenOrders(f.Lane).size() == 5);
     }
+    SECTION("a member with an immunity takes the circle further outside than any other goes")
+    {
+        Fixture f;
+        eye.Standing = true;
+        eye.RemainingMs = 8000;
+        single.X = 26.0f;
+        single.RemainingMs = 2500;
+        snapshot.Casts = { eye, single };
+        BotSoakPlan::Member& healer = snapshot.Members[1];
+        healer.Healer = true;
+        healer.X = 9.0f;
+        healer.SideShell = 642;
+        healer.SideShellMs = 8000;
+        float const outsideYd = BotSoakPlan::SideStandOf(snapshot.Casts[1], snapshot, f.Config)->OutsideYd;
+        REQUIRE_FALSE(BotSoakPlan::KeptOut(snapshot.Casts[1], snapshot, f.Config));
+        Plan(f, snapshot);
+        std::vector<BotSoakPlan::Order const*> const open = OpenOrders(f.Lane);
+        auto const side = std::find_if(open.begin(), open.end(), [](BotSoakPlan::Order const* order) { return order->Soak.Side; });
+        REQUIRE(side != open.end());
+        REQUIRE((*side)->Bot == healer.Guid);
+        REQUIRE((*side)->Soak.Shell == 642);
+        REQUIRE((*side)->Soak.OutsideYd == outsideYd);
+        // One that ends on the way there carries nobody.
+        healer.SideShellMs = 1200;
+        Fixture g;
+        Plan(g, snapshot);
+        REQUIRE(onSingle(g) == 0);
+    }
     SECTION("a stand further outside than any member goes, or members too weak for it, leave the circle")
     {
         Fixture f;

@@ -91,6 +91,11 @@ namespace BotTankRelief
         return !defers || nowPct <= GRAVE_NOW_PCT || (nowPct <= GRAVE_AHEAD_NOW_PCT && aheadPct < GRAVE_AHEAD_PCT);
     }
 
+    /// Whether the relief takes the stun \a spell. A pack that comes out of a stun swings all at once. Logged Brewmasters and Warlocks stop casts with
+    /// Leg Sweep and Shadowfury and answer their tank's low health with neither.
+    constexpr uint32 SPELL_LEG_SWEEP = 119381, SPELL_SHADOWFURY = 30283;
+    constexpr bool TakesStun(uint32 spell) { return spell != SPELL_LEG_SWEEP && spell != SPELL_SHADOWFURY; }
+
     /// Whether an area stun that takes \a covers of \a attackers relieves the tank.
     constexpr bool StunRelieves(uint32 covers, uint32 attackers) { return covers > 0 && float(covers) >= STUN_SHARE * float(attackers); }
 
@@ -116,7 +121,14 @@ namespace BotTankRelief
     /// Whether a spell is held back while the relief is due. Only what a plan keeps (\a kept: an own defensive, an external or group cooldown, a
     /// spell the guard plan names) waits its turn: for the longest defensive's moment (\a wallWaits), or while another answer of the member it
     /// covers stands or is ready (\a covered). An attack or a heal is never held: a tank that stops striking loses its mitigation and its pack.
-    constexpr bool Holds(bool kept, bool wallWaits, bool covered) { return kept && (wallWaits || covered); }
+    /// At the last moment (\a last: it dies within seconds at `LAST_PCT` or less) nothing is held.
+    constexpr float LAST_PCT = 35.0f;
+    constexpr bool Holds(bool kept, bool wallWaits, bool covered, bool last = false) { return kept && !last && (wallWaits || covered); }
+
+    /// Whether a tank's own defensive is its mitigation, which no plan keeps back: a shield its rotation answers hits with (\a answersHits) whatever its
+    /// recovery, and a defensive (\a wall) that is back within `SHORT_DEFENSIVE_MS`.
+    constexpr uint32 SHORT_DEFENSIVE_MS = 60000;
+    constexpr bool Mitigates(bool wall, bool answersHits, uint32 recoveryMs) { return answersHits || (wall && recoveryMs && recoveryMs <= SHORT_DEFENSIVE_MS); }
 
     /// How often a run that something else stopped is taken up again.
     constexpr uint32 RUN_RELAUNCHES = 3;

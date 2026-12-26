@@ -138,8 +138,8 @@ namespace BotEncounter
     }
 
     /// The same for a tank at (\a tankX, \a tankY) on a floor with \a reaches: the bearing past the place nearest the boss's way whose spot
-    /// and the tank's way to it keep off every reach, up to 45 degrees aside. The spot on the boss's way when there is none.
-    inline std::pair<float, float> CoverPullSpotClear(float placeX, float placeY, float bossX, float bossY, float pullYd, float tankX, float tankY,
+    /// and the tank's way to it keep off every reach, up to 45 degrees aside. None when the boss cannot be led there past the reaches.
+    inline std::optional<std::pair<float, float>> CoverPullSpotClear(float placeX, float placeY, float bossX, float bossY, float pullYd, float tankX, float tankY,
         std::vector<CoverReach> const& reaches)
     {
         constexpr float MarginYd = 1.0f;
@@ -154,9 +154,9 @@ namespace BotEncounter
                 float const y = placeY + std::sin(bearing) * pullYd;
                 if (LaneClearYd(x, y, 0.0f, 0.0f, reaches) >= MarginYd
                     && LaneClearYd(tankX, tankY, std::atan2(y - tankY, x - tankX), std::hypot(x - tankX, y - tankY), reaches) >= 0.0f)
-                    return { x, y };
+                    return std::pair{ x, y };
             }
-        return CoverPullSpot(placeX, placeY, bossX, bossY, pullYd);
+        return std::nullopt;
     }
 
     /// One walk of a boss to its place, for `CoverLeadSec`.
@@ -170,6 +170,10 @@ namespace BotEncounter
         float BossSpeed = 7.0f;
         float BossWaitSec = 0.0f;   // the rest of the boss's cast: it walks no sooner
     };
+
+    /// Whether a spot at height \a z is on the floor of the cover, whose ground lies at \a floorZ: the cover itself may hang above it.
+    constexpr float CoverFloorStepYd = 3.0f;
+    inline bool OnCoverFloor(float z, float floorZ) { return std::fabs(z - floorZ) <= CoverFloorStepYd; }
 
     /// Until the boss is at its place and the tank where it holds it.
     inline float CoverLeadSec(CoverLead const& lead)

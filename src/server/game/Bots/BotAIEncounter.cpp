@@ -1489,6 +1489,8 @@ Optional<bool> BotAI::ExecuteSoakOrder()
         bool Side = false;
         float SideX = 0.0f;
         float SideY = 0.0f;
+        uint32 Shell = 0;
+        float OutsideYd = 0.0f;
     };
     Optional<Mine> mine;
     {
@@ -1500,7 +1502,8 @@ Optional<bool> BotAI::ExecuteSoakOrder()
             return {};
         if (BotOrder::Order const* const order = lane.OpenOrderOf(me->GetGUID()))
             mine = Mine{ order->Id, order->State, order->Soak.Caster, order->Target, order->Spell, order->Soak.LandMs,
-                order->Soak.Radius, order->Soak.Rank, order->Soak.Planned, order->Soak.Marked, order->Soak.Side, order->Soak.X, order->Soak.Y };
+                order->Soak.Radius, order->Soak.Rank, order->Soak.Planned, order->Soak.Marked, order->Soak.Side, order->Soak.X, order->Soak.Y,
+                order->Soak.Shell, order->Soak.OutsideYd };
     }
     if (!mine)
         return false;
@@ -1576,6 +1579,18 @@ Optional<bool> BotAI::ExecuteSoakOrder()
     // so it goes straight there and stays until the circle ends.
     if (mine->Side)
     {
+        // The immunity goes up as it steps over the edge of the whole party's circle.
+        constexpr float ShellAheadYd = 2.0f;
+        if (mine->Shell && !me->HasAura(mine->Shell) && me->GetExactDist2d(mine->SideX, mine->SideY) <= mine->OutsideYd + ShellAheadYd
+            && (!_soakShellMs || getMSTimeDiff(_soakShellMs, now) >= 500))
+        {
+            _soakShellMs = now ? now : 1;
+            // Its own cast under way would refuse it.
+            me->InterruptNonMeleeSpells(false);
+            SpellCastResult const result = me->CastSpell(me, mine->Shell, CastSpellExtraArgs());
+            BotEvent("Combat", "encounter", "soak_shell").Bot(me).UInt("spell", mine->Shell).UInt("soak", mine->Spell).Real("outside_yd", mine->OutsideYd)
+                .Str("result", result == SPELL_CAST_OK ? "ok" : "refused").UInt("cast_result", uint32(result)).UInt("order_id", mine->Id).Emit();
+        }
         if (me->GetExactDist2d(mine->SideX, mine->SideY) <= 0.5f)
         {
             if (me->isMoving())

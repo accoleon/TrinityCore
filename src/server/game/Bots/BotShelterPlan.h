@@ -103,10 +103,11 @@ namespace BotShelterPlan
 
     /// The puller fetches another pack beside the creature whose death ends the hazard only once that one dies (\a deathSec at the party's
     /// rate, below 0: not known) at the rate of those it leaves with it before the puller has walked to the pack (\a walkSec): from then
-    /// on the members go to the pack's stand, and the hazard goes on while that creature lives.
-    constexpr bool FetchesBesideEnder(double deathSec, double walkSec)
+    /// on the members go to the pack's stand, and the hazard goes on while that creature lives. A boss (\a boss) is never begun beside it: its
+    /// fight holds the party until its end, away from a creature that stays where it stands.
+    constexpr bool FetchesBesideEnder(double deathSec, double walkSec, bool boss = false)
     {
-        return deathSec >= 0.0 && deathSec <= walkSec * RATE_LEFT_SHARE;
+        return !boss && deathSec >= 0.0 && deathSec <= walkSec * RATE_LEFT_SHARE;
     }
 
     /// The fight against the creature whose death ends the hazard is held in that creature's own shelter: the tank stands this share of its

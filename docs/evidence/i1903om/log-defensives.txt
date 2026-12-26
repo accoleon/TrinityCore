@@ -1,0 +1,61 @@
+tanks, own
+  Ardent Defender hp n 24: p10 41 p25 53 p50 75 p75 88 p90 99 | lost in 2 s % n 26: p10 0 p25 0 p50 22 p75 36 p90 41 | over 60% hp 17/24, of these losing <40% in 2 s 15
+  Barkskin hp n 276: p10 55 p25 69 p50 83 p75 97 p90 100 | lost in 2 s % n 328: p10 0 p25 0 p50 12 p75 30 p90 46 | over 60% hp 236/276, of these losing <40% in 2 s 211
+  Celestial Infusion hp n 178: p10 52 p25 68 p50 85 p75 97 p90 100 | lost in 2 s % n 180: p10 1 p25 14 p50 34 p75 53 p90 78 | over 60% hp 149/178, of these losing <40% in 2 s 96
+  Concentrated Silvermoon Health Potion hp n 28: p10 18 p25 28 p50 51 p75 65 p90 78 | lost in 2 s % n 28: p10 13 p25 32 p50 45 p75 53 p90 95 | over 60% hp 9/28, of these losing <40% in 2 s 7
+  Divine Shield hp n 6: p10 22 p25 37 p50 52 p75 56 p90 100 | lost in 2 s % n 6: p10 0 p25 12 p50 39 p75 54 p90 121 | over 60% hp 1/6, of these losing <40% in 2 s 1
+  Expel Harm hp n 17: p10 19 p25 34 p50 55 p75 69 p90 90 | lost in 2 s % n 18: p10 0 p25 17 p50 31 p75 46 p90 74 | over 60% hp 7/17, of these losing <40% in 2 s 6
+  Fiery Brand hp n 34: p10 52 p25 74 p50 88 p75 100 p90 100 | lost in 2 s % n 34: p10 0 p25 7 p50 21 p75 40 p90 53 | over 60% hp 28/34, of these losing <40% in 2 s 23
+  Fortifying Brew hp n 21: p10 47 p25 56 p50 78 p75 93 p90 100 | lost in 2 s % n 22: p10 8 p25 46 p50 74 p75 90 p90 116 | over 60% hp 15/21, of these losing <40% in 2 s 4
+  Frenzied Regeneration hp n 803: p10 53 p25 65 p50 80 p75 97 p90 100 | lost in 2 s % n 836: p10 0 p25 3 p50 16 p75 29 p90 42 | over 60% hp 660/803, of these losing <40% in 2 s 609
+  Guardian of Ancient Kings hp n 13: p10 37 p25 47 p50 61 p75 67 p90 82 | lost in 2 s % n 13: p10 15 p25 32 p50 37 p75 53 p90 82 | over 60% hp 7/13, of these losing <40% in 2 s 4
+  Icebound Fortitude hp n 12: p10 25 p25 70 p50 84 p75 100 p90 100 | lost in 2 s % n 12: p10 0 p25 0 p50 19 p75 61 p90 86 | over 60% hp 10/12, of these losing <40% in 2 s 8
+  Lay on Hands hp n 2: p10 64 p25 64 p50 67 p75 67 p90 67 | lost in 2 s % n 2: p10 43 p25 43 p50 72 p75 72 p90 72 | over 60% hp 2/2, of these losing <40% in 2 s 0
+  Metamorphosis hp n 40: p10 49 p25 80 p50 96 p75 100 p90 100 | lost in 2 s % n 41: p10 0 p25 10 p50 17 p75 28 p90 52 | over 60% hp 34/40, of these losing <40% in 2 s 32
+  Survival Instincts hp n 64: p10 39 p25 56 p50 75 p75 97 p90 100 | lost in 2 s % n 70: p10 0 p25 1 p50 25 p75 46 p90 57 | over 60% hp 44/64, of these losing <40% in 2 s 37
+  Vampiric Blood hp n 78: p10 48 p25 66 p50 85 p75 100 p90 100 | lost in 2 s % n 85: p10 0 p25 0 p50 18 p75 32 p90 49 | over 60% hp 63/78, of these losing <40% in 2 s 56
+externals
+  ('Blessing of Protection', 'Paladin-Holy', 'other') hp n 4: p10 32 p25 50 p50 83 p75 87 p90 87 | lost in 2 s % n 5: p10 0 p25 13 p50 17 p75 38 p90 38 | over 60% hp 2/4, of these losing <40% in 2 s 2
+  ('Blessing of Protection', 'Paladin-Holy', 'self') hp n 2: p10 59 p25 59 p50 89 p75 89 p90 89 | lost in 2 s % n 2: p10 19 p25 19 p50 66 p75 66 p90 66 | over 60% hp 1/2, of these losing <40% in 2 s 1
+  ('Blessing of Protection', 'Paladin-Holy', 'tank') hp n 0 | lost in 2 s % n 1: p10 0 p25 0 p50 0 p75 0 p90 0 | over 60% hp 0/0, of these losing <40% in 2 s 0
+  ('Blessing of Protection', 'Paladin-Protection', 'other') hp n 1: p10 63 p25 63 p50 63 p75 63 p90 63 | lost in 2 s % n 1: p10 25 p25 25 p50 25 p75 25 p90 25 | over 60% hp 1/1, of these losing <40% in 2 s 1
+  ('Blessing of Protection', 'Paladin-Retribution', 'self') hp n 5: p10 31 p25 69 p50 77 p75 100 p90 100 | lost in 2 s % n 6: p10 0 p25 0 p50 19 p75 31 p90 39 | over 60% hp 4/5, of these losing <40% in 2 s 4
+  ('Blessing of Sacrifice', 'Paladin-Holy', 'other') hp n 12: p10 35 p25 70 p50 86 p75 100 p90 100 | lost in 2 s % n 14: p10 0 p25 0 p50 15 p75 30 p90 49 | over 60% hp 9/12, of these losing <40% in 2 s 9
+  ('Blessing of Sacrifice', 'Paladin-Holy', 'tank') hp n 5: p10 70 p25 96 p50 99 p75 100 p90 100 | lost in 2 s % n 5: p10 0 p25 1 p50 3 p75 9 p90 92 | over 60% hp 5/5, of these losing <40% in 2 s 4
+  ('Blessing of Sacrifice', 'Paladin-Protection', 'other') hp n 5: p10 43 p25 63 p50 100 p75 100 p90 100 | lost in 2 s % n 5: p10 0 p25 0 p50 4 p75 11 p90 36 | over 60% hp 4/5, of these losing <40% in 2 s 4
+  ('Blessing of Sacrifice', 'Paladin-Retribution', 'other') hp n 3: p10 34 p25 34 p50 65 p75 100 p90 100 | lost in 2 s % n 3: p10 0 p25 0 p50 0 p75 2 p90 2 | over 60% hp 2/3, of these losing <40% in 2 s 2
+  ('Blessing of Spellwarding', 'Paladin-Protection', 'other') hp n 1: p10 100 p25 100 p50 100 p75 100 p90 100 | lost in 2 s % n 1: p10 0 p25 0 p50 0 p75 0 p90 0 | over 60% hp 1/1, of these losing <40% in 2 s 1
+  ('Blessing of Spellwarding', 'Paladin-Protection', 'tank') hp n 2: p10 51 p25 51 p50 60 p75 60 p90 60 | lost in 2 s % n 2: p10 51 p25 51 p50 68 p75 68 p90 68 | over 60% hp 1/2, of these losing <40% in 2 s 0
+  ('Guardian Spirit', 'Priest-Holy', 'other') hp n 1: p10 49 p25 49 p50 49 p75 49 p90 49 | lost in 2 s % n 1: p10 33 p25 33 p50 33 p75 33 p90 33 | over 60% hp 0/1, of these losing <40% in 2 s 0
+  ('Guardian Spirit', 'Priest-Holy', 'self') hp n 1: p10 100 p25 100 p50 100 p75 100 p90 100 | lost in 2 s % n 1: p10 0 p25 0 p50 0 p75 0 p90 0 | over 60% hp 1/1, of these losing <40% in 2 s 1
+  ('Guardian Spirit', 'Priest-Holy', 'tank') hp n 1: p10 92 p25 92 p50 92 p75 92 p90 92 | lost in 2 s % n 1: p10 28 p25 28 p50 28 p75 28 p90 28 | over 60% hp 1/1, of these losing <40% in 2 s 1
+  ('Lay on Hands', 'Paladin-Holy', 'other') hp n 9: p10 4 p25 20 p50 36 p75 43 p90 72 | lost in 2 s % n 9: p10 6 p25 29 p50 47 p75 84 p90 122 | over 60% hp 1/9, of these losing <40% in 2 s 0
+  ('Lay on Hands', 'Paladin-Holy', 'self') hp n 4: p10 17 p25 19 p50 35 p75 47 p90 47 | lost in 2 s % n 4: p10 13 p25 48 p50 58 p75 70 p90 70 | over 60% hp 0/4, of these losing <40% in 2 s 0
+  ('Lay on Hands', 'Paladin-Holy', 'tank') hp n 3: p10 11 p25 11 p50 19 p75 57 p90 57 | lost in 2 s % n 3: p10 26 p25 26 p50 33 p75 73 p90 73 | over 60% hp 0/3, of these losing <40% in 2 s 0
+  ('Lay on Hands', 'Paladin-Protection', 'tank') hp n 2: p10 64 p25 64 p50 67 p75 67 p90 67 | lost in 2 s % n 2: p10 43 p25 43 p50 72 p75 72 p90 72 | over 60% hp 2/2, of these losing <40% in 2 s 0
+  ('Lay on Hands', 'Paladin-Retribution', 'other') hp n 2: p10 22 p25 22 p50 29 p75 29 p90 29 | lost in 2 s % n 2: p10 0 p25 0 p50 33 p75 33 p90 33 | over 60% hp 0/2, of these losing <40% in 2 s 0
+  ('Lay on Hands', 'Paladin-Retribution', 'self') hp n 1: p10 76 p25 76 p50 76 p75 76 p90 76 | lost in 2 s % n 1: p10 56 p25 56 p50 56 p75 56 p90 56 | over 60% hp 1/1, of these losing <40% in 2 s 0
+  ('Lay on Hands', 'Paladin-Retribution', 'tank') hp n 1: p10 38 p25 38 p50 38 p75 38 p90 38 | lost in 2 s % n 1: p10 34 p25 34 p50 34 p75 34 p90 34 | over 60% hp 0/1, of these losing <40% in 2 s 0
+('Lay on Hands', 'Paladin-Holy', 'other') [(22537757, 84.2, 43, 29), (22537757, 1046.7, 43, 6), (24460440, 721.1, 35, 47), (24460440, 1427.2, 36, 29), (24953478, 1289.9, 43, 70), (26968381, 61.7, 4, 122), (26968381, 1283.2, 20, 36), (26968381, 1481.9, 13, 87), (27681167, 1324.6, 72, 84)]
+('Lay on Hands', 'Paladin-Holy', 'self') [(22980036, 273.4, 35, 48), (24460440, 80.0, 47, 58), (24953478, 892.6, 19, 13), (26968381, 477.2, 17, 70)]
+('Lay on Hands', 'Paladin-Holy', 'tank') [(22537757, 1276.5, 19, 26), (22980036, 528.6, 11, 73), (27681167, 440.2, 57, 33)]
+('Lay on Hands', 'Paladin-Protection', 'tank') [(26135323, 623.3, 67, 72), (27677950, 215.9, 64, 43)]
+('Lay on Hands', 'Paladin-Retribution', 'other') [(24884139, 37.3, 22, 33), (27648502, 1338.6, 29, 0)]
+('Lay on Hands', 'Paladin-Retribution', 'self') [(27217303, 1315.5, 76, 56)]
+('Lay on Hands', 'Paladin-Retribution', 'tank') [(27648502, 754.4, 38, 34)]
+  LoH heal 22537757 84.2 Rogue-Subtlety amount 491724 overheal 388696 hp 43
+  LoH heal 22537757 1046.7 Rogue-Subtlety amount 475004 overheal 405416 hp 43
+  LoH heal 22537757 1276.5 Druid-Guardian amount 880420 overheal 0 hp 19
+  LoH heal 24460440 80.0 Paladin-Holy amount 422353 overheal 474427 hp 47
+  LoH heal 24460440 721.1 Rogue-Subtlety amount 584740 overheal 312040 hp 35
+  LoH heal 24460440 1427.2 Rogue-Subtlety amount 574195 overheal 322585 hp 36
+  LoH heal 24953478 892.6 Paladin-Holy amount 680491 overheal 223249 hp 19
+  LoH heal 24953478 1289.9 Rogue-Subtlety amount 489675 overheal 414065 hp 43
+  LoH heal 26968381 61.7 Rogue-Subtlety amount 870374 overheal 93666 hp 4
+  LoH heal 26968381 477.2 Paladin-Holy amount 343995 overheal 620045 hp 17
+  LoH heal 26968381 1283.2 Shaman-Elemental amount 836071 overheal 127969 hp 20
+  LoH heal 26968381 1481.9 Rogue-Subtlety amount 701990 overheal 262050 hp 13
+  LoH heal 27217303 1315.5 Paladin-Retribution amount 259196 overheal 843708 hp 76
+  LoH heal 27648502 754.4 DemonHunter-Vengeance amount 1056154 overheal 0 hp 38
+  LoH heal 27648502 1338.6 Rogue-Subtlety amount 621314 overheal 434840 hp 29
+  LoH heal 27677950 215.9 Paladin-Protection amount 474032 overheal 852322 hp 64
