@@ -565,7 +565,7 @@ char const* BotAI::RefusedLanding(float landX, float landY, float landZ, Unit co
             Position stand;
             if (!BotPullChainOrders::StackAnchor(me, stand))
                 stand = held->GetPosition();
-            landing.VictimComes = BotPullChainRules::ChargeWaits(chased->isMoving(), true, stand.GetExactDist2d(landX, landY));
+            landing.VictimComes = BotPullChainRules::ChargeWaits(chased->isMoving(), true, stand.GetExactDist2d(landX, landY), stand.GetExactDist2d(me));
         }
         if (Group const* const group = me->GetGroup())
             for (GroupReference const& ref : group->GetMembers())

@@ -1456,6 +1456,8 @@ private:
     /// The controller's place for a member that no danger moves (`BotPlaceOrders::Standing`): out of the circle another member carries, or back
     /// into the healer's reach. True while the order owns the movement.
     bool UpdatePlaceOrder(BotHazard::EscapeQuery const& query);
+    /// The creature on the tank beside (\a x, \a y) that a gap closer takes the bot to on a walk to gather there; null without one.
+    Unit* MusterLanding(float x, float y) const;
     /// The controller's place for the bearer of a circle (`BotPlaceOrders::Ask`); empty: the bearer chooses for itself, \a why saying for what.
     Optional<bool> ExecuteCarriedPlace(BotHazard::CarriedArea const& carried, BotHazard::EscapeQuery const& hazardQuery, char const*& why);
     /// Keeps when an enemy root took and left the bot, and writes where the bot stands when a creature's cast area lands near it
@@ -2043,6 +2045,13 @@ private:
         bool KnockJudged = false;    ///< the pick tested where the victim's knockback around itself throws the spot
     };
     DpsSpot _dpsSpot;
+    struct PackSpot
+    {
+        ObjectGuid Target;
+        std::optional<float> Angle;  ///< off the target's facing; none: the spot `PickMeleeDpsAngle` gives
+        uint32 NextMs = 0;
+    };
+    PackSpot _packSpot;
     /// The angle of the melee chase this branch last installed (`_meleeChaseGenerator`).
     float _meleeChaseAngle = float(M_PI);
     /// The last `ground_turn` posture line (one a second).
@@ -2127,6 +2136,8 @@ private:
     /// healer the angle is the first melee spot that sees the tank and every other party member, else
     /// the first that sees the tank.
     void PickMeleeDpsAngle(Unit* target, float& angle, float& tolerance);
+    /// Turns the chase angle of a melee damage dealer round \a target to where its area attacks reach the pack too (`BotMeleeSpot::PackAngle`).
+    void TurnToPack(Unit* target, float& angle, float& tolerance);
     /// Whether the chase to \a target at \a angle (its centre when null) has a navmesh path whose end is within melee reach
     /// and which neither enters the engaged encounter's no-go disk nor ends in its ground hazards; the path type, the end's
     /// distance to the target and whether it is unsafe.

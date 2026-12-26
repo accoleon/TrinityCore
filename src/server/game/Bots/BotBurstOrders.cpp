@@ -1314,6 +1314,36 @@ std::optional<bool> BotBurstOrders::Holds(Player const* bot, Action what, uint32
     return kept;
 }
 
+std::optional<uint32> BotBurstOrders::PressInMs(Player const* bot, uint32 spell)
+{
+    BotControllerRef const controller = bot->GetGroup() ? ControllerOf(bot) : BotControllerRef();
+    PartyState const* const party = controller ? PartyOf(*controller, bot->GetGroup()->GetGUID(), Kind::Burst) : nullptr;
+    if (!party)
+        return std::nullopt;
+    uint32 const now = getMSTime();
+    std::optional<uint32> soonest;
+    auto const take = [&soonest](int64 inMs)
+    {
+        uint32 const ms = uint32(std::max<int64>(0, inMs));
+        soonest = soonest ? std::min(*soonest, ms) : ms;
+    };
+    for (Order const& order : controller->OrderBoard().Of(KindOf(Kind::Burst)))
+        if (order.Bot == bot->GetGUID() && order.Spell == spell && BotOrder::IsUnfired(order.State))
+            take(BotOrder::Diff(order.Burst.FireAtMs, now));
+    Track const& track = party->Of(Kind::Burst);
+    uint32 const spec = SpecOf(bot);
+    for (std::size_t i = 0; i < track.Plan->Windows.size(); ++i)
+    {
+        BotBurstPlan::Phase const at = track.Progress[i].At;
+        if (at != BotBurstPlan::Phase::Anchored && !(at == BotBurstPlan::Phase::Ahead && !track.Progress[i].Again && track.AnchorInSec.count(uint32(i))))
+            continue;
+        for (BotBurstPlan::Step const& step : track.Plan->Windows[i].Steps)
+            if (step.Spec == spec && step.What == Action::Spell && step.Spell == spell)
+                take(int64(StartsInSec(*party, track, i, now) * 1000.0) + int64(step.OffsetMs));
+    }
+    return soonest;
+}
+
 bool BotBurstOrders::StaysAtPack(Player const* bot, Unit const* caster)
 {
     BotControllerRef const controller = ControllerOf(bot);

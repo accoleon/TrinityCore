@@ -1,0 +1,3 @@
+#!/bin/sh
+export SH_TMP=/home/accoleon/wowmidnight-runtime/i1903tv-work/sh
+exec uv run -q --with click --with zstandard --with numpy python3 "$@"

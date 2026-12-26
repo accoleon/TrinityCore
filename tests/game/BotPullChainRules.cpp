@@ -379,10 +379,13 @@ TEST_CASE("BotPullChainRules: a member a drawn creature goes for goes to the pul
 
 TEST_CASE("BotPullChainRules: a member lets a creature that runs to the tank come to the stand before it charges it", "[bots][pullchain]")
 {
-    REQUIRE(ChargeWaits(true, true, 17.0f));            // on its way, far from the tank
-    REQUIRE_FALSE(ChargeWaits(true, true, 6.0f));       // it is at the stand
-    REQUIRE_FALSE(ChargeWaits(false, true, 17.0f));     // it stands out there and will not come
-    REQUIRE_FALSE(ChargeWaits(true, false, 17.0f));     // it runs at a member: that one is stopped, not waited for
+    REQUIRE(ChargeWaits(true, true, 17.0f, 17.0f));            // on its way, far from the tank
+    REQUIRE_FALSE(ChargeWaits(true, true, 6.0f, 6.0f));       // it is at the stand
+    REQUIRE_FALSE(ChargeWaits(false, true, 17.0f, 17.0f));     // it stands out there and will not come
+    REQUIRE_FALSE(ChargeWaits(true, false, 17.0f, 17.0f));     // it runs at a member: that one is stopped, not waited for
+    REQUIRE_FALSE(ChargeWaits(true, true, 12.0f, 30.0f));   // a member left behind lands near the stand
+    REQUIRE(ChargeWaits(true, true, 12.0f, 18.0f));         // hardly nearer than it stands
+    REQUIRE(ChargeWaits(true, true, 20.0f, 40.0f));         // still far out
 }
 
 TEST_CASE("BotPullChainRules: a member's next trail point is one that lasting ground leaves free", "[bots][pullchain]")

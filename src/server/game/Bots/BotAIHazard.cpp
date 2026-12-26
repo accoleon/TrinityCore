@@ -1967,6 +1967,24 @@ bool BotAI::UpdateCombatHazardAvoidance()
     return true;
 }
 
+Unit* BotAI::MusterLanding(float x, float y) const
+{
+    // A landing this near the place, on a walk at least this long.
+    constexpr float LAND_YD = 8.0f;
+    constexpr float WALK_YD = 10.0f;
+    Group const* const group = me->GetGroup();
+    if (!group || me->GetExactDist2d(x, y) < WALK_YD)
+        return nullptr;
+    Unit* best = nullptr;
+    for (GroupReference const& ref : group->GetMembers())
+        if (Player* const member = ref.GetSource(); member && member != me && member->IsAlive() && member->IsInMap(me) && sBotLfgMgr->IsPartyTank(member))
+            for (Unit* const attacker : member->getAttackers())
+                if (attacker && attacker->IsAlive() && attacker->GetExactDist2d(x, y) <= LAND_YD && me->IsValidAttackTarget(attacker)
+                    && (!best || attacker->GetExactDist2d(x, y) < best->GetExactDist2d(x, y)))
+                    best = attacker;
+    return best;
+}
+
 bool BotAI::UpdatePlaceOrder(BotHazard::EscapeQuery const& query)
 {
     // A cast this near its end is finished before the walk.
@@ -2011,6 +2029,10 @@ bool BotAI::UpdatePlaceOrder(BotHazard::EscapeQuery const& query)
             .Str("chosen", BotHazard::GetEscapeKindName(BotHazard::EscapeKind::Ordered)).UInt("order_id", uint32(place.Order))
             .Real("spot_x", place.X).Real("spot_y", place.Y).Real("path_yd", place.PathYd).Emit();
     }
+    if (place.Need == BotPlacePlan::Need::Muster)
+        if (Unit* const beside = MusterLanding(place.X, place.Y))
+            if (UseWalkAbility(beside->GetPositionX(), beside->GetPositionY(), beside->GetPositionZ(), "muster", false, beside))
+                return true;
     BotSteer::Issue issue;
     BotSteer::MoveTo(me, place.X, place.Y, place.Z, "place", &issue);
     // The steering has no leg left for the last of the way: the walk has ended there.

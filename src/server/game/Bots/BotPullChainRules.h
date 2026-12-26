@@ -114,7 +114,13 @@ namespace BotPullChainRules
     constexpr bool Stacks(Phase const& phase, uint32 standAtMs) { return standAtMs && Lasts(phase); }
     /// A member does not charge a creature that is still on its way to the tank (\a moves, \a onTank) and would be met further from it
     /// than the stand (\a landToTankYd): it comes by itself, and out there it and what runs with it turn on whoever strikes first.
-    constexpr bool ChargeWaits(bool moves, bool onTank, float landToTankYd) { return moves && onTank && landToTankYd > STAND_BACK_YD; }
+    /// One left behind (\a nowToTankYd from the stand) charges all the same when it lands near the stand and that much nearer to it.
+    constexpr float CHARGE_NEAR_YD = 15.0f;
+    constexpr float CHARGE_GAIN_YD = 8.0f;
+    constexpr bool ChargeWaits(bool moves, bool onTank, float landToTankYd, float nowToTankYd)
+    {
+        return moves && onTank && landToTankYd > STAND_BACK_YD && !(landToTankYd <= CHARGE_NEAR_YD && nowToTankYd - landToTankYd >= CHARGE_GAIN_YD);
+    }
     /// The gathered pack is the party's fight once the gather ends.
     constexpr bool FightsAfter(Phase const& phase, bool tankAlive) { return !phase.Wipe && !phase.Ending && tankAlive; }
 

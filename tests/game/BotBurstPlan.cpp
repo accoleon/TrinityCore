@@ -543,6 +543,21 @@ TEST_CASE("BotBurstPlan: Secret Technique and its cooldowns wait for Ancient Art
     REQUIRE_FALSE(WaitsForAncientArts(107574));
 }
 
+TEST_CASE("BotBurstPlan: Goremaw's Bite readies the finisher itself with enough points stored", "[BotBurstPlan]")
+{
+    REQUIRE(ReadiesAncientArts(426591, 5, 0));
+    REQUIRE(ReadiesAncientArts(426591, 9, 3));
+    REQUIRE_FALSE(ReadiesAncientArts(426591, 7, 3));        // the bar takes three of them
+    REQUIRE_FALSE(ReadiesAncientArts(280719, 14, 0));       // a finisher readies none
+}
+
+TEST_CASE("BotBurstPlan: a step waits for a builder that readies the finisher, not for points that are not stored", "[BotBurstPlan]")
+{
+    REQUIRE(AncientArtsWaitMs(8, 0) > AncientArtsWaitMs(2, 0));
+    REQUIRE(AncientArtsWaitMs(8, 6) == AncientArtsWaitMs(0, 0));
+    REQUIRE(AncientArtsWaitMs(0, 0) <= 1000);
+}
+
 TEST_CASE("BotBurstPlan: Power Infusion goes to the damage dealer", "[BotBurstPlan]")
 {
     REQUIRE(GoesToDamageDealer(10060));

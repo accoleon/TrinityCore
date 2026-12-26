@@ -1585,6 +1585,7 @@ bool BotRotationMgr::RunBurstOrders(Player* bot)
     constexpr uint32 POINTS_WAIT_MS = 4000;
     constexpr uint32 SPELL_ANCIENT_ARTS = 1268939;
     constexpr uint32 SPELL_ANCIENT_ARTS_READY = 1269163;
+    constexpr uint32 SPELL_SHADOW_TECHNIQUES = 196911;
     for (BotBurstOrders::Press const& press : presses)
     {
         if (!CanAct(bot))
@@ -1616,10 +1617,15 @@ bool BotRotationMgr::RunBurstOrders(Player* bot)
                 continue;
             }
             // The builders of the rotation ready the finisher in the meantime.
-            if (press.LateMs < POINTS_WAIT_MS && BotBurstPlan::WaitsForAncientArts(press.Spell) && bot->HasAura(SPELL_ANCIENT_ARTS) && !bot->HasAura(SPELL_ANCIENT_ARTS_READY))
+            if (BotBurstPlan::WaitsForAncientArts(press.Spell) && bot->HasAura(SPELL_ANCIENT_ARTS) && !bot->HasAura(SPELL_ANCIENT_ARTS_READY))
             {
-                BotBurstOrders::NoteHeld(bot, press.Id, "ancient_arts");
-                continue;
+                int32 const stored = int32(bot->GetAuraCount(SPELL_SHADOW_TECHNIQUES));
+                int32 const missing = std::max(0, bot->GetMaxPower(POWER_COMBO_POINTS) - bot->GetPower(POWER_COMBO_POINTS));
+                if (!BotBurstPlan::ReadiesAncientArts(press.Spell, stored, missing) && press.LateMs < BotBurstPlan::AncientArtsWaitMs(stored, missing))
+                {
+                    BotBurstOrders::NoteHeld(bot, press.Id, "ancient_arts");
+                    continue;
+                }
             }
         }
         BotRotationDsl::Program const* const program = BurstProgram(press.What, press.Spell);

@@ -341,6 +341,15 @@ namespace BotBurstPlan
     /// pressed for it (Goremaw's Bite, Shadow Blades, Shadow Dance). The Technique's clone and refill come only with it.
     constexpr bool WaitsForAncientArts(uint32 spell) { return spell == 280719 || spell == 426591 || spell == 121471 || spell == 185313; }
 
+    /// Ancient Arts readies the finisher when an attack that builds combo points leaves this many of the stored ones.
+    constexpr int32 ANCIENT_ARTS_STORED = 5;
+    /// Whether \a spell readies the finisher itself: Goremaw's Bite builds combo points, and enough stay \a stored once the bar is full
+    /// (\a missing: the points it lacks).
+    constexpr bool ReadiesAncientArts(uint32 spell, int32 stored, int32 missing) { return spell == 426591 && stored - missing >= ANCIENT_ARTS_STORED; }
+    /// How long a step waits for that finisher after it is due: for the builder that readies it, and hardly at all when too few points are
+    /// stored for one to do so, which the member's strikes take seconds to bring.
+    constexpr uint32 AncientArtsWaitMs(int32 stored, int32 missing) { return stored - missing >= ANCIENT_ARTS_STORED ? 2000 : 700; }
+
     /// Whether a ready cooldown goes out before the boss \a window that starts in \a startsInSec though it is not back at its start: the wait for the
     /// boss is longer than the use delays the press there. A window with the raid haste keeps its cooldowns beside it.
     TC_GAME_API bool GoesBeforeBoss(Window const& window, double startsInSec, Cooldown const& cooldown);

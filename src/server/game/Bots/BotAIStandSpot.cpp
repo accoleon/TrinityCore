@@ -19,6 +19,7 @@
 #include "BotPullJail.h"
 #include "BotAIInternal.h"
 #include "BotHealerReach.h"
+#include "BotMeleeSpot.h"
 #include "BotDispelPlanner.h"
 #include "BotInstanceController.h"
 
@@ -1756,6 +1757,56 @@ bool BotAI::IsStandWalking() const
     MotionMaster const* const motion = me->GetMotionMaster();
     return static_cast<void const*>(motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE)) == _stand.Move
         && motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE;
+}
+
+void BotAI::TurnToPack(Unit* target, float& angle, float& tolerance)
+{
+    constexpr uint32 PackSpotMs = 1000;
+    if (!me->GetMap()->IsDungeon() || IsMeleeHealer(me))
+        return;
+    uint32 const now = getMSTime();
+    if (_packSpot.Target != target->GetGUID())
+    {
+        _packSpot = PackSpot();
+        _packSpot.Target = target->GetGUID();
+    }
+    if (now >= _packSpot.NextMs)
+    {
+        _packSpot.NextMs = now + PackSpotMs;
+        BotMeleeSpot::Ring const ring{ { target->GetPositionX(), target->GetPositionY() }, target->GetOrientation(),
+            target->GetCombatReach() + me->GetCombatReach() + CONTACT_DISTANCE };
+        float const searchYd = BotMeleeSpot::STRIKE_YD + ring.ReachYd;
+        std::list<Unit*> units;
+        Trinity::AnyUnfriendlyUnitInObjectRangeCheck check(target, me, searchYd);
+        Trinity::UnitListSearcher searcher(target, units, check);
+        Cell::VisitAllObjects(target, searcher, searchYd);
+        std::vector<BotMeleeSpot::Point> creatures;
+        for (Unit* const unit : units)
+            if (unit->IsAlive() && unit->IsInCombat() && me->IsValidAttackTarget(unit))
+                creatures.push_back({ unit->GetPositionX(), unit->GetPositionY() });
+        BotSpotPicker picker(me);
+        std::optional<float> const held = _packSpot.Angle;
+        _packSpot.Angle = BotMeleeSpot::PackAngle(ring, creatures, angle, held, target->GetRelativeAngle(me), [&](float spot)
+        {
+            float x, y, z;
+            if (!picker.MeleeGround(target, ring.ReachYd, Position::NormalizeOrientation(target->GetOrientation() + spot), x, y, z)
+                || !picker.Sees(target, x, y, z) || picker.InTeleportTrigger(x, y, z))
+                return false;
+            if (me->IsImmuneToEnvironmentalDamage())
+                return true;
+            BotHazard::LiquidContact const liquid = BotHazard::GetLiquidContact(me, x, y, z);
+            return !(liquid.Contact && liquid.Harmful);
+        });
+        if (_packSpot.Angle && (!held || std::fabs(*held - *_packSpot.Angle) > 0.01f))
+            BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "pack_spot").Str("target", target->GetName()).UInt("entry", target->GetEntry())
+                .UInt("creatures", uint32(creatures.size())).UInt("reached_before", BotMeleeSpot::Struck(ring, held.value_or(angle), creatures))
+                .UInt("reached", BotMeleeSpot::Struck(ring, *_packSpot.Angle, creatures)).Real("angle_deg", *_packSpot.Angle * (180.0f / float(M_PI))).Emit();
+    }
+    if (_packSpot.Angle)
+    {
+        angle = *_packSpot.Angle;
+        tolerance = BOT_DPS_MELEE_SIDE_TOLERANCE;
+    }
 }
 
 void BotAI::PickMeleeDpsAngle(Unit* target, float& angle, float& tolerance)

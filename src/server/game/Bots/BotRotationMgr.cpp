@@ -1125,6 +1125,9 @@ namespace BotRotationDsl
         // the pack does not stand yet, or a later fight is worth the wait (`BotLustOrders::BurstWaits`).
         { "burst_waits_for_stand",   G_BurstWaitsForStand,   false },
         { "burst_waits",             G_BurstWaits,           false, 1 },
+        // `burst_in_ms(spell)`: the ms until the bot's next press of the spell in its party's burst plan, 0 while its window is there, -1 when
+        // none is known (`BotBurstOrders::PressInMs`).
+        { "burst_in_ms",             G_BurstInMs,            false, 1 },
         // The bot fights a boss: its instance's encounter is in progress, or its victim is a boss creature or
         // (outside a raid) has ten times the bot's maximum health.
         { "boss_fight",              G_BossFight,            false },
@@ -3782,6 +3785,12 @@ namespace BotRotationDsl
                 case G_BurstWaitsForStand:  return Value::Num(BotLustOrders::BurstWaits(bot, 0) ? 1 : 0);
                 case G_BurstWaits:
                     return Value::Num(!node.Args.empty() && BotLustOrders::BurstWaits(bot, uint32(EvalNumber(*node.Args[0], ctx, element))) ? 1 : 0);
+                case G_BurstInMs:
+                {
+                    std::optional<uint32> const inMs = node.Args.empty() ? std::nullopt
+                        : BotBurstOrders::PressInMs(bot, uint32(EvalNumber(*node.Args[0], ctx, element)));
+                    return Value::Num(inMs ? int32(*inMs) : -1);
+                }
                 case G_BossFight:           return Value::Num(InBossFight(bot, ctx.UnitFor(TargetKind::Victim)) ? 1 : 0);
                 case G_EncounterInProgress:
                 {
