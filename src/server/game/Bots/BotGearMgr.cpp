@@ -1361,6 +1361,10 @@ uint32 BotGearMgr::TryEquipUpgrades(Player* bot, uint32 specId)
     if (!sBotConfig->AutoGear.Enabled)
         return 0;
 
+    // Looted and rewarded items come here outside UpdateBot too: a stage file's exact gear set stays as it is.
+    if (sBotStageMgr->IsGearPinned(bot->GetGUID()))
+        return 0;
+
     // The role-set pass scores for the role's spec; everything else (the swap,
     // the replace sequence, the surplus sweep) is unchanged.
     uint32 const scoreSpec = specId ? specId : GetGearSpec(bot);

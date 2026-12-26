@@ -715,6 +715,7 @@ void Guardian::Update(uint32 diff)
         case PET_RUNE_WEAPON:
         case PET_PRIMAL_EARTH_ELEMENTAL:
         case PET_GREATER_EARTH_ELEMENTAL:
+        case PET_MIRROR_IMAGE:
             if (!GetOwner()->IsPlayer())
                 break;
             if (m_ownerSyncTimer <= diff)

@@ -846,7 +846,7 @@ struct at_heartsbane_triad_aura_of_dread : AreaTriggerAI
     void OnUnitExit(Unit* unit, AreaTriggerExitReason /*reason*/) override
     {
         unit->RemoveAurasDueToSpell(SPELL_AURA_OF_DREAD_MOVE_CHECK);
-        unit->RemoveAurasDueToSpell(SPELL_AURA_OF_DREAD_DAMAGE);
+        unit->RemoveOwnedAura(SPELL_AURA_OF_DREAD_DAMAGE);
     }
 };
 

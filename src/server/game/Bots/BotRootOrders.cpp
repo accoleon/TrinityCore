@@ -66,8 +66,8 @@ namespace
     };
 
     /// The spells of the classes and races that end a root, by the client data and the logged casts that ended one, and those that end a slow. Not listed, since they end
-    /// neither or belong to another plan: Jet Stream 462817, Vengeful Retreat 198793, Demonic Circle: Teleport 48020 without Soulburn, Shimmer 212653, Ice Cold 414658, Avatar 107574, Stampeding Roar 77764, Shadowmeld 58984, Aspect of the Turtle 186265.
-    constexpr std::array<Row, 20> CATALOGUE =
+    /// neither or belong to another plan: Wind Rush Totem 192077 (Jet Stream: it frees who passes it), Demonic Circle: Teleport 48020 without Soulburn, Shimmer 212653, Ice Cold 414658, Avatar 107574, Stampeding Roar 77764, Shadowmeld 58984, Aspect of the Turtle 186265.
+    constexpr std::array<Row, 25> CATALOGUE =
     { {
         { 1044,   Rules::Cost::Free,     Aim::Ally,  0,      305394, 0, 0, Ends::Both }, // Blessing of Freedom; Unbound Freedom
         { 116841, Rules::Cost::Free,     Aim::Ally,  0,      0, 0, 0, Ends::Both }, // Tiger's Lust
@@ -88,7 +88,12 @@ namespace
         { 370960, Rules::Cost::Life }, // Emerald Communion
         { 53271,  Rules::Cost::Free,     Aim::Ally }, // Master's Call
         { 48265,  Rules::Cost::Free,     Aim::Self,  0,      0, 0, 0, Ends::Slow }, // Death's Advance: no slow takes its caster below its own speed
-        { 586,    Rules::Cost::Free,     Aim::Self,  108942, 0, 0, 0, Ends::Slow } // Fade with Phantasm
+        { 586,    Rules::Cost::Free,     Aim::Self,  108942, 0, 0, 0, Ends::Slow }, // Fade with Phantasm
+        { 18499,  Rules::Cost::Free,     Aim::Self,  1271925, 0, 0, 0, Ends::Slow }, // Berserker Rage with Fearless
+        { 235450, Rules::Cost::Free,     Aim::Self,  386828, 0, 0, 0, Ends::Slow }, // Prismatic Barrier with Energized Barriers
+        { 235313, Rules::Cost::Free,     Aim::Self,  386828, 0, 0, 0, Ends::Slow }, // Blazing Barrier with Energized Barriers
+        { 11426,  Rules::Cost::Free,     Aim::Self,  386828, 0, 0, 0, Ends::Slow }, // Ice Barrier with Energized Barriers
+        { 198793, Rules::Cost::Moves,    Aim::Self,  0,      0, 0, 0, Ends::Slow } // Vengeful Retreat
     } };
 
     constexpr float PRISON_SEARCH_YD = 10.0f;

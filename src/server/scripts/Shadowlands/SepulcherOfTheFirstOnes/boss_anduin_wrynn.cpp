@@ -2451,7 +2451,7 @@ struct at_anduin_wrynn_befouled_barrier : AreaTriggerAI
 
     void OnUnitExit(Unit* unit, AreaTriggerExitReason /*reason*/) override
     {
-        unit->RemoveAura(SPELL_BEFOULED_BARRIER_DEBUFF);
+        unit->RemoveOwnedAura(SPELL_BEFOULED_BARRIER_DEBUFF);
     }
 
     void Absorb(uint32 absorbAmount)

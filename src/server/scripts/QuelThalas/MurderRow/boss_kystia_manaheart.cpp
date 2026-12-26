@@ -534,7 +534,7 @@ struct at_kystia_manaheart_fel_spray : AreaTriggerAI
 
     void OnUnitExit(Unit* unit, AreaTriggerExitReason /*reason*/) override
     {
-        unit->RemoveAurasDueToSpell(Spells::FelSprayDamage);
+        unit->RemoveOwnedAura(Spells::FelSprayDamage);
     }
 };
 }

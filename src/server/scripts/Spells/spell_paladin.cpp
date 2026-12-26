@@ -830,7 +830,7 @@ struct areatrigger_pal_consecration : AreaTriggerAI
         if (at->GetCasterGuid() == unit->GetGUID())
             unit->RemoveAurasDueToSpell(SPELL_PALADIN_CONSECRATION_PROTECTION_AURA, at->GetCasterGuid());
 
-        unit->RemoveAurasDueToSpell(SPELL_PALADIN_CONSECRATION_DEBUFF, at->GetCasterGuid());
+        unit->RemoveOwnedAura(SPELL_PALADIN_CONSECRATION_DEBUFF, at->GetCasterGuid());
     }
 
 private:

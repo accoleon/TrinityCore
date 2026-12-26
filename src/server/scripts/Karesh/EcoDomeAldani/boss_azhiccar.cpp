@@ -630,8 +630,8 @@ struct at_azhiccar_digestive_spittle : AreaTriggerAI
 
     void OnUnitExit(Unit* unit, AreaTriggerExitReason /*reason*/) override
     {
-        unit->RemoveAurasDueToSpell(SPELL_DIGESTIVE_SPITTLE);
-        unit->RemoveAurasDueToSpell(SPELL_DIGESTIVE_SPITTLE_NPC_SLOW);
+        unit->RemoveOwnedAura(SPELL_DIGESTIVE_SPITTLE);
+        unit->RemoveOwnedAura(SPELL_DIGESTIVE_SPITTLE_NPC_SLOW);
     }
 };
 

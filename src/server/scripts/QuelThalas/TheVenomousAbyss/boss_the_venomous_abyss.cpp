@@ -7128,7 +7128,7 @@ struct at_venomous_abyss_ground : AreaTriggerAI
         if (_effect->EncounterBound && !caster->IsAlive())
         {
             if (_effect->LoggedSpell)
-                unit->RemoveAurasDueToSpell(_effect->LoggedSpell, caster->GetGUID());
+                unit->RemoveOwnedAura(_effect->LoggedSpell, caster->GetGUID());
             return;
         }
 
@@ -7137,7 +7137,7 @@ struct at_venomous_abyss_ground : AreaTriggerAI
         if (_formingMs > 0)
         {
             if (_effect->LoggedSpell)
-                unit->RemoveAurasDueToSpell(_effect->LoggedSpell, caster->GetGUID());
+                unit->RemoveOwnedAura(_effect->LoggedSpell, caster->GetGUID());
             return;
         }
         if (_effect->ExtraSpell == SPELL_ETERNAL_VENOM)

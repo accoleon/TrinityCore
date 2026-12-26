@@ -413,7 +413,7 @@ struct at_volkaal_rapid_decay : AreaTriggerAI
 
     void OnUnitExit(Unit* unit, AreaTriggerExitReason /*reason*/) override
     {
-        unit->RemoveAurasDueToSpell(SPELL_TOXIC_POOL);
+        unit->RemoveOwnedAura(SPELL_TOXIC_POOL);
     }
 };
 

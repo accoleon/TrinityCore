@@ -281,7 +281,7 @@ struct at_maiden_of_virtue_rtk_sacred_ground : AreaTriggerAI
 
     void OnUnitExit(Unit* unit, AreaTriggerExitReason /*reason*/) override
     {
-        unit->RemoveAura(SPELL_SACRED_GROUND_PERIODIC);
+        unit->RemoveOwnedAura(SPELL_SACRED_GROUND_PERIODIC);
     }
 };
 

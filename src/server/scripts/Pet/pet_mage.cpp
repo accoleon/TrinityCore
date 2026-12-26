@@ -32,13 +32,7 @@ enum MageSpells
 {
     SPELL_MAGE_CLONE_ME                 = 45204,
     SPELL_MAGE_MASTERS_THREAT_LIST      = 58838,
-    SPELL_MAGE_FROST_BOLT               = 59638,
-    SPELL_MAGE_FIRE_BLAST               = 59637
-};
-
-enum MirrorImageTimers
-{
-    TIMER_MIRROR_IMAGE_FIRE_BLAST       = 6500
+    SPELL_MAGE_FROST_BOLT               = 59638
 };
 
 struct npc_pet_mage_mirror_image : ScriptedAI
@@ -133,7 +127,7 @@ struct npc_pet_mage_mirror_image : ScriptedAI
         return true;
     }
 
-    void UpdateAI(uint32 diff) override
+    void UpdateAI(uint32 /*diff*/) override
     {
         Unit* owner = me->GetOwner();
         if (!owner)
@@ -142,27 +136,13 @@ struct npc_pet_mage_mirror_image : ScriptedAI
             return;
         }
 
-        if (_fireBlastTimer)
-        {
-            if (_fireBlastTimer <= diff)
-                _fireBlastTimer = 0;
-            else
-                _fireBlastTimer -= diff;
-        }
-
         if (!UpdateVictim())
             return;
 
         if (me->HasUnitState(UNIT_STATE_CASTING))
             return;
 
-        if (!_fireBlastTimer)
-        {
-            DoCastVictim(SPELL_MAGE_FIRE_BLAST);
-            _fireBlastTimer = TIMER_MIRROR_IMAGE_FIRE_BLAST;
-        }
-        else
-            DoCastVictim(SPELL_MAGE_FROST_BOLT);
+        DoCastVictim(SPELL_MAGE_FROST_BOLT);
     }
 
     bool CanAIAttack(Unit const* who) const override
@@ -188,8 +168,6 @@ struct npc_pet_mage_mirror_image : ScriptedAI
             me->GetMotionMaster()->MoveFollow(owner, PET_FOLLOW_DIST, me->GetFollowAngle());
         }
     }
-
-    uint32 _fireBlastTimer = 0;
 };
 
 void AddSC_mage_pet_scripts()

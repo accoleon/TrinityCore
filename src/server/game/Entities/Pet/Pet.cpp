@@ -1041,9 +1041,8 @@ bool Guardian::InitStatsForLevel(uint8 petlevel)
                         AddAura(58877, this);//Spirit Hunt, passive, Spirit Wolves' attacks heal them and their master for 150% of damage done.
                     break;
                 }
-                case 31216: // Mirror Image
+                case PET_MIRROR_IMAGE: // its spell power is a share of its owner's (Guardian::UpdateAttackPowerAndDamage)
                 {
-                    SetBonusDamage(int32(GetOwner()->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FROST) * 0.33f));
                     SetDisplayId(GetOwner()->GetDisplayId());
                     if (!pInfo)
                     {

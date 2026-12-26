@@ -40,7 +40,10 @@ enum PetEntry
     PET_GREATER_EARTH_ELEMENTAL = 95072,
 
     // Shaman pet
-    PET_SPIRIT_WOLF     = 29264
+    PET_SPIRIT_WOLF     = 29264,
+
+    // Mage pet
+    PET_MIRROR_IMAGE    = 31216
 };
 
 struct SummonPropertiesEntry;

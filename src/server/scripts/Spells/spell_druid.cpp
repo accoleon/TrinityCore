@@ -5177,7 +5177,7 @@ struct at_dru_ursols_vortex : AreaTriggerAI
 
     void OnUnitExit(Unit* unit, AreaTriggerExitReason reason) override
     {
-        unit->RemoveAurasDueToSpell(Slow, at->GetCasterGuid());
+        unit->RemoveOwnedAura(Slow, at->GetCasterGuid());
         if (reason != AreaTriggerExitReason::NotInside)
             return;
 

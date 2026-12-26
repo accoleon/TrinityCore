@@ -1,0 +1,439 @@
+# Death Knight tanks at the first packs of the route at +20 (Bot.Avoid.CombatHazards 0: a member stands in the ground).
+
+bot Kedrelsordp Dwarf Male DeathKnight Blood 90
+  runes 1279599 1279605 1287555 1279609 1279614
+  talents CoPAAAAAAAAAAAAAAAAAAAAAAwMzyYGmxMzMMbzMz0MbzMjZmBAAAAwMMzMzMjZGDAYmZmZGAAADMwMW0YZDw2A2AMjBAAYmBMGA
+  gear
+    head=,id=281239,bonus_id=6652/13696/13662/13335/14049/12854/13695,enchant_id=7991,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240892
+    shoulder=,id=271472,bonus_id=13335/40/13694/13697/12854,enchant_id=7973,crafted_stats=36/32 # stats-from-sheet (within 1; off the sheet: Liquid Luster (item level 295))
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271477,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=32/49 # stats-from-sheet (within 1; off the sheet: Liquid Luster (item level 295))
+    shirt=,id=268274
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240890
+    hands=,id=271475,bonus_id=13335/13691/6652/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240890
+    legs=,id=271473,bonus_id=13335/40/13708/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/32 # stats-from-sheet (within 1; off the sheet: Liquid Luster (item level 295))
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=8019
+    finger1=,id=281029,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240890
+    finger2=,id=268266,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=270175,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=42/13335/12856
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=6241
+  bags
+    bag1=,id=114821
+  .bots give Kedrelsordp 241324 1
+  .bots give Kedrelsordp 259085 5
+  .bots give Kedrelsordp 242747 1
+  .bots give Kedrelsordp 243734 1
+  .bots give Kedrelsordp 271887 6
+  .bots give Kedrelsordp 271884 4
+
+bot Naevlondp NightElf Female Priest Holy 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CEQAAAAAAAAAAAAAAAAAAAAAAADAAAAAAYzMzYWGzMmZMMDsMzMzAAAAYYWmhZmZGmxMDgZKAmZBDhxsMAjBWMmZBgZMzYMYGgZmZgB
+  gear
+    head=,id=271874,bonus_id=6652/13696/13662/13334/13846/12854,enchant_id=7961
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240983/240910
+    shoulder=,id=271553,bonus_id=12854/13335/13694/6652/13697,enchant_id=8031,crafted_stats=49/36 # stats-from-sheet (within 4; off the sheet: flask of item level 278)
+    back=,id=193763,bonus_id=13440/6652/13662/12699/12846
+    chest=,id=271558,bonus_id=13690/13440/6652/13698/12854,enchant_id=7987
+    shirt=,id=268274
+    wrist=,id=239648,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836/13696
+    hands=,id=271556,bonus_id=12846/6652/13440/13691/13697/1574,enchant_id=8728,crafted_stats=32/49 # stats-from-sheet (within 4; off the sheet: flask of item level 278)
+    waist=,id=239649,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836/13696
+    legs=,id=271554,bonus_id=12846/6652/13440/13693/13698/1574,enchant_id=7937,crafted_stats=32/49 # stats-from-sheet (within 4; off the sheet: flask of item level 278)
+    feet=,id=268218,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=159459,bonus_id=13440/40/13668/12699/12846,enchant_id=7967,gem_id=240890
+    finger2=,id=251148,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240910
+    trinket1=,id=270162,bonus_id=6652/13334/12854
+    trinket2=,id=270164,bonus_id=6652/13334/13696/12854
+    main_hand=,id=271092,bonus_id=6652/13334/12856,enchant_id=8039
+    off_hand=,id=273779,bonus_id=13440/6652/12699/12846
+  bags
+    bag1=,id=114821
+  .bots give Naevlondp 241326 1
+  .bots give Naevlondp 242275 1
+  .bots give Naevlondp 243734 1
+  .bots give Naevlondp 271887 3
+  keystone 586 20
+
+bot Neldrineidp Human Male Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFz8AzMzAAAAMMNMGzMbmZmZGzMmZAAAAAMWmZgJMW2GYBMgZYCMD2AzMMMYWMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=12846/13334/6652/14049/13696/13692/13698/1574,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240906/240983
+    shoulder=,id=271454,bonus_id=6652/13335/13694/13697/12854,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13334/12854
+    chest=,id=271459,bonus_id=13334/42/13690/13698/12854,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=12854/13691/13697/1587
+    waist=,id=268259,bonus_id=6652/13696/13662/13334/12854
+    legs=,id=271455,bonus_id=13334/6652/13708/13693/13698/12854,enchant_id=8159
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240906
+    finger2=,id=273792,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240906
+    trinket1=,id=270173,bonus_id=6652/13334/12848
+    trinket2=,id=281215,bonus_id=6652/13334/12854
+    main_hand=,id=268213,bonus_id=6652/13334/12856,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Neldrineidp 241326 1
+  .bots give Neldrineidp 242275 1
+  .bots give Neldrineidp 243734 1
+  .bots give Neldrineidp 241288 5
+
+bot Vouteigledp Nightborne Male Mage Arcane 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents C4DAAAAAAAAAAAAAAAAAAAAAAYGmZZmxsgZGamxAAAwAAmZmmlllZAAsBAwGjZmhNLzYmlZMmxMzwGzMzMzAAMAAADwMDMzAghZmB
+  gear
+    head=,id=271564,bonus_id=13334/40/13846/13695/13692/13698/12854,enchant_id=8017,gem_id=240983,crafted_stats=49/32 # stats-from-sheet (within 2)
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12854,gem_id=240916/240916
+    shoulder=,id=271562,bonus_id=13335/13694/6652/13697/12854,enchant_id=8001
+    back=,id=251132,bonus_id=6652/13662/12854
+    chest=,id=271567,bonus_id=6652/13335/13690/13698/12854,enchant_id=7987,crafted_stats=49/32 # stats-from-sheet (within 2)
+    shirt=,id=44693
+    wrist=,id=239648,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8792/13836/13696,gem_id=240916
+    hands=,id=239653,bonus_id=12214/13667/12497/13751/14001/8792/13836
+    waist=,id=268257,bonus_id=6652/13696/13662/13335/12854/13695,gem_id=240916
+    legs=,id=271563,bonus_id=13334/6652/14049/13693/13698/12854,enchant_id=7935,crafted_stats=49/32 # stats-from-sheet (within 2)
+    feet=,id=239654,bonus_id=12214/13667/12497/13751/14001/8795/13836,enchant_id=7963
+    finger1=,id=268266,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240916
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240916
+    trinket1=,id=250215,bonus_id=6652/12856
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=271092,bonus_id=43/13334/12856,enchant_id=8689
+    off_hand=,id=245769,bonus_id=12214/13852/12497/13751/14001/13771/8960/8792/13836
+  bags
+    bag1=,id=114821
+  .bots give Vouteigledp 241320 1
+  .bots give Vouteigledp 242747 1
+  .bots give Vouteigledp 243734 1
+  .bots give Vouteigledp 241308 5
+
+bot Krargaesadp Dwarf Female Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279612 1279614
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmZbZMjZmZMYMz2AAAAwgxAGzihBGYWYhWshZAzMYmZA
+  gear
+    head=,id=271510,bonus_id=13334/6652/13696/13847/13692/13698/12854/13695,enchant_id=8017,gem_id=240908,crafted_stats=32/36 # stats-from-sheet (within 4)
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240908
+    shoulder=,id=271508,bonus_id=6652/13335/13694/13697/12854,enchant_id=8001,crafted_stats=49/36 # stats-from-sheet (within 4)
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/12854/42/14049/13690/13698/1587,enchant_id=7987,crafted_stats=36/32 # stats-from-sheet (within 4)
+    shirt=,id=268274
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240908
+    hands=,id=271511,bonus_id=6652/13335/13691/13697/12854,enchant_id=8729,crafted_stats=36/49 # stats-from-sheet (within 4)
+    waist=,id=268256,bonus_id=41/13696/13662/13335/13848
+    legs=,id=268225,bonus_id=6652/13662/13335/13848,enchant_id=8159
+    feet=,id=268247,bonus_id=6652/13662/13335/12854,enchant_id=7963
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240908
+    finger2=,id=272149,bonus_id=13668/12854,enchant_id=7967,gem_id=240902
+    trinket1=,id=270175,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=6652/13335/12856
+    main_hand=,id=271093,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/13852/12497/13751/14001/13771/8960/8791/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Krargaesadp 241326 1
+  .bots give Krargaesadp 242747 1
+  .bots give Krargaesadp 243734 2
+  .bots give Krargaesadp 241308 1
+  .bots give Krargaesadp 241288 4
+  .bots give Krargaesadp 271884 1
+
+party Kedrelsordp,Naevlondp,Neldrineidp,Vouteigledp,Krargaesadp
+  instance 2825 mythic
+  keystone_route log-24460440
+
+bot Kedrelsordq Dwarf Male DeathKnight Blood 90
+  runes 1279599 1279605 1287555 1279609 1279614
+  talents CoPAAAAAAAAAAAAAAAAAAAAAAwMzyYGmxMzMMbzMz0MbzMjZmBAAAAwMMzMzMjZGDAYmZmZGAAADMwMW0YZDw2A2AMjBAAYmBMGA
+  gear
+    head=,id=281239,bonus_id=6652/13696/13662/13335/14049/12854/13695,enchant_id=7991,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240892
+    shoulder=,id=271472,bonus_id=13335/40/13694/13697/12854,enchant_id=7973,crafted_stats=36/32 # stats-from-sheet (within 1; off the sheet: Liquid Luster (item level 295))
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271477,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=32/49 # stats-from-sheet (within 1; off the sheet: Liquid Luster (item level 295))
+    shirt=,id=268274
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240890
+    hands=,id=271475,bonus_id=13335/13691/6652/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240890
+    legs=,id=271473,bonus_id=13335/40/13708/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/32 # stats-from-sheet (within 1; off the sheet: Liquid Luster (item level 295))
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=8019
+    finger1=,id=281029,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240890
+    finger2=,id=268266,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=270175,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=42/13335/12856
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=6241
+  bags
+    bag1=,id=114821
+  .bots give Kedrelsordq 241324 1
+  .bots give Kedrelsordq 259085 5
+  .bots give Kedrelsordq 242747 1
+  .bots give Kedrelsordq 243734 1
+  .bots give Kedrelsordq 271887 6
+  .bots give Kedrelsordq 271884 4
+
+bot Naevlondq NightElf Female Priest Holy 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CEQAAAAAAAAAAAAAAAAAAAAAAADAAAAAAYzMzYWGzMmZMMDsMzMzAAAAYYWmhZmZGmxMDgZKAmZBDhxsMAjBWMmZBgZMzYMYGgZmZgB
+  gear
+    head=,id=271874,bonus_id=6652/13696/13662/13334/13846/12854,enchant_id=7961
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240983/240910
+    shoulder=,id=271553,bonus_id=12854/13335/13694/6652/13697,enchant_id=8031,crafted_stats=49/36 # stats-from-sheet (within 4; off the sheet: flask of item level 278)
+    back=,id=193763,bonus_id=13440/6652/13662/12699/12846
+    chest=,id=271558,bonus_id=13690/13440/6652/13698/12854,enchant_id=7987
+    shirt=,id=268274
+    wrist=,id=239648,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836/13696
+    hands=,id=271556,bonus_id=12846/6652/13440/13691/13697/1574,enchant_id=8728,crafted_stats=32/49 # stats-from-sheet (within 4; off the sheet: flask of item level 278)
+    waist=,id=239649,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836/13696
+    legs=,id=271554,bonus_id=12846/6652/13440/13693/13698/1574,enchant_id=7937,crafted_stats=32/49 # stats-from-sheet (within 4; off the sheet: flask of item level 278)
+    feet=,id=268218,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=159459,bonus_id=13440/40/13668/12699/12846,enchant_id=7967,gem_id=240890
+    finger2=,id=251148,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240910
+    trinket1=,id=270162,bonus_id=6652/13334/12854
+    trinket2=,id=270164,bonus_id=6652/13334/13696/12854
+    main_hand=,id=271092,bonus_id=6652/13334/12856,enchant_id=8039
+    off_hand=,id=273779,bonus_id=13440/6652/12699/12846
+  bags
+    bag1=,id=114821
+  .bots give Naevlondq 241326 1
+  .bots give Naevlondq 242275 1
+  .bots give Naevlondq 243734 1
+  .bots give Naevlondq 271887 3
+  keystone 586 20
+
+bot Neldrineidq Human Male Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFz8AzMzAAAAMMNMGzMbmZmZGzMmZAAAAAMWmZgJMW2GYBMgZYCMD2AzMMMYWMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=12846/13334/6652/14049/13696/13692/13698/1574,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240906/240983
+    shoulder=,id=271454,bonus_id=6652/13335/13694/13697/12854,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13334/12854
+    chest=,id=271459,bonus_id=13334/42/13690/13698/12854,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=12854/13691/13697/1587
+    waist=,id=268259,bonus_id=6652/13696/13662/13334/12854
+    legs=,id=271455,bonus_id=13334/6652/13708/13693/13698/12854,enchant_id=8159
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240906
+    finger2=,id=273792,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240906
+    trinket1=,id=270173,bonus_id=6652/13334/12848
+    trinket2=,id=281215,bonus_id=6652/13334/12854
+    main_hand=,id=268213,bonus_id=6652/13334/12856,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Neldrineidq 241326 1
+  .bots give Neldrineidq 242275 1
+  .bots give Neldrineidq 243734 1
+  .bots give Neldrineidq 241288 5
+
+bot Vouteigledq Nightborne Male Mage Arcane 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents C4DAAAAAAAAAAAAAAAAAAAAAAYGmZZmxsgZGamxAAAwAAmZmmlllZAAsBAwGjZmhNLzYmlZMmxMzwGzMzMzAAMAAADwMDMzAghZmB
+  gear
+    head=,id=271564,bonus_id=13334/40/13846/13695/13692/13698/12854,enchant_id=8017,gem_id=240983,crafted_stats=49/32 # stats-from-sheet (within 2)
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12854,gem_id=240916/240916
+    shoulder=,id=271562,bonus_id=13335/13694/6652/13697/12854,enchant_id=8001
+    back=,id=251132,bonus_id=6652/13662/12854
+    chest=,id=271567,bonus_id=6652/13335/13690/13698/12854,enchant_id=7987,crafted_stats=49/32 # stats-from-sheet (within 2)
+    shirt=,id=44693
+    wrist=,id=239648,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8792/13836/13696,gem_id=240916
+    hands=,id=239653,bonus_id=12214/13667/12497/13751/14001/8792/13836
+    waist=,id=268257,bonus_id=6652/13696/13662/13335/12854/13695,gem_id=240916
+    legs=,id=271563,bonus_id=13334/6652/14049/13693/13698/12854,enchant_id=7935,crafted_stats=49/32 # stats-from-sheet (within 2)
+    feet=,id=239654,bonus_id=12214/13667/12497/13751/14001/8795/13836,enchant_id=7963
+    finger1=,id=268266,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240916
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240916
+    trinket1=,id=250215,bonus_id=6652/12856
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=271092,bonus_id=43/13334/12856,enchant_id=8689
+    off_hand=,id=245769,bonus_id=12214/13852/12497/13751/14001/13771/8960/8792/13836
+  bags
+    bag1=,id=114821
+  .bots give Vouteigledq 241320 1
+  .bots give Vouteigledq 242747 1
+  .bots give Vouteigledq 243734 1
+  .bots give Vouteigledq 241308 5
+
+bot Krargaesadq Dwarf Female Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279612 1279614
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmZbZMjZmZMYMz2AAAAwgxAGzihBGYWYhWshZAzMYmZA
+  gear
+    head=,id=271510,bonus_id=13334/6652/13696/13847/13692/13698/12854/13695,enchant_id=8017,gem_id=240908,crafted_stats=32/36 # stats-from-sheet (within 4)
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240908
+    shoulder=,id=271508,bonus_id=6652/13335/13694/13697/12854,enchant_id=8001,crafted_stats=49/36 # stats-from-sheet (within 4)
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/12854/42/14049/13690/13698/1587,enchant_id=7987,crafted_stats=36/32 # stats-from-sheet (within 4)
+    shirt=,id=268274
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240908
+    hands=,id=271511,bonus_id=6652/13335/13691/13697/12854,enchant_id=8729,crafted_stats=36/49 # stats-from-sheet (within 4)
+    waist=,id=268256,bonus_id=41/13696/13662/13335/13848
+    legs=,id=268225,bonus_id=6652/13662/13335/13848,enchant_id=8159
+    feet=,id=268247,bonus_id=6652/13662/13335/12854,enchant_id=7963
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240908
+    finger2=,id=272149,bonus_id=13668/12854,enchant_id=7967,gem_id=240902
+    trinket1=,id=270175,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=6652/13335/12856
+    main_hand=,id=271093,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/13852/12497/13751/14001/13771/8960/8791/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Krargaesadq 241326 1
+  .bots give Krargaesadq 242747 1
+  .bots give Krargaesadq 243734 2
+  .bots give Krargaesadq 241308 1
+  .bots give Krargaesadq 241288 4
+  .bots give Krargaesadq 271884 1
+
+party Kedrelsordq,Naevlondq,Neldrineidq,Vouteigledq,Krargaesadq
+  instance 2825 mythic
+  keystone_route log-24460440
+
+bot Kedrelsordr Dwarf Male DeathKnight Blood 90
+  runes 1279599 1279605 1287555 1279609 1279614
+  talents CoPAAAAAAAAAAAAAAAAAAAAAAwMzyYGmxMzMMbzMz0MbzMjZmBAAAAwMMzMzMjZGDAYmZmZGAAADMwMW0YZDw2A2AMjBAAYmBMGA
+  gear
+    head=,id=281239,bonus_id=6652/13696/13662/13335/14049/12854/13695,enchant_id=7991,gem_id=240890
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240892
+    shoulder=,id=271472,bonus_id=13335/40/13694/13697/12854,enchant_id=7973,crafted_stats=36/32 # stats-from-sheet (within 1; off the sheet: Liquid Luster (item level 295))
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271477,bonus_id=6652/13335/13848/13690/13698/1597,enchant_id=7987,crafted_stats=32/49 # stats-from-sheet (within 1; off the sheet: Liquid Luster (item level 295))
+    shirt=,id=268274
+    wrist=,id=237834,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8790/13836/13696,gem_id=240890
+    hands=,id=271475,bonus_id=13335/13691/6652/13697/12854
+    waist=,id=268259,bonus_id=6652/13696/13662/13335/13848/13695,gem_id=240890
+    legs=,id=271473,bonus_id=13335/40/13708/13848/13693/13698/1597,enchant_id=8159,crafted_stats=36/32 # stats-from-sheet (within 1; off the sheet: Liquid Luster (item level 295))
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=8019
+    finger1=,id=281029,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240890
+    finger2=,id=268266,bonus_id=40/13668/13335/12854,enchant_id=7967,gem_id=240890
+    trinket1=,id=270175,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=42/13335/12856
+    main_hand=,id=268213,bonus_id=6652/13335/13848,enchant_id=6241
+  bags
+    bag1=,id=114821
+  .bots give Kedrelsordr 241324 1
+  .bots give Kedrelsordr 259085 5
+  .bots give Kedrelsordr 242747 1
+  .bots give Kedrelsordr 243734 1
+  .bots give Kedrelsordr 271887 6
+  .bots give Kedrelsordr 271884 4
+
+bot Naevlondr NightElf Female Priest Holy 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents CEQAAAAAAAAAAAAAAAAAAAAAAADAAAAAAYzMzYWGzMmZMMDsMzMzAAAAYYWmhZmZGmxMDgZKAmZBDhxsMAjBWMmZBgZMzYMYGgZmZgB
+  gear
+    head=,id=271874,bonus_id=6652/13696/13662/13334/13846/12854,enchant_id=7961
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240983/240910
+    shoulder=,id=271553,bonus_id=12854/13335/13694/6652/13697,enchant_id=8031,crafted_stats=49/36 # stats-from-sheet (within 4; off the sheet: flask of item level 278)
+    back=,id=193763,bonus_id=13440/6652/13662/12699/12846
+    chest=,id=271558,bonus_id=13690/13440/6652/13698/12854,enchant_id=7987
+    shirt=,id=268274
+    wrist=,id=239648,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836/13696
+    hands=,id=271556,bonus_id=12846/6652/13440/13691/13697/1574,enchant_id=8728,crafted_stats=32/49 # stats-from-sheet (within 4; off the sheet: flask of item level 278)
+    waist=,id=239649,bonus_id=12214/13667/12497/13751/14001/8960/12384/8791/13836/13696
+    legs=,id=271554,bonus_id=12846/6652/13440/13693/13698/1574,enchant_id=7937,crafted_stats=32/49 # stats-from-sheet (within 4; off the sheet: flask of item level 278)
+    feet=,id=268218,bonus_id=6652/13662/13335/12854,enchant_id=7993
+    finger1=,id=159459,bonus_id=13440/40/13668/12699/12846,enchant_id=7967,gem_id=240890
+    finger2=,id=251148,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240910
+    trinket1=,id=270162,bonus_id=6652/13334/12854
+    trinket2=,id=270164,bonus_id=6652/13334/13696/12854
+    main_hand=,id=271092,bonus_id=6652/13334/12856,enchant_id=8039
+    off_hand=,id=273779,bonus_id=13440/6652/12699/12846
+  bags
+    bag1=,id=114821
+  .bots give Naevlondr 241326 1
+  .bots give Naevlondr 242275 1
+  .bots give Naevlondr 243734 1
+  .bots give Naevlondr 271887 3
+  keystone 586 20
+
+bot Neldrineidr Human Male Warrior Arms 90
+  runes 1279599 1279603 1287555 1279610 1279614
+  talents CcEAAAAAAAAAAAAAAAAAAAAAAgZmZmFz8AzMzAAAAMMNMGzMbmZmZGzMmZAAAAAMWmZgJMW2GYBMgZYCMD2AzMMMYWMbDwMDAmhBA
+  gear
+    head=,id=271456,bonus_id=12846/13334/6652/14049/13696/13692/13698/1574,enchant_id=8017
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12856,gem_id=240906/240983
+    shoulder=,id=271454,bonus_id=6652/13335/13694/13697/12854,enchant_id=8001
+    back=,id=268253,bonus_id=6652/13662/13334/12854
+    chest=,id=271459,bonus_id=13334/42/13690/13698/12854,enchant_id=7987
+    wrist=,id=237834,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836/13696
+    hands=,id=271457,bonus_id=12854/13691/13697/1587
+    waist=,id=268259,bonus_id=6652/13696/13662/13334/12854
+    legs=,id=271455,bonus_id=13334/6652/13708/13693/13698/12854,enchant_id=8159
+    feet=,id=237828,bonus_id=12214/13667/12497/13751/14001/8960/12384/8790/13836,enchant_id=7963
+    finger1=,id=240949,bonus_id=12214/13667/12497/13751/14001/8790/13836,enchant_id=7967,gem_id=240906
+    finger2=,id=273792,bonus_id=13440/6652/13668/12699/12846,enchant_id=7967,gem_id=240906
+    trinket1=,id=270173,bonus_id=6652/13334/12848
+    trinket2=,id=281215,bonus_id=6652/13334/12854
+    main_hand=,id=268213,bonus_id=6652/13334/12856,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Neldrineidr 241326 1
+  .bots give Neldrineidr 242275 1
+  .bots give Neldrineidr 243734 1
+  .bots give Neldrineidr 241288 5
+
+bot Vouteigledr Nightborne Male Mage Arcane 90
+  runes 1279599 1279603 1287555 1279609 1279614
+  talents C4DAAAAAAAAAAAAAAAAAAAAAAYGmZZmxsgZGamxAAAwAAmZmmlllZAAsBAwGjZmhNLzYmlZMmxMzwGzMzMzAAMAAADwMDMzAghZmB
+  gear
+    head=,id=271564,bonus_id=13334/40/13846/13695/13692/13698/12854,enchant_id=8017,gem_id=240983,crafted_stats=49/32 # stats-from-sheet (within 2)
+    neck=,id=268265,bonus_id=6652/13668/13334/13987/12854,gem_id=240916/240916
+    shoulder=,id=271562,bonus_id=13335/13694/6652/13697/12854,enchant_id=8001
+    back=,id=251132,bonus_id=6652/13662/12854
+    chest=,id=271567,bonus_id=6652/13335/13690/13698/12854,enchant_id=7987,crafted_stats=49/32 # stats-from-sheet (within 2)
+    shirt=,id=44693
+    wrist=,id=239648,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8792/13836/13696,gem_id=240916
+    hands=,id=239653,bonus_id=12214/13667/12497/13751/14001/8792/13836
+    waist=,id=268257,bonus_id=6652/13696/13662/13335/12854/13695,gem_id=240916
+    legs=,id=271563,bonus_id=13334/6652/14049/13693/13698/12854,enchant_id=7935,crafted_stats=49/32 # stats-from-sheet (within 2)
+    feet=,id=239654,bonus_id=12214/13667/12497/13751/14001/8795/13836,enchant_id=7963
+    finger1=,id=268266,bonus_id=6652/13668/13335/12854,enchant_id=7967,gem_id=240916
+    finger2=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240916
+    trinket1=,id=250215,bonus_id=6652/12856
+    trinket2=,id=281215,bonus_id=6652/13334/12856
+    main_hand=,id=271092,bonus_id=43/13334/12856,enchant_id=8689
+    off_hand=,id=245769,bonus_id=12214/13852/12497/13751/14001/13771/8960/8792/13836
+  bags
+    bag1=,id=114821
+  .bots give Vouteigledr 241320 1
+  .bots give Vouteigledr 242747 1
+  .bots give Vouteigledr 243734 1
+  .bots give Vouteigledr 241308 5
+
+bot Krargaesadr Dwarf Female Rogue Subtlety 90
+  runes 1279599 1279603 1287555 1279612 1279614
+  talents CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbLjxMMjhZmZGzMbzYmZbZMjZmZMYMz2AAAAwgxAGzihBGYWYhWshZAzMYmZA
+  gear
+    head=,id=271510,bonus_id=13334/6652/13696/13847/13692/13698/12854/13695,enchant_id=8017,gem_id=240908,crafted_stats=32/36 # stats-from-sheet (within 4)
+    neck=,id=268265,bonus_id=6652/13668/13335/13848/13987,gem_id=240983/240908
+    shoulder=,id=271508,bonus_id=6652/13335/13694/13697/12854,enchant_id=8001,crafted_stats=49/36 # stats-from-sheet (within 4)
+    back=,id=268253,bonus_id=6652/13662/13335/13848
+    chest=,id=271513,bonus_id=13334/12854/42/14049/13690/13698/1587,enchant_id=7987,crafted_stats=36/32 # stats-from-sheet (within 4)
+    shirt=,id=268274
+    wrist=,id=244576,bonus_id=12214/13667/13695/12497/13751/14001/8960/12384/8791/13836/13696,gem_id=240908
+    hands=,id=271511,bonus_id=6652/13335/13691/13697/12854,enchant_id=8729,crafted_stats=36/49 # stats-from-sheet (within 4)
+    waist=,id=268256,bonus_id=41/13696/13662/13335/13848
+    legs=,id=268225,bonus_id=6652/13662/13335/13848,enchant_id=8159
+    feet=,id=268247,bonus_id=6652/13662/13335/12854,enchant_id=7963
+    finger1=,id=281029,bonus_id=6652/13668/13334/12854,enchant_id=7967,gem_id=240908
+    finger2=,id=272149,bonus_id=13668/12854,enchant_id=7967,gem_id=240902
+    trinket1=,id=270175,bonus_id=6652/13335/13848
+    trinket2=,id=281215,bonus_id=6652/13335/12856
+    main_hand=,id=271093,bonus_id=6652/13335/13848,enchant_id=8689
+    off_hand=,id=237837,bonus_id=12214/13852/12497/13751/14001/13771/8960/8791/13836,enchant_id=8689
+  bags
+    bag1=,id=114821
+  .bots give Krargaesadr 241326 1
+  .bots give Krargaesadr 242747 1
+  .bots give Krargaesadr 243734 2
+  .bots give Krargaesadr 241308 1
+  .bots give Krargaesadr 241288 4
+  .bots give Krargaesadr 271884 1
+
+party Kedrelsordr,Naevlondr,Neldrineidr,Vouteigledr,Krargaesadr
+  instance 2825 mythic
+  keystone_route log-24460440

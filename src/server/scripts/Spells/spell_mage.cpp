@@ -23,6 +23,7 @@
 
 #include "AreaTrigger.h"
 #include "AreaTriggerAI.h"
+#include "BotAI.h"
 #include "BotCombatMetrics.h"
 #include "BotEventLog.h"
 #include "CellImpl.h"
@@ -33,6 +34,7 @@
 #include "GridNotifiersImpl.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
+#include "RefractionRules.h"
 #include "ScriptMgr.h"
 #include "Spell.h"
 #include "SpellAuraEffects.h"
@@ -49,7 +51,17 @@
 
 enum MageSpells
 {
+    SPELL_MAGE_ENERGIZED_BARRIERS                = 386828,
     SPELL_MAGE_AETHER_ATTUNEMENT                 = 453600,
+    SPELL_MAGE_AMPLIFIED_REFRACTION              = 1309793,
+    SPELL_MAGE_MIRROR_IMAGE                      = 55342,
+    SPELL_MAGE_MIRROR_IMAGE_SUMMON               = 321686,
+    SPELL_MAGE_REABSORPTION                      = 382820,
+    SPELL_MAGE_REABSORPTION_HEAL                 = 382998,
+    SPELL_MAGE_REDUPLICATION                     = 382569,
+    SPELL_MAGE_REFRACTION                        = 1309786,
+    SPELL_MAGE_REFRACTION_DISPLAY                = 1309787,
+    SPELL_MAGE_REFRACTIVE_IMAGES                 = 1309497,
     SPELL_MAGE_AETHER_ATTUNEMENT_TALENT          = 1243307,
     SPELL_MAGE_ALEXSTRASZAS_FURY                 = 235870,
     SPELL_MAGE_ALTER_TIME_AURA                   = 110909,
@@ -1281,6 +1293,27 @@ class spell_mage_blazing_barrier : public AuraScript
     {
         DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_mage_blazing_barrier::CalculateAmount, EFFECT_0, SPELL_AURA_SCHOOL_ABSORB);
         OnEffectProc += AuraEffectProcFn(spell_mage_blazing_barrier::HandleProc, EFFECT_1, SPELL_AURA_DUMMY);
+    }
+};
+
+// 11426 - Ice Barrier, 235313 - Blazing Barrier, 235450 - Prismatic Barrier
+// Energized Barriers 386828: "Casting [the] Barrier removes all snare effects."
+class spell_mage_energized_barriers : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MAGE_ENERGIZED_BARRIERS });
+    }
+
+    void HandleCast() const
+    {
+        if (GetCaster()->HasAura(SPELL_MAGE_ENERGIZED_BARRIERS))
+            GetCaster()->RemoveMovementImpairingAuras(false);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_mage_energized_barriers::HandleCast);
     }
 };
 
@@ -3560,7 +3593,76 @@ struct at_mage_meteor_burn : public AreaTriggerAI
 
     void OnUnitExit(Unit* unit, AreaTriggerExitReason /*reason*/) override
     {
-        unit->RemoveAurasDueToSpell(SPELL_MAGE_METEOR_BURN_DAMAGE, at->GetCasterGuid());
+        unit->RemoveOwnedAura(SPELL_MAGE_METEOR_BURN_DAMAGE, at->GetCasterGuid());
+    }
+};
+
+// 55342 - Mirror Image
+// The images are summoned by 321686, as many as effect 1 says. "Taking direct damage will cause one of your images to dissipate."
+class spell_mage_mirror_image : public SpellScript
+{
+    static constexpr float IMAGE_DISTANCE = 2.0f;
+
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ SPELL_MAGE_MIRROR_IMAGE_SUMMON, SPELL_MAGE_REFRACTIVE_IMAGES, SPELL_MAGE_AMPLIFIED_REFRACTION })
+            && ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+    }
+
+    void HandleCast() const
+    {
+        Unit* mage = GetCaster();
+        CastSpellExtraArgs const args = CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK, .TriggeringSpell = GetSpell() };
+        int32 const images = int32(GetEffectInfo(EFFECT_1).CalcValue(mage));
+        for (int32 i = 0; i < images; ++i)
+            mage->CastSpell(mage->GetNearPosition(IMAGE_DISTANCE, float(2 * M_PI) * float(i) / float(images)), SPELL_MAGE_MIRROR_IMAGE_SUMMON, args);
+        if (mage->HasAura(SPELL_MAGE_REFRACTIVE_IMAGES))
+            mage->CastSpell(mage, SPELL_MAGE_AMPLIFIED_REFRACTION, args);
+        TC_LOG_DEBUG("spells.mage", "Mirror Image 55342: {} summons {} images, Amplified Refraction {}", mage->GetName(), images,
+            mage->HasAura(SPELL_MAGE_AMPLIFIED_REFRACTION));
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_mage_mirror_image::HandleCast);
+    }
+};
+
+class spell_mage_mirror_image_aura : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MAGE_REABSORPTION, SPELL_MAGE_REABSORPTION_HEAL })
+            && ValidateSpellEffect({ { SPELL_MAGE_REDUPLICATION, EFFECT_0 } });
+    }
+
+    static bool CheckProc(AuraScript const&, ProcEventInfo const& eventInfo)
+    {
+        DamageInfo const* damage = eventInfo.GetDamageInfo();
+        return damage && damage->GetDamage() + damage->GetAbsorb() > 0;
+    }
+
+    void HandleProc(ProcEventInfo const& /*eventInfo*/)
+    {
+        Unit* mage = GetTarget();
+        std::list<TempSummon*> images;
+        mage->GetAllMinionsByEntry(images, PET_MIRROR_IMAGE);
+        std::erase_if(images, [](TempSummon const* image) { return !image->IsAlive() || !image->IsInWorld(); });
+        if (images.empty())
+            return;
+
+        images.front()->DespawnOrUnsummon();
+        TC_LOG_DEBUG("spells.mage", "Mirror Image 55342: an image of {} dissipates, {} left", mage->GetName(), images.size() - 1);
+        if (mage->HasAura(SPELL_MAGE_REABSORPTION))
+            mage->CastSpell(mage, SPELL_MAGE_REABSORPTION_HEAL, TRIGGERED_FULL_MASK);
+        if (AuraEffect const* reduplication = mage->GetAuraEffect(SPELL_MAGE_REDUPLICATION, EFFECT_0))
+            mage->GetSpellHistory()->ModifyCooldown(GetId(), -Milliseconds(reduplication->GetAmountAsInt()));
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_mage_mirror_image_aura::CheckProc);
+        OnProc += AuraProcFn(spell_mage_mirror_image_aura::HandleProc);
     }
 };
 
@@ -3669,6 +3771,105 @@ class spell_mage_pyrotechnics : public AuraScript
     void Register() override
     {
         OnEffectProc += AuraEffectProcFn(spell_mage_pyrotechnics::HandleProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+// 1309497 - Refractive Images: "$s1% of damage you would take is instead dealt over $1309787d."
+class spell_mage_refractive_images : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_2 }, { SPELL_MAGE_REFRACTION, EFFECT_1 }, { SPELL_MAGE_REFRACTION_DISPLAY, EFFECT_1 } });
+    }
+
+    static void CalculateAmount(AuraScript const&, AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/)
+    {
+        amount = -1;
+    }
+
+    void HandleAbsorb(AuraEffect* /*aurEff*/, DamageInfo& dmgInfo, uint32& /*absorbAmount*/)
+    {
+        // The aura has no amount to use up
+        PreventDefaultAction();
+        if (dmgInfo.GetSpellInfo() && dmgInfo.GetSpellInfo()->Id == SPELL_MAGE_REFRACTION)
+            return;
+
+        Unit* mage = GetTarget();
+        // The shares are of the whole hit, what another shield took of it before this one included
+        double const pct = GetEffectInfo(EFFECT_0).CalcValue(mage);
+        RefractionRules::Split const split = RefractionRules::SplitHit(double(dmgInfo.GetDamage()) + dmgInfo.GetAbsorb(), pct);
+        dmgInfo.ModifyDamage(-int32(split.Prevented));
+        uint32 const delayed = std::min(uint32(split.Delayed), dmgInfo.GetDamage());
+        if (!delayed)
+            return;
+
+        dmgInfo.AbsorbDamage(delayed);
+        // The aura's own absorb is prevented, so no SpellAbsorbLog holds this part
+        BotAI::NoteAbsorbPart(mage, GetId(), delayed);
+
+        Aura* refraction = mage->GetAura(SPELL_MAGE_REFRACTION, mage->GetGUID());
+        if (refraction && refraction->IsExpired())
+            refraction = nullptr;
+        double pool = delayed;
+        if (refraction)
+            if (AuraEffect const* left = refraction->GetEffect(EFFECT_1))
+                pool += std::max<double>(left->GetAmount(), 0.0);
+        double const tick = RefractionRules::TickOf(pool);
+
+        // A running Refraction keeps the moment of its next tick
+        if (refraction)
+        {
+            if (AuraEffect* damage = refraction->GetEffect(EFFECT_0))
+                damage->ChangeAmount(tick);
+            if (AuraEffect* left = refraction->GetEffect(EFFECT_1))
+                left->ChangeAmount(pool);
+        }
+        else
+            mage->CastSpell(mage, SPELL_MAGE_REFRACTION, Amounts(tick, pool));
+        mage->CastSpell(mage, SPELL_MAGE_REFRACTION_DISPLAY, Amounts(tick, pool));
+        TC_LOG_DEBUG("spells.mage", "Refractive Images 1309497: {} at {}% prevents {:.0f} and delays {}, pool {:.0f}, {:.0f} a tick", mage->GetName(), pct,
+            split.Prevented, delayed, pool, tick);
+    }
+
+    static CastSpellExtraArgs Amounts(double tick, double pool)
+    {
+        CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
+        args.AddSpellMod(SPELLVALUE_BASE_POINT0, int32(tick));
+        args.AddSpellMod(SPELLVALUE_BASE_POINT1, int32(pool));
+        return args;
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_mage_refractive_images::CalculateAmount, EFFECT_2, SPELL_AURA_SCHOOL_ABSORB);
+        OnEffectAbsorb += AuraEffectAbsorbFn(spell_mage_refractive_images::HandleAbsorb, EFFECT_2);
+    }
+};
+
+// 1309786 - Refraction: effect 1 holds the damage left; the aura ends with it
+class spell_mage_refraction : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 }, { SPELL_MAGE_REFRACTION_DISPLAY, EFFECT_1 } });
+    }
+
+    void HandleTick(AuraEffect const* aurEff)
+    {
+        AuraEffect* left = GetEffect(EFFECT_1);
+        if (!left)
+            return;
+
+        left->ChangeAmount(std::max<double>(left->GetAmount() - aurEff->GetAmount(), 0.0));
+        if (AuraEffect* display = GetTarget()->GetAuraEffect(SPELL_MAGE_REFRACTION_DISPLAY, EFFECT_1, GetTarget()->GetGUID()))
+            display->ChangeAmount(left->GetAmount());
+        if (left->GetAmount() <= 0.0)
+            SetDuration(0);
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_mage_refraction::HandleTick, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE);
     }
 };
 
@@ -4690,6 +4891,7 @@ void AddSC_mage_spell_scripts()
     RegisterSpellScript(spell_mage_arcane_missiles);
     RegisterSpellScript(spell_mage_arcane_missiles_damage);
     RegisterSpellScript(spell_mage_blazing_barrier);
+    RegisterSpellScript(spell_mage_energized_barriers);
     RegisterAreaTriggerAI(areatrigger_mage_blizzard);
     RegisterSpellScript(spell_mage_blizzard_damage);
     RegisterSpellScript(spell_mage_burning_determination);
@@ -4756,12 +4958,15 @@ void AddSC_mage_spell_scripts()
     RegisterSpellScript(spell_mage_meteor);
     RegisterAreaTriggerAI(at_mage_meteor);
     RegisterAreaTriggerAI(at_mage_meteor_burn);
+    RegisterSpellAndAuraScriptPair(spell_mage_mirror_image, spell_mage_mirror_image_aura);
     RegisterSpellScript(spell_mage_molten_fury);
     RegisterSpellScript(spell_mage_polymorph_visual);
     RegisterSpellScript(spell_mage_prismatic_barrier);
     RegisterSpellScript(spell_mage_pyrotechnics);
     RegisterSpellScript(spell_mage_radiant_spark);
     RegisterSpellScript(spell_mage_ray_of_frost);
+    RegisterSpellScript(spell_mage_refraction);
+    RegisterSpellScript(spell_mage_refractive_images);
     RegisterSpellScript(spell_mage_ring_of_frost);
     RegisterSpellAndAuraScriptPair(spell_mage_ring_of_frost_freeze, spell_mage_ring_of_frost_freeze_AuraScript);
     RegisterSpellScript(spell_mage_scald);

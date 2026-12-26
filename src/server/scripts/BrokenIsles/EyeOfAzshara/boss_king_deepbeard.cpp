@@ -281,7 +281,7 @@ struct at_king_deepbeard_call_the_seas : AreaTriggerAI
 
     void OnUnitExit(Unit* unit, AreaTriggerExitReason /*reason*/) override
     {
-        unit->RemoveAurasDueToSpell(SPELL_CALL_THE_SEAS_DAMAGE);
+        unit->RemoveOwnedAura(SPELL_CALL_THE_SEAS_DAMAGE);
     }
 };
 

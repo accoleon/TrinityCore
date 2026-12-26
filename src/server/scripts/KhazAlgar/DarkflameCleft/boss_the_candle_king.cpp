@@ -487,7 +487,7 @@ struct at_the_candle_king_molten_wax : public AreaTriggerAI
 
     void OnUnitExit(Unit* unit, AreaTriggerExitReason /*reason*/) override
     {
-        unit->RemoveAurasDueToSpell(SPELL_MOLTEN_WAX_DAMAGE);
+        unit->RemoveOwnedAura(SPELL_MOLTEN_WAX_DAMAGE);
     }
 };
 
@@ -502,7 +502,7 @@ struct at_the_candle_king_candlelight : AreaTriggerAI
             return;
 
         unit->CastSpell(unit, SPELL_CANDLELIGHT, TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR);
-        unit->RemoveAurasDueToSpell(SPELL_DARKLIGHT_DEBUFF);
+        unit->RemoveOwnedAura(SPELL_DARKLIGHT_DEBUFF);
     }
 
     void OnUnitExit(Unit* unit, AreaTriggerExitReason /*reason*/) override

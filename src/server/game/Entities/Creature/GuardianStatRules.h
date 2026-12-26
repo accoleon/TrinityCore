@@ -29,6 +29,8 @@ namespace GuardianStatRules
     constexpr float RUNE_WEAPON_ATTACK_POWER = 1.0f / 3.0f;
     /// Share of the owner's spell power an Earth Elemental has as attack power (SimulationCraft).
     constexpr float EARTH_ELEMENTAL_SPELL_POWER = 0.25f;
+    /// Share of the owner's spell power a Mirror Image has, from its logged Frostbolts 59638 (SimulationCraft has 0.55).
+    constexpr float MIRROR_IMAGE_SPELL_POWER = 0.65f;
 
     // Swing times in milliseconds before haste (SimulationCraft, and the logged gaps at the owner's haste).
     constexpr unsigned int BLOOD_BEAST_SWING = 1000;

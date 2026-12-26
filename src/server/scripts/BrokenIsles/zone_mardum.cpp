@@ -5272,7 +5272,7 @@ namespace Scripts::BrokenIsles::Mardum
 
         void OnUnitExit(Unit* unit, AreaTriggerExitReason /*reason*/) override
         {
-            unit->RemoveAurasDueToSpell(Spells::NefariousCarrionStormAura);
+            unit->RemoveOwnedAura(Spells::NefariousCarrionStormAura);
         }
     };
 
@@ -5291,7 +5291,7 @@ namespace Scripts::BrokenIsles::Mardum
 
         void OnUnitExit(Unit* unit, AreaTriggerExitReason /*reason*/) override
         {
-            unit->RemoveAurasDueToSpell(Spells::FelBeamDamage);
+            unit->RemoveOwnedAura(Spells::FelBeamDamage);
         }
     };
 

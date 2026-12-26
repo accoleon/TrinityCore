@@ -30,6 +30,7 @@
 #include "BotLootMgr.h"
 #include "BotMgr.h"
 #include "BotRotationMgr.h"
+#include "BotStageMgr.h"
 #include "BotWalkValidator.h"
 #include "CellImpl.h"
 #include "ConditionMgr.h"
@@ -4110,6 +4111,12 @@ bool BotQuestMgr::CastStepSpell(Player* bot, State& state, BotGuideStep const& s
     Item* targetItem = nullptr;
     if (stepSpell->HasEffect(SPELL_EFFECT_TRADE_SKILL))
     {
+        if (sBotStageMgr->IsGearPinned(bot->GetGUID()))
+        {
+            failure = "trade skill spell " + std::to_string(step.SpellId) + " would replace the enchant of a staged weapon";
+            BOT_QUEST_DIAG(bot, state, failure);
+            return false;
+        }
         castId = 0;
         Item* weapon = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
         SkillLineAbilityMapBounds const bounds = sSpellMgr->GetSkillLineAbilityMapBounds(step.SpellId);

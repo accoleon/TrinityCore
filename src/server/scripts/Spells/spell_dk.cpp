@@ -3804,7 +3804,7 @@ struct at_dk_death_and_decay : AreaTriggerAI
             }
         }
 
-        unit->RemoveAurasDueToSpell(SPELL_DK_GRIP_OF_THE_DEAD_SNARE, at->GetCasterGuid());
+        unit->RemoveOwnedAura(SPELL_DK_GRIP_OF_THE_DEAD_SNARE, at->GetCasterGuid());
     }
 };
 

@@ -2106,7 +2106,7 @@ struct areatrigger_hun_tar_trap : AreaTriggerAI
 
     void OnUnitExit(Unit* unit, AreaTriggerExitReason /*reason*/) override
     {
-        unit->RemoveAurasDueToSpell(SPELL_HUNTER_TAR_TRAP_SLOW, at->GetCasterGuid());
+        unit->RemoveOwnedAura(SPELL_HUNTER_TAR_TRAP_SLOW, at->GetCasterGuid());
     }
 };
 

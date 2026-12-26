@@ -309,7 +309,7 @@ struct at_the_curator_rtk_power_discharge : AreaTriggerAI
 
     void OnUnitExit(Unit* unit, AreaTriggerExitReason /*reason*/) override
     {
-        unit->RemoveAurasDueToSpell(SPELL_POWER_DISCHARGE_DAMAGE, at->GetCasterGuid());
+        unit->RemoveOwnedAura(SPELL_POWER_DISCHARGE_DAMAGE, at->GetCasterGuid());
     }
 };
 

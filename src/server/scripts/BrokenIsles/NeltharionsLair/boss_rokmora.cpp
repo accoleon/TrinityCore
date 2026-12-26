@@ -335,7 +335,7 @@ struct at_rokmora_choking_dust : AreaTriggerAI
 
     void OnUnitExit(Unit* unit, AreaTriggerExitReason /*reason*/) override
     {
-        unit->RemoveAurasDueToSpell(SPELL_CHOKING_DUST_DAMAGE);
+        unit->RemoveOwnedAura(SPELL_CHOKING_DUST_DAMAGE);
     }
 };
 
@@ -355,7 +355,7 @@ struct at_rokmora_crystalline_ground : AreaTriggerAI
 
     void OnUnitExit(Unit* unit, AreaTriggerExitReason /*reason*/) override
     {
-        unit->RemoveAurasDueToSpell(SPELL_CRYSTALLINE_GROUND_PERIODIC);
+        unit->RemoveOwnedAura(SPELL_CRYSTALLINE_GROUND_PERIODIC);
     }
 };
 

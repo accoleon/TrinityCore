@@ -361,7 +361,7 @@ struct at_mana_devourer_energy_void : AreaTriggerAI
 
     void OnUnitExit(Unit* unit, AreaTriggerExitReason /*reason*/) override
     {
-        unit->RemoveAurasDueToSpell(SPELL_ENERGY_VOID_DAMAGE);
+        unit->RemoveOwnedAura(SPELL_ENERGY_VOID_DAMAGE);
 
         if (!GetInsidePlayersCount())
         {

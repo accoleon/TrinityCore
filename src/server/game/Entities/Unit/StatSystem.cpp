@@ -1491,6 +1491,11 @@ void Guardian::UpdateAttackPowerAndDamage(bool ranged)
             bonusAP = GuardianStatRules::EarthElementalAttackPower(float(owner->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_MAGIC)),
                 primal ? float(primal->GetAmount()) : 0.0f);
         }
+        else if (GetEntry() == PET_MIRROR_IMAGE)
+        {
+            val = 0.0f;
+            SetBonusDamage(int32(owner->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FROST) * GuardianStatRules::MIRROR_IMAGE_SPELL_POWER));
+        }
         else if (IsSpiritWolf()) //wolf benefit from shaman's attack power
         {
             float dmg_multiplier = 0.31f;

@@ -410,7 +410,7 @@ struct at_orator_krix_vizk_chains_of_oppression : AreaTriggerAI
         if (!unit->IsPlayer())
             return;
 
-        unit->RemoveAurasDueToSpell(SPELL_CHAINS_OF_OPPRESSION_PERIODIC);
+        unit->RemoveOwnedAura(SPELL_CHAINS_OF_OPPRESSION_PERIODIC);
     }
 };
 
@@ -437,7 +437,7 @@ struct at_orator_krix_vizk_lingering_influence : AreaTriggerAI
         if (!unit->IsPlayer())
             return;
 
-        unit->RemoveAurasDueToSpell(SPELL_LINGERING_INFLUENCE_DAMAGE);
+        unit->RemoveOwnedAura(SPELL_LINGERING_INFLUENCE_DAMAGE);
     }
 
     void OnInitialize() override

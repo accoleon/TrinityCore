@@ -1059,7 +1059,7 @@ struct at_den_of_nalorakk_snowdrift : AreaTriggerAI
         if (!unit->IsPlayer())
             return;
 
-        unit->RemoveAurasDueToSpell(SPELL_SNOWDRIFT_SLOW);
+        unit->RemoveOwnedAura(SPELL_SNOWDRIFT_SLOW);
         TC_LOG_DEBUG("scripts", "Den of Nalorakk: Snowdrift 40505: {} left, aura {} present {}", unit->GetName(), uint32(SPELL_SNOWDRIFT_SLOW),
             unit->HasAura(SPELL_SNOWDRIFT_SLOW));
     }

@@ -772,8 +772,8 @@ struct at_shade_of_medivh_ceaseless_winter : AreaTriggerAI
 
     void OnUnitExit(Unit* unit, AreaTriggerExitReason /*reason*/) override
     {
-        unit->RemoveAurasDueToSpell(SPELL_CEASELESS_WINTER_DAMAGE);
-        unit->RemoveAurasDueToSpell(SPELL_CEASELESS_WINTER_PERIODIC);
+        unit->RemoveOwnedAura(SPELL_CEASELESS_WINTER_DAMAGE);
+        unit->RemoveOwnedAura(SPELL_CEASELESS_WINTER_PERIODIC);
     }
 
 private:
@@ -838,7 +838,7 @@ struct at_shade_of_medivh_flame_wreath : AreaTriggerAI
 
         if (unit->HasAura(SPELL_FLAME_WREATH_PERIODIC_DAMAGE))
         {
-            unit->RemoveAurasDueToSpell(SPELL_FLAME_WREATH_PERIODIC_DAMAGE);
+            unit->RemoveOwnedAura(SPELL_FLAME_WREATH_PERIODIC_DAMAGE);
             caster->CastSpell(unit, SPELL_FLAME_WREATH_AREA_DAMAGE, TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR);
             at->Remove();
         }

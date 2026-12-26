@@ -67,6 +67,10 @@ when knows(235450) and ready(235450) and in_combat and not has_aura(235450) and 
 when knows(122) and ready(122) and in_combat and not (group_tank and group_tank_hp > 0) and (melee_attackers_within(8) >= 2 or (melee_attackers_within(8) >= 1 and self_hp_pct <= 60)) -> cast 122 self
 when knows(1449) and ready(1449) and in_combat and melee_attackers_within(10) >= 3 and self_mana_pct >= 15 -> cast 1449 self
 
+# Mirror Image: the logged mages press it as they are hurt, and in a boss fight or a pack 20 to 30 s after it is ready again or the fight began,
+# about once in two to three minutes. With Refractive Images 1309497 it prevents and delays 30 percent of every hit for its 15 s.
+when knows(55342) and ready(55342) and in_combat and victim and (self_hp_pct <= 70 or ((boss_fight or enemies_within(40) >= 5) and ready_ms(55342) >= 20000)) -> cast 55342 self
+
 # Cooldowns: Arcane Surge in a boss fight (`boss_fight`: a raid's encounter, a boss, or outside a raid a victim of ten
 # times the bot's health), so raid trash does not spend it seconds before the boss pull; Touch of the Magi inside Arcane
 # Surge 365362 or with Arcane Surge more than 30 s away (actions.cooldowns:

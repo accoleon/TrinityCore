@@ -975,8 +975,7 @@ struct at_hoardmonger_bonespike : AreaTriggerAI
     // Bonespiked has no duration: it lasts while the unit stays in the spike.
     void OnUnitExit(Unit* unit, AreaTriggerExitReason /*reason*/) override
     {
-        if (unit->HasAura(SPELL_BONESPIKED))
-            unit->RemoveAurasDueToSpell(SPELL_BONESPIKED);
+        unit->RemoveOwnedAura(SPELL_BONESPIKED);
     }
 };
 

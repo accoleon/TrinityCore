@@ -481,6 +481,29 @@ private:
     uint32 _damageAmount = 0;
 };
 
+// 18499 - Berserker Rage
+// Fearless 1271925: "Berserker Rage removes all movement speed-impairing effects."
+class spell_warr_berserker_rage_fearless : public SpellScript
+{
+    static constexpr uint32 SPELL_WARRIOR_FEARLESS = 1271925;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_WARRIOR_FEARLESS });
+    }
+
+    void HandleCast() const
+    {
+        if (GetCaster()->HasAura(SPELL_WARRIOR_FEARLESS))
+            GetCaster()->RemoveMovementImpairingAuras(false);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_warr_berserker_rage_fearless::HandleCast);
+    }
+};
+
 // 100 - Charge
 class spell_warr_charge : public SpellScript
 {
@@ -4663,6 +4686,7 @@ class spell_warr_veteran_vitality : public AuraScript
 void AddSC_warrior_spell_scripts()
 {
     RegisterSpellScript(spell_warr_armored_to_the_teeth);
+    RegisterSpellScript(spell_warr_berserker_rage_fearless);
     RegisterSpellScript(spell_warr_bladestorm_violent_euphoria);
     RegisterSpellScript(spell_warr_bladestorm_imminent_demise);
     RegisterSpellScript(spell_warr_recklessness_rampaging_berserker);

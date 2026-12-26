@@ -1,0 +1,60 @@
+22980036 DeathKnight DeathKnight-Blood over the budget 840 left {'crit': 261, 'haste': 199, 'mastery': 159, 'versatility': 941} food ((1285644, 'Hearty Well Fed'),) flask ((1235110, 'Flask of the Blood Knights'),) converted off [0, 0, 0]
+24309606 Shaman Shaman-Elemental over the budget 60 left {'crit': 194, 'haste': 181, 'mastery': 89, 'versatility': 56} food ((451918, 'Well Fed'),) flask ((1235111, 'Flask of the Shattered Sun'),) converted off [0, 0]
+24460440 Paladin Paladin-Holy over the budget 15 left {'crit': 201, 'haste': 236, 'mastery': 314, 'versatility': 0} food ((1284617, 'Well Fed'),) flask ((1235110, 'Flask of the Blood Knights'),) converted off [0]
+24953478 Druid Druid-Guardian over the budget -14 left {'crit': 125, 'haste': 555, 'mastery': 0, 'versatility': 52} food ((1294727, 'Well Fed'),) flask ((1235110, 'Flask of the Blood Knights'),) converted off [0, 0, 0]
+25841969 Shaman Shaman-Restoration over the budget 6 left {'crit': 337, 'haste': 173, 'mastery': 150, 'versatility': 75} food ((1305151, 'Well Fed'),) flask ((1235111, 'Flask of the Shattered Sun'),) converted off [0, 0]
+25942770 Druid Druid-Restoration over the budget 9 left {'crit': 127, 'haste': 178, 'mastery': 175, 'versatility': 158} food ((1284643, 'Hearty Well Fed'),) flask ((1235110, 'Flask of the Blood Knights'),) converted off [0, 0]
+25942770 Warlock Warlock-Destruction over the budget 9 left {'crit': 205, 'haste': 125, 'mastery': 294, 'versatility': 61} food ((1232493, 'Well Fed'),) flask ((1235110, 'Flask of the Blood Knights'),) converted off [0, 0]
+26135323 Paladin Paladin-Protection over the budget 63 left {'crit': 581, 'haste': 482, 'mastery': 54, 'versatility': -36} food ((1232087, 'Well Fed'),) flask ((1235108, 'Flask of the Magisters'),) converted off []
+26135323 Rogue Rogue-Subtlety over the budget 1508 left {'crit': 58, 'haste': 450, 'mastery': 1877, 'versatility': -124} food ((1232089, 'Well Fed'),) flask ((1235111, 'Flask of the Shattered Sun'),) converted off [0]
+26582959 no CombatantInfo stored
+26976463 DemonHunter DemonHunter-Havoc over the budget 1495 left {'crit': 261, 'haste': 418, 'mastery': 1966, 'versatility': -231} food ((1285644, 'Hearty Well Fed'),) flask ((1235111, 'Flask of the Shattered Sun'),) converted off [0, 0]
+27217303 Rogue Rogue-Subtlety over the budget 507 left {'crit': 178, 'haste': 586, 'mastery': 516, 'versatility': -62} food ((1285644, 'Hearty Well Fed'),) flask ((1235108, 'Flask of the Magisters'),) converted off [0]
+27263458 Rogue Rogue-Subtlety over the budget 327 left {'crit': 178, 'haste': 687, 'mastery': 235, 'versatility': -62} food ((1285644, 'Hearty Well Fed'),) flask ((1235108, 'Flask of the Magisters'),) converted off [0]
+27294038 Hunter Hunter-BeastMastery over the budget 31 left {'crit': 128, 'haste': 363, 'mastery': 472, 'versatility': 84} food ((1294727, 'Well Fed'),) flask ((1235108, 'Flask of the Magisters'),) converted off [0, 0, 0]
+27415251 Monk Monk-Brewmaster over the budget 14 left {'crit': 211, 'haste': 500, 'mastery': 358, 'versatility': 0} food ((1233705, 'Hearty Well Fed'),) flask ((1235108, 'Flask of the Magisters'),) converted off [0]
+27421393 DeathKnight DeathKnight-Blood over the budget 0 left {'crit': 293, 'haste': 0, 'mastery': 64, 'versatility': 0} food ((1232585, 'Well Fed'),) flask ((1235110, 'Flask of the Blood Knights'),) converted off [0, 0]
+27648502 DemonHunter DemonHunter-Vengeance over the budget 8 left {'crit': 177, 'haste': 386, 'mastery': 0, 'versatility': 122} food ((1232493, 'Well Fed'),) flask ((1235110, 'Flask of the Blood Knights'),) converted off [0, 0]
+27677950 Hunter Hunter-Survival over the budget 113 left {'crit': 414, 'haste': 226, 'mastery': 527, 'versatility': 0} food ((1232585, 'Well Fed'),) flask ((1235108, 'Flask of the Magisters'),) converted off [0, 0]
+27681167 Rogue Rogue-Subtlety over the budget 1494 left {'crit': 199, 'haste': 275, 'mastery': 1970, 'versatility': -231} food () flask () converted off [0, 0]
+27700909 Warrior Warrior-Arms over the budget 14 left {'crit': 207, 'haste': 274, 'mastery': 245, 'versatility': 0} food ((1233704, 'Hearty Well Fed'),) flask ((1235111, 'Flask of the Shattered Sun'),) converted off [0, 0]
+Counter({'met': 141, 'not met': 19})
+food
+   ((1232585, 'Well Fed'),) {'met': 28, 'not met': 2}
+   ((1285644, 'Hearty Well Fed'),) {'met': 58, 'not met': 4}
+   ((1233724, 'Hearty Well Fed'),) {'met': 16}
+   ((1294727, 'Well Fed'),) {'met': 12, 'not met': 2}
+   () {'met': 21, 'not met': 1}
+   ((451918, 'Well Fed'),) {'not met': 1}
+   ((1284617, 'Well Fed'),) {'not met': 1}
+   ((1305151, 'Well Fed'),) {'not met': 1}
+   ((1284643, 'Hearty Well Fed'),) {'not met': 1}
+   ((1232493, 'Well Fed'),) {'not met': 2}
+   ((1232086, 'Well Fed'),) {'met': 2}
+   ((1232087, 'Well Fed'),) {'not met': 1}
+   ((1232089, 'Well Fed'),) {'met': 1, 'not met': 1}
+   ((1233407, 'Well Fed'),) {'met': 1}
+   ((1219182, 'Well Fed'),) {'met': 1}
+   ((1233704, 'Hearty Well Fed'),) {'met': 1, 'not met': 1}
+   ((1233705, 'Hearty Well Fed'),) {'not met': 1}
+flask
+   ((1235057, 'Flask of Thalassian Resistance'),) {'met': 24}
+   () {'met': 18, 'not met': 1}
+   ((1235110, 'Flask of the Blood Knights'),) {'met': 40, 'not met': 7}
+   ((1235108, 'Flask of the Magisters'),) {'met': 28, 'not met': 6}
+   ((1235111, 'Flask of the Shattered Sun'),) {'met': 31, 'not met': 5}
+items, bonuses and auras most often on an unmet sheet
+   ('bonus', 12834) {'met': 18, 'not met': 13}
+   ('bonus', 12842) {'met': 3, 'not met': 6}
+   ('bonus', 11215) {'not met': 6, 'met': 5}
+   ('bonus', 12844) {'not met': 4, 'met': 2}
+   ('item', 45574) {'not met': 2}
+   ('aura', 1232493, 'Well Fed') {'not met': 2}
+   ('bonus', 12830) {'met': 2, 'not met': 3}
+   ('bonus', 12837) {'not met': 3, 'met': 2}
+   ('bonus', 12835) {'met': 8, 'not met': 5}
+   ('item', 271494) {'met': 1, 'not met': 2}
+   ('item', 271491) {'met': 1, 'not met': 2}
+   ('item', 271875) {'not met': 2, 'met': 1}
+   ('item', 268261) {'met': 6, 'not met': 4}
+   ('item', 237832) {'not met': 1}

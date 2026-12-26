@@ -1358,6 +1358,12 @@ void AreaTrigger::UndoActions(Unit* unit)
                     [[fallthrough]];
                 case AREATRIGGER_ACTION_ADDAURA:
                     unit->RemoveAurasDueToSpell(action.Param, GetCasterGuid());
+                    // an aura its unit is immune to is owned and not applied
+                    if (Aura* unapplied = unit->GetOwnedAura(action.Param, GetCasterGuid()))
+                    {
+                        TC_LOG_DEBUG("entities.areatrigger", "AreaTrigger {} takes the unapplied aura {} off {}", GetEntry(), action.Param, unit->GetName());
+                        unit->RemoveOwnedAura(unapplied);
+                    }
                     break;
                 case AREATRIGGER_ACTION_TAVERN:
                     if (Player* player = unit->ToPlayer())
