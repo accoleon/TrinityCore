@@ -239,6 +239,7 @@ namespace BotPatrolRules
     {
         float Chance = 0.0f;
         float Sec = 0.0f;
+        float FirstSec = -1.0f;     // the first second from now at which it comes at any pace; -1: at none
     };
 
     /// A party's course to its fight: \a Way from the tank's place over the packs to the stand, each point's `Sec` the yards walked to it;
@@ -286,7 +287,10 @@ namespace BotPatrolRules
                     if (float const at = head - course.TailYd * float(k) / float(TAIL_POINTS); at >= 0.0f && at <= yards)
                         comes = near(PlaceAt(course.Way, at), walkReach);
                 if (comes)
+                {
                     sum += std::max(0.0f, sec - lead);
+                    out.FirstSec = out.FirstSec < 0.0f ? sec : std::min(out.FirstSec, sec);
+                }
             }
             met += comes ? 1 : 0;
         }
@@ -339,6 +343,16 @@ namespace BotPatrolRules
                 return int32(sec);
         }
         return -1;
+    }
+
+    /// Whether a gather begins its wait for a patrol where the tank is: its first pack is no farther than this, or the patrol is met within so many
+    /// seconds. Farther off it walks on and asks again: how fast it walks makes the more difference the longer the way is, so a wait asked early is
+    /// longer than one asked near.
+    constexpr float WAIT_NEAR_YD = 64.0f;
+    constexpr float WAIT_NEAR_SEC = 12.0f;
+    constexpr bool WaitsHere(float leadYd, float meetSec)
+    {
+        return leadYd <= WAIT_NEAR_YD || (meetSec >= 0.0f && meetSec <= WAIT_NEAR_SEC);
     }
 
     /// A line of places as a way: each point's `Sec` the yards walked to it.

@@ -938,10 +938,37 @@ bool BotDungeonMgr::ProcOpenAllowed(Player* bot, Unit* target, bool strikes)
         return hold.Allowed;
     hold.Target = target->GetGUID();
     hold.TestMs = now ? now : 1;
+    bool const walksBy = PatrolComesBy(bot, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), radius + BotAreaReach::INSTANT_MARGIN_YD,
+        BotAreaReach::PROC_LOOK_SEC);
     bool const reached = !AreaOpenAllowed(bot, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), radius, "proc_area", strike,
         true, nullptr, nullptr, BotAreaReach::INSTANT_MARGIN_YD);
-    hold.Allowed = BotAreaReach::ProcAttacks(hold.Hold, reached, now, sBotLfgMgr->IsPartyTank(bot));
+    hold.Allowed = BotAreaReach::ProcAttacks(hold.Hold, reached || walksBy, now, sBotLfgMgr->IsPartyTank(bot), walksBy);
     return hold.Allowed;
+}
+
+bool BotDungeonMgr::PatrolComesBy(Player* bot, float x, float y, float z, float radius, float sec)
+{
+    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
+    return entry.Member() && entry && entry->MapId == bot->GetMapId() && BotPatrolOrders::ComesBy(bot, *entry, x, y, z, radius, sec);
+}
+
+bool BotDungeonMgr::AreaProcsSpare(Player* bot, Unit const* centre, float radius)
+{
+    if (!bot->GetMap()->IsDungeon() || sBotLfgMgr->IsPartyTank(bot))
+        return true;
+    float procYd = 0.0f;
+    if (!WornStrike(bot, procYd))
+        return true;
+    float const reachYd = procYd + BotAreaReach::INSTANT_MARGIN_YD;
+    if (!PatrolComesBy(bot, centre->GetPositionX(), centre->GetPositionY(), centre->GetPositionZ(), radius + reachYd, BotAreaReach::PROC_LOOK_SEC))
+        return true;
+    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
+    for (ObjectGuid const& guid : entry->Pack)
+        if (Creature const* const struck = ObjectAccessor::GetCreature(*bot, guid); struck && struck->IsAlive() && struck->IsInCombat()
+            && struck->GetExactDist2d(centre) <= radius + struck->GetCombatReach()
+            && PatrolComesBy(bot, struck->GetPositionX(), struck->GetPositionY(), struck->GetPositionZ(), reachYd, BotAreaReach::PROC_LOOK_SEC))
+            return false;
+    return true;
 }
 
 bool BotDungeonMgr::OpenAllowed(Player* bot, Unit* target, char const* kind)

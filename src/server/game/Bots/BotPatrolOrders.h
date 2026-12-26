@@ -90,8 +90,16 @@ public:
     };
     /// Chooses where the members wait while \a tank fetches the pack at the end of the way \a pass holds (`Run::ChainState::PartyPlace`), once for a draw.
     static void PlaceParty(Player* tank, BotDungeonMgr::Run& run, Pass const& pass);
+    /// The place a tank that waits out of combat steps to off a patrol's walk, until it is there, and when its own place was last tested.
+    struct Aside
+    {
+        uint32 TestedMs = 0;
+        bool Walks = false;
+        Position Place;
+    };
     struct State
     {
+        std::map<ObjectGuid, Aside> Asides;  // bot-state: owner State - group -> its tank's step while it waits (`HoldsAside`)
         std::map<ObjectGuid, Pass> Passes;   // bot-state: owner State - group -> its puller's walk
         std::map<ObjectGuid, Pass> Gathers;  // bot-state: owner State - group -> its pull's wait (`GatherHolds`, `DrawHolds`)
         std::map<ObjectGuid, Pass> Backs;    // bot-state: owner State - group -> its wait with the pack drawn (`BackHolds`)
@@ -154,7 +162,8 @@ public:
     /// on. A creature that walks a path is no place; when all do, the last one.
     static std::vector<Position> PlacesOf(std::vector<Creature*> const& pack);
     /// Whether the gather of \a pack waits this tick: a patrol outside it would come to the party on its walk over the packs or at
-    /// the stand, and a wait of at most `GATHER_WAIT_MS` in all lets it go by (`BotPatrolRules::GatherDelay`).
+    /// the stand, and a wait of at most `GATHER_WAIT_MS` in all lets it go by (`BotPatrolRules::GatherDelay`). A tank far from its first pack walks on
+    /// and asks again on the way (`BotPatrolRules::WaitsHere`).
     static bool GatherHolds(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run, std::vector<Creature*> const& pack, Position const* stand,
         uint32 now);
     /// The same on the way to the first draw, from where the tank is now, until something of the pull is drawn or a member fights
@@ -168,6 +177,12 @@ public:
     /// The patrol nobody fights, no part of the pack of \a run, whose whole walk leads within \a radius of (\a x, \a y) on its height: ground laid
     /// there strikes it as it comes by. Null when none does.
     static Creature* OverWalk(BotInstanceController& controller, Player* member, BotDungeonMgr::Run const& run, float x, float y, float z, float radius);
+    /// Whether \a tank, which waits out of combat for its party, is on its way to the nearest place that no patrol comes to in the next seconds
+    /// (`PlaceOf`), because one comes to where it stands. False: it stands where it is.
+    static bool HoldsAside(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run, uint32 now);
+    /// The patrol nobody fights, no part of the pack of \a run, whose walk leads within \a radius of (\a x, \a y) in the next \a sec seconds, its reach
+    /// counted in: a strike there that lands later, or again, hits it. Null when none does.
+    static Creature* ComesBy(Player* member, BotDungeonMgr::Run const& run, float x, float y, float z, float radius, float sec);
     /// Whether the tank, with the pack drawn on it, stands where it drew it this tick: a patrol would meet it on every way back to the stand, and
     /// after at most `BACK_WAIT_MS` one is free.
     static bool BackHolds(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, uint32 now);

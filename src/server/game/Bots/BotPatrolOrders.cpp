@@ -16,9 +16,11 @@
  */
 
 #include "BotPatrolOrders.h"
+#include "BotAI.h"
 #include "BotDungeonMgrInternal.h"
 #include "BotDungeonRoute.h"
 #include "BotInstanceController.h"
+#include "BotInstanceLog.h"
 #include "BotPaceOrders.h"
 #include "BotPatrolRules.h"
 #include "BotPrepOrders.h"
@@ -445,7 +447,11 @@ namespace
         if (pass.AskedMs && getMSTimeDiff(pass.AskedMs, now) > PASS_GAP_MS)
             pass = BotPatrolOrders::Pass();
         if (pass.AskedMs && getMSTimeDiff(pass.AskedMs, now) < PASS_ASK_MS)
+        {
+            if (pass.Holds)
+                BotInstanceLog::Because("patrol");
             return pass.Holds;
+        }
         pass.AskedMs = now ? now : 1;
         uint32 const waitedMs = pass.SpentMs + (pass.SinceMs ? getMSTimeDiff(pass.SinceMs, now) : 0);
         bool const held = pass.Holds;
@@ -466,6 +472,8 @@ namespace
         if (pass.Holds != held || none)
             RunRow("pull", "patrol_pass", tank, run.Group, run.InstanceId).Str("result", pass.Holds ? "holds" : delay < 0 ? "no_wait_avoids" : "goes")
                 .Str("walk", walk).UInt("waited_ms", waitedMs).Int("wait_s", delay).Bool("in_combat", tank->IsInCombat()).Str("patrols", by).Emit();
+        if (pass.Holds)
+            BotInstanceLog::Because("patrol");
         return pass.Holds;
     }
 
@@ -480,9 +488,20 @@ namespace
             float const trackSec = std::max(course.LeadYd / GATHER_SLOWEST_YD_PER_SEC + course.FightSec, course.Yards() / GATHER_SLOWEST_YD_PER_SEC) + float(maxSec);
             std::vector<BotPatrolRules::Patrol> const patrols = PatrolsBy(tank, run, course.Way, trackSec, &pack, 0.0f, &by);
             Map* const map = tank->GetMap();
-            return BotPatrolRules::GatherDelay(course, patrols, { 8.0f, 6.0f, GATHER_SLOWEST_YD_PER_SEC }, maxSec,
+            std::initializer_list<float> const paces = { 8.0f, 6.0f, GATHER_SLOWEST_YD_PER_SEC };
+            auto const sees = [&](BotPatrolRules::TrackPoint const& from, BotPatrolRules::TrackPoint const& to) { return InSight(map, tank, from, to); };
+            if (!pass.SinceMs && course.LeadYd > BotPatrolRules::WAIT_NEAR_YD)
+            {
+                float meetSec = -1.0f;
+                for (BotPatrolRules::Patrol const& patrol : patrols)
+                    if (float const sec = BotPatrolRules::Comes(course, patrol.Track, patrol.WalkReach, patrol.StandReach, paces, sees).FirstSec; sec >= 0.0f)
+                        meetSec = meetSec < 0.0f ? sec : std::min(meetSec, sec);
+                if (!BotPatrolRules::WaitsHere(course.LeadYd, meetSec))
+                    return 0;
+            }
+            return BotPatrolRules::GatherDelay(course, patrols, paces, maxSec,
                 pass.SinceMs ? maxSec : GATHER_PART_WAIT_MS / 1000,     // a wait that has begun is seen through
-                [&](BotPatrolRules::TrackPoint const& from, BotPatrolRules::TrackPoint const& to) { return InSight(map, tank, from, to); });
+                sees);
         });
     }
 
@@ -790,6 +809,50 @@ Creature* BotPatrolOrders::OverWalk(BotInstanceController& controller, Player* m
         if (BotPatrolRules::Roams(walk->second, WATCH_ROAM_YD)
             && BotPatrolRules::WalkYd(walk->second, { x, y }) <= radius + creature->GetCombatReach()
             && std::fabs(creature->GetPositionZ() - z) <= 2.0f * BOT_DUNGEON_CLEAR_SPOT_HEIGHT)
+            return creature;
+    }
+    return nullptr;
+}
+
+bool BotPatrolOrders::HoldsAside(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run, uint32 now)
+{
+    constexpr uint32 ASIDE_TEST_MS = 1000;
+    constexpr double ASIDE_LOOK_SEC = 15.0;
+    if (!run.PullRoute.KeyLevel || tank->IsInCombat() || tank->GetVictim())
+        return false;
+    Aside& aside = controller.PatrolState().Asides[run.Group];
+    if (aside.TestedMs && getMSTimeDiff(aside.TestedMs, now) < ASIDE_TEST_MS)
+        return aside.Walks;
+    bool const walked = aside.Walks && getMSTimeDiff(aside.TestedMs, now) < 2 * ASIDE_TEST_MS;
+    aside.TestedMs = now ? now : 1;
+    if (walked && tank->GetExactDist2d(aside.Place) > 1.0f)
+        return true;
+    aside.Walks = false;
+    FightPlace const place = PlaceOf(tank, run, { tank->GetPosition() }, {}, false, ASIDE_LOOK_SEC);
+    if (!place.Moved || !BotAI::MayMoveBot(tank, MoveOwner::Run, "dungeon_hold_aside"))
+        return false;
+    aside.Walks = true;
+    aside.Place = place.Pos;
+    RunRow("pull", "hold_aside", tank, run.Group, run.InstanceId).UInt("spawn_id", place.By ? uint32(place.By->GetSpawnId()) : 0).Real("patrol_s", place.PatrolSec)
+        .Real("x", place.Pos.GetPositionX()).Real("y", place.Pos.GetPositionY()).Real("yd", tank->GetExactDist2d(place.Pos)).Emit();
+    BotSteer::MoveTo(tank, place.Pos.GetPositionX(), place.Pos.GetPositionY(), place.Pos.GetPositionZ(), "dungeon_hold_aside");
+    return true;
+}
+
+Creature* BotPatrolOrders::ComesBy(Player* member, BotDungeonMgr::Run const& run, float x, float y, float z, float radius, float sec)
+{
+    if (!run.PullRoute.KeyLevel)
+        return nullptr;
+    auto const always = [](BotPatrolRules::TrackPoint const&) { return true; };
+    for (auto const& [spawnId, creature] : member->GetMap()->GetCreatureBySpawnIdStore())
+    {
+        if (!creature || !creature->IsInWorld() || !creature->IsAlive() || creature->IsInCombat() || !creature->HasReactState(REACT_AGGRESSIVE)
+            || creature->GetExactDist2d(x, y) > radius + creature->GetCombatReach() + sec * creature->GetSpeed(MOVE_RUN)
+            || std::fabs(creature->GetPositionZ() - z) > 2.0f * BOT_DUNGEON_CLEAR_SPOT_HEIGHT
+            || std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) != run.Pack.end() || !IsFightableHostile(member, creature))
+            continue;
+        uint32 const path = PatrolPathOf(creature);
+        if (path && BotPatrolRules::FirstReach(PatrolTrackOf(creature, path, sec), x, y, radius + creature->GetCombatReach(), 0.0f, sec, always) >= 0.0f)
             return creature;
     }
     return nullptr;

@@ -246,9 +246,14 @@ public:
         Unit* caster = nullptr, Unit* explicitTarget = nullptr, float margin = BotAreaReach::LASTING_MARGIN_YD, float walkYd = 0.0f);
     /// Whether \a bot may attack \a target with a worn proc that strikes round whatever it strikes (`bot_spell_strike_area` rows whose
     /// spell is the aura itself): false while the strike would reach a creature nobody has pulled, `BotAreaReach::PROC_HOLD_MS` at most
-    /// (a patrol walks on; one that stands is let go, else the member never attacks). \a strikes: the attack deals damage. The tank is held only
+    /// (one that stands is let go, else the member never attacks), `BotAreaReach::PATROL_HOLD_MS` for a patrol that walks by. \a strikes: the attack deals damage. The tank is held only
     /// for an attack from afar (`BotAreaReach::HoldsTank`).
     bool ProcOpenAllowed(Player* bot, Unit* target, bool strikes = true);
+    /// Whether a patrol nobody fights walks within \a radius of the place in the next \a sec seconds (`BotPatrolOrders::ComesBy`).
+    bool PatrolComesBy(Player* bot, float x, float y, float z, float radius, float sec);
+    /// Whether an area strike of \a bot, no tank, sets off no worn proc round a struck creature that a patrol nobody fights walks by: the proc
+    /// strikes round every creature the area strikes, not only round the one the spell is cast at.
+    bool AreaProcsSpare(Player* bot, Unit const* centre, float radius);
     /// Whether the strikes \a bot's worn procs set off round \a target reach no creature nobody has pulled.
     bool ProcSpares(Player* bot, Unit const* target);
     /// The largest radius of a worn proc's strike round its target among the members of \a member's party on its map; 0 without one.

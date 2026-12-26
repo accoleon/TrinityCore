@@ -1081,3 +1081,13 @@ TEST_CASE("BotPullApproach::HoldsOnWalked", "[BotPullApproach]")
     CHECK_FALSE(HoldsOnWalked(false, false, false));
     CHECK_FALSE(HoldsOnWalked(false, true, true));
 }
+
+TEST_CASE("BotPullApproach: a drawn pack is not led a long way round across a patrol's walk", "[bots][pullapproach]")
+{
+    using BotPullApproach::RoundPastPatrol;
+    CHECK(RoundPastPatrol(true, 101.0f, 55.0f, -3.0f));
+    // The patrol keeps off it, the way is about as long as the straight one, nobody follows the puller yet.
+    CHECK_FALSE(RoundPastPatrol(true, 101.0f, 55.0f, 4.0f));
+    CHECK_FALSE(RoundPastPatrol(true, 70.0f, 55.0f, -3.0f));
+    CHECK_FALSE(RoundPastPatrol(false, 101.0f, 55.0f, -3.0f));
+}

@@ -344,6 +344,26 @@ TEST_CASE("BotPatrolRules: a gather waits for a patrol that is about to go by, n
     CHECK(Later({}, 2.0f).empty());
 }
 
+TEST_CASE("BotPatrolRules: a gather far from its first pack walks on and asks for the wait again near it", "[bots][patrol]")
+{
+    auto const sees = [](TrackPoint const&, TrackPoint const&) { return true; };
+    CHECK(WaitsHere(WAIT_NEAR_YD, -1.0f));
+    CHECK_FALSE(WaitsHere(150.0f, 25.0f));
+    CHECK(WaitsHere(150.0f, 5.0f));
+    CHECK_FALSE(WaitsHere(150.0f, -1.0f));
+    // The first second at which a patrol comes, at the pace that meets it soonest.
+    GatherCourse course;
+    course.Add(0.0f, 0.0f, 0.0f);
+    course.Add(160.0f, 0.0f, 0.0f);
+    course.LeadYd = course.Yards();
+    course.FightSec = 60.0f;
+    std::vector<TrackPoint> const stands{ { 100.0f, 0.0f, 0.0f } };
+    float const fast = Comes(course, stands, 16.5f, 24.5f, { 8.0f }, sees).FirstSec;
+    CHECK(fast > 0.0f);
+    CHECK(Comes(course, stands, 16.5f, 24.5f, { 8.0f, 4.0f }, sees).FirstSec == fast);
+    CHECK(Comes(course, { { 100.0f, 300.0f, 0.0f } }, 16.5f, 24.5f, { 8.0f }, sees).FirstSec < 0.0f);
+}
+
 TEST_CASE("BotPatrolRules: a pull does not wait at a place the patrol comes to first", "[bots][patrol]")
 {
     auto const sees = [](TrackPoint const&, TrackPoint const&) { return true; };

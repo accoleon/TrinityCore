@@ -66,6 +66,20 @@ TEST_CASE("Area reach: a member holds its attacks while its proc's strike reache
     CHECK(hold.SinceMs == 20001 + PROC_HOLD_GAP_MS);
 }
 
+TEST_CASE("Area reach: a proc's strike waits longer for a patrol that walks by than for a creature that stands", "[botareareach]")
+{
+    using namespace BotAreaReach;
+    Hold hold;
+    for (uint32 now = 2000; now < 2000 + PATROL_HOLD_MS; now += 500)
+        CHECK_FALSE(ProcAttacks(hold, true, now, false, true));
+    // It has gone by: the member attacks. One that never goes is let go at the bound.
+    CHECK(ProcAttacks(hold, false, 2000 + PATROL_HOLD_MS));
+    Hold stays;
+    for (uint32 now = 50000; now < 50000 + PATROL_HOLD_MS; now += 500)
+        CHECK_FALSE(ProcAttacks(stays, true, now, false, true));
+    CHECK(ProcAttacks(stays, true, 50000 + PATROL_HOLD_MS, false, true));
+}
+
 TEST_CASE("Area reach: the tank is held for its proc's strike only when it strikes from afar", "[botareareach]")
 {
     using BotAreaReach::HoldsTank;

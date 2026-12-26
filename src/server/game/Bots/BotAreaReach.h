@@ -62,6 +62,12 @@ namespace BotAreaReach
     /// A member holds its attacks for a proc's strike this long at most: a creature that walks by is on its way out of the strike's circle by
     /// then, and one that stands there costs the member no more than two casts.
     inline constexpr uint32 PROC_HOLD_MS = 3000;
+    /// The same for a creature on a patrol: it walks through the strike's circle, which takes it longer than one that turns at the edge, and a
+    /// patrol that joins costs the party its whole fight.
+    inline constexpr uint32 PATROL_HOLD_MS = 10000;
+    /// How far ahead a patrol's walk is looked at for a worn proc's strike, which comes with a later hit of the attack too, and for an orb on its way.
+    inline constexpr float PROC_LOOK_SEC = 2.0f;
+    inline constexpr float ORB_LOOK_SEC = 3.0f;
     /// A strike asked about again after this long with no creature in it is a new hold.
     inline constexpr uint32 PROC_HOLD_GAP_MS = 3000;
 
@@ -80,8 +86,8 @@ namespace BotAreaReach
     }
 
     /// Whether the member attacks at \a now, with a creature in the strike (\a reached) or none. A hold used up stays used up while the
-    /// creature stays in the strike. The \a tank's is not used up: it draws without a strike, and its target leaves the creatures that stand there.
-    inline bool ProcAttacks(Hold& hold, bool reached, uint32 now, bool tank = false)
+    /// creature stays in the strike; for one that \a walksBy on its patrol it lasts longer. The \a tank's is not used up: it draws without a strike, and its target leaves the creatures that stand there.
+    inline bool ProcAttacks(Hold& hold, bool reached, uint32 now, bool tank = false, bool walksBy = false)
     {
         bool const running = hold.LastMs && now - hold.LastMs < PROC_HOLD_GAP_MS;
         if (!reached)
@@ -93,7 +99,7 @@ namespace BotAreaReach
         if (!running)
             hold.SinceMs = now;
         hold.LastMs = now ? now : 1;
-        return !tank && now - hold.SinceMs >= PROC_HOLD_MS;
+        return !tank && now - hold.SinceMs >= (walksBy ? PATROL_HOLD_MS : PROC_HOLD_MS);
     }
 
     /// Whether a cone of \a coneDeg degrees may reach a creature \a offDeg degrees (0 to 180) off the direction of the cone's target,

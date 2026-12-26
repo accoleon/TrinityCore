@@ -4257,6 +4257,27 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
                 else
                     way.Tried = Trinity::StringFormat("{}; past the drawn: {}", keptWay.Tried, way.Tried);
             }
+            float const straightYd = std::hypot(at.x - from.x, at.y - from.y);
+            bool const drawn = gather && BotPrepOrders::FightsBesidesLeftover(run, tank);
+            if (way.Found && !way.Waypoints.empty() && drawn && way.Length + leg.ReachYd > straightYd + BotPullApproach::DRAWN_ROUND_YD)
+            {
+                Creature* patrol = nullptr;
+                BotPullApproach::WalkPoint const& last = way.Waypoints.back();
+                // A way that ends short of the creature ends at its last point.
+                float const clearYd = BotPatrolOrders::PassingOn(tank, run,
+                    TrackOfWay(from, way, leg.ReachYd > 0.0f ? G3D::Vector3(last.X, last.Y, last.Z) : at), patrol).ClearYd;
+                if (patrol && BotPullApproach::RoundPastPatrol(drawn, way.Length + leg.ReachYd, straightYd, clearYd))
+                {
+                    way.Tried += Trinity::StringFormat("; {:.0f} yd long and met by patrol {} at {:.0f} yd", way.Length + leg.ReachYd, patrol->GetSpawnId(), clearYd);
+                    way.Found = false;
+                    way.Roamer = true;
+                    way.Waypoints.clear();
+                    round = FloorWay();
+                    leg.MarginYd = -1.0f;
+                    leg.ReachYd = 0.0f;
+                    run.Pull.WalkRoundMs = now ? now : 1;
+                }
+            }
             replan = true;
         }
     }

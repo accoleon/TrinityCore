@@ -480,6 +480,13 @@ namespace BotPullApproach
         return pastFound && (!found || roundYd > pastYd + DRAWN_ROUND_YD);
     }
 
+    /// Whether the way of a leg leads the drawn pack across a patrol's walk to save nothing: it is this much longer than the straight line, and the
+    /// patrol comes nearer than its reach on it (\a clearYd below 0). The puller waits for the patrol where it is, or walks another leg first.
+    constexpr bool RoundPastPatrol(bool drawn, float wayYd, float straightYd, float clearYd)
+    {
+        return drawn && wayYd > straightYd + DRAWN_ROUND_YD && clearYd < 0.0f;
+    }
+
     /// Whether the puller goes to the place of its leg's creature instead of chasing it: a chase moves only a chaser whose victim the creature is
     /// (\a attacks), and the victim of a puller that takes a loose creature back from its walk is that one.
     constexpr bool WalksToPlace(bool attacks) { return !attacks; }

@@ -1513,21 +1513,50 @@ std::vector<std::pair<Creature*, uint32>> OtherDives(Creature* striker)
 
 // 1238440 - Razor Dive (Keen-Eyed Striker 241816/245752)
 // The dive goes to a random player other than the Striker's victim, alive, within 50 yd and sight, and not bleeding from
-// any Striker's Razor Dive 1238439 (10 s): the Strikers of one pack spread over the party. When every such player bleeds,
-// one of the bleeding players. When its previous victim is among the candidates the Striker dives it again at
+// any Striker's Razor Dive 1238439 (10 s): the Strikers of one pack spread over the party. While every such player bleeds the
+// cast is refused, and its SmartAI row tries again until one does not. When its previous victim is among the candidates the Striker dives it again at
 // KeepVictimPct, else the pick is uniform. The previous victim is kept in the Striker's own SmartScript stored-target
 // list, so it dies with the creature. With no player in reach the SmartAI pick stands. The pick is logged at DEBUG on
 // scripts.nalorakk.
 // No Striker dives within ApartMs of the dive of another one of its entry: the cast is refused, and its SmartAI row tries again until the gap has passed.
 class spell_den_of_nalorakk_razor_dive : public SpellScript
 {
+    /// The players in reach of the Striker's dive: those that do not bleed, and in \a bleeding those that do.
+    static std::vector<Player*> Candidates(Creature* striker, std::vector<Player*>& bleeding)
+    {
+        // Every player of the instance in reach, not only the Striker's threat list: while the tank gathers, the
+        // Strikers' threat lists hold the tank and one or two taggers, and the retail first dives reach the healer 40 yd off.
+        Unit* const top = striker->GetVictim();
+        // A player another Striker dove at within InFlightMs counts as bleeding: its bleed has not landed yet (or the dive
+        // was dodged), and retail Strikers of one pack land on one player twice within 5 s 2% of the time.
+        GuidUnorderedSet inFlight;
+        for (auto const& [other, sinceMs] : DenOfNalorakkRazorDive::OtherDives(striker))
+            if (sinceMs < DenOfNalorakkRazorDive::InFlightMs)
+                if (ObjectVector const* stored = ENSURE_AI(SmartAI, other->AI())->GetScript()->GetStoredTargetVector(DenOfNalorakkRazorDive::STORED_VICTIM_ID, *other))
+                    for (WorldObject* victim : *stored)
+                        inFlight.insert(victim->GetGUID());
+        std::vector<Player*> clean;
+        for (MapReference const& ref : striker->GetMap()->GetPlayers())
+        {
+            Player* const player = ref.GetSource();
+            if (!player || player == top || !player->IsAlive() || !striker->IsValidAttackTarget(player)
+                || !striker->IsWithinDistInMap(player, DenOfNalorakkRazorDive::DiveRange) || !striker->IsWithinLOSInMap(player))
+                continue;
+            (player->HasAura(DenOfNalorakkRazorDive::SPELL_RAZOR_DIVE_BLEED) || inFlight.contains(player->GetGUID()) ? bleeding : clean).push_back(player);
+        }
+        return clean;
+    }
+
     SpellCastResult CheckApart()
     {
-        if (Creature* const striker = GetCaster()->ToCreature())
-            for (auto const& [other, sinceMs] : DenOfNalorakkRazorDive::OtherDives(striker))
-                if (other->GetEntry() == striker->GetEntry() && sinceMs < DenOfNalorakkRazorDive::ApartMs)
-                    return SPELL_FAILED_NOT_READY;
-        return SPELL_CAST_OK;
+        Creature* const striker = GetCaster()->ToCreature();
+        if (!striker)
+            return SPELL_CAST_OK;
+        for (auto const& [other, sinceMs] : DenOfNalorakkRazorDive::OtherDives(striker))
+            if (other->GetEntry() == striker->GetEntry() && sinceMs < DenOfNalorakkRazorDive::ApartMs)
+                return SPELL_FAILED_NOT_READY;
+        std::vector<Player*> bleeding;
+        return Candidates(striker, bleeding).empty() && !bleeding.empty() ? SPELL_FAILED_NOT_READY : SPELL_CAST_OK;
     }
 
     void OnPrecast() override
@@ -1545,27 +1574,8 @@ class spell_den_of_nalorakk_razor_dive : public SpellScript
                 if (!stored->empty())
                     previous = Object::ToPlayer(stored->front());
 
-        // Every player of the instance in reach, not only the Striker's threat list: while the tank gathers, the
-        // Strikers' threat lists hold the tank and one or two taggers, and the retail first dives reach the healer 40 yd off.
-        Unit* const top = striker->GetVictim();
-        // A player another Striker dove at within InFlightMs counts as bleeding: its bleed has not landed yet (or the dive
-        // was dodged), and retail Strikers of one pack land on one player twice within 5 s 2% of the time.
-        GuidUnorderedSet inFlight;
-        for (auto const& [other, sinceMs] : DenOfNalorakkRazorDive::OtherDives(striker))
-            if (sinceMs < DenOfNalorakkRazorDive::InFlightMs)
-                if (ObjectVector const* stored = ENSURE_AI(SmartAI, other->AI())->GetScript()->GetStoredTargetVector(DenOfNalorakkRazorDive::STORED_VICTIM_ID, *other))
-                    for (WorldObject* victim : *stored)
-                        inFlight.insert(victim->GetGUID());
-        std::vector<Player*> clean, bleeding;
-        for (MapReference const& ref : striker->GetMap()->GetPlayers())
-        {
-            Player* const player = ref.GetSource();
-            if (!player || player == top || !player->IsAlive() || !striker->IsValidAttackTarget(player)
-                || !striker->IsWithinDistInMap(player, DenOfNalorakkRazorDive::DiveRange) || !striker->IsWithinLOSInMap(player))
-                continue;
-            (player->HasAura(DenOfNalorakkRazorDive::SPELL_RAZOR_DIVE_BLEED) || inFlight.contains(player->GetGUID()) ? bleeding : clean).push_back(player);
-        }
-        std::vector<Player*> const& candidates = clean.empty() ? bleeding : clean;
+        std::vector<Player*> bleeding;
+        std::vector<Player*> const candidates = Candidates(striker, bleeding);
 
         char const* how = "smart pick (no player in reach)";
         if (!candidates.empty())
@@ -1592,7 +1602,7 @@ class spell_den_of_nalorakk_razor_dive : public SpellScript
             smart->GetScript()->StoreCounter(DenOfNalorakkRazorDive::STORED_VICTIM_ID, GameTime::GetGameTimeMS(), 1);
         }
         TC_LOG_DEBUG("scripts.nalorakk", "[{}] i{} Keen-Eyed Striker {}: Razor Dive at {} ({}, {} clean, {} bleeding)", GameTime::GetGameTimeMS(),
-            striker->GetInstanceId(), striker->GetGUID().ToString(), picked->GetName(), how, clean.size(), bleeding.size());
+            striker->GetInstanceId(), striker->GetGUID().ToString(), picked->GetName(), how, candidates.size(), bleeding.size());
     }
 
     void Register() override

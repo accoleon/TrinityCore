@@ -1396,6 +1396,11 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 noteGate("only_tank_opens", "area", 70, castId, gateSpell, rule.Line, castTarget);
                 continue;
             }
+            if (areaRadius > 0.0f && !sBotDungeonMgr->AreaProcsSpare(bot, centre, areaRadius))
+            {
+                noteGate("only_tank_opens", "worn_proc", 69, castId, gateSpell, rule.Line, castTarget);
+                continue;
+            }
             // Arcane Orb flies past its target to the end of its way and strikes all it passes; with Orb Barrage 384858 an Arcane Barrage
             // launches one too.
             if (castTarget != bot && BotAreaReach::SendsOrb(castInfo->Id == SPELL_ARCANE_ORB, castInfo->Id == SPELL_ARCANE_BARRAGE, bot->HasAura(SPELL_ORB_BARRAGE)))
@@ -1413,9 +1418,13 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 for (float yd = BotAreaReach::NextOrbYd(0.0f, orbRadius, longYd); flies && yd > 0.0f; yd = BotAreaReach::NextOrbYd(yd, orbRadius, longYd))
                 {
                     float const share = yd / longYd;
-                    flies = sBotDungeonMgr->AreaOpenAllowed(bot, bot->GetPositionX() + share * (end.GetPositionX() - bot->GetPositionX()),
-                        bot->GetPositionY() + share * (end.GetPositionY() - bot->GetPositionY()), bot->GetPositionZ() + share * (end.GetPositionZ() - bot->GetPositionZ()),
-                        orbRadius, "rotation_area", castInfo->Id, true, nullptr, nullptr, BotAreaReach::INSTANT_MARGIN_YD);
+                    Position const at(bot->GetPositionX() + share * (end.GetPositionX() - bot->GetPositionX()),
+                        bot->GetPositionY() + share * (end.GetPositionY() - bot->GetPositionY()), bot->GetPositionZ() + share * (end.GetPositionZ() - bot->GetPositionZ()));
+                    // A patrol walks into the orb's way while it flies.
+                    flies = sBotDungeonMgr->AreaOpenAllowed(bot, at.GetPositionX(), at.GetPositionY(), at.GetPositionZ(),
+                        orbRadius, "rotation_area", castInfo->Id, true, nullptr, nullptr, BotAreaReach::INSTANT_MARGIN_YD)
+                        && !sBotDungeonMgr->PatrolComesBy(bot, at.GetPositionX(), at.GetPositionY(), at.GetPositionZ(), orbRadius + BotAreaReach::INSTANT_MARGIN_YD,
+                            BotAreaReach::ORB_LOOK_SEC);
                 }
                 if (!flies)
                 {
