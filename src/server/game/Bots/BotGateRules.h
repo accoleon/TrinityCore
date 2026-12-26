@@ -243,6 +243,34 @@ namespace BotGateRules
     /// needs it drawn (\a gathers, `GathersPack`), because a use that needs peace was broken off.
     constexpr bool LeavesPack(bool opening, bool drawn, bool gathers) { return opening && !drawn && !gathers; }
 
+    /// A use that needs peace this near the way the carried pack is drawn along is broken by the pack's blows at random members.
+    inline constexpr float PEACE_REACH_YD = 60.0f;
+    /// How long after it is engaged a pack strikes a member that does not fight it, at the earliest.
+    inline constexpr uint32 PACK_STRIKES_MS = 6000;
+    /// A channel at a spawn ends by then: a fish bites 8 to 18 s after the line is cast.
+    inline constexpr uint32 PEACE_USE_MS = 18000;
+    /// The pack is left alone for such a use no longer than this in all, the member's walk to the spawn included.
+    inline constexpr uint32 PEACE_HOLD_MS = 45000;
+    /// A pack the puller goes for already is left again only for a use that lasts longer by this.
+    inline constexpr uint32 PEACE_LEAVE_MS = 3000;
+
+    /// How long a use that needs peace can still last: the member's walk to it (\a walkYd at \a yps), then the channel (\a channelMs), of
+    /// which \a usedMs are over.
+    constexpr uint32 PeaceLeftMs(float walkYd, float yps, uint32 channelMs, uint32 usedMs)
+    {
+        uint32 const useMs = channelMs < PEACE_USE_MS ? channelMs : PEACE_USE_MS;
+        uint32 const walkMs = walkYd > 0.0f && yps > 0.0f ? uint32(walkYd / yps * 1000.0f) : 0;
+        return walkMs + (usedMs < useMs ? useMs - usedMs : 0);
+    }
+
+    /// Whether the puller leaves the carried pack alone for a use that needs peace in its reach (\a leftMs, 0: none): the pack's first blow at a
+    /// member, \a drawMs of walk and PACK_STRIKES_MS from now, would come before the use ends. \a opening: the puller goes for the pack
+    /// already; \a heldMs: how long it has been left alone for such uses.
+    constexpr bool HoldsForPeace(uint32 leftMs, uint32 drawMs, bool opening, uint32 heldMs)
+    {
+        return leftMs && heldMs < PEACE_HOLD_MS && leftMs > drawMs + PACK_STRIKES_MS + (opening ? PEACE_LEAVE_MS : 0);
+    }
+
     /// A drawn creature strikes who stands this near the way it is drawn along.
     constexpr float DRAWN_PAST_YD = 15.0f;
     /// Whether the creatures drawn along \a way (the puller's legs, then the place of the fight) come past a member that uses a spawn at (\a x, \a y).

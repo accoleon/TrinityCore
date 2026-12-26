@@ -885,6 +885,63 @@ TEST_CASE("Soak planner: the tank of a party clears the touch circles it reaches
     }
 }
 
+TEST_CASE("Soak planner: the tank's way through the touch circles leaves none that ends soon", "[botsoak]")
+{
+    constexpr uint32 ToxicSpores = 1234846;
+    auto const circle = [](uint64 low, float x, float y, int32 remainingMs)
+    {
+        BotSoakPlan::Cast mushroom;
+        mushroom.Party = Raid;
+        mushroom.Caster = Guid(low);
+        mushroom.CastId = Guid(low);
+        mushroom.Spell = 1234740;
+        mushroom.X = x;
+        mushroom.Y = y;
+        mushroom.Radius = 2.0f;
+        mushroom.RuleSoakers = 1;
+        mushroom.AtCaster = true;
+        mushroom.Standing = true;
+        mushroom.PreferLowAura = ToxicSpores;
+        mushroom.RemainingMs = remainingMs;
+        mushroom.AgeMs = uint32(12000 - remainingMs);
+        return mushroom;
+    };
+    Fixture f;
+    BotSoakPlan::Member tank = MemberAt(2, 0.0f, true);
+
+    // The nearest first while it reaches all of them.
+    BotSoakPlan::Cast const near = circle(820, 10.0f, 0.0f, 11000);
+    BotSoakPlan::Cast const behind = circle(821, -14.0f, 0.0f, 11000);
+    std::vector<BotSoakPlan::TankStep> way = BotSoakPlan::TankCircles(tank, nullptr, { &near, &behind }, f.Config);
+    REQUIRE(way.size() == 2);
+    CHECK(way[0].Circle == &near);
+    // The farther one ends too soon to come second.
+    BotSoakPlan::Cast const ending = circle(822, -14.0f, 0.0f, 4500);
+    way = BotSoakPlan::TankCircles(tank, nullptr, { &near, &ending }, f.Config);
+    REQUIRE(way.size() == 2);
+    CHECK(way[0].Circle == &ending);
+    CHECK(way[1].Circle == &near);
+    // One of the two only: the one that ends sooner.
+    BotSoakPlan::Cast const far = circle(823, 22.0f, 0.0f, 8000);
+    BotSoakPlan::Cast const sooner = circle(824, -24.0f, 0.0f, 7000);
+    way = BotSoakPlan::TankCircles(tank, nullptr, { &far, &sooner }, f.Config);
+    REQUIRE(way.size() == 1);
+    CHECK(way[0].Circle == &sooner);
+
+    // Everyone else is on its way to a circle of its own; of three the tank reaches two in time, and is sent to one of these.
+    BotSoakPlan::Snapshot snapshot;
+    snapshot.NowMs = Now;
+    snapshot.Parties = { Raid };
+    snapshot.Members = { tank };
+    snapshot.Members[0].X = 4262.26f;
+    snapshot.Members[0].Y = -5246.60f;
+    snapshot.Casts = { circle(367, 4276.49f, -5237.14f, 7230), circle(374, 4239.89f, -5257.64f, 11627), circle(375, 4267.37f, -5232.30f, 11627) };
+    Plan(f, snapshot);
+    std::vector<BotSoakPlan::Order const*> const open = OpenOrders(f.Lane);
+    REQUIRE(open.size() == 1);
+    CHECK(open[0]->Soak.CastId != Guid(374));
+}
+
 TEST_CASE("Soak planner: a touch is weighed by what it leaves a member at the next hit on the whole party", "[botsoak]")
 {
     constexpr uint32 Poison = 77;

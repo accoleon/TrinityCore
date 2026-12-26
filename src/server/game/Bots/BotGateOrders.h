@@ -184,6 +184,10 @@ public:
     /// Whether the pack carried into the gated boss \a bossEntry is gathered while its gate is still short
     /// (`BotGateRules::GathersPack`).
     static bool GathersPack(BotInstanceController& controller, Player* puller, BotDungeonMgr::Run const& run, uint32 bossEntry);
+    /// How long the longest use that needs peace, given or under way within `BotGateRules::PEACE_REACH_YD` of the way from one of \a pack to
+    /// \a stand, can still last (`BotGateRules::PeaceLeftMs`); 0 for none. The puller's own use does not count.
+    static uint32 PeaceLeftMs(BotInstanceController& controller, Player* puller, BotDungeonMgr::Run const& run, std::vector<Creature*> const& pack,
+        Position const& stand);
 
 private:
     using Run = BotDungeonMgr::Run;

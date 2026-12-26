@@ -19,6 +19,7 @@
 #define TRINITYCORE_BOT_GROUND_WALK_H
 
 #include "Define.h"
+#include <algorithm>
 #include <cmath>
 #include <optional>
 #include <utility>
@@ -240,9 +241,17 @@ namespace BotGroundWalk
         float yd = 0.0f;
         for (float sec = StepSec; speedXY > 0.0f && sec <= LongestSec; sec += StepSec)
         {
+            float const before = sec - StepSec;
+            float const highBefore = speedZ * before - gravity * before * before / 2.0f;
+            float const high = speedZ * sec - gravity * sec * sec / 2.0f;
             yd = speedXY * sec;
-            if (speedZ * sec - gravity * sec * sec / 2.0f <= floorAt(yd))
+            if (float const floor = floorAt(yd); high <= floor)
+            {
+                // It meets the floor within this step.
+                if (highBefore > high)
+                    yd = speedXY * (before + StepSec * std::clamp((highBefore - floor) / (highBefore - high), 0.0f, 1.0f));
                 break;
+            }
         }
         return yd;
     }

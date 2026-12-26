@@ -1,0 +1,354 @@
+wv orders 358 Counter({'Arms': 116, 'healer': 102, 'Subtlety': 74, 'Elemental': 66})
+  states {('Elemental', 'issued>accepted>fired>landed'): 5, ('Subtlety', 'issued>accepted>cancelled'): 8, ('Subtlety', 'issued>accepted>fired>landed'): 1, ('Elemental', 'issued>accepted>fired>cancelled'): 36, ('Subtlety', 'issued>accepted>fired>cancelled'): 65, ('Elemental', 'issued>accepted>cancelled'): 25, ('Arms', 'issued>accepted>fired>cancelled'): 98, ('healer', 'issued>accepted>fired>cancelled'): 63, ('healer', 'issued>accepted>cancelled'): 36, ('Arms', 'issued>accepted>cancelled'): 18, ('healer', 'issued>accepted>missed'): 1, ('healer', 'issued>accepted>fired>refused'): 1, ('healer', 'issued>accepted>fired>landed'): 1}
+  travel yd (358, 2.0, 15.0, 62.8)
+    Subtlety {'issued': (3.5, ''), 'accepted': (3.5, ''), 'cancelled': (3.5, 'other_order')}
+    Elemental {'issued': (1.3, ''), 'accepted': (1.3, ''), 'fired': (1.3, ''), 'cancelled': (1.3, 'other_order')}
+    Subtlety {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Subtlety {'issued': (5.0, ''), 'accepted': (5.0, ''), 'fired': (5.0, ''), 'cancelled': (5.0, 'hazard')}
+    Elemental {'issued': (5.0, ''), 'accepted': (5.0, ''), 'cancelled': (5.0, 'other_order')}
+    Elemental {'issued': (5.0, ''), 'accepted': (5.0, ''), 'cancelled': (5.0, 'other_order')}
+    Elemental {'issued': (4.5, ''), 'accepted': (4.5, ''), 'fired': (4.5, ''), 'cancelled': (4.5, 'other_order')}
+    Arms {'issued': (1.1, ''), 'accepted': (1.1, ''), 'fired': (1.1, ''), 'cancelled': (1.1, 'other_order')}
+    Subtlety {'issued': (3.5, ''), 'accepted': (3.5, ''), 'fired': (3.5, ''), 'cancelled': (3.5, 'hazard')}
+    healer {'issued': (3.5, ''), 'accepted': (3.5, ''), 'fired': (3.5, ''), 'cancelled': (3.5, 'other_order')}
+    Arms {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Elemental {'issued': (1.6, ''), 'accepted': (1.6, ''), 'fired': (1.6, ''), 'cancelled': (1.6, 'hazard')}
+    healer {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Elemental {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Arms {'issued': (0.4, ''), 'accepted': (0.4, ''), 'fired': (0.4, ''), 'cancelled': (0.4, 'other_order')}
+    Arms {'issued': (0.4, ''), 'accepted': (0.4, ''), 'fired': (0.4, ''), 'cancelled': (0.4, 'other_order')}
+    Arms {'issued': (0.4, ''), 'accepted': (0.4, ''), 'fired': (0.4, ''), 'cancelled': (0.4, 'other_order')}
+    Arms {'issued': (0.4, ''), 'accepted': (0.4, ''), 'fired': (0.4, ''), 'cancelled': (0.4, 'other_order')}
+    Arms {'issued': (0.4, ''), 'accepted': (0.4, ''), 'fired': (0.4, ''), 'cancelled': (0.4, 'other_order')}
+    Arms {'issued': (0.4, ''), 'accepted': (0.4, ''), 'fired': (0.4, ''), 'cancelled': (0.4, 'other_order')}
+    Arms {'issued': (0.4, ''), 'accepted': (0.4, ''), 'fired': (0.4, ''), 'cancelled': (0.4, 'other_order')}
+    healer {'issued': (33.8, ''), 'accepted': (33.8, ''), 'fired': (33.8, ''), 'cancelled': (33.8, 'other_order')}
+    Arms {'issued': (0.4, ''), 'accepted': (0.4, ''), 'fired': (0.4, ''), 'cancelled': (0.4, 'other_order')}
+    Arms {'issued': (3.5, ''), 'accepted': (3.5, ''), 'fired': (3.5, ''), 'cancelled': (3.5, 'other_order')}
+    Arms {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Elemental {'issued': (1.2, ''), 'accepted': (1.2, ''), 'fired': (1.2, ''), 'cancelled': (1.2, 'hazard')}
+    healer {'issued': (15.0, ''), 'accepted': (15.0, ''), 'cancelled': (15.0, 'other_order')}
+    healer {'issued': (15.0, ''), 'accepted': (15.0, ''), 'cancelled': (15.0, 'other_order')}
+    healer {'issued': (15.2, ''), 'accepted': (15.2, ''), 'cancelled': (15.2, 'other_order')}
+    healer {'issued': (15.1, ''), 'accepted': (15.1, ''), 'cancelled': (15.1, 'other_order')}
+    healer {'issued': (12.1, ''), 'accepted': (12.1, ''), 'cancelled': (12.1, 'other_order')}
+    Arms {'issued': (1.5, ''), 'accepted': (1.5, ''), 'fired': (1.5, ''), 'cancelled': (1.5, 'other_order')}
+    Elemental {'issued': (31.7, ''), 'accepted': (31.7, ''), 'cancelled': (31.7, 'other_order')}
+    healer {'issued': (9.1, ''), 'accepted': (9.1, ''), 'cancelled': (9.1, 'other_order')}
+    Arms {'issued': (11.3, ''), 'accepted': (11.3, ''), 'fired': (11.3, ''), 'cancelled': (11.3, 'other_order')}
+    healer {'issued': (23.1, ''), 'accepted': (23.1, ''), 'fired': (23.1, ''), 'cancelled': (23.1, 'other_order')}
+    Elemental {'issued': (34.1, ''), 'accepted': (34.1, ''), 'cancelled': (34.1, 'other_order')}
+    Subtlety {'issued': (2, ''), 'accepted': (2, ''), 'fired': (2, ''), 'cancelled': (2, 'other_order')}
+    Subtlety {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Subtlety {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Subtlety {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Subtlety {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'hazard')}
+    Elemental {'issued': (19.1, ''), 'accepted': (19.1, ''), 'cancelled': (19.1, 'other_order')}
+    Elemental {'issued': (20.4, ''), 'accepted': (20.4, ''), 'cancelled': (20.4, 'hazard')}
+    Arms {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    healer {'issued': (40.2, ''), 'accepted': (40.2, ''), 'fired': (40.2, ''), 'cancelled': (40.2, 'other_order')}
+    healer {'issued': (19.3, ''), 'accepted': (19.3, ''), 'fired': (19.3, ''), 'cancelled': (19.3, 'other_order')}
+    Elemental {'issued': (13.6, ''), 'accepted': (13.6, ''), 'fired': (13.6, ''), 'cancelled': (13.6, 'other_order')}
+    Elemental {'issued': (12.0, ''), 'accepted': (12.0, ''), 'fired': (12.0, ''), 'cancelled': (12.0, 'other_order')}
+    Arms {'issued': (3.0, ''), 'accepted': (3.0, ''), 'fired': (3.0, ''), 'cancelled': (3.0, 'other_order')}
+    Elemental {'issued': (5.0, ''), 'accepted': (5.0, ''), 'fired': (5.0, ''), 'cancelled': (5.0, 'other_order')}
+    Elemental {'issued': (5.0, ''), 'accepted': (5.0, ''), 'fired': (5.0, ''), 'cancelled': (5.0, 'other_order')}
+    Subtlety {'issued': (1.1, ''), 'accepted': (1.1, ''), 'fired': (1.1, ''), 'cancelled': (1.1, 'hazard')}
+    Elemental {'issued': (24.2, ''), 'accepted': (24.2, ''), 'fired': (24.2, ''), 'cancelled': (24.2, 'other_order')}
+    Arms {'issued': (3.5, ''), 'accepted': (3.5, ''), 'cancelled': (3.5, 'other_order')}
+    Arms {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Elemental {'issued': (62.8, ''), 'accepted': (62.8, ''), 'cancelled': (62.8, 'other_order')}
+    healer {'issued': (30.8, ''), 'accepted': (30.8, ''), 'missed': (30.8, 'range')}
+    Elemental {'issued': (50.4, ''), 'accepted': (50.4, ''), 'cancelled': (50.4, 'other_order')}
+    Elemental {'issued': (29.3, ''), 'accepted': (29.3, ''), 'cancelled': (29.3, 'other_order')}
+    Arms {'issued': (5.8, ''), 'accepted': (5.8, ''), 'fired': (5.8, ''), 'cancelled': (5.8, 'other_order')}
+    Elemental {'issued': (24.6, ''), 'accepted': (24.6, ''), 'fired': (24.6, ''), 'cancelled': (24.6, 'other_order')}
+    Arms {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    healer {'issued': (5.2, ''), 'accepted': (5.2, ''), 'cancelled': (5.2, 'other_order')}
+    healer {'issued': (3.5, ''), 'accepted': (3.5, ''), 'cancelled': (3.5, 'other_order')}
+    Subtlety {'issued': (12.8, ''), 'accepted': (12.8, ''), 'cancelled': (12.8, 'other_order')}
+    Arms {'issued': (3.5, ''), 'accepted': (3.5, ''), 'cancelled': (3.5, 'other_order')}
+    healer {'issued': (2.6, ''), 'accepted': (2.6, ''), 'fired': (2.6, ''), 'cancelled': (2.6, 'other_order')}
+    Arms {'issued': (2, ''), 'accepted': (2, ''), 'fired': (2, ''), 'cancelled': (2, 'other_order')}
+    healer {'issued': (0.8, ''), 'accepted': (0.8, ''), 'fired': (0.8, ''), 'cancelled': (0.8, 'other_order')}
+    Subtlety {'issued': (8.1, ''), 'accepted': (8.1, ''), 'cancelled': (8.1, 'other_order')}
+    Arms {'issued': (12.0, ''), 'accepted': (12.0, ''), 'fired': (12.0, ''), 'cancelled': (12.0, 'other_order')}
+    healer {'issued': (0.8, ''), 'accepted': (0.8, ''), 'fired': (0.8, ''), 'cancelled': (0.8, 'other_order')}
+    Subtlety {'issued': (2.7, ''), 'accepted': (2.7, ''), 'fired': (2.7, ''), 'cancelled': (2.7, 'other_order')}
+    healer {'issued': (0.8, ''), 'accepted': (0.8, ''), 'fired': (0.8, ''), 'cancelled': (0.8, 'other_order')}
+    Subtlety {'issued': (5.0, ''), 'accepted': (5.0, ''), 'cancelled': (5.0, 'other_order')}
+    healer {'issued': (7.0, ''), 'accepted': (7.0, ''), 'cancelled': (7.0, 'other_order')}
+    healer {'issued': (7.0, ''), 'accepted': (7.0, ''), 'cancelled': (7.0, 'other_order')}
+    Arms {'issued': (9.0, ''), 'accepted': (9.0, ''), 'fired': (9.0, ''), 'cancelled': (9.0, 'other_order')}
+    healer {'issued': (0.8, ''), 'accepted': (0.8, ''), 'fired': (0.8, ''), 'cancelled': (0.8, 'other_order')}
+    Subtlety {'issued': (2.4, ''), 'accepted': (2.4, ''), 'fired': (2.4, ''), 'cancelled': (2.4, 'other_order')}
+    Subtlety {'issued': (7.6, ''), 'accepted': (7.6, ''), 'fired': (7.6, ''), 'cancelled': (7.6, 'other_order')}
+    Arms {'issued': (7.4, ''), 'accepted': (7.4, ''), 'fired': (7.4, ''), 'cancelled': (7.4, 'other_order')}
+    Subtlety {'issued': (7.5, ''), 'accepted': (7.5, ''), 'fired': (7.5, ''), 'cancelled': (7.5, 'other_order')}
+    healer {'issued': (0.8, ''), 'accepted': (0.8, ''), 'fired': (0.8, ''), 'cancelled': (0.8, 'other_order')}
+    Subtlety {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    healer {'issued': (0.8, ''), 'accepted': (0.8, ''), 'fired': (0.8, ''), 'cancelled': (0.8, 'other_order')}
+    Subtlety {'issued': (0.9, ''), 'accepted': (0.9, ''), 'fired': (0.9, ''), 'cancelled': (0.9, 'other_order')}
+    healer {'issued': (3.5, ''), 'accepted': (3.5, ''), 'cancelled': (3.5, 'other_order')}
+    healer {'issued': (7.0, ''), 'accepted': (7.0, ''), 'cancelled': (7.0, 'other_order')}
+    Elemental {'issued': (20.3, ''), 'accepted': (20.3, ''), 'fired': (20.3, ''), 'cancelled': (20.3, 'other_order')}
+    healer {'issued': (0.8, ''), 'accepted': (0.8, ''), 'fired': (0.8, ''), 'cancelled': (0.8, 'other_order')}
+    Subtlety {'issued': (0.9, ''), 'accepted': (0.9, ''), 'fired': (0.9, ''), 'cancelled': (0.9, 'other_order')}
+    healer {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    healer {'issued': (7.0, ''), 'accepted': (7.0, ''), 'cancelled': (7.0, 'other_order')}
+    Subtlety {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Elemental {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    healer {'issued': (0.8, ''), 'accepted': (0.8, ''), 'fired': (0.8, ''), 'cancelled': (0.8, 'other_order')}
+    Subtlety {'issued': (0.9, ''), 'accepted': (0.9, ''), 'fired': (0.9, ''), 'cancelled': (0.9, 'other_order')}
+    healer {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Subtlety {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Arms {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    healer {'issued': (5.0, ''), 'accepted': (5.0, ''), 'cancelled': (5.0, 'other_order')}
+    Subtlety {'issued': (0.9, ''), 'accepted': (0.9, ''), 'fired': (0.9, ''), 'cancelled': (0.9, 'other_order')}
+    Arms {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    healer {'issued': (0.8, ''), 'accepted': (0.8, ''), 'fired': (0.8, ''), 'cancelled': (0.8, 'other_order')}
+    Subtlety {'issued': (8.4, ''), 'accepted': (8.4, ''), 'cancelled': (8.4, 'hazard')}
+    healer {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Subtlety {'issued': (0.9, ''), 'accepted': (0.9, ''), 'fired': (0.9, ''), 'cancelled': (0.9, 'other_order')}
+    Arms {'issued': (1.1, ''), 'accepted': (1.1, ''), 'fired': (1.1, ''), 'cancelled': (1.1, 'other_order')}
+    healer {'issued': (3.5, ''), 'accepted': (3.5, ''), 'cancelled': (3.5, 'other_order')}
+    Subtlety {'issued': (0.9, ''), 'accepted': (0.9, ''), 'fired': (0.9, ''), 'cancelled': (0.9, 'other_order')}
+    healer {'issued': (0.8, ''), 'accepted': (0.8, ''), 'fired': (0.8, ''), 'cancelled': (0.8, 'other_order')}
+    healer {'issued': (2, ''), 'accepted': (2, ''), 'fired': (2, ''), 'cancelled': (2, 'other_order')}
+    Subtlety {'issued': (0.9, ''), 'accepted': (0.9, ''), 'fired': (0.9, ''), 'cancelled': (0.9, 'other_order')}
+    Arms {'issued': (1.1, ''), 'accepted': (1.1, ''), 'fired': (1.1, ''), 'cancelled': (1.1, 'other_order')}
+    healer {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Subtlety {'issued': (0.9, ''), 'accepted': (0.9, ''), 'fired': (0.9, ''), 'cancelled': (0.9, 'other_order')}
+    healer {'issued': (0.8, ''), 'accepted': (0.8, ''), 'fired': (0.8, ''), 'cancelled': (0.8, 'other_order')}
+    healer {'issued': (0.8, ''), 'accepted': (0.8, ''), 'fired': (0.8, ''), 'cancelled': (0.8, 'hazard')}
+    healer {'issued': (2, ''), 'accepted': (2, ''), 'cancelled': (2, 'other_order')}
+    Subtlety {'issued': (0.9, ''), 'accepted': (0.9, ''), 'fired': (0.9, ''), 'cancelled': (0.9, 'other_order')}
+    Arms {'issued': (1.1, ''), 'accepted': (1.1, ''), 'fired': (1.1, ''), 'cancelled': (1.1, 'other_order')}
+    healer {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Subtlety {'issued': (0.9, ''), 'accepted': (0.9, ''), 'fired': (0.9, ''), 'cancelled': (0.9, 'other_order')}
+    healer {'issued': (2, ''), 'accepted': (2, ''), 'cancelled': (2, 'other_order')}
+    Subtlety {'issued': (0.9, ''), 'accepted': (0.9, ''), 'fired': (0.9, ''), 'cancelled': (0.9, 'other_order')}
+    Arms {'issued': (1.1, ''), 'accepted': (1.1, ''), 'fired': (1.1, ''), 'cancelled': (1.1, 'other_order')}
+    healer {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Subtlety {'issued': (0.9, ''), 'accepted': (0.9, ''), 'fired': (0.9, ''), 'cancelled': (0.9, 'other_order')}
+    healer {'issued': (2, ''), 'accepted': (2, ''), 'cancelled': (2, 'other_order')}
+    Subtlety {'issued': (0.9, ''), 'accepted': (0.9, ''), 'fired': (0.9, ''), 'cancelled': (0.9, 'other_order')}
+    Arms {'issued': (1.1, ''), 'accepted': (1.1, ''), 'fired': (1.1, ''), 'cancelled': (1.1, 'other_order')}
+    healer {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Subtlety {'issued': (0.9, ''), 'accepted': (0.9, ''), 'fired': (0.9, ''), 'cancelled': (0.9, 'other_order')}
+    healer {'issued': (2.0, ''), 'accepted': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Subtlety {'issued': (2, ''), 'accepted': (2, ''), 'fired': (2, ''), 'cancelled': (2, 'hazard')}
+    Arms {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    healer {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Subtlety {'issued': (1.8, ''), 'accepted': (1.8, ''), 'fired': (1.8, ''), 'cancelled': (1.8, 'hazard')}
+    healer {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Arms {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    healer {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    healer {'issued': (5.0, ''), 'accepted': (5.0, ''), 'cancelled': (5.0, 'other_order')}
+    Arms {'issued': (7.0, ''), 'accepted': (7.0, ''), 'cancelled': (7.0, 'other_order')}
+    Subtlety {'issued': (3.0, ''), 'accepted': (3.0, ''), 'fired': (3.0, ''), 'cancelled': (3.0, 'hazard')}
+    Arms {'issued': (5.0, ''), 'accepted': (5.0, ''), 'cancelled': (5.0, 'other_order')}
+    Arms {'issued': (4.9, ''), 'accepted': (4.9, ''), 'fired': (4.9, ''), 'cancelled': (4.9, 'other_order')}
+    healer {'issued': (7.0, ''), 'accepted': (7.0, ''), 'fired': (7.0, ''), 'cancelled': (7.0, 'other_order')}
+    Elemental {'issued': (7.0, ''), 'accepted': (7.0, ''), 'fired': (7.0, ''), 'cancelled': (7.0, 'other_order')}
+    Arms {'issued': (3.5, ''), 'accepted': (3.5, ''), 'fired': (3.5, ''), 'cancelled': (3.5, 'other_order')}
+    Subtlety {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'hazard')}
+    healer {'issued': (9.0, ''), 'accepted': (9.0, ''), 'fired': (9.0, ''), 'refused': (9.0, 'range')}
+    Elemental {'issued': (15.0, ''), 'accepted': (15.0, ''), 'cancelled': (15.0, 'other_order')}
+    Arms {'issued': (10.6, ''), 'accepted': (10.6, ''), 'fired': (10.6, ''), 'cancelled': (10.6, 'other_order')}
+    healer {'issued': (21.2, ''), 'accepted': (21.2, ''), 'fired': (21.2, ''), 'cancelled': (21.2, 'other_order')}
+    healer {'issued': (1.4, ''), 'accepted': (1.4, ''), 'fired': (1.4, ''), 'cancelled': (1.4, 'hazard')}
+    Arms {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Elemental {'issued': (12.0, ''), 'accepted': (12.0, ''), 'fired': (12.0, ''), 'cancelled': (12.0, 'other_order')}
+    Arms {'issued': (0.9, ''), 'accepted': (0.9, ''), 'fired': (0.9, ''), 'cancelled': (0.9, 'other_order')}
+    Arms {'issued': (0.9, ''), 'accepted': (0.9, ''), 'fired': (0.9, ''), 'cancelled': (0.9, 'other_order')}
+    Arms {'issued': (0.9, ''), 'accepted': (0.9, ''), 'fired': (0.9, ''), 'cancelled': (0.9, 'other_order')}
+    Arms {'issued': (0.9, ''), 'accepted': (0.9, ''), 'fired': (0.9, ''), 'cancelled': (0.9, 'other_order')}
+    Arms {'issued': (0.9, ''), 'accepted': (0.9, ''), 'fired': (0.9, ''), 'cancelled': (0.9, 'other_order')}
+    Arms {'issued': (0.9, ''), 'accepted': (0.9, ''), 'fired': (0.9, ''), 'cancelled': (0.9, 'other_order')}
+    Arms {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Elemental {'issued': (7.0, ''), 'accepted': (7.0, ''), 'cancelled': (7.0, 'other_order')}
+    Elemental {'issued': (25.6, ''), 'accepted': (25.6, ''), 'fired': (25.6, ''), 'cancelled': (25.6, 'other_order')}
+    Elemental {'issued': (12.0, ''), 'accepted': (12.0, ''), 'fired': (12.0, ''), 'cancelled': (12.0, 'other_order')}
+    healer {'issued': (7.0, ''), 'accepted': (7.0, ''), 'cancelled': (7.0, 'other_order')}
+    healer {'issued': (2.0, ''), 'accepted': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Arms {'issued': (7.3, ''), 'accepted': (7.3, ''), 'fired': (7.3, ''), 'cancelled': (7.3, 'other_order')}
+    healer {'issued': (2.0, ''), 'accepted': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    healer {'issued': (2.0, ''), 'accepted': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Arms {'issued': (0.3, ''), 'accepted': (0.3, ''), 'fired': (0.3, ''), 'cancelled': (0.3, 'other_order')}
+    healer {'issued': (7.0, ''), 'accepted': (7.0, ''), 'fired': (7.0, ''), 'cancelled': (7.0, 'other_order')}
+    healer {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Arms {'issued': (0.3, ''), 'accepted': (0.3, ''), 'fired': (0.3, ''), 'cancelled': (0.3, 'other_order')}
+    Elemental {'issued': (3.5, ''), 'accepted': (3.5, ''), 'fired': (3.5, ''), 'cancelled': (3.5, 'other_order')}
+    healer {'issued': (0.5, ''), 'accepted': (0.5, ''), 'fired': (0.5, ''), 'cancelled': (0.5, 'other_order')}
+    Arms {'issued': (0.3, ''), 'accepted': (0.3, ''), 'fired': (0.3, ''), 'cancelled': (0.3, 'other_order')}
+    Arms {'issued': (2, ''), 'accepted': (2, ''), 'fired': (2, ''), 'cancelled': (2, 'other_order')}
+    healer {'issued': (0.5, ''), 'accepted': (0.5, ''), 'fired': (0.5, ''), 'cancelled': (0.5, 'other_order')}
+    Arms {'issued': (0.3, ''), 'accepted': (0.3, ''), 'fired': (0.3, ''), 'cancelled': (0.3, 'other_order')}
+    Arms {'issued': (0.8, ''), 'accepted': (0.8, ''), 'fired': (0.8, ''), 'cancelled': (0.8, 'other_order')}
+    healer {'issued': (0.5, ''), 'accepted': (0.5, ''), 'fired': (0.5, ''), 'cancelled': (0.5, 'other_order')}
+    Arms {'issued': (0.3, ''), 'accepted': (0.3, ''), 'fired': (0.3, ''), 'cancelled': (0.3, 'other_order')}
+    Arms {'issued': (0.8, ''), 'accepted': (0.8, ''), 'fired': (0.8, ''), 'cancelled': (0.8, 'other_order')}
+    healer {'issued': (0.5, ''), 'accepted': (0.5, ''), 'fired': (0.5, ''), 'cancelled': (0.5, 'other_order')}
+    Arms {'issued': (0.3, ''), 'accepted': (0.3, ''), 'fired': (0.3, ''), 'cancelled': (0.3, 'other_order')}
+    Arms {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Arms {'issued': (0.8, ''), 'accepted': (0.8, ''), 'fired': (0.8, ''), 'cancelled': (0.8, 'other_order')}
+    healer {'issued': (0.5, ''), 'accepted': (0.5, ''), 'fired': (0.5, ''), 'cancelled': (0.5, 'other_order')}
+    Arms {'issued': (0.3, ''), 'accepted': (0.3, ''), 'fired': (0.3, ''), 'cancelled': (0.3, 'other_order')}
+    Subtlety {'issued': (0.9, ''), 'accepted': (0.9, ''), 'fired': (0.9, ''), 'cancelled': (0.9, 'other_order')}
+    Arms {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Arms {'issued': (0.8, ''), 'accepted': (0.8, ''), 'fired': (0.8, ''), 'cancelled': (0.8, 'other_order')}
+    healer {'issued': (0.5, ''), 'accepted': (0.5, ''), 'fired': (0.5, ''), 'cancelled': (0.5, 'other_order')}
+    Arms {'issued': (3.2, ''), 'accepted': (3.2, ''), 'fired': (3.2, ''), 'cancelled': (3.2, 'other_order')}
+    Subtlety {'issued': (1.6, ''), 'accepted': (1.6, ''), 'fired': (1.6, ''), 'cancelled': (1.6, 'hazard')}
+    Arms {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Arms {'issued': (0.8, ''), 'accepted': (0.8, ''), 'fired': (0.8, ''), 'cancelled': (0.8, 'other_order')}
+    healer {'issued': (12, ''), 'accepted': (12, ''), 'fired': (12, ''), 'cancelled': (12, 'other_order')}
+    Arms {'issued': (2, ''), 'accepted': (2, ''), 'fired': (2, ''), 'cancelled': (2, 'other_order')}
+    Arms {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Arms {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Arms {'issued': (1.2, ''), 'accepted': (1.2, ''), 'fired': (1.2, ''), 'cancelled': (1.2, 'other_order')}
+    Arms {'issued': (1.2, ''), 'accepted': (1.2, ''), 'fired': (1.2, ''), 'cancelled': (1.2, 'other_order')}
+    Arms {'issued': (1.2, ''), 'accepted': (1.2, ''), 'fired': (1.2, ''), 'cancelled': (1.2, 'other_order')}
+    Arms {'issued': (1.2, ''), 'accepted': (1.2, ''), 'fired': (1.2, ''), 'cancelled': (1.2, 'other_order')}
+    Arms {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Elemental {'issued': (19.8, ''), 'accepted': (19.8, ''), 'fired': (19.8, ''), 'cancelled': (19.8, 'other_order')}
+    Arms {'issued': (9.0, ''), 'accepted': (9.0, ''), 'fired': (9.0, ''), 'cancelled': (9.0, 'other_order')}
+    healer {'issued': (6.5, ''), 'accepted': (6.5, ''), 'fired': (6.5, ''), 'cancelled': (6.5, 'other_order')}
+    Arms {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Subtlety {'issued': (7.0, ''), 'accepted': (7.0, ''), 'fired': (7.0, ''), 'cancelled': (7.0, 'hazard')}
+    Arms {'issued': (7.7, ''), 'accepted': (7.7, ''), 'fired': (7.7, ''), 'cancelled': (7.7, 'other_order')}
+    Elemental {'issued': (3.5, ''), 'accepted': (3.5, ''), 'fired': (3.5, ''), 'cancelled': (3.5, 'other_order')}
+    Subtlety {'issued': (8.1, ''), 'accepted': (8.1, ''), 'fired': (8.1, ''), 'cancelled': (8.1, 'hazard')}
+    Elemental {'issued': (15.0, ''), 'accepted': (15.0, ''), 'cancelled': (15.0, 'other_order')}
+    Elemental {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Subtlety {'issued': (10.1, ''), 'accepted': (10.1, ''), 'cancelled': (10.1, 'hazard')}
+    Arms {'issued': (16.0, ''), 'accepted': (16.0, ''), 'cancelled': (16.0, 'other_order')}
+    Arms {'issued': (3.5, ''), 'accepted': (3.5, ''), 'cancelled': (3.5, 'other_order')}
+    Arms {'issued': (3.5, ''), 'accepted': (3.5, ''), 'cancelled': (3.5, 'other_order')}
+    Elemental {'issued': (14.0, ''), 'accepted': (14.0, ''), 'cancelled': (14.0, 'other_order')}
+    Subtlety {'issued': (11.7, ''), 'accepted': (11.7, ''), 'fired': (11.7, ''), 'cancelled': (11.7, 'other_order')}
+    Arms {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Subtlety {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Arms {'issued': (5, ''), 'accepted': (5, ''), 'cancelled': (5, 'other_order')}
+    Elemental {'issued': (21.9, ''), 'accepted': (21.9, ''), 'cancelled': (21.9, 'other_order')}
+    healer {'issued': (31.5, ''), 'accepted': (31.5, ''), 'fired': (31.5, ''), 'cancelled': (31.5, 'other_order')}
+    Subtlety {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'hazard')}
+    Arms {'issued': (3.5, ''), 'accepted': (3.5, ''), 'cancelled': (3.5, 'other_order')}
+    Elemental {'issued': (39.5, ''), 'accepted': (39.5, ''), 'cancelled': (39.5, 'other_order')}
+    Arms {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Elemental {'issued': (41.5, ''), 'accepted': (41.5, ''), 'cancelled': (41.5, 'other_order')}
+    Subtlety {'issued': (4.5, ''), 'accepted': (4.5, ''), 'fired': (4.5, ''), 'cancelled': (4.5, 'hazard')}
+    Arms {'issued': (7.0, ''), 'accepted': (7.0, ''), 'fired': (7.0, ''), 'cancelled': (7.0, 'other_order')}
+    Arms {'issued': (8.1, ''), 'accepted': (8.1, ''), 'fired': (8.1, ''), 'cancelled': (8.1, 'other_order')}
+    Elemental {'issued': (9.3, ''), 'accepted': (9.3, ''), 'cancelled': (9.3, 'other_order')}
+    Subtlety {'issued': (6.3, ''), 'accepted': (6.3, ''), 'fired': (6.3, ''), 'cancelled': (6.3, 'other_order')}
+    Subtlety {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Elemental {'issued': (3.5, ''), 'accepted': (3.5, ''), 'fired': (3.5, ''), 'cancelled': (3.5, 'other_order')}
+    Subtlety {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'hazard')}
+    healer {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    healer {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    healer {'issued': (2.0, ''), 'accepted': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    healer {'issued': (2.0, ''), 'accepted': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    healer {'issued': (2.0, ''), 'accepted': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    healer {'issued': (1.9, ''), 'accepted': (1.9, ''), 'fired': (1.9, ''), 'cancelled': (1.9, 'other_order')}
+    Arms {'issued': (5.0, ''), 'accepted': (5.0, ''), 'fired': (5.0, ''), 'cancelled': (5.0, 'other_order')}
+    healer {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Arms {'issued': (3.5, ''), 'accepted': (3.5, ''), 'cancelled': (3.5, 'other_order')}
+    Arms {'issued': (1.5, ''), 'accepted': (1.5, ''), 'fired': (1.5, ''), 'cancelled': (1.5, 'other_order')}
+    Arms {'issued': (1.4, ''), 'accepted': (1.4, ''), 'fired': (1.4, ''), 'cancelled': (1.4, 'other_order')}
+    Arms {'issued': (1.4, ''), 'accepted': (1.4, ''), 'fired': (1.4, ''), 'cancelled': (1.4, 'other_order')}
+    Arms {'issued': (1.4, ''), 'accepted': (1.4, ''), 'fired': (1.4, ''), 'cancelled': (1.4, 'other_order')}
+    Elemental {'issued': (1.4, ''), 'accepted': (1.4, ''), 'fired': (1.4, ''), 'cancelled': (1.4, 'other_order')}
+    Arms {'issued': (1.4, ''), 'accepted': (1.4, ''), 'fired': (1.4, ''), 'cancelled': (1.4, 'other_order')}
+    Elemental {'issued': (5.0, ''), 'accepted': (5.0, ''), 'fired': (5.0, ''), 'cancelled': (5.0, 'other_order')}
+    Arms {'issued': (1.4, ''), 'accepted': (1.4, ''), 'fired': (1.4, ''), 'cancelled': (1.4, 'other_order')}
+    Arms {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Elemental {'issued': (37.3, ''), 'accepted': (37.3, ''), 'cancelled': (37.3, 'hazard')}
+    Elemental {'issued': (15.0, ''), 'accepted': (15.0, ''), 'fired': (15.0, ''), 'cancelled': (15.0, 'other_order')}
+    Elemental {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    healer {'issued': (19.0, ''), 'accepted': (19.0, ''), 'fired': (19.0, ''), 'cancelled': (19.0, 'other_order')}
+    Elemental {'issued': (5.0, ''), 'accepted': (5.0, ''), 'fired': (5.0, ''), 'cancelled': (5.0, 'other_order')}
+    Elemental {'issued': (5.0, ''), 'accepted': (5.0, ''), 'cancelled': (5.0, 'other_order')}
+    Elemental {'issued': (3.5, ''), 'accepted': (3.5, ''), 'cancelled': (3.5, 'other_order')}
+    Elemental {'issued': (2, ''), 'accepted': (2, ''), 'fired': (2, ''), 'cancelled': (2, 'other_order')}
+    healer {'issued': (24.5, ''), 'accepted': (24.5, ''), 'cancelled': (24.5, 'other_order')}
+    healer {'issued': (9.3, ''), 'accepted': (9.3, ''), 'cancelled': (9.3, 'other_order')}
+    healer {'issued': (9.2, ''), 'accepted': (9.2, ''), 'cancelled': (9.2, 'other_order')}
+    healer {'issued': (5.2, ''), 'accepted': (5.2, ''), 'cancelled': (5.2, 'other_order')}
+    Arms {'issued': (0.4, ''), 'accepted': (0.4, ''), 'fired': (0.4, ''), 'cancelled': (0.4, 'other_order')}
+    healer {'issued': (3.5, ''), 'accepted': (3.5, ''), 'cancelled': (3.5, 'other_order')}
+    Subtlety {'issued': (0.3, ''), 'accepted': (0.3, ''), 'fired': (0.3, ''), 'cancelled': (0.3, 'other_order')}
+    Arms {'issued': (0.4, ''), 'accepted': (0.4, ''), 'fired': (0.4, ''), 'cancelled': (0.4, 'other_order')}
+    healer {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Subtlety {'issued': (0.3, ''), 'accepted': (0.3, ''), 'fired': (0.3, ''), 'cancelled': (0.3, 'other_order')}
+    Arms {'issued': (0.4, ''), 'accepted': (0.4, ''), 'fired': (0.4, ''), 'cancelled': (0.4, 'other_order')}
+    healer {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Subtlety {'issued': (0.3, ''), 'accepted': (0.3, ''), 'fired': (0.3, ''), 'cancelled': (0.3, 'other_order')}
+    Arms {'issued': (0.4, ''), 'accepted': (0.4, ''), 'fired': (0.4, ''), 'cancelled': (0.4, 'other_order')}
+    healer {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Subtlety {'issued': (0.3, ''), 'accepted': (0.3, ''), 'fired': (0.3, ''), 'cancelled': (0.3, 'other_order')}
+    Arms {'issued': (0.4, ''), 'accepted': (0.4, ''), 'fired': (0.4, ''), 'cancelled': (0.4, 'other_order')}
+    healer {'issued': (12.0, ''), 'accepted': (12.0, ''), 'fired': (12.0, ''), 'cancelled': (12.0, 'other_order')}
+    healer {'issued': (2.1, ''), 'accepted': (2.1, ''), 'fired': (2.1, ''), 'cancelled': (2.1, 'other_order')}
+    Subtlety {'issued': (0.3, ''), 'accepted': (0.3, ''), 'fired': (0.3, ''), 'cancelled': (0.3, 'other_order')}
+    Arms {'issued': (0.4, ''), 'accepted': (0.4, ''), 'fired': (0.4, ''), 'cancelled': (0.4, 'other_order')}
+    Elemental {'issued': (7.0, ''), 'accepted': (7.0, ''), 'cancelled': (7.0, 'other_order')}
+    healer {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Subtlety {'issued': (0.3, ''), 'accepted': (0.3, ''), 'fired': (0.3, ''), 'cancelled': (0.3, 'other_order')}
+    Arms {'issued': (0.4, ''), 'accepted': (0.4, ''), 'fired': (0.4, ''), 'cancelled': (0.4, 'other_order')}
+    Elemental {'issued': (1.9, ''), 'accepted': (1.9, ''), 'fired': (1.9, ''), 'cancelled': (1.9, 'other_order')}
+    Elemental {'issued': (7.0, ''), 'accepted': (7.0, ''), 'cancelled': (7.0, 'other_order')}
+    healer {'issued': (2.1, ''), 'accepted': (2.1, ''), 'fired': (2.1, ''), 'cancelled': (2.1, 'other_order')}
+    Subtlety {'issued': (0.3, ''), 'accepted': (0.3, ''), 'fired': (0.3, ''), 'cancelled': (0.3, 'other_order')}
+    Arms {'issued': (0.4, ''), 'accepted': (0.4, ''), 'fired': (0.4, ''), 'cancelled': (0.4, 'other_order')}
+    Elemental {'issued': (7.0, ''), 'accepted': (7.0, ''), 'cancelled': (7.0, 'other_order')}
+    healer {'issued': (2.1, ''), 'accepted': (2.1, ''), 'fired': (2.1, ''), 'cancelled': (2.1, 'other_order')}
+    Subtlety {'issued': (0.3, ''), 'accepted': (0.3, ''), 'fired': (0.3, ''), 'cancelled': (0.3, 'other_order')}
+    Arms {'issued': (0.4, ''), 'accepted': (0.4, ''), 'fired': (0.4, ''), 'cancelled': (0.4, 'other_order')}
+    Elemental {'issued': (6.1, ''), 'accepted': (6.1, ''), 'cancelled': (6.1, 'other_order')}
+    healer {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Subtlety {'issued': (0.3, ''), 'accepted': (0.3, ''), 'fired': (0.3, ''), 'cancelled': (0.3, 'other_order')}
+    Arms {'issued': (0.4, ''), 'accepted': (0.4, ''), 'fired': (0.4, ''), 'cancelled': (0.4, 'other_order')}
+    Elemental {'issued': (4.2, ''), 'accepted': (4.2, ''), 'cancelled': (4.2, 'other_order')}
+    healer {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Subtlety {'issued': (0.3, ''), 'accepted': (0.3, ''), 'fired': (0.3, ''), 'cancelled': (0.3, 'other_order')}
+    Arms {'issued': (0.4, ''), 'accepted': (0.4, ''), 'fired': (0.4, ''), 'cancelled': (0.4, 'other_order')}
+    Elemental {'issued': (3.5, ''), 'accepted': (3.5, ''), 'fired': (3.5, ''), 'cancelled': (3.5, 'other_order')}
+    healer {'issued': (2.1, ''), 'accepted': (2.1, ''), 'fired': (2.1, ''), 'cancelled': (2.1, 'other_order')}
+    Subtlety {'issued': (0.3, ''), 'accepted': (0.3, ''), 'fired': (0.3, ''), 'cancelled': (0.3, 'other_order')}
+    Arms {'issued': (0.4, ''), 'accepted': (0.4, ''), 'fired': (0.4, ''), 'cancelled': (0.4, 'other_order')}
+    healer {'issued': (5.0, ''), 'accepted': (5.0, ''), 'fired': (5.0, ''), 'cancelled': (5.0, 'other_order')}
+    healer {'issued': (7.1, ''), 'accepted': (7.1, ''), 'cancelled': (7.1, 'other_order')}
+    Subtlety {'issued': (6.5, ''), 'accepted': (6.5, ''), 'cancelled': (6.5, 'other_order')}
+    Arms {'issued': (6.5, ''), 'accepted': (6.5, ''), 'cancelled': (6.5, 'other_order')}
+    healer {'issued': (15.2, ''), 'accepted': (15.2, ''), 'cancelled': (15.2, 'hazard')}
+    Subtlety {'issued': (5.9, ''), 'accepted': (5.9, ''), 'fired': (5.9, ''), 'cancelled': (5.9, 'hazard')}
+    Arms {'issued': (7.4, ''), 'accepted': (7.4, ''), 'cancelled': (7.4, 'other_order')}
+    healer {'issued': (3.5, ''), 'accepted': (3.5, ''), 'cancelled': (3.5, 'other_order')}
+    Subtlety {'issued': (4.1, ''), 'accepted': (4.1, ''), 'cancelled': (4.1, 'other_order')}
+    Arms {'issued': (12.6, ''), 'accepted': (12.6, ''), 'cancelled': (12.6, 'other_order')}
+    healer {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Subtlety {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Subtlety {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Elemental {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Subtlety {'issued': (0.9, ''), 'accepted': (0.9, ''), 'fired': (0.9, ''), 'cancelled': (0.9, 'other_order')}
+    Arms {'issued': (10.0, ''), 'accepted': (10.0, ''), 'cancelled': (10.0, 'other_order')}
+    Subtlety {'issued': (0.9, ''), 'accepted': (0.9, ''), 'fired': (0.9, ''), 'cancelled': (0.9, 'other_order')}
+    Arms {'issued': (9.0, ''), 'accepted': (9.0, ''), 'cancelled': (9.0, 'other_order')}
+    Subtlety {'issued': (0.9, ''), 'accepted': (0.9, ''), 'fired': (0.9, ''), 'cancelled': (0.9, 'other_order')}
+    Arms {'issued': (7.0, ''), 'accepted': (7.0, ''), 'cancelled': (7.0, 'other_order')}
+    Subtlety {'issued': (0.9, ''), 'accepted': (0.9, ''), 'fired': (0.9, ''), 'cancelled': (0.9, 'other_order')}
+    Arms {'issued': (5.0, ''), 'accepted': (5.0, ''), 'cancelled': (5.0, 'other_order')}
+    Subtlety {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'hazard')}
+    Arms {'issued': (5.7, ''), 'accepted': (5.7, ''), 'cancelled': (5.7, 'other_order')}
+    Arms {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Elemental {'issued': (2, ''), 'accepted': (2, ''), 'fired': (2, ''), 'cancelled': (2, 'other_order')}
+    Elemental {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'other_order')}
+    Elemental {'issued': (12.0, ''), 'accepted': (12.0, ''), 'fired': (12.0, ''), 'cancelled': (12.0, 'other_order')}
+    healer {'issued': (15.0, ''), 'accepted': (15.0, ''), 'cancelled': (15.0, 'hazard')}
+    healer {'issued': (9, ''), 'accepted': (9, ''), 'fired': (9, ''), 'cancelled': (9, 'other_order')}
+    Subtlety {'issued': (2.0, ''), 'accepted': (2.0, ''), 'fired': (2.0, ''), 'cancelled': (2.0, 'hazard')}
+    Arms {'issued': (3.5, ''), 'accepted': (3.5, ''), 'fired': (3.5, ''), 'cancelled': (3.5, 'other_order')}
+    Elemental {'issued': (6.1, ''), 'accepted': (6.1, ''), 'fired': (6.1, ''), 'cancelled': (6.1, 'other_order')}
+    Elemental {'issued': (1.3, ''), 'accepted': (1.3, ''), 'fired': (1.3, ''), 'cancelled': (1.3, 'hazard')}

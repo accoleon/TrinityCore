@@ -1,0 +1,15 @@
+== fh 153.7 s FIRST Mabredafh Holy | killer Keen-Eyed Striker 241816 | spell Razor Dive 1238439 | max health 531520 | to healer - | to tank 6 yd
+   last 6 s (hits, health removed, absorbed): Keen-Eyed Striker Razor Dive 1238439 x6 793005 a5720; Spirit of Hunger Feast of Misery 1238725 x5 467098 a205065; Thornclaw Gatherer Rotten Supplies 1297699 x1 160151 a0
+   own [spell, ready in ms]: Divine Protection 498 36112 ms, Divine Shield 642 128473 ms
+   externals: 
+   rows of the last 10 s: 147.8 defensive_order by Mabredafh spell=498 | 146.3 external_wait by Mabredafh why=own_defensive need=deadly projected_pct=2.0289249420166016 | 148.3 external_wait by Mabredafh why=group_cooldown need=deadly projected_pct=-6.513846397399902 | 148.9 external_wait by Mabredafh why=heal need=deadly projected_pct=-5.638761520385742
+== fi 156.9 s FIRST Mabredafi Holy | killer Spirit of Hunger 245855 | spell Feast of Misery 1238725 | max health 674492 | to healer - | to tank 11 yd
+   last 6 s (hits, health removed, absorbed): Keen-Eyed Striker Razor Dive 1238439 x6 899739 a95213; Spirit of Hunger Feast of Misery 1238725 x5 887510 a37752; Spirit of Hunger Blessing of Sacrifice 6940 x5 205178 a0; Keen-Eyed Striker Blessing of Sacrifice 6940 x6 141721 a75450
+   own [spell, ready in ms]: Divine Protection 498 11927 ms, Divine Shield 642 133170 ms
+   externals: 
+   rows of the last 10 s: none
+== fq 147.5 s FIRST Mabredafq Holy | killer Keen-Eyed Striker 241816 | spell Razor Dive 1238439 | max health 240890 | to healer - | to tank 1 yd
+   last 6 s (hits, health removed, absorbed): Keen-Eyed Striker Razor Dive 1238439 x5 761133 a19511; Spirit of Hunger Feast of Misery 1238725 x4 635901 a18754; Thornclaw Gatherer Rotten Supplies 1297699 x1 36028 a159456
+   own [spell, ready in ms]: Divine Protection 498 11997 ms, Divine Shield 642 READY
+   externals: 
+   rows of the last 10 s: 143.2 defensive_order by Mabredafq spell=642 why=global_cooldown result=0 | 143.4 defensive_order by Mabredafq spell=642 why=global_cooldown result=0 | 140.0 external_wait by Mabredafq why=own_defensive need=deadly projected_pct=9.138628959655762

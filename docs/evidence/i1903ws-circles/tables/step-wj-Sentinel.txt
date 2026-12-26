@@ -1,0 +1,13 @@
+wj/b.sqlite walks 1168 without a step 7
+     2 no row for 0.5 s (server stall)
+     2 finishes a cast: source_low_hp
+     1 area gone or left within 0.5 s
+     1 finishes a cast: grace
+     1 other
+area gone or left within 0.5 s Pelvunajc 81.3 244696 cast [117014] steps after ms 756 ordered [(0, 'avoid', 'hazard', 'finish_cast'), (0, 'steer', 'leg', ''), (0, 'owner', 'claim', ''), (312, 'avoid', 'hazard', 'clear'), (312, 'owner', 'release', 'ended'), (520, 'rotation', 'cast', 'face_hold_end')]
+finishes a cast: grace Selmirajb 76.1 Raging Squall cast [275773] steps after ms 710 ordered [(0, 'avoid', 'hazard', 'finish_cast'), (0, 'steer', 'leg', ''), (0, 'owner', 'claim', ''), (480, 'heal', 'nothing', ''), (480, 'rotation', 'cast', 'moving_cast')]
+finishes a cast: source_low_hp Pelvunajd 202.4 Raging Squall cast [] steps after ms 99999 ordered [(0, 'avoid', 'hazard', 'finish_cast'), (0, 'steer', 'leg', ''), (0, 'owner', 'release', 'expired'), (0, 'owner', 'claim', '')]
+finishes a cast: source_low_hp Pelvunaje 202.4 Raging Squall cast [] steps after ms 1015 ordered [(0, 'avoid', 'hazard', 'finish_cast'), (0, 'steer', 'leg', ''), (0, 'owner', 'release', 'expired'), (0, 'owner', 'claim', ''), (48, 'rotation', 'cast_verified', '')]
+no row for 0.5 s (server stall) Selmirajd 203.3 Raging Squall cast [] steps after ms 99999 ordered []
+no row for 0.5 s (server stall) Tarvokjj 206.5 244696 cast [] steps after ms 99999 ordered []
+other Selmirajl 39.4 Rimeshatter cast [] steps after ms 6103 ordered [(1, 'steer', 'leg', ''), (1, 'owner', 'claim', ''), (26, 'encounter', 'soak', ''), (26, 'owner', 'release', 'taken_over'), (26, 'owner', 'claim', ''), (26, 'target', 'assist', 'drop')]

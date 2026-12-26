@@ -1364,6 +1364,24 @@ class spell_den_of_nalorakk_poison_spear_volley : public SpellScript
     std::vector<Position> _spots;
 };
 
+// 1247030 - Poison Spear Volley's spear: strikes the players whose own centre lies within its radius.
+class spell_den_of_nalorakk_poison_spear : public SpellScript
+{
+    static constexpr float RadiusYd = 4.0f;
+
+    void FilterTargets(std::list<WorldObject*>& targets)
+    {
+        // The area search adds each member's combat reach to the radius, and more when the thrower moves.
+        if (WorldLocation const* const dest = GetExplTargetDest())
+            targets.remove_if([dest](WorldObject const* target) { return target->GetExactDist2d(*dest) > RadiusYd; });
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_den_of_nalorakk_poison_spear::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ENEMY);
+    }
+};
+
 // 241805 - Avatar of Starvation: sent to a filled urn, it walks there, eats and vanishes with the urn.
 struct npc_den_of_nalorakk_avatar_of_starvation : public ScriptedAI
 {
@@ -1929,6 +1947,7 @@ void AddSC_den_of_nalorakk()
     RegisterSpellScript(spell_den_of_nalorakk_cryo_surge_burst);
     RegisterSpellScript(spell_den_of_nalorakk_snowdrift);
     RegisterSpellScript(spell_den_of_nalorakk_poison_spear_volley);
+    RegisterSpellScript(spell_den_of_nalorakk_poison_spear);
     RegisterDenOfNalorakkCreatureAI(npc_den_of_nalorakk_glacial_tomb);
     RegisterAreaTriggerAI(at_den_of_nalorakk_snowdrift);
     RegisterAreaTriggerAI(at_den_of_nalorakk_harsh_winter);

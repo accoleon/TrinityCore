@@ -511,8 +511,9 @@ TEST_CASE("A knockback carries farther past a ledge than over level ground", "[B
 {
     constexpr float Gravity = 19.29f;
     float const level = FlightYd(20.0f, 10.0f, Gravity, [](float) { return 0.0f; });
-    CHECK(level >= 20.0f);
-    CHECK(level <= 23.0f);
+    // 2 * 10 / 19.29 s of flight
+    CHECK(level >= 20.5f);
+    CHECK(level <= 21.0f);
     // an 11 yd drop five yards from the start
     float const ledge = FlightYd(20.0f, 10.0f, Gravity, [](float yd) { return yd < 5.0f ? 0.0f : -11.0f; });
     CHECK(ledge >= 33.0f);

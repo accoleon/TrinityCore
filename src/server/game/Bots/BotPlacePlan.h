@@ -45,7 +45,8 @@ namespace BotPlacePlan
         Hazard,     // it stands in a danger
         Carried,    // another member stands in the circle it carries
         Apart,      // it stands in the circle another member carries
-        Muster,     // a cast that holds every member where it stands is about to land, and it stands away from the party's anchor
+        Muster,     // a cast that holds or throws every member is about to land, and it stands (or would land) away from the party's anchor
+        Near,       // a cast that strikes an arc is about to begin, and it stands too far from its place to walk out of the arc while it is cast
         Reach       // the healer does not reach it (the healer: a member)
     };
     char const* NeedName(Need need);
@@ -117,6 +118,27 @@ namespace BotPlacePlan
         float ArenaY = 0.0f;
         float ArenaRadius = 0.0f;
         std::vector<std::pair<float, float>> Refused;   // places its walk was refused to a short while ago
+        bool Sent = false;              // another order sends it to a point of its own: it does not gather for a throw or an arc
+    };
+
+    /// A cast about to throw every member \a Yd straight away from (\a X, \a Y).
+    struct Throw
+    {
+        float X = 0.0f;
+        float Y = 0.0f;
+        float Yd = 0.0f;
+        float InSec = -1.0f;            // until it lands (below 0: none is cast)
+    };
+
+    /// A cast about to begin at (\a X, \a Y) that strikes an arc reaching over the whole fight: it may go at any member, and whoever it goes at
+    /// has the time of the cast to leave it.
+    struct Arc
+    {
+        float X = 0.0f;
+        float Y = 0.0f;
+        float HalfRad = 0.0f;
+        float CastSec = 0.0f;
+        float BeginSec = -1.0f;         // until the cast begins (below 0: none comes)
     };
 
     /// An area whose edge no cast crosses: whoever stands in it reaches only the others in it, whoever stands outside only the others outside.
@@ -145,6 +167,8 @@ namespace BotPlacePlan
         std::vector<Sleeper> Sleepers;
         float HealYd = 38.0f;           // the healer's reach, with a margin
         float MusterInSec = -1.0f;      // until a cast lands that holds every member where it stands (below 0: none is near)
+        Throw Thrown;
+        Arc Coming;
     };
 
     struct Config
@@ -167,6 +191,11 @@ namespace BotPlacePlan
         float MusterYd = 4.5f;          // a member this near the anchor stands with it as the holding cast lands
         float MusterSpanYd = 35.0f;     // a member farther from it than this does not go
         float MusterSlackSec = 2.5f;    // the walk to it begins this long before the last moment
+        float ThrowApartYd = 28.0f;     // a member that lands farther than this from where the healer lands walks to the healer's side before a throw
+        float ThrowCentreYd = 4.0f;     // nearer to the caster than this a step to the side turns the throw round
+        float ThrowSlackYd = 22.0f;     // no cost of a landing this near the healer's
+        float ArcSpareSec = 1.5f;       // of an arc's cast, not spent on the walk out: it is seen, the way bends round the caster
+        float ArcSlackSec = 2.5f;       // the walk to its place begins this long before the last moment
         float GainYd = 2.0f;            // the second pass moves a place only for a gain of this much
     };
 
@@ -202,6 +231,13 @@ namespace BotPlacePlan
 
     /// The member the others gather on for a cast that holds them: the tank, else the healer; the count of members when there is neither.
     std::size_t MusterAnchor(Party const& party);
+    /// The member the others are thrown beside: the healer; the count of members when there is none or no throw is cast.
+    std::size_t ThrowAnchor(Party const& party);
+    /// How far apart members at (\a ax, \a ay) and (\a bx, \a by) land after \a thrown over level ground.
+    float LandedApartYd(Throw const& thrown, float ax, float ay, float bx, float by);
+
+    /// The distance from the place of \a arc up to which a member at \a speed walks out of it from its middle line while it is cast.
+    float ArcNearYd(Arc const& arc, float speed, Config const& config);
 
     /// What member \a member needs at (\a x, \a y) with the others at \a places.
     Need NeedAt(Party const& party, std::size_t member, float x, float y, std::vector<std::pair<float, float>> const& places, Config const& config);

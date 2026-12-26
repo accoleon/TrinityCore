@@ -38,11 +38,12 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (241876, 0, 1, 0, 6, 11, 1266178, 2, 1, 'Glacial Revenant - On Death - Cast \'Snowdrift\' (triggered: the caster is dead) (mythic+ logs n 82 casts/82 units; mdt,db2,wcl,wowhead)'),
 (250478, 0, 0, 0, 4, 11, 1309947, 0, 1, 'The Winter Squall - On Aggro - Cast \'Harsh Winter\' (mythic+ logs n 30 casts/30 units; mdt,db2,wcl,wowhead)');
 
-DELETE FROM `spell_script_names` WHERE `spell_id` IN (1239860, 1239871, 1240280, 1241463, 1246986, 1266178);
+DELETE FROM `spell_script_names` WHERE `spell_id` IN (1239860, 1239871, 1240280, 1241463, 1246986, 1247030, 1266178);
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (1239860, 'spell_den_of_nalorakk_cryo_surge_pick'),
 (1239871, 'spell_den_of_nalorakk_cryo_surge_burst'),
 (1241463, 'spell_den_of_nalorakk_glacial_tomb'),
 (1240280, 'spell_den_of_nalorakk_pulverize'),
 (1246986, 'spell_den_of_nalorakk_poison_spear_volley'),
+(1247030, 'spell_den_of_nalorakk_poison_spear'),
 (1266178, 'spell_den_of_nalorakk_snowdrift');

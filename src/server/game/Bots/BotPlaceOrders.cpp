@@ -43,8 +43,11 @@
 #include "MoveSpline.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
+#include "ScriptedCreature.h"
 #include "Spell.h"
 #include "SpellAuraEffects.h"
+#include "SpellInfo.h"
+#include "SpellMgr.h"
 #include "Timer.h"
 #include <algorithm>
 #include <cmath>
@@ -106,6 +109,81 @@ namespace
     {
         return BotRecoveryOrders::Owns(member) || BotShelterOrders::Shelters(member) || BotPullChainOrders::Tagging(member)
             || (!musters && BotPullChainOrders::WaitsForDraw(member)) || BotAI::PartyCircleOf(member);
+    }
+
+    /// A cast of a creature the party of \a member fights that throws every unit round it away.
+    struct ThrowCast
+    {
+        Unit const* Caster = nullptr;
+        float Yd = 0.0f;
+        int32 InMs = -1;            // until it lands (below 0: none is cast)
+    };
+
+    ThrowCast ThrowOf(Player const* member)
+    {
+        // A shorter throw parts nobody from the healer.
+        constexpr float THROW_MIN_YD = 12.0f;
+        ThrowCast found;
+        for (auto const& [guid, reference] : member->GetCombatManager().GetPvECombatRefs())
+        {
+            Unit const* const enemy = reference->GetOther(member);
+            Spell const* const cast = enemy && enemy->IsAlive() ? enemy->GetCurrentSpell(CURRENT_GENERIC_SPELL) : nullptr;
+            if (!cast || cast->getState() != SPELL_STATE_PREPARING)
+                continue;
+            float const yd = BotAIDetail::RadialKnockOf(cast->GetSpellInfo()).LevelYd();
+            int32 const inMs = std::max(cast->GetTimer(), 0);
+            if (yd >= THROW_MIN_YD && (found.InMs < 0 || inMs < found.InMs))
+                found = { enemy, yd, inMs };
+        }
+        return found;
+    }
+
+    /// Whether a cast the party of \a member gathers for is still to land: a prison's or a throw.
+    bool GathersFor(Player const* member) { return BotPullApproachOrders::MusterMs(member) >= 0 || ThrowOf(member).InMs >= 0; }
+
+    /// The next cast that strikes a wide arc over the whole fight and for which a creature \a member fights goes to a place of its own.
+    BotPlacePlan::Arc ArcOf(Player const* member)
+    {
+        constexpr int64 HORIZON_MS = 8000;      // the walk there is shorter
+        constexpr float WIDE_YD = 20.0f;        // a shorter arc is left by a step back
+        BotPlacePlan::Arc found;
+        for (auto const& [guid, reference] : member->GetCombatManager().GetPvECombatRefs())
+        {
+            Creature* const enemy = reference->GetOther(member)->ToCreature();
+            ScriptedCastTimeline const* const timeline = enemy && enemy->IsAlive() ? dynamic_cast<ScriptedCastTimeline const*>(enemy->AI()) : nullptr;
+            if (!timeline)
+                continue;
+            std::vector<ScriptedCastTimeline::UpcomingCast> casts;
+            timeline->GetUpcomingCasts(casts);
+            for (ScriptedCastTimeline::UpcomingCast const& cast : casts)
+            {
+                float const beginSec = float(std::max<int64>(cast.Due.count(), 0)) / 1000.0f;
+                if (!cast.From || cast.Due.count() > HORIZON_MS || (found.BeginSec >= 0.0f && found.BeginSec <= beginSec))
+                    continue;
+                SpellInfo const* const info = sSpellMgr->GetSpellInfo(cast.SpellId, enemy->GetMap()->GetDifficultyID());
+                if (!info || info->ConeAngle <= 0.0f)
+                    continue;
+                for (SpellEffectInfo const& effect : info->GetEffects())
+                    if (effect.TargetA.GetSelectionCategory() == TARGET_SELECT_CATEGORY_CONE && effect.CalcRadius(enemy).Max >= WIDE_YD)
+                        found = { cast.From->GetPositionX(), cast.From->GetPositionY(), DegToRad(info->ConeAngle) / 2.0f, float(info->CalcCastTime()) / 1000.0f, beginSec };
+            }
+        }
+        return found;
+    }
+
+    /// The yards \a member still has to walk toward the place of \a arc to be near enough to leave it.
+    float MissingYd(Player const* member, BotPlacePlan::Arc const& arc)
+    {
+        return member->GetExactDist2d(arc.X, arc.Y) - BotPlacePlan::ArcNearYd(arc, member->GetSpeed(MOVE_RUN), BotPlacePlan::Config());
+    }
+
+    /// Whether an open soak order sends \a bot to a circle.
+    bool SentToSoak(BotOrder::Board const& board, ObjectGuid bot)
+    {
+        for (Order const& order : board.Of(OrderKind::Soak))
+            if (order.Bot == bot && BotOrder::IsOpen(order.State))
+                return true;
+        return false;
     }
 
     /// Whether \a member, a damage dealer no heal reaches where it is, dies there: of the auras on it, or of what strikes it.
@@ -188,6 +266,11 @@ void BotPlaceOrders::PlanParty(BotInstanceController& controller, ObjectGuid gro
     BotPlacePlan::Party plan;
     int32 const musterMs = BotPullApproachOrders::MusterMs(players.front());
     plan.MusterInSec = musterMs < 0 ? -1.0f : float(musterMs) / 1000.0f;
+    ThrowCast const thrown = musterMs < 0 ? ThrowOf(players.front()) : ThrowCast();
+    if (thrown.InMs >= 0)
+        plan.Thrown = { thrown.Caster->GetPositionX(), thrown.Caster->GetPositionY(), thrown.Yd, float(thrown.InMs) / 1000.0f };
+    bool const gathers = musterMs >= 0 || thrown.InMs >= 0;
+    plan.Coming = ArcOf(players.front());
     std::vector<std::vector<BotHazard::Hazard>> seen(players.size());
     std::vector<BotAIDetail::VictimHold> holds(players.size());
     Player* healer = nullptr;
@@ -208,7 +291,8 @@ void BotPlaceOrders::PlanParty(BotInstanceController& controller, ObjectGuid gro
         member.CombatReach = player->GetCombatReach();
         member.CanMove = !player->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_ROOT | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING);
         member.Asks = player == asker && need == Need::Hazard;
-        member.Ordered = sBotMgr->IsBotLoggedIn(player->GetGUID()) && player->IsInCombat() && (player == asker || !OwnedElsewhere(player, musterMs >= 0));
+        member.Ordered = sBotMgr->IsBotLoggedIn(player->GetGUID()) && player->IsInCombat() && (player == asker || !OwnedElsewhere(player, gathers));
+        member.Sent = SentToSoak(std::as_const(board), member.Guid);
         if (Order const* const order = OpenOf(board, member.Guid))
         {
             member.HasGoal = true;
@@ -386,7 +470,8 @@ void BotPlaceOrders::PlanParty(BotInstanceController& controller, ObjectGuid gro
         position.TravelYd = place.WalkYd;
         position.Late = place.Late;
         position.Dying = plan.Members[place.Member].Dying;
-        position.DeadlineMs = now + (place.Why == Need::Muster ? uint32(musterMs) : place.DueSec >= 0.0f ? uint32(place.DueSec * 1000.0f)
+        position.DeadlineMs = now + (place.Why == Need::Muster ? uint32(std::max(musterMs >= 0 ? musterMs : thrown.InMs, 0))
+            : place.Why == Need::Near ? uint32(plan.Coming.BeginSec * 1000.0f) : place.DueSec >= 0.0f ? uint32(place.DueSec * 1000.0f)
             : uint32(place.WalkYd / std::max(1.0f, plan.Members[place.Member].Speed) * 1000.0f) + PLACE_SLACK_MS);
         float nearest = -1.0f;
         for (Player const* const mate : players)
@@ -430,9 +515,18 @@ void BotPlaceOrders::Plan(BotInstanceController& controller, InstanceMap* map)
         else if (need == BotPlacePlan::NeedName(Need::Muster))
         {
             // It holds until the cast has landed: that cast's next one is far off then.
-            if (BotPullApproachOrders::MusterMs(member) < 0)
+            if (!GathersFor(member))
                 Close(board, order, there ? OrderState::Landed : OrderState::Missed, there ? Reason::None : Reason::Range, now);
             else if (there && order.State != OrderState::Fired)
+                Close(board, order, OrderState::Fired, Reason::None, now);
+        }
+        else if (need == BotPlacePlan::NeedName(Need::Near))
+        {
+            // It holds until the cast begins; from then on the member leaves the arc like any other danger.
+            bool const near = there || order.State == OrderState::Fired;
+            if (BotPlacePlan::Arc const arc = ArcOf(member); arc.BeginSec < 0.0f)
+                Close(board, order, near ? OrderState::Landed : OrderState::Missed, near ? Reason::None : Reason::Range, now);
+            else if (order.State != OrderState::Fired && MissingYd(member, arc) <= 0.0f)
                 Close(board, order, OrderState::Fired, Reason::None, now);
         }
         else if (need == "carried")
@@ -497,7 +591,7 @@ namespace
         answer.Late = order.Position.Late;
         answer.Stays = CallsDying(order);
         std::string const need = order.Position.Need;
-        for (Need const one : { Need::Hazard, Need::Carried, Need::Apart, Need::Muster, Need::Reach })
+        for (Need const one : { Need::Hazard, Need::Carried, Need::Apart, Need::Muster, Need::Near, Need::Reach })
             if (need == BotPlacePlan::NeedName(one))
                 answer.Need = one;
     }
@@ -521,12 +615,13 @@ BotPlaceOrders::Answer BotPlaceOrders::Ask(Player* bot, BotHazard::EscapeQuery c
     uint32 const now = getMSTime();
     BotOrder::Board& board = controller->OrderBoard();
     Party& party = controller->PlaceState().Parties[group->GetGUID()];
-    // The place the member has is good as long as nothing hurts there and it has not gone off since it was given it, and for the bearer of a circle no member stands in it.
+    // The place the member has is good as long as nothing hurts there, its way from here meets no strike and it has not gone off since it was
+    // given it, and for the bearer of a circle no member stands in it.
     auto const good = [&](Order const& order)
     {
-        // Nor is it one whose way from where the member is now ends in a strike: something moved it off its walk.
-        if (!StillGood(query, order.Position.X, order.Position.Y) || BotHazard::StepMeetsStrike(bot, order.Position.X, order.Position.Y)
-            || BotPlacePlan::Strayed(order.Position.TravelYd, bot->GetExactDist2d(order.Position.X, order.Position.Y)))
+        if (!StillGood(query, order.Position.X, order.Position.Y)
+            || BotPlacePlan::Strayed(order.Position.TravelYd, bot->GetExactDist2d(order.Position.X, order.Position.Y))
+            || BotHazard::StepMeetsStrike(bot, order.Position.X, order.Position.Y))
             return false;
         BotHazard::CarriedArea carried;
         if (need != Need::Carried || !CarriesCircle(bot, carried))
@@ -582,10 +677,29 @@ BotPlaceOrders::Answer BotPlaceOrders::Standing(Player* bot, BotHazard::EscapeQu
         return answer;
     std::string const need = order->Position.Need;
     bool const musters = need == BotPlacePlan::NeedName(Need::Muster);
-    if (need != BotPlacePlan::NeedName(Need::Apart) && need != BotPlacePlan::NeedName(Need::Reach) && !musters)
+    bool const nears = need == BotPlacePlan::NeedName(Need::Near);
+    if (need != BotPlacePlan::NeedName(Need::Apart) && need != BotPlacePlan::NeedName(Need::Reach) && !musters && !nears)
         return answer;
     uint32 const now = getMSTime();
-    if (OwnedElsewhere(bot, musters || CallsDying(*order)) || !StillGood(query, order->Position.X, order->Position.Y))
+    // The cast has landed: the order holds the member no longer, least of all in the throw.
+    if (musters && !GathersFor(bot))
+    {
+        bool const there = bot->GetExactDist2d(order->Position.X, order->Position.Y) <= order->Position.ToleranceYd || order->State == OrderState::Fired;
+        Close(board, *order, there ? OrderState::Landed : OrderState::Missed, there ? Reason::None : Reason::Range, now);
+        BotOrder::EmitChanges(board, bot->GetMap());
+        return answer;
+    }
+    // Near enough to leave the arc, or the cast has begun: the order moves the member no longer.
+    if (nears)
+    {
+        BotPlacePlan::Arc const arc = ArcOf(bot);
+        float const missingYd = arc.BeginSec >= 0.0f ? MissingYd(bot, arc) : 0.0f;
+        if (missingYd <= 0.0f)
+            return answer;
+        answer.SpareMs = int32((arc.BeginSec - missingYd / std::max(bot->GetSpeed(MOVE_RUN), 1.0f)) * 1000.0f);
+    }
+    if (OwnedElsewhere(bot, musters || CallsDying(*order)) || !StillGood(query, order->Position.X, order->Position.Y)
+        || BotHazard::StepMeetsStrike(bot, order->Position.X, order->Position.Y))
         Close(board, *order, OrderState::Cancelled, Reason::Hazard, now);
     else
         TakeUp(board, *order, bot, now, answer);

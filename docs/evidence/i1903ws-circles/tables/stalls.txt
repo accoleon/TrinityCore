@@ -1,0 +1,17 @@
+w1/b
+0 stalls (each party's counted) in 0 keys; by wall clock:
+deaths:
+  key 8 s 426.3: no stall within the report window; last stall before: none
+window constants 6 0.3 1000
+w2
+10 stalls (each party's counted) in 10 keys; by wall clock:
+  14:01:53 PST: 10 parties, 1.1-1.2 s, second 9-10 of the key
+deaths:
+  key 31 s 357.7: no stall within the report window; last stall before: 346.9 s earlier, 1.1 s long
+  key 33 s 538.9: no stall within the report window; last stall before: 528.1 s earlier, 1.1 s long
+  key 33 s 539.0: no stall within the report window; last stall before: 528.2 s earlier, 1.1 s long
+w3
+10 stalls (each party's counted) in 10 keys; by wall clock:
+  14:01:53 PST: 10 parties, 1.1-1.2 s, second 9-501 of the key
+deaths:
+window constants 6 0.3 1000

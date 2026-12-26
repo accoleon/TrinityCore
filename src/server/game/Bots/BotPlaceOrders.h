@@ -37,7 +37,8 @@ class Player;
 /// impacts, cones, lines, moving effects) and from the circles the members carry. A walk past creatures nobody has pulled, a wall, a drop
 /// or a sight line is answered for each place by the walk check every other spot of a bot passes (`EscapeSpotUsable`).
 ///
-/// The lane plans every PLAN_MS for the members nothing hurts yet (a circle another member carries, a prison about to land, the healer's reach), and at once when a
+/// The lane plans every PLAN_MS for the members nothing hurts yet (a circle another member carries, a prison or a throw about
+/// to land, an arc about to be cast, the healer's reach), and at once when a
 /// member's own update finds a danger it has to leave (`Ask`), so the order is there in the same update. A member that gets none chooses
 /// for itself; its `Combat.avoid.hazard` row says which it was (`by`).
 class TC_GAME_API BotPlaceOrders
@@ -76,6 +77,7 @@ public:
         float Z = 0.0f;
         float PathYd = 0.0f;
         bool Late = false;
+        int32 SpareMs = 0;                          // `Need::Near`: a cast that ends within this is finished before the walk
         bool Stays = false;                         // it would die without a heal: it stays at the place
         float ClearYd = 0.0f;                       // the clearance the place was chosen with
         BotPlacePlan::Need Need = BotPlacePlan::Need::None;
@@ -87,7 +89,7 @@ public:
     /// \a bot has to leave a danger (`Need::Hazard`) or carries a circle (`Need::Carried`): its open order whose place is still good
     /// by its own \a query, else that of a plan made now.
     static Answer Ask(Player* bot, BotHazard::EscapeQuery const& query, BotPlacePlan::Need need);
-    /// The open order of \a bot for a place nothing hurts it at yet (`Need::Apart`, `Need::Muster`, `Need::Reach`), accepted.
+    /// The open order of \a bot for a place nothing hurts it at yet (`Need::Apart`, `Need::Muster`, `Need::Near`, `Need::Reach`), accepted.
     static Answer Standing(Player* bot, BotHazard::EscapeQuery const& query);
     /// \a bot stands at the place of \a order.
     static void Arrived(Player* bot, uint64 order);

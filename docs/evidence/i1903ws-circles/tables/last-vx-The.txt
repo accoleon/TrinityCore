@@ -1,0 +1,6 @@
+vx/b.sqlite entries 3
+    2 1297701 Rotten Ground hazard False
+       Morvikyb 5.8 left ms 965 nearest 3.7 r 4.0 [(0, 'controller', 'order', 'place'), (0, 'avoid', 'hazard', 'ground'), (0, 'steer', 'leg', 'hazard'), (21, 'rotation', 'cast_verified', 433895)]
+       Morvikyl 4.9 left ms 977 nearest 3.9 r 4.0 [(-860, 'controller', 'order', 'tank'), (0, 'controller', 'order', 'place'), (0, 'avoid', 'hazard', 'ground'), (0, 'steer', 'leg', 'hazard')]
+    1 1297701 Rotten Ground hazard True
+       Morvikyk 18.7 left ms 679 nearest 2.8 r 4.0 [(-340, 'rotation', 'cast_verified', 49998), (-314, 'controller', 'order', 'place'), (-314, 'avoid', 'hazard', 'ground'), (-264, 'avoid', 'hazard', 'front_arc'), (-264, 'steer', 'leg', 'hazard'), (-218, 'steer', 'leg', 'hazard'), (0, 'steer', 'leg', 'hazard')]

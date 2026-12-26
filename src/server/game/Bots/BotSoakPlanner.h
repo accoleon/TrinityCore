@@ -21,6 +21,7 @@
 #include "BotOrderBoard.h"
 #include "Define.h"
 #include "ObjectGuid.h"
+#include <functional>
 #include <optional>
 #include <string>
 #include <utility>
@@ -533,9 +534,11 @@ namespace BotSoakPlan
         uint32 ArriveMs = 0;            // when it reaches it, the circles before it counted
     };
 
-    /// The circles of \a casts that \a tank reaches one after another, the nearest first, each `TankSoakSpareMs` before it ends;
+    /// The circles of \a casts that \a tank reaches one after another, each `TankSoakSpareMs` before it ends: the nearest first, or another one first
+    /// where the way then leaves fewer that nobody else reaches (\a lostWith; empty: not asked), takes more of them, or as many that end sooner;
     /// \a walkingTo is the circle it already has an order for (null: none). At most `TankSoakStacks` with those it carries.
-    std::vector<TankStep> TankCircles(Member const& tank, Cast const* walkingTo, std::vector<Cast const*> casts, Config const& config);
+    std::vector<TankStep> TankCircles(Member const& tank, Cast const* walkingTo, std::vector<Cast const*> casts, Config const& config,
+        std::function<uint32(std::vector<TankStep> const&)> const& lostWith = {});
 
     /// Whether \a step, not the tank's next one, stays kept for it: \a other (null: nobody else can take it) could still reach the
     /// circle should the tank not come.
@@ -544,7 +547,7 @@ namespace BotSoakPlan
     /// The new orders: for each cast of the snapshot the lane has not resolved, enough orders that its open orders reach
     /// `HitsFor` (see the namespace). The members the pull plan assigned (`Cast::Planned`) that reach the circle are taken
     /// before the others, then (a cast with `PreferLowAura`) the fewest stacks of that aura first, nearest first within each. In a small
-    /// party the tank's own circles go to it, but for one that keeps it from its boss longer than the touch costs another member; each is
+    /// party the tank's own circles go to it, in the order of its way through them (it is asked for no other one meanwhile), but for one that keeps it from its boss longer than the touch costs another member; each is
     /// kept for it as long as another member could still reach it (`TankKeeps`; with no hit
     /// known `TankSoakHoldMs`), the others to the lowest `TouchCost` and `TouchRisk` together, at the time that costs that member least
     /// (`BestTouchMs`). Another member is chosen only for a planned one dead, refused or out of reach. A replacement of a failed order

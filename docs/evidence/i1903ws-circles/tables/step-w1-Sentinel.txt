@@ -1,0 +1,15 @@
+ws/b.sqlite walks 1008 without a step 9
+     3 no row for 0.5 s (server stall)
+     2 area gone or left within 0.5 s
+     2 finishes a cast: source_low_hp
+     1 finishes a cast: grace
+     1 a spell cast in the 0.7 s after it
+a spell cast in the 0.7 s after it Selmirase 38.3 Rimeshatter cast ['19750'] steps after ms 6026 ordered [(0, 'steer', 'leg', ''), (0, 'owner', 'claim', ''), (67, 'encounter', 'soak', ''), (67, 'owner', 'release', 'taken_over'), (67, 'owner', 'claim', ''), (67, 'target', 'assist', 'drop')]
+area gone or left within 0.5 s Tarvokse 79.8 244696 cast [] steps after ms 718 ordered [(1, 'steer', 'leg', ''), (1, 'owner', 'claim', ''), (213, 'avoid', 'hazard', 'clear'), (213, 'owner', 'release', 'ended'), (422, 'pull', 'leftover', 'boss')]
+area gone or left within 0.5 s Tarvoksl 112.4 244696 cast ['55233'] steps after ms 1273 ordered [(0, 'steer', 'leg', ''), (0, 'owner', 'claim', ''), (0, 'facing', 'melee_side_facing', ''), (21, 'rotation', 'cast_verified', ''), (52, 'avoid', 'hazard', 'clear'), (52, 'owner', 'release', 'ended')]
+finishes a cast: grace Pelvunasf 202.3 Raging Squall cast [] steps after ms 99999 ordered [(0, 'avoid', 'hazard', 'finish_cast'), (0, 'steer', 'leg', ''), (0, 'owner', 'release', 'expired'), (0, 'owner', 'claim', ''), (71, 'dispel', 'ended', 'other')]
+finishes a cast: source_low_hp Pelvunasa 139.2 Raging Squall cast [] steps after ms 1328 ordered [(0, 'avoid', 'hazard', 'finish_cast'), (0, 'steer', 'leg', ''), (0, 'owner', 'release', 'expired'), (0, 'owner', 'claim', ''), (58, 'rotation', 'cast_verified', '')]
+finishes a cast: source_low_hp Pelvunask 203.1 Raging Squall cast [] steps after ms 99999 ordered [(0, 'avoid', 'hazard', 'finish_cast'), (0, 'steer', 'leg', ''), (0, 'owner', 'release', 'expired'), (0, 'owner', 'claim', '')]
+no row for 0.5 s (server stall) Nivarosf 202.3 Raging Squall cast [] steps after ms 99999 ordered [(0, 'steer', 'leg', ''), (0, 'owner', 'claim', '')]
+no row for 0.5 s (server stall) Selmirasf 202.3 Raging Squall cast [] steps after ms 99999 ordered [(0, 'steer', 'leg', ''), (0, 'owner', 'claim', '')]
+no row for 0.5 s (server stall) Tarvoksf 202.3 Raging Squall cast [] steps after ms 99999 ordered [(0, 'steer', 'leg', ''), (0, 'owner', 'claim', ''), (0, 'pull', 'stand_reason', ''), (38, 'rotation', 'cast_verified', '')]

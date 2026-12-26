@@ -728,6 +728,23 @@ TEST_CASE("BotGateRules: a use that needs peace has a reserve where a pack would
     REQUIRE_FALSE(LeavesPack(false, false, false));
 }
 
+TEST_CASE("Gate rules: the carried pack is drawn so that its first blow comes after a use beside it that a blow breaks", "[botgaterules]")
+{
+    // 70 yd of walk at 7 yd/s and the longest channel, then the channel alone
+    REQUIRE(PeaceLeftMs(70.0f, 7.0f, 22000, 0) == 28000);
+    REQUIRE(PeaceLeftMs(0.0f, 7.0f, 22000, 5000) == 13000);
+    REQUIRE(PeaceLeftMs(0.0f, 7.0f, 22000, 20000) == 0);
+    REQUIRE(PeaceLeftMs(0.0f, 7.0f, 3000, 1000) == 2000);
+
+    REQUIRE_FALSE(HoldsForPeace(0, 0, false, 0));               // no such use
+    REQUIRE(HoldsForPeace(15000, 4000, false, 0));
+    REQUIRE_FALSE(HoldsForPeace(10000, 4000, false, 0));        // the first blow comes as it ends
+    REQUIRE_FALSE(HoldsForPeace(12000, 4000, true, 0));         // the puller is on its way: no turning back for two seconds
+    REQUIRE(HoldsForPeace(15000, 4000, true, 0));
+    REQUIRE(HoldsForPeace(15000, 4000, false, PEACE_HOLD_MS - 1));
+    REQUIRE_FALSE(HoldsForPeace(15000, 4000, false, PEACE_HOLD_MS));
+}
+
 TEST_CASE("BotGateRules: the last creatures of the pack before keep no member from a use that needs peace", "[bots][gate]")
 {
     REQUIRE(PeaceFor(true, true, FightLasts(true, false)));         // the next pack is drawn, the member fights what is left of the last

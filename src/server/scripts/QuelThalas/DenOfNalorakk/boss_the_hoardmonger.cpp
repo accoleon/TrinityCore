@@ -86,6 +86,8 @@ static constexpr Milliseconds LeapMaxTime = 1100ms;
 static constexpr float LeapMsPerYard = 33.0f;
 // A leap shorter than this is no move: the cast starts where the boss stands.
 static constexpr float LeapMinDistance = 3.0f;
+// How far off a player the slam goes at may stand (the range of its spell).
+static constexpr float SlamRange = 50.0f;
 // After a landing the boss waits at the spot for its target to come into melee reach (the logs keep it on the spot while
 // the tank walks over); it follows only if the target has not come after this long.
 static constexpr Milliseconds LandingHoldMax = 6s;
@@ -384,7 +386,8 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
             slam.SpellId = _slamSpell;
             slam.Due = LeapMaxTime + (_slamLeap ? -Milliseconds(_moveTimer) : events.GetTimeUntilEvent(EVENT_EARTHSHATTER_SLAM));
             slam.Due = std::max<Milliseconds>(0ms, slam.Due);
-            slam.Kind = Target::Victim;
+            slam.Kind = Target::Random;
+            slam.From = SlamSpot;
             out.push_back(slam);
         }
 
@@ -728,11 +731,24 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
         }
     }
 
+    // The slam goes at a random player other than his target (the Mythic+ logs: at any of the four others, never at the tank), and the
+    // direction taken as the cast begins is the one it strikes in, wherever that player walks.
     void CastSlam()
     {
         HoldAfterLanding();
+        Unit* aim = SelectTarget(SelectTargetMethod::Random, 0, [this](Unit const* unit)
+            { return unit->IsPlayer() && unit != me->GetVictim() && me->IsWithinCombatRange(unit, SlamRange) && me->IsWithinLOSInMap(unit); });
+        if (!aim)
+            aim = me->GetVictim();
+        // The spell takes no unit target and drops the one it is cast at, so the cast does not turn him. This turn is over at once: a boss
+        // still turning counts as moving, which ends a cast.
+        if (aim)
+        {
+            me->SetFacingToPoint(aim->GetPosition());
+            me->SetInFront(aim);
+        }
         TC_LOG_DEBUG("spells.cast.hoardmonger", "The Hoardmonger casts {} ({})", _slamSpell == SPELL_EARTHSHATTER_SLAM ? "Earthshatter Slam" : "Bonespike Slam", _slamSpell);
-        LogEventCast("Slam", _slamSpell, DoCastVictim(_slamSpell));
+        LogEventCast("Slam", _slamSpell, DoCast(aim, _slamSpell));
     }
 
 private:

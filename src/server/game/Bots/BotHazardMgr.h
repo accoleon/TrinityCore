@@ -369,7 +369,10 @@ namespace BotHazard
     /// Whether the straight walk between two points at \a speed (yd/s) stands in the circle when it lands in \a landsInSec, and
     /// deeper in it than at the start.
     TC_GAME_API bool WalkMeetsImpact(float centreX, float centreY, float radius, float landsInSec, float fromX, float fromY, float toX, float toY, float speed);
-    /// The same for a strike that comes at any moment from \a landsInSec to \a latestSec.
+    /// A walk from outside a circle is not in it at any moment of the last seconds before it strikes: the strike is waited for outside.
+    constexpr float STRIKE_LAST_SEC = 1.0f;
+    /// The same for a strike that comes at any moment from \a landsInSec to \a latestSec; a walk from outside meets it as soon as it is in the
+    /// circle within STRIKE_LAST_SEC before that.
     TC_GAME_API bool WalkMeetsLateImpact(float centreX, float centreY, float radius, float landsInSec, float latestSec, float fromX, float fromY, float toX, float toY,
         float speed);
 
@@ -380,6 +383,13 @@ namespace BotHazard
     /// its place lies \a placeYd from it, and the strike reaches \a reachYd.
     constexpr bool StrikeMovesBearer(float selfYd, float placeYd, float reachYd) { return selfYd <= reachYd || placeYd <= reachYd; }
 
+    /// Whether \a hazard is any circle at a point whose strike is still to come: a creature's cast or a scripted impact that names no point
+    /// to go toward.
+    inline bool StrikesSpot(Hazard const& hazard)
+    {
+        return hazard.HasPoint && hazard.StrikesAtMs && !hazard.Frontal && !hazard.HasToward && hazard.HalfWidth <= 0.0f;
+    }
+
     /// Whether a walk of \a bot to (x, y) in a dungeon fight ends up in an announced strike at a point as it lands (`WalkMeetsImpact`).
     bool StepMeetsStrike(Player* bot, float x, float y);
 
@@ -388,7 +398,8 @@ namespace BotHazard
     TC_GAME_API bool PathMeetsImpact(float centreX, float centreY, float radius, float landsInSec, std::vector<std::pair<float, float>> const& path, float speed);
 
     /// Whether a bot outside the circle on its way along \a path waits for the strike before it goes on: the path has it in the circle
-    /// STRIKE_HOLD_NEAR_SEC from now, and a moment before, as or after it lands in \a landsInSec. One that is through by then goes on.
+    /// STRIKE_HOLD_NEAR_SEC from now, and a moment before, as or after it lands in \a landsInSec. One that is through by then goes on,
+    /// except in the last STRIKE_LAST_SEC.
     TC_GAME_API bool WaitsForStrike(float centreX, float centreY, float radius, float landsInSec, std::vector<std::pair<float, float>> const& path, float speed);
     constexpr float STRIKE_HOLD_NEAR_SEC = 0.35f;
     /// The strike at a point \a bot's running move would carry it into (`WaitsForStrike`), or nullptr.
@@ -479,6 +490,16 @@ namespace BotHazard
         return spotYd <= SPOT_ARRIVED_YD || (!moving && clear && spotYd <= SPOT_WALK_SHORT_YD);
     }
 
+    /// Whether two casts seen on instance maps are the same one: every copy of a map counts its cast guids from one, so two parties of one
+    /// dungeon have casts with the same guid at the same time.
+    inline bool SameCast(uint32 instanceId, ObjectGuid castId, uint32 otherInstanceId, ObjectGuid otherCastId)
+    {
+        return instanceId == otherInstanceId && castId == otherCastId;
+    }
+
+    /// Whether a bot that has come to its spot is stopped there: another walk (\a pointWalk, one that does not end at the spot) would carry it on.
+    constexpr bool HaltsAtSpot(bool arrived, bool pointWalk, bool endsAtSpot) { return arrived && pointWalk && !endsAtSpot; }
+
     // How far the shared scan reaches past a bot's own search range around the first asker, so the whole
     // party (spread over a room) reads one scan.
     constexpr float SHARED_SCAN_SPREAD = 30.0f;
@@ -518,7 +539,7 @@ namespace BotHazard
         float HalfWidth = 0.0f;         // > 0: a line from (X, Y) along Facing, Radius long (Hazard::HalfWidth)
         float Weight = 1.0f;            // what standing inside counts for in the least-bad score (ScoreSpotDepth)
         float Clearance = -1.0f;        // >= 0: how far outside this round shape a spot must be, in place of the query's clearance
-        float StrikesInSec = -1.0f;     // >= 0: the area of a creature's cast that ends in this time
+        float StrikesInSec = -1.0f;     // >= 0: the area strikes in this time, once
         bool Touch = false;             // a still creature's reach: it strikes at once whoever comes inside
         float PassesInSec = -1.0f;      // >= 0: the area goes with a member that carries it and is over in about this time
     };

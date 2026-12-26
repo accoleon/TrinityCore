@@ -1,0 +1,19 @@
+vx/b.sqlite walks 1209 without a step 12
+     4 finishes a cast: grace
+     3 no row for 0.5 s (server stall)
+     2 area gone or left within 0.5 s
+     1 other
+     1 finishes a cast: source_low_hp
+     1 finishes a cast: heal
+area gone or left within 0.5 s Mabredaya 80.1 244696 cast [] steps after ms 2549 ordered [(0, 'steer', 'leg', ''), (0, 'owner', 'claim', ''), (24, 'rotation', 'cast_unverified', "no aura from the cast's triggered spell on the target"), (66, 'avoid', 'hazard', 'clear'), (66, 'owner', 'release', 'ended'), (66, 'spacing', 'posture', 'ground_turn')]
+area gone or left within 0.5 s Mogrunyh 148.3 244696 cast [51505] steps after ms 742 ordered [(0, 'avoid', 'hazard', 'finish_cast'), (0, 'steer', 'leg', ''), (0, 'owner', 'claim', ''), (292, 'avoid', 'hazard', 'clear'), (292, 'owner', 'release', 'ended'), (499, 'rotation', 'cast', 'face_hold_end')]
+finishes a cast: grace Mabredayg 76.3 Raging Squall cast [275773] steps after ms 788 ordered [(0, 'avoid', 'hazard', 'finish_cast'), (0, 'steer', 'leg', ''), (0, 'owner', 'claim', ''), (509, 'rotation', 'cast', 'moving_cast')]
+finishes a cast: grace Mogrunyf 35.1 244696 cast [188443, 443454, '188443'] steps after ms 704 ordered [(0, 'avoid', 'hazard', 'finish_cast'), (0, 'steer', 'leg', ''), (0, 'owner', 'claim', ''), (354, 'rotation', 'cast_verified', ''), (504, 'rotation', 'cast', 'face_hold_end'), (507, 'rotation', 'cast', 'moving_cast')]
+finishes a cast: grace Mogrunyi 202.5 Raging Squall cast [] steps after ms 99999 ordered [(0, 'avoid', 'hazard', 'finish_cast'), (0, 'steer', 'leg', ''), (0, 'owner', 'release', 'expired'), (0, 'owner', 'claim', '')]
+finishes a cast: grace Mogrunyl 139.3 Raging Squall cast [470057, 470411] steps after ms 932 ordered [(0, 'avoid', 'hazard', 'finish_cast'), (0, 'steer', 'leg', ''), (0, 'owner', 'release', 'expired'), (0, 'owner', 'claim', ''), (62, 'rotation', 'cast_verified', ''), (433, 'rotation', 'cast', 'moving_cast')]
+finishes a cast: heal Mabredayd 76.1 Raging Squall cast [20473] steps after ms 845 ordered [(0, 'avoid', 'hazard', 'finish_cast'), (0, 'steer', 'leg', ''), (0, 'owner', 'claim', ''), (341, 'avoid', 'hazard', 'reach_seen'), (629, 'heal', 'nothing', ''), (630, 'rotation', 'cast', 'moving_cast')]
+finishes a cast: source_low_hp Mogrunyh 202.5 Raging Squall cast [51505, '51505'] steps after ms 746 ordered [(0, 'avoid', 'hazard', 'finish_cast'), (0, 'steer', 'leg', ''), (0, 'owner', 'release', 'expired'), (0, 'owner', 'claim', ''), (83, 'rotation', 'cast_verified', ''), (643, 'rotation', 'cast', 'face_hold_end')]
+no row for 0.5 s (server stall) Mabredayi 202.5 Raging Squall cast [] steps after ms 99999 ordered []
+no row for 0.5 s (server stall) Menvaryi 202.5 Raging Squall cast [] steps after ms 99999 ordered [(0, 'steer', 'leg', ''), (0, 'owner', 'claim', '')]
+no row for 0.5 s (server stall) Mireldayi 202.5 Raging Squall cast [] steps after ms 99999 ordered [(0, 'steer', 'leg', ''), (0, 'owner', 'claim', '')]
+other Mabredaye 164.1 Rimeshatter cast [] steps after ms 6100 ordered [(0, 'steer', 'leg', ''), (0, 'owner', 'claim', ''), (23, 'encounter', 'soak', ''), (23, 'owner', 'release', 'taken_over'), (23, 'owner', 'claim', ''), (23, 'target', 'assist', 'drop')]

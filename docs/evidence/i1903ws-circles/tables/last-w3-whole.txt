@@ -1,0 +1,15 @@
+w3.sqlite entries 10
+    4 1297701 Rotten Ground hazard False
+       Nivarovh 382.1 left ms 980 nearest 4.0 r 4.0 [(-143, 'controller', 'order', 'pull_chain'), (-102, 'controller', 'order', 'target'), (-57, 'rotation', 'cast_verified', 2094), (-40, 'controller', 'order', 'kick'), (0, 'controller', 'order', 'place'), (0, 'avoid', 'hazard', 'ground'), (0, 'steer', 'leg', 'hazard')]
+       Dorganvl 384.1 left ms 172 nearest 0.3 r 4.0 [(-812, 'controller', 'order', 'place'), (-812, 'avoid', 'hazard', 'ground'), (-812, 'steer', 'leg', 'hazard'), (-347, 'controller', 'order', 'target'), (-315, 'rotation', 'cast_verified', 845), (-200, 'avoid', 'hazard', 'escape_again'), (-200, 'steer', 'leg', 'hazard')]
+       Dorganve 441.7 left ms 191 nearest 1.3 r 4.0 [(-796, 'avoid', 'hazard', 'ground'), (-796, 'steer', 'leg', 'hazard'), (-672, 'rotation', 'cast_verified', 386208), (-215, 'avoid', 'hazard', 'clear'), (0, 'avoid', 'hazard', 'ground'), (0, 'steer', 'leg', 'hazard')]
+       Pelvunavi 436.4 left ms 986 nearest 3.8 r 4.0 [(-758, 'rotation', 'cast_verified', 188443), (-522, 'controller', 'order', 'target'), (0, 'controller', 'order', 'place'), (0, 'avoid', 'hazard', 'ground'), (0, 'steer', 'leg', 'hazard')]
+    4 1235635 Raging Squall follow_stop False
+       Selmirawg 405.8 left ms 669 nearest 4.4 r 5.5 [(-752, 'steer', 'leg', 'follow_stop')]
+       Selmirawg 405.8 left ms 669 nearest 3.8 r 5.5 [(-752, 'steer', 'leg', 'follow_stop')]
+       Dorganwg 405.8 left ms 669 nearest 1.6 r 5.5 [(-752, 'steer', 'leg', 'follow_stop')]
+       Pelvunawg 405.8 left ms 670 nearest 5.2 r 5.5 [(-741, 'avoid', 'hazard', 'clear'), (-741, 'steer', 'leg', 'follow_stop')]
+    1 1235635 Raging Squall None False
+       Tarvokwg 405.8 left ms 155 nearest 5.0 r 5.5 []
+    1 1235635 Raging Squall dungeon_navlink_approach False
+       Tarvokwg 405.8 left ms 669 nearest 2.8 r 5.5 [(-722, 'steer', 'leg', 'dungeon_navlink_approach'), (-722, 'controller', 'order', 'cross')]

@@ -999,6 +999,58 @@ TEST_CASE("A strike is over when it has landed, not when its time has passed", "
     REQUIRE(BotHazard::WalkMeetsLateImpact(0.0f, 0.0f, 5.5f, 1.0f, 1.0f, -10.0f, 0.0f, 10.0f, 0.0f, 7.0f));
 }
 
+TEST_CASE("Hazards: a cast of another copy of the dungeon is not this one", "[bothazard]")
+{
+    ObjectGuid const cast = ObjectGuid::Create<HighGuid::Cast>(3, 2825, 1235623, 40211);
+    ObjectGuid const next = ObjectGuid::Create<HighGuid::Cast>(3, 2825, 1235623, 40212);
+    CHECK(BotHazard::SameCast(51, cast, 51, cast));
+    CHECK_FALSE(BotHazard::SameCast(51, cast, 48, cast));
+    CHECK_FALSE(BotHazard::SameCast(51, cast, 51, next));
+}
+
+TEST_CASE("Hazards: a bot at its spot is stopped when an older walk would carry it on", "[bothazard]")
+{
+    // The spot is 1.3 yd off, the older walk ends 20 yd away beyond the circle.
+    bool const arrived = BotHazard::ArrivedAtSpot(1.3f, true, false);
+    CHECK(BotHazard::HaltsAtSpot(arrived, true, BotHazard::MoveEndsAtSpot(true, -9.0f, -17.0f, 1.3f, 0.0f, 1.5f)));
+    CHECK_FALSE(BotHazard::HaltsAtSpot(arrived, true, BotHazard::MoveEndsAtSpot(true, 1.0f, 0.5f, 1.3f, 0.0f, 1.5f)));
+    CHECK_FALSE(BotHazard::HaltsAtSpot(BotHazard::ArrivedAtSpot(3.0f, true, false), true, false));
+    CHECK_FALSE(BotHazard::HaltsAtSpot(arrived, false, false));
+}
+
+TEST_CASE("Hazards: nobody goes through a circle in its last second", "[bothazard]")
+{
+    // A sprinter would be through as it strikes; the same walk well before the strike is left alone.
+    REQUIRE_FALSE(BotHazard::WalkMeetsImpact(0.0f, 0.0f, 5.5f, 1.2f, -6.0f, 0.0f, 12.0f, 0.0f, 12.0f));
+    REQUIRE(BotHazard::WalkMeetsLateImpact(0.0f, 0.0f, 5.5f, 1.2f, 1.2f, -6.0f, 0.0f, 12.0f, 0.0f, 12.0f));
+    REQUIRE_FALSE(BotHazard::WalkMeetsLateImpact(0.0f, 0.0f, 5.5f, 3.0f, 3.0f, -6.0f, 0.0f, 12.0f, 0.0f, 12.0f));
+    // From inside a way out is free.
+    REQUIRE_FALSE(BotHazard::WalkMeetsLateImpact(0.0f, 0.0f, 5.5f, 0.3f, 0.3f, 2.8f, 0.0f, 9.0f, 0.0f, 7.0f));
+    REQUIRE(BotHazard::WaitsForStrike(0.0f, 0.0f, 5.5f, 0.9f, { { 6.0f, 0.0f }, { -12.0f, 0.0f } }, 14.0f));
+}
+
+TEST_CASE("Hazards: an announced impact is a strike at a spot", "[bothazard]")
+{
+    BotHazard::Hazard hazard;
+    hazard.HasPoint = true;
+    hazard.LandsAtMs = hazard.StrikesAtMs = 1000;
+    CHECK(BotHazard::StrikesSpot(hazard));
+    CHECK_FALSE(BotHazard::StrikesPoint(hazard));
+    hazard.HasToward = true;
+    CHECK_FALSE(BotHazard::StrikesSpot(hazard));
+
+    // From 2.8 yd beside the centre the best spot is on the near side, and the member is out as it strikes.
+    BotHazard::EscapeQuery query;
+    query.Speed = 7.0f;
+    query.Clearance = BotHazard::COMBAT_SPOT_CLEARANCE;
+    query.BotX = 2.8f;
+    query.Shapes.push_back({ .X = 0.0f, .Y = 0.0f, .Radius = 4.0f, .StrikesInSec = 0.95f });
+    BotHazard::EscapeChoice const choice = BotHazard::ChooseEscapeSpot(query);
+    REQUIRE_FALSE(choice.Safe.empty());
+    CHECK(choice.Safe.front().X > 2.8f);
+    CHECK(BotHazard::OutWhenItLands(query.Shapes.front(), 2.8f, 0.0f, choice.Safe.front().X, choice.Safe.front().Y, query.Speed));
+}
+
 TEST_CASE("A cast that lands its area at some members sends all but the caster's victim apart in its last seconds", "[Bots][hazard]")
 {
     using BotHazard::CastMark;

@@ -1,0 +1,16 @@
+vx/b.sqlite walks 489 without a step 10
+     5 finishes a cast: source_low_hp
+     2 finishes a cast: grace
+     1 a spell cast in the 0.7 s after it
+     1 other
+     1 area gone or left within 0.5 s
+a spell cast in the 0.7 s after it Mogrunyc 24.1 Rotten Ground cast [117014, '117014', '188196'] steps after ms 759 ordered [(0, 'avoid', 'hazard', 'cancel_cast'), (0, 'rotation', 'cast', 'face_hold_end'), (0, 'steer', 'leg', ''), (0, 'owner', 'claim', ''), (1, 'rotation', 'cast', 'not_cast'), (1, 'rotation', 'cast', 'not_cast')]
+area gone or left within 0.5 s Morvikyj 19.9 Rotten Ground cast [] steps after ms 2579 ordered [(1, 'steer', 'leg', ''), (30, 'facing', 'melee_side_facing', ''), (57, 'avoid', 'hazard', 'clear'), (57, 'owner', 'refused', ''), (57, 'owner', 'release', 'ended'), (57, 'pull', 'stand_reason', '')]
+finishes a cast: grace Mabredaya 218.5 Bonespike Slam cast [] steps after ms 849 ordered [(0, 'avoid', 'hazard', 'finish_cast'), (0, 'owner', 'claim', ''), (279, 'avoid', 'hazard', 'escape_again'), (279, 'steer', 'leg', ''), (283, 'rotation', 'blow_heal', 'cast')]
+finishes a cast: grace Mogrunyg 28.4 Rotten Ground cast [188443, '51505'] steps after ms 795 ordered [(0, 'avoid', 'hazard', 'finish_cast'), (0, 'steer', 'leg', ''), (0, 'owner', 'claim', ''), (288, 'rotation', 'cast_verified', ''), (499, 'rotation', 'cast', 'face_hold_end'), (500, 'rotation', 'cast', 'not_cast')]
+finishes a cast: source_low_hp Mogrunyb 219.6 Bonespike Slam cast [] steps after ms 1367 ordered [(0, 'avoid', 'hazard', 'finish_cast'), (0, 'steer', 'leg', ''), (0, 'owner', 'claim', '')]
+finishes a cast: source_low_hp Mogrunyc 181.8 Bonespike Slam cast [] steps after ms 1087 ordered [(0, 'avoid', 'hazard', 'finish_cast'), (0, 'steer', 'leg', ''), (0, 'owner', 'claim', '')]
+finishes a cast: source_low_hp Mogrunyh 218.4 Bonespike Slam cast [] steps after ms 1228 ordered [(0, 'avoid', 'hazard', 'finish_cast'), (1, 'steer', 'leg', ''), (1, 'owner', 'claim', '')]
+finishes a cast: source_low_hp Mogrunyk 183.4 Bonespike Slam cast [] steps after ms 936 ordered [(0, 'avoid', 'hazard', 'finish_cast'), (0, 'steer', 'leg', ''), (0, 'owner', 'claim', ''), (647, 'rotation', 'cast_verified', '')]
+finishes a cast: source_low_hp Mogrunym 222.0 Bonespike Slam cast [] steps after ms 1468 ordered [(0, 'avoid', 'hazard', 'finish_cast'), (0, 'steer', 'leg', ''), (0, 'owner', 'claim', '')]
+other Morvikyf 18.6 Earthshatter Slam cast [] steps after ms 734 cone [(0, 'steer', 'leg', ''), (0, 'owner', 'claim', ''), (377, 'steer', 'leg', ''), (503, 'pull', 'stand_reason', '')]

@@ -119,12 +119,11 @@ namespace
         return best;
     }
 
-    /// Whether the pack carried into the gated \a boss is gathered now, its gate still short: the uses left need the pack drawn
-    /// off them, and the party is projected to live through the pack alone (`BotGatherCapacity::FitsBeside`). Whether the tank holds
+    /// Whether the pack carried into the gated \a boss can be gathered while its gate is still short (`BotGateOrders::GathersPack`): the party is projected to live through the pack alone (`BotGatherCapacity::FitsBeside`). Whether the tank holds
     /// what is left of it beside the boss is asked when the boss can be pulled (`BotPrepOrders::UpdateLeftover`).
     bool Opens(BotInstanceController& controller, Run& run, Player* tank, Creature const* boss, BotDungeonRoute::Route const* route)
     {
-        if (!boss || !boss->IsAlive() || boss->IsInCombat() || !BotGateOrders::GathersPack(controller, tank, run, boss->GetEntry()))
+        if (!boss || !boss->IsAlive() || boss->IsInCombat())
             return false;
         std::vector<Creature*> pack;
         for (BotDungeonRoute::Pull const& pull : route->Pulls)
@@ -134,6 +133,37 @@ namespace
         // The pack is fought before the boss.
         Position const at = boss->GetPosition();
         return !pack.empty() && BotGatherCapacity::FitsBeside(controller, tank, run, {}, pack, killSec, &at);
+    }
+
+    /// Whether the pack carried into the gated \a boss is left alone for a use beside its way that a blow breaks
+    /// (`BotGateRules::HoldsForPeace`): one `peace_holds` row as it begins, one `peace_over` as it ends.
+    bool LeftForPeace(BotInstanceController& controller, Run& run, Player* tank, Creature const* boss, BotDungeonRoute::Route const* route)
+    {
+        uint32 const entry = boss->GetEntry();
+        uint32 const now = getMSTime();
+        std::vector<Creature*> pack;
+        float nearest = -1.0f;
+        for (BotDungeonRoute::Pull const& pull : route->Pulls)
+            if (BotDungeonRoute::CarriedInto(pull, run.PullRoute.KeyLevel) == entry)
+                ForSpawns(tank->GetMap(), pull.Spawns, [&](Creature* creature)
+                {
+                    pack.push_back(creature);
+                    if (float const yd = tank->GetExactDist2d(creature); nearest < 0.0f || yd < nearest)
+                        nearest = yd;
+                });
+        uint32 const leftMs = pack.empty() ? 0 : BotGateOrders::PeaceLeftMs(controller, tank, run, pack, boss->GetPosition());
+        uint32 const drawMs = nearest > 0.0f ? uint32(nearest / BotPaceOrders::FootSpeed(tank) * 1000.0f) : 0;
+        uint32& since = run.Carry.PeaceHeldMs;
+        uint32 const heldMs = since ? getMSTimeDiff(since, now) : 0;
+        bool const holds = BotGateRules::HoldsForPeace(leftMs, drawMs, run.Carry.Opening.count(entry) != 0, heldMs);
+        if ((holds && !since) || (since && !leftMs))
+            RunRow("pull", "carry", tank, run.Group, run.InstanceId).Str("result", holds ? "peace_holds" : "peace_over").UInt("boss", entry)
+                .UInt("left_ms", leftMs).UInt("draw_ms", drawMs).UInt("held_ms", heldMs).Emit();
+        if (!leftMs)
+            since = 0;
+        else if (holds && !since)
+            since = now ? now : 1;
+        return holds;
     }
 
     /// Whether the party takes the pack carried into \a boss beside it (`BotGatherCapacity::FitsBoss`, the boss pulled from the pack's stand): one
@@ -214,13 +244,15 @@ namespace
             }
             bool const pullable = boss && !boss->IsInCombat() && !boss->IsImmuneToPC() && !boss->HasUnitFlag(UNIT_FLAG_NON_ATTACKABLE)
                 && !boss->HasUnitFlag(UNIT_FLAG_UNINTERACTIBLE) && IsFightableHostile(tank, boss);
+            bool const drawn = tank->IsInCombat() || run.Chain.ChainGathering;
+            bool const gathers = boss && !pullable && !run.Wipe && BotGateOrders::GathersPack(controller, tank, run, entry);
+            bool const left = gathers && !drawn && LeftForPeace(controller, run, tank, boss, route);
             // Once its pack is gathered for the gate's last uses the boss stays ready until it can be pulled; a wipe ends it.
             if (pullable || !boss || run.Wipe)
                 carry.Opening.erase(entry);
-            else if (!run.Wipe && !carry.Opening.count(entry) && Opens(controller, run, tank, boss, route))
+            else if (gathers && !left && !carry.Opening.count(entry) && Opens(controller, run, tank, boss, route))
                 carry.Opening.insert(entry);
-            else if (carry.Opening.count(entry) && BotGateRules::LeavesPack(true, tank->IsInCombat() || run.Chain.ChainGathering,
-                BotGateOrders::GathersPack(controller, tank, run, entry)))
+            else if (carry.Opening.count(entry) && BotGateRules::LeavesPack(true, drawn, gathers && !left))
             {
                 carry.Opening.erase(entry);
                 RunRow("pull", "carry", tank, run.Group, run.InstanceId).Str("result", "opening_left").UInt("boss", entry).Emit();

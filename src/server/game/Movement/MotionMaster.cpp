@@ -857,8 +857,20 @@ namespace
             {
                 if (surface <= INVALID_HEIGHT)
                     return false;
-                dest.Relocate(x, y, surface);
                 flightSecs = t;
+                // The arc met the surface within this step: the flight ends where its height above it reaches 0.
+                if (!hit && pz > z)
+                {
+                    float const above = std::max(pz - surface, 0.0f);
+                    float const share = std::clamp(above / (pz - z), 0.0f, 1.0f);
+                    flightSecs = t - STEP_SECS * (1.0f - share);
+                    x = px + (x - px) * share;
+                    y = py + (y - py) * share;
+                    float const met = map->GetWaterOrGroundLevel(phaseShift, x, y, top, &ground);
+                    dest.Relocate(x, y, met > INVALID_HEIGHT ? met : surface);
+                    return true;
+                }
+                dest.Relocate(x, y, surface);
                 return true;
             }
             px = x;

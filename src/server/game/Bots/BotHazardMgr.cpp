@@ -1135,7 +1135,8 @@ namespace
         entry.Caster = caster->GetGUID();
         entry.TriggerSpellId = row.TriggerSpellId;
         entry.AreaSpellId = row.AreaSpellId;
-        entry.Radius = BotHazard::GetAreaSpellRadius(row.AreaSpellId, caster);
+        // A strike by the centre has the radius its row names, whatever the caster's movement adds to the spell's.
+        entry.Radius = row.CountedRadius(row.ByCentre && row.AreaYd > 0.0f ? row.AreaYd : BotHazard::GetAreaSpellRadius(row.AreaSpellId, caster));
         entry.Timing.FlightMs = row.FlightMs;
         entry.Timing.See(true, castMs, now);
         std::string players;
@@ -1163,7 +1164,7 @@ namespace
     {
         std::lock_guard<std::mutex> guard(g_spotLock);
         for (SpotCast& entry : g_spotCasts)
-            if (entry.CastId == cast->m_castId)
+            if (BotHazard::SameCast(entry.InstanceId, entry.CastId, caster->GetInstanceId(), cast->m_castId))
             {
                 entry.Timing.See(true, cast->GetTimer(), now);
                 return;
@@ -1843,8 +1844,8 @@ BotHazard::EscapeShape BotHazard::ShapeOf(Player const* bot, Hazard const& hazar
         shape.Weight = BotHazard::REACH_SHAPE_WEIGHT;
         shape.Touch = true;
     }
-    // An area at a point strikes when its missile lands, a creature's cast area when the cast ends.
-    if (int64 const strikesAtMs = StrikesPoint(hazard) ? hazard.StrikesAtMs : hazard.CastEndsAtMs)
+    // An area at a point strikes when it lands, a creature's cast area when the cast ends.
+    if (int64 const strikesAtMs = StrikesSpot(hazard) ? hazard.StrikesAtMs : hazard.CastEndsAtMs)
         shape.StrikesInSec = float(std::max<int64>(strikesAtMs - int64(GameTime::GetGameTimeMS()), 0)) / 1000.0f;
     Player const* const bearer = hazard.AuraSpellId && hazard.Source ? hazard.Source->ToPlayer() : nullptr;
     if (Aura const* const aura = bearer ? bearer->GetAura(hazard.AuraSpellId) : nullptr)
@@ -1987,6 +1988,20 @@ bool BotHazard::WalkMeetsLateImpact(float centreX, float centreY, float radius, 
     float speed)
 {
     constexpr float StepSec = 0.1f;
+    if (std::hypot(fromX - centreX, fromY - centreY) >= radius)
+    {
+        float const walkYd = std::hypot(toX - fromX, toY - fromY);
+        float const lastSec = std::max(landsInSec, latestSec);
+        for (float sec = std::max(0.0f, landsInSec - STRIKE_LAST_SEC);; sec += StepSec)
+        {
+            float const at = std::min(sec, lastSec);
+            float const share = walkYd > 0.01f ? std::min(1.0f, speed * at / walkYd) : 1.0f;
+            if (std::hypot(fromX + (toX - fromX) * share - centreX, fromY + (toY - fromY) * share - centreY) < radius)
+                return true;
+            if (at >= lastSec)
+                return false;
+        }
+    }
     for (float sec = landsInSec; sec < latestSec; sec += StepSec)
         if (WalkMeetsImpact(centreX, centreY, radius, sec, fromX, fromY, toX, toY, speed))
             return true;
@@ -2087,7 +2102,7 @@ bool BotHazard::WaitsForStrike(float centreX, float centreY, float radius, float
         return std::hypot(at.first - centreX, at.second - centreY) <= radius;
     };
     return inside(STRIKE_HOLD_NEAR_SEC)
-        && (inside(landsInSec - STRIKE_TIME_SLACK_SEC) || inside(landsInSec) || inside(landsInSec + STRIKE_TIME_SLACK_SEC));
+        && (landsInSec <= STRIKE_LAST_SEC || inside(landsInSec - STRIKE_TIME_SLACK_SEC) || inside(landsInSec) || inside(landsInSec + STRIKE_TIME_SLACK_SEC));
 }
 
 BotHazard::Hazard const* BotHazard::StrikeAhead(Player* bot, std::vector<Hazard> const& hazards)
@@ -2554,7 +2569,7 @@ namespace
     }
 
     /// Whether the straight walk from the bot to (x, y), begun at once or WALK_START_SEC later, stands in the area of a creature's
-    /// cast when that cast ends.
+    /// cast when that cast ends, or in a circle as it strikes (`WalkMeetsLateImpact`).
     bool WalkMeetsCastEnd(BotHazard::EscapeQuery const& query, float x, float y)
     {
         constexpr float WALK_START_SEC = 0.3f;
@@ -2562,9 +2577,9 @@ namespace
         {
             if (shape.Frontal || shape.StrikesInSec < 0.0f)
                 continue;
-            for (float const walkedSec : { shape.StrikesInSec, std::max(shape.StrikesInSec - WALK_START_SEC, 0.0f) })
-                if (BotHazard::WalkMeetsImpact(shape.X, shape.Y, shape.Radius, walkedSec, query.BotX, query.BotY, x, y, query.Speed))
-                    return true;
+            if (BotHazard::WalkMeetsLateImpact(shape.X, shape.Y, shape.Radius, std::max(shape.StrikesInSec - WALK_START_SEC, 0.0f), shape.StrikesInSec,
+                    query.BotX, query.BotY, x, y, query.Speed))
+                return true;
         }
         return false;
     }

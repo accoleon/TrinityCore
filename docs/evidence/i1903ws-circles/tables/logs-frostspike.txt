@@ -1,0 +1,148 @@
+22537757 casts 4 summons 0 hits 0 cores with positions 7
+22980036 casts 3 summons 0 hits 0 cores with positions 6
+23320902 casts 3 summons 0 hits 2 cores with positions 6
+23351536 casts 3 summons 0 hits 1 cores with positions 6
+24460440 casts 3 summons 0 hits 0 cores with positions 6
+24884139 casts 3 summons 0 hits 0 cores with positions 6
+24953478 casts 3 summons 0 hits 0 cores with positions 6
+26019547 casts 4 summons 0 hits 0 cores with positions 8
+26582959 casts 4 summons 8 hits 1 cores with positions 8
+26968381 casts 4 summons 0 hits 0 cores with positions 8
+26976463 casts 3 summons 0 hits 0 cores with positions 6
+27177711 casts 3 summons 0 hits 0 cores with positions 6
+27217303 casts 4 summons 0 hits 0 cores with positions 8
+27263458 casts 3 summons 0 hits 0 cores with positions 6
+27596246 casts 4 summons 0 hits 0 cores with positions 8
+27648502 casts 3 summons 0 hits 0 cores with positions 6
+27677950 casts 3 summons 0 hits 0 cores with positions 6
+27681167 casts 3 summons 0 hits 0 cores with positions 6
+27700909 casts 3 summons 0 hits 0 cores with positions 6
+casts 63 hits 4 strike after the cast s [1.0, 1.0, 1.01, 1.01]
+hits
+  ('23320902', 893.9, 'Guardian', 222608, 45829, 1515329, 2296545)
+  ('23320902', 957.0, 'Guardian', 321255, 29975, 1515329, 2096882)
+  ('23351536', 954.8, 'Guardian', 206444, 81400, 1515329, 1719934)
+  ('26582959', 1129.6, 'Brewmaster', 321802, 1302946, 2964438, 1465134)
+read 536
+within 9 yd of a core at the strike (yd at strike, yd at cast end, hit, spec, run, cast, core first seen after)
+   3.0 6.2 True Guardian 23320902 892.9 1.4
+   3.2 5.0 True Guardian 23320902 956.0 1.0
+   3.5 6.4 True Guardian 23351536 953.8 1.2
+   3.5 6.9 True Brewmaster 26582959 1128.6 1.4
+   4.0 6.6 False Guardian 23351536 891.9 1.0
+   4.6 6.0 False Feral 26582959 939.2 1.4
+   4.9 10.8 False Protection 27677950 1061.6 1.1
+   5.2 9.2 False Brewmaster 26582959 1065.5 1.0
+   5.2 6.2 False Guardian 24953478 921.9 1.4
+   5.3 5.0 False Subtlety 24884139 1104.6 1.2
+   5.4 5.4 False Vengeance 27648502 1009.4 1.1
+   5.4 5.4 False Brewmaster 26582959 939.2 1.4
+   5.4 7.1 False Protection 27677950 935.8 1.2
+   5.5 7.6 False Guardian 24953478 985.0 1.0
+   5.7 10.6 False Blood 26968381 1067.6 1.0
+   5.8 5.4 False Restoration 26582959 1128.6 1.0
+   6.0 6.6 False Arms 27648502 946.0 1.0
+   6.0 6.1 False Arms 27681167 1027.2 1.1
+   6.1 9.3 False Blood 26968381 1193.9 1.6
+   6.2 7.7 False Guardian 22537757 952.7 1.1
+   6.2 6.2 False Retribution 27648502 946.0 1.0
+   6.3 6.5 False Restoration 26582959 939.2 1.4
+   6.3 6.3 False Holy 27681167 964.1 1.1
+   6.3 6.5 False Subtlety 27700909 1010.4 1.1
+   6.3 7.3 False Guardian 27217303 989.8 1.1
+   6.3 8.1 False Guardian 23320902 1019.1 1.4
+   6.4 6.4 False Outlaw 26582959 1128.6 1.0
+   6.5 6.9 False Restoration 26582959 1002.3 1.0
+   6.5 6.5 False Arms 27681167 900.9 1.2
+   6.6 6.3 False Havoc 24884139 1104.6 1.2
+   6.6 6.6 False Vengeance 27648502 946.0 1.0
+   6.6 7.0 False Feral 26582959 1065.5 1.0
+   6.6 6.4 False Arms 27681167 964.1 1.1
+   6.7 6.7 False Arms 26582959 1065.5 1.0
+   6.7 6.7 False Elemental 27681167 1027.2 1.1
+   6.7 9.2 False Brewmaster 24460440 929.4 1.2
+   6.8 6.4 False Holy 27681167 1027.2 1.1
+   6.8 6.3 False Retribution 27648502 1009.4 1.1
+   6.8 7.4 False Restoration 26582959 1065.5 1.0
+   6.8 6.3 False Arms 27648502 1009.4 1.1
+   6.9 7.4 False Arms 24953478 985.0 1.0
+   6.9 7.2 False Arms 22980036 938.4 1.1
+   6.9 10.1 False Guardian 27217303 1116.0 1.1
+   6.9 6.9 False Restoration 27596246 1063.8 2.2
+   7.0 15.6 False Subtlety 23351536 891.9 1.0
+   7.0 7.2 False Feral 26582959 1002.3 1.0
+   7.0 7.5 False Subtlety 27648502 1009.4 1.1
+   7.0 10.1 False Guardian 27596246 1126.8 1.1
+   7.0 7.2 False Retribution 27648502 882.9 1.1
+   7.0 7.0 False Demonology 24460440 991.2 1.7
+   7.0 7.0 False Arms 27648502 882.9 1.1
+   7.0 7.0 False Elemental 27681167 964.1 1.1
+   7.1 10.4 False Guardian 27681167 964.1 1.3
+   7.1 7.1 False Subtlety 27700909 948.6 1.0
+   7.1 10.3 False Guardian 26976463 1114.9 1.6
+   7.1 10.2 False Guardian 27596246 1189.8 1.6
+   7.1 7.1 False Guardian 27700909 948.6 1.0
+   7.1 - False Restoration 24884139 1104.6 1.2
+   7.2 7.2 False Guardian 24884139 1104.6 1.2
+   7.2 7.1 False Outlaw 26582959 1002.3 1.0
+   7.5 7.9 False Guardian 27217303 1179.1 1.3
+   7.5 9.1 False Survival 27677950 1061.6 2.1
+   7.5 7.1 False Subtlety 27681167 964.1 1.1
+   7.5 8.4 False Subtlety 27681167 1027.2 2.1
+   7.5 11.6 False Arms 24953478 921.9 1.4
+   7.6 7.7 False Guardian 27700909 1010.4 1.1
+   7.6 7.0 False Outlaw 26582959 939.2 1.4
+   7.6 7.2 False Feral 26582959 1128.6 1.0
+   7.6 7.6 False Retribution 24884139 1104.6 1.2
+   7.6 11.9 False Guardian 23351536 1016.9 1.3
+   7.6 13.1 False Guardian 22537757 1016.3 1.3
+   7.7 7.0 False Subtlety 27681167 1027.2 1.1
+   7.7 7.7 False Arms 26582959 1128.6 1.0
+   7.7 8.0 False Havoc 24884139 1041.5 1.1
+   7.8 7.8 False Elemental 22980036 1001.5 1.6
+   7.8 8.3 False Subtlety 27648502 882.9 1.1
+   7.8 8.4 False Guardian 27681167 900.9 1.5
+   7.8 8.0 False Vengeance 27648502 882.9 1.1
+   7.9 7.9 False Guardian 27700909 1073.5 1.0
+   7.9 13.4 False Guardian 27177711 965.7 1.3
+   7.9 10.4 False Guardian 27596246 1253.1 1.7
+   7.9 7.9 False Outlaw 26582959 1065.5 1.0
+   7.9 7.6 False Arms 26582959 939.2 1.4
+   8.0 7.6 False Havoc 27700909 1073.5 1.0
+   8.0 8.0 False Arms 27700909 948.6 1.0
+   8.1 8.2 False Guardian 27217303 1052.9 1.4
+   8.1 8.3 False Protection 27677950 998.6 1.1
+   8.1 14.2 False Brewmaster 26582959 1002.3 1.1
+   8.2 8.4 False Subtlety 27700909 1073.5 1.0
+   8.2 10.4 False Blood 26968381 1004.5 1.0
+   8.2 7.7 False Restoration 26582959 1065.5 1.0
+   8.3 8.5 False Subtlety 27648502 946.0 1.0
+   8.3 8.8 False Survival 27677950 998.6 1.1
+   8.3 8.6 False Guardian 24884139 1041.5 1.1
+   8.3 8.3 False Arms 26582959 1065.5 1.0
+   8.4 8.4 False Restoration 27700909 948.6 1.0
+   8.4 8.4 False Retribution 24884139 979.5 1.1
+   8.4 8.1 False Outlaw 26582959 939.2 1.8
+   8.4 8.4 False Arms 26582959 1002.3 1.0
+   8.4 11.7 False Guardian 27596246 1063.8 1.6
+   8.5 9.0 False Holy 24953478 985.0 2.3
+   8.5 12.2 False Guardian 27177711 1091.9 1.1
+   8.5 6.4 False Subtlety 24884139 1041.5 1.1
+   8.5 9.6 False Havoc 27700909 1010.4 1.3
+   8.6 13.4 False Brewmaster 24460440 1054.3 1.2
+   8.6 12.4 False Arms 26968381 1193.9 1.6
+   8.6 9.5 False Havoc 27700909 948.6 1.2
+   8.7 9.0 False Arms 26582959 939.2 1.8
+   8.7 9.1 False Blood 22980036 1001.5 1.1
+   8.7 8.8 False Outlaw 26582959 1002.3 1.1
+   8.7 5.8 False Brewmaster 26582959 1002.3 1.0
+   8.7 8.8 False Outlaw 26582959 1128.6 1.4
+   8.7 5.9 False Guardian 27681167 1027.2 1.1
+   8.8 8.7 False Arms 22980036 1001.5 1.1
+   8.8 9.2 False Subtlety 27681167 964.1 1.3
+   8.9 8.9 False Elemental 26968381 1193.9 6.7
+   8.9 10.4 False Feral 26582959 1065.5 1.0
+
+real	0m56.901s
+user	0m30.275s
+sys	0m1.777s

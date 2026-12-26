@@ -779,6 +779,36 @@ bool BotGateOrders::GathersPack(BotInstanceController& controller, Player* pulle
     return BotGateRules::GathersPack(wanted.Gathers, clear, beside);
 }
 
+uint32 BotGateOrders::PeaceLeftMs(BotInstanceController& controller, Player* puller, Run const& run, std::vector<Creature*> const& pack, Position const& stand)
+{
+    std::vector<Gate> const gates = GatesOf(run.MapId);
+    uint32 const now = getMSTime();
+    uint32 longest = 0;
+    for (Order const& order : std::as_const(controller.OrderBoard()).Of(OrderKind::Gate))
+    {
+        if (order.Party != run.Group || order.Gate.Step != GateStep::Use || !BotOrder::IsOpen(order.State) || order.Bot == puller->GetGUID())
+            continue;
+        Player const* const user = ObjectAccessor::GetPlayer(puller->GetMap(), order.Bot);
+        auto const gate = std::find_if(gates.begin(), gates.end(), [&order](Gate const& of) { return of.BossEntry == order.Gate.BossEntry; });
+        if (!user || !user->IsAlive() || gate == gates.end())
+            continue;
+        auto const use = std::find_if(gate->Uses.begin(), gate->Uses.end(),
+            [&order](GateUse const& of) { return of.UseType == order.Gate.UseType && of.Entry == order.TargetEntry; });
+        if (use == gate->Uses.end() || !NeedsPeace(*use)
+            || std::none_of(pack.begin(), pack.end(), [&](Creature const* creature)
+            {
+                return BotDungeonRoute::ApproachCost(creature->GetPositionX(), creature->GetPositionY(), stand.GetPositionX(), stand.GetPositionY(),
+                    { { order.Gate.X, order.Gate.Y, BotGateRules::PEACE_REACH_YD } }) != 0;
+            }))
+            continue;
+        SpellInfo const* const channel = sSpellMgr->GetSpellInfo(HeldClickSpell(*use), DIFFICULTY_NONE);
+        bool const fired = order.State == OrderState::Fired;
+        longest = std::max(longest, BotGateRules::PeaceLeftMs(fired ? 0.0f : user->GetExactDist2d(order.Gate.X, order.Gate.Y), BotPaceOrders::FootSpeed(user),
+            channel ? uint32(std::max(0, channel->GetMaxDuration())) : 0, fired ? getMSTimeDiff(order.StateMs, now) : 0));
+    }
+    return longest;
+}
+
 bool BotGateOrders::FightsAhead(BotInstanceController& controller, Party const& party, Player* puller, Run& run, Gate const& gate)
 {
     Map* const map = puller->GetMap();

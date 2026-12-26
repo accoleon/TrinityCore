@@ -1,0 +1,33 @@
+wa/b.sqlite entries 25
+   12 1297701 Rotten Ground hazard False
+       Mabredazb 36.7 left ms 801 nearest 3.5 r 4.0 [(-295, 'controller', 'order', 'pull_chain'), (-222, 'controller', 'order', 'burst'), (-222, 'controller', 'order', 'burst'), (-222, 'controller', 'order', 'burst'), (-176, 'controller', 'order', 'place'), (-176, 'avoid', 'hazard', 'ground'), (-176, 'steer', 'leg', 'hazard')]
+       Mabredaze 562.4 left ms 828 nearest 3.7 r 4.0 [(-693, 'rotation', 'cast_verified', 415091), (-152, 'controller', 'order', 'place'), (-152, 'avoid', 'hazard', 'ground'), (-152, 'steer', 'leg', 'hazard')]
+       Menvarze 556.5 left ms 465 nearest 3.7 r 4.0 [(-610, 'rotation', 'cast_verified', 845), (-509, 'controller', 'order', 'place'), (-509, 'avoid', 'hazard', 'ground'), (-509, 'steer', 'leg', 'hazard')]
+       Morvikza 77.6 left ms 830 nearest 3.2 r 4.0 [(-514, 'rotation', 'cast_verified', 206930), (-146, 'controller', 'order', 'place'), (-146, 'avoid', 'hazard', 'ground'), (-145, 'steer', 'leg', 'hazard')]
+       Menvarza 61.7 left ms 870 nearest 3.6 r 4.0 [(-832, 'avoid', 'hazard', 'clear'), (-104, 'controller', 'order', 'place'), (-104, 'avoid', 'hazard', 'ground'), (-104, 'steer', 'leg', 'hazard'), (0, 'rotation', 'cast_verified', 7384)]
+       Mireldazg 91.6 left ms 990 nearest 3.7 r 4.0 [(-120, 'controller', 'order', 'target'), (-48, 'rotation', 'cast_verified', 441776), (0, 'controller', 'order', 'place'), (0, 'avoid', 'hazard', 'ground'), (1, 'steer', 'leg', 'hazard')]
+       Mireldazg 592.4 left ms 332 nearest 0.0 r 4.0 [(-646, 'avoid', 'hazard', 'ground'), (-646, 'steer', 'leg', 'hazard'), (-247, 'avoid', 'hazard', 'clear')]
+       Morvikzi 45.8 left ms 829 nearest 3.7 r 4.0 [(-435, 'rotation', 'cast_verified', 48707), (-297, 'rotation', 'cast_verified', 433895), (-131, 'controller', 'order', 'place'), (-131, 'avoid', 'hazard', 'ground'), (-131, 'steer', 'leg', 'hazard')]
+       Mireldazi 77.4 left ms 982 nearest 3.6 r 4.0 [(-703, 'avoid', 'hazard', 'ground'), (-702, 'steer', 'leg', 'hazard'), (-351, 'rotation', 'cast_verified', 197835), (-17, 'avoid', 'hazard', 'clear'), (0, 'controller', 'order', 'place'), (0, 'avoid', 'hazard', 'ground'), (0, 'steer', 'leg', 'hazard')]
+       Menvarzc 45.3 left ms 627 nearest 3.8 r 4.0 [(-559, 'controller', 'order', 'place'), (-559, 'avoid', 'hazard', 'ground'), (-559, 'steer', 'leg', 'hazard'), (-311, 'controller', 'order', 'place'), (-311, 'steer', 'leg', 'hazard'), (-37, 'rotation', 'cast_verified', 281000), (0, 'avoid', 'hazard', 'ground')]
+       Mabredazh 41.7 left ms 973 nearest 3.7 r 4.0 [(-658, 'rotation', 'cast_verified', 415091), (-487, 'avoid', 'hazard', 'strike_hold'), (0, 'controller', 'order', 'place'), (0, 'avoid', 'hazard', 'ground'), (1, 'steer', 'leg', 'hazard')]
+       Morvikzn 211.6 left ms 204 nearest 3.4 r 4.0 [(-838, 'rotation', 'cast_verified', 195292), (-166, 'controller', 'order', 'place'), (-166, 'avoid', 'hazard', 'ground'), (-166, 'steer', 'leg', 'hazard')]
+    3 1247030 Poison Spear Volley None False
+       Menvarze 1614.1 left ms 566 nearest 7.0 r 7.5 [(-380, 'rotation', 'cast_verified', 1269383)]
+       Menvarzg 1725.2 left ms 992 nearest 2.5 r 5.5 [(-77, 'controller', 'order', 'place'), (-77, 'avoid', 'hazard', 'ground'), (-77, 'encounter', 'move_ability', 'Heroic Leap'), (0, 'avoid', 'hazard', 'ground')]
+       Menvarzg 1725.2 left ms 996 nearest 5.2 r 5.5 [(-77, 'controller', 'order', 'place'), (-77, 'avoid', 'hazard', 'ground'), (-77, 'encounter', 'move_ability', 'Heroic Leap'), (0, 'avoid', 'hazard', 'ground')]
+    3 1297701 Rotten Ground None False
+       Menvarzl 633.4 left ms 949 nearest 3.2 r 4.0 [(-204, 'rotation', 'cast_verified', 12294), (0, 'rotation', 'cast_verified', 386208)]
+       Mogrunzl 633.4 left ms 548 nearest 1.3 r 4.0 []
+       Mireldazl 633.4 left ms 548 nearest 0.8 r 4.0 []
+    2 1297701  None False
+       Menvarzb 569.1 left ms 575 nearest 1.7 r 4.0 [(-455, 'encounter', 'move_ability', 'Heroic Leap'), (-378, 'avoid', 'hazard', 'chase'), (-79, 'controller', 'order', 'kick')]
+       Menvarzj 606.6 left ms 162 nearest 3.0 r 4.0 [(-786, 'avoid', 'hazard', 'strike_hold')]
+    2 1247030 Poison Spear Volley hazard False
+       Mireldazi 1300.8 left ms 915 nearest 5.5 r 5.5 [(-479, 'avoid', 'hazard', 'clear'), (-286, 'rotation', 'cast_verified', 319175), (0, 'controller', 'order', 'place'), (0, 'avoid', 'hazard', 'ground'), (0, 'steer', 'leg', 'hazard')]
+       Mabredazm 1167.7 left ms 594 nearest 5.3 r 5.5 [(-726, 'rotation', 'cast_verified', 1241413), (0, 'controller', 'order', 'place'), (0, 'avoid', 'hazard', 'ground'), (1, 'steer', 'leg', 'hazard')]
+    2 1235635 Raging Squall hazard False
+       Mabredazc 945.3 left ms 986 nearest 5.2 r 5.5 [(-320, 'avoid', 'hazard', 'ground'), (-320, 'steer', 'leg', 'hazard'), (-299, 'avoid', 'hazard', 'ground'), (-134, 'avoid', 'hazard', 'clear'), (0, 'controller', 'order', 'place'), (0, 'avoid', 'hazard', 'ground'), (0, 'steer', 'leg', 'hazard')]
+       Mireldazm 930.1 left ms 889 nearest 5.3 r 5.5 [(-398, 'steer', 'leg', 'hazard'), (-201, 'avoid', 'hazard', 'clear'), (-144, 'rotation', 'cast_verified', 197835), (-25, 'controller', 'order', 'place'), (-25, 'avoid', 'hazard', 'ground'), (-24, 'steer', 'leg', 'hazard'), (0, 'avoid', 'hazard', 'ground')]
+    1 1247030 Poison Spear Volley hazard True
+       Mabredazl 1230.6 left ms 337 nearest 5.8 r 7.5 [(-204, 'controller', 'order', 'place'), (-204, 'avoid', 'hazard', 'ground'), (-202, 'steer', 'leg', 'hazard')]

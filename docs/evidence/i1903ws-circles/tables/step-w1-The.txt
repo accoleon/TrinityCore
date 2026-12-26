@@ -1,0 +1,6 @@
+ws/b.sqlite walks 427 without a step 3
+     2 finishes a cast: grace
+     1 finishes a cast: source_low_hp
+finishes a cast: grace Pelvunahl 178.2 Bonespike Slam cast ['188196', '51505', 470057] steps after ms 842 ordered [(0, 'avoid', 'hazard', 'finish_cast'), (0, 'steer', 'leg', ''), (0, 'owner', 'claim', ''), (364, 'rotation', 'cast', 'not_cast'), (364, 'rotation', 'cast', 'not_cast'), (365, 'rotation', 'cast', 'moving_cast')]
+finishes a cast: grace Selmirahh 140.5 Bonespike Slam cast [] steps after ms 727 ordered [(0, 'avoid', 'hazard', 'finish_cast'), (0, 'steer', 'leg', ''), (0, 'owner', 'claim', ''), (389, 'rotation', 'blow_heal', 'cast')]
+finishes a cast: source_low_hp Pelvunahb 178.2 Bonespike Slam cast [] steps after ms 855 ordered [(0, 'avoid', 'hazard', 'finish_cast'), (0, 'steer', 'leg', ''), (0, 'owner', 'claim', '')]

@@ -3,7 +3,7 @@
 -- bot_hazard_spell_area: a spell whose area the client data does not show. trigger_kind: `aura` leaves the area at its bearer,
 -- `cast` at the caster, `cast_spots` where each member stood when the cast began, `cast_line` toward the target, `cast_members` at
 -- some of the players when the cast ends, `ground_hold` is ground that keeps pushes off whoever stands in it and hurts nobody.
--- area_yd: the radius when the area spell carries none. by_centre: it strikes by the player's centre, the combat reach not added.
+-- area_yd: the radius when the area spell carries none, or that of a cast_spots strike by_centre. by_centre: it strikes by the player's centre, the combat reach not added.
 -- launch_ms: how long after the cast its missile is launched.
 -- bot_hazard_creature_reach: a creature that strikes the nearest player within `reach` yd. still_only: only while it does not move;
 -- from_centre: the reach runs from its centre.
@@ -28,7 +28,7 @@ INSERT INTO `bot_hazard_spell_area` (`trigger_spell_id`, `trigger_kind`, `area_s
 (1240280, 'cast', 1240280, 0, 0, 0, 0, 'Den of Nalorakk, Avatar of Determination: Pulverize, 12 yd around the Avatar on completion'),
 (1242869, 'aura', 1242887, 247301, 0, 1, 0, 'Echoing Maul mark (Nalorakk): Echo of Nalorakk + 1242887 at the bearer on expiry'),
 (1242976, 'cast', 1242887, 0, 0, 1, 0, 'Echoing Maul (Echo of Nalorakk 247301): 1242887 around the Echo on completion'),
-(1246986, 'cast_spots', 1247030, 0, 0, 0, 500, 'Poison Spear Volley (Grizzled Warbringer 245146): 1247030 at each player\'s cast-start position'),
+(1246986, 'cast_spots', 1247030, 0, 4, 1, 500, 'Poison Spear Volley (Grizzled Warbringer 245146): 1247030 at each player\'s cast-start position, on whose centre is within 4 yd'),
 (1266178, 'ground_hold', 1266193, 0, 0, 0, 0, 'Snowdrift (Glacial Revenant 241876): the same ground, 20 s'),
 (1285425, 'aura', 1285616, 0, 8, 0, 0, 'The Venomous Abyss, Sszorak: Raging Crosswinds -> 1285616 around the bearer on expiry'),
 (1285453, 'aura', 1285616, 0, 8, 0, 0, 'The Venomous Abyss, Sszorak: Raging Crosswinds (pair) -> 1285616 around the bearer on expiry'),

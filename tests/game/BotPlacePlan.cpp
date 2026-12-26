@@ -150,6 +150,18 @@ TEST_CASE("Places: the walk ends before the strike, on the nearer side", "[botpl
     CHECK(Of(late, 2)->Late);
 }
 
+TEST_CASE("Places: a walk to a clear place does not pass a circle in its last second", "[botplace]")
+{
+    // The member stands in lasting ground; a circle beside it strikes in 1.2 s and a sprinter would be through it by then.
+    Party party;
+    party.Members = { At(Role::Ranged, 0.0f, 0.0f) };
+    party.Members[0].Speed = 12.0f;
+    party.Dangers = { Ground(0.0f, 0.0f, 2.0f), Ground(6.0f, 0.0f, 3.0f, 1.2f) };
+    std::vector<Place> const places = Assign(party, Rules, Open);
+    REQUIRE(places.size() == 1);
+    CHECK_FALSE(BotHazard::WalkMeetsLateImpact(6.0f, 0.0f, 3.0f, 1.2f, 1.2f, 0.0f, 0.0f, places[0].X, places[0].Y, 12.0f));
+}
+
 TEST_CASE("Places: the bearer of a circle leaves the others, and they stay", "[botplace]")
 {
     Party party = Fight();
@@ -408,6 +420,76 @@ TEST_CASE("Places: a danger outranks the gathering for a holding cast", "[botpla
     CHECK_FALSE(Of(places, 3));
     CHECK_FALSE(Of(places, 1));
     CHECK(Of(places, 2));
+}
+
+TEST_CASE("Places: the party stands on the healer's side of a caster that throws everyone away", "[botplace]")
+{
+    Party party = Fight();
+    party.Members[1] = At(Role::Healer, -8.0f, 0.0f);
+    party.Members[4] = At(Role::Ranged, 4.0f, -18.0f);
+    party.Members[4].HasVictim = true;
+    party.Members[4].VictimReachYd = 40.0f;
+    party.Members[0].HasHome = true;
+    party.Members[0].HomeX = 3.0f;
+    CHECK(Assign(party, Rules, Open).empty());      // no throw is cast
+
+    party.Thrown = { 0.0f, 0.0f, 20.7f, 3.0f };
+    CHECK(LandedApartYd(party.Thrown, 3.0f, 0.0f, -8.0f, 0.0f) > 52.0f);
+    CHECK(LandedApartYd(party.Thrown, -5.0f, 0.0f, -8.0f, 0.0f) < 3.1f);
+    std::vector<Place> const places = Assign(party, Rules, Open);
+    CHECK_FALSE(Of(places, 1));     // the healer stays
+    CHECK_FALSE(Of(places, 2));     // on its side already
+    CHECK_FALSE(Of(places, 3));
+    for (std::size_t const member : { 0, 4 })
+    {
+        Place const* const place = Of(places, member);
+        REQUIRE(place);
+        CHECK(place->Why == Need::Muster);
+        CHECK(LandedApartYd(party.Thrown, place->X, place->Y, -8.0f, 0.0f) <= Rules.ThrowApartYd);
+        CHECK(place->WalkYd <= 3.0f * party.Members[member].Speed);
+        CHECK(Between(*place, 0.0f, 0.0f) >= Rules.ThrowCentreYd);
+    }
+    // The tank keeps its target in reach.
+    CHECK(Between(*Of(places, 0), 0.0f, 0.0f) <= party.Members[0].VictimReachYd);
+
+    // One on its way to a circle goes on there; without a healer nobody gathers.
+    party.Members[4].Sent = true;
+    CHECK_FALSE(Of(Assign(party, Rules, Open), 4));
+    party.Members.erase(party.Members.begin() + 1);
+    CHECK(Assign(party, Rules, Open).empty());
+}
+
+TEST_CASE("Places: before an arc that may go at anyone each member stands where it can walk out of it", "[botplace]")
+{
+    Arc const arc = { 0.0f, 0.0f, float(M_PI) / 3.0f, 4.0f, 3.0f };
+    float const nearYd = ArcNearYd(arc, 7.0f, Rules);
+    // From its middle line at that distance the walk past the edge and the time to see it take the cast's four seconds.
+    CHECK(std::fabs((nearYd * std::sin(arc.HalfRad) + Rules.ClearYd) / 7.0f + Rules.ArcSpareSec - arc.CastSec) < 0.01f);
+    CHECK(ArcNearYd({ 0.0f, 0.0f, float(M_PI), 4.0f, 3.0f }, 7.0f, Rules) < nearYd);
+    CHECK(ArcNearYd({ 0.0f, 0.0f, float(M_PI) / 3.0f, 1.0f, 3.0f }, 7.0f, Rules) == 0.0f);
+
+    Party party = Fight();
+    party.Members[1] = At(Role::Healer, -33.0f, 4.0f);
+    CHECK(Assign(party, Rules, Open).empty());      // no arc comes
+
+    party.Coming = arc;
+    std::vector<Place> places = Assign(party, Rules, Open);
+    REQUIRE(places.size() == 1);
+    REQUIRE(Of(places, 1));
+    CHECK(places[0].Why == Need::Near);
+    CHECK(Between(places[0], 0.0f, 0.0f) <= nearYd);
+    CHECK(places[0].WalkYd <= std::hypot(33.0f, 4.0f) - nearYd + 2.0f);
+
+    // Two yards too far: the walk begins when it has to, not before.
+    party.Members[1] = At(Role::Healer, -nearYd - 2.0f, 0.0f);
+    CHECK(Assign(party, Rules, Open).empty());
+    party.Coming.BeginSec = 2.6f;
+    CHECK(Of(Assign(party, Rules, Open), 1));
+
+    // One on its way to a circle goes on there, and the tank walks to the caster by itself.
+    party.Members[1].Sent = true;
+    party.Members[0] = At(Role::Tank, 30.0f, 0.0f);
+    CHECK(Assign(party, Rules, Open).empty());
 }
 
 TEST_CASE("Places: a bearer keeps to its healer's side of a cloud no cast crosses", "[botplace]")

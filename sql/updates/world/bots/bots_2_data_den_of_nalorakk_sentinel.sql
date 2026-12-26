@@ -26,8 +26,9 @@ DELETE FROM `creature_template_model` WHERE `CreatureID`=244696;
 INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`, `Probability`) VALUES
 (244696, 0, 109236, 1);
 
-DELETE FROM `spell_script_names` WHERE `spell_id` IN (1235548, 1235623, 1235783);
+DELETE FROM `spell_script_names` WHERE `spell_id` IN (1235548, 1235623, 1235783, 1235795);
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (1235548, 'spell_sentinel_glacial_torment'),
 (1235623, 'spell_sentinel_raging_squall'),
-(1235783, 'spell_sentinel_shattering_frostspike');
+(1235783, 'spell_sentinel_shattering_frostspike'),
+(1235795, 'spell_sentinel_frostspike_impact');

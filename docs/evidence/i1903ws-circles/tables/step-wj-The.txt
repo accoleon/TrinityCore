@@ -1,0 +1,15 @@
+wj/b.sqlite walks 410 without a step 10
+     6 no row for 0.5 s (server stall)
+     2 other
+     1 a spell cast in the 0.7 s after it
+     1 finishes a cast: grace
+a spell cast in the 0.7 s after it Dorganjl 179.3 Bonespike Slam cast ['1464 (-> 1269383)', '7384', '163201 (-> 281000)'] steps after ms 749 ordered [(0, 'steer', 'leg', ''), (0, 'owner', 'claim', ''), (1, 'rotation', 'cast', 'not_cast'), (1, 'rotation', 'cast', 'not_cast'), (1, 'rotation', 'cast', 'not_cast')]
+finishes a cast: grace Selmirajm 178.2 Bonespike Slam cast [] steps after ms 795 ordered [(0, 'avoid', 'hazard', 'finish_cast'), (0, 'steer', 'leg', ''), (0, 'owner', 'claim', ''), (261, 'rotation', 'blow_heal', 'cast')]
+no row for 0.5 s (server stall) Dorganja 178.9 Bonespike Slam cast ['163201 (-> 281000)', '7384', '1464'] steps after ms 804 ordered [(0, 'steer', 'leg', ''), (0, 'owner', 'claim', ''), (0, 'rotation', 'cast', 'not_cast'), (0, 'rotation', 'cast', 'not_cast'), (0, 'rotation', 'cast', 'not_cast')]
+no row for 0.5 s (server stall) Nivaroja 178.9 Bonespike Slam cast ['196819', '114014'] steps after ms 822 ordered [(0, 'steer', 'leg', ''), (0, 'owner', 'claim', ''), (1, 'rotation', 'cast', 'not_cast'), (1, 'rotation', 'cast', 'not_cast')]
+no row for 0.5 s (server stall) Pelvunaja 178.9 Bonespike Slam cast [] steps after ms 818 ordered [(0, 'encounter', 'move_ability', 'cone_escape'), (1, 'steer', 'leg', ''), (1, 'owner', 'claim', ''), (1, 'rotation', 'cast_verified', ''), (1, 'rotation', 'cast_verified', '')]
+no row for 0.5 s (server stall) Selmiraja 179.0 Bonespike Slam cast [] steps after ms 804 ordered [(0, 'steer', 'leg', ''), (0, 'owner', 'claim', '')]
+no row for 0.5 s (server stall) Selmirajl 218.3 Bonespike Slam cast [] steps after ms 99999 ordered [(0, 'steer', 'leg', ''), (0, 'owner', 'claim', '')]
+no row for 0.5 s (server stall) Tarvokja 179.0 Bonespike Slam cast [] steps after ms 807 ring [(1, 'steer', 'leg', ''), (1, 'owner', 'claim', ''), (52, 'pull', 'leftover', 'boss,member_health')]
+other Dorganjj 138.3 Bonespike Slam cast [] steps after ms 818 ordered [(0, 'steer', 'leg', ''), (0, 'owner', 'claim', '')]
+other Selmirajj 138.3 Bonespike Slam cast [] steps after ms 817 ordered [(1, 'steer', 'leg', ''), (1, 'owner', 'claim', '')]

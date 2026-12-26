@@ -24,6 +24,7 @@
 #include "DBCEnums.h"
 #include "EventMap.h"
 #include "TaskScheduler.h"
+#include <optional>
 
 class InstanceScript;
 enum SelectTargetType : uint8;
@@ -339,6 +340,7 @@ struct TC_GAME_API ScriptedCastTimeline
         Milliseconds Every = 0ms;       // the cast comes back this long after Due, for as long as the creature lives (0: not known)
         bool CoverComesWithCast = false; // the creature that covers the players from the hits goes to its place as the cast starts:
                                         // where it stands before that says nothing about the cover
+        std::optional<Position> From;   // the place the creature goes to for the cast; none: it casts where it stands
     };
     virtual void GetUpcomingCasts(std::vector<UpcomingCast>& out) const = 0;
     /// The spell the BossAI's event \a eventId casts as things stand, where the script takes one of several (0: not declared).

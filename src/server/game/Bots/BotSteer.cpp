@@ -3203,6 +3203,16 @@ struct SteerPlan : SteerRun
         if (issue)
             issue->DstShortcut = st.DstShortcut ? st.DstShortcut : "none";
 
+        // A way out of a danger is a few steps: one that leads this far round goes back through it.
+        constexpr float ESCAPE_ROUND_RATIO = 3.0f;
+        constexpr float ESCAPE_ROUND_YD = 6.0f;
+        if (accepted && caller && std::string_view(caller) == "hazard" && PathLength(legPath) > d2 * ESCAPE_ROUND_RATIO + ESCAPE_ROUND_YD)
+        {
+            accepted = false;
+            if (events)
+                tries += Trinity::StringFormat(" {}:round:{:.1f}", *farPlan ? farPlan : "direct", PathLength(legPath));
+        }
+
         // Whatever candidate was accepted, a leg that ends where the bot stands is never issued (hereLeg).
         if (accepted && hereLeg(legPath, px, py, pz))
         {

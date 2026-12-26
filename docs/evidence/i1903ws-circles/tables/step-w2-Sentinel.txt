@@ -1,0 +1,14 @@
+w2.sqlite walks 925 without a step 8
+     3 no row for 0.5 s (server stall)
+     2 area gone or left within 0.5 s
+     1 finishes a cast: grace
+     1 other
+     1 finishes a cast: source_low_hp
+area gone or left within 0.5 s Pelvunatf 164.7 244696 cast [117014, 79206, 79206] steps after ms 708 ordered [(0, 'avoid', 'hazard', 'finish_cast'), (1, 'steer', 'leg', ''), (1, 'owner', 'claim', ''), (175, 'avoid', 'hazard', 'clear'), (175, 'owner', 'release', 'ended'), (217, 'rotation', 'cast_verified', '')]
+area gone or left within 0.5 s Tarvoktg 166.2 Rimeshatter cast [] steps after ms 2106 ring [(0, 'steer', 'leg', ''), (0, 'owner', 'claim', ''), (16, 'spacing', 'step_back', 'escape_too_far'), (16, 'avoid', 'hazard', 'clear'), (16, 'owner', 'release', 'ended'), (50, 'rotation', 'cast_verified', '')]
+finishes a cast: grace Pelvunatb 202.3 Raging Squall cast [] steps after ms 99999 ordered [(0, 'avoid', 'hazard', 'finish_cast'), (0, 'steer', 'leg', ''), (0, 'owner', 'release', 'expired'), (0, 'owner', 'claim', ''), (120, 'pull', 'target_damage', ''), (120, 'pull', 'target_damage', '')]
+finishes a cast: source_low_hp Pelvunatf 202.3 Raging Squall cast [] steps after ms 99999 ordered [(0, 'avoid', 'hazard', 'finish_cast'), (0, 'steer', 'leg', ''), (0, 'owner', 'release', 'expired'), (0, 'owner', 'claim', ''), (400, 'pull', 'target_damage', ''), (400, 'pull', 'target_damage', '')]
+no row for 0.5 s (server stall) Nivarotb 202.3 Raging Squall cast [] steps after ms 99999 ordered [(1, 'steer', 'leg', ''), (1, 'owner', 'claim', ''), (121, 'pull', 'target_damage', ''), (121, 'pull', 'target_damage', ''), (121, 'pull', 'target_damage', ''), (121, 'pull', 'target_damage', '')]
+no row for 0.5 s (server stall) Selmiratb 202.3 Raging Squall cast [] steps after ms 99999 ordered [(1, 'steer', 'leg', ''), (1, 'owner', 'claim', ''), (120, 'pull', 'target_damage', ''), (120, 'pull', 'target_damage', ''), (120, 'pull', 'target_damage', ''), (120, 'pull', 'target_damage', '')]
+no row for 0.5 s (server stall) Selmiratf 202.6 Raging Squall cast [] steps after ms 99999 ordered [(134, 'pull', 'target_damage', ''), (134, 'pull', 'target_damage', ''), (134, 'pull', 'target_damage', ''), (134, 'pull', 'target_damage', ''), (134, 'pull', 'power', '')]
+other Tarvoktj 103.0 Rimeshatter cast [] steps after ms 8369 ordered [(0, 'steer', 'leg', ''), (0, 'owner', 'claim', ''), (18, 'encounter', 'soak', ''), (18, 'encounter', 'soak', ''), (18, 'owner', 'release', 'taken_over'), (18, 'owner', 'claim', '')]

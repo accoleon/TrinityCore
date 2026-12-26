@@ -51,6 +51,12 @@ namespace
     constexpr float PAST_REACH_YARD_COST = 0.3f;
     constexpr float MUSTER_YARD_COST = 3.0f;    // from the anchor as a holding cast comes
     constexpr float MUSTER_SLACK_YD = 3.0f;
+    constexpr float THROW_YARD_COST = 3.0f;     // from the healer's landing after a throw
+    constexpr float THROW_CENTRE_COST = 40.0f;
+    constexpr float THROW_LATE_COST = 3.0f;     // a yard of walk that does not end before the throw
+
+    constexpr float ARC_YARD_COST = 3.0f;       // past the distance an arc about to begin is left from
+    constexpr float ARC_INSIDE_YD = 1.0f;       // a place beside its caster lies this far within that distance
 
     constexpr float EDGE_PAST_YD = 0.1f;        // a place at an area's edge lies this far past its clearance
     constexpr std::array<float, 9> OWN_RINGS = { 2.0f, 3.5f, 5.0f, 7.0f, 9.0f, 12.0f, 15.0f, 19.0f, 24.0f };
@@ -119,6 +125,7 @@ char const* BotPlacePlan::NeedName(Need need)
         case Need::Carried: return "carried";
         case Need::Apart:   return "apart";
         case Need::Muster:  return "muster";
+        case Need::Near:    return "near";
         case Need::Reach:   return "reach";
         case Need::None:    break;
     }
@@ -179,6 +186,35 @@ std::size_t BotPlacePlan::MusterAnchor(Party const& party)
     return party.Members.size();
 }
 
+std::size_t BotPlacePlan::ThrowAnchor(Party const& party)
+{
+    if (party.Thrown.InSec >= 0.0f)
+        for (std::size_t i = 0; i < party.Members.size(); ++i)
+            if (party.Members[i].Part == Role::Healer)
+                return i;
+    return party.Members.size();
+}
+
+float BotPlacePlan::LandedApartYd(Throw const& thrown, float ax, float ay, float bx, float by)
+{
+    auto const land = [&thrown](float x, float y) -> std::pair<float, float>
+    {
+        float const yd = std::max(Yd(x, y, thrown.X, thrown.Y), 0.01f);
+        return { x + (x - thrown.X) / yd * thrown.Yd, y + (y - thrown.Y) / yd * thrown.Yd };
+    };
+    auto const [toAX, toAY] = land(ax, ay);
+    auto const [toBX, toBY] = land(bx, by);
+    return Yd(toAX, toAY, toBX, toBY);
+}
+
+float BotPlacePlan::ArcNearYd(Arc const& arc, float speed, Config const& config)
+{
+    // The way out is square to the edge; past a right angle to each side it is as long as the distance itself.
+    float const side = std::sin(std::min(arc.HalfRad, float(M_PI) / 2.0f));
+    float const walkYd = std::max(0.0f, arc.CastSec - config.ArcSpareSec) * speed - config.ClearYd;
+    return std::max(walkYd, 0.0f) / std::max(side, 0.1f);
+}
+
 BotPlacePlan::Need BotPlacePlan::NeedAt(Party const& party, std::size_t index, float x, float y, Places const& places, Config const& config)
 {
     Member const& member = party.Members[index];
@@ -199,6 +235,15 @@ BotPlacePlan::Need BotPlacePlan::NeedAt(Party const& party, std::size_t index, f
         if (float const yd = Yd(x, y, places[anchor].first, places[anchor].second); yd > config.MusterYd && yd <= config.MusterSpanYd
             && yd / std::max(member.Speed, 1.0f) + config.MusterSlackSec >= party.MusterInSec)
             return Need::Muster;
+    if (std::size_t const anchor = ThrowAnchor(party); anchor < party.Members.size() && anchor != index && !member.Sent)
+        if (Yd(x, y, places[anchor].first, places[anchor].second) <= config.MusterSpanYd
+            && LandedApartYd(party.Thrown, x, y, places[anchor].first, places[anchor].second) > config.ThrowApartYd)
+            return Need::Muster;
+    // The tank walks to the caster in any case.
+    if (party.Coming.BeginSec >= 0.0f && member.Part != Role::Tank && !member.Sent)
+        if (float const missingYd = Yd(x, y, party.Coming.X, party.Coming.Y) - ArcNearYd(party.Coming, member.Speed, config); missingYd > 0.0f
+            && missingYd / std::max(member.Speed, 1.0f) + config.ArcSlackSec >= party.Coming.BeginSec)
+            return Need::Near;
     if (member.OutOfReach)
         for (std::size_t other = 0; other < party.Members.size(); ++other)
             if (other != index && (member.Part == Role::Healer || party.Members[other].Part == Role::Healer)
@@ -221,7 +266,8 @@ float BotPlacePlan::CostOf(Party const& party, std::size_t index, float x, float
     float cost = walkYd;
     if (member.HasWay)
         cost += std::max(0.0f, walkYd + Yd(x, y, member.WayX, member.WayY) - Yd(member.X, member.Y, member.WayX, member.WayY)) * DETOUR_YARD_COST;
-    if (member.HasHome)
+    // The tank goes back to its gather's place after a throw: it is no reason to be thrown the other way.
+    if (member.HasHome && ThrowAnchor(party) >= party.Members.size())
         cost += Past(Yd(x, y, member.HomeX, member.HomeY), config.HomeSlackYd) * HOME_YARD_COST;
     late = false;
 
@@ -239,6 +285,9 @@ float BotPlacePlan::CostOf(Party const& party, std::size_t index, float x, float
                 cost += inside ? LATE_COST + (walkYd - runYd) * LATE_YARD_COST : struck ? THROUGH_STRIKE_COST : ENTER_STRIKE_COST;
                 late = late || inside;
             }
+            else if (!inside && BotHazard::WalkMeetsLateImpact(shape.X, shape.Y, shape.Radius, shape.StrikesInSec, shape.StrikesInSec, member.X, member.Y, x, y,
+                member.Speed))
+                cost += struck ? THROUGH_STRIKE_COST : ENTER_STRIKE_COST;
         }
         else if (!inside && !shape.Frontal)
         {
@@ -271,6 +320,13 @@ float BotPlacePlan::CostOf(Party const& party, std::size_t index, float x, float
 
     if (std::size_t const anchor = MusterAnchor(party); party.MusterInSec >= 0.0f && anchor < party.Members.size() && anchor != index)
         cost += Past(Yd(x, y, places[anchor].first, places[anchor].second), MUSTER_SLACK_YD) * MUSTER_YARD_COST;
+    if (std::size_t const anchor = ThrowAnchor(party); anchor < party.Members.size() && anchor != index && !member.Sent)
+        cost += Past(LandedApartYd(party.Thrown, x, y, places[anchor].first, places[anchor].second), config.ThrowSlackYd) * THROW_YARD_COST
+            + (Yd(x, y, party.Thrown.X, party.Thrown.Y) < config.ThrowCentreYd ? THROW_CENTRE_COST : 0.0f)
+            + Past(walkYd, member.Speed * std::max(0.0f, party.Thrown.InSec - config.ReactSec)) * THROW_LATE_COST;
+
+    if (party.Coming.BeginSec >= 0.0f && member.Part != Role::Tank && !member.Sent)
+        cost += Past(Yd(x, y, party.Coming.X, party.Coming.Y), ArcNearYd(party.Coming, member.Speed, config)) * ARC_YARD_COST;
 
     for (std::size_t other = 0; other < party.Members.size(); ++other)
     {
@@ -342,6 +398,13 @@ std::vector<BotPlacePlan::Place> BotPlacePlan::Assign(Party const& party, Config
             if (std::size_t const anchor = MusterAnchor(party); party.MusterInSec >= 0.0f && anchor < party.Members.size() && anchor != index)
                 for (float const radius : MUSTER_RINGS)
                     ring(places[anchor].first, places[anchor].second, radius);
+            if (std::size_t const anchor = ThrowAnchor(party); need == Need::Muster && anchor < party.Members.size() && anchor != index)
+                for (float const radius : MUSTER_RINGS)
+                    ring(places[anchor].first, places[anchor].second, radius);
+            // The straight way to the caster's place among them.
+            if (need == Need::Near)
+                ring(party.Coming.X, party.Coming.Y, std::max(ArcNearYd(party.Coming, member.Speed, config) - ARC_INSIDE_YD, 0.0f),
+                    std::atan2(member.Y - party.Coming.Y, member.X - party.Coming.X));
             for (float const radius : OWN_RINGS)
                 ring(member.X, member.Y, radius);
             // The nearest places out of each area it stands in, the straight way out among them: between two rings the next one is up to 5 yd longer.

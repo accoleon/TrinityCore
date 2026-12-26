@@ -98,7 +98,7 @@ constexpr float TEMPEST_KNOCKBACK_Z  = 2.0f;
 
 // The two Fractured Shivercores land 15 yd from the boss at right angles to its facing, 1 s after Shattering Frostspike.
 constexpr float FROSTSPIKE_DISTANCE = 15.0f;
-constexpr float FROSTSPIKE_RADIUS = 4.0f;
+constexpr float FROSTSPIKE_RADIUS = 4.0f;          // to the player's own centre
 constexpr Milliseconds FROSTSPIKE_DELAY = 1s;
 constexpr float FROSTSPIKE_EDGE_SLACK = 1.5f;   // how far past the blizzard's edge an icicle still lands
 
@@ -636,7 +636,7 @@ class spell_sentinel_shattering_frostspike : public SpellScript
         TC_LOG_INFO("scripts.nalorakk", "[{}] Sentinel of Winter {} instance {}: Shattering Frostspike impact {} at {:.1f} {:.1f}, {:.1f} yd from the boss", GameTime::GetGameTimeMS(),
             caster->GetGUID().ToString(), caster->GetInstanceId(), uint32(SPELL_FROSTSPIKE_IMPACT), spot.GetPositionX(), spot.GetPositionY(),
             caster->GetExactDist2d(spot));
-        BotHazard::NotePendingImpact(caster, spot.GetPositionX(), spot.GetPositionY(), FROSTSPIKE_RADIUS, SPELL_FROSTSPIKE_IMPACT,
+        BotHazard::NotePendingImpact(caster, spot.GetPositionX(), spot.GetPositionY(), FROSTSPIKE_RADIUS - DEFAULT_PLAYER_COMBAT_REACH, SPELL_FROSTSPIKE_IMPACT,
             uint32(FROSTSPIKE_DELAY.count()));
         caster->m_Events.AddEventAtOffset([caster, spot]()
         {
@@ -649,6 +649,24 @@ class spell_sentinel_shattering_frostspike : public SpellScript
     {
         OnEffectLaunch += SpellEffectFn(spell_sentinel_shattering_frostspike::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
         OnEffectLaunch += SpellEffectFn(spell_sentinel_shattering_frostspike::HandleDummy, EFFECT_1, SPELL_EFFECT_DUMMY);
+    }
+};
+
+// 1235795 - Shattering Frostspike (the impact)
+class spell_sentinel_frostspike_impact : public SpellScript
+{
+    PrepareSpellScript(spell_sentinel_frostspike_impact);
+
+    void FilterTargets(std::list<WorldObject*>& targets)
+    {
+        // The area search adds each member's combat reach to the radius, and more when the boss moves.
+        if (WorldLocation const* const dest = GetExplTargetDest())
+            targets.remove_if([dest](WorldObject const* target) { return target->GetExactDist2d(*dest) > FROSTSPIKE_RADIUS; });
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_sentinel_frostspike_impact::FilterTargets, EFFECT_1, TARGET_UNIT_DEST_AREA_ENEMY);
     }
 };
 
@@ -825,6 +843,7 @@ void AddSC_boss_sentinel_of_winter()
     RegisterSpellScript(spell_sentinel_glacial_torment);
     RegisterSpellScript(spell_sentinel_raging_squall);
     RegisterSpellScript(spell_sentinel_shattering_frostspike);
+    RegisterSpellScript(spell_sentinel_frostspike_impact);
 
     RegisterAreaTriggerAI(at_sentinel_tempest_eye);
     RegisterAreaTriggerAI(at_sentinel_tempest_storm);

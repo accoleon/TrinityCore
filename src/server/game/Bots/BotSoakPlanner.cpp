@@ -772,48 +772,76 @@ namespace BotSoakPlan
             + int64(config.ReactionMs + config.LateMs) <= int64(cast.RemainingMs);
     }
 
-    std::vector<TankStep> TankCircles(Member const& tank, Cast const* walkingTo, std::vector<Cast const*> casts, Config const& config)
+    std::vector<TankStep> TankCircles(Member const& tank, Cast const* walkingTo, std::vector<Cast const*> casts, Config const& config,
+        std::function<uint32(std::vector<TankStep> const&)> const& lostWith)
     {
-        std::vector<TankStep> out;
-        float x = tank.X, y = tank.Y, ms = 0.0f;
         float const speed = std::max(tank.RunSpeed * config.TankSoakPace, 0.1f);
-        auto const walkMs = [&](Cast const& cast)
+        // The way that begins with \a first (null: with the nearest) and goes on to the nearest each time. \a runs: to the first at its full run speed.
+        auto const wayFrom = [&](Cast const* first, bool runs = false)
         {
-            return std::max(std::hypot(cast.X - x, cast.Y - y) - cast.Radius, 0.0f) / speed * 1000.0f;
-        };
-        auto const go = [&](Cast const& cast, float arrive)
-        {
-            ms = arrive;
-            x = cast.X;
-            y = cast.Y;
-        };
-        if (walkingTo)
-            go(*walkingTo, walkMs(*walkingTo));
-        uint32 stacks = walkingTo ? 1 : 0;
-        while (!casts.empty())
-        {
-            Cast const* next = nullptr;
-            float nextMs = 0.0f;
-            for (Cast const* const cast : casts)
+            std::vector<TankStep> out;
+            std::vector<Cast const*> left = casts;
+            float x = tank.X, y = tank.Y, ms = 0.0f;
+            auto const walkMs = [&](Cast const& cast)
             {
-                float const walk = walkMs(*cast);
-                if (ms + float(config.TankSoakTurnMs) + walk + float(config.TankSoakSpareMs) > float(cast->RemainingMs)
-                    || tank.StacksOf(cast->PreferLowAura) + stacks >= config.TankSoakStacks)
-                    continue;
-                if (!next || walk < nextMs || (walk == nextMs && cast->Caster < next->Caster))
+                return std::max(std::hypot(cast.X - x, cast.Y - y) - cast.Radius, 0.0f) / speed * 1000.0f;
+            };
+            auto const go = [&](Cast const& cast, float arrive)
+            {
+                ms = arrive;
+                x = cast.X;
+                y = cast.Y;
+            };
+            if (walkingTo)
+                go(*walkingTo, walkMs(*walkingTo));
+            uint32 stacks = walkingTo ? 1 : 0;
+            while (!left.empty())
+            {
+                Cast const* next = nullptr;
+                float nextMs = 0.0f;
+                for (Cast const* const cast : left)
                 {
-                    next = cast;
-                    nextMs = walk;
+                    float const walk = walkMs(*cast) * (first && runs ? std::min(config.TankSoakPace, 1.0f) : 1.0f);
+                    if ((first && cast != first) || ms + float(config.TankSoakTurnMs) + walk + float(config.TankSoakSpareMs) > float(cast->RemainingMs)
+                        || tank.StacksOf(cast->PreferLowAura) + stacks >= config.TankSoakStacks)
+                        continue;
+                    if (!next || walk < nextMs || (walk == nextMs && cast->Caster < next->Caster))
+                    {
+                        next = cast;
+                        nextMs = walk;
+                    }
                 }
+                if (!next)
+                    break;
+                first = nullptr;
+                go(*next, ms + float(config.TankSoakTurnMs) + nextMs);
+                out.push_back({ next, uint32(ms) });
+                ++stacks;
+                std::erase(left, next);
             }
-            if (!next)
+            return out;
+        };
+        std::vector<TankStep> best = wayFrom(nullptr);
+        // What a way is worth: the fewest circles left that nobody else reaches, then the most taken, then those that end sooner, so that what is
+        // left stands longer for a member that is free again by then.
+        auto const worth = [&](std::vector<TankStep> const& way)
+        {
+            int64 leftMs = 0;
+            for (TankStep const& step : way)
+                leftMs += step.Circle->RemainingMs;
+            return std::make_tuple(lostWith ? lostWith(way) : 0u, casts.size() - way.size(), leftMs);
+        };
+        for (Cast const* const first : casts)
+        {
+            if (best.size() == casts.size())
                 break;
-            go(*next, ms + float(config.TankSoakTurnMs) + nextMs);
-            out.push_back({ next, uint32(ms) });
-            ++stacks;
-            std::erase(casts, next);
+            if (std::vector<TankStep> way = wayFrom(first); !way.empty() && worth(way) < worth(best))
+                best = std::move(way);
+            // One it reaches at a run only is worth it when it would be left else.
+            if (std::vector<TankStep> way = wayFrom(first, true); lostWith && !way.empty() && lostWith(way) < lostWith(best))
+                best = std::move(way);
         }
-        return out;
+        return best;
     }
 
     bool TankKeeps(TankStep const& step, Member const* other, Config const& config)
@@ -910,7 +938,63 @@ namespace BotSoakPlan
                 if (!taken && (Refuses(tank, WalkMs(tank, *cast)) || !dearer(tank, *cast)))
                     free.push_back(cast);
             }
-            std::vector<TankStep> const way = TankCircles(tank, walkingTo, std::move(free), config);
+            // The circles the others do not reach either: each goes on from where it stands, or from the circle it is on its way to, and takes
+            // those the way leaves one after another, the one that ends soonest first.
+            struct Free { Member Who; int64 Ms; };
+            std::vector<Free> others;
+            for (Member const& member : snapshot.Members)
+            {
+                if (member.Tank || !member.Bot || !member.Alive || !member.CanMove || member.Party != tank.Party)
+                    continue;
+                Free one{ member, 0 };
+                Order const* const order = lane.OpenOrderOf(member.Guid);
+                if (Cast const* const first = order ? snapshot.FindCast(order->Soak.Caster, order->Soak.CastId) : nullptr)
+                {
+                    one.Ms = WalkMs(member, *first);
+                    one.Who.X = first->X;
+                    one.Who.Y = first->Y;
+                }
+                others.push_back(std::move(one));
+            }
+            std::vector<Cast const*> open;
+            for (Cast const* const cast : casts)
+            {
+                auto orders = lane.Orders();
+                if (cast->Party == tank.Party && smallTouch(*cast) && std::none_of(orders.begin(), orders.end(), [cast](Order const& order)
+                    { return IsOpen(order.State) && order.Soak.Caster == cast->Caster && order.Soak.CastId == cast->CastId; }))
+                    open.push_back(cast);
+            }
+            auto const lostWith = [&](std::vector<TankStep> const& steps)
+            {
+                std::vector<Free> free = others;
+                uint32 lost = 0;
+                for (Cast const* const cast : open)
+                {
+                    if (std::any_of(steps.begin(), steps.end(), [cast](TankStep const& step) { return step.Circle == cast; }))
+                        continue;
+                    Free* soonest = nullptr;
+                    int64 soonestMs = 0;
+                    for (Free& one : free)
+                    {
+                        int64 const there = one.Ms + config.ReactionMs + WalkMs(one.Who, *cast);
+                        if (there <= int64(cast->RemainingMs) && !(one.Who.Healer && DistanceTo(one.Who, *cast) > config.MaxWalkYd) && (!soonest || there < soonestMs))
+                        {
+                            soonest = &one;
+                            soonestMs = there;
+                        }
+                    }
+                    if (!soonest)
+                    {
+                        ++lost;
+                        continue;
+                    }
+                    soonest->Ms = soonestMs;
+                    soonest->Who.X = cast->X;
+                    soonest->Who.Y = cast->Y;
+                }
+                return lost;
+            };
+            std::vector<TankStep> const way = TankCircles(tank, walkingTo, std::move(free), config, lostWith);
             Cast const* const last = way.empty() ? walkingTo : way.back().Circle;
             if (gathering && last && smallTouch(*last))
                 gathering->push_back({ tank.Guid, last->PreferLowAura, now + (way.empty() ? WalkMs(tank, *last) : way.back().ArriveMs),
@@ -1111,6 +1195,9 @@ namespace BotSoakPlan
                 }
                 if (std::find(busy.begin(), busy.end(), member.Guid) != busy.end()
                     || std::find(failedBots.begin(), failedBots.end(), member.Guid) != failedBots.end())
+                    continue;
+                // The tank's next touch circle is another one: a circle off its way would take it from those on it.
+                if (touch && std::any_of(tankNext.begin(), tankNext.end(), [&](auto const& next) { return next.second == &member && next.first.Circle != castPtr; }))
                     continue;
                 if (whole && !cast.Standing && cast.RemainingMs > int32(WalkInMs(member, cast, config) + config.WholeSlackMs))
                     continue;
