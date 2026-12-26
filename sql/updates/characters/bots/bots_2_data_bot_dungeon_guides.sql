@@ -75,7 +75,7 @@ SET @s := IF(@c = 0, 'ALTER TABLE `bot_dungeon_pull_chain` ADD COLUMN `route` IN
 PREPARE stmt FROM @s;
 EXECUTE stmt;
 DEALLOCATE PREPARE stmt;
--- Den of Nalorakk (instance map 2825): dungeon_guides/den-of-nalorakk.guide sha256 df7516fec178d1404e06bddfcb0a5f4b0fef44477d2dd32ea7ed5cd933b0c9ce
+-- Den of Nalorakk (instance map 2825): dungeon_guides/den-of-nalorakk.guide sha256 b6534d42c89a6cc137efed8a633311c6683fbc68610a367ecef5933a2ae42d34
 DELETE FROM bot_guide_step_path WHERE step_id >= 1002825000 AND step_id < 1002826000;
 DELETE FROM bot_guide_step WHERE id >= 1002825000 AND id < 1002826000;
 DELETE FROM bot_dungeon_guide WHERE instance_map = 2825;
@@ -311,7 +311,6 @@ INSERT INTO bot_dungeon_lust (map_id,difficulty_id,route,pull,comment) VALUES (2
 INSERT INTO bot_dungeon_lust (map_id,difficulty_id,route,pull,comment) VALUES (2825,8,14,32,'the log''s Heroism at 753 s, 13 s after the first hit');
 INSERT INTO bot_dungeon_lust (map_id,difficulty_id,route,pull,comment) VALUES (2825,8,15,31,'the log''s Heroism at 774 s, 2 s after the first hit');
 INSERT INTO bot_dungeon_lust (map_id,difficulty_id,route,pull,comment) VALUES (2825,8,16,30,'the log''s Heroism at 635 s, 10 s after the first hit');
-INSERT INTO bot_dungeon_lust (map_id,difficulty_id,route,pull,comment) VALUES (2825,8,1,32,'the reference Heroism at 1366 s');
 INSERT INTO bot_dungeon_lust (map_id,difficulty_id,route,pull,comment) VALUES (2825,8,2,35,'the third Heroism on Loa Speaker Nanea');
 INSERT INTO bot_dungeon_lust (map_id,difficulty_id,route,pull,comment) VALUES (2825,8,5,39,'the log''s Bloodlust at 1352 s, 5 s after the first hit');
 INSERT INTO bot_dungeon_lust (map_id,difficulty_id,route,pull,comment) VALUES (2825,8,6,39,'the log''s Bloodlust at 1325 s, 4 s after the first hit');
