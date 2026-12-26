@@ -1,0 +1,53 @@
+26019547 Hoardmonger 
+ t  tank-boss alive @tank @boss hp% | distance from the boss by member | damage M by member | casts
+members: Druid-Feral, Monk-Brewmaster, Rogue-Outlaw, Shaman-Restoration, Warrior-Arms
+-20   - (5192,4258) -  5  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Dru:Travel Form; Mon:Chi Burst
+-19   - (5193,4258) -  5  0  0  99 |   -   -   -   -   - |  0.0  0.6  0.0  0.0  0.0 | Mon:Keg Smash; Sha:Placing Offering; War:Heroic Leap
+-18   - (5194,4257) -  5  2  0  99 |   -   -   -   -   - |  0.0  0.1  0.0  0.0  0.3 | Mon:Breath of Fire; War:Pummel; Mon:Purifying Brew; War:Cleave; Rog:Tricks of the Trade
+-17   - (5197,4256) -  5  2  0  99 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.2 | Mon:Provoke; War:Execute; Mon:Celestial Infusion
+-16   - (5202,4257) -  5  3  0  98 |   -   -   -   -   - |  0.0  0.2  0.1  0.0  0.3 | Sha:Placing Offering; Rog:Blade Flurry; Rog:Blade Flurry; War:Overpower; Dru:Cat Form; Mon:Blackout Kick
+-15   - (5202,4258) -  5  3  0  98 |   -   -   -   -   - |  0.0  0.7  0.0  0.0  0.2 | Rog:Roll the Bones; Sha:Chain Heal; Sha:Healing Stream Totem; War:Cleave; Mon:Tiger Palm
+-14   - (5203,4258) -  5  3  0  97 |   -   -   -   -   - |  0.1  0.0  0.3  0.0  0.6 | Dru:Swipe; Rog:Sinister Strike; Mon:Keg Smash; War:Overpower
+-13   - (5202,4258) -  5  5  0  96 |   -   -   -   -   - |  0.1  0.4  0.4  0.1  0.2 | Sha:Riptide; Dru:Swipe; Rog:Between the Eyes; Mon:Breath of Fire; Rog:Kick
+-12   - (5203,4258) -  5  5  0  95 |   -   -   -   -   - |  0.3  0.2  0.7  0.0  0.2 | War:Mortal Strike; War:Battle Stance; Dru:Primal Wrath; Sha:Riptide; Rog:Blade Rush; Mon:Blackout Kick
+-11   - (5206,4258) -  5  5  0  94 |   -   -   -   -   - |  0.2  0.1  0.4  0.1  0.5 | War:Cleave; Dru:Swipe; Rog:Between the Eyes
+-10   - (5209,4258) -  5  5  0  93 |   -   -   -   -   - |  0.1  0.1  0.3  0.0  0.6 | War:Overpower; Dru:Swipe; Rog:Pistol Shot; Rog:Pistol Shot; Sha:Harpoon; Sha:Flame Shock; Sha:Flame Shock; Rog:Pistol Shot
+ -9   - (5209,4257) -  5  5  0  92 |   -   -   -   -   - |  0.2  0.4  0.4  0.1  0.2 | Mon:Tiger Palm; Dru:Swipe; War:Slam; Rog:Dispatch
+ -8   - (5214,4258) -  5  5  0  91 |   -   -   -   -   - |  0.1  0.2  0.5  0.2  0.6 | Mon:Keg Smash; Sha:Surging Totem; War:Cleave; Rog:Sinister Strike
+ -7   - (5217,4256) -  5  5  0  90 |   -   -   -   -   - |  0.4  0.1  0.3  0.2  0.6 | Mon:Breath of Fire; Dru:Primal Wrath; Rog:Coup de Grace; War:Execute; Rog:Sprint
+ -6   - (5219,4256) -  5  5  0  88 |   -   -   -   -   - |  0.3  0.3  0.7  0.0  0.5 | Mon:Blackout Kick; Dru:Swipe; Sha:Riptide; Rog:Blade Flurry; Rog:Blade Flurry
+ -5  27 (5219,4256) (5243,4244)  5  5  0  87 |  31  27  35  29  28 |  0.1  0.5  0.3  0.1  0.0 | Dru:Swipe; Mon:Tiger Palm; Dru:Skull Bash; Dru:Skull Bash; Mon:Purifying Brew; Rog:Dispatch
+ -4  21 (5225,4254) (5243,4244)  5  4  0  87 |  29  21  29  29  26 |  0.2  0.2  0.4  0.0  0.3 | Dru:Swipe; Rog:Grappling Hook; War:Cleave; Mon:Keg Smash; Sha:Healing Wave
+ -3  16 (5228,4250) (5243,4244)  5  4  0  86 |  21  16  23  27  22 |  0.1  0.1  0.3  0.4  0.5 | Rog:Sinister Strike; Sha:Lava Burst; Mon:Breath of Fire; War:Mortal Strike
+ -2  12 (5231,4247) (5243,4244)  5  4  0  85 |  17  12  19  27  17 |  0.2  0.2  0.5  0.0  0.3 | Rog:Between the Eyes; Mon:Blackout Kick; War:Heroic Strike
+ -1   9 (5234,4244) (5243,4244)  5  4  0  84 |  15   9  17  23  17 |  0.2  0.0  0.6  0.0  0.2 | Rog:Pistol Shot; Rog:Pistol Shot; Mon:Provoke; Rog:Pistol Shot; Mon:Voracious Heart of Ula'tek; War:Sweeping Strikes
+  0   4 (5239,4242) (5243,4244)  5  4  4  83 |   7   4   7  23  17 |  0.7  0.5  0.9  0.2  0.0 | Mon:Purifying Brew; Rog:Dispatch; Mon:Tiger Palm; Sha:Lava Burst; Sha:Totemic Projection; Dru:Ravage; War:Charge
+  1   1 (5244,4242) (5243,4244)  5  4  4  82 |   5   1   5  23   5 |  0.3  0.0  0.4  0.2  0.5 | Rog:Sinister Strike; Dru:Tiger's Fury; Dru:Incarnation: Avatar of Ashamane; Dru:Voracious Heart of Ula'tek; War:Charge; Mon:Celestial Infusion; Dru:Frantic Frenzy; War:Cleave
+  2   2 (5246,4244) (5243,4244)  5  4  4  81 |   7   2   9  23   6 |  0.8  0.0  0.5  0.1  0.4 | Rog:Dispatch; Sha:Chain Heal; Sha:Riptide; Dru:Primal Wrath; War:Avatar; Mon:Ring of Peace; Sha:Wind Shear; War:Colossus Smash
+  3   3 (5246,4245) (5243,4244)  5  4  5  80 |   5   3  13  21   5 |  0.9  0.1  0.0  0.0  0.1 | Dru:Prowl; Dru:Rake; Mon:Keg Smash
+  4   4 (5244,4247) (5243,4244)  5  5  5  78 |   5   4   6  12   4 |  2.2  0.9  0.6  0.1  0.9 | War:Bladestorm; Rog:Blade Rush; War:Spell Reflection; War:Mortal Strike; Dru:Ravage; Mon:Blackout Kick; Sha:Flame Shock; Sha:Harpoon; Sha:Flame Shock
+  5   5 (5242,4248) (5243,4244)  5  5  5  76 |   4   5   5  12   3 |  1.6  1.2  0.3  0.0  1.1 | War:Pummel; Rog:Blade Flurry; Rog:Blade Flurry; Rog:Kick; War:Mortal Strike; Dru:Swipe; Mon:Tiger Palm; Rog:Adrenaline Rush
+  6   4 (5245,4247) (5243,4244)  5  5  5  73 |   5   4   5  10   4 |  2.4  0.1  0.2  0.1  0.9 | Rog:Roll the Bones; Rog:Feint; War:Mortal Strike; Dru:Ravage; Rog:Keep It Rolling; Mon:Invoke Niuzao, the Black Ox
+  7   4 (5245,4247) (5243,4244)  5  5  5  71 |   4   4   2   9   4 |  1.9  0.2  1.9  0.1  0.9 | Rog:Killing Spree; War:Mortal Strike; Dru:Swipe; Dru:Barkskin; War:Die by the Sword; Mon:Breath of Fire
+  8   3 (5245,4246) (5243,4244)  5  5  5  69 |   4   3   3   9   5 |  0.8  0.3  1.2  0.0  1.5 | Sha:Chain Heal; War:Mortal Strike; Sha:Nature's Swiftness; Dru:Primal Wrath; War:Cleave; Sha:Stormstream Totem; Sha:Chain Heal; Mon:Keg Smash
+  9   3 (5246,4245) (5243,4244)  5  5  5  67 |   5   3   5   7   5 |  0.7  0.5  1.5  0.1  1.3 | Mon:Purifying Brew; Rog:Between the Eyes; War:Execute; Dru:Swipe; Rog:Sprint; Mon:Blackout Kick
+ 10   4 (5246,4246) (5243,4244)  5  5  5  64 |   5   4   4   7   5 |  1.5  1.0  0.7  0.0  1.7 | Sha:Chain Heal; Rog:Between the Eyes; War:Execute; Dru:Ferocious Bite; Mon:Tiger Palm
+ 11   4 (5246,4247) (5243,4244)  5  5  5  62 |   5   4   6   9   5 |  0.5  0.1  0.4  0.1  1.6 | Rog:Sinister Strike; Sha:Riptide; Dru:Swipe; War:Cleave; Rog:Between the Eyes; Mon:Spear Hand Strike
+ 12   3 (5246,4242) (5243,4244)  5  5  5  61 |   5   3   2  12   4 |  1.4  0.2  0.7  0.0  1.2 | Mon:Harpoon; Dru:Ferocious Bite; Rog:Blade Flurry; Rog:Blade Flurry; War:Mortal Strike
+ 13   3 (5245,4242) (5243,4244)  5  5  5  60 |   5   3   4  13   3 |  1.1  0.7  0.7  0.1  0.6 | Sha:Healing Stream Totem; Sha:Chain Heal; Rog:Dispatch; Dru:Swipe; War:Execute; Mon:Breath of Fire; Mon:Chi Burst
+ 14   3 (5244,4241) (5243,4244)  5  5  5  58 |   6   3   4  10   4 |  0.5  0.3  1.5  0.0  1.3 | Rog:Blade Rush; Sha:Unleash Life; War:Cleave; Mon:Blackout Kick
+ 15   5 (5244,4240) (5242,4245)  5  5  5  56 |   7   5   7   6   6 |  1.9  0.7  0.0  0.0  0.9 | Dru:Ravage; Rog:Preparation; War:Overpower; Mon:Tiger Palm; Sha:Riptide
+ 16   5 (5239,4242) (5241,4246)  5  5  5  54 |   5   5   5   7   5 |  0.7  0.1  0.5  0.1  1.1 | Dru:Swipe; Rog:Blade Flurry; Rog:Blade Flurry; Mon:Purifying Brew; War:Mortal Strike; Mon:Keg Smash
+ 17   5 (5236,4246) (5241,4246)  5  5  5  53 |   6   5   3   8   5 |  0.3  0.3  1.0  0.0  0.1 | Dru:Rake; Rog:Blade Rush; Sha:Spiritwalker's Grace; Rog:Between the Eyes; Mon:Breath of Fire
+ 18   4 (5237,4248) (5241,4246)  5  5  5  52 |   6   4   6   7   5 |  0.6  0.3  0.6  0.0  1.1 | War:Cleave; Dru:Primal Wrath; Rog:Between the Eyes; Sha:Chain Heal; Sha:Surging Totem; Mon:Blackout Kick
+ 19   5 (5237,4249) (5241,4246)  5  5  5  51 |   6   5   6   9   6 |  1.2  0.2  0.7  0.0  0.5 | Dru:Ravage; War:Execute; Rog:Sinister Strike
+ 20   5 (5237,4248) (5241,4246)  5  5  5  49 |   7   5   8   8   6 |  0.9  0.1  0.0  0.2  1.4 | Dru:Swipe; Rog:Blind; War:Bladestorm; Sha:Chain Heal; War:Mortal Strike
+ 21   6 (5237,4249) (5242,4247)  5  5  5  47 |   6   6   7   9   7 |  1.3  0.4  1.0  0.0  0.7 | Mon:Tiger Palm; Dru:Ferocious Bite; Rog:Between the Eyes; War:Pummel; Rog:Sprint; War:Mortal Strike
+ 22  24 (5239,4253) (5262,4262)  5  4  0  46 |  28  24  28  35  31 |  0.6  0.1  0.3  0.2  0.5 | Mon:Keg Smash; Dru:Swipe; Mon:Purifying Brew; Rog:Blade Flurry; Rog:Blade Flurry; Dru:Tiger Dash; Mon:Roll; Rog:Grappling Hook; War:Mortal Strike
+ 23  12 (5251,4265) (5262,4262)  5  0  0  45 |   5  12   1  35  26 |  0.4  0.0  0.4  0.0  0.5 | Sha:Riptide; Sha:Healing Wave; Dru:Ferocious Bite; Mon:Provoke; Rog:Dispatch; War:Mortal Strike; Mon:Breath of Fire
+ 24   5 (5258,4264) (5262,4262)  5  0  0  45 |   5   5   5  33  15 |  0.8  0.1  0.5  0.2  0.5 | Rog:Adrenaline Rush; Dru:Ferocious Bite; Rog:Killing Spree; Mon:Black Ox Brew; Sha:Totemic Projection; Mon:Purifying Brew; War:Mortal Strike
+ 25   4 (5259,4265) (5262,4262)  5  0  0  44 |   6   4   9  30   6 |  0.4  0.2  1.2  0.1  0.4 | Mon:Blackout Kick; Dru:Ferocious Bite; War:Execute; Sha:Healing Stream Totem; Sha:Chain Heal
+ 26   5 (5256,4264) (5260,4262)  5  3  1  42 |  10   5   6  30   4 |  0.6  0.4  2.6  0.0  0.8 | Mon:Tiger Palm; Dru:Swipe; War:Heroic Strike; Rog:Between the Eyes
+ 27   3 (5251,4260) (5254,4259)  5  5  5  40 |   3   3   3  25   3 |  0.4  0.1  0.9  0.1  0.7 | Mon:Celestial Infusion; Dru:Primal Wrath; War:Mortal Strike; Rog:Between the Eyes
+ 28   3 (5249,4261) (5252,4259)  5  5  5  39 |   4   3   3  23   4 |  0.5  0.5  1.2  0.0  0.5 | Sha:Healing Wave; Mon:Keg Smash; Dru:Rake; Rog:Between the Eyes; War:Cleave; Rog:Kick
+ 29   5 (5249,4263) (5252,4259)  5  5  5  37 |   5   5   4  23   5 |  1.2  0.3  0.8  0.1  0.7 | Mon:Blackout Kick; Rog:Blade Flurry; Rog:Blade Flurry; Dru:Ravage; War:Execute

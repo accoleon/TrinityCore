@@ -1,0 +1,53 @@
+27648502 Hoardmonger 
+ t  tank-boss alive @tank @boss hp% | distance from the boss by member | damage M by member | casts
+members: DemonHunter-Vengeance, Paladin-Retribution, Rogue-Subtlety, Shaman-Restoration, Warrior-Arms
+-20   - (5176,4197) -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Pal:Placing Offering
+-19   - (5176,4197) -  3  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+-18   - (5186,4260) -  3  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+-17   - (5186,4260) -  3  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Dem:Sigil of Flame
+-16   - (5186,4260) -  3  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Dem:Throw Glaive; Dem:Throw Glaive
+-15   - (5180,4265) -  3  0  0 100 |   -   -   -   -   - |  0.1  0.0  0.0  0.0  0.0 | 
+-14   - (5182,4267) -  3  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Sha:Placing Offering; Dem:Throw Glaive; Dem:Throw Glaive; Rog:Stealth
+-13   - (5184,4267) -  3  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+-12   - (5187,4268) -  3  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Dem:Demon Spikes
+-11   - (5186,4261) -  3  2  0 100 |   -   -   -   -   - |  0.1  0.0  0.0  0.0  0.0 | Dem:Vengeful Retreat
+-10   - (5196,4257) -  3  0  0  99 |   -   -   -   -   - |  0.1  0.0  0.0  0.0  0.0 | 
+ -9   - (5203,4254) -  3  0  0  99 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Dem:Throw Glaive; Dem:Throw Glaive; Rog:Tricks of the Trade
+ -8   - (5211,4253) -  3  0  0  99 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Dem:Throw Glaive; Dem:Throw Glaive; War:Sweeping Strikes
+ -7   - (5217,4252) -  3  0  0  98 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | War:Heroic Leap; Rog:Shadowstrike
+ -6   - (5226,4253) -  3  0  0  97 |   -   -   -   -   - |  0.0  0.0  0.3  0.0  0.3 | War:Cleave; Rog:Coup de Grace
+ -5  25 (5229,4254) (5251,4242)  3  0  0  93 |  25  37  34  28  30 |  0.0  0.1  0.4  0.0  0.3 | War:Overpower; Pal:Crusading Strikes; Pal:Crusading Strikes; Dem:Immolation Aura
+ -4  23 (5234,4258) (5251,4242)  3  3  0  90 |  23  37  34  28  30 |  0.0  0.0  0.0  0.0  0.4 | War:Overpower; Dem:Soul Fragment
+ -3  22 (5237,4259) (5251,4242)  3  3  0  88 |  22  37  25  28  30 |  0.1  0.1  0.0  0.0  0.2 | Dem:Fracture; Dem:Fracture; Dem:Fracture; War:Mortal Strike; Pal:Crusading Strikes; Pal:Crusading Strikes; Dem:Soul Fragment
+ -2  20 (5241,4259) (5251,4242)  3  3  0  85 |  20  28  25  28  27 |  0.1  0.0  0.2  0.0  0.2 | Dem:Soul Fragment; Dem:Soul Cleave; Dem:Demon Spikes; Sha:Riptide; War:Cleave
+ -1  17 (5244,4258) (5251,4242)  3  3  0  82 |  17  24  18  28  24 |  0.4  0.1  0.0  0.0  0.3 | Dem:Fracture; Dem:Fracture; Pal:Crusading Strikes; Pal:Crusading Strikes; Dem:Fracture; War:Overpower; Sha:Riptide
+  0  11 (5249,4254) (5251,4242)  3  3  0  79 |  11  22  18  24  23 |  0.1  0.0  0.0  0.0  0.1 | Dem:Soul Fragment; Dem:Soul Cleave; Dem:Soul Fragment
+  1   7 (5253,4250) (5252,4244)  3  3  3  78 |   7  17  17  23  16 |  0.1  0.0  0.1  0.0  0.1 | War:Charge; War:Heroic Throw; Dem:Fiery Brand; Rog:Shuriken Storm; Rog:Shuriken Storm; War:Charge; Pal:Judgment; Sha:Flame Shock; Sha:Flame Shock; War:Avatar
+  2   6 (5254,4252) (5252,4247)  3  3  3  76 |   6   7   4  13   3 |  0.1  0.2  0.2  0.0  0.2 | Pal:Crusading Strikes; War:Colossus Smash; Rog:Shadow Dance; Rog:Secret Technique; Dem:Spirit Bomb; Pal:Blade of Justice
+  3   6 (5253,4255) (5252,4248)  3  3  3  64 |   6   8   5  11   7 |  0.2  0.3  2.5  0.0  0.5 | Rog:Secret Technique; Rog:Secret Technique; Pal:Avenging Wrath; Pal:Voracious Heart of Ula'tek; War:Execute; Rog:Black Powder; Dem:Fracture; Dem:Fracture; Sha:Surging Totem; Dem:Fracture; Pal:Crusading Strikes; Pal:Execution Sentence
+  4   7 (5255,4257) (5253,4250)  3  3  3  58 |   7   7   5   7   4 |  0.1  0.2  0.4  0.0  0.9 | Dem:Soul Fragment; Rog:Shuriken Storm; Rog:Shuriken Storm; War:Cleave; Dem:Fel Devastation; Dem:Soul Fragment; Pal:Final Verdict; Sha:Riptide
+  5   6 (5255,4257) (5253,4251)  3  3  3  50 |   6   7   6   8   4 |  0.2  1.0  0.5  0.1  1.0 | Dem:Soul Fragment; Rog:Black Powder; Pal:Crusading Strikes; Pal:Crusading Strikes; War:Mortal Strike; Pal:Hammer of Wrath
+  6   6 (5255,4257) (5253,4251)  3  3  3  41 |   6   7   6   9   4 |  0.2  0.2  0.5  0.3  0.5 | Sha:Lava Burst; Dem:Soul Fragment; Dem:Demon Spikes; Rog:Black Powder; Dem:Immolation Aura; Pal:Wake of Ashes; War:Execute
+  7   7 (5255,4257) (5253,4251)  3  3  3  36 |   7   6   6  11   5 |  0.1  0.4  0.2  0.0  0.5 | Dem:Soul Fragment; Pal:Crusading Strikes; Rog:Shuriken Storm; Rog:Shuriken Storm; Dem:Soul Fragment; Dem:Soul Fragment; Dem:Soul Fragment; Sha:Unleash Life; Dem:Soul Cleave; Pal:Final Verdict; Rog:Feint
+  8   7 (5255,4257) (5253,4251)  2  2  2  48 |   7   7   6  10   6 |  0.1  0.4  0.2  0.1  0.9 | War:Cleave; Dem:Voracious Heart of Ula'tek; Rog:Eviscerate; Dem:Fracture; Dem:Fracture; Pal:Crusading Strikes; Dem:Metamorphosis; Dem:Fracture; Pal:Divine Storm
+  9   7 (5255,4257) (5253,4251)  1  1  1  78 |   7   7   6   9   6 |  0.0  1.2  0.3  0.0  0.5 | War:Bladestorm; Sha:Chain Heal; Dem:Soul Fragment; Rog:Black Powder; Dem:Fracture; War:Mortal Strike; Dem:Fracture; Dem:Soul Fragment; Pal:Hammer of Wrath; Dem:Fracture
+ 10   7 (5255,4259) (5253,4252)  1  1  1  76 |   7   6   5   8   5 |  0.0  0.7  0.2  0.1  0.3 | Pal:Crusading Strikes; Sha:Healing Stream Totem; Sha:Chain Heal; War:Storm Bolt; Rog:Shuriken Storm; Rog:Shuriken Storm; Dem:Soul Fragment; Dem:Spirit Bomb; War:Mortal Strike; Dem:Soul Fragment; Pal:Divine Storm; Dem:Soul Fragment
+ 11   6 (5256,4261) (5254,4255)  1  1  1  74 |   6   8   5   6   4 |  0.2  0.4  0.2  0.0  0.5 | Sha:Riptide; Rog:Coup de Grace; Dem:Soul Fragment; Pal:Crusading Strikes; Dem:Fracture; Dem:Fracture; War:Mortal Strike; Pal:Divine Storm; Dem:Fracture
+ 12   5 (5256,4261) (5254,4256)  1  1  1  72 |   5   7   6   8   4 |  0.8  0.2  0.4  0.0  0.3 | Dem:Soul Fragment; Dem:Soul Cleave; Rog:Eviscerate; Pal:Divine Toll; Dem:Soul Fragment; War:Mortal Strike; Dem:Soul Fragment
+ 13   6 (5256,4261) (5254,4256)  1  1  1  67 |   6   7   3   8   5 |  0.3  1.7  0.1  0.1  0.5 | Pal:Crusading Strikes; Pal:Crusading Strikes; Dem:Felblade; Dem:Felblade; Rog:Backstab; Pal:Blade of Justice; War:Mortal Strike; War:Mortal Strike
+ 14   6 (5256,4261) (5254,4256)  1  1  1  66 |   6   7   3   8   5 |  0.3  0.5  0.1  0.0  0.3 | Sha:Healing Wave; Dem:Soul Cleave; Sha:Healing Stream Totem; Sha:Chain Heal; Pal:Crusading Strikes; Pal:Crusading Strikes; Pal:Divine Storm; Rog:Eviscerate; War:Execute
+ 15   6 (5256,4261) (5254,4256)  1  1  1  63 |   6   7   3   9   4 |  0.1  0.6  0.0  0.1  0.7 | Dem:Sigil of Flame; Pal:Divine Storm; Rog:Shuriken Storm; Rog:Shuriken Storm; Pal:Crusading Strikes; Pal:Crusading Strikes; War:Heroic Strike
+ 16   5 (5255,4261) (5254,4256)  1  1  1  60 |   5   7   3   9   5 |  0.2  0.4  0.1  0.1  0.2 | Dem:Fracture; Dem:Fracture; Dem:Fracture; Pal:Hammer of Wrath; Rog:Shuriken Storm; Rog:Shuriken Storm; Sha:Chain Heal; Dem:Soul Fragment; War:Cleave
+ 17  15 (5256,4262) (5246,4250)  1  1  0  58 |  15  11  10  15  14 |  0.1  0.8  0.1  0.0  0.2 | Dem:Soul Fragment; Sha:Riptide; Dem:Soul Fragment; Pal:Hammer of Wrath; War:Charge; War:Heroic Throw
+ 18  18 (5254,4259) (5241,4246)  1  1  0  56 |  18  13   9  17   5 |  0.1  0.7  0.0  0.0  0.1 | War:Charge; Pal:Divine Storm; Rog:Backstab; Pal:Crusading Strikes; War:Mortal Strike
+ 19   8 (5246,4253) (5241,4246)  1  1  0  55 |   8   7   5  14   5 |  0.0  0.4  0.0  0.0  0.4 | Dem:Immolation Aura; Pal:Divine Storm; War:Execute
+ 20   2 (5240,4248) (5241,4246)  1  1  1  53 |   2   8   5  12   4 |  0.2  0.3  0.1  0.0  0.2 | Pal:Crusading Strikes; Dem:Soul Fragment; Dem:Soul Fragment; Dem:Soul Cleave; Rog:Backstab; Pal:Blade of Justice; Sha:Totemic Projection
+ 21   4 (5238,4244) (5241,4246)  1  1  1  51 |   4   7   5   9   4 |  0.1  0.4  0.0  0.0  0.2 | War:Overpower; Dem:Fracture; Dem:Fracture; Pal:Divine Storm; Dem:Fracture; Pal:Crusading Strikes
+ 22  13 (5237,4248) (5249,4252)  1  1  1  49 |  13  10  14  17  12 |  0.1  0.5  0.0  0.0  0.3 | War:Heroic Strike; Dem:Soul Fragment; Pal:Blade of Justice; Dem:Soul Cleave; Dem:Soul Fragment; Dem:Demon Spikes
+ 23  17 (5246,4255) (5262,4262)  1  1  0  47 |  17  23  23  32  26 |  0.1  0.4  0.0  0.0  0.2 | War:Mortal Strike; Rog:Shadowstep; Pal:Final Verdict; Sha:Chain Heal; Sha:Flame Shock; Sha:Flame Shock; Dem:Fracture; Dem:Fracture
+ 24   6 (5258,4258) (5262,4262)  1  0  0  47 |   6  15   5  30  15 |  0.1  0.4  0.0  0.0  0.1 | Dem:Fracture; War:Charge; Pal:Hammer of Wrath; War:Heroic Throw; Dem:Soul Fragment; War:Charge; Dem:Soul Cleave; Dem:Soul Fragment
+ 25   5 (5257,4263) (5262,4262)  1  1  1  45 |   5   9   5  26   5 |  0.1  0.5  0.2  0.1  0.2 | Pal:Hammer of Wrath; Dem:Soul Fragment; Rog:Goremaw's Bite; War:Slam; Pal:Crusading Strikes
+ 26   3 (5259,4265) (5261,4263)  1  1  1  43 |   3   6   5  25   5 |  0.1  0.1  0.5  0.0  0.4 | Rog:Shadow Blades; Rog:Voracious Heart of Ula'tek; Rog:Winning Hand; Pal:Divine Storm; Rog:Shadow Dance; Rog:Secret Technique; Dem:Fracture; Dem:Fracture; Dem:Fracture; War:Cleave; Sha:Lava Burst; Rog:Secret Technique
+ 27   1 (5256,4263) (5257,4263)  1  1  1  38 |   1   7   4  22   1 |  0.1  0.3  2.1  0.2  0.2 | Sha:Riptide; Pal:Crusading Strikes; Rog:Secret Technique; Pal:Blade of Justice; Dem:Soul Fragment; Rog:Eviscerate; Dem:Spirit Bomb; Dem:Soul Fragment; War:Overpower
+ 28   3 (5253,4257) (5254,4260)  1  1  1  37 |   3   6   5  13   4 |  0.1  0.1  0.4  0.2  0.0 | Pal:Judgment; Sha:Lava Burst; Rog:Shuriken Storm; Rog:Shuriken Storm; Dem:Fracture; Dem:Fracture; Pal:Crusading Strikes; Dem:Fracture; War:Sweeping Strikes
+ 29   6 (5252,4255) (5254,4260)  1  1  1  36 |   6   6   4  13   4 |  0.0  0.1  0.3  0.0  0.0 | Pal:Divine Storm; Dem:Soul Fragment; Rog:Black Powder; Dem:Soul Fragment; Dem:Immolation Aura

@@ -1,0 +1,53 @@
+24953478 Nalorakk 
+ t  tank-boss alive @tank @boss hp% | distance from the boss by member | damage M by member | casts
+members: Druid-Guardian, Paladin-Holy, Rogue-Subtlety, Shaman-Enhancement, Warrior-Arms
+-20   - - -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+-19   - - -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+-18   - - -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+-17   - - -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+-16   - - -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+-15   - - -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+-14   - - -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+-13   - - -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+-12   - - -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+-11   - - -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+-10   - - -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ -9   - - -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ -8   - - -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ -7   - - -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ -6   - - -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ -5   8 (4840,5010) (4845,5015)  0  0  0   0 |   8  23  24  20  25 |  0.0  0.0  0.0  0.0  0.0 | War:Sweeping Strikes
+ -4   8 (4840,5010) (4845,5015)  0  0  0   0 |   8  23  24  20  25 |  0.0  0.0  0.0  0.0  0.0 | Rog:Stealth
+ -3   8 (4840,5010) (4845,5015)  0  0  0   0 |   8  23  24  20  25 |  0.0  0.0  0.0  0.0  0.0 | 
+ -2   8 (4840,5010) (4845,5015)  0  0  0   0 |   8  23  24  20  18 |  0.0  0.0  0.0  0.0  0.0 | 
+ -1   8 (4840,5010) (4845,5015)  0  0  0   0 |   8  23  17  20  18 |  0.0  0.0  0.0  0.0  0.0 | Dru:Growl; Dru:Mangle
+  0   8 (4840,5010) (4845,5015)  0  0  0   0 |   8  23  17  20  18 |  0.0  0.0  0.0  0.0  0.0 | Pal:Sacred Weapon; War:Charge; Dru:Barkskin
+  1   6 (4837,5007) (4842,5012)  0  0  0   0 |   6  11   6   7   3 |  0.1  0.0  0.1  0.1  0.1 | Rog:Shadowstrike; War:Charge; War:Overpower; Dru:Thrash; Sha:Voltaic Blaze; Pal:Word of Glory; War:Avatar
+  2   4 (4834,5005) (4837,5008)  0  0  0   0 |   4   6   7   4   3 |  0.0  0.1  0.1  0.0  0.1 | Dru:Incarnation: Guardian of Ursoc; Rog:Backstab; War:Colossus Smash; Dru:Wild Guardian; Sha:Crash Lightning; Pal:Judgment
+  3   5 (4832,5004) (4836,5007)  0  0  0   0 |   5   4   6   6   4 |  0.0  0.0  0.0  0.1  0.0 | Dru:Maul; Sha:Stormstrike
+  4   7 (4827,5005) (4834,5006)  0  0  0   0 |   7   6   5   5   4 |  0.2  0.1  0.0  0.0  0.3 | Pal:Shield of the Righteous; Dru:Thrash; War:Execute; Rog:Backstab; Sha:Lightning Bolt
+  5  11 (4823,5013) (4832,5007)  0  0  0   0 |  11   7   7   7   5 |  0.1  0.1  0.2  0.1  0.0 | Pal:Shield of the Righteous; War:Cleave; Pal:Avenging Wrath; Dru:Ironfur; Rog:Shadow Dance; Rog:Secret Technique; Dru:Mangle
+  6   9 (4825,5012) (4832,5007)  0  0  0   0 |   9   7   8   7   5 |  0.1  0.0  0.8  0.0  0.1 | Rog:Secret Technique; War:Bladestorm; Rog:Secret Technique; Rog:Shadowstrike; War:Mortal Strike
+  7   2 (4831,5006) (4832,5007)  0  0  0   0 |   2   8   8  21   9 |  0.1  0.2  0.1  0.0  0.3 | Dru:Thrash; War:Spell Reflection; Pal:Hammer of Wrath; Rog:Coup de Grace
+  8   7 (4838,5003) (4832,5007)  0  0  0   0 |   7   8  12  21  11 |  0.0  0.1  0.5  0.0  0.2 | War:Mortal Strike; Dru:Lunar Beam; Dru:Lunar Beam; Rog:Feint; Sha:Ghost Wolf; Dru:Ironfur; Pal:Holy Shock; Pal:Reclamation
+  9   7 (4839,5004) (4832,5007)  0  0  0   0 |   7   9  15  21  12 |  0.1  0.0  0.0  0.0  0.1 | War:Mortal Strike; Dru:Moonfire
+ 10   7 (4839,5004) (4832,5007)  0  0  0   0 |   7  10   6  15   7 |  0.2  0.0  0.1  0.0  0.2 | War:Mortal Strike; Rog:Eviscerate; Dru:Thrash; Pal:Word of Glory; Dru:Ironfur
+ 11   7 (4839,5004) (4832,5007)  0  0  0   0 |   7  10   6   4   5 |  0.2  0.0  0.3  0.0  0.4 | Rog:Shadowstrike; War:Mortal Strike; Dru:Mangle; War:Mortal Strike; Pal:Flash of Light; Sha:Bloodlust
+ 12   7 (4839,5004) (4832,5007)  0  0  0   0 |   7   8   5   5   5 |  0.1  0.1  0.1  0.0  0.1 | Rog:Eviscerate; War:Overpower; Dru:Moonfire; Dru:Ironfur; Sha:Voracious Heart of Ula'tek; Pal:Hammer of Wrath
+ 13   7 (4839,5004) (4832,5007)  0  0  0   0 |   7   5   5   6   5 |  0.2  0.2  0.1  0.2  0.1 | Dru:Thrash; War:Overpower; Rog:Shadowstrike; Pal:Liquid Luster; Sha:Crash Lightning; Dru:Mangle; Dru:Ironfur
+ 14   7 (4839,5004) (4832,5007)  0  0  0   0 |   7   9   6   6   5 |  0.1  0.2  0.1  0.2  0.4 | War:Heroic Strike; Rog:Eviscerate; Sha:Stormstrike; Pal:Shield of the Righteous; Pal:Defensive Stance; War:Execute; Dru:Cat Form
+ 15   7 (4839,5004) (4832,5007)  0  0  0   0 |   7  11   9   6  11 |  0.1  0.0  0.1  0.2  0.3 | Rog:Eviscerate; Rog:Defensive Stance; War:Defensive Stance; Pal:Holy Bulwark; Sha:Voltaic Blaze; War:Execute; Dru:Defensive Stance; Dru:Bear Form
+ 16   8 (4840,5003) (4832,5007)  0  0  0   0 |   8  12  10   8  11 |  0.3  0.2  0.0  0.2  0.4 | Rog:Backstab; Sha:Ascendance; War:Mortal Strike; Sha:Defensive Stance; Pal:Shield of the Righteous; Dru:Thrash; Dru:Ironfur
+ 17  10 (4841,5002) (4832,5007)  0  0  0   0 |  10  12  10  12  11 |  0.4  0.1  0.1  0.7  0.2 | War:Overpower; Rog:Eviscerate; Sha:Windstrike; Sha:Tempest; Sha:Doom Winds; Dru:Mangle; War:Slam; Pal:Hammer of Wrath
+ 18  10 (4841,5002) (4832,5007)  0  0  0   0 |  10  12  11  11  11 |  0.3  0.2  0.0  0.7  0.1 | Rog:Backstab; Sha:Tempest; Sha:Windstrike; Sha:Doom Winds; Dru:Moonfire; Dru:Ironfur; War:Slam; Pal:Shield of the Righteous; Rog:Feint
+ 19  10 (4841,5002) (4832,5007)  0  0  0   0 |  10  12  11  11  11 |  0.2  0.1  0.1  0.7  0.1 | Sha:Windstrike; Sha:Lightning Bolt; Dru:Thrash; War:Slam; Sha:Doom Winds; Pal:Holy Shock; Pal:Reclamation; Sha:Tempest; Sha:Crash Lightning
+ 20  10 (4841,5002) (4832,5007)  0  0  0   0 |  10  12  11  11  11 |  0.1  0.1  0.1  0.2  0.2 | Dru:Mangle; War:Mortal Strike; Sha:Doom Winds; Pal:Holy Shock; Pal:Reclamation; Rog:Backstab; Sha:Lightning Bolt; Sha:Crash Lightning; Dru:Thrash
+ 21  10 (4841,5002) (4832,5007)  0  0  0   0 |  10  12  11  11  11 |  0.2  0.2  0.0  0.4  0.2 | War:Overpower; Dru:Ironfur; Sha:Doom Winds; Pal:Hammer of Wrath; Dru:Mangle; Sha:Windstrike; Sha:Lightning Bolt; War:Execute
+ 22  10 (4841,5002) (4832,5007)  0  0  0   0 |  10  12  11  11  11 |  0.2  0.0  0.0  1.2  0.1 | Sha:Doom Winds; Pal:Word of Glory; Dru:Thrash; Sha:Windstrike; Sha:Lightning Bolt; War:Heroic Strike
+ 23  13 (4844,5001) (4832,5007)  0  0  0   0 |  13  17  14  15  16 |  0.0  0.1  0.0  0.1  0.2 | Pal:Holy Light; Sha:Doom Winds; Dru:Frenzied Regeneration; Rog:Shadowstep; War:Charge; Rog:Goremaw's Bite; War:Mortal Strike; War:Charge; Sha:Healing Surge; Dru:Wild Charge
+ 24   6 (4838,5004) (4832,5007)  0  0  0   0 |   6  21   3  20   7 |  0.1  0.0  0.0  0.1  0.1 | Sha:Doom Winds; Pal:Flash of Light; Dru:Moonfire; Dru:Ironfur; Rog:Light's Potential; Sha:Lightning Bolt; Sha:Windstrike
+ 25   7 (4839,5004) (4832,5007)  0  0  0   0 |   7  18   4  16   3 |  0.1  0.1  1.5  0.7  0.1 | Rog:Shadow Blades; Rog:Shadow Dance; Rog:Voracious Heart of Ula'tek; War:Overpower; Rog:Secret Technique; Dru:Thrash; Pal:Flash of Light; Sha:Doom Winds; Rog:Secret Technique; Sha:Windstrike; Sha:Tempest; Rog:Secret Technique; War:Execute; Dru:Mangle
+ 26   7 (4839,5004) (4832,5007)  0  0  0   0 |   7  12   4   7   5 |  0.2  0.1  0.2  0.5  0.1 | Dru:Ironfur; Pal:Judgment; Rog:Shadowstrike; Sha:Doom Winds; Sha:Lightning Bolt; Sha:Windstrike; Dru:Mangle; Pal:Soulcoiler Ritual Vessel; Dru:Ironfur
+ 27   7 (4839,5004) (4832,5007)  0  0  0   0 |   7  12   4   5   6 |  0.1  0.0  1.4  0.2  0.1 | Rog:Coup de Grace; War:Mortal Strike; Dru:Thrash; Sha:Lightning Bolt; Sha:Crash Lightning
+ 28   7 (4839,5004) (4832,5007)  0  0  0   0 |   7   9   4   5   7 |  0.2  0.1  0.6  0.3  0.2 | Dru:Ironfur; Dru:Mangle; War:Overpower; Rog:Eviscerate; Sha:Tempest; Sha:Crash Lightning; Dru:Ironfur; Pal:Shield of the Righteous
+ 29   7 (4839,5004) (4832,5007)  0  0  0   0 |   7   9   4   6   7 |  0.1  0.1  0.4  0.2  0.1 | Dru:Moonfire; War:Slam; Sha:Crash Lightning; Rog:Shadowstrike; Pal:Shield of the Righteous; Dru:Thrash

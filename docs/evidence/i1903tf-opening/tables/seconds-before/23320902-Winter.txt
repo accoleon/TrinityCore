@@ -1,0 +1,53 @@
+23320902 Winter 
+ t  tank-boss alive @tank @boss hp% | distance from the boss by member | damage M by member | casts
+members: Druid-Guardian, Mage-Arcane, Priest-Holy, Rogue-Subtlety, Warrior-Arms
+-20   - (5244,4562) -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.2  0.0 | Dru:Moonfire; Mag:Shimmer; Pri:Prayer of Mending; Rog:Eviscerate; Mag:Greater Invisibility; Mag:Greater Invisibility
+-19   - (5243,4563) -  0  0  0   0 |   -   -   -   -   - |  0.1  0.0  0.0  0.1  0.0 | Dru:Thrash; War:Execute; Rog:Backstab; Pri:Prayer of Mending; Mag:Prismatic Barrier
+-18   - (5234,4570) -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.1  0.1 | Dru:Travel Form; Rog:Eviscerate; War:Heroic Strike; Mag:Shimmer
+-17   - (5225,4578) -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Mag:Primal Awakening
+-16   - (5216,4585) -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Dru:Primal Awakening
+-15   - (5212,4587) -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+-14   - (5211,4588) -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Rog:Primal Awakening; Pri:Benediction; War:Primal Awakening
+-13   - (5211,4588) -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Pri:Angelic Feather
+-12   - (5211,4588) -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Pri:Primal Awakening
+-11   - (5211,4588) -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+-10   - (5211,4588) -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ -9   - (5211,4588) -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ -8   - (5211,4588) -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ -7   - (5211,4588) -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ -6   - (5221,4597) -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ -5  14 (5221,4597) (5210,4588)  0  0  0   0 |  14   2   7  10   5 |  0.0  0.0  0.0  0.0  0.0 | 
+ -4  14 (5221,4597) (5210,4588)  0  0  0   0 |  14   4  17  10   5 |  0.0  0.0  0.0  0.0  0.0 | Dru:Bear Form
+ -3  14 (5221,4597) (5210,4588)  0  0  0   0 |  14  18  17  26   6 |  0.0  0.0  0.0  0.0  0.0 | 
+ -2  14 (5221,4597) (5210,4588)  0  0  0   0 |  14  21  17  26   6 |  0.0  0.0  0.0  0.0  0.0 | Rog:Stealth
+ -1   6 (5213,4582) (5210,4588)  0  0  0   0 |   6  22  17  26   6 |  0.0  0.0  0.0  0.0  0.0 | 
+  0   6 (5213,4582) (5210,4588)  0  0  0   0 |   6  22  17  22   6 |  0.0  0.0  0.0  0.1  0.0 | Dru:Moonfire; War:Charge; Rog:Shadowstrike; Pri:Prayer of Mending; Dru:Incarnation: Guardian of Ursoc; Dru:Voracious Heart of Ula'tek; Dru:Wild Guardian
+  1   7 (5214,4581) (5210,4587)  0  0  0   0 |   7  22  11  20   6 |  0.0  0.1  0.0  0.1  0.1 | Dru:Lunar Beam; Dru:Lunar Beam; War:Cleave; War:Charge; Mag:Arcane Blast; Rog:Backstab; War:Blood Fury; War:Avatar
+  2   6 (5213,4582) (5210,4587)  0  0  0   0 |   6  22  11   2   3 |  0.1  0.1  0.0  0.1  0.0 | Dru:Mangle; War:Colossus Smash; Mag:Arcane Blast; Dru:Ironfur
+  3   8 (5216,4578) (5211,4585)  0  0  0   0 |   8  22   4   5   4 |  0.2  0.1  0.0  0.0  0.1 | Rog:Backstab; Dru:Thrash; War:Execute; Mag:Arcane Blast; Pri:Benediction
+  4   5 (5216,4582) (5212,4584)  0  0  0   0 |   5  22   1   5   6 |  0.1  0.1  0.0  1.1  0.3 | Rog:Shadow Dance; Rog:Secret Technique; Dru:Moonfire; Mag:Arcane Blast; War:Bladestorm; Rog:Secret Technique; Rog:Secret Technique
+  5   4 (5216,4582) (5212,4584)  0  0  0   0 |   4  22   2   2   1 |  0.1  0.1  0.0  0.1  0.2 | Rog:Shadowstrike; War:Mortal Strike; Dru:Ironfur; Dru:Thrash; Mag:Arcane Blast; Mag:Arcane Barrage
+  6   4 (5216,4582) (5212,4584)  0  0  0   0 |   4  22   4   4   4 |  0.1  0.1  0.0  0.3  0.3 | Pri:Flash Heal; Rog:Coup de Grace; War:Mortal Strike; Dru:Mangle; Mag:Arcane Missiles
+  7   5 (5216,4582) (5212,4584)  0  0  0   0 |   5  22   4   4   4 |  0.2  0.1  0.0  0.2  0.3 | War:Mortal Strike; Rog:Eviscerate; Dru:Thrash
+  8   5 (5216,4582) (5212,4584)  0  0  0   0 |   5  22   4   4   4 |  0.1  0.1  0.0  0.3  0.3 | Dru:Ironfur; Rog:Shadowstrike; War:Mortal Strike; Dru:Mangle; Mag:Shimmer
+  9   5 (5216,4582) (5212,4584)  0  0  0   0 |   5  22   4   4   3 |  0.1  0.2  0.0  0.2  0.5 | Rog:Eviscerate; War:Mortal Strike; War:Heroic Strike; Mag:Arcane Blast; Dru:Thrash
+ 10   5 (5216,4582) (5212,4584)  0  0  0   0 |   5   6   3   4   2 |  0.2  0.1  0.0  0.3  0.4 | War:Spell Reflection; Rog:Eviscerate; War:Mortal Strike; Mag:Arcane Blast
+ 11   5 (5216,4582) (5212,4584)  0  0  0   0 |   5   6   3   4   2 |  0.1  0.0  0.0  0.1  0.1 | Dru:Mangle; Dru:Ironfur; Pri:Mass Dispel; Pri:Holy Word: Serenity; Rog:Shadowstrike; War:Execute
+ 12   5 (5216,4582) (5212,4584)  0  0  0   0 |   5   6   3   4   3 |  0.2  0.1  0.0  0.2  0.3 | Mag:Arcane Blast; Dru:Thrash; Rog:Eviscerate; Pri:Prayer of Mending; War:Heroic Strike
+ 13   5 (5216,4582) (5212,4584)  0  0  0   0 |   5   6   3   4   4 |  0.1  0.1  0.0  0.2  0.3 | Dru:Mangle; Mag:Arcane Blast; Dru:Ironfur; Rog:Eviscerate; War:Overpower
+ 14   5 (5216,4582) (5212,4584)  0  0  0   0 |   5   6   7   4   4 |  0.1  0.1  0.0  0.1  0.0 | Dru:Thrash; Mag:Arcane Blast; Rog:Backstab
+ 15   8 (5214,4577) (5212,4584)  0  0  0   0 |   8   6  13   6   7 |  0.1  0.1  0.0  0.1  0.2 | War:Mortal Strike; Dru:Mangle; Dru:Ironfur; Rog:Backstab; Mag:Arcane Blast; Mag:Alter Time; Mag:Alter Time
+ 16  12 (5209,4572) (5212,4584)  0  0  0   0 |  12   6  13  11   9 |  0.1  0.0  0.0  0.0  0.2 | Mag:Shimmer; War:Cleave; Dru:Thrash; Pri:Benediction; Rog:Backstab; Pri:Holy Word: Chastise
+ 17   6 (5209,4572) (5207,4578)  0  0  0   0 |   6  15  10   6   7 |  0.0  0.1  0.0  0.1  0.1 | War:Overpower; Mag:Arcane Blast; Rog:Backstab
+ 18   6 (5197,4569) (5201,4573)  0  0  0   0 |   6  11  11   3   3 |  0.1  0.0  0.1  0.1  0.1 | Pri:Holy Fire; War:Heroic Strike; Dru:Mangle; Rog:Coup de Grace; Dru:Ironfur
+ 19   5 (5195,4567) (5199,4570)  0  0  0   0 |   5   9   6   1   5 |  0.1  0.4  0.1  0.3  0.2 | Mag:Arcane Surge; Mag:Arcane Barrage; War:Execute; Dru:Thrash; Mag:Touch of the Magi; Mag:Freightrunner's Flask; Pri:Holy Fire; Rog:Eviscerate
+ 20   5 (5195,4567) (5199,4570)  0  0  0   0 |   5   9   6   5   5 |  0.1  0.2  0.0  0.1  0.2 | Mag:Arcane Missiles; Dru:Mangle; Rog:Vanish; War:Mortal Strike; Dru:Ironfur; Rog:Shadowstrike
+ 21   5 (5196,4566) (5199,4570)  0  0  0   0 |   5   9   4   5   5 |  0.1  0.1  0.1  0.1  0.1 | Dru:Thrash; War:Overpower; Rog:Backstab; Pri:Holy Fire; Pri:Benediction
+ 22   5 (5196,4566) (5199,4570)  0  0  0   0 |   5  11   4   4   5 |  0.1  0.1  0.0  0.0  0.1 | Dru:Mangle; War:Overpower; Rog:Backstab
+ 23   5 (5196,4566) (5199,4570)  0  0  0   0 |   5  11   4   5   5 |  0.1  0.9  0.0  0.0  0.0 | Pri:Prayer of Mending; Dru:Thrash; Mag:Prismatic Bolt; Mag:Arcane Barrage; War:Sweeping Strikes
+ 24   5 (5196,4565) (5199,4570)  0  0  0   0 |   5  11   4   5   5 |  0.0  0.2  0.0  0.1  0.2 | Rog:Backstab; Dru:Mangle; Dru:Ironfur; Mag:Arcane Missiles; War:Execute
+ 25   5 (5196,4565) (5199,4570)  0  0  0   0 |   5  11   6   5   5 |  0.1  0.2  0.0  0.1  0.3 | Pri:Smite; Dru:Thrash; Rog:Backstab; War:Heroic Strike
+ 26   4 (5198,4566) (5199,4570)  0  0  0   0 |   4  11   6   5   5 |  0.1  0.0  0.0  0.1  0.0 | Dru:Mangle; Pri:Smite; Dru:Ironfur; Rog:Backstab
+ 27   5 (5200,4565) (5199,4570)  0  0  0   0 |   5  11   6   6   5 |  0.1  0.0  0.1  0.0  0.2 | War:Mortal Strike; Dru:Thrash; Pri:Smite; Mag:Arcane Barrage; Mag:Prismatic Bolt; Dru:Ironfur
+ 28  10 (5206,4562) (5199,4570)  0  0  0   0 |  10  11   6   5   5 |  0.1  0.6  0.1  0.0  0.1 | War:Slam; Pri:Smite; Mag:Arcane Missiles
+ 29   7 (5209,4561) (5204,4567)  0  0  0   0 |   7  11   4   6   8 |  0.2  0.3  0.1  0.1  0.0 | Pri:Holy Word: Chastise; Dru:Thrash; Rog:Goremaw's Bite

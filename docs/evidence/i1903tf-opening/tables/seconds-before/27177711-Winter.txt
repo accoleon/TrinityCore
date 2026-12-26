@@ -1,0 +1,53 @@
+27177711 Winter 
+ t  tank-boss alive @tank @boss hp% | distance from the boss by member | damage M by member | casts
+members: DemonHunter-Havoc, Druid-Guardian, Rogue-Subtlety, Shaman-Restoration, Warrior-Arms
+-20   - (5306,4519) -  6  0  0  90 |   -   -   -   -   - |  0.3  0.1  0.0  0.1  0.0 | Dem:Throw Glaive; Dem:Throw Glaive; Dem:Throw Glaive
+-19   - (5302,4520) -  6  0  0  90 |   -   -   -   -   - |  0.4  0.1  0.0  0.0  0.0 | Dem:Annihilation; Dem:Throw Glaive; Dru:Moonfire; War:Primal Awakening
+-18   - (5293,4523) -  6  0  0  90 |   -   -   -   -   - |  0.2  0.2  0.0  0.1  0.0 | Dem:Shattered Souls; Dem:Annihilation; Dru:Moonfire; Dem:Vengeful Retreat; Dru:Ironfur
+-17   - (5286,4526) -  6  0  0  90 |   -   -   -   -   - |  0.1  0.0  0.0  0.0  0.0 | Dru:Moonfire
+-16   - (5280,4528) -  6  0  0  90 |   -   -   -   -   - |  0.1  0.1  0.0  0.0  0.0 | Dem:Felblade; Dem:Felblade; Dem:Chaos Strike; Dru:Moonfire
+-15   - (5276,4528) -  6  0  0  90 |   -   -   -   -   - |  0.2  0.0  0.0  0.0  0.0 | Dem:Throw Glaive; Dem:Throw Glaive; Dem:Reaver's Glaive; Dem:Blade Dance; Dem:Throw Glaive; Dru:Moonfire; Dem:Throw Glaive; Dem:Throw Glaive; Dem:Throw Glaive; Dem:Throw Glaive
+-14   - (5267,4530) -  6  0  0  90 |   -   -   -   -   - |  0.2  0.0  0.0  0.0  0.0 | Dem:Throw Glaive; Dem:Chaos Strike; Dem:Shattered Souls; Dru:Moonfire
+-13   - (5259,4533) -  6  0  0  90 |   -   -   -   -   - |  0.1  0.1  0.0  0.0  0.0 | Dru:Moonfire
+-12   - (5248,4538) -  6  0  0  90 |   -   -   -   -   - |  0.1  0.1  0.0  0.0  0.0 | Dem:Chaos Strike; Dru:Moonfire
+-11   - (5247,4541) -  6  0  0  89 |   -   -   -   -   - |  0.2  0.0  0.0  0.0  0.0 | Dru:Ironfur; Dem:Chaos Strike
+-10   - (5241,4548) -  6  0  0  89 |   -   -   -   -   - |  0.1  0.0  0.0  0.0  0.0 | Dru:Moonfire; Dem:Chaos Strike
+ -9   - (5235,4555) -  6  0  0  89 |   -   -   -   -   - |  0.1  0.1  0.0  0.0  0.0 | 
+ -8   - (5230,4556) -  6  0  0  89 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ -7   - (5230,4556) -  6  0  0  89 |   -   -   -   -   - |  0.1  0.1  0.0  0.0  0.0 | Dru:Moonfire; Dem:Throw Glaive; Dem:Reaver's Glaive; Dem:Blade Dance; Dem:Throw Glaive
+ -6   - (5233,4552) -  6  0  0  89 |   -   -   -   -   - |  0.6  0.1  0.0  0.0  0.0 | Dem:Throw Glaive; Dem:Throw Glaive; Dem:Throw Glaive; Dru:Moonfire; Dem:Throw Glaive; Dem:Chaos Strike
+ -5  38 (5228,4553) (5210,4587)  6  0  0  89 |  53  38  33  23  27 |  0.0  0.0  0.1  0.0  0.0 | War:Sweeping Strikes; Sha:Riptide; Rog:Shadowstep; Rog:Shuriken Storm; Rog:Shuriken Storm; War:Battle Shout
+ -4  35 (5216,4553) (5210,4587)  6  0  0  89 |  44  35  55  27  28 |  0.1  0.0  0.2  0.0  0.0 | Dru:Moonfire; Dem:Chaos Strike; Sha:Unleash Life; Rog:Feint
+ -3  33 (5210,4554) (5210,4587)  6  0  0  89 |  39  33  44  28  28 |  0.1  0.1  0.0  0.0  0.0 | Dru:Moonfire; Dem:Felblade; Dem:Felblade; Dem:Chaos Strike
+ -2  31 (5206,4557) (5210,4587)  6  0  0  89 |  35  31  41  30  31 |  0.0  0.0  0.0  0.0  0.1 | Sha:Healing Wave; War:Overpower
+ -1  31 (5206,4557) (5210,4587)  6  0  0  89 |  31  31  39  30  33 |  0.1  0.1  0.0  0.0  0.2 | Rog:Backstab; Sha:Riptide; Dem:Immolation Aura; Dru:Growl
+  0  24 (5205,4563) (5210,4587)  6  0  0  89 |  35  24  32  29  36 |  0.1  0.1  0.1  0.0  0.1 | Dru:Moonfire; War:Execute; Dru:Barkskin; Dem:Chaos Strike; Rog:Backstab; Sha:Healing Stream Totem; Sha:Chain Heal
+  1  15 (5206,4562) (5209,4576)  6  0  0  89 |  26  15  19  18  23 |  0.0  0.0  0.0  0.0  0.2 | War:Mortal Strike; Dem:Reaver's Glaive; Dru:Moonfire
+  2   8 (5207,4560) (5209,4569)  6  1  0  89 |  17   8   6  11  12 |  0.3  0.1  0.2  0.0  0.0 | Rog:Goremaw's Bite
+  3   7 (5207,4560) (5208,4567)  6  3  0  88 |  10   7   5   9  10 |  0.2  0.1  0.0  0.0  0.3 | Sha:Chain Heal; Sha:Surging Totem; Dru:Lunar Beam; Dru:Lunar Beam; War:Overpower; Rog:Shadow Dance; Rog:Secret Technique
+  4   6 (5204,4562) (5208,4567)  6  3  3  88 |   8   6   4   9   7 |  0.2  0.2  4.5  0.1  0.2 | Rog:Shadow Blades; Rog:Voracious Heart of Ula'tek; Dru:Mangle; Dru:Ironfur; Dem:Chaos Strike; War:Colossus Smash; Rog:Secret Technique; Rog:Secret Technique; Sha:Riptide; Rog:Shiv
+  5   7 (5205,4561) (5208,4567)  6  4  3  86 |   8   7   4   7   7 |  0.3  0.9  0.2  0.0  0.2 | Dru:Thrash; Dem:Shattered Souls; Dem:Shattered Souls; Dru:Incarnation: Guardian of Ursoc; Dru:Voracious Heart of Ula'tek; War:Execute; Dru:Wild Guardian; Dru:Ironfur; War:Spell Reflection; Rog:Coup de Grace
+  6   7 (5206,4561) (5208,4567)  6  5  4  85 |   8   7   5   7   7 |  0.3  1.9  5.4  0.1  1.2 | Dru:Thrash; Dem:The Hunt; Dem:The Hunt; Dru:Skull Bash; Dru:Skull Bash; War:Cleave; Sha:Chain Heal
+  7   7 (5205,4561) (5208,4567)  6  5  5  82 |  12   7   8   5   7 |  0.1  1.6  1.2  0.0  1.0 | Dem:Disrupt; Rog:Shadowstrike; Dru:Frenzied Regeneration; Dem:Shattered Souls; Dru:Ironfur; War:Overpower
+  8   7 (5204,4562) (5208,4567)  6  6  6  80 |  16   7   7   5   7 |  0.8  1.0  0.8  0.2  0.5 | Rog:Eviscerate; Sha:Riptide; Dem:Eye Beam; Dru:Thrash
+  9   7 (5205,4561) (5208,4567)  6  6  6  79 |  14   7   6   6   6 |  1.4  0.7  0.7  0.0  0.4 | War:Mortal Strike; Rog:Shadowstrike; Dru:Mangle; Sha:Astral Shift
+ 10   8 (5203,4561) (5208,4567)  6  6  6  77 |  11   8   6   8   6 |  1.4  0.3  0.7  0.2  1.0 | Rog:Eviscerate; War:Cleave; Dem:Essence Break; Sha:Purify Spirit; Dru:Maul
+ 11   7 (5202,4561) (5207,4566)  6  6  6  76 |   5   7   6   7   7 |  2.1  1.2  0.5  0.1  0.4 | Rog:Eviscerate; War:Overpower; Dem:Throw Glaive; Dem:Throw Glaive; Dem:Reaver's Glaive; Dem:Death Sweep; Dem:Throw Glaive; Dru:Thrash; Dem:Throw Glaive; Dem:Throw Glaive
+ 12   7 (5204,4560) (5207,4566)  6  6  6  74 |   6   7   7   7   6 |  1.8  1.4  0.5  0.1  0.6 | Dem:Throw Glaive; Rog:Shuriken Storm; Rog:Shuriken Storm; Dru:Growl; Dem:Throw Glaive; Dem:Throw Glaive; Dem:Throw Glaive; Dem:Reaver's Glaive; Dem:Death Sweep; Dem:Shattered Souls; Rog:Shadow Dance; Dem:Throw Glaive; War:Execute; Dru:Mangle; Dru:Ironfur; Dem:Throw Glaive
+ 13   7 (5204,4560) (5207,4566)  6  6  6  72 |   8   7   8   7   6 |  1.0  1.1  0.7  0.3  1.0 | Dem:Throw Glaive; Rog:Eviscerate; Dru:Ironfur; Dem:Metamorphosis; Dem:Throw Glaive; Sha:Healing Wave; Dru:Thrash; War:Cleave; Dem:Throw Glaive; Dem:Shattered Souls; Dru:Ironfur
+ 14   7 (5204,4560) (5207,4566)  6  6  6  71 |   8   7   7   8   5 |  0.2  0.6  0.3  0.1  0.9 | Rog:Shadowstrike; Sha:Flame Shock; Sha:Flame Shock; Dem:Annihilation; Dru:Mangle; War:Bladestorm
+ 15   4 (5204,4567) (5207,4566)  6  6  6  70 |   4   4   2  10   4 |  0.6  0.7  0.7  0.1  0.7 | Dru:Ironfur; Rog:Eviscerate; War:Mortal Strike; Dem:Reaver's Glaive; Dem:Shattered Souls; Dru:Thrash
+ 16   6 (5203,4570) (5207,4566)  6  5  6  69 |   4   6   5   9   6 |  0.5  0.2  0.6  0.0  1.0 | Dru:Ironfur; Rog:Eviscerate; Dem:Annihilation; War:Mortal Strike; Dem:Vengeful Retreat
+ 17   8 (5202,4574) (5206,4567)  6  5  6  68 |  14   8   5   9   6 |  0.2  0.4  0.4  0.1  0.5 | Dru:Mangle; Rog:Shadowstrike; Dru:Ironfur; War:Mortal Strike; Dem:Shattered Souls; Dem:Felblade; Dem:Felblade
+ 18   8 (5202,4579) (5206,4572)  6  5  6  67 |   5   8   3   8   4 |  1.5  1.0  0.5  0.1  0.8 | Dem:Throw Glaive; Dem:Reaver's Glaive; Dem:Throw Glaive; Dem:Death Sweep; Dru:Thrash; Rog:Eviscerate; War:Mortal Strike; Dem:Throw Glaive; Dem:Throw Glaive; Dem:Throw Glaive
+ 19   8 (5207,4587) (5206,4579)  6  5  5  66 |   9   8   5   8   3 |  1.7  0.2  0.4  0.2  0.8 | Dem:Throw Glaive; Dem:Eye Beam; Rog:Eviscerate; Dem:Shattered Souls; Sha:Chain Lightning; Dem:Throw Glaive; Dru:Mangle; War:Mortal Strike; War:Cleave; Dru:Ironfur
+ 20   7 (5208,4589) (5206,4582)  6  5  5  65 |  10   7   6  10   4 |  0.9  0.8  0.5  0.0  0.9 | Rog:Shadowstrike; Dru:Ironfur; Dem:Reaver's Glaive; Dru:Thrash; War:Overpower
+ 21   7 (5207,4589) (5206,4582)  6  5  5  64 |   7   7   5  10   5 |  0.8  0.2  1.6  0.3  0.9 | Sha:Purify Spirit; Sha:Chain Lightning; Rog:Coup de Grace; Dem:Annihilation; War:Execute; Sha:Totemic Projection; Dru:Mangle; Dru:Ironfur
+ 22   6 (5201,4586) (5206,4582)  6  5  5  63 |   5   6   6   9   6 |  0.1  0.7  0.9  0.1  1.3 | Rog:Shuriken Storm; Rog:Shuriken Storm; Dem:Annihilation; Sha:Riptide; Dem:Shattered Souls; War:Cleave; Dru:Thrash
+ 23   7 (5202,4587) (5206,4582)  5  5  5  68 |   8   7   8   7   6 |  0.4  0.4  2.5  0.0  0.8 | Dru:Ironfur; Dem:Annihilation; Rog:Secret Technique; War:Execute; Rog:Secret Technique; Dru:Mangle; Rog:Secret Technique
+ 24   7 (5202,4588) (5206,4582)  5  5  5  66 |   9   7   8   6   6 |  1.4  0.3  0.2  0.2  1.1 | Dem:Throw Glaive; Dem:Throw Glaive; Dem:Throw Glaive; Dem:Death Sweep; Dru:Ironfur; Rog:Eviscerate; Dem:Shattered Souls; Dem:Throw Glaive; Dem:Throw Glaive; War:Mortal Strike; Dem:Throw Glaive
+ 25   7 (5202,4587) (5206,4582)  5  5  5  65 |   9   7   8   6   6 |  1.5  1.4  0.3  0.1  0.0 | Dru:Thrash; Dem:Throw Glaive; Dem:Death Sweep; Sha:Chain Heal; Dem:Throw Glaive; Dru:Ironfur; Dem:Throw Glaive; Dem:Shattered Souls; Rog:Shuriken Storm; Rog:Shuriken Storm; Dem:Throw Glaive; Dem:Throw Glaive; War:Sweeping Strikes
+ 26   7 (5202,4588) (5206,4582)  5  5  5  64 |   9   7   8   6   6 |  0.7  0.4  0.3  0.4  0.7 | Dem:Annihilation; Dru:Mangle; Dru:Ironfur; Rog:Eviscerate; War:Cleave; Dem:Annihilation; Sha:Chain Lightning
+ 27   7 (5202,4588) (5206,4582)  6  6  5  57 |   7   7   8   6   7 |  0.4  0.6  0.1  0.1  1.0 | Dem:Shattered Souls; Dru:Ironfur; Dru:Thrash; Rog:Eviscerate; War:Overpower; Dem:Annihilation
+ 28   9 (5206,4591) (5206,4582)  6  6  5  57 |   7   9   7   6   6 |  0.2  0.1  0.2  0.3  0.4 | Dru:Frenzied Regeneration; War:Execute; Rog:Shuriken Storm; Rog:Shuriken Storm; Sha:Chain Lightning; Dem:Reaver's Glaive; Dem:Shattered Souls
+ 29  10 (5212,4596) (5208,4587)  6  5  6  56 |   9  10   6   9   5 |  0.8  0.7  0.1  0.0  1.0 | Dru:Thrash; Dru:Ironfur; Dem:Annihilation; War:Cleave; Rog:Eviscerate

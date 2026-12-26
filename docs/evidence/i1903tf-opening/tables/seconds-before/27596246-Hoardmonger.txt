@@ -1,0 +1,53 @@
+27596246 Hoardmonger 
+ t  tank-boss alive @tank @boss hp% | distance from the boss by member | damage M by member | casts
+members: DeathKnight-Frost, Druid-Guardian, Rogue-Subtlety, Shaman-Restoration, Warrior-Arms
+-20   - (5149,4294) -  6  5  0 100 |   -   -   -   -   - |  0.0  0.2  0.0  0.0  0.0 | Dru:Thrash
+-19   - (5157,4297) -  6  2  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Dru:Stampeding Roar; Dru:Ironfur
+-18   - (5163,4300) -  6  2  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Dru:Moonfire; Dru:Skull Bash; Dru:Skull Bash; War:Placing Offering
+-17   - (5173,4305) -  6  1  0 100 |   -   -   -   -   - |  0.0  0.1  0.1  0.0  0.0 | Rog:Shadow Dance; Dru:Mangle; Dru:Ironfur; Rog:Shuriken Storm; Rog:Shuriken Storm
+-16   - (5177,4304) -  6  1  0 100 |   -   -   -   -   - |  0.0  0.1  0.1  0.0  0.0 | Dru:Thrash
+-15   - (5174,4296) -  6  1  0  99 |   -   -   -   -   - |  0.0  0.2  0.1  0.0  0.0 | Rog:Shadowstrike; Dru:Moonfire; Dru:Ironfur
+-14   - (5174,4285) -  6  1  0  99 |   -   -   -   -   - |  0.0  0.1  0.1  0.0  0.0 | Sha:Placing Offering; Rog:Shadowstrike; Dru:Moonfire
+-13   - (5181,4274) -  6  0  0  99 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Rog:Crimson Vial; Sha:Riptide
+-12   - (5188,4263) -  6  0  0  99 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Dru:Frenzied Regeneration
+-11   - (5199,4258) -  6  0  0  99 |   -   -   -   -   - |  0.0  0.1  0.2  0.0  0.0 | Sha:Unleash Life; Dru:Moonfire; Rog:Shuriken Storm; Rog:Shuriken Storm
+-10   - (5199,4258) -  6  0  0  99 |   -   -   -   -   - |  0.0  0.1  0.0  0.0  0.0 | Dru:Ironfur; Dru:Moonfire
+ -9   - (5200,4256) -  6  0  0  98 |   -   -   -   -   - |  0.0  0.1  0.0  0.0  0.0 | Sha:Healing Wave; Dru:Moonfire
+ -8   - (5203,4255) -  6  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Rog:Kick; Sha:Riptide
+ -7   - (5203,4255) -  6  0  0 100 |   -   -   -   -   - |  0.0  0.1  0.0  0.0  0.0 | 
+ -6   - (5224,4263) -  6  0  0 100 |   -   -   -   -   - |  0.0  0.1  0.2  0.0  0.0 | Rog:Shadowstep; Rog:Backstab; Dru:Moonfire
+ -5  30 (5224,4263) (5251,4250)  6  0  0 100 |  41  30  57  48   - |  0.0  0.1  0.1  0.0  0.0 | Dea:Death Grip; Dru:Moonfire; Dru:Ironfur; Rog:Backstab
+ -4  28 (5230,4268) (5251,4250)  6  0  0 100 |  41  28  39  48   - |  0.2  0.1  0.1  0.0  0.0 | Dea:Empower Rune Weapon; Dea:Frostscythe; Rog:Backstab
+ -3  28 (5230,4268) (5251,4250)  6  3  0  99 |  33  28  33  31   5 |  0.1  0.5  0.1  0.0  0.0 | Dru:Typhoon
+ -2  24 (5236,4269) (5251,4250)  6  0  0 100 |  26  24  33  31   5 |  0.1  0.1  0.1  0.0  0.0 | Dea:Glacial Advance; Rog:Backstab; Dru:Ironfur; Dru:Moonfire; Dru:Growl
+ -1  15 (5244,4263) (5251,4250)  6  0  0  99 |  26  15  28  31   5 |  0.2  0.2  0.0  0.0  0.0 | Dea:Howling Blast; Sha:Chain Heal; Rog:Shadowstep; Dru:Thrash
+  0   9 (5249,4259) (5251,4250)  6  0  0  99 |  21   9   2  31   5 |  0.1  0.2  0.0  0.0  0.0 | Dea:Mind Freeze; Rog:Goremaw's Bite; Dru:Ironfur; Dru:Incarnation: Guardian of Ursoc; Dru:Voracious Heart of Ula'tek; Dru:Wild Guardian; Sha:Surging Totem
+  1   4 (5247,4250) (5251,4250)  6  2  0  99 |  21   4   2  24   5 |  0.0  0.4  0.0  0.0  0.0 | Dru:Thrash; War:Charge; Sha:Flame Shock; Sha:Flame Shock
+  2   1 (5247,4248) (5247,4247)  6  2  2  98 |   3   1   6  17   5 |  0.6  0.2  0.5  0.0  0.2 | War:Charge; Dea:Empower Rune Weapon; War:Mortal Strike; Dru:Lunar Beam; Dru:Lunar Beam; Dea:Raise Dead; Dea:Pillar of Frost; Dea:Voracious Heart of Ula'tek; Dea:Breath of Sindragosa; Dru:Ironfur; Rog:Shadow Blades; Rog:Voracious Heart of Ula'tek; Dea:Reaper's Mark; Rog:Shadow Dance; Rog:Secret Technique
+  3   5 (5242,4243) (5246,4246)  6  3  3  97 |   2   5   6  18   6 |  0.3  0.5  4.1  0.0  0.1 | Rog:Secret Technique; Rog:Secret Technique; Dru:Thrash; War:Cleave; Rog:Shuriken Storm; Rog:Shuriken Storm; Dea:Obliterate
+  4   1 (5240,4244) (5240,4245)  6  5  5  94 |   3   1   3  12   4 |  3.4  0.4  1.3  0.2  0.4 | Dea:Empower Rune Weapon; Dea:Exterminate; Sha:Lava Burst; Sha:Healing Stream Totem; Sha:Chain Heal; Dru:Mangle; Rog:Coup de Grace; Dea:Exterminate; Dru:Ironfur; Dea:Frostwyrm's Fury
+  5   2 (5239,4243) (5240,4245)  6  6  6  89 |   3   2   4  12   4 |  0.8  0.9  4.3  0.1  0.2 | War:Colossus Smash; Sha:Riptide; War:Avatar; Dru:Thrash; Rog:Shadowstrike
+  6   3 (5238,4243) (5240,4245)  6  6  6  85 |   4   3   6  10   7 |  1.2  0.5  0.9  0.0  0.5 | Dea:Obliterate; Rog:Feint; War:Execute; Sha:Totemic Projection; Dea:Exterminate; Dru:Mangle; Rog:Eviscerate; Dru:Ironfur
+  7   3 (5237,4243) (5240,4245)  6  6  6  82 |   5   3   5   7   7 |  1.9  0.2  0.5  0.1  1.4 | Dea:Howling Blast; Sha:Astral Shift; Dea:Exterminate; Dea:Icebound Fortitude; War:Cleave; Rog:Shadowstrike
+  8   3 (5237,4243) (5240,4245)  6  6  6  79 |   4   3   5   7   7 |  1.1  0.8  0.6  0.1  0.9 | Dea:Obliterate; Dru:Thrash; Dru:Ironfur; Rog:Evasion; War:Die by the Sword; Dru:Skull Bash; Dru:Skull Bash; Sha:Chain Heal; Dea:Exterminate; War:Bladestorm; Rog:Eviscerate; Dea:Obliterate
+  9   3 (5237,4243) (5240,4245)  6  6  6  77 |   5   3   4   5   7 |  1.5  0.6  0.6  0.0  0.5 | Dea:Exterminate; Dru:Mangle; Dru:Ironfur; War:Mortal Strike; Sha:Unleash Life; Dea:Frost Strike; Rog:Shadowstrike
+ 10   3 (5242,4246) (5240,4245)  6  6  6  76 |   5   3   5   5   7 |  0.5  0.8  1.0  0.1  0.7 | Sha:Nature's Swiftness; Dru:Thrash; Dru:Ironfur; Sha:Chain Heal; Dea:Obliterate; War:Mortal Strike; Rog:Coup de Grace
+ 11   2 (5243,4247) (5241,4247)  6  6  6  73 |   7   2   6   9   7 |  1.9  0.3  2.7  0.1  0.5 | Dru:Frenzied Regeneration; Dea:Howling Blast; Sha:Stormstream Totem; Sha:Chain Heal
+ 12   3 (5246,4255) (5245,4252)  6  6  6  69 |  11   3   7  11   9 |  0.9  0.9  0.1  0.0  0.8 | Dea:Frostwyrm's Fury; Rog:Backstab; War:Mortal Strike; Dru:Thrash; Dea:Obliterate; Rog:Shadow Dance; Sha:Riptide
+ 13   3 (5246,4255) (5243,4253)  6  6  6  66 |   6   3   5  10   5 |  1.9  0.4  1.2  0.1  1.4 | Rog:Eviscerate; Dru:Mangle; Dru:Ironfur; War:Mortal Strike; Dea:Frost Strike; War:Cleave
+ 14   3 (5245,4256) (5243,4253)  6  6  6  63 |   5   3   6  10   4 |  0.5  0.7  1.1  0.0  1.0 | Rog:Shuriken Storm; Rog:Shuriken Storm; Sha:Healing Stream Totem; Sha:Chain Heal; War:Pummel; Dru:Thrash; Dea:Frost Strike; Dru:Ironfur; War:Sweeping Strikes
+ 15   3 (5245,4256) (5243,4253)  6  6  6  61 |   6   3   5  10   4 |  0.9  0.8  0.6  0.1  0.5 | Rog:Eviscerate; War:Execute; Dea:Obliterate; Dru:Mangle; Dru:Ironfur; Dea:Empower Rune Weapon
+ 16   9 (5246,4257) (5242,4249)  5  5  5  71 |  10   9   9  11   7 |  1.5  0.5  0.2  0.0  0.9 | Rog:Shadowstrike; Dea:Howling Blast; Sha:Healing Wave; War:Execute; Dru:Thrash; Dru:Ironfur
+ 17   9 (5248,4252) (5241,4246)  5  5  5  69 |   7   9   6  12   6 |  0.8  0.1  0.7  0.1  1.0 | Sha:Riptide; Rog:Eviscerate; Dea:Obliterate; War:Cleave
+ 18   8 (5249,4248) (5241,4246)  5  5  5  67 |   6   8   5   8   7 |  1.0  0.7  0.3  0.1  1.4 | Rog:Eviscerate; Dea:Frost Strike; War:Execute; Dru:Thrash
+ 19   8 (5249,4244) (5241,4246)  5  5  5  65 |   6   8   5   7   6 |  0.5  0.2  0.7  0.0  1.1 | Rog:Shuriken Storm; Rog:Shuriken Storm; Dea:Obliterate; War:Overpower
+ 20   8 (5248,4242) (5241,4246)  5  5  5  63 |   6   8   6   7   7 |  1.0  0.1  2.8  0.1  0.9 | Dru:Frenzied Regeneration; Dru:Ironfur; Sha:Chain Heal; Sha:Lava Burst; Rog:Secret Technique; Dea:Howling Blast; War:Cleave; Rog:Secret Technique
+ 21   8 (5249,4244) (5248,4252)  5  5  5  59 |  11   8   9  15  11 |  0.6  0.4  1.2  0.0  0.3 | Rog:Secret Technique; Dru:Thrash; Sha:Riptide; Dea:Mind Freeze; War:Charge; Dea:Frostscythe
+ 22  17 (5251,4249) (5262,4262)  4  4  0  72 |  23  17  20  32  24 |  0.2  0.2  0.0  0.1  0.3 | Dea:Death's Advance; War:Mortal Strike; War:Charge; Dru:Mangle; Sha:Ghost Wolf; Dea:Glacial Advance
+ 23  15 (5251,4252) (5262,4262)  4  4  0  72 |  16  15  20  24   4 |  0.2  0.0  0.2  0.0  0.3 | War:Overpower; Rog:Shuriken Storm; Rog:Shuriken Storm; Dru:Soothe; Sha:Totemic Projection; Dru:Ironfur
+ 24  12 (5254,4253) (5262,4262)  4  4  0  71 |   6  12  11  18   4 |  0.2  0.3  0.2  0.1  0.3 | Dea:Frost Strike; Sha:Healing Stream Totem; Sha:Chain Heal; Rog:Eviscerate; War:Slam; Dru:Thrash
+ 25  12 (5252,4255) (5262,4262)  4  4  0  71 |   6  12   5  17   6 |  0.3  0.4  0.3  0.1  0.3 | Dru:Ironfur; Dea:Frost Strike; Rog:Eviscerate; Dru:Thrash; War:Cleave
+ 26   7 (5251,4256) (5257,4259)  4  4  4  70 |   2   7   3  12   6 |  0.5  0.9  0.4  0.1  0.3 | Dea:Obliterate; Rog:Shuriken Storm; Rog:Shuriken Storm; Dea:Empower Rune Weapon; Sha:Healing Wave; Dru:Mangle
+ 27   3 (5250,4258) (5253,4260)  4  4  4  69 |   3   3   5   8   6 |  0.5  0.2  0.2  0.2  0.3 | War:Mortal Strike; Dru:Ironfur; Rog:Eviscerate; Dea:Obliterate
+ 28   3 (5249,4257) (5251,4258)  4  4  4  68 |   3   3   5   5   5 |  0.6  0.4  0.3  0.0  0.4 | Dru:Thrash; War:Heroic Strike; Dru:Ironfur; Rog:Eviscerate; Sha:Healing Wave; Sha:Surging Totem; Rog:Kick; Dea:Frost Strike
+ 29   3 (5248,4258) (5251,4258)  4  4  4  68 |   3   3   4   5   6 |  0.1  0.2  0.2  0.1  0.3 | Dru:Skull Bash; Dru:Skull Bash; War:Execute; Dru:Mangle; Rog:Shuriken Storm; Rog:Shuriken Storm; Dru:Ironfur; Sha:Wind Rush Totem

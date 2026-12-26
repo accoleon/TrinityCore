@@ -1,0 +1,53 @@
+24460440 Hoardmonger 
+ t  tank-boss alive @tank @boss hp% | distance from the boss by member | damage M by member | casts
+members: Mage-Arcane, Monk-Brewmaster, Paladin-Holy, Rogue-Subtlety, Warlock-Demonology
+-20   - (5170,4297) -  3  1  0  99 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Mag:Shimmer; Mon:Blackout Kick
+-19   - (5174,4296) -  3  1  0  99 |   -   -   -   -   - |  0.0  0.3  0.0  0.1  0.0 | Rog:Shadowstrike; Pal:Blessing of Freedom; Mon:Tiger Palm
+-18   - (5171,4297) -  5  1  0  99 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Mon:Spear Hand Strike; Mon:Roll
+-17   - (5168,4281) -  6  0  0  99 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Pal:Judgment
+-16   - (5170,4272) -  6  2  0  99 |   -   -   -   -   - |  0.0  0.0  0.1  0.0  0.0 | Rog:Backstab; Mon:Provoke; Mag:Placing Offering; Pal:Holy Shock
+-15   - (5178,4267) -  6  3  0  99 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Rog:Backstab; Pal:Holy Shock
+-14   - (5178,4267) -  6  3  0  99 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+-13   - (5185,4265) -  6  3  0  99 |   -   -   -   -   - |  0.0  0.1  0.0  0.0  0.0 | Mon:Blackout Kick; Rog:Backstab; Mag:Arcane Orb; Pal:Judgment
+-12   - (5189,4263) -  6  5  0  99 |   -   -   -   -   - |  0.0  0.1  0.1  0.0  0.0 | Rog:Kick; Mon:Tiger Palm
+-11   - (5208,4257) -  6  0  0  99 |   -   -   -   -   - |  0.1  0.0  0.0  0.0  0.0 | Mon:Roll; Pal:Word of Glory; Mag:Arcane Orb; Mon:Keg Smash
+-10   - (5212,4257) -  6  0  0  98 |   -   -   -   -   - |  0.1  0.1  0.0  0.0  0.0 | Pal:Holy Bulwark; Mag:Mirror Image
+ -9   - (5215,4257) -  6  0  0  98 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | War:Curse of Tongues; Mon:Breath of Fire; Pal:Word of Glory
+ -8   - (5219,4261) -  6  0  0  98 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Mon:Keg Smash; Pal:Holy Shock; Rog:Backstab
+ -7   - (5217,4263) -  6  2  0  97 |   -   -   -   -   - |  0.0  0.3  0.0  0.2  0.0 | War:Shadow Bolt; Mag:Arcane Missiles; Mon:Breath of Fire; Pal:Word of Glory
+ -6   - (5222,4262) -  6  3  0  97 |   -   -   -   -   - |  0.3  0.0  0.0  0.0  0.0 | War:Shadow Bolt; Mon:Celestial Infusion
+ -5  17 (5229,4259) (5246,4255)  6  2  0  95 |  32  17  20  26  29 |  0.2  0.0  0.2  0.1  0.1 | Pal:Judgment; Rog:Backstab; War:Spell Lock; War:Hand of Gul'dan
+ -4  21 (5226,4262) (5246,4255)  6  6  0  94 |  32  21  21  22  29 |  0.0  0.2  0.1  0.1  0.1 | Pal:Shield of the Righteous; Mon:Blackout Kick; Mag:Prismatic Barrier; Rog:Backstab
+ -3  18 (5230,4263) (5246,4255)  6  6  0  93 |  32  18  21  24  29 |  0.0  0.8  0.0  0.1  0.0 | Pal:Flash of Light; Mon:Tiger Palm; War:Shadow Bolt
+ -2  13 (5236,4263) (5246,4255)  6  6  0  92 |  27  13  20  23  29 |  0.0  0.0  0.0  0.1  0.4 | Pal:Holy Shock; Mon:Provoke
+ -1   7 (5242,4260) (5246,4255)  6  3  0  91 |  27   7  21  17  29 |  0.0  0.0  0.2  0.2  0.0 | War:Shadow Bolt; Rog:Backstab; Mon:Keg Smash; Pal:Shield of the Righteous
+  0   5 (5248,4259) (5246,4255)  6  0  0  91 |  24   5  21  10  29 |  0.0  0.1  0.0  0.1  0.0 | Mon:Breath of Fire; Rog:Shadowstep; War:Grimoire: Imp Lord; Rog:Goremaw's Bite
+  1   6 (5250,4260) (5246,4255)  6  3  4  89 |  24   6  12   6  20 |  0.2  0.2  0.1  0.5  0.0 | Pal:Judgment; Mon:Invoke Niuzao, the Black Ox; War:Call Dreadstalkers; Mag:Arcane Surge; Mag:Freightrunner's Flask; Rog:Shadow Blades; Rog:Shadow Dance; Rog:Secret Technique; Rog:Voracious Heart of Ula'tek
+  2   6 (5252,4260) (5247,4257)  6  4  6  80 |  26   6   7   7  23 |  0.0  0.2  0.1  4.9  0.3 | Rog:Secret Technique; Mon:Blackout Kick; Pal:Shield of the Righteous; Rog:Secret Technique; Rog:Shuriken Storm; Rog:Shuriken Storm
+  3   6 (5252,4261) (5247,4257)  6  5  6  78 |  24   6   5   5  17 |  0.5  0.5  0.2  1.7  0.1 | Mag:Arcane Blast; Mag:Arcane Barrage; Mag:Touch of the Magi; Mon:Tiger Palm; Pal:Shield of the Righteous; Rog:Coup de Grace; War:Summon Demonic Tyrant; War:Blood Fury; War:Empowering Venom
+  4   5 (5251,4260) (5247,4257)  6  6  6  72 |  21   5   4   6  17 |  1.1  0.0  0.0  2.0  1.0 | Mag:Arcane Missiles; Rog:Kick; Pal:Holy Shock
+  5   5 (5251,4260) (5247,4257)  6  6  6  68 |  21   5   3   5  17 |  0.9  0.6  0.1  0.9  1.0 | Rog:Shuriken Storm; Rog:Shuriken Storm; Mon:Keg Smash; Mon:Chi Burst; Mag:Arcane Missiles; Pal:Judgment; War:Hand of Gul'dan
+  6   5 (5251,4260) (5247,4257)  6  6  6  61 |  17   5   3   5  14 |  1.9  0.1  0.1  2.1  0.2 | Rog:Black Powder; Mon:Breath of Fire; Pal:Shield of the Righteous
+  7   5 (5251,4260) (5247,4257)  6  6  6  57 |  14   5   4   4  14 |  1.7  0.4  0.1  0.5  0.5 | Rog:Shuriken Storm; Rog:Shuriken Storm; War:Shadow Bolt; Mag:Arcane Barrage; Pal:Avenging Wrath; Mon:Blackout Kick
+  8   5 (5251,4260) (5247,4257)  4  4  4  77 |  14   5   5   3  10 |  1.0  0.4  0.0  2.3  0.6 | Rog:Black Powder; Pal:Holy Light; Rog:Feint; War:Shadow Bolt; War:Dark Pact; Mag:Arcane Missiles; Mon:Tiger Palm
+  9   5 (5253,4257) (5247,4257)  4  4  4  74 |  14   5   5   5   9 |  0.6  0.2  0.1  0.8  0.9 | Rog:Black Powder; Pal:Flash of Light; Mon:Keg Smash; War:Hand of Gul'dan; Mag:Arcane Missiles
+ 10   6 (5253,4254) (5247,4257)  4  4  4  73 |  14   6   5   6   9 |  0.7  0.1  0.0  0.3  0.6 | Rog:Shuriken Storm; Rog:Shuriken Storm; Pal:Flash of Light; Mon:Breath of Fire; Mon:Purifying Brew; Rog:Shadow Dance
+ 11   5 (5251,4254) (5247,4257)  4  4  4  69 |  14   5   4   5   9 |  0.3  0.3  0.0  2.2  1.5 | Rog:Black Powder; War:Infernal Bolt; Mag:Prismatic Barrier; Pal:Word of Glory; Mon:Blackout Kick; Mag:Shimmer
+ 12   3 (5251,4255) (5247,4257)  4  4  4  67 |  16   3   5   5   9 |  0.2  0.4  0.0  0.5  0.8 | Rog:Shuriken Storm; Rog:Shuriken Storm; Mon:Spear Hand Strike; War:Hand of Gul'dan; Pal:Flash of Light; Mon:Tiger Palm
+ 13   7 (5253,4252) (5248,4256)  4  4  4  64 |  16   7   6   4   9 |  0.0  0.1  0.1  1.9  1.0 | Rog:Black Powder; War:Shadow Bolt; Pal:Flash of Light; Mon:Black Ox Brew
+ 14   7 (5255,4251) (5249,4255)  4  4  4  63 |  18   7   7   3  10 |  2.0  0.0  0.0  0.8  1.1 | Rog:Black Powder; Mon:Celestial Infusion; Mag:Prismatic Bolt; Mag:Arcane Barrage; War:Hand of Gul'dan; War:Implosion
+ 15   6 (5255,4251) (5250,4255)  4  4  4  57 |  19   6   8   2  12 |  2.9  0.3  0.0  0.7  1.0 | Rog:Shuriken Storm; Rog:Shuriken Storm; Pal:Word of Glory; Mon:Keg Smash; Mag:Arcane Missiles
+ 16  10 (5255,4251) (5259,4260)  4  4  3  53 |  26  10  18  10  22 |  0.9  0.5  0.0  1.2  0.8 | Rog:Black Powder; Mon:Breath of Fire; Pal:Holy Light
+ 17  11 (5257,4252) (5262,4262)  4  4  0  51 |  26  11  21   5  25 |  0.6  0.1  0.0  0.7  0.7 | Rog:Black Powder; Mag:Arcane Missiles; War:Shadow Bolt; Mon:Paralysis; Pal:Flash of Light
+ 18   6 (5261,4256) (5262,4262)  4  3  1  50 |  24   6  21   7  25 |  0.3  0.2  0.0  0.7  0.5 | Rog:Shuriken Storm; Rog:Shuriken Storm; Mon:Blackout Kick; War:Shadow Bolt; Pal:Flash of Light; Mag:Arcane Orb
+ 19   6 (5261,4256) (5262,4262)  4  4  3  47 |  23   6  16   5  25 |  0.2  0.0  0.0  0.9  1.0 | War:Hand of Gul'dan; Rog:Black Powder; Mag:Counterspell; Mon:Ring of Peace; Mag:Arcane Barrage; Pal:Word of Glory
+ 20   5 (5262,4255) (5258,4259)  4  4  4  45 |  16   5  10   3  21 |  0.7  0.6  0.1  0.4  1.3 | Rog:Black Powder; Mon:Tiger Palm; War:Shadow Bolt; Mag:Arcane Barrage
+ 21  17 (5257,4251) (5241,4246)  4  4  0  44 |  24  17  18  16   2 |  0.6  0.0  0.0  0.1  0.7 | Rog:Shuriken Storm; Rog:Shuriken Storm; Mon:Roll; War:Ruination; Rog:Shadowstep
+ 22   4 (5244,4247) (5241,4246)  4  0  0  43 |  19   4  18   4   3 |  0.4  0.1  0.0  0.1  0.5 | Mag:Arcane Barrage; War:Call Dreadstalkers; Rog:Backstab; Mon:Keg Smash; Pal:Flash of Light; Pal:Holy Light; Pal:Divine Steed
+ 23   2 (5239,4247) (5241,4246)  4  0  0  43 |  16   2  16   4   7 |  0.3  0.1  0.0  0.7  0.3 | Mag:Arcane Barrage; Mon:Breath of Fire; War:Demonbolt; Rog:Shadow Dance; Rog:Secret Technique; Rog:Secret Technique; Rog:Secret Technique
+ 24   5 (5236,4248) (5241,4246)  4  0  0  43 |  13   5  16   5   7 |  0.1  0.1  0.0  0.1  0.2 | Mon:Blackout Kick; Rog:Shadowstrike; Mag:Arcane Missiles
+ 25   6 (5237,4251) (5241,4246)  4  0  0  43 |  13   6  11   5   8 |  0.1  0.4  0.0  0.6  0.1 | Mon:Tiger Palm; Rog:Coup de Grace; Pal:Flash of Light; War:Hand of Gul'dan
+ 26   3 (5244,4253) (5244,4250)  4  2  0  43 |  15   3   9   7  10 |  0.6  0.1  0.2  0.3  0.1 | Mag:Arcane Missiles; Mon:Keg Smash; Rog:Eviscerate; Pal:Judgment; War:Hand of Gul'dan
+ 27   2 (5242,4251) (5244,4250)  4  1  4  42 |  15   2   6   7  10 |  0.6  0.1  0.1  0.2  0.2 | Mon:Breath of Fire; Rog:Shadowstrike; Pal:Shield of the Righteous
+ 28   5 (5239,4249) (5244,4250)  4  0  4  41 |  16   5   6   6  11 |  0.1  0.2  0.0  0.3  0.2 | Rog:Kick; Mon:Blackout Kick; War:Shadow Bolt; Rog:Eviscerate; Pal:Flash of Light
+ 29   7 (5239,4254) (5244,4250)  4  4  4  41 |  16   7   8   7  11 |  0.0  0.4  0.0  0.3  0.5 | Mon:Tiger Palm; Mag:Prismatic Bolt; Mag:Arcane Barrage; Rog:Eviscerate; Mon:Purifying Brew; War:Shadow Bolt; War:Curse of Tongues

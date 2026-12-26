@@ -1,0 +1,53 @@
+27217303 Winter 
+ t  tank-boss alive @tank @boss hp% | distance from the boss by member | damage M by member | casts
+members: Druid-Guardian, Paladin-Retribution, Rogue-Subtlety, Shaman-Restoration, Warrior-Arms
+-20   - (5347,4506) -  6  1  0  89 |   -   -   -   -   - |  0.1  0.0  0.0  0.0  0.0 | Pal:Primal Awakening; Dru:Ironfur; War:Slam
+-19   - (5332,4508) -  6  0  0  89 |   -   -   -   -   - |  0.1  0.0  0.0  0.0  0.0 | Dru:Moonfire
+-18   - (5325,4510) -  6  0  0  89 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.1 | War:Heroic Strike; Dru:Moonfire
+-17   - (5317,4513) -  6  0  0  89 |   -   -   -   -   - |  0.1  0.0  0.0  0.0  0.0 | War:Slam; Dru:Frenzied Regeneration
+-16   - (5308,4517) -  6  0  0  89 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.1 | Sha:Primal Awakening; War:Colossus Smash; Dru:Moonfire
+-15   - (5302,4520) -  6  0  0  89 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.1 | War:Execute; Dru:Moonfire
+-14   - (5292,4525) -  6  0  0  89 |   -   -   -   -   - |  0.1  0.0  0.0  0.0  0.3 | War:Slam
+-13   - (5282,4530) -  6  0  0  89 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Dru:Moonfire
+-12   - (5274,4534) -  6  0  0  89 |   -   -   -   -   - |  0.1  0.0  0.0  0.0  0.0 | War:Heroic Leap; Dru:Moonfire
+-11   - (5269,4537) -  6  0  0  89 |   -   -   -   -   - |  0.1  0.0  0.0  0.0  0.0 | Dru:Moonfire
+-10   - (5264,4540) -  6  0  0  89 |   -   -   -   -   - |  0.1  0.0  0.0  0.0  0.3 | War:Mortal Strike; Dru:Moonfire
+ -9   - (5254,4546) -  6  0  0  89 |   -   -   -   -   - |  0.1  0.0  0.0  0.0  0.3 | War:Slam; Dru:Frenzied Regeneration
+ -8   - (5246,4553) -  6  0  0  89 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.1 | War:Slam
+ -7   - (5239,4558) -  6  0  0  89 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.2 | War:Overpower; Sha:Riptide
+ -6   - (5228,4564) -  6  0  0  89 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.1 | 
+ -5  25 (5224,4563) (5211,4584)  6  0  0  89 |  25   4  10  27  60 |  0.0  0.0  0.0  0.0  0.3 | War:Charge; Sha:Surging Totem
+ -4  28 (5221,4557) (5211,4584)  6  0  0  89 |  28   4  21  35  56 |  0.0  0.0  0.0  0.0  0.6 | War:Execute; War:Charge; Sha:Chain Heal; Sha:Healing Stream Totem
+ -3  26 (5216,4558) (5211,4584)  6  0  0  89 |  26  27  31  30  51 |  0.0  0.1  0.0  0.0  0.6 | War:Cleave; Sha:Riptide; Pal:Final Verdict
+ -2  19 (5213,4565) (5211,4584)  6  0  0  88 |  19  36  39  25  46 |  0.0  0.2  0.2  0.0  0.6 | War:Overpower; Rog:Shuriken Storm; Rog:Shuriken Storm; Pal:Crusading Strikes
+ -1  19 (5213,4565) (5211,4584)  6  0  0  88 |  19  38  45  24  39 |  0.1  0.3  0.0  0.1  0.3 | Pal:Blade of Justice; Sha:Unleash Life; War:Mortal Strike; Dru:Growl; Rog:Feint; Dru:Moonfire
+  0  15 (5219,4570) (5211,4584)  6  0  0  88 |  15  36  46  24  37 |  0.1  0.3  0.0  0.0  0.2 | Dru:Ironfur; Pal:Divine Storm; Dru:Barkskin; War:Cleave; Pal:Crusading Strikes; Pal:Crusading Strikes; Sha:Chain Heal
+  1  12 (5214,4572) (5211,4584)  6  0  0  87 |  12  29  38  24  29 |  0.1  0.3  0.0  0.1  0.6 | Dru:Thrash; Dru:Ironfur; Pal:Judgment; War:Shockwave
+  2   5 (5212,4570) (5217,4569)  6  0  0  87 |   5   6  15   9   9 |  0.1  0.3  0.0  0.3  0.2 | Dru:Mangle; Pal:Crusading Strikes; Pal:Judgment; War:Overpower
+  3   1 (5219,4562) (5219,4563)  6  4  3  87 |   1   6   5   4   1 |  0.1  0.1  0.2  0.0  0.2 | Sha:Riptide; Sha:Healing Wave; Rog:Shuriken Storm; Rog:Shuriken Storm; Dru:Moonfire; Dru:Ironfur; Pal:Divine Storm
+  4   6 (5223,4560) (5219,4563)  6  4  3  86 |   6   7   9   3   3 |  0.4  0.3  0.1  0.2  0.4 | War:Overpower; Pal:Crusading Strikes; Pal:Crusading Strikes; Rog:Backstab; Dru:Incarnation: Guardian of Ursoc; Dru:Wild Guardian; Dru:Voracious Heart of Ula'tek; Dru:Thrash
+  5   7 (5225,4561) (5219,4563)  6  5  4  86 |   7   4   6   4   3 |  0.2  0.3  0.2  0.0  1.2 | War:Cleave; Rog:Goremaw's Bite; Dru:Swipe; Pal:Crusading Strikes; Pal:Crusading Strikes; Rog:Shadow Blades; Rog:Shadow Dance; Rog:Voracious Heart of Ula'tek
+  6   2 (5220,4562) (5219,4563)  6  6  6  85 |   2   5   5   4   5 |  0.5  0.4  0.7  0.5  0.0 | Sha:Chain Lightning; Pal:Divine Storm; Dru:Ironfur; War:Sweeping Strikes; Rog:Secret Technique; Dru:Thrash
+  7   5 (5215,4561) (5219,4563)  6  5  6  84 |   5   6   5   4   5 |  0.1  0.4  5.4  0.1  0.8 | War:Execute; Sha:Chain Heal; Sha:Healing Stream Totem; Rog:Secret Technique; Rog:Secret Technique; Pal:Blade of Justice; Pal:Crusading Strikes; Rog:Shiv
+  8   6 (5214,4560) (5219,4563)  6  5  6  81 |   6   7   5   4   5 |  0.4  0.7  1.6  0.2  0.4 | Dru:Mangle; War:Mortal Strike; Pal:Avenging Wrath; Pal:Execution Sentence; Sha:Purify Spirit; Pal:Voracious Heart of Ula'tek; Rog:Coup de Grace
+  9   6 (5214,4560) (5219,4563)  6  5  6  80 |   6   6   3   4   5 |  0.4  0.7  5.1  0.0  1.2 | Pal:Wake of Ashes; Dru:Lunar Beam; Dru:Lunar Beam; Pal:Crusading Strikes; War:Cleave; Sha:Riptide; Rog:Shuriken Storm; Rog:Shuriken Storm
+ 10   6 (5214,4560) (5219,4563)  6  6  6  77 |   6   6   3   5   5 |  0.3  2.2  2.2  0.1  0.5 | Pal:Final Verdict; Dru:Maul; War:Overpower; Dru:Ironfur; Rog:Black Powder; Pal:Crusading Strikes
+ 11   6 (5214,4560) (5219,4563)  6  6  6  75 |   6   6   5   6   5 |  1.1  0.9  1.5  0.0  0.9 | Pal:Divine Storm; Dru:Thrash; War:Slam; Rog:Shuriken Storm; Rog:Shuriken Storm
+ 12   6 (5214,4560) (5219,4563)  6  6  6  73 |   6   6   5   6   5 |  0.5  1.9  2.0  0.1  0.4 | Rog:Kick; Pal:Divine Toll; Pal:Crusading Strikes; Pal:Crusading Strikes; Sha:Chain Heal; Dru:Frenzied Regeneration; War:Cleave; Rog:Black Powder; Dru:Ironfur
+ 13   6 (5214,4560) (5219,4563)  6  6  6  71 |   6   6   4   6   5 |  1.1  1.6  1.3  0.0  0.3 | Pal:Divine Storm; Pal:Rebuke; Dru:Thrash; Rog:Coup de Grace; Pal:Crusading Strikes
+ 14   5 (5214,4561) (5219,4563)  6  6  6  69 |   5   6   4   9   5 |  0.4  1.7  1.5  0.3  0.2 | Dru:Ironfur; War:Mortal Strike; Pal:Hammer of Wrath; Sha:Riptide; Rog:Shadow Dance
+ 15   5 (5215,4567) (5219,4563)  6  6  6  67 |   5   5   6  14   5 |  0.9  1.1  1.4  0.1  0.3 | Dru:Mangle; War:Avatar; Rog:Shuriken Storm; Rog:Shuriken Storm; War:Colossus Smash; Dru:Ironfur; Pal:Divine Storm; Pal:Crusading Strikes; Dru:Ironfur
+ 16   8 (5217,4572) (5218,4564)  6  6  6  65 |   8   7   7  16   8 |  1.4  2.2  3.5  0.1  1.0 | Rog:Black Powder; Dru:Thrash; Pal:Hammer of Wrath; War:Bladestorm; Pal:Crusading Strikes; War:Mortal Strike
+ 17   8 (5216,4575) (5218,4567)  6  6  6  60 |   8   7   6  17   5 |  0.4  2.0  0.9  0.2  1.2 | Rog:Shuriken Storm; Rog:Shuriken Storm; Pal:Divine Storm; Dru:Moonfire; Sha:Healing Wave; Dru:Ironfur; War:Mortal Strike
+ 18   8 (5214,4578) (5215,4570)  6  6  6  58 |   8   3   3  15   2 |  1.0  4.0  3.3  0.0  1.2 | Rog:Black Powder; Pal:Crusading Strikes; Pal:Crusading Strikes; Dru:Thrash; Pal:Divine Storm; War:Mortal Strike; Sha:Riptide
+ 19   5 (5209,4578) (5211,4574)  6  6  6  54 |   5   4   3  14   2 |  0.9  2.1  0.5  0.1  1.2 | Rog:Eviscerate; Pal:Hammer of Wrath; Pal:Crusading Strikes; Pal:Crusading Strikes; Dru:Mangle; Dru:Ironfur; War:Mortal Strike
+ 20   4 (5205,4577) (5207,4574)  6  6  6  53 |   4   7   5   7   3 |  0.8  1.1  0.8  0.0  1.3 | Sha:Chain Heal; Sha:Healing Stream Totem; Rog:Shuriken Storm; Rog:Shuriken Storm; Pal:Divine Storm; Dru:Thrash; Pal:Crusading Strikes; War:Mortal Strike; Pal:Crusading Strikes
+ 21   5 (5199,4575) (5204,4573)  6  6  6  50 |   5   6   2   3   6 |  0.7  1.5  2.9  0.0  1.6 | War:Execute; Pal:Divine Storm; Rog:Coup de Grace; Dru:Mangle; Dru:Ironfur
+ 22   4 (5200,4581) (5204,4579)  6  6  6  47 |   4   5   8   4   1 |  0.1  1.5  1.3  0.0  1.7 | War:Cleave; Sha:Surging Totem; Pal:Final Verdict; Pal:Crusading Strikes; Rog:Eviscerate; Dru:Ironfur; Sha:Unleash Life
+ 23   7 (5200,4585) (5204,4578)  6  6  6  45 |   7   5   2   6   3 |  1.0  1.6  0.3  0.1  1.1 | War:Overpower; Dru:Thrash; Pal:Hammer of Wrath; Rog:Shuriken Storm; Rog:Shuriken Storm; Pal:Crusading Strikes; Pal:Crusading Strikes
+ 24   7 (5200,4584) (5204,4579)  6  6  6  43 |   7   4   4   8   5 |  0.4  1.1  0.2  0.0  1.4 | Pal:Divine Storm; War:Execute; Dru:Mangle; Dru:Ironfur; Rog:Eviscerate; Dru:Ironfur; Sha:Chain Heal; Pal:Hammer of Wrath
+ 25   6 (5200,4584) (5204,4579)  6  6  6  42 |   6   6   7   9   6 |  0.7  2.0  0.4  0.1  1.2 | War:Cleave; Pal:Crusading Strikes; Pal:Crusading Strikes; Dru:Thrash; Rog:Eviscerate; Pal:Divine Storm
+ 26   6 (5199,4582) (5204,4579)  6  6  6  40 |   6   7   7   9   6 |  0.3  1.5  0.0  0.0  1.2 | War:Execute; Pal:Crusading Strikes; Dru:Mangle; Dru:Ironfur; Pal:Final Verdict
+ 27   8 (5195,4580) (5204,4579)  6  6  6  39 |   8   7   7   9   6 |  0.6  0.5  0.2  0.4  0.4 | War:Mortal Strike; Rog:Shuriken Storm; Rog:Shuriken Storm; Sha:Riptide; Sha:Chain Lightning; Dru:Thrash; Pal:Crusading Strikes; Dru:Ironfur
+ 28  12 (5192,4577) (5204,4579)  6  5  6  38 |  12   5   8   9   6 |  0.2  0.8  0.0  0.0  1.2 | War:Cleave; Pal:Divine Storm; Dru:Moonfire
+ 29   8 (5190,4576) (5198,4578)  6  5  6  38 |   8   6   3   9   4 |  0.6  1.0  0.1  0.1  1.0 | War:Overpower; Pal:Hammer of Wrath; Pal:Crusading Strikes; Pal:Crusading Strikes; Dru:Thrash; Sha:Healing Wave; Sha:Flame Shock; Sha:Flame Shock

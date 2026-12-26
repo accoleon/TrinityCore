@@ -82,20 +82,21 @@ namespace BotBurstPlan
 
     void SetLeads(Plan& plan, std::function<bool(Step const&)> const& waits, Config const& config)
     {
-        std::map<uint32, int64> first;
+        std::map<std::pair<Anchor, uint32>, int64> first;
+        auto const gathers = [](Window const& window) { return window.At == Anchor::Stand || window.OpensBoss(); };
         for (Window const& window : plan.Windows)
-            if (window.At == Anchor::Stand)
+            if (gathers(window))
                 for (Step const& step : window.Steps)
                     if ((step.What == Action::Spell || step.What == Action::Trinket) && waits(step))
                     {
                         int64 const atMs = int64(window.AnchorMs) + step.OffsetMs;
-                        auto const [it, added] = first.try_emplace(window.AnchorId, atMs);
+                        auto const [it, added] = first.try_emplace({ window.At, window.AnchorId }, atMs);
                         if (!added)
                             it->second = std::min(it->second, atMs);
                     }
         for (Window& window : plan.Windows)
         {
-            auto const it = window.At == Anchor::Stand ? first.find(window.AnchorId) : first.end();
+            auto const it = gathers(window) ? first.find({ window.At, window.AnchorId }) : first.end();
             window.LeadMs = it != first.end() && it->second > 0 && it->second <= int64(config.MergeMs) ? uint32(it->second) : 0;
         }
     }
@@ -310,6 +311,18 @@ namespace BotBurstPlan
             if (!Reached(state.AnchoredMs + plan.Windows[i].AnchorMs, facts.NowMs))
                 continue;
             state.StartMs = state.AnchoredMs + plan.Windows[i].AnchorMs;
+            if (facts.WaitsForPack && plan.Windows[i].OpensBoss())
+            {
+                if (facts.BossPackAway && !Reached(state.AnchoredMs + config.BossPackMs, facts.NowMs))
+                {
+                    state.PackMs = std::max(facts.NowMs, 1u);
+                    continue;
+                }
+                // It waited: the first steps go out with the pack, the others at their distance to them.
+                if (state.PackMs)
+                    if (uint32 const packMs = facts.NowMs + uint32(std::min(FromPackMs(plan.Windows[i]), 0)); int32(packMs - state.StartMs) > 0)
+                        state.StartMs = packMs;
+            }
             ++state.Openings;
             change(i, Phase::Open, Event::Opened);
         }
@@ -368,6 +381,18 @@ namespace BotBurstPlan
         return pack.Stands && pack.At && double(pack.At) >= least ? PackIs::Gathered : PackIs::Away;
     }
 
+    bool BossPackAway(Pack const& pack, Config const& config)
+    {
+        return pack.Bosses && pack.Fighting > pack.Bosses && Gathers(pack, config) == PackIs::Away;
+    }
+
+    double BossInSec(double projectedSec, double carriedInSec)
+    {
+        if (carriedInSec < 0.0 || projectedSec < 0.0)
+            return std::max(projectedSec, carriedInSec);
+        return std::min(projectedSec, carriedInSec);
+    }
+
     Cooldown BeforeUse(Cooldown cooldown)
     {
         cooldown.Ready = std::min(cooldown.Ready + 1, cooldown.Charges);
@@ -390,7 +415,7 @@ namespace BotBurstPlan
     double StartsInSec(Window const& window, Progress const& progress, double anchorInSec, uint32 nowMs)
     {
         if (progress.At == Phase::Anchored)
-            return std::max(0.0, double(int32((progress.PackMs ? progress.PackMs + FromPackMs(window) : progress.AnchoredMs + window.AnchorMs) - nowMs)) / 1000.0);
+            return std::max(0.0, double(int32((progress.PackMs && window.At == Anchor::Stand ? progress.PackMs + FromPackMs(window) : progress.AnchoredMs + window.AnchorMs) - nowMs)) / 1000.0);
         if (anchorInSec < 0.0 || progress.Again)
             return 0.0;
         return std::max(0.0, anchorInSec + double(window.AnchorMs) / 1000.0);

@@ -17,6 +17,7 @@
 
 #include "BotBurstOrders.h"
 #include "BotAI.h"
+#include "BotCarryOrders.h"
 #include "BotConsumables.h"
 #include "BotDungeonMgr.h"
 #include "BotDungeonMgrInternal.h"
@@ -80,6 +81,8 @@ namespace
     constexpr uint32 HAND_OVER_MS = 2000;
     // The tank on its way to a boss is looked at within this distance of him.
     constexpr float BOSS_WAY_YD = 80.0f;
+    /// How far off the boss a pack is drawn into is looked for.
+    constexpr float CARRY_WAY_YD = 250.0f;
     constexpr Kind BOTH[] = { Kind::Burst, Kind::Guard };
 
     OrderKind KindOf(Kind kind) { return kind == Kind::Guard ? OrderKind::Guard : OrderKind::Burst; }
@@ -236,6 +239,8 @@ namespace
         if (!party.PackStoodMs)
             party.PackStoodMs = party.PackStandMs;
         uint32 most = party.Pack.Most, cameMs = 0;
+        party.CarriedBoss = 0;
+        party.CarriedInSec = -1.0;
         party.Pack = {};
         party.AtPack.clear();
         Player const* const tank = ObjectAccessor::GetPlayer(map, run.Tank);
@@ -250,6 +255,10 @@ namespace
             uint32 const at = party.PackCame.try_emplace(guid, std::max(now, 1u)).first->second;
             if (!cameMs || getMSTimeDiff(at, now) > getMSTimeDiff(cameMs, now))
                 cameMs = at;
+            if (BotDungeonDetail::IsEncounterBoss(creature))
+                ++party.Pack.Bosses;
+            else if (uint32 const into = BotCarryOrders::IntoOf(run, creature))
+                party.CarriedBoss = into;
             if (!tank || !tank->IsAlive())
                 continue;
             if (float const yd = tank->GetExactDist2d(creature); yd > PACK_YD)
@@ -271,6 +280,12 @@ namespace
             most = 0;
             party.PackStoodMs = std::max(now, 1u);
         }
+        if (party.CarriedBoss && (party.Bosses.count(party.CarriedBoss) || run.Walk.GuideKilled.count(party.CarriedBoss)
+            || (party.PackStandMs && getMSTimeDiff(party.PackStandMs, now) >= CONFIG.CarryKeepMs)))
+            party.CarriedBoss = 0;
+        if (party.CarriedBoss && tank && tank->IsAlive())
+            if (Creature const* const boss = tank->FindNearestCreature(party.CarriedBoss, CARRY_WAY_YD))
+                party.CarriedInSec = tank->GetExactDist2d(boss) / std::max(1.0f, tank->GetSpeed(MOVE_RUN));
         party.Pack.Stands = stands;
         party.Pack.StoodMs = party.PackStandMs ? getMSTimeDiff(party.PackStandMs, now) : 0;
         party.Pack.At = uint32(party.AtPack.size());
@@ -307,6 +322,8 @@ namespace
             party.Fighting.clear();
             party.Bosses.clear();
             party.Pack = {};
+            party.CarriedBoss = 0;
+            party.CarriedInSec = -1.0;
             party.PackStandMs = 0;
             party.PackStoodMs = 0;
             party.PackCame.clear();
@@ -385,7 +402,9 @@ namespace
         auto const it = track.AnchorInSec.find(uint32(window));
         double const inSec = it == track.AnchorInSec.end() ? -1.0
             : std::max(0.0, it->second - getMSTimeDiff(party.ProjectedMs, now) / 1000.0);
-        return BotBurstPlan::StartsInSec(track.Plan->Windows[window], track.Progress[window], inSec, now);
+        BotBurstPlan::Window const& of = track.Plan->Windows[window];
+        double const carriedInSec = of.At == BotBurstPlan::Anchor::Boss && of.AnchorId == party.CarriedBoss ? party.CarriedInSec : -1.0;
+        return BotBurstPlan::StartsInSec(of, track.Progress[window], BotBurstPlan::BossInSec(inSec, carriedInSec), now);
     }
 
     /// Whether \a member is a damage dealer.
@@ -1020,6 +1039,7 @@ namespace
         }
         facts.Gathered = BotBurstPlan::Gathers(party.Pack, CONFIG) == BotBurstPlan::PackIs::Gathered;
         facts.Remains = BotBurstPlan::Remains(party.Pack, CONFIG);
+        facts.BossPackAway = BotBurstPlan::BossPackAway(party.Pack, CONFIG);
         for (Kind const kind : BOTH)
             if (party.Of(kind).Plan)
                 PlanTrack(controller, kind, party, map, members, tank, run, facts, now);

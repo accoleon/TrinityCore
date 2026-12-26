@@ -1,0 +1,53 @@
+blood24 Nalorakk 
+ t  tank-boss alive @tank @boss hp% | distance from the boss by member | damage M by member | casts
+members: DeathKnight-Blood, Paladin-Holy, Rogue-Subtlety, Shaman-Elemental, Warrior-Arms
+-20   - (4867,4849) -  5  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Dea:Death Grip
+-19   - (4865,4854) -  5  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | War:Battle Shout; Dea:Death and Decay
+-18   - (4864,4859) -  5  1  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Dea:Blood Boil
+-17   - (4864,4861) -  5  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+-16   - (4863,4879) -  5  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Dea:Death Grip; Dea:Marrowrend
+-15   - (4865,4882) -  5  1  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+-14   - (4863,4890) -  5  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Dea:Mind Freeze; Dea:Blood Boil
+-13   - (4863,4901) -  5  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+-12   - (4860,4914) -  5  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+-11   - (4860,4914) -  5  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+-10   - (4857,4930) -  5  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ -9   - (4856,4934) -  4  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ -8   - (4856,4943) -  5  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ -7   - (4856,4944) -  4  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Rog:Tricks of the Trade
+ -6   - (4856,4944) -  2  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Pal:Blessing of Freedom; Sha:Wind Shear
+ -5  58 (4849,4958) (4846,5016)  2  0  0 100 |  58  59  47  84  57 |  0.0  0.0  0.0  0.0  0.0 | Dea:Death and Decay
+ -4  57 (4849,4959) (4846,5016)  2  0  0 100 |  57  59  47  84  57 |  0.0  0.0  0.0  0.0  0.0 | Dea:Death Grip; War:Sweeping Strikes; Dea:Marrowrend
+ -3  60 (4850,4956) (4846,5016)  2  1  0 100 |  60  59  47  84  57 |  0.0  0.0  0.0  0.0  0.0 | 
+ -2  58 (4851,4958) (4846,5016)  2  1  0 100 |  58  56  29  54  57 |  0.0  0.0  0.0  0.0  0.1 | Pal:Judgment; War:Overpower
+ -1  48 (4848,4968) (4846,5016)  5  1  0 100 |  48  56  29  54  56 |  0.0  0.0  0.0  0.0  0.1 | Dea:Death's Caress; Pal:Shield of the Righteous
+  0  36 (4845,4980) (4846,5016)  5  0  0 100 |  36  56  29  54  55 |  0.0  0.0  0.1  0.0  0.0 | War:Overpower; Dea:Vampiric Blood; Rog:Shadowstrike; Dea:Death and Decay
+  1  37 (4847,4972) (4846,5010)  5  0  0 100 |  37  52  23  48  48 |  0.0  0.0  0.0  0.0  0.0 | Pal:Holy Shock; Rog:Sprint; War:Pummel; Dea:Heart Strike
+  2  37 (4848,4962) (4847,4999)  5  1  0  99 |  37  42   4  38  38 |  0.1  0.0  0.1  0.0  0.0 | Rog:Goremaw's Bite; Pal:Holy Shock; Dea:Death Strike
+  3  33 (4846,4962) (4847,4995)  5  2  0  99 |  33  37   6  34  33 |  0.0  0.1  0.0  0.0  0.0 | Pal:Judgment; Dea:Heart Strike
+  4  25 (4845,4962) (4847,4986)  5  2  0  99 |  25  29   5  27  13 |  0.0  0.0  0.0  0.1  0.1 | Dea:Icebound Fortitude; War:Slam; Sha:Voltaic Blaze; Dea:Lichborne; Dea:Voracious Heart of Ula'tek; Dea:Dancing Rune Weapon; Rog:Backstab
+  5  17 (4843,4962) (4847,4979)  5  2  0  99 |  17  23   5  24   6 |  0.2  0.0  0.1  0.0  0.2 | Dea:Dark Command; Pal:Divine Steed; War:Mortal Strike; Rog:Backstab; Dea:Blood Boil
+  6  17 (4846,4962) (4847,4979)  5  3  0  99 |  17  30   7  24   7 |  0.1  0.0  0.0  0.0  0.1 | Rog:Feint; Pal:Divine Protection; Dea:Death's Advance; Sha:Ghost Wolf; Pal:Blessing of Sacrifice; War:Execute; Dea:Death Strike
+  7   8 (4847,4972) (4847,4979)  5  2  0  99 |   8  33  13  26   7 |  0.2  0.0  0.0  0.0  0.4 | 
+  8   7 (4851,4974) (4847,4979)  5  3  0  99 |   7  34  23  26   7 |  0.2  0.0  0.0  0.0  0.3 | Dea:Vampiric Strike; Dea:Infliction of Sorrow; War:Overpower; Sha:Stormkeeper
+  9   6 (4852,4977) (4847,4979)  5  2  1  99 |   6  34  23  27   6 |  0.2  0.0  0.5  0.2  0.2 | Dea:Vampiric Strike; Dea:Infliction of Sorrow; Sha:Wind Shear; Rog:Shadowstep; Pal:Word of Glory; Rog:Shadow Blades; Rog:Voracious Heart of Ula'tek; War:Cleave; Rog:Shadow Dance; Sha:Ascendance; Sha:Ancestral Swiftness; Rog:Secret Technique
+ 10   5 (4851,4972) (4846,4975)  5  4  3  98 |   5  29   5  23   7 |  0.6  0.0  4.8  1.1  1.0 | Dea:Death Strike; Rog:Secret Technique; Pal:Sacred Weapon; Rog:Secret Technique; War:Colossus Smash; Rog:Shadowstrike; Dea:Vampiric Strike
+ 11   8 (4852,4964) (4848,4971)  5  4  4  93 |   8  16   5  18   5 |  0.5  0.0  0.2  1.0  0.1 | Dea:Infliction of Sorrow; Dea:Infliction of Sorrow; Dea:Infliction of Sorrow; Dea:Infliction of Sorrow; Dea:Infliction of Sorrow; Sha:Lava Burst; War:Avatar; Pal:Word of Glory; Rog:Coup de Grace; Dea:Death and Decay
+ 12   7 (4852,4964) (4848,4970)  5  5  4  92 |   7  13   5  19   7 |  0.5  0.0  3.3  0.7  1.0 | War:Execute; Sha:Earthquake; Pal:Beacon of Light; Dea:Death Strike
+ 13   4 (4845,4968) (4848,4970)  5  4  4  90 |   4  10   6  19   6 |  0.1  0.0  0.6  1.0  1.0 | Rog:Shadowstrike; War:Cleave; Sha:Voltaic Blaze; Pal:Holy Bulwark
+ 14   4 (4845,4970) (4848,4970)  5  4  4  88 |   4   9   6  19   6 |  0.3  0.0  0.8  1.6  0.3 | Rog:Eviscerate; Dea:Defensive Stance; War:Mortal Strike; Sha:Chain Lightning; Sha:Spiritwalker's Grace; Dea:Blood Boil; Rog:Defensive Stance; Pal:Defensive Stance
+ 15   8 (4843,4964) (4848,4970)  5  4  4  87 |   8   8   7  16   6 |  0.7  0.1  0.5  0.2  0.3 | Rog:Shadowstrike; Pal:Judgment; Rog:Feint; War:Defensive Stance; Sha:Defensive Stance; War:Overpower; Dea:Vampiric Strike; Dea:Infliction of Sorrow; Dea:Infliction of Sorrow; Dea:Infliction of Sorrow; Dea:Infliction of Sorrow; Dea:Infliction of Sorrow
+ 16   8 (4843,4964) (4848,4970)  5  4  4  86 |   8   9   7  10   7 |  0.1  0.2  0.6  0.8  0.7 | Pal:Shield of the Righteous; Rog:Eviscerate; Dea:Gorefiend's Grasp; War:Cleave; Sha:Elemental Blast; Sha:Lava Burst
+ 17   8 (4843,4964) (4848,4970)  5  5  5  85 |   8  10   8  10   8 |  0.4  0.5  0.2  1.0  0.8 | Pal:Avenging Wrath; Pal:Light's Potential; Dea:Death Strike; Rog:Eviscerate; Pal:Shield of the Righteous; War:Bladestorm; Dea:Death's Advance
+ 18   8 (4843,4964) (4848,4970)  5  5  5  83 |   8  10   8  10   8 |  0.5  0.6  0.4  0.4  0.8 | Dea:Vampiric Strike; Dea:Infliction of Sorrow; Dea:Infliction of Sorrow; Dea:Infliction of Sorrow; Dea:Infliction of Sorrow; Dea:Infliction of Sorrow; War:Mortal Strike; Rog:Shadowstrike; Pal:Shield of the Righteous; Dea:Mind Freeze; Sha:Elemental Blast; Sha:Chain Lightning
+ 19   8 (4843,4964) (4848,4970)  5  5  5  82 |   8  10   8  10   8 |  0.2  0.2  0.3  0.8  0.7 | Dea:Death Strike; War:Mortal Strike; Rog:Eviscerate; Pal:Holy Light; Dea:Heart Strike
+ 20   8 (4842,4965) (4848,4970)  5  5  5  81 |   8  10   8  10   8 |  0.3  0.0  0.3  0.1  0.8 | War:Mortal Strike; Rog:Eviscerate; Dea:Heart Strike; Pal:Flash of Light
+ 21   8 (4843,4964) (4848,4970)  5  5  5  80 |   8  10   8  11   9 |  0.4  0.2  0.5  2.1  0.7 | Sha:Chain Lightning; Sha:Voltaic Blaze; War:Mortal Strike; Rog:Backstab; Dea:Death Strike
+ 22   8 (4843,4964) (4848,4970)  5  5  5  78 |   8  10   9  11   9 |  0.5  0.1  0.2  1.0  0.8 | War:Mortal Strike; Rog:Shadow Dance; Pal:Word of Glory; Sha:Lava Burst; War:Execute; Rog:Shadowstrike; Dea:Marrowrend
+ 23   8 (4843,4964) (4848,4970)  5  5  5  76 |   8  10   9  11  10 |  0.7  0.0  1.5  0.4  1.6 | War:Execute; Pal:Holy Light; Rog:Shadowstep; Rog:Coup de Grace; Dea:Death Strike
+ 24   7 (4844,4965) (4848,4970)  5  5  5  74 |   7  11   2  11   4 |  0.4  0.0  1.1  0.2  1.2 | War:Heroic Leap; War:Cleave; Pal:Word of Glory; Dea:Heart Strike; Sha:Elemental Blast; Rog:Shadowstrike
+ 25   9 (4843,4964) (4848,4970)  5  5  5  73 |   9  12   4  14   5 |  0.2  0.0  0.4  0.3  1.1 | War:Execute; Dea:Death Strike; Pal:Flash of Light; Rog:Eviscerate; Dea:Vampiric Blood
+ 26   8 (4843,4963) (4848,4970)  5  5  5  71 |   8  10   5  12   5 |  0.0  0.0  0.3  1.0  0.9 | Sha:Chain Lightning; War:Execute; Sha:Wind Shear; Dea:Death and Decay; Rog:Shadowstrike; Pal:Flash of Light; Pal:Soulcoiler Ritual Vessel
+ 27   8 (4843,4963) (4848,4970)  5  5  5  71 |   8   8   5  12   5 |  0.3  0.0  0.4  0.1  0.8 | War:Bladestorm; Dea:Blood Boil; War:Mortal Strike; Rog:Secret Technique; Dea:Death Pact; Sha:Elemental Blast; Sha:Lava Burst
+ 28   8 (4843,4963) (4848,4970)  5  5  5  70 |   8   8   4  12   5 |  0.5  0.0  2.4  0.7  1.0 | Rog:Secret Technique; Rog:Secret Technique; Dea:Death Strike; War:Mortal Strike; Rog:Eviscerate
+ 29   7 (4843,4964) (4848,4970)  5  5  5  68 |   7   5   4  12   5 |  0.2  0.7  0.2  0.2  0.8 | Pal:Shield of the Righteous; War:Mortal Strike; Dea:Vampiric Strike; Dea:Infliction of Sorrow; Dea:Infliction of Sorrow; Dea:Infliction of Sorrow; Rog:Shadowstrike

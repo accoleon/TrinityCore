@@ -74,6 +74,8 @@ namespace BotBurstPlan
         double PackHealth = 0.45;       // with this mean share of their health
         uint32 ComeMs = 10000;          // the damage dealers come to the pack this long from its stand on, before the window opens
         uint32 StepGapMs = 3000;        // a member's next cooldown follows the one before it at a gathered pack by no more than this once it is ready
+        uint32 BossPackMs = 10000;      // the first window of a boss waits this long after his first blow for the creatures carried to him
+        uint32 CarryKeepMs = 25000;     // a pack drawn into a boss stands this long at most before it counts as fought where it stands
         double LateSec = 4.0;           // a cooldown that is back this long after its step is due is back in time: the step is tried longer
     };
 
@@ -96,6 +98,10 @@ namespace BotBurstPlan
         int32 AnchorMs = 0;             // the window starts this long after its anchor (negative: before it)
         std::vector<Step> Steps;        // in the order of their number
         uint32 LeadMs = 0;              // of AnchorMs and the steps' offsets, the time the logged pack took to gather (`SetLeads`)
+
+        /// Whether it is the opening of a boss: it starts with his first blow or a few seconds after it, and the creatures carried to him come with it.
+        static constexpr int32 OPENING_MS = 5000;
+        bool OpensBoss() const { return At == Anchor::Boss && AnchorMs >= 0 && AnchorMs <= OPENING_MS; }
     };
 
     /// The windows of one route in the order of the key.
@@ -107,7 +113,7 @@ namespace BotBurstPlan
         bool HasAction(Action what) const;
     };
 
-    /// Sets `Window::LeadMs` of \a plan's stand windows. The offsets of a log count from its tank's stand, a window that waits for its pack from the
+    /// Sets `Window::LeadMs` of \a plan's stand windows and of the openings of its bosses. The offsets of a log count from its tank's stand, a window that waits for its pack from the
     /// gathered pack, and the logged damage dealers begin with theirs gathered: their first spell or trinket at a pull is that moment. A first press
     /// more than `Config::MergeMs` after the stand waited for its cooldown, not for the pack, and gives none. \a waits: whether a step waits for the pack.
     TC_GAME_API void SetLeads(Plan& plan, std::function<bool(Step const&)> const& waits, Config const& config);
@@ -150,6 +156,7 @@ namespace BotBurstPlan
         bool WaitsForPack = false;      // the windows of a stand open with the pack gathered (the burst plan)
         bool Gathered = false;          // it is (`Gathers`)
         PackIs Remains = PackIs::Away;  // what is left of it for a later window of the same stand (`Remains`)
+        bool BossPackAway = false;      // creatures carried to a boss fight beside him and are not at the tank yet (`BossPackAway`)
         std::map<uint32, uint32> Stands;    // the route pulls that fight at a stand -> since when
         std::map<uint32, uint32> Parts;     // the route pulls that are away or dead while the rest of their gather stands -> since when
         std::map<uint32, uint32> Bosses;    // the bosses that fight the party -> their first blow
@@ -184,6 +191,7 @@ namespace BotBurstPlan
         uint32 StoodMs = 0;             // how long the stand has lasted
         uint32 Soon = 0;                // of those not at the tank yet, the ones that walk up and are there within `Config::PackSoonMs`
         bool Boss = false;              // a boss is at the tank: it is worth the burst by itself, whatever is left of the creatures before it
+        uint32 Bosses = 0;              // the bosses in the fight, at the tank or not
     };
     /// Whether a creature \a yd from the tank that moves at \a speed yards a second is within \a atYd of it before `Config::PackSoonMs` is over.
     TC_GAME_API bool ComesSoon(float yd, float speed, float atYd, Config const& config);
@@ -197,6 +205,12 @@ namespace BotBurstPlan
     /// logged party uses on the pack as it is, so its health does not count: `Gathered` while enough creatures stand at the tank, `Few` once the fight
     /// has no more than its last ones, `Away` while they are on their way.
     TC_GAME_API PackIs Remains(Pack const& pack, Config const& config);
+
+    /// Whether \a pack was carried to a boss that fights and is not at the tank yet.
+    TC_GAME_API bool BossPackAway(Pack const& pack, Config const& config);
+    /// The seconds until the first blow on a boss: \a projectedSec by the fights ahead, which kill the pack that fights now first, or \a carriedInSec, the
+    /// tank's way to him, when that pack is carried to him and is not killed first. Negative: not known, or not carried.
+    TC_GAME_API double BossInSec(double projectedSec, double carriedInSec);
 
     /// `Stood`: the moment of a window that waits for its pack has come, and what does not wait is ordered; `Opened` follows with the pack gathered.
     /// `NotGathered`: the fight ended before that, and the window is ahead again. `Reached` and `Moved`: the anchor of a window opened before it has happened, or its projected time is another; the window starts by it.

@@ -814,6 +814,7 @@ private:
             struct FloorState
             {
                 ObjectGuid Boss;                // empty: no such boss
+                bool Hurts = false;             // its floor hurts outside; else the party keeps to the ground round it
                 bool HasPlace = false;
                 Position Place;
                 bool Takes = false;             // the party takes the boss beside the gathered pack: the puller waits for the members only

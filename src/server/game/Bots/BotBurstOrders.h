@@ -87,6 +87,8 @@ public:
         BotBurstPlan::Pack Pack;                                // the pack at the stand, as the damage dealers' burst waits for it
         std::set<ObjectGuid> AtPack;                            // bot-state: owner PartyState - its creatures at the tank
         uint32 PackChainMs = 0;                                 // the start of the gather Pack.Most is of (0: of none)
+        uint32 CarriedBoss = 0;                                 // the boss the creatures in the fight or in the gather are drawn into (0: none)
+        double CarriedInSec = -1.0;                             // the seconds until his first blow by the way to him (negative: not known)
         uint32 PackStandMs = 0;                                 // since when the tank has stood with it (0: it does not)
         uint32 PackStoodMs = 0;                                 // when the tank first stood with it (0: not yet)
         std::map<ObjectGuid, uint32> PackCame;                  // bot-state: owner PartyState - its creatures -> when each came to the fight

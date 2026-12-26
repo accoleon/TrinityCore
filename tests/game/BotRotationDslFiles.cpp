@@ -259,7 +259,8 @@ TEST_CASE("The Arcane mage calls its images for a pack or its own health, and on
 TEST_CASE("Subtlety casts Secret Technique with Ancient Arts' finisher and fills Shadow Blades with a second Shadow Dance", "[BotRotationDsl]")
 {
     fs::path const root(BOT_ROTATIONS_DIR);
-    std::istringstream rows(RotationText(root, root / "native" / "261_subtlety.dsl", nullptr));
+    std::string const text = RotationText(root, root / "native" / "261_subtlety.dsl", nullptr);
+    std::istringstream rows(text);
     std::string const readied = "(not knows(1268939) or has_aura(1269163))";
     uint32 techniques = 0, dances = 0, bites = 0;
     for (std::string row; std::getline(rows, row);)
@@ -289,6 +290,14 @@ TEST_CASE("Subtlety casts Secret Technique with Ancient Arts' finisher and fills
     CHECK(techniques == 1);
     CHECK(dances == 1);
     CHECK(bites == 2);
+    // A Goremaw's Bite that comes back after Shadow Blades went out follows inside them.
+    CHECK(text.find("or self_aura_remaining(121471) > 4000)") != std::string::npos);
+    // Shadowstep brings the rogue back to a boss before any Shuriken Toss.
+    std::size_t const step = text.find("-> cast 36554 victim");
+    std::size_t const toss = text.find("-> cast 114014 victim");
+    REQUIRE(step != std::string::npos);
+    REQUIRE(toss != std::string::npos);
+    CHECK(step < toss);
 }
 
 TEST_CASE("The Arcane mage keeps its Salvo on the move until it is worth a Barrage", "[BotRotationDsl]")

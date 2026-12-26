@@ -1,0 +1,53 @@
+24460440 Nalorakk 
+ t  tank-boss alive @tank @boss hp% | distance from the boss by member | damage M by member | casts
+members: Mage-Arcane, Monk-Brewmaster, Paladin-Holy, Rogue-Subtlety, Warlock-Demonology
+-20   - (4829,5003) -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+-19   - (4829,5003) -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+-18   - (4829,5003) -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+-17   - (4829,5003) -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Rog:Stealth
+-16   - (4829,5003) -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Mag:Arcane Intellect
+-15   - (4829,5003) -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+-14   - - -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+-13   - - -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+-12   - - -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+-11   - - -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+-10   - - -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ -9   - - -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ -8   - - -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ -7   - - -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ -6   - (4829,5012) -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ -5   7 (4829,5012) (4837,5014)  0  0  0   0 |  13   7  12  12   - |  0.0  0.0  0.0  0.0  0.0 | 
+ -4   7 (4829,5012) (4837,5014)  0  0  0   0 |  13   7  12  12  15 |  0.0  0.0  0.0  0.0  0.0 | 
+ -3   7 (4829,5012) (4837,5014)  0  0  0   0 |  13   7  12  12  15 |  0.0  0.0  0.0  0.0  0.0 | 
+ -2   7 (4829,5012) (4837,5014)  0  0  0   0 |  13   7  12  12  15 |  0.0  0.0  0.0  0.0  0.0 | 
+ -1   7 (4829,5012) (4837,5014)  0  0  0   0 |  13   7  12  12  15 |  0.0  0.0  0.0  0.0  0.0 | Mon:Keg Smash; Mon:Provoke
+  0   7 (4829,5012) (4837,5014)  0  0  0   0 |  13   7  12  12  15 |  0.0  0.1  0.0  0.1  0.0 | Mag:Time Warp; Mon:Breath of Fire; Mag:Light's Potential; Pal:Judgment; Rog:Shadowstrike
+  1   4 (4827,5012) (4830,5013)  0  0  0   0 |   7   4   6   2  11 |  0.0  0.0  0.0  0.1  0.0 | Mon:Invoke Niuzao, the Black Ox; Pal:Holy Shock; War:Shadow Bolt; Mon:Light's Potential
+  2   3 (4827,5013) (4830,5013)  0  0  0   0 |   7   3   6   4  11 |  0.5  0.1  0.0  0.0  0.1 | Rog:Backstab; Mag:Arcane Surge; Mag:Freightrunner's Flask; Mag:Arcane Missiles; War:Hand of Gul'dan; Mon:Blackout Kick; Pal:Holy Shock; War:Demonbolt
+  3   3 (4827,5013) (4830,5013)  0  0  0   0 |  10   3   6   5  13 |  0.8  0.3  0.1  0.0  0.2 | Mon:Tiger Palm; Pal:Judgment; Mag:Arcane Barrage; Mag:Touch of the Magi; Rog:Light's Potential
+  4   3 (4827,5013) (4830,5013)  0  0  0   0 |  11   3   6   5  13 |  0.2  0.1  0.1  0.1  0.0 | Rog:Goremaw's Bite; Pal:Shield of the Righteous; Mag:Arcane Missiles; Mon:Keg Smash; War:Shadow Bolt
+  5   3 (4827,5013) (4830,5013)  0  0  0   0 |  14   3   6   5  13 |  0.3  0.0  0.0  1.6  0.2 | Pal:Soulcoiler Ritual Vessel; Rog:Shadow Blades; Rog:Shadow Dance; Rog:Voracious Heart of Ula'tek; Rog:Secret Technique; Mon:Breath of Fire; War:Hand of Gul'dan; Mag:Arcane Missiles; War:Demonbolt; Rog:Secret Technique
+  6   2 (4828,5012) (4830,5013)  0  0  0   0 |  14   2   6   5  15 |  0.2  0.1  0.0  0.8  0.1 | Rog:Secret Technique; Rog:Shadowstrike; Mon:Blackout Kick
+  7   2 (4829,5011) (4830,5013)  0  0  0   0 |  14   2  13   5  21 |  0.4  0.2  0.0  0.6  0.1 | Mag:Arcane Barrage; Pal:Divine Steed; Rog:Coup de Grace; Mon:Tiger Palm; Mag:Arcane Missiles
+  8   3 (4831,5010) (4830,5013)  0  0  0   0 |  14   3  13   6  21 |  0.4  0.1  0.0  0.8  0.0 | War:Shadow Bolt; Rog:Feint; Mag:Shimmer; Mon:Keg Smash
+  9   5 (4834,5009) (4830,5013)  0  0  0   0 |  13   5  10   2  22 |  0.5  0.0  0.0  0.6  0.1 | War:Shadow Bolt; Mag:Arcane Missiles; Rog:Shadowstep; Mon:Breath of Fire; Rog:Eviscerate
+ 10   8 (4837,5009) (4831,5013)  0  0  0   0 |  13   8  13   3  22 |  0.4  0.1  0.0  0.3  0.1 | Pal:Holy Shock; Mon:Blackout Kick; Rog:Shadowstrike
+ 11   7 (4840,5008) (4834,5011)  0  0  0   0 |  11   7  11   4  20 |  0.0  0.3  0.0  0.4  0.1 | War:Call Dreadstalkers; Mon:Tiger Palm; Rog:Eviscerate; Mag:Prismatic Bolt; Mag:Arcane Barrage
+ 12   7 (4840,5008) (4834,5011)  0  0  0   0 |  11   7  11   3  14 |  1.4  0.1  0.0  0.7  0.1 | Pal:Holy Light; Pal:Flash of Light; War:Grimoire: Imp Lord; Mon:Keg Smash; Rog:Eviscerate; Mag:Arcane Missiles
+ 13   5 (4838,5009) (4834,5011)  0  0  0   0 |  11   5  11   3  11 |  0.3  0.1  0.0  0.2  0.1 | Pal:Flash of Light; Mon:Breath of Fire; Rog:Shadow Dance; Rog:Shadowstrike; War:Defensive Stance; Pal:Judgment
+ 14   7 (4840,5008) (4834,5011)  0  0  0   0 |  14   7   9   8   9 |  0.2  0.1  0.1  0.4  0.1 | Mag:Defensive Stance; Mon:Defensive Stance; Rog:Defensive Stance; Mag:Arcane Missiles; Pal:Defensive Stance; Mon:Blackout Kick; Rog:Coup de Grace; Pal:Holy Shock
+ 15   8 (4840,5008) (4834,5011)  0  0  0   0 |  14   8  10   8   9 |  1.2  0.1  0.0  1.4  0.1 | War:Shadow Bolt; Mon:Tiger Palm; Mag:Arcane Barrage; Rog:Shadowstrike
+ 16   8 (4841,5008) (4834,5011)  0  0  0   0 |  14   8  10   8  10 |  0.6  0.0  0.1  0.5  0.3 | War:Summon Demonic Tyrant; Pal:Judgment; War:Blood Fury; War:Empowering Venom; Mag:Arcane Missiles; Mon:Celestial Infusion; Pal:Avenging Wrath; Rog:Eviscerate
+ 17   8 (4841,5008) (4834,5011)  0  0  0   0 |  14   8  10   8  10 |  0.3  0.1  0.1  0.6  0.2 | War:Hand of Gul'dan; Pal:Shield of the Righteous; Mon:Keg Smash; Mag:Arcane Orb; Rog:Eviscerate; Pal:Sacred Weapon
+ 18   8 (4841,5008) (4834,5011)  0  0  0   0 |  14   8  10   8  10 |  0.1  0.1  0.1  0.2  0.2 | War:Hand of Gul'dan; Mon:Breath of Fire; Mag:Arcane Orb; Pal:Shield of the Righteous; Rog:Shadowstrike
+ 19   8 (4841,5008) (4834,5011)  0  0  0   0 |  14   8  10   8  10 |  0.1  0.1  0.1  0.1  0.7 | War:Infernal Bolt; Mon:Transcendence; Mag:Arcane Barrage; Pal:Shield of the Righteous
+ 20   8 (4841,5008) (4834,5011)  0  0  0   0 |  14   8  10   8  10 |  0.2  0.1  0.1  1.2  0.2 | Rog:Secret Technique; War:Hand of Gul'dan; Mon:Blackout Kick; Rog:Secret Technique; Mag:Arcane Barrage; Rog:Secret Technique; Pal:Holy Bulwark; War:Shadow Bolt; War:Implosion
+ 21   8 (4841,5008) (4834,5011)  0  0  0   0 |  14   8  10   8  10 |  0.3  0.2  0.2  0.3  0.5 | Rog:Eviscerate; Mon:Tiger Palm; Mag:Arcane Barrage; Pal:Shield of the Righteous; War:Demonbolt
+ 22   8 (4841,5008) (4834,5011)  0  0  0   0 |  14   8  10   8  10 |  0.3  0.0  0.0  0.2  0.3 | Rog:Backstab; Mag:Arcane Barrage; Pal:Flash of Light
+ 23   8 (4841,5008) (4834,5011)  0  0  0   0 |  20   8  12  11  13 |  0.2  0.0  0.0  0.2  0.6 | Rog:Eviscerate; Mag:Arcane Barrage; Mon:Transcendence: Transfer; Rog:Shadowstep; Pal:Flash of Light
+ 24   8 (4841,5008) (4834,5011)  0  0  0   0 |  24   8  20   2  21 |  0.1  0.1  0.0  0.2  0.3 | Rog:Eviscerate; Mon:Keg Smash; Pal:Holy Light; War:Hand of Gul'dan
+ 25   7 (4839,5008) (4834,5011)  0  0  0   0 |  24   7  18   4  21 |  0.0  0.1  0.1  0.2  0.3 | Rog:Backstab; Mon:Breath of Fire; Pal:Hammer of Wrath; Mag:Prismatic Bolt; Mag:Arcane Barrage; War:Demonbolt; Pal:Shield of the Righteous
+ 26   7 (4839,5008) (4834,5011)  0  0  0   0 |  23   7  17   4  20 |  0.6  0.1  0.1  0.2  0.7 | Rog:Coup de Grace; Mon:Blackout Kick; Mag:Arcane Missiles; Pal:Holy Shock
+ 27   7 (4839,5008) (4834,5011)  0  0  0   0 |  22   7   7   4  19 |  0.3  0.1  0.2  0.2  0.4 | Mon:Tiger Palm; War:Hand of Gul'dan; Rog:Backstab; Mag:Arcane Missiles; Pal:Hammer of Wrath
+ 28   6 (4839,5008) (4834,5011)  0  0  0   0 |  20   6   7   5  19 |  0.3  0.1  0.1  0.1  0.4 | War:Ruination; Mon:Keg Smash; Rog:Eviscerate; Pal:Shield of the Righteous; War:Shadow Bolt
+ 29   4 (4837,5012) (4834,5011)  0  0  0   0 |  16   4   7   5  19 |  0.0  0.0  0.1  0.1  0.4 | Rog:Backstab; Mon:Breath of Fire; Pal:Shield of the Righteous; War:Hand of Gul'dan

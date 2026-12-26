@@ -1,0 +1,53 @@
+27677950 Winter 
+ t  tank-boss alive @tank @boss hp% | distance from the boss by member | damage M by member | casts
+members: Hunter-Survival, Paladin-Protection, Priest-Shadow, Shaman-Restoration, Warlock-Demonology
+-20   - (5316,4517) -  6  0  0  86 |   -   -   -   -   - |  0.7  0.1  0.0  0.0  0.2 | Pal:Avenger's Shield
+-19   - (5316,4517) -  6  1  0  86 |   -   -   -   -   - |  0.1  0.0  0.0  0.0  0.2 | 
+-18   - (5312,4518) -  6  3  0  86 |   -   -   -   -   - |  0.1  0.1  0.0  0.0  0.4 | Pal:Shield of the Righteous; Pri:Shadowy Apparition
+-17   - (5310,4519) -  6  4  0  86 |   -   -   -   -   - |  0.1  0.0  0.0  0.0  0.1 | Pal:Blessing of Freedom; Hun:Kill Command
+-16   - (5304,4517) -  6  4  0  86 |   -   -   -   -   - |  0.1  0.0  0.0  0.0  0.1 | 
+-15   - (5293,4522) -  6  1  0  85 |   -   -   -   -   - |  0.1  0.0  0.0  0.0  0.0 | Pri:Shadowy Apparition; Pal:Blessed Hammer
+-14   - (5287,4526) -  6  0  0  85 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.1 | War:Hand of Gul'dan; Pal:Blessed Hammer
+-13   - (5278,4531) -  6  0  0  85 |   -   -   -   -   - |  0.5  0.1  0.0  0.0  0.2 | Hun:Wildfire Bomb; Pal:Word of Glory
+-12   - (5276,4532) -  6  0  0  85 |   -   -   -   -   - |  0.2  0.0  0.0  0.0  0.3 | Pal:Blessed Hammer
+-11   - (5278,4530) -  6  4  0  84 |   -   -   -   -   - |  0.1  0.0  0.0  0.0  0.3 | Hun:Kill Command; War:Call Dreadstalkers
+-10   - (5270,4534) -  6  3  0  84 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Sha:Riptide; Sha:Nature's Swiftness
+ -9   - (5261,4541) -  6  1  0  84 |   -   -   -   -   - |  0.5  0.1  0.0  0.0  0.2 | Hun:Wildfire Bomb; Sha:Healing Wave; War:Demonbolt
+ -8   - (5257,4549) -  6  0  0  83 |   -   -   -   -   - |  0.1  0.2  0.0  0.0  0.1 | Pal:Consecration; Pri:Tentacle Slam; Sha:Stormstream Totem; Hun:Kill Command; Sha:Chain Heal; War:Demonbolt
+ -7   - (5252,4549) -  6  0  0  83 |   -   -   -   -   - |  0.0  0.0  0.2  0.0  0.3 | Pal:Blessed Hammer; Pri:Shadowy Apparition
+ -6   - (5247,4551) -  6  0  0  82 |   -   -   -   -   - |  0.1  0.1  0.0  0.0  0.2 | Pal:Judgment
+ -5  31 (5240,4557) (5218,4579)  6  0  0  82 |  31  31  33  29  48 |  0.1  0.2  0.0  0.0  0.0 | Sha:Healing Wave; Sha:Riptide; War:Ruination
+ -4  23 (5234,4562) (5218,4579)  6  0  0  81 |  24  23  33  29  41 |  0.0  0.0  0.1  0.0  1.2 | Pal:Blessed Hammer; Pri:Tentacle Slam
+ -3  16 (5229,4567) (5218,4579)  6  0  0  80 |  22  16  30  27  33 |  0.1  0.1  0.5  0.0  0.2 | Pri:Shadowy Apparition; Pri:Shadowy Apparition; Sha:Flame Shock; Sha:Flame Shock; Pri:Angelic Feather
+ -2  13 (5226,4569) (5218,4579)  6  0  0  80 |  17  13  21  27  33 |  0.0  0.0  0.1  0.0  0.0 | Pal:Consecration; Pri:Shadowy Apparition
+ -1   9 (5224,4571) (5218,4579)  6  0  0  80 |  13   9  13  18  33 |  0.0  0.0  0.1  0.0  0.0 | Pal:Hand of Reckoning; Pal:Judgment; Hun:Hunter's Mark
+  0  10 (5224,4571) (5218,4579)  6  0  0  80 |  11  10  13  18  33 |  0.0  0.1  0.3  0.0  0.0 | War:Create Healthstone; Pri:Vampiric Touch; Pri:Shadow Word: Madness; Pri:Shadowy Apparition; Hun:Kill Command; Pal:Avenger's Shield; Pal:Shield of the Righteous; War:Burning Rush
+  1   6 (5223,4568) (5220,4573)  6  0  0  80 |   2   6   6   7  16 |  0.1  0.1  0.3  0.0  0.0 | Sha:Totemic Projection; Pri:Void Volley; Pal:Judgment; Pal:Shield of the Righteous; Hun:Raptor Strike; Sha:Riptide
+  2   6 (5222,4567) (5220,4573)  6  1  0  80 |   4   6   9   7   9 |  0.0  0.2  0.3  0.0  0.0 | Pri:Shadowy Apparition; War:Implosion; Pal:Consecration
+  3   6 (5222,4567) (5220,4573)  6  5  0  79 |   3   6  10   5   6 |  0.2  0.0  0.2  0.0  0.1 | Hun:Wildfire Bomb; Sha:Surging Totem; War:Grimoire: Imp Lord; Hun:Misdirection; Sha:Healing Stream Totem; Sha:Chain Heal; Pri:Halo
+  4   7 (5221,4566) (5220,4573)  6  4  3  78 |   3   7  10   5  11 |  0.4  1.0  0.2  0.1  0.2 | Pal:Sentinel; Hun:Kill Command; Pal:Divine Toll; War:Demonbolt
+  5   7 (5220,4566) (5220,4573)  6  4  4  77 |   2   7  10   4  13 |  0.4  1.9  0.5  0.0  0.4 | Pal:Shield of the Righteous; Pri:Mind Blast; Pri:Void Volley; Pal:Hammer of Wrath; Hun:Raptor Swipe; Sha:Chain Heal; Pal:Shield of the Righteous
+  6   7 (5220,4566) (5220,4573)  6  6  5  75 |   1   7  10   4  14 |  1.2  0.6  0.1  0.1  0.1 | Sha:Riptide; Hun:Voracious Heart of Ula'tek; Pal:Blessed Hammer; Hun:Takedown; Hun:Takedown; Pal:Shield of the Righteous
+  7   7 (5220,4566) (5220,4573)  6  6  5  74 |   3   7  10   5  14 |  1.9  0.5  0.1  0.1  0.2 | War:Summon Demonic Tyrant; War:Hex Lord's Doom; Pal:Hammer of Wrath; Pri:Voidform; Pri:Vampiric Embrace; Hun:Wildfire Bomb; Pri:Potion of Recklessness
+  8   8 (5219,4565) (5220,4573)  6  6  5  73 |   5   8  10   7  14 |  1.1  0.2  0.5  0.1  0.7 | War:Hand of Gul'dan; Sha:Wind Shear; Pal:Avenger's Shield; Pri:Shadowy Apparition; Pri:Shadowy Apparition; Pal:Rebuke; Pri:Void Volley; Hun:Boomstick
+  9   8 (5219,4565) (5220,4573)  6  6  5  70 |   4   8  10   7  14 |  1.0  1.3  2.0  0.2  1.5 | Pri:Power Infusion; Pri:Hex Lord's Doom; Pri:Power Infusion; Pal:Shield of the Righteous; War:Hand of Gul'dan; War:Call Dreadstalkers; Sha:Purify Spirit; Pal:Hammer of Wrath
+ 10   8 (5219,4565) (5220,4572)  6  6  6  66 |   3   8  10   6  13 |  0.8  0.7  0.6  0.1  1.1 | Pri:Shadow Word: Madness; Pri:Shadowy Apparition; Pal:Shield of the Righteous; War:Demonbolt; Pal:Blessed Hammer; Pri:Silence
+ 11   8 (5219,4565) (5220,4572)  6  6  6  65 |   6   8  10   6  13 |  0.7  0.1  0.7  0.1  0.4 | Pri:Void Volley; Hun:Kill Command; Pal:Blessed Hammer
+ 12   8 (5219,4565) (5220,4572)  6  6  6  63 |  10   8  10   6   7 |  0.2  0.2  0.3  0.1  2.0 | Sha:Healing Stream Totem; Sha:Healing Wave; Sha:Chain Heal; Hun:Moonlight Chakram; War:Hand of Gul'dan; War:Demonbolt
+ 13   7 (5219,4565) (5220,4572)  6  6  6  60 |  10   7  11   8   7 |  0.6  0.3  2.0  0.2  1.2 | Pal:Blessed Hammer; Pri:Mind Blast; Pri:Shadowy Apparition; Pri:Void Volley; Pri:Shadowy Apparition; Sha:Unleash Life; Pal:Divine Steed; Hun:Kill Command
+ 14   0 (5219,4572) (5220,4572)  6  6  6  59 |   7   0  16  12   8 |  0.4  0.6  1.4  0.1  0.7 | Pri:Shadow Word: Madness; Pri:Shadowy Apparition; Pal:Consecration; Sha:Ghost Wolf; Hun:Disengage
+ 15  12 (5219,4585) (5220,4573)  6  0  6  56 |   9  12  18  20   9 |  1.9  0.2  2.8  0.0  1.3 | Pri:Tentacle Slam; Hun:Wildfire Bomb; War:Hand of Gul'dan; Sha:Riptide; Pri:Shadowy Apparition; Pri:Void Volley
+ 16   9 (5215,4589) (5219,4580)  6  0  4  53 |  10   9  17  25   3 |  1.1  0.1  0.7  0.1  1.9 | Pri:Shadowy Apparition; Pri:Shadowy Apparition; War:Infernal Bolt; Hun:Kill Command; Pri:Shadow Word: Madness
+ 17   7 (5212,4593) (5216,4587)  6  1  3  50 |   6   7  16  26   6 |  0.2  0.6  1.5  0.1  2.4 | Pri:Shadowy Apparition; Pri:Shadowy Apparition; Pal:Hammer of Wrath; Pal:Shield of the Righteous; War:Hand of Gul'dan; War:Demonbolt; Pri:Tentacle Slam
+ 18   6 (5212,4594) (5215,4589)  6  1  3  49 |   4   6  16  27   8 |  0.6  0.3  1.7  0.0  1.0 | Hun:Wildfire Bomb; Pal:Hammer of Wrath; Sha:Riptide; Sha:Healing Wave; War:Implosion; Pri:Shadowy Apparition; Pri:Shadowy Apparition; Pri:Void Volley
+ 19   7 (5210,4593) (5215,4589)  6  3  6  46 |   4   7  17  24   7 |  0.2  0.2  1.3  0.0  2.0 | Pri:Shadowy Apparition; Pal:Consecration; Hun:Raptor Strike
+ 20   7 (5210,4593) (5215,4589)  6  6  6  44 |   2   7  17  19   7 |  0.2  0.0  2.3  0.0  1.3 | Pal:Holy Bulwark; Pri:Shadowy Apparition; Sha:Purify Spirit; Hun:Kill Command; Pri:Mind Blast; Pri:Shadowy Apparition; Pri:Mind Flay: Insanity; War:Hand of Gul'dan
+ 21   8 (5209,4593) (5215,4589)  6  6  6  41 |   1   8  17  14   7 |  0.8  0.1  2.0  0.0  1.5 | Pal:Sacred Weapon; War:Shadow Bolt; Pri:Shadowy Apparition; Pri:Mind Flay: Insanity; Hun:Raptor Swipe
+ 22   8 (5207,4596) (5212,4591)  6  6  6  38 |   2   8  14  11  10 |  0.1  0.3  2.5  0.0  1.2 | Pal:Avenger's Shield; Pri:Shadowy Apparition; War:Shadow Bolt; Pri:Shadow Word: Madness; Pri:Shadowy Apparition
+ 23   8 (5206,4597) (5212,4592)  5  5  5  42 |   5   8  13  10  10 |  1.0  0.2  1.1  0.0  1.9 | Sha:Chain Heal; Hun:Wildfire Bomb; Sha:Flame Shock; Sha:Flame Shock; Pal:Blessed Hammer; War:Hand of Gul'dan; War:Demonbolt; Pri:Shadowy Apparition; Pri:Mind Flay: Insanity; Pri:Shadowy Apparition
+ 24   8 (5206,4597) (5212,4592)  5  5  5  38 |   6   8  13  10  10 |  0.8  0.1  2.0  0.0  1.8 | Hun:Kill Command; Pal:Avenger's Shield; Pri:Shadowy Apparition; Pri:Mind Flay: Insanity
+ 25   8 (5206,4597) (5212,4592)  5  5  5  36 |   4   8  13  10  10 |  0.2  0.4  1.9  0.0  0.9 | Pal:Shield of the Righteous; War:Hand of Gul'dan; Hun:Raptor Strike; Sha:Healing Wave; Pal:Judgment
+ 26   7 (5209,4598) (5212,4592)  5  5  5  33 |   3   7  12  10  10 |  0.6  0.2  0.9  0.0  2.4 | Pri:Shadow Word: Madness; Pri:Shadowy Apparition; Pri:Shadowy Apparition; War:Demonbolt; War:Ruination; Hun:Raptor Swipe; Pri:Shadowy Apparition; Pal:Judgment
+ 27  10 (5216,4600) (5212,4592)  5  5  5  30 |   4  10  11   9  10 |  0.1  0.2  1.0  0.0  1.5 | 
+ 28   8 (5217,4601) (5213,4594)  5  5  5  28 |   8   8  12  11  10 |  0.5  0.1  1.2  0.0  1.3 | Pal:Consecration; Hun:Boomstick; Pri:Mind Blast; Pri:Mind Flay; Sha:Totemic Projection
+ 29   8 (5218,4601) (5214,4595)  5  5  5  25 |  11   8  12  11  10 |  1.3  0.3  0.4  0.0  0.6 | War:Hand of Gul'dan; Pal:Blessed Hammer; Pal:Shield of the Righteous; Pri:Tentacle Slam

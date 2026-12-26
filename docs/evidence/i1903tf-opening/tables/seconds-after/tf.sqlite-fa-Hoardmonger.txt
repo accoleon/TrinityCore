@@ -1,0 +1,53 @@
+tf.sqlite-fa Hoardmonger 
+ t  tank-boss alive @tank @boss hp% | distance from the boss by member | damage M by member | casts
+members: DeathKnight-Blood, Paladin-Holy, Rogue-Subtlety, Shaman-Elemental, Warrior-Arms
+-20   - (4218,-5181) -  5  0  0  99 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Dea:Death's Caress
+-19   - (4226,-5186) -  5  0  0  99 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+-18   - (4232,-5192) -  5  0  0  99 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+-17   - (4233,-5199) -  5  0  0  99 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | War:Sweeping Strikes
+-16   - (4231,-5204) -  5  0  0  99 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+-15   - (4232,-5202) -  5  0  0  99 |   -   -   -   -   - |  0.1  0.0  0.0  0.4  0.0 | Dea:Blood Boil; Pal:Holy Light; Sha:Spiritwalker's Grace; Sha:Voltaic Blaze
+-14   - (4233,-5197) -  5  1  0  98 |   -   -   -   -   - |  0.1  0.0  0.0  0.0  0.0 | Dea:Death Strike
+-13   - (4233,-5196) -  5  2  0  98 |   -   -   -   -   - |  0.1  0.0  0.0  0.0  0.0 | Pal:Soulcoiler Ritual Vessel; War:Battle Stance; Rog:Tricks of the Trade; Dea:Heart Strike; War:Charge
+-12   - (4233,-5190) -  5  5  0  97 |   -   -   -   -   - |  0.1  0.0  0.1  0.1  0.1 | Rog:Shuriken Toss; Sha:Chain Lightning; Dea:Blood Boil; Sha:Wind Shear
+-11   - (4236,-5188) -  5  5  0  96 |   -   -   -   -   - |  0.1  0.0  0.0  0.3  0.1 | Dea:Death Strike
+-10   - (4239,-5194) -  5  4  0  95 |   -   -   -   -   - |  0.1  0.1  0.0  0.4  0.0 | Sha:Chain Lightning; Sha:Earthquake; Dea:Heart Strike
+ -9   - (4242,-5198) -  5  4  0  94 |   -   -   -   -   - |  0.1  0.1  0.0  0.1  0.0 | 
+ -8   - (4245,-5204) -  5  3  0  93 |   -   -   -   -   - |  0.1  0.0  0.0  0.1  0.0 | Dea:Death's Caress; Dea:Blood Boil; Sha:Lava Burst
+ -7   - (4249,-5209) -  5  2  0  92 |   -   -   -   -   - |  0.0  0.0  0.0  0.2  0.0 | 
+ -6   - (4252,-5215) -  5  2  0  92 |   -   -   -   -   - |  0.0  0.0  0.0  0.1  0.0 | Dea:Vampiric Blood; Sha:Lava Burst
+ -5  31 (4256,-5221) (4245,-5250)  5  1  0  92 |  31  25  25  32  25 |  0.1  0.0  0.0  0.5  0.0 | War:Spell Reflection; Sha:Chain Lightning; Sha:Voltaic Blaze; Dea:Blood Boil
+ -4  27 (4260,-5228) (4245,-5250)  5  0  0  91 |  27  25  25  30  25 |  0.0  0.0  0.0  0.6  0.0 | Dea:Death and Decay
+ -3  24 (4263,-5234) (4245,-5250)  5  0  0  89 |  24  25  25  30  25 |  0.0  0.0  0.0  0.2  0.7 | Sha:Lava Burst; Dea:Death's Caress
+ -2  22 (4265,-5240) (4245,-5250)  5  0  0  88 |  22  25  25  30  25 |  0.1  0.0  0.0  0.0  0.0 | 
+ -1  15 (4259,-5245) (4245,-5250)  5  3  0  87 |  15  25  25  30  25 |  0.0  0.0  0.0  0.0  0.0 | Sha:Elemental Blast; Rog:Shuriken Toss; Pal:Holy Shock; Rog:Shadowstep
+  0   9 (4253,-5247) (4245,-5250)  5  4  0  87 |   9  23  18  28  23 |  0.2  0.0  0.0  0.8  0.0 | Dea:Death Strike; Rog:Slice and Dice; Sha:Chain Lightning; Pal:Word of Glory
+  1   6 (4253,-5246) (4247,-5249)  5  4  1  84 |   6  23   2  22  14 |  0.1  0.0  0.1  0.8  0.3 | War:Cleave; Dea:Blood Boil; Sha:Ancestral Swiftness; Sha:Ascendance; Dea:Dancing Rune Weapon
+  2   6 (4253,-5246) (4247,-5249)  5  4  2  83 |   6  18   2  22   3 |  0.3  0.1  0.0  1.2  0.1 | Dea:Voracious Heart of Ula'tek; Rog:Shuriken Storm; Sha:Stormkeeper; War:Colossus Smash; War:Avatar; Dea:Lichborne; Sha:Wind Shear; Pal:Judgment; Dea:Vampiric Strike
+  3   6 (4253,-5246) (4247,-5249)  5  4  2  80 |   6   7   2  22   4 |  0.2  0.0  0.1  0.8  0.1 | Sha:Chain Lightning; Pal:Holy Bulwark; Rog:Backstab; War:Bladestorm; Dea:Vampiric Strike
+  4   6 (4253,-5246) (4247,-5249)  5  4  2  77 |   6   6   2  22   4 |  0.5  0.1  0.0  0.9  0.2 | Sha:Voltaic Blaze; Pal:Shield of the Righteous; Rog:Backstab; Dea:Death Strike
+  5   6 (4253,-5246) (4247,-5249)  5  4  2  74 |   6   5   4  22   2 |  0.2  0.1  0.1  0.6  0.4 | Sha:Earthquake; Pal:Holy Shock; Rog:Goremaw's Bite; Pal:Avenging Wrath; Dea:Vampiric Strike
+  6   6 (4253,-5246) (4247,-5249)  5  4  2  73 |   6   5   4  22   4 |  0.4  0.1  0.4  1.8  0.2 | Sha:Chain Lightning; Rog:Shadow Blades; Rog:Voracious Heart of Ula'tek; Rog:Shadow Dance; Pal:Hammer of Wrath; Dea:Vampiric Strike; Rog:Secret Technique; Sha:Earthquake
+  7   6 (4253,-5246) (4247,-5249)  5  4  2  68 |   6   5   4  22   4 |  0.4  0.2  1.9  0.8  0.3 | War:Defensive Stance; Pal:Shield of the Righteous; Dea:Death Strike; War:Execute; Sha:Chain Lightning
+  8   6 (4253,-5246) (4247,-5249)  5  4  2  65 |   6   5   2  22   4 |  0.3  0.0  0.2  1.3  0.3 | Rog:Shuriken Toss; Dea:Vampiric Strike; Dea:Mind Freeze; Pal:Holy Light; War:Execute; Sha:Earthquake
+  9   6 (4253,-5246) (4247,-5249)  5  4  2  58 |   6   5   9  22   4 |  0.2  0.0  1.0  0.8  0.2 | Rog:Shuriken Toss; Dea:Vampiric Strike; Rog:Black Powder; Pal:Word of Glory; War:Cleave; Sha:Earthquake
+ 10   6 (4253,-5246) (4247,-5249)  5  4  2  57 |   6   5  12  22   4 |  0.5  0.0  1.3  0.7  0.2 | Dea:Death Strike; Rog:Black Powder; War:Overpower; Dea:Death and Decay; Pal:Flash of Light
+ 11   6 (4253,-5246) (4247,-5249)  5  5  3  53 |   6   2   3  22   6 |  1.5  0.0  0.8  1.2  0.2 | Sha:Lava Burst; War:Overpower; Dea:Vampiric Strike; Sha:Earthquake
+ 12   6 (4253,-5246) (4247,-5249)  5  5  3  51 |   6   6   5  22   7 |  0.8  0.2  0.6  0.8  0.2 | Pal:Hammer of Wrath; Rog:Shuriken Storm; Dea:Death Strike; War:Cleave; Sha:Voltaic Blaze; Pal:Holy Light
+ 13   6 (4253,-5246) (4247,-5249)  5  5  3  50 |   6   6   7  22   7 |  0.4  0.0  0.4  0.5  0.3 | Rog:Black Powder; Dea:Blood Boil; War:Execute; Rog:Black Powder
+ 14   6 (4253,-5246) (4247,-5249)  5  5  3  49 |   6   6   7  22   7 |  0.6  0.1  0.1  0.2  0.2 | Pal:Flash of Light; Dea:Vampiric Strike; War:Overpower; Dea:Death Strike
+ 15   6 (4253,-5246) (4247,-5249)  4  4  2  58 |   6   6   7  22   7 |  0.1  0.2  0.2  0.8  0.4 | Rog:Backstab; Pal:Shield of the Righteous; Rog:Shadow Dance; Sha:Elemental Blast; War:Mortal Strike; Sha:Wind Shear; Dea:Heart Strike
+ 16   6 (4253,-5246) (4247,-5249)  4  4  2  58 |   6   6   7  20   7 |  0.4  0.2  0.7  0.7  0.0 | Rog:Black Powder; Pal:Flash of Light; War:Cleave; Dea:Heart Strike; Sha:Lava Burst
+ 17   6 (4253,-5246) (4247,-5249)  3  3  2  73 |   6   7   7  13   8 |  0.4  0.0  0.3  0.5  0.0 | Rog:Black Powder; Dea:Stoneform; Dea:Death Strike; Rog:Tricks of the Trade; War:Sweeping Strikes
+ 18   4 (4251,-5242) (4246,-5241)  3  3  2  72 |   4  13  14   9  13 |  0.3  0.0  0.1  0.3  0.0 | Dea:Death Strike; Pal:Holy Light; Sha:Chain Lightning; War:Battle Stance; Pal:Word of Glory; Rog:Shuriken Storm
+ 19   4 (4250,-5238) (4246,-5241)  3  3  3  71 |   4  13  14   9  10 |  0.3  0.0  0.4  0.2  0.4 | War:Heroic Strike; Dea:Marrowrend; Rog:Slice and Dice
+ 20   4 (4250,-5238) (4246,-5241)  3  3  3  70 |   4  10  14   9   7 |  0.2  0.1  0.0  0.7  0.2 | Pal:Sacred Weapon; Sha:Elemental Blast; Dea:Blood Boil; War:Cleave; Rog:Shuriken Storm
+ 21   4 (4250,-5238) (4246,-5241)  3  3  3  70 |   4   6  14   9   7 |  0.5  0.3  0.9  0.7  0.2 | Pal:Shield of the Righteous; Sha:Chain Lightning; Sha:Voltaic Blaze; Dea:Vampiric Strike; Dea:Mind Freeze; War:Mortal Strike; Rog:Black Powder
+ 22   7 (4250,-5238) (4250,-5245)  3  3  3  67 |   7  10  13  13  11 |  0.0  0.2  0.2  0.0  0.0 | Dea:Heart Strike; Pal:Hammer of Wrath
+ 23  17 (4253,-5245) (4260,-5260)  3  3  0  67 |  17  18  25  22  20 |  0.1  0.1  0.1  0.0  0.2 | Pal:Flash of Light; Dea:Heart Strike; Rog:Shuriken Toss; War:Overpower
+ 24  11 (4255,-5250) (4260,-5260)  3  3  0  67 |  11   9  20  20   6 |  0.1  0.1  0.0  0.5  0.1 | Rog:Shiv; Dea:Blood Boil; Sha:Lava Burst; Pal:Shield of the Righteous
+ 25   7 (4256,-5250) (4259,-5257)  3  3  2  66 |   7   2   6  17   4 |  0.0  0.1  0.6  0.1  0.1 | War:Cleave; Rog:Coup de Grace; Dea:Death and Decay; Pal:Shield of the Righteous; Sha:Elemental Blast
+ 26   7 (4255,-5246) (4257,-5252)  3  3  3  65 |   7   7   6  13   6 |  0.4  0.0  0.3  0.2  0.3 | Dea:Death Pact; Dea:Death Strike; War:Overpower; Rog:Shuriken Storm; Pal:Holy Bulwark
+ 27   7 (4253,-5241) (4255,-5248)  3  3  3  64 |   7   7   6   9   7 |  0.3  0.1  0.1  0.2  0.2 | Dea:Vampiric Strike; Sha:Elemental Blast; War:Mortal Strike; Rog:Shuriken Storm; Pal:Shield of the Righteous
+ 28   6 (4253,-5239) (4255,-5245)  3  3  3  64 |   6   7   6   7   7 |  0.4  0.0  0.0  0.5  0.3 | Dea:Death Strike; Sha:Chain Lightning; War:Overpower
+ 29   6 (4253,-5239) (4255,-5245)  3  3  3  63 |   6   7   6   7   7 |  0.1  0.1  0.1  0.6  0.1 | Dea:Heart Strike; Pal:Shield of the Righteous; Rog:Backstab; War:Cleave; Sha:Chain Lightning; Sha:Wind Shear; Sha:Voltaic Blaze; Rog:Shadow Dance

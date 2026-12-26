@@ -5665,6 +5665,13 @@ void SpellMgr::LoadSpellInfoCorrections()
         spellInfo->AttributesEx3 |= SPELL_ATTR3_NO_AVOIDANCE;
     });
 
+    // Blizzard's Wrath: the blizzard round the Sentinel of Winter's arena hurts who stands in it. Thrown back by Spell Reflection it would stay on the
+    // boss, who never leaves it, and take his health for the rest of the fight.
+    ApplySpellFix({ 1236289 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->AttributesEx |= SPELL_ATTR1_NO_REFLECTION;
+    });
+
     DB2HotfixGenerator summonProperties(sSummonPropertiesStore);
     summonProperties.ApplyHotfix(121, [](SummonPropertiesEntry* properties)
     {

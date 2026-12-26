@@ -1,0 +1,53 @@
+22537757 Winter 
+ t  tank-boss alive @tank @boss hp% | distance from the boss by member | damage M by member | casts
+members: DemonHunter-Havoc, Druid-Guardian, Paladin-Holy, Rogue-Subtlety, Shaman-Elemental
+-20   - (5370,4524) -  5  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Dem:Glide; Sha:Ghost Wolf; Pal:Divine Steed
+-19   - (5370,4524) -  5  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Dem:Glide; Rog:Primal Awakening
+-18   - (5370,4524) -  5  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Dem:Primal Awakening; Sha:Primal Awakening
+-17   - (5370,4524) -  5  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Dru:Sheltered
+-16   - (5370,4524) -  5  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Dru:Moonfire; Sha:Primal Awakening
+-15   - (5369,4522) -  5  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Pal:Primal Awakening; Dru:Moonfire
+-14   - (5367,4518) -  5  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Sha:Primal Awakening; Dru:Moonfire
+-13   - (5367,4518) -  5  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Sha:Primal Awakening
+-12   - (5357,4509) -  5  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Sha:Primal Awakening; Dru:Stampeding Roar; Sha:Primal Awakening
+-11   - (5357,4509) -  5  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+-10   - (5357,4509) -  5  1  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ -9   - (5357,4509) -  5  3  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ -8   - (5357,4509) -  5  2  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Sha:Primal Awakening
+ -7   - (5357,4509) -  5  3  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ -6   - (5357,4509) -  5  1  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ -5  23 (5224,4569) (5210,4588)  5  0  0 100 |   -  23  35  22   6 |  0.0  0.0  0.0  0.0  0.0 | Rog:Stealth
+ -4  23 (5224,4569) (5210,4588)  5  0  0 100 |   -  23  35  22   6 |  0.0  0.0  0.0  0.0  0.0 | Pal:Blessing of Freedom
+ -3  23 (5224,4569) (5210,4588)  5  0  0 100 |  26  23  35  25   6 |  0.0  0.0  0.0  0.0  0.0 | 
+ -2  23 (5224,4569) (5210,4588)  5  0  0 100 |  26  23  35  25  29 |  0.0  0.0  0.0  0.0  0.0 | 
+ -1  23 (5224,4569) (5210,4588)  5  0  0 100 |  26  23  26  26  29 |  0.0  0.0  0.0  0.0  0.0 | Dru:Moonfire
+  0  23 (5224,4569) (5210,4588)  5  0  0 100 |  26  23  26  26  29 |  0.0  0.0  0.0  0.0  0.0 | Dru:Growl
+  1  10 (5220,4571) (5216,4580)  5  0  0 100 |  17  10  17  17  21 |  0.0  0.0  0.0  0.1  0.0 | Dru:Moonfire; Pal:Judgment; Rog:Shadowstep; Rog:Backstab; Sha:Stormkeeper
+  2   5 (5222,4569) (5220,4573)  5  0  0 100 |  10   5   9   9  13 |  0.2  0.0  0.0  0.0  0.0 | Dem:Reaver's Glaive; Dru:Mangle; Rog:Eviscerate; Pal:Holy Shock; Dru:Barkskin
+  3   4 (5224,4567) (5221,4570)  5  0  0  99 |   6   4   4  12  10 |  0.1  0.1  0.0  0.0  0.0 | Dru:Ironfur; Dru:Thrash; Rog:Backstab; Dem:Throw Glaive; Dem:Blade Dance
+  4   5 (5224,4567) (5221,4570)  5  0  0  99 |   4   5   5   3   5 |  0.2  0.0  0.0  0.1  0.1 | Dem:Throw Glaive; Sha:Voltaic Blaze; Dem:Throw Glaive; Pal:Holy Shock; Dem:Throw Glaive; Dem:Throw Glaive; Dru:Maul; Dem:Throw Glaive; Rog:Shadow Dance; Dem:Chaos Strike; Rog:Shadowstrike
+  5   5 (5224,4565) (5221,4570)  5  0  0  99 |   8   5   4   8   5 |  0.0  0.1  0.0  0.2  0.3 | Sha:Lightning Bolt; Pal:Shield of the Righteous; Dru:Mangle; Dem:Shattered Souls; Dem:Shattered Souls; Rog:Eviscerate; Dem:Vengeful Retreat
+  6   6 (5224,4565) (5221,4570)  5  0  0  99 |   7   6   4   7   6 |  0.1  0.1  0.1  0.1  0.1 | Dem:Eye Beam; Sha:Lightning Bolt; Pal:Judgment; Dru:Moonfire; Rog:Shadowstrike
+  7   5 (5223,4566) (5221,4570)  5  0  0  99 |  14   5   4   4   6 |  0.1  0.1  0.0  0.2  0.1 | Dem:Felblade; Dem:Felblade; Dru:Ironfur; Pal:Holy Bulwark; Rog:Eviscerate; Dru:Thrash
+  8   5 (5223,4566) (5221,4570)  5  0  0  99 |   6   5   3   4   5 |  0.4  0.0  0.0  0.0  0.3 | Dem:Essence Break; Sha:Lava Burst; Sha:Ancestral Swiftness; Sha:Elemental Blast; Dem:Annihilation; Rog:Shadowstrike
+  9   5 (5223,4566) (5221,4570)  4  1  0  99 |   6   5   3   4   5 |  0.1  0.0  0.0  0.2  0.4 | Pal:Cleanse; Dru:Lunar Beam; Dru:Lunar Beam; Dem:Annihilation; Rog:Eviscerate; Dem:Shattered Souls
+ 10   5 (5223,4566) (5221,4570)  4  1  0  99 |   6   5   3   5   4 |  0.2  0.1  0.0  0.1  0.1 | Dru:Mangle; Pal:Word of Glory; Dem:Throw Glaive; Dem:Throw Glaive; Dem:Death Sweep; Rog:Shadowstrike
+ 11   5 (5223,4566) (5221,4570)  5  2  0  99 |   6   5   3   5   4 |  0.4  0.1  0.1  0.2  0.1 | Dru:Ironfur; Dem:Throw Glaive; Dem:Throw Glaive; Pal:Judgment; Sha:Lightning Bolt; Dem:Throw Glaive; Dem:Throw Glaive; Dem:Death Sweep; Dem:Throw Glaive; Dru:Moonfire; Rog:Eviscerate; Dem:Throw Glaive
+ 12   5 (5223,4566) (5221,4570)  5  2  0  99 |   6   5   3   5   5 |  0.4  0.1  0.0  0.2  0.0 | Dem:Throw Glaive; Dem:Throw Glaive; Dem:Annihilation; Dem:Throw Glaive; Pal:Word of Glory; Rog:Eviscerate
+ 13   5 (5223,4566) (5221,4570)  5  2  0  99 |   6   5   3   5   5 |  0.2  0.0  0.0  0.0  0.7 | Sha:Elemental Blast; Dem:Throw Glaive; Dem:Annihilation; Dem:Shattered Souls; Rog:Backstab
+ 14   5 (5223,4566) (5221,4570)  5  3  0  99 |   5   5   3   5   5 |  0.2  0.4  0.0  0.1  0.2 | Pal:Holy Shock; Dru:Incarnation: Guardian of Ursoc; Dru:Voracious Heart of Ula'tek; Dru:Wild Guardian; Pal:Divine Steed; Dem:Annihilation; Sha:Lava Burst; Dru:Thrash; Dru:Ironfur; Rog:Eviscerate
+ 15   4 (5223,4567) (5221,4570)  5  4  2  99 |   3   4   2   6   5 |  0.0  0.2  0.1  0.1  0.5 | Pal:Judgment; Dem:Fel Rush; Sha:Voltaic Blaze; Rog:Shuriken Storm; Rog:Shuriken Storm; Dru:Moonfire
+ 16   5 (5222,4575) (5221,4570)  5  3  3  98 |  12   5  13  11   5 |  0.2  0.1  0.0  0.3  0.7 | Dem:Immolation Aura; Pal:Word of Glory; Sha:Lava Burst; Rog:Black Powder
+ 17  13 (5222,4585) (5220,4573)  5  0  5  96 |  12  13  11  17   6 |  0.0  0.2  0.0  0.0  0.8 | Dru:Moonfire; Dem:Shattered Souls; Pal:Cleanse; Dem:Chaos Strike; Rog:Shuriken Storm; Rog:Shuriken Storm
+ 18   8 (5218,4588) (5216,4580)  5  0  5  96 |   7   8  10  23   6 |  0.1  0.3  0.0  0.0  0.1 | Dru:Mangle; Dem:Throw Glaive; Dem:Throw Glaive; Dem:Blade Dance
+ 19   3 (5210,4587) (5212,4585)  5  1  4  96 |   9   3  13  30  18 |  0.4  0.3  0.0  0.0  0.2 | Dru:Moonfire; Sha:Lava Burst; Dem:Throw Glaive; Dem:Throw Glaive; Dem:Throw Glaive; Dem:Throw Glaive
+ 20   6 (5203,4589) (5209,4587)  5  1  4  95 |   6   6   8  27  21 |  0.3  0.1  0.1  0.1  0.1 | Pal:Holy Shock; Dem:Chaos Strike; Rog:Shadowstep; Dru:Moonfire; Dem:Disrupt; Sha:Elemental Blast; Rog:Shuriken Storm; Rog:Shuriken Storm
+ 21   7 (5202,4589) (5209,4587)  5  4  5  94 |   5   7   7   3  22 |  0.1  0.7  0.1  0.1  0.3 | Dem:Shattered Souls; Dem:Shattered Souls; Dem:Chaos Strike; Dru:Ironfur; Pal:Shield of the Righteous; Dru:Thrash; Dru:Ironfur
+ 22   6 (5203,4589) (5209,4587)  5  5  5  94 |   4   6   4   2  19 |  0.1  0.6  0.0  0.0  0.0 | Dem:Chaos Strike; Pal:Sacred Weapon; Dru:Mangle; Sha:Wind Shear
+ 23   6 (5203,4589) (5209,4587)  5  5  5  93 |   6   6   4   3  18 |  0.1  0.2  0.2  0.2  0.5 | Dem:Chaos Strike; Rog:Goremaw's Bite; Pal:Shield of the Righteous; Dru:Maul; Sha:Voltaic Blaze
+ 24   6 (5203,4589) (5209,4587)  5  5  5  92 |   5   6   4   3  10 |  0.5  0.5  0.1  1.7  0.6 | Rog:Shadow Blades; Rog:Shadow Dance; Rog:Voracious Heart of Ula'tek; Rog:Secret Technique; Dem:Reaver's Glaive; Dru:Ironfur; Dru:Thrash; Pal:Judgment; Rog:Secret Technique
+ 25   7 (5202,4589) (5209,4587)  5  5  5  89 |   4   7   4   3   4 |  0.2  0.3  0.0  2.5  0.1 | Dru:Ironfur; Rog:Shuriken Storm; Rog:Shuriken Storm; Dem:Chaos Strike; Rog:Secret Technique; Dru:Mangle
+ 26   7 (5202,4589) (5209,4587)  5  5  5  85 |   3   7   4   4   3 |  0.8  0.2  0.2  2.4  0.5 | Pal:Holy Shock; Sha:Chain Lightning; Rog:Black Powder; Dem:Throw Glaive; Dem:Blade Dance; Dem:Throw Glaive; Dru:Moonfire
+ 27   7 (5202,4586) (5209,4587)  5  5  5  83 |   3   7   5   5   3 |  1.0  0.1  0.2  0.9  0.8 | Dem:Throw Glaive; Dem:Throw Glaive; Dem:Throw Glaive; Pal:Shield of the Righteous; Dem:Throw Glaive; Rog:Black Powder; Dem:Vengeful Retreat; Dem:Throw Glaive; Sha:Lava Burst; Sha:Lava Burst; Dem:Shattered Souls; Dem:Throw Glaive; Dru:Ironfur
+ 28  10 (5202,4580) (5209,4587)  5  5  5  80 |   6  10   5   6   3 |  0.3  0.9  0.2  0.6  0.4 | Dru:Thrash; Rog:Shuriken Storm; Rog:Shuriken Storm; Dru:Ironfur; Pal:Judgment; Dem:The Hunt; Dem:Voracious Heart of Ula'tek; Dem:The Hunt; Dem:Eye Beam
+ 29   7 (5200,4578) (5205,4584)  5  5  5  77 |   6   7   4   2   8 |  1.1  0.3  0.2  1.9  1.6 | Sha:Ascendance; Dru:Mangle; Rog:Black Powder; Pal:Shield of the Righteous; Dem:Shattered Souls

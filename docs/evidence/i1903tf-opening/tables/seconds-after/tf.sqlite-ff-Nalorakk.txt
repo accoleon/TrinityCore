@@ -1,0 +1,53 @@
+tf.sqlite-ff Nalorakk 
+ t  tank-boss alive @tank @boss hp% | distance from the boss by member | damage M by member | casts
+members: DeathKnight-Blood, Paladin-Holy, Rogue-Subtlety, Shaman-Elemental, Warrior-Arms
+-20   - (4936,-4862) -  5  0  0  99 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Dea:Death's Caress
+-19   - (4942,-4860) -  5  0  0  99 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+-18   - (4947,-4859) -  5  0  0  99 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+-17   - (4953,-4857) -  5  0  0  99 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+-16   - (4959,-4855) -  5  0  0  99 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+-15   - (4966,-4853) -  5  0  0  99 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Sha:Spiritwalker's Grace
+-14   - (4973,-4851) -  5  0  0  99 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Rog:Tricks of the Trade; War:Sweeping Strikes; Dea:Blood Boil; Rog:Shuriken Toss
+-13   - (4980,-4850) -  5  0  0  99 |   -   -   -   -   - |  0.1  0.1  0.0  0.0  0.1 | War:Overpower; Rog:Eviscerate; Dea:Blood Boil; Pal:Shield of the Righteous
+-12   - (4985,-4848) -  5  1  0  99 |   -   -   -   -   - |  0.1  0.0  0.0  0.0  0.2 | War:Cleave; Rog:Eviscerate; Pal:Holy Bulwark; Dea:Death Strike
+-11   - (4985,-4848) -  5  2  0  98 |   -   -   -   -   - |  0.1  0.0  0.1  0.2  0.2 | Sha:Voltaic Blaze; Rog:Backstab; War:Mortal Strike; Dea:Death Strike
+-10   - (4985,-4848) -  5  2  0  98 |   -   -   -   -   - |  0.1  0.1  0.0  0.1  0.2 | Pal:Shield of the Righteous; Rog:Backstab; War:Execute; Dea:Vampiric Strike
+ -9   - (4985,-4848) -  5  2  0  97 |   -   -   -   -   - |  0.0  0.2  0.1  0.2  0.2 | Pal:Judgment; Rog:Backstab; Sha:Lava Burst; War:Overpower
+ -8   - (4985,-4848) -  5  2  0  96 |   -   -   -   -   - |  0.1  0.1  0.0  0.1  0.3 | Dea:Heart Strike; Rog:Backstab; Pal:Shield of the Righteous; War:Heroic Strike
+ -7   - (4985,-4848) -  5  2  0  96 |   -   -   -   -   - |  0.1  0.1  0.0  0.7  0.1 | Dea:Death Strike; Sha:Elemental Blast; Sha:Wind Shear; Pal:Shield of the Righteous; War:Cleave
+ -6   - (4985,-4848) -  5  2  0  94 |   -   -   -   -   - |  0.1  0.0  0.1  0.2  0.0 | Dea:Heart Strike; Rog:Shuriken Storm; War:Battle Stance; Rog:Shadow Dance; Sha:Lava Burst; Pal:Flash of Light
+ -5  25 (4985,-4848) (5010,-4846)  5  2  0  94 |  25  32  47  24  33 |  0.1  0.0  1.5  0.4  0.3 | War:Mortal Strike; Dea:Blood Boil; Rog:Secret Technique; Sha:Chain Lightning
+ -4  25 (4985,-4848) (5010,-4846)  5  2  0  91 |  25  32  46  24  33 |  0.1  0.0  0.4  0.1  0.6 | Pal:Holy Shock; Dea:Heart Strike; War:Execute; Rog:Black Powder
+ -3  23 (4987,-4847) (5010,-4846)  5  2  0  90 |  23  32  30  25  31 |  0.2  0.1  0.5  0.5  0.4 | Sha:Chain Lightning; Sha:Voltaic Blaze; Dea:Death Strike; War:Cleave; Pal:Judgment; Rog:Shuriken Storm
+ -2  23 (4987,-4849) (5010,-4846)  5  3  0  88 |  23  30  30  24  31 |  0.2  0.1  0.6  0.5  0.5 | Dea:Vampiric Strike; Sha:Lava Burst; War:Overpower; Rog:Black Powder; Pal:Shield of the Righteous; Rog:Kick
+ -1  28 (4982,-4850) (5010,-4846)  5  4  0  86 |  28  27  28  24  26 |  0.0  0.0  0.4  0.0  0.3 | Pal:Soulcoiler Ritual Vessel; War:Overpower; Dea:Anti-Magic Shell; Dea:Death and Decay; Rog:Shuriken Storm
+  0  25 (4985,-4846) (5010,-4846)  5  4  0  85 |  25  25  25  24  25 |  0.1  0.0  0.1  0.2  0.0 | Rog:Shiv; Sha:Elemental Blast; Dea:Blood Boil
+  1  11 (4991,-4841) (5002,-4845)  5  3  0  84 |  11  17  17  16  14 |  0.3  0.0  0.6  0.1  0.4 | Pal:Flash of Light; War:Cleave; Rog:Black Powder; Dea:Heart Strike; Sha:Lava Burst
+  2   9 (4998,-4836) (5001,-4845)  5  0  0  83 |   9  11   9  15   4 |  0.1  0.1  0.4  0.1  0.2 | Pal:Judgment; War:Mortal Strike; Rog:Coup de Grace
+  3  11 (5001,-4834) (5001,-4845)  5  0  0  83 |  11   9   8  15   4 |  0.0  0.0  0.0  0.0  0.0 | 
+  4  11 (5001,-4834) (5001,-4845)  5  0  0  83 |  11   9   8  15   4 |  0.0  0.0  0.0  0.0  0.0 | 
+  5  11 (5001,-4834) (5001,-4845)  5  0  0  83 |  11   9   8  15   4 |  0.0  0.0  0.0  0.0  0.0 | 
+  6  11 (5001,-4834) (5001,-4845)  5  0  0  83 |  11   9   8  15   4 |  0.0  0.0  0.0  0.0  0.0 | 
+  7  11 (5001,-4834) (5001,-4845)  5  0  0  83 |  11   9   8  15   4 |  0.0  0.0  0.0  0.0  0.0 | 
+  8   - (5001,-4834) -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+  9   - - -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ 10   - - -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ 11   - - -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ 12   - - -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ 13   - - -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ 14   - - -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ 15   - - -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ 16   - - -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ 17   - - -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ 18   - - -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ 19   - - -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ 20   - - -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ 21   - - -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ 22   - - -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ 23   - - -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ 24   - - -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ 25   - - -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ 26   - - -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ 27   - - -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ 28   - - -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ 29   - - -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 

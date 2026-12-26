@@ -126,7 +126,8 @@ namespace
     {
         // Charge 100 has no charge effect of its own: `spell_warr_charge` casts Charge Effect 198337
         // (`Spell::EffectCharge`) from its dummy effect, so the spell is named here.
-        if (info->Id == 100)
+        // Shadowstep 36554 triggers its teleport (36563).
+        if (info->Id == 100 || info->Id == 36554)
             return true;
 
         for (SpellEffectInfo const& effect : info->GetEffects())

@@ -1,0 +1,53 @@
+27681167 Winter 
+ t  tank-boss alive @tank @boss hp% | distance from the boss by member | damage M by member | casts
+members: Druid-Guardian, Paladin-Holy, Rogue-Subtlety, Shaman-Elemental, Warrior-Arms
+-20   - (5226,4578) -  5  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Pal:Flash of Light
+-19   - (5226,4578) -  5  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Rog:Tricks of the Trade; Dru:Frenzied Regeneration
+-18   - (5225,4572) -  6  0  0  90 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Pal:Word of Glory
+-17   - (5225,4572) -  6  0  0  90 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Dru:Moonfire
+-16   - (5222,4560) -  6  1  0  90 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Dru:Moonfire
+-15   - (5219,4555) -  6  1  0  90 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Sha:Chain Lightning; Pal:Holy Light; Dru:Moonfire
+-14   - (5219,4558) -  6  1  0  90 |   -   -   -   -   - |  0.0  0.1  0.0  0.0  0.0 | Pal:Judgment; Dru:Moonfire
+-13   - (5219,4557) -  6  1  0  90 |   -   -   -   -   - |  0.4  0.0  0.0  0.1  0.0 | Rog:Backstab; Pal:Word of Glory; Dru:Thrash
+-12   - (5218,4553) -  6  1  0  90 |   -   -   -   -   - |  0.1  0.0  0.0  0.0  0.0 | War:Berserker Rage; Dru:Barkskin; Rog:Backstab
+-11   - (5219,4556) -  6  2  0  90 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.1 | Dru:Mangle; War:Cleave
+-10   - (5219,4556) -  6  2  0  90 |   -   -   -   -   - |  0.1  0.0  0.0  0.0  0.2 | Rog:Backstab; War:Overpower
+ -9   - (5219,4556) -  6  4  0  90 |   -   -   -   -   - |  0.1  0.0  0.0  0.3  0.3 | Dru:Moonfire; Sha:Chain Lightning; Pal:Blessing of Freedom; War:Overpower
+ -8   - (5219,4556) -  6  5  0  89 |   -   -   -   -   - |  0.0  0.0  0.1  0.0  1.1 | Rog:Shuriken Storm; Rog:Shuriken Storm; Dru:Ironfur; War:Cleave
+ -7   - (5218,4557) -  6  5  0  89 |   -   -   -   -   - |  0.0  0.0  0.0  0.5  0.6 | Dru:Frenzied Regeneration; Sha:Chain Lightning; Dru:Incarnation: Guardian of Ursoc; Dru:Voracious Heart of Ula'tek; War:Overpower
+ -6   - (5217,4558) -  6  5  0  88 |   -   -   -   -   - |  0.3  0.0  0.0  0.3  0.4 | Sha:Chain Lightning; Dru:Thrash; Pal:Holy Light; War:Ethereal Augmentation; Pal:Flash of Light
+ -5  22 (5215,4558) (5211,4580)  6  6  0  87 |  22  25  26  24  25 |  0.0  0.0  0.1  0.5  0.2 | War:Mortal Strike; Rog:Backstab; Pal:Flash of Light; Sha:Chain Lightning
+ -4  22 (5214,4558) (5211,4580)  6  6  0  87 |  22  25  26  24  26 |  0.0  0.0  0.0  0.1  0.8 | Dru:Ironfur; War:Cleave
+ -3  21 (5214,4558) (5211,4580)  6  6  0  86 |  21  25  24  24  24 |  0.2  0.0  0.1  0.5  0.9 | Pal:Word of Glory; War:Overpower; Sha:Chain Lightning; Dru:Skull Bash; Dru:Skull Bash; Rog:Backstab; Dru:Mangle; Dru:Ironfur
+ -2  21 (5213,4559) (5211,4580)  6  6  0  86 |  21  25  24  24  23 |  0.0  0.0  0.0  0.5  0.2 | Pal:Sacred Weapon; War:Execute; Sha:Chain Lightning; Dru:Growl
+ -1  20 (5213,4560) (5211,4580)  6  6  0  85 |  20  25  24  24  23 |  0.1  0.0  0.0  0.4  0.8 | Pal:Shield of the Righteous; War:Cleave; Sha:Chain Lightning; Dru:Moonfire
+  0  20 (5213,4560) (5211,4580)  6  6  0  85 |  20  25  24  24  24 |  0.0  0.0  0.1  0.1  0.2 | Rog:Shadowstep; Dru:Ironfur; Pal:Word of Glory; Rog:Goremaw's Bite; War:Mortal Strike
+  1  12 (5214,4559) (5212,4571)  6  6  0  84 |  12  17  10  16  15 |  0.4  0.0  0.0  1.0  0.3 | Rog:Sprint; Sha:Chain Lightning; Sha:Voltaic Blaze; Dru:Thrash; War:Colossus Smash
+  2   6 (5215,4557) (5214,4562)  6  6  6  84 |   6   8  14   8   5 |  0.1  0.0  0.0  0.0  0.5 | War:Bladestorm
+  3   7 (5214,4555) (5214,4562)  6  6  6  82 |   7   7   4   8   6 |  0.2  0.1  0.5  0.7  0.7 | Dru:Lunar Beam; Dru:Lunar Beam; War:Mortal Strike; Sha:Stormkeeper; Sha:Ancestral Swiftness; Pal:Flash of Light; Pal:Holy Light; Sha:Elemental Blast; Rog:Shadow Blades; Rog:Shadow Dance; Rog:Secret Technique; Rog:Voracious Heart of Ula'tek
+  4   6 (5210,4558) (5214,4562)  6  6  6  79 |   6   7   5   8   6 |  0.8  0.3  6.2  0.7  0.8 | Dru:Thrash; Rog:Secret Technique; War:Mortal Strike; Rog:Secret Technique; Pal:Judgment; Rog:Shuriken Storm; Rog:Shuriken Storm; Dru:Ironfur; Sha:Chain Lightning
+  5   8 (5207,4558) (5213,4562)  6  6  6  77 |   8   7   7   7   6 |  0.4  0.4  1.7  1.0  0.9 | War:Mortal Strike; Dru:Mangle; Pal:Avenging Wrath; Dru:Ironfur; Sha:Chain Lightning; Rog:Coup de Grace; Pal:Shield of the Righteous
+  6   6 (5208,4559) (5213,4562)  6  6  6  74 |   6   8   5   7   7 |  0.9  0.3  5.0  1.2  0.9 | War:Mortal Strike; Dru:Thrash; Rog:Black Powder
+  7   8 (5207,4558) (5213,4562)  6  6  6  71 |   8   7   5   7   6 |  0.5  0.1  0.5  0.5  1.9 | Pal:Holy Bulwark; War:Mortal Strike; Sha:Spiritwalker's Grace; War:Cleave; Dru:Mangle; Dru:Ironfur; Rog:Shuriken Storm; Rog:Shuriken Storm; Sha:Elemental Blast
+  8   7 (5207,4558) (5213,4562)  6  6  6  69 |   7   7   5   7   5 |  1.4  0.0  1.5  2.7  0.5 | War:Shadowmeld; Sha:Ascendance; Pal:Cleanse; Rog:Cloak of Shadows; War:Execute; Dru:Thrash; Rog:Black Powder
+  9   7 (5207,4558) (5213,4562)  6  6  6  66 |   7   7   5   8   5 |  0.6  0.1  1.8  2.3  1.6 | Sha:Lava Burst; War:Execute; Pal:Cleanse; Dru:Ironfur; Rog:Black Powder
+ 10   7 (5207,4558) (5213,4562)  6  6  6  64 |   7   7   5   8   6 |  1.4  0.3  0.5  0.8  1.5 | War:Cleave; Pal:Holy Light; Dru:Thrash; Rog:Shuriken Storm; Rog:Shuriken Storm; Dru:Ironfur; Sha:Elemental Blast; Sha:Voltaic Blaze
+ 11   7 (5206,4558) (5213,4562)  6  6  6  62 |   7   6   5   9   6 |  0.6  0.4  1.6  1.7  0.3 | War:Sweeping Strikes; Rog:Black Powder; Dru:Mangle; Pal:Shield of the Righteous; Dru:Ironfur; War:Overpower
+ 12   7 (5206,4558) (5213,4562)  6  6  6  60 |   7   6   5   9   6 |  0.6  0.3  1.5  0.7  0.8 | Rog:Shadow Dance; Rog:Shuriken Storm; Rog:Shuriken Storm; Sha:Lava Burst; Sha:Elemental Blast
+ 13   9 (5205,4557) (5213,4562)  6  6  6  57 |   9   6   6   8   6 |  1.1  0.6  2.2  2.2  0.6 | Dru:Thrash; Pal:Shield of the Righteous; War:Cleave; Sha:Wind Shear; Dru:Ironfur; Rog:Black Powder
+ 14  15 (5198,4560) (5213,4562)  6  6  5  55 |  15   3   3   8   6 |  0.4  0.3  2.0  0.2  0.5 | Dru:Moonfire; War:Overpower; Pal:Hammer of Wrath; Dru:Ironfur; Rog:Shuriken Storm; Rog:Shuriken Storm; Sha:Elemental Blast
+ 15  20 (5193,4566) (5213,4562)  6  4  0  53 |  20   5  11  18  11 |  0.2  0.1  2.0  1.0  0.0 | Pal:Shield of the Righteous; Dru:Moonfire; Dru:Ironfur; Rog:Black Powder
+ 16  20 (5189,4569) (5209,4563)  6  6  0  52 |  20   7   9  19   7 |  0.6  0.4  2.0  0.5  0.4 | Sha:Lava Burst; War:Mortal Strike; Dru:Thrash; Pal:Holy Shock; Rog:Black Powder
+ 17  14 (5189,4569) (5202,4566)  6  6  2  50 |  14   5   5  13   2 |  0.3  0.2  0.9  0.8  0.5 | Sha:Elemental Blast; Dru:Moonfire; Dru:Ironfur; Pal:Shield of the Righteous; War:Cleave; Rog:Shuriken Storm; Rog:Shuriken Storm
+ 18  13 (5183,4574) (5195,4569)  6  6  5  49 |  13   3   2   6   4 |  0.1  0.6  1.0  1.6  0.7 | Sha:Chain Lightning; Sha:Voltaic Blaze; Pal:Hammer of Wrath; Rog:Coup de Grace; War:Overpower
+ 19  10 (5180,4576) (5189,4571)  6  6  6  47 |  10   6   1  10   3 |  0.2  0.3  3.1  1.4  0.4 | Sha:Lava Burst; Dru:Frenzied Regeneration; Pal:Shield of the Righteous
+ 20   7 (5177,4576) (5184,4575)  6  6  6  44 |   7   6   1  11   5 |  0.1  0.4  0.6  0.7  0.9 | Rog:Shuriken Storm; Rog:Shuriken Storm; War:Execute; Pal:Holy Shock
+ 21   4 (5184,4578) (5184,4575)  6  6  6  42 |   4   4   1  11   4 |  0.6  0.1  1.4  0.6  0.6 | Rog:Black Powder; War:Cleave; Dru:Thrash; Sha:Elemental Blast; Dru:Skull Bash; Dru:Skull Bash
+ 22   5 (5186,4580) (5184,4575)  6  6  6  41 |   5   4   1   7   4 |  0.1  0.2  0.7  0.5  0.6 | Rog:Black Powder; Pal:Hammer of Wrath; War:Mortal Strike; Sha:Lava Burst
+ 23   5 (5184,4580) (5184,4575)  6  6  6  40 |   5   4   1   7   4 |  0.3  0.8  0.2  0.5  0.2 | Rog:Shuriken Storm; Rog:Shuriken Storm; Pal:Shield of the Righteous; Dru:Mangle; Dru:Ironfur; War:Heroic Strike; Sha:Lava Burst; Sha:Chain Lightning
+ 24   6 (5183,4580) (5184,4575)  6  6  6  39 |   6   3   2   7   3 |  0.5  0.3  0.2  0.6  0.5 | Rog:Eviscerate; Pal:Shield of the Righteous; Dru:Thrash; War:Cleave; Dru:Ironfur
+ 25   6 (5183,4580) (5184,4575)  6  6  6  39 |   6   3   2   7   3 |  0.1  0.2  0.3  0.6  0.5 | Rog:Eviscerate; Dru:Frenzied Regeneration; Pal:Holy Shock; Sha:Elemental Blast; War:Overpower
+ 26   6 (5186,4580) (5184,4575)  6  6  6  38 |   6   7   4   7   3 |  0.6  0.1  0.1  0.5  0.7 | Dru:Barkskin; Rog:Shuriken Storm; Rog:Shuriken Storm; Dru:Thrash; Sha:Chain Lightning; War:Execute
+ 27   6 (5190,4577) (5184,4575)  6  6  6  37 |   6   7   5   7   3 |  0.3  0.0  0.2  0.3  0.8 | Rog:Eviscerate; War:Avatar; Dru:Mangle; Dru:Ironfur; War:Mortal Strike
+ 28   7 (5191,4577) (5184,4575)  6  6  6  36 |   7   7   6   7   3 |  0.7  0.2  0.1  1.9  0.1 | Pal:Holy Light; Pal:Judgment; Rog:Eviscerate; Sha:Elemental Blast; Sha:Voltaic Blaze; Dru:Thrash; Dru:Ironfur
+ 29   8 (5192,4580) (5185,4575)  5  5  5  38 |   8   5   5   7   3 |  0.6  0.2  0.1  0.2  1.1 | Rog:Shuriken Storm; Rog:Shuriken Storm; War:Cleave; Pal:Shield of the Righteous

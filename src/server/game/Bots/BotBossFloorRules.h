@@ -99,15 +99,22 @@ namespace BotBossFloorRules
     constexpr unsigned AGAIN_MS = 10000;
 
     enum class Answer { Begins, Waits, Refused };
+    /// A boss without a floor of its own is fought on the ground this far round it, and the party goes there with the puller that brings it a pack.
+    constexpr float ROUND_YD = 30.0f;
+    /// So long after the first blow no member leaves that ground for a creature that lags behind.
+    constexpr int ROUND_MS = 15000;
+    /// Whether the members keep to the ground round a boss without a floor: on the way to it, and as its fight opens (\a sinceMs after its beginning,
+    /// below 0: not known).
+    constexpr bool OpensRound(bool fights, int sinceMs) { return !fights || (sinceMs >= 0 && sinceMs < ROUND_MS); }
+
     /// Whether the puller begins the boss now. \a hurts: its floor hurts outside; \a place: the members have a place on it; \a late: the
-    /// members that would not be on it in time; \a waitedMs: since the party goes to it.
+    /// members that would not be on it in time; \a waitedMs: since the party goes to it. The ground round a boss that has no floor is waited for
+    /// as long, and the boss is begun after that.
     constexpr Answer AnswerOf(bool hurts, bool place, unsigned late, unsigned waitedMs)
     {
-        if (!hurts)
-            return Answer::Begins;
         if (!place)
-            return Answer::Refused;
-        return !late ? Answer::Begins : waitedMs < WAIT_MS ? Answer::Waits : Answer::Refused;
+            return hurts ? Answer::Refused : Answer::Begins;
+        return !late ? Answer::Begins : waitedMs < WAIT_MS ? Answer::Waits : hurts ? Answer::Refused : Answer::Begins;
     }
 }
 

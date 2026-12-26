@@ -18,6 +18,7 @@
 #ifndef TRINITYCORE_BOT_CARRY_RULES_H
 #define TRINITYCORE_BOT_CARRY_RULES_H
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <vector>
@@ -75,6 +76,26 @@ namespace BotCarryRules
     constexpr bool GoesOnToBoss(bool pullable, unsigned loose, bool healersTake, bool draws)
     {
         return pullable && !loose && healersTake && draws;
+    }
+
+    /// One creature of the pack a puller carries to a boss.
+    struct Follower
+    {
+        float Yd = 0.0f;                // from the puller
+        float YdPerSec = 0.0f;          // it runs so fast now
+    };
+    constexpr unsigned FOLLOW_WAIT_MS = 12000;  // the puller waits this long at most at its stand for the pack to follow
+    constexpr float FOLLOW_SEC = 3.0f;          // the pack is at the boss this long after the puller's first blow
+    /// Whether \a pack follows a puller that sets out now for a boss \a bossYd away at \a ydPerSec: \a share of it is with him at most FOLLOW_SEC after the
+    /// puller, so that the first cooldowns at the boss strike the pack too.
+    inline bool PackFollows(std::vector<Follower> const& pack, float bossYd, float ydPerSec, float share)
+    {
+        if (ydPerSec <= 0.0f)
+            return true;
+        float const bySec = bossYd / ydPerSec + FOLLOW_SEC;
+        std::size_t const come = std::count_if(pack.begin(), pack.end(), [&](Follower const& one)
+            { return one.YdPerSec > 0.0f && (one.Yd + bossYd) / one.YdPerSec <= bySec; });
+        return float(come) >= share * float(pack.size());
     }
 
     /// Whether the puller sets out for a boss that cannot be pulled yet: its script makes it attackable in \a attackableInMs (0: not

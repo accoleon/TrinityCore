@@ -1,0 +1,53 @@
+24953478 Hoardmonger 
+ t  tank-boss alive @tank @boss hp% | distance from the boss by member | damage M by member | casts
+members: Druid-Guardian, Paladin-Holy, Rogue-Subtlety, Shaman-Enhancement, Warrior-Arms
+-20   - (5143,4288) -  3  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Dru:Growl
+-19   - (5123,4285) -  4  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Dru:Moonfire
+-18   - (5119,4283) -  4  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Dru:Stampeding Roar
+-17   - (5129,4285) -  4  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+-16   - (5129,4285) -  4  0  0 100 |   -   -   -   -   - |  0.1  0.0  0.0  0.0  0.0 | Dru:Moonfire
+-15   - (5161,4280) -  4  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Dru:Ironfur; Pal:Placing Offering
+-14   - (5172,4275) -  4  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Dru:Moonfire
+-13   - (5183,4265) -  4  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Dru:Moonfire; War:Placing Offering
+-12   - (5193,4256) -  4  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Dru:Moonfire; Rog:Stealth
+-11   - (5207,4253) -  4  0  0  99 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Dru:Moonfire
+-10   - (5207,4253) -  4  0  0  99 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | War:Sweeping Strikes
+ -9   - (5207,4253) -  4  0  0  99 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ -8   - (5225,4254) -  4  0  0  99 |   -   -   -   -   - |  0.1  0.0  0.0  0.0  0.0 | Dru:Moonfire
+ -7   - (5225,4254) -  4  0  0  99 |   -   -   -   -   - |  0.1  0.0  0.0  0.0  0.0 | Dru:Moonfire
+ -6   - (5221,4255) -  4  0  0  99 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Dru:Moonfire
+ -5  31 (5226,4261) (5251,4243)  4  0  0  98 |  31  38  22  32  41 |  0.0  0.0  0.0  0.0  0.2 | War:Overpower; Dru:Moonfire
+ -4  24 (5235,4261) (5251,4243)  4  0  0  97 |  24  38  22  32  41 |  0.1  0.0  0.0  0.2  0.2 | Sha:Voltaic Blaze; Pal:Judgment; Dru:Moonfire
+ -3  16 (5243,4256) (5251,4243)  4  0  0  96 |  16  38  18  32  41 |  0.0  0.0  0.0  0.0  0.0 | Dru:Ironfur; Dru:Moonfire
+ -2   8 (5249,4250) (5251,4243)  4  0  0  96 |   8  29  18  25  27 |  0.0  0.0  0.0  0.1  0.2 | Pal:Holy Bulwark; War:Overpower
+ -1   5 (5253,4247) (5251,4243)  4  0  0  94 |   5  25  25  20  24 |  0.0  0.0  0.1  0.0  0.3 | Rog:Shadowstrike; War:Cleave
+  0   5 (5254,4247) (5251,4243)  4  0  0  93 |   5  25  25  20  24 |  0.1  0.0  0.0  0.1  0.0 | Dru:Mangle; Dru:Ironfur; Dru:Growl; War:Charge
+  1   7 (5255,4249) (5251,4243)  4  0  0  92 |   7   5  16   9   6 |  0.1  0.1  0.0  0.1  0.1 | Dru:Lunar Beam; Dru:Lunar Beam; Pal:Shield of the Righteous; War:Execute; War:Charge; Dru:Barkskin; Sha:Crash Lightning
+  2   6 (5257,4249) (5252,4244)  4  1  1  91 |   6   6  17   7   7 |  0.2  0.0  0.0  0.3  0.5 | War:Avatar; Dru:Thrash; War:Colossus Smash; Sha:Stormstrike
+  3   6 (5257,4249) (5252,4244)  4  3  3  88 |   6   5   2   2   7 |  0.1  0.0  0.1  0.2  0.4 | Dru:Moonfire; War:Execute; Sha:Blood Fury; Sha:Voracious Heart of Ula'tek; Pal:Sacred Weapon
+  4   5 (5256,4248) (5252,4244)  4  4  4  85 |   5   5   2   1   4 |  0.2  0.0  0.2  0.7  0.8 | Rog:Goremaw's Bite; Sha:Ascendance; Dru:Mangle; Dru:Ironfur; War:Cleave; Rog:Shadow Blades; Rog:Shadow Dance; Rog:Voracious Heart of Ula'tek
+  5   6 (5257,4249) (5252,4244)  4  4  4  80 |   6   5   2   3   5 |  0.2  0.0  5.0  1.8  0.7 | Rog:Secret Technique; Sha:Doom Winds; Dru:Moonfire; Sha:Tempest; Sha:Windstrike; Rog:Secret Technique; Rog:Secret Technique; War:Bladestorm
+  6   6 (5257,4249) (5252,4244)  4  4  4  62 |   6   5   3   4   5 |  0.1  0.1  0.3  1.1  0.8 | Rog:Shadowstrike; Pal:Divine Protection; War:Mortal Strike; Sha:Doom Winds; Pal:Avenging Wrath; Dru:Frenzied Regeneration; Sha:Chain Lightning; Sha:Windstrike
+  7   6 (5257,4248) (5252,4244)  4  4  4  55 |   6   5   4   5   4 |  0.6  0.1  1.2  1.9  0.5 | Pal:Hammer of Wrath; Rog:Eviscerate; War:Mortal Strike; Sha:Doom Winds; Dru:Ironfur; Dru:Thrash; Sha:Windstrike; Sha:Tempest
+  8   6 (5256,4249) (5252,4244)  4  4  4  45 |   6   5   4   5   4 |  1.0  0.3  0.3  0.7  0.5 | War:Die by the Sword; Pal:Shield of the Righteous; Rog:Eviscerate; War:Mortal Strike; Sha:Doom Winds; Dru:Ironfur; Rog:Feint; Dru:Mangle; Dru:Ironfur
+  9   6 (5256,4249) (5252,4244)  2  2  2  77 |   6   6   4   5   4 |  0.8  0.4  0.5  1.0  0.5 | Sha:Chain Lightning; Sha:Windstrike; Rog:Shadowstrike; War:Mortal Strike; Pal:Shield of the Righteous; Sha:Doom Winds; Dru:Ironfur; Dru:Moonfire
+ 10   6 (5256,4250) (5253,4245)  2  2  2  75 |   6   4   4   4   3 |  0.2  0.0  1.5  0.4  1.9 | Rog:Coup de Grace; War:Mortal Strike; Sha:Voltaic Blaze; Sha:Doom Winds; War:Cleave; Pal:Flash of Light; Dru:Mangle; Dru:Ironfur
+ 11   6 (5257,4249) (5253,4245)  2  2  2  70 |   6   4   4   4   3 |  0.1  0.0  0.9  0.8  0.5 | Sha:Doom Winds; Rog:Eviscerate; War:Execute; Pal:Flash of Light; Sha:Chain Lightning; Sha:Crash Lightning; Dru:Soothe
+ 12   6 (5257,4250) (5253,4245)  2  2  2  67 |   6   4   5   4   3 |  0.3  0.2  0.6  1.7  0.7 | Sha:Doom Winds; Rog:Shadowstrike; War:Mortal Strike; Dru:Thrash; Sha:Tempest; Sha:Windstrike; Pal:Hammer of Wrath; Dru:Ironfur
+ 13   6 (5255,4253) (5253,4246)  2  2  2  63 |   6   5   6   5   3 |  0.1  0.4  1.0  1.0  0.4 | Rog:Shadow Dance; Rog:Eviscerate; Sha:Doom Winds; War:Cleave; Pal:Shield of the Righteous; Dru:Moonfire; Sha:Chain Lightning; Sha:Windstrike
+ 14   7 (5255,4253) (5260,4257)  2  2  1  60 |   7  13  18  12  14 |  0.1  0.0  0.0  0.5  0.1 | Sha:Doom Winds; Dru:Frenzied Regeneration; Rog:Shadowstep; Sha:Chain Lightning; Sha:Windstrike
+ 15   8 (5257,4256) (5262,4262)  2  2  1  59 |   8   7   0   9  13 |  0.1  0.1  0.3  0.3  0.3 | Rog:Shadowstrike; Pal:Shield of the Righteous; Dru:Moonfire; Dru:Ironfur; War:Execute
+ 16   4 (5258,4263) (5262,4262)  2  2  2  57 |   4   5   4   5   7 |  0.1  0.1  0.8  0.6  0.5 | Rog:Eviscerate; Sha:Windstrike; Sha:Chain Lightning; Pal:Word of Glory; Dru:Mangle; War:Cleave
+ 17   5 (5258,4264) (5262,4262)  2  2  2  55 |   5   6   4   6   7 |  0.1  0.0  0.5  0.5  0.7 | Rog:Eviscerate; Sha:Chain Lightning; Sha:Windstrike; Dru:Thrash; Pal:Holy Shock; Pal:Reclamation; Dru:Ironfur; War:Mortal Strike
+ 18   6 (5258,4264) (5257,4258)  2  2  2  52 |   6   1   4   4   5 |  0.1  0.1  0.5  0.9  0.1 | Rog:Shadowstrike; Sha:Tempest; Sha:Crash Lightning; Dru:Moonfire; Pal:Shield of the Righteous; War:Charge
+ 19  20 (5254,4262) (5241,4246)  2  2  0  51 |  20  23  20  22  16 |  0.1  0.1  0.3  0.1  0.2 | Dru:Wild Charge; Rog:Sprint; Sha:Feral Lunge; War:Heroic Strike; Dru:Moonfire; Dru:Ironfur; War:Charge; Rog:Eviscerate; Sha:Feral Lunge
+ 20   8 (5246,4253) (5241,4246)  2  1  0  51 |   8  13   6   2   2 |  0.1  0.0  0.3  0.1  0.3 | Sha:Crash Lightning; Pal:Holy Light; Dru:Thrash; War:Overpower; Rog:Eviscerate
+ 21   4 (5239,4250) (5241,4246)  2  1  1  50 |   4   4   7   3   4 |  0.1  0.0  0.1  0.3  0.0 | Sha:Voltaic Blaze; Pal:Flash of Light; Dru:Mangle; War:Sweeping Strikes; Rog:Backstab
+ 22   4 (5237,4246) (5241,4246)  2  2  2  50 |   4   5   7   5   5 |  0.2  0.3  0.3  0.8  0.3 | Dru:Ironfur; Sha:Chain Lightning; Pal:Hammer of Wrath; War:Mortal Strike; Dru:Moonfire
+ 23   6 (5235,4245) (5241,4246)  2  2  2  48 |   6   5   7   6   5 |  0.1  0.3  0.1  0.3  0.2 | Rog:Backstab; Dru:Ironfur; Pal:Shield of the Righteous; War:Cleave; Sha:Crash Lightning; Dru:Moonfire
+ 24   7 (5234,4249) (5241,4247)  2  2  2  46 |   7   4   7   6   5 |  0.1  0.0  0.0  0.4  0.5 | Rog:Backstab; War:Overpower; Pal:Shield of the Righteous; Dru:Mangle; Sha:Stormstrike
+ 25   5 (5234,4250) (5239,4251)  2  2  2  45 |   5   9  10  10   4 |  0.2  0.1  0.0  0.3  0.2 | Dru:Ironfur; War:Slam; Dru:Thrash
+ 26   4 (5236,4257) (5239,4255)  2  1  2  44 |   4  13   9  11   7 |  0.2  0.0  0.1  0.3  0.3 | Dru:Ironfur; Pal:Holy Bulwark; Rog:Backstab; Sha:Chain Lightning; War:Mortal Strike; Dru:Moonfire
+ 27   4 (5235,4258) (5239,4255)  2  2  2  42 |   4  11   6   7   6 |  0.0  0.1  0.2  0.4  0.1 | Dru:Incarnation: Guardian of Ursoc; Pal:Shield of the Righteous; Dru:Wild Guardian; Rog:Shadow Dance; Rog:Secret Technique; Sha:Stormstrike; War:Cleave
+ 28   4 (5235,4258) (5239,4255)  2  2  2  39 |   4  11   5   6   6 |  0.1  0.2  1.6  0.1  0.8 | Dru:Maul; Rog:Secret Technique; Rog:Secret Technique; Pal:Judgment; Rog:Shiv
+ 29   6 (5234,4258) (5239,4255)  2  2  2  37 |   6   8   5   6   5 |  0.3  0.0  0.2  0.1  0.4 | War:Overpower; Sha:Crash Lightning; Dru:Thrash; Rog:Coup de Grace; Pal:Word of Glory

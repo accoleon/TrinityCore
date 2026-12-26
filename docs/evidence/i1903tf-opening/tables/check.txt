@@ -1,0 +1,18 @@
+The Hoardmonger      fa first 10 s 0.47 | window at 0.1 s pack gathered at tank 4 of 6 | fight 218.699 kill | lost 149 M rows 149 M | dead []
+The Hoardmonger      fb first 10 s 0.64 | window at 0.0 s pack gathered at tank 5 of 6 | fight 209.875 kill | lost 149 M rows 149 M | dead []
+The Hoardmonger      fc first 10 s 0.50 | window at 0.5 s pack gathered at tank 4 of 6 | fight 214.158 kill | lost 149 M rows 149 M | dead []
+The Hoardmonger      fd first 10 s 0.51 | window at 4.5 s pack gathered at tank 4 of 4 | fight 205.573 kill | lost 149 M rows 149 M | dead []
+The Hoardmonger      fe first 10 s 0.57 | window at -0.1 s pack gathered at tank 4 of 6 | fight 208.586 kill | lost 149 M rows 149 M | dead [(653, 'Paladin-Holy'), (748, 'Warrior-Arms'), (656, 'Shaman-Elemental'), (750, 'Rogue-Subtlety')]
+Sentinel of Winter   ff first 10 s 0.13 | window at 9.7 s pack away at tank 1 of 6 | fight 200.923 kill | lost 134 M rows 134 M | dead []
+Sentinel of Winter   fg first 10 s 0.19 | window at 10.3 s pack away at tank 1 of 6 | fight 207.377 kill | lost 134 M rows 134 M | dead []
+Sentinel of Winter   fh first 10 s 0.18 | window at 10.5 s pack away at tank 1 of 6 | fight 200.678 kill | lost 134 M rows 134 M | dead []
+Sentinel of Winter   fi first 10 s 0.20 | window at 10.2 s pack away at tank 0 of 6 | fight 204.974 kill | lost 134 M rows 134 M | dead []
+Sentinel of Winter   fj first 10 s 0.10 | window at 10.1 s pack away at tank 1 of 6 | fight 215.45 kill | lost 134 M rows 134 M | dead []
+Nalorakk             fk first 10 s 0.27 | window at 1.8 s pack away at tank 0 of 6 | fight 211.531 kill | lost 136 M rows 136 M | dead []
+Nalorakk             fl first 10 s 0.27 | window at 2.2 s pack away at tank 0 of 6 | fight 204.966 kill | lost 136 M rows 136 M | dead []
+Nalorakk             fm first 10 s 0.17 | window at 2.2 s pack away at tank 0 of 1 | fight 205.626 kill | lost 136 M rows 136 M | dead []
+Nalorakk             fn first 10 s 0.20 | window at 1.7 s pack away at tank 0 of 6 | fight 221.886 kill | lost 136 M rows 136 M | dead []
+burst with the pack at the boss 5 of 14
+The Hoardmonger first 10 s 0.47 0.64 0.50 0.51 0.57 median fight 209.875 log 206
+Sentinel of Winter first 10 s 0.13 0.19 0.18 0.20 0.10 median fight 204.974 log 185
+Nalorakk first 10 s 0.27 0.27 0.17 0.20 median fight 208.57850000000002 log 181

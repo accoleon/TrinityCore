@@ -84,8 +84,9 @@ when knows(426591) and ready(426591) and victim and in_combat and affordable(426
 # Goremaw's Bite 426591 in Shadow Dance, while Ancient Arts has no finisher ready and Secret Technique comes within its 14 s. It is kept for
 # Shadow Blades that are less than its 45 s cooldown away: the logged rogue casts one just before 17 of 18 Shadow Blades.
 # In the last seconds before that it goes out whatever else is ready: the logged rogues cast one 45 to 48 s after each Shadow Blades.
+# One that comes back after Shadow Blades went out follows at once: their hits and its repeat add to the same finishers.
 # While Shadow Blades wait for a stand or a boss farther away than that cooldown (`burst_waits` of the Blades alone) it goes out as well.
-when knows(426591) and ready(426591) and victim and in_combat and affordable(426591) and (not burst_waits(426591) or has_aura(121471)) and (((has_aura(185313) or not knows(185313)) and not has_aura(1269163) and (not knows(280719) or cd_remaining(280719) < 10000)) or (knows(121471) and cd_remaining(121471) <= 47000)) and (not knows(121471) or cd_remaining(121471) > 40000 or burst_waits(121471)) -> cast 426591 victim
+when knows(426591) and ready(426591) and victim and in_combat and affordable(426591) and (not burst_waits(426591) or has_aura(121471)) and (((has_aura(185313) or not knows(185313)) and not has_aura(1269163) and (not knows(280719) or cd_remaining(280719) < 10000)) or (knows(121471) and cd_remaining(121471) <= 47000) or self_aura_remaining(121471) > 4000) and (not knows(121471) or cd_remaining(121471) > 40000 or burst_waits(121471)) -> cast 426591 victim
 # Shadow Blades with a Shadow Dance to follow, once the pack stacks (`pack_stacked(8, 60)`), and held for a far larger stand seconds
 # away (`burst_waits`): the reference casts 18 in 30 minutes, each with its Voracious Heart of Ula'tek, a Shadow Dance and
 # Secret Technique.
@@ -129,5 +130,8 @@ when knows(1856) and ready(1856) and knows(185438) and victim and boss_fight and
 when knows(185438) and ready(185438) and victim and in_combat and affordable(185438) and (has_aura(185313) or has_aura(1784) or has_aura(11327)) and (target_enemies_within(10) <= 3 or not knows(197835)) -> cast 185438 victim
 when knows(197835) and ready(197835) and victim and in_combat and affordable(197835) and target_enemies_within(10) >= 3 and enemies_within(10) * 2 >= target_enemies_within(10) and (power(3) > 60 or has_aura(185313)) -> cast 197835 victim
 when knows(1752) and ready(1752) and victim and in_combat and affordable(1752) and target_distance <= 8 and not has_aura(185313) and (power(3) > 60 or not knows(185313)) -> cast 1752 victim
+# Shadowstep 36554 back to a boss, or to the next target of its fight, before any Shuriken Toss: it costs no global cooldown, and the logged
+# rogues strike 0.2 s after it.
+when knows(36554) and ready(36554) and victim and encounter_in_progress and target_distance > 8 and target_distance <= 25 -> cast 36554 victim
 # Shuriken Toss 114014 only out of melee; on the way to a pack only with the energy full, which the area attacks there are worth more of.
 when knows(114014) and ready(114014) and victim and in_combat and target_distance > 8 and (target_enemies_within(10) <= 1 or power(3) >= max_power(3) - 10) -> cast 114014 victim

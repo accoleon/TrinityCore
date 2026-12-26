@@ -1,0 +1,53 @@
+23351536 Nalorakk 
+ t  tank-boss alive @tank @boss hp% | distance from the boss by member | damage M by member | casts
+members: Druid-Guardian, Mage-Arcane, Rogue-Subtlety, Shaman-Restoration, Warrior-Arms
+-20   - - -  5  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+-19   - - -  5  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Rog:Shadow Dance
+-18   - - -  1  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+-17   - - -  1  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+-16   - - -  1  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+-15   - - -  1  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+-14   - - -  1  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+-13   - - -  3  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+-12   - - -  3  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+-11   - (4862,4960) -  3  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+-10   - (4862,4960) -  3  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ -9   - (4862,4960) -  3  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ -8   - (4862,4960) -  3  0  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ -7   - (4862,4960) -  5  2  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Dru:Frenzied Regeneration
+ -6   - (4862,4960) -  5  2  0 100 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ -5  58 (4862,4960) (4846,5016)  5  3  0 100 |  58   -  64  62   - |  0.0  0.0  0.0  0.0  0.0 | 
+ -4  58 (4862,4960) (4846,5016)  5  4  0 100 |  58   -  64  62   - |  0.0  0.0  0.0  0.0  0.0 | 
+ -3  58 (4862,4960) (4846,5016)  5  4  0 100 |  58  50  64  62   - |  0.0  0.0  0.0  0.0  0.0 | Dru:Thrash; Dru:Barkskin
+ -2  55 (4863,4963) (4846,5016)  5  4  0 100 |  55  50  64  62  44 |  0.0  0.0  0.0  0.0  0.0 | Dru:Moonfire
+ -1  47 (4860,4971) (4846,5016)  5  0  0 100 |  47  50  64  62  44 |  0.0  0.0  0.0  0.0  0.0 | Dru:Moonfire
+  0  43 (4854,4974) (4846,5016)  5  2  0 100 |  43  50  64  61  44 |  0.0  0.0  0.0  0.0  0.0 | Sha:Riptide
+  1  28 (4844,4976) (4844,5004)  5  2  0 100 |  28  38  41  43  32 |  0.0  0.0  0.0  0.0  0.0 | Dru:Frenzied Regeneration; Sha:Riptide; Mag:Mirror Image
+  2  26 (4844,4972) (4844,4998)  5  2  0 100 |  26  32  33  32  26 |  0.0  0.0  0.0  0.0  0.0 | Dru:Moonfire; Sha:Surging Totem
+  3  23 (4849,4970) (4844,4993)  5  3  0 100 |  23  21  26  27  21 |  0.1  0.0  0.0  0.0  0.0 | Dru:Thrash; War:Charge; War:Charge
+  4  13 (4845,4969) (4845,4982)  5  2  2  99 |  13  14   8  14   6 |  0.0  0.0  0.2  0.1  0.1 | Rog:Shuriken Storm; Rog:Shuriken Storm; Dru:Moonfire; War:Cleave
+  5   7 (4845,4970) (4845,4978)  4  2  3  98 |   7  12   5  11   6 |  0.1  0.7  0.1  0.0  0.0 | Sha:Healing Wave; Mag:Prismatic Bolt; Mag:Time Warp; Rog:Shuriken Storm; Rog:Shuriken Storm; Dru:Mangle; Mag:Arcane Missiles; Dru:Ironfur; War:Sweeping Strikes
+  6   7 (4845,4970) (4845,4978)  4  3  4  98 |   7  12   7  11   7 |  0.0  0.3  0.0  0.1  0.0 | Sha:Riptide; Dru:Moonfire; Dru:Ironfur
+  7   7 (4845,4970) (4845,4978)  5  3  4  98 |   7  12  13  16   5 |  0.1  0.1  0.0  0.1  0.1 | Rog:Sprint; War:Mortal Strike; Dru:Moonfire; Rog:Feint
+  8   7 (4845,4970) (4845,4978)  5  3  4  98 |   7  21  25  19   5 |  0.2  0.7  0.0  0.0  0.3 | Dru:Moonfire; Sha:Nature's Swiftness; War:Colossus Smash; Sha:Chain Heal; Sha:Stormstream Totem; Mag:Arcane Surge; Mag:Freightrunner's Flask; Dru:Thrash
+  9   7 (4844,4970) (4845,4978)  5  3  4  96 |   7  21  28  21   6 |  0.1  0.5  0.1  0.1  0.6 | Mag:Arcane Barrage; War:Bladestorm; Mag:Touch of the Magi; Rog:Shadowstep; Sha:Chain Heal; War:Mortal Strike; Dru:Mangle; Rog:Shuriken Storm; Rog:Shuriken Storm
+ 10   7 (4844,4970) (4845,4978)  5  3  4  94 |   7  20   3  20   5 |  0.1  1.0  0.5  0.1  0.6 | Mag:Arcane Missiles; War:Mortal Strike; Rog:Potion of Recklessness; Rog:Goremaw's Bite
+ 11   7 (4844,4970) (4845,4978)  5  3  4  93 |   7  15   3  12   7 |  0.1  1.1  0.6  0.1  0.8 | War:Mortal Strike; Dru:Moonfire; Dru:Ironfur; Mag:Arcane Missiles; Rog:Shadow Blades; Rog:Voracious Heart of Ula'tek; Sha:Healing Stream Totem; Sha:Chain Heal; Rog:Shadow Dance; War:Mortal Strike; Dru:Moonfire; Rog:Secret Technique; Dru:Ironfur
+ 12   7 (4844,4971) (4845,4978)  5  3  4  90 |   7  14   4  10   7 |  0.1  1.0  7.5  0.0  0.6 | Rog:Secret Technique; Rog:Secret Technique; War:Mortal Strike; War:Cleave; Mag:Arcane Barrage; Dru:Thrash; Dru:Ironfur; Rog:Black Powder
+ 13   7 (4844,4971) (4845,4978)  5  3  4  82 |   7  14   5  10   8 |  0.1  1.7  0.9  0.1  0.8 | Sha:Wind Shear; Mag:Counterspell; War:Execute; Dru:Frenzied Regeneration; Mag:Arcane Missiles; Sha:Riptide; Rog:Shadowstrike
+ 14   7 (4843,4971) (4845,4978)  5  4  5  80 |   7  13   5   9   8 |  0.1  0.8  1.8  0.1  0.8 | Sha:Defensive Stance; War:Execute; Dru:Moonfire; Sha:Defensive Stance; Dru:Defensive Stance; Mag:Arcane Missiles; Rog:Black Powder
+ 15   8 (4843,4970) (4845,4978)  5  4  5  76 |   8  11   8  12   6 |  0.1  1.7  1.8  0.1  1.1 | War:Cleave; Rog:Defensive Stance; Dru:Mangle; Sha:Totemic Projection; Mag:Defensive Stance; Dru:Ironfur; War:Overpower; War:Defensive Stance; Rog:Coup de Grace
+ 16   8 (4843,4970) (4845,4978)  5  4  5  71 |   8  13  10  13   9 |  0.7  1.6  2.7  0.0  0.4 | Dru:Thrash; Mag:Arcane Barrage; Dru:Ironfur; Sha:Flame Shock; Sha:Flame Shock; War:Overpower; Dru:Ironfur
+ 17   8 (4843,4970) (4845,4978)  5  4  5  67 |   8  14  10  14  10 |  0.2  0.9  0.7  0.1  0.8 | Dru:Moonfire; Mag:Arcane Missiles; Rog:Shuriken Storm; Rog:Shuriken Storm; War:Cleave
+ 18   8 (4843,4970) (4845,4978)  5  4  5  65 |   8  14  10  14  10 |  0.3  0.5  1.8  0.1  0.5 | Dru:Mangle; Dru:Ironfur; Rog:Black Powder; War:Mortal Strike; Sha:Riptide; Dru:Moonfire
+ 19   8 (4843,4970) (4845,4978)  5  4  5  62 |   8  13  10  14  10 |  0.3  0.3  1.2  0.0  0.9 | War:Execute; Rog:Black Powder; Dru:Ironfur; Dru:Thrash; Sha:Unleash Life; Mag:Prismatic Bolt; Mag:Arcane Barrage; War:Overpower; Dru:Ironfur
+ 20   8 (4843,4970) (4845,4978)  5  4  5  58 |   8  13  10  14  10 |  0.5  2.7  0.4  0.1  0.5 | Rog:Shuriken Storm; Rog:Shuriken Storm; Mag:Arcane Missiles; Sha:Chain Heal; Sha:Healing Stream Totem; Dru:Moonfire; War:Cleave
+ 21   8 (4843,4970) (4845,4978)  5  4  5  55 |   8  13  10  14  10 |  0.1  3.1  0.1  0.1  0.4 | Rog:Shadow Dance; Rog:Kick; Rog:Blind; War:Pummel
+ 22   8 (4843,4970) (4845,4978)  5  4  4  55 |   8  13  10  14  10 |  0.1  0.2  1.8  0.1  0.2 | War:Mortal Strike; Dru:Moonfire; Rog:Black Powder; Mag:Arcane Blast; Rog:Feint; Dru:Ironfur; Mag:Prismatic Barrier; Sha:Chain Heal
+ 23  12 (4842,4966) (4845,4978)  5  4  4  51 |  12  15  12  16  12 |  0.3  0.1  3.5  0.0  0.1 | Dru:Thrash; Dru:Ironfur; Mag:Shimmer; Rog:Shadowstep; Rog:Black Powder; War:Charge; Mag:Arcane Barrage; Dru:Wild Charge
+ 24   7 (4844,4971) (4845,4978)  5  4  3  48 |   7  15   5  23   6 |  0.1  0.6  1.2  0.1  0.2 | Dru:Moonfire; Sha:Riptide; War:Charge; War:Cleave; Rog:Shuriken Storm; Rog:Shuriken Storm; Dru:Moonfire
+ 25   8 (4843,4969) (4845,4978)  5  4  5  47 |   8  15   3  22   6 |  0.1  0.1  0.8  0.1  0.4 | War:Overpower; Dru:Ironfur; Rog:Secret Technique; Mag:Prismatic Bolt
+ 26   8 (4843,4969) (4845,4978)  5  4  3  40 |   8  15   3  21   7 |  0.2  1.8  5.3  0.1  0.6 | War:Execute; Dru:Moonfire; Rog:Secret Technique; Mag:Arcane Missiles; Sha:Chain Heal; Rog:Secret Technique; Rog:Eviscerate; Dru:Thrash
+ 27   8 (4843,4969) (4845,4978)  5  4  2  38 |   8  16   3  21   8 |  0.2  0.9  0.3  0.1  0.7 | War:Bladestorm; Mag:Arcane Barrage; Sha:Chain Heal; War:Mortal Strike; Rog:Shuriken Storm; Rog:Shuriken Storm; Dru:Mangle; Mag:Arcane Barrage
+ 28   8 (4843,4969) (4845,4978)  5  4  2  37 |   8  16   1  20   8 |  0.1  0.6  0.4  0.0  0.4 | Dru:Ironfur; War:Mortal Strike; Mag:Arcane Barrage; Dru:Moonfire; Rog:Eviscerate
+ 29   7 (4843,4970) (4845,4977)  5  4  4  36 |   7  16   2  19   7 |  0.1  0.6  0.3  0.0  0.5 | War:Mortal Strike; Mag:Arcane Barrage; Dru:Moonfire; Rog:Eviscerate; War:Mortal Strike; Dru:Ironfur

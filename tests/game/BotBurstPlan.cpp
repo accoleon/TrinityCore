@@ -361,6 +361,92 @@ TEST_CASE("BotBurstPlan: windows of one stand keep their distance from the gathe
     REQUIRE(Is(Advance(plan, progress, facts, CONFIG), 0, 2, Event::Opened));
 }
 
+TEST_CASE("BotBurstPlan: the opening of a boss waits for the creatures carried to him", "[BotBurstPlan]")
+{
+    Plan plan;
+    plan.Windows.push_back({ 1, Anchor::Boss, BOSS, 0, { { ROGUE, 1, Action::Spell, BLADES, 1300 }, { ROGUE, 2, Action::Spell, 185313, 2300 } } });
+    plan.Windows.push_back({ 2, Anchor::Boss, BOSS, 20000, { { ROGUE, 1, Action::Spell, BLADES, 200 } } });
+    SetLeads(plan, [](Step const&) { return true; }, CONFIG);
+    REQUIRE(plan.Windows[0].LeadMs == 1300);
+    REQUIRE(plan.Windows[1].LeadMs == 0);
+
+    Facts facts = Fight(10000);
+    facts.WaitsForPack = true;
+    facts.Bosses[BOSS] = 10000;
+
+    // The pack is with him: the logged times.
+    std::vector<Progress> progress;
+    std::vector<Change> changes = Advance(plan, progress, facts, CONFIG);
+    REQUIRE(Is(changes, 0, 0, Event::Opened));
+    REQUIRE(changes[0].StartMs == 10000);
+
+    // It comes six seconds later: the first step goes out then, the next at its distance to it.
+    progress.clear();
+    facts.BossPackAway = true;
+    REQUIRE(Advance(plan, progress, facts, CONFIG).empty());
+    REQUIRE(StartsInSec(plan.Windows[0], progress[0], -1.0, 10000) == 0.0);
+    facts.NowMs = 16000;
+    facts.BossPackAway = false;
+    changes = Advance(plan, progress, facts, CONFIG);
+    REQUIRE(Is(changes, 0, 0, Event::Opened));
+    REQUIRE(changes[0].StartMs == 14700);
+
+    // An opening the log begins two seconds after the first blow waits too, and its first step goes out with the pack.
+    Plan late;
+    late.Windows.push_back({ 1, Anchor::Boss, BOSS, 2000, { { ROGUE, 1, Action::Spell, BLADES, 300 }, { ROGUE, 2, Action::Spell, 185313, 1300 } } });
+    SetLeads(late, [](Step const&) { return true; }, CONFIG);
+    REQUIRE(late.Windows[0].LeadMs == 2300);
+    std::vector<Progress> begun;
+    facts.NowMs = 12000;
+    facts.BossPackAway = true;
+    REQUIRE(Advance(late, begun, facts, CONFIG).empty());
+    facts.NowMs = 17000;
+    facts.BossPackAway = false;
+    changes = Advance(late, begun, facts, CONFIG);
+    REQUIRE(Is(changes, 0, 0, Event::Opened));
+    REQUIRE(changes[0].StartMs == 16700);
+
+    // It never comes: the window opens all the same.
+    progress.clear();
+    facts.NowMs = 10000;
+    facts.BossPackAway = true;
+    REQUIRE(Advance(plan, progress, facts, CONFIG).empty());
+    facts.NowMs = 10000 + CONFIG.BossPackMs;
+    REQUIRE(Is(Advance(plan, progress, facts, CONFIG), 0, 0, Event::Opened));
+}
+
+TEST_CASE("BotBurstPlan: the creatures carried to a boss are away until most of them are at the tank", "[BotBurstPlan]")
+{
+    Pack pack;
+    pack.Stands = true;
+    pack.Fighting = 6;
+    pack.Bosses = 1;
+    pack.At = 1;
+    pack.Most = 6;
+    pack.Health = 0.9;
+    pack.Boss = true;
+    REQUIRE(BossPackAway(pack, CONFIG));
+    pack.At = 5;
+    REQUIRE_FALSE(BossPackAway(pack, CONFIG));
+    // A worn pack is there too, a boss alone waits for nobody, and a pack without a boss is a stand's.
+    pack.Health = 0.2;
+    REQUIRE_FALSE(BossPackAway(pack, CONFIG));
+    pack.Fighting = 1;
+    pack.At = 0;
+    REQUIRE_FALSE(BossPackAway(pack, CONFIG));
+    pack.Fighting = 6;
+    pack.Bosses = 0;
+    REQUIRE_FALSE(BossPackAway(pack, CONFIG));
+}
+
+TEST_CASE("BotBurstPlan: a boss a pack is carried to is as near as the way to him", "[BotBurstPlan]")
+{
+    REQUIRE(BossInSec(74.0, 6.0) == 6.0);
+    REQUIRE(BossInSec(74.0, -1.0) == 74.0);
+    REQUIRE(BossInSec(-1.0, 6.0) == 6.0);
+    REQUIRE(BossInSec(-1.0, -1.0) < 0.0);
+}
+
 TEST_CASE("BotBurstPlan: the steps count from the gathered pack without the time the logged one gathered", "[BotBurstPlan]")
 {
     constexpr uint32 TANK = 250;
@@ -376,7 +462,7 @@ TEST_CASE("BotBurstPlan: the steps count from the gathered pack without the time
     REQUIRE(plan.Windows[0].LeadMs == 7600);
     REQUIRE(plan.Windows[1].LeadMs == 7600);
     REQUIRE(plan.Windows[2].LeadMs == 0);
-    REQUIRE(plan.Windows[3].LeadMs == 0);
+    REQUIRE(plan.Windows[3].LeadMs == 3000);
 
     auto const begin = [&](std::vector<Progress>& progress)
     {

@@ -1,0 +1,53 @@
+27677950 Nalorakk 
+ t  tank-boss alive @tank @boss hp% | distance from the boss by member | damage M by member | casts
+members: Hunter-Survival, Paladin-Protection, Priest-Shadow, Shaman-Restoration, Warlock-Demonology
+-20   - (4861,4989) -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | War:Create Soulwell; Pri:Power Word: Fortitude
+-19   - (4861,4989) -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Pal:Blessed Hammer
+-18   - (4847,4992) -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Hun:Call Pet 2; Sha:Skyfury; War:Soulstone
+-17   - (4847,4992) -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+-16   - (4848,4987) -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Sha:Earthliving Weapon; Pal:Fishing; Pal:Blessed Hammer
+-15   - (4848,4987) -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Sha:Tidecaller's Guard
+-14   - (4848,4987) -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Sha:Water Shield; War:Create Healthstone
+-13   - (4847,4994) -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Sha:Skyfury
+-12   - (4847,4994) -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Pri:Power Word: Fortitude; Pal:Consecration
+-11   - (4847,4994) -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Pal:Blessed Hammer
+-10   - (4847,4994) -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Hun:Misdirection
+ -9   - (4847,4994) -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Sha:Skyfury
+ -8   - (4847,4994) -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ -7   - (4846,5002) -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | 
+ -6   - (4846,5002) -  0  0  0   0 |   -   -   -   -   - |  0.0  0.0  0.0  0.0  0.0 | Pal:Consecration; War:Burning Rush
+ -5  11 (4846,5002) (4844,5012)  0  0  0   0 |  41  11  24  28  24 |  0.0  0.0  0.0  0.0  0.0 | Pal:Blessed Hammer
+ -4  11 (4846,5002) (4844,5012)  0  0  0   0 |  18  11  24  28  23 |  0.0  0.0  0.0  0.0  0.0 | Pal:Blessed Hammer
+ -3  11 (4846,5002) (4844,5012)  0  0  0   0 |  18  11  24  16  24 |  0.0  0.0  0.0  0.0  0.0 | 
+ -2  11 (4846,5002) (4844,5012)  0  0  0   0 |  18  11  24  16  27 |  0.0  0.0  0.0  0.0  0.0 | 
+ -1   7 (4841,5005) (4844,5012)  0  0  0   0 |  18   7  24  16  27 |  0.0  0.0  0.0  0.0  0.0 | Pal:Consecration
+  0   7 (4841,5005) (4844,5012)  0  0  0   0 |  18   7  24  16  27 |  0.0  0.1  0.0  0.0  0.0 | Hun:Hunter's Mark; Pal:Blessed Hammer; Pri:Tentacle Slam; Pal:Hand of Reckoning; Pal:Shield of the Righteous; War:Call Dreadstalkers
+  1   7 (4841,5005) (4844,5012)  0  0  0   0 |   6   7  22  16  27 |  0.4  0.1  0.1  0.0  0.1 | Sha:Flame Shock; Sha:Flame Shock; Hun:Voracious Heart of Ula'tek; Hun:Takedown; Pri:Shadowy Apparition; Pri:Shadowy Apparition; Hun:Takedown; Pal:Judgment; Pri:Void Volley; Pal:Shield of the Righteous
+  2   7 (4841,5005) (4844,5012)  0  0  0   0 |   7   7  22  16  28 |  0.7  0.0  0.1  0.0  0.1 | Sha:Riptide; Hun:Wildfire Bomb; War:Hand of Gul'dan; Pal:Avenger's Shield; Pal:Shield of the Righteous
+  3   7 (4841,5005) (4844,5012)  0  0  0   0 |   5   7  22  16  28 |  0.4  0.1  0.1  0.0  0.1 | Sha:Healing Stream Totem; Sha:Chain Heal; Hun:Potion of Recklessness; Hun:Moonlight Chakram; Pal:Judgment
+  4   7 (4841,5005) (4844,5012)  0  0  0   0 |   6   7  22  16  28 |  0.2  0.1  0.2  0.0  0.1 | Pri:Mind Blast; Pri:Mind Flay; War:Infernal Bolt; Sha:Surging Totem
+  5   7 (4841,5005) (4844,5012)  0  0  0   0 |   6   7  22  16  28 |  0.3  0.0  0.0  0.0  0.2 | Hun:Kill Command; Pal:Blessed Hammer; War:Hand of Gul'dan
+  6   7 (4841,5005) (4844,5012)  0  0  0   0 |   6   7  23  16  28 |  1.0  0.1  0.1  0.0  0.1 | Pri:Fade; Pal:Judgment; Hun:Wildfire Bomb; Sha:Chain Heal; Pal:Shield of the Righteous; Pri:Shadow Word: Madness; Pri:Shadowy Apparition
+  7   7 (4841,5005) (4844,5012)  0  0  0   0 |   6   7  29  17  28 |  0.8  0.0  0.0  0.0  0.0 | War:Shadow Bolt; War:Implosion; War:Dark Pact; Pal:Blessed Hammer; Sha:Riptide; Hun:Boomstick
+  8   7 (4841,5005) (4844,5012)  0  0  0   0 |   6   7  29  17  28 |  0.2  0.0  0.0  0.0  0.1 | Pri:Mind Flay
+  9   7 (4841,5005) (4844,5012)  0  0  0   0 |   6   7  27  17  28 |  0.3  0.1  0.1  0.0  0.1 | Pri:Tentacle Slam; Pal:Judgment; Sha:Riptide; War:Shadow Bolt; War:Demonbolt; Sha:Nature's Swiftness
+ 10   7 (4841,5005) (4844,5012)  0  0  0   0 |   5   7  20  13  22 |  0.3  0.0  0.1  0.0  0.1 | Hun:Kill Command; Pri:Shadowy Apparition; Pri:Shadowy Apparition; Pri:Shadowy Apparition; Pri:Shadowy Apparition; Sha:Chain Heal; Pri:Void Volley
+ 11   7 (4841,5005) (4844,5012)  0  0  0   0 |   5   7  14  10  20 |  0.3  0.1  0.2  0.0  0.1 | Pal:Blessed Hammer; Pal:Shield of the Righteous; Hun:Raptor Strike; Pri:Shadowy Apparition
+ 12   7 (4841,5005) (4844,5012)  0  0  0   0 |   5   7  11  10  20 |  0.4  0.1  0.2  0.0  0.1 | War:Hand of Gul'dan; Pal:Consecration; Sha:Chain Heal; Sha:Stormstream Totem; Hun:Wildfire Bomb
+ 13   7 (4841,5005) (4844,5012)  0  0  0   0 |   5   7  11  11  20 |  0.3  0.1  0.2  0.0  0.1 | War:Shadow Bolt; Pal:Judgment; Pri:Mind Blast; Pri:Shadow Word: Madness; Pri:Shadowy Apparition; Hun:Kill Command
+ 14   8 (4841,5005) (4844,5012)  0  0  0   0 |   6   8  11  11  18 |  0.1  0.0  0.1  0.0  0.5 | Pri:Shadowy Apparition; Sha:Defensive Stance; War:Demonic Circle: Teleport; Pri:Defensive Stance; Pal:Avenger's Shield; Sha:Healing Wave; Pri:Tentacle Slam
+ 15  10 (4840,5003) (4844,5012)  0  0  0   0 |   9  10  16  13  15 |  0.5  0.1  0.1  0.0  0.0 | Hun:Raptor Swipe; Sha:Riptide; War:Defensive Stance; Pal:Defensive Stance; Hun:Defensive Stance; Pri:Shadowy Apparition; Pal:Word of Glory; Pri:Shadowy Apparition
+ 16  11 (4840,5002) (4844,5012)  0  0  0   0 |  11  11  16  15  15 |  0.6  0.3  0.1  0.0  0.1 | Pal:Shield of the Righteous; Pri:Void Volley; Hun:Wildfire Bomb; Pal:Shield of the Righteous; War:Shadow Bolt
+ 17  11 (4840,5002) (4844,5012)  0  0  0   0 |  11  11  16  15  15 |  0.1  0.0  0.1  0.0  0.2 | Pal:Blessed Hammer; Pri:Mind Flay; Pri:Shadowy Apparition; War:Hand of Gul'dan; Hun:Kill Command; Sha:Heroism
+ 18  11 (4840,5002) (4844,5012)  0  0  0   0 |  10  11  16  15  15 |  0.1  0.1  0.1  0.0  0.0 | Pal:Sentinel; Pal:Divine Toll; Sha:Healing Stream Totem; Sha:Chain Heal; Pal:Shield of the Righteous
+ 19  11 (4840,5002) (4844,5012)  0  0  0   0 |  11  11  16  15  15 |  0.4  0.1  0.0  0.0  0.1 | Hun:Raptor Strike; Pal:Shield of the Righteous; Pal:Blessed Hammer; War:Shadow Bolt; Pal:Shield of the Righteous; Pri:Halo; Hun:Raptor Swipe
+ 20  11 (4840,5002) (4844,5012)  0  0  0   0 |  11  11  16  15  15 |  0.2  0.1  0.1  0.0  0.1 | Pal:Hammer of Wrath; War:Shadow Bolt; Hun:Aspect of the Eagle; Sha:Lava Burst; Pal:Hammer of Wrath; Hun:Kill Command; Pri:Mind Blast
+ 21  11 (4840,5002) (4844,5012)  0  0  0   0 |  11  11  16  15  15 |  0.2  0.1  0.0  0.1  0.1 | Pal:Shield of the Righteous; War:Shadow Bolt; Pal:Avenger's Shield; Pri:Shadowy Apparition; Hun:Kill Command
+ 22  11 (4840,5002) (4844,5012)  0  0  0   0 |  12  11  16  15  15 |  0.0  0.3  0.0  0.2  0.2 | Sha:Lava Burst; War:Shadow Bolt; War:Call Dreadstalkers; Pal:Shield of the Righteous; Pal:Blessed Hammer; Hun:Raptor Strike; War:Implosion
+ 23  14 (4839,4999) (4844,5012)  0  0  0   0 |  12  14  22  18  18 |  0.2  0.1  0.3  0.0  0.1 | Pri:Voidform; Sha:Riptide; Pal:Hammer of Wrath; Pri:Shadowy Apparition; Pri:Power Infusion; Pri:Hex Lord's Doom; Pri:Vampiric Embrace; Pri:Power Infusion; War:Grimoire: Imp Lord; Hun:Wildfire Bomb; Hun:Harpoon
+ 24  18 (4837,4996) (4844,5012)  0  0  0   0 |   8  18  26  26  26 |  0.3  0.1  0.1  0.0  0.1 | Sha:Chain Heal; Sha:Healing Stream Totem; Pri:Void Volley; War:Demonbolt; Pal:Blessed Hammer; Pal:Shield of the Righteous; Pri:Shadow Word: Madness
+ 25  13 (4839,5000) (4844,5012)  0  0  0   0 |   5  13  26  26  24 |  0.2  0.3  0.3  0.0  0.1 | Hun:Kill Command; Pri:Shadowy Apparition; Pal:Consecration; Pri:Void Volley; Hun:Raptor Swipe
+ 26  13 (4839,5000) (4844,5012)  0  0  0   0 |   7  13  24  26  24 |  0.2  0.2  0.3  0.0  0.3 | Pal:Ardent Defender; War:Summon Demonic Tyrant; Sha:Healing Wave; War:Hex Lord's Doom; Pri:Shadowy Apparition; Pal:Shield of the Righteous; Pal:Hammer of Wrath; Pri:Void Volley; Hun:Wildfire Bomb
+ 27  13 (4839,5000) (4844,5012)  0  0  0   0 |   5  13  22  26  24 |  0.6  0.0  0.3  0.0  0.3 | Pri:Shadowy Apparition; War:Ruination; Sha:Healing Wave; War:Hand of Gul'dan; Hun:Raptor Strike
+ 28   7 (4841,5004) (4844,5011)  0  0  0   0 |   6   7  21  25  23 |  0.3  0.1  0.6  0.0  0.6 | Pri:Mind Blast; Pri:Shadowy Apparition; Pri:Mind Flay: Insanity; Pal:Blessed Hammer; Sha:Healing Wave; Sha:Flame Shock; Sha:Flame Shock; War:Hand of Gul'dan; War:Demonbolt; Pri:Shadow Word: Madness; Pri:Shadowy Apparition; Hun:Kill Command
+ 29   7 (4841,5004) (4844,5011)  0  0  0   0 |   5   7  21  20  21 |  0.1  0.3  0.2  0.0  0.7 | Pal:Hammer of Wrath; Pri:Potion of Recklessness; Pal:Shield of the Righteous; Pri:Shadowy Apparition; Pri:Mind Flay: Insanity; War:Hand of Gul'dan; Hun:Raptor Swipe

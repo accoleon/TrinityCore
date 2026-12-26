@@ -80,8 +80,11 @@ TEST_CASE("Boss floor rules: a member is in time when it is on the floor before 
 
 TEST_CASE("Boss floor rules: when the puller begins the boss", "[botbossfloor]")
 {
-    // A floor that hurts nobody: at once, wherever the members stand.
+    // A floor that hurts nobody: at once without a place for the members, else they are waited for, and the boss is begun when the wait runs out.
     CHECK(AnswerOf(false, false, 4, 0) == Answer::Begins);
+    CHECK(AnswerOf(false, true, 4, 0) == Answer::Waits);
+    CHECK(AnswerOf(false, true, 0, 0) == Answer::Begins);
+    CHECK(AnswerOf(false, true, 4, WAIT_MS) == Answer::Begins);
     // No place on a floor that hurts: the pack is fought where it stands.
     CHECK(AnswerOf(true, false, 0, 0) == Answer::Refused);
     CHECK(AnswerOf(true, true, 0, 0) == Answer::Begins);
@@ -117,4 +120,14 @@ TEST_CASE("Boss floor rules: a melee member strikes from the floor or not at all
     // A creature on the floor is struck however short the reach is.
     CHECK(StruckFromFloor(0.0f, 0.0f));
     CHECK_FALSE(StruckFromFloor(0.5f, 1.0f));
+}
+
+TEST_CASE("BotBossFloorRules: the party keeps to the ground round a boss on the way to it and as its fight opens", "[Bots]")
+{
+    using namespace BotBossFloorRules;
+    CHECK(OpensRound(false, -1));
+    CHECK(OpensRound(true, 0));
+    CHECK(OpensRound(true, ROUND_MS - 1));
+    CHECK_FALSE(OpensRound(true, ROUND_MS));
+    CHECK_FALSE(OpensRound(true, -1));
 }
