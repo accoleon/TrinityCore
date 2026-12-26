@@ -250,8 +250,8 @@ namespace
     /// Whether a door that shuts as \a boss is pulled would leave \a tank or a creature of \a fighting outside.
     bool DoorParts(Player const* tank, Creature const* boss, std::vector<Creature*> const& fighting)
     {
-        return BotBossFloorOrders::DoorParts(boss, tank)
-            || std::any_of(fighting.begin(), fighting.end(), [&](Creature const* creature) { return BotBossFloorOrders::DoorParts(boss, creature); });
+        return BotBossFloorOrders::LeavesOutside(boss, tank, tank)
+            || std::any_of(fighting.begin(), fighting.end(), [&](Creature const* creature) { return BotBossFloorOrders::LeavesOutside(boss, tank, creature); });
     }
 }
 

@@ -56,6 +56,25 @@ namespace BotTankAt
     /// until such a spot is due.
     constexpr bool StaysBeside(bool spotForCast, bool addFights) { return addFights || !spotForCast; }
 
+    /// The creatures carried to a boss that fight beside him.
+    enum class Carried : uint8 { None, Away, There };
+
+    /// How the fight with a boss opens for its tank: with creatures carried to him it keeps its place, and the boss and they come to it. A spot
+    /// waits until they have, at most `OPENING_MS` after his first blow; from then on they go wherever the tank goes.
+    struct Opening
+    {
+        static constexpr uint32 OPENING_MS = 10000;
+        bool Over = false;
+
+        /// Whether the tank keeps its place \a sinceMs after the first blow. A pack at a tank the boss has not reached (\a bossThere) is still on its
+        /// way: the tank struck him from afar, or runs ahead of it.
+        bool Keeps(uint32 sinceMs, Carried pack, bool bossThere)
+        {
+            Over = Over || pack == Carried::None || (pack == Carried::There && bossThere) || sinceMs >= OPENING_MS;
+            return !Over;
+        }
+    };
+
     inline bool Holds(Rule const& rule, float healthPct, std::vector<CastDue> const& due)
     {
         if (healthPct > rule.FromPct || healthPct <= rule.ToPct)

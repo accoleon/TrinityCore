@@ -138,6 +138,7 @@ namespace BotTankOrders
         std::map<ObjectGuid, uint32> SoakSetEndMs;                      // bot-state: owner State - tank -> getMSTime()
         std::map<ObjectGuid, uint32> LastTauntMs;                       // bot-state: owner State - boss -> getMSTime()
         std::map<ObjectGuid, std::map<ObjectGuid, uint32>> PullMs;      // bot-state: owner State - party -> boss -> getMSTime() first planned
+        std::map<ObjectGuid, std::map<ObjectGuid, BotTankAt::Opening>> Openings;   // bot-state: owner State - party -> boss -> whether its tank keeps its place
         std::map<ObjectGuid, std::set<ObjectGuid>> Opened;              // bot-state: owner State - party -> bosses given their opening taunt
         std::map<ObjectGuid, GroundStepState> GroundStep;               // bot-state: owner State - tank -> its ground step
         std::map<ObjectGuid, StandStepState> StandStep;                 // bot-state: owner State - tank -> its stand lane

@@ -18,7 +18,7 @@ INSERT INTO `bot_hazard_creature_charge` (`entry`, `target_entry`, `summoner_aur
 DELETE FROM `bot_hazard_creature_reach` WHERE `entry` IN (190699, 244696, 247301);
 INSERT INTO `bot_hazard_creature_reach` (`entry`, `reach`, `still_only`, `from_centre`, `comment`) VALUES
 (190699, 3.5, 1, 1, 'Lava Pool of Ral\'kala: Fire Barrage 1287796 on a player whose centre is within 5 yd of its own (npc_ralkala LavaRange): 3.5 yd and the player\'s combat reach 1.5'),
-(244696, 2.5, 0, 1, 'Raging Squall (Sentinel of Winter 1235623): 1235641 on a player within 4 yd of its centre while it wanders: 2.5 yd and the player\'s combat reach 1.5'),
+(244696, 2.5, 0, 1, 'Raging Squall (Sentinel of Winter 1235623): 1235641 on a player whose centre is within 2.5 yd of its own: 1 yd and the player\'s combat reach 1.5, and 1.5 yd for its next steps as it wanders'),
 (247301, 1.5, 1, 1, 'Echo of Nalorakk: Spectral Slash 1255577 on a player whose centre is within 3 yd of its own while stopped (npc_nalorakk_echo ECHO_SLASH_CENTRE_YD): 1.5 yd and the player\'s combat reach 1.5');
 
 DELETE FROM `bot_hazard_spell_area` WHERE (`trigger_spell_id`, `trigger_kind`) IN ((1234314, 'ground_hold'), (1239860, 'aura'), (1240280, 'cast'), (1242869, 'aura'), (1242976, 'cast'), (1246986, 'cast_spots'), (1266178, 'ground_hold'), (1285425, 'aura'), (1285453, 'aura'), (1287434, 'aura'), (1296722, 'cast_members'));

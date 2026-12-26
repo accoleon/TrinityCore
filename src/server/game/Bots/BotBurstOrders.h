@@ -19,6 +19,7 @@
 #define TRINITYCORE_BOT_BURST_ORDERS_H
 
 #include "BotBurstPlan.h"
+#include "BotTankAt.h"
 #include "ObjectGuid.h"
 #include <array>
 #include <map>
@@ -152,6 +153,8 @@ public:
     static std::vector<Press> DueOf(Player const* bot, BotBurstPlan::Kind kind);
     /// Whether the damage dealers of \a group have the pack at the tank before any other target now (`BotBurstPlan::PackFirst`).
     static bool PackFirst(BotInstanceController& controller, ObjectGuid group);
+    /// The creatures that fight \a group beside a boss, and whether they are at its tank (`BotBurstPlan::Gathers`), which need not stand.
+    static BotTankAt::Carried CarriedPack(BotInstanceController& controller, ObjectGuid group);
     /// Whether a pack stands at the tank of \a group and fights the party.
     static bool PackStands(BotInstanceController& controller, ObjectGuid group);
     /// What stopped \a bot's try of the order \a id.

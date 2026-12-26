@@ -47,6 +47,20 @@ TEST_CASE("Carry rules: a door the boss shuts parts who stands before it", "[bot
     CHECK_FALSE(DoorShutsBetween(Boss, Boss, Door));
 }
 
+TEST_CASE("Carry rules: a pack that stands with its puller in the boss's door comes in with it", "[botcarry]")
+{
+    using namespace BotCarryRules;
+    // The puller stands on the sill, 58 yd from the boss, his door 61 yd from him.
+    CHECK(InsideByPull(58.0f, 58.0f, 61.7f));
+    CHECK(InsideByPull(63.0f, 58.0f, 61.7f));
+    // A creature that lags outside is waited for.
+    CHECK_FALSE(InsideByPull(80.0f, 58.0f, 61.7f));
+    // A puller within reach of the boss walks no further, so nothing comes in with it.
+    CHECK_FALSE(InsideByPull(58.0f, 28.0f, 61.7f));
+    // A door closer to the boss than the pull is struck from outside.
+    CHECK_FALSE(InsideByPull(40.0f, 40.0f, 32.0f));
+}
+
 TEST_CASE("Carry rules: the puller strikes the pack it drew before it leaves it", "[botcarry]")
 {
     using namespace BotCarryRules;

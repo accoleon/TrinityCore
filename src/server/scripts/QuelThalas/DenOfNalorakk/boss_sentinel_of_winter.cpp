@@ -102,7 +102,7 @@ constexpr float FROSTSPIKE_RADIUS = 4.0f;
 constexpr Milliseconds FROSTSPIKE_DELAY = 1s;
 constexpr float FROSTSPIKE_EDGE_SLACK = 1.5f;   // how far past the blizzard's edge an icicle still lands
 
-constexpr float RAGING_SQUALL_TOUCH = 4.0f;     // centre to centre
+constexpr float RAGING_SQUALL_TOUCH = 2.5f;     // centre to centre
 constexpr float RAGING_SQUALL_DRIFT = 3.0f;     // a Raging Squall mills about its landing spot, at most this far from it
 
 constexpr float RIMESHATTER_RADIUS = 5.0f;      // areatrigger 40313

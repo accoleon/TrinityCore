@@ -1437,6 +1437,16 @@ bool BotBurstOrders::PackFirst(BotInstanceController& controller, ObjectGuid gro
     return false;
 }
 
+BotTankAt::Carried BotBurstOrders::CarriedPack(BotInstanceController& controller, ObjectGuid group)
+{
+    PartyState const* const party = PartyOf(controller, group, Kind::Burst);
+    if (!party || party->Pack.Fighting <= party->Pack.Bosses)
+        return BotTankAt::Carried::None;
+    BotBurstPlan::Pack pack = party->Pack;
+    pack.Stands = true;
+    return BotBurstPlan::Gathers(pack, CONFIG) == BotBurstPlan::PackIs::Away ? BotTankAt::Carried::Away : BotTankAt::Carried::There;
+}
+
 bool BotBurstOrders::PackStands(BotInstanceController& controller, ObjectGuid group)
 {
     PartyState const* const party = PartyOf(controller, group, Kind::Burst);

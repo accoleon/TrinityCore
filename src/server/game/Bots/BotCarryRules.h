@@ -181,6 +181,16 @@ namespace BotCarryRules
         return along < 1.0f && std::hypot(from.X + along * x - door.X, from.Y + along * y - door.Y) <= DOOR_YD;
     }
 
+    /// Whether one that comes along with a puller is past the door by the time the boss is struck: the puller, \a pullerYd from him, walks on to
+    /// PULL_YD of him, and what follows it falls back by FALLS_BACK_YD on the way, a cast's time of walk. \a yd and \a doorYd: from the boss to
+    /// the one that follows and to the door.
+    constexpr float PULL_YD = 30.0f;
+    constexpr float FALLS_BACK_YD = 10.0f;
+    constexpr bool InsideByPull(float yd, float pullerYd, float doorYd)
+    {
+        return yd - std::max(0.0f, pullerYd - PULL_YD) + FALLS_BACK_YD <= doorYd - DOOR_SILL_YD;
+    }
+
     /// Whether \a way ends at \a place: a path over many navmesh polygons is cut short, and its last point is any point of the way.
     inline bool EndsAt(std::vector<Point> const& way, Point const& place)
     {

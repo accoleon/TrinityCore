@@ -1602,9 +1602,9 @@ bool BotAI::UpdateCombatHazardAvoidance()
                         scores.insert(scores.begin(), keptScore);
                     }
                 }
-                // In the whole party's circle a spot whose straight way touches no creature comes first: a touch throws the member out
-                // of the circle.
-                if (_soakCircle && _soakCircle->StandsGround)
+                // In the whole party's circle, and out of the way of a wandering creature, a spot whose straight way touches no creature comes
+                // first: a touch throws the member out of the circle, or on into the next creature.
+                if ((_soakCircle && _soakCircle->StandsGround) || candidate->Wanders)
                     BotHazard::PreferClearWays(least, scores, [&](BotHazard::EscapeSpot const& spot)
                         { return !BotHazard::WalkMeetsWanderer(me, hazards, spot.X, spot.Y); });
                 uint32 leastQueries = 0;

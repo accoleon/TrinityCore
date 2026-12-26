@@ -38,6 +38,7 @@
 #include "SpellMgr.h"
 #include "Timer.h"
 #include <cmath>
+#include <functional>
 #include <string>
 
 namespace
@@ -176,7 +177,8 @@ Rules::Answer BotBossFloorOrders::Ask(Player* tank, Run& run, Creature const* bo
     return answer;
 }
 
-static bool DoorPartsAt(Creature const* boss, BotCarryRules::Point const& from)
+/// Whether a door that shuts as \a boss is pulled shuts between \a from and him. \a passed: whether one at that many yards from him does not count.
+static bool DoorPartsAt(Creature const* boss, BotCarryRules::Point const& from, std::function<bool(float)> const& passed = {})
 {
     InstanceScript const* const script = boss->GetInstanceScript();
     Optional<uint32> const id = script ? script->GetEncounterBossIdOfCreatureEntry(boss->GetEntry()) : Optional<uint32>();
@@ -187,13 +189,25 @@ static bool DoorPartsAt(Creature const* boss, BotCarryRules::Point const& from)
     return std::any_of(doors->begin(), doors->end(), [&](ObjectGuid const& guid)
     {
         GameObject const* const door = boss->GetMap()->GetGameObject(guid);
-        return door && BotCarryRules::DoorShutsBetween(from, point(boss), point(door));
+        return door && BotCarryRules::DoorShutsBetween(from, point(boss), point(door)) && !(passed && passed(boss->GetExactDist2d(door)));
     });
 }
 
 bool BotBossFloorOrders::DoorParts(Creature const* boss, WorldObject const* object)
 {
     return DoorPartsAt(boss, { object->GetPositionX(), object->GetPositionY(), object->GetPositionZ() });
+}
+
+bool BotBossFloorOrders::LeavesOutside(Creature const* boss, Player const* tank, Unit const* one)
+{
+    BotCarryRules::Point const from{ one->GetPositionX(), one->GetPositionY(), one->GetPositionZ() };
+    Creature const* const creature = one->ToCreature();
+    if (one != tank && (!creature || creature->GetVictim() != tank || creature->IsSessile()))
+        return DoorPartsAt(boss, from);
+    return DoorPartsAt(boss, from, [&](float doorYd)
+    {
+        return BotCarryRules::InsideByPull(boss->GetExactDist2d(one), boss->GetExactDist2d(tank), doorYd);
+    });
 }
 
 bool BotBossFloorOrders::ShutsOut(Creature const* boss, Player const* member)

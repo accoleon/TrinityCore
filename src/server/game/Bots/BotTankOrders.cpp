@@ -18,6 +18,7 @@
 #include "BotTankOrders.h"
 #include "BotAI.h"
 #include "BotAIInternal.h"
+#include "BotBurstOrders.h"
 #include "BotDungeonMgrInternal.h"
 #include "BotEncounter.h"
 #include "BotEventLog.h"
@@ -763,7 +764,10 @@ namespace BotTankOrders
                         }
                     // The boss and the melee round it stand up to this far from its tank.
                     constexpr float SpotClearYd = 15.0f;
-                    BotTankAt::Rule const* const rule = BotTankAt::PickClear(policy->TankAts, boss->GetEntry(), boss->GetHealthPct(),
+                    Player const* const holder = findTank(next[boss->GetGUID()]);
+                    bool const keeps = state.Openings[groupGuid][boss->GetGUID()].Keeps(getMSTimeDiff(pullMs[boss->GetGUID()], now),
+                        BotBurstOrders::CarriedPack(controller, groupGuid), holder && holder->IsWithinMeleeRange(boss));
+                    BotTankAt::Rule const* const rule = keeps ? nullptr : BotTankAt::PickClear(policy->TankAts, boss->GetEntry(), boss->GetHealthPct(),
                         casts ? BotTankOrders::CastsDue(boss) : std::vector<BotTankAt::CastDue>(),
                         [boss](float x, float y) { return BotHazard::WandererYards(boss, x, y, SpotClearYd); }, SpotClearYd, heldX, heldY);
                     Player* const tank = rule ? findTank(next[boss->GetGUID()]) : nullptr;
@@ -833,6 +837,8 @@ namespace BotTankOrders
             it = planned.count(it->first) ? std::next(it) : state.Owner.erase(it);
         for (auto it = state.PullMs.begin(); it != state.PullMs.end();)
             it = planned.count(it->first) ? std::next(it) : state.PullMs.erase(it);
+        for (auto it = state.Openings.begin(); it != state.Openings.end();)
+            it = planned.count(it->first) ? std::next(it) : state.Openings.erase(it);
         for (auto it = state.Opened.begin(); it != state.Opened.end();)
             it = planned.count(it->first) ? std::next(it) : state.Opened.erase(it);
         for (auto it = state.SoakSetEndMs.begin(); it != state.SoakSetEndMs.end();)

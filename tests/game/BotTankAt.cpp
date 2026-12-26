@@ -187,3 +187,30 @@ TEST_CASE("Tank spots: an add that still fights keeps the boss through a cast wi
     CHECK(BotTankAt::StaysBeside(false, false));
     CHECK_FALSE(BotTankAt::StaysBeside(true, false));
 }
+
+TEST_CASE("Tank spots: the tank keeps its place at a boss until the creatures carried to him have come", "[BotTankAt]")
+{
+    using BotTankAt::Carried;
+    using BotTankAt::Opening;
+    SECTION("the pack runs at the tank as it strikes the boss from afar, and falls behind before he is there")
+    {
+        Opening opening;
+        CHECK(opening.Keeps(0, Carried::There, false));
+        CHECK(opening.Keeps(2000, Carried::Away, true));
+        CHECK(opening.Keeps(6000, Carried::Away, true));
+        CHECK_FALSE(opening.Keeps(6500, Carried::There, true));
+        // The pack lags again on the way to the spot: the tank walks on.
+        CHECK_FALSE(opening.Keeps(7000, Carried::Away, true));
+    }
+    SECTION("no longer than the opening lasts")
+    {
+        Opening opening;
+        CHECK(opening.Keeps(Opening::OPENING_MS - 1, Carried::Away, true));
+        CHECK_FALSE(opening.Keeps(Opening::OPENING_MS, Carried::Away, true));
+    }
+    SECTION("a boss without a carried pack is taken to its spot at once")
+    {
+        Opening opening;
+        CHECK_FALSE(opening.Keeps(0, Carried::None, false));
+    }
+}
