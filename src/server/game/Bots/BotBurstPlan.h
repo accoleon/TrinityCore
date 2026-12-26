@@ -60,6 +60,7 @@ namespace BotBurstPlan
         uint32 EarlyMs = 5000;          // a press this close before its step is the step's
         uint32 PrepareMs = 2000;        // what a step costs is not spent on anything else from this long before it is due
         uint32 GapMs = 6000;            // no creature fights the party this long: the fight is over
+        uint32 AncientMs = 6000;        // the finisher Ancient Arts readied is kept for a step that waits for it from this long before
         uint32 SoonMs = 1500;           // a spell that is back this soon keeps its place before the member's next one
         uint32 MergeMs = 15000;         // two stands' windows closer than this are one stand of the party
         uint32 EarlyOpenMs = 15000;     // a window opened before its anchor waits this long out of combat past the anchor's projected time for it
@@ -283,6 +284,7 @@ namespace BotBurstPlan
     {
         uint32 Spell = 0;
         uint32 WaitMs = 0;              // no longer than this before the partner's cooldown is back
+        bool Leads = false;             // the step goes out right before the partner: a partner that is ready does not hold it up
     };
 
     /// The partner of a \a what (\a spell) of a member of specialization \a spec, none for a step that stands by itself.
@@ -292,16 +294,31 @@ namespace BotBurstPlan
         constexpr uint32 SPEC_GUARDIAN = 104;
         constexpr uint32 BLOOD_FURY = 20572;
         constexpr uint32 AVATAR = 107574;
+        constexpr uint32 COLOSSUS_SMASH = 167105;
         constexpr uint32 INCARNATION = 102558;
         if (spec == SPEC_ARMS && what == Action::Spell && spell == BLOOD_FURY)
             return Partner{ AVATAR, 120000 };
+        // Avatar costs no global cooldown and is cast with Colossus Smash; one that is more than this away is not worth the wait.
+        if (spec == SPEC_ARMS && what == Action::Spell && spell == AVATAR)
+            return Partner{ COLOSSUS_SMASH, 10000, true };
         if (spec == SPEC_GUARDIAN && what == Action::Trinket)
             return Partner{ INCARNATION, 60000 };
         return std::nullopt;
     }
 
     /// Whether a step waits for its \a partner, whose aura is \a up and whose cooldown is back in \a readyInMs.
-    constexpr bool WaitsForPartner(Partner const& partner, bool up, uint32 readyInMs) { return !up && readyInMs <= partner.WaitMs; }
+    constexpr bool WaitsForPartner(Partner const& partner, bool up, uint32 readyInMs) { return !up && readyInMs <= partner.WaitMs && !(partner.Leads && !readyInMs); }
+
+    /// The buff a member gives to the damage dealer that hits hardest, 0 for a press on the member itself: Power Infusion.
+    constexpr bool GoesToDamageDealer(uint32 spell) { return spell == 10060; }
+
+    /// Whether \a spell is one of the steps of a Subtlety Rogue that wait for the finisher Ancient Arts readies: Secret Technique and what is
+    /// pressed for it (Goremaw's Bite, Shadow Blades, Shadow Dance). The Technique's clone and refill come only with it.
+    constexpr bool WaitsForAncientArts(uint32 spell) { return spell == 280719 || spell == 426591 || spell == 121471 || spell == 185313; }
+
+    /// Whether a ready cooldown goes out before the boss \a window that starts in \a startsInSec though it is not back at its start: the wait for the
+    /// boss is longer than the use delays the press there. A window with the raid haste keeps its cooldowns beside it.
+    TC_GAME_API bool GoesBeforeBoss(Window const& window, double startsInSec, Cooldown const& cooldown);
 
     /// The steps of \a pending tried now, in order. A spell waits for the spells before it; a potion and a trinket for them too, but
     /// nothing waits for a potion, a trinket or the raid haste, which cost no global cooldown, nor for a spell that is on cooldown.

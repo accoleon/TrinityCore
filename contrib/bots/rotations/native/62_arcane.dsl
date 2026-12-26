@@ -118,11 +118,11 @@ when knows(1449) and not knows(448601) and ready(1449) and in_combat and enemies
 when knows(1449) and not knows(448601) and ready(1449) and in_combat and melee_attackers_within(10) >= 2 and self_mana_pct >= 40 -> cast 1449 self
 # Arcane Blast: the builder and the filler.
 when knows(30451) and ready(30451) and in_combat and victim -> cast 30451 victim
-# Arcane Blast not castable (moving, out of mana): Arcane Barrage with any charge (it refunds the charges it spends, so a
-# short-Salvo Barrage costs only its Salvo stacks), else Arcane Explosion with 3+ enemies within 10 yards and no
+# Arcane Blast not castable (moving, out of mana): Arcane Barrage with any charge (it refunds the charges it spends) and, with the
+# Sunfury tree, from 8 Salvo stacks, the first Meteorite's worth; else Arcane Explosion with 3+ enemies within 10 yards and no
 # Clearcasting: Clearcasting makes the next Arcane Explosion free and is spent on it, and a single-target Arcane
 # Explosion is a few thousand damage against an Arcane Missiles channel's two hundred thousand. No Fire Blast: an Arcane
 # mage's Fire Blast 319836 resolves to Arcane Barrage, which at zero Arcane Charges deals a fraction of a charged one and
 # spends the Arcane Salvo stacks.
-when knows(44425) and ready(44425) and in_combat and victim and power(16) >= 1 -> cast 44425 victim
+when knows(44425) and ready(44425) and in_combat and victim and power(16) >= 1 and (aura_stacks(1242974) >= 8 or not knows(448601)) -> cast 44425 victim
 when knows(1449) and ready(1449) and in_combat and enemies_within(10) >= 3 and not has_aura(263725) -> cast 1449 self

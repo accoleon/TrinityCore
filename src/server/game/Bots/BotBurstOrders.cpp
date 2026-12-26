@@ -399,9 +399,13 @@ namespace
                 if (step.Spec == spec && step.What == what && (what != Action::Spell || step.Spell == spell) && !(progress.Stood && !WaitsForPack(bot, what)))
                 {
                     double const startsInSec = StartsInSec(party, track, i, now);
-                    BotBurstPlan::Cooldown const cooldown = CooldownOf(track, bot, what, spell);
+                    BotBurstPlan::Cooldown const current = CooldownOf(track, bot, what, spell);
+                    BotBurstPlan::Cooldown const cooldown = used ? BotBurstPlan::BeforeUse(current) : current;
                     bool const sooner = &config == &CONFIG && what == Action::Spell && progress.At == BotBurstPlan::Phase::Ahead && !progress.Again && track.Larger.count(uint32(i));
-                    if (!BotBurstPlan::Keeps(step, startsInSec, used ? BotBurstPlan::BeforeUse(cooldown) : cooldown, sooner ? SOONER_CONFIG : config))
+                    if (!BotBurstPlan::Keeps(step, startsInSec, cooldown, sooner ? SOONER_CONFIG : config))
+                        return std::nullopt;
+                    if (track.Plan == party.Of(Kind::Burst).Plan && what == Action::Spell && progress.At == BotBurstPlan::Phase::Ahead && Deals(bot)
+                        && BotBurstPlan::GoesBeforeBoss(window, startsInSec + double(step.OffsetMs) / 1000.0, cooldown))
                         return std::nullopt;
                     return uint32(startsInSec * 1000.0) + step.OffsetMs;
                 }
@@ -433,6 +437,15 @@ namespace
         return bot->GetGroup() && bot->GetMap() && bot->GetMap()->IsDungeon() && !bot->GetMap()->IsRaid() ? BotControllerRef::OfObject(bot) : BotControllerRef();
     }
 
+    /// Whether the debuff of \a spell is up on \a bot's target from its own cast.
+    bool OnTarget(Player const* bot, uint32 spell)
+    {
+        constexpr uint32 COLOSSUS_SMASH = 167105;
+        constexpr uint32 COLOSSUS_SMASH_DEBUFF = 208086;
+        Unit const* const victim = bot->GetVictim();
+        return victim && victim->HasAura(spell == COLOSSUS_SMASH ? COLOSSUS_SMASH_DEBUFF : spell, bot->GetGUID());
+    }
+
     /// Whether \a bot would press \a what (\a spell) without the cooldown it goes with.
     bool WithoutPartner(Player const* bot, Action what, uint32 spell)
     {
@@ -440,7 +453,8 @@ namespace
         if (!partner || !bot->HasSpell(partner->Spell))
             return false;
         SpellInfo const* const info = sSpellMgr->GetSpellInfo(partner->Spell, DIFFICULTY_NONE);
-        return info && BotBurstPlan::WaitsForPartner(*partner, bot->HasAura(partner->Spell), BotRotationDetail::ReadyInMs(bot, info));
+        return info && BotBurstPlan::WaitsForPartner(*partner, partner->Leads ? OnTarget(bot, partner->Spell) : bot->HasAura(partner->Spell),
+            BotRotationDetail::ReadyInMs(bot, info));
     }
 
     void WindowRow(Kind kind, BotBurstOrders::PartyState const& party, BotBurstOrders::Track const& track, std::size_t index, Player const* tank, ObjectGuid group, char const* result, uint32 now)
@@ -1281,6 +1295,8 @@ bool BotBurstOrders::StaysAtPack(Player const* bot, Unit const* caster)
 
 uint32 BotBurstOrders::LeftShort(Player const* bot, SpellInfo const* cast)
 {
+    constexpr uint32 SECRET_TECHNIQUE = 280719;
+    constexpr uint32 ANCIENT_ARTS_READY = 1269163;
     struct Near { uint32 Spell; uint32 InMs; };
     std::vector<Near> steps;
     {
@@ -1295,7 +1311,8 @@ uint32 BotBurstOrders::LeftShort(Player const* bot, SpellInfo const* cast)
                     continue;
                 if (order.Spell == cast->Id)
                     return 0;
-                if (int64 const inMs = BotOrder::Diff(order.Burst.FireAtMs, now); inMs <= int64(CONFIG.PrepareMs))
+                if (int64 const inMs = BotOrder::Diff(order.Burst.FireAtMs, now); inMs <= int64(CONFIG.PrepareMs)
+                    || (order.Spell == SECRET_TECHNIQUE && inMs <= int64(CONFIG.AncientMs) && bot->HasAura(ANCIENT_ARTS_READY)))
                     steps.push_back({ order.Spell, uint32(std::max<int64>(0, inMs)) });
             }
     }

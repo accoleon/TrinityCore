@@ -1554,6 +1554,7 @@ namespace
             slot = std::make_unique<BotRotationDsl::Program>();
             std::string const text = what == BotBurstPlan::Action::DamagePotion ? "when in_combat -> use_item damage_potion"
                 : what == BotBurstPlan::Action::Trinket ? "when in_combat -> use_trinket"
+                : BotBurstPlan::GoesToDamageDealer(spell) ? Trinity::StringFormat("when knows({0}) and ready({0}) and top_damage_ally({0}) -> cast {0} top_damage_ally({0})", spell)
                 : Trinity::StringFormat("when knows({0}) and ready({0}) and affordable({0}) -> cast {0}", spell);
             std::string error;
             if (!BotRotationDsl::Parse(text, *slot, error))
@@ -1582,6 +1583,8 @@ bool BotRotationMgr::RunBurstOrders(Player* bot)
     }
     // Combo points a finisher waits for, and no longer than this: the step's worth is mostly its moment.
     constexpr uint32 POINTS_WAIT_MS = 4000;
+    constexpr uint32 SPELL_ANCIENT_ARTS = 1268939;
+    constexpr uint32 SPELL_ANCIENT_ARTS_READY = 1269163;
     for (BotBurstOrders::Press const& press : presses)
     {
         if (!CanAct(bot))
@@ -1589,7 +1592,7 @@ bool BotRotationMgr::RunBurstOrders(Player* bot)
             BotBurstOrders::NoteHeld(bot, press.Id, "stunned");
             return false;
         }
-        if (!press.InReach)
+        if (!press.InReach && !(press.What == BotBurstPlan::Action::Spell && BotBurstPlan::GoesToDamageDealer(press.Spell)))
         {
             BotBurstOrders::NoteHeld(bot, press.Id, "no_enemy_in_reach");
             return false;
@@ -1610,6 +1613,12 @@ bool BotRotationMgr::RunBurstOrders(Player* bot)
                 && std::any_of(costs.begin(), costs.end(), [](SpellPowerCost const& cost) { return cost.Power == POWER_COMBO_POINTS; }))
             {
                 BotBurstOrders::NoteHeld(bot, press.Id, "combo_points");
+                continue;
+            }
+            // The builders of the rotation ready the finisher in the meantime.
+            if (press.LateMs < POINTS_WAIT_MS && BotBurstPlan::WaitsForAncientArts(press.Spell) && bot->HasAura(SPELL_ANCIENT_ARTS) && !bot->HasAura(SPELL_ANCIENT_ARTS_READY))
+            {
+                BotBurstOrders::NoteHeld(bot, press.Id, "ancient_arts");
                 continue;
             }
         }

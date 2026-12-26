@@ -2683,8 +2683,8 @@ class spell_mage_hot_streak : public AuraScript
 };
 
 // 390218 - Overflowing Energy
-// A primary-target hit of Arcane Barrage, Fireball or Frostbolt that does not crit adds a stack of 394195 (critical strike
-// chance of that spell); a crit removes the stacks.
+// Each hit of Arcane Barrage, Fireball or Frostbolt that does not crit adds a stack of 394195 (critical strike chance of that
+// spell), a crit removes the stacks: on every target a Barrage strikes, one after the other.
 class spell_mage_overflowing_energy : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -2695,8 +2695,7 @@ class spell_mage_overflowing_energy : public AuraScript
     bool CheckProc(ProcEventInfo& eventInfo) const
     {
         SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
-        Spell const* spell = eventInfo.GetProcSpell();
-        if (!spellInfo || !spell || !eventInfo.GetActionTarget())
+        if (!spellInfo || !eventInfo.GetActionTarget())
             return false;
 
         switch (spellInfo->Id)
@@ -2704,12 +2703,10 @@ class spell_mage_overflowing_energy : public AuraScript
             case SPELL_MAGE_ARCANE_BARRAGE:
             case SPELL_MAGE_FIREBALL_OVERFLOWING:
             case SPELL_MAGE_FROSTBOLT:
-                break;
+                return true;
             default:
                 return false;
         }
-
-        return eventInfo.GetActionTarget()->GetGUID() == spell->m_targets.GetObjectTargetGUID();
     }
 
     void HandleProc(ProcEventInfo const& eventInfo) const

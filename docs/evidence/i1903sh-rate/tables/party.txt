@@ -1,0 +1,35 @@
+# rs.sqlite
+log-23320902: log 1031 M in 471 fight s = 2.19 M/s
+   sa: 605 M in 441 fight s = 1.37 M/s, ratio 0.63, of the log's damage 0.59, deaths [(260, 'Priest-Holy'), (287, 'Rogue-Subtlety')]
+   sc: 736 M in 429 fight s = 1.72 M/s, ratio 0.78, of the log's damage 0.71, deaths []
+   sb: 621 M in 450 fight s = 1.38 M/s, ratio 0.63, of the log's damage 0.60, deaths []
+   all keys: median 0.63 worst 0.63; without a death: 2 keys, median 0.71 worst 0.63
+log-24460440: log 840 M in 454 fight s = 1.85 M/s
+   sg: 626 M in 405 fight s = 1.55 M/s, ratio 0.84, of the log's damage 0.75, deaths [(111, 'Rogue-Subtlety')]
+   sh: 610 M in 445 fight s = 1.37 M/s, ratio 0.74, of the log's damage 0.73, deaths []
+   si: 703 M in 451 fight s = 1.56 M/s, ratio 0.84, of the log's damage 0.84, deaths []
+   all keys: median 0.84 worst 0.74; without a death: 2 keys, median 0.79 worst 0.74
+log-24953478: log 1111 M in 489 fight s = 2.27 M/s
+   sk: 1053 M in 484 fight s = 2.18 M/s, ratio 0.96, of the log's damage 0.95, deaths []
+   sl: 1107 M in 485 fight s = 2.28 M/s, ratio 1.00, of the log's damage 1.00, deaths []
+   sj: 970 M in 453 fight s = 2.14 M/s, ratio 0.94, of the log's damage 0.87, deaths []
+   all keys: median 0.96 worst 0.94; without a death: 3 keys, median 0.96 worst 0.94
+# sh.sqlite
+log-23320902: log 1031 M in 471 fight s = 2.19 M/s
+   wc: 778 M in 475 fight s = 1.64 M/s, ratio 0.75, of the log's damage 0.75, deaths []
+   wd: 774 M in 465 fight s = 1.67 M/s, ratio 0.76, of the log's damage 0.75, deaths []
+   wb: 752 M in 432 fight s = 1.74 M/s, ratio 0.80, of the log's damage 0.73, deaths []
+   we: 780 M in 467 fight s = 1.67 M/s, ratio 0.76, of the log's damage 0.76, deaths []
+   wa: 728 M in 471 fight s = 1.55 M/s, ratio 0.71, of the log's damage 0.71, deaths []
+   all keys: median 0.76 worst 0.71; without a death: 5 keys, median 0.76 worst 0.71
+log-24460440: log 840 M in 454 fight s = 1.85 M/s
+   wi: 608 M in 413 fight s = 1.47 M/s, ratio 0.80, of the log's damage 0.72, deaths []
+   wh: 606 M in 449 fight s = 1.35 M/s, ratio 0.73, of the log's damage 0.72, deaths []
+   wf: 759 M in 436 fight s = 1.74 M/s, ratio 0.94, of the log's damage 0.90, deaths []
+   wg: 719 M in 439 fight s = 1.64 M/s, ratio 0.88, of the log's damage 0.86, deaths []
+   all keys: median 0.84 worst 0.73; without a death: 4 keys, median 0.84 worst 0.73
+log-24953478: log 1111 M in 489 fight s = 2.27 M/s
+   wj: 1024 M in 488 fight s = 2.10 M/s, ratio 0.92, of the log's damage 0.92, deaths []
+   wl: 935 M in 465 fight s = 2.01 M/s, ratio 0.89, of the log's damage 0.84, deaths []
+   wk: 1028 M in 480 fight s = 2.14 M/s, ratio 0.94, of the log's damage 0.93, deaths []
+   all keys: median 0.92 worst 0.89; without a death: 3 keys, median 0.92 worst 0.89

@@ -1,0 +1,55 @@
+
+log-23320902 Rogue-Subtlety: 1+ out sec 216/253 k/s 119/134 | 1+ in  sec 42/51 k/s 439/264 | 4+ out sec 57/43 k/s 318/216 | 4+ in  sec 8/7 k/s 1319/474 | 7+ out sec 84/53 k/s 600/354 | 7+ in  sec 37/17 k/s 1466/1107 | 11+ out sec 47/41 k/s 755/447 | 11+ in  sec 63/41 k/s 2432/2153
+   log 366 M ours 205 M; by the seconds 102 M, by the rate in the same state 59 M: {('out', 1): -3.7, ('in', 1): 8.9, ('out', 4): 4.4, ('in', 4): 6.2, ('out', 7): 13.0, ('in', 7): 6.1, ('out', 11): 12.5, ('in', 11): 11.6}
+
+log-23320902 Mage-Arcane: 1+ out sec 210/250 k/s 118/119 | 1+ in  sec 48/55 k/s 297/284 | 4+ out sec 63/48 k/s 236/119 | 4+ in  sec 2/3 k/s 867/439 | 7+ out sec 81/45 k/s 535/278 | 7+ in  sec 40/25 k/s 1289/1042 | 11+ out sec 50/57 k/s 413/533 | 11+ in  sec 60/25 k/s 1632/1605
+   log 269 M ours 161 M; by the seconds 89 M, by the rate in the same state 19 M: {('out', 1): -0.3, ('in', 1): 0.7, ('out', 4): 5.6, ('in', 4): 1.1, ('out', 7): 11.5, ('in', 7): 6.2, ('out', 11): -6.8, ('in', 11): 0.7}
+
+log-23320902 Warrior-Arms: 1+ out sec 190/206 k/s 145/155 | 1+ in  sec 68/98 k/s 258/218 | 4+ out sec 58/44 k/s 283/198 | 4+ in  sec 7/7 k/s 562/385 | 7+ out sec 91/49 k/s 637/430 | 7+ in  sec 30/20 k/s 713/677 | 11+ out sec 40/44 k/s 580/457 | 11+ in  sec 70/38 k/s 1147/1445
+   log 248 M ours 175 M; by the seconds 62 M, by the rate in the same state 12 M: {('out', 1): -2.2, ('in', 1): 3.9, ('out', 4): 3.7, ('in', 4): 1.2, ('out', 7): 10.2, ('in', 7): 0.7, ('out', 11): 5.4, ('in', 11): -11.3}
+
+log-24460440 Rogue-Subtlety: 1+ out sec 175/175 k/s 94/125 | 1+ in  sec 25/35 k/s 332/321 | 4+ out sec 101/110 k/s 255/278 | 4+ in  sec 31/35 k/s 812/760 | 7+ out sec 48/36 k/s 423/322 | 7+ in  sec 19/18 k/s 2293/1520 | 11+ out sec 86/64 k/s 669/481 | 11+ in  sec 50/30 k/s 2041/2011
+   log 299 M ours 219 M; by the seconds 56 M, by the rate in the same state 24 M: {('out', 1): -5.4, ('in', 1): 0.4, ('out', 4): -2.6, ('in', 4): 1.8, ('out', 7): 3.7, ('in', 7): 13.7, ('out', 11): 12.0, ('in', 11): 0.9}
+
+log-24460440 Mage-Arcane: 1+ out sec 175/177 k/s 118/116 | 1+ in  sec 25/33 k/s 285/285 | 4+ out sec 105/105 k/s 301/222 | 4+ in  sec 27/40 k/s 583/757 | 7+ out sec 44/41 k/s 284/167 | 7+ in  sec 23/13 k/s 840/791 | 11+ out sec 86/64 k/s 569/387 | 11+ in  sec 50/29 k/s 1064/1312
+   log 209 M ours 164 M; by the seconds 34 M, by the rate in the same state 12 M: {('out', 1): 0.4, ('in', 1): 0.0, ('out', 4): 8.3, ('in', 4): -6.9, ('out', 7): 4.8, ('in', 7): 0.6, ('out', 11): 11.7, ('in', 11): -7.3}
+
+log-24460440 Warlock-Demonology: 1+ out sec 143/144 k/s 103/86 | 1+ in  sec 57/67 k/s 314/157 | 4+ out sec 90/109 k/s 202/181 | 4+ in  sec 42/36 k/s 613/571 | 7+ out sec 43/37 k/s 218/119 | 7+ in  sec 24/17 k/s 733/687 | 11+ out sec 86/58 k/s 497/378 | 11+ in  sec 50/36 k/s 1394/1364
+   log 216 M ours 149 M; by the seconds 38 M, by the rate in the same state 29 M: {('out', 1): 2.4, ('in', 1): 10.4, ('out', 4): 2.3, ('in', 4): 1.5, ('out', 7): 3.7, ('in', 7): 0.8, ('out', 11): 6.9, ('in', 11): 1.1}
+
+log-24953478 Rogue-Subtlety: 1+ out sec 179/182 k/s 161/149 | 1+ in  sec 44/40 k/s 419/412 | 4+ out sec 61/57 k/s 220/107 | 4+ in  sec 6/14 k/s 1263/535 | 7+ out sec 52/59 k/s 617/452 | 7+ in  sec 26/12 k/s 1511/1201 | 11+ out sec 105/107 k/s 655/484 | 11+ in  sec 74/70 k/s 2536/2228
+   log 396 M ours 307 M; by the seconds 16 M, by the rate in the same state 73 M: {('out', 1): 2.1, ('in', 1): 0.3, ('out', 4): 6.4, ('in', 4): 10.4, ('out', 7): 9.7, ('in', 7): 3.8, ('out', 11): 18.3, ('in', 11): 21.7}
+
+log-24953478 Warrior-Arms: 1+ out sec 157/168 k/s 180/166 | 1+ in  sec 66/54 k/s 243/236 | 4+ out sec 50/59 k/s 215/175 | 4+ in  sec 17/12 k/s 578/327 | 7+ out sec 70/51 k/s 529/367 | 7+ in  sec 8/20 k/s 567/745 | 11+ out sec 87/101 k/s 589/476 | 11+ in  sec 92/76 k/s 922/1067
+   log 242 M ours 218 M; by the seconds 11 M, by the rate in the same state 13 M: {('out', 1): 2.3, ('in', 1): 0.4, ('out', 4): 2.4, ('in', 4): 3.1, ('out', 7): 8.3, ('in', 7): -3.5, ('out', 11): 11.4, ('in', 11): -11.0}
+
+log-24953478 Shaman-Enhancement: 1+ out sec 180/187 k/s 174/177 | 1+ in  sec 43/35 k/s 420/425 | 4+ out sec 42/64 k/s 128/187 | 4+ in  sec 25/7 k/s 680/705 | 7+ out sec 65/64 k/s 429/405 | 7+ in  sec 13/7 k/s 1071/1267 | 11+ out sec 135/105 k/s 516/580 | 11+ in  sec 44/73 k/s 2267/2096
+   log 283 M ours 312 M; by the seconds -31 M, by the rate in the same state 1 M: {('out', 1): -0.6, ('in', 1): -0.2, ('out', 4): -3.8, ('in', 4): -0.2, ('out', 7): 1.6, ('in', 7): -1.3, ('out', 11): -6.7, ('in', 11): 12.4}
+# the wave
+
+log-23320902 Rogue-Subtlety: 1+ out sec 216/243 k/s 119/145 | 1+ in  sec 42/51 k/s 439/268 | 4+ out sec 57/58 k/s 318/136 | 4+ in  sec 8/4 k/s 1319/438 | 7+ out sec 84/62 k/s 600/423 | 7+ in  sec 37/24 k/s 1466/1075 | 11+ out sec 47/47 k/s 755/469 | 11+ in  sec 63/50 k/s 2432/1904
+   log 366 M ours 227 M; by the seconds 63 M, by the rate in the same state 77 M: {('out', 1): -6.2, ('in', 1): 8.7, ('out', 4): 10.6, ('in', 4): 3.7, ('out', 7): 11.0, ('in', 7): 9.2, ('out', 11): 13.6, ('in', 11): 26.2}
+
+log-23320902 Mage-Arcane: 1+ out sec 210/247 k/s 118/127 | 1+ in  sec 48/47 k/s 297/287 | 4+ out sec 63/60 k/s 236/129 | 4+ in  sec 2/3 k/s 867/475 | 7+ out sec 81/61 k/s 535/414 | 7+ in  sec 40/24 k/s 1289/1166 | 11+ out sec 50/54 k/s 413/385 | 11+ in  sec 60/43 k/s 1632/1486
+   log 269 M ours 192 M; by the seconds 53 M, by the rate in the same state 24 M: {('out', 1): -2.1, ('in', 1): 0.5, ('out', 4): 6.4, ('in', 4): 1.1, ('out', 7): 7.4, ('in', 7): 3.0, ('out', 11): 1.5, ('in', 11): 6.3}
+
+log-23320902 Warrior-Arms: 1+ out sec 190/203 k/s 145/163 | 1+ in  sec 68/91 k/s 258/215 | 4+ out sec 58/54 k/s 283/173 | 4+ in  sec 7/9 k/s 562/415 | 7+ out sec 91/63 k/s 637/472 | 7+ in  sec 30/22 k/s 713/760 | 11+ out sec 40/45 k/s 580/510 | 11+ in  sec 70/52 k/s 1147/1358
+   log 248 M ours 205 M; by the seconds 34 M, by the rate in the same state 9 M: {('out', 1): -3.7, ('in', 1): 3.9, ('out', 4): 5.9, ('in', 4): 1.3, ('out', 7): 10.4, ('in', 7): -1.0, ('out', 11): 3.2, ('in', 11): -10.9}
+
+log-24460440 Rogue-Subtlety: 1+ out sec 175/201 k/s 94/121 | 1+ in  sec 25/44 k/s 332/258 | 4+ out sec 101/109 k/s 255/230 | 4+ in  sec 31/32 k/s 812/747 | 7+ out sec 48/39 k/s 423/262 | 7+ in  sec 19/10 k/s 2293/1772 | 11+ out sec 86/54 k/s 669/534 | 11+ in  sec 50/37 k/s 2041/2134
+   log 299 M ours 221 M; by the seconds 60 M, by the rate in the same state 18 M: {('out', 1): -5.4, ('in', 1): 3.2, ('out', 4): 2.7, ('in', 4): 2.1, ('out', 7): 6.3, ('in', 7): 5.5, ('out', 11): 7.2, ('in', 11): -3.4}
+
+log-24460440 Mage-Arcane: 1+ out sec 175/208 k/s 118/112 | 1+ in  sec 25/38 k/s 285/267 | 4+ out sec 105/108 k/s 301/233 | 4+ in  sec 27/32 k/s 583/710 | 7+ out sec 44/40 k/s 284/203 | 7+ in  sec 23/10 k/s 840/875 | 11+ out sec 86/54 k/s 569/374 | 11+ in  sec 50/36 k/s 1064/1484
+   log 209 M ours 173 M; by the seconds 33 M, by the rate in the same state 3 M: {('out', 1): 1.3, ('in', 1): 0.7, ('out', 4): 7.3, ('in', 4): -4.1, ('out', 7): 3.2, ('in', 7): -0.4, ('out', 11): 10.6, ('in', 11): -15.3}
+
+log-24460440 Warlock-Demonology: 1+ out sec 143/172 k/s 103/97 | 1+ in  sec 57/73 k/s 314/191 | 4+ out sec 90/90 k/s 202/197 | 4+ in  sec 42/51 k/s 613/504 | 7+ out sec 43/34 k/s 218/102 | 7+ in  sec 24/16 k/s 733/618 | 11+ out sec 86/54 k/s 497/414 | 11+ in  sec 50/37 k/s 1394/1569
+   log 216 M ours 168 M; by the seconds 29 M, by the rate in the same state 20 M: {('out', 1): 1.0, ('in', 1): 8.9, ('out', 4): 0.4, ('in', 4): 5.6, ('out', 7): 3.9, ('in', 7): 1.8, ('out', 11): 4.5, ('in', 11): -6.5}
+
+log-24953478 Rogue-Subtlety: 1+ out sec 179/200 k/s 161/150 | 1+ in  sec 44/45 k/s 419/348 | 4+ out sec 61/58 k/s 220/126 | 4+ in  sec 6/3 k/s 1263/483 | 7+ out sec 52/42 k/s 617/503 | 7+ in  sec 26/18 k/s 1511/1392 | 11+ out sec 105/120 k/s 655/466 | 11+ in  sec 74/64 k/s 2536/2280
+   log 396 M ours 302 M; by the seconds 35 M, by the rate in the same state 59 M: {('out', 1): 2.2, ('in', 1): 3.2, ('out', 4): 5.5, ('in', 4): 2.6, ('out', 7): 4.8, ('in', 7): 2.1, ('out', 11): 22.7, ('in', 11): 16.3}
+
+log-24953478 Warrior-Arms: 1+ out sec 157/187 k/s 180/162 | 1+ in  sec 66/58 k/s 243/230 | 4+ out sec 50/50 k/s 215/171 | 4+ in  sec 17/11 k/s 578/300 | 7+ out sec 70/48 k/s 529/462 | 7+ in  sec 8/12 k/s 567/777 | 11+ out sec 87/105 k/s 589/461 | 11+ in  sec 92/79 k/s 922/1007
+   log 242 M ours 215 M; by the seconds 10 M, by the rate in the same state 17 M: {('out', 1): 3.4, ('in', 1): 0.8, ('out', 4): 2.2, ('in', 4): 3.2, ('out', 7): 3.2, ('in', 7): -2.4, ('out', 11): 13.4, ('in', 11): -6.7}
+
+log-24953478 Shaman-Enhancement: 1+ out sec 180/203 k/s 174/155 | 1+ in  sec 43/42 k/s 420/365 | 4+ out sec 42/51 k/s 128/103 | 4+ in  sec 25/11 k/s 680/665 | 7+ out sec 65/56 k/s 429/482 | 7+ in  sec 13/4 k/s 1071/1008 | 11+ out sec 135/122 k/s 516/580 | 11+ in  sec 44/62 k/s 2267/2120
+   log 283 M ours 293 M; by the seconds -16 M, by the rate in the same state 6 M: {('out', 1): 3.8, ('in', 1): 2.3, ('out', 4): 1.3, ('in', 4): 0.2, ('out', 7): -3.0, ('in', 7): 0.2, ('out', 11): -7.8, ('in', 11): 9.2}

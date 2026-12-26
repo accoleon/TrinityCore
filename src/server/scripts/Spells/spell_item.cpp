@@ -5398,6 +5398,41 @@ class spell_item_voracious_heart_of_ulatek : public AuraScript
     }
 };
 
+// 1295058 - Wavecaller's Seastone: each proc moves the tide by one stack of Tidal Insight 1295057, which gives the equip aura's
+// effect 0 as Intellect a stack: up to its most stacks, then down until none is left, then up again.
+class spell_item_wavecallers_seastone : public AuraScript
+{
+    static constexpr uint32 SPELL_TIDAL_INSIGHT = 1295057;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_TIDAL_INSIGHT, EFFECT_0 } });
+    }
+
+    void HandleProc(AuraEffect* aurEff, ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        Unit* const target = GetTarget();
+        Aura* const tide = target->GetAura(SPELL_TIDAL_INSIGHT);
+        if (!tide)
+            _ebbs = false;
+        else if (tide->GetStackAmount() >= tide->CalcMaxStackAmount())
+            _ebbs = true;
+
+        if (_ebbs)
+            tide->ModStackAmount(-1);
+        else
+            target->CastSpell(target, SPELL_TIDAL_INSIGHT, CastSpellExtraArgs(aurEff).AddSpellMod(SPELLVALUE_BASE_POINT0, aurEff->GetAmount()));
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_item_wavecallers_seastone::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+
+    bool _ebbs = false;
+};
+
 // 1292291 - Gebbo's Bottomless Bag: each proc pulls one of six artifacts out of the bag. The equip aura holds their amounts:
 // effect 0 the Critical Strike a second of Seriously Sharp Seashell and effect 4 its bleeding cut, effect 1 the Mastery Tattered Tortollan Scroll starts at,
 // effect 2 the Versatility Brittle Torga Totem starts at and effect 7 what each of the bearer's hits takes off it, effect 3 the
@@ -6496,6 +6531,7 @@ void AddSC_item_spell_scripts()
     RegisterSpellScript(spell_item_seed_of_the_devouring_wild);
     RegisterSpellScript(spell_item_font_of_venomous_rage);
     RegisterSpellScript(spell_item_voracious_heart_of_ulatek);
+    RegisterSpellScript(spell_item_wavecallers_seastone);
     RegisterSpellScript(spell_item_gebbos_bottomless_bag);
     RegisterSpellScript(spell_item_gebbos_bottomless_bag_drift);
     RegisterSpellScript(spell_item_gebbos_bottomless_bag_totem);

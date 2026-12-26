@@ -1,0 +1,51 @@
+# i1903rs, keys sb si sj sk
+
+## log-23320902: seconds with a blow and nobody dead: log 554, ours [('sb', 519)]
+  seconds a key by creatures struck 1-1: 160/243 2-3: 98/87 4-6: 65/49 7-10: 121/65 11-99: 110/75
+  Rogue-Subtlety       log   366 M ours   248 M  ratio 0.68 |   172/165     170/166     441/273     865/493    1716/1163 
+  Mage-Arcane          log   269 M ours   215 M  ratio 0.80 |   145/150     162/137     255/133     784/554    1078/925  
+  Warrior-Arms         log   248 M ours   228 M  ratio 0.92 |   179/166     167/184     313/239     656/464     941/1016 
+  Druid-Guardian       log   137 M ours   134 M  ratio 0.98 |    80/58       98/83      145/99      330/233     593/748  
+  Priest-Holy          log    16 M ours     9 M  ratio 0.56 |    15/16       10/25       13/15       67/11       35/16   
+
+## log-24460440: seconds with a blow and nobody dead: log 535, ours [('si', 537)]
+  seconds a key by creatures struck 1-1: 145/191 2-3: 55/44 4-6: 132/145 7-10: 67/65 11-99: 136/92
+  Rogue-Subtlety       log   299 M ours   281 M  ratio 0.94 |   151/157      54/86      386/410     953/734    1173/1102 
+  Warlock-Demonology   log   216 M ours   185 M  ratio 0.86 |   166/109     154/81      333/312     403/368     827/729  
+  Mage-Arcane          log   209 M ours   208 M  ratio 0.99 |   159/161      86/90      359/382     475/418     751/744  
+  Monk-Brewmaster      log    97 M ours   102 M  ratio 1.05 |    74/66       73/91      167/177     208/191     340/376  
+  Paladin-Holy         log    24 M ours    37 M  ratio 1.51 |    32/32       22/9        28/56       88/89       66/135  
+
+## log-24953478: seconds with a blow and nobody dead: log 547, ours [('sk', 563), ('sj', 527)]
+  seconds a key by creatures struck 1-1: 157/139 2-3: 66/90 4-6: 67/68 7-10: 78/71 11-99: 179/176
+  Rogue-Subtlety       log   396 M ours   301 M  ratio 0.76 |   192/164     260/235     314/142     915/666    1433/1109 
+  Shaman-Enhancement   log   283 M ours   302 M  ratio 1.07 |   167/186     350/248     334/246     536/436     947/1154 
+  Warrior-Arms         log   242 M ours   217 M  ratio 0.90 |   155/156     301/205     307/199     533/482     760/716  
+  Druid-Guardian       log   139 M ours   151 M  ratio 1.09 |    78/74      137/116     178/126     270/263     472/573  
+  Paladin-Holy         log    55 M ours    59 M  ratio 1.09 |    39/35       50/46       52/49       98/93      191/226  
+
+# the wave
+
+## log-23320902: seconds with a blow and nobody dead: log 554, ours [('wc', 548), ('wd', 543), ('wb', 518), ('we', 548), ('wa', 536)]
+  seconds a key by creatures struck 1-1: 160/202 2-3: 98/91 4-6: 65/62 7-10: 121/85 11-99: 110/97
+  Rogue-Subtlety       log   366 M ours   258 M  ratio 0.71 |   172/162     170/174     441/156     865/603    1716/1203 
+  Mage-Arcane          log   269 M ours   222 M  ratio 0.82 |   145/142     162/176     255/145     784/629    1078/875  
+  Warrior-Arms         log   248 M ours   231 M  ratio 0.93 |   179/182     167/172     313/207     656/546     941/961  
+  Druid-Guardian       log   137 M ours   147 M  ratio 1.07 |    80/62       98/87      145/109     330/346     593/723  
+  Priest-Holy          log    16 M ours    21 M  ratio 1.26 |    15/13       10/28       13/25       67/59       35/63   
+
+## log-24460440: seconds with a blow and nobody dead: log 535, ours [('wi', 506), ('wh', 540), ('wf', 522), ('wg', 536)]
+  seconds a key by creatures struck 1-1: 145/206 2-3: 55/38 4-6: 132/141 7-10: 67/50 11-99: 136/91
+  Rogue-Subtlety       log   299 M ours   276 M  ratio 0.92 |   151/143      54/156     386/347     953/582    1173/1186 
+  Warlock-Demonology   log   216 M ours   205 M  ratio 0.95 |   166/121     154/148     333/309     403/266     827/888  
+  Mage-Arcane          log   209 M ours   206 M  ratio 0.99 |   159/140      86/114     359/343     475/338     751/820  
+  Monk-Brewmaster      log    97 M ours   104 M  ratio 1.07 |    74/69       73/82      167/173     208/183     340/397  
+  Paladin-Holy         log    24 M ours    38 M  ratio 1.56 |    32/29       22/33       28/65       88/78       66/135  
+
+## log-24953478: seconds with a blow and nobody dead: log 547, ours [('wj', 548), ('wl', 538), ('wk', 566)]
+  seconds a key by creatures struck 1-1: 157/148 2-3: 66/97 4-6: 67/61 7-10: 78/60 11-99: 179/184
+  Rogue-Subtlety       log   396 M ours   306 M  ratio 0.77 |   192/169     260/214     314/145     915/765    1433/1094 
+  Shaman-Enhancement   log   283 M ours   292 M  ratio 1.03 |   167/166     350/229     334/201     536/514     947/1102 
+  Warrior-Arms         log   242 M ours   217 M  ratio 0.90 |   155/164     301/199     307/195     533/524     760/696  
+  Druid-Guardian       log   139 M ours   143 M  ratio 1.03 |    78/75      137/105     178/116     270/329     472/507  
+  Paladin-Holy         log    55 M ours    51 M  ratio 0.93 |    39/39       50/36       52/24       98/85      191/193  

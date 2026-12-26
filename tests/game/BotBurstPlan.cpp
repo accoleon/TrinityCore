@@ -416,6 +416,43 @@ TEST_CASE("BotBurstPlan: the steps count from the gathered pack without the time
     REQUIRE(changes[1].StartMs + 3600 == 11000);
 }
 
+TEST_CASE("BotBurstPlan: a cooldown goes out before a boss that is far away", "[BotBurstPlan]")
+{
+    Window boss;
+    boss.At = Anchor::Boss;
+    Cooldown blades;
+    blades.Ready = 1;
+    blades.Sec = 90.0;
+    REQUIRE(GoesBeforeBoss(boss, 80.0, blades));
+    REQUIRE_FALSE(GoesBeforeBoss(boss, 40.0, blades));
+
+    Cooldown away = blades;
+    away.Ready = 0;
+    REQUIRE_FALSE(GoesBeforeBoss(boss, 80.0, away));
+
+    Window stand = boss;
+    stand.At = Anchor::Stand;
+    REQUIRE_FALSE(GoesBeforeBoss(stand, 80.0, blades));
+
+    Step haste;
+    haste.What = Action::RaidHaste;
+    boss.Steps.push_back(haste);
+    REQUIRE_FALSE(GoesBeforeBoss(boss, 80.0, blades));
+}
+
+TEST_CASE("BotBurstPlan: Secret Technique and its cooldowns wait for Ancient Arts", "[BotBurstPlan]")
+{
+    for (uint32 const spell : { 280719, 426591, 121471, 185313 })
+        REQUIRE(WaitsForAncientArts(spell));
+    REQUIRE_FALSE(WaitsForAncientArts(107574));
+}
+
+TEST_CASE("BotBurstPlan: Power Infusion goes to the damage dealer", "[BotBurstPlan]")
+{
+    REQUIRE(GoesToDamageDealer(10060));
+    REQUIRE_FALSE(GoesToDamageDealer(121471));
+}
+
 TEST_CASE("BotBurstPlan: a step waits for the cooldown it is pressed with", "[BotBurstPlan]")
 {
     constexpr uint32 BLOOD_FURY = 20572;
@@ -423,7 +460,14 @@ TEST_CASE("BotBurstPlan: a step waits for the cooldown it is pressed with", "[Bo
     std::optional<Partner> const avatar = PartnerOf(71, Action::Spell, BLOOD_FURY);
     REQUIRE(avatar.has_value());
     REQUIRE(avatar->Spell == AVATAR);
-    REQUIRE_FALSE(PartnerOf(71, Action::Spell, AVATAR).has_value());
+    // Avatar goes out right before a Colossus Smash that is ready or inside its debuff, and waits for one that is about to be back.
+    std::optional<Partner> const smash = PartnerOf(71, Action::Spell, AVATAR);
+    REQUIRE(smash.has_value());
+    REQUIRE(smash->Spell == 167105);
+    REQUIRE_FALSE(WaitsForPartner(*smash, false, 0));
+    REQUIRE(WaitsForPartner(*smash, false, 6000));
+    REQUIRE_FALSE(WaitsForPartner(*smash, true, 6000));
+    REQUIRE_FALSE(WaitsForPartner(*smash, false, 10001));
     REQUIRE_FALSE(PartnerOf(71, Action::Trinket, 0).has_value());
     REQUIRE_FALSE(PartnerOf(62, Action::Spell, BLOOD_FURY).has_value());
     REQUIRE(WaitsForPartner(*avatar, false, 0));

@@ -15,3 +15,9 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (434404, 'spell_warl_diabolist_demon_damage'),
 (434506, 'spell_warl_infernal_bolt'),
 (434635, 'spell_warl_ruination');
+
+-- Infernal Bolt 433891 (the buff) has one charge for any harmful spell of the warlock in the client data: without this row the impact of the
+-- Hand of Gul'dan that granted it took it away 0.7 s later. Only Infernal Bolt 434506 (SpellClassOptions: family 5, SpellClassMask4 0x400000) spends it.
+DELETE FROM `spell_proc` WHERE `SpellId`=433891;
+INSERT INTO `spell_proc` (`SpellId`, `SpellFamilyName`, `SpellFamilyMask3`, `SpellTypeMask`, `SpellPhaseMask`) VALUES
+(433891, 5, 4194304, 7, 1);

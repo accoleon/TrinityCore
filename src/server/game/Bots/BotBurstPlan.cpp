@@ -393,6 +393,13 @@ namespace BotBurstPlan
         return !BackAfterUse(cooldown, startsInSec + double(step.OffsetMs) / 1000.0, config);
     }
 
+    bool GoesBeforeBoss(Window const& window, double startsInSec, Cooldown const& cooldown)
+    {
+        if (window.At != Anchor::Boss || !cooldown.Ready || startsInSec <= cooldown.Sec / 2.0)
+            return false;
+        return std::none_of(window.Steps.begin(), window.Steps.end(), [](Step const& step) { return step.What == Action::RaidHaste; });
+    }
+
     std::vector<Pending const*> Due(std::vector<Pending> const& pending, uint32 nowMs, Config const& config)
     {
         std::vector<Pending const*> due;

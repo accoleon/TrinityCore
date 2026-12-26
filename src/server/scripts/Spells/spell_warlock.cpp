@@ -251,7 +251,9 @@ enum WarlockDreadstalker
     SPELL_WARLOCK_DREADBITE                         = 271971,
     SPELL_WARLOCK_DREADLASH                         = 264078,
     SPELL_WARLOCK_CARNIVOROUS_STALKERS              = 386194,
-    SPELL_WARLOCK_REIGN_OF_TYRANNY                  = 1276748
+    SPELL_WARLOCK_REIGN_OF_TYRANNY                  = 1276748,
+    SPELL_WARLOCK_TYRANTS_OBLATION                  = 1276746,
+    SPELL_WARLOCK_TYRANTS_OBLATION_BUFF             = 1276767
 };
 
 enum WarlockDemonologyCreatures
@@ -2398,19 +2400,26 @@ class spell_warl_summon_demonic_tyrant : public SpellScript
                 .TriggeringSpell = GetSpell()
             });
 
-        if (!caster->HasAura(SPELL_WARLOCK_ABYSSAL_DOMINION))
+        // Tyrant's Oblation 1276746 (the haste) and Abyssal Dominion last while the Tyrant does.
+        GiveWhileTyrantStays(caster, SPELL_WARLOCK_TYRANTS_OBLATION, SPELL_WARLOCK_TYRANTS_OBLATION_BUFF);
+        GiveWhileTyrantStays(caster, SPELL_WARLOCK_ABYSSAL_DOMINION, SPELL_WARLOCK_ABYSSAL_DOMINION_BUFF);
+    }
+
+    void GiveWhileTyrantStays(Unit* caster, uint32 talent, uint32 buff) const
+    {
+        if (!caster->HasAura(talent))
             return;
 
-        caster->CastSpell(caster, SPELL_WARLOCK_ABYSSAL_DOMINION_BUFF, CastSpellExtraArgsInit{
+        caster->CastSpell(caster, buff, CastSpellExtraArgsInit{
             .TriggerFlags = TRIGGERED_FULL_MASK,
             .TriggeringSpell = GetSpell()
         });
-        Aura const* tyrant = caster->GetAura(SPELL_WARLOCK_SUMMON_DEMONIC_TYRANT);
-        Aura* dominion = caster->GetAura(SPELL_WARLOCK_ABYSSAL_DOMINION_BUFF);
-        if (tyrant && dominion && tyrant->GetDuration() > 0)
-            {
-            dominion->SetMaxDuration(tyrant->GetDuration());
-            dominion->SetDuration(tyrant->GetDuration());
+        Aura const* const tyrant = caster->GetAura(SPELL_WARLOCK_SUMMON_DEMONIC_TYRANT);
+        Aura* const given = caster->GetAura(buff);
+        if (tyrant && given && tyrant->GetDuration() > 0)
+        {
+            given->SetMaxDuration(tyrant->GetDuration());
+            given->SetDuration(tyrant->GetDuration());
         }
     }
 

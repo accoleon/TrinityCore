@@ -256,6 +256,53 @@ TEST_CASE("The Arcane mage calls its images for a pack or its own health, and on
     CHECK(images == 1);
 }
 
+TEST_CASE("Subtlety casts Secret Technique with Ancient Arts' finisher and fills Shadow Blades with a second Shadow Dance", "[BotRotationDsl]")
+{
+    fs::path const root(BOT_ROTATIONS_DIR);
+    std::istringstream rows(RotationText(root, root / "native" / "261_subtlety.dsl", nullptr));
+    std::string const readied = "(not knows(1268939) or has_aura(1269163))";
+    uint32 techniques = 0, dances = 0, bites = 0;
+    for (std::string row; std::getline(rows, row);)
+    {
+        if (row.rfind("when ", 0) != 0)
+            continue;
+        INFO(row);
+        if (row.find("-> cast 280719") != std::string::npos)
+        {
+            ++techniques;
+            CHECK(row.find(readied) != std::string::npos);
+        }
+        if (row.find("-> cast 185313") != std::string::npos)
+        {
+            ++dances;
+            CHECK(row.find(readied) != std::string::npos);
+            // Shadow Blades last 16 s and the first Dance 8 s of them.
+            CHECK(row.find("(self_aura_remaining(121471) > 4000 and cd_remaining(280719) > 0)") != std::string::npos);
+        }
+        // Goremaw's Bite is not kept for Shadow Blades that wait themselves.
+        if (row.find("-> cast 426591") != std::string::npos)
+        {
+            ++bites;
+            CHECK(row.find("cd_remaining(121471) > 40000 or burst_waits(121471)") != std::string::npos);
+        }
+    }
+    CHECK(techniques == 1);
+    CHECK(dances == 1);
+    CHECK(bites == 2);
+}
+
+TEST_CASE("The Arcane mage keeps its Salvo on the move until it is worth a Barrage", "[BotRotationDsl]")
+{
+    fs::path const root(BOT_ROTATIONS_DIR);
+    std::istringstream rows(RotationText(root, root / "native" / "62_arcane.dsl", nullptr));
+    std::string last;
+    for (std::string row; std::getline(rows, row);)
+        if (row.rfind("when ", 0) == 0 && row.find("-> cast 44425 ") != std::string::npos)
+            last = row;
+    INFO(last);
+    CHECK(last.find("(aura_stacks(1242974) >= 8 or not knows(448601))") != std::string::npos);
+}
+
 TEST_CASE("The Lightsmith beside a tank that defers its damage heals before it attacks", "[BotRotationDsl]")
 {
     fs::path const root(BOT_ROTATIONS_DIR);
