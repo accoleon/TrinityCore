@@ -246,6 +246,8 @@ namespace BotRotationDetail
     char const* ExternalRowKind(BotRotationDsl::Rule const& rule);
     /// The rotation program a bot's spec runs (null: not a logged-in bot, or no rotation).
     BotRotationDsl::Program const* RotationProgramOf(Player* player);
+    /// Whether \a member dies within seconds for sure, or the auras on it take it so low that its own defensive is due now.
+    bool DiesWithout(Player* member);
     /// The defensives \a program casts on the bot from its `self_deadly` rows (a tank's walls, a damage dealer's or a
     /// healer's personal defensive).
     std::vector<uint32> SelfDeadlySpellsOf(BotRotationDsl::Program const& program);

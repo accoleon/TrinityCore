@@ -1,0 +1,178 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+#include "tc_catch2.h"
+
+#include "BotDefensiveValue.h"
+
+using namespace BotDefensiveValue;
+
+namespace
+{
+    Effect const Bark{ .Share = 0.2f, .DurationMs = 8000, .RecoveryMs = 45000 };
+    Effect const Wall{ .Share = 0.4f, .DurationMs = 8000, .RecoveryMs = 180000 };
+    Effect const Pact{ .AbsorbPct = 40.0f, .DurationMs = 20000, .RecoveryMs = 60000 };
+    Effect const Feint{ .AreaShare = 0.4f, .DurationMs = 6000, .RecoveryMs = 15000 };
+
+    /// A pack's swings: \a pctPerSec percent of the health a second, now and past the horizon.
+    Outlook Pack(float pctPerSec)
+    {
+        Outlook out;
+        for (uint32 at = 500; at < out.HorizonMs; at += 1000)
+            out.Hits.push_back({ at, pctPerSec, 1, true, false });
+        out.Streams.push_back({ 0, pctPerSec, 1, true, false });
+        return out;
+    }
+
+    /// A fight in which one stretch in five held \a heavy percent, the others \a light.
+    Track Fight(float light, float heavy)
+    {
+        Track track;
+        for (uint32 i = 0; i < 100; ++i)
+            track.Add(i % 5 ? light : heavy);
+        return track;
+    }
+}
+
+TEST_CASE("Defensive value: what a defensive takes off all that lands while it stands", "[botdefensivevalue]")
+{
+    // The pack's swings go on past the horizon.
+    CHECK(LossPct(Pack(10.0f), 0, 8000) == Catch::Approx(80.0f));
+    CHECK(WorthPct(Pack(10.0f), Bark) == Catch::Approx(16.0f));
+    // The fight ends before the effect does.
+    Outlook ending = Pack(10.0f);
+    ending.EndMs = 6000;
+    CHECK(WorthPct(ending, Bark) == Catch::Approx(12.0f));
+    // The blow and the ability that follows it are both under one that goes up now.
+    Outlook wave;
+    wave.Hits = { { 1000, 30.0f, 4, false, true }, { 5000, 30.0f, 4, false, true }, { 5500, 10.0f, 1, false, false } };
+    CHECK(WorthPct(wave, Bark) == Catch::Approx(14.0f));
+    CHECK(WorthPct(wave, Bark, 1500) == Catch::Approx(8.0f));
+    // Each by its nature: area hits alone, an absorb until it is gone, more health on every hit, a parry of the swings.
+    CHECK(WorthPct(wave, Feint) == Catch::Approx(24.0f));
+    CHECK(WorthPct(wave, Pact) == Catch::Approx(40.0f));
+    CHECK(WorthPct(wave, Effect{ .AbsorbPct = 40.0f, .AbsorbSchools = 1, .DurationMs = 8000 }) == Catch::Approx(10.0f));
+    CHECK(WorthPct(wave, Effect{ .HealthShare = 0.25f, .DurationMs = 8000 }) == Catch::Approx(17.5f));
+    CHECK(WorthPct(Pack(10.0f), Feint) == 0.0f);
+    CHECK(WorthPct(Pack(10.0f), Effect{ .Share = 0.3f, .MeleeShare = 1.0f, .DurationMs = 8000 }) == Catch::Approx(80.0f));
+    CHECK(WorthPct(Pack(10.0f), Effect{ .Share = 0.3f, .Schools = MAGIC_SCHOOLS, .DurationMs = 8000 }) == 0.0f);
+}
+
+TEST_CASE("Defensive value: one that is long in coming back waits for the heaviest stretches of the fight", "[botdefensivevalue]")
+{
+    Track const track = Fight(50.0f, 120.0f);
+    CHECK(track.Heaviest(0.2f) == Catch::Approx(120.0f));
+    CHECK(track.Heaviest(0.5f) == Catch::Approx(50.0f));
+    CHECK(BarPct(Wall, track, false) > BarPct(Bark, track, false));
+    // Nothing is known of the fight yet.
+    CHECK(BarPct(Wall, Track(), false) == Catch::Approx(FIRST_LOSS_PCT));
+    // A light fight leaves a floor, lower for one that is back soon.
+    Track const light = Fight(5.0f, 10.0f);
+    CHECK(BarPct(Wall, light, false) == Catch::Approx(LEAST_LOSS_PCT));
+    CHECK(BarPct(Bark, light, false) == Catch::Approx(LEAST_LOSS_PCT / 2.0f));
+}
+
+TEST_CASE("Defensive value: pressed for a stretch that leaves the member low, not for what the healing answers", "[botdefensivevalue]")
+{
+    Track const track = Fight(50.0f, 120.0f);
+    Facts const hurt{ .HealthPct = 70.0f };
+    REQUIRE(Choose(hurt, Pack(10.0f), { Bark }, track).has_value());
+    // Too little lands.
+    CHECK_FALSE(Choose(hurt, Pack(3.0f), { Bark }, track).has_value());
+    // At full health the pack's swings call for none, a heavy blow within the next seconds does.
+    CHECK_FALSE(Choose({ .HealthPct = 100.0f, .Tank = true }, Pack(10.0f), { Bark }, track).has_value());
+    Outlook blow = Pack(10.0f);
+    blow.Hits.push_back({ 1500, 60.0f, 1, false, false });
+    CHECK(Choose({ .HealthPct = 100.0f, .Tank = true }, blow, { Bark }, track).has_value());
+    // The healing answers it.
+    CHECK_FALSE(Choose({ .HealthPct = 85.0f, .HealPctPerSec = 12.0f }, Pack(9.0f), { Bark }, track).has_value());
+    // Another stands: no second beside it, unless the member dies.
+    CHECK_FALSE(Choose({ .HealthPct = 70.0f, .Covered = true }, Pack(10.0f), { Bark }, track).has_value());
+    CHECK(Choose({ .HealthPct = 70.0f, .Deadly = true, .Covered = true }, Pack(3.0f), { Bark }, track).has_value());
+}
+
+TEST_CASE("Defensive value: the length and kind that fit, begun so that what follows is under it", "[botdefensivevalue]")
+{
+    Track const track = Fight(50.0f, 120.0f);
+    Facts const hurt{ .HealthPct = 70.0f };
+    // An ordinary stretch gets the one that is back soon, the heaviest the long one.
+    std::optional<Choice> choice = Choose(hurt, Pack(10.0f), { Wall, Bark }, track);
+    REQUIRE(choice.has_value());
+    CHECK(choice->Index == 1);
+    choice = Choose(hurt, Pack(16.0f), { Wall, Bark }, track);
+    REQUIRE(choice.has_value());
+    CHECK(choice->Index == 0);
+    // Nothing lands for now and more of what comes is under it a little later.
+    Outlook later;
+    later.Hits = { { 4000, 60.0f, 4, false, true }, { 7000, 60.0f, 4, false, true } };
+    CHECK_FALSE(Choose({ .HealthPct = 70.0f }, later, { Feint }, track).has_value());
+    later.Hits = { { 1000, 60.0f, 4, false, true }, { 5000, 60.0f, 4, false, true } };
+    CHECK(Choose({ .HealthPct = 70.0f }, later, { Feint }, track).has_value());
+}
+
+TEST_CASE("Defensive value: a hit that kills takes the one that fits among those that save", "[botdefensivevalue]")
+{
+    CHECK_FALSE(Fittest(-10.0f, { 0.0f, 0.0f }, { 0.0f, 0.0f }).has_value());
+    CHECK(Fittest(-10.0f, { 20.0f, 40.0f }, { 25.0f, 120.0f }) == 0);   // both save: the smaller is worth more of its bar
+    CHECK(Fittest(-30.0f, { 20.0f, 40.0f }, { 25.0f, 120.0f }) == 1);   // only the larger saves
+    CHECK(Fittest(-90.0f, { 20.0f, 40.0f }, { 25.0f, 120.0f }) == 1);   // none does: the most
+}
+
+TEST_CASE("Defensive value: nothing is kept from a member in danger", "[botdefensivevalue]")
+{
+    CHECK_FALSE(InDanger({ .HealthPct = 100.0f }, Pack(10.0f)));
+    CHECK(InDanger({ .HealthPct = 60.0f }, Pack(10.0f)));
+    CHECK_FALSE(InDanger({ .HealthPct = 60.0f }, Pack(5.0f)));
+    // Half its health is gone already, whatever is known to come.
+    CHECK(InDanger({ .HealthPct = 50.0f }, Outlook()));
+    CHECK_FALSE(InDanger({ .HealthPct = 60.0f }, Outlook()));
+    // It loses health faster than predicted.
+    CHECK(InDanger({ .HealthPct = 64.0f, .LostPct = 32.0f }, Outlook()));
+    CHECK_FALSE(InDanger({ .HealthPct = 90.0f, .LostPct = 32.0f }, Outlook()));
+
+    // A heavy blow at the horizon's end lets go of what is kept; the pack's swings up to there do not.
+    Outlook blow;
+    blow.Hits = { { 5500, 70.0f, 4, false, true } };
+    CHECK(BlowAhead({ .HealthPct = 100.0f }, blow));
+    CHECK_FALSE(InDanger({ .HealthPct = 100.0f }, blow));
+    CHECK_FALSE(BlowAhead({ .HealthPct = 100.0f }, Pack(12.0f)));
+    blow.EndMs = 5000;
+    CHECK_FALSE(BlowAhead({ .HealthPct = 100.0f }, blow));
+}
+
+TEST_CASE("Defensive value: a member in danger presses without the bar, and the next when one ends", "[botdefensivevalue]")
+{
+    Track const track = Fight(50.0f, 200.0f);
+    Verdict why = Verdict::Press;
+    Facts facts{ .HealthPct = 60.0f, .Tank = true };
+    CHECK_FALSE(Choose(facts, Pack(6.0f), { Wall }, track, &why).has_value());
+    CHECK(why == Verdict::UnderBar);
+    facts.Endangered = true;
+    CHECK(Choose(facts, Pack(6.0f), { Wall }, track, &why).has_value());
+    CHECK(why == Verdict::Press);
+    // Not beside one that stands.
+    facts.Covered = true;
+    CHECK_FALSE(Choose(facts, Pack(6.0f), { Wall }, track, &why).has_value());
+    CHECK(why == Verdict::Covered);
+    facts.Covered = false;
+    // Hardly anything lands any more.
+    CHECK_FALSE(Choose(facts, Pack(2.0f), { Wall }, track).has_value());
+    // Nothing is known to come, but the loss of the last seconds goes on.
+    CHECK_FALSE(Choose(facts, Outlook(), { Wall }, track).has_value());
+    CHECK(Choose(facts, WithFelt(Outlook(), 30.0f), { Wall }, track).has_value());
+    CHECK(LossPct(WithFelt(Outlook(), 30.0f), 0, 8000) == Catch::Approx(80.0f));
+    CHECK(LossPct(WithFelt(Pack(12.0f), 30.0f), 0, 8000) == Catch::Approx(96.0f));
+}

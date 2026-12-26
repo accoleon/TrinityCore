@@ -1,0 +1,210 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "BotDefensiveValue.h"
+#include <algorithm>
+#include <cmath>
+
+namespace BotDefensiveValue
+{
+    float Effect::TakesOff(Incoming const& hit) const
+    {
+        float left = hit.Schools & Schools ? 1.0f - Share : 1.0f;
+        if (hit.Area)
+            left *= 1.0f - AreaShare;
+        if (hit.Melee)
+            left *= 1.0f - MeleeShare;
+        return 1.0f - left * (1.0f - HealthShare);
+    }
+
+    uint32 WeighedMs(Effect const& effect) { return std::clamp<uint32>(effect.DurationMs, 1000, WEIGHED_MS); }
+
+    namespace
+    {
+        /// Calls \a take with each hit from \a fromMs on for \a lengthMs; a stream counts as one hit over the part past the horizon.
+        template <class Take>
+        void Walk(Outlook const& outlook, uint32 fromMs, uint32 lengthMs, Take const& take)
+        {
+            uint32 const toMs = std::min(fromMs + lengthMs, outlook.EndMs);
+            for (Incoming const& hit : outlook.Hits)
+                if (hit.Ms >= fromMs && hit.Ms < toMs)
+                    take(hit, hit.Pct);
+            uint32 const streamsMs = std::max(fromMs, outlook.HorizonMs);
+            if (streamsMs < toMs)
+                for (Incoming const& stream : outlook.Streams)
+                    take(stream, stream.Pct * float(toMs - streamsMs) / 1000.0f);
+        }
+    }
+
+    float LossPct(Outlook const& outlook, uint32 fromMs, uint32 lengthMs, Effect const* effect)
+    {
+        float loss = 0.0f;
+        Walk(outlook, fromMs, lengthMs, [&](Incoming const& hit, float pct) { loss += !effect || effect->Answers(hit) ? pct : 0.0f; });
+        return loss;
+    }
+
+    float WorthPct(Outlook const& outlook, Effect const& effect, uint32 fromMs)
+    {
+        float shares = 0.0f, absorbable = 0.0f;
+        Walk(outlook, fromMs, WeighedMs(effect), [&](Incoming const& hit, float pct)
+        {
+            float const off = pct * effect.TakesOff(hit);
+            shares += off;
+            if (hit.Schools & effect.AbsorbSchools)
+                absorbable += pct - off;
+        });
+        return shares + std::min(effect.AbsorbPct, absorbable);
+    }
+
+    void Track::Add(float lossPct)
+    {
+        ++_bins[std::min<std::size_t>(_bins.size() - 1, std::size_t(std::max(0.0f, lossPct) / float(BIN_PCT)))];
+        ++_count;
+    }
+
+    float Track::Heaviest(float share) const
+    {
+        float const wanted = std::max(1.0f, share * float(_count));
+        uint32 seen = 0;
+        for (std::size_t bin = _bins.size(); bin-- > 0;)
+            if ((seen += _bins[bin]) >= wanted)
+                return float(bin * BIN_PCT);
+        return 0.0f;
+    }
+
+    float BarPct(Effect const& effect, Track const& track, bool tank)
+    {
+        float const recovery = float(std::max<uint32>(effect.RecoveryMs, 1000));
+        float const covers = std::min(tank ? COVER_MAX_TANK : COVER_MAX, (tank ? COVER_SHARE_TANK : COVER_SHARE) * float(WeighedMs(effect)) / recovery);
+        float const least = (tank ? LEAST_LOSS_TANK_PCT : LEAST_LOSS_PCT) * std::min(1.0f, recovery / float(FULL_RECOVERY_MS));
+        float const heaviest = track.Count() >= LEAST_SAMPLES ? track.Heaviest(covers) : FIRST_LOSS_PCT;
+        return std::max(heaviest, least) * float(WeighedMs(effect)) / float(WEIGHED_MS);
+    }
+
+    bool InDanger(Facts const& facts, Outlook const& outlook)
+    {
+        return facts.HealthPct <= HALF_PCT || facts.HealthPct - std::max(LossPct(outlook, 0, BLOW_MS), facts.LostPct) <= FALLS_LOW_PCT;
+    }
+
+    bool BlowAhead(Facts const& facts, Outlook const& outlook)
+    {
+        float blows = 0.0f;
+        for (Incoming const& hit : outlook.Hits)
+            if (hit.Pct >= HEAVY_PCT && hit.Ms < outlook.EndMs)
+                blows += hit.Pct;
+        return blows > 0.0f && facts.HealthPct - blows <= FALLS_LOW_PCT;
+    }
+
+    Outlook WithFelt(Outlook outlook, float lostPct)
+    {
+        float const missing = (lostPct - LossPct(outlook, 0, LOST_MS)) * 1000.0f / float(LOST_MS);
+        if (missing <= 0.0f)
+            return outlook;
+        for (uint32 at = 500; at < outlook.HorizonMs; at += 1000)
+            outlook.Hits.push_back({ at, missing, 1, false, false });
+        outlook.Streams.push_back({ 0, missing, 1, false, false });
+        return outlook;
+    }
+
+    char const* NameOf(Verdict verdict)
+    {
+        switch (verdict)
+        {
+            case Verdict::Press: return "press";
+            case Verdict::NoneReady: return "none_ready";
+            case Verdict::Covered: return "covered";
+            case Verdict::Healed: return "healed";
+            case Verdict::FullHealth: return "full_health";
+            case Verdict::UnderBar: return "under_bar";
+            case Verdict::Waits: return "waits";
+        }
+        return "";
+    }
+
+    namespace
+    {
+        /// Whether the stretch ahead calls for a defensive of the member at all: `Press`, or why not.
+        Verdict Calls(Facts const& facts, Outlook const& outlook)
+        {
+            if (facts.Deadly)
+                return Verdict::Press;
+            if (facts.Covered)
+                return Verdict::Covered;
+            if (facts.Endangered)
+                return Verdict::Press;
+            float const healed = std::clamp(facts.HealPctPerSec, 0.0f, HEAL_MAX_PCT_SEC) * float(WEIGHED_MS) / 1000.0f;
+            if (facts.HealthPct - LossPct(outlook, 0, WEIGHED_MS) + healed > (facts.Tank ? LOW_TANK_PCT : LOW_PCT))
+                return Verdict::Healed;
+            return facts.HealthPct <= FULL_PCT || LossPct(outlook, 0, BLOW_MS) >= (facts.Tank ? BLOW_TANK_PCT : BLOW_PCT) ? Verdict::Press : Verdict::FullHealth;
+        }
+    }
+
+    std::optional<Choice> Choose(Facts const& facts, Outlook const& outlook, std::vector<Effect> const& options, Track const& track, Verdict* verdict /*= nullptr*/)
+    {
+        auto const say = [&](Verdict said) { if (verdict) *verdict = said; };
+        if (options.empty())
+        {
+            say(Verdict::NoneReady);
+            return std::nullopt;
+        }
+        if (Verdict const calls = Calls(facts, outlook); calls != Verdict::Press)
+        {
+            say(calls);
+            return std::nullopt;
+        }
+        std::optional<Choice> best;
+        for (std::size_t i = 0; i < options.size(); ++i)
+        {
+            Choice const choice{ i, WorthPct(outlook, options[i]), LossPct(outlook, 0, WeighedMs(options[i]), &options[i]), BarPct(options[i], track, facts.Tank) };
+            float const least = facts.Endangered ? std::min(DANGER_LOSS_PCT, choice.BarPct) : choice.BarPct;
+            if (choice.WorthPct >= LEAST_WORTH_PCT && (facts.Deadly || choice.LossPct >= least) && (!best || choice.WorthPct > best->WorthPct))
+                best = choice;
+        }
+        if (!best)
+        {
+            say(Verdict::UnderBar);
+            return std::nullopt;
+        }
+        if (!facts.Deadly && LossPct(outlook, 0, WAIT_MS, &options[best->Index]) <= 0.0f
+            && WorthPct(outlook, options[best->Index], WAIT_MS) > best->WorthPct * WAIT_GAIN)
+        {
+            say(Verdict::Waits);
+            return std::nullopt;
+        }
+        say(Verdict::Press);
+        return best;
+    }
+
+    std::optional<std::size_t> Fittest(float projectedPct, std::vector<float> const& worths, std::vector<float> const& bars)
+    {
+        std::optional<std::size_t> best;
+        bool bestSaves = false;
+        auto const fit = [&](std::size_t i) { return worths[i] / std::max(1.0f, bars[i]); };
+        for (std::size_t i = 0; i < worths.size(); ++i)
+        {
+            if (worths[i] <= 0.0f)
+                continue;
+            bool const saves = projectedPct + worths[i] >= SAVED_PCT;
+            if (!best || (saves && !bestSaves) || (saves == bestSaves && (saves ? fit(i) > fit(*best) : worths[i] > worths[*best])))
+            {
+                best = i;
+                bestSaves = saves;
+            }
+        }
+        return best;
+    }
+}

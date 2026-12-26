@@ -1,0 +1,14 @@
+other 50061 rows, arrived in 8 s: mean 27% of health
+  timeline, its streams on                       mean   13 corr 0.46 | its heaviest tenth: predicted 77, arrived 68, under a quarter 10%
+  the same with arrivals                         mean   13 corr 0.46 | its heaviest tenth: predicted 78, arrived 68, under a quarter 10%
+  measured rate alone                            mean   16 corr 0.20 | its heaviest tenth: predicted 87, arrived 32, under a quarter 43%
+  timeline then measured rate                    mean   18 corr 0.39 | its heaviest tenth: predicted 81, arrived 54, under a quarter 26%
+  the larger, then the rate                      mean   21 corr 0.34 | its heaviest tenth: predicted 93, arrived 41, under a quarter 38%
+  timeline then the smaller of rate and streams  mean   10 corr 0.48 | its heaviest tenth: predicted 62, arrived 68, under a quarter 7%
+tank 12558 rows, arrived in 8 s: mean 108% of health
+  timeline, its streams on                       mean   77 corr 0.62 | its heaviest tenth: predicted 253, arrived 252, under a quarter 5%
+  the same with arrivals                         mean   90 corr 0.68 | its heaviest tenth: predicted 273, arrived 271, under a quarter 5%
+  measured rate alone                            mean   33 corr 0.55 | its heaviest tenth: predicted 137, arrived 251, under a quarter 4%
+  timeline then measured rate                    mean   49 corr 0.68 | its heaviest tenth: predicted 159, arrived 293, under a quarter 2%
+  the larger, then the rate                      mean   51 corr 0.66 | its heaviest tenth: predicted 167, arrived 299, under a quarter 4%
+  timeline then the smaller of rate and streams  mean   44 corr 0.66 | its heaviest tenth: predicted 148, arrived 280, under a quarter 1%

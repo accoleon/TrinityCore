@@ -16,6 +16,8 @@
  */
 
 #include "BotResourcePlanner.h"
+#include "BotDefensiveValue.h"
+#include <tuple>
 #include <algorithm>
 #include <optional>
 #include <cstdlib>
@@ -1007,6 +1009,9 @@ namespace BotDefensivePlan
 
             Defensive const* best = nullptr;
             uint32 bestFireAt = 0;
+            std::vector<std::pair<Defensive const*, uint32>> able;
+            std::vector<float> worths, bars;
+            bool const byWorth = need.Planned && need.Planned == need.Spell && need.Caster == need.Member;
             for (Defensive const& defensive : member->Defensives)
             {
                 if (!defensive.MoreHealth && defensive.StandsUntilMs && !After(need.LandMs, defensive.StandsUntilMs))
@@ -1025,7 +1030,7 @@ namespace BotDefensivePlan
                     continue;
                 }
                 // One kept for a later window of the fight still answers a hit that kills without it, and any answers for a planned one that failed.
-                if (need.Planned && !refused.count(need.Planned) ? defensive.Spell != need.Planned
+                if (need.Planned && (byWorth || !refused.count(need.Planned)) ? defensive.Spell != need.Planned
                     : need.ProjectedPct > 0.0f && KeptForFight(defensive.Spell, member->Fight, now, config.LeadMs))
                 {
                     passed("kept");
@@ -1048,6 +1053,9 @@ namespace BotDefensivePlan
                     passed(Trinity::StringFormat("not_ready({})", defensive.ReadyInMs));
                     continue;
                 }
+                able.emplace_back(&defensive, fireAt);
+                worths.push_back(defensive.WorthPct);
+                bars.push_back(defensive.BarPct);
                 if (!best || defensive.RecoveryMs < best->RecoveryMs
                     || (defensive.RecoveryMs == best->RecoveryMs && defensive.Spell < best->Spell))
                 {
@@ -1057,6 +1065,8 @@ namespace BotDefensivePlan
             }
             if (need.OwnStanding)
                 continue;
+            if (std::optional<std::size_t> const fittest = BotDefensiveValue::Fittest(need.ProjectedPct, worths, bars))
+                std::tie(best, bestFireAt) = able[*fittest];
             if (!best)
             {
                 need.NoDefensive = true;

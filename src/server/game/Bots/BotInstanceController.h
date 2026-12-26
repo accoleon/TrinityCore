@@ -20,6 +20,7 @@
 
 #include "BotBurstOrders.h"
 #include "BotCooldownPlanner.h"
+#include "BotDefensiveOrders.h"
 #include "BotAfterTankOrders.h"
 #include "BotRootOrders.h"
 #include "BotDropPlan.h"
@@ -449,6 +450,7 @@ struct BotResourceBoard
 {
     BotBattleResPlan::State BattleRes;
     BotDefensivePlan::State Defensive;
+    BotDefensiveOrders::State Worth;
     BotLustPlan::State Lust;
     BotBurstOrders::State Burst;
     /// When the controller last planned them (`BotRotationMgr::PlanResourceOrders`), getMSTime().

@@ -1,0 +1,13 @@
+['run_id', 't', 'guid', 'instance_id', 'map', 'x', 'y', 'z', 'o', 'hp', 'max_hp', 'flags', 'spell', 'target']
+('other', 'deadly', 'moving') 58 predicted 110 arrived 89 (medians) under a quarter of it: 12%
+('other', 'deadly', 'standing') 29 predicted 110 arrived 102 (medians) under a quarter of it: 7%
+('other', 'worth', 'moving') 448 predicted 96 arrived 39 (medians) under a quarter of it: 38%
+('other', 'worth', 'standing') 239 predicted 82 arrived 42 (medians) under a quarter of it: 17%
+('tank', 'deadly', 'moving') 6 predicted 122 arrived 77 (medians) under a quarter of it: 17%
+('tank', 'deadly', 'standing') 5 predicted 211 arrived 85 (medians) under a quarter of it: 20%
+('tank', 'worth', 'moving') 124 predicted 174 arrived 67 (medians) under a quarter of it: 35%
+('tank', 'worth', 'standing') 62 predicted 171 arrived 97 (medians) under a quarter of it: 13%
+false alarm, no kick near it 125 predicted 128 arrived 9 | projection of 2.5 s beside it: melee, cast, periodic, arriving, rate [7.0, 6.4, 5.2, 1.3, 9.0] 93
+false alarm, a kick issued in the instance near it 87 predicted 109 arrived 0 | projection of 2.5 s beside it: melee, cast, periodic, arriving, rate [0.0, 7.7, 11.6, 0.5, 4.1] 66
+true alarm, no kick near it 308 predicted 81 arrived 49 | projection of 2.5 s beside it: melee, cast, periodic, arriving, rate [1.1, 18.3, 2.7, 0.2, 3.6] 264
+true alarm, a kick issued in the instance near it 167 predicted 86 arrived 48 | projection of 2.5 s beside it: melee, cast, periodic, arriving, rate [0.4, 18.7, 3.4, 0.5, 2.8] 149

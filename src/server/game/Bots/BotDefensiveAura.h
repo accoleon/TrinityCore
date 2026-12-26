@@ -37,6 +37,20 @@ namespace BotDefensiveAura
     /// Whether an aura or a heal of \a landed is what an ordered \a spell does: the spell itself, or the aura its script applies.
     inline constexpr bool Answers(uint32 spell, uint32 landed) { return spell && (landed == spell || landed == Of(spell)); }
 
+    /// What the absorb of \a spell takes at most, percent of its caster's maximum health, where its script sets the amount; 0 for a spell not listed.
+    inline constexpr float AbsorbPct(uint32 spell)
+    {
+        switch (spell)
+        {
+            case 48707: return 30.0f;       // Anti-Magic Shell
+            case 108416: return 40.0f;      // Dark Pact
+            case 11426:                     // Ice Barrier
+            case 235313:                    // Blazing Barrier
+            case 235450: return 20.0f;      // Prismatic Barrier
+            default: return 0.0f;
+        }
+    }
+
     /// The aura that gives its caster more health beside a defensive that takes nothing off a hit, and the talent it comes with.
     struct HealthAura
     {

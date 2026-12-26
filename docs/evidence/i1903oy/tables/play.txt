@@ -1,0 +1,21 @@
+17:45:25 rev ok: i1903oy runs 735749ac63ca (its tree HEAD)
+17:45:27 host load 17.2, longest world tick 4 ms
+17:45:27 staging 11 parties (up to 825 s)
+17:45:43 waiting for the parties to prepare (0 of 11)
+17:46:44 all 11 parties are prepared
+17:46:57 the bots are as staged
+18:14:18 ayk +20: finished in 1651 s, forces 750/729, bosses 3
+18:14:28 ye +20: finished in 1658 s, forces 729/729, bosses 3
+18:14:38 ayf +20: finished in 1700 s, forces 750/729, bosses 3
+18:14:38 ayg +20: finished in 1665 s, forces 736/729, bosses 3
+18:14:48 aya +20: finished in 1681 s, forces 771/729, bosses 3
+18:15:28 yh +20: finished in 1732 s, forces 757/729, bosses 3
+18:16:19 ayj +20: finished in 1768 s, forces 750/729, bosses 3
+18:17:19 yc +20: finished in 1821 s, forces 800/729, bosses 3
+18:17:59 ayi +20: finished in 1896 s, forces 775/729, bosses 3
+18:19:39 ayb +20: finished in 1987 s, forces 751/729, bosses 3
+18:20:10 yd +20: not timed, given up, forces 601/729, bosses 2
+18:20:15 saving the archive and the logs
+18:20:16 saved to /home/accoleon/wowmidnight-runtime/evidence/i1903oy/wave
+next: tools/mplus-run/mplus-run report /home/accoleon/wowmidnight-runtime/evidence/i1903oy/wave/bots-events.sqlite.zst --dungeon den-of-nalorakk --out /home/accoleon/wowmidnight-runtime/evidence/i1903
+exit 0

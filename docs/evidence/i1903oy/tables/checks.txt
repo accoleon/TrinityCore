@@ -1,0 +1,14 @@
+$ stack.sh rev, before the wave
+rev ok: i1903oy runs 735749ac63ca (its tree HEAD)
+$ wow-sql-migration check --tree … --stack i1903oy, before the wave
+world files=1116 applied=1116 pending=0 newest=bots_2_data_zuljan_perfected_guillotine_venomfang.sql
+characters files=138 applied=138 pending=0 newest=bots_2_data_travel_midnight.sql
+auth files=44 applied=44 pending=0 newest=bots_2_data_wth_command.sql
+hotfixes files=89 applied=89 pending=0 newest=bots_2_data_zulaman_ani_talk_durations.sql
+verdict: ok
+$ unit tests, code of the wave
+All tests passed (765624 assertions in 1594 test cases)
+
+$ unit tests, with the Avatar correction
+All tests passed (765624 assertions in 1594 test cases)
+

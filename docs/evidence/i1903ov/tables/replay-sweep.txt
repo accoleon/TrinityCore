@@ -1,0 +1,42 @@
+## cover=1.6 cdref=60
+## cover=2.5 cdref=60 covmax=.75
+## cover=2.5 cdref=60 covmax=.75 fto=.4
+## cover=3 cdref=90 covmax=.8 fto=.4 low=70
+## cover=3 cdref=90 covmax=.8 fto=.4 low=70 hpmax=85
+## cover=4 cdref=90 covmax=.85 fto=.3 low=80 hpmax=90
+on other                      n   721 per min 0.46 | largest hit 41% | health 90 | rate 3.3 | nothing 1% | off a press 22.2 a minute 11.6
+on tank                       n   482 per min 1.21 | largest hit 17% | health 95 | rate 1.6 | nothing 0% | off a press 28.7 a minute 41.6
+on presses within 6 s of a rule press 32%, by chance 18%
+on other                      n   849 per min 0.54 | largest hit 40% | health 88 | rate 3.1 | nothing 1% | off a press 20.2 a minute 12.6
+on tank                       n   561 per min 1.41 | largest hit 19% | health 97 | rate 1.6 | nothing 1% | off a press 28.8 a minute 45.7
+on presses within 6 s of a rule press 37%, by chance 22%
+on other                      n   794 per min 0.51 | largest hit 39% | health 89 | rate 3.2 | nothing 1% | off a press 21.0 a minute 12.2
+on tank                       n   508 per min 1.28 | largest hit 18% | health 97 | rate 1.6 | nothing 1% | off a press 29.1 a minute 43.8
+on presses within 6 s of a rule press 35%, by chance 20%
+on other                      n   828 per min 0.53 | largest hit 40% | health 88 | rate 3.1 | nothing 0% | off a press 20.4 a minute 12.4
+on tank                       n   514 per min 1.29 | largest hit 18% | health 97 | rate 1.6 | nothing 1% | off a press 28.9 a minute 43.6
+on presses within 6 s of a rule press 35%, by chance 21%
+on other                      n   715 per min 0.46 | largest hit 41% | health 90 | rate 3.4 | nothing 1% | off a press 22.2 a minute 11.6
+on tank                       n   404 per min 1.02 | largest hit 15% | health 93 | rate 2.0 | nothing 1% | off a press 30.0 a minute 39.3
+on presses within 6 s of a rule press 28%, by chance 16%
+on other                      n   721 per min 0.46 | largest hit 41% | health 90 | rate 3.3 | nothing 1% | off a press 22.2 a minute 11.6
+on tank                       n   481 per min 1.21 | largest hit 17% | health 95 | rate 1.6 | nothing 0% | off a press 28.8 a minute 41.6
+on presses within 6 s of a rule press 32%, by chance 18%
+logs other                      n  2293 per min 0.70 | largest hit 35% | health 82 | rate 2.6 | nothing 0% | off a press 30.0 a minute 23.4
+logs tank                       n   926 per min 1.13 | largest hit 17% | health 82 | rate 1.3 | nothing 2% | off a press 22.8 a minute 36.3
+logs presses within 6 s of a rule press 44%, by chance 24%
+logs other                      n  2135 per min 0.66 | largest hit 34% | health 82 | rate 2.7 | nothing 0% | off a press 31.6 a minute 23.2
+logs tank                       n   798 per min 0.98 | largest hit 15% | health 80 | rate 1.5 | nothing 1% | off a press 26.3 a minute 34.4
+logs presses within 6 s of a rule press 42%, by chance 21%
+logs other                      n  2266 per min 0.70 | largest hit 34% | health 82 | rate 2.6 | nothing 0% | off a press 30.0 a minute 23.3
+logs tank                       n   844 per min 1.03 | largest hit 16% | health 80 | rate 1.4 | nothing 1% | off a press 25.8 a minute 35.3
+logs presses within 6 s of a rule press 43%, by chance 23%
+logs other                      n  2214 per min 0.68 | largest hit 34% | health 80 | rate 2.7 | nothing 0% | off a press 30.4 a minute 23.2
+logs tank                       n   831 per min 1.02 | largest hit 16% | health 79 | rate 1.5 | nothing 1% | off a press 26.1 a minute 35.7
+logs presses within 6 s of a rule press 43%, by chance 22%
+logs other                      n  2135 per min 0.66 | largest hit 34% | health 82 | rate 2.7 | nothing 0% | off a press 31.6 a minute 23.2
+logs tank                       n   797 per min 0.98 | largest hit 15% | health 79 | rate 1.5 | nothing 1% | off a press 26.4 a minute 34.4
+logs presses within 6 s of a rule press 42%, by chance 21%
+logs other                      n  2112 per min 0.65 | largest hit 34% | health 82 | rate 2.8 | nothing 0% | off a press 32.0 a minute 23.2
+logs tank                       n   722 per min 0.88 | largest hit 14% | health 76 | rate 1.7 | nothing 1% | off a press 29.4 a minute 33.6
+logs presses within 6 s of a rule press 42%, by chance 20%

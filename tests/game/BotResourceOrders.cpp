@@ -297,6 +297,31 @@ TEST_CASE("Defensive orders: the member's own defensive timed to the hit, the sh
     CHECK(!f.Lane.Holds(Mage, Now + 6000));
 }
 
+TEST_CASE("Defensive orders: where the worth is known it decides, and the value rule's own hit takes its defensive or none", "[botdefensive]")
+{
+    BotDefensivePlan::Snapshot snapshot = DefSnapshot(Now, Now + 4000);
+    snapshot.Members[0].Hits[0].ProjectedPct = -40.0f;
+    snapshot.Members[0].Defensives[0].WorthPct = 90.0f;
+    snapshot.Members[0].Defensives[0].BarPct = 60.0f;
+    snapshot.Members[0].Defensives[1].WorthPct = 20.0f;
+    snapshot.Members[0].Defensives[1].BarPct = 20.0f;
+    DefFixture f;
+    std::vector<BotDefensivePlan::Order> orders = PlanDef(f, snapshot);
+    REQUIRE(orders.size() == 1);
+    CHECK(orders[0].Spell == IceBlock);         // the barrier back in 25 s does not save the member
+
+    snapshot = DefSnapshot(Now, Now + 1500);
+    snapshot.Members[0].Hits = { { Mage, Barrier, Now + 1500, 20.0f, Barrier } };
+    DefFixture worth;
+    orders = PlanDef(worth, snapshot);
+    REQUIRE(orders.size() == 1);
+    CHECK(orders[0].Spell == Barrier);
+    CHECK(orders[0].Defense.FireAtMs == Now);
+    CHECK(worth.Orders.Ack(worth.Orders.All().back().Id, Reason::Cooldown, Now + 100));
+    snapshot.NowMs = Now + 200;
+    CHECK(PlanDef(worth, snapshot).empty());    // refused: no other in its place
+}
+
 TEST_CASE("Defensive orders: a member that a prison holds before the hit fires its defensive ahead of the prison", "[botdefensive]")
 {
     DefFixture f;

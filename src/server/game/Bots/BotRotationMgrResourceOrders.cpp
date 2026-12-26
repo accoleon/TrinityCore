@@ -59,6 +59,7 @@
 #include "Creature.h"
 #include "CombatManager.h"
 #include "BotDefensiveAura.h"
+#include "BotDefensiveOrders.h"
 #include "BotRotationMgrInternal.h"
 #include <algorithm>
 #include <set>
@@ -74,6 +75,8 @@ namespace
     /// A prison that lands within this is one to press a defensive ahead of.
     constexpr uint32 BOT_DEFENSIVE_PRISON_AHEAD_MS = 2000;
     constexpr float BOT_DEFENSIVE_ANSWERED_HIT_PCT = 90.0f;
+    /// The value rule reads what lands on each member of a party; a raid's windows are the whole-fight plans'.
+    constexpr uint32 BOT_WORTH_PARTY_MEMBERS = 5;
     /// An open external order on a member counts as its cover this long ahead.
     constexpr uint32 BOT_DEFENSIVE_EXTERNAL_ORDER_COVER_MS = 8000;
 
@@ -687,7 +690,11 @@ void BotRotationMgr::PlanDefensiveOrders(BotInstanceController& controller, Map*
                 {
                     member.Defensives = OwnDefensivesOf(player, spells, now);
                     // One kept for the guard plan's next use answers no other hit, unless the member dies without it.
-                    std::erase_if(member.Defensives, [&](BotDefensivePlan::Defensive const& own) { return !own.StandsUntilMs && GuardSpellHeld(player, own.Spell, player); });
+                    // What the value rule keeps for a better stretch still answers a hit that is projected to kill.
+                    std::erase_if(member.Defensives, [&](BotDefensivePlan::Defensive const& own)
+                    {
+                        return !own.StandsUntilMs && !BotDefensiveOrders::Decides(player, own.Spell) && GuardSpellHeld(player, own.Spell, player);
+                    });
                     uint32 coverSpell = 0;
                     member.CoveredUntilMs = ExternalAuraEndMs(player, now, &coverSpell);
                     uint32 const coverEndMs = member.CoveredUntilMs;
@@ -786,6 +793,8 @@ void BotRotationMgr::PlanDefensiveOrders(BotInstanceController& controller, Map*
                             use != member.Fight.end() ? use->LeadMs : 0 });
                     }
                 }
+                if (group->GetMembersCount() <= BOT_WORTH_PARTY_MEMBERS)
+                    BotDefensiveOrders::PlanMember(controller, player, member, BotAfterTankOrders::FightLeftSec(controller, groupGuid), now);
                 snapshot.Members.push_back(std::move(member));
             }
         }

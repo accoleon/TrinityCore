@@ -23,6 +23,7 @@
 #include "BotConsumables.h"
 #include "BotAI.h"
 #include "BotDefensiveAura.h"
+#include "BotDefensiveOrders.h"
 #include "BotDungeonMgr.h"
 #include "BotEventLog.h"
 #include "BotInstanceController.h"
@@ -371,6 +372,8 @@ namespace
 
 }
 
+bool BotRotationDetail::DiesWithout(Player* member) { return Dies(member) || AurasCallFor(member, LONG_DEFENSIVE_MS); }
+
 bool BotRotationMgr::GuardSpellHeld(Player* bot, uint32 spell, Player* saved) const
 {
     // Earth Elemental comes at the moments of the plan that names it, not for a death that is near.
@@ -381,6 +384,9 @@ bool BotRotationMgr::GuardSpellHeld(Player* bot, uint32 spell, Player* saved) co
         return false;
     if (BotBurstOrders::KeptForSoak(bot, spell))
         return !Dies(saved ? saved : bot);
+    // An own defensive goes by what it takes off while it stands, not by the plan's clock.
+    if ((!saved || saved == bot) && BotDefensiveOrders::Decides(bot, spell))
+        return BotDefensiveOrders::Holds(bot, spell);
     SpellInfo const* const own = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE);
     // A heal to full goes by the health of the member that gets it: its rows ask for that.
     if (own && own->HasEffect(SPELL_EFFECT_HEAL_MAX_HEALTH))
@@ -532,6 +538,11 @@ void BotRotationMgr::RunGuardOrders(Player* bot)
                 }
             danger.Stands = !item && covered->HasAura(BotDefensiveAura::Of(press.Spell));
             danger.Endangered = danger.Saving && !danger.BossMoment && (!item || covered->GetHealthPct() <= ITEM_HEAL_PCT) && Endangered(covered, recoveryMs);
+            if (!item && covered == bot && BotDefensiveOrders::Decides(bot, press.Spell))
+            {
+                danger.Saving = true;
+                danger.Endangered = !BotDefensiveOrders::Holds(bot, press.Spell);
+            }
             if (!BotBurstPlan::Presses(danger))
             {
                 held(danger.Stands ? "aura_stands" : "no_danger");

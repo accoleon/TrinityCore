@@ -32,12 +32,17 @@ when not knows(30146) and knows(688) and not knows(691) and not in_combat and no
 # out of combat, before the Summon Felguard talent: 697 Summon Voidwalker out of a party
 when not knows(30146) and knows(697) and self_level >= 10 and not in_combat and not is_moving and not movement_is_mounted and ready(697) and not (group_tank or (is_in_instance and group_members >= 2)) and not pet_is_summon_of(697) -> cast 697
 
+# Dark Pact 108416 comes back in a third of Unending Resolve's time: it goes first, and Unending Resolve is not spent beside it unless the
+# health is low.
+include _kits/defend_marked.dsl 108416 108416 40
+include _kits/defend_periodic.dsl 108416
+include _kits/defend_deadly.dsl 108416 1
 # A hit already aimed at the bot (a mark it carries).
 include _kits/defend_marked.dsl 104773 104773 60
 include _kits/defend_periodic.dsl 104773
 # step 0: 104773 Unending Resolve
 # Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
-include _kits/defend_deadly.dsl 104773 4
+when knows(104773) and self_level >= 4 and ready(104773) and in_combat and self_deadly and not has_aura(104773) and not has_aura(108416) and not defensive_held -> cast 104773 self
 include _kits/defend_hp.dsl 104773 4 35
 # Combat order: SimulationCraft midnight warlock_demonology.simc (soulharvest list) - power_siphon at 1 Demonic Core or fewer >
 # call_dreadstalkers > summon_demonic_tyrant > implosion > hand_of_guldan > demonbolt with a Demonic Core under 4 Soul Shards > shadow_bolt.

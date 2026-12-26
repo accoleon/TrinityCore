@@ -222,6 +222,8 @@ namespace BotDefensivePlan
         float Share = 0.0f;             // the share of a party-wide hit its aura takes away
         bool SpellHits = true;          // its aura answers a spell aimed at the member (not only area hits or melee swings)
         bool MoreHealth = false;        // it gives health and takes nothing off a hit (`Share`: what that is worth): another defensive goes beside it
+        float WorthPct = 0.0f;          // what it takes off all that is expected while it stands, % of the maximum health (`BotDefensiveValue`; 0: not known)
+        float BarPct = 0.0f;            // ... and the loss from which it is worth its recovery
     };
 
     /// One predicted hit on a member.
@@ -564,8 +566,9 @@ namespace BotDefensivePlan
     bool ReadyByFire(uint32 readyInMs, uint32 fireAtMs, uint32 nowMs);
 
     /// The new orders: one per hit that lands later than now, that no external covers, no defensive of the member stands
-    /// over and no open order serves, to the member itself with the defensive ready by the fire time that comes back
-    /// soonest (a spell refused on this hit before is skipped).
+    /// over and no open order serves, to the member itself with the defensive ready by the fire time that fits what is expected
+    /// under it (`BotDefensiveValue::Fittest`), the one back soonest where no worth is known (a spell refused on this hit before is
+    /// skipped). A hit the value rule itself adds (its caster is the member, its spell the defensive) takes that defensive or none.
     std::vector<Order> PlanDefensives(Snapshot const& snapshot, Lane& lane, Config const& config);
 
     /// Moves the unfired order of \a need's member, issued for a later hit, to this nearer one that kills it: a member holds one order at a

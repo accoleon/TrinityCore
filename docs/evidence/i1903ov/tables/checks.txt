@@ -1,0 +1,12 @@
+$ worldserver revision during the wave (mplus-run)
+16:53:08 rev ok: i1903ov runs 2bd91bd5e3f4 (its tree HEAD)
+$ wow-sql-migration check --tree stacks/active/i1903ov/tree --stack i1903ov
+characters files=138 applied=138 pending=0 newest=bots_2_data_travel_midnight.sql
+auth files=44 applied=44 pending=0 newest=bots_2_data_wth_command.sql
+hotfixes files=89 applied=89 pending=0 newest=bots_2_data_zulaman_ani_talk_durations.sql
+verdict: ok
+$ compile_dsl.py --verify-migrations
+rotation migrations: bots/bots_2_data_bot_rotation_generated.sql carries all 54 row(s) of the source (sql/updates/characters)
+$ tests (the corrected code, not the code of the wave)
+All tests passed (765586 assertions in 1589 test cases)
+

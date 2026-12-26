@@ -1,0 +1,24 @@
+on 104 full 90 heal x1 low 90: 0.96 a min, health 86, 8 s 78 | full health, no blow 64%, the healing answers it 23%, covered 8%, under the bar 4%
+on 104 full 90 heal x0.5 low 90: 0.96 a min, health 86, 8 s 78 | full health, no blow 69%, the healing answers it 17%, covered 8%, under the bar 5%
+on 104 full 90 heal x0 low 90: 0.96 a min, health 86, 8 s 78 | full health, no blow 72%, the healing answers it 12%, covered 8%, under the bar 6%
+on 104 full 95 heal x0.5 low 90: 1.01 a min, health 90, 8 s 73 | full health, no blow 65%, the healing answers it 18%, covered 8%, under the bar 8%
+on 104 full 95 heal x0 low 90: 1.01 a min, health 90, 8 s 73 | full health, no blow 69%, the healing answers it 12%, covered 8%, under the bar 9%
+on 104 full 101 heal x0.5 low 90: 1.32 a min, health 100, 8 s 62 | under the bar 63%, the healing answers it 21%, covered 13%
+ov 104 full 90 heal x1 low 90: 0.90 a min, health 87, 8 s 110 | full health, no blow 56%, the healing answers it 27%, covered 9%, under the bar 6%
+ov 104 full 90 heal x0.5 low 90: 0.90 a min, health 87, 8 s 110 | full health, no blow 63%, the healing answers it 18%, covered 9%, under the bar 8%
+ov 104 full 90 heal x0 low 90: 0.90 a min, health 87, 8 s 110 | full health, no blow 69%, the healing answers it 11%, covered 9%, under the bar 9%
+ov 104 full 95 heal x0.5 low 90: 0.97 a min, health 91, 8 s 102 | full health, no blow 55%, the healing answers it 19%, under the bar 14%, covered 9%
+ov 104 full 95 heal x0 low 90: 0.97 a min, health 91, 8 s 102 | full health, no blow 60%, the healing answers it 12%, under the bar 16%, covered 9%
+ov 104 full 101 heal x0.5 low 90: 1.06 a min, health 100, 8 s 69 | under the bar 60%, the healing answers it 25%, covered 12%
+on 250 full 90 heal x1 low 90: 0.64 a min, health 100, 8 s 127 | full health, no blow 64%, under the bar 7%, the healing answers it 23%, covered 5%
+on 250 full 90 heal x0.5 low 90: 0.64 a min, health 100, 8 s 127 | full health, no blow 67%, under the bar 8%, the healing answers it 19%, covered 5%
+on 250 full 90 heal x0 low 90: 0.64 a min, health 100, 8 s 127 | full health, no blow 71%, under the bar 8%, the healing answers it 15%, covered 5%
+on 250 full 95 heal x0.5 low 90: 0.68 a min, health 98, 8 s 120 | full health, no blow 63%, under the bar 11%, the healing answers it 20%, covered 6%
+on 250 full 95 heal x0 low 90: 0.68 a min, health 98, 8 s 120 | full health, no blow 66%, under the bar 12%, the healing answers it 16%, covered 6%
+on 250 full 101 heal x0.5 low 90: 0.82 a min, health 100, 8 s 97 | under the bar 66%, the healing answers it 24%, covered 8%
+ov 250 full 90 heal x1 low 90: 0.71 a min, health 100, 8 s 127 | full health, no blow 67%, the healing answers it 24%, covered 5%, under the bar 3%
+ov 250 full 90 heal x0.5 low 90: 0.71 a min, health 100, 8 s 127 | full health, no blow 72%, the healing answers it 18%, covered 5%, under the bar 3%
+ov 250 full 90 heal x0 low 90: 0.71 a min, health 100, 8 s 127 | full health, no blow 76%, the healing answers it 14%, covered 5%, under the bar 4%
+ov 250 full 95 heal x0.5 low 90: 0.73 a min, health 100, 8 s 122 | full health, no blow 68%, the healing answers it 19%, covered 5%, under the bar 7%
+ov 250 full 95 heal x0 low 90: 0.73 a min, health 100, 8 s 122 | full health, no blow 72%, the healing answers it 14%, covered 5%, under the bar 8%
+ov 250 full 101 heal x0.5 low 90: 0.86 a min, health 100, 8 s 103 | under the bar 68%, the healing answers it 22%, covered 8%

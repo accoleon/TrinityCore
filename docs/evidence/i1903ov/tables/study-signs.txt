@@ -1,0 +1,14 @@
+-- logs
+('other', 'press') 1895 | s into the stand 0, in its first 5 s 76%, after 20 s 5% | enemy cast began in the 2 s before 46% | healer gave in 3 s 3% of health, nothing 73%
+('other', 'random') 1895 | s into the stand 5, in its first 5 s 48%, after 20 s 13% | enemy cast began in the 2 s before 34% | healer gave in 3 s 6% of health, nothing 60%
+('tank', 'press') 937 | s into the stand 26, in its first 5 s 26%, after 20 s 54% | enemy cast began in the 2 s before 39% | healer gave in 3 s 3% of health, nothing 67%
+('tank', 'random') 937 | s into the stand 42, in its first 5 s 6%, after 20 s 77% | enemy cast began in the 2 s before 40% | healer gave in 3 s 3% of health, nothing 69%
+{('tank', 'longer first'): 93, ('tank', 'shorter recovery first'): 60, ('other', 'shorter recovery first'): 7, ('other', 'longer first'): 3}
+[(('tank', 'Vampiric Blood', 'Anti-Magic Shell', 'overlap'), 13), (('tank', 'Lichborne', 'Dancing Rune Weapon', 'overlap'), 13), (('tank', 'Dancing Rune Weapon', 'Lichborne', 'overlap'), 12), (('tank', 'Vampiric Blood', 'Dancing Rune Weapon', 'overlap'), 11), (('tank', 'Dancing Rune Weapon', 'Vampiric Blood', 'overlap'), 11), (('tank', 'Vampiric Blood', 'Lichborne', 'overlap'), 11), (('tank', 'Barkskin', 'Survival Instincts', 'overlap'), 8), (('tank', 'Survival Instincts', 'Barkskin', 'chain'), 7), (('tank', 'Anti-Magic Shell', 'Vampiric Blood', 'overlap'), 6), (('tank', 'Vampiric Blood', 'Icebound Fortitude', 'overlap'), 5)]
+-- on
+('other', 'press') 1228 | s into the stand 0, in its first 5 s 79%, after 20 s 4% | enemy cast began in the 2 s before 0% | healer gave in 3 s 5% of health, nothing 64%
+('other', 'random') 1228 | s into the stand 5, in its first 5 s 52%, after 20 s 11% | enemy cast began in the 2 s before 0% | healer gave in 3 s 7% of health, nothing 48%
+('tank', 'press') 1004 | s into the stand 28, in its first 5 s 28%, after 20 s 56% | enemy cast began in the 2 s before 0% | healer gave in 3 s 4% of health, nothing 54%
+('tank', 'random') 1004 | s into the stand 40, in its first 5 s 9%, after 20 s 74% | enemy cast began in the 2 s before 0% | healer gave in 3 s 4% of health, nothing 59%
+{('tank', 'longer first'): 239, ('tank', 'shorter recovery first'): 159}
+[(('tank', 'Dancing Rune Weapon', 'Lichborne', 'overlap'), 39), (('tank', 'Icebound Fortitude', 'Anti-Magic Shell', 'overlap'), 31), (('tank', 'Vampiric Blood', 'Anti-Magic Shell', 'overlap'), 28), (('tank', 'Vampiric Blood', 'Lichborne', 'overlap'), 27), (('tank', 'Anti-Magic Shell', 'Vampiric Blood', 'overlap'), 27), (('tank', 'Lichborne', 'Dancing Rune Weapon', 'overlap'), 26), (('tank', 'Lichborne', 'Vampiric Blood', 'overlap'), 25), (('tank', 'Vampiric Blood', 'Dancing Rune Weapon', 'overlap'), 19), (('tank', 'Anti-Magic Shell', 'Dancing Rune Weapon', 'overlap'), 18), (('tank', 'Vampiric Blood', 'Anti-Magic Shell', 'chain'), 16)]

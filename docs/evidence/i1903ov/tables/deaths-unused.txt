@@ -1,0 +1,45 @@
+
+ 10 log-24953478 259 s Druid-Guardian ['Survival Instincts'] health before hits [(-2940, 56), (-1916, 64), (0, 0)]
+    {('rotation', 'cast', '61336', 'guard_plan', ''): 1}
+
+ 2 blood 318 s Warrior-Arms ['Spell Reflection'] health before hits [(-2711, 93), (-989, 82), (0, 0)]
+    {}
+
+ 11 log-23351536 317 s Druid-Guardian ['Survival Instincts'] health before hits [(-2290, 92), (-2009, 57), (0, 0)]
+    {('rotation', 'cast', '61336', 'guard_plan', ''): 1}
+
+ 11 log-23351536 338 s Warrior-Arms ['Die by the Sword'] health before hits [(-3266, 91), (-210, 32), (0, 0)]
+    {}
+
+ 2 blood 824 s Rogue-Subtlety ['Cloak of Shadows'] health before hits [(-3373, 57), (-1377, 15), (0, 0)]
+    {('timeline', 'defensive', '5277', '', ''): 1, ('timeline', 'defensive', '1966', '', ''): 1, ('rotation', 'cast', '31224', 'guard_plan', ''): 1}
+
+ 9 log-24460440 905 s Warlock-Demonology ['Dark Pact', 'Unending Resolve'] health before hits [(-432, 60), (0, 0), (0, 0)]
+    {}
+
+ 9 log-24460440 918 s Rogue-Subtlety ['Feint'] health before hits [(-3364, 92), (-1716, 99), (0, 0)]
+    {('rotation', 'cast', '1966', 'guard_plan', ''): 1}
+
+ 8 log-23320902 960 s Priest-Holy ['Desperate Prayer'] health before hits [(-3307, 43), (-1307, 19), (0, 100)]
+    {}
+
+ 10 log-24953478 1237 s Shaman-Enhancement ['Astral Shift'] health before hits [(-3203, 93), (-2001, 3), (0, 0)]
+    {}
+
+ 1 log-24460440 1281 s Rogue-Subtlety ['Evasion'] health before hits [(-2000, 66), (0, 0), (0, 0)]
+    {}
+
+ 8 log-23320902 1323 s Druid-Guardian ['Survival Instincts'] health before hits [(-2004, 49), (0, 0), (0, 0)]
+    {}
+
+ 8 log-23320902 1347 s Warrior-Arms ['Die by the Sword'] health before hits [(-3176, 100), (-1004, 69), (0, 0)]
+    {}
+
+ 1 log-24460440 1431 s Warlock-Demonology ['Dark Pact'] health before hits [(-2683, 79), (-996, 39), (0, 0)]
+    {('controller', 'order', '108416', 'issued', ''): 1, ('controller', 'order', '108416', 'accepted', ''): 1, ('rotation', 'cast', '108416', 'guard_plan', ''): 1}
+
+ 10 log-24953478 1531 s Shaman-Enhancement ['Astral Shift'] health before hits [(-3013, 60), (-1005, 71), (0, 0)]
+    {}
+
+ 1 log-24460440 1833 s Paladin-Holy ['Divine Shield'] health before hits [(-3431, 83), (-1426, 73), (0, 0)]
+    {('encounter', 'soak_shell', '642', '', ''): 3}

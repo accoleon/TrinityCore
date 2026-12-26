@@ -62,8 +62,8 @@ when in_combat and knows(55233) and (tank_hit_ms(50) < 0 or tank_hit_ms(50) >= 2
 when in_combat and knows(48707) and touch_shell_ms(48707) >= 0 and touch_shell_ms(48707) <= 400 and not has_aura(48707) and ready(48707) -> cast 48707
 when in_combat and knows(48707) and magic_tank_hit_ms(50) >= 0 and magic_tank_hit_ms(50) <= 3000 and (touch_shell_ms(48707) < 0 or touch_shell_ms(48707) >= 40000) and not has_aura(48707) and ready(48707) -> cast 48707
 when in_combat and knows(48707) and attackers >= 1 and pull_gather != 1 and self_hp_pct <= 90 and magic_tank_hit_ms(50) < 0 and (touch_shell_ms(48707) < 0 or touch_shell_ms(48707) >= 40000) and not has_aura(48707) and ready(48707) -> cast 48707
-# Lichborne goes with Dancing Rune Weapon (the logged tank has it up in all 18 of them), or answers health at 40 percent.
-when in_combat and knows(49039) and attackers >= 1 and pull_gather != 1 and (has_aura(81256) or self_hp_pct <= 40 or not knows(49028)) and not has_aura(49039) and ready(49039) -> cast 49039
+# Lichborne heals by leech: below 90 percent health, with Dancing Rune Weapon or at 40 percent. Dancing Rune Weapon goes for its damage as the pack stands.
+when in_combat and knows(49039) and attackers >= 1 and pull_gather != 1 and self_hp_pct <= 90 and (has_aura(81256) or self_hp_pct <= 40 or not knows(49028)) and not has_aura(49039) and ready(49039) -> cast 49039
 when in_combat and knows(48743) and self_hp_pct <= 50 and not has_aura(48743) and ready(48743) -> cast 48743
 # Death Strike heals a share of the last 5 s of damage: it is kept for health to restore, or for Runic Power at 75 and more (both guides; the
 # logged +24 player heals 214k with each).

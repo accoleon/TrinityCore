@@ -1,0 +1,63 @@
+-- as pressed
+   Anti-Magic Shell        n   185 per min 0.78 | largest hit 31% | health 90 | rate 1.3 | nothing 10% | off a press 0.0 a minute 6.1
+   Icebound Fortitude      n    76 per min 0.32 | largest hit 24% | health 100 | rate 1.2 | nothing 3% | off a press 22.3 a minute 8.9
+   Dancing Rune Weapon     n   121 per min 0.51 | largest hit 25% | health 100 | rate 0.9 | nothing 8% | off a press 21.6 a minute 22.0
+   Lichborne               n   151 per min 0.63 | largest hit 24% | health 100 | rate 0.8 | nothing 7% | off a press 10.6 a minute 8.0
+   Vampiric Blood          n   314 per min 1.32 | largest hit 25% | health 100 | rate 1.0 | nothing 11% | off a press 14.4 a minute 24.3
+   Barkskin                n   122 per min 1.31 | largest hit 16% | health 97 | rate 0.9 | nothing 9% | off a press 10.7 a minute 16.7
+   Survival Instincts      n    26 per min 0.28 | largest hit 16% | health 77 | rate 1.3 | nothing 0% | off a press 26.6 a minute 8.1
+   Fortifying Brew         n     9 per min 0.13 | largest hit 6% | health 42 | rate 3.0 | nothing 0% | off a press 273.1 a minute 39.3
+   Divine Protection       n   216 per min 0.69 | largest hit 33% | health 94 | rate 2.6 | nothing 15% | off a press 12.8 a minute 8.6
+   Desperate Prayer        n     8 per min 0.24 | largest hit 17% | health 80 | rate 3.2 | nothing 0% | off a press 19.7 a minute 4.7
+   Feint                   n   731 per min 1.93 | largest hit 50% | health 83 | rate 2.4 | nothing 20% | off a press 5.0 a minute 15.9
+   Astral Shift            n    91 per min 0.38 | largest hit 34% | health 85 | rate 1.0 | nothing 12% | off a press 13.6 a minute 6.3
+   Astral Shift            n    14 per min 0.42 | largest hit 35% | health 85 | rate 1.0 | nothing 7% | off a press 13.6 a minute 9.0
+   Astral Shift            n    12 per min 0.36 | largest hit 29% | health 70 | rate 0.8 | nothing 17% | off a press 11.8 a minute 7.8
+   Unending Resolve        n    13 per min 0.21 | largest hit 21% | health 77 | rate 2.4 | nothing 0% | off a press 15.8 a minute 3.4
+   Dark Pact               n    16 per min 0.25 | largest hit 35% | health 87 | rate 2.5 | nothing 12% | off a press 40.0 a minute 8.5
+   Die by the Sword        n   127 per min 0.37 | largest hit 36% | health 86 | rate 2.2 | nothing 17% | off a press 14.8 a minute 5.5
+DeathKnight-Blood          n   847 per min 3.56 | largest hit 26% | health 100 | rate 1.0 | nothing 9% | off a press 12.8 a minute 69.3
+Druid-Guardian             n   148 per min 1.59 | largest hit 16% | health 94 | rate 1.0 | nothing 7% | off a press 13.0 a minute 24.8
+Monk-Brewmaster            n     9 per min 0.13 | largest hit 6% | health 42 | rate 3.0 | nothing 0% | off a press 273.1 a minute 39.3
+Paladin-Holy               n   216 per min 0.69 | largest hit 33% | health 94 | rate 2.6 | nothing 15% | off a press 12.8 a minute 8.6
+Priest-Holy                n     8 per min 0.24 | largest hit 17% | health 80 | rate 3.2 | nothing 0% | off a press 19.7 a minute 4.7
+Rogue-Subtlety             n   731 per min 1.93 | largest hit 50% | health 83 | rate 2.4 | nothing 20% | off a press 5.0 a minute 15.9
+Shaman-Elemental           n    91 per min 0.38 | largest hit 34% | health 85 | rate 1.0 | nothing 12% | off a press 13.6 a minute 6.3
+Shaman-Enhancement         n    14 per min 0.42 | largest hit 35% | health 85 | rate 1.0 | nothing 7% | off a press 13.6 a minute 9.0
+Shaman-Restoration         n    12 per min 0.36 | largest hit 29% | health 70 | rate 0.8 | nothing 17% | off a press 11.8 a minute 7.8
+Warlock-Demonology         n    29 per min 0.46 | largest hit 33% | health 81 | rate 2.4 | nothing 7% | off a press 32.3 a minute 11.9
+Warrior-Arms               n   127 per min 0.37 | largest hit 36% | health 86 | rate 2.2 | nothing 17% | off a press 14.8 a minute 5.5
+other                      n  1228 per min 0.78 | largest hit 39% | health 84 | rate 2.3 | nothing 17% | off a press 9.6 a minute 8.6
+tank                       n  1004 per min 2.52 | largest hit 25% | health 98 | rate 1.0 | nothing 8% | off a press 13.0 a minute 53.9
+-- by the rule
+   Anti-Magic Shell        n    30 per min 0.13 | largest hit 17% | health 78 | rate 3.1 | nothing 0% | off a press 30.0 a minute 3.2
+   Icebound Fortitude      n    57 per min 0.24 | largest hit 16% | health 86 | rate 2.3 | nothing 0% | off a press 46.1 a minute 11.5
+   Dancing Rune Weapon     n    60 per min 0.25 | largest hit 16% | health 85 | rate 1.9 | nothing 0% | off a press 52.7 a minute 14.5
+   Lichborne               n    43 per min 0.18 | largest hit 11% | health 87 | rate 2.5 | nothing 0% | off a press 30.9 a minute 5.3
+   Vampiric Blood          n    68 per min 0.29 | largest hit 15% | health 87 | rate 2.2 | nothing 0% | off a press 33.1 a minute 9.9
+   Barkskin                n    59 per min 0.63 | largest hit 14% | health 84 | rate 1.4 | nothing 2% | off a press 16.1 a minute 11.7
+   Survival Instincts      n    16 per min 0.17 | largest hit 15% | health 77 | rate 2.3 | nothing 0% | off a press 49.3 a minute 8.8
+   Fortifying Brew         n    10 per min 0.15 | largest hit 10% | health 87 | rate 1.8 | nothing 0% | off a press 185.6 a minute 24.8
+   Divine Protection       n   175 per min 0.56 | largest hit 35% | health 99 | rate 3.2 | nothing 1% | off a press 17.3 a minute 10.2
+   Desperate Prayer        n    14 per min 0.43 | largest hit 20% | health 65 | rate 3.3 | nothing 7% | off a press 20.6 a minute 8.6
+   Feint                   n   232 per min 0.61 | largest hit 50% | health 93 | rate 3.7 | nothing 0% | off a press 22.3 a minute 14.1
+   Astral Shift            n    79 per min 0.33 | largest hit 35% | health 90 | rate 2.6 | nothing 1% | off a press 33.3 a minute 13.6
+   Astral Shift            n    12 per min 0.36 | largest hit 31% | health 100 | rate 3.7 | nothing 0% | off a press 51.1 a minute 19.1
+   Astral Shift            n    13 per min 0.39 | largest hit 36% | health 90 | rate 2.8 | nothing 0% | off a press 43.4 a minute 17.1
+   Unending Resolve        n    13 per min 0.21 | largest hit 26% | health 76 | rate 5.9 | nothing 8% | off a press 37.9 a minute 7.1
+   Dark Pact               n    26 per min 0.41 | largest hit 26% | health 85 | rate 2.8 | nothing 0% | off a press 40.0 a minute 16.2
+   Die by the Sword        n   100 per min 0.29 | largest hit 43% | health 89 | rate 4.0 | nothing 0% | off a press 24.5 a minute 8.1
+DeathKnight-Blood          n   258 per min 1.08 | largest hit 15% | health 86 | rate 2.4 | nothing 0% | off a press 33.3 a minute 44.4
+Druid-Guardian             n    75 per min 0.81 | largest hit 15% | health 83 | rate 1.6 | nothing 1% | off a press 20.1 a minute 20.5
+Monk-Brewmaster            n    10 per min 0.15 | largest hit 10% | health 87 | rate 1.8 | nothing 0% | off a press 185.6 a minute 24.8
+Paladin-Holy               n   175 per min 0.56 | largest hit 35% | health 99 | rate 3.2 | nothing 1% | off a press 17.3 a minute 10.2
+Priest-Holy                n    14 per min 0.43 | largest hit 20% | health 65 | rate 3.3 | nothing 7% | off a press 20.6 a minute 8.6
+Rogue-Subtlety             n   232 per min 0.61 | largest hit 50% | health 93 | rate 3.7 | nothing 0% | off a press 22.3 a minute 14.1
+Shaman-Elemental           n    79 per min 0.33 | largest hit 35% | health 90 | rate 2.6 | nothing 1% | off a press 33.3 a minute 13.6
+Shaman-Enhancement         n    12 per min 0.36 | largest hit 31% | health 100 | rate 3.7 | nothing 0% | off a press 51.1 a minute 19.1
+Shaman-Restoration         n    13 per min 0.39 | largest hit 36% | health 90 | rate 2.8 | nothing 0% | off a press 43.4 a minute 17.1
+Warlock-Demonology         n    39 per min 0.62 | largest hit 26% | health 80 | rate 3.3 | nothing 3% | off a press 40.0 a minute 23.3
+Warrior-Arms               n   100 per min 0.29 | largest hit 43% | health 89 | rate 4.0 | nothing 0% | off a press 24.5 a minute 8.1
+other                      n   664 per min 0.42 | largest hit 40% | health 92 | rate 3.5 | nothing 1% | off a press 23.2 a minute 11.2
+tank                       n   343 per min 0.86 | largest hit 15% | health 85 | rate 2.2 | nothing 0% | off a press 32.8 a minute 35.5
+presses within 6 s of a rule press 24%, by chance 13%

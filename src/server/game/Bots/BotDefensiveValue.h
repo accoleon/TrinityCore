@@ -1,0 +1,164 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef TRINITYCORE_BOT_DEFENSIVE_VALUE_H
+#define TRINITYCORE_BOT_DEFENSIVE_VALUE_H
+
+#include "Define.h"
+#include <array>
+#include <optional>
+#include <vector>
+
+/// What a member's own defensive is worth: the damage it takes off everything that lands while it stands, not off one hit. Logged players
+/// press one as a stretch begins that is among the heaviest of their fight and that would leave them low, seldom beside another of their
+/// own, and leave the rest of the time uncovered. Amounts are percent of the member's maximum health, times ms from now.
+namespace BotDefensiveValue
+{
+    constexpr uint32 ALL_SCHOOLS = 127;
+    constexpr uint32 MAGIC_SCHOOLS = 126;
+
+    /// One hit expected at the member, or a stream of them (`Pct` a second), before the defensive that is weighed.
+    struct Incoming
+    {
+        uint32 Ms = 0;
+        float Pct = 0.0f;
+        uint32 Schools = 1;
+        bool Melee = false;             // a swing: it can be dodged and parried
+        bool Area = false;              // area avoidance lowers it
+    };
+
+    struct Outlook
+    {
+        std::vector<Incoming> Hits;     // the hits known up to `HorizonMs`
+        uint32 HorizonMs = 6000;
+        std::vector<Incoming> Streams;  // what goes on past it: the pack's swings, damage that ticks on
+        uint32 EndMs = UINT32_MAX;      // the fight's projected end: nothing lands past it
+    };
+
+    /// What a defensive takes off a hit: by its own data, each part for the hits it bears on.
+    struct Effect
+    {
+        float Share = 0.0f;             // of a hit of `Schools`
+        uint32 Schools = ALL_SCHOOLS;
+        float AreaShare = 0.0f;         // of an area hit
+        float MeleeShare = 0.0f;        // of the swings: dodge, parry
+        float AbsorbPct = 0.0f;         // it takes hits of `AbsorbSchools` whole until this much is gone
+        uint32 AbsorbSchools = ALL_SCHOOLS;
+        float HealthShare = 0.0f;       // more maximum health: every hit is this much smaller a share of it
+        uint32 DurationMs = 0;
+        uint32 RecoveryMs = 0;
+
+        bool Any() const { return Share > 0.0f || AreaShare > 0.0f || MeleeShare > 0.0f || AbsorbPct > 0.0f || HealthShare > 0.0f; }
+        /// The share of \a hit it takes off, its absorb apart.
+        float TakesOff(Incoming const& hit) const;
+        bool Answers(Incoming const& hit) const { return TakesOff(hit) > 0.0f || (AbsorbPct > 0.0f && (hit.Schools & AbsorbSchools)); }
+    };
+
+    /// A defensive is weighed over this much of its effect at most: what comes later is not known.
+    constexpr uint32 WEIGHED_MS = 8000;
+    uint32 WeighedMs(Effect const& effect);
+
+    /// The damage expected from \a fromMs on for \a lengthMs; with \a effect: of the hits it bears on.
+    float LossPct(Outlook const& outlook, uint32 fromMs, uint32 lengthMs, Effect const* effect = nullptr);
+    /// What \a effect takes off when it goes up at \a fromMs.
+    float WorthPct(Outlook const& outlook, Effect const& effect, uint32 fromMs = 0);
+
+    /// How much damage the member's stretches of `WEIGHED_MS` held so far in this fight's instance.
+    class Track
+    {
+    public:
+        void Add(float lossPct);
+        uint32 Count() const { return _count; }
+        /// The loss that the heaviest \a share of the stretches held at least.
+        float Heaviest(float share) const;
+
+    private:
+        static constexpr uint32 BIN_PCT = 5;
+        std::array<uint32, 80> _bins = { };
+        uint32 _count = 0;
+    };
+    constexpr uint32 SAMPLE_MS = 500;           // a member in a fight is sampled this often
+    constexpr uint32 LEAST_SAMPLES = 40;        // fewer say nothing of the fight yet
+
+    /// The loss, over the effect's own weighed time, from which the defensive is worth its recovery: no better stretch is likely before it is
+    /// ready again. An effect that covers a small part of the time waits for the heaviest stretches, one that is back soon takes more of them.
+    constexpr float COVER_SHARE = 3.0f, COVER_SHARE_TANK = 4.0f;    // times duration / recovery: not every such stretch finds it ready
+    constexpr float COVER_MAX = 0.8f, COVER_MAX_TANK = 0.9f;
+    constexpr float LEAST_LOSS_PCT = 45.0f, LEAST_LOSS_TANK_PCT = 40.0f;
+    constexpr float FIRST_LOSS_PCT = 60.0f;
+    constexpr uint32 FULL_RECOVERY_MS = 90000;  // one that is back sooner asks for less in proportion
+    float BarPct(Effect const& effect, Track const& track, bool tank);
+
+    struct Facts
+    {
+        float HealthPct = 100.0f;
+        float HealPctPerSec = 0.0f;     // the healing it receives
+        bool Tank = false;
+        float LostPct = 0.0f;           // the health it lost over the last `LOST_MS`, its healing apart
+        bool Deadly = false;            // it is projected to die
+        bool Endangered = false;        // `InDanger`: what is ready goes without its bar
+        bool Covered = false;           // another own defensive or an external carries it for now
+    };
+
+    /// The health the stretch must leave the member under, and the health above which only a heavy blow within `BLOW_MS` asks for one: what the
+    /// healing answers needs no defensive.
+    constexpr float LOW_PCT = 70.0f, LOW_TANK_PCT = 90.0f;
+    constexpr float FULL_PCT = 90.0f;
+    constexpr uint32 BLOW_MS = 3000;
+    constexpr float BLOW_PCT = 40.0f, BLOW_TANK_PCT = 65.0f;
+    constexpr float HEAL_MAX_PCT_SEC = 12.0f;
+    /// One of the member's own that ends within this is followed by the next.
+    constexpr uint32 CHAIN_MS = 1500;
+    /// It waits this long when it takes off this much more then, and nothing it answers lands before.
+    constexpr uint32 WAIT_MS = 1500;
+    constexpr float WAIT_GAIN = 1.15f;
+    constexpr float LEAST_WORTH_PCT = 2.0f;
+
+    /// The loss over this long is measured on the member itself: a prediction that falls short of it does not count.
+    constexpr uint32 LOST_MS = 3000;
+    /// The member falls to `FALLS_LOW_PCT` within the blow's time, by what is known or at the rate it loses health now, or stands at half its
+    /// health already.
+    constexpr float FALLS_LOW_PCT = 35.0f, HALF_PCT = 50.0f;
+    bool InDanger(Facts const& facts, Outlook const& outlook);
+    /// ... or a blow of `HEAVY_PCT` and more anywhere up to the horizon takes it there: nothing is kept back from it, though it is early to press.
+    constexpr float HEAVY_PCT = 20.0f;
+    bool BlowAhead(Facts const& facts, Outlook const& outlook);
+    /// \a outlook with the loss of the last seconds going on where less than that is expected.
+    Outlook WithFelt(Outlook outlook, float lostPct);
+
+    struct Choice
+    {
+        std::size_t Index = 0;
+        float WorthPct = 0.0f;
+        float LossPct = 0.0f;
+        float BarPct = 0.0f;
+    };
+    /// A member in danger presses for a stretch of this much at least.
+    constexpr float DANGER_LOSS_PCT = 25.0f;
+    enum class Verdict : uint8 { Press, NoneReady, Covered, Healed, FullHealth, UnderBar, Waits };
+    char const* NameOf(Verdict verdict);
+    /// Of the ready \a options the one to press now: it meets its bar and takes the most off. A member in danger gets the one that takes the
+    /// most off whatever its bar, one that is projected to die also over another that stands. None while waiting is better; \a verdict says why.
+    std::optional<Choice> Choose(Facts const& facts, Outlook const& outlook, std::vector<Effect> const& options, Track const& track, Verdict* verdict = nullptr);
+
+    /// Of the \a worths and \a bars of the defensives that answer a hit which leaves the member at \a projectedPct: of those that keep it above
+    /// `SAVED_PCT` the one the stretch fits best (its worth over its bar), else the one that takes the most off. None when no worth is known.
+    constexpr float SAVED_PCT = 5.0f;
+    std::optional<std::size_t> Fittest(float projectedPct, std::vector<float> const& worths, std::vector<float> const& bars);
+}
+
+#endif // TRINITYCORE_BOT_DEFENSIVE_VALUE_H
