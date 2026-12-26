@@ -53,9 +53,9 @@ public:
 
     /// The member and ability that hold \a target for \a needMs and stand within \a boundMs, or none. Abilities whose order
     /// for this creature already failed are left out, and so are the members of \a without. One `Group.hold.choice` row per
-    /// changed answer names every candidate's reason.
+    /// changed answer names every candidate's reason. \a amidDamage: only a control that damage does not end is taken.
     static std::optional<Choice> Choose(BotInstanceController& controller, Run const& run, Creature* target, uint32 needMs, uint32 boundMs,
-        std::set<ObjectGuid> const& without, uint32 now);
+        std::set<ObjectGuid> const& without, uint32 now, bool amidDamage = false);
 
     /// Asks \a choice for \a target; the member walks to (\a x, \a y, \a z), where the party works, until it is in range.
     static uint64 Issue(BotInstanceController& controller, Run const& run, Choice const& choice, Creature* target, uint32 needMs, uint32 boundMs,
@@ -68,6 +68,8 @@ public:
 
     /// The controller's tick: judges the casts, closes the orders past their time and drops the old records.
     static void Plan(BotInstanceController& controller, Map* map);
+    /// In a boss fight with priority adds: holds the add the party strikes second (`BotHoldRules::AddToHold`).
+    static void PlanAdds(BotInstanceController& controller, Map* map, uint32 now);
     /// \a bot's tick (the controller held): the walk and the cast. True while the order owns the bot's movement.
     static bool Execute(BotInstanceController& controller, Player* bot, Run const& run, uint32 now, bool movementOverridden);
     /// Whether \a bot is on its way to a hold: the party layer gives the order its movement and the rotation waits.
@@ -78,6 +80,7 @@ public:
     struct State
     {
         uint32 LastPlanMs = 0;
+        std::set<ObjectGuid> HeldAdds;               // bot-state: owner State - the boss fights' adds held once
         std::map<ObjectGuid, std::string> Choices;   // bot-state: owner State - the last answer written, by creature
     };
 };

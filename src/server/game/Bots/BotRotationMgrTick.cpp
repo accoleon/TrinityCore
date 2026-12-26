@@ -251,6 +251,27 @@ namespace BotRotationDetail
         return bot->GetMeleeRange(caster) + std::max(0.0f, range - kick->RangeEntry->RangeMax[0]) - bot->GetCombatReach() - caster->GetCombatReach();
     }
 
+    SpellInfo const* PetKickOf(Player* bot)
+    {
+        Pet* const pet = bot->GetPet();
+        if (!pet || !pet->IsAlive() || pet->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING))
+            return nullptr;
+        for (auto const& [spellId, known] : pet->m_spells)
+            if (known.state != PETSPELL_REMOVED)
+                if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
+                    info && !info->IsPassive() && info->HasEffect(SPELL_EFFECT_INTERRUPT_CAST) && !pet->IsSilenced(info->GetSchoolMask()))
+                    return info;
+        return nullptr;
+    }
+
+    Unit* KickUnit(Player* bot, SpellInfo const* kick)
+    {
+        if (!kick || bot->HasSpell(kick->Id))
+            return bot;
+        Pet* const pet = bot->GetPet();
+        return pet && pet->IsAlive() && pet->HasSpell(kick->Id) ? static_cast<Unit*>(pet) : bot;
+    }
+
     bool KickInRange(Unit* bot, SpellInfo const* kick, Unit* caster)
     {
         float const range = kick ? kick->GetMaxRange(false, bot) : 0.0f;

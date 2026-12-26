@@ -397,7 +397,7 @@ Unit* BotRotationMgr::UnitFor(Player* bot, Unit* victim, BotRotationDsl::TargetK
                 uint8 assignedRank = BOT_INTERRUPT_NO_RANK;
                 bool scheduled = false;
                 int64 remaining = 0;
-                if (assigned->IsAlive() && KickInRange(bot, ReadyKickSpell(bot), assigned)
+                if (assigned->IsAlive() && KickInRange(KickUnit(bot, ReadyKickSpell(bot)), ReadyKickSpell(bot), assigned)
                     && FindInterruptibleCast(assigned, bot, KickWindowFor(bot, assigned, assignedRank, scheduled), remaining))
                     return assigned;
             }

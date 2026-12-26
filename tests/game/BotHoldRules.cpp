@@ -141,3 +141,36 @@ TEST_CASE("BotHoldRules: a control stands while its aura outlasts what is left t
     REQUIRE(StandOf(false, true, 4999, 5000) == Stand::Over);
     REQUIRE(StandOf(false, false, 0, 5000) == Stand::Over);
 }
+
+TEST_CASE("BotHoldRules: amid the party's area damage only a control that makes its target immune is taken", "[bots][hold]")
+{
+    Candidate banish = Imprison(20.0f);
+    banish.Shields = true;
+    Purpose const amid{ 10000, 5000, true };
+    REQUIRE(MissOf(Imprison(20.0f), Calm, amid) == Miss::Burning);
+    REQUIRE(MissOf(banish, Calm, amid) == Miss::None);
+    // Its own periodic damage does not end it either.
+    REQUIRE(MissOf(banish, { true, true }, amid) == Miss::None);
+    REQUIRE(Pick({ Imprison(5.0f), banish }, Calm, amid) == 1);
+}
+
+TEST_CASE("BotHoldRules: of a boss's adds apart from each other the one far from the boss is held", "[bots][hold]")
+{
+    Add const near{ 0.0f, 0.0f, 4.0f };
+    Add far{ 0.0f, 15.0f, 15.0f };
+    REQUIRE(AddToHold({ near, far }) == 1);
+    REQUIRE(AddToHold({ far, near }) == 0);
+    // Alone, beside each other, on the move, nearly dead or held already: none.
+    REQUIRE(AddToHold({}) == 0);
+    REQUIRE(AddToHold({ far }) == 1);
+    REQUIRE(AddToHold({ near, { 0.0f, 6.0f, 9.0f } }) == 2);
+    far.Stands = false;
+    REQUIRE(AddToHold({ near, far }) == 2);
+    far.Stands = true;
+    far.HealthPct = 40.0f;
+    REQUIRE(AddToHold({ near, far }) == 2);
+    far.HealthPct = 100.0f;
+    far.Done = true;
+    REQUIRE(AddToHold({ near, far }) == 2);
+    REQUIRE(AddToHold({ far, near, near }) == 3);
+}

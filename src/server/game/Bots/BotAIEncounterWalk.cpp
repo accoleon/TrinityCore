@@ -1095,6 +1095,9 @@ BotAI::WandererWay BotAI::WalkPastWanderers(float& x, float& y) const
         return WandererWay::Clear;
     float const yards = me->GetExactDist2d(x, y);
     float const bearing = me->GetAbsoluteAngle(x, y);
+    // `UpdateEncounterArena` walks the bot back from a leg that ends past the arena's rim, and the two walks would take turns.
+    BotEncounter::Policy const* const policy = me->IsInCombat() && me->GetGroup() ? BotEncounter::ActiveArena(me) : nullptr;
+    auto const centreYd = [policy](float atX, float atY) { return std::hypot(atX - policy->Arena.X, atY - policy->Arena.Y); };
     // The first leg of a way round, the nearest bearing and the longer leg first.
     for (float const off : { 0.5f, 0.85f, 1.2f, 1.6f })
         for (float const leg : { 9.0f, 5.0f })
@@ -1104,7 +1107,8 @@ BotAI::WandererWay BotAI::WalkPastWanderers(float& x, float& y) const
                     continue;
                 float const wx = me->GetPositionX() + std::cos(bearing + side * off) * leg;
                 float const wy = me->GetPositionY() + std::sin(bearing + side * off) * leg;
-                if (BotHazard::WalkMeetsWanderer(me, hazards, wx, wy)
+                if ((policy && !BotEncounter::LegStaysInArena(ArenaLimitAt(*policy, wx, wy), centreYd(me->GetPositionX(), me->GetPositionY()), centreYd(wx, wy)))
+                    || BotHazard::WalkMeetsWanderer(me, hazards, wx, wy)
                     || EncounterSpotHazardAhead(me, hazards, nullptr, wx, wy, 1000)
                     || !me->IsWithinLOS(wx, wy, EncounterSpotFloor(me, wx, wy) + 2.0f))
                     continue;

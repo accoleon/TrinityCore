@@ -1247,6 +1247,17 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             noteBlocked("interference", castId, rule.Line);
             continue;
         }
+        // A redirect hands its caster what it takes off the member: no order and no rule has it pressed by one that falls by it.
+        if (Player* const member = castTarget && castTarget != bot ? castTarget->ToPlayer() : nullptr;
+            member && castInfo->HasAura(SPELL_AURA_SPLIT_DAMAGE_PCT) && RedirectPressFells(bot, member, castInfo))
+        {
+            if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 90u))
+                FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "caster_falls")
+                    .Str("strategy", strategyName).Str("spell", gateSpell).Str("target", castTarget->GetName())
+                    .Str("site", BOT_ROTATION_SITE).UInt("line", rule.Line).Emit();
+            noteBlocked("caster_falls", castId, rule.Line);
+            continue;
+        }
         // A stun or root at a spread add that a hold covers, or that another bot's tactic order holds, is left to the
         // tactic orders (an area one by its main target: the cast target, or the victim of a spell cast round the bot).
         if (uint32 heldMs = 0; char const* const why = BotEncounter::RotationHoldRefusal(bot,

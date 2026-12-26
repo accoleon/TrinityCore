@@ -362,6 +362,8 @@ namespace BotEncounter
             return std::min(std::max(radius, addYd + addReach + ownReach + SlackYd), radius + PastRimYd);
         return addYd <= radius + AddPastRimMaxYd ? std::max(radius, addYd - addReach) : radius;
     }
+    /// Whether a leg from `fromYd` to `toYd` off the arena's centre ends inside `limitYd`, or at least nearer the centre than it began.
+    inline bool LegStaysInArena(float limitYd, float fromYd, float toYd) { return toYd <= limitYd || toYd < fromYd; }
     /// Whether `unit` is a priority add standing past the rim of `bot`'s arena, by at most AddPastRimMaxYd; `inward` is the
     /// bearing from it to the arena's centre.
     bool PriorityAddPastRim(Player const* bot, Unit const* unit, float& inward);

@@ -3106,7 +3106,10 @@ void Spell::EffectInterruptCast()
     // enemy's cast, so every bot interrupt logs its outcome where the core applies the effect
     // (the branch below). The caster of an interrupt spell is the kicker; `not-casting` and
     // `not-interruptible` name the two ways the effect resolves without interrupting anything.
+    // A pet's interrupt is its owner's.
     Player* botKicker = m_caster ? m_caster->ToPlayer() : nullptr;
+    if (Unit const* const pet = m_caster ? m_caster->ToUnit() : nullptr; pet && pet->IsPet())
+        botKicker = pet->GetCharmerOrOwnerPlayerOrPlayerItself();
     if (botKicker && (!botKicker->GetSession() || !botKicker->GetSession()->IsBotSession()))
         botKicker = nullptr;
     bool sawCast = false;

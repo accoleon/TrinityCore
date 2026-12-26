@@ -1163,6 +1163,9 @@ public:
     std::optional<bool> ExternalOrderGate(Player* bot, Unit* target, uint32 spell);
     /// Whether \a info, a redirect that saves \a member \a savedPct of its health, hands \a caster more than it outlives (`BotExternalPlan::CasterFalls`).
     bool RedirectFells(Player* caster, Player const* member, SpellInfo const* info, float savedPct) const;
+    /// Whether \a caster falls when it presses the redirect \a info at \a member now (`BotExternalPlan::PressFells`): asked at the cast, whoever
+    /// ordered it.
+    bool RedirectPressFells(Player* caster, Player* member, SpellInfo const* info) const;
     /// The accepted, unfired external order \a bot holds: its spell and the member (0 and null: none).
     std::pair<uint32, Unit*> AssignedExternal(Player* bot) const;
     /// The spell of the group cooldown order \a bot holds, accepted and not fired (0: none): `assigned_group_cooldown_spell`.

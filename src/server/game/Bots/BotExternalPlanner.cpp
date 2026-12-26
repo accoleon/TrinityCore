@@ -401,6 +401,11 @@ namespace BotExternalPlan
             && !(member.Deadly && member.DriverSpell && member.CrossMs && Diff(member.CrossMs, nowMs) <= int64(config.RedirectBlowMs));
     }
 
+    bool PressFells(float healthPct, float lowestPct, float handedPct, float endPct, float floorPct)
+    {
+        return handedPct > 0.0f && (lowestPct < floorPct || CasterFalls(healthPct, lowestPct, handedPct, endPct, floorPct));
+    }
+
     Wait WaitsFor(Snapshot const& snapshot, Member const& member, Need const& need, Config const& config)
     {
         uint32 const now = snapshot.NowMs;

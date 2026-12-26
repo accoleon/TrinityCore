@@ -644,6 +644,9 @@ bool IsWalkingSpreadAdd(Unit const* unit)
 bool IsPriorityAddInCombat(Unit const* unit)
 {
     Creature const* const creature = unit ? unit->ToCreature() : nullptr;
+    // One under a control that makes it immune to damage (Banish) is nobody's fight until that ends.
+    if (creature && creature->HasUnitState(UNIT_STATE_STUNNED) && creature->IsImmunedToDamage(SPELL_SCHOOL_MASK_ALL))
+        return false;
     return creature && creature->IsAlive() && creature->IsInCombat() && creature->GetMap()
         && PriorityRank(creature->GetMapId(), creature->GetEntry()) >= 0 && OnArenaFloor(creature);
 }

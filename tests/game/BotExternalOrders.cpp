@@ -679,3 +679,13 @@ TEST_CASE("External orders: Blessing of Sacrifice waits for low health or a name
     External protection = ReadyExternal(Protection, 300000, { { Hurt, 24.0f, true, false } });
     CHECK(Fight().Tick(With({ Falling(Hurt, 5000, -8.0f) }, { protection })).size() == 1);
 }
+
+TEST_CASE("BotExternalPlan::PressFells holds a redirect whose caster falls by it", "[BotExternalPlan]")
+{
+    using BotExternalPlan::PressFells;
+    CHECK(PressFells(52.0f, -28.0f, 24.0f, 20.0f, 10.0f));        // its own next hit fells it already
+    CHECK(PressFells(100.0f, 25.0f, 24.0f, 20.0f, 10.0f));        // the share it takes does
+    CHECK_FALSE(PressFells(100.0f, 60.0f, 24.0f, 20.0f, 10.0f));
+    CHECK_FALSE(PressFells(30.0f, 30.0f, 24.0f, 20.0f, 10.0f));   // the redirect ends before that
+    CHECK_FALSE(PressFells(52.0f, -28.0f, 0.0f, 20.0f, 10.0f));   // nothing is handed over
+}

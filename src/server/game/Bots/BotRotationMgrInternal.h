@@ -326,6 +326,10 @@ namespace BotRotationDetail
     void ClosePoolWait(Player* bot, BotRotationState& state, char const* outcome);
     char const* SpellCastResultName(SpellCastResult result);
     bool KickInRange(Unit* bot, SpellInfo const* kick, Unit* caster);
+    /// The interrupt the pet of \a bot knows and can press now or once it is back (a Felhunter's Spell Lock); null without one.
+    SpellInfo const* PetKickOf(Player* bot);
+    /// Who casts \a kick for \a bot: the bot, or its pet when the pet alone knows it.
+    Unit* KickUnit(Player* bot, SpellInfo const* kick);
     /// How far \a caster may stand from \a bot, edge to edge, for its \a kick to reach.
     float KickReachYd(Unit* bot, SpellInfo const* kick, Unit const* caster);
     /// Whether the core would refuse \a info at \a target for its range; \a maxOut and \a distOut: the range and the distance between the centres.

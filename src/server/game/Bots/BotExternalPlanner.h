@@ -244,6 +244,9 @@ namespace BotExternalPlan
     /// leave it under \a endPct ends without the damage. A caster its own hit already takes below the floor falls too: its defensive and its health are
     /// what that hit is met with.
     bool CasterFalls(float healthPct, float lowestPct, float handedPct, float endPct, float floorPct);
+    /// Whether a caster falls that presses a redirect now: its own next hits bring it below \a floorPct already, and the redirect adds
+    /// to them, or the share it is handed does (`CasterFalls`).
+    bool PressFells(float healthPct, float lowestPct, float handedPct, float endPct, float floorPct);
 
     /// Whether an external that hands its caster the damage waits for \a member: until its health is low or a named blow that takes it below the floor is near.
     bool RedirectWaits(Member const& member, uint32 nowMs, Config const& config);

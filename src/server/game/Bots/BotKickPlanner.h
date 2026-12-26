@@ -243,6 +243,9 @@ namespace BotKickPlan
     /// A cast that costs the party this much of a member's health is grave.
     constexpr float GRAVE_COST = 0.8f;
 
+    /// Whether the pet's interrupt is the one a member kicks with next: it has none of its own, or the pet's is back sooner.
+    constexpr bool PetKicks(bool hasOwn, uint32 ownLeftMs, uint32 petLeftMs) { return !hasOwn || petLeftMs < ownLeftMs; }
+
     /// How far a kicker walks to a cast of \a cost: \a usualYd, to a grave one \a graveYd when that is farther.
     float StepInYd(float cost, float usualYd, float graveYd);
 

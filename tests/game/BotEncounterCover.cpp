@@ -208,6 +208,15 @@ TEST_CASE("BotEncounter::AddArenaLimit lets a member reach an add at the arena's
     CHECK(AddArenaLimit(29.0f, 40.0f, 1.5f, 1.5f) == 29.0f);                    // too far out to follow
 }
 
+TEST_CASE("BotEncounter::LegStaysInArena keeps a way round a hazard on the arena's floor", "[BotEncounterCover]")
+{
+    using BotEncounter::LegStaysInArena;
+    CHECK(LegStaysInArena(29.0f, 20.0f, 28.5f));
+    CHECK_FALSE(LegStaysInArena(29.0f, 28.2f, 34.6f));  // out over the rim
+    CHECK(LegStaysInArena(29.0f, 36.0f, 31.0f));        // from outside, on the way in
+    CHECK_FALSE(LegStaysInArena(29.0f, 31.0f, 31.0f));
+}
+
 TEST_CASE("BotEncounter cover: the side the tank holds the boss from", "[BotEncounter]")
 {
     // Out on the floor it is the centre's side, wherever the tank stands.

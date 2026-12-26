@@ -324,10 +324,17 @@ namespace BotRotationDetail
             why = "caster_immune";
             return KICK_NONE;
         }
-        if (KickInRange(bot, kick, caster))
+        Unit* const presser = KickUnit(bot, kick);
+        if (KickInRange(presser, kick, caster))
         {
             why = "in_range";
             return KICK_IN_RANGE;
+        }
+        // The pet fights at its owner's victim and walks to no cast.
+        if (presser != bot)
+        {
+            why = "pet_out_of_range";
+            return KICK_NONE;
         }
         if (!MayStepIn(bot, kick, caster, cost, why))
             return KICK_NONE;
@@ -1025,9 +1032,10 @@ namespace
         SpellInfo const* const kick = sBotRotationMgr->KickSpellOf(bot, cooldownLeft, cooldown);
         if (!kick)
             return Reason::Unknown;
-        if (bot->IsSilenced(kick->GetSchoolMask()) && (kick->PreventionType & SPELL_PREVENTION_TYPE_SILENCE))
+        bool const own = KickUnit(bot, kick) == bot;
+        if (own && bot->IsSilenced(kick->GetSchoolMask()) && (kick->PreventionType & SPELL_PREVENTION_TYPE_SILENCE))
             return Reason::Silenced;
-        if (bot->HasUnitFlag(UNIT_FLAG_PACIFIED) && (kick->PreventionType & SPELL_PREVENTION_TYPE_PACIFY))
+        if (own && bot->HasUnitFlag(UNIT_FLAG_PACIFIED) && (kick->PreventionType & SPELL_PREVENTION_TYPE_PACIFY))
             return Reason::Pacified;
         int64 const windowLeft = BotKickPlan::Diff(endMs - uint32(BOT_INTERRUPT_MIN_REMAINING_MS), nowMs);
         if (windowLeft < 0)
@@ -1036,10 +1044,11 @@ namespace
             return Reason::Cooldown;
         if (castId.IsEmpty())
             return Reason::None;
-        for (SpellPowerCost const& price : kick->CalcPowerCost(bot, kick->GetSchoolMask()))
-            if (price.Amount > 0 && bot->GetPower(price.Power) < price.Amount)
+        Unit* const presser = KickUnit(bot, kick);
+        for (SpellPowerCost const& price : kick->CalcPowerCost(presser, kick->GetSchoolMask()))
+            if (price.Amount > 0 && presser->GetPower(price.Power) < price.Amount)
                 return Reason::Resource;
-        if (windowLeft < int64(KeptCastLeftMs(bot)))
+        if (own && windowLeft < int64(KeptCastLeftMs(bot)))
             return Reason::Busy;
         Unit* const caster = ObjectAccessor::GetUnit(*bot, casterGuid);
         if (!caster)
@@ -1270,6 +1279,30 @@ bool BotRotationMgr::PressOrderedKick(Player* bot, Unit* caster, SpellInfo const
     uint8 rank = BOT_INTERRUPT_NO_RANK;
     bool scheduled = false;
     int64 remaining = 0;
+    // The pet's interrupt leaves the owner's own cast alone.
+    if (Unit* const presser = KickUnit(bot, kick); presser != bot)
+    {
+        Spell const* const cast = presser->GetSpellHistory()->IsReady(kick)
+            ? FindInterruptibleCast(caster, bot, KickWindowFor(bot, caster, rank, scheduled), remaining) : nullptr;
+        if (!cast)
+            return false;
+        // The interrupt frees the enemy's `Spell` inside CastSpell.
+        ObjectGuid const castId = cast->m_castId;
+        uint32 const spellId = cast->m_spellInfo->Id;
+        SpellCastResult const result = presser->CastSpell(caster, kick->Id);
+        if (result != SPELL_CAST_OK)
+        {
+            char const* const refused = SpellCastResultName(result);
+            blocked = refused ? refused : std::to_string(uint32(result));
+            return false;
+        }
+        BotEvent("Combat", "rotation", "interrupt").Bot(bot).Str("what", "kick").UInt("victim_entry", caster->GetEntry())
+            .UInt("victim_guid", caster->GetGUID().GetCounter()).UInt("cast_id", castId.GetCounter()).UInt("spell", spellId)
+            .UInt("rank", uint32(rank)).UInt("remaining_ms", remaining).Str("claim", "pet").Bool("assigned", true)
+            .Bool("own_victim", caster == bot->GetVictim()).Emit();
+        FireKickOrder(bot, caster, castId, spellId, kick->Id);
+        return true;
+    }
     if (!bot->GetSpellHistory()->IsReady(kick) || KeptCastLeftMs(bot))
         return false;
     Spell const* const running = FindInterruptibleCast(caster, bot, KickWindowFor(bot, caster, rank, scheduled), remaining);
@@ -1877,7 +1910,8 @@ void BotRotationMgr::NoteKickOutcome(Unit* kicker, Unit* victim, ObjectGuid cast
     std::string_view const outcome(result ? result : "");
     BotKickPlan::OrderReason const reason = outcome == "interrupted" ? BotKickPlan::OrderReason::None
         : outcome == "not-casting" ? BotKickPlan::OrderReason::NotCasting : BotKickPlan::OrderReason::NotInterruptible;
-    Player* const player = kicker ? kicker->ToPlayer() : nullptr;
+    // A pet's interrupt is its owner's.
+    Player* const player = !kicker ? nullptr : kicker->IsPet() ? kicker->GetCharmerOrOwnerPlayerOrPlayerItself() : kicker->ToPlayer();
     bool const isBot = player && sBotMgr->IsBotLoggedIn(player->GetGUID());
     // A human's landed kick is recorded as the human's own (the cover that cancels the bots' orders on the cast); its miss
     // changes nothing on the board.

@@ -1572,3 +1572,11 @@ TEST_CASE("Kick planner: the walk to an expected cast begins in time for a membe
     REQUIRE(Kicks(lane).size() == 1);
     REQUIRE(Kicks(lane).front().Bot == Guid(2));
 }
+
+TEST_CASE("BotKickPlan::PetKicks takes the interrupt that is back first", "[BotKickPlanner]")
+{
+    CHECK(BotKickPlan::PetKicks(false, 0, 20000));       // the member has none of its own
+    CHECK(BotKickPlan::PetKicks(true, 9000, 0));
+    CHECK_FALSE(BotKickPlan::PetKicks(true, 0, 0));
+    CHECK_FALSE(BotKickPlan::PetKicks(true, 3000, 12000));
+}

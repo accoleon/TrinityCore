@@ -4926,7 +4926,8 @@ SpellInfo const* BotRotationMgr::ReadyKickSpell(Player* bot) const
         if (info && bot->HasSpell(info->Id) && bot->GetSpellHistory()->IsReady(info))
             return info;
     }
-    return nullptr;
+    SpellInfo const* const petKick = BotRotationDetail::PetKickOf(bot);
+    return petKick && bot->GetPet()->GetSpellHistory()->IsReady(petKick) ? petKick : nullptr;
 }
 
 SpellInfo const* BotRotationMgr::KickSpellOf(Player* bot, uint32& cooldownLeftMs, uint32& cooldownMs) const
@@ -4959,6 +4960,16 @@ SpellInfo const* BotRotationMgr::KickSpellOf(Player* bot, uint32& cooldownLeftMs
             best = info;
             cooldownLeftMs = left;
             cooldownMs = std::max<uint32>({ info->RecoveryTime, info->CategoryRecoveryTime, 1000u });
+        }
+    }
+    if (SpellInfo const* const petKick = BotRotationDetail::PetKickOf(bot))
+    {
+        uint32 const left = uint32(std::max<int64>(0, bot->GetPet()->GetSpellHistory()->GetRemainingCooldown(petKick).count()));
+        if (BotKickPlan::PetKicks(best != nullptr, cooldownLeftMs, left))
+        {
+            best = petKick;
+            cooldownLeftMs = left;
+            cooldownMs = std::max<uint32>({ petKick->RecoveryTime, petKick->CategoryRecoveryTime, 1000u });
         }
     }
     return best;

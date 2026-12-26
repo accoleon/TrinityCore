@@ -1117,6 +1117,8 @@ public:
     /// point beside them first (written to \a x, \a y), or no way past them now.
     enum class WandererWay : uint8 { Clear, Round, Blocked };
     WandererWay WalkPastWanderers(float& x, float& y) const;
+    /// How far from the arena's centre the bot may stand at (\a x, \a y): the rim, and past it at its add or its guide spot.
+    float ArenaLimitAt(BotEncounter::Policy const& policy, float x, float y) const;
 private:
     /// A movement ability the bot knows and has ready, used at the start of a fight walk to (x, y, z) (`WalkAbilities`), or
     /// to \a target on a walk to the victim: 0 none used, 1 a speed ability (the walk goes on), 2 a teleport, charge or leap

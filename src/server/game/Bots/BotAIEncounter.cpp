@@ -993,28 +993,32 @@ bool BotAI::UpdateEncounterIntercept()
     return true;
 }
 
+float BotAI::ArenaLimitAt(BotEncounter::Policy const& policy, float x, float y) const
+{
+    // A bot fighting an add stands where it reaches it, a few yards past the rim too (`AddArenaLimit`).
+    float limit = policy.Arena.Radius;
+    if (Unit* const victim = me->GetVictim(); victim && BotEncounter::IsPriorityAddInCombat(victim) && !BotEncounter::IsWalkingSpreadAdd(victim))
+    {
+        float const victimYd = std::hypot(victim->GetPositionX() - policy.Arena.X, victim->GetPositionY() - policy.Arena.Y);
+        limit = BotEncounter::AddArenaLimit(limit, victimYd, victim->GetCombatReach(), me->GetCombatReach());
+    }
+    // A tank at the spot the guide places it at (`tank_at`), past the rim too, or on its last yards to it.
+    if (std::hypot(x - policy.Arena.X, y - policy.Arena.Y) > limit && sBotLfgMgr->IsPartyTank(me))
+    {
+        constexpr float TankSpotNearYd = 6.0f;
+        constexpr float TankSpotSlackYd = 1.5f;
+        if (BotTankAt::Rule const* const spot = BotTankAt::SpotNear(policy.TankAts, x, y, TankSpotNearYd))
+            limit = std::max(limit, std::hypot(spot->X - policy.Arena.X, spot->Y - policy.Arena.Y) + TankSpotSlackYd);
+    }
+    return limit;
+}
+
 bool BotAI::UpdateEncounterArena()
 {
     BotPerf::Scope const perfScope(BotPerf::Id::EncounterArena);
     BotEncounter::Policy const* const policy = me->IsAlive() && me->IsInCombat() && me->GetGroup() ? BotEncounter::ActiveArena(me) : nullptr;
     float const yd = policy ? std::hypot(me->GetPositionX() - policy->Arena.X, me->GetPositionY() - policy->Arena.Y) : 0.0f;
-    // A bot fighting an add stands where it reaches it, a few yards past the rim too (`AddArenaLimit`).
-    float limit = policy ? policy->Arena.Radius : 0.0f;
-    if (Unit* const victim = policy ? me->GetVictim() : nullptr; victim && BotEncounter::IsPriorityAddInCombat(victim)
-        && !BotEncounter::IsWalkingSpreadAdd(victim))
-    {
-        float const victimYd = std::hypot(victim->GetPositionX() - policy->Arena.X, victim->GetPositionY() - policy->Arena.Y);
-        limit = BotEncounter::AddArenaLimit(limit, victimYd, victim->GetCombatReach(), me->GetCombatReach());
-    }
-    // A tank at the spot the guide places it at (`tank_at`), past the rim too, or on its last yards to it.
-    if (policy && yd > limit && sBotLfgMgr->IsPartyTank(me))
-    {
-        constexpr float TankSpotNearYd = 6.0f;
-        constexpr float TankSpotSlackYd = 1.5f;
-        if (BotTankAt::Rule const* const spot = BotTankAt::SpotNear(policy->TankAts, me->GetPositionX(), me->GetPositionY(), TankSpotNearYd))
-            limit = std::max(limit, std::hypot(spot->X - policy->Arena.X, spot->Y - policy->Arena.Y) + TankSpotSlackYd);
-    }
-    if (!policy || yd <= limit)
+    if (!policy || yd <= ArenaLimitAt(*policy, me->GetPositionX(), me->GetPositionY()))
     {
         if (_encounterArenaOut)
             BotEvent("Combat", "encounter", "arena_in").Bot(me).Real("centre_yd", yd).Emit();

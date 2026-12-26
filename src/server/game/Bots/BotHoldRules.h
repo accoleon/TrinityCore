@@ -46,6 +46,7 @@ namespace BotHoldRules
         bool CalmTarget = false;        // the ability needs its target out of combat (Sap)
         bool TypeFits = true;           // the creature type is one the ability takes
         bool Immune = false;            // a mechanic, school or spell immunity
+        bool Shields = false;           // the held creature takes no damage (Banish), so none ends the control
         bool CanHide = true;            // it is in, or can enter, the Stealth the ability needs
         uint32 ReadyMs = 0;             // the cooldown left
         uint32 CastMs = 0;
@@ -62,11 +63,13 @@ namespace BotHoldRules
         bool Burning = false;
     };
 
-    /// What the control is for: it lasts \a NeedMs at least, and stands within \a BoundMs.
+    /// What the control is for: it lasts \a NeedMs at least, and stands within \a BoundMs. \a AmidDamage: the party's area
+    /// damage falls round the creature all the while.
     struct Purpose
     {
         uint32 NeedMs = 0;
         uint32 BoundMs = 0;
+        bool AmidDamage = false;
     };
 
     /// When the control stands: the walk into range, or the rest of the cooldown when that is longer, and the cast.
@@ -110,7 +113,7 @@ namespace BotHoldRules
             return Miss::Type;
         if (of.Immune || !of.HoldMs)
             return Miss::Immune;
-        if (quarry.Burning)
+        if (!of.Shields && (quarry.Burning || purpose.AmidDamage))
             return Miss::Burning;
         if ((of.CalmMember && of.MemberFights) || (of.CalmTarget && quarry.Fights))
             return Miss::Combat;
@@ -171,6 +174,40 @@ namespace BotHoldRules
     constexpr bool AreaSpares(float yd, float radiusYd, float reachYd, float marginYd)
     {
         return yd > radiusYd + reachYd + marginYd;
+    }
+
+    /// An add the encounter's policy has the party strike before the boss.
+    struct Add
+    {
+        float X = 0.0f;
+        float Y = 0.0f;
+        float BossYd = 0.0f;
+        float HealthPct = 100.0f;
+        bool Stands = true;             // it neither walks nor is moved
+        bool Done = false;              // it is held, a control for it is on its way, or it has been held before
+    };
+    /// Two adds this far apart are not struck by one area, so the second lives as long again as the first.
+    constexpr float ADDS_APART_YD = 8.0f;
+    /// An add below this share of its health dies about as soon as the control stands.
+    constexpr float ADD_HOLD_MIN_PCT = 60.0f;
+
+    /// Which add the party holds while it strikes another: the one farthest from the boss, when a second one nearer the boss
+    /// stands apart from it, so the first is struck beside the boss. `adds.size()` for none, and while one is held already.
+    inline std::size_t AddToHold(std::vector<Add> const& adds)
+    {
+        std::size_t far = adds.size();
+        for (std::size_t i = 0; i < adds.size(); ++i)
+        {
+            if (adds[i].Done)
+                return adds.size();
+            if (far == adds.size() || adds[i].BossYd > adds[far].BossYd)
+                far = i;
+        }
+        if (far == adds.size() || !adds[far].Stands || adds[far].HealthPct < ADD_HOLD_MIN_PCT)
+            return adds.size();
+        bool const another = std::any_of(adds.begin(), adds.end(), [&far = adds[far]](Add const& add)
+            { return &add != &far && (add.X - far.X) * (add.X - far.X) + (add.Y - far.Y) * (add.Y - far.Y) >= ADDS_APART_YD * ADDS_APART_YD; });
+        return another ? far : adds.size();
     }
 
     /// What became of a control asked for: it is coming, it stands long enough for what is left to do, or it is over.

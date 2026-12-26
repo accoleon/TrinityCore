@@ -20,6 +20,7 @@
 #include "BotBoonOrders.h"
 #include "BotCrossOrders.h"
 #include "BotDungeonMgrInternal.h"
+#include "BotEncounter.h"
 #include "BotGroupEvent.h"
 #include "BotIds.h"
 #include "BotInstanceController.h"
@@ -108,6 +109,13 @@ namespace
             || target->HasAuraType(SPELL_AURA_PERIODIC_DAMAGE_PERCENT);
     }
 
+    /// Whether \a info makes its target immune to all damage while it holds it (Banish).
+    bool ShieldsTarget(SpellInfo const* info)
+    {
+        return std::any_of(info->GetEffects().begin(), info->GetEffects().end(), [](SpellEffectInfo const& effect)
+            { return effect.IsAura(SPELL_AURA_SCHOOL_IMMUNITY) && (effect.MiscValue & SPELL_SCHOOL_MASK_ALL) == SPELL_SCHOOL_MASK_ALL; });
+    }
+
     Candidate CandidateOf(ObjectGuid tank, Player* member, Creature const* target, SpellInfo const* info)
     {
         Candidate of;
@@ -121,6 +129,7 @@ namespace
         of.CalmTarget = NeedsPeace(info);
         of.TypeFits = info->CheckTargetCreatureType(target);
         of.Immune = target->IsImmunedToSpell(info, MAX_EFFECT_MASK, member);
+        of.Shields = ShieldsTarget(info);
         of.CanHide = !NeedsStealth(info) || member->HasStealthAura() || member->HasSpell(SPELL_STEALTH);
         of.ReadyMs = uint32(std::max<int64>(0, duration_cast<Milliseconds>(member->GetSpellHistory()->GetRemainingCooldown(info)).count()));
         of.CastMs = info->CalcCastTime();
@@ -153,7 +162,7 @@ namespace
 }
 
 std::optional<BotHoldOrders::Choice> BotHoldOrders::Choose(BotInstanceController& controller, Run const& run, Creature* target,
-    uint32 needMs, uint32 boundMs, std::set<ObjectGuid> const& without, uint32 now)
+    uint32 needMs, uint32 boundMs, std::set<ObjectGuid> const& without, uint32 now, bool amidDamage)
 {
     Player* const puller = ObjectAccessor::GetPlayer(target->GetMap(), run.Tank);
     Group* const group = puller ? puller->GetGroup() : nullptr;
@@ -166,6 +175,7 @@ std::optional<BotHoldOrders::Choice> BotHoldOrders::Choose(BotInstanceController
             || order.State == OrderState::Expired))
             failed.insert(order.Spell);
 
+    BotHoldRules::Purpose const purpose{ needMs, boundMs, amidDamage };
     BotHoldRules::Quarry const quarry{ target->IsInCombat(), BurnsNow(target) };
     std::vector<Candidate> candidates;
     std::vector<std::pair<Player*, uint32>> of;
@@ -184,10 +194,10 @@ std::optional<BotHoldOrders::Choice> BotHoldOrders::Choose(BotInstanceController
             candidates.push_back(CandidateOf(run.Tank, member, target, info));
             of.emplace_back(member, ability.Spell);
             reasons += Trinity::StringFormat("{}{}:{}={}", reasons.empty() ? "" : " ", member->GetName(), ability.Spell,
-                BotHoldRules::MissName(BotHoldRules::MissOf(candidates.back(), quarry, { needMs, boundMs })));
+                BotHoldRules::MissName(BotHoldRules::MissOf(candidates.back(), quarry, purpose)));
         }
     }
-    std::size_t const pick = BotHoldRules::Pick(candidates, quarry, { needMs, boundMs });
+    std::size_t const pick = BotHoldRules::Pick(candidates, quarry, purpose);
     std::optional<Choice> choice;
     if (pick < candidates.size())
         choice = Choice{ of[pick].first->GetGUID(), of[pick].second, BotHoldRules::LandsMs(candidates[pick]), candidates[pick].HoldMs };
@@ -304,7 +314,56 @@ void BotHoldOrders::Plan(BotInstanceController& controller, Map* map)
         Creature const* const target = map->GetCreature(choice.first);
         return !target || !target->IsAlive();
     });
+    PlanAdds(controller, map, now);
     BotOrder::EmitChanges(board, map);
+}
+
+void BotHoldOrders::PlanAdds(BotInstanceController& controller, Map* map, uint32 now)
+{
+    // The add is held while the party kills the other one, and until both cannot cast at once.
+    constexpr uint32 ADD_NEED_MS = 10000;
+    constexpr uint32 ADD_BOUND_MS = 5000;
+    constexpr float ADD_SEARCH_YD = 45.0f;
+    std::set<ObjectGuid>& heldAdds = controller.HoldState().HeldAdds;
+    std::erase_if(heldAdds, [map](ObjectGuid guid)
+    {
+        Creature const* const add = map->GetCreature(guid);
+        return !add || !add->IsAlive();
+    });
+    for (ObjectGuid const& party : controller.RunGroups())
+    {
+        Run const* const run = controller.FindRun(party);
+        Player* const tank = run ? ObjectAccessor::GetPlayer(map, run->Tank) : nullptr;
+        Creature* boss = nullptr;
+        BotEncounter::Policy const* const policy = tank && tank->IsInCombat() ? BotEncounter::ActivePolicy(tank, &boss) : nullptr;
+        if (!policy || !boss || policy->PriorityAdds.empty())
+            continue;
+        std::vector<Creature*> creatures;
+        std::vector<BotHoldRules::Add> adds;
+        for (uint32 const entry : policy->PriorityAdds)
+        {
+            std::vector<Creature*> found;
+            boss->GetCreatureListWithEntryInGrid(found, entry, ADD_SEARCH_YD);
+            for (Creature* const add : found)
+            {
+                if (!add->IsAlive() || !add->IsInCombat())
+                    continue;
+                Order const* const order = NewestFor(std::as_const(controller.OrderBoard()), party, add->GetGUID());
+                if (order && order->State == OrderState::Landed)
+                    heldAdds.insert(add->GetGUID());
+                creatures.push_back(add);
+                adds.push_back({ add->GetPositionX(), add->GetPositionY(), boss->GetExactDist2d(add), add->GetHealthPct(), !add->isMoving(),
+                    heldAdds.contains(add->GetGUID()) || (order && BotOrder::IsOpen(order->State)) });
+            }
+        }
+        std::size_t const pick = BotHoldRules::AddToHold(adds);
+        if (pick == adds.size())
+            continue;
+        Creature* const add = creatures[pick];
+        if (std::optional<Choice> const choice = Choose(controller, *run, add, ADD_NEED_MS, ADD_BOUND_MS, {}, now, true))
+            Issue(controller, *run, *choice, add, ADD_NEED_MS, ADD_BOUND_MS, add->GetPositionX(), add->GetPositionY(), add->GetPositionZ(),
+                "boss_add", now);
+    }
 }
 
 bool BotHoldOrders::HoldsBot(Player const* bot)
@@ -322,6 +381,8 @@ bool BotHoldOrders::HoldsBot(Player const* bot)
 
 bool BotHoldOrders::Spares(BotInstanceController& controller, Creature const* creature, float x, float y, float z, float radius, float margin)
 {
+    if (creature->IsImmunedToDamage(SPELL_SCHOOL_MASK_ALL))
+        return true;
     for (Order const& order : std::as_const(controller.OrderBoard()).Of(OrderKind::Hold))
         if (order.Target == creature->GetGUID() && creature->HasAura(order.Spell))
             return BotHoldRules::AreaSpares(creature->GetExactDist(x, y, z), radius, creature->GetCombatReach(), margin);
