@@ -291,6 +291,8 @@ void BotRotationMgr::PlanDispelOrders(BotInstanceController& controller, Map* ma
                 application.LeftPct = player->GetHealthPct() - application.LossPct;
                 application.BurstMs = burstMs;
                 application.StruckMs = BotDispelPlan::StruckLeftMs(struck, application.Bearer);
+                application.Fronts = std::ranges::count_if(player->getAttackers(), [](Unit const* unit) { return unit->IsAlive() && unit->IsCreature(); })
+                    >= int64(BotDispelPlan::FRONT_CREATURES);
                 application.Exposed = BotAI::ResolveCombatPosture(player) == BotAI::CombatPosture::Healer
                     || std::any_of(struck.begin(), struck.end(), [&](BotDispelPlan::Struck const& member)
                 {

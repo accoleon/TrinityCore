@@ -103,7 +103,7 @@ namespace BotDispelPlan
 
     bool Light(Need const& need, Config const& config)
     {
-        return need.HealthStacks && need.LoweredPct < config.DealerLoweredPct && need.LossPct < config.HeavyLossPct && need.HitRisk < 1.0f;
+        return need.HealthStacks && !need.Fronts && need.LoweredPct < config.DealerLoweredPct && need.LossPct < config.HeavyLossPct && need.HitRisk < 1.0f;
     }
 
     namespace
@@ -422,7 +422,8 @@ namespace BotDispelPlan
             need.LossPct = application.LossPct;
             need.LeftPct = application.LeftPct;
             need.HitRisk = application.HitRisk;
-            need.Exposed = application.Exposed;
+            need.Exposed = application.Exposed || application.Fronts;
+            need.Fronts = application.Fronts;
             need.Gathers = application.Gathers;
             need.OpenMs = application.OpenMs;
             need.WaitMs = HealsFirstMs(application, config);
@@ -442,6 +443,7 @@ namespace BotDispelPlan
     {
         /// The needs in the order they are served: the deadly ones; the bearers whose maximum health two or more stacks lower, the most stacks first;
         /// the auras that take `HeavyLossPct` or more, the bearer left with the least first; one stack on an exposed bearer; the need open longest.
+        /// Of two bearers alike whose maximum health is lowered the one that carries the pack goes first.
         std::vector<Need*> InOrder(std::vector<Need>& needs, Config const& config)
         {
             std::vector<Need*> ordered;
@@ -456,6 +458,8 @@ namespace BotDispelPlan
                     return deadlyA;
                 if (stacksA != stacksB)
                     return stacksA > stacksB;
+                if (stacksA && a->Fronts != b->Fronts)
+                    return a->Fronts;
                 // The bearer the aura costs most at the hits to come, by whole steps: two alike are left to the rules below.
                 if (int32 const riskA = int32(a->HitRisk), riskB = int32(b->HitRisk); riskA != riskB)
                     return riskA > riskB;
@@ -466,6 +470,8 @@ namespace BotDispelPlan
                     return a->LeftPct < b->LeftPct;
                 if (bool const exposedA = a->HealthStacks && a->Exposed, exposedB = b->HealthStacks && b->Exposed; exposedA != exposedB)
                     return exposedA;
+                if (bool const frontsA = a->HealthStacks && a->Fronts, frontsB = b->HealthStacks && b->Fronts; frontsA != frontsB)
+                    return frontsA;
                 return After(b->SinceMs, a->SinceMs);
             });
             return ordered;

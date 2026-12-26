@@ -1127,6 +1127,49 @@ TEST_CASE("Dispel planner: of the bearers of a lowered maximum health the expose
     }
 }
 
+TEST_CASE("Dispel planner: the bearer that carries the pack is freed of a lowered maximum health first", "[botdispel]")
+{
+    BotDispelPlan::Config const config;
+    BotDispelPlan::Snapshot snapshot = Torments();
+    snapshot.Applications.pop_back();
+    for (BotDispelPlan::Application& application : snapshot.Applications)
+    {
+        application.LowersHealth = true;
+        application.Exposed = true;
+        application.LossPct = 0.0f;
+        application.LeftPct = 90.0f;
+    }
+    for (uint8 const stacks : { 1, 3 })
+        for (std::size_t const fronts : { 0, 1 })
+        {
+            for (BotDispelPlan::Application& application : snapshot.Applications)
+            {
+                application.Stacks = stacks;
+                application.LoweredPct = 15.0f * stacks;
+            }
+            snapshot.Applications[fronts].Fronts = true;
+            snapshot.Applications[1 - fronts].Fronts = false;
+            Fixture fixture;
+            CHECK(Plan(fixture, snapshot).at(0).Target == snapshot.Applications[fronts].Bearer);
+        }
+
+    // One stack on it is a damage dealer's work too, as it is on nobody else.
+    BotDispelPlan::Snapshot single = Raid25();
+    single.Agents = { Healer(Dps, "dps", 1, 51886, MagicCurse, { Bearer }) };
+    single.Agents[0].Healer = false;
+    single.Applications = { Rend(Bearer, BotDispelPlan::TYPE_CURSE) };
+    single.Applications[0].LowersHealth = true;
+    single.Applications[0].LoweredPct = 15.0f;
+    {
+        Fixture fixture;
+        CHECK(Plan(fixture, single).empty());
+    }
+    single.Applications[0].Fronts = true;
+    Fixture fixture;
+    REQUIRE(Plan(fixture, single).size() == 1);
+    CHECK_FALSE(fixture.Lane.OnlyLight(Bearer, config));
+}
+
 TEST_CASE("Dispel planner: a small loss of maximum health is a healer's cure, never a damage dealer's", "[botdispel]")
 {
     BotDispelPlan::Config const config;

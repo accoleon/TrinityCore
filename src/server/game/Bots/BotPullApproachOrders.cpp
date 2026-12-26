@@ -1431,6 +1431,18 @@ namespace
         return best;
     }
 
+    /// Whether the pack of \a leg, a later one of the walk, is drawn ahead of its turn (`BotPullApproach::DrawnAhead`).
+    bool DrawnAhead(Player* tank, Run const& run, WalkLeg const& leg)
+    {
+        auto const waits = [&](ObjectGuid const& guid)
+        {
+            Creature const* const creature = ObjectAccessor::GetCreature(*tank, guid);
+            return creature && creature->IsAlive() && !creature->IsInCombat() && BotPullApproachOrders::SummonsKillFirst(creature)
+                && !BotPullApproach::DrawnAhead(true, BotPullApproachOrders::FirstSummonSec(creature), SecToStandOf(tank, run));
+        };
+        return !waits(leg.Target) && std::ranges::none_of(leg.Members, waits);
+    }
+
     /// Whether \a leg is the pack beside the place of the gather's `Tank` stand and \a tank is not there yet: it walks on to the place.
     bool AwaitsPlace(Player const* tank, Run const& run, WalkLeg const& leg)
     {
@@ -6810,12 +6822,12 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
     if (run.Pull.WalkGather && target && !order->Walk.Open)
     {
         // A later leg's creature the puller already sees within its taunt's reach (and this leg's does not) is drawn from
-        // where it stands; its leg ends when it joins the fight.
+        // where it stands (`DrawnAhead`); its leg ends when it joins the fight.
         if (!movementOverridden && !target->IsInCombat() && !tank->IsWithinDistInMap(target, LATER_DRAW_SKIP_YD))
             for (std::size_t i = run.Pull.WalkLegIdx + 1; i < run.Pull.WalkLegs.size(); ++i)
                 if (Creature* const later = ObjectAccessor::GetCreature(*tank, run.Pull.WalkLegs[i].Target);
                     later && later->IsAlive() && !later->IsInCombat() && !run.Pull.WalkLegs[i].StandOwn && !LegJails(tank, run.Pull.WalkLegs[i])
-                    && tank->IsWithinDistInMap(later, LATER_DRAW_YD))
+                    && tank->IsWithinDistInMap(later, LATER_DRAW_YD) && DrawnAhead(tank, run, run.Pull.WalkLegs[i]))
                 {
                     Drew const drew = RangedDraw(tank, run, later, run.Pull.WalkLegs[i], now, false);
                     if (drew == Drew::No)

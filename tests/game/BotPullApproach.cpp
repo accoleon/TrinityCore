@@ -921,6 +921,11 @@ TEST_CASE("BotPullApproach: the puller brings its gather to the place of a tank 
 {
     using namespace BotPullApproach;
     // The pack beside the place is drawn from the place, any other from afar.
+    // A pack beyond the leg's own is drawn as it comes in reach; one that plants a creature waits until the puller stands before the planting.
+    REQUIRE(DrawnAhead(false, 0.0f, 30.0f));
+    REQUIRE_FALSE(DrawnAhead(true, 6.0f, 14.0f));
+    REQUIRE(DrawnAhead(true, 6.0f, 5.0f));
+    REQUIRE_FALSE(DrawnAhead(true, 0.0f, 5.0f));                // when it plants is not known
     REQUIRE(AwaitsPlace(true, true, 45.0f));
     REQUIRE_FALSE(AwaitsPlace(true, true, PLACE_DRAW_YD));
     REQUIRE_FALSE(AwaitsPlace(true, false, 45.0f));

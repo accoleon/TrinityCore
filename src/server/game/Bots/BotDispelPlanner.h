@@ -49,7 +49,7 @@
 /// `OwnCureWaitMs`, or as many other bearers with such a need and no own cure wait for the ones that are. So the healers' cures go to the
 /// bearers that cannot help themselves, and a light aura never takes the own cure.
 ///
-/// The needs are served by the auras whose own ticks kill the bearer unless it is healed, then by stacks that lower maximum health (`EXPOSED_STACKS` more on an exposed bearer, which also goes first of the single ones), then the bearers whose auras' own damage takes `HeavyLossPct` or more
+/// The needs are served by the auras whose own ticks kill the bearer unless it is healed, then by stacks that lower maximum health (`EXPOSED_STACKS` more on an exposed bearer, which also goes first of the single ones; of two alike the one that carries the pack), then the bearers whose auras' own damage takes `HeavyLossPct` or more
 /// until they end, the one it leaves the least health first, then by age. A bearer whose own cure is ready (`Application::SelfCure`)
 /// is left to it for `SelfCureMs`. `ProjectRemovals` gives each need the time the plan expects it gone; a need with none runs
 /// its full time, and the bearer's defensive rows count that loss (`BotAuraLoss.h`). A bearer that still collects the aura
@@ -81,6 +81,9 @@ namespace BotDispelPlan
 
     /// The stacks of a lowered maximum health an `Application::Exposed` bearer counts more than it has: it dies of the same hits sooner.
     constexpr uint8 EXPOSED_STACKS = 2;
+
+    /// The creatures on one member from which it carries the party's pack (`Application::Fronts`).
+    constexpr uint32 FRONT_CREATURES = 5;
 
     /// Whether the lane plans auras of dispel type \a type.
     constexpr bool PlannedType(uint32 type)
@@ -162,6 +165,7 @@ namespace BotDispelPlan
         uint32 StruckMs = 0;            // members of the party die of the ticks on them unless they are healed: until the last of those ends (`StruckLeftMs`)
         bool SelfCure = false;          // the bearer has a cure of its own ready for it (`SelfCures`), not held for a window
         bool Exposed = false;           // the bearer is a healer, or ticks on it take `HeavyLossPct` or more of its health until they end
+        bool Fronts = false;            // `FRONT_CREATURES` or more strike the bearer: every swing of the pack takes a larger share of a lowered maximum health
     };
 
     struct Snapshot
@@ -217,13 +221,15 @@ namespace BotDispelPlan
         float HitRisk = 0.0f;
         bool SelfCure = false;          // the bearer's own cure is ready and the loss is worth it
         bool Exposed = false;           // `Application::Exposed`
+        bool Fronts = false;            // `Application::Fronts`
         bool Gathers = false;           // `Application::Gathers`: no cure yet, one takes every stack at the end
         uint32 OpenMs = 0;              // `Application::OpenMs`: the bearer's own long cooldown waits, one use takes every stack at the end
         uint32 WaitMs = 0;              // no healer's cure this long yet: a heal gives more (`HealsFirstMs`)
         uint32 RemovedMs = 0;           // when the plan expects it dispelled (0: nobody will before it ends)
     };
 
-    /// Whether \a need only lowers its bearer's maximum health, by too little for anyone but a healer to spend a global cooldown on.
+    /// Whether \a need only lowers its bearer's maximum health, by too little for anyone but a healer to spend a global cooldown on. On the
+    /// bearer that carries the pack (`Need::Fronts`) no loss is too little.
     bool Light(Need const& need, Config const& config);
 
     /// Whether \a need is worth its bearer's own long cooldown: it kills the bearer, takes `HeavyLossPct` or more until it ends, or

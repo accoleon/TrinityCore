@@ -198,6 +198,10 @@ namespace BotPullApproach
     /// which then fights it short of the place.
     constexpr float PLACE_DRAW_YD = 12.0f;
     constexpr bool AwaitsPlace(bool placed, bool own, float placeYd) { return placed && own && placeYd > PLACE_DRAW_YD; }
+    /// Whether a creature of a later leg that stands in the puller's reach is drawn ahead of its turn. One that plants a creature where it fights
+    /// (\a summons, its first \a summonSec after it was drawn, 0: not known) only when the puller stands before that (\a standSec): drawn
+    /// sooner it plants it on the way, out of the party's reach at the stand.
+    constexpr bool DrawnAhead(bool summons, float summonSec, float standSec) { return !summons || standSec <= summonSec; }
     /// Whether the puller brings the gather it drew to the place \a placeYd away. One that broke off its draw (\a stopped: its health, the
     /// gather's bound) goes only to a near one.
     constexpr float PLACE_NEAR_YD = 25.0f;
