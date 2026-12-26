@@ -1,0 +1,4 @@
+wave-c diff ms: samples 98 median 1.0 p95 202 max 806
+  updates a minute [32629, 23391, 23480, 23152, 23100, 22308, 18003, 2532, 5641, 17756] longest update ms [655, 1359, 82, 178, 194, 83, 231, 1374, 638, 348]
+wave-d diff ms: samples 101 median 1 p95 33 max 145
+  updates a minute [42819, 23352, 15570, 38938, 30562, 32946, 43833, 17729, 4908, 4820] longest update ms [253, 272, 142, 173, 186, 59, 27, 287, 80, 66]

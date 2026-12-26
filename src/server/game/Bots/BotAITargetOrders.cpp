@@ -1968,6 +1968,24 @@ Creature* BotAI::OrderedPrison() const
     return PrisonerOf(prison, members) ? prison : nullptr;
 }
 
+std::vector<Creature*> BotAI::PrisonsAround(float x, float y, float radius) const
+{
+    std::vector<Creature*> prisons;
+    Group const* const group = me->GetGroup();
+    if (!group || ResolveCombatPosture(me) == CombatPosture::Healer || sBotLfgMgr->IsPartyTank(me))
+        return prisons;
+    std::vector<Player*> members;
+    for (GroupReference const& reference : group->GetMembers())
+        if (Player* const member = reference.GetSource(); member && member != me && member->IsInMap(me) && BotPullApproachOrders::Imprisoned(member))
+            members.push_back(member);
+    if (members.empty())
+        return prisons;
+    auto const holds = [&](Creature* creature) { return creature->IsAlive() && creature->GetExactDist2d(x, y) <= radius && PrisonerOf(creature, members) && me->IsValidAttackTarget(creature); };
+    Trinity::CreatureListSearcher searcher(me->GetPhaseShift(), prisons, holds);
+    Cell::VisitAllObjects(x, y, me->GetMap(), searcher, radius);
+    return prisons;
+}
+
 Unit* BotAI::RunTargetOrder()
 {
     uint32 const now = getMSTime();

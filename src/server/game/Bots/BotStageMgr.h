@@ -5,6 +5,7 @@
 #include "Define.h"
 #include "Optional.h"
 #include "ObjectGuid.h"
+#include <atomic>
 #include <array>
 #include <fstream>
 #include <functional>
@@ -236,6 +237,10 @@ public:
     /// \a leader has clicked the creature spawn \a spawnId, which its script then takes as used. False when it takes no click.
     static bool ClickSpawn(class Player* leader, uint64 spawnId, std::string& reply);
 
+    /// Whether the keystone runs of the stage's parties wait: the first begins when every party of the stage is placed, since placing
+    /// a party holds the world up for those that play. Read by the maps' threads.
+    bool HoldsKeys() const { return _holdsKeys.load(std::memory_order_relaxed); }
+
     /// The bot-state audit's count: nothing is torn down here; `kept` is the camera entry held on purpose.
     std::size_t CountBotState(ObjectGuid guid, std::size_t& kept) const;
 
@@ -288,6 +293,9 @@ private:
     struct Run
     {
         BotStagePlan Plan;
+        /// The placed parties whose keystone runs wait for the last one (`HoldsKeys`), and whether these runs begin now.
+        std::vector<Lane> Keys;
+        bool KeysBegin = false;
         std::vector<Segment> Segments;
         size_t Segment = 0;
         size_t LaneCount = 0;
@@ -354,6 +362,7 @@ private:
     bool StepClear(Lane& lane, BotStageAction const& action, uint32 nowMs);
     /// Whether a member of the group block \a action is given a keystone of the block's instance map by the stage file's `keystone` line.
     bool StageKeystone(BotStageAction const& action) const;
+    std::atomic<bool> _holdsKeys = false;
     /// Kills (else sets DONE) each listed encounter on the leader's instance map, in order; names each in `reply`.
     /// Then clears the trash on the way to the next boss (`ClearPathTrash`) and sets the lane's placement.
     /// Without \a pathTrash the way stays as it is and the party's place is the last cleared boss's.

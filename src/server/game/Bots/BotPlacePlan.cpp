@@ -35,6 +35,7 @@ namespace
     constexpr float LATE_COST = 60.0f;          // a walk that ends after a strike, and per yard it is short
     constexpr float LATE_YARD_COST = 3.0f;
     constexpr float THROUGH_STRIKE_COST = 40.0f;    // a walk into an area as it strikes
+    constexpr float ENTER_STRIKE_COST = 1000.0f;    // the same by a member that stands outside every strike: it waits at the edge
     constexpr float CROSS_COST = 6.0f;          // a walk over ground the member stands outside
     constexpr float PACK_ONLY_COST = 2.0f;      // in reach of another creature than its target
     constexpr float NO_MELEE_COST = 10.0f;      // out of every creature's reach
@@ -223,6 +224,8 @@ float BotPlacePlan::CostOf(Party const& party, std::size_t index, float x, float
         cost += Past(Yd(x, y, member.HomeX, member.HomeY), config.HomeSlackYd) * HOME_YARD_COST;
     late = false;
 
+    bool const struck = std::any_of(query.Shapes.begin(), query.Shapes.end(),
+        [&](EscapeShape const& shape) { return shape.StrikesInSec >= 0.0f && Inside(shape, member.X, member.Y, 0.0f); });
     for (EscapeShape const& shape : query.Shapes)
     {
         bool const inside = Inside(shape, member.X, member.Y, 0.0f);
@@ -232,7 +235,7 @@ float BotPlacePlan::CostOf(Party const& party, std::size_t index, float x, float
             float const share = walkYd > runYd && walkYd > 0.01f ? runYd / walkYd : 1.0f;
             if (Inside(shape, member.X + (x - member.X) * share, member.Y + (y - member.Y) * share, 0.0f))
             {
-                cost += inside ? LATE_COST + (walkYd - runYd) * LATE_YARD_COST : THROUGH_STRIKE_COST;
+                cost += inside ? LATE_COST + (walkYd - runYd) * LATE_YARD_COST : struck ? THROUGH_STRIKE_COST : ENTER_STRIKE_COST;
                 late = late || inside;
             }
         }

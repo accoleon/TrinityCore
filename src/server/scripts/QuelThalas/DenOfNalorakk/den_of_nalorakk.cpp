@@ -980,6 +980,24 @@ class spell_den_of_nalorakk_glacial_tomb : public SpellScript
     }
 };
 
+// 1240280 - Pulverize (Avatar of Determination): it strikes a player whose centre lies in its 12 yd. The area search adds the player's
+// combat reach to the radius; in the logs players stand 12.8 to 13.5 yd from the Avatar as it lands and take nothing.
+class spell_den_of_nalorakk_pulverize : public SpellScript
+{
+    void FilterTargets(std::list<WorldObject*>& targets) const
+    {
+        WorldLocation const* dest = GetExplTargetDest();
+        Position const& centre = dest ? static_cast<Position const&>(*dest) : *GetCaster();
+        float const radius = GetEffectInfo(EFFECT_0).CalcRadius(GetCaster(), SpellTargetIndex::TargetB).Max;
+        std::erase_if(targets, [&](WorldObject const* target) { return target->IsPlayer() && target->GetExactDist2d(&centre) > radius; });
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_den_of_nalorakk_pulverize::FilterTargets, EFFECT_ALL, TARGET_UNIT_DEST_AREA_ENEMY);
+    }
+};
+
 // 1241464 - Glacial Tomb (aura on the player): the linked summon (effect 1) casts 1241468 from the player, which summons
 // the player's Glacial Tomb 246591; the tomb's death ends the aura. The default linked summon casts with TRIGGERED_FULL_MASK,
 // which still checks the caster's aura state: a player under SPELL_AURA_DISABLE_CASTING_EXCEPT_ABILITIES (a Protection
@@ -1851,6 +1869,7 @@ void AddSC_den_of_nalorakk()
     RegisterSpellScript(spell_den_of_nalorakk_gather_berries);
     RegisterSpellScript(spell_den_of_nalorakk_bestial_wrath);
     RegisterSpellScript(spell_den_of_nalorakk_glacial_tomb);
+    RegisterSpellScript(spell_den_of_nalorakk_pulverize);
     RegisterSpellScript(spell_den_of_nalorakk_glacial_tomb_aura);
     RegisterSpellAndAuraScriptPair(spell_den_of_nalorakk_cryo_surge_pick, spell_den_of_nalorakk_cryo_surge);
     RegisterSpellScript(spell_den_of_nalorakk_cryo_surge_burst);

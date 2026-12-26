@@ -269,6 +269,24 @@ TEST_CASE("Places: a dealer that keeps its target gets a place in its reach befo
     CHECK(Between(*place, 0.0f, 0.0f) <= 6.0f);
 }
 
+TEST_CASE("Places: a member at the edge of a strike waits there and does not run through it to its target", "[botplace]")
+{
+    Party party = Fight();
+    // The party stands behind the area with the member's target, the member in front of it, a step outside.
+    Member& member = party.Members[2];
+    member.X = 40.0f;
+    member.Y = 0.0f;
+    member.Speed = 7.0f;
+    party.Dangers.push_back(Ground(26.0f, 0.0f, 12.0f, 1.2f));
+    std::vector<Place> const places = Assign(party, Rules, Open);
+    Place const* const place = Of(places, 2);
+    REQUIRE(place);
+    // Where the walk has brought it when the area strikes lies outside, and it is on its own side.
+    CHECK(place->X > 26.0f);
+    CHECK(Between(*place, 26.0f, 0.0f) > 12.0f);
+    CHECK(Between(*place, 40.0f, 0.0f) < 8.0f);
+}
+
 TEST_CASE("Places: no place lies where a creature nobody has pulled notices the member, and no walk leads past one", "[botplace]")
 {
     Party party = Fight();

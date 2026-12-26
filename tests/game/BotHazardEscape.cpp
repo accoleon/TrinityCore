@@ -614,6 +614,19 @@ TEST_CASE("A member a few steps from the prison it is ordered to break goes to i
     CHECK_FALSE(WalksToPrison(0, 0.5f, 0.0f, 9.6f));
 }
 
+TEST_CASE("A member stays in a cast area for the prison of another that is nearest to its end", "[bothazard]")
+{
+    // 3 s left, the way out 12 yd: both can be struck, the second has less health left.
+    std::vector<StandingPrison> prisons = { { 80.0f, 0.0f, 12.0f }, { 30.0f, 0.0f, 12.0f } };
+    CHECK(PrisonToStayFor(prisons, 3000, 7.0f) == 1);
+    // One a walk away with no time to strike it is passed over.
+    prisons[1].ToYd = 6.0f;
+    CHECK(PrisonToStayFor(prisons, 3000, 7.0f) == 0);
+    // Too late for the walk out, or no prison left: it leaves.
+    CHECK(PrisonToStayFor(prisons, 2400, 7.0f) == -1);
+    CHECK(PrisonToStayFor({ }, 4000, 7.0f) == -1);
+}
+
 TEST_CASE("A front arc hits a member inside the caster's body whatever its bearing", "[BotHazardEscape]")
 {
     float const half = float(M_PI) / 4.0f;

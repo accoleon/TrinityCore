@@ -1262,6 +1262,8 @@ private:
     Unit* RunTargetOrder();
     /// The prison of another member this damage dealer has the accepted order to break; null: it has none.
     Creature* OrderedPrison() const;
+    /// The prisons of other members within \a radius of (\a x, \a y), for a damage dealer; empty for the tank and a healer.
+    std::vector<Creature*> PrisonsAround(float x, float y, float radius) const;
     HeldTargetOrder _targetOrder;
     /// Carries out an accepted escort order (`BotOrder::TargetRole::Escort`): walks to the caster, stays in its interrupt's reach
     /// until the caster is in the stack, and strikes it once the tank has. It owns the movement; false: no such order.

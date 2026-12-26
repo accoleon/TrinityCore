@@ -517,16 +517,41 @@ void BotStageMgr::Update(uint32 /*diff*/)
 
         // The barrier: a one-line lane of its own, so it waits on its bots like any other line.
         if (segment.Barrier && !RunLane(segment.BarrierLane, now))
-            break;
+        {
+            // A party whose run would begin now waits for the last one's placement; the stage goes on to the next.
+            if (segment.BarrierLane.ClearStage != 4)
+                break;
+            _run->Keys.push_back(std::move(segment.BarrierLane));
+            segment.BarrierLane = Lane();
+        }
         ++_run->Segment;
     }
+
+    // Every party is placed: the runs begin together. One party a world update is put past its bosses and pulls.
+    if (_run->Segment >= _run->Segments.size() && !_run->Keys.empty())
+    {
+        if (!_run->KeysBegin)
+        {
+            _run->KeysBegin = true;
+            for (Lane& lane : _run->Keys)
+                lane.ClearSinceMs = now;
+            TC_LOG_INFO("bots", "Stage '{}': the keystone runs of {} parties begin", _run->Plan.File, _run->Keys.size());
+        }
+        for (auto itr = _run->Keys.begin(); itr != _run->Keys.end(); ++itr)
+            if (RunLane(*itr, now))
+            {
+                _run->Keys.erase(itr);
+                break;
+            }
+    }
+    _holdsKeys.store(!_run->Keys.empty() && !_run->KeysBegin, std::memory_order_relaxed);
 
     uint32 const tickMs = getMSTimeDiff(_tickStartMs, getMSTime());
     if (tickMs >= SLOW_LINE_MS)
         TC_LOG_INFO("bots", "Stage '{}' update took {} ms: {} line(s), {} login(s), account callbacks {} ms", _run->Plan.File, tickMs, _tickLines,
             _tickLogins, accountsMs);
     _run->MaxTickMs = std::max(_run->MaxTickMs, tickMs);
-    if (_run->Segment >= _run->Segments.size())
+    if (_run->Segment >= _run->Segments.size() && _run->Keys.empty())
         Finish();
 }
 

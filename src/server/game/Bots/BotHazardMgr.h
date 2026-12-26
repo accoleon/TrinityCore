@@ -609,6 +609,27 @@ namespace BotHazard
     {
         return EscapeBudgetYd(speed, leftMs, PRISON_STAY_SPARE_MS + PRISON_STRIKE_MS) > toYd + outYd;
     }
+    /// A prison that stands in the cast area, as a member sees it.
+    struct StandingPrison
+    {
+        float HealthPct = 100.0f;
+        float ToYd = 0.0f;              // the walk until the member's strikes reach it
+        float OutYd = 0.0f;             // the walk out of the area from there
+    };
+    /// The prison a member stays for: of those it strikes and still leaves in time the one with the least health; -1: none. While one
+    /// stands there the members' area damage is what breaks it, so a member whose own prison order has ended does not leave yet.
+    inline int32 PrisonToStayFor(std::vector<StandingPrison> const& prisons, int32 leftMs, float speed)
+    {
+        int32 best = -1;
+        for (std::size_t i = 0; i < prisons.size(); ++i)
+        {
+            StandingPrison const& prison = prisons[i];
+            if ((prison.ToYd > 0.0f ? WalksToPrison(leftMs, prison.ToYd, prison.OutYd, speed) : StaysForPrison(leftMs, prison.OutYd, speed))
+                && (best < 0 || prison.HealthPct < prisons[best].HealthPct))
+                best = int32(i);
+        }
+        return best;
+    }
 
     struct EscapeQuery
     {

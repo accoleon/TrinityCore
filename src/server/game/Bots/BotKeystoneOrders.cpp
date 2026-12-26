@@ -16,6 +16,7 @@
  */
 
 #include "BotKeystoneOrders.h"
+#include "BotStageMgr.h"
 #include "BotAI.h"
 #include "BotConsumables.h"
 #include "BotDungeonPrepRules.h"
@@ -732,6 +733,10 @@ void BotKeystoneOrders::Plan(BotInstanceController& controller, InstanceMap* map
                     }
                 }
             }
+
+            // A staged party's key goes in once the stage has placed every party.
+            if (waiting.empty() && sBotStageMgr->HoldsKeys())
+                waiting = "the stage to place the other parties";
 
             // The leader's ready check: ordered once the party is gathered and prepared; started when its order fired.
             for (uint64 const id : lane.OpenIds(KeystoneStep::ReadyCheck))

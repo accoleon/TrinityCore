@@ -1,0 +1,15 @@
+wc ca 365.6 +18 (261, 'dps') | tank,healer,avatar yd 16 35 10 | tomb cast [-11.8] pulv cast [-3.6] creatures striking 2
+     -8.1:Ward60 -8.1:Tomb163 -6.1:Ward60 -6.1:Tomb163 -3.6:Tomb163 -3.6:Ward125 -2.1:Ward60 -1.6:Tomb163 -0.4:PULV719 -0.1:Ward60 0.0:Tomb112
+wc ca 426.9 +79 (262, 'dps') | tank,healer,avatar yd 6 10 15 | tomb cast [-10.2] pulv cast [-4.2] creatures striking 2
+     -8.2:Ward90 -7.9:HWinter186 -6.0:HWinter196 -4.0:HWinter168 -2.0:HWinter183 -0.0:HWinter75
+wd db 365.4 +19 (261, 'dps') | tank,healer,avatar yd 21 19 6 | tomb cast [-10.0] pulv cast [-4.0] creatures striking 2
+     -8.0:Ward126 -6.6:Tomb156 -6.0:Ward60 -4.6:Tomb156 -4.0:Ward60 -2.6:Tomb125 -2.0:Ward48 -0.7:PULV550 -0.6:Tomb125 -0.0:Ward8
+wd df 402.2 +53 (71, 'dps') | tank,healer,avatar yd 20 18 21 | tomb cast [-10.6] pulv cast [-4.6] creatures striking 4
+     -8.0:Ward97 -7.2:HWinter184 -7.1:Tomb184 -6.9:Cryo196 -6.0:Ward97 -5.9:Cryo196 -5.2:HWinter184 -4.9:Cryo196 -4.0:Ward67 -3.9:Cryo149 -2.9:Cryo149 -2.0:Ward78 -1.9:Cryo157 -0.9:Cryo157 -0.0:Ward28
+wd yf 457.9 +16 (261, 'dps') | tank,healer,avatar yd 18 9 9 | tomb cast [-11.6] pulv cast [-5.6] creatures striking 3
+     -8.0:Ward106 -8.0:HWinter165 -7.9:Tomb157 -6.0:Ward102 -6.0:HWinter159 -5.9:Tomb151 -4.0:Ward47 -4.0:HWinter121 -4.0:Tomb114 -2.1:PULV482 -2.0:HWinter109 -2.0:Ward40 -1.9:Tomb109 -0.0:Ward40 0.0:HWinter30
+wc ca 365.6 ('Zuthourvca', 261, 'dps') killer Avatar of Determination own [(1966, 5), (31224, 0), (5277, 0)] ext [(6940, 12), (1022, 27), (633, 0)] Forbearance none hp [(-5.9, 100), (-4.9, 100), (-3.3, 100), (-2.4, 100), (-1.2, 90), (-0.4, 19)]
+wc ca 426.9 ('Zuuglorrvca', 262, 'dps') killer The Winter Squall own [(108271, 19)] ext [(6940, 72), (1022, 208), (633, 126)] Forbearance none hp [(-5.7, 10), (-4.6, 10), (-3.7, 4), (-2.7, 13), (-1.7, 7), (-0.7, 7)]
+wd db 365.4 ('Zuthourvdb', 261, 'dps') killer Terra Rumbler own [(1966, 7), (31224, 0), (5277, 117)] ext [(6940, 0), (1022, 30), (633, 0)] Forbearance none hp [(-6.0, 81), (-5.0, 81), (-4.0, 71), (-3.0, 73), (-2.0, 61), (-1.0, 62)]
+wd df 402.2 ('Zulveinrvdf', 71, 'dps') killer Terra Rumbler own [(118038, 68)] ext [(6940, 0), (1022, 239), (633, 168)] Forbearance none hp [(-5.6, 53), (-4.6, 26), (-3.6, 40), (-2.6, 39), (-1.6, 21), (-0.6, 11)]
+wd yf 457.9 ('Mireldayf', 261, 'dps') killer The Winter Squall own [(1966, 0), (31224, 60), (5277, 111)] ext [(6940, 116), (1022, 151), (633, 0)] Forbearance none hp [(-5.6, 45), (-4.5, 50), (-3.6, 82), (-2.5, 85), (-1.6, 4), (-0.6, 5)]
