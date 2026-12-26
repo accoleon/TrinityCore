@@ -557,3 +557,11 @@ TEST_CASE("BotGroundWalk::ClearWay leads a tank out of a corner closed by areas 
     CHECK(std::hypot(toX - x, toY - y) < 0.5f);
     CHECK(walked < 75.0f);
 }
+
+TEST_CASE("BotGroundWalk: a waypoint in lasting ground is passed beside it", "[bots][groundwalk]")
+{
+    REQUIRE(PassesBeside(true, 2.0f, 3.0f));
+    REQUIRE_FALSE(PassesBeside(true, 5.0f, 3.0f));
+    // A dry waypoint is reached itself.
+    REQUIRE_FALSE(PassesBeside(false, 0.0f, 3.0f));
+}

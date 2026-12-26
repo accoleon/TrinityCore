@@ -587,3 +587,46 @@ TEST_CASE("Gate rules: the healer has no errand from which it does not reach the
     CHECK(ErrandInReach(true, 40.0f, 40.0f));
     CHECK(ErrandInReach(false, 157.0f, 40.0f));
 }
+
+TEST_CASE("BotGateRules: a spawn beside a creature nobody pulls is clicked from the far side, out of its reach", "[bots][gate]")
+{
+    // The Salmon Pool beside a Spirit of Hunger: 15 yd to the south the Spirit does not notice the member, elsewhere round the pool it does.
+    std::vector<BotDungeonRoute::Threat> const spirit{ { 4249.0f, -5166.0f, 17.5f, 1 } };
+    std::vector<std::pair<float, float>> const places = StandsApart(4248.1f, -5169.5f, 15.0f, spirit);
+    REQUIRE_FALSE(places.empty());
+    REQUIRE(places.size() < 12);
+    REQUIRE(std::abs(places.front().first - 4246.0f) < 3.0f);
+    REQUIRE(places.front().second < -5183.0f);
+    for (auto const& [x, y] : places)
+        REQUIRE(std::hypot(x - 4249.0f, y + 5166.0f) > 17.5f);
+    // A click that reaches 7 yd has no such place, and a spawn no creature reaches needs none.
+    REQUIRE(StandsApart(4248.1f, -5169.5f, 7.0f, spirit).empty());
+    REQUIRE(StandsApart(4219.1f, -5087.8f, 15.0f, spirit).empty());
+    REQUIRE(StandsApart(4219.1f, -5087.8f, 15.0f, {}).empty());
+}
+
+TEST_CASE("BotGateRules::ShareOut gives a spawn clicked from a place apart only when no free one is left", "[bots][gate]")
+{
+    Site apart{ 10, 0, Part::Gathers, { true, true } };
+    apart.Apart = true;
+    std::vector<Site> const sites{ apart, { 60, 40, Part::Gathers, { true, true } }, { 90, 0, Part::Spends, { true, true } } };
+    std::vector<Helper> const two{ { 0, 0, 0 }, { 5, 0, 0 } };
+    // One is wanted: the free one, though its way is longer; the other member spends.
+    std::vector<Errand> const one = ShareOut(two, sites, 100, 0, 1, 6, 0);
+    REQUIRE(one.size() == 2);
+    REQUIRE(one[0].Site == 1);
+    REQUIRE(one[1].Site == 2);
+    // Two are wanted: both, and nobody spends yet.
+    std::vector<Errand> const both = ShareOut(two, sites, 100, 0, 2, 6, 0);
+    REQUIRE(both.size() == 2);
+    REQUIRE(both[0].Site == 1);
+    REQUIRE(both[1].Site == 0);
+}
+
+TEST_CASE("BotGateRules::LeavesFight: the spawns the carried pack's gather frees count beside a clear one", "[bots][gate]")
+{
+    REQUIRE(LeavesFight(45.0, 1, 2, 1));
+    REQUIRE_FALSE(LeavesFight(45.0, 1, 3, 1));
+    // Without a clear one the pack's gather is asked by itself, and the party that does not live through it needs the fight.
+    REQUIRE_FALSE(LeavesFight(45.0, 0, 1, 1));
+}

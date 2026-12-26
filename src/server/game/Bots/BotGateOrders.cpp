@@ -37,6 +37,7 @@
 #include "BotWayOrders.h"
 #include "BotWayRules.h"
 #include "ConditionMgr.h"
+#include "PathGenerator.h"
 #include <shared_mutex>
 
 namespace
@@ -105,6 +106,10 @@ namespace
     constexpr uint32 GATE_WAIT_MS = 60000;
     constexpr uint32 GATE_ERRAND_WALK_MS = 3000;
     constexpr float GATE_CLICK_YARDS = 2.0f;
+    /// A place apart from its spawn is this far inside the click's reach and this far outside the creatures' reach; the member clicks this near it.
+    constexpr float GATE_APART_SPARE_YARDS = 0.5f;
+    constexpr float GATE_APART_CLEAR_YARDS = 1.0f;
+    constexpr float GATE_APART_ARRIVE_YARDS = 1.0f;
     /// The place beside lasting ground a member clicks from is at least this far inside its reach, and its walk's waypoint is moved off the ground this far.
     constexpr float GATE_COVERED_SPARE_YARDS = 1.0f;
     constexpr float GATE_WAYPOINT_OFF_YARDS = 8.0f;
@@ -150,6 +155,17 @@ namespace
                 if (spell->IsChanneled())
                     return info.spellId;
         return 0;
+    }
+
+    /// How far from the creature \a live a member's click on it reaches: the shortest range of its click spells.
+    float ClickReach(Player const* member, Creature const* live)
+    {
+        float reachYd = 0.0f;
+        for (auto const& [entry, info] : sObjectMgr->GetSpellClickInfoMapBounds(live->GetEntry()))
+            if (SpellInfo const* spell = sSpellMgr->GetSpellInfo(info.spellId, DIFFICULTY_NONE))
+                if (float const yd = spell->GetMaxRange(false); !reachYd || yd < reachYd)
+                    reachYd = yd;
+        return reachYd > 0.0f ? reachYd + member->GetCombatReach() + live->GetCombatReach() : 0.0f;
     }
 
     /// Whether the spawn of an executed use is spent: gone, or no longer to be clicked.
@@ -664,7 +680,10 @@ bool BotGateOrders::FightsAhead(BotInstanceController& controller, Party const& 
     std::vector<BotGateRules::Wakes> const wakes = BotOfferingOrders::WakesOf(puller, run, BotPullerOrders::RunRoute(puller, run), open);
     uint32 free = 0, carried = 0, fought = 0;
     for (std::size_t i = 0; i < open.size(); ++i)
-        ++(wakes[i] == BotGateRules::Wakes::Carried ? carried : wakes[i] == BotGateRules::Wakes::OffRoute
+        if (wakes[i] == BotGateRules::Wakes::OffRoute && StandOff(puller, gate.Uses[open[i]->UseIdx], *open[i], threats))
+            ++free;
+        else
+            ++(wakes[i] == BotGateRules::Wakes::Carried ? carried : wakes[i] == BotGateRules::Wakes::OffRoute
             || BotDungeonRoute::ApproachCost(puller->GetPositionX(), puller->GetPositionY(), open[i]->X, open[i]->Y, threats) ? fought : free);
     return fought && BotGateRules::FightAhead(wanted.Gathers, free, carried);
 }
@@ -739,6 +758,14 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
         if (!known)
             known = BotOfferingOrders::Threats(puller, run, nullptr, false, guards);
         return *known;
+    };
+
+    std::optional<std::vector<BotDungeonRoute::Threat>> knownNear;
+    auto const nearThreats = [&]() -> std::vector<BotDungeonRoute::Threat> const&
+    {
+        if (!knownNear)
+            knownNear = BotGateRules::Without(threats(), BotWayRules::MARGIN_YD - GATE_APART_CLEAR_YARDS);
+        return *knownNear;
     };
 
     // The same without the patrols: a member on its way waits for one to pass (`BotWayOrders`).
@@ -959,6 +986,7 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
     struct Hold { Creature* Guard = nullptr; BotHoldOrders::Choice Who; uint32 NeedMs = 0; };
     std::vector<Hold> holds;
     std::vector<GateSpawn const*> spawns;
+    std::vector<std::optional<Position>> stands;    // by site: the place apart from the spawn it is clicked from
     std::vector<BotGateRules::Site> sites;
     for (GateSpawn const& sp : party.Spawns)
     {
@@ -1033,20 +1061,30 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
         site.X = sp.X;
         site.Y = sp.Y;
         site.Of = use.Part;
+        std::optional<Position> const apart = leads && !guard ? StandOff(puller, use, sp, threats()) : std::nullopt;
+        if (apart)
+        {
+            site.X = apart->GetPositionX();
+            site.Y = apart->GetPositionY();
+            site.Apart = true;
+        }
+        // The place apart is nearer to the creatures' reach than a way may pass them.
+        std::vector<BotDungeonRoute::Threat> const& met = apart ? nearThreats() : threats();
         for (BotGateRules::Helper const& helper : helpers)
             site.Clear.push_back((leads || BotGateRules::DetourOf(helper.X, helper.Y, site, rallyX, rallyY) <= site.MaxDetourYd)
                 && (helper.Rank != 2 || use.Part == Part::Spends || pullerYd <= BotDungeonPrepRules::FETCH_YARDS)
                 && BotGateRules::ErrandInReach(helper.Rank == 2, puller->GetExactDist2d(sp.X, sp.Y), healYd)
                 && (!fightEnds || (BotGateRules::NearFight(leftSec, pullerYd)
-                    && BotGateRules::LeavesFightEnd(leftSec, std::hypot(sp.X - helper.X, sp.Y - helper.Y), footSpeed)))
-                && BotGateRules::ClearWay(helper.X, helper.Y, sp.X, sp.Y, threats(), roundYd)
-                && (BotGateRules::ClearWay(sp.X, sp.Y, rallyX, rallyY, threats(), roundYd)
-                    || BotGateRules::ClearWay(sp.X, sp.Y, puller->GetPositionX(), puller->GetPositionY(), threats(), roundYd)));
+                    && BotGateRules::LeavesFightEnd(leftSec, std::hypot(site.X - helper.X, site.Y - helper.Y), footSpeed)))
+                && BotGateRules::ClearWay(helper.X, helper.Y, site.X, site.Y, met, roundYd)
+                && (BotGateRules::ClearWay(site.X, site.Y, rallyX, rallyY, met, roundYd)
+                    || BotGateRules::ClearWay(site.X, site.Y, puller->GetPositionX(), puller->GetPositionY(), met, roundYd)));
         if (hold.Guard)
             for (std::size_t h = 0; h < members.size(); ++h)
                 if (members[h]->GetGUID() != hold.Who.Member)
                     site.Clear[h] = false;
         spawns.push_back(&sp);
+        stands.push_back(apart);
         sites.push_back(std::move(site));
         holds.push_back(std::move(hold));
     }
@@ -1092,13 +1130,19 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
     {
         Player* const member = members[errand.Helper];
         GateSpawn const& sp = *spawns[errand.Site];
-        float const yd = std::hypot(sp.X - member->GetPositionX(), sp.Y - member->GetPositionY());
+        float const yd = std::hypot(sites[errand.Site].X - member->GetPositionX(), sites[errand.Site].Y - member->GetPositionY());
+        std::optional<Position> const& stand = stands[errand.Site];
         Target target;
         target.Of = gate;
         target.Spawn = sp;
         if (Order* const order = board.Find(Issue(board, member, run, GateStep::Use, target, HeldClickSpell(gate.Uses[sp.UseIdx]), now)))
         {
             order->Gate.Errand = true;
+            if (stand)
+            {
+                stand->GetPosition(order->Gate.X, order->Gate.Y, order->Gate.Z);
+                order->Gate.Apart = true;
+            }
             order->Gate.Held = holds[errand.Site].Guard != nullptr;
             order->Gate.BoundMs = BotGateRules::ErrandBoundMs(yd, BotPaceOrders::FootSpeed(member), GATE_ERRAND_USE_MS)
                 + (order->Gate.Held ? GATE_GUARD_BOUND_MS : 0);
@@ -1110,8 +1154,35 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
             .UInt("spawn", sp.Key & SPAWN_ID_MASK).Real("yd", yd).Real("detour_yd", errand.DetourYd).Bool("leads", leads)
             .Bool("due_here", due(gate.Uses[sp.UseIdx].Part, sp.X, sp.Y)).Real("fight_left_s", fightEnds ? leftSec : -1.0f)
             .Real("puller_yd", member->GetExactDist2d(puller)).UInt("gathers_left", wanted.Gathers).UInt("spends_left", wanted.Spends)
-            .UInt("hold_spell", holds[errand.Site].Guard ? holds[errand.Site].Who.Spell : 0).Emit();
+            .UInt("hold_spell", holds[errand.Site].Guard ? holds[errand.Site].Who.Spell : 0).Bool("apart", stand.has_value())
+            .Real("stand_x", sites[errand.Site].X).Real("stand_y", sites[errand.Site].Y).Emit();
     }
+}
+
+std::optional<Position> BotGateOrders::StandOff(Player* puller, GateUse const& use, GateSpawn const& spawn, std::vector<BotDungeonRoute::Threat> const& threats)
+{
+    if (use.Part != Part::Gathers || use.UseType != 2 || use.HasGossip)
+        return std::nullopt;
+    Creature const* const live = puller->GetMap()->GetCreatureBySpawnId(spawn.Key & SPAWN_ID_MASK);
+    if (!live)
+        return std::nullopt;
+    float const reachYd = ClickReach(puller, live) - GATE_APART_SPARE_YARDS;
+    if (reachYd <= GATE_CLICK_YARDS)
+        return std::nullopt;
+    for (auto const& [x, y] : BotGateRules::StandsApart(spawn.X, spawn.Y, reachYd,
+        BotGateRules::Without(threats, BotWayRules::MARGIN_YD - GATE_APART_CLEAR_YARDS)))
+    {
+        float z = spawn.Z;
+        puller->UpdateAllowedPositionZ(x, y, z);
+        if (live->GetExactDist(x, y, z) > reachYd + GATE_APART_SPARE_YARDS || !live->IsWithinLOS(x, y, z + puller->GetCollisionHeight()))
+            continue;
+        // A walk leads there from the spawn, no longer than twice the straight one.
+        PathGenerator path(puller);
+        path.CalculatePath(spawn.X, spawn.Y, spawn.Z, x, y, z);
+        if ((path.GetPathType() & PATHFIND_NORMAL) && !(path.GetPathType() & ~(PATHFIND_NORMAL | PATHFIND_FARFROMPOLY)) && path.GetPathLength() <= 2.0f * reachYd)
+            return Position(x, y, z);
+    }
+    return std::nullopt;
 }
 
 std::optional<Position> BotGateOrders::SpendsAt(Party const& party, Gate const& gate)
@@ -1147,14 +1218,18 @@ BotGateOrders::GateSpawn const* BotGateOrders::ErrandOnWay(BotInstanceController
 }
 
 uint32 BotGateOrders::ClearForMembers(BotInstanceController& controller, Party const& party, Player* puller, Run const& run,
-    std::vector<GateSpawn const*> const& open, std::vector<Part> const& parts)
+    Gate const& gate, std::vector<GateSpawn const*> const& open)
 {
     std::vector<BotDungeonRoute::Threat> const threats = BotOfferingOrders::Threats(puller, run, nullptr, false);
+    std::vector<BotDungeonRoute::Threat> const nearThreats = BotGateRules::Without(threats, BotWayRules::MARGIN_YD - GATE_APART_CLEAR_YARDS);
     uint32 clear = 0;
-    for (std::size_t i = 0; i < open.size(); ++i)
+    for (GateSpawn const* const spawn : open)
     {
-        if (parts[i] != Part::Gathers || party.NoErrand.count(open[i]->Key))
+        GateUse const& use = gate.Uses[spawn->UseIdx];
+        if (use.Part != Part::Gathers || party.NoErrand.count(spawn->Key))
             continue;
+        std::optional<Position> const apart = StandOff(puller, use, *spawn, threats);
+        float const x = apart ? apart->GetPositionX() : spawn->X, y = apart ? apart->GetPositionY() : spawn->Y;
         bool reached = false;
         for (GroupReference const& reference : puller->GetGroup()->GetMembers())
         {
@@ -1163,7 +1238,7 @@ uint32 BotGateOrders::ClearForMembers(BotInstanceController& controller, Party c
             if (reached || !member || member == puller || !member->IsInWorld() || member->GetMap() != puller->GetMap()
                 || sBotRotationMgr->IsPartyHealer(member) || BotGateRules::LossOf(StateOf(controller, run, member)) != BotGateRules::Loss::None)
                 continue;
-            reached = BotGateRules::ClearWay(member->GetPositionX(), member->GetPositionY(), open[i]->X, open[i]->Y, threats, GATE_ROUND_YD);
+            reached = BotGateRules::ClearWay(member->GetPositionX(), member->GetPositionY(), x, y, apart ? nearThreats : threats, GATE_ROUND_YD);
         }
         clear += reached ? 1 : 0;
     }
@@ -1191,9 +1266,15 @@ BotGateOrders::GateSpawn const* BotGateOrders::ChooseSpawn(BotInstanceController
         parts.push_back(gate.Uses[sp->UseIdx].Part);
     BotOfferingOrders::Choice const choice = BotOfferingOrders::Pick(puller, run, BotPullerOrders::RunRoute(puller, run), open, parts, SpendsAt(party, gate));
     GateSpawn const* const pick = open[choice.Index];
-    if (choice.FightSec > 0.0 && parts[choice.Index] == Part::Gathers
-        && BotGateRules::LeavesFight(choice.FightSec, ClearForMembers(controller, party, puller, run, open, parts), wanted.Gathers))
-        return nullptr;
+    if (choice.FightSec > 0.0 && parts[choice.Index] == Part::Gathers)
+    {
+        std::vector<BotGateRules::Wakes> const wakes = BotOfferingOrders::WakesOf(puller, run, BotPullerOrders::RunRoute(puller, run), open);
+        uint32 carried = 0;
+        for (std::size_t i = 0; i < open.size(); ++i)
+            carried += parts[i] == Part::Gathers && wakes[i] == BotGateRules::Wakes::Carried ? 1 : 0;
+        if (BotGateRules::LeavesFight(choice.FightSec, ClearForMembers(controller, party, puller, run, gate, open), wanted.Gathers, carried))
+            return nullptr;
+    }
     RunRow("gate", "pick", puller, run.Group, run.InstanceId).UInt("boss", gate.BossEntry).UInt("use_entry", pick->Entry)
         .UInt("spawn", pick->Key & SPAWN_ID_MASK).UInt("cost", choice.Cost)
         .Real("yd", std::hypot(pick->X - puller->GetPositionX(), pick->Y - puller->GetPositionY()))
@@ -1515,9 +1596,12 @@ void BotGateOrders::CarryOutUse(BotInstanceController& controller, Party& party,
     if (!orderId)
         orderId = Issue(board, user, run, GateStep::Use, target, heldSpell, now);
     bool errand = false;
+    std::optional<Position> stand;
     if (Order* const order = board.Find(orderId))
     {
         errand = order->Gate.Errand;
+        if (order->Gate.Apart)
+            stand = Position(order->Gate.X, order->Gate.Y, order->Gate.Z);
         if (!errand)
             order->Gate.AskedMs = now;
         order->Gate.WsBefore = wsBefore;
@@ -1547,20 +1631,22 @@ void BotGateOrders::CarryOutUse(BotInstanceController& controller, Party& party,
     BotTravelMgr::HopOutcome outcome = BotTravelMgr::HopOutcome::Failed;
     Creature* const live = sp.Type == 2 ? map->GetCreatureBySpawnId(sp.Key & SPAWN_ID_MASK) : nullptr;
     // While the member is in combat and free for the use (`FreeForUse`), the click is the core's spellclick on the creature (the
-    // travel hop's use refuses any fight).
-    if (user->IsInCombat() && FreeForUse(run, user) && live && !use.HasGossip)
+    // travel hop's use refuses any fight). So is a click from a place apart from the spawn.
+    if (((user->IsInCombat() && FreeForUse(run, user)) || stand) && live && !use.HasGossip)
     {
         BotAI const* const ai = dynamic_cast<BotAI const*>(user->GetAI());
         bool const covered = ai && ai->InLastingGround(live->GetPositionX(), live->GetPositionY());
         // With lasting ground under the object the member clicks from beside it, as far off as the client lets a player.
         float const reachYd = INTERACTION_DISTANCE + user->GetCombatReach() + live->GetCombatReach();
         float const yd = user->GetExactDist2d(live);
-        bool const reached = yd <= GATE_CLICK_YARDS || (covered && yd <= reachYd && !ai->InLastingGround(user->GetPositionX(), user->GetPositionY()));
+        bool const reached = stand ? user->GetExactDist2d(*stand) <= GATE_APART_ARRIVE_YARDS : yd <= GATE_CLICK_YARDS || (covered && yd <= reachYd && !ai->InLastingGround(user->GetPositionX(), user->GetPositionY()));
         if (!reached)
         {
             outcome = BotTravelMgr::HopOutcome::Walk;
             float x = live->GetPositionX(), y = live->GetPositionY(), z = live->GetPositionZ();
-            if (covered)
+            if (stand)
+                stand->GetPosition(x, y, z);
+            else if (covered)
                 ai->EndOffGround(x, y, z, reachYd - GATE_COVERED_SPARE_YARDS);
             walkTo = WorldLocation(run.MapId, x, y, z);
         }
@@ -1577,7 +1663,7 @@ void BotGateOrders::CarryOutUse(BotInstanceController& controller, Party& party,
                     handled = live->HandleSpellClick(user, -1, info.spellId, TRIGGERED_NONE, &info) || handled;
             if (live->IsAIEnabled())
                 live->AI()->OnSpellClick(user, handled);
-            summary = "spellclicked in combat";
+            summary = stand ? "spellclicked from a place apart" : "spellclicked in combat";
             reason = BotTravelMgr::HopFailReason::CastResult;
             if (handled)
                 outcome = BotTravelMgr::HopOutcome::Executed;

@@ -146,6 +146,8 @@ namespace
     constexpr float WALK_ARRIVE_YD = 1.0f;
     /// The same where the walk to it has ended short of it.
     constexpr float WALK_ENDED_YD = 3.0f;
+    /// The place beside lasting ground a walk goes to instead of a waypoint in it is at most this far from the waypoint.
+    constexpr float WALK_OFF_GROUND_YD = 8.0f;
     /// The end of a way the puller draws from is reached within this.
     constexpr float FAR_END_YD = 0.75f;
     /// The walk of a puller that rides to a creature is given again once the creature is this far from where it was.
@@ -7310,8 +7312,18 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
             float x = p.X, y = p.Y, z = p.Z;
             // Lasting ground on the way of a tank that fights nothing is gone round, or waited for at its rim: the escape would lead it out
             // and the walk in again until the ground is gone. The same for one that takes the boss to its fight: that pack lays the ground on its way.
-            if (BotAI* const ai = !tank->IsInCombat() || BringsBoss(run) ? dynamic_cast<BotAI*>(tank->GetAI()) : nullptr;
-                ai && ai->WalkPastGround(x, y, z, "pull_walk", tank->IsInCombat() ? BotAI::GROUND_HOLD_FIGHT_MS : BotAI::GROUND_HOLD_MAX_MS)
+            BotAI* const ai = !tank->IsInCombat() || BringsBoss(run) ? dynamic_cast<BotAI*>(tank->GetAI()) : nullptr;
+            // A waypoint the ground covers is passed beside it: that ground has no far side on the way there, so the walk would wait until it is gone.
+            if (ai)
+            {
+                ai->EndOffGround(x, y, z, WALK_OFF_GROUND_YD);
+                if (BotGroundWalk::PassesBeside(x != p.X || y != p.Y, tank->GetExactDist2d(x, y), WALK_ENDED_YD))
+                {
+                    ++order->Walk.Next;
+                    return finish(true);
+                }
+            }
+            if (ai && ai->WalkPastGround(x, y, z, "pull_walk", tank->IsInCombat() ? BotAI::GROUND_HOLD_FIGHT_MS : BotAI::GROUND_HOLD_MAX_MS)
                     == BotGroundWalk::GroundLeg::Hold)
             {
                 if (tank->isMoving())

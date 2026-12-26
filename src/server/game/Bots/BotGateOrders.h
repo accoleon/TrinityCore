@@ -50,6 +50,8 @@ struct BotGuideStep;
 /// (an errand), while the puller takes what is left or leads on to the spending spawns. During the route's pulls an errand
 /// is only a short way off the party's own (`BotGateRules::ShareOut`). A member that dies, fights or loses control loses its
 /// errand, and the spawn is free again.
+/// A spawn a creature stands at that nobody pulls is a member's only when no free one is left for it, and then it is clicked from outside
+/// that creature's reach where the click's spell reaches that far (`StandOff`).
 /// The puller gathers before it spends, leaves a spawn the carried pack stands at to that pack's gather
 /// (`BotGateRules::PickRank`), and among equals takes the quickest trip (`BotOfferingOrders::Pick`). One that cannot be reached or
 /// used is set aside for a while (`BotGateRules::AsideMs`). After its bound, or with nothing to use, the gate opens every unused
@@ -234,9 +236,14 @@ private:
     static GateSpawn const* ErrandOnWay(BotInstanceController& controller, Party const& party, Player* puller, Run& run, Gate const& gate);
     /// The middle of the spending spawns, where the gathered is brought; none when the gate has no such uses.
     static std::optional<Position> SpendsAt(Party const& party, Gate const& gate);
-    /// How many gathering spawns of \a open (\a parts: what each does) a damage dealer that is not in a fight reaches without waking a creature.
+    /// The place \a spawn of \a use is clicked from without waking the creatures of \a threats that reach the spawn itself
+    /// (`BotGateRules::StandsApart`): within the reach of the click's spell, on the ground and in sight of the spawn. None when no creature reaches
+    /// the spawn, or when there is no such place.
+    static std::optional<Position> StandOff(Player* puller, GateUse const& use, GateSpawn const& spawn, std::vector<BotDungeonRoute::Threat> const& threats);
+    /// How many gathering spawns of \a open (\a parts: what each does) a damage dealer that is not in a fight reaches without waking a creature,
+    /// each at the spawn or at its place apart (`StandOff`).
     static uint32 ClearForMembers(BotInstanceController& controller, Party const& party, Player* puller, Run const& run,
-        std::vector<GateSpawn const*> const& open, std::vector<BotGateRules::Part> const& parts);
+        Gate const& gate, std::vector<GateSpawn const*> const& open);
     /// The chosen spawn when it is still usable, else a new choice from the open ones; null when none is left, or when the choice would
     /// cost a fight and the members reach enough others (`BotGateRules::LeavesFight`).
     static GateSpawn const* ChooseSpawn(BotInstanceController& controller, Party const& party, Player* puller, Run& run, Gate const& gate);

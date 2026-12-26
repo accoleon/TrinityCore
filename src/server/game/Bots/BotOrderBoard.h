@@ -416,9 +416,10 @@ namespace BotOrder
         uint32 BossEntry = 0;           // the boss whose guide step the gate holds
         uint8 UseType = 0;              // 1 gameobject, 2 creature
         uint64 SpawnKey = 0;            // type << 56 | spawn id
-        float X = 0.0f;                 // the spawn's point
+        float X = 0.0f;                 // the spawn's point, or the place apart from it the member clicks from
         float Y = 0.0f;
         float Z = 0.0f;
+        bool Apart = false;             // X, Y, Z are such a place
         uint32 WsId = 0;                // the gate's world state, and its value before the use
         int32 WsBefore = 0;
         uint32 AskedMs = 0;             // when it was last asked (getMSTime())

@@ -150,6 +150,10 @@ namespace BotGroundWalk
     /// (\a fromX, \a fromY) among equals: where a walk ends whose own end lies in lasting ground. None: all of it is covered.
     std::optional<std::pair<float, float>> DryPlace(float x, float y, float fromX, float fromY, std::vector<Disk> const& disks, float maxYd);
 
+    /// Whether a waypoint a walk goes round by counts as passed from beside it: lasting ground covers it (\a covered, the walk goes to the dry
+    /// place beside it instead) and the walker is within \a endedYd of that place.
+    constexpr bool PassesBeside(bool covered, float dryYd, float endedYd) { return covered && dryYd <= endedYd; }
+
     /// What a walk does about lasting ground on its way.
     enum class GroundLeg : uint8
     {

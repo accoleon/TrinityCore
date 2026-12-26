@@ -1,0 +1,22 @@
+06:48:36 rev ok: i1903ub runs 4e1c556b0b5e (its tree HEAD)
+06:48:37 host load 28.2, longest world tick 179 ms
+06:48:37 staging 14 parties (up to 1050 s)
+06:50:22 the bots are as staged
+06:57:33 ua +21: played to 450 s, forces 202/729, bosses 0
+06:57:33 ub +21: played to 450 s, forces 202/729, bosses 0
+06:57:33 uc +21: played to 450 s, forces 202/729, bosses 0
+06:57:33 ud +21: played to 450 s, forces 202/729, bosses 0
+06:57:33 ue +21: played to 450 s, forces 202/729, bosses 0
+06:57:33 uf +21: played to 450 s, forces 202/729, bosses 0
+06:57:33 ug +21: played to 450 s, forces 202/729, bosses 0
+06:57:33 uh +21: played to 450 s, forces 202/729, bosses 0
+06:57:33 ui +21: played to 450 s, forces 202/729, bosses 0
+06:57:33 va +21: played to 450 s, forces 148/729, bosses 0
+06:57:33 vb +21: played to 450 s, forces 148/729, bosses 1
+06:57:33 vc +21: played to 450 s, forces 148/729, bosses 1
+06:57:43 wa +20: played to 450 s, forces 221/729, bosses 0
+06:57:43 wb +20: played to 450 s, forces 221/729, bosses 0
+06:57:48 saving the archive and the logs
+06:57:48 saved to /home/accoleon/wowmidnight-runtime/evidence/i1903ub-offerings/wave
+next: tools/mplus-run/mplus-run report /home/accoleon/wowmidnight-runtime/evidence/i1903ub-offerings/wave/bots-events.sqlite.zst --dungeon den-of-nalorakk --out /home/accoleon/wowmidnight-runtime/evidence/i1903ub-offerings/wave/report
+exit 0

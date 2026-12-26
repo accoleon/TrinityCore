@@ -23,6 +23,9 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <limits>
+#include <numbers>
+#include <utility>
 #include <vector>
 
 /// The decisions of the dungeon gate lane (`BotGateOrders`) on plain values, so they are tested offline.
@@ -191,7 +194,41 @@ namespace BotGateRules
         Part Of = Part::Gathers;
         std::vector<bool> Clear;
         float MaxDetourYd = 0.0f;       // no longer detour to this spawn (0: `ShareOut`'s own bound)
+        bool Apart = false;             // X, Y are a place apart from the spawn, off the creatures beside it (`StandsApart`)
     };
+    /// The order the spawns are given in, the lowest first: a spawn beside a creature nobody pulls waits until no free one is to be had, and
+    /// a member spends only when no gathering spawn is left for it.
+    constexpr uint8 GivenAs(Part part, bool apart) { return part == Part::Spends ? 2 : apart ? 1 : 0; }
+
+    /// The places a spawn at (\a x, \a y) is clicked from, \a reachYd off it and out of the reach of all \a threats, the one farthest from their
+    /// reach first. None when no creature reaches the spawn itself: it is clicked beside it.
+    inline std::vector<std::pair<float, float>> StandsApart(float x, float y, float reachYd, std::vector<BotDungeonRoute::Threat> const& threats)
+    {
+        constexpr std::size_t PLACES = 24;
+        // Yards between a place and the nearest creature's reach.
+        auto const spare = [&threats](float atX, float atY)
+        {
+            float yd = std::numeric_limits<float>::max();
+            for (BotDungeonRoute::Threat const& threat : threats)
+                yd = std::min(yd, float(std::hypot(threat.X - atX, threat.Y - atY)) - threat.Radius);
+            return yd;
+        };
+        if (spare(x, y) > 0.0f)
+            return {};
+        std::vector<std::pair<float, std::pair<float, float>>> found;
+        for (std::size_t i = 0; i < PLACES; ++i)
+        {
+            float const turn = 2.0f * std::numbers::pi_v<float> * float(i) / float(PLACES);
+            float const atX = x + reachYd * std::cos(turn), atY = y + reachYd * std::sin(turn);
+            if (float const yd = spare(atX, atY); yd > 0.0f)
+                found.push_back({ yd, { atX, atY } });
+        }
+        std::stable_sort(found.begin(), found.end(), [](auto const& a, auto const& b) { return a.first > b.first; });
+        std::vector<std::pair<float, float>> places;
+        for (auto const& [yd, place] : found)
+            places.push_back(place);
+        return places;
+    }
     struct Errand
     {
         std::size_t Helper = 0;
@@ -428,10 +465,11 @@ namespace BotGateRules
     }
 
     /// Whether the puller leaves the gathering spawn it would go to, whose trip costs a fight of \a fightSec: the members have a \a clear way
-    /// to as many others as are still \a wanted, so the fight gives the gate nothing.
-    constexpr bool LeavesFight(double fightSec, uint32 clear, uint32 wanted)
+    /// to as many others as are still \a wanted, so the fight gives the gate nothing. Beside a clear one count those the pack \a carried into
+    /// the boss stands at: its gather, which comes next, frees them.
+    constexpr bool LeavesFight(double fightSec, uint32 clear, uint32 wanted, uint32 carried = 0)
     {
-        return fightSec > 0.0 && wanted && clear >= wanted;
+        return fightSec > 0.0 && wanted && clear && clear + carried >= wanted;
     }
 
     /// The fights of the creatures at \a places: those within \a linkYd of one another, over any number of steps, are one fight. Each
@@ -498,8 +536,8 @@ namespace BotGateRules
     }
 
     /// Shares the spawns out, one for each helper: the damage dealers first, then the next rank; within a rank the pair with
-    /// the shortest way over the spawn to the rally point, the nearer spawn among equals. A member spends only when no gathering spawn is
-    /// left for it: what is gathered is spent in one visit, by those that are done. At most \a gathers and \a spends
+    /// the shortest way over the spawn to the rally point, the nearer spawn among equals, in the order of `GivenAs`: what is gathered is spent
+    /// in one visit, by those that are done. At most \a gathers and \a spends
     /// spawns of each part, and no detour over \a maxDetourYd (0: no bound).
     inline std::vector<Errand> ShareOut(std::vector<Helper> const& helpers, std::vector<Site> const& sites, float rallyX, float rallyY,
         uint32 gathers, uint32 spends, float maxDetourYd)
@@ -528,10 +566,11 @@ namespace BotGateRules
                             continue;
                         float const yd = std::hypot(site.X - helpers[h].X, site.Y - helpers[h].Y);
                         float const trip = yd + std::hypot(rallyX - site.X, rallyY - site.Y);
-                        bool const spendsBest = found && sites[best.Site].Of == Part::Spends;
-                        if (found && !spendsBest && site.Of == Part::Spends)
+                        uint8 const given = GivenAs(site.Of, site.Apart);
+                        uint8 const bestGiven = found ? GivenAs(sites[best.Site].Of, sites[best.Site].Apart) : given;
+                        if (given > bestGiven)
                             continue;
-                        if (found && spendsBest == (site.Of == Part::Spends) && (trip > bestTrip + 0.5f || (trip > bestTrip - 0.5f && yd >= bestYd)))
+                        if (found && given == bestGiven && (trip > bestTrip + 0.5f || (trip > bestTrip - 0.5f && yd >= bestYd)))
                             continue;
                         found = true;
                         best = { h, i, detour };
