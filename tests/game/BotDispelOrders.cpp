@@ -1550,3 +1550,41 @@ TEST_CASE("Dispel planner: a refusal for barred targeting is named and passes", 
     snapshot.NowMs = Now + 100;
     REQUIRE(Plan(fixture, snapshot).size() == 1);
 }
+
+TEST_CASE("Dispel planner: the healer and a low member come to one side of an aura that bars targeting", "[botdispel]")
+{
+    using namespace BotDispelPlan;
+    Config const config;
+    ObjectGuid const healer = ObjectGuid::Create<HighGuid::Player>(1), low = ObjectGuid::Create<HighGuid::Player>(2), other = ObjectGuid::Create<HighGuid::Player>(3);
+    Side const rooted{ false, false, true, 0 }, free{ true, false, false, 2 }, alone{ true, false, true, 0 };
+    auto const patient = [](ObjectGuid guid, float healthPct, bool falls = false) { Patient one; one.Member = guid; one.HealthPct = healthPct; one.Falls = falls; return one; };
+    auto const across = [&](Patient one, Side const& member) { one.Bar = Barred{ one.Member, 77, ObjectGuid::Empty, free, member }; return one; };
+
+    // A member held on the far side cannot come: the healer goes.
+    std::optional<Crossing> crossing = PlanHealCrossing(healer, 90.0f, { across(patient(low, 40.0f), rooted), patient(other, 80.0f) }, nullptr, 1000, config);
+    REQUIRE(crossing.has_value());
+    CHECK(crossing->Heals);
+    CHECK(crossing->Walker() == healer);
+    CHECK(crossing->Toward() == low);
+    // One that can walk and leaves nobody behind comes itself.
+    crossing = PlanHealCrossing(healer, 90.0f, { across(patient(low, 40.0f), alone) }, nullptr, 1000, config);
+    REQUIRE(crossing.has_value());
+    CHECK(crossing->Walker() == low);
+    // A healthy member needs none, unless a hit to come takes it down; one the healer reaches needs none.
+    CHECK_FALSE(PlanHealCrossing(healer, 90.0f, { across(patient(low, 80.0f), rooted) }, nullptr, 1000, config).has_value());
+    CHECK(PlanHealCrossing(healer, 90.0f, { across(patient(low, 80.0f, true), rooted) }, nullptr, 1000, config).has_value());
+    CHECK_FALSE(PlanHealCrossing(healer, 90.0f, { patient(low, 20.0f) }, nullptr, 1000, config).has_value());
+    // The healer leaves no member that stands lower, nor goes when it is the lowest itself.
+    CHECK_FALSE(PlanHealCrossing(healer, 90.0f, { across(patient(low, 40.0f), rooted), patient(other, 30.0f) }, nullptr, 1000, config).has_value());
+    CHECK_FALSE(PlanHealCrossing(healer, 25.0f, { across(patient(low, 40.0f), rooted) }, nullptr, 1000, config).has_value());
+
+    // On one side the walker stays for the casts, then goes back to its own place.
+    Crossing under = *PlanHealCrossing(healer, 90.0f, { across(patient(low, 40.0f), rooted) }, nullptr, 1000, config);
+    std::optional<Crossing> const there = PlanHealCrossing(healer, 90.0f, { patient(low, 45.0f) }, &under, 2000, config);
+    REQUIRE(there.has_value());
+    CHECK(there->SinceMs == 1000);
+    CHECK(there->ClearMs == 2000);
+    CHECK(PlanHealCrossing(healer, 90.0f, { patient(low, 60.0f) }, &*there, 3000, config).has_value());
+    CHECK_FALSE(PlanHealCrossing(healer, 90.0f, { patient(low, 70.0f) }, &*there, 3000, config).has_value());
+    CHECK_FALSE(PlanHealCrossing(healer, 90.0f, { patient(low, 45.0f) }, &*there, 2000 + CROSS_HEAL_MS + 1, config).has_value());
+}

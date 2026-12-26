@@ -3331,8 +3331,8 @@ class spell_dk_umbilicus_eternus : public AuraScript
     double _damage = 0.0;
 };
 
-// 114556 - Purgatory: a fatal hit is absorbed and Shroud of Purgatory 116888 takes that much healing. Not while Perdition 123981 runs, except
-// that further fatal hits during the Shroud add to it.
+// 114556 - Purgatory: a fatal hit leaves one health; what it had beyond is absorbed and Shroud of Purgatory 116888 takes that much healing. Not
+// while Perdition 123981 runs, except that further fatal hits during the Shroud add to it.
 class spell_dk_purgatory : public AuraScript
 {
     static constexpr uint32 SPELL_SHROUD_OF_PURGATORY = 116888;
@@ -3349,7 +3349,7 @@ class spell_dk_purgatory : public AuraScript
         if (AuraEffect* shroud = target->GetAuraEffect(SPELL_SHROUD_OF_PURGATORY, EFFECT_0))
         {
             PreventDefaultAction();
-            absorbAmount = dmgInfo.GetDamage();
+            absorbAmount = BloodDeathKnightRules::PurgatoryTakes(dmgInfo.GetDamage(), target->GetHealth());
             shroud->ChangeAmount(shroud->GetAmount() + absorbAmount);
             return;
         }
@@ -3360,10 +3360,10 @@ class spell_dk_purgatory : public AuraScript
         }
 
         PreventDefaultAction();
-        absorbAmount = dmgInfo.GetDamage();
+        absorbAmount = BloodDeathKnightRules::PurgatoryTakes(dmgInfo.GetDamage(), target->GetHealth());
         target->CastSpell(target, SPELL_PERDITION, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
         target->CastSpell(target, SPELL_SHROUD_OF_PURGATORY, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellMod(SPELLVALUE_BASE_POINT0, absorbAmount));
-        TC_LOG_DEBUG("spells.dk", "Purgatory: {} fatal hit {} absorbed", target->GetName(), absorbAmount);
+        TC_LOG_DEBUG("spells.dk", "Purgatory: {} fatal hit {}, {} absorbed", target->GetName(), dmgInfo.GetDamage(), absorbAmount);
     }
 
     void Register() override

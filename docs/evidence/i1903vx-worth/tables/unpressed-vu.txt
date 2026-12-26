@@ -1,0 +1,30 @@
+('Astral Shift', 'fired') 183
+('Astral Shift', 'cancelled need_gone') 8
+('Astral Shift', 'refused cooldown') 2
+('Astral Shift', 'refused unknown') 1
+('Astral Shift', 'refused dead') 1
+('Cloak of Shadows', 'fired') 16
+('Cloak of Shadows', 'refused cooldown') 1
+('Die by the Sword', 'fired') 141
+('Die by the Sword', 'refused cooldown') 19
+('Die by the Sword', 'cancelled need_gone') 11
+('Die by the Sword', 'refused unknown') 1
+('Divine Protection', 'fired') 353
+('Divine Protection', 'cancelled need_gone') 29
+('Divine Protection', 'refused cooldown') 12
+('Divine Protection', 'expired deadline') 1
+('Divine Shield', 'fired') 13
+('Divine Shield', 'expired deadline') 1
+('Divine Shield', 'cancelled need_gone') 1
+('Evasion', 'fired') 154
+('Evasion', 'cancelled need_gone') 2
+('Evasion', 'expired deadline') 1
+('Feint', 'fired') 790
+('Feint', 'cancelled need_gone') 56
+('Feint', 'refused cooldown') 18
+('Feint', 'refused dead') 4
+('Feint', 'cancelled covered') 2
+('Feint', 'expired deadline') 1
+('Thunderstorm', 'fired') 3
+/ho Mogrunxe Astral Shift issued>refused refused unknown dead +0.8 {'driver_spell': 108271, 'land_in_ms': 1500, 'fire_in_ms': 0, 'projected_pct': 11.583839416503906}
+/ho Menvarxm Die by the Sword issued>refused refused unknown dead +1.8 {'driver_spell': 118038, 'land_in_ms': 1500, 'fire_in_ms': 0, 'projected_pct': 100}

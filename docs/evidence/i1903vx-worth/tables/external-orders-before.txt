@@ -1,0 +1,22 @@
+('Blessing of Protection', 'cancelled covered') 4 died within 6 s 0
+('Blessing of Protection', 'cancelled need_gone') 13 died within 6 s 0
+('Blessing of Protection', 'fired') 100 died within 6 s 0
+('Blessing of Protection', 'refused busy') 9 died within 6 s 1
+('Blessing of Protection', 'refused cooldown') 1 died within 6 s 0
+('Blessing of Protection', 'refused range') 2 died within 6 s 0
+('Blessing of Protection', 'refused unknown') 1 died within 6 s 0
+('Blessing of Sacrifice', 'cancelled need_gone') 3 died within 6 s 1
+('Blessing of Sacrifice', 'fired') 209 died within 6 s 3
+('Blessing of Sacrifice', 'refused busy') 2 died within 6 s 2
+('Blessing of Sacrifice', 'refused target_dead') 1 died within 6 s 1
+('Lay on Hands', 'cancelled need_gone') 3 died within 6 s 0
+('Lay on Hands', 'fired') 57 died within 6 s 0
+('Lay on Hands', 'refused busy') 4 died within 6 s 2
+('Lay on Hands', 'refused unknown') 1 died within 6 s 0
+ul 1 892.6 Blessing of Sacrifice Mogrunua refused busy stood 1523 ms dead +4.8 need deadly
+ul 1 895.5 Blessing of Sacrifice Mogrunua refused busy stood 1515 ms dead +2.0 need deadly
+ul 2 930.3 Blessing of Protection Mogrunub refused busy stood 1516 ms dead +2.6 need deadly
+vi 6 945.6 Lay on Hands Mireldavf refused busy stood 1529 ms dead +4.9 need deadly
+vb 2 363.6 Blessing of Sacrifice Zuthourvdb cancelled need_gone stood 1015 ms dead +1.8 need asked
+vb 2 364.9 Blessing of Sacrifice Zuthourvdb refused target_dead stood 525 ms dead +0.5 need deadly
+vb 14 455.9 Lay on Hands Mireldayf refused busy stood 1536 ms dead +2.0 need deadly

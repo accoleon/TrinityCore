@@ -19,13 +19,14 @@
 #define TRINITYCORE_BOT_DEFENSIVE_VALUE_H
 
 #include "Define.h"
-#include <array>
+#include <cstddef>
+#include <map>
 #include <optional>
 #include <vector>
 
 /// What a member's own defensive is worth: the damage it takes off everything that lands while it stands, not off one hit. Logged players
-/// press one as a stretch begins that is among the heaviest of their fight and that would leave them low, seldom beside another of their
-/// own, and leave the rest of the time uncovered. Amounts are percent of the member's maximum health, times ms from now.
+/// press one as a stretch begins that is about as heavy as the heaviest the time of its recovery holds and that would leave them low, seldom
+/// beside another of their own, and leave the rest of the time uncovered. Amounts are percent of the member's maximum health, times ms from now.
 namespace BotDefensiveValue
 {
     constexpr uint32 ALL_SCHOOLS = 127;
@@ -40,6 +41,7 @@ namespace BotDefensiveValue
         bool Melee = false;             // a swing: it can be dodged and parried
         bool Area = false;              // area avoidance lowers it
         uint32 EndMs = UINT32_MAX;      // a stream: its creature is dead by then
+        bool Burns = false;             // of a creature that burns the party while it lives
     };
 
     struct Outlook
@@ -69,6 +71,13 @@ namespace BotDefensiveValue
         bool Answers(Incoming const& hit) const { return TakesOff(hit) > 0.0f || (AbsorbPct > 0.0f && (hit.Schools & AbsorbSchools)); }
     };
 
+    /// Whether a member that needs \a leaveMs to walk out of a strike (0: it is held there, or the strike has no edge) still has that time at
+    /// \a ageMs, for a strike that lands at \a landMs of a cast begun at \a dueMs.
+    constexpr bool Leaves(uint32 landMs, uint32 dueMs, uint32 ageMs, uint32 leaveMs)
+    {
+        return leaveMs && landMs >= (dueMs > ageMs ? dueMs : ageMs) + leaveMs;
+    }
+
     /// A defensive is weighed over this much of its effect at most: what comes later is not known.
     constexpr uint32 WEIGHED_MS = 8000;
     uint32 WeighedMs(Effect const& effect);
@@ -78,32 +87,48 @@ namespace BotDefensiveValue
     /// What \a effect takes off when it goes up at \a fromMs.
     float WorthPct(Outlook const& outlook, Effect const& effect, uint32 fromMs = 0);
 
-    /// How much damage the member's stretches of `WEIGHED_MS` held so far in this fight's instance.
+    /// How much damage the stretches of `WEIGHED_MS` held so far in this fight's instance, over the time they came in.
     class Track
     {
     public:
-        void Add(float lossPct);
+        void Add(float lossPct, uint32 nowMs);
         uint32 Count() const { return _count; }
-        /// The loss that the heaviest \a share of the stretches held at least.
-        float Heaviest(float share) const;
+        /// The heaviest stretch that a time as long as \a recoveryMs usually holds: its mean over all such times that began with damage and have
+        /// run for half their length at least. None before the first of them.
+        std::optional<float> UsualBest(uint32 recoveryMs) const;
 
     private:
-        static constexpr uint32 BIN_PCT = 5;
-        std::array<uint32, 80> _bins = { };
+        static constexpr uint32 BLOCK_MS = 5000;
+        static constexpr std::size_t MOST_BLOCKS = 720;
+        std::vector<float> _blocks;                 // the heaviest stretch begun in each `BLOCK_MS`, 0 with no damage
+        uint32 _startMs = 0;
         uint32 _count = 0;
+        mutable std::map<uint32, std::optional<float>> _usual;  // bot-state: owner Track - by recovery, dropped with every new block
     };
     constexpr uint32 SAMPLE_MS = 500;           // a member in a fight is sampled this often
-    constexpr uint32 LEAST_SAMPLES = 40;        // fewer say nothing of the fight yet
 
-    /// The loss, over the effect's own weighed time, from which the defensive is worth its recovery: no better stretch is likely before it is
-    /// ready again. An effect that covers a small part of the time waits for the heaviest stretches, one that is back soon takes more of them.
-    constexpr float COVER_SHARE = 3.0f, COVER_SHARE_TANK = 4.0f;    // times duration / recovery: not every such stretch finds it ready
-    constexpr float COVER_MAX = 0.8f, COVER_MAX_TANK = 0.9f;
-    constexpr float LEAST_LOSS_PCT = 45.0f, LEAST_LOSS_TANK_PCT = 40.0f;
-    constexpr float FIRST_LOSS_PCT = 60.0f;
-    constexpr uint32 FULL_RECOVERY_MS = 90000;  // one that is back sooner asks for less in proportion
-    float BarPct(Effect const& effect, Track const& track, bool tank);
+    /// What is known of the time a defensive pressed now recovers in.
+    struct Ahead
+    {
+        std::optional<uint32> FightMs;          // until this fight ends, where that is known
+        std::optional<uint32> NextMs;           // until the route's next pull is met, the fight's rest and the walk there
+        float RestPct = 0.0f;                   // the loss of the stretch that follows this one in the same fight
+        bool Tank = false;
+    };
 
+    /// A press is worth all that the defensive takes off while it stands. Pressed now it is not ready for what comes before it is back, so the
+    /// loss it goes up for must be as heavy as the best it would else find by then, less what is not certain of that: the heaviest stretch
+    /// such a time usually holds; in a fight that ends within the stretch after this one, and where it is back
+    /// before the next pull, no more than that stretch holds.
+    constexpr float WORTH_SHARE = 0.7f;
+    /// A defensive of a member that is no tank and that is back after `LONG_RECOVERY_MS` or later is kept for nearly the best, and for a stretch whose first
+    /// `BLOW_MS` leave the member at `LEAVES_PCT` or less: the healing answers one that begins more slowly.
+    constexpr float LONG_WORTH_SHARE = 0.9f, LEAVES_PCT = 60.0f;
+    constexpr uint32 LONG_RECOVERY_MS = 30000;
+    constexpr float LEAST_LOSS_PCT = 45.0f;
+    constexpr float FIRST_LOSS_PCT = 60.0f;     // nothing is known of the fight yet
+    constexpr uint32 FULL_RECOVERY_MS = 90000;  // one that is back sooner asks for less than `LEAST_LOSS_PCT` in proportion
+    float BarPct(Effect const& effect, Track const& track, Ahead const& ahead = { });
     struct Facts
     {
         float HealthPct = 100.0f;
@@ -131,9 +156,9 @@ namespace BotDefensiveValue
 
     /// The loss over this long is measured on the member itself: a prediction that falls short of it does not count.
     constexpr uint32 LOST_MS = 3000;
-    /// The member falls to `FALLS_LOW_PCT` within the blow's time, by what is known or at the rate it loses health now, or stands at half its
-    /// health already.
-    constexpr float FALLS_LOW_PCT = 35.0f, HALF_PCT = 50.0f;
+    /// The member is left `DIES_PCT` or less within the blow's time, by what is known or at the rate it loses health now, or stands at half its
+    /// health already. One that is only left low is weighed like any other: the healing answers most of those.
+    constexpr float DIES_PCT = 10.0f, HALF_PCT = 50.0f;
     bool InDanger(Facts const& facts, Outlook const& outlook);
     /// ... or a blow of `HEAVY_PCT` and more anywhere up to the horizon takes it there: nothing is kept back from it, though it is early to press.
     constexpr float HEAVY_PCT = 20.0f;
@@ -153,11 +178,12 @@ namespace BotDefensiveValue
     };
     /// A member in danger presses for a stretch of this much at least.
     constexpr float DANGER_LOSS_PCT = 25.0f;
-    enum class Verdict : uint8 { Press, NoneReady, Covered, Healed, FullHealth, UnderBar, Waits };
+    enum class Verdict : uint8 { Press, NoneReady, Covered, Healed, FullHealth, UnderBar, Waits, Slow };
     char const* NameOf(Verdict verdict);
     /// Of the ready \a options the one to press now: it meets its bar and takes the most off. A member in danger gets the one that takes the
     /// most off whatever its bar, one that is projected to die also over another that stands. None while waiting is better; \a verdict says why.
-    std::optional<Choice> Choose(Facts const& facts, Outlook const& outlook, std::vector<Effect> const& options, Track const& track, Verdict* verdict = nullptr);
+    std::optional<Choice> Choose(Facts const& facts, Outlook const& outlook, std::vector<Effect> const& options, Track const& track, Verdict* verdict = nullptr,
+        Ahead const& ahead = { });
 
     /// Whether a member stands in \a stance, which costs it damage of its own for as long as it stands and can be changed again after \a changeMs: for the
     /// heavy blow of `BLOW_PCT` that asks for a defensive, and in danger (\a endangered) for all that makes one worth a press. It goes on before that
@@ -185,6 +211,10 @@ namespace BotDefensiveValue
     /// The last answer of a member that dies: of the ready \a options the one that takes the most off what is expected (its place in the list),
     /// whatever its bar and whatever plan keeps it. None beside one of its own pressed within `LAST_AFTER_MS`, which has yet to show, and none
     /// that takes off less than `LEAST_WORTH_PCT`.
+    /// Above \a lowPct of health only what stops every hit answers so, with the death no more than `STOPS_LEAD_MS` off (\a deadInMs): an ordered
+    /// reduction that keeps the member alive has gone up by then.
+    constexpr uint32 STOPS_LEAD_MS = 1200;
+    constexpr bool AnswersAt(float healthPct, float lowPct, bool stopsAll, uint32 deadInMs) { return healthPct <= lowPct || (stopsAll && deadInMs <= STOPS_LEAD_MS); }
     constexpr uint32 LAST_AFTER_MS = 1000;
     std::optional<std::size_t> LastAnswer(std::vector<float> const& worths, std::optional<uint32> lastPressMs);
 

@@ -281,6 +281,7 @@ TEST_CASE("Blessing of Sacrifice ends where a redirected hit would take the pala
     CHECK(CasterFalls(60.0f, 35.0f, 30.0f, 20.0f, FloorPct));           // 30 % left of the hit, then the paladin's own damage kills
     CHECK_FALSE(CasterFalls(100.0f, 90.0f, 30.0f, 20.0f, FloorPct));
     CHECK_FALSE(CasterFalls(40.0f, 35.0f, 30.0f, 20.0f, FloorPct));     // the blessing ends without the damage
+    CHECK(CasterFalls(37.0f, 22.0f, 30.0f, 20.0f, FloorPct));           // what it hands until it ends and the paladin's own damage kill together
     CHECK(CasterFalls(100.0f, -17.0f, 25.0f, 20.0f, FloorPct));         // marked itself: it keeps its health for its own hit
     CHECK_FALSE(CasterFalls(100.0f, -17.0f, 0.0f, 20.0f, FloorPct));    // one that hands it nothing costs it nothing
 }
@@ -701,4 +702,22 @@ TEST_CASE("BotExternalPlan::PressFells holds a redirect whose caster falls by it
     CHECK_FALSE(PressFells(100.0f, 60.0f, 24.0f, 20.0f, 10.0f));
     CHECK_FALSE(PressFells(30.0f, 30.0f, 24.0f, 20.0f, 10.0f));   // the redirect ends before that
     CHECK_FALSE(PressFells(52.0f, -28.0f, 0.0f, 20.0f, 10.0f));   // nothing is handed over
+}
+
+TEST_CASE("External orders: a member across the edge of an aura that bars targeting gets no order from there", "[botexternal]")
+{
+    External const lay = ReadyExternal(Protection, 300000, { { Hurt, 24.0f, true, false } });
+    Snapshot snapshot = With({ Falling(Hurt, 500, -8.0f) }, { lay });
+    CHECK(Fight().Tick(snapshot).size() == 1);
+    // The healer stays free for a member it reaches, and the wait is named.
+    for (Agent& agent : snapshot.Agents)
+    {
+        std::erase(agent.InReach, Hurt);
+        agent.Across = { Hurt };
+    }
+    Fight fight;
+    CHECK(fight.Tick(snapshot).empty());
+    REQUIRE(fight.Needs.size() == 1);
+    CHECK(fight.Needs.front().Why == Wait::Edge);
+    CHECK_FALSE(fight.Needs.front().NoCandidate);
 }

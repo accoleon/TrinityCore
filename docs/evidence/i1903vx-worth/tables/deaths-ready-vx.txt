@@ -1,0 +1,9 @@
+vx-5       22980036    1407 shaman elemental     by 1247366/244889 ready Earth Elemental 0.0 s under 40 | Astral Shift 62 s before at 98% took 69
+vx-3       22980036      95 paladin holy         by 1297701/241813 ready Divine Protection 1.0 s under 40 | Divine Shield 52 s before at 96% took 0
+vx-9       22980036     670 deathknight blood    by 1/241872 ready Dancing Rune Weapon,Anti-Magic Shell 0.1 s under 40 | Vampiric Blood 24 s before at 89% took 71; Icebound Fortitude 31 s before at 98% took 73
+vx-1       22980036     609 deathknight blood    by 1/241808 ready nothing | Vampiric Blood 20 s before at 89% took 119; Icebound Fortitude 32 s before at 100% took 32; Dancing Rune Weapon 32 s before at 100% took 70; Anti-Magic Shell 21 s before at 80% took 0
+vx-7       22980036     126 shaman elemental     by 1238439/241816 ready Earth Elemental 1.2 s under 40 | Astral Shift 17 s before at 30% took 42
+vx-11      22980036    1515 warrior arms         by 1297793/246404 ready Spell Reflection 0.0 s under 40 | Die by the Sword 23 s before at 50% took 0
+## vx.sqlite to 1000000000: 23864 s, deaths 6 (0.25 per 1000 s), nothing ready 1 (0.04), an own one free over 1.5 s under 40 percent 0
+   by specialization {'shaman elemental': 2, 'deathknight blood': 2, 'paladin holy': 1, 'warrior arms': 1}
+   gone at a death {'shaman elemental Astral Shift': 2, 'deathknight blood Vampiric Blood': 2, 'deathknight blood Icebound Fortitude': 2, 'paladin holy Divine Shield': 1, 'deathknight blood Dancing Rune Weapon': 1, 'deathknight blood Anti-Magic Shell': 1, 'warrior arms Die by the Sword': 1}

@@ -1,0 +1,27 @@
+wave-slot: three waves play, waiting since 09:40:04
+wave-slot: place 2 of 3 taken at 09:42:44, host load 54.81
+09:42:44 restarting the server with Bot.Dungeon.GatherLearn = 0, Bot.Perf.Enable = 1, Bot.AutoLogin.Min = 0, Bot.AutoLogin.Max = 1
+09:43:18 rev ok: i1903vi runs e2fddeec63a1 (its tree HEAD)
+09:43:19 waiting: host load 40.6 (limit 40), longest world tick unknown (limit 200)
+09:43:30 host load 39.2, longest world tick not measured yet
+09:43:30 staging 14 parties (up to 1050 s)
+09:45:14 the bots are as staged
+09:52:40 WARNING server stall: 1.0 s at second 466 of vc's key, 1 of 14 parties
+10:04:45 vc +21: out of reach of its limit at 1190 s, given up, forces 476/729, bosses 1
+10:07:03 vf +21: out of reach of its limit at 1327 s, given up, forces 561/729, bosses 1
+10:11:50 va +21: finished in 1619 s, forces 800/729, bosses 3
+10:12:03 ve +21: finished in 1625 s, forces 775/729, bosses 3
+10:12:52 vh +21: finished in 1672 s, forces 750/729, bosses 3
+10:13:02 vb +21: finished in 1706 s, forces 775/729, bosses 3
+10:13:14 vg +21: finished in 1717 s, forces 775/729, bosses 3
+10:13:25 vi +21: finished in 1720 s, forces 749/729, bosses 3
+10:13:58 vl +21: finished in 1747 s, forces 750/729, bosses 3
+10:13:58 vn +21: finished in 1738 s, forces 759/729, bosses 3
+10:15:01 vj +21: finished in 1803 s, forces 775/729, bosses 3
+10:15:11 vk +21: finished in 1811 s, forces 775/729, bosses 3
+10:15:11 vm +21: finished in 1829 s, forces 790/729, bosses 3
+10:16:16 vd +21: finished in 1974 s, forces 794/729, bosses 3
+10:16:22 saving the archive and the logs
+WARNING: the server stalled during this set: 1 stalls (each party's counted), up to 1.0 s, in 1 of 14 keys. Deaths and times of those keys are not the play's alone; `report` counts the set with and without them.
+10:17:03 saved to /home/accoleon/wowmidnight-runtime/evidence/i1903vi-worth/wave
+next: tools/mplus-run/mplus-run report /home/accoleon/wowmidnight-runtime/evidence/i1903vi-worth/wave/bots-events.sqlite.zst --dungeon den-of-nalorakk --out /home/accoleon/wowmidnight-runtime/evidence/i1903vi-worth/wave/report

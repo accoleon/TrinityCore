@@ -53,6 +53,7 @@ namespace BotExternalPlan
             case Wait::Kept:   return "kept_for_window";
             case Wait::Busy:   return "caster_busy";
             case Wait::Blow:   return "no_blow_near";
+            case Wait::Edge:   return "across_edge";
             default:           return "";
         }
     }
@@ -391,7 +392,8 @@ namespace BotExternalPlan
 
     bool CasterFalls(float healthPct, float lowestPct, float handedPct, float endPct, float floorPct)
     {
-        return handedPct > 0.0f && healthPct - handedPct >= endPct && lowestPct - handedPct < floorPct;
+        // The redirect ends at `endPct` of its caster's health: it hands no more than that leaves, and the caster's own damage comes on top.
+        return handedPct > 0.0f && lowestPct - std::min(handedPct, std::max(0.0f, healthPct - endPct)) < floorPct;
     }
 
     bool RedirectWaits(Member const& member, uint32 nowMs, Config const& config)
@@ -504,10 +506,12 @@ namespace BotExternalPlan
             bool casterFalls = false;
             bool noBlow = false;
             bool occupied = false;
+            bool across = false;
             for (Agent const& agent : snapshot.Agents)
             {
                 if (agent.Party != need->Party || !agent.Alive || !agent.CanAct)
                     continue;
+                across |= std::find(agent.Across.begin(), agent.Across.end(), need->Target) != agent.Across.end();
                 if (std::find(failed.begin(), failed.end(), agent.Bot) != failed.end()
                     || std::find(agent.InReach.begin(), agent.InReach.end(), need->Target) == agent.InReach.end())
                     continue;
@@ -567,8 +571,8 @@ namespace BotExternalPlan
             }
             if (picks.empty())
             {
-                need->NoCandidate = !casterFalls && !kept && !noBlow && (!occupied || falls);
-                need->Why = casterFalls ? Wait::Caster : noBlow ? Wait::Blow : kept ? Wait::Kept : occupied ? Wait::Busy : Wait::None;
+                need->NoCandidate = !casterFalls && !kept && !noBlow && !across && (!occupied || falls);
+                need->Why = casterFalls ? Wait::Caster : noBlow ? Wait::Blow : kept ? Wait::Kept : occupied ? Wait::Busy : across ? Wait::Edge : Wait::None;
                 continue;
             }
             std::sort(picks.begin(), picks.end(), [&](Pick const& a, Pick const& b)

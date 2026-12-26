@@ -1,0 +1,212 @@
+
+## deathknight blood: ours 435 min, logs 51 min
+  Anti-Magic Shell (absorb)  rate x1.07
+     ours   268  0.62/m hp  83 lands1.5   12 5s   51 8s   87 took   5.0 med   0.0 ofbest 0.00 mobs   5
+     logs    29  0.57/m hp  91 lands1.5   27 5s   97 8s  178 took  19.7 med  12.2 ofbest 0.00 mobs   5
+  Anti-Magic Zone (group)  rate x6.86
+     ours    59  0.14/m hp 100 lands1.5   45 5s  132 8s  218 took  14.9 med  15.2 ofbest 0.44 mobs   4
+     logs     1  0.02/m hp 100 lands1.5  109 5s  465 8s  482 took   0.0 med   0.0 ofbest 0.00 mobs  10
+  Dancing Rune Weapon (own)  rate x0.91
+     ours   242  0.56/m hp 100 lands1.5    7 5s   31 8s   62 took  31.7 med  22.7 ofbest 0.57 mobs   6
+     logs    31  0.61/m hp  96 lands1.5   14 5s   57 8s   97 took  34.7 med  24.0 ofbest 0.54 mobs   6
+  Icebound Fortitude (own)  rate x1.66
+     ours   171  0.39/m hp  94 lands1.5   10 5s   43 8s   66 took  28.4 med  27.2 ofbest 0.56 mobs   5
+     logs    12  0.24/m hp  86 lands1.5   29 5s   89 8s  147 took  64.6 med  53.6 ofbest 0.68 mobs  11
+  Silvermoon Health Potion (item)  rate x0.21
+     ours     9  0.02/m hp  39 lands1.5   27 5s  100 8s  184 took  25.9 med  26.3 ofbest 0.36 mobs  19
+     logs     5  0.10/m hp  56 lands1.5   12 5s   59 8s  122 took  24.0 med  26.4 ofbest 0.13 mobs   6
+  Vampiric Blood (own)  rate x0.63
+     ours   459  1.05/m hp  90 lands1.5   12 5s   49 8s   86 took  43.2 med  39.4 ofbest 0.75 mobs   6
+     logs    85  1.68/m hp 124 lands1.5   20 5s   69 8s  124 took  62.8 med  53.5 ofbest 0.70 mobs   5
+  = own and group: ours 2.75/m logs 3.12/m = 0.88
+
+## druid guardian: ours 268 min, logs 273 min
+  Barkskin (own)  rate x1.10
+     ours   333  1.24/m hp  87 lands1.5    7 5s   29 8s   53 took  37.9 med  34.4 ofbest 0.89 mobs   5
+     logs   309  1.13/m hp  88 lands1.5   14 5s   46 8s   78 took  51.5 med  48.6 ofbest 0.91 mobs   5
+  Frenzied Regeneration (heal)  rate x1.00
+     ours   783  2.92/m hp  98 lands1.5    8 5s   33 8s   60 took   9.9 med   2.5 ofbest 0.45 mobs   4
+     logs   801  2.93/m hp  95 lands1.5   17 5s   60 8s  104 took  18.8 med  12.6 ofbest 0.55 mobs   6
+  Silvermoon Health Potion (item)
+     logs    13  0.05/m hp  83 lands1.5   25 5s   67 8s   81 took  13.4 med  18.7 ofbest 0.35 mobs   7
+  Survival Instincts (own)  rate x1.53
+     ours   102  0.38/m hp  87 lands1.5    7 5s   24 8s   55 took  51.0 med  46.3 ofbest 0.70 mobs   7
+     logs    68  0.25/m hp  79 lands1.5   11 5s   32 8s   71 took  65.7 med  59.7 ofbest 0.79 mobs   8
+  = own and group: ours 1.62/m logs 1.38/m = 1.18
+
+## mage arcane: ours 283 min, logs 72 min
+  Alter Time (keep)  rate x2.83
+     ours   122  0.43/m hp 100 lands1.5   44 5s   79 8s   86 took   0.0 med   0.0 ofbest 0.00 mobs   5
+     logs    11  0.15/m hp 100 lands1.5   37 5s   94 8s  113 took   0.0 med   0.0 ofbest 0.00 mobs   1
+  Greater Invisibility (own)
+     logs     1  0.01/m hp  60 lands1.5   21 5s   21 8s   21 took  32.0 med  32.0 ofbest 1.00 mobs   2
+  Healthstone (item)  rate x1.53
+     ours     6  0.02/m hp  34 lands1.5   11 5s   21 8s   37 took  25.0 med  25.0 ofbest 0.17 mobs   8
+     logs     1  0.01/m hp  87 lands1.5   13 5s   41 8s   61 took  25.0 med  25.0 ofbest 0.14 mobs   5
+  Ice Block (immune)
+     ours    67  0.24/m hp  92 lands1.5    2 5s   11 8s   23 took   0.0 med   0.0 ofbest 0.00 mobs   8
+  Ice Cold (own)  rate x2.04
+     ours    64  0.23/m hp  92 lands1.5    2 5s   13 8s   28 took  50.8 med  48.8 ofbest 0.41 mobs   9
+     logs     8  0.11/m hp  91 lands1.5   17 5s   33 8s   58 took  84.2 med  95.9 ofbest 1.00 mobs  12
+  Mirror Image (own)  rate x2.02
+     ours   119  0.42/m hp  87 lands1.5   13 5s   48 8s   77 took  25.6 med  23.2 ofbest 0.66 mobs   6
+     logs    15  0.21/m hp 100 lands1.5    0 5s   29 8s   55 took  20.5 med  18.5 ofbest 0.43 mobs   6
+  Prismatic Barrier (absorb)  rate x1.02
+     ours   431  1.52/m hp  91 lands1.5    0 5s   35 8s   57 took  30.6 med  32.1 ofbest 0.00 mobs   5
+     logs   108  1.49/m hp  82 lands1.5    8 5s   25 8s   48 took  33.6 med  33.9 ofbest 0.00 mobs   4
+  = own and group: ours 2.84/m logs 1.98/m = 1.43
+
+## monk brewmaster: ours 94 min, logs 76 min
+  Celestial Infusion (absorb)  rate x0.66
+     ours   147  1.57/m hp  85 lands1.5   33 5s  131 8s  222 took  19.5 med  21.2 ofbest 0.00 mobs   7
+     logs   180  2.38/m hp  85 lands1.5   64 5s  231 8s  394 took  38.7 med  38.5 ofbest 0.00 mobs   6
+  Expel Harm (heal)  rate x1.26
+     ours    28  0.30/m hp  76 lands1.5   41 5s  141 8s  243 took   0.4 med   0.0 ofbest 0.50 mobs   7
+     logs    18  0.24/m hp  75 lands1.5    0 5s   42 8s  142 took   1.5 med   1.5 ofbest 0.00 mobs   4
+  Fortifying Brew (own)  rate x0.77
+     ours    21  0.22/m hp  54 lands1.5   43 5s  231 8s  367 took 312.0 med 313.4 ofbest 1.00 mobs  13
+     logs    22  0.29/m hp  94 lands1.5   82 5s  254 8s  372 took 293.1 med 327.9 ofbest 0.90 mobs   8
+  Healthstone (item)
+     ours     9  0.10/m hp  50 lands1.5   60 5s  198 8s  250 took  25.0 med  25.0 ofbest 0.27 mobs   8
+  Invoke Niuzao (own)  rate x0.87
+     ours    41  0.44/m hp  97 lands1.5   37 5s   87 8s  242 took   0.0 med   0.0 ofbest 0.72 mobs   8
+     logs    38  0.50/m hp  82 lands1.5   57 5s  255 8s  404 took   0.0 med   0.0 ofbest 0.88 mobs   7
+  Silvermoon Health Potion (item)  rate x0.81
+     ours     6  0.06/m hp  62 lands1.5   62 5s  234 8s  500 took  38.2 med  36.9 ofbest 0.38 mobs  14
+     logs     6  0.08/m hp  97 lands1.5   78 5s  309 8s  529 took  33.0 med  32.7 ofbest 0.26 mobs  14
+  = own and group: ours 2.23/m logs 3.17/m = 0.70
+
+## paladin holy: ours 607 min, logs 147 min
+  Aura Mastery (group)  rate x1.45
+     ours   185  0.30/m hp 100 lands1.5   58 5s  238 8s  349 took  36.0 med  37.2 ofbest 0.75 mobs   6
+     logs    31  0.21/m hp 100 lands1.5   65 5s  364 8s  479 took  49.4 med  50.5 ofbest 0.76 mobs   3
+  Blessing of Protection (ext)  rate x3.64
+     ours   120  0.20/m hp  96 lands1.5    0 5s   19 8s   32 took   0.0 med   0.0 ofbest 0.00 mobs   5
+     logs     8  0.05/m hp 100 lands1.5    0 5s    0 8s   33 took   0.0 med   0.0 ofbest 0.00 mobs  12
+  Blessing of Sacrifice (ext)  rate x1.89
+     ours   148  0.24/m hp 100 lands1.5    4 5s   22 8s   52 took  13.4 med   8.3 ofbest 0.00 mobs   6
+     logs    19  0.13/m hp 100 lands1.5   29 5s   80 8s  148 took  84.2 med  55.4 ofbest 0.00 mobs   7
+  Divine Protection (own)  rate x1.80
+     ours   586  0.96/m hp 100 lands1.5    0 5s   47 8s   59 took  14.7 med  15.6 ofbest 0.82 mobs   4
+     logs    79  0.54/m hp 100 lands1.5   18 5s   74 8s   91 took  23.0 med  22.8 ofbest 1.00 mobs   5
+  Divine Shield (immune)  rate x0.66
+     ours    54  0.09/m hp 100 lands1.5    0 5s    0 8s    2 took   0.0 med   0.0 ofbest 0.00 mobs   8
+     logs    20  0.14/m hp 100 lands1.5    0 5s    0 8s    0 took   0.8 med   0.0 ofbest 0.00 mobs   7
+  Healthstone (item)
+     ours     8  0.01/m hp  30 lands1.5   13 5s   43 8s   67 took  37.3 med  37.5 ofbest 0.15 mobs   7
+  Lay on Hands (ext)  rate x0.26
+     ours    17  0.03/m hp  73 lands1.5    0 5s   49 8s   74 took   4.5 med   0.0 ofbest 0.00 mobs   4
+     logs    16  0.11/m hp  96 lands1.5   12 5s   24 8s   55 took  48.3 med  56.2 ofbest 0.00 mobs   4
+  Silvermoon Health Potion (item)  rate x1.09
+     ours     9  0.01/m hp  40 lands1.5   13 5s   52 8s   73 took  61.6 med  59.9 ofbest 0.19 mobs   2
+     logs     2  0.01/m hp  82 lands1.5   13 5s   55 8s   71 took  49.7 med  49.7 ofbest 0.19 mobs   6
+  = own and group: ours 1.36/m logs 0.88/m = 1.54
+
+## priest holy: ours 99 min, logs 25 min
+  Apotheosis (groupheal)  rate x0.53
+     ours    21  0.21/m hp 100 lands1.5   45 5s  167 8s  211 took   0.0 med   0.0 ofbest 0.00 mobs   8
+     logs    10  0.40/m hp 100 lands1.5   72 5s  290 8s  440 took   0.0 med   0.0 ofbest 0.00 mobs   5
+  Desperate Prayer (heal)  rate x3.11
+     ours    62  0.63/m hp  88 lands1.5    0 5s   50 8s   66 took  30.1 med  30.6 ofbest 0.75 mobs   4
+     logs     5  0.20/m hp 125 lands1.5   16 5s   69 8s   73 took  44.9 med  42.3 ofbest 1.00 mobs   2
+  Divine Hymn (group)  rate x1.50
+     ours    30  0.30/m hp  93 lands1.5   52 5s  249 8s  356 took  96.7 med  91.4 ofbest 0.61 mobs   6
+     logs     5  0.20/m hp 100 lands1.5  158 5s  362 8s  461 took 112.0 med 127.2 ofbest 0.76 mobs   3
+  Fade (own)  rate x1.37
+     ours   158  1.60/m hp  89 lands1.5    0 5s   56 8s   68 took   8.9 med   9.2 ofbest 0.92 mobs   4
+     logs    29  1.17/m hp 100 lands1.5    0 5s   25 8s   51 took   6.6 med   6.9 ofbest 0.82 mobs   2
+  Guardian Spirit (ext)  rate x2.84
+     ours    34  0.34/m hp  92 lands1.5   12 5s   51 8s   67 took   0.0 med   0.0 ofbest 0.00 mobs   4
+     logs     3  0.12/m hp 100 lands1.5   33 5s   86 8s  118 took   0.0 med   0.0 ofbest 0.00 mobs   1
+  = own and group: ours 1.91/m logs 1.38/m = 1.39
+
+## rogue subtlety: ours 797 min, logs 372 min
+  Cloak of Shadows (immune)  rate x1.28
+     ours   222  0.28/m hp  96 lands1.5    0 5s    0 8s   15 took   0.0 med   0.0 ofbest 0.00 mobs   5
+     logs    81  0.22/m hp  91 lands1.5    0 5s    0 8s   24 took   0.0 med   0.0 ofbest 0.00 mobs   7
+  Crimson Vial (heal)  rate x1.62
+     ours   306  0.38/m hp  60 lands1.5    7 5s   33 8s   51 took  13.2 med  15.0 ofbest 0.51 mobs   5
+     logs    88  0.24/m hp  69 lands1.5   10 5s   31 8s   45 took  11.3 med  12.3 ofbest 0.34 mobs   2
+  Evasion (own)  rate x2.76
+     ours   313  0.39/m hp  89 lands1.5    0 5s   24 8s   42 took  12.3 med  11.0 ofbest 0.52 mobs   5
+     logs    53  0.14/m hp 100 lands1.5   17 5s   57 8s   80 took  23.0 med  23.1 ofbest 0.87 mobs   6
+  Feint (own)  rate x1.16
+     ours  1822  2.29/m hp 100 lands1.5    0 5s   35 8s   45 took  15.5 med  12.6 ofbest 1.00 mobs   4
+     logs   731  1.96/m hp 100 lands1.5   10 5s   54 8s   70 took  23.7 med  21.6 ofbest 1.00 mobs   4
+  Healthstone (item)
+     ours     6  0.01/m hp  28 lands1.5    0 5s   16 8s   43 took  25.0 med  25.0 ofbest 0.00 mobs   4
+  Silvermoon Health Potion (item)  rate x0.42
+     ours     9  0.01/m hp  23 lands1.5   15 5s   73 8s   82 took  48.7 med  47.5 ofbest 0.37 mobs   4
+     logs    10  0.03/m hp  95 lands1.5   17 5s   23 8s   42 took  36.9 med  44.0 ofbest 0.29 mobs   8
+  = own and group: ours 2.96/m logs 2.32/m = 1.27
+
+## shaman elemental: ours 435 min, logs 99 min
+  Astral Shift (own)  rate x1.45
+     ours   223  0.51/m hp 100 lands1.5    0 5s   34 8s   41 took  34.3 med  29.1 ofbest 0.72 mobs   4
+     logs    35  0.35/m hp  94 lands1.5   11 5s   51 8s   70 took  58.3 med  57.2 ofbest 0.81 mobs   6
+  Earth Elemental (own)  rate x0.42
+     ours    11  0.03/m hp 100 lands1.5    0 5s   26 8s   39 took   8.6 med   7.6 ofbest 1.00 mobs   1
+     logs     6  0.06/m hp  98 lands1.5   15 5s   33 8s   64 took  27.5 med  27.5 ofbest 0.68 mobs   2
+  Silvermoon Health Potion (item)  rate x0.63
+     ours    11  0.03/m hp  38 lands1.5   12 5s   57 8s   86 took  43.7 med  42.1 ofbest 0.17 mobs   2
+     logs     4  0.04/m hp  98 lands1.5   12 5s   39 8s   42 took  39.7 med  42.2 ofbest 0.15 mobs   3
+  = own and group: ours 0.54/m logs 0.41/m = 1.30
+
+## shaman enhancement: ours 79 min, logs 24 min
+  Astral Shift (own)  rate x1.27
+     ours    46  0.59/m hp  85 lands1.5    0 5s   36 8s   48 took  41.9 med  39.9 ofbest 0.74 mobs   5
+     logs    11  0.46/m hp  92 lands1.5    9 5s   25 8s   51 took  45.5 med  45.7 ofbest 0.87 mobs   2
+  Earth Elemental (own)  rate x0.85
+     ours    14  0.18/m hp  90 lands1.5   15 5s   46 8s   65 took  26.7 med  27.7 ofbest 0.84 mobs   3
+     logs     5  0.21/m hp 115 lands1.5   23 5s   66 8s   93 took  24.5 med  25.3 ofbest 0.83 mobs   1
+  = own and group: ours 0.76/m logs 0.67/m = 1.14
+
+## shaman restoration: ours 91 min, logs 276 min
+  Ascendance (groupheal)
+     ours    52  0.57/m hp 100 lands1.5   10 5s   76 8s  183 took   0.0 med   0.0 ofbest 0.00 mobs   4
+  Astral Shift (own)  rate x2.08
+     ours    46  0.51/m hp 100 lands1.5    2 5s   38 8s   51 took  43.3 med  38.9 ofbest 0.91 mobs   6
+     logs    67  0.24/m hp  86 lands1.5   13 5s   59 8s   78 took  67.7 med  65.9 ofbest 0.93 mobs   6
+  Healing Tide Totem (group)  rate x1.18
+     ours    30  0.33/m hp 100 lands1.5   53 5s  246 8s  365 took 119.8 med  93.3 ofbest 0.76 mobs   6
+     logs    77  0.28/m hp  76 lands1.5  104 5s  312 8s  475 took 101.8 med  94.5 ofbest 0.64 mobs   6
+  Silvermoon Health Potion (item)
+     logs     8  0.03/m hp  71 lands1.5   22 5s   68 8s   90 took  34.5 med  40.8 ofbest 0.40 mobs   6
+  Spirit Link Totem (group)  rate x1.41
+     ours    21  0.23/m hp 100 lands1.5   15 5s  154 8s  236 took  33.3 med  32.4 ofbest 0.51 mobs   7
+     logs    45  0.16/m hp  89 lands1.5  159 5s  415 8s  554 took  74.2 med  82.2 ofbest 0.85 mobs   8
+  = own and group: ours 1.07/m logs 0.69/m = 1.56
+
+## warlock demonology: ours 94 min, logs 49 min
+  Dark Pact (absorb)  rate x1.24
+     ours    88  0.94/m hp 100 lands1.5   10 5s   71 8s   81 took  34.3 med  40.8 ofbest 0.00 mobs   6
+     logs    37  0.76/m hp  79 lands1.5   28 5s   74 8s   92 took  35.2 med  40.2 ofbest 0.00 mobs   5
+  Demonic Healthstone (item)
+     logs    13  0.27/m hp  87 lands1.5    5 5s   25 8s   51 took  37.7 med  30.0 ofbest 0.10 mobs   4
+  Healthstone (item)
+     ours     9  0.10/m hp  33 lands1.5   20 5s   64 8s   81 took  30.0 med  30.0 ofbest 0.27 mobs  10
+  Silvermoon Health Potion (item)  rate x0.78
+     ours     3  0.03/m hp  41 lands1.5   17 5s   71 8s  121 took  46.2 med  46.3 ofbest 0.20 mobs  10
+     logs     2  0.04/m hp  97 lands1.5   22 5s   76 8s   76 took  26.2 med  26.2 ofbest 0.25 mobs  10
+  Unending Resolve (own)  rate x2.21
+     ours    38  0.41/m hp  89 lands1.5    8 5s   52 8s   72 took  24.5 med  23.4 ofbest 0.68 mobs   8
+     logs     9  0.18/m hp  99 lands1.5    6 5s   44 8s   59 took  19.7 med  15.2 ofbest 0.43 mobs   3
+  = own and group: ours 1.35/m logs 0.94/m = 1.43
+
+## warrior arms: ours 703 min, logs 374 min
+  Die by the Sword (own)  rate x1.46
+     ours   349  0.50/m hp 100 lands1.5    0 5s   40 8s   50 took  21.6 med  21.0 ofbest 0.78 mobs   5
+     logs   127  0.34/m hp  93 lands1.5   17 5s   74 8s   97 took  41.9 med  42.5 ofbest 1.00 mobs   6
+  Impending Victory (heal)  rate x1.45
+     ours   131  0.19/m hp  67 lands1.5   10 5s   36 8s   56 took   7.8 med   0.0 ofbest 0.24 mobs   4
+     logs    48  0.13/m hp  89 lands1.5   11 5s   42 8s   59 took  21.6 med  30.8 ofbest 0.21 mobs   3
+  Rallying Cry (group)  rate x1.87
+     ours   172  0.24/m hp 100 lands1.5   48 5s  211 8s  295 took  45.5 med  44.3 ofbest 0.66 mobs   5
+     logs    49  0.13/m hp 117 lands1.5   88 5s  267 8s  476 took  78.2 med  66.1 ofbest 0.79 mobs   4
+  Silvermoon Health Potion (item)  rate x0.44
+     ours    14  0.02/m hp  31 lands1.5   33 5s   83 8s   97 took  41.5 med  43.8 ofbest 0.57 mobs   7
+     logs    17  0.05/m hp  78 lands1.5   19 5s   66 8s   82 took  31.2 med  41.8 ofbest 0.23 mobs   6
+  Spell Reflection (own)  rate x1.47
+     ours   908  1.29/m hp 100 lands1.5   11 5s   36 8s   48 took   4.6 med   0.0 ofbest 0.40 mobs   4
+     logs   328  0.88/m hp 100 lands1.5    0 5s   47 8s   66 took   0.0 med   0.0 ofbest 0.00 mobs   4
+  = own and group: ours 2.03/m logs 1.35/m = 1.51

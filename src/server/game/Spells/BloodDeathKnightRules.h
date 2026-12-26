@@ -94,6 +94,13 @@ namespace BloodDeathKnightRules
     /// Enemies a rune weapon's Vampiric Strike hits beside its target: the most the logs show. The client data has the radius, not a limit.
     constexpr unsigned int VAMPIRIC_STRIKE_WEAPON_EXTRA_TARGETS = 8;
 
+    /// What Purgatory takes of a fatal hit of \a damage at \a health: the part beyond the health, so that one point is left. Shroud of Purgatory
+    /// asks for as much healing.
+    constexpr unsigned int PurgatoryTakes(unsigned int damage, unsigned long long health)
+    {
+        return damage < health ? 0 : damage - static_cast<unsigned int>(health ? health - 1 : 0);
+    }
+
     /// A critical hit's damage before its critical bonus; \a critFactor is critical over normal damage.
     inline double WithoutCrit(double criticalDamage, double critFactor)
     {

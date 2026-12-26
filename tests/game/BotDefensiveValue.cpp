@@ -37,12 +37,12 @@ namespace
         return out;
     }
 
-    /// A fight in which one stretch in five held \a heavy percent, the others \a light.
-    Track Fight(float light, float heavy)
+    /// A fight of 150 blocks of five seconds: every fifth holds \a heavy percent, every thirtieth \a heaviest, the others \a light.
+    Track Fight(float light, float heavy, float heaviest)
     {
         Track track;
-        for (uint32 i = 0; i < 100; ++i)
-            track.Add(i % 5 ? light : heavy);
+        for (uint32 i = 0; i < 150; ++i)
+            track.Add(i % 30 == 29 ? heaviest : i % 5 == 4 ? heavy : light, 1000 + i * 5000);
         return track;
     }
 }
@@ -71,25 +71,52 @@ TEST_CASE("Defensive value: what a defensive takes off all that lands while it s
     CHECK(WorthPct(Pack(10.0f), Effect{ .Share = 0.3f, .Schools = MAGIC_SCHOOLS, .DurationMs = 8000 }) == 0.0f);
 }
 
-TEST_CASE("Defensive value: one that is long in coming back waits for the heaviest stretches of the fight", "[botdefensivevalue]")
+TEST_CASE("Defensive value: a strike the member still has the time to walk out of is no loss", "[botdefensivevalue]")
 {
-    Track const track = Fight(50.0f, 120.0f);
-    CHECK(track.Heaviest(0.2f) == Catch::Approx(120.0f));
-    CHECK(track.Heaviest(0.5f) == Catch::Approx(50.0f));
-    CHECK(BarPct(Wall, track, false) > BarPct(Bark, track, false));
+    STATIC_REQUIRE(Leaves(4000, 0, 0, 1500));
+    STATIC_REQUIRE(Leaves(4000, 0, 2500, 1500));
+    STATIC_REQUIRE_FALSE(Leaves(4000, 0, 2600, 1500));
+    // Nobody walks before the cast begins.
+    STATIC_REQUIRE_FALSE(Leaves(6000, 5000, 0, 1500));
+    // Held in place, or no edge to walk to.
+    STATIC_REQUIRE_FALSE(Leaves(4000, 0, 0, 0));
+}
+
+TEST_CASE("Defensive value: a press must be worth the best use its recovery would else find", "[botdefensivevalue]")
+{
+    Track const track = Fight(50.0f, 90.0f, 160.0f);
+    CHECK(track.UsualBest(180000) == Catch::Approx(160.0f).margin(10.0f));
+    CHECK(*track.UsualBest(45000) < *track.UsualBest(180000));
+    CHECK(*track.UsualBest(45000) >= 90.0f);
+    CHECK_FALSE(Track().UsualBest(45000).has_value());
+    CHECK(BarPct(Wall, track) == Catch::Approx(LONG_WORTH_SHARE * *track.UsualBest(Wall.RecoveryMs)));
+    CHECK(BarPct(Wall, track) > BarPct(Bark, track));
     // Nothing is known of the fight yet.
-    CHECK(BarPct(Wall, Track(), false) == Catch::Approx(FIRST_LOSS_PCT));
+    CHECK(BarPct(Wall, Track()) == Catch::Approx(FIRST_LOSS_PCT));
     // A light fight leaves a floor, lower for one that is back soon.
-    Track const light = Fight(5.0f, 10.0f);
-    CHECK(BarPct(Wall, light, false) == Catch::Approx(LEAST_LOSS_PCT));
-    CHECK(BarPct(Bark, light, false) == Catch::Approx(LEAST_LOSS_PCT / 2.0f));
+    Track const light = Fight(5.0f, 10.0f, 10.0f);
+    CHECK(BarPct(Wall, light) == Catch::Approx(LEAST_LOSS_PCT));
+    CHECK(BarPct(Bark, light) == Catch::Approx(LEAST_LOSS_PCT / 2.0f));
+}
+
+TEST_CASE("Defensive value: what lies ahead within the recovery sets the bar", "[botdefensivevalue]")
+{
+    Track const track = Fight(50.0f, 90.0f, 160.0f);
+    // Back before the next pull: only what this fight still holds counts.
+    CHECK(BarPct(Bark, track, { .FightMs = 10000, .NextMs = 60000, .RestPct = 10.0f }) == Catch::Approx(LEAST_LOSS_PCT / 2.0f));
+    CHECK(BarPct(Bark, track, { .FightMs = 10000, .NextMs = 60000, .RestPct = 60.0f }) == Catch::Approx(LONG_WORTH_SHARE * 60.0f));
+    CHECK(BarPct(Bark, track, { .FightMs = 10000, .NextMs = 60000, .RestPct = 500.0f }) == Catch::Approx(BarPct(Bark, track)));
+    // A fight that goes on holds heavier ones than the stretch after this one, and one whose end is not known may.
+    CHECK(BarPct(Bark, track, { .FightMs = 90000, .NextMs = 110000, .RestPct = 10.0f }) == Catch::Approx(BarPct(Bark, track)));
+    CHECK(BarPct(Bark, track, { .NextMs = 60000, .RestPct = 10.0f }) == Catch::Approx(BarPct(Bark, track)));
+    CHECK(BarPct(Wall, track, { .FightMs = 10000, .NextMs = 60000, .RestPct = 10.0f }) == Catch::Approx(BarPct(Wall, track)));
 }
 
 TEST_CASE("Defensive value: pressed for a stretch that leaves the member low, not for what the healing answers", "[botdefensivevalue]")
 {
-    Track const track = Fight(50.0f, 120.0f);
+    Track const track = Fight(50.0f, 90.0f, 160.0f);
     Facts const hurt{ .HealthPct = 70.0f };
-    REQUIRE(Choose(hurt, Pack(10.0f), { Bark }, track).has_value());
+    REQUIRE(Choose(hurt, Pack(13.0f), { Bark }, track).has_value());
     // Too little lands.
     CHECK_FALSE(Choose(hurt, Pack(3.0f), { Bark }, track).has_value());
     // At full health the pack's swings call for none, a heavy blow within the next seconds does.
@@ -106,13 +133,13 @@ TEST_CASE("Defensive value: pressed for a stretch that leaves the member low, no
 
 TEST_CASE("Defensive value: the length and kind that fit, begun so that what follows is under it", "[botdefensivevalue]")
 {
-    Track const track = Fight(50.0f, 120.0f);
+    Track const track = Fight(50.0f, 90.0f, 160.0f);
     Facts const hurt{ .HealthPct = 70.0f };
     // An ordinary stretch gets the one that is back soon, the heaviest the long one.
-    std::optional<Choice> choice = Choose(hurt, Pack(10.0f), { Wall, Bark }, track);
+    std::optional<Choice> choice = Choose(hurt, Pack(13.0f), { Wall, Bark }, track);
     REQUIRE(choice.has_value());
     CHECK(choice->Index == 1);
-    choice = Choose(hurt, Pack(16.0f), { Wall, Bark }, track);
+    choice = Choose(hurt, Pack(19.0f), { Wall, Bark }, track);
     REQUIRE(choice.has_value());
     CHECK(choice->Index == 0);
     // Nothing lands for now and more of what comes is under it a little later.
@@ -134,18 +161,19 @@ TEST_CASE("Defensive value: a hit that kills takes the one that fits among those
 TEST_CASE("Defensive value: nothing is kept from a member in danger", "[botdefensivevalue]")
 {
     CHECK_FALSE(InDanger({ .HealthPct = 100.0f }, Pack(10.0f)));
-    CHECK(InDanger({ .HealthPct = 60.0f }, Pack(10.0f)));
-    CHECK_FALSE(InDanger({ .HealthPct = 60.0f }, Pack(5.0f)));
+    CHECK(InDanger({ .HealthPct = 60.0f }, Pack(20.0f)));
+    // Left low is not dead.
+    CHECK_FALSE(InDanger({ .HealthPct = 60.0f }, Pack(10.0f)));
     // Half its health is gone already, whatever is known to come.
     CHECK(InDanger({ .HealthPct = 50.0f }, Outlook()));
     CHECK_FALSE(InDanger({ .HealthPct = 60.0f }, Outlook()));
     // It loses health faster than predicted.
-    CHECK(InDanger({ .HealthPct = 64.0f, .LostPct = 32.0f }, Outlook()));
+    CHECK(InDanger({ .HealthPct = 64.0f, .LostPct = 56.0f }, Outlook()));
     CHECK_FALSE(InDanger({ .HealthPct = 90.0f, .LostPct = 32.0f }, Outlook()));
 
     // A heavy blow at the horizon's end lets go of what is kept; the pack's swings up to there do not.
     Outlook blow;
-    blow.Hits = { { 5500, 70.0f, 4, false, true } };
+    blow.Hits = { { 5500, 92.0f, 4, false, true } };
     CHECK(BlowAhead({ .HealthPct = 100.0f }, blow));
     CHECK_FALSE(InDanger({ .HealthPct = 100.0f }, blow));
     CHECK_FALSE(BlowAhead({ .HealthPct = 100.0f }, Pack(12.0f)));
@@ -155,7 +183,7 @@ TEST_CASE("Defensive value: nothing is kept from a member in danger", "[botdefen
 
 TEST_CASE("Defensive value: a member in danger presses without the bar, and the next when one ends", "[botdefensivevalue]")
 {
-    Track const track = Fight(50.0f, 200.0f);
+    Track const track = Fight(50.0f, 200.0f, 200.0f);
     Verdict why = Verdict::Press;
     Facts facts{ .HealthPct = 60.0f, .Tank = true };
     CHECK_FALSE(Choose(facts, Pack(6.0f), { Wall }, track, &why).has_value());
@@ -244,10 +272,10 @@ TEST_CASE("Defensive value: two hits of different casters close together count a
     Facts facts;
     facts.HealthPct = 95.0f;
     Outlook one;
-    one.Hits = { { 1000, 30.0f, 4, false, true } };
+    one.Hits = { { 1000, 40.0f, 4, false, true } };
     CHECK_FALSE(Choose(facts, one, { Wall }, { }).has_value());
     Outlook pair = one;
-    pair.Hits.push_back({ 1900, 35.0f, 8, false, false });
+    pair.Hits.push_back({ 1900, 50.0f, 8, false, false });
     CHECK(InDanger(facts, pair));
     CHECK(BlowAhead(facts, pair));
     CHECK(KeepsHealth(95.0f, { .Hits = { { 200, 30.0f, 4, false, true }, { 1100, 35.0f, 8, false, false } } }) == 200);
@@ -304,4 +332,44 @@ TEST_CASE("Defensive value: a stance is worn for the blow ahead and left with no
     CHECK_FALSE(WearsStance(blow(2500, 20.0f), Stance, false, false, CHANGE_MS));
     CHECK(WearsStance(blow(2500, 20.0f), Stance, false, true, CHANGE_MS));
     CHECK_FALSE(WearsStance(blow(2500, 5.0f), Stance, false, true, CHANGE_MS));
+}
+
+TEST_CASE("Defensive value: a long defensive waits for a stretch that begins heavily", "[botdefensivevalue]")
+{
+    Effect const Long{ .Share = 0.3f, .DurationMs = 8000, .RecoveryMs = 90000 };
+    Effect const Short{ .Share = 0.3f, .DurationMs = 6000, .RecoveryMs = 15000 };
+    Track const track;
+    Facts facts;
+    facts.HealthPct = 85.0f;
+    // Heavy over eight seconds, light over the first three.
+    Outlook slow;
+    slow.Hits = { { 1000, 10.0f }, { 4000, 40.0f }, { 5500, 40.0f } };
+    Verdict verdict = Verdict::Press;
+    CHECK_FALSE(Choose(facts, slow, { Long }, track, &verdict).has_value());
+    CHECK(verdict == Verdict::Slow);
+    CHECK(Choose(facts, slow, { Short }, track).has_value());
+    // The same in the first three seconds, for a tank, and for a member in danger.
+    Outlook sudden;
+    sudden.Hits = { { 1000, 30.0f }, { 4000, 30.0f }, { 5500, 30.0f } };
+    CHECK(Choose(facts, sudden, { Long }, track).has_value());
+    facts.Tank = true;
+    CHECK(Choose(facts, slow, { Long }, track).has_value());
+    facts.Tank = false;
+    facts.Endangered = true;
+    CHECK(Choose(facts, slow, { Long }, track).has_value());
+
+    // It is kept for nearly the best its recovery usually holds, a tank's and a short one's are not.
+    Track const fight = Fight(20.0f, 60.0f, 100.0f);
+    Ahead tank;
+    tank.Tank = true;
+    CHECK(BarPct(Long, fight) > BarPct(Long, fight, tank));
+    CHECK(BarPct(Short, fight) == Catch::Approx(BarPct(Short, fight, tank)));
+}
+
+TEST_CASE("Defensive value: above half health only what stops every hit is a last answer", "[botdefensivevalue]")
+{
+    CHECK(AnswersAt(40.0f, 50.0f, false, 2000));
+    CHECK_FALSE(AnswersAt(80.0f, 50.0f, false, 500));
+    CHECK(AnswersAt(80.0f, 50.0f, true, STOPS_LEAD_MS));
+    CHECK_FALSE(AnswersAt(80.0f, 50.0f, true, STOPS_LEAD_MS + 1));
 }

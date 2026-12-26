@@ -60,9 +60,17 @@ namespace BotDefensiveOrders
         std::map<ObjectGuid, uint32> Circles;   // bot-state: owner MemberState - by bearer or burning creature, the latest landing reported
     };
 
+    /// What the route of one party holds ahead.
+    struct PartyState
+    {
+        uint32 AheadMs = 0;                                     // when `Ahead` was read
+        BotDefensiveValue::Ahead Ahead;                         // `NextMs`, from `AheadMs` on
+    };
+
     struct State
     {
         std::map<ObjectGuid, MemberState> Members;      // bot-state: owner State
+        std::map<ObjectGuid, PartyState> Parties;       // bot-state: owner State - by group
     };
 
     /// Plans \a player of a party of five at \a nowMs: its choice becomes a hit of \a member with that defensive planned, and each of
@@ -89,6 +97,11 @@ namespace BotDefensiveOrders
 
     /// The health \a player lost over the last `BotDefensiveValue::LOST_MS`, percent, by the last plan of its party of five (0: no such plan).
     float LostPctOf(Player const* player);
+
+    /// What is known to land on \a bot within `BotDefensiveValue::BLOW_MS` beside the strikes of a creature that burns its party, % of its maximum
+    /// health.
+    float NearLossPct(Player const* bot);
+
 
     /// The cast of its health-returning defensive \a bot is ordered to make now: the spell (0: none) and the landing of the blow it answers (0: it
     /// takes the health back). `NoteKept`: it was cast.

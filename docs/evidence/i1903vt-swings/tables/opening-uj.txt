@@ -1,0 +1,78 @@
+  -1.5 Mirelda target.assist {"what": "drop", "target": "(gone)", "entry": 246591, "reason": "it is gone from the map"}
+  -1.5 Morviku controller.order {"kind": "tank", "target_guid": 107, "target_entry": 244100, "state": "issued", "role": "taunt", "boss": "Sentinel of Winter", "why": "held", "deadline_in_ms": 6000, "land_yd": -1}
+  -1.1 Mirelda pull.open_refused {"group": "Party-0-00000000000A", "instance_id": 10, "kind": "assist", "role": "melee", "refused": 4, "pull_n": 9, "target": "Sentinel of Winter", "entry": 244100, "spawn_id": 12190000, "target_guid": "Creat
+  -1.1 Mirelda target.assist {"what": "attack", "aided": "Morvikuj", "target": "Sentinel of Winter", "entry": 244100, "reason": "the controller's focus order 1536"}
+  -1.1 Mogrunu pull.open_refused {"group": "Party-0-00000000000A", "instance_id": 10, "kind": "assist", "role": "ranged", "refused": 2, "pull_n": 9, "target": "Sentinel of Winter", "entry": 244100, "spawn_id": 12190000, "target_guid": "Crea
+  -1.1 Mabreda pull.open_refused {"group": "Party-0-00000000000A", "instance_id": 10, "kind": "assist", "role": "healer", "refused": 2, "pull_n": 9, "target": "Sentinel of Winter", "entry": 244100, "spawn_id": 12190000, "target_guid": "Crea
+  -1.1 Menvaru pull.open_refused {"group": "Party-0-00000000000A", "instance_id": 10, "kind": "assist", "role": "melee", "refused": 5, "pull_n": 9, "target": "Sentinel of Winter", "entry": 244100, "spawn_id": 12190000, "target_guid": "Creat
+  -0.4 Morviku controller.order {"kind": "tank", "target_guid": 107, "target_entry": 244100, "state": "refused", "reason": "unknown", "role": "taunt", "boss": "Sentinel of Winter", "why": "held", "deadline_in_ms": 4935, "land_yd": -1}
+  -0.1 Morviku rotation.cast {"what": "moving_cast", "spell": 195292, "line": 242}
+  -0.1 Mirelda encounter.move_ability {"spell": 36554, "name": "Shadowstep", "kind": "target_charge", "why": "chase", "walk_yd": 15.59947395324707, "victim_out_of_reach": true, "result": "ok"}
+  -0.0 Mirelda BLOW on Sentinel of Winter spell 0 5278
+  -0.0 Mirelda BLOW on Sentinel of Winter spell 1305395 17410
+  -0.0 Mirelda BLOW on Sentinel of Winter spell 1310088 7196
+  -0.0 Mirelda BLOW on Sentinel of Winter spell 1310209 5397
+  -0.0    BOSS Sentinel of Winter 0 on Mirelda normal 712928 abs 0
+  -0.0 Mirelda BLOW on Sentinel of Winter spell 0 2707
+  +0.2 Menvaru BLOW on Sentinel of Winter spell 845 18865
+  +0.2       BOSS at 4586,-5214 hp 133980531 target Morvikuj | Mire 3yd 0% Mogr 20yd 86% Menv 15yd 78% Mabr 24yd 91% Morv 28yd 100%
+  +0.5 Menvaru BLOW on Sentinel of Winter spell 0 33979
+  +0.5 Menvaru BLOW on Sentinel of Winter spell 0 31228
+  +0.5 Menvaru BLOW on Sentinel of Winter spell 126664 2542
+  +0.6 Morviku BLOW on Sentinel of Winter spell 195292 2330
+  +0.6 Morviku BLOW on Sentinel of Winter spell 195292 2330
+  +0.6 Morviku BLOW on Sentinel of Winter spell 195292 3433
+  +0.9 Morviku rotation.cast_verified {"spell": 195292, "target_entry": 244100, "target": "Sentinel of Winter"}
+  +1.0 Menvaru BLOW on Sentinel of Winter spell 1306624 35601
+  +1.0 Morviku controller.order {"kind": "tank", "target_guid": 107, "target_entry": 244100, "state": "issued", "role": "taunt", "boss": "Sentinel of Winter", "from": "Menvaruj", "why": "held", "deadline_in_ms": 6000, "land_yd": -1}
+  +1.0 Morviku controller.order {"kind": "tank", "target_guid": 107, "target_entry": 244100, "state": "accepted", "role": "taunt", "boss": "Sentinel of Winter", "from": "Menvaruj", "why": "held", "deadline_in_ms": 5978, "land_yd": -1}
+  +1.0 Morviku controller.order {"kind": "tank", "target_guid": 107, "target_entry": 244100, "state": "fired", "role": "taunt", "boss": "Sentinel of Winter", "from": "Menvaruj", "why": "held", "deadline_in_ms": 5978, "land_yd": -1}
+  +1.0 Morviku encounter.tank_swap {"encounter": 3208, "boss": "Sentinel of Winter", "from": "Menvaruj", "why": "held", "taunt": 56222, "result": "taunted"}
+  +1.1 Mabreda BLOW on Sentinel of Winter spell 0 3076
+  +1.1 Mabreda BLOW on Sentinel of Winter spell 0 3135
+  +1.1 Morviku controller.order {"kind": "tank", "target_guid": 107, "target_entry": 244100, "state": "landed", "role": "taunt", "boss": "Sentinel of Winter", "from": "Menvaruj", "why": "held", "deadline_in_ms": 5899, "land_yd": -1}
+  +1.2       BOSS at 4581,-5221 hp 133862877 target Morvikuj | Mire 10yd 0% Mogr 12yd 96% Menv 5yd 100% Mabr 7yd 100% Morv 15yd 100%
+  +2.0 Menvaru BLOW on Sentinel of Winter spell 1306635 1004
+  +2.0 Mirelda target.assist {"what": "attack", "aided": "Morvikuj", "target": "Terra Rumbler", "entry": 241911, "reason": "it carries the party's Skull mark"}
+  +2.0 Mirelda target.assist {"what": "drop", "target": "Sentinel of Winter", "entry": 244100, "reason": "it switches to 'Terra Rumbler' (entry 241911)"}
+  +2.0 Mogrunu BLOW on Sentinel of Winter spell 117014 428283
+  +2.2       BOSS at 4576,-5227 hp 133433590 target Morvikuj | Mire 9yd 68% Mogr 4yd 98% Menv 9yd 100% Mabr 3yd 100% Morv 9yd 100%
+  +2.2 Morviku BLOW on Sentinel of Winter spell 0 11310
+  +2.3 Mirelda BLOW on Sentinel of Winter spell 459497 10716
+  +2.4 Morviku BLOW on Sentinel of Winter spell 0 822
+  +2.4 Mirelda BLOW on Sentinel of Winter spell 197835 2329
+  +2.5 Menvaru BLOW on Sentinel of Winter spell 1310209 10830
+  +2.5 Menvaru BLOW on Sentinel of Winter spell 388539 2738
+  +2.5    BOSS Sentinel of Winter 0 on Morviku parry 0 abs 0
+  +2.5 Morviku BLOW on Sentinel of Winter spell 434574 23815
+  +2.5 Mogrunu BLOW on Sentinel of Winter spell 120588 69939
+  +2.6 Morviku BLOW on Sentinel of Winter spell 0 2116
+  +2.7 Morviku BLOW on Sentinel of Winter spell 433895 11257
+  +2.7 Morviku BLOW on Sentinel of Winter spell 433895 23892
+  +2.7 Morviku BLOW on Sentinel of Winter spell 433895 23892
+  +2.7 Morviku BLOW on Sentinel of Winter spell 433895 35179
+  +2.7 Morviku BLOW on Sentinel of Winter spell 434144 6994
+  +3.0 Menvaru BLOW on Sentinel of Winter spell 1306635 1012
+  +3.1 Mogrunu BLOW on Sentinel of Winter spell 188443 45099
+  +3.1 Mabreda BLOW on Sentinel of Winter spell 0 1458
+  +3.1 Morviku BLOW on Sentinel of Winter spell 1305374 8248
+  +3.1 Morviku BLOW on Sentinel of Winter spell 1310088 10767
+  +3.1 Morviku BLOW on Sentinel of Winter spell 0 2584
+  +3.1 Morviku BLOW on Sentinel of Winter spell 55078 10792
+  +3.1 Morviku BLOW on Sentinel of Winter spell 55078 2339
+  +3.1 Morviku BLOW on Sentinel of Winter spell 55078 2339
+  +3.2       BOSS at 4575,-5228 hp 133113123 target Morvikuj | Mire 4yd 84% Mogr 3yd 100% Menv 5yd 96% Mabr 5yd 100% Morv 7yd 100%
+  +3.2 Mirelda BLOW on Sentinel of Winter spell 426592 34906
+  +3.2 Morviku BLOW on Sentinel of Winter spell 0 13763
+  +3.3 Menvaru BLOW on Sentinel of Winter spell 167105 34739
+  +3.4 Mirelda BLOW on Sentinel of Winter spell 1310209 5397
+  +3.5 Mogrunu BLOW on Sentinel of Winter spell 1310088 15045
+  +3.7 Morviku BLOW on Sentinel of Winter spell 0 2584
+  +3.8 Morviku BLOW on Sentinel of Winter spell 434144 7063
+  +3.8 Morviku BLOW on Sentinel of Winter spell 433895 15635
+  +3.8 Morviku BLOW on Sentinel of Winter spell 433895 5253
+  +3.8 Morviku BLOW on Sentinel of Winter spell 433895 5253
+  +3.8 Morviku BLOW on Sentinel of Winter spell 433895 5003
+  +3.9    BOSS Sentinel of Winter 0 on Morviku parry 0 abs 0
+  +3.9 Morviku BLOW on Sentinel of Winter spell 0 1054
+  +4.0 Menvaru BLOW on Sentinel of Winter spell 1306635 2105

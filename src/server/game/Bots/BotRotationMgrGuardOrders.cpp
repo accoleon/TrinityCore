@@ -438,6 +438,13 @@ namespace
         return slot->Empty() ? nullptr : slot.get();
     }
 
+    /// Whether \a info makes its bearer immune to every school.
+    bool StopsAll(SpellInfo const* info)
+    {
+        return std::ranges::any_of(info->GetEffects(), [](SpellEffectInfo const& effect)
+            { return effect.IsAura(SPELL_AURA_SCHOOL_IMMUNITY) && (effect.MiscValue & SPELL_SCHOOL_MASK_ALL) == SPELL_SCHOOL_MASK_ALL; });
+    }
+
     /// The ready immunity to all damage among \a bot's own answers that \a heal, cast on the bot, would bar: both are kept off by one aura.
     uint32 ImmunityBarredBy(Player const* bot, BotRotationDsl::Program const& program, SpellInfo const* heal)
     {
@@ -449,8 +456,7 @@ namespace
             SpellInfo const* const info = bot->HasSpell(spell) ? sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE) : nullptr;
             if (!info || (info->ExcludeCasterAuraSpell != bar && info->ExcludeTargetAuraSpell != bar) || !bot->GetSpellHistory()->IsReady(info))
                 continue;
-            if (std::any_of(info->GetEffects().begin(), info->GetEffects().end(), [](SpellEffectInfo const& effect)
-                { return effect.IsAura(SPELL_AURA_SCHOOL_IMMUNITY) && (effect.MiscValue & SPELL_SCHOOL_MASK_ALL) == SPELL_SCHOOL_MASK_ALL; }))
+            if (StopsAll(info))
                 return spell;
         }
         return 0;
@@ -676,7 +682,7 @@ void BotRotationMgr::PressExternalOrder(Player* bot)
 
 void BotRotationMgr::RunLastAnswer(Player* bot)
 {
-    if (!bot->IsAlive() || !bot->IsInCombat() || bot->GetHealthPct() > BotBlowHeal::FULL_HEAL_PCT || !CanAct(bot))
+    if (!bot->IsAlive() || !bot->IsInCombat() || !CanAct(bot))
         return;
     Group const* const group = bot->GetGroup();
     if (!group || group->GetMembersCount() > PARTY_MEMBERS || !Dies(bot))
@@ -686,6 +692,9 @@ void BotRotationMgr::RunLastAnswer(Player* bot)
         return;
     uint32 const now = GameTime::GetGameTimeMS();
     bool const tank = sBotLfgMgr->IsPartyTank(bot);
+    BotTimeline::ListPtr list;
+    BotTimeline::View const view = TimelineViewOf(bot, nullptr, &list);
+    uint32 const deadInMs = list && view.Present && view.DeadlyStaying ? uint32(std::max<int64>(0, BotOrder::Diff(list->BuiltMs + view.StayingCrossMs, now))) : 0;
     std::vector<uint32> ready;
     std::vector<float> worths;
     std::optional<uint32> lastPressMs;
@@ -700,7 +709,8 @@ void BotRotationMgr::RunLastAnswer(Player* bot)
         }
         SpellInfo const* const info = own.ReadyInMs || own.Spell == EARTH_ELEMENTAL ? nullptr : sSpellMgr->GetSpellInfo(own.Spell, DIFFICULTY_NONE);
         // The attackers of an immune tank turn to the others.
-        if (!info || info->CalcCastTime() > 0 || BotAI::GlobalCooldownBars(bot, CastOf(bot, info)) || (tank && info->HasAura(SPELL_AURA_SCHOOL_IMMUNITY)))
+        if (!info || info->CalcCastTime() > 0 || BotAI::GlobalCooldownBars(bot, CastOf(bot, info)) || (tank && info->HasAura(SPELL_AURA_SCHOOL_IMMUNITY))
+            || !BotDefensiveValue::AnswersAt(bot->GetHealthPct(), BotBlowHeal::FULL_HEAL_PCT, StopsAll(info), deadInMs))
             continue;
         ready.push_back(own.Spell);
         worths.push_back(BotDefensiveOrders::LastWorthOf(bot, own.Spell));

@@ -361,11 +361,13 @@ namespace BotTargetPlan
         return others <= 1 && walkYd <= config.TankBurnWalkYd;
     }
     /// Whether a member that strikes a creature which burns the party goes on striking it instead of healing itself for \a healPct of its
-    /// health: every second that creature lives costs each member. It heals only when that alone has it outlive the next strike (\a strikePct
-    /// in \a strikeSec), which the creature lives to make (\a killSec).
-    constexpr bool StrikesOn(float healthPct, float healPct, float strikePct, float strikeSec, float killSec)
+    /// health: every second that creature lives costs each member. It heals only when that alone has it outlive what is about to land on it: the
+    /// next strike (\a strikePct in \a strikeSec) where the creature lives to make it (\a killSec), and \a otherPct of anything else, which
+    /// its death does not stop.
+    constexpr bool StrikesOn(float healthPct, float healPct, float strikePct, float strikeSec, float killSec, float otherPct)
     {
-        return healthPct > strikePct || healthPct + healPct <= strikePct || killSec <= strikeSec;
+        float const landsPct = otherPct + (killSec <= strikeSec ? 0.0f : strikePct);
+        return healthPct > landsPct || healthPct + healPct <= landsPct;
     }
     /// The cost of the plan \a on (`ShareBurners`), percent of a member's maximum health.
     double BurnCost(std::vector<Burner> const& burners, std::vector<BurnHand> const& hands, std::vector<int> const& on, Config const& config);

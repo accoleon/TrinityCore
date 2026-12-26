@@ -1,0 +1,31 @@
+('Astral Shift', 'fired') 619
+('Astral Shift', 'cancelled need_gone') 51
+('Astral Shift', 'refused cooldown') 3
+('Astral Shift', 'cancelled covered') 3
+('Astral Shift', 'refused dead') 1
+('Cloak of Shadows', 'fired') 70
+('Cloak of Shadows', 'cancelled need_gone') 2
+('Die by the Sword', 'fired') 474
+('Die by the Sword', 'refused cooldown') 48
+('Die by the Sword', 'cancelled need_gone') 48
+('Die by the Sword', 'refused dead') 1
+('Divine Protection', 'fired') 1166
+('Divine Protection', 'cancelled need_gone') 102
+('Divine Protection', 'refused cooldown') 19
+('Divine Protection', 'refused dead') 4
+('Divine Shield', 'fired') 30
+('Divine Shield', 'cancelled need_gone') 3
+('Divine Shield', 'expired deadline') 2
+('Divine Shield', 'refused cooldown') 2
+('Divine Shield', 'refused dead') 2
+('Evasion', 'fired') 426
+('Evasion', 'cancelled need_gone') 3
+('Feint', 'fired') 2740
+('Feint', 'cancelled need_gone') 168
+('Feint', 'refused cooldown') 55
+('Feint', 'refused dead') 15
+('Feint', 'cancelled covered') 11
+('Feint', 'expired deadline') 1
+('Thunderstorm', 'fired') 2
+vj. Mabredajd Divine Shield issued>refused refused dead dead +0.6 {'driver_spell': 1235129, 'land_in_ms': 1193, 'fire_in_ms': 0, 'projected_pct': -168.16571044921875}
+vi. Mabredavf Divine Shield issued>accepted>refused refused dead dead +1.1 {'driver_spell': 1240280, 'land_in_ms': 1066, 'fire_in_ms': 0, 'projected_pct': -41.414669036865234}

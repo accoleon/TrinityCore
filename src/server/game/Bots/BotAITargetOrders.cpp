@@ -17,6 +17,7 @@
 
 #include "BotAI.h"
 #include "BotBurstOrders.h"
+#include "BotDefensiveOrders.h"
 #include "BotFinishRules.h"
 #include "BotFloor.h"
 #include "BotGateOrders.h"
@@ -2248,7 +2249,8 @@ bool BotAI::StrikesBurnerOn(float healPct) const
                 othersHealth += double(member->GetMaxHealth());
     float const rate = FightDamageRate();
     float const killSec = rate > 0.0f ? float(double(ordered->GetHealth()) / double(rate)) : std::numeric_limits<float>::max();
-    return BotTargetPlan::StrikesOn(me->GetHealthPct(), healPct, othersHealth > 0.0 ? float(100.0 * strike / othersHealth) : 0.0f, strikeSec, killSec);
+    return BotTargetPlan::StrikesOn(me->GetHealthPct(), healPct, othersHealth > 0.0 ? float(100.0 * strike / othersHealth) : 0.0f, strikeSec, killSec,
+        BotDefensiveOrders::NearLossPct(me));
 }
 
 std::vector<Creature*> BotAI::BurnersOf(Player const* player, float rangeYd)

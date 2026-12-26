@@ -1,0 +1,487 @@
+5 683.7 Mireldaue 261 69% health after 43  healer yd 17 hp 70 tomb []
+     -6.9 Mabredaue order {'spell': 0, 'state': 'accepted', 'need': 1396529.375}
+     -6.9 Mabredaue order {'spell': 0, 'state': 'accepted', 'need': 1024429.5}
+     -6.7 Mireldaue order {'spell': 0, 'state': 'fired', 'target': 'Glacial Tomb'}
+     -6.3 Mabredaue order {'spell': 0, 'state': 'expired', 'need': 1024429.5}
+     -4.1 Mabredaue order {'spell': 0, 'state': 'expired', 'need': 473450.4375}
+     -4.0 Mabredaue order {'spell': 0, 'state': 'issued', 'need': 'hazard'}
+     -4.0 Mabredaue order {'spell': 0, 'state': 'accepted', 'need': 'hazard'}
+     -3.9 Mabredaue order {'spell': 0, 'state': 'issued', 'need': 0}
+     -3.7 Mabredaue order {'spell': 0, 'state': 'accepted', 'need': 1317823}
+     -3.4 Mabredaue order {'spell': 0, 'state': 'expired', 'need': 1225006.25}
+     -3.1 Mireldaue order {'spell': 1309919, 'state': 'issued'}
+     -3.1 Mireldaue order {'spell': 1309919, 'state': 'accepted'}
+     -2.9 Mireldaue order {'spell': 0, 'state': 'landed', 'target': 'Glacial Tomb'}
+     -2.9 Mireldaue order {'spell': 0, 'state': 'issued', 'target': 'Glacial Tomb'}
+     -2.9 Mireldaue order {'spell': 0, 'state': 'accepted', 'target': 'Glacial Tomb'}
+     -2.8 Mabredaue order {'spell': 0, 'state': 'fired', 'need': 'hazard'}
+     -2.7 Mireldaue defensive_worth {'spell': 5277, 'ahead_pct': 180.6625213623047, 'hp_pct': 80.1153793334961, 'deadly': False}
+     -2.5 Mabredaue order {'spell': 0, 'state': 'landed', 'need': 'hazard'}
+     -2.4 Mireldaue order {'spell': 0, 'state': 'fired', 'target': 'Glacial Tomb'}
+     -1.5 Mireldaue order {'spell': 1966, 'state': 'fired', 'projected_pct': -92.37308502197266}
+     -1.5 Mireldaue order {'spell': 1966, 'state': 'landed', 'projected_pct': -92.37308502197266}
+     -1.3 Mabredaue order {'spell': 4987, 'state': 'issued', 'target': 'Mabredaue'}
+     -1.2 Mabredaue order {'spell': 4987, 'state': 'accepted', 'target': 'Mabredaue'}
+     -1.2 Mabredaue order {'spell': 0, 'state': 'issued', 'need': 0}
+     -1.2 Mabredaue order {'spell': 0, 'state': 'accepted', 'need': 236322.453125}
+     -1.0 Mireldaue order {'spell': 1309919, 'state': 'fired'}
+     -1.0 Mireldaue order {'spell': 1309919, 'state': 'landed'}
+     -0.8 Mabredaue order {'spell': 4987, 'state': 'fired', 'target': 'Mabredaue'}
+     -0.8 Mabredaue order {'spell': 4987, 'state': 'landed', 'target': 'Mabredaue'}
+     -0.2 Mabredaue order {'spell': 0, 'state': 'expired', 'need': 236322.453125}
+     0.3 Mabredaue order {'spell': 0, 'state': 'expired', 'need': 800600.6875}
+     0.3 Mireldaue order {'spell': 0, 'state': 'landed', 'target': 'Glacial Tomb'}
+11 869.8 Mogrunuk 262 62% health after 56  healer yd 9 hp 63 tomb []
+     -6.8 Mabredauk order {'spell': 4987, 'state': 'fired', 'target': 'Mabredauk'}
+     -6.8 Mabredauk order {'spell': 4987, 'state': 'landed', 'target': 'Mabredauk'}
+     -6.6 Mabredauk order {'spell': 498, 'state': 'refused'}
+     -6.2 Mabredauk order {'spell': 0, 'state': 'expired', 'need': 208970.015625}
+     -5.9 Mogrunuk external_wait {'target': 'Mogrunuk', 'why': 'own_defensive', 'need': 'deadly', 'projected_pct': -45.34552764892578, 'cross_in_ms': 5902}
+     -5.8 Mogrunuk defensive_worth {'spell': 108271, 'ahead_pct': 169.3422393798828, 'hp_pct': 78.78791046142578, 'deadly': False}
+     -5.8 Mabredauk order {'spell': 0, 'state': 'issued', 'need': 0}
+     -5.8 Mabredauk order {'spell': 0, 'state': 'issued', 'need': 0}
+     -5.8 Mabredauk order {'spell': 0, 'state': 'issued', 'need': 0}
+     -5.8 Mabredauk order {'spell': 0, 'state': 'issued', 'need': 0}
+     -5.8 Mogrunuk order {'spell': 108271, 'state': 'issued', 'projected_pct': -45.34552764892578}
+     -5.8 Mogrunuk order {'spell': 108271, 'state': 'accepted', 'projected_pct': -45.34552764892578}
+     -5.8 Mogrunuk order {'spell': 108271, 'state': 'fired'}
+     -5.8 Mogrunuk order {'spell': 108271, 'state': 'fired', 'projected_pct': -45.34552764892578}
+     -5.8 Mogrunuk order {'spell': 108271, 'state': 'landed', 'projected_pct': -45.34552764892578}
+     -5.7 Mabredauk order {'spell': 0, 'state': 'accepted', 'need': 1199104}
+     -5.7 Mabredauk order {'spell': 0, 'state': 'accepted', 'need': 1549676.75}
+     -5.7 Mabredauk order {'spell': 0, 'state': 'accepted', 'need': 1628259}
+     -5.7 Mabredauk order {'spell': 0, 'state': 'accepted', 'need': 1611419.25}
+     -5.5 Mogrunuk external_wait {'target': 'Mogrunuk', 'why': 'heal', 'need': 'deadly', 'projected_pct': 2.75830078125, 'cross_in_ms': 5489}
+     -4.7 Mabredauk order {'spell': 31821, 'state': 'issued'}
+     -4.7 Mogrunuk external_wait {'target': 'Mogrunuk', 'why': 'group_cooldown', 'need': 'deadly', 'projected_pct': 0.04594884440302849, 'cross_in_ms': 4663}
+     -4.7 Mabredauk order {'spell': 31821, 'state': 'accepted'}
+     -4.5 Mabredauk order {'spell': 0, 'state': 'cancelled'}
+     -4.5 Mogrunuk order {'spell': 0, 'state': 'landed'}
+     -3.9 Mabredauk cast_verified {'spell': 1022, 'target': 'Menvaruk'}
+     -3.9 Mabredauk order {'spell': 31821, 'state': 'cancelled'}
+     -3.9 Mogrunuk external_wait {'target': 'Mogrunuk', 'why': 'heal', 'need': 'deadly', 'projected_pct': 5.687342166900635, 'cross_in_ms': 3855}
+     -3.7 Mabredauk order {'spell': 0, 'state': 'issued', 'need': 0}
+     -3.7 Mabredauk order {'spell': 0, 'state': 'issued', 'need': 0}
+     -3.7 Mabredauk order {'spell': 0, 'state': 'issued', 'need': 0}
+     -3.7 Mabredauk order {'spell': 0, 'state': 'issued', 'need': 0}
+     -3.6 Mabredauk order {'spell': 0, 'state': 'accepted', 'need': 954036.75}
+     -3.6 Mabredauk order {'spell': 0, 'state': 'accepted', 'need': 942341.6875}
+     -3.6 Mabredauk order {'spell': 0, 'state': 'accepted', 'need': 1468434}
+     -3.6 Mabredauk order {'spell': 0, 'state': 'accepted', 'need': 1381967.375}
+     -3.5 Mogrunuk external_wait {'target': 'Mogrunuk', 'why': 'caster_falls', 'need': 'deadly', 'projected_pct': -13.309130668640137, 'cross_in_ms': 3549}
+     -3.4 Mabredauk order {'spell': 0, 'state': 'issued'}
+     -3.4 Mogrunuk order {'spell': 0, 'state': 'issued'}
+     -3.3 Mabredauk order {'spell': 0, 'state': 'accepted'}
+     -3.3 Mogrunuk order {'spell': 0, 'state': 'accepted'}
+     -3.3 Mabredauk order {'spell': 0, 'state': 'expired', 'need': 954036.75}
+     -3.3 Mabredauk order {'spell': 0, 'state': 'expired', 'need': 942341.6875}
+     -3.3 Mabredauk order {'spell': 0, 'state': 'expired', 'need': 1252670.25}
+     -3.3 Mabredauk order {'spell': 0, 'state': 'expired', 'need': 1381967.375}
+     -1.9 Mabredauk order {'spell': 642, 'state': 'issued', 'projected_pct': -107.93026733398438}
+     -1.9 Mabredauk order {'spell': 642, 'state': 'accepted', 'projected_pct': -107.93026733398438}
+     -1.5 Mabredauk order {'spell': 0, 'state': 'expired', 'need': 998511.75}
+     -1.5 Mabredauk order {'spell': 0, 'state': 'expired', 'need': 1628259}
+     -1.4 Mabredauk order {'spell': 0, 'state': 'expired'}
+     -1.4 Mabredauk order {'spell': 0, 'state': 'issued'}
+     -1.4 Mogrunuk order {'spell': 0, 'state': 'expired'}
+     -1.4 Mogrunuk order {'spell': 0, 'state': 'issued'}
+     -1.4 Mogrunuk order {'spell': 0, 'state': 'accepted'}
+     -1.4 Mabredauk order {'spell': 0, 'state': 'accepted'}
+     -0.9 Mabredauk order {'spell': 31821, 'state': 'issued'}
+     -0.9 Mogrunuk external_wait {'target': 'Mogrunuk', 'why': 'group_cooldown', 'need': 'deadly', 'projected_pct': -3.9668030738830566, 'cross_in_ms': 1158}
+     -0.9 Mabredauk order {'spell': 31821, 'state': 'accepted'}
+     -0.8 Mabredauk order {'spell': 642, 'state': 'fired'}
+     -0.8 Mabredauk order {'spell': 642, 'state': 'fired', 'projected_pct': -107.93026733398438}
+     -0.8 Mabredauk order {'spell': 642, 'state': 'landed', 'projected_pct': -107.93026733398438}
+     -0.8 Mabredauk order {'spell': 0, 'state': 'issued', 'need': 'hazard'}
+     -0.8 Mabredauk order {'spell': 0, 'state': 'accepted', 'need': 'hazard'}
+     -0.7 Mabredauk order {'spell': 6940, 'state': 'issued', 'target': 'Mogrunuk', 'need': 'deadly', 'projected_pct': -3.9668030738830566, 'cross_in_ms': 944}
+     -0.7 Mabredauk order {'spell': 6940, 'state': 'accepted', 'target': 'Mogrunuk', 'need': 'deadly', 'projected_pct': -3.9668030738830566, 'cross_in_ms': 931}
+     -0.7 Mabredauk order {'spell': 6940, 'state': 'fired', 'target': 'Mogrunuk'}
+     -0.7 Mabredauk order {'spell': 6940, 'state': 'missed', 'target': 'Mogrunuk'}
+     -0.7 Mabredauk order {'spell': 6940, 'state': 'fired', 'target': 'Mogrunuk', 'need': 'deadly', 'projected_pct': -3.9668030738830566, 'cross_in_ms': 931}
+     -0.7 Mabredauk order {'spell': 6940, 'state': 'landed', 'target': 'Mogrunuk', 'need': 'deadly', 'projected_pct': -3.9668030738830566, 'cross_in_ms': 931}
+     -0.7 Mabredauk external_cast {'spell': 6940, 'target': 'Mogrunuk'}
+     -0.7 Mogrunuk order {'spell': 0, 'state': 'landed', 'target': 'Glacial Tomb'}
+     -0.7 Mogrunuk order {'spell': 0, 'state': 'issued', 'target': 'Glacial Tomb'}
+     -0.7 Mogrunuk order {'spell': 0, 'state': 'accepted', 'target': 'Glacial Tomb'}
+     -0.2 Mogrunuk order {'spell': 0, 'state': 'fired', 'target': 'Glacial Tomb'}
+     0.0 Mabredauk order {'spell': 0, 'state': 'landed', 'need': 'hazard'}
+     0.1 Mabredauk order {'spell': 31821, 'state': 'cancelled'}
+     0.1 Mabredauk order {'spell': 0, 'state': 'fired', 'need': 1163475.25}
+     0.1 Mabredauk order {'spell': 0, 'state': 'expired', 'need': 1532298}
+     0.2 Mabredauk order {'spell': 0, 'state': 'cancelled'}
+     0.2 Mabredauk order {'spell': 0, 'state': 'issued'}
+     0.2 Mogrunuk order {'spell': 0, 'state': 'cancelled'}
+     0.2 Mogrunuk order {'spell': 0, 'state': 'issued'}
+     0.2 Mogrunuk order {'spell': 0, 'state': 'accepted'}
+     0.2 Mabredauk order {'spell': 0, 'state': 'accepted'}
+     0.3 Mogrunuk order {'spell': 0, 'state': 'landed', 'target': 'Glacial Tomb'}
+     0.4 Mabredauk order {'spell': 31821, 'state': 'fired'}
+1 894.1 Mogrunua 262 56% health after 29 DIES +3.3 healer yd 22 hp 100 tomb []
+     -6.5 Mabredaua order {'spell': 31821, 'state': 'fired'}
+     -6.2 Mabredaua order {'spell': 498, 'state': 'refused'}
+     -6.2 Mabredaua cast_verified {'spell': 31821, 'target': 'Mabredaua'}
+     -5.8 Mabredaua order {'spell': 0, 'state': 'issued', 'need': 0}
+     -5.8 Mabredaua order {'spell': 0, 'state': 'issued', 'need': 0}
+     -5.8 Mabredaua order {'spell': 0, 'state': 'issued', 'need': 0}
+     -5.8 Mabredaua order {'spell': 0, 'state': 'issued', 'need': 0}
+     -5.8 Mogrunua order {'spell': 108271, 'state': 'issued', 'projected_pct': -63.18202590942383}
+     -5.8 Mogrunua order {'spell': 108271, 'state': 'accepted', 'projected_pct': -63.18202590942383}
+     -5.8 Mogrunua external_wait {'target': 'Mogrunua', 'why': 'caster_falls', 'need': 'deadly', 'projected_pct': -63.18202590942383, 'cross_in_ms': 5776}
+     -5.7 Mabredaua order {'spell': 0, 'state': 'accepted', 'need': 1148840.375}
+     -5.7 Mabredaua order {'spell': 0, 'state': 'accepted', 'need': 1211820.875}
+     -5.7 Mabredaua order {'spell': 0, 'state': 'accepted', 'need': 1086227.375}
+     -5.7 Mabredaua order {'spell': 0, 'state': 'accepted', 'need': 1259377.375}
+     -5.2 Mabredaua order {'spell': 0, 'state': 'expired', 'need': 1148840.375}
+     -4.3 Mogrunua order {'spell': 108271, 'state': 'fired'}
+     -4.3 Mogrunua order {'spell': 108271, 'state': 'fired', 'projected_pct': -63.18202590942383}
+     -4.3 Mogrunua order {'spell': 108271, 'state': 'landed', 'projected_pct': -63.18202590942383}
+     -4.1 Mogrunua order {'spell': 0, 'state': 'missed', 'target': 'Glacial Tomb'}
+     -4.1 Mogrunua order {'spell': 0, 'state': 'issued', 'target': 'Glacial Tomb'}
+     -4.1 Mogrunua order {'spell': 0, 'state': 'accepted', 'target': 'Glacial Tomb'}
+     -3.9 Mabredaua order {'spell': 0, 'state': 'issued', 'need': 0}
+     -3.9 Mabredaua order {'spell': 0, 'state': 'issued', 'need': 0}
+     -3.9 Mabredaua order {'spell': 0, 'state': 'issued', 'need': 0}
+     -3.9 Mabredaua order {'spell': 0, 'state': 'cancelled'}
+     -3.9 Mogrunua order {'spell': 191634, 'state': 'issued'}
+     -3.9 Mogrunua order {'spell': 114050, 'state': 'issued'}
+     -3.9 Mogrunua order {'spell': 443454, 'state': 'issued'}
+     -3.9 Mogrunua order {'spell': 0, 'state': 'landed'}
+     -3.9 Mabredaua order {'spell': 0, 'state': 'issued', 'need': 'hazard'}
+     -3.9 Mabredaua order {'spell': 0, 'state': 'accepted', 'need': 'hazard'}
+     -3.9 Mogrunua order {'spell': 191634, 'state': 'accepted'}
+     -3.9 Mogrunua order {'spell': 114050, 'state': 'accepted'}
+     -3.9 Mogrunua order {'spell': 443454, 'state': 'accepted'}
+     -3.9 Mogrunua order {'spell': 191634, 'state': 'fired'}
+     -3.9 Mogrunua external_wait {'target': 'Mogrunua', 'why': 'no_blow_near', 'need': 'deadly', 'projected_pct': -36.76597213745117, 'cross_in_ms': 3893}
+     -3.7 Mabredaua order {'spell': 0, 'state': 'accepted', 'need': 739599.4375}
+     -3.7 Mabredaua order {'spell': 0, 'state': 'accepted', 'need': 1086227.375}
+     -3.7 Mabredaua order {'spell': 0, 'state': 'accepted', 'need': 1259377.375}
+     -3.6 Mabredaua order {'spell': 0, 'state': 'issued'}
+     -3.6 Mogrunua order {'spell': 0, 'state': 'issued'}
+     -3.6 Mogrunua order {'spell': 0, 'state': 'accepted'}
+     -3.6 Mabredaua order {'spell': 0, 'state': 'accepted'}
+     -3.5 Mabredaua order {'spell': 0, 'state': 'expired', 'need': 739599.4375}
+     -3.5 Mabredaua order {'spell': 0, 'state': 'expired', 'need': 1086227.375}
+     -3.5 Mabredaua order {'spell': 0, 'state': 'expired', 'need': 1259377.375}
+     -3.1 Mabredaua order {'spell': 0, 'state': 'cancelled'}
+     -3.1 Mabredaua order {'spell': 0, 'state': 'issued'}
+     -3.0 Mabredaua order {'spell': 0, 'state': 'accepted'}
+     -2.7 Mogrunua order {'spell': 114050, 'state': 'fired'}
+     -2.7 Mogrunua order {'spell': 443454, 'state': 'fired'}
+     -2.6 Mogrunua order {'spell': 0, 'state': 'fired', 'target': 'Glacial Tomb'}
+     -2.4 Mogrunua external_wait {'target': 'Mogrunua', 'why': 'heal', 'need': 'deadly', 'projected_pct': -1.337090015411377, 'cross_in_ms': 2432}
+     -1.9 Mogrunua external_wait {'target': 'Mogrunua', 'why': 'no_blow_near', 'need': 'deadly', 'projected_pct': -1.337090015411377, 'cross_in_ms': 1917}
+     -1.6 Mabredaua order {'spell': 0, 'state': 'expired', 'need': 1003308.9375}
+     -1.6 Mabredaua order {'spell': 0, 'state': 'cancelled'}
+     -1.6 Mabredaua order {'spell': 0, 'state': 'issued'}
+     -1.6 Mabredaua order {'spell': 0, 'state': 'accepted'}
+     -1.5 Mabredaua order {'spell': 6940, 'state': 'issued', 'target': 'Mogrunua', 'need': 'deadly', 'projected_pct': -1.3323886394500732, 'cross_in_ms': 1497}
+     -1.5 Mabredaua order {'spell': 0, 'state': 'landed'}
+     -1.5 Mabredaua order {'spell': 0, 'state': 'issued'}
+     -1.5 Mogrunua order {'spell': 0, 'state': 'expired'}
+     -1.5 Mogrunua order {'spell': 0, 'state': 'issued'}
+     -1.5 Mabredaua order {'spell': 0, 'state': 'accepted'}
+     -1.5 Mabredaua order {'spell': 6940, 'state': 'accepted', 'target': 'Mogrunua', 'need': 'deadly', 'projected_pct': -1.3323886394500732, 'cross_in_ms': 1483}
+     -1.5 Mogrunua order {'spell': 0, 'state': 'accepted'}
+     -1.4 Mabredaua order {'spell': 0, 'state': 'cancelled'}
+     -1.4 Mabredaua order {'spell': 0, 'state': 'issued'}
+     -1.4 Mabredaua order {'spell': 0, 'state': 'accepted'}
+     -1.3 Mabredaua order {'spell': 0, 'state': 'fired', 'need': 'hazard'}
+     -1.0 Mabredaua order {'spell': 0, 'state': 'expired', 'need': 1218140.375}
+     -1.0 Mabredaua order {'spell': 0, 'state': 'landed', 'need': 'hazard'}
+     0.0 Mabredaua order {'spell': 6940, 'state': 'refused', 'target': 'Mogrunua', 'need': 'deadly', 'projected_pct': -1.3323886394500732, 'cross_in_ms': -28}
+     0.1 Mogrunua order {'spell': 1309919, 'state': 'issued'}
+     0.1 Mogrunua order {'spell': 0, 'state': 'cancelled'}
+     0.1 Mogrunua order {'spell': 0, 'state': 'issued'}
+     0.1 Mogrunua order {'spell': 0, 'state': 'accepted'}
+     0.1 Mogrunua order {'spell': 1309919, 'state': 'refused'}
+     0.2 Mabredaua order {'spell': 0, 'state': 'expired', 'need': 810433.5625}
+     0.4 Mogrunua order {'spell': 0, 'state': 'landed', 'target': 'Glacial Tomb'}
+     1.4 Mabredaua order {'spell': 6940, 'state': 'issued', 'target': 'Mogrunua', 'need': 'deadly', 'projected_pct': 5.688562393188477, 'cross_in_ms': 990}
+     1.4 Mabredaua order {'spell': 6940, 'state': 'accepted', 'target': 'Mogrunua', 'need': 'deadly', 'projected_pct': 5.688562393188477, 'cross_in_ms': 978}
+     2.0 Mabredaua order {'spell': 642, 'state': 'refused'}
+     2.4 Mabredaua order {'spell': 0, 'state': 'issued', 'need': 0}
+9 919.0 Mogrunui 262 102% health after 0 DIES +0.0 healer yd 12 hp 100 tomb []
+     -6.9 Mabredaui order {'spell': 0, 'state': 'issued', 'need': 0}
+     -6.8 Mabredaui order {'spell': 0, 'state': 'accepted', 'need': 940186.875}
+     -6.1 Mogrunui order {'spell': 0, 'state': 'fired', 'target': 'Glacial Tomb'}
+     -5.0 Mogrunui external_wait {'target': 'Mogrunui', 'why': 'heal', 'need': 'deadly', 'projected_pct': 6.90522575378418, 'cross_in_ms': 4001}
+     -4.9 Mogrunui external_wait {'target': 'Mogrunui', 'why': 'caster_falls', 'need': 'deadly', 'projected_pct': 6.90522575378418, 'cross_in_ms': 3891}
+     -3.7 Mabredaui order {'spell': 0, 'state': 'issued', 'need': 0}
+     -3.7 Mabredaui order {'spell': 0, 'state': 'issued', 'need': 0}
+     -3.7 Mabredaui order {'spell': 0, 'state': 'issued', 'need': 0}
+     -3.7 Mabredaui order {'spell': 0, 'state': 'accepted', 'need': 1110847}
+     -3.7 Mabredaui order {'spell': 0, 'state': 'accepted', 'need': 1114892.375}
+     -3.7 Mabredaui order {'spell': 0, 'state': 'accepted', 'need': 1158218.75}
+     -3.3 Mabredaui order {'spell': 0, 'state': 'expired', 'need': 941025}
+     -2.8 Mabredaui order {'spell': 0, 'state': 'issued', 'need': 'hazard'}
+     -2.8 Mabredaui order {'spell': 0, 'state': 'accepted', 'need': 'hazard'}
+     -2.6 Mogrunui order {'spell': 0, 'state': 'landed', 'target': 'Glacial Tomb'}
+     -2.6 Mogrunui order {'spell': 0, 'state': 'issued', 'target': 'Glacial Tomb'}
+     -2.6 Mogrunui order {'spell': 0, 'state': 'accepted', 'target': 'Glacial Tomb'}
+     -2.5 Mogrunui external_wait {'target': 'Mogrunui', 'why': 'no_blow_near', 'need': 'deadly', 'projected_pct': -17.663818359375, 'cross_in_ms': 2509}
+     -2.1 Mogrunui order {'spell': 0, 'state': 'fired', 'target': 'Glacial Tomb'}
+     -1.6 Mogrunui external_wait {'target': 'Mogrunui', 'why': 'caster_falls', 'need': 'deadly', 'projected_pct': -1.2615948915481567, 'cross_in_ms': 1572}
+     -1.4 Mabredaui order {'spell': 6940, 'state': 'issued', 'target': 'Mogrunui', 'need': 'deadly', 'projected_pct': -1.2615948915481567, 'cross_in_ms': 1371}
+     -1.4 Mabredaui order {'spell': 6940, 'state': 'accepted', 'target': 'Mogrunui', 'need': 'deadly', 'projected_pct': -1.2615948915481567, 'cross_in_ms': 1361}
+     -1.4 Mabredaui order {'spell': 6940, 'state': 'fired', 'target': 'Mogrunui'}
+     -1.4 Mabredaui order {'spell': 6940, 'state': 'missed', 'target': 'Mogrunui'}
+     -1.4 Mabredaui order {'spell': 6940, 'state': 'fired', 'target': 'Mogrunui', 'need': 'deadly', 'projected_pct': -1.2615948915481567, 'cross_in_ms': 1361}
+     -1.4 Mabredaui order {'spell': 6940, 'state': 'landed', 'target': 'Mogrunui', 'need': 'deadly', 'projected_pct': -1.2615948915481567, 'cross_in_ms': 1361}
+     -1.4 Mabredaui external_cast {'spell': 6940, 'target': 'Mogrunui'}
+     -1.4 Mabredaui external {'target': 'Mogrunui', 'spell': 6940, 'cross_in_ms': 1361, 'hp_pct': 100}
+     -1.1 Mabredaui order {'spell': 0, 'state': 'fired', 'need': 'hazard'}
+     -1.1 Mogrunui order {'spell': 0, 'state': 'landed', 'target': 'Glacial Tomb'}
+     -1.1 Mogrunui order {'spell': 0, 'state': 'issued', 'target': 'Avatar of Determination'}
+     -1.1 Mogrunui order {'spell': 0, 'state': 'accepted', 'target': 'Avatar of Determination'}
+     -0.8 Mabredaui order {'spell': 0, 'state': 'landed', 'need': 'hazard'}
+     -0.8 Mabredaui order {'spell': 0, 'state': 'expired', 'need': 1088160.75}
+     -0.6 Mogrunui order {'spell': 0, 'state': 'fired', 'target': 'Avatar of Determination'}
+     -0.4 Mabredaui order {'spell': 0, 'state': 'fired', 'need': 526992.5}
+     -0.2 Mogrunui order {'spell': 0, 'state': 'issued', 'need': 'hazard'}
+     -0.2 Mogrunui order {'spell': 0, 'state': 'accepted', 'need': 'hazard'}
+     0.2 Mogrunui order {'spell': 0, 'state': 'cancelled', 'need': 'hazard'}
+     0.2 Mabredaui order {'spell': 0, 'state': 'expired', 'need': 1229155.125}
+     0.2 Mogrunui order {'spell': 0, 'state': 'cancelled'}
+     0.4 Mogrunui order {'spell': 0, 'state': 'landed', 'target': 'Avatar of Determination'}
+     0.4 Mogrunui order {'spell': 0, 'state': 'issued'}
+     2.0 Mogrunui order {'spell': 0, 'state': 'issued'}
+     2.0 Mogrunui order {'spell': 0, 'state': 'accepted'}
+     2.4 Mogrunui order {'spell': 0, 'state': 'issued', 'target': 'Avatar of Determination'}
+     2.4 Mogrunui order {'spell': 0, 'state': 'landed'}
+     2.4 Mogrunui order {'spell': 0, 'state': 'accepted', 'target': 'Avatar of Determination'}
+2 932.9 Mogrunub 262 53% health after 0 DIES +0.0 healer yd 8 hp 100 tomb []
+     -6.8 Mogrunub order {'spell': 0, 'state': 'fired', 'target': 'Glacial Tomb'}
+     -6.0 Mabredaub order {'spell': 498, 'state': 'issued'}
+     -6.0 Mabredaub order {'spell': 642, 'state': 'issued'}
+     -6.0 Mogrunub order {'spell': 108271, 'state': 'issued'}
+     -6.0 Mogrunub order {'spell': 108271, 'state': 'accepted'}
+     -6.0 Mabredaub order {'spell': 498, 'state': 'accepted'}
+     -6.0 Mabredaub order {'spell': 642, 'state': 'accepted'}
+     -5.9 Mogrunub external_wait {'target': 'Mogrunub', 'why': 'own_defensive', 'need': 'deadly', 'projected_pct': -0.37914732098579407, 'cross_in_ms': 5894}
+     -5.8 Mabredaub order {'spell': 0, 'state': 'issued', 'need': 0}
+     -5.8 Mabredaub order {'spell': 0, 'state': 'issued', 'need': 0}
+     -5.8 Mogrunub order {'spell': 108271, 'state': 'issued', 'projected_pct': -0.37914732098579407}
+     -5.8 Mogrunub order {'spell': 108271, 'state': 'accepted', 'projected_pct': -0.37914732098579407}
+     -5.7 Mabredaub order {'spell': 0, 'state': 'accepted', 'need': 887168.25}
+     -5.7 Mabredaub order {'spell': 0, 'state': 'accepted', 'need': 1009704.8125}
+     -5.2 Mabredaub order {'spell': 498, 'state': 'refused'}
+     -5.0 Mabredaub order {'spell': 0, 'state': 'issued', 'need': 0}
+     -4.9 Mabredaub order {'spell': 0, 'state': 'accepted', 'need': 1162854.625}
+     -4.8 Mogrunub defensive_worth {'spell': 108271, 'ahead_pct': 122.80738830566406, 'hp_pct': 87.18663787841797, 'deadly': False}
+     -4.8 Mabredaub order {'spell': 0, 'state': 'issued', 'need': 0}
+     -4.8 Mabredaub order {'spell': 0, 'state': 'accepted', 'need': 1100699.75}
+     -4.4 Mogrunub order {'spell': 108271, 'state': 'fired'}
+     -4.4 Mogrunub order {'spell': 108271, 'state': 'fired', 'projected_pct': -0.37914732098579407}
+     -4.4 Mogrunub order {'spell': 108271, 'state': 'landed', 'projected_pct': -0.37914732098579407}
+     -4.2 Mabredaub order {'spell': 0, 'state': 'expired', 'need': 887168.25}
+     -3.9 Mabredaub order {'spell': 0, 'state': 'issued'}
+     -3.9 Mogrunub order {'spell': 0, 'state': 'issued'}
+     -3.9 Mogrunub order {'spell': 0, 'state': 'accepted'}
+     -3.9 Mabredaub order {'spell': 0, 'state': 'accepted'}
+     -3.8 Mabredaub order {'spell': 0, 'state': 'issued', 'need': 0}
+     -3.8 Mabredaub order {'spell': 0, 'state': 'expired', 'need': 877467.1875}
+     -3.8 Mabredaub order {'spell': 0, 'state': 'cancelled'}
+     -3.8 Mogrunub order {'spell': 0, 'state': 'landed'}
+     -3.8 Mabredaub order {'spell': 0, 'state': 'accepted', 'need': 914542.875}
+     -3.6 Mabredaub order {'spell': 0, 'state': 'issued', 'need': 0}
+     -3.4 Mabredaub order {'spell': 0, 'state': 'accepted', 'need': 1162854.5}
+     -3.4 Mabredaub order {'spell': 0, 'state': 'expired', 'need': 1162854.5}
+     -3.4 Mabredaub order {'spell': 0, 'state': 'expired', 'need': 1136728.75}
+     -2.6 Mabredaub order {'spell': 1022, 'state': 'issued', 'target': 'Mogrunub', 'need': 'deadly', 'projected_pct': 8.091669082641602, 'cross_in_ms': 2611}
+     -2.6 Mabredaub order {'spell': 1022, 'state': 'accepted', 'target': 'Mogrunub', 'need': 'deadly', 'projected_pct': 8.091669082641602, 'cross_in_ms': 2601}
+     -2.4 Mabredaub order {'spell': 0, 'state': 'issued', 'need': 0}
+     -2.4 Mabredaub order {'spell': 0, 'state': 'accepted', 'need': 810675.625}
+     -2.2 Mabredaub order {'spell': 0, 'state': 'issued', 'need': 0}
+     -2.2 Mabredaub order {'spell': 0, 'state': 'accepted', 'need': 684140.25}
+     -2.0 Mabredaub order {'spell': 0, 'state': 'expired'}
+     -2.0 Mabredaub order {'spell': 0, 'state': 'issued'}
+     -2.0 Mogrunub order {'spell': 0, 'state': 'expired'}
+     -2.0 Mogrunub order {'spell': 0, 'state': 'issued'}
+     -2.0 Mabredaub order {'spell': 0, 'state': 'accepted'}
+     -2.0 Mogrunub order {'spell': 0, 'state': 'accepted'}
+     -2.0 Mabredaub order {'spell': 642, 'state': 'issued', 'projected_pct': -34.75067138671875}
+     -2.0 Mabredaub order {'spell': 642, 'state': 'accepted', 'projected_pct': -34.75067138671875}
+     -1.7 Mogrunub order {'spell': 0, 'state': 'landed', 'target': 'Glacial Tomb'}
+     -1.7 Mogrunub order {'spell': 0, 'state': 'issued', 'target': 'Glacial Tomb'}
+     -1.7 Mogrunub order {'spell': 0, 'state': 'accepted', 'target': 'Glacial Tomb'}
+     -1.6 Mabredaub order {'spell': 0, 'state': 'expired', 'need': 993846.8125}
+     -1.4 Mogrunub order {'spell': 191634, 'state': 'issued'}
+     -1.4 Mogrunub order {'spell': 114050, 'state': 'issued'}
+     -1.4 Mogrunub order {'spell': 443454, 'state': 'issued'}
+     -1.1 Mabredaub order {'spell': 642, 'state': 'refused', 'projected_pct': -34.75067138671875}
+     -1.1 Mabredaub order {'spell': 0, 'state': 'issued', 'need': 'hazard'}
+     -1.1 Mabredaub order {'spell': 0, 'state': 'accepted', 'need': 'hazard'}
+     -1.1 Mabredaub order {'spell': 1022, 'state': 'refused', 'target': 'Mogrunub', 'need': 'deadly', 'projected_pct': 8.091669082641602, 'cross_in_ms': 1095}
+     -1.0 Mabredaub order {'spell': 31821, 'state': 'issued'}
+     -1.0 Mabredaub order {'spell': 31821, 'state': 'accepted'}
+     -0.8 Mabredaub order {'spell': 0, 'state': 'expired', 'need': 810675.625}
+     -0.2 Mogrunub order {'spell': 191634, 'state': 'accepted'}
+     -0.2 Mogrunub order {'spell': 114050, 'state': 'accepted'}
+     -0.2 Mogrunub order {'spell': 443454, 'state': 'accepted'}
+     -0.2 Mogrunub order {'spell': 191634, 'state': 'fired'}
+     0.0 Mabredaub order {'spell': 0, 'state': 'landed', 'need': 'hazard'}
+     0.0 Mabredaub order {'spell': 0, 'state': 'fired', 'need': 1140784.875}
+     0.0 Mabredaub order {'spell': 0, 'state': 'expired', 'need': 760325.6875}
+     0.0 Mogrunub order {'spell': 0, 'state': 'cancelled'}
+     0.0 Mabredaub order {'spell': 31821, 'state': 'fired'}
+     0.0 Mabredaub order {'spell': 31821, 'state': 'landed'}
+     0.0 Mabredaub order {'spell': 0, 'state': 'cancelled'}
+     0.0 Mabredaub order {'spell': 0, 'state': 'issued'}
+     0.1 Mabredaub order {'spell': 0, 'state': 'accepted'}
+     0.3 Mogrunub order {'spell': 0, 'state': 'landed', 'target': 'Glacial Tomb'}
+     0.3 Mogrunub order {'spell': 0, 'state': 'issued'}
+     0.3 Mabredaub cast_verified {'spell': 31821, 'target': 'Mabredaub'}
+1 957.3 Mireldaua 261 78% health after 37  healer yd 5 hp 100 tomb []
+     -6.8 Mireldaua order {'spell': 0, 'state': 'fired', 'target': 'Glacial Tomb'}
+     -5.7 Mireldaua external_wait {'target': 'Mireldaua', 'why': 'caster_falls', 'need': 'deadly', 'projected_pct': -18.75730323791504, 'cross_in_ms': 3984}
+     -5.6 Mabredaua order {'spell': 0, 'state': 'issued', 'need': 0}
+     -5.6 Mireldaua order {'spell': 1966, 'state': 'issued', 'projected_pct': -18.75730323791504}
+     -5.6 Mireldaua order {'spell': 1966, 'state': 'accepted', 'projected_pct': -18.75730323791504}
+     -5.6 Mabredaua order {'spell': 0, 'state': 'accepted', 'need': 1108575.875}
+     -3.7 Mabredaua order {'spell': 0, 'state': 'issued', 'need': 0}
+     -3.7 Mabredaua order {'spell': 0, 'state': 'issued', 'need': 0}
+     -3.7 Mabredaua order {'spell': 0, 'state': 'issued', 'need': 0}
+     -3.7 Mireldaua order {'spell': 0, 'state': 'landed', 'target': 'Glacial Tomb'}
+     -3.7 Mireldaua order {'spell': 0, 'state': 'issued', 'target': 'Glacial Tomb'}
+     -3.7 Mireldaua order {'spell': 0, 'state': 'accepted', 'target': 'Glacial Tomb'}
+     -3.7 Mabredaua order {'spell': 0, 'state': 'accepted', 'need': 1246928.625}
+     -3.7 Mabredaua order {'spell': 0, 'state': 'accepted', 'need': 1249556.625}
+     -3.7 Mabredaua order {'spell': 0, 'state': 'accepted', 'need': 1167076.75}
+     -3.3 Mabredaua order {'spell': 0, 'state': 'expired', 'need': 1122015.375}
+     -3.3 Mabredaua order {'spell': 0, 'state': 'expired', 'need': 1167076.75}
+     -3.3 Mabredaua order {'spell': 0, 'state': 'expired', 'need': 1119387.375}
+     -3.2 Mireldaua order {'spell': 0, 'state': 'fired', 'target': 'Glacial Tomb'}
+     -1.7 Mireldaua order {'spell': 1966, 'state': 'refused', 'projected_pct': -18.75730323791504}
+     -1.4 Mireldaua cast_verified {'spell': 1966, 'target': 'Mireldaua'}
+     -0.4 Mabredaua order {'spell': 0, 'state': 'fired', 'need': 956701.75}
+     -0.3 Mireldaua order {'spell': 0, 'state': 'issued', 'need': 'hazard'}
+     -0.3 Mireldaua order {'spell': 0, 'state': 'accepted', 'need': 'hazard'}
+     -0.2 Mireldaua order {'spell': 0, 'state': 'landed', 'target': 'Glacial Tomb'}
+     -0.2 Mireldaua order {'spell': 0, 'state': 'issued', 'target': 'Glacial Tomb'}
+     -0.2 Mireldaua order {'spell': 0, 'state': 'accepted', 'target': 'Glacial Tomb'}
+     0.0 Mireldaua order {'spell': 0, 'state': 'refused', 'target': 'Glacial Tomb'}
+     0.0 Mireldaua order {'spell': 0, 'state': 'landed', 'need': 'hazard'}
+     0.0 Mabredaua order {'spell': 0, 'state': 'issued', 'need': 0}
+     0.0 Mabredaua order {'spell': 0, 'state': 'fired', 'need': 711052.375}
+     0.0 Mabredaua order {'spell': 0, 'state': 'expired', 'need': 1359273.125}
+1 957.3 Mabredaua 65 74% health after 16 DIES +2.0 healer yd 0 hp 100 tomb []
+     -5.6 Mabredaua order {'spell': 0, 'state': 'issued', 'need': 0}
+     -5.6 Mabredaua order {'spell': 0, 'state': 'accepted', 'need': 1108575.875}
+     -3.7 Mabredaua order {'spell': 0, 'state': 'issued', 'need': 0}
+     -3.7 Mabredaua order {'spell': 0, 'state': 'issued', 'need': 0}
+     -3.7 Mabredaua order {'spell': 0, 'state': 'issued', 'need': 0}
+     -3.7 Mabredaua order {'spell': 0, 'state': 'accepted', 'need': 1246928.625}
+     -3.7 Mabredaua order {'spell': 0, 'state': 'accepted', 'need': 1249556.625}
+     -3.7 Mabredaua order {'spell': 0, 'state': 'accepted', 'need': 1167076.75}
+     -3.3 Mabredaua order {'spell': 0, 'state': 'expired', 'need': 1122015.375}
+     -3.3 Mabredaua order {'spell': 0, 'state': 'expired', 'need': 1167076.75}
+     -3.3 Mabredaua order {'spell': 0, 'state': 'expired', 'need': 1119387.375}
+     -0.4 Mabredaua order {'spell': 0, 'state': 'fired', 'need': 956701.75}
+     0.0 Mabredaua order {'spell': 0, 'state': 'issued', 'need': 0}
+     0.0 Mabredaua order {'spell': 0, 'state': 'fired', 'need': 711052.375}
+     0.0 Mabredaua order {'spell': 0, 'state': 'expired', 'need': 1359273.125}
+     2.1 Mabredaua order {'spell': 0, 'state': 'expired', 'need': 167467.078125}
+     2.1 Mabredaua order {'spell': 0, 'state': 'cancelled'}
+     2.3 Mabredaua order {'spell': 0, 'state': 'issued'}
+     2.3 Mabredaua order {'spell': 0, 'state': 'accepted'}
+2 996.0 Mireldaub 261 82% health after 20  healer yd 15 hp 88 tomb []
+     -7.0 Mireldaub order {'spell': 0, 'state': 'fired', 'target': 'Glacial Tomb'}
+     -6.4 Mireldaub external_wait {'target': 'Mireldaub', 'why': 'caster_falls', 'need': 'deadly', 'projected_pct': -54.75843811035156, 'cross_in_ms': 4001}
+     -6.3 Mabredaub order {'spell': 0, 'state': 'issued', 'need': 0}
+     -6.3 Mireldaub order {'spell': 1966, 'state': 'issued', 'projected_pct': -54.75843811035156}
+     -6.3 Mireldaub order {'spell': 1966, 'state': 'accepted', 'projected_pct': -54.75843811035156}
+     -6.1 Mabredaub order {'spell': 0, 'state': 'accepted', 'need': 1116816.5}
+     -3.8 Mabredaub defensive_worth {'spell': 498, 'ahead_pct': 119.0215835571289, 'hp_pct': 69.61029815673828, 'deadly': False}
+     -3.6 Mabredaub order {'spell': 0, 'state': 'issued', 'need': 0}
+     -3.6 Mabredaub order {'spell': 0, 'state': 'issued', 'need': 0}
+     -3.6 Mabredaub order {'spell': 0, 'state': 'issued', 'need': 0}
+     -3.5 Mabredaub order {'spell': 0, 'state': 'accepted', 'need': 1116816.5}
+     -3.5 Mabredaub order {'spell': 0, 'state': 'accepted', 'need': 1064969.375}
+     -3.5 Mabredaub order {'spell': 0, 'state': 'accepted', 'need': 1175751.125}
+     -3.2 Mabredaub order {'spell': 0, 'state': 'expired', 'need': 1063391.375}
+     -3.2 Mabredaub order {'spell': 0, 'state': 'expired', 'need': 1175751.125}
+     -3.2 Mabredaub order {'spell': 0, 'state': 'expired', 'need': 1116816.5}
+     -3.0 Mabredaub defensive_worth {'spell': 498, 'ahead_pct': 148.2574005126953, 'hp_pct': 96.6436996459961, 'deadly': False}
+     -2.4 Mireldaub defensive_worth {'spell': 1966, 'ahead_pct': 150.8602294921875, 'hp_pct': 80.42359161376953, 'deadly': False}
+     -2.3 Mireldaub order {'spell': 0, 'state': 'landed', 'target': 'Glacial Tomb'}
+     -2.3 Mireldaub order {'spell': 0, 'state': 'issued', 'target': 'Glacial Tomb'}
+     -2.3 Mireldaub order {'spell': 0, 'state': 'accepted', 'target': 'Glacial Tomb'}
+     -2.3 Mireldaub order {'spell': 1966, 'state': 'refused', 'projected_pct': -54.75843811035156}
+     -2.2 Mireldaub order {'spell': 0, 'state': 'landed', 'target': 'Glacial Tomb'}
+     -2.2 Mabredaub order {'spell': 0, 'state': 'issued', 'need': 'hazard'}
+     -2.2 Mabredaub order {'spell': 0, 'state': 'accepted', 'need': 'hazard'}
+     -2.0 Mireldaub cast_verified {'spell': 1966, 'target': 'Mireldaub'}
+     -1.8 Mireldaub external_wait {'target': 'Mireldaub', 'why': 'no_blow_near', 'need': 'deadly', 'projected_pct': 9.348295211791992, 'cross_in_ms': 1902}
+     -1.8 Mireldaub order {'spell': 0, 'state': 'issued', 'target': 'Glacial Tomb'}
+     -1.8 Mireldaub order {'spell': 0, 'state': 'accepted', 'target': 'Glacial Tomb'}
+     -1.5 Mabredaub order {'spell': 498, 'state': 'fired', 'projected_pct': -23.127544403076172}
+     -1.5 Mabredaub order {'spell': 498, 'state': 'landed', 'projected_pct': -23.127544403076172}
+     -1.4 Mabredaub order {'spell': 6940, 'state': 'issued', 'target': 'Menvarub', 'need': 'deadly', 'projected_pct': -4.401686191558838, 'cross_in_ms': 1420}
+     -1.4 Mireldaub external_wait {'target': 'Mireldaub', 'why': 'caster_busy', 'need': 'deadly', 'projected_pct': 8.33432388305664, 'cross_in_ms': 1471}
+     -1.4 Mabredaub order {'spell': 6940, 'state': 'accepted', 'target': 'Menvarub', 'need': 'deadly', 'projected_pct': -4.401686191558838, 'cross_in_ms': 1408}
+     -1.4 Mabredaub order {'spell': 6940, 'state': 'fired', 'target': 'Menvarub'}
+     -1.4 Mabredaub order {'spell': 6940, 'state': 'missed', 'target': 'Menvarub'}
+     -1.4 Mabredaub order {'spell': 6940, 'state': 'fired', 'target': 'Menvarub', 'need': 'deadly', 'projected_pct': -4.401686191558838, 'cross_in_ms': 1408}
+     -1.4 Mabredaub order {'spell': 6940, 'state': 'landed', 'target': 'Menvarub', 'need': 'deadly', 'projected_pct': -4.401686191558838, 'cross_in_ms': 1408}
+     -1.4 Mabredaub external_cast {'spell': 6940, 'target': 'Menvarub'}
+     -1.4 Mabredaub external {'target': 'Menvarub', 'spell': 6940, 'cross_in_ms': 1408, 'hp_pct': 100}
+     -1.3 Mireldaub order {'spell': 0, 'state': 'fired', 'target': 'Glacial Tomb'}
+     -0.2 Mabredaub order {'spell': 0, 'state': 'fired', 'need': 'hazard'}
+     0.0 Mabredaub order {'spell': 0, 'state': 'landed', 'need': 'hazard'}
+     0.1 Mabredaub order {'spell': 0, 'state': 'fired', 'need': 941948.6875}
+     0.1 Mabredaub order {'spell': 0, 'state': 'fired', 'need': 1261146.625}
+     0.1 Mabredaub order {'spell': 0, 'state': 'fired', 'need': 1040466.4375}
+     0.2 Mireldaub order {'spell': 0, 'state': 'landed', 'target': 'Glacial Tomb'}
+2 996.0 Menvarub 71 95% health after 44  healer yd 15 hp 88 tomb []
+     -7.0 Menvarub order {'spell': 0, 'state': 'fired', 'target': 'Glacial Tomb'}
+     -6.5 Menvarub order {'spell': 1309919, 'state': 'fired'}
+     -6.5 Menvarub order {'spell': 1309919, 'state': 'landed'}
+     -6.3 Mabredaub order {'spell': 0, 'state': 'issued', 'need': 0}
+     -6.1 Mabredaub order {'spell': 0, 'state': 'accepted', 'need': 1116816.5}
+     -3.9 Menvarub order {'spell': 0, 'state': 'landed', 'target': 'Glacial Tomb'}
+     -3.9 Menvarub order {'spell': 0, 'state': 'issued', 'target': 'Glacial Tomb'}
+     -3.9 Menvarub order {'spell': 0, 'state': 'accepted', 'target': 'Glacial Tomb'}
+     -3.8 Mabredaub defensive_worth {'spell': 498, 'ahead_pct': 119.0215835571289, 'hp_pct': 69.61029815673828, 'deadly': False}
+     -3.6 Mabredaub order {'spell': 0, 'state': 'issued', 'need': 0}
+     -3.6 Mabredaub order {'spell': 0, 'state': 'issued', 'need': 0}
+     -3.6 Mabredaub order {'spell': 0, 'state': 'issued', 'need': 0}
+     -3.5 Mabredaub order {'spell': 0, 'state': 'accepted', 'need': 1116816.5}
+     -3.5 Mabredaub order {'spell': 0, 'state': 'accepted', 'need': 1064969.375}
+     -3.5 Mabredaub order {'spell': 0, 'state': 'accepted', 'need': 1175751.125}
+     -3.4 Menvarub order {'spell': 0, 'state': 'fired', 'target': 'Glacial Tomb'}
+     -3.2 Mabredaub order {'spell': 0, 'state': 'expired', 'need': 1063391.375}
+     -3.2 Mabredaub order {'spell': 0, 'state': 'expired', 'need': 1175751.125}
+     -3.2 Mabredaub order {'spell': 0, 'state': 'expired', 'need': 1116816.5}
+     -3.0 Mabredaub defensive_worth {'spell': 498, 'ahead_pct': 148.2574005126953, 'hp_pct': 96.6436996459961, 'deadly': False}
+     -2.9 Menvarub external_wait {'target': 'Menvarub', 'why': 'heal', 'need': 'deadly', 'projected_pct': 6.786173343658447, 'cross_in_ms': 2857}
+     -2.5 Menvarub external_wait {'target': 'Menvarub', 'why': 'caster_falls', 'need': 'deadly', 'projected_pct': 6.786173343658447, 'cross_in_ms': 2490}
+     -2.3 Menvarub order {'spell': 0, 'state': 'landed', 'target': 'Glacial Tomb'}
+     -2.3 Menvarub order {'spell': 0, 'state': 'issued', 'target': 'Glacial Tomb'}
+     -2.3 Menvarub order {'spell': 0, 'state': 'accepted', 'target': 'Glacial Tomb'}
+     -2.2 Mabredaub order {'spell': 0, 'state': 'issued', 'need': 'hazard'}
+     -2.2 Mabredaub order {'spell': 0, 'state': 'accepted', 'need': 'hazard'}
+     -2.2 Menvarub order {'spell': 0, 'state': 'refused', 'target': 'Glacial Tomb'}
+     -1.9 Menvarub external_wait {'target': 'Menvarub', 'why': 'no_blow_near', 'need': 'deadly', 'projected_pct': -5.041036605834961, 'cross_in_ms': 1911}
+     -1.8 Menvarub order {'spell': 0, 'state': 'issued', 'target': 'Glacial Tomb'}
+     -1.8 Menvarub order {'spell': 0, 'state': 'accepted', 'target': 'Glacial Tomb'}
+     -1.5 Mabredaub order {'spell': 498, 'state': 'fired', 'projected_pct': -23.127544403076172}
+     -1.5 Mabredaub order {'spell': 498, 'state': 'landed', 'projected_pct': -23.127544403076172}
+     -1.4 Mabredaub order {'spell': 6940, 'state': 'issued', 'target': 'Menvarub', 'need': 'deadly', 'projected_pct': -4.401686191558838, 'cross_in_ms': 1420}
+     -1.4 Mabredaub order {'spell': 6940, 'state': 'accepted', 'target': 'Menvarub', 'need': 'deadly', 'projected_pct': -4.401686191558838, 'cross_in_ms': 1408}
+     -1.4 Mabredaub order {'spell': 6940, 'state': 'fired', 'target': 'Menvarub'}
+     -1.4 Mabredaub order {'spell': 6940, 'state': 'missed', 'target': 'Menvarub'}
+     -1.4 Mabredaub order {'spell': 6940, 'state': 'fired', 'target': 'Menvarub', 'need': 'deadly', 'projected_pct': -4.401686191558838, 'cross_in_ms': 1408}
+     -1.4 Mabredaub order {'spell': 6940, 'state': 'landed', 'target': 'Menvarub', 'need': 'deadly', 'projected_pct': -4.401686191558838, 'cross_in_ms': 1408}
+     -1.4 Mabredaub external_cast {'spell': 6940, 'target': 'Menvarub'}
+     -1.4 Mabredaub external {'target': 'Menvarub', 'spell': 6940, 'cross_in_ms': 1408, 'hp_pct': 100}
+     -1.3 Menvarub order {'spell': 0, 'state': 'fired', 'target': 'Glacial Tomb'}
+     -0.2 Mabredaub order {'spell': 0, 'state': 'fired', 'need': 'hazard'}
+     0.0 Mabredaub order {'spell': 0, 'state': 'landed', 'need': 'hazard'}
+     0.1 Mabredaub order {'spell': 0, 'state': 'fired', 'need': 941948.6875}
+     0.1 Mabredaub order {'spell': 0, 'state': 'fired', 'need': 1261146.625}
+     0.1 Mabredaub order {'spell': 0, 'state': 'fired', 'need': 1040466.4375}
+     0.2 Menvarub order {'spell': 0, 'state': 'landed', 'target': 'Glacial Tomb'}
+9 struck 4 die within 6 s

@@ -65,8 +65,9 @@ namespace BotExternalPlan
     };
 
     /// Why a need has no order yet: something cheaper answers the hit in time, its caster would die of it, the party meets the hit at full
-    /// health and outlives it (the pull's first raid damage window), or every external that could is kept for a later raid damage window.
-    enum class Wait : uint8 { None, Own, Heal, Group, Caster, First, Kept, Busy, Blow };
+    /// health and outlives it (the pull's first raid damage window), an aura bars its caster from the member, or
+    /// every external that could is kept for a later raid damage window.
+    enum class Wait : uint8 { None, Own, Heal, Group, Caster, First, Kept, Busy, Blow, Edge };
     char const* WaitName(Wait wait);
 
     /// One external a healer's rotation casts from its external rows.
@@ -99,7 +100,8 @@ namespace BotExternalPlan
         bool CanAct = true;             // not stunned, feared, confused or silenced
         bool Falls = false;             // its own hits take it below the floor: it takes over no other member's damage
         std::vector<External> Externals;
-        std::vector<ObjectGuid> InReach;    // the party members its externals reach now (range and line of sight)
+        std::vector<ObjectGuid> InReach;    // the party members its externals reach now (range, line of sight and nothing that bars targeting)
+        std::vector<ObjectGuid> Across;     // those it does not reach only because an aura bars targeting between them
     };
 
     /// One party member that may need an external.
@@ -241,8 +243,8 @@ namespace BotExternalPlan
         State& _state;
     };
 
-    /// Whether damage redirected to a caster at \a healthPct, projected at \a lowestPct without it, takes it below \a floorPct. A redirect that would
-    /// leave it under \a endPct ends without the damage. A caster its own hit already takes below the floor falls too: its defensive and its health are
+    /// Whether damage redirected to a caster at \a healthPct, projected at \a lowestPct without it, takes it below \a floorPct. A redirect ends at
+    /// \a endPct of its caster's health and hands it no more than leads there; its own damage comes on top. A caster its own hit already takes below the floor falls too: its defensive and its health are
     /// what that hit is met with.
     bool CasterFalls(float healthPct, float lowestPct, float handedPct, float endPct, float floorPct);
     /// Whether a caster falls that presses a redirect now: its own next hits bring it below \a floorPct already, and the redirect adds

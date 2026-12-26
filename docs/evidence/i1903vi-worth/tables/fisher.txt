@@ -1,0 +1,7 @@
+('uq', 'log-22980036') keys 8 deaths 3 keys with a death 3 median time 1684.943 Hoardmonger at 239 from it on 1434
+('ul', 'blood') keys 14 deaths 6 keys with a death 4 median time 1719.5615 Hoardmonger at 255 from it on 1479
+('vi', 'blood') keys 7 deaths 2 keys with a death 2 median time 1746.963 Hoardmonger at 290 from it on 1475
+('vi', 'log-22980036') keys 7 deaths 25 keys with a death 5 median time 1691.38 Hoardmonger at 312 from it on 1369
+('uq', 'log-22980036') ('vi', 'log-22980036') keys with a death 3 8 5 7 Fisher two-sided p 0.315
+('ul', 'blood') ('vi', 'blood') keys with a death 4 14 2 7 Fisher two-sided p 1.0
+defensive_worth Counter({'bar': 1120, 'danger': 514}) reserve [(('better_later', 51052), 2978), (('better_later', 97462), 1687), (('better_later', 31821), 1486), (('forced_within_cooldown', 49028), 10), (('forced_group_cd', 31821), 10), (('forced_group_cd', 97462), 4), (('forced_within_cooldown', 31884), 3)]

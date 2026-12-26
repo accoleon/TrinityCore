@@ -393,7 +393,7 @@ bool BotAI::UpdateDispelCrossing()
     if (_crossingSource.IsEmpty())
     {
         _crossingSinceMs = now;
-        BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "crossing").Str("toward", other->GetName()).Bool("bearer", crossing.BearerWalks)
+        BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "crossing").Str("toward", other->GetName()).Bool("bearer", crossing.BearerWalks).Bool("heals", crossing.Heals)
             .UInt("aura", crossing.Aura).UInt("bar_aura", crossing.BarAura).Bool("inside", me->HasAura(crossing.BarAura, crossing.Source))
             .Real("yd", me->GetExactDist2d(other)).Emit();
     }

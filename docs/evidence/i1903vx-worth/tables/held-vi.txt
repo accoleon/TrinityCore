@@ -1,0 +1,268 @@
+14 645.5 Mireldavn 261 72% health after 44  healer yd 8 hp 93 tomb []
+     -6.0 Mireldavn external_wait {'target': 'Mireldavn', 'why': 'own_defensive', 'need': 'deadly', 'projected_pct': -41.83417892456055, 'cross_in_ms': 5975}
+     -5.9 Mabredavn order {'spell': 0, 'state': 'issued', 'need': 0}
+     -5.9 Mabredavn order {'spell': 0, 'state': 'issued', 'need': 0}
+     -5.9 Mabredavn order {'spell': 0, 'state': 'issued', 'need': 0}
+     -5.9 Mireldavn order {'spell': 1966, 'state': 'issued', 'projected_pct': -41.83417892456055}
+     -5.9 Mireldavn order {'spell': 1966, 'state': 'accepted', 'projected_pct': -41.83417892456055}
+     -5.9 Mabredavn order {'spell': 0, 'state': 'accepted', 'need': 1317701.375}
+     -5.9 Mabredavn order {'spell': 0, 'state': 'accepted', 'need': 1138835.25}
+     -5.9 Mabredavn order {'spell': 0, 'state': 'accepted', 'need': 1157350.875}
+     -5.1 Mireldavn defensive_worth {'spell': 1966, 'ahead_pct': 167.87106323242188, 'hp_pct': 85.79248046875, 'deadly': False}
+     -4.9 Mireldavn external_wait {'target': 'Mireldavn', 'why': 'caster_falls', 'need': 'deadly', 'projected_pct': -58.04824447631836, 'cross_in_ms': 4918}
+     -4.7 Mireldavn cast_verified {'spell': 1966, 'target': 'Mireldavn'}
+     -4.0 Mabredavn order {'spell': 0, 'state': 'issued', 'need': 'hazard'}
+     -4.0 Mabredavn order {'spell': 0, 'state': 'accepted', 'need': 'hazard'}
+     -3.8 Mabredavn order {'spell': 0, 'state': 'issued', 'need': 0}
+     -3.8 Mabredavn order {'spell': 0, 'state': 'issued', 'need': 0}
+     -3.8 Mabredavn order {'spell': 0, 'state': 'accepted', 'need': 1138597.25}
+     -3.8 Mabredavn order {'spell': 0, 'state': 'accepted', 'need': 1157350.875}
+     -3.6 Mireldavn order {'spell': 1966, 'state': 'cancelled', 'projected_pct': -41.83417892456055}
+     -3.4 Mabredavn order {'spell': 0, 'state': 'expired', 'need': 715511.3125}
+     -3.4 Mabredavn order {'spell': 0, 'state': 'expired', 'need': 1138597.25}
+     -3.4 Mabredavn order {'spell': 0, 'state': 'expired', 'need': 1157350.875}
+     -3.3 Mireldavn order {'spell': 1309919, 'state': 'issued'}
+     -3.2 Mireldavn order {'spell': 1309919, 'state': 'accepted'}
+     -3.0 Mabredavn order {'spell': 0, 'state': 'issued', 'need': 0}
+     -3.0 Mabredavn order {'spell': 0, 'state': 'accepted', 'need': 751733.25}
+     -2.9 Mireldavn order {'spell': 1309919, 'state': 'cancelled'}
+     -2.1 Mireldavn external_wait {'target': 'Mireldavn', 'why': 'own_defensive', 'need': 'deadly', 'projected_pct': 5.215569496154785, 'cross_in_ms': 2110}
+     -2.1 Mabredavn order {'spell': 0, 'state': 'fired', 'need': 'hazard'}
+     -2.0 Mabredavn order {'spell': 0, 'state': 'expired', 'need': 847752.0625}
+     -1.8 Mabredavn order {'spell': 0, 'state': 'landed', 'need': 'hazard'}
+     -1.2 Mireldavn order {'spell': 0, 'state': 'issued', 'need': 'hazard'}
+     -1.2 Mireldavn order {'spell': 0, 'state': 'accepted', 'need': 'hazard'}
+     -1.0 Mireldavn order {'spell': 0, 'state': 'landed', 'target': 'Glacial Tomb'}
+     -1.0 Mabredavn order {'spell': 31821, 'state': 'issued'}
+     -1.0 Mabredavn order {'spell': 6940, 'state': 'issued', 'target': 'Mogrunvn', 'need': 'deadly', 'projected_pct': -6.039724349975586, 'cross_in_ms': 981}
+     -1.0 Mabredavn order {'spell': 31821, 'state': 'accepted'}
+     -1.0 Mabredavn order {'spell': 6940, 'state': 'accepted', 'target': 'Mogrunvn', 'need': 'deadly', 'projected_pct': -6.039724349975586, 'cross_in_ms': 971}
+     -1.0 Mabredavn order {'spell': 6940, 'state': 'fired', 'target': 'Mogrunvn'}
+     -1.0 Mabredavn order {'spell': 6940, 'state': 'missed', 'target': 'Mogrunvn'}
+     -1.0 Mabredavn order {'spell': 6940, 'state': 'fired', 'target': 'Mogrunvn', 'need': 'deadly', 'projected_pct': -6.039724349975586, 'cross_in_ms': 971}
+     -1.0 Mabredavn order {'spell': 6940, 'state': 'landed', 'target': 'Mogrunvn', 'need': 'deadly', 'projected_pct': -6.039724349975586, 'cross_in_ms': 971}
+     -1.0 Mabredavn external_cast {'spell': 6940, 'target': 'Mogrunvn'}
+     -0.4 Mabredavn order {'spell': 0, 'state': 'fired', 'need': 1348859.375}
+     -0.1 Mabredavn order {'spell': 31821, 'state': 'fired'}
+     -0.1 Mabredavn order {'spell': 31821, 'state': 'landed'}
+     0.0 Mireldavn order {'spell': 0, 'state': 'landed', 'need': 'hazard'}
+     0.0 Mabredavn order {'spell': 0, 'state': 'fired', 'need': 943324}
+     0.3 Mabredavn cast_verified {'spell': 31821, 'target': 'Mabredavn'}
+8 827.3 Mogrunvh 262 59% health after 48  healer yd 15 hp 92 tomb []
+     -7.0 Mogrunvh order {'spell': 0, 'state': 'landed', 'target': 'The Winter Squall'}
+     -7.0 Mogrunvh order {'spell': 0, 'state': 'issued', 'target': 'Glacial Tomb'}
+     -7.0 Mogrunvh order {'spell': 0, 'state': 'accepted', 'target': 'Glacial Tomb'}
+     -6.5 Mogrunvh order {'spell': 0, 'state': 'fired', 'target': 'Glacial Tomb'}
+     -6.4 Mogrunvh external_wait {'target': 'Mogrunvh', 'why': 'own_defensive', 'need': 'deadly', 'projected_pct': -34.06352233886719, 'cross_in_ms': 5912}
+     -6.3 Mogrunvh defensive_worth {'spell': 108271, 'ahead_pct': 164.1608123779297, 'hp_pct': 89.98915100097656, 'deadly': False}
+     -6.3 Mabredavh defensive_worth {'spell': 498, 'ahead_pct': 219.49737548828125, 'hp_pct': 100, 'deadly': False}
+     -6.3 Mabredavh order {'spell': 498, 'state': 'issued', 'projected_pct': -71.25934600830078}
+     -6.3 Mabredavh order {'spell': 0, 'state': 'issued', 'need': 0}
+     -6.3 Mabredavh order {'spell': 0, 'state': 'issued', 'need': 0}
+     -6.3 Mabredavh order {'spell': 0, 'state': 'issued', 'need': 0}
+     -6.3 Mabredavh order {'spell': 0, 'state': 'issued', 'need': 0}
+     -6.3 Mogrunvh order {'spell': 108271, 'state': 'issued', 'projected_pct': -34.06352233886719}
+     -6.3 Mogrunvh order {'spell': 108271, 'state': 'accepted', 'projected_pct': -34.06352233886719}
+     -6.3 Mabredavh order {'spell': 498, 'state': 'accepted', 'projected_pct': -71.25934600830078}
+     -6.1 Mabredavh order {'spell': 0, 'state': 'accepted', 'need': 1242549}
+     -6.1 Mabredavh order {'spell': 0, 'state': 'accepted', 'need': 1328794.125}
+     -6.1 Mabredavh order {'spell': 0, 'state': 'accepted', 'need': 1281416.625}
+     -6.1 Mabredavh order {'spell': 0, 'state': 'accepted', 'need': 1601871}
+     -6.1 Mabredavh order {'spell': 498, 'state': 'issued'}
+     -6.1 Mabredavh order {'spell': 642, 'state': 'issued'}
+     -6.1 Mogrunvh order {'spell': 108271, 'state': 'issued'}
+     -6.1 Mabredavh order {'spell': 498, 'state': 'accepted'}
+     -6.1 Mabredavh order {'spell': 642, 'state': 'accepted'}
+     -6.1 Mogrunvh order {'spell': 108271, 'state': 'accepted'}
+     -5.7 Mabredavh defensive_worth {'spell': 498, 'ahead_pct': 219.49737548828125, 'hp_pct': 100, 'deadly': False}
+     -5.3 Mabredavh order {'spell': 498, 'state': 'fired'}
+     -5.3 Mabredavh order {'spell': 498, 'state': 'fired', 'projected_pct': -71.25934600830078}
+     -5.3 Mabredavh order {'spell': 498, 'state': 'landed', 'projected_pct': -71.25934600830078}
+     -4.6 Mogrunvh defensive_worth {'spell': 108271, 'ahead_pct': 164.1582794189453, 'hp_pct': 82.4587173461914, 'deadly': False}
+     -4.6 Mabredavh order {'spell': 1022, 'state': 'issued', 'target': 'Mogrunvh', 'need': 'deadly', 'projected_pct': -53.629981994628906, 'cross_in_ms': 4128}
+     -4.6 Mabredavh order {'spell': 1022, 'state': 'accepted', 'target': 'Mogrunvh', 'need': 'deadly', 'projected_pct': -53.629981994628906, 'cross_in_ms': 4112}
+     -4.4 Mogrunvh order {'spell': 108271, 'state': 'cancelled', 'projected_pct': -34.06352233886719}
+     -4.0 Mabredavh order {'spell': 0, 'state': 'cancelled'}
+     -4.0 Mogrunvh order {'spell': 191634, 'state': 'issued'}
+     -4.0 Mogrunvh order {'spell': 114050, 'state': 'issued'}
+     -4.0 Mogrunvh order {'spell': 443454, 'state': 'issued'}
+     -4.0 Mogrunvh order {'spell': 0, 'state': 'landed'}
+     -3.9 Mogrunvh order {'spell': 0, 'state': 'landed', 'target': 'Glacial Tomb'}
+     -3.9 Mogrunvh order {'spell': 0, 'state': 'issued', 'target': 'Glacial Tomb'}
+     -3.9 Mogrunvh order {'spell': 0, 'state': 'accepted', 'target': 'Glacial Tomb'}
+     -3.9 Mogrunvh order {'spell': 0, 'state': 'refused', 'target': 'Glacial Tomb'}
+     -3.8 Mabredavh order {'spell': 0, 'state': 'issued', 'need': 0}
+     -3.8 Mabredavh order {'spell': 0, 'state': 'issued', 'need': 0}
+     -3.8 Mabredavh order {'spell': 0, 'state': 'issued', 'need': 0}
+     -3.8 Mabredavh order {'spell': 0, 'state': 'accepted', 'need': 1327497}
+     -3.8 Mabredavh order {'spell': 0, 'state': 'accepted', 'need': 1525550.625}
+     -3.8 Mabredavh order {'spell': 0, 'state': 'accepted', 'need': 1287280.125}
+     -3.6 Mogrunvh order {'spell': 191634, 'state': 'accepted'}
+     -3.6 Mogrunvh order {'spell': 114050, 'state': 'accepted'}
+     -3.6 Mogrunvh order {'spell': 443454, 'state': 'accepted'}
+     -3.6 Mogrunvh order {'spell': 191634, 'state': 'fired'}
+     -3.4 Mogrunvh order {'spell': 0, 'state': 'issued', 'target': 'Glacial Tomb'}
+     -3.4 Mogrunvh order {'spell': 0, 'state': 'accepted', 'target': 'Glacial Tomb'}
+     -3.4 Mabredavh order {'spell': 0, 'state': 'issued', 'need': 0}
+     -3.4 Mabredavh order {'spell': 0, 'state': 'expired', 'need': 1327497}
+     -3.4 Mabredavh order {'spell': 0, 'state': 'expired', 'need': 1450214.875}
+     -3.4 Mabredavh order {'spell': 0, 'state': 'expired', 'need': 838211.1875}
+     -3.4 Mabredavh order {'spell': 0, 'state': 'expired', 'need': 1287280.125}
+     -3.4 Mabredavh order {'spell': 0, 'state': 'accepted', 'need': 975274.6875}
+     -3.1 Mabredavh order {'spell': 1022, 'state': 'refused', 'target': 'Mogrunvh', 'need': 'deadly', 'projected_pct': -53.629981994628906, 'cross_in_ms': 2609}
+     -3.0 Mabredavh order {'spell': 1022, 'state': 'issued', 'target': 'Menvarvh', 'need': 'deadly', 'projected_pct': 2.007885217666626, 'cross_in_ms': 2987}
+     -3.0 Mogrunvh defensive_worth {'spell': 108271, 'ahead_pct': 163.52423095703125, 'hp_pct': 75.01622772216797, 'deadly': False}
+     -3.0 Mogrunvh order {'spell': 108271, 'state': 'issued', 'projected_pct': -68.5467529296875}
+     -3.0 Mogrunvh order {'spell': 108271, 'state': 'accepted', 'projected_pct': -68.5467529296875}
+     -3.0 Mogrunvh order {'spell': 108271, 'state': 'fired'}
+     -3.0 Mogrunvh order {'spell': 108271, 'state': 'fired', 'projected_pct': -68.5467529296875}
+     -3.0 Mogrunvh order {'spell': 108271, 'state': 'landed', 'projected_pct': -68.5467529296875}
+     -3.0 Mabredavh order {'spell': 1022, 'state': 'accepted', 'target': 'Menvarvh', 'need': 'deadly', 'projected_pct': 2.007885217666626, 'cross_in_ms': 2969}
+     -2.9 Mogrunvh order {'spell': 0, 'state': 'fired', 'target': 'Glacial Tomb'}
+     -2.9 Mogrunvh external_wait {'target': 'Mogrunvh', 'why': 'heal', 'need': 'deadly', 'projected_pct': -5.141577243804932, 'cross_in_ms': 2872}
+     -2.4 Mabredavh order {'spell': 0, 'state': 'expired', 'need': 975274.6875}
+     -2.3 Mabredavh order {'spell': 0, 'state': 'issued', 'need': 'hazard'}
+     -2.3 Mabredavh order {'spell': 0, 'state': 'accepted', 'need': 'hazard'}
+     -2.1 Mogrunvh order {'spell': 114050, 'state': 'fired'}
+     -2.1 Mogrunvh order {'spell': 443454, 'state': 'fired'}
+     -1.9 Mabredavh order {'spell': 0, 'state': 'expired', 'need': 1059639.875}
+     -1.9 Mogrunvh order {'spell': 0, 'state': 'landed', 'target': 'Glacial Tomb'}
+     -1.9 Mogrunvh order {'spell': 0, 'state': 'issued', 'target': 'Glacial Tomb'}
+     -1.9 Mogrunvh order {'spell': 0, 'state': 'accepted', 'target': 'Glacial Tomb'}
+     -1.8 Mabredavh order {'spell': 1022, 'state': 'cancelled', 'target': 'Menvarvh', 'need': 'deadly', 'projected_pct': 2.007885217666626, 'cross_in_ms': 1817}
+     -1.8 Mabredavh order {'spell': 1022, 'state': 'issued', 'target': 'Mabredavh', 'need': 'asked', 'projected_pct': 70.3919677734375, 'cross_in_ms': -1}
+     -1.8 Mabredavh order {'spell': 1022, 'state': 'accepted', 'target': 'Mabredavh', 'need': 'asked', 'projected_pct': 70.3919677734375, 'cross_in_ms': -1}
+     -1.4 Mogrunvh order {'spell': 0, 'state': 'fired', 'target': 'Glacial Tomb'}
+     -1.2 Mabredavh order {'spell': 1022, 'state': 'fired', 'target': 'Mabredavh', 'need': 'asked', 'projected_pct': 70.3919677734375, 'cross_in_ms': -1}
+     -1.2 Mabredavh order {'spell': 1022, 'state': 'landed', 'target': 'Mabredavh', 'need': 'asked', 'projected_pct': 70.3919677734375, 'cross_in_ms': -1}
+     -1.2 Mabredavh external_cast {'spell': 1022, 'target': 'Mabredavh'}
+     -1.2 Mabredavh external {'target': 'Mabredavh', 'spell': 1022, 'cross_in_ms': -1, 'hp_pct': 100}
+     -0.9 Mabredavh order {'spell': 31821, 'state': 'issued'}
+     -0.9 Mabredavh order {'spell': 31821, 'state': 'accepted'}
+     -0.3 Mabredavh order {'spell': 0, 'state': 'fired', 'need': 1287355.125}
+     -0.2 Mabredavh order {'spell': 0, 'state': 'fired', 'need': 'hazard'}
+     -0.2 Mabredavh order {'spell': 6940, 'state': 'fired', 'target': 'Mogrunvh'}
+     -0.2 Mabredavh order {'spell': 6940, 'state': 'missed', 'target': 'Mogrunvh'}
+     -0.2 Mabredavh order {'spell': 6940, 'state': 'fired', 'target': 'Mogrunvh', 'need': '', 'projected_pct': 100, 'cross_in_ms': -1}
+     -0.2 Mabredavh external_cast {'spell': 6940, 'target': 'Mogrunvh'}
+     0.0 Mabredavh order {'spell': 31821, 'state': 'fired'}
+     0.0 Mabredavh order {'spell': 31821, 'state': 'landed'}
+     0.0 Mabredavh order {'spell': 0, 'state': 'landed', 'need': 'hazard'}
+     0.1 Mogrunvh order {'spell': 0, 'state': 'landed', 'target': 'Glacial Tomb'}
+     0.1 Mabredavh order {'spell': 0, 'state': 'fired', 'need': 916294}
+     0.2 Mabredavh cast_verified {'spell': 6940, 'target': 'Mogrunvh'}
+     0.3 Mabredavh cast_verified {'spell': 31821, 'target': 'Mabredavh'}
+14 915.4 Mogrunvn 262 103% health after 78  healer yd 14 hp 100 tomb []
+     -5.1 Mogrunvn order {'spell': 0, 'state': 'fired', 'target': 'Glacial Tomb'}
+     -5.1 Mabredavn order {'spell': 0, 'state': 'issued', 'need': 0}
+     -5.1 Mabredavn order {'spell': 0, 'state': 'accepted', 'need': 1312915}
+     -4.6 Mogrunvn external_wait {'target': 'Mogrunvn', 'why': 'no_blow_near', 'need': 'deadly', 'projected_pct': -47.47394943237305, 'cross_in_ms': 4001}
+     -4.5 Mabredavn order {'spell': 0, 'state': 'expired', 'need': 1312915}
+     -4.0 Mabredavn order {'spell': 0, 'state': 'issued', 'need': 'hazard'}
+     -4.0 Mabredavn order {'spell': 0, 'state': 'accepted', 'need': 'hazard'}
+     -3.8 Mabredavn order {'spell': 0, 'state': 'issued', 'need': 0}
+     -3.8 Mabredavn order {'spell': 0, 'state': 'issued', 'need': 0}
+     -3.8 Mabredavn order {'spell': 0, 'state': 'issued', 'need': 0}
+     -3.8 Mabredavn order {'spell': 0, 'state': 'accepted', 'need': 1563220.5}
+     -3.8 Mabredavn order {'spell': 0, 'state': 'accepted', 'need': 1567190.75}
+     -3.8 Mabredavn order {'spell': 0, 'state': 'accepted', 'need': 1412360.875}
+     -3.4 Mabredavn order {'spell': 0, 'state': 'expired', 'need': 1331961.125}
+     -3.4 Mabredavn order {'spell': 0, 'state': 'expired', 'need': 1329226.25}
+     -3.4 Mabredavn order {'spell': 0, 'state': 'expired', 'need': 1333196.5}
+     -3.4 Mabredavn order {'spell': 0, 'state': 'expired', 'need': 1399403.75}
+     -1.9 Mogrunvn external_wait {'target': 'Mogrunvn', 'why': 'caster_falls', 'need': 'deadly', 'projected_pct': -50.297725677490234, 'cross_in_ms': 1936}
+     -1.9 Mabredavn order {'spell': 642, 'state': 'issued', 'projected_pct': -42.1803092956543}
+     -1.9 Mabredavn order {'spell': 642, 'state': 'accepted', 'projected_pct': -42.1803092956543}
+     -1.7 Mogrunvn external_wait {'target': 'Mogrunvn', 'why': 'no_blow_near', 'need': 'deadly', 'projected_pct': -39.456817626953125, 'cross_in_ms': 1726}
+     -1.5 Mabredavn order {'spell': 642, 'state': 'fired', 'projected_pct': -42.1803092956543}
+     -1.5 Mabredavn order {'spell': 642, 'state': 'landed', 'projected_pct': -42.1803092956543}
+     -1.4 Mogrunvn order {'spell': 0, 'state': 'landed', 'target': 'Glacial Tomb'}
+     -1.4 Mogrunvn order {'spell': 0, 'state': 'issued', 'target': 'Glacial Tomb'}
+     -1.4 Mogrunvn order {'spell': 0, 'state': 'accepted', 'target': 'Glacial Tomb'}
+     -1.4 Mabredavn order {'spell': 6940, 'state': 'issued', 'target': 'Mogrunvn', 'need': 'deadly', 'projected_pct': -40.195457458496094, 'cross_in_ms': 1400}
+     -1.4 Mabredavn order {'spell': 6940, 'state': 'accepted', 'target': 'Mogrunvn', 'need': 'deadly', 'projected_pct': -40.195457458496094, 'cross_in_ms': 1380}
+     -1.4 Mabredavn order {'spell': 6940, 'state': 'fired', 'target': 'Mogrunvn'}
+     -1.4 Mabredavn order {'spell': 6940, 'state': 'missed', 'target': 'Mogrunvn'}
+     -1.4 Mabredavn order {'spell': 6940, 'state': 'fired', 'target': 'Mogrunvn', 'need': 'deadly', 'projected_pct': -40.195457458496094, 'cross_in_ms': 1380}
+     -1.4 Mabredavn order {'spell': 6940, 'state': 'landed', 'target': 'Mogrunvn', 'need': 'deadly', 'projected_pct': -40.195457458496094, 'cross_in_ms': 1380}
+     -1.4 Mabredavn external_cast {'spell': 6940, 'target': 'Mogrunvn'}
+     -1.4 Mabredavn external {'target': 'Mogrunvn', 'spell': 6940, 'cross_in_ms': 1380, 'hp_pct': 97.25179290771484}
+     -1.4 Mabredavn order {'spell': 0, 'state': 'fired', 'need': 'hazard'}
+     -1.1 Mabredavn order {'spell': 0, 'state': 'landed', 'need': 'hazard'}
+     -1.1 Mabredavn order {'spell': 0, 'state': 'expired', 'need': 1173418.875}
+     -0.9 Mogrunvn order {'spell': 0, 'state': 'fired', 'target': 'Glacial Tomb'}
+     -0.7 Mabredavn order {'spell': 0, 'state': 'expired', 'need': 528153.25}
+     0.1 Mogrunvn order {'spell': 0, 'state': 'landed', 'target': 'Glacial Tomb'}
+     0.2 Mabredavn order {'spell': 0, 'state': 'fired', 'need': 1513179.5}
+6 954.4 Mabredavf 65 79% health after 0 DIES +0.0 healer yd 0 hp 76 tomb []
+     -6.2 Mabredavf order {'spell': 0, 'state': 'issued', 'need': 0}
+     -6.1 Mabredavf order {'spell': 633, 'state': 'issued', 'target': 'Menvarvf', 'need': 'deadly', 'projected_pct': -2.973127603530884, 'cross_in_ms': 3286}
+     -6.1 Mabredavf order {'spell': 633, 'state': 'accepted', 'target': 'Menvarvf', 'need': 'deadly', 'projected_pct': -2.973127603530884, 'cross_in_ms': 3271}
+     -6.0 Mabredavf order {'spell': 0, 'state': 'accepted', 'need': 144525}
+     -5.2 Mabredavf order {'spell': 0, 'state': 'expired'}
+     -4.6 Mabredavf order {'spell': 633, 'state': 'refused', 'target': 'Menvarvf', 'need': 'deadly', 'projected_pct': -2.973127603530884, 'cross_in_ms': 1770}
+     -3.9 Mabredavf order {'spell': 0, 'state': 'issued', 'need': 0}
+     -3.9 Mabredavf order {'spell': 0, 'state': 'issued', 'need': 0}
+     -3.7 Mabredavf order {'spell': 0, 'state': 'accepted', 'need': 725912.25}
+     -3.7 Mabredavf order {'spell': 0, 'state': 'accepted', 'need': 1219847.875}
+     -3.6 Mabredavf order {'spell': 0, 'state': 'issued', 'need': 'hazard'}
+     -3.5 Mabredavf order {'spell': 0, 'state': 'issued', 'need': 0}
+     -3.5 Mabredavf order {'spell': 0, 'state': 'expired', 'need': 83663.2109375}
+     -3.5 Mabredavf order {'spell': 0, 'state': 'expired', 'need': 131466.6875}
+     -3.5 Mabredavf external_wait {'target': 'Mabredavf', 'why': 'own_defensive', 'need': 'deadly', 'projected_pct': -30.706579208374023, 'cross_in_ms': 3489}
+     -3.5 Mabredavf order {'spell': 391054, 'state': 'landed', 'target': 'Mogrunvf'}
+     -3.4 Mabredavf order {'spell': 0, 'state': 'accepted', 'need': 1292140.375}
+     -3.3 Mabredavf order {'spell': 0, 'state': 'expired', 'need': 725912.25}
+     -2.9 Mabredavf order {'spell': 0, 'state': 'expired', 'need': 1114332.625}
+     -2.7 Mabredavf order {'spell': 0, 'state': 'issued', 'need': 0}
+     -2.6 Mabredavf order {'spell': 0, 'state': 'accepted', 'need': 262978.0625}
+     -2.1 Mabredavf order {'spell': 0, 'state': 'cancelled', 'need': 'hazard'}
+     -2.1 Mabredavf order {'spell': 0, 'state': 'issued', 'need': 'hazard'}
+     -1.2 Mabredavf external_wait {'target': 'Mabredavf', 'why': 'own_defensive', 'need': 'deadly', 'projected_pct': -38.049034118652344, 'cross_in_ms': 1156}
+     -1.1 Mabredavf order {'spell': 642, 'state': 'issued', 'projected_pct': -41.414669036865234}
+     -1.1 Mabredavf order {'spell': 642, 'state': 'accepted', 'projected_pct': -41.414669036865234}
+     -0.5 Mabredavf order {'spell': 0, 'state': 'cancelled', 'need': 'hazard'}
+     -0.5 Mabredavf order {'spell': 0, 'state': 'issued', 'need': 'hazard'}
+     0.2 Mabredavf order {'spell': 642, 'state': 'refused', 'projected_pct': -41.414669036865234}
+     0.2 Mabredavf order {'spell': 0, 'state': 'expired', 'need': 1460836}
+     0.2 Mabredavf order {'spell': 0, 'state': 'cancelled'}
+     0.2 Mabredavf order {'spell': 0, 'state': 'cancelled', 'need': 'hazard'}
+     0.4 Mabredavf order {'spell': 0, 'state': 'issued'}
+     0.6 Mabredavf order {'spell': 0, 'state': 'expired', 'need': 169407.875}
+13 1003.6 Mogrunvm 262 86% health after 68  healer yd 12 hp 100 tomb []
+     -6.9 Mogrunvm order {'spell': 0, 'state': 'fired', 'target': 'Glacial Tomb'}
+     -6.7 Mabredavm order {'spell': 0, 'state': 'expired', 'need': 982575.6875}
+     -5.9 Mabredavm defensive_worth {'spell': 498, 'ahead_pct': 134.49356079101562, 'hp_pct': 86.61702728271484, 'deadly': False}
+     -5.1 Mabredavm order {'spell': 0, 'state': 'issued', 'need': 0}
+     -5.1 Mabredavm order {'spell': 0, 'state': 'accepted', 'need': 982575.6875}
+     -4.0 Mabredavm order {'spell': 0, 'state': 'issued', 'need': 'hazard'}
+     -4.0 Mabredavm order {'spell': 0, 'state': 'accepted', 'need': 'hazard'}
+     -3.8 Mabredavm order {'spell': 0, 'state': 'issued', 'need': 0}
+     -3.8 Mabredavm order {'spell': 0, 'state': 'issued', 'need': 0}
+     -3.8 Mabredavm order {'spell': 0, 'state': 'expired', 'need': 1033733.3125}
+     -3.6 Mabredavm order {'spell': 0, 'state': 'accepted', 'need': 1032853.625}
+     -3.6 Mabredavm order {'spell': 0, 'state': 'accepted', 'need': 1036898.9375}
+     -3.6 Mabredavm order {'spell': 498, 'state': 'cancelled', 'projected_pct': -15.106600761413574}
+     -3.4 Mabredavm order {'spell': 0, 'state': 'expired', 'need': 1036898.9375}
+     -3.4 Mabredavm order {'spell': 0, 'state': 'expired', 'need': 1055120.5}
+     -3.4 Mabredavm order {'spell': 0, 'state': 'expired', 'need': 982575.6875}
+     -2.4 Mogrunvm order {'spell': 0, 'state': 'issued', 'need': 'hazard'}
+     -2.4 Mogrunvm order {'spell': 0, 'state': 'accepted', 'need': 'hazard'}
+     -2.3 Mogrunvm order {'spell': 0, 'state': 'landed', 'target': 'Glacial Tomb'}
+     -2.3 Mogrunvm order {'spell': 0, 'state': 'issued', 'target': 'Avatar of Determination'}
+     -2.3 Mogrunvm order {'spell': 0, 'state': 'accepted', 'target': 'Avatar of Determination'}
+     -2.2 Mabredavm order {'spell': 498, 'state': 'landed', 'projected_pct': 100}
+     -2.0 Mabredavm order {'spell': 0, 'state': 'expired', 'need': 1142301.75}
+     -2.0 Mabredavm order {'spell': 0, 'state': 'fired', 'need': 'hazard'}
+     -1.9 Mabredavm cast_verified {'spell': 498, 'target': 'Mabredavm'}
+     -1.8 Mogrunvm order {'spell': 0, 'state': 'fired', 'target': 'Avatar of Determination'}
+     -1.7 Mabredavm order {'spell': 0, 'state': 'landed', 'need': 'hazard'}
+     -1.0 Mabredavm order {'spell': 0, 'state': 'expired', 'need': 959724.75}
+     -1.0 Mabredavm order {'spell': 31821, 'state': 'issued'}
+     -0.9 Mabredavm order {'spell': 31821, 'state': 'accepted'}
+     -0.3 Mabredavm order {'spell': 31821, 'state': 'fired'}
+     -0.3 Mabredavm order {'spell': 31821, 'state': 'landed'}
+     0.0 Mogrunvm order {'spell': 0, 'state': 'landed', 'need': 'hazard'}
+     0.0 Mabredavm cast_verified {'spell': 31821, 'target': 'Mabredavm'}
+     0.2 Mogrunvm order {'spell': 0, 'state': 'landed', 'target': 'Avatar of Determination'}
+5 struck 1 die within 6 s

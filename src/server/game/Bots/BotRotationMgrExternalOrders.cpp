@@ -277,6 +277,8 @@ namespace
             return Reason::TargetDead;
         if (target != bot && (!bot->IsWithinDistInMap(target, ReachOf(info, bot)) || !bot->IsWithinLOSInMap(target)))
             return Reason::Range;
+        if (InterferenceRefuses(bot, target))
+            return Reason::Interference;
         return Reason::None;
     }
 }
@@ -525,9 +527,8 @@ void BotRotationMgr::PlanExternalOrders(BotInstanceController& controller, Map* 
                 }
                 if (agent.Alive && reach > 0.0f)
                     for (Player* const target : members)
-                        if (target->IsAlive() && (target == member
-                            || (member->IsWithinDistInMap(target, reach) && member->IsWithinLOSInMap(target))))
-                            agent.InReach.push_back(target->GetGUID());
+                        if (target->IsAlive() && (target == member || (member->IsWithinDistInMap(target, reach) && member->IsWithinLOSInMap(target))))
+                            (InterferenceRefuses(member, target) ? agent.Across : agent.InReach).push_back(target->GetGUID());
                 if (!projector && agent.Alive)
                     projector = member;
                 snapshot.Agents.push_back(std::move(agent));

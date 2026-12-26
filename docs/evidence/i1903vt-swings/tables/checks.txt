@@ -1,0 +1,6 @@
+unit tests, fresh work directory, commit 0da01e1219d3:
+All tests passed (823381 assertions in 1853 test cases)
+tidy gate --base 1d689457d1e --tip 0da01e1219d3 (the branch slice/i1903vs was gone by then; its last commit):
+tidy: 2 of 2 TU(s) compared in 230 s, 0 checked at the base: 0 new, 0 existing, 1 suppressed
+wow-sql-migration check: verdict: ok (no SQL changed)
+running revision ok: i1903vt runs 0da01e1219d3 (its tree HEAD)

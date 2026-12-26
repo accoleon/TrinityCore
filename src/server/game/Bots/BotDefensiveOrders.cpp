@@ -17,14 +17,19 @@
 
 #include "BotDefensiveOrders.h"
 #include "BotDefensiveAura.h"
+#include "BotDungeonRoute.h"
 #include "BotEventLog.h"
 #include "BotInstanceController.h"
 #include "BotLfgMgr.h"
+#include "BotPrePull.h"
 #include "BotRotationMgr.h"
 #include "BotRotationMgrInternal.h"
 #include "BotTimeline.h"
 #include "GameTime.h"
+#include "Creature.h"
 #include "Group.h"
+#include "InstanceScript.h"
+#include "Map.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
 #include "SpellAuraDefines.h"
@@ -51,6 +56,11 @@ namespace
     constexpr uint32 PLAN_FRESH_MS = 1000;
     // An attacker still on its way counts when it arrives within this.
     constexpr uint32 ARRIVES_MS = Value::WEIGHED_MS;
+    // A tank's answer to its declared hits that is back sooner is its mitigation; one that takes longer is weighed.
+    constexpr uint32 MITIGATION_RECOVERY_MS = 60000;
+    // The route ahead of a party is read this often, and walked at this pace.
+    constexpr uint32 AHEAD_READ_MS = 1000;
+    constexpr float WALK_YD_PER_S = 6.0f;
     // More maximum health where a script sets the amount.
     constexpr float SCRIPTED_HEALTH_PCT = 30.0f;
 
@@ -127,7 +137,7 @@ namespace
     }
 
     /// The defensives \a program casts on the bot itself that the value rule decides on, by what their data takes off. What answers a tank's
-    /// declared hits is its mitigation, and a group cooldown or an external is another plan's.
+    /// declared hits and is back soon is its mitigation, and a group cooldown or an external is another plan's.
     std::vector<uint32> ScopeOf(Player* bot, BotRotationDsl::Program const& program)
     {
         std::vector<uint32> const mitigation = TankHitSpellsOf(program);
@@ -148,7 +158,7 @@ namespace
                 continue;
             uint32 const recoveryMs = SpellRecoveryMs(info, bot);
             if (recoveryMs <= LEAST_RECOVERY_MS || recoveryMs >= MOST_RECOVERY_MS || !EffectOf(bot, spell).Any()
-                || std::find(mitigation.begin(), mitigation.end(), spell) != mitigation.end()
+                || (recoveryMs <= MITIGATION_RECOVERY_MS && std::find(mitigation.begin(), mitigation.end(), spell) != mitigation.end())
                 || std::any_of(others.begin(), others.end(), [&](auto const& one) { return std::get<0>(one) == spell; }))
                 continue;
             out.push_back(spell);
@@ -169,9 +179,9 @@ namespace
     }
 
     /// What \a list expects at \a member from now on, ages of \a ageMs counted. The creatures on their way to \a player count with
-    /// \a arrivals alone, a cast a kicker has the order for with \a kicked alone.
+    /// \a arrivals alone, a cast a kicker has the order for with \a kicked alone, a strike it still has the time to walk out of with \a walked alone.
     Value::Outlook OutlookOf(BotInstanceController& controller, Player const* player, BotTimeline::List const& list, BotTimeline::Member const& member, uint32 ageMs,
-        bool arrivals, bool kicked)
+        bool arrivals, bool kicked, bool walked = false)
     {
         Value::Outlook out;
         float const pct = 100.0f / float(std::max<uint64>(1, member.MaxHealth));
@@ -183,8 +193,12 @@ namespace
             BotTimeline::Entry const* const entry = event.Entry >= 0 && uint32(event.Entry) < list.Entries.size() ? &list.Entries[uint32(event.Entry)] : nullptr;
             if (entry && !kicked && KickOrdered(controller, player, *entry))
                 continue;
+            // The member walks out of what it still has the time to leave: that is no loss, unless it is held there.
+            if (entry && !walked && event.TargetIndex < entry->Targets.size() && Value::Leaves(entry->LandMs, entry->DueMs, ageMs, entry->Targets[event.TargetIndex].LeaveMs))
+                continue;
             bool const melee = entry && !entry->SpellId;
             Value::Incoming hit{ event.Ms - ageMs, event.Amount * pct, melee ? 1u : entry ? entry->SchoolMask : Value::ALL_SCHOOLS, melee, entry && entry->AreaHit };
+            hit.Burns = entry && entry->Burns();
             // Damage already on the member ticks on; a cast is not known to come again.
             if (!entry)
                 out.Streams.push_back({ 0, hit.Pct * 1000.0f / float(std::max<uint32>(1000, sBotTimeline->HorizonMs())), hit.Schools, false, false });
@@ -220,6 +234,41 @@ namespace
             }
         }
         return out;
+    }
+
+    /// Reads the time until \a player's party meets the nearest pull ahead of it on its route, with \a fightLeftSec of this fight to go.
+    Value::Ahead AheadOf(BotInstanceController& controller, Player const* player, Group const* group, float fightLeftSec)
+    {
+        Value::Ahead ahead;
+        auto const* const run = controller.FindRun(group->GetGUID());
+        if (!run || run->MapId != player->GetMapId())
+            return ahead;
+        Player const* const tank = ObjectAccessor::GetPlayer(player->GetMap(), run->Tank);
+        Player const* const from = tank ? tank : player;
+        uint32 const fightMs = uint32(std::clamp(fightLeftSec, 0.0f, 3600.0f) * 1000.0f);
+        auto const reach = [&](float x, float y) { return fightMs + BotPrePull::BossEtaMs(from->GetExactDist2d(x, y), WALK_YD_PER_S); };
+        auto const sooner = [](std::optional<uint32>& ms, uint32 other) { ms = std::min(ms.value_or(other), other); };
+        if (BotDungeonRoute::Route const* const route = run->PullRoute.Route.get())
+            for (BotDungeonRoute::Pull const& pull : route->Pulls)
+            {
+                if (pull.Place() <= run->PullRoute.LastPull || pull.Spawns.empty())
+                    continue;
+                Creature const* waiting = nullptr;
+                for (uint64 const spawn : pull.Spawns)
+                {
+                    auto const range = player->GetMap()->GetCreatureBySpawnIdStore().equal_range(spawn);
+                    for (auto it = range.first; it != range.second && !waiting; ++it)
+                        if (it->second->IsAlive() && !it->second->IsInCombat())
+                            waiting = it->second;
+                }
+                if (!waiting)
+                    continue;
+                uint32 const ms = reach(waiting->GetPositionX(), waiting->GetPositionY());
+                // The end of the fight is not known: neither is when the next pull is met.
+                if (fightLeftSec >= 0.0f)
+                    sooner(ahead.NextMs, ms);
+            }
+        return ahead;
     }
 
     /// Reports what \a player is expected to take, by parts, once in `FORECAST_REPORT_MS`, and each circle a member carries and
@@ -348,13 +397,28 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
     Value::Outlook const near = OutlookOf(controller, player, *list, *projected, nowMs - list->BuiltMs, !tank || !player->isMoving(), false);
     PlanKept(player, near, state, nowMs);
     state.Near = near;
-    Value::Outlook const worst = OutlookOf(controller, player, *list, *projected, nowMs - list->BuiltMs, true, true);
+    Value::Outlook const worst = OutlookOf(controller, player, *list, *projected, nowMs - list->BuiltMs, true, true, true);
     float const lossPct = Value::LossPct(outlook, 0, Value::WEIGHED_MS);
     if (lossPct > 0.0f && nowMs - state.SampledMs >= Value::SAMPLE_MS)
     {
-        state.Track.Add(lossPct);
+        state.Track.Add(lossPct, nowMs);
         state.SampledMs = nowMs;
     }
+    Value::Ahead ahead;
+    if (Group const* const group = player->GetGroup())
+    {
+        BotDefensiveOrders::PartyState& party = controller.ResourceBoard().Worth.Parties[group->GetGUID()];
+        if (!party.AheadMs || nowMs - party.AheadMs >= AHEAD_READ_MS)
+        {
+            party.Ahead = AheadOf(controller, player, group, fightLeftSec);
+            party.AheadMs = nowMs;
+        }
+        ahead = party.Ahead;
+    }
+    if (fightLeftSec >= 0.0f)
+        ahead.FightMs = uint32(std::min(fightLeftSec, 3600.0f) * 1000.0f);
+    ahead.RestPct = Value::LossPct(outlook, Value::WEIGHED_MS, Value::WEIGHED_MS);
+    ahead.Tank = tank;
 
     ReportForecast(player, *list, near, OutlookOf(controller, player, *list, *projected, nowMs - list->BuiltMs, false, false), state, nowMs);
 
@@ -390,7 +454,7 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
             if (listed.Spell == own.Spell)
             {
                 listed.WorthPct = Value::WorthPct(outlook, effect);
-                listed.BarPct = Value::BarPct(effect, state.Track, tank);
+                listed.BarPct = Value::BarPct(effect, state.Track, ahead);
             }
         // An absorb is spent by what it takes: it leaves the member open to the next stretch.
         if (own.StandsUntilMs)
@@ -403,7 +467,7 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
     }
     state.Open = Value::Opens(facts, blowAhead);
     Value::Verdict verdict = Value::Verdict::NoneReady;
-    std::optional<Value::Choice> const choice = Value::Choose(facts, outlook, options, state.Track, &verdict);
+    std::optional<Value::Choice> const choice = Value::Choose(facts, outlook, options, state.Track, &verdict, ahead);
     uint32 const spell = choice ? ready[choice->Index].Spell : 0;
     uint32 const leadMs = BotDefensivePlan::Config().LeadMs;
     if (choice && (spell != state.Spell || nowMs - state.SinceMs >= leadMs))
@@ -412,7 +476,9 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
         BotEvent("Group", "controller", "defensive_worth").Bot(player).By("framework").UInt("spell", spell).Real("worth_pct", choice->WorthPct)
             .Real("loss_pct", choice->LossPct).Real("bar_pct", choice->BarPct).Real("ahead_pct", lossPct).Real("hp_pct", facts.HealthPct)
             .Real("heal_pct_sec", facts.HealPctPerSec).Bool("tank", tank).Bool("deadly", facts.Deadly).Bool("endangered", facts.Endangered).Real("lost_pct", facts.LostPct).UInt("samples", state.Track.Count())
-            .UInt("ready", uint32(options.size())).Real("fight_left_s", fightLeftSec).Emit();
+            .UInt("ready", uint32(options.size())).Real("fight_left_s", fightLeftSec)
+            .Real("usual_pct", state.Track.UsualBest(options[choice->Index].RecoveryMs).value_or(-1.0f)).Int("next_ms", ahead.NextMs ? int32(*ahead.NextMs) : -1)
+            .Real("rest_pct", ahead.RestPct).Emit();
     }
     state.Spell = spell;
 
@@ -522,6 +588,18 @@ float BotDefensiveOrders::LostPctOf(Player const* player)
             if (GameTime::GetGameTimeMS() - atMs <= Value::LOST_MS)
                 lost += pct;
     return lost;
+}
+
+float BotDefensiveOrders::NearLossPct(Player const* bot)
+{
+    BotControllerRef const controller = BotControllerRef::OfObject(bot);
+    MemberState const* const plan = controller ? PlanOf(*controller, bot) : nullptr;
+    float loss = 0.0f;
+    if (plan)
+        for (Value::Incoming const& hit : plan->Near.Hits)
+            if (!hit.Burns && hit.Ms < Value::BLOW_MS)
+                loss += hit.Pct;
+    return loss;
 }
 
 std::pair<uint32, uint32> BotDefensiveOrders::KeptCastOf(Player const* bot)

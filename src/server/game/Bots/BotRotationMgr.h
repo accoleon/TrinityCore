@@ -1247,7 +1247,8 @@ public:
     /// (`BotBlowHeal::FullHealOn`), over a cast of its own.
     void RunFullHeal(Player* bot);
     /// Every engaged tick, casting or not: the last answer of a \a bot that dies at half its health or less, the ready defensive of its own that
-    /// takes the most off what is expected (`BotDefensiveValue::LastAnswer`), whatever plan keeps it, over a cast of its own.
+    /// takes the most off what is expected (`BotDefensiveValue::LastAnswer`), whatever plan keeps it, over a cast of its own. Above half its health
+    /// an immunity alone (`BotDefensiveValue::AnswersAt`).
     void RunLastAnswer(Player* bot);
     /// Out of combat: a healer heals the member of its party under a harmful periodic effect (`BotAftercare`). It stands up from its drink and
     /// stops its walk for a cast. True when it cast or waits for its global cooldown.

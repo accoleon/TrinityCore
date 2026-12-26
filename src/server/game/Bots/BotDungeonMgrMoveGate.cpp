@@ -862,13 +862,27 @@ namespace
 {
     /// `BotStandOpener::WaitsForTank` on a spawned creature, a boss whose encounter has not begun included: its first hit is the
     /// tank's too. A summon (a passive add has no threat list to read) and a creature of an encounter in progress are not waited for.
-    bool WaitsForTank(Creature const* creature, Player const* tank)
+    bool WaitsForTank(BotInstanceController::Run& run, Player* bot, Creature* creature, Player const* tank)
     {
-        if (!creature->GetSpawnId() || !creature->HasReactState(REACT_AGGRESSIVE) || !creature->CanHaveThreatList())
-            return false;
-        if (InstanceScript const* const script = creature->GetInstanceScript(); script && script->IsEncounterInProgress())
+        if (!creature->GetSpawnId() || !creature->CanHaveThreatList() || !BotStandOpener::TankOpens(creature->HasReactState(REACT_AGGRESSIVE),
+            creature->HasReactState(REACT_DEFENSIVE), BotDungeonDetail::IsEncounterBoss(creature)))
             return false;
         float const threat = creature->GetThreatManager().GetThreat(tank);
+        if (InstanceScript const* const script = creature->GetInstanceScript(); script && script->IsEncounterInProgress())
+        {
+            if (BotStandOpener::BossStruck(threat, tank->GetMaxHealth()) || !creature->IsEngaged() || !BotDungeonDetail::IsEncounterBoss(creature))
+                return false;
+            Player const* const victim = creature->GetVictim() ? creature->GetVictim()->ToPlayer() : nullptr;
+            uint32 const now = getMSTime();
+            bool fresh = false;
+            uint32 const since = LeftSince(run, creature, now, fresh);
+            bool const waits = BotStandOpener::WaitsForBossStrike(false, victim && victim != tank && sBotLfgMgr->IsPartyTank(victim), getMSTimeDiff(since, now));
+            if (fresh && waits)
+                BotEvent("Combat", "target", "left_to_tank").Bot(bot).Str("target", creature->GetName()).UInt("entry", creature->GetEntry())
+                    .Str("target_guid", creature->GetGUID().ToString()).Str("why", "boss_opening").Real("tank_yd", tank->GetDistance(creature))
+                    .Str("victim", victim ? victim->GetName() : "").Emit();
+            return waits;
+        }
         return BotStandOpener::WaitsForTank(creature->IsEngaged(), creature->GetVictim() == tank, creature->isMoving(),
             tank->GetExactDist2d(creature) - creature->GetCombatReach(),
             100.0f * threat / float(std::max<uint64>(creature->GetMaxHealth(), 1)));
@@ -1027,14 +1041,14 @@ bool BotDungeonMgr::OpenAllowed(Player* bot, Unit* target, char const* kind)
         Group* const party = bot->GetGroup();
         float const reach = std::strcmp(kind, "pet") == 0 ? BOT_DUNGEON_CHAIN_PET_YD : BOT_DUNGEON_CHAIN_ASSIST_YD;
         return party && FightsParty(creature, party) && creature->GetExactDist2d(run.Chain.ChainWait) <= reach
-            && !WaitsForTank(creature, tank) && !(picks && LeavesToTank(run, bot, creature, tank));
+            && !WaitsForTank(run, bot, creature, tank) && !(picks && LeavesToTank(run, bot, creature, tank));
     }
 
     Group* const group = bot->GetGroup();
     if (!group)
         return true;
     if (FightsParty(creature, group))
-        return !WaitsForTank(creature, tank) && !(picks && LeavesToTank(run, bot, creature, tank));
+        return !WaitsForTank(run, bot, creature, tank) && !(picks && LeavesToTank(run, bot, creature, tank));
     // A keystone affix's caster (an Orb of Ascendance) is summoned into the party's fight, not a pack to pull.
     if (BotRotationMgr::IsAffixCaster(creature->GetEntry()))
         return true;

@@ -955,6 +955,8 @@ namespace BotDispelPlan
         // The walks under way.
         for (Crossing crossing : lane.Crossings())
         {
+            if (crossing.Heals)
+                continue;
             Agent const* const healer = snapshot.FindAgent(crossing.Dispeller);
             auto const need = std::find_if(needs.begin(), needs.end(), [&](Need const& one)
                 { return one.Bearer == crossing.Bearer && one.Aura == crossing.Aura && one.Caster == crossing.Caster; });
@@ -1016,5 +1018,55 @@ namespace BotDispelPlan
             }
         }
         return out;
+    }
+
+    std::optional<Crossing> PlanHealCrossing(ObjectGuid healer, float healerPct, std::vector<Patient> const& patients, Crossing const* under, uint32 nowMs,
+        Config const& config)
+    {
+        if (under && (Diff(nowMs, under->SinceMs) > int64(config.CrossMaxMs) || (under->ClearMs && Diff(nowMs, under->ClearMs) > int64(CROSS_HEAL_MS))))
+            under = nullptr;
+        // The lowest the healer would leave behind.
+        float reachedPct = healerPct;
+        for (Patient const& patient : patients)
+            if (!patient.Bar)
+                reachedPct = std::min(reachedPct, patient.HealthPct);
+
+        Patient const* lowest = nullptr;
+        Crosser walker = Crosser::None;
+        for (Patient const& patient : patients)
+        {
+            bool const goesOn = under && under->Bearer == patient.Member;
+            if (!(goesOn ? patient.HealthPct < CROSS_UNTIL_PCT || patient.Falls : patient.Bar && (patient.HealthPct <= CROSS_BELOW_PCT || patient.Falls)))
+                continue;
+            // On one side the walker holds its place: the other's own order would lead it back over the edge.
+            Crosser const who = patient.Bar ? WhoCrosses(patient.Bar->Dispeller, patient.Bar->Bearer) : under->BearerWalks ? Crosser::Bearer : Crosser::Dispeller;
+            if (who == Crosser::None || (who == Crosser::Dispeller && patient.Bar && reachedPct <= CROSS_BELOW_PCT && reachedPct <= patient.HealthPct))
+                continue;
+            if (!lowest || patient.HealthPct < lowest->HealthPct)
+            {
+                lowest = &patient;
+                walker = who;
+            }
+        }
+        if (!lowest)
+            return std::nullopt;
+        Crossing crossing;
+        if (under && under->Bearer == lowest->Member)
+            crossing = *under;
+        else
+            crossing.SinceMs = nowMs;
+        crossing.Heals = true;
+        crossing.Bearer = lowest->Member;
+        crossing.Dispeller = healer;
+        crossing.BearerWalks = walker == Crosser::Bearer;
+        if (lowest->Bar)
+        {
+            crossing.BarAura = lowest->Bar->Aura;
+            crossing.Source = lowest->Bar->Source;
+            crossing.ClearMs = 0;
+        }
+        else if (!crossing.ClearMs)
+            crossing.ClearMs = nowMs ? nowMs : 1;
+        return crossing;
     }
 }

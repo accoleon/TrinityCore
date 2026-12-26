@@ -1,0 +1,8 @@
+uq.sqlite keys 8 falls 5 a key minute 0.022 {('to 800', 'same'): 2, ('gather 1-2 (<240 s)', 'same'): 2, ('later', 'same'): 1} most in one key [(1, 1), (3, 1), (5, 1), (6, 1)]
+   died with an immunity ready: []
+ul.sqlite keys 14 falls 9 a key minute 0.022 {('ridge 800-1010', 'same'): 3, ('ridge 800-1010', 'apart'): 1, ('gather 1-2 (<240 s)', 'same'): 2, ('to 800', 'same'): 2, ('later', 'same'): 1} most in one key [(1, 2), (2, 2), (5, 2), (9, 1)]
+   died with an immunity ready: []
+vj.sqlite keys 14 falls 41 a key minute 0.099 {('later', 'same'): 8, ('ridge 800-1010', 'apart'): 1, ('to 800', 'same'): 12, ('gather 1-2 (<240 s)', 'same'): 19, ('ridge 800-1010', 'same'): 1} most in one key [(13, 8), (9, 6), (3, 5), (8, 5)]
+   died with an immunity ready: [('Mabredajc', 1301, 642, 'health 1 s before 90'), ('Mireldajc', 823, 31224, 'health 1 s before 38'), ('Mabredajd', 571, 642, 'health 1 s before 51'), ('Mabredajl', 573, 642, 'health 1 s before 85')]
+vi.sqlite keys 14 falls 31 a key minute 0.076 {('ridge 800-1010', 'apart'): 4, ('gather 1-2 (<240 s)', 'same'): 16, ('to 800', 'same'): 4, ('later', 'apart'): 1, ('later', 'same'): 2, ('ridge 800-1010', 'same'): 4} most in one key [(3, 11), (6, 7), (4, 7), (14, 2)]
+   died with an immunity ready: [('Mabredavg', 1605, 642, 'health 1 s before 100'), ('Mabredavf', 954, 642, 'health 1 s before 76'), ('Mireldavd', 185, 31224, 'health 1 s before 25')]

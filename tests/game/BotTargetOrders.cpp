@@ -2268,10 +2268,14 @@ TEST_CASE("Target planner: a burning creature whose melee places are covered is 
 
 TEST_CASE("Target planner: a member strikes a burning creature on instead of a heal that saves nobody", "[bottarget]")
 {
-    STATIC_REQUIRE(StrikesOn(45.0f, 12.0f, 20.0f, 2.0f, 6.0f));         // it outlives the next strike
-    STATIC_REQUIRE_FALSE(StrikesOn(15.0f, 12.0f, 20.0f, 2.0f, 6.0f));   // the heal has it outlive the strike
-    STATIC_REQUIRE(StrikesOn(15.0f, 12.0f, 20.0f, 2.0f, 1.0f));         // the creature is dead before
-    STATIC_REQUIRE(StrikesOn(5.0f, 12.0f, 20.0f, 2.0f, 6.0f));          // the heal does not suffice
+    STATIC_REQUIRE(StrikesOn(45.0f, 12.0f, 20.0f, 2.0f, 6.0f, 0.0f));         // it outlives the next strike
+    STATIC_REQUIRE_FALSE(StrikesOn(15.0f, 12.0f, 20.0f, 2.0f, 6.0f, 0.0f));   // the heal has it outlive the strike
+    STATIC_REQUIRE(StrikesOn(15.0f, 12.0f, 20.0f, 2.0f, 1.0f, 0.0f));         // the creature is dead before
+    STATIC_REQUIRE(StrikesOn(5.0f, 12.0f, 20.0f, 2.0f, 6.0f, 0.0f));    // the heal does not suffice
+    // What else lands counts with the strike, and the creature's death does not stop it.
+    STATIC_REQUIRE_FALSE(StrikesOn(45.0f, 12.0f, 20.0f, 2.0f, 6.0f, 30.0f));
+    STATIC_REQUIRE_FALSE(StrikesOn(35.0f, 12.0f, 20.0f, 2.0f, 1.0f, 40.0f));
+    STATIC_REQUIRE(StrikesOn(35.0f, 12.0f, 20.0f, 2.0f, 1.0f, 30.0f));
 }
 
 TEST_CASE("Target planner: no guard goes to a caster out of the healer's reach", "[bottarget]")

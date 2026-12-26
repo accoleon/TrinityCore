@@ -161,6 +161,7 @@ namespace BotDispelPlan
         ObjectGuid Source;              // the caster of the aura that bars it
         uint32 SinceMs = 0;
         uint32 ClearMs = 0;             // nothing has barred the healer from the bearer since then, 0 while it is barred
+        bool Heals = false;             // for a heal, not for a cure (`PlanHealCrossing`): `Dispeller` is the healer, `Bearer` the member it heals
 
         ObjectGuid Walker() const { return BearerWalks ? Bearer : Dispeller; }
         ObjectGuid Toward() const { return BearerWalks ? Dispeller : Bearer; }
@@ -408,6 +409,25 @@ namespace BotDispelPlan
     /// healer. A walk goes on, with the same walker while it can walk, until its need ends: the walker holds its place on the other's side.
     std::vector<Crossing> PlanCrossings(Snapshot const& snapshot, Lane const& lane, Config const& config, std::vector<Order> const& orders,
         std::vector<Need> const& needs);
+
+    /// A member of a healer's party as the healer's walk for a heal weighs it.
+    struct Patient
+    {
+        ObjectGuid Member;
+        float HealthPct = 100.0f;
+        bool Falls = false;             // what is known to land on it takes it below the floor
+        std::optional<Barred> Bar;      // the aura that bars the healer from it; none: the healer reaches it
+    };
+    /// A member across the edge of such an aura needs the healer at this health or when it falls, and until it is above the other.
+    constexpr float CROSS_BELOW_PCT = 50.0f, CROSS_UNTIL_PCT = 65.0f;
+    /// On one side the walker holds its place this long for the healer's casts: longer keeps it from its own.
+    constexpr uint32 CROSS_HEAL_MS = 2500;
+    /// The walk that brings \a healer and the lowest member it cannot target to one side of the aura that bars it, as no heal and no external reaches that
+    /// member: by `WhoCrosses`. The healer itself leaves nobody behind that stands lower, itself (\a healerPct) included. \a under: the walk of the last
+    /// plan, which goes on until its member is well or `CROSS_HEAL_MS` have passed on one side, `Config::CrossMaxMs` at most. None: nobody needs one, or
+    /// neither of the two can walk.
+    std::optional<Crossing> PlanHealCrossing(ObjectGuid healer, float healerPct, std::vector<Patient> const& patients, Crossing const* under, uint32 nowMs,
+        Config const& config);
 
     /// Sets each need's `RemovedMs`: the open orders of \a lane and \a orders land in `LandMs`, the rest wait for the healer (with no
     /// healer that cures the type, any member) whose cure is back first, in the order the needs are served.

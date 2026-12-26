@@ -71,34 +71,72 @@ namespace BotDefensiveValue
         return shares + std::min(effect.AbsorbPct, absorbable);
     }
 
-    void Track::Add(float lossPct)
+    void Track::Add(float lossPct, uint32 nowMs)
     {
-        ++_bins[std::min<std::size_t>(_bins.size() - 1, std::size_t(std::max(0.0f, lossPct) / float(BIN_PCT)))];
+        if (_blocks.empty())
+            _startMs = nowMs;
+        std::size_t block = (nowMs - _startMs) / BLOCK_MS;
+        if (block >= 2 * MOST_BLOCKS && block > _blocks.size() + MOST_BLOCKS)
+        {
+            // Nothing for as long as the whole track holds: it begins anew.
+            _blocks.clear();
+            _startMs = nowMs;
+            block = 0;
+        }
+        if (block >= _blocks.size())
+        {
+            _blocks.resize(block + 1, 0.0f);
+            _usual.clear();
+            if (_blocks.size() > 2 * MOST_BLOCKS)
+            {
+                std::size_t const gone = _blocks.size() - MOST_BLOCKS;
+                _blocks.erase(_blocks.begin(), _blocks.begin() + std::ptrdiff_t(gone));
+                _startMs += uint32(gone) * BLOCK_MS;
+                block -= gone;
+            }
+        }
+        _blocks[block] = std::max(_blocks[block], lossPct);
         ++_count;
     }
 
-    float Track::Heaviest(float share) const
+    std::optional<float> Track::UsualBest(uint32 recoveryMs) const
     {
-        float const wanted = std::max(1.0f, share * float(_count));
-        uint32 seen = 0;
-        for (std::size_t bin = _bins.size(); bin-- > 0;)
-            if ((seen += _bins[bin]) >= wanted)
-                return float(bin * BIN_PCT);
-        return 0.0f;
+        auto const [known, fresh] = _usual.try_emplace(recoveryMs);
+        if (!fresh)
+            return known->second;
+        std::size_t const length = std::max<std::size_t>(1, recoveryMs / BLOCK_MS);
+        // The last block still fills.
+        std::size_t const seen = _blocks.empty() ? 0 : _blocks.size() - 1;
+        float sum = 0.0f;
+        uint32 times = 0;
+        for (std::size_t from = 0; from + (length + 1) / 2 <= seen; ++from)
+            if (_blocks[from] > 0.0f)
+            {
+                sum += *std::max_element(_blocks.begin() + std::ptrdiff_t(from), _blocks.begin() + std::ptrdiff_t(std::min(seen, from + length)));
+                ++times;
+            }
+        if (times)
+            known->second = sum / float(times);
+        return known->second;
     }
 
-    float BarPct(Effect const& effect, Track const& track, bool tank)
+    float BarPct(Effect const& effect, Track const& track, Ahead const& ahead)
     {
-        float const recovery = float(std::max<uint32>(effect.RecoveryMs, 1000));
-        float const covers = std::min(tank ? COVER_MAX_TANK : COVER_MAX, (tank ? COVER_SHARE_TANK : COVER_SHARE) * float(WeighedMs(effect)) / recovery);
-        float const least = (tank ? LEAST_LOSS_TANK_PCT : LEAST_LOSS_PCT) * std::min(1.0f, recovery / float(FULL_RECOVERY_MS));
-        float const heaviest = track.Count() >= LEAST_SAMPLES ? track.Heaviest(covers) : FIRST_LOSS_PCT;
-        return std::max(heaviest, least) * float(WeighedMs(effect)) / float(WEIGHED_MS);
+        uint32 const recoveryMs = std::max<uint32>(effect.RecoveryMs, 1000);
+        float const least = LEAST_LOSS_PCT * std::min(1.0f, float(recoveryMs) / float(FULL_RECOVERY_MS));
+        float bar = FIRST_LOSS_PCT;
+        if (std::optional<float> const usual = track.UsualBest(recoveryMs))
+        {
+            bool const ending = ahead.FightMs && *ahead.FightMs <= 2 * WEIGHED_MS && ahead.NextMs && recoveryMs <= *ahead.NextMs;
+            float const best = ending ? std::min(*usual, ahead.RestPct) : *usual;
+            bar = best * (!ahead.Tank && recoveryMs >= LONG_RECOVERY_MS ? LONG_WORTH_SHARE : WORTH_SHARE);
+        }
+        return std::max(bar, least) * float(WeighedMs(effect)) / float(WEIGHED_MS);
     }
 
     bool InDanger(Facts const& facts, Outlook const& outlook)
     {
-        return facts.HealthPct <= HALF_PCT || facts.HealthPct - std::max(LossPct(outlook, 0, BLOW_MS), facts.LostPct) <= FALLS_LOW_PCT;
+        return facts.HealthPct <= HALF_PCT || facts.HealthPct - std::max(LossPct(outlook, 0, BLOW_MS), facts.LostPct) <= DIES_PCT;
     }
 
     bool Opens(Facts const& facts, bool blowAhead)
@@ -112,7 +150,7 @@ namespace BotDefensiveValue
         for (Incoming const& hit : outlook.Hits)
             if (hit.Pct >= HEAVY_PCT && hit.Ms < outlook.EndMs)
                 blows += hit.Pct;
-        return blows > 0.0f && facts.HealthPct - blows <= FALLS_LOW_PCT;
+        return blows > 0.0f && facts.HealthPct - blows <= DIES_PCT;
     }
 
     Outlook WithFelt(Outlook outlook, float lostPct)
@@ -173,6 +211,7 @@ namespace BotDefensiveValue
             case Verdict::FullHealth: return "full_health";
             case Verdict::UnderBar: return "under_bar";
             case Verdict::Waits: return "waits";
+            case Verdict::Slow: return "slow";
         }
         return "";
     }
@@ -195,7 +234,8 @@ namespace BotDefensiveValue
         }
     }
 
-    std::optional<Choice> Choose(Facts const& facts, Outlook const& outlook, std::vector<Effect> const& options, Track const& track, Verdict* verdict /*= nullptr*/)
+    std::optional<Choice> Choose(Facts const& facts, Outlook const& outlook, std::vector<Effect> const& options, Track const& track, Verdict* verdict /*= nullptr*/,
+        Ahead const& ahead /*= { }*/)
     {
         auto const say = [&](Verdict said) { if (verdict) *verdict = said; };
         if (options.empty())
@@ -209,16 +249,23 @@ namespace BotDefensiveValue
             return std::nullopt;
         }
         std::optional<Choice> best;
+        bool const slow = !facts.Deadly && !facts.Endangered && !facts.Tank && facts.HealthPct - std::max(LossPct(outlook, 0, BLOW_MS), facts.LostPct) > LEAVES_PCT;
+        bool kept = false;
         for (std::size_t i = 0; i < options.size(); ++i)
         {
-            Choice const choice{ i, WorthPct(outlook, options[i]), LossPct(outlook, 0, WeighedMs(options[i]), &options[i]), BarPct(options[i], track, facts.Tank) };
+            if (slow && options[i].RecoveryMs >= LONG_RECOVERY_MS)
+            {
+                kept = true;
+                continue;
+            }
+            Choice const choice{ i, WorthPct(outlook, options[i]), LossPct(outlook, 0, WeighedMs(options[i]), &options[i]), BarPct(options[i], track, ahead) };
             float const least = facts.Endangered ? std::min(DANGER_LOSS_PCT, choice.BarPct) : choice.BarPct;
             if (choice.WorthPct >= LEAST_WORTH_PCT && (facts.Deadly || choice.LossPct >= least) && (!best || choice.WorthPct > best->WorthPct))
                 best = choice;
         }
         if (!best)
         {
-            say(Verdict::UnderBar);
+            say(kept ? Verdict::Slow : Verdict::UnderBar);
             return std::nullopt;
         }
         if (!facts.Deadly && LossPct(outlook, 0, WAIT_MS, &options[best->Index]) <= 0.0f

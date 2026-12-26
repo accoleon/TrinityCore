@@ -179,6 +179,52 @@ namespace
         return side;
     }
 
+    /// Adds to \a crossings the walk of each party's healer to a member no heal reaches across the edge of an aura that bars targeting, or that member's
+    /// walk to the healer; a party with a walk for a cure keeps to that one.
+    void AddHealCrossings(BotInstanceController& controller, Map* map, std::vector<ObjectGuid> const& parties, BotDispelPlan::Lane const& lane,
+        BotDispelPlan::Config const& config, uint32 nowMs, std::vector<BotDispelPlan::Crossing>& crossings)
+    {
+        for (ObjectGuid const& party : parties)
+        {
+            Group* const group = sGroupMgr->GetGroupByGUID(party);
+            if (!group || group->isRaidGroup() || !controller.FindRun(party))
+                continue;
+            std::vector<Player*> members;
+            Player* healer = nullptr;
+            for (GroupReference const& reference : group->GetMembers())
+                if (Player* const member = reference.GetSource(); member && member->IsInWorld() && member->GetMap() == map && member->IsAlive())
+                {
+                    members.push_back(member);
+                    if (!healer && sBotRotationMgr->IsPartyHealer(member))
+                        healer = member;
+                }
+            BotAI const* const ai = healer && healer->IsInCombat() ? dynamic_cast<BotAI const*>(healer->GetAI()) : nullptr;
+            if (!ai || std::ranges::any_of(crossings, [&](BotDispelPlan::Crossing const& one)
+                { return std::ranges::any_of(members, [&one](Player const* member) { return member->GetGUID() == one.Bearer || member->GetGUID() == one.Dispeller; }); }))
+                continue;
+            float const reach = sBotRotationMgr->HealRange(healer);
+            std::vector<BotDispelPlan::Patient> patients;
+            for (Player* const member : members)
+            {
+                if (member == healer || !member->IsInCombat() || !healer->IsWithinDistInMap(member, reach) || !healer->IsWithinLOSInMap(member))
+                    continue;
+                BotDispelPlan::Patient patient;
+                patient.Member = member->GetGUID();
+                patient.HealthPct = member->GetHealthPct();
+                BotTimeline::View const view = sBotRotationMgr->TimelineViewOf(member);
+                patient.Falls = view.Present && view.DeadlyStaying && (view.StayingByAbility || !sBotLfgMgr->IsPartyTank(member));
+                ObjectGuid source;
+                if (uint32 const bar = ai->InterferenceBetween(member, source))
+                    patient.Bar = BotDispelPlan::Barred{ patient.Member, bar, source, SideOf(healer, member, members, bar, source), SideOf(member, healer, members, bar, source) };
+                patients.push_back(std::move(patient));
+            }
+            auto const under = std::ranges::find_if(lane.Crossings(), [healer](BotDispelPlan::Crossing const& one) { return one.Heals && one.Dispeller == healer->GetGUID(); });
+            if (std::optional<BotDispelPlan::Crossing> const crossing = BotDispelPlan::PlanHealCrossing(healer->GetGUID(), healer->GetHealthPct(), patients,
+                under != lane.Crossings().end() ? &*under : nullptr, nowMs, config))
+                crossings.push_back(*crossing);
+        }
+    }
+
     BotDispelPlan::Reason DispelOrderRefusal(Player* bot, uint32 spell, Unit* target)
     {
         using Reason = BotDispelPlan::Reason;
@@ -436,7 +482,9 @@ void BotRotationMgr::PlanDispelOrders(BotInstanceController& controller, Map* ma
     board.Yield(snapshot, needs, config);
     std::vector<BotDispelPlan::Order> orders = BotDispelPlan::PlanDispels(snapshot, board, config, needs);
     BotDispelPlan::ProjectRemovals(snapshot, board, config, orders, needs);
-    board.Cross(BotDispelPlan::PlanCrossings(snapshot, board, config, orders, needs));
+    std::vector<BotDispelPlan::Crossing> crossings = BotDispelPlan::PlanCrossings(snapshot, board, config, orders, needs);
+    AddHealCrossings(controller, map, snapshot.Parties, board, config, now, crossings);
+    board.Cross(std::move(crossings));
     board.Commit(snapshot, std::move(orders), std::move(needs));
     BotOrder::EmitChanges(controller.OrderBoard(), map);
 }

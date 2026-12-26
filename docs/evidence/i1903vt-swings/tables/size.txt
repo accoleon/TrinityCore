@@ -1,0 +1,62 @@
+level factor to +21 (median over creatures): +2 0.167 +3 0.175 +4 0.187 +5 0.203 +6 0.234 +7 0.249 +8 0.254 +9 0.261 +10 0.350 +11 0.405 +12 0.425 +13 0.461 +14 0.387 +15 0.447 +16 0.492 +17 0.716 +18 0.676 +19 0.619 +20 0.718 +21 1.000 +22 0.825 +23 0.907 +24 1.016 +25 1.101
+hitType counts: Counter({1: 43593, 7: 18495, 8: 9003, 0: 1922, 4: 1487, 10: 123, 2: 22, 5: 1})
+Territorial Matriarch    logs n  4107 unmitigated at +21: p1  1198 median  1382 p99  6400 max  7390 K | +21 log p1 1269 med 2575 max 3970
+Sentinel of Winter       logs n  1045 unmitigated at +21: p1  1463 median  1726 p99  2320 max  2378 K | +21 log p1 1700 med 1723 max 1853
+The Hoardmonger          logs n  1579 unmitigated at +21: p1   780 median  1537 p99  2309 max  2395 K | +21 log p1 849 med 1692 max 1775
+Nalorakk                 logs n   211 unmitigated at +21: p1  1722 median  1987 p99  2645 max  2668 K | +21 log p1 1940 med 1972 max 2005
+Avatar of Determination  logs n   695 unmitigated at +21: p1  1673 median  1807 p99  2425 max  2537 K | +21 log p1 1773 med 1806 max 1872
+Frigid Mauler            logs n  3250 unmitigated at +21: p1   959 median  1037 p99  1398 max  1456 K | +21 log p1 1008 med 1034 max 1113
+Spirit of Hunger         logs n   505 unmitigated at +21: p1  1197 median  1296 p99  1765 max  1850 K | +21 log p1 1261 med 1292 max 1323
+Grizzled Warbringer      logs n  1249 unmitigated at +21: p1   837 median   902 p99  1214 max  1269 K | +21 log p1 882 med 906 max 927
+Thornclaw Gatherer       logs n  7295 unmitigated at +21: p1   719 median   779 p99  1063 max  1109 K | +21 log p1 756 med 779 max 833
+Keen-Eyed Striker        logs n  3202 unmitigated at +21: p1   717 median   780 p99  1050 max  1099 K | +21 log p1 756 med 778 max 823
+Glacial Revenant         logs n  1580 unmitigated at +21: p1   718 median   779 p99  1050 max  1110 K | +21 log p1 757 med 776 max 830
+share left after mitigation, normal hits, by spec, +18 and more: median [p10 p90] n, armor
+  DeathKnight-Blood        0.25 [0.18 0.30] n 1257 armor 9808
+  DeathKnight-Frost        0.53 [0.53 0.53] n 1 armor 2729
+  DemonHunter-Havoc        0.58 [0.43 0.60] n 4 armor 1124
+  DemonHunter-Vengeance    0.12 [0.08 0.21] n 701 armor 12095
+  Druid-Guardian           0.13 [0.08 0.20] n 12342 armor 19402
+  Monk-Brewmaster          0.53 [0.45 0.57] n 2149 armor 1800
+  Paladin-Protection       0.19 [0.12 0.22] n 1018 armor 13922
+  Paladin-Retribution      0.56 [0.54 0.57] n 4 armor 3105
+  Rogue-Subtlety           0.72 [0.61 0.72] n 4 armor 1156
+  Shaman-Elemental         0.54 [0.48 0.54] n 5 armor 2984
+  Shaman-Restoration       0.53 [0.53 0.53] n 2 armor 2964
+  Warrior-Arms             0.58 [0.42 0.60] n 7 armor 2771
+avoided share by tank spec +18:  {'DemonHunter-Vengeance': 0.42, 'DeathKnight-Blood': 0.56, 'Warrior-Protection': 0.0, 'Monk-Brewmaster': 0.58, 'Druid-Guardian': 0.33, 'Paladin-Protection': 0.46}
+== ux.sqlite
+  Territorial Matriarch    tank  n  2804 normal  1175 original p1   187 med   342 p99  1132 max  1522 K armor 9788 outcomes {'normal': 1175, 'parry': 1458, 'miss': 86, 'dodge': 85}
+  Territorial Matriarch    other n     5 normal     4 original p1   411 med   425 p99   529 max   557 K armor 2855 outcomes {'normal': 4, 'immune': 1}
+  Sentinel of Winter       tank  n   815 normal   336 original p1   253 med   417 p99   513 max   518 K armor 9930 outcomes {'normal': 336, 'parry': 453, 'dodge': 26}
+  Sentinel of Winter       other n     3 normal     3 original p1   929 med   932 p99   932 max  1201 K armor 2855 outcomes {'normal': 3}
+  The Hoardmonger          tank  n  1370 normal   589 original p1   144 med   256 p99   507 max   530 K armor 9823 outcomes {'parry': 740, 'normal': 589, 'dodge': 41}
+  Nalorakk                 tank  n   122 normal    45 original p1   360 med   483 p99   581 max   606 K armor 9819 outcomes {'normal': 45, 'parry': 73, 'dodge': 4}
+  Nalorakk                 other n     1 normal     1 original p1  1099 med  1099 p99  1099 max  1099 K armor 2855 outcomes {'normal': 1}
+  Avatar of Determination  tank  n   581 normal   230 original p1   292 med   438 p99   565 max   594 K armor 10157 outcomes {'normal': 230, 'parry': 313, 'miss': 16, 'dodge': 22}
+  Frigid Mauler            tank  n  2665 normal  1141 original p1   150 med   244 p99   332 max   351 K armor 10075 outcomes {'parry': 1374, 'normal': 1141, 'dodge': 76, 'miss': 74}
+  Spirit of Hunger         tank  n   412 normal   169 original p1   160 med   318 p99   417 max   462 K armor 9903 outcomes {'miss': 5, 'normal': 169, 'parry': 227, 'dodge': 11}
+  Grizzled Warbringer      tank  n   872 normal   411 original p1   137 med   216 p99   458 max   497 K armor 10148 outcomes {'parry': 426, 'normal': 411, 'dodge': 23, 'miss': 12}
+  Grizzled Warbringer      other n     2 normal     1 original p1   390 med   390 p99   390 max   390 K armor 4777 outcomes {'normal': 1, 'parry': 1}
+  Thornclaw Gatherer       tank  n  5777 normal  2433 original p1   103 med   199 p99   300 max   319 K armor 9601 outcomes {'normal': 2433, 'parry': 3006, 'miss': 170, 'dodge': 168}
+  Thornclaw Gatherer       other n    46 normal    32 original p1   221 med   259 p99   443 max   465 K armor 4682 outcomes {'normal': 32, 'block': 3, 'miss': 4, 'crit': 2, 'parry': 4, 'dodge': 1}
+  Keen-Eyed Striker        tank  n  2891 normal  1162 original p1   106 med   197 p99   295 max   320 K armor 9600 outcomes {'normal': 1162, 'parry': 1564, 'dodge': 82, 'miss': 83}
+  Keen-Eyed Striker        other n    12 normal     9 original p1   243 med   303 p99   466 max   485 K armor 2855 outcomes {'normal': 9, 'dodge': 1, 'parry': 1, 'crit': 1}
+  Glacial Revenant         tank  n   694 normal   312 original p1   109 med   181 p99   224 max   247 K armor 10246 outcomes {'normal': 312, 'parry': 345, 'dodge': 21, 'miss': 16}
+== uq.sqlite
+  Territorial Matriarch    tank  n  1601 normal   665 original p1   172 med   339 p99  1117 max  1459 K armor 9897 outcomes {'normal': 665, 'parry': 836, 'dodge': 48, 'miss': 52}
+  Territorial Matriarch    other n     1 normal     1 original p1   499 med   499 p99   499 max   499 K armor 2855 outcomes {'normal': 1}
+  Sentinel of Winter       tank  n   475 normal   187 original p1   261 med   417 p99   510 max   519 K armor 10019 outcomes {'parry': 277, 'normal': 187, 'dodge': 11}
+  The Hoardmonger          tank  n   736 normal   296 original p1   133 med   238 p99   503 max   509 K armor 9874 outcomes {'parry': 412, 'normal': 296, 'dodge': 28}
+  Nalorakk                 tank  n    77 normal    33 original p1   328 med   497 p99   540 max   558 K armor 9825 outcomes {'parry': 43, 'normal': 33, 'dodge': 1}
+  Avatar of Determination  tank  n   341 normal   147 original p1   222 med   435 p99   537 max   547 K armor 10113 outcomes {'parry': 168, 'normal': 147, 'dodge': 15, 'miss': 11}
+  Frigid Mauler            tank  n  1527 normal   653 original p1   161 med   245 p99   307 max   324 K armor 10155 outcomes {'dodge': 45, 'normal': 653, 'parry': 770, 'miss': 59}
+  Spirit of Hunger         tank  n   198 normal    84 original p1   174 med   318 p99   438 max   440 K armor 10008 outcomes {'normal': 84, 'miss': 4, 'parry': 106, 'dodge': 4}
+  Spirit of Hunger         other n     1 normal     1 original p1   622 med   622 p99   622 max   622 K armor 2855 outcomes {'normal': 1}
+  Grizzled Warbringer      tank  n   505 normal   206 original p1   136 med   219 p99   295 max   481 K armor 9975 outcomes {'parry': 274, 'normal': 206, 'dodge': 15, 'miss': 10}
+  Grizzled Warbringer      other n     3 normal     3 original p1   282 med   283 p99   283 max   560 K armor 5732 outcomes {'normal': 3}
+  Thornclaw Gatherer       tank  n  3250 normal  1330 original p1   104 med   196 p99   296 max   346 K armor 9698 outcomes {'normal': 1330, 'parry': 1758, 'miss': 90, 'dodge': 72}
+  Thornclaw Gatherer       other n    13 normal     9 original p1   236 med   336 p99   461 max   471 K armor 2855 outcomes {'normal': 9, 'parry': 4}
+  Keen-Eyed Striker        tank  n  1666 normal   641 original p1   104 med   194 p99   289 max   363 K armor 9724 outcomes {'normal': 641, 'parry': 930, 'dodge': 50, 'miss': 45}
+  Keen-Eyed Striker        other n     2 normal     1 original p1   328 med   328 p99   328 max   328 K armor 3816 outcomes {'normal': 1, 'immune': 1}
+  Glacial Revenant         tank  n   442 normal   179 original p1   113 med   180 p99   226 max   244 K armor 10248 outcomes {'normal': 179, 'parry': 241, 'miss': 13, 'dodge': 9}

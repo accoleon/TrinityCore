@@ -58,11 +58,12 @@ when in_combat and knows(115203) and pull_gather == 2 and stand_ms > 0 and melee
 # the bank full 10% are enough, and a pool of two and a half times the maximum health goes at any health: its ticks alone kill.
 when in_combat and knows(132578) and stand_ms > 0 and victim and attackers >= 3 and ready(132578) -> cast 132578
 when in_combat and knows(119582) and stand_ms > 0 and has_aura(124273) and (self_aura_amount_hp_pct(124273, 1) >= 250 or (self_aura_amount_hp_pct(124273, 1) >= 100 and ((charges(119582) >= 2 and self_hp_pct <= 90) or self_hp_pct <= 70)) or self_hp_pct <= 35) and ready(119582) -> cast 119582
-# Celestial Infusion is cast from 80% health down. Black Ox Brew refills the brews from 60% health down once both Purifying Brew charges and
+# Celestial Infusion is cast from 80% health down, and at any health with three creatures or more on the tank: they spend the whole shield, and none is
+# worth more later. Black Ox Brew refills the brews from 60% health down once both Purifying Brew charges and
 # Celestial Infusion are spent, so its reset gives the stand another of each when the tank needs them.
 # No Celestial Infusion is cast while its absorb 1241059 is up: a second cast replaces the shield and drops what the first
 # had left. Black Ox Brew waits for that shield to be spent too, so the charge it grants is cast at once.
-when in_combat and knows(1241059) and stand_ms > 0 and self_hp_pct <= 80 and victim and target_distance <= 8 and not has_aura(1241059) and not has_aura(450711) and attackers >= 1 and ready(1241059) -> cast 1241059
+when in_combat and knows(1241059) and stand_ms > 0 and (self_hp_pct <= 80 or melee_attackers_within(8) >= 3) and victim and target_distance <= 8 and not has_aura(1241059) and not has_aura(450711) and attackers >= 1 and ready(1241059) -> cast 1241059
 when in_combat and knows(115399) and stand_ms > 0 and self_hp_pct <= 60 and charges(119582) == 0 and not ready(1241059) and not has_aura(1241059) and ready(115399) -> cast 115399
 # A boss cast that takes most of the bot's health before Stagger lands within 5 s: Celestial Infusion stands over it, and a
 # Purifying Brew charge is left for the Stagger it leaves. The rows below keep a charge of each for it.

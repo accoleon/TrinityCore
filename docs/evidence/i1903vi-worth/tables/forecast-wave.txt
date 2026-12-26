@@ -1,0 +1,34 @@
+('other', False) 16304 8 s expected 20 landed 31; 3 s 9 / 11; swings 8 s 0 / 0
+   expected 0-20: 11769 landed mean 18 quartiles 0 0 32; its other part 3 / 18
+   expected 20-40: 1795 landed mean 45 quartiles 21 36 62; its other part 28 / 45
+   expected 40-60: 837 landed mean 57 quartiles 39 52 75; its other part 49 / 57
+   expected 60-80: 781 landed mean 74 quartiles 54 74 92; its other part 69 / 73
+   expected 80-100: 484 landed mean 84 quartiles 63 84 101; its other part 86 / 84
+   expected 100-150: 436 landed mean 93 quartiles 63 98 124; its other part 115 / 92
+   expected 150-250: 173 landed mean 111 quartiles 57 105 156; its other part 171 / 110
+   expected 250-9999: 29 landed mean 94 quartiles 16 63 144; its other part 290 / 94
+('other', True) 10757 8 s expected 29 landed 32; 3 s 12 / 12; swings 8 s 0 / 0
+   expected 0-20: 5918 landed mean 12 quartiles 0 0 21; its other part 1 / 12
+   expected 20-40: 1284 landed mean 34 quartiles 16 32 49; its other part 30 / 34
+   expected 40-60: 1180 landed mean 51 quartiles 36 49 70; its other part 50 / 51
+   expected 60-80: 1100 landed mean 66 quartiles 52 67 79; its other part 71 / 66
+   expected 80-100: 866 landed mean 74 quartiles 57 75 88; its other part 89 / 74
+   expected 100-150: 385 landed mean 81 quartiles 53 83 116; its other part 116 / 81
+   expected 150-250: 24 landed mean 94 quartiles 59 99 151; its other part 169 / 94
+('tank', False) 4426 8 s expected 66 landed 90; 3 s 30 / 34; swings 8 s 54 / 67
+   expected 0-20: 1292 landed mean 40 quartiles 6 25 58; its other part 1 / 9
+   expected 20-40: 676 landed mean 57 quartiles 18 44 81; its other part 8 / 13
+   expected 40-60: 466 landed mean 95 quartiles 43 80 123; its other part 11 / 21
+   expected 60-80: 512 landed mean 104 quartiles 56 91 131; its other part 18 / 30
+   expected 80-100: 403 landed mean 115 quartiles 77 104 141; its other part 20 / 37
+   expected 100-150: 619 landed mean 133 quartiles 87 126 169; its other part 23 / 40
+   expected 150-250: 356 landed mean 172 quartiles 109 156 212; its other part 22 / 37
+   expected 250-9999: 102 landed mean 209 quartiles 132 190 274; its other part 11 / 30
+('tank', True) 2693 8 s expected 50 landed 56; 3 s 21 / 21; swings 8 s 26 / 24
+   expected 0-20: 452 landed mean 35 quartiles 16 27 51; its other part 4 / 11
+   expected 20-40: 884 landed mean 38 quartiles 17 33 55; its other part 9 / 18
+   expected 40-60: 498 landed mean 58 quartiles 37 56 78; its other part 30 / 39
+   expected 60-80: 309 landed mean 69 quartiles 45 61 91; its other part 38 / 45
+   expected 80-100: 266 landed mean 82 quartiles 60 77 104; its other part 45 / 52
+   expected 100-150: 236 landed mean 100 quartiles 74 98 125; its other part 55 / 61
+   expected 150-250: 48 landed mean 116 quartiles 81 112 140; its other part 75 / 77

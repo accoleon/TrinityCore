@@ -88,3 +88,13 @@ TEST_CASE("Every additional enemy of a chained strike takes the same share", "[B
     }
     REQUIRE(ChainUndo(0.0f, 2) == Catch::Approx(1.0f));
 }
+
+TEST_CASE("Purgatory leaves one health and takes only what a fatal hit has beyond it", "[Blood]")
+{
+    REQUIRE(PurgatoryTakes(220365, 90960) == 129406);
+    REQUIRE(PurgatoryTakes(1522223, 1520158) == 2066);
+    REQUIRE(PurgatoryTakes(90960, 90960) == 1);
+    // At one health every further hit is taken whole.
+    REQUIRE(PurgatoryTakes(118768, 1) == 118768);
+    REQUIRE(PurgatoryTakes(500, 90960) == 0);
+}

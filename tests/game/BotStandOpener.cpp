@@ -156,3 +156,22 @@ TEST_CASE("Stand opener: a hit of a worn effect does not hold a pack creature, a
     CHECK(HoldsByStrike(105000.0f, 900000000, true));
     CHECK_FALSE(HoldsByStrike(0.0f, 900000000, true));
 }
+
+TEST_CASE("Stand opener: a boss whose fight has begun is left to the tank's first strike", "[botstandopener]")
+{
+    using BotStandOpener::TankOpens;
+    using BotStandOpener::WaitsForBossStrike;
+    CHECK_FALSE(BotStandOpener::BossStruck(0.0f, 1750000));
+    CHECK_FALSE(BotStandOpener::BossStruck(9.0f, 1750000));
+    CHECK(BotStandOpener::BossStruck(70603.0f, 1750000));
+    CHECK(TankOpens(true, false, false));
+    CHECK(TankOpens(false, true, true));
+    CHECK_FALSE(TankOpens(false, true, false));
+    CHECK_FALSE(TankOpens(false, false, true));
+    CHECK(WaitsForBossStrike(false, false, 0));
+    CHECK(WaitsForBossStrike(false, false, BotStandOpener::BOSS_STRIKE_WAIT_MS - 1));
+    // The tank's strike landed, another tank holds it, or the tank does not come.
+    CHECK_FALSE(WaitsForBossStrike(true, false, 0));
+    CHECK_FALSE(WaitsForBossStrike(false, true, 0));
+    CHECK_FALSE(WaitsForBossStrike(false, false, BotStandOpener::BOSS_STRIKE_WAIT_MS));
+}
