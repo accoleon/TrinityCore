@@ -438,6 +438,10 @@ namespace BotPullChainRules
     /// A living creature that attacks a member joins it.
     constexpr bool JoinsPack(bool playerControlled, bool alive, bool known) { return !playerControlled && alive && !known; }
 
+    /// Whether a gather that ends is gathered again by the next pull of one of its creatures: its pull was let go (\a letGo) before any of it
+    /// fought the party (\a contact), so its packs still stand as the route gathers them.
+    constexpr bool GathersAgain(bool letGo, bool contact) { return letGo && !contact; }
+
     // ---- the orders -------------------------------------------------------------------------------------------------
 
     enum class Order : uint8 { Tag, Wait, Stack };

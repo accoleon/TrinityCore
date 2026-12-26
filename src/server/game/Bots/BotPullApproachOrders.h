@@ -281,7 +281,7 @@ private:
     static bool GoesToPlace(Player* tank, BotDungeonMgr::Run const& run);
     /// Whether \a tank, the gather of its `Tank` stand drawn, turns back to a pack that trails it (`BotPullApproach::MeetSpots`): the stand is a `Party`
     /// one then, where they meet. The spot and the way to it lie out of lasting ground and wake nothing.
-    static bool MeetsPack(Player* tank, BotDungeonMgr::Run& run);
+    static bool MeetsPack(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, uint32 now);
     /// Whether the puller of a `Tank` stand, its last pack drawn, brings the gather away from where it stands: a creature that is no part of
     /// it waits within its aggro radius, the members' spread and the clear margin of that place, and a clear place is near. The stand
     /// is a `Party` one there then.

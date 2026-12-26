@@ -17,6 +17,7 @@
 
 #include "BotAI.h"
 #include "BotBurstOrders.h"
+#include "BotFinishRules.h"
 #include "BotFloor.h"
 #include "BotGateOrders.h"
 #include "BotHazardMgr.h"
@@ -39,10 +40,12 @@
 #include "BotMgr.h"
 #include "BotOrderEmit.h"
 #include "BotGatherCapacity.h"
+#include "BotGatherProjection.h"
 #include "BotCasterEscort.h"
 #include "BotBoonOrders.h"
 #include "BotBossFloorOrders.h"
 #include "BotDungeonMgrInternal.h"
+#include "BotDungeonPrepRules.h"
 #include "BotOutputModel.h"
 #include "BotPriorityEnemy.h"
 #include "BotRotationMgr.h"
@@ -548,6 +551,70 @@ namespace
             progress.Ahead = BotStrikeOrder::Ahead(*order, progress);
         }
         return strikes;
+    }
+
+    /// The creatures of the last fight (\a run's `Finish`) among \a fighters that a few damage dealers of \a members end now (`BotFinish::Plan`): each of
+    /// those strikes its own in \a strikes, whatever its strike order says. The area damage counts for one that stands at the tank.
+    void AddFinishers(BotTargetPlan::Lane& lane, BotInstanceController::Run const* run, Map* map, std::vector<Player*> const& members,
+        std::vector<Creature*> const& fighters, std::map<ObjectGuid, Creature*>& strikes)
+    {
+        std::map<ObjectGuid, ObjectGuid>& finishers = lane.Finishers();
+        std::vector<Creature*> last;
+        if (run && run->MapId == map->GetId())
+            for (Creature* const creature : fighters)
+                if (run->Pull.Finish.contains(creature->GetGUID()) && !creature->HasBreakableByDamageCrowdControlAura()
+                    && !creature->IsImmunedToDamage(SPELL_SCHOOL_MASK_ALL))
+                    last.push_back(creature);
+        Player* tank = nullptr;
+        for (Player* const member : members)
+            if (member->IsAlive() && sBotLfgMgr->IsPartyTank(member))
+                tank = member;
+        if (last.empty() || !tank)
+        {
+            for (Player const* const member : members)
+                finishers.erase(member->GetGUID());
+            return;
+        }
+        std::vector<BotPriorityEnemy::Enemy> const enemies = EnemiesOf(tank, members, last);
+        double const areaPerSec = BotGatherCapacity::DamagePerCreature(tank, members, fighters.size()) * (1.0 - BotGatherProjection::FOCUS_SHARE);
+        std::vector<BotFinish::Left> left;
+        for (std::size_t i = 0; i < last.size(); ++i)
+            left.push_back({ BotGatherCapacity::HealthLeft(last[i]), enemies[i].HarmPerSec,
+                tank->GetExactDist2d(last[i]) - last[i]->GetCombatReach() <= StandCleaveYards ? areaPerSec : 0.0 });
+        std::vector<Player*> dealers;
+        std::vector<BotFinish::Hand> hands;
+        for (Player* const member : members)
+        {
+            if (!member->IsAlive() || member == tank || sBotRotationMgr->IsPartyHealer(member))
+                continue;
+            BotFinish::Hand hand;
+            hand.PerSec = BotGatherCapacity::StrikeDamage(tank, member);
+            auto const before = finishers.find(member->GetGUID());
+            for (std::size_t i = 0; i < last.size(); ++i)
+            {
+                hand.Reaches.push_back(member->GetExactDist2d(last[i]) <= BotDungeonPrepRules::FINISHES_YD && member->IsWithinLOSInMap(last[i]));
+                if (before != finishers.end() && before->second == last[i]->GetGUID())
+                    hand.On = int(i);
+            }
+            dealers.push_back(member);
+            hands.push_back(std::move(hand));
+        }
+        std::vector<int> const plan = BotFinish::Plan(left, hands);
+        for (std::size_t i = 0; i < dealers.size(); ++i)
+        {
+            ObjectGuid const member = dealers[i]->GetGUID();
+            if (plan[i] < 0)
+            {
+                finishers.erase(member);
+                continue;
+            }
+            Creature* const own = last[std::size_t(plan[i])];
+            strikes[member] = own;
+            if (std::exchange(finishers[member], own->GetGUID()) != own->GetGUID())
+                BotEvent("Group", "controller", "finish_order").By("framework").Str("member", dealers[i]->GetName()).UInt("entry", own->GetEntry())
+                    .UInt("guid", own->GetGUID().GetCounter()).Real("health", left[std::size_t(plan[i])].Health).Real("area_per_s", left[std::size_t(plan[i])].AreaPerSec)
+                    .Real("strikes_per_s", hands[i].PerSec).UInt("left", uint32(last.size())).UInt("fighting", uint32(fighters.size())).UInt("instance_id", map->GetInstanceId()).Emit();
+        }
     }
 
     BotAI* AiOf(Player* player)
@@ -1323,8 +1390,9 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                     .UInt("entry", priorityEnemy->GetEntry()).UInt("guid", priorityEnemy->GetGUID().GetCounter())
                     .Real("health_pct", priorityEnemy->GetHealthPct()).Bool("heals", sBotRotationMgr->RepeatsHeal(priorityEnemy)).UInt("stack", uint32(stack.size())).UInt("instance_id", map->GetInstanceId()).Emit();
         }
-        std::map<ObjectGuid, Creature*> const strikes = !policy && !carryBoss
+        std::map<ObjectGuid, Creature*> strikes = !policy && !carryBoss
             ? StrikesOf(standLane, controller.FindRun(groupGuid), map, members, fighters, stack, summoners, priorityEnemy, strikesInOrder, snapshot.NowMs) : std::map<ObjectGuid, Creature*>();
+        AddFinishers(standLane, controller.FindRun(groupGuid), map, members, fighters, strikes);
         // The median health a creature of the stack loses a second beside the priority enemy: the party's area damage on one.
         float areaPerSec = 0.0f;
         if (priorityEnemy)
@@ -1771,8 +1839,8 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                             continue;
                     }
                     // During the draw it breaks the prisons it strikes from its place, and the puller's, which it goes to, and strikes the summoner
-                    // that comes into the fight's reach of its wait point. A summoner it cannot stand at for a moment stays its target.
-                    else if ((waits && !(prison(unit) && ((seen && yd - unit->GetCombatReach() <= reachYd) || BotPullChainOrders::HoldsPuller(member, unit->ToCreature())))
+                    // that comes into the fight's reach of its wait point, and the creature of the last fight it ends. A summoner it cannot stand at for a moment stays its target.
+                    else if ((waits && !(unit->GetGUID() == dealer.Strikes && ownSpot) && !(prison(unit) && ((seen && yd - unit->GetCombatReach() <= reachYd) || BotPullChainOrders::HoldsPuller(member, unit->ToCreature())))
                             && !(summoner && ((seen && yd - unit->GetCombatReach() <= reachYd) || (!dealer.Ranged && BotPullChainOrders::FightReach(member, unit)))))
                         || !ai->IsAssistTargetInReach(unit, true, summoner))
                         continue;

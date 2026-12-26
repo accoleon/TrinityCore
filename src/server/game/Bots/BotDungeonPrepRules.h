@@ -320,6 +320,16 @@ namespace BotDungeonPrepRules
     /// that is not complete as the gather starts, a member dead or away (\a present of \a members), takes what the projection says it lives through.
     constexpr bool GivenGatherWhole(bool given, std::size_t members, std::size_t present) { return given && present >= members; }
 
+    /// How much of a gather is taken. `Steps`: pack by pack, as far as the projection says the party lives through. `Whole`: all of it (`GivenGatherWhole`),
+    /// as the pull begins (\a begins) or with nothing fought beside it (\a fights false). `WholeOrNone`: all of it if the projection takes that beside
+    /// the fight that runs, else nothing. A part taken along with a fight's last creatures leaves the rest to be fought alone later, which
+    /// costs the party more seconds than the end of that fight.
+    enum class GatherTake : uint8 { Steps, Whole, WholeOrNone };
+    constexpr GatherTake GatherTakeOf(bool givenWhole, bool fights, bool begins)
+    {
+        return !givenWhole ? GatherTake::Steps : !fights || begins ? GatherTake::Whole : GatherTake::WholeOrNone;
+    }
+
     /// How a fight the puller left for the next pull goes on: \a committed, that pull is opened; \a drawing, its walk or gather
     /// still runs; \a fights, a creature of it fights the party. The two packs are one fight from then on. Without a pull
     /// after \a pickMs, or \a maxMs after the puller left, the creatures left are the party's fight again. The choice of a \a boss does not

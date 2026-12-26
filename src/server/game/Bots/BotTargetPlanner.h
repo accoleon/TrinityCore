@@ -477,6 +477,7 @@ namespace BotTargetPlan
         std::map<ObjectGuid, std::vector<ObjectGuid>> Summoners;    // bot-state: owner State - party -> the summoners it strikes early
         std::map<ObjectGuid, std::vector<ObjectGuid>> Raging;       // bot-state: owner State - party -> the enemies the deaths of others enrage
         std::map<ObjectGuid, BotStrikeOrder::Progress> Strikes;     // bot-state: owner State - member -> where it is in its strike order
+        std::map<ObjectGuid, ObjectGuid> Finishers;     // bot-state: owner State - member -> the creature of the last fight it ends (`BotFinish`)
         std::map<ObjectGuid, std::string> NoEscort;     // bot-state: owner State - a caster off the stack no member can go to -> why, as last written
     };
 
@@ -518,6 +519,8 @@ namespace BotTargetPlan
         void SetRaging(ObjectGuid party, std::vector<ObjectGuid> enemies);
         /// Where the members are in their strike orders (`BotStrikeOrder`), and the entries \a member has ahead in its own.
         std::map<ObjectGuid, BotStrikeOrder::Progress>& Strikes();
+        /// The creature of the last fight each member ends now (`BotFinish::Plan`).
+        std::map<ObjectGuid, ObjectGuid>& Finishers();
         std::vector<uint32> StrikesAhead(ObjectGuid member) const;
         /// Whether the last plan had \a member on a creature by its strike order.
         bool StrikesByOrder(ObjectGuid member) const;

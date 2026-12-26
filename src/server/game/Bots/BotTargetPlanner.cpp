@@ -405,6 +405,11 @@ namespace BotTargetPlan
         return _state.Strikes;
     }
 
+    std::map<ObjectGuid, ObjectGuid>& Lane::Finishers()
+    {
+        return _state.Finishers;
+    }
+
     std::vector<uint32> Lane::StrikesAhead(ObjectGuid member) const
     {
         auto const itr = _state.Strikes.find(member);

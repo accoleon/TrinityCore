@@ -669,6 +669,8 @@ private:
             /// (`BotPrepOrders::UpdateLeftover`), and since when: they count neither as the party's fight nor as a pull.
             std::set<ObjectGuid> Leftover;   // bot-state: owner Run
             uint32 LeftoverSinceMs = 0;
+            /// The creatures left by the packs before that still live, whatever became of the pull brought to them: a few members end them first (`BotFinish`).
+            std::set<ObjectGuid> Finish;     // bot-state: owner Run
             uint32 LeaveWalkMs = 0;         // when the puller last walked on from it (`BotPullApproachOrders::LeavesFight`)
             /// `OverlapPull` of a boss no route pull names (the guide's kill step).
             static constexpr uint32 OVERLAP_BOSS = 0xFFFFFFFF;

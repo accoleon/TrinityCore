@@ -1,0 +1,35 @@
+== i1903pd (before)
+log 23320902     to The Hoardmonger    232  s, fight  180 s,  2.34M/s,  8.0 creatures, 0 deaths
+log 23320902     to the Sentinel       434  s, fight  404 s,  2.50M/s,  7.8 creatures, 0 deaths
+apa              to The Hoardmonger    296  s, fight  263 s,  1.70M/s,  6.5 creatures, 0 deaths
+apa              to the Sentinel       702  s, fight  625 s,  1.59M/s,  5.3 creatures, 0 deaths
+apb              to The Hoardmonger    298  s, fight  224 s,  1.89M/s,  7.2 creatures, 0 deaths
+apb              to the Sentinel      1010  s, fight  823 s,  1.27M/s,  6.6 creatures, 11 deaths
+apc              to The Hoardmonger    378  s, fight  299 s,  1.62M/s,  5.7 creatures, 0 deaths
+apc              to the Sentinel       698  s, fight  592 s,  1.60M/s,  6.0 creatures, 1 deaths
+apd              to The Hoardmonger    499  s, fight  410 s,  1.26M/s,  6.6 creatures, 4 deaths
+apd              to the Sentinel       406+ s, fight  324 s,  1.78M/s, 11.1 creatures, 10 deaths
+median to The Hoardmonger: 338 s, 6.6 creatures (4 of 4 keys reached its end); deaths a key 1.0
+median to the Sentinel: 702 s, 6.0 creatures (3 of 4 keys reached its end); deaths a key 5.5
+
+== this wave
+log 23320902     to The Hoardmonger    232  s, fight  180 s,  2.34M/s,  8.0 creatures, 0 deaths
+log 23320902     to the Sentinel       434  s, fight  404 s,  2.50M/s,  7.8 creatures, 0 deaths
+aqa              to The Hoardmonger    226  s, fight  196 s,  2.22M/s,  8.7 creatures, 0 deaths
+aqa              to the Sentinel       596  s, fight  520 s,  1.91M/s,  8.0 creatures, 1 deaths
+aqb              to The Hoardmonger    368  s, fight  321 s,  1.65M/s,  7.3 creatures, 0 deaths
+aqb              to the Sentinel       812  s, fight  685 s,  1.55M/s,  6.6 creatures, 5 deaths
+aqc              to The Hoardmonger    267  s, fight  223 s,  1.96M/s,  7.8 creatures, 0 deaths
+aqc              to the Sentinel       539  s, fight  515 s,  1.83M/s,  7.5 creatures, 0 deaths
+aqd              to The Hoardmonger    328  s, fight  296 s,  1.66M/s,  6.1 creatures, 0 deaths
+aqd              to the Sentinel       927  s, fight  764 s,  1.48M/s,  6.8 creatures, 6 deaths
+aqe              to The Hoardmonger    737  s, fight  637 s,  1.13M/s,  6.0 creatures, 12 deaths
+aqe              to the Sentinel       603  s, fight  518 s,  1.82M/s,  7.2 creatures, 0 deaths
+aqf              to The Hoardmonger    428  s, fight  376 s,  1.50M/s,  6.0 creatures, 1 deaths
+aqf              to the Sentinel       622  s, fight  557 s,  1.80M/s,  7.9 creatures, 1 deaths
+aqg              to The Hoardmonger    324  s, fight  244 s,  1.84M/s,  7.6 creatures, 0 deaths
+aqg              to the Sentinel      1092  s, fight  911 s,  1.14M/s,  6.0 creatures, 13 deaths
+aqh              to The Hoardmonger    252  s, fight  217 s,  2.01M/s,  7.9 creatures, 0 deaths
+aqh              to the Sentinel       571  s, fight  466 s,  2.01M/s,  8.1 creatures, 0 deaths
+median to The Hoardmonger: 326 s, 7.5 creatures (8 of 8 keys reached its end); deaths a key 1.6
+median to the Sentinel: 612 s, 7.3 creatures (8 of 8 keys reached its end); deaths a key 3.2

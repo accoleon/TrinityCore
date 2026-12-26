@@ -658,6 +658,19 @@ TEST_CASE("The gather of a route given to the party is taken whole by a complete
     REQUIRE_FALSE(GivenGatherWhole(false, 5, 5));
 }
 
+TEST_CASE("BotDungeonPrepRules: what is left of a fight splits no given gather", "[bots][dungeonprep]")
+{
+    // Nothing fought beside it: all of it.
+    REQUIRE(GatherTakeOf(true, false, false) == GatherTake::Whole);
+    REQUIRE(GatherTakeOf(true, false, true) == GatherTake::Whole);
+    // Asked for beside a fight: all of it or nothing. The pull that begins there takes all of it.
+    REQUIRE(GatherTakeOf(true, true, false) == GatherTake::WholeOrNone);
+    REQUIRE(GatherTakeOf(true, true, true) == GatherTake::Whole);
+    // A party of its own route, or one that is not complete, takes what the projection says.
+    REQUIRE(GatherTakeOf(false, false, true) == GatherTake::Steps);
+    REQUIRE(GatherTakeOf(false, true, false) == GatherTake::Steps);
+}
+
 TEST_CASE("A healer rests behind a passage, not before it", "[BotDungeonPrepRules]")
 {
     using BotDungeonPrepRules::HealerRestsHere;

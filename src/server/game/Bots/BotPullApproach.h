@@ -245,6 +245,9 @@ namespace BotPullApproach
     /// it and its party beside it at least `MEET_SAVES_SEC` sooner than at \a place, the best first. None for a pack that comes to the place with the
     /// puller and a party that is there.
     TC_GAME_API std::vector<MeetSpot> MeetSpots(Point from, Point place, float speed, std::vector<Comer> const& pack, std::vector<Comer> const& members = {});
+    /// Whether a pack may be met at a spot a patrol first comes to at \a patrolSec (negative: none before the fight there ends). One it comes to
+    /// joins the fight, or drives the puller off the spot with the whole pack behind it.
+    constexpr bool MeetsClear(float patrolSec) { return patrolSec < 0.0f; }
 
     /// The puller's walk from \a from over the packs of \a stops (`GatherPacks`) to the last of them before \a stand, in yards: it draws
     /// each from \a drawYd off, and walks on to the next from there.

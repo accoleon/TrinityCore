@@ -16,6 +16,7 @@
  */
 
 #include "BotPrepOrders.h"
+#include "BotFinishRules.h"
 #include "BotCarryOrders.h"
 #include "BotDungeonMgrInternal.h"
 
@@ -186,7 +187,20 @@ bool BotPrepOrders::PrePullHolds(BotInstanceController& controller, Player* bot,
             .UInt("entry", boss->GetEntry()).Str("name", boss->GetName()).Str("member", fighting->GetName()).Emit();
     }
 
-    switch (BotPrePull::PhaseOf(fighting != nullptr, counting, boss->IsInCombat(), getMSTimeDiff(prePull.SettleMs, now),
+    // The last creatures of the fight before are ended first (`BotFinish::BossWaits`).
+    uint32 carried = 0, others = 0;
+    if (fighting)
+        for (auto const& [guid, combat] : fighting->GetCombatManager().GetPvECombatRefs())
+            if (Creature const* const creature = combat->GetOther(fighting)->ToCreature(); creature && creature->IsAlive())
+            {
+                if (BotCarryOrders::IntoOf(run, creature) == boss->GetEntry())
+                    ++carried;
+                else if (run.Pull.Finish.contains(guid))
+                    ++others;
+            }
+    uint32 const settledMs = BotFinish::SettledMs(getMSTimeDiff(prePull.SettleMs, now), BotFinish::BossWaits(carried, others));
+
+    switch (BotPrePull::PhaseOf(fighting != nullptr, counting, boss->IsInCombat(), settledMs,
         getMSTimeDiff(prePull.StartMs, now), int32(prePull.EndMs - now)))
     {
         case Phase::Settle:

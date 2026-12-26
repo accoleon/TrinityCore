@@ -953,6 +953,8 @@ void BotPullChainOrders::End(Player* bot, Run& run, uint32 now, char const* reas
 {
     run.Chain.ChainFighting = Rules::FightsAfter(PhaseOf(run), bot->IsAlive());
     run.Chain.ChainGathering = false;
+    if (Rules::GathersAgain(run.Pack.empty(), run.Chain.ContactMs != 0))
+        run.Chain.ChainsDone.erase(run.Chain.GuideChain);
     Group* const group = bot->GetGroup();
 
     // The pack is what the party fights now: the chain creatures that never joined leave it (a later pull takes them)

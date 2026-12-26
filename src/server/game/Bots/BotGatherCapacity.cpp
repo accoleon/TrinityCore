@@ -16,6 +16,7 @@
  */
 
 #include "BotGatherCapacity.h"
+#include "BotFinishRules.h"
 #include "BotTankTools.h"
 #include "BotGatherProjection.h"
 #include "BotGatherSet.h"
@@ -1505,18 +1506,48 @@ std::vector<BotGatherProjection::Summon> BotGatherCapacity::Summons(Creature con
     return SummonsOf(creature, 0);
 }
 
+namespace
+{
+    /// The factor on the model's damage and the exponent over the creature count, as the fights of \a bot's party measured them.
+    std::pair<double, double> MeasuredDamage(Player* bot)
+    {
+        if (Group const* const group = bot->GetGroup())
+            if (BotControllerRef const controller = BotControllerRef::OfObject(bot))
+                if (auto const it = controller->GatherCapacity().Parties.find(group->GetGUID()); it != controller->GatherCapacity().Parties.end() && it->second.Fit.Seeded)
+                    return { it->second.Fit.DamageMult, it->second.Fit.AoeExp };
+        return { 1.0, BotGatherCapacity::Model().AoeExp };
+    }
+}
+
 double BotGatherCapacity::DamagePerCreature(Player* bot, std::vector<Player*> const& members, std::size_t creatures)
 {
-    double mult = 1.0, exponent = Model().AoeExp;
-    if (Group const* const group = bot->GetGroup())
-        if (BotControllerRef const controller = BotControllerRef::OfObject(bot))
-            if (auto const it = controller->GatherCapacity().Parties.find(group->GetGUID()); it != controller->GatherCapacity().Parties.end() && it->second.Fit.Seeded)
-            {
-                mult = it->second.Fit.DamageMult;
-                exponent = it->second.Fit.AoeExp;
-            }
+    auto const [mult, exponent] = MeasuredDamage(bot);
     double const n = double(std::max<std::size_t>(1, creatures));
     return SeedDamage(members, nullptr) * mult * std::pow(n, exponent) / n;
+}
+
+double BotGatherCapacity::StrikeDamage(Player* bot, Player* member)
+{
+    return SeedDamage({ member }, nullptr) * MeasuredDamage(bot).first;
+}
+
+double BotGatherCapacity::HealthLeft(Creature const* creature)
+{
+    return double(creature->GetHealth()) + AbsorbOf(creature);
+}
+
+double BotGatherCapacity::EndSec(Player* tank, std::vector<Creature*> const& creatures)
+{
+    std::vector<Player*> dealers;
+    for (Player* const member : Members(tank))
+        if (member != tank && !sBotRotationMgr->IsPartyHealer(member))
+            dealers.push_back(member);
+    std::vector<double> healths;
+    for (Creature const* const creature : creatures)
+        if (creature->IsAlive())
+            healths.push_back(HealthLeft(creature));
+    auto const [mult, exponent] = MeasuredDamage(tank);
+    return BotFinish::EndSec(std::move(healths), SeedDamage(dealers, nullptr) * mult, exponent);
 }
 
 bool BotGatherCapacity::TankIncoming(uint32 entry, uint32 key, double& perSec, double* others)
@@ -1802,6 +1833,10 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
     // What the keystone can spare: a pack is not added to a fight that runs when it can pay for a fight of its own.
     Spare const spare = SpareOf(tank, run);
     // Whether the party takes the packs \a taken: the largest candidate it takes so far is the chosen one, \a first in any case.
+    std::size_t const present = std::size_t(std::count_if(members.begin(), members.end(), [](Player const* member) { return member->IsAlive(); }));
+    using BotDungeonPrepRules::GatherTake;
+    GatherTake const take = BotDungeonPrepRules::GatherTakeOf(BotDungeonPrepRules::GivenGatherWhole(!BotInstanceController::RouteGivenTo(run.Group).empty(),
+        group ? group->GetMembersCount() : members.size(), present), !beside.empty(), takesFirst);
     auto const ask = [&](std::set<uint32> const& taken, bool first, bool subset)
     {
         std::vector<Target> targets;
@@ -1890,10 +1925,13 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
         if ((mayWait || mayPass) && proj.Killed && proj.Deaths > 0.0 && !proj.PartySpikes)
         {
             double apart = 0.0, tankApart = 0.0, worst = 0.0, apartSec = walked, after = 0.0;
-            for (uint32 const number : taken)
+            // The gather's packs one after the other, or all of it at once when none of it is taken without the rest.
+            std::size_t const fights = take == GatherTake::Steps ? taken.size() : 1;
+            for (std::size_t i = 0; i < fights; ++i)
             {
                 std::vector<Target> pack;
-                std::copy_if(packs.begin(), packs.end(), std::back_inserter(pack), [&](Target const& target) { return target.Pack == number + 1; });
+                std::copy_if(packs.begin(), packs.end(), std::back_inserter(pack),
+                    [&](Target const& target) { return fights == 1 || target.Pack == *std::next(taken.begin(), std::ptrdiff_t(i)) + 1; });
                 Alone const alone = FoughtAlone(fit, tank, members, std::move(pack), d1, lust, false);
                 apart += alone.Deaths;
                 after += BotGatherSpare::Expected(alone.Deaths, false);
@@ -1911,7 +1949,7 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
                 after += BotGatherSpare::Expected(fought.Deaths, true);
             }
             if (mayWait && BotGatherSpare::Waits(BotGatherSpare::Expected(DeathsOf(proj.Chance), true), after,
-                apartSec - proj.KillSec + BotGatherSpare::BETWEEN_SEC * double(taken.size()), spare.Sec, spare.RouteLeft))
+                apartSec - proj.KillSec + BotGatherSpare::BETWEEN_SEC * double(fights), spare.Sec, spare.RouteLeft))
             {
                 refusal = "spare";
                 return false;
@@ -1945,15 +1983,12 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
         }
         return pass || together;
     };
-    std::size_t const present = std::size_t(std::count_if(members.begin(), members.end(), [](Player const* member) { return member->IsAlive(); }));
-    bool const whole = beside.empty() && BotDungeonPrepRules::GivenGatherWhole(!BotInstanceController::RouteGivenTo(run.Group).empty(),
-        group ? group->GetMembersCount() : members.size(), present);
-    // A given gather is taken whole, or in the parts the key's spare seconds pay for (`BotGatherSpare`). Beside a fight that runs it is no gather of
-    // the log's any more: the head's pack was judged against that fight, and each further one is here.
+    // A given gather is taken whole, or in the parts the key's spare seconds pay for (`BotGatherSpare`). Asked for beside a fight that runs it comes
+    // whole or not at all: what is left of the last gather splits none, it dies first. The pull that begins there was asked for whole.
     double shareSec = 0.0;
     BotGatherSpare::Plan parts;
     char const* spareWhy = beside.empty() ? "" : "beside";
-    if (whole)
+    if (take == GatherTake::Whole)
     {
         std::vector<std::vector<Target>> packTargets;
         std::size_t head = 0;       // the packs up to the last one that is always taken come first
@@ -2003,15 +2038,20 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
                 leave->second = !LeftJoins(tank, run, byPull, order, before, standPos);
             return leave->second;
         };
-        parts = BotGatherSpare::Best(order.size(), spare.Sec, spare.RouteLeft, part, [&](std::size_t before) { return spare.Known && cuts(before); });
+        parts = BotGatherSpare::Best(order.size(), spare.Sec, spare.RouteLeft, part, [&](std::size_t before) { return spare.Known && beside.empty() && cuts(before); });
         shareSec = BotGatherSpare::WorthSec(spare.Sec, parts.WholeDeaths - parts.Deaths, spare.RouteLeft, parts.WholeTankDeaths - parts.TankDeaths);
-        spareWhy = !spare.Known ? "no_pace" : parts.Cuts() ? "cut" : !parted ? "linked" : "whole";
+        spareWhy = !beside.empty() ? "beside" : !spare.Known ? "no_pace" : parts.Cuts() ? "cut" : !parted ? "linked" : "whole";
         ask(closure(parts.Ends.front()), true, false);
         reason = parts.Cuts() ? "spare" : "given";
         if (parts.Cuts())
             refusal = "spare";
     }
-    for (std::size_t p = 0; !whole && p <= order.size(); ++p)
+    else if (take == GatherTake::WholeOrNone)
+    {
+        lastSet = closure(order.size());
+        ask(lastSet, false, false);
+    }
+    for (std::size_t p = 0; take == GatherTake::Steps && p <= order.size(); ++p)
     {
         std::set<uint32> const taken = closure(p);
         if (taken == lastSet)
@@ -2022,7 +2062,7 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
             break;
     }
     // A larger set may fit without one pack of the refused candidate: that pack is left for its own pull. The bound of the run holds for any set.
-    if (!whole && !refusal.empty() && !bounded && (chosenPass || chosenSet.empty()))
+    if (take == GatherTake::Steps && !refusal.empty() && !bounded && (chosenPass || chosenSet.empty()))
     {
         std::string const refusedFor = refusal;
         auto const keysOf = [&](BotGatherSet::Packs const& packs)

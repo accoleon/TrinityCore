@@ -977,6 +977,13 @@ TEST_CASE("BotPullApproach: the wait for creatures the logs leave alone outlasts
     CHECK(closes.Seen(60000) == 0);
 }
 
+TEST_CASE("BotPullApproach: a pack is met where no patrol comes before the fight ends", "[bots][pull]")
+{
+    CHECK(MeetsClear(-1.0f));
+    CHECK_FALSE(MeetsClear(0.0f));
+    CHECK_FALSE(MeetsClear(28.0f));
+}
+
 TEST_CASE("BotPullApproach: the puller turns back to a pack that trails it", "[bots][pull]")
 {
     Point const from{ 0.0f, 0.0f };

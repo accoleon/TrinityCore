@@ -25,6 +25,7 @@
 #include "BotPatrolOrders.h"
 #include "BotDungeonMgrInternal.h"
 #include "BotDungeonPrepRules.h"
+#include "BotFinishRules.h"
 #include "BotGateOrders.h"
 #include "InstanceScript.h"
 #include "BotKeystoneOrders.h"
@@ -387,6 +388,18 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
     auto const bossFits = [&](Creature* const candidate)
     {
         answer.HealerManaNeed = BotDungeonPrepRules::BossManaNeed(BotGatherCapacity::DemandOf(controller, tank, run, candidate, fighting));
+        uint32 carried = 0, others = 0;
+        for (Creature const* const creature : fighting)
+            if (creature->IsAlive())
+                ++(BotCarryOrders::IntoOf(run, creature) == candidate->GetEntry() ? carried : others);
+        // The puller walks to the boss while the last ones die, as to any pull; it does not pull him beside them.
+        if (BotFinish::BossWaits(carried, others))
+        {
+            bossWhy = "boss_left";
+            answer.Far = true;
+            answer.Yd = tank->GetExactDist2d(candidate);
+            return false;
+        }
         bossWhy = left.HealerManaPct < answer.HealerManaNeed ? "boss_healer" : !BossTaken(tank, run, candidate) ? "boss_closed"
             : DoorParts(tank, candidate, fighting) ? "boss_door" : !BossHolds(controller, tank, run, candidate, fighting, answer.KillSec, &answer.Chance) ? "boss_projection" : "";
         // Asked last: the members go to the boss's floor from the first question on.
@@ -518,7 +531,7 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
     next.PatrolMeets = next.Yd <= maxYd && BotPatrolOrders::WalkMeets(tank, run, pack.front()->GetPositionX(), pack.front()->GetPositionY());
     if (!BotDungeonPrepRules::ComesBeside(next, maxYd))
     {
-        answer.Far = next.Yd > maxYd;
+        answer.Far = answer.Far || next.Yd > maxYd;
         refuse(pull.Number, next.Yd > maxYd ? "far" : packBoss && !next.BossHolds ? (*bossWhy ? bossWhy : "boss") : next.LustAlone ? "lust_alone" : "patrol");
         return answer;
     }
@@ -545,6 +558,12 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
             ++living;
             answer.FoughtHealth += creature->GetHealthPct() / 100.0;
         }
+    // The creatures left are dead by the hands of those who stay with them before the pack stands at the party.
+    auto const endsBefore = [&]()
+    {
+        answer.EndSec = BotGatherCapacity::EndSec(tank, fighting);
+        return !living || BotFinish::EndsBeforePack(answer.EndSec, answer.ArriveSec);
+    };
     // What the commit would gather is what is asked: the whole of it, or the part the party takes beside this fight. A pack of no chain is asked alone.
     auto const drawnWhy = [&]() -> std::string
     {
@@ -559,6 +578,8 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
             answer.ArriveSec = asked.ArriveSec;
             if (asked.Taken.empty())
                 return asked.Why.empty() ? "none_waits" : asked.Why;
+            if (!endsBefore())
+                return "left_lives";
             answer.Creatures = uint32(asked.Taken.size());
             return "";
         }
@@ -574,6 +595,8 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
         answer.ArriveSec = together.ArriveSec;
         if (!BotDungeonPrepRules::FoughtHolds(together.FoughtSec, living, together.ArriveSec, answer.Yd))
             return "fought";
+        if (!endsBefore())
+            return "left_lives";
         if (!fits || (!together.Passes && !BotDungeonPrepRules::NearlyDead(together.FoughtSec, together.ArriveSec, answer.Yd)))
             return partySpikes ? "party_spikes" : "projection";
         // The key has the seconds to end this fight first, when there is one to end (`BotDungeonPrepRules::MayEndFirst`).
@@ -661,6 +684,11 @@ void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMa
             run.Pull.PackHealth[guid] = map->GetCreature(guid)->GetHealth();
         }
     };
+    std::erase_if(run.Pull.Finish, [map](ObjectGuid const& guid)
+    {
+        Creature const* const creature = map->GetCreature(guid);
+        return !creature || !creature->IsAlive() || !creature->IsInCombat();
+    });
     if (!run.Pull.Leftover.empty())
     {
         if (!tank || !tank->IsAlive() || run.Wipe || run.Ending || run.Recovery.Active)
@@ -825,7 +853,7 @@ void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMa
             party.OverlapWhy = std::move(why);
             RunRow("pull", "leftover", tank, run.Group, run.InstanceId).Str("result", "refused").Str("why", party.OverlapWhy).UInt("pull_n", run.Pulls)
                 .UInt("creatures", left.Creatures).UInt("beside", answer.Creatures).Real("beside_yd", answer.Yd).Real("proj_kill_s", answer.KillSec)
-                .Real("proj_survival_s", answer.SurvSec).Real("chance", answer.Chance).Real("added_chance", answer.Added).Real("saved_s", answer.SavedSec).Real("spare_s", answer.SpareSec).Real("spare_share_s", answer.ShareSec).Real("fought_health", answer.FoughtHealth).Real("fought_s", std::isfinite(answer.FoughtSec) ? answer.FoughtSec : -1.0).Real("arrive_s", answer.ArriveSec).Real("healer_mana_pct", left.HealerManaPct).Real("healer_mana_need", answer.HealerManaNeed).Real("tank_hp_pct", left.TankPct)
+                .Real("proj_survival_s", answer.SurvSec).Real("chance", answer.Chance).Real("added_chance", answer.Added).Real("saved_s", answer.SavedSec).Real("spare_s", answer.SpareSec).Real("spare_share_s", answer.ShareSec).Real("fought_health", answer.FoughtHealth).Real("fought_s", std::isfinite(answer.FoughtSec) ? answer.FoughtSec : -1.0).Real("arrive_s", answer.ArriveSec).Real("end_s", std::isfinite(answer.EndSec) ? answer.EndSec : -1.0).Real("healer_mana_pct", left.HealerManaPct).Real("healer_mana_need", answer.HealerManaNeed).Real("tank_hp_pct", left.TankPct)
                 .Real("lowest_hp_pct", left.LowestPct).UInt("off_tank", left.OffTank).UInt("not_fighting", left.NotFighting).Emit();
         };
         if (party.OverlapRetryMs && getMSTimeDiff(party.OverlapRetryMs, now) < OVERLAP_RETRY_MS)
@@ -889,6 +917,7 @@ void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMa
                     riders.push_back(rider->GetGUID());
         return riders;
     });
+    run.Pull.Finish.insert(run.Pull.Leftover.begin(), run.Pull.Leftover.end());
     uint32 letGo = 0;
     if (answer.Pull)
     {
@@ -919,7 +948,7 @@ void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMa
         .UInt("route_pull", answer.Pull).Bool("boss", !answer.Boss.IsEmpty()).UInt("wakes_ms", wakeScript ? wakeScript->GetBotBossAttackableInMs(wakes) : 0)
         .Real("wake_walk_yd", wakeScript ? run.Carry.WakeWalkYd : -1.0f).Real("within_s", walkOnSec).UInt("beside", answer.Creatures).Real("beside_yd", answer.Yd)
         .Real("proj_kill_s", answer.KillSec).Real("healer_mana_pct", left.HealerManaPct).Real("healer_mana_need", answer.HealerManaNeed)
-        .UInt("creatures", left.Creatures).UInt("let_go", letGo).Real("health", healthSum).Real("death_s", left.DeathSec).Real("chance", answer.Chance).Real("added_chance", answer.Added).Real("saved_s", answer.SavedSec).Real("spare_s", answer.SpareSec).Real("spare_share_s", answer.ShareSec).Real("fought_health", answer.FoughtHealth).Real("fought_s", std::isfinite(answer.FoughtSec) ? answer.FoughtSec : -1.0).Real("arrive_s", answer.ArriveSec)
+        .UInt("creatures", left.Creatures).UInt("let_go", letGo).Real("health", healthSum).Real("death_s", left.DeathSec).Real("chance", answer.Chance).Real("added_chance", answer.Added).Real("saved_s", answer.SavedSec).Real("spare_s", answer.SpareSec).Real("spare_share_s", answer.ShareSec).Real("fought_health", answer.FoughtHealth).Real("fought_s", std::isfinite(answer.FoughtSec) ? answer.FoughtSec : -1.0).Real("arrive_s", answer.ArriveSec).Real("end_s", std::isfinite(answer.EndSec) ? answer.EndSec : -1.0)
         .Real("tank_hp_pct", left.TankPct).Real("lowest_hp_pct", left.LowestPct).Emit();
 }
 

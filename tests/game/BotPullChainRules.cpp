@@ -244,6 +244,14 @@ TEST_CASE("BotPullChainRules: the pack at the gather's end is what fights the pa
     REQUIRE_FALSE(JoinsPack(false, true, true));
 }
 
+TEST_CASE("BotPullChainRules: a gather let go before its first fight is gathered again", "[bots][pullchain]")
+{
+    REQUIRE(GathersAgain(true, false));
+    // One the party fought, or that ends with its pack still the run's, is not.
+    REQUIRE_FALSE(GathersAgain(true, true));
+    REQUIRE_FALSE(GathersAgain(false, false));
+}
+
 TEST_CASE("BotPullChainRules: an order ends with its part of the chain", "[bots][pullchain]")
 {
     REQUIRE(EndOf(Order::Tag, Drawing, true, 0, true, true, false) == OrderEnd::Open);

@@ -320,6 +320,13 @@ public:
     static std::vector<BotGatherProjection::Summon> Summons(Creature const* creature);
     /// The damage a second each of \a creatures stacked creatures takes from \a bot's \a members, by the party's fitted curve.
     static double DamagePerCreature(Player* bot, std::vector<Player*> const& members, std::size_t creatures);
+    /// The damage a second \a member of \a bot's party deals to one creature it strikes.
+    static double StrikeDamage(Player* bot, Player* member);
+    /// The health \a creature still has to lose, its shields included.
+    static double HealthLeft(Creature const* creature);
+    /// The seconds until \a creatures are dead at the damage of the living damage dealers of \a tank's party, who stay with them while it is away
+    /// (`BotFinish::EndSec`).
+    static double EndSec(Player* tank, std::vector<Creature*> const& creatures);
     /// Read `characters.bot_gather_incoming`, `bot_gather_tank`, `bot_gather_healer` and `bot_dungeon_pace` (boot).
     static void LoadIncoming();
     /// True while \a group's open decision is `forced` (its creatures in \a creatures when given).

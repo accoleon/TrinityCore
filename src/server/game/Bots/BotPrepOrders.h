@@ -498,6 +498,7 @@ private:
         double FoughtHealth = 0.0;      // what is left of the creatures the party fights, in whole creatures,
         double FoughtSec = 0.0;         // the second by which they are dead in the projected fight (`BotDungeonPrepRules::FoughtSec`),
         double ArriveSec = 0.0;         // and the one the puller is at the pull
+        double EndSec = -1.0;           // the one by which those who stay with them have ended them (`BotGatherCapacity::EndSec`; -1: not asked)
         float HealerManaNeed = 0.0f;    // the mana the healers begin that boss with (`BotDungeonPrepRules::BossManaNeed`)
         bool Far = false;               // that pack stands too far to be brought to the fight
         std::string Why;                // `route pull:reason` for each one refused, comma separated

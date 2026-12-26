@@ -2600,7 +2600,7 @@ bool BotPullApproachOrders::GoesToPlace(Player* tank, Run const& run)
             PlaceMarginYd(tank, run, run.Chain.StandPos, {}));
 }
 
-bool BotPullApproachOrders::MeetsPack(Player* tank, Run& run)
+bool BotPullApproachOrders::MeetsPack(BotInstanceController& controller, Player* tank, Run& run, uint32 now)
 {
     if (!run.PullRoute.KeyLevel || run.Chain.StandKind != BotDungeonMgr::ChainStandKind::Tank || !run.Pull.WalkCarryBoss.IsEmpty()
         || !run.Pull.WalkStopWhy.empty())
@@ -2633,7 +2633,13 @@ bool BotPullApproachOrders::MeetsPack(Player* tank, Run& run)
             grounds.push_back({ x, y, hazard.Radius + tank->GetCombatReach() });
         }
     bool const inGround = BotPullApproach::StandsIn(from, grounds);
-    uint32 tested = 0, ground = 0, ways = 0, wakes = 0;
+    // The pack is fought where it is met: a patrol nobody pulls may not come there before the fight ends.
+    Group const* const group = tank->GetGroup();
+    BotPatrolOrders::StandWatch const watch = BotPatrolOrders::WatchOf(tank, tank->GetPosition(), [&](Creature const* creature)
+        {
+            return std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) != run.Pack.end() || BotDungeonMgr::FightsParty(creature, group);
+        }, 0.0f, BotGatherCapacity::KillLeftSec(controller, run.Group, now));
+    uint32 tested = 0, ground = 0, ways = 0, wakes = 0, patrols = 0;
     for (BotPullApproach::MeetSpot const& spot : spots)
     {
         if (BotPullApproach::StandsIn(spot.At, grounds) || (!inGround && BotPullApproach::EndsAtGround(from, spot.At, grounds)))
@@ -2660,17 +2666,22 @@ bool BotPullApproachOrders::MeetsPack(Player* tank, Run& run)
             ++wakes;
             continue;
         }
+        if (!BotPullApproach::MeetsClear(BotPatrolOrders::ReachedAt(tank, watch, at.GetPositionX(), at.GetPositionY(), at.GetPositionZ(), nullptr, true)))
+        {
+            ++patrols;
+            continue;
+        }
         RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "meets").UInt("chain", run.Chain.ChainId).Real("x", at.GetPositionX())
             .Real("y", at.GetPositionY()).Real("walk_yd", spot.WalkYd).Real("closes_sec", spot.Sec).Real("party_late_sec", spot.LateSec).Real("place_sec", BotPullApproach::ClosesSec(place, pack))
             .Real("place_yd", std::hypot(spot.At.first - place.first, spot.At.second - place.second)).UInt("pack", pack.size())
-            .UInt("ground", ground).UInt("ways", ways).UInt("wakes", wakes).Real("tank_hp_pct", tank->GetHealthPct()).Emit();
+            .UInt("ground", ground).UInt("ways", ways).UInt("wakes", wakes).UInt("patrols", patrols).Real("tank_hp_pct", tank->GetHealthPct()).Emit();
         run.Chain.StandKind = BotDungeonMgr::ChainStandKind::Party;
         run.Chain.StandPos = at;
         run.Chain.StandMoved = true;
         return true;
     }
     RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "meets_none").UInt("chain", run.Chain.ChainId).UInt("spots", spots.size())
-        .UInt("ground", ground).UInt("ways", ways).UInt("wakes", wakes).Emit();
+        .UInt("ground", ground).UInt("ways", ways).UInt("wakes", wakes).UInt("patrols", patrols).Emit();
     return false;
 }
 
@@ -3900,7 +3911,7 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
                 return;
         }
         // A `Tank` stand: the puller turns back to a pack that trails it and stands where they meet, near the place. The members go there too.
-        if (MeetsPack(tank, run))
+        if (MeetsPack(controller, tank, run, now))
             run.Chain.TankPlace = false;
         // One with a place: the puller brings the pack there, and the members, who came with it, go there too.
         if (GoesToPlace(tank, run))
