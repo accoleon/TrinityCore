@@ -498,6 +498,13 @@ namespace BotPullApproach
     /// (\a attacks), and the victim of a puller that takes a loose creature back from its walk is that one.
     constexpr bool WalksToPlace(bool attacks) { return !attacks; }
 
+    /// Whether a waiting pack that closes every way to a leg's creature keeps the puller standing for good: nothing drawn fights (\a fights), no other
+    /// leg can be walked first (\a anotherLeg), and the gather is not the one that draws that pack (\a carries).
+    constexpr bool ShutByCarry(bool gather, bool fights, bool anotherLeg, bool carries)
+    {
+        return gather && !fights && !anotherLeg && !carries;
+    }
+
     /// What the puller does about the creatures that close every way to a leg's creature.
     enum class ClosedWay : uint8
     {

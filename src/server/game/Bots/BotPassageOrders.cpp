@@ -18,6 +18,7 @@
 
 #include "BotPassageOrders.h"
 #include "BotAI.h"
+#include "BotCarryOrders.h"
 #include "BotCrossOrders.h"
 #include "BotDungeonMgrInternal.h"
 #include "BotGuideMgr.h"
@@ -81,7 +82,9 @@ namespace
     constexpr float REST_HEALTH_PCT = 80.0f;
     /// The members stand round the first point this far from it.
     constexpr float SPOT_YD = 1.5f;
-    constexpr float AT_SPOT_YD = 2.5f;
+    using BotPassageRules::AT_SPOT_YD;
+    /// A member walks nearer to its place by at least this.
+    constexpr float NEARER_YD = 0.25f;
     constexpr uint32 CLAIM_MS = 1000;
     constexpr uint32 TRY_MS = 200;
     constexpr uint32 KEEP_MS = 20000;
@@ -446,7 +449,7 @@ bool BotPassageOrders::HoldsPuller(BotInstanceController& controller, Player* ta
             // A member far behind has the one bound of all the party's waits (`BotPrepOrders::FarBehindSpent`).
             if (!BotPrepOrders::FarBehindSpent(controller, tank, run, now, "passage") && getMSTimeDiff(party.HeldSinceMs, now) < BEGIN_BOUND_MS)
                 return true;
-            Row("result", tank, run, passage).Str("result", "not_begun").UInt("ms", getMSTimeDiff(party.HeldSinceMs, now)).Emit();
+            party.NotBegun = passage.Id;
             party.Over.insert(passage.Id);
             party.HeldSinceMs = 0;
         }
@@ -476,6 +479,13 @@ void BotPassageOrders::Plan(BotInstanceController& controller, Map* map)
         Uncover(tank, *run, party);
         if (party.Walks)
             continue;
+        if (uint32 const id = std::exchange(party.NotBegun, 0))
+            for (Passage const& passage : PassagesOf(*run))
+                if (passage.Id == id)
+                {
+                    char const* const pull = GivePull(controller, tank, *run, passage, Result::NotBegun);
+                    Row("result", tank, *run, passage).Str("result", BotPassageRules::ResultName(Result::NotBegun)).Str("pull", pull).Emit();
+                }
         // A wiped party comes back from the start of the dungeon: its passages are before it again.
         if (run->Wipe)
             party.Over.clear();
@@ -545,6 +555,9 @@ void BotPassageOrders::Place(Active& active, std::size_t point)
         float const angle = 2.0f * float(M_PI) * float(i++) / float(active.Members.size());
         walk.SpotX = active.Of.Way[point].X + SPOT_YD * std::cos(angle);
         walk.SpotY = active.Of.Way[point].Y + SPOT_YD * std::sin(angle);
+        walk.SpotYd = -1.0f;
+        walk.StillMs = 0;
+        walk.Stands = false;
     }
 }
 
@@ -650,10 +663,24 @@ void BotPassageOrders::Advance(BotInstanceController& controller, Player* tank, 
         for (Creature const* const creature : passed)
             if (float const yd = member->GetExactDist2d(creature); walk->second.NearestYd < 0.0f || yd < walk->second.NearestYd)
                 walk->second.NearestYd = yd;
+        if (active.At != Step::Walk)
+        {
+            float const spotYd = member->GetExactDist2d(walk->second.SpotX, walk->second.SpotY);
+            if (walk->second.SpotYd < 0.0f || spotYd < walk->second.SpotYd - NEARER_YD)
+            {
+                walk->second.SpotYd = spotYd;
+                walk->second.StillMs = std::max<uint32>(1, now);
+            }
+            Point const& at = active.Of.Way[active.Nears ? active.From : 0];
+            bool const stood = std::exchange(walk->second.Stands,
+                BotPassageRules::StandsAt(spotYd, member->GetExactDist2d(at.X, at.Y), getMSTimeDiff(walk->second.StillMs, now)));
+            if (walk->second.Stands && !stood && spotYd > AT_SPOT_YD)
+                Row("near", member, run, active.Of).Real("spot_yd", spotYd).UInt("ms", getMSTimeDiff(active.StepMs, now)).Emit();
+        }
         bool const placed = active.At == Step::Walk
             ? wayYd - BotPassageRules::ProgressOf(active.Of.Way, walk->second.Next, member->GetPositionX(), member->GetPositionY()) <= BotPassageRules::ARRIVED_YD
                 && walk->second.Next + 1 == active.Of.Way.size() && !member->HasUnitState(UNIT_STATE_JUMPING)
-            : member->GetExactDist2d(walk->second.SpotX, walk->second.SpotY) <= AT_SPOT_YD;
+            : walk->second.Stands;
         reading.Placed += placed ? 1 : 0;
     }
     // A member that left the map or the group walks no more with the party.
@@ -768,6 +795,33 @@ void BotPassageOrders::Advance(BotInstanceController& controller, Player* tank, 
     End(controller, tank, run, party, result, now);
 }
 
+char const* BotPassageOrders::GivePull(BotInstanceController& controller, Player* tank, Run& run, Passage const& passage, Result result)
+{
+    if (!BotPassageRules::BecomesPull(result, OnPull(run, passage)))
+        return "";
+    // The pack stands on the only way: it becomes a pull of the run before the one the passage led to. One that waits for a boss it is carried into
+    // waits no more, or the party would stand before it for good.
+    std::vector<Creature*> const passed = PassedOf(tank->GetMap(), passage);
+    if (std::any_of(passed.begin(), passed.end(), [&run](Creature const* creature) { return BotCarryOrders::Waits(run, creature); }))
+        BotCarryOrders::EndsFor(run, tank, passed, "passage_failed");
+    Creature* target = nullptr;
+    if (run.PullRoute.Route)
+        for (BotDungeonRoute::Pull const& of : run.PullRoute.Route->Pulls)
+            if (!of.Added && of.Number == passage.BeforePull)
+                for (uint64 const spawn : of.Spawns)
+                {
+                    auto const range = tank->GetMap()->GetCreatureBySpawnIdStore().equal_range(spawn);
+                    for (auto it = range.first; it != range.second && !target; ++it)
+                        if (it->second && it->second->IsInWorld() && it->second->IsAlive())
+                            target = it->second;
+                }
+    uint32 taken = 0;
+    bool fits = false;
+    char const* why = "";
+    BotForcesOrders::WayTake const take = BotForcesOrders::TakeWay(controller, run, tank, passed, target, false, taken, fits, why);
+    return take == BotForcesOrders::WayTake::Refused ? why : "taken";
+}
+
 void BotPassageOrders::End(BotInstanceController& controller, Player* tank, Run& run, Party& party, Result result, uint32 now)
 {
     ReleaseSummons(tank->GetMap(), party.Now);
@@ -784,29 +838,7 @@ void BotPassageOrders::End(BotInstanceController& controller, Player* tank, Run&
     std::vector<Creature*> const passed = PassedOf(tank->GetMap(), active.Of);
     if (BotPassageRules::EndsForGood(result, active.At, std::any_of(passed.begin(), passed.end(), [](Creature const* creature) { return creature->IsInCombat(); })))
         party.Over.insert(active.Of.Id);
-    char const* pull = "";
-    if (BotPassageRules::BecomesPull(result, OnPull(run, active.Of)))
-    {
-        // The pack stands on the only way: it becomes a pull of the run before the one the passage led to. Refused (it waits for a boss
-        // it is carried into), the pull walk ends that carry when it finds the way closed.
-        Creature* target = nullptr;
-        if (run.PullRoute.Route)
-            for (BotDungeonRoute::Pull const& of : run.PullRoute.Route->Pulls)
-                if (!of.Added && of.Number == active.Of.BeforePull)
-                    for (uint64 const spawn : of.Spawns)
-                    {
-                        auto const range = tank->GetMap()->GetCreatureBySpawnIdStore().equal_range(spawn);
-                        for (auto it = range.first; it != range.second && !target; ++it)
-                            if (it->second && it->second->IsInWorld() && it->second->IsAlive())
-                                target = it->second;
-                    }
-        uint32 taken = 0;
-        bool fits = false;
-        char const* why = "";
-        BotForcesOrders::WayTake const take = BotForcesOrders::TakeWay(controller, run, tank, passed, target, false, taken, fits, why);
-        pull = take == BotForcesOrders::WayTake::Refused ? why : "taken";
-    }
-
+    char const* const pull = GivePull(controller, tank, run, active.Of, result);
     char const* const means = active.Means < active.Of.Means.size() ? BotPassageRules::MeansName(active.Of.Means[active.Means].Kind) : "pull";
     BotOrder::Board& board = controller.OrderBoard();
     for (auto const& [guid, walk] : active.Members)
@@ -987,7 +1019,7 @@ bool BotPassageOrders::Execute(BotInstanceController& controller, Player* bot, R
             BotSteer::MoveTo(bot, way[walk.Next].X, way[walk.Next].Y, way[walk.Next].Z, "passage");
             return true;
         }
-        if (bot->GetExactDist2d(walk.SpotX, walk.SpotY) > AT_SPOT_YD)
+        if (!walk.Stands && bot->GetExactDist2d(walk.SpotX, walk.SpotY) > AT_SPOT_YD)
         {
             BotSteer::MoveTo(bot, walk.SpotX, walk.SpotY, way[active.Nears ? active.From : 0].Z, "passage");
             return true;

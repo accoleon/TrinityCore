@@ -1100,3 +1100,14 @@ TEST_CASE("BotPullApproach: a lone creature on the way to the next pack is drawn
     CHECK_FALSE(DrawsBeside(true, 20.0f, 15.0f));       // the next pack stands beside it
     CHECK_FALSE(DrawsBeside(true, 73.0f, 120.0f));      // the puller turns back for the next pack
 }
+
+TEST_CASE("BotPullApproach: a waiting pack that shuts the only way of a gather is not waited for", "[bots][pullapproach]")
+{
+    REQUIRE(BotPullApproach::ShutByCarry(true, false, false, false));
+    // The drawn pack fights, another leg can be walked first, or this gather draws the waiting pack itself.
+    REQUIRE_FALSE(BotPullApproach::ShutByCarry(true, true, false, false));
+    REQUIRE_FALSE(BotPullApproach::ShutByCarry(true, false, true, false));
+    REQUIRE_FALSE(BotPullApproach::ShutByCarry(true, false, false, true));
+    // A single pull is deferred behind the carry instead.
+    REQUIRE_FALSE(BotPullApproach::ShutByCarry(false, false, false, false));
+}

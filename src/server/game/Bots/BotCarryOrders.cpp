@@ -371,25 +371,49 @@ namespace
         Run::CarryState& carry = run.Carry;
         if (!carry.Shut.Ends(now) || !run.PullRoute.Route || !run.PullRoute.Guide)
             return;
-        std::vector<BotDungeonRoute::Blocker> blockers;
+        std::vector<Creature*> creatures;
         for (ObjectGuid const& guid : carry.ShutBy)
-            if (auto const waits = carry.Waiting.find(guid); waits != carry.Waiting.end())
-                if (Creature const* const creature = ObjectAccessor::GetCreature(*tank, guid))
-                    blockers.push_back({ creature->GetSpawnId(), waits->second });
+            if (Creature* const creature = ObjectAccessor::GetCreature(*tank, guid))
+                creatures.push_back(creature);
         carry.Shut = {};
         carry.ShutBy.clear();
-        std::set<uint32> const pulls = BotDungeonRoute::PullsToFight(*run.PullRoute.Route, run.PullRoute.KeyLevel, blockers);
-        if (pulls.empty())
-            return;
-        EndCarry(run, pulls);
-        std::ostringstream numbers, spawns;
-        for (uint32 const number : pulls)
-            numbers << (numbers.tellp() > 0 ? "," : "") << number;
-        for (BotDungeonRoute::Blocker const& blocker : blockers)
-            spawns << (spawns.tellp() > 0 ? "," : "") << blocker.Spawn;
-        RunRow("pull", "carry", tank, run.Group, run.InstanceId).Str("result", "no_way_round").Str("route_pulls", numbers.str())
-            .Str("blockers", spawns.str()).UInt("key_level", run.PullRoute.KeyLevel).Emit();
+        BotCarryOrders::EndsFor(run, tank, creatures, "no_way_round");
     }
+}
+
+void BotCarryOrders::NoteShut(Run& run, std::vector<Creature*> const& creatures, uint32 now)
+{
+    run.Carry.Shut.Note(now);
+    run.Carry.ShutBy.clear();
+    for (Creature const* const creature : creatures)
+        run.Carry.ShutBy.insert(creature->GetGUID());
+}
+
+bool BotCarryOrders::EndsFor(Run& run, Player* tank, std::vector<Creature*> const& creatures, char const* result)
+{
+    if (!run.PullRoute.Route || !run.PullRoute.Guide)
+        return false;
+    std::vector<BotDungeonRoute::Blocker> blockers;
+    for (Creature const* const creature : creatures)
+        if (auto const waits = run.Carry.Waiting.find(creature->GetGUID()); waits != run.Carry.Waiting.end())
+            blockers.push_back({ creature->GetSpawnId(), waits->second });
+    std::set<uint32> const pulls = BotDungeonRoute::PullsToFight(*run.PullRoute.Route, run.PullRoute.KeyLevel, blockers);
+    if (pulls.empty())
+        return false;
+    for (Creature const* const creature : creatures)
+        run.Carry.Waiting.erase(creature->GetGUID());
+    for (BotDungeonRoute::Pull const& pull : run.PullRoute.Route->Pulls)
+        if (pulls.count(pull.Number))
+            ForSpawns(tank->GetMap(), pull.Spawns, [&run](Creature* creature) { run.Carry.Waiting.erase(creature->GetGUID()); });
+    EndCarry(run, pulls);
+    std::ostringstream numbers, spawns;
+    for (uint32 const number : pulls)
+        numbers << (numbers.tellp() > 0 ? "," : "") << number;
+    for (BotDungeonRoute::Blocker const& blocker : blockers)
+        spawns << (spawns.tellp() > 0 ? "," : "") << blocker.Spawn;
+    RunRow("pull", "carry", tank, run.Group, run.InstanceId).Str("result", result).Str("route_pulls", numbers.str())
+        .Str("blockers", spawns.str()).UInt("key_level", run.PullRoute.KeyLevel).Emit();
+    return true;
 }
 
 namespace

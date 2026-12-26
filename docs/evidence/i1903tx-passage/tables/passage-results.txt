@@ -1,0 +1,20 @@
+td tda 109.8 {'passage': 2, 'before_pull': 32, 'result': 'woken', 'step': 'walk', 'ms': 11290, 'awake': 5, 'pull': ''} conceal:ok
+     3.41 Mogr 1292299 0
+     4.41 Mogr 115834 2
+     4.47 Menv 115834 2
+     4.47 Mabr 115834 2
+i1903td/ev.sqlite {(32, 'woken'): 1, (32, 'passed'): 13}
+tn tnb 106.5 {'passage': 2, 'before_pull': 32, 'result': 'woken', 'step': 'walk', 'ms': 9619, 'awake': 5, 'pull': ''} conceal:ok
+     1.28 Mogr 1292299 0
+     2.28 Mogr 115834 2
+     3.28 Mogr 115834 2
+     3.34 Menv 115834 2
+tn tnh 103.1 {'passage': 2, 'before_pull': 32, 'result': 'woken', 'step': 'walk', 'ms': 8258, 'awake': 5, 'pull': ''} conceal:ok
+     1.75 Mogr 1292299 0
+     2.74 Mogr 115834 2
+     2.82 Menv 115834 2
+     2.82 Mabr 115834 2
+tn tnn 142.2 {'passage': 2, 'before_pull': 32, 'result': 'too_long', 'step': 'gather', 'ms': 45091, 'awake': 0, 'pull': 'carry_waits'} conceal:ok
+i1903tn/ev.sqlite {(32, 'passed'): 11, (32, 'woken'): 2, (32, 'too_long'): 1}
+/home/accoleon/wowmidnight-runtime/evidence/i1903tx-passage/scratch/sg/ev.sqlite {(32, 'passed'): 8}
+/home/accoleon/wowmidnight-runtime/evidence/i1903tx-passage/scratch/wave.sqlite {(32, 'passed'): 14}

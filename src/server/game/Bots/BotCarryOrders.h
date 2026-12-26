@@ -68,6 +68,12 @@ public:
     /// The walk to \a head has no way round the waiting \a blocker: the head's route pull is deferred behind \a blocker's
     /// carry (it waits until that boss fights the party or dies). False when the head is on no route pull or is carried.
     static bool Defer(BotDungeonMgr::Run& run, Player* tank, Creature* head, Creature* blocker);
+    /// The puller of \a run has no way round the waiting \a creatures and nothing of its pull fights: their carry ends once that stays so
+    /// (`BotCarryRules::Shut`).
+    static void NoteShut(BotDungeonMgr::Run& run, std::vector<Creature*> const& creatures, uint32 now);
+    /// The route pulls of the waiting \a creatures are carried no more, and the creatures wait no more: they are ordinary route pulls for the
+    /// rest of the run. \a result names the cause on the `pull carry` row. False when none of them is on a carried pull.
+    static bool EndsFor(BotDungeonMgr::Run& run, Player* tank, std::vector<Creature*> const& creatures, char const* result);
     /// The party resumes after a death or a wipe: a carry boss that stands alive out of combat has reset, so its carry is
     /// open again, and the marks of the lost attempt (the hold's clock, the opened gather, the woken creatures) go.
     static void NoteResume(BotDungeonMgr::Run& run, Player* voice);

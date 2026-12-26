@@ -4352,6 +4352,8 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
     bool anotherLeg = false;
     for (std::size_t i = run.Pull.WalkLegIdx + 1; i < run.Pull.WalkLegs.size() && !anotherLeg; ++i)
         anotherLeg = !run.Pull.WalkLegs[i].Deferred;
+    if (carryBlocker && BotPullApproach::ShutByCarry(gather, BotPrepOrders::FightsBesidesLeftover(run, tank), anotherLeg, !run.Pull.WalkCarryBoss.IsEmpty()))
+        BotCarryOrders::NoteShut(run, { carryBlocker }, now);
     char const* straightAs = "blocked_straight";
     if (replan && !way.Found && !carryBlocker && !round.Blockers.empty())
     {

@@ -264,3 +264,26 @@ TEST_CASE("Bot passage: it comes due before its pull, and behind that pull while
     REQUIRE_FALSE(ComesDue(19, true, 18, true));
     REQUIRE_FALSE(ComesDue(19, true, 24, false));
 }
+
+TEST_CASE("Bot passage: a member that walks no nearer stands at the start within a few yards of it", "[botpassage]")
+{
+    using BotPassageRules::StandsAt;
+    REQUIRE(StandsAt(2.4f, 1.5f, 0));
+    // On a slope no walk leads over the last yards to its place.
+    REQUIRE(StandsAt(3.1f, 4.5f, BotPassageRules::STILL_MS));
+    REQUIRE_FALSE(StandsAt(3.1f, 4.5f, BotPassageRules::STILL_MS - 1));
+    // One that is stuck farther off holds the party.
+    REQUIRE_FALSE(StandsAt(12.0f, 11.0f, 60000));
+}
+
+TEST_CASE("Bot passage: the pack of a passage that failed or never began is the party's next pull", "[botpassage]")
+{
+    using BotPassageRules::BecomesPull;
+    for (Result const result : { Result::TooLong, Result::Unconcealed, Result::NoMeans, Result::NotBegun })
+    {
+        REQUIRE(BecomesPull(result, true));
+        REQUIRE_FALSE(BecomesPull(result, false));
+    }
+    REQUIRE_FALSE(BecomesPull(Result::Passed, true));
+    REQUIRE_FALSE(BecomesPull(Result::Woken, true));
+}

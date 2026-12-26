@@ -58,6 +58,15 @@ namespace BotPassageRules
     /// A point of the way is passed within this, its end is reached within `ARRIVED_YD`.
     constexpr float REACHED_YD = 1.5f;
     constexpr float ARRIVED_YD = 3.0f;
+    /// A member stands at its place within this. One that walks no nearer to it (`STILL_MS`) counts as there too within `NEAR_YD` of the point the
+    /// party gathers at: on uneven ground no walk may lead over the last yards.
+    constexpr float AT_SPOT_YD = 2.5f;
+    constexpr float NEAR_YD = 6.0f;
+    constexpr uint32 STILL_MS = 1500;
+    constexpr bool StandsAt(float spotYd, float pointYd, uint32 stillMs)
+    {
+        return spotYd <= AT_SPOT_YD || (pointYd <= NEAR_YD && stillMs >= STILL_MS);
+    }
     /// The bounds of the gathering at the start, of the means taking effect and of the walk (on top of its own time).
     constexpr uint32 GATHER_MS = 45000;
     constexpr uint32 TAKES_MS = 15000;
@@ -213,7 +222,7 @@ namespace BotPassageRules
     enum class Step : uint8 { Gather, Take, Walk };
     inline char const* StepName(Step step) { return step == Step::Gather ? "gather" : step == Step::Take ? "take" : "walk"; }
 
-    enum class Result : uint8 { Going, Next, Passed, Woken, Died, Unconcealed, TooLong, NoMeans };
+    enum class Result : uint8 { Going, Next, Passed, Woken, Died, Unconcealed, TooLong, NoMeans, NotBegun };
     inline char const* ResultName(Result result)
     {
         switch (result)
@@ -226,6 +235,7 @@ namespace BotPassageRules
             case Result::Unconcealed: return "unconcealed";
             case Result::TooLong:     return "too_long";
             case Result::NoMeans:     return "no_means";
+            case Result::NotBegun:    return "not_begun";
         }
         return "none";
     }
@@ -234,7 +244,7 @@ namespace BotPassageRules
     /// none of the route's pulls (\a onPull: false) are left alone whatever became of the passage.
     constexpr bool BecomesPull(Result result, bool onPull)
     {
-        return onPull && (result == Result::TooLong || result == Result::Unconcealed || result == Result::NoMeans);
+        return onPull && (result == Result::TooLong || result == Result::Unconcealed || result == Result::NoMeans || result == Result::NotBegun);
     }
 
     /// Whether the passage is behind the party, or given up, once it ended with \a result in the step \a at. After a death the recovery comes first

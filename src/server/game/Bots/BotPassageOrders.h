@@ -105,6 +105,9 @@ public:
         float SpotY = 0.0f;
         float NearestYd = -1.0f;        // the nearest it came to a creature it passes
         bool Waits = false;
+        float SpotYd = -1.0f;           // the nearest it came to that place, and since when it came no nearer
+        uint32 StillMs = 0;
+        bool Stands = false;            // it is there (`BotPassageRules::StandsAt`)
     };
     struct Active
     {
@@ -135,6 +138,7 @@ public:
         uint32 Due = 0;                 // the passage that comes next, as the puller read it at `DueMs`
         uint32 DueMs = 0;
         uint32 HeldSinceMs = 0;         // the puller stands for it since then
+        uint32 NotBegun = 0;            // the passage the puller stood for in vain: its creatures are pulled
         uint32 OnWay = 0;               // the passage whose creatures the party's walk was asked about at `OnWayMs`, and the answer
         uint32 OnWayMs = 0;
         bool LeadsThrough = false;
@@ -163,6 +167,8 @@ private:
     static bool Choose(BotInstanceController& controller, Player* tank, Run const& run, Party& party, uint32 now);
     static void Advance(BotInstanceController& controller, Player* tank, Run& run, Party& party, uint32 now);
     static void End(BotInstanceController& controller, Player* tank, Run& run, Party& party, BotPassageRules::Result result, uint32 now);
+    /// Gives the creatures of a passage that ended with \a result to the puller, before the pull it led to; what became of that (empty: left alone).
+    static char const* GivePull(BotInstanceController& controller, Player* tank, Run& run, Passage const& passage, BotPassageRules::Result result);
     /// The concealment left from a passage that is over ends with the first fight (`BotPassageRules::EndsConcealment`).
     static void Uncover(Player* tank, Run const& run, Party& party);
 };
