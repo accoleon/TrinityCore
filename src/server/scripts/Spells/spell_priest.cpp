@@ -1177,13 +1177,30 @@ class spell_pri_burning_vehemence : public AuraScript
             .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
             .TriggeringSpell = eventInfo.GetProcSpell(),
             .TriggeringAura = aurEff,
-            .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, SpellEffectValue(CalculatePct(eventInfo.GetDamageInfo()->GetDamage(), aurEff->GetAmount())) } }
+            .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, SpellEffectValue(CalculatePct(eventInfo.GetDamageInfo()->GetDamage(), aurEff->GetAmount())) } },
+            .CustomArg = eventInfo.GetActionTarget()->GetGUID()
         });
     }
 
     void Register() override
     {
         OnEffectProc += AuraEffectProcFn(spell_pri_burning_vehemence::HandleEffectProc, EFFECT_2, SPELL_AURA_DUMMY);
+    }
+};
+
+// 400370 - Burning Vehemence (damage)
+// Strikes the enemies near the target of Holy Fire, not that target itself.
+class spell_pri_burning_vehemence_damage : public SpellScript
+{
+    void FilterTargets(std::list<WorldObject*>& targets) const
+    {
+        if (ObjectGuid const* const burnt = std::any_cast<ObjectGuid>(&GetSpell()->m_customArg))
+            targets.remove_if([burnt](WorldObject const* target) { return target->GetGUID() == *burnt; });
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_pri_burning_vehemence_damage::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ENEMY);
     }
 };
 
@@ -7216,6 +7233,7 @@ void AddSC_priest_spell_scripts()
     RegisterSpellScript(spell_pri_binding_heals);
     RegisterSpellScript(spell_pri_blaze_of_light);
     RegisterSpellScript(spell_pri_burning_vehemence);
+    RegisterSpellScript(spell_pri_burning_vehemence_damage);
     RegisterSpellScript(spell_pri_circle_of_healing);
     RegisterSpellScript(spell_pri_dark_indulgence);
     RegisterSpellScript(spell_pri_deaths_torment);

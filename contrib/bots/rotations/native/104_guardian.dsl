@@ -9,7 +9,10 @@ out_of_melee_rotation 1
 
 include _shared/recovery.dsl
 include _shared/racials.dsl
-include _shared/trinkets.dsl
+# The shared trinket and potion rows, the trinket kept for Incarnation 102558 unless that is more than a minute away: the logged Guardians
+# use Voracious Heart of Ula'tek in the same instant as each Incarnation, never alone.
+when in_combat and carries(damage_potion) > 0 and not potion_waits_for_lust and (pull_gather == 0 or stand_ms > 0) and (boss_fight or stand_ms > 0 or (keystone_running and (has_aura(2825) or has_aura(32182) or has_aura(80353) or has_aura(390386) or has_aura(264667)))) and (role != healer or not keystone_running or encounter_in_progress or party_lost_pct >= 120) -> use_item damage_potion
+when in_combat and (not knows(102558) or has_aura(102558) or cd_remaining(102558) > 60000) and ((role != healer and not burst_waits_for_stand and (pull_gather == 0 or stand_ms > 0) and (boss_fight or (is_in_instance and group_members <= 5 and (enemies_within(10) >= 4 or (victim and target_enemies_within(10) >= 4))))) or (role == healer and ((boss_fight and (not keystone_running or (raid_damage_ms >= 2500 and raid_damage_ms <= 8000 and not trinket_held))) or (is_in_instance and group_members <= 5 and not (keystone_running and encounter_in_progress) and (count(party_members, alive and role != tank and projected_loss_pct(5000) >= 35) >= 2 or (stand_ms > 0 and pack_stacked(8, 70)) or (stand_ms == 0 and not keystone_running and pull_gather == 0 and count(party_members, alive and hp_pct <= 80) >= 2 and count(party_members, alive and projected_hp_pct < 70) >= 1)))))) -> use_trinket
 include _shared/leaving_druid.dsl
 
 # 1. Form and buff: Mark of the Wild 1126 out of combat, in any form; Bear Form 5487 in combat and in

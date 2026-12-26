@@ -270,10 +270,37 @@ namespace BotBurstPlan
         uint32 FireAtMs = 0;
         uint32 DeadlineMs = 0;
         uint32 ReadyInMs = 0;           // until its cooldown is back
+        bool Alone = false;             // the cooldown it is pressed with is not up yet (`WaitsForPartner`)
     };
+
+    /// The cooldown a step is pressed with and never alone: the step waits for its aura.
+    struct Partner
+    {
+        uint32 Spell = 0;
+        uint32 WaitMs = 0;              // no longer than this before the partner's cooldown is back
+    };
+
+    /// The partner of a \a what (\a spell) of a member of specialization \a spec, none for a step that stands by itself.
+    constexpr std::optional<Partner> PartnerOf(uint32 spec, Action what, uint32 spell)
+    {
+        constexpr uint32 SPEC_ARMS = 71;
+        constexpr uint32 SPEC_GUARDIAN = 104;
+        constexpr uint32 BLOOD_FURY = 20572;
+        constexpr uint32 AVATAR = 107574;
+        constexpr uint32 INCARNATION = 102558;
+        if (spec == SPEC_ARMS && what == Action::Spell && spell == BLOOD_FURY)
+            return Partner{ AVATAR, 120000 };
+        if (spec == SPEC_GUARDIAN && what == Action::Trinket)
+            return Partner{ INCARNATION, 60000 };
+        return std::nullopt;
+    }
+
+    /// Whether a step waits for its \a partner, whose aura is \a up and whose cooldown is back in \a readyInMs.
+    constexpr bool WaitsForPartner(Partner const& partner, bool up, uint32 readyInMs) { return !up && readyInMs <= partner.WaitMs; }
 
     /// The steps of \a pending tried now, in order. A spell waits for the spells before it; a potion and a trinket for them too, but
     /// nothing waits for a potion, a trinket or the raid haste, which cost no global cooldown, nor for a spell that is on cooldown.
+    /// A step whose partner is not up is not tried and holds nobody up: the partner may be the step behind it.
     TC_GAME_API std::vector<Pending const*> Due(std::vector<Pending> const& pending, uint32 nowMs, Config const& config);
 
     /// The end of the tries of a step \a what: a bounded time after it was due, and after the end of the step before it (\a freeMs, 0: it waited

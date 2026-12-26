@@ -1,0 +1,13 @@
+Vouteiglelwd begun 6 landed 5 touch<=3s 5 others []
+    failed [(453.0, 'cancelled', 0)]
+Vouteiglelwe begun 4 landed 4 touch<=3s 4 others []
+    failed []
+Vouteiglelwf begun 7 landed 4 touch<=3s 4 others []
+    failed [(269.8, 'cancelled', 0), (452.6, 'cancelled', 0), (453.8, 'cancelled', 0)]
+Flarideiswc begun 7 landed 5 touch<=3s 5 others []
+    failed [(43.7, 'cancelled', 0.1), (350.5, 'cancelled', 0)]
+Flarideiswb begun 7 landed 5 touch<=3s 4 others [(142, 11.418)]
+    failed [(140.2, 'cancelled', 0), (270.6, 'cancelled', 0)]
+Flarideiswa begun 7 landed 5 touch<=3s 5 others []
+    failed [(165.6, 'cancelled', 0), (295.3, 'cancelled', 0)]
+Counter({'touch': 44, 'land': 28, 'ok': 27, 'fail': 10})

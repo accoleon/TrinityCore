@@ -1,0 +1,82 @@
+== Zelgeikwa 43
+41.3 cast_verified 12294     
+42.4 move_ability 6544    move 
+42.3 cast_verified 281000     
+43.0 order 20572 issued    1
+43.0 order 107574 issued    1
+43.0 order 0 issued    1
+43.0 order 167105 issued    1
+43.0 order 227847 issued    1
+43.1 order 20572 accepted    1
+43.1 order 107574 accepted    1
+43.1 order 0 accepted    1
+43.1 order 167105 accepted    1
+43.1 order 227847 accepted    1
+43.1 order 107574 fired    1
+43.1 order 20572 fired    1
+43.1 cast_verified 107574     
+43.1 cast_verified 20572     
+43.2 cast_verified 845     
+43.6 order 1236994 fired    1
+43.6 move_ability 6544    move 
+45.1 cast_verified 12294     
+47.6 cast_verified 260708     
+48.4 cast_verified 845     
+49.3 order 167105 fired  not_ready  1
+49.3 cast_verified 167105     
+50.2 order 227847 fired  not_ready  1
+50.2 cast_verified 446035     
+== Zelgeikwb 395
+394.3 cast_unverified 97462    no observable effect (no aura, damage or heal effect) 
+394.5 cast_verified 386208     
+394.9 order 107574 fired    8
+394.9 order 20572 fired    8
+394.9 cast_verified 107574     
+394.9 cast_verified 20572     
+395.5 cast_verified 7384     
+396.1 move_ability 100    thrown 
+396.5 order 1236994 fired  no_enemy_in_reach  8
+396.7 cast_verified 845     
+397.9 order 227847 fired  not_ready  8
+397.9 cast_verified 446035     
+399.3 move_ability 100    move 
+402.7 order 167105 fired  casting_disabled  8
+== Zelgeikwb 332
+331.3 cast_verified 281000     
+331.7 order 107574 fired    6
+331.7 cast_verified 107574     
+332.8 move_ability 6544    chase 
+333.2 cast_verified 100     
+333.8 cast_verified 1269383     
+335.0 order 167105 fired  not_ready  6
+335.0 cast_verified 167105     
+336.1 cast_verified 12294     
+337.2 cast_verified 281000     
+338.2 order 227847 fired  not_ready  6
+338.2 cast_verified 446035     
+== Zelgeikwc 181
+180.6 order 107574 fired  no_enemy_in_reach  3
+179.8 cast_verified 100     
+180.4 cast_verified 845     
+180.6 cast_verified 107574     
+180.7 cast_verified 20572     
+181.6 cast_verified 281000     
+182.8 cast_unverified 97462    no observable effect (no aura, damage or heal effect) 
+182.7 cast_verified 386164     
+184.0 order 167105 fired  not_ready  3
+184.0 cast_verified 167105     
+185.1 order 227847 fired  not_ready  3
+185.1 cast_verified 446035     
+185.7 cast_verified 386208     
+== Zelgeikwc 412
+411.3 cast_verified 845     
+411.7 order 107574 fired    6
+411.7 cast_verified 107574     
+412.5 cast_verified 7384     
+413.6 cast_verified 12294     
+414.8 order 167105 fired  not_ready  6
+414.8 cast_verified 167105     
+416.0 cast_verified 281000     
+417.1 cast_verified 1269383     
+418.2 order 227847 fired  not_ready  6
+418.2 cast_verified 446035     

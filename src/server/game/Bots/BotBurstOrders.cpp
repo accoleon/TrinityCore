@@ -433,6 +433,16 @@ namespace
         return bot->GetGroup() && bot->GetMap() && bot->GetMap()->IsDungeon() && !bot->GetMap()->IsRaid() ? BotControllerRef::OfObject(bot) : BotControllerRef();
     }
 
+    /// Whether \a bot would press \a what (\a spell) without the cooldown it goes with.
+    bool WithoutPartner(Player const* bot, Action what, uint32 spell)
+    {
+        std::optional<BotBurstPlan::Partner> const partner = BotBurstPlan::PartnerOf(SpecOf(bot), what, spell);
+        if (!partner || !bot->HasSpell(partner->Spell))
+            return false;
+        SpellInfo const* const info = sSpellMgr->GetSpellInfo(partner->Spell, DIFFICULTY_NONE);
+        return info && BotBurstPlan::WaitsForPartner(*partner, bot->HasAura(partner->Spell), BotRotationDetail::ReadyInMs(bot, info));
+    }
+
     void WindowRow(Kind kind, BotBurstOrders::PartyState const& party, BotBurstOrders::Track const& track, std::size_t index, Player const* tank, ObjectGuid group, char const* result, uint32 now)
     {
         BotBurstPlan::Window const& window = track.Plan->Windows[index];
@@ -1310,7 +1320,7 @@ std::vector<BotBurstOrders::Press> BotBurstOrders::DueOf(Player const* bot, Kind
         {
             SpellInfo const* const info = order.Spell ? sSpellMgr->GetSpellInfo(order.Spell, DIFFICULTY_NONE) : nullptr;
             pending.push_back({ order.Id, ActionOf(order), order.Spell, order.Burst.FireAtMs, order.Burst.DeadlineMs,
-                info ? BotRotationDetail::ReadyInMs(bot, info) : 0 });
+                info ? BotRotationDetail::ReadyInMs(bot, info) : 0, kind == Kind::Burst && WithoutPartner(bot, ActionOf(order), order.Spell) });
         }
     }
     std::stable_sort(pending.begin(), pending.end(), [](BotBurstPlan::Pending const& a, BotBurstPlan::Pending const& b) { return BotOrder::After(b.FireAtMs, a.FireAtMs); });

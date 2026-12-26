@@ -1,0 +1,59 @@
+log 24460440: second 0 is the start of the key's timer, fight second 8.8 (the fight's 1634.4 s less the clear time's 1625.6 s)
+== The cooldowns the reference casts together, and how often ours does; the damage they give on a pack
+source: reference mRtZ2KHjbBfwyDXF#18: Casts and DamageDone/Friendlies, seconds 0-620
+source: ours rm: every cast and Combat.damage.done; 3 parties, 0-620
+source: cooldown = cast at most 1.25 times a minute and 6 times or more by the reference; partner = an ability within 3 s of 60% or more of its casts and no more than four times as often cast; damage = of the 12 s after a cast that strike 5 creatures or more
+
+-- Monk-Brewmaster: cast together
+cooldown      partner  ref casts  ref share  partner ahead  ours casts  ours share
+Tiger's Lust  Roll             9       1.00           0.89          10        0.90
+
+-- Monk-Brewmaster: damage of the 12 s after a cast into 5 creatures or more
+cooldown      ref casts  ours casts  reference  ours   ratio
+Chi Burst             4          23      3.94M  3.99M   1.01
+Provoke              11          24      1.91M  2.13M   1.11
+Tiger's Lust          5           9      1.10M  1.44M   1.31
+Paralysis             6           5      2.56M  4.00M   1.56
+
+-- Paladin-Holy: cast together
+cooldown  partner  ref casts  ref share  partner ahead  ours casts  ours share
+
+-- Paladin-Holy: damage of the 12 s after a cast into 5 creatures or more
+cooldown         ref casts  ours casts  reference  ours    ratio
+Hammer of Wrath          4          27      2.34M   2.04M   0.88
+Divine Steed             4          10     450.3k  818.2k   1.82
+Sacred Weapon            4          17     693.0k   1.78M   2.57
+Holy Bulwark             4          16     588.7k   1.78M   3.03
+
+-- Mage-Arcane: cast together
+cooldown  partner  ref casts  ref share  partner ahead  ours casts  ours share
+
+-- Mage-Arcane: damage of the 12 s after a cast into 5 creatures or more
+cooldown           ref casts  ours casts  reference  ours    ratio
+Arcane Orb                 5          33      7.44M   4.80M   0.65
+Counterspell               7          23      6.61M   6.20M   0.94
+Touch of the Magi          7           9      9.97M  12.37M   1.24
+
+-- Rogue-Subtlety: cast together
+cooldown        partner           ref casts  ref share  partner ahead  ours casts  ours share
+Goremaw's Bite  Secret Technique         10       0.80           0.10          25        0.56
+Goremaw's Bite  Shadow Dance             10       0.80           0.10          25        0.64
+
+-- Rogue-Subtlety: damage of the 12 s after a cast into 5 creatures or more
+cooldown        ref casts  ours casts  reference  ours    ratio
+Goremaw's Bite          7          13     20.12M  17.24M   0.86
+Shadowstep              4          16      6.19M   9.30M   1.50
+
+-- Warlock-Demonology: cast together
+cooldown               partner             ref casts  ref share  partner ahead  ours casts  ours share
+Summon Demonic Tyrant  Call Dreadstalkers          7       1.00           1.00          19        0.11
+
+-- Warlock-Demonology: damage of the 12 s after a cast into 5 creatures or more
+cooldown               ref casts  ours casts  reference  ours   ratio
+Curse of Tongues               7           0      5.88M      -      -
+Spell Lock                     9           0      8.19M      -      -
+Dark Pact                      4           1      9.14M  3.85M   0.42
+Summon Demonic Tyrant          5          10     11.30M  7.21M   0.64
+Infernal Bolt                  6           9      7.69M  5.43M   0.71
+Ruination                      5           8      8.39M  6.21M   0.74
+

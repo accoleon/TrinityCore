@@ -22,9 +22,10 @@ when in_combat and is_in_instance and knows(58984) and not knows(5217) and ready
 #
 # Orc: Blood Fury (33697 Attack Power and Intellect, 20572 Attack Power, 33702 Intellect; 15 s, 120 s cooldown); Troll: Berserking 26297 (10
 # percent Haste for 12 s, 180 s cooldown). In a party at a guide stand, in an encounter boss's fight and against a pack of five or more, not
-# while the tank draws; in a raid in the boss's fight.
+# while the tank draws; in a raid in the boss's fight. A warrior's waits for Avatar 107574: the logged Arms Warriors press both in the same instant,
+# at every second Avatar, and never Blood Fury alone.
 when knows(33697) and ready(33697) and in_combat and pull_gather != 1 and (encounter_in_progress or (group_members < 10 and (stand_ms > 0 or (victim and target_enemies_within(10) >= 5)))) -> cast 33697 self
-when knows(20572) and ready(20572) and in_combat and pull_gather != 1 and (encounter_in_progress or (group_members < 10 and (stand_ms > 0 or (victim and target_enemies_within(10) >= 5)))) -> cast 20572 self
+when knows(20572) and ready(20572) and in_combat and (not knows(107574) or has_aura(107574)) and pull_gather != 1 and (encounter_in_progress or (group_members < 10 and (stand_ms > 0 or (victim and target_enemies_within(10) >= 5)))) -> cast 20572 self
 when knows(33702) and ready(33702) and in_combat and pull_gather != 1 and (encounter_in_progress or (group_members < 10 and (stand_ms > 0 or (victim and target_enemies_within(10) >= 5)))) -> cast 33702 self
 when knows(26297) and ready(26297) and in_combat and pull_gather != 1 and (encounter_in_progress or (group_members < 10 and (stand_ms > 0 or (victim and target_enemies_within(10) >= 5)))) -> cast 26297 self
 #

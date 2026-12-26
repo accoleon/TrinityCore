@@ -416,6 +416,34 @@ TEST_CASE("BotBurstPlan: the steps count from the gathered pack without the time
     REQUIRE(changes[1].StartMs + 3600 == 11000);
 }
 
+TEST_CASE("BotBurstPlan: a step waits for the cooldown it is pressed with", "[BotBurstPlan]")
+{
+    constexpr uint32 BLOOD_FURY = 20572;
+    constexpr uint32 AVATAR = 107574;
+    std::optional<Partner> const avatar = PartnerOf(71, Action::Spell, BLOOD_FURY);
+    REQUIRE(avatar.has_value());
+    REQUIRE(avatar->Spell == AVATAR);
+    REQUIRE_FALSE(PartnerOf(71, Action::Spell, AVATAR).has_value());
+    REQUIRE_FALSE(PartnerOf(71, Action::Trinket, 0).has_value());
+    REQUIRE_FALSE(PartnerOf(62, Action::Spell, BLOOD_FURY).has_value());
+    REQUIRE(WaitsForPartner(*avatar, false, 0));
+    REQUIRE(WaitsForPartner(*avatar, false, 60000));
+    REQUIRE_FALSE(WaitsForPartner(*avatar, true, 90000));
+
+    std::optional<Partner> const incarnation = PartnerOf(104, Action::Trinket, 0);
+    REQUIRE(incarnation.has_value());
+    REQUIRE(incarnation->Spell == 102558);
+    REQUIRE(WaitsForPartner(*incarnation, false, 30000));
+    REQUIRE_FALSE(WaitsForPartner(*incarnation, false, 60001));
+
+    // Blood Fury ahead of its Avatar is left out and lets Avatar go first; with Avatar up it goes out itself.
+    std::vector<Pending> pending = { { 1, Action::Spell, BLOOD_FURY, 1000, 9000, 0, true }, { 2, Action::Spell, AVATAR, 1100, 9100 } };
+    REQUIRE(Due(pending, 2000, CONFIG).size() == 1);
+    REQUIRE(Due(pending, 2000, CONFIG).front()->Id == 2);
+    pending[0].Alone = false;
+    REQUIRE(Due(pending, 2000, CONFIG).front()->Id == 1);
+}
+
 TEST_CASE("BotBurstPlan: a step waits for the spell before it", "[BotBurstPlan]")
 {
     std::vector<Pending> const pending =

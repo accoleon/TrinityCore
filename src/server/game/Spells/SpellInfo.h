@@ -576,6 +576,8 @@ class TC_GAME_API SpellInfo
         Optional<SpellPowerCost> CalcPowerCost(Powers powerType, bool optionalCost, WorldObject const* caster, SpellSchoolMask schoolMask, Spell* spell = nullptr) const;
         Optional<SpellPowerCost> CalcPowerCost(SpellPowerEntry const* power, bool optionalCost, WorldObject const* caster, SpellSchoolMask schoolMask, Spell* spell = nullptr) const;
         std::vector<SpellPowerCost> CalcPowerCost(WorldObject const* caster, SpellSchoolMask schoolMask, Spell* spell = nullptr) const;
+        /// Whether the spell takes more power than it needs when the caster has it (Arcane Surge: all the mana).
+        bool HasOptionalPowerCost() const;
 
         float CalcProcPPM(Unit* caster, int32 itemLevel) const;
 

@@ -1,0 +1,68 @@
+log 23320902: second 0 is the start of the key's timer, fight second 8.4 (the fight's 1617.9 s less the clear time's 1624.5 s without 15 s for deaths)
+== The cooldowns the reference casts together, and how often ours does; the damage they give on a pack
+source: reference HW8tLY3q6NQhj9z2#10: Casts and DamageDone/Friendlies, seconds 0-620
+source: ours rm: every cast and Combat.damage.done; 3 parties, 0-620
+source: cooldown = cast at most 1.25 times a minute and 6 times or more by the reference; partner = an ability within 3 s of 60% or more of its casts and no more than four times as often cast; damage = of the 12 s after a cast that strike 5 creatures or more
+
+-- Druid-Guardian: cast together
+cooldown  partner  ref casts  ref share  partner ahead  ours casts  ours share
+
+-- Druid-Guardian: damage of the 12 s after a cast into 5 creatures or more
+cooldown         ref casts  ours casts  reference  ours    ratio
+Stampeding Roar          4           3      1.08M  655.2k   0.61
+Skull Bash               7          27      6.12M   5.40M   0.88
+Lunar Beam               7          18      5.50M   7.23M   1.31
+Soothe                   5           9      4.56M   7.34M   1.61
+Barkskin                 5           7      2.52M   5.85M   2.32
+
+-- Priest-Holy: cast together
+cooldown  partner    ref casts  ref share  partner ahead  ours casts  ours share
+Smite     Holy Fire         11       0.73           0.55          76        0.47
+
+-- Priest-Holy: damage of the 12 s after a cast into 5 creatures or more
+cooldown  ref casts  ours casts  reference  ours    ratio
+Smite             4          18     784.8k  974.2k   1.24
+
+-- Mage-Arcane: cast together
+cooldown               partner                ref casts  ref share  partner ahead  ours casts  ours share
+Arcane Surge           Touch of the Magi              6       1.00           0.00          17        0.47
+Freightrunner's Flask  Touch of the Magi              6       1.00           0.33          15        0.67
+Arcane Surge           Freightrunner's Flask          6       1.00           0.00          17        0.94
+Freightrunner's Flask  Arcane Surge                   6       1.00           1.00          15        1.00
+
+-- Mage-Arcane: damage of the 12 s after a cast into 5 creatures or more
+cooldown               ref casts  ours casts  reference  ours    ratio
+Freightrunner's Flask          4           9     19.97M  12.74M   0.64
+Arcane Surge                   4          10     19.04M  12.30M   0.65
+Arcane Blast                   3          17     13.74M   9.15M   0.67
+Touch of the Magi              7          11     13.31M  12.41M   0.93
+
+-- Rogue-Subtlety: cast together
+cooldown                    partner                     ref casts  ref share  partner ahead  ours casts  ours share
+Shadow Blades               Secret Technique                    6       1.00           0.00          15        0.53
+Voracious Heart of Ula'tek  Secret Technique                    6       1.00           0.00          15        0.60
+Goremaw's Bite              Shadow Dance                       12       0.83           0.00          27        0.56
+Goremaw's Bite              Secret Technique                   12       0.83           0.00          27        0.56
+Shadow Blades               Goremaw's Bite                      6       1.00           1.00          15        0.93
+Voracious Heart of Ula'tek  Goremaw's Bite                      6       1.00           1.00          15        0.93
+Shadow Blades               Voracious Heart of Ula'tek          6       1.00           1.00          15        1.00
+Voracious Heart of Ula'tek  Shadow Blades                       6       1.00           1.00          15        1.00
+
+-- Rogue-Subtlety: damage of the 12 s after a cast into 5 creatures or more
+cooldown                    ref casts  ours casts  reference  ours    ratio
+Kick                                7          21     15.87M  12.99M   0.82
+Shadow Blades                       4           9     32.09M  28.45M   0.89
+Voracious Heart of Ula'tek          4           9     32.09M  28.53M   0.89
+Goremaw's Bite                      8          15     18.93M  18.82M   0.99
+
+-- Warrior-Arms: cast together
+cooldown       partner         ref casts  ref share  partner ahead  ours casts  ours share
+Battle Stance  Charge                  6       0.67           0.50          42        0.21
+Avatar         Colossus Smash          7       1.00           0.00          19        0.68
+
+-- Warrior-Arms: damage of the 12 s after a cast into 5 creatures or more
+cooldown          ref casts  ours casts  reference  ours    ratio
+Avatar                    4           9     14.80M  15.87M   1.07
+Pummel                    8          20      9.77M  10.71M   1.10
+Sweeping Strikes          9          13      7.42M   8.71M   1.17
+

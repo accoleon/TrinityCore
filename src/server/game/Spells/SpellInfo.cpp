@@ -4278,6 +4278,11 @@ Optional<SpellPowerCost> SpellInfo::CalcPowerCost(SpellPowerEntry const* power, 
     return SpellPowerCost{ .Power = Powers(power->PowerType), .Amount = powerCost };
 }
 
+bool SpellInfo::HasOptionalPowerCost() const
+{
+    return std::ranges::any_of(PowerCosts, [](SpellPowerEntry const* power) { return power && (power->OptionalCost || power->OptionalCostPct); });
+}
+
 std::vector<SpellPowerCost> SpellInfo::CalcPowerCost(WorldObject const* caster, SpellSchoolMask schoolMask, Spell* spell) const
 {
     std::vector<SpellPowerCost> costs;

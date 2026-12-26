@@ -398,6 +398,8 @@ namespace BotBurstPlan
         std::vector<Pending const*> due;
         for (Pending const& step : pending)
         {
+            if (step.Alone)
+                continue;
             bool const away = step.ReadyInMs > config.SoonMs;
             if (Reached(step.FireAtMs, nowMs) && !away)
                 due.push_back(&step);

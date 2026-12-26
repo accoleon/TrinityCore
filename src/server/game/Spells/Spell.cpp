@@ -3916,6 +3916,10 @@ void Spell::_cast(bool skipCheck)
             SetExecutedCurrently(false);
         };
 
+        // An optional cost takes what the caster has when the cast ends, which may be less than it had at the start.
+        if (!m_CastItem && m_spellInfo->HasOptionalPowerCost())
+            m_powerCost = m_spellInfo->CalcPowerCost(m_caster, m_spellSchoolMask, this);
+
         int32 param1 = 0, param2 = 0;
         SpellCastResult castResult = CheckCast(false, &param1, &param2);
         if (castResult != SPELL_CAST_OK)
