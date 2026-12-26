@@ -4026,6 +4026,13 @@ void Creature::AtEngage(Unit* target)
     if (CreatureGroup* formation = GetFormation())
         formation->MemberEngagingTarget(this, target);
 
+    // An accessory is a part of its vehicle (ThreatManager::CanHaveThreatList): it fights from its vehicle's first moment, not from the one it notices an enemy itself.
+    if (Vehicle const* vehicle = GetVehicleKit())
+        for (auto const& [_, seat] : vehicle->Seats)
+            if (Creature* accessory = ObjectAccessor::GetCreature(*this, seat.Passenger.Guid))
+                if (accessory->HasUnitTypeMask(UNIT_MASK_ACCESSORY) && accessory->IsAlive() && !accessory->IsInCombat())
+                    accessory->EngageWithTarget(target);
+
     // Creatures with CREATURE_STATIC_FLAG_2_FORCE_PARTY_MEMBERS_INTO_COMBAT periodically force party members into combat
     ForcePartyMembersIntoCombat();
 }

@@ -524,7 +524,8 @@ BotPlaceOrders::Answer BotPlaceOrders::Ask(Player* bot, BotHazard::EscapeQuery c
     // The place the member has is good as long as nothing hurts there and it has not gone off since it was given it, and for the bearer of a circle no member stands in it.
     auto const good = [&](Order const& order)
     {
-        if (!StillGood(query, order.Position.X, order.Position.Y)
+        // Nor is it one whose way from where the member is now ends in a strike: something moved it off its walk.
+        if (!StillGood(query, order.Position.X, order.Position.Y) || BotHazard::StepMeetsStrike(bot, order.Position.X, order.Position.Y)
             || BotPlacePlan::Strayed(order.Position.TravelYd, bot->GetExactDist2d(order.Position.X, order.Position.Y)))
             return false;
         BotHazard::CarriedArea carried;

@@ -1,0 +1,88 @@
+== server run 3
+oe blood 245148:442.3-495.5 notice tank; 245146:442.3-495.5 notice tank; 245146:516.1-591.8 other tank; 245146:516.1-594.3 other tank; 245148:516.1-594.3 other tank; 245148:516.1-591.8 other tank {}
+of blood 245148:433.8-488.2 notice tank; 245146:433.8-488.2 notice tank; 245146:511.7-591.9 other tank; 245146:511.7-591.7 other tank; 245148:511.7-591.7 other tank; 245148:511.7-591.9 other tank {}
+og blood 245148:444.5-505.6 notice tank; 245146:444.5-505.6 notice tank; 245146:527.9-594.4 other tank; 245146:527.9-597.1 other tank; 245148:527.9-597.1 other tank; 245148:527.9-594.4 other tank {}
+qa blood 245148:36.7-89.1 notice tank; 245146:36.7-89.1 notice tank; 245146:112.8-184.2 other tank; 245146:112.8-183.2 other tank; 245148:112.8-183.2 other tank; 245148:112.8-184.2 other tank {(245146, 'tank'): 61, (245148, 'tank'): 86}
+qb blood 245148:38.4-97.3 notice tank; 245146:38.4-97.3 notice tank; 245146:114.5-183.8 other tank; 245146:114.5-182.3 other tank; 245148:114.5-182.3 other tank; 245148:114.5-183.8 other tank {(245146, 'tank'): 58, (245148, 'tank'): 80}
+qc blood 245148:39.2-100.3 notice tank; 245146:39.2-100.3 notice tank; 245146:118.9-182.9 other tank; 245146:118.9-182.1 other tank; 245148:118.9-182.1 other tank; 245148:118.9-182.9 other tank {(245146, 'tank'): 57, (245148, 'tank'): 79, (245146, 'member'): 1}
+qh blood 245148:38.8-91.5 notice tank; 245146:38.8-91.5 notice tank; 245146:110.4-176.5 other tank; 245146:110.4-178.0 other tank; 245148:110.4-178.0 other tank; 245148:110.4-176.5 other tank {(245146, 'tank'): 55, (245148, 'tank'): 82}
+qi blood 245148:38.6-100.9 notice tank; 245146:38.6-100.9 notice tank; 245146:122.6-183.4 other tank; 245146:122.6-187.7 other tank; 245148:122.6-187.7 other tank; 245148:122.6-183.4 other tank {(245146, 'tank'): 57, (245148, 'tank'): 76}
+qj blood 245148:38.8-93.1 notice tank; 245146:38.8-93.1 notice tank; 245146:112.9-187.5 other tank; 245146:112.9-185.8 other tank; 245148:112.9-185.8 other tank; 245148:112.9-187.5 other tank {(245146, 'tank'): 61, (245148, 'tank'): 85, (245148, 'member'): 1}
+oa log-22980036 245148:471.0-531.7 notice tank; 245146:471.0-531.7 notice tank; 245146:561.8-634.1 other tank; 245146:561.8-636.0 other tank; 245148:561.8-636.0 other tank; 245148:561.8-634.1 other tank {}
+ob log-22980036 245148:450.1-509.1 notice tank; 245146:450.1-509.1 notice tank; 245148:535.3-600.2 notice tank; 245146:535.3-600.2 notice tank; 245146:535.3-598.7 notice tank; 245148:535.3-598.7 notice tank {}
+oc log-22980036 245148:501.3-577.1 notice tank; 245146:501.3-577.1 notice tank; 245146:600.5-644.7 other tank; 245146:600.5-644.7 other tank; 245148:600.5-644.7 other tank; 245148:600.5-644.7 other tank {}
+od log-22980036 245148:483.3-546.7 notice tank; 245146:483.3-546.7 notice tank; 245146:575.7-644.9 other tank; 245146:576.4-644.9 other tank; 245148:576.4-644.9 other tank; 245148:576.4-644.9 other tank {}
+qd log-22980036 245148:37.7-86.6 notice tank; 245146:37.7-86.6 notice tank; 245146:110.1-177.0 other tank; 245146:110.1-174.4 other tank; 245148:110.1-174.4 other tank; 245148:110.1-177.0 other tank {(245146, 'tank'): 58, (245148, 'tank'): 82}
+qe log-22980036 245148:38.6-106.6 notice tank; 245146:38.6-106.6 notice tank; 245146:132.8-202.6 other tank; 245146:132.8-203.4 other tank; 245148:132.8-203.4 other tank; 245148:132.8-202.6 other tank {(245146, 'tank'): 68, (245148, 'tank'): 94}
+qf log-22980036 245148:39.1-92.7 notice tank; 245146:39.1-92.7 notice tank; 245146:117.0-195.3 other tank; 245146:117.0-199.8 other tank; 245148:117.0-199.8 other tank; 245148:117.0-195.3 other tank {(245146, 'tank'): 67, (245148, 'tank'): 92, (245146, 'member'): 2, (245148, 'member'): 1}
+qg log-22980036 245148:38.4-90.5 notice tank; 245146:38.4-90.5 notice tank; 245146:120.4-188.2 other tank; 245146:120.4-187.2 other tank; 245148:120.4-188.2 other tank; 245148:120.4-187.2 other tank {(245146, 'tank'): 59, (245148, 'tank'): 80}
+qk log-22980036 245148:39.4-94.4 notice tank; 245146:39.4-94.4 notice tank; 245146:123.1-179.9 other tank; 245146:123.1-182.7 other tank; 245148:123.1-182.7 other tank; 245148:123.1-179.9 other tank {(245146, 'tank'): 55, (245148, 'tank'): 78}
+ql log-22980036 245148:36.5-90.2 notice tank; 245146:36.5-90.2 notice tank; 245146:115.4-190.0 other tank; 245146:115.4-191.7 other tank; 245148:115.4-191.7 other tank; 245148:115.4-190.0 other tank {(245146, 'tank'): 64, (245148, 'tank'): 91}
+qm log-22980036 245148:36.1-97.6 notice tank; 245146:36.1-97.6 notice tank; 245146:123.9-190.1 other tank; 245146:123.9-196.5 other tank; 245148:123.9-196.5 other tank; 245148:123.9-190.1 other tank {(245146, 'tank'): 65, (245148, 'tank'): 87, (245146, 'member'): 1}
+qn log-22980036 245148:38.9-96.4 notice tank; 245146:38.9-96.4 notice tank; 245146:119.7-194.9 other tank; 245146:119.7-193.4 other tank; 245148:119.7-193.4 other tank; 245148:119.7-194.9 other tank {(245146, 'tank'): 63, (245148, 'tank'): 86}
+{(245148, 'notice', 'tank'): 23, (245146, 'notice', 'tank'): 23, (245146, 'other', 'tank'): 40, (245148, 'other', 'tank'): 40, ('blow', 245146, 'tank'): 848, ('blow', 245148, 'tank'): 1178, ('blow', 245146, 'member'): 4, ('blow', 245148, 'member'): 2}
+== server run 5
+oe blood 245148:438.9-491.0 notice tank; 245146:438.9-491.0 notice tank {}
+of blood  {}
+og blood  {}
+qa blood 245148:35.3-98.7 notice tank; 245146:35.3-98.7 notice tank; 245146:127.6-187.4 other tank; 245146:127.6-186.0 other tank; 245148:127.6-186.0 other tank; 245148:127.6-187.4 other tank {(245146, 'tank'): 54, (245148, 'tank'): 78}
+qb blood 245148:34.9-94.3 notice tank; 245146:34.9-94.3 notice tank; 245146:115.3-216.8 other tank; 245146:115.3-216.3 other tank; 245148:115.3-216.3 other tank; 245148:115.3-216.8 other tank {(245146, 'tank'): 80, (245148, 'tank'): 118}
+qc blood 245148:35.3-94.6 notice tank; 245146:35.3-94.6 notice tank; 245146:114.5-181.2 other tank; 245146:114.5-186.3 other tank; 245148:114.5-186.3 other tank; 245148:114.5-181.2 other tank {(245146, 'tank'): 59, (245148, 'tank'): 85}
+qh blood 245148:34.8-86.9 notice tank; 245146:34.8-86.9 notice tank; 245146:113.7-181.9 other tank; 245146:113.7-182.7 other tank; 245148:113.7-182.7 other tank; 245148:113.7-181.9 other tank {(245146, 'tank'): 57, (245148, 'tank'): 80}
+qi blood 245148:35.4-89.3 notice tank; 245146:35.4-89.3 notice tank; 245146:113.9-186.9 other tank; 245146:113.9-190.7 other tank; 245148:113.9-190.7 other tank; 245148:113.9-186.9 other tank {(245146, 'tank'): 66, (245148, 'tank'): 91}
+qj blood 245148:35.5-90.9 notice tank; 245146:35.5-90.9 notice tank; 245146:108.0-175.6 other tank; 245146:108.0-178.6 other tank; 245148:108.0-178.6 other tank; 245148:108.0-175.6 other tank {(245146, 'tank'): 58, (245148, 'tank'): 81}
+oa log-22980036 245148:472.7-484.3 notice tank; 245146:472.7-484.3 notice tank {}
+ob log-22980036 245148:438.6-493.8 notice tank; 245146:438.6-493.8 notice tank {}
+oc log-22980036  {}
+od log-22980036  {}
+qd log-22980036 245148:34.9-91.3 notice tank; 245146:34.9-91.3 notice tank; 245146:116.0-199.9 other tank; 245146:116.0-197.0 other tank; 245148:116.0-197.0 other tank; 245148:116.0-199.9 other tank {(245146, 'tank'): 70, (245148, 'tank'): 95}
+qe log-22980036 245148:34.9-84.7 notice tank; 245146:34.9-84.7 notice tank; 245146:104.0-180.0 other tank; 245146:104.0-176.3 other tank; 245148:104.0-176.3 other tank; 245148:104.0-180.0 other tank {(245146, 'tank'): 59, (245148, 'tank'): 90}
+qf log-22980036 245148:35.2-85.0 notice tank; 245146:35.2-85.0 notice tank; 245146:111.4-186.9 other tank; 245146:111.4-185.9 other tank; 245148:111.4-185.9 other tank; 245148:111.4-186.9 other tank {(245146, 'tank'): 68, (245148, 'tank'): 85}
+qg log-22980036 245148:35.4-86.9 notice tank; 245146:35.4-86.9 notice tank; 245146:114.8-178.1 other tank; 245146:114.8-178.1 other tank; 245148:114.8-178.1 other tank; 245148:114.8-178.1 other tank {(245146, 'tank'): 58, (245148, 'tank'): 79}
+qk log-22980036 245148:35.1-87.9 notice tank; 245146:35.1-87.9 notice tank; 245146:118.3-180.0 other tank; 245146:118.3-182.5 other tank; 245148:118.3-182.5 other tank; 245148:118.3-180.0 other tank {(245146, 'tank'): 58, (245148, 'tank'): 84}
+ql log-22980036 245148:35.4-99.9 notice tank; 245146:35.4-99.9 notice tank; 245146:133.6-208.3 other tank; 245146:133.7-208.4 other tank; 245148:133.7-208.4 other tank; 245148:133.7-208.3 other tank {(245146, 'tank'): 74, (245148, 'tank'): 94}
+qm log-22980036 245148:35.5-92.2 notice tank; 245146:35.5-92.2 notice tank; 245146:115.1-190.9 other tank; 245146:115.1-191.2 other tank; 245148:115.1-191.2 other tank; 245148:115.1-190.9 other tank {(245146, 'tank'): 68, (245148, 'tank'): 90}
+qn log-22980036 245148:35.1-90.0 notice tank; 245146:35.1-90.0 notice tank; 245146:114.0-187.9 other tank; 245146:114.0-183.5 other tank; 245148:114.0-183.5 other tank; 245148:114.0-187.9 other tank {(245146, 'tank'): 63, (245148, 'tank'): 84}
+{(245148, 'notice', 'tank'): 17, (245146, 'notice', 'tank'): 17, (245146, 'other', 'tank'): 28, (245148, 'other', 'tank'): 28, ('blow', 245146, 'tank'): 892, ('blow', 245148, 'tank'): 1234}
+== server run 7
+oe blood  {}
+of blood  {}
+og blood  {}
+qa blood 245148:35.1-96.2 notice tank; 245146:35.1-96.2 notice tank; 245146:116.2-210.3 other tank; 245146:116.2-210.3 other tank; 245148:116.2-210.3 other tank; 245148:116.2-210.3 other tank {(245146, 'tank'): 81, (245148, 'tank'): 114}
+qb blood 245148:37.1-92.5 notice tank; 245146:37.1-92.5 notice tank; 245146:116.6-183.2 other tank; 245146:116.6-186.4 other tank; 245148:116.6-186.4 other tank; 245148:116.6-183.2 other tank {(245146, 'tank'): 61, (245148, 'tank'): 87}
+qc blood 245148:35.9-90.9 notice tank; 245146:35.9-90.9 notice tank; 245146:112.7-180.2 other tank; 245146:112.7-182.7 other tank; 245148:112.7-182.7 other tank; 245148:112.7-180.2 other tank {(245146, 'tank'): 63, (245148, 'tank'): 84}
+qh blood 245148:36.4-87.6 notice tank; 245146:36.4-87.6 notice tank; 245146:105.5-167.0 other tank; 245148:105.5-167.0 other tank; 245146:105.5-166.1 other tank; 245148:105.5-166.1 other tank {(245146, 'tank'): 53, (245148, 'tank'): 73}
+qi blood 245148:34.8-89.8 notice tank; 245146:34.8-89.8 notice tank; 245146:109.8-181.7 other tank; 245146:109.8-183.0 other tank; 245148:109.8-181.7 other tank; 245148:109.8-183.0 other tank {(245146, 'tank'): 65, (245148, 'tank'): 87}
+oa log-22980036  {}
+ob log-22980036  {}
+oc log-22980036  {}
+od log-22980036  {}
+qd log-22980036 245148:35.4-88.5 notice tank; 245146:35.4-88.5 notice tank; 245146:112.2-182.9 other tank; 245146:112.2-185.2 other tank; 245148:112.2-185.2 other tank; 245148:112.2-182.9 other tank {(245146, 'tank'): 62, (245148, 'tank'): 86}
+qe log-22980036 245148:36.0-88.2 notice tank; 245146:36.0-88.2 notice tank; 245146:115.8-185.9 other tank; 245146:115.8-184.1 other tank; 245148:115.8-184.1 other tank; 245148:115.8-185.9 other tank {(245146, 'tank'): 64, (245148, 'tank'): 86}
+qf log-22980036 245148:36.6-92.2 notice tank; 245146:36.6-92.2 notice tank; 245146:119.7-187.6 other tank; 245146:119.7-189.9 other tank; 245148:119.7-189.9 other tank; 245148:119.7-187.6 other tank {(245146, 'tank'): 59, (245148, 'tank'): 84}
+qg log-22980036 245148:35.6-93.5 notice tank; 245146:35.6-93.5 notice tank; 245146:122.0-195.3 other tank; 245146:122.0-182.0 other tank; 245148:122.0-182.0 other tank; 245148:122.0-195.3 other tank {(245146, 'tank'): 60, (245148, 'tank'): 83}
+qk log-22980036 245148:37.7-99.7 notice tank; 245146:37.7-99.7 notice tank; 245146:121.7-194.0 other tank; 245146:121.7-195.6 other tank; 245148:121.7-195.6 other tank; 245148:121.7-194.0 other tank {(245146, 'tank'): 64, (245148, 'tank'): 90}
+ql log-22980036 245148:38.6-89.4 notice tank; 245146:38.6-89.4 notice tank; 245146:173.7-217.3 other tank; 245146:173.7-217.3 other tank; 245148:173.7-217.3 other tank; 245148:173.7-217.3 other tank {(245146, 'tank'): 46, (245148, 'tank'): 59}
+qm log-22980036 245148:36.2-85.7 notice tank; 245146:36.2-85.7 notice tank; 245146:113.4-186.7 other tank; 245146:113.4-188.5 other tank; 245148:113.4-188.5 other tank; 245148:113.4-186.7 other tank {(245146, 'tank'): 67, (245148, 'tank'): 88}
+qn log-22980036 245148:36.4-91.2 notice tank; 245146:36.4-91.2 notice tank; 245146:125.9-184.7 other tank; 245146:126.5-191.8 other tank; 245148:126.5-191.8 other tank; 245148:126.5-184.7 other tank {(245146, 'tank'): 56, (245148, 'tank'): 75}
+{(245148, 'notice', 'tank'): 13, (245146, 'notice', 'tank'): 13, (245146, 'other', 'tank'): 26, (245148, 'other', 'tank'): 26, ('blow', 245146, 'tank'): 801, ('blow', 245148, 'tank'): 1096}
+== server run 8
+pk blood 245148:426.3-474.2 notice tank; 245146:426.3-474.2 notice tank {}
+pl blood 245148:451.5-473.9 notice tank; 245146:451.5-473.9 notice tank {}
+pm blood 245148:451.6-473.9 notice tank; 245146:451.6-473.9 notice tank {}
+pn blood 245148:432.1-468.2 notice tank; 245146:432.1-468.2 notice tank {}
+ph log-22980036  {}
+pi log-22980036 245148:464.7-473.9 notice tank; 245146:464.7-473.9 notice tank {}
+pj log-22980036  {}
+{(245148, 'notice', 'tank'): 5, (245146, 'notice', 'tank'): 5}
+== server run 9
+oe blood 245148:401.5-455.4 notice tank; 245146:401.5-455.4 notice tank {}
+of blood 245148:415.4-467.3 notice tank; 245146:415.4-467.3 notice tank {}
+og blood 245148:431.2 notice tank; 245146:431.2 notice tank {}
+qj blood 245148:34.9-90.6 notice tank; 245146:34.9-90.6 notice tank; 245146:118.6-184.5 other tank; 245146:118.6-175.6 other tank; 245148:118.6-175.6 other tank; 245148:118.6-184.5 other tank {(245146, 'tank'): 48, (245148, 'tank'): 70, (245146, 'member'): 1}
+oa log-22980036 245148:430.0 notice tank; 245146:430.0 notice tank {}
+ob log-22980036 245148:468.8 notice tank; 245146:468.8 notice tank {}
+oc log-22980036 245148:415.6-462.2 notice tank; 245146:415.6-462.2 notice tank {}
+od log-22980036 245148:441.5 notice tank; 245146:441.5 notice tank {}
+ql log-22980036 245148:34.8-90.7 notice tank; 245146:34.8-90.7 notice tank; 245146:118.6-188.3 other tank; 245146:118.6-182.9 other tank; 245148:118.6-182.9 other tank; 245148:118.6-188.3 other tank {(245146, 'tank'): 60, (245148, 'tank'): 83}
+{(245148, 'notice', 'tank'): 9, (245146, 'notice', 'tank'): 9, (245146, 'other', 'tank'): 4, (245148, 'other', 'tank'): 4, ('blow', 245146, 'tank'): 108, ('blow', 245148, 'tank'): 153, ('blow', 245146, 'member'): 1}

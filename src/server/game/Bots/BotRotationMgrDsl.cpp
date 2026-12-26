@@ -1212,6 +1212,16 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 noteBlocked("meets_touch", castId, rule.Line);
                 continue;
             }
+            // Nor one that breaks off the walk out of a hazard before the bot is out.
+            if (BotAI const* const escaper = !orderedGrave && !orderedCast ? dynamic_cast<BotAI const*>(bot->GetAI()) : nullptr; escaper && escaper->IsHazardEscaping())
+            {
+                if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 92u))
+                    FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "breaks_escape")
+                        .Str("strategy", strategyName).Str("spell", gateSpell).Str("site", BOT_ROTATION_SITE).UInt("line", rule.Line)
+                        .Str("target", castTarget->GetName()).Real("land_x", landX).Real("land_y", landY).Emit();
+                noteBlocked("breaks_escape", castId, rule.Line);
+                continue;
+            }
             // Nor one that has the bot in an area as it strikes, however short the way (a kick that charges from melee reach).
             if (!orderedGrave && BotHazard::ChargeMeetsStrike(bot, landX, landY, sBotLfgMgr->IsPartyTank(bot) ? nullptr : castTarget))
             {

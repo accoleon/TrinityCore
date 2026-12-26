@@ -1,0 +1,78 @@
+== server run 3
+== od 22980036 265.4 s FIRST Mogrunod Elemental | killer Sentinel of Winter 244100 | spell Raging Squall 1235635 | max health 1044640 | to healer 17 yd | to tank 22 yd
+   last 6 s (hits, health removed, absorbed): Glacial Revenant Cryo Surge 1239871 x6 960309 a67204; Sentinel of Winter Raging Squall 1235635 x1 572045 a2383
+   health (points) over the last 6 s: 1044640 1044640 890044 867635 869159 738299
+   Forbearance: none
+   last own defensive: Astral Shift 108271 at 216.9 s (49 s before)
+   last external on it: Lay on Hands at 258.0 s (7 s before)
+   own [spell, ready in ms]: Astral Shift 108271 41459 ms, Earth Elemental 198103 180000 ms
+   externals: Mabredaod Blessing of Sacrifice READY, Mabredaod Blessing of Protection READY, Mabredaod Lay on Hands READY
+   rows of the last 10 s: 259.8 external_wait by Mogrunod why=no_blow_near need=deadly projected_pct=-6.799156188964844 | 263.4 external_wait by Mogrunod why=caster_falls need=deadly projected_pct=-20.366846084594727 | 264.7 external_wait by Mogrunod why=no_blow_near need=deadly projected_pct=-15.968635559082031
+== qf 22980036 121.1 s FIRST Menvarqf Arms | killer Grizzled Warbringer 245146 | spell melee | max health 997720 | to healer 2 yd | to tank 12 yd
+   last 6 s (hits, health removed, absorbed): Grizzled Warbringer melee x2 1279800 a135915; Magma Totem Searing Magma 1246825 x2 315150 a0; Grizzled Warbringer Melee 1311572 x1 287728 a50775
+   health (points) over the last 6 s: 997720 997720 997720 997720 651047 670144
+   Forbearance: none
+   last own defensive: Die by the Sword 118038 at 43.8 s (77 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Die by the Sword 118038 30725 ms
+   externals: Mabredaqf Blessing of Sacrifice READY, Mabredaqf Blessing of Protection READY, Mabredaqf Lay on Hands READY
+   rows of the last 10 s: none
+== server run 5
+== qa blood 95.6 s FIRST Menvarqa Arms | killer Grizzled Warbringer 245148 | spell Poison Spear Volley 1247030 | max health 998100 | to healer 3 yd | to tank 14 yd
+   last 6 s (hits, health removed, absorbed): Grizzled Warbringer Poison Spear Volley 1247030 x1 847305 a0; Grizzled Warbringer Primal Echo 1246957 x3 357254 a23130
+   health (points) over the last 6 s: 691552 974741 853246 793450 807577 823086
+   Forbearance: none
+   last own defensive: Die by the Sword 118038 at 40.0 s (56 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Die by the Sword 118038 52307 ms
+   externals: Mabredaqa Blessing of Sacrifice READY, Mabredaqa Blessing of Protection 210682 ms, Mabredaqa Lay on Hands READY
+   rows of the last 10 s: none
+== qb blood 126.7 s FIRST Mogrunqb Elemental | killer Stormbound Mystic 245139 | spell Arc Lightning 1297778 | max health 1042240 | to healer 1 yd | to tank 5 yd
+   last 6 s (hits, health removed, absorbed): Stormbound Mystic Arc Lightning 1297778 x1 878391 a1521; Grizzled Warbringer Primal Echo 1246957 x4 812866 a5544; Magma Totem Searing Magma 1246825 x3 201353 a228679; Mogrunqb Seriously Sharp Seashell 1292299 x5 4893 a3602
+   health (points) over the last 6 s: 1042240 1042240 840887 510786 382761 1008135
+   Forbearance: none
+   last own defensive: Astral Shift 108271 at 40.1 s (87 s before)
+   last external on it: Blessing of Protection at 70.4 s (56 s before)
+   own [spell, ready in ms]: Astral Shift 108271 3418 ms
+   externals: 
+   rows of the last 10 s: 123.6 external_wait by Mogrunqb why=kept_for_window need=deadly projected_pct=-9.468916893005371 | 124.8 external_wait by Mogrunqb why=caster_falls need=deadly projected_pct=-27.899890899658203 | 125.4 external_wait by Mogrunqb why=kept_for_window need=deadly projected_pct=-11.292462348937988
+== qb blood 126.7 s following Mabredaqb HolyPal | killer Stormbound Mystic 245139 | spell Arc Lightning 1297778 | max health 966400 | to healer - | to tank 6 yd
+   last 6 s (hits, health removed, absorbed): Grizzled Warbringer Primal Echo 1246957 x4 588217 a85706; Stormbound Mystic Lightning Bolt 1246687 x1 549555 a58157; Stormbound Mystic Arc Lightning 1297778 x1 430070 a2755; Magma Totem Searing Magma 1246825 x3 126343 a250676
+   health (points) over the last 6 s: 966400 966400 416845 455774 403582 481672
+   Forbearance: none
+   last own defensive: Divine Shield 642 at 123.1 s (4 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Divine Protection 498 1897 ms, Divine Shield 642 READY
+   externals: 
+   rows of the last 10 s: 122.9 defensive_order by Mabredaqb spell=642 why=global_cooldown result=0 | 123.1 defensive_order by Mabredaqb spell=642 why=global_cooldown result=0 | 119.7 external_wait by Mabredaqb why=own_defensive need=deadly projected_pct=-0.5401667952537537
+== server run 7
+== qa blood 127.5 s FIRST Mabredaqa HolyPal | killer Stormbound Mystic 245139 | spell Arc Lightning 1297778 | max health 966400 | to healer - | to tank 20 yd
+   last 6 s (hits, health removed, absorbed): Stormbound Mystic Arc Lightning 1297778 x1 840316 a0; Grizzled Warbringer Primal Echo 1246957 x4 696789 a82650; Stormbound Mystic Lightning Bolt 1246687 x1 626357 a0
+   health (points) over the last 6 s: 966400 966400 966400 635796 842424 719687
+   Forbearance: none
+   last own defensive: Divine Protection 498 at 88.0 s (40 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Divine Protection 498 2498 ms, Divine Shield 642 READY
+   externals: 
+   rows of the last 10 s: 120.0 external_wait by Mabredaqa why=own_defensive need=deadly projected_pct=-2.998198986053467 | 126.2 external_wait by Mabredaqa why=group_cooldown need=deadly projected_pct=-3.617614269256592
+== qa blood 127.5 s following Mogrunqa Elemental | killer Stormbound Mystic 245139 | spell Arc Lightning 1297778 | max health 1057460 | to healer 4 yd | to tank 16 yd
+   last 6 s (hits, health removed, absorbed): Grizzled Warbringer Primal Echo 1246957 x4 734226 a69981; Stormbound Mystic Arc Lightning 1297778 x1 654421 a3005; Magma Totem Searing Magma 1246825 x1 93607 a20829
+   health (points) over the last 6 s: 1041480 947873 1041480 624340 652744 567702
+   Forbearance: none
+   last own defensive: Astral Shift 108271 at 40.1 s (87 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Astral Shift 108271 2597 ms
+   externals: 
+   rows of the last 10 s: 121.3 external_wait by Mogrunqa why=kept_for_window need=deadly projected_pct=7.77023458480835 | 123.7 external_wait by Mogrunqa why=kept_for_window need=deadly projected_pct=-23.101980209350586 | 125.0 external_wait by Mogrunqa why=heal need=deadly projected_pct=-16.45677375793457 | 125.1 external_wait by Mogrunqa why=no_blow_near need=deadly projected_pct=-26.959209442138672 | 125.8 external_wait by Mogrunqa why=caster_falls need=deadly projected_pct=-30.031904220581055 | 126.1 external_wait by Mogrunqa why=group_cooldown need=deadly projected_pct=-18.149442672729492 | 126.6 external_wait by Mogrunqa why=caster_falls need=deadly projected_pct=-32.348148345947266
+== qa blood 127.5 s following Mireldaqa Subtlety | killer Stormbound Mystic 245139 | spell Arc Lightning 1297778 | max health 909800 | to healer 7 yd | to tank 13 yd
+   last 6 s (hits, health removed, absorbed): Stormbound Mystic Arc Lightning 1297778 x1 778937 a0; Grizzled Warbringer Primal Echo 1246957 x4 370707 a14034; Magma Totem Searing Magma 1246825 x2 0 a0
+   health (points) over the last 6 s: 909140 909140 909140 721298 696047 788521
+   Forbearance: none
+   last own defensive: Feint 1966 at 123.2 s (4 s before)
+   last external on it: none in the key
+   own [spell, ready in ms]: Feint 1966 READY, Cloak of Shadows 31224 113457 ms, Evasion 5277 READY
+   externals: 
+   last defensive_hold 127.4 s: held='' why=press hp 86% ahead 115% ready 1
+   rows of the last 10 s: 120.8 external_wait by Mireldaqa why=own_defensive need=deadly projected_pct=-4.562526226043701 | 122.8 external_wait by Mireldaqa why=own_defensive need=deadly projected_pct=3.1357038021087646 | 124.3 external_wait by Mireldaqa why=kept_for_window need=deadly projected_pct=-8.40838623046875 | 126.1 external_wait by Mireldaqa why=group_cooldown need=deadly projected_pct=-39.26952362060547 | 127.1 external_wait by Mireldaqa why=kept_for_window need=deadly projected_pct=-22.351957321166992
+== server run 8
+== server run 9

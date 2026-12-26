@@ -1,0 +1,26 @@
+== wf
+dl 258.1 seen HIT Subtlety +2.6 s 910 K 417 K absorbed, left its spot at None; HIT Elemental +2.6 s 632 K 342 K absorbed, left its spot at None; HIT Elemental +2.7 s 393 K 3 K absorbed, left its spot at None; HIT Arms +2.6 s 989 K 391 K absorbed, left its spot at None; HIT Arms +2.7 s 30 K 0 K absorbed, left its spot at None; HIT HolyPal +2.6 s 719 K 704 K absorbed, left its spot at None; HIT Blood +2.6 s 1095 K 0 K absorbed, left its spot at None
+bk 261.6 seen HIT Elemental +3.1 s 1044 K 42 K absorbed, left its spot at None; HIT Arms +3.1 s 998 K 81 K absorbed, left its spot at None; HIT HolyPal +3.1 s 936 K 101 K absorbed, left its spot at None; HIT Blood +3.1 s 1274 K 111 K absorbed, left its spot at 3174
+dj 293.6 seen HIT Subtlety +2.8 s 1115 K 90 K absorbed, left its spot at 971; HIT Arms +2.8 s 1229 K 254 K absorbed, left its spot at 971; HIT RestoSh +2.8 s 1192 K 0 K absorbed, left its spot at None
+casts 40 scripted 0 members 200 left their own spot 186 seconds median/p90 [0.922] [1.241] yards median 8.9
+worst distance of an impact from the stored spots, a cast: median, p90, max ['1.0', '2.3', '6.2']
+strikes 1235635 on members 19 touches 1235641 6
+casts finished in a hazard {'source_low_hp': 7, 'grace': 30} broken off 65
+== wa
+casts 55 scripted 0 members 275 left their own spot 275 seconds median/p90 [0.935] [1.196] yards median 8.9
+worst distance of an impact from the stored spots, a cast: median, p90, max ['1.3', '2.0', '2.5']
+strikes 1235635 on members 0 touches 1235641 6
+casts finished in a hazard {'grace': 99, 'source_low_hp': 17, 'heal': 1} broken off 650
+== vx
+casts 54 scripted 0 members 270 left their own spot 268 seconds median/p90 [0.998] [1.224] yards median 8.9
+worst distance of an impact from the stored spots, a cast: median, p90, max ['1.3', '2.0', '2.4']
+strikes 1235635 on members 0 touches 1235641 0
+casts finished in a hazard {'grace': 96, 'source_low_hp': 16, 'heal': 3} broken off 484
+== vn
+pe 1047.2 seen HIT HolyPal +3.0 s 866 K 362 K absorbed, left its spot at 624
+pm 1087.5 seen HIT Blood +2.8 s 964 K 485 K absorbed, left its spot at 1523
+pc 1083.3 seen HIT Blood +2.8 s 769 K 584 K absorbed, left its spot at 1093
+casts 56 scripted 0 members 280 left their own spot 280 seconds median/p90 [1.052] [1.652] yards median 8.9
+worst distance of an impact from the stored spots, a cast: median, p90, max ['1.0', '2.0', '5.1']
+strikes 1235635 on members 3 touches 1235641 1
+casts finished in a hazard {'grace': 114, 'source_low_hp': 19, 'heal': 4} broken off 489

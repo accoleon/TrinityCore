@@ -586,6 +586,8 @@ class spell_sentinel_raging_squall : public SpellScript
             if (Unit const* victim = ref->GetVictim())
                 if (victim->IsPlayer() && victim->IsAlive())
                     _spots.push_back(victim->GetPosition());
+        if (Creature const* creature = GetCaster()->ToCreature())
+            BotHazard::NoteCastSpots(creature, GetSpell(), _spots);
     }
 
     void HandleDummy(SpellEffIndex /*effIndex*/)

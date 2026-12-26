@@ -327,6 +327,12 @@ bool CreatureAI::_EnterEvadeMode(EvadeReason why)
     }
 
     me->CombatStop(true);
+    // An accessory is a part of its vehicle: it leaves the fight with it.
+    if (Vehicle const* vehicle = me->GetVehicleKit())
+        for (auto const& [_, seat] : vehicle->Seats)
+            if (Creature* accessory = ObjectAccessor::GetCreature(*me, seat.Passenger.Guid))
+                if (accessory->HasUnitTypeMask(UNIT_MASK_ACCESSORY))
+                    accessory->CombatStop(true);
     if (!me->IsTapListNotClearedOnEvade())
         me->SetTappedBy(nullptr);
 

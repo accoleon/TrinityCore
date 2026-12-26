@@ -153,6 +153,30 @@ namespace
         }
     }
 
+    /// The spell with which the leap \a spell strikes what stands where it lands; 0 when it strikes nothing.
+    constexpr uint32 LeapStrikeSpell(uint32 spell)
+    {
+        switch (spell)
+        {
+            case 6544:   return 52174;  // Heroic Leap
+            case 189110: return 189112; // Infernal Strike
+            default:     return 0;
+        }
+    }
+
+    /// Whether a member's leap \a spell may strike what stands round (x, y, z): its landing is an area spell like any other of its rotation.
+    bool LeapStrikeAllowed(Player* bot, uint32 spell, float x, float y, float z)
+    {
+        SpellInfo const* const strike = sSpellMgr->GetSpellInfo(LeapStrikeSpell(spell), bot->GetMap()->GetDifficultyID());
+        if (!strike)
+            return true;
+        float radius = 0.0f;
+        for (SpellEffectInfo const& effect : strike->GetEffects())
+            if (effect.IsEffect(SPELL_EFFECT_SCHOOL_DAMAGE))
+                radius = std::max(radius, effect.CalcRadius(bot).Max);
+        return sBotDungeonMgr->AreaOpenAllowed(bot, x, y, z, radius, "leap_area", strike->Id, true, nullptr, nullptr, BotAreaReach::INSTANT_MARGIN_YD);
+    }
+
     /// The row whose spell (or form variant) \a spellId is; WALK_ABILITY_COUNT when none.
     uint8 WalkAbilityRowOf(uint32 spellId)
     {
@@ -933,6 +957,8 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
                 refused = "touch";
             else if (BotWayOrders::Wakes(me, lx, ly, lz))
                 refused = "wakes_unpulled";
+            else if (!tank && !LeapStrikeAllowed(me, row.Spell, lx, ly, lz))
+                refused = "strikes_unheld";
             else if (char const* const off = refusedLanding(lx, ly, lz))
                 refused = off;
             else

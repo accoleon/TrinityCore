@@ -376,6 +376,10 @@ namespace BotHazard
     /// Whether \a hazard is the area of a creature's cast at a point whose strike is still to come (not a scripted impact, `LandsAtMs`).
     inline bool StrikesPoint(Hazard const& hazard) { return hazard.HasPoint && hazard.StrikesAtMs && !hazard.Frontal && !hazard.LandsAtMs; }
 
+    /// Whether the bearer of an area it carries away leaves its place for an announced strike: it stands \a selfYd from the strike's point or
+    /// its place lies \a placeYd from it, and the strike reaches \a reachYd.
+    constexpr bool StrikeMovesBearer(float selfYd, float placeYd, float reachYd) { return selfYd <= reachYd || placeYd <= reachYd; }
+
     /// Whether a walk of \a bot to (x, y) in a dungeon fight ends up in an announced strike at a point as it lands (`WalkMeetsImpact`).
     bool StepMeetsStrike(Player* bot, float x, float y);
 
@@ -390,8 +394,11 @@ namespace BotHazard
     /// The strike at a point \a bot's running move would carry it into (`WaitsForStrike`), or nullptr.
     Hazard const* StrikeAhead(Player* bot, std::vector<Hazard> const& hazards);
 
-    /// Whether \a bot's way along \a path in a dungeon fight ends up in an announced strike at a point as it lands.
-    bool PathMeetsStrike(Player* bot, std::vector<std::pair<float, float>> const& path);
+    /// Whether \a bot's way along \a path in a dungeon fight ends up in an announced strike at a point as it lands, or is in it in the \a leadSec
+    /// before that.
+    bool PathMeetsStrike(Player* bot, std::vector<std::pair<float, float>> const& path, float leadSec = 0.0f);
+    /// An escape has passed every other strike's area this long before it lands: a walk that is held up for a moment is still out in time.
+    constexpr float ESCAPE_LEAD_SEC = 0.7f;
 
     /// The same for a charge of \a bot to (x, y), however short: also one to a target in melee reach. With a \a victim out of the bot's
     /// melee reach a charge that lands in a strike still to come meets none when the bot can walk out of it beside the victim
@@ -612,6 +619,17 @@ namespace BotHazard
         if (strikeMs >= 0 && leftMs + CAST_LEAVE_LAG_MS + walkMs <= strikeMs)
             return true;
         return healthPct - aheadPct - (strikePct < 0.0f ? UNKNOWN_STRIKE_PCT : strikePct) >= CAST_SPARE_PCT;
+    }
+    /// An area that strikes once at a known time where the bot stands: in how long, and how long the bot walks until it is out.
+    struct DueStrike
+    {
+        int32 InMs = 0;
+        int32 OutMs = 0;
+    };
+    /// Whether a bot that first finishes a cast of \a leftMs more is still out of every area of \a strikes before it strikes.
+    inline bool OutOfStrikesAfterCast(int32 leftMs, std::vector<DueStrike> const& strikes)
+    {
+        return std::ranges::all_of(strikes, [leftMs](DueStrike const& strike) { return std::max(leftMs, 0) + CAST_LEAVE_LAG_MS + strike.OutMs <= strike.InMs; });
     }
 
     /// The time a member that stays in a cast area to break another's prison keeps over its walk out.

@@ -434,6 +434,17 @@ namespace BotAIDetail
             }
         }
 
+        // An escape does not lead through an announced strike that lands while the bot is in it or has just left it, its own one included.
+        std::vector<std::pair<float, float>> way;
+        for (G3D::Vector3 const& point : path.GetPath())
+            way.emplace_back(point.x, point.y);
+        if (BotHazard::PathMeetsStrike(bot, way, BotHazard::ESCAPE_LEAD_SEC))
+        {
+            if (rejects)
+                ++rejects->Strike;
+            return false;
+        }
+
         if (BotFloor::StepRefused(bot, x, y, z))
         {
             if (rejects)

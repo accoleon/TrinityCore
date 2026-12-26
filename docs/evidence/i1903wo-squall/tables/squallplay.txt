@@ -1,0 +1,26 @@
+== server run 3
+od 262.4 scripted HIT Elemental +3.0 s 572 K 2 K absorbed, left its spot at None
+casts 21 scripted 89 members 105 left their own spot 104 seconds median/p90 [0.989] [1.211] yards median 8.4
+worst distance of an impact from the stored spots, a cast: median, p90, max ['1.3', '2.0', '2.3']
+strikes 1235635 on members 1 touches 1235641 0
+casts finished in a hazard {'grace': 126, 'source_low_hp': 21, 'heal': 5} broken off 345
+== server run 5
+casts 23 scripted 89 members 115 left their own spot 115 seconds median/p90 [0.982] [1.233] yards median 8.8
+worst distance of an impact from the stored spots, a cast: median, p90, max ['1.2', '2.1', '2.2']
+strikes 1235635 on members 0 touches 1235641 0
+casts finished in a hazard {'grace': 126, 'source_low_hp': 21, 'heal': 5} broken off 345
+== server run 7
+casts 3 scripted 89 members 10 left their own spot 10 seconds median/p90 [0.986] [1.293] yards median 10.4
+worst distance of an impact from the stored spots, a cast: median, p90, max ['0.7', '0.7', '1.0']
+strikes 1235635 on members 0 touches 1235641 0
+casts finished in a hazard {'grace': 126, 'source_low_hp': 21, 'heal': 5} broken off 346
+== server run 8
+casts 21 scripted 89 members 105 left their own spot 105 seconds median/p90 [1.245] [1.89] yards median 8.7
+worst distance of an impact from the stored spots, a cast: median, p90, max ['0.8', '1.9', '2.3']
+strikes 1235635 on members 0 touches 1235641 0
+casts finished in a hazard {'grace': 126, 'source_low_hp': 21, 'heal': 5} broken off 346
+== server run 9
+casts 21 scripted 89 members 105 left their own spot 105 seconds median/p90 [0.902] [1.166] yards median 8.8
+worst distance of an impact from the stored spots, a cast: median, p90, max ['1.6', '2.1', '2.2']
+strikes 1235635 on members 0 touches 1235641 0
+casts finished in a hazard {'grace': 126, 'source_low_hp': 21, 'heal': 5} broken off 346

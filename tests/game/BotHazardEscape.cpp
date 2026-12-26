@@ -1377,6 +1377,20 @@ TEST_CASE("Hazard: a cast is finished only when the bot is out before the strike
     CHECK_FALSE(FinishesCast(501, 0, 5000, 100.0f, 0.0f, 0.0f));
 }
 
+TEST_CASE("Hazard: a cast is not finished under any area the bot would not be out of in time", "[bothazard]")
+{
+    using BotHazard::OutOfStrikesAfterCast;
+    CHECK(OutOfStrikesAfterCast(471, {}));
+    // A heal with 471 ms left, 800 ms to walk out: a strike in 1290 ms comes first, one in 1600 ms does not.
+    CHECK_FALSE(OutOfStrikesAfterCast(471, { { 1290, 800 } }));
+    CHECK(OutOfStrikesAfterCast(471, { { 1600, 800 } }));
+    // One area among several decides.
+    CHECK_FALSE(OutOfStrikesAfterCast(471, { { 1600, 800 }, { 1290, 800 } }));
+    // A cast that ends this moment leaves the walk and the lag.
+    CHECK(OutOfStrikesAfterCast(-20, { { 1050, 800 } }));
+    CHECK_FALSE(OutOfStrikesAfterCast(0, { { 1049, 800 } }));
+}
+
 TEST_CASE("Hazard: the way out of a circle along the walk", "[bothazard]")
 {
     CHECK(BotHazard::YardsOut(5.0f, 0.0f, 1.0f, 0.0f, 7.5f) == Catch::Approx(2.5f));
@@ -1416,4 +1430,38 @@ TEST_CASE("A charge does not lead through a creature that strikes at a touch", "
     std::vector<BotHazard::EscapeShape> area{ touch };
     area.front().Touch = false;
     CHECK_FALSE(BotHazard::WayMeetsTouch(area, 4968.3f, -4832.3f, 4984.5f, -4832.3f));
+}
+
+TEST_CASE("Hazard: an escape does not end up in another announced strike on its way", "[bothazard]")
+{
+    // Out of one circle past the centre of the next, which lands while the bot is in it.
+    std::vector<std::pair<float, float>> const through = { { 0.0f, 0.0f }, { 16.0f, 0.0f } };
+    REQUIRE(BotHazard::PathMeetsImpact(9.0f, 0.0f, 5.5f, 1.2f, through, 7.0f));
+    // It is past the circle, or not yet at it, when it lands.
+    REQUIRE_FALSE(BotHazard::PathMeetsImpact(9.0f, 0.0f, 5.5f, 2.2f, through, 7.0f));
+    REQUIRE_FALSE(BotHazard::PathMeetsImpact(9.0f, 0.0f, 5.5f, 0.3f, through, 7.0f));
+    // The way out of the circle the bot stands in is none that leads into it.
+    REQUIRE_FALSE(BotHazard::PathMeetsImpact(0.0f, 0.0f, 5.5f, 0.4f, through, 7.0f));
+}
+
+TEST_CASE("Hazard: an escape is through the next strike well before it lands", "[bothazard]")
+{
+    // A walk of 13.4 yd between two points of a volley that lands in 2.1 s: through them as it lands, in one of them 0.7 s before.
+    std::vector<std::pair<float, float>> const between = { { 46.4f, -72.6f }, { 34.9f, -79.5f } };
+    REQUIRE_FALSE(BotHazard::PathMeetsImpact(42.8f, -79.3f, 6.5f, 2.1f, between, 7.0f));
+    REQUIRE(BotHazard::PathMeetsImpact(38.9f, -73.0f, 6.5f, 2.1f - BotHazard::ESCAPE_LEAD_SEC, between, 7.0f));
+    // The same way 3 s before the volley, and a walk away from it, are clear of it in time.
+    REQUIRE_FALSE(BotHazard::PathMeetsImpact(38.9f, -73.0f, 6.5f, 3.0f - BotHazard::ESCAPE_LEAD_SEC, between, 7.0f));
+    REQUIRE_FALSE(BotHazard::PathMeetsImpact(38.9f, -73.0f, 6.5f, 2.1f - BotHazard::ESCAPE_LEAD_SEC, { { 46.4f, -72.6f }, { 56.0f, -72.0f } }, 7.0f));
+}
+
+TEST_CASE("Hazard: the bearer of a carried area leaves its place for an announced strike", "[bothazard]")
+{
+    // It stands in the strike, at its place.
+    REQUIRE(BotHazard::StrikeMovesBearer(0.0f, 0.0f, 6.0f));
+    // It is out of it, and its place is not: it does not walk back before the strike.
+    REQUIRE(BotHazard::StrikeMovesBearer(9.0f, 0.0f, 6.0f));
+    // On its way from a struck point to a place that is clear.
+    REQUIRE(BotHazard::StrikeMovesBearer(2.0f, 12.0f, 6.0f));
+    REQUIRE_FALSE(BotHazard::StrikeMovesBearer(9.0f, 12.0f, 6.0f));
 }

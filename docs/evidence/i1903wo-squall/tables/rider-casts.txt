@@ -1,0 +1,16 @@
+245148 blows of players on it 2
+    1423 1311572 Melee tank
+    1 1311572 Melee dps
+    1 1247030 Poison Spear Volley dps
+245146 blows of players on it 87679
+    1742 1246957 Primal Echo dps
+    1333 1 Melee tank
+    600 1246957 Primal Echo tank
+    566 1246957 Primal Echo healer
+    167 cast 1246957 Primal Echo begincast
+    158 cast 1246957 Primal Echo cast
+    146 cast 1246986 Poison Spear Volley begincast
+    143 cast 1246986 Poison Spear Volley cast
+unmitigated median {(245146, 1, 'tank'): 809169, (245148, 1311572, 'tank'): 695451, (245146, 1246957, 'healer'): 232002, (245146, 1246957, 'dps'): 220402, (245146, 1246957, 'tank'): 173537, (245148, 1247030, 'dps'): 1940682}
+seconds between two 1311572 of one rider [(2, 1212), (4, 115), (6, 35), (12, 4), (14, 2), (10, 2), (8, 1)]
+{'tank': 1423, 'other': 1}

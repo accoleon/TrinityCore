@@ -2057,7 +2057,7 @@ namespace
         return path.back();
     }
 
-    bool PathMeetsStrikeAt(Player* bot, std::vector<std::pair<float, float>> const& path, float speed)
+    bool PathMeetsStrikeAt(Player* bot, std::vector<std::pair<float, float>> const& path, float speed, float leadSec = 0.0f)
     {
         if (!bot->IsInCombat() || !bot->GetMap()->IsDungeon())
             return false;
@@ -2067,7 +2067,8 @@ namespace
             if (hazard.StrikesAtMs <= now || !hazard.HasPoint || hazard.HasToward || hazard.Frontal || hazard.HalfWidth > 0.0f)
                 continue;
             float const latestSec = float(hazard.StrikesByMs - now) / 1000.0f + STRIKE_TIME_SLACK_SEC;
-            for (float sec = float(hazard.StrikesAtMs - now) / 1000.0f + STRIKE_TIME_SLACK_SEC; sec <= latestSec + 0.01f; sec += 0.1f)
+            float const landsSec = float(hazard.StrikesAtMs - now) / 1000.0f;
+            for (float sec = leadSec > 0.0f ? std::max(0.0f, landsSec - leadSec) : landsSec + STRIKE_TIME_SLACK_SEC; sec <= latestSec + 0.01f; sec += 0.1f)
                 if (BotHazard::PathMeetsImpact(hazard.PointX, hazard.PointY, hazard.Radius + bot->GetCombatReach() + BotHazard::COMBAT_TRIGGER_MARGIN,
                         sec, path, speed))
                     return true;
@@ -2116,9 +2117,9 @@ BotHazard::Hazard const* BotHazard::StrikeAhead(Player* bot, std::vector<Hazard>
     return nullptr;
 }
 
-bool BotHazard::PathMeetsStrike(Player* bot, std::vector<std::pair<float, float>> const& path)
+bool BotHazard::PathMeetsStrike(Player* bot, std::vector<std::pair<float, float>> const& path, float leadSec)
 {
-    return PathMeetsStrikeAt(bot, path, bot->GetSpeed(MOVE_RUN));
+    return PathMeetsStrikeAt(bot, path, bot->GetSpeed(MOVE_RUN), leadSec);
 }
 
 bool BotHazard::ChargeLeavesInTime(std::vector<EscapeShape> const& shapes, ChargeWay const& way)

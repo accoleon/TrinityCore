@@ -428,6 +428,7 @@ namespace BotAIDetail
         uint32 Late = 0;    // a usable spot the bot cannot reach before the cast lands
         uint32 Floor = 0;   // no path leads back from it (`BotFloor::StepRefused`)
         uint32 Liquid = 0;  // in a liquid that hurts the bot (a lava or venom surface the navmesh walks)
+        uint32 Strike = 0;  // the walk there is inside an announced strike at a point as it lands
         // The first path rejection: the spot, its floor, the path type and where the path ended.
         bool HasPath = false;
         float PathX = 0.0f, PathY = 0.0f, PathZ = 0.0f, EndX = 0.0f, EndY = 0.0f, EndZ = 0.0f;
