@@ -1290,3 +1290,27 @@ TEST_CASE("Shelter plan: a damage dealer goes to the shelter chosen for tank and
     CHECK_FALSE(BotShelterPlan::PartysShelter(2, 10));
     CHECK_FALSE(BotShelterPlan::PartysShelter(-1, -1));
 }
+
+TEST_CASE("BotShelterPlan: a strike over the party's shelter that lands in time does not send it to another one", "[bots][shelter]")
+{
+    using BotShelterPlan::GATHER_LATE_MS;
+    using BotShelterPlan::ServesInTime;
+    EscapeShape strike = Ground(0.0f, 0.0f, 12.0f);
+    strike.StrikesInSec = 3.0f;
+    View view = At({ 2.0f, 0.0f }, { Shelter(0.0f, 0.0f, 5.0f, 5.0f, 3), Shelter(68.0f, 0.0f, 5.0f, 5.0f, 4) }, { strike });
+    // It lands before the hazard begins, or before the member is there.
+    view.HazardInSec = 3.0f;
+    CHECK(ServesInTime(view, 0, 0, false));
+    view.HazardInSec = 1.0f;
+    CHECK_FALSE(ServesInTime(view, 0, 0, false));
+    CHECK(ServesInTime(view, 0, 3000, false));
+    // The shelter the pair is in serves it a little later too.
+    CHECK(ServesInTime(view, 0, 0, true));
+    view.Shapes[0].StrikesInSec = 1.1f + float(GATHER_LATE_MS) / 1000.0f;
+    CHECK_FALSE(ServesInTime(view, 0, 0, true));
+    // Ground that stays rules it out.
+    view.Shapes[0].StrikesInSec = -1.0f;
+    view.HazardInSec = 30.0f;
+    CHECK_FALSE(ServesInTime(view, 0, 0, true));
+    CHECK(ServesInTime(view, 1, 0, false));
+}

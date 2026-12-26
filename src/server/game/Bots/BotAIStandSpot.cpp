@@ -334,7 +334,7 @@ uint32 BotAI::InterferenceBetween(Unit const* target, ObjectGuid& source) const
     return auraId;
 }
 
-bool BotAI::CanCross(Unit const* other, ObjectGuid source) const
+bool BotAI::CanCross(Unit const* other, ObjectGuid source, ObjectGuid striker /*= ObjectGuid::Empty*/) const
 {
     if (!me->IsAlive() || !other || me->HasUnitState(UNIT_STATE_ROOT | UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING)
         || me->HasAuraType(SPELL_AURA_MOD_ROOT) || me->HasAuraType(SPELL_AURA_MOD_ROOT_2))
@@ -358,7 +358,10 @@ bool BotAI::CanCross(Unit const* other, ObjectGuid source) const
     constexpr float StepYd = 5.0f;
     std::vector<BotHazard::Hazard> hazards = BotHazard::CollectShared(me, BotHazard::SEARCH_RANGE);
     std::erase_if(hazards, [&](BotHazard::Hazard const& hazard)
-        { return hazard.Source == me || (!hazard.Frontal && ComesFrom(hazard.Source, source)) || BotHazard::ImpactNotDue(me, hazard); });
+    {
+        return hazard.Source == me || (!hazard.Frontal && ComesFrom(hazard.Source, source)) || (BotHazard::IsCastArea(hazard) && ComesFrom(hazard.Source, striker))
+            || BotHazard::ImpactNotDue(me, hazard);
+    });
     if (std::ranges::any_of(hazards, [](BotHazard::Hazard const& hazard) { return hazard.Inside; }))
         return false;
     float const yd = std::min(StepYd, me->GetExactDist2d(other));
@@ -375,7 +378,7 @@ bool BotAI::UpdateDispelCrossing()
                 crossing = *ordered;
     bool const asked = !crossing.Bearer.IsEmpty();
     Unit* const other = asked ? ObjectAccessor::GetUnit(*me, crossing.Toward()) : nullptr;
-    bool const goes = other && other->IsAlive() && CanCross(other, crossing.Source);
+    bool const goes = other && other->IsAlive() && CanCross(other, crossing.Source, crossing.Striker);
     uint32 const now = getMSTime();
     if (!goes)
     {
@@ -393,7 +396,7 @@ bool BotAI::UpdateDispelCrossing()
     if (_crossingSource.IsEmpty())
     {
         _crossingSinceMs = now;
-        BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "crossing").Str("toward", other->GetName()).Bool("bearer", crossing.BearerWalks).Bool("heals", crossing.Heals)
+        BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "crossing").Str("toward", other->GetName()).Bool("bearer", crossing.BearerWalks).Bool("heals", crossing.Heals).Bool("frees", crossing.Frees)
             .UInt("aura", crossing.Aura).UInt("bar_aura", crossing.BarAura).Bool("inside", me->HasAura(crossing.BarAura, crossing.Source))
             .Real("yd", me->GetExactDist2d(other)).Emit();
     }

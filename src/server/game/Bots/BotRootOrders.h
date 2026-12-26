@@ -42,11 +42,22 @@ public:
         uint32 FiredMs = 0;         // 0: not cast yet
         bool Both = false;
     };
+    /// A caster on its way over an area's edge to the prisoner its spell does not reach from outside (`BotRootBreak::Answer::Walks`).
+    struct Walk
+    {
+        ObjectGuid Target;
+        uint32 Spell = 0;
+        uint32 BarAura = 0;         // the aura that bars it
+        ObjectGuid Source;          // ... and its caster
+        ObjectGuid Jailer;          // its strike lands after the walk and the cast
+        uint32 SinceMs = 0;
+    };
     struct Party
     {
         uint32 SinceMs = 0;                                 // the first prison of the wave landed then; 0: no prison stands
         std::map<ObjectGuid, Order> Orders;                 // bot-state: owner Party - by caster
         std::set<std::pair<ObjectGuid, uint32>> Failed;     // bot-state: owner Party - casts that were refused or freed nobody in this wave
+        std::map<ObjectGuid, Walk> Walks;                   // bot-state: owner Party - by caster
     };
     struct State
     {

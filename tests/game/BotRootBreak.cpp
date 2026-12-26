@@ -317,3 +317,85 @@ TEST_CASE("BotRootBreak: a deadly dispel takes the global cooldown before the ca
     // It would still stand in the strike.
     CHECK_FALSE(DispelFirst(1500, true, 3400));
 }
+
+TEST_CASE("Root break: the caster of a freeing spell walks to the prisoner an area's edge keeps from it", "[BotRootBreak]")
+{
+    // The healer stands free inside the area, the member at range is held outside it.
+    std::vector<Prisoner> members(5);
+    members[0].Tank = true;
+    members[1].Healer = true;
+    members[4].Held = members[4].InStrike = true;
+    Release freedom{ 1, 1044, Cost::Free, true, true };
+    freedom.InReach = { 0, 2, 3 };
+    freedom.OutOfReach = { { 4, 1000 } };
+    std::vector<Answer> answers = Answers(members, { freedom }, 5000);
+    REQUIRE(answers.size() == 1);
+    CHECK(answers[0].Caster == 1);
+    CHECK(answers[0].Target == 4);
+    CHECK(answers[0].Walks);
+    // The walk, the cast and the member's way out fit before the strike.
+    CHECK(Answers(members, { freedom }, 1000 + BotRootBreak::LAST_CAST_MS).size() == 1);
+    CHECK(Answers(members, { freedom }, 999 + BotRootBreak::LAST_CAST_MS).empty());
+    // Nobody walks for a prison no strike follows, unless it holds its member outside its shelter and the way is short.
+    CHECK(Answers(members, { freedom }, BotRootBreak::CLEAR_MS + 1).empty());
+    CHECK(Answers(members, { freedom }, -1).empty());
+    members[4].Exposed = true;
+    CHECK(Answers(members, { freedom }, -1).size() == 1);
+    freedom.OutOfReach[0].WalkMs = BotRootBreak::EXPOSED_WALK_MS + 1;
+    CHECK(Answers(members, { freedom }, -1).empty());
+    freedom.OutOfReach[0].WalkMs = 1000;
+    members[4].Exposed = false;
+
+    // It walks past a prisoner in reach that is worth less, not past one worth more.
+    members[3].Held = members[3].InStrike = true;
+    members[3].Melee = true;
+    CHECK(Of(Answers(members, { freedom }, 5000), 1)->Walks);
+    members[3].Healer = true;
+    CHECK(Of(Answers(members, { freedom }, 5000), 1)->Target == 3);
+    CHECK_FALSE(Of(Answers(members, { freedom }, 5000), 1)->Walks);
+    members[3] = {};
+    // One with a cast of its own does not need the walk more than another member in reach needs the cast.
+    members[2].Held = members[2].InStrike = members[2].Melee = true;
+    CHECK(Of(Answers(members, { freedom, Own(4, 227847, Cost::Damage) }, 5000), 1)->Target == 2);
+    // A held caster does not walk.
+    members[2] = {};
+    members[1].Held = members[1].InStrike = true;
+    CHECK_FALSE(Of(Answers(members, { freedom }, 5000), 1)->Walks);
+}
+
+TEST_CASE("Root break: an own cast with a long recovery is kept for the prison a strike follows", "[BotRootBreak]")
+{
+    std::vector<Prisoner> members(5);
+    members[4].Held = members[4].InStrike = true;
+    Release walk = Own(4, 58875, Cost::Free);
+    walk.RecoveryMs = 60000;
+    CHECK(Answers(members, { walk }, -1).empty());
+    CHECK(Answers(members, { walk }, 20000).empty());
+    CHECK(Answers(members, { walk }, BotRootBreak::LIFE_MS + 1).empty());
+    CHECK(Answers(members, { walk }, BotRootBreak::LIFE_MS).size() == 1);
+    // The strike does not reach it.
+    members[4].InStrike = false;
+    CHECK(Answers(members, { walk }, 3000).empty());
+    // It is held outside its shelter.
+    members[4].Exposed = true;
+    CHECK(Answers(members, { walk }, -1).size() == 1);
+    members[4].Exposed = false;
+    // The healer does not reach it, or its health is low: the prison itself kills it.
+    members[4].Alone = true;
+    CHECK(Answers(members, { walk }, -1).size() == 1);
+    CHECK(Answers(members, { walk }, 20000).size() == 1);
+    members[4].Alone = false;
+    members[4].HealthPct = BotRootBreak::LOW_HEALTH_PCT + 1.0f;
+    CHECK(Answers(members, { walk }, 20000).empty());
+    members[4].HealthPct = BotRootBreak::LOW_HEALTH_PCT;
+    CHECK(Answers(members, { walk }, 20000).size() == 1);
+    members[4].HealthPct = 100.0f;
+    // One that is back for the next prison goes out at once.
+    walk.RecoveryMs = 25000;
+    CHECK(Answers(members, { walk }, -1).size() == 1);
+    // While it waits, a freeing cast of another member goes to one that has none.
+    walk.RecoveryMs = 60000;
+    members[2].Held = members[2].InStrike = members[4].InStrike = true;
+    CHECK(Of(Answers(members, { walk, Freedom(1, false) }, 8000), 1)->Target == 2);
+    CHECK_FALSE(Of(Answers(members, { walk, Freedom(1, false) }, 8000), 4));
+}

@@ -1,0 +1,10 @@
+wave-a diff ms: samples 99 median 7 p95 130 max 271
+  updates a minute [26674, 24851, 7165, 12959, 17589, 30198, 26122, 12190, 2577, 3294] longest update ms [2782, 1305, 1506, 184, 77, 94, 107, 241, 2351, 271]
+wave-b diff ms: samples 101 median 2 p95 37 max 90
+  updates a minute [33234, 19310, 38921, 37235, 8369, 14171, 3375, 2898, 21541, 15601] longest update ms [1191, 196, 91, 67, 113, 126, 201, 157, 69, 163]
+wave-a diff ms: samples 100 median 1.0 p95 38 max 65
+  updates a minute [55870, 52243, 48886, 25748, 39901, 25427, 23134, 17041, 5853, 10068, 5113] longest update ms [12, 152, 204, 68, 24, 49, 288, 332, 137, 217, 224]
+wave-b diff ms: samples 99 median 1 p95 65 max 98
+  updates a minute [56766, 56109, 29549, 34832, 35896, 15604, 4234, 10180, 3929, 2749, 5094] longest update ms [17, 808, 264, 39, 21, 77, 142, 166, 232, 152, 89]
+wave-c diff ms: samples 102 median 1.0 p95 19 max 47
+  updates a minute [42977, 44209, 39845, 29774, 17650, 18709, 23230, 16668, 16721, 17804] longest update ms [305, 116, 242, 59, 374, 70, 106, 153, 116, 95]

@@ -162,6 +162,8 @@ namespace BotDispelPlan
         uint32 SinceMs = 0;
         uint32 ClearMs = 0;             // nothing has barred the healer from the bearer since then, 0 while it is barred
         bool Heals = false;             // for a heal, not for a cure (`PlanHealCrossing`): `Dispeller` is the healer, `Bearer` the member it heals
+        bool Frees = false;             // for a cast that ends a prison (`BotRootOrders::Walk`): `Dispeller` casts it, `Bearer` is the prisoner
+        ObjectGuid Striker;             // the creature whose strike lands after that walk and cast
 
         ObjectGuid Walker() const { return BearerWalks ? Bearer : Dispeller; }
         ObjectGuid Toward() const { return BearerWalks ? Dispeller : Bearer; }

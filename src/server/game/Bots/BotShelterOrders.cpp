@@ -573,8 +573,7 @@ namespace
                     draws = std::max(draws, BotShelterPlan::Draws(view.Idle, { e.X, e.Y }, points));
                 }
                 walkMs[m] = WalkMs(member, yd);
-                std::vector<BotHazard::EscapeShape> const shapes = BotShelterPlan::ShapesFor(view, int32(i));
-                serves = shapes.empty() || !BotShelterPlan::SpotsIn(e, shapes, { e.X, e.Y }).empty();
+                serves = BotShelterPlan::ServesInTime(view, int32(i), walkMs[m], int32(i) == keep);
             }
             if (!serves)
                 continue;

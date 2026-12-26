@@ -158,6 +158,15 @@ namespace BotShelterPlan
 {
     bool LeavesForTanks(float apartYd) { return apartYd < 0.0f || apartYd > HEAL_APART_YD; }
 
+    bool ServesInTime(View const& view, int32 index, uint32 walkMs, bool kept)
+    {
+        float const neededSec = std::max(view.HazardInSec, float(walkMs) / 1000.0f) + (kept ? float(GATHER_LATE_MS) / 1000.0f : 0.0f);
+        std::vector<EscapeShape> shapes = ShapesFor(view, index);
+        std::erase_if(shapes, [neededSec](EscapeShape const& shape) { return OverInSec(shape) >= 0.0f && OverInSec(shape) <= neededSec; });
+        BotShelterEllipse const& e = view.Shelters[index];
+        return shapes.empty() || !SpotsIn(e, shapes, { e.X, e.Y }).empty();
+    }
+
     int32 SharedShelter(std::vector<SharedOption> const& options, int32 keep, uint32 untilHazardMs)
     {
         auto const lateMs = [untilHazardMs](SharedOption const& option)

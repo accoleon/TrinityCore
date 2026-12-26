@@ -26,6 +26,7 @@
 #include "BotRotationMgr.h"
 #include "BotSteer.h"
 #include "BotRotationMgrInternal.h"
+#include "BotShelterOrders.h"
 #include "CellImpl.h"
 #include "Creature.h"
 #include "GridNotifiersImpl.h"
@@ -214,6 +215,20 @@ namespace
         return found.empty() ? 100.0f : found.front()->GetHealthPct();
     }
 
+    /// The walk of \a caster to \a prisoner over the edge of the area that bars its cast; false: it cannot go now. The strike of the prisoner's jailer is timed by
+    /// `BotRootBreak::WalksTo`.
+    bool WalkTo(Player const* caster, BotAI const& ai, Player const* prisoner, BotRootOrders::Walk& walk)
+    {
+        constexpr float LEAST_PCT = 50.0f;
+        if (caster->GetHealthPct() < LEAST_PCT || !BotPullApproachOrders::Imprisoned(prisoner))
+            return false;
+        Creature const* const jailer = BotPullApproachOrders::JailerOf(prisoner);
+        walk.Target = prisoner->GetGUID();
+        walk.Jailer = jailer ? jailer->GetGUID() : ObjectGuid::Empty;
+        walk.BarAura = ai.InterferenceBetween(prisoner, walk.Source);
+        return walk.BarAura && ai.CanCross(prisoner, walk.Source, walk.Jailer);
+    }
+
     std::vector<Player*> LivingMembers(Group const* group, Map const* map)
     {
         std::vector<Player*> members;
@@ -266,7 +281,9 @@ void BotRootOrders::Plan(BotInstanceController& controller, Map* map)
 
         std::vector<Rules::Prisoner> prisoners;
         std::vector<Rules::Release> releases;
+        std::map<std::pair<std::size_t, std::size_t>, Walk> walks;      // caster and prisoner, by their places in `members`
         int32 strikeMs = -1;
+        auto const healer = std::find_if(members.begin(), members.end(), [](Player const* member) { return sBotRotationMgr->IsPartyHealer(member); });
         for (std::size_t i = 0; i < members.size(); ++i)
         {
             Player* const member = members[i];
@@ -284,6 +301,10 @@ void BotRootOrders::Plan(BotInstanceController& controller, Map* map)
             {
                 prisoner.PrisonPct = PrisonPct(member);
                 prisoner.Freed = EndsSoon(controller, member);
+                prisoner.HealthPct = member->GetHealthPct();
+                prisoner.Alone = healer == members.end()
+                    || (*healer != member && (!(*healer)->IsWithinDistInMap(member, sBotRotationMgr->HealRange(*healer)) || !(*healer)->IsWithinLOSInMap(member)));
+                prisoner.Exposed = !prisoner.Tank && BotShelterOrders::HeldOutside(member, -1);
                 if (Creature const* const jailer = BotPullApproachOrders::JailerOf(member))
                 {
                     float yd = 0.0f;
@@ -310,12 +331,21 @@ void BotRootOrders::Plan(BotInstanceController& controller, Map* map)
                 release.EndsSlow = row.What != Ends::Root;
                 release.AlsoCaster = row.AlsoCaster && member->HasAura(row.AlsoCaster);
                 release.Kept = BotBurstOrders::KeptForSoak(member, row.Spell) && !BotRotationDetail::DiesSoon(member);
+                release.RecoveryMs = std::max(info->RecoveryTime, info->CategoryRecoveryTime);
                 BotAI const* const ai = release.ForAlly ? dynamic_cast<BotAI const*>(member->GetAI()) : nullptr;
                 if (release.ForAlly)
                     for (std::size_t other = 0; other < members.size(); ++other)
-                        if (other != i && member->IsWithinDistInMap(members[other], info->GetMaxRange(true, member)) && member->IsWithinLOSInMap(members[other])
-                            && !(ai && ai->InterferenceRefuses(members[other])))
+                    {
+                        if (other == i || !member->IsWithinDistInMap(members[other], info->GetMaxRange(true, member)) || !member->IsWithinLOSInMap(members[other]))
+                            continue;
+                        if (!ai || !ai->InterferenceRefuses(members[other]))
                             release.InReach.push_back(other);
+                        else if (Walk walk; WalkTo(member, *ai, members[other], walk))
+                        {
+                            release.OutOfReach.push_back({ other, uint32(member->GetExactDist2d(members[other]) / std::max(member->GetSpeed(MOVE_RUN), 1.0f) * 1000.0f) });
+                            walks[{ i, other }] = walk;
+                        }
+                    }
                 releases.push_back(std::move(release));
             }
         }
@@ -331,10 +361,26 @@ void BotRootOrders::Plan(BotInstanceController& controller, Map* map)
                 .UInt("in_strike", uint32(std::count_if(prisoners.begin(), prisoners.end(), [](Rules::Prisoner const& prisoner) { return prisoner.InStrike; })))
                 .Int("strike_ms", strikeMs).Str("ready", ready).UInt("instance_id", map->GetInstanceId()).Emit();
         }
+        std::map<ObjectGuid, Walk> const before = std::move(party.Walks);
+        party.Walks.clear();
         for (Rules::Answer const& answer : Rules::Answers(prisoners, releases, strikeMs))
         {
             Player* const caster = members[answer.Caster];
             Player* const target = members[answer.Target];
+            if (answer.Walks)
+            {
+                Walk& walk = party.Walks[caster->GetGUID()];
+                walk = walks[{ answer.Caster, answer.Target }];
+                walk.Spell = answer.Spell;
+                auto const under = before.find(caster->GetGUID());
+                walk.SinceMs = under != before.end() && under->second.Target == walk.Target ? under->second.SinceMs : now;
+                if (walk.SinceMs == now)
+                    BotEvent("Group", "controller", "root_walk").Bot(caster).By("framework").UInt("spell", answer.Spell).Str("name", NameOf(answer.Spell))
+                        .Str("target", target->GetName()).UInt("bar_aura", walk.BarAura).Real("yd", caster->GetExactDist2d(target)).Int("strike_ms", strikeMs)
+                        .Bool("in_strike", prisoners[answer.Target].InStrike).Bool("exposed", prisoners[answer.Target].Exposed)
+                        .UInt("instance_id", map->GetInstanceId()).Emit();
+                continue;
+            }
             Order& order = party.Orders[caster->GetGUID()];
             order = { target->GetGUID(), answer.Spell, now, 0, answer.Both };
             BotEvent("Group", "controller", "root_order").Bot(caster).By("framework").UInt("spell", answer.Spell).Str("name", NameOf(answer.Spell))
@@ -342,6 +388,10 @@ void BotRootOrders::Plan(BotInstanceController& controller, Map* map)
                 .Bool("in_strike", prisoners[answer.Target].InStrike).Bool("slowed", prisoners[answer.Target].Slowed).Real("prison_pct", prisoners[answer.Target].PrisonPct)
                 .UInt("instance_id", map->GetInstanceId()).Emit();
         }
+        // The caster holds its place on the prisoner's side until its cast is out.
+        for (auto const& [caster, walk] : before)
+            if (auto const order = party.Orders.find(caster); order != party.Orders.end() && order->second.Target == walk.Target && !order->second.FiredMs)
+                party.Walks.emplace(caster, walk);
     }
 }
 

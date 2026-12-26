@@ -78,7 +78,7 @@ namespace
         WalkUse Use = WalkUse::Any;
         bool Tank = false;
         uint64 Forms = 0;
-        bool EndsRoot = false;      // it also ends an enemy's root: kept for that while a creature that roots fights the party
+        bool EndsRoot = false;      // it also ends an enemy's root: kept for that while a creature that imprisons members fights the party or comes next
     };
     constexpr float URGENT_WALK_MIN_YD = 4.0f;
     constexpr uint32 SPELL_FEL_RUSH = 195072;
@@ -781,7 +781,7 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
             NoteWalkSkip(i, "not_ready", yd);
             continue;
         }
-        if (row.EndsRoot && BotPullApproachOrders::JailerFights(me))
+        if (row.EndsRoot && (BotPullApproachOrders::JailerFights(me) || BotPullApproachOrders::JailerAhead(me)))
         {
             NoteWalkSkip(i, "kept_for_root", yd);
             continue;

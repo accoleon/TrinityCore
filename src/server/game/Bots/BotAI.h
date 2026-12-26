@@ -917,7 +917,8 @@ public:
     uint32 InterferenceBetween(Unit const* target, ObjectGuid& source) const;
     /// Whether this bot can walk towards \a other through the cloud of \a source: nothing holds it, no stronger layer moves it, and no other
     /// effect strikes it where it stands or on its first steps.
-    bool CanCross(Unit const* other, ObjectGuid source) const;
+    /// \a striker: the creature whose strike round itself lands later than the walk needs.
+    bool CanCross(Unit const* other, ObjectGuid source, ObjectGuid striker = ObjectGuid::Empty) const;
     /// The escape is one the bot barely makes out of a cast's front arc: no cast goes out before it is out, an instant would end the
     /// form or take the global cooldown of the spell that carries it.
     bool IsHazardEscapeUrgent() const { return _hazardUrgentMs && IsHazardEscaping(); }

@@ -103,10 +103,20 @@ namespace BotRootBreak
         bool Attacked = false;      // an enemy strikes it
         bool Freed = false;         // a cast that ends its prison is under way
         bool InStrike = false;      // the jailer's next strike reaches it where it is held
+        bool Exposed = false;       // it is held outside its shelter as an instance hazard comes or runs
+        bool Alone = false;         // the party's healer does not reach it: too far, out of sight, or none lives
         bool Tank = false;
         bool Healer = false;
         bool Melee = false;
+        float HealthPct = 100.0f;
         float PrisonPct = 100.0f;   // what is left of the prison's health
+    };
+
+    /// A member a spell for others does not reach from where its caster stands, and the caster's walk to where it does.
+    struct Across
+    {
+        std::size_t Member = 0;
+        uint32 WalkMs = 0;
     };
 
     /// One spell a member has ready that ends a root.
@@ -121,6 +131,8 @@ namespace BotRootBreak
         bool EndsRoot = true;
         bool EndsSlow = false;
         bool Kept = false;                      // it is kept for a circle ahead (`BotBurstOrders::KeptForSoak`) and its caster lives without it
+        uint32 RecoveryMs = 0;
+        std::vector<Across> OutOfReach;         // the members an area's edge bars it from that its caster can walk to
     };
 
     struct Answer
@@ -129,6 +141,7 @@ namespace BotRootBreak
         std::size_t Target = 0;
         uint32 Spell = 0;
         bool Both = false;                      // it frees caster and target
+        bool Walks = false;                     // its caster walks to where the cast reaches the target first
     };
 
     /// Whether a freeing cast refused with \a result is given out again while its member is still held: what refused it is where the two stand (an area no cast
@@ -149,15 +162,44 @@ namespace BotRootBreak
     /// An immunity waits until one step of the rotation before that: until then the party breaks most of the prisons, and what it did not break by then
     /// holds its member as the strike lands.
     constexpr int32 IMMUNITY_MS = LAST_CAST_MS + int32(REACTION_MS);
+    /// A cast that is away this long misses the prisons that come meanwhile: it waits for a strike its caster would not leave otherwise.
+    constexpr uint32 LONG_RECOVERY_MS = 45000;
+    /// The longest walk to a prisoner outside its shelter that no strike threatens.
+    constexpr uint32 EXPOSED_WALK_MS = 3000;
+    /// A strike this near finds the prison still standing when nobody ends it.
+    constexpr int32 CLEAR_MS = 10000;
     /// Whether the jailer's strike catches \a member where it is held unless its prison ends within \a leadMs. The tank stands in the strike in any case.
     constexpr bool Caught(Prisoner const& member, int32 strikeMs, int32 leadMs)
     {
         return member.Held && member.InStrike && !member.Tank && strikeMs >= 0 && strikeMs <= leadMs;
     }
 
+    /// Below this health a member ends its prison itself.
+    constexpr float LOW_HEALTH_PCT = 50.0f;
+    /// Whether a member's own cast that costs nothing ends its prison now. One with a long recovery waits as what saves a life does: the party breaks most prisons,
+    /// and a prison without a strike costs its member little. It does not wait outside the member's shelter, at low health, or away from the party: there nobody
+    /// breaks the prison or heals the member, and its damage alone kills.
+    constexpr bool SpendsOwn(uint32 recoveryMs, Prisoner const& member, int32 strikeMs)
+    {
+        return recoveryMs < LONG_RECOVERY_MS || !member.Held || member.Exposed || member.Alone || member.HealthPct <= LOW_HEALTH_PCT
+            || Caught(member, strikeMs, LIFE_MS);
+    }
+
+    /// Whether the caster of a freeing spell walks \a walkMs to \a member, which the spell does not reach: the member is freed in time to leave the jailer's strike,
+    /// or stands outside its shelter and the way is short.
+    constexpr bool WalksTo(Prisoner const& member, uint32 walkMs, int32 strikeMs)
+    {
+        if (!member.Held || member.Freed || member.Tank)
+            return false;
+        if (member.InStrike && strikeMs >= 0 && strikeMs <= CLEAR_MS)
+            return int32(walkMs) + LAST_CAST_MS <= strikeMs;
+        return member.Exposed && walkMs <= EXPOSED_WALK_MS;
+    }
+
     /// The casts that answer the prisons now, one for each caster and each prisoner at most. First the one that frees two, then every prisoner's own
     /// cooldown, then the ones for others, then the immunities while more prisons are left than the damage dealers break or the strike is about to land on their caster. One kept for later frees nobody. \a strikeMs: until the
-    /// jailer's next strike lands (-1: not known). A member held by slows is answered after the prisoners and by what costs little: no immunity.
+    /// jailer's next strike lands (-1: not known). A cast for others goes to a prisoner its caster has to walk to (`WalksTo`) when that one needs it more
+    /// than every member in reach. A member held by slows is answered after the prisoners and by what costs little: no immunity.
     inline std::vector<Answer> Answers(std::vector<Prisoner> members, std::vector<Release> const& releases, int32 strikeMs)
     {
         std::vector<Answer> out;
@@ -179,6 +221,17 @@ namespace BotRootBreak
                     && (members[i].Held ? release.EndsRoot : release.EndsSlow);
             });
         };
+        // The prisoner \a release goes to by a walk of its caster: one worth more than \a pick, the best it reaches from where it stands.
+        auto const across = [&](Release const& release, std::size_t pick, auto const& worthOf)
+        {
+            std::size_t target = members.size();
+            if (!members[release.Caster].Held && !members[release.Caster].Slowed)
+                for (Across const& far : release.OutOfReach)
+                    if (release.EndsRoot && WalksTo(members[far.Member], far.WalkMs, strikeMs)
+                        && (pick == members.size() || worthOf(far.Member) > worthOf(pick)) && (target == members.size() || worthOf(far.Member) > worthOf(target)))
+                        target = far.Member;
+            return target;
+        };
         auto const answer = [&](Release const& release, std::size_t target)
         {
             bool const both = target != release.Caster && release.AlsoCaster && waits(release.Caster, release);
@@ -193,7 +246,7 @@ namespace BotRootBreak
         auto const worth = [&](std::size_t i)
         {
             Prisoner const& member = members[i];
-            return (member.Held ? 32 : 0) + (ownCast(i) ? 0 : 16) + (member.Tank ? 0 : 8) + (member.InStrike ? 4 : 0) + (member.Healer ? 2 : member.Melee ? 0 : 1);
+            return (member.Held ? 32 : 0) + (ownCast(i) ? 0 : 16) + (member.Tank ? 0 : 8) + (member.InStrike || member.Exposed ? 4 : 0) + (member.Healer ? 2 : member.Melee ? 0 : 1);
         };
         auto const best = [&](Release const& release, bool self)
         {
@@ -216,12 +269,24 @@ namespace BotRootBreak
                 if (std::size_t const target = best(release, false); target < members.size())
                     answer(release, target);
         own(Cost::Damage, [](Prisoner const&) { return true; });
-        own(Cost::Free, [](Prisoner const&) { return true; });
+        for (Release const& release : releases)
+            if (release.Price == Cost::Free && !release.ForAlly && !release.Kept && !spent[release.Caster] && waits(release.Caster, release)
+                && SpendsOwn(release.RecoveryMs, members[release.Caster], strikeMs))
+                answer(release, release.Caster);
         own(Cost::Form, changesForm);
         for (Release const& release : releases)
             if (release.ForAlly && !spent[release.Caster])
-                if (std::size_t const target = best(release, true); target < members.size())
+            {
+                std::size_t const target = best(release, true);
+                if (std::size_t const far = across(release, target, worth); far < members.size())
+                {
+                    // The prison still stands until the cast: its own last answers and the damage dealers go on.
+                    spent[release.Caster] = true;
+                    out.push_back({ release.Caster, far, release.Spell, false, true });
+                }
+                else if (target < members.size())
                     answer(release, target);
+            }
         own(Cost::Moves, [](Prisoner const& member) { return (member.Held ? member.InStrike : member.Walks) && !member.Tank; });
         own(Cost::Immunity, [&](Prisoner const& member)
         {

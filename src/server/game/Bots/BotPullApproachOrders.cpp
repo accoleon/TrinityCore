@@ -7110,6 +7110,39 @@ bool BotPullApproachOrders::JailerFights(Player* bot)
     return !JailersOf(bot).empty();
 }
 
+bool BotPullApproachOrders::JailerAhead(Player const* bot)
+{
+    BotRunRef const run = BotRunRef::OfBot(bot->GetGUID());
+    if (!run || run->MapId != bot->GetMapId() || run->Ending)
+        return false;
+    auto const waits = [](Creature const* creature) { return creature && creature->IsInWorld() && creature->IsAlive() && !creature->IsInCombat() && Jails(creature); };
+    for (std::size_t i = run->Pull.WalkLegIdx; i < run->Pull.WalkLegs.size(); ++i)
+        if (waits(ObjectAccessor::GetCreature(*bot, run->Pull.WalkLegs[i].Target))
+            || std::any_of(run->Pull.WalkLegs[i].Members.begin(), run->Pull.WalkLegs[i].Members.end(), [&](ObjectGuid const& guid) { return waits(ObjectAccessor::GetCreature(*bot, guid)); }))
+            return true;
+    BotDungeonRoute::Route const* const route = run->PullRoute.Route.get();
+    if (!route)
+        return false;
+    uint32 ahead = 0;
+    for (BotDungeonRoute::Pull const& pull : route->Pulls)
+    {
+        bool stands = false;
+        for (uint64 const spawn : pull.Spawns)
+        {
+            auto const range = bot->GetMap()->GetCreatureBySpawnIdStore().equal_range(spawn);
+            for (auto it = range.first; it != range.second; ++it)
+            {
+                if (waits(it->second))
+                    return true;
+                stands = stands || (it->second->IsInWorld() && it->second->IsAlive() && !it->second->IsInCombat());
+            }
+        }
+        if (stands && ++ahead >= JAILER_AHEAD_PULLS)
+            return false;
+    }
+    return false;
+}
+
 bool BotPullApproachOrders::JailerHolds(Player* bot)
 {
     std::set<Creature*> const jailers = JailersOf(bot);

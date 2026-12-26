@@ -1,0 +1,108 @@
+logs 18 party M/s mean 2.85 median 2.83 creatures 7.9 life 86
+    [('log22537757+20', 1.79, 81, 5.2), ('log22980036+21', 2.81, 71, 6.7), ('log23320902+20', 2.47, 58, 5.1), ('log23351536+20', 2.32, 81, 6.5), ('log24460440+20', 2.61, 68, 7.2), ('log24953478+20', 2.7, 68, 6.1), ('log26019547+24', 2.83, 95, 7.3), ('log26582959+24', 2.84, 93, 7.6), ('log26968381+24', 2.89, 96, 8.3), ('log26976463+24', 3.43, 91, 10.9), ('log27177711+24', 3.83, 80, 11.4), ('log27217303+24', 2.88, 91, 6.7), ('log27263458+24', 3.28, 103, 9.2), ('log27596246+25', 3.31, 117, 9.3), ('log27648502+20', 2.87, 89, 8.3), ('log27677950+20', 2.68, 89, 10.9), ('log27681167+23', 3.16, 96, 8.8), ('log27700909+22', 2.69, 82, 7.6)]
+    by spec M/s a player, share of seconds without damage: {'Priest-Shadow': (0.984, -0.01, 1), 'Rogue-Subtlety': (0.948, 0.0, 15), 'Rogue-Outlaw': (0.889, -0.01, 2), 'DeathKnight-Frost': (0.871, 0.02, 2), 'Hunter-Survival': (0.832, -0.01, 1), 'Paladin-Retribution': (0.779, 0.03, 2), 'Shaman-Enhancement': (0.746, 0.21, 1), 'Warrior-Arms': (0.736, 0.01, 15), 'Druid-Feral': (0.733, -0.01, 2), 'DemonHunter-Havoc': (0.681, -0.01, 4), 'Shaman-Elemental': (0.656, 0.0, 4), 'Mage-Arcane': (0.65, 0.06, 3), 'Warlock-Demonology': (0.545, 0.16, 2), 'DeathKnight-Blood': (0.468, -0.01, 2), 'Druid-Guardian': (0.415, -0.01, 11), 'Monk-Brewmaster': (0.367, -0.01, 3), 'DemonHunter-Vengeance': (0.357, -0.01, 1), 'Paladin-Protection': (0.332, -0.01, 1), 'Paladin-Holy': (0.1, 0.08, 6), 'Shaman-Restoration': (0.096, 0.26, 11), 'Priest-Holy': (0.044, 0.53, 1)}
+logs +20 to +22 9 party M/s mean 2.55 median 2.68 creatures 7.1 life 76
+    by spec M/s a player, share of seconds without damage: {'Priest-Shadow': (0.984, -0.01, 1), 'Rogue-Subtlety': (0.851, 0.0, 8), 'Hunter-Survival': (0.832, -0.01, 1), 'Paladin-Retribution': (0.771, 0.08, 1), 'Shaman-Enhancement': (0.746, 0.21, 1), 'Mage-Arcane': (0.65, 0.06, 3), 'Shaman-Elemental': (0.617, 0.01, 2), 'Warrior-Arms': (0.614, 0.03, 6), 'Warlock-Demonology': (0.545, 0.16, 2), 'DemonHunter-Havoc': (0.492, -0.01, 2), 'DeathKnight-Blood': (0.381, -0.01, 1), 'DemonHunter-Vengeance': (0.357, -0.01, 1), 'Paladin-Protection': (0.332, -0.01, 1), 'Druid-Guardian': (0.323, -0.01, 5), 'Monk-Brewmaster': (0.31, -0.01, 1), 'Shaman-Restoration': (0.1, 0.28, 4), 'Paladin-Holy': (0.09, 0.09, 4), 'Priest-Holy': (0.044, 0.53, 1)}
+ours 28 party M/s mean 2.15 median 2.17 creatures 6.6 life 92
+    [('raac', 2.26, 87, 6.3), ('ramd', 1.49, 107, 5.5), ('raaa', 2.37, 84, 6.5), ('raab', 2.12, 95, 6.4), ('raae', 2.17, 92, 6.9), ('raaf', 2.18, 90, 6.3), ('raag', 2.24, 87, 5.8), ('rama', 2.24, 90, 6.9), ('raah', 2.26, 87, 7.1), ('ramb', 2.13, 84, 5.6), ('rame', 2.27, 84, 6.8), ('ramf', 1.58, 101, 6.0), ('ramc', 2.03, 97, 6.8), ('raad', 2.19, 91, 6.5), ('rbbg', 2.24, 89, 6.6), ('rbbh', 2.14, 93, 7.8), ('rbqb', 2.09, 98, 6.2), ('rbbd', 2.15, 92, 6.2), ('rbba', 2.33, 85, 6.2), ('rbbb', 1.87, 101, 8.1), ('rbbc', 2.15, 95, 7.1), ('rbbe', 2.04, 99, 6.7), ('rbbf', 2.22, 89, 6.2), ('rbqa', 2.14, 93, 7.0), ('rbqd', 2.13, 94, 6.3), ('rbqe', 2.3, 84, 6.4), ('rbqc', 2.36, 91, 6.8), ('rbqf', 2.58, 85, 7.9)]
+    by spec M/s a player, share of seconds without damage: {'Rogue-Subtlety': (0.626, 0.01, 28), 'Warrior-Arms': (0.55, -0.01, 28), 'Shaman-Elemental': (0.514, 0.03, 28), 'DeathKnight-Blood': (0.372, -0.01, 28), 'Paladin-Holy': (0.08, 0.07, 28)}
+== Rogue-Subtlety k a second a player | casts a minute | hits a stamp | k a hit || ours
+  Nimble Flurry                          150    0.0   5.3     10 ||     105    0.0   4.9      9
+  Black Powder                           144   21.2   7.9     52 ||      89    3.7   7.1     52
+  Secret Technique                       117    8.8   8.9     90 ||      69    1.2   5.9     84
+  Secret Technique (Ancient Arts)         89    0.0   9.1    221 ||      54    0.0   5.8    221
+  Black Powder (Ancient Arts)             63    0.0   8.1     50 ||      36    0.0   7.0     49
+  Black Powder (Shadowed Finishers)       61    0.0   7.9     22 ||      37    0.0   4.6     22
+  Lingering Shadow                        58    0.0   6.1      8 ||      39    0.0   4.1      9
+  Shadow Blades                           56    0.7   4.1     11 ||      34    0.2   4.2     13
+  Shuriken Storm                          55   33.6   7.2     24 ||      44    4.5   5.1     23
+  Goremaw's Bite (Echo)                   48    0.0   2.3     63 ||      26    0.0   2.4      7
+  Eviscerate (Coup de Grace)              20    0.0   1.0     61 ||      16    0.0   1.0     49
+  Lashe Macabre                           16    0.0   1.0     57 ||      13    0.0   1.0     55
+  Unseen Blade                            12    0.0   1.0     52 ||      11    0.0   1.0     43
+  Goremaw's Bite                          11    1.4   2.3     21 ||       8    0.3   2.3     17
+  Eviscerate (Ancient Arts)               11    0.0   1.0    205 ||       7    0.0   1.0    107
+  Melee                                   11    0.0   1.0      4 ||       0    0.0   0.0      0
+  Unknown Ability                          0    0.0   0.0      0 ||       9    0.6   1.1      4
+  Eviscerate                               1    1.0   1.0     64 ||       6    6.3   1.0     73
+   casts not above, logs {'Shadow Dance': 3.3, 'Coup de Grace': 3.3, 'Backstab': 2.6, 'Feint': 2.2, 'Snowdrift': 1.1, 'Kick': 1.0, 'Shadowstep': 0.7, "Voracious Heart of Ula'tek": 0.7, 'Shadowstrike': 0.7, 'Cloak of Shadows': 0.4, 'Crimson Vial': 0.2, 'Evasion': 0.2, 'Shiv': 0.2, 'Vanish': 0.1, 'Potion of Recklessness': 0.1, 'Kidney Shot': 0.1} ours {'1752': 4.2, 'Feint': 2.9, 'Backstab': 2.2, 'Tricks of the Trade': 2.2, 'Coup de Grace': 1.7, 'Shadowstrike': 1.0, 'Shadow Dance': 0.6, 'Cloak of Shadows': 0.4, 'Shuriken Toss': 0.4, 'Evasion': 0.3, 'Kick': 0.2, 'Crimson Vial': 0.1, 'Slice and Dice': 0.0, 'Blind': 0.0, '20594': 0.0}
+== Warrior-Arms k a second a player | casts a minute | hits a stamp | k a hit || ours
+  Bladestorm                             129    2.4   8.7     38 ||      86    0.1   6.3     34
+  Reap the Storm                         119    0.0   7.7     85 ||      97    0.0   5.7     88
+  Cleave                                  86   12.9   7.6     52 ||      55    7.5   6.0     52
+  Execute                                 53   12.4   1.8    138 ||      50   19.7   1.8    136
+  Dreadnaught                             51    0.0   5.9     37 ||      31    0.0   5.0     38
+  Heroic Strike                           42    0.7   1.9    190 ||      30    4.1   1.8    186
+  Mortal Strike                           39   16.0   1.2    120 ||      33    7.3   1.2    105
+  Overpower                               34    8.3   1.9    129 ||      29    8.1   1.9    119
+  Slayer's Strike                         29    0.0   1.0    100 ||      25    0.0   1.0     97
+  Concussive Slam                         25    0.0   6.7     16 ||      17    0.0   5.1     18
+  Rend                                    20    0.0   2.9      6 ||      15    0.0   1.8      6
+  Deep Wounds                             20    0.0   1.3      8 ||      16    0.0   1.3      8
+  Slam                                    18    0.4   1.9     87 ||      15    6.5   1.9     83
+  Perfected Guillotine                    17    0.0   1.9    111 ||      14    0.0   1.0    110
+  Melee                                   16    0.0   1.0     31 ||       0    0.0   0.0      0
+  Unknown Ability                          0    0.0   0.0      0 ||      15    0.0   1.0     30
+  Venomfang Burst                          8    0.0   7.7      5 ||       4    0.0   5.7      4
+  Rune of Critical Mass                    7    0.0   9.7     30 ||       0    0.0   0.0      0
+   casts not above, logs {'Colossus Smash': 1.9, 'Sweeping Strikes': 1.7, 'Charge': 1.4, 'Pummel': 1.1, 'Avatar': 1.0, 'Snowdrift': 0.9, 'Spell Reflection': 0.9, 'Die by the Sword': 0.4, 'Heroic Leap': 0.3, 'Rallying Cry': 0.3, 'Battle Stance': 0.2, 'Harsh Winds': 0.1, 'Wrecking Throw': 0.1, 'Defensive Stance': 0.1, 'Liquid Luster': 0.1} ours {'Charge': 1.8, 'Colossus Smash': 1.4, 'Defensive Stance': 1.2, 'Sweeping Strikes': 1.1, 'Battle Stance': 0.9, '227847': 0.7, 'Avatar': 0.6, 'Die by the Sword': 0.6, 'Spell Reflection': 0.6, 'Pummel': 0.3, 'Impending Victory': 0.3, 'Rallying Cry': 0.3, 'Shockwave': 0.0}
+== Shaman-Elemental k a second a player | casts a minute | hits a stamp | k a hit || ours
+  Earthquake                             209   12.5   7.7     22 ||     153    1.9   7.0     22
+  Chain Lightning                        114   15.7   4.3     34 ||      67   24.6   4.1     35
+  Lava Burst                              79    7.3   2.3     65 ||      64   10.5   2.0     67
+  Earthquake Overload                     50    0.0   7.8      4 ||      46    0.0   7.1      4
+  Voltaic Blaze                           42    6.4   5.1     77 ||      39    2.9   4.4     79
+  Stormfury                               39    0.0   7.4     50 ||      24    0.0   5.8     52
+  Chain Lightning Overload                33    0.0   5.4     14 ||      32    0.0   4.9     15
+  Lava Burst Overload                     27    0.0   2.2     37 ||      24    0.0   2.1     33
+  Flame Shock                             25    0.0   2.8      6 ||      21    6.6   2.2      6
+  Elemental Blast                          8    1.2   1.0     63 ||      17    5.6   1.0    140
+  Meteor                                   7    0.0   6.0    135 ||       9    0.0   7.8    117
+  Void Eruption                            5    0.0   7.4      8 ||       4    0.0   5.5      8
+  Fire Blast                               4    0.0   1.0     69 ||       4    0.0   1.0     62
+  Rune of Critical Mass                    4    0.0   7.2     49 ||       0    0.0   0.0      0
+  Acidbrood Scourge                        3    0.0   6.1     11 ||       4    0.0   5.5     11
+  Elemental Blast Overload                 2    0.0   1.0     95 ||       3    0.0   1.0     59
+  Wind Gust                                2    0.0   1.0     31 ||       2    0.0   1.0     30
+  Call Lightning                           1    0.0   1.0     39 ||       1    0.0   1.0     44
+   casts not above, logs {'Ancestral Swiftness': 1.7, 'Stormkeeper': 1.6, 'Wind Shear': 1.6, 'Astral Shift': 0.5, 'Ascendance': 0.5, 'Ghost Wolf': 0.5, 'Spirit Walk': 0.5, "Light's Potential": 0.3, "Spiritwalker's Grace": 0.2, 'Harsh Winds': 0.2, "Freightrunner's Flask": 0.2, 'Thunderstorm': 0.2, 'Lightning Bolt': 0.2} ours {'Lightning Bolt': 1.6, "Spiritwalker's Grace": 0.7, 'Ancestral Swiftness': 0.4, 'Wind Shear': 0.2, 'Ascendance': 0.2, 'Stormkeeper': 0.1, 'Astral Shift': 0.1, '20594': 0.0}
+== Paladin-Holy k a second a player | casts a minute | hits a stamp | k a hit || ours
+  Shield of the Righteous                 24    9.8   4.7     32 ||      19    1.8   3.7     30
+  Sacred Weapon                           19    1.4   7.0     14 ||      20    1.2   5.8     13
+  Consecration                            12    0.0   5.8      1 ||       8    0.0   4.9      1
+  Forge's Reckoning                       10    0.0   6.4     75 ||       8    0.0   6.0     51
+  Divine Guidance                          8    0.0   5.0     14 ||       5    0.0   5.0      9
+  Judgment                                 6    6.9   1.0     55 ||       5    2.7   1.0     47
+  Shining Righteousness                    5    0.0   1.0     36 ||       6    0.0   1.0     35
+  Lesser Weapon                            5    0.0   1.0     17 ||       3    0.0   1.0     15
+  Hammer of Wrath                          2    1.4   1.0    109 ||       3    0.3   1.0    112
+  Holy Shock                               2    5.5   1.0     36 ||       2    2.3   1.0     30
+  Void Eruption                            2    0.0   5.9      6 ||       0    0.0   0.0      0
+  Acidbrood Scourge                        2    0.0   5.2      7 ||       0    0.0   0.0      0
+  Rune of Critical Mass                    1    0.0   4.0     79 ||       0    0.0   0.0      0
+  Unknown Ability                          0    0.0   0.0      0 ||       1    0.0   1.0      2
+  Melee                                    1    0.0   1.0      2 ||       0    0.0   0.0      0
+  Rune of Unleashed Fire                   1    0.0   1.0      8 ||       0    0.0   1.0      6
+  Light's Judgment                         0    0.1   6.0     26 ||       0    0.0   0.0      0
+  Rune of Lingering                        0    0.0   1.0      0 ||       0    0.0   1.0      0
+   casts not above, logs {'Flash of Light': 9.6, 'Word of Glory': 5.1, 'Holy Light': 3.4, 'Cleanse': 2.0, 'Blessing of Freedom': 1.5, 'Divine Steed': 1.1, 'Holy Bulwark': 1.1, 'Reclamation': 1.1, 'Snowdrift': 1.0, 'Avenging Wrath': 0.7, 'Soulcoiler Ritual Vessel': 0.5, 'Aura Mastery': 0.4, 'Divine Protection': 0.4, 'Sheltered': 0.2, 'Harsh Winds': 0.2, 'Liquid Luster': 0.2, 'Divine Shield': 0.2} ours {'Flash of Light': 2.0, 'Holy Bulwark': 1.4, 'Word of Glory': 1.1, 'Avenging Wrath': 0.2, 'Holy Light': 0.2, 'Cleanse': 0.2, 'Blessing of Protection': 0.2, 'Blessing of Sacrifice': 0.1, 'Aura Mastery': 0.1, 'Blessing of Freedom': 0.1, 'Divine Shield': 0.1, 'Divine Protection': 0.1, 'Beacon of Light': 0.1, 'Lay on Hands': 0.0}
+== DeathKnight-Blood k a second a player | casts a minute | hits a stamp | k a hit || ours
+  Death Strike                           128   20.0   3.5     78 ||      86    5.2   2.7     70
+  Blood Boil                              80    8.2   6.8     20 ||      74    3.7   5.7     22
+  Vampiric Strike                         65   11.1   6.6     21 ||      46    2.8   5.7     25
+  Heart Strike                            47   14.3   4.1     34 ||      43   13.0   3.6     34
+  Blood Plague                            40    0.0   3.2      4 ||      35    0.0   2.4      5
+  The Blood is Life                       21    0.0   7.5    239 ||      17    0.0   8.2    205
+  Melee                                   17    0.0   1.0      9 ||       0    0.0   0.0      0
+  Bloody Demise                           15    0.0   8.2     52 ||      11    0.0   6.1     71
+  Unknown Ability                          0    0.0   0.0      0 ||      14    0.0   1.1      8
+  Death and Decay                         13    3.9   7.3      2 ||      10    1.1   5.4      2
+  Infliction of Sorrow                    11   44.3   4.1     16 ||      11    0.0   4.0     17
+  Corrupted Blood                         11    0.0   8.3     36 ||       9    0.0   7.7     42
+  Perfected Guillotine                     6    0.0   2.0     64 ||       0    0.0   0.0      0
+  Void Eruption                            2    0.0   7.1      6 ||       4    0.0   5.7      6
+  Venomfang Burst                          4    0.0   5.8      3 ||       2    0.0   6.0      3
+  Acidbrood Scourge                        3    0.0   8.3      7 ||       3    0.0   5.6      7
+  Frostbite                                0    0.0   0.0      0 ||       1    0.0   1.0    400
+  Devour Morsel                            1    0.0   1.0     11 ||       1    0.0   1.0     12
+   casts not above, logs {'Marrowrend': 3.2, 'Vampiric Blood': 2.1, 'Snowdrift': 1.1, 'Raise Dead': 0.7, "Voracious Heart of Ula'tek": 0.7, 'Dancing Rune Weapon': 0.7, 'Anti-Magic Shell': 0.7, "Death's Caress": 0.7, 'Harsh Winds': 0.4, 'Mind Freeze': 0.4, 'Wraith Walk': 0.4, 'Icebound Fortitude': 0.4, 'Lichborne': 0.4, "Death's Advance": 0.4} ours {'Vampiric Blood': 4.3, 'Anti-Magic Shell': 1.9, "Death's Caress": 1.4, 'Marrowrend': 0.8, 'Raise Dead': 0.8, 'Mind Freeze': 0.4, 'Dancing Rune Weapon': 0.3, 'Dark Command': 0.1, 'Death Grip': 0.1, 'Lichborne': 0.1, '20594': 0.1, "Gorefiend's Grasp": 0.1, 'Icebound Fortitude': 0.0, 'Death Pact': 0.0}

@@ -955,7 +955,7 @@ namespace BotDispelPlan
         // The walks under way.
         for (Crossing crossing : lane.Crossings())
         {
-            if (crossing.Heals)
+            if (crossing.Heals || crossing.Frees)
                 continue;
             Agent const* const healer = snapshot.FindAgent(crossing.Dispeller);
             auto const need = std::find_if(needs.begin(), needs.end(), [&](Need const& one)

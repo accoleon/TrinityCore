@@ -550,6 +550,10 @@ namespace BotShelterPlan
     };
     /// Whether a member of the pair takes a shelter \a walkMs away: a few seconds of the hazard cost less than all of it out of heal reach.
     constexpr bool InSharedTime(uint32 walkMs, uint32 untilHazardMs) { return GatherInTime(walkMs, untilHazardMs); }
+    /// Whether shelter \a index has a hazard-free spot for \a view's member when it is needed: a strike, or an area a member carries, that is over before the instance
+    /// hazard begins or the member's walk of \a walkMs ends covers none. The shelter the pair is in or was sent to (\a kept) may stay covered `GATHER_LATE_MS`
+    /// longer: the way to another one and back costs more.
+    TC_GAME_API bool ServesInTime(View const& view, int32 index, uint32 walkMs, bool kept);
     /// The one shelter of \a options for the tank and the healer: \a keep (the one the tank stands in, or was sent to before) while it serves
     /// both, else the one that leaves the fewest members in another (`Apart`), that draws least, that the later of the two reaches least late, and nearest to the tank. -1: none serves both.
     TC_GAME_API int32 SharedShelter(std::vector<SharedOption> const& options, int32 keep, uint32 untilHazardMs);

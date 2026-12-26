@@ -1,0 +1,30 @@
+LOGS 18 fights {'waves': 75, 'waves in a storm': 33, 'waves before a Pulverize': 31, 'both': 16, 'holds': 181, 'holds, the two on two sides': 1, 'healer in, prisoner in': 72, 'holds before a Pulverize': 78, '... on two sides': 0, 'healer out, prisoner out': 0, 'healer in, prisoner out': 1, 'two sides: healer walked in within 4 s': 1}
+   {'healer to prisoner as the Tomb comes': (181, 'median 5.6 p90 12.5'), 'closest in the 5 s after': (181, 'median 5.4 p90 12.4'), 'two sides: healer to prisoner': (1, 'median 5.9 p90 5.9')}
+OURS 28 fights {'waves': 129, 'waves in a storm': 55, 'waves before a Pulverize': 54, 'both': 21, 'holds': 175, 'holds, the two on two sides': 17, 'healer in, prisoner out': 15, 'two sides: healer walked in within 4 s': 6, 'holds before a Pulverize': 62, '... on two sides': 8, 'healer in, prisoner in': 54, 'healer out, prisoner out': 5, 'healer out, prisoner in': 2}
+   {'healer to prisoner as the Tomb comes': (175, 'median 5.7 p90 10.1'), 'closest in the 5 s after': (175, 'median 5.2 p90 10.5'), 'two sides: healer to prisoner': (17, 'median 7.4 p90 74.7')}
+    kaaa 323 262 healer 65 held 4.0 yd 49 landing +5.6
+    kama 313 262 healer 65 held 2.0 yd 11 landing +6.1
+    kaaf 350 261 healer 65 held 0.0 yd 8 landing +7.1
+    kbbf 348 262 healer 65 held 2.0 yd 3 landing +6.2
+    kbbh 338 261 healer 65 held 0.0 yd 6 landing +6.1
+    kbbg 376 261 healer 65 held 2.0 yd 5 landing +5.6
+    kbqa 290 262 healer 65 held 0.0 yd 7 landing +6.3
+    kbqa 290 261 healer 65 held 2.0 yd 6 landing +6.3
+SPIRIT WALK in the logs: seconds to the Avatar first blow (negative: before), to the next Tomb of its caster
+   log22537757+20 Shaman-Elemental uses [] holds [(10, 'ready', '', 'before Pulverize'), (29, 'ready', '', ''), (52, 'ready', '', '')]
+   log22980036+21 Shaman-Elemental uses [7, 69] holds [(11, 'back in 56', '', 'before Pulverize'), (30, 'back in 37', '', ''), (63, 'back in 3', 'used 5.4 s after', '')]
+   log23351536+20 Shaman-Restoration uses [-134] holds [(22, 'ready', '', ''), (43, 'ready', '', 'before Pulverize'), (61, 'ready', '', '')]
+   log24953478+20 Shaman-Enhancement uses [3] holds [(20, 'back in 42', '', ''), (59, 'back in 4', '', '')]
+   log26019547+24 Shaman-Restoration uses [-122, 20] holds [(40, 'back in 40', '', 'before Pulverize'), (59, 'back in 20', '', ''), (82, 'ready', '', '')]
+   log26582959+24 Shaman-Restoration uses [-109, 6, 75] holds [(10, 'back in 55', '', 'before Pulverize'), (28, 'back in 38', '', ''), (52, 'back in 14', '', ''), (72, 'ready', 'used 3.5 s after', 'before Pulverize'), (92, 'back in 42', '', '')]
+   log26968381+24 Shaman-Elemental uses [16, 108] holds [(12, 'ready', 'used 3.8 s after', 'before Pulverize'), (27, 'back in 48', '', ''), (46, 'back in 29', '', 'before Pulverize')]
+   log26976463+24 Shaman-Restoration uses [-89] holds [(11, 'ready', '', 'before Pulverize'), (31, 'ready', '', ''), (54, 'ready', '', ''), (72, 'ready', '', 'before Pulverize'), (90, 'ready', '', '')]
+   log27177711+24 Shaman-Restoration uses [-113, 94] holds [(10, 'ready', '', 'before Pulverize'), (29, 'ready', '', ''), (53, 'ready', '', ''), (71, 'ready', '', 'before Pulverize')]
+   log27217303+24 Shaman-Restoration uses [-144, -81, 11, 72] holds [(31, 'back in 40', '', ''), (55, 'back in 15', '', '')]
+   log27263458+24 Shaman-Restoration uses [72] holds [(31, 'ready', '', ''), (54, 'ready', '', ''), (91, 'back in 40', '', '')]
+   log27596246+25 Shaman-Restoration uses [-75, 69] holds [(10, 'ready', '', 'before Pulverize'), (30, 'ready', '', ''), (52, 'ready', '', ''), (87, 'back in 41', '', ''), (112, 'back in 17', '', '')]
+   log27648502+20 Shaman-Restoration uses [21, 81] holds [(14, 'ready', 'used 6.7 s after', 'before Pulverize'), (31, 'back in 49', '', ''), (56, 'back in 24', '', ''), (77, 'back in 3', 'used 3.8 s after', 'before Pulverize')]
+   log27677950+20 Shaman-Restoration uses [-109, -47, 12, 105] holds [(30, 'back in 41', '', ''), (54, 'back in 17', '', ''), (73, 'ready', '', 'before Pulverize')]
+   log27681167+23 Shaman-Elemental uses [] holds [(14, 'ready', '', 'before Pulverize'), (33, 'ready', '', ''), (56, 'ready', '', ''), (76, 'ready', '', 'before Pulverize'), (95, 'ready', '', '')]
+   log27700909+22 Shaman-Restoration uses [] holds [(10, 'ready', '', 'before Pulverize'), (27, 'ready', '', ''), (52, 'ready', '', ''), (71, 'ready', '', 'before Pulverize')]
+holds of Shamans 57 with Spirit Walk ready 34

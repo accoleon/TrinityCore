@@ -1,0 +1,72 @@
+logs 4 casts a player by 5 s from -20
+   Earthquake                  0.8  0.0  0.2  0.0  0.0  0.8  1.8  1.8  1.8  1.5  1.0  1.5  0.8
+   Chain Lightning             0.8  0.8  0.2  0.2  0.2  0.2  1.5  0.5  1.2  1.5  1.0  1.8  1.2
+   Voltaic Blaze               0.2  0.2  0.2  0.2  0.5  0.5  0.2  1.0  0.2  0.8  0.8  0.2  0.8
+   Lava Burst                  0.2  0.2  0.5  0.2  0.0  0.5  0.8  0.8  0.5  0.2  0.8  0.2  1.0
+   Ghost Wolf                  0.2  0.2  0.5  0.5  0.5  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0
+   Ancestral Swiftness         0.0  0.2  0.0  0.0  0.0  0.5  0.2  0.0  0.2  0.0  0.0  0.5  0.0
+   Stormkeeper                 0.0  0.0  0.0  0.0  0.2  0.5  0.2  0.0  0.0  0.0  0.0  0.0  0.5
+   Wind Shear                  0.0  0.0  0.0  0.5  0.2  0.0  0.0  0.0  0.5  0.2  0.0  0.0  0.0
+   Astral Shift                0.0  0.0  0.0  0.0  0.0  0.0  0.8  0.0  0.0  0.0  0.0  0.0  0.0
+   Ascendance                  0.0  0.0  0.0  0.0  0.0  0.2  0.2  0.0  0.0  0.2  0.0  0.0  0.0
+   Light's Potential           0.0  0.0  0.0  0.0  0.0  0.0  0.5  0.0  0.0  0.0  0.0  0.0  0.0
+   Wind Rush Totem             0.0  0.2  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0
+   Spirit Walk                 0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.2  0.0  0.0  0.0  0.0  0.0
+   Snowdrift                   0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0
+   all                         2.2  2.0  2.0  2.0  2.5  4.0  6.2  4.2  4.5  4.8  3.5  4.2  4.2
+ours 28 casts a player by 5 s from -20
+   Earthquake                  0.0  0.0  0.0  0.1  0.2  0.8  0.4  0.5  1.7  1.9  1.6  1.7  1.3
+   Chain Lightning             0.8  0.7  0.4  0.6  0.5  0.3  0.9  0.6  1.0  0.5  0.6  0.8  0.7
+   Voltaic Blaze               0.5  0.4  0.4  0.6  0.2  0.7  0.3  0.5  0.7  0.3  0.6  0.5  0.5
+   Elemental Blast             0.4  0.2  0.3  0.1  0.1  0.1  0.0  0.0  0.0  0.0  0.0  0.0  0.0
+   Stormkeeper                 0.0  0.0  0.0  0.0  0.0  0.0  0.3  0.3  0.0  0.1  0.0  0.1  0.0
+   Ascendance                  0.0  0.0  0.0  0.0  0.0  0.0  0.1  0.4  0.0  0.1  0.1  0.0  0.0
+   Spiritwalker's Grace        0.0  0.2  0.0  0.1  0.4  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0
+   Ancestral Swiftness         0.0  0.0  0.0  0.0  0.1  0.0  0.2  0.3  0.0  0.1  0.0  0.0  0.0
+   Lightning Bolt              0.0  0.1  0.0  0.1  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.1  0.0
+   all                         1.7  1.6  1.1  1.5  1.4  1.9  2.4  2.6  3.5  2.9  3.0  3.2  2.6
+      ev ('controller', 'order', '')                                     3.0  1.9  3.3  1.1  4.4 19.2 15.1  9.3  3.4  5.0  3.3  1.7  5.8
+      ev ('rotation', 'cast_verified', '')                               1.7  1.6  1.1  1.5  1.4  1.9  2.4  2.6  3.5  2.9  3.0  3.2  2.6
+      ev ('controller', 'defensive_forecast', '')                        1.1  1.4  1.4  1.7  1.6  1.5  1.6  1.4  1.5  1.5  1.5  1.5  1.4
+      ev ('rotation', 'cast', 'not_cast')                                0.3  1.9  2.2  1.5  3.9  0.6  0.7  1.2  0.3  0.5  0.1  0.0  0.3
+      ev ('steer', 'leg', '')                                            0.2  0.2  0.4  0.1  1.8  5.2  0.9  1.4  0.9  0.7  0.1  0.1  1.0
+      ev ('rotation', 'cast', 'face_hold')                               1.9  1.4  0.8  1.1  0.7  0.9  1.0  0.0  0.2  0.5  0.6  0.9  1.0
+      ev ('rotation', 'cast', 'face_hold_end')                           1.9  1.4  0.9  1.1  0.8  0.8  1.1  0.1  0.1  0.4  0.6  0.9  0.8
+      ev ('rotation', 'cast', 'moving_cast')                             0.5  0.6  0.8  1.1  1.2  1.6  0.6  0.5  0.6  0.2  0.0  0.1  0.8
+      ev ('rotation', 'cast_unverified', 'no observable effect (no aura, damage or heal effect)')  0.8  0.6  0.6  0.6  0.5  0.6  0.6  0.6  0.7  0.8  0.8  0.5  0.5
+      ev ('controller', 'order', 'other_order')                          0.1  0.1  0.0  0.0  0.8  4.3  0.4  0.1  0.4  0.5  0.1  0.0  0.3
+      ev ('avoid', 'hazard', 'place')                                    0.0  0.0  0.0  0.0  1.3  4.1  0.1  0.0  0.5  0.4  0.1  0.0  0.2
+      ev ('rotation', 'cast', 'override')                                0.5  0.4  0.4  0.5  0.3  0.6  0.4  0.5  0.7  0.4  0.6  0.6  0.4
+      ev ('rotation', 'cast_refused', 'unmapped result')                 0.0  0.0  0.0  0.0  0.0  2.8  0.7  1.3  0.2  0.1  0.2  0.0  0.6
+      ev ('controller', 'carried_ahead', '')                             0.4  0.0  0.0  0.0  0.4  1.7  0.0  0.0  0.2  1.6  0.2  0.2  0.2
+      ev ('owner', 'claim', '')                                          0.2  0.3  0.7  0.2  0.9  0.4  0.6  0.4  0.2  0.2  0.0  0.0  0.8
+      ev ('owner', 'release', 'ended')                                   0.1  0.2  0.6  0.5  0.3  0.8  0.2  0.9  0.1  0.3  0.1  0.0  0.2
+      ev ('cooldown', 'cast', '')                                        0.1  0.1  0.0  0.1  0.4  0.1  1.1  0.9  0.2  0.2  0.1  0.2  0.1
+      ev ('target', 'assist', 'held_spot')                               0.0  0.1  0.4  0.2  0.4  1.1  0.5  0.3  0.1  0.1  0.0  0.0  0.1
+      ev ('facing', 'melee_side_facing', 'other')                        0.3  0.2  0.2  0.4  0.4  0.2  0.2  0.5  0.2  0.0  0.1  0.0  0.6
+      ev ('target', 'assist', 'chain_gather')                            0.5  0.7  0.2  0.1  0.4  0.4  0.3  0.1  0.0  0.0  0.0  0.0  0.0
+      ev ('spacing', 'party_sight', 'change')                            0.5  0.4  0.1  0.0  0.4  0.2  0.2  0.4  0.1  0.2  0.0  0.1  0.2
+      ev ('controller', 'order', 'target_gone')                          0.3  0.2  0.1  0.1  0.0  0.1  0.6  0.4  0.1  0.0  0.1  0.3  0.3
+      ev ('encounter', 'walk', 'move')                                   0.1  0.2  0.4  0.4  0.2  0.4  0.2  0.2  0.1  0.1  0.0  0.0  0.1
+      ev ('spacing', 'posture', 'ranged')                                0.2  0.1  0.0  0.0  0.0  0.0  0.4  0.1  0.2  0.4  0.4  0.5  0.2
+      ev ('shelter', 'target', 'picked')                                 0.0  0.1  0.1  0.0  0.1  0.2  0.5  0.8  0.1  0.2  0.0  0.1  0.2
+      ev ('shelter', 'arrive', '')                                       0.0  0.0  0.0  0.1  0.0  0.2  0.4  0.6  0.1  0.2  0.0  0.1  0.2
+      ev ('avoid', 'hazard', 'root_held')                                0.0  0.0  0.0  0.0  0.0  0.8  0.2  0.0  0.0  0.8  0.1  0.0  0.1
+      ev ('controller', 'order', 'need_gone')                            0.4  0.1  0.2  0.2  0.1  0.2  0.2  0.3  0.1  0.0  0.0  0.0  0.0
+      ev ('avoid', 'hazard', 'root_ended')                               0.0  0.0  0.0  0.0  0.0  0.5  0.2  0.1  0.0  0.4  0.5  0.1  0.1
+      ev ('avoid', 'hazard', 'ground')                                   0.0  0.0  0.0  0.0  0.0  0.0  0.5  0.4  0.0  0.1  0.0  0.0  0.8
+      ev ('controller', 'order', 'hazard')                               0.0  0.0  0.0  0.0  0.0  1.0  0.1  0.3  0.0  0.1  0.0  0.0  0.1
+      ev ('owner', 'refused', '')                                        0.0  0.1  0.1  0.1  0.3  0.7  0.1  0.1  0.0  0.0  0.0  0.0  0.0
+      ev ('pull', 'chain', 'draws')                                      1.0  0.1  0.3  0.0  0.0  0.1  0.0  0.0  0.0  0.0  0.0  0.0  0.0
+      ev ('avoid', 'hazard', 'carried')                                  0.1  0.0  0.0  0.0  0.2  0.9  0.0  0.0  0.1  0.2  0.0  0.0  0.0
+      ev ('rotation', 'cast', 'face_hold_backward_move')                 0.1  0.2  0.2  0.3  0.4  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0
+      ev ('controller', 'defensive_hit', '')                             0.0  0.0  0.0  0.0  0.1  0.1  0.3  0.5  0.1  0.0  0.0  0.0  0.0
+      ev ('target', 'assist', "it is out of the reach of the chained pull's wait point (not attackable)")  0.4  0.5  0.1  0.1  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0
+      ev ('avoid', 'hazard', 'strike_landed')                            0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.9  0.0  0.0  0.0  0.0  0.1
+      ev ('avoid', 'hazard', 'clear')                                    0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.8  0.0  0.1  0.0  0.0  0.1
+      ev ('step', 'hold', '')                                            0.0  0.1  0.1  0.1  0.1  0.1  0.1  0.1  0.0  0.0  0.1  0.2  0.1
+      ev ('controller', 'order', 'no_outcome')                           0.1  0.0  0.1  0.1  0.0  0.5  0.1  0.0  0.0  0.0  0.0  0.0  0.0
+      ev ('rotation', 'cast', 'outlives')                                0.0  0.0  0.0  0.0  0.0  0.1  0.2  0.0  0.0  0.0  0.1  0.3  0.2
+      ev ('target', 'assist', "'Avatar of Determination' (entry 241869) is in reach of the held spot")  0.0  0.0  0.0  0.0  0.3  0.4  0.0  0.0  0.1  0.0  0.0  0.0  0.1
+      ev ('rotation', 'interrupt_outcome', 'interrupted')                0.0  0.1  0.1  0.2  0.1  0.0  0.0  0.1  0.1  0.1  0.0  0.0  0.0
+      ev ('rotation', 'interrupt', 'kick')                               0.0  0.1  0.1  0.2  0.1  0.0  0.0  0.1  0.1  0.1  0.0  0.0  0.0

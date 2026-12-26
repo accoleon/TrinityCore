@@ -37,6 +37,7 @@
 #include "SpellHistory.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
+#include "BotRootOrders.h"
 #include "BotRotationMgrInternal.h"
 #include <algorithm>
 #include <optional>
@@ -177,6 +178,32 @@ namespace
         side.Mates = uint32(std::ranges::count_if(members, [&](Player const* one)
             { return one != member && one != other && one->IsAlive() && one->HasAura(aura, source) == side.Inside; }));
         return side;
+    }
+
+    /// Adds to \a crossings the walks to prisoners a freeing cast does not reach. Each takes the place of a walk for a cure of the same two: the jailer's strike
+    /// lands first.
+    void AddFreeCrossings(BotInstanceController& controller, std::vector<ObjectGuid> const& parties, std::vector<BotDispelPlan::Crossing>& crossings)
+    {
+        for (ObjectGuid const& party : parties)
+        {
+            auto const state = controller.RootState().Parties.find(party);
+            if (state == controller.RootState().Parties.end())
+                continue;
+            for (auto const& [caster, walk] : state->second.Walks)
+            {
+                std::erase_if(crossings, [&](BotDispelPlan::Crossing const& one)
+                    { return one.Dispeller == caster || one.Bearer == caster || one.Dispeller == walk.Target || one.Bearer == walk.Target; });
+                BotDispelPlan::Crossing crossing;
+                crossing.Bearer = walk.Target;
+                crossing.Dispeller = caster;
+                crossing.BarAura = walk.BarAura;
+                crossing.Source = walk.Source;
+                crossing.Striker = walk.Jailer;
+                crossing.SinceMs = walk.SinceMs;
+                crossing.Frees = true;
+                crossings.push_back(crossing);
+            }
+        }
     }
 
     /// Adds to \a crossings the walk of each party's healer to a member no heal reaches across the edge of an aura that bars targeting, or that member's
@@ -483,6 +510,7 @@ void BotRotationMgr::PlanDispelOrders(BotInstanceController& controller, Map* ma
     std::vector<BotDispelPlan::Order> orders = BotDispelPlan::PlanDispels(snapshot, board, config, needs);
     BotDispelPlan::ProjectRemovals(snapshot, board, config, orders, needs);
     std::vector<BotDispelPlan::Crossing> crossings = BotDispelPlan::PlanCrossings(snapshot, board, config, orders, needs);
+    AddFreeCrossings(controller, snapshot.Parties, crossings);
     AddHealCrossings(controller, map, snapshot.Parties, board, config, now, crossings);
     board.Cross(std::move(crossings));
     board.Commit(snapshot, std::move(orders), std::move(needs));
