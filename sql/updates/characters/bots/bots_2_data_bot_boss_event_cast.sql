@@ -1452,10 +1452,9 @@ INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`t
 ('boss_pandemonius',1,38760,0,'random','src/server/scripts/Outland/Auchindoun/ManaTombs/boss_pandemonius.cpp:92'),
 ('boss_pandemonius',2,32358,0,'self','src/server/scripts/Outland/Auchindoun/ManaTombs/boss_pandemonius.cpp:97'),
 ('boss_pandemonius',2,38759,0,'self','src/server/scripts/Outland/Auchindoun/ManaTombs/boss_pandemonius.cpp:97'),
-('boss_patchwerk',1,26662,0,'self','src/server/scripts/Northrend/Naxxramas/boss_patchwerk.cpp:157'),
-('boss_patchwerk',2,28308,0,'other','src/server/scripts/Northrend/Naxxramas/boss_patchwerk.cpp:151'),
-('boss_patchwerk',2,59192,0,'other','src/server/scripts/Northrend/Naxxramas/boss_patchwerk.cpp:151'),
-('boss_patchwerk',3,32309,0,'aoe','src/server/scripts/Northrend/Naxxramas/boss_patchwerk.cpp:162'),
+('boss_patchwerk',1,26662,0,'self','src/server/scripts/Northrend/Naxxramas/boss_patchwerk.cpp:115'),
+('boss_patchwerk',2,28307,0,'self','src/server/scripts/Northrend/Naxxramas/boss_patchwerk.cpp:111'),
+('boss_patchwerk',3,32309,0,'aoe','src/server/scripts/Northrend/Naxxramas/boss_patchwerk.cpp:120'),
 ('boss_pathaleon_the_calculator',1,35284,0,'self','src/server/scripts/Outland/TempestKeep/Mechanar/boss_pathaleon_the_calculator.cpp:162'),
 ('boss_pathaleon_the_calculator',2,36021,0,'random','src/server/scripts/Outland/TempestKeep/Mechanar/boss_pathaleon_the_calculator.cpp:167'),
 ('boss_pathaleon_the_calculator',3,36022,0,'self','src/server/scripts/Outland/TempestKeep/Mechanar/boss_pathaleon_the_calculator.cpp:171'),
@@ -1623,9 +1622,9 @@ INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`t
 ('boss_sartharion',4,56910,0,'victim','src/server/scripts/Northrend/ChamberOfAspects/ObsidianSanctum/boss_sartharion.cpp:447'),
 ('boss_sartharion',5,56909,0,'victim','src/server/scripts/Northrend/ChamberOfAspects/ObsidianSanctum/boss_sartharion.cpp:451'),
 ('boss_sartura',1,25174,0,'victim','src/server/scripts/Kalimdor/TempleOfAhnQiraj/boss_sartura.cpp:122'),
-('boss_sartura',2,26083,0,'self','src/server/scripts/Kalimdor/TempleOfAhnQiraj/boss_sartura.cpp:126');
+('boss_sartura',2,26083,0,'self','src/server/scripts/Kalimdor/TempleOfAhnQiraj/boss_sartura.cpp:126'),
+('boss_sartura',3,8269,0,'self','src/server/scripts/Kalimdor/TempleOfAhnQiraj/boss_sartura.cpp:130');
 INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`target_kind`,`source`) VALUES
-('boss_sartura',3,8269,0,'self','src/server/scripts/Kalimdor/TempleOfAhnQiraj/boss_sartura.cpp:130'),
 ('boss_sartura',4,27680,0,'self','src/server/scripts/Kalimdor/TempleOfAhnQiraj/boss_sartura.cpp:133'),
 ('boss_sathrovarr',13,45031,0,'aoe','src/server/scripts/EasternKingdoms/SunwellPlateau/boss_kalecgos.cpp:518'),
 ('boss_sathrovarr',14,45032,0,'random','src/server/scripts/EasternKingdoms/SunwellPlateau/boss_kalecgos.cpp:526'),
@@ -1824,9 +1823,9 @@ INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`t
 ('boss_tharon_ja',8,49551,2,'self','src/server/scripts/Northrend/DraktharonKeep/boss_tharon_ja.cpp:164'),
 ('boss_tharon_ja',8,52509,0,'aoe','src/server/scripts/Northrend/DraktharonKeep/boss_tharon_ja.cpp:162'),
 ('boss_tharon_ja',8,52582,1,'self','src/server/scripts/Northrend/DraktharonKeep/boss_tharon_ja.cpp:163'),
-('boss_tharon_ja',9,53463,0,'aoe','src/server/scripts/Northrend/DraktharonKeep/boss_tharon_ja.cpp:173');
+('boss_tharon_ja',9,53463,0,'aoe','src/server/scripts/Northrend/DraktharonKeep/boss_tharon_ja.cpp:173'),
+('boss_tharon_ja',10,53242,0,'aoe','src/server/scripts/Northrend/DraktharonKeep/boss_tharon_ja.cpp:179');
 INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`target_kind`,`source`) VALUES
-('boss_tharon_ja',10,53242,0,'aoe','src/server/scripts/Northrend/DraktharonKeep/boss_tharon_ja.cpp:179'),
 ('boss_the_beast',1,16785,0,'victim','src/server/scripts/EasternKingdoms/BlackrockMountain/BlackrockSpire/boss_the_beast.cpp:83'),
 ('boss_the_beast',2,20294,0,'random','src/server/scripts/EasternKingdoms/BlackrockMountain/BlackrockSpire/boss_the_beast.cpp:88'),
 ('boss_the_beast',3,14100,0,'victim','src/server/scripts/EasternKingdoms/BlackrockMountain/BlackrockSpire/boss_the_beast.cpp:92'),
@@ -2025,9 +2024,9 @@ INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`t
 ('boss_vx_001',11,64402,0,'aoe','src/server/scripts/Northrend/Ulduar/Ulduar/boss_mimiron.cpp:1077'),
 ('boss_vx_001',11,65034,0,'aoe','src/server/scripts/Northrend/Ulduar/Ulduar/boss_mimiron.cpp:1077'),
 ('boss_vx_001',12,64348,0,'random','src/server/scripts/Northrend/Ulduar/Ulduar/boss_mimiron.cpp:1088'),
-('boss_vx_001',12,64352,0,'random','src/server/scripts/Northrend/Ulduar/Ulduar/boss_mimiron.cpp:1088');
+('boss_vx_001',12,64352,0,'random','src/server/scripts/Northrend/Ulduar/Ulduar/boss_mimiron.cpp:1088'),
+('boss_vx_001',13,64623,0,'aoe','src/server/scripts/Northrend/Ulduar/Ulduar/boss_mimiron.cpp:1092');
 INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`site`,`target_kind`,`source`) VALUES
-('boss_vx_001',13,64623,0,'aoe','src/server/scripts/Northrend/Ulduar/Ulduar/boss_mimiron.cpp:1092'),
 ('boss_vx_001',14,65192,0,'aoe','src/server/scripts/Northrend/Ulduar/Ulduar/boss_mimiron.cpp:1101'),
 ('boss_warbringer_omrogg',1,30584,0,'self','src/server/scripts/Outland/HellfireCitadel/ShatteredHalls/boss_warbringer_omrogg.cpp:161'),
 ('boss_warbringer_omrogg',2,30633,0,'self','src/server/scripts/Outland/HellfireCitadel/ShatteredHalls/boss_warbringer_omrogg.cpp:165'),
