@@ -1034,10 +1034,10 @@ private:
         BotGroundWalk::Disk const& bound = {});
     /// The lasting ground areas in the shared hazard scan (area triggers and dynamic objects that stand still) but \a except, and the
     /// circles of the announced impacts still to land, each as far as it reaches this bot.
-    std::vector<BotGroundWalk::Disk> LastingGround(WorldObject const* except) const;
+    std::vector<BotGroundWalk::Disk> LastingGround(WorldObject const* except, bool walked = false) const;
     /// The area a creature that strikes whoever touches it covers for a walk of the bot, out to where an escape from it starts: one that
     /// wanders within a few yards or stands still. None for any other hazard.
-    std::optional<BotGroundWalk::Disk> TouchArea(BotHazard::Hazard const& hazard) const;
+    std::optional<BotGroundWalk::Disk> TouchArea(BotHazard::Hazard const& hazard, bool walked = false) const;
     /// The yards of the best way to melee contact with \a target at \a bearing that lie in the reach of such creatures; 0 while the bot itself
     /// stands in one's reach.
     float TouchYardsTo(Unit const* target, float bearing) const;

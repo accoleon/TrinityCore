@@ -59,6 +59,9 @@ public:
     static bool ShutsOut(Creature const* boss, Player const* member);
     /// Whether a member's step to (\a x, \a y, \a z) ends on the far side of the door that shuts as the boss \a bot's puller begins now is pulled.
     static bool StepsOut(Player* bot, float x, float y, float z);
+    /// Whether that step takes \a bot out of the boss pull its puller is on: from the pull's order on the door shuts at any moment. A member that the fight
+    /// has shut out already is free outside.
+    static bool LeavesPull(Player* bot, float x, float y, float z);
     /// `Ask` for a boss whose door shuts: `Waits` while a living member stands outside it or walks out, the members' place being the puller's own; bounded as
     /// `Ask` is. A `door_waits`, `door_ready` or `door_spent` row at each change.
     static BotBossFloorRules::Answer AskDoor(Player* tank, Run& run, Creature const* boss, uint32 now);

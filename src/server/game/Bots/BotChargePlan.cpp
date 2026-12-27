@@ -505,11 +505,12 @@ namespace BotChargePlan
                                 && !InWayOf(runners[i], member.X, member.Y, takerYd[i])
                                 && InWayOf(runners[i], member.X + (x - member.X) * part, member.Y + (y - member.Y) * part, takerYd[i]))
                                 crossed += 15.0f;
-                // One that would have it in reach on the walk, the order carried out at once or a moment later, hits it as surely as on the spot.
+                // One that would have it in reach on the walk, the order carried out at once or a moment later, hits it as surely as on the spot,
+                // whether or not the member stands in its path now.
                 if (!here)
                     for (uint32 const i : queue)
                     {
-                        if (taker[i] < 0 || taker[i] == int32(m) || InWayOf(runners[i], member.X, member.Y, takerYd[i]))
+                        if (taker[i] < 0 || taker[i] == int32(m))
                             continue;
                         for (float const part : { 0.1f, 0.2f, 0.35f, 0.5f, 0.7f, 0.85f })
                         {

@@ -756,6 +756,25 @@ namespace
         bool const moved = again && (replaced->Shelter.Arrived || !lead || lead->Shelter.Wait || lead->Shelter.Index == replaced->Shelter.Index);
         int32 index = moved ? replaced->Shelter.Index
             : ShelterAt(state.shelters, bot->GetPositionX(), bot->GetPositionY(), INSIDE_MARGIN_YD);
+        // Whether the shelter \a e, reached \a late or in time, leads \a bot out of the party's heal reach (`BotShelterPlan::Strays`).
+        auto const strays = [&](BotShelterEllipse const& e, bool late) -> bool
+        {
+            Player const* const tank = isTank ? nullptr : ObjectAccessor::GetPlayer(*bot, run.Tank);
+            if (!tank || !tank->IsAlive())
+                return false;
+            float tankYd = std::hypot(e.X - tank->GetPositionX(), e.Y - tank->GetPositionY());
+            if (int32 const tanks = TanksShelter(board, bot, run, state); tanks >= 0)
+                tankYd = std::min(tankYd, std::hypot(e.X - state.shelters[tanks].X, e.Y - state.shelters[tanks].Y));
+            Player const* const healer = isHealer ? nullptr : HealerOf(bot);
+            float healerYd = -1.0f;
+            if (healer && healer->IsAlive())
+            {
+                Order const* const goes = OpenOf(board, healer->GetGUID());
+                healerYd = goes && goes->Shelter.HasSpot ? std::hypot(e.X - goes->Shelter.X, e.Y - goes->Shelter.Y)
+                    : std::hypot(e.X - healer->GetPositionX(), e.Y - healer->GetPositionY());
+            }
+            return BotShelterPlan::Strays(isHealer, tankYd, healerYd, late);
+        };
         float yd = 0.0f;
         char const* via = moved ? "hazard" : "inside";
         if (!isTank && !moved)
@@ -769,7 +788,8 @@ namespace
                 auto const ownMs = [&]() -> uint32
                 {
                     float ownYd = 0.0f;
-                    return index >= 0 ? 0 : NearestByPath(bot, state, idle, [](BotShelterEllipse const&) { return true; }, ownYd) >= 0 ? WalkMs(bot, ownYd) : state.msUntilCalm;
+                    return index >= 0 ? 0 : NearestByPath(bot, state, idle, [&](BotShelterEllipse const& own) { return !strays(own, true); }, ownYd) >= 0
+                        ? WalkMs(bot, ownYd) : state.msUntilCalm;
                 };
                 if (BotShelterPlan::LeavesForTanks(apartYd) && PathYd(bot, e.X, e.Y, z, yd, nullptr, &points)
                     && JoinsTanks(bot, state, WalkMs(bot, yd), ownMs, points, idle))
@@ -927,11 +947,15 @@ namespace
                 bot->GetExactDist2d(tank), std::hypot(state.shelters[index].X - tank->GetPositionX(), state.shelters[index].Y - tank->GetPositionY()))
                 && !GoesThere(board, run.Tank, index))
                 index = -1;
+        // The shelter it stands in already is kept.
+        if (index >= 0 && ShelterAt(state.shelters, bot->GetPositionX(), bot->GetPositionY(), INSIDE_MARGIN_YD) != index
+            && strays(state.shelters[index], WalkMs(bot, yd) > state.msUntilWind))
+            index = -1;
         if (goesBack(view))
             return order;
         if (index < 0)
         {
-            // Every shelter it reaches in time is covered, or lies out of its fighting tank's reach: it waits outside the hazard.
+            // Every shelter it reaches in time is covered, or lies out of its party's reach: it waits outside the hazard.
             order.Shelter.Wait = true;
             order.Shelter.HasSpot = false;
             order.Shelter.Via = "hazard";

@@ -1,0 +1,13 @@
+The logged party at Nalorakk (tools/mplus-compare/mplus-compare align --on 246404 --watch 245139,245145 --lead 60 --span 20 --window 1200-1500)
+8:Stormbound Mystic  log   1265.4      -26.0      28.0   54.0     18.4k
+11:Nalorakk           log   1291.4       0.00     181.6  181.6    137.3k
+35:spec               side  damage k  on Nalorakk k  casts aimed  on Nalorakk  aimed at
+36:DeathKnight-Blood  log      30.5k          16.3k           26         0.54  Nalorakk 54%, Loyal Saberfang 23%, Stormbound Mystic 12%
+38:Rogue-Subtlety     log      67.6k          39.7k            4         0.75  Nalorakk 75%, Stormbound Mystic 25%
+39:Shaman-Elemental   log      52.9k          34.5k           13         0.85  Nalorakk 85%, Stormbound Mystic 15%
+40:Warrior-Arms       log      58.9k          38.4k           12         0.83  Nalorakk 83%, Stormbound Mystic 17%
+43:s    side  aimed at                                            casts                                                                                                                                                     
+54:-10  log   5 Stormbound Mystic                                 Death Grip, Marrowrend, Mind Freeze, Heart Strike, Vampiric Blood, Marrowrend                                                                             
+55:-5   log   4 Stormbound Mystic                                 Blood Boil, Heart Strike, Death Strike x2, Dark Command                                                                                                   
+56:0    log   3 Loyal Saberfang, 1 Nalorakk, 1 Stormbound Mystic  Death Grip, Death and Decay, Raise Dead, Heart Strike, Death Strike, Icebound Fortitude, Heart Strike, Gorefiend's Grasp                                  
+57:5    log   6 Nalorakk, 2 Stormbound Mystic, 2 Loyal Saberfang  Voracious Heart of Ula'tek, Dancing Rune Weapon, Lichborne, Death Strike, Liquid Luster, Vampiric Strike, Infliction of Sorrow, Vampiric Strike, Inflictio

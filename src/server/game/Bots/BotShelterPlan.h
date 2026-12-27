@@ -491,6 +491,13 @@ namespace BotShelterPlan
     {
         return fighting && hereYd > HEAL_APART_YD && (goalYd < 0.0f || goalYd > HEAL_APART_YD) && walkMs <= untilHazardMs + lateMs;
     }
+    /// Whether a shelter \a tankYd from the tank and from the shelter it goes to is no order for a member: the \a healer goes to none out of the party's heal reach, and
+    /// another member to none out of the tank's and the healer's (\a healerYd; below 0: there is no healer) that it reaches only after the hazard began (\a late). The hazard
+    /// is on it all the way there, and nobody heals it.
+    constexpr bool Strays(bool healer, float tankYd, float healerYd, bool late)
+    {
+        return tankYd > HEAL_APART_YD && (healer || (late && (healerYd < 0.0f || healerYd > HEAL_APART_YD)));
+    }
     /// The way back ends this near to the tank; the member waits this far from it.
     constexpr float BACK_YD = 15.0f;
     constexpr float BACK_STAND_YD = 5.0f;

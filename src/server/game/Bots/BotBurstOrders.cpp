@@ -321,6 +321,39 @@ namespace
         party.Pack.Health = party.AtPack.empty() ? 0.0 : health / double(party.AtPack.size());
     }
 
+    /// Whether the larger part of the gather that holds the route pull \a number, by its health, stands undrawn with that pull in it: a few creatures of the
+    /// gather that found the party before the draw are no stand of it, and the burst waits for the rest.
+    bool AheadOfFight(Map* map, Group const* group, BotInstanceController::Run const& run, uint32 number)
+    {
+        std::vector<BotDungeonRoute::Pull> const& pulls = run.PullRoute.Route->Pulls;
+        auto const pull = std::ranges::find(pulls, number, &BotDungeonRoute::Pull::Number);
+        if (pull == pulls.end())
+            return false;
+        auto const gatherOf = [&](uint64 spawn) { return sBotDungeonMgr->PullChainOf(run.MapId, run.PullRoute.RouteId, spawn); };
+        std::set<uint32> gathers;
+        for (uint64 const spawn : pull->Spawns)
+            if (uint32 const gather = gatherOf(spawn))
+                gathers.insert(gather);
+        uint64 fights = 0, undrawn = 0;
+        bool ahead = false;
+        for (BotDungeonRoute::Pull const& other : pulls)
+            for (uint64 const spawn : other.Spawns)
+            {
+                if (!gathers.count(gatherOf(spawn)))
+                    continue;
+                auto const range = map->GetCreatureBySpawnIdStore().equal_range(spawn);
+                for (auto it = range.first; it != range.second; ++it)
+                {
+                    if (!it->second->IsAlive())
+                        continue;
+                    bool const fighting = BotDungeonMgr::FightsParty(it->second, group);
+                    (fighting ? fights : undrawn) += it->second->GetHealth();
+                    ahead = ahead || (!fighting && other.Number == number);
+                }
+            }
+        return ahead && undrawn > fights;
+    }
+
     /// The stands and bosses of the party's fight now: what of the route stands (`BotBurstPlan::StandingPulls`), from the chained gather's stand
     /// and the lust lane's reading of what fights the party (`BotLustPlan::ScheduleState`).
     void ReadFight(BotInstanceController& controller, BotBurstOrders::PartyState& party, Map* map, Group* group,
@@ -384,7 +417,10 @@ namespace
         // The stand's moment is when the tank took it, unless the party waited there for more of the gather.
         uint32 const sinceMs = run.Chain.StandAtMs && getMSTimeDiff(run.Chain.StandAtMs, now) < STAND_FRESH_MS ? run.Chain.StandAtMs : now;
         for (uint32 const pull : BotBurstPlan::StandingPulls(standing))
-            (standing.Fighting.count(pull) ? party.Stands : party.Parts).try_emplace(pull, sinceMs);
+            if (standing.Fighting.count(pull))
+                party.Stands.try_emplace(pull, sinceMs);
+            else if (!AheadOfFight(map, group, run, pull))
+                party.Parts.try_emplace(pull, sinceMs);
     }
 
     /// The projected time of each window's anchor, from the lust lane's reading of the fights ahead.

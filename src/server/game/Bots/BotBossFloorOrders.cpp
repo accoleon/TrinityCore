@@ -252,6 +252,21 @@ bool BotBossFloorOrders::StepsOut(Player* bot, float x, float y, float z)
     return boss && boss->IsAlive() && !boss->IsInCombat() && BeginsBoss(*entry, boss) && DoorPartsAt(boss, { x, y, z });
 }
 
+bool BotBossFloorOrders::LeavesPull(Player* bot, float x, float y, float z)
+{
+    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
+    if (!entry || entry->MapId != bot->GetMapId() || entry->Wipe || entry->Ending)
+        return false;
+    for (ObjectGuid const& guid : entry->Pack)
+    {
+        Creature const* const boss = ObjectAccessor::GetCreature(*bot, guid);
+        if (boss && boss->IsAlive() && BotDungeonDetail::IsEncounterBoss(boss) && DoorPartsAt(boss, { x, y, z })
+            && !(boss->IsInCombat() && DoorParts(boss, bot)))
+            return true;
+    }
+    return false;
+}
+
 Rules::Answer BotBossFloorOrders::AskDoor(Player* tank, Run& run, Creature const* boss, uint32 now)
 {
     Group const* const group = tank->GetGroup();

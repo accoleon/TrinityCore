@@ -374,12 +374,13 @@ namespace
         if (why.empty() && BotFloor::DoorBetween(bot, caster))
             why = OWN_DOOR;
         // The pull that begins shuts the boss's door behind the party: a member outside it stays there for the whole fight. The puller waits at the
-        // door for one that is out for a grave cast.
-        if (why.empty() && ownReasons && bot->GetMap()->IsDungeon())
+        // door for one that is out for a grave cast until it orders the pull; from then on nobody goes out.
+        if (why.empty() && bot->GetMap()->IsDungeon())
         {
             float const walkYd = KickStepInWalkYd(bot, kick, caster);
             float const angle = bot->GetAbsoluteAngle(caster);
-            if (BotBossFloorOrders::StepsOut(bot, bot->GetPositionX() + std::cos(angle) * walkYd, bot->GetPositionY() + std::sin(angle) * walkYd, bot->GetPositionZ()))
+            float const x = bot->GetPositionX() + std::cos(angle) * walkYd, y = bot->GetPositionY() + std::sin(angle) * walkYd;
+            if ((ownReasons && BotBossFloorOrders::StepsOut(bot, x, y, bot->GetPositionZ())) || BotBossFloorOrders::LeavesPull(bot, x, y, bot->GetPositionZ()))
                 why = OWN_DOOR;
         }
         return why.empty();

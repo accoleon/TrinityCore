@@ -58,6 +58,10 @@ namespace BotPullLead
     constexpr float LEAD_HELD_YD = 36.0f;
     constexpr uint32 HELD_WAIT_MS = 15000;
     constexpr uint32 HELD_WAITS_MS = 20000;
+    /// A member below this health has the next draw wait until it is back at `LOW_ON_PCT`: a heal takes as long as the first strikes of what is drawn, and
+    /// those would find the member still low.
+    constexpr float LOW_PCT = 35.0f;
+    constexpr float LOW_ON_PCT = 55.0f;
     /// The puller spends no speed spell on its draw with its healer farther behind than one that has closed up.
     constexpr float SPEED_YD = CLOSED_YD;
 
@@ -73,6 +77,7 @@ namespace BotPullLead
         float PullerPct = 100.0f;
         bool HealerAhead = false;   // the healer is nearer the stand the puller walks to: it stops for the puller (`BotHealerReach::WaitsOnWayBack`)
         float StandYd = -1.0f;      // what is left of the walk to the stand; below 0: a creature is still to be drawn
+        float LowestPct = 100.0f;   // the lowest health of the members beside the puller
         uint32 WaitMs = 0;          // this wait
         uint32 WaitsMs = 0;         // the gather's waits before it
         uint32 SinceMs = 0;         // since the last wait ended; 0: none was
@@ -80,14 +85,21 @@ namespace BotPullLead
 
     constexpr bool Waits(View const& view)
     {
-        if (!view.Healer || view.HealerAhead || view.HealerYd > FAR_YD || view.PullerPct < PULLER_PCT)
+        // Past `FAR_YD` it is waited for while a member is hurt: nothing else brings that one's health back.
+        bool const far = view.HealerYd > FAR_YD, draws = view.StandYd < 0.0f;
+        if (!view.Healer || view.PullerPct < PULLER_PCT || (far && !(draws && (view.Waiting || view.Hurt))))
             return false;
-        bool const healthy = view.PullerPct >= HEALTHY_PCT;
-        uint32 const waitMs = view.Held ? HELD_WAIT_MS : WAIT_MS, waitsMs = view.Held ? HELD_WAITS_MS : WAITS_MS;
+        bool const healthy = view.PullerPct >= HEALTHY_PCT, bound = view.Held || far;
+        uint32 const waitMs = bound ? HELD_WAIT_MS : WAIT_MS, waitsMs = bound ? HELD_WAITS_MS : WAITS_MS;
+        bool const low = draws && view.LowestPct < (view.Waiting ? LOW_ON_PCT : LOW_PCT);
+        if (view.HealerAhead && !low)
+            return false;
         if (view.Waiting)
-            return (view.Held || view.HealerYd > (healthy ? HEALTHY_CLOSED_YD : CLOSED_YD)) && view.WaitMs < waitMs && view.WaitsMs + view.WaitMs < waitsMs;
-        if (view.HealerYd <= BEGIN_YD || view.WaitsMs >= waitsMs || (view.SinceMs && view.SinceMs < AGAIN_MS))
+            return (low || view.Held || view.HealerYd > (healthy ? HEALTHY_CLOSED_YD : CLOSED_YD)) && view.WaitMs < waitMs && view.WaitsMs + view.WaitMs < waitsMs;
+        if ((view.HealerYd <= BEGIN_YD && !low) || view.WaitsMs >= waitsMs || (view.SinceMs && view.SinceMs < AGAIN_MS))
             return false;
+        if (low || far)
+            return !view.Noticed;
         // The rest of a short walk to the stand is walked: the healer comes there.
         if (view.StandYd >= 0.0f && view.StandYd < CLOSED_YD)
             return false;
