@@ -209,6 +209,8 @@ namespace
             if (!party.Drawn.count(number))
             {
                 auto const pull = std::ranges::find(run.PullRoute.Route->Pulls, number, &BotDungeonRoute::Pull::Number);
+                if (pull == run.PullRoute.Route->Pulls.end())
+                    continue;
                 bool const walked = draws && run.Pull.WalkLegIdx < run.Pull.WalkLegs.size() && run.Pull.WalkLegs[run.Pull.WalkLegIdx].Spawn
                     && std::ranges::find(pull->Spawns, run.Pull.WalkLegs[run.Pull.WalkLegIdx].Spawn) != pull->Spawns.end();
                 if (walked || std::any_of(pull->Spawns.begin(), pull->Spawns.end(), [&](uint64 spawn) { return seen.Fighting.count(spawn) != 0; }))
