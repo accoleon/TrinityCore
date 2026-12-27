@@ -28,8 +28,11 @@ namespace BotDefensiveValue
         float left = hit.Schools & Schools ? 1.0f - Share : 1.0f;
         if (hit.Area)
             left *= 1.0f - AreaShare;
-        if (hit.Melee)
+        // A stunned member dodges and parries nothing, whatever raises its chance to.
+        if (hit.Melee && (hit.Unavoided <= 0.0f || StopsStun))
             left *= 1.0f - MeleeShare;
+        if (hit.Unavoided > 0.0f && StopsStun)
+            left *= hit.Unavoided;
         return 1.0f - left * (1.0f - HealthShare);
     }
 

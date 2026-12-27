@@ -273,14 +273,21 @@ namespace
         BotTimeline::ListPtr list;
         BotTimeline::View const view = sBotRotationMgr->TimelineViewOf(member, nullptr, &list);
         uint32 const now = GameTime::GetGameTimeMS();
-        if (!list || !view.Present || !view.DeadlyStaying || view.StayingLowestPct > 0.0f
-            || BotOrder::Diff(list->BuiltMs + view.StayingCrossMs, now) > int64(BLOW.NearMs))
+        if (!list || !view.Present || !view.DeadlyStaying || view.StayingLowestPct > 0.0f)
             return false;
         auto const projected = std::find_if(list->Members.begin(), list->Members.end(), [&](BotTimeline::Member const& one) { return one.Guid == member->GetGUID(); });
         if (projected == list->Members.end())
             return false;
 
         uint32 const ageMs = now - list->BuiltMs;
+        // A stun that lands within `NearMs` takes every later answer: what it holds the member for is judged before it, and all swings of it land.
+        BotBlowHeal::Config blow = BLOW;
+        bool const stunned = projected->HelplessMs > ageMs && projected->HelplessFromMs <= ageMs + BLOW.NearMs;
+        if (stunned)
+            blow.NearMs = std::max(blow.NearMs, projected->HelplessMs - ageMs);
+        if (BotOrder::Diff(list->BuiltMs + view.StayingCrossMs, now) > int64(blow.NearMs))
+            return false;
+        auto const landsWhole = [&](uint32 ms) { return stunned && ms >= projected->HelplessFromMs && ms < projected->HelplessMs; };
         bool const melee = member->GetHealthPct() <= MELEE_DEATH_PCT;
         std::vector<BotBlowHeal::Beat> beats;
         float absorb = 0.0f;
@@ -294,13 +301,13 @@ namespace
             if (event.Kind == 2)
                 absorb += event.Amount;
             else if (event.Kind == 0 && event.Ms > ageMs
-                && (Certain(*list, event) || (melee && event.Entry >= 0 && !list->Entries[uint32(event.Entry)].SpellId)))
+                && (Certain(*list, event) || ((melee || landsWhole(event.Ms)) && event.Entry >= 0 && !list->Entries[uint32(event.Entry)].SpellId)))
                 beats.push_back({ event.Ms - ageMs, event.Amount * (event.Entry >= 0 && !list->Entries[uint32(event.Entry)].SpellId ? swingShare : castShare) });
         Player* const healer = HealerOf(member);
         AddHealsUnderWay(*list, *projected, ageMs, healer && healer->GetCurrentSpell(CURRENT_GENERIC_SPELL), beats);
         float const health = float(member->GetHealth());
         float const max = float(std::max<uint64>(1, member->GetMaxHealth()));
-        if (!BotBlowHeal::DiesSoon(health, max, absorb, beats, std::nullopt, BLOW))
+        if (!BotBlowHeal::DiesSoon(health, max, absorb, beats, std::nullopt, blow))
             return false;
         // The healer has one next heal: it is the member's that is lowest.
         if (!healer || std::any_of(list->Members.begin(), list->Members.end(), [&](BotTimeline::Member const& other)
@@ -309,7 +316,7 @@ namespace
                 return one && one->IsAlive() && one->GetHealthPct() < member->GetHealthPct();
             }))
             return true;
-        return BotBlowHeal::DiesSoon(health, max, absorb, std::move(beats), NextHeal(healer, member), BLOW);
+        return BotBlowHeal::DiesSoon(health, max, absorb, std::move(beats), NextHeal(healer, member), blow);
     }
 
     /// Whether \a member dies without its own defensive of \a recoveryMs. The longest one of a tank that defers its damage waits for a death its health

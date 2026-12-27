@@ -1086,7 +1086,7 @@ namespace
                     target.HitUnreduced *= target.LandedShare;
                     target.HelplessMs = HelplessMs(victimMember);
                 }
-                target.TotalUnreduced = target.HitUnreduced * BotHealProjectMath::SwingShare(target.LandedShare, target.HelplessMs, entry.DueMs);
+                target.TotalUnreduced = target.HitUnreduced * BotHealProjectMath::SwingShare(target.LandedShare, target.HelplessFromMs, target.HelplessMs, entry.DueMs);
                 target.SumHits();
                 target.HitDamage = target.Total;
                 entry.Targets.push_back(std::move(target));
@@ -1129,6 +1129,44 @@ namespace
                     entry.Targets.push_back(std::move(target));
                     list->Entries.push_back(std::move(entry));
                 }
+
+        // The stun a cast under way lands on a member that cannot leave it: from then on it avoids no swing.
+        std::map<ObjectGuid, std::pair<uint32, uint32>> stuns;
+        for (Player* const member : members)
+        {
+            if (uint32 const heldMs = HelplessMs(member))
+            {
+                stuns[member->GetGUID()] = { 0, heldMs };
+                continue;
+            }
+            for (TL::Entry const& entry : list->Entries)
+            {
+                bool const lands = entry.SpellId && entry.Chance >= 100 && !entry.Interruptible && (IsCastBarSource(entry) || std::string_view(entry.Source) == "stuck");
+                SpellInfo const* const info = lands ? sSpellMgr->GetSpellInfo(entry.SpellId, map->GetDifficultyID()) : nullptr;
+                if (!info || !info->HasAura(SPELL_AURA_MOD_STUN))
+                    continue;
+                auto const on = std::find_if(entry.Targets.begin(), entry.Targets.end(), [&](TL::Target const& target)
+                    { return target.Member == member->GetGUID() && target.Share >= 1.0f && target.SplitOver <= 1 && !target.LeaveMs; });
+                if (on == entry.Targets.end())
+                    continue;
+                Unit const* const caster = ObjectAccessor::GetUnit(*member, entry.Caster);
+                for (SpellEffectInfo const& effect : info->GetEffects())
+                    if (effect.IsAura(SPELL_AURA_MOD_STUN) && !member->IsImmunedToSpellEffect(info, effect, caster))
+                        if (auto const [at, fresh] = stuns.try_emplace(member->GetGUID(), on->ImpactMs, on->ImpactMs + uint32(std::max(0, info->GetMaxDuration())));
+                            !fresh && on->ImpactMs < at->second.first)
+                            at->second = { on->ImpactMs, on->ImpactMs + uint32(std::max(0, info->GetMaxDuration())) };
+            }
+        }
+        for (TL::Entry& entry : list->Entries)
+            if (!entry.SpellId)
+                for (TL::Target& target : entry.Targets)
+                    if (auto const stun = stuns.find(target.Member); stun != stuns.end() && stun->second.first)
+                    {
+                        std::tie(target.HelplessFromMs, target.HelplessMs) = stun->second;
+                        target.TotalUnreduced = target.HitUnreduced * BotHealProjectMath::SwingShare(target.LandedShare, target.HelplessFromMs, target.HelplessMs, entry.DueMs);
+                        target.SumHits();
+                        target.HitDamage = target.Total;
+                    }
 
         // The survival projection of every member over the horizon.
         uint32 const survivalMs = sBotTimeline->HorizonMs();
@@ -1256,6 +1294,8 @@ namespace
             projection.Health = member->GetHealth();
             projection.MaxHealth = std::max<uint64>(1, member->GetMaxHealth());
             projection.Passing = BotTakenDamage::PassingAuras(member);
+            if (auto const stun = stuns.find(member->GetGUID()); stun != stuns.end())
+                std::tie(projection.HelplessFromMs, projection.HelplessMs) = stun->second;
 
             // What the redirects the member put on others (Blessing of Sacrifice) hand it comes before its own hits of the same moment.
             std::vector<Ev> events;

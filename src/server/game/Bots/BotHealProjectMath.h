@@ -255,10 +255,10 @@ namespace BotHealProjectMath
     }
 
     /// What a swing due in \a ms takes of the average one of a stream whose average counts the avoided ones (\a landedShare of them land): a
-    /// victim that cannot dodge, parry or block for \a helplessMs more takes every swing of that time whole.
-    inline float SwingShare(float landedShare, uint32 helplessMs, uint32 ms)
+    /// victim that cannot dodge, parry or block from \a fromMs until \a helplessMs takes every swing of that time whole.
+    inline float SwingShare(float landedShare, uint32 fromMs, uint32 helplessMs, uint32 ms)
     {
-        return ms < helplessMs && landedShare > 0.0f ? 1.0f / landedShare : 1.0f;
+        return ms >= fromMs && ms < helplessMs && landedShare > 0.0f ? 1.0f / landedShare : 1.0f;
     }
 
     /// The part of \a handed damage a redirect still hands its caster, which has taken \a taken of it: the redirect ends before it takes

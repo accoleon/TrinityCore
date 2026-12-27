@@ -41,6 +41,7 @@ namespace BotDefensiveValue
         bool Area = false;              // area avoidance lowers it
         uint32 EndMs = UINT32_MAX;      // a stream: its creature is dead by then
         bool Burns = false;             // of a creature that burns the party while it lives
+        float Unavoided = 0.0f;         // a swing at a stunned member: the share its own avoidance would have left (0: it avoids as ever)
         bool Flies = false;             // it has left its caster with the member's reductions taken: an immunity stops it, no other reduction does
     };
 
@@ -62,6 +63,7 @@ namespace BotDefensiveValue
         float AbsorbPct = 0.0f;         // it takes hits of `AbsorbSchools` whole until this much is gone
         uint32 AbsorbSchools = ALL_SCHOOLS;
         float HealthShare = 0.0f;       // more maximum health: every hit is this much smaller a share of it
+        bool StopsStun = false;         // no stun lands under it: its bearer avoids swings all the while
         uint32 DurationMs = 0;
         uint32 RecoveryMs = 0;
 

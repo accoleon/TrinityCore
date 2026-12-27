@@ -99,6 +99,9 @@ namespace
             float const amount = float(part.CalcValue(bot));
             switch (part.ApplyAuraName)
             {
+                case SPELL_AURA_MECHANIC_IMMUNITY:
+                    effect.StopsStun = effect.StopsStun || part.MiscValue == MECHANIC_STUN;
+                    break;
                 case SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN:
                     if (-amount / 100.0f > effect.Share)
                     {
@@ -203,6 +206,9 @@ namespace
             Value::Incoming hit{ event.Ms - ageMs, event.Amount * pct, melee ? 1u : entry ? entry->SchoolMask : event.Schools ? event.Schools : Value::ALL_SCHOOLS, melee, entry && entry->AreaHit };
             hit.Burns = entry && entry->Burns();
             hit.Flies = entry && entry->Flies();
+            if (melee && event.TargetIndex < entry->Targets.size())
+                if (BotTimeline::Target const& target = entry->Targets[event.TargetIndex]; event.Ms >= target.HelplessFromMs && event.Ms < target.HelplessMs)
+                    hit.Unavoided = target.LandedShare;
             // Damage already on the member ticks on; a cast is not known to come again.
             if (!entry)
                 out.Streams.push_back({ 0, hit.Pct * 1000.0f / float(std::max<uint32>(1000, sBotTimeline->HorizonMs())), hit.Schools, false, false });

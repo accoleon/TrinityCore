@@ -100,7 +100,8 @@ public:
         float Hits = 1.0f;              // hits per cast
         uint32 DurationMs = 0;          // from the first hit to the end of the last tick's period
         float LandedShare = 1.0f;       // a melee stream: the share of its swings that land on the member, counted in HitUnreduced ...
-        uint32 HelplessMs = 0;          // ... and the time from the build on in which the member can avoid none of them
+        uint32 HelplessFromMs = 0;      // ... and the time from the build on in which the member can avoid none of them: from
+        uint32 HelplessMs = 0;          // ... until (0: it can)
         bool Halved = false;            // a party interrupt is ready for it
         bool Learned = false;           // HitDamage is the learned per-hit average
         bool LearnedCast = false;       // Total is the learned per-cast average
@@ -110,7 +111,7 @@ public:
         uint32 LeaveMs = 0;             // ms the member needs to walk out of the cast's cone; 0: no cone, or it cannot walk
 
         /// A melee stream's swing \a ms after the build.
-        float SwingAt(uint32 ms) const { return HitUnreduced * BotHealProjectMath::SwingShare(LandedShare, HelplessMs, ms) * Taken.At(ms); }
+        float SwingAt(uint32 ms) const { return HitUnreduced * BotHealProjectMath::SwingShare(LandedShare, HelplessFromMs, HelplessMs, ms) * Taken.At(ms); }
         /// The mean of \a count swings, the first \a firstMs after the build and one each \a intervalMs; a broken count weighs its last by the part.
         float SwingMean(uint32 firstMs, uint32 intervalMs, float count) const
         {
@@ -213,6 +214,8 @@ public:
         bool Deadly = false;
         std::vector<uint32> Drivers;    // the entry indexes that cross the floor
         std::vector<PathEvent> Events;  // the path in time order
+        uint32 HelplessFromMs = 0;      // a stun under way or about to land for sure holds the member from here
+        uint32 HelplessMs = 0;          // ... until here (0: none)
         std::vector<uint32> Passing;    // the spells of the damage taken auras the path's amounts count already
     };
 
