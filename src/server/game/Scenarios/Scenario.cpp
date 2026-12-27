@@ -225,6 +225,13 @@ void Scenario::CompletedCriteriaTree(CriteriaTree const* tree, Player* /*referen
     CompleteStep(step);
 }
 
+void Scenario::AfterCriteriaTreeUpdate(CriteriaTree const* tree, Player* referencePlayer)
+{
+    // A step that sums or weighs its criteria (the Enemy Forces of a keystone) completes while the criteria that counted is not complete itself.
+    if (tree->ScenarioStep && CanCompleteCriteriaTree(tree))
+        CompletedCriteriaTree(tree, referencePlayer);
+}
+
 bool Scenario::IsCompletedStep(ScenarioStepEntry const* step)
 {
     CriteriaTree const* tree = sCriteriaMgr->GetCriteriaTree(step->Criteriatreeid);
