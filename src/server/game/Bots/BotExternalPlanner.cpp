@@ -37,7 +37,7 @@ namespace BotExternalPlan
         /// The cover answers the member's hits.
         bool Answered(Member const& member, uint32 nowMs)
         {
-            return Covered(member, nowMs) && !(member.Deadly && member.ThroughCover);
+            return Covered(member, nowMs) && !member.PlannedBeside && !(member.Deadly && member.ThroughCover);
         }
     }
 

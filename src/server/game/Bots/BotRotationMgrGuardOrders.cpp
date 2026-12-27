@@ -484,6 +484,13 @@ bool BotRotationDetail::FallsNow(Player const* member)
         && BotBlowHeal::FallsByLoss(member->GetHealthPct(), BotDefensiveOrders::LostPctOf(member), BotDefensiveValue::LOST_MS);
 }
 
+uint32 BotRotationDetail::NextHealMs(Player* member)
+{
+    Player* const healer = HealerOf(member);
+    std::optional<BotBlowHeal::Beat> const next = healer ? NextHeal(healer, member) : std::nullopt;
+    return next ? next->Ms : std::numeric_limits<uint32>::max();
+}
+
 bool BotRotationDetail::DiesSoon(Player* member)
 {
     return Dies(member);

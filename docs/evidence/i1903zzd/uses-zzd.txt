@@ -1,0 +1,123 @@
+log VqtQ1w4mBkYLD68A#29: second 0 is the start of the key's timer, fight second 8.7 (the fight's 1481.7 s less the clear time's 1518.0 s without 45 s for deaths)
+== The uses of each cooldown on the clock of the window
+source: reference VqtQ1w4mBkYLD68A#29: Casts/Friendlies, seconds 480-760; ours i1903zzd: every cast that landed, 14 parties
+source: cooldown = cast at most 1.25 times a minute by the reference over its fight; negative = seconds before the window, from 120 s on; ours: the median second of the first, second, … use and the uses a party in the window
+
+-- DeathKnight-Blood
+cooldown                               ref uses, key  ref uses at          ref last before  ours uses a party  ours uses at                        ours last before  parties
+Anti-Magic Shell                                  11  127 168                            -               3.36  31 97 151 247                                    -46       11
+Anti-Magic Zone                                    0                                     -               0.57                                  25               -24        7
+Concentrated Silvermoon Health Potion              1                   94                -               0.21                                                     -        0
+Dancing Rune Weapon                               13  141 269                           -3               3.14  29 136 227                                       -53       14
+Dark Command                                      10  4 105 116 143                      -               2.71  130 177 177                                      -24        1
+Death Coil                                         0                                     -               1.57  121 196                                            -        0
+Death Grip                                        19  28 99 112 116                      -               2.93  72 159 184                                       -22        1
+Death's Advance                                   24  89 104 140 254 259               -39               4.57  49 63 121 171 187                                -13        2
+Death's Caress                                    19  87 106 140 254                   -15               10.0  6 26 41 88 119 159 185 190 200 205                -8       14
+Decipher Runes                                     1                  245                -               0.00                                                     -        0
+Gorefiend's Grasp                                  5                  156                -               1.00                                 156                 -        0
+Harsh Winds                                        2  123 262                            -               0.00                                                     -        0
+Icebound Fortitude                                 4  23 151                             -               2.36  57 183                                           -57       11
+Lichborne                                          8  40 132                             -               3.14  22 127 226                                       -62       14
+Liquid Luster                                      4                  150                -               0.93                                 200              -100        9
+Mind Freeze                                       27  1 15 31 154 180 205                -               8.86  54 68 83 111 122 140 173 221 237                  -4        1
+Raise Dead                                         8                  269              -49               2.71  30 145 238                                       -85       14
+Recuperate                                         0                                     -               0.14                                                   -13        1
+Sheltered                                          4  112 123 137 144                    -               0.00                                                     -        0
+Snowdrift                                          6                  211                -               0.00                                                     -        0
+Voracious Heart of Ula'tek                        13  141 269                           -4               2.71  40 164 256                                       -53       14
+Wraith Walk                                        4                  135              -86               0.00                                                     -        0
+
+-- Paladin-Holy
+cooldown                  ref uses, key  ref uses at                  ref last before  ours uses a party  ours uses at           ours last before  parties
+Aura Mastery                          4                                             -               1.71  64 202                              -35       10
+Avenging Wrath                       13  7 150 267                               -112               2.50  53 179 261                          -29       14
+Blessing of Freedom                   8  141 173 272                              -40               0.00                                        -        0
+Blessing of Protection                2                                             -               1.07                     89                 -        0
+Blessing of Sacrifice                 3                           52                -               2.00  104 224                             -32       13
+Cleanse                              20  123 126 142 164 184 204 271              -36               4.86  32 121 149 234 256                  -11       13
+Divine Protection                     8                           52                -               3.00  32 109 168                          -33       14
+Divine Shield                         2                                             -               0.57                                      -90        7
+Divine Steed                         23  3 110 130 259 266                        -63               6.00  11 66 118 155 207 245               -33       14
+Drink                                 0                                             -               0.57                     39               -86        2
+Hammer of Justice                     4                           41                -               1.86  83 105                                -        0
+Harsh Winds                           2  262 265                                    -               0.00                                        -        0
+Holy Bulwark                         25  9 64 140 169 265                         -58               4.86  28 83 145 199 250                   -21       14
+Lay on Hands                          2                           49                -               2.07  55 176                              -27        5
+Liquid Luster                         5                          158                -               0.86                    203               -97       11
+Sacred Weapon                        23  1 31 99 147 202 278                      -93               4.86  32 87 145 200 248                   -41       14
+Sheltered                             4  112 137 146 263                            -               0.00                                        -        0
+Soulcoiler Ritual Vessel              7                                           -77               2.07  74 194                              -47       14
+Stoneform                             0                                             -               0.71                     87               -67       14
+
+-- Rogue-Subtlety
+cooldown                               ref uses, key  ref uses at              ref last before  ours uses a party  ours uses at                      ours last before  parties
+Blind                                              2                      136                -               1.07                                76                 -        0
+Cloak of Shadows                                   4                       38                -               1.50  90 211                                         -88        5
+Concentrated Silvermoon Health Potion              1                                         -               0.07                                                -113        1
+Crimson Vial                                       7  75 139                                 -               1.50  28 112                                         -44       14
+Evasion                                            4                       50                -               1.00                                68               -82        9
+Goremaw's Bite                                    24  3 49 147 194 269                     -78               4.57  24 87 136 208 234                              -35       14
+Harsh Winds                                        3  112 123 262                            -               0.00                                                   -        0
+Kick                                              21  7 23 39 122 138 164 191                -               6.50  59 75 104 116 164 212 231                      -89        1
+Kidney Shot                                        1                      126                -               1.29                                88                 -        0
+Light's Potential                                  5                      269                -               0.93                               104               -95       14
+Recuperate                                         0                                         -               0.14                                                   -        0
+Shadow Blades                                     13  4 148                                  -               2.00  54 192                                         -94       14
+Shadowstep                                        22  145 265                              -84               5.64  24 48 89 138 192 216                           -19       14
+Sheltered                                          5  114 124 132 139 145                    -               0.00                                                   -        0
+Shiv                                               6  32 131 176                             -               3.00  86 141 222                                    -100        1
+Shroud of Concealment                              2                      243                -               0.00                                                   -        0
+Shuriken Toss                                      0                                         -               2.57  46 76                                          -10       14
+Slice and Dice                                     0                                         -               0.21                                                   -        0
+Snowdrift                                          6                      211                -               0.00                                                   -        0
+Sprint                                            13  87 144 251                           -18               3.50  22 100 182 238                                 -44       14
+Stealth                                           11  86 242                               -34               0.00                                                   -        0
+Stoneform                                          0                                         -               0.79                               106               -40       13
+Tricks of the Trade                                5                       93              -33               6.64  21 51 82 112 143 181 211 241 266               -15       12
+Vanish                                             3                                         -               2.21  61 162                                         -57       14
+Voracious Heart of Ula'tek                        13  4 148                                  -               2.00  54 192                                         -94       14
+
+-- Shaman-Elemental
+cooldown                               ref uses, key  ref uses at                 ref last before  ours uses a party  ours uses at       ours last before  parties
+Ascendance                                        12  39 159                                  -82               2.14  51 181                          -68       14
+Astral Shift                                       7                                            -               1.79  61 189                          -71       13
+Capacitor Totem                                    1                         166                -               1.86  100 188                        -109        1
+Concentrated Silvermoon Health Potion              1                                            -               0.14                                 -111        2
+Freightrunner's Flask                             12  38 159                                  -82               2.00  52 194                          -67       14
+Ghost Wolf                                        24  37 108 139 158 244 264 268              -10               4.07  53 90 119 137                   -41       12
+Harsh Winds                                        2  112 262                                   -               0.00                                    -        0
+Heroism                                            3                         155                -               0.86                226                 -        0
+Light's Potential                                  4                         274                -               0.93                 86               -67       14
+Poison Cleansing Totem                             1                                          -86               0.21                                  -42       13
+Recuperate                                         0                                            -               0.14                                    -        0
+Sheltered                                          2  116 145                                   -               0.00                                    -        0
+Snowdrift                                          4                         211                -               0.00                                    -        0
+Spirit Walk                                        9                         269              -62               2.07  31 83                           -30       14
+Spiritwalker's Grace                              11                         187               -1               3.21  25 124 208                      -29       14
+Stoneform                                          0                                            -               1.00                 66               -52       11
+Stormkeeper                                       27  41 149 191 273                           -5               4.86  25 88 146 215 258               -37       14
+Wind Rush Totem                                    5                         260              -11               0.00                                    -        0
+
+-- Warrior-Arms
+cooldown                               ref uses, key  ref uses at                    ref last before  ours uses a party  ours uses at               ours last before  parties
+Avatar                                            17  3 152 272                                 -102               3.21  36 108 233                              -26       13
+Battle Stance                                      2                                               -               4.43  17 43 96                                -23       14
+Concentrated Silvermoon Health Potion              2                             67                -               0.21                                            -        0
+Defensive Stance                                   8                                               -               4.29  17 45 86                                -20       14
+Die by the Sword                                   5                             50                -               1.71  83 221                                  -63       13
+Harsh Winds                                        1                            262                -               0.00                                            -        0
+Heroic Leap                                       15  110 188 264                                -42               4.00  32 91 168 215                           -41       12
+Impending Victory                                  3                            267                -               0.57                                          -21        9
+Liquid Luster                                      5                            153                -               0.93                        196               -99       10
+Rallying Cry                                       1                                            -112               0.86                        182              -118        4
+Sheltered                                          3  112 134 146                                  -               0.00                                            -        0
+Shockwave                                          1                            167                -               2.86  87 125 197                                -        0
+Slam                                              13  35 207 220                                   -               2.21  109 167 242                             -57       13
+Snowdrift                                          5                            211                -               0.00                                            -        0
+Spell Reflection                                  14                            267              -48               5.21  24 71 110 160 217                       -17       14
+Stoneform                                          0                                               -               0.64                        111               -46       10
+Storm Bolt                                         3                                               -               2.14  73 105                                    -        0
+Sweeping Strikes                                  28  27 58 102 132 163 194 235 270               -5               6.71  55 96 125 159 190 210 226               -11        1
+Wrecking Throw                                     2                            229                -               0.00                                            -        0
+

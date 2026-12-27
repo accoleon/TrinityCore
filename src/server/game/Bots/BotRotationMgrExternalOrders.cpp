@@ -338,6 +338,14 @@ namespace BotRotationDetail
         return uint32(std::max({ cooldown, category, 0 }));
     }
 
+    uint32 StandsMs(SpellInfo const* info, Player const* caster)
+    {
+        int32 duration = info->GetMaxDuration();
+        if (duration > 0)
+            caster->ApplySpellMod(info, SpellModOp::Duration, duration);
+        return uint32(std::max(0, duration));
+    }
+
     SpellInfo const* CastOf(Player const* player, SpellInfo const* info)
     {
         SpellInfo const* const cast = static_cast<Unit const*>(player)->GetCastSpellInfo(info).SpellInfo;
@@ -404,6 +412,14 @@ namespace
             / float(std::max<uint64>(1, caster->GetMaxHealth()));
     }
 
+    /// Whether \a caster does not live through the redirect \a info on \a member for as long as it stands, by the projection of the gather \a member tanks:
+    /// the redirect ends at its own mark, and what strikes the caster itself goes on.
+    bool FallsUnderRedirect(Player* caster, Player const* member, SpellInfo const* info, float floorPct)
+    {
+        std::optional<float> const leavesPct = BotDefensiveOrders::RedirectLeavesPct(caster, member, info);
+        return leavesPct && *leavesPct < floorPct;
+    }
+
     /// The health \a caster is left with by all that is expected at it over that stretch, at \a projectedPct at most.
     float LeftAheadPct(Player const* caster, float projectedPct)
     {
@@ -414,9 +430,13 @@ namespace
 bool BotRotationMgr::RedirectFells(Player* caster, Player const* member, SpellInfo const* info, float savedPct, std::optional<float> floorPct /*= {}*/) const
 {
     // What a redirect takes off the member goes to its caster, unless that is immune.
-    if (caster == member || !info->HasAura(SPELL_AURA_SPLIT_DAMAGE_PCT) || caster->IsImmunedToDamage(SPELL_SCHOOL_MASK_ALL))
+    if (caster == member || !info->HasAura(SPELL_AURA_SPLIT_DAMAGE_PCT))
         return false;
     float const endPct = RedirectEndPct(caster, info);
+    if (FallsUnderRedirect(caster, member, info, floorPct.value_or(std::max(endPct, float(sBotTimeline->DeadlyFloorPct())))))
+        return true;
+    if (caster->IsImmunedToDamage(SPELL_SCHOOL_MASK_ALL))
+        return false;
     BotTimeline::View const own = TimelineViewOf(caster);
     float const ownPct = LeftAheadPct(caster, own.Present ? own.StayingLowestPct : caster->GetHealthPct());
     float const handedPct = std::max(HandedAheadPct(caster, member, info), std::max(0.0f, savedPct) * float(member->GetMaxHealth()) / float(std::max<uint64>(1, caster->GetMaxHealth())));
@@ -425,7 +445,11 @@ bool BotRotationMgr::RedirectFells(Player* caster, Player const* member, SpellIn
 
 bool BotRotationMgr::RedirectPressFells(Player* caster, Player* member, SpellInfo const* info) const
 {
-    if (caster == member || !info->HasAura(SPELL_AURA_SPLIT_DAMAGE_PCT) || caster->IsImmunedToDamage(SPELL_SCHOOL_MASK_ALL))
+    if (caster == member || !info->HasAura(SPELL_AURA_SPLIT_DAMAGE_PCT))
+        return false;
+    if (FallsUnderRedirect(caster, member, info, std::max(RedirectEndPct(caster, info), float(sBotTimeline->DeadlyFloorPct()))))
+        return true;
+    if (caster->IsImmunedToDamage(SPELL_SCHOOL_MASK_ALL))
         return false;
     BotTimeline::View const own = TimelineViewOf(caster);
     BotTimeline::View const view = TimelineViewOf(member);
@@ -673,6 +697,14 @@ void BotRotationMgr::PlanExternalOrders(BotInstanceController& controller, Map* 
                             member.PlannedBot = use.Bot;
                             member.PlannedSpell = use.Spell;
                             break;
+                        }
+                    // The plan of a tank's gather puts an external on it for the seconds in which the most strikes it.
+                    if (member.Tank && !member.PlannedSpell)
+                        if (auto const [helper, spell] = BotDefensiveOrders::ExternalFor(controller, player); spell)
+                        {
+                            member.PlannedBot = helper;
+                            member.PlannedSpell = spell;
+                            member.PlannedBeside = true;
                         }
                     // The tank of a pack that its own answers did not lift falls now.
                     if (member.Tank && BotPullApproachOrders::ReliefDue(player, BotTankRelief::EXTERNAL_AFTER_MS))

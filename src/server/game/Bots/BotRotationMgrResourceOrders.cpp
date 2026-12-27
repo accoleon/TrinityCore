@@ -591,8 +591,7 @@ std::vector<BotDefensivePlan::Defensive> BotRotationDetail::OwnDefensivesOf(Play
         // The spell a talent put in its place protects with its own aura.
         uint32 const castSpell = CastOf(member, info)->Id;
         SpellInfo const* const auraInfo = sSpellMgr->GetSpellInfo(BotDefensiveAura::Of(castSpell), DIFFICULTY_NONE);
-        int32 const duration = (auraInfo ? auraInfo : info)->GetMaxDuration();
-        defensive.DurationMs = duration > 0 ? uint32(duration) : 0;
+        defensive.DurationMs = StandsMs(auraInfo ? auraInfo : info, member);
         defensive.RecoveryMs = SpellRecoveryMs(info, member);
         // A guard plan that names Earth Elemental calls it at its own moments: no other order counts on it.
         if (spell == EARTH_ELEMENTAL && BotBurstOrders::GuardNames(member, spell).value_or(false))

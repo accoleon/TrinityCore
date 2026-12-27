@@ -1,0 +1,310 @@
+# i1903zzd and i1903zze, the same queries over both bots-events archives (keystone runs of level 21, events after the key's start)
+
+## Queries (first file)
+.mode list
+create temp table k as select k.id, k.started_ms s, k.instance_id i, m.guid g, m.name n, m.spec sp, substr(m.name,-2) p from keystone_run k join keystone_member m on m.keystone_run=k.id where k.level=21;
+create index temp.kg on k(g);
+select 'PRESS '||json_extract(e.payload,'$.spell')||' '||case when json_extract(e.payload,'$.deadly') then 'deadly' when json_extract(e.payload,'$.falls') then 'falls' when json_extract(e.payload,'$.endangered') then 'endangered' else 'planned' end, count(*) from event_row e join k on k.g=e.guid where e.type='defensive_worth' and json_extract(e.payload,'$.gathers') and e.t>k.s group by 1;
+select 'IBF480', k.p, round((e.t-s)/1000.0,1), round(json_extract(e.payload,'$.hp_pct')), json_extract(e.payload,'$.deadly'), json_extract(e.payload,'$.falls'),json_extract(e.payload,'$.endangered'), round(json_extract(e.payload,'$.gather_danger')), round(json_extract(e.payload,'$.gather_peak_danger')), json_extract(e.payload,'$.gather_peak_s'), json_extract(e.payload,'$.ready') from event_row e join k on k.g=e.guid where e.type='defensive_worth' and json_extract(e.payload,'$.gathers') and json_extract(e.payload,'$.spell')=48792 and (e.t-s)/1000.0 between 480 and 760 order by 2,3;
+select 'SACneed', json_extract(e.payload,'$.need'), count(*) from event_row e join k on k.g=e.guid where e.type='order' and e.payload like '%"spell":6940%' and e.payload like '%"state":"fired"%' group by 2;
+select 'SACcasts', count(*), count(distinct k.p) from event_row e join k on k.g=e.guid where e.type='cast_verified' and json_extract(e.payload,'$.spell')=6940 and e.t>s;
+select 'SACloss', round(sum(1.0*d.health_removed/d.max_hp),1) bars, count(distinct k.p), max(1.0*d.health_removed/d.max_hp) from damage_taken d join k on k.g=d.guid where d.spell=6940 and d.t>s;
+create temp table a as select x.guid g, x.t a, coalesce((select min(y.t) from member_aura y where y.guid=x.guid and y.spell=x.spell and y.what=2 and y.t>x.t), x.t+x.duration_ms) b, x.spell sp from member_aura x join k on k.g=x.guid where x.what=0 and x.spell in (48792,55233,81256,6940,49039) and k.sp=250;
+create index temp.ag on a(g,a);
+create temp table h as select k.p, case when (d.t-s)/1000.0<=200 then '20-200' else '480-760' end w, d.t, k.g, 100.0*d.hp/d.max_hp hp, (select group_concat(distinct a.sp) from a where a.g=k.g and a.a<=d.t and a.b>=d.t and a.sp<>49039) st from damage_taken d join k on k.g=d.guid join unit u on u.id=d.source where k.sp=250 and u.entry=241808 and d.spell=0 and d.original>=700000 and ((d.t-s)/1000.0 between 20 and 200 or (d.t-s)/1000.0 between 480 and 760);
+select 'COVER', w, count(*), sum(st like '%81256%') drw, sum(st like '%48792%') ibf, sum(st like '%6940%') sac, sum(st like '%55233%') vb, sum(st is null) none, sum(st like '%,%') two, sum(hp<15) low from h group by w;
+select 'DEATH', k.n, k.sp, round((d.t-s)/1000.0,1), u.name, d.spell, d.original, d.health_removed from damage_taken d join k on k.g=d.guid left join unit u on u.id=d.source where d.killed=1 and d.t>s;
+select 'KEY', substr(b.name,-2), k.* from keystone_run k join keystone_member b on b.keystone_run=k.id and b.spec=250 where result<>'in_time' or k.id in (select id from k where p='ai');
+## Queries (second file)
+.mode list
+create temp table k as select k.id, k.started_ms s, k.instance_id i, m.guid g, m.name n, m.spec sp, substr(m.name,-2) p from keystone_run k join keystone_member m on m.keystone_run=k.id where k.level=21;
+select 'aura what', x.what, k.sp, count(*) from member_aura x join k on k.g=x.guid where x.spell=6940 and x.t>k.s group by 2,3;
+select 'events', e.feature||'.'||e.type, count(*) from event_row e join k on k.g=e.guid where k.sp=65 and e.t>k.s and json_extract(e.payload,'$.spell')=6940 group by 2;
+create temp table a as select x.guid g, x.t a, coalesce((select min(y.t) from member_aura y where y.guid=x.guid and y.spell=x.spell and y.what=2 and y.t>x.t), x.t+x.duration_ms) b, x.spell sp from member_aura x join k on k.g=x.guid where x.what=0 and x.spell in (48792,55233,81256,6940) and k.sp=250;
+select 'interval s', sp, count(*), round(avg(b-a)/1000,1), max(b-a)/1000 from a group by sp;
+create temp table h as select k.p, case when (d.t-s)/1000.0<=200 then '20-200' else '480-760' end w, 100.0*d.hp/d.max_hp hp,(select group_concat(distinct a.sp) from a where a.g=k.g and a.a<=d.t and a.b>=d.t) st from damage_taken d join k on k.g=d.guid join unit u on u.id=d.source where k.sp=250 and u.entry=241808 and d.spell=0 and d.original>=700000 and ((d.t-s)/1000.0 between 20 and 200 or (d.t-s)/1000.0 between 480 and 760);
+select 'COVER to removal', w, count(*), sum(st like '%81256%') drw, sum(st like '%48792%') ibf, sum(st like '%6940%') sac, sum(st like '%55233%') vb, sum(st is null) none, sum(st like '%,%') two, sum(hp<15) low from h group by w;
+select 'tank kill rows', k.n, round((d.t-s)/1000.0,1), d.killed, d.original, d.health_removed, d.hp from damage_taken d join k on k.g=d.guid where k.sp=250 and d.killed=1;
+select 'after', k.n, round((d.t-s)/1000.0,1) sec, d.hp, d.max_hp from damage_taken d join k on k.g=d.guid where (k.n='Dorkiasab' and (d.t-s)/1000.0 between 686 and 689) or (k.n='Dorkiasaf' and (d.t-s)/1000.0 between 673 and 676) or (k.n='Dorkiasac' and (d.t-s)/1000.0 between 903.4 and 906);
+select 'purg', k.n, round((x.t-s)/1000.0,1), x.spell, x.what from member_aura x join k on k.g=x.guid where x.spell in (116888,123981,114556) and x.t>k.s order by x.t;
+
+## i1903zzd
+PRESS 48707 deadly|4
+PRESS 48707 planned|102
+PRESS 48792 deadly|1
+PRESS 48792 endangered|52
+PRESS 48792 planned|39
+PRESS 55233 deadly|6
+PRESS 55233 endangered|79
+PRESS 55233 planned|185
+IBF480|aa|540.2|75.0|0||1|22.0|81.0|41|2
+IBF480|ab|511.9|72.0|0||1|21.0|51.0|26|3
+IBF480|ab|642.4|48.0|0||1|32.0|67.0|5|2
+IBF480|ac|499.6|100.0|0||0|0.0|67.0|36|2
+IBF480|ac|624.1|52.0|0||1|6.0|88.0|30|3
+IBF480|ac|744.2|100.0|0||0|0.0|0.0|0|2
+IBF480|ad|565.1|47.0|0||1|18.0|64.0|33|2
+IBF480|ad|713.5|50.0|0||1|13.0|68.0|17|3
+IBF480|ae|528.2|87.0|0||1|18.0|47.0|25|2
+IBF480|ae|665.2|57.0|0||1|21.0|65.0|8|3
+IBF480|af|566.0|94.0|0||1|28.0|61.0|33|1
+IBF480|af|741.1|69.0|0||1|22.0|94.0|15|2
+IBF480|ag|511.7|42.0|0||1|19.0|62.0|31|3
+IBF480|ag|635.5|66.0|0||1|8.0|61.0|26|2
+IBF480|ag|755.7|100.0|0||0|0.0|0.0|0|2
+IBF480|ah|566.1|63.0|0||1|11.0|60.0|30|2
+IBF480|ah|710.0|65.0|0||1|21.0|86.0|18|2
+IBF480|ai|615.6|50.0|0||1|2.0|52.0|31|1
+IBF480|ai|759.0|48.0|0||1|37.0|67.0|3|2
+IBF480|aj|579.8|60.0|0||1|25.0|69.0|29|2
+IBF480|aj|721.7|52.0|0||1|42.0|76.0|4|3
+IBF480|ak|574.8|66.0|0||1|29.0|71.0|29|3
+IBF480|ak|699.1|53.0|0||1|10.0|99.0|33|3
+IBF480|al|562.3|42.0|0||1|32.0|72.0|29|3
+IBF480|al|684.6|49.0|0||1|11.0|121.0|27|3
+IBF480|am|533.0|56.0|1||1|31.0|77.0|10|2
+IBF480|am|701.3|100.0|0||0|33.0|33.0|0|2
+SACneed||157
+SACneed||5
+SACneed|asked|106
+SACneed|deadly|26
+SACcasts|145|14
+SACloss|49.9|14|0.35486590948350322
+COVER|20-200|85|42|1|19|43|9|29|3
+COVER|480-760|134|64|1|6|56|35|28|6
+DEATH|Dorkiasab|250|651.0|Territorial Matriarch|0|1087326|523023
+DEATH|Dorkiasan|250|78.3|Territorial Matriarch|0|489539|65378
+DEATH|Dorkiasan|250|79.4|Thornclaw Gatherer|0|285808|168281
+DEATH|Gloushornian|65|77.6|Spirit of Hunger|1238725|179487|93777
+DEATH|Gloushornian|65|84.3|Territorial Matriarch|0|537633|360288
+DEATH|Flarnisarkan|261|84.5|Territorial Matriarch|0|785902|637548
+DEATH|Seichelniman|71|79.5|Territorial Matriarch|0|2141078|269303
+DEATH|Brouvleltran|262|82.3|Territorial Matriarch|0|2058171|892560
+DEATH|Seichelnimag|71|137.9|Keen-Eyed Striker|1238439|148382|110750
+DEATH|Gloushorniai|65|267.8|Earthwhisper Tender|1241214|449295|446656
+DEATH|Seichelnimad|71|856.7|The Winter Squall|1252825|119590|40784
+DEATH|Brouvleltrad|262|922.0|Glacial Revenant|1239871|198809|166748
+KEY|an|2|3|14|2825|586|21|Party-0-00000000000E|log-22980036|1798365462095|1920000|1798367328146|over_time|1956050|90000|6|729|729|finished
+KEY|ai|10|3|9|2825|586|21|Party-0-000000000009|log-22980036|1798365462238|1920000|1798367221834|in_time|1774595|15000|1|773|729|finished
+KEY|ad|11|3|4|2825|586|21|Party-0-000000000004|log-22980036|1798365462247|1920000|1798367392235|over_time|1959986|30000|2|778|729|finished
+aura what|0|65|145
+aura what|0|71|18
+aura what|0|250|72
+aura what|0|261|12
+aura what|0|262|43
+aura what|2|65|145
+aura what|2|71|18
+aura what|2|250|72
+aura what|2|261|12
+aura what|2|262|43
+events|controller.guard_spent|1
+events|controller.order|949
+events|cooldown.cast|5
+events|heal.cast|5
+events|heal.cooldown_used|56
+events|metrics.aura|112
+events|rotation.cast|4
+events|rotation.cast_verified|145
+events|rotation.dispel_cast|5
+events|rotation.external_cast|137
+events|timeline.external|29
+interval s|6940|72|11.5|11
+interval s|48792|142|8.0|8
+interval s|55233|437|14.0|14
+interval s|81256|664|19.8|81
+COVER to removal|20-200|85|42|1|19|43|9|29|3
+COVER to removal|480-760|134|64|1|6|56|35|28|6
+tank kill rows|Dorkiasab|651.0|1|1087326|523023|0
+tank kill rows|Dorkiasan|78.3|1|489539|65378|0
+tank kill rows|Dorkiasan|79.4|1|285808|168281|0
+after|Dorkiasab|686.1|2244852|2432568
+after|Dorkiasab|686.2|2165378|2432568
+after|Dorkiasab|686.4|2379779|2432568
+after|Dorkiasab|686.6|2379779|2432568
+after|Dorkiasab|686.6|2379779|2432568
+after|Dorkiasab|686.6|2379779|2432568
+after|Dorkiasab|686.9|2432568|2432568
+after|Dorkiasab|687.1|2432568|2432568
+after|Dorkiasab|687.2|2432568|2432568
+after|Dorkiasab|687.2|2432568|2432568
+after|Dorkiasab|687.3|2432568|2432568
+after|Dorkiasab|687.5|2409146|2414313
+after|Dorkiasab|687.5|2409146|2414313
+after|Dorkiasab|687.5|2409146|2414313
+after|Dorkiasab|688.0|2414313|2414313
+after|Dorkiasab|688.2|2345758|2414313
+after|Dorkiasab|688.4|1734669|1734669
+after|Dorkiasab|688.5|1734669|1734669
+after|Dorkiasab|688.6|1734669|1734669
+after|Dorkiasab|688.6|1734669|1734669
+after|Dorkiasab|688.6|1734669|1734669
+after|Dorkiasab|688.7|1734669|1734669
+after|Dorkiasac|904.5|1667914|1746008
+after|Dorkiasac|904.7|1706172|1746008
+after|Dorkiasac|904.7|1706172|1746008
+after|Dorkiasac|904.7|1685338|1746008
+after|Dorkiasac|904.7|1461871|1746008
+after|Dorkiasac|904.8|1174905|1746008
+after|Dorkiasac|905.0|1174905|1746008
+after|Dorkiasaf|673.1|2347728|2347728
+after|Dorkiasaf|673.8|2347728|2347728
+after|Dorkiasaf|674.3|2326578|2326578
+after|Dorkiasaf|674.5|2194036|2326578
+
+## i1903zze
+PRESS 48707 deadly|6
+PRESS 48707 endangered|8
+PRESS 48707 falls|4
+PRESS 48707 planned|99
+PRESS 48792 deadly|9
+PRESS 48792 falls|10
+PRESS 48792 planned|45
+PRESS 55233 deadly|10
+PRESS 55233 endangered|4
+PRESS 55233 falls|21
+PRESS 55233 planned|131
+IBF480|aa|689.0|56.0|1|0|0|28.0|72.0|37|2
+IBF480|ab|514.5|100.0|0|0|0|1.0|72.0|41|2
+IBF480|ab|664.4|58.0|1|0|0|11.0|103.0|23|3
+IBF480|ad|549.1|55.0|0|1|1|18.0|85.0|27|2
+IBF480|ad|696.7|53.0|0|1|1|48.0|109.0|5|3
+IBF480|ae|558.8|100.0|0|0|0|23.0|23.0|2|2
+IBF480|ae|682.0|100.0|0|0|0|33.0|33.0|0|1
+IBF480|af|626.0|59.0|1|0|0|22.0|67.0|27|2
+IBF480|ah|591.5|91.0|0|1|1|59.0|80.0|36|3
+IBF480|ai|538.2|72.0|0|0|0|40.0|42.0|17|1
+IBF480|ai|661.3|85.0|0|0|0|46.0|78.0|1|2
+IBF480|ak|537.0|100.0|0|0|0|6.0|88.0|42|2
+IBF480|al|608.8|44.0|1|0|0|26.0|45.0|21|2
+IBF480|al|752.5|72.0|0|1|1|32.0|61.0|14|2
+IBF480|am|533.3|70.0|0|1|1|26.0|57.0|27|2
+IBF480|am|657.7|100.0|0|0|0|34.0|80.0|6|2
+IBF480|an|539.6|68.0|0|1|1|26.0|64.0|22|2
+SACneed||126
+SACneed||4
+SACneed|asked|87
+SACneed|deadly|30
+SACcasts|122|14
+SACloss|45.1|14|0.43004207786533971
+COVER|20-200|64|31|3|9|35|5|18|1
+COVER|480-760|133|60|4|11|64|20|26|3
+DEATH|Dorkiasab|250|686.1|Frostfang|0|120238|59380
+DEATH|Dorkiasab|250|686.1|Terra Rumbler|0|180627|1
+DEATH|Dorkiasab|250|686.1|Frostfang|0|116285|1
+DEATH|Dorkiasaf|250|673.1|Territorial Matriarch|0|1449846|783244
+DEATH|Gloushorniaa|65|83.7|Thornclaw Gatherer|1297699|157254|121470
+DEATH|Dorkiasac|250|903.5|Frigid Mauler|0|277544|4014
+DEATH|Brouvleltrac|262|276.7|Spirit of Hunger|1238725|203270|187204
+KEY|ai|3|3|9|2825|586|21|Party-0-000000000009|log-22980036|1798368679235|1920000||||||||finished
+KEY|ac|14|3|3|2825|586|21|Party-0-000000000003|log-22980036|1798368679367|1920000|1798370597958|over_time|1933591|15000|1|771|729|finished
+aura what|0|65|122
+aura what|0|71|16
+aura what|0|250|56
+aura what|0|261|6
+aura what|0|262|44
+aura what|2|65|121
+aura what|2|71|16
+aura what|2|250|56
+aura what|2|261|6
+aura what|2|262|44
+events|controller.guard_spent|1
+events|controller.order|842
+events|cooldown.cast|4
+events|heal.cast|1
+events|heal.cooldown_used|46
+events|metrics.aura|93
+events|rotation.cast_verified|122
+events|rotation.dispel_cast|4
+events|rotation.external_cast|121
+events|timeline.external|36
+interval s|6940|56|11.0|12
+interval s|48792|128|8.0|8
+interval s|55233|346|14.0|14
+interval s|81256|678|19.4|72
+COVER to removal|20-200|64|31|3|9|35|5|18|1
+COVER to removal|480-760|133|60|4|11|64|20|26|3
+tank kill rows|Dorkiasab|686.1|1|120238|59380|0
+tank kill rows|Dorkiasab|686.1|1|180627|1|0
+tank kill rows|Dorkiasab|686.1|1|116285|1|0
+tank kill rows|Dorkiasaf|673.1|1|1449846|783244|0
+tank kill rows|Dorkiasac|903.5|1|277544|4014|0
+after|Dorkiasab|686.1|2354605|2354605
+after|Dorkiasab|686.1|2354605|2354605
+after|Dorkiasab|686.1|2354605|2354605
+after|Dorkiasab|686.1|2354605|2354605
+after|Dorkiasab|686.1|2119856|2354605
+after|Dorkiasab|686.1|2003423|2354605
+after|Dorkiasab|686.1|1985534|2333582
+after|Dorkiasab|686.1|1985534|2333582
+after|Dorkiasab|686.1|1868367|2333582
+after|Dorkiasab|686.1|1751775|2333582
+after|Dorkiasab|686.1|1661140|2333582
+after|Dorkiasab|686.1|1428442|2333582
+after|Dorkiasab|686.1|1428442|2333582
+after|Dorkiasab|686.1|691138|2333582
+after|Dorkiasab|686.1|212147|2333582
+after|Dorkiasab|686.1|59380|2333582
+after|Dorkiasab|686.1|0|2333582
+after|Dorkiasab|686.1|0|2333582
+after|Dorkiasab|686.1|1|2333582
+after|Dorkiasab|686.1|0|2333582
+after|Dorkiasab|687.3|2333582|2333582
+after|Dorkiasab|687.6|2333582|2333582
+after|Dorkiasab|688.1|2333582|2333582
+after|Dorkiasab|688.1|2333582|2333582
+after|Dorkiasab|688.1|2333582|2333582
+after|Dorkiasab|688.1|2333582|2333582
+after|Dorkiasab|688.1|2333582|2333582
+after|Dorkiasab|688.1|2333582|2333582
+after|Dorkiasab|688.1|2333582|2333582
+after|Dorkiasab|688.1|2333582|2333582
+after|Dorkiasab|688.1|2333582|2333582
+after|Dorkiasab|688.1|1688383|2333582
+after|Dorkiasab|688.1|1386279|2333582
+after|Dorkiasab|688.1|1260937|2333582
+after|Dorkiasab|688.1|1260937|2333582
+after|Dorkiasab|688.1|1139568|2333582
+after|Dorkiasab|688.1|849771|2333582
+after|Dorkiasab|688.2|1534891|2333582
+after|Dorkiasab|688.4|1627148|2333582
+after|Dorkiasab|688.5|1654872|2333582
+after|Dorkiasaf|673.0|783244|2280190
+after|Dorkiasaf|673.1|0|2280190
+after|Dorkiasaf|673.5|913238|2280190
+after|Dorkiasaf|674.0|2280190|2280190
+after|Dorkiasaf|674.0|2280190|2280190
+after|Dorkiasaf|674.0|2280190|2280190
+after|Dorkiasaf|674.6|2259077|2259077
+after|Dorkiasaf|674.7|2259077|2259077
+after|Dorkiasaf|674.8|2259077|2259077
+after|Dorkiasaf|674.9|2259077|2259077
+after|Dorkiasaf|675.0|2259077|2259077
+after|Dorkiasaf|675.1|2259077|2259077
+after|Dorkiasaf|675.2|2073398|2259077
+after|Dorkiasaf|675.5|2073398|2259077
+after|Dorkiasaf|675.5|2073398|2259077
+after|Dorkiasaf|676.0|2259077|2259077
+after|Dorkiasaf|676.0|2259077|2259077
+after|Dorkiasac|903.5|2268853|2268853
+after|Dorkiasac|903.5|2268853|2268853
+after|Dorkiasac|903.5|2268853|2268853
+after|Dorkiasac|903.5|2268853|2268853
+after|Dorkiasac|903.5|2268853|2268853
+after|Dorkiasac|903.5|2138167|2268853
+after|Dorkiasac|903.5|2138167|2268853
+after|Dorkiasac|903.5|1220202|2247845
+after|Dorkiasac|903.5|1220202|2247845
+after|Dorkiasac|903.5|1007568|2247845
+after|Dorkiasac|903.5|720143|2247845
+after|Dorkiasac|903.5|609830|2247845
+after|Dorkiasac|903.5|609830|2247845
+after|Dorkiasac|903.5|516641|2247845
+after|Dorkiasac|903.5|425208|2247845
+after|Dorkiasac|903.5|425208|2247845
+after|Dorkiasac|903.5|331206|2247845
+after|Dorkiasac|903.5|192184|2247845
+after|Dorkiasac|903.5|4014|2247845
+after|Dorkiasac|903.5|0|2247845
+after|Dorkiasac|904.3|190192|2247845
+after|Dorkiasac|905.0|2247845|2247845
+after|Dorkiasac|905.0|2247845|2247845

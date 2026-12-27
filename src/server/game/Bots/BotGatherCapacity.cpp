@@ -853,8 +853,9 @@ namespace
     /// cooldowns that run count until they end, and so does the maximum health an aura gives a member. In a fight that begins later neither counts.
     /// \a untilSec: `Fight::UntilSec`. \a burstHeldSec: the major cooldowns are kept that long, for the boss that joins then, and count when
     /// they are ready by then.
+    /// \a tankSeconds: the fight second by second at the tank, also when the party does not live through it.
     FightProj ProjectFight(Model const& fit, Player* tank, std::vector<Player*> const& members, std::vector<Target> targets, double d1, bool lust,
-        bool poolsNow = false, double untilSec = 0.0, double burstHeldSec = 0.0)
+        bool poolsNow = false, double untilSec = 0.0, double burstHeldSec = 0.0, std::vector<BotGatherProjection::TankSecond>* tankSeconds = nullptr)
     {
         FightProj out;
         Fight fight;
@@ -972,7 +973,8 @@ namespace
             }
         }
         out.PartySpikes = PartySpikesMeet(targets, LethalSpike(bodies), d1);
-        if (!kill.Killed || out.PartySpikes)
+        bool const fails = !kill.Killed || out.PartySpikes;
+        if (fails && !tankSeconds)
         {
             out.Min = 0.0;
             return out;
@@ -982,7 +984,12 @@ namespace
         fight.OomSec = out.OomSec;
         fight.AfterOom = afterOom;
         fight.MaxChance = fit.MaxChance * fit.Scale;
-        int const first = Step(fight, std::move(targets), bodies);
+        int const first = Step(fight, std::move(targets), bodies, nullptr, tankSeconds);
+        if (fails)
+        {
+            out.Min = 0.0;
+            return out;
+        }
         double deaths = 0.0;
         for (std::size_t i = 0; i < out.Members.size(); ++i)
         {
@@ -1563,6 +1570,62 @@ double BotGatherCapacity::EndSec(Player* tank, std::vector<Creature*> const& cre
         healths.erase(std::max_element(healths.begin(), healths.end()));
     auto const [mult, exponent] = MeasuredDamage(tank);
     return BotFinish::EndSec(std::move(healths), SeedDamage(dealers, nullptr) * mult, exponent);
+}
+
+std::vector<BotGatherProjection::TankSecond> BotGatherCapacity::TankAhead(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run,
+    std::map<ObjectGuid, float> const& joins, double standSec, uint32 now, std::vector<ObjectGuid>* bodies /*= nullptr*/)
+{
+    std::vector<BotGatherProjection::TankSecond> out;
+    auto const it = controller.GatherCapacity().Parties.find(run.Group);
+    if (it == controller.GatherCapacity().Parties.end() || !it->second.Open.Open)
+        return out;
+    Party& party = it->second;
+    uint32 const key = run.PullRoute.KeyLevel ? run.PullRoute.KeyLevel : 2;
+    SeedModel(party.Fit, tank, key);
+    std::vector<Player*> const members = Members(tank);
+    double const d1 = SeedDamage(members, nullptr) * party.Fit.DamageMult;
+    if (d1 <= 0.0)
+        return out;
+    Group* const group = tank->GetGroup();
+    Decision const& d = party.Open;
+    Model drawn = party.Fit;
+    drawn.DrawSec = standSec;
+    std::vector<Target> targets;
+    std::set<ObjectGuid> guids(d.Creatures.begin(), d.Creatures.end());
+    guids.insert(d.Beside.begin(), d.Beside.end());
+    for (ObjectGuid const& guid : guids)
+    {
+        Creature const* const creature = ObjectAccessor::GetCreature(*tank, guid);
+        if (!creature || !creature->IsAlive())
+            continue;
+        targets.push_back(MakeTarget(creature, tank, members, key, party.Fit, SEED_OTHER_PER_TANK, 0.0));
+        if (BotDungeonMgr::FightsParty(creature, group))
+            MarkFighting(targets.back(), creature);
+        else if (auto const join = joins.find(guid); join != joins.end())
+            targets.back().ArriveSec = join->second;
+        else
+            targets.back().ArriveSec = standSec;
+    }
+    // What the choice expects to come beside them, where it is likely to.
+    for (Decision::Expected const& expected : d.Joins)
+    {
+        Creature const* const creature = expected.Chance >= 0.5f && !guids.count(expected.Guid) ? ObjectAccessor::GetCreature(*tank, expected.Guid) : nullptr;
+        double const at = d.FirstFightMs ? expected.Sec - getMSTimeDiff(d.FirstFightMs, now) / 1000.0 : double(expected.Sec);
+        if (!creature || !creature->IsAlive() || at < 0.0)
+            continue;
+        targets.push_back(MakeTarget(creature, tank, members, key, party.Fit, SEED_OTHER_PER_TANK, 0.0));
+        targets.back().ArriveSec = at;
+    }
+    if (!targets.empty())
+        ProjectFight(drawn, tank, members, std::move(targets), d1, false, true, 0.0, 0.0, &out);
+    if (bodies)
+    {
+        bodies->clear();
+        for (Player const* const member : members)
+            if (member->IsAlive())
+                bodies->push_back(member->GetGUID());
+    }
+    return out;
 }
 
 bool BotGatherCapacity::TankIncoming(uint32 entry, uint32 key, double& perSec, double* others)

@@ -19,6 +19,7 @@
 #define TRINITYCORE_BOT_DEFENSIVE_VALUE_H
 
 #include "Define.h"
+#include <algorithm>
 #include <cstddef>
 #include <map>
 #include <optional>
@@ -93,12 +94,21 @@ namespace BotDefensiveValue
     /// What \a effect takes off when it goes up at \a fromMs.
     float WorthPct(Outlook const& outlook, Effect const& effect, uint32 fromMs = 0);
 
-    /// One second of the damage known to come to a tank from the creatures of its gather: percent of its maximum health, and whether it faces what
-    /// strikes it (it does not on the walk: nothing raises its parry there).
+    /// One second of the damage known to come to a tank from the creatures of its gather: percent of its maximum health, what of it the healing answers and
+    /// how far the blows scatter round it, and whether it faces what strikes it (it does not on the walk: nothing raises its parry there).
     struct Second
     {
         float Pct = 0.0f;
+        float HealedPct = 0.0f;
+        float ScatterPct = 0.0f;
         bool Faces = true;
+
+        /// What its death hangs on (`BotGatherProjection::BeyondSquared`): the mean square of the loss beyond the healing, with the share \a left of the damage.
+        float Danger(float left) const
+        {
+            float const beyond = std::max(0.0f, Pct * left - HealedPct), scatter = ScatterPct * left;
+            return beyond * beyond + scatter * scatter;
+        }
     };
 
     /// A long defensive as the plan of a gather sees it.
@@ -111,9 +121,32 @@ namespace BotDefensiveValue
         bool Free = false;              // it goes on cooldown at the stand: the others are planned round it
     };
 
-    /// Which of \a options go up at second 0 when each is given the heaviest seconds of \a ahead that none stands through yet, again and again as they
-    /// come back: the strongest answer for the heaviest stretch first, and two beside each other only where no second is left without one.
-    std::vector<bool> GoesNow(std::vector<Second> const& ahead, std::vector<Planned> const& options);
+    /// What the plan of a gather has for one of its options: whether it goes up at second 0, and the second of its first use after that.
+    struct Use
+    {
+        bool Now = false;
+        std::optional<uint32> NextSec;
+    };
+
+    /// The uses of \a options when each is given the seconds of \a ahead it takes the most danger off (`Second::Danger`), again and again as
+    /// they come back. What stands already takes its share first, so two go beside each other only where the blows are that much heavier than elsewhere.
+    /// A use that takes off less than `LEAST_DANGER` over its seconds is none: a chance of a death of about 0.2 percent.
+    constexpr float LEAST_DANGER = 20.0f;
+    std::vector<Use> PlanUses(std::vector<Second> const& ahead, std::vector<Planned> const& options);
+
+    /// Whether the plan keeps an option that is back after \a recoverySec from an earlier press: it has a \a use by then, and it is not back before the most
+    /// dangerous second of the gather, \a peakSec from now.
+    constexpr bool KeptForGather(Use const& use, uint32 recoverySec, uint32 peakSec)
+    {
+        return !use.Now && use.NextSec && *use.NextSec < recoverySec && recoverySec > peakSec;
+    }
+
+    /// What reaches the tank's health in the next \a ms of \a ahead under what stands of \a options, \a deviations of its scatter above the mean.
+    float ReachesPct(std::vector<Second> const& ahead, std::vector<Planned> const& options, uint32 ms, float deviations);
+    /// The next answer to a tank's loss is the healer's next heal: no sooner than one global cooldown, no later than `BLOW_MS`.
+    constexpr uint32 LEAST_ANSWER_MS = 1500;
+    /// How many deviations above the mean the loss is taken for a tank in danger, and for one that falls: what the plan keeps goes for the likelier one only.
+    constexpr float DANGER_DEVIATIONS = 2.0f, FALLS_DEVIATIONS = 1.5f;
 
     /// How much damage the stretches of `WEIGHED_MS` held so far in this fight's instance, over the time they came in.
     class Track
@@ -142,7 +175,8 @@ namespace BotDefensiveValue
         std::optional<uint32> NextMs;           // until the route's next pull is met, the fight's rest and the walk there
         float RestPct = 0.0f;                   // the loss of the stretch that follows this one in the same fight
         bool Tank = false;
-        std::vector<bool> Goes;                 // `Facts::Gathers`: which of the options the plan of the gather presses now (`GoesNow`)
+        std::vector<bool> Goes;                 // `Facts::Gathers`: which of the options the plan of the gather presses now (`PlanUses`),
+        std::vector<bool> Kept;                 // ... and which it keeps for a later second (`KeptForGather`)
     };
 
     /// A press is worth all that the defensive takes off while it stands. Pressed now it is not ready for what comes before it is back, so the
@@ -168,8 +202,9 @@ namespace BotDefensiveValue
         bool Endangered = false;        // `InDanger`: what is ready goes without its bar
         bool Covered = false;           // another own defensive or an external carries it for now
         bool Gathers = false;           // a tank whose long defensives are planned over its gather: its short answers go first, half its health is no danger
+        bool Falls = false;             // ... and that is out of health before the next answer: what the plan keeps goes too
         float ShortHealPct = 0.0f;      // what the heal it has ready gives back
-        float ReachesPct = 0.0f;        // what of the loss expected within `BLOW_MS` its absorbs let through to its health
+        float ReachesPct = 0.0f;        // what the projection of the gather takes until the next answer (`ReachesPct`, `DANGER_DEVIATIONS`)
     };
 
     /// The health the stretch must leave the member under, and the health above which only a heavy blow within `BLOW_MS` asks for one: what the
@@ -189,7 +224,8 @@ namespace BotDefensiveValue
     /// The loss over this long is measured on the member itself: a prediction that falls short of it does not count.
     constexpr uint32 LOST_MS = 3000;
     /// The member is left `DIES_PCT` or less within the blow's time, by what is known or at the rate it loses health now, or stands at half its
-    /// health already. One that is only left low is weighed like any other: the healing answers most of those.
+    /// health already. One that is only left low is weighed like any other: the healing answers most of those. A tank with a plan of its gather is in danger
+    /// when that projection takes all it has before the next answer: the loss of the last seconds has been answered already.
     constexpr float DIES_PCT = 10.0f, HALF_PCT = 50.0f;
     bool InDanger(Facts const& facts, Outlook const& outlook);
     /// ... or a blow of `HEAVY_PCT` and more anywhere up to the horizon takes it there: nothing is kept back from it, though it is early to press.
@@ -222,7 +258,9 @@ namespace BotDefensiveValue
     char const* NameOf(Verdict verdict);
     /// Of the ready \a options the one to press now: it meets its bar and takes the most off. A member in danger gets the one that takes the
     /// most off whatever its bar, one that is projected to die also over another that stands. None while waiting is better; \a verdict says why.
-    /// A tank with a plan of its gather that is in no danger gets what the plan presses now, and an absorb once the stretch spends most of it.
+    /// A tank with a plan of its gather gets what the plan presses now, and an absorb once the stretch spends most of it. In danger it gets what the plan
+    /// does not keep for later as well; what is kept goes only when it falls or dies, and then after a free one that takes off `FREE_SHARE` as much.
+    constexpr float FREE_SHARE = 0.5f;
     std::optional<Choice> Choose(Facts const& facts, Outlook const& outlook, std::vector<Effect> const& options, Track const& track, Verdict* verdict = nullptr,
         Ahead const& ahead = { });
 

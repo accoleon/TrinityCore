@@ -87,21 +87,45 @@ namespace BotDefensiveValue
         return shares + std::min(effect.AbsorbPct, absorbable);
     }
 
-    std::vector<bool> GoesNow(std::vector<Second> const& ahead, std::vector<Planned> const& options)
+    namespace
     {
-        std::vector<bool> covered(ahead.size(), false), now(options.size(), false);
+        /// What \a option lets through of the damage of \a second. Its avoidance answers nothing of what comes from behind.
+        float Lets(Planned const& option, Second const& second)
+        {
+            float const melee = second.Faces ? option.Takes.MeleeShare : 0.0f;
+            return (1.0f - option.Takes.Share) * (1.0f - melee) * (1.0f - option.Takes.HealthShare);
+        }
+    }
+
+    float ReachesPct(std::vector<Second> const& ahead, std::vector<Planned> const& options, uint32 ms, float deviations)
+    {
+        // The scatter of a second is that of a loss over this long.
+        constexpr float SCATTER_SEC = 5.0f;
+        float loss = 0.0f, squares = 0.0f;
+        for (std::size_t at = 0; at < ahead.size() && at * 1000 < ms; ++at)
+        {
+            float const part = std::min(1.0f, float(ms - at * 1000) / 1000.0f);
+            float left = 1.0f;
+            for (Planned const& option : options)
+                if (at < option.StandsSec)
+                    left *= Lets(option, ahead[at]);
+            loss += ahead[at].Pct * left * part;
+            squares += SCATTER_SEC * part * ahead[at].ScatterPct * left * ahead[at].ScatterPct * left;
+        }
+        return loss + deviations * std::sqrt(squares);
+    }
+
+    std::vector<Use> PlanUses(std::vector<Second> const& ahead, std::vector<Planned> const& options)
+    {
+        std::vector<Use> out(options.size());
+        std::vector<float> left(ahead.size(), 1.0f);     // of each second's damage, what the defensives planned so far let through
         std::vector<std::vector<uint32>> uses(options.size());
         auto const secondsOf = [](Planned const& option) { return std::max<uint32>(1, option.Takes.DurationMs / 1000); };
-        // Its avoidance answers nothing of what comes from behind.
-        auto const takes = [&](Planned const& option, uint32 second)
-        {
-            float const melee = ahead[second].Faces ? option.Takes.MeleeShare : 0.0f;
-            return ahead[second].Pct * (1.0f - (1.0f - option.Takes.Share) * (1.0f - melee) * (1.0f - option.Takes.HealthShare));
-        };
+        auto const lets = [&](Planned const& option, uint32 second) { return Lets(option, ahead[second]); };
         auto const stands = [&](Planned const& option, uint32 from, uint32 length)
         {
             for (uint32 at = from; at < std::min<uint32>(from + length, uint32(ahead.size())); ++at)
-                covered[at] = covered[at] || takes(option, at) > 0.0f;
+                left[at] *= lets(option, at);
         };
         for (std::size_t i = 0; i < options.size(); ++i)
         {
@@ -119,7 +143,7 @@ namespace BotDefensiveValue
         {
             std::size_t best = options.size();
             uint32 bestAt = 0;
-            float bestPct = 0.0f;
+            float bestGain = LEAST_DANGER;
             for (std::size_t i = 0; i < options.size(); ++i)
             {
                 Planned const& option = options[i];
@@ -130,24 +154,27 @@ namespace BotDefensiveValue
                 {
                     if (std::any_of(uses[i].begin(), uses[i].end(), [&](uint32 use) { return (use > at ? use - at : at - use) < std::max(length, option.RecoverySec); }))
                         continue;
-                    float pct = 0.0f;
+                    float gain = 0.0f;
                     for (uint32 second = at; second < std::min<uint32>(at + length, uint32(ahead.size())); ++second)
-                        pct += covered[second] ? 0.0f : takes(option, second);
-                    if (pct > bestPct)
+                        gain += ahead[second].Danger(left[second]) - ahead[second].Danger(left[second] * lets(option, second));
+                    if (gain > bestGain)
                     {
                         best = i;
                         bestAt = at;
-                        bestPct = pct;
+                        bestGain = gain;
                     }
                 }
             }
             if (best == options.size())
                 break;
             uses[best].push_back(bestAt);
-            now[best] = now[best] || !bestAt;
+            if (!bestAt)
+                out[best].Now = true;
+            else
+                out[best].NextSec = std::min(out[best].NextSec.value_or(bestAt), bestAt);
             stands(options[best], bestAt, secondsOf(options[best]));
         }
-        return now;
+        return out;
     }
 
     void Track::Add(float lossPct, uint32 nowMs)
@@ -216,7 +243,7 @@ namespace BotDefensiveValue
     bool InDanger(Facts const& facts, Outlook const& outlook)
     {
         if (facts.Gathers)
-            return facts.HealthPct + facts.ShortHealPct - std::max(facts.ReachesPct, facts.LostPct) <= DIES_PCT;
+            return facts.HealthPct + facts.ShortHealPct <= facts.ReachesPct;
         return facts.HealthPct <= HALF_PCT || facts.HealthPct - std::max(LossPct(outlook, 0, BLOW_MS), facts.LostPct) <= DIES_PCT;
     }
 
@@ -352,7 +379,7 @@ namespace BotDefensiveValue
             say(calls);
             return std::nullopt;
         }
-        std::optional<Choice> best;
+        std::optional<Choice> best, later;     // `later`: the plan of the gather keeps it
         bool const slow = !facts.Deadly && !facts.Endangered && !facts.Tank && facts.HealthPct - std::max(LossPct(outlook, 0, BLOW_MS), facts.LostPct) > LEAVES_PCT;
         bool kept = false;
         for (std::size_t i = 0; i < options.size(); ++i)
@@ -363,21 +390,30 @@ namespace BotDefensiveValue
                 continue;
             }
             Choice const choice{ i, WorthPct(outlook, options[i]), LossPct(outlook, 0, WeighedMs(options[i]), &options[i]), BarPct(options[i], track, ahead) };
-            if (facts.Gathers && !facts.Deadly && !facts.Endangered)
+            if (facts.Gathers)
             {
                 bool const absorb = options[i].AbsorbPct > 0.0f;
-                if (absorb ? choice.LossPct >= options[i].AbsorbPct * WORTH_SHARE : i < ahead.Goes.size() && ahead.Goes[i])
-                    if (!best || choice.WorthPct > best->WorthPct)
-                        best = choice;
+                bool const planned = absorb ? choice.LossPct >= options[i].AbsorbPct * WORTH_SHARE : i < ahead.Goes.size() && ahead.Goes[i];
+                bool const keeps = !planned && i < ahead.Kept.size() && ahead.Kept[i];
+                bool const falls = facts.Deadly || facts.Falls;
+                if (!planned && (keeps ? !falls : !falls && !facts.Endangered))
+                    continue;
+                if (!planned && choice.WorthPct < LEAST_WORTH_PCT)
+                    continue;
+                std::optional<Choice>& of = keeps ? later : best;
+                if (!of || choice.WorthPct > of->WorthPct)
+                    of = choice;
                 continue;
             }
             float const least = facts.Endangered ? std::min(DANGER_LOSS_PCT, choice.BarPct) : choice.BarPct;
             if (choice.WorthPct >= LEAST_WORTH_PCT && (facts.Deadly || choice.LossPct >= least) && (!best || choice.WorthPct > best->WorthPct))
                 best = choice;
         }
+        if (later && (!best || best->WorthPct < later->WorthPct * FREE_SHARE))
+            best = later;
         if (!best)
         {
-            say(kept ? Verdict::Slow : facts.Gathers && !facts.Deadly && !facts.Endangered ? Verdict::Planned : Verdict::UnderBar);
+            say(kept ? Verdict::Slow : facts.Gathers ? Verdict::Planned : Verdict::UnderBar);
             return std::nullopt;
         }
         if (!facts.Deadly && !facts.Gathers && LossPct(outlook, 0, WAIT_MS, &options[best->Index]) <= 0.0f

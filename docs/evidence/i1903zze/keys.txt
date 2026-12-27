@@ -1,0 +1,69 @@
+# Den of Nalorakk: i1903zze
+
+Limit 1920 s; every key is cut at 2000 s, and before that at the second from which it cannot be timed: its clock, 15 s a death and what the fastest log of its level still needed from there are over the limit by more than 120 s. A second counts as fight when a blow falls between the party and a creature it struck, gaps up to 5 s closed. Full rows: `report.json`.
+
+**Server stalls** in i1903zze: none in 14 keys.
+
+- log 22980036: second 0 is the start of the key's timer, fight second 8.7 (the fight's 1481.7 s less the clear time's 1518.0 s without 45 s for deaths)
+
+## The log each key is compared with
+
+| set | keys | level | route | party | log | its party | specializations shared | why this one |
+|---|---|---|---|---|---|---|---|---|
+| i1903zze | aa, ab, ac, ad, ae, af, ag, ah, ai, aj, ak, al, am, an | +21 | log-22980036 | DeathKnight-Blood, Paladin-Holy, Rogue-Subtlety, Shaman-Elemental, Warrior-Arms | 22980036: +21, 1518 s, 3 deaths | DeathKnight-Blood, Paladin-Holy, Rogue-Subtlety, Shaman-Elemental, Warrior-Arms | 5 of 5 | the log of route log-22980036 |
+
+## Totals
+
+| key | set | finished | in time | median s | deaths | wipes | boss kills | median forces | median s: The Hoardmonger / Sentinel of Winter / Nalorakk | mean s: fight / draw / walk / wait / recover |
+|---|---|---|---|---|---|---|---|---|---|---|
+| +21 | i1903zze | 13/14 | 12 | 1727 | 2 | 0 | 42 | 729 | 225 / 227 / 212 | 1536 / 52 / 98 / 56 / 2 |
+
+## Keys of i1903zze
+
+| key | level | result | deaths | wipes at s | bosses killed at s (fight s) | forces | longest without a fight (s) | where it stood |
+|---|---|---|---|---|---|---|---|---|
+| aa | +21 | 1866 s, in time | 1 | - | 644 (235) / 1343 (228) / 1851 (209) | 729/729 | 49 from 924, snow field (4493, -5418) |  |
+| ab | +21 | 1725 s, in time | 0 | - | 498 (221) / 1135 (214) / 1725 (212) | 754/729 | 73 from 1213, walk to the stairs (4839, -4858) |  |
+| ac | +21 | 1934 s, over time | 1 | - | 709 (226) / 1410 (220) / 1919 (212) | 771/729 | 51 from 998, snow field (4493, -5419) |  |
+| ad | +21 | 1727 s, in time | 0 | - | 497 (232) / 1222 (218) / 1727 (223) | 729/729 | 56 from 802, snow field (4493, -5418) |  |
+| ae | +21 | 1680 s, in time | 0 | - | 479 (219) / 1181 (240) / 1680 (212) | 729/729 | 55 from 745, snow field (4493, -5417) |  |
+| af | +21 | 1812 s, in time | 0 | - | 586 (227) / 1299 (226) / 1812 (213) | 754/729 | 38 from 891, snow field (4493, -5419) |  |
+| ag | +21 | 1756 s, in time | 0 | - | 536 (210) / 1265 (227) / 1756 (205) | 729/729 | 47 from 280, third gather (4250, -5234) |  |
+| ah | +21 | 1721 s, in time | 0 | - | 523 (221) / 1227 (216) / 1721 (217) | 729/729 | 53 from 812, snow field (4493, -5418) |  |
+| ai | +21 | not timed, run ended at 1708 s (finished) | 0 | - | 480 (211) / 1201 (216) / 1683 (210) | 729/729 | 51 from 761, snow field (4493, -5417) | Nalorakk, pull 41 |
+| aj | +21 | 1728 s, in time | 0 | - | 490 (215) / 1204 (240) / 1728 (215) | 729/729 | 51 from 773, snow field (4493, -5416) |  |
+| ak | +21 | 1687 s, in time | 0 | - | 506 (231) / 1217 (235) / 1687 (198) | 729/729 | 53 from 784, snow field (4493, -5418) |  |
+| al | +21 | 1772 s, in time | 0 | - | 559 (230) / 1278 (227) / 1772 (215) | 729/729 | 53 from 854, snow field (4493, -5417) |  |
+| am | +21 | 1670 s, in time | 0 | - | 480 (224) / 1200 (237) / 1670 (204) | 729/729 | 56 from 763, snow field (4493, -5418) |  |
+| an | +21 | 1664 s, in time | 0 | - | 479 (227) / 1175 (225) / 1664 (206) | 729/729 | 39 from 1175, walk to the stairs (4661, -4894) |  |
+
+## Damage by place and part, +21
+
+Party damage on creatures (pets with their owners) beside the log each key is compared with. `gather`: from the place's first blow until 90 % of its most creatures stand in the fight; `stack`: from there to the next place. Every second counts, out of combat too. A place a key finished is beside the log's own place; a place it has not finished (`to`: the second of its clock it is read to) is beside the same seconds from the log's own arrival there. `s lost`: of a finished place, our seconds less the log's; of one not finished, the damage we are short of over those seconds, at the log's DPS there. Creatures in the fight are the average over the part's seconds. The rows of a place and part are ordered by the seconds i1903zze lost. `s behind`: the second a key is read to less the second its log had dealt as much.
+
+| set | key | log | damage M, ours / log | DPS M, ours / log | to s | s behind |
+|---|---|---|---|---|---|---|
+
+| Nalorakk | 1 Stormbound Mystic, 2 Bonded Beasttamer, 2 Loyal Saberfang | aa 1642 s: 1 Stormbound Mystic, 2 Bonded Beasttamer, 2 Loyal Saberfang; ab 1512 s: 1 Stormbound Mystic, 2 Bonded Beasttamer, 2 Loyal Saberfang; ac 1707 s: 1 Stormbound Mystic, 2 Bonded Beasttamer, 2 Loyal Saberfang; ad 1505 s: 1 Stormbound Mystic, 2 Bonded Beasttamer, 2 Loyal Saberfang; ae 1468 s: 1 Stormbound Mystic, 2 Bonded Beasttamer, 2 Loyal Saberfang; af 1599 s: 1 Stormbound Mystic, 2 Bonded Beasttamer, 2 Loyal Saberfang; ag 1551 s: 1 Stormbound Mystic, 2 Bonded Beasttamer, 2 Loyal Saberfang; ah 1504 s: 1 Stormbound Mystic, 2 Bonded Beasttamer, 2 Loyal Saberfang; ai 1472 s: 1 Stormbound Mystic, 2 Bonded Beasttamer, 2 Loyal Saberfang; aj 1513 s: 1 Stormbound Mystic, 2 Bonded Beasttamer, 2 Loyal Saberfang; ak 1489 s: 1 Stormbound Mystic, 2 Bonded Beasttamer, 2 Loyal Saberfang; al 1557 s: 1 Stormbound Mystic, 2 Bonded Beasttamer, 2 Loyal Saberfang; am 1466 s: 1 Stormbound Mystic, 2 Bonded Beasttamer, 2 Loyal Saberfang; an 1457 s: 1 Stormbound Mystic, 2 Bonded Beasttamer, 2 Loyal Saberfang |
+
+## Deaths of each key
+
+The first wipe: from the first death of the run of deaths (each 30 s or less after the one before) to the one that left no member alive.
+
+| key | level | set | read to s | deaths | deaths at s | first wipe at s | killing blows |
+|---|---|---|---|---|---|---|---|
+| aa | +21 | i1903zze | 1851 | 1 | 84 | - | Thornclaw Gatherer Rotten Supplies x1 |
+| ab | +21 | i1903zze | 1725 | 0 | - | - | - |
+| ac | +21 | i1903zze | 1919 | 1 | 277 | - | Spirit of Hunger Feast of Misery x1 |
+| ad | +21 | i1903zze | 1727 | 0 | - | - | - |
+| ae | +21 | i1903zze | 1680 | 0 | - | - | - |
+| af | +21 | i1903zze | 1812 | 0 | - | - | - |
+| ag | +21 | i1903zze | 1756 | 0 | - | - | - |
+| ah | +21 | i1903zze | 1721 | 0 | - | - | - |
+| ai | +21 | i1903zze | 1708 | 0 | - | - | - |
+| aj | +21 | i1903zze | 1728 | 0 | - | - | - |
+| ak | +21 | i1903zze | 1687 | 0 | - | - | - |
+| al | +21 | i1903zze | 1772 | 0 | - | - | - |
+| am | +21 | i1903zze | 1670 | 0 | - | - | - |
+| an | +21 | i1903zze | 1664 | 0 | - | - | - |
+

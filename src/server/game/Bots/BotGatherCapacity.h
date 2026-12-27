@@ -315,6 +315,11 @@ public:
     /// \a killSec: the projected kill; \a survSec: the second the chance of a death passes what the party lives with (-1: it does not).
     static bool FitsCalled(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run, uint32 entry, double arriveSec, uint32 now,
         double& killSec, double& survSec);
+    /// The gather \a tank draws or stands in, second by second from \a now to its projected kill: what is left of it at the health it has, the enrages it
+    /// carries and those its deaths give, less what the party takes off. \a joins: the second each creature it has yet to draw joins at; \a standSec: until
+    /// the stand (0: it stands). \a bodies: whose `TankSecond::Members` are. Empty without an open decision.
+    static std::vector<BotGatherProjection::TankSecond> TankAhead(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run,
+        std::map<ObjectGuid, float> const& joins, double standSec, uint32 now, std::vector<ObjectGuid>* bodies = nullptr);
     /// The damage a second \a entry lands on the tank at \a key (its row, scaled from the nearest level), and on the \a others
     /// together; false without a row.
     static bool TankIncoming(uint32 entry, uint32 key, double& perSec, double* others = nullptr);

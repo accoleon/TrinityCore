@@ -708,14 +708,44 @@ namespace BotGatherProjection
         return false;
     }
 
+    /// One second of a projected fight as one member meets it, in health: what reaches it, what of that the healing answers, and the deviation of its loss over 5 s.
+    struct MemberSecond { double Loss = 0.0; double Healed = 0.0; double Deviation = 0.0; };
+
+    /// ... and as its tank does. \a Spare: the healing a second that no member's loss needs (negative: what is missing). \a Members: every living member's, in
+    /// the order of the bodies.
+    struct TankSecond : MemberSecond { double Spare = 0.0; std::vector<MemberSecond> Members; };
+
+    /// The least health, % of its maximum, that the member \a body has while a redirect hands it \a share of what reaches the tank for \a seconds of
+    /// \a ahead, from \a health of \a maxHealth on: its own loss as the healing answers it, of the handed damage what the healing has to spare, and the
+    /// deviation of both once. It loses nothing in its first \a immuneSec.
+    inline double RedirectLeavesPct(std::vector<TankSecond> const& ahead, std::size_t body, double share, std::size_t seconds, std::size_t immuneSec, double health, double maxHealth)
+    {
+        if (maxHealth <= 0.0)
+            return 0.0;
+        double lost = 0.0, squares = 0.0, least = health;
+        for (std::size_t second = immuneSec; second < std::min(seconds, ahead.size()); ++second)
+        {
+            TankSecond const& at = ahead[second];
+            if (body >= at.Members.size())
+                break;
+            MemberSecond const& own = at.Members[body];
+            double const handed = at.Loss * share, scatter = at.Deviation * share;
+            lost += std::max(0.0, own.Loss - own.Healed) + handed - std::clamp(handed + at.Spare, 0.0, handed);
+            // A deviation over SPIKE_SEC as the blows of one second make it: they add up by their squares.
+            squares += double(SPIKE_SEC) * (own.Deviation * own.Deviation + scatter * scatter);
+            least = std::min(least, health - lost - std::sqrt(squares));
+        }
+        return least * 100.0 / maxHealth;
+    }
+
     /// Steps \a fight for its members: each creature alive
     /// and arrived hits the members at its rates (`Target::Drawn`: the tank at its kit's `DrawShare` of them until the stand). A member's
     /// own healing answers its loss first: `OwnHealing` of the damage on the creatures in reach, and DRAW_OWN_SHARE of what the
     /// drawn ones add to it at the stand. The rest is the need the healing answers, and what it misses empties the members' pools in
     /// proportion to their need; capacity to spare fills them in proportion to the health they miss. The members' `DeathsPerSec` add up over
     /// the fight. Returns the member with the largest part of them at the second their chance passes `Fight::MaxChance`, -1 when it stays
-    /// under it; \a walked: the kill as `Simulate` gives it.
-    inline int Step(Fight const& fight, std::vector<Target> targets, std::vector<Body>& bodies, SimResult* walked = nullptr)
+    /// under it; \a walked: the kill as `Simulate` gives it; \a tankSeconds: the fight second by second at the tank.
+    inline int Step(Fight const& fight, std::vector<Target> targets, std::vector<Body>& bodies, SimResult* walked = nullptr, std::vector<TankSecond>* tankSeconds = nullptr)
     {
         int first = -1;
         double deaths = 0.0;
@@ -767,6 +797,25 @@ namespace BotGatherProjection
                 double const answered = own[i] + (heal < needSum ? given : need[i]);
                 double const cast = body.Tank ? casts.TankLoss() : casts.OtherLoss();
                 double const deviation = body.Kit.Spread * std::sqrt((body.Tank ? tankSquares : otherSquares) * reached[i] * reached[i] + cast * cast);
+                if (tankSeconds)
+                {
+                    std::size_t const second = std::size_t(t);
+                    if (tankSeconds->size() <= second)
+                        tankSeconds->resize(second + 1);
+                    TankSecond& at = (*tankSeconds)[second];
+                    at.Members.resize(bodies.size());
+                    if (!i)
+                        at.Spare += (heal - needSum) * SIM_STEP_SEC;
+                    auto const add = [&](MemberSecond& to)
+                    {
+                        to.Loss += loss[i] * SIM_STEP_SEC;
+                        to.Healed += std::min(answered, loss[i]) * SIM_STEP_SEC;
+                        to.Deviation += deviation * SIM_STEP_SEC;
+                    };
+                    add(at.Members[i]);
+                    if (body.Tank)
+                        add(at);
+                }
                 double const now = DeathsPerSec(body, loss[i], answered, deviation, others) * SIM_STEP_SEC;
                 body.Deaths += now;
                 deaths += now;

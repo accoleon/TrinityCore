@@ -77,23 +77,32 @@ include _kits/buff.dsl 462757 10
 # (`target_enemies_within(10)`), one target.
 # Maelstrom is power(11). Auras: Stormkeeper 191634, Master of the Elements 260734, Purging Flames 1259491, Lava Surge 77762, the class set's
 # Flowing Elements 1300219 and its free spender 1300222. Flame Shock 470411 is Voltaic Blaze while the talent overrides it.
-# Spiritwalker's Grace (79206) on the move: Lightning Bolt, Lava Burst and the spenders are cast while moving for 15 s.
-when knows(79206) and ready(79206) and in_combat and victim and is_moving and not boss_near(79206) and not has_aura(79206) -> cast 79206 self
-# Stormkeeper on cooldown, Ascendance right after it (or by itself while Stormkeeper is more than 15 s away), Ancestral Swiftness on cooldown behind them.
-# Each waits for a boss whose fight is about to begin (`boss_near`).
-# All three are kept while the tank still draws the pack (`pack_stacked`): Ascendance's Flame Shocks and Lava Bursts go to the enemies in reach at the
-# cast, and the Ancestors the other two call repeat the Chain Lightnings and Earthquakes of the next seconds.
-when knows(191634) and ready(191634) and in_combat and victim and not boss_near(191634) and pack_stacked(8, 60) and not own_aura_up(191634) -> cast 191634
+# Spiritwalker's Grace (79206) on a walk of more than 6 yd: Lightning Bolt, Lava Burst and the spenders are cast while moving for 15 s. While the
+# tank draws a gather the threat holds the casts, so it is kept for the fight.
+when knows(79206) and ready(79206) and in_combat and victim and is_moving and walk_remaining > 6 and pull_gather != 1 and not boss_near(79206) and not has_aura(79206) -> cast 79206 self
+# The burst in the guide's order: Stormkeeper, Ancestral Swiftness, Voltaic Blaze, Ascendance. Ascendance goes out by itself while Stormkeeper is more
+# than 15 s away. Each waits for a boss whose fight is about to begin (`boss_near`).
+# All are kept while the tank still draws the pack (`pack_stacked`): Ascendance's Flame Shocks and Lava Bursts go to the enemies in reach at the
+# cast, the Ancestors the first two call repeat the Chain Lightnings and Earthquakes of the next seconds, and the elemental Stormkeeper
+# calls channels Stormfury on the pack. The two short ones also stay out of the last creatures of a pack when the next gather stands before they
+# would be back (`burst_waits`).
+when knows(191634) and ready(191634) and in_combat and victim and not boss_near(191634) and pack_stacked(8, 60) and (encounter_in_progress or not burst_waits(191634)) and not own_aura_up(191634) -> cast 191634
+when knows(443454) and ready(443454) and in_combat and victim and not boss_near(443454) and pack_stacked(8, 60) and (encounter_in_progress or not burst_waits(443454)) and not own_aura_up(443454) -> cast 443454
+when knows(1259471) and knows(470411) and ready(470411) and victim and in_combat and target_enemies_within(10) >= 2 and not has_aura(260734) and knows(114050) and ready(114050) and not boss_near(114050) and pack_stacked(8, 60) and not has_aura(1219480) and (has_aura(191634) or not knows(191634) or cd_remaining(191634) > 15000) -> cast 470411 victim
 when knows(114050) and ready(114050) and in_combat and victim and not boss_near(114050) and pack_stacked(8, 60) and not has_aura(1219480) and (has_aura(191634) or not knows(191634) or cd_remaining(191634) > 15000) -> cast 114050
-when knows(443454) and ready(443454) and in_combat and victim and not boss_near(443454) and pack_stacked(8, 60) and not own_aura_up(443454) -> cast 443454
-# Two and more targets. Earthquake (462620 at the target, 61882 at a place) from three, Elemental Blast at two; in an encounter, where the boss
-# is worth more than the creatures round him, Elemental Blast up to four.
+# With the class set (1296626) the end of Stormkeeper gives Flowing Elements and its free spender: its Chain Lightnings go out before the
+# spenders while the Maelstrom they bring still fits.
+when knows(188443) and ready(188443) and in_combat and has_aura(1296626) and has_aura(191634) and target_enemies_within(10) >= 3 and max_power(11) - power(11) >= 45 -> cast 188443
+# Two and more targets. Earthquake (462620 at the target, 61882 at a place) from five, and from three with an Ancestor at the shaman's side
+# (447244), who repeats it as a Chain Lightning and Elemental Blast as a Lava Burst. Elemental Blast at two, and up to four without an
+# Ancestor: with its critical strike, haste or mastery it is worth more there than Earthquake for the same Maelstrom. In an encounter, where
+# the boss is worth more than the creatures round him, it goes up to four with one too.
 # Earthquake is aimed at the enemy with the most others in its 8 yd, whichever the shaman's target is (an escorted caster, a creature on its
 # way in); while the tank draws a gather, and in an encounter, it stays on the target.
 when knows(462620) and ready(462620) and in_combat and affordable(462620) and pull_gather != 1 and not encounter_in_progress and enemy_cluster_count(8, 37) >= 5 -> cast 462620 enemy_cluster(8, 37)
-when knows(462620) and ready(462620) and in_combat and affordable(462620) and target_enemies_within(10) >= 3 and (not encounter_in_progress or not knows(117014) or target_enemies_within(10) >= 5) -> cast 462620
-when knows(61882) and ready(61882) and in_combat and affordable(61882) and target_enemies_within(10) >= 3 and (not encounter_in_progress or not knows(117014) or target_enemies_within(10) >= 5) -> cast 61882
-when knows(117014) and ready(117014) and in_combat and affordable(117014) and target_enemies_within(10) >= 2 and (target_enemies_within(10) == 2 or (encounter_in_progress and target_enemies_within(10) < 5) or (not knows(462620) and not knows(61882))) -> cast 117014
+when knows(462620) and ready(462620) and in_combat and affordable(462620) and (target_enemies_within(10) >= 5 or (target_enemies_within(10) >= 3 and (not knows(117014) or (has_aura(447244) and not encounter_in_progress)))) -> cast 462620
+when knows(61882) and ready(61882) and in_combat and affordable(61882) and (target_enemies_within(10) >= 5 or (target_enemies_within(10) >= 3 and (not knows(117014) or (has_aura(447244) and not encounter_in_progress)))) -> cast 61882
+when knows(117014) and ready(117014) and in_combat and affordable(117014) and target_enemies_within(10) >= 2 and (target_enemies_within(10) == 2 or (target_enemies_within(10) < 5 and (encounter_in_progress or not has_aura(447244))) or (not knows(462620) and not knows(61882))) -> cast 117014
 # Purging Flames' Lava Burst strikes every enemy with the shaman's Flame Shock: with Lava Surge, or before the next Voltaic Blaze renews the buff.
 when knows(51505) and ready(51505) and in_combat and target_enemies_within(10) >= 2 and has_aura(1259491) and (has_aura(77762) or cd_remaining(470057) < 2000) -> cast 51505
 # Voltaic Blaze on cooldown with Purging Flames 1259471, on a running-out Flame Shock without.
@@ -117,7 +126,8 @@ include _kits/buff_nolevel.dsl 462757
 when knows(188196) and ready(188196) and in_combat -> cast 188196
 # On the move the cast-time spells above are skipped and the walk goes on to the instants below them: Lava Burst under
 # Lava Surge (77762 makes it instant) is cast even with Master of the Elements up, then Flame Shock (470411, Voltaic Blaze
-# while its override holds) fills the move instead of an idle global cooldown. Lightning Bolt under Stormkeeper is instant
-# and stays ahead of both.
+# while its override holds) and Frost Shock 196840 fill the move instead of an idle global cooldown. Lightning Bolt under Stormkeeper is
+# instant and stays ahead of them.
 when is_moving and knows(51505) and ready(51505) and in_combat and victim and has_aura(77762) -> cast 51505
 when is_moving and knows(470411) and ready(470411) and in_combat and victim -> cast 470411 victim
+when is_moving and knows(196840) and ready(196840) and in_combat and victim -> cast 196840 victim

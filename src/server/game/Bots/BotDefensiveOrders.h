@@ -19,6 +19,7 @@
 #define TRINITYCORE_BOT_DEFENSIVE_ORDERS_H
 
 #include "BotDefensiveValue.h"
+#include "BotGatherProjection.h"
 #include "ObjectGuid.h"
 #include "Position.h"
 #include <map>
@@ -28,6 +29,7 @@
 
 class BotInstanceController;
 class Player;
+class SpellInfo;
 namespace BotDefensivePlan { struct Member; }
 
 /// The world's side of `BotDefensiveValue`: what the timeline expects at each member of a party, which of its own defensives the value rule
@@ -56,6 +58,11 @@ namespace BotDefensiveOrders
         float KeptPct = -1.0f;          // the health its standing aura gives back (negative: none stands)
         std::optional<Position> KeptAt;  // ... and the place
         uint32 KeptWaitMs = 0;          // the last report that the health is not taken back yet
+        std::vector<BotDefensiveValue::Second> Gather;  // bot-state: owner MemberState - a tank's gather ahead,
+        uint32 GatherMs = 0;                            // ... and when it was projected
+        std::vector<BotGatherProjection::TankSecond> GatherSeconds;     // bot-state: owner MemberState - the same in health, with every member's part,
+        std::vector<ObjectGuid> GatherBodies;                           // bot-state: owner MemberState - ... and whose the parts are
+        std::pair<ObjectGuid, uint32> External;         // the member and its spell the plan of the gather puts on the tank now (0: none)
         BotDefensiveValue::Outlook Near;    // what the last plan expects at the member (nothing: no fight)
         /// How long one of its long defensives took from its press until it was ready again: talents give time back as the fight goes.
         struct Recovery { uint32 PressedMs = 0; uint32 SeenMs = 0; };
@@ -79,6 +86,13 @@ namespace BotDefensiveOrders
     /// Plans \a player of a party of five at \a nowMs: its choice becomes a hit of \a member with that defensive planned, and each of
     /// \a member's defensives gets its worth.
     void PlanMember(BotInstanceController& controller, Player* player, BotDefensivePlan::Member& member, float fightLeftSec, uint32 nowMs);
+
+    /// The least health \a caster is left with, % of its maximum, while its redirect \a info hands it its share of what the gather of \a tank still deals the
+    /// tank, for as long as the redirect stands (`BotGatherProjection::RedirectLeavesPct`); none without a gather of \a tank's.
+    std::optional<float> RedirectLeavesPct(Player* caster, Player const* tank, SpellInfo const* info);
+
+    /// The member and its external that the plan of \a tank's gather puts on it now (0: none). Requires the controller's lock.
+    std::pair<ObjectGuid, uint32> ExternalFor(BotInstanceController& controller, Player const* tank);
 
     /// Whether the value rule decides when \a bot presses its own \a spell, and whether it keeps it for now. Called with the instance's controller
     /// held or not.

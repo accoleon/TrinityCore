@@ -269,6 +269,9 @@ namespace BotRotationDetail
     /// The cooldown \a bot has on \a info with its talents' and items' cooldown modifiers, 0 for a spell without one.
     uint32 ModifiedCooldownMs(SpellInfo const* info, Player const* bot);
 
+    /// How long the aura of \a info stands when \a caster casts it, its talents' duration modifiers counted; 0 for one without an end.
+    uint32 StandsMs(SpellInfo const* info, Player const* caster);
+
     /// `raid_cooldown_window` opens this long before the window of a cast in progress, so a stance or a shield stands at its hit.
     constexpr uint32 BOT_RAID_WINDOW_LEAD_MS = 1500;
 
@@ -292,6 +295,8 @@ namespace BotRotationDetail
     bool FallsNow(Player const* member);
     /// Whether \a member dies within seconds of hits certain to strike it, the healing under way counted, or falls (`FallsNow`).
     bool DiesSoon(Player* member);
+    /// The ms until the first heal of \a member's healer can land on it; the largest value without a healer in reach.
+    uint32 NextHealMs(Player* member);
     /// \a bot cast its pre-pull opener for the countdown under way: `prepull_opener` is false for it until the next one.
     void NotePrePullOpenerCast(Player* bot);
     struct EnemyCountCheck

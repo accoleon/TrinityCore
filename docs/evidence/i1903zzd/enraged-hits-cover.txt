@@ -1,0 +1,38 @@
+Landed Territorial Matriarch 241808 swings of 700k or more before mitigation (enraged), 14 keys a set, by what stands on the tank at the hit.
+Cut from 'telemetry <archive> timeline <tank> --run 3 --full' (Combat.damage.taken, Combat.rotation.cast_verified). Durations taken: Icebound Fortitude 8 s, Vampiric Blood 14 s, Dancing Rune Weapon 14 s; Blessing of Sacrifice read from the hit's auras. A swing parried under Dancing Rune Weapon is no landed hit.
+tv = i1903zv, tb = i1903zzb (before), zzd = i1903zzd (after)
+tv key s 480 760: keys 14, hits of 700k+ 166, tank deaths 0, falls below 15% 13: DRW 2% IBF 2% Sac 6% VB 48% none 47% two or more 5%
+tb key s 480 760: keys 14, hits of 700k+ 141, tank deaths 5, falls below 15% 22: DRW 5% Sac 5% VB 48% none 45% two or more 2%
+zzd key s 480 760: keys 14, hits of 700k+ 134, tank deaths 0, falls below 15% 10: DRW 3% IBF 1% Sac 4% VB 43% none 51% two or more 1%
+tv key s 20 200: keys 14, hits of 700k+ 83, tank deaths 0, falls below 15% 3: IBF 1% Sac 5% VB 57% none 43% two or more 6%
+tb key s 20 200: keys 14, hits of 700k+ 68, tank deaths 0, falls below 15% 0: IBF 1% Sac 4% VB 57% none 41% two or more 4%
+zzd key s 20 200: keys 14, hits of 700k+ 85, tank deaths 1, falls below 15% 4: IBF 1% Sac 22% VB 49% none 31% two or more 4%
+
+Presses planned / endangered / deadly over a gather (Group.controller.defensive_worth), zzb then zzd
+48707 deadly 7
+48707 planned 79
+48792 deadly 1
+48792 endangered 23
+48792 planned 66
+55233 deadly 5
+55233 endangered 48
+55233 planned 173
+--
+48707 deadly 4
+48707 planned 102
+48792 deadly 1
+48792 endangered 52
+48792 planned 39
+55233 deadly 6
+55233 endangered 79
+55233 planned 185
+
+Blessing of Sacrifice fired, by need, zzb then zzd
+      1 "need":""
+     49 "need":"asked"
+     53 "need":"deadly"
+--
+      5 "need":""
+    106 "need":"asked"
+     26 "need":"deadly"
+--

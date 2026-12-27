@@ -1,0 +1,68 @@
+log VqtQ1w4mBkYLD68A#29: second 0 is the start of the key's timer, fight second 8.7 (the fight's 1481.7 s less the clear time's 1518.0 s without 45 s for deaths)
+== Tank survival: damage taken, avoidance, absorbs, the deferred-damage pool, healing received
+source: reference VqtQ1w4mBkYLD68A#29 DeathKnight-Blood (actor 891): DamageTaken/Friendlies and Healing/Friendlies events, seconds 480-760
+source: ours set: the DeathKnight-Blood tank's Combat.damage.taken and Combat.damage.stagger_cleared, the members' Combat.heal.done on the tank; 14 parties, 480-760, cut at the tank's death; rates per alive second pooled over the parties
+source: units: after armor and damage-taken modifiers, before absorbs (Warcraft Logs amount + absorbed, ours `original`); no deferred-damage pool for this spec
+headline: effective loss ref /s -2159.7; effective loss ours /s 571.9
+
+-- DeathKnight-Blood: per second of the window (reference 280 s; ours 3721 tank-alive s over 14 parties)
+term                                                            reference  ours    ratio
+effective health loss /s (health lost + pool growth - healing)    -2159.7   571.9  -0.26
+health removed /s (pool ticks included)                            192.7k  153.1k   0.79
+incoming after mitigation /s                                       410.0k  339.7k   0.83
+healing received /s (effective)                                    194.9k  152.5k   0.78
+absorbs other than the pool /s                                     217.1k  186.3k   0.86
+melee swings per s                                                   3.57    3.10   0.87
+share of swings avoided                                              0.56    0.56   0.99
+
+-- Healing received by spell, per second
+spell                                  reference  ours
+Death Strike                               91.6k   68.4k
+Blood Plague                               31.4k   18.8k
+Leech                                      24.4k   15.1k
+Word of Glory                             7133.4   14.5k
+Flash of Light                            7778.9   11.5k
+Holy Light                                 10.9k  4629.2
+Lay on Hands                               527.7  6004.5
+Vampiric Strike                           3869.2  1189.2
+Beacon of Light                           2646.4  1099.3
+Concentrated Silvermoon Health Potion     2352.9   823.8
+Blood Draw                                1170.7  1858.3
+Hammer and Anvil                          1444.1  1446.3
+Rune of Sanguination                      1721.4  1138.1
+Holy Shock                                 494.6  2256.7
+Divine Guidance                           1664.7   562.7
+
+-- Absorbs other than the pool, per second
+spell                   reference  ours
+Blood Shield                87.8k   93.8k
+Umbilicus Eternus           64.0k   43.6k
+Holy Bulwark                20.1k   28.2k
+Frost Shield                12.9k  7111.8
+Greater Judgment           8030.9  1783.0
+Anti-Magic Shell           8798.6   380.8
+Will of the Necropolis     8189.7   717.9
+Glistening Radiance        2869.4  2803.3
+Beacon of the Savior       2302.4  2403.7
+Soulcoil Barrier             0.00  3720.2
+
+-- Incoming damage by source creature and ability, per second
+source | ability                 reference  ours
+Territorial Matriarch | Melee       126.3k   87.1k
+Thornclaw Gatherer | Melee           43.5k   69.6k
+Frostfang | Melee                    67.8k   40.8k
+Frigid Mauler | Melee                38.8k   25.9k
+Frostfang | Frostbite                35.1k   17.1k
+Keen-Eyed Striker | Melee            19.0k   22.0k
+Avatar of Determination | Melee      14.5k  9390.4
+Terra Rumbler | Melee                16.4k  5763.1
+Curious Yearling | Melee            9807.5   10.9k
+Earthwhisper Tender | Melee         5786.2   14.2k
+Terra Rumbler | Rumbling Ward        14.2k  5535.8
+Glacial Revenant | Melee             10.2k  4867.6
+The Hoardmonger | Melee               0.00   10.8k
+The Hoardmonger | Hearty Bellow       0.00  7679.1
+The Hoardmonger | Toxic Spores        0.00  3989.5
+note: ours: 960 of 5113 landed swings came from behind the tank (`front` false)
+note: ours: the tank dies in 2 of 14 windows, 100.1-260.7 s after the stand
+

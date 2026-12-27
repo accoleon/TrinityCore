@@ -133,6 +133,7 @@ namespace BotExternalPlan
         bool FirstHit = false;          // the hit is the pull's first raid damage window, met at full health
         ObjectGuid PlannedBot;          // the healer and the external the whole-fight plan gives it for a raid damage window due now
         uint32 PlannedSpell = 0;
+        bool PlannedBeside = false;     // ... and it goes beside the protection that stands on the member
         uint32 AskedMs = 0;             // the last time an external row asked for it (0: none within the ask hold)
         ObjectGuid AskedBy;
     };
