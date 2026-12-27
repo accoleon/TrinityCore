@@ -208,9 +208,6 @@ public:
     static char const* StandGroundRefusal(Player* tank);
     /// Whether the stand lane's step of \a tank is in flight (the run's own chases leave it to its end).
     static bool StandStepping(Player* tank);
-    /// The seconds until the stand lane has \a tank's pack within \a cleaveYd of the body of the immobile \a creature (0: it stands
-    /// there); a negative value when the lane does not take the tank to it.
-    static float StackArrivalSec(BotInstanceController& controller, Player* tank, Creature const* creature, float cleaveYd);
     /// Whether the stand lane has \a tank's pack at an immobile creature, or on the way to it.
     static bool StackHolds(Player* tank);
     /// Whether \a creature summons a kill-first creature of the guide (a SmartAI cast or a creature spell with a summon

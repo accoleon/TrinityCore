@@ -5468,8 +5468,6 @@ namespace
     /// The steps out of the ground areas on the way to the stack point: the first that ends out of all of them.
     constexpr float STAND_CROSS_STEPS_YD[] = { 3.0f, 4.5f, 6.0f, 7.5f, 9.0f };
     constexpr float STAND_CROSS_HEALTH_PCT = 60.0f;
-    /// The walk's pace over its steps and the pauses between them, yards a second.
-    constexpr float STAND_STACK_PACE = 4.0f;
     /// A lane tick within this is current.
     constexpr uint32 STAND_LANE_LIVE_MS = 1000;
     /// A lasting ground area under the tank (Rotten Ground) is stepped out of to the spot out of every ground area, at
@@ -6875,29 +6873,6 @@ int32 BotPullApproachOrders::NextSummonMs(Creature const* creature)
             if (int32 const ms = int32(holder.timer); next < 0 || ms < next)
                 next = ms;
     return next;
-}
-
-float BotPullApproachOrders::StackArrivalSec(BotInstanceController& controller, Player* tank, Creature const* creature, float cleaveYd)
-{
-    float const yd = tank->GetExactDist2d(creature);
-    float const gapYd = yd - creature->GetCombatReach() - cleaveYd;
-    if (gapYd <= 0.0f)
-        return 0.0f;
-    BotRunRef const entry = BotRunRef::OfBot(tank->GetGUID());
-    if (!entry.Member() || !entry || entry->Tank != tank->GetGUID() || entry->MapId != tank->GetMapId() || !tank->IsAlive())
-        return -1.0f;
-    uint32 const now = getMSTime();
-    BotTankOrders::StandStepState& state = controller.TankState().StandStep[tank->GetGUID()];
-    float const arrivalSec = gapYd / STAND_STACK_PACE;
-    // The last try to take the stack to it found no step: the tank tries again, but nobody waits for that.
-    if (state.StackShut.count(creature->GetGUID()) || (state.StackNoneMs && getMSTimeDiff(state.StackNoneMs, now) < 2 * STAND_STEP_GAP_MS))
-        return -1.0f;
-    if (!state.Anchor.IsEmpty())
-        return state.Anchor == creature->GetGUID() && state.LaneMs && getMSTimeDiff(state.LaneMs, now) < STAND_LANE_LIVE_MS ? arrivalSec : -1.0f;
-    if (yd > STAND_ANCHOR_YD || !StandImmobile(tank, creature, BotShelterOrders::EnderOf(tank->GetMap())) || !AnchorOpen(state, creature->GetGUID(), now)
-        || tank->HasUnitState(UNIT_STATE_ROOT | UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING))
-        return -1.0f;
-    return StandWindow(*entry, now) || AnchorFight(tank, *entry, StandUnits(tank, *entry, state, now)) ? arrivalSec : -1.0f;
 }
 
 bool BotPullApproachOrders::StackHolds(Player* tank)

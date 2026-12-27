@@ -996,8 +996,8 @@ bool BotDungeonMgr::OpenAllowed(Player* bot, Unit* target, char const* kind)
     if (BotAI const* const ai = dynamic_cast<BotAI const*>(bot->GetAI()); ai && ai->EscortsCaster(creature->GetGUID()))
         return FightsParty(creature, bot->GetGroup());
 
-    // A kill-first creature that weakens or burns the party neither walks nor strikes: the member ordered on it strikes it wherever it stands.
-    if (BotAI const* const ai = dynamic_cast<BotAI const*>(bot->GetAI()); ai && ai->OrderedWeakener() == creature && std::strcmp(kind, "pet") != 0)
+    // A kill-first creature neither walks nor strikes: the member ordered on it strikes it wherever it stands.
+    if (BotAI const* const ai = dynamic_cast<BotAI const*>(bot->GetAI()); ai && ai->OrderedKillFirst() == creature && std::strcmp(kind, "pet") != 0)
         return FightsParty(creature, bot->GetGroup());
 
     // A prison draws nothing and holds its member where the present fight stands, however far the next gather's wait point lies.

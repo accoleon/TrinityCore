@@ -55,16 +55,9 @@
 ///     stands more than `CarriedGuardGapYd` from the bosses, out of that cleave, is a guard caster while no priority add lives;
 ///   * a unit that takes no damage now has a hold order for the dealers with no other target.
 /// A trash fight (`Party::Trash`, no encounter engaged) has only the guide's kill-first creatures that fight the party, as
-/// priority adds: every dealer takes the first it reaches, the tank only while it tanks nothing else, the healers keep healing. A
-/// creature away from the tank's stack (`Enemy::Away`) ranks after the ones in it, unless the health its casts take from the party
-/// is worth the dealer's walk (`WorthWalk`). Beside a stand's priority enemy (`BotPriorityEnemy`) a kill-first creature
-/// whose repeated cast takes health (`Weakens`) gets as many dealers as the area damage that reaches it is short of having it dead before its next
-/// cast ends (`Enemy::DueSec`), or the first cast after it that can be beaten: at most `BotPriorityEnemy::MostTurning`, by `Dealer::Turn`, before any
-/// guard is given. A kill-first creature that strikes the whole party for as long as it lives (`Burns`), a stand or none, is a dealer's by
-/// `ShareBurners`: several at once are shared out, the dealers no burner is worth stay on the other enemies; a tank that holds one other enemy
-/// at most is a hand for one beside it (`TankBurns`). Of those that weaken one goes in any case, wherever it stands and whatever the walk costs, when that damage does not have it dead before its next
-/// cast, or `BotPriorityEnemy::STACKS_URGENT` casts are on a member. Nobody is sent only while its summoner is about to die and take it along before
-/// that cast ends (`Enemy::GoneSec`), judged anew at every plan. A dealer sent to one strikes it until it is dead or out of its reach. A dealer that
+/// priority adds: the tank strikes one only from its place and while it tanks nothing else, the healers keep healing.
+/// A kill-first creature (`Enemy::KillFirst`), on trash or in an encounter, has every dealer that reaches it from its appearance until it is dead, wherever it
+/// stands: the first of the guide's list, of alike ones the nearest, before the priority enemy, the guards, the escorts, the walking adds and the bosses. A dealer that
 /// reaches a summoner of such creatures is neither a guard nor a kicker of a caster that stands off.
 /// Beside a priority enemy at most `MaxGuardShare` of the dealers are guards. And
 /// the casters whose casts heal or crowd-control (`Guard`): each is given the nearest melee dealer with an interrupt (the one
@@ -112,23 +105,11 @@ namespace BotTargetPlan
         float X = 0.0f;
         float Y = 0.0f;
         float CombatReach = 0.0f;
-        bool Away = false;              // Priority on trash: outside the cleave of the tank's stack
-        bool Prison = false;            // it holds a member until it is dead: worth the walk wherever it stands, never Away
-        float StackArrivalSec = -1.0f;  // Away: seconds until the tank has the stack at it (negative: it does not go there)
-        // The enemy's repeated cast that lowers every member's health while the caster lives (none: 0).
-        float CastLossPct = 0.0f;       // the share of a member's maximum health one finished cast takes
-        float CastPeriodSec = 0.0f;     // the time from one finished cast to the next
-        float NextCastSec = 0.0f;       // until the next one finishes
-        uint32 CastMaxStacks = 1;       // how many finished casts are on a member at once
-        float DueSec = 0.0f;            // beside a priority enemy: until its next cast ends; a prison: `PrisonDueSec` (0: every
-                                        // dealer strikes it, or away from the stack goes by `WorthWalk` alone)
-        float GoneSec = -1.0f;          // until its summoner dies, which takes it along, by the health that one loses (negative: not known)
-        uint32 MemberStacks = 0;        // the most of its finished casts on one member now
-        float AreaPerSec = 0.0f;        // the health a creature of the stack loses a second to the party's area damage
-        float OwnPerSec = -1.0f;        // the health this one loses a second, the dealers on it included (negative: not measured yet)
+        bool KillFirst = false;         // Priority: the guide has it killed first, or a shield on it strikes the party: every dealer strikes it until it is dead
+        int32 Among = 0;                // its place among the kill-first creatures of its rank (`PrisonRank`)
+        bool Prison = false;            // it holds a member until it is dead
+        float OwnPerSec = -1.0f;        // the health this one loses a second, the dealers on it included (Carried; negative: not measured yet)
         float WatchedSec = 0.0f;        // how long that has been measured
-        float BurnPctPerSec = 0.0f;     // Priority on trash: what its strikes on the whole party take of a member's maximum health a second,
-                                        // percent, while it lives and wherever the members stand (0: it has none)
         bool HurtsParty = false;        // Carried: a cast it repeats damages the whole party
         bool GuardCaster = false;       // Carried: it stands and has casts that heal or crowd-control; Guard: it has such casts
         uint32 Cleave = 0;              // Guard: how many of the enemies fighting the party a dealer striking it reaches with its area damage
@@ -141,19 +122,7 @@ namespace BotTargetPlan
     /// The rank of an enemy that only a member's strike order names (`Dealer::Strikes`): after every other priority creature.
     constexpr int32 STRIKE_ORDER_RANK = 10000;
 
-    /// Whether \a enemy is a kill-first creature beside a priority enemy whose repeated cast lowers the party's maximum health.
-    inline bool Weakens(Enemy const& enemy)
-    {
-        return enemy.Kind == UnitKind::Priority && !enemy.Prison && enemy.DueSec > 0.0f && enemy.CastLossPct > 0.0f;
-    }
-
-    /// Whether \a enemy is a kill-first creature that strikes the whole party for as long as it lives: `ShareBurners` has the dealers it gets.
-    inline bool Burns(Enemy const& enemy)
-    {
-        return enemy.Kind == UnitKind::Priority && !enemy.Prison && enemy.BurnPctPerSec > 0.0f && enemy.CastLossPct <= 0.0f;
-    }
-
-    /// The rank of the prison round a member among the priority creatures, whose own rank is \a shared: the tank's before every
+    /// The place of the prison round a member among the prisons (`Enemy::Among`), \a shared the one of a dealer: the tank's before every
     /// other, since a held tank avoids no hit of the pack, then the healer's, which it cannot break itself; whatever the jailer
     /// casts next lands on the members still held. A member that stands in the area of a creature's cast under way (\a inStrike) comes
     /// before every member that does not, then one in the area of its jailer's next strike (\a coming); among those the tank is first too: it
@@ -176,19 +145,6 @@ namespace BotTargetPlan
         return strikeYd <= atYd ? 0.0f : LEAVE_REACT_SEC + (strikeYd - atYd) / std::max(speed, 1.0f);
     }
 
-    /// The seconds within which the party's damage is to break a prison \a heldSec after it came, whose member neither stands in a strike under way nor
-    /// outside a shelter: \a leaveSec, what the member needs to walk out of that strike, before \a strikeSec, when its caster's next one lands (negative: not known), and by `PRISON_HOLD_SEC`, for the tank and
-    /// the healer (\a needed) by `NEEDED_PRISON_HOLD_SEC`. The area damage of the stack counts, and only the dealers it is short of turn to the
-    /// prison (`Enemy::DueSec`). In stored runs at +19 to +25 the dealers strike the caster whoever is held, half of the prisons stand 5 to
-    /// 6.3 s and nine of ten 9.3 s or less.
-    constexpr float PRISON_HOLD_SEC = 8.0f;
-    constexpr float NEEDED_PRISON_HOLD_SEC = 6.0f;
-    constexpr float PrisonDueSec(float heldSec, float strikeSec, bool needed, float leaveSec = 0.0f)
-    {
-        float const holdSec = (needed ? NEEDED_PRISON_HOLD_SEC : PRISON_HOLD_SEC) - heldSec;
-        return std::max(0.1f, strikeSec >= 0.0f ? std::min(strikeSec - leaveSec, holdSec) : holdSec);
-    }
-
     /// One enemy a dealer reaches, and how.
     struct Reach
     {
@@ -206,20 +162,18 @@ namespace BotTargetPlan
 
     /// Whether an enemy is none for a dealer while the pack at the tank goes first (\a packFirst, `BotBurstOrders::PackFirst`): it stands off from that pack,
     /// and the dealer does not strike it from a ranged place of its own that the pack is out of reach of (\a packInReach: its area strikes take the pack
-    /// from there, and the one creature that stands off alone). A prison is always one, and so is the caster an \a escort is already on its way
-    /// to: turned back half way it has struck neither, and the caster stands off until the tank has left. One whose repeated cast lowers the
-    /// party's maximum health (\a weakens) stays one for a ranged dealer that strikes it from its place, with the pack in its reach too.
-    constexpr bool LeavesPack(bool packFirst, bool offPack, bool ranged, bool fromSpot, bool prison, bool escort = false, bool packInReach = false,
-        bool weakens = false)
+    /// from there, and the one creature that stands off alone). A kill-first creature (\a killFirst) is always one, and so is the caster an \a escort is already on its way
+    /// to: turned back half way it has struck neither, and the caster stands off until the tank has left.
+    constexpr bool LeavesPack(bool packFirst, bool offPack, bool ranged, bool fromSpot, bool killFirst, bool escort = false, bool packInReach = false)
     {
-        return packFirst && offPack && !prison && !escort && !(ranged && fromSpot && (weakens || !packInReach));
+        return packFirst && offPack && !killFirst && !escort && !(ranged && fromSpot && !packInReach);
     }
 
-    /// Whether a summoned creature that stands off alone while the pack stands at the tank is left alone: nobody has more than one target there. One whose
-    /// repeated cast lowers the party's maximum health wherever it stands (\a weakens) is ended all the same once it was struck or a member carries that.
-    constexpr bool LeftAlone(bool packStands, bool summoned, bool weakens, float healthPct, uint32 memberStacks)
+    /// Whether a summoned creature that stands off alone while the pack stands at the tank is left alone: nobody has more than one target there. A
+    /// kill-first creature (\a killFirst) never is.
+    constexpr bool LeftAlone(bool packStands, bool summoned, bool killFirst)
     {
-        return packStands && summoned && !(weakens && (healthPct < 100.0f || memberStacks > 0));
+        return packStands && summoned && !killFirst;
     }
 
     /// A member's role for the target lane: dealers take the focus and the add split; a healer's damage goes only on the
@@ -236,7 +190,6 @@ namespace BotTargetPlan
         bool Alive = true;
         bool CanAct = true;             // not stunned, feared, confused or pacified
         bool Ranged = false;
-        uint32 Turn = 0;                // when it leaves the priority enemy for a kill-first creature, 0 first (`BotPriorityEnemy::TurnOf`)
         bool Rooted = false;            // it cannot walk: it strikes what it reaches from where it stands
         bool Held = false;              // Trash: its feet belong to a root or a mechanic: only an enemy with `Reach::FromSpot` is one for it
         uint64 FightDamage = 0;         // its damage in this fight, on every enemy
@@ -257,8 +210,6 @@ namespace BotTargetPlan
         bool Trash = false;             // no encounter: the enemies are the guide's kill-first creatures fighting the party
                                         // (priority adds by their place in the guide); the healers are not ordered
         bool HasPriority = false;       // Trash: the stand's priority enemy is among Enemies
-        bool Burst = false;             // Trash: a gather stands and is struck with the major cooldowns (`BotLustOrders::BurstOn`): a
-                                        // kill-first creature away from it is a ranged dealer's, no melee dealer leaves the stack for it
         ObjectGuid Priority;            // Trash: the stand's priority enemy
         bool Summoner = false;          // Trash: that enemy summons kill-first creatures that cost the party much (`BotPriorityEnemy::Summoners`)
         uint32 Fighting = 0;            // Trash: every enemy fighting the party, the ones not in Enemies too
@@ -297,30 +248,17 @@ namespace BotTargetPlan
                                         // is the ranged dealers' focus; the melee dealers stay on those bosses (no `AddShield`)
         float CarriedGuardGapYd = 10.0f; // a carried caster's body this far from every boss's body is out of the boss's cleave
         uint32 KeepMs = 60000;          // a closed record stays this long
-        /// `WorthWalk`: a dealer's run speed and its walk inside the stack; the dealers' damage their target takes is this many
-        /// enemies' worth (cleave takes the rest: the share is this over the enemies fought, 1 at most); the health a fight a second
-        /// longer costs a member for each enemy fought, percent of its maximum. Both from the +24 Den of Nalorakk parties.
+        /// A dealer's run speed; the dealers' damage their target takes is this many
+        /// enemies' worth (cleave takes the rest: the share is this over the enemies fought, 1 at most).
         float RunYdPerSec = 7.0f;
-        float StackWalkSec = 1.0f;
         float FocusEnemies = 1.4f;
-        float FightLossPctPerEnemySec = 0.3f;
         float CarriedLongSec = 30.0f;   // a carried creature that hurts the whole party and lives longer than this at its loss of health is
                                         // struck before the boss
         float CarriedWatchSec = 4.0f;   // its loss of health is measured this long before that is judged
-        float FarWalkSec = 2.0f;        // a dealer that walks longer than this to a kill-first creature away from the stack goes only while
-        uint32 FarStrikers = 2;         // fewer than this many are on it: one more kills it little sooner and leaves the stack without its area damage
-        float AwayWaitSec = 30.0f;      // a kill-first creature the tank does not bring the stack to is struck no sooner than this
-        float BurnerKillSec = 3.0f;     // one dealer has a creature that `Burns` dead in this time while no dealer's damage is measured
-        float ShareReactSec = 1.0f;     // a dealer's turn and first strike at a kill-first creature it shares
-        float TankBurnWalkYd = 12.0f;   // a tank with one other enemy at most, which comes along, walks this far to a creature that `Burns`
         float MaxGuardShare = 0.5f;     // of the living dealers, guards beside a priority enemy (one at least)
         float GuardOffPackShare = 0.25f;    // a guard whose area damage would miss this share of the enemies fought stays with them while the
                                         // caster comes by itself or a ranged dealer's interrupt reaches it
     };
-
-    /// The health (percent of a member's maximum) the finished casts of \a enemy hold off a member when it lives \a liveSec more: the
-    /// mean over lives of 0.7 to 1.3 times that (a kill's time is known no better).
-    float CastHarmPct(Enemy const& enemy, float liveSec);
 
     /// How many auras of a cast that comes each \a periodSec a member holds at once: an application renews the ones before it, so they
     /// stack to \a limit when the cast comes again within \a auraSec.
@@ -328,40 +266,7 @@ namespace BotTargetPlan
     {
         return auraSec >= periodSec ? std::max<uint32>(limit, 1) : 1;
     }
-    /// Whether a dealer walks \a walkSec to \a enemy, away from the stack, now, to have it dead \a killSec later: the health its casts
-    /// take until then, and what the damage missing from the stack costs by lengthening the fight with \a fighting enemies (the walk's, and
-    /// while the party bursts (\a burst) the area damage of the seconds it strikes there), against
-    /// its casts when it is killed after \a waitSec. \a arrivalSec: until the tank brings the stack to it (negative: never), the
-    /// walk back is saved then. \a partyShare: the share of the party's damage that walks, 1 when every dealer goes.
-    bool WorthWalk(Enemy const& enemy, float walkSec, float killSec, float waitSec, float arrivalSec, uint32 fighting, float partyShare,
-        bool burst, Config const& config);
 
-    /// A creature that strikes the whole party for as long as it lives (`Burns`), and a damage dealer that may go to it.
-    struct Burner
-    {
-        double Health = 0.0;
-        double AreaPerSec = 0.0;        // what the party's area damage takes from it a second without a dealer on it
-        double BurnPctPerSec = 0.0;     // `Enemy::BurnPctPerSec`
-        float X = 0.0f;
-        float Y = 0.0f;
-    };
-    struct BurnHand
-    {
-        double PerSec = 0.0;                // its damage a second on one enemy
-        double LossPctPerSec = 0.0;         // what a second without its damage on the rest costs a member, percent of its maximum health
-        std::vector<float> WalkSec;         // to each burner, until its strikes reach it (negative: it does not go there)
-        int On = -1;                        // the burner it strikes already: it stays until that one is dead
-    };
-    /// The burner each of \a hands goes to, -1: none. Every second a burner lives costs each member its strikes, every second a dealer is away the
-    /// damage it deals on the rest: the plan with the lowest cost of the two together has the dealers. A burner nobody is sent to is struck by the
-    /// first dealer done with its own, so that few dealers take one each, the nearest one first, and more than one goes where that saves the
-    /// party more than it costs.
-    std::vector<int> ShareBurners(std::vector<Burner> const& burners, std::vector<BurnHand> const& hands, Config const& config);
-    /// Whether the tank takes a share of the creatures that `Burns`: beside them it holds \a others enemies, and the way to one is \a walkYd.
-    constexpr bool TankBurns(std::size_t others, float walkYd, Config const& config)
-    {
-        return others <= 1 && walkYd <= config.TankBurnWalkYd;
-    }
     /// Whether a member that strikes a creature which burns the party goes on striking it instead of healing itself for \a healPct of its
     /// health: every second that creature lives costs each member. It heals only when that alone has it outlive what is about to land on it: the
     /// next strike (\a strikePct in \a strikeSec) where the creature lives to make it (\a killSec), and \a otherPct of anything else, which
@@ -371,9 +276,6 @@ namespace BotTargetPlan
         float const landsPct = otherPct + (killSec <= strikeSec ? 0.0f : strikePct);
         return healthPct > landsPct || healthPct + healPct <= landsPct;
     }
-    /// The cost of the plan \a on (`ShareBurners`), percent of a member's maximum health.
-    double BurnCost(std::vector<Burner> const& burners, std::vector<BurnHand> const& hands, std::vector<int> const& on, Config const& config);
-
     /// What the strategy choice reads (see `ChooseStrategy`). Percentages are of a member's maximum health.
     /// The raid's health over a projected fight, every quantity a share of a member's maximum health (the raid's mean
     /// member): a damage over time and a direct hit for every add event (a rite under boss-through, a death's blight under
@@ -538,6 +440,7 @@ namespace BotTargetPlan
         std::map<ObjectGuid, std::vector<ObjectGuid>> Raging;       // bot-state: owner State - party -> the enemies the deaths of others enrage
         std::map<ObjectGuid, BotStrikeOrder::Progress> Strikes;     // bot-state: owner State - member -> where it is in its strike order
         std::map<ObjectGuid, ObjectGuid> Finishers;     // bot-state: owner State - member -> the creature of the last fight it ends (`BotFinish`)
+        std::map<ObjectGuid, std::string> KeptOff;      // bot-state: owner State - a dealer not on the living creature that `Weakens` -> why, as last written
         std::map<ObjectGuid, std::string> NoEscort;     // bot-state: owner State - a caster off the stack no member can go to -> why, as last written
     };
 
@@ -585,6 +488,7 @@ namespace BotTargetPlan
         /// Whether the last plan had \a member on a creature by its strike order.
         bool StrikesByOrder(ObjectGuid member) const;
         std::map<ObjectGuid, std::string>& NoEscort();
+        std::map<ObjectGuid, std::string>& KeptOff();
         /// Whether the last plan covered \a party.
         bool Planned(ObjectGuid party) const;
 

@@ -673,6 +673,8 @@ public:
     BotPositionPlan::Lane PositionLane() { return BotPositionPlan::Lane(_orderBoard, _positionBoard.Plan); }
     BotTargetBoard& TargetBoard() { return _targetBoard; }
     BotPullPlanBoard& PullPlanBoard() { return _pullPlanBoard; }
+    /// Has the target lane planned in this map update instead of at its next interval.
+    void PlanTargetsNow();
     BotTargetPlan::Lane TargetLane() { return BotTargetPlan::Lane(_orderBoard, _targetBoard.Plan); }
     /// The dungeon gate lane's state (`BotGateOrders`): each run's gate; its orders are on the order board.
     BotGateOrders::State& GateState() { return _gateState; }

@@ -55,7 +55,7 @@ namespace
         enemy.Summons.push_back({ 16.0, totemHealth, Harm(15031, 73094, 1.2e6), Area });
         return enemy;
     }
-    int Struck(std::vector<Enemy> const& enemies, int held) { return Pick(enemies, held, PerEnemy * double(enemies.size()), PerEnemy); }
+    int Struck(std::vector<Enemy> const& enemies, int held) { return Pick(enemies, held, PerEnemy * double(enemies.size())); }
 }
 
 TEST_CASE("Priority enemy: what a second of its life costs decides, not its casts or its health alone", "[botpriority]")
@@ -196,16 +196,6 @@ TEST_CASE("Priority enemy: what a summon costs", "[botpriority]")
     CHECK(SummonCosts(valley, Costs(valley), 0.0)[0] == 0.0);
 }
 
-TEST_CASE("Priority enemy: the fewest dealers that close a gap", "[botpriority]")
-{
-    REQUIRE(Missing(4e6, 400e3, 13.0) == 0.0);
-    REQUIRE(Missing(4e6, 200e3, 10.0) == 200e3);
-    REQUIRE(Fewest({ 90.0, 100.0, 110.0 }, 0.0).empty());
-    REQUIRE(Fewest({ 90.0, 100.0, 110.0 }, 95.0) == std::vector<std::size_t>{ 1 });
-    REQUIRE(Fewest({ 90.0, 100.0, 110.0 }, 190.0) == std::vector<std::size_t>{ 2, 0 });
-    REQUIRE(Fewest({ 90.0, 100.0, 110.0 }, 1000.0).size() == 3);
-}
-
 TEST_CASE("Priority enemy: a caster's guard is given farther out than it is taken back", "[botpriority]")
 {
     REQUIRE(NeedsOwnGuard(9.0f, false));
@@ -213,28 +203,6 @@ TEST_CASE("Priority enemy: a caster's guard is given farther out than it is take
     // The stack shifts by a step: the guard stays.
     REQUIRE(NeedsOwnGuard(6.0f, true));
     REQUIRE(!NeedsOwnGuard(4.0f, true));
-}
-
-TEST_CASE("Priority enemy: who is sent to a kill-first creature", "[botpriority]")
-{
-    using BotPriorityEnemy::Send;
-    // The smallest that is enough, those of a later turn only when the ones before them are not.
-    REQUIRE(Send({ { 50.0, 2 }, { 100.0, 0 }, { 80.0, 0 } }, 40.0) == std::vector<std::size_t>{ 2 });
-    REQUIRE(Send({ { 50.0, 2 }, { 100.0, 0 }, { 80.0, 0 } }, 200.0) == std::vector<std::size_t>{ 1, 2, 0 });
-    REQUIRE(Send({ { 50.0, 2 }, { 100.0, 0 } }, 0.0).empty());
-    // A creature's own loss counts in full after six seconds, a dealer's strikes show in it over the seconds after the order.
-    REQUIRE(AreaOn(400.0, 200.0, 0.0, 0.5) == 300.0);
-    REQUIRE(OwnTrust(0.0) == 0.0);
-    REQUIRE(OwnTrust(8.0) == 1.0);
-    REQUIRE(Seen(0.0) == 0.0);
-    REQUIRE(Seen(4.0) > 0.85);
-    REQUIRE(Send({ { 0.0, 0 }, { 50.0, 2 } }, 10.0) == std::vector<std::size_t>{ 1 });
-    REQUIRE(Send({ { 50.0, BotPriorityEnemy::STORM_TURN }, { 60.0, 1 }, { 80.0, 0 } }, 130.0) == std::vector<std::size_t>{ 2, 1 });
-    // A Feral Druid and an Outlaw Rogue first, a Subtlety Rogue and a Havoc Demon Hunter next, one in its storm last.
-    REQUIRE(BotPriorityEnemy::TurnOf(103, false) == 0);
-    REQUIRE(BotPriorityEnemy::TurnOf(260, false) == 0);
-    REQUIRE(BotPriorityEnemy::TurnOf(261, false) < BotPriorityEnemy::TurnOf(71, false));
-    REQUIRE(BotPriorityEnemy::TurnOf(71, false) < BotPriorityEnemy::TurnOf(103, true));
 }
 
 TEST_CASE("Priority enemy: an enemy that heals the others costs what they cost while its heals are dealt again", "[botpriority]")
@@ -264,39 +232,27 @@ TEST_CASE("Priority enemy: an enemy that heals the others costs what they cost w
     CHECK(Pick({ pack[0], with(Hungry(), 40.7e6), striker, gatherer }, -1, 2.0e6) == 1);
 }
 
-TEST_CASE("Priority enemy: a kill-first creature is struck past the leash as far as its cast takes maximum health", "[botpriority]")
+TEST_CASE("Priority enemy: one whose ward strikes the party comes first while it stands", "[botpriority]")
 {
-    // Insatiable Hunger reaches 60 yd, the assist's leash is 40.
-    REQUIRE(LeashYd(40.0f, 60.0f) == 60.0f);
-    REQUIRE(LeashYd(40.0f, 0.0f) == 40.0f);
-    REQUIRE(LeashYd(40.0f, 10.0f) == 40.0f);
-}
-
-TEST_CASE("Priority enemy: of two enemies a ward the area damage does not break before it is renewed comes first", "[botpriority]")
-{
-    // Terra Rumbler with Rumbling Ward beside an Avatar of Determination and a Glacial Revenant, 9 s before the next ward.
-    auto const rumbler = [](double left, double renewSec)
+    // Terra Rumbler with Rumbling Ward beside an Avatar of Determination and a Glacial Revenant.
+    auto const rumbler = [](double left)
     {
         Enemy enemy = Of(24.5e6, 101000, 154000);
         enemy.Ward = left;
-        enemy.WardRenewSec = renewSec;
         return enemy;
     };
-    Enemy const avatar = Of(54.4e6, 199000, 75000), revenant = Of(25.8e6, 99000, 61000);
-    REQUIRE(Pick({ avatar, revenant, rumbler(0.0, 0.0) }, 0, 0.0, 4.0e5) == 0);
-    // In a pack what a second of its life costs decides, whatever stands on it.
-    REQUIRE(Pick({ avatar, revenant, rumbler(4.9e6, 9.0) }, -1, 0.0, 4.0e5) == 0);
-    // The area damage breaks it in time: the target stays.
-    REQUIRE(Pick({ avatar, revenant, rumbler(4.9e6, 18.0) }, 0, 0.0, 4.0e5) == 0);
-    REQUIRE(Pick({ avatar, revenant, rumbler(1.0e6, 9.0) }, 0, 0.0, 4.0e5) == 0);
-    // With two enemies left the ward goes first; without one two have no priority enemy.
-    REQUIRE(Pick({ avatar, rumbler(4.9e6, 9.0) }, 0, 0.0, 4.0e5) == 1);
-    REQUIRE(Pick({ avatar, rumbler(0.0, 0.0) }, 0, 0.0, 4.0e5) == -1);
-    // One that is not renewed ends by itself, and an unknown area damage decides nothing.
-    REQUIRE(Pick({ avatar, revenant, rumbler(4.9e6, 0.0) }, 0, 0.0, 4.0e5) == 0);
-    REQUIRE(Pick({ avatar, revenant, rumbler(4.9e6, 9.0) }, 0) == 0);
-    // Of two the one renewed sooner.
-    REQUIRE(Pick({ rumbler(4.9e6, 9.0), rumbler(4.9e6, 4.0) }, 0, 0.0, 4.0e5) == 1);
+    Enemy avatar = Of(54.4e6, 199000, 75000);
+    Enemy const revenant = Of(25.8e6, 99000, 61000);
+    REQUIRE(Pick({ avatar, revenant, rumbler(0.0) }, 0) == 0);
+    REQUIRE(Pick({ avatar, revenant, rumbler(1.0) }, 0) == 2);
+    REQUIRE(Pick({ avatar, rumbler(4.9e6) }, 0) == 1);
+    REQUIRE(Pick({ rumbler(4.9e6) }, -1) == 0);
+    REQUIRE(Pick({ avatar, rumbler(0.0) }, 0) == -1);
+    // Before one the guide names; of two the one struck now.
+    avatar.Focus = 0;
+    REQUIRE(Pick({ avatar, revenant, rumbler(4.9e6) }, 0) == 2);
+    REQUIRE(Pick({ rumbler(4.9e6), rumbler(4.0e6) }, 1) == 1);
+    CHECK(HasFirst({ revenant, revenant, rumbler(4.9e6) }));
 }
 
 TEST_CASE("Priority enemy: one that the deaths of others enrage is struck to its death before them", "[botpriority]")
@@ -377,15 +333,6 @@ TEST_CASE("Priority enemy: a summoner is struck from its coming into the dealers
     CHECK_FALSE(StruckNow(false, true, false, 5.0f, 5.0f));
     CHECK(StruckNow(false, true, true, 5.0f, 5.0f));
     CHECK_FALSE(StruckNow(false, true, true, 30.0f, 30.0f));
-    // Two dealers turn to its creature at most, and one stays on it where there is another.
-    CHECK(MostTurning(3) == 2);
-    CHECK(MostTurning(2) == 1);
-    CHECK(MostTurning(1) == 1);
-    CHECK(MostTurning(0) == 0);
-    // It takes the creature along when it is surely dead before that one's cast ends.
-    CHECK(GoesWithSummoner(5.0f, 6.0f));
-    CHECK_FALSE(GoesWithSummoner(5.5f, 6.0f));
-    CHECK_FALSE(GoesWithSummoner(-1.0f, 6.0f));
 }
 
 TEST_CASE("BotPriorityEnemy: an enemy that ends the hazard, is named or raged leaves the members no strike order of their own", "[bots]")

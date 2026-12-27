@@ -68,13 +68,12 @@ namespace BotStandOpener
         return healer && attacksHealer && !inMelee;
     }
 
-    /// Whether a member at the stand goes for the creature its order names instead of its own pick: the stand has begun (\a stands), the
-    /// order is to strike (\a focus) a creature the party kills first (\a killFirst), which casts where it was summoned until it dies.
-    /// A prison on a member (\a prison) is struck during the draw too: the pack comes to no stand before the puller is free, and a
-    /// member held at the wait point is not at the stand when the pack is. A \a summoner is ordered once the tank has struck it and is struck from then on.
-    inline bool TakesOrder(bool stands, bool focus, bool killFirst, bool prison, bool summoner = false)
+    /// Whether a member goes for the creature its order names instead of its own pick: the order is to strike (\a focus) a creature the party kills
+    /// first (\a killFirst), which casts where it was summoned until it dies, during the draw too. One that strikes the party by a shield on it (\a warded) is
+    /// taken once the stand has begun (\a stands), a \a summoner from its order on: the tank has struck it by then.
+    inline bool TakesOrder(bool stands, bool focus, bool killFirst, bool warded, bool summoner = false)
     {
-        return focus && (((stands || prison) && killFirst) || summoner);
+        return focus && (killFirst || summoner || (stands && warded));
     }
 
     /// The tank's threat on a creature, percent of the creature's maximum health, from which the tank has struck it (aggro by

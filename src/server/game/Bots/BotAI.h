@@ -168,9 +168,10 @@ public:
     bool Escorting() const { return _escorting; }
     /// Whether the last tick's movement was the walk to the creature its target order names (`UpdateOrderedWalk`).
     bool StrikeWalking() const { return _strikeWalking; }
-    /// The living kill-first creature whose repeated cast lowers maximum health, or that strikes the whole party for as long as it lives
-    /// (`BurnsParty`), that this bot's accepted focus order names; else null.
-    Creature* OrderedWeakener() const;
+    /// The living kill-first creature that this bot's accepted focus order names; else null.
+    Creature* OrderedKillFirst() const;
+    /// Whether \a creature has a shield on it that strikes the party until it breaks (Rumbling Ward 1296519).
+    static bool HoldsWard(Creature const* creature);
     /// Whether the party's area damage strikes \a creature, or one of the entry \a summoned: false for one immune to it.
     static bool AreaReaches(Creature const* creature);
     static bool AreaReaches(uint32 summoned);
@@ -1289,7 +1290,7 @@ private:
     ObjectGuid _escortNoWay;        // the ordered target (`UpdateCasterEscort`, `UpdateOrderedWalk`) no walk over the floor leads to
     uint32 _strikeCoveredLogMs = 0;     // the last `strike_covered` row
     bool _escorting = false;        // the last tick's answer of `UpdateCasterEscort`
-    /// Carries out an accepted focus order on the creature of `OrderedWeakener`: from the wait point, the stand or anywhere in a fight on trash
+    /// Carries out an accepted focus order on the creature of `OrderedKillFirst`: from the wait point, the stand or anywhere in a fight on trash
     /// the damage dealer walks until it has sight and reach (`BotStrikeWalk::Next`). It owns the movement; false: its other rules move it.
     bool UpdateOrderedWalk();
     /// The walk of an ordered dealer to (\a x, \a y, \a z) beside \a goal, round lasting ground on its path or up to its rim. Asked again
@@ -1330,10 +1331,8 @@ private:
     /// follow anchor alone is what stops it from refusing the fight the party is
     /// already in.
     /// \a leashed false: whatever its distance from the party.
-    /// A kill-first creature the party fights whose repeated cast lowers maximum health is kept as far as that cast reaches
-    /// (`BotPriorityEnemy::LeashYd`), and one that strikes the whole party (`BurnsParty`) for BURNER_LEASH_YD.
+    /// A kill-first creature the party fights is kept wherever it stands.
     bool IsAssistTargetInReach(Unit* target, bool leashed = true, bool setAside = false);
-    static constexpr float BURNER_LEASH_YD = 60.0f;
     /// The reach of the cast \a creature repeats that lowers the maximum health of the players round it; 0: it has none.
     static float MaxHealthCastYd(Creature const* creature);
     /// Whether this bot holds the ranged healer posture and `target` stands beyond its rotation's damage spell range

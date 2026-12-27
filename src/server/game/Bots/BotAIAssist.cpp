@@ -775,14 +775,14 @@ BotAI::AssistPick BotAI::ResolveTankThreatPick(Player* anchor, Unit* current)
             if (!summoner && IsEarlySummoner(entry.Mob))
                 summoner = &entry;
         }
-        // A kill-first creature beside the summoner is the tank's until it is dead: the summoner loses only its single-target strikes.
-        // The threat view leaves such creatures out.
-        if (summoner && rank(*best) < 2)
+        // A kill-first creature is the tank's until it is dead: the pack
+        // loses only its single-target strikes. The threat view leaves such creatures out.
+        if (!best || rank(*best) < 2)
             for (Unit* mob : PartyFightEnemies(me))
                 if (mob->GetTypeId() == TYPEID_UNIT && me->IsWithinMeleeRange(mob) && BotInstanceController::IsKillFirst(me->GetMapId(), mob->GetEntry())
                     && IsAssistTargetInReach(mob) && !CarriesNoDamageMark(mob))
                 {
-                    take(ClassifyForTank(mob), me, "it is a kill-first creature beside its summoner, at the gather's stand");
+                    take(ClassifyForTank(mob), me, "it is a kill-first creature in its reach, at the gather's stand");
                     return pick;
                 }
         // The summoner the damage dealers strike early (`BotPriorityEnemy::Summoners`) is the tank's too: its area abilities hold the rest.
@@ -1609,7 +1609,7 @@ void BotAI::UpdateChainGatherAssist()
                                             : me->GetDistance(ordered) > reach)
         || !BotStandOpener::TakesOrder(sBotDungeonMgr->PullGatherPhase(me) == 2,
             BotOrder::TargetRole(_targetOrder.Role) == BotOrder::TargetRole::Focus, BotInstanceController::IsKillFirst(me->GetMapId(), ordered->GetEntry()),
-            BotPullChainOrders::HoldsMember(me, ordered), IsEarlySummoner(ordered))))
+            HoldsWard(ordered), IsEarlySummoner(ordered))))
         ordered = nullptr;
     if (ordered && target != ordered)
     {

@@ -26,10 +26,6 @@
 /// `BotAI::UpdateOrderedWalk` carries it out, the target planner (`BotTargetPlan`) counts its length.
 namespace BotStrikeWalk
 {
-    /// A walk to a creature whose cast weakens the whole party is begun from this health on, and gone on with down to the second.
-    inline constexpr float GO_HEALTH_PCT = 50.0f;
-    inline constexpr float STAY_HEALTH_PCT = 30.0f;
-
     /// The yards between two looks at the creature along the way.
     inline constexpr float LOOK_STEP_YD = 2.0f;
 
@@ -37,10 +33,7 @@ namespace BotStrikeWalk
     {
         bool Ordered = false;           // it holds an accepted order to strike the creature
         bool Strikes = false;           // its strikes reach the creature and it sees it
-        bool Chased = false;            // a creature that strikes attacks it: it stays where the tank takes that one off it
-        bool Walking = false;           // it is on the way already
         bool Held = false;              // its place is at the gather's wait point or stand, which takes it back when it is let go
-        float HealthPct = 100.0f;
     };
 
     enum class Step : uint8
@@ -58,8 +51,6 @@ namespace BotStrikeWalk
             return Step::None;
         if (view.Strikes)
             return view.Held ? Step::Strike : Step::None;
-        if (view.Chased || view.HealthPct < (view.Walking ? STAY_HEALTH_PCT : GO_HEALTH_PCT))
-            return Step::None;
         return Step::Walk;
     }
 

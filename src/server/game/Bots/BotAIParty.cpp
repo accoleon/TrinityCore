@@ -856,7 +856,6 @@ bool BotAI::IsAssistTargetInReach(Unit* target, bool leashed, bool setAside)
         return true;
 
     bool const instance = me->GetMap()->Instanceable();
-    float nearestYd = std::numeric_limits<float>::max();
     bool fought = false;
     for (GroupReference const& reference : group->GetMembers())
     {
@@ -867,19 +866,14 @@ bool BotAI::IsAssistTargetInReach(Unit* target, bool leashed, bool setAside)
         if (instance && member != me && member->GetDistance(me) > BOT_ASSIST_INSTANCE_MEMBER_SPAN)
             continue;
 
-        float const yd = member->GetDistance(target);
-        if (yd <= leash)
+        if (member->GetDistance(target) <= leash)
             return true;
-        nearestYd = std::min(nearestYd, yd);
         fought = fought || target->IsInCombatWith(member);
     }
 
-    // A kill-first creature that lowers the maximum health of everybody its repeated cast reaches is the party's as far as that cast.
+    // A kill-first creature that fights the party is struck wherever it stands.
     Creature const* const creature = target->ToCreature();
-    if (!fought || !creature || !BotInstanceController::IsKillFirst(me->GetMapId(), creature->GetEntry()))
-        return false;
-    // So is one that strikes the whole party wherever it stands.
-    return nearestYd <= BotPriorityEnemy::LeashYd(leash, BurnsParty(creature) > 0.0 ? BURNER_LEASH_YD : MaxHealthCastYd(creature));
+    return fought && creature && BotInstanceController::IsKillFirst(me->GetMapId(), creature->GetEntry());
 }
 
 bool BotAI::IsPartyFighting(Unit* target)

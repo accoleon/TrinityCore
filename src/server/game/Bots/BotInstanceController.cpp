@@ -1082,6 +1082,11 @@ bool BotInstanceController::IsKillFirst(uint32 mapId, uint32 entry)
     return itr != KillFirstByMap.end() && std::find(itr->second.begin(), itr->second.end(), entry) != itr->second.end();
 }
 
+void BotInstanceController::PlanTargetsNow()
+{
+    _targetBoard.LastPlanMs = getMSTime() - BOT_INSTANCE_TARGET_PLAN_INTERVAL_MS;
+}
+
 void BotInstanceController::OnInstanceMapUpdate(InstanceMap* map, uint32 diff)
 {
     if (std::shared_ptr<BotInstanceController> const controller = Registry().Find(map->GetInstanceId()))

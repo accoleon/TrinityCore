@@ -40,22 +40,6 @@ TEST_CASE("Strike walk: a dealer ordered on a creature out of its reach walks to
     CHECK(Next(view) == Step::None);
 }
 
-TEST_CASE("Strike walk: a member that is chased or hurt stays with the party", "[botstrikewalk]")
-{
-    View view;
-    view.Ordered = true;
-    view.Chased = true;
-    CHECK(Next(view) == Step::None);
-    view.Chased = false;
-    view.HealthPct = 45.0f;
-    CHECK(Next(view) == Step::None);
-    // On the way already it goes on.
-    view.Walking = true;
-    CHECK(Next(view) == Step::Walk);
-    view.HealthPct = 25.0f;
-    CHECK(Next(view) == Step::None);
-}
-
 TEST_CASE("Strike walk: an area aura is carried to the thick of the pack", "[botstrikewalk]")
 {
     // At the pack's rim, or with the pack out of reach: it walks in.

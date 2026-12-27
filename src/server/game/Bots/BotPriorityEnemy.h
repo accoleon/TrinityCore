@@ -74,15 +74,8 @@ namespace BotPriorityEnemy
     constexpr double LEVEL_SHARE = 0.06;
     // Fewer enemies than this have no cleave to leave the rest to.
     constexpr std::size_t MIN_ENEMIES = 3;
-    // A kill-first creature is to be dead before a cast ends although it lives `CAST_LIFE_SPREAD` times as long as counted, and the dealers'
-    // turn to it is off that time, down to the life `JOIN_LIFE_SPREAD` times as long. When the cast is out of reach, before one of the
-    // casts after it. Who joined stays until it is dead: the dealers of the references strike such a creature once, to its death.
-    constexpr float CAST_LIFE_SPREAD = 1.1f;
+    // A summoned creature's life is this many times shorter or longer than counted.
     constexpr float JOIN_LIFE_SPREAD = 1.3f;
-    // The least time a dealer strikes a kill-first creature others are on already, for its turn to be worth it: about two casts.
-    constexpr double VISIT_SEC = 2.0;
-    constexpr unsigned CASTS_AHEAD = 3;
-
     /// A creature an enemy summons again and again while it lives.
     struct Summon
     {
@@ -111,20 +104,11 @@ namespace BotPriorityEnemy
         double HealPerSec = 0.0;        // the share of its maximum health its repeated heals would give every enemy a second, all of them finished
         bool Ends = false;              // its death ends the hazard that sends the party into shelter
         double Ward = 0.0;              // what is left of a shield on it that strikes the party until it breaks (Rumbling Ward)
-        double WardRenewSec = 0.0;      // until it puts the shield up again, whole
         std::vector<Summon> Summons = {};
         int Focus = -1;                 // its place among the creatures the guide names, the first one 0 (-1: not named)
         double Rage = 0.0;              // the share of its damage added by the enrages on it and by those the deaths of the living will give it
         double Enraged = 0.0;           // of that, the enrages on it
     };
-
-    /// Whether the area damage \a areaPerSec leaves the ward of \a enemy standing until the next one takes its place: it would never break, and strike
-    /// the party until its bearer dies. A ward the area damage breaks in time asks for no target of its own: the melee dealers of a stored run at
-    /// +24 strike its bearer no more often while it stands, and it breaks within 8 to 16 s.
-    inline bool WardStays(Enemy const& enemy, double areaPerSec)
-    {
-        return enemy.Ward > 0.0 && enemy.WardRenewSec > 0.0 && enemy.Ward > areaPerSec * enemy.WardRenewSec;
-    }
 
     /// The damage a second on the \a tank and on the \a others over a member's maximum health.
     inline double Harm(double tank, double others, double memberHealth)
@@ -270,11 +254,10 @@ namespace BotPriorityEnemy
 
     /// Whether one of \a enemies comes before the others whatever each is worth, as `Pick` has it: all the dealers strike it. One that others' deaths
     /// enrage does once it carries the enrage: until then a member with an order of its own (`BotStrikeOrder`) follows that.
-    inline bool HasFirst(std::vector<Enemy> const& enemies, double areaPerSec = 0.0)
+    inline bool HasFirst(std::vector<Enemy> const& enemies)
     {
-        return FocusPick(enemies, -1) >= 0 || std::any_of(enemies.begin(), enemies.end(), [](Enemy const& enemy) { return enemy.Ends; })
-            || (enemies.size() >= MIN_ENEMIES ? std::any_of(enemies.begin(), enemies.end(), [](Enemy const& enemy) { return enemy.Enraged >= RAGE_FIRST; })
-                : std::any_of(enemies.begin(), enemies.end(), [areaPerSec](Enemy const& enemy) { return WardStays(enemy, areaPerSec); }));
+        return FocusPick(enemies, -1) >= 0 || std::any_of(enemies.begin(), enemies.end(), [](Enemy const& enemy) { return enemy.Ends || enemy.Ward > 0.0; })
+            || (enemies.size() >= MIN_ENEMIES && std::any_of(enemies.begin(), enemies.end(), [](Enemy const& enemy) { return enemy.Enraged >= RAGE_FIRST; }));
     }
 
     /// Whether \a a and \a b are of one kind by what decides here, and stand in each other's cleave.
@@ -297,13 +280,17 @@ namespace BotPriorityEnemy
     }
 
     /// The index of the enemy to strike, \a held being the one struck now (-1: none); -1 below `MIN_ENEMIES`, but for two alike ones (`Level`). \a partyPerSec: `Worth`'s. However few
-    /// the enemies are, one that `Ends` the hazard comes before the others, and of two one whose ward stays (`WardStays` at \a areaPerSec, the damage
-    /// a second each enemy takes; the one soonest renewed). In a pack a ward counts by the damage it deals, as every other enemy does: the dealers of the
-    /// stored runs strike the Avatar of Determination while a Rumbling Ward stands. Next comes one the guide names (`FocusPick`), however few the enemies
+    /// the enemies are, one whose ward stands comes first, then one that `Ends` the hazard. Next comes one the guide names (`FocusPick`), however few the enemies
     /// are, unless a summoner is among them. Of three and more one that the deaths of others enrage comes next
     /// (`RagingPick`), unless a summoner is among them (`Summoners`).
-    inline int Pick(std::vector<Enemy> const& enemies, int held, double partyPerSec = 0.0, double areaPerSec = 0.0)
+    inline int Pick(std::vector<Enemy> const& enemies, int held, double partyPerSec = 0.0)
     {
+        int warded = -1;
+        for (int i = 0; i < int(enemies.size()); ++i)
+            if (enemies[std::size_t(i)].Ward > 0.0 && (warded < 0 || i == held))
+                warded = i;
+        if (warded >= 0)
+            return warded;
         bool const ends = std::any_of(enemies.begin(), enemies.end(), [](Enemy const& enemy) { return enemy.Ends; });
         auto const summoned = [&]()
         {
@@ -313,15 +300,6 @@ namespace BotPriorityEnemy
         if (!ends)
             if (int const named = FocusPick(enemies, held); named >= 0 && !summoned())
                 return Level(enemies, named);
-        if (areaPerSec > 0.0 && !ends && enemies.size() < MIN_ENEMIES)
-        {
-            int ward = -1;
-            for (std::size_t i = 0; i < enemies.size(); ++i)
-                if (WardStays(enemies[i], areaPerSec) && (ward < 0 || enemies[i].WardRenewSec < enemies[std::size_t(ward)].WardRenewSec))
-                    ward = int(i);
-            if (ward >= 0)
-                return ward;
-        }
         if (enemies.size() < MIN_ENEMIES && !ends)
         {
             if (enemies.size() != 2 || !Alike(enemies[0], enemies[1]))
@@ -347,80 +325,6 @@ namespace BotPriorityEnemy
     constexpr float GUARD_COMES_YD = 8.0f;
     constexpr bool NeedsOwnGuard(float yd, bool guarded) { return yd > (guarded ? GUARD_LEAVES_YD : GUARD_COMES_YD); }
 
-    /// The damage a second the party must add to \a area, what its area damage already takes from an enemy with \a health, to have
-    /// it dead in \a seconds.
-    inline double Missing(double health, double area, double seconds)
-    {
-        return seconds > 0.0 ? std::max(0.0, health / seconds - area) : health;
-    }
-
-    /// The area damage a second on an enemy: what it loses itself (\a own; negative: not measured, then \a stack, what a creature of
-    /// the stack loses) without the \a ordered damage of the dealers sent to it. \a trust is the weight of its own loss.
-    inline double AreaOn(double stack, double own, double ordered, double trust = 1.0)
-    {
-        return own < 0.0 ? stack : stack + (std::max(0.0, own - ordered) - stack) * trust;
-    }
-
-    /// The weight of a creature's own measured loss after \a watchedSec: the strikes on one that was just summoned are still on their
-    /// way, so its first samples say little of the area damage it takes.
-    constexpr double OWN_LOSS_FROM_SEC = 2.0;
-    constexpr double OWN_LOSS_FULL_SEC = 6.0;
-    constexpr double OwnTrust(double watchedSec)
-    {
-        return std::clamp((watchedSec - OWN_LOSS_FROM_SEC) / (OWN_LOSS_FULL_SEC - OWN_LOSS_FROM_SEC), 0.0, 1.0);
-    }
-
-    /// The share of a dealer's damage that its target's smoothed loss shows \a heldSec after its first strike there.
-    inline double Seen(double heldSec) { return 1.0 - std::pow(0.6, std::max(0.0, heldSec)); }
-    /// The share of it still in that loss \a goneSec after its last strike.
-    inline double Fades(double goneSec) { return std::pow(0.6, std::max(0.0, goneSec)); }
-
-    /// The fewest of \a rates that together reach \a need: the smallest that is enough alone, else the largest and again. All of
-    /// them when they do not reach it.
-    inline std::vector<std::size_t> Fewest(std::vector<double> const& rates, double need)
-    {
-        std::vector<std::size_t> taken;
-        std::vector<std::size_t> left(rates.size());
-        for (std::size_t i = 0; i < left.size(); ++i)
-            left[i] = i;
-        std::stable_sort(left.begin(), left.end(), [&](std::size_t a, std::size_t b) { return rates[a] < rates[b]; });
-        while (need > 0.0 && !left.empty())
-        {
-            auto enough = std::find_if(left.begin(), left.end(), [&](std::size_t i) { return rates[i] >= need; });
-            if (enough == left.end())
-                enough = std::prev(left.end());
-            need -= rates[*enough];
-            taken.push_back(*enough);
-            left.erase(enough);
-        }
-        return taken;
-    }
-
-    /// How far from the nearest member a kill-first creature is still struck: the assist's \a leash, or as far as its repeated cast takes
-    /// maximum health (\a castYd, 0: none). Past the leash it still weakens the whole party for as long as it lives.
-    constexpr float LeashYd(float leash, float castYd) { return std::max(leash, castYd); }
-
-    /// The turn in which a damage dealer of \a spec (`ChrSpecialization`) goes to a kill-first creature, 0 first: by who deals the most of a
-    /// Starvation Effigy's health in the stored runs. A Feral Druid and an Outlaw Rogue do in every party they are in, a Subtlety Rogue and a
-    /// Havoc Demon Hunter where neither is, the others after them. One whose area aura strikes the pack now (\a storms: Bladestorm) goes last.
-    constexpr unsigned STORM_TURN = 3;
-    constexpr unsigned TurnOf(unsigned spec, bool storms)
-    {
-        return storms ? STORM_TURN : spec == 103 || spec == 260 ? 0 : spec == 261 || spec == 577 ? 1 : 2;
-    }
-
-    /// How many of \a dealers damage dealers turn from the priority enemy to a creature whose casts lower the party's maximum health: the stored
-    /// runs have two at most in nearly every case, and one stays on the priority enemy where there is another.
-    constexpr std::size_t MostTurning(std::size_t dealers) { return dealers > 2 ? 2 : std::min<std::size_t>(1, dealers); }
-
-    /// With this many of the casts on one member a dealer goes to the creature though the area damage would have it dead in time.
-    constexpr unsigned STACKS_URGENT = 2;
-
-    /// Whether a summoner that dies in \a goneSec (negative: not known) takes the creature with it before that one's cast ends in \a castSec: the
-    /// only case in which the creature is left alone. The projection counts `GONE_SPREAD` times as long.
-    constexpr float GONE_SPREAD = 1.15f;
-    constexpr bool GoesWithSummoner(float goneSec, float castSec) { return goneSec >= 0.0f && goneSec * GONE_SPREAD <= castSec; }
-
     /// Whether a summoner is the priority enemy now: from the moment it stands \a dealerYd from the nearest damage dealer or \a tankYd from the
     /// tank (its body taken off) until it is dead (\a held). While the tank draws a gather (\a drawing) it is one only once the tank has struck it (\a struck):
     /// the first hit of a dealer would turn it.
@@ -435,36 +339,6 @@ namespace BotPriorityEnemy
     /// The damage a dealer of \a spec moves from the stack to the enemy it strikes, in shares of its damage over the enemies fought; 0:
     /// the planner's own count. A Feral druid's damage at a stand is its area abilities and bleeds, whatever it strikes.
     constexpr float FocusEnemies(unsigned spec) { return spec == 103 ? 0.5f : 0.0f; }
-
-    /// One dealer that can be sent to a kill-first creature: its damage a second on it.
-    struct Striker
-    {
-        double PerSec = 0.0;
-        unsigned Turn = 0;              // `TurnOf`
-    };
-
-    /// The fewest of \a strikers that together reach \a need, those of a later turn only when the ones before them do not reach it.
-    inline std::vector<std::size_t> Send(std::vector<Striker> const& strikers, double need)
-    {
-        std::vector<std::size_t> sent;
-        for (unsigned turn = 0; turn <= STORM_TURN; ++turn)
-        {
-            std::vector<double> rates;
-            std::vector<std::size_t> of;
-            for (std::size_t i = 0; i < strikers.size(); ++i)
-                if (strikers[i].Turn == turn && strikers[i].PerSec > 0.0)
-                {
-                    rates.push_back(strikers[i].PerSec);
-                    of.push_back(i);
-                }
-            for (std::size_t const i : Fewest(rates, need))
-            {
-                sent.push_back(of[i]);
-                need -= rates[i];
-            }
-        }
-        return sent;
-    }
 }
 
 #endif // TRINITYCORE_BOT_PRIORITY_ENEMY_H

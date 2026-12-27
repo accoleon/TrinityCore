@@ -18,6 +18,7 @@
 #include "BotConsumables.h"
 #include "BotDefensiveAura.h"
 #include "BotEncounterBoss.h"
+#include "BotInstanceController.h"
 #include "BotPullApproachOrders.h"
 #include "BotShelterOrders.h"
 #include "BotAIInternal.h"
@@ -216,7 +217,13 @@ namespace
     {
         Unit const* const caster = spell->GetCaster() ? spell->GetCaster()->ToUnit() : nullptr;
         if (caster && caster->IsCreature() && caster->GetMap() && (spell->GetCastTime() > 0 || spell->GetSpellInfo()->IsChanneled()))
+        {
             BotAI::WakeBots(caster->GetMap());
+            // The creatures it summons are ordered on in the map update they appear in.
+            if (caster->GetMap()->IsDungeon() && BotPullApproachOrders::SummonsKillFirst(caster->ToCreature()))
+                if (BotControllerRef const controller = BotControllerRef::OfObject(caster))
+                    controller->PlanTargetsNow();
+        }
     }
 }
 

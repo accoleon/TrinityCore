@@ -52,9 +52,6 @@ public:
     /// worth the wait (`BotLustSchedule::BurstWaits`). The cooldown is that of \a spell, 0: one of `DEFAULT_BURST_SEC`.
     static bool BurstWaits(Player const* bot, uint32 spell);
 
-    /// Whether the party of \a group strikes a gather with its major cooldowns now: the pack closes on its stand, or stood up less than
-    /// `BotLustSchedule::Config::BurstWindowSec` ago. The dealers' area damage is worth most then.
-    static bool BurstOn(BotInstanceController& controller, ObjectGuid group, uint32 now);
     /// The seconds until the next gather of \a group stands as last projected, negative for none ahead;
     /// \a x and \a y receive where a creature of it stands.
     static double GatherInSec(BotInstanceController& controller, ObjectGuid group, uint32 now, float& x, float& y);

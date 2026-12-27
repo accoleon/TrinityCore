@@ -73,18 +73,17 @@ TEST_CASE("Stand opener: a melee member's cooldowns wait until its cleave reache
     CHECK(CleaveReaches(false, 30.0f, false, 8.0f));
 }
 
-TEST_CASE("Stand opener: a member at the stand goes for the kill-first creature it is ordered on", "[botstandopener]")
+TEST_CASE("Stand opener: a member goes for the kill-first creature it is ordered on", "[botstandopener]")
 {
     using BotStandOpener::TakesOrder;
     CHECK(TakesOrder(true, true, true, false));
-    // While the puller still draws, the member keeps what attacks the party.
-    CHECK_FALSE(TakesOrder(false, true, true, false));
+    CHECK(TakesOrder(false, true, true, false));    // while the puller draws, too
     // A guard or an escort has its own walk; any other creature comes to the stack.
     CHECK_FALSE(TakesOrder(true, false, true, false));
     CHECK_FALSE(TakesOrder(true, true, false, false));
-    // The prison on a member is broken during the draw too.
-    CHECK(TakesOrder(false, true, true, true));
-    CHECK_FALSE(TakesOrder(false, false, true, true));
+    // One with a ward walks and strikes: from the stand on.
+    CHECK(TakesOrder(true, true, false, true));
+    CHECK_FALSE(TakesOrder(false, true, false, true));
     // A summoner is taken before the stand too, by an order to strike it.
     CHECK(TakesOrder(false, true, false, false, true));
     CHECK_FALSE(TakesOrder(true, false, false, false, true));

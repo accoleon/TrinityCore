@@ -498,18 +498,6 @@ bool BotLustOrders::BurstWaits(Player const* bot, uint32 spell)
     return BotLustSchedule::BurstWaits(it->second.BurstSettles, it->second.BurstCloses, it->second.BurstNow, it->second.BurstLater, info ? CooldownSec(info, bot) : DEFAULT_BURST_SEC, {});
 }
 
-bool BotLustOrders::BurstOn(BotInstanceController& controller, ObjectGuid group, uint32 now)
-{
-    auto const it = controller.ResourceBoard().Lust.Schedules.find(group);
-    if (it == controller.ResourceBoard().Lust.Schedules.end() || !it->second.FightMs || getMSTimeDiff(it->second.FightMs, now) > FIGHT_GAP_MS)
-        return false;
-    BotLustPlan::ScheduleState const& state = it->second;
-    BotLustSchedule::Config const config;
-    if (state.BurstCloses)
-        return state.Fighting.size() >= config.BurstGatherCreatures;
-    return state.BurstStandMs && double(getMSTimeDiff(state.BurstStandMs, now)) < config.BurstWindowSec * 1000.0;
-}
-
 double BotLustOrders::GatherInSec(BotInstanceController& controller, ObjectGuid group, uint32 now, float& x, float& y)
 {
     auto const it = controller.ResourceBoard().Lust.Schedules.find(group);
