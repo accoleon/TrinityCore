@@ -278,6 +278,8 @@ namespace BotQuestDetail
     /// World thread, at startup: the loot, kill-credit and spawn indexes over every creature, which otherwise the first
     /// quest step that needs one builds inside its map's update.
     void BuildCreatureIndexes();
+    /// Part of BuildCreatureIndexes: the creatures whose SmartAI casts a spell.
+    void BuildSpellCasterIndex();
     /// Part of BuildCreatureIndexes: the creatures a spell summons as the caster's own.
     void BuildOwnedSummonIndex();
     std::vector<uint32> const& GetKillCreditCreatures(uint32 creditEntry);

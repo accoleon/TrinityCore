@@ -1,0 +1,22 @@
+# version.txt
+TrinityCore rev. e14367d642b3 2026-12-26 18:49:03 -0800 (slice/i1916d branch) (Linux, x86_64, Release, Static)
+# lock.txt
+lock asked 19:04:54.517340440
+locked	2026-12-27 03:04:54.607565	51	161	157	161	808	0
+released	2026-12-27 03:04:59.609899
+# stalls.txt
+# bots.txt
+19:04:56.497|Dalgoraai|staged
+19:04:56.576|Dalgoraai|parked
+19:04:57.589|Dalgorabi|staged
+19:04:57.597|Dalgorabi|parked
+19:04:58.687|Dalgoradi|staged
+19:04:58.742|Dalgoradi|parked
+19:04:59.784|Dalgoraci|staged
+19:04:59.813|Dalgoraci|parked
+# rows.txt
+name	reason	stopped_at
+Dalgoraai	no_route	2026-12-27 03:04:59
+Dalgorabi	no_route	2026-12-27 03:04:59
+Dalgoraci	no_route	2026-12-27 03:04:59
+Dalgoradi	no_route	2026-12-27 03:04:59

@@ -1,0 +1,26 @@
+# version.txt
+TrinityCore rev. ab374304cb8b 2026-12-26 17:05:46 -0800 (slice/i1916d branch) (Linux, x86_64, Release, Static)
+# lock.txt
+lock asked 18:48:03.536443287
+locked	2026-12-27 02:48:03.671889	46	157	153	157	757	0
+released	2026-12-27 02:48:08.688764
+# stalls.txt
+INFO BOTPERF_STALL world_tick end_ms=345294123 wall_ms=3134 cpu_ms=12 queued_ms=81 waits=2924 preempted=2 maps=10 cli=3124 longest=world_after_maps:3124
+INFO BOTPERF_STALL map_update map=0 end_ms=345294316 wall_ms=192 cpu_ms=106 queued_ms=84 waits=1 preempted=457 players=128 active_objects=2 relocation_notifies=60
+INFO BOTPERF_STALL world_maps end_ms=345294317 wall_ms=192 cpu_ms=0 queued_ms=0 waits=4 preempted=0 wait_workers=192
+INFO BOTPERF_STALL world_tick end_ms=345294317 wall_ms=193 cpu_ms=1 queued_ms=0 waits=4 preempted=0 maps=192 longest=world_maps:192
+# bots.txt
+18:48:08.695|Calgorabi|staged
+18:48:08.717|Calgorabi|parked
+18:48:09.805|Calgoradi|staged
+18:48:09.904|Calgoradi|parked
+18:48:10.919|Calgoraci|staged
+18:48:10.958|Calgoraci|parked
+18:48:12.012|Calgoraai|staged
+18:48:12.032|Calgoraai|parked
+# rows.txt
+name	reason	stopped_at
+Calgoraai	no_route	2026-12-27 02:48:12
+Calgorabi	no_route	2026-12-27 02:48:08
+Calgoraci	no_route	2026-12-27 02:48:10
+Calgoradi	no_route	2026-12-27 02:48:09

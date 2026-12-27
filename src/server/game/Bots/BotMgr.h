@@ -821,13 +821,15 @@ private:
 
     /// Load a bot's persisted goal into the cache; if it has no row yet,
     /// derive the default and persist it. Called from LoginBot.
-    void LoadBotGoal(ObjectGuid guid);
+    void LoadBotGoal(ObjectGuid guid, std::vector<QueryCallback>& reads);
+    void ApplyStoredGoal(ObjectGuid guid, PreparedQueryResult result);
     /// Write the goal to `character_bot_goal`.
     void SaveBotGoal(ObjectGuid guid, BotGoal goal);
 
     /// Load a bot's persisted guide-route cursor into the cache. Called from
     /// LoginBot, before the bot enters the world.
-    void LoadBotRoute(ObjectGuid guid);
+    void LoadBotRoute(ObjectGuid guid, std::vector<QueryCallback>& reads);
+    void ApplyStoredRoute(ObjectGuid guid, PreparedQueryResult result);
 
     /// Load the known quest defects of `bot_problematic_quests` into
     /// `_botProblems` (once, from Initialize).
@@ -848,6 +850,9 @@ private:
         uint32 QueuedMs = 0;
     };
     std::deque<QueuedBotLogin> _queuedLogins;   // bot-state: teardown BotMgr::RunTeardown
+    /// The stored goal, route cursor and rotation of a bot logging in, on their way from the database: it enters the world
+    /// once they are in (`DrainBotLogins`). World thread only.
+    std::map<ObjectGuid, std::vector<QueryCallback>> _loginReads;   // bot-state: teardown BotMgr::RunTeardown
     /// The bot login and logout time spent in this world tick, reset at the top of Update.
     uint32 _loginTickSpentUs = 0;
     uint32 _loginTickBudgetUs = LOGIN_TICK_BUDGET_MIN_US;

@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotDb.h"
 #include "BotBurstOrders.h"
 #include "BotMgrInternal.h"
 #include "BotInstanceLog.h"
@@ -349,6 +350,7 @@ void BotMgr::Initialize()
     BuildSceneTriggerIndex();
     // Per-entry spawn/phase/area-trigger facts, read-only afterwards; before the guides, whose dead-step rows
     // are checked against the spawns the world loaded.
+    BotDb::Start();
     BotWorldIndex::Build();
     BotSpawnIndex::Build();
     uint32 const indexStart = getMSTime();
@@ -431,6 +433,9 @@ void BotMgr::Initialize()
     sBotQuestMgr->LoadStoppedBots();
     // Route cursors written as a raw index get their Zygor step from the routes loaded now.
     sBotQuestMgr->ConvertRouteCursors();
+    BotQuestMgr::LoadCursorRoutes();
+    // The finder seats the last shutdown kept.
+    sBotLfgMgr->LoadSavedSeats();
 
     sBotPoolMgr->Initialize();
 
@@ -871,8 +876,9 @@ void BotMgr::Shutdown()
     for (ObjectGuid const& guid : guids)
         LogoutBot(guid, "shutdown", "framework");
 
-    // The learned enemy spell damage, written synchronously before the database closes.
+    // The learned enemy spell damage, then every statement still in the queue, before the database closes.
     sBotHealPredict->FlushLearned(true);
+    BotDb::Stop();
 
     // After the logouts above, so their events are in the file.
     sBotEventLog->Stop();
@@ -911,6 +917,7 @@ std::size_t BotMgr::CountBotState(ObjectGuid guid, std::size_t& kept) const
     std::size_t left = 0;
     left += _botSessions.count(guid);
     left += std::size_t(std::ranges::count_if(_queuedLogins, [guid](QueuedBotLogin const& login) { return login.Guid == guid; }));
+    left += _loginReads.count(guid);
     {
         std::lock_guard<std::mutex> selfLock(_selfBotMutex);
         left += _selfBots.count(guid);
@@ -1010,6 +1017,7 @@ void BotMgr::RunTeardown(ObjectGuid guid, Player* player, std::string_view reaso
     // The session and self-bot entries go last: the managers above read them while they stop the bot.
     _botSessions.erase(guid);
     std::erase_if(_queuedLogins, [guid](QueuedBotLogin const& login) { return login.Guid == guid; });
+    _loginReads.erase(guid);
     {
         std::lock_guard<std::mutex> lock(_selfBotMutex);
         _selfBots.erase(guid);
@@ -1290,7 +1298,7 @@ bool BotMgr::DeleteBotByName(std::string const& name, bool& deferred, std::strin
     sBotStageMgr->SetGearPinned(guid, false);
     CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_DEL_BOT_ROSTER);
     stmt->setUInt64(0, guid.GetCounter());
-    CharacterDatabase.Execute(stmt);
+    BotDb::Execute(stmt);
 
     if (WorldSession* session = GetBotSession(guid))
     {
@@ -1320,7 +1328,7 @@ void BotMgr::EraseBot(ObjectGuid guid, uint32 accountId, std::string const& name
         stmt->setUInt64(0, guid.GetCounter());
         trans->Append(stmt);
     }
-    CharacterDatabase.CommitTransaction(trans);
+    BotDb::Commit(trans);
 
     // The character's named talent build choice (memory and bot_talent_override).
     sBotTalentMgr->SetOverride(guid, "");
@@ -1581,7 +1589,7 @@ bool BotMgr::SetBotStrategyByName(std::string const& name, std::string const& st
     return sBotRotationMgr->SetBotStrategyByName(name, strategy, error);
 }
 
-void BotMgr::LoadBotGoal(ObjectGuid guid)
+void BotMgr::LoadBotGoal(ObjectGuid guid, std::vector<QueryCallback>& reads)
 {
     // A goal set in memory before the login (a stage file's `goal none` ahead of the first login) wins over the row,
     // which the asynchronous save may not have committed yet.
@@ -1597,8 +1605,20 @@ void BotMgr::LoadBotGoal(ObjectGuid guid)
 
     CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_CHARACTER_BOT_GOAL);
     stmt->setUInt64(0, guid.GetCounter());
+    reads.push_back(BotDb::Query(stmt)
+        .WithPreparedCallback([this, guid](PreparedQueryResult result) { ApplyStoredGoal(guid, std::move(result)); }));
+}
 
-    if (PreparedQueryResult result = CharacterDatabase.Query(stmt))
+void BotMgr::ApplyStoredGoal(ObjectGuid guid, PreparedQueryResult result)
+{
+    // A goal set since the login was asked for is newer than the row.
+    {
+        std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
+        if (_botGoals.contains(guid))
+            return;
+    }
+
+    if (result)
     {
         uint8 const raw = (*result)[0].GetUInt8();
         if (raw <= uint8(MAX_BOT_GOAL))
@@ -1637,10 +1657,10 @@ void BotMgr::SaveBotGoal(ObjectGuid guid, BotGoal goal)
     CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_REP_CHARACTER_BOT_GOAL);
     stmt->setUInt64(0, guid.GetCounter());
     stmt->setUInt8(1, uint8(goal));
-    CharacterDatabase.Execute(stmt);
+    BotDb::Execute(stmt);
 }
 
-void BotMgr::LoadBotRoute(ObjectGuid guid)
+void BotMgr::LoadBotRoute(ObjectGuid guid, std::vector<QueryCallback>& reads)
 {
     {
         std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
@@ -1650,7 +1670,12 @@ void BotMgr::LoadBotRoute(ObjectGuid guid)
     CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_CHARACTER_BOT_ROUTE);
     stmt->setUInt64(0, guid.GetCounter());
 
-    PreparedQueryResult result = CharacterDatabase.Query(stmt);
+    reads.push_back(BotDb::Query(stmt)
+        .WithPreparedCallback([this, guid](PreparedQueryResult result) { ApplyStoredRoute(guid, std::move(result)); }));
+}
+
+void BotMgr::ApplyStoredRoute(ObjectGuid guid, PreparedQueryResult result)
+{
     if (!result)
         return;
 
@@ -1671,8 +1696,9 @@ void BotMgr::LoadBotRoute(ObjectGuid guid)
     cursor.Chained = fields[7].GetUInt8() != 0;
     cursor.GiveUps = fields[8].IsNull() ? std::string() : fields[8].GetString();
     cursor.Valid = true;
+    // A cursor saved since the login was asked for is newer than the row.
     std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
-    _botRoutes[guid] = std::move(cursor);
+    _botRoutes.try_emplace(guid, std::move(cursor));
 }
 
 BotRouteCursor const* BotMgr::GetBotRouteCursor(ObjectGuid guid) const
@@ -1736,7 +1762,7 @@ void BotMgr::SaveBotRoute(ObjectGuid guid, std::string const& guideKey, uint32 s
         stmt->setNull(9);
     else
         stmt->setString(9, giveUps);
-    CharacterDatabase.Execute(stmt);
+    BotDb::Execute(stmt);
 }
 
 void BotMgr::HandleGroupChat(Player* sender, Group* group, std::string const& msg)

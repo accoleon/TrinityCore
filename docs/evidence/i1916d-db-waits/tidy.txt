@@ -1,0 +1,5 @@
+tidy: 9 changed header(s): 0 including .cpp file(s) analyzed for them
+tidy: base 9e8e54bc3c0f: 1 TU(s), 0 cached
+tidy: existing src/common/Utilities/AsyncCallbackProcessor.h:48: clang-analyzer-cplusplus.Move: Method called on moved-from object '_callbacks' of type 'std::vector' (in ProcessReadyCallbacks) [fp:a08fcd82eb41]
+tidy: 16 of 16 TU(s) compared in 619 s, 1 checked at the base: 0 new, 1 existing, 0 suppressed
+tidy exit 0

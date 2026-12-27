@@ -271,6 +271,8 @@ struct BotLfgFillPlan
 class TC_GAME_API BotLfgMgr
 {
 public:
+    /// The seats a shutdown kept (`bot_lfg_seat_restore`), read once at startup.
+    void LoadSavedSeats();
     static BotLfgMgr* instance();
 
     BotLfgMgr(BotLfgMgr const&) = delete;
@@ -763,10 +765,8 @@ private:
     /// queued role spec) - both per bot, both called only from WorldTick.
     void UpdateBot(Player* bot);
     void UpdateBotHandshakes(Player* bot);
-    /// The seats a shutdown kept (`bot_lfg_seat_restore`), read once at the
-    /// first world tick; `AdoptSavedSeat` makes a logged-in bot's row its assignment
+    /// `AdoptSavedSeat` makes a logged-in bot's saved seat its assignment
     /// again (role, dungeon, pending spec/era restore); `DropSavedSeat` deletes the row.
-    void LoadSavedSeats();
     void AdoptSavedSeat(Player* bot);
     void DropSavedSeat(ObjectGuid guid);
     void CheckStuckDungeonState(Player* bot);
@@ -849,7 +849,6 @@ private:
     /// `bot_lfg_seat_restore` rows read at boot and not yet adopted by a
     /// login (guid -> the seat), whether they were read, and the bots that have a row.
     std::map<ObjectGuid, Assignment> _savedSeats;   // bot-state: kept world-thread the seat a shutdown saved, adopted by the bot's next login
-    bool _savedSeatsLoaded = false;
     std::set<ObjectGuid> _seatRows;   // bot-state: kept world-thread the bots with a bot_lfg_seat_restore row, cleared when the login adopts it
     /// Staged bots (`BotPoolMgr::IsBotStaged`) that have left a finder run since they were last staged: the
     /// dungeon and raid self-queue passes over them, so a staged roster plays the run its stage file set up and

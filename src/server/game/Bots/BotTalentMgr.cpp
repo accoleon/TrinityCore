@@ -7,6 +7,7 @@
  * option) any later version.
  */
 
+#include "BotDb.h"
 #include "BotTalentMgr.h"
 #include "BotEventLog.h"
 #include "CryptoHash.h"
@@ -613,14 +614,14 @@ void BotTalentMgr::SetOverride(ObjectGuid guid, std::string const& name)
     {
         CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_DEL_BOT_TALENT_OVERRIDE);
         stmt->setUInt64(0, guid.GetCounter());
-        CharacterDatabase.Execute(stmt);
+        BotDb::Execute(stmt);
     }
     else
     {
         CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_REP_BOT_TALENT_OVERRIDE);
         stmt->setUInt64(0, guid.GetCounter());
         stmt->setString(1, name);
-        CharacterDatabase.Execute(stmt);
+        BotDb::Execute(stmt);
     }
 }
 

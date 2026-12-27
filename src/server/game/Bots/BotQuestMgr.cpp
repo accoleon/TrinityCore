@@ -21,6 +21,7 @@
 // BotQuestMgrCombat.cpp, BotQuestMgrRest.cpp, BotQuestMgrActivity.cpp; their shared helpers: BotQuestMgrInternal.h.
 
 #include "GitRevision.h"
+#include "BotDb.h"
 #include "BotConfig.h"
 #include "BotQuestMgr.h"
 #include "BotAI.h"
@@ -851,7 +852,7 @@ void BotQuestMgr::LoadStoppedBots()
         do
         {
             Field* f = result->Fetch();
-            _stopped.insert(ObjectGuid::Create<HighGuid::Player>(f[0].GetUInt64()));
+            _stopped[ObjectGuid::Create<HighGuid::Player>(f[0].GetUInt64())] = { f[1].GetString(), f[2].GetUInt32(), f[3].GetString() };
             BotEvent("Debug", "startup", "stops_row").By("framework").GuidCounter(f[0].GetUInt64()).Str("guide", f[1].GetString())
                 .UInt("step", f[2].GetUInt32()).Str("reason", f[3].GetString()).Emit();
         } while (result->NextRow());
@@ -867,23 +868,19 @@ bool BotQuestMgr::IsStepStopped(ObjectGuid guid) const
 
 uint32 BotQuestMgr::ResumeStopped(ObjectGuid guid, char const* why)
 {
+    StoppedAt stop;
     {
         std::lock_guard<std::mutex> lock(_stopMutex);
-        if (!_stopped.erase(guid))
+        auto const itr = _stopped.find(guid);
+        if (itr == _stopped.end())
             return 0;
+        stop = std::move(itr->second);
+        _stopped.erase(itr);
     }
-    {
-        BotEvent released("Pool", "park", "released");
-        released.Guid(guid).By("gm").Str("reason", why);
-        if (QueryResult row = CharacterDatabase.Query(Trinity::StringFormat(
-                "SELECT guide_key, step, reason FROM bot_stopped WHERE guid = {}", guid.GetCounter()).c_str()))
-            released.Str("guide", (*row)[0].GetString()).UInt("step", (*row)[1].GetUInt32()).Str("stop_reason", (*row)[2].GetString());
-        released.Emit();
-    }
-    BotPerf::Timed(BotPerf::Id::SyncDirectWrite, [&] { CharacterDatabase.DirectExecute(Trinity::StringFormat(
-        "DELETE FROM bot_stopped WHERE guid = {}", guid.GetCounter()).c_str()); });
-    BotPerf::Timed(BotPerf::Id::SyncDirectWrite, [&] { CharacterDatabase.DirectExecute(Trinity::StringFormat(
-        "DELETE FROM bot_stop_release WHERE guid = {}", guid.GetCounter()).c_str()); });
+    BotEvent("Pool", "park", "released").Guid(guid).By("gm").Str("reason", why).Str("guide", stop.Guide).UInt("step", stop.Step)
+        .Str("stop_reason", stop.Reason).Emit();
+    BotDb::Execute(Trinity::StringFormat("DELETE FROM bot_stopped WHERE guid = {}", guid.GetCounter()).c_str());
+    BotDb::Execute(Trinity::StringFormat("DELETE FROM bot_stop_release WHERE guid = {}", guid.GetCounter()).c_str());
 
     SetOpenHint(guid.GetCounter(), "gm_resume", true);
 
@@ -899,7 +896,8 @@ uint32 BotQuestMgr::ResumeAllStopped(std::vector<ObjectGuid>* cleared, char cons
     std::vector<ObjectGuid> guids;
     {
         std::lock_guard<std::mutex> lock(_stopMutex);
-        guids.assign(_stopped.begin(), _stopped.end());
+        for (auto const& [guid, stop] : _stopped)
+            guids.push_back(guid);
     }
     uint32 count = 0;
     for (ObjectGuid const& guid : guids)
@@ -972,13 +970,14 @@ void BotQuestMgr::FailStep(Player* bot, State& state, uint32 questId, char const
         CharacterDatabase.EscapeString(r);
         CharacterDatabase.EscapeString(d);
         CharacterDatabase.EscapeString(b);
-        BotPerf::Timed(BotPerf::Id::SyncDirectWrite, [&] { CharacterDatabase.DirectExecute(Trinity::StringFormat(
+        // The stop holds from `_stopped` on; the row is for the next boot.
+        BotDb::Execute(Trinity::StringFormat(
             "REPLACE INTO bot_stopped (guid, kind, guide_key, step, quest_id, reason, detail, attempts, build, stopped_at) "
             "VALUES ({}, 'quest', '{}', {}, {}, '{}', '{}', {}, '{}', NOW())",
-            bot->GetGUID().GetCounter(), g, stepIndex, questId, r, d, uint32(state.StepAttempts), b).c_str()); });
+            bot->GetGUID().GetCounter(), g, stepIndex, questId, r, d, uint32(state.StepAttempts), b));
         {
             std::lock_guard<std::mutex> lock(_stopMutex);
-            _stopped.insert(bot->GetGUID());
+            _stopped[bot->GetGUID()] = { guide, stepIndex, reason };
         }
         BotEvent("Pool", "park", "parked").Bot(bot).By("framework").Str("kind", "stop").Str("stop_kind", "quest")
             .Str("guide", guide).UInt("step", stepIndex).Str("reason", reason).Str("detail", detail)
@@ -1438,11 +1437,8 @@ void BotQuestMgr::TrackProgress(Player* bot, State& state, uint32 now)
         if (seed)
         {
             // A restart keeps the stored row; only a missing one is seeded with "now".
-            CharacterDatabasePreparedStatement* sel = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_LEVEL_HISTORY);
-            sel->setUInt64(0, bot->GetGUID().GetCounter());
-            sel->setUInt8(1, level);
-            if (PreparedQueryResult res = BotPerf::Timed(BotPerf::Id::SyncLevelHistory, [&] { return CharacterDatabase.Query(sel); }))
-                state.LevelPlayedS = std::min(played, (*res)[0].GetUInt32());
+            if (auto const stored = state.StoredLevelPlayedS.find(level); stored != state.StoredLevelPlayedS.end())
+                state.LevelPlayedS = std::min(played, stored->second);
         }
         CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(
             seed ? CHAR_INS_BOT_LEVEL_SEED : CHAR_REP_BOT_LEVEL_HISTORY);
@@ -1450,7 +1446,7 @@ void BotQuestMgr::TrackProgress(Player* bot, State& state, uint32 now)
         stmt->setUInt8(1, level);
         stmt->setUInt32(2, played);
         stmt->setString(3, bot->GetName());
-        CharacterDatabase.Execute(stmt);
+        BotDb::Execute(stmt);
     }
 
     std::string const& key = state.Route->Key;

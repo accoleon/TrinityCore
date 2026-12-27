@@ -79,7 +79,6 @@ char const* Name(Id id)
         case Id::QuestUpdateBot:        return "quest_update_bot";
         case Id::BotMgrUpdate:          return "bot_mgr_update";
         case Id::RouteLoad:             return "route_load";
-        case Id::SyncRouteHistory:      return "sync_db_route_history";
         case Id::SyncSaiKillCredit:     return "sync_db_sai_kill_credit";
         case Id::SyncSpellKillCredit:   return "sync_spell_kill_credit";
         case Id::AreaTriggerScan:       return "area_trigger_scan";
@@ -120,8 +119,6 @@ char const* Name(Id id)
         case Id::BotSessionsLoop:       return "bot_sessions_loop";
         case Id::LfgWorldTick:          return "lfg_world_tick";
         case Id::GroupStuckUpdate:      return "group_stuck_update";
-        case Id::SyncRouteDeaths:       return "sync_db_route_deaths";
-        case Id::SyncLevelHistory:      return "sync_db_level_history";
         case Id::SyncFindStep:          return "sync_db_find_step";
         case Id::SyncRoster:            return "sync_db_roster";
         case Id::SyncBotLogin:          return "sync_db_bot_login";

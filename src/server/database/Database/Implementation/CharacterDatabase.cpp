@@ -918,11 +918,11 @@ void CharacterDatabaseConnection::DoPrepareStatements()
 
     // Bots (local): persisted per-character goal
     PrepareStatement(CHAR_SEL_CHARACTER_BOT_GOAL, "SELECT goal FROM character_bot_goal WHERE guid = ?", CONNECTION_SYNCH);
-    PrepareStatement(CHAR_REP_CHARACTER_BOT_GOAL, "REPLACE INTO character_bot_goal (guid, goal) VALUES (?, ?)", CONNECTION_ASYNC);
+    PrepareStatement(CHAR_REP_CHARACTER_BOT_GOAL, "REPLACE INTO character_bot_goal (guid, goal) VALUES (?, ?)", CONNECTION_SYNCH);
 
     // Bots (local): persisted per-character guide route cursor (guide + step)
     PrepareStatement(CHAR_SEL_CHARACTER_BOT_ROUTE, "SELECT guide_key, step, goal, step_attempts, step_played_s, fail_step, step_order, chained, giveups FROM character_bot_route WHERE guid = ?", CONNECTION_SYNCH);
-    PrepareStatement(CHAR_REP_CHARACTER_BOT_ROUTE, "REPLACE INTO character_bot_route (guid, guide_key, step, goal, step_attempts, step_played_s, fail_step, step_order, chained, giveups) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", CONNECTION_ASYNC);
+    PrepareStatement(CHAR_REP_CHARACTER_BOT_ROUTE, "REPLACE INTO character_bot_route (guid, guide_key, step, goal, step_attempts, step_played_s, fail_step, step_order, chained, giveups) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", CONNECTION_SYNCH);
 
     // Bots (local): the transport helper. The saved position is what a parked
     // bot's next login loads, so `.bots teleport` writes it for an offline bot and
@@ -978,10 +978,10 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     PrepareStatement(CHAR_UPD_BOT_GROUP_STUCK_FIXED, "UPDATE bot_group_stuck SET fixed = 1 WHERE map_id = ? AND classification = ? AND detail = ?", CONNECTION_SYNCH);
     // The triage state of a stuck row; `fixed` is untouched by it.
     PrepareStatement(CHAR_UPD_BOT_GROUP_STUCK_DECISION, "UPDATE bot_group_stuck SET `Decision` = ? WHERE map_id = ? AND classification = ? AND detail = ?", CONNECTION_SYNCH);
-    PrepareStatement(CHAR_INS_BOT_ROUTE_HISTORY, "INSERT INTO bot_route_history (guid, name, race, class, route_key, map_id, entered_at, exited_at, active_ms, level_entry, xp_entry, level_exit, xp_exit, steps_total, steps_executed, steps_skipped, quests_accepted, quests_completed, quests_given_up_fatal, quests_given_up_other, deaths, travel_ms, xp_travel, exit_reason, successor_key, route_transitions, source) VALUES (?, ?, ?, ?, ?, ?, FROM_UNIXTIME(?), FROM_UNIXTIME(?), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", CONNECTION_ASYNC);
-    PrepareStatement(CHAR_REP_BOT_LEVEL_HISTORY, "REPLACE INTO bot_level_history (guid, level, played_s, reached_at, name) VALUES (?, ?, ?, NOW(), ?)", CONNECTION_ASYNC);
-    PrepareStatement(CHAR_INS_BOT_LEVEL_SEED, "INSERT IGNORE INTO bot_level_history (guid, level, played_s, reached_at, name) VALUES (?, ?, ?, NOW(), ?)", CONNECTION_ASYNC);
-    PrepareStatement(CHAR_SEL_BOT_LEVEL_HISTORY, "SELECT played_s FROM bot_level_history WHERE guid = ? AND level = ?", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_INS_BOT_ROUTE_HISTORY, "INSERT INTO bot_route_history (guid, name, race, class, route_key, map_id, entered_at, exited_at, active_ms, level_entry, xp_entry, level_exit, xp_exit, steps_total, steps_executed, steps_skipped, quests_accepted, quests_completed, quests_given_up_fatal, quests_given_up_other, deaths, travel_ms, xp_travel, exit_reason, successor_key, route_transitions, source) VALUES (?, ?, ?, ?, ?, ?, FROM_UNIXTIME(?), FROM_UNIXTIME(?), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_REP_BOT_LEVEL_HISTORY, "REPLACE INTO bot_level_history (guid, level, played_s, reached_at, name) VALUES (?, ?, ?, NOW(), ?)", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_INS_BOT_LEVEL_SEED, "INSERT IGNORE INTO bot_level_history (guid, level, played_s, reached_at, name) VALUES (?, ?, ?, NOW(), ?)", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_SEL_BOT_LEVEL_HISTORY, "SELECT level, played_s FROM bot_level_history WHERE guid = ?", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_ROUTE_HISTORY_FINISHED, "SELECT DISTINCT route_key FROM bot_route_history WHERE guid = ? AND exit_reason IN ('reselect', 'park', 'next_chain')", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_ROUTE_HISTORY_DEATHS, "SELECT route_key, level_exit, deaths FROM bot_route_history WHERE guid = ? AND deaths > 0 AND exit_reason <> 'goal_change'", CONNECTION_SYNCH);
 
@@ -990,19 +990,19 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     // `.bots logout` from being undone by the auto-login reconcile.
     PrepareStatement(CHAR_SEL_BOT_ROSTER, "SELECT r.guid, r.account_id, r.enabled, r.mode = 'staged', COALESCE(c.primarySpecialization, 0), COALESCE(c.chromieTimeExpansionId, 0), r.avg_item_level "
         "FROM character_bot_roster r LEFT JOIN characters c ON c.guid = r.guid", CONNECTION_SYNCH);
-    PrepareStatement(CHAR_UPS_BOT_ROSTER, "INSERT INTO character_bot_roster (guid, account_id, enabled, mode) VALUES (?, ?, ?, IF(? = 1, 'staged', 'auto')) ON DUPLICATE KEY UPDATE account_id = VALUES(account_id), enabled = VALUES(enabled), mode = VALUES(mode)", CONNECTION_BOTH);
-    PrepareStatement(CHAR_UPD_BOT_ROSTER_LOGIN, "UPDATE character_bot_roster SET last_login = NOW() WHERE guid = ?", CONNECTION_ASYNC);
-    PrepareStatement(CHAR_UPD_BOT_ROSTER_LOGOUT, "UPDATE character_bot_roster SET last_logout = NOW(), avg_item_level = ? WHERE guid = ?", CONNECTION_ASYNC);
-    PrepareStatement(CHAR_DEL_BOT_ROSTER, "DELETE FROM character_bot_roster WHERE guid = ?", CONNECTION_ASYNC);
-    PrepareStatement(CHAR_DEL_CHARACTER_BOT_GOAL, "DELETE FROM character_bot_goal WHERE guid = ?", CONNECTION_ASYNC);
-    PrepareStatement(CHAR_DEL_CHARACTER_BOT_ROUTE, "DELETE FROM character_bot_route WHERE guid = ?", CONNECTION_ASYNC);
-    PrepareStatement(CHAR_DEL_CHARACTER_BOT_ROTATION, "DELETE FROM character_bot_rotation WHERE guid = ?", CONNECTION_ASYNC);
-    PrepareStatement(CHAR_DEL_BOT_STOPPED, "DELETE FROM bot_stopped WHERE guid = ?", CONNECTION_ASYNC);
-    PrepareStatement(CHAR_DEL_BOT_STOP_RELEASE, "DELETE FROM bot_stop_release WHERE guid = ?", CONNECTION_ASYNC);
-    PrepareStatement(CHAR_DEL_BOT_LEVEL_HISTORY, "DELETE FROM bot_level_history WHERE guid = ?", CONNECTION_ASYNC);
-    PrepareStatement(CHAR_DEL_BOT_ROUTE_HISTORY, "DELETE FROM bot_route_history WHERE guid = ?", CONNECTION_ASYNC);
-    PrepareStatement(CHAR_DEL_BOT_FIGHT_EVENTS, "DELETE e FROM bot_fight_event e INNER JOIN bot_fight f ON f.id = e.fight_id WHERE f.guid = ?", CONNECTION_ASYNC);
-    PrepareStatement(CHAR_DEL_BOT_FIGHTS, "DELETE FROM bot_fight WHERE guid = ?", CONNECTION_ASYNC);
+    PrepareStatement(CHAR_UPS_BOT_ROSTER, "INSERT INTO character_bot_roster (guid, account_id, enabled, mode) VALUES (?, ?, ?, IF(? = 1, 'staged', 'auto')) ON DUPLICATE KEY UPDATE account_id = VALUES(account_id), enabled = VALUES(enabled), mode = VALUES(mode)", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_UPD_BOT_ROSTER_LOGIN, "UPDATE character_bot_roster SET last_login = NOW() WHERE guid = ?", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_UPD_BOT_ROSTER_LOGOUT, "UPDATE character_bot_roster SET last_logout = NOW(), avg_item_level = ? WHERE guid = ?", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_DEL_BOT_ROSTER, "DELETE FROM character_bot_roster WHERE guid = ?", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_DEL_CHARACTER_BOT_GOAL, "DELETE FROM character_bot_goal WHERE guid = ?", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_DEL_CHARACTER_BOT_ROUTE, "DELETE FROM character_bot_route WHERE guid = ?", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_DEL_CHARACTER_BOT_ROTATION, "DELETE FROM character_bot_rotation WHERE guid = ?", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_DEL_BOT_STOPPED, "DELETE FROM bot_stopped WHERE guid = ?", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_DEL_BOT_STOP_RELEASE, "DELETE FROM bot_stop_release WHERE guid = ?", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_DEL_BOT_LEVEL_HISTORY, "DELETE FROM bot_level_history WHERE guid = ?", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_DEL_BOT_ROUTE_HISTORY, "DELETE FROM bot_route_history WHERE guid = ?", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_DEL_BOT_FIGHT_EVENTS, "DELETE e FROM bot_fight_event e INNER JOIN bot_fight f ON f.id = e.fight_id WHERE f.guid = ?", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_DEL_BOT_FIGHTS, "DELETE FROM bot_fight WHERE guid = ?", CONNECTION_SYNCH);
     // The specialization every roster bot carries (the damage-spec policy's
     // diversity counts). `class` is a reserved word, hence the backticks.
     PrepareStatement(CHAR_SEL_BOT_ROSTER_SPECS, "SELECT c.guid, c.`class`, c.primarySpecialization FROM characters c INNER JOIN character_bot_roster r ON r.guid = c.guid", CONNECTION_SYNCH);
@@ -1102,12 +1102,12 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     PrepareStatement(CHAR_SEL_BOT_DISPEL_SKIP, "SELECT spell_id FROM bot_dispel_skip", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_ROTATION_SPEC, "SELECT `class`, spec_id FROM bot_rotation_spec", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_CHARACTER_BOT_ROTATION, "SELECT spec_id, strategy FROM character_bot_rotation WHERE guid = ?", CONNECTION_SYNCH);
-    PrepareStatement(CHAR_REP_CHARACTER_BOT_ROTATION, "REPLACE INTO character_bot_rotation (guid, spec_id, strategy) VALUES (?, ?, ?)", CONNECTION_ASYNC);
+    PrepareStatement(CHAR_REP_CHARACTER_BOT_ROTATION, "REPLACE INTO character_bot_rotation (guid, spec_id, strategy) VALUES (?, ?, ?)", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_TALENT_BUILD, "SELECT spec_id, step_order, trait_node_id, trait_node_entry_id FROM bot_talent_build ORDER BY spec_id, step_order", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_TALENT_NAMED_BUILD, "SELECT name, spec_id, export_string, source FROM bot_talent_named_build ORDER BY name", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_TALENT_OVERRIDE, "SELECT guid, build_name FROM bot_talent_override", CONNECTION_SYNCH);
-    PrepareStatement(CHAR_REP_BOT_TALENT_OVERRIDE, "REPLACE INTO bot_talent_override (guid, build_name) VALUES (?, ?)", CONNECTION_ASYNC);
-    PrepareStatement(CHAR_DEL_BOT_TALENT_OVERRIDE, "DELETE FROM bot_talent_override WHERE guid = ?", CONNECTION_ASYNC);
+    PrepareStatement(CHAR_REP_BOT_TALENT_OVERRIDE, "REPLACE INTO bot_talent_override (guid, build_name) VALUES (?, ?)", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_DEL_BOT_TALENT_OVERRIDE, "DELETE FROM bot_talent_override WHERE guid = ?", CONNECTION_SYNCH);
 }
 
 std::string GetAccountBankItemsQuery(std::string const& authSchema, uint32 battlenetAccountId)

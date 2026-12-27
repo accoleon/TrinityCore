@@ -75,7 +75,6 @@ namespace BotPerf
         QuestUpdateBot,         // BotQuestMgr::UpdateBot, whole body (map threads); acted = passed the action throttle
         BotMgrUpdate,           // BotMgr::Update, whole body (world thread)
         RouteLoad,              // BotGuideMgr::LoadRoute cache-miss path, incl. the LoadRouteSteps DB queries
-        SyncRouteHistory,       // CharacterDatabase.Query for finished route history
         SyncSaiKillCredit,      // WorldDatabase.Query for the smart_scripts kill-credit entries (once)
         SyncSpellKillCredit,    // SpellMgr scan for kill-credit spell effects (once)
         AreaTriggerScan,        // BotMgr::ReportAreaTriggers, one bot's scan pass (world thread)
@@ -116,14 +115,12 @@ namespace BotPerf
         BotSessionsLoop,        // BotMgr::Update's per-bot session loop (world thread): teleport acks, area triggers, logouts
         LfgWorldTick,           // BotLfgMgr::WorldTick (world thread)
         GroupStuckUpdate,       // BotGroupStuckMgr::Update (world thread)
-        SyncRouteDeaths,        // CharacterDatabase.Query for the bot's route-history deaths (BotQuestMgr::EnsureStarted)
-        SyncLevelHistory,       // CharacterDatabase.Query for the bot's level history row (BotQuestMgr::TrackProgress seed)
         SyncFindStep,           // CharacterDatabase.PQuery for a guide step not in the route cache (BotGuideMgr::FindStepById)
-        SyncRoster,             // BotPoolMgr::LoadRoster's CharacterDatabase.Query (world thread, every roster reload)
-        SyncBotLogin,           // the per-login CharacterDatabase.Query set: goal, route, rotation, stored goal
+        SyncRoster,             // BotPoolMgr::LoadRoster's CharacterDatabase.Query (startup)
+        SyncBotLogin,           // BotMgr::GetStoredBotGoal's CharacterDatabase.Query (staging)
         SyncBotAccount,         // LoginDatabase queries: BotMgr::EnsureBotGameAccount (bot creation), BotPoolMgr::ResolveAccountIds (first login)
         SyncOnceIndex,          // the read-once smart_scripts / areatrigger indexes (first use, then cached)
-        SyncDirectWrite,        // CharacterDatabase.DirectExecute from bot code (route stop, LFG seat keep, problem marks)
+        SyncDirectWrite,        // CharacterDatabase.DirectExecute from bot code (boot conversions, console commands on parked bots and problem marks)
         EncounterActivePolicy,  // BotEncounter::ActivePolicy on a dungeon map (map threads); acted = a policy was engaged
         EncounterBossFind,      // count only: one FindNearestCreature boss lookup in BotEncounter::EngagedBosses; acted = the boss was in combat
         EncounterPolicyCache,   // count only: one boss-entry lookup in BotEncounter::EngagedBosses; acted = answered from the per-bot per-tick cache (misses = calls - acted)

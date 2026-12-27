@@ -20,8 +20,10 @@
 
 #include "Define.h"
 #include "ObjectGuid.h"
+#include "QueryCallback.h"
 #include <map>
 #include <memory>
+#include <optional>
 #include <mutex>
 #include <set>
 #include <string>
@@ -206,6 +208,10 @@ public:
     void MarkBotLogin(ObjectGuid guid);
     /// `primarySpecialization`, `chromieTimeExpansionId` and `averageItemLevel` are the bot's
     /// spec, timeline and average equipped item level at the logout, kept for the offline pool reuse.
+    /// The game account \a gameAccountId exists with this name under this Battle.net account.
+    void NoteGameAccount(uint32 gameAccountId, uint32 bnetAccountId, std::string const& bnetEmail, std::string const& name);
+    /// The name of a game account. False when there is none.
+    bool GameAccountName(uint32 gameAccountId, std::string& name);
     void MarkBotLogout(ObjectGuid guid, uint32 primarySpecialization, uint32 chromieTimeExpansionId, float averageItemLevel);
     /// Refresh a roster member's saved Chromie Time record after an offline write.
     void SetRosterChromieTime(ObjectGuid guid, uint32 chromieTimeExpansionId);
@@ -273,7 +279,12 @@ private:
         bool Deferred = false;
     };
 
-    void LoadRoster();
+    /// The roster of `character_bot_roster` into `_roster`. \a wait blocks (startup); without it the rows are taken on a later tick, and
+    /// only when the roster in memory did not change meanwhile.
+    void LoadRoster(bool wait);
+    void TakeRoster(PreparedQueryResult result);
+    /// The names and Battle.net accounts of the roster's game accounts, read once at startup.
+    void LoadGameAccounts();
     void ReadPoolConfig(uint32& min, uint32& max) const;
     void ReloadPoolConfig();
     void AdoptExistingBots();
@@ -292,7 +303,7 @@ private:
     void RecordLoginFailure(ObjectGuid guid, LoginState& state, std::string const& reason);
     void ParkBot(ObjectGuid guid, std::string const& reason, std::string const& detail, uint32 attempts, uint32 account);
     void WriteRosterRow(BotRosterEntry const& entry);
-    /// The Battle.net account of a game account, from the login database the first time and from `_bnetAccounts` after that.
+    /// The Battle.net account of a game account, from `_gameAccounts`; one not in it is read from the login database.
     bool ResolveAccountIds(uint32 gameAccountId, uint32& bnetAccountId, std::string& bnetEmail);
     uint32 CountEnabled() const;
     uint32 CountOnlineEnabled() const;
@@ -304,8 +315,19 @@ private:
     std::map<ObjectGuid, BotRosterEntry> _roster;   // bot-state: kept world-thread the persisted roster (character_bot_roster) the pool logs bots in from
     /// Retry bookkeeping per bot the pool tried to log in.
     std::map<ObjectGuid, LoginState> _logins;   // bot-state: kept world-thread the pool's login retry bookkeeping, which brings an enabled bot back after a logout
-    /// Id and email of the Battle.net account per game account: a relogin does not make the world thread wait for the login database.
-    std::map<uint32, std::pair<uint32, std::string>> _bnetAccounts;
+    /// Name, and id and email of the Battle.net account, per game account: a login does not make the world thread wait for the login database.
+    struct GameAccount
+    {
+        uint32 BnetAccountId = 0;
+        std::string BnetEmail;
+        std::string Name;
+    };
+    std::map<uint32, GameAccount> _gameAccounts;
+    /// The roster reload on its way from the database, and `_rosterChanges` when it was asked for.
+    std::optional<QueryCallback> _rosterRead;
+    uint32 _rosterReadAt = 0;
+    /// Counts every change of `_roster` made in memory.
+    uint32 _rosterChanges = 0;
     /// Enabled bots that are kept online beyond `Bot.AutoLogin.Max` because a
     /// wait's fill holds them (`SetBotHeld`).
     void EraseHeld(ObjectGuid guid);

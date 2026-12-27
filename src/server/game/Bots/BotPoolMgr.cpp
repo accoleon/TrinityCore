@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotDb.h"
 #include "BotPoolMgr.h"
 #include "BotConfig.h"
 #include "BotPerf.h"
@@ -46,6 +47,8 @@ namespace
     /// How often the persisted roster is re-read, so a row enabled/disabled in
     /// the DB (or by `.bots login`/`logout`) is honoured without a restart.
     constexpr uint32 ROSTER_RELOAD_MS = 30000;
+    /// A reload dropped because the roster changed meanwhile is asked for again after this.
+    constexpr uint32 ROSTER_REREAD_MS = 1000;
     /// How long a login issued by the pool may take before it is judged. A bot
     /// login resolves its query holder in the next world tick, so this only ever
     /// expires for a login that cannot produce a player (e.g. a character whose
@@ -78,7 +81,8 @@ void BotPoolMgr::Initialize()
 
     // The roster is loaded even when the framework is off: `.bots login` can put
     // a bot in the world either way, and `.bots list` reports the pool state.
-    LoadRoster();
+    LoadRoster(true);
+    LoadGameAccounts();
 
     if (!sBotConfig->Enabled)
         return;
@@ -123,11 +127,14 @@ void BotPoolMgr::Update(uint32 diff)
     if (_reloadTimer <= diff)
     {
         _reloadTimer = ROSTER_RELOAD_MS;
-        LoadRoster();
+        LoadRoster(false);
         ReloadPoolConfig();
     }
     else
         _reloadTimer -= diff;
+
+    if (_rosterRead && _rosterRead->InvokeIfReady())
+        _rosterRead.reset();
 
     // A config reload publishes a new snapshot: pick Min/Max up at once.
     if (static_cast<void const*>(sBotConfig) != _configSeen)
@@ -229,13 +236,51 @@ void BotPoolMgr::ReloadPoolConfig()
         BotEvent("Pool", "roster", "short").By("framework").UInt("short", _min - CountEnabled()).UInt("min", _min).Emit();
 }
 
-void BotPoolMgr::LoadRoster()
+void BotPoolMgr::LoadRoster(bool wait)
 {
-    BotPerf::Scope const perfScope(BotPerf::Id::SyncRoster);
+    if (wait)
+    {
+        BotPerf::Scope const perfScope(BotPerf::Id::SyncRoster);
+        TakeRoster(CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_ROSTER)));
+        return;
+    }
+
+    if (_rosterRead)
+        return;
+    _rosterReadAt = _rosterChanges;
+    _rosterRead = BotDb::Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_ROSTER))
+        .WithPreparedCallback([this](PreparedQueryResult result)
+    {
+        // The roster in memory is the authority: rows read before its last change are dropped and read again.
+        if (_rosterReadAt == _rosterChanges)
+            TakeRoster(std::move(result));
+        else
+            _reloadTimer = std::min(_reloadTimer, ROSTER_REREAD_MS);
+    });
+}
+
+void BotPoolMgr::LoadGameAccounts()
+{
+    std::string ids;
+    for (auto const& [guid, entry] : _roster)
+        ids += (ids.empty() ? "" : ",") + std::to_string(entry.GameAccountId);
+    if (ids.empty())
+        return;
+
+    if (QueryResult result = LoginDatabase.Query(Trinity::StringFormat("SELECT a.id AS account_id, a.username, b.id AS bnet_id, b.email FROM account a "
+        "JOIN battlenet_accounts b ON b.id = a.battlenet_account WHERE a.id IN ({})", ids).c_str()))
+        do
+        {
+            Field* fields = result->Fetch();
+            NoteGameAccount(fields[0].GetUInt32(), fields[2].GetUInt32(), fields[3].GetString(), fields[1].GetString());
+        } while (result->NextRow());
+}
+
+void BotPoolMgr::TakeRoster(PreparedQueryResult result)
+{
     _roster.clear();
 
-    CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_ROSTER);
-    if (PreparedQueryResult result = CharacterDatabase.Query(stmt))
+    if (result)
     {
         do
         {
@@ -1014,6 +1059,7 @@ bool BotPoolMgr::IsInRoster(ObjectGuid guid) const
 
 void BotPoolMgr::ForgetBot(ObjectGuid guid)
 {
+    ++_rosterChanges;
     _roster.erase(guid);
     _logins.erase(guid);
     EraseHeld(guid);
@@ -1056,14 +1102,16 @@ void BotPoolMgr::MarkBotLogin(ObjectGuid guid)
 
     CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_UPD_BOT_ROSTER_LOGIN);
     stmt->setUInt64(0, guid.GetCounter());
-    CharacterDatabase.Execute(stmt);
+    BotDb::Execute(stmt);
 }
 
 void BotPoolMgr::SetRosterChromieTime(ObjectGuid guid, uint32 chromieTimeExpansionId)
 {
     auto itr = _roster.find(guid);
-    if (itr != _roster.end())
-        itr->second.ChromieTimeExpansionId = chromieTimeExpansionId;
+    if (itr == _roster.end())
+        return;
+    ++_rosterChanges;
+    itr->second.ChromieTimeExpansionId = chromieTimeExpansionId;
 }
 
 void BotPoolMgr::MarkBotLogout(ObjectGuid guid, uint32 primarySpecialization, uint32 chromieTimeExpansionId, float averageItemLevel)
@@ -1072,6 +1120,7 @@ void BotPoolMgr::MarkBotLogout(ObjectGuid guid, uint32 primarySpecialization, ui
     if (itr == _roster.end())
         return;
 
+    ++_rosterChanges;
     itr->second.PrimarySpecialization = primarySpecialization;
     itr->second.ChromieTimeExpansionId = chromieTimeExpansionId;
     itr->second.AverageItemLevel = averageItemLevel;
@@ -1079,7 +1128,7 @@ void BotPoolMgr::MarkBotLogout(ObjectGuid guid, uint32 primarySpecialization, ui
     CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_UPD_BOT_ROSTER_LOGOUT);
     stmt->setFloat(0, averageItemLevel);
     stmt->setUInt64(1, guid.GetCounter());
-    CharacterDatabase.Execute(stmt);
+    BotDb::Execute(stmt);
 }
 
 std::size_t BotPoolMgr::CountBotState(ObjectGuid guid, std::size_t& kept) const
@@ -1096,31 +1145,49 @@ std::size_t BotPoolMgr::CountBotState(ObjectGuid guid, std::size_t& kept) const
 
 void BotPoolMgr::WriteRosterRow(BotRosterEntry const& entry)
 {
+    ++_rosterChanges;
     CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_UPS_BOT_ROSTER);
     stmt->setUInt64(0, entry.Guid.GetCounter());
     stmt->setUInt32(1, entry.GameAccountId);
     stmt->setUInt8(2, entry.Enabled ? 1 : 0);
     stmt->setUInt8(3, entry.Staged ? 1 : 0);
-    // The full-row upsert goes through the synchronous connection: the pool's async workers each hold their own
-    // connection and run queued statements concurrently, so two writes of one guid could land in the wrong order.
-    BotPerf::Timed(BotPerf::Id::SyncDirectWrite, [&] { CharacterDatabase.DirectExecute(stmt); });
+    BotDb::Execute(stmt);
 }
 
 bool BotPoolMgr::ResolveAccountIds(uint32 gameAccountId, uint32& bnetAccountId, std::string& bnetEmail)
 {
-    if (auto const known = _bnetAccounts.find(gameAccountId); known != _bnetAccounts.end())
+    if (auto const known = _gameAccounts.find(gameAccountId); known != _gameAccounts.end())
     {
-        std::tie(bnetAccountId, bnetEmail) = known->second;
+        bnetAccountId = known->second.BnetAccountId;
+        bnetEmail = known->second.BnetEmail;
         return true;
     }
 
     BotPerf::Scope const perfScope(BotPerf::Id::SyncBotAccount);
+    std::string name;
     bnetAccountId = Battlenet::AccountMgr::GetIdByGameAccount(gameAccountId);
-    if (!bnetAccountId || !Battlenet::AccountMgr::GetName(bnetAccountId, bnetEmail))
+    if (!bnetAccountId || !Battlenet::AccountMgr::GetName(bnetAccountId, bnetEmail) || !AccountMgr::GetName(gameAccountId, name))
         return false;
 
-    _bnetAccounts.emplace(gameAccountId, std::pair(bnetAccountId, bnetEmail));
+    NoteGameAccount(gameAccountId, bnetAccountId, bnetEmail, name);
     return true;
+}
+
+void BotPoolMgr::NoteGameAccount(uint32 gameAccountId, uint32 bnetAccountId, std::string const& bnetEmail, std::string const& name)
+{
+    _gameAccounts.insert_or_assign(gameAccountId, GameAccount{ bnetAccountId, bnetEmail, name });
+}
+
+bool BotPoolMgr::GameAccountName(uint32 gameAccountId, std::string& name)
+{
+    if (auto const known = _gameAccounts.find(gameAccountId); known != _gameAccounts.end())
+    {
+        name = known->second.Name;
+        return true;
+    }
+
+    BotPerf::Scope const perfScope(BotPerf::Id::SyncBotAccount);
+    return AccountMgr::GetName(gameAccountId, name);
 }
 
 uint32 BotPoolMgr::CountEnabled() const

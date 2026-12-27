@@ -1,3 +1,4 @@
+#include "BotDb.h"
 #include "BotNavLinks.h"
 #include "BotStageMgr.h"
 #include "MythicPlusMgr.h"
@@ -1068,7 +1069,8 @@ void BotStageMgr::SetGearPinned(ObjectGuid guid, bool pinned)
         if (pinned ? !_gearPinned.insert(guid).second : !_gearPinned.erase(guid))
             return;
     }
-    CharacterDatabase.PExecute("UPDATE character_bot_roster SET gear_pinned = {} WHERE guid = {}", pinned ? 1 : 0, guid.GetCounter());
+    BotDb::Execute(Trinity::StringFormat("UPDATE character_bot_roster SET gear_pinned = {} WHERE guid = {}",
+        pinned ? 1 : 0, guid.GetCounter()).c_str());
 }
 
 bool BotStageMgr::ApplyGear(Player* bot, BotStageAction const& action, std::string& reply)

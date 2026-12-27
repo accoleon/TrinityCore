@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotDb.h"
 #include "BotLfgMgr.h"
 #include "BotConfig.h"
 #include "BotPerf.h"
@@ -1058,7 +1059,6 @@ void BotLfgMgr::RestoreAfterLfg(Player* bot, ObjectGuid guid, std::string const&
 
 void BotLfgMgr::LoadSavedSeats()
 {
-    _savedSeatsLoaded = true;
     QueryResult result = CharacterDatabase.Query("SELECT guid, role, dungeon_id, self_queue, restore_spec_id, restore_era_record_id FROM bot_lfg_seat_restore");
     if (!result)
         return;
@@ -1107,7 +1107,7 @@ void BotLfgMgr::DropSavedSeat(ObjectGuid guid)
 {
     _seatRows.erase(guid);
     _savedSeats.erase(guid);
-    CharacterDatabase.Execute(Trinity::StringFormat("DELETE FROM bot_lfg_seat_restore WHERE guid = {}", guid.GetCounter()).c_str());
+    BotDb::Execute(Trinity::StringFormat("DELETE FROM bot_lfg_seat_restore WHERE guid = {}", guid.GetCounter()).c_str());
 }
 
 void BotLfgMgr::OnBotStaged(ObjectGuid guid)
@@ -1116,10 +1116,6 @@ void BotLfgMgr::OnBotStaged(ObjectGuid guid)
     // The stage's own `finder_role` line, which runs after this, sets the role again; a stage without it leaves none.
     _stagedFinderRole.erase(guid);
 
-    // Read the rows first, or a bot staged before the first world tick with online bots would keep a row the
-    // load then adopts.
-    if (!_savedSeatsLoaded)
-        LoadSavedSeats();
     std::map<ObjectGuid, Assignment>::const_iterator saved = _savedSeats.find(guid);
     if (saved == _savedSeats.end() && !_seatRows.count(guid))
         return;
@@ -1238,9 +1234,6 @@ void BotLfgMgr::WorldTick(std::vector<Player*> const& bots)
     // No bot online is not "nothing to do": a real player waiting in the finder is still
     // filled from the offline pool and by generation, so the human sweep runs with an
     // empty online list too (the per-bot passes below are empty loops then).
-    if (!bots.empty() && !_savedSeatsLoaded)
-        LoadSavedSeats();
-
     {
         BotPerf::Scope const perfPasses(BotPerf::Id::LfgBotPasses);
         for (Player* bot : bots)
@@ -5524,11 +5517,11 @@ void BotLfgMgr::StopBot(ObjectGuid guid, bool shutdown)
             && (lfgState == lfg::LFG_STATE_DUNGEON || lfgState == lfg::LFG_STATE_FINISHED_DUNGEON))
         {
             Assignment const& seat = assigned->second;
-            // Synchronous: the shutdown closes the database right after the logouts.
-            BotPerf::Timed(BotPerf::Id::SyncDirectWrite, [&] { CharacterDatabase.DirectExecute(Trinity::StringFormat(
+            // Behind an earlier delete of the row; `BotMgr::Shutdown` finishes the queue before the database closes.
+            BotDb::Execute(Trinity::StringFormat(
                 "REPLACE INTO bot_lfg_seat_restore (guid, role, dungeon_id, self_queue, restore_spec_id, restore_era_record_id) "
                 "VALUES ({}, {}, {}, {}, {}, {})", guid.GetCounter(), uint32(seat.Role), seat.DungeonId, seat.SelfQueue ? 1 : 0,
-                seat.RestoreSpecId, seat.RestoreEraRecordId).c_str()); });
+                seat.RestoreSpecId, seat.RestoreEraRecordId).c_str());
             _seatRows.insert(guid);
             GroupRow("finder", "queue", bot, seat.DungeonId).Str("result", "seat_kept").Str("why", "shutdown")
                 .Str("lfg_state", LfgStateNameText(lfgState)).Str("role", lfg::GetRolesString(seat.Role))

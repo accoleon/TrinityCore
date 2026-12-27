@@ -3472,6 +3472,7 @@ void BotGuideMgr::BuildSpawnIndexes()
     CreatureSpawnCells::Get();
     GetCreditAreaTriggerSpawns();
     GetEnterAreaTriggerSpawns();
+    EnterAreaTriggerCanAppear(0);
 }
 
 /// A step naming creatures (talk, accept, turnin, kill) stands on the floor its creature stands on. Of the spawns in the

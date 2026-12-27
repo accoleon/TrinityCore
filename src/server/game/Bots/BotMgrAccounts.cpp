@@ -695,6 +695,7 @@ void BotMgr::BeginCharacterCreation(BotCharacterCreation& creation, uint32 gameA
         TC_LOG_INFO("bots", "Bot creation of '{}' took {} ms on the world thread: Player::Create {} ms, bags {} ms, SaveToDB {} ms", name, total,
             getMSTimeDiff(t0, t1), getMSTimeDiff(t1, t2), getMSTimeDiff(t2, getMSTime()));
 
+    sBotPoolMgr->NoteGameAccount(gameAccountId, bnetAccountId, bnetEmail, gameAccountName);
     creation.Pending = std::make_shared<BotPendingCharacter>(std::move(newChar), session,
         CharacterDatabase.AsyncCommitTransaction(trans), LoginDatabase.AsyncCommitTransaction(loginTransaction), useNPE);
     _pendingCreationAccounts[gameAccountId] = PendingAccount{ creation.Pending, 0 };
@@ -830,11 +831,9 @@ bool BotMgr::LoginBot(uint32 gameAccountId, uint32 bnetAccountId, std::string co
         }
     }
 
-    // The login's synchronous reads: the account name, the stored goal, route cursor and rotation override.
     auto const requestStart = std::chrono::steady_clock::now();
-    BotPerf::Scope perfLoginDb(BotPerf::Id::SyncBotLogin);
     std::string gameAccountName;
-    if (!AccountMgr::GetName(gameAccountId, gameAccountName))
+    if (!sBotPoolMgr->GameAccountName(gameAccountId, gameAccountName))
     {
         BotEvent("Pool", "login", "refused").Guid(guid).By(by).Str("reason", "no_account_name").UInt("account", gameAccountId).Emit();
         return false;
@@ -842,15 +841,16 @@ bool BotMgr::LoginBot(uint32 gameAccountId, uint32 bnetAccountId, std::string co
 
     // Restore (or initialize and persist) the bot's goal before it enters the
     // world, so its BotAI and `state goal` replies use the stored value.
-    LoadBotGoal(guid);
+    std::vector<QueryCallback> reads;
+    LoadBotGoal(guid, reads);
 
     // Restore the guide frontier too, so a restart resumes at the step the bot
     // stopped at instead of re-walking its route from the start.
-    LoadBotRoute(guid);
+    LoadBotRoute(guid, reads);
 
     // Restore its rotation override too.
-    sBotRotationMgr->LoadBotRotation(guid);
-    perfLoginDb.Stop();
+    reads.push_back(sBotRotationMgr->ReadBotRotation(guid));
+    _loginReads[guid] = std::move(reads);
 
     WorldSession* session = new WorldSession(gameAccountId, std::string(gameAccountName), bnetAccountId, std::string(bnetEmail),
         nullptr, SEC_PLAYER, uint8(sWorld->getIntConfig(CONFIG_EXPANSION)), time_t(0), "", Minutes(0),
@@ -884,12 +884,21 @@ uint32 BotMgr::CountBotLoginsInFlight() const
 
 void BotMgr::DrainBotLogins()
 {
+    std::erase_if(_loginReads, [](auto& bot)
+    {
+        std::erase_if(bot.second, [](QueryCallback& read) { return read.InvokeIfReady(); });
+        return bot.second.empty();
+    });
+
     // At least one entry per tick, so a tick slower than the budget still makes progress.
     bool entered = false;
-    while (!_queuedLogins.empty() && (!entered || LoginBudgetLeft()))
+    while (!entered || LoginBudgetLeft())
     {
-        QueuedBotLogin login = std::move(_queuedLogins.front());
-        _queuedLogins.pop_front();
+        auto const next = std::ranges::find_if(_queuedLogins, [this](QueuedBotLogin const& queued) { return !_loginReads.contains(queued.Guid); });
+        if (next == _queuedLogins.end())
+            break;
+        QueuedBotLogin login = std::move(*next);
+        _queuedLogins.erase(next);
 
         // The session must still be the bot's live one: a logout in between drops it (and its queue entry).
         auto itr = _botSessions.find(login.Guid);

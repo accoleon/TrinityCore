@@ -33,6 +33,7 @@
 #include "SharedDefines.h"
 #include "Timer.h"
 #include <atomic>
+#include "QueryCallback.h"
 #include <map>
 #include <deque>
 #include <set>
@@ -525,9 +526,11 @@ public:
     Unit* OutlivesCast(Player* bot, Unit* target, SpellInfo const* info) const;
     static constexpr uint32 RECENT_DAMAGE_HALF_LIFE_MS = 15000;
 
-    /// Load (or derive) the persisted rotation override for a bot. Called from
-    /// BotMgr::LoginBot before the bot enters the world.
+    /// Load (or derive) the persisted rotation override for a client's character that becomes a self-bot.
     void LoadBotRotation(ObjectGuid guid);
+    /// The same without waiting: the returned read takes the row into memory when its owner finds it ready (world thread).
+    QueryCallback ReadBotRotation(ObjectGuid guid);
+    void ApplyStoredRotation(ObjectGuid guid, PreparedQueryResult result);
 
     /// Delete the persisted per-bot rotation override (used by tests/cleanup).
     void ClearBotRotation(ObjectGuid guid);

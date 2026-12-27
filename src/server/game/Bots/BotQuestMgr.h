@@ -308,6 +308,8 @@ public:
     /// route as this boot loads it (the runtime's own filter: guide, the character's faction).
     /// Run it with the routes the cursors were written against, before a re-import.
     void ConvertRouteCursors();
+    /// Boot: the routes the enabled bots' cursors name are loaded, so their first quest update finds them in memory.
+    static void LoadCursorRoutes();
     bool IsStepStopped(ObjectGuid guid) const;
     /// `.bots resume`: delete the stop row(s); the bot is auto-loginable again and retries the
     /// same step with a fresh budget. Returns how many stops were cleared.
@@ -378,6 +380,8 @@ private:
     BotQuestMgr() = default;
     ~BotQuestMgr() = default;
 
+    struct RouteHistoryRead;
+
     /// The route and its cursor: the step, the start and park, the guide chain and its jumps, the route history row,
     /// the cursor save and the dwell tracking. Owned by BotQuestMgrRoute.cpp.
     struct RouteCursor
@@ -412,6 +416,10 @@ private:
             uint32 Deaths = 0;
         };
         std::vector<RouteDeathRow> RouteDeaths;
+        /// The bot's played time when it reached each level (`bot_level_history`), read with its route history.
+        std::map<uint8, uint32> StoredLevelPlayedS;
+        /// The bot's histories on their way from the database (`ReadRouteHistory`).
+        std::shared_ptr<RouteHistoryRead> HistoryRead;
         bool DeadlyFallbackLogged = false;
 
         // The per-route history row being accumulated (written to
@@ -1750,8 +1758,10 @@ private:
     /// instance hold calls it too - a bot that logs in *inside* an instance still
     /// says which route it is holding.
     void EnsureStarted(Player* bot, State& state, uint32 now);
-    /// The guides the bot finished and its deaths per route, read from its route history into \a state.
-    void LoadRouteHistory(Player* bot, State& state);
+    /// The guides the bot finished, its deaths per route and its played time per level, read from the database into
+    /// \a state. The first call asks for them; true once they are in. \a wait reads
+    /// them on the calling thread (a console command).
+    bool ReadRouteHistory(Player* bot, State& state, bool wait);
     /// A start zone bots cannot quest (Bot.StartFastForward.*) is rewarded through and left.
     /// True while it owns the tick (waiting for the zone's intro, or the teleport it just issued).
     bool TryStartFastForward(Player* bot, State& state, uint32 now);
@@ -3383,8 +3393,15 @@ private:
     /// map-update threads; State nodes are address-stable.
     mutable std::shared_mutex _statesMutex;
     /// The stopped bots (`bot_stopped`) and the logouts `FailStep` queued.
+    /// Where and why a bot stopped, as in its `bot_stopped` row.
+    struct StoppedAt
+    {
+        std::string Guide;
+        uint32 Step = 0;
+        std::string Reason;
+    };
     // bot-state: kept _stopMutex a stopped bot (its bot_stopped row), loaded for every bot at boot and cleared only by the resume
-    std::set<ObjectGuid> _stopped;                    // guarded by _stopMutex
+    std::map<ObjectGuid, StoppedAt> _stopped;         // guarded by _stopMutex
     std::vector<std::pair<ObjectGuid, char const*>> _pendingLogouts;  // guarded by _stopMutex
     mutable std::mutex _stopMutex;
     // bot-state: teardown BotQuestMgr::StopBot

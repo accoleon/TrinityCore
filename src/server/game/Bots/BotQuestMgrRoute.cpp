@@ -19,6 +19,7 @@
 // history row, route selection and the guide chain, the level band, Zygor jumps.
 
 #include "GitRevision.h"
+#include "BotDb.h"
 #include "BotConfig.h"
 #include "BotQuestMgr.h"
 #include "BotAI.h"
@@ -186,7 +187,7 @@ void BotQuestMgr::DropRouteCursor(ObjectGuid guid)
     // ResumeRouteCursor reads after the teleport, so a DELETE alone leaves it to be resumed
     // (trap bot-route-cursor-cache). An empty key erases the in-memory cursor.
     sBotMgr->SaveBotRoute(guid, "", 0, 0, UINT32_MAX);
-    CharacterDatabase.Execute(Trinity::StringFormat("DELETE FROM character_bot_route WHERE guid = {}", guid.GetCounter()).c_str());
+    BotDb::Execute(Trinity::StringFormat("DELETE FROM character_bot_route WHERE guid = {}", guid.GetCounter()).c_str());
 }
 
 bool BotQuestMgr::TryStartFastForward(Player* bot, State& state, uint32 now)
@@ -348,33 +349,73 @@ bool BotQuestMgr::TryStartParkExit(Player* bot, State& state)
     return true;
 }
 
-void BotQuestMgr::LoadRouteHistory(Player* bot, State& state)
+/// The three reads of a bot's histories and what they returned so far.
+struct BotQuestMgr::RouteHistoryRead
 {
-    CharacterDatabasePreparedStatement* hstmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_ROUTE_HISTORY_FINISHED);
-    hstmt->setUInt64(0, bot->GetGUID().GetCounter());
-    if (PreparedQueryResult hres = BotPerf::Timed(BotPerf::Id::SyncRouteHistory,
-            [&] { return CharacterDatabase.Query(hstmt); }))
+    std::vector<QueryCallback> Queries;
+    std::vector<std::string> FinishedRoutes;
+    std::vector<State::RouteDeathRow> RouteDeaths;
+    std::map<uint8, uint32> LevelPlayedS;
+};
+
+bool BotQuestMgr::ReadRouteHistory(Player* bot, State& state, bool wait)
+{
+    if (!state.HistoryRead || wait)
     {
-        do
+        state.HistoryRead = std::make_shared<RouteHistoryRead>();
+        RouteHistoryRead* const read = state.HistoryRead.get();
+        // Behind the bot's own queued history writes, so a relog reads the rows its logout wrote. A console command reads
+        // at once instead: the world thread does not wait for the queue.
+        auto const ask = [&](CharacterDatabaseStatements statement, std::function<void(PreparedQueryResult)> take)
         {
-            std::string key = (*hres)[0].GetString();
-            if (std::find(state.FinishedRoutes.begin(), state.FinishedRoutes.end(), key) == state.FinishedRoutes.end())
-                state.FinishedRoutes.push_back(std::move(key));
-        } while (hres->NextRow());
+            CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(statement);
+            stmt->setUInt64(0, bot->GetGUID().GetCounter());
+            if (wait)
+                take(CharacterDatabase.Query(stmt));
+            else
+                read->Queries.push_back(BotDb::Query(stmt).WithPreparedCallback(std::move(take)));
+        };
+        ask(CHAR_SEL_BOT_ROUTE_HISTORY_FINISHED, [read](PreparedQueryResult result)
+        {
+            if (result)
+                do
+                    read->FinishedRoutes.push_back((*result)[0].GetString());
+                while (result->NextRow());
+        });
+        // Death avoidance is this bot's own, from its route history - not
+        // a guide-wide ledger of other bots' deaths.
+        ask(CHAR_SEL_BOT_ROUTE_HISTORY_DEATHS, [read](PreparedQueryResult result)
+        {
+            if (result)
+                do
+                {
+                    Field* f = result->Fetch();
+                    read->RouteDeaths.push_back({ f[0].GetString(), f[1].GetUInt8(), f[2].GetUInt32() });
+                } while (result->NextRow());
+        });
+        ask(CHAR_SEL_BOT_LEVEL_HISTORY, [read](PreparedQueryResult result)
+        {
+            if (result)
+                do
+                {
+                    Field* f = result->Fetch();
+                    read->LevelPlayedS[f[0].GetUInt8()] = f[1].GetUInt32();
+                } while (result->NextRow());
+        });
     }
 
-    // Death avoidance is this bot's own, from its route history - not
-    // a guide-wide ledger of other bots' deaths.
-    CharacterDatabasePreparedStatement* dstmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_ROUTE_HISTORY_DEATHS);
-    dstmt->setUInt64(0, bot->GetGUID().GetCounter());
-    if (PreparedQueryResult dres = BotPerf::Timed(BotPerf::Id::SyncRouteDeaths, [&] { return CharacterDatabase.Query(dstmt); }))
-    {
-        do
-        {
-            Field* f = dres->Fetch();
-            state.RouteDeaths.push_back({ f[0].GetString(), f[1].GetUInt8(), f[2].GetUInt32() });
-        } while (dres->NextRow());
-    }
+    std::shared_ptr<RouteHistoryRead> const read = state.HistoryRead;
+    std::erase_if(read->Queries, [](QueryCallback& query) { return query.InvokeIfReady(); });
+    if (!read->Queries.empty())
+        return false;
+
+    for (std::string& key : read->FinishedRoutes)
+        if (std::find(state.FinishedRoutes.begin(), state.FinishedRoutes.end(), key) == state.FinishedRoutes.end())
+            state.FinishedRoutes.push_back(std::move(key));
+    std::ranges::move(read->RouteDeaths, std::back_inserter(state.RouteDeaths));
+    state.StoredLevelPlayedS = std::move(read->LevelPlayedS);
+    state.HistoryRead.reset();
+
     std::vector<std::string> const deadly = DeadlyRoutes(state, bot->GetLevel());
     auto list = [](std::vector<std::string> const& keys)
     {
@@ -387,6 +428,7 @@ void BotQuestMgr::LoadRouteHistory(Player* bot, State& state)
         .Json("finished", list(state.FinishedRoutes))
         .Json("deadly", list(deadly)).UInt("deadly_deaths", DEATH_GIVEUP_COUNT)
         .Emit();
+    return true;
 }
 
 void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
@@ -410,6 +452,10 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
         }
     }
 
+    // The route is chosen with the bot's history at hand.
+    if (!ReadRouteHistory(bot, state, false))
+        return;
+
     state.Started = true;
     RefreshStepBudget(state, now);
 
@@ -419,8 +465,6 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
     BotGuideRoute const* route = nullptr;
     uint32 step = 0;
     bool const resumed = ResumeRouteCursor(bot, route, step);
-
-    LoadRouteHistory(bot, state);
 
     // The prey goal reaches this controller only for the quests that open its Hunt Table.
     if (!route && sBotMgr->GetBotGoal(bot) == BotGoal::Prey)
@@ -674,7 +718,7 @@ bool BotQuestMgr::StageAtStep(Player* bot, std::string const& key, uint32 stepOr
     // state here, with the route history `EnsureStarted` would have loaded.
     State& state = StateFor(bot->GetGUID());
     if (!state.Started)
-        LoadRouteHistory(bot, state);
+        ReadRouteHistory(bot, state, true);
     state.Started = true;
     state.Halted = false;
     EnterRoute(bot, state, route, /*catchUp*/ false);
@@ -1049,7 +1093,7 @@ void BotQuestMgr::WriteRouteExit(ObjectGuid guid, State& state, char const* reas
         stmt->setString(i++, successorKey);
     stmt->setUInt32(i++, state.RouteTransitions);
     stmt->setString(i++, h.Source);
-    CharacterDatabase.Execute(stmt);
+    BotDb::Execute(stmt);
 
     // The row just written joins this bot's death memory, so a route it
     // keeps dying in is avoided from this exit on, not only after the next login.
@@ -1513,6 +1557,21 @@ void BotQuestMgr::ConvertRouteCursors()
     } while (result->NextRow());
 
     BotEvent("Debug", "startup", "route_cursors").By("framework").UInt("converted", converted).UInt("unknown_route", unknownRoute).UInt("past_end", pastEnd).Emit();
+}
+
+void BotQuestMgr::LoadCursorRoutes()
+{
+    QueryResult result = CharacterDatabase.Query(
+        "SELECT DISTINCT r.guide_key, c.race FROM character_bot_route r JOIN character_bot_roster b ON b.guid = r.guid AND b.enabled = 1 "
+        "JOIN characters c ON c.guid = r.guid WHERE r.guide_key <> ''");
+    if (!result)
+        return;
+
+    do
+    {
+        Field* f = result->Fetch();
+        sBotGuideMgr->GetRouteByKey(f[0].GetString(), Player::TeamForRace(f[1].GetUInt8()) == ALLIANCE ? 1 : 2);
+    } while (result->NextRow());
 }
 
 uint32 BotQuestMgr::ApplyStepJumps(Player* bot, State& state)

@@ -12471,3 +12471,8 @@ bool BotQuestMgr::MechanicSkipReturn(Player* bot, State& state)
     bot->NearTeleportTo(state.GlideX, state.GlideY, state.GlideZ, bot->GetOrientation());
     return true;
 }
+
+void BotQuestDetail::BuildSpellCasterIndex()
+{
+    GetSaiSpellCasterIndex();
+}

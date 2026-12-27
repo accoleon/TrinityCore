@@ -18,6 +18,7 @@
 // BotQuestMgr: movement and travel - MoveTo, walk-in/walk-out, travel phases and budgets, spawn lookup, DoGoto, travel
 // plans, the router, transports, StartStepTravel, the quest-log sweep; and the shared helpers of BotQuestMgrInternal.h.
 
+#include "BotDb.h"
 #include "BotGuideCondition.h"
 #include "BotConfig.h"
 #include "BotIds.h"
@@ -5319,13 +5320,14 @@ void BotQuestMgr::StopForRoute(Player* bot, State& state, char const* reason, st
     CharacterDatabase.EscapeString(r);
     CharacterDatabase.EscapeString(d);
     CharacterDatabase.EscapeString(b);
-    BotPerf::Timed(BotPerf::Id::SyncDirectWrite, [&] { CharacterDatabase.DirectExecute(Trinity::StringFormat(
+    // The stop holds from `_stopped` on; the row is for the next boot.
+    BotDb::Execute(Trinity::StringFormat(
         "REPLACE INTO bot_stopped (guid, kind, guide_key, step, quest_id, reason, detail, attempts, build, stopped_at) "
         "VALUES ({}, 'route', '{}', {}, {}, '{}', '{}', 1, '{}', NOW())",
-        bot->GetGUID().GetCounter(), g, stepIndex, questId, r, d, b).c_str()); });
+        bot->GetGUID().GetCounter(), g, stepIndex, questId, r, d, b));
     {
         std::lock_guard<std::mutex> lock(_stopMutex);
-        _stopped.insert(bot->GetGUID());
+        _stopped[bot->GetGUID()] = { state.Route ? state.Route->Key : std::string(), stepIndex, reason };
     }
     BotEvent("Pool", "park", "parked").Bot(bot).By("framework").Str("kind", "stop").Str("stop_kind", "route")
         .Str("guide", state.Route ? state.Route->Key : std::string()).UInt("step", stepIndex).Str("reason", reason)
@@ -5404,6 +5406,8 @@ void BotQuestDetail::BuildCreatureIndexes()
     GetGameObjectSpellLootIndex();
     GetSaiCreditIndex();
     GetSaiItemIndex();
+    BuildSpellCasterIndex();
+    SaiSummonsCreatureOnApproach(0);
     GetSpellCreditIndex();
     GetSpellClickCreditIndex();
     TransportEntriesBySpawnMap();

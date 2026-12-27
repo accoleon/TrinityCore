@@ -15,6 +15,7 @@
  * this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotDb.h"
 #include "BotEncounter.h"
 #include "BotConfig.h"
 #include "BotEventLog.h"
@@ -731,10 +732,8 @@ void BotHealPredict::FlushLearned(bool direct)
             "avg_scaled = VALUES(avg_scaled), avg_cast_scaled = VALUES(avg_cast_scaled)",
             std::get<0>(key), std::get<1>(key), uint32(std::get<2>(key)), row.Average.Total, row.Hits, row.CastDamage.Total, row.CastHits,
             row.CastMs, row.Casts, row.Average.Scaled, row.CastDamage.Scaled).c_str());
-    if (direct)
-        CharacterDatabase.DirectCommitTransaction(trans);
-    else
-        CharacterDatabase.CommitTransaction(trans);
+    // The rows are full values: in the order they were taken, the last one stays. `BotMgr::Shutdown` finishes the queue.
+    BotDb::Commit(trans);
     BotEvent("Debug", "heal", "learned_flush").By("framework").UInt("rows", dirty.size()).Bool("shutdown", direct).Emit();
 }
 

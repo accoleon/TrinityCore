@@ -19,6 +19,7 @@
 // claims and ranks, strategy/rotation/spec/role selection. The combat tick is in BotRotationMgrTick.cpp; the helpers
 // both parts use are in BotRotationMgrInternal.h.
 
+#include "BotDb.h"
 #include "BotRotationMgr.h"
 #include "BotConfig.h"
 #include "BotMgr.h"
@@ -6299,7 +6300,32 @@ void BotRotationMgr::LoadBotRotation(ObjectGuid guid)
     CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_CHARACTER_BOT_ROTATION);
     stmt->setUInt64(0, guid.GetCounter());
 
-    if (PreparedQueryResult result = CharacterDatabase.Query(stmt))
+    ApplyStoredRotation(guid, CharacterDatabase.Query(stmt));
+}
+
+QueryCallback BotRotationMgr::ReadBotRotation(ObjectGuid guid)
+{
+    CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_CHARACTER_BOT_ROTATION);
+    stmt->setUInt64(0, guid.GetCounter());
+
+    // An override set while the read is on its way is newer than the row.
+    auto const inMemory = [this, guid]
+    {
+        std::shared_lock<std::shared_mutex> storedLock(_storedMutex);
+        auto const rotation = _storedRotation.find(guid);
+        auto const strategy = _storedStrategy.find(guid);
+        return std::pair(rotation == _storedRotation.end() ? 0u : rotation->second, strategy == _storedStrategy.end() ? std::string() : strategy->second);
+    };
+    return BotDb::Query(stmt).WithPreparedCallback([this, guid, inMemory, asked = inMemory()](PreparedQueryResult result)
+    {
+        if (inMemory() == asked)
+            ApplyStoredRotation(guid, std::move(result));
+    });
+}
+
+void BotRotationMgr::ApplyStoredRotation(ObjectGuid guid, PreparedQueryResult result)
+{
+    if (result)
     {
         std::unique_lock<std::shared_mutex> storedLock(_storedMutex);
         _storedRotation[guid] = (*result)[0].GetUInt32();
@@ -6330,7 +6356,7 @@ void BotRotationMgr::SaveBotRotation(ObjectGuid guid, uint32 specId, std::string
     stmt->setUInt64(0, guid.GetCounter());
     stmt->setUInt32(1, specId);
     stmt->setString(2, strategy);
-    CharacterDatabase.Execute(stmt);
+    BotDb::Execute(stmt);
 }
 
 bool BotRotationMgr::IsPartyHealer(Player const* bot) const
