@@ -72,6 +72,8 @@ namespace BotKickPlan
         float DistanceYd = 0.0f;        // from the kicker to the caster
         float Cost = 0.0f;              // the dearest cast of the caster, which says how far a kicker walks to it
         bool Ground = false;            // the straight walk leads through lasting ground, at which it is turned back
+        bool GraveOnly = false;         // a reason of its own keeps it from the walk (`OwnReasonBars`): it makes it for a grave cast only
+        std::string Why;                // what stands against the walk, or the reason of its own
     };
 
     /// One enemy cast to kick: a cast bar that is open (\a CastId set) or a cast the party's timeline expects.
@@ -243,12 +245,24 @@ namespace BotKickPlan
     /// A cast that costs the party this much of a member's health is grave.
     constexpr float GRAVE_COST = 0.8f;
 
+    /// Whether a reason of the member's own - its burst that is due, a place beyond the healer's reach - keeps it from walking to a cast that
+    /// costs the party \a cost: a grave cast costs more than either keeps.
+    constexpr bool OwnReasonBars(float cost) { return cost < GRAVE_COST; }
+
+    /// Whether the member of \a reach walks to a cast of \a cost.
+    inline bool StepsIn(Reach const& reach, float cost) { return reach.StepIn && (!reach.GraveOnly || !OwnReasonBars(cost)); }
+
+    /// Whether the member of \a reach has the caster in its reach when a cast of \a cost begins that is only expected yet: it stands there, or
+    /// a short walk away.
+    bool Near(Reach const* reach, float cost);
+
     /// Whether the pet's interrupt is the one a member kicks with next: it has none of its own, or the pet's is back sooner.
     constexpr bool PetKicks(bool hasOwn, uint32 ownLeftMs, uint32 petLeftMs) { return !hasOwn || petLeftMs < ownLeftMs; }
 
     /// Whether an open heal, control or deadly cast (\a openDanger 1 to 3) takes the interrupt a member holds for another cast of the same caster
     /// (\a sameCaster) that has not begun: the member stands beside the caster for it, and the expected cast comes after this one at the earliest.
-    bool BeganInstead(bool openAgainstExpected, bool sameCaster, uint8 openDanger, Config const& config);
+    /// A deadly one goes by its cost: a grave cast (\a expectedCost) that costs more keeps the interrupt.
+    bool BeganInstead(bool openAgainstExpected, bool sameCaster, uint8 openDanger, float openCost, float expectedCost, Config const& config);
 
     /// How far a kicker walks to a cast of \a cost: \a usualYd, to a grave one \a graveYd when that is farther.
     float StepInYd(float cost, float usualYd, float graveYd);
@@ -296,6 +310,8 @@ namespace BotKickPlan
     /// is as dangerous, and once the predicted one is overdue (`Lane::DueSince`) for one that costs half as much. An open cast nobody else takes gets the
     /// interrupt kept for a predicted one that is no heal, control or deadly cast and costs less than twice as much, or for any predicted one
     /// that another member's interrupt covers.
+    /// An interrupt is kept for every grave cast that is expected, by a member near its caster (`Near`) where there is one, and a member that alone is
+    /// near another grave caster is asked after the others. Such a member gives its interrupt to no lesser cast because one that is far covers for it.
     /// An open cast the pass gave no kicker, and why each kicker of its group was passed over (`name:reason,...`;
     /// reasons dead, no_kick, healer_kept, tried, cooldown, conflict, no_reach, out_of_reach, wait_planned,
     /// cheaper_order: its order on a cheaper cast is given up only when no free kicker reaches this one).
@@ -304,9 +320,17 @@ namespace BotKickPlan
         Need const* What = nullptr;
         std::string Why;
     };
-    /// \a unheld: the predicted casts no interrupt could be kept for.
+    /// The member whose interrupt the pass keeps for a grave cast that is expected.
+    struct Keep
+    {
+        Need const* What = nullptr;
+        ObjectGuid Bot;
+        std::string Name;
+        bool Near = false;
+    };
+    /// \a unheld: the predicted casts no interrupt could be kept for; \a keeps: the grave ones it is kept for.
     std::vector<Order> PlanKicks(Snapshot const& snapshot, Lane const& lane, Config const& config,
-        std::vector<Unassigned>* unassigned = nullptr, std::vector<Need const*>* unheld = nullptr);
+        std::vector<Unassigned>* unassigned = nullptr, std::vector<Need const*>* unheld = nullptr, std::vector<Keep>* keeps = nullptr);
 
     /// Whether a stop goes to casts that cost \a cost at most while \a ready stops are left and predicted casts no interrupt is kept for
     /// cost \a unheld each: the last stops wait for the dearer ones of them.

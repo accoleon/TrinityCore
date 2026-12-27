@@ -151,6 +151,10 @@ struct BotKickBoard
     BotKickPlan::State Plan;
     /// The open casts the last plan found no kicker for (`BotKickPlan::Unassigned`): they are counted on to land.
     std::set<ObjectGuid> UnkickedCasts;                              // bot-state: owner BotKickBoard
+    /// The grave casts that are expected, by caster and spell, for which the last plan had neither an interrupt nor a stop in reach.
+    std::set<std::pair<ObjectGuid, uint32>> UnheldCasts;             // bot-state: owner BotKickBoard
+    /// Whose interrupt the last plan kept for each grave cast that is expected, by caster and spell; empty: nobody's.
+    std::map<std::pair<ObjectGuid, uint32>, ObjectGuid> Keeps;       // bot-state: owner BotKickBoard
     /// What the dearest cast a caster is seen or expected to make costs, and when that was read; keyed by caster guid.
     /// \a GraveStartMs: when its next grave damage cast begins (`BotKickPlan::GRAVE_COST`); read only while Grave.
     struct CasterRead

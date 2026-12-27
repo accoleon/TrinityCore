@@ -418,6 +418,29 @@ namespace BotRotationDetail
             info->DmgClass == SPELL_DAMAGE_CLASS_RANGED ? 7.5f : info->DmgClass == SPELL_DAMAGE_CLASS_MELEE ? 5.0f : 10.0f);
     }
 
+    bool ComingCastUnheld(Unit const* caster, uint32 spellId)
+    {
+        BotControllerRef const controller = BotControllerRef::OfObject(caster);
+        return controller && controller->KickBoard().UnheldCasts.count({ caster->GetGUID(), spellId }) != 0;
+    }
+
+    float ShareWithJumps(Unit const* caster, SpellInfo const* info, Unit const* member, Group const* group, int32 smartTarget, float share)
+    {
+        if (!group || (smartTarget != PT_RANDOM && smartTarget != PT_RANDOM_NOT_TOP))
+            return share;
+        float sum = 0.0f;
+        uint32 picked = 0;
+        for (GroupReference const& reference : group->GetMembers())
+        {
+            Unit const* const first = reference.GetSource();
+            if (!first || !first->IsAlive() || first->GetMap() != caster->GetMap() || (smartTarget == PT_RANDOM_NOT_TOP && first == caster->GetVictim()))
+                continue;
+            sum += first == member ? 1.0f : ChainShare(info, first, member, group);
+            ++picked;
+        }
+        return picked ? std::max(share, sum / float(picked)) : share;
+    }
+
     /// The one victim classifier of the cast-bar term and the predicted-cast term - the
     /// share of the cast's damage that lands on \a member. An area effect (around the caster, its
     /// destination or its target) hits every member inside its radius in full, a cone those of them
@@ -1278,7 +1301,7 @@ float BotRotationMgr::IncomingCastPctLegacy(Player const* bot, Unit* member, uin
     };
     auto const halve = [&](Unit* caster, SpellInfo const* info, Spell const* cast = nullptr) -> bool
     {
-        return predict && !CastGoesUnkicked(caster, cast) && info->CalcCastTime() > 0 && info->CanBeInterrupted(member, caster) && partyInterruptReady();
+        return predict && !CastGoesUnkicked(caster, cast) && (cast || !ComingCastUnheld(caster, info->Id)) && info->CalcCastTime() > 0 && info->CanBeInterrupted(member, caster) && partyInterruptReady();
     };
 
     float total = 0.0f;
@@ -1301,11 +1324,13 @@ float BotRotationMgr::IncomingCastPctLegacy(Player const* bot, Unit* member, uin
             // The hit on the member is the cast's end plus the missile's flight to it.
             uint32 const hitMs = uint32(remainingMs) + SpellHitDelayMs(enemy, info, member, dest);
             uint32 splitOver = 1, damageSplit = 1;
-            float const share = IncomingShare(enemy, info, member, group, spell->m_targets.GetUnitTargetGUID(), dest, -1, 0.0f, splitOver, damageSplit);
+            float share = IncomingShare(enemy, info, member, group, spell->m_targets.GetUnitTargetGUID(), dest, -1, 0.0f, splitOver, damageSplit);
             if (share <= 0.0f)
                 continue;
             bool learned = false;
-            float hit = hitMs <= horizonMs ? EstimateHitDamage(enemy, info, member, spell, learned, uint32(remainingMs), false, damageSplit) * share : 0.0f;
+            float hit = hitMs <= horizonMs ? EstimateHitDamage(enemy, info, member, spell, learned, uint32(remainingMs), false, damageSplit) : 0.0f;
+            share = BotHealProjectMath::StruckShare(share, CastGoesUnkicked(enemy, spell), hit / maxHealth);
+            hit *= share;
             // The periodic ticks of the spell (a damage aura, a periodic trigger of a hit) from the cast's end, or from now on a
             // channel in progress whose ticks are not the member's aura yet (an aura on it is the periodic term's).
             float ticksWithin = 0.0f, ticksSummed = 0.0f;
@@ -1366,7 +1391,9 @@ float BotRotationMgr::IncomingCastPctLegacy(Player const* bot, Unit* member, uin
         for (PredictedCast const& p : predicted)
         {
             uint32 splitOver = 1, damageSplit = 1;
-            float const share = IncomingShare(enemy, p.Info, member, group, ObjectGuid::Empty, nullptr, p.Target, p.MaxDist, splitOver, damageSplit, p.Targets);
+            float share = IncomingShare(enemy, p.Info, member, group, ObjectGuid::Empty, nullptr, p.Target, p.MaxDist, splitOver, damageSplit, p.Targets);
+            if (ComingCastUnheld(enemy, p.Info->Id))
+                share = ShareWithJumps(enemy, p.Info, member, group, p.Target, share);
             if (bot && sBotConfig->Rotation.Debug)
                 LogPredictedCast(bot, enemy, p.Info->Id, p.Source, p.EventId, p.Target, p.DueMs, p.LandMs,
                     p.HpPct, p.BandPct, p.DrainPctPerSec, group, p.MaxDist);

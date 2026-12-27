@@ -1,0 +1,48 @@
+qa run 3 blood fight 147.5 s Mystics [(307, 108.404, 159.886, 'killed'), (308, 112.839, 166.953, 'killed')] deaths 0 {'Arc': 6, 'Arc done': 0, 'Bolt': 13, 'Bolt done': 0}
+qa run 5 blood fight 152.2 s Mystics [(307, 124.977, 167.009, 'killed'), (308, 127.617, 183.417, 'killed')] deaths 0 {'Arc': 5, 'Arc done': 0, 'Bolt': 13, 'Bolt done': 3}
+qa run 7 blood fight not ended Mystics [(307, 112.761, 210.279, 'unloaded'), (308, 116.195, 210.279, 'unloaded')] deaths 3 {'Arc': 8, 'Arc done': 2, 'Bolt': 28, 'Bolt done': 11}
+qb run 3 blood fight 145.4 s Mystics [(307, 111.891, 160.77, 'killed'), (308, 114.454, 181.495, 'killed')] deaths 0 {'Arc': 4, 'Arc done': 0, 'Bolt': 18, 'Bolt done': 3}
+qb run 5 blood fight 181.9 s Mystics [(307, 112.781, 185.455, 'killed'), (308, 115.347, 201.715, 'killed')] deaths 0 {'Arc': 7, 'Arc done': 1, 'Bolt': 21, 'Bolt done': 2}
+qb run 7 blood fight 149.3 s Mystics [(307, 113.965, 159.606, 'killed'), (308, 116.585, 163.351, 'killed')] deaths 0 {'Arc': 4, 'Arc done': 0, 'Bolt': 13, 'Bolt done': 1}
+qc run 3 blood fight 143.7 s Mystics [(307, 116.368, 153.645, 'killed'), (308, 118.948, 161.836, 'killed')] deaths 0 {'Arc': 3, 'Arc done': 0, 'Bolt': 10, 'Bolt done': 0}
+qc run 5 blood fight 151.0 s Mystics [(307, 111.973, 161.269, 'killed'), (308, 114.507, 190.214, 'killed')] deaths 0 {'Arc': 4, 'Arc done': 0, 'Bolt': 18, 'Bolt done': 3}
+qc run 7 blood fight 146.8 s Mystics [(307, 110.393, 159.614, 'killed'), (308, 112.747, 161.59, 'killed')] deaths 0 {'Arc': 4, 'Arc done': 0, 'Bolt': 14, 'Bolt done': 1}
+qh run 3 blood fight 139.1 s Mystics [(307, 107.807, 160.373, 'killed'), (308, 110.411, 172.25, 'killed')] deaths 0 {'Arc': 4, 'Arc done': 0, 'Bolt': 15, 'Bolt done': 3}
+qh run 5 blood fight 147.9 s Mystics [(307, 111.333, 162.642, 'killed'), (308, 113.738, 163.394, 'killed')] deaths 0 {'Arc': 4, 'Arc done': 0, 'Bolt': 14, 'Bolt done': 1}
+qh run 7 blood fight 130.6 s Mystics [(307, 103.345, 148.884, 'killed'), (308, 105.476, 150.302, 'killed')] deaths 0 {'Arc': 4, 'Arc done': 0, 'Bolt': 12, 'Bolt done': 0}
+qi run 3 blood fight 149.1 s Mystics [(307, 119.077, 166.045, 'killed'), (308, 122.59, 167.365, 'killed')] deaths 0 {'Arc': 5, 'Arc done': 0, 'Bolt': 11, 'Bolt done': 2}
+qi run 5 blood fight 155.3 s Mystics [(307, 109.135, 163.748, 'killed'), (308, 113.885, 190.776, 'killed')] deaths 0 {'Arc': 7, 'Arc done': 1, 'Bolt': 15, 'Bolt done': 1}
+qi run 7 blood fight 148.2 s Mystics [(307, 106.21, 156.455, 'killed'), (308, 109.761, 168.731, 'killed')] deaths 0 {'Arc': 4, 'Arc done': 0, 'Bolt': 17, 'Bolt done': 1}
+qj run 3 blood fight 148.7 s Mystics [(307, 110.349, 163.864, 'killed'), (308, 112.932, 173.497, 'killed')] deaths 0 {'Arc': 6, 'Arc done': 0, 'Bolt': 16, 'Bolt done': 2}
+qj run 5 blood fight 143.1 s Mystics [(307, 105.447, 154.886, 'killed'), (308, 108.022, 183.267, 'killed')] deaths 0 {'Arc': 4, 'Arc done': 0, 'Bolt': 17, 'Bolt done': 3}
+qj run 9 blood fight 149.6 s Mystics [(307, 114.826, 151.694, 'killed'), (308, 118.587, 169.421, 'killed')] deaths 0 {'Arc': 4, 'Arc done': 0, 'Bolt': 12, 'Bolt done': 1}
+qd run 3 log-22980036 fight 139.3 s Mystics [(307, 104.832, 159.432, 'killed'), (308, 110.095, 174.937, 'killed')] deaths 0 {'Arc': 4, 'Arc done': 0, 'Bolt': 15, 'Bolt done': 2}
+qd run 5 log-22980036 fight 165.0 s Mystics [(307, 110.814, 174.791, 'killed'), (308, 115.974, 181.424, 'killed')] deaths 0 {'Arc': 6, 'Arc done': 0, 'Bolt': 16, 'Bolt done': 3}
+qd run 7 log-22980036 fight 149.8 s Mystics [(307, 107.117, 163.658, 'killed'), (308, 112.249, 170.277, 'killed')] deaths 0 {'Arc': 4, 'Arc done': 0, 'Bolt': 16, 'Bolt done': 2}
+qe run 3 log-22980036 fight 164.8 s Mystics [(307, 127.913, 179.271, 'killed'), (308, 132.761, 179.157, 'killed')] deaths 0 {'Arc': 4, 'Arc done': 0, 'Bolt': 14, 'Bolt done': 2}
+qe run 5 log-22980036 fight 145.1 s Mystics [(307, 100.961, 100.989, 'evaded'), (307, 101.471, 160.403, 'killed'), (308, 103.959, 166.436, 'killed')] deaths 0 {'Arc': 6, 'Arc done': 0, 'Bolt': 16, 'Bolt done': 1}
+qe run 7 log-22980036 fight 149.8 s Mystics [(307, 109.665, 164.222, 'killed'), (308, 115.776, 179.856, 'killed')] deaths 0 {'Arc': 4, 'Arc done': 0, 'Bolt': 17, 'Bolt done': 2}
+qf run 3 log-22980036 fight 160.7 s Mystics [(307, 111.12, 173.72, 'killed'), (308, 117.032, 179.135, 'killed')] deaths 0 {'Arc': 5, 'Arc done': 0, 'Bolt': 18, 'Bolt done': 2}
+qf run 5 log-22980036 fight 151.8 s Mystics [(307, 105.579, 168.015, 'killed'), (308, 111.433, 170.779, 'killed')] deaths 0 {'Arc': 4, 'Arc done': 0, 'Bolt': 16, 'Bolt done': 2}
+qf run 7 log-22980036 fight 153.3 s Mystics [(307, 113.365, 162.656, 'killed'), (308, 119.659, 181.333, 'killed')] deaths 0 {'Arc': 4, 'Arc done': 0, 'Bolt': 13, 'Bolt done': 1}
+qg run 3 log-22980036 fight 149.9 s Mystics [(307, 115.154, 165.444, 'killed'), (308, 120.382, 174.343, 'killed')] deaths 0 {'Arc': 4, 'Arc done': 0, 'Bolt': 14, 'Bolt done': 2}
+qg run 5 log-22980036 fight 142.7 s Mystics [(307, 109.714, 165.769, 'killed'), (308, 114.836, 168.129, 'killed')] deaths 0 {'Arc': 4, 'Arc done': 0, 'Bolt': 15, 'Bolt done': 2}
+qg run 7 log-22980036 fight 159.6 s Mystics [(307, 115.811, 162.914, 'killed'), (308, 121.998, 172.65, 'killed')] deaths 0 {'Arc': 5, 'Arc done': 0, 'Bolt': 13, 'Bolt done': 1}
+qk run 3 log-22980036 fight 143.3 s Mystics [(307, 116.986, 166.402, 'killed'), (308, 123.128, 174.282, 'killed')] deaths 0 {'Arc': 4, 'Arc done': 0, 'Bolt': 15, 'Bolt done': 3}
+qk run 5 log-22980036 fight 147.4 s Mystics [(307, 112.452, 164.584, 'killed'), (308, 118.317, 171.708, 'killed')] deaths 0 {'Arc': 5, 'Arc done': 0, 'Bolt': 14, 'Bolt done': 3}
+qk run 7 log-22980036 fight 157.9 s Mystics [(307, 116.434, 176.628, 'killed'), (308, 121.72, 179.663, 'killed')] deaths 0 {'Arc': 5, 'Arc done': 0, 'Bolt': 17, 'Bolt done': 3}
+ql run 3 log-22980036 fight 155.2 s Mystics [(307, 110.09, 171.168, 'killed'), (308, 115.374, 180.566, 'killed')] deaths 0 {'Arc': 6, 'Arc done': 0, 'Bolt': 16, 'Bolt done': 2}
+ql run 5 log-22980036 fight 173.0 s Mystics [(307, 125.329, 182.379, 'killed'), (308, 133.709, 190.621, 'killed')] deaths 0 {'Arc': 5, 'Arc done': 0, 'Bolt': 16, 'Bolt done': 1}
+ql run 7 log-22980036 fight not ended Mystics [(306, 106.611, 148.041, 'killed'), (307, 165.548, 213.003, 'killed'), (308, 173.655, 217.277, 'unloaded')] deaths 0 {'Arc': 7, 'Arc done': 0, 'Bolt': 15, 'Bolt done': 3}
+ql run 9 log-22980036 fight 153.5 s Mystics [(307, 110.707, 161.334, 'killed'), (308, 118.629, 171.634, 'killed')] deaths 0 {'Arc': 4, 'Arc done': 0, 'Bolt': 15, 'Bolt done': 2}
+qm run 3 log-22980036 fight 160.4 s Mystics [(307, 118.599, 171.394, 'killed'), (308, 123.912, 195.968, 'killed')] deaths 0 {'Arc': 5, 'Arc done': 0, 'Bolt': 16, 'Bolt done': 3}
+qm run 5 log-22980036 fight 155.7 s Mystics [(307, 109.665, 170.995, 'killed'), (308, 115.101, 182.129, 'killed')] deaths 0 {'Arc': 5, 'Arc done': 0, 'Bolt': 15, 'Bolt done': 1}
+qm run 7 log-22980036 fight 152.2 s Mystics [(307, 106.381, 162.041, 'killed'), (308, 113.439, 173.757, 'killed')] deaths 0 {'Arc': 5, 'Arc done': 0, 'Bolt': 13, 'Bolt done': 0}
+qn run 3 log-22980036 fight 156.0 s Mystics [(307, 114.467, 169.236, 'killed'), (308, 119.729, 181.517, 'killed')] deaths 0 {'Arc': 6, 'Arc done': 0, 'Bolt': 15, 'Bolt done': 3}
+qn run 5 log-22980036 fight 152.8 s Mystics [(307, 108.951, 160.571, 'killed'), (308, 114.001, 170.11, 'killed')] deaths 0 {'Arc': 6, 'Arc done': 0, 'Bolt': 16, 'Bolt done': 2}
+qn run 7 log-22980036 fight 155.3 s Mystics [(307, 119.315, 164.144, 'killed'), (308, 126.544, 184.756, 'killed')] deaths 0 {'Arc': 5, 'Arc done': 0, 'Bolt': 14, 'Bolt done': 4}
+plays 78 ended 41 deaths 3 {'Arc': 209, 'Arc done': 4, 'Bolt': 657, 'Bolt done': 90}
+fight: n 41 median 149.9 worst 181.9
+Mystics: n 43 median 64.4 worst 110.7
+blood: n 17 median 148.2 worst 181.9
+log-22980036: n 24 median 153.4 worst 173.0

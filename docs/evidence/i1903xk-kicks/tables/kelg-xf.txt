@@ -1,0 +1,62 @@
+[(14, 3, 7, 1798325706989, 'log-22980036', '126,127,128,129,130', 'Torvekelg,Halbrikelg,Garnokelg,Beltukelg,Sindakelg', '250,65,71,262,261')]
+combat 629 245139 1543.598 1629.679 killed
+combat 642 245190 1543.948 1610.963 killed
+combat 641 245145 1543.949 1633.42 killed
+combat 640 245190 1543.949 1609.116 killed
+combat 639 245145 1543.949 1587.186 evaded
+1543.96 enemy_cast_begin  {'caster_entry': 245139, 'caster_guid': 629, 'spell': 1246687, 'cast_id': 141995}
+1544.02 order Torvekelg {'kind': 'pull_walk', 'bot': 'Torvekelg', 'target_guid': 629, 'target_entry': 245139, 'spell': 0, 'state': 'landed', 'reason': ''}
+1544.02 order Torvekelg {'kind': 'pull_walk', 'bot': 'Torvekelg', 'target_guid': 0, 'target_entry': 0, 'spell': 0, 'state': 'issued', 'reason': ''}
+1544.03 order Torvekelg {'kind': 'pull_walk', 'bot': 'Torvekelg', 'target_guid': 0, 'target_entry': 0, 'spell': 0, 'state': 'accepted', 'reason': ''}
+1544.12 kick_unassigned  {'caster_entry': 245139, 'caster_guid': 629, 'spell': 1246687, 'cast_id': 141995, 'why': 'Torvekelg:out_of_reach(21),Garnokelg:cheaper_order,Beltukelg:out_of_reach(50),Sindakelg:out_of_reach(52)'}
+1544.25 order Torvekelg {'kind': 'defensive', 'bot': 'Torvekelg', 'target_guid': 126, 'target_entry': 0, 'spell': 48792, 'state': 'landed', 'reason': 'own', 'caster_guid': 0}
+1544.27 enemy_cast_end  {'caster_entry': 245139, 'caster_guid': 629, 'spell': 1246687, 'cast_id': 141995}
+1546.14 order Beltukelg {'kind': 'kick', 'bot': 'Beltukelg', 'target_guid': 629, 'target_entry': 245139, 'spell': 1246687, 'state': 'issued', 'reason': '', 'caster_guid': 629, 'caster_entry': 245139, 'cast_id': 0, 'cost': 0.5619719624519348}
+1546.15 order Beltukelg {'kind': 'kick', 'bot': 'Beltukelg', 'target_guid': 629, 'target_entry': 245139, 'spell': 1246687, 'state': 'accepted', 'reason': '', 'caster_guid': 629, 'caster_entry': 245139, 'cast_id': 0, 'cost': 0.5619719624519348}
+1547.6 enemy_cast_begin  {'caster_entry': 245139, 'caster_guid': 629, 'spell': 1246687, 'cast_id': 142025}
+1547.62 enemy_cast_end  {'caster_entry': 245139, 'caster_guid': 629, 'spell': 1246687, 'cast_id': 142025}
+1551.24 enemy_cast_begin  {'caster_entry': 245139, 'caster_guid': 629, 'spell': 1246687, 'cast_id': 142063}
+1551.53 order Beltukelg {'kind': 'target', 'bot': 'Beltukelg', 'target_guid': 629, 'target_entry': 245139, 'spell': 0, 'state': 'issued', 'reason': ''}
+1551.54 order Beltukelg {'kind': 'target', 'bot': 'Beltukelg', 'target_guid': 629, 'target_entry': 245139, 'spell': 0, 'state': 'accepted', 'reason': ''}
+1552.03 order Beltukelg {'kind': 'target', 'bot': 'Beltukelg', 'target_guid': 629, 'target_entry': 245139, 'spell': 0, 'state': 'fired', 'reason': ''}
+1552.45 enemy_cast_end  {'caster_entry': 245139, 'caster_guid': 629, 'spell': 1246687, 'cast_id': 142063}
+1552.45 interrupt_outcome Beltukelg {'spell': 1246687, 'result': 'interrupted'}
+1552.45 order Beltukelg {'kind': 'kick', 'bot': 'Beltukelg', 'target_guid': 629, 'target_entry': 245139, 'spell': 1246687, 'state': 'fired', 'reason': '', 'caster_guid': 629, 'caster_entry': 245139, 'cast_id': 142063, 'cost': 0.5619719624519348}
+1552.45 order Beltukelg {'kind': 'kick', 'bot': 'Beltukelg', 'target_guid': 629, 'target_entry': 245139, 'spell': 1246687, 'state': 'landed', 'reason': '', 'caster_guid': 629, 'caster_entry': 245139, 'cast_id': 142063, 'cost': 0.5619719624519348}
+1552.53 order Beltukelg {'kind': 'target', 'bot': 'Beltukelg', 'target_guid': 629, 'target_entry': 245139, 'spell': 0, 'state': 'landed', 'reason': 'other_order'}
+1557.32 enemy_cast_begin  {'caster_entry': 245139, 'caster_guid': 629, 'spell': 1297778, 'cast_id': 142117}
+1557.41 kick_unassigned  {'caster_entry': 245139, 'caster_guid': 629, 'spell': 1297778, 'cast_id': 142117, 'why': 'Torvekelg:out_of_reach(42),Garnokelg:out_of_reach(24),Beltukelg:cooldown,Sindakelg:out_of_reach(47)'}
+1558.15 order Sindakelg {'kind': 'pull_chain', 'bot': 'Sindakelg', 'target_guid': 126, 'target_entry': 0, 'spell': 0, 'state': 'issued', 'reason': ''}
+1558.15 order Sindakelg {'kind': 'pull_chain', 'bot': 'Sindakelg', 'target_guid': 126, 'target_entry': 0, 'spell': 0, 'state': 'accepted', 'reason': ''}
+1558.15 order Beltukelg {'kind': 'pull_chain', 'bot': 'Beltukelg', 'target_guid': 126, 'target_entry': 0, 'spell': 0, 'state': 'issued', 'reason': ''}
+1558.15 order Beltukelg {'kind': 'pull_chain', 'bot': 'Beltukelg', 'target_guid': 126, 'target_entry': 0, 'spell': 0, 'state': 'accepted', 'reason': ''}
+1558.15 order Garnokelg {'kind': 'pull_chain', 'bot': 'Garnokelg', 'target_guid': 126, 'target_entry': 0, 'spell': 0, 'state': 'issued', 'reason': ''}
+1558.15 order Garnokelg {'kind': 'pull_chain', 'bot': 'Garnokelg', 'target_guid': 126, 'target_entry': 0, 'spell': 0, 'state': 'accepted', 'reason': ''}
+1558.16 order Halbrikelg {'kind': 'pull_chain', 'bot': 'Halbrikelg', 'target_guid': 126, 'target_entry': 0, 'spell': 0, 'state': 'issued', 'reason': ''}
+1558.16 order Halbrikelg {'kind': 'pull_chain', 'bot': 'Halbrikelg', 'target_guid': 126, 'target_entry': 0, 'spell': 0, 'state': 'accepted', 'reason': ''}
+1558.24 order Torvekelg {'kind': 'guard', 'bot': 'Torvekelg', 'target_guid': 0, 'target_entry': 0, 'spell': 55233, 'state': 'issued', 'reason': ''}
+1558.24 order Torvekelg {'kind': 'guard', 'bot': 'Torvekelg', 'target_guid': 0, 'target_entry': 0, 'spell': 55233, 'state': 'refused', 'reason': 'cooldown'}
+1559.11 order Torvekelg {'kind': 'pull_walk', 'bot': 'Torvekelg', 'target_guid': 0, 'target_entry': 0, 'spell': 0, 'state': 'fired', 'reason': ''}
+1559.61 external_wait Garnokelg {'why': 'own_defensive'}
+1559.67 order Garnokelg {'kind': 'defensive', 'bot': 'Garnokelg', 'target_guid': 128, 'target_entry': 0, 'spell': 118038, 'state': 'issued', 'reason': '', 'caster_guid': 629}
+1559.68 order Garnokelg {'kind': 'defensive', 'bot': 'Garnokelg', 'target_guid': 128, 'target_entry': 0, 'spell': 118038, 'state': 'accepted', 'reason': '', 'caster_guid': 629}
+1559.83 defensive_order Garnokelg {'spell': 118038}
+1559.83 order Garnokelg {'kind': 'defensive', 'bot': 'Garnokelg', 'target_guid': 128, 'target_entry': 0, 'spell': 118038, 'state': 'fired', 'reason': '', 'caster_guid': 629}
+1559.83 order Garnokelg {'kind': 'defensive', 'bot': 'Garnokelg', 'target_guid': 128, 'target_entry': 0, 'spell': 118038, 'state': 'landed', 'reason': '', 'caster_guid': 629}
+1559.92 external_wait Garnokelg {'why': 'no_blow_near'}
+1560.35 order Halbrikelg {'kind': 'group_cooldown', 'bot': 'Halbrikelg', 'target_guid': 0, 'target_entry': 0, 'spell': 31821, 'state': 'issued', 'reason': ''}
+1560.36 order Halbrikelg {'kind': 'group_cooldown', 'bot': 'Halbrikelg', 'target_guid': 0, 'target_entry': 0, 'spell': 31821, 'state': 'accepted', 'reason': ''}
+1560.5 order Halbrikelg {'kind': 'group_cooldown', 'bot': 'Halbrikelg', 'target_guid': 0, 'target_entry': 0, 'spell': 31821, 'state': 'fired', 'reason': ''}
+1560.5 order Halbrikelg {'kind': 'group_cooldown', 'bot': 'Halbrikelg', 'target_guid': 0, 'target_entry': 0, 'spell': 31821, 'state': 'landed', 'reason': ''}
+1561.32 enemy_cast  {'caster_entry': 245139, 'caster_guid': 629, 'spell': 1297778, 'cast_id': 142117}
+1561.33 died Sindakelg {'killer_entry': 245139}
+1561.5 order Sindakelg {'kind': 'pull_chain', 'bot': 'Sindakelg', 'target_guid': 0, 'target_entry': 0, 'spell': 0, 'state': 'cancelled', 'reason': 'dead'}
+1561.5 order Sindakelg {'kind': 'pull_chain', 'bot': 'Sindakelg', 'target_guid': 126, 'target_entry': 0, 'spell': 0, 'state': 'cancelled', 'reason': 'dead'}
+1561.63 order Sindakelg {'kind': 'recovery', 'bot': 'Sindakelg', 'target_guid': 0, 'target_entry': 0, 'spell': 0, 'state': 'issued', 'reason': ''}
+1562.13 order Beltukelg {'kind': 'target', 'bot': 'Beltukelg', 'target_guid': 642, 'target_entry': 245190, 'spell': 0, 'state': 'issued', 'reason': ''}
+1562.14 order Beltukelg {'kind': 'target', 'bot': 'Beltukelg', 'target_guid': 642, 'target_entry': 245190, 'spell': 0, 'state': 'accepted', 'reason': ''}
+Torvekelg [(1554.1, 4932, -4856, -33, 1798876), (1555.6, 4945, -4855, -30, 1798876), (1557.1, 4958, -4853, -24, 1798876), (1558.6, 4971, -4852, -24, 1798876), (1560.1, 4969, -4852, -24, 1804185), (1561.6, 4958, -4854, -24, 1798876)]
+Halbrikelg [(1554.1, 4950, -4855, -26, 963560), (1555.6, 4959, -4854, -24, 963560), (1557.1, 4970, -4852, -24, 963560), (1558.6, 4975, -4852, -24, 963560), (1560.1, 4975, -4852, -24, 963560), (1561.6, 4975, -4852, -24, 963560)]
+Garnokelg [(1554.1, 4935, -4856, -33, 997360), (1555.6, 4945, -4855, -31, 997360), (1557.1, 4943, -4855, -33, 997360), (1558.6, 4951, -4854, -24, 997360), (1560.1, 4962, -4853, -24, 997360), (1561.6, 4973, -4852, -24, 484589)]
+Beltukelg [(1554.1, 4909, -4858, -53, 1041480), (1555.6, 4917, -4857, -45, 1041480), (1557.1, 4925, -4857, -37, 1041480), (1558.6, 4938, -4855, -33, 1041480), (1560.1, 4955, -4854, -24, 1041480), (1561.6, 4975, -4852, -24, 760319)]
+Sindakelg [(1554.1, 4944, -4855, -32, 909140), (1555.6, 4952, -4854, -24, 909140), (1557.1, 4964, -4853, -24, 909140), (1558.6, 4975, -4852, -24, 909140), (1560.1, 4975, -4852, -24, 909140), (1561.6, 4975, -4852, -24, 0)]

@@ -1,0 +1,17 @@
+xb 121.8 s Mogrunxb Lightning Bolt cost 1.60 refused range too_late_to_arrive(travel 1095 ms of 1434) left 1434 ms -> nobody completed
+xc 115.5 s Menvarxc Lightning Bolt cost 1.59 refused range beyond_step_in_yards(35.1) left 1936 ms -> nobody completed
+xd 127.9 s Menvarxd Lightning Bolt cost 1.56 refused range feet_held left 1841 ms -> nobody
+xm 130.2 s Mireldaxm Lightning Bolt cost 1.63 refused range feet_held left 1846 ms -> nobody
+yj 171.6 s Menvaryj Arc Lightning cost 2.48 refused range feet_held left 1847 ms -> nobody completed
+orders
+  orders issued: 601
+  ('grave', 'range beyond_step_in_yards(35.1)'): 1
+  ('grave', 'range feet_held'): 3
+  ('grave', 'range too_late_to_arrive(travel 1095 ms of 1434)'): 1
+  ('lesser', 'deadline'): 3
+  ('lesser', 'range feet_held'): 6
+  ('lesser', 'range too_late_to_arrive(travel 1136 ms of 1482)'): 1
+  ('lesser', 'range too_late_to_arrive(travel 271 ms of 612)'): 1
+after a refusal {('lesser', 'not handed on', 'completed'): 5, ('grave', 'not handed on', 'completed'): 3, ('grave', 'not handed on', 'not completed'): 2, ('lesser', 'handed on', 'not completed'): 1, ('lesser', 'not handed on', 'not completed'): 5}
+handed on 1, delay median 4 ms, worst 4 ms
+keeper of the Arc Lightnings that came {('nobody', 'not completed'): 10, ('near', 'not completed'): 106, ('far', 'not completed'): 14, ('near', 'completed'): 1}

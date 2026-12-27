@@ -426,6 +426,10 @@ namespace BotRotationDetail
     uint32 ImpactLeaveMs(Unit const* caster, SpellInfo const* info, Unit const* member);
     /// Whether the kick plan of \a caster's instance found no kicker for \a cast, which is in progress (`BotKickBoard::UnkickedCasts`).
     bool CastGoesUnkicked(Unit const* caster, Spell const* cast);
+    /// Whether that plan has neither an interrupt nor a stop for \a caster's next cast of \a spellId (`BotKickBoard::UnheldCasts`).
+    bool ComingCastUnheld(Unit const* caster, uint32 spellId);
+    /// The share of such a cast, thrown at a random member (\a smartTarget), that \a member expects with the jumps it makes; \a share without them.
+    float ShareWithJumps(Unit const* caster, SpellInfo const* info, Unit const* member, Group const* group, int32 smartTarget, float share);
     float IncomingShare(Unit* caster, SpellInfo const* info, Unit* member, Group const* group,
         ObjectGuid unitTarget, WorldLocation const* dest, int32 smartTarget, float smartMaxDist, uint32& splitOver,
         uint32& damageSplit, uint32 randomTargets = 1);
@@ -520,7 +524,7 @@ namespace BotRotationDetail
     void CheckConjure(Player* bot);
 
     enum KickFit : int { KICK_NONE = 0, KICK_IN_RANGE = 1, KICK_STEP_IN = 2 };
-    KickFit EvaluateKicker(Player* bot, SpellInfo const* kick, Unit* caster, int64 remainingMs, std::string& why, float cost = 0.0f);
+    KickFit EvaluateKicker(Player* bot, SpellInfo const* kick, Unit* caster, int64 remainingMs, std::string& why, float cost = 0.0f, float castCost = 0.0f);
 } // namespace BotRotationDetail
 
 #endif // TRINITYCORE_BOT_ROTATION_MGR_INTERNAL_H

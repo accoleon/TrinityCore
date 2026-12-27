@@ -388,7 +388,7 @@ namespace BotKickPlan
                     continue;
                 if (reach->InRange)
                     return 0;
-                if (reach->StepIn && (!any || reach->TravelMs < walk))
+                if (StepsIn(*reach, need.Cost) && (!any || reach->TravelMs < walk))
                 {
                     walk = reach->TravelMs;
                     any = true;
@@ -412,7 +412,7 @@ namespace BotKickPlan
             bool longOnly = false;
             for (Reach const& reach : snapshot.Reaches)
             {
-                if (reach.Caster != need.Caster || (!reach.InRange && !reach.StepIn))
+                if (reach.Caster != need.Caster || (!reach.InRange && !StepsIn(reach, need.Cost)))
                     continue;
                 Kicker const* const kicker = snapshot.FindKicker(reach.Bot);
                 if (!kicker || !kicker->Alive || kicker->Healer || kicker->Group != group)
@@ -543,14 +543,20 @@ namespace BotKickPlan
     static bool ReachesCaster(Snapshot const& snapshot, Order const& order)
     {
         Reach const* const reach = snapshot.FindReach(order.Bot, order.Target);
-        return reach && (reach->InRange || reach->StepIn);
+        return reach && (reach->InRange || StepsIn(*reach, order.Kick.Cost));
+    }
+
+    bool Near(Reach const* reach, float cost)
+    {
+        constexpr uint32 NEAR_WALK_MS = 1500;
+        return reach && (reach->InRange || (StepsIn(*reach, cost) && reach->TravelMs <= NEAR_WALK_MS));
     }
 
     bool KicksInTime(Snapshot const& snapshot, Order const& order, Config const& config)
     {
         Kicker const* const kicker = snapshot.FindKicker(order.Bot);
         Reach const* const reach = snapshot.FindReach(order.Bot, order.Target);
-        if (!kicker || !kicker->Alive || order.Kick.Blocked || !reach || (!reach->InRange && !reach->StepIn))
+        if (!kicker || !kicker->Alive || order.Kick.Blocked || !reach || (!reach->InRange && !StepsIn(*reach, order.Kick.Cost)))
             return false;
         uint32 const wait = std::max(kicker->CooldownLeftMs, reach->InRange ? 0u : reach->TravelMs);
         if (!wait)
@@ -587,19 +593,26 @@ namespace BotKickPlan
         return Diff(nowMs, dueMs) > (danger > 3 && cost >= GRAVE_COST ? GRAVE_OVERDUE_MS : OVERDUE_MS) && cost < openCost * OVERDUE_COST;
     }
 
+    /// Whether a grave cast that is expected costs more than a deadly damage cast that runs (\a openDanger 1).
+    static bool DearerThanDeadly(uint8 openDanger, float openCost, float expectedCost)
+    {
+        return openDanger == 1 && expectedCost >= GRAVE_COST && CostStep(expectedCost) > CostStep(openCost);
+    }
+
     /// Whether an open heal or control (\a openDanger 1 to 3) of \a openCost goes before a damage cast that has not begun: that one may never come,
     /// or come when another interrupt is back. One that gives nothing back does not, nor does one before a cast that costs the party several
-    /// members.
+    /// members. A deadly damage cast (\a openDanger 1) goes by its cost against a grave one.
     static bool OpenHealFirst(uint8 openDanger, float openCost, uint8 expectedDanger, float expectedCost, Config const& config)
     {
         constexpr float PARTY_COST = 3.0f;
         return openDanger && openDanger <= config.HealerMaxDanger && expectedDanger > config.HealerMaxDanger && CostStep(openCost) > 0
-            && CostStep(expectedCost) < CostStep(PARTY_COST);
+            && CostStep(expectedCost) < CostStep(PARTY_COST) && !DearerThanDeadly(openDanger, openCost, expectedCost);
     }
 
-    bool BeganInstead(bool openAgainstExpected, bool sameCaster, uint8 openDanger, Config const& config)
+    bool BeganInstead(bool openAgainstExpected, bool sameCaster, uint8 openDanger, float openCost, float expectedCost, Config const& config)
     {
-        return openAgainstExpected && sameCaster && openDanger && openDanger <= config.HealerMaxDanger;
+        return openAgainstExpected && sameCaster && openDanger && openDanger <= config.HealerMaxDanger
+            && !DearerThanDeadly(openDanger, openCost, expectedCost);
     }
 
     float StepInYd(float cost, float usualYd, float graveYd) { return cost >= GRAVE_COST ? std::max(usualYd, graveYd) : usualYd; }
@@ -622,7 +635,7 @@ namespace BotKickPlan
     /// Whether a walk of \a reach ends in time for a kick on \a need's cast.
     static bool Arrives(Reach const& reach, Need const& need, uint32 nowMs, Config const& config)
     {
-        return reach.StepIn && Diff(need.EndMs, nowMs) - int64(reach.TravelMs) >= int64(config.StepInMinLeftMs) + int64(config.StepInStartMs);
+        return StepsIn(reach, need.Cost) && Diff(need.EndMs, nowMs) - int64(reach.TravelMs) >= int64(config.StepInMinLeftMs) + int64(config.StepInStartMs);
     }
 
     bool Before(Order const& a, Order const& b)
@@ -633,21 +646,26 @@ namespace BotKickPlan
     }
 
     /// Of two kickers an interrupt can be kept with for a cast that comes later, whether \a a is asked before \a b: a non-healer first, then one
-    /// that reaches the caster now, then the one whose interrupt comes back later - it takes no cast before that anyway -, then the one that
-    /// spent less interrupt time.
-    static bool KeptBefore(Kicker const& a, bool reachesA, Kicker const& b, bool reachesB, std::map<ObjectGuid, uint32> const& recent)
+    /// that reaches the caster now, then one that is near it (`Near`), then one that is not alone near another grave caster (\a Sole), then the one
+    /// whose interrupt comes back later - it takes no cast before that anyway -, then the one that spent less interrupt time.
+    struct KeepRank { bool Reaches = false; bool Near = false; bool Sole = false; };
+    static bool KeptBefore(Kicker const& a, KeepRank const& atA, Kicker const& b, KeepRank const& atB, std::map<ObjectGuid, uint32> const& recent)
     {
         if (a.Healer != b.Healer)
             return !a.Healer;
-        if (reachesA != reachesB)
-            return reachesA;
+        if (atA.Reaches != atB.Reaches)
+            return atA.Reaches;
+        if (atA.Near != atB.Near)
+            return atA.Near;
+        if (atA.Sole != atB.Sole)
+            return !atA.Sole;
         if (a.CooldownLeftMs != b.CooldownLeftMs)
             return a.CooldownLeftMs > b.CooldownLeftMs;
         return InRangeBefore(a, b, recent, false);
     }
 
     std::vector<Order> PlanKicks(Snapshot const& snapshot, Lane const& lane, Config const& config,
-        std::vector<Unassigned>* unassigned, std::vector<Need const*>* unheld)
+        std::vector<Unassigned>* unassigned, std::vector<Need const*>* unheld, std::vector<Keep>* keeps)
     {
         uint32 const now = snapshot.NowMs;
         std::vector<Order> planned;
@@ -699,13 +717,36 @@ namespace BotKickPlan
                     || (kicker.Healer && other.Danger > config.HealerMaxDanger)
                     || After(now + kicker.CooldownLeftMs + config.ReadyMarginMs, other.EndMs - config.MinRemainingMs))
                     return false;
-                // Where a member stands now says nothing about a cast that comes later.
+                // Where a member stands now says little about a cast that comes later; but one that is near its caster is not exchanged for one
+                // that is not, before a grave cast.
                 constexpr int64 LATER_MS = 3000;
                 Reach const* const reach = snapshot.FindReach(kicker.Bot, other.Caster);
-                return (Diff(other.DueMs, now) > LATER_MS || (reach && (reach->InRange || reach->StepIn)))
+                if (other.Cost >= GRAVE_COST && !Near(reach, other.Cost) && Near(snapshot.FindReach(holder.Bot, other.Caster), other.Cost))
+                    return false;
+                return (Diff(other.DueMs, now) > LATER_MS || (reach && (reach->InRange || StepsIn(*reach, other.Cost))))
                     && std::none_of(committed.begin(), committed.end(), [&](Commitment const& own) { return own.Bot == kicker.Bot; });
             });
             return itr == snapshot.Kickers.end() ? nullptr : &*itr;
+        };
+
+        // Whether \a kicker alone is near the caster of a grave cast other than \a need's that no interrupt is given yet, and has its own back in
+        // time for one of the two only.
+        auto const soleFor = [&](Kicker const& kicker, Need const& need)
+        {
+            return std::any_of(needs.begin(), needs.end(), [&](Need const* other)
+            {
+                auto const takes = [&](Kicker const& one)
+                {
+                    return one.Group == other->Group && one.Alive && one.KickSpell && !(one.Healer && other->Danger > config.HealerMaxDanger)
+                        && !After(now + one.CooldownLeftMs, other->EndMs - config.MinRemainingMs) && Near(snapshot.FindReach(one.Bot, other->Caster), other->Cost);
+                };
+                return other->Group == need.Group && other->Caster != need.Caster && other->Cost >= GRAVE_COST
+                    && std::none_of(committed.begin(), committed.end(), [&](Commitment const& given)
+                        { return given.Caster == other->Caster && given.Bot != kicker.Bot && given.Cost >= GRAVE_COST; })
+                    && conflicts(kicker, need, Commitment{ kicker.Bot, other->Caster, other->EndMs, other->Cost, other->Danger, false, other->StartMs })
+                    && takes(kicker)
+                    && std::none_of(snapshot.Kickers.begin(), snapshot.Kickers.end(), [&](Kicker const& one) { return one.Bot != kicker.Bot && takes(one); });
+            });
         };
 
         std::vector<Kicker const*> kickers;
@@ -770,11 +811,13 @@ namespace BotKickPlan
                 && (runs || Diff(need.StartMs, now) > int64(config.PredictLeadMs) + int64(LeadWalkMs(snapshot, need)));
             Kicker const* inRange = nullptr;
             Kicker const* stepIn = nullptr;
+            bool stepInFree = false;            // its walk is short and it is alone near no other grave caster
             bool stepInGround = false;          // its walk leads through lasting ground: one with a clear walk goes before it
             Kicker const* fallback = nullptr;
             bool fallbackInRange = false;
             Kicker const* kept = nullptr;
-            bool keptReaches = false;
+            KeepRank keptAt;
+            bool inRangeSole = false;           // the one in range is alone near another grave caster
             Kicker const* taken = nullptr;      // committed to a cast it gives up for this one when no free kicker reaches it
             bool takenInRange = false;
             std::vector<Commitment> takenCovers;    // the predicted casts it gives up, with the members that take them
@@ -844,7 +887,7 @@ namespace BotKickPlan
                         || (CostStep(other.Cost) == CostStep(need.Cost) && other.Danger >= need.Danger)))
                         continue;
                     // A caster casts one spell at a time: the one it was expected to cast waits for the end of the heal, control or deadly cast it began.
-                    if (BeganInstead(!need.CastId.IsEmpty() && !other.Open, need.Caster == other.Caster, need.Danger, config))
+                    if (BeganInstead(!need.CastId.IsEmpty() && !other.Open, need.Caster == other.Caster, need.Danger, need.Cost, other.Cost, config))
                         continue;
                     if (!conflicts(*kicker, need, other))
                         continue;
@@ -877,14 +920,14 @@ namespace BotKickPlan
                 }
 
                 Reach const* const reach = snapshot.FindReach(kicker->Bot, need.Caster);
-                if (need.Ahead && holdOnly)
+                if (holdOnly && (need.Ahead || need.Cost >= GRAVE_COST))
                 {
                     // Everybody walks on until the cast is due.
-                    bool const reaches = reach && (reach->InRange || reach->StepIn);
-                    if (!kept || kicker->Bot == need.Planned || KeptBefore(*kicker, reaches, *kept, keptReaches, recent))
+                    KeepRank const at{ reach && (reach->InRange || StepsIn(*reach, need.Cost)), Near(reach, need.Cost), soleFor(*kicker, need) };
+                    if (!kept || kicker->Bot == need.Planned || KeptBefore(*kicker, at, *kept, keptAt, recent))
                     {
                         kept = kicker;
-                        keptReaches = reaches;
+                        keptAt = at;
                     }
                     if (kicker->Bot == need.Planned)
                         break;
@@ -925,8 +968,13 @@ namespace BotKickPlan
                         inRange = kicker;
                         break;
                     }
-                    if (!inRange || InRangeBefore(*kicker, *inRange, recent, keepLong[need.Group]))
+                    bool const sole = soleFor(*kicker, need);
+                    if (!inRange || (kicker->Healer == inRange->Healer && sole != inRangeSole ? !sole
+                        : InRangeBefore(*kicker, *inRange, recent, keepLong[need.Group])))
+                    {
                         inRange = kicker;
+                        inRangeSole = sole;
+                    }
                     continue;
                 }
                 bool const canStepIn = Arrives(*reach, need, now, config);
@@ -945,12 +993,16 @@ namespace BotKickPlan
                 {
                     stepIn = kicker;
                     stepInGround = reach->Ground;
+                    stepInFree = Near(reach, need.Cost) && !soleFor(*kicker, need);
                 }
                 else if (!canStepIn)
-                    passed(kicker, ("out_of_reach(" + std::to_string(int(reach->DistanceYd + 0.5f)) + ")").c_str());
+                    passed(kicker, ("out_of_reach(" + std::to_string(int(reach->DistanceYd + 0.5f)) + (reach->Why.empty() ? "" : " " + reach->Why) + ")").c_str());
             }
             if (waitForPlanned)
                 continue;
+            // The one in range is left to the grave cast that only it is near.
+            if (inRange && inRangeSole && stepIn && stepInFree && !stepInGround && !inRange->Healer && inRange->Bot != need.Planned)
+                inRange = nullptr;
             Kicker const* const chosen = kept ? kept : inRange ? inRange : stepIn ? stepIn : taken ? taken : fallback;
             if (!chosen)
             {
@@ -964,6 +1016,8 @@ namespace BotKickPlan
             }
             if (holdOnly)
             {
+                if (keeps && need.Cost >= GRAVE_COST)
+                    keeps->push_back({ &need, chosen->Bot, chosen->Name, Near(snapshot.FindReach(chosen->Bot, need.Caster), need.Cost) });
                 committed.push_back({ chosen->Bot, need.Caster, need.EndMs, need.Cost, need.Danger, false, lane.DueSince(need.Caster, need.Spell, need.StartMs) });
                 continue;
             }

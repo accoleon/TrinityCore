@@ -982,6 +982,9 @@ public:
     /// The executor: \a bot acknowledges its open orders (Accepted or Refused{reason}, the checks it would make to
     /// carry them out), walks in to an accepted step-in order's caster and back.
     void ExecuteKickOrders(Player* bot, uint32 nowMs);
+    /// Records, on every change, whose interrupt the plan keeps for a grave cast that is expected (`BotKickPlan::Keep`).
+    void NoteKickKeeps(BotInstanceController& controller, Map* map, std::vector<BotKickPlan::Keep> const& keeps,
+        std::vector<BotKickPlan::Need const*> const& unheld, uint32 nowMs) const;
     /// The keystone affix casts the party stops (`AFFIX_CASTS`: caster entry and spell) that \a anchor's map holds open near
     /// it, as kick needs of \a group; their casters are added to \a casters (the kick reach is read for them).
     void AddAffixKickNeeds(Map* map, ObjectGuid group, Player* anchor, std::vector<BotKickPlan::Need>& needs, std::vector<Unit*>& casters) const;

@@ -1,0 +1,11 @@
+qc 148.5 s Mireldaqc Lightning Bolt cost 1.65 refused range feet_held left 1844 ms -> nobody
+qe 127.4 s Menvarqe Lightning Bolt cost 3.47 refused range feet_held left 1838 ms -> nobody
+orders
+  orders issued: 298
+  ('grave', 'range feet_held'): 2
+  ('lesser', 'cooldown'): 1
+  ('lesser', 'deadline'): 1
+  ('lesser', 'range feet_held'): 2
+after a refusal {('lesser', 'handed on', 'not completed'): 2, ('grave', 'not handed on', 'not completed'): 2, ('lesser', 'not handed on', 'completed'): 1, ('lesser', 'not handed on', 'not completed'): 1}
+handed on 2, delay median 10653 ms, worst 21258 ms
+keeper of the Arc Lightnings that came {('no row', 'not completed'): 203, ('no row', 'completed'): 6}

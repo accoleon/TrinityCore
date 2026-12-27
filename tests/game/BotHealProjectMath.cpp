@@ -211,6 +211,11 @@ TEST_CASE("The hits certain to land count whole, the others by how such forecast
 TEST_CASE("A chained cast strikes the members its jumps reach", "[BotHealProjectMath]")
 {
     using BotHealProjectMath::ChainJumpShare;
+    // A member that a grave hit may jump to counts on it once nobody holds the cast.
+    CHECK(BotHealProjectMath::StruckShare(0.5f, true, 0.95f) == 1.0f);
+    CHECK(BotHealProjectMath::StruckShare(0.5f, false, 0.95f) == 0.5f);
+    CHECK(BotHealProjectMath::StruckShare(0.5f, true, 0.4f) == 0.5f);
+    CHECK(BotHealProjectMath::StruckShare(0.0f, true, 0.95f) == 0.0f);
     std::vector<std::pair<float, float>> const near = { { 3.0f, 0.0f }, { 0.0f, 5.0f } };
     // Two jumps for two members in reach: both are struck in full.
     CHECK(ChainJumpShare({ 0.0f, 0.0f }, near, 0, 2, 10.0f) == 1.0f);

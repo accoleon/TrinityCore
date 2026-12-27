@@ -1,0 +1,61 @@
+== xa run 5 log-22980036 +21 {'Arc interrupted': 4, 'Bolt completed': 2, 'Bolt interrupted': 10, 'Bolt stopped': 4} Mystics [(307, 112.1, 163.9, 'killed'), (308, 117.4, 179.3, 'killed'), (306, 305.7, 307.1, 'unloaded')]
+== xb run 5 log-22980036 +21 {'Arc interrupted': 4, 'Bolt completed': 2, 'Bolt died': 1, 'Bolt interrupted': 9, 'Bolt stopped': 2} Mystics [(307, 112.0, 163.2, 'killed'), (308, 117.1, 169.0, 'killed'), (306, 303.5, 306.8, 'unloaded')]
+== xc run 5 log-22980036 +21 {'Arc interrupted': 4, 'Bolt completed': 3, 'Bolt interrupted': 10, 'Bolt stopped': 5} Mystics [(307, 106.2, 165.5, 'killed'), (308, 111.2, 174.2, 'killed'), (306, 305.5, 306.8, 'unloaded')]
+== xd run 5 log-22980036 +21 {'Arc interrupted': 4, 'Bolt completed': 1, 'Bolt interrupted': 10, 'Bolt stopped': 5} Mystics [(307, 109.0, 164.3, 'killed'), (308, 114.2, 174.1, 'killed'), (306, 295.5, 306.8, 'unloaded')]
+== xe run 5 log-22980036 +21 {'Arc interrupted': 4, 'Bolt completed': 2, 'Bolt interrupted': 8, 'Bolt stopped': 6} Mystics [(307, 110.7, 169.1, 'killed'), (308, 115.8, 171.2, 'killed')]
+== xf run 5 log-22980036 +21 {'Arc interrupted': 4, 'Bolt completed': 2, 'Bolt interrupted': 9, 'Bolt stopped': 3} Mystics [(307, 108.8, 168.2, 'killed'), (308, 113.9, 168.3, 'killed'), (306, 300.4, 306.8, 'unloaded')]
+== xg run 5 log-22980036 +21 {'Arc interrupted': 4, 'Bolt completed': 3, 'Bolt interrupted': 10, 'Bolt stopped': 2} Mystics [(307, 112.3, 169.5, 'killed'), (308, 117.5, 178.8, 'killed')]
+== xh run 5 log-22980036 +21 {'Arc interrupted': 4, 'Arc stopped': 1, 'Bolt completed': 2, 'Bolt died': 1, 'Bolt interrupted': 9, 'Bolt stopped': 2} Mystics [(307, 108.0, 159.5, 'killed'), (308, 115.4, 171.7, 'killed'), (306, 298.5, 306.8, 'unloaded')]
+== xi run 5 log-22980036 +21 {'Arc interrupted': 4, 'Arc stopped': 1, 'Bolt completed': 4, 'Bolt died': 1, 'Bolt interrupted': 9, 'Bolt stopped': 4} Mystics [(307, 104.6, 157.5, 'killed'), (308, 109.6, 170.5, 'killed'), (306, 291.5, 306.8, 'unloaded')]
+== xj run 5 log-22980036 +21 {'Arc interrupted': 4, 'Arc stopped': 1, 'Bolt completed': 2, 'Bolt interrupted': 11, 'Bolt stopped': 5} Mystics [(307, 108.4, 169.0, 'killed'), (308, 113.7, 172.0, 'killed')]
+== xk run 5 log-22980036 +21 {'Arc interrupted': 3, 'Arc stopped': 1, 'Bolt completed': 3, 'Bolt interrupted': 7, 'Bolt stopped': 3} Mystics [(307, 126.9, 169.6, 'killed'), (308, 132.2, 178.2, 'killed')]
+== xl run 5 log-22980036 +21 {'Arc interrupted': 4, 'Bolt completed': 1, 'Bolt interrupted': 12, 'Bolt stopped': 4} Mystics [(307, 102.1, 102.1, 'evaded'), (307, 102.6, 102.7, 'evaded'), (307, 103.5, 162.3, 'killed'), (308, 106.0, 166.4, 'killed'), (306, 287.5, 306.8, 'unloaded')]
+== xm run 5 log-22980036 +21 {'Arc interrupted': 4, 'Bolt completed': 1, 'Bolt interrupted': 12, 'Bolt stopped': 1} Mystics [(307, 111.3, 166.6, 'killed'), (308, 117.2, 171.0, 'killed'), (306, 299.5, 306.8, 'unloaded')]
+== xn run 5 log-22980036 +21 {'Arc interrupted': 3, 'Arc stopped': 1, 'Bolt interrupted': 10, 'Bolt stopped': 3} Mystics [(307, 106.3, 156.2, 'killed'), (308, 114.3, 159.2, 'killed'), (306, 295.5, 306.8, 'unloaded')]
+== ya run 5 log-22980036 +21 {'Arc interrupted': 4, 'Bolt interrupted': 9, 'Bolt stopped': 3} Mystics [(307, 112.6, 167.3, 'killed'), (308, 120.9, 168.0, 'killed'), (306, 304.2, 306.8, 'unloaded')]
+== yb run 5 log-22980036 +21 {'Arc interrupted': 4, 'Bolt completed': 1, 'Bolt died': 1, 'Bolt interrupted': 11, 'Bolt stopped': 3} Mystics [(307, 113.9, 172.9, 'killed'), (308, 119.1, 172.0, 'killed'), (306, 302.4, 306.8, 'unloaded')]
+== yc run 5 log-22980036 +21 {'Arc interrupted': 4, 'Arc stopped': 2, 'Bolt completed': 2, 'Bolt interrupted': 12, 'Bolt stopped': 1} Mystics [(307, 111.1, 171.9, 'killed'), (308, 116.3, 178.5, 'killed'), (306, 290.0, 306.4, 'unloaded')]
+== yd run 5 log-22980036 +21 {'Arc interrupted': 3, 'Arc stopped': 2, 'Bolt completed': 2, 'Bolt interrupted': 11, 'Bolt stopped': 1} Mystics [(307, 123.9, 170.2, 'killed'), (308, 129.2, 185.3, 'killed')]
+== ye run 5 log-22980036 +21 {'Arc interrupted': 4, 'Bolt interrupted': 13, 'Bolt stopped': 2} Mystics [(307, 111.5, 173.1, 'killed'), (308, 116.6, 184.3, 'killed'), (306, 303.5, 306.8, 'unloaded')]
+== yf run 5 log-22980036 +21 {'Arc interrupted': 4, 'Bolt completed': 1, 'Bolt interrupted': 9, 'Bolt stopped': 2} Mystics [(307, 116.2, 160.6, 'killed'), (308, 123.5, 173.8, 'killed')]
+== yg run 5 log-22980036 +21 {'Arc interrupted': 4, 'Arc stopped': 1, 'Bolt completed': 2, 'Bolt died': 1, 'Bolt interrupted': 9, 'Bolt stopped': 2} Mystics [(307, 116.8, 178.3, 'killed'), (308, 121.9, 175.6, 'killed')]
+== yh run 5 log-22980036 +21 {'Arc interrupted': 4, 'Arc stopped': 1, 'Bolt completed': 3, 'Bolt died': 1, 'Bolt interrupted': 9, 'Bolt stopped': 2} Mystics [(307, 122.6, 174.5, 'killed'), (308, 127.6, 185.0, 'killed')]
+== yi run 5 log-22980036 +21 {'Arc died': 1, 'Arc interrupted': 3, 'Arc stopped': 2, 'Bolt completed': 1, 'Bolt interrupted': 8, 'Bolt stopped': 3} Mystics [(307, 114.6, 158.6, 'killed'), (308, 119.8, 171.8, 'killed'), (306, 299.2, 306.8, 'unloaded')]
+== yj run 5 log-22980036 +21 {'Arc completed': 1, 'Arc interrupted': 3, 'Arc stopped': 1, 'Bolt completed': 1, 'Bolt interrupted': 10, 'Bolt stopped': 3} Mystics [(307, 124.4, 173.6, 'killed'), (308, 130.5, 186.5, 'killed')]
+   169.4 308 Arc completed 4.02 others 1 cast 15808
+        170.72 order {'bot': 'Menvaryj', 'spell': 1246687, 'state': 'issued', 'reason': '', 'caster_guid': 307, 'cast_id': 0, 'kick_spell': 6552, 'cost': 0.5545196533203125, 'step_in': True, 'end_in_ms': 2706} Menvaryj
+        171.37 order {'bot': 'Mireldayj', 'spell': 1297778, 'state': 'cancelled', 'reason': 'other_order', 'caster_guid': 308, 'cast_id': 15808, 'kick_spell': 1766, 'cost': 2.3489654064178467, 'step_in': False, 'end_in_ms': 2065} Mireldayj
+        171.37 order {'bot': 'Menvaryj', 'spell': 1246687, 'state': 'cancelled', 'reason': 'other_order', 'caster_guid': 307, 'cast_id': 0, 'kick_spell': 6552, 'cost': 0.5545196533203125, 'step_in': True, 'end_in_ms': 2500} Menvaryj
+        171.37 order {'bot': 'Menvaryj', 'spell': 1297778, 'state': 'issued', 'reason': '', 'caster_guid': 308, 'cast_id': 15808, 'kick_spell': 6552, 'cost': 2.4790430068969727, 'step_in': True, 'end_in_ms': 2069} Menvaryj
+        171.39 kick_blocked {'why': 'strike_on_the_way', 'caster_guid': 308, 'spell': 1297778, 'cast_id': 15808, 'left_ms': 2049} Menvaryj
+        171.59 kick_refused {'why': 'feet_held', 'caster_guid': 308, 'spell': 1297778, 'cast_id': 15808, 'left_ms': 1847} Menvaryj
+        171.59 order {'bot': 'Menvaryj', 'spell': 1297778, 'state': 'refused', 'reason': 'range', 'caster_guid': 308, 'cast_id': 15808, 'kick_spell': 6552, 'cost': 2.4790430068969727, 'step_in': True, 'end_in_ms': 1847} Menvaryj
+        171.60 kick_unassigned {'caster_guid': 308, 'spell': 1297778, 'cast_id': 15808, 'end_in_ms': 1840, 'why': 'Morvikyj:cooldown,Menvaryj:tried,Mogrunyj:cooldown,Mireldayj:out_of_reach(4 feet_held)'} 
+        171.82 order {'bot': 'Menvaryj', 'spell': 1246687, 'state': 'issued', 'reason': '', 'caster_guid': 307, 'cast_id': 0, 'kick_spell': 6552, 'cost': 0.5865793228149414, 'step_in': False, 'end_in_ms': 2500} Menvaryj
+== yk run 5 log-22980036 +21 {'Arc interrupted': 4, 'Arc stopped': 1, 'Bolt died': 1, 'Bolt interrupted': 10, 'Bolt stopped': 2} Mystics [(307, 118.1, 165.3, 'killed'), (308, 126.5, 183.1, 'killed'), (306, 303.5, 306.8, 'unloaded')]
+== yl run 5 log-22980036 +21 {'Arc interrupted': 8, 'Bolt completed': 5, 'Bolt died': 1, 'Bolt interrupted': 18, 'Bolt stopped': 2} Mystics [(56, 76.6, 115.9, 'killed'), (23, 76.6, 114.7, 'killed'), (307, 201.0, 256.5, 'killed'), (308, 207.2, 275.9, 'killed')]
+== ym run 5 log-22980036 +21 {'Arc interrupted': 4, 'Arc stopped': 3, 'Bolt completed': 2, 'Bolt interrupted': 11} Mystics [(307, 111.5, 162.6, 'killed'), (308, 116.4, 176.3, 'killed')]
+== yn run 5 log-22980036 +21 {'Arc interrupted': 4, 'Bolt completed': 3, 'Bolt interrupted': 9, 'Bolt stopped': 4} Mystics [(307, 114.3, 167.1, 'killed'), (308, 119.6, 173.9, 'killed'), (306, 299.4, 306.8, 'unloaded')]
+all (other Mystics fighting, spell, end)
+   0 Arc interrupted 5
+   0 Arc stopped 1
+   0 Bolt completed 4
+   0 Bolt died 3
+   0 Bolt interrupted 55
+   0 Bolt stopped 26
+   1 Arc completed 1
+   1 Arc died 1
+   1 Arc interrupted 106
+   1 Arc stopped 17
+   1 Bolt completed 47
+   1 Bolt died 5
+   1 Bolt interrupted 230
+   1 Bolt stopped 53
+('Arc', 'completed') n 1 second p10 4.02 median 4.02 p90 4.02
+('Arc', 'died') n 1 second p10 0.98 median 0.98 p90 0.98
+('Arc', 'interrupted') n 111 second p10 0.28 median 1.50 p90 1.57
+('Arc', 'stopped') n 18 second p10 0.05 median 0.67 p90 2.29
+('Bolt', 'completed') n 51 second p10 2.50 median 2.51 p90 2.52
+('Bolt', 'died') n 8 second p10 0.01 median 0.62 p90 1.00
+('Bolt', 'interrupted') n 285 second p10 0.43 median 1.21 p90 1.28
+('Bolt', 'stopped') n 79 second p10 0.11 median 0.98 p90 1.81

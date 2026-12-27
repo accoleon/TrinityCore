@@ -1,0 +1,53 @@
+== za run 3 log-22980036 +21 {'Arc completed': 1, 'Arc died': 1, 'Arc interrupted': 5, 'Arc stopped': 1, 'Bolt completed': 2, 'Bolt interrupted': 17, 'Bolt stopped': 4} Mystics [(685, 1237.4, 1296.3, 'killed'), (686, 1244.6, 1294.8, 'killed'), (684, 1428.1, 1498.7, 'killed')]
+   1441.5 684 Arc completed 4.00 others 0 cast 137593
+        1441.47 kick_unassigned {'caster_guid': 684, 'spell': 1297778, 'cast_id': 137593, 'end_in_ms': 3990, 'why': 'Torveluza:out_of_reach(37),Garnosoza:out_of_reach(59),Belturoza:cooldown,Sindaraza:out_of_reach(61)'} 
+== zb run 3 log-22980036 +21 {'Arc completed': 1, 'Arc interrupted': 6, 'Arc stopped': 2, 'Bolt completed': 1, 'Bolt interrupted': 19, 'Bolt stopped': 4} Mystics [(651, 1272.5, 1330.8, 'killed'), (652, 1276.4, 1334.4, 'killed'), (650, 1470.1, 1549.0, 'killed')]
+   1480.5 650 Arc completed 4.01 others 0 cast 139795
+        1480.51 kick_unassigned {'caster_guid': 650, 'spell': 1297778, 'cast_id': 139795, 'end_in_ms': 3947, 'why': 'Torveluzb:out_of_reach(35),Garnosozb:out_of_reach(57),Belturozb:cooldown,Sindarazb:out_of_reach(58)'} 
+== zc run 3 log-22980036 +21 {'Arc interrupted': 7, 'Arc stopped': 1, 'Bolt completed': 2, 'Bolt died': 1, 'Bolt interrupted': 18, 'Bolt stopped': 4} Mystics [(641, 1228.6, 1292.6, 'killed'), (642, 1233.7, 1304.5, 'killed'), (640, 1422.0, 1489.7, 'killed')]
+== zd run 3 log-22980036 +21 {'Arc completed': 1, 'Arc interrupted': 6, 'Arc stopped': 1, 'Bolt completed': 1, 'Bolt died': 1, 'Bolt interrupted': 18, 'Bolt stopped': 6} Mystics [(635, 1278.5, 1336.9, 'killed'), (636, 1284.3, 1348.6, 'killed'), (634, 1476.0, 1557.4, 'killed')]
+   1492.1 634 Arc completed 4.04 others 0 cast 135779
+        1492.23 kick_refused {'why': 'beyond_healer', 'caster_guid': 634, 'spell': 1297778, 'cast_id': 135779, 'left_ms': 3881} Belturozd
+        1492.23 order {'bot': 'Belturozd', 'spell': 1297778, 'state': 'refused', 'reason': 'range', 'caster_guid': 634, 'cast_id': 135779, 'kick_spell': 57994, 'cost': 2.7456274032592773, 'step_in': True, 'end_in_ms': 3881} Belturozd
+        1492.32 kick_unassigned {'caster_guid': 634, 'spell': 1297778, 'cast_id': 135779, 'end_in_ms': 3786, 'why': 'Torveluzd:out_of_reach(83),Garnosozd:out_of_reach(31),Belturozd:tried,Sindarazd:out_of_reach(89)'} 
+== ze run 3 log-22980036 +21 {'Arc died': 1, 'Arc interrupted': 6, 'Arc stopped': 1, 'Bolt completed': 3, 'Bolt died': 1, 'Bolt interrupted': 13, 'Bolt stopped': 8} Mystics [(670, 1257.9, 1310.1, 'killed'), (671, 1264.1, 1315.3, 'killed'), (669, 1432.0, 1500.7, 'killed')]
+== zf run 3 log-22980036 +21 {'Arc interrupted': 4, 'Arc stopped': 2, 'Bolt completed': 2, 'Bolt interrupted': 16, 'Bolt stopped': 7} Mystics [(669, 1221.2, 1266.7, 'killed'), (670, 1227.5, 1282.5, 'killed'), (668, 1398.0, 1476.6, 'killed')]
+== zg run 3 log-22980036 +21 {'Arc interrupted': 7, 'Arc stopped': 2, 'Bolt completed': 5, 'Bolt died': 1, 'Bolt interrupted': 16, 'Bolt stopped': 1} Mystics [(702, 1223.9, 1278.9, 'killed'), (703, 1231.9, 1287.1, 'killed'), (701, 1423.9, 1499.5, 'killed')]
+== zh run 3 log-22980036 +21 {'Arc completed': 1, 'Arc interrupted': 5, 'Bolt completed': 3, 'Bolt interrupted': 17, 'Bolt stopped': 6} Mystics [(645, 1282.7, 1345.1, 'killed'), (646, 1287.9, 1345.4, 'killed'), (644, 1468.0, 1537.4, 'killed')]
+   1481.4 644 Arc completed 4.00 others 0 cast 142792
+== zi run 3 log-22980036 +21 {'Arc interrupted': 6, 'Bolt completed': 3, 'Bolt interrupted': 13, 'Bolt stopped': 4} Mystics [(673, 1201.8, 1244.5, 'killed'), (674, 1208.6, 1261.3, 'killed'), (672, 1388.8, 1458.7, 'killed')]
+== zj run 3 log-22980036 +21 {'Arc interrupted': 6, 'Arc stopped': 1, 'Bolt completed': 2, 'Bolt interrupted': 18, 'Bolt stopped': 4} Mystics [(651, 1440.8, 1501.4, 'killed'), (652, 1445.4, 1499.6, 'killed'), (650, 1645.9, 1715.3, 'killed')]
+== zk run 3 log-22980036 +21 {'Arc interrupted': 6, 'Bolt completed': 1, 'Bolt interrupted': 16, 'Bolt stopped': 6} Mystics [(660, 1233.0, 1281.3, 'killed'), (661, 1238.6, 1296.3, 'killed'), (659, 1451.1, 1512.9, 'killed')]
+== zl run 3 log-22980036 +21 {'Arc completed': 1, 'Arc interrupted': 6, 'Bolt completed': 3, 'Bolt interrupted': 20, 'Bolt stopped': 5} Mystics [(621, 1303.4, 1364.3, 'killed'), (622, 1308.4, 1372.6, 'killed'), (620, 1498.2, 1580.6, 'killed')]
+   1507.9 620 Arc completed 4.02 others 0 cast 135876
+        1507.92 kick_unassigned {'caster_guid': 620, 'spell': 1297778, 'cast_id': 135876, 'end_in_ms': 4000, 'why': 'Torveluzl:out_of_reach(27),Garnosozl:out_of_reach(46),Belturozl:cooldown,Sindarazl:out_of_reach(92)'} 
+== zm run 3 log-22980036 +21 {'Arc interrupted': 6, 'Arc stopped': 1, 'Bolt interrupted': 15, 'Bolt stopped': 5} Mystics [(669, 1257.5, 1311.0, 'killed'), (670, 1263.7, 1319.9, 'killed'), (668, 1442.0, 1495.2, 'killed')]
+== zn run 3 log-22980036 +21 {'Arc completed': 1, 'Arc interrupted': 5, 'Bolt completed': 1, 'Bolt interrupted': 18, 'Bolt stopped': 5} Mystics [(831, 1249.5, 1299.4, 'killed'), (832, 1254.7, 1315.4, 'killed'), (830, 1451.1, 1518.9, 'killed')]
+   1469.8 830 Arc completed 4.01 others 0 cast 139830
+        1471.04 stop_order {'bot': 'Garnosozn', 'spell': 107570, 'casts': '245139:1297778', 'end_in_ms': 2771} 
+        1471.96 kick_refused {'why': 'boss_door', 'caster_guid': 830, 'spell': 1297778, 'cast_id': 139830, 'left_ms': 1832} Belturozn
+        1471.96 order {'bot': 'Belturozn', 'spell': 1297778, 'state': 'refused', 'reason': 'range', 'caster_guid': 830, 'cast_id': 139830, 'kick_spell': 57994, 'cost': 2.7473456859588623, 'step_in': False, 'end_in_ms': 1832} Belturozn
+        1471.96 kick_unassigned {'caster_guid': 830, 'spell': 1297778, 'cast_id': 139830, 'end_in_ms': 1861, 'why': 'Torveluzn:out_of_reach(22),Garnosozn:cooldown,Belturozn:tried,Sindarazn:out_of_reach(28)'} 
+all (other Mystics fighting, spell, end)
+   0 Arc completed 6
+   0 Arc died 2
+   0 Arc interrupted 32
+   0 Arc stopped 3
+   0 Bolt completed 9
+   0 Bolt died 3
+   0 Bolt interrupted 113
+   0 Bolt stopped 40
+   1 Arc interrupted 49
+   1 Arc stopped 9
+   1 Bolt completed 20
+   1 Bolt died 1
+   1 Bolt interrupted 121
+   1 Bolt stopped 29
+('Arc', 'completed') n 6 second p10 4.00 median 4.01 p90 4.04
+('Arc', 'died') n 2 second p10 0.13 median 1.65 p90 1.65
+('Arc', 'interrupted') n 81 second p10 0.28 median 1.50 p90 1.53
+('Arc', 'stopped') n 12 second p10 0.41 median 1.47 p90 2.34
+('Bolt', 'completed') n 29 second p10 2.50 median 2.50 p90 2.52
+('Bolt', 'died') n 4 second p10 0.17 median 0.39 p90 0.51
+('Bolt', 'interrupted') n 234 second p10 0.35 median 1.21 p90 1.26
+('Bolt', 'stopped') n 69 second p10 0.02 median 0.52 p90 1.63

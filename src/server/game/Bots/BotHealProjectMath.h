@@ -132,6 +132,14 @@ namespace BotHealProjectMath
         return self < reached.size() && reached[self] ? RandomTargetShare(jumps, uint32(from.size() - 1)) : 0.0f;
     }
 
+    /// The share of a cast's hit that a member its jumps may strike (\a share) is counted on to take: all of it when no interrupt holds the cast
+    /// (\a goesThrough) and the hit costs the member \a hitHealths of its maximum health, which it hardly outlives.
+    inline float StruckShare(float share, bool goesThrough, float hitHealths)
+    {
+        constexpr float GRAVE_HIT = 0.8f;
+        return goesThrough && share > 0.0f && hitHealths >= GRAVE_HIT ? std::max(share, 1.0f) : share;
+    }
+
     /// Whether a cone \a coneRad wide from the caster strikes a unit whose bearing is \a offRad from the cone's middle line. A cone
     /// of no width is not narrowed.
     inline bool InCone(float coneRad, float offRad)

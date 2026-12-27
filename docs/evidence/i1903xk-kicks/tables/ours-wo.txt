@@ -1,0 +1,128 @@
+== oe run 3 blood +21 {'Arc completed': 1, 'Arc interrupted': 3, 'Arc stopped': 1, 'Bolt interrupted': 8, 'Bolt stopped': 6} Mystics [(307, 513.5, 565.0, 'killed'), (308, 516.1, 562.9, 'killed')]
+   524.5 307 Arc completed 4.00 others 1 cast 25853
+== oe run 9 blood +21 {'Arc interrupted': 3, 'Arc stopped': 1, 'Bolt completed': 2, 'Bolt interrupted': 10, 'Bolt stopped': 2} Mystics [(307, 473.7, 514.0, 'killed'), (308, 476.3, 550.6, 'killed')]
+== of run 3 blood +21 {'Arc interrupted': 5, 'Bolt completed': 5, 'Bolt died': 1, 'Bolt interrupted': 11, 'Bolt stopped': 4} Mystics [(307, 509.1, 563.7, 'killed'), (308, 511.7, 590.2, 'killed')]
+== of run 9 blood +21 {'Arc interrupted': 4, 'Arc stopped': 1, 'Bolt completed': 1, 'Bolt interrupted': 9, 'Bolt stopped': 2} Mystics [(307, 488.2, 531.2, 'killed'), (308, 490.8, 542.4, 'killed')]
+== og run 3 blood +21 {'Arc interrupted': 4, 'Bolt completed': 3, 'Bolt interrupted': 10, 'Bolt stopped': 2} Mystics [(307, 523.8, 572.5, 'killed'), (308, 527.9, 587.0, 'killed')]
+== og run 9 blood +21 {'Arc interrupted': 4, 'Arc stopped': 3, 'Bolt completed': 1, 'Bolt died': 1, 'Bolt interrupted': 8, 'Bolt stopped': 2} Mystics [(307, 509.1, 558.3, 'killed'), (308, 511.7, 561.4, 'killed')]
+== qa run 3 blood +21 {'Arc interrupted': 7, 'Arc stopped': 2, 'Bolt completed': 1, 'Bolt interrupted': 15, 'Bolt stopped': 5} Mystics [(307, 108.4, 159.9, 'killed'), (308, 112.8, 167.0, 'killed'), (306, 295.3, 353.8, 'killed')]
+== qa run 5 blood +21 {'Arc completed': 1, 'Arc interrupted': 6, 'Arc stopped': 1, 'Bolt completed': 5, 'Bolt interrupted': 16, 'Bolt stopped': 2} Mystics [(307, 125.0, 167.0, 'killed'), (308, 127.6, 183.4, 'killed'), (306, 288.8, 373.7, 'killed')]
+   311.2 306 Arc completed 4.00 others 0 cast 23604
+        311.24 kick_unassigned {'caster_guid': 306, 'spell': 1297778, 'cast_id': 23604, 'end_in_ms': 3919, 'why': 'Morvikqa:out_of_reach(46),Menvarqa:out_of_reach(18),Mogrunqa:out_of_reach(58),Mireldaqa:out_of_reach(44)'} 
+        311.85 order {'bot': 'Menvarqa', 'spell': 1297778, 'state': 'issued', 'reason': '', 'caster_guid': 306, 'cast_id': 23604, 'kick_spell': 6552, 'cost': 4.570508003234863, 'step_in': True, 'end_in_ms': 3308} Menvarqa
+== qa run 7 blood +21 {'Arc completed': 2, 'Arc interrupted': 6, 'Bolt completed': 11, 'Bolt interrupted': 12, 'Bolt open': 1, 'Bolt stopped': 4} Mystics [(307, 112.8, 210.3, 'unloaded'), (308, 116.2, 210.3, 'unloaded')]
+   123.5 308 Arc completed 4.02 others 1 cast 10158
+        123.56 kick_unassigned {'caster_guid': 308, 'spell': 1297778, 'cast_id': 10158, 'end_in_ms': 3925, 'why': 'Morvikqa:cheaper_order,Menvarqa:out_of_reach(38),Mogrunqa:cooldown,Mireldaqa:out_of_reach(35)'} 
+        124.54 order {'bot': 'Menvarqa', 'spell': 1297778, 'state': 'issued', 'reason': '', 'caster_guid': 307, 'cast_id': 0, 'kick_spell': 6552, 'cost': 5.561279296875, 'step_in': False, 'end_in_ms': 4800} Menvarqa
+   146.6 308 Arc completed 4.01 others 1 cast 12002
+        146.64 kick_unassigned {'caster_guid': 308, 'spell': 1297778, 'cast_id': 12002, 'end_in_ms': 3922, 'why': 'Morvikqa:cooldown,Menvarqa:cooldown,Mogrunqa:dead,Mireldaqa:dead'} 
+== qb run 3 blood +21 {'Arc interrupted': 6, 'Bolt completed': 5, 'Bolt died': 2, 'Bolt interrupted': 16, 'Bolt stopped': 5} Mystics [(307, 111.9, 160.8, 'killed'), (308, 114.5, 181.5, 'killed'), (306, 302.3, 367.7, 'killed')]
+== qb run 5 blood +21 {'Arc completed': 1, 'Arc died': 1, 'Arc interrupted': 7, 'Arc stopped': 1, 'Bolt completed': 4, 'Bolt died': 1, 'Bolt interrupted': 17, 'Bolt stopped': 7} Mystics [(307, 112.8, 185.5, 'killed'), (308, 115.3, 201.7, 'killed'), (306, 354.5, 426.3, 'killed')]
+   122.6 308 Arc completed 4.00 others 1 cast 8508
+        122.92 order {'bot': 'Menvarqb', 'spell': 1297778, 'state': 'issued', 'reason': '', 'caster_guid': 307, 'cast_id': 0, 'kick_spell': 6552, 'cost': 2.504535675048828, 'step_in': False, 'end_in_ms': 4729} Menvarqb
+        124.00 stop_cast {'spell': 46968, 'why': 'cast', 'casts': 0} Menvarqb
+        124.07 order {'bot': 'Menvarqb', 'spell': 1297778, 'state': 'cancelled', 'reason': 'cast_ended', 'caster_guid': 307, 'cast_id': 8629, 'kick_spell': 6552, 'cost': 2.504535675048828, 'step_in': False, 'end_in_ms': 3647} Menvarqb
+        124.81 kick_refused {'why': 'burst_due', 'caster_guid': 308, 'spell': 1297778, 'cast_id': 8508, 'left_ms': 1846} Mogrunqb
+        124.81 order {'bot': 'Mogrunqb', 'spell': 1297778, 'state': 'refused', 'reason': 'range', 'caster_guid': 308, 'cast_id': 8508, 'kick_spell': 57994, 'cost': 3.537065029144287, 'step_in': False, 'end_in_ms': 1846} Mogrunqb
+        124.83 kick_unassigned {'caster_guid': 308, 'spell': 1297778, 'cast_id': 8508, 'end_in_ms': 1831, 'why': 'Morvikqb:out_of_reach(28),Menvarqb:out_of_reach(36),Mogrunqb:tried,Mireldaqb:cooldown'} 
+== qb run 7 blood +21 {'Arc interrupted': 3, 'Arc stopped': 1, 'Bolt completed': 1, 'Bolt interrupted': 9, 'Bolt stopped': 3} Mystics [(307, 114.0, 159.6, 'killed'), (308, 116.6, 163.4, 'killed')]
+== qc run 3 blood +21 {'Arc completed': 1, 'Arc interrupted': 5, 'Bolt completed': 2, 'Bolt interrupted': 15, 'Bolt stopped': 3} Mystics [(307, 116.4, 153.6, 'killed'), (308, 118.9, 161.8, 'killed'), (306, 305.4, 388.9, 'killed')]
+   324.3 306 Arc completed 4.01 others 0 cast 23549
+        324.39 order {'bot': 'Mogrunqc', 'spell': 1297778, 'state': 'issued', 'reason': '', 'caster_guid': 306, 'cast_id': 23549, 'kick_spell': 57994, 'cost': 0.4418930113315582, 'step_in': True, 'end_in_ms': 3955} Mogrunqc
+        327.03 kick_refused {'why': 'too_late_to_arrive(travel 3424 ms of 1310)', 'caster_guid': 306, 'spell': 1297778, 'cast_id': 23549, 'left_ms': 1310} Mogrunqc
+        327.03 order {'bot': 'Mogrunqc', 'spell': 1297778, 'state': 'refused', 'reason': 'range', 'caster_guid': 306, 'cast_id': 23549, 'kick_spell': 57994, 'cost': 0.4418930113315582, 'step_in': True, 'end_in_ms': 1310} Mogrunqc
+== qc run 5 blood +21 {'Arc died': 1, 'Arc interrupted': 6, 'Bolt completed': 4, 'Bolt interrupted': 18, 'Bolt stopped': 3} Mystics [(307, 112.0, 161.3, 'killed'), (308, 114.5, 190.2, 'killed'), (306, 302.4, 380.4, 'killed')]
+== qc run 7 blood +21 {'Arc interrupted': 3, 'Arc stopped': 1, 'Bolt completed': 1, 'Bolt interrupted': 9, 'Bolt stopped': 4} Mystics [(307, 110.4, 159.6, 'killed'), (308, 112.7, 161.6, 'killed')]
+== qh run 3 blood +21 {'Arc interrupted': 7, 'Bolt completed': 3, 'Bolt interrupted': 18, 'Bolt stopped': 2} Mystics [(307, 107.8, 160.4, 'killed'), (308, 110.4, 172.2, 'killed'), (306, 296.1, 369.8, 'killed')]
+== qh run 5 blood +21 {'Arc interrupted': 7, 'Bolt completed': 1, 'Bolt died': 1, 'Bolt interrupted': 16, 'Bolt stopped': 5} Mystics [(307, 111.3, 162.6, 'killed'), (308, 113.7, 163.4, 'killed'), (306, 290.1, 368.8, 'killed')]
+== qh run 7 blood +21 {'Arc died': 1, 'Arc interrupted': 3, 'Bolt died': 1, 'Bolt interrupted': 9, 'Bolt stopped': 2} Mystics [(307, 103.3, 148.9, 'killed'), (308, 105.5, 150.3, 'killed')]
+== qi run 3 blood +21 {'Arc completed': 1, 'Arc interrupted': 6, 'Arc stopped': 1, 'Bolt completed': 3, 'Bolt interrupted': 14, 'Bolt stopped': 4} Mystics [(307, 119.1, 166.0, 'killed'), (308, 122.6, 167.4, 'killed'), (306, 293.2, 365.9, 'killed')]
+   304.4 306 Arc completed 4.02 others 0 cast 22910
+        304.47 kick_unassigned {'caster_guid': 306, 'spell': 1297778, 'cast_id': 22910, 'end_in_ms': 3960, 'why': 'Morvikqi:out_of_reach(34),Menvarqi:out_of_reach(64),Mogrunqi:cooldown,Mireldaqi:out_of_reach(87)'} 
+== qi run 5 blood +21 {'Arc completed': 1, 'Arc interrupted': 7, 'Arc stopped': 2, 'Bolt completed': 1, 'Bolt interrupted': 20, 'Bolt stopped': 4} Mystics [(307, 109.1, 163.7, 'killed'), (308, 113.9, 190.8, 'killed'), (306, 306.1, 380.9, 'killed')]
+   130.2 308 Arc completed 4.05 others 1 cast 10073
+        130.47 kick_refused {'why': 'feet_held', 'caster_guid': 308, 'spell': 1297778, 'cast_id': 10073, 'left_ms': 3749} Mogrunqi
+        130.47 order {'bot': 'Mogrunqi', 'spell': 1297778, 'state': 'refused', 'reason': 'range', 'caster_guid': 308, 'cast_id': 10073, 'kick_spell': 57994, 'cost': 2.315359592437744, 'step_in': False, 'end_in_ms': 3749} Mogrunqi
+        130.55 kick_unassigned {'caster_guid': 308, 'spell': 1297778, 'cast_id': 10073, 'end_in_ms': 3693, 'why': 'Morvikqi:cooldown,Menvarqi:out_of_reach(24),Mogrunqi:tried,Mireldaqi:out_of_reach(23)'} 
+        131.83 order {'bot': 'Mogrunqi', 'spell': 1246687, 'state': 'issued', 'reason': '', 'caster_guid': 307, 'cast_id': 0, 'kick_spell': 57994, 'cost': 0.5865619778633118, 'step_in': False, 'end_in_ms': 3264} Mogrunqi
+== qi run 7 blood +21 {'Arc interrupted': 4, 'Bolt completed': 1, 'Bolt died': 1, 'Bolt interrupted': 11, 'Bolt stopped': 4} Mystics [(307, 106.2, 156.5, 'killed'), (308, 109.8, 168.7, 'killed')]
+== qj run 3 blood +21 {'Arc interrupted': 6, 'Arc stopped': 5, 'Bolt completed': 3, 'Bolt interrupted': 19, 'Bolt stopped': 4} Mystics [(307, 110.3, 163.9, 'killed'), (308, 112.9, 173.5, 'killed'), (306, 302.2, 392.9, 'killed')]
+== qj run 5 blood +21 {'Arc completed': 1, 'Arc interrupted': 7, 'Bolt completed': 4, 'Bolt interrupted': 18, 'Bolt stopped': 3} Mystics [(307, 105.4, 154.9, 'killed'), (308, 108.0, 183.3, 'killed'), (306, 295.9, 376.0, 'killed')]
+   304.6 306 Arc completed 4.00 others 0 cast 22989
+        304.68 kick_unassigned {'caster_guid': 306, 'spell': 1297778, 'cast_id': 22989, 'end_in_ms': 3917, 'why': 'Morvikqj:out_of_reach(66),Menvarqj:out_of_reach(99),Mogrunqj:cooldown,Mireldaqj:out_of_reach(40)'} 
+== qj run 9 blood +21 {'Arc interrupted': 6, 'Arc stopped': 1, 'Bolt completed': 1, 'Bolt interrupted': 16, 'Bolt stopped': 6} Mystics [(307, 114.8, 151.7, 'killed'), (308, 118.6, 169.4, 'killed'), (306, 288.3, 369.3, 'killed')]
+== oa run 3 log-22980036 +21 {'Arc interrupted': 4, 'Arc stopped': 2, 'Bolt completed': 1, 'Bolt died': 1, 'Bolt interrupted': 11, 'Bolt stopped': 2} Mystics [(307, 556.7, 616.2, 'killed'), (308, 561.8, 626.3, 'killed')]
+== oa run 9 log-22980036 +21 {'Arc interrupted': 4, 'Arc stopped': 1, 'Bolt interrupted': 11, 'Bolt stopped': 8} Mystics [(307, 505.4, 505.5, 'evaded'), (307, 506.0, 506.0, 'evaded'), (307, 506.8, 563.3, 'killed'), (308, 510.6, 570.1, 'killed')]
+== ob run 3 log-22980036 +21 {'Arc interrupted': 4, 'Arc stopped': 1, 'Bolt completed': 2, 'Bolt interrupted': 10, 'Bolt stopped': 4} Mystics [(307, 530.2, 530.2, 'evaded'), (307, 530.7, 530.7, 'evaded'), (307, 531.6, 588.7, 'killed'), (308, 535.3, 593.1, 'killed')]
+== ob run 9 log-22980036 +21 {'Arc interrupted': 4, 'Bolt completed': 2, 'Bolt interrupted': 9, 'Bolt stopped': 2} Mystics [(307, 541.4, 588.0, 'killed'), (308, 546.7, 598.7, 'killed')]
+== oc run 3 log-22980036 +21 {'Arc interrupted': 4, 'Bolt completed': 2, 'Bolt interrupted': 6, 'Bolt stopped': 1} Mystics [(341, 595.4, 633.9, 'killed'), (342, 600.5, 643.8, 'killed')]
+== oc run 9 log-22980036 +21 {'Arc interrupted': 4, 'Arc stopped': 1, 'Bolt completed': 2, 'Bolt interrupted': 8, 'Bolt stopped': 2} Mystics [(307, 485.9, 486.0, 'evaded'), (307, 486.4, 486.4, 'evaded'), (307, 486.9, 535.3, 'killed'), (308, 489.1, 538.2, 'killed')]
+== od run 3 log-22980036 +21 {'Arc interrupted': 4, 'Bolt completed': 1, 'Bolt interrupted': 11, 'Bolt stopped': 4} Mystics [(307, 567.2, 632.3, 'killed'), (308, 576.4, 623.0, 'killed')]
+== od run 9 log-22980036 +21 {'Arc interrupted': 4, 'Arc stopped': 1, 'Bolt completed': 2, 'Bolt interrupted': 10, 'Bolt stopped': 2} Mystics [(307, 526.2, 576.8, 'killed'), (308, 532.6, 596.1, 'killed')]
+== qd run 3 log-22980036 +21 {'Arc completed': 1, 'Arc interrupted': 6, 'Bolt completed': 2, 'Bolt interrupted': 16, 'Bolt stopped': 5} Mystics [(307, 104.8, 159.4, 'killed'), (308, 110.1, 174.9, 'killed'), (306, 305.2, 373.3, 'killed')]
+   319.1 306 Arc completed 4.02 others 0 cast 23407
+        319.13 kick_unassigned {'caster_guid': 306, 'spell': 1297778, 'cast_id': 23407, 'end_in_ms': 3942, 'why': 'Morvikqd:out_of_reach(27),Menvarqd:out_of_reach(43),Mogrunqd:cooldown,Mireldaqd:out_of_reach(65)'} 
+== qd run 5 log-22980036 +21 {'Arc completed': 1, 'Arc interrupted': 6, 'Arc stopped': 3, 'Bolt completed': 3, 'Bolt interrupted': 17, 'Bolt stopped': 5} Mystics [(307, 110.8, 174.8, 'killed'), (308, 116.0, 181.4, 'killed'), (306, 318.2, 389.4, 'killed')]
+   331.6 306 Arc completed 4.01 others 0 cast 24079
+        331.60 kick_unassigned {'caster_guid': 306, 'spell': 1297778, 'cast_id': 24079, 'end_in_ms': 3970, 'why': 'Morvikqd:out_of_reach(37),Menvarqd:out_of_reach(60),Mogrunqd:cooldown,Mireldaqd:out_of_reach(13)'} 
+== qd run 7 log-22980036 +21 {'Arc interrupted': 4, 'Bolt completed': 2, 'Bolt interrupted': 11, 'Bolt stopped': 3} Mystics [(307, 107.1, 163.7, 'killed'), (308, 112.2, 170.3, 'killed')]
+== qe run 3 log-22980036 +21 {'Arc interrupted': 7, 'Bolt completed': 3, 'Bolt died': 1, 'Bolt interrupted': 13, 'Bolt stopped': 6} Mystics [(307, 127.9, 179.3, 'killed'), (308, 132.8, 179.2, 'killed'), (306, 313.2, 382.5, 'killed')]
+== qe run 5 log-22980036 +21 {'Arc interrupted': 7, 'Arc stopped': 2, 'Bolt completed': 1, 'Bolt interrupted': 19, 'Bolt stopped': 6} Mystics [(307, 101.0, 101.0, 'evaded'), (307, 101.5, 160.4, 'killed'), (308, 104.0, 166.4, 'killed'), (306, 296.5, 372.1, 'killed')]
+== qe run 7 log-22980036 +21 {'Arc interrupted': 4, 'Bolt completed': 2, 'Bolt interrupted': 11, 'Bolt stopped': 4} Mystics [(307, 109.7, 164.2, 'killed'), (308, 115.8, 179.9, 'killed')]
+== qf run 3 log-22980036 +21 {'Arc died': 1, 'Arc interrupted': 6, 'Arc stopped': 1, 'Bolt completed': 3, 'Bolt interrupted': 16, 'Bolt stopped': 6} Mystics [(307, 111.1, 173.7, 'killed'), (308, 117.0, 179.1, 'killed'), (306, 311.2, 377.0, 'killed')]
+== qf run 5 log-22980036 +21 {'Arc completed': 1, 'Arc interrupted': 5, 'Bolt completed': 3, 'Bolt interrupted': 16, 'Bolt stopped': 6} Mystics [(307, 105.6, 168.0, 'killed'), (308, 111.4, 170.8, 'killed'), (306, 299.4, 372.4, 'killed')]
+   317.8 306 Arc completed 4.00 others 0 cast 23473
+        319.94 kick_refused {'why': 'beyond_healer', 'caster_guid': 306, 'spell': 1297778, 'cast_id': 23473, 'left_ms': 1845} Mogrunqf
+        319.94 order {'bot': 'Mogrunqf', 'spell': 1297778, 'state': 'refused', 'reason': 'range', 'caster_guid': 306, 'cast_id': 23473, 'kick_spell': 57994, 'cost': 3.742544174194336, 'step_in': False, 'end_in_ms': 1845} Mogrunqf
+        319.95 kick_unassigned {'caster_guid': 306, 'spell': 1297778, 'cast_id': 23473, 'end_in_ms': 1837, 'why': 'Morvikqf:out_of_reach(44),Menvarqf:out_of_reach(35),Mogrunqf:tried,Mireldaqf:out_of_reach(34)'} 
+== qf run 7 log-22980036 +21 {'Arc interrupted': 4, 'Bolt completed': 1, 'Bolt interrupted': 10, 'Bolt stopped': 2} Mystics [(307, 113.4, 162.7, 'killed'), (308, 119.7, 181.3, 'killed')]
+== qg run 3 log-22980036 +21 {'Arc interrupted': 6, 'Bolt completed': 2, 'Bolt interrupted': 16, 'Bolt stopped': 4} Mystics [(307, 115.2, 165.4, 'killed'), (308, 120.4, 174.3, 'killed'), (306, 306.2, 365.4, 'killed')]
+== qg run 5 log-22980036 +21 {'Arc completed': 1, 'Arc interrupted': 6, 'Bolt completed': 2, 'Bolt died': 1, 'Bolt interrupted': 17, 'Bolt stopped': 3} Mystics [(307, 109.7, 165.8, 'killed'), (308, 114.8, 168.1, 'killed'), (306, 287.2, 363.3, 'killed')]
+   301.1 306 Arc completed 4.00 others 0 cast 21958
+        301.21 kick_unassigned {'caster_guid': 306, 'spell': 1297778, 'cast_id': 21958, 'end_in_ms': 3919, 'why': 'Morvikqg:out_of_reach(38),Menvarqg:out_of_reach(47),Mogrunqg:cooldown,Mireldaqg:out_of_reach(57)'} 
+== qg run 7 log-22980036 +21 {'Arc interrupted': 4, 'Arc stopped': 1, 'Bolt completed': 1, 'Bolt interrupted': 9, 'Bolt stopped': 3} Mystics [(307, 115.8, 162.9, 'killed'), (308, 122.0, 172.7, 'killed')]
+== qk run 3 log-22980036 +21 {'Arc interrupted': 7, 'Bolt completed': 4, 'Bolt died': 1, 'Bolt interrupted': 14, 'Bolt stopped': 6} Mystics [(307, 117.0, 166.4, 'killed'), (308, 123.1, 174.3, 'killed'), (306, 296.1, 371.6, 'killed')]
+== qk run 5 log-22980036 +21 {'Arc interrupted': 6, 'Arc stopped': 1, 'Bolt completed': 4, 'Bolt died': 1, 'Bolt interrupted': 14, 'Bolt stopped': 2} Mystics [(307, 112.5, 164.6, 'killed'), (308, 118.3, 171.7, 'killed'), (306, 298.6, 360.3, 'killed')]
+== qk run 7 log-22980036 +21 {'Arc interrupted': 4, 'Arc stopped': 1, 'Bolt completed': 3, 'Bolt interrupted': 11, 'Bolt stopped': 3} Mystics [(307, 116.4, 176.6, 'killed'), (308, 121.7, 179.7, 'killed')]
+== ql run 3 log-22980036 +21 {'Arc interrupted': 7, 'Arc stopped': 1, 'Bolt completed': 2, 'Bolt interrupted': 16, 'Bolt stopped': 4} Mystics [(307, 110.1, 171.2, 'killed'), (308, 115.4, 180.6, 'killed'), (306, 306.7, 368.3, 'killed')]
+== ql run 5 log-22980036 +21 {'Arc completed': 1, 'Arc interrupted': 6, 'Arc stopped': 1, 'Bolt completed': 1, 'Bolt interrupted': 18, 'Bolt stopped': 7} Mystics [(307, 125.3, 182.4, 'killed'), (308, 133.7, 190.6, 'killed'), (306, 319.7, 401.3, 'killed')]
+   333.5 306 Arc completed 4.01 others 0 cast 23449
+        333.58 kick_unassigned {'caster_guid': 306, 'spell': 1297778, 'cast_id': 23449, 'end_in_ms': 3910, 'why': 'Morvikql:out_of_reach(37),Menvarql:out_of_reach(60),Mogrunql:cooldown,Mireldaql:out_of_reach(53)'} 
+== ql run 7 log-22980036 +21 {'Arc interrupted': 6, 'Arc stopped': 1, 'Bolt completed': 3, 'Bolt interrupted': 12} Mystics [(306, 106.6, 148.0, 'killed'), (307, 165.5, 213.0, 'killed'), (308, 173.7, 217.3, 'unloaded')]
+== ql run 9 log-22980036 +21 {'Arc interrupted': 7, 'Bolt completed': 3, 'Bolt died': 1, 'Bolt interrupted': 15, 'Bolt stopped': 3} Mystics [(307, 110.7, 161.3, 'killed'), (308, 118.6, 171.6, 'killed'), (306, 306.1, 387.0, 'killed')]
+== qm run 3 log-22980036 +21 {'Arc interrupted': 8, 'Bolt completed': 3, 'Bolt died': 1, 'Bolt interrupted': 18, 'Bolt stopped': 1} Mystics [(307, 118.6, 171.4, 'killed'), (308, 123.9, 196.0, 'killed'), (306, 304.1, 373.5, 'killed')]
+== qm run 5 log-22980036 +21 {'Arc interrupted': 7, 'Bolt completed': 2, 'Bolt died': 1, 'Bolt interrupted': 16, 'Bolt stopped': 4} Mystics [(307, 109.7, 171.0, 'killed'), (308, 115.1, 182.1, 'killed'), (306, 315.3, 370.2, 'killed')]
+== qm run 7 log-22980036 +21 {'Arc interrupted': 4, 'Arc stopped': 1, 'Bolt interrupted': 10, 'Bolt stopped': 3} Mystics [(307, 106.4, 162.0, 'killed'), (308, 113.4, 173.8, 'killed')]
+== qn run 3 log-22980036 +21 {'Arc completed': 1, 'Arc interrupted': 7, 'Arc stopped': 1, 'Bolt completed': 4, 'Bolt interrupted': 15, 'Bolt stopped': 4} Mystics [(307, 114.5, 169.2, 'killed'), (308, 119.7, 181.5, 'killed'), (306, 312.2, 382.9, 'killed')]
+   326.2 306 Arc completed 4.03 others 0 cast 23795
+        326.26 kick_unassigned {'caster_guid': 306, 'spell': 1297778, 'cast_id': 23795, 'end_in_ms': 3979, 'why': 'Morvikqn:out_of_reach(60),Menvarqn:out_of_reach(81),Mogrunqn:cooldown,Mireldaqn:out_of_reach(92)'} 
+== qn run 5 log-22980036 +21 {'Arc completed': 1, 'Arc interrupted': 5, 'Arc stopped': 3, 'Bolt completed': 3, 'Bolt died': 1, 'Bolt interrupted': 16, 'Bolt stopped': 6} Mystics [(307, 109.0, 160.6, 'killed'), (308, 114.0, 170.1, 'killed'), (306, 307.2, 386.0, 'killed')]
+   320.6 306 Arc completed 4.01 others 0 cast 23417
+        320.63 kick_unassigned {'caster_guid': 306, 'spell': 1297778, 'cast_id': 23417, 'end_in_ms': 3969, 'why': 'Morvikqn:out_of_reach(73),Menvarqn:out_of_reach(88),Mogrunqn:cooldown,Mireldaqn:out_of_reach(77)'} 
+== qn run 7 log-22980036 +21 {'Arc interrupted': 4, 'Arc stopped': 1, 'Bolt completed': 4, 'Bolt interrupted': 8, 'Bolt stopped': 2} Mystics [(307, 119.3, 164.1, 'killed'), (308, 126.5, 184.8, 'killed')]
+all (other Mystics fighting, spell, end)
+   0 Arc completed 11
+   0 Arc died 3
+   0 Arc interrupted 91
+   0 Arc stopped 4
+   0 Bolt completed 28
+   0 Bolt died 10
+   0 Bolt interrupted 305
+   0 Bolt stopped 83
+   1 Arc completed 5
+   1 Arc died 1
+   1 Arc interrupted 209
+   1 Arc stopped 41
+   1 Bolt completed 108
+   1 Bolt died 7
+   1 Bolt interrupted 449
+   1 Bolt open 1
+   1 Bolt stopped 128
+('Arc', 'completed') n 16 second p10 4.00 median 4.01 p90 4.03
+('Arc', 'died') n 4 second p10 0.10 median 0.62 p90 1.08
+('Arc', 'interrupted') n 300 second p10 0.31 median 1.50 p90 1.95
+('Arc', 'stopped') n 45 second p10 0.19 median 0.73 p90 2.61
+('Bolt', 'completed') n 136 second p10 2.50 median 2.51 p90 2.54
+('Bolt', 'died') n 17 second p10 0.08 median 0.51 p90 1.09
+('Bolt', 'interrupted') n 754 second p10 0.31 median 1.21 p90 1.28
+('Bolt', 'stopped') n 211 second p10 0.04 median 0.72 p90 1.38

@@ -719,13 +719,16 @@ namespace
             if (!members.empty())
                 entry.Interruptible = info->CanBeInterrupted(members.front(), enemy);
             bool const area = SpellHasAreaHit(enemy, info);
+            bool const unheld = !spell && ComingCastUnheld(enemy, info->Id);
             for (Player* const member : members)
             {
                 uint32 splitOver = 1, damageSplit = 1;
-                float const share = carried && !info->HasAttribute(SPELL_ATTR0_CU_SHARE_DAMAGE) ? carried->Hits(member) ? 1.0f : 0.0f : IncomingShare(enemy, info, member, group,
+                float share = carried && !info->HasAttribute(SPELL_ATTR0_CU_SHARE_DAMAGE) ? carried->Hits(member) ? 1.0f : 0.0f : IncomingShare(enemy, info, member, group,
                     spell ? spell->m_targets.GetUnitTargetGUID() : unitTarget,
                     spell && spell->m_targets.HasDst() ? spell->m_targets.GetDstPos() : nullptr, smartTarget, maxDist, splitOver, damageSplit,
                     randomTargets);
+                if (unheld)
+                    share = ShareWithJumps(enemy, info, member, group, smartTarget, share);
                 if (share <= 0.0f)
                     continue;
                 TL::Target target;
@@ -750,8 +753,10 @@ namespace
                 float const scriptShare = ScriptShareLeft(member, info, damageShare, landMs);
                 float const strike = UnreducedHitDamage(enemy, info, member, spell, learned, false, damageSplit);
                 float const raw = strike * scriptShare;
+                share = BotHealProjectMath::StruckShare(share, spell && CastGoesUnkicked(enemy, spell), raw / float(std::max<uint64>(1, member->GetMaxHealth())));
+                target.Share = share;
                 float const factor = share * (chance < 100 ? float(chance) / 100.0f : 1.0f);
-                target.Halved = predict && !CastGoesUnkicked(enemy, spell) && castTime && info->CanBeInterrupted(member, enemy) && partyInterruptReady();
+                target.Halved = predict && !unheld && !CastGoesUnkicked(enemy, spell) && castTime && info->CanBeInterrupted(member, enemy) && partyInterruptReady();
                 float const half = target.Halved ? 0.5f : 1.0f;
                 target.HitUnreduced = raw * factor * half;
                 target.HitDamage = target.HitUnreduced > 0.0f ? target.HitUnreduced
