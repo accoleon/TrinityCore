@@ -1092,7 +1092,9 @@ struct npc_den_of_nalorakk_glacial_tomb : public ScriptedAI
         if (!player)
             return;
 
-        player->RemoveAurasDueToSpell(SPELL_GLACIAL_TOMB_AURA);
+        // An immunity (Anti-Magic Shell) takes the aura's application off the player and leaves the aura on it: it applies again when the immunity
+        // ends, so the aura itself goes with the tomb.
+        player->RemoveOwnedAura(SPELL_GLACIAL_TOMB_AURA);
         TC_LOG_DEBUG("scripts", "Den of Nalorakk: Glacial Tomb {} destroyed by {}, {} freed: aura {} present {}, rooted {}", me->GetGUID().ToString(),
             killer ? killer->GetName() : std::string("unknown"), player->GetName(), uint32(SPELL_GLACIAL_TOMB_AURA),
             player->HasAura(SPELL_GLACIAL_TOMB_AURA), player->HasAuraType(SPELL_AURA_MOD_ROOT));
