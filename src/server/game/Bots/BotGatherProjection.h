@@ -717,12 +717,15 @@ namespace BotGatherProjection
 
     /// The least health, % of its maximum, that the member \a body has while a redirect hands it \a share of what reaches the tank for \a seconds of
     /// \a ahead, from \a health of \a maxHealth on: its own loss as the healing answers it, of the handed damage what the healing has to spare, and the
-    /// deviation of both once. It loses nothing in its first \a immuneSec.
-    inline double RedirectLeavesPct(std::vector<TankSecond> const& ahead, std::size_t body, double share, std::size_t seconds, std::size_t immuneSec, double health, double maxHealth)
+    /// deviation of both once. It loses nothing in its first \a immuneSec. Of the spare healing it gets SPARE_SHARE: the others' losses come at the same
+    /// moments. \a aimed: what is known to come at the member itself beyond its part of \a ahead (casts at it, the ground it stands on).
+    inline constexpr double SPARE_SHARE = 0.5;
+    inline double RedirectLeavesPct(std::vector<TankSecond> const& ahead, std::size_t body, double share, std::size_t seconds, std::size_t immuneSec, double health, double maxHealth,
+        double aimed = 0.0)
     {
         if (maxHealth <= 0.0)
             return 0.0;
-        double lost = 0.0, squares = 0.0, least = health;
+        double lost = std::max(0.0, aimed), squares = 0.0, least = health - lost;
         for (std::size_t second = immuneSec; second < std::min(seconds, ahead.size()); ++second)
         {
             TankSecond const& at = ahead[second];
@@ -730,7 +733,7 @@ namespace BotGatherProjection
                 break;
             MemberSecond const& own = at.Members[body];
             double const handed = at.Loss * share, scatter = at.Deviation * share;
-            lost += std::max(0.0, own.Loss - own.Healed) + handed - std::clamp(handed + at.Spare, 0.0, handed);
+            lost += std::max(0.0, own.Loss - own.Healed) + handed - std::clamp(handed + (at.Spare > 0.0 ? at.Spare * SPARE_SHARE : at.Spare), 0.0, handed);
             // A deviation over SPIKE_SEC as the blows of one second make it: they add up by their squares.
             squares += double(SPIKE_SEC) * (own.Deviation * own.Deviation + scatter * scatter);
             least = std::min(least, health - lost - std::sqrt(squares));

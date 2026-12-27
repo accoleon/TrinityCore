@@ -456,25 +456,23 @@ namespace
         return std::ranges::any_of(info->GetEffects(), [](SpellEffectInfo const& effect)
             { return effect.IsAura(SPELL_AURA_SCHOOL_IMMUNITY) && (effect.MiscValue & SPELL_SCHOOL_MASK_ALL) == SPELL_SCHOOL_MASK_ALL; });
     }
+}
 
-    /// The ready immunity to all damage among \a bot's own answers that \a heal, cast on the bot, would bar: both are kept off by one aura.
-    uint32 ImmunityBarredBy(Player const* bot, BotRotationDsl::Program const& program, SpellInfo const* heal)
-    {
-        uint32 const bar = heal->ExcludeTargetAuraSpell;
-        if (!bar || bot->HasAura(bar))
-            return 0;
-        for (uint32 const spell : SelfDeadlySpellsOf(program))
-        {
-            SpellInfo const* const info = bot->HasSpell(spell) ? sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE) : nullptr;
-            if (!info || (info->ExcludeCasterAuraSpell != bar && info->ExcludeTargetAuraSpell != bar) || !bot->GetSpellHistory()->IsReady(info)
-                || IgnoresBar(bot, info))
-                continue;
-            if (StopsAll(info))
-                return spell;
-        }
+uint32 BotRotationDetail::ImmunityBarredBy(Player const* bot, BotRotationDsl::Program const& program, SpellInfo const* heal)
+{
+    uint32 const bar = heal->ExcludeTargetAuraSpell;
+    if (!bar || bot->HasAura(bar))
         return 0;
+    for (uint32 const spell : SelfDeadlySpellsOf(program))
+    {
+        SpellInfo const* const info = bot->HasSpell(spell) ? sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE) : nullptr;
+        if (!info || (info->ExcludeCasterAuraSpell != bar && info->ExcludeTargetAuraSpell != bar) || !bot->GetSpellHistory()->IsReady(info)
+            || IgnoresBar(bot, info))
+            continue;
+        if (StopsAll(info))
+            return spell;
     }
-
+    return 0;
 }
 
 bool BotRotationDetail::FallsNow(Player const* member)

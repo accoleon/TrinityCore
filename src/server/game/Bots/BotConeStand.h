@@ -29,7 +29,7 @@ namespace BotConeStand
     /// How far out from the edge of the melee range the stand is as the cone comes ...
     constexpr float RING_YD = 5.0f;
     /// ... and until then: from there the boss is in reach of every cast, and the walk to its side takes no longer than the cone's cast.
-    constexpr float WAIT_RING_YD = 17.0f;
+    constexpr float WAIT_RING_YD = 22.0f;
     /// The cone's edge is kept this far off.
     constexpr float EDGE_RAD = 0.35f;
 
@@ -46,9 +46,12 @@ namespace BotConeStand
     /// and comes back is not followed while it stays in reach and strikes no cone from there.
     inline bool Keeps(float bossYd, float offFrontRad, float nearYd, float halfConeRad, bool due, float slackYd)
     {
-        if (bossYd < nearYd - slackYd || bossYd > nearYd + (due ? RING_YD : WAIT_RING_YD) + slackYd)
+        // A boss that comes to the member is left as its cone comes, not before.
+        if (!due)
+            return bossYd <= nearYd + WAIT_RING_YD + slackYd;
+        if (bossYd < nearYd - slackYd || bossYd > nearYd + RING_YD + slackYd)
             return false;
-        return !due || offFrontRad >= halfConeRad + EDGE_RAD - slackYd * 0.15f;
+        return offFrontRad >= halfConeRad + EDGE_RAD - slackYd * 0.15f;
     }
 }
 

@@ -47,6 +47,7 @@
 #include <algorithm>
 #include <limits>
 #include <map>
+#include <set>
 #include <tuple>
 
 namespace
@@ -375,6 +376,35 @@ namespace
         return Value::GoingPct(lostPct, struck);
     }
 
+    /// The creatures of the gather \a open that fight the party of \a tank and are held now, each with its part of what they all do to the tank.
+    std::vector<Value::Held> HeldOf(BotGatherCapacity::Decision const& open, Player* tank, Group const* group, uint32 key)
+    {
+        std::vector<Value::Held> out;
+        std::set<ObjectGuid> guids(open.Creatures.begin(), open.Creatures.end());
+        guids.insert(open.Beside.begin(), open.Beside.end());
+        double sum = 0.0, squares = 0.0;
+        for (ObjectGuid const& guid : guids)
+        {
+            Creature const* const creature = ObjectAccessor::GetCreature(*tank, guid);
+            double perSec = 0.0;
+            if (!creature || !creature->IsAlive() || !BotDungeonMgr::FightsParty(creature, group) || !BotGatherCapacity::TankIncoming(creature->GetEntry(), key, perSec))
+                continue;
+            sum += perSec;
+            squares += perSec * perSec;
+            if (uint32 const helplessMs = HelplessMs(creature))
+                out.push_back({ float(helplessMs > GATHER_READ_MS ? helplessMs - GATHER_READ_MS : 0) / 1000.0f, float(perSec), float(perSec * perSec),
+                    float(creature->GetBaseAttackTime(BASE_ATTACK)) / 1000.0f });
+        }
+        if (sum <= 0.0)
+            return { };
+        for (Value::Held& one : out)
+        {
+            one.Share = float(one.Share / sum);
+            one.SquaresShare = float(one.SquaresShare / squares);
+        }
+        return out;
+    }
+
     /// The seconds of the gather \a tank draws or stands in, from now to its projected kill (`BotGatherCapacity::TankAhead`): each creature from the moment it
     /// joins to its death, with the enrages the deaths before it give. Empty without a gather. \a seconds, \a bodies: the same in health, for every member.
     std::vector<Value::Second> GatherAhead(BotInstanceController& controller, Player* tank, std::vector<BotGatherProjection::TankSecond>& seconds, std::vector<ObjectGuid>& bodies)
@@ -414,6 +444,14 @@ namespace
         }
         float const pct = 100.0f / float(std::max<uint64>(1, tank->GetMaxHealth()));
         seconds = BotGatherCapacity::TankAhead(controller, tank, *run, joins, standSec, getMSTime(), &bodies);
+        // The creatures held now swing together when that ends.
+        std::vector<Value::Held> const held = HeldOf(party->second.Open, tank, group, run->PullRoute.KeyLevel ? run->PullRoute.KeyLevel : 2);
+        for (std::size_t at = 0; !held.empty() && at < seconds.size(); ++at)
+        {
+            Value::HeldParts const parts = Value::HeldSwings(held, uint32(at));
+            seconds[at].Loss *= parts.Loss;
+            seconds[at].Deviation *= parts.Scatter;
+        }
         for (BotGatherProjection::TankSecond const& at : seconds)
             out.push_back({ float(at.Loss) * pct, float(at.Healed) * pct, float(at.Deviation) * pct, float(out.size()) >= standSec });
         if (std::none_of(out.begin(), out.end(), [](Value::Second const& second) { return second.Pct > 0.0f; }))
@@ -650,6 +688,7 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
         }
         // The externals of the others that lower what reaches the tank are planned beside its own.
         std::vector<std::pair<ObjectGuid, uint32>> externals;
+        std::vector<bool> redirects;
         std::size_t const firstExternal = longs.size();
         for (GroupReference const& reference : player->GetGroup()->GetMembers())
         {
@@ -676,6 +715,7 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
                     one.ReadySec = 1;
                 longs.push_back(one);
                 externals.emplace_back(other->GetGUID(), spell);
+                redirects.push_back(info->HasAura(SPELL_AURA_SPLIT_DAMAGE_PCT));
             }
         }
         std::vector<Value::Use> const uses = Value::PlanUses(gather, longs);
@@ -687,7 +727,8 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
             ahead.Kept.push_back(at >= 0 && Value::KeptForGather(uses[std::size_t(at)], longs[std::size_t(at)].RecoverySec, peakSec));
         }
         for (std::size_t i = 0; i < externals.size() && !state.External.second; ++i)
-            if (uses[firstExternal + i].Now && gather.front().Pct > 0.0f)
+            if (uses[firstExternal + i].Now && gather.front().Pct > 0.0f && (!redirects[i]
+                || Value::LeastPct(gather, longs, healthPct, longs[firstExternal + i].Takes.DurationMs / 1000, Value::FALLS_DEVIATIONS) <= Value::REDIRECT_PCT))
                 state.External = externals[i];
         // The tank is in danger when the gather takes all it has before the healer's next heal lands, beyond what its own heal gives back.
         answerMs = Value::BLOW_MS;
@@ -784,8 +825,17 @@ std::optional<float> BotDefensiveOrders::RedirectLeavesPct(Player* caster, Playe
     for (AuraEffect const* const immunity : caster->GetAuraEffectsByType(SPELL_AURA_SCHOOL_IMMUNITY))
         if ((uint32(immunity->GetMiscValue()) & SPELL_SCHOOL_MASK_ALL) == SPELL_SCHOOL_MASK_ALL)
             immuneMs = std::max(immuneMs, immunity->GetBase()->IsPermanent() ? std::numeric_limits<int32>::max() : immunity->GetBase()->GetDuration());
-    return float(BotGatherProjection::RedirectLeavesPct(plan->GatherSeconds, std::size_t(body - plan->GatherBodies.begin()), double(sharePct) / 100.0,
-        (StandsMs(info, caster) + 999) / 1000, std::size_t(immuneMs / 1000), double(caster->GetHealth()), double(caster->GetMaxHealth())));
+    std::size_t const at = std::size_t(body - plan->GatherBodies.begin());
+    double aimed = 0.0;
+    if (uint32(immuneMs) < Value::WEIGHED_MS)
+    {
+        aimed = double(AheadPctOf(caster, Value::WEIGHED_MS)) * double(caster->GetMaxHealth()) / 100.0;
+        for (std::size_t second = 0; second < std::min<std::size_t>(Value::WEIGHED_MS / 1000, plan->GatherSeconds.size()); ++second)
+            if (at < plan->GatherSeconds[second].Members.size())
+                aimed -= plan->GatherSeconds[second].Members[at].Loss;
+    }
+    return float(BotGatherProjection::RedirectLeavesPct(plan->GatherSeconds, at, double(sharePct) / 100.0, (StandsMs(info, caster) + 999) / 1000,
+        std::size_t(immuneMs / 1000), double(caster->GetHealth()), double(caster->GetMaxHealth()), aimed));
 }
 
 std::pair<ObjectGuid, uint32> BotDefensiveOrders::ExternalFor(BotInstanceController& controller, Player const* tank)

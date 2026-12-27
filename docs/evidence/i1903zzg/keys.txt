@@ -1,0 +1,60 @@
+# Den of Nalorakk: i1903zzg
+
+Limit 1920 s; every key is cut at 2000 s, and before that at the second from which it cannot be timed: its clock, 15 s a death and what the fastest log of its level still needed from there are over the limit by more than 120 s. A second counts as fight when a blow falls between the party and a creature it struck, gaps up to 5 s closed. Full rows: `report.json`.
+
+**Server stalls** in i1903zzg: none in 14 keys.
+
+- log 22980036: second 0 is the start of the key's timer, fight second 8.7 (the fight's 1481.7 s less the clear time's 1518.0 s without 45 s for deaths)
+
+## The log each key is compared with
+
+| set | keys | level | route | party | log | its party | specializations shared | why this one |
+|---|---|---|---|---|---|---|---|---|
+| i1903zzg | aa, ab, ac, ad, ae, af, ag, ah, ai, aj, ak, al, am, an | +21 | log-22980036 | DeathKnight-Blood, Paladin-Holy, Rogue-Subtlety, Shaman-Elemental, Warrior-Arms | 22980036: +21, 1518 s, 3 deaths | DeathKnight-Blood, Paladin-Holy, Rogue-Subtlety, Shaman-Elemental, Warrior-Arms | 5 of 5 | the log of route log-22980036 |
+
+## Totals
+
+| key | set | finished | in time | median s | deaths | wipes | boss kills | median forces | median s: The Hoardmonger / Sentinel of Winter / Nalorakk | mean s: fight / draw / walk / wait / recover |
+|---|---|---|---|---|---|---|---|---|---|---|
+| +21 | i1903zzg | 14/14 | 14 | 1689 | 3 | 0 | 42 | 729 | 222 / 220 / 208 | 1489 / 59 / 93 / 42 / 2 |
+
+## Keys of i1903zzg
+
+| key | level | result | deaths | wipes at s | bosses killed at s (fight s) | forces | longest without a fight (s) | where it stood |
+|---|---|---|---|---|---|---|---|---|
+| aa | +21 | 1688 s, in time | 0 | - | 487 (226) / 1193 (216) / 1688 (215) | 729/729 | 38 from 779, snow field (4492, -5446) |  |
+| ab | +21 | 1608 s, in time | 0 | - | 501 (234) / 1133 (208) / 1608 (201) | 729/729 | 37 from 1133, walk to the stairs (4657, -4895) |  |
+| ac | +21 | 1753 s, in time | 1 | - | 560 (232) / 1235 (207) / 1738 (205) | 754/729 | 53 from 833, snow field (4493, -5417) |  |
+| ad | +21 | 1677 s, in time | 0 | - | 495 (218) / 1178 (214) / 1677 (211) | 729/729 | 48 from 790, snow field (4493, -5419) |  |
+| ae | +21 | 1592 s, in time | 0 | - | 460 (224) / 1108 (225) / 1592 (207) | 729/729 | 37 from 1108, walk to the stairs (4660, -4894) |  |
+| af | +21 | 1730 s, in time | 0 | - | 517 (222) / 1227 (238) / 1730 (231) | 729/729 | 49 from 784, snow field (4494, -5422) |  |
+| ag | +21 | 1751 s, in time | 0 | - | 485 (220) / 1251 (236) / 1751 (217) | 743/729 | 40 from 1251, walk to the stairs (4660, -4895) |  |
+| ah | +21 | 1682 s, in time | 0 | - | 492 (226) / 1190 (224) / 1682 (203) | 729/729 | 49 from 775, snow field (4493, -5418) |  |
+| ai | +21 | 1619 s, in time | 0 | - | 485 (216) / 1131 (202) / 1619 (205) | 729/729 | 36 from 1131, walk to the stairs (4656, -4897) |  |
+| aj | +21 | 1692 s, in time | 1 | - | 479 (221) / 1164 (217) / 1677 (209) | 729/729 | 52 from 759, snow field (4494, -5419) |  |
+| ak | +21 | 1689 s, in time | 0 | - | 492 (215) / 1202 (217) / 1689 (201) | 729/729 | 55 from 787, snow field (4493, -5419) |  |
+| al | +21 | 1768 s, in time | 0 | - | 520 (216) / 1275 (228) / 1768 (215) | 743/729 | 36 from 1275, walk to the stairs (4662, -4893) |  |
+| am | +21 | 1675 s, in time | 0 | - | 490 (215) / 1190 (236) / 1675 (213) | 729/729 | 37 from 1190, walk to the stairs (4657, -4896) |  |
+| an | +21 | 1699 s, in time | 1 | - | 474 (227) / 1176 (238) / 1684 (206) | 729/729 | 55 from 745, snow field (4493, -5418) |  |
+
+## Deaths of each key
+
+The first wipe: from the first death of the run of deaths (each 30 s or less after the one before) to the one that left no member alive.
+
+| key | level | set | read to s | deaths | deaths at s | first wipe at s | killing blows |
+|---|---|---|---|---|---|---|---|
+| aa | +21 | i1903zzg | 1688 | 0 | - | - | - |
+| ab | +21 | i1903zzg | 1608 | 0 | - | - | - |
+| ac | +21 | i1903zzg | 1738 | 1 | 144 | - | Keen-Eyed Striker Razor Dive x1 |
+| ad | +21 | i1903zzg | 1677 | 0 | - | - | - |
+| ae | +21 | i1903zzg | 1592 | 0 | - | - | - |
+| af | +21 | i1903zzg | 1730 | 0 | - | - | - |
+| ag | +21 | i1903zzg | 1751 | 0 | - | - | - |
+| ah | +21 | i1903zzg | 1682 | 0 | - | - | - |
+| ai | +21 | i1903zzg | 1619 | 0 | - | - | - |
+| aj | +21 | i1903zzg | 1677 | 1 | 157 | - | Keen-Eyed Striker Razor Dive x1 |
+| ak | +21 | i1903zzg | 1689 | 0 | - | - | - |
+| al | +21 | i1903zzg | 1768 | 0 | - | - | - |
+| am | +21 | i1903zzg | 1675 | 0 | - | - | - |
+| an | +21 | i1903zzg | 1684 | 1 | 1466 | - | Stormbound Mystic Arc Lightning x1 |
+

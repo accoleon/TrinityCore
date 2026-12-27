@@ -574,7 +574,8 @@ void BotRotationMgr::PlanExternalOrders(BotInstanceController& controller, Map* 
                         continue;
                     BotExternalPlan::External external;
                     external.Spell = row.Spell;
-                    external.SelfOk = row.SelfOk;
+                    // Its own Divine Shield answers more than a Blessing of Protection that bars it for as long.
+                    external.SelfOk = row.SelfOk && !ImmunityBarredBy(member, *program, info);
                     external.TankOk = !info->HasAura(SPELL_AURA_SCHOOL_IMMUNITY);
                     external.FullHeal = info->HasEffect(SPELL_EFFECT_HEAL_MAX_HEALTH);
                     for (Player* const target : members)

@@ -1,0 +1,159 @@
+DEATH|ac|144.2|71
+DEATH|aj|156.7|261
+DEATH|an|1466.0|261
+ac|136.12|1287955|96|0.0|0.2|57.0|951220
+ac|137.11|1287955|96|0.2|0.1|60.0|951220
+ac|138.12|1287955|96|0.0|0.3|69.0|951220
+ac|139.11|1287955|96|0.0|0.2|75.0|951220
+ac|139.18|1238439|271|19.5|0.0|55.0|951220
+ac|140.11|1287955|96|0.0|0.3|57.0|951220
+ac|140.18|1238439|271|16.6|0.0|41.0|951220
+ac|141.11|1287955|96|0.2|0.0|49.0|951600
+ac|141.17|1238439|271|16.3|0.3|33.0|951600
+ac|142.18|1238439|271|16.6|0.0|21.0|951600
+ac|143.17|1238439|271|16.3|0.4|7.0|951600
+ac|144.18|1238439|271|12.8|0.0|0.0|950320
+aj|149.73|1238439|271|13.4|2.4|87.0|861580
+aj|150.72|1238439|271|17.4|0.2|83.0|861580
+aj|151.73|1238439|271|11.2|2.8|89.0|861580
+aj|152.59|1238725|289|15.8|1.1|76.0|861580
+aj|152.72|1238439|271|14.0|0.0|62.0|861580
+aj|153.59|1238725|289|16.7|4.2|51.0|732343
+aj|153.72|1238439|271|13.5|3.8|38.0|732343
+aj|154.59|1238725|289|20.8|0.0|79.0|732343
+aj|154.72|1238439|271|17.1|0.2|62.0|732343
+aj|155.59|1238725|289|17.6|4.4|61.0|732343
+aj|155.72|1238439|271|20.3|0.0|41.0|732343
+aj|156.59|1238725|289|24.4|0.0|17.0|732343
+aj|156.72|1238439|271|14.7|0.0|0.0|860920
+an|1465.98|1297778|3168|100.2|0.8|0.0|860920
+
+# The healer of ac and aj before the death
+ac|134.3|28.0|13|1271538|4188|-5175
+ac|134.8|30.0|7||4188|-5173
+ac|135.3|100.0|7||4188|-5171
+ac|135.8|100.0|5||4187|-5174
+ac|136.3|100.0|5||4187|-5174
+ac|136.8|100.0|5||4187|-5174
+ac|137.3|100.0|5||4187|-5174
+ac|137.8|100.0|5||4187|-5174
+ac|138.3|100.0|5||4187|-5174
+ac|138.8|100.0|5||4187|-5174
+ac|139.3|100.0|5||4187|-5174
+ac|139.8|100.0|5||4187|-5174
+ac|140.3|100.0|5||4187|-5174
+ac|140.8|100.0|5||4187|-5174
+ac|141.3|100.0|5||4187|-5174
+ac|141.8|100.0|5||4187|-5174
+ac|142.3|100.0|5||4187|-5174
+ac|142.8|100.0|5||4187|-5174
+ac|143.3|100.0|5||4187|-5174
+ac|143.8|100.0|5||4187|-5174
+ac|144.3|100.0|5||4187|-5174
+aj|148.7|100.0|13|82326|4130|-5125
+aj|149.2|100.0|13|82326|4130|-5125
+aj|149.7|100.0|15|1241413|4131|-5124
+aj|150.2|100.0|7||4133|-5120
+aj|150.7|100.0|7||4131|-5116
+aj|151.2|100.0|5||4128|-5114
+aj|151.7|100.0|5||4128|-5114
+aj|152.2|100.0|5||4128|-5114
+aj|152.7|89.0|5||4128|-5114
+aj|153.2|90.0|13|82326|4128|-5114
+aj|153.7|68.0|13|82326|4128|-5114
+aj|154.2|75.0|13|82326|4128|-5114
+aj|154.7|49.0|13|82326|4128|-5114
+aj|155.2|49.0|13|82326|4128|-5114
+aj|155.7|75.0|5||4128|-5114
+aj|156.2|75.0|5||4128|-5114
+aj|156.7|53.0|5||4128|-5114
+aj|152.6|1238725|10.5
+aj|153.6|1238725|21.2
+aj|154.6|1238725|25.9
+aj|155.6|1238725|25.0
+aj|156.6|1238725|25.6
+ac|134.66|metrics.aura|{"what":"apply","spell":1271545,"tracked":true,"caster":"Gloushorniac","self":true,"stacks":1,"max_duration_ms":600000,"remaining_ms":600000}
+ac|134.66|owner.release|{"owner":"boon","caller":"BotBoonOrders","why":"ended","held_ms":11255,"refused":0}
+ac|134.66|encounter.move_ability|{"spell":190784,"name":"Divine Steed","kind":"self_speed","why":"follow","walk_yd":47.41887664794922,"urgent":false,"victim_out_of_reach":true,"tank":false,"result":"ok","cast_result":0,"pace":"","heels":0,"pack":0,"regroup":false}
+ac|134.66|consumable.none|{"category":"healthstone","why":"empty"}
+ac|134.66|cooldown.cast|{"spell":31884,"line":246,"haste":false,"opener":false,"cooldown_ms":120000,"encounter":false,"in_combat":true,"target_entry":0,"victim_entry":0}
+ac|134.74|controller.order|{"order_id":235,"kind":"boon","bot":"Gloushorniac","party":3,"target_guid":216,"target_entry":257419,"spell":0,"spell_name":"","state":"landed","reason":"","attempt":0,"replaces":0,"boss":241812,"use_type":"creature","spawn":11000612,"aura":1271545,"meets":true,"try":1,"lacking":5,"spot_x":4188.22998046875,"spot_y":-5175.64013671875}
+ac|134.87|rotation.cast|{"what":"moving_cast","spell":85673,"line":302}
+ac|134.87|heal.cast|{"target":"Gloushorniac","spell":85673,"band_pct":100,"now_pct":29.601831436157227,"projected_pct":21.731903076171875,"heals_for_more":false,"net_pct_per_sec":-3.147970676422119,"window_hits":1,"window_damage_pct":17.1562442779541,"window_heal_pct":1.6524875164031982,"window_s":4.925000190734863,"incoming":"","loss_pct":8.708752632141113,"rate_loss_pct":8.708752632141113,"damage_rate_pct_per_sec":
+ac|134.98|rotation.cast_verified|{"spell":31884,"target_entry":0,"target":"Gloushorniac","hp_from":258878,"hp_to":926240,"aura":true,"heal_landed":false,"site":"BotRotationMgrDsl.cpp:2177","cast_distance":0,"read_distance":0,"deferrals":0,"deferred_by":"","read_ms":318,"power_before":243222,"runes_before":-1}
+ac|135.1|way.round|{"group":"Party-0-000000000003","instance_id":3,"result":"back","walk":"point","spawn_id":11000565,"entry":245855,"patrol":true,"radius_yd":19.5,"at_yd":8,"creature_yd":21.710397720336914,"goal_x":4187.87451171875,"goal_y":-5164.36767578125,"way_x":4187.6201171875,"way_y":-5174.7919921875,"in_combat":true,"ms":0}
+ac|135.1|owner.claim|{"owner":"way","caller":"BotWayOrders","until_ms":1500,"in_combat":true}
+ac|135.18|rotation.cast_verified|{"spell":85673,"target_entry":0,"target":"Gloushorniac","hp_from":274184,"hp_to":926240,"aura":false,"heal_landed":false,"site":"BotRotationMgrDsl.cpp:2177","cast_distance":0,"read_distance":0,"deferrals":0,"deferred_by":"","read_ms":312,"power_before":243642,"runes_before":-1}
+ac|135.53|way.round|{"group":"Party-0-000000000003","instance_id":3,"result":"patrol_ahead","walk":"point","spawn_id":11000565,"entry":245855,"patrol":true,"radius_yd":19.5,"at_yd":7,"creature_yd":26.70559310913086,"goal_x":4187.87451171875,"goal_y":-5164.36767578125,"way_x":4187.6923828125,"way_y":-5174.4111328125,"in_combat":true,"ms":430}
+ac|135.56|controller.defensive_forecast|{"ahead_3s_pct":0,"ahead_pct":0,"swings_3s_pct":0,"swings_pct":0,"arriving_3s_pct":0,"arriving_pct":0}
+ac|135.96|owner.refused|{"owner":"way","asker":"run","caller":"chain_wait","count":1,"flush":false,"owner_caller":"BotWayOrders","held_ms":852,"active_type":20}
+ac|136.12|heal.nothing|{"reason":"every member projected below its band stands at full health now","spell":82326,"band_pct":100}
+ac|136.12|target.heal_waits|{"target":"Dorkiasac","hp_pct":99.99989318847656,"tank_hp_pct":99.99989318847656,"unstruck":1,"blow_shares":0.3862033188343048,"tank_yd":63.59122085571289}
+ac|136.16|encounter.walk|{"class":2,"spec":"holy","role":"healer","why":"follow","chase":false,"urgent":false,"walk_yd":12.317727088928223,"walk_s":0.852,"ready_unused":"","ready_unused_n":0,"used":"Divine Steed","end":"stood","unused_why":"","calls":23,"owed":"","owed_n":0,"max_yd":47.41887664794922,"max_left_yd":47.41887664794922,"no_ask":"leg_short:35","no_ask_gen":8}
+ac|136.32|heal.nothing|{"reason":"nobody in the party is below its band","spell":82326,"band_pct":100}
+ac|136.52|rotation.cast_refused|{"strategy":"native","spell":"19750","result":"SPELL_FAILED_OUT_OF_RANGE","result_id":118,"site":"BotRotationMgrDsl.cpp:2211","line":434,"target":"Dorkiasac","target_friendly":true}
+ac|136.72|heal.nothing|{"reason":"every member projected below its band stands at full health now","spell":82326,"band_pct":100}
+ac|137.94|heal.nothing|{"reason":"nobody in the party is below its band","spell":82326,"band_pct":100}
+ac|137.94|rotation.cast_refused|{"strategy":"native","spell":"82326","result":"SPELL_FAILED_OUT_OF_RANGE","result_id":118,"site":"BotRotationMgrDsl.cpp:2211","line":430,"target":"Dorkiasac","target_friendly":true}
+ac|137.96|owner.refused|{"owner":"way","asker":"run","caller":"chain_wait","count":2,"flush":false,"owner_caller":"BotWayOrders","held_ms":2852,"active_type":20}
+ac|138.14|rotation.cast_refused|{"strategy":"native","spell":"82326","result":"SPELL_FAILED_OUT_OF_RANGE","result_id":118,"site":"BotRotationMgrDsl.cpp:2211","line":430,"target":"Dorkiasac","target_friendly":true}
+ac|138.14|rotation.cast_refused|{"strategy":"native","spell":"19750","result":"SPELL_FAILED_OUT_OF_RANGE","result_id":118,"site":"BotRotationMgrDsl.cpp:2211","line":434,"target":"Dorkiasac","target_friendly":true}
+ac|138.55|heal.nothing|{"reason":"every member projected below its band stands at full health now","spell":82326,"band_pct":100}
+ac|138.6|controller.defensive_forecast|{"ahead_3s_pct":0,"ahead_pct":0,"swings_3s_pct":0,"swings_pct":0,"arriving_3s_pct":0,"arriving_pct":0}
+ac|139.21|controller.order|{"order_id":245,"kind":"blow","bot":"Gloushorniac","party":3,"target_guid":109,"target_entry":0,"spell":0,"spell_name":"","state":"issued","reason":"","attempt":0,"replaces":0,"driver_spell":0,"land_in_ms":2960,"damage":0,"max":0,"health":0,"absorb":0,"before":0,"need":0,"short":0,"beyond":false}
+ac|139.37|controller.order|{"order_id":245,"kind":"blow","bot":"Gloushorniac","party":3,"target_guid":109,"target_entry":0,"spell":0,"spell_name":"","state":"accepted","reason":"","attempt":0,"replaces":0,"driver_spell":0,"land_in_ms":2800,"damage":185533.09375,"max":951220,"health":524746,"absorb":2481.044677734375,"before":158827.78125,"need":214069.6875,"short":55241.90625,"beyond":false}
+ac|139.96|owner.refused|{"owner":"way","asker":"run","caller":"chain_wait","count":2,"flush":false,"owner_caller":"BotWayOrders","held_ms":4854,"active_type":20}
+ac|141.2|heal.nothing|{"reason":"nobody in the party is below its band","spell":19750,"band_pct":100}
+ac|141.2|heal.nothing|{"reason":"every member projected below its band stands at full health now","spell":82326,"band_pct":100}
+ac|141.2|heal.nothing|{"reason":"nobody in the party is below its band","spell":19750,"band_pct":100}
+ac|141.28|way.round|{"group":"Party-0-000000000003","instance_id":3,"result":"hold","walk":"point","spawn_id":11000565,"entry":245855,"patrol":true,"radius_yd":19.5,"at_yd":5,"creature_yd":23.821819305419922,"goal_x":4187.87451171875,"goal_y":-5164.36767578125,"way_x":4187.6923828125,"way_y":-5174.4111328125,"in_combat":true,"ms":6179}
+ac|141.41|heal.nothing|{"reason":"every member projected below its band stands at full health now","spell":82326,"band_pct":100}
+ac|141.63|controller.defensive_forecast|{"ahead_3s_pct":0,"ahead_pct":0,"swings_3s_pct":0,"swings_pct":0,"arriving_3s_pct":0,"arriving_pct":0}
+ac|141.96|owner.refused|{"owner":"way","asker":"run","caller":"chain_wait","count":2,"flush":false,"owner_caller":"BotWayOrders","held_ms":6854,"active_type":20}
+ac|142.18|rotation.full_heal|{"what":"declined","why":"recovers","spell":633,"target":"Seichelnimac","target_guid":109,"hp_pct":20.753047943115234,"ready_in_ms":45775,"dies":true,"lost_pct":48.44121551513672,"yd":69.58197021484375,"tank":false,"in_combat":true}
+ac|143.01|rotation.cast_refused|{"strategy":"native","spell":"82326","result":"SPELL_FAILED_OUT_OF_RANGE","result_id":118,"site":"BotRotationMgrDsl.cpp:2211","line":430,"target":"Dorkiasac","target_friendly":true}
+ac|143.01|rotation.cast_refused|{"strategy":"native","spell":"19750","result":"SPELL_FAILED_OUT_OF_RANGE","result_id":118,"site":"BotRotationMgrDsl.cpp:2211","line":434,"target":"Dorkiasac","target_friendly":true}
+ac|143.18|rotation.full_heal|{"what":"declined","why":"recovers","spell":633,"target":"Seichelnimac","target_guid":109,"hp_pct":6.9778265953063965,"ready_in_ms":44770,"dies":true,"lost_pct":49.70359420776367,"yd":69.58197021484375,"tank":false,"in_combat":true}
+ac|143.21|heal.cast|{"target":"Brouvleltrac","spell":82326,"band_pct":100,"now_pct":83.72862243652344,"projected_pct":74.04850006103516,"heals_for_more":false,"net_pct_per_sec":-3.406480312347412,"window_hits":1,"window_damage_pct":16.271381378173828,"window_heal_pct":0.03609601408243179,"window_s":4.765999794006348,"incoming":"54% spell 1238687 from 'Spirit of Hunger' in 0.9 s","loss_pct":9.699060440063477,"rate_los
+ac|143.25|controller.order|{"order_id":259,"kind":"blow","bot":"Gloushorniac","party":3,"target_guid":110,"target_entry":0,"spell":0,"spell_name":"","state":"issued","reason":"","attempt":0,"replaces":0,"driver_spell":0,"land_in_ms":3299,"damage":0,"max":0,"health":0,"absorb":0,"before":0,"need":0,"short":0,"beyond":false}
+ac|143.41|controller.order|{"order_id":259,"kind":"blow","bot":"Gloushorniac","party":3,"target_guid":110,"target_entry":0,"spell":0,"spell_name":"","state":"accepted","reason":"","attempt":0,"replaces":0,"driver_spell":0,"land_in_ms":3138,"damage":169724.9375,"max":997340,"health":997340,"absorb":21527.89453125,"before":163967.78125,"need":199645.140625,"short":35677.359375,"beyond":false}
+ac|143.99|owner.refused|{"owner":"way","asker":"run","caller":"chain_wait","count":2,"flush":false,"owner_caller":"BotWayOrders","held_ms":8880,"active_type":20}
+ac|144.18|rotation.resurrect|{"what":"known","known_spells":264,"out_of_combat":7328,"battle_res":391054}
+ac|144.26|controller.order|{"order_id":245,"kind":"blow","bot":"Gloushorniac","party":3,"target_guid":109,"target_entry":0,"spell":0,"spell_name":"","state":"expired","reason":"deadline","attempt":0,"replaces":0,"driver_spell":0,"land_in_ms":-82,"damage":158811.828125,"max":951600,"health":122061,"absorb":0,"before":122061,"need":187359.828125,"short":65298.828125,"beyond":false}
+aj|148.51|encounter.walk|{"class":2,"spec":"holy","role":"healer","why":"hazard_escape","chase":false,"urgent":false,"walk_yd":20.811443328857422,"walk_s":2.827,"ready_unused":"Divine Steed","ready_unused_n":1,"used":"","end":"stood","unused_why":"Divine Steed:short@6","calls":1,"owed":"","owed_n":0,"max_yd":6.262112140655518,"max_left_yd":6.262112140655518,"no_ask":"in_reach:9,leg_short:85,not_moving:2","no_ask_gen"
+aj|148.72|spacing.posture|{"what":"ground_turn","target":"Spirit of Hunger","entry":245855,"grounds":2,"from_deg":180,"to_deg":220,"ring_yd":4,"in_reach":false}
+aj|148.72|spacing.posture|{"what":"take_spot_behind","target":"Spirit of Hunger","entry":245855,"victim":"Dorkiasaj"}
+aj|148.97|spacing.posture|{"what":"ground_walk","target":"Spirit of Hunger","entry":245855,"way_yd":5.033048152923584,"inside_yd":0,"straight_inside_yd":0.5297472476959229}
+aj|149.53|heal.nothing|{"reason":"every member projected below its band stands at full health now","spell":85673,"band_pct":100}
+aj|149.53|rotation.cast|{"what":"moving_cast","spell":1241413,"line":320}
+aj|149.53|rotation.cast|{"what":"override","spell":275773,"cast_id":1241413}
+aj|149.67|controller.order|{"order_id":293,"kind":"blow","bot":"Gloushorniaj","party":10,"target_guid":145,"target_entry":0,"spell":0,"spell_name":"","state":"issued","reason":"","attempt":0,"replaces":0,"driver_spell":0,"land_in_ms":5073,"damage":0,"max":0,"health":0,"absorb":0,"before":0,"need":0,"short":0,"beyond":false}
+aj|149.74|spacing.posture|{"what":"ground_turn","target":"Spirit of Hunger","entry":245855,"grounds":2,"from_deg":180,"to_deg":100,"ring_yd":4,"in_reach":false}
+aj|149.74|controller.order|{"order_id":293,"kind":"blow","bot":"Gloushorniaj","party":10,"target_guid":145,"target_entry":0,"spell":0,"spell_name":"","state":"accepted","reason":"","attempt":0,"replaces":0,"driver_spell":0,"land_in_ms":5003,"damage":203257.21875,"max":996980,"health":996980,"absorb":62619,"before":173572.453125,"need":233166.625,"short":59594.171875,"beyond":false}
+aj|149.87|controller.order|{"order_id":294,"kind":"blow","bot":"Gloushorniaj","party":10,"target_guid":143,"target_entry":0,"spell":0,"spell_name":"","state":"issued","reason":"","attempt":0,"replaces":0,"driver_spell":0,"land_in_ms":3286,"damage":0,"max":0,"health":0,"absorb":0,"before":0,"need":0,"short":0,"beyond":false}
+aj|149.94|controller.order|{"order_id":294,"kind":"blow","bot":"Gloushorniaj","party":10,"target_guid":143,"target_entry":0,"spell":0,"spell_name":"","state":"accepted","reason":"","attempt":0,"replaces":0,"driver_spell":0,"land_in_ms":3216,"damage":184760.625,"max":861580,"health":805296,"absorb":1425.0526123046875,"before":172507.359375,"need":210608.03125,"short":38100.671875,"beyond":false}
+aj|150.07|controller.defensive_forecast|{"ahead_3s_pct":23.099302291870117,"ahead_pct":92.39720916748047,"swings_3s_pct":0,"swings_pct":0,"arriving_3s_pct":0,"arriving_pct":0}
+aj|150.24|target.reach|{"target":"Territorial Matriarch","entry":241808,"victim":"Spirit of Hunger","victim_entry":245855,"victim_yd":3.1012558937072754,"in_reach":1,"hazard_escape":false}
+aj|150.41|spacing.posture|{"what":"take_spot_behind","target":"Spirit of Hunger","entry":245855,"victim":"Dorkiasaj"}
+aj|150.45|rotation.cast|{"what":"moving_cast","spell":415091,"line":337}
+aj|150.49|rotation.cast_verified|{"spell":82326,"target_entry":0,"target":"Flarnisarkaj","hp_from":771519,"hp_to":826840,"aura":false,"heal_landed":false,"site":"BotRotationMgrDsl.cpp:2177","cast_distance":10.071464538574219,"read_distance":7.9452409744262695,"deferrals":0,"deferred_by":"","read_ms":2300,"power_before":123604,"runes_before":-1}
+aj|150.49|rotation.cast_verified|{"spell":1241413,"target_entry":245855,"target":"Spirit of Hunger","hp_from":13296130,"hp_to":12833639,"aura":false,"heal_landed":false,"site":"BotRotationMgrDsl.cpp:2177","cast_distance":6.3233137130737305,"read_distance":1.0790858268737793,"deferrals":0,"deferred_by":"","read_ms":962,"power_before":102654,"runes_before":-1}
+aj|150.76|rotation.cast_verified|{"spell":415091,"target_entry":245855,"target":"Spirit of Hunger","hp_from":12853867,"hp_to":12759379,"aura":false,"heal_landed":false,"site":"BotRotationMgrDsl.cpp:2177","cast_distance":1.334406852722168,"read_distance":0,"deferrals":0,"deferred_by":"","read_ms":313,"power_before":103998,"runes_before":-1}
+aj|151.28|controller.order|{"order_id":293,"kind":"blow","bot":"Gloushorniaj","party":10,"target_guid":145,"target_entry":0,"spell":0,"spell_name":"","state":"expired","reason":"target_gone","attempt":0,"replaces":0,"driver_spell":0,"land_in_ms":3590,"damage":207695.15625,"max":996980,"health":996980,"absorb":82433.796875,"before":177373.484375,"need":237604.5625,"short":60231.078125,"beyond":false}
+aj|151.66|rotation.blow_heal|{"what":"cast","spell":85673,"target":"Flarnisarkaj","cast_ms":0,"land_in_ms":2387,"short":104450.2421875,"heals":125739,"hp_pct":85.40599060058594,"kept":false}
+aj|151.74|encounter.walk|{"class":2,"spec":"holy","role":"healer","why":"move","chase":false,"urgent":false,"walk_yd":13.833573341369629,"walk_s":1.606,"ready_unused":"Divine Steed","ready_unused_n":1,"used":"","end":"stood","unused_why":"Divine Steed:no_call","calls":0,"owed":"","owed_n":0,"max_yd":0,"max_left_yd":0,"no_ask":"in_reach:33,leg_short:36,not_moving:1","no_ask_gen":5}
+aj|152.87|rotation.blow_heal|{"what":"cast","spell":82326,"target":"Flarnisarkaj","cast_ms":1330,"land_in_ms":2712,"short":149201.71875,"heals":357931,"hp_pct":62.038230895996094,"kept":false}
+aj|153.1|controller.defensive_forecast|{"ahead_3s_pct":65.5052261352539,"ahead_pct":87.34030151367188,"swings_3s_pct":0,"swings_pct":0,"arriving_3s_pct":0,"arriving_pct":0}
+aj|153.42|dispel.applied|{"app":210,"target":"Gloushorniaj","target_guid":142,"aura":1238801,"aura_name":"Insatiable Hunger","caster":"Starvation Effigy","caster_entry":245567,"dispel_type":"curse","duration_ms":25000,"applied_ms":245540}
+aj|153.5|controller.order|{"order_id":299,"kind":"blow","bot":"Gloushorniaj","party":10,"target_guid":142,"target_entry":0,"spell":0,"spell_name":"","state":"issued","reason":"","attempt":0,"replaces":0,"driver_spell":0,"land_in_ms":3089,"damage":0,"max":0,"health":0,"absorb":0,"before":0,"need":0,"short":0,"beyond":false}
+aj|153.51|controller.order|{"order_id":299,"kind":"blow","bot":"Gloushorniaj","party":10,"target_guid":142,"target_entry":0,"spell":0,"spell_name":"","state":"accepted","reason":"","attempt":0,"replaces":0,"driver_spell":0,"land_in_ms":3079,"damage":202561.578125,"max":787304,"health":705280,"absorb":0,"before":97595.25,"need":226180.703125,"short":128585.453125,"beyond":false}
+aj|153.79|controller.external_wait|{"target":"Gloushorniaj","party":10,"why":"heal","need":"deadly","driver_spell":1238687,"projected_pct":6.604036808013916,"cross_in_ms":2808}
+aj|154.21|rotation.blow_heal|{"what":"tank_first","spell":82326,"target":"Dorkiasaj","cast_ms":1330,"land_in_ms":2386,"tank_dead_ms":15694,"loss_pct_per_sec":16.116300582885742,"heals":430493,"hp_pct":60.36766815185547}
+aj|155.55|rotation.blow_heal|{"what":"cast","spell":85673,"target":"Gloushorniaj","cast_ms":0,"land_in_ms":1037,"short":37261.46875,"heals":213011,"hp_pct":56.2860107421875,"kept":false}
+aj|156.12|controller.defensive_forecast|{"ahead_3s_pct":25.89796257019043,"ahead_pct":25.89796257019043,"swings_3s_pct":0,"swings_pct":0,"arriving_3s_pct":0,"arriving_pct":0}
+aj|156.12|controller.order|{"order_id":299,"kind":"blow","bot":"Gloushorniaj","party":10,"target_guid":142,"target_entry":0,"spell":0,"spell_name":"","state":"expired","reason":"deadline","attempt":0,"replaces":0,"driver_spell":0,"land_in_ms":463,"damage":205424.671875,"max":787304,"health":397207,"absorb":0,"before":191782.328125,"need":229043.796875,"short":37261.46875,"beyond":false}
+aj|156.59|rotation.full_heal|{"what":"declined","why":"recovers","spell":633,"target":"Flarnisarkaj","target_guid":143,"hp_pct":17.283567428588867,"ready_in_ms":132306,"dies":true,"lost_pct":29.497421264648438,"yd":0,"tank":false,"in_combat":true}
+aj|156.72|rotation.resurrect|{"what":"known","known_spells":264,"out_of_combat":7328,"battle_res":391054}
+aj|156.73|controller.defensive_hit|{"member":"Gloushorniaj","party":10,"caster_guid":229,"driver_spell":1238687,"projected_pct":1.8578875064849854,"lowest_pct":48.716758728027344,"died":false,"covered":false,"own_standing":false,"no_defensive":true,"none_why":"498:not_ready(10100) 642:not_ready(83517)","orders":0,"order_id":0,"order_state":"","order_reason":"","spell":0,"fired_lead_ms":0,"predicted_for_ms":888,"last_
+aj|156.73|controller.order|{"order_id":294,"kind":"blow","bot":"Gloushorniaj","party":10,"target_guid":143,"target_entry":0,"spell":0,"spell_name":"","state":"expired","reason":"deadline","attempt":0,"replaces":0,"driver_spell":0,"land_in_ms":-10,"damage":148427.078125,"max":732343,"health":301185,"absorb":0,"before":135990.71875,"need":170397.375,"short":34406.65625,"beyond":false}
+aj|156.76|trinket.used|{"item":270162,"name":"Soulcoiler Ritual Vessel","spell":1291894,"target":"","auras":"1291885:e0=331134,","result":0,"in_combat":true}

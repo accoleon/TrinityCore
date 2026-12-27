@@ -1474,7 +1474,8 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
         if (site.Peace)
             for (std::size_t h = 0; h < members.size(); ++h)
                 if (!BotGateRules::PeaceFor(true, members[h]->IsInCombat(), BotGateRules::FightLasts(carriedFights || drawing || walkFight,
-                    BotPrepOrders::FightsForErrand(run, members[h]))))
+                    BotPrepOrders::FightsForErrand(run, members[h]), leftSec, std::hypot(site.X - helpers[h].X, site.Y - helpers[h].Y) / footSpeed,
+                    BotGateRules::FIGHT_ENDS_SEC)))
                     site.Clear[h] = false;
         // No patrol notices the member while it stands there.
         if (!guard)
@@ -2036,8 +2037,10 @@ void BotGateOrders::CarryOutUse(BotInstanceController& controller, Party& party,
     // The fight reached the member before its use, which the core refuses in combat: it is another member's, or this one's after the fight.
     if (errand && NeedsPeace(use) && user->IsInCombat())
     {
+        // The time left moves with the damage seen: a member on its way is called back by twice the spare it was sent with.
         if (!BotGateRules::PeaceFor(true, true, BotGateRules::FightLasts(run.Chain.ChainGathering || run.Gates.WalkFight
-            || CarriedFights(run, user, target.Of.BossEntry), BotPrepOrders::FightsForErrand(run, user))))
+            || CarriedFights(run, user, target.Of.BossEntry), BotPrepOrders::FightsForErrand(run, user), BotAfterTankOrders::FightLeftSec(controller, run.Group),
+            user->GetExactDist2d(sp.X, sp.Y) / std::max(1.0f, BotPaceOrders::FootSpeed(user)), 2.0f * BotGateRules::FIGHT_ENDS_SEC)))
         {
             close(OrderState::Cancelled, Reason::Busy);
             return;

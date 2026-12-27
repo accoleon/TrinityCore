@@ -18,6 +18,7 @@
 #include "BotDefensiveValue.h"
 #include <algorithm>
 #include <cmath>
+#include <numeric>
 
 namespace BotDefensiveValue
 {
@@ -113,6 +114,47 @@ namespace BotDefensiveValue
             squares += SCATTER_SEC * part * ahead[at].ScatterPct * left * ahead[at].ScatterPct * left;
         }
         return loss + deviations * std::sqrt(squares);
+    }
+
+    HeldParts HeldSwings(std::vector<Held> const& held, uint32 at)
+    {
+        HeldParts out;
+        float squares = 1.0f;
+        for (Held const& one : held)
+        {
+            uint32 const end = uint32(std::max(0.0f, one.EndSec)), swing = std::max<uint32>(1, uint32(std::lround(one.SwingSec)));
+            float rate = 1.0f;
+            if (at < end)
+                rate = 0.0f;
+            else if (at < end + HELD_ROUNDS * swing)
+                rate = (at - end) % swing ? 0.0f : float(swing);
+            out.Loss += one.Share * (rate - 1.0f);
+            // The blows of a round in one second add up by their squares, as they do spread over it.
+            squares += one.SquaresShare * (rate - 1.0f);
+        }
+        out.Loss = std::max(0.0f, out.Loss);
+        out.Scatter = std::sqrt(std::max(0.0f, squares));
+        return out;
+    }
+
+    float LeastPct(std::vector<Second> const& ahead, std::vector<Planned> const& options, float healthPct, uint32 seconds, float deviations)
+    {
+        constexpr float SCATTER_SEC = 5.0f;     // the scatter of a second is that of a loss over this long
+        constexpr std::size_t LAST_SEC = BLOW_MS / 1000;
+        float health = healthPct, least = healthPct;
+        std::vector<float> squares;
+        for (std::size_t at = 0; at < std::min<std::size_t>(seconds, ahead.size()); ++at)
+        {
+            float left = 1.0f;
+            for (Planned const& option : options)
+                if (at < option.StandsSec)
+                    left *= Lets(option, ahead[at]);
+            health = std::min(100.0f, health + ahead[at].HealedPct - ahead[at].Pct * left);
+            squares.push_back(SCATTER_SEC * ahead[at].ScatterPct * left * ahead[at].ScatterPct * left);
+            float const last = std::accumulate(squares.end() - std::min(LAST_SEC, squares.size()), squares.end(), 0.0f);
+            least = std::min(least, health - deviations * std::sqrt(last));
+        }
+        return least;
     }
 
     std::vector<Use> PlanUses(std::vector<Second> const& ahead, std::vector<Planned> const& options)

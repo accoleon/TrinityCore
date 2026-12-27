@@ -128,6 +128,28 @@ namespace BotDefensiveValue
         std::optional<uint32> NextSec;
     };
 
+    /// Creatures that strike the tank and are held (a stun, a fear): when that ends, their part of what reaches it, the same of the squares its scatter is
+    /// made of, and the time between two of their swings.
+    struct Held
+    {
+        float EndSec = 0.0f;
+        float Share = 0.0f;
+        float SquaresShare = 0.0f;
+        float SwingSec = 2.0f;
+    };
+
+    /// What second \a at of the fight has of the damage and of the scatter of an even stream, with \a held in it. A held creature's swing comes due while it is
+    /// held, so all of them swing as the hold ends and stay in step for `HELD_ROUNDS`: each of these seconds has the swings of a whole round, the others none.
+    struct HeldParts { float Loss = 1.0f; float Scatter = 1.0f; };
+    constexpr uint32 HELD_ROUNDS = 3;
+    HeldParts HeldSwings(std::vector<Held> const& held, uint32 at);
+
+    /// The least health, percent, a tank of \a healthPct comes to within \a seconds of \a ahead under what stands of \a options, each second's end with the
+    /// scatter of the last `BLOW_MS` \a deviations above the mean.
+    float LeastPct(std::vector<Second> const& ahead, std::vector<Planned> const& options, float healthPct, uint32 seconds, float deviations);
+    /// A redirect goes up for a tank that comes down to this without it: the healing answers the rest, and its caster pays for what it takes over.
+    constexpr float REDIRECT_PCT = 35.0f;
+
     /// The uses of \a options when each is given the seconds of \a ahead it takes the most danger off (`Second::Danger`), again and again as
     /// they come back. What stands already takes its share first, so two go beside each other only where the blows are that much heavier than elsewhere.
     /// A use that takes off less than `LEAST_DANGER` over its seconds is none: a chance of a death of about 0.2 percent.

@@ -1,0 +1,134 @@
+# Query over the bots-events archives of i1903zze and i1903zzg (level 21, after the key's start): first the queries, then each set
+create temp table k as select k.id, k.started_ms s, k.instance_id i, m.guid g, m.name n, m.spec sp, substr(m.name,-2) p from keystone_run k join keystone_member m on m.keystone_run=k.id where k.level=21;
+create index temp.kg on k(g);
+.mode list
+select 'self BoP',n,round((e.t-s)/1000.0) from event_row e join k on k.g=e.guid where sp=65 and e.t>s and e.type='cast_verified' and json_extract(payload,'$.spell')=1022 and json_extract(payload,'$.target') in(n,'self');
+select 'casts',json_extract(payload,'$.spell'),count(*) from event_row e join k on k.g=e.guid where sp=65 and e.t>s and e.type='cast_verified' and json_extract(payload,'$.spell') in(1022,6940,642,498,633) group by 2;
+select 'BoP targets',json_extract(payload,'$.target'),count(*) from event_row e join k on k.g=e.guid where sp=65 and e.t>s and e.type='cast_verified' and json_extract(payload,'$.spell')=1022 group by 2 limit 20;
+create temp table sac as select k.p,k.g,k.i,e.t,k.s from event_row e join k on k.g=e.guid where sp=65 and e.t>s and e.type='cast_verified' and json_extract(payload,'$.spell')=6940;
+select 'sac lows healer<=30',count(*) from sac where (select min(1.0*hp/max_hp) from member_sample m where m.guid=sac.g and m.t between sac.t and sac.t+12000)<=0.3;
+select 'sac tank low>=50',count(*) from sac where (select min(1.0*hp/max_hp) from member_sample m join k q on q.g=m.guid where q.p=sac.p and q.sp=250 and m.t between sac.t and sac.t+12000)>=0.5;
+select 'peace expired',p,count(*) from event_row e join k on k.g=e.guid where e.t>s and e.type='order' and json_extract(payload,'$.kind')='gate' and json_extract(payload,'$.state')='expired' group by 2;
+select 'gate busy cancels',count(*) from event_row e join k on k.g=e.guid where e.t>s and e.type='order' and json_extract(payload,'$.kind')='gate' and json_extract(payload,'$.state')='cancelled' and json_extract(payload,'$.reason')='busy';
+select 'sham',json_extract(payload,'$.spell'),count(*) from event_row e join k on k.g=e.guid where sp=262 and e.t>s and e.type='cast_verified' and json_extract(payload,'$.spell') in(196840,117014,51505,188443) group by 2;
+select 'cone_stand',count(*) from event_row e join k on k.g=e.guid where sp=262 and e.t>s and e.type='posture' and json_extract(payload,'$.what')='cone_stand';
+select 'sham moving',round(1.0*sum((m.flags&2)>0)/count(*),3) from member_sample m join k on k.g=m.guid where sp=262 and m.t>k.s and (m.flags&5)=5;
+select 'ext orders',json_extract(payload,'$.spell'),json_extract(payload,'$.need'),count(*) from event_row e join k on k.g=e.guid where sp=65 and e.t>s and e.type='order' and json_extract(payload,'$.kind')='external' and json_extract(payload,'$.state')='issued' group by 2,3;
+.mode list
+select 'sac handed, healths',round(sum(1.0*d.health_removed/d.max_hp),1),'largest hit',round(max(1.0*d.health_removed/d.max_hp),2) from damage_taken d join k on k.g=d.guid where d.spell=6940 and d.t>s;
+create temp table o as select k.p,k.g,e.t,json_extract(payload,'$.need') need from event_row e join k on k.g=e.guid where sp=65 and e.t>s and e.type='order' and json_extract(payload,'$.spell')=6940 and json_extract(payload,'$.kind')='external' and json_extract(payload,'$.state')='fired';
+create temp table o2 as select o.*,(select 1.0*hp/max_hp from member_sample m join k q on q.g=m.guid where q.p=o.p and q.sp=250 and m.t<=o.t and m.t>o.t-1500 order by m.t desc limit 1) th,(select min(1.0*hp/max_hp) from member_sample m join k q on q.g=m.guid where q.p=o.p and q.sp=250 and m.t between o.t and o.t+12000) tl from o;
+select 'sac fired',need,count(*),'tank at press',round(avg(th),2),'tank lowest in 12 s',round(avg(tl),2),'lowest over 0.7',sum(tl>0.7) from o2 group by need;
+create temp table b as select k.p,k.g,d.t/100 b,min(d.t) t,count(*) n,sum(d.health_removed)*1.0/max(d.max_hp) h,min(d.hp*1.0/d.max_hp) hp from damage_taken d join k on k.g=d.guid where k.sp=250 and d.t>k.s and coalesce(d.spell,0)=0 group by 1,3 having count(*)>=15;
+select 'burst of 15+ swings',count(*),'mean health lost',round(avg(h),2),'most',round(max(h),2),'of half the health or more',sum(h>=0.5),'tank left under 0.3',sum(hp<0.3),'dying',sum(hp<=0) from b;
+.mode list
+create temp table b as select k.p,d.t/100 b,count(*) n,sum(d.health_removed)*1.0/max(d.max_hp) h,min(d.hp*1.0/d.max_hp) hp,min(d.t)-min(k.s) t from damage_taken d join k on k.g=d.guid where k.sp=250 and d.t>k.s and coalesce(d.spell,0)=0 group by 1,2 having count(*)>=15;
+select 'bursts',count(*),round(avg(h),2),round(max(h),2),sum(h>=0.5) from b;
+
+=== i1903zze
+self BoP|Gloushorniae|312.0
+self BoP|Gloushorniae|1485.0
+self BoP|Gloushorniai|59.0
+self BoP|Gloushornial|74.0
+self BoP|Gloushorniaj|1486.0
+self BoP|Gloushorniaa|60.0
+self BoP|Gloushorniaa|1620.0
+self BoP|Gloushorniah|47.0
+self BoP|Gloushorniah|583.0
+self BoP|Gloushorniac|571.0
+casts|498|319
+casts|633|86
+casts|642|43
+casts|1022|73
+casts|6940|122
+BoP targets|Brouvleltraa|2
+BoP targets|Brouvleltrab|2
+BoP targets|Brouvleltrac|2
+BoP targets|Brouvleltrad|2
+BoP targets|Brouvleltrae|2
+BoP targets|Brouvleltraf|1
+BoP targets|Brouvleltrag|4
+BoP targets|Brouvleltrah|1
+BoP targets|Brouvleltrai|2
+BoP targets|Brouvleltraj|3
+BoP targets|Brouvleltrak|1
+BoP targets|Brouvleltral|4
+BoP targets|Brouvleltram|2
+BoP targets|Brouvleltran|3
+BoP targets|Flarnisarkac|1
+BoP targets|Flarnisarkad|1
+BoP targets|Flarnisarkae|1
+BoP targets|Flarnisarkaf|3
+BoP targets|Flarnisarkag|1
+BoP targets|Flarnisarkah|1
+sac lows healer<=30|9
+sac tank low>=50|109
+peace expired|aa|1
+peace expired|ac|9
+peace expired|ae|1
+peace expired|af|1
+peace expired|al|1
+gate busy cancels|7
+sham|117014|1171
+sham|188443|2776
+sham|196840|1561
+cone_stand|308
+sham moving|0.258
+ext orders|633|deadly|27
+ext orders|1022|asked|7
+ext orders|1022|deadly|34
+ext orders|6940|asked|87
+ext orders|6940|deadly|30
+sac handed, healths|45.1|largest hit|0.43
+sac fired||4|tank at press|0.92|tank lowest in 12 s|0.6|lowest over 0.7|2
+sac fired|asked|87|tank at press|0.93|tank lowest in 12 s|0.76|lowest over 0.7|58
+sac fired|deadly|30|tank at press|0.95|tank lowest in 12 s|0.75|lowest over 0.7|20
+burst of 15+ swings|23|mean health lost|0.35|most|1.05|of half the health or more|10|tank left under 0.3|5|dying|2
+
+=== i1903zzg
+self BoP|Gloushorniaf|1509.0
+casts|498|314
+casts|633|81
+casts|642|37
+casts|1022|70
+casts|6940|118
+BoP targets|Brouvleltraa|4
+BoP targets|Brouvleltrab|2
+BoP targets|Brouvleltrac|3
+BoP targets|Brouvleltrad|3
+BoP targets|Brouvleltrae|2
+BoP targets|Brouvleltraf|2
+BoP targets|Brouvleltrag|1
+BoP targets|Brouvleltrah|1
+BoP targets|Brouvleltrai|2
+BoP targets|Brouvleltraj|1
+BoP targets|Brouvleltrak|3
+BoP targets|Brouvleltral|3
+BoP targets|Brouvleltram|2
+BoP targets|Brouvleltran|2
+BoP targets|Flarnisarkaa|1
+BoP targets|Flarnisarkab|2
+BoP targets|Flarnisarkac|1
+BoP targets|Flarnisarkad|1
+BoP targets|Flarnisarkae|1
+BoP targets|Flarnisarkag|2
+sac lows healer<=30|5
+sac tank low>=50|110
+peace expired|ac|1
+peace expired|am|1
+gate busy cancels|1
+sham|117014|1161
+sham|188443|2739
+sham|196840|1385
+cone_stand|242
+sham moving|0.249
+ext orders|633|deadly|26
+ext orders|1022|asked|5
+ext orders|1022|deadly|44
+ext orders|6940|asked|56
+ext orders|6940|deadly|49
+sac handed, healths|37.6|largest hit|0.28
+sac fired||10|tank at press|0.89|tank lowest in 12 s|0.75|lowest over 0.7|8
+sac fired|asked|56|tank at press|0.9|tank lowest in 12 s|0.72|lowest over 0.7|33
+sac fired|deadly|49|tank at press|0.92|tank lowest in 12 s|0.76|lowest over 0.7|32
+burst of 15+ swings|17|mean health lost|0.37|most|0.7|of half the health or more|8|tank left under 0.3|4|dying|0

@@ -209,8 +209,12 @@ namespace BotGateRules
     constexpr bool PeaceFor(bool needsPeace, bool inCombat, bool fightLasts) { return !needsPeace || !inCombat || !fightLasts; }
 
     /// Whether a member's fight lasts beyond its walk to a use: a pack is drawn, held or woken (\a packComes) and the member fights more than the last
-    /// creatures of the pack before (\a fightsMore, `BotPrepOrders::FightsForErrand`), which die meanwhile.
-    constexpr bool FightLasts(bool packComes, bool fightsMore) { return packComes && fightsMore; }
+    /// creatures of the pack before (\a fightsMore, `BotPrepOrders::FightsForErrand`), which die meanwhile. So does a fight no pack comes to, a creature
+    /// woken on the way, whose end is more than \a spareSec past the walk of \a walkSec: \a leftSec at the party's damage now (below 0: not known).
+    constexpr bool FightLasts(bool packComes, bool fightsMore, float leftSec, float walkSec, float spareSec)
+    {
+        return fightsMore && (packComes || leftSec < 0.0f || leftSec > walkSec + spareSec);
+    }
     /// Whether the puller itself uses a spawn: one whose click is refused in combat only where no damage dealer lives (\a dealers), or none came for it
     /// in PULLER_WAITS_MS. It draws the next pack while a member stands there.
     inline constexpr uint32 PULLER_WAITS_MS = 20000;

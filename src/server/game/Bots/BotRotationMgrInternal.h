@@ -256,6 +256,8 @@ namespace BotRotationDetail
     bool TargetBars(SpellInfo const* info, Unit const* target);
     /// Whether a talent of \a bot lets it cast \a info on itself under the aura that keeps others from it (Light's Revocation: Divine Shield under Forbearance).
     bool IgnoresBar(Player const* bot, SpellInfo const* info);
+    /// The ready immunity to all damage among \a bot's own answers that \a heal, cast on the bot, would bar: both are kept off by one aura (0: none).
+    uint32 ImmunityBarredBy(Player const* bot, BotRotationDsl::Program const& program, SpellInfo const* heal);
     /// How long an aura on \a bot still keeps \a info, a spell it casts on itself, from it; 0: none does.
     uint32 BarredMs(Player const* bot, SpellInfo const* info);
     /// When the longest external standing on \a member ends (an external's aura, whoever cast it; 0: none).
