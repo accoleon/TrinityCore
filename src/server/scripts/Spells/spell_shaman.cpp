@@ -3997,6 +3997,42 @@ class spell_sha_natures_guardian : public AuraScript
     }
 };
 
+// 381689 - Brimming with Life
+// "While you are at full health, Reincarnation cools down $s2% faster": 381684 carries the rate (this talent's effect 1 raises
+// it), and stands as long as the shaman's health is full.
+class spell_sha_brimming_with_life : public AuraScript
+{
+    static constexpr uint32 BrimmingWithLifeRate = 381684;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ BrimmingWithLifeRate });
+    }
+
+    void HandleHeartbeat() const
+    {
+        Unit* shaman = GetUnitOwner();
+        bool const full = shaman->IsAlive() && shaman->IsFullHealth();
+        if (full == shaman->HasAura(BrimmingWithLifeRate))
+            return;
+        if (full)
+            shaman->CastSpell(shaman, BrimmingWithLifeRate, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+        else
+            shaman->RemoveAurasDueToSpell(BrimmingWithLifeRate);
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        GetTarget()->RemoveAurasDueToSpell(BrimmingWithLifeRate);
+    }
+
+    void Register() override
+    {
+        OnHeartbeat += AuraHeartbeatFn(spell_sha_brimming_with_life::HandleHeartbeat);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_sha_brimming_with_life::HandleRemove, EFFECT_0, SPELL_AURA_MOD_TOTAL_STAT_PERCENTAGE, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
 // 210621 - Path of Flames Spread
 class spell_sha_path_of_flames_spread : public SpellScript
 {
@@ -8819,6 +8855,7 @@ void AddSC_shaman_spell_scripts()
     RegisterSpellScript(spell_sha_windfury_weapon);
     RegisterSpellScript(spell_sha_windfury_weapon_proc);
     RegisterSpellScript(spell_sha_windveil);
+    RegisterSpellScript(spell_sha_brimming_with_life);
     RegisterSpellScript(spell_sha_call_of_the_ancestors_trigger);
     RegisterSpellScript(spell_sha_stormkeeper_summons);
     RegisterSpellScript(spell_sha_ascendance_call_of_fire);

@@ -40,6 +40,9 @@ include _kits/defend_hp.dsl 108271 42 35
 # stand (`stand_ms`) the projection spends it at 60 percent health or less: the first hit on the whole party meets the healer near
 # full health with a group cooldown on it, the next one 25 s later meets it hurt.
 when knows(108271) and ready(108271) and (in_combat or (aura_loss_pct(0) > 0 and aura_lowest_pct <= 25)) and group_members < 10 and not has_aura(108271) and (projected_loss_pct(2500) >= 50 or projected_hp_pct <= 35 or aura_lowest_pct <= 25) and (pull_gather != 1 or self_hp_pct <= 50) and (stand_ms <= 0 or self_hp_pct <= 60) and not defensive_held -> cast 108271 self
+# Earth Elemental 198103 with Primordial Bond 1279819 (15 percent more maximum health while it stands, no taunt) in a boss's fight while Astral
+# Shift is not up. Without the talent the elemental taunts, which is the tank's part.
+when knows(198103) and knows(1279819) and ready(198103) and in_combat and encounter_in_progress and group_members < 10 and not has_aura(108271) and not has_aura(381755) and (self_deadly or self_hp_pct <= 40) and not defensive_held -> cast 198103 self
 # A healing potion in a party (under 10 members) ahead of the hit that kills: at half health or less with a projected loss
 # within 2.5 s of all the health left (`_shared/recovery.dsl` drinks one below 25 percent health). The two share the potion
 # cooldown. Astral Shift standing does not raise the loss the potion waits for: the projection already takes its 40 percent off
@@ -294,6 +297,12 @@ when knows(8004) and self_level >= 4 and ready(8004) and in_combat and group_mem
 # step 3: 8004 Healing Surge (Healing Wave 77472 for Restoration) - item 1125: the tank under a pack is healed from 80
 # percent, not 60; in a party from 70 percent (the rows above take the other members).
 when knows(8004) and self_level >= 4 and ready(8004) and target_hp_pct <= 80 and (group_members < 2 or group_members >= 10 or target_hp_pct <= 70) -> cast 8004 party_member
+# In a party's fight a ready Riptide with nobody to heal goes to a member without one, the tank first: Undercurrent, Flow of the Tides and
+# Deluge heal by the Riptides that run. Not while the tank draws a chained gather, and not on mana the heals need.
+when knows(61295) and ready(61295) and in_combat and group_members >= 2 and group_members < 10 and pull_gather != 1 and self_mana_pct >= 40 and mana_budget_pct >= 100 and not has_aura(378081) and group_tank and any(party_members, alive and role == tank and distance <= 40 and not has_my_aura(61295)) -> cast 61295 group_tank
+when knows(61295) and ready(61295) and in_combat and group_members >= 2 and group_members < 10 and pull_gather != 1 and self_mana_pct >= 40 and mana_budget_pct >= 100 and not has_aura(378081) and any(party_members, alive and distance <= 40 and not has_my_aura(61295)) -> cast 61295 lowest_hp(party_members, alive and distance <= 40 and not has_my_aura(61295))
+# Purge 370 takes a beneficial Magic effect off the enemy the party fights, on a global cooldown no heal needs.
+when knows(370) and ready(370) and in_combat and victim and target_dispellable(1) and group_members < 10 and self_mana_pct >= 30 and target_distance <= 30 and count(party_members, hp_pct <= 70) == 0 and party_hit_ms(25) < 0 -> cast 370 victim
 # No damage spell while a hit on the whole party is on its way or ticks (`party_hit_ms(25)`), in a party.
 # Item 1125: no damage spell (steps 8-11) while a party member is below 70 percent; in a party (under 10 members) Chain
 # Lightning and Lightning Bolt none while one is at 90 percent or less, Flame Shock and Lava Burst none while three are at 90

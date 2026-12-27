@@ -18,12 +18,12 @@ include _shared/leaving_druid.dsl
 # 1. Form and buff: Mark of the Wild 1126 out of combat, in any form; Bear Form 5487 in combat and in
 #    an instance (Bear Form and Mangle are learned at 8, before the spec).
 when not in_combat and knows(1126) and any(party_members, hp_pct > 0 and distance <= 40 and not has_aura(1126)) and ready(1126) -> cast 1126 self
-# Heart of the Wild 1261867 in Cat Form 768 is an empowered Feral Frenzy 1261868: one global cooldown in Cat Form, then the bear again
-# (the logged Guardians use it so on every recovery). It is off the global cooldown, so it follows Cat Form at once; Cat Form ends the
-# Ironfur stacks, so it waits for few attackers, high health, spent Rage, no large hit on the way, and Thrash and Mangle recharging. It is
-# never used while a gather is on the way (`pull_gather`) or stands (`stand_ms`).
+# Heart of the Wild 1261867 in Cat Form 768 is an empowered Feral Frenzy 1261868: one global cooldown in Cat Form, then the bear again.
+# It is off the global cooldown, so it follows Cat Form at once; Cat Form ends the Ironfur stacks, so it is for a single enemy, never for a
+# pack, and waits for high health, spent Rage, no large hit on the way, and Thrash and Mangle recharging. It is never used while a gather is
+# on the way (`pull_gather`) or stands (`stand_ms`).
 when in_combat and victim and knows(1261867) and has_aura(768) and ready(1261867) and target_distance <= 5 -> cast 1261867 victim
-when in_combat and victim and knows(1261867) and knows(5487) and has_aura(5487) and ready(1261867) and target_distance <= 5 and pull_gather == 0 and stand_ms == 0 and attackers <= 3 and enemies_within(8) <= 3 and self_hp_pct >= 85 and not self_deadly and projected_loss_pct(2500) < 25 and power(1) < 400 and not has_aura(1308176) and not ready(77758) and not ready(33917) and last_cast_spell_id != 5487 and ready(768) -> cast 768
+when in_combat and victim and knows(1261867) and knows(5487) and has_aura(5487) and ready(1261867) and target_distance <= 5 and pull_gather == 0 and stand_ms == 0 and attackers <= 1 and enemies_within(10) <= 1 and self_hp_pct >= 85 and not self_deadly and projected_loss_pct(2500) < 25 and power(1) < 400 and not has_aura(1308176) and not ready(77758) and not ready(33917) and last_cast_spell_id != 5487 and ready(768) -> cast 768
 when (in_combat or is_in_instance) and knows(5487) and not has_aura(5487) and ready(5487) -> cast 5487
 
 # 2. Taunts: own target, off target (Growl 6795 is the class taunt).
@@ -46,6 +46,9 @@ when in_combat and knows(22812) and self_deadly and (pull_gather != 1 or attacke
 #    falls to 60 percent, and retail Guardians cast it 1-14 times a Twin Fangs kill.
 when in_combat and knows(61336) and self_hp_pct <= 35 and not has_aura(22812) and not has_aura(61336) and ready(61336) -> cast 61336
 when in_combat and knows(22812) and ((attackers >= 2 and pull_gather != 1) or attackers >= 12 or self_hp_pct <= 60 or (pull_gather != 1 and self_hp_pct <= 70)) and ready(22812) -> cast 22812 self
+# Survival Instincts between two Barkskins on a pack: its second charge covers the stretch in which Barkskin is spent and recharges, while the
+# pack's combined damage still shows on the bear's health or its projection. The last charge is the answer of the rows above.
+when in_combat and knows(61336) and pull_gather != 1 and attackers >= 5 and charges(61336) >= 2 and not has_aura(22812) and not has_aura(61336) and not ready(22812) and (self_hp_pct <= 65 or projected_loss_pct(4000) >= 40) and ready(61336) -> cast 61336
 # Inside Berserk 50334 or Incarnation 102558 it has no recharge time, and each cast takes a global cooldown from Thrash and Mangle, which
 # recharge twice as fast there: above 65 percent it only fills a free global cooldown (section 11).
 when in_combat and knows(22842) and (self_hp_pct <= 65 or (self_hp_pct <= 75 and not has_aura(102558) and not has_aura(50334))) and affordable(22842) and not has_aura(22842) and ready(22842) -> cast 22842
@@ -96,10 +99,10 @@ when victim and knows(8921) and not target_aura(164812) and ready(8921) -> cast 
 # 10. Procs: Gore 93622 resets Mangle.
 when victim and knows(33917) and has_aura(93622) and ready(33917) -> cast 33917 victim
 
-# 11. Core builders: Thrash and Mangle 33917 on cooldown, before a Moonfire of Galactic Guardian 213708: the logged Guardians alternate the
-#     two through Incarnation and cast Moonfire only between them. Then Frenzied Regeneration in Berserk or Incarnation, then that Moonfire.
-include _kits/aoe_combat.dsl 77758 8 1
+# 11. Core builders: Mangle 33917 and Thrash on cooldown, before a Moonfire of Galactic Guardian 213708. On three enemies or more Thrash leads
+#     (section 8), below that Mangle once the bleed is up (section 9). Then Frenzied Regeneration in Berserk or Incarnation, then that Moonfire.
 when victim and knows(33917) and ready(33917) -> cast 33917 victim
+include _kits/aoe_combat.dsl 77758 8 1
 when in_combat and knows(22842) and knows(1278789) and attackers >= 1 and (has_aura(102558) or has_aura(50334)) and affordable(22842) and not has_aura(22842) and ready(22842) -> cast 22842
 when victim and knows(8921) and has_aura(213708) and ready(8921) -> cast 8921 victim
 
