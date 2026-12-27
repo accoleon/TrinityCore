@@ -79,7 +79,7 @@ namespace
     constexpr float HEALER_SPARE_PCT = 20.0f;
     // A member at this much of its health takes little of a heal in before the next hit on it.
     constexpr float HEALED_PCT = 90.0f;
-    // A health potion or healthstone of the plan is for a member at this health or less: logged tanks drink theirs from here down.
+    // A health potion or healthstone of the plan is for a member at this health or less: above it one goes only before a death that is near.
     constexpr float ITEM_HEAL_PCT = 65.0f;
     // The healer stands for a death this near.
     constexpr uint32 STAND_FOR_MS = 5000;
@@ -821,6 +821,23 @@ void BotRotationMgr::RunLastAnswer(Player* bot)
         }
         worths[*best] = 0.0f;
     }
+    // No defensive is left: a health item gives back what a heal under way does not.
+    for (BotConsumables::Category const category : { BotConsumables::Category::Healthstone, BotConsumables::Category::HealPotion })
+    {
+        float const healthPct = bot->GetHealthPct();
+        if (healthPct >= HEALED_PCT || !BotConsumables::Count(bot, category, true))
+            continue;
+        if (CastLeftMs(bot))
+            bot->InterruptNonMeleeSpells(false);
+        uint32 item = 0, spell = 0;
+        if (BotConsumables::Use(bot, category, bot->IsInCombat(), item, spell) != BotConsumables::UseResult::Used)
+            continue;
+        sBotQuestMgr->NoteConsumable(bot, category, spell);
+        BotBurstOrders::NotePress(bot, category == BotConsumables::Category::Healthstone ? Action::Healthstone : Action::HealthPotion, spell, false);
+        BotEvent("Combat", "rotation", "last_answer").Bot(bot).Str("what", BotConsumables::Name(category)).UInt("spell", spell).UInt("item", item)
+            .Real("hp_pct", healthPct).Real("lost_pct", BotDefensiveOrders::LostPctOf(bot)).Emit();
+        return;
+    }
 }
 
 void BotRotationMgr::RunGuardOrders(Player* bot)
@@ -857,7 +874,7 @@ void BotRotationMgr::RunGuardOrders(Player* bot)
             SpellInfo const* const button = item ? nullptr : sSpellMgr->GetSpellInfo(press.Spell, DIFFICULTY_NONE);
             danger.Stands = !item && (covered->HasAura(BotDefensiveAura::Of(press.Spell))
                 || (button && covered->HasAura(BotDefensiveAura::Of(CastOf(bot, button)->Id))));
-            danger.Endangered = danger.Saving && !danger.BossMoment && (!item || covered->GetHealthPct() <= ITEM_HEAL_PCT) && Endangered(covered, recoveryMs);
+            danger.Endangered = danger.Saving && !danger.BossMoment && (!item || covered->GetHealthPct() <= ITEM_HEAL_PCT || Dies(covered)) && Endangered(covered, recoveryMs);
             if (!item && covered == bot && BotDefensiveOrders::Decides(bot, press.Spell))
             {
                 danger.Saving = true;

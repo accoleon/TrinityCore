@@ -82,7 +82,8 @@ namespace BotConsumables
 
     /// How many usable items of \a category \a bot carries (stack counts summed), walking the
     /// bags as `Use` does but without its cooldown/aura checks. The rotation DSL's `carries(<category>)`.
-    uint32 Count(Player const* bot, Category category);
+    /// With \a ready only those without a cooldown running.
+    uint32 Count(Player const* bot, Category category, bool ready = false);
 
     /// Before a pull, out of combat inside an instance: use a carried flask whose aura the bot lacks (one flask
     /// aura at a time, as the game keeps it). Returns true when one was used.

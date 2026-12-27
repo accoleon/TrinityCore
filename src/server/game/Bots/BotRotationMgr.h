@@ -1176,7 +1176,7 @@ public:
     /// blocked too (`RedirectFells`).
     std::optional<bool> ExternalOrderGate(Player* bot, Unit* target, uint32 spell);
     /// Whether \a info, a redirect that saves \a member \a savedPct of its health, hands \a caster more than it outlives (`BotExternalPlan::CasterFalls`).
-    bool RedirectFells(Player* caster, Player const* member, SpellInfo const* info, float savedPct) const;
+    bool RedirectFells(Player* caster, Player const* member, SpellInfo const* info, float savedPct, std::optional<float> floorPct = {}) const;
     /// Whether \a caster falls when it presses the redirect \a info at \a member now (`BotExternalPlan::PressFells`): asked at the cast, whoever
     /// ordered it.
     bool RedirectPressFells(Player* caster, Player* member, SpellInfo const* info) const;
@@ -1193,6 +1193,8 @@ public:
     bool ExternalAfterOwn(Player* bot) const;
     /// Fills \a member's answers to the hit of \a view (\a player's projection): its own defensives, a heal, and what each external of \a agents does.
     void WeighAnswers(Player* player, BotTimeline::View const& view, uint32 nowMs, std::vector<BotExternalPlan::Agent>& agents, BotExternalPlan::Member& member) const;
+    /// Whether a defensive of \a player's own is ready that keeps it above the floor.
+    bool OwnAnswerReady(Player* player, BotRotationDsl::Program const& program, uint32 nowMs) const;
 
     // ---- Dispel orders (an instance with a controller; the orders are the dispel records of `BotInstanceController::OrderBoard()`) ---------------------------
 

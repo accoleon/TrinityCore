@@ -62,6 +62,7 @@ namespace BotExternalPlan
         float AfterPct = 0.0f;
         bool Answers = false;           // it keeps the member above the floor
         bool CasterFalls = false;       // the damage it hands its caster takes the caster below the floor
+        bool CasterDies = false;        // ... and takes all of the caster's health
     };
 
     /// Why a need has no order yet: something cheaper answers the hit in time, its caster would die of it, the party meets the hit at full
@@ -98,7 +99,8 @@ namespace BotExternalPlan
         ObjectGuid Party;
         bool Alive = true;
         bool CanAct = true;             // not stunned, feared, confused or silenced
-        bool Falls = false;             // its own hits take it below the floor: it takes over no other member's damage
+        bool Falls = false;             // its own hits take it below the floor and none of its own answers is ready: it takes over no other member's damage
+        bool Dies = false;              // ... and take all of its health
         std::vector<External> Externals;
         std::vector<ObjectGuid> InReach;    // the party members its externals reach now (range, line of sight and nothing that bars targeting)
         std::vector<ObjectGuid> Across;     // those it does not reach only because an aura bars targeting between them
@@ -117,6 +119,7 @@ namespace BotExternalPlan
         bool DeadlyAny = false;         // deadly from any source (the tank's `self_deadly`)
         bool Relief = false;            // a tank in need because its own answers lift nothing off it: `CrossMs` names no fall
         bool OwnAnswers = false;        // one of its own defensives, ready now, keeps it above the floor
+        bool Drained = false;           // the auras that stand on it take all of its health before they end: its death is known, each tick brings it nearer
         bool HealAnswers = false;       // it outlives the hit from full health, and is not far from it
         bool ThroughCover = false;      // the hit kills through the protection that stands on it
         uint32 CrossMs = 0;             // when it falls below the floor (0: not known)
@@ -163,6 +166,7 @@ namespace BotExternalPlan
         float AskedOwnPct = 35.0f;      // above it a tank an external row asked for spends its own ready wall first
         uint32 RedirectFallMs = 1500;   // one that hands its caster the damage goes to a member that falls below the floor within this ...
         float RedirectHealthPct = 70.0f;    // ... and to one whose fall has no known time at this health or less
+        uint32 RetryMs = 1000;          // a healer whose order for a need failed is asked for it again after this long
         uint32 KeepMs = 60000;          // a closed record stays this long
     };
 
@@ -305,7 +309,8 @@ namespace BotExternalPlan
     uint32 KeptForTurn(std::vector<RaidUse> const& uses, ObjectGuid bot, uint32 spell, uint32 nowMs);
 
     /// What \a need of \a member is left to: its own defensive, a heal or the group cooldown ordered for its party, each only while it may still
-    /// answer the hit with time left for the external after it.
+    /// answer the hit with time left for the external after it. A `Member::Drained` member waits for its own defensive or the group cooldown
+    /// `WallGraceMs` from the need's start, and for a heal only while that alone keeps it alive.
     Wait WaitsFor(Snapshot const& snapshot, Member const& member, Need const& need, Config const& config);
 
     /// The open needs of the snapshot: each living, uncovered member that is deadly by ability or that an external row
@@ -314,13 +319,14 @@ namespace BotExternalPlan
     std::vector<Need> FindNeeds(Snapshot const& snapshot, Lane const& lane, Config const& config);
 
     /// The new orders: for each need that no open or fired order serves, one order to the best candidate - a healer of
-    /// the member's party, alive and able to act, holding no other open order, not failed on this need before, with an
+    /// the member's party, alive and able to act, holding no other open order, not failed on this need within `RetryMs`, with an
     /// external ready that reaches the member (and may target it). One that keeps the member alive comes first, then the
     /// one that comes back soonest, so the longer ones are kept for the next need; then the healer ordered least recently. Of several needs one
     /// an external answers goes first. A need is left to what `WaitsFor` names, and to nobody while the only external would kill its caster (`Need::Why`). A deadly tank with its own wall
     /// ready waits `WallGraceMs` from the need's start. A healer holding an unfired tactic or group cooldown order is busy
     /// (`BotOrder::BusyForOtherKind`) for a member with time left. An external kept for a raid damage window (`External::KeptForMs`) goes only to a member that falls within
-    /// `KeptLateMs`, or to a tank asked for at `AskedOwnPct` or less. The healer the pull plan assigned (`Need::Planned`) ranks before every other candidate.
+    /// `KeptLateMs`, to one that is `Member::Drained`, or to a tank asked for at `AskedOwnPct` or less. A redirect goes to a drained member at once, and its
+    /// caster may fall below the floor for it, but not die. The healer the pull plan assigned (`Need::Planned`) ranks before every other candidate.
     /// \a needs receives the needs with their no-candidate mark.
     std::vector<Order> PlanExternals(Snapshot const& snapshot, Lane const& lane, Config const& config, std::vector<Need>& needs);
 }

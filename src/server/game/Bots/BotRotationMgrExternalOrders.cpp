@@ -411,7 +411,7 @@ namespace
     }
 }
 
-bool BotRotationMgr::RedirectFells(Player* caster, Player const* member, SpellInfo const* info, float savedPct) const
+bool BotRotationMgr::RedirectFells(Player* caster, Player const* member, SpellInfo const* info, float savedPct, std::optional<float> floorPct /*= {}*/) const
 {
     // What a redirect takes off the member goes to its caster, unless that is immune.
     if (caster == member || !info->HasAura(SPELL_AURA_SPLIT_DAMAGE_PCT) || caster->IsImmunedToDamage(SPELL_SCHOOL_MASK_ALL))
@@ -420,7 +420,7 @@ bool BotRotationMgr::RedirectFells(Player* caster, Player const* member, SpellIn
     BotTimeline::View const own = TimelineViewOf(caster);
     float const ownPct = LeftAheadPct(caster, own.Present ? own.StayingLowestPct : caster->GetHealthPct());
     float const handedPct = std::max(HandedAheadPct(caster, member, info), std::max(0.0f, savedPct) * float(member->GetMaxHealth()) / float(std::max<uint64>(1, caster->GetMaxHealth())));
-    return BotExternalPlan::CasterFalls(caster->GetHealthPct(), ownPct, handedPct, endPct, float(sBotTimeline->DeadlyFloorPct()));
+    return BotExternalPlan::CasterFalls(caster->GetHealthPct(), ownPct, handedPct, endPct, floorPct.value_or(float(sBotTimeline->DeadlyFloorPct())));
 }
 
 bool BotRotationMgr::RedirectPressFells(Player* caster, Player* member, SpellInfo const* info) const
@@ -438,6 +438,20 @@ bool BotRotationMgr::RedirectPressFells(Player* caster, Player* member, SpellInf
         float(sBotTimeline->DeadlyFloorPct()));
 }
 
+bool BotRotationMgr::OwnAnswerReady(Player* player, BotRotationDsl::Program const& program, uint32 nowMs) const
+{
+    if (!sBotTimeline->PredictedDefensive())
+        return false;
+    for (BotDefensivePlan::Defensive const& defensive : OwnDefensivesOf(player, WallSpellsOf(program), nowMs))
+    {
+        BotTimeline::View after;
+        if (!defensive.ReadyInMs && !defensive.StandsUntilMs
+            && ProtectionEffect(player, player, sSpellMgr->GetSpellInfo(defensive.Spell, DIFFICULTY_NONE), 0, after) && !after.DeadlyStaying)
+            return true;
+    }
+    return false;
+}
+
 void BotRotationMgr::WeighAnswers(Player* player, BotTimeline::View const& view, uint32 nowMs, std::vector<BotExternalPlan::Agent>& agents,
     BotExternalPlan::Member& member) const
 {
@@ -446,17 +460,8 @@ void BotRotationMgr::WeighAnswers(Player* player, BotTimeline::View const& view,
     member.HealAnswers = view.StayingByAbility && missingPct <= BOT_EXTERNAL_HEAL_MISSING_PCT
         && view.StayingLowestPct + missingPct >= floorPct + BOT_EXTERNAL_HEAL_MARGIN_PCT;
 
-    if (BotRotationDsl::Program const* const program = ProgramOf(player); program && sBotTimeline->PredictedDefensive())
-        for (BotDefensivePlan::Defensive const& defensive : OwnDefensivesOf(player, WallSpellsOf(*program), nowMs))
-        {
-            BotTimeline::View after;
-            if (!defensive.ReadyInMs && !defensive.StandsUntilMs
-                && ProtectionEffect(player, player, sSpellMgr->GetSpellInfo(defensive.Spell, DIFFICULTY_NONE), 0, after) && !after.DeadlyStaying)
-            {
-                member.OwnAnswers = true;
-                break;
-            }
-        }
+    if (BotRotationDsl::Program const* const program = ProgramOf(player))
+        member.OwnAnswers = OwnAnswerReady(player, *program, nowMs);
 
     for (BotExternalPlan::Agent& agent : agents)
     {
@@ -475,6 +480,7 @@ void BotRotationMgr::WeighAnswers(Player* player, BotTimeline::View const& view,
             effect.AfterPct = after.StayingLowestPct;
             effect.Answers = !after.DeadlyStaying;
             effect.CasterFalls = RedirectFells(caster, player, info, after.StayingLowestPct - view.StayingLowestPct);
+            effect.CasterDies = effect.CasterFalls && RedirectFells(caster, player, info, after.StayingLowestPct - view.StayingLowestPct, 0.0f);
             external.Effects.push_back(effect);
         }
     }
@@ -530,7 +536,9 @@ void BotRotationMgr::PlanExternalOrders(BotInstanceController& controller, Map* 
                 if (agent.Alive && !member->IsImmunedToDamage(SPELL_SCHOOL_MASK_ALL))
                 {
                     BotTimeline::View const own = TimelineViewOf(member);
-                    agent.Falls = own.Present && own.DeadlyStaying && (own.StayingByAbility || !sBotLfgMgr->IsPartyTank(member));
+                    // One with an answer of its own ready meets its own hits with that.
+                    agent.Falls = own.Present && own.DeadlyStaying && (own.StayingByAbility || !sBotLfgMgr->IsPartyTank(member)) && !OwnAnswerReady(member, *program, now);
+                    agent.Dies = agent.Falls && own.StayingLowestPct <= 0.0f;
                 }
                 float reach = 0.0f;
                 for (ExternalRow const& row : rows)
@@ -645,6 +653,7 @@ void BotRotationMgr::PlanExternalOrders(BotInstanceController& controller, Map* 
                             BotTimeline::View const under = ViewUnderCover(player, cover.Spell, cover.EndMs);
                             member.ThroughCover = under.DeadlyStaying && (under.StayingByAbility || !member.Tank);
                         }
+                        member.Drained = AuraLossOf(player).LowestPct <= 0.0f;
                         WeighAnswers(player, view, now, snapshot.Agents, member);
                     }
                     if (member.Tank)

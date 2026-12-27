@@ -221,3 +221,28 @@ TEST_CASE("External orders: replay of stored projections", "[.][externalreplay]"
             << '\t' << (orders.empty() ? 0 : endMs - (at - 200)) << '\t' << (orders.empty() ? 0 : int(orders[0].External.Answers)) << '\n';
     }
 }
+
+TEST_CASE("External orders: recorded deaths by the ticks of Razor Dive get Blessing of Sacrifice at the first forecast", "[botexternal]")
+{
+    // An Elemental Shaman at 86 percent, below zero in 3375 ms, while Blessing of Sacrifice is kept for a raid damage window.
+    External sacrifice = ReadyExternal(Sacrifice, 120000, { { Hurt, 24.0f, true, false } });
+    sacrifice.Redirects = true;
+    sacrifice.KeptForMs = Now + 20000;
+    Member bleeding = Falling(Hurt, 3375, -0.7f);
+    bleeding.HealthPct = 86.0f;
+    bleeding.Drained = true;
+    CHECK(Fight().Tick(With({ bleeding }, { sacrifice })).size() == 1);
+
+    // An Arms Warrior at 52 percent, 5961 ms from its fall, beside a paladin the redirect takes below the floor and leaves alive.
+    bleeding = Falling(Hurt, 5961, -36.9f);
+    bleeding.HealthPct = 52.0f;
+    bleeding.Drained = true;
+    sacrifice.KeptForMs = 0;
+    sacrifice.Effects = { { Hurt, 24.0f, true, true, false } };
+    Snapshot low = With({ bleeding }, { sacrifice });
+    low.Agents[0].Falls = true;
+    CHECK(Fight().Tick(low).size() == 1);
+    // One that dies of its own hits keeps it.
+    low.Agents[0].Dies = true;
+    CHECK(Fight().Tick(low).empty());
+}

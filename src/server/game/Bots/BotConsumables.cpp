@@ -240,7 +240,7 @@ uint64 Strength(ItemTemplate const* proto)
     return (uint64(proto->GetBaseRequiredLevel()) << 48) | (uint64(proto->GetBaseItemLevel()) << 32) | uint64(proto->GetId());
 }
 
-uint32 Count(Player const* bot, Category category)
+uint32 Count(Player const* bot, Category category, bool ready /*= false*/)
 {
     if (!bot)
         return 0;
@@ -252,6 +252,9 @@ uint32 Count(Player const* bot, Category category)
             return ItemSearchCallbackResult::Continue;
         if (bot->CanUseItem(proto) != EQUIP_ERR_OK)
             return ItemSearchCallbackResult::Continue;
+        if (ready)
+            if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(UseSpell(proto), DIFFICULTY_NONE); !info || !bot->GetSpellHistory()->IsReady(info, proto->GetId()))
+                return ItemSearchCallbackResult::Continue;
         count += item->GetCount();
         return ItemSearchCallbackResult::Continue;
     });

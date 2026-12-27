@@ -398,6 +398,9 @@ namespace BotExternalPlan
 
     bool RedirectWaits(Member const& member, uint32 nowMs, Config const& config)
     {
+        // Every tick on a drained member that comes before the redirect is lost to it.
+        if (member.Drained)
+            return false;
         // A fall that is still some way off is the heals' to answer: they land before it, and the caster keeps its health.
         if (member.Deadly && member.CrossMs && !member.Relief)
             return Diff(member.CrossMs, nowMs) > int64(config.RedirectFallMs);
@@ -414,6 +417,14 @@ namespace BotExternalPlan
         uint32 const now = snapshot.NowMs;
         if (member.PlannedSpell)
             return Wait::None;
+        if (member.Drained && need.Kind == NeedKind::Deadly)
+        {
+            bool const group = std::find(snapshot.GroupOrdered.begin(), snapshot.GroupOrdered.end(), need.Party) != snapshot.GroupOrdered.end();
+            bool const falls = member.CrossMs && Diff(member.CrossMs, now) <= int64(config.LateMs);
+            if (!falls && Diff(now, need.SinceMs) < int64(config.WallGraceMs) && (member.OwnAnswers || group))
+                return member.OwnAnswers ? Wait::Own : Wait::Group;
+            return member.HealAnswers && member.CrossMs && Diff(member.CrossMs, now) > int64(config.HealLeadMs) ? Wait::Heal : Wait::None;
+        }
         if (member.FirstHit && member.HealthPct >= config.FirstHitPct)
             return Wait::First;
         // The tank's wall row fires on the same projection.
@@ -481,7 +492,7 @@ namespace BotExternalPlan
             if (need->Why != Wait::None)
                 continue;
 
-            // Who failed this need before (refused, expired, cancelled, missed) is not asked again; the last failed order
+            // Who failed this need (refused, expired, cancelled, missed) is asked again after `RetryMs`; the last failed order
             // is the one a new order replaces.
             std::vector<ObjectGuid> failed;
             uint64 replaces = 0;
@@ -489,7 +500,8 @@ namespace BotExternalPlan
             for (Order const& order : lane.Orders())
                 if (order.Target == need->Target && order.External.NeedSinceMs == need->SinceMs && order.Why != Reason::Own)
                 {
-                    failed.push_back(order.Bot);
+                    if (Diff(now, order.StateMs) < int64(config.RetryMs))
+                        failed.push_back(order.Bot);
                     if (order.Id > replaces)
                         replaces = order.Id;
                     ++attempt;
@@ -497,9 +509,10 @@ namespace BotExternalPlan
 
             auto const fallsWithin = [&](uint32 ms) { return need->Kind == NeedKind::Asked ? member->HealthPct <= config.AskedOwnPct
                 : member->CrossMs && Diff(member->CrossMs, now) <= int64(ms); };
-            bool const falls = fallsWithin(config.LateMs);
+            bool const drained = member->Drained && need->Kind == NeedKind::Deadly;
+            bool const falls = drained || fallsWithin(config.LateMs);
             // A member that falls soon takes an external kept for a raid damage window too.
-            bool const takesKept = fallsWithin(config.KeptLateMs);
+            bool const takesKept = drained || fallsWithin(config.KeptLateMs);
             bool kept = false;
             struct Pick { Agent const* Agent; External const* External; uint32 LastOrderedMs; bool Answers; };
             std::vector<Pick> picks;
@@ -545,7 +558,7 @@ namespace BotExternalPlan
                     if (effect && !answers && effect->AfterPct <= member->ProjectedPct + 1.0f)
                         continue;
                     // The caster meets its own hit first, whatever its external was planned or asked for.
-                    if ((external.Redirects && agent.Falls) || (effect && effect->CasterFalls))
+                    if ((external.Redirects && (drained ? agent.Dies : agent.Falls)) || (effect && (drained ? effect->CasterDies : effect->CasterFalls)))
                     {
                         casterFalls = true;
                         continue;
