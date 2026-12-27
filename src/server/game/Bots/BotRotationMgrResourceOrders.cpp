@@ -585,9 +585,7 @@ std::vector<BotDefensivePlan::Defensive> BotRotationDetail::OwnDefensivesOf(Play
         defensive.Spell = spell;
         defensive.ReadyInMs = RemainingMs(member, info);
         // An aura that forbids it (Forbearance) keeps it from the member as its cooldown does.
-        for (uint32 const forbids : { info->ExcludeCasterAuraSpell, info->ExcludeTargetAuraSpell })
-            if (Aura const* const aura = forbids ? member->GetAura(forbids) : nullptr; aura && aura->GetDuration() > 0)
-                defensive.ReadyInMs = std::max(defensive.ReadyInMs, uint32(aura->GetDuration()));
+        defensive.ReadyInMs = std::max(defensive.ReadyInMs, BarredMs(member, info));
         // The spell a talent put in its place protects with its own aura.
         uint32 const castSpell = CastOf(member, info)->Id;
         SpellInfo const* const auraInfo = sSpellMgr->GetSpellInfo(BotDefensiveAura::Of(castSpell), DIFFICULTY_NONE);

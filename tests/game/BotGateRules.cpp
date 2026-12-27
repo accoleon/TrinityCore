@@ -736,6 +736,10 @@ TEST_CASE("Gate rules: the carried pack is drawn so that its first blow comes af
     REQUIRE(PeaceLeftMs(0.0f, 7.0f, 22000, 20000) == 0);
     REQUIRE(PeaceLeftMs(0.0f, 7.0f, 3000, 1000) == 2000);
 
+    REQUIRE(PeaceWalkYd({ { 0.0f, 0.0f } }, 30.0f, 40.0f) == 50.0f);                    // it stands: the straight way
+    REQUIRE(PeaceWalkYd({ { 0.0f, 0.0f }, { 30.0f, 40.0f } }, 30.0f, 50.0f) == 60.0f);
+    REQUIRE(PeaceWalkYd({ { 0.0f, 0.0f }, { -90.0f, 0.0f } }, 10.0f, 0.0f) == 190.0f);  // led back from a patrol
+
     REQUIRE_FALSE(HoldsForPeace(0, 0, false, 0));               // no such use
     REQUIRE(HoldsForPeace(15000, 4000, false, 0));
     REQUIRE_FALSE(HoldsForPeace(10000, 4000, false, 0));        // the first blow comes as it ends

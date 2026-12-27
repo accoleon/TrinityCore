@@ -1206,6 +1206,15 @@ bool BotAI::UpdateCombatHazardAvoidance()
                 keptQuery.Clearance = std::min(query.Clearance, _hazardSpotClearance - 0.1f);
             keepSpot = BotHazard::IsEscapeSpotSafe(keptQuery, _hazardMoveX, _hazardMoveY) && !blockedSpot(_hazardMoveX, _hazardMoveY)
                 && !BotHazard::StepMeetsStrike(me, _hazardMoveX, _hazardMoveY);
+            // A charge under way as the spot was chosen ends elsewhere: out of a strike that lands at its moment the way leads from there.
+            if (keepSpot && (candidate->Frontal || BotHazard::IsCastArea(*candidate)) && !me->HasUnitState(UNIT_STATE_CHARGING | UNIT_STATE_JUMPING)
+                && BotPlacePlan::Strayed(_hazardMoveYd, me->GetExactDist2d(_hazardMoveX, _hazardMoveY)))
+            {
+                keepSpot = false;
+                BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "spot_strayed").Str("source", BotHazard::GetSourceName(*candidate))
+                    .UInt("spell_id", candidate->SpellId).Real("spot_x", _hazardMoveX).Real("spot_y", _hazardMoveY).Real("planned_yd", _hazardMoveYd)
+                    .Real("now_yd", me->GetExactDist2d(_hazardMoveX, _hazardMoveY)).Emit();
+            }
         }
         keptSpot = keepSpot;
         if (keepSpot)
@@ -2066,6 +2075,8 @@ bool BotAI::UpdateCombatHazardAvoidance()
     }
 
     _hazardArrived = arrivedAtSpot;
+    if (!sameSpot || !keptSpot)
+        _hazardMoveYd = std::max(chosenPathYd, spotYd);
     if (!inFlight && !arrivedAtSpot)
     {
         _hazardHasMove = true;

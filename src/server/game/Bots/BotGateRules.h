@@ -254,6 +254,18 @@ namespace BotGateRules
     /// A pack the puller goes for already is left again only for a use that lasts longer by this.
     inline constexpr uint32 PEACE_LEAVE_MS = 3000;
 
+    /// The yards a member still walks to (\a x, \a y): what is left of the \a walk under way (its own place first), then the straight way from its end.
+    inline float PeaceWalkYd(std::vector<BotPatrolRules::TrackPoint> const& walk, float x, float y)
+    {
+        float yd = 0.0f;
+        for (std::size_t i = 0; i < walk.size(); ++i)
+        {
+            bool const last = i + 1 == walk.size();
+            yd += std::hypot((last ? x : walk[i + 1].X) - walk[i].X, (last ? y : walk[i + 1].Y) - walk[i].Y);
+        }
+        return yd;
+    }
+
     /// How long a use that needs peace can still last: the member's walk to it (\a walkYd at \a yps), then the channel (\a channelMs), of
     /// which \a usedMs are over.
     constexpr uint32 PeaceLeftMs(float walkYd, float yps, uint32 channelMs, uint32 usedMs)

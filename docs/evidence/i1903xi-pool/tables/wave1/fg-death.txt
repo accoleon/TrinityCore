@@ -1,0 +1,31 @@
+333.56 at 4252 -5209 108  hp 63% flags 7 spell None
+333.89   controller.order order_id=567 kind=place bot=Menvarfg party=6 state=cancelled reason=other_order role=melee need=near spot_x=4248.2021484375 spot_y=-5215.6328125 deadline_in_ms=637 travel=15.000434875488281 nearest_member_yd=8.
+333.89   controller.order order_id=600 kind=place bot=Menvarfg party=6 state=issued role=melee need=near spot_x=4248.0703125 spot_y=-5217.38427734375 deadline_in_ms=632 travel=12.124700546264648 nearest_member_yd=6.6833720207214355
+333.90   controller.order order_id=600 kind=place bot=Menvarfg party=6 state=accepted role=melee need=near spot_x=4248.0703125 spot_y=-5217.38427734375 deadline_in_ms=624 travel=12.124700546264648 nearest_member_yd=6.6833720207214355 ag
+333.90   avoid.hazard what=place need=near chosen=ordered order_id=600 spot_x=4248.0703125 spot_y=-5217.38427734375 path_yd=12.124700546264648
+333.90   steer.leg caller=place surface_leg=surface surface_added=2 dst_x=4248.0703125 dst_y=-5217.38427734375 dst_z=108.95680236816406 leg_x=4248.0703125 leg_y=-5217.38427734375 leg_z=108.95680236816406 leg=1 d2=12.0713758468627
+334.06 at 4254 -5208 108 3.0 yd/s hp 53% flags 7 spell None
+334.15   controller.order order_id=600 kind=place bot=Menvarfg party=6 state=cancelled reason=other_order role=melee need=near spot_x=4248.0703125 spot_y=-5217.38427734375 deadline_in_ms=372 travel=12.124700546264648 nearest_member_yd=6
+334.15   controller.order order_id=602 kind=place bot=Menvarfg party=6 state=issued role=melee need=near spot_x=4254.73876953125 spot_y=-5224.54541015625 deadline_in_ms=370 travel=16.31675148010254 nearest_member_yd=4.385182857513428
+334.16   controller.order order_id=602 kind=place bot=Menvarfg party=6 state=accepted role=melee need=near spot_x=4254.73876953125 spot_y=-5224.54541015625 deadline_in_ms=361 travel=16.31675148010254 nearest_member_yd=4.385182857513428 
+334.16   avoid.hazard what=place need=near chosen=ordered order_id=602 spot_x=4254.73876953125 spot_y=-5224.54541015625 path_yd=16.31675148010254
+334.16   steer.leg caller=place surface_leg=surface surface_added=5 dst_x=4254.73876953125 dst_y=-5224.54541015625 dst_z=108.13105773925781 leg_x=4254.73876953125 leg_y=-5224.54541015625 leg_z=108.13105773925781 leg=1 d2=16.09345
+334.55   encounter.move_ability spell=100 name=Charge kind=target_charge why=chase walk_yd=24.101337432861328 victim_out_of_reach=True result=ok
+334.56   controller.order order_id=602 kind=place bot=Menvarfg party=6 state=cancelled reason=other_order role=melee need=near spot_x=4254.73876953125 spot_y=-5224.54541015625 deadline_in_ms=-31 travel=16.31675148010254 nearest_member_y
+334.56   controller.order order_id=608 kind=place bot=Menvarfg party=6 state=issued role=melee need=hazard spot_x=4253.45654296875 spot_y=-5187.30517578125 deadline_in_ms=4000 travel=25.592357635498047 nearest_member_yd=17.4064807891845
+334.56   controller.order order_id=608 kind=place bot=Menvarfg party=6 state=accepted role=melee need=hazard spot_x=4253.45654296875 spot_y=-5187.30517578125 deadline_in_ms=3998 travel=25.592357635498047 nearest_member_yd=17.40648078918
+334.56   avoid.hazard what=front_arc source=The Hoardmonger spell=Bonespike Slam arc_deg=120 radius=50 chosen=ordered spot_x=4253.45654296875 spot_y=-5187.30517578125 victim_yd=54.044315338134766 limit_yd=30.12348175048828 hold_rela
+334.56   avoid.hazard what=escape_again source=The Hoardmonger spell_id=1235129 spot_x=4253.45654296875 spot_y=-5187.30517578125 move_x=4247.59814453125 move_y=-5236.22705078125
+334.57 at 4253 -5212 109 7.9 yd/s hp 54% flags 7 spell None
+335.06 at 4250 -5225 109 28.0 yd/s hp 29% flags 7 spell None
+335.06   avoid.hazard what=escape_again source=The Hoardmonger spell_id=1235129 spot_x=4253.45654296875 spot_y=-5187.30517578125 move_x=4247.59814453125 move_y=-5236.22705078125
+335.56 at 4248 -5235 109 20.3 yd/s hp 61% flags 7 spell None
+336.06 at 4249 -5229 109 12.4 yd/s hp 52% flags 7 spell None
+336.56 at 4250 -5223 109 12.4 yd/s hp 53% flags 7 spell None
+337.06 at 4251 -5217 109 12.4 yd/s hp 100% flags 7 spell None
+337.56 at 4251 -5211 109 12.5 yd/s hp 100% flags 7 spell None
+338.06 at 4252 -5205 107 11.9 yd/s hp 100% flags 7 spell None
+338.56   rotation.fight_end ms=129015 kills=3 result=died hp_from=78.83545684814453 entry=241812
+338.56   death.died cause=creature killer_entry=241812 killer_guid=Creature-0-1-2825-0-241812-00000000F3 killer_name=The Hoardmonger killer_level=92 killer_raw_level=92 killer_max_hp=148930432 bot_max_hp=1167651 map=2825 x=4252.42
+338.57 at 4252 -5199 105 11.0 yd/s hp 0% flags 0 spell None
+338.73   controller.order order_id=608 kind=place bot=Menvarfg party=6 state=cancelled reason=dead role=melee need=hazard spot_x=4253.45654296875 spot_y=-5187.30517578125 deadline_in_ms=-175 travel=25.592357635498047 nearest_member_yd=1

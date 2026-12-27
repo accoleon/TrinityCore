@@ -458,7 +458,8 @@ namespace
         for (uint32 const spell : SelfDeadlySpellsOf(program))
         {
             SpellInfo const* const info = bot->HasSpell(spell) ? sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE) : nullptr;
-            if (!info || (info->ExcludeCasterAuraSpell != bar && info->ExcludeTargetAuraSpell != bar) || !bot->GetSpellHistory()->IsReady(info))
+            if (!info || (info->ExcludeCasterAuraSpell != bar && info->ExcludeTargetAuraSpell != bar) || !bot->GetSpellHistory()->IsReady(info)
+                || IgnoresBar(bot, info))
                 continue;
             if (StopsAll(info))
                 return spell;
@@ -663,6 +664,22 @@ void BotRotationMgr::RunFullHeal(Player* bot)
             BotEvent("Combat", "rotation", "immunity_first").Bot(bot).Str("what", shut == SPELL_CAST_OK ? "cast" : "refused").UInt("spell", immunity)
                 .UInt("result", uint32(shut)).UInt("before", button->Id).Real("hp_pct", healthPct).Emit();
             if (shut == SPELL_CAST_OK)
+                return;
+        }
+        // One that waits for the end of the global cooldown alone goes out before the blow that kills: the heal would bar it for its whole aura.
+        uint32 const globalMs = shell ? uint32(std::max<int64>(0, bot->GetSpellHistory()->GetRemainingGlobalCooldown(CastOf(bot, shell)).count())) : 0;
+        if (globalMs)
+        {
+            uint32 const now = GameTime::GetGameTimeMS();
+            BotTimeline::ListPtr list;
+            BotTimeline::View const view = TimelineViewOf(bot, nullptr, &list);
+            uint32 const deadInMs = !FallsNow(bot) && list && view.Present && view.DeadlyStaying
+                ? uint32(std::max<int64>(0, BotOrder::Diff(list->BuiltMs + view.StayingCrossMs, now))) : 0;
+            bool const waits = BotBlowHeal::WaitsForImmunity(target == bot, falling[*pick].Tank, globalMs, immunity != 0, deadInMs);
+            if (sBotTimeline->Throttle(Trinity::StringFormat("immunity_waits:{}", bot->GetGUID().GetCounter()), now, 1000))
+                BotEvent("Combat", "rotation", "immunity_first").Bot(bot).Str("what", waits ? "waits" : "too_late").UInt("spell", immunity).UInt("before", button->Id)
+                    .UInt("global_ms", globalMs).UInt("dead_in_ms", deadInMs).Real("hp_pct", healthPct).Emit();
+            if (waits)
                 return;
         }
         // It costs no global cooldown, but no cast of its own runs beside it.
@@ -900,6 +917,12 @@ void BotRotationMgr::RunGuardOrders(Player* bot)
         if (!target || !target->IsAlive())
         {
             held("target_dead");
+            continue;
+        }
+        // An aura that forbids it (Forbearance) outlasts the step: no cast of its own is broken for it.
+        if (target == bot ? BarredMs(bot, info) != 0 : TargetBars(info, target))
+        {
+            held("barred");
             continue;
         }
         // An own cooldown that is cast at an enemy (a guardian summoned beside it) goes at the one the bot fights.

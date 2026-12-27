@@ -257,6 +257,10 @@ namespace BotRotationDetail
     std::vector<uint32> TankHitSpellsOf(BotRotationDsl::Program const& program);
     /// \a target carries the aura that keeps \a info off it (Forbearance).
     bool TargetBars(SpellInfo const* info, Unit const* target);
+    /// Whether a talent of \a bot lets it cast \a info on itself under the aura that keeps others from it (Light's Revocation: Divine Shield under Forbearance).
+    bool IgnoresBar(Player const* bot, SpellInfo const* info);
+    /// How long an aura on \a bot still keeps \a info, a spell it casts on itself, from it; 0: none does.
+    uint32 BarredMs(Player const* bot, SpellInfo const* info);
     /// When the longest external standing on \a member ends (an external's aura, whoever cast it; 0: none).
     uint32 ExternalAuraEndMs(Unit const* member, uint32 nowMs, uint32* spell = nullptr);
     /// The time a spell takes to come back once spent: its cooldown or charge recovery (a default for a spell whose

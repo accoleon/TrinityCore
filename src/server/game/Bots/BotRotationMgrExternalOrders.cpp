@@ -290,6 +290,20 @@ namespace BotRotationDetail
         return info->ExcludeTargetAuraSpell && target->HasAura(info->ExcludeTargetAuraSpell);
     }
 
+    bool IgnoresBar(Player const* bot, SpellInfo const* info) { return bot->HasAuraTypeWithAffectMask(SPELL_AURA_ABILITY_IGNORE_AURASTATE, info); }
+
+    uint32 BarredMs(Player const* bot, SpellInfo const* info)
+    {
+        // The mark that bars a spell goes with Forbearance, whose own duration is the shorter one.
+        constexpr uint32 FORBEARANCE = 25771;
+        Aura const* const forbearance = bot->GetAura(FORBEARANCE);
+        int32 leftMs = 0;
+        for (uint32 const forbids : { IgnoresBar(bot, info) ? 0u : info->ExcludeCasterAuraSpell, info->ExcludeTargetAuraSpell })
+            if (Aura const* const aura = forbids ? bot->GetAura(forbids) : nullptr)
+                leftMs = std::max(leftMs, forbearance && forbearance->GetDuration() > 0 ? std::min(aura->GetDuration(), forbearance->GetDuration()) : aura->GetDuration());
+        return uint32(leftMs);
+    }
+
     BotRotationDsl::Program const* RotationProgramOf(Player* player) { return ProgramOf(player); }
 
     std::vector<uint32> SelfDeadlySpellsOf(BotRotationDsl::Program const& program) { return WallSpellsOf(program); }

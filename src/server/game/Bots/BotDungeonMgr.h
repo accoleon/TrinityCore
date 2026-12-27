@@ -786,6 +786,8 @@ private:
             std::set<uint32> Opening;   // bot-state: owner Run
             /// Since when such a pack is left alone for a use beside it that a blow breaks (getMSTime(); 0 = no such use is open).
             uint32 PeaceHeldMs = 0;
+            /// The boss whose pack the puller, on its way to it with none of it drawn, stands for until such a use can end in time (0 = none).
+            uint32 PeaceWaits = 0;
             /// The `off` row of a run with its carry off is written.
             bool OffNamed = false;
             /// The creatures that wait, walked past, until their boss can be pulled: the carried pulls' creatures, the

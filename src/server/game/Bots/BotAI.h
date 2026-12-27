@@ -2451,6 +2451,7 @@ private:
     uint32 _hazardAgainMs = 0;          // the escape's walk was last issued again after another mover took its place
     float _hazardMoveY = 0.0f;
     float _hazardMoveZ = 0.0f;          // the ordered spot's own floor
+    float _hazardMoveYd = 0.0f;         // the walk to it as it was chosen
     bool _hazardMoveRooted = false;     // the spot was ordered while a root held the bot
     /// The carried-area episode (one per aura cast): its spot, and whether the bot is still walking to it.
     ObjectGuid _carriedAuraCast;

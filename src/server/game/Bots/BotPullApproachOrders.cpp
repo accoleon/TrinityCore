@@ -4335,6 +4335,9 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
                 if (Creature* const member = ObjectAccessor::GetCreature(*tank, guid); member && member->IsAlive()
                     && BotDungeonMgr::FightsParty(member, group))
                     packJoined = true;
+        // The wait for a use beside the carried pack has its own bound (`BotGateRules::PEACE_HOLD_MS`).
+        if (run.Carry.PeaceWaits && run.Pull.WalkHoldSinceMs)
+            run.Pull.WalkHoldSinceMs = now ? now : 1;
         if ((!target || !target->IsAlive()) && !packJoined)
             done = "gone", state = OrderState::Cancelled, reason = Reason::TargetGone;
         else if (gather && (packJoined || BotDungeonMgr::FightsParty(target, group)))
@@ -4765,13 +4768,14 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
         timed = RoundTimed(tank, run, from, target, leg, order && !replan, ahead, world, way);
         replan = replan || timed;
     }
-    // Nothing is drawn yet and a patrol holds a member back: the puller stands until the party can come with it.
-    if (route && !run.Pull.WalkLegIdx && !BotPrepOrders::FightsBesidesLeftover(run, tank) && BotWayOrders::WaitsForMembers(tank, run))
+    // Nothing is drawn yet and a patrol holds a member back: the puller stands until the party can come with it. So it does before a carried pack whose
+    // blows would break a member's use beside it (`BotCarryOrders`).
+    if (route && !run.Pull.WalkLegIdx && !BotPrepOrders::FightsBesidesLeftover(run, tank) && (run.Carry.PeaceWaits || BotWayOrders::WaitsForMembers(tank, run)))
     {
         way = LegWay();
         round = FloorWay();
         way.Roamer = true;
-        way.Tried = "a patrol holds a member";
+        way.Tried = run.Carry.PeaceWaits ? "a use needs peace" : "a patrol holds a member";
         run.Pull.WalkRoundMs = now ? now : 1;
         replan = true;
     }

@@ -136,29 +136,39 @@ namespace
     }
 
     /// Whether the pack carried into the gated \a boss is left alone for a use beside its way that a blow breaks
-    /// (`BotGateRules::HoldsForPeace`): one `peace_holds` row as it begins, one `peace_over` as it ends.
+    /// (`BotGateRules::HoldsForPeace`): one `peace_holds` row as it begins, one `peace_over` as it ends. For a pack opened already the puller stands on its
+    /// way to it (`PeaceWaits`): one `peace_waits` row as it stops, one `peace_walks_on` as it goes on.
     bool LeftForPeace(BotInstanceController& controller, Run& run, Player* tank, Creature const* boss, BotDungeonRoute::Route const* route)
     {
         uint32 const entry = boss->GetEntry();
         uint32 const now = getMSTime();
         std::vector<Creature*> pack;
         float nearest = -1.0f;
+        bool struck = false;
         for (BotDungeonRoute::Pull const& pull : route->Pulls)
             if (BotDungeonRoute::CarriedInto(pull, run.PullRoute.KeyLevel) == entry)
                 ForSpawns(tank->GetMap(), pull.Spawns, [&](Creature* creature)
                 {
                     pack.push_back(creature);
+                    struck = struck || BotDungeonMgr::FightsParty(creature, tank->GetGroup());
                     if (float const yd = tank->GetExactDist2d(creature); nearest < 0.0f || yd < nearest)
                         nearest = yd;
                 });
-        uint32 const leftMs = pack.empty() ? 0 : BotGateOrders::PeaceLeftMs(controller, tank, run, pack, boss->GetPosition());
+        bool const opening = run.Carry.Opening.count(entry) != 0;
+        uint32 const leftMs = pack.empty() || struck ? 0 : BotGateOrders::PeaceLeftMs(controller, tank, run, pack, boss->GetPosition());
         uint32 const drawMs = nearest > 0.0f ? uint32(nearest / BotPaceOrders::FootSpeed(tank) * 1000.0f) : 0;
         uint32& since = run.Carry.PeaceHeldMs;
         uint32 const heldMs = since ? getMSTimeDiff(since, now) : 0;
-        bool const holds = BotGateRules::HoldsForPeace(leftMs, drawMs, run.Carry.Opening.count(entry) != 0, heldMs);
+        bool const holds = BotGateRules::HoldsForPeace(leftMs, drawMs, opening && run.Carry.PeaceWaits != entry, heldMs);
         if ((holds && !since) || (since && !leftMs))
             RunRow("pull", "carry", tank, run.Group, run.InstanceId).Str("result", holds ? "peace_holds" : "peace_over").UInt("boss", entry)
                 .UInt("left_ms", leftMs).UInt("draw_ms", drawMs).UInt("held_ms", heldMs).Emit();
+        if (bool const waits = holds && opening && !run.Pull.WalkCarryBoss.IsEmpty(); waits != (run.Carry.PeaceWaits == entry))
+        {
+            run.Carry.PeaceWaits = waits ? entry : 0;
+            RunRow("pull", "carry", tank, run.Group, run.InstanceId).Str("result", waits ? "peace_waits" : "peace_walks_on").UInt("boss", entry)
+                .UInt("left_ms", leftMs).UInt("draw_ms", drawMs).UInt("held_ms", heldMs).Emit();
+        }
         if (!leftMs)
             since = 0;
         else if (holds && !since)
@@ -246,7 +256,11 @@ namespace
                 && !boss->HasUnitFlag(UNIT_FLAG_UNINTERACTIBLE) && IsFightableHostile(tank, boss);
             bool const drawn = tank->IsInCombat() || run.Chain.ChainGathering;
             bool const gathers = boss && !pullable && !run.Wipe && BotGateOrders::GathersPack(controller, tank, run, entry);
-            bool const left = gathers && !drawn && LeftForPeace(controller, run, tank, boss, route);
+            // Asked while the last of the pack before still fights the puller too: the use may be ordered in the tick the pack would be opened in.
+            bool const asked = gathers || (boss && !pullable && !run.Wipe && carry.Opening.count(entry));
+            bool const left = asked && LeftForPeace(controller, run, tank, boss, route);
+            if (!asked && carry.PeaceWaits == entry)
+                carry.PeaceWaits = 0;
             // Once its pack is gathered for the gate's last uses the boss stays ready until it can be pulled; a wipe ends it.
             if (pullable || !boss || run.Wipe)
                 carry.Opening.erase(entry);

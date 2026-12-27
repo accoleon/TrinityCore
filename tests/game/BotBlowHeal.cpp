@@ -333,6 +333,14 @@ TEST_CASE("BotBlowHeal: the healer's immunity goes before the heal to full that 
     CHECK_FALSE(ImmunityFirst(true, true, true, true));     // a tank keeps its creatures
     CHECK_FALSE(ImmunityFirst(true, false, false, true));
     CHECK_FALSE(ImmunityFirst(true, false, true, false));
+
+    CHECK(WaitsForImmunity(true, false, 230, true, 540));
+    CHECK_FALSE(WaitsForImmunity(true, false, 400, true, 540));     // the blow comes before the cast
+    CHECK_FALSE(WaitsForImmunity(true, false, 230, true, 0));       // nobody knows when it dies
+    CHECK_FALSE(WaitsForImmunity(true, false, 0, true, 540));       // no global cooldown runs
+    CHECK_FALSE(WaitsForImmunity(false, false, 230, true, 540));
+    CHECK_FALSE(WaitsForImmunity(true, true, 230, true, 540));
+    CHECK_FALSE(WaitsForImmunity(true, false, 230, false, 540));    // the heal bars no immunity
 }
 
 TEST_CASE("BotBlowHeal: a heal with a cooldown is kept for a strike it would miss", "[BotBlowHeal]")

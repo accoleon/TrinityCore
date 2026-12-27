@@ -170,6 +170,13 @@ namespace BotBlowHeal
     /// \a bars it. The immunity ends the loss, the healer heals itself behind it, and the heal is left for another member. Not for a tank,
     /// whose creatures would go for the party.
     constexpr bool ImmunityFirst(bool onItself, bool tank, bool ready, bool bars) { return onItself && !tank && ready && bars; }
+    /// Whether the healer that the heal to full would save waits for that immunity: only a global cooldown, \a globalMs of it left, keeps it back, and
+    /// the healer lives \a deadInMs (0: not known), long enough to cast it `IMMUNITY_SPARE_MS` after it.
+    constexpr uint32 IMMUNITY_SPARE_MS = 200;
+    constexpr bool WaitsForImmunity(bool onItself, bool tank, uint32 globalMs, bool bars, uint32 deadInMs)
+    {
+        return onItself && !tank && bars && globalMs && globalMs + IMMUNITY_SPARE_MS < deadInMs;
+    }
     TC_GAME_API std::optional<std::size_t> FullHealOn(std::vector<Falling> const& members);
 
     /// A member at this much of its health or less without the heal to full has the reason named (`NoFullHeal`).

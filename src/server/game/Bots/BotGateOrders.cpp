@@ -813,7 +813,13 @@ uint32 BotGateOrders::PeaceLeftMs(BotInstanceController& controller, Player* pul
             continue;
         SpellInfo const* const channel = sSpellMgr->GetSpellInfo(HeldClickSpell(*use), DIFFICULTY_NONE);
         bool const fired = order.State == OrderState::Fired;
-        longest = std::max(longest, BotGateRules::PeaceLeftMs(fired ? 0.0f : user->GetExactDist2d(order.Gate.X, order.Gate.Y), BotPaceOrders::FootSpeed(user),
+        // The way it walks now, a way back from a patrol included; a speed gained for a few seconds does not carry it there.
+        std::vector<BotPatrolRules::TrackPoint> walk{ { user->GetPositionX(), user->GetPositionY() } };
+        if (!fired)
+            for (BotWayRules::Step const& step : BotWayOrders::WalkLeft(user))
+                walk.push_back({ step.X, step.Y });
+        longest = std::max(longest, BotGateRules::PeaceLeftMs(fired ? 0.0f : BotGateRules::PeaceWalkYd(walk, order.Gate.X, order.Gate.Y),
+            std::min(BotPaceOrders::FootSpeed(user), BotPaceOrders::SteadySpeed(user)),
             channel ? uint32(std::max(0, channel->GetMaxDuration())) : 0, fired ? getMSTimeDiff(order.StateMs, now) : 0));
     }
     return longest;
