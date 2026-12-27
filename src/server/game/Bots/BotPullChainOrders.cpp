@@ -508,9 +508,7 @@ Position BotPullChainOrders::MemberWaitOf(Player* bot, Run& run)
         return bot->GetPosition();
     if (ToPuller(bot, run))
         return run.Chain.MemberWait[bot->GetGUID()].PullerStep;
-    bool const waitsAtPlace = Rules::WaitsAtPlace(run.Chain.CarryPlace && run.Chain.StandKind == BotPullChain::StandKind::Party,
-        sBotRotationMgr->IsPartyHealer(bot), run.Chain.Tagger == bot->GetGUID());
-    if (!waitsAtPlace && ToCaster(bot, run))
+    if (ToCaster(bot, run))
         return run.Chain.MemberWait[bot->GetGUID()].CasterStep;
     if (run.Chain.PatrolSpotMs && run.Chain.StandKind != BotPullChain::StandKind::Party && getMSTimeDiff(run.Chain.PatrolSpotMs, getMSTime()) < PATROL_SPOT_KEEP_MS)
         return run.Chain.PatrolSpot;
@@ -568,7 +566,7 @@ Position BotPullChainOrders::MemberWaitOf(Player* bot, Run& run)
     bool const fetches = !floor && !jail && run.Chain.PartyPlaceSet && !run.Pull.WalkCollapseMs && !run.Chain.StandAtMs;
     bool const escorts = fetches && run.Chain.Escort == bot->GetGUID() && run.Chain.FollowSet;
     bool const apart = fetches && !escorts;
-    if (atStand && !goesWith && !fetches && !waitsAtPlace)
+    if (atStand && !goesWith && !fetches)
         return wait;
     BotPullChain::State::MemberWay& own = run.Chain.MemberWait[bot->GetGUID()];
     float const walkYd = own.OwnYd >= 0.0f ? own.OwnYd : trailYd;
@@ -583,9 +581,7 @@ Position BotPullChainOrders::MemberWaitOf(Player* bot, Run& run)
     bool const closes = run.Pull.WalkRegroup && (own.At == Stand || BotPullApproach::MemberCloses(pullerSec, memberSec));
     bool const hasWay = run.Pull.WalkRegroup || Rules::HasWay(own.OwnYd, trailLeads, standYd);
     // Members that wait apart leave as the puller turns back with the pack: they are at the stand before it.
-    if (waitsAtPlace)
-        where = Stand;
-    else if (apart)
+    if (apart)
         where = closes || run.Pull.WalkRegroup ? Stand : run.Chain.PartyPlaceYd > 0.0f && run.Chain.FollowSet ? Follows : WaitPoint;
     else if (escorts)
         where = Follows;
@@ -602,7 +598,7 @@ Position BotPullChainOrders::MemberWaitOf(Player* bot, Run& run)
     {
         own.At = where;
         RunRow("pull", "chain", bot, run.Group, run.InstanceId).Str("result", "member_wait").UInt("chain", run.Chain.ChainId)
-            .Str("at", where == Stand ? "stand" : where == Stays ? "stays" : where == Follows ? "follows" : apart && run.Chain.PartyPlaceYd <= 0.0f ? "party_place" : "wait_point").Str("why", waitsAtPlace ? "marked" : closes ? "closes" : run.Pull.WalkRegroup ? "too_soon" : "draws")
+            .Str("at", where == Stand ? "stand" : where == Stays ? "stays" : where == Follows ? "follows" : apart && run.Chain.PartyPlaceYd <= 0.0f ? "party_place" : "wait_point").Str("why", closes ? "closes" : run.Pull.WalkRegroup ? "too_soon" : "draws")
             .Real("stand_yd", standYd).Real("walk_yd", walkYd).Bool("own_way", own.OwnYd >= 0.0f).Real("member_sec", memberSec).Real("puller_sec", pullerSec)
             .Real("wait_yd", bot->GetExactDist2d(wait)).Emit();
     }
@@ -613,7 +609,7 @@ Position BotPullChainOrders::MemberWaitOf(Player* bot, Run& run)
     // A damage dealer that went ahead to the stand keeps off its middle, where the puller brings the pack.
     if (where == Stand && own.Ahead && !floor && standYd <= Rules::AheadStopYd(BotAI::ResolveCombatPosture(bot) == BotAI::CombatPosture::Melee) + Rules::FOLLOW_AT_YD)
         return bot->GetPosition();
-    if (where == Stand && !waitsAtPlace && WaitsToCloseUp(bot, run, stand))
+    if (where == Stand && WaitsToCloseUp(bot, run, stand))
         return bot->GetPosition();
     return where == Stand ? stand : where == Stays ? bot->GetPosition() : where == Follows ? run.Chain.FollowPos : place ? run.Chain.PartyPlace : wait;
 }

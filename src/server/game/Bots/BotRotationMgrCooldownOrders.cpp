@@ -2558,6 +2558,30 @@ float BotRotationDetail::DrawnAheadPct(Player const* member, uint32 withinMs)
     return heaviest * 100.0f / float(std::max<uint64>(1, member->GetMaxHealth()));
 }
 
+namespace
+{
+    /// The chance that a cast bar's spell strikes \a bot: certain for its target; a spell that goes on to other members strikes one of those beside
+    /// its target, each as likely.
+    float CastReachChance(Spell const* cast, Player* bot)
+    {
+        constexpr float ARC_YD = 12.5f;
+        Unit* const target = cast->m_targets.GetUnitTarget();
+        if (target == bot)
+            return 1.0f;
+        int32 arcs = 0;
+        for (SpellEffectInfo const& effect : cast->m_spellInfo->GetEffects())
+            arcs = std::max(arcs, effect.ChainTargets - 1);
+        Group const* const group = bot->GetGroup();
+        if (arcs <= 0 || !target || !group || !target->IsWithinDist(bot, ARC_YD))
+            return 0.0f;
+        int32 beside = 0;
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player const* const member = reference.GetSource(); member != target && member->IsAlive() && member->IsInMap(target) && target->IsWithinDist(member, ARC_YD))
+                ++beside;
+        return beside ? std::min(1.0f, float(arcs) / float(beside)) : 0.0f;
+    }
+}
+
 bool BotRotationMgr::Reflectable(Player* bot, uint32 withinMs) const
 {
     // Every spell counts by its chance to be aimed at the bot: a cast bar's target is known, a throw is drawn among several members.
@@ -2574,8 +2598,9 @@ bool BotRotationMgr::Reflectable(Player* bot, uint32 withinMs) const
         if (!enemy->IsAlive())
             continue;
         if (Spell const* const cast = enemy->GetCurrentSpell(CURRENT_GENERIC_SPELL); cast && cast->getState() == SPELL_STATE_PREPARING
-            && cast->m_targets.GetUnitTarget() == bot && turnedBack(cast->m_spellInfo))
-            hits.emplace_back(uint32(std::max<int32>(0, cast->GetRemainingCastTime())), 1.0f);
+            && turnedBack(cast->m_spellInfo))
+            if (float const chance = CastReachChance(cast, bot); chance > 0.0f)
+                hits.emplace_back(uint32(std::max<int32>(0, cast->GetRemainingCastTime())), chance);
         std::vector<BotRotationDetail::PredictedCast> casts;
         BotRotationDetail::CollectPredictedCasts(enemy, withinMs + REFLECT_STANDS_MS, casts);
         for (BotRotationDetail::PredictedCast const& cast : casts)

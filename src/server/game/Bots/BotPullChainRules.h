@@ -190,10 +190,6 @@ namespace BotPullChainRules
         return followSet && !stands && (!regroups || pullerStandYd < memberStandYd);
     }
 
-    /// Whether a member waits at the place the guide marks for a pack carried to a boss (\a marked) while the puller fetches it: every damage
-    /// dealer that draws nothing itself. The healer goes with the puller.
-    constexpr bool WaitsAtPlace(bool marked, bool heals, bool draws) { return marked && !heals && !draws; }
-
     /// Whether a member fights on where it is while the puller fetches the pack of a \a marked place: what the puller left still fights the party.
     constexpr bool StaysToFight(bool marked, bool puller, bool leftoverFights) { return marked && !puller && leftoverFights; }
 
