@@ -165,7 +165,7 @@ namespace BotDungeonDetail
     using BotIds::IsRealPlayer;
     bool IsFightableHostile(Player* bot, Creature* creature);
     /// `IsFightableHostile`, or an encounter's boss no player can attack yet that the instance lets go within \a withinMs
-    /// (`InstanceScript::GetBotBossAttackableInMs`).
+    /// (`InstanceBotInfo::GetBossAttackableInMs`).
     bool WaitsHostile(Player* bot, Creature* creature, uint32 withinMs);
 
     float AggroRadius(Creature const* creature, Unit const* unit);

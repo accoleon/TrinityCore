@@ -848,7 +848,24 @@ bool BotAI::UpdateThrowStand(Unit* target, CombatPosture posture)
         BotGroundWalk::ThrowConfig config;
         constexpr float ReactYd = 1.5f;
         config.MaxWalkYd = std::min(config.MaxWalkYd, me->GetSpeed(MOVE_RUN) * float(std::max(cast->GetRemainingCastTime(), 0)) / 1000.0f - ReactYd);
-        std::vector<BotGroundWalk::ThrowSpot> const spots = BotGroundWalk::ThrowSpots(knock, me->GetPositionX(), me->GetPositionY(), minYd, maxYd, ground, {}, config);
+        std::vector<BotGroundWalk::ThrowSpot> spots = BotGroundWalk::ThrowSpots(knock, me->GetPositionX(), me->GetPositionY(), minYd, maxYd, ground, {}, config);
+        // Over a floor that falls away the throw carries farther than over level ground: from here it ends where a creature nobody fights notices the member.
+        bool const thrownFar = spots.empty() && ThrownToResting(me, resting, speeds, caster->GetPositionX(), caster->GetPositionY(), me->GetPositionX(), me->GetPositionY());
+        if (thrownFar)
+        {
+            constexpr int32 Bearings = 24;
+            float const ringYd = std::clamp(hereYd, minYd, maxYd);
+            for (int32 step = 0; step < Bearings; ++step)
+            {
+                float const angle = caster->GetAbsoluteAngle(me) + float(step) * 2.0f * float(M_PI) / float(Bearings);
+                float const x = caster->GetPositionX() + ringYd * std::cos(angle), y = caster->GetPositionY() + ringYd * std::sin(angle);
+                float const walkYd = me->GetExactDist2d(x, y);
+                if (walkYd <= config.MaxWalkYd && BotGroundWalk::ThrowLowYards(knock, x, y, ground) <= 0.0f
+                    && !ThrownToResting(me, resting, speeds, caster->GetPositionX(), caster->GetPositionY(), x, y))
+                    spots.push_back({ x, y, 0.0f, walkYd });
+            }
+            std::sort(spots.begin(), spots.end(), [](auto const& a, auto const& b) { return a.Cost < b.Cost; });
+        }
         VictimHold const free;
         constexpr std::size_t MaxPaths = 6;
         for (std::size_t i = 0; i < std::min(spots.size(), MaxPaths) && !_throwStand.Has; ++i)
@@ -862,9 +879,9 @@ bool BotAI::UpdateThrowStand(Unit* target, CombatPosture posture)
             _throwStand.Y = spots[i].Y;
         }
         float const low = BotGroundWalk::ThrowLowYards(knock, me->GetPositionX(), me->GetPositionY(), ground);
-        if (low > 0.0f)
+        if (low > 0.0f || thrownFar)
             BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", _throwStand.Has ? "throw_stand" : "throw_stand_none").Str("target", caster->GetName())
-                .UInt("entry", caster->GetEntry()).UInt("spell", cast->GetSpellInfo()->Id).Real("knock_yd", knockYd).Real("ground_yd", low)
+                .UInt("entry", caster->GetEntry()).UInt("spell", cast->GetSpellInfo()->Id).Real("knock_yd", knockYd).Real("ground_yd", low).Bool("thrown_far", thrownFar)
                 .UInt("spots", uint32(spots.size())).Real("spot_x", _throwStand.X).Real("spot_y", _throwStand.Y)
                 .Real("walk_yd", _throwStand.Has ? me->GetExactDist2d(_throwStand.X, _throwStand.Y) : 0.0f).Emit();
     }

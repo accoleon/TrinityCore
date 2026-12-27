@@ -32,7 +32,7 @@ class Player;
 class Unit;
 
 /// The shelter lane of the instance controller: an instance hazard with shelters the instance script reports
-/// (`InstanceScript::GetBotShelterState`). The controller decides when a run's party seeks shelter (the hazard's warning,
+/// (`InstanceBotInfo::GetShelterState`). The controller decides when a run's party seeks shelter (the hazard's warning,
 /// its blowing, or the tank's walk to its nearest shelter before the warning) and gives each member in the hazard's area
 /// one shelter order (`BotOrder::ShelterFields`): the spot it stands on until the hazard has passed. The member walks there
 /// and holds (`Execute`); while it fights, its posture keeps it on the spot (`TankSpot`, `MemberSpot`).

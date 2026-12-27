@@ -19,6 +19,7 @@
 #include "BotFinishRules.h"
 #include "BotCarryOrders.h"
 #include "BotDungeonMgrInternal.h"
+#include "InstanceBotInfo.h"
 
 // The pre-pull phase of the preparation lane: the countdown before a boss pull and the members' spots during it.
 
@@ -44,8 +45,7 @@ namespace
     /// Milliseconds until the instance makes \a boss attackable; 0 when it is or the moment is not known.
     uint32 AttackableInMs(Creature* boss)
     {
-        InstanceScript const* const script = boss->GetInstanceScript();
-        return script ? script->GetBotBossAttackableInMs(boss) : 0u;
+        return InstanceBotInfo::Of(boss->GetInstanceScript()).GetBossAttackableInMs(boss);
     }
 }
 

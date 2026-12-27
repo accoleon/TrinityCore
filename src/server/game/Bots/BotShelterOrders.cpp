@@ -31,6 +31,7 @@
 #include "Creature.h"
 #include "GridNotifiersImpl.h"
 #include "Group.h"
+#include "InstanceBotInfo.h"
 #include "InstanceScript.h"
 #include "MotionMaster.h"
 #include "MoveSpline.h"
@@ -97,7 +98,7 @@ namespace
     {
         InstanceMap* const instance = map ? map->ToInstanceMap() : nullptr;
         InstanceScript* const script = instance ? instance->GetInstanceScript() : nullptr;
-        if (!script || !script->GetBotShelterState(out) || (!out.running && !waiting))
+        if (!InstanceBotInfo::Of(script).GetShelterState(out) || (!out.running && !waiting))
             return false;
         BotShelterPlan::KeepOpened(out.shelters, [&](ObjectGuid const& opener)
         {
@@ -1969,7 +1970,7 @@ ObjectGuid BotShelterOrders::EnderOf(Map* map)
     InstanceMap* const instance = map ? map->ToInstanceMap() : nullptr;
     InstanceScript* const script = instance ? instance->GetInstanceScript() : nullptr;
     BotShelterState state;
-    return script && script->GetBotShelterState(state) ? state.ender : ObjectGuid::Empty;
+    return InstanceBotInfo::Of(script).GetShelterState(state) ? state.ender : ObjectGuid::Empty;
 }
 
 Creature* BotShelterOrders::EnderStands(Player* tank, std::vector<Creature*> const& gather, std::vector<Position>& places)
@@ -1995,7 +1996,7 @@ AreaTrigger const* BotShelterOrders::EnderArea(Player const* bot)
     InstanceMap* const instance = bot->GetMap() ? bot->GetMap()->ToInstanceMap() : nullptr;
     InstanceScript* const script = instance ? instance->GetInstanceScript() : nullptr;
     BotShelterState state;
-    if (!script || !bot->GetGroup() || !script->GetBotShelterState(state) || state.ender.IsEmpty())
+    if (!bot->GetGroup() || !InstanceBotInfo::Of(script).GetShelterState(state) || state.ender.IsEmpty())
         return nullptr;
     Creature const* const ender = ObjectAccessor::GetCreature(*bot, state.ender);
     if (!ender || !ender->IsAlive() || !BotDungeonMgr::FightsParty(ender, bot->GetGroup()))

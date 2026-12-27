@@ -64,6 +64,7 @@
 #include "CreatureGroups.h"
 #include "DetourNavMeshQuery.h"
 #include "Group.h"
+#include "InstanceBotInfo.h"
 #include "InstanceScript.h"
 #include "GroupMgr.h"
 #include "Map.h"
@@ -1232,9 +1233,8 @@ namespace
     /// Whether the \a boss of a carry gather can be pulled now.
     bool BossPullable(Creature const* boss)
     {
-        InstanceScript const* const script = boss->GetInstanceScript();
         return boss->IsAlive() && !boss->IsInCombat() && !boss->IsImmuneToPC() && !boss->HasUnitFlag(UNIT_FLAG_NON_ATTACKABLE)
-            && !boss->HasUnitFlag(UNIT_FLAG_UNINTERACTIBLE) && !(script && script->GetBotBossAttackableInMs(boss));
+            && !boss->HasUnitFlag(UNIT_FLAG_UNINTERACTIBLE) && !InstanceBotInfo::Of(boss->GetInstanceScript()).GetBossAttackableInMs(boss);
     }
 
     /// How long after a refused cast of the draw it is tried again: at once when a dash still under way refused it.
@@ -1739,8 +1739,9 @@ namespace
     }
 
     /// Where the pack of \a creatures carried into \a boss is fought until the boss can be pulled: `BotCarryRules::STAND_YD` of walk
-    /// before the boss, on the puller's way to it, or the nearest point to that clear of every other creature.
-    bool CarryStand(Player* tank, Run const& run, Creature const* boss, std::vector<Creature*> const& creatures, Position& spot)
+    /// before the boss, on the puller's way to it, or the nearest point to that clear of every other creature. While spending spawns of the boss's gate are
+    /// open it lies farther back on that way, clear of them (`BotGateRules::SPENDS_CLEAR_YD`), where a place is found.
+    bool CarryStand(BotInstanceController& controller, Player* tank, Run const& run, Creature const* boss, std::vector<Creature*> const& creatures, Position& spot)
     {
         BotCarryRules::Point const goal{ boss->GetPositionX(), boss->GetPositionY(), boss->GetPositionZ() };
         std::vector<BotCarryRules::Point> points;
@@ -1766,18 +1767,38 @@ namespace
                 .Real("tank_yd", tank->GetExactDist2d(boss)).Emit();
             return false;
         }
-        BotCarryRules::Point const at = BotCarryRules::PointBefore(points, BotCarryRules::STAND_YD);
+        BotCarryRules::Point at = BotCarryRules::PointBefore(points, BotCarryRules::STAND_YD);
         std::vector<ObjectGuid> own;
         for (Creature const* const creature : creatures)
             own.push_back(creature->GetGUID());
         Creature* blocker = nullptr;
         float blockerMargin = 0.0f;
         uint32 tested = 0;
-        bool const found = BotPullApproachOrders::ClearStandSpot(tank, run, { Position(at.X, at.Y, at.Z) }, spot, tested, blocker, blockerMargin, 0.0f,
-            nullptr, 0.0f, &own);
+        auto const clear = [&](BotCarryRules::Point const& centre, Position& place)
+        {
+            return BotPullApproachOrders::ClearStandSpot(tank, run, { Position(centre.X, centre.Y, centre.Z) }, place, tested, blocker, blockerMargin, 0.0f,
+                nullptr, 0.0f, &own);
+        };
+        std::vector<Position> const spends = BotGateOrders::SpendsOpen(controller, tank, run, boss->GetEntry());
+        auto const besideSpend = [&spends](Position const& place)
+        {
+            return std::any_of(spends.begin(), spends.end(), [&place](Position const& open) { return open.GetExactDist2d(place) < BotGateRules::SPENDS_CLEAR_YD; });
+        };
+        bool found = clear(at, spot);
+        if (found && besideSpend(spot))
+            for (float yd = BotCarryRules::STAND_YD + BotGateRules::STAND_STEP_YD; yd <= BotGateRules::STAND_FAR_YD; yd += BotGateRules::STAND_STEP_YD)
+            {
+                BotCarryRules::Point const back = BotCarryRules::PointBefore(points, yd);
+                if (Position place; !besideSpend(Position(back.X, back.Y, back.Z)) && clear(back, place) && !besideSpend(place))
+                {
+                    at = back;
+                    spot = place;
+                    break;
+                }
+            }
         RunRow("pull", "carry", tank, run.Group, run.InstanceId).Str("result", found ? "stand" : "stand_none").UInt("boss", boss->GetEntry())
             .Real("way_x", at.X).Real("way_y", at.Y).Real("x", found ? spot.GetPositionX() : 0.0f).Real("y", found ? spot.GetPositionY() : 0.0f)
-            .Real("boss_yd", found ? spot.GetExactDist2d(boss) : -1.0f).UInt("tested", tested)
+            .Real("boss_yd", found ? spot.GetExactDist2d(boss) : -1.0f).UInt("spends_open", spends.size()).Bool("beside_spend", found && besideSpend(spot)).UInt("tested", tested)
             .UInt("blocker_entry", blocker ? blocker->GetEntry() : 0).Real("blocker_margin_yd", blockerMargin).Emit();
         return found;
     }
@@ -2921,7 +2942,7 @@ void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* 
         RunRow("pull", "carry", tank, run.Group, run.InstanceId).Str("result", "stand_marked").UInt("boss", carryBoss->GetEntry())
             .Real("x", stand.Pos.GetPositionX()).Real("y", stand.Pos.GetPositionY()).Real("boss_yd", stand.Pos.GetExactDist2d(carryBoss)).Emit();
     }
-    else if (gather && carryBoss && CarryStand(tank, run, carryBoss, stops, stand.Pos))
+    else if (gather && carryBoss && CarryStand(controller, tank, run, carryBoss, stops, stand.Pos))
         stand.Kind = BotDungeonMgr::ChainStandKind::Party;
     // A pack far from the fight is fought where it stands: the party and what is left of the fight go there with the puller.
     bool const goesThere = brings && std::any_of(stops.begin(), stops.end(),
@@ -5411,6 +5432,8 @@ bool BotPullApproachOrders::OffPack(Player* bot, float yd)
     return BotStandOpener::OffPack(atTank, std::max(atBot, atVictim));
 }
 
+float BotPullApproachOrders::TauntReach(Player* tank) { return TauntReachYd(tank, std::numeric_limits<float>::max()); }
+
 bool BotPullApproachOrders::PackStacked(Player* bot, float yd, float pct)
 {
     if (!bot || !bot->IsInWorld() || !bot->GetGroup())
@@ -5830,8 +5853,7 @@ namespace
         // The boss of a carry gather is pulled next: its pack is pulled in beside him (`BotCarryOrders`).
         if (Creature const* const boss = run.Pull.WalkCarryBoss.IsEmpty() ? nullptr : ObjectAccessor::GetCreature(*tank, run.Pull.WalkCarryBoss))
         {
-            InstanceScript const* const script = boss->GetInstanceScript();
-            uint32 const inMs = script ? script->GetBotBossAttackableInMs(boss) : 0;
+            uint32 const inMs = InstanceBotInfo::Of(boss->GetInstanceScript()).GetBossAttackableInMs(boss);
             if (BotCarryRules::KeepsPull(boss->IsAlive() && !boss->IsInCombat(), BossPullable(boss), inMs))
                 return;
         }

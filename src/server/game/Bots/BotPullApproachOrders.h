@@ -116,6 +116,8 @@ public:
     /// How far the healer stands from the tank at a chained gather's stand (the +24 reference Restoration Shaman stands
     /// 9.6 yd from its tank, inside its own Healing Rain over the stack).
     static float StandHealerReach() { return 12.0f; }
+    /// The range \a tank draws a creature from without walking to it once its taunt is ready.
+    static float TauntReach(Player* tank);
     /// Whether \a bot's run is in a chained gather's stand's first `STAND_LANE_MS` (the stand lane's window).
     static bool AtGatherStand(Player* bot);
     /// Whether \a caster stands off the stand the tank of \a bot's run holds the gather at (`BotPullApproach::BroughtIn`).

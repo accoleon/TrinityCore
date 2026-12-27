@@ -1,0 +1,201 @@
+== w1
+== patrol holds after 170 s
+1 | 202.7 | holds | 12 | 0 | 11000565 | gate
+1 | 206.8 | goes | 0 | 4098 |  | pull
+4 | 200.6 | holds | 14 | 0 | 11000565 | gate
+4 | 205.7 | goes | 0 | 5148 |  | pull
+8 | 233.9 | holds | 10 | 0 | 11000565 | gate
+8 | 234.4 | goes | 0 | 503 |  | gate
+8 | 234.9 | holds | 8 | 1025 | 11000565 | gate
+9 | 199.2 | holds | 15 | 0 | 11000565 | gate
+9 | 200.2 | goes | 0 | 1022 |  | gate
+9 | 200.7 | holds | 13 | 1525 | 11000565 | gate
+9 | 201.3 | goes | 0 | 2047 |  | gate
+10 | 211.7 | holds | 3 | 0 | 11000565 | gate
+10 | 214.2 | goes | 0 | 2548 |  | gate
+== chain skips on carried pack
+== broken pool uses
+10 | 254.9 | Brouvlel | 11000498 | missed | 7512
+== second-gather kill time from stand, deaths by boss
+1 | 203.0
+2 | 186.0
+3 | 229.0
+4 | 200.0
+5 | 238.0
+6 | 193.0
+7 | 207.0
+8 | 231.0
+9 | 198.0
+10 | 224.0
+11 | 215.0
+12 | 215.0
+13 | 192.0
+14 | 181.0
+== second draw begin rel stand, window-1 rows
+1 | 144.5 | -37.0 | -17.0 | -31:1fight_over 0:2stood 0:2opened | -104 -96 -71 -58 -38
+2 | 124.0 | -31.0 | -24.0 | 0:2stood 0:2opened | -82 -74 -51 -37 -12
+3 | 147.7 | -36.0 | -27.0 | -33:1fight_over 0:2stood 0:2opened | -99 -90 -67 -52
+4 | 138.5 | -42.0 | -32.0 | 0:2stood 0:2opened | -100 -92 -69 -55 -36
+5 | 118.0 | -31.0 | -27.0 | 0:2stood 0:2opened | -76 -65 -47 -32
+6 | 131.2 | -40.0 | -30.0 | 0:2stood | -84 -75 -53 -34
+7 | 130.9 | -35.0 | -29.0 | 0:2stood 0:2opened | -94 -86 -65 -47 -30
+8 | 161.3 | -28.0 | -14.0 | 0:2stood 0:2opened | -86 -71 -50
+9 | 133.5 | -33.0 | -25.0 | -31:1fight_over 0:2stood 0:2opened | -95 -85 -61 -46
+10 | 146.1 | -43.0 | -26.0 | -42:1fight_over 0:2stood 0:2opened | -104 -95 -83 -51
+11 | 150.3 | -37.0 | -32.0 | 0:2stood 0:2opened | -108 -99 -77 -62 -43
+12 | 140.3 | -33.0 | -25.0 | -28:1fight_over 0:2stood 0:2opened | -101 -93 -68 -54 -36
+13 | 120.5 | -31.0 | -20.0 | 0:2stood 0:2opened | -77 -69 -47 -33 -8
+14 | 113.9 | -29.0 | -22.0 | 0:2stood | -75 -66 -43 -28 -1
+== ai second gather and pool orders
+230.7 | Seicheln | 11000453 | cancelled | window_closed
+230.7 | Seicheln | 12190013 | issued | 
+231.2 | Brouvlel | 11000498 | landed | 
+231.7 | Seicheln | 12190013 | cancelled | other_order
+231.7 | Brouvlel | 11000453 | issued | 
+232.2 | Flarnisa | 12190014 | landed | 
+232.7 | Flarnisa | 12190012 | issued | 
+233.7 | Seicheln | 12190013 | issued | 
+234.0 | Flarnisa | 12190012 | fired | 
+236.2 | Flarnisa | 12190012 | landed | 
+236.7 | Seicheln | 12190013 | cancelled | other_order
+236.7 | Flarnisa | 12190013 | issued | 
+237.2 | Seicheln | 12190011 | issued | 
+237.7 | Flarnisa | 12190013 | fired | 
+238.3 | Brouvlel | 11000453 | fired | 
+239.7 | Flarnisa | 12190013 | landed | 
+240.2 | Seicheln | 12190011 | cancelled | other_order
+240.2 | Flarnisa | 12190015 | issued | 
+241.7 | Brouvlel | 11000453 | landed | 
+241.8 | Flarnisa | 12190015 | fired | 
+242.2 | Brouvlel | 12190011 | issued | 
+242.2 | Seicheln | 12190010 | issued | 
+244.2 | Flarnisa | 12190015 | landed | 
+244.7 | Brouvlel | 12190011 | cancelled | other_order
+244.7 | Flarnisa | 12190011 | issued | 
+245.2 | Seicheln | 12190010 | cancelled | other_order
+245.2 | Brouvlel | 12190010 | issued | 
+247.1 | Flarnisa | 12190011 | fired | 
+249.3 | Flarnisa | 12190011 | landed | 
+254.5 | Brouvlel | 12190010 | fired | 
+256.8 | Brouvlel | 12190010 | landed | 
+== stand 2 -> last kill per key
+1 | 145.0 | 203.0
+2 | 124.0 | 186.0
+3 | 148.0 | 229.0
+4 | 139.0 | 200.0
+5 | 118.0 | 183.0
+6 | 131.0 | 193.0
+7 | 131.0 | 207.0
+8 | 161.0 | 231.0
+9 | 134.0 | 198.0
+10 | 146.0 | 224.0
+11 | 150.0 | 215.0
+12 | 140.0 | 215.0
+13 | 121.0 | 192.0
+14 | 114.0 | 181.0
+== who ended the uses cast_result at apples in combat
+== w2
+== patrol holds after 170 s
+3 | 202.4 | holds | 13 | 0 | 11000565 | gate
+3 | 214.6 | goes | 0 | 12248 |  | gate
+4 | 202.3 | holds | 12 | 0 | 11000565 | gate
+4 | 204.9 | goes | 0 | 2524 |  | pull
+7 | 241.3 | holds | 9 | 0 | 11000565 | gate
+== chain skips on carried pack
+2 | 196.5 | joined |  | 
+6 | 238.3 | skip | no_way | 11000557
+6 | 267.2 | joined |  | 
+8 | 242.3 | joined |  | 
+8 | 242.3 | skip | no_way | 11000557
+9 | 244.0 | joined |  | 
+== broken pool uses
+8 | 251.8 | Flarnisa | 11000498 | missed | 4171
+== second-gather kill time from stand, deaths by boss
+1 | 225.0
+2 | 199.0
+3 | 203.0
+4 | 201.0
+5 | 222.0
+6 | 218.0
+7 | 236.0
+8 | 217.0
+9 | 234.0
+10 | 189.0
+11 | 240.0
+12 | 197.0
+13 | 194.0
+14 | 227.0
+== second draw begin rel stand, window-1 rows
+1 | 388.1 | -30.0 | -24.0 | 0:2stood | -90 -64 -57 -29 -11
+2 | 128.9 | -37.0 | -25.0 | -28:1fight_over 0:2stood 0:2opened | -82 -73 -51 -37
+3 | 128.9 | -32.0 | -23.0 | -34:1fight_over 0:2stood | -90 -80 -60 -44
+4 | 128.9 | -34.0 | -23.0 | 0:2stood 0:2opened | -86 -77 -64 -32 -10
+5 | 147.0 | -28.0 | -23.0 | 0:2stood | -106 -98 -76 -61 -44
+6 | 150.0 | -36.0 | -29.0 | 0:2stood 0:2opened | -106 -97 -75 -60 -41
+7 | 146.8 | -34.0 | -13.0 | -43:1fight_over 0:2stood 0:2opened | -108 -99 -78 -65
+8 | 127.6 | -41.0 | -29.0 | 0:2stood 0:2opened | -89 -81 -58 -37 -17
+9 | 160.4 | -40.0 | -28.0 | 0:2stood 0:2opened | -105 -82 -67 -48
+10 | 120.5 | -34.0 | -24.0 | 0:2stood 0:2opened | -81 -73 -50 -36 -12
+11 | 114.0 | -40.0 | -30.0 | 0:2stood 0:2opened | -74 -66 -46 -31
+12 | 124.0 | -35.0 | -27.0 | 0:2stood 0:2opened | -83 -73 -53 -37 -19
+13 | 128.6 | -43.0 | -33.0 | 0:2stood 0:2opened | -89 -81 -59 -45 -24
+14 | 118.3 | -31.0 | -22.0 | 0:2stood | -80 -70 -49 -33
+== ai second gather and pool orders
+230.2 | Brouvlel | 11000469 | issued | 
+233.8 | Flarnisa | 11000458 | issued | 
+233.8 | Seicheln | 11000498 | issued | 
+233.8 | Gloushor | 11000492 | issued | 
+233.8 | Gloushor | 11000492 | fired | 
+234.0 | Brouvlel | 11000469 | fired | 
+237.2 | Brouvlel | 11000469 | landed | 
+237.2 | Gloushor | 11000492 | landed | 
+237.7 | Brouvlel | 12190014 | issued | 
+243.8 | Seicheln | 11000498 | cancelled | busy
+243.9 | Flarnisa | 11000458 | cancelled | busy
+244.2 | Brouvlel | 12190014 | cancelled | other_order
+244.2 | Flarnisa | 11000453 | issued | 
+244.2 | Seicheln | 12190014 | issued | 
+246.2 | Brouvlel | 11000458 | issued | 
+252.4 | Brouvlel | 11000458 | fired | 
+254.0 | Seicheln | 12190014 | fired | 
+256.3 | Seicheln | 12190014 | landed | 
+256.8 | Seicheln | 11000498 | issued | 
+259.3 | Flarnisa | 11000453 | cancelled | window_closed
+259.8 | Flarnisa | 12190013 | issued | 
+260.9 | Seicheln | 11000498 | fired | 
+269.8 | Brouvlel | 11000458 | landed | 
+270.3 | Brouvlel | 11000453 | issued | 
+275.4 | Seicheln | 11000498 | landed | 
+276.9 | Seicheln | 12190012 | issued | 
+279.9 | Gloushor | 12190011 | issued | 
+280.4 | Seicheln | 12190012 | fired | 
+282.9 | Seicheln | 12190012 | landed | 
+283.0 | Gloushor | 12190011 | fired | 
+283.4 | Seicheln | 12190010 | issued | 
+284.1 | Flarnisa | 12190013 | fired | 
+284.4 | Brouvlel | 11000453 | cancelled | busy
+284.7 | Seicheln | 12190010 | fired | 
+285.4 | Gloushor | 12190011 | landed | 
+286.4 | Flarnisa | 12190013 | landed | 
+286.9 | Flarnisa | 11000453 | issued | 
+286.9 | Seicheln | 12190010 | landed | 
+== stand 2 -> last kill per key
+1 | 388.0 | 459.0
+2 | 129.0 | 199.0
+3 | 129.0 | 203.0
+4 | 129.0 | 201.0
+5 | 147.0 | 222.0
+6 | 150.0 | 218.0
+7 | 147.0 | 241.0
+8 | 128.0 | 217.0
+9 | 160.0 | 245.0
+10 | 121.0 | 189.0
+11 | 114.0 | 177.0
+12 | 124.0 | 197.0
+13 | 129.0 | 194.0
+14 | 118.0 | 181.0
+== who ended the uses cast_result at apples in combat
+3 | 201.9 | Seicheln | 11000492 | cast_result
+8 | 259.7 | Brouvlel | 11000498 | cast_result
+11 | 171.8 | Brouvlel | 11000469 | cast_result
+13 | 192.6 | Brouvlel | 11000469 | cast_result

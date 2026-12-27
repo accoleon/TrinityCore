@@ -32,11 +32,14 @@
 #include "BotPatrolOrders.h"
 #include "BotPatrolRules.h"
 #include "BotPrepOrders.h"
+#include "BotPullApproachOrders.h"
 #include "BotPullerOrders.h"
 #include "BotSpawnIndex.h"
 #include "BotWayOrders.h"
 #include "BotWayRules.h"
 #include "ConditionMgr.h"
+#include "InstanceBotInfo.h"
+#include "InstanceScript.h"
 #include "PathGenerator.h"
 #include "Spell.h"
 #include "SpellInfo.h"
@@ -193,6 +196,16 @@ namespace
                     if (float const range = spell->GetMaxRange(false); range > 0.0f && (yd <= 0.0f || range < yd))
                         yd = range;
         return yd;
+    }
+
+    /// Whether a click spell of \a use opens an object beside the creature: the core measures its range to the object's place, without the bodies.
+    bool OpensObject(BotGateOrders::GateUse const& use)
+    {
+        if (use.UseType == 2)
+            for (auto const& [entry, info] : sObjectMgr->GetSpellClickInfoMapBounds(use.Entry))
+                if (SpellInfo const* const spell = sSpellMgr->GetSpellInfo(info.spellId, DIFFICULTY_NONE); spell && spell->HasEffect(SPELL_EFFECT_OPEN_LOCK))
+                    return true;
+        return false;
     }
 
     /// \a user leaves a shapeshift form that refuses a click spell of the creature \a entry.
@@ -789,11 +802,39 @@ bool BotGateOrders::GathersPack(BotInstanceController& controller, Player* pulle
     return BotGateRules::GathersPack(wanted.Gathers, clear, beside);
 }
 
-uint32 BotGateOrders::PeaceLeftMs(BotInstanceController& controller, Player* puller, Run const& run, std::vector<Creature*> const& pack, Position const& stand)
+std::vector<Position> BotGateOrders::SpendsOpen(BotInstanceController& controller, Player* puller, Run const& run, uint32 bossEntry)
+{
+    std::vector<Position> places;
+    Party const* const party = FindParty(controller, run);
+    Map* const map = puller->GetMap();
+    std::vector<Gate> const gates = GatesOf(run.MapId);
+    auto const gate = std::find_if(gates.begin(), gates.end(), [bossEntry](Gate const& of) { return of.BossEntry == bossEntry; });
+    if (gate == gates.end() || !party || party->BuiltBoss != bossEntry)
+        return places;
+    for (GateSpawn const& sp : party->Spawns)
+        if (gate->Uses[sp.UseIdx].Part == Part::Spends && !party->Spent.count(sp.Key) && !(map->IsGridLoaded(sp.X, sp.Y) && SpawnSpent(map, sp.Key)))
+            places.emplace_back(sp.X, sp.Y, sp.Z);
+    return places;
+}
+
+bool BotGateOrders::CarriedFights(Run const& run, Player const* puller, uint32 bossEntry)
+{
+    if (!run.Carry.Opening.count(bossEntry))
+        return false;
+    if (run.Chain.ChainGathering)
+        return true;
+    for (auto const& [spawnId, creature] : puller->GetMap()->GetCreatureBySpawnIdStore())
+        if (creature && creature->IsInWorld() && creature->IsAlive() && creature->IsInCombat() && BotCarryOrders::IntoOf(run, creature) == bossEntry
+            && BotDungeonMgr::FightsParty(creature, puller->GetGroup()))
+            return true;
+    return false;
+}
+
+BotGateOrders::Peace BotGateOrders::PeaceLeft(BotInstanceController& controller, Player* puller, Run const& run, std::vector<Creature*> const& pack, Position const& stand)
 {
     std::vector<Gate> const gates = GatesOf(run.MapId);
     uint32 const now = getMSTime();
-    uint32 longest = 0;
+    Peace peace;
     for (Order const& order : std::as_const(controller.OrderBoard()).Of(OrderKind::Gate))
     {
         if (order.Party != run.Group || order.Gate.Step != GateStep::Use || !BotOrder::IsOpen(order.State) || order.Bot == puller->GetGUID())
@@ -811,18 +852,22 @@ uint32 BotGateOrders::PeaceLeftMs(BotInstanceController& controller, Player* pul
                     { { order.Gate.X, order.Gate.Y, BotGateRules::PEACE_REACH_YD } }) != 0;
             }))
             continue;
-        SpellInfo const* const channel = sSpellMgr->GetSpellInfo(HeldClickSpell(*use), DIFFICULTY_NONE);
         bool const fired = order.State == OrderState::Fired;
+        // The instance's script knows when the channel under way ends; of one not begun it knows the shortest.
+        Creature const* const spawn = (order.Gate.SpawnKey >> 56) == 2 ? puller->GetMap()->GetCreatureBySpawnId(order.Gate.SpawnKey & SPAWN_ID_MASK) : nullptr;
+        Optional<uint32> const knownMs = spawn ? InstanceBotInfo::Of(spawn->GetInstanceScript()).GetUseLeftMs(spawn) : Optional<uint32>();
+        SpellInfo const* const channel = knownMs ? nullptr : sSpellMgr->GetSpellInfo(HeldClickSpell(*use), DIFFICULTY_NONE);
         // The way it walks now, a way back from a patrol included; a speed gained for a few seconds does not carry it there.
         std::vector<BotPatrolRules::TrackPoint> walk{ { user->GetPositionX(), user->GetPositionY() } };
         if (!fired)
             for (BotWayRules::Step const& step : BotWayOrders::WalkLeft(user))
                 walk.push_back({ step.X, step.Y });
-        longest = std::max(longest, BotGateRules::PeaceLeftMs(fired ? 0.0f : BotGateRules::PeaceWalkYd(walk, order.Gate.X, order.Gate.Y),
+        peace.Known = peace.Known && fired && (!HeldClickSpell(*use) || user->GetCurrentSpell(CURRENT_CHANNELED_SPELL));
+        peace.LeftMs = std::max(peace.LeftMs, BotGateRules::PeaceLeftMs(fired ? 0.0f : BotGateRules::PeaceWalkYd(walk, order.Gate.X, order.Gate.Y),
             std::min(BotPaceOrders::FootSpeed(user), BotPaceOrders::SteadySpeed(user)),
-            channel ? uint32(std::max(0, channel->GetMaxDuration())) : 0, fired ? getMSTimeDiff(order.StateMs, now) : 0));
+            knownMs ? *knownMs : channel ? uint32(std::max(0, channel->GetMaxDuration())) : 0, fired && !knownMs ? getMSTimeDiff(order.StateMs, now) : 0));
     }
-    return longest;
+    return peace;
 }
 
 bool BotGateOrders::FightsAhead(BotInstanceController& controller, Party const& party, Player* puller, Run& run, Gate const& gate)
@@ -956,6 +1001,61 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
         return *knownNear;
     };
 
+    // The pack carried into the gate's boss leaves its place with the puller that draws it now. A spawn in its reach is free from then on: the member
+    // sets out so that it is there as the pack leaves, and its way counts the creatures that stay.
+    std::vector<Creature*> drawnOff;
+    if (run.Carry.Opening.count(gate.BossEntry) && run.Chain.ChainGathering)
+        for (auto const& [spawnId, creature] : map->GetCreatureBySpawnIdStore())
+            if (creature && creature->IsInWorld() && creature->IsAlive() && !creature->IsInCombat() && BotCarryOrders::IntoOf(run, creature) == gate.BossEntry)
+                drawnOff.push_back(creature);
+    // The puller that stands before that pack for a use that needs peace goes on once the use ends before the pack's first blow.
+    float standsSec = 0.0f;
+    if (run.Carry.PeaceWaits && !drawnOff.empty())
+    {
+        float nearestYd = std::numeric_limits<float>::max();
+        for (Creature const* const creature : drawnOff)
+            nearestYd = std::min(nearestYd, puller->GetExactDist2d(creature));
+        float const leftSec = float(PeaceLeft(controller, puller, run, drawnOff, run.Chain.StandPos).LeftMs) / 1000.0f;
+        standsSec = std::max(0.0f, leftSec - float(BotGateRules::PACK_STRIKES_MS) / 1000.0f - nearestYd / std::max(1.0f, BotPaceOrders::FootSpeed(puller)));
+    }
+    auto const reachesSpawn = [&](Creature const* creature, float x, float y)
+        { return creature->GetExactDist2d(x, y) <= AggroRadius(creature, puller) + BotWayRules::MARGIN_YD; };
+    auto const leavesSpawn = [&](float x, float y)
+        { return std::any_of(drawnOff.begin(), drawnOff.end(), [&](Creature const* creature) { return reachesSpawn(creature, x, y); }); };
+    // The seconds until the puller has drawn the last of them off that spawn.
+    auto const drawnOffSec = [&](float x, float y)
+    {
+        std::vector<std::pair<float, float>> legs;
+        std::vector<bool> takes;
+        for (std::size_t i = run.Pull.WalkLegIdx; run.Pull.WalkGather && i < run.Pull.WalkLegs.size(); ++i)
+        {
+            Run::PullState::WalkLeg const& leg = run.Pull.WalkLegs[i];
+            Creature const* const target = ObjectAccessor::GetCreature(*puller, leg.Target);
+            if (!target)
+                continue;
+            legs.push_back({ target->GetPositionX(), target->GetPositionY() });
+            takes.push_back(std::any_of(drawnOff.begin(), drawnOff.end(), [&](Creature const* creature)
+            {
+                return reachesSpawn(creature, x, y) && (creature->GetGUID() == leg.Target
+                    || std::find(leg.Members.begin(), leg.Members.end(), creature->GetGUID()) != leg.Members.end());
+            }));
+        }
+        return standsSec + BotGateRules::DrawnOffYd({ puller->GetPositionX(), puller->GetPositionY() }, legs, takes, BotPullApproachOrders::TauntReach(puller))
+            / std::max(1.0f, BotPaceOrders::FootSpeed(puller));
+    };
+    std::optional<std::vector<BotDungeonRoute::Threat>> knownStaying;
+    auto const staying = [&]() -> std::vector<BotDungeonRoute::Threat> const&
+    {
+        if (!knownStaying)
+        {
+            std::set<ObjectGuid> without = guards;
+            for (Creature const* const creature : drawnOff)
+                without.insert(creature->GetGUID());
+            knownStaying = BotOfferingOrders::Threats(puller, run, nullptr, false, without);
+        }
+        return *knownStaying;
+    };
+
     // The same without the patrols: a member on its way waits for one to pass (`BotWayOrders`).
     std::optional<std::vector<BotDungeonRoute::Threat>> knownStanding;
     auto const standing = [&]() -> std::vector<BotDungeonRoute::Threat> const&
@@ -975,6 +1075,8 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
     bool const pullerFights = BotPrepOrders::FightsForErrand(run, puller);
     // The pack carried into the gate's boss is on its way: the uses left are spent while the puller holds it.
     bool const carries = run.Carry.Opening.count(gate.BossEntry) != 0;
+    // Until that pack is drawn a member fights the last creatures of the pack before, which die while it walks.
+    bool const carriedFights = CarriedFights(run, puller, gate.BossEntry);
     bool const drawing = run.Chain.ChainGathering;
     std::vector<Position> const pullsLeft = carries ? std::vector<Position>() : PullsLeft(controller, puller, run, gate);
     bool const walked = leads;
@@ -1093,7 +1195,8 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
     // way lane walks (`BotWayOrders`) is led round what the straight line from its place crosses, so it is not asked meanwhile.
     for (Order& order : board.Of(OrderKind::Gate))
         if (order.Party == run.Group && order.Gate.Errand && BotOrder::IsUnfired(order.State))
-            if (Player const* const member = ObjectAccessor::GetPlayer(map, order.Bot); member && !BotWayOrders::Leads(run, order.Bot))
+            if (Player const* const member = ObjectAccessor::GetPlayer(map, order.Bot); member && !BotWayOrders::Leads(run, order.Bot)
+                && !leavesSpawn(order.Gate.X, order.Gate.Y))
                 if (!BotGateRules::ClearWay(member->GetPositionX(), member->GetPositionY(), order.Gate.X, order.Gate.Y,
                     BotGateRules::Without(standing(), BotWayRules::MARGIN_YD), leads || orderDue(order) ? GATE_ROUND_YD : 0.0f))
                     board.SetState(order, OrderState::Cancelled, Reason::WindowClosed, now);
@@ -1327,7 +1430,8 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
         // What is drawn past the spawn finds the member there.
         if (!leads && !guard && BotGateRules::DrawnPast(drawWay, sp.X, sp.Y))
             continue;
-        std::optional<Position> const apart = leads && !guard ? StandOff(puller, use, sp, threats()) : std::nullopt;
+        bool const leaves = leads && !guard && leavesSpawn(sp.X, sp.Y);
+        std::optional<Position> const apart = leads && !guard ? StandOff(puller, use, sp, leaves ? staying() : threats()) : std::nullopt;
         if (apart)
         {
             site.X = apart->GetPositionX();
@@ -1335,9 +1439,27 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
             site.Apart = true;
         }
         // The place apart is nearer to the creatures' reach than a way may pass them.
-        std::vector<BotDungeonRoute::Threat> const& met = apart ? nearThreats() : threats();
+        std::vector<BotDungeonRoute::Threat> const met = apart ? leaves ? BotGateRules::Without(staying(), BotWayRules::MARGIN_YD - GATE_APART_CLEAR_YARDS) : nearThreats()
+            : leaves ? staying() : threats();
+        float const leavesSec = leaves ? drawnOffSec(sp.X, sp.Y) : 0.0f;
+        // The member sets out by the length of its walk, which the straight line falls short of where the floor leads round.
+        auto const inTime = [&](BotGateRules::Helper const& helper)
+        {
+            float yd = std::hypot(site.X - helper.X, site.Y - helper.Y);
+            Movement::PointsArray way;
+            if (Player* const member = members[std::size_t(&helper - helpers.data())]; yd / footSpeed < leavesSec
+                && BotSteer::WalkedPath(member, site.X, site.Y, apart ? apart->GetPositionZ() : sp.Z, way))
+            {
+                float walkYd = 0.0f;
+                for (std::size_t i = 1; i < way.size(); ++i)
+                    walkYd += (way[i] - way[i - 1]).length();
+                yd = std::max(yd, walkYd);
+            }
+            return yd / footSpeed >= leavesSec;
+        };
         for (BotGateRules::Helper const& helper : helpers)
             site.Clear.push_back((leads || BotGateRules::DetourOf(helper.X, helper.Y, site, rallyX, rallyY) <= site.MaxDetourYd)
+                && (!leaves || inTime(helper))
                 && (helper.Rank != 2 || use.Part == Part::Spends || (!pullerFights && pullerYd <= BotDungeonPrepRules::FETCH_YARDS))
                 && BotGateRules::ErrandInReach(helper.Rank == 2, puller->GetExactDist2d(sp.X, sp.Y), healYd)
                 && (!fightEnds || (BotGateRules::NearFight(leftSec, pullerYd)
@@ -1351,7 +1473,7 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
         site.Peace = NeedsPeace(use);
         if (site.Peace)
             for (std::size_t h = 0; h < members.size(); ++h)
-                if (!BotGateRules::PeaceFor(true, members[h]->IsInCombat(), BotGateRules::FightLasts(carries || drawing || walkFight,
+                if (!BotGateRules::PeaceFor(true, members[h]->IsInCombat(), BotGateRules::FightLasts(carriedFights || drawing || walkFight,
                     BotPrepOrders::FightsForErrand(run, members[h]))))
                     site.Clear[h] = false;
         // No patrol notices the member while it stands there.
@@ -1915,7 +2037,7 @@ void BotGateOrders::CarryOutUse(BotInstanceController& controller, Party& party,
     if (errand && NeedsPeace(use) && user->IsInCombat())
     {
         if (!BotGateRules::PeaceFor(true, true, BotGateRules::FightLasts(run.Chain.ChainGathering || run.Gates.WalkFight
-            || run.Carry.Opening.count(target.Of.BossEntry) != 0, BotPrepOrders::FightsForErrand(run, user))))
+            || CarriedFights(run, user, target.Of.BossEntry), BotPrepOrders::FightsForErrand(run, user))))
         {
             close(OrderState::Cancelled, Reason::Busy);
             return;
@@ -1949,7 +2071,7 @@ void BotGateOrders::CarryOutUse(BotInstanceController& controller, Party& party,
         BotAI const* const ai = dynamic_cast<BotAI const*>(user->GetAI());
         bool const covered = ai && ai->InLastingGround(live->GetPositionX(), live->GetPositionY());
         // With lasting ground under the object the member clicks from beside it, as far off as the client lets a player.
-        float const reachYd = BotGateRules::CoveredReach(INTERACTION_DISTANCE + user->GetCombatReach() + live->GetCombatReach(), ClickRange(use));
+        float const reachYd = BotGateRules::CoveredReach(INTERACTION_DISTANCE, ClickRange(use), OpensObject(use) ? 0.0f : user->GetCombatReach() + live->GetCombatReach());
         float const yd = user->GetExactDist2d(live);
         bool const reached = stand ? user->GetExactDist2d(*stand) <= GATE_APART_ARRIVE_YARDS : yd <= GATE_CLICK_YARDS || (covered && yd <= reachYd && !ai->InLastingGround(user->GetPositionX(), user->GetPositionY()));
         if (!reached)

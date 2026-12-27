@@ -426,6 +426,15 @@ namespace BotBurstPlan
         return back <= inSec + config.LateSec;
     }
 
+    bool FullAfterUse(Cooldown const& cooldown, double inSec, Config const& config)
+    {
+        if (cooldown.Charges <= 1 || !cooldown.Ready)
+            return BackAfterUse(cooldown, inSec, config);
+        uint32 const away = cooldown.Charges - std::min(cooldown.Ready, cooldown.Charges);
+        double const nextSec = away && cooldown.NextSec > 0.0 ? cooldown.NextSec : cooldown.Sec;
+        return nextSec + double(away) * cooldown.Sec <= inSec + config.LateSec;
+    }
+
     double StartsInSec(Window const& window, Progress const& progress, double anchorInSec, uint32 nowMs)
     {
         if (progress.At == Phase::Anchored)
@@ -456,9 +465,10 @@ namespace BotBurstPlan
         return best;
     }
 
-    bool Keeps(Step const& step, double startsInSec, Cooldown const& cooldown, Config const& config)
+    bool Keeps(Step const& step, double startsInSec, Cooldown const& cooldown, Config const& config, bool whole)
     {
-        return !BackAfterUse(cooldown, startsInSec + double(step.OffsetMs) / 1000.0, config);
+        double const inSec = startsInSec + double(step.OffsetMs) / 1000.0;
+        return whole ? !FullAfterUse(cooldown, inSec, config) : !BackAfterUse(cooldown, inSec, config);
     }
 
     bool GoesBeforeBoss(Window const& window, double startsInSec, Cooldown const& cooldown)

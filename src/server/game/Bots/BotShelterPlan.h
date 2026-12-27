@@ -20,7 +20,7 @@
 
 #include "BotHazardMgr.h"
 #include "Define.h"
-#include "InstanceScript.h"
+#include "InstanceBotInfo.h"
 #include <algorithm>
 #include <cmath>
 #include <functional>

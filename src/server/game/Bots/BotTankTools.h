@@ -58,6 +58,8 @@ namespace BotTankTools
     /// The spell of \a tank that pulls \a creature to it now: ready, in range and in sight, the creature neither immune to it nor held
     /// in place. 0 with none. \a cooldown: whether the global cooldown counts.
     uint32 ReadyPull(Player* tank, Creature const* creature, bool cooldown = true);
+    /// How far the spells that pull a creature to \a tank reach, of those it knows and has ready; 0 with none.
+    float PullRangeYd(Player* tank);
 
     /// Damage deferred into a pool that ticks on its bearer (Stagger): the aura that defers it, the spell of its ticks, the spell that
     /// clears a part of the pool.

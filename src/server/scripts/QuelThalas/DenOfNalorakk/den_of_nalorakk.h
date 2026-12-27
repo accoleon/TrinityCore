@@ -51,7 +51,8 @@ enum DenOfNalorakkDataTypes
     DATA_URN_PLACED,               // SetGuidData: a player placed an offering in the urn (guid)
     DATA_URN_EATEN,                // SetGuidData: an Avatar of Starvation finished eating at the urn (guid)
     DATA_URN_MEAL,                 // SetGuidData: an Avatar of Starvation begins to eat at the urn (guid)
-    DATA_OFFERINGS_HELD            // GetData: offerings gathered and not placed in an urn yet
+    DATA_OFFERINGS_HELD,           // GetData: offerings gathered and not placed in an urn yet
+    DATA_FISH_BITES_IN             // GetData of a Salmon Pool: ms until the fish of the player that fishes there bites
 };
 
 enum NalorakkTrialState : uint32
@@ -75,6 +76,8 @@ enum DenOfNalorakkCreatureIds
     NPC_BERRY_BUSH_A         = 244941,
     NPC_BERRY_BUSH_B         = 245750,
     NPC_BARREL_OF_APPLES     = 245716,
+    NPC_SALMON_POOL_A        = 245638,
+    NPC_SALMON_POOL_B        = 245698,
     NPC_FOOD_OFFERING        = 245821, // the urns before The Hoardmonger
     NPC_AVATAR_OF_STARVATION = 241805
 };

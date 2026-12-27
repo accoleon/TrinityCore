@@ -286,6 +286,9 @@ namespace BotBurstPlan
     /// Whether a use now leaves \a cooldown with a use ready in \a inSec.
     TC_GAME_API bool BackAfterUse(Cooldown const& cooldown, double inSec, Config const& config);
 
+    /// Whether a use now leaves \a cooldown with every use it can hold in \a inSec.
+    TC_GAME_API bool FullAfterUse(Cooldown const& cooldown, double inSec, Config const& config);
+
     /// The seconds until \a window starts, no sooner than now: from its anchor when that has happened, else from \a anchorInSec, the projected
     /// time of it (negative: not known, which counts as now).
     TC_GAME_API double StartsInSec(Window const& window, Progress const& progress, double anchorInSec, uint32 nowMs);
@@ -308,8 +311,9 @@ namespace BotBurstPlan
     /// gather whose projection, made without a hold, \a passes. The projection is made as a gather begins and says nothing of its last creatures.
     constexpr bool SafeWithout(std::size_t fighting, std::size_t ahead, bool passes) { return fighting * 2 <= ahead || passes; }
 
-    /// Whether a use of \a what now would leave the member without it for its next window: \a startsInSec from now (`StartsInSec`).
-    TC_GAME_API bool Keeps(Step const& step, double startsInSec, Cooldown const& cooldown, Config const& config);
+    /// Whether a use of \a what now would leave the member without it for its next window: \a startsInSec from now (`StartsInSec`). \a whole: the window's
+    /// pack takes every use the cooldown holds, one right after the other (a Subtlety Rogue's second Shadow Dance follows the first).
+    TC_GAME_API bool Keeps(Step const& step, double startsInSec, Cooldown const& cooldown, Config const& config, bool whole = false);
 
     /// One of a member's open steps, in the order of their moments.
     struct Pending

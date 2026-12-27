@@ -23,6 +23,7 @@
 #include "CreatureTextMgr.h"
 #include "CreatureAI.h"
 #include "GameObject.h"
+#include "InstanceBotInfo.h"
 #include "InstanceScript.h"
 #include "Log.h"
 #include "Map.h"
@@ -260,7 +261,7 @@ class instance_den_of_nalorakk : public InstanceMapScript
 public:
     instance_den_of_nalorakk() : InstanceMapScript(DNScriptName, 2825) { }
 
-    struct instance_den_of_nalorakk_InstanceMapScript : public InstanceScript
+    struct instance_den_of_nalorakk_InstanceMapScript : public InstanceScript, public InstanceBotInfo
     {
         instance_den_of_nalorakk_InstanceMapScript(InstanceMap* map) : InstanceScript(map),
             _offeringsGathered(*this, "OfferingsGathered", 0),
@@ -825,7 +826,16 @@ public:
             return mealsMs + uint32(HoardmongerAttackableAfterMeals.count());
         }
 
-        uint32 GetBotBossAttackableInMs(Creature const* boss) const override
+        InstanceBotInfo const* GetBotInfo() const override { return this; }
+
+        Optional<uint32> GetUseLeftMs(Creature const* spawn) const override
+        {
+            if ((spawn->GetEntry() != NPC_SALMON_POOL_A && spawn->GetEntry() != NPC_SALMON_POOL_B) || !spawn->IsAIEnabled())
+                return {};
+            return spawn->AI()->GetData(DATA_FISH_BITES_IN);
+        }
+
+        uint32 GetBossAttackableInMs(Creature const* boss) const override
         {
             if (boss->GetEntry() == BOSS_THE_HOARDMONGER)
                 return HoardmongerAttackableInMs();
@@ -855,7 +865,7 @@ public:
             return left > 0 ? uint32(left) : 0;
         }
 
-        int32 GetBotNextSummonInMs(Creature const* creature) const override
+        int32 GetNextSummonInMs(Creature const* creature) const override
         {
             if (creature->GetGUID() != _naneaArena || !creature->IsAIEnabled())
                 return -1;
@@ -865,7 +875,7 @@ public:
 
         // The cycle's clock and the shelter patches, read by the bot framework: the same constants and patches the
         // cycle itself applies Harsh Winds and Sheltered by.
-        bool GetBotShelterState(BotShelterState& out) const override
+        bool GetShelterState(BotShelterState& out) const override
         {
             if (_windsEnded)
                 return false;

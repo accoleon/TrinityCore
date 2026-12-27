@@ -37,6 +37,8 @@ namespace BotWayRules
     /// The yards every walk of the bots keeps beyond the aggro radius of a standing creature and of a patrol (its place at a time is an
     /// estimate): what the walk strays from its line and the creature steps.
     constexpr float MARGIN_YD = 2.0f;
+    /// So much of that berth a member on an errand gives up where no way round keeps it.
+    constexpr float GRAZE_YD = 1.0f;
     constexpr float PATROL_MARGIN_YD = 3.0f;
     /// A creature this much higher or lower than the walk does not aggro on it.
     constexpr float FLOOR_YD = 8.0f;

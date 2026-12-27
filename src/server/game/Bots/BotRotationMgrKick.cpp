@@ -1019,6 +1019,12 @@ namespace
                 return reach;
             }
         }
+        // A member at a gate's spawn or on its way there does not walk off for a cast: another member kicks it.
+        if (BotGateOrders::HoldsBot(bot))
+        {
+            reach.Why = "gate_use";
+            return reach;
+        }
         float const distance = reach.DistanceYd;
         float const walkYd = KickStepInWalkYd(bot, kick, caster);
         float const speed = std::max(1.0f, bot->GetSpeed(MOVE_RUN));

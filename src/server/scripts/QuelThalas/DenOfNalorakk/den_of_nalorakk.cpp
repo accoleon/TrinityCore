@@ -148,6 +148,17 @@ struct npc_den_of_nalorakk_offering : public ScriptedAI
         }
     }
 
+    /// The ms until the last of the players that fish here has the fish; the shortest a fish takes while nobody does.
+    uint32 GetData(uint32 id) const override
+    {
+        if (id != DATA_FISH_BITES_IN)
+            return 0;
+        uint32 leftMs = 0;
+        for (auto const& [user, biteMs] : _users)
+            leftMs = std::max(leftMs, biteMs);
+        return _users.empty() ? FISH_BITES_FROM : leftMs;
+    }
+
     /// Whether \a player's last use was of this spawn; it is over with the question.
     bool EndUse(Player const* player) { return _users.erase(player->GetGUID()) != 0; }
 

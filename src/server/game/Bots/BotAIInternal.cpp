@@ -284,13 +284,19 @@ namespace BotAIDetail
             return false;
         float const angle = std::atan2(y - fromY, x - fromX);
         float const cosine = std::cos(angle), sine = std::sin(angle);
-        float const startZ = EncounterSpotFloor(bot, x, y);
-        float floorZ = startZ;
-        float const yd = BotGroundWalk::FlightYd(knock.SpeedXY, knock.SpeedZ, float(Movement::gravity), [&](float flown)
+        float const spotZ = EncounterSpotFloor(bot, x, y);
+        auto const surface = [&](float flown)
         {
             constexpr float AboveYd = 6.0f;
             constexpr float DeepestYd = 60.0f;
-            float const z = bot->GetMap()->GetHeight(bot->GetPhaseShift(), x + cosine * flown, y + sine * flown, startZ + AboveYd, true, DeepestYd);
+            return bot->GetMap()->GetHeight(bot->GetPhaseShift(), x + cosine * flown, y + sine * flown, spotZ + AboveYd, true, DeepestYd);
+        };
+        // The flight starts on the surface it is measured over: from a floor read lower, off a slope the bot does not stand on yet, it would end at its first yard.
+        float const startZ = std::max(spotZ, surface(0.0f));
+        float floorZ = startZ;
+        float const yd = BotGroundWalk::FlightYd(knock.SpeedXY, knock.SpeedZ, float(Movement::gravity), [&](float flown)
+        {
+            float const z = surface(flown);
             // No floor there: the member stops at the edge of the world it knows.
             if (z <= INVALID_HEIGHT)
                 return std::numeric_limits<float>::max();

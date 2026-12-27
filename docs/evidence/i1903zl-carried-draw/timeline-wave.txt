@@ -1,0 +1,468 @@
+== The largest differences
+source: member seconds of one key: idle seconds as they are; yards to the tank as the share of the phase they make at 40 yd; a movement ability, an interrupt or an answer as 3 s; the clock by the longer or shorter part. Median of a route's keys before the party's first death; both directions are listed
+
+-- The 30 largest of 104
+#   member s  route         where                who                what                                                                        log    ours   keys
+1      102.9  log-22980036  Razor Dive           party              seconds under the dispellable                                                10.4    4.5    14
+2       57.7  log-22980036  Toxic Spores         party              seconds under the dispellable                                                 5.3    2.0    14
+3       50.4  log-22980036  third gather: draw   Paladin-Holy       yards to the tank                                                            53.3    9.9    11
+4       41.2  log-22980036  valley               party              seconds from third gather kill to draw                                      173.3  214.4    10
+5       34.1  log-22980036  third gather: draw   Paladin-Holy       seconds without a cast, per minute                                           52.0   11.4    11
+6       31.9  log-22980036  Spoiled Supplies     party              seconds under the lasting damage                                              1.4   0.00    14
+7       21.5  log-22980036  first gather: draw   Paladin-Holy       yards to the tank                                                            57.9   17.0    14
+8       20.0  all           Toxic Spores         Rogue-Subtlety     Shadowstrike in the 6 s after, in 10 windows (8 casts in 6, 64 in 118)       13.3    5.4    14
+9       19.6  log-22980036  third gather         party              seconds from third gather draw to stand                                      30.8   50.4    11
+10      19.2  log-22980036  second gather        party              seconds from second gather stand to kill                                     46.2   65.4    11
+11      17.2  log-22980036  valley               party              seconds from valley draw to stand                                            41.7   24.5     4
+12      17.1  log-22980036  first gather: draw   Paladin-Holy       seconds without a cast, per minute                                           54.0    6.3    14
+13      15.2  log-22980036  third gather         party              seconds from third gather stand to kill                                      62.5   47.3    11
+14      14.6  all           Feast of Misery      Paladin-Holy       Flash of Light in the 6 s after, in 10 windows (6 casts in 3, 46 in 57)      20.0    8.1    14
+15      14.0  log-22980036  third gather: draw   Shaman-Elemental   seconds without a cast, per minute                                           40.7   24.1    11
+16      13.6  log-22980036  second gather: draw  Shaman-Elemental   seconds without a cast, per minute                                           51.5   19.9    13
+17      13.6  log-22980036  third gather: draw   Warrior-Arms       yards to the tank                                                            18.6    7.8    11
+18      12.9  log-22980036  third gather         party              seconds from second gather kill to draw                                      14.7   27.7    12
+19      12.6  log-22980036  third gather: draw   Rogue-Subtlety     yards to the tank                                                            16.2    6.1    11
+20      12.4  all           Toxic Spores         DeathKnight-Blood  Death's Advance in the 6 s after, in 10 windows (3 casts in 6, 1 in 118)      5.0   0.08    14
+21      12.4  all           Toxic Spores         Warrior-Arms       Charge in the 6 s after, in 10 windows (4 casts in 6, 21 in 118)              6.7    1.8    14
+22      11.4  log-22980036  third gather: draw   Warrior-Arms       seconds without a cast, per minute                                           51.4   37.8    11
+23      10.6  log-22980036  first gather: stand  Shaman-Elemental   yards to the tank                                                            10.8   17.1    14
+24      10.1  all           Toxic Spores         Warrior-Arms       Heroic Leap in the 6 s after, in 10 windows (3 casts in 6, 12 in 118)         5.0    1.0    14
+25      9.30  log-22980036  second gather: walk  Rogue-Subtlety     seconds without a cast, per minute                                           35.4   55.5    12
+26      8.60  log-22980036  third gather: draw   Rogue-Subtlety     seconds without a cast, per minute                                           33.1   43.3    11
+27      8.50  log-22980036  second gather        party              seconds from first gather kill to draw                                        9.1   0.58    14
+28      8.20  log-22980036  third gather: stand  Warrior-Arms       movement abilities, per minute                                               0.00    3.5    11
+29      8.10  all           Toxic Spores         DeathKnight-Blood  Anti-Magic Shell in the 6 s after, in 10 windows (3 casts in 6, 21 in 118)    5.0    1.8    14
+30      7.90  log-22980036  first gather: walk   Paladin-Holy       seconds without a cast, per minute                                           10.3   47.9     4
+
+-- The keys
+key  route         level  log       read to s  first death s
+aa   log-22980036     21  22980036        570              -
+ab   log-22980036     21  22980036        570              -
+ac   log-22980036     21  22980036        570          204.1
+ad   log-22980036     21  22980036        570              -
+ae   log-22980036     21  22980036        570              -
+af   log-22980036     21  22980036        570              -
+ag   log-22980036     21  22980036        570          137.7
+ah   log-22980036     21  22980036        570              -
+ai   log-22980036     21  22980036        570              -
+aj   log-22980036     21  22980036        570              -
+ak   log-22980036     21  22980036        570              -
+al   log-22980036     21  22980036        565          408.7
+am   log-22980036     21  22980036        570              -
+an   log-22980036     21  22980036        570              -
+note: log 22980036: Nalorakk's pack: never at the marked stand, nearest 21.3 yd
+note: key aa: valley: never at the marked stand, nearest 10.3 yd
+note: key ad: valley: never at the marked stand, nearest 12.7 yd
+note: key af: valley: never at the marked stand, nearest 14.4 yd
+note: key ag: valley: never at the marked stand, nearest 37.0 yd
+note: key ah: second gather: never at the marked stand, nearest 10.6 yd
+note: key ah: valley: never at the marked stand, nearest 33.3 yd
+note: key aj: third gather: never at the marked stand, nearest 30.5 yd
+note: key ak: valley: never at the marked stand, nearest 12.6 yd
+note: key an: valley: never at the marked stand, nearest 12.6 yd
+
+== Phases by event: log / ours
+source: draw: a gather's begin; stand: its stand; kill: its end; phases: the route's `phase` lines in the dungeon guide. A phase begins at the first blow on a creature it marks and ends at the last death of one; a gather's stand begins at the first second from its begin at which the tank is within 10 yd of the marked stand point; a way runs from the end before it to the next begin
+
+-- Seconds of the key
+route         place          event  log  ours, median  keys  each key                                                                                         after a death
+log-22980036  first gather   draw    16            15    14  aa:15 ab:15 ac:15 ad:15 ae:15 af:15 ag:15 ah:15 ai:15 aj:15 ak:15 al:15 am:15 an:15                          -
+log-22980036  first gather   stand   31            37    14  aa:37 ab:37 ac:46 ad:33 ae:37 af:42 ag:49 ah:38 ai:33 aj:34 ak:36 al:33 am:41 an:34                          -
+log-22980036  first gather   kill   104           108    14  aa:107 ab:126 ac:109 ad:113 ae:94 af:105 ag:109 ah:136 ai:96 aj:97 ak:122 al:106 am:98 an:108                -
+log-22980036  second gather  draw   113           108    14  aa:115 ab:100 ac:121 ad:107 ae:92 af:102 ag:102 ah:141 ai:109 aj:120 ak:120 al:116 am:100 an:92              -
+log-22980036  second gather  stand  138           138    13  aa:144 ab:123 ac:147 ad:138 ae:117 af:130 ag:130 ai:139 aj:144 ak:149 al:139 am:119 an:113                   -
+log-22980036  second gather  kill   184           199    12  aa:203 ab:186 ad:200 ae:183 af:193 ah:231 ai:198 aj:224 ak:215 al:215 am:192 an:181              ac:229 ag:207
+log-22980036  third gather   draw   198           225    12  aa:231 ab:215 ad:222 ae:201 af:225 ah:262 ai:226 aj:247 ak:242 al:240 am:219 an:214              ac:247 ag:235
+log-22980036  third gather   stand  229           276    11  aa:283 ab:252 ad:261 ae:263 af:286 ah:311 ai:276 ak:301 al:275 am:255 an:277                     ac:292 ag:288
+log-22980036  third gather   kill   292           312    12  aa:306 ab:300 ad:312 ae:290 af:308 ah:339 ai:326 aj:328 ak:351 al:323 am:307 an:312              ac:344 ag:308
+log-22980036  valley         draw   465           532    10  aa:522 ab:507 ad:526 ae:528 af:554 ah:563 ai:537 ak:551 am:505 an:537                            ac:549 ag:568
+log-22980036  valley         stand  507           542     4  ab:530 ae:554 ai:568 am:525                                                                      ac:570
+
+== Members by phase: log / ours
+source: places at casts on both sides; a second counts as without a cast from 2.5 s after the last one, over the spells both sides cast; a phase our keys end early is compared with as many seconds of the log's; dead seconds left out
+
+-- log-22980036, log 22980036: before the party's first death
+phase                 member             keys  s        yd to the tank  % over 30 yd  yd moved/min  s without a cast/min  casts/min    lowest health %  movement abilities
+first gather: draw    DeathKnight-Blood    14  16 / 21  - / -           - / -         469 / 409     0.0 / 2.1             57.6 / 66.0  55 / 87          Death's Advance 1.0 / Death's Advance 2.0
+first gather: draw    Paladin-Holy         14  16 / 21  58 / 17         100 / 3       302 / 280     54.0 / 6.3            7.7 / 44.6   100 / 87         Divine Steed 1.0 / Divine Steed 1.4
+first gather: draw    Rogue-Subtlety       14  16 / 21  19 / 14         0 / 10        408 / 249     25.3 / 23.6           26.9 / 30.6  26 / 80          - / Shadowstep 1.8, Sprint 0.1
+first gather: draw    Warrior-Arms         14  16 / 21  20 / 14         25 / 0        372 / 314     39.5 / 22.5           15.4 / 34.3  86 / 92          - / Charge 2.0, Heroic Leap 0.4
+first gather: draw    Shaman-Elemental     14  16 / 21  22 / 15         0 / 0         297 / 350     29.3 / 11.0           15.4 / 30.4  87 / 90          Wind Rush Totem 1.0, Ghost Wolf 1.0 / Spirit Walk 1.0
+first gather: stand   DeathKnight-Blood    14  72 / 67  - / -           - / -         85 / 106      0.0 / 0.0             76.6 / 78.8  0 / 45           - / Death's Advance 1.2
+first gather: stand   Paladin-Holy         14  72 / 67  4 / 7           5 / 0         147 / 154     0.2 / 0.3             54.9 / 59.5  53 / 60          - / Divine Steed 1.2
+first gather: stand   Rogue-Subtlety       14  72 / 67  3 / 5           0 / 1         117 / 158     0.5 / 0.2             64.1 / 68.5  31 / 72          - / Shadowstep 1.1, Sprint 0.7
+first gather: stand   Warrior-Arms         14  72 / 67  2 / 7           0 / 1         101 / 150     0.0 / 2.8             73.2 / 61.8  52 / 75          Charge 1.0 / Charge 1.5, Heroic Leap 0.5
+first gather: stand   Shaman-Elemental     14  72 / 67  11 / 17         0 / 0         97 / 93       2.1 / 1.5             59.1 / 61.0  50 / 73          - / Spirit Walk 0.9, Ghost Wolf 0.5
+second gather: draw   DeathKnight-Blood    13  25 / 26  - / -           - / -         350 / 391     4.6 / 9.0             50.6 / 48.3  73 / 82          Death's Advance 2.0 / Death's Advance 1.1
+second gather: draw   Paladin-Holy         13  25 / 26  24 / 18         40 / 26       431 / 361     11.9 / 6.7            36.1 / 41.7  56 / 71          Divine Steed 1.0 / Divine Steed 1.2
+second gather: draw   Rogue-Subtlety       13  25 / 26  6 / 14          0 / 0         396 / 374     13.3 / 17.0           38.5 / 41.7  52 / 82          Sprint 1.0 / Shadowstep 1.4, Sprint 0.6
+second gather: draw   Warrior-Arms         13  25 / 26  11 / 13         0 / 0         370 / 382     4.6 / 9.8             48.2 / 41.0  72 / 86          Charge 1.0 / Charge 1.5, Heroic Leap 0.8
+second gather: draw   Shaman-Elemental     13  25 / 26  10 / 16         0 / 0         276 / 343     51.5 / 19.9           4.8 / 30.2   100 / 85         - / Spirit Walk 0.4, Wind Rush Totem 0.3, Ghost Wolf 0.2
+second gather: stand  DeathKnight-Blood    12  46 / 64  - / -           - / -         60 / 43       0.0 / 0.0             75.3 / 70.9  54 / 60          - / Death's Advance 0.1
+second gather: stand  Paladin-Holy         12  46 / 64  9 / 6           0 / 0         69 / 69       0.0 / 0.1             50.6 / 48.8  84 / 53          - / Divine Steed 0.2
+second gather: stand  Rogue-Subtlety       12  46 / 64  3 / 6           0 / 0         67 / 87       0.8 / 1.5             70.1 / 66.3  82 / 61          - / Sprint 0.6, Shadowstep 0.2
+second gather: stand  Warrior-Arms         12  46 / 64  5 / 5           0 / 0         75 / 87       0.6 / 5.8             63.6 / 54.6  52 / 57          - / Charge 0.2, Heroic Leap 0.2
+second gather: stand  Shaman-Elemental     12  46 / 64  15 / 13         0 / 0         47 / 40       0.4 / 3.2             59.7 / 52.4  49 / 53          - / Spirit Walk 0.8, Ghost Wolf 0.2
+second gather: walk   DeathKnight-Blood    12  15 / 28  - / -           - / -         611 / 320     48.6 / 50.6           4.1 / 4.3    100 / 100        - / Death's Advance 0.9
+second gather: walk   Paladin-Holy         12  15 / 28  - / -           - / -         333 / 272     41.5 / 50.8           4.1 / 2.2    100 / 100        Divine Steed 1.0 / Divine Steed 0.8
+second gather: walk   Rogue-Subtlety       12  15 / 28  - / -           - / -         685 / 190     35.4 / 55.5           8.2 / 1.8    100 / 100        Sprint 1.0 / Sprint 0.5
+second gather: walk   Warrior-Arms         12  15 / 28  - / -           - / -         296 / 226     43.3 / 49.3           4.1 / 2.5    100 / 100        Heroic Leap 1.0 / Heroic Leap 0.8
+second gather: walk   Shaman-Elemental     12  15 / 28  - / -           - / -         249 / 233     42.0 / 53.3           8.2 / 2.4    100 / 100        Spirit Walk 1.0, Ghost Wolf 1.0 / Ghost Wolf 1.2, Spirit Walk 0.1
+third gather: draw    DeathKnight-Blood    11  31 / 50  - / -           - / -         290 / 158     4.7 / 1.2             58.4 / 66.0  34 / 80          Death's Advance 2.0 / Death's Advance 1.3
+third gather: draw    Paladin-Holy         11  31 / 50  53 / 10         70 / 0        243 / 182     52.0 / 11.4           5.8 / 38.1   100 / 100        Blessing of Freedom 1.0, Divine Steed 1.0 / Divine Steed 1.7
+third gather: draw    Rogue-Subtlety       11  31 / 50  16 / 6          23 / 0        246 / 150     33.1 / 43.3           15.6 / 13.8  73 / 89          - / Shadowstep 0.9, Sprint 0.5
+third gather: draw    Warrior-Arms         11  31 / 50  19 / 8          0 / 6         218 / 164     51.4 / 37.8           7.8 / 20.2   87 / 100         - / Charge 1.3, Heroic Leap 1.0
+third gather: draw    Shaman-Elemental     11  31 / 50  20 / 18         0 / 11        193 / 165     40.7 / 24.1           9.7 / 33.0   100 / 100        - / Ghost Wolf 1.0, Spirit Walk 0.9, Wind Rush Totem 0.3
+third gather: stand   DeathKnight-Blood    11  35 / 47  - / -           - / -         155 / 103     0.0 / 0.0             72.8 / 68.5  65 / 63          - / -
+third gather: stand   Paladin-Holy         11  35 / 47  10 / 12         0 / 0         139 / 96      0.2 / 0.0             45.1 / 51.6  59 / 62          - / Divine Steed 0.8
+third gather: stand   Rogue-Subtlety       11  35 / 47  6 / 9           0 / 0         149 / 147     9.8 / 1.2             55.5 / 69.8  88 / 68          - / Shadowstep 1.5, Sprint 0.5
+third gather: stand   Warrior-Arms         11  35 / 47  6 / 9           0 / 0         156 / 138     0.0 / 4.9             65.9 / 60.9  53 / 65          - / Charge 1.9, Heroic Leap 0.2
+third gather: stand   Shaman-Elemental     11  35 / 47  16 / 20         13 / 0        74 / 78       3.3 / 0.7             53.8 / 53.9  52 / 59          - / Ghost Wolf 0.4, Spirit Walk 0.4
+first gather: walk    DeathKnight-Blood     4  9 / 13   - / -           - / -         584 / 376     44.5 / 46.8           6.6 / 5.6    100 / 100        - / Death's Advance 0.2
+first gather: walk    Paladin-Holy          4  9 / 13   - / -           - / -         322 / 275     10.3 / 47.9           19.7 / 2.3   82 / 100         - / Divine Steed 0.2
+first gather: walk    Rogue-Subtlety        4  9 / 13   - / -           - / -         391 / 287     50.8 / 45.9           0.0 / 5.6    100 / 100        - / Sprint 0.5
+first gather: walk    Warrior-Arms          4  9 / 13   - / -           - / -         524 / 276     43.6 / 39.6           0.0 / 5.6    - / 100          - / Heroic Leap 0.5
+first gather: walk    Shaman-Elemental      4  9 / 13   - / -           - / -         284 / 262     48.8 / 51.0           0.0 / 1.3    - / 100          - / Ghost Wolf 0.5
+
+-- log-22980036, log 22980036: after the party's first death (the log's whole phase)
+phase                 member             keys  s        yd to the tank  % over 30 yd  yd moved/min  s without a cast/min  casts/min    lowest health %  movement abilities
+second gather: stand  DeathKnight-Blood     2  46 / 47  - / -           - / -         60 / 42       0.0 / 0.0             75.3 / 66.3  54 / 63          - / Death's Advance 0.5
+second gather: stand  Paladin-Holy          2  46 / 47  9 / 3           0 / 0         69 / 65       0.0 / 0.0             50.6 / 51.0  84 / 49          - / -
+second gather: stand  Rogue-Subtlety        2  46 / 43  3 / 3           0 / 0         67 / 121      0.8 / 1.6             70.1 / 66.8  82 / 45          - / Shadowstep 0.5, Sprint 0.5
+second gather: stand  Warrior-Arms          2  46 / 47  5 / 6           0 / 1         75 / 137      0.6 / 8.0             63.6 / 54.0  52 / 60          - / Charge 2.0, Heroic Leap 0.5
+second gather: stand  Shaman-Elemental      2  46 / 42  15 / 8          0 / 0         47 / 21       0.4 / 5.7             59.7 / 42.6  49 / 57          - / -
+second gather: walk   DeathKnight-Blood     2  15 / 23  - / -           - / -         611 / 381     48.6 / 52.4           4.1 / 3.7    100 / 100        - / Death's Advance 0.5
+second gather: walk   Paladin-Holy          2  15 / 23  - / -           - / -         333 / 314     41.5 / 48.4           4.1 / 2.7    100 / 100        Divine Steed 1.0 / Divine Steed 0.5
+second gather: walk   Rogue-Subtlety        2  15 / 23  - / -           - / -         685 / 236     35.4 / 53.2           8.2 / 1.6    100 / 100        Sprint 1.0 / Sprint 0.5
+second gather: walk   Warrior-Arms          2  15 / 23  - / -           - / -         296 / 220     43.3 / 50.0           4.1 / 4.3    100 / 100        Heroic Leap 1.0 / Heroic Leap 0.5
+second gather: walk   Shaman-Elemental      2  15 / 23  - / -           - / -         249 / 257     42.0 / 51.4           8.2 / 3.7    100 / 100        Spirit Walk 1.0, Ghost Wolf 1.0 / Ghost Wolf 1.0, Spirit Walk 0.5
+third gather: draw    DeathKnight-Blood     2  31 / 49  - / -           - / -         290 / 155     4.7 / 0.8             58.4 / 68.2  34 / 78          Death's Advance 2.0 / Death's Advance 1.0
+third gather: draw    Paladin-Holy          2  31 / 49  53 / 11         70 / 2        243 / 213     52.0 / 14.4           5.8 / 35.2   100 / 98         Blessing of Freedom 1.0, Divine Steed 1.0 / Divine Steed 2.0
+third gather: draw    Rogue-Subtlety        2  31 / 49  16 / 8          23 / 3        246 / 203     33.1 / 41.5           15.6 / 14.4  73 / 100         - / Shadowstep 1.0, Sprint 0.5
+third gather: draw    Warrior-Arms          2  31 / 49  19 / 9          0 / 0         218 / 195     51.4 / 30.5           7.8 / 24.3   87 / 100         - / Charge 2.0, Heroic Leap 1.5
+third gather: draw    Shaman-Elemental      2  31 / 49  20 / 14         0 / 13        193 / 159     40.7 / 34.9           9.7 / 24.8   100 / 93         - / Spirit Walk 0.5, Ghost Wolf 0.5
+third gather: stand   DeathKnight-Blood     2  35 / 36  - / -           - / -         155 / 83      0.0 / 0.0             72.8 / 68.5  65 / 74          - / -
+third gather: stand   Paladin-Holy          2  35 / 36  10 / 11         0 / 0         139 / 103     0.2 / 0.7             45.1 / 51.1  59 / 45          - / Divine Steed 0.5
+third gather: stand   Rogue-Subtlety        2  35 / 36  6 / 9           0 / 0         149 / 91      9.8 / 1.5             55.5 / 71.9  88 / 77          - / Shadowstep 1.0
+third gather: stand   Warrior-Arms          2  35 / 36  6 / 8           0 / 0         156 / 107     0.0 / 4.2             65.9 / 60.3  53 / 73          - / Charge 1.0
+third gather: stand   Shaman-Elemental      2  35 / 36  16 / 18         13 / 0        74 / 68       3.3 / 0.0             53.8 / 57.7  52 / 55          - / -
+
+== Offerings and other clicks
+
+-- Clicks to the same second (each key's first death or end), median
+route         kind      log   ours  keys
+log-22980036  offering  6.00  6.00    14
+log-22980036  incense   2.00  0.00    14
+
+-- Our orders not carried out
+route         order      reason         orders
+log-22980036  gate use   other_order        36
+log-22980036  gate walk  need_gone          22
+log-22980036  boon       window_closed      12
+log-22980036  gate use   deadline            6
+log-22980036  gate use   need_gone           5
+log-22980036  gate use   window_closed       3
+log-22980036  gate use   busy                3
+log-22980036  gate walk  other_order         1
+log-22980036  boon       unknown             1
+
+-- log-22980036 / log 22980036
+side  key       second  who               what              phase                     the others within 5 s
+log   22980036      15  Rogue-Subtlety    Gather Berries                           -  Paladin-Holy 0 casts; Warrior-Arms 1 casts, 39 yd; Shaman-Elemental 0 casts; DeathKnight-Blood 6 casts
+log   22980036      29  Paladin-Holy      Burn Incense      first gather: draw        Rogue-Subtlety 7 casts, 17 yd; Warrior-Arms 6 casts, 13 yd; Shaman-Elemental 3 casts, 19 yd; DeathKnight-Blood 11 casts
+log   22980036     209  Paladin-Holy      Placing Offering  third gather: draw        Rogue-Subtlety 2 casts, 32 yd; Warrior-Arms 0 casts; Shaman-Elemental 0 casts; DeathKnight-Blood 13 casts
+log   22980036     212  Paladin-Holy      Placing Offering  third gather: draw        Rogue-Subtlety 2 casts, 19 yd; Warrior-Arms 0 casts; Shaman-Elemental 0 casts; DeathKnight-Blood 15 casts
+log   22980036     215  Paladin-Holy      Placing Offering  third gather: draw        Rogue-Subtlety 3 casts, 13 yd; Warrior-Arms 0 casts; Shaman-Elemental 1 casts, 42 yd; DeathKnight-Blood 13 casts
+log   22980036     218  Paladin-Holy      Placing Offering  third gather: draw        Rogue-Subtlety 4 casts, 16 yd; Warrior-Arms 0 casts; Shaman-Elemental 3 casts, 26 yd; DeathKnight-Blood 11 casts
+log   22980036     221  Paladin-Holy      Placing Offering  third gather: draw        Rogue-Subtlety 6 casts, 14 yd; Warrior-Arms 2 casts, 16 yd; Shaman-Elemental 4 casts, 20 yd; DeathKnight-Blood 10 casts
+log   22980036     226  Paladin-Holy      Placing Offering  third gather: draw        Rogue-Subtlety 4 casts, 10 yd; Warrior-Arms 7 casts, 12 yd; Shaman-Elemental 7 casts, 1 yd; DeathKnight-Blood 5 casts
+log   22980036     457  Paladin-Holy      Burn Incense      walk to the valley: walk  Rogue-Subtlety 1 casts; Warrior-Arms 0 casts; Shaman-Elemental 0 casts; DeathKnight-Blood 0 casts
+ours  aa            14  Rogue-Subtlety    Berry Bush                               -  DeathKnight-Blood 6 casts; Paladin-Holy 4 casts, 5 yd; Warrior-Arms 4 casts, 9 yd; Shaman-Elemental 3 casts, 31 yd
+ours  aa           197  Rogue-Subtlety    Barrel of Apples  second gather: stand      DeathKnight-Blood 11 casts; Paladin-Holy 8 casts, 5 yd; Warrior-Arms 7 casts, 5 yd; Shaman-Elemental 9 casts, 8 yd
+ours  aa           202  Shaman-Elemental  Barrel of Apples  second gather: stand      DeathKnight-Blood 7 casts; Paladin-Holy 5 casts, 4 yd; Rogue-Subtlety 5 casts, 4 yd; Warrior-Arms 4 casts, 5 yd
+ours  aa           213  Rogue-Subtlety    Salmon Pool       second gather: walk       DeathKnight-Blood 0 casts; Paladin-Holy 1 casts; Warrior-Arms 0 casts; Shaman-Elemental 1 casts
+ours  aa           224  Shaman-Elemental  Food Offering     second gather: walk       DeathKnight-Blood 0 casts; Paladin-Holy 0 casts; Rogue-Subtlety 0 casts; Warrior-Arms 0 casts
+ours  aa           227  Warrior-Arms      entry 245698      second gather: walk       DeathKnight-Blood 1 casts; Paladin-Holy 0 casts; Rogue-Subtlety 0 casts; Shaman-Elemental 0 casts
+ours  aa           228  Shaman-Elemental  Food Offering     second gather: walk       DeathKnight-Blood 2 casts; Paladin-Holy 0 casts; Rogue-Subtlety 0 casts; Warrior-Arms 0 casts
+ours  aa           237  Shaman-Elemental  Barrel of Apples  third gather: draw        DeathKnight-Blood 12 casts; Paladin-Holy 5 casts, 12 yd; Rogue-Subtlety 0 casts; Warrior-Arms 1 casts, 35 yd
+ours  aa           247  Warrior-Arms      Food Offering     third gather: draw        DeathKnight-Blood 8 casts; Paladin-Holy 9 casts, 9 yd; Rogue-Subtlety 0 casts; Shaman-Elemental 2 casts, 30 yd
+ours  aa           248  Shaman-Elemental  Food Offering     third gather: draw        DeathKnight-Blood 9 casts; Paladin-Holy 8 casts, 9 yd; Rogue-Subtlety 0 casts; Warrior-Arms 1 casts, 25 yd
+ours  aa           253  Warrior-Arms      Food Offering     third gather: draw        DeathKnight-Blood 9 casts; Paladin-Holy 9 casts, 6 yd; Rogue-Subtlety 0 casts; Shaman-Elemental 9 casts, 19 yd
+ours  aa           267  Rogue-Subtlety    Food Offering     third gather: draw        DeathKnight-Blood 11 casts; Paladin-Holy 8 casts, 1 yd; Warrior-Arms 7 casts, 3 yd; Shaman-Elemental 6 casts, 3 yd
+ours  ab            14  Rogue-Subtlety    Berry Bush                               -  DeathKnight-Blood 5 casts; Paladin-Holy 2 casts, 9 yd; Warrior-Arms 3 casts, 57 yd; Shaman-Elemental 4 casts, 32 yd
+ours  ab           180  Rogue-Subtlety    Barrel of Apples  second gather: stand      DeathKnight-Blood 11 casts; Paladin-Holy 9 casts, 9 yd; Warrior-Arms 7 casts, 3 yd; Shaman-Elemental 8 casts, 12 yd
+ours  ab           184  Shaman-Elemental  Barrel of Apples  second gather: stand      DeathKnight-Blood 8 casts; Paladin-Holy 8 casts, 6 yd; Rogue-Subtlety 4 casts, 9 yd; Warrior-Arms 5 casts, 6 yd
+ours  ab           197  Warrior-Arms      Salmon Pool       second gather: walk       DeathKnight-Blood 1 casts; Paladin-Holy 0 casts; Rogue-Subtlety 0 casts; Shaman-Elemental 0 casts
+ours  ab           203  Shaman-Elemental  entry 245698      second gather: walk       DeathKnight-Blood 0 casts; Paladin-Holy 0 casts; Rogue-Subtlety 0 casts; Warrior-Arms 1 casts
+ours  ab           204  Rogue-Subtlety    Barrel of Apples  second gather: walk       DeathKnight-Blood 0 casts; Paladin-Holy 0 casts; Warrior-Arms 1 casts; Shaman-Elemental 0 casts
+ours  ab           220  Shaman-Elemental  Food Offering     third gather: draw        DeathKnight-Blood 12 casts; Paladin-Holy 4 casts, 11 yd; Rogue-Subtlety 0 casts; Warrior-Arms 0 casts
+ours  ab           223  Shaman-Elemental  Food Offering     third gather: draw        DeathKnight-Blood 12 casts; Paladin-Holy 7 casts, 10 yd; Rogue-Subtlety 0 casts; Warrior-Arms 0 casts
+ours  ab           226  Shaman-Elemental  Food Offering     third gather: draw        DeathKnight-Blood 12 casts; Paladin-Holy 9 casts, 29 yd; Rogue-Subtlety 0 casts; Warrior-Arms 0 casts
+ours  ab           230  Shaman-Elemental  Food Offering     third gather: draw        DeathKnight-Blood 10 casts; Paladin-Holy 10 casts, 7 yd; Rogue-Subtlety 2 casts, 8 yd; Warrior-Arms 1 casts, 66 yd
+ours  ab           232  Warrior-Arms      Barrel of Apples  third gather: draw        DeathKnight-Blood 11 casts; Paladin-Holy 9 casts, 9 yd; Rogue-Subtlety 3 casts, 6 yd; Shaman-Elemental 7 casts, 16 yd
+ours  ab           233  Rogue-Subtlety    Food Offering     third gather: draw        DeathKnight-Blood 12 casts; Paladin-Holy 10 casts, 10 yd; Warrior-Arms 1 casts, 68 yd; Shaman-Elemental 7 casts, 15 yd
+ours  ab           237  Shaman-Elemental  Food Offering     third gather: draw        DeathKnight-Blood 11 casts; Paladin-Holy 9 casts, 10 yd; Rogue-Subtlety 9 casts, 2 yd; Warrior-Arms 3 casts, 68 yd
+ours  ac            14  Rogue-Subtlety    Berry Bush                               -  DeathKnight-Blood 5 casts; Paladin-Holy 2 casts, 1 yd; Warrior-Arms 3 casts, 12 yd; Shaman-Elemental 3 casts, 31 yd
+ours  ac           223  Warrior-Arms      Barrel of Apples  second gather: stand      DeathKnight-Blood 11 casts; Paladin-Holy 9 casts, 3 yd; Rogue-Subtlety 10 casts, 2 yd; Shaman-Elemental 5 casts, 2 yd
+ours  ac           227  Shaman-Elemental  Barrel of Apples  second gather: stand      DeathKnight-Blood 7 casts; Paladin-Holy 6 casts, 0 yd; Rogue-Subtlety 6 casts, 0 yd; Warrior-Arms 6 casts, 0 yd
+ours  ac           240  Rogue-Subtlety    Salmon Pool       second gather: walk       DeathKnight-Blood 0 casts; Paladin-Holy 0 casts; Warrior-Arms 0 casts; Shaman-Elemental 0 casts
+ours  ac           247  Shaman-Elemental  Food Offering     second gather: walk       DeathKnight-Blood 7 casts; Paladin-Holy 1 casts, 18 yd; Rogue-Subtlety 0 casts; Warrior-Arms 0 casts
+ours  ac           250  Warrior-Arms      entry 245698      third gather: draw        DeathKnight-Blood 11 casts; Paladin-Holy 2 casts, 36 yd; Rogue-Subtlety 0 casts; Shaman-Elemental 0 casts
+ours  ac           260  Shaman-Elemental  Barrel of Apples  third gather: draw        DeathKnight-Blood 7 casts; Paladin-Holy 7 casts, 11 yd; Rogue-Subtlety 0 casts; Warrior-Arms 3 casts, 10 yd
+ours  ac           269  Warrior-Arms      Food Offering     third gather: draw        DeathKnight-Blood 12 casts; Paladin-Holy 4 casts, 30 yd; Rogue-Subtlety 0 casts; Shaman-Elemental 2 casts, 74 yd
+ours  ac           269  Paladin-Holy      Food Offering     third gather: draw        DeathKnight-Blood 12 casts; Rogue-Subtlety 0 casts; Warrior-Arms 3 casts, 28 yd; Shaman-Elemental 2 casts, 74 yd
+ours  ac           272  Warrior-Arms      Food Offering     third gather: draw        DeathKnight-Blood 12 casts; Paladin-Holy 6 casts, 18 yd; Rogue-Subtlety 1 casts, 26 yd; Shaman-Elemental 2 casts, 28 yd
+ours  ac           273  Shaman-Elemental  Food Offering     third gather: draw        DeathKnight-Blood 12 casts; Paladin-Holy 7 casts, 13 yd; Rogue-Subtlety 1 casts, 26 yd; Warrior-Arms 5 casts, 23 yd
+ours  ac           275  Rogue-Subtlety    Food Offering     third gather: draw        DeathKnight-Blood 12 casts; Paladin-Holy 8 casts, 8 yd; Warrior-Arms 6 casts, 23 yd; Shaman-Elemental 5 casts, 28 yd
+ours  ad            14  Rogue-Subtlety    Berry Bush                               -  DeathKnight-Blood 5 casts; Paladin-Holy 3 casts, 4 yd; Warrior-Arms 3 casts, 2 yd; Shaman-Elemental 4 casts, 28 yd
+ours  ad           193  Shaman-Elemental  Barrel of Apples  second gather: stand      DeathKnight-Blood 10 casts; Paladin-Holy 8 casts, 8 yd; Rogue-Subtlety 10 casts, 2 yd; Warrior-Arms 11 casts, 5 yd
+ours  ad           197  Rogue-Subtlety    Barrel of Apples  second gather: stand      DeathKnight-Blood 8 casts; Paladin-Holy 8 casts, 5 yd; Warrior-Arms 9 casts, 6 yd; Shaman-Elemental 2 casts, 15 yd
+ours  ad           213  Warrior-Arms      Salmon Pool       second gather: walk       DeathKnight-Blood 0 casts; Paladin-Holy 1 casts; Rogue-Subtlety 0 casts; Shaman-Elemental 0 casts
+ours  ad           216  Rogue-Subtlety    Food Offering     second gather: walk       DeathKnight-Blood 0 casts; Paladin-Holy 1 casts; Warrior-Arms 1 casts; Shaman-Elemental 0 casts
+ours  ad           219  Shaman-Elemental  entry 245698      second gather: walk       DeathKnight-Blood 2 casts; Paladin-Holy 0 casts; Rogue-Subtlety 0 casts; Warrior-Arms 1 casts, 105 yd
+ours  ad           232  Shaman-Elemental  Food Offering     third gather: draw        DeathKnight-Blood 11 casts; Paladin-Holy 5 casts, 9 yd; Rogue-Subtlety 0 casts; Warrior-Arms 0 casts
+ours  ad           235  Shaman-Elemental  Food Offering     third gather: draw        DeathKnight-Blood 11 casts; Paladin-Holy 9 casts, 9 yd; Rogue-Subtlety 0 casts; Warrior-Arms 3 casts, 32 yd
+ours  ad           235  Rogue-Subtlety    Barrel of Apples  third gather: draw        DeathKnight-Blood 11 casts; Paladin-Holy 8 casts, 9 yd; Warrior-Arms 3 casts, 32 yd; Shaman-Elemental 1 casts, 31 yd
+ours  ad           239  Shaman-Elemental  Food Offering     third gather: draw        DeathKnight-Blood 9 casts; Paladin-Holy 5 casts, 4 yd; Rogue-Subtlety 1 casts, 64 yd; Warrior-Arms 6 casts, 8 yd
+ours  ad           241  Warrior-Arms      Food Offering     third gather: draw        DeathKnight-Blood 9 casts; Paladin-Holy 6 casts, 7 yd; Rogue-Subtlety 1 casts, 66 yd; Shaman-Elemental 8 casts, 25 yd
+ours  ad           244  Paladin-Holy      Food Offering     third gather: draw        DeathKnight-Blood 9 casts; Rogue-Subtlety 5 casts, 61 yd; Warrior-Arms 5 casts, 12 yd; Shaman-Elemental 9 casts, 12 yd
+ours  ae            14  Rogue-Subtlety    Berry Bush                               -  DeathKnight-Blood 7 casts; Paladin-Holy 2 casts, 2 yd; Warrior-Arms 4 casts, 2 yd; Shaman-Elemental 4 casts, 28 yd
+ours  ae           178  Warrior-Arms      Barrel of Apples  second gather: stand      DeathKnight-Blood 10 casts; Paladin-Holy 9 casts, 3 yd; Rogue-Subtlety 6 casts, 3 yd; Shaman-Elemental 9 casts, 16 yd
+ours  ae           179  Rogue-Subtlety    Barrel of Apples  second gather: stand      DeathKnight-Blood 10 casts; Paladin-Holy 9 casts, 3 yd; Warrior-Arms 6 casts, 18 yd; Shaman-Elemental 9 casts, 16 yd
+ours  ae           192  Shaman-Elemental  Salmon Pool       second gather: walk       DeathKnight-Blood 0 casts; Paladin-Holy 1 casts; Rogue-Subtlety 1 casts; Warrior-Arms 0 casts
+ours  ae           196  Rogue-Subtlety    entry 245698      second gather: walk       DeathKnight-Blood 0 casts; Paladin-Holy 0 casts; Warrior-Arms 0 casts; Shaman-Elemental 0 casts
+ours  ae           206  Warrior-Arms      Food Offering     third gather: draw        DeathKnight-Blood 13 casts; Paladin-Holy 3 casts, 8 yd; Rogue-Subtlety 0 casts; Shaman-Elemental 1 casts, 97 yd
+ours  ae           211  Warrior-Arms      Food Offering     third gather: draw        DeathKnight-Blood 11 casts; Paladin-Holy 6 casts, 10 yd; Rogue-Subtlety 0 casts; Shaman-Elemental 0 casts
+ours  ae           212  Rogue-Subtlety    Barrel of Apples  third gather: draw        DeathKnight-Blood 10 casts; Paladin-Holy 7 casts, 15 yd; Warrior-Arms 2 casts, 32 yd; Shaman-Elemental 2 casts, 49 yd
+ours  ae           215  Warrior-Arms      Food Offering     third gather: draw        DeathKnight-Blood 7 casts; Paladin-Holy 9 casts, 14 yd; Rogue-Subtlety 0 casts; Shaman-Elemental 4 casts, 41 yd
+ours  ae           219  Warrior-Arms      Food Offering     third gather: draw        DeathKnight-Blood 10 casts; Paladin-Holy 9 casts, 13 yd; Rogue-Subtlety 0 casts; Shaman-Elemental 4 casts, 30 yd
+ours  ae           224  Shaman-Elemental  Food Offering     third gather: draw        DeathKnight-Blood 11 casts; Paladin-Holy 5 casts, 10 yd; Rogue-Subtlety 1 casts, 78 yd; Warrior-Arms 9 casts, 15 yd
+ours  ae           235  Rogue-Subtlety    Barrel of Apples  third gather: draw        DeathKnight-Blood 12 casts; Paladin-Holy 9 casts, 8 yd; Warrior-Arms 6 casts, 8 yd; Shaman-Elemental 8 casts, 16 yd
+ours  ae           242  Shaman-Elemental  Food Offering     third gather: draw        DeathKnight-Blood 10 casts; Paladin-Holy 8 casts, 8 yd; Rogue-Subtlety 7 casts, 70 yd; Warrior-Arms 10 casts, 7 yd
+ours  af            14  Rogue-Subtlety    Berry Bush                               -  DeathKnight-Blood 6 casts; Paladin-Holy 3 casts, 4 yd; Warrior-Arms 3 casts, 2 yd; Shaman-Elemental 3 casts, 31 yd
+ours  af           186  Shaman-Elemental  Barrel of Apples  second gather: stand      DeathKnight-Blood 11 casts; Paladin-Holy 8 casts, 6 yd; Rogue-Subtlety 9 casts, 5 yd; Warrior-Arms 5 casts, 7 yd
+ours  af           191  Rogue-Subtlety    Barrel of Apples  second gather: stand      DeathKnight-Blood 7 casts; Paladin-Holy 6 casts, 4 yd; Warrior-Arms 6 casts, 7 yd; Shaman-Elemental 2 casts, 17 yd
+ours  af           207  Warrior-Arms      Salmon Pool       second gather: walk       DeathKnight-Blood 1 casts; Paladin-Holy 1 casts, 40 yd; Rogue-Subtlety 1 casts, 67 yd; Shaman-Elemental 1 casts, 70 yd
+ours  af           213  Rogue-Subtlety    Food Offering     second gather: walk       DeathKnight-Blood 0 casts; Paladin-Holy 1 casts; Warrior-Arms 1 casts; Shaman-Elemental 1 casts
+ours  af           213  Shaman-Elemental  entry 245698      second gather: walk       DeathKnight-Blood 0 casts; Paladin-Holy 1 casts; Rogue-Subtlety 0 casts; Warrior-Arms 1 casts
+ours  af           216  Rogue-Subtlety    Food Offering     second gather: walk       DeathKnight-Blood 0 casts; Paladin-Holy 0 casts; Warrior-Arms 1 casts; Shaman-Elemental 1 casts
+ours  af           221  Rogue-Subtlety    Food Offering     second gather: walk       DeathKnight-Blood 1 casts; Paladin-Holy 0 casts; Warrior-Arms 2 casts, 92 yd; Shaman-Elemental 0 casts
+ours  af           224  Rogue-Subtlety    Food Offering     second gather: walk       DeathKnight-Blood 3 casts; Paladin-Holy 0 casts; Warrior-Arms 1 casts, 92 yd; Shaman-Elemental 0 casts
+ours  af           233  Rogue-Subtlety    Food Offering     third gather: draw        DeathKnight-Blood 11 casts; Paladin-Holy 6 casts, 5 yd; Warrior-Arms 0 casts; Shaman-Elemental 4 casts, 36 yd
+ours  af           253  Warrior-Arms      Barrel of Apples  third gather: draw        DeathKnight-Blood 13 casts; Paladin-Holy 8 casts, 3 yd; Rogue-Subtlety 9 casts, 2 yd; Shaman-Elemental 8 casts, 6 yd
+ours  af           261  Shaman-Elemental  Food Offering     third gather: draw        DeathKnight-Blood 13 casts; Paladin-Holy 9 casts, 10 yd; Rogue-Subtlety 7 casts, 13 yd; Warrior-Arms 3 casts, 28 yd
+ours  ag            14  Rogue-Subtlety    Berry Bush                               -  DeathKnight-Blood 5 casts; Paladin-Holy 2 casts, 2 yd; Warrior-Arms 3 casts, 6 yd; Shaman-Elemental 3 casts, 32 yd
+ours  ag           203  Warrior-Arms      Barrel of Apples  second gather: stand      DeathKnight-Blood 9 casts; Paladin-Holy 9 casts, 2 yd; Rogue-Subtlety 4 casts, 5 yd; Shaman-Elemental 6 casts, 14 yd
+ours  ag           208  Rogue-Subtlety    Barrel of Apples  second gather: walk       DeathKnight-Blood 4 casts; Paladin-Holy 5 casts, 3 yd; Warrior-Arms 1 casts, 34 yd; Shaman-Elemental 2 casts, 14 yd
+ours  ag           221  Warrior-Arms      Salmon Pool       second gather: walk       DeathKnight-Blood 1 casts; Paladin-Holy 0 casts; Rogue-Subtlety 0 casts; Shaman-Elemental 2 casts, 90 yd
+ours  ag           223  Shaman-Elemental  entry 245698      second gather: walk       DeathKnight-Blood 1 casts; Paladin-Holy 1 casts, 24 yd; Rogue-Subtlety 0 casts; Warrior-Arms 0 casts
+ours  ag           233  Rogue-Subtlety    Food Offering     second gather: walk       DeathKnight-Blood 4 casts; Paladin-Holy 0 casts; Warrior-Arms 1 casts, 110 yd; Shaman-Elemental 0 casts
+ours  ag           244  Shaman-Elemental  Food Offering     third gather: draw        DeathKnight-Blood 9 casts; Paladin-Holy 7 casts, 10 yd; Rogue-Subtlety 1 casts, 31 yd; Warrior-Arms 0 casts
+ours  ag           245  Rogue-Subtlety    Barrel of Apples  third gather: draw        DeathKnight-Blood 10 casts; Paladin-Holy 7 casts, 23 yd; Warrior-Arms 0 casts; Shaman-Elemental 0 casts
+ours  ag           254  Paladin-Holy      Food Offering     third gather: draw        DeathKnight-Blood 11 casts; Rogue-Subtlety 1 casts, 24 yd; Warrior-Arms 7 casts, 12 yd; Shaman-Elemental 0 casts
+ours  ag           255  Warrior-Arms      Food Offering     third gather: draw        DeathKnight-Blood 12 casts; Paladin-Holy 7 casts, 14 yd; Rogue-Subtlety 1 casts, 24 yd; Shaman-Elemental 0 casts
+ours  ag           259  Rogue-Subtlety    Food Offering     third gather: draw        DeathKnight-Blood 12 casts; Paladin-Holy 7 casts, 7 yd; Warrior-Arms 7 casts, 6 yd; Shaman-Elemental 0 casts
+ours  ag           271  Rogue-Subtlety    Food Offering     third gather: draw        DeathKnight-Blood 14 casts; Paladin-Holy 9 casts, 10 yd; Warrior-Arms 8 casts, 9 yd; Shaman-Elemental 11 casts, 7 yd
+ours  ah            14  Rogue-Subtlety    Berry Bush                               -  DeathKnight-Blood 5 casts; Paladin-Holy 1 casts, 5 yd; Warrior-Arms 3 casts, 5 yd; Shaman-Elemental 4 casts, 28 yd
+ours  ah           225  Rogue-Subtlety    Barrel of Apples                         -  DeathKnight-Blood 12 casts; Paladin-Holy 9 casts, 10 yd; Warrior-Arms 7 casts, 5 yd; Shaman-Elemental 8 casts, 17 yd
+ours  ah           228  Warrior-Arms      Barrel of Apples                         -  DeathKnight-Blood 9 casts; Paladin-Holy 8 casts, 10 yd; Rogue-Subtlety 5 casts, 7 yd; Shaman-Elemental 6 casts, 17 yd
+ours  ah           241  Shaman-Elemental  Salmon Pool       second gather: walk       DeathKnight-Blood 0 casts; Paladin-Holy 0 casts; Rogue-Subtlety 0 casts; Warrior-Arms 0 casts
+ours  ah           246  Paladin-Holy      Warding Incense   second gather: walk       DeathKnight-Blood 0 casts; Rogue-Subtlety 0 casts; Warrior-Arms 0 casts; Shaman-Elemental 0 casts
+ours  ah           250  Rogue-Subtlety    entry 245698      second gather: walk       DeathKnight-Blood 0 casts; Paladin-Holy 0 casts; Warrior-Arms 1 casts; Shaman-Elemental 1 casts
+ours  ah           258  Warrior-Arms      Food Offering     second gather: walk       DeathKnight-Blood 2 casts; Paladin-Holy 0 casts; Rogue-Subtlety 0 casts; Shaman-Elemental 1 casts, 110 yd
+ours  ah           263  Warrior-Arms      Food Offering     third gather: draw        DeathKnight-Blood 9 casts; Paladin-Holy 2 casts, 2 yd; Rogue-Subtlety 0 casts; Shaman-Elemental 0 casts
+ours  ah           266  Warrior-Arms      Food Offering     third gather: draw        DeathKnight-Blood 11 casts; Paladin-Holy 2 casts, 13 yd; Rogue-Subtlety 0 casts; Shaman-Elemental 0 casts
+ours  ah           270  Warrior-Arms      Food Offering     third gather: draw        DeathKnight-Blood 8 casts; Paladin-Holy 5 casts, 2 yd; Rogue-Subtlety 0 casts; Shaman-Elemental 0 casts
+ours  ah           271  Shaman-Elemental  Barrel of Apples  third gather: draw        DeathKnight-Blood 8 casts; Paladin-Holy 5 casts, 2 yd; Rogue-Subtlety 0 casts; Warrior-Arms 5 casts, 33 yd
+ours  ah           277  Warrior-Arms      Food Offering     third gather: draw        DeathKnight-Blood 9 casts; Paladin-Holy 9 casts, 14 yd; Rogue-Subtlety 0 casts; Shaman-Elemental 6 casts, 48 yd
+ours  ah           293  Rogue-Subtlety    Food Offering     third gather: draw        DeathKnight-Blood 10 casts; Paladin-Holy 8 casts, 5 yd; Warrior-Arms 11 casts, 5 yd; Shaman-Elemental 9 casts, 17 yd
+ours  ai            14  Rogue-Subtlety    Berry Bush                               -  DeathKnight-Blood 5 casts; Paladin-Holy 4 casts, 9 yd; Warrior-Arms 3 casts, 5 yd; Shaman-Elemental 4 casts, 32 yd
+ours  ai           192  Shaman-Elemental  Barrel of Apples  second gather: stand      DeathKnight-Blood 11 casts; Paladin-Holy 9 casts, 7 yd; Rogue-Subtlety 9 casts, 7 yd; Warrior-Arms 11 casts, 7 yd
+ours  ai           213  Warrior-Arms      Salmon Pool       second gather: walk       DeathKnight-Blood 0 casts; Paladin-Holy 1 casts; Rogue-Subtlety 1 casts; Shaman-Elemental 0 casts
+ours  ai           215  Rogue-Subtlety    Barrel of Apples  second gather: walk       DeathKnight-Blood 0 casts; Paladin-Holy 0 casts; Warrior-Arms 0 casts; Shaman-Elemental 0 casts
+ours  ai           215  Shaman-Elemental  entry 245698      second gather: walk       DeathKnight-Blood 0 casts; Paladin-Holy 0 casts; Rogue-Subtlety 1 casts; Warrior-Arms 0 casts
+ours  ai           230  Rogue-Subtlety    Food Offering     third gather: draw        DeathKnight-Blood 12 casts; Paladin-Holy 7 casts, 9 yd; Warrior-Arms 0 casts; Shaman-Elemental 1 casts, 37 yd
+ours  ai           234  Rogue-Subtlety    Food Offering     third gather: draw        DeathKnight-Blood 13 casts; Paladin-Holy 6 casts, 10 yd; Warrior-Arms 0 casts; Shaman-Elemental 1 casts, 36 yd
+ours  ai           238  Rogue-Subtlety    Food Offering     third gather: draw        DeathKnight-Blood 10 casts; Paladin-Holy 6 casts, 5 yd; Warrior-Arms 0 casts; Shaman-Elemental 0 casts
+ours  ai           238  Shaman-Elemental  Barrel of Apples  third gather: draw        DeathKnight-Blood 11 casts; Paladin-Holy 6 casts, 31 yd; Rogue-Subtlety 1 casts, 25 yd; Warrior-Arms 0 casts
+ours  ai           242  Rogue-Subtlety    Food Offering     third gather: draw        DeathKnight-Blood 10 casts; Paladin-Holy 6 casts, 9 yd; Warrior-Arms 1 casts, 69 yd; Shaman-Elemental 3 casts, 52 yd
+ours  ai           247  Rogue-Subtlety    Food Offering     third gather: draw        DeathKnight-Blood 11 casts; Paladin-Holy 8 casts, 3 yd; Warrior-Arms 5 casts, 69 yd; Shaman-Elemental 4 casts, 46 yd
+ours  ai           255  Shaman-Elemental  Food Offering     third gather: draw        DeathKnight-Blood 12 casts; Paladin-Holy 9 casts, 8 yd; Rogue-Subtlety 11 casts, 1 yd; Warrior-Arms 8 casts, 7 yd
+ours  aj            14  Rogue-Subtlety    Berry Bush                               -  DeathKnight-Blood 5 casts; Paladin-Holy 3 casts, 5 yd; Warrior-Arms 3 casts, 5 yd; Shaman-Elemental 3 casts, 32 yd
+ours  aj           213  Rogue-Subtlety    Barrel of Apples  second gather: stand      DeathKnight-Blood 11 casts; Paladin-Holy 8 casts, 11 yd; Warrior-Arms 1 casts, 11 yd; Shaman-Elemental 4 casts, 12 yd
+ours  aj           215  Warrior-Arms      Barrel of Apples  second gather: stand      DeathKnight-Blood 10 casts; Paladin-Holy 8 casts, 12 yd; Rogue-Subtlety 3 casts, 14 yd; Shaman-Elemental 3 casts, 10 yd
+ours  aj           230  Rogue-Subtlety    Food Offering     second gather: walk       DeathKnight-Blood 0 casts; Paladin-Holy 1 casts; Warrior-Arms 0 casts; Shaman-Elemental 0 casts
+ours  aj           240  Warrior-Arms      Food Offering     second gather: walk       DeathKnight-Blood 0 casts; Paladin-Holy 0 casts; Rogue-Subtlety 0 casts; Shaman-Elemental 0 casts
+ours  aj           241  Shaman-Elemental  Food Offering     second gather: walk       DeathKnight-Blood 2 casts; Paladin-Holy 0 casts; Rogue-Subtlety 0 casts; Warrior-Arms 0 casts
+ours  aj           247  Shaman-Elemental  entry 245698                             -  DeathKnight-Blood 9 casts; Paladin-Holy 3 casts, 1 yd; Rogue-Subtlety 0 casts; Warrior-Arms 0 casts
+ours  aj           250  Warrior-Arms      Barrel of Apples                         -  DeathKnight-Blood 10 casts; Paladin-Holy 6 casts, 10 yd; Rogue-Subtlety 0 casts; Shaman-Elemental 1 casts, 53 yd
+ours  aj           252  Rogue-Subtlety    Salmon Pool                              -  DeathKnight-Blood 8 casts; Paladin-Holy 8 casts, 17 yd; Warrior-Arms 1 casts, 30 yd; Shaman-Elemental 1 casts, 39 yd
+ours  aj           259  Shaman-Elemental  Food Offering                            -  DeathKnight-Blood 7 casts; Paladin-Holy 10 casts, 3 yd; Rogue-Subtlety 1 casts, 116 yd; Warrior-Arms 0 casts
+ours  aj           265  Shaman-Elemental  Food Offering                            -  DeathKnight-Blood 11 casts; Paladin-Holy 9 casts, 6 yd; Rogue-Subtlety 1 casts, 111 yd; Warrior-Arms 0 casts
+ours  aj           333  Warrior-Arms      entry 245698      walk to the stairs: walk  DeathKnight-Blood 0 casts; Paladin-Holy 1 casts; Rogue-Subtlety 0 casts; Shaman-Elemental 0 casts
+ours  aj           347  Shaman-Elemental  Food Offering     walk to the stairs: walk  DeathKnight-Blood 0 casts; Paladin-Holy 0 casts; Rogue-Subtlety 0 casts; Warrior-Arms 0 casts
+ours  ak            14  Rogue-Subtlety    Berry Bush                               -  DeathKnight-Blood 6 casts; Paladin-Holy 2 casts, 2 yd; Warrior-Arms 2 casts, 5 yd; Shaman-Elemental 4 casts, 32 yd
+ours  ak           208  Shaman-Elemental  Barrel of Apples  second gather: stand      DeathKnight-Blood 10 casts; Paladin-Holy 9 casts, 11 yd; Rogue-Subtlety 9 casts, 1 yd; Warrior-Arms 13 casts, 5 yd
+ours  ak           215  Shaman-Elemental  Barrel of Apples  second gather: stand      DeathKnight-Blood 5 casts; Paladin-Holy 5 casts, 7 yd; Rogue-Subtlety 6 casts, 5 yd; Warrior-Arms 5 casts, 11 yd
+ours  ak           228  Warrior-Arms      Salmon Pool       second gather: walk       DeathKnight-Blood 0 casts; Paladin-Holy 1 casts; Rogue-Subtlety 0 casts; Shaman-Elemental 0 casts
+ours  ak           233  Rogue-Subtlety    entry 245698      second gather: walk       DeathKnight-Blood 0 casts; Paladin-Holy 0 casts; Warrior-Arms 0 casts; Shaman-Elemental 0 casts
+ours  ak           237  Shaman-Elemental  Food Offering     second gather: walk       DeathKnight-Blood 0 casts; Paladin-Holy 0 casts; Rogue-Subtlety 0 casts; Warrior-Arms 0 casts
+ours  ak           248  Shaman-Elemental  Barrel of Apples  third gather: draw        DeathKnight-Blood 11 casts; Paladin-Holy 5 casts, 10 yd; Rogue-Subtlety 0 casts; Warrior-Arms 1 casts, 100 yd
+ours  ak           257  Rogue-Subtlety    Food Offering     third gather: draw        DeathKnight-Blood 7 casts; Paladin-Holy 6 casts, 13 yd; Warrior-Arms 3 casts, 18 yd; Shaman-Elemental 4 casts, 46 yd
+ours  ak           261  Rogue-Subtlety    Food Offering     third gather: draw        DeathKnight-Blood 12 casts; Paladin-Holy 4 casts, 8 yd; Warrior-Arms 6 casts, 17 yd; Shaman-Elemental 4 casts, 41 yd
+ours  ak           263  Warrior-Arms      Food Offering     third gather: draw        DeathKnight-Blood 12 casts; Paladin-Holy 3 casts, 28 yd; Rogue-Subtlety 7 casts, 30 yd; Shaman-Elemental 4 casts, 40 yd
+ours  ak           265  Paladin-Holy      Food Offering     third gather: draw        DeathKnight-Blood 11 casts; Rogue-Subtlety 6 casts, 14 yd; Warrior-Arms 8 casts, 14 yd; Shaman-Elemental 6 casts, 42 yd
+ours  ak           267  Shaman-Elemental  Food Offering     third gather: draw        DeathKnight-Blood 11 casts; Paladin-Holy 5 casts, 28 yd; Rogue-Subtlety 8 casts, 5 yd; Warrior-Arms 5 casts, 8 yd
+ours  al            14  Rogue-Subtlety    Berry Bush                               -  DeathKnight-Blood 5 casts; Paladin-Holy 2 casts, 5 yd; Warrior-Arms 4 casts, 4 yd; Shaman-Elemental 4 casts, 32 yd
+ours  al           213  Rogue-Subtlety    Barrel of Apples  second gather: stand      DeathKnight-Blood 8 casts; Paladin-Holy 7 casts, 7 yd; Warrior-Arms 4 casts, 3 yd; Shaman-Elemental 4 casts, 8 yd
+ours  al           221  Shaman-Elemental  Barrel of Apples  second gather: walk       DeathKnight-Blood 1 casts; Paladin-Holy 2 casts, 7 yd; Rogue-Subtlety 1 casts, 49 yd; Warrior-Arms 1 casts, 67 yd
+ours  al           222  Paladin-Holy      Barrel of Apples  second gather: walk       DeathKnight-Blood 1 casts; Rogue-Subtlety 1 casts, 49 yd; Warrior-Arms 1 casts, 67 yd; Shaman-Elemental 0 casts
+ours  al           230  Warrior-Arms      Salmon Pool       second gather: walk       DeathKnight-Blood 0 casts; Paladin-Holy 1 casts; Rogue-Subtlety 0 casts; Shaman-Elemental 0 casts
+ours  al           230  Rogue-Subtlety    entry 245698      second gather: walk       DeathKnight-Blood 0 casts; Paladin-Holy 1 casts; Warrior-Arms 0 casts; Shaman-Elemental 0 casts
+ours  al           241  Shaman-Elemental  Food Offering     third gather: draw        DeathKnight-Blood 5 casts; Paladin-Holy 1 casts, 3 yd; Rogue-Subtlety 0 casts; Warrior-Arms 1 casts, 108 yd
+ours  al           245  Shaman-Elemental  Food Offering     third gather: draw        DeathKnight-Blood 12 casts; Paladin-Holy 4 casts, 9 yd; Rogue-Subtlety 0 casts; Warrior-Arms 1 casts, 103 yd
+ours  al           248  Shaman-Elemental  Food Offering     third gather: draw        DeathKnight-Blood 10 casts; Paladin-Holy 5 casts, 6 yd; Rogue-Subtlety 0 casts; Warrior-Arms 1 casts, 107 yd
+ours  al           250  Rogue-Subtlety    Barrel of Apples  third gather: draw        DeathKnight-Blood 10 casts; Paladin-Holy 5 casts, 12 yd; Warrior-Arms 3 casts, 58 yd; Shaman-Elemental 0 casts
+ours  al           254  Shaman-Elemental  Food Offering     third gather: draw        DeathKnight-Blood 7 casts; Paladin-Holy 3 casts, 12 yd; Rogue-Subtlety 0 casts; Warrior-Arms 6 casts, 47 yd
+ours  al           257  Paladin-Holy      Food Offering     third gather: draw        DeathKnight-Blood 9 casts; Rogue-Subtlety 5 casts, 34 yd; Warrior-Arms 9 casts, 17 yd; Shaman-Elemental 4 casts, 18 yd
+ours  al           260  Shaman-Elemental  Food Offering     third gather: draw        DeathKnight-Blood 12 casts; Paladin-Holy 7 casts, 13 yd; Rogue-Subtlety 7 casts, 35 yd; Warrior-Arms 11 casts, 10 yd
+ours  am            14  Rogue-Subtlety    Berry Bush                               -  DeathKnight-Blood 7 casts; Paladin-Holy 3 casts, 9 yd; Warrior-Arms 3 casts, 2 yd; Shaman-Elemental 3 casts, 32 yd
+ours  am           188  Rogue-Subtlety    Barrel of Apples  second gather: stand      DeathKnight-Blood 9 casts; Paladin-Holy 6 casts, 4 yd; Warrior-Arms 8 casts, 4 yd; Shaman-Elemental 5 casts, 5 yd
+ours  am           190  Shaman-Elemental  Barrel of Apples  second gather: stand      DeathKnight-Blood 7 casts; Paladin-Holy 5 casts, 4 yd; Rogue-Subtlety 6 casts, 14 yd; Warrior-Arms 6 casts, 4 yd
+ours  am           198  Rogue-Subtlety    Salmon Pool       second gather: walk       DeathKnight-Blood 1 casts; Paladin-Holy 0 casts; Warrior-Arms 1 casts, 55 yd; Shaman-Elemental 1 casts, 40 yd
+ours  am           209  Shaman-Elemental  Food Offering     second gather: walk       DeathKnight-Blood 0 casts; Paladin-Holy 1 casts; Rogue-Subtlety 0 casts; Warrior-Arms 0 casts
+ours  am           210  Warrior-Arms      entry 245698      second gather: walk       DeathKnight-Blood 0 casts; Paladin-Holy 0 casts; Rogue-Subtlety 0 casts; Shaman-Elemental 0 casts
+ours  am           214  Shaman-Elemental  Food Offering     second gather: walk       DeathKnight-Blood 0 casts; Paladin-Holy 0 casts; Rogue-Subtlety 0 casts; Warrior-Arms 0 casts
+ours  am           225  Shaman-Elemental  Barrel of Apples  third gather: draw        DeathKnight-Blood 11 casts; Paladin-Holy 6 casts, 14 yd; Rogue-Subtlety 0 casts; Warrior-Arms 1 casts, 45 yd
+ours  am           227  Rogue-Subtlety    Food Offering     third gather: draw        DeathKnight-Blood 11 casts; Paladin-Holy 6 casts, 30 yd; Warrior-Arms 1 casts, 43 yd; Shaman-Elemental 3 casts, 7 yd
+ours  am           230  Rogue-Subtlety    Food Offering     third gather: draw        DeathKnight-Blood 10 casts; Paladin-Holy 8 casts, 14 yd; Warrior-Arms 4 casts, 16 yd; Shaman-Elemental 8 casts, 29 yd
+ours  am           233  Warrior-Arms      Food Offering     third gather: draw        DeathKnight-Blood 8 casts; Paladin-Holy 9 casts, 12 yd; Rogue-Subtlety 2 casts, 16 yd; Shaman-Elemental 10 casts, 36 yd
+ours  am           235  Rogue-Subtlety    Food Offering     third gather: draw        DeathKnight-Blood 11 casts; Paladin-Holy 9 casts, 9 yd; Warrior-Arms 6 casts, 9 yd; Shaman-Elemental 10 casts, 24 yd
+ours  an            14  Rogue-Subtlety    Berry Bush                               -  DeathKnight-Blood 5 casts; Paladin-Holy 4 casts, 16 yd; Warrior-Arms 3 casts, 4 yd; Shaman-Elemental 4 casts, 12 yd
+ours  an           171  Shaman-Elemental  Barrel of Apples  second gather: stand      DeathKnight-Blood 11 casts; Paladin-Holy 8 casts, 6 yd; Rogue-Subtlety 12 casts, 5 yd; Warrior-Arms 8 casts, 5 yd
+ours  an           182  Rogue-Subtlety    Barrel of Apples  second gather: walk       DeathKnight-Blood 5 casts; Paladin-Holy 5 casts, 6 yd; Warrior-Arms 4 casts, 7 yd; Shaman-Elemental 3 casts, 18 yd
+ours  an           202  Shaman-Elemental  entry 245698      second gather: walk       DeathKnight-Blood 1 casts; Paladin-Holy 1 casts, 27 yd; Rogue-Subtlety 0 casts; Warrior-Arms 1 casts, 28 yd
+ours  an           207  Rogue-Subtlety    Food Offering     second gather: walk       DeathKnight-Blood 0 casts; Paladin-Holy 1 casts; Warrior-Arms 0 casts; Shaman-Elemental 0 casts
+ours  an           211  Rogue-Subtlety    Food Offering     second gather: walk       DeathKnight-Blood 2 casts; Paladin-Holy 0 casts; Warrior-Arms 0 casts; Shaman-Elemental 0 casts
+ours  an           220  Rogue-Subtlety    Barrel of Apples  third gather: draw        DeathKnight-Blood 13 casts; Paladin-Holy 6 casts, 10 yd; Warrior-Arms 0 casts; Shaman-Elemental 1 casts, 43 yd
+ours  an           222  Shaman-Elemental  Food Offering     third gather: draw        DeathKnight-Blood 12 casts; Paladin-Holy 6 casts, 6 yd; Rogue-Subtlety 0 casts; Warrior-Arms 0 casts
+ours  an           226  Shaman-Elemental  Food Offering     third gather: draw        DeathKnight-Blood 9 casts; Paladin-Holy 5 casts, 8 yd; Rogue-Subtlety 0 casts; Warrior-Arms 0 casts
+ours  an           233  Rogue-Subtlety    Food Offering     third gather: draw        DeathKnight-Blood 12 casts; Paladin-Holy 7 casts, 7 yd; Warrior-Arms 0 casts; Shaman-Elemental 3 casts, 30 yd
+ours  an           236  Warrior-Arms      Salmon Pool       third gather: draw        DeathKnight-Blood 12 casts; Paladin-Holy 9 casts, 8 yd; Rogue-Subtlety 10 casts, 6 yd; Shaman-Elemental 0 casts
+ours  an           247  Rogue-Subtlety    Food Offering     third gather: draw        DeathKnight-Blood 12 casts; Paladin-Holy 9 casts, 8 yd; Warrior-Arms 0 casts; Shaman-Elemental 2 casts, 27 yd
+ours  an           251  Shaman-Elemental  Food Offering     third gather: draw        DeathKnight-Blood 13 casts; Paladin-Holy 8 casts, 8 yd; Rogue-Subtlety 7 casts, 3 yd; Warrior-Arms 1 casts, 43 yd
+note: a log holds a gathering only when it is a cast (Gather Berries), so gathers are not counted against each other
+
+== Harmful abilities: log / ours before the party's first death
+source: no list of spells is searched: a row is any spell of a logged member that comes at least 2.5 times its usual rate of the whole key in the 6 s after the ability landed on the party, from at least 3 casts. A high ratio can be chance or the size of the pack that came with the ability: read it with its windows, its casts and the casts its usual rate makes there; a spell many specializations cast is an item's or the place's effect
+
+-- What the logged members cast after an ability landed and ours cast less than half as often
+ability           kind            member             spell                specs of the logs that cast it  log: casts / windows  casts by the usual rate  times usual  log at s  ours: casts / windows  ours at s  in 10 windows, log / ours  ours after a death
+Rotten Ground     lasting damage  Rogue-Subtlety     Black Powder                                      1  27 / 10                                  8.90         3.00      2.20  18 / 14                     2.70  27.0 / 12.9                0 / 1
+Feast of Misery   lasting damage  Paladin-Holy       Flash of Light                                    1  6 / 3                                    2.00         3.00      3.90  46 / 57                     3.50  20.0 / 8.1                 0 / 3
+Toxic Spores      dispellable     Rogue-Subtlety     Shadowstrike                                      1  8 / 6                                    2.20         3.70      2.30  64 / 118                    3.10  13.3 / 5.4                 17 / 25
+Spoiled Supplies  lasting damage  Rogue-Subtlety     Feint                                             1  5 / 8                                    1.40         3.60      1.40  5 / 66                      1.50  6.2 / 0.8                  3 / 13
+Toxic Spores      dispellable     DeathKnight-Blood  Death's Advance                                   1  3 / 6                                    0.60         5.10      2.30  1 / 118                     1.70  5.0 / 0.1                  0 / 27
+Toxic Spores      dispellable     Warrior-Arms       Charge                                            1  4 / 6                                    0.60         7.10      3.90  21 / 118                    4.30  6.7 / 1.8                  8 / 26
+Spoiled Supplies  lasting damage  Warrior-Arms       Charge                                            1  4 / 8                                    0.80         5.30      4.20  1 / 66                      5.60  5.0 / 0.2                  0 / 14
+Bonespiked        lasting damage  Warrior-Arms       Charge                                            1  5 / 8                                    0.80         6.60      2.10  4 / 23                      3.00  6.2 / 1.7                  3 / 8
+Rotten Ground     lasting damage  Warrior-Arms       Bladestorm                                        1  5 / 10                                   1.70         2.90      2.30  1 / 14                      2.00  5.0 / 0.7                  0 / 1
+Toxic Spores      dispellable     Warrior-Arms       Heroic Leap                                       1  3 / 6                                    0.40         8.10      3.20  12 / 118                    2.70  5.0 / 1.0                  1 / 26
+Toxic Spores      dispellable     DeathKnight-Blood  Anti-Magic Shell                                  1  3 / 6                                    0.30         11.2      2.70  21 / 118                    2.30  5.0 / 1.8                  4 / 27
+Spoiled Supplies  lasting damage  Warrior-Arms       Heroic Leap                                       1  3 / 8                                    0.50         6.10      1.80  4 / 66                      3.70  3.8 / 0.6                  0 / 14
+Rotten Ground     lasting damage  Warrior-Arms       Sweeping Strikes                                  1  3 / 10                                   1.10         2.60      1.70  0 / 14                         -  3.0 / 0.0                  0 / 1
+Spoiled Supplies  lasting damage  Shaman-Elemental   Ancestral Swiftness                               1  3 / 8                                    1.10         2.60      3.80  12 / 66                     3.50  3.8 / 1.8                  3 / 14
+Rotten Ground     lasting damage  DeathKnight-Blood  Mind Freeze                                       1  3 / 10                                   1.10         2.70      2.30  2 / 14                      4.00  3.0 / 1.4                  0 / 1
+Razor Dive        dispellable     Paladin-Holy       Sacred Weapon                                     1  4 / 17                                   1.60         2.50      2.80  19 / 174                    3.90  2.4 / 1.1                  0 / 4
+
+-- Casts that are interrupted, by route
+route         cast             begun/min  interrupted %  s to the interrupt  completed %  the log's interrupts                                                                          ours                                                                                              ours after a death: n, interrupted %
+log-22980036  Earth Bolt       2.7 / 3.9  91 / 77        1.3 / 1.2           3 / 3        Wind Shear (Shaman-Elemental) 11, Mind Freeze (DeathKnight-Blood) 9, Kick (Rogue-Subtlety) 6  Mind Freeze (DeathKnight-Blood) 136, Wind Shear (Shaman-Elemental) 101, Kick (Rogue-Subtlety) 60  34, 82
+log-22980036  Frigid Roar      0.3 / -    100 / -        1.0 / -             0 / -        Mind Freeze (DeathKnight-Blood) 2, Kick (Rogue-Subtlety) 2                                                                                                                                   -                                     -
+log-22980036  Healing Breeze   0.9 / 1.1  92 / 81        1.4 / 1.5           0 / 1        Pummel (Warrior-Arms) 5, Mind Freeze (DeathKnight-Blood) 3, Wind Shear (Shaman-Elemental) 2   Mind Freeze (DeathKnight-Blood) 36, Kick (Rogue-Subtlety) 27, Wind Shear (Shaman-Elemental) 23    10, 60
+log-22980036  Lightning Bolt   0.1 / -    100 / -        1.1 / -             0 / -        Mind Freeze (DeathKnight-Blood) 1                                                                                                                                                            -                                     -
+log-22980036  Winter's Shroud  1.3 / -    53 / -         2.4 / -             0 / -        Pummel (Warrior-Arms) 6, Wind Shear (Shaman-Elemental) 3                                                                                                                                     -                                     -
+
+-- Landings on members, by route
+route         ability            kind                 landings/min  s from the landing to its last hit  ours after a death: n, s
+log-22980036  Blizzard's Wrath   lasting damage       0.1 / -       0.0 / -                                                    -
+log-22980036  Bonespiked         lasting damage       1.1 / 0.2     0.0 / 0.0                           15, 0.0
+log-22980036  Feast of Misery    lasting damage       1.1 / 2.3     5.0 / 5.0                           12, 5.0
+log-22980036  Frozen Tempest     ground area          1.2 / -       8.0 / -                                                    -
+log-22980036  Glacial Torment    dispellable magic    0.5 / -       1.0 / -                                                    -
+log-22980036  Hearty Bellow      lasting damage       1.2 / 1.8     10.0 / 10.0                         30, 10.0
+log-22980036  Insatiable Hunger  dispellable curse    - / 0.6       - / 0.0                             16, 0.0
+log-22980036  Ravenous Bellow    lasting damage       0.8 / 1.1     10.0 / 10.0                         38, 10.0
+log-22980036  Razor Dive         dispellable bleed    1.9 / 2.1     10.4 / 4.5                          5, 2.0
+log-22980036  Rotten Ground      lasting damage       1.4 / 0.1     1.0 / 0.0                           1, 0.0
+log-22980036  Rotten Supplies    dispellable disease  4.0 / 5.0     0.0 / 0.0                           31, 0.0
+log-22980036  Spoiled Supplies   lasting damage       2.1 / 2.8     1.4 / 0.0                           63, 0.0
+log-22980036  Toxic Spores       dispellable poison   1.5 / 2.1     5.3 / 2.0                           52, 2.0
+note: 87 further such rows are in report.json (`responses`): ours cast the spell about as often, or met the ability in fewer than 3 windows
+
+== Abilities only one side casts
+source: over every feature's rows of ours, the movement abilities and orders among them, by name. These casts are left out of idle seconds and casts. A log's casts hold procs and item effects: one made together with another cast, or by members of many specializations, is likely one. Where our members carried its aura, ours have it without a row of the cast
+
+-- What logged members cast and our members of the specialization never do
+spec               spell                  casts in the phases ours played  in the whole logs  % together with another cast  specs that cast it  keys of ours with its aura on the member
+DeathKnight-Blood  Infliction of Sorrow                                96                208                            99                   1                                         0
+Rogue-Subtlety     Stealth                                              7                 11                             0                   1                                        14
+Rogue-Subtlety     Sap                                                  5                  6                             0                   1                                         0
+DeathKnight-Blood  Snowdrift                                            4                  6                            17                   5                                         0
+Rogue-Subtlety     Snowdrift                                            3                  6                            17                   5                                         0
+Warrior-Arms       Snowdrift                                            3                  5                             0                   5                                         0
+Paladin-Holy       Snowdrift                                            3                  4                            25                   5                                         0
+Shaman-Elemental   Snowdrift                                            3                  4                            25                   5                                         0
+Paladin-Holy       Blessing of Freedom                                  2                  8                             0                   1                                         0
+DeathKnight-Blood  Wraith Walk                                          2                  4                             0                   1                                         0
+DeathKnight-Blood  Raise Ally                                           2                  3                             0                   1                                         0
+Shaman-Elemental   Purge                                                2                  2                             0                   1                                         0
+Rogue-Subtlety     Shroud of Concealment                                1                  2                             0                   1                                         0
+DeathKnight-Blood  Shadowmeld                                           1                  1                             0                   1                                         0
+Rogue-Subtlety     Distract                                             1                  1                             0                   1                                         0
+Shaman-Elemental   Frost Shock                                          0                  7                             0                   1                                         0
+DeathKnight-Blood  Defensive Stance                                     0                  6                            17                   5                                         0
+Paladin-Holy       Defensive Stance                                     0                  6                            17                   5                                         0
+Rogue-Subtlety     Defensive Stance                                     0                  6                             0                   5                                         0
+Shaman-Elemental   Defensive Stance                                     0                  6                            17                   5                                         0
+Rogue-Subtlety     Sheltered                                            0                  5                            40                   5                                         0
+DeathKnight-Blood  Sheltered                                            0                  4                             0                   5                                         0
+Paladin-Holy       Sheltered                                            0                  4                             0                   5                                         0
+Rogue-Subtlety     Harsh Winds                                          0                  3                             0                   5                                         0
+Warrior-Arms       Sheltered                                            0                  3                            33                   5                                         0
+DeathKnight-Blood  Harsh Winds                                          0                  2                             0                   5                                         0
+Paladin-Holy       Harsh Winds                                          0                  2                             0                   5                                         0
+Rogue-Subtlety     Primal Awakening                                     0                  2                             0                   4                                         0
+Shaman-Elemental   Harsh Winds                                          0                  2                             0                   5                                         0
+Shaman-Elemental   Sheltered                                            0                  2                             0                   5                                         0
+Warrior-Arms       Primal Awakening                                     0                  2                             0                   4                                         0
+Warrior-Arms       Wrecking Throw                                       0                  2                             0                   1                                         0
+DeathKnight-Blood  Decipher Runes                                       0                  1                             0                   1                                         0
+Paladin-Holy       Primal Awakening                                     0                  1                             0                   4                                         0
+Rogue-Subtlety     Void-Touched                                         0                  1                             0                   1                                         0
+Shaman-Elemental   Lightning Shield                                     0                  1                             0                   1                                         0
+Shaman-Elemental   Primal Awakening                                     0                  1                             0                   4                                         0
+Warrior-Arms       Harsh Winds                                          0                  1                             0                   5                                         0
+
+-- What only ours cast
+spec               spell            casts
+DeathKnight-Blood  Anti-Magic Zone     27
+DeathKnight-Blood  Death Coil          26
+DeathKnight-Blood  Recuperate           3
+DeathKnight-Blood  Void-Touched         1
+Paladin-Holy       Stoneform           42
+Paladin-Holy       Drink               26
+Paladin-Holy       Void-Touched         1
+Rogue-Subtlety     Shuriken Toss      176
+Rogue-Subtlety     Stoneform           47
+Rogue-Subtlety     Slice and Dice      21
+Rogue-Subtlety     Recuperate           6
+Shaman-Elemental   Stoneform           41
+Shaman-Elemental   Cleanse Spirit      20
+Shaman-Elemental   Recuperate           2
+Shaman-Elemental   Void-Touched         2
+Shaman-Elemental   Thunderstorm         2
+Warrior-Arms       Stoneform           29
+Warrior-Arms       Recuperate           2
+Warrior-Arms       Void-Touched         1
+

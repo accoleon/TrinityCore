@@ -34,6 +34,7 @@
 #include "BotWayRules.h"
 #include "Creature.h"
 #include "Group.h"
+#include "InstanceBotInfo.h"
 #include "InstanceScript.h"
 #include "Map.h"
 #include "PathGenerator.h"
@@ -155,19 +156,25 @@ namespace
                         nearest = yd;
                 });
         bool const opening = run.Carry.Opening.count(entry) != 0;
-        uint32 const leftMs = pack.empty() || struck ? 0 : BotGateOrders::PeaceLeftMs(controller, tank, run, pack, boss->GetPosition());
-        uint32 const drawMs = nearest > 0.0f ? uint32(nearest / BotPaceOrders::FootSpeed(tank) * 1000.0f) : 0;
+        BotGateOrders::Peace const peace = pack.empty() || struck ? BotGateOrders::Peace() : BotGateOrders::PeaceLeft(controller, tank, run, pack, boss->GetPosition());
+        uint32 const leftMs = peace.LeftMs;
+        // A speed gained for a few seconds does not carry the puller there.
+        uint32 const drawMs = nearest > 0.0f ? uint32(nearest / std::min(BotPaceOrders::FootSpeed(tank), BotPaceOrders::SteadySpeed(tank)) * 1000.0f) : 0;
+        float strikeYd = std::max(BotTankTools::GatherTag(tank).RangeYd, BotTankTools::PullRangeYd(tank));
+        for (Creature const* const creature : pack)
+            strikeYd = std::max(strikeYd, BotDungeonDetail::AggroRadius(creature, tank));
+        bool const atPack = nearest >= 0.0f && BotGateRules::AtPack(nearest, strikeYd, BotPaceOrders::FootSpeed(tank));
         uint32& since = run.Carry.PeaceHeldMs;
         uint32 const heldMs = since ? getMSTimeDiff(since, now) : 0;
-        bool const holds = BotGateRules::HoldsForPeace(leftMs, drawMs, opening && run.Carry.PeaceWaits != entry, heldMs);
+        bool const holds = BotGateRules::HoldsForPeace(leftMs, drawMs, opening && run.Carry.PeaceWaits != entry, heldMs, peace.Known, atPack);
         if ((holds && !since) || (since && !leftMs))
             RunRow("pull", "carry", tank, run.Group, run.InstanceId).Str("result", holds ? "peace_holds" : "peace_over").UInt("boss", entry)
-                .UInt("left_ms", leftMs).UInt("draw_ms", drawMs).UInt("held_ms", heldMs).Emit();
+                .UInt("left_ms", leftMs).Bool("known", peace.Known).UInt("draw_ms", drawMs).UInt("held_ms", heldMs).Emit();
         if (bool const waits = holds && opening && !run.Pull.WalkCarryBoss.IsEmpty(); waits != (run.Carry.PeaceWaits == entry))
         {
             run.Carry.PeaceWaits = waits ? entry : 0;
             RunRow("pull", "carry", tank, run.Group, run.InstanceId).Str("result", waits ? "peace_waits" : "peace_walks_on").UInt("boss", entry)
-                .UInt("left_ms", leftMs).UInt("draw_ms", drawMs).UInt("held_ms", heldMs).Emit();
+                .UInt("left_ms", leftMs).Bool("known", peace.Known).UInt("draw_ms", drawMs).UInt("held_ms", heldMs).Emit();
         }
         if (!leftMs)
             since = 0;
@@ -271,8 +278,8 @@ namespace
                 carry.Opening.erase(entry);
                 RunRow("pull", "carry", tank, run.Group, run.InstanceId).Str("result", "opening_left").UInt("boss", entry).Emit();
             }
-            InstanceScript const* const script = boss ? boss->GetInstanceScript() : nullptr;
-            bool const soon = boss && !boss->IsInCombat() && script && BotCarryRules::ComesSoon(script->GetBotBossAttackableInMs(boss));
+            bool const soon = boss && !boss->IsInCombat()
+                && BotCarryRules::ComesSoon(InstanceBotInfo::Of(boss->GetInstanceScript()).GetBossAttackableInMs(boss));
             bool ready = pullable || soon || carry.Opening.count(entry);
             // Weighed once its pack is the party's next pull, also while the party still fights: a pack not taken beside the boss is
             // an ordinary pull then, free to be brought to that fight.
@@ -571,8 +578,7 @@ bool BotCarryOrders::LeavesForBoss(Player* tank, Run& run, Creature* boss, uint3
     if (!boss || !boss->IsAlive() || boss->IsInCombat() || !boss->IsImmuneToPC() || boss->HasUnitFlag(UNIT_FLAG_NON_ATTACKABLE)
         || boss->HasUnitFlag(UNIT_FLAG_UNINTERACTIBLE) || !BotDungeonDetail::WaitsHostile(tank, boss, BotWayRules::WAKES_SOON_MS))
         return false;
-    InstanceScript const* const script = boss->GetInstanceScript();
-    uint32 const inMs = BotCarryRules::WithLead(script ? script->GetBotBossAttackableInMs(boss) : 0, leadMs);
+    uint32 const inMs = BotCarryRules::WithLead(InstanceBotInfo::Of(boss->GetInstanceScript()).GetBossAttackableInMs(boss), leadMs);
     float const speed = BotPaceOrders::FootSpeed(tank);
     // The way is looked for only when one twice the straight line would do.
     float const straightYd = tank->GetExactDist2d(boss);

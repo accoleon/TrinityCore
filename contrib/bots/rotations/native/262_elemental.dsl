@@ -81,10 +81,11 @@ include _kits/buff.dsl 462757 10
 when knows(79206) and ready(79206) and in_combat and victim and is_moving and not boss_near(79206) and not has_aura(79206) -> cast 79206 self
 # Stormkeeper on cooldown, Ascendance right after it (or by itself while Stormkeeper is more than 15 s away), Ancestral Swiftness on cooldown behind them.
 # Each waits for a boss whose fight is about to begin (`boss_near`).
-# Ascendance is kept while the tank still draws the pack (`pack_stacked`): its Flame Shocks and Lava Bursts go to the enemies in reach at the cast.
-when knows(191634) and ready(191634) and in_combat and victim and not boss_near(191634) and not own_aura_up(191634) -> cast 191634
+# All three are kept while the tank still draws the pack (`pack_stacked`): Ascendance's Flame Shocks and Lava Bursts go to the enemies in reach at the
+# cast, and the Ancestors the other two call repeat the Chain Lightnings and Earthquakes of the next seconds.
+when knows(191634) and ready(191634) and in_combat and victim and not boss_near(191634) and pack_stacked(8, 60) and not own_aura_up(191634) -> cast 191634
 when knows(114050) and ready(114050) and in_combat and victim and not boss_near(114050) and pack_stacked(8, 60) and not has_aura(1219480) and (has_aura(191634) or not knows(191634) or cd_remaining(191634) > 15000) -> cast 114050
-when knows(443454) and ready(443454) and in_combat and victim and not boss_near(443454) and not own_aura_up(443454) -> cast 443454
+when knows(443454) and ready(443454) and in_combat and victim and not boss_near(443454) and pack_stacked(8, 60) and not own_aura_up(443454) -> cast 443454
 # Two and more targets. Earthquake (462620 at the target, 61882 at a place) from three, Elemental Blast at two; in an encounter, where the boss
 # is worth more than the creatures round him, Elemental Blast up to four.
 # Earthquake is aimed at the enemy with the most others in its 8 yd, whichever the shaman's target is (an escorted caster, a creature on its

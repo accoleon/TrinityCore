@@ -348,6 +348,7 @@ namespace
             party.Stands.clear();
             party.Parts.clear();
             party.Fighting.clear();
+            party.Gathering.clear();
             party.Bosses.clear();
             party.Pack = {};
             party.CarriedBoss = 0;
@@ -377,6 +378,8 @@ namespace
             if (std::any_of(pull.Spawns.begin(), pull.Spawns.end(), [&](uint64 spawn)
                 { return gathers.count(sBotDungeonMgr->PullChainOf(run.MapId, run.PullRoute.RouteId, spawn)) != 0; }))
                 standing.Gather.insert(pull.Number);
+        party.Gathering = standing.Gather;
+        party.Gathering.insert(pulls.begin(), pulls.end());
         standing.Fighting = std::move(pulls);
         // The stand's moment is when the tank took it, unless the party waited there for more of the gather.
         uint32 const sinceMs = run.Chain.StandAtMs && getMSTimeDiff(run.Chain.StandAtMs, now) < STAND_FRESH_MS ? run.Chain.StandAtMs : now;
@@ -459,9 +462,9 @@ namespace
             BotBurstPlan::Progress const& progress = track.Progress[i];
             if (progress.At != BotBurstPlan::Phase::Ahead && progress.At != BotBurstPlan::Phase::Anchored)
                 continue;
-            // A stand no fight ahead leads to, and that does not fight now, lies behind the party.
+            // A stand no fight ahead leads to, and whose gather is neither drawn nor fought now, lies behind the party.
             if (progress.At == BotBurstPlan::Phase::Ahead && !progress.Again && party.ProjectedMs && !track.AnchorInSec.count(uint32(i))
-                && !(window.At == BotBurstPlan::Anchor::Stand && party.Fighting.count(window.AnchorId)))
+                && !(window.At == BotBurstPlan::Anchor::Stand && party.Gathering.count(window.AnchorId)))
                 continue;
             for (BotBurstPlan::Step const& step : window.Steps)
                 if (step.Spec == spec && step.What == what && (what != Action::Spell || step.Spell == spell) && !(progress.Stood && !WaitsForPack(bot, what)))
@@ -470,8 +473,10 @@ namespace
                     BotBurstPlan::Cooldown const current = CooldownOf(track, bot, what, spell);
                     BotBurstPlan::Cooldown const cooldown = used ? BotBurstPlan::BeforeUse(current) : current;
                     bool const sooner = &config == &CONFIG && what == Action::Spell && progress.At == BotBurstPlan::Phase::Ahead && !progress.Again && track.Larger.count(uint32(i));
-                    if (!BotBurstPlan::Keeps(step, startsInSec, cooldown, sooner ? SOONER_CONFIG : config))
-                        return std::nullopt;
+                    // The stand of a larger gather, or of the one being drawn, takes every charge.
+                    bool const whole = window.At == BotBurstPlan::Anchor::Stand && (sooner || (party.Pack.Fighting && !party.Pack.Stands && (party.Pack.Undrawn || party.Gathering.count(window.AnchorId))));
+                    if (!BotBurstPlan::Keeps(step, startsInSec, cooldown, sooner ? SOONER_CONFIG : config, whole))
+                        break;      // back in time for this window: a later one may still need it
                     if (track.Plan == party.Of(Kind::Burst).Plan && what == Action::Spell && progress.At == BotBurstPlan::Phase::Ahead && Deals(bot)
                         && BotBurstPlan::GoesBeforeBoss(window, startsInSec + double(step.OffsetMs) / 1000.0, cooldown))
                         return std::nullopt;
@@ -1053,6 +1058,7 @@ namespace
             party.Stands.clear();
             party.Parts.clear();
             party.Fighting.clear();
+            party.Gathering.clear();
             party.Bosses.clear();
             party.Pack = {};
             party.PackStandMs = 0;

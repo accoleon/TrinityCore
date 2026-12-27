@@ -957,6 +957,10 @@ bool BotWayOrders::Owns(Player* bot)
         member.NarrowMs = now ? now : 1;
         return Release(bot, run, member, "narrow", &blocker);
     }
+    // An errand's walk that only touches the edge of the nearer berth goes on: the creature notices the member nearer than that.
+    if (errand && narrow && !into && !member.WalkedAt && !blocker.Walks() && !BotWayRules::LeadsBack(member.Left, { member.GoalX, member.GoalY })
+        && BotWayRules::FirstMeeting(way, speed, bodies, counts, BotWayRules::GRAZE_YD, lookYd).Body < 0)
+        return walk("graze", member.GoalX, member.GoalY, member.GoalZ, BotWayRules::GRAZE_YD);
     // The way over the floor round every creature that stands: it leads out of a pocket no single point leads out of.
     if (!into && !member.WalkedAt && !blocker.Walks() && (puller || first.AtYd <= BotWayRules::HOLD_YD)
         && (!member.FloorMs || getMSTimeDiff(member.FloorMs, now) >= (member.Pocket ? BotWayRules::FLOOR_POCKET_MS : BotWayRules::FLOOR_FIND_MS)))

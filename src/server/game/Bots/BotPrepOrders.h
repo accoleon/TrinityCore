@@ -508,7 +508,7 @@ private:
     static BesideAnswer NextBeside(BotInstanceController& controller, Player* tank, Run& run, std::vector<Creature*> const& fighting,
         BotDungeonPrepRules::Leftover const& left);
     /// The seconds until the next boss of the route turns on the party by the instance's script once a member comes near
-    /// (`InstanceScript::GetBotBossAttackableInMs`), no other pull waiting before it; 0 when it is pulled like any other.
+    /// (`InstanceBotInfo::GetBossAttackableInMs`), no other pull waiting before it; 0 when it is pulled like any other.
     static float BossStartSec(BotInstanceController& controller, Player* tank, Run& run);
     /// \a bot's drinks (once per run) and its carried pre-pull consumables (every few seconds), out of combat.
     static void SupplyConsumables(BotInstanceController& controller, Player* bot, Run& run, uint32 now);

@@ -199,10 +199,24 @@ float BotTankTools::RemainingSec(Player* tank, uint32 spell)
     return float(std::max({ int64(0), int64(history->GetRemainingCooldown(info).count()), charge })) / 1000.0f;
 }
 
-uint32 BotTankTools::ReadyPull(Player* tank, Creature const* creature, bool cooldown)
+namespace
 {
     // Death Grip: its pull is done by scripts, so its data names none.
     constexpr uint32 PULLS[] = { 49576 };
+}
+
+float BotTankTools::PullRangeYd(Player* tank)
+{
+    float yd = 0.0f;
+    for (uint32 const spell : PULLS)
+        if (SpellInfo const* const info = tank->HasSpell(spell) ? sSpellMgr->GetSpellInfo(spell, tank->GetMap()->GetDifficultyID()) : nullptr;
+            info && tank->GetSpellHistory()->IsReady(info))
+            yd = std::max(yd, info->GetMaxRange(false, tank));
+    return yd;
+}
+
+uint32 BotTankTools::ReadyPull(Player* tank, Creature const* creature, bool cooldown)
+{
     if (!creature || !creature->IsAlive() || creature->IsSessile() || creature->IsDungeonBoss() || creature->HasUnitState(UNIT_STATE_ROOT)
         || tank->HasUnitState(UNIT_STATE_JUMPING) || tank->HasUnitMovementFlag(MOVEMENTFLAG_FALLING))
         return 0;

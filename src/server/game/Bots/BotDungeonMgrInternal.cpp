@@ -17,6 +17,7 @@
 
 #include "BotDungeonMgrInternal.h"
 #include "BotWayRules.h"
+#include "InstanceBotInfo.h"
 
 namespace
 {
@@ -116,8 +117,7 @@ namespace BotDungeonDetail
             return true;
         if (!creature || !creature->IsAlive() || !creature->IsImmuneToPC() || !creature->IsHostileTo(bot))
             return false;
-        InstanceScript const* const script = creature->GetInstanceScript();
-        uint32 const inMs = script ? script->GetBotBossAttackableInMs(creature) : 0;
+        uint32 const inMs = InstanceBotInfo::Of(creature->GetInstanceScript()).GetBossAttackableInMs(creature);
         return inMs && BotWayRules::WakesSoon(IsEncounterBoss(creature), true, inMs, withinMs);
     }
 

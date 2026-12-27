@@ -85,6 +85,7 @@ public:
         std::map<uint32, uint32> Stands;                        // bot-state: owner PartyState - the route pulls that stand -> since when
         std::map<uint32, uint32> Parts;                         // bot-state: owner PartyState - the pulls away or dead while their gather stands
         std::set<uint32> Fighting;                              // bot-state: owner PartyState - the route pulls in the fight
+        std::set<uint32> Gathering;                             // bot-state: owner PartyState - every route pull of the gathers in the fight, drawn yet or not
         std::map<uint32, uint32> Bosses;                        // bot-state: owner PartyState - the bosses in the fight -> their first blow
         BotBurstPlan::Pack Pack;                                // the pack at the stand, as the damage dealers' burst waits for it
         std::set<ObjectGuid> AtPack;                            // bot-state: owner PartyState - its creatures at the tank

@@ -222,9 +222,19 @@ namespace BotGateRules
         return rangeYd > spareYd && rangeYd - spareYd < arriveYd ? rangeYd - spareYd : arriveYd;
     }
 
-    /// How far off its spawn a member clicks that stands beside lasting ground under it: as far as a player may click (\a interactYd) and the click's
-    /// own range (\a rangeYd, 0: none) reach, less \a spareYd.
-    constexpr float CoveredReach(float interactYd, float rangeYd) { return rangeYd > 0.0f && rangeYd < interactYd ? rangeYd : interactYd; }
+    /// How far off its spawn a member clicks that stands beside lasting ground under it: as far as a player may click and the click's own range
+    /// (\a rangeYd, 0: none) reach. Both count from body to body (\a bodiesYd; 0 where the core measures from place to place).
+    constexpr float CoveredReach(float interactYd, float rangeYd, float bodiesYd)
+    {
+        return (rangeYd > 0.0f && rangeYd < interactYd ? rangeYd : interactYd) + bodiesYd;
+    }
+
+    /// A pack fought this near a spending spawn lays its ground under the members that stand about it, and under the one that clicks there: the
+    /// members' spread, the ground's own width and the click's reach.
+    inline constexpr float SPENDS_CLEAR_YD = 20.0f;
+    /// The yards of walk one place for the carried pack is before the next, and the farthest from the boss.
+    inline constexpr float STAND_STEP_YD = 5.0f;
+    inline constexpr float STAND_FAR_YD = 75.0f;
 
     /// Whether the healer spends what is gathered while the puller fights: the pack carried into the gate's boss stands (\a carries, not \a drawing)
     /// and the member worst off has \a worstPct of its health. A healer on its way already (\a was) turns back later than one is sent.
@@ -247,12 +257,12 @@ namespace BotGateRules
     inline constexpr float PEACE_REACH_YD = 60.0f;
     /// How long after it is engaged a pack strikes a member that does not fight it, at the earliest.
     inline constexpr uint32 PACK_STRIKES_MS = 6000;
-    /// A channel at a spawn ends by then: a fish bites 8 to 18 s after the line is cast.
+    /// A channel whose end the instance's script does not know (`InstanceBotInfo::GetUseLeftMs`) ends by then.
     inline constexpr uint32 PEACE_USE_MS = 18000;
     /// The pack is left alone for such a use no longer than this in all, the member's walk to the spawn included.
     inline constexpr uint32 PEACE_HOLD_MS = 45000;
-    /// A pack the puller goes for already is left again only for a use that lasts longer by this.
-    inline constexpr uint32 PEACE_LEAVE_MS = 3000;
+    /// A pack the puller goes for already is left again only for a use that lasts longer by this, two readings of the carry lane.
+    inline constexpr uint32 PEACE_LEAVE_MS = 1000;
 
     /// The yards a member still walks to (\a x, \a y): what is left of the \a walk under way (its own place first), then the straight way from its end.
     inline float PeaceWalkYd(std::vector<BotPatrolRules::TrackPoint> const& walk, float x, float y)
@@ -277,11 +287,15 @@ namespace BotGateRules
 
     /// Whether the puller leaves the carried pack alone for a use that needs peace in its reach (\a leftMs, 0: none): the pack's first blow at a
     /// member, \a drawMs of walk and PACK_STRIKES_MS from now, would come before the use ends. \a opening: the puller goes for the pack
-    /// already; \a heldMs: how long it has been left alone for such uses.
-    constexpr bool HoldsForPeace(uint32 leftMs, uint32 drawMs, bool opening, uint32 heldMs)
+    /// already; \a heldMs: how long it has been left alone for such uses. While the end of a use is not \a known, \a leftMs is the shortest it can last:
+    /// the puller walks on it, and stands once it is \a atPack.
+    constexpr bool HoldsForPeace(uint32 leftMs, uint32 drawMs, bool opening, uint32 heldMs, bool known = true, bool atPack = false)
     {
-        return leftMs && heldMs < PEACE_HOLD_MS && leftMs > drawMs + PACK_STRIKES_MS + (opening ? PEACE_LEAVE_MS : 0);
+        return leftMs && heldMs < PEACE_HOLD_MS && (leftMs > drawMs + PACK_STRIKES_MS + (opening ? PEACE_LEAVE_MS : 0) || (!known && atPack));
     }
+    /// Whether the puller is as near the carried pack as it may come without striking it: from \a nearestYd it is within \a strikeYd (its ranged pull, the
+    /// creatures' notice) by the next reading of the carry lane, a second on.
+    constexpr bool AtPack(float nearestYd, float strikeYd, float yps) { return nearestYd <= strikeYd + yps; }
 
     /// A drawn creature strikes who stands this near the way it is drawn along.
     constexpr float DRAWN_PAST_YD = 15.0f;
@@ -727,6 +741,22 @@ namespace BotGateRules
         for (Threat& threat : threats)
             threat.Radius = std::max(0.0f, threat.Radius - yd);
         return threats;
+    }
+
+    /// The yards the puller at \a from still walks until it has drawn the last pack that stands at a spawn: along \a legs, the packs it draws in turn, to the
+    /// last of them that \a takes one from there, less the \a reachYd it draws that one over. Beyond any walk when no leg does.
+    inline float DrawnOffYd(std::pair<float, float> const& from, std::vector<std::pair<float, float>> const& legs, std::vector<bool> const& takes, float reachYd)
+    {
+        float yd = 0.0f, last = -1.0f;
+        std::pair<float, float> at = from;
+        for (std::size_t i = 0; i < legs.size(); ++i)
+        {
+            yd += std::hypot(legs[i].first - at.first, legs[i].second - at.second);
+            at = legs[i];
+            if (takes[i])
+                last = yd;
+        }
+        return last < 0.0f ? std::numeric_limits<float>::max() : std::max(0.0f, last - reachYd);
     }
 
     /// How long a use of its own may take: twice the walk of \a yd at \a yardsPerSec, and \a useMs.

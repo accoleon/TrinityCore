@@ -28,6 +28,7 @@
 #include "BotFinishRules.h"
 #include "BotGateOrders.h"
 #include "BotHeldMember.h"
+#include "InstanceBotInfo.h"
 #include "InstanceScript.h"
 #include "BotKeystoneOrders.h"
 #include "BotOrderEmit.h"
@@ -235,10 +236,9 @@ namespace
     template <typename Run>
     bool BossPullable(Player* tank, Run const& run, Creature* boss)
     {
-        InstanceScript const* const script = boss->GetInstanceScript();
         return boss->IsAlive() && !boss->IsInCombat() && !BotBossFloorOrders::Begun(run, boss) && !boss->IsImmuneToPC() && !boss->HasUnitFlag(UNIT_FLAG_NON_ATTACKABLE)
             && !boss->HasUnitFlag(UNIT_FLAG_UNINTERACTIBLE) && IsFightableHostile(tank, boss) && !BotCarryOrders::HoldsBoss(run, boss)
-            && !(script && script->GetBotBossAttackableInMs(boss));
+            && !InstanceBotInfo::Of(boss->GetInstanceScript()).GetBossAttackableInMs(boss);
     }
 
     /// Whether the \a tank may go to \a boss: it can pull it now, or the boss is attackable by the time it is there.
@@ -277,8 +277,7 @@ namespace
             if (!creature->IsAlive())
                 continue;
             out.Summoned = out.Summoned || BotInstanceController::IsKillFirst(creature->GetMapId(), creature->GetEntry());
-            InstanceScript const* const script = creature->GetInstanceScript();
-            int32 const scriptMs = script ? script->GetBotNextSummonInMs(creature) : -1;
+            int32 const scriptMs = InstanceBotInfo::Of(creature->GetInstanceScript()).GetNextSummonInMs(creature);
             if (scriptMs < 0 && !BotPullApproachOrders::SummonsKillFirst(creature))
                 continue;
             int32 const ms = scriptMs >= 0 ? scriptMs : BotPullApproachOrders::NextSummonMs(creature);
@@ -298,8 +297,7 @@ namespace
         return std::any_of(run.Carry.Ready.begin(), run.Carry.Ready.end(), [&](auto const& ready)
         {
             Creature const* const boss = ready.second.IsEmpty() || run.Carry.Done.count(ready.first) ? nullptr : ObjectAccessor::GetCreature(*tank, ready.second);
-            InstanceScript const* const script = boss ? boss->GetInstanceScript() : nullptr;
-            return script && BotCarryRules::ComesSoon(script->GetBotBossAttackableInMs(boss));
+            return boss && BotCarryRules::ComesSoon(InstanceBotInfo::Of(boss->GetInstanceScript()).GetBossAttackableInMs(boss));
         });
     }
 
@@ -371,7 +369,7 @@ float BotPrepOrders::BossStartSec(BotInstanceController& controller, Player* tan
             for (auto it = range.first; it != range.second; ++it)
                 if (Creature const* const boss = it->second; boss && boss->IsInWorld() && boss->IsAlive() && !boss->IsInCombat()
                     && tank->GetExactDist2d(boss) <= sBotConfig->Dungeon.OverlapPullYards)
-                    if (uint32 const inMs = script->GetBotBossAttackableInMs(boss); inMs > startMs)
+                    if (uint32 const inMs = InstanceBotInfo::Of(script).GetBossAttackableInMs(boss); inMs > startMs)
                     {
                         startMs = inMs;
                         encounter = IsEncounterBoss(boss);
@@ -1024,7 +1022,7 @@ void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMa
     party.Fighting.clear();
     party.FightingMs = 0;
     RunRow("pull", "leftover", tank, run.Group, run.InstanceId).Str("result", answer.Pull ? "overlap" : "walk_on").UInt("pull_n", run.Pulls)
-        .UInt("route_pull", answer.Pull).Bool("boss", !answer.Boss.IsEmpty()).UInt("wakes_ms", wakeScript ? wakeScript->GetBotBossAttackableInMs(wakes) : 0)
+        .UInt("route_pull", answer.Pull).Bool("boss", !answer.Boss.IsEmpty()).UInt("wakes_ms", wakeScript ? InstanceBotInfo::Of(wakeScript).GetBossAttackableInMs(wakes) : 0)
         .Real("wake_walk_yd", wakeScript ? run.Carry.WakeWalkYd : -1.0f).Real("within_s", walkOnSec).UInt("beside", answer.Creatures).Real("beside_yd", answer.Yd)
         .Real("proj_kill_s", answer.KillSec).Real("healer_mana_pct", left.HealerManaPct).Real("healer_mana_need", answer.HealerManaNeed)
         .UInt("creatures", left.Creatures).UInt("let_go", letGo).Real("health", healthSum).Real("death_s", left.DeathSec).Real("chance", answer.Chance).Real("added_chance", answer.Added).Real("saved_s", answer.SavedSec).Real("spare_s", answer.SpareSec).Real("spare_share_s", answer.ShareSec).Real("fought_health", answer.FoughtHealth).Real("fought_s", std::isfinite(answer.FoughtSec) ? answer.FoughtSec : -1.0).Real("arrive_s", answer.ArriveSec).Real("end_s", std::isfinite(answer.EndSec) ? answer.EndSec : -1.0)
