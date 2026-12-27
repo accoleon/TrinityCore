@@ -19,6 +19,7 @@
 #include "BotDefensiveAura.h"
 #include "BotDungeonRoute.h"
 #include "BotEventLog.h"
+#include "BotHealPredict.h"
 #include "BotInstanceController.h"
 #include "BotLfgMgr.h"
 #include "BotPrePull.h"
@@ -33,6 +34,8 @@
 #include "ObjectAccessor.h"
 #include "Player.h"
 #include "SpellAuraDefines.h"
+#include "SpellAuraEffects.h"
+#include "SpellAuras.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
 #include "StringFormat.h"
@@ -312,6 +315,34 @@ namespace
             .Real("arriving_3s_pct", swings(all, SHORT_MS) - swings(standing, SHORT_MS)).Real("arriving_pct", swings(all, LONG_MS) - swings(standing, LONG_MS)).Emit();
     }
 
+    /// Whether an aura of \a hit's still ticks on \a player, or its creature still lives where no aura dealt it.
+    bool GoesOn(Player const* player, BotHealPredict::Struck const& hit)
+    {
+        if (!hit.Aura)
+        {
+            Unit const* const attacker = ObjectAccessor::GetUnit(*player, hit.Attacker);
+            return attacker && attacker->IsAlive();
+        }
+        Aura const* const aura = player->GetAura(hit.Aura, hit.Attacker);
+        if (!aura)
+            return false;
+        for (AuraEffect const* const effect : aura->GetAuraEffects())
+            if (effect && effect->IsPeriodic() && (aura->IsPermanent() || effect->GetRemainingTicks()))
+                return true;
+        return false;
+    }
+
+    /// The part of the \a lostPct that \a player lost over `LOST_MS` whose source still strikes it.
+    float GoingLossPct(Player const* player, float lostPct)
+    {
+        if (lostPct <= 0.0f)
+            return 0.0f;
+        std::vector<Value::Struck> struck;
+        for (BotHealPredict::Struck const& hit : sBotHealPredict->StruckOf(player->GetGUID(), Value::LOST_MS))
+            struck.push_back({ float(hit.Amount) * 100.0f / float(std::max<uint64>(1, player->GetMaxHealth())), !GoesOn(player, hit) });
+        return Value::GoingPct(lostPct, struck);
+    }
+
     /// Orders \a player's defensive that returns its health: up right before a heavy blow of \a outlook, taken back once that has landed.
     void PlanKept(Player const* player, Value::Outlook const& outlook, BotDefensiveOrders::MemberState& state, uint32 nowMs)
     {
@@ -429,6 +460,7 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
     facts.HealthPct = healthPct;
     for (auto const& [atMs, pct] : state.Losses)
         facts.LostPct += pct;
+    facts.LostPct = GoingLossPct(player, facts.LostPct);
     facts.HealPctPerSec = projection.HealRatePctPerSec;
     facts.Tank = tank;
     bool const dies = DiesWithout(player);
@@ -588,7 +620,7 @@ float BotDefensiveOrders::LostPctOf(Player const* player)
         for (auto const& [atMs, pct] : plan->Losses)
             if (GameTime::GetGameTimeMS() - atMs <= Value::LOST_MS)
                 lost += pct;
-    return lost;
+    return GoingLossPct(player, lost);
 }
 
 float BotDefensiveOrders::NearLossPct(Player const* bot)

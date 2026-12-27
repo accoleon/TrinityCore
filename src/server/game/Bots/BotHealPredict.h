@@ -166,6 +166,17 @@ public:
     void NoteThrown(Unit const* caster, Unit const* member, SpellInfo const* spell, uint32 flightMs);
     /// What flies at \a member now.
     std::vector<Thrown> ThrownAt(ObjectGuid member) const;
+    /// A creature's damage on a player, with the aura on the player that dealt it (0: none did).
+    struct Struck
+    {
+        uint32 Ms = 0;                  // game time
+        ObjectGuid Attacker;
+        uint32 Aura = 0;
+        uint64 Amount = 0;
+    };
+    /// What struck \a member within the last \a windowMs (`STRUCK_KEEP_MS` at most).
+    std::vector<Struck> StruckOf(ObjectGuid member, uint32 windowMs) const;
+    static constexpr uint32 STRUCK_KEEP_MS = 5000;
     /// Every damage an engaged creature does a player through `Unit::DealDamage` (direct,
     /// periodic tick, melee), credited to its cast instance: a periodic tick to the aura's spell, a
     /// triggered spell's hit to the cast that triggered it, a melee swing to spell id 0. A cast instance
@@ -300,6 +311,7 @@ private:
     // Both under `_lock`. What each player was last dealt per creature entry and spell, at a damage factor of 1 and before its passing damage taken auras.
     std::unordered_map<ObjectGuid, std::map<std::pair<uint32, uint32>, std::vector<float>>> _ownHits;   // bot-state: teardown BotHealPredict::Forget
     std::unordered_map<ObjectGuid, std::vector<Thrown>> _thrown;    // bot-state: teardown BotHealPredict::Forget
+    std::unordered_map<ObjectGuid, std::vector<Struck>> _struck;    // bot-state: teardown BotHealPredict::Forget
 
     // The learned store. Written from the map threads (`DealDamage`), read by every
     // healer's rotation tick and flushed from the world thread: one shared_mutex, a write holds
@@ -369,6 +381,7 @@ private:
     mutable std::map<std::tuple<uint32, uint8, uint32>, SwingRow> _swings;     // by `SwingVictim` key; under _swingLock
     std::map<LearnedKey, LearnedRow> _learned;
     void NoteDummyTick(Unit const* attacker, Unit const* victim, SpellInfo const* hit);
+    void NoteStruck(Unit const* attacker, Unit const* victim, SpellInfo const* spell, int32 damageType, uint64 amount);
     std::unordered_map<uint32, uint32> _dummyTicks;                // aura -> the spell its ticks strike with; under _learnedLock
 
     // Written at boot, read by the rotation ticks.

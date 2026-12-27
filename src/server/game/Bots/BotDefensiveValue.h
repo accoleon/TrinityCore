@@ -167,6 +167,14 @@ namespace BotDefensiveValue
     /// Whether nothing is kept back from the member: it dies, or it is in danger or has such a blow ahead (\a blowAhead) and none of its own stands.
     /// Under one that stands the next goes from half health on.
     bool Opens(Facts const& facts, bool blowAhead);
+    /// One hit of the last seconds, percent of the member's maximum health, and whether what dealt it is over: its aura ticks no more, its creature is dead.
+    struct Struck
+    {
+        float Pct = 0.0f;
+        bool Over = false;
+    };
+    /// The part of \a lostPct that may go on: without the share of \a struck whose source is over. A loss nothing of \a struck explains goes on.
+    float GoingPct(float lostPct, std::vector<Struck> const& struck);
     /// \a outlook with the loss of the last seconds going on where less than that is expected.
     Outlook WithFelt(Outlook outlook, float lostPct);
 

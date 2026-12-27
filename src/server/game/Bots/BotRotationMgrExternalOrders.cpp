@@ -392,6 +392,26 @@ namespace BotRotationDetail
     }
 }
 
+namespace
+{
+    /// What the redirect of \a info hands \a caster over the stretch a defensive is weighed on, % of its maximum health: its share of all that is expected at \a member.
+    float HandedAheadPct(Player* caster, Player const* member, SpellInfo const* info)
+    {
+        float sharePct = 0.0f;
+        for (SpellEffectInfo const& part : info->GetEffects())
+            if (part.IsAura(SPELL_AURA_SPLIT_DAMAGE_PCT))
+                sharePct = std::max(sharePct, float(part.CalcValue(caster)));
+        return BotDefensiveOrders::AheadPctOf(member, BotDefensiveValue::WEIGHED_MS) * sharePct / 100.0f * float(member->GetMaxHealth())
+            / float(std::max<uint64>(1, caster->GetMaxHealth()));
+    }
+
+    /// The health \a caster is left with by all that is expected at it over that stretch, at \a projectedPct at most.
+    float LeftAheadPct(Player const* caster, float projectedPct)
+    {
+        return std::min(projectedPct, caster->GetHealthPct() - BotDefensiveOrders::AheadPctOf(caster, BotDefensiveValue::WEIGHED_MS));
+    }
+}
+
 bool BotRotationMgr::RedirectFells(Player* caster, Player const* member, SpellInfo const* info, float savedPct) const
 {
     // What a redirect takes off the member goes to its caster, unless that is immune.
@@ -399,8 +419,8 @@ bool BotRotationMgr::RedirectFells(Player* caster, Player const* member, SpellIn
         return false;
     float const endPct = RedirectEndPct(caster, info);
     BotTimeline::View const own = TimelineViewOf(caster);
-    float const ownPct = own.Present ? own.StayingLowestPct : caster->GetHealthPct();
-    float const handedPct = std::max(0.0f, savedPct) * float(member->GetMaxHealth()) / float(std::max<uint64>(1, caster->GetMaxHealth()));
+    float const ownPct = LeftAheadPct(caster, own.Present ? own.StayingLowestPct : caster->GetHealthPct());
+    float const handedPct = std::max(HandedAheadPct(caster, member, info), std::max(0.0f, savedPct) * float(member->GetMaxHealth()) / float(std::max<uint64>(1, caster->GetMaxHealth())));
     return BotExternalPlan::CasterFalls(caster->GetHealthPct(), ownPct, handedPct, endPct, float(sBotTimeline->DeadlyFloorPct()));
 }
 
@@ -413,9 +433,9 @@ bool BotRotationMgr::RedirectPressFells(Player* caster, Player* member, SpellInf
     BotTimeline::View after;
     if (!own.Present || !view.Present || !ProtectionEffect(caster, member, info, 0, after))
         return false;
-    float const handedPct = std::max(0.0f, after.StayingLowestPct - view.StayingLowestPct) * float(member->GetMaxHealth())
-        / float(std::max<uint64>(1, caster->GetMaxHealth()));
-    return BotExternalPlan::PressFells(caster->GetHealthPct(), own.StayingLowestPct, handedPct, RedirectEndPct(caster, info),
+    float const handedPct = std::max(HandedAheadPct(caster, member, info), std::max(0.0f, after.StayingLowestPct - view.StayingLowestPct) * float(member->GetMaxHealth())
+        / float(std::max<uint64>(1, caster->GetMaxHealth())));
+    return BotExternalPlan::PressFells(caster->GetHealthPct(), LeftAheadPct(caster, own.StayingLowestPct), handedPct, RedirectEndPct(caster, info),
         float(sBotTimeline->DeadlyFloorPct()));
 }
 

@@ -704,6 +704,14 @@ TEST_CASE("BotExternalPlan::PressFells holds a redirect whose caster falls by it
     CHECK_FALSE(PressFells(52.0f, -28.0f, 0.0f, 20.0f, 10.0f));   // nothing is handed over
 }
 
+TEST_CASE("BotExternalPlan::CasterFalls weighs all that is expected at the caster while its redirect stands", "[BotExternalPlan]")
+{
+    using BotExternalPlan::CasterFalls;
+    // At full health with 75 % of it to come, 30 % handed over would leave nothing.
+    CHECK(CasterFalls(100.0f, 25.0f, 30.0f, 20.0f, 10.0f));
+    CHECK_FALSE(CasterFalls(100.0f, 45.0f, 30.0f, 20.0f, 10.0f));
+}
+
 TEST_CASE("External orders: a member across the edge of an aura that bars targeting gets no order from there", "[botexternal]")
 {
     External const lay = ReadyExternal(Protection, 300000, { { Hurt, 24.0f, true, false } });

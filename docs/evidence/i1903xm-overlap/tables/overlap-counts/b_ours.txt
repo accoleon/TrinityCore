@@ -1,0 +1,7 @@
+ours 1 | Razor Dive: ticks 139 runs 20 len 9.0s k/tick 159 max 201 share 13% | Feast: ticks 70 runs 14 len 4.0s k/tick 159 max 215 share 10% | seconds with both on one member 19 (2.7/key-part min), median 329k
+ours 2 | Razor Dive: ticks 101 runs 18 len 1.5s k/tick 157 max 195 share 13% | Feast: ticks 68 runs 14 len 4.0s k/tick 152 max 200 share 11% | seconds with both on one member 19 (2.7/key-part min), median 276k
+ours 3 | Razor Dive: ticks 123 runs 20 len 5.0s k/tick 150 max 193 | Feast: ticks 61 runs 13 len 4.0s k/tick 142 max 208 | seconds with both on one member 18 (2.6/key-part min), median 330k
+ours 4 | Razor Dive: ticks 105 runs 15 len 6.0s k/tick 141 max 186 | Feast: ticks 65 runs 13 len 4.0s k/tick 144 max 204 share 8% | seconds with both on one member 8 (1.1/key-part min), median 287k
+ours 5 | Razor Dive: ticks 141 runs 18 len 10.0s k/tick 158 max 195 share 14% | Feast: ticks 64 runs 13 len 4.0s k/tick 158 max 223 share 13% | seconds with both on one member 9 (1.3/key-part min), median 293k
+ours all 14 | Razor Dive: ticks 1662 runs 248 len 10.0s k/tick 156 max 203 share 14% | Feast: ticks 909 runs 191 len 4.0s k/tick 151 max 223 share 10% | seconds with both on one member 169 (1.7/key-part min), median 310k
+  taken k/tick after reductions {1238439: 132, 1238725: 114}

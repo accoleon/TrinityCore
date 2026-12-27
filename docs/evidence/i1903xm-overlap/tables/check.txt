@@ -1,0 +1,11 @@
+xm.sqlite: keys 28 cleared 28 median 179.2 s | deaths 1 in 1 keys | falls under 25 % for 1 s 2 (0.07 a key) | party damage 2.84 M/s | landed on a defensive's 8 s: median 66 mean 61 %, under 25 %: 98 of 305
+   uses a key {'AntiMagicShell': 1.71, 'AstralShift': 1.96, 'BlessingOfSacrifice': 0.71, 'Cloak': 0.96, 'DieByTheSword': 1.82, 'DivineProtection': 3.04, 'DivineShield': 0.93, 'Evasion': 1.21, 'Feint': 5.71, 'IceboundFortitude': 1.46, 'LayOnHands': 0, 'RallyingCry': 0.96, 'VampiricBlood': 3.04}
+   deaths [(58.2, 'Morvikzh', 0)]
+wn.sqlite:wv: keys 28 cleared 28 median 167.5 s | deaths 0 in 0 keys | falls under 25 % for 1 s 0 (0.00 a key) | party damage 3.03 M/s | landed on a defensive's 8 s: median 60 mean 60 %, under 25 %: 103 of 292
+   uses a key {'AntiMagicShell': 1.68, 'AstralShift': 1.93, 'BlessingOfSacrifice': 0.75, 'Cloak': 0.82, 'DieByTheSword': 1.75, 'DivineProtection': 2.79, 'DivineShield': 1, 'Evasion': 1.18, 'Feint': 5.14, 'IceboundFortitude': 1.36, 'LayOnHands': 0, 'RallyingCry': 0.96, 'VampiricBlood': 3.07}
+   deaths []
+xf.sqlite: keys 14 cleared 14 median 167.5 s | deaths 2 in 2 keys | falls under 25 % for 1 s 3 (0.21 a key) | party damage 3.04 M/s | landed on a defensive's 8 s: median 61 mean 60 %, under 25 %: 50 of 148
+   uses a key {'AntiMagicShell': 1.5, 'AstralShift': 1.93, 'BlessingOfSacrifice': 0.86, 'Cloak': 0.86, 'DieByTheSword': 1.79, 'DivineProtection': 2.93, 'DivineShield': 0.93, 'Evasion': 1.14, 'Feint': 5.79, 'IceboundFortitude': 1.21, 'LayOnHands': 0, 'RallyingCry': 1, 'VampiricBlood': 3.07}
+   deaths [(150.0, 'Halbrikela', 1238725), (146.7, 'Beltukelc', 1238439)]
+p against wn.sqlite:wv {'length': 0.0, 'damage': 0.0, 'falls': 0.491, 'landed on a use': 0.798}
+p against xf.sqlite {'length': 0.00265, 'damage': 0.0013, 'falls': 0.43645, 'landed on a use': 0.9559}

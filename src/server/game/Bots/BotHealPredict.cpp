@@ -303,6 +303,7 @@ void BotHealPredict::OnEnemyDamage(Unit const* attacker, Unit const* victim, Spe
         || !victim->IsPlayer() || !attacker->GetMap())
         return;
     NoteGatherIncoming(attacker, victim, spell, damageType, amount);
+    NoteStruck(attacker, victim, spell, damageType, amount);
     if (damageType == SPELL_DIRECT_DAMAGE && spell)
         NoteDummyTick(attacker, victim, spell);
     if (!FactorKnown(attacker))
@@ -558,6 +559,28 @@ bool BotHealPredict::LearnedCast(uint32 entry, uint32 spellId, uint8 difficulty,
     durationMs = float(itr->second.CastMs);
     casts = itr->second.Casts;
     return true;
+}
+
+void BotHealPredict::NoteStruck(Unit const* attacker, Unit const* victim, SpellInfo const* spell, int32 damageType, uint64 amount)
+{
+    SpellInfo const* const aura = damageType == DOT ? spell : tlHitSpell && spell && tlHitSpell->GetSpellInfo() == spell ? tlHitSpell->GetTriggeredByAuraSpell() : nullptr;
+    uint32 const now = GameTime::GetGameTimeMS();
+    // An aura the member does not bear itself says nothing of when its strikes end.
+    uint32 const ofAura = aura && victim->HasAura(aura->Id, attacker->GetGUID()) ? aura->Id : 0;
+    std::lock_guard<std::mutex> lock(_lock);
+    std::vector<Struck>& struck = _struck[victim->GetGUID()];
+    std::erase_if(struck, [now](Struck const& other) { return now - other.Ms > STRUCK_KEEP_MS; });
+    struck.push_back({ now, attacker->GetGUID(), ofAura, amount });
+}
+
+std::vector<BotHealPredict::Struck> BotHealPredict::StruckOf(ObjectGuid member, uint32 windowMs) const
+{
+    uint32 const now = GameTime::GetGameTimeMS();
+    std::vector<Struck> out;
+    std::lock_guard<std::mutex> lock(_lock);
+    if (auto const struck = _struck.find(member); struck != _struck.end())
+        std::ranges::copy_if(struck->second, std::back_inserter(out), [&](Struck const& hit) { return now - hit.Ms <= windowMs; });
+    return out;
 }
 
 uint32 BotHealPredict::DummyTickSpell(uint32 aura) const
@@ -857,13 +880,14 @@ void BotHealPredict::Forget(ObjectGuid guid)
     _entries.erase(guid);
     _ownHits.erase(guid);
     _thrown.erase(guid);
+    _struck.erase(guid);
 }
 
 std::size_t BotHealPredict::CountBotState(ObjectGuid guid, std::size_t& kept) const
 {
     kept = 0;
     std::lock_guard<std::mutex> lock(_lock);
-    return _entries.count(guid) + _ownHits.count(guid) + _thrown.count(guid);
+    return _entries.count(guid) + _ownHits.count(guid) + _thrown.count(guid) + _struck.count(guid);
 }
 
 float BotHealPredict::HardestRollShare(ObjectGuid member, uint32 entry, uint32 spellId, uint8 difficulty) const

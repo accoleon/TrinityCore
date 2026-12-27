@@ -95,7 +95,7 @@ namespace BotDefensiveOrders
     /// The damage the last plan of \a bot's party of five expects at it within \a lengthMs, percent of its maximum health (0: no such plan).
     float AheadPctOf(Player const* bot, uint32 lengthMs);
 
-    /// The health \a player lost over the last `BotDefensiveValue::LOST_MS`, percent, by the last plan of its party of five (0: no such plan).
+    /// The health \a player lost over the last `BotDefensiveValue::LOST_MS` to what still strikes it, percent, by the last plan of its party of five (0: no such plan).
     float LostPctOf(Player const* player);
 
     /// What is known to land on \a bot within `BotDefensiveValue::BLOW_MS` beside the strikes of a creature that burns its party, % of its maximum

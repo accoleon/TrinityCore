@@ -1,0 +1,10 @@
+xm.sqlite {'cleared 1': 82.4, 'cleared 2': 179.2, 'cleared 3': 223.5, 'pulling 1': 0.0, 'pulling 2': 82.4, 'pulling 3': 203.7, 'pulling 4': 223.5, 'start to first pull': 7.2}
+   k/s {250: 476, 65: 151, 71: 655, 262: 731, 261: 815, 'total M': 509255} hits/s {250: 35.3, 65: 24.3, 71: 24.7, 262: 45.6, 261: 50.9}
+wn.sqlite:w {'cleared 1': 76.6, 'cleared 2': 172.6, 'cleared 3': 242.7, 'pulling 1': 0.0, 'pulling 2': 76.6, 'pulling 3': 174.9, 'pulling 4': 237.3, 'start to first pull': 7.1}
+   k/s {250: 458, 65: 158, 71: 724, 262: 765, 261: 848, 'total M': 510087} hits/s {250: 34.5, 65: 26.8, 71: 26.1, 262: 47.1, 261: 53.7}
+wn.sqlite:v {'cleared 1': 76.3, 'cleared 2': 166.1, 'cleared 3': 230.8, 'pulling 1': 0.0, 'pulling 2': 76.4, 'pulling 3': 167.4, 'pulling 4': 228.7, 'start to first pull': 7.2}
+   k/s {250: 463, 65: 172, 71: 732, 262: 802, 261: 873, 'total M': 508669} hits/s {250: 35.1, 65: 28.1, 71: 25.9, 262: 50.6, 261: 56.2}
+xf.sqlite {'cleared 1': 74.2, 'cleared 2': 167.5, 'cleared 3': 236.7, 'pulling 1': 0.0, 'pulling 2': 74.2, 'pulling 3': 171.4, 'pulling 4': 236.7, 'start to first pull': 7.1}
+   k/s {250: 499, 65: 169, 71: 721, 262: 767, 261: 864, 'total M': 509666} hits/s {250: 37.7, 65: 28.5, 71: 25.9, 262: 49.4, 261: 53.4}
+wy.sqlite {'cleared 1': 81.5, 'cleared 2': 177.6, 'cleared 3': 250.6, 'pulling 1': 0.0, 'pulling 2': 81.6, 'pulling 3': 178.2, 'pulling 4': 254.3, 'start to first pull': 7.2}
+   k/s {250: 497, 65: 147, 71: 659, 262: 771, 261: 821, 'total M': 509406} hits/s {250: 36.4, 65: 26.0, 71: 23.9, 262: 47.4, 261: 50.7}

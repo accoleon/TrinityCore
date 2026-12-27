@@ -155,6 +155,17 @@ namespace BotDefensiveValue
         return blows > 0.0f && facts.HealthPct - blows <= DIES_PCT;
     }
 
+    float GoingPct(float lostPct, std::vector<Struck> const& struck)
+    {
+        float known = 0.0f, over = 0.0f;
+        for (Struck const& hit : struck)
+        {
+            known += hit.Pct;
+            over += hit.Over ? hit.Pct : 0.0f;
+        }
+        return known > 0.0f ? lostPct - std::min(lostPct, known) * over / known : lostPct;
+    }
+
     Outlook WithFelt(Outlook outlook, float lostPct)
     {
         float const missing = (lostPct - LossPct(outlook, 0, LOST_MS)) * 1000.0f / float(LOST_MS);

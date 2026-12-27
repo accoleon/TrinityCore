@@ -386,3 +386,36 @@ TEST_CASE("Defensive value: above half health only what stops every hit is a las
     CHECK(AnswersAt(80.0f, 50.0f, true, STOPS_LEAD_MS));
     CHECK_FALSE(AnswersAt(80.0f, 50.0f, true, STOPS_LEAD_MS + 1));
 }
+
+TEST_CASE("Defensive value: a loss whose source is over does not go on", "[botdefensivevalue]")
+{
+    // The last tick of a bleed: 68 % lost over three seconds, and nothing left that ticks.
+    CHECK(GoingPct(68.0f, { { 22.0f, true }, { 23.0f, true }, { 23.0f, true } }) == Catch::Approx(0.0f));
+    // The bleed still ticks.
+    CHECK(GoingPct(68.0f, { { 22.0f, false }, { 23.0f, false }, { 23.0f, false } }) == Catch::Approx(68.0f));
+    // Half of it came from a creature that still swings.
+    CHECK(GoingPct(60.0f, { { 30.0f, true }, { 30.0f, false } }) == Catch::Approx(30.0f));
+    // Part of what struck was absorbed: the shares hold.
+    CHECK(GoingPct(20.0f, { { 30.0f, true }, { 30.0f, false } }) == Catch::Approx(10.0f));
+    // What no known hit explains goes on.
+    CHECK(GoingPct(50.0f, { { 20.0f, true } }) == Catch::Approx(30.0f));
+    CHECK(GoingPct(50.0f, { }) == Catch::Approx(50.0f));
+}
+
+TEST_CASE("Defensive value: no defensive goes up at the last tick of a bleed", "[botdefensivevalue]")
+{
+    Outlook outlook;
+    outlook.HorizonMs = 6000;
+    Effect effect;
+    effect.Share = 0.4f;
+    effect.DurationMs = 12000;
+    effect.RecoveryMs = 90000;
+    Facts facts;
+    facts.HealthPct = 55.4f;
+    for (bool const over : { false, true })
+    {
+        facts.LostPct = GoingPct(67.9f, { { 67.9f, over } });
+        facts.Endangered = InDanger(facts, outlook);
+        CHECK(Choose(facts, WithFelt(outlook, facts.LostPct), { effect }, Track()).has_value() == !over);
+    }
+}
