@@ -1,0 +1,2 @@
+.print per minute of the key: warrior damage k/s per party (all seconds), and party
+select cast((d.t-k.t0)/60000 as int) m,round(sum(case when w.guid is not null then d.amount end)/60000.0/(select count(*) from k)) war,round(sum(d.amount)/60000.0/(select count(*) from k)) party from damage_done d join k on k.i=d.instance_id left join w on w.guid=d.guid where d.t between k.t0 and k.t0+479999 group by 1;

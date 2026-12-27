@@ -1,0 +1,15 @@
+.print bladestorm: n; avatar up; smash within 10 s before; seconds since
+create temp table bs as select c0,guid,s,(select max(c0) from cv p where p.guid=b.guid and p.sp=107574 and p.c0<=b.c0+3000) av,(select max(c0) from cv p where p.guid=b.guid and p.sp=167105 and p.c0<=b.c0+1500) sm,(select min(c0) from cv p where p.guid=b.guid and p.sp=107574 and p.c0>b.c0+3000) nav,(select min(c0) from cv p where p.guid=b.guid and p.sp=167105 and p.c0>b.c0+1500) nsm from (select a.guid,a.t c0,(a.t-k.t0)/1000.0 s from member_aura a join w on w.guid=a.guid join k on k.i=a.instance_id where a.spell=446035 and a.what=0 and a.t between k.t0 and k.t0+480000) b;
+select count(*),avg(av is not null and c0-av<20000),avg(sm is not null and c0-sm<10000),avg(sm is not null and c0-sm<4000) from bs;
+.print key s | since avatar | since smash | next avatar | next smash , three parties
+select b.name,round(s),round((c0-av)/1000.0,1),round((c0-sm)/1000.0,1),round((nav-c0)/1000.0,1),round((nsm-c0)/1000.0,1) from bs join w b on b.guid=bs.guid where b.name like '%a%' and (b.name like '%aa' or b.name like '%ac' or b.name like '%ah') order by 1,2;
+.print avatar: smash within 3 s; since/next smash; next bladestorm
+create temp table av as select c0,guid,s,(select max(c0) from cv p where p.guid=b.guid and p.sp=167105 and p.c0<=b.c0) sm,(select min(c0) from cv p where p.guid=b.guid and p.sp=167105 and p.c0>b.c0) nsm,(select min(p.t) from member_aura p where p.guid=b.guid and p.spell=446035 and p.what=0 and p.t>b.c0) nbs from cv b where sp=107574;
+select w.name,round(s),round((c0-sm)/1000.0,1),round((nsm-c0)/1000.0,1),round((nbs-c0)/1000.0,1) from av join w on w.guid=av.guid where name like '%aa' or name like '%ac' or name like '%ah' or name like '%af' order by 1,2;
+.print bladestorms by creatures struck in its first 1.5 s: n, no smash (10 s) and no avatar (20 s), median-ish next smash
+create temp table bt as select bs.*,(select count(distinct target) from damage_done d where d.guid=bs.guid and d.spell=50622 and d.t between c0 and c0+1500) n from bs;
+select case when n<3 then '1-2' else '3+' end g,count(*),sum(coalesce(c0-sm,99999)>=10000 and coalesce(c0-av,99999)>=20000),round(avg(case when coalesce(c0-sm,99999)>=10000 and coalesce(c0-av,99999)>=20000 then (nsm-c0)/1000.0 end)),avg(coalesce(c0-sm,99999)<10000) from bt group by 1;
+.print mortal strikes and executes with 2 stacks of Executioner's Precision at one target
+select sp,st,count(*) from (select c.sp,(select case when what=2 then 0 else stacks end from member_aura a where a.guid=c.guid and a.spell=386633 and a.t<c.c0-20 order by a.t desc,a.id desc limit 1) st from cv c where sp in (281000,12294) and (select count(distinct target) from damage_done d where d.guid=c.guid and d.t between c.c0-1500 and c.c0+1500)<=2) group by 1,2;
+.print smash with two stacks of sudden death standing
+select st,count(*) from (select (select case when what=2 then 0 else stacks end from member_aura a where a.guid=c.guid and a.spell=52437 and a.t<c.c0-20 order by a.t desc,a.id desc limit 1) st from cv c where sp=167105) group by 1;

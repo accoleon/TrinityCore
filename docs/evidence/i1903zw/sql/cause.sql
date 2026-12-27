@@ -1,0 +1,3 @@
+.print presses a key | s a key | mean s | loss in the next 3 s | hp at the last hit before: by the first hit of 10 pct or more in the stand
+create temp table fh as select iv2.*,(select x.id from damage_taken x where x.guid=iv2.guid and x.t between t0 and t1 and 100.0*x.health_removed/x.max_hp>=10 order by x.t limit 1) hid from iv2;
+select coalesce(x.spell,-1),coalesce(u.name,'none'),round(count(*)/(select 1.0*count(*) from k),1),round(sum(d)/(select count(*) from k),1),round(avg(d),1),round(avg(in3)),round(avg(fh.hp)) from fh left join damage_taken x on x.id=hid left join unit u on u.id=x.source group by 1 order by 4 desc;

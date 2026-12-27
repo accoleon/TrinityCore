@@ -1,0 +1,3 @@
+create temp table pk as select k.i,sum(d.amount)/480000.0 x from damage_done d join k on k.i=d.instance_id join w on w.guid=d.guid where d.t between k.t0 and k.t0+480000 and d.target is not null group by 1;
+select 'k damage/s of the 480 s: mean, sd, se of the mean',round(avg(x),1),round(sqrt(avg(x*x)-avg(x)*avg(x)),1),round(sqrt((avg(x*x)-avg(x)*avg(x))/(count(*)-1)),1) from pk;
+select 'share of the Warrior damage dealt in Defensive Stance',round(1.0*sum(case when exists(select 1 from iv where iv.guid=d.guid and d.t>=iv.t0 and d.t<iv.t1) then d.amount else 0 end)/sum(d.amount),3) from damage_done d join k on k.i=d.instance_id join w on w.guid=d.guid where d.t between k.t0 and k.t0+480000;

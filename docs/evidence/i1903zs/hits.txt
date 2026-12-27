@@ -1,0 +1,67 @@
+source: reference VqtQ1w4mBkYLD68A#29 DamageDone/Friendlies, seconds 0-1473
+source: ours yx runs 3: damage_done without the critical flag, 14 parties, run; pets apart
+source: up / down: Defensive Stance 386208 stands on the player at the hit
+source: after mitigation: the median share of a plain hit's unmitigated amount that lands (armor, the creature's own reductions), the log alone
+-- Warrior-Arms
+spell    ability                side       hits   5% below  10% below  25% below  50% below  75% below  90% below  95% below  after mitigation
+0        Melee, down            reference    298     14697      15123      16114      18081      22516      25440      28062              0.73
+0        Melee, down            ours        4059     12119      14083      14984      17056      20902      24262      26140                 -
+0        Melee, up              reference      3     13590      13590      13590      14774      16436      16436      16436              0.73
+0        Melee, up              ours        1418     12275      12674      13316      14443      18068      21580      22901                 -
+845      Cleave, down           reference    610     13624      16716      20193      23978      29468      33937      38737              0.76
+845      Cleave, down           ours        7496     11416      13687      17267      21598      26392      31698      35878                 -
+845      Cleave, up             reference      7     15958      15958      15994      16596      23814      24504      24504              0.76
+845      Cleave, up             ours        2141     10660      12884      16180      20059      24217      28326      32399                 -
+1464     Slam, down             reference     45     20326      24311      29457      39990      44945      58750      61283              0.76
+1464     Slam, down             ours         880     19331      24592      29942      36982      44222      52706      59641                 -
+1464     Slam, up               reference      1     45233      45233      45233      45233      45233      45233      45233              0.76
+1464     Slam, up               ours         273     17006      20532      26212      31422      38660      47733      52211                 -
+7384     Overpower, down        reference     97     33041      38260      45817      55185      65802      74294      83628              0.76
+7384     Overpower, down        ours        1226     31864      35100      40109      47605      56706      69253      77100                 -
+7384     Overpower, up          reference      1     36685      36685      36685      36685      36685      36685      36685              0.76
+7384     Overpower, up          ours         363     28035      30693      35474      41600      52703      62214      68855                 -
+12294    Mortal Strike, down    reference    203     36121      41006      51196      61632      70097      87661     100449              0.79
+12294    Mortal Strike, down    ours        1911     29210      35791      41466      53582      67209      89820     101097                 -
+12294    Mortal Strike, up      reference      2     29933      29933      29933      32353      32353      32353      32353              0.79
+12294    Mortal Strike, up      ours         551     29758      32289      38690      47714      59128      81474      91565                 -
+50622    Bladestorm, down       reference   1299     16255      16846      18425      22006      27007      29654      32213              1.02
+50622    Bladestorm, down       ours       16977     13253      14294      16980      19289      23950      27877      30477                 -
+50622    Bladestorm, up         reference      0         -          -          -          -          -          -          -              1.02
+50622    Bladestorm, up         ours        3667     13121      14507      15889      18091      22292      25733      27963                 -
+167105   Colossus Smash, down   reference    105     11225      11940      13577      15748      16945      17622      17867              0.75
+167105   Colossus Smash, down   ours        1224     10670      11264      12944      15351      17588      19576      20342                 -
+167105   Colossus Smash, up     reference      0         -          -          -          -          -          -          -              0.75
+167105   Colossus Smash, up     ours         356      9197      10258      11483      14054      15121      17097      18180                 -
+260798   Execute, down          reference    129     41715      43466      48055      59028      66667      76632      78737              0.76
+260798   Execute, down          ours        1524     31509      40937      45959      51908      63355      72664      78788                 -
+260798   Execute, up            reference      1     42152      42152      42152      42152      42152      42152      42152              0.76
+260798   Execute, up            ours         482     34057      37669      41082      45121      57943      67628      71469                 -
+262115   Deep Wounds, down      reference   1123      1870       2010       2996       4911       7978      10641      12108              1.05
+262115   Deep Wounds, down      ours       13573      1714       1788       2455       3977       6408       9124      10819                 -
+262115   Deep Wounds, up        reference      9      1611       1611       2529       3090       3114       3956       3956              1.05
+262115   Deep Wounds, up        ours        4652      1558       1610       2310       3913       6323       8995      10723                 -
+315961   Dreadnaught, down      reference    424     10942      11409      13239      15251      19271      21599      23345              0.76
+315961   Dreadnaught, down      ours        5256      8517       9460      11502      14188      17043      20273      23276                 -
+315961   Dreadnaught, up        reference      2     14223      14223      14223      14411      14411      14411      14411              0.76
+315961   Dreadnaught, up        ours        1335      8859       9558      11089      13392      15773      19282      21882                 -
+388539   Rend, down             reference   1400      2800       2854       3013       3585       4267       4799       5261              1.05
+388539   Rend, down             ours       16793      2678       2740       2828       3393       4016       4581       4952                 -
+388539   Rend, up               reference     17      2498       2498       2556       2599       2752       2780       2780              1.05
+388539   Rend, up               ours        5283      2410       2460       2530       2888       3691       4304       4514                 -
+445579   Slayer's Strike, down  reference    160     43729      44131      46808      52690      64086      71885      78939              0.76
+445579   Slayer's Strike, down  ours        1846       961      41655      44353      51330      61896      72458      77175                 -
+445579   Slayer's Strike, up    reference      2     40143      40143      40143      42638      42638      42638      42638              0.76
+445579   Slayer's Strike, up    ours         629     35706      37917      39676      42651      55948      64633      68292                 -
+446005   Reap the Storm, down   reference    545     34304      35725      38470      43052      51603      61833      66773              0.77
+446005   Reap the Storm, down   ours        7296     28780      31078      36741      41725      50034      58553      64878                 -
+446005   Reap the Storm, up     reference      4     40432      40432      40707      40752      41118      41118      41118              0.77
+446005   Reap the Storm, up     ours        2014     27532      31188      35140      38353      44564      54109      59132                 -
+1269383  Heroic Strike, down    reference     83     48487      53730      69200      84133     114095     165276     171955              0.76
+1269383  Heroic Strike, down    ours         904     38472      46245      64184      81260     113534     149871     164758                 -
+1269383  Heroic Strike, up      reference      0         -          -          -          -          -          -          -              0.76
+1269383  Heroic Strike, up      ours         283     34735      38679      49569      67347      95693     120663     149432                 -
+1300660  Concussive Slam, down  reference    424      4234       4516       5449       6556       8407      11861      13449              0.76
+1300660  Concussive Slam, down  ours        5390      4056       4486       5434       6646       8686      12072      13761                 -
+1300660  Concussive Slam, up    reference      4      8547       8547       8580       9394       9646       9646       9646              0.76
+1300660  Concussive Slam, up    ours        1470      3809       4367       5300       6346       8007      10518      12051                 -
+

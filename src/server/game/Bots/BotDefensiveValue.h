@@ -226,11 +226,12 @@ namespace BotDefensiveValue
     std::optional<Choice> Choose(Facts const& facts, Outlook const& outlook, std::vector<Effect> const& options, Track const& track, Verdict* verdict = nullptr,
         Ahead const& ahead = { });
 
-    /// Whether a member stands in \a stance, which costs it damage of its own for as long as it stands and can be changed again after \a changeMs: for
-    /// hits that go on and take `BLOW_PCT` within `BLOW_MS`, none of them more than half of it, and in danger (\a endangered) for all that makes one
-    /// worth a press. A single blow that leaves the member out of danger is the healing's to answer. It goes on before that lands, and one that is
-    /// \a worn is left only when none begins before the change back is over. What \a outlook expects under a worn stance is smaller by its share already.
-    bool WearsStance(Outlook const& outlook, Effect const& stance, bool worn, bool endangered, uint32 changeMs);
+    /// Whether a member at \a healthPct stands in \a stance, which costs it damage of its own for as long as it stands and can be changed again after
+    /// \a changeMs: only while what comes within `BLOW_MS`, or goes on at the rate of \a lostPct, would leave it at `STANCE_LEAVES_PCT` or less without
+    /// the stance. The healing answers the rest. One that is \a worn is left once that holds for no stretch that begins before the change back is
+    /// over. What \a outlook expects under a worn stance is smaller by its share already.
+    constexpr float STANCE_LEAVES_PCT = 25.0f;
+    bool WearsStance(Outlook const& outlook, Effect const& stance, float healthPct, float lostPct, bool worn, uint32 changeMs);
 
     /// A defensive that keeps its caster's health and gives it back at the second press takes a blow off whole, and nothing of what comes after it:
     /// it goes up right before a blow of `RETURN_BLOW_PCT` and more, swings apart, that finds its caster at `RETURN_HEALTH_PCT` at least.

@@ -799,10 +799,8 @@ bool BotDefensiveOrders::WearsStance(Player* bot, uint32 stance)
     MemberState const* const plan = controller ? PlanOf(*controller, bot) : nullptr;
     if (!plan)
         return false;
-    Value::Facts facts;
-    facts.HealthPct = bot->GetHealthPct();
-    facts.LostPct = LostPctOf(bot);
-    return Value::WearsStance(plan->Near, effect, bot->HasAura(stance, bot->GetGUID()), Value::InDanger(facts, plan->Near), std::max(info->RecoveryTime, info->CategoryRecoveryTime));
+    return Value::WearsStance(plan->Near, effect, bot->GetHealthPct(), LostPctOf(bot), bot->HasAura(stance, bot->GetGUID()),
+        std::max(info->RecoveryTime, info->CategoryRecoveryTime));
 }
 
 float BotDefensiveOrders::LostPctOf(Player const* player)

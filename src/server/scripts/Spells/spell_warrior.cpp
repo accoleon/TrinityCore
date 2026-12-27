@@ -688,8 +688,9 @@ class spell_warr_colossus_smash : public SpellScript
             for (int32 i = 0; i < tacticalEdge->GetAmountAsInt(); ++i)
                 caster->CastSpell(caster, SPELL_WARRIOR_SUDDEN_DEATH_BUFF, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
 
+        // In For The Kill 248621: the haste belongs to the talent.
         SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(SPELL_WARRIOR_IN_FOR_THE_KILL, DIFFICULTY_NONE);
-        if (!spellInfo)
+        if (!spellInfo || !caster->HasAura(SPELL_WARRIOR_IN_FOR_THE_KILL))
             return;
 
         CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
@@ -3809,6 +3810,26 @@ class spell_warr_bladestorm_strike_unhinged : public SpellScript
     }
 };
 
+// 50622 - Bladestorm (strike): "$?c2[Generates ${$50622s3/10} Rage on each strike.]" - effect 2's Rage is Fury's.
+class spell_warr_bladestorm_strike_rage : public SpellScript
+{
+    bool Load() override
+    {
+        Player const* player = GetCaster()->ToPlayer();
+        return player && player->GetPrimarySpecialization() != ChrSpecialization::WarriorFury;
+    }
+
+    void HandleEnergize(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_warr_bladestorm_strike_rage::HandleEnergize, EFFECT_2, SPELL_EFFECT_ENERGIZE);
+    }
+};
+
 // 384124 - Armored to the Teeth
 // Strength equal to a percent of armor: effect 1's percent, Protection effect 2's; effect 1 ticks every second to follow armor changes.
 class spell_warr_armored_to_the_teeth : public AuraScript
@@ -4698,6 +4719,7 @@ void AddSC_warrior_spell_scripts()
     RegisterSpellScript(spell_warr_heroic_might);
     RegisterSpellScript(spell_warr_bladestorm_unhinged);
     RegisterSpellScript(spell_warr_bladestorm_strike_unhinged);
+    RegisterSpellScript(spell_warr_bladestorm_strike_rage);
     RegisterSpellScript(spell_warr_anger_management_proc);
     RegisterSpellScript(spell_warr_ashen_juggernaut);
     RegisterSpellScript(spell_warr_bloodsurge);
