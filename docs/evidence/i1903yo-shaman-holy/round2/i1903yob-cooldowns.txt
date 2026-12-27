@@ -1,0 +1,87 @@
+log VqtQ1w4mBkYLD68A#29: second 0 is the start of the key's timer, fight second 8.7 (the fight's 1481.7 s less the clear time's 1518.0 s without 45 s for deaths)
+== The cooldowns the reference casts together, and how often ours does; the damage they give on a pack
+source: reference VqtQ1w4mBkYLD68A#29: Casts and DamageDone/Friendlies, seconds 0-1473
+source: ours i1903yob: every cast that landed, at its landing, and Combat.damage.done; 14 parties, run
+source: cooldown = cast at most 1.25 times a minute and 6 times or more by the reference; partner = an ability within 3 s of 60% or more of its casts and no more than four times as often cast; damage = of the 12 s after a cast that strike 5 creatures or more
+
+-- DeathKnight-Blood: cast together
+cooldown                    partner                     ref casts  ref share  partner ahead  ours casts  ours share
+Voracious Heart of Ula'tek  Dancing Rune Weapon                13       1.00           0.46          87        0.84
+Dancing Rune Weapon         Voracious Heart of Ula'tek         13       1.00           0.69          75        0.97
+
+-- DeathKnight-Blood: damage of the 12 s after a cast into 5 creatures or more
+cooldown                    ref casts  ours casts  reference  ours    ratio
+Dark Command                        9         132      5.84M   3.71M   0.64
+Death Grip                         15          96      3.19M   2.53M   0.79
+Mind Freeze                        24         225      5.50M   5.80M   1.06
+Death's Advance                    12         131      2.04M   2.43M   1.19
+Voracious Heart of Ula'tek          9          60      9.70M  12.51M   1.29
+Dancing Rune Weapon                 9          59      9.74M  12.85M   1.32
+Raise Dead                          5          53      6.02M   8.31M   1.38
+Death's Caress                     11         198      1.91M   2.71M   1.42
+Anti-Magic Shell                    7          71      5.78M   8.34M   1.44
+Lichborne                           7          62      5.23M  10.48M   2.00
+
+-- Paladin-Holy: cast together
+cooldown        partner          ref casts  ref share  partner ahead  ours casts  ours share
+Avenging Wrath  Hammer of Wrath         13       0.62           0.00          86        0.36
+
+-- Paladin-Holy: damage of the 12 s after a cast into 5 creatures or more
+cooldown             ref casts  ours casts  reference  ours    ratio
+Placing Offering             3           0     214.4k       -      -
+Blessing of Freedom          4           0      2.45M       -      -
+Cleanse                      9          11      2.26M  557.6k   0.25
+Divine Steed                 9         121      1.30M   1.24M   0.96
+Holy Bulwark                15         106      2.26M   2.25M   1.00
+Divine Protection            4          69      1.85M   2.01M   1.09
+Sacred Weapon               15         100      2.29M   3.11M   1.36
+Avenging Wrath               9          59      2.96M   4.33M   1.46
+
+-- Rogue-Subtlety: cast together
+cooldown                    partner                     ref casts  ref share  partner ahead  ours casts  ours share
+Goremaw's Bite              Secret Technique                   24       0.71           0.04         163        0.60
+Goremaw's Bite              Shadow Dance                       24       0.71           0.08         163        0.67
+Shadow Blades               Goremaw's Bite                     13       0.92           0.77          73        0.92
+Shadow Blades               Voracious Heart of Ula'tek         13       1.00           0.62          73        1.00
+Voracious Heart of Ula'tek  Shadow Blades                      13       1.00           1.00          73        1.00
+Voracious Heart of Ula'tek  Goremaw's Bite                     13       0.85           0.69          73        0.92
+
+-- Rogue-Subtlety: damage of the 12 s after a cast into 5 creatures or more
+cooldown                    ref casts  ours casts  reference  ours    ratio
+Shadowstep                          4         122     13.25M   6.86M   0.52
+Sprint                              3          69     10.65M   7.19M   0.68
+Kick                               17         145     15.67M  11.13M   0.71
+Goremaw's Bite                     13         102     22.96M  18.70M   0.81
+Shadow Blades                       9          58     30.48M  26.24M   0.86
+Voracious Heart of Ula'tek          9          58     30.37M  26.30M   0.87
+Shiv                                6          77      7.26M  13.88M   1.91
+
+-- Shaman-Elemental: cast together
+cooldown               partner                ref casts  ref share  partner ahead  ours casts  ours share
+Freightrunner's Flask  Ascendance                    12       1.00           0.33          81        0.49
+Ascendance             Freightrunner's Flask         12       1.00           0.83          74        0.54
+
+-- Shaman-Elemental: damage of the 12 s after a cast into 5 creatures or more
+cooldown               ref casts  ours casts  reference  ours    ratio
+Spiritwalker's Grace           7          50     11.41M   2.76M   0.24
+Astral Shift                   4          50     14.44M  11.88M   0.82
+Freightrunner's Flask          9          49     17.14M  17.26M   1.01
+Ghost Wolf                     9         104      7.76M   7.85M   1.01
+Ascendance                     9          53     17.49M  19.24M   1.10
+Stormkeeper                   17         109     12.99M  15.43M   1.19
+
+-- Warrior-Arms: cast together
+cooldown  partner         ref casts  ref share  partner ahead  ours casts  ours share
+Avatar    Colossus Smash         17       0.94           0.88         101        0.99
+Avatar    Bladestorm             17       0.65           0.00         101        0.75
+
+-- Warrior-Arms: damage of the 12 s after a cast into 5 creatures or more
+cooldown          ref casts  ours casts  reference  ours    ratio
+Charge                    7         168      9.44M   4.97M   0.53
+Heroic Leap               4          64      6.76M   5.29M   0.78
+Sweeping Strikes         21         155      7.01M   5.82M   0.83
+Avatar                    9          67     13.36M  11.92M   0.89
+Slam                      3          43      8.68M   8.04M   0.93
+Spell Reflection          3         125      6.81M   8.20M   1.20
+Defensive Stance          3         189      6.49M   8.30M   1.28
+

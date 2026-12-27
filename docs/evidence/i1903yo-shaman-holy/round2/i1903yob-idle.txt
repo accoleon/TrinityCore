@@ -1,0 +1,49 @@
+log VqtQ1w4mBkYLD68A#29: second 0 is the start of the key's timer, fight second 8.7 (the fight's 1481.7 s less the clear time's 1518.0 s without 45 s for deaths)
+== Combat time without an action, over the fight and inside each cooldown, and the casts our log leaves out
+source: reference VqtQ1w4mBkYLD68A#29: Casts and DamageDone/Friendlies, seconds 0-700
+source: ours i1903yob: every cast and Combat.damage.done; 14 parties, 0-700
+source: idle = combat seconds outside the 1.2 s, or the cast bar, of an action; action = a cast, but no cooldown or defensive cast between two actions of the reference (it shares no global cooldown); inside = the 20 s after the cooldown's cast; no cast row = hits of ours without a cast within 0.6 s, of an ability that strikes at its cast in 90% of the reference's hits and has under 60% of its casts a minute in our log: counted as actions
+
+-- idle share of combat
+spec               reference  ours  ratio
+DeathKnight-Blood       0.08  0.08   1.00
+Paladin-Holy            0.20  0.12   0.59
+Rogue-Subtlety          0.39  0.36   0.91
+Shaman-Elemental        0.31  0.30   0.97
+Warrior-Arms            0.16  0.19   1.21
+
+-- idle share of the seconds after a cooldown
+spec               cooldown                    reference  ours
+Rogue-Subtlety     Shadowstep                       0.23  0.34
+Warrior-Arms       Heroic Leap                      0.16  0.27
+Warrior-Arms       Sweeping Strikes                 0.15  0.23
+Shaman-Elemental   Ascendance                       0.16  0.21
+DeathKnight-Blood  Death Grip                       0.09  0.14
+Warrior-Arms       Avatar                           0.01  0.06
+Shaman-Elemental   Freightrunner's Flask            0.16  0.19
+Shaman-Elemental   Stormkeeper                      0.15  0.19
+DeathKnight-Blood  Death's Caress                   0.10  0.12
+Rogue-Subtlety     Voracious Heart of Ula'tek       0.24  0.26
+Rogue-Subtlety     Shadow Blades                    0.24  0.26
+DeathKnight-Blood  Dark Command                     0.09  0.11
+Paladin-Holy       Holy Bulwark                     0.05  0.06
+DeathKnight-Blood  Voracious Heart of Ula'tek       0.05  0.06
+Paladin-Holy       Avenging Wrath                   0.03  0.03
+Shaman-Elemental   Ghost Wolf                       0.30  0.30
+DeathKnight-Blood  Dancing Rune Weapon              0.05  0.04
+DeathKnight-Blood  Death's Advance                  0.13  0.12
+Rogue-Subtlety     Goremaw's Bite                   0.27  0.25
+Rogue-Subtlety     Kick                             0.41  0.38
+DeathKnight-Blood  Anti-Magic Shell                 0.07  0.04
+Paladin-Holy       Sacred Weapon                    0.10  0.05
+Rogue-Subtlety     Shiv                             0.40  0.34
+Paladin-Holy       Cleanse                          0.12  0.06
+Paladin-Holy       Divine Steed                     0.22  0.13
+Rogue-Subtlety     Sprint                           0.52  0.35
+
+-- our hits with no cast row (counted as actions)
+spec               ability               hits without a cast  cast rows
+DeathKnight-Blood  Infliction of Sorrow                 1107          0
+Rogue-Subtlety     Secret Technique                        9        369
+Warrior-Arms       Mortal Strike                        1026        684
+

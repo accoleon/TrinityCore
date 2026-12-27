@@ -375,7 +375,7 @@ TEST_CASE("The Lightsmith beside a tank that defers its damage heals before it a
     }
     CHECK(healing == std::vector<std::string>{ "cast 85673", "cast 19750" });
     // Judgment has a row at a creature that burns the party before the one at the victim.
-    CHECK(attacks == std::vector<std::string>{ "cast 275773", "cast 275773", "cast 275773", "cast 275773", "cast 415091" });
+    CHECK(attacks == std::vector<std::string>{ "cast 275773", "cast 275773", "cast 415091", "cast 275773", "cast 275773", "cast 415091" });
     CHECK(beacons == std::vector<std::string>{ "cast 53563 tank", "cast 53563 ranged", "cast 53563 any", "cast 156910 ranged", "cast 156910 any" });
 }
 

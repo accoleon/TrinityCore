@@ -944,3 +944,15 @@ TEST_CASE("BotBurstPlan: a creature that comes to a fight long under way is the 
     REQUIRE(Gathers({ true, 1, 1, 0, 10, 0.98 }, CONFIG) == PackIs::Few);
     REQUIRE(Gathers({ true, 1, 1, 0, 1, 0.98 }, CONFIG) == PackIs::Gathered);
 }
+
+TEST_CASE("BotBurstPlan: the guides' cooldowns are no steps of a plan", "[BotBurstPlan]")
+{
+    REQUIRE(GoesOnCooldown(262, Action::Spell, 114050));
+    REQUIRE(GoesOnCooldown(262, Action::Trinket, 0));
+    REQUIRE(GoesOnCooldown(262, Action::DamagePotion, 0));
+    REQUIRE_FALSE(GoesOnCooldown(262, Action::RaidHaste, 2825));
+    REQUIRE(GoesOnCooldown(65, Action::Spell, 31884));
+    REQUIRE_FALSE(GoesOnCooldown(65, Action::Trinket, 0));
+    REQUIRE_FALSE(GoesOnCooldown(65, Action::Spell, 633));
+    REQUIRE_FALSE(GoesOnCooldown(ROGUE, Action::Spell, BLADES));
+}

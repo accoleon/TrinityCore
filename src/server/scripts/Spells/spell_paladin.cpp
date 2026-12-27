@@ -7635,6 +7635,14 @@ class spell_pal_sacred_weapon : public AuraScript
         return ValidateSpellInfo({ SPELL_DAMAGE, SPELL_HEAL });
     }
 
+    // The chance counts from the moment the weapon is wielded: a fresh one brings no strike with the wielder's first ability.
+    bool Load() override
+    {
+        GetAura()->SetLastProcAttemptTime(GameTime::Now());
+        GetAura()->SetLastProcSuccessTime(GameTime::Now());
+        return true;
+    }
+
     bool CheckProc(ProcEventInfo& eventInfo)
     {
         SpellInfo const* spellInfo = eventInfo.GetSpellInfo();

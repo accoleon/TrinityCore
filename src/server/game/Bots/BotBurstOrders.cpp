@@ -1101,6 +1101,8 @@ namespace
             step.TargetSpec = guard ? fields[11].GetUInt32() : 0;
             if (guard && step.What == Action::Spell && HealsByNeed(step.Spec, step.Spell))
                 continue;
+            if (BotBurstPlan::GoesOnCooldown(step.Spec, step.What, step.Spell))
+                continue;
             plan.Windows.back().Steps.push_back(step);
             ++rows;
         } while (result->NextRow());

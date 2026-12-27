@@ -1,0 +1,542 @@
+log VqtQ1w4mBkYLD68A#29: second 0 is the start of the key's timer, fight second 8.7 (the fight's 1481.7 s less the clear time's 1518.0 s without 45 s for deaths)
+== Every buff each player holds: applications a minute and time up, reference against ours
+source: reference VqtQ1w4mBkYLD68A#29: Buffs/Friendlies on the players, seconds 0-700
+source: ours i1903yo: member_aura; 14 parties, 0-700
+source: the log names a buff that stands from before the fight only when it changes; up = share of the window; buffs of one name merge (the longest up counts); missing = the reference holds it and ours never does; ours-only = the other way round; passive auras are in neither log
+headline: buffs the reference holds and ours never does 28
+
+-- DeathKnight-Blood: buffs held
+spell    buff                                ref a min  ours a min  ref up  ours up  ratio  flag
+6673     Battle Shout                             0.00        0.02    1.00     1.00   1.00
+1235110  Flask of the Blood Knights               0.00        0.00    0.00     1.00      -  ours-only
+462854   Skyfury                                  0.00        0.02    1.00     1.00   1.00
+1219179  spell 1219179                            0.00        0.00    0.00     1.00      -  ours-only
+1233713  spell 1233713                            0.00        0.00    0.00     1.00      -  ours-only
+154797   Touch of Elune - Night                   0.00        0.00    0.00     1.00      -  ours-only
+1305773  Ward of the Uncoiled                     0.00        0.00    0.00     1.00      -  ours-only
+404468   Flight Style: Steady                     0.00        0.02    0.00     1.00      -  ours-only
+1264426  Void-Touched                             0.00        0.02    0.00     1.00      -  ours-only
+465      Devotion Aura                            0.69        0.29    0.83     0.98   1.18
+195181   Bone Shield                              0.17        0.19    0.96     0.95   0.99
+1271545  Warding Incense                          0.09        0.00    0.96     0.00   0.00  missing
+219788   Ossuary                                  0.17        0.29    0.95     0.92   0.97
+391481   Coagulopathy                             0.43        0.38    0.94     0.88   0.94
+433925   Essence of the Blood Queen               0.34        0.42    0.93     0.85   0.91
+1310372  Blood Debt                               1.63        1.33    0.93     0.87   0.94
+1287772  Rune of Critical Power                   2.40        2.69    0.91     0.86   0.94
+194879   Icy Talons                               0.60        0.79    0.90     0.84   0.93
+274009   Voracious                                0.94        1.10    0.88     0.81   0.93
+273984   Grip of the Dead                         0.00        0.48    0.00     0.85      -  ours-only
+463730   Coagulating Blood                        12.2        0.00    0.76     0.00   0.00  missing
+1229746  Arcanoweave Insight                      1.46        3.51    0.52     0.75   1.43
+188290   Death and Decay                          11.3        3.04    0.59     0.68   1.16
+391459   Sanguine Ground                          6.09        3.00    0.59     0.68   1.15
+434034   Blood-Soaked Ground                      6.26        3.00    0.59     0.68   1.15
+460499   Bloodied Blade                           2.66        2.23    0.67     0.63   0.94
+180612   Recently Used Death Strike               3.86        6.88    0.52     0.58   1.12
+77535    Blood Shield                             13.7        8.68    0.43     0.55   1.27
+81256    Dancing Rune Weapon                      2.40        1.57    0.46     0.51   1.11
+273947   Hemostasis                               11.7        9.47    0.40     0.49   1.25
+374585   Rune Mastery                             2.91        2.90    0.48     0.47   0.97
+1264407  Dance of Midnight                        2.40        2.03    0.46     0.42   0.91
+432496   Holy Bulwark                             0.69        1.38    0.23     0.45   1.95
+207203   Frost Shield                             26.8        19.4    0.45     0.43   0.96
+461130   Visceral Strength                        1.89        1.27    0.39     0.31   0.78
+1307910  Venomcursed Critical Strike              0.94        1.53    0.24     0.39   1.60
+55233    Vampiric Blood                           1.63        1.15    0.37     0.26   0.71
+391519   Umbilicus Eternus                        1.63        1.15    0.37     0.26   0.71
+1265982  Boiling Point                            6.17        5.34    0.34     0.26   0.78
+1244893  Beacon of the Savior                     2.06        3.19    0.15     0.28   1.84
+1300369  Relentless Rider's Strength              1.54        1.24    0.26     0.20   0.79
+433899   Vampiric Strike                          5.57        4.71    0.13     0.20   1.58
+48265    Death's Advance                          1.11        0.96    0.19     0.16   0.83
+81141    Crimson Scourge                          2.23        1.63    0.17     0.04   0.22
+1287425  Void-Touched Orbs                        5.74        5.44    0.14     0.17   1.24
+1297761  Voracious Heart of Ula'tek               0.51        0.53    0.17     0.17   0.99
+1305376  Devoured Strength                        0.51        0.53    0.15     0.16   1.06
+432502   Sacred Weapon                            0.26        0.49    0.09     0.16   1.89
+1295132  Liquid Luster                            0.26        0.19    0.15     0.09   0.58
+1295147  Lustrous Gleam                           0.26        0.19    0.15     0.09   0.58
+192082   Wind Rush                                0.34        0.19    0.04     0.13   3.39
+157128   Saved by the Light                       3.77        4.75    0.03     0.13   3.70
+32182    Heroism                                  0.17        0.09    0.11     0.06   0.49
+49039    Lichborne                                0.43        0.56    0.09     0.11   1.29
+434153   Gift of the San'layn                     0.51        0.44    0.10     0.09   0.83
+1241866  Glistening Radiance                      1.80        2.84    0.03     0.10   3.21
+434105   Vampiric Aura                            0.43        0.00    0.09     0.00   0.00  missing
+460605   Blood Beast                              0.51        0.00    0.09     0.00   0.00  missing
+1307578  Soulcoil Barrier                         0.34        0.47    0.03     0.08   2.87
+1287665  Rune of Lingering                        0.17        0.54    0.02     0.07   3.13
+48707    Anti-Magic Shell                         0.60        0.58    0.07     0.07   1.01
+97463    Rallying Cry                             0.09        0.25    0.02     0.06   2.87
+48792    Icebound Fortitude                       0.26        0.44    0.03     0.06   1.71
+1224098  Tricks of the Trade                      0.26        1.47    0.05     0.01   0.21
+1239002  Lesser Bulwark                           1.03        0.75    0.03     0.05   1.96
+1239091  Lesser Weapon                            0.69        0.59    0.05     0.04   0.83
+454871   Blood Draw                               0.34        0.17    0.05     0.02   0.46
+412629   Aura Mastery                             0.00        0.33    0.00     0.04      -  ours-only
+326808   Rune of Sanguination                     0.17        0.13    0.02     0.02   0.72
+212552   Wraith Walk                              0.26        0.00    0.02     0.00   0.00  missing
+6940     Blessing of Sacrifice                    0.09        0.07    0.02     0.01   0.73
+86458    Mount Speed Mod: Epic Ground Mount       0.00        0.09    0.00     0.02      -  ours-only
+130092   Red Flying Cloud                         0.00        0.09    0.00     0.02      -  ours-only
+145629   Anti-Magic Zone                          0.00        0.12    0.00     0.01      -  ours-only
+469703   Tempered in Battle                       0.00        0.08    0.00     0.01      -  ours-only
+1236801  spell 1236801                            0.00        0.09    0.00     0.00      -  ours-only
+1239421  spell 1239421                            0.00        0.09    0.00     0.00      -  ours-only
+1231411  Recuperate                               0.00        0.02    0.00     0.00      -  ours-only
+454886   Suppression                              0.00        0.01    0.00     0.00      -  ours-only
+53563    Beacon of Light                          0.00        0.01    0.00     0.00      -  ours-only
+1297701  Rotten Ground                            0.00        0.03    0.00     0.00      -  ours-only
+1303338  Drink                                    0.00        0.00    0.00     0.00      -  ours-only
+1232065  Food & Drink                             0.00        0.00    0.00     0.00      -  ours-only
+58204    LK Intro VO                              0.00        0.00    0.00     0.00      -  ours-only
+1233767  spell 1233767                            0.00        0.00    0.00     0.00      -  ours-only
+58205    spell 58205                              0.00        0.00    0.00     0.00      -  ours-only
+
+-- Paladin-Holy: buffs held
+spell    buff                                ref a min  ours a min  ref up  ours up  ratio  flag
+6673     Battle Shout                             0.00        0.02    1.00     0.99   0.99
+465      Devotion Aura                            0.00        0.00    0.00     1.00      -  ours-only
+1315099  Eye of the Lynx                          0.00        0.00    0.00     1.00      -  ours-only
+1235057  Flask of Thalassian Resistance           0.00        0.00    0.00     1.00      -  ours-only
+433550   Rite of Sanctification                   0.00        0.00    0.00     1.00      -  ours-only
+462854   Skyfury                                  0.00        0.03    1.00     0.99   0.99
+1219179  spell 1219179                            0.00        0.00    0.00     1.00      -  ours-only
+1233713  spell 1233713                            0.00        0.00    0.00     1.00      -  ours-only
+1305773  Ward of the Uncoiled                     0.00        0.00    0.00     1.00      -  ours-only
+400745   Afterimage                               0.09        0.26    0.99     0.95   0.95
+404468   Flight Style: Steady                     0.00        0.03    0.00     0.99      -  ours-only
+1264426  Void-Touched                             0.00        0.02    0.00     0.99      -  ours-only
+1271545  Warding Incense                          0.09        0.00    0.96     0.00   0.00  missing
+1229746  Arcanoweave Insight                      1.63        3.42    0.46     0.78   1.71
+460822   Divine Guidance                          5.31        5.28    0.61     0.70   1.16
+1287771  Rune of Masterful Cunning                1.89        1.73    0.70     0.42   0.61
+432502   Sacred Weapon                            0.86        1.00    0.68     0.65   0.96
+432607   Holy Bulwark                             6.34        4.29    0.51     0.62   1.23
+1289890  Holy Armaments                           0.00        0.92    0.00     0.62      -  ours-only
+54149    Infusion of Light                        5.23        4.50    0.56     0.55   0.98
+1271436  Masterwork: Weapon                       0.94        0.92    0.54     0.32   0.58
+387178   Empyrean Legacy                          1.20        1.56    0.51     0.32   0.63
+1271383  Masterwork: Bulwark                      0.94        0.98    0.45     0.32   0.71
+1317581  Venomcursed Ascendance                   1.37        1.43    0.40     0.38   0.95
+1307910  Venomcursed Critical Strike              1.29        1.38    0.40     0.37   0.91
+1289922  Holy Armament Override                   0.00        0.99    0.00     0.36      -  ours-only
+1297655  Jan'alai's Rite                          0.34        0.84    0.11     0.26   2.43
+1292300  Brittle Torga Totem                      0.43        0.48    0.15     0.26   1.69
+1245369  Beacon of the Savior                     3.34        2.47    0.19     0.22   1.14
+414193   Awakening                                1.37        1.00    0.20     0.17   0.85
+192082   Wind Rush                                0.17        0.18    0.02     0.19   8.76
+1241410  Hammer of Wrath                          0.51        0.61    0.15     0.18   1.16
+31884    Avenging Wrath                           0.51        0.61    0.15     0.18   1.16
+434255   spell 434255                             0.00        0.61    0.00     0.18      -  ours-only
+223819   Divine Purpose                           3.86        3.37    0.17     0.14   0.81
+1297665  Nalorakk's Rite                          0.51        0.48    0.14     0.14   1.06
+1297663  Halazzi's Rite                           0.34        0.50    0.09     0.14   1.58
+414273   Hand of Divinity                         0.51        0.61    0.09     0.14   1.54
+1295132  Liquid Luster                            0.26        0.00    0.13     0.00   0.00  missing
+1295147  Lustrous Gleam                           0.26        0.00    0.13     0.00   0.00  missing
+157128   Saved by the Light                       3.09        2.31    0.12     0.10   0.84
+1307578  Soulcoil Barrier                         0.26        0.46    0.04     0.12   3.09
+1297664  Akil'zon's Rite                          0.34        0.33    0.12     0.09   0.75
+32182    Heroism                                  0.17        0.09    0.11     0.06   0.50
+276111   Divine Steed                             1.03        1.35    0.09     0.11   1.21
+498      Divine Protection                        0.34        0.83    0.05     0.11   2.40
+1308013  50-Lb Midnight Salmon                    0.51        0.50    0.10     0.10   1.01
+1308014  Rotting Voidfin                          0.43        0.50    0.09     0.10   1.20
+1287665  Rune of Lingering                        0.69        0.19    0.10     0.03   0.25
+1241866  Glistening Radiance                      1.54        1.51    0.10     0.08   0.83
+1306870  Tattered Tortollan Scroll                0.34        0.47    0.08     0.09   1.12
+1292299  Seriously Sharp Seashell                 0.43        0.43    0.09     0.08   0.99
+1308012  Slick and Slimy Gralstone                0.43        0.39    0.09     0.08   0.97
+1236616  Light's Potential                        0.00        0.17    0.00     0.08      -  ours-only
+97463    Rallying Cry                             0.09        0.25    0.02     0.06   2.81
+434107   Vampiric Aura                            0.86        0.00    0.06     0.00   0.00  missing
+1044     Blessing of Freedom                      0.34        0.01    0.05     0.00   0.03
+31821    Aura Mastery                             0.09        0.33    0.01     0.04   3.86
+434029   Vampiric Speed                           0.34        0.53    0.03     0.04   1.54
+65116    Stoneform                                0.17        0.29    0.02     0.04   1.71
+6940     Blessing of Sacrifice                    0.17        0.26    0.03     0.02   0.47
+1239091  Lesser Weapon                            0.17        0.00    0.03     0.00   0.00  missing
+1291791  Drink                                    0.00        0.14    0.00     0.02      -  ours-only
+469703   Tempered in Battle                       0.00        0.29    0.00     0.02      -  ours-only
+642      Divine Shield                            0.09        0.14    0.01     0.02   1.60
+1291894  Soulcoiler Ritual Vessel                 0.26        0.48    0.01     0.02   1.80
+1022     Blessing of Protection                   0.09        0.07    0.01     0.01   0.76
+145629   Anti-Magic Zone                          0.00        0.15    0.00     0.01      -  ours-only
+86458    Mount Speed Mod: Epic Ground Mount       0.00        0.09    0.00     0.01      -  ours-only
+130092   Red Flying Cloud                         0.00        0.09    0.00     0.01      -  ours-only
+1236801  spell 1236801                            0.00        0.09    0.00     0.00      -  ours-only
+1239002  Lesser Bulwark                           0.00        0.01    0.00     0.00      -  ours-only
+1239421  spell 1239421                            0.00        0.09    0.00     0.00      -  ours-only
+1231411  Recuperate                               0.00        0.01    0.00     0.00      -  ours-only
+156910   Beacon of Faith                          0.00        0.01    0.00     0.00      -  ours-only
+1242775  Farstrider's Step                        0.34        0.00    0.00     0.00   0.00  missing
+1232065  Food & Drink                             0.00        0.00    0.00     0.00      -  ours-only
+1233767  spell 1233767                            0.00        0.00    0.00     0.00      -  ours-only
+
+-- Rogue-Subtlety: buffs held
+spell    buff                                ref a min  ours a min  ref up  ours up  ratio  flag
+381637   Atrophic Poison                          0.00        0.00    0.00     1.00      -  ours-only
+6673     Battle Shout                             0.00        0.02    1.00     0.99   0.99
+1235108  Flask of the Magisters                   0.00        0.00    0.00     1.00      -  ours-only
+315584   Instant Poison                           0.00        0.00    0.00     1.00      -  ours-only
+108211   Leeching Poison                          0.00        0.00    0.00     1.00      -  ours-only
+462854   Skyfury                                  0.00        0.02    1.00     0.99   0.99
+1219179  spell 1219179                            0.00        0.00    0.00     1.00      -  ours-only
+1233713  spell 1233713                            0.00        0.00    0.00     1.00      -  ours-only
+1305773  Ward of the Uncoiled                     0.00        0.00    0.00     1.00      -  ours-only
+404468   Flight Style: Steady                     0.00        0.02    0.00     0.99      -  ours-only
+196911   Shadow Techniques                        2.23        3.20    0.96     0.95   0.99
+1271545  Warding Incense                          0.09        0.00    0.96     0.00   0.00  missing
+315496   Slice and Dice                           0.17        0.23    0.96     0.94   0.99
+59628    Tricks of the Trade                      0.26        0.10    0.95     0.96   1.01
+465      Devotion Aura                            0.43        0.36    0.86     0.95   1.11
+1310414  Devastating Power                        8.91        0.33    0.88     0.89   1.01
+1264521  Find Weakness                            0.60        0.74    0.86     0.82   0.95
+441786   Escalating Blade                         2.40        2.83    0.85     0.75   0.88
+441326   Flawless Form                            1.03        0.70    0.84     0.85   1.00
+1295897  Hunter's Ritual Stone                    0.00        0.00    0.00     0.84      -  ours-only
+1271702  spell 1271702                            0.00        0.00    0.00     0.84      -  ours-only
+1287771  Rune of Masterful Cunning                2.06        2.09    0.74     0.76   1.03
+1229746  Arcanoweave Insight                      1.29        3.48    0.44     0.75   1.72
+459485   spell 459485                             0.00        5.64    0.00     0.68      -  ours-only
+385960   Lingering Shadow                         1.54        2.38    0.67     0.63   0.94
+385727   Silent Storm                             2.49        1.68    0.46     0.51   1.09
+112942   Shadow Focus                             3.43        2.52    0.48     0.32   0.67
+1264297  Cold Blood                               11.4        10.1    0.47     0.40   0.84
+386237   Fade to Nothing                          3.26        2.46    0.45     0.35   0.77
+428488   Exhilarating Execution                   5.74        3.80    0.36     0.45   1.24
+1317581  Venomcursed Ascendance                   1.29        1.48    0.30     0.38   1.26
+185422   Shadow Dance                             2.66        2.43    0.38     0.31   0.83
+1307927  Venomcursed Haste                        1.29        1.40    0.33     0.37   1.10
+393969   Danse Macabre                            2.74        2.43    0.37     0.31   0.85
+1784     Stealth                                  0.60        2.52    0.10     0.35   3.52
+1269163  Ancient Arts                             11.2        10.3    0.34     0.29   0.85
+1287665  Rune of Lingering                        1.89        0.17    0.32     0.02   0.07
+1297664  Akil'zon's Rite                          0.60        0.97    0.18     0.30   1.66
+1297663  Halazzi's Rite                           0.60        0.60    0.25     0.19   0.77
+1245369  Beacon of the Savior                     4.46        2.19    0.24     0.22   0.91
+1966     Feint                                    1.89        2.34    0.19     0.23   1.24
+432502   Sacred Weapon                            0.60        0.69    0.20     0.22   1.12
+1309274  spell 1309274                            0.00        0.96    0.00     0.22      -  ours-only
+343173   Premeditation                            3.17        2.53    0.18     0.14   0.74
+432607   Holy Bulwark                             2.83        0.60    0.18     0.09   0.54
+1297761  Voracious Heart of Ula'tek               0.51        0.45    0.17     0.15   0.87
+196980   Master of Shadows                        3.43        2.68    0.17     0.13   0.78
+1295898  Versatile Ritual                         0.69        0.61    0.17     0.16   0.95
+192082   Wind Rush                                0.17        0.17    0.02     0.17   8.36
+157128   Saved by the Light                       3.60        1.71    0.17     0.08   0.46
+2983     Sprint                                   0.60        0.81    0.12     0.16   1.36
+1305376  Devoured Strength                        0.51        0.45    0.15     0.15   0.95
+1295899  Critical Ritual                          0.51        0.55    0.15     0.15   1.03
+1295900  Hasty Ritual                             0.43        0.54    0.11     0.15   1.37
+1295901  Masterful Ritual                         0.34        0.54    0.07     0.14   1.94
+121471   Shadow Blades                            0.51        0.45    0.14     0.12   0.87
+1307578  Soulcoil Barrier                         0.26        0.45    0.03     0.13   3.98
+462128   spell 462128                             0.00        2.77    0.00     0.13      -  ours-only
+1295147  Lustrous Gleam                           0.00        0.24    0.00     0.12      -  ours-only
+1295132  Liquid Luster                            0.00        0.24    0.00     0.12      -  ours-only
+32182    Heroism                                  0.17        0.09    0.11     0.06   0.50
+1241866  Glistening Radiance                      1.54        1.14    0.11     0.08   0.72
+441640   Smokescreen                              1.63        0.45    0.10     0.09   0.88
+1236616  Light's Potential                        0.17        0.00    0.09     0.00   0.00  missing
+1239002  Lesser Bulwark                           0.26        0.55    0.06     0.08   1.51
+434029   Vampiric Speed                           0.94        0.53    0.08     0.04   0.55
+434107   Vampiric Aura                            0.51        0.00    0.07     0.00   0.00  missing
+1239091  Lesser Weapon                            0.51        0.62    0.07     0.05   0.64
+1297665  Nalorakk's Rite                          0.26        0.18    0.06     0.05   0.74
+97463    Rallying Cry                             0.09        0.25    0.02     0.06   2.87
+5277     Evasion                                  0.17        0.36    0.03     0.06   2.06
+1297655  Jan'alai's Rite                          0.09        0.21    0.03     0.05   1.98
+185311   Crimson Vial                             0.43        0.75    0.03     0.05   1.73
+36554    Shadowstep                               0.34        1.33    0.01     0.05   4.09
+65116    Stoneform                                0.34        0.34    0.05     0.04   0.98
+412629   Aura Mastery                             0.00        0.33    0.00     0.04      -  ours-only
+31224    Cloak of Shadows                         0.17        0.31    0.01     0.03   1.82
+145629   Anti-Magic Zone                          0.00        0.19    0.00     0.01      -  ours-only
+1044     Blessing of Freedom                      0.09        0.01    0.01     0.00   0.11
+86458    Mount Speed Mod: Epic Ground Mount       0.00        0.07    0.00     0.01      -  ours-only
+130092   Red Flying Cloud                         0.00        0.07    0.00     0.01      -  ours-only
+1239227  spell 1239227                            0.00        0.05    0.00     0.01      -  ours-only
+158185   spell 158185                             0.00        0.09    0.00     0.01      -  ours-only
+35729    spell 35729                              0.00        0.31    0.00     0.01      -  ours-only
+1022     Blessing of Protection                   0.00        0.03    0.00     0.01      -  ours-only
+1239040  spell 1239040                            0.00        0.02    0.00     0.00      -  ours-only
+1236801  spell 1236801                            0.00        0.09    0.00     0.00      -  ours-only
+6940     Blessing of Sacrifice                    0.00        0.02    0.00     0.00      -  ours-only
+469703   Tempered in Battle                       0.00        0.04    0.00     0.00      -  ours-only
+18461    spell 18461                              0.00        0.15    0.00     0.00      -  ours-only
+1239421  spell 1239421                            0.00        0.09    0.00     0.00      -  ours-only
+11327    Vanish                                   0.09        0.15    0.00     0.00   5.05
+1231411  Recuperate                               0.00        0.02    0.00     0.00      -  ours-only
+1242775  Farstrider's Step                        0.43        0.00    0.00     0.00   0.00  missing
+1303338  Drink                                    0.00        0.00    0.00     0.00      -  ours-only
+1232065  Food & Drink                             0.00        0.00    0.00     0.00      -  ours-only
+1233767  spell 1233767                            0.00        0.00    0.00     0.00      -  ours-only
+
+-- Shaman-Elemental: buffs held
+spell    buff                                ref a min  ours a min  ref up  ours up  ratio  flag
+6673     Battle Shout                             0.00        0.02    1.00     0.99   0.99
+1235108  Flask of the Magisters                   0.00        0.00    0.00     1.00      -  ours-only
+192106   Lightning Shield                         0.00        0.00    0.00     1.00      -  ours-only
+462854   Skyfury                                  0.00        0.02    1.00     1.00   1.00
+1219179  spell 1219179                            0.00        0.00    0.00     1.00      -  ours-only
+1233713  spell 1233713                            0.00        0.00    0.00     1.00      -  ours-only
+1305773  Ward of the Uncoiled                     0.00        0.00    0.00     1.00      -  ours-only
+404468   Flight Style: Steady                     0.00        0.02    0.00     1.00      -  ours-only
+319778   Flametongue Weapon                       0.00        0.02    0.00     1.00      -  ours-only
+383648   Earth Shield                             0.00        0.02    0.00     1.00      -  ours-only
+1264426  Void-Touched                             0.00        0.02    0.00     1.00      -  ours-only
+53563    Beacon of Light                          0.09        0.02    0.59     1.00   1.68
+1271545  Warding Incense                          0.09        0.00    0.96     0.00   0.00  missing
+447244   Call of the Ancestors                    2.91        0.10    0.64     0.96   1.50
+465      Devotion Aura                            0.34        0.32    0.91     0.96   1.05
+1310414  Devastating Power                        9.51        0.35    0.87     0.88   1.01
+1287772  Rune of Critical Power                   2.06        2.04    0.71     0.75   1.06
+1229746  Arcanoweave Insight                      1.54        3.39    0.55     0.75   1.36
+1241866  Glistening Radiance                      3.34        3.84    0.43     0.58   1.36
+118522   Elemental Blast: Critical Strike         1.97        2.30    0.49     0.54   1.10
+173183   Elemental Blast: Haste                   1.89        2.11    0.44     0.54   1.21
+173184   Elemental Blast: Mastery                 1.71        2.12    0.52     0.53   1.02
+157128   Saved by the Light                       12.8        10.5    0.53     0.47   0.89
+1305360  Soul Fang Alacrity                       1.54        1.92    0.41     0.51   1.25
+1307922  Venomcursed Mastery                      1.03        1.46    0.27     0.42   1.59
+61882    Earthquake                               0.00        1.41    0.00     0.41      -  ours-only
+1317581  Venomcursed Ascendance                   1.46        1.57    0.38     0.40   1.06
+298762   spell 298762                             0.00        1.49    0.00     0.39      -  ours-only
+156910   Beacon of Faith                          0.00        0.00    0.39     0.00   0.00  missing
+1297664  Akil'zon's Rite                          0.77        1.17    0.26     0.37   1.42
+1259491  Purging Flames                           4.46        4.71    0.26     0.35   1.33
+77762    Lava Surge                               4.80        4.73    0.32     0.23   0.72
+432502   Sacred Weapon                            0.86        0.75    0.28     0.25   0.88
+260734   Master of the Elements                   6.94        7.48    0.23     0.26   1.17
+355634   Windveil                                 1.29        1.07    0.26     0.21   0.82
+1297663  Halazzi's Rite                           0.86        0.75    0.25     0.23   0.95
+1245369  Beacon of the Savior                     3.69        2.88    0.24     0.23   0.96
+1300219  Flowing Elements                         1.37        1.62    0.16     0.22   1.36
+157319   Primal Storm Elemental                   0.00        1.30    0.00     0.22      -  ours-only
+79206    Spiritwalker's Grace                     0.43        0.64    0.14     0.20   1.45
+192082   Wind Rush                                0.17        0.18    0.03     0.18   6.74
+263806   Wind Gust                                1.11        1.20    0.17     0.15   0.87
+1239091  Lesser Weapon                            0.69        0.65    0.16     0.06   0.37
+118291   Primal Fire Elemental                    0.00        0.47    0.00     0.15      -  ours-only
+1250533  Freightrunner's Flask                    0.51        0.61    0.13     0.15   1.17
+191634   Stormkeeper                              1.11        1.30    0.04     0.15   4.22
+1219480  Ascendance                               0.51        0.47    0.13     0.12   0.90
+1295147  Lustrous Gleam                           0.00        0.24    0.00     0.12      -  ours-only
+1295132  Liquid Luster                            0.00        0.24    0.00     0.12      -  ours-only
+445698   Nature's Guardian                        0.00        0.24    0.00     0.12      -  ours-only
+32182    Heroism                                  0.17        0.09    0.11     0.06   0.50
+432607   Holy Bulwark                             0.60        0.65    0.03     0.11   3.38
+1307578  Soulcoil Barrier                         0.26        0.47    0.02     0.11   4.70
+58875    Spirit Walk                              0.26        0.82    0.03     0.11   3.18
+260881   Spirit Wolf                              0.60        0.98    0.08     0.10   1.26
+2645     Ghost Wolf                               0.69        0.98    0.09     0.10   1.10
+1300222  Overcharge!                              3.17        3.06    0.10     0.08   0.77
+1287665  Rune of Lingering                        0.69        0.24    0.10     0.03   0.34
+108271   Astral Shift                             0.26        0.47    0.05     0.09   1.82
+1239002  Lesser Bulwark                           0.43        0.63    0.01     0.09   13.1
+1297665  Nalorakk's Rite                          0.34        0.26    0.09     0.07   0.82
+1236616  Light's Potential                        0.17        0.00    0.09     0.00   0.00  missing
+97463    Rallying Cry                             0.09        0.24    0.02     0.06   2.81
+443454   Ancestral Swiftness                      1.46        1.71    0.03     0.05   1.59
+65116    Stoneform                                0.34        0.31    0.05     0.04   0.89
+381755   Primordial Bond                          0.09        0.02    0.04     0.01   0.21
+412629   Aura Mastery                             0.00        0.32    0.00     0.04      -  ours-only
+198103   Earth Elemental                          0.09        0.02    0.04     0.01   0.21
+118323   Primal Earth Elemental                   0.09        0.02    0.04     0.01   0.21
+1297655  Jan'alai's Rite                          0.09        0.16    0.02     0.04   1.96
+1044     Blessing of Freedom                      0.26        0.00    0.03     0.00   0.00  missing
+434029   Vampiric Speed                           0.17        0.38    0.01     0.03   2.15
+6940     Blessing of Sacrifice                    0.09        0.15    0.02     0.03   1.66
+434107   Vampiric Aura                            0.34        0.00    0.02     0.00   0.00  missing
+1022     Blessing of Protection                   0.00        0.11    0.00     0.02      -  ours-only
+145629   Anti-Magic Zone                          0.00        0.16    0.00     0.01      -  ours-only
+86458    Mount Speed Mod: Epic Ground Mount       0.00        0.06    0.00     0.01      -  ours-only
+130092   Red Flying Cloud                         0.00        0.06    0.00     0.01      -  ours-only
+469703   Tempered in Battle                       0.00        0.12    0.00     0.01      -  ours-only
+1236801  spell 1236801                            0.00        0.09    0.00     0.00      -  ours-only
+1239227  spell 1239227                            0.00        0.02    0.00     0.00      -  ours-only
+1239040  spell 1239040                            0.00        0.02    0.00     0.00      -  ours-only
+1239421  spell 1239421                            0.00        0.09    0.00     0.00      -  ours-only
+58876    spell 58876                              0.00        0.82    0.00     0.00      -  ours-only
+1242775  Farstrider's Step                        0.43        0.00    0.00     0.00   0.00  missing
+1303338  Drink                                    0.00        0.00    0.00     0.00      -  ours-only
+1232065  Food & Drink                             0.00        0.00    0.00     0.00      -  ours-only
+1231411  Recuperate                               0.00        0.00    0.00     0.00      -  ours-only
+1233767  spell 1233767                            0.00        0.00    0.00     0.00      -  ours-only
+
+-- Warrior-Arms: buffs held
+spell    buff                                ref a min  ours a min  ref up  ours up  ratio  flag
+1235110  Flask of the Blood Knights               0.00        0.00    0.00     1.00      -  ours-only
+1315101  Heat Wave                                0.00        0.00    0.00     1.00      -  ours-only
+1219179  spell 1219179                            0.00        0.00    0.00     1.00      -  ours-only
+1233713  spell 1233713                            0.00        0.00    0.00     1.00      -  ours-only
+1305773  Ward of the Uncoiled                     0.00        0.00    0.00     1.00      -  ours-only
+6673     Battle Shout                             0.09        0.02    0.99     0.99   1.00
+404468   Flight Style: Steady                     0.00        0.02    0.00     0.99      -  ours-only
+1264426  Void-Touched                             0.00        0.02    0.38     0.99   2.64
+462854   Skyfury                                  0.09        0.02    0.99     0.99   1.00
+156910   Beacon of Faith                          0.09        0.02    0.61     0.99   1.61
+386164   Battle Stance                            0.17        2.20    0.98     0.67   0.68
+1271545  Warding Incense                          0.09        0.00    0.96     0.00   0.00  missing
+465      Devotion Aura                            0.17        0.38    0.90     0.94   1.04
+445584   Executioner                              0.60        0.38    0.85     0.85   1.00
+1269394  Master of Warfare                        0.43        0.34    0.84     0.80   0.96
+72968    Precious's Ribbon                        0.00        0.00    0.00     0.84      -  ours-only
+260708   Sweeping Strikes                         1.37        1.27    0.75     0.79   1.06
+445606   Imminent Demise                          1.89        1.66    0.78     0.77   0.99
+1229746  Arcanoweave Insight                      1.54        3.56    0.44     0.77   1.75
+1287774  Rune of Burning Haste                    2.14        1.96    0.76     0.75   0.99
+1295582  Focus of Ula'tek                         5.91        1.97    0.67     0.72   1.07
+1292058  Heroic Might                             1.71        1.32    0.65     0.68   1.04
+1300670  Winding Up                               7.03        7.02    0.66     0.49   0.74
+392778   Wild Strikes                             2.40        2.49    0.62     0.65   1.05
+1241866  Glistening Radiance                      4.80        3.76    0.53     0.64   1.22
+386633   Executioner's Precision                  5.31        4.73    0.50     0.53   1.05
+1297663  Halazzi's Rite                           1.11        1.51    0.39     0.51   1.30
+334783   Collateral Damage                        6.69        5.76    0.48     0.47   0.98
+157128   Saved by the Light                       11.6        9.01    0.43     0.37   0.84
+1317581  Venomcursed Ascendance                   1.11        1.52    0.40     0.40   1.01
+1307910  Venomcursed Critical Strike              1.20        1.48    0.33     0.39   1.18
+53563    Beacon of Light                          0.00        0.00    0.38     0.00   0.00  missing
+456120   Opportunist                              5.23        4.87    0.36     0.34   0.96
+262232   War Machine                              1.63        1.14    0.34     0.26   0.77
+386208   Defensive Stance                         0.17        2.23    0.02     0.33   16.7
+32216    Victorious                               0.51        0.58    0.32     0.23   0.71
+52437    Sudden Death                             6.00        5.27    0.29     0.32   1.11
+208086   Colossus Smash                           1.54        0.00    0.26     0.00   0.00  missing
+432502   Sacred Weapon                            0.34        0.70    0.11     0.23   2.06
+1270731  Violent Euphoria                         1.71        1.53    0.21     0.20   0.95
+1287955  Rune of Void-Tainted Shell               1.20        1.28    0.20     0.21   1.06
+199854   Tactician                                6.34        6.06    0.21     0.19   0.92
+107574   Avatar                                   0.60        0.59    0.20     0.20   0.98
+248622   In For The Kill                          0.00        1.20    0.00     0.20      -  ours-only
+1245369  Beacon of the Savior                     2.49        1.72    0.17     0.17   1.01
+223143   Prismatic Bauble                         0.43        0.00    0.14     0.00   0.00  missing
+1295132  Liquid Luster                            0.26        0.19    0.13     0.09   0.68
+1295147  Lustrous Gleam                           0.26        0.19    0.13     0.09   0.68
+446035   Bladestorm                               1.71        1.53    0.12     0.11   0.87
+1297655  Jan'alai's Rite                          0.43        0.26    0.12     0.07   0.57
+1307578  Soulcoil Barrier                         0.26        0.45    0.02     0.12   6.99
+1287665  Rune of Lingering                        0.86        0.14    0.11     0.02   0.16
+32182    Heroism                                  0.17        0.09    0.11     0.06   0.50
+1239002  Lesser Bulwark                           0.26        0.64    0.11     0.10   0.91
+385391   Spell Reflection                         0.43        1.18    0.04     0.10   2.74
+432496   Holy Bulwark                             0.17        0.56    0.06     0.09   1.66
+446044   Relentless Pursuit                       0.86        1.67    0.04     0.09   2.03
+192082   Wind Rush                                0.26        0.17    0.04     0.09   2.43
+434107   Vampiric Aura                            0.43        0.00    0.07     0.00   0.00  missing
+434029   Vampiric Speed                           0.77        0.45    0.07     0.04   0.55
+97463    Rallying Cry                             0.09        0.25    0.02     0.06   2.81
+118038   Die by the Sword                         0.34        0.43    0.05     0.06   1.25
+1239091  Lesser Weapon                            0.60        0.54    0.05     0.04   0.82
+1297665  Nalorakk's Rite                          0.09        0.17    0.02     0.04   2.09
+202164   Bounding Stride                          0.69        0.89    0.03     0.04   1.28
+412629   Aura Mastery                             0.00        0.33    0.00     0.04      -  ours-only
+1297664  Akil'zon's Rite                          0.17        0.10    0.04     0.02   0.57
+65116    Stoneform                                0.26        0.28    0.03     0.04   1.07
+168657   Bubble Wand                              1.46        0.00    0.02     0.00   0.00  missing
+145629   Anti-Magic Zone                          0.00        0.17    0.00     0.01      -  ours-only
+86458    Mount Speed Mod: Epic Ground Mount       0.00        0.07    0.00     0.01      -  ours-only
+130092   Red Flying Cloud                         0.00        0.07    0.00     0.01      -  ours-only
+1239040  spell 1239040                            0.00        0.04    0.00     0.01      -  ours-only
+1239227  spell 1239227                            0.00        0.02    0.00     0.01      -  ours-only
+1022     Blessing of Protection                   0.00        0.03    0.00     0.01      -  ours-only
+6940     Blessing of Sacrifice                    0.00        0.02    0.00     0.00      -  ours-only
+1236801  spell 1236801                            0.00        0.09    0.00     0.00      -  ours-only
+1239421  spell 1239421                            0.00        0.09    0.00     0.00      -  ours-only
+469703   Tempered in Battle                       0.00        0.04    0.00     0.00      -  ours-only
+1231411  Recuperate                               0.00        0.01    0.00     0.00      -  ours-only
+1242775  Farstrider's Step                        0.43        0.00    0.00     0.00   0.00  missing
+1303338  Drink                                    0.00        0.00    0.00     0.00      -  ours-only
+1232065  Food & Drink                             0.00        0.00    0.00     0.00      -  ours-only
+1233767  spell 1233767                            0.00        0.00    0.00     0.00      -  ours-only
+
+-- Buffs the reference holds and ours never does
+spell    buff                 players  longest up  who
+1271545  Warding Incense            5        0.96  Blood Holy Subtlety Elemental Arms
+434105   Vampiric Aura              5        0.09  Blood Holy Subtlety Elemental Arms
+1242775  Farstrider's Step          4        0.00  Holy Subtlety Elemental Arms
+1236616  Light's Potential          2        0.09  Subtlety Elemental
+463730   Coagulating Blood          1        0.76  Blood
+156910   Beacon of Faith            1        0.39  Elemental
+53563    Beacon of Light            1        0.38  Arms
+208086   Colossus Smash             1        0.26  Arms
+223143   Prismatic Bauble           1        0.14  Arms
+1295132  Liquid Luster              1        0.13  Holy
+1295147  Lustrous Gleam             1        0.13  Holy
+460605   Blood Beast                1        0.09  Blood
+1044     Blessing of Freedom        1        0.03  Elemental
+1239091  Lesser Weapon              1        0.03  Holy
+168657   Bubble Wand                1        0.02  Arms
+212552   Wraith Walk                1        0.02  Blood
+
+-- Buffs only ours holds
+spell    buff                                players  longest up  who
+1219179  spell 1219179                             5        1.00  Blood Holy Subtlety Elemental Arms
+1233713  spell 1233713                             5        1.00  Blood Holy Subtlety Elemental Arms
+1305773  Ward of the Uncoiled                      5        1.00  Blood Holy Subtlety Elemental Arms
+404468   Flight Style: Steady                      5        1.00  Blood Holy Subtlety Elemental Arms
+1303338  Drink                                     5        0.02  Blood Holy Subtlety Elemental Arms
+469703   Tempered in Battle                        5        0.02  Blood Holy Subtlety Elemental Arms
+86458    Mount Speed Mod: Epic Ground Mount        5        0.02  Blood Holy Subtlety Elemental Arms
+130092   Red Flying Cloud                          5        0.02  Blood Holy Subtlety Elemental Arms
+145629   Anti-Magic Zone                           5        0.01  Blood Holy Subtlety Elemental Arms
+1236801  spell 1236801                             5        0.00  Blood Holy Subtlety Elemental Arms
+1239421  spell 1239421                             5        0.00  Blood Holy Subtlety Elemental Arms
+1231411  Recuperate                                5        0.00  Blood Holy Subtlety Elemental Arms
+1232065  Food & Drink                              5        0.00  Blood Holy Subtlety Elemental Arms
+1233767  spell 1233767                             5        0.00  Blood Holy Subtlety Elemental Arms
+412629   Aura Mastery                              4        0.04  Blood Subtlety Elemental Arms
+1264426  Void-Touched                              3        1.00  Blood Holy Elemental
+1022     Blessing of Protection                    3        0.02  Subtlety Elemental Arms
+1239227  spell 1239227                             3        0.01  Subtlety Elemental Arms
+1239040  spell 1239040                             3        0.01  Subtlety Elemental Arms
+1235110  Flask of the Blood Knights                2        1.00  Blood Arms
+1235108  Flask of the Magisters                    2        1.00  Subtlety Elemental
+1295147  Lustrous Gleam                            2        0.12  Subtlety Elemental
+1295132  Liquid Luster                             2        0.12  Subtlety Elemental
+6940     Blessing of Sacrifice                     2        0.00  Subtlety Arms
+154797   Touch of Elune - Night                    1        1.00  Blood
+465      Devotion Aura                             1        1.00  Holy
+1315099  Eye of the Lynx                           1        1.00  Holy
+1235057  Flask of Thalassian Resistance            1        1.00  Holy
+433550   Rite of Sanctification                    1        1.00  Holy
+381637   Atrophic Poison                           1        1.00  Subtlety
+315584   Instant Poison                            1        1.00  Subtlety
+108211   Leeching Poison                           1        1.00  Subtlety
+192106   Lightning Shield                          1        1.00  Elemental
+1315101  Heat Wave                                 1        1.00  Arms
+319778   Flametongue Weapon                        1        1.00  Elemental
+383648   Earth Shield                              1        1.00  Elemental
+273984   Grip of the Dead                          1        0.85  Blood
+1295897  Hunter's Ritual Stone                     1        0.84  Subtlety
+1271702  spell 1271702                             1        0.84  Subtlety
+72968    Precious's Ribbon                         1        0.84  Arms
+459485   spell 459485                              1        0.68  Subtlety
+1289890  Holy Armaments                            1        0.62  Holy
+61882    Earthquake                                1        0.41  Elemental
+298762   spell 298762                              1        0.39  Elemental
+1289922  Holy Armament Override                    1        0.36  Holy
+1309274  spell 1309274                             1        0.22  Subtlety
+157319   Primal Storm Elemental                    1        0.22  Elemental
+248622   In For The Kill                           1        0.20  Arms
+434255   spell 434255                              1        0.18  Holy
+118291   Primal Fire Elemental                     1        0.15  Elemental
+462128   spell 462128                              1        0.13  Subtlety
+445698   Nature's Guardian                         1        0.12  Elemental
+1236616  Light's Potential                         1        0.08  Holy
+158185   spell 158185                              1        0.01  Subtlety
+35729    spell 35729                               1        0.01  Subtlety
+1239002  Lesser Bulwark                            1        0.00  Holy
+18461    spell 18461                               1        0.00  Subtlety
+58876    spell 58876                               1        0.00  Elemental
+454886   Suppression                               1        0.00  Blood
+156910   Beacon of Faith                           1        0.00  Holy
+53563    Beacon of Light                           1        0.00  Blood
+1297701  Rotten Ground                             1        0.00  Blood
+58204    LK Intro VO                               1        0.00  Blood
+58205    spell 58205                               1        0.00  Blood
+

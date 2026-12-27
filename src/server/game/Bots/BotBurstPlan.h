@@ -314,6 +314,21 @@ namespace BotBurstPlan
         bool Leads = false;             // the step goes out right before the partner: a partner that is ready does not hold it up
     };
 
+    /// Whether the specialization's guides press \a what (\a spell) whenever it is ready or with another cooldown of its own: the rotation decides its moment,
+    /// and neither plan orders it or keeps it for a window. A logged player's second for it says when that player had it back, not when it is due.
+    constexpr bool GoesOnCooldown(uint32 spec, Action what, uint32 spell)
+    {
+        switch (spec)
+        {
+            case 65:    // Holy: Avenging Wrath, and Holy Armaments, whose button keeps Holy Bulwark for a boss's throws itself
+                return what == Action::Spell && (spell == 31884 || spell == 432459);
+            case 262:   // Elemental: Stormkeeper, Ancestral Swiftness, Ascendance, and the trinket and the potion that go with Ascendance
+                return what == Action::Trinket || what == Action::DamagePotion || (what == Action::Spell && (spell == 191634 || spell == 443454 || spell == 114050));
+            default:
+                return false;
+        }
+    }
+
     /// The partner of a \a what (\a spell) of a member of specialization \a spec, none for a step that stands by itself.
     constexpr std::optional<Partner> PartnerOf(uint32 spec, Action what, uint32 spell)
     {

@@ -5,7 +5,7 @@
 
 DELETE FROM `spell_proc` WHERE `SpellId` IN (433106, 469434);
 INSERT INTO `spell_proc` (`SpellId`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`, `Chance`) VALUES
-(433106, 10, 0, 0, 87312, 7, 1, 1027, 4, 0, 100),
+(433106, 10, 0, 0, 87312, 7, 1, 1027, 0, 0, 100),
 (469434, 10, 1073741824, 1024, 16384, 2, 2, 0, 0, 1, 100);
 
 DELETE FROM `spell_script_names` WHERE `spell_id` IN (19750, 82326, 414019, 433106, 469434, 1244878, 1245368);
