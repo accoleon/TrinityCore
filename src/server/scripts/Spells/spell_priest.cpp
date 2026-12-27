@@ -47,6 +47,24 @@
 
 enum PriestSpells
 {
+    SPELL_PRIEST_ANCIENT_MADNESS                    = 1231346,
+    SPELL_PRIEST_ANCIENT_MADNESS_LINGERING          = 1304485,
+    SPELL_PRIEST_FOCUSED_OUTBURST                   = 1272320,
+    SPELL_PRIEST_FOCUSED_WILL                       = 45242,
+    SPELL_PRIEST_FOCUSED_WILL_SHADOW                = 426401,
+    SPELL_PRIEST_HAUNTING_SHADOWS                   = 1279355,
+    SPELL_PRIEST_IDOL_OF_CTHUN_INSANITY             = 377358,
+    SPELL_PRIEST_IDOL_OF_CTHUN_VOID_LASHER          = 377357,
+    SPELL_PRIEST_IDOL_OF_CTHUN_VOID_TENDRIL         = 377355,
+    SPELL_PRIEST_IDOL_OF_YSHAARJ_HASTE              = 373316,
+    SPELL_PRIEST_IDOL_OF_YSHAARJ_SHADOWFIEND        = 1280172,
+    SPELL_PRIEST_MADDENING_TOUCH_INSANITY           = 391232,
+    SPELL_PRIEST_MENTAL_FORTITUDE_ABSORB            = 377066,
+    SPELL_PRIEST_SHADEBURST                         = 73510,
+    SPELL_PRIEST_SUSTAINED_POTENCY                  = 454001,
+    SPELL_PRIEST_SUSTAINED_POTENCY_STORED           = 454002,
+    SPELL_PRIEST_VOID_LASHER_MIND_SEAR              = 394979,
+    SPELL_PRIEST_WORD_OF_SUPREMACY                  = 453726,
     SPELL_PRIEST_ABYSSAL_REVERIE                    = 373054,
     SPELL_PRIEST_ANGELIC_BULWARK_BUFF               = 114214,
     SPELL_PRIEST_ANGELIC_BULWARK_DEBUFF             = 114216,
@@ -410,7 +428,33 @@ struct MaddeningTentaclesEffectiveness
 struct ShadowyApparitionShadeburst
 {
     bool Triggers = true;
+    uint32 Conjured = 1;    // the apparitions the conjuring sends
 };
+
+// The custom argument of a Void Volley (1242173) and its bolts (1242189): the percent of a cast's damage and Insanity it has.
+struct VoidVolleyEffectiveness
+{
+    float Pct = 100.0f;
+};
+
+// The enemies around a priest that carry the priest's aura.
+size_t CountAfflictedEnemies(Unit* caster, uint32 auraId)
+{
+    constexpr float SearchRange = 60.0f;
+    std::list<Unit*> enemies;
+    Trinity::AnyUnfriendlyUnitInObjectRangeCheck check(caster, caster, SearchRange);
+    Trinity::UnitListSearcher searcher(caster, enemies, check);
+    Cell::VisitAllObjects(caster, searcher, SearchRange);
+    return size_t(std::ranges::count_if(enemies, [&](Unit const* enemy) { return enemy->HasAura(auraId, caster->GetGUID()); }));
+}
+
+// Lengthens an aura that is already up.
+void ExtendAuraDuration(Aura* aura, Milliseconds time)
+{
+    int32 const duration = aura->GetDuration() + int32(time.count());
+    aura->SetMaxDuration(std::max(aura->GetMaxDuration(), duration));
+    aura->SetDuration(duration);
+}
 
 namespace ShadowIdols
 {
@@ -422,7 +466,7 @@ namespace ShadowIdols
             return;
         caster->CastSpell(caster, SPELL_PRIEST_SHADOWY_APPARITION_DUMMY, CastSpellExtraArgsInit{
             .TriggerFlags = TriggerCastFlags(TRIGGERED_FULL_MASK & ~TRIGGERED_DISALLOW_PROC_EVENTS),
-            .CustomArg = ShadowyApparitionShadeburst{ triggersShadeburst }
+            .CustomArg = ShadowyApparitionShadeburst{ .Triggers = triggersShadeburst }
         });
     }
 
@@ -488,13 +532,20 @@ namespace ShadowIdols
     }
 
     // Void Apparitions (1264107): Tentacle Slam activates one Idol effect, drawn 3 Y'Shaarj, 4 Horrific Vision,
-    // 1 Vision of N'Zoth, 2 Thing from Beyond, 7 Void Tendril or Lasher in 17. The Shadowfiend of Y'Shaarj and the
-    // Void Tendril of C'Thun are not summoned here; their draw conjures the Void Apparitions only.
-    void TriggerRandomIdol(Unit* caster, Unit* target)
+    // 1 Vision of N'Zoth, 2 Thing from Beyond, 7 Void Tendril or Lasher in 17.
+    void TriggerRandomIdol(Unit* caster, Unit* target, size_t enemies)
     {
         uint32 const draw = urand(0, 16);
         if (draw < 3)
-            OnIdolEffect(caster, "Idol of Y'Shaarj (Shadowfiend not summoned)");
+        {
+            // The Shadowfiend's haste (373316) has no duration of its own: it lasts as long as the Shadowfiend.
+            caster->CastSpell(target, SPELL_PRIEST_IDOL_OF_YSHAARJ_SHADOWFIEND, TRIGGERED_FULL_MASK);
+            caster->CastSpell(caster, SPELL_PRIEST_IDOL_OF_YSHAARJ_HASTE, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .SpellValueOverrides = { { SPELLVALUE_DURATION, sSpellMgr->AssertSpellInfo(SPELL_PRIEST_IDOL_OF_YSHAARJ_SHADOWFIEND, DIFFICULTY_NONE)->GetDuration() } }
+            });
+            OnIdolEffect(caster, "Idol of Y'Shaarj");
+        }
         else if (draw < 7)
             TriggerNzothVision(caster, target, false);
         else if (draw < 8)
@@ -505,7 +556,11 @@ namespace ShadowIdols
             OnIdolEffect(caster, "Thing from Beyond");
         }
         else
-            OnIdolEffect(caster, "Idol of C'Thun (Void Tendril not summoned)");
+        {
+            // A Void Lasher for more than two enemies, else a Void Tendril.
+            caster->CastSpell(caster, enemies > 2 ? SPELL_PRIEST_IDOL_OF_CTHUN_VOID_LASHER : SPELL_PRIEST_IDOL_OF_CTHUN_VOID_TENDRIL, TRIGGERED_FULL_MASK);
+            OnIdolEffect(caster, "Idol of C'Thun");
+        }
     }
 }
 
@@ -1038,6 +1093,8 @@ class spell_pri_atonement_passive : public AuraScript
 };
 
 // 155271 - Auspicious Spirits (attached to 148859 - Shadowy Apparition and 1264175 - Void Apparition)
+// An apparition has a chance to grant its Insanity. The chance is not in the client data: SimulationCraft's 80 percent, divided by
+// the number of apparitions of the conjuring to the 0.8th power.
 class spell_pri_auspicious_spirits : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -1045,29 +1102,27 @@ class spell_pri_auspicious_spirits : public SpellScript
         return ValidateSpellInfo({ SPELL_PRIEST_AUSPICIOUS_SPIRITS });
     }
 
-    bool Load() override
+    void RollInsanity(WorldObject*& target) const
     {
-        return !GetCaster()->HasAura(SPELL_PRIEST_AUSPICIOUS_SPIRITS);
-    }
-
-    static void PreventTarget(SpellScript const&, WorldObject*& target)
-    {
-        target = nullptr;
+        ShadowyApparitionShadeburst const* apparition = std::any_cast<ShadowyApparitionShadeburst>(&GetSpell()->m_customArg);
+        float const conjured = apparition ? float(std::max<uint32>(apparition->Conjured, 1)) : 1.0f;
+        if (!GetCaster()->HasAura(SPELL_PRIEST_AUSPICIOUS_SPIRITS) || !roll_chance(80.0f / std::pow(conjured, 0.8f)))
+            target = nullptr;
     }
 
     void Register() override
     {
-        OnObjectTargetSelect += SpellObjectTargetSelectFn(spell_pri_auspicious_spirits::PreventTarget, EFFECT_1, TARGET_UNIT_CASTER);
+        OnObjectTargetSelect += SpellObjectTargetSelectFn(spell_pri_auspicious_spirits::RollInsanity, EFFECT_1, TARGET_UNIT_CASTER);
     }
 };
 
-// 148859 - Shadowy Apparition, 1264175 - Void Apparition: effect 2 (Shadeburst) only for the apparition its conjuring marks to explode.
+// 148859 - Shadowy Apparition, 1264175 - Void Apparition: effect 2 (Shadeburst) needs the talent (73510) and the apparition its conjuring marks to explode.
 class spell_pri_shadowy_apparition_shadeburst : public SpellScript
 {
     void PreventShadeburst(SpellEffIndex effIndex)
     {
         ShadowyApparitionShadeburst const* apparition = std::any_cast<ShadowyApparitionShadeburst>(&GetSpell()->m_customArg);
-        if (!apparition || !apparition->Triggers)
+        if (!apparition || !apparition->Triggers || !GetCaster()->HasAura(SPELL_PRIEST_SHADEBURST))
             PreventHitDefaultEffect(effIndex);
     }
 
@@ -1075,6 +1130,58 @@ class spell_pri_shadowy_apparition_shadeburst : public SpellScript
     {
         OnEffectLaunchTarget += SpellEffectFn(spell_pri_shadowy_apparition_shadeburst::PreventShadeburst, EFFECT_2, SPELL_EFFECT_TRIGGER_MISSILE);
         OnEffectHitTarget += SpellEffectFn(spell_pri_shadowy_apparition_shadeburst::PreventShadeburst, EFFECT_2, SPELL_EFFECT_TRIGGER_MISSILE);
+    }
+};
+
+// 394979 - Mind Sear (Void Lasher), 1231479 - Shadeburst: "Damage reduced beyond N targets", N in effect LimitIndex of LimitSpellId.
+template <uint32 LimitSpellId, SpellEffIndex LimitIndex, SpellEffIndex DamageIndex>
+class spell_pri_reduced_beyond_targets : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { LimitSpellId, LimitIndex } });
+    }
+
+    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        float const limit = float(sSpellMgr->AssertSpellInfo(LimitSpellId, DIFFICULTY_NONE)->GetEffect(LimitIndex).CalcValue());
+        float const targets = float(GetUnitTargetCountForEffect(DamageIndex));
+        if (limit > 0.0f && targets > limit)
+            pctMod *= std::sqrt(limit / targets);
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_pri_reduced_beyond_targets::CalculateDamage);
+    }
+};
+
+// 413231 - Shadowy Apparition, 1264176 - Void Apparition (damage)
+// Haunting Shadows (1279355): the damage lengthens the priest's Shadow Word: Pain and Vampiric Touch on the target by effect 1 ms.
+class spell_pri_haunting_shadows : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PRIEST_SHADOW_WORD_PAIN, SPELL_PRIEST_VAMPIRIC_TOUCH })
+            && ValidateSpellEffect({ { SPELL_PRIEST_HAUNTING_SHADOWS, EFFECT_1 } });
+    }
+
+    void HandleAfterHit() const
+    {
+        Unit* caster = GetCaster();
+        AuraEffect const* talent = caster->GetAuraEffect(SPELL_PRIEST_HAUNTING_SHADOWS, EFFECT_1);
+        Unit* target = GetHitUnit();
+        if (!talent || !target || GetHitDamage() <= 0)
+            return;
+
+        for (uint32 const spell : { uint32(SPELL_PRIEST_SHADOW_WORD_PAIN), uint32(SPELL_PRIEST_VAMPIRIC_TOUCH) })
+            if (Aura* aura = target->GetAura(spell, caster->GetGUID()))
+                ExtendAuraDuration(aura, Milliseconds(talent->GetAmountAsInt()));
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_pri_haunting_shadows::HandleAfterHit);
     }
 };
 
@@ -2589,11 +2696,13 @@ class spell_pri_halo_archon_shadow : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_PRIEST_MIND_FLAY_INSANITY_BUFF, SPELL_PRIEST_RESONANT_ENERGY_DAMAGE });
+        return ValidateSpellInfo({ SPELL_PRIEST_MIND_FLAY_INSANITY_BUFF, SPELL_PRIEST_RESONANT_ENERGY_DAMAGE, SPELL_PRIEST_SUSTAINED_POTENCY_STORED })
+            && ValidateSpellEffect({ { SPELL_PRIEST_SUSTAINED_POTENCY, EFFECT_0 } });
     }
 
     // Every Halo created, Power Surge's included: Manifested Power (453783) upgrades the next Mind Flay to Mind Flay:
-    // Insanity, Resonant Energy (453845) adds a stack of its spell damage buff.
+    // Insanity, Resonant Energy (453845) adds a stack of its spell damage buff, Sustained Potency (454001) lengthens Voidform
+    // by its effect 0 or stores one stack (454002) for the next one.
     void HandleAfterCast() const
     {
         Unit* caster = GetCaster();
@@ -2602,6 +2711,13 @@ class spell_pri_halo_archon_shadow : public SpellScript
             caster->CastSpell(caster, SPELL_PRIEST_MIND_FLAY_INSANITY_BUFF, args);
         if (caster->HasAura(SPELL_PRIEST_RESONANT_ENERGY))
             caster->CastSpell(caster, SPELL_PRIEST_RESONANT_ENERGY_DAMAGE, args);
+        if (AuraEffect const* sustainedPotency = caster->GetAuraEffect(SPELL_PRIEST_SUSTAINED_POTENCY, EFFECT_0))
+        {
+            if (Aura* voidform = caster->GetAura(SPELL_PRIEST_VOIDFORM_BUFF))
+                ExtendAuraDuration(voidform, Milliseconds(sustainedPotency->GetAmountAsInt()));
+            else
+                caster->CastSpell(caster, SPELL_PRIEST_SUSTAINED_POTENCY_STORED, args);
+        }
     }
 
     void Register() override
@@ -5299,7 +5415,6 @@ public:
 class spell_pri_tormented_spirits : public AuraScript
 {
     static constexpr float BaseChance = 13.0f;
-    static constexpr float SearchRange = 60.0f;
 
     bool CheckProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
     {
@@ -5308,14 +5423,7 @@ class spell_pri_tormented_spirits : public AuraScript
             return false;
 
         Unit* caster = eventInfo.GetActor();
-        std::list<Unit*> enemies;
-        Trinity::AnyUnfriendlyUnitInObjectRangeCheck check(caster, caster, SearchRange);
-        Trinity::UnitListSearcher searcher(caster, enemies, check);
-        Cell::VisitAllObjects(caster, searcher, SearchRange);
-        size_t const afflicted = std::max<size_t>(1, std::ranges::count_if(enemies, [caster](Unit const* enemy)
-        {
-            return enemy->HasAura(SPELL_PRIEST_SHADOW_WORD_PAIN, caster->GetGUID());
-        }));
+        size_t const afflicted = std::max<size_t>(1, CountAfflictedEnemies(caster, SPELL_PRIEST_SHADOW_WORD_PAIN));
 
         float chance = BaseChance / std::pow(float(afflicted), 0.9f);
         if (eventInfo.GetHitMask() & PROC_HIT_CRITICAL)
@@ -5529,6 +5637,7 @@ class spell_pri_shadowy_apparition_dummy : public SpellScript
     void FilterTargets(std::list<WorldObject*>& targets) const
     {
         targets.remove_if(Trinity::UnitAuraCheck(false, SPELL_PRIEST_VAMPIRIC_TOUCH, GetCaster()->GetGUID()));
+        _conjured = uint32(targets.size());
     }
 
     void HandleEffectHit(SpellEffIndex /*effIndex*/) const
@@ -5557,7 +5666,7 @@ class spell_pri_shadowy_apparition_dummy : public SpellScript
         caster->CastSpell(target, missile, CastSpellExtraArgsInit{
             .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
             .TriggeringSpell = GetSpell(),
-            .CustomArg = ShadowyApparitionShadeburst{ shadeburst }
+            .CustomArg = ShadowyApparitionShadeburst{ shadeburst, _conjured }
         });
         if (!_idolCounted)
         {
@@ -5591,6 +5700,7 @@ class spell_pri_shadowy_apparition_dummy : public SpellScript
     }
 
     mutable bool _idolCounted = false;
+    mutable uint32 _conjured = 1;
 };
 
 // 109186 - Surge of Light
@@ -6429,8 +6539,8 @@ class spell_pri_void_volley : public SpellScript
     public:
         static constexpr Milliseconds Period = 75ms;
 
-        explicit BoltEvent(Unit* caster, ObjectGuid target, ObjectGuid originalCastId, int32 count) :
-            _caster(caster), _target(target), _originalCastId(originalCastId), _count(count) { }
+        explicit BoltEvent(Unit* caster, ObjectGuid target, ObjectGuid originalCastId, int32 count, float effectivenessPct) :
+            _caster(caster), _target(target), _originalCastId(originalCastId), _count(count), _effectivenessPct(effectivenessPct) { }
 
         bool Execute(uint64 time, uint32) override
         {
@@ -6440,7 +6550,8 @@ class spell_pri_void_volley : public SpellScript
 
             _caster->CastSpell(target, SPELL_PRIEST_VOID_VOLLEY_DAMAGE, CastSpellExtraArgsInit{
                 .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
-                .OriginalCastId = _originalCastId
+                .OriginalCastId = _originalCastId,
+                .CustomArg = VoidVolleyEffectiveness{ _effectivenessPct }
             });
 
             if (--_count)
@@ -6456,12 +6567,24 @@ class spell_pri_void_volley : public SpellScript
         ObjectGuid _target;
         ObjectGuid _originalCastId;
         int32 _count;
+        float _effectivenessPct;
     };
 
     bool Validate(SpellInfo const* spellInfo) override
     {
         return ValidateSpellInfo({ SPELL_PRIEST_VOID_VOLLEY_DAMAGE })
             && ValidateSpellEffect({ { spellInfo->Id, EFFECT_2 } });
+    }
+
+    float EffectivenessPct() const
+    {
+        VoidVolleyEffectiveness const* effectiveness = std::any_cast<VoidVolleyEffectiveness>(&GetSpell()->m_customArg);
+        return effectiveness ? effectiveness->Pct : 100.0f;
+    }
+
+    void HandleInsanity(SpellEffIndex /*effIndex*/)
+    {
+        SetEffectValue(CalculatePct(GetEffectValue(), EffectivenessPct()));
     }
 
     void HandleEffectHit(SpellEffIndex /*effIndex*/) const
@@ -6471,12 +6594,13 @@ class spell_pri_void_volley : public SpellScript
 
         caster->CastSpell(target, SPELL_PRIEST_VOID_VOLLEY_DAMAGE, CastSpellExtraArgsInit{
             .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
-            .TriggeringSpell = GetSpell()
+            .TriggeringSpell = GetSpell(),
+            .CustomArg = VoidVolleyEffectiveness{ EffectivenessPct() }
         });
 
         int32 bolts = target == GetExplTargetUnit() ? GetEffectValueAsInt() : GetEffectInfo(EFFECT_2).CalcValueAsInt(caster);
         if (bolts > 1)
-            caster->m_Events.AddEventAtOffset(new BoltEvent(caster, target->GetGUID(), GetSpell()->m_originalCastId, bolts - 1), BoltEvent::Period);
+            caster->m_Events.AddEventAtOffset(new BoltEvent(caster, target->GetGUID(), GetSpell()->m_originalCastId, bolts - 1, EffectivenessPct()), BoltEvent::Period);
     }
 
     // A Void Volley cast from the button spends one Voidform charge (1242171), else one Crushing Void charge
@@ -6496,7 +6620,23 @@ class spell_pri_void_volley : public SpellScript
     void Register() override
     {
         OnEffectHitTarget += SpellEffectFn(spell_pri_void_volley::HandleEffectHit, EFFECT_0, SPELL_EFFECT_DUMMY);
+        OnEffectHitTarget += SpellEffectFn(spell_pri_void_volley::HandleInsanity, EFFECT_1, SPELL_EFFECT_ENERGIZE);
         AfterCast += SpellCastFn(spell_pri_void_volley::ConsumeCharge);
+    }
+};
+
+// 1242189 - Void Volley (damage)
+class spell_pri_void_volley_damage : public SpellScript
+{
+    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (VoidVolleyEffectiveness const* effectiveness = std::any_cast<VoidVolleyEffectiveness>(&GetSpell()->m_customArg))
+            ApplyPct(pctMod, effectiveness->Pct);
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_pri_void_volley_damage::CalculateDamage);
     }
 };
 
@@ -6528,6 +6668,16 @@ class spell_pri_voidform : public SpellScript
         };
         caster->CastSpell(caster, SPELL_PRIEST_VOIDFORM_BUFF, args);
 
+        // Sustained Potency: each stored stack (454002) adds effect 0 ms of the talent.
+        if (Aura* stored = caster->GetAura(SPELL_PRIEST_SUSTAINED_POTENCY_STORED))
+        {
+            AuraEffect const* sustainedPotency = caster->GetAuraEffect(SPELL_PRIEST_SUSTAINED_POTENCY, EFFECT_0);
+            Aura* voidform = caster->GetAura(SPELL_PRIEST_VOIDFORM_BUFF);
+            if (sustainedPotency && voidform)
+                ExtendAuraDuration(voidform, Milliseconds(sustainedPotency->GetAmountAsInt() * stored->GetStackAmount()));
+            stored->Remove();
+        }
+
         int32 charges = GetEffectInfo(EFFECT_2).CalcValueAsInt(caster);
         if (charges > 0)
         {
@@ -6546,29 +6696,294 @@ class spell_pri_voidform : public SpellScript
 // 194249 - Voidform
 class spell_pri_voidform_buff : public AuraScript
 {
-    bool Validate(SpellInfo const* /*spellInfo*/) override
+    bool Validate(SpellInfo const* spellInfo) override
     {
-        return ValidateSpellInfo({ SPELL_PRIEST_CRUSHING_VOID })
-            && ValidateSpellEffect({ { SPELL_PRIEST_CRUSHING_VOID_TALENT, EFFECT_2 } });
+        return ValidateSpellInfo({ SPELL_PRIEST_CRUSHING_VOID, SPELL_PRIEST_ANCIENT_MADNESS, SPELL_PRIEST_ANCIENT_MADNESS_LINGERING })
+            && ValidateSpellEffect({ { SPELL_PRIEST_CRUSHING_VOID_TALENT, EFFECT_2 }, { SPELL_PRIEST_SUSTAINED_POTENCY, EFFECT_1 }, { spellInfo->Id, EFFECT_13 } });
     }
 
-    // Crushing Void: when Voidform ends, Void Volley can be cast its EFFECT_2 more times.
     void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
     {
         Unit* target = GetTarget();
-        AuraEffect const* talent = target->GetAuraEffect(SPELL_PRIEST_CRUSHING_VOID_TALENT, EFFECT_2);
-        if (!talent || talent->GetAmount() <= 0)
+        if (!target->IsAlive())
             return;
 
-        target->CastSpell(target, SPELL_PRIEST_CRUSHING_VOID, CastSpellExtraArgsInit{
-            .TriggerFlags = TRIGGERED_FULL_MASK,
-            .SpellValueOverrides = { { SPELLVALUE_AURA_STACK, talent->GetAmount() } }
-        });
+        // Ancient Madness: the haste lingers.
+        if (int32 const haste = _ancientMadnessStacks * GetEffectInfo(EFFECT_11).CalcValueAsInt(target))
+            target->CastSpell(target, SPELL_PRIEST_ANCIENT_MADNESS_LINGERING, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, SpellEffectValue(haste) } }
+            });
+
+        // Crushing Void: Void Volley can be cast its EFFECT_2 more times.
+        if (AuraEffect const* talent = target->GetAuraEffect(SPELL_PRIEST_CRUSHING_VOID_TALENT, EFFECT_2))
+            if (int32 const charges = talent->GetAmountAsInt(); charges > 0)
+                target->CastSpell(target, SPELL_PRIEST_CRUSHING_VOID, CastSpellExtraArgsInit{
+                    .TriggerFlags = TRIGGERED_FULL_MASK,
+                    .SpellValueOverrides = { { SPELLVALUE_AURA_STACK, charges } }
+                });
+    }
+
+    // Sustained Potency: out of combat or under a loss of control the duration stands still, for the talent's EFFECT_1 seconds at most.
+    void HandlePeriodic(AuraEffect const* aurEff)
+    {
+        Unit* target = GetTarget();
+        AuraEffect const* talent = target->GetAuraEffect(SPELL_PRIEST_SUSTAINED_POTENCY, EFFECT_1);
+        if (!talent || (target->IsInCombat() && !target->HasUnitState(UNIT_STATE_CONTROLLED)))
+            return;
+
+        Milliseconds const period(aurEff->GetPeriod());
+        if (_paused + period > Seconds(talent->GetAmountAsInt()))
+            return;
+
+        _paused += period;
+        SetDuration(GetDuration() + int32(period.count()));
     }
 
     void Register() override
     {
         AfterEffectRemove += AuraEffectRemoveFn(spell_pri_voidform_buff::HandleRemove, EFFECT_0, SPELL_AURA_ADD_PCT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_pri_voidform_buff::HandlePeriodic, EFFECT_3, SPELL_AURA_PERIODIC_DUMMY);
+    }
+
+    int32 _ancientMadnessStacks = 0;
+    Milliseconds _paused = 0ms;
+
+public:
+    // Ancient Madness: EFFECT_11 percent haste per stack, EFFECT_12 stacks at most, each lengthens Voidform by EFFECT_13 ms.
+    void AddAncientMadness()
+    {
+        Unit* target = GetUnitOwner();
+        if (_ancientMadnessStacks >= GetEffectInfo(EFFECT_12).CalcValueAsInt(target))
+            return;
+
+        ++_ancientMadnessStacks;
+        ExtendAuraDuration(GetAura(), Milliseconds(GetEffectInfo(EFFECT_13).CalcValueAsInt(target)));
+        if (AuraEffect* haste = GetEffect(EFFECT_2))
+            haste->ChangeAmount(_ancientMadnessStacks * GetEffectInfo(EFFECT_11).CalcValue(target));
+    }
+};
+
+// 1304485 - Ancient Madness: the haste Voidform leaves decays evenly over the duration.
+class spell_pri_ancient_madness_lingering : public AuraScript
+{
+    void HandleApply(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/)
+    {
+        _haste = aurEff->GetAmount();
+    }
+
+    void HandlePeriodic(AuraEffect const* /*aurEff*/) const
+    {
+        if (AuraEffect* haste = GetEffect(EFFECT_0))
+            haste->ChangeAmount(_haste * std::max(0, GetDuration()) / std::max(1, GetMaxDuration()));
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_pri_ancient_madness_lingering::HandleApply, EFFECT_0, SPELL_AURA_MOD_MELEE_RANGED_CASTING_HASTE, AURA_EFFECT_HANDLE_REAL_OR_REAPPLY_MASK);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_pri_ancient_madness_lingering::HandlePeriodic, EFFECT_1, SPELL_AURA_PERIODIC_DUMMY);
+    }
+
+    SpellEffectValue _haste = 0;
+};
+
+// 335467 - Shadow Word: Madness cast by the priest during Voidform: Ancient Madness (1231346) adds a stack to Voidform, Focused
+// Outburst (1272320) fires a Void Volley at its EFFECT_3 percent. A Shadow Word: Madness of Maddening Tentacles does neither.
+class spell_pri_shadow_word_madness_voidform : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PRIEST_VOIDFORM_BUFF, SPELL_PRIEST_VOID_VOLLEY })
+            && ValidateSpellEffect({ { SPELL_PRIEST_FOCUSED_OUTBURST, EFFECT_3 } });
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* caster = GetCaster();
+        if (GetSpell()->IsTriggered())
+            return;
+        Aura* voidform = caster->GetAura(SPELL_PRIEST_VOIDFORM_BUFF);
+        if (!voidform)
+            return;
+
+        if (caster->HasAura(SPELL_PRIEST_ANCIENT_MADNESS))
+            if (spell_pri_voidform_buff* script = voidform->GetScript<spell_pri_voidform_buff>())
+                script->AddAncientMadness();
+
+        Unit* target = GetExplTargetUnit();
+        if (AuraEffect const* outburst = caster->GetAuraEffect(SPELL_PRIEST_FOCUSED_OUTBURST, EFFECT_3); outburst && target && target->IsAlive())
+            caster->CastSpell(target, SPELL_PRIEST_VOID_VOLLEY, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = GetSpell(),
+                .CustomArg = VoidVolleyEffectiveness{ float(outburst->GetAmount()) }
+            });
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_pri_shadow_word_madness_voidform::HandleAfterCast);
+    }
+};
+
+// 377065 - Mental Fortitude
+// "Healing from Vampiric Touch and Shadow Word: Madness when you are at maximum health will shield you for the same amount. The shield
+// cannot exceed effect 0 percent of your maximum health." The damage procs before its leech heals, so the health read here is the one
+// the heal finds.
+class spell_pri_mental_fortitude : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PRIEST_MENTAL_FORTITUDE_ABSORB });
+    }
+
+    static bool CheckProc(AuraScript const&, ProcEventInfo& eventInfo)
+    {
+        DamageInfo const* damage = eventInfo.GetDamageInfo();
+        return damage && damage->GetDamage() && eventInfo.GetActor()->IsFullHealth();
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo const& eventInfo) const
+    {
+        Unit* caster = eventInfo.GetActor();
+        SpellInfo const* leech = eventInfo.GetSpellInfo();
+        auto const effect = std::ranges::find_if(leech->GetEffects(), [](SpellEffectInfo const& info)
+        {
+            return info.IsAura(SPELL_AURA_PERIODIC_LEECH);
+        });
+        if (effect == leech->GetEffects().end())
+            return;
+
+        int32 const heal = caster->SpellHealingBonusTaken(caster, leech, int32(eventInfo.GetDamageInfo()->GetDamage() * effect->CalcValueMultiplier(caster)), DOT);
+        SpellEffectValue shield = heal;
+        if (AuraEffect const* absorb = caster->GetAuraEffect(SPELL_PRIEST_MENTAL_FORTITUDE_ABSORB, EFFECT_0, caster->GetGUID()))
+            shield += absorb->GetAmount();
+        shield = std::min<SpellEffectValue>(shield, SpellEffectValue(caster->CountPctFromMaxHealth(float(aurEff->GetAmount()))));
+        if (shield > 0)
+            caster->CastSpell(caster, SPELL_PRIEST_MENTAL_FORTITUDE_ABSORB, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringAura = aurEff,
+                .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, shield } }
+            });
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_pri_mental_fortitude::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_pri_mental_fortitude::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 391228 - Maddening Touch
+// Vampiric Touch damage has a chance to generate Insanity (391232, its amount set by effect 1). The chance is not in the client data:
+// SimulationCraft's 25 percent, divided by the number of the priest's Vampiric Touches to the 0.6th power.
+class spell_pri_maddening_touch : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PRIEST_MADDENING_TOUCH_INSANITY });
+    }
+
+    static bool CheckProc(AuraScript const&, ProcEventInfo& eventInfo)
+    {
+        DamageInfo const* damage = eventInfo.GetDamageInfo();
+        if (!damage || !damage->GetDamage())
+            return false;
+        float const touches = float(std::max<size_t>(1, CountAfflictedEnemies(eventInfo.GetActor(), SPELL_PRIEST_VAMPIRIC_TOUCH)));
+        return roll_chance(25.0f / std::pow(touches, 0.6f));
+    }
+
+    static void HandleProc(AuraScript const&, ProcEventInfo& eventInfo)
+    {
+        eventInfo.GetActor()->CastSpell(eventInfo.GetActor(), SPELL_PRIEST_MADDENING_TOUCH_INSANITY, TRIGGERED_FULL_MASK);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_pri_maddening_touch::CheckProc);
+        OnProc += AuraProcFn(spell_pri_maddening_touch::HandleProc);
+    }
+};
+
+// 45243 - Focused Will: a melee attack taken reduces the damage taken (45242), for Shadow its own version (426401).
+class spell_pri_focused_will : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PRIEST_FOCUSED_WILL, SPELL_PRIEST_FOCUSED_WILL_SHADOW });
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo const& /*eventInfo*/) const
+    {
+        Unit* target = GetTarget();
+        Player const* player = target->ToPlayer();
+        bool const shadow = player && player->GetPrimarySpecialization() == ChrSpecialization::PriestShadow;
+        target->CastSpell(target, shadow ? SPELL_PRIEST_FOCUSED_WILL_SHADOW : SPELL_PRIEST_FOCUSED_WILL, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringAura = aurEff
+        });
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_pri_focused_will::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 47585 - Dispersion: heals for effect 4 percent of the maximum health over the whole duration, not every tick.
+class spell_pri_dispersion : public AuraScript
+{
+    void SpreadHeal(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/) const
+    {
+        uint32 const ticks = aurEff->GetTotalTicks();
+        if (AuraEffect* heal = GetEffect(EFFECT_4); heal && ticks)
+            heal->SetAmount(heal->GetAmount() / ticks);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_pri_dispersion::SpreadHeal, EFFECT_4, SPELL_AURA_OBS_MOD_HEALTH, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 21562 - Power Word: Fortitude: Word of Supremacy (453726) gives its priest effect 0 percent more stamina.
+class spell_pri_word_of_supremacy : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_PRIEST_WORD_OF_SUPREMACY, EFFECT_0 } });
+    }
+
+    void CalculateAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/) const
+    {
+        if (Unit const* owner = GetUnitOwner())
+            if (AuraEffect const* talent = owner->GetAuraEffect(SPELL_PRIEST_WORD_OF_SUPREMACY, EFFECT_0))
+                amount += talent->GetAmount();
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_pri_word_of_supremacy::CalculateAmount, EFFECT_0, SPELL_AURA_MOD_TOTAL_STAT_PERCENTAGE);
+    }
+};
+
+// 193473 - Mind Flay (Void Tendril), 394976 - Mind Sear (Void Lasher): each tick grants the priest Insanity (377358).
+class spell_pri_idol_of_cthun_channel : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PRIEST_IDOL_OF_CTHUN_INSANITY });
+    }
+
+    void HandlePeriodic(AuraEffect const* /*aurEff*/) const
+    {
+        if (Unit* caster = GetCaster())
+            if (Unit* owner = caster->GetOwner())
+                owner->CastSpell(owner, SPELL_PRIEST_IDOL_OF_CTHUN_INSANITY, TRIGGERED_FULL_MASK);
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_pri_idol_of_cthun_channel::HandlePeriodic, EFFECT_0, SPELL_AURA_ANY);
     }
 };
 
@@ -6752,7 +7167,7 @@ class spell_pri_tentacle_slam : public SpellScript
                 });
             if (AuraEffect const* idols = caster->GetAuraEffect(SPELL_PRIEST_VOID_APPARITIONS_TENTACLE_SLAM, EFFECT_0))
                 if (roll_chance(idols->GetAmount()))
-                    ShadowIdols::TriggerRandomIdol(caster, target);
+                    ShadowIdols::TriggerRandomIdol(caster, target, enemies.size());
         }, SlamDelay);
     }
 
@@ -7228,6 +7643,9 @@ void AddSC_priest_spell_scripts()
     RegisterSpellScript(spell_pri_atonement_effect_aura);
     RegisterSpellScript(spell_pri_atonement_passive);
     RegisterSpellScript(spell_pri_auspicious_spirits);
+    RegisterSpellScript(spell_pri_haunting_shadows);
+    RegisterSpellScriptWithArgs((spell_pri_reduced_beyond_targets<SPELL_PRIEST_SHADEBURST, EFFECT_0, EFFECT_0>), "spell_pri_shadeburst");
+    RegisterSpellScriptWithArgs((spell_pri_reduced_beyond_targets<SPELL_PRIEST_VOID_LASHER_MIND_SEAR, EFFECT_2, EFFECT_1>), "spell_pri_void_lasher_mind_sear");
     RegisterSpellScript(spell_pri_shadowy_apparition_shadeburst);
     RegisterSpellScript(spell_pri_benediction);
     RegisterSpellScript(spell_pri_binding_heals);
@@ -7386,6 +7804,15 @@ void AddSC_priest_spell_scripts()
     RegisterSpellScript(spell_pri_halo_archon_shadow);
     RegisterSpellScript(spell_pri_mind_flay_insanity);
     RegisterSpellScript(spell_pri_voidform_buff);
+    RegisterSpellScript(spell_pri_void_volley_damage);
+    RegisterSpellScript(spell_pri_ancient_madness_lingering);
+    RegisterSpellScript(spell_pri_shadow_word_madness_voidform);
+    RegisterSpellScript(spell_pri_mental_fortitude);
+    RegisterSpellScript(spell_pri_maddening_touch);
+    RegisterSpellScript(spell_pri_focused_will);
+    RegisterSpellScript(spell_pri_dispersion);
+    RegisterSpellScript(spell_pri_word_of_supremacy);
+    RegisterSpellScript(spell_pri_idol_of_cthun_channel);
     RegisterSpellScript(spell_pri_tentacle_slam_class_set);
     RegisterSpellScript(spell_pri_tentacle_slam);
     RegisterSpellScript(spell_pri_psychic_link);

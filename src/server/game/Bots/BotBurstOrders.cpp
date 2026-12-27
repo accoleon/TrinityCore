@@ -1147,6 +1147,14 @@ namespace
         return step.What != Action::RaidHaste && entry && entry->GetRole() == ChrSpecializationRole::Dps;
     }
 
+    /// Whether a Shadow Priest's rotation presses \a step: Power Infusion on itself, the trinket and the potion all go with its Voidform.
+    bool GoesWithVoidform(BotBurstPlan::Step const& step)
+    {
+        constexpr uint32 SPELL_POWER_INFUSION = 10060;
+        return step.Spec == uint32(ChrSpecialization::PriestShadow)
+            && (step.What == Action::Trinket || step.What == Action::DamagePotion || (step.What == Action::Spell && step.Spell == SPELL_POWER_INFUSION));
+    }
+
     /// The rows of one plan table. The two share every column but the anchor's offset (seconds, or milliseconds that may be negative) and the
     /// guard's target.
     std::map<std::pair<uint32, uint32>, BotBurstPlan::Plan> ReadPlans(Kind kind, uint32& rows)
@@ -1181,7 +1189,7 @@ namespace
             step.TargetSpec = guard ? fields[11].GetUInt32() : 0;
             if (guard && step.What == Action::Spell && HealsByNeed(step.Spec, step.Spell))
                 continue;
-            if (BotBurstPlan::GoesOnCooldown(step.Spec, step.What, step.Spell))
+            if (BotBurstPlan::GoesOnCooldown(step.Spec, step.What, step.Spell) || GoesWithVoidform(step))
                 continue;
             plan.Windows.back().Steps.push_back(step);
             ++rows;

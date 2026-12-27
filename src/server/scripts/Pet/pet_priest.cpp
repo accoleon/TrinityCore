@@ -36,7 +36,9 @@ enum PriestSpells
     SPELL_PRIEST_DIVINE_IMAGE_SPELL_CHECK   = 405216,
     SPELL_PRIEST_INVOKE_THE_NAARU           = 196687,
     SPELL_PRIEST_LIGHTWELL_CHARGES          = 59907,
-    SPELL_PRIEST_VOID_SPIKE                 = 373279
+    SPELL_PRIEST_VOID_LASHER_MIND_SEAR      = 394976,
+    SPELL_PRIEST_VOID_SPIKE                 = 373279,
+    SPELL_PRIEST_VOID_TENDRIL_MIND_FLAY     = 193473
 };
 
 // 198236 - Divine Image
@@ -95,11 +97,10 @@ struct npc_pet_pri_shadowfiend_mindbender : public PetAI
     }
 };
 
-// 189988 - Thing from Beyond (Idol of Yogg-Saron 373273): for its duration it casts Void Spike at its priest's target,
-// or its own, with the priest's spell power.
-struct npc_pet_pri_thing_from_beyond : public ScriptedAI
+// A summon of an Idol talent: for its duration it casts one spell at its priest's target, or its own, with the priest's spell power.
+struct npc_pet_pri_idol_summon : public ScriptedAI
 {
-    npc_pet_pri_thing_from_beyond(Creature* creature) : ScriptedAI(creature) { }
+    npc_pet_pri_idol_summon(Creature* creature, uint32 spell, bool walks) : ScriptedAI(creature), _spell(spell), _walks(walks) { }
 
     void IsSummonedBy(WorldObject* summoner) override
     {
@@ -108,7 +109,7 @@ struct npc_pet_pri_thing_from_beyond : public ScriptedAI
         me->SetReactState(REACT_PASSIVE);
     }
 
-    Unit* SpikeTarget() const
+    Unit* CastTarget() const
     {
         Unit* owner = me->GetOwner();
         Unit* target = owner ? owner->GetVictim() : nullptr;
@@ -124,21 +125,44 @@ struct npc_pet_pri_thing_from_beyond : public ScriptedAI
     {
         if (me->HasUnitState(UNIT_STATE_CASTING))
             return;
-        if (Unit* target = SpikeTarget())
+        if (Unit* target = CastTarget())
         {
             if (!me->IsWithinDistInMap(target, 40.0f) || !me->IsWithinLOSInMap(target))
             {
-                me->GetMotionMaster()->MoveChase(target, 30.0f);
+                if (_walks)
+                    me->GetMotionMaster()->MoveChase(target, 30.0f);
                 return;
             }
             me->StopMoving();
             me->SetFacingToObject(target);
-            // The Thing casts with its priest's spell haste.
+            // It casts with its priest's spell haste.
             if (Unit* owner = me->GetOwner())
                 me->SetModCastingSpeed(owner->m_unitData->ModCastingSpeed);
-            me->CastSpell(target, SPELL_PRIEST_VOID_SPIKE, false);
+            me->CastSpell(target, _spell, false);
         }
     }
+
+private:
+    uint32 _spell;
+    bool _walks;
+};
+
+// 189988 - Thing from Beyond (Idol of Yogg-Saron 373273)
+struct npc_pet_pri_thing_from_beyond : public npc_pet_pri_idol_summon
+{
+    npc_pet_pri_thing_from_beyond(Creature* creature) : npc_pet_pri_idol_summon(creature, SPELL_PRIEST_VOID_SPIKE, true) { }
+};
+
+// 192337 - Void Tendril (Idol of C'Thun 377355)
+struct npc_pet_pri_void_tendril : public npc_pet_pri_idol_summon
+{
+    npc_pet_pri_void_tendril(Creature* creature) : npc_pet_pri_idol_summon(creature, SPELL_PRIEST_VOID_TENDRIL_MIND_FLAY, false) { }
+};
+
+// 198757 - Void Lasher (Idol of C'Thun 377357)
+struct npc_pet_pri_void_lasher : public npc_pet_pri_idol_summon
+{
+    npc_pet_pri_void_lasher(Creature* creature) : npc_pet_pri_idol_summon(creature, SPELL_PRIEST_VOID_LASHER_MIND_SEAR, false) { }
 };
 
 void AddSC_priest_pet_scripts()
@@ -147,4 +171,6 @@ void AddSC_priest_pet_scripts()
     RegisterCreatureAI(npc_pet_pri_lightwell);
     RegisterCreatureAI(npc_pet_pri_shadowfiend_mindbender);
     RegisterCreatureAI(npc_pet_pri_thing_from_beyond);
+    RegisterCreatureAI(npc_pet_pri_void_lasher);
+    RegisterCreatureAI(npc_pet_pri_void_tendril);
 }
