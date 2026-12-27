@@ -68,6 +68,8 @@ class TC_GAME_API AuraEffect
 
         int32 GetPeriodicTimer() const { return _periodicTimer; }
         void SetPeriodicTimer(int32 periodicTimer) { _periodicTimer = periodicTimer; }
+        /// An update of `diff` ms brings the next periodic tick.
+        bool IsTickDue(uint32 diff) const { return m_isPeriodic && _periodicTimer + int64(diff) >= _period; }
 
         SpellEffectValue CalculateAmount(Unit* caster);
         static Optional<SpellEffectValue> CalculateEstimatedAmount(Unit const* caster, Unit* target, SpellInfo const* spellInfo, SpellEffectInfo const& spellEffectInfo, SpellEffectValue amount, uint8 stack, AuraEffect const* aurEff);

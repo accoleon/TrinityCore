@@ -140,6 +140,8 @@ namespace
     std::vector<ServersideSpellName> mServersideSpellNames;
 
     std::unordered_map<std::pair<uint32, Difficulty>, SpellProcEntry> mSpellProcMap;
+    // Whether a spell has a proc entry in any difficulty, by spell id: most auras asked about have none. Empty while loading.
+    std::vector<bool> mSpellsWithProc;
     std::unordered_map<int32, CreatureImmunities> mCreatureImmunities;
 }
 
@@ -543,6 +545,9 @@ SpellGroupStackRule SpellMgr::GetSpellGroupStackRule(SpellGroup group) const
 
 SpellProcEntry const* SpellMgr::GetSpellProcEntry(SpellInfo const* spellInfo) const
 {
+    if (!mSpellsWithProc.empty() && (spellInfo->Id >= mSpellsWithProc.size() || !mSpellsWithProc[spellInfo->Id]))
+        return nullptr;
+
     SpellProcEntry const* procEntry = Trinity::Containers::MapGetValuePtr(mSpellProcMap, { spellInfo->Id, spellInfo->Difficulty });
     if (procEntry)
         return procEntry;
@@ -1540,6 +1545,7 @@ void SpellMgr::LoadSpellProcs()
     uint32 oldMSTime = getMSTime();
 
     mSpellProcMap.clear();                             // need for reload case
+    mSpellsWithProc.clear();
 
     //                                                     0           1                2                 3                 4                 5                 6
     QueryResult result = WorldDatabase.Query("SELECT SpellId, SchoolMask, SpellFamilyName, SpellFamilyMask0, SpellFamilyMask1, SpellFamilyMask2, SpellFamilyMask3, "
@@ -1961,6 +1967,14 @@ void SpellMgr::LoadSpellProcs()
     }
 
     mSpellProcMap.merge(generatedSpellProcMap);
+
+    uint32 maxSpellId = 0;
+    for (auto const& [key, _] : mSpellProcMap)
+        maxSpellId = std::max(maxSpellId, key.first);
+    std::vector<bool> spellsWithProc(maxSpellId + 1);
+    for (auto const& [key, _] : mSpellProcMap)
+        spellsWithProc[key.first] = true;
+    mSpellsWithProc = std::move(spellsWithProc);
 
     spellTypeMaskUnused.Flush("The `spell_proc` table entry has `SpellTypeMask` value defined, but it will not be used for the defined `ProcFlags` value");
     spellPhaseMaskUnused.Flush("The `spell_proc` table entry has a `SpellPhaseMask` value defined, but it will not be used for the defined `ProcFlags` value");

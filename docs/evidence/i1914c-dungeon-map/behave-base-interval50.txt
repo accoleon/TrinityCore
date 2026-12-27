@@ -1,0 +1,15 @@
+14 and 14 keys, first 250 s
+                                          base  candidate    median    median       p
+creature swings a minute                132.81     133.29    133.32    134.64   0.896
+creature spell hits a minute             27.27      26.52     26.88     26.04   0.424
+periodic ticks a minute                  36.46      35.11     36.36     35.16   0.571
+damage taken by the tank (M)             18.72      20.51     17.98     20.34   0.180
+damage taken by the others (M)           24.95      24.68     24.70     24.38   0.830
+damage done (M)                         555.23     536.40    552.95    535.46   0.028
+deaths                                    0.00       0.00      0.00      0.00   1.000
+creatures fought                         45.71      45.43     46.00     46.00   0.707
+first creature woken (s)                 13.93      14.57     13.92     14.47   0.000
+median second a creature is woken        95.00     104.59     94.13    103.13   0.007
+median life of a creature (s)            45.79      44.88     45.72     45.13   0.563
+woken by notice                           5.79       4.64      5.50      4.50   0.122
+woken by assistance                       1.00       1.00      1.00      1.00   1.000

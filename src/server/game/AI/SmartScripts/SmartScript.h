@@ -109,6 +109,8 @@ class TC_GAME_API SmartScript
         typedef std::unordered_map<uint32, uint32> CounterMap;
         CounterMap mCounterList;
 
+        bool HasTimedActionList() const { return !mTimedActionList.empty(); }
+
     private:
 
         void IncPhase(uint32 p);

@@ -3260,6 +3260,8 @@ void Unit::_UpdateSpells(uint32 time)
         }
     }
 
+    // An aura runs out in an update that acts, which the loop sees; without one no aura has to go
+    bool removalDue = false;
     {
         std::optional<BotPerf::Scope> perf;
         if (IsPlayer())
@@ -3271,15 +3273,19 @@ void Unit::_UpdateSpells(uint32 time)
         {
             Aura* i_aura = m_auraUpdateIterator->second;
             ++m_auraUpdateIterator;                            // need shift to next for allow update if need into aura update
+            // an aura that ran out before, or a channeled one whose caster may be gone
+            removalDue |= i_aura->IsExpired() || (i_aura->GetCasterGUID() != GetGUID() && i_aura->GetSpellInfo()->IsChanneled());
             acted |= i_aura->UpdateOwner(time, this);
         }
+
+        removalDue |= acted;
 
         if (perf && acted)
             BotPerf::CountActed(BotPerf::Id::UnitAuraUpdate);
     }
 
     // remove expired auras - do that after updates(used in scripts?)
-    for (AuraMap::iterator i = m_ownedAuras.begin(); i != m_ownedAuras.end();)
+    for (AuraMap::iterator i = m_ownedAuras.begin(); removalDue && i != m_ownedAuras.end();)
     {
         if (i->second->IsExpired())
             RemoveOwnedAura(i, AURA_REMOVE_BY_EXPIRE);

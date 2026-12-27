@@ -82,6 +82,7 @@ class TC_GAME_API CreatureGroup
         ObjectGuid::LowType _leaderSpawnId;
         bool _formed;
         bool _engaging;
+        uint32 _memberUpdated = 0;
 
     public:
         //Group cannot be created empty
@@ -108,6 +109,11 @@ class TC_GAME_API CreatureGroup
         bool CanLeaderStartMoving() const;
 
         bool HasAliveMembers() const;
+
+        // The map update in which a member was updated for a reason of its own; the others are updated with it, and in the
+        // next one, since they may have been visited before it.
+        void MarkMemberUpdated(uint32 mapUpdate) { _memberUpdated = mapUpdate; }
+        bool HadMemberUpdated(uint32 mapUpdate) const { return _memberUpdated && mapUpdate - _memberUpdated <= 1; }
 
         bool LeaderHasStringId(std::string_view id) const;
 };

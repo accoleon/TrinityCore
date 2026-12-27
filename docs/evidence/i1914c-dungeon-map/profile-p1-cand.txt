@@ -1,0 +1,42 @@
+331259 samples, 663 s
+ 40.17 %  bot code (BotAI::UpdateAI)
+ 17.28 %  players without bot code
+ 15.15 %  creatures
+  9.83 %  rest of Map::Update: BotInstanceController::OnInstanceMapUpdate(Instanc
+  7.06 %  walk over the cells
+  5.58 %  rest of Map::Update: Map::Update(unsigned int)
+  2.96 %  relocation notifies
+  1.16 %  area triggers
+  0.32 %  object updates
+  0.23 %  rest of Map::Update: [libc.so.6]
+  0.09 %  game objects
+  0.04 %  sessions
+  0.04 %  reach of the players
+  0.01 %  rest of Map::Update: DynamicMapTree::update(unsigned int)
+  0.01 %  rest of Map::Update: BotInstanceLog::Update(unsigned int)
+  0.01 %  rest of Map::Update: ChallengeModeRun::Update(unsigned int)
+  0.01 %  rest of Map::Update: self
+  0.01 %  rest of Map::Update: InstanceScript::UpdateCombatResurrection(unsigned 
+  0.01 %  rest of Map::Update: EncounterTimeline::Update(unsigned int)
+  0.00 %  rest of Map::Update: [libstdc++.so.6.0.33]
+  0.00 %  rest of Map::Update: EncounterTimeline::Tick()
+  0.00 %  rest of Map::Update: Metric::instance()
+  4.75 %  creatures: auras and spell history
+  3.02 %  creatures: movement generators and paths
+  2.37 %  creatures: spline position
+  1.72 %  creatures: own time and rest
+  1.62 %  creatures: AI
+  0.70 %  creatures: movement capabilities
+  0.54 %  creatures: events and heartbeat
+  0.36 %  creatures: swings
+  0.04 %  creatures: threat list
+  0.02 %  creatures: health aura states
+  8.99 %  players without bot code: auras and spell history
+  3.31 %  players without bot code: own time and rest
+  2.23 %  players without bot code: events and heartbeat
+  1.28 %  players without bot code: swings
+  0.72 %  players without bot code: spline position
+  0.51 %  players without bot code: movement generators and paths
+  0.23 %  players without bot code: AI
+  0.02 %  players without bot code: health aura states
+{'server': '91.14', 'libc': '2.28', 'libstdc++': '5.58', 'vdso (clock reads)': '0.99'}

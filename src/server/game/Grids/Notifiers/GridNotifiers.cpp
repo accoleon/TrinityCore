@@ -297,6 +297,21 @@ void ObjectUpdater::Visit(GridRefManager<T> &m)
             iter->GetSource()->Update(i_timeDiff);
 }
 
+template<class T>
+void ObjectUpdater::VisitInReach(GridRefManager<T> &m)
+{
+    for (typename GridRefManager<T>::iterator iter = m.begin(); iter != m.end(); ++iter)
+    {
+        T* object = iter->GetSource();
+        if (!object->IsInWorld())
+            continue;
+
+        uint32 diff = i_timeDiff;
+        if (!i_reachMap || i_reachMap->TakeUpdateTime(object, diff))
+            object->Update(diff);
+    }
+}
+
 bool AnyDeadUnitObjectInRangeCheck::operator()(Player* u)
 {
     return !u->IsAlive() && !u->HasAuraType(SPELL_AURA_GHOST) && i_searchObj->IsWithinDistInMap(u, i_range);
@@ -327,8 +342,8 @@ bool AnyDeadUnitSpellTargetInRangeCheck::operator()(Creature* u)
     return AnyDeadUnitObjectInRangeCheck::operator()(u) && WorldObjectSpellTargetCheck::operator()(u);
 }
 
-template void ObjectUpdater::Visit<Creature>(CreatureMapType&);
-template void ObjectUpdater::Visit<GameObject>(GameObjectMapType&);
+template void ObjectUpdater::VisitInReach<Creature>(CreatureMapType&);
+template void ObjectUpdater::VisitInReach<GameObject>(GameObjectMapType&);
 template void ObjectUpdater::Visit<DynamicObject>(DynamicObjectMapType&);
 template void ObjectUpdater::Visit<AreaTrigger>(AreaTriggerMapType &);
 template void ObjectUpdater::Visit<SceneObject>(SceneObjectMapType &);

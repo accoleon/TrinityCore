@@ -243,8 +243,13 @@ namespace Trinity
     struct ObjectUpdater
     {
         uint32 i_timeDiff;
-        explicit ObjectUpdater(const uint32 diff) : i_timeDiff(diff) { }
+        Map const* i_reachMap;
+        // With a map, its creatures and game objects out of the players' reach are updated less often (Map::UpdatesNow).
+        explicit ObjectUpdater(const uint32 diff, Map const* reachMap = nullptr) : i_timeDiff(diff), i_reachMap(reachMap) { }
         template<class T> void Visit(GridRefManager<T> &m);
+        void Visit(CreatureMapType &m) { VisitInReach(m); }
+        void Visit(GameObjectMapType &m) { VisitInReach(m); }
+        template<class T> void VisitInReach(GridRefManager<T> &m);
         void Visit(PlayerMapType &) { }
         void Visit(CorpseMapType &) { }
     };

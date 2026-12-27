@@ -1,0 +1,158 @@
+commit 6c25fa35857e1cce60598c50c938cc8f08ffba7a
+Author: accoleon <accoleon@gmail.com>
+Date:   Sat Dec 26 15:37:44 2026 -0800
+
+    TEMPORARY counting build, never lands
+
+diff --git a/src/server/game/Maps/Map.cpp b/src/server/game/Maps/Map.cpp
+index 0f80ecf6409..0c250dc9503 100644
+--- a/src/server/game/Maps/Map.cpp
++++ b/src/server/game/Maps/Map.cpp
+@@ -19,6 +19,10 @@
+ #include "BotInstanceLog.h"
+ #include "BotInstanceController.h"
+ #include "Map.h"
++#include <array>
++#include <atomic>
++#include <cmath>
++#include <ctime>
+ #include "Battleground.h"
+ #include "BotPerf.h"
+ #include "BattlegroundMgr.h"
+@@ -683,9 +687,31 @@ void Map::UpdatePlayerZoneStats(uint32 oldZone, uint32 newZone)
+     ++_zonePlayerCountMap[newZone];
+ }
+ 
++namespace
++{
++    enum VisitCount { VC_UPDATES, VC_CREATURES, VC_40, VC_60, VC_80, VC_100, VC_130, VC_170, VC_FAR, VC_COMBAT, VC_MOVING, VC_WAYPOINT, VC_AURA, VC_DEAD, VC_SUMMON,
++        VC_SCRIPT, VC_NEAR_OWNREASON, VC_FAR_EVERY, VC_FAR_FORMATION, VC_FAR_DUE, VC_FAR_HELD, VC_IDLE_NEAR, VC_GO, VC_GO_40, VC_GO_80, VC_GO_100, VC_GO_UPDATED, VC_LOSFREE80, VC_LOSCHECK, VC_Z15, VC_MAX };
++    std::array<std::atomic<uint64>, VC_MAX> visitCounts{};
++    void CountVisit(VisitCount c) { visitCounts[c].fetch_add(1, std::memory_order_relaxed); }
++    float NearestPlayer(Map const* map, WorldObject const* object, Player const*& nearest)
++    {
++        float best = 1e9f;
++        for (MapReference const& ref : map->GetPlayers())
++            if (float d = ref.GetSource()->GetExactDist(object); d < best) { best = d; nearest = ref.GetSource(); }
++        return best;
++    }
++}
++
+ void Map::PrepareSimulationReach(uint32 diff)
+ {
+     ++_updateCounter;
++    if (_updateCounter % 64 == 0 && (CountVisit(VC_UPDATES), visitCounts[VC_UPDATES].load(std::memory_order_relaxed) % 500 == 0))
++    {
++        std::string line;
++        for (std::atomic<uint64> const& count : visitCounts)
++            line += " " + std::to_string(count.load(std::memory_order_relaxed));
++        TC_LOG_INFO("server.loading", "VISITCOUNT{}", line);
++    }
+     _distantUpdateSchedule.Advance(diff, Trinity::SimulationReach::DISTANT_UPDATE_PERIOD);
+     _idleUpdateSchedule.Advance(diff, Trinity::SimulationReach::IDLE_UPDATE_PERIOD);
+     _simulationReach.Clear();
+@@ -729,12 +755,40 @@ void Map::CollectAuraCasters()
+     }
+ }
+ 
++
+ bool Map::TakeUpdateTime(Creature* creature, uint32& diff) const
+ {
++    uint32 const mode = GetInstanceId() % 3;  // 0 every update, 1 the distance only, 2 all
++    if (_updateCounter % 64 == 0)
++    {
++        Player const* nearest = nullptr;
++        float const d = NearestPlayer(this, creature, nearest);
++        CountVisit(VC_CREATURES);
++        CountVisit(d <= 40.f ? VC_40 : d <= 60.f ? VC_60 : d <= 80.f ? VC_80 : d <= 100.f ? VC_100 : d <= 130.f ? VC_130 : d <= 170.f ? VC_170 : VC_FAR);
++        bool const own = creature->NeedsEveryUpdate(_updateCounter);
++        if (creature->IsInCombat()) CountVisit(VC_COMBAT);
++        if (!creature->movespline->Finalized()) CountVisit(VC_MOVING);
++        if (creature->GetWaypointPathId()) CountVisit(VC_WAYPOINT);
++        if (!creature->GetOwnedAuras().empty()) CountVisit(VC_AURA);
++        if (!creature->IsAlive()) CountVisit(VC_DEAD);
++        if (creature->IsSummon()) CountVisit(VC_SUMMON);
++        if (creature->GetScriptId()) CountVisit(VC_SCRIPT);
++        if (d <= 80.f && nearest)
++        {
++            CountVisit(own ? VC_NEAR_OWNREASON : VC_IDLE_NEAR);
++            if (std::fabs(nearest->GetPositionZ() - creature->GetPositionZ()) > 15.f) CountVisit(VC_Z15);
++            { CountVisit(VC_LOSCHECK); if (creature->IsWithinLOSInMap(nearest)) CountVisit(VC_LOSFREE80); }
++        }
++        else if (own) CountVisit(VC_FAR_EVERY);
++        else if (creature->GetFormation() && creature->GetFormation()->HadMemberUpdated(_updateCounter)) CountVisit(VC_FAR_FORMATION);
++        else CountVisit(_distantUpdateSchedule.IsDue(_distantUpdateSchedule.PhaseOfCounter(creature->GetGUID().GetCounter())) ? VC_FAR_DUE : VC_FAR_HELD);
++    }
++    if (!mode)
++        return creature->GetHeldUpdateTime().Take(diff, true);
+     // One that had nothing going on at its last look is looked at again when its idle update is due, not in each map update.
+     // The distant schedule's moments are moments of the idle one too.
+     static_assert(Trinity::SimulationReach::DISTANT_UPDATE_PERIOD % Trinity::SimulationReach::IDLE_UPDATE_PERIOD == 0);
+-    if (creature->GetHeldUpdateTime().GetHeld()
++    if (mode == 2 && creature->GetHeldUpdateTime().GetHeld()
+         && !_idleUpdateSchedule.IsDue(_idleUpdateSchedule.PhaseOfCounter(creature->GetGUID().GetCounter())))
+         return creature->GetHeldUpdateTime().Take(diff, false);
+ 
+@@ -748,7 +802,7 @@ bool Map::TakeUpdateTime(Creature* creature, uint32& diff) const
+             everyUpdate = formation->HadMemberUpdated(_updateCounter);
+     }
+ 
+-    if (everyUpdate)
++    if (everyUpdate || (mode == 1 && _simulationReach.Covers(*creature)))
+         return creature->GetHeldUpdateTime().Take(diff, true);
+ 
+     Trinity::RelocationNotifySchedule const& schedule = _simulationReach.Covers(*creature) ? _idleUpdateSchedule : _distantUpdateSchedule;
+@@ -757,7 +811,14 @@ bool Map::TakeUpdateTime(Creature* creature, uint32& diff) const
+ 
+ bool Map::TakeUpdateTime(GameObject* gameObject, uint32& diff) const
+ {
+-    return gameObject->GetHeldUpdateTime().Take(diff, gameObject->NeedsEveryUpdate() || _simulationReach.Covers(*gameObject)
++    if (_updateCounter % 64 == 0)
++    {
++        Player const* nearest = nullptr;
++        float const d = NearestPlayer(this, gameObject, nearest);
++        CountVisit(VC_GO); CountVisit(d <= 40.f ? VC_GO_40 : d <= 80.f ? VC_GO_80 : VC_GO_100);
++        if (gameObject->NeedsEveryUpdate() || d <= 80.f) CountVisit(VC_GO_UPDATED);
++    }
++    return gameObject->GetHeldUpdateTime().Take(diff, GetInstanceId() % 3 == 0 || gameObject->NeedsEveryUpdate() || _simulationReach.Covers(*gameObject)
+         || _distantUpdateSchedule.IsDue(_distantUpdateSchedule.PhaseOfCounter(gameObject->GetGUID().GetCounter())));
+ }
+ 
+@@ -939,6 +1000,15 @@ void Map::Update(uint32 t_diff)
+     }
+ 
+     stall.Mark("scripts_weather");
++    if (uint64 const now = GameTime::GetGameTimeMS(); GetId() == 2825 && now / 1000 != (now - t_diff) / 1000)
++    {
++        std::string line;
++        for (auto const& [guid, creature] : GetObjectsStore().Data.FindContainer<Creature>())
++            if (creature->GetSpawnId() && creature->IsAlive() && !creature->IsInCombat() && (creature->GetWaypointPathId()
++                || (creature->GetFormation() && creature->GetFormation()->GetLeader() && creature->GetFormation()->GetLeader()->GetWaypointPathId())))
++                line += Trinity::StringFormat(" {}:{:.1f}:{:.1f}:{:.1f}", creature->GetSpawnId(), creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ());
++        TC_LOG_INFO("server.loading", "WALKERS {} {}{}", GetInstanceId(), now, line);
++    }
+     // update phase shift objects
+     GetMultiPersonalPhaseTracker().Update(this, t_diff);
+ 
+@@ -3244,9 +3314,21 @@ bool InstanceMap::AddPlayerToMap(Player* player, bool initPlayer /*= true*/)
+     return true;
+ }
+ 
++namespace
++{
++    uint64 ThreadCpuNs() { timespec t; clock_gettime(CLOCK_THREAD_CPUTIME_ID, &t); return uint64(t.tv_sec) * 1000000000 + uint64(t.tv_nsec); }
++    struct MapCpu { uint64 Ns = 0, Updates = 0; };
++    std::array<MapCpu, 256> mapCpu;
++}
++
+ void InstanceMap::Update(uint32 t_diff)
+ {
++    uint64 const cpuBegin = ThreadCpuNs();
+     Map::Update(t_diff);
++    MapCpu& cpu = mapCpu[GetInstanceId() % 256];
++    cpu.Ns += ThreadCpuNs() - cpuBegin; ++cpu.Updates;
++    if (uint64 const now = GameTime::GetGameTimeMS(); now / 5000 != (now - t_diff) / 5000)
++        TC_LOG_INFO("server.loading", "MAPCPU {} {} {} {}", GetInstanceId(), now, cpu.Ns, cpu.Updates);
+ 
+     UpdateGroupSizeHealth(t_diff);
+ 

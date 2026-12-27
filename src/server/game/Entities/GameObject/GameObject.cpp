@@ -1291,6 +1291,13 @@ GameObject* GameObject::CreateGameObjectFromDB(ObjectGuid::LowType spawnId, Map*
     return go;
 }
 
+bool GameObject::NeedsEveryUpdate() const
+{
+    return isActiveObject() || m_lootState != GO_READY || m_despawnDelay || m_goTypeImpl || m_perPlayerState || GetScriptId()
+        || !GetAIName().empty() || !GetOwnerGUID().IsEmpty() || GetGoType() == GAMEOBJECT_TYPE_TRAP
+        || GetGoType() == GAMEOBJECT_TYPE_CAPTURE_POINT || !m_Events.GetEvents().empty();
+}
+
 void GameObject::Update(uint32 diff)
 {
     WorldObject::Update(diff);

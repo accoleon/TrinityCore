@@ -845,6 +845,26 @@ bool Aura::UpdateOwner(uint32 diff, WorldObject* owner)
         return false;
     }
 
+    bool const tickDue = m_periodicEffectMask && std::ranges::any_of(GetAuraEffects(), [diff](AuraEffect const* effect) { return effect->IsTickDue(diff); });
+    bool const timersOnly = !tickDue && _removedApplications.empty()
+        && (m_duration > 0 ? IsCountdownUpdate(m_duration, m_timeCla, !m_stackDropTimes.empty(), diff) : IsPermanent() || !m_periodicEffectMask);
+
+    // Only the timers move: the caster, whom ticks, costs and the target map need, is not looked up
+    if (timersOnly && m_updateTargetMapInterval > int32(diff))
+    {
+        if (m_duration > 0)
+        {
+            m_duration -= diff;
+            if (m_timeCla)
+                m_timeCla -= diff;
+        }
+        m_updateTargetMapInterval -= diff;
+        if (m_periodicEffectMask)
+            for (AuraEffect* effect : GetAuraEffects())
+                effect->Update(diff, nullptr, false);
+        return false;
+    }
+
     Unit* caster = GetCaster();
     // Apply spellmods for channeled auras
     // used for example when triggered spell of spell:10 is modded
@@ -864,8 +884,22 @@ bool Aura::UpdateOwner(uint32 diff, WorldObject* owner)
     int32 const durationBefore = m_duration;
     Update(diff, caster);
 
+    // Whom the aura is on and with which effects
+    auto const targetMapState = [this]
+    {
+        uint32 state = uint32(m_applications.size());
+        for (auto const& [_, application] : m_applications)
+            state = state * 31 + application->GetEffectMask();
+        return state;
+    };
+
+    bool targetMapChanged = false;
     if (m_updateTargetMapInterval <= int32(diff))
+    {
+        uint32 const before = targetMapState();
         UpdateTargetMap(caster);
+        targetMapChanged = IsRemoved() || !_removedApplications.empty() || targetMapState() != before;
+    }
     else
         m_updateTargetMapInterval -= diff;
 
@@ -880,7 +914,7 @@ bool Aura::UpdateOwner(uint32 diff, WorldObject* owner)
         modOwner->SetSpellModTakingSpell(modSpell, false);
 
     _DeleteRemovedApplications();
-    return true;
+    return !timersOnly || targetMapChanged;
 }
 
 void Aura::Update(uint32 diff, Unit* caster)

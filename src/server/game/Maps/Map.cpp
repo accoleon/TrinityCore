@@ -683,6 +683,84 @@ void Map::UpdatePlayerZoneStats(uint32 oldZone, uint32 newZone)
     ++_zonePlayerCountMap[newZone];
 }
 
+void Map::PrepareSimulationReach(uint32 diff)
+{
+    ++_updateCounter;
+    _distantUpdateSchedule.Advance(diff, Trinity::SimulationReach::DISTANT_UPDATE_PERIOD);
+    _idleUpdateSchedule.Advance(diff, Trinity::SimulationReach::IDLE_UPDATE_PERIOD);
+    _simulationReach.Clear();
+
+    for (MapReference const& ref : m_mapRefManager)
+    {
+        Player const* player = ref.GetSource();
+        if (!player->IsInWorld())
+            continue;
+
+        _simulationReach.AddPoint(*player);
+        if (WorldObject const* viewPoint = player->GetViewpoint())
+            _simulationReach.AddPoint(*viewPoint);
+
+        if (player->GetTarget().IsCreatureOrVehicle())
+            if (Creature* target = GetCreature(player->GetTarget()))
+                target->MarkActsOnPlayers(_updateCounter);
+    }
+
+    for (auto const& [_, casterGuid] : _auraCasters)
+        if (Creature* caster = GetCreature(casterGuid))
+            caster->MarkActsOnPlayers(_updateCounter);
+}
+
+void Map::CollectAuraCasters()
+{
+    _auraCasters.clear();
+    for (MapReference const& ref : m_mapRefManager)
+    {
+        Player const* player = ref.GetSource();
+        if (!player->IsInWorld())
+            continue;
+
+        for (auto const& [_, application] : player->GetAppliedAuras())
+        {
+            ObjectGuid const casterGuid = application->GetBase()->GetCasterGUID();
+            if (!casterGuid.IsPlayer() && !casterGuid.IsEmpty())
+                if (std::pair<Player const*, ObjectGuid> entry(player, casterGuid); std::ranges::find(_auraCasters, entry) == _auraCasters.end())
+                    _auraCasters.push_back(entry);
+        }
+    }
+}
+
+bool Map::TakeUpdateTime(Creature* creature, uint32& diff) const
+{
+    // One that had nothing going on at its last look is looked at again when its idle update is due, not in each map update.
+    // The distant schedule's moments are moments of the idle one too.
+    static_assert(Trinity::SimulationReach::DISTANT_UPDATE_PERIOD % Trinity::SimulationReach::IDLE_UPDATE_PERIOD == 0);
+    if (creature->GetHeldUpdateTime().GetHeld()
+        && !_idleUpdateSchedule.IsDue(_idleUpdateSchedule.PhaseOfCounter(creature->GetGUID().GetCounter())))
+        return creature->GetHeldUpdateTime().Take(diff, false);
+
+    CreatureGroup* formation = creature->GetFormation();
+    bool everyUpdate = creature->NeedsEveryUpdate(_updateCounter);
+    if (formation)
+    {
+        if (everyUpdate)
+            formation->MarkMemberUpdated(_updateCounter);
+        else
+            everyUpdate = formation->HadMemberUpdated(_updateCounter);
+    }
+
+    if (everyUpdate)
+        return creature->GetHeldUpdateTime().Take(diff, true);
+
+    Trinity::RelocationNotifySchedule const& schedule = _simulationReach.Covers(*creature) ? _idleUpdateSchedule : _distantUpdateSchedule;
+    return creature->GetHeldUpdateTime().Take(diff, schedule.IsDue(schedule.PhaseOfCounter(creature->GetGUID().GetCounter())));
+}
+
+bool Map::TakeUpdateTime(GameObject* gameObject, uint32& diff) const
+{
+    return gameObject->GetHeldUpdateTime().Take(diff, gameObject->NeedsEveryUpdate() || _simulationReach.Covers(*gameObject)
+        || _distantUpdateSchedule.IsDue(_distantUpdateSchedule.PhaseOfCounter(gameObject->GetGUID().GetCounter())));
+}
+
 void Map::Update(uint32 t_diff)
 {
     BotPerf::StallTrace stall("map_update", GetId());
@@ -731,7 +809,14 @@ void Map::Update(uint32 t_diff)
     /// update active cells around players and active objects
     resetMarkedCells();
 
-    Trinity::ObjectUpdater updater(t_diff);
+    // a walk over every aura of every player, so not in each update: a caster's cells are found from its next round on
+    constexpr uint32 auraCasterRound = 200;
+    if (uint32 const now = GameTime::GetGameTimeMS(); t_diff >= auraCasterRound || now / auraCasterRound != (now - t_diff) / auraCasterRound)
+        CollectAuraCasters();
+    if (IsDungeon())
+        PrepareSimulationReach(t_diff);
+
+    Trinity::ObjectUpdater updater(t_diff, IsDungeon() ? this : nullptr);
     // for creature
     TypeContainerVisitor<Trinity::ObjectUpdater, GridTypeMapContainer  > grid_object_update(updater);
     // for pets
@@ -768,15 +853,12 @@ void Map::Update(uint32 t_diff)
         }
 
         { // Update any creatures that own auras the player has applications of
-            std::unordered_set<Unit*> toVisit;
-            for (std::pair<uint32, AuraApplication*> pair : player->GetAppliedAuras())
-            {
-                if (Unit* caster = pair.second->GetBase()->GetCaster())
-                    if (caster->GetTypeId() != TYPEID_PLAYER && !caster->IsWithinDistInMap(player, GetVisibilityRange(), false))
-                        toVisit.insert(caster);
-            }
-            for (Unit* unit : toVisit)
-                VisitNearbyCellsOf(unit, grid_object_update, world_object_update);
+            // by GUID, since an update of a cell may remove a caster found before it
+            for (std::size_t i = 0; i < _auraCasters.size(); ++i)
+                if (_auraCasters[i].first == player)
+                    if (Unit* caster = ObjectAccessor::GetUnit(*player, _auraCasters[i].second))
+                        if (!caster->IsWithinDistInMap(player, GetVisibilityRange(), false))
+                            VisitNearbyCellsOf(caster, grid_object_update, world_object_update);
         }
 
         { // Update player's summons

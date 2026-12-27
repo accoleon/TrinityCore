@@ -1,0 +1,13 @@
+processors used by the dungeon maps, mean over the seconds of the key
+   seconds        base  bot code    rest        cand  bot code    rest   change  of the rest
+   0-30          2.084     0.745   1.340       0.885     0.337   0.547   -57.6 % -59.2 %
+  30-60          3.271     1.213   2.058       1.697     0.605   1.092   -48.1 % -46.9 %
+  60-90          2.889     1.065   1.824       1.796     0.627   1.169   -37.8 % -35.9 %
+  90-120         2.472     0.897   1.575       1.139     0.414   0.725   -53.9 % -54.0 %
+ 120-150         2.520     0.982   1.538       1.304     0.485   0.818   -48.3 % -46.8 %
+ 150-180         2.330     0.889   1.442       1.287     0.477   0.810   -44.8 % -43.8 %
+ 180-210         2.476     0.860   1.616       0.863     0.313   0.549   -65.2 % -66.0 %
+ 210-250         2.495     0.976   1.519       0.951     0.352   0.599   -61.9 % -60.6 %
+   0-250         2.564     0.954   1.610       1.229     0.447   0.781   -52.1 % -51.5 %
+base: 14 keys, 2.041 ms of processor time a sample, whole process 2.685 processors
+cand: 14 keys, 2.056 ms of processor time a sample, whole process 1.352 processors

@@ -155,6 +155,9 @@ class TC_GAME_API CreatureAI : public UnitAI
         // Should return true if the NPC is currently being escorted
         virtual bool IsEscorted() const { return false; }
 
+        // Whether a sequence of timed actions runs that has to be updated in every map update
+        virtual bool HasRunningEvents() const { return false; }
+
         // Called when creature appears in the world (spawn, respawn, grid load etc...)
         virtual void JustAppeared();
 

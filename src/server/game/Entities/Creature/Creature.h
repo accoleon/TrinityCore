@@ -25,6 +25,7 @@
 #include "Duration.h"
 #include "GridObject.h"
 #include "MapObject.h"
+#include "SimulationReach.h"
 #include <list>
 
 class CreatureAI;
@@ -399,6 +400,12 @@ class TC_GAME_API Creature : public Unit, public GridObject<Creature>, public Ma
 
         void DoImmediateBoundaryCheck() { m_boundaryCheckTime = 0; }
 
+        // Whether it is updated in every update of a dungeon map, however far the players are: it fights, moves, casts, has
+        // events or a script running, belongs to somebody, carries or rides somebody, or acts on a player.
+        bool NeedsEveryUpdate(uint32 mapUpdate) const;
+        void MarkActsOnPlayers(uint32 mapUpdate) { _actsOnPlayers = mapUpdate; }
+        Trinity::HeldUpdateTime& GetHeldUpdateTime() { return _heldUpdateTime; }
+
         void SendZoneUnderAttackMessage(Player* attacker);
 
         bool hasQuest(uint32 quest_id) const override;
@@ -660,6 +667,8 @@ class TC_GAME_API Creature : public Unit, public GridObject<Creature>, public Ma
         float GetItemLevelMultiplierForTarget(WorldObject const* target, int32 ContentTuningEntry::* curve) const;
         bool _scalesWithItemLevel = false;
         uint32 _groupSizeHealthPlayers = 0;
+        uint32 _actsOnPlayers = 0;
+        Trinity::HeldUpdateTime _heldUpdateTime;
         std::pair<int32, int32> const& GetViewerScalingLevels(Player const* viewer) const;
 };
 

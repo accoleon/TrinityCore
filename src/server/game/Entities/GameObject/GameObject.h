@@ -23,6 +23,7 @@
 #include "GameObjectData.h"
 #include "MapObject.h"
 #include "SharedDefines.h"
+#include "SimulationReach.h"
 
 class GameObject;
 class GameObjectAI;
@@ -390,6 +391,11 @@ class TC_GAME_API GameObject : public WorldObject, public GridObject<GameObject>
 
         std::string const& GetAIName() const;
         uint32 GetScriptId() const;
+
+        // Whether it is updated in every update of a dungeon map, however far the players are: it is in use or about to
+        // despawn, moves, watches for a target, has a script or belongs to somebody.
+        bool NeedsEveryUpdate() const;
+        Trinity::HeldUpdateTime& GetHeldUpdateTime() { return _heldUpdateTime; }
         GameObjectAI* AI() const { return m_AI; }
 
         void InheritStringIds(GameObject const* parent);
@@ -474,6 +480,7 @@ class TC_GAME_API GameObject : public WorldObject, public GridObject<GameObject>
         time_t      m_respawnTime;                          // (secs) time of next respawn (or despawn if GO have owner()),
         uint32      m_respawnDelayTime;                     // (secs) if 0 then current GO state no dependent from timer
         uint32      m_despawnDelay;
+        Trinity::HeldUpdateTime _heldUpdateTime;
         Seconds     m_despawnRespawnTime;                   // override respawn time after delayed despawn
         LootState   m_lootState;
         ObjectGuid  m_lootStateUnitGUID;                    // GUID of the unit passed with SetLootState(LootState, Unit*)

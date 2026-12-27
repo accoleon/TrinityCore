@@ -220,7 +220,7 @@ class TC_GAME_API Aura
         void ApplyForTargets() { Unit* caster = GetCaster(); UpdateTargetMap(caster, true); }
         void _ApplyEffectForTargets(uint8 effIndex);
 
-        /// Returns false when the update only counted down the target map timer (IsIdleUpdate).
+        /// Returns false when the update only counted timers down, or refreshed a target map that stayed as it was: it did nothing to another aura.
         bool UpdateOwner(uint32 diff, WorldObject* owner);
         void Update(uint32 diff, Unit* caster);
 
@@ -231,6 +231,13 @@ class TC_GAME_API Aura
             int32 updateTargetMapInterval, uint32 diff)
         {
             return duration <= 0 && !periodicEffectMask && !hasRemovedApplications && updateTargetMapInterval > int32(diff);
+        }
+
+        /// True when `diff` ms of a running duration only count its timers down: neither the duration nor the wait for the
+        /// next cost per second runs out, and no stacks drop on a time of their own.
+        static constexpr bool IsCountdownUpdate(int32 duration, int32 costTimer, bool hasStackDrops, uint32 diff)
+        {
+            return duration > int32(diff) && (!costTimer || costTimer > int32(diff)) && !hasStackDrops;
         }
 
         /// Kept by AuraEffect whenever its periodic flag is written.

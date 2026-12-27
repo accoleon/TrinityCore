@@ -35,6 +35,7 @@
 #include "ObjectGuidSequenceGenerator.h"
 #include "PersonalPhaseTracker.h"
 #include "RelocationNotifySchedule.h"
+#include "SimulationReach.h"
 #include "SharedDefines.h"
 #include "SpawnData.h"
 #include "Timer.h"
@@ -265,6 +266,10 @@ class TC_GAME_API Map : public GridRefManager<NGridType>
 
         template<class T> bool AddToMap(T *);
         template<class T> void RemoveFromMap(T *, bool);
+
+        // Whether this map update updates a creature or game object; `diff` becomes the time it has not been given yet
+        bool TakeUpdateTime(Creature* creature, uint32& diff) const;
+        bool TakeUpdateTime(GameObject* gameObject, uint32& diff) const;
 
         void VisitNearbyCellsOf(WorldObject* obj, TypeContainerVisitor<Trinity::ObjectUpdater, GridTypeMapContainer> &gridVisitor, TypeContainerVisitor<Trinity::ObjectUpdater, WorldTypeMapContainer> &worldVisitor);
         virtual void Update(uint32);
@@ -748,6 +753,17 @@ class TC_GAME_API Map : public GridRefManager<NGridType>
         //visibility calculations. Highly optimized for massive calculations
         void ProcessRelocationNotifies(const uint32 diff);
         Trinity::RelocationNotifySchedule _relocationNotifySchedule;
+
+        // Creatures (their auras' casters) that have an aura on a player of the map, collected at the start of an update
+        void CollectAuraCasters();
+        std::vector<std::pair<Player const*, ObjectGuid>> _auraCasters;
+
+        // Collects where the players act from, and marks the creatures that act on them from anywhere
+        void PrepareSimulationReach(uint32 diff);
+        Trinity::SimulationReach _simulationReach;
+        Trinity::RelocationNotifySchedule _distantUpdateSchedule;
+        Trinity::RelocationNotifySchedule _idleUpdateSchedule;
+        uint32 _updateCounter = 0;
 
         bool i_scriptLock;
         std::set<WorldObject*> i_objectsToRemove;

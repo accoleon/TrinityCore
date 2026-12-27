@@ -147,6 +147,8 @@ class TC_GAME_API SmartAI : public CreatureAI
         // Called at World update tick
         void UpdateAI(uint32 diff) override;
 
+        bool HasRunningEvents() const override { return _script.HasTimedActionList(); }
+
         // Called at text emote receive from player
         void ReceiveEmote(Player* player, uint32 textEmote) override;
 

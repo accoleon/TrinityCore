@@ -46,3 +46,19 @@ TEST_CASE("Aura::IsIdleUpdate is a compile-time predicate", "[aura]")
     static_assert(!Aura::IsIdleUpdate(-1, 0, false, 500, 500));
     SUCCEED();
 }
+
+TEST_CASE("Aura::IsCountdownUpdate takes only updates in which no timer runs out", "[aura]")
+{
+    CHECK(Aura::IsCountdownUpdate(30000, 0, false, 10));
+    CHECK(Aura::IsCountdownUpdate(11, 11, false, 10));
+
+    // the duration ends in this update, has ended, or there is none
+    CHECK_FALSE(Aura::IsCountdownUpdate(10, 0, false, 10));
+    CHECK_FALSE(Aura::IsCountdownUpdate(0, 0, false, 10));
+    CHECK_FALSE(Aura::IsCountdownUpdate(-1, 0, false, 10));
+    // the cost per second is due
+    CHECK_FALSE(Aura::IsCountdownUpdate(30000, 10, false, 10));
+    CHECK_FALSE(Aura::IsCountdownUpdate(30000, -5, false, 10));
+    // stacks drop by clock time
+    CHECK_FALSE(Aura::IsCountdownUpdate(30000, 0, true, 10));
+}

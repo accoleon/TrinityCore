@@ -1,0 +1,10 @@
+rule 0: 4 keys, 67.7 ms of processor time a second of play (each 64 66 69 72), 3810 us an update
+rule 1: 5 keys, 69.3 ms of processor time a second of play (each 62 65 71 73 75), 3899 us an update
+rule 2: 5 keys, 66.4 ms of processor time a second of play (each 60 64 67 70 72), 3735 us an update
+a visited update: CREATURES 150.4, 40 23.7, 60 7.9, 80 14.5, 100 11.5, 130 20.6, 170 33.0, FAR 39.2, COMBAT 7.5, MOVING 17.1, WAYPOINT 5.9, AURA 135.5, DEAD 10.6, SUMMON 2.4, SCRIPT 23.8, NEAR_OWNREASON 16.3, FAR_EVERY 29.6, FAR_FORMATION 0.8, FAR_DUE 20.7, FAR_HELD 53.2, IDLE_NEAR 29.9, GO 8.9, GO_40 1.2, GO_80 1.2, GO_FURTHER 6.5, GO_UPDATED 5.8, LOSFREE80 38.4, LOSCHECK 46.2, Z15 0.2
+walkers, rule 0 against rule 0: 8680 pairs at the same second of the key, distance median 0.0 yd, 90 % 1.0, largest 3.6
+walkers, rule 1 against rule 0: 28840 pairs at the same second of the key, distance median 0.0 yd, 90 % 1.1, largest 4.4
+walkers, rule 2 against rule 0: 29350 pairs at the same second of the key, distance median 0.0 yd, 90 % 1.1, largest 5.0
+walkers, rule 0: 0.563 yd walked a second over 8871 creature-seconds
+walkers, rule 1: 0.537 yd walked a second over 10908 creature-seconds
+walkers, rule 2: 0.559 yd walked a second over 11045 creature-seconds

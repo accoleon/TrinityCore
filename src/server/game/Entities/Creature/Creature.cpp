@@ -916,6 +916,37 @@ void Creature::Update(uint32 diff)
     }
 }
 
+bool Creature::NeedsEveryUpdate(uint32 mapUpdate) const
+{
+    if (isActiveObject() || m_triggerJustAppeared || IsInCombat() || IsEngaged() || IsInEvadeMode() || IsDungeonBoss() || isWorldBoss())
+        return true;
+
+    if (_actsOnPlayers == mapUpdate || IsSummon() || IsPet() || IsCharmed() || !GetOwnerGUID().IsEmpty() || GetScriptId())
+        return true;
+
+    if (!movespline->Finalized() || GetDefaultMovementType() == WAYPOINT_MOTION_TYPE || GetWaypointPathId())
+        return true;
+
+    if (HasUnitState(UNIT_STATE_CASTING) || !m_Events.GetEvents().empty())
+        return true;
+
+    if (GetVehicle() || (GetVehicleKit() && GetVehicleKit()->IsVehicleInUse()))
+        return true;
+
+    // the regeneration timer starts anew at each pulse and would lose the rest of a longer update
+    if (IsAlive())
+    {
+        if (!IsFullHealth() && CanRegenerateHealth())
+            return true;
+
+        Powers const power = GetPowerType() == POWER_ENERGY ? POWER_ENERGY : POWER_MANA;
+        if (HasUnitFlag2(UNIT_FLAG2_REGENERATE_POWER) && GetPower(power) < GetMaxPower(power))
+            return true;
+    }
+
+    return IsAIEnabled() && (AI()->IsEscorted() || AI()->HasRunningEvents());
+}
+
 void Creature::Heartbeat()
 {
     Unit::Heartbeat();
