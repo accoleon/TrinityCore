@@ -47,18 +47,10 @@ when in_combat and knows(118038) and ready(118038) and group_members < 10 and no
 when in_combat and knows(97462) and ready(97462) and group_members < 10 and not group_cooldown_claimed and count(party_members, alive and hp_pct <= 70) >= 2 and count(party_members, alive and role != tank and projected_loss_pct(4000) >= 20) >= 2 -> cast 97462
 when in_combat and knows(118038) and ready(118038) and group_members < 10 and not has_aura(118038) and projected_loss_pct(3000) >= 25 and count(party_members, alive and role != tank and projected_loss_pct(4000) >= 20) >= 2 and not defensive_held -> cast 118038 self
 include _kits/defend_hp.dsl 184364 10 35
-# The Arms Warrior stands in Battle Stance 386164 always; Defensive Stance is not used. Spell Reflection 23920 goes ahead of a hit of a quarter of its health
-# (Feast of Misery, Razor Dive, Frozen Tempest, Echoing Maul: its presses follow the hits, 23 s apart at the closest), pressed
-# as the first hit is about to land, so its 5 s also cover the hits that follow (Spoiled Supplies' waves 2.2 s apart: the
-# reference presses it 1.0 to 2.0 s after the cast, the first wave lands at 1.1 s);
-# Impending Victory 202168 at half health (once, 114.3 s).
-# A hit already aimed at the warrior (a mark it carries): Spell Reflection as it is about to land.
-when in_combat and knows(23920) and ready(23920) and not has_aura(23920) and marked_hit_pct(1200) >= 40 -> cast 23920 self
-# A burst of throws that can be reflected (Spoiled Supplies: the hit turned back deals its whole damage to the boss) has the first call:
-# the press comes as its first throw starts, and no other hit takes one that would leave it recovering (23 s) at the next burst. The
-# reference has a press at five of its six bursts and reflects a throw with each.
-when in_combat and knows(23920) and ready(23920) and not has_aura(23920) and reflectable_throw_ms >= 0 and reflectable_throw_ms <= 300 -> cast 23920 self
-when in_combat and knows(23920) and ready(23920) and not has_aura(23920) and projected_loss_pct(800) >= 10 and projected_loss_pct(5000) >= 25 and (reflectable_throw_ms < 0 or reflectable_throw_ms > 24000) and (random_hit_ms < 0 or random_hit_ms > 24000) -> cast 23920 self
+# The Arms Warrior stands in Battle Stance 386164 always; Defensive Stance is not used. Spell Reflection 23920 belongs to the spells it turns
+# back (`_kits/reflect_cast.dsl`). With none of them due before it is back it lowers magic damage by a fifth ahead of heavy magic hits.
+when in_combat and knows(23920) and ready(23920) and not has_aura(23920) and magic_loss_pct(800) >= 10 and magic_loss_pct(5000) >= 25 and not reflectable(24000) -> cast 23920 self
+# Impending Victory 202168 at half health.
 when in_combat and victim and knows(202168) and ready(202168) and self_hp_pct <= 50 and affordable(202168) and not burner_first(30) -> cast 202168 victim
 # step 2: 6673 Battle Shout
 when knows(6673) and self_level >= 10 and ready(6673) and any(party_members, hp_pct > 0 and distance <= 40 and not has_aura(6673)) and not weapon_imbued(6673) and not poison_class_up(6673) and not heal_not_needed(6673) and not dot_still_running(6673) -> cast 6673

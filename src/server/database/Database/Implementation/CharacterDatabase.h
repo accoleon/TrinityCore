@@ -845,6 +845,7 @@ enum CharacterDatabaseStatements : uint32
     CHAR_SEL_BOT_DUNGEON_PASSAGE_MEANS,
     CHAR_SEL_BOT_DUNGEON_BOONS,
     CHAR_SEL_BOT_DUNGEON_KILL_FIRST,
+    CHAR_SEL_BOT_DUNGEON_REFLECT,
     CHAR_SEL_BOT_DUNGEON_FOCUS,
     // Bots (local): the guide's carried-creature kill order per carry boss (`bot_dungeon_carry_kill`).
     CHAR_SEL_BOT_DUNGEON_CARRY_KILL,

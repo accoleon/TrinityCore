@@ -1089,17 +1089,13 @@ public:
     /// Milliseconds until the next boss cast at \a bot as its victim lands with \a pct percent of its maximum health or more, before its
     /// absorbs, Stagger and passing reductions; -1 with none known.
     int32 TankHitMs(Player* bot, float pct, bool magic = false) const;
-    /// Milliseconds until the next burst of throws at random members that an engaged boss of \a bot's party declares
-    /// (`BotCooldownBoard::ThrowWindows`) and whose hit can be reflected, -1 with none. The windows hold the throws still to come: inside a
-    /// burst it is the time to its next throw while two or more are left; with one left it is the time to the next burst.
-    int32 ReflectableThrowMs(Player* bot) const;
-
-    /// The bot \a cast is left to: the cast bar of an enemy's single-target damage spell aimed at a bot that turns it back with
+    /// The bot \a cast is left to: the cast bar of an enemy's spell of the guide's `reflect` lines aimed at a bot that turns it back with
     /// Spell Reflection (up past the cast's end, or ready). Null for any other cast. No kick is ordered for such a cast.
     static Player* ReflectorOf(Spell const* cast);
 
-    /// Milliseconds until the first enemy cast left to \a bot's Spell Reflection (`ReflectorOf`) ends, -1 with none.
-    int32 ReflectableCastMs(Player* bot) const;
+    /// The gate `reflectable`: whether a spell that a Spell Reflection turns back (the dungeon guide's `reflect` lines) ends within \a withinMs
+    /// and is aimed at \a bot, or is drawn among several members and more likely than not hits it while the reflection stands.
+    bool Reflectable(Player* bot, uint32 withinMs) const;
 
     /// The hits the bosses that fight \a bot declare (`ScriptedCastTimeline`) on several players picked at random: those already aimed at
     /// \a bot, and the next casts whose targets are not known yet.

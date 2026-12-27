@@ -550,6 +550,10 @@ bool BotRotationMgr::FallsAtOnce(Player* member) const
 
 bool BotRotationMgr::GuardSpellHeld(Player* bot, uint32 spell, Player* saved) const
 {
+    // Spell Reflection goes by the casts it turns back, which its rotation reads.
+    static constexpr uint32 SpellReflection = 23920;
+    if (spell == SpellReflection)
+        return false;
     // Earth Elemental comes at the moments of the plan that names it, and before a death that is near.
     if (spell == BotRotationDetail::EARTH_ELEMENTAL && BotBurstOrders::GuardNames(bot, spell).value_or(false))
         return !Dies(saved ? saved : bot);

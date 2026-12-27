@@ -569,6 +569,11 @@ public:
     std::vector<uint32> CarryKillEntries(uint32 bossEntry) const;
     /// Whether \a entry is one of map \a mapId's kill-first creatures (`LoadKillFirst`).
     static bool IsKillFirst(uint32 mapId, uint32 entry);
+    /// (Re)load `characters.bot_dungeon_reflect` (the guides' `reflect` lines); at world init and by `.bots navlinks reload`. Swapped whole.
+    static void LoadReflect(bool reload = false);
+    /// What a Spell Reflection does to an enemy spell in a dungeon by its guide: Unlisted on a map whose guide has no `reflect` line.
+    enum class Reflect : uint8 { Unlisted, No, Yes, Kicked };
+    static Reflect ReflectOf(uint32 mapId, uint32 spell);
     /// (Re)load `characters.bot_dungeon_lust` (the guides' `lust` lines) with the spawns of each named Mythic Keystone
     /// route pull; at world init and by `.bots navlinks reload`. Swapped whole.
     static void LoadKeystoneLust(bool reload = false);

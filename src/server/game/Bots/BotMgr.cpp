@@ -380,6 +380,7 @@ void BotMgr::Initialize()
     sBotDungeonMgr->LoadDungeonBoons();
     // The guides' kill-first trash (`bot_dungeon_kill_first`), planned by each instance controller's target lane.
     BotInstanceController::LoadKillFirst();
+    BotInstanceController::LoadReflect();
     // The creatures of a pack the damage dealers stay on until they are dead (`bot_dungeon_focus`).
     BotInstanceController::LoadFocus();
     // The guides' carried-creature kill order (`bot_dungeon_carry_kill`), planned by the target lane in a carry boss's pull.

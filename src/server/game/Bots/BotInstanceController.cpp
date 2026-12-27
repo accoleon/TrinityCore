@@ -1079,6 +1079,46 @@ bool BotInstanceController::GiveRoute(ObjectGuid group, std::string_view name)
     return true;
 }
 
+namespace
+{
+    std::shared_mutex ReflectLock;
+    std::map<uint32, std::map<uint32, bool>> ReflectByMap;  // guarded by ReflectLock: spell -> the party still interrupts it
+}
+
+void BotInstanceController::LoadReflect(bool reload)
+{
+    std::map<uint32, std::map<uint32, bool>> fresh;
+    uint32 rows = 0;
+    if (PreparedQueryResult result = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_DUNGEON_REFLECT)))
+    {
+        do
+        {
+            Field* const fields = result->Fetch();
+            fresh[fields[0].GetUInt32()][fields[1].GetUInt32()] = fields[2].GetUInt8() != 0;
+            ++rows;
+        } while (result->NextRow());
+    }
+    std::size_t const maps = fresh.size();
+    {
+        std::unique_lock<std::shared_mutex> guard(ReflectLock);
+        ReflectByMap.swap(fresh);
+    }
+    BotEvent ev("Debug", "startup", "reflect");
+    ev.Str("phase", reload ? "reload" : "startup").UInt("rows", rows).UInt("maps", maps);
+    ev.By(reload ? "gm" : "framework");
+    ev.Emit();
+}
+
+BotInstanceController::Reflect BotInstanceController::ReflectOf(uint32 mapId, uint32 spell)
+{
+    std::shared_lock<std::shared_mutex> guard(ReflectLock);
+    auto const map = ReflectByMap.find(mapId);
+    if (map == ReflectByMap.end())
+        return Reflect::Unlisted;
+    auto const listed = map->second.find(spell);
+    return listed == map->second.end() ? Reflect::No : listed->second ? Reflect::Kicked : Reflect::Yes;
+}
+
 bool BotInstanceController::IsKillFirst(uint32 mapId, uint32 entry)
 {
     std::shared_lock<std::shared_mutex> guard(KillFirstLock);

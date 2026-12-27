@@ -23,6 +23,13 @@ CREATE TABLE IF NOT EXISTS `bot_dungeon_kill_first` (
   `comment` VARCHAR(255) NOT NULL DEFAULT '',
   PRIMARY KEY (`map_id`, `entry`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='Bots: trash the damage dealers kill first (dungeon guide)';
+CREATE TABLE IF NOT EXISTS `bot_dungeon_reflect` (
+  `map_id` INT UNSIGNED NOT NULL,
+  `spell` INT UNSIGNED NOT NULL COMMENT 'the enemy spell Spell Reflection turns back or deflects',
+  `kicked` TINYINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '1 = the party still interrupts it',
+  `comment` VARCHAR(255) NOT NULL DEFAULT '',
+  PRIMARY KEY (`map_id`, `spell`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='Bots: the spells of a dungeon that can be reflected (dungeon guide)';
 CREATE TABLE IF NOT EXISTS `bot_dungeon_focus` (
   `map_id` INT UNSIGNED NOT NULL,
   `idx` INT UNSIGNED NOT NULL COMMENT 'the priority: the lowest first',
@@ -75,7 +82,7 @@ SET @s := IF(@c = 0, 'ALTER TABLE `bot_dungeon_pull_chain` ADD COLUMN `route` IN
 PREPARE stmt FROM @s;
 EXECUTE stmt;
 DEALLOCATE PREPARE stmt;
--- Den of Nalorakk (instance map 2825): dungeon_guides/den-of-nalorakk.guide sha256 7e730ba7081fa48fc5a907ab0c0a92a417afb72c79f8eba4abf83090a1a87bee
+-- Den of Nalorakk (instance map 2825): dungeon_guides/den-of-nalorakk.guide sha256 4bb8f4ab411d6b60ac0d1822df17f3da09043ed90222236674fb29fc32032a54
 DELETE FROM bot_guide_step_path WHERE step_id >= 1002825000 AND step_id < 1002826000;
 DELETE FROM bot_guide_step WHERE id >= 1002825000 AND id < 1002826000;
 DELETE FROM bot_dungeon_guide WHERE instance_map = 2825;
@@ -85,6 +92,7 @@ DELETE FROM bot_dungeon_gate WHERE map_id = 2825;
 DELETE FROM bot_dungeon_boon WHERE map_id = 2825;
 DELETE FROM bot_dungeon_kill_first WHERE map_id = 2825;
 DELETE FROM bot_dungeon_focus WHERE map_id = 2825;
+DELETE FROM bot_dungeon_reflect WHERE map_id = 2825;
 DELETE FROM bot_dungeon_lust WHERE map_id = 2825;
 DELETE FROM bot_dungeon_carry_kill WHERE map_id = 2825;
 DELETE FROM bot_dungeon_chain_stand WHERE map_id = 2825;
@@ -148,6 +156,14 @@ INSERT INTO bot_dungeon_kill_first (map_id,idx,entry,comment) VALUES (2825,1,272
 INSERT INTO bot_dungeon_kill_first (map_id,idx,entry,comment) VALUES (2825,2,248666,'Magma Totem (Ruthless Totemcaller 1246820, Bonded Beasttamer 1246847): retail 1.4-3.7 s');
 INSERT INTO bot_dungeon_kill_first (map_id,idx,entry,comment) VALUES (2825,3,246591,'Glacial Tomb (Avatar of Determination 1241463): encases a member until destroyed; retail 1.7-6.4 s');
 INSERT INTO bot_dungeon_kill_first (map_id,idx,entry,comment) VALUES (2825,4,244759,'Fractured Shivercore (Sentinel of Winter 1235783): Winter''s Shroud (4 s cast) back to back until killed; retail 5-16 s');
+INSERT INTO bot_dungeon_reflect (map_id,spell,kicked,comment) VALUES (2825,1234734,0,'Spoiled Supplies (The Hoardmonger): damages the boss');
+INSERT INTO bot_dungeon_reflect (map_id,spell,kicked,comment) VALUES (2825,1234846,0,'Toxic Spores (The Hoardmonger): deflects the stack of the mushroom the warrior steps on');
+INSERT INTO bot_dungeon_reflect (map_id,spell,kicked,comment) VALUES (2825,1241214,0,'Earth Bolt (Earthwhisper Tender): damages the caster');
+INSERT INTO bot_dungeon_reflect (map_id,spell,kicked,comment) VALUES (2825,1297699,0,'Rotten Supplies (Thornclaw Gatherer): damages the caster');
+INSERT INTO bot_dungeon_reflect (map_id,spell,kicked,comment) VALUES (2825,1265400,0,'Frostbite (Frostfang): damages the caster');
+INSERT INTO bot_dungeon_reflect (map_id,spell,kicked,comment) VALUES (2825,1290205,0,'Lightning Bolt (Loa Speaker Nanea, Stormbound Mystic): damages the caster');
+INSERT INTO bot_dungeon_reflect (map_id,spell,kicked,comment) VALUES (2825,1246687,0,'Lightning Bolt (Loa Speaker Nanea, Stormbound Mystic): damages the caster');
+INSERT INTO bot_dungeon_reflect (map_id,spell,kicked,comment) VALUES (2825,1297778,1,'Arc Lightning (Stormbound Mystic): damages the caster and still goes on to another member');
 INSERT INTO bot_dungeon_focus (map_id,idx,entry,comment) VALUES (2825,0,241869,'Avatar of Determination: against each creature it stands with 68-100 % of the casts on either are on it, in every log (Terra Rumbler 82-99 %, Frigid Mauler 72-94 %)');
 INSERT INTO bot_dungeon_focus (map_id,idx,entry,comment) VALUES (2825,1,245146,'Grizzled Warbringer: 70-100 % against Bonded Beasttamer, Loyal Saberfang, Stormbound Mystic and Ruthless Totemcaller, in every log');
 INSERT INTO bot_dungeon_carry_kill (map_id,boss_entry,idx,entry,comment) VALUES (2825,241812,0,241809,'the order for a dealer that does not reach the boss; the others strike The Hoardmonger and the carried creatures die to the cleave in the order of their health: Curious Yearlings 2-22 s into the boss fight, the Earthwhisper Tender at 40-94 s (+21..+25), t');
@@ -1908,6 +1924,7 @@ DELETE FROM bot_dungeon_gate WHERE map_id = 1001;
 DELETE FROM bot_dungeon_boon WHERE map_id = 1001;
 DELETE FROM bot_dungeon_kill_first WHERE map_id = 1001;
 DELETE FROM bot_dungeon_focus WHERE map_id = 1001;
+DELETE FROM bot_dungeon_reflect WHERE map_id = 1001;
 DELETE FROM bot_dungeon_lust WHERE map_id = 1001;
 DELETE FROM bot_dungeon_carry_kill WHERE map_id = 1001;
 DELETE FROM bot_dungeon_chain_stand WHERE map_id = 1001;
@@ -1957,6 +1974,7 @@ DELETE FROM bot_dungeon_gate WHERE map_id = 3004;
 DELETE FROM bot_dungeon_boon WHERE map_id = 3004;
 DELETE FROM bot_dungeon_kill_first WHERE map_id = 3004;
 DELETE FROM bot_dungeon_focus WHERE map_id = 3004;
+DELETE FROM bot_dungeon_reflect WHERE map_id = 3004;
 DELETE FROM bot_dungeon_lust WHERE map_id = 3004;
 DELETE FROM bot_dungeon_carry_kill WHERE map_id = 3004;
 DELETE FROM bot_dungeon_chain_stand WHERE map_id = 3004;

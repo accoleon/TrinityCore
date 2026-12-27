@@ -167,10 +167,8 @@ namespace BotRotationDsl
         G_TankHitMs, G_MagicTankHitMs,
         // Milliseconds to the bot's next touch of a circle its immunity answers (BotRotationMgr::TouchShellMs)
         G_TouchShellMs,
-        // Milliseconds to the next burst of throws a Spell Reflection turns back (BotRotationMgr::ReflectableThrowMs)
-        G_ReflectableThrowMs,
-        // Milliseconds to the end of an enemy cast left to the bot's Spell Reflection (BotRotationMgr::ReflectableCastMs)
-        G_ReflectableCastMs,
+        // Whether a spell the dungeon guide lists as reflectable is about to hit the bot (BotRotationMgr::Reflectable)
+        G_Reflectable,
         // The hits a boss script declares on players it picks at random (BotRotationMgr::DeclaredRandomHits)
         G_MarkedHitPct, G_RandomHitMs,
         // The controller's external order the bot holds (accepted, unfired): 1, its spell and the member to protect
